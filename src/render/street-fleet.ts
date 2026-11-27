@@ -55,6 +55,11 @@ export function tradeDress(trades: readonly string[]): (spec: CarSpec, h: number
 const SF_TRADE = tradeDress(['BREAD', 'FISH', 'MILK', 'PIZZA', 'FLOWERS', 'PRODUCE', 'MOVING', 'ICE CREAM'])
 /** San Francisco's dress: trade trucks lettered in English (the other liveries are carkit's own) */
 const SF_DRESS = (spec: CarSpec, livery: Livery, h: number): CarSpec => (livery === 'delivery' ? SF_TRADE(spec, h) : spec)
+/** shapes only ever parked: an open convertible would show its empty seats on the move */
+const PARKED_ONLY = new Set<Archetype>(['convertible'])
+/** shapes never in a car park or a kerb bay */
+const NOT_PARKED = new Set<Archetype>(['boxtruck', 'truckus', 'trucheu', 'stepvan', 'firetruck', 'boxambulance', 'bus', 'schoolbus'])
+
 /** what parked cars are painted: mostly white, grey, silver and black, as a real car park is, and the odd colour */
 const PARKED_PAINT: [number, number, number][] = [
   [0.92, 0.92, 0.9], [0.92, 0.92, 0.9], [0.6, 0.61, 0.62], [0.72, 0.73, 0.75], [0.12, 0.12, 0.13], [0.12, 0.12, 0.13],
@@ -134,7 +139,8 @@ export class StreetFleet {
     }
     // the sim says which cars are taxis (it lets them onto car-free Market Street): those are drawn as taxis, and no
     // other car is
-    const mix = this.kit.mix.filter((m) => (m[2] === 'taxi') === !!v.taxi)
+    // (no convertibles on the move: nobody sits in a carkit car, and an open one shows its empty seats)
+    const mix = this.kit.mix.filter((m) => (m[2] === 'taxi') === !!v.taxi && !PARKED_ONLY.has(m[0]))
     const total = mix.reduce((t, m) => t + m[1], 0)
     let x = (h >>> 8) % total
     let pick = mix[0]
@@ -299,14 +305,15 @@ export class StreetFleet {
       want.add(k)
       if (this.parked.has(k)) continue
       const h = hash(s.id)
-      // (cars, vans and pickups: no box trucks in a car park)
-      const mix = MIX.filter((m) => m[2] === 'none' && m[0] !== 'boxtruck')
+      // (cars, vans and pickups from this city's mix: no trucks in a car park)
+      const mix = this.kit.mix.filter((m) => m[2] === 'none' && !NOT_PARKED.has(m[0]))
       const total = mix.reduce((t, m) => t + m[1], 0)
       let x = (h >>> 8) % total
       let pick = mix[0]
       for (const m of mix) { x -= m[1]; if (x < 0) { pick = m; break } }
       const car = this.fleet.add(randomSpec(pick[0], 1 + (h % SEEDS), 'none'))
-      car.paint = [...PARKED_PAINT[(h >>> 4) % PARKED_PAINT.length]]
+      // (a convertible keeps its loud colour)
+      if (!PARKED_ONLY.has(pick[0])) car.paint = [...PARKED_PAINT[(h >>> 4) % PARKED_PAINT.length]]
       // (a kerb bay's car on its street's profile, not the raw ground: city/parking.ts Stall.y)
       const sy = s.y, sg = s.grade ?? 0, ux = s.ux ?? 0, uz = s.uz ?? 0
       car.place(s.x, s.z, s.heading, sy !== undefined ? (x, z) => sy + sg * ((x - s.x) * ux + (z - s.z) * uz) : groundAt)
