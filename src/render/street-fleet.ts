@@ -31,7 +31,7 @@ export interface CarKit {
 }
 
 const MIX: [Archetype, number, Livery][] = [
-  ['sedan', 22, 'none'], ['hatchback', 18, 'none'], ['suv', 18, 'none'], ['coupe', 4, 'none'], ['minivan', 7, 'none'],
+  ['sedan', 22, 'none'], ['hatchback', 18, 'none'], ['suv', 18, 'none'], ['coupe', 4, 'none'], ['convertible', 3, 'none'], ['smart', 1, 'none'], ['minivan', 7, 'none'],
   ['pickup', 6, 'none'], ['van', 7, 'none'], ['boxtruck', 2, 'none'], ['truckus', 2, 'none'], ['truckus', 1, 'delivery'],
   ['stepvan', 2, 'delivery'], ['sedan', 6, 'taxi'], ['minivan', 2, 'taxi'],
   ['sedan', 1, 'police'], ['suv', 1, 'police'], ['boxambulance', 1, 'ambulance'], ['firetruck', 1, 'fire'],

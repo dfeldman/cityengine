@@ -22,7 +22,7 @@ const TAXI: [number, number, number][] = [
 export const PARIS_CARS: CarKit = {
   mix: [
     ['hatchback', 34, 'none'], ['sedan', 14, 'none'], ['van', 14, 'none'], ['minivan', 8, 'none'], ['suv', 6, 'none'],
-    ['coupe', 2, 'none'], ['boxtruck', 2, 'none'], ['trucheu', 2, 'none'], ['trucheu', 1, 'delivery'],
+    ['coupe', 2, 'none'], ['smart', 5, 'none'], ['convertible', 1, 'none'], ['boxtruck', 2, 'none'], ['trucheu', 2, 'none'], ['trucheu', 1, 'delivery'],
     ['sedan', 5, 'taxi'], ['minivan', 2, 'taxi'], ['hatchback', 1, 'taxi'],
     ['hatchback', 1, 'police-fr'], ['van', 1, 'police-fr'], ['van', 1, 'ambulance-fr'], ['firetruck', 1, 'fire'],
     ['postvan', 3, 'mail-fr'], ['boxtruck', 3, 'delivery'],
