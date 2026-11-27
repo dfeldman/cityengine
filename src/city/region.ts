@@ -103,6 +103,11 @@ export interface Region {
   roofscape: Roofscape
   /** how streets are named at corners: Paris's blue enamel wall plaques, New York's green blades, or nothing */
   streetSigns: 'plaque' | 'blade' | 'none'
+  /**
+   * The road signs along the blocks and at the junctions (render/road-signs.ts): which signkit catalogue (`us`, `fr`, …),
+   * and whether the city has kerb parking for its parking signs to be about (San Francisco's model has none). null: none.
+   */
+  roadSigns?: { catalogue: string; parking: boolean } | null
   /** how often a shop on a main street has a canvas awning out over the pavement, 0–1 (Paris: nearly all) */
   awnings?: number
   /** how far below its lowest bank a river's surface lies, metres: the elevation data smooths a walled river's
@@ -281,6 +286,7 @@ export function region(id: string | undefined): Region {
     defaultLevels: { ...base.defaultLevels, ...(own?.defaultLevels ?? {}) },
     roofscape: { ...base.roofscape, ...(own?.roofscape ?? {}) },
     streetSigns: own?.streetSigns ?? base.streetSigns,
+    roadSigns: own?.roadSigns !== undefined ? own.roadSigns : base.roadSigns,
     awnings: own?.awnings ?? base.awnings,
     riverDrop: own?.riverDrop ?? base.riverDrop,
     riverLevel: own?.riverLevel ?? base.riverLevel,

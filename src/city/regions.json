@@ -47,6 +47,7 @@
       "dormers": false
     },
     "streetSigns": "none",
+    "roadSigns": null,
     "awnings": 0.2,
     "pointFurniture": {
       "metro": "generic",
@@ -232,6 +233,7 @@
       "pots": "terracotta"
     },
     "streetSigns": "plaque",
+    "roadSigns": { "catalogue": "fr", "parking": true },
     "awnings": 0.9,
     "riverDrop": 2.5,
     "lowerQuays": ["Quai d'Austerlitz", "Quai Saint-Bernard", "Quai de la Tournelle", "Quai de Montebello", "Quai Saint-Michel", "Quai des Grands Augustins", "Quai de Conti", "Quai Malaquais", "Quai Voltaire", "Quai Anatole France", "Quai d'Orsay", "Quai Branly", "Quai Jacques Chirac", "Quai de Grenelle", "Quai André Citroën", "Quai d'Orléans", "Quai de Béthune", "Quai d'Anjou", "Quai de Bourbon", "Quai aux Fleurs", "Quai de l'Horloge", "Quai des Orfèvres", "Quai du Marché Neuf", "Quai de la Corse", "Quai Henri IV", "Quai des Célestins", "Quai de l'Hôtel de Ville", "Quai du Louvre", "Quai François Mitterrand", "Quai des Tuileries", "Quai de la Rapée", "Cours la Reine", "Cours Albert Ier", "Avenue de New-York", "Avenue du Président Kennedy", "Quai Louis Blériot", "Quai Valéry Giscard d'Estaing", "Quai de la Mégisserie", "Quai de Gesvres", "Quai de l'Archevêché", "Quai de Bercy", "Quai François Mauriac", "Quai Panhard et Levassor", "Quai de la Gare"],
@@ -581,6 +583,7 @@
     "crossings": "continental",
     "streetWidth": "carriageway",
     "streetSigns": "blade",
+    "roadSigns": { "catalogue": "us", "parking": true },
     "awnings": 0.35,
     "roofscape": {
       "chimneys": false,
@@ -614,6 +617,7 @@
     "crossings": "continental",
     "streetWidth": "carriageway",
     "streetSigns": "blade",
+    "roadSigns": { "catalogue": "us", "parking": true },
     "awnings": 0.35,
     "signals": "mastArm"
   },
@@ -656,6 +660,7 @@
     "crossings": "continental",
     "streetWidth": "carriageway",
     "streetSigns": "blade",
+    "roadSigns": { "catalogue": "us", "parking": false },
     "awnings": 0.35,
     "brickStreets": { "names": ["Market Street"], "colour": [0.55, 0.32, 0.26] },
     "shopDistricts": [

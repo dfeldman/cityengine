@@ -75,6 +75,7 @@ import { Landmarks, landmarkManifest, packedIds, setKeepGeometry } from './rende
 import { Statues, statueManifest } from './render/statues.ts'
 import { Traffic, laneOf, onEdge, type RiderNow, type Vehicle } from './sim/traffic.ts'
 import { Signals } from './sim/signals.ts'
+import { RoadSigns } from './render/road-signs.ts'
 import { SignalLamps } from './render/lamps.ts'
 import { ATE_LINES, PARIS_ATE_LINES, DEFAULTS as DELIVERY_DEFAULTS, Delivery, rate, type DeliveryEvent, type Job, type Source, type Stop } from './game/delivery.ts'
 import { DeliveryCard } from './ui/delivery-card.ts'
@@ -1100,6 +1101,11 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   const trafficN = numArg('traffic')
   // who may go at each junction: the renderer's lit junctions are the timed ones (sim/signals.ts)
   const signals = new Signals(graph, (id) => city.lit.has(id), (id) => city.litDecided(id))
+  // the road signs (render/road-signs.ts): stop and give-way where the traffic above stops, one-way, hill, dead-end and a few
+  // a block, in the region's own catalogue (signkit). Asked about only once a junction's lights are decided
+  const roadSigns = off.has('roadsigns') || !region(pkg.region).roadSigns ? null : new RoadSigns(scene, region(pkg.region), city.terrain, graph,
+    (id) => city.litDecided(id) ? signals.control(id) : null, (x, z) => parkMap.contains(x, z, TILE))
+  if (roadSigns) { city.addLayer(roadSigns); (window as unknown as { __roadSigns: RoadSigns }).__roadSigns = roadSigns }
   // how thick the traffic is, by zone (ZoneProps.traffic, a multiplier): Chinatown gridlocked, the Presidio quiet
   // (and how thick the CROWD is, ZoneProps.crowd, the same way: the parks full of walkers, the headlands empty)
   const zoneProp = (key: 'traffic' | 'crowd') => {
@@ -2265,6 +2271,8 @@ export async function game(canvas: HTMLCanvasElement, opts: {
       across: nav.nudged, next: j ? { ahead: j.ahead, turns: [...j.turns], passThrough: j.passThrough, deadEnd: j.deadEnd } : null }
   }
   ;(window as unknown as Record<string, unknown>).__routeLeft = () => (route ? Math.round(route.length) : null)
+  // the tour's progress, for tools/tour-movie (read-only): the next stop, how many, and whether it just finished
+  ;(window as unknown as Record<string, unknown>).__tour = () => ({ id: guide?.tour.id ?? null, next: guide?.upcoming?.n ?? null, of: guide?.count ?? null, ended: tourEndOffered })
   ;(window as unknown as Record<string, unknown>).__travelled = () => nav.travelled
   // where the rider is, for the bike/run switch to carry over (main.ts)
   // (the ground's height at a lat/lon, for measuring a landmark's slope from tools/probe-eval.ts)
