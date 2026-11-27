@@ -122,6 +122,8 @@ export class StreetFleet {
     // a plain car keeps the colour the traffic sim gave it; a livery is its own
     if (pick[2] === 'none') car.paint = [...v.colour]
     if (pick[2] === 'police' || pick[2] === 'ambulance') car.lights.beacon = (h >>> 20) % 3 === 0
+    // half the taxis are for hire: the roof sign lit by day (in Paris its green lamp)
+    if (pick[2] === 'taxi') car.lights.sign = (h >>> 16) % 2 === 0
     return car
   }
 

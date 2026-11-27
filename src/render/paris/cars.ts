@@ -25,15 +25,13 @@ export const PARIS_CARS: CarKit = {
   ],
   dress(spec: CarSpec, livery: Livery, h: number): CarSpec {
     if (livery === 'taxi') {
+      // carkit's Paris taxi: the white TAXI PARISIEN lightbox with its green lamp, no checker band
       const c = TAXI[(h >>> 12) % TAXI.length]
-      return { ...spec, paint: [...c], paint2: [...c] }
+      return { ...applyLivery(spec, 'taxi-paris'), paint: [...c], paint2: [...c] }
     }
     if (livery === 'police') return { ...spec, paint: [0.94, 0.94, 0.95], paint2: [0.94, 0.94, 0.95] }
     return spec
   },
-  // RATP's green and white: the body jade, the roof white (no Muni bands: not the `transit` livery)
-  bus: (seed: number): CarSpec => {
-    const s = applyLivery(randomSpec('bus', seed), 'none')
-    return { ...s, paint: [0.12, 0.52, 0.45], paint2: [0.93, 0.94, 0.93] }
-  },
+  // carkit's `ratp` livery: a pale body, a flush black glazing band, a jade skirt and nose, three double doors, roof pods
+  bus: (seed: number): CarSpec => randomSpec('bus', seed, 'ratp'),
 }
