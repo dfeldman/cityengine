@@ -103,7 +103,9 @@ export class StreetFleet {
     this.kit = kit ?? { mix: MIX }
     // the buildings' group (the groups after 0 clear depth, and the streets bury anything left in 0); no shadows
     // of carkit's own: Life lays its sun-stretched blob under every vehicle, sized from the car
-    this.fleet = new Fleet(scene, { shadows: false, renderingGroupId: 3 })
+    // the lettering (POLICE, a baker's name, the taxi sign) in the street signs' face (render/signs.ts plaques)
+    this.fleet = new Fleet(scene, { shadows: false, renderingGroupId: 3,
+      font: (px) => `700 ${px}px ui-sans-serif, Helvetica, Arial, sans-serif` })
     this.look()
   }
 
