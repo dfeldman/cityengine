@@ -33,8 +33,27 @@ export interface CarKit {
 const MIX: [Archetype, number, Livery][] = [
   ['sedan', 22, 'none'], ['hatchback', 18, 'none'], ['suv', 18, 'none'], ['coupe', 4, 'none'], ['minivan', 7, 'none'],
   ['pickup', 6, 'none'], ['van', 7, 'none'], ['boxtruck', 4, 'none'], ['sedan', 6, 'taxi'], ['minivan', 2, 'taxi'],
-  ['sedan', 1, 'police'], ['suv', 1, 'police'], ['van', 1, 'ambulance'], ['boxtruck', 2, 'delivery'],
+  ['sedan', 1, 'police'], ['suv', 1, 'police'], ['boxambulance', 1, 'ambulance'], ['firetruck', 1, 'fire'],
+  ['postvan', 2, 'mail'], ['boxtruck', 3, 'delivery'],
 ]
+
+/**
+ * A trade truck's lettering and its two colours, cab and box (the lettering is painted in the cab's colour). The text
+ * is picked from the seed and one bit of the hash, so a region's trades cost at most two shapes per seed.
+ */
+export const TRADE_COLOURS: [[number, number, number], [number, number, number]][] = [
+  [[0.1, 0.1, 0.11], [0.95, 0.85, 0.6]], [[0.75, 0.08, 0.06], [0.2, 0.45, 0.8]], [[0.1, 0.25, 0.55], [0.96, 0.96, 0.94]],
+  [[0.9, 0.45, 0.05], [0.12, 0.3, 0.18]], [[0.95, 0.95, 0.94], [0.7, 0.1, 0.12]], [[0.1, 0.4, 0.25], [0.97, 0.9, 0.55]],
+]
+export function tradeDress(trades: readonly string[]): (spec: CarSpec, h: number) => CarSpec {
+  return (spec, h) => {
+    const [cab, box] = TRADE_COLOURS[(h >>> 14) % TRADE_COLOURS.length]
+    return { ...spec, text: trades[(spec.seed + ((h >>> 10) & 1) * SEEDS) % trades.length], paint: [...cab], paint2: [...box] }
+  }
+}
+const SF_TRADE = tradeDress(['BREAD', 'FISH', 'MILK', 'PIZZA', 'FLOWERS', 'PRODUCE', 'MOVING', 'ICE CREAM'])
+/** San Francisco's dress: trade trucks lettered in English (the other liveries are carkit's own) */
+const SF_DRESS = (spec: CarSpec, livery: Livery, h: number): CarSpec => (livery === 'delivery' ? SF_TRADE(spec, h) : spec)
 /** what parked cars are painted: mostly white, grey, silver and black, as a real car park is, and the odd colour */
 const PARKED_PAINT: [number, number, number][] = [
   [0.92, 0.92, 0.9], [0.92, 0.92, 0.9], [0.6, 0.61, 0.62], [0.72, 0.73, 0.75], [0.12, 0.12, 0.13], [0.12, 0.12, 0.13],
@@ -118,10 +137,11 @@ export class StreetFleet {
     let pick = mix[0]
     for (const m of mix) { x -= m[1]; if (x < 0) { pick = m; break } }
     const spec = randomSpec(pick[0], seed, pick[2])
-    const car = this.fleet.add(this.kit.dress && pick[2] !== 'none' ? this.kit.dress(spec, pick[2], h) : spec)
+    const dress = this.kit.dress ?? SF_DRESS
+    const car = this.fleet.add(pick[2] !== 'none' ? dress(spec, pick[2], h) : spec)
     // a plain car keeps the colour the traffic sim gave it; a livery is its own
     if (pick[2] === 'none') car.paint = [...v.colour]
-    if (pick[2] === 'police' || pick[2] === 'ambulance') car.lights.beacon = (h >>> 20) % 3 === 0
+    if (/police|ambulance|fire/.test(pick[2])) car.lights.beacon = (h >>> 20) % 3 === 0
     // half the taxis are for hire: the roof sign lit by day (in Paris its green lamp)
     if (pick[2] === 'taxi') car.lights.sign = (h >>> 16) % 2 === 0
     return car
