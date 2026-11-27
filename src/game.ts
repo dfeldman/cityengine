@@ -2273,6 +2273,8 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   ;(window as unknown as Record<string, unknown>).__routeLeft = () => (route ? Math.round(route.length) : null)
   // the tour's progress, for tools/tour-movie (read-only): the next stop, how many, and whether it just finished
   ;(window as unknown as Record<string, unknown>).__tour = () => ({ id: guide?.tour.id ?? null, next: guide?.upcoming?.n ?? null, of: guide?.count ?? null, ended: tourEndOffered })
+  // the tour's progress, for tools/tour-movie (read-only): the next stop, how many, and whether it just finished
+  ;(window as unknown as Record<string, unknown>).__tour = () => ({ id: guide?.tour.id ?? null, next: guide?.upcoming?.n ?? null, of: guide?.count ?? null, ended: tourEndOffered })
   ;(window as unknown as Record<string, unknown>).__travelled = () => nav.travelled
   // where the rider is, for the bike/run switch to carry over (main.ts)
   // (the ground's height at a lat/lon, for measuring a landmark's slope from tools/probe-eval.ts)

@@ -87,3 +87,9 @@ incoming_assets/
 !.env.example
 public/devmaps/
 animal_experiments/
+# rendered films (tools/tour-movie, tools/route-movie): never committed
+tools/tour-movie/out/
+*.mp4
+*.mov
+*.webm
+*.mkv

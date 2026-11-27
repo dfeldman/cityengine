@@ -14,6 +14,7 @@
     "map:v3": "node --max-old-space-size=8192 --experimental-strip-types tools/map-v3.ts",
     "shots": "node --experimental-strip-types tools/shots.ts",
     "movie": "node --experimental-strip-types tools/route-movie.ts",
+    "tour-movie": "node --experimental-strip-types tools/tour-movie/tour-movie.ts",
     "landmarks": "node --experimental-strip-types tools/landmarks.ts",
     "audit:builders": "vite-node tools/audit-builders.ts",
     "audit:junctions": "vite-node tools/junction-audit.ts --",
