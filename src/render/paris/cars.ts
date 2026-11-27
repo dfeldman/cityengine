@@ -6,7 +6,7 @@
  * tradesman has one), saloons and people-carriers, few SUVs and no pickups. A Paris TAXI is whatever its driver bought,
  * black, white or grey, known by the roof sign; the Police nationale's cars are white; the SAMU's ambulances white; the
  * buses RATP's, the police the Police nationale's white with its blue band, the pompiers red, La Poste's vans yellow,
- * and trade trucks lettered in French.
+ * and trade trucks lettered in French; its lorries are European cab-overs, never the long-nosed American kind.
  */
 import { applyLivery, randomSpec, type CarSpec, type Livery } from 'carkit'
 import { tradeDress, type CarKit } from '../street-fleet.ts'
@@ -22,7 +22,7 @@ const TAXI: [number, number, number][] = [
 export const PARIS_CARS: CarKit = {
   mix: [
     ['hatchback', 34, 'none'], ['sedan', 14, 'none'], ['van', 14, 'none'], ['minivan', 8, 'none'], ['suv', 6, 'none'],
-    ['coupe', 2, 'none'], ['boxtruck', 3, 'none'],
+    ['coupe', 2, 'none'], ['boxtruck', 2, 'none'], ['trucheu', 2, 'none'], ['trucheu', 1, 'delivery'],
     ['sedan', 5, 'taxi'], ['minivan', 2, 'taxi'], ['hatchback', 1, 'taxi'],
     ['hatchback', 1, 'police-fr'], ['van', 1, 'police-fr'], ['van', 1, 'ambulance-fr'], ['firetruck', 1, 'fire'],
     ['postvan', 3, 'mail-fr'], ['boxtruck', 3, 'delivery'],
