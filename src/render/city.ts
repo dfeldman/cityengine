@@ -4457,6 +4457,9 @@ export class City {
       if (marked?.length) {
         const occ = new MeshBuilder()
         for (const t of marked) {
+          // (no higher than the grass ground there, less the sink: the base ground stands at a street's level across its corridor, and at
+          //  the corridor's edge on a hill — a "drop" — its copy stood up to 2.5 m over the trails and parks draped on the grass, which
+          //  it hid in the areas' group: the paths over Twin Peaks broken by grass, owner, 2026-11-27, 37.7544,−122.4477)
           const v = [out.indices[t], out.indices[t + 1], out.indices[t + 2]].map((i) => [out.positions[i * 3], out.positions[i * 3 + 1] - WT_OCC_SINK, out.positions[i * 3 + 2]] as [number, number, number])
           // (not the drop's own ramp: a triangle steeper than WT_OCC_GRADE is the step between two posts, standing in front of the
           //  trench wall's face; as depth it hid the face and left the bare ramp — owner, 2026-11-10, 48.829999,2.386548)
@@ -4464,7 +4467,7 @@ export class City {
           for (let q = 0; q < 3 && !steep; q++) { const a0 = v[q], b0 = v[(q + 1) % 3], l = Math.hypot(a0[0] - b0[0], a0[2] - b0[2]) || 1e-6; if (Math.abs(a0[1] - b0[1]) > WT_OCC_GRADE * l) steep = true }
           if (steep && (!WT_OCC_BANKS || v.some((q) => this.nearWallOrCut(q[0], q[2])) || this.nearWallOrCut((v[0][0] + v[1][0] + v[2][0]) / 3, (v[0][2] + v[1][2] + v[2][2]) / 3))) continue
           const b0 = occ.positions.length / 3
-          for (const q of v) { occ.positions.push(q[0], q[1], q[2]); occ.normals.push(0, 1, 0); occ.uvs.push(0, 0); occ.colors.push(0.5, 0.5, 0.5, 0) }
+          for (const q of v) { occ.positions.push(q[0], Math.min(q[1], this.terrain.grassHeightAt(q[0], q[2]) - WT_OCC_SINK), q[2]); occ.normals.push(0, 1, 0); occ.uvs.push(0, 0); occ.colors.push(0.5, 0.5, 0.5, 0) }
           occ.indices.push(b0, b0 + 1, b0 + 2)
         }
         if (occ.indices.length) {
