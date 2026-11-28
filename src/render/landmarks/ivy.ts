@@ -44,8 +44,12 @@ export interface IvyOpts {
   skip?: (u: number) => boolean
   /** how far its ends taper into the wall, metres (default 1.4; 0 for a mantle that runs on round a corner) */
   taper?: number
+  /** the taper at the start and at the end apart (each overrides `taper`), metres */
+  taperEnds?: [number, number]
   colour?: Rgb
   seed?: number
+  /** stands the whole mantle this much further off the wall, metres (over a generic facade's sills and string courses) */
+  lift?: number
 }
 
 const hash = (x: number): number => { const s = Math.sin(x * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s) }
@@ -56,7 +60,7 @@ const hash = (x: number): number => { const s = Math.sin(x * 127.1 + 311.7) * 43
  */
 export function ivyWall(m: MeshBuilder, a: P2, b: P2, n: P2, o: IvyOpts): void {
   const L = Math.hypot(b.x - a.x, b.z - a.z)
-  if (L < 0.6) return
+  if (L < 0.25) return
   const tx = (b.x - a.x) / L, tz = (b.z - a.z) / L
   const seed = o.seed ?? Math.round(a.x * 7 + a.z * 13)
   const ph = hash(seed) * 6.283
@@ -67,11 +71,14 @@ export function ivyWall(m: MeshBuilder, a: P2, b: P2, n: P2, o: IvyOpts): void {
   const reachAt = (u: number): number => {
     if (o.skip?.(u)) return 0
     let r = o.extent ? o.extent(u) : o.reach + vary * (0.55 * Math.sin(u * 0.21 + ph) + 0.3 * Math.sin(u * 0.53 + ph * 2.3) + 0.15 * Math.sin(u * 1.37 + ph * 3.1))
-    if (taper > 0) r *= Math.min(1, u / taper, (L - u) / taper)
+    const [t0, t1] = o.taperEnds ?? [taper, taper]
+    if (t0 > 0) r *= Math.min(1, u / t0)
+    if (t1 > 0) r *= Math.min(1, (L - u) / t1)
     return Math.min(o.max ?? Infinity, r)
   }
   const up = o.from === 'ground' ? 1 : -1
-  const P = (u: number, y: number, off: number): V3 => [a.x + tx * u + n.x * off, y, a.z + tz * u + n.z * off]
+  const lift = o.lift ?? 0
+  const P = (u: number, y: number, off: number): V3 => [a.x + tx * u + n.x * (off + lift), y, a.z + tz * u + n.z * (off + lift)]
   const cell = 0.45
   const nc = Math.max(1, Math.round(L / cell)), du = L / nc
   // the edge, jittered once per column boundary so neighbouring cells share it

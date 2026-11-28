@@ -40,6 +40,8 @@ await page.waitForFunction('window.riderReady === true || (!!window.__heightAt &
 // the tiles round the rider, and the landmarks on them, arrive after the rider does
 await page.waitForFunction('window.__cityIdle && window.__cityIdle()', null, { timeout: 90_000 }).catch(() => {})
 await page.waitForTimeout(3000)
+// --waitfor=<js expression> waits (up to 90 s) until it is truthy, for things built after the city idles (e.g. 'window.__diners().drawn')
+if (arg('waitfor')) await page.waitForFunction(arg('waitfor')!, null, { timeout: Number(arg('waitms', '90000')) }).catch(() => console.log('waitfor timed out'))
 // the HUD, the pause banner and the delivery offer: the picture is of the city
 await page.addStyleTag({ content: 'body * { visibility: hidden !important } canvas { visibility: visible !important }' })
 await page.keyboard.press('KeyF')
@@ -97,6 +99,8 @@ if (arg('hide')) await page.evaluate(`(() => { const ps = ${JSON.stringify((arg(
 // --bridges=Name prints what each bridge structure whose name contains it was built from (needs --extra=probe=1: render/bridge-structures.ts)
 if (arg('bridges')) console.log('bridges', JSON.stringify(await page.evaluate(`Object.fromEntries(Object.entries(window.__bridges ?? {}).filter(([k]) => ${JSON.stringify(arg("bridges"))} === "*" || k.includes(${JSON.stringify(arg("bridges"))})))`)))
 // --names lists the meshes whose names start with one of the given prefixes, with their rendering group
+// --print=<js expression>: log a page value (e.g. window.__ivy.slice(0,20)) after the tiles are in
+if (arg('print')) console.log('print', JSON.stringify(await page.evaluate(arg('print'))))
 if (arg('names')) console.log('names', JSON.stringify(await page.evaluate(`window.__scene.meshes.filter((m) => ${JSON.stringify((arg('names') ?? '').split(','))}.some((p) => m.name.startsWith(p))).map((m) => m.name + '@' + m.renderingGroupId + (m.isEnabled() ? '' : '(off)')).slice(0, 60)`)))
 await page.waitForTimeout(Number(process.env.SHOTS_SETTLE ?? 1500)) // SHOTS_SETTLE=40000: statues load only once the camera is placed
 await page.screenshot({ path: arg('out') })

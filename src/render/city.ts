@@ -70,6 +70,7 @@ import { clipMeshToRect } from './clip-mesh.ts'
 import { LOOKS_ON, lookFor } from '../city/appearance.ts'
 import { specialFor, specialLook } from '../city/specials.ts'
 import { areaPalettes, handLook } from '../city/hand-looks.ts'
+import { buildingIvy, hasIvy } from './building-ivy.ts'
 import { flatSignMesh } from './sign-plates.ts'
 import { planFacade, type StyleId } from '../city/facade.ts'
 import { sliverTamed, snappedMinHeight } from './sliver.ts'
@@ -6319,6 +6320,8 @@ export class City {
 
     const byStyleSpans = new Map<StyleId, [number, number][]>()
     const byStyle = new Map<StyleId, MeshBuilder>()
+    // ivy over select buildings' walls (render/building-ivy.ts), in the cartoon foliage surface, at absolute heights
+    const ivy = new MeshBuilder()
     const sunOff = shadowOffset(DAYLIGHT.sun)
     yield 'buildings'
     for (const b0 of this.buildingsIn.get(k) ?? []) {
@@ -6485,6 +6488,10 @@ export class City {
             col, this.atlas, b.id ^ k, 0.16 + foot, { shape: 'flat', height: 0, colour: [0.6, 0.6, 0.58] })
         }
       }
+      if (!this.off.has('ivy') && !special && (minHeight ?? 0) < 0.5 && hasIvy(b.id, styleId)) {
+        buildingIvy(ivy, b.id, styleId, ring, 0.16 + foot, plan.height, !!b.noShops, (i) => streetOf(i) !== null, (x, z) => this.terrain.heightAt(x, z),
+          (x, z) => !blockRings().some((r) => insideRing(r, x, z)))
+      }
       if (look?.sign) {
         // on the walls the building shows the street, by the same test its shopfront and bays were drawn with (render/
         // buildings.ts `fronts`): the longest street index wall was not always the photographed one (an auto shop's sign
@@ -6527,6 +6534,13 @@ export class City {
       m.material = softShadowMaterial(this.scene)
       m.renderingGroupId = GROUP.walk
       m.isPickable = false
+      meshes.push(m)
+    }
+    if (ivy.triangles > 0 && !this.off.has('buildings')) {
+      const m = new Mesh(`ivy:${k}`, this.scene)
+      ivy.toVertexData().applyToMesh(m)
+      m.material = cartoonMaterial(this.scene, 'cartoonStatic', false)
+      m.renderingGroupId = GROUP.building
       meshes.push(m)
     }
     yield
