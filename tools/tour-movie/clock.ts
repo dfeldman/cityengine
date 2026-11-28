@@ -24,8 +24,8 @@ export function clockShim(settings: Record<string, unknown>): string {
   }
   try {
     const KEY = 'cycledash.settings'
-    const saved = JSON.parse(localStorage.getItem(KEY) || '{}')
-    localStorage.setItem(KEY, JSON.stringify(Object.assign(saved, ${JSON.stringify(settings)})))
+    // replaced, not merged: the profile persists (tour-movie.ts), so a merge would carry one run's --set into the next
+    localStorage.setItem(KEY, JSON.stringify(${JSON.stringify(settings)}))
   } catch (e) {}
 
   const realPerf = performance.now.bind(performance)

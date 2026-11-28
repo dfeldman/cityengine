@@ -18,6 +18,7 @@
  *
  * Options
  *   --tour=<id>            required (src/city/paris/tours.ts, src/city/sf/tours.ts)
+ *   --at=lat,lon[,bearing] --to=lat,lon [--name=x]   instead of --tour: ride A to B by the game's GPS (for clips)
  *   --city=<id>            paris-centre by default; san-francisco for the SF tours (guessed from the tour id)
  *   --speed=<x>            game seconds per film second (1 = real time); default 1
  *   --fps=<n>              film frame rate; default 30
@@ -78,9 +79,14 @@ const PUMP_GAP_MS = 10
 const W_MIN = 45, W_MAX = 330, W_STEP = 15, W_START = 180
 
 const ALL = [...PARIS_TOURS, ...SF_TOURS]
-const tour = ALL.find((t) => t.id === arg('tour'))
-if (!tour) { console.log(`--tour=<id>: ${ALL.map((t) => t.id).join(' ')}`); process.exit(1) }
-const city = arg('city', SF_TOURS.includes(tour) ? 'san-francisco' : 'paris-centre')
+const tour = ALL.find((t) => t.id === arg('tour')) ?? null
+/** A-TO-B mode (no --tour): start at --at=lat,lon[,bearing] and let the game's GPS ride to --to=lat,lon */
+const atLL = arg('at'), toLL = arg('to')
+if (!tour && !(atLL && toLL)) { console.log(`--tour=<id> (${ALL.map((t) => t.id).join(' ')}), or --at=lat,lon --to=lat,lon --city=<id>`); process.exit(1) }
+const city = arg('city', tour && SF_TOURS.includes(tour) ? 'san-francisco' : 'paris-centre')
+const name = tour ? tour.id : arg('name', 'a-to-b')
+/** A-to-B: metres short of --to that count as arrived */
+const ARRIVED_M = 25
 const speed = Math.max(0.05, num('speed', 1))
 const fps = Math.max(1, num('fps', 30))
 const resH = arg('res', '1080') === '720' ? 720 : 1080
@@ -109,7 +115,7 @@ const substeps = Math.max(1, Math.ceil(perFrame / MAX_DT - 1e-9))
 const stepMs = (perFrame / substeps) * 1000
 
 const here = import.meta.dirname
-const out = resolve(arg('out', resolve(here, 'out', `${tour.id}-${speed}x-${resH}p.mp4`)))
+const out = resolve(arg('out', resolve(here, 'out', `${name}-${speed}x-${resH}p.mp4`)))
 mkdirSync(dirname(out), { recursive: true })
 const framesDir = flag('keep-frames') ? `${out}.frames` : null
 if (framesDir) mkdirSync(framesDir, { recursive: true })
@@ -120,7 +126,7 @@ const wattsFor = (target: number): number => {
   return (0.5 * 1.225 * DEFAULTS.cdA * v ** 3 + CRR.asphalt * m * 9.81 * v) / DEFAULTS.drivetrain
 }
 
-console.log(`${tour.name} (${city}) → ${out}`)
+console.log(`${tour ? tour.name : `${atLL} → ${toLL}`} (${city}) → ${out}`)
 console.log(`${W}×${H} @ ${fps} fps, ${speed}× (${perFrame.toFixed(3)} game s/frame = ${substeps} game frame${substeps > 1 ? 's' : ''} of ${stepMs.toFixed(1)} ms), quality ${quality}, ${capture} capture, ${codec} crf ${crf}`)
 
 // ---- ffmpeg, fed JPEGs as they are taken (rendering is the bottleneck, so a slow preset costs nothing) ----
@@ -162,7 +168,7 @@ if (process.env.TRACE) {
 }
 page.on('requestfailed', (r) => { const h = new URL(r.url()).origin; if (!failedHosts.has(h)) { failedHosts.add(h); console.error(`  fetch failed: ${r.url().slice(0, 200)} (${r.failure()?.errorText}; further failures from ${h} not shown)`) } })
 await page.addInitScript(clockShim(settings))
-const url = `${BASE}/?city=${city}&tour=${tour.id}&device=bike&tier=${TIERS[quality]}${arg('extra')}`
+const url = `${BASE}/?city=${city}${tour ? `&tour=${tour.id}` : `&at=${atLL}`}&device=bike&tier=${TIERS[quality]}${arg('extra')}`
 console.log(`opening ${url}`)
 await page.goto(url)
 /*
@@ -206,9 +212,14 @@ const holdPace = async (v: number): Promise<void> => {
 }
 
 const cdp: CDPSession | null = capture === 'page' ? await browser.newCDPSession(page) : null
+if (!tour) {
+  const r = await page.evaluate(`window.__route(${toLL})`) as { length: number } | null
+  if (!r) { console.error(`no route from ${atLL} to ${toLL}`); await browser.close(); process.exit(1) }
+  console.log(`route ${r.length} m`)
+}
 
-type Probe = { s: number; m: number; v: number; ll: string; tour: { next: number | null; of: number | null; ended: boolean } }
-const probe = async (): Promise<Probe> => page.evaluate(`(() => { const c = window.__clock(); return { s: c.seconds, m: c.travelled, v: c.speed * 3.6, ll: window.__here(), tour: window.__tour() } })()`) as Promise<Probe>
+type Probe = { s: number; m: number; v: number; ll: string; left: number | null; tour: { next: number | null; of: number | null; ended: boolean } }
+const probe = async (): Promise<Probe> => page.evaluate(`(() => { const c = window.__clock(); return { s: c.seconds, m: c.travelled, v: c.speed * 3.6, ll: window.__here(), tour: window.__tour(), left: window.__routeLeft() } })()`) as Promise<Probe>
 
 /** one output frame's worth of game time; the last substep's picture is the frame */
 const advance = async (grab: boolean): Promise<Buffer | null> => {
@@ -254,6 +265,7 @@ for (let f = 0, filmed = 0; ; f++) {
   }
   if (p.m - stallM > STALL_M) { stallM = p.m; stallAt = p.s }
   if (p.tour.ended) { ended = 'tour finished'; break }
+  if (!tour && p.left !== null && p.left < ARRIVED_M) { ended = 'arrived'; break }
   if (p.s - stallAt > STALL_S) { ended = `STALLED at ${p.ll} (no ground covered for ${STALL_S} s)`; break }
   if (filming && p.s - s0 - skip >= duration) { ended = `--duration reached`; break }
 }
@@ -262,6 +274,6 @@ if (process.env.TRACE) console.log(`  TRACE still pending: ${[...pending.keys()]
 ff.stdin.end()
 const code = await ffDone
 await browser.close()
-writeFileSync(`${out}.json`, JSON.stringify({ tour: tour.id, city, fps, speed, res: resH, quality, settings, ended, frames: rows }, null, 0))
+writeFileSync(`${out}.json`, JSON.stringify({ tour: tour?.id ?? null, at: atLL || null, to: toLL || null, city, fps, speed, res: resH, quality, settings, ended, frames: rows }, null, 0))
 if (code !== 0) { console.error(ffErr.slice(-2000)); process.exit(1) }
 console.log(`${ended}. ${rows.length} frames (${(rows.length / fps).toFixed(1)} s of film) in ${((Date.now() - wall0) / 60000).toFixed(1)} min → ${out}`)
