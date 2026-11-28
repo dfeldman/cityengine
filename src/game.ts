@@ -58,7 +58,7 @@ import { GRADE, GRADE_NO_AO } from './render/grade.ts'
 import { postStack } from './render/post.ts'
 import { City, setupGroundLayers, BRIDGE_CROWN_REACH } from './render/city.ts'
 import { FarMassing, FAR_FOG } from './render/far-massing.ts'
-import { Crowd, crowdLook } from './sim/crowd.ts'
+import { Crowd, crowdChairs, crowdLook } from './sim/crowd.ts'
 import { Life } from './render/life.ts'
 import { OverheadLines } from './render/overhead.ts'
 import { streetRailsLayer } from './render/street-rails.ts'
@@ -1405,6 +1405,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   // (`without=crowd`, iOS's ultra tier: nobody on the pavements; the cars still drive)
   const crowdLevel = off.has('crowd') ? 'none' : (new URLSearchParams(location.search).get('crowd') as 'none' | 'some' | 'busy' | 'crowded' | null) ?? level
   // the city's own colours and clothes for its people (Paris's darker, with its coats)
+  if (new URLSearchParams(location.search).has('chairs')) crowdChairs(Number(new URLSearchParams(location.search).get('chairs')) || 1)
   crowdLook(pkg.region, new URLSearchParams(location.search).has("dogs") ? Number(new URLSearchParams(location.search).get("dogs")) || 1 : undefined)
   wardrobeFor(pkg.region)
   const crowd = new Crowd(graph, crowdN !== null

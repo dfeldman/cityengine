@@ -22,6 +22,7 @@ import {
   Bike,
   GeometryService,
   cloneSpec,
+  loadClips,
   normalizeSpec,
   randomSpec,
   type AvatarSpec,
@@ -42,6 +43,7 @@ import type { Walker } from '../sim/crowd.ts'
 import { distance, type Point } from '../city/geo.ts'
 import { nearLevel, type Terrain } from '../city/terrain.ts'
 import { initAssets } from '../assets.ts'
+import { buildWheelchair, CHAIR } from './wheelchair.ts'
 
 /** The pace the stride is baked at; each walker's playback is scaled to their own speed from it. */
 const BAKE_SPEED = 1.35
@@ -59,6 +61,15 @@ const CYCLE_CADENCE = 70
 const CYCLE_SPEED = 4.2
 /** How many of the variants are cyclists, built early so the first cyclist in the road is not a box. */
 const CYCLISTS = 2
+/** wheelchair users' bodies (built last: they are rare) and the sit clip they are baked in */
+const CHAIR_BODIES = 2
+const CHAIR_CLIP = 'Sitting_Idle_Loop'
+/** the hips sit this far above the seat's top, and this far behind the seat's centre */
+const CHAIR_HIP_UP = 0.1
+const CHAIR_HIP_BACK = 0.06
+/** wheelchair frames: black, silver, graphite, and now and then a colour */
+const CHAIR_FRAMES: [number, number, number][] = [[0.08, 0.08, 0.09], [0.08, 0.08, 0.09], [0.7, 0.71, 0.73], [0.7, 0.71, 0.73],
+  [0.3, 0.31, 0.33], [0.1, 0.25, 0.6], [0.6, 0.08, 0.1], [0.35, 0.15, 0.5]]
 /** The skin tone the variants are built with; each walker's own is multiplied in relative to it. */
 export const BASE_SKIN = [0xdc / 255, 0x9c / 255, 0x70 / 255] as const
 
@@ -77,9 +88,11 @@ interface Variant {
   buf?: { cap: number; matrices: Float32Array; settings: Float32Array; colours: Record<Part, Float32Array> }
   manager: BakedVertexAnimationManager
   /** the gait baked: walkers get walk variants, runners run variants, cyclists pedal on a kit bike */
-  gait: 'walk' | 'run' | 'cycle'
+  gait: 'walk' | 'run' | 'cycle' | 'chair'
   /** the pace it was baked at */
   pace: number
+  /** the root's height over the ground (a walker's feet are 0.155 under it; a chair's body is lifted onto its seat) */
+  lift?: number
 }
 
 export class BakedCrowd {
@@ -112,6 +125,89 @@ export class BakedCrowd {
         console.warn('crowd variant', i, e instanceof Error ? e.message : String(e))
       }
     }
+    for (let i = 0; i < CHAIR_BODIES; i++) {
+      try {
+        const seed = 0x3c6ef372 ^ Math.imul(i + 1, 0x9e3779b9)
+        const v = await this.chairVariant(cityClothes(randomSpec(seed), seed, 6 + i), i)
+        if (v) this.variants.push(v)
+      } catch (e) {
+        console.warn('crowd chair variant', i, e instanceof Error ? e.message : String(e))
+      }
+    }
+  }
+
+  /**
+   * A body sat in a wheelchair (owner, 2026-11-28: "very occasional people in wheelchairs"): the kit's chair sit
+   * baked over its idle loop, as the café diners are, lifted onto a wheelchair built under its hips.
+   */
+  private async chairVariant(seedSpec: AvatarSpec, index: number): Promise<Variant | null> {
+    const set = await loadClips()
+    const spec = cloneSpec(normalizeSpec(seedSpec))
+    spec.skin.color = '#dc9c70'
+    spec.hair.color = '#ffffff'
+    for (const c of spec.clothes) c.color = '#ffffff'
+    if (spec.clothes.length >= 3) spec.clothes[spec.clothes.length - 1].id = 'shoes06'
+    await initAssets()
+    const geometry = await new GeometryService().request(spec, 'low')
+    if (!geometry) return null
+    const avatar = new Avatar(this.scene, spec, { geometry, quality: 'low', name: `crowdChair${index}` })
+    avatar.root.setEnabled(false)
+    await avatar.whenReady()
+    avatar.animator.useClips(set)
+    avatar.animator.play(CHAIR_CLIP)
+    for (let i = 0; i < 40; i++) avatar.update(1 / 60)
+    const loop = Math.min(4, Math.max(1, (set.clips[CHAIR_CLIP]?.frames ?? 60) / set.fps))
+    const meshes = avatar.getMeshes()
+    const body = meshes.find((m) => m.name.endsWith('.body')) ?? meshes[0]
+    const skeleton = body.skeleton
+    if (!skeleton) return null
+    const floatsPerFrame = (skeleton.bones.length + 1) * 16
+    const data = new Float32Array(floatsPerFrame * (FRAMES + 1))
+    const nodes = avatar.root.getChildTransformNodes(false)
+    const hips = skeleton.bones.find((b) => /hips|pelvis/i.test(b.name)) ?? skeleton.bones[0]
+    const hip = new Vector3()
+    let feetZ = -Infinity
+    for (let f = 0; f <= FRAMES; f++) {
+      if (f > 0) avatar.update(loop / FRAMES)
+      avatar.root.computeWorldMatrix(true)
+      for (const n of nodes) n.computeWorldMatrix(true)
+      for (const m of meshes) m.computeWorldMatrix(true)
+      skeleton.prepare(true)
+      data.set(skeleton.getTransformMatrices(body), f * floatsPerFrame)
+      if (f === 0) {
+        hip.copyFrom(hips.getAbsolutePosition(body))
+        body.refreshBoundingInfo({ applySkeleton: true })
+        const bb = body.getBoundingInfo().boundingBox
+        feetZ = bb.maximumWorld.z
+      }
+    }
+    body.refreshBoundingInfo()
+    // onto the seat: the hips this far over its top
+    const lift = CHAIR.seatY + CHAIR_HIP_UP - hip.y
+    const manager = new BakedVertexAnimationManager(this.scene)
+    manager.texture = new VertexAnimationBaker(this.scene, body).textureFromBakedVertexData(data)
+    const parts = instancedParts(this.scene, meshes, spec, manager)
+    // the chair, in the root's frame: built with feet on y = 0, then moved down by the body's lift
+    const chair = buildWheelchair(this.scene, `crowdChair${index}`, hip.x, hip.z + CHAIR_HIP_BACK + CHAIR.seatD / 2 - 0.06,
+      Number.isFinite(feetZ) ? feetZ - 0.1 : undefined)
+    if (!chair) return null
+    for (const [mesh, part] of [[chair.frame, 'frame'], [chair.dark, 'plain']] as const) {
+      mesh.position.y = -lift
+      mesh.bakeCurrentTransformIntoVertices()
+      mesh.thinInstanceRegisterAttribute('color', 4)
+      mesh.thinInstanceCount = 0
+      mesh.alwaysSelectAsActiveMesh = true
+      mesh.isPickable = false
+      mesh.renderingGroupId = 3
+      mesh.layerMask = 0x0fffffff | PEOPLE
+      parts.push({ mesh, part, near: Infinity })
+    }
+    peopleLights(this.scene)
+    avatar.root.position.setAll(0)
+    avatar.root.rotationQuaternion = Quaternion.Identity()
+    avatar.root.setEnabled(true)
+    for (const { mesh } of parts) mesh.setEnabled(false)
+    return { meshes: parts, fps: FRAMES / loop, manager, gait: 'chair', pace: 1, lift }
   }
 
   private async variant(seedSpec: AvatarSpec, index: number, cycle = false): Promise<Variant | null> {
@@ -218,10 +314,10 @@ export class BakedCrowd {
 
   /** a walker's body: a running variant for a runner, a pedalling one for a cyclist, a walking one otherwise */
   private variantFor(w: Walker): number {
-    const want = w.kind
+    const want = w.chair ? 'chair' : w.kind
     const pool = this.variants.map((v, i) => (v.gait === want ? i : -1)).filter((i) => i >= 0)
     // no variant of that gait built yet: the box renderer keeps them (a walker falls back to any body)
-    if (pool.length === 0) return want === 'walk' ? 0 : -1
+    if (pool.length === 0) return want === 'walk' ? 0 : want === 'chair' ? -2 : -1
     let h = Math.imul(w.id ^ 0x85ebca6b, 0xc2b2ae35) >>> 0
     h = (h ^ (h >>> 16)) >>> 0
     return pool[h % pool.length]
@@ -237,6 +333,7 @@ export class BakedCrowd {
       const d = distance(w.at, rider)
       if (d > RANGE) continue
       const vi = this.variantFor(w)
+      if (vi === -2) { this.drawn.add(w.id); continue }   // no chair built yet: nobody, rather than a walking box
       if (vi < 0) continue            // no body of that gait yet: the box renderer draws them
       groups[vi].push({ w, d })
       this.drawn.add(w.id)
@@ -273,7 +370,7 @@ export class BakedCrowd {
       const { matrices, settings, colours } = v.buf
       list.forEach(({ w, d }, i) => {
         // a walker's feet are 0.155 m under the kit's root; a bike's wheels stand on it
-        const y = (w.y ?? (w.park ? (terrain?.rawHeightAt(w.at.x, w.at.z) ?? 0) : nearLevel(terrain?.heightAt(w.at.x, w.at.z) ?? 0, w.level))) + (v.gait === 'cycle' ? 0 : 0.155)
+        const y = (w.y ?? (w.park ? (terrain?.rawHeightAt(w.at.x, w.at.z) ?? 0) : nearLevel(terrain?.heightAt(w.at.x, w.at.z) ?? 0, w.level))) + (v.lift ?? (v.gait === 'cycle' ? 0 : 0.155))
         // the kit's bodies are life-size already; the walker's height varies them a little around it, and
         // at the edge of the drawn range they grow in from nothing instead of appearing whole
         const grow = Math.min(1, Math.max(0, (RANGE - d) / GROW))
@@ -284,13 +381,15 @@ export class BakedCrowd {
         // each walker somewhere different in the stride, at a pace that matches their speed, so feet
         // do not slide and nobody marches in step
         const offset = (w.id * 7.31) % FRAMES
-        settings.set([0, FRAMES, offset, v.fps * (w.speed / v.pace)], i * 4)
+        // (a chair's body sits still and breathes: its idle loop plays at its own pace)
+        settings.set([0, FRAMES, offset, v.gait === 'chair' ? v.fps : v.fps * (w.speed / v.pace)], i * 4)
         colours.skin.set([w.skin[0] / BASE_SKIN[0], w.skin[1] / BASE_SKIN[1], w.skin[2] / BASE_SKIN[2], 1], i * 4)
         colours.top.set([w.shirt[0], w.shirt[1], w.shirt[2], 1], i * 4)
         colours.bottom.set([w.trousers[0], w.trousers[1], w.trousers[2], 1], i * 4)
         colours.hair.set([w.hair[0], w.hair[1], w.hair[2], 1], i * 4)
         // the bike's frame: the box renderer's colour for it, a darker take on the shirt
-        colours.frame.set([w.shirt[0] * 0.5 + 0.1, w.shirt[1] * 0.5 + 0.1, w.shirt[2] * 0.5 + 0.1, 1], i * 4)
+        const cf = v.gait === 'chair' ? CHAIR_FRAMES[(w.id * 2654435761 >>> 0) % CHAIR_FRAMES.length] : null
+        colours.frame.set(cf ? [cf[0], cf[1], cf[2], 1] : [w.shirt[0] * 0.5 + 0.1, w.shirt[1] * 0.5 + 0.1, w.shirt[2] * 0.5 + 0.1, 1], i * 4)
       })
       for (const { mesh, near: range } of v.meshes) {
         const count = within(range)
