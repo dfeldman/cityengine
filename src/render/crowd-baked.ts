@@ -45,6 +45,7 @@ import { nearLevel, type Terrain } from '../city/terrain.ts'
 import { initAssets } from '../assets.ts'
 import { buildWheelchair, CHAIR } from './wheelchair.ts'
 import { buildPram } from './pram.ts'
+import { buildSkateboard, BOARD_TOP } from './skateboard.ts'
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 
 /** The pace the stride is baked at; each walker's playback is scaled to their own speed from it. */
@@ -75,6 +76,15 @@ const PRAM_WRIST_UP = 0.025
 /** pram bodies and hoods: navy, black, charcoal, grey, olive, camel, bordeaux, a soft blue */
 const PRAM_COLOURS: [number, number, number][] = [[0.1, 0.12, 0.22], [0.07, 0.07, 0.08], [0.2, 0.2, 0.22], [0.45, 0.46, 0.48],
   [0.3, 0.33, 0.24], [0.62, 0.5, 0.35], [0.4, 0.1, 0.14], [0.45, 0.58, 0.72]]
+/** skaters' bodies, the clip under their stance, and the stance (crowd-baked.ts `skateStance`; metres, radians) */
+const SKATE_BODIES = 2
+/** the body turned side-on to its travel: the way it rolls is then the body's −x, which the stance looks along */
+const SKATE_YAW = Math.PI / 2
+const SKATE_CLIP = 'Idle_Loop'
+const SKATE = { crouch: 0.1, feet: 0.46, deck: BOARD_TOP, armOut: 0.42, armDrop: 0.42, spineYaw: -0.25, lookYaw: -1.1 }
+/** decks: natural maple, black, red, a print or two */
+const DECK_COLOURS: [number, number, number][] = [[0.78, 0.62, 0.42], [0.08, 0.08, 0.08], [0.7, 0.12, 0.1], [0.12, 0.35, 0.6],
+  [0.9, 0.75, 0.15], [0.2, 0.5, 0.3]]
 /** wheelchair users' bodies (built last: they are rare) and the sit clip they are baked in */
 const CHAIR_BODIES = 2
 const CHAIR_CLIP = 'Sitting_Idle_Loop'
@@ -102,7 +112,7 @@ interface Variant {
   buf?: { cap: number; matrices: Float32Array; settings: Float32Array; colours: Record<Part, Float32Array> }
   manager: BakedVertexAnimationManager
   /** the gait baked: walkers get walk variants, runners run variants, cyclists pedal on a kit bike */
-  gait: 'walk' | 'run' | 'cycle' | 'chair' | 'pram'
+  gait: 'walk' | 'run' | 'cycle' | 'chair' | 'pram' | 'skate'
   /** the pace it was baked at */
   pace: number
   /** the root's height over the ground (a walker's feet are 0.155 under it; a chair's body is lifted onto its seat) */
@@ -148,6 +158,15 @@ export class BakedCrowd {
         console.warn('crowd pram variant', i, e instanceof Error ? e.message : String(e))
       }
     }
+    for (let i = 0; i < SKATE_BODIES; i++) {
+      try {
+        const seed = 0x510e527f ^ Math.imul(i + 1, 0x9e3779b9)
+        const v = await this.chairVariant(cityClothes(randomSpec(seed), seed, 8 + i), 300 + i, 'skate')
+        if (v) this.variants.push(v)
+      } catch (e) {
+        console.warn('crowd skate variant', i, e instanceof Error ? e.message : String(e))
+      }
+    }
     for (let i = 0; i < CHAIR_BODIES; i++) {
       try {
         const seed = 0x3c6ef372 ^ Math.imul(i + 1, 0x9e3779b9)
@@ -163,7 +182,9 @@ export class BakedCrowd {
    * A body sat in a wheelchair (owner, 2026-11-28: "very occasional people in wheelchairs"): the kit's chair sit
    * baked over its idle loop, as the café diners are, lifted onto a wheelchair built under its hips.
    */
-  private async chairVariant(seedSpec: AvatarSpec, index: number): Promise<Variant | null> {
+  private async chairVariant(seedSpec: AvatarSpec, index: number, kind: 'chair' | 'skate' = 'chair'): Promise<Variant | null> {
+    const skate = kind === 'skate'
+    const clip = skate ? SKATE_CLIP : CHAIR_CLIP
     const set = await loadClips()
     const spec = cloneSpec(normalizeSpec(seedSpec))
     spec.skin.color = '#dc9c70'
@@ -173,13 +194,13 @@ export class BakedCrowd {
     await initAssets()
     const geometry = await new GeometryService().request(spec, 'low')
     if (!geometry) return null
-    const avatar = new Avatar(this.scene, spec, { geometry, quality: 'low', name: `crowdChair${index}` })
+    const avatar = new Avatar(this.scene, spec, { geometry, quality: 'low', name: `${skate ? 'crowdSkater' : 'crowdChair'}${index}` })
     avatar.root.setEnabled(false)
     await avatar.whenReady()
     avatar.animator.useClips(set)
-    avatar.animator.play(CHAIR_CLIP)
+    avatar.animator.play(clip)
     for (let i = 0; i < 40; i++) avatar.update(1 / 60)
-    const loop = Math.min(4, Math.max(1, (set.clips[CHAIR_CLIP]?.frames ?? 60) / set.fps))
+    const loop = Math.min(4, Math.max(1, (set.clips[clip]?.frames ?? 60) / set.fps))
     const meshes = avatar.getMeshes()
     const body = meshes.find((m) => m.name.endsWith('.body')) ?? meshes[0]
     const skeleton = body.skeleton
@@ -187,6 +208,8 @@ export class BakedCrowd {
     const floatsPerFrame = (skeleton.bones.length + 1) * 16
     const data = new Float32Array(floatsPerFrame * (FRAMES + 1))
     const nodes = avatar.root.getChildTransformNodes(false)
+    const stance = skate ? skateStance(avatar.root, nodes) : null
+    if (skate && !stance) return null
     const hips = skeleton.bones.find((b) => /hips|pelvis/i.test(b.name)) ?? skeleton.bones[0]
     const hip = new Vector3()
     let feetZ = -Infinity
@@ -194,6 +217,7 @@ export class BakedCrowd {
       if (f > 0) avatar.update(loop / FRAMES)
       avatar.root.computeWorldMatrix(true)
       for (const n of nodes) n.computeWorldMatrix(true)
+      if (stance) { stance.apply(); for (const n of nodes) n.computeWorldMatrix(true) }
       for (const m of meshes) m.computeWorldMatrix(true)
       skeleton.prepare(true)
       data.set(skeleton.getTransformMatrices(body), f * floatsPerFrame)
@@ -206,15 +230,18 @@ export class BakedCrowd {
     }
     body.refreshBoundingInfo()
     // onto the seat: the hips this far over its top
-    const lift = CHAIR.seatY + CHAIR_HIP_UP - hip.y
+    // (a skater's feet keep the walkers' 0.155 under the root; the board's ground is there)
+    const lift = skate ? 0.155 : CHAIR.seatY + CHAIR_HIP_UP - hip.y
     const manager = new BakedVertexAnimationManager(this.scene)
     manager.texture = new VertexAnimationBaker(this.scene, body).textureFromBakedVertexData(data)
     const parts = instancedParts(this.scene, meshes, spec, manager)
     // the chair, in the root's frame: built with feet on y = 0, then moved down by the body's lift
-    const chair = buildWheelchair(this.scene, `crowdChair${index}`, hip.x, hip.z + CHAIR_HIP_BACK + CHAIR.seatD / 2 - 0.06,
+    const chair = skate ? null : buildWheelchair(this.scene, `crowdChair${index}`, hip.x, hip.z + CHAIR_HIP_BACK + CHAIR.seatD / 2 - 0.06,
       Number.isFinite(feetZ) ? feetZ - 0.1 : undefined)
-    if (!chair) return null
-    for (const [mesh, part] of [[chair.frame, 'frame'], [chair.dark, 'plain']] as const) {
+    const board = skate ? buildSkateboard(this.scene, `crowdSkater${index}`) : null
+    const props = chair ? [[chair.frame, 'frame'], [chair.dark, 'plain']] as const : board ? [[board.deck, 'frame'], [board.gear, 'plain']] as const : null
+    if (!props) return null
+    for (const [mesh, part] of props) {
       mesh.position.y = -lift
       mesh.bakeCurrentTransformIntoVertices()
       mesh.thinInstanceRegisterAttribute('color', 4)
@@ -230,7 +257,7 @@ export class BakedCrowd {
     avatar.root.rotationQuaternion = Quaternion.Identity()
     avatar.root.setEnabled(true)
     for (const { mesh } of parts) mesh.setEnabled(false)
-    return { meshes: parts, fps: FRAMES / loop, manager, gait: 'chair', pace: 1, lift }
+    return { meshes: parts, fps: FRAMES / loop, manager, gait: kind, pace: 1, lift }
   }
 
   private async variant(seedSpec: AvatarSpec, index: number, cycle = false, pram = false): Promise<Variant | null> {
@@ -355,10 +382,10 @@ export class BakedCrowd {
 
   /** a walker's body: a running variant for a runner, a pedalling one for a cyclist, a walking one otherwise */
   private variantFor(w: Walker): number {
-    const want = w.chair ? 'chair' : w.pram ? 'pram' : w.kind
+    const want = w.chair ? 'chair' : w.pram ? 'pram' : w.skate ? 'skate' : w.kind
     const pool = this.variants.map((v, i) => (v.gait === want ? i : -1)).filter((i) => i >= 0)
     // no variant of that gait built yet: the box renderer keeps them (a walker falls back to any body)
-    if (pool.length === 0) return want === 'walk' ? 0 : want === 'chair' || want === 'pram' ? -2 : -1
+    if (pool.length === 0) return want === 'walk' ? 0 : want === 'chair' || want === 'pram' || want === 'skate' ? -2 : -1
     let h = Math.imul(w.id ^ 0x85ebca6b, 0xc2b2ae35) >>> 0
     h = (h ^ (h >>> 16)) >>> 0
     return pool[h % pool.length]
@@ -417,19 +444,19 @@ export class BakedCrowd {
         const grow = Math.min(1, Math.max(0, (RANGE - d) / GROW))
         const s = (0.94 + (w.height - 0.9) * 0.5) * grow
         one.set(s, s, s)
-        Matrix.ComposeToRef(one, Quaternion.RotationYawPitchRoll(w.heading, 0, 0), new Vector3(w.at.x, y, w.at.z), m)
+        Matrix.ComposeToRef(one, Quaternion.RotationYawPitchRoll(w.heading + (v.gait === 'skate' ? SKATE_YAW : 0), 0, 0), new Vector3(w.at.x, y, w.at.z), m)
         m.copyToArray(matrices, i * 16)
         // each walker somewhere different in the stride, at a pace that matches their speed, so feet
         // do not slide and nobody marches in step
         const offset = (w.id * 7.31) % FRAMES
         // (a chair's body sits still and breathes: its idle loop plays at its own pace)
-        settings.set([0, FRAMES, offset, v.gait === 'chair' ? v.fps : v.fps * (w.speed / v.pace)], i * 4)
+        settings.set([0, FRAMES, offset, v.gait === 'chair' || v.gait === 'skate' ? v.fps : v.fps * (w.speed / v.pace)], i * 4)
         colours.skin.set([w.skin[0] / BASE_SKIN[0], w.skin[1] / BASE_SKIN[1], w.skin[2] / BASE_SKIN[2], 1], i * 4)
         colours.top.set([w.shirt[0], w.shirt[1], w.shirt[2], 1], i * 4)
         colours.bottom.set([w.trousers[0], w.trousers[1], w.trousers[2], 1], i * 4)
         colours.hair.set([w.hair[0], w.hair[1], w.hair[2], 1], i * 4)
         // the bike's frame: the box renderer's colour for it, a darker take on the shirt
-        const tint = v.gait === 'chair' ? CHAIR_FRAMES : v.gait === 'pram' ? PRAM_COLOURS : null
+        const tint = v.gait === 'chair' ? CHAIR_FRAMES : v.gait === 'pram' ? PRAM_COLOURS : v.gait === 'skate' ? DECK_COLOURS : null
         const cf = tint ? tint[(w.id * 2654435761 >>> 0) % tint.length] : null
         colours.frame.set(cf ? [cf[0], cf[1], cf[2], 1] : [w.shirt[0] * 0.5 + 0.1, w.shirt[1] * 0.5 + 0.1, w.shirt[2] * 0.5 + 0.1, 1], i * 4)
       })
@@ -532,47 +559,106 @@ export function instancedParts(scene: Scene, meshes: Mesh[], spec: AvatarSpec, m
 function handleHold(root: TransformNode, nodes: TransformNode[]): { handle: Vector3; apply: () => void } | null {
   const by = (b: string): TransformNode | undefined => nodes.find((n) => n.name.endsWith(`.${b}`))
   const hips = by('hips')
-  const arms = ([1, -1] as const).map((s) => {
-    const k = s > 0 ? 'L' : 'R'
-    return { s, shoulder: by(`shoulder.${k}`), upper: by(`upperArm.${k}`), fore: by(`forearm.${k}`), hand: by(`hand.${k}`) }
-  })
-  if (!hips || arms.some((a) => !a.shoulder || !a.upper || !a.fore || !a.hand)) return null
+  const arms = limbs(nodes, 'shoulder', 'upperArm', 'forearm', 'hand')
+  if (!hips || !arms) return null
   root.computeWorldMatrix(true)
   for (const n of nodes) n.computeWorldMatrix(true)
-  const sh = arms[0].upper!.getAbsolutePosition()
+  const sh = arms[0].upper.getAbsolutePosition()
   const handle = new Vector3(0, hips.getAbsolutePosition().y + PRAM_HANDLE_UP, sh.z + PRAM_REACH)
-  const qU = new Quaternion(), qF = new Quaternion(), tmp = new Quaternion(), inv = new Quaternion()
   const apply = (): void => {
     for (const a of arms) {
-      const upper = a.upper!, fore = a.fore!, hand = a.hand!
-      const S = upper.getAbsolutePosition().clone()
       // the hand on its own side of the handle (+x is the body's left, the kit's .L side)
-      const side = Math.sign(S.x) || a.s
-      const T = new Vector3(side * PRAM_HANDS / 2, handle.y, handle.z)
-      const Lu = fore.position.length(), Lf = hand.position.length()
-      const toT = T.subtract(S)
-      const d = Math.min(toT.length(), (Lu + Lf) * 0.999)
-      const u = toT.normalize()
-      const along = (Lu * Lu - Lf * Lf + d * d) / (2 * d)
-      const h = Math.sqrt(Math.max(0, Lu * Lu - along * along))
-      const pole = new Vector3(side * 0.5, -1, -0.2)
-      pole.subtractInPlace(u.scale(Vector3.Dot(pole, u))).normalize()
-      const E = S.add(u.scale(along)).add(pole.scale(h))
-      Quaternion.FromUnitVectorsToRef(fore.position.normalizeToNew(), E.subtract(S).normalize(), qU)
-      const restF = hand.position.normalizeToNew().applyRotationQuaternion(qU)
-      Quaternion.FromUnitVectorsToRef(restF, T.subtract(E).normalize(), tmp)
-      tmp.multiplyToRef(qU, qF)
-      // locals: under the parent's world turn
-      a.shoulder!.absoluteRotationQuaternion.conjugateToRef(inv)
-      inv.multiplyToRef(qU, upper.rotationQuaternion!)
-      qU.conjugateToRef(inv)
-      inv.multiplyToRef(qF, fore.rotationQuaternion!)
-      upper.computeWorldMatrix(true)
-      fore.computeWorldMatrix(true)
-      hand.computeWorldMatrix(true)
+      const side = Math.sign(a.upper.getAbsolutePosition().x) || a.s
+      twoBone(a, new Vector3(side * PRAM_HANDS / 2, handle.y + PRAM_WRIST_UP, handle.z - PRAM_WRIST_BACK), new Vector3(side * 0.6, -1, -0.5))
     }
   }
   return { handle, apply }
+}
+
+type Limb = { s: 1 | -1; parent: TransformNode; upper: TransformNode; fore: TransformNode; end: TransformNode }
+
+/** a pair of limbs (left, right) by the kit's bone names: the parent each hangs from, its two bones and its end */
+function limbs(nodes: TransformNode[], parent: string, upper: string, fore: string, end: string): Limb[] | null {
+  const by = (b: string): TransformNode | undefined => nodes.find((n) => n.name.endsWith(`.${b}`))
+  const out: Limb[] = []
+  for (const s of [1, -1] as const) {
+    const k = s > 0 ? 'L' : 'R'
+    const p = by(parent.includes('.') || parent === 'hips' ? parent : `${parent}.${k}`), u = by(`${upper}.${k}`), f = by(`${fore}.${k}`), e = by(`${end}.${k}`)
+    if (!p || !u || !f || !e) return null
+    out.push({ s, parent: p, upper: u, fore: f, end: e })
+  }
+  return out
+}
+
+/**
+ * A two-bone reach: turn `upper` and `fore` so `end` meets `T` (root frame), the middle joint bent toward `pole`. The
+ * kit's bones rest with identity rotations, so a bone's rest direction is its child's offset, and its world turn is
+ * just the turn onto the new one; each local is that under its parent's world turn.
+ */
+function twoBone(l: Limb, T: Vector3, poleDir: Vector3): void {
+  const { upper, fore, end } = l
+  const S = upper.getAbsolutePosition().clone()
+  const Lu = fore.position.length(), Lf = end.position.length()
+  const toT = T.subtract(S)
+  const d = Math.max(0.05, Math.min(toT.length(), (Lu + Lf) * 0.999))
+  const u = toT.normalize()
+  const along = (Lu * Lu - Lf * Lf + d * d) / (2 * d)
+  const h = Math.sqrt(Math.max(0, Lu * Lu - along * along))
+  const pole = poleDir.clone()
+  pole.subtractInPlace(u.scale(Vector3.Dot(pole, u))).normalize()
+  const E = S.add(u.scale(along)).add(pole.scale(h))
+  const qU = new Quaternion(), qF = new Quaternion(), tmp = new Quaternion(), inv = new Quaternion()
+  Quaternion.FromUnitVectorsToRef(fore.position.normalizeToNew(), E.subtract(S).normalize(), qU)
+  const restF = end.position.normalizeToNew().applyRotationQuaternion(qU)
+  Quaternion.FromUnitVectorsToRef(restF, T.subtract(E).normalize(), tmp)
+  tmp.multiplyToRef(qU, qF)
+  l.parent.absoluteRotationQuaternion.conjugateToRef(inv)
+  inv.multiplyToRef(qU, upper.rotationQuaternion!)
+  qU.conjugateToRef(inv)
+  inv.multiplyToRef(qF, fore.rotationQuaternion!)
+  upper.computeWorldMatrix(true)
+  fore.computeWorldMatrix(true)
+  end.computeWorldMatrix(true)
+}
+
+/**
+ * A skater's stance on the board (render/skateboard.ts): the body side-on to the way it rolls (travel is its −x), hips
+ * dropped into a crouch, feet wide on the deck over the trucks, knees forward, arms a little out for balance, and the
+ * head and neck turned to look where it is going. Applied over the kit's idle loop each baked frame.
+ */
+function skateStance(root: TransformNode, nodes: TransformNode[]): { apply: () => void } | null {
+  const by = (b: string): TransformNode | undefined => nodes.find((n) => n.name.endsWith(`.${b}`))
+  const hips = by('hips'), neck = by('neck'), head = by('head'), spine = by('spine')
+  const legs = limbs(nodes, 'hips', 'thigh', 'shin', 'foot')
+  const arms = limbs(nodes, 'shoulder', 'upperArm', 'forearm', 'hand')
+  if (!hips || !legs || !arms) return null
+  root.computeWorldMatrix(true)
+  for (const n of nodes) n.computeWorldMatrix(true)
+  // the ankles' height over the ground standing, so they keep it over the deck
+  const ankle = Math.min(...legs.map((l) => l.end.getAbsolutePosition().y))
+  const twist = (n: TransformNode | undefined, yaw: number, roll = 0): void => {
+    if (!n) return
+    n.rotationQuaternion!.multiplyInPlace(Quaternion.RotationYawPitchRoll(yaw, 0, roll))
+  }
+  const apply = (): void => {
+    hips.position.y -= SKATE.crouch
+    twist(spine, SKATE.spineYaw)
+    twist(neck, SKATE.lookYaw * 0.4)
+    twist(head, SKATE.lookYaw * 0.6)
+    hips.computeWorldMatrix(true)
+    for (const n of nodes) n.computeWorldMatrix(true)
+    for (const l of legs) {
+      // +x is the body's left: the left foot on the deck's +x end
+      const side = Math.sign(l.upper.getAbsolutePosition().x) || l.s
+      twoBone(l, new Vector3(side * SKATE.feet / 2, ankle + SKATE.deck, 0.02), new Vector3(side * 0.3, 0, 1))
+    }
+    for (const a of arms) {
+      const side = Math.sign(a.upper.getAbsolutePosition().x) || a.s
+      const sh = a.upper.getAbsolutePosition()
+      twoBone(a, new Vector3(side * SKATE.armOut, sh.y - SKATE.armDrop, sh.z + (side > 0 ? 0.12 : -0.08)), new Vector3(0, -0.6, -1))
+    }
+  }
+  return { apply }
 }
 
 /** One stride of the kit's walk (or run) at this pace, found by watching its gait phase wrap: 0..1 per stride. */

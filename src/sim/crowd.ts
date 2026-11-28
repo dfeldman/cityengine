@@ -96,6 +96,8 @@ export interface Walker {
   chair?: true
   /** pushing a pram (render/crowd-baked.ts): the pram goes ahead of them */
   pram?: true
+  /** on a skateboard (render/crowd-baked.ts): a runner's pace, never on steps */
+  skate?: true
 }
 
 export interface CrowdConfig { perKm: number; range: number }
@@ -158,6 +160,15 @@ let chairShare = CHAIR_SHARE
 export const PRAM_SHARE = 0.01
 const PRAM_GROUPS_PER_PERSON = 0.32
 let pramShare = PRAM_SHARE
+/**
+ * SKATEBOARDERS (owner, 2026-11-28: "skateboarders occasionally"): this share of the runners is on a board instead, at a board's pace
+ * (streets, plazas and park paths alike; never steps).
+ */
+export const SKATE_OF_RUNNERS = 0.08
+const SKATE_PACE: [number, number] = [2.8, 4.2]
+let skateShare = SKATE_OF_RUNNERS
+/** `?skaters=1`: every runner who could, skates (for shots) */
+export function crowdSkaters(share: number): void { skateShare = share }
 /** `?prams=1`: every group that could, pushes a pram (for shots) */
 export function crowdPrams(share: number): void { pramShare = share }
 /** `?chairs=1`: every group of one or two in a chair (for shots) */
@@ -470,7 +481,7 @@ export class Crowd {
       const ne = this.g.edges.get(x.edgeId)!
       if (w.kind === 'cycle') return bikeWay(ne)
       if (!this.walkable(ne)) return false
-      if ((w.chair || w.pram) && ne.kind === 'steps') return false
+      if ((w.chair || w.pram || w.skate) && ne.kind === 'steps') return false
       /*
        * …and not onto a dual carriageway's median: the side they would carry on along must have a pavement. Only the
        * spawn asked, and walkers coming on from the next edge — where a two-way street splits into its one-way
@@ -593,8 +604,16 @@ export class Crowd {
          */
         const festival = this.zoneFactor(mid) >= 3
         if (roll < cycling + (festival ? 0.02 : trail ? 0.35 : 0.14)) {
+          // (a stable draw from the runner's own id, so the street's other draws stay as they were)
+          const skateDraw = ((Math.imul(nextWalkerId ^ 0x1b873593, 0xcc9e2d51) >>> 0) % 100000) / 100000
+          const skate = e.kind !== 'steps' && skateDraw < skateShare
           this.walkers.push({ ...base, id: nextWalkerId++, side, kind: 'run', speed: trail ? 3.2 + r() * 1.4 : 2.6 + r() * 0.9,
-            height: 0.95 + r() * 0.15, phase: r() * Math.PI * 2, ...dressed(r, true) })
+            height: 0.95 + r() * 0.15, phase: r() * Math.PI * 2, ...dressed(r, !skate) })
+          if (skate) {
+            const w = this.walkers[this.walkers.length - 1]
+            w.skate = true
+            w.speed = SKATE_PACE[0] + ((skateDraw * 7919) % 1) * (SKATE_PACE[1] - SKATE_PACE[0])
+          }
           continue
         }
         // a group: alone a quarter of the time, a couple most often, then threes and fours (a family)
