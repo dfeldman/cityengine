@@ -44,6 +44,8 @@ import { distance, type Point } from '../city/geo.ts'
 import { nearLevel, type Terrain } from '../city/terrain.ts'
 import { initAssets } from '../assets.ts'
 import { buildWheelchair, CHAIR } from './wheelchair.ts'
+import { buildPram } from './pram.ts'
+import type { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 
 /** The pace the stride is baked at; each walker's playback is scaled to their own speed from it. */
 const BAKE_SPEED = 1.35
@@ -61,6 +63,15 @@ const CYCLE_CADENCE = 70
 const CYCLE_SPEED = 4.2
 /** How many of the variants are cyclists, built early so the first cyclist in the road is not a box. */
 const CYCLISTS = 2
+/** pram pushers' bodies (walk variants with their hands on a handle) */
+const PRAM_BODIES = 2
+/** the handle: this far ahead of the shoulders, this far above the hips' joint, hands this far apart */
+const PRAM_REACH = 0.42
+const PRAM_HANDLE_UP = 0.14
+const PRAM_HANDS = 0.42
+/** pram bodies and hoods: navy, black, charcoal, grey, olive, camel, bordeaux, a soft blue */
+const PRAM_COLOURS: [number, number, number][] = [[0.1, 0.12, 0.22], [0.07, 0.07, 0.08], [0.2, 0.2, 0.22], [0.45, 0.46, 0.48],
+  [0.3, 0.33, 0.24], [0.62, 0.5, 0.35], [0.4, 0.1, 0.14], [0.45, 0.58, 0.72]]
 /** wheelchair users' bodies (built last: they are rare) and the sit clip they are baked in */
 const CHAIR_BODIES = 2
 const CHAIR_CLIP = 'Sitting_Idle_Loop'
@@ -88,7 +99,7 @@ interface Variant {
   buf?: { cap: number; matrices: Float32Array; settings: Float32Array; colours: Record<Part, Float32Array> }
   manager: BakedVertexAnimationManager
   /** the gait baked: walkers get walk variants, runners run variants, cyclists pedal on a kit bike */
-  gait: 'walk' | 'run' | 'cycle' | 'chair'
+  gait: 'walk' | 'run' | 'cycle' | 'chair' | 'pram'
   /** the pace it was baked at */
   pace: number
   /** the root's height over the ground (a walker's feet are 0.155 under it; a chair's body is lifted onto its seat) */
@@ -123,6 +134,15 @@ export class BakedCrowd {
         if (v) this.variants.push(v)
       } catch (e) {
         console.warn('crowd variant', i, e instanceof Error ? e.message : String(e))
+      }
+    }
+    for (let i = 0; i < PRAM_BODIES; i++) {
+      try {
+        const seed = 0xa54ff53a ^ Math.imul(i + 1, 0x9e3779b9)
+        const v = await this.variant(cityClothes(randomSpec(seed), seed, 4 + i), 200 + i, false, true)
+        if (v) this.variants.push(v)
+      } catch (e) {
+        console.warn('crowd pram variant', i, e instanceof Error ? e.message : String(e))
       }
     }
     for (let i = 0; i < CHAIR_BODIES; i++) {
@@ -210,9 +230,9 @@ export class BakedCrowd {
     return { meshes: parts, fps: FRAMES / loop, manager, gait: 'chair', pace: 1, lift }
   }
 
-  private async variant(seedSpec: AvatarSpec, index: number, cycle = false): Promise<Variant | null> {
+  private async variant(seedSpec: AvatarSpec, index: number, cycle = false, pram = false): Promise<Variant | null> {
     // the athletic variants (cityClothes gives the first two kit) are baked running
-    const gait: 'walk' | 'run' | 'cycle' = cycle ? 'cycle' : index % 10 < 2 ? 'run' : 'walk'
+    const gait: Variant['gait'] = pram ? 'pram' : cycle ? 'cycle' : index % 10 < 2 ? 'run' : 'walk'
     const pace = gait === 'cycle' ? CYCLE_SPEED : gait === 'run' ? 3.0 : BAKE_SPEED
     // dressed to be tinted: white clothes, neutral hair, a mid skin tone
     const spec = cloneSpec(normalizeSpec(seedSpec))
@@ -255,10 +275,12 @@ export class BakedCrowd {
     const data = new Float32Array(floatsPerFrame * (FRAMES + 1))
     const dt = stride / FRAMES
     const nodes = avatar.root.getChildTransformNodes(false)
+    const hold = pram ? handleHold(avatar.root, nodes) : null
     for (let f = 0; f <= FRAMES; f++) {
       if (f > 0) { pose(f); avatar.update(dt) }
       avatar.root.computeWorldMatrix(true)
       for (const n of nodes) n.computeWorldMatrix(true)
+      if (hold) { hold.apply(); for (const n of nodes) n.computeWorldMatrix(true) }
       for (const m of meshes) m.computeWorldMatrix(true)
       skeleton.prepare(true)
       data.set(skeleton.getTransformMatrices(body), f * floatsPerFrame)
@@ -303,6 +325,22 @@ export class BakedCrowd {
       }
       bike.root.dispose()
     }
+    if (hold) {
+      const pr = buildPram(this.scene, `crowdPram${index}`, hold.handle.y - 0.155 + 0.02, hold.handle.z)
+      if (!pr) return null
+      for (const [mesh, part] of [[pr.body, 'frame'], [pr.dark, 'plain']] as const) {
+        // built with the feet on y = 0; the body's root is 0.155 above its feet
+        mesh.position.y = -0.155
+        mesh.bakeCurrentTransformIntoVertices()
+        mesh.thinInstanceRegisterAttribute('color', 4)
+        mesh.thinInstanceCount = 0
+        mesh.alwaysSelectAsActiveMesh = true
+        mesh.isPickable = false
+        mesh.renderingGroupId = 3
+        mesh.layerMask = 0x0fffffff | PEOPLE
+        parts.push({ mesh, part, near: Infinity })
+      }
+    }
     peopleLights(this.scene)
     // the meshes stay parented to the kit's root, which stays at the origin; the instances place them
     avatar.root.position.setAll(0)
@@ -314,10 +352,10 @@ export class BakedCrowd {
 
   /** a walker's body: a running variant for a runner, a pedalling one for a cyclist, a walking one otherwise */
   private variantFor(w: Walker): number {
-    const want = w.chair ? 'chair' : w.kind
+    const want = w.chair ? 'chair' : w.pram ? 'pram' : w.kind
     const pool = this.variants.map((v, i) => (v.gait === want ? i : -1)).filter((i) => i >= 0)
     // no variant of that gait built yet: the box renderer keeps them (a walker falls back to any body)
-    if (pool.length === 0) return want === 'walk' ? 0 : want === 'chair' ? -2 : -1
+    if (pool.length === 0) return want === 'walk' ? 0 : want === 'chair' || want === 'pram' ? -2 : -1
     let h = Math.imul(w.id ^ 0x85ebca6b, 0xc2b2ae35) >>> 0
     h = (h ^ (h >>> 16)) >>> 0
     return pool[h % pool.length]
@@ -388,7 +426,8 @@ export class BakedCrowd {
         colours.bottom.set([w.trousers[0], w.trousers[1], w.trousers[2], 1], i * 4)
         colours.hair.set([w.hair[0], w.hair[1], w.hair[2], 1], i * 4)
         // the bike's frame: the box renderer's colour for it, a darker take on the shirt
-        const cf = v.gait === 'chair' ? CHAIR_FRAMES[(w.id * 2654435761 >>> 0) % CHAIR_FRAMES.length] : null
+        const tint = v.gait === 'chair' ? CHAIR_FRAMES : v.gait === 'pram' ? PRAM_COLOURS : null
+        const cf = tint ? tint[(w.id * 2654435761 >>> 0) % tint.length] : null
         colours.frame.set(cf ? [cf[0], cf[1], cf[2], 1] : [w.shirt[0] * 0.5 + 0.1, w.shirt[1] * 0.5 + 0.1, w.shirt[2] * 0.5 + 0.1, 1], i * 4)
       })
       for (const { mesh, near: range } of v.meshes) {
@@ -480,6 +519,57 @@ export function instancedParts(scene: Scene, meshes: Mesh[], spec: AvatarSpec, m
     parts.push({ mesh: m, part, near: n.endsWith('.eyes') || n.includes('.eyebrows.') ? NEAR : n.includes('.clothes.shoes') ? SHOES : Infinity })
   }
   return parts
+}
+
+/**
+ * Both hands on a pram's handle: after the walk has posed the body, each arm is turned (a two-bone reach, the elbows
+ * dropped down and out) so its hand meets the handle, which rides with the root. The kit's bones rest with identity
+ * rotations, so a bone's rest direction is its child's offset, and its world turn is just the turn onto the new one.
+ */
+function handleHold(root: TransformNode, nodes: TransformNode[]): { handle: Vector3; apply: () => void } | null {
+  const by = (b: string): TransformNode | undefined => nodes.find((n) => n.name.endsWith(`.${b}`))
+  const hips = by('hips')
+  const arms = ([1, -1] as const).map((s) => {
+    const k = s > 0 ? 'L' : 'R'
+    return { s, shoulder: by(`shoulder.${k}`), upper: by(`upperArm.${k}`), fore: by(`forearm.${k}`), hand: by(`hand.${k}`) }
+  })
+  if (!hips || arms.some((a) => !a.shoulder || !a.upper || !a.fore || !a.hand)) return null
+  root.computeWorldMatrix(true)
+  for (const n of nodes) n.computeWorldMatrix(true)
+  const sh = arms[0].upper!.getAbsolutePosition()
+  const handle = new Vector3(0, hips.getAbsolutePosition().y + PRAM_HANDLE_UP, sh.z + PRAM_REACH)
+  const qU = new Quaternion(), qF = new Quaternion(), tmp = new Quaternion(), inv = new Quaternion()
+  const apply = (): void => {
+    for (const a of arms) {
+      const upper = a.upper!, fore = a.fore!, hand = a.hand!
+      const S = upper.getAbsolutePosition().clone()
+      // the hand on its own side of the handle (+x is the body's left, the kit's .L side)
+      const side = Math.sign(S.x) || a.s
+      const T = new Vector3(side * PRAM_HANDS / 2, handle.y, handle.z)
+      const Lu = fore.position.length(), Lf = hand.position.length()
+      const toT = T.subtract(S)
+      const d = Math.min(toT.length(), (Lu + Lf) * 0.999)
+      const u = toT.normalize()
+      const along = (Lu * Lu - Lf * Lf + d * d) / (2 * d)
+      const h = Math.sqrt(Math.max(0, Lu * Lu - along * along))
+      const pole = new Vector3(side * 0.5, -1, -0.2)
+      pole.subtractInPlace(u.scale(Vector3.Dot(pole, u))).normalize()
+      const E = S.add(u.scale(along)).add(pole.scale(h))
+      Quaternion.FromUnitVectorsToRef(fore.position.normalizeToNew(), E.subtract(S).normalize(), qU)
+      const restF = hand.position.normalizeToNew().applyRotationQuaternion(qU)
+      Quaternion.FromUnitVectorsToRef(restF, T.subtract(E).normalize(), tmp)
+      tmp.multiplyToRef(qU, qF)
+      // locals: under the parent's world turn
+      a.shoulder!.absoluteRotationQuaternion.conjugateToRef(inv)
+      inv.multiplyToRef(qU, upper.rotationQuaternion!)
+      qU.conjugateToRef(inv)
+      inv.multiplyToRef(qF, fore.rotationQuaternion!)
+      upper.computeWorldMatrix(true)
+      fore.computeWorldMatrix(true)
+      hand.computeWorldMatrix(true)
+    }
+  }
+  return { handle, apply }
 }
 
 /** One stride of the kit's walk (or run) at this pace, found by watching its gait phase wrap: 0..1 per stride. */

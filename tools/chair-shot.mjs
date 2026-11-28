@@ -1,26 +1,27 @@
 /**
  * A still of a stranger in a wheelchair (render/crowd-baked.ts + render/wheelchair.ts), side-on, via the :5200 dev server.
  *   node tools/chair-shot.mjs <out.png> [city=paris-centre] [side m=2.6] [up m=0.9] [w=480] [h=300] [wait s=4] [nth=0]
- * Loads with ?chairs=1 (every group of one or two in a chair).
+ * Loads with ?chairs=1 (every group of one or two in a chair). KIND=pram frames a pram pusher instead (?prams=1).
  */
 import { chromium } from 'playwright'
 const [out, city = 'paris-centre', side = '2.6', up = '0.9', W = '480', H = '300', wait = '4', nth = '0'] = process.argv.slice(2)
+const KIND = process.env.KIND === 'pram' ? 'pram' : 'chair'
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=metal', '--ignore-gpu-blocklist'] })
 const p = await (await b.newContext({ viewport: { width: +W, height: +H } })).newPage()
 const errs = []
 p.on('console', (m) => { if (m.type() === 'error' || /chair/i.test(m.text())) errs.push(m.text().slice(0, 200)) })
 p.on('pageerror', (e) => errs.push('PAGEERR ' + String(e).slice(0, 300)))
-await p.goto(`http://localhost:5200/?city=${city}&dev=1&chairs=1`)
+await p.goto(`http://localhost:5200/?city=${city}&dev=1&${KIND}s=1`)
 try {
-  await p.waitForFunction('window.crowdReady === true', null, { timeout: 180000 })
-  await p.waitForFunction('(window.__scene?.meshes ?? []).some((m) => m.name.startsWith("crowdChair") && m.name.endsWith(".frame"))', null, { timeout: 120000 })
+  await p.waitForFunction('window.crowdReady === true', null, { timeout: 400000 })
+  await p.waitForFunction(`(window.__scene?.meshes ?? []).some((m) => m.name.startsWith("${KIND === 'pram' ? 'crowdPram' : 'crowdChair'}"))`, null, { timeout: 120000 })
 } catch (e) { console.log('TIMEOUT', String(e).slice(0, 120), errs.filter((x) => !x.includes('#define')).slice(-6).join('\n')); await b.close(); process.exit(1) }
 await p.addStyleTag({ content: 'body * { visibility: hidden !important } canvas { visibility: visible !important }' })
 await p.evaluate(`(() => {
   const sc = window.__scene, cam = sc.activeCamera, C = window.__crowd
   sc.onBeforeRenderObservable.add(() => {
     const rid = window.__pkg ? null : null
-    const ws = C.walkers.filter((w) => w.chair)
+    const ws = C.walkers.filter((w) => w.${KIND})
     const cp = cam.position
     ws.sort((a, b) => Math.hypot(a.at.x - cp.x, a.at.z - cp.z) - Math.hypot(b.at.x - cp.x, b.at.z - cp.z))
     window.__chairsSeen = ws.length

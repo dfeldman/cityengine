@@ -94,6 +94,8 @@ export interface Walker {
   dogLead?: number
   /** rolling in a wheelchair (render/crowd-baked.ts seats them in one); never on a flight of steps */
   chair?: true
+  /** pushing a pram (render/crowd-baked.ts): the pram goes ahead of them */
+  pram?: true
 }
 
 export interface CrowdConfig { perKm: number; range: number }
@@ -152,6 +154,12 @@ export const CHAIR_SHARE = 0.004
 const SMALL_GROUPS_PER_PERSON = 0.25
 const CHAIR_PACE: [number, number] = [0.9, 1.25]
 let chairShare = CHAIR_SHARE
+/** PRAMS (owner, 2026-11-28): the share of ALL people pushing one — the first grown-up of a walking group of one to three */
+export const PRAM_SHARE = 0.01
+const PRAM_GROUPS_PER_PERSON = 0.32
+let pramShare = PRAM_SHARE
+/** `?prams=1`: every group that could, pushes a pram (for shots) */
+export function crowdPrams(share: number): void { pramShare = share }
 /** `?chairs=1`: every group of one or two in a chair (for shots) */
 export function crowdChairs(share: number): void { chairShare = share }
 /** the city's own colours for its people (game.ts, by region): Paris's, or everyone's — and how many walk dogs */
@@ -462,7 +470,7 @@ export class Crowd {
       const ne = this.g.edges.get(x.edgeId)!
       if (w.kind === 'cycle') return bikeWay(ne)
       if (!this.walkable(ne)) return false
-      if (w.chair && ne.kind === 'steps') return false
+      if ((w.chair || w.pram) && ne.kind === 'steps') return false
       /*
        * …and not onto a dual carriageway's median: the side they would carry on along must have a pavement. Only the
        * spawn asked, and walkers coming on from the next edge — where a two-way street splits into its one-way
@@ -596,6 +604,8 @@ export class Crowd {
         // a stable draw from the group's own id, so the rest of the street's draws stay as they were
         const chairDraw = ((Math.imul(nextWalkerId ^ 0x27d4eb2f, 0x165667b1) >>> 0) % 100000) / 100000
         const chair = size <= 2 && e.kind !== 'steps' && chairDraw < Math.min(1, chairShare / SMALL_GROUPS_PER_PERSON)
+        const pramDraw = ((Math.imul(nextWalkerId ^ 0x7feb352d, 0x846ca68b) >>> 0) % 100000) / 100000
+        const pram = !chair && size <= 3 && e.kind !== 'steps' && pramDraw < Math.min(1, pramShare / PRAM_GROUPS_PER_PERSON)
         if (chair) pace = CHAIR_PACE[0] + ((chairDraw * 7919) % 1) * (CHAIR_PACE[1] - CHAIR_PACE[0])
         // abreast where the pavement takes it, else one behind another
         const abreast = e.foot ? e.width >= 2.2 : e.walk >= 2.2
@@ -612,6 +622,7 @@ export class Crowd {
             back: abreast ? (r() - 0.5) * 0.3 : k * (chair ? 1.3 : 0.9),
             across: abreast ? (k - (size - 1) / 2) * (chair ? 0.8 : 0.62) : 0,
             ...(chair && k === 0 ? { chair: true as const } : {}),
+            ...(pram && k === 0 ? { pram: true as const } : {}),
           })
         }
         /*
@@ -620,7 +631,7 @@ export class Crowd {
          * the dog's gap put them in one another's way (tests/crowd.test.ts) — and the dog is kept inside the pavement
          * below, or put in front of them where it is too narrow.
          */
-        if (!chair && r() < Math.min(1, dogShare / GROUPS_PER_PERSON)) {
+        if (!chair && !pram && r() < Math.min(1, dogShare / GROUPS_PER_PERSON)) {
           const seed = Math.floor(r() * 1e6)
           const side: 1 | -1 = abreast && size > 1 ? 1 : r() < 0.5 ? 1 : -1
           const lead = this.walkers[this.walkers.length - size]
@@ -643,7 +654,7 @@ export class Crowd {
     const width = new Map<number, number>()      // a group's half-width across
     for (const w of this.walkers) {
       const lid = w.leader !== undefined && byId.has(w.leader) ? w.leader : w.id
-      width.set(lid, Math.max(width.get(lid) ?? 0.3, Math.abs(w.across) + (w.chair ? 0.4 : 0.3), w.dog ? Math.abs(w.dog.across) + 0.35 : 0))
+      width.set(lid, Math.max(width.get(lid) ?? 0.3, Math.abs(w.across) + (w.chair || w.pram ? 0.4 : 0.3), w.dog ? Math.abs(w.dog.across) + 0.35 : 0))
     }
     for (const list of lanes.values()) {
       if (list.length < 2) { for (const w of list) this.goals.set(w.id, { dodge: 0, speed: w.speed }); continue }
