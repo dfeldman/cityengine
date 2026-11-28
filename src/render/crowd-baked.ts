@@ -66,9 +66,12 @@ const CYCLISTS = 2
 /** pram pushers' bodies (walk variants with their hands on a handle) */
 const PRAM_BODIES = 2
 /** the handle: this far ahead of the shoulders, this far above the hips' joint, hands this far apart */
-const PRAM_REACH = 0.42
-const PRAM_HANDLE_UP = 0.14
-const PRAM_HANDS = 0.42
+const PRAM_REACH = 0.3
+const PRAM_HANDLE_UP = 0.08
+const PRAM_HANDS = 0.4
+/** the wrist sits this far behind and above the bar, so the hand (wrist to knuckles) closes over it */
+const PRAM_WRIST_BACK = 0.065
+const PRAM_WRIST_UP = 0.025
 /** pram bodies and hoods: navy, black, charcoal, grey, olive, camel, bordeaux, a soft blue */
 const PRAM_COLOURS: [number, number, number][] = [[0.1, 0.12, 0.22], [0.07, 0.07, 0.08], [0.2, 0.2, 0.22], [0.45, 0.46, 0.48],
   [0.3, 0.33, 0.24], [0.62, 0.5, 0.35], [0.4, 0.1, 0.14], [0.45, 0.58, 0.72]]
@@ -326,7 +329,7 @@ export class BakedCrowd {
       bike.root.dispose()
     }
     if (hold) {
-      const pr = buildPram(this.scene, `crowdPram${index}`, hold.handle.y - 0.155 + 0.02, hold.handle.z)
+      const pr = buildPram(this.scene, `crowdPram${index}`, hold.handle.y + 0.155, hold.handle.z)
       if (!pr) return null
       for (const [mesh, part] of [[pr.body, 'frame'], [pr.dark, 'plain']] as const) {
         // built with the feet on y = 0; the body's root is 0.155 above its feet
