@@ -32,6 +32,7 @@ if (id && id !== 'none') {
       act: document.querySelector('#hud [class*=action]')?.textContent ?? '',
     }))
     if (s.ui !== last) { console.log(`[${i}]`, s.ui.slice(0, 300)); last = s.ui }
+    if (/MISSION FAILED/.test(s.ui)) console.log('FAILED:', s.ui.slice(0, 200))
     if (!s.run && i > 3) break
     if (s.choices) { await page.keyboard.press('Space'); await page.keyboard.press(`Digit${Math.min(s.choices, Number(args.choice ?? 1))}`) }
     else await page.keyboard.press('Space')
@@ -43,6 +44,13 @@ if (id && id !== 'none') {
     if (/\bLose\b/i.test(s.ui) && !args.noTp) {
       await page.evaluate(() => { const w = window.__gtbWorld; const me = w.pos(); const p = w.randomStreetPoint(me, 450, 700); if (p) window.__gtb.tpXZ(p.x, p.z) })
       continue
+    }
+    // 'stop' steps (red lights, photo stops): let go of the pedals
+    if (/\bstop\b/i.test(s.ui)) await page.keyboard.press('ArrowDown')
+    // steal steps: jump next to the mission's target bike (its kerb spot can snap to another street than the waypoint)
+    if (/Steal/i.test(s.ui) && !args.noTp) {
+      const ok = await page.evaluate(() => { const b = (window.__gtb.bikes?.() ?? []).find((x) => x.target); if (b) { window.__gtb.tpXZ(b.at.x + 2, b.at.z); return true } return false })
+      if (ok) continue
     }
     if (s.t && !args.noTp) await page.evaluate((p) => window.__gtb.tpXZ(p.x, p.z), s.t.p)
   }

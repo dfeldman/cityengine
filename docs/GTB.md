@@ -41,7 +41,7 @@ Debug probes: `window.__gtbWorld` (the engine adapter: pos(), heading(), randomS
 
 Playtest driver: `node tools/gtb-play.mjs <missionId> [--done=story1,story2] [--choice=N] [--steps=N]
 [--shot=out.jpg] [--steal] [--noTp] [--q=&extra=params]`. It loads paris-centre fresh, starts the mission, answers
-dialogue, presses L at pills and teleports to each GPS target. Variants: `gtb-play-a1.mjs`, `gtb-play-r2.mjs`
+dialogue, presses L at pills and teleports to each GPS target.
 (copies of the same driver with per-run tweaks) and `gtb-play-s3.mjs` (real riding, no teleport: `--v=7 --mode=name`,
 1000×600 viewport). Needs the :5210 server.
 
@@ -255,4 +255,3 @@ No `TODO` comments exist in `src/gtb`. Limits visible in the code:
 - JETPACK is a joke code with no effect; DINGDING sets `bellMania` but nothing reads it yet.
 - At most 4 avatar-kit bodies exist at once; extra NPCs fall back to primitive figures.
 - Ambient events run only while free roaming (not during missions).
-- Playtest drivers `gtb-play-a1/r2/s3.mjs` are untracked one-offs and duplicate gtb-play.mjs.

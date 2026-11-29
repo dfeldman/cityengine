@@ -96,7 +96,7 @@ function banter(s: GtbState): string[] {
       ? ['zoe: if i ever did something stupid. hypothetically. like a big one. would you still. you know. ride. never mind',
         'zoe: mum keeps doing the accounts at night. she thinks i don\'t hear the calculator. i hear the calculator',
         'zoe: (she starts to say something three times. on the fourth she just rings her bell at a pigeon)']
-      : ['zoe: you rode for other people for ten years. who\'d you ride for if you got to pick. don\'t answer. i\'m just asking',
+      : ['zoe: you rode for other people for twelve years. who\'d you ride for if you got to pick. don\'t answer. i\'m just asking',
         'zoe: mum says i ride like i\'m running away from something. i say i\'m running TO dinner. she doesn\'t buy it']
   const out = [pick(tease)]
   if (r >= 15) out.push(pick(warm))
@@ -108,7 +108,7 @@ function banter(s: GtbState): string[] {
 async function realTalk(ctx: MissionCtx): Promise<void> {
   const s = ctx.state, p = phase(s), r = zr(s)
   if (p === 'early') {
-    const c = await ctx.choose('jm', 'zoe: so why the tour. why ride for a team leader for ten years. you could\'ve been… insufferable on your own',
+    const c = await ctx.choose('jm', 'zoe: so why the tour. why ride for a team leader for twelve years. you could\'ve been… insufferable on your own',
       ['"Someone had to fetch the bottles." (shrug)', '"I was good at disappearing for someone else."', '"C\'est la vie."'])
     if (c === 1) { ctx.rel('zoe', 7); await ctx.say('zoe', 'zoe: …yeah. i know that one. i\'m good at it too. (she doesn\'t look at you. she does slow down to your pace)') }
     else if (c === 0) { ctx.rel('zoe', 3); await ctx.say('zoe', 'zoe: a bottle boy. a SMUG bottle boy. ok that\'s actually funny') }

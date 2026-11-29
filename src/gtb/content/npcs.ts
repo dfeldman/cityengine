@@ -519,7 +519,7 @@ const zoe: NpcDef = {
           ? "you forgave me in like four seconds. that's insane. i had a whole speech. it had slides. ...critical mass was kind of a vibe ngl."
           : flag(x, 'jm_made_her_earn_it')
             ? "still earning it. i fixed your brakes. and your gears. and your saddle, it was set for a deckchair. that's three. how many is it. don't say a number."
-            : "critical mass was kind of a vibe ngl. ten thousand bikes. and you at the front. looking smug. on purpose this time.",
+            : "critical mass was kind of a vibe ngl. three hundred bikes. and you at the front. looking smug. on purpose this time.",
         choices: [
           { text: "Admit it. You like me.", next: 'z9a', rel: 3 },
           { text: "You came back. That's what counts.", next: 'z9b', rel: 6 },
