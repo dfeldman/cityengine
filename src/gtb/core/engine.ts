@@ -24,8 +24,10 @@ const START_RADIUS = 8
 const NPC_RADIUS = 6, NPC_SPAWN_M = 600, NPC_MAX_SPEED = 4
 /** a parked bike is offered within STEAL_RADIUS, and stays offered for STEAL_GRACE_S after riding past (up to STEAL_GRACE_M): couch riders roll at 4–10 m/s */
 const STEAL_RADIUS = 8, STEAL_GRACE_S = 1.5, STEAL_GRACE_M = 16
+/** a shopkeeper chats before the menu at most once per SHOP_CHAT_S */
+const SHOP_CHAT_S = 300
 const SHOP_RADIUS = 10, PAINT_RADIUS = 10, RESPRAY_PRICE = 100
-const CROISSANT_SPAWN_M = 300, CROISSANT_RADIUS = 3, CROISSANT_MONEY = 25, CROISSANT_COUNT = 50
+const CROISSANT_SPAWN_M = 300, CROISSANT_RADIUS = 5, CROISSANT_MONEY = 25, CROISSANT_COUNT = 50
 const START_BEACON_M = 900
 const BLIP_EVERY_S = 0.5, AUTOSAVE_S = 60, RADIO_LINE_S = 12
 const TEXT_MIN_S = 180, TEXT_MAX_S = 360
@@ -480,6 +482,7 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
     Promise.resolve().then(f).catch(e => console.warn('gtb: interaction', e)).finally(() => { interacting = false })
   }
   let lastBike: { id: string; until: number } | null = null
+  const chatted = new Map<string, number>()
   function findAction(me: XZ): void {
     if (busy() || world.paused()) { setAction(null, null); return }
     // a mission's target bike first, then mission starts, NPCs, garage, shops, paint, any parked bike
@@ -491,17 +494,35 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
     }
     if (bike?.target) return setAction(`L — Steal the ${bike.bike.name}${bike.bike.heat ? ` (${'★'.repeat(bike.bike.heat)})` : ''}`, () => steal(bike.id))
     if (!running) {
-      for (const m of shownMissions()) {
-        if (dist(me, resolve(m.at)) <= START_RADIUS) return setAction(`L — Start: ${m.title}`, () => { void startMission(m) })
+      // a shop whose keeper stands at it (Gérard's garage, Docteur Dopage): one action — a chat on the first visit
+      // in a while, then the menu (the NPC used to pre-empt the shop whenever the rider had stopped)
+      const shops: [string, string, () => Promise<void>][] = [
+        ['gerardShop', "L — Gérard's garage", garage], ['bellNation', 'L — Shop at Bell-Nation', () => shop('bell')], ['docAlley', 'L — Docteur Dopage', () => shop('doc')],
+      ]
+      let shopHit: { label: string; run: () => Promise<void> } | null = null
+      for (const [place, label, open] of shops) {
+        if (!PLACES[place] || dist(me, resolve(place)) > SHOP_RADIUS) continue
+        const keeper = Object.values(npcs).find(n => n.home === place && npcMarkers.has(n.id))
+        const chat = keeper && world.time() - (chatted.get(keeper.id) ?? -Infinity) > SHOP_CHAT_S
+        shopHit = { label, run: async () => { if (chat && keeper) { chatted.set(keeper.id, world.time()); await talkTo(keeper) } await open() } }
+        break
       }
+      for (const m of shownMissions()) {
+        if (dist(me, resolve(m.at)) > START_RADIUS) continue
+        if (!shopHit) return setAction(`L — Start: ${m.title}`, () => { void startMission(m) })
+        // a mission starting at a shop (story 2 at Gérard's): L asks which
+        const sh = shopHit
+        return setAction(`L — Start: ${m.title} · ${sh.label.replace(/^L — /, '')}`, () => runInteraction(async () => {
+          const i = await holdMenu(m.title, [{ label: `Start: ${m.title}`, detail: m.blurb }, { label: sh.label.replace(/^L — /, '') }])
+          if (i === 0) void startMission(m); else if (i === 1) await sh.run()
+        }))
+      }
+      if (shopHit) { const sh = shopHit; return setAction(sh.label, () => runInteraction(sh.run)) }
       if (world.speed() < NPC_MAX_SPEED) {
         for (const n of Object.values(npcs)) {
-          if (npcMarkers.has(n.id) && dist(me, resolve(n.home)) <= NPC_RADIUS) return setAction(`L — Talk to ${n.name}`, () => runInteraction(() => talkTo(n)))
+          if (npcMarkers.has(n.id) && dist(me, resolve(n.home)) <= NPC_RADIUS) return setAction(`L — Talk to ${n.name}`, () => runInteraction(() => { chatted.set(n.id, world.time()); return talkTo(n) }))
         }
       }
-      if (PLACES.gerardShop && dist(me, resolve('gerardShop')) <= SHOP_RADIUS) return setAction("L — Gérard's garage", () => runInteraction(garage))
-      if (PLACES.bellNation && dist(me, resolve('bellNation')) <= SHOP_RADIUS) return setAction('L — Shop at Bell-Nation', () => runInteraction(() => shop('bell')))
-      if (PLACES.docAlley && dist(me, resolve('docAlley')) <= SHOP_RADIUS) return setAction('L — Docteur Dopage', () => runInteraction(() => shop('doc')))
     }
     if (wanted.stars > 0) {
       for (const k of paintShops) if (dist(me, resolve(k)) <= PAINT_RADIUS) return setAction(`L — Respray (€${RESPRAY_PRICE}): lose the heat`, respray)

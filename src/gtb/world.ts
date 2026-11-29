@@ -41,6 +41,11 @@ export interface GtbWorldExtras {
    * ramps and kerb steps taken fast. Sampled when called — call it every frame.
    */
   airborne(): boolean
+  /**
+   * The kerb beside the street nearest p (`side` +1 right of the edge's direction, -1 left): the point just off the
+   * carriageway and the street's heading there. null on bridges, footways, crossings, park paths, model decks.
+   */
+  kerb(p: XZ, side: number): { at: XZ; heading: number } | null
 }
 
 export interface WorldDeps {
@@ -80,7 +85,7 @@ export interface WorldDeps {
   riderY(): number
 }
 
-type OnGraph = { edgeId: number; s: number; at: XZ; d: number }
+type OnGraph = { edgeId: number; s: number; at: XZ; d: number; seg: number }
 
 export function createWorld(d: WorldDeps): GtbWorld & GtbWorldExtras {
   const g = d.rides
@@ -136,7 +141,7 @@ export function createWorld(d: WorldDeps): GtbWorld & GtbWorldExtras {
           const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.z - a.z) * dz) / (len * len)))
           const q = { x: a.x + dx * t, z: a.z + dz * t }
           const dd = Math.hypot(q.x - p.x, q.z - p.z)
-          if (!best || dd < best.d) best = { edgeId: sg.e, s: sg.run + len * t, at: q, d: dd }
+          if (!best || dd < best.d) best = { edgeId: sg.e, s: sg.run + len * t, at: q, d: dd, seg: n }
         }
       }
     }
@@ -242,6 +247,21 @@ export function createWorld(d: WorldDeps): GtbWorld & GtbWorldExtras {
         if (dd >= min && dd <= max) return p
       }
       return null
+    },
+    kerb(p, side) {
+      const on = near(p)
+      if (!on || on.d > 30) return null
+      const e = g.edges.get(on.edgeId)
+      if (!e || e.raised || e.foot || e.crossing || e.park || e.onModel || e.noBike) return null
+      const sg = segs[on.seg]
+      const a = e.points[sg.i - 1], b = e.points[sg.i]
+      const len = Math.hypot(b.x - a.x, b.z - a.z)
+      if (len < 0.5) return null
+      const fx = (b.x - a.x) / len, fz = (b.z - a.z) / len
+      // right of travel (x east, z north) is (fz, -fx); stand just past the carriageway, on the pavement's edge
+      const off = Math.max(1.2, (e.width || 4) / 2 + (e.walk >= 1 ? 0.6 : -0.3))
+      const sd = side < 0 ? -1 : 1
+      return { at: { x: on.at.x + fz * off * sd, z: on.at.z - fx * off * sd }, heading: Math.atan2(fx, fz) }
     },
     placeName,
     groundY: (p) => d.groundY(p),

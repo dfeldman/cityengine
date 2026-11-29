@@ -1,19 +1,21 @@
 /**
- * WANTED: stars 0–5 and the Brigade Anti-Cycliste (officers on Segways). Count = stars (5★: 6). They spawn 120–250 m
- * away behind the rider, chase along streets (replanned every ~2 s), and write a ticket (onBusted) when they get
+ * WANTED: stars 0–5 and the Brigade Anti-Cycliste (officers on Segways). Count = stars (5★: 6). They spawn 70–140 m (replacements 170–280 m)
+ * away behind the rider, chase along the rider's own trail (no routing), and write a ticket (onBusted) when they get
  * close to a slow rider. Heat fades while no cop is near.
  */
 import type { GtbState, GtbUi, GtbWorld, Markers, MarkerHandle, WantedSystem, XZ } from '../api.ts'
 
 // tunables
 export const WANTED = {
-  spawnMin: 120, spawnMax: 250,
-  despawnDist: 450,
-  speedBase: 7, speedPerStar: 1,    // m/s at 1★, + per extra star
-  replanEvery: 2,
+  spawnMin: 70, spawnMax: 140,      // close enough to be seen in the mirror (behind the rider)
+  despawnDist: 320,
+  respawnMin: 170, respawnMax: 280,   // a cop replacing one that fell behind comes from beyond fadeFar: outrunning them counts
+  speedBase: 8, speedPerStar: 1,    // m/s at 1★, + per extra star (couch riders cruise 6–10 m/s: 1★ catches only a dawdler)
+  trailStep: 2, trailMax: 400, trailJump: 40, trailJoin: 12, straightNear: 25,   // cops ride the rider's own breadcrumb trail (no routing); a jump > trailJump m (teleport) restarts it
+  offTrailSpeed: 0.8,   // × cop speed while cutting across to the trail
   bustNear: 4, bustSlowSpeed: 2.5, bustSlowTime: 1.5,
   bustClose: 2.5, bustCloseTime: 3,
-  fadeFar: 80, fadeReset: 60, fadeBase: 8, fadePerStar: 4,
+  fadeFar: 150, fadeReset: 100, fadeBase: 8, fadePerStar: 4,   // heat fades after fadeBase+fadePerStar*stars s with every cop beyond fadeFar m; one within fadeReset restarts it
   shoutMin: 14, shoutMax: 28,
 }
 
@@ -44,9 +46,8 @@ interface Cop {
   h: MarkerHandle
   at: XZ
   heading: number
-  path: XZ[] | null
-  idx: number
-  replan: number
+  /** absolute index into the rider's trail while following it; null: routing to it */
+  ti: number | null
 }
 
 const d2 = (a: XZ, b: XZ): number => Math.hypot(a.x - b.x, a.z - b.z)
@@ -62,20 +63,28 @@ export function createWanted(world: GtbWorld, markers: Markers, state: GtbState,
   const target = (): number => (stars >= 5 ? 6 : stars)
   const copSpeed = (): number => WANTED.speedBase + WANTED.speedPerStar * (stars - 1)
 
+  /** cops due from close by (a fresh crime); replacements for ones left behind spawn far */
+  let nearDue = 0
   function spawn(): void {
+    const near = nearDue > 0
+    if (near) nearDue--
     const me = world.pos()
     const h = world.heading()
     const fx = Math.sin(h), fz = Math.cos(h)
     let best: XZ | null = null
     let bestDot = Infinity
-    for (let i = 0; i < 6; i++) {
-      const p = world.randomStreetPoint(me, WANTED.spawnMin, WANTED.spawnMax)
+    for (let i = 0; i < 10; i++) {
+      const p = world.randomStreetPoint(me, near ? WANTED.spawnMin : WANTED.respawnMin, near ? WANTED.spawnMax : WANTED.respawnMax)
       if (!p) continue
       const dot = ((p.x - me.x) * fx + (p.z - me.z) * fz) / Math.max(1, d2(p, me))
       if (dot < bestDot) { bestDot = dot; best = p }
     }
+    // behind the rider on their own trail when it reaches back far enough; else a random street point that routes to it
+    const lo = near ? WANTED.spawnMin : WANTED.respawnMin, hi = near ? WANTED.spawnMax : WANTED.respawnMax
+    const ti = trailBack(lo + Math.random() * (hi - lo))
+    if (ti !== null) best = { ...trail[ti] }
     if (!best) return
-    cops.push({ h: markers.police(best), at: { ...best }, heading: 0, path: null, idx: 0, replan: Math.random() * WANTED.replanEvery })
+    cops.push({ h: markers.police(best), at: { ...best }, heading: 0, ti: ti === null ? null : trailBase + ti })
   }
 
   function drop(c: Cop): void { c.h.remove(); cops.splice(cops.indexOf(c), 1) }
@@ -95,7 +104,9 @@ export function createWanted(world: GtbWorld, markers: Markers, state: GtbState,
   function set(n: number): void {
     const was = stars
     stars = Math.max(0, Math.min(5, Math.round(n)))
-    if (stars !== was) { countdown = 0; shoutT = Math.min(shoutT, 4) }
+    if (stars !== was || n >= was) countdown = 0   // a fresh crime restarts the fade, even at the same level
+    nearDue = stars > was || (n >= was && stars > 0) ? Math.max(0, target() - cops.length) || 1 : 0
+    if (stars > was) shoutT = Math.min(shoutT, 4)
     sync()
   }
 
@@ -106,34 +117,62 @@ export function createWanted(world: GtbWorld, markers: Markers, state: GtbState,
     sync()
   }
 
-  function moveCop(c: Cop, me: XZ, dt: number): void {
-    c.replan -= dt
-    if (c.replan <= 0) {
-      c.replan = WANTED.replanEvery
-      c.path = world.routePath(c.at, me, 8)
-      c.idx = c.path && c.path.length > 1 ? 1 : 0
+  // the rider's breadcrumb trail: cops behind them simply ride it (routePath costs 10–75 ms a call)
+  const trail: XZ[] = []
+  let trailBase = 0
+  function record(me: XZ): void {
+    const last = trail[trail.length - 1]
+    if (last && d2(last, me) > WANTED.trailJump) { trailBase += trail.length; trail.length = 0 }
+    const l = trail[trail.length - 1]
+    if (!l || d2(l, me) >= WANTED.trailStep) {
+      trail.push({ x: me.x, z: me.z })
+      if (trail.length > WANTED.trailMax) { trail.shift(); trailBase++ }
     }
-    let budget = copSpeed() * dt
-    while (budget > 0) {
-      let goal: XZ
-      if (c.path && c.idx < c.path.length) goal = c.path[c.idx]
-      else { goal = me; budget *= 0.5 }   // no route: shuffle straight at them, slowly
-      const dx = goal.x - c.at.x, dz = goal.z - c.at.z
-      const d = Math.hypot(dx, dz)
-      if (d < 1e-3) { if (c.path && c.idx < c.path.length) { c.idx++; continue } break }
+  }
+  /** a point `back` metres back along the trail, or null when the trail is too short */
+  function trailBack(back: number): number | null {
+    const i = trail.length - 1 - Math.round(back / WANTED.trailStep)
+    return i >= 0 && trail.length > 1 ? i : null
+  }
+  function moveCop(c: Cop, me: XZ, dt: number): void {
+    if (c.ti !== null && c.ti < trailBase) c.ti = null   // the trail moved on (or restarted): route back to it
+    if (c.ti === null) {
+      // close enough to the trail to join it?
+      for (let i = trail.length - 1; i >= 0; i--) if (d2(trail[i], c.at) <= WANTED.trailJoin) { c.ti = trailBase + i; break }
+    }
+    if (c.ti !== null) {
+      let budget = copSpeed() * dt
+      while (budget > 0) {
+        const k = c.ti - trailBase
+        const goal = d2(c.at, me) <= WANTED.straightNear || k >= trail.length ? me : trail[k]
+        const dx = goal.x - c.at.x, dz = goal.z - c.at.z
+        const d = Math.hypot(dx, dz)
+        if (d < 1e-3) { if (goal === me) break; c.ti++; continue }
+        c.heading = Math.atan2(dx, dz)
+        if (d <= budget) { c.at.x = goal.x; c.at.z = goal.z; budget -= d; if (goal === me) break; c.ti++ }
+        else { c.at.x += (dx / d) * budget; c.at.z += (dz / d) * budget; budget = 0 }
+      }
+      c.h.move(c.at, c.heading)
+      return
+    }
+    // off the trail (spawned before it reached back far enough, or it was cut by a teleport): head for its nearest
+    // point, else the rider, in a straight line. No routePath here: it costs 10–600 ms a call on the full graph, and
+    // a cop this far back is behind the camera anyway.
+    let goal: XZ = me, bd = Infinity
+    for (let i = trail.length - 1; i >= 0; i -= 4) { const dd = d2(trail[i], c.at); if (dd < bd) { bd = dd; goal = trail[i] } }
+    const dx = goal.x - c.at.x, dz = goal.z - c.at.z
+    const d = Math.hypot(dx, dz)
+    if (d > 1e-3) {
+      const step = Math.min(d, copSpeed() * WANTED.offTrailSpeed * dt)
       c.heading = Math.atan2(dx, dz)
-      if (d <= budget) {
-        c.at.x = goal.x; c.at.z = goal.z
-        budget -= d
-        if (c.path && c.idx < c.path.length) c.idx++
-        else break
-      } else { c.at.x += (dx / d) * budget; c.at.z += (dz / d) * budget; budget = 0 }
+      c.at.x += (dx / d) * step; c.at.z += (dz / d) * step
     }
     c.h.move(c.at, c.heading)
   }
 
   function shout(): void {
-    if (ui.busy()) return
+    // never over a dialogue or a mission's phone call (a new line would cut it off)
+    if (ui.busy() || (ui as GtbUi & { subtitle?(): boolean }).subtitle?.()) return
     void ui.line({
       who: { name: 'Brigade Anti-Cycliste', colour: '#2f5fd0', emoji: '🚓' },
       text: SHOUTS[Math.floor(Math.random() * SHOUTS.length)],
@@ -141,7 +180,9 @@ export function createWanted(world: GtbWorld, markers: Markers, state: GtbState,
     })
   }
 
-  const sys: WantedSystem = {
+  const sys: WantedSystem & { cops(): { at: XZ; heading: number; trail: boolean }[] } = {
+    /** debug: the officers */
+    cops: () => cops.map(c => ({ at: { ...c.at }, heading: c.heading, trail: c.ti !== null })),
     get stars() { return stars },
     set,
     add(n) { set(stars + n) },
@@ -152,8 +193,10 @@ export function createWanted(world: GtbWorld, markers: Markers, state: GtbState,
       return Math.min(1, countdown / (WANTED.fadeBase + WANTED.fadePerStar * stars))
     },
     tick(dt) {
-      if (stars <= 0 || dt <= 0) return
+      if (dt <= 0) return
       const me = world.pos()
+      record(me)
+      if (stars <= 0) return
       // keep the squad at strength
       while (cops.length < target()) {
         const n = cops.length

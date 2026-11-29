@@ -1,7 +1,13 @@
 /** GTB DOM UI: HUD, dialogue, splash, menu, phone, stats, toasts, radio ticker. No game logic. */
 import type { GtbUi, HudState, DialogueLine, SplashKind, MenuItem, PhoneContact, PhoneText } from '../api.ts'
 
-export type GtbUiKeys = GtbUi & { key(e: KeyboardEvent): boolean }
+export type GtbUiKeys = GtbUi & {
+  key(e: KeyboardEvent): boolean
+  /** GTB's own action pill ("L — Steal bike"); the game's hud.action is rewritten every frame by game.ts */
+  action(text: string | null, tap?: () => void): void
+  /** a riding subtitle is showing (a new line would cut it off) */
+  subtitle(): boolean
+}
 
 // tunables
 const HUD_TOP = 236            // px: under the minimap/banner stack
@@ -28,6 +34,7 @@ const CSS = `
 .gtb-timer.low{color:#ff4a3a}
 .gtb-counter{position:absolute;top:122px;left:50%;transform:translateX(-50%);font-size:22px;color:#ffd96a}
 .gtb-obj{position:absolute;bottom:96px;left:50%;transform:translateX(-50%);max-width:80vw;text-align:center;font-size:24px;-webkit-text-stroke:4px #000;paint-order:stroke fill;text-shadow:1px 2px 0 #000;letter-spacing:.5px}
+.gtb-act{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);background:#ffd21f;color:#000;font:700 18px Arial,sans-serif;padding:7px 18px;border-radius:22px;border:3px solid #000;box-shadow:0 3px 0 #000;pointer-events:auto;cursor:pointer;white-space:nowrap;display:none}
 .gtb-obj b{font-weight:normal;color:#ffd21f}
 .gtb-sub{position:absolute;bottom:146px;left:50%;transform:translateX(-50%);max-width:70vw;text-align:center;font-size:21px;background:rgba(0,0,0,.55);padding:6px 16px;border-radius:8px;font-family:Arial,Helvetica,sans-serif;font-weight:700;line-height:1.3}
 .gtb-toasts{position:absolute;top:16px;left:16px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
@@ -113,6 +120,14 @@ export function createUi(): GtbUiKeys {
   const timerEl = el('div', 'gtb-timer gtb-stroke', '', root)
   const counterEl = el('div', 'gtb-counter gtb-stroke', '', root)
   const objEl = el('div', 'gtb-obj', '', root)
+  const actEl = el('div', 'gtb-act', '', root)
+  let actTap: (() => void) | null = null
+  actEl.addEventListener('click', ev => { ev.stopPropagation(); actTap?.() })
+  function action(text: string | null, tap?: () => void): void {
+    actTap = tap ?? null
+    actEl.style.display = text ? 'block' : 'none'
+    if (text && actEl.textContent !== text) actEl.textContent = text
+  }
   const last: Record<string, unknown> = {}
   const set = <T,>(k: string, v: T, f: (v: T) => void): void => { if (last[k] !== v) { last[k] = v; f(v) } }
 
@@ -360,8 +375,10 @@ export function createUi(): GtbUiKeys {
   }
 
   return {
-    hud, line, closeDialogue, splash, toast, menu, phone, closePhone, stats, key,
+    hud, line, closeDialogue, splash, toast, menu, phone, closePhone, stats, key, action,
     phoneOpen: () => !!ph,
+    /** a riding subtitle (phone call, chatter) is showing */
+    subtitle: () => !!dlg,
     busy: () => !!(dlg && dlg.mode === 'block') || !!menuS || !!ph || !!statsS,
   }
 }

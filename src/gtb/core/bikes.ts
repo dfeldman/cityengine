@@ -26,7 +26,13 @@ export function createBikeTheft(world: GtbWorld, markers: Markers, _state: GtbSt
   }
 
   /** kerbside position + street heading for a snapped point */
-  function kerb(p: XZ): { at: XZ; heading: number } {
+  const kerbOf = (world as GtbWorld & { kerb?(p: XZ, side: number): { at: XZ; heading: number } | null }).kerb
+  function kerb(p: XZ): { at: XZ; heading: number } | null {
+    if (kerbOf) {
+      // the engine knows the street's width: just off the carriageway, either side; parked along the kerb
+      const k = kerbOf.call(world, p, Math.random() < 0.5 ? 1 : -1)
+      return k ? { at: k.at, heading: k.heading + (Math.random() < 0.5 ? 0 : Math.PI) } : null
+    }
     const q = world.snap({ x: p.x + 4, z: p.z + 2 })
     const r = world.snap({ x: p.x - 4, z: p.z - 2 })
     let dx = 0, dz = 0
@@ -39,7 +45,8 @@ export function createBikeTheft(world: GtbWorld, markers: Markers, _state: GtbSt
   }
 
   function place(b: BikeDef, p: XZ, target: boolean, exact = false): string {
-    const k = exact ? { at: p, heading: Math.random() * Math.PI * 2 } : kerb(p)
+    const k = exact ? { at: p, heading: Math.random() * Math.PI * 2 } : kerb(p) ?? (target ? { at: p, heading: 0 } : null)
+    if (!k) return ''
     const id = `bike${++seq}`
     const h = markers.bike(k.at, b.frame, b.accent, k.heading)
     list.push({ id, bike: b, at: k.at, target, h })
@@ -53,7 +60,7 @@ export function createBikeTheft(world: GtbWorld, markers: Markers, _state: GtbSt
     list.splice(i, 1)
   }
 
-  return {
+  const sys: BikeTheft & { list(): unknown[] } = {
     tick(dt) {
       timer -= dt
       if (timer > 0) return
@@ -68,7 +75,7 @@ export function createBikeTheft(world: GtbWorld, markers: Markers, _state: GtbSt
         const b = pick()
         const p = world.randomStreetPoint(me, BIKE_TUNE.near, BIKE_TUNE.far)
         if (!b || !p) break
-        place(b, p, false)
+        place(b, p, false)   // '' when the spot is no kerb (a bridge, a footway): tried again next second
       }
     },
     nearest(p, r) {
@@ -92,9 +99,12 @@ export function createBikeTheft(world: GtbWorld, markers: Markers, _state: GtbSt
       return place(b, p, true)
     },
     remove,
+    /** debug: the parked bikes */
+    list: () => list.map(e => ({ id: e.id, bike: e.bike.id, at: e.at, target: e.target })),
     leave(p, bikeId) {
       const b = def(bikeId)
-      if (b) place(b, p, false, true)
+      if (b && !place(b, p, false)) place(b, p, false, true)   // at the kerb beside where it was left
     },
   }
+  return sys
 }
