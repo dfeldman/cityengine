@@ -36,7 +36,7 @@ function fakes(missions: MissionDef[], npcs: Record<string, NpcDef> = {}, answer
   const state = defaultState('starter')
   const rt = createRuntimeWith(world as GtbWorld, { ui, markers, wanted, bikes, state, fresh: false, content, rand: () => 0.5 })
   const step = async (n = 1, dt = 0.5): Promise<void> => { for (let i = 0; i < n; i++) { w.t += dt; rt.tick(dt); await settle() } }
-  return { w, rt, state, splashes, subs, lines, step }
+  return { w, rt, state, splashes, subs, lines, step, ui }
 }
 
 const mission = (id: string, run: MissionDef['run']): MissionDef =>
@@ -180,5 +180,27 @@ describe('GTB runtime', () => {
     await done
     expect(dressed).toEqual([ZOE_LOOK, null])
     expect(f.state.done).not.toContain('swap')
+  })
+
+  it('offers a retry after a story mission fails, and keeps a Next objective between missions', async () => {
+    let tries = 0
+    const m: MissionDef = { ...mission('s1', ctx => { tries++; if (tries === 1) ctx.fail('nope'); return ctx.goTo({ x: 100, z: 0 }) }), kind: 'story' }
+    const f = fakes([m, { ...mission('s2', ctx => ctx.goTo({ x: 0, z: 500 })), kind: 'story', requires: ['s1'] }])
+    const menus: string[] = []
+    let hud: { objective: string | null } = { objective: null }
+    f.ui.menu = (title) => { menus.push(title); return Promise.resolve(0) }
+    f.ui.hud = (s) => { hud = s }
+    const done = f.rt.start('s1')
+    await f.step(2)
+    await done
+    await f.step(2)
+    expect(menus).toContain('MISSION FAILED')
+    expect(tries).toBe(2)
+    expect(f.rt.running()).toBe('s1')
+    f.w.pos = { x: 99, z: 0 }
+    await f.step(3)
+    expect(f.rt.running()).toBeNull()
+    expect(f.state.done).toContain('s1')
+    expect(hud.objective).toContain('Next: {s2}')
   })
 })

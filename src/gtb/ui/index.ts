@@ -33,6 +33,7 @@ const CSS = `
 .gtb-star{display:inline-block;color:rgba(0,0,0,.35);-webkit-text-stroke:3px #000;paint-order:stroke fill}
 .gtb-star.on{color:#fff;animation:gtbStar 1s steps(2) infinite}
 @keyframes gtbStar{50%{color:#bcd4ff}}
+.gtb-cop{font:700 17px Arial,sans-serif;color:#bcd4ff;background:rgba(0,0,0,.55);border:1px solid #2f5fd0;border-radius:6px;padding:2px 8px;margin-top:2px}
 .gtb-respect{font-size:15px;color:#e8c1ff;-webkit-text-stroke:3px #000;paint-order:stroke fill;letter-spacing:1px}
 .gtb-radio{width:320px;overflow:hidden;white-space:nowrap;background:rgba(0,0,0,.55);border-radius:6px;padding:3px 0;margin-top:4px;font:700 15px Arial,sans-serif;color:#ffd96a;border:1px solid rgba(255,255,255,.2)}
 .gtb-btns{display:flex;gap:6px;margin-top:6px;pointer-events:auto;position:relative;z-index:40}
@@ -133,6 +134,7 @@ export function createUi(): GtbUiKeys {
   const starsEl = el('div', 'gtb-stars', '', hudEl)
   const starSpans: HTMLElement[] = []
   for (let i = 0; i < 5; i++) starSpans.push(el('span', 'gtb-star', '★', starsEl))
+  const copEl = el('div', 'gtb-cop', '', hudEl); copEl.style.display = 'none'
   const respectEl = el('div', 'gtb-respect', '', hudEl)
   const radioEl = el('div', 'gtb-radio', '', hudEl); radioEl.style.display = 'none'
   // touch / mouse: the same as Tab (phone), Period (next station), KeyK (bell) — synthesized keydowns on window
@@ -155,9 +157,11 @@ export function createUi(): GtbUiKeys {
   const last: Record<string, unknown> = {}
   const set = <T,>(k: string, v: T, f: (v: T) => void): void => { if (last[k] !== v) { last[k] = v; f(v) } }
 
-  function hud(s: HudState & { lead?: 'jm' | 'zoe' }): void {
+  /** extra HudState fields: `lead` (JM/ZOÉ badge), `police` ("🚓 42 m ⬅️": nearest cop while wanted, null hides) */
+  function hud(s: HudState & { lead?: 'jm' | 'zoe'; police?: string | null }): void {
     set('lead', s.lead ?? 'jm', v => { const [t, c] = LEAD_TAGS[v]; leadEl.textContent = t; leadEl.style.background = c })
     set('m', s.money, v => { moneyEl.textContent = eur(v) })
+    set('p', s.police ?? null, v => { copEl.style.display = v ? '' : 'none'; copEl.textContent = v ?? '' })
     set('s', s.stars, v => starSpans.forEach((e, i) => e.classList.toggle('on', i < v)))
     set('r', s.respect, v => { respectEl.textContent = `RESPECT ${Math.round(v)}${s.completion ? ` · ${Math.round(s.completion)}%` : ''}` })
     set('c', s.completion, () => { respectEl.textContent = `RESPECT ${Math.round(s.respect)}${s.completion ? ` · ${Math.round(s.completion)}%` : ''}` })
@@ -322,7 +326,7 @@ export function createUi(): GtbUiKeys {
     if (dg) { const j = +dg[1] - 1; if (m.items[j] && !m.items[j].disabled) menuDone(j); return }
     if (e.code === 'ArrowDown') step(1)
     else if (e.code === 'ArrowUp') step(-1)
-    else if (e.code === 'Enter' || e.code === 'Space') { if (m.items[m.sel] && !m.items[m.sel].disabled) menuDone(m.sel) }
+    else if (e.code === 'Enter' || e.code === 'Space' || (e.code === 'KeyL' && !e.repeat)) { if (m.items[m.sel] && !m.items[m.sel].disabled) menuDone(m.sel) }
     else if (e.code === 'Escape' || e.code === 'Backspace') menuDone(-1)
   }
 

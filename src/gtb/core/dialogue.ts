@@ -48,9 +48,11 @@ export function createDialogue(world: GtbWorld, ui: GtbUi, state: GtbState, npcs
     } finally { if (block) unhold() }
   }
 
-  const say = async (who: Speaker, text: string, abort?: Promise<never>): Promise<void> => { await line({ who: look(who), text }, abort) }
-  const radio = async (who: Speaker, text: string, abort?: Promise<never>): Promise<void> => { await line({ who: look(who), text, mode: 'ride' }, abort) }
-  const choose = (who: Speaker, text: string, options: string[], abort?: Promise<never>): Promise<number> => line({ who: look(who), text, choices: options }, abort)
+  /** anyone who has spoken to the player is in the phone's contacts */
+  const meet = (who: Speaker | string): void => { if (npcs[who]) state.flags[`met_${who}`] = true }
+  const say = async (who: Speaker, text: string, abort?: Promise<never>): Promise<void> => { meet(who); await line({ who: look(who), text }, abort) }
+  const radio = async (who: Speaker, text: string, abort?: Promise<never>): Promise<void> => { meet(who); await line({ who: look(who), text, mode: 'ride' }, abort) }
+  const choose = (who: Speaker, text: string, options: string[], abort?: Promise<never>): Promise<number> => { meet(who); return line({ who: look(who), text, choices: options }, abort) }
 
   const applySet = (set?: Record<string, number | boolean | string>): void => { if (set) Object.assign(state.flags, set) }
 
@@ -66,6 +68,7 @@ export function createDialogue(world: GtbWorld, ui: GtbUi, state: GtbState, npcs
         if (!node) { console.warn('gtb: dialogue node missing', id); break }
         const text = typeof node.text === 'function' ? node.text(state) : node.text
         applySet(node.set)
+        meet(node.who)
         const choices = (node.choices ?? []).filter(c => !c.if || c.if(state))
         if (!choices.length) {
           await line({ who: look(node.who), text }, abort)

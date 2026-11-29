@@ -2,6 +2,7 @@
  * GTB's body (docs/GTB.md): what JM's legs do to the story.
  *  - ÉPUISÉ (the "WASTED" parody): couch mode's energy bar runs dry while riding → splash, wake up at the nearest
  *    hospital, fined for the croissant drip, the running mission fails, energy refilled. No energy bar → never.
+ *    In the tutorial (hooks.soft()) only the splash, the fine and the refill.
  *  - STUNT BONUS: the game has no jumps, so a steep drop at speed (stairs, ramps, kerb steps — world extras'
  *    airborne()) is "air"; € by airtime and drop, ×2 the first time in a place ("UNIQUE STUNT").
  *  - the speed-limit joke, once a session.
@@ -45,6 +46,8 @@ export interface BodyHooks {
   money(d: number): void
   /** fail the running mission, if any */
   abort(reason: string): void
+  /** true: ÉPUISÉ is only the splash, the fine and a refill (the tutorial missions): no fail, no hospital */
+  soft?(): boolean
   clearHeat(): void
   save(): void
   rand?: () => number
@@ -72,6 +75,12 @@ export function createBody(world: GtbWorld, h: BodyHooks): Body {
     const fine = Math.min(state.money, EXHAUST_FINE)
     h.money(-fine)
     void h.splash('exhausted', 'ÉPUISÉ', pick(EXHAUSTED_LINES))
+    if (h.soft?.()) {
+      x.refillEnergy?.()
+      h.ui.toast(`🥐 A passer-by revives you with a croissant. −€${fine}. Ease off (↓) next time.`, 6000)
+      h.save()
+      return
+    }
     h.abort('ÉPUISÉ.')
     h.clearHeat()
     const me = world.pos()

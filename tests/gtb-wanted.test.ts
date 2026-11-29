@@ -27,9 +27,17 @@ describe('wanted', () => {
     w.set(1)
     expect(f.state.stars).toBe(1)
     // cops chase at 7 m/s but rider is gone: teleport rider far each tick
-    for (let i = 0; i < 400 && w.stars > 0; i++) { f.me.z += 20; w.tick(0.1) }
+    for (let i = 0; i < 800 && w.stars > 0; i++) { f.me.z += 20; w.tick(0.1) }
     expect(w.stars).toBe(0)
     expect(f.state.stats.maxStars).toBe(1)
+  })
+  it('1 star lasts at least the minimum heat time', () => {
+    const f = fake(10)
+    const w = createWanted(f.world, f.markers, f.state, f.ui)
+    w.set(1)
+    for (let i = 0; i < 340; i++) { f.me.z += 20; w.tick(0.1) }
+    expect(w.stars).toBe(1)
+    expect(w.fading()).toBe(0)
   })
   it('busts a stopped rider', () => {
     const f = fake(0)

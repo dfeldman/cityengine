@@ -26,6 +26,12 @@ import type { GtbWorldExtras } from '../world.ts'
 const START_RADIUS = 8
 /** seconds a rider is held inside the next story mission's beacon (once per approach) */
 const START_HOLD_S = 5
+/** after a story mission fails, ask "Retry (from here)?" */
+const RETRY_ON_FAIL = true
+/** ÉPUISÉ in these (the tutorial) is only a splash, a fine and a refill: no fail, no hospital */
+const SOFT_EXHAUST_MISSIONS = ['story1', 'story2']
+/** the nearest cop's distance + bearing on the HUD while wanted (relative bearing beyond ±COP_BACK_DEG is ⬇️) */
+const COP_BACK_DEG = 120, COP_AHEAD_DEG = 30
 const NPC_RADIUS = 6, NPC_SPAWN_M = 600, NPC_MAX_SPEED = 4
 /** a parked bike is offered within STEAL_RADIUS, and stays offered for STEAL_GRACE_S after riding past (up to STEAL_GRACE_M): couch riders roll at 4–10 m/s */
 const STEAL_RADIUS = 8, STEAL_GRACE_S = 1.5, STEAL_GRACE_M = 16
@@ -110,7 +116,15 @@ export interface GtbRuntimeDebug extends GtbRuntime {
 
 const dist = (a: XZ, b: XZ): number => Math.hypot(a.x - b.x, a.z - b.z)
 
-export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntimeDebug {
+export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRuntimeDebug {
+  // the game's hold is one boolean: count GTB's holders (start beacon, welcome, menus, dialogue, ambient, title) so one
+  // releasing never frees the rider another still holds. A prototype child keeps world's getters and extras visible.
+  let holdN = 0
+  const world: GtbWorld = Object.create(world0) as GtbWorld
+  world.hold = (on: boolean): void => {
+    if (on) { if (holdN++ === 0) world0.hold(true) }
+    else if (holdN > 0 && --holdN === 0) world0.hold(false)
+  }
   const { ui, markers, wanted, bikes, state, content } = deps
   const audio = deps.audio ?? {}
   const rand = deps.rand ?? Math.random
@@ -154,6 +168,7 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
   const hearts = (v = state.rel.zoe ?? 0): string => { const n = Math.max(0, Math.min(5, Math.round((v + 100) / 40))); return '♥'.repeat(n) + '♡'.repeat(5 - n) }
   function text(from: NpcId, message: string): void {
     const n = npcs[from]
+    if (n) state.flags[`met_${from}`] = true
     state.texts.push({ from: n?.name ?? from, text: message, at: world.time() })
     if (state.texts.length > 100) state.texts.splice(0, state.texts.length - 100)
     ui.toast(`📱 ${n?.name ?? from}: ${message}`, 5000)
@@ -295,11 +310,13 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
       lead: () => lead, setLead,
     })
     running = scope
+    nextObjective = null
     clearStarts()
     if (ui.action) ui.action(null); else world.action(null)
     actionText = null
+    actionFn = null
     const giver = m.giver === 'stranger' ? 'A stranger' : (npcs[m.giver]?.name ?? m.giver)
-    let passed = false, noReward = false
+    let passed = false, noReward = false, failed = false
     try {
       setLead(m.lead ?? 'jm')
       const sc = MISSION_SCORE[m.id]
@@ -318,6 +335,7 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
       if (!(e instanceof MissionFailed)) console.error('gtb: mission crashed', m.id, e)
       state.stats.missionsFailed++
       scope.abort(reason)
+      failed = true
       void splash('failed', 'MISSION FAILED', reason)
     } finally {
       forcePass = null
@@ -345,6 +363,13 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
     }
     save()
     pointToNextStory(false)
+    // the restart beacon can be kilometres back: offer a retry from right here (a story mission's first goTo routes them)
+    if (failed && m.kind === 'story' && RETRY_ON_FAIL) {
+      await splashQ
+      if (running || !isAvail(m)) return
+      const i = await holdMenu('MISSION FAILED', [{ label: 'Retry (from here)', detail: chapterTitle(m) }, { label: 'Not now' }])
+      if (i === 0 && !running && isAvail(m)) void startMission(m)
+    }
   }
 
   // start beacons (only when no mission runs; meshes only within START_BEACON_M)
@@ -364,10 +389,18 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
   // free waypoint (welcome / phone call), cleared on arrival
   let freeWaypoint: XZ | null = null
   function setFreeWaypoint(p: XZ | null, label?: string): void { freeWaypoint = p; world.setWaypoint(p, label) }
+  /** between missions: "Next: <title> — <giver> (<place>)" */
+  let nextObjective: string | null = null
   function pointToNextStory(announce: boolean): MissionDef | undefined {
     const s = nextStory()
-    if (s && !running) {
-      setFreeWaypoint(resolve(s.at), chapterTitle(s))
+    if (running) return s
+    nextObjective = null
+    if (s) {
+      const p = resolve(s.at)
+      setFreeWaypoint(p, chapterTitle(s))
+      const giver = s.giver === 'stranger' ? 'a stranger' : (npcs[s.giver]?.name ?? s.giver)
+      const place = typeof s.at === 'string' ? (placeName(s.at) ?? world.placeName(p)) : world.placeName(p)
+      nextObjective = `Next: {${chapterTitle(s)}} — ${giver} (${place})`
       if (announce) ui.toast(`🎯 ${chapterTitle(s)}`)
     }
     return s
@@ -375,7 +408,9 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
 
   // ---------------------------------------------------------------- NPCs at home
   const npcMarkers = new Map<string, MarkerHandle>()
-  const met = (id: string): boolean => !!state.flags[`met_${id}`] || state.done.includes('story1')
+  /** in the phone's contacts: anyone who has spoken to the player; Gérard always, Zoé after story 2 */
+  const met = (id: string): boolean => !!state.flags[`met_${id}`] || state.done.includes('story1') || id === 'gerard'
+    || (id === 'zoe' && state.done.includes('story2'))
   /** between the heist and Critical Mass Zoé is gone from her spot (she's at Benali Cycles; the Mime knows) */
   const npcAway = (id: string): boolean => id === 'zoe' && state.done.includes('story8') && !state.done.includes('story9')
   function refreshNpcs(): void {
@@ -457,7 +492,7 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
     save()
   }
   // ÉPUISÉ, stunt bonuses, the speed joke (core/body.ts; needs world.ts's extras, feature-detected)
-  const body = createBody(world, { state, ui, splash, money: addMoney, abort: (r) => running?.abort(r), clearHeat: () => wanted.clear(), save, rand })
+  const body = createBody(world, { state, ui, splash, money: addMoney, abort: (r) => running?.abort(r), soft: () => !!running && SOFT_EXHAUST_MISSIONS.includes(running.def.id), clearHeat: () => wanted.clear(), save, rand })
 
   // properties (safehouses, income) and Easter eggs (core/estate.ts)
   const estate = createEstate(world, {
@@ -795,9 +830,25 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
     tickScore()
     ui.hud({
       money: state.money, stars: state.stars, respect: state.respect,
-      objective: running?.objective ?? null, timer: running?.timer ?? null, counter: running?.counter ?? null,
+      objective: running ? running.objective : nextObjective, police: copReadout(), timer: running?.timer ?? null, counter: running?.counter ?? null,
       completion: completionNow, radio: radioText, lead,
     } as Parameters<GtbUi['hud']>[0])
+  }
+
+  /** "🚓 42 m ⬅️": the nearest officer while wanted (they ride behind the forward camera) */
+  function copReadout(): string | null {
+    if (wanted.stars <= 0) return null
+    const cops = (wanted as WantedSystem & { cops?(): { at: XZ }[] }).cops?.() ?? []
+    const me = world.pos()
+    let best: XZ | null = null, bd = Infinity
+    for (const c of cops) { const d = dist(c.at, me); if (d < bd) { bd = d; best = c.at } }
+    if (!best) return null
+    const h = world.heading()
+    const dx = best.x - me.x, dz = best.z - me.z
+    const fwd = dx * Math.sin(h) + dz * Math.cos(h), right = dx * Math.cos(h) - dz * Math.sin(h)
+    const rel = Math.abs(Math.atan2(right, fwd)) * 180 / Math.PI
+    const arrow = rel >= COP_BACK_DEG ? '⬇️' : rel <= COP_AHEAD_DEG ? '⬆️' : right > 0 ? '➡️' : '⬅️'
+    return `🚓 ${Math.round(bd)} m ${arrow}`
   }
 
   function key(e: KeyboardEvent): boolean {

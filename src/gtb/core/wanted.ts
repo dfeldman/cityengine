@@ -16,7 +16,9 @@ export const WANTED = {
   offTrailSpeed: 0.8,   // × cop speed while cutting across to the trail
   bustNear: 4, bustSlowSpeed: 2.5, bustSlowTime: 1.5,
   bustClose: 2.5, bustCloseTime: 3,
-  fadeFar: 150, fadeReset: 100, fadeBase: 8, fadePerStar: 4,   // heat fades after fadeBase+fadePerStar*stars s with every cop beyond fadeFar m; one within fadeReset restarts it
+  fadeFar: 150, fadeReset: 100, fadeBase: 8, fadePerStar: 4,   // (after minHeat) heat fades after fadeBase+fadePerStar*stars s with every cop beyond fadeFar m; one within fadeReset restarts it
+  /** heat lasts at least minHeat + minHeatPerStar*(stars-1) s since the last crime before the fade clock may even start */
+  minHeat: 35, minHeatPerStar: 12,
   shoutMin: 14, shoutMax: 28,
 }
 
@@ -61,6 +63,9 @@ export function createWanted(world: GtbWorld, markers: Markers, state: GtbState,
   let peak = 0
   let stars = 0
   let countdown = 0
+  /** seconds since the last crime (a fade step down does not restart it) */
+  let heatT = 0
+  const minHeat = (): number => WANTED.minHeat + WANTED.minHeatPerStar * Math.max(0, stars - 1)
   let nearTime = 0
   let closeTime = 0
   let shoutT = WANTED.shoutMin
@@ -112,6 +117,7 @@ export function createWanted(world: GtbWorld, markers: Markers, state: GtbState,
     stars = Math.max(0, Math.min(5, Math.round(n)))
     peak = stars === 0 ? 0 : Math.max(peak, stars)
     if (stars !== was || n >= was) countdown = 0   // a fresh crime restarts the fade, even at the same level
+    if (n >= was && stars > 0) heatT = 0
     nearDue = stars > was || (n >= was && stars > 0) ? Math.max(0, target() - cops.length) || 1 : 0
     if (stars > was) shoutT = Math.min(shoutT, 4)
     sync()
@@ -120,7 +126,7 @@ export function createWanted(world: GtbWorld, markers: Markers, state: GtbState,
   function clear(): void {
     stars = 0
     peak = 0
-    nearTime = closeTime = countdown = 0
+    nearTime = closeTime = countdown = heatT = 0
     while (cops.length) drop(cops[0])
     heat.clear()
     sync()
@@ -201,7 +207,7 @@ export function createWanted(world: GtbWorld, markers: Markers, state: GtbState,
     onBusted: null,
     onRoadblockHit: null as (() => void) | null,
     fading() {
-      if (stars <= 0) return 0
+      if (stars <= 0 || heatT < minHeat()) return 0
       return Math.min(1, countdown / (WANTED.fadeBase + WANTED.fadePerStar * stars))
     },
     tick(dt) {
@@ -233,8 +239,10 @@ export function createWanted(world: GtbWorld, markers: Markers, state: GtbState,
         cb?.()
         return
       }
-      // fade
-      if (nearest < WANTED.fadeReset) countdown = 0
+      // fade (never before the minimum heat time)
+      heatT += dt
+      if (heatT < minHeat()) countdown = 0
+      else if (nearest < WANTED.fadeReset) countdown = 0
       else if (nearest > WANTED.fadeFar) {
         countdown += dt * (heat.droneNear() ? HEAT.droneFadeMul : 1)
         if (countdown >= WANTED.fadeBase + WANTED.fadePerStar * stars) {
