@@ -1,5 +1,6 @@
 /** GTB DOM UI: HUD, dialogue, splash, menu, phone, stats, toasts, radio ticker. No game logic. */
 import type { GtbUi, HudState, DialogueLine, SplashKind, MenuItem, PhoneContact, PhoneText } from '../api.ts'
+import { portraitSvg, portraitIdFor, type Mood } from './portraits.ts'
 
 export type GtbUiKeys = GtbUi & {
   key(e: KeyboardEvent): boolean
@@ -54,6 +55,7 @@ const CSS = `
 @keyframes gtbIn{from{opacity:0;transform:translateX(-30px)}}
 .gtb-dlg{position:absolute;bottom:58px;left:50%;transform:translateX(-50%);width:min(820px,94vw);background:rgba(8,8,12,.88);border-radius:16px;padding:14px 18px;display:flex;gap:16px;pointer-events:auto;cursor:pointer;box-shadow:0 6px 30px rgba(0,0,0,.6)}
 .gtb-av{flex:none;width:66px;height:66px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:36px;border:4px solid #fff}
+.gtb-av.gtb-pt{width:120px;height:144px;border-radius:10px;border-width:3px;overflow:hidden;margin:-48px 0 0 -6px;align-self:flex-start;box-shadow:0 4px 14px rgba(0,0,0,.6)}
 .gtb-dlg-body{flex:1;min-width:0}
 .gtb-name{font-size:24px;letter-spacing:1px;-webkit-text-stroke:3px #000;paint-order:stroke fill}
 .gtb-text{font:600 19px/1.35 Arial,Helvetica,sans-serif;min-height:52px;margin-top:2px}
@@ -238,7 +240,9 @@ export function createUi(): GtbUiKeys {
       const who = l.who
       root.classList.add('gtb-hasdlg')
       const node = el('div', 'gtb-dlg', '', root)
-      const av = el('div', 'gtb-av', esc(who.emoji), node); av.style.background = who.colour
+      const xw = who as typeof who & { id?: string; mood?: Mood }, pid = xw.id ?? portraitIdFor(who.name)
+      const pt = pid ? portraitSvg(pid, xw.mood) : null
+      const av = el('div', pt ? 'gtb-av gtb-pt' : 'gtb-av', pt ?? esc(who.emoji), node); if (!pt) av.style.background = who.colour
       const body = el('div', 'gtb-dlg-body', '', node)
       const nm = el('div', 'gtb-name', esc(who.name), body); nm.style.color = who.colour
       const txt = el('div', 'gtb-text', '', body)

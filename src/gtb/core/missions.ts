@@ -220,7 +220,7 @@ export function createScope(def: MissionDef, h: MissionHost): MissionScope {
           const nxt = i + 1 < pts.length ? handle(markers.beacon(pts[i + 1], BEACON_NEXT)) : null
           const nb = i + 1 < pts.length ? blip({ at: pts[i + 1], colour: BEACON_NEXT }) : null
           world.setWaypoint(pts[i], `${label} ${i + 1}/${pts.length}`)
-          scope.objective = `${label}.`
+          scope.objective = opts.label ? `Steal: ${label} (L next to it).` : `${label} (L next to it).`   // the label is a bike name, not a sentence
           try {
             await poll(() => {
               lim.check()
