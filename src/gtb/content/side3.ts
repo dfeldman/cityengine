@@ -10,20 +10,21 @@
 import type { MissionCtx, MissionDef, Place, Speaker, XZ } from '../api.ts'
 
 const K = {
-  mps: 7, slack: 1.4, // assumed riding speed / slack for time limits
+  mps: 5, slack: 1.4, // assumed ALONG-ROUTE speed incl. lights/traffic (playtested: ~3-5 m/s despite 9-10 m/s bursts at 200 W)
   stillMps: 0.8, // "stopped"
-  photoCone: 40, photoHold: 2, photoRadius: 28, photoBonus: 25,
-  fixieFloor: 4, fixieStrikes: 3, fixieArm: 5,
-  slowMps: 3.2, slowStopGrace: 1.5, slowMaxFactor: 2.4, slowArm: 1.5,
+  photoCone: 50, photoHold: 1.5, photoRadius: 35, photoBonus: 25,
+  fixieFloor: 3, fixieStrikes: 4, fixieArm: 6,
+  slowMps: 3.2, slowStopGrace: 5, slowMaxFactor: 2.4, slowArm: 1.5,
   camMps: 9.5, camRadius: 20, camRearm: 70, camPasses: 3, camSeconds: 300,
-  smellRadius: 9, smellPerWalker: 9, smellDecay: 4, smellMax: 100,
-  dodgeMetres: 800, dodgeNear: 3, dodgeSeenR: 22, dodgeCarsSeen: 8, dodgeSeconds: 330,
-  chaseStars: 3, chaseMinStars: 2, chaseSeconds: 60, chaseSetR: 550,
+  smellRadius: 7, smellPerWalker: 6, smellDecay: 6, smellMax: 100,
+  dodgeMetres: 700, dodgeNear: 2.5, dodgeSeenR: 22, dodgeCarsSeen: 6, dodgeSeconds: 420,
+  chaseStars: 2, chaseMinStars: 2, chaseSeconds: 60, chaseSetR: 550,
   haggleStart: 320, haggleBudget: 250, haggleRounds: 6, hagglePatience: 3,
   hintDelay: 20, hintBonus: 30, clueRadius: 45,
-  stepMetres: 1800, stepSeconds: 240,
-  lapR: 95, lapMps: 6, lapSlack: 1.6,
-  beatCues: 6, beatGap: 6, beatFast: 8, beatSlow: 4, beatNeed: 2.5, beatPass: 4, beatPay: 30,
+  stepMetres: 1500, stepSeconds: 300,
+  lapR: 95, lapMps: 4, lapSlack: 1.6, lapGive: 2, // a lap may be up to lapGive s slower than the one before
+ 
+  beatCues: 6, beatGap: 8, beatFast: 7.5, beatSlow: 5, beatNeed: 2.5, beatPass: 4, beatPay: 30,
   seekSquares: 5, seekRadius: 480, seekHit: 35, seekSeconds: 360,
   escortMps: 4, escortNear: 35, escortCeiling: 6.5, escortPatience: 25, escortStep: 4,
   escortAhead: 10, // path points (2 m apart) ahead of Odette that still count as 'beside her'
@@ -132,7 +133,7 @@ const noBrakes: MissionDef = {
     await ctx.say('stranger', 'BAPTISTE (fixie purist, no brakes, no helmet, a moustache with its own Instagram): Brakes are a crutch, man. Brakes are capitalism.')
     await ctx.say('stranger', `BAPTISTE: République to the Opéra. You never drop under ${K.fixieFloor} m/s. Momentum is a promise you keep to the city.`)
     const c = await ctx.choose('jm', 'He track-stands beside you for the entire conversation.', ['And red lights?', 'I rode the Tour. I don\'t brake.'])
-    await ctx.say('stranger', c === 0 ? `BAPTISTE: Red is a colour, man. Fine — ${K.fixieStrikes - 1} dabs allowed. The ${K.fixieStrikes}rd and you're a commuter.` : 'BAPTISTE: The Tour is a corporate parade. But okay. Prove it. You get two dabs, legend.')
+    await ctx.say('stranger', c === 0 ? `BAPTISTE: Red is a colour, man. Fine — ${K.fixieStrikes - 1} dabs allowed. Dab number ${K.fixieStrikes} and you're a commuter.` : `BAPTISTE: The Tour is a corporate parade. But okay. Prove it. You get ${K.fixieStrikes - 1} dabs, legend.`)
     const obj = objective(ctx)
     obj(`Get rolling: the no-brakes rule starts at ${K.fixieFloor + 1} m/s.`)
     await rolling(ctx, K.fixieFloor + 1)
@@ -291,7 +292,7 @@ const trafficDodge: MissionDef = {
 // ---------------------------------------------------------------- 7. FILM CHASE — KEEP the heat for a minute
 const filmChase: MissionDef = {
   id: 'side3-film-chase', title: 'Action! (Not That Kind)', giver: 'stranger', kind: 'side', requires: ['story8'], at: 'pontNeuf',
-  blurb: 'A director needs a real police chase on camera. Keep three stars for a minute — and stay in shot.',
+  blurb: 'A director needs a real police chase on camera. Keep the heat on (two stars) for a minute — and stay in shot.',
   reward: { money: 380, respect: 6 }, passText: 'The film is called "Pédale". It is four hours long. It wins at Cannes.',
   async run(ctx) {
     await ctx.say('stranger', 'JEAN-LUC (auteur, scarf, cigarette he does not light "for the metaphor"): You. The man the Brigade chases. I make a film. I need a chase. A REAL chase.')
@@ -416,7 +417,7 @@ const treasureHunt: MissionDef = {
 // ---------------------------------------------------------------- 10. STEP APP — a distance goal, anywhere
 const stepApp: MissionDef = {
   id: 'side3-step-app', title: 'Pas à Pas', giver: 'doc', kind: 'side', requires: ['story2'], at: 'docAlley',
-  blurb: 'Docteur Dopage\'s fitness app counts metres as "steps". Do 1,800 of them in four minutes. Anywhere.',
+  blurb: 'Docteur Dopage\'s fitness app counts metres as "steps". Do 1,500 of them in five minutes. Anywhere.',
   reward: { money: 110, respect: 2 }, passText: 'The app awards you the badge "Almost a Person". It is the highest badge.',
   async run(ctx) {
     await ctx.say('doc', 'DOC (whispering): Psst. My new app. "DopaSteps". Investors want proof of engagement. You ride, it counts. Every metre is a step. Do not ask how.')
@@ -445,7 +446,7 @@ const laps: MissionDef = {
   reward: { money: 160, respect: 6 }, passText: 'Raymonde says you have "the start of something". She said it to Anquetil.',
   async run(ctx) {
     await ctx.say('stranger', 'RAYMONDE (89, 1956 world track champion, stopwatch older than the Fifth Republic): Pédale. I saw you ride on television. You were smug on a descent.')
-    await ctx.say('stranger', 'RAYMONDE: Round the block. Three laps. Every lap faster than the last, or you are a tourist with a bicycle.')
+    await ctx.say('stranger', 'RAYMONDE: Round the block. Three laps. Every lap faster than the last (give or take a couple of seconds), or you are a tourist with a bicycle.')
     const c = await ctx.choose('jm', 'She clicks the stopwatch twice. It still works. It always will.', ['Faster than the LAST one? Not the first?', 'Easy.'])
     await ctx.say('stranger', c === 0 ? 'RAYMONDE: The last one. Rising. Like a sauce, or a scandal.' : 'RAYMONDE: That is what Poulidor said. Go.')
     const c0 = ctx.at(VOSGES), corners: XZ[] = []
@@ -458,9 +459,9 @@ const laps: MissionDef = {
     let best = Math.round(lapLen / K.lapMps * K.lapSlack + 25)
     const times: number[] = []
     for (let n = 1; n <= 3; n++) {
-      ctx.objective(n === 1 ? 'Lap 1: set a time.' : `Lap ${n}: beat ${times[n - 2].toFixed(1)} s!`)
+      ctx.objective(n === 1 ? 'Lap 1: set a time.' : `Lap ${n}: beat ${times[n - 2].toFixed(1)} s! (${K.lapGive} s grace)`)
       const r = await ctx.checkpoints(lap, { timeLimit: best, label: `Lap ${n}` })
-      times.push(r.seconds); best = Math.max(1, Math.floor(r.seconds * 10) / 10)
+      times.push(r.seconds); best = Math.max(1, Math.floor(r.seconds * 10) / 10 + K.lapGive)
       await ctx.radio('stranger', `RAYMONDE: ${r.seconds.toFixed(1)}. ${['Acceptable. For a postman.', 'Better. My knees are proud of you.', 'Ah. There it is.'][n - 1]}`)
     }
     ctx.objective(null)
