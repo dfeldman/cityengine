@@ -762,6 +762,7 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
       tp: (id: string) => world.teleport(resolve(id)), completion, cheatFlags,
       bikes: () => (bikes as { list?(): unknown }).list?.(), cops: () => (wanted as { cops?(): unknown }).cops?.(),
       action: () => actionText, key: (code: string) => key(new KeyboardEvent('keydown', { code })),
+      roadblocks: () => (wanted as { roadblocks?(): unknown }).roadblocks?.(), ambient: { start: (k: never) => ambient.start(k), current: () => ambient.current(), cancel: () => ambient.cancel() },
     }
   }
   return rt

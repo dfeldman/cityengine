@@ -129,15 +129,20 @@ export function createHeat(world: GtbWorld, ui: GtbUi): Heat {
     void ui.line({ who: { name: who.name, colour: who.colour, emoji: who.emoji }, text, mode: 'ride' })
   }
 
-  function spawnRoadblock(me: XZ): void {
+  /** tries a few distances ahead (the snap fails off-street); true when a block was placed */
+  function spawnRoadblock(me: XZ): boolean {
     const h = world.heading()
-    const d = HEAT.rbMin + Math.random() * (HEAT.rbMax - HEAT.rbMin)
-    const want = { x: me.x + Math.sin(h) * d, z: me.z + Math.cos(h) * d }
-    const s = world.snap(want)
-    if (!s || Math.hypot(s.x - want.x, s.z - want.z) > HEAT.rbSnapMax) return
-    const ahead = ((s.x - me.x) * Math.sin(h) + (s.z - me.z) * Math.cos(h))
-    if (ahead < HEAT.rbMin * 0.6) return
-    blocks.push({ at: { x: s.x, z: s.z }, root: buildRoadblock(s, h + Math.PI / 2) })
+    for (let i = 0; i < 6; i++) {
+      const d = HEAT.rbMin + (i === 0 ? Math.random() : i / 5) * (HEAT.rbMax - HEAT.rbMin)
+      const want = { x: me.x + Math.sin(h) * d, z: me.z + Math.cos(h) * d }
+      const s = world.snap(want)
+      if (!s || Math.hypot(s.x - want.x, s.z - want.z) > HEAT.rbSnapMax) continue
+      const ahead = ((s.x - me.x) * Math.sin(h) + (s.z - me.z) * Math.cos(h))
+      if (ahead < HEAT.rbMin * 0.6) continue
+      blocks.push({ at: { x: s.x, z: s.z }, root: buildRoadblock(s, h + Math.PI / 2) })
+      return true
+    }
+    return false
   }
   const dropBlock = (b: Block): void => { if (b.root) kill(b.root); blocks.splice(blocks.indexOf(b), 1) }
 
@@ -281,7 +286,7 @@ export function createHeat(world: GtbWorld, ui: GtbUi): Heat {
       // roadblocks
       if (stars >= HEAT.rbStars) {
         rbT -= dt
-        if (rbT <= 0) { rbT = HEAT.rbEvery; if (blocks.length < HEAT.rbMaxLive) spawnRoadblock(me) }
+        if (rbT <= 0) { rbT = HEAT.rbEvery; if (blocks.length < HEAT.rbMaxLive && !spawnRoadblock(me)) rbT = 3 }
       }
       const fx = Math.sin(h), fz = Math.cos(h)
       for (const b of blocks.slice()) {
