@@ -41,6 +41,8 @@ const S1_TIME_LIMIT = 0
 const S1_PHONE_WAIT = 25
 /** story1: seconds into the ride when the courier (Zoé) cuts JM off */
 const S1_ZOE_AT = 7
+/** story1: the freeze-frame card when the courier cuts in (title, subtitle) */
+const S1_ZOE_CARD: [string, string] = ['PINK BAR TAPE', 'no brakes · no lock · no apologies']
 /** story2: Zoé's fixie stands this far from Mamie Josette's door (world metres, x east / z north) */
 const S2_BIKE_OFFSET: XZ = { x: 35, z: -20 }
 /** story2: the bike Josette points at — Zoé's courier fixie */
@@ -181,6 +183,10 @@ async function maybe(ctx: MissionCtx, pred: () => boolean, seconds: number): Pro
 
 const flag = (ctx: MissionCtx, k: string) => ctx.state.flags[k]
 const bikeSpeed = (ctx: MissionCtx) => BIKES.find((b) => b.id === ctx.state.bike)?.speed ?? 1
+/** time limits stretch for bikes slower than 1.0 (the rusty Peugeot from story2's give-back branch); faster ones do not shrink them */
+const slowStretch = (ctx: MissionCtx) => 1 / Math.max(0.5, Math.min(1, bikeSpeed(ctx)))
+/** a story character riding beside JM (engine's ctx.companion, optional: it may not have landed yet) */
+const companion = (ctx: MissionCtx, who: 'zoe' | null) => (ctx as MissionCtx & { companion?(w: string | null): void }).companion?.(who)
 /** any bell from Bell-Nation counts (bell, bell-approval, marseillaise-bell) */
 const hasBell = (ctx: MissionCtx) => ctx.state.items.some((i) => /bell/.test(i))
 /** JM is (still) riding Zoé's fixie */
@@ -212,11 +218,25 @@ const story1: MissionDef = {
     await ctx.radio('gerard', "📞 NEVEU! You're back! My little derailleur! Come to the shop! Bring nothing! Especially not lawyers!")
 
     ctx.objective('Ride to Gérard Pièces & Rêves, in the Marais.')
+    const arrive = ctx.goTo('gerardShop', {
+      label: 'Gérard Pièces & Rêves',
+      radius: 15,
+      ...(S1_TIME_LIMIT > 0 ? { timeLimit: S1_TIME_LIMIT } : {}),
+    })
+    let arrived = false
+    void arrive.then(() => { arrived = true }, () => { /* awaited below */ })
+    await maybe(ctx, () => arrived, S1_ZOE_AT)
+    {
+      // the meet: a freeze-frame, GTA character-intro style — seen, not named (Gérard names her). It plays even
+      // if JM somehow reached the shop already (a cheat teleport): Gérard's first question is about her.
+      ctx.world.banner(S1_ZOE_CARD[0], S1_ZOE_CARD[1], 4500)
+      await ctx.say('narrator', 'Something comes through on the inside at twice your speed — pink bar tape, insulated bag, no brakes — and takes your line through the corner. Your line. The one you were using.')
+      await ctx.say('stranger', "📢 the courier, already past: nice line, grandpa. i'll take it.")
+      await ctx.say('jm', 'That was my line.')
+      await ctx.say('stranger', '📢 the courier, over her shoulder: was.')
+      await ctx.say('narrator', "She's gone before your freewheel stops ticking. A pigeon looks at you with something like pity.")
+    }
     await withChatter(ctx, [
-      ['narrator', 'A courier blows past on the inside — pink bar tape, insulated bag, no brakes — and takes your line through the corner.', 1],
-      ['stranger', "📢 courier: nice line, grandpa. i'll take it.", 1],
-      ['jm', 'That was my line.', 0.5],
-      ['stranger', '📢 courier: was. *gone*', 6],
       ['jm', 'Seven years away. Paris still has the fastest rude people in Europe.'],
       ['gerard', "📞 Neveu, it's me again. Follow the GPS line. It knows Paris better than me. Everyone does."],
       ['jm', 'You called a minute ago.'],
@@ -224,11 +244,7 @@ const story1: MissionDef = {
       ['gerard', "📞 Are you close? Don't answer. Pedal. Pedal like the old days, before the… descent incident."],
       ['jm', 'It was a perfectly normal amount of smugness.'],
       ['gerard', '📞 The jury said "historic", neveu. HISTORIC.'],
-    ], () => ctx.goTo('gerardShop', {
-      label: 'Gérard Pièces & Rêves',
-      radius: 15,
-      ...(S1_TIME_LIMIT > 0 ? { timeLimit: S1_TIME_LIMIT } : {}),
-    }), S1_ZOE_AT, 14)
+    ], () => arrive, 4, 14)
     ctx.objective(null)
 
     const hug = await ctx.choose('gerard', 'NEVEU! *opens his arms like a man who has never once been told no*', [
@@ -333,8 +349,7 @@ const story2: MissionDef = {
     const bikeAt = ctx.at('josetteFlat')
     const target: XZ = { x: bikeAt.x + S2_BIKE_OFFSET.x, z: bikeAt.z + S2_BIKE_OFFSET.z }
     const t0 = ctx.world.time()
-    ctx.objective('Steal the fixie with the pink bar tape (L next to it).')
-    await orFail(ctx.stealBike({ at: target, bike: ZOE_BIKE, label: 'Fixie, pink bar tape', timeLimit: S2_STEAL_LIMIT }),
+    await orFail(ctx.stealBike({ at: target, bike: ZOE_BIKE, label: 'Steal the fixie with the pink bar tape (L next to it)', timeLimit: S2_STEAL_LIMIT }),
       'Too slow. Its owner came back from a delivery, looked at you, and rode it away. Mamie ate every biscuit out of disappointment.')
     const stoleIn = ctx.world.time() - t0
     ctx.setWanted(1)
@@ -343,6 +358,7 @@ const story2: MissionDef = {
       : "📞 Dear, I aged a year watching that. And I don't have many left. Now — the police. Lose them.")
 
     ctx.objective('Lose the Brigade Anti-Cycliste.')
+    companion(ctx, 'zoe')   // she rides alongside on a Vélib' while they lose the Segway together
     const firstName = flag(ctx, 'jm_zoe_first') === 'line'
     await withChatter(ctx, [
       ['narrator', "A Vélib' comes out of a side street sideways. On it: the courier from the Gare du Nord corner. She looks at the bike. She looks at you.", 1],
@@ -391,8 +407,7 @@ const story2: MissionDef = {
       await ctx.say('zoe', "josette's rusty peugeot is round the corner. orphan since 2019. take that. it suits you. you're both vintage.")
       const me = ctx.world.pos()
       const p = ctx.world.randomStreetPoint(me, S2_PEUGEOT_MIN, S2_PEUGEOT_MAX) ?? { x: me.x + S2_PEUGEOT_MIN, z: me.z }
-      ctx.objective("Take Josette's rusty Peugeot (L next to it).")
-      await ctx.stealBike({ at: p, bike: 'rusty-peugeot', label: "Josette's rusty Peugeot" })
+      await ctx.stealBike({ at: p, bike: 'rusty-peugeot', label: "Take Josette's rusty Peugeot (L next to it)" })
       ctx.setWanted(0)   // an orphan: nobody reports an orphan
       ctx.objective(null)
       await ctx.radio('jm', "C'est la vie.")
@@ -404,6 +419,7 @@ const story2: MissionDef = {
       await ctx.say('zoe', "it's the city's. i'm a patriot. don't brake on my bike. it doesn't have any. like me.")
     }
     await ctx.say('narrator', "Down the street, a shopfront: BENALI CYCLES — RÉPARATIONS. The shutter is half down. She doesn't look at it. Then she does.")
+    companion(ctx, null)
     await ctx.say('zoe', "don't follow me. i ride alone.")
 
     await ctx.radio('josette', grade === 'A'
@@ -415,6 +431,9 @@ const story2: MissionDef = {
     await ctx.radio('josette', ctx.state.flags.josette_biscuit
       ? "📞 Keep the lock pick, dear. And Brigitte Fromage wants to meet you. She always wants to meet the quick ones. She's met Zoé."
       : "📞 Next time, eat the biscuit. Brigitte Fromage is asking about you. She doesn't ask twice. Well. She asks once, with cheese.")
+    if (flag(ctx, 'jm_kept_her_bike') === false) {
+      await ctx.radio('gerard', "📞 Neveu! Josette says you're on the rusty Peugeot. Your OWN Peugeot is safe at my shop — swap any time at my garage, L by the door. That rusty thing is a museum piece. The museum doesn't want it either.")
+    }
   },
 }
 
@@ -458,7 +477,7 @@ const story3: MissionDef = {
     const from = ctx.at('fromagerie')
     const to = ctx.at(RESTAURANT)
     const route = ctx.world.routeLength(from, to) ?? S3_FALLBACK_ROUTE
-    const limit = Math.round((route / 1000) * S3_SECONDS_PER_KM)
+    const limit = Math.round((route / 1000) * S3_SECONDS_PER_KM * slowStretch(ctx))
     void ctx.radio('brigitte', `📞 You have ${Math.floor(limit / 60)} minutes and ${limit % 60} seconds. The chef has a soufflé he cannot hold forever. Nor can I hold my temper.`)
 
     ctx.objective('Deliver the Époisses behind the Opéra. Do NOT brake hard.')
@@ -467,6 +486,8 @@ const story3: MissionDef = {
       ['zoe', "📱 voice note: heard you got the cheese job. same. brigitte does this. it's the hunger games but it smells of feet."],
       ['jm', "Shouldn't you be concentrating?"],
       ['zoe', "📱 voice note: i AM concentrating. on how slow you are. i can hear your freewheel ticking from here. it sounds lonely."],
+      ['jm', "It's not lonely. It's confident."],
+      ['zoe', "📱 voice note: that's what lonely people say."],
       ['brigitte', '📞 Monsieur Pédale. I can hear you braking from here. The cheese can hear it too.'],
       ['jm', "It's fine. It's cheese. It's been through worse."],
       ['brigitte', '📞 It has survived two Republics and a rail strike, Monsieur. It will not be through you.'],
@@ -502,6 +523,7 @@ const story3: MissionDef = {
     // the bench by the Seine
     await ctx.say('zoe', "ok, partner. i need to sit somewhere that doesn't smell of époisses. which is nowhere. the river, then. try to keep up.")
     ctx.objective('Ride to the Seine with Zoé (Pont des Arts).')
+    companion(ctx, 'zoe')
     await withChatter(ctx, [
       ['zoe', jmFirst ? "📱 voice note: don't get cocky. richelieu was a fluke. a psychopath fluke." : '📱 voice note: race you. not really. too full of crêpe.'],
       ['gerard', '📞 PARTNERS?! Neveu! I have made you a playlist! It is called "Partners"! It is four hours long!'],
@@ -558,6 +580,7 @@ const story3: MissionDef = {
         { id: 'draft', who: 'zoe', text: 'behind you? BEHIND you? ok. we are racing. not today. i smell of feet. but soon.', result: 'ok' },
       ],
     }, 'zoe')
+    companion(ctx, null)
     ctx.text('zoe', flag(ctx, 'zoe_bench_sincere')
       ? 'the shoe covers thing stays between us. so does the other thing. deal'
       : 'click')
@@ -630,13 +653,15 @@ const story4: MissionDef = {
       prev = q
     }
     if (!(route > 0)) route = S4_FALLBACK_ROUTE
-    const deadline = ctx.world.time() + Math.round((route / 1000) * S4_SECONDS_PER_KM) + S4_SLACK
+    const deadline = ctx.world.time() + Math.round((route / 1000) * S4_SECONDS_PER_KM * slowStretch(ctx)) + S4_SLACK
     const left = () => Math.max(1, deadline - ctx.world.time())
 
     ctx.objective('Bike-lane inspection: Boulevard de Sébastopol.')
     await withChatter(ctx, [
       ['lenteur', '📞 "The lane is green, the lane is wide / park in it and I\'ll tan your hide." …Metaphorically. Tickets only.'],
       ['jm', "That doesn't even scan."],
+      ['jm', 'You had one phone call and you used it on me? Not your mum?'],
+      ['zoe', "📞 and tell her i got arrested for riding with attitude? she'd ask why only attitude."],
       ['zoe', '📞 is he doing the poems. he did the poems at me for an hour. i confessed to things i didn\'t do. i confessed to the louvre pyramid.'],
       ['lenteur', '📞 "Signal left and signal right / or face my pen by day and night."'],
     ], () => orFail(ctx.checkpoints(SEBASTO_A, { timeLimit: left(), label: 'Inspection point' }), S4_LATE), 4, 9)
@@ -663,7 +688,7 @@ const story4: MissionDef = {
     ctx.objective('Red light at Strasbourg-Saint-Denis.')
     await orFail(ctx.goTo(RED_LIGHT, { radius: 18, timeLimit: left(), label: 'Red light 🔴' }), S4_LATE)
     void ctx.radio('lenteur', '📞 STOP. Even cyclists. ESPECIALLY cyclists. A full stop. Feet down. Three seconds. I am counting.')
-    ctx.objective('Come to a FULL stop. 3 seconds.')
+    ctx.objective('Come to a FULL stop (↓, stop pedalling). 3 seconds.')
     let stillSince = -1
     await ctx.waitFor(() => {
       const t = ctx.world.time()

@@ -3,7 +3,7 @@
  * The Great Vélib' Heist (the betrayal), Critical Mass (opens as ZOÉ), Le Grand Finale (the tandem).
  * Missions 1–5 live in story1.ts.
  *
- * Flags read (defensive defaults): zoe_race_won, zoe_bench_sincere, jm_kept_her_bike (story1–5); rel.zoe.
+ * Flags read (defensive defaults): zoe_race_won, zoe_bench_sincere, jm_kept_her_bike, zoe_night, jm_said_maybe (story1–5); rel.zoe.
  * Flags set here: zoe_almost_told, zoe_pax_defiant, pax_bikes_returned (6) · mime_respect, jm_confronted + jm_confronted_zoe (7) ·
  * heist_style ('quiet' | 'style'), s8_kiss (8) · jm_forgave, jm_forgave_now, jm_made_her_earn_it, cm_zoe_lead (9) · finale_argument, jm_rides_for,
  * ending ('benali_pedale' | 'bickering'), game_complete (10).
@@ -76,6 +76,9 @@ const S10_BIKE_SPEED = BIKES.find(b => b.id === S10_BIKE)?.speed ?? 1
 
 const wait = (ctx: MissionCtx, s: number) => ctx.wait(s)
 const relZoe = (ctx: MissionCtx): number => ctx.state.rel.zoe ?? 0
+/** a story character rides beside the player (null: alone); optional until the engine's ctx.companion lands */
+const companion = (ctx: MissionCtx, who: 'zoe' | null): void =>
+  (ctx as MissionCtx & { companion?(w: string | null): void }).companion?.(who)
 /** background chatter: a timed sequence of ride-mode lines that dies quietly with the mission */
 function chatter(ctx: MissionCtx, seq: [number, Parameters<MissionCtx['radio']>[0], string][]): void {
   void (async () => {
@@ -144,6 +147,9 @@ const story6: MissionDef = {
     await ctx.say('zoe', 'wasnt going to')
     await ctx.say('pax', "Love that. Low-latency. So: I hired 'the duo'. You ride, your boomer does crowd control. You're a 10x rider, Zoé. He's a… 0.5x. On a good day. With a tailwind.")
     await ctx.say('narrator', '📱 JM, on speaker: "I can hear you."')
+    await ctx.say('zoe', ctx.state.flags.zoe_race_won === true
+      ? 'the 0.5x beat me in a street race the other day. check ur math'
+      : "he's slow. he's MY slow. careful")
     await ctx.say('pax', "Radical transparency, JM! Great culture fit. Okay: three rival bikes, right here in the west. R&D wants to know what makes people love them. So we can make that illegal. I mean — iterate.")
     const c = await ctx.choose('zoe', '(He is standing on a balance board. During a meeting. He is looking at you like a funding round.)', [
       'stop calling me 10x. it sounds like a skin cream',
@@ -180,9 +186,9 @@ const story6: MissionDef = {
     ctx.objective(null)
     await ctx.loseHeat({ timeLimit: S6_LOSE_HEAT_TIME })
 
+    await ctx.radio('zoe', "lost them. no thanks to u")
+    await ctx.radio('jm', "You're welcome.")
     chatter(ctx, [
-      [2, 'zoe', "lost them. no thanks to u"],
-      [2, 'jm', "You're welcome."],
       [4, 'josette', "Zoé, ma puce. Three in one afternoon, like your mother at twenty. Who's it for? ...Oh. Oh, that boy. Be careful, he keeps receipts."],
     ])
     await ctx.goTo('paxHQ', { label: 'the Trottinette.ai Campus' })
@@ -323,7 +329,7 @@ const story7: MissionDef = {
     } else {
       await ctx.say('jm', "Seven years in a commune taught me one thing: everyone has a page they don't want read. I'll wait.")
       await ctx.say('mime', '*mimes a man putting a heavy stone in his pocket. Mimes it getting heavier with every step.*')
-      ctx.text('zoe', 'quays were nice last night. dont make it weird. (it was nice)')
+      ctx.text('zoe', 'still on for the quays tonight? dont make it weird. (it will be nice)')
     }
     ctx.text('brigitte', 'Monsieur Pédale. A little mouse tells me you are at war with a scooter. Come to the fromagerie. Bring La Fourche. Bring an appetite and no questions.')
   },
@@ -366,10 +372,11 @@ const story8: MissionDef = {
       await ctx.say('josette', 'Style gets you four stars, chéri. In 1968 I had five, and a tambourine. Do be careful.')
       await ctx.say('brigitte', `Do it beautifully and there is €${S8_STYLE_BONUS} more. Call it a cheese course.`)
     }
-    await ctx.say('zoe', "plan: u grab it, lose the cops, meet me at pont neuf. i'll have ur peugeot. we swap, u lead whatever's left of the brigade away, i bring the gold to brigitte. decoy 101")
+    await ctx.say('zoe', "plan: u grab it, i ride ur peugeot as second bike. we lose the cops together, then pont neuf: we swap, u lead whatever's left of the brigade away, i bring the gold to brigitte. decoy 101")
     await ctx.say('jm', 'Gold bike. Golden calves. It\'s destiny.')
     await ctx.say('brigitte', '*watching the two of you* Hm. Love, like Roquefort, needs a cave and patience. Go, before it gets warm.')
 
+    companion(ctx, 'zoe')
     void ctx.radio('kevin', "JM! Kevin! I'm at the 'Plaza de la Con-cord'! There's a GOLD bike here! Is this your anniversary present for your wife? Taking a selfie with it.")
     await orFail(ctx.stealBike({ at: S8_DOCK, bike: 'golden-velib', label: "Steal the Golden Vélib' from its dock", timeLimit: fairTime(ctx, [S8_DOCK]) }),
       "The Mayor finished his photo shoot and rode the Golden Vélib' home. Badly.")
@@ -382,10 +389,10 @@ const story8: MissionDef = {
     }
     chatter(ctx, [
       [3, 'lenteur', "The golden steed, the Mayor's delight, / stolen by a smug man in Lycra tight! — ALL UNITS!"],
-      [20, 'zoe', "ur on the news. 'man in lycra steals sun'. iconic. paint shop in montparnasse, just saying"],
-      [18, 'zoe', "jm. whatever happens tonight. the quays were real. ok? that part was real"],
-      [6, 'jm', 'Why does that sound like a goodbye?'],
-      [4, 'zoe', 'ride, old man'],
+      [12, 'zoe', "ur on the news. 'man in lycra steals sun'. iconic. paint shop in montparnasse, just saying"],
+      [10, 'zoe', "jm. whatever happens tonight. the quays were real. ok? that part was real"],
+      [4, 'jm', 'Why does that sound like a goodbye?'],
+      [3, 'zoe', 'ride, old man'],
     ])
     ctx.objective('Escape the Brigade Anti-Cycliste.')
     // the escape and the ride to the swap only count on the gold bike (swap it for a parked one and it's gone)
@@ -395,11 +402,11 @@ const story8: MissionDef = {
     await ctx.waitFor(() => { onGold(); return ctx.state.stars <= 0 }, { timeLimit: S8_ESCAPE_TIME, failText: 'They boxed you in at a red light. Ticket, and a very long form.' })
 
     void ctx.radio('gerard', "NEVEU! THE GOLDEN VÉLIB'?! I am crying into a croissant. Don't scratch it, I can't afford the paint!")
-    ctx.objective("Ride the Golden Vélib' to Zoé at Pont Neuf.")
-    await rideTo(ctx, S8_SWAP, 'Zoé — Pont Neuf', onGold, fairTime(ctx, [S8_SWAP]), "Too slow. Zoé texted '???' eleven times and went home.")
+    ctx.objective("Ride the Golden Vélib' to Pont Neuf for the swap.")
+    await rideTo(ctx, S8_SWAP, 'Pont Neuf — the swap', onGold, fairTime(ctx, [S8_SWAP]), "Too slow. The Brigade regrouped on the Pont Neuf. Zoé shrugged, peeled off, and so did the plan.")
     ctx.objective(null)
 
-    await ctx.say('narrator', "Pont Neuf, under a lamp. Zoé, astride JM's old Peugeot. She's polished it. She never polishes anything.")
+    await ctx.say('narrator', "Pont Neuf, under a lamp. Zoé pulls up beside you on JM's old Peugeot. She polished it before the job. She never polishes anything.")
     await ctx.say('zoe', ctx.state.flags.jm_kept_her_bike === true
       ? "brought ur peugeot. figured i owed u a bike, since u kept mine"
       : "brought ur peugeot. it smells like regret and chain oil. like u")
@@ -418,6 +425,7 @@ const story8: MissionDef = {
       await ctx.say('zoe', '*bumps your fist. holds it a beat too long.* professionals. sure')
     }
     await ctx.say('zoe', "swap. take ur peugeot, i take the gold. see u at brigitte's")
+    companion(ctx, null)
 
     ctx.objective(null)
     await ctx.stealBike({ at: S8_SWAP, bike: 'jm-peugeot', label: 'Take back your old Peugeot (the swap)' })
@@ -519,13 +527,14 @@ const story9: MissionDef = {
       await ctx.say('jm', "Get in. You're letting the soup out.")
       await ctx.say('zoe', "…u don't even want to know why")
       await ctx.say('jm', "I want to know. I just don't need to, to open a door.")
+      if (ctx.state.flags.zoe_night === 'vie') await ctx.say('zoe', "told u i'd walk through that little door one day. didn't think u'd hold it open")
     } else {
       ctx.rel('zoe', -5)
       await ctx.say('jm', 'Say it. All of it. Then we see.')
     }
     await ctx.say('zoe', "pax lent maman forty grand to keep the shop open. i signed. then the payments. then the 'one big delivery'. i thought if i cleared it she'd be safe. he's shutting it anyway")
     if (!confronted) {
-      await ctx.say('jm', 'I saw your name on his payroll. Weeks ago.')
+      await ctx.say('jm', 'I saw your name on his payroll. Before the heist.')
       await ctx.say('zoe', "…u knew? and u still rode with me? u still came to the quays?")
       await ctx.say('jm', 'I was a domestique for twelve years. I know what it is to work for someone you hate.')
       ctx.rel('zoe', 10)
@@ -547,6 +556,7 @@ const story9: MissionDef = {
     await ctx.say('kevin', "That's exactly what my dad says!")
 
     ctx.state.flags.cm_zoe_lead = true
+    companion(ctx, 'zoe')
     ctx.objective('Lead Critical Mass with Zoé: Bastille → Hôtel de Ville → Louvre → Concorde → Champs → Arc.')
     let joined = 0, drawn = 0
     const limitAt = ctx.world.time() + fairTime(ctx, S9_ROUTE, S9_PACE)
@@ -572,8 +582,8 @@ const story9: MissionDef = {
 
     await ctx.say('narrator', 'Three hundred cyclists ring their bells under the Arc de Triomphe. A pigeon faints.')
     await ctx.say('zoe', ctx.state.flags.zoe_race_won === false
-      ? "i still beat u in that race. but this? i didn't do this alone. first time ever. weird. good weird"
-      : "u beat me in that race and now u won the city. i hate how much i like u right now. no. i just like u")
+      ? "i still beat u in that race. u still owe me crêpes. but this? i didn't do this alone. first time ever. weird. good weird"
+      : "u beat me in that race and now u won the city. i still owe u crêpes. i hate how much i like u right now. no. i just like u")
     await ctx.say('jm', 'Tomorrow, the Hôtel de Ville. PAX. The Act.')
     await ctx.say('zoe', 'together')
     await ctx.say('jm', 'Together. …I have never said that word on a bike before.')
@@ -671,8 +681,13 @@ const story10: MissionDef = {
     if (ending === 'benali_pedale') {
       await ctx.say('narrator', 'Three weeks later. Belleville. The shutter goes up on a new sign, painted by Josette (badly) and Kevin (worse): BENALI & PÉDALE — CYCLES.')
       await ctx.say('zoe', "my name's first. it's alphabetical. and i'm faster")
-      await ctx.say('jm', "C'est la vie.")
-      await ctx.say('zoe', "…yeah. it is. come here, old man")
+      if (ctx.state.flags.zoe_night === 'toi') {
+        await ctx.say('jm', "C'est… toi.")
+        await ctx.say('zoe', "u said it again. on the quay i said sometime. ok. this is sometime. come here, old man")
+      } else {
+        await ctx.say('jm', "C'est la vie.")
+        await ctx.say('zoe', "…yeah. it is. come here, old man")
+      }
     } else {
       await ctx.say('narrator', 'Three weeks later. The quays at dusk. Two riders, side by side, arguing about the line through the next corner.')
       await ctx.say('zoe', "u took that corner like a wardrobe on wheels")
@@ -700,6 +715,7 @@ const story10: MissionDef = {
     ]
     for (const line of credits) await ctx.ui.line({ who: { name: 'CREDITS', colour: '#ffd400', emoji: '🎬' }, text: line, mode: 'ride', ms: 2600 })
 
+    if (ctx.state.flags.jm_said_maybe === true && ctx.state.flags.jm_rides_for === 'zoe') ctx.text('gerard', 'Neveu. The first day you said MAYBE. Today you said HER. In front of the council! I have bought a second hat.')
     ctx.text('gerard', "Neveu!!! Zoé!!! BOTH OF YOU. Boulangerie. Now. I am paying! (Zoé, can you lend me €4? Neveu never has €4.)")
     ctx.world.note('Completion: 99%. The last 1% is in another castle. Or a boulangerie.')
     void ctx.radio('narrator', "100% completion requires finding the last golden croissant. There is no last golden croissant. C'est la vie.")
