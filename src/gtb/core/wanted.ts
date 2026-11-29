@@ -11,10 +11,10 @@ export const WANTED = {
   spawnMin: 70, spawnMax: 140,      // close enough to be seen in the mirror (behind the rider)
   despawnDist: 320,
   respawnMin: 170, respawnMax: 280,   // a cop replacing one that fell behind comes from beyond fadeFar: outrunning them counts
-  speedBase: 8, speedPerStar: 1,    // m/s at 1★, + per extra star (couch riders cruise 6–10 m/s: 1★ catches only a dawdler)
+  speedBase: 6.5, speedPerStar: 0.6,    // m/s at 1★, + per extra star (couch riders cruise 6–10 m/s but average 3–5 along a route with lights; 8+1 busted nearly everyone)
   trailStep: 2, trailMax: 400, trailJump: 40, trailJoin: 12, straightNear: 25,   // cops ride the rider's own breadcrumb trail (no routing); a jump > trailJump m (teleport) restarts it
   offTrailSpeed: 0.8,   // × cop speed while cutting across to the trail
-  bustNear: 4, bustSlowSpeed: 2.5, bustSlowTime: 1.5,
+  bustNear: 4, bustSlowSpeed: 2.5, bustSlowTime: 2.5,
   bustClose: 2.5, bustCloseTime: 3,
   fadeFar: 150, fadeReset: 100, fadeBase: 8, fadePerStar: 4,   // (after minHeat) heat fades after fadeBase+fadePerStar*stars s with every cop beyond fadeFar m; one within fadeReset restarts it
   /** heat lasts at least minHeat + minHeatPerStar*(stars-1) s since the last crime before the fade clock may even start */
