@@ -138,6 +138,7 @@ import { EndScreen, type EndDelivery, type EndTour } from './ui/end-screen.ts'
 import { Tools } from '@babylonjs/core/Misc/tools'
 import { Navigator, pointAlong } from './sim/navigate.ts'
 import type { GtbRuntime } from './gtb/index.ts' // GTB (type only: nothing of src/gtb loads without ?gtb=1)
+import type { CinemaCamera } from './gtb/core/cinema.ts' // GTB (type only)
 import { Transit, type Placer, type TransitKind, type VehicleView } from './sim/transit.ts'
 import { Ride, cornerRadius } from './sim/ride.ts'
 import { addEdges, departureBearing, exits, resolve, type CityGraph, type Edge } from './city/graph.ts'
@@ -3187,11 +3188,16 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   // The GtbWorld adapter's closures (src/gtb/world.ts). Nothing of src/gtb is loaded unless opts.gtb.
   let gtbRuntime: GtbRuntime | null = null
   let gtbHold = false
+  let gtbCinema: CinemaCamera | null = null
   let gtbWaypoint: { x: number; z: number } | null = null
   let gtbLabel = ''
   const gtbBaseSpeedup = ride.speedup
   const startGtbMode = async (): Promise<void> => {
-    const [{ createWorld }, { startGtb }] = await Promise.all([import('./gtb/world.ts'), import('./gtb/index.ts')])
+    const [{ createWorld }, { startGtb }, { createCinemaCamera }] = await Promise.all([import('./gtb/world.ts'), import('./gtb/index.ts'), import('./gtb/core/cinema.ts')])
+    const cine = gtbCinema = createCinemaCamera({
+      groundY: (p) => city.terrain.heightAt(p.x, p.z),
+      room: (x, z, dx, dz, want) => city.clearBehind(x, z, dx, dz, want),
+    })
     const world = createWorld({
       scene, rides,
       skipEdge: (e) => e.name === GONDOLA_NAME || e.name === LIFT_NAME,
@@ -3238,6 +3244,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
       energy: () => energy?.level ?? null,
       refillEnergy: () => { if (energy) { energy.level = 1; energy.bonked = false } },
       riderY: () => lastY,
+      cinema: (m, t) => cine.set(m, t),
     })
     ;(window as unknown as Record<string, unknown>).__gtbWorld = world
     gtbRuntime = await startGtb(world)
@@ -4040,7 +4047,11 @@ export async function game(canvas: HTMLCanvasElement, opts: {
         camera.position.set(at.x - fx * camBack + fz * (camSide + camCentre), camHeight, at.z - fz * camBack - fx * (camSide + camCentre))
         // (tucked in, looking a little nearer and lower, so the rider sits in the frame rather than under it)
         const ahead = high ? 26 : 9 - 2 * tuck
-        camera.setTarget(new Vector3(at.x + fx * ahead, (high ? 6 : 1.9 - 0.4 * tuck) + aheadY, at.z + fz * ahead))
+        const chaseLook = new Vector3(at.x + fx * ahead, (high ? 6 : 1.9 - 0.4 * tuck) + aheadY, at.z + fz * ahead)
+        // GTB cutscene camera (gtb/core/cinema.ts): only over the plain ground chase; null when it is off
+        const cin = groundCam && gtbCinema ? gtbCinema.tick(dt, camera.position, chaseLook, at, heading) : null
+        if (cin) camera.position.set(cin.eye.x, cin.eye.y, cin.eye.z)
+        camera.setTarget(cin ? new Vector3(cin.look.x, cin.look.y, cin.look.z) : chaseLook)
       }
 
       // glass and water are view-dependent, so they need the eye every frame; the chase camera is driven by

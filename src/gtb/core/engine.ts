@@ -21,6 +21,7 @@ import { saveState, SAVE_KEY } from './state.ts'
 import { showTitle, overlayKey } from '../ui/title.ts'
 import { MISSION_SCORE, WANTED_CUE } from '../content/score.ts'
 import type { GtbWorldExtras } from '../world.ts'
+import { recapLines } from './cinema.ts'
 
 // tunables
 const START_RADIUS = 8
@@ -114,6 +115,8 @@ export interface GtbRuntimeDebug extends GtbRuntime {
   interact(): boolean
 }
 
+/** a blocking dialogue's speaker this near (m) gets a two-shot, else the camera orbits the rider */
+const CINE_TWO_SHOT_M = 20
 const dist = (a: XZ, b: XZ): number => Math.hypot(a.x - b.x, a.z - b.z)
 
 export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRuntimeDebug {
@@ -182,7 +185,29 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
     if (bits.length) ui.toast(bits.join('  '))
   }
 
-  const dialogue = createDialogue(world, ui, state, npcs, { money: addMoney, rel })
+  // ---------------------------------------------------------------- cinema (core/cinema.ts)
+  // a blocking dialogue's shot wins over a 'wide' (title cards, the recap); with neither the chase camera is back
+  let cineTalk: { mode: 'orbit' | 'two-shot'; target?: XZ } | null = null
+  let cineWide = 0
+  const cineApply = (): void => {
+    (world as GtbWorld & Partial<GtbWorldExtras>).cinema?.(cineTalk?.mode ?? (cineWide > 0 ? 'wide' : 'off'), cineTalk?.target ?? null)
+  }
+  const wide = async <T>(p: () => Promise<T>): Promise<T> => {
+    cineWide++; cineApply()
+    try { return await p() } finally { cineWide--; cineApply() }
+  }
+  /** a blocking dialogue with `who`: a two-shot if they're an NPC standing near, else an orbit round the rider */
+  const cineDialogue = (who: string | null): void => {
+    if (who === null) cineTalk = null
+    else {
+      const n = npcs[who]
+      const p = n ? resolve(n.home) : null
+      cineTalk = p && dist(p, world.pos()) <= CINE_TWO_SHOT_M ? { mode: 'two-shot', target: p } : { mode: 'orbit' }
+    }
+    cineApply()
+  }
+
+  const dialogue = createDialogue(world, ui, state, npcs, { money: addMoney, rel, cinema: (w) => cineDialogue(w) })
   const ambient = createAmbient(world, ui, markers, state, { reward, boost: (f, s) => boost(f, s), rand })
 
   // ---------------------------------------------------------------- places
@@ -322,8 +347,10 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
       const sc = MISSION_SCORE[m.id]
       missionCue = sc && sc.start !== undefined ? sc.start : (lead === 'zoe' ? 'zoe' : null)
       passCueUntil = -Infinity
-      if (lead === 'zoe') await splash('zoe' as Parameters<GtbUi['splash']>[0], 'ZOÉ', m.kind === 'story' ? 'a ZOÉ chapter' : undefined)
-      await splash('title', m.title, giver)
+      await wide(async () => {
+        if (lead === 'zoe') await splash('zoe' as Parameters<GtbUi['splash']>[0], 'ZOÉ', m.kind === 'story' ? 'a ZOÉ chapter' : undefined)
+        await splash('title', m.title, giver)
+      })
       const forced = new Promise<void>(res => { forcePass = res })
       const run = m.run(scope.ctx)
       run.catch(() => {})
@@ -760,7 +787,12 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
       return
     }
     if (!welcomed) welcome()
-    else if (!guided) { guided = true; if (!running) pointToNextStory(true) }   // a loaded save: GPS to the next story mission too
+    else if (!guided) {   // a loaded save: GPS to the next story mission too, and "Previously on…"
+      guided = true
+      if (!running) pointToNextStory(true)
+      const recap = recapLines(state.done)
+      if (recap.length) void wide(async () => { for (const l of recap) await dialogue.radio('narrator', l).catch(() => {}) })
+    }
     const t = world.time(), me = world.pos()
 
     // stats, trail

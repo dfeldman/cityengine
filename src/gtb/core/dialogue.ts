@@ -25,12 +25,16 @@ export interface DialogueHooks {
   /** money change from a choice (counts earnings) */
   money(delta: number): void
   rel(npc: NpcId, delta: number): void
+  /** a blocking dialogue begins (with its first speaker) or ends (null): the cutscene camera (core/cinema.ts) */
+  cinema?(who: Speaker | string | null): void
 }
 
 export function createDialogue(world: GtbWorld, ui: GtbUi, state: GtbState, npcs: Record<string, NpcDef>, hooks: DialogueHooks): Dialogue {
   let holds = 0
-  const hold = (): void => { if (holds++ === 0) world.hold(true) }
-  const unhold = (): void => { if (holds > 0 && --holds === 0) world.hold(false) }
+  /** who the blocking dialogue about to hold the rider is with (set by say/choose/talk before they hold) */
+  let scene: Speaker | string | null = null
+  const hold = (): void => { if (holds++ === 0) { world.hold(true); hooks.cinema?.(scene ?? 'narrator') } scene = null }
+  const unhold = (): void => { if (holds > 0 && --holds === 0) { world.hold(false); hooks.cinema?.(null) } }
 
   function look(who: Speaker | string): SpeakerLook {
     const f = FIXED[who]
@@ -50,9 +54,9 @@ export function createDialogue(world: GtbWorld, ui: GtbUi, state: GtbState, npcs
 
   /** anyone who has spoken to the player is in the phone's contacts */
   const meet = (who: Speaker | string): void => { if (npcs[who]) state.flags[`met_${who}`] = true }
-  const say = async (who: Speaker, text: string, abort?: Promise<never>): Promise<void> => { meet(who); await line({ who: look(who), text }, abort) }
+  const say = async (who: Speaker, text: string, abort?: Promise<never>): Promise<void> => { meet(who); scene = who; await line({ who: look(who), text }, abort) }
   const radio = async (who: Speaker, text: string, abort?: Promise<never>): Promise<void> => { meet(who); await line({ who: look(who), text, mode: 'ride' }, abort) }
-  const choose = (who: Speaker, text: string, options: string[], abort?: Promise<never>): Promise<number> => { meet(who); return line({ who: look(who), text, choices: options }, abort) }
+  const choose = (who: Speaker, text: string, options: string[], abort?: Promise<never>): Promise<number> => { meet(who); scene = who; return line({ who: look(who), text, choices: options }, abort) }
 
   const applySet = (set?: Record<string, number | boolean | string>): void => { if (set) Object.assign(state.flags, set) }
 
@@ -61,6 +65,8 @@ export function createDialogue(world: GtbWorld, ui: GtbUi, state: GtbState, npcs
     let id: string | undefined = tree.start
     let result = ''
     let guard = 0
+    // the scene is with the tree's NPC, else its first speaker who isn't JM or the narrator
+    scene = npc ?? tree.nodes.find(n => n.who !== 'jm' && n.who !== 'narrator')?.who ?? byId.get(tree.start)?.who ?? null
     hold()
     try {
       while (id && guard++ < 200) {
@@ -93,7 +99,7 @@ export function createDialogue(world: GtbWorld, ui: GtbUi, state: GtbState, npcs
     return result
   }
 
-  function release(): void { if (holds > 0) { holds = 0; world.hold(false) } ui.closeDialogue() }
+  function release(): void { if (holds > 0) { holds = 0; world.hold(false); hooks.cinema?.(null) } ui.closeDialogue() }
 
   return { look, line, say, radio, choose, talk, release, holding: () => holds > 0 }
 }

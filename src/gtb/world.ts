@@ -52,6 +52,12 @@ export interface GtbWorldExtras {
   kerb(p: XZ, side: number): { at: XZ; heading: number } | null
   /** dress the player as someone else (a ZOÉ chapter); null gives back the rider's own look */
   dressRider(look: { skin: string; hair: string; top: string; bottom: string } | null): void
+  /**
+   * The cutscene camera (core/cinema.ts): 'orbit' round the rider, 'two-shot' of the rider and `target`, 'wide'
+   * establishing shot; 'off' blends back to the chase camera. Letterbox bars come with any shot. Only the ground
+   * chase camera is taken over (not the high view, not aboard).
+   */
+  cinema(mode: 'off' | 'orbit' | 'two-shot' | 'wide', target?: XZ | null): void
 }
 
 export interface WorldDeps {
@@ -90,6 +96,7 @@ export interface WorldDeps {
   refillEnergy(): void
   riderY(): number
   dressRider?(look: { skin: string; hair: string; top: string; bottom: string } | null): void
+  cinema?(mode: 'off' | 'orbit' | 'two-shot' | 'wide', target?: XZ | null): void
 }
 
 type OnGraph = { edgeId: number; s: number; at: XZ; d: number; seg: number }
@@ -299,6 +306,7 @@ export function createWorld(d: WorldDeps): GtbWorld & GtbWorldExtras {
     refillEnergy: () => d.refillEnergy(),
     riderY: () => d.riderY(),
     dressRider: (look) => d.dressRider?.(look),
+    cinema: (mode, target) => d.cinema?.(mode, target),
     airborne,
   }
 }
