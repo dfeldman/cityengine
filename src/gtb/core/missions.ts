@@ -368,9 +368,14 @@ export function createScope(def: MissionDef, h: MissionHost): MissionScope {
         world.setWaypoint(p, objective)
         scope.objective = objective
         const samples: { t: number; v: number }[] = []
+        let lastAt = world.pos()
         try {
           await poll(() => {
             lim.check()
+            // a teleport (a jump of > 15 m between polls) halts the bike: not braking — start the window afresh
+            const here = world.pos()
+            if (dist(here, lastAt) > 15) samples.length = 0
+            lastAt = here
             if (fragile && opts.fragile !== undefined) {
               const t = world.time(), v = world.speed()
               samples.push({ t, v })
