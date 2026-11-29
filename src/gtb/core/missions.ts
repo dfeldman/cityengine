@@ -43,6 +43,8 @@ export interface MissionHost {
   rand(): number
   /** PLACES[id].name */
   placeName(id: string): string | undefined
+  /** remove the bike the player just left behind when stealing (stealBike leaveOld: false) */
+  dropLeftBike?(): void
 }
 
 interface Waiter { step(): void; reject(e: unknown): void }
@@ -282,6 +284,7 @@ export function createScope(def: MissionDef, h: MissionHost): MissionScope {
       const lim = limit(opts.timeLimit)
       try {
         await poll(() => { lim.check(); return h.stolen.has(id) ? true : undefined })
+        if (opts.leaveOld === false) h.dropLeftBike?.()
       } finally { rm(); bl(); b.drop(); scope.timer = null; world.setWaypoint(null) }
     },
 

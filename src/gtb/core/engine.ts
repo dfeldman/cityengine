@@ -360,7 +360,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
     // during run(); the runner then skips m.reward on MISSION PASSED. Cleared at every start and end, never saved.
     delete state.flags.__noReward
     const scope = createScope(m, {
-      world, ui, state, markers, wanted, bikes, dialogue, resolve, stolen, trail: () => trail, text, reward, rel, rand, placeName,
+      world, ui, state, markers, wanted, bikes, dialogue, resolve, stolen, trail: () => trail, text, reward, rel, rand, placeName, dropLeftBike: () => { if (leftBike) { bikes.remove(leftBike.id); leftBike = null } },
       lead: () => lead, setLead,
     })
     running = scope

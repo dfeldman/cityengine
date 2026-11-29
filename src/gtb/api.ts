@@ -283,7 +283,7 @@ export interface MissionCtx {
   /** ride through checkpoints in order (a race when `rival` is given: the rival's time is distance / mps) */
   checkpoints(places: Place[], opts?: { timeLimit?: number; rival?: { name: string; mps: number }; label?: string }): Promise<{ seconds: number; beatRival: boolean }>
   /** put a target bike at `at` and wait until stolen (L next to it); the bike becomes the ridden one; heat applies */
-  stealBike(opts: { at: Place; bike: string; label?: string; timeLimit?: number }): Promise<void>
+  stealBike(opts: { at: Place; bike: string; label?: string; timeLimit?: number; /** false: the bike you swapped away vanishes (someone rode off on it) */ leaveOld?: boolean }): Promise<void>
   /** set the wanted level now (0–5) */
   setWanted(stars: number): void
   /** wait until the wanted level is 0 (fail when busted) */
