@@ -21,6 +21,15 @@
         "--strictPort"
       ],
       "port": 5300
+    },
+    {
+      "name": "gtb",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "VITE_CACHE=gtb exec npx vite --port 5210 --strictPort"
+      ],
+      "port": 5210
     }
   ]
 }
