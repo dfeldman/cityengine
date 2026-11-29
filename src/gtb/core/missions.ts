@@ -16,6 +16,11 @@ export const FRAGILE_WINDOW_S = 0.3
 export const FOLLOWER_SPACING_M = 4
 /** follow(): re-aim the GPS (a full replan in game.ts) only when the target moved this far or this long ago */
 export const FOLLOW_WP_M = 25, FOLLOW_WP_S = 3
+/** companion(): metres behind the rider along their trail, metres to the side (+ right), catch-up speed factor and
+ * floor (m/s), and the gap past which they just reappear behind the rider (a teleport) */
+export const COMPANION_BACK_M = 5, COMPANION_SIDE_M = 1.2, COMPANION_CATCHUP = 1.4, COMPANION_MIN_MPS = 3, COMPANION_SNAP_M = 60
+/** Zoé's jersey on her companion rider */
+export const COMPANION_ZOE = '#e3a72f'
 const BEACON_YELLOW = '#ffd23a', BEACON_NEXT = '#8a7a3a', BEACON_TARGET = '#ff5a3a', BEACON_PICKUP = '#4ad0ff'
 const FOLLOWER_COLOURS = ['#ff4a6a', '#4aa8ff', '#5adf6a', '#ffb43a', '#c86aff', '#3ae0d0', '#ff7ad0', '#f0f040']
 
@@ -52,9 +57,28 @@ export interface MissionScope {
   objective: string | null
   timer: number | null
   counter: string | null
+  /** the story character riding along (ctx.companion), null without one */
+  companion(): { who: NpcId; pos: XZ } | null
 }
 
 const dist = (a: XZ, b: XZ): number => Math.hypot(a.x - b.x, a.z - b.z)
+
+/** the point `back` metres behind the rider along their trail (newest last), with the path heading there; a trail
+ * jump (a teleport) or a short trail ends at the rider, behind them along `heading` */
+export function trailBehind(trail: readonly XZ[], me: XZ, heading: number, back: number): { p: XZ; heading: number } {
+  let left = back, a = me
+  for (let i = trail.length - 1; i >= 0; i--) {
+    const b = trail[i], seg = dist(a, b)
+    if (seg > 15) break   // a jump: the trail before it is somewhere else
+    if (seg >= left && seg > 0) {
+      const t = left / seg
+      return { p: { x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t }, heading: Math.atan2(a.x - b.x, a.z - b.z) }
+    }
+    left -= seg
+    a = b
+  }
+  return { p: { x: me.x - Math.sin(heading) * back, z: me.z - Math.cos(heading) * back }, heading }
+}
 
 /** a point `d` metres along a polyline; also the heading there */
 export function along(path: XZ[], d: number): { p: XZ; heading: number; end: boolean } {
@@ -88,9 +112,12 @@ export function createScope(def: MissionDef, h: MissionHost): MissionScope {
   const aborted = new Promise<never>((_, rej) => { rejectAbort = rej })
   aborted.catch(() => {})
   let blipN = 0
+  let tickDt = 0
+  let mate: { who: NpcId; pos: XZ; drop(): void } | null = null
 
   const scope: MissionScope = {
     def, dead: false, aborted, blips: new Map(), objective: null, timer: null, counter: null,
+    companion: () => mate && !scope.dead ? { who: mate.who, pos: mate.pos } : null,
     ctx: null as unknown as MissionCtx,
     abort(reason: string) {
       if (scope.dead) return
@@ -101,7 +128,7 @@ export function createScope(def: MissionDef, h: MissionHost): MissionScope {
       rejectAbort(err)
       dialogue.release()
     },
-    tick() { for (const w of [...waiters]) w.step() },
+    tick(dt) { tickDt = dt; for (const w of [...waiters]) w.step() },
     cleanup() {
       scope.dead = true
       // a passed (or force-passed) mission may leave steps pending (a race's loser, a zombie script): end them, quietly
@@ -395,6 +422,40 @@ export function createScope(def: MissionDef, h: MissionHost): MissionScope {
       own(() => waiters.delete(w))
     },
 
+    companion(who) {
+      alive()
+      mate?.drop()
+      mate = null
+      if (!who) return
+      const me = world.pos()
+      const start = trailBehind(h.trail(), me, world.heading(), COMPANION_BACK_M)
+      const side = (q: { p: XZ; heading: number }): XZ => ({ x: q.p.x + Math.cos(q.heading) * COMPANION_SIDE_M, z: q.p.z - Math.sin(q.heading) * COMPANION_SIDE_M })
+      const pos = side(start)
+      const m = handle(who === 'zoe' ? markers.rider(pos, COMPANION_ZOE, 'zoe') : markers.rider(pos, dialogue.look(who).colour))
+      m.move(pos, start.heading)
+      let hd = start.heading
+      const w: Waiter = {
+        step() {
+          const me = world.pos()
+          const q = trailBehind(h.trail(), me, world.heading(), COMPANION_BACK_M)
+          const tgt = side(q)
+          const gap = dist(pos, tgt)
+          if (gap > COMPANION_SNAP_M || dist(pos, me) > COMPANION_SNAP_M) { pos.x = tgt.x; pos.z = tgt.z; hd = q.heading }
+          else if (gap > 1e-3) {
+            const stepM = Math.min(gap, Math.max(world.speed() * COMPANION_CATCHUP, COMPANION_MIN_MPS) * tickDt)
+            const k = stepM / gap
+            pos.x += (tgt.x - pos.x) * k; pos.z += (tgt.z - pos.z) * k
+            if (stepM > 0.02) hd = q.heading
+          }
+          m.move(pos, hd)
+        },
+        reject() {},
+      }
+      waiters.add(w)
+      const unwait = own(() => waiters.delete(w))
+      const me2 = { who, pos, drop: () => { unwait(); m.drop(); if (mate === me2) mate = null } }
+      mate = me2
+    },
     text(from, message) { h.text(from, message) },
     reward(money, respect) { alive(); h.reward(money, respect) },
     rel(npc, delta) { h.rel(npc, delta) },

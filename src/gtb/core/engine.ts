@@ -117,6 +117,9 @@ export interface GtbRuntimeDebug extends GtbRuntime {
 
 /** a blocking dialogue's speaker this near (m) gets a two-shot, else the camera orbits the rider */
 const CINE_TWO_SHOT_M = 20
+/** scene partner (a story NPC whose home figure is hidden, e.g. mid-mission): metres ahead / to the right of the rider
+ * it stands, and how long (s) it lingers after the last blocking line */
+const PARTNER_AHEAD_M = 2.2, PARTNER_RIGHT_M = 1.5, PARTNER_LINGER_S = 4
 const dist = (a: XZ, b: XZ): number => Math.hypot(a.x - b.x, a.z - b.z)
 
 export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRuntimeDebug {
@@ -196,13 +199,39 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
     cineWide++; cineApply()
     try { return await p() } finally { cineWide--; cineApply() }
   }
-  /** a blocking dialogue with `who`: a two-shot if they're an NPC standing near, else an orbit round the rider */
+  /** a temporary figure for a story NPC who talks while their home figure isn't there (removed PARTNER_LINGER_S after
+   * the dialogue ends; a new blocking line from them meanwhile reuses it) */
+  let partner: { who: string; h: MarkerHandle; at: XZ; until: number } | null = null
+  const dropPartner = (): void => { partner?.h.remove(); partner = null }
+  const scenePartner = (who: string): XZ => {
+    const me = world.pos()
+    if (partner && (partner.who !== who || dist(partner.at, me) > CINE_TWO_SHOT_M)) dropPartner()
+    if (!partner) {
+      const hd = world.heading(), fx = Math.sin(hd), fz = Math.cos(hd)
+      const at = { x: me.x + fx * PARTNER_AHEAD_M + fz * PARTNER_RIGHT_M, z: me.z + fz * PARTNER_AHEAD_M - fx * PARTNER_RIGHT_M }
+      const h = markers.npc(at, dialogue.look(who))
+      h.move(at, Math.atan2(me.x - at.x, me.z - at.z))
+      partner = { who, h, at, until: Infinity }
+    }
+    partner.until = Infinity
+    return partner.at
+  }
+  /** a blocking dialogue with `who`: a two-shot with the companion riding along, their home figure standing near, or a
+   * scene partner; an orbit round the rider for JM, the narrator, a stranger or whoever the player rides as */
   const cineDialogue = (who: string | null): void => {
-    if (who === null) cineTalk = null
-    else {
+    if (who === null) {
+      cineTalk = null
+      if (partner) partner.until = world.time() + PARTNER_LINGER_S
+    } else {
       const n = npcs[who]
-      const p = n ? resolve(n.home) : null
-      cineTalk = p && dist(p, world.pos()) <= CINE_TWO_SHOT_M ? { mode: 'two-shot', target: p } : { mode: 'orbit' }
+      const mate = running?.companion()
+      const home = n ? resolve(n.home) : null
+      let p: XZ | null = null
+      if (mate && mate.who === who) p = { x: mate.pos.x, z: mate.pos.z }
+      else if (!n || who === lead) p = null
+      else if (!running && home && npcMarkers.has(who) && dist(home, world.pos()) <= CINE_TWO_SHOT_M) p = home
+      else p = scenePartner(who)
+      cineTalk = p ? { mode: 'two-shot', target: p } : { mode: 'orbit' }
     }
     cineApply()
   }
@@ -367,6 +396,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
     } finally {
       forcePass = null
       scope.cleanup()
+      if (partner && !dialogue.holding()) partner.until = Math.min(partner.until, world.time() + PARTNER_LINGER_S)
       running = null
       setLead('jm')
       lastCue = missionCue
@@ -807,6 +837,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
     wanted.tick(dialogue.holding() || (ui.busy() && !ui.phoneOpen()) ? 0 : dt)
     bikes.tick(dt)
     markers.tick(dt)
+    if (partner && !dialogue.holding() && t >= partner.until) dropPartner()
     state.stars = wanted.stars
     if (state.stars > state.stats.maxStars) state.stats.maxStars = state.stars
     const sir = state.stars > 0

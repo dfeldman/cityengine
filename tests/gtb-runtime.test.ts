@@ -5,7 +5,7 @@ import { defaultState } from '../src/gtb/core/state.ts'
 
 const settle = (): Promise<void> => new Promise(r => setTimeout(r, 0))
 
-function fakes(missions: MissionDef[], npcs: Record<string, NpcDef> = {}, answers: number[] = [], over: { line?: GtbUi['line']; bikes?: Partial<BikeTheft>; world?: Record<string, unknown> } = {}) {
+function fakes(missions: MissionDef[], npcs: Record<string, NpcDef> = {}, answers: number[] = [], over: { line?: GtbUi['line']; bikes?: Partial<BikeTheft>; world?: Record<string, unknown>; markers?: Partial<Markers> } = {}) {
   const w = { pos: { x: 0, z: 0 } as XZ, t: 0, held: false }
   const world = {
     scene: null as never,
@@ -26,7 +26,7 @@ function fakes(missions: MissionDef[], npcs: Record<string, NpcDef> = {}, answer
     menu: () => Promise.resolve(-1), stats: () => Promise.resolve(),
   }
   const h = { move() {}, setVisible() {}, remove() {} }
-  const markers: Markers = { beacon: () => h, npc: () => h, bike: () => h, croissant: () => h, police: () => h, rider: () => h, scooter: () => h, tick() {} }
+  const markers: Markers = { beacon: () => h, npc: () => h, bike: () => h, croissant: () => h, police: () => h, rider: () => h, scooter: () => h, tick() {}, ...over.markers }
   const wanted: WantedSystem = { stars: 0, set() {}, add() {}, clear() {}, tick() {}, onBusted: null, fading: () => 0 }
   const bikes: BikeTheft = { tick() {}, nearest: () => null, steal: () => null, spawnTarget: () => 't', remove() {}, leave() {}, ...over.bikes }
   const content: GtbContent = {
@@ -202,5 +202,59 @@ describe('GTB runtime', () => {
     expect(f.rt.running()).toBeNull()
     expect(f.state.done).toContain('s1')
     expect(hud.objective).toContain('Next: {s2}')
+  })
+
+  it('a companion rides along behind the player and is removed at mission end', async () => {
+    const made: { who?: string; removed: boolean; at: XZ }[] = []
+    const rider = (p: XZ, _c: string, who?: string) => {
+      const r = { who, removed: false, at: { ...p } }
+      made.push(r)
+      return { move(q: XZ) { r.at = { ...q } }, setVisible() {}, remove() { r.removed = true } }
+    }
+    const f = fakes([mission('ride', async ctx => { ctx.companion('zoe'); await ctx.goTo({ x: 0, z: 100 }) })], {}, [], { markers: { rider } })
+    const done = f.rt.start('ride')
+    await f.step(2)
+    expect(made.filter(m => m.who === 'zoe')).toHaveLength(1)
+    for (let z = 0; z <= 60; z += 2) { f.w.pos = { x: 0, z }; await f.step(1, 0.4) }
+    const zoe = made.find(m => m.who === 'zoe')!
+    expect(zoe.removed).toBe(false)
+    expect(zoe.at.z).toBeLessThan(60)
+    expect(zoe.at.z).toBeGreaterThan(50)
+    expect(Math.abs(zoe.at.x)).toBeGreaterThan(0.5)
+    f.w.pos = { x: 0, z: 100 }
+    await f.step(3)
+    await done
+    expect(zoe.removed).toBe(true)
+  })
+
+  it('a story NPC speaking in a mission gets a temporary scene partner the two-shot frames', async () => {
+    const figs: { name: string; at: XZ; removed: boolean }[] = []
+    const npc = (p: XZ, look: { name: string }) => {
+      const r = { name: look.name, at: { ...p }, removed: false }
+      figs.push(r)
+      return { move() {}, setVisible() {}, remove() { r.removed = true } }
+    }
+    const shots: { mode: string; t: XZ | null }[] = []
+    const brigitte = { id: 'brigitte', name: 'Brigitte', role: '', colour: '#f0f', emoji: '🧀', voice: '', home: { x: 900, z: 900 }, hub: () => ({ start: 'a', nodes: [] }), texts: [] } as unknown as NpcDef
+    const f = fakes([mission('talk', async ctx => {
+      await ctx.say('brigitte', 'Bonjour.')
+      await ctx.say('jm', 'Salut.')
+      await ctx.radio('brigitte', 'On the phone.')
+      await ctx.goTo({ x: 0, z: 100 })
+    })], { brigitte }, [], { markers: { npc }, world: { cinema: (mode: string, t: XZ | null) => shots.push({ mode, t }) } })
+    const done = f.rt.start('talk')
+    await f.step(2)
+    expect(figs.filter(g => g.name === 'Brigitte')).toHaveLength(1)
+    const g = figs[0]
+    expect(Math.hypot(g.at.x, g.at.z)).toBeGreaterThan(2.4)
+    expect(Math.hypot(g.at.x, g.at.z)).toBeLessThan(3.1)
+    expect(g.at.x).toBeGreaterThan(0)   // front-right (heading 0 = +z, right = +x)
+    expect(shots.some(s => s.mode === 'two-shot' && s.t && Math.hypot(s.t.x - g.at.x, s.t.z - g.at.z) < 0.01)).toBe(true)
+    await f.step(12)
+    expect(g.removed).toBe(true)
+    f.w.pos = { x: 0, z: 100 }
+    await f.step(3)
+    await done
+    expect(figs).toHaveLength(1)
   })
 })

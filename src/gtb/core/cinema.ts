@@ -21,7 +21,7 @@ export const TWO_EYE = 1.7, TWO_MIN = 4.5, TWO_K = 0.9
 export const TWO_MAX_SEP = 25
 /** two-shot: nearer than this (m) the pair's axis is meaningless (the rider is on the spot), so the shot is a profile
  * along the rider's heading, framing a point TWO_AHEAD in front of them where whoever they talk to stands */
-export const TWO_AXIS_MIN = 3, TWO_AHEAD = 2.5
+export const TWO_AXIS_MIN = 2, TWO_AHEAD = 2.5
 /** two-shot: a slow push in (m/s), up to this much */
 export const TWO_PUSH = 0.15, TWO_PUSH_MAX = 1.2
 /** wide: height, distance back, drift (deg/s) */

@@ -310,6 +310,8 @@ export interface MissionCtx {
   fail(reason: string): never
   /** a place → snapped world x/z */
   at(place: Place): XZ
+  /** a story character rides with the player (trailing just behind/beside on their path) until null or mission end */
+  companion(who: NpcId | null): void
   /** switch who the player rides as mid-mission (a ZOÉ chapter that hands over to JM, or back); reset at mission end */
   setLead(lead: 'jm' | 'zoe'): void
   /** a temporary marker (beacon) the mission owns; removed at mission end */
