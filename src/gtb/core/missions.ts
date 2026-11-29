@@ -254,7 +254,7 @@ export function createScope(def: MissionDef, h: MissionHost): MissionScope {
           const nxt = i + 1 < pts.length ? handle(markers.beacon(pts[i + 1], BEACON_NEXT)) : null
           const nb = i + 1 < pts.length ? blip({ at: pts[i + 1], colour: BEACON_NEXT }) : null
           world.setWaypoint(pts[i], `${label} ${i + 1}/${pts.length}`)
-          scope.objective = opts.label ? `Steal: ${label} (L next to it).` : `${label} (L next to it).`   // the label is a bike name, not a sentence
+          scope.objective = `${label} — checkpoint ${i + 1}/${pts.length}.`
           try {
             await poll(() => {
               lim.check()
@@ -280,7 +280,8 @@ export function createScope(def: MissionDef, h: MissionHost): MissionScope {
       const b = handle(markers.beacon(p, BEACON_TARGET))
       const label = opts.label ?? 'Steal the marked bike'
       world.setWaypoint(p, label)
-      scope.objective = `${label}.`
+      // a label that's a sentence ('Steal the fixie…') reads as is; a bare bike name gets the verb
+      scope.objective = /^(steal|nick|take|grab|borrow|liberate)\b/i.test(label) ? `${label} (L next to it).` : `Steal: ${label} (L next to it).`
       const lim = limit(opts.timeLimit)
       try {
         await poll(() => { lim.check(); return h.stolen.has(id) ? true : undefined })
