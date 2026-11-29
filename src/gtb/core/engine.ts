@@ -16,6 +16,7 @@ import { createDialogue } from './dialogue.ts'
 import { createAmbient } from './ambient.ts'
 import { createScope, type MissionScope } from './missions.ts'
 import { createBody } from './body.ts'
+import { createEstate } from './estate.ts'
 import { saveState, SAVE_KEY } from './state.ts'
 import { showTitle, overlayKey } from '../ui/title.ts'
 
@@ -385,6 +386,13 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
   // ÉPUISÉ, stunt bonuses, the speed joke (core/body.ts; needs world.ts's extras, feature-detected)
   const body = createBody(world, { state, ui, splash, money: addMoney, abort: (r) => running?.abort(r), clearHeat: () => wanted.clear(), save, rand })
 
+  // properties (safehouses, income) and Easter eggs (core/estate.ts)
+  const estate = createEstate(world, {
+    ui, state, resolve: ll => resolve(ll), addMoney, save, hold: holdMenu, clearHeat: () => wanted.clear(),
+    sms: (from, msg) => { state.texts.push({ from, text: msg, at: world.time() }); ui.toast(`📱 ${from}: ${msg}`, 5000); audio.textPing?.() },
+    radio: msg => { void dialogue.radio('jm', msg).catch(() => {}) },
+  })
+
   // ---------------------------------------------------------------- croissants
   const croissantMarkers = new Map<string, MarkerHandle>()
   const croissantTotal = Math.max(content.croissants.length, 1)
@@ -478,7 +486,7 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
       ['Bikes stolen', String(s.bikesStolen)], ['Times verbalisé', String(s.timesBusted)], ['Times épuisé', String(s.timesExhausted)], ['Most stars', '★'.repeat(s.maxStars) || '—'],
       ['Golden croissants', `${s.croissants}/${content.croissants.length || CROISSANT_COUNT}`],
       ['Distance ridden', `${(s.metres / 1000).toFixed(1)} km`], ['Money earned', `€${s.moneyEarned}`], ['Cheats used', String(s.cheatsUsed)],
-      ['Bikes in the garage', String(state.garage.length)], ['Current bike', bikeDef(state.bike).name],
+      ['Bikes in the garage', String(state.garage.length)], ['Current bike', bikeDef(state.bike).name], ...estate.rows(),
     ]
   }
   /** the phone's stats button: available missions (pick one to set the GPS), or the stats screen */
@@ -574,6 +582,8 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
     if (wanted.stars > 0) {
       for (const k of paintShops) if (dist(me, resolve(k)) <= PAINT_RADIUS) return setAction(`L — Respray (€${RESPRAY_PRICE}): lose the heat`, respray)
     }
+    const est = running ? null : estate.action(me)
+    if (est) return setAction(est.text, () => runInteraction(est.run))
     const amb = running ? null : ambient.action()
     if (amb) return setAction(amb.text, () => runInteraction(amb.run))
     if (bike) return setAction(`L — Steal ${bike.bike.name}${bike.bike.heat ? ` (${'★'.repeat(bike.bike.heat)})` : ''}`, () => steal(bike.id))
@@ -598,6 +608,7 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
     if (PLACES.gerardShop) out.push({ id: 'garage', at: resolve('gerardShop'), colour: '#ffd23a', glyph: '🔧' })
     if (PLACES.bellNation) out.push({ id: 'bell', at: resolve('bellNation'), colour: '#4ad0ff', glyph: '🔔' })
     if (PLACES.docAlley) out.push({ id: 'doc', at: resolve('docAlley'), colour: '#5adf6a', glyph: '💊' })
+    if (!running) out.push(...estate.blips())
     if (cheatFlags.croissantRadar) for (const c of content.croissants) if (!state.collected.includes(c.id)) out.push({ id: `c:${c.id}`, at: cXZ(c), colour: '#ffd23a', glyph: '🥐' })
     return out
   }
@@ -684,6 +695,8 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
     }
     if (t - saveT >= AUTOSAVE_S) { saveT = t; save() }
     body.tick(dt)
+    estate.tick(dt)
+    if (!running) estate.tickEggs(me)
 
     ui.hud({
       money: state.money, stars: state.stars, respect: state.respect,
