@@ -1,8 +1,37 @@
-// STUB — replaced by the core runtime. Shows the world adapter works.
+/** GTB core runtime wiring: the real UI, markers, wanted, bike theft, audio and content into createRuntimeWith (engine.ts). */
 import type { GtbWorld } from '../api.ts'
 import type { GtbRuntime } from '../index.ts'
+import { createUi } from '../ui/index.ts'
+import { createMarkers } from '../markers.ts'
+import { createAudio } from '../audio.ts'
+import { createWanted } from './wanted.ts'
+import { createBikeTheft } from './bikes.ts'
+import { loadState } from './state.ts'
+import { createRuntimeWith } from './engine.ts'
+import { NPCS } from '../content/npcs.ts'
+import { STORY_1 } from '../content/story1.ts'
+import { STORY_2 } from '../content/story2.ts'
+import { SIDE } from '../content/side.ts'
+import { BIKES, STARTER_BIKE } from '../content/bikes.ts'
+import { SHOP_ITEMS } from '../content/shop.ts'
+import { RADIO } from '../content/radio.ts'
+import { CHEATS } from '../content/cheats.ts'
+import { CROISSANTS } from '../content/collectibles.ts'
+import { BUSTED_LINES, STRANGER_LINES, MISSION_PASSED_QUIPS } from '../content/flavour.ts'
 
 export function createRuntime(world: GtbWorld): GtbRuntime {
-  world.banner('GRAND THEFT BICYCLE', 'stub runtime')
-  return { tick() {}, key() { return false } }
+  let storage: Storage | null = null
+  try { storage = window.localStorage } catch { /* blocked */ }
+  const { state, fresh } = loadState(storage, location.search, STARTER_BIKE)
+  const ui = createUi()
+  const markers = createMarkers(world)
+  const wanted = createWanted(world, markers, state, ui)
+  const bikes = createBikeTheft(world, markers, state)
+  return createRuntimeWith(world, {
+    ui, markers, wanted, bikes, state, fresh, storage, audio: createAudio(),
+    content: {
+      missions: [...STORY_1, ...STORY_2, ...SIDE], npcs: NPCS, bikes: BIKES, starterBike: STARTER_BIKE, shop: SHOP_ITEMS,
+      radio: RADIO, cheats: CHEATS, croissants: CROISSANTS, busted: BUSTED_LINES, stranger: STRANGER_LINES, quips: MISSION_PASSED_QUIPS,
+    },
+  })
 }

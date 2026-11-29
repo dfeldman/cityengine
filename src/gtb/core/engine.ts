@@ -1,0 +1,619 @@
+/**
+ * GTB core runtime (docs/GTB.md): the mission runner, NPCs, bike theft, wanted/busted, shops, garage, croissants,
+ * radio, phone, HUD, save. Takes every dependency injected (createRuntimeWith) so tests can drive it with fakes;
+ * core/runtime.ts wires the real UI, markers, wanted, bikes and content.
+ */
+import { MissionFailed } from '../api.ts'
+import type {
+  BikeDef, BikeTheft, Blip, CheatCtx, CheatDef, GtbState, GtbUi, GtbWorld, MarkerHandle, Markers, MenuItem, MissionDef, NpcDef,
+  NpcId, PhoneContact, Place, RadioStation, ShopItem, WantedSystem, XZ,
+} from '../api.ts'
+import type { GtbRuntime } from '../index.ts'
+import { PLACES } from '../content/places.ts'
+import { createDialogue } from './dialogue.ts'
+import { createScope, type MissionScope } from './missions.ts'
+import { saveState } from './state.ts'
+
+// tunables
+const START_RADIUS = 8
+const NPC_RADIUS = 6, NPC_SPAWN_M = 600, NPC_MAX_SPEED = 4
+const STEAL_RADIUS = 4
+const SHOP_RADIUS = 10, PAINT_RADIUS = 10, RESPRAY_PRICE = 100
+const CROISSANT_SPAWN_M = 300, CROISSANT_RADIUS = 3, CROISSANT_MONEY = 25, CROISSANT_COUNT = 50
+const START_BEACON_M = 900
+const BLIP_EVERY_S = 0.5, AUTOSAVE_S = 60, RADIO_LINE_S = 12
+const TEXT_MIN_S = 180, TEXT_MAX_S = 360
+const SHOUT_CHANCE = 0.4
+const FINE_BASE = 50, FINE_PER_STAR = 50
+const TRAIL_STEP_M = 1, TRAIL_MAX = 400
+const WAYPOINT_ARRIVE_M = 15
+const SIDE_COLOUR = '#4ad0ff'
+/** Docteur Dopage boosts: item id → speed factor × seconds */
+export const DOC_BOOSTS: Record<string, { factor: number; seconds: number }> = { espresso: { factor: 1.25, seconds: 60 } }
+const DOC_DEFAULT = { factor: 1.2, seconds: 60 }
+
+export interface GtbContent {
+  /** story missions in order, then side */
+  missions: MissionDef[]
+  npcs: Record<string, NpcDef>
+  bikes: BikeDef[]
+  starterBike: string
+  shop: ShopItem[]
+  radio: RadioStation[]
+  cheats: CheatDef[]
+  croissants: { id: string; name: string; lat: number; lon: number }[]
+  busted: string[]
+  stranger: string[]
+  quips: string[]
+}
+
+/** the audio module's surface (src/gtb/audio.ts); every method optional so a fake can be {} */
+export interface GtbAudioLike {
+  jingle?(kind: 'passed' | 'failed' | 'busted' | 'exhausted' | 'title'): void
+  ring?(): void; textPing?(): void; bell?(): void; horn?(): void; coin?(): void; croissant?(): void; steal?(): void
+  siren?(on: boolean): void
+  radio?(stationId: string | null): void
+}
+
+export interface RuntimeDeps {
+  ui: GtbUi & { key?(e: KeyboardEvent): boolean }
+  markers: Markers
+  wanted: WantedSystem
+  bikes: BikeTheft
+  state: GtbState
+  /** no save was found: show the welcome */
+  fresh: boolean
+  content: GtbContent
+  audio?: GtbAudioLike
+  storage?: Storage | null
+  rand?: () => number
+}
+
+export interface GtbRuntimeDebug extends GtbRuntime {
+  state: GtbState
+  start(id: string): Promise<void>
+  /** the mission currently running */
+  running(): string | null
+  pass(): void
+  fail(reason?: string): void
+  /** the current action pill text */
+  actionText(): string | null
+  interact(): boolean
+}
+
+const dist = (a: XZ, b: XZ): number => Math.hypot(a.x - b.x, a.z - b.z)
+
+export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntimeDebug {
+  const { ui, markers, wanted, bikes, state, content } = deps
+  const audio = deps.audio ?? {}
+  const rand = deps.rand ?? Math.random
+  const storage = deps.storage ?? null
+  const pick = <T>(a: readonly T[]): T | undefined => a.length ? a[Math.floor(rand() * a.length)] : undefined
+  const npcs = content.npcs
+  const bikeDef = (id: string): BikeDef => content.bikes.find(b => b.id === id) ?? content.bikes.find(b => b.id === content.starterBike) ?? content.bikes[0]
+  const save = (): void => saveState(storage, state)
+
+  // ---------------------------------------------------------------- money, rel, texts
+  function addMoney(d: number): void {
+    state.money = Math.max(0, Math.round(state.money + d))
+    if (d > 0) { state.stats.moneyEarned += d; audio.coin?.() }
+  }
+  function rel(npc: NpcId, d: number): void { state.rel[npc] = Math.max(-100, Math.min(100, (state.rel[npc] ?? 0) + d)) }
+  function text(from: NpcId, message: string): void {
+    const n = npcs[from]
+    state.texts.push({ from: n?.name ?? from, text: message, at: world.time() })
+    if (state.texts.length > 100) state.texts.splice(0, state.texts.length - 100)
+    ui.toast(`📱 ${n?.name ?? from}: ${message}`, 5000)
+    audio.textPing?.()
+  }
+  function reward(money: number, respect = 0): void {
+    addMoney(money)
+    state.respect += respect
+    const bits = [money ? `${money > 0 ? '+' : '−'}€${Math.abs(money)}` : '', respect ? `RESPECT ${respect > 0 ? '+' : ''}${respect}` : ''].filter(Boolean)
+    if (bits.length) ui.toast(bits.join('  '))
+  }
+
+  const dialogue = createDialogue(world, ui, state, npcs, { money: addMoney, rel })
+
+  // ---------------------------------------------------------------- places
+  const resolveCache = new Map<string, XZ>()
+  const objCache = new WeakMap<object, XZ>()
+  function resolve(p: Place): XZ {
+    let xz: XZ
+    if (typeof p === 'string') {
+      const hit = resolveCache.get(p)
+      if (hit) return hit
+      const pl = PLACES[p]
+      if (!pl) { console.warn(`gtb: unknown place '${p}'`); return world.pos() }
+      xz = world.toLocal(pl)
+      const s = world.snap(xz) ?? xz
+      resolveCache.set(p, s)
+      return s
+    }
+    const hit = objCache.get(p)
+    if (hit) return hit
+    xz = 'lat' in p ? world.toLocal(p) : p
+    const s = world.snap(xz) ?? xz
+    objCache.set(p, s)   // content places are constant objects; snapping every frame would be costly
+    return s
+  }
+  const placeName = (id: string): string | undefined => PLACES[id]?.name
+
+  // ---------------------------------------------------------------- bikes & boosts
+  let boosts: { factor: number; until: number }[] = []
+  const applySpeed = (): void => { world.setSpeedFactor(boosts.reduce((f, b) => f * b.factor, bikeDef(state.bike).speed)) }
+  function setBike(id: string): void {
+    const d = bikeDef(id)
+    state.bike = d.id
+    world.setBikeColour(d.frame, d.accent)
+    applySpeed()
+  }
+  function boost(factor: number, seconds: number): void { boosts.push({ factor, until: world.time() + seconds }); applySpeed() }
+
+  const stolen = new Set<string>()
+  function steal(id: string): void {
+    const p = bikes.steal(id)
+    if (!p) return
+    const here = world.pos()
+    if (state.bike) bikes.leave({ x: here.x + 1.2, z: here.z + 0.8 }, state.bike)
+    setBike(p.bike.id)
+    if (p.target) stolen.add(p.id)
+    if (p.bike.heat > 0) wanted.add(p.bike.heat)
+    state.stats.bikesStolen++
+    audio.steal?.()
+    ui.toast(`🚲 ${p.bike.name} — ${p.bike.blurb}`, 5000)
+    const shout = rand() < SHOUT_CHANCE ? pick(content.stranger) : undefined
+    if (shout) void dialogue.radio('stranger', shout).catch(() => {})
+  }
+
+  // ---------------------------------------------------------------- splashes (serialised)
+  let splashQ: Promise<void> = Promise.resolve()
+  function splash(kind: Parameters<GtbUi['splash']>[0], title: string, sub?: string): Promise<void> {
+    splashQ = splashQ.then(() => {
+      if (kind !== 'custom') audio.jingle?.(kind)
+      return ui.splash(kind, title, sub)
+    }).catch(() => {})
+    return splashQ
+  }
+
+  // ---------------------------------------------------------------- missions
+  const missions = content.missions
+  const isAvail = (m: MissionDef): boolean =>
+    (!state.done.includes(m.id) || !!m.repeatable) && (m.requires ?? []).every(r => state.done.includes(r)) && (m.available?.(state) ?? true)
+  const nextStory = (): MissionDef | undefined => missions.find(m => m.kind === 'story' && isAvail(m))
+  const shownMissions = (): MissionDef[] => {
+    const s = nextStory()
+    return [...(s ? [s] : []), ...missions.filter(m => m.kind === 'side' && isAvail(m))]
+  }
+  const giverColour = (m: MissionDef): string => m.kind === 'story' ? '#ffd23a' : (m.giver !== 'stranger' && npcs[m.giver]?.colour) || SIDE_COLOUR
+  const giverGlyph = (m: MissionDef): string => (m.giver === 'stranger' ? '?' : (npcs[m.giver]?.name ?? m.giver).replace(/^(Tonton|Madame|Inspecteur|Mamie|Docteur|Le)\s+/, '')[0] ?? '?').toUpperCase()
+
+  let running: MissionScope | null = null
+  let forcePass: (() => void) | null = null
+
+  async function startMission(m: MissionDef): Promise<void> {
+    if (running) return
+    const scope = createScope(m, {
+      world, ui, state, markers, wanted, bikes, dialogue, resolve, stolen, trail: () => trail, text, reward, rel, rand, placeName,
+    })
+    running = scope
+    clearStarts()
+    world.action(null); actionText = null
+    const giver = m.giver === 'stranger' ? 'A stranger' : (npcs[m.giver]?.name ?? m.giver)
+    let passed = false
+    try {
+      await splash('title', m.title, giver)
+      const forced = new Promise<void>(res => { forcePass = res })
+      const run = m.run(scope.ctx)
+      run.catch(() => {})
+      await Promise.race([run, scope.aborted, forced])
+      passed = true
+    } catch (e) {
+      const reason = e instanceof MissionFailed ? e.message : 'Something went wrong.'
+      if (!(e instanceof MissionFailed)) console.error('gtb: mission crashed', m.id, e)
+      state.stats.missionsFailed++
+      scope.abort(reason)
+      void splash('failed', 'MISSION FAILED', reason)
+    } finally {
+      forcePass = null
+      scope.cleanup()
+      running = null
+    }
+    if (passed) {
+      if (!state.done.includes(m.id)) state.done.push(m.id)
+      addMoney(m.reward.money)
+      state.respect += m.reward.respect
+      const sub = m.passText ?? `€${m.reward.money}  ·  RESPECT +${m.reward.respect}${content.quips.length ? `  —  ${pick(content.quips)}` : ''}`
+      void splash('passed', 'MISSION PASSED', sub)
+    }
+    save()
+    pointToNextStory(false)
+  }
+
+  // start beacons (only when no mission runs; meshes only within START_BEACON_M)
+  const starts = new Map<string, MarkerHandle>()
+  function clearStarts(): void { for (const h of starts.values()) h.remove(); starts.clear() }
+  function refreshStarts(shown: MissionDef[]): void {
+    const me = world.pos(), keep = new Set<string>()
+    for (const m of shown) {
+      const p = resolve(m.at)
+      if (dist(me, p) > START_BEACON_M) continue
+      keep.add(m.id)
+      if (!starts.has(m.id)) starts.set(m.id, markers.beacon(p, giverColour(m)))
+    }
+    for (const [id, h] of starts) if (!keep.has(id)) { h.remove(); starts.delete(id) }
+  }
+
+  // free waypoint (welcome / phone call), cleared on arrival
+  let freeWaypoint: XZ | null = null
+  function setFreeWaypoint(p: XZ | null, label?: string): void { freeWaypoint = p; world.setWaypoint(p, label) }
+  function pointToNextStory(announce: boolean): MissionDef | undefined {
+    const s = nextStory()
+    if (s && !running) {
+      setFreeWaypoint(resolve(s.at), s.title)
+      if (announce) ui.toast(`🎯 ${s.title}`)
+    }
+    return s
+  }
+
+  // ---------------------------------------------------------------- NPCs at home
+  const npcMarkers = new Map<string, MarkerHandle>()
+  const met = (id: string): boolean => !!state.flags[`met_${id}`] || state.done.includes('story1')
+  function refreshNpcs(): void {
+    const me = world.pos()
+    for (const n of Object.values(npcs)) {
+      const p = resolve(n.home)
+      const want = !running && dist(me, p) <= NPC_SPAWN_M
+      const h = npcMarkers.get(n.id)
+      if (want && !h) npcMarkers.set(n.id, markers.npc(p, dialogue.look(n.id)))
+      else if (!want && h) { h.remove(); npcMarkers.delete(n.id) }
+    }
+  }
+  async function talkTo(n: NpcDef): Promise<void> {
+    state.flags[`met_${n.id}`] = true
+    try { await dialogue.talk(n.hub(state), n.id) } catch (e) { console.warn('gtb: hub', e) }
+    save()
+  }
+
+  // ---------------------------------------------------------------- shops & garage
+  const holdMenu = async (title: string, items: MenuItem[], footer?: string): Promise<number> => {
+    world.hold(true)
+    try { return await ui.menu(title, items, footer) } finally { world.hold(false) }
+  }
+  async function garage(): Promise<void> {
+    const cur = bikeDef(state.bike), starter = state.bike === content.starterBike
+    const items: MenuItem[] = [
+      { label: `Store the ${cur.name}`, detail: 'ride out on your old faithful', disabled: starter },
+      { label: `Sell the ${cur.name}`, detail: 'no questions asked', price: cur.value, disabled: starter },
+      ...state.garage.map(id => ({ label: `Take the ${bikeDef(id).name}`, detail: bikeDef(id).blurb })),
+    ]
+    const i = await holdMenu("Gérard's garage", items, 'Neveu! Every bike has a story. Most of them are stolen.')
+    if (i === 0 && !starter) { state.garage.push(cur.id); setBike(content.starterBike); ui.toast(`🔧 ${cur.name} stored`) }
+    else if (i === 1 && !starter) { addMoney(cur.value); setBike(content.starterBike); ui.toast(`💶 Sold the ${cur.name} for €${cur.value}`) }
+    else if (i >= 2) {
+      const id = state.garage.splice(i - 2, 1)[0]
+      if (!starter) state.garage.push(cur.id)
+      setBike(id)
+      ui.toast(`🚲 ${bikeDef(id).name}`)
+    }
+    save()
+  }
+  async function shop(kind: 'bell' | 'doc'): Promise<void> {
+    const list = content.shop.filter(s => s.shop === kind)
+    const owned = (s: ShopItem): boolean => kind === 'bell' && state.items.includes(s.id)
+    const items: MenuItem[] = list.map(s => ({ label: s.name, detail: owned(s) ? 'owned' : s.blurb, price: s.price, disabled: owned(s) }))
+    const title = kind === 'bell' ? 'Bell-Nation' : 'Pharmacie Dopage'
+    const i = await holdMenu(title, items, kind === 'doc' ? 'Effects not guaranteed. Side effects guaranteed.' : 'A bike without a bell is anarchy.')
+    const s = list[i]
+    if (!s || owned(s)) return
+    if (state.money < s.price) { ui.toast(`Not enough money (€${s.price})`); return }
+    addMoney(-s.price)
+    if (kind === 'bell') { state.items.push(s.id); if (/bell/i.test(s.id)) audio.bell?.(); else if (/horn/i.test(s.id)) audio.horn?.() }
+    else { const b = DOC_BOOSTS[s.id] ?? DOC_DEFAULT; boost(b.factor, b.seconds); state.items.push(s.id) }
+    ui.toast(`🛍️ ${s.name}`)
+    save()
+  }
+  function respray(): void {
+    if (state.money < RESPRAY_PRICE) { ui.toast(`A respray is €${RESPRAY_PRICE}.`); return }
+    addMoney(-RESPRAY_PRICE)
+    wanted.clear()
+    const hue = Math.floor(rand() * 360)
+    world.setBikeColour(`hsl(${hue},70%,50%)`, `hsl(${(hue + 180) % 360},70%,60%)`)
+    ui.toast('🎨 Fresh paint. Nobody recognises you.')
+  }
+  const paintShops = Object.keys(PLACES).filter(k => k.startsWith('paint'))
+
+  // ---------------------------------------------------------------- busted
+  wanted.onBusted = () => {
+    const stars = Math.max(wanted.stars, state.stars)   // wanted clears before calling; state.stars still holds the last tick's
+    const fine = Math.min(state.money, FINE_BASE + FINE_PER_STAR * stars)
+    state.money -= fine
+    state.stats.timesBusted++
+    wanted.clear()
+    world.halt()
+    if (state.bike !== content.starterBike) setBike(content.starterBike)
+    void splash('busted', 'VERBALISÉ', `${pick(content.busted) ?? 'Ticket.'}  −€${fine}`)
+    running?.abort('VERBALISÉ.')
+    save()
+  }
+
+  // ---------------------------------------------------------------- croissants
+  const croissantMarkers = new Map<string, MarkerHandle>()
+  const croissantTotal = Math.max(content.croissants.length, 1)
+  const croissantXZ = new Map<string, XZ>()
+  const cXZ = (c: { id: string; lat: number; lon: number }): XZ => {
+    let p = croissantXZ.get(c.id)
+    if (!p) { p = resolve({ lat: c.lat, lon: c.lon }); croissantXZ.set(c.id, p) }
+    return p
+  }
+  /** spawn/despawn (throttled) or only pick up the spawned ones (every frame) */
+  function tickCroissants(me: XZ, pickupOnly: boolean): void {
+    for (const c of content.croissants) {
+      if (pickupOnly && !croissantMarkers.has(c.id)) continue
+      if (state.collected.includes(c.id)) continue
+      const p = cXZ(c), d = dist(me, p)
+      const h = croissantMarkers.get(c.id)
+      if (d <= CROISSANT_RADIUS) {
+        h?.remove(); croissantMarkers.delete(c.id)
+        state.collected.push(c.id)
+        state.stats.croissants++
+        const n = content.croissants.filter(x => state.collected.includes(x.id)).length
+        addMoney(CROISSANT_MONEY)
+        audio.croissant?.()
+        ui.toast(`🥐 Golden croissant ${n}/${content.croissants.length || CROISSANT_COUNT}: ${c.name}`)
+        save()
+      } else if (pickupOnly) continue
+      else if (d <= CROISSANT_SPAWN_M && !h) croissantMarkers.set(c.id, markers.croissant(p))
+      else if (d > CROISSANT_SPAWN_M * 1.2 && h) { h.remove(); croissantMarkers.delete(c.id) }
+    }
+  }
+
+  // ---------------------------------------------------------------- completion
+  function completion(): number {
+    const story = missions.filter(m => m.kind === 'story'), side = missions.filter(m => m.kind === 'side')
+    const frac = (a: MissionDef[]): number => a.length ? a.filter(m => state.done.includes(m.id)).length / a.length : 0
+    const cr = content.croissants.filter(c => state.collected.includes(c.id)).length / croissantTotal
+    return Math.min(99, Math.floor(frac(story) * 60 + frac(side) * 25 + cr * 15))
+  }
+
+  // ---------------------------------------------------------------- radio
+  let station = content.radio.length ? 0 : -1
+  let radioText: string | null = null
+  let nextRadio = 0
+  function radioLine(): void {
+    const s = content.radio[station]
+    radioText = s ? `📻 ${s.name} — ${pick(s.lines) ?? s.genre}` : null
+    nextRadio = world.time() + RADIO_LINE_S
+  }
+  function cycleRadio(d: number): void {
+    const n = content.radio.length + 1   // + OFF (-1)
+    station = ((station + 1 + d) % n + n) % n - 1
+    const s = content.radio[station]
+    audio.radio?.(s ? s.id : null)
+    if (s) { radioText = `📻 ${s.name} — ${s.genre}`; nextRadio = world.time() + 4 } else radioText = null
+    ui.toast(s ? `📻 ${s.name}` : '📻 OFF', 1500)
+  }
+
+  // ---------------------------------------------------------------- phone & cheats
+  const cheatFlags: Record<string, unknown> = {}
+  const cheatCtx: CheatCtx = {
+    state, world, flags: cheatFlags,
+    setWanted: n => wanted.set(n), giveMoney: n => addMoney(n), setBike, boost,
+  }
+  function onCheat(code: string): string {
+    const c = content.cheats.find(x => x.code.toLowerCase() === code.trim().toLowerCase())
+    if (!c) return 'Nope.'
+    state.stats.cheatsUsed++
+    try { return c.apply(cheatCtx) } catch (e) { console.warn('gtb: cheat', e); return 'CHEAT ACTIVATED (sort of)' }
+  }
+  function onCall(id: string): void {
+    const n = npcs[id]
+    if (!n) return
+    ui.closePhone()
+    audio.ring?.()
+    const s = nextStory()
+    if (s && s.giver === id && !running) {
+      const p = resolve(s.at)
+      setFreeWaypoint(p, s.title)
+      void dialogue.radio(n.id, `Come to ${typeof s.at === 'string' ? (placeName(s.at) ?? world.placeName(p)) : world.placeName(p)}. I have a job for you: "${s.title}".`).catch(() => {})
+    } else {
+      const l = pick(n.phoneLines)
+      if (l) void dialogue.radio(n.id, l).catch(() => {})
+    }
+  }
+  function statsRows(): [string, string][] {
+    const s = state.stats
+    return [
+      ['Completion', `${completion()}%`], ['Money', `€${state.money}`], ['Respect', String(state.respect)],
+      ['Missions passed', String(state.done.length)], ['Missions failed', String(s.missionsFailed)],
+      ['Bikes stolen', String(s.bikesStolen)], ['Times verbalisé', String(s.timesBusted)], ['Most stars', '★'.repeat(s.maxStars) || '—'],
+      ['Golden croissants', `${s.croissants}/${content.croissants.length || CROISSANT_COUNT}`],
+      ['Distance ridden', `${(s.metres / 1000).toFixed(1)} km`], ['Money earned', `€${s.moneyEarned}`], ['Cheats used', String(s.cheatsUsed)],
+      ['Bikes in the garage', String(state.garage.length)], ['Current bike', bikeDef(state.bike).name],
+    ]
+  }
+  function openPhone(): void {
+    const contacts: PhoneContact[] = Object.values(npcs).filter(n => met(n.id)).map(n => ({ id: n.id, name: n.name, emoji: n.emoji, colour: n.colour }))
+    const texts = state.texts.slice().reverse()
+    const opts = { contacts, texts, onCall, onCheat, onStats: () => { ui.closePhone(); void ui.stats('Stats', statsRows()) } }
+    ui.phone(opts as Parameters<GtbUi['phone']>[0])
+    for (const t of state.texts) t.read = true
+  }
+
+  // ---------------------------------------------------------------- interaction (the L action)
+  let actionFn: (() => void) | null = null
+  let actionText: string | null = null
+  function setAction(text: string | null, fn: (() => void) | null): void {
+    actionFn = fn
+    if (text !== actionText) { actionText = text; world.action(text, text ? () => { interact() } : undefined) }
+  }
+  let interacting = false
+  const busy = (): boolean => interacting || ui.busy() || dialogue.holding()
+  function runInteraction(f: () => Promise<void> | void): void {
+    interacting = true
+    setAction(null, null)
+    Promise.resolve().then(f).catch(e => console.warn('gtb: interaction', e)).finally(() => { interacting = false })
+  }
+  function findAction(me: XZ): void {
+    if (busy() || world.paused()) { setAction(null, null); return }
+    // a mission's target bike first, then mission starts, NPCs, garage, shops, paint, any parked bike
+    const bike = bikes.nearest(me, STEAL_RADIUS)
+    if (bike?.target) return setAction(`L — Steal the ${bike.bike.name}${bike.bike.heat ? ` (${'★'.repeat(bike.bike.heat)})` : ''}`, () => steal(bike.id))
+    if (!running) {
+      for (const m of shownMissions()) {
+        if (dist(me, resolve(m.at)) <= START_RADIUS) return setAction(`L — Start: ${m.title}`, () => { void startMission(m) })
+      }
+      if (world.speed() < NPC_MAX_SPEED) {
+        for (const n of Object.values(npcs)) {
+          if (npcMarkers.has(n.id) && dist(me, resolve(n.home)) <= NPC_RADIUS) return setAction(`L — Talk to ${n.name}`, () => runInteraction(() => talkTo(n)))
+        }
+      }
+      if (PLACES.gerardShop && dist(me, resolve('gerardShop')) <= SHOP_RADIUS) return setAction("L — Gérard's garage", () => runInteraction(garage))
+      if (PLACES.bellNation && dist(me, resolve('bellNation')) <= SHOP_RADIUS) return setAction('L — Shop at Bell-Nation', () => runInteraction(() => shop('bell')))
+      if (PLACES.docAlley && dist(me, resolve('docAlley')) <= SHOP_RADIUS) return setAction('L — Docteur Dopage', () => runInteraction(() => shop('doc')))
+    }
+    if (wanted.stars > 0) {
+      for (const k of paintShops) if (dist(me, resolve(k)) <= PAINT_RADIUS) return setAction(`L — Respray (€${RESPRAY_PRICE}): lose the heat`, respray)
+    }
+    if (bike) return setAction(`L — Steal ${bike.bike.name}${bike.bike.heat ? ` (${'★'.repeat(bike.bike.heat)})` : ''}`, () => steal(bike.id))
+    setAction(null, null)
+  }
+  function interact(): boolean {
+    if (!actionFn || busy()) return false
+    const f = actionFn
+    f()
+    return true
+  }
+
+  // ---------------------------------------------------------------- blips
+  function blips(shown: MissionDef[]): Blip[] {
+    const out: Blip[] = []
+    if (running) out.push(...running.blips.values())
+    else {
+      for (const m of shown) out.push({ id: `start:${m.id}`, at: resolve(m.at), colour: giverColour(m), glyph: giverGlyph(m), big: m.kind === 'story' })
+      for (const n of Object.values(npcs)) out.push({ id: `npc:${n.id}`, at: resolve(n.home), colour: n.colour, glyph: n.emoji })
+    }
+    for (const k of paintShops) out.push({ id: `paint:${k}`, at: resolve(k), colour: '#ff7ad0', glyph: '🎨' })
+    if (PLACES.gerardShop) out.push({ id: 'garage', at: resolve('gerardShop'), colour: '#ffd23a', glyph: '🔧' })
+    if (PLACES.bellNation) out.push({ id: 'bell', at: resolve('bellNation'), colour: '#4ad0ff', glyph: '🔔' })
+    if (PLACES.docAlley) out.push({ id: 'doc', at: resolve('docAlley'), colour: '#5adf6a', glyph: '💊' })
+    if (cheatFlags.croissantRadar) for (const c of content.croissants) if (!state.collected.includes(c.id)) out.push({ id: `c:${c.id}`, at: cXZ(c), colour: '#ffd23a', glyph: '🥐' })
+    return out
+  }
+
+  // ---------------------------------------------------------------- tick
+  const trail: XZ[] = []
+  let lastTravelled = world.travelled()
+  let blipT = -Infinity, saveT = world.time(), nextText = world.time() + TEXT_MIN_S + rand() * (TEXT_MAX_S - TEXT_MIN_S)
+  let welcomed = !deps.fresh
+  let siren = false
+
+  function welcome(): void {
+    welcomed = true
+    void (async () => {
+      await splash('title', 'GRAND THEFT BICYCLE', 'PARIS')
+      await dialogue.radio('jm', 'Paris. Seven years in a Belgian gravel commune and it still smells of butter and diesel. Uncle Gérard says he has "a little job". C\'est la vie.').catch(() => {})
+      pointToNextStory(true)
+    })()
+  }
+
+  function tick(dt: number): void {
+    if (!welcomed) welcome()
+    const t = world.time(), me = world.pos()
+
+    // stats, trail
+    const tr = world.travelled()
+    if (tr > lastTravelled) state.stats.metres += tr - lastTravelled
+    lastTravelled = tr
+    const last = trail[trail.length - 1]
+    if (!last || dist(last, me) >= TRAIL_STEP_M) { trail.push({ x: me.x, z: me.z }); if (trail.length > TRAIL_MAX) trail.shift() }
+
+    // systems
+    wanted.tick(dt)
+    bikes.tick(dt)
+    markers.tick(dt)
+    state.stars = wanted.stars
+    if (state.stars > state.stats.maxStars) state.stats.maxStars = state.stars
+    const sir = state.stars > 0
+    if (sir !== siren) { siren = sir; audio.siren?.(sir) }
+
+    // boosts
+    if (boosts.length && boosts.some(b => b.until <= t)) { boosts = boosts.filter(b => b.until > t); applySpeed() }
+
+    // the mission's polls
+    running?.tick(dt)
+
+    // throttled world upkeep
+    if (t - blipT >= BLIP_EVERY_S || t < blipT) {
+      blipT = t
+      const shown = running ? [] : shownMissions()
+      if (!running) refreshStarts(shown)
+      refreshNpcs()
+      tickCroissants(me, false)
+      world.setBlips(blips(shown))
+    }
+    if (croissantMarkers.size) tickCroissants(me, true)
+    if (freeWaypoint && !running && dist(me, freeWaypoint) <= WAYPOINT_ARRIVE_M) setFreeWaypoint(null)
+
+    findAction(me)
+
+    // radio, random texts, autosave
+    if (station >= 0 && t >= nextRadio) radioLine()
+    if (t >= nextText) {
+      nextText = t + TEXT_MIN_S + rand() * (TEXT_MAX_S - TEXT_MIN_S)
+      const who = pick(Object.values(npcs).filter(n => met(n.id) && n.texts.length))
+      if (who && !running) text(who.id, pick(who.texts)!)
+    }
+    if (t - saveT >= AUTOSAVE_S) { saveT = t; save() }
+    // TODO(GTB): ÉPUISÉ — the game's energy bar isn't exposed through GtbWorld; when it is, splash('exhausted', 'ÉPUISÉ', EXHAUSTED_LINES) and stats.timesExhausted++.
+
+    ui.hud({
+      money: state.money, stars: state.stars, respect: state.respect,
+      objective: running?.objective ?? null, timer: running?.timer ?? null, counter: running?.counter ?? null,
+      completion: completion(), radio: radioText,
+    })
+  }
+
+  function key(e: KeyboardEvent): boolean {
+    if (ui.key?.(e)) return true
+    switch (e.code) {
+      case 'Tab':
+        if (e.repeat) return true
+        if (ui.phoneOpen()) ui.closePhone(); else if (!ui.busy()) openPhone()
+        return true
+      case 'Backquote':
+        if (!ui.phoneOpen() && !ui.busy()) openPhone()   // TODO: no GtbUi API to open on the cheats tab
+        return true
+      case 'KeyL':
+        if (e.repeat) return !!actionFn
+        return interact()
+      case 'Comma': cycleRadio(-1); return true
+      case 'Period': cycleRadio(1); return true
+    }
+    return false
+  }
+
+  setBike(state.bike)
+  audio.radio?.(content.radio[station]?.id ?? null)
+
+  const rt: GtbRuntimeDebug = {
+    tick, key, state, interact,
+    start(id: string) {
+      const m = missions.find(x => x.id === id)
+      if (!m) { console.warn('gtb: no mission', id); return Promise.resolve() }
+      return startMission(m)
+    },
+    running: () => running?.def.id ?? null,
+    pass() { forcePass?.() },
+    fail(reason = 'Debug fail.') { running?.abort(reason) },
+    actionText: () => actionText,
+  }
+  if (typeof window !== 'undefined') {
+    (window as unknown as { __gtb: unknown }).__gtb = {
+      state, start: rt.start, pass: rt.pass, fail: rt.fail, running: rt.running,
+      setWanted: (n: number) => wanted.set(n), give: (n: number) => addMoney(n),
+      tp: (id: string) => world.teleport(resolve(id)), completion, cheatFlags,
+    }
+  }
+  return rt
+}
