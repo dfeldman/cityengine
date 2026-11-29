@@ -376,11 +376,13 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
   // ---------------------------------------------------------------- NPCs at home
   const npcMarkers = new Map<string, MarkerHandle>()
   const met = (id: string): boolean => !!state.flags[`met_${id}`] || state.done.includes('story1')
+  /** between the heist and Critical Mass Zoé is gone from her spot (she's at Benali Cycles; the Mime knows) */
+  const npcAway = (id: string): boolean => id === 'zoe' && state.done.includes('story8') && !state.done.includes('story9')
   function refreshNpcs(): void {
     const me = world.pos()
     for (const n of Object.values(npcs)) {
       const p = resolve(n.home)
-      const want = !running && dist(me, p) <= NPC_SPAWN_M
+      const want = !running && dist(me, p) <= NPC_SPAWN_M && !npcAway(n.id)
       const h = npcMarkers.get(n.id)
       if (want && !h) npcMarkers.set(n.id, markers.npc(p, dialogue.look(n.id)))
       else if (!want && h) { h.remove(); npcMarkers.delete(n.id) }
@@ -680,7 +682,7 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
     if (running) out.push(...running.blips.values())
     else {
       for (const m of shown) out.push({ id: `start:${m.id}`, at: resolve(m.at), colour: giverColour(m), glyph: giverGlyph(m), big: m.kind === 'story' })
-      for (const n of Object.values(npcs)) out.push({ id: `npc:${n.id}`, at: resolve(n.home), colour: n.colour, glyph: n.emoji })
+      for (const n of Object.values(npcs)) if (!npcAway(n.id)) out.push({ id: `npc:${n.id}`, at: resolve(n.home), colour: n.colour, glyph: n.emoji })
     }
     for (const k of paintShops) out.push({ id: `paint:${k}`, at: resolve(k), colour: '#ff7ad0', glyph: '🎨' })
     if (PLACES.gerardShop) out.push({ id: 'garage', at: resolve('gerardShop'), colour: '#ffd23a', glyph: '🔧' })
@@ -777,7 +779,13 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
     if (t >= nextText) {
       nextText = t + TEXT_MIN_S + rand() * (TEXT_MAX_S - TEXT_MIN_S)
       const who = pick(Object.values(npcs).filter(n => met(n.id) && n.texts.length))
-      if (who && !running) text(who.id, pick(who.texts)!)
+      if (who && !running) {
+        // Zoé's texts tell the romance in order (npcs.ts writes them as a sequence); everyone else's are random
+        if (who.id === 'zoe') {
+          const i = Number(state.flags.zoe_text_i ?? 0)
+          if (i < who.texts.length) { text(who.id, who.texts[i]); state.flags.zoe_text_i = i + 1 }
+        } else text(who.id, pick(who.texts)!)
+      }
     }
     if (t - saveT >= AUTOSAVE_S) { saveT = t; save() }
     body.tick(dt)
