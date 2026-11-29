@@ -14,6 +14,7 @@ import { STORY_2 } from '../content/story2.ts'
 import { SIDE } from '../content/side.ts'
 import { SIDE_2 } from '../content/side2.ts'
 import { SIDE_3 } from '../content/side3.ts'
+import { HANGOUTS } from '../content/hangouts.ts'
 import { BIKES, STARTER_BIKE } from '../content/bikes.ts'
 import { SHOP_ITEMS } from '../content/shop.ts'
 import { RADIO } from '../content/radio.ts'
@@ -32,7 +33,7 @@ export function createRuntime(world: GtbWorld): GtbRuntime {
   return createRuntimeWith(world, {
     ui, markers, wanted, bikes, state, fresh, storage, audio: createAudio(),
     content: {
-      missions: [...STORY_1, ...STORY_2, ...SIDE, ...SIDE_2, ...SIDE_3], npcs: NPCS, bikes: BIKES, starterBike: STARTER_BIKE, shop: SHOP_ITEMS,
+      missions: [...STORY_1, ...STORY_2, ...SIDE, ...SIDE_2, ...SIDE_3, ...HANGOUTS], npcs: NPCS, bikes: BIKES, starterBike: STARTER_BIKE, shop: SHOP_ITEMS,
       radio: RADIO, cheats: CHEATS, croissants: CROISSANTS, busted: BUSTED_LINES, stranger: STRANGER_LINES, quips: MISSION_PASSED_QUIPS,
     },
   })
