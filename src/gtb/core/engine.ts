@@ -369,6 +369,7 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
   const paintShops = Object.keys(PLACES).filter(k => k.startsWith('paint'))
 
   // ---------------------------------------------------------------- busted
+  ;(wanted as { onRoadblockHit?: (() => void) | null }).onRoadblockHit = () => boost(0.35, 2)   // a CONTRÔLE VÉLO barrier: heavy slowdown for 2 s
   wanted.onBusted = () => {
     const stars = Math.max(wanted.stars, state.stars)   // wanted clears before calling; state.stars still holds the last tick's
     const fine = Math.min(state.money, FINE_BASE + FINE_PER_STAR * stars)
@@ -706,6 +707,14 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
       case 'KeyL':
         if (e.repeat) return !!actionFn
         return interact()
+      case 'KeyK': { // the bell (if you own one) — Lenteur counts these
+        if (e.repeat) return true
+        const bell = state.items.find((i) => /bell|horn/.test(i))
+        if (!bell) { ui.toast('🔕 No bell. Lenteur would call this anarchy. Bell-Nation, Rue de Rivoli.'); return true }
+        if (/horn/.test(bell) && !state.items.some((i) => /bell/.test(i))) audio.horn?.(); else audio.bell?.()
+        state.stats.bellsRung++
+        return true
+      }
       case 'Comma': cycleRadio(-1); return true
       case 'Period': cycleRadio(1); return true
     }

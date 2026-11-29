@@ -3,6 +3,7 @@
  * away behind the rider, chase along the rider's own trail (no routing), and write a ticket (onBusted) when they get
  * close to a slow rider. Heat fades while no cop is near.
  */
+import { createHeat, HEAT } from './heat.ts'
 import type { GtbState, GtbUi, GtbWorld, Markers, MarkerHandle, WantedSystem, XZ } from '../api.ts'
 
 // tunables
@@ -48,12 +49,16 @@ interface Cop {
   heading: number
   /** absolute index into the rider's trail while following it; null: routing to it */
   ti: number | null
+  /** speed multiplier (the tandem is faster than a Segway) */
+  mul: number
 }
 
 const d2 = (a: XZ, b: XZ): number => Math.hypot(a.x - b.x, a.z - b.z)
 
 export function createWanted(world: GtbWorld, markers: Markers, state: GtbState, ui: GtbUi): WantedSystem {
   const cops: Cop[] = []
+  const heat = createHeat(world, ui)
+  let peak = 0
   let stars = 0
   let countdown = 0
   let nearTime = 0
@@ -84,7 +89,8 @@ export function createWanted(world: GtbWorld, markers: Markers, state: GtbState,
     const ti = trailBack(lo + Math.random() * (hi - lo))
     if (ti !== null) best = { ...trail[ti] }
     if (!best) return
-    cops.push({ h: markers.police(best), at: { ...best }, heading: 0, ti: ti === null ? null : trailBase + ti })
+    const tandem = stars >= HEAT.tandemStars && !cops.some(c => c.mul > 1)
+    cops.push({ h: tandem ? heat.tandem(best) : markers.police(best), at: { ...best }, heading: 0, ti: ti === null ? null : trailBase + ti, mul: tandem ? HEAT.tandemSpeedMul : 1 })
   }
 
   function drop(c: Cop): void { c.h.remove(); cops.splice(cops.indexOf(c), 1) }
@@ -104,6 +110,7 @@ export function createWanted(world: GtbWorld, markers: Markers, state: GtbState,
   function set(n: number): void {
     const was = stars
     stars = Math.max(0, Math.min(5, Math.round(n)))
+    peak = stars === 0 ? 0 : Math.max(peak, stars)
     if (stars !== was || n >= was) countdown = 0   // a fresh crime restarts the fade, even at the same level
     nearDue = stars > was || (n >= was && stars > 0) ? Math.max(0, target() - cops.length) || 1 : 0
     if (stars > was) shoutT = Math.min(shoutT, 4)
@@ -112,8 +119,10 @@ export function createWanted(world: GtbWorld, markers: Markers, state: GtbState,
 
   function clear(): void {
     stars = 0
+    peak = 0
     nearTime = closeTime = countdown = 0
     while (cops.length) drop(cops[0])
+    heat.clear()
     sync()
   }
 
@@ -141,7 +150,7 @@ export function createWanted(world: GtbWorld, markers: Markers, state: GtbState,
       for (let i = trail.length - 1; i >= 0; i--) if (d2(trail[i], c.at) <= WANTED.trailJoin) { c.ti = trailBase + i; break }
     }
     if (c.ti !== null) {
-      let budget = copSpeed() * dt
+      let budget = copSpeed() * c.mul * dt
       while (budget > 0) {
         const k = c.ti - trailBase
         const goal = d2(c.at, me) <= WANTED.straightNear || k >= trail.length ? me : trail[k]
@@ -163,7 +172,7 @@ export function createWanted(world: GtbWorld, markers: Markers, state: GtbState,
     const dx = goal.x - c.at.x, dz = goal.z - c.at.z
     const d = Math.hypot(dx, dz)
     if (d > 1e-3) {
-      const step = Math.min(d, copSpeed() * WANTED.offTrailSpeed * dt)
+      const step = Math.min(d, copSpeed() * c.mul * WANTED.offTrailSpeed * dt)
       c.heading = Math.atan2(dx, dz)
       c.at.x += (dx / d) * step; c.at.z += (dz / d) * step
     }
@@ -180,14 +189,17 @@ export function createWanted(world: GtbWorld, markers: Markers, state: GtbState,
     })
   }
 
-  const sys: WantedSystem & { cops(): { at: XZ; heading: number; trail: boolean }[] } = {
+  heat.onRoadblockHit = () => { sys.add(1); sys.onRoadblockHit?.() }
+  const sys: WantedSystem & { onRoadblockHit: (() => void) | null; roadblocks(): XZ[]; cops(): { at: XZ; heading: number; trail: boolean }[] } = {
     /** debug: the officers */
     cops: () => cops.map(c => ({ at: { ...c.at }, heading: c.heading, trail: c.ti !== null })),
+    roadblocks: () => heat.roadblocks(),
     get stars() { return stars },
     set,
     add(n) { set(stars + n) },
     clear,
     onBusted: null,
+    onRoadblockHit: null as (() => void) | null,
     fading() {
       if (stars <= 0) return 0
       return Math.min(1, countdown / (WANTED.fadeBase + WANTED.fadePerStar * stars))
@@ -196,6 +208,7 @@ export function createWanted(world: GtbWorld, markers: Markers, state: GtbState,
       if (dt <= 0) return
       const me = world.pos()
       record(me)
+      heat.tick(dt, stars)
       if (stars <= 0) return
       // keep the squad at strength
       while (cops.length < target()) {
@@ -223,8 +236,13 @@ export function createWanted(world: GtbWorld, markers: Markers, state: GtbState,
       // fade
       if (nearest < WANTED.fadeReset) countdown = 0
       else if (nearest > WANTED.fadeFar) {
-        countdown += dt
-        if (countdown >= WANTED.fadeBase + WANTED.fadePerStar * stars) { countdown = 0; set(stars - 1); if (stars <= 0) return }
+        countdown += dt * (heat.droneNear() ? HEAT.droneFadeMul : 1)
+        if (countdown >= WANTED.fadeBase + WANTED.fadePerStar * stars) {
+          countdown = 0
+          const was = peak
+          set(stars - 1)
+          if (stars <= 0) { heat.clear(); if (was >= 3) ui.toast(HEAT.lostToast); return }
+        }
       }
       // shouts
       shoutT -= dt

@@ -351,7 +351,7 @@ export function createScope(def: MissionDef, h: MissionHost): MissionScope {
       try {
         await step(pick, BEACON_PICKUP, `Pick up the ${opts.cargo}.`, false)
         ui.toast(`📦 Got the ${opts.cargo}${opts.fragile !== undefined ? ' — gently!' : ''}`)
-        await step(drop, BEACON_YELLOW, `Deliver the ${opts.cargo} to ${world.placeName(drop)}.`, true)
+        await step(drop, BEACON_YELLOW, `Deliver the ${opts.cargo} to ${placeLabel(opts.dropoff, drop)}.`, true)
       } finally { scope.timer = null; world.setWaypoint(null) }
     },
 

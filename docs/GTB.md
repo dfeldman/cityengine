@@ -17,6 +17,7 @@ Start the worktree's dev server (`.claude/launch.json` config **gtb**, port 5210
 | ← / → | turn at the next junction |
 | **L** | interact: start a mission at a yellow beacon, talk to an NPC, steal a parked bike, shop, respray |
 | **Tab** | the Pomme Phone: contacts, texts, cheats, stats |
+| **K** | ring your bell (buy one at Bell-Nation first) |
 | **,** / **.** | radio station |
 | **`** | phone (cheats) |
 | 1–4 | dialogue choices · Space/Enter advances |
@@ -81,7 +82,7 @@ debt to his uncle. Laconic, vain about his calves, says "C'est la vie" when anyt
 - **Golden croissants** — 50 hidden collectibles.
 - **Vélo-taxi** fares (tourists with opinions), **Bike-lane vigilante**, **Croissant frenzy** (timed collection).
 - **Radio** — stations as a ticker of DJ chatter and ads (R to change station).
-- **The phone** (P) — contacts, texts, cheat codes.
+- **The phone** (Tab) — contacts, texts, cheat codes.
 - **Shops** — "Bell-Nation" (bells, horns, baskets, berets), Docteur Dopage (boosts).
 - **Save** — automatic, to localStorage, at every mission passed and safehouse.
 - **Stats** — 99% completion forever.
