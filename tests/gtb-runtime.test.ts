@@ -5,7 +5,7 @@ import { defaultState } from '../src/gtb/core/state.ts'
 
 const settle = (): Promise<void> => new Promise(r => setTimeout(r, 0))
 
-function fakes(missions: MissionDef[], npcs: Record<string, NpcDef> = {}, answers: number[] = []) {
+function fakes(missions: MissionDef[], npcs: Record<string, NpcDef> = {}, answers: number[] = [], over: { line?: GtbUi['line']; bikes?: Partial<BikeTheft> } = {}) {
   const w = { pos: { x: 0, z: 0 } as XZ, t: 0, held: false }
   const world = {
     scene: null as never,
@@ -17,16 +17,17 @@ function fakes(missions: MissionDef[], npcs: Record<string, NpcDef> = {}, answer
   } satisfies GtbWorld
   const splashes: string[] = []
   const lines: string[] = []
+  const subs: string[] = []
   const ui: GtbUi = {
     hud() {}, closeDialogue() {}, toast() {}, closePhone() {}, phone() {}, phoneOpen: () => false, busy: () => false,
-    line(l: DialogueLine) { lines.push(l.text); return Promise.resolve(l.choices ? (answers.shift() ?? 0) : -1) },
-    splash(kind, title) { splashes.push(`${kind}:${title}`); return Promise.resolve() },
+    line(l: DialogueLine) { lines.push(l.text); return over.line ? over.line(l) : Promise.resolve(l.choices ? (answers.shift() ?? 0) : -1) },
+    splash(kind, title, sub) { splashes.push(`${kind}:${title}`); subs.push(sub ?? ''); return Promise.resolve() },
     menu: () => Promise.resolve(-1), stats: () => Promise.resolve(),
   }
   const h = { move() {}, setVisible() {}, remove() {} }
   const markers: Markers = { beacon: () => h, npc: () => h, bike: () => h, croissant: () => h, police: () => h, rider: () => h, scooter: () => h, tick() {} }
   const wanted: WantedSystem = { stars: 0, set() {}, add() {}, clear() {}, tick() {}, onBusted: null, fading: () => 0 }
-  const bikes: BikeTheft = { tick() {}, nearest: () => null, steal: () => null, spawnTarget: () => 't', remove() {}, leave() {} }
+  const bikes: BikeTheft = { tick() {}, nearest: () => null, steal: () => null, spawnTarget: () => 't', remove() {}, leave() {}, ...over.bikes }
   const content: GtbContent = {
     missions, npcs, bikes: [{ id: 'starter', name: 'Starter', blurb: '', speed: 1, frame: '#fff', accent: '#000', value: 0, rarity: 0, heat: 0 }],
     starterBike: 'starter', shop: [], radio: [], cheats: [], croissants: [], busted: ['b'], stranger: [], quips: ['q'],
@@ -34,7 +35,7 @@ function fakes(missions: MissionDef[], npcs: Record<string, NpcDef> = {}, answer
   const state = defaultState('starter')
   const rt = createRuntimeWith(world as GtbWorld, { ui, markers, wanted, bikes, state, fresh: false, content, rand: () => 0.5 })
   const step = async (n = 1, dt = 0.5): Promise<void> => { for (let i = 0; i < n; i++) { w.t += dt; rt.tick(dt); await settle() } }
-  return { w, rt, state, splashes, lines, step }
+  return { w, rt, state, splashes, subs, lines, step }
 }
 
 const mission = (id: string, run: MissionDef['run']): MissionDef =>
@@ -89,5 +90,64 @@ describe('GTB runtime', () => {
     expect(f.state.flags.fed).toBe(1)
     expect(result).toBe('fed')
     expect(f.state.money).toBe(50 - 5 + 100)
+  })
+
+  it('a fire-and-forget ctx.radio rejected by an abort is not an unhandled rejection; the reason is capitalised', async () => {
+    const unhandled: unknown[] = []
+    const on = (e: unknown): void => { unhandled.push(e) }
+    process.on('unhandledRejection', on)
+    try {
+      const f = fakes([mission('void', async ctx => { void ctx.radio('jm', 'never ends'); await ctx.goTo({ x: 500, z: 0 }) })], {}, [],
+        { line: () => new Promise<number>(() => {}) })
+      const done = f.rt.start('void')
+      await f.step(3)
+      f.rt.fail('the courier spotted you!')
+      await done
+      await f.step(2)
+      await new Promise(r => setTimeout(r, 10))
+      expect(unhandled).toEqual([])
+      expect(f.subs).toContain('The courier spotted you!')
+    } finally { process.off('unhandledRejection', on) }
+  })
+
+  it('a mission that sets flags.__noReward is not paid the runner reward again, and the flag is cleared', async () => {
+    const f = fakes([mission('self', async ctx => { ctx.reward(40); ctx.state.flags.__noReward = true })])
+    const done = f.rt.start('self')
+    await f.step(3)
+    await done
+    expect(f.state.done).toContain('self')
+    expect(f.state.money).toBe(50 + 40)
+    expect(f.state.flags.__noReward).toBeUndefined()
+  })
+
+  it('NaN money changes are ignored', async () => {
+    const f = fakes([mission('nan', async ctx => { ctx.reward(NaN, NaN) })])
+    const done = f.rt.start('nan')
+    await f.step(3)
+    await done
+    expect(f.state.money).toBe(150)
+    expect(f.state.respect).toBe(5)
+  })
+
+  it('does not offer the bike just left behind straight back', async () => {
+    const parked = new Map<string, { id: string; bike: { id: string; name: string; blurb: string; speed: number; frame: string; accent: string; value: number; rarity: number; heat: number }; at: XZ }>()
+    const def = { id: 'starter', name: 'Starter', blurb: '', speed: 1, frame: '#fff', accent: '#000', value: 0, rarity: 1, heat: 0 }
+    parked.set('p1', { id: 'p1', bike: { ...def, id: 'starter', name: 'The Golden Thing' }, at: { x: 1001, z: 0 } })
+    const f = fakes([], {}, [], { bikes: {
+      nearest: () => { const b = [...parked.values()][0]; return b ? { ...b } : null },
+      steal: id => { const b = parked.get(id); parked.delete(id); return b ? { ...b } : null },
+      leave: ((p: XZ) => { parked.set('left', { id: 'left', bike: def, at: p }); return 'left' }) as BikeTheft['leave'],
+    } })
+    f.w.pos = { x: 1000, z: 0 }   // away from the fake shops (every place resolves to 0,0)
+    await f.step(3)   // past the title screen
+    expect(f.rt.actionText()).toBe('L — Steal The Golden Thing')
+    expect(f.rt.interact()).toBe(true)
+    await f.step(1)
+    expect(f.rt.actionText()).toBeNull()
+    await f.step(8)   // 4 s later, but still beside it
+    expect(f.rt.actionText()).toBeNull()
+    f.w.pos = { x: 1020, z: 0 }
+    await f.step(1)
+    expect(f.rt.actionText()).toBe('L — Steal Starter')
   })
 })

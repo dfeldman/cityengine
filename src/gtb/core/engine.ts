@@ -35,6 +35,8 @@ const SHOUT_CHANCE = 0.4
 const FINE_BASE = 50, FINE_PER_STAR = 50
 const TRAIL_STEP_M = 1, TRAIL_MAX = 400
 const WAYPOINT_ARRIVE_M = 15
+/** the bike just left behind on a swap is not offered for stealing back for this long, or until this far away */
+const LEFT_BIKE_S = 3, LEFT_BIKE_M = 6
 const SIDE_COLOUR = '#4ad0ff'
 /** Docteur Dopage boosts: item id → speed factor × seconds */
 export const DOC_BOOSTS: Record<string, { factor: number; seconds: number }> = { espresso: { factor: 1.25, seconds: 60 } }
@@ -101,8 +103,22 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
   const bikeDef = (id: string): BikeDef => content.bikes.find(b => b.id === id) ?? content.bikes.find(b => b.id === content.starterBike) ?? content.bikes[0]
   const save = (): void => saveState(storage, state)
 
+  // world.hold is reference-counted across everyone who holds the rider (dialogue, menus, ambient, title, welcome):
+  // a pair of hold(true)/hold(false) calls never frees the rider while another holder still has them
+  {
+    const rawHold = world.hold.bind(world)
+    let holdN = 0
+    world.hold = (on: boolean): void => {
+      const was = holdN > 0
+      holdN = Math.max(0, holdN + (on ? 1 : -1))
+      if ((holdN > 0) !== was) rawHold(holdN > 0)
+    }
+  }
+
   // ---------------------------------------------------------------- money, rel, texts
   function addMoney(d: number): void {
+    if (!Number.isFinite(d)) { console.warn('gtb: money change not a number', d); return }
+    if (!Number.isFinite(state.money)) state.money = 0
     state.money = Math.max(0, Math.round(state.money + d))
     if (d > 0) { state.stats.moneyEarned += d; audio.coin?.() }
   }
@@ -115,8 +131,9 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
     audio.textPing?.()
   }
   function reward(money: number, respect = 0): void {
+    if (!Number.isFinite(money)) money = 0
     addMoney(money)
-    state.respect += respect
+    if (Number.isFinite(respect)) state.respect += respect
     const bits = [money ? `${money > 0 ? '+' : '−'}€${Math.abs(money)}` : '', respect ? `RESPECT ${respect > 0 ? '+' : ''}${respect}` : ''].filter(Boolean)
     if (bits.length) ui.toast(bits.join('  '))
   }
@@ -126,6 +143,7 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
 
   // ---------------------------------------------------------------- places
   const resolveCache = new Map<string, XZ>()
+  const warnedPlaces = new Set<string>()
   const objCache = new WeakMap<object, XZ>()
   function resolve(p: Place): XZ {
     let xz: XZ
@@ -133,7 +151,7 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
       const hit = resolveCache.get(p)
       if (hit) return hit
       const pl = PLACES[p]
-      if (!pl) { console.warn(`gtb: unknown place '${p}'`); return world.pos() }
+      if (!pl) { if (!warnedPlaces.has(p)) { warnedPlaces.add(p); console.warn(`gtb: unknown place '${p}'`) } return world.pos() }
       xz = world.toLocal(pl)
       const s = world.snap(xz) ?? xz
       resolveCache.set(p, s)
@@ -160,11 +178,19 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
   function boost(factor: number, seconds: number): void { boosts.push({ factor, until: world.time() + seconds }); applySpeed() }
 
   const stolen = new Set<string>()
+  /** the bike left behind on the last swap (not offered back at once: a double L would swap straight back) */
+  let leftBike: { id: string; at: XZ; until: number } | null = null
+  /** "Steal the Golden Vélib'", not "Steal the The Golden Vélib'" */
+  const theName = (name: string): string => /^(the|le|la|les)\s/i.test(name) || /^l'/i.test(name) ? name : `the ${name}`
   function steal(id: string): void {
     const p = bikes.steal(id)
     if (!p) return
     const here = world.pos()
-    if (state.bike) bikes.leave({ x: here.x + 1.2, z: here.z + 0.8 }, state.bike)
+    if (state.bike) {
+      const at = { x: here.x + 1.2, z: here.z + 0.8 }
+      const left = (bikes.leave as (p: XZ, b: string) => string | void)(at, state.bike)
+      leftBike = typeof left === 'string' && left ? { id: left, at: { ...here }, until: world.time() + LEFT_BIKE_S } : null
+    }
     setBike(p.bike.id)
     if (p.target) stolen.add(p.id)
     if (p.bike.heat > 0) wanted.add(p.bike.heat)
@@ -202,6 +228,9 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
 
   async function startMission(m: MissionDef): Promise<void> {
     if (running) return
+    // a mission that pays its own way (e.g. a branch with its own ctx.reward) sets state.flags.__noReward = true
+    // during run(); the runner then skips m.reward on MISSION PASSED. Cleared at every start and end, never saved.
+    delete state.flags.__noReward
     const scope = createScope(m, {
       world, ui, state, markers, wanted, bikes, dialogue, resolve, stolen, trail: () => trail, text, reward, rel, rand, placeName,
     })
@@ -210,7 +239,7 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
     if (ui.action) ui.action(null); else world.action(null)
     actionText = null
     const giver = m.giver === 'stranger' ? 'A stranger' : (npcs[m.giver]?.name ?? m.giver)
-    let passed = false
+    let passed = false, noReward = false
     try {
       await splash('title', m.title, giver)
       const forced = new Promise<void>(res => { forcePass = res })
@@ -219,7 +248,8 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
       await Promise.race([run, scope.aborted, forced])
       passed = true
     } catch (e) {
-      const reason = e instanceof MissionFailed ? e.message : 'Something went wrong.'
+      const msg = e instanceof MissionFailed ? e.message || 'Mission failed.' : 'Something went wrong.'
+      const reason = msg.charAt(0).toUpperCase() + msg.slice(1)
       if (!(e instanceof MissionFailed)) console.error('gtb: mission crashed', m.id, e)
       state.stats.missionsFailed++
       scope.abort(reason)
@@ -228,12 +258,17 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
       forcePass = null
       scope.cleanup()
       running = null
+      noReward = !!state.flags.__noReward
+      delete state.flags.__noReward
+      shownT = -Infinity
     }
     if (passed) {
       if (!state.done.includes(m.id)) state.done.push(m.id)
-      addMoney(m.reward.money)
-      state.respect += m.reward.respect
-      const sub = m.passText ?? `€${m.reward.money}  ·  RESPECT +${m.reward.respect}${content.quips.length ? `  —  ${pick(content.quips)}` : ''}`
+      if (!noReward) {
+        addMoney(m.reward.money)
+        if (Number.isFinite(m.reward.respect)) state.respect += m.reward.respect
+      }
+      const sub = m.passText ?? (noReward ? (pick(content.quips) ?? '') : `€${m.reward.money}  ·  RESPECT +${m.reward.respect}${content.quips.length ? `  —  ${pick(content.quips)}` : ''}`)
       void splash('passed', 'MISSION PASSED', sub)
     }
     save()
@@ -455,10 +490,10 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
     else if (i === 1) void ui.stats('Achievements', ACHIEVEMENTS.map(a => [`${state.flags[`ach_${a.id}`] ? '✓' : '✗'} ${a.name}`, a.blurb] as [string, string]))
     else if (i > 1) { setFreeWaypoint(resolve(list[i - 2].at), list[i - 2].title); ui.toast(`🎯 ${list[i - 2].title}`) }
   }
-  function openPhone(): void {
+  function openPhone(tab?: 'cheats'): void {
     const contacts: PhoneContact[] = Object.values(npcs).filter(n => met(n.id)).map(n => ({ id: n.id, name: n.name, emoji: n.emoji, colour: n.colour }))
     const texts = state.texts.slice().reverse()
-    const opts = { contacts, texts, onCall, onCheat, onStats: () => { ui.closePhone(); void missionList() } }
+    const opts = { contacts, texts, onCall, onCheat, tab, onStats: () => { ui.closePhone(); void missionList() } }
     ui.phone(opts as Parameters<GtbUi['phone']>[0])
     for (const t of state.texts) t.read = true
   }
@@ -483,6 +518,13 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
   }
   let lastBike: { id: string; until: number } | null = null
   const chatted = new Map<string, number>()
+  /** shownMissions() refreshed with the throttled upkeep (it filters every mission; findAction runs every frame) */
+  let shownList: MissionDef[] = [], shownT = -Infinity
+  const shownCached = (): MissionDef[] => {
+    const t = world.time()
+    if (t - shownT >= BLIP_EVERY_S || t < shownT) { shownT = t; shownList = shownMissions() }
+    return shownList
+  }
   function findAction(me: XZ): void {
     if (busy() || world.paused()) { setAction(null, null); return }
     // a mission's target bike first, then mission starts, NPCs, garage, shops, paint, any parked bike
@@ -492,7 +534,11 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
       const b = bikes.nearest(me, STEAL_GRACE_M)
       if (b && b.id === lastBike.id) bike = b
     }
-    if (bike?.target) return setAction(`L — Steal the ${bike.bike.name}${bike.bike.heat ? ` (${'★'.repeat(bike.bike.heat)})` : ''}`, () => steal(bike.id))
+    if (bike && leftBike && bike.id === leftBike.id) {
+      if (world.time() < leftBike.until || dist(me, leftBike.at) < LEFT_BIKE_M) bike = null
+      else leftBike = null
+    }
+    if (bike?.target) return setAction(`L — Steal ${theName(bike.bike.name)}${bike.bike.heat ? ` (${'★'.repeat(bike.bike.heat)})` : ''}`, () => steal(bike.id))
     if (!running) {
       // a shop whose keeper stands at it (Gérard's garage, Docteur Dopage): one action — a chat on the first visit
       // in a while, then the menu (the NPC used to pre-empt the shop whenever the rider had stopped)
@@ -507,7 +553,7 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
         shopHit = { label, run: async () => { if (chat && keeper) { chatted.set(keeper.id, world.time()); await talkTo(keeper) } await open() } }
         break
       }
-      for (const m of shownMissions()) {
+      for (const m of shownCached()) {
         if (dist(me, resolve(m.at)) > START_RADIUS) continue
         if (!shopHit) return setAction(`L — Start: ${m.title}`, () => { void startMission(m) })
         // a mission starting at a shop (story 2 at Gérard's): L asks which
@@ -562,6 +608,7 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
   let blipT = -Infinity, saveT = world.time(), nextText = world.time() + TEXT_MIN_S + rand() * (TEXT_MAX_S - TEXT_MIN_S)
   let welcomed = !deps.fresh
   let siren = false
+  let completionNow = completion()
 
   function welcome(): void {
     welcomed = true
@@ -573,7 +620,7 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
       try {
         await splash('title', 'GRAND THEFT BICYCLE', 'PARIS')
         await dialogue.radio('jm', 'Paris. Seven years in a Belgian gravel commune and it still smells of butter and diesel. Uncle Gérard says he has "a little job". C\'est la vie.').catch(() => {})
-      } finally { if (!running) world.hold(false) }
+      } finally { world.hold(false) }   // holds are counted: a mission's own holds stay
       pointToNextStory(true)
     })()
   }
@@ -581,7 +628,7 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
   let titleState = 0   // 0 not shown, 1 showing, 2 done
   function tick(dt: number): void {
     if (titleState < 2) {
-      if (titleState === 0) { titleState = 1; const has = !!deps.storage?.getItem(SAVE_KEY) || !deps.fresh; void showTitle({ world, hasSave: has }).then(() => { titleState = 2 }) }
+      if (titleState === 0) { titleState = 1; const has = !!deps.storage?.getItem(SAVE_KEY) || !deps.fresh; void showTitle({ world, hasSave: has }).catch(e => console.warn('gtb: title', e)).finally(() => { titleState = 2 }) }
       return
     }
     if (!welcomed) welcome()
@@ -595,7 +642,8 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
     if (!last || dist(last, me) >= TRAIL_STEP_M) { trail.push({ x: me.x, z: me.z }); if (trail.length > TRAIL_MAX) trail.shift() }
 
     // systems
-    wanted.tick(dt)
+    // the Brigade waits politely while a blocking line or a menu holds the rider (no tickets mid-conversation)
+    wanted.tick(dialogue.holding() || (ui.busy() && !ui.phoneOpen()) ? 0 : dt)
     bikes.tick(dt)
     markers.tick(dt)
     state.stars = wanted.stars
@@ -613,7 +661,8 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
     // throttled world upkeep
     if (t - blipT >= BLIP_EVERY_S || t < blipT) {
       blipT = t
-      const shown = running ? [] : shownMissions()
+      const shown = running ? [] : shownCached()
+      completionNow = completion()
       if (!running) refreshStarts(shown)
       refreshNpcs()
       tickCroissants(me, false)
@@ -638,7 +687,7 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
     ui.hud({
       money: state.money, stars: state.stars, respect: state.respect,
       objective: running?.objective ?? null, timer: running?.timer ?? null, counter: running?.counter ?? null,
-      completion: completion(), radio: radioText,
+      completion: completionNow, radio: radioText,
     })
   }
 
@@ -651,7 +700,8 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
         if (ui.phoneOpen()) ui.closePhone(); else if (!ui.busy()) openPhone()
         return true
       case 'Backquote':
-        if (!ui.phoneOpen() && !ui.busy()) openPhone()   // TODO: no GtbUi API to open on the cheats tab
+        if (e.repeat) return true
+        if (ui.phoneOpen()) ui.closePhone(); else if (!ui.busy()) openPhone('cheats')
         return true
       case 'KeyL':
         if (e.repeat) return !!actionFn

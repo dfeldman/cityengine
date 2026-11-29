@@ -7,6 +7,10 @@ import type { Blip, Car, GtbWorld, LatLon, Walker, XZ } from './api.ts'
 import type { CityGraph } from '../city/graph.ts'
 import type { Position } from '../sim/navigate.ts'
 import { planRoute, type Route } from '../sim/route.ts'
+import { PLACES } from './content/places.ts'
+
+/** placeName(): how far a named GTB place may be to name a spot with no landmark or street */
+const PLACE_NAME_M = 400
 
 /** snap gives up beyond this (metres) */
 export const SNAP_MAX = 400
@@ -190,8 +194,17 @@ export function createWorld(d: WorldDeps): GtbWorld & GtbWorldExtras {
     if (best) return best.name.replace(/ — .*$/, '')
     const on = near(p)
     const street = on && on.d < 150 ? g.edges.get(on.edgeId)?.name : undefined
-    return street || 'somewhere'
+    if (street) return street
+    // no landmark or named street (La Défense's deck, a park): the nearest named GTB place within PLACE_NAME_M
+    if (!placeXZ) placeXZ = Object.values(PLACES).map(pl => ({ name: pl.name, p: d.toLocal(pl) }))
+    let pb: { name: string; d: number } | null = null
+    for (const q of placeXZ) {
+      const dd = Math.hypot(q.p.x - p.x, q.p.z - p.z)
+      if (dd < PLACE_NAME_M && (!pb || dd < pb.d)) pb = { name: q.name, d: dd }
+    }
+    return pb ? pb.name : 'somewhere'
   }
+  let placeXZ: { name: string; p: XZ }[] | null = null
 
   // airborne(): a short history of where the rider was and how high
   let hist: { t: number; x: number; z: number; y: number }[] = []

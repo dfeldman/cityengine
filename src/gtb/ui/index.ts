@@ -13,7 +13,7 @@ export type GtbUiKeys = GtbUi & {
 const HUD_TOP = 236            // px: under the minimap/banner stack
 const SPLASH_MS = 3500
 const TYPE_MS = 16             // per character
-const RIDE_BASE_MS = 1200, RIDE_PER_CHAR = 45
+const RIDE_BASE_MS = 1200, RIDE_PER_CHAR = 45, RIDE_QUEUE_MAX = 3
 const FONT = `"Pricedown", "Impact", "Haettenschweiler", "Arial Narrow Bold", "Arial Black", sans-serif`
 
 const CSS = `
@@ -37,6 +37,7 @@ const CSS = `
 .gtb-act{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);background:#ffd21f;color:#000;font:700 18px Arial,sans-serif;padding:7px 18px;border-radius:22px;border:3px solid #000;box-shadow:0 3px 0 #000;pointer-events:auto;cursor:pointer;white-space:nowrap;display:none}
 .gtb-obj b{font-weight:normal;color:#ffd21f}
 .gtb-sub{position:absolute;bottom:146px;left:50%;transform:translateX(-50%);max-width:70vw;text-align:center;font-size:21px;background:rgba(0,0,0,.55);padding:6px 16px;border-radius:8px;font-family:Arial,Helvetica,sans-serif;font-weight:700;line-height:1.3}
+.gtb-hasdlg .gtb-sub{bottom:250px}
 .gtb-toasts{position:absolute;top:16px;left:16px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
 .gtb-toast{background:rgba(10,10,14,.82);border-left:5px solid #ffd21f;padding:7px 14px;border-radius:6px;font:700 15px Arial,sans-serif;animation:gtbIn .25s ease-out;max-width:340px}
 .gtb-toast.out{opacity:0;transform:translateX(-30px);transition:.4s}
@@ -152,17 +153,42 @@ export function createUi(): GtbUiKeys {
 
   // ---------------- dialogue
   interface Dlg { mode: 'block' | 'ride'; resolve(n: number): void; node: HTMLElement; timer: number; full: string; txt?: HTMLElement; choicesEl?: HTMLElement; n: number; typing: boolean; ti?: number; hint?: HTMLElement }
+  /** the blocking dialogue box */
   let dlg: Dlg | null = null
+  /**
+   * the riding subtitle: its own slot, so a phone call / chatter / shout never cuts off (and resolves) a blocking
+   * line or choice. Ride lines queue behind each other (at most RIDE_QUEUE_MAX waiting; the oldest waiting is dropped).
+   */
+  let sub: { node: HTMLElement; timer: number; resolve(n: number): void } | null = null
+  const rideQ: { l: DialogueLine; resolve(n: number): void }[] = []
 
+  function subDone(): void {
+    const s = sub; if (!s) return
+    sub = null; clearTimeout(s.timer); s.node.remove(); s.resolve(-1)
+    const nx = rideQ.shift()
+    if (nx) showRide(nx.l, nx.resolve)
+  }
+  function showRide(l: DialogueLine, resolve: (n: number) => void): void {
+    const node = el('div', 'gtb-sub', `<span style="color:${esc(l.who.colour)}">${esc(l.who.name)}</span>: ${markup(l.text)}`, root)
+    const ms = l.ms ?? RIDE_BASE_MS + RIDE_PER_CHAR * l.text.length
+    sub = { node, resolve, timer: window.setTimeout(subDone, ms) }
+  }
+  /** closes everything: the block line, the subtitle and the ride queue (mission aborted) */
   function closeDialogue(): void {
+    for (const q of rideQ.splice(0)) q.resolve(-1)
+    subDone()
+    closeBlock()
+  }
+  function closeBlock(): void {
     const d = dlg; if (!d) return
     dlg = null
+    root.classList.remove('gtb-hasdlg')
     clearTimeout(d.timer); if (d.ti) clearInterval(d.ti)
     d.node.remove(); d.resolve(-1)
   }
   function finish(n: number): void {
     const d = dlg; if (!d) return
-    dlg = null; clearTimeout(d.timer); if (d.ti) clearInterval(d.ti)
+    dlg = null; root.classList.remove('gtb-hasdlg'); clearTimeout(d.timer); if (d.ti) clearInterval(d.ti)
     d.node.remove(); d.resolve(n)
   }
   function completeTyping(d: Dlg): void {
@@ -177,16 +203,18 @@ export function createUi(): GtbUiKeys {
     else if (d.n === 0) finish(-1)
   }
   function line(l: DialogueLine): Promise<number> {
-    closeDialogue()
+    if (l.mode === 'ride') {
+      return new Promise<number>(resolve => {
+        if (!sub) { showRide(l, resolve); return }
+        rideQ.push({ l, resolve })
+        while (rideQ.length > RIDE_QUEUE_MAX) rideQ.shift()!.resolve(-1)
+      })
+    }
+    closeBlock()
     return new Promise<number>(resolve => {
-      const mode = l.mode === 'ride' ? 'ride' : 'block'
+      const mode = 'block' as const
       const who = l.who
-      if (mode === 'ride') {
-        const node = el('div', 'gtb-sub', `<span style="color:${esc(who.colour)}">${esc(who.name)}</span>: ${markup(l.text)}`, root)
-        const ms = l.ms ?? RIDE_BASE_MS + RIDE_PER_CHAR * l.text.length
-        const d: Dlg = { mode, resolve, node, full: l.text, n: 0, typing: false, timer: window.setTimeout(() => finish(-1), ms) }
-        dlg = d; return
-      }
+      root.classList.add('gtb-hasdlg')
       const node = el('div', 'gtb-dlg', '', root)
       const av = el('div', 'gtb-av', esc(who.emoji), node); av.style.background = who.colour
       const body = el('div', 'gtb-dlg-body', '', node)
@@ -323,12 +351,13 @@ export function createUi(): GtbUiKeys {
       b.addEventListener('click', () => p.opts.onStats?.())
     }
   }
-  function phone(opts: { contacts: PhoneContact[]; texts: PhoneText[]; onCall(id: string): void; onCheat(code: string): string }): void {
+  /** extra opts beyond GtbUi's: `tab` opens on that tab (Backquote: 'cheats'), `onStats` the stats button */
+  function phone(opts: { contacts: PhoneContact[]; texts: PhoneText[]; onCall(id: string): void; onCheat(code: string): string; tab?: Tab; onStats?: () => void }): void {
     closePhone()
     const bg = el('div', 'gtb-phone-bg', '', root)
     const node = el('div', 'gtb-phone', '', root)
     bg.addEventListener('click', closePhone)
-    ph = { bg, node, tab: 'contacts', sel: 0, code: '', reply: '', contacts: opts.contacts, texts: opts.texts, opts: opts as Phone['opts'] }
+    ph = { bg, node, tab: opts.tab && TABS.some(t => t[0] === opts.tab) ? opts.tab : 'contacts', sel: 0, code: '', reply: '', contacts: opts.contacts, texts: opts.texts, opts: opts as Phone['opts'] }
     phoneRender()
     requestAnimationFrame(() => requestAnimationFrame(() => node.classList.add('open')))
   }
@@ -343,6 +372,7 @@ export function createUi(): GtbUiKeys {
     const goTab = (d: number): void => { p.tab = TABS[(ti + d + TABS.length) % TABS.length][0]; p.sel = 0; phoneRender() }
     const count = p.tab === 'contacts' ? p.contacts.length : p.tab === 'texts' ? p.texts.length : 0
     if (e.code === 'Escape') { closePhone(); return }
+    if (e.code === 'Backquote') { if (p.tab === 'cheats') closePhone(); else { p.tab = 'cheats'; p.sel = 0; phoneRender() } return }
     if (e.code === 'ArrowLeft') goTab(-1)
     else if (e.code === 'ArrowRight') goTab(1)
     else if (e.code === 'ArrowDown' && count) { p.sel = (p.sel + 1) % count; phoneRender() }
@@ -378,7 +408,7 @@ export function createUi(): GtbUiKeys {
     hud, line, closeDialogue, splash, toast, menu, phone, closePhone, stats, key, action,
     phoneOpen: () => !!ph,
     /** a riding subtitle (phone call, chatter) is showing */
-    subtitle: () => !!dlg,
+    subtitle: () => !!sub,
     busy: () => !!(dlg && dlg.mode === 'block') || !!menuS || !!ph || !!statsS,
   }
 }

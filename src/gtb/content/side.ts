@@ -213,6 +213,7 @@ const longCon: MissionDef = {
       await ctx.say('josette', '(on the phone) Selling it, dear? Well. It is a living. But a pension is better.')
       ctx.reward(40, -1)
       ctx.rel('josette', -2)
+      ctx.state.flags.__noReward = true   // the fence's €40 is the whole pay: the runner skips the €150 reward
       return
     }
     ctx.objective('Return the Brompton to its owner.')

@@ -14,6 +14,8 @@ export const FOLLOW_MAX_GAP = 120
 export const FOLLOW_GRACE_S = 4
 export const FRAGILE_WINDOW_S = 0.3
 export const FOLLOWER_SPACING_M = 4
+/** follow(): re-aim the GPS (a full replan in game.ts) only when the target moved this far or this long ago */
+export const FOLLOW_WP_M = 25, FOLLOW_WP_S = 3
 const BEACON_YELLOW = '#ffd23a', BEACON_NEXT = '#8a7a3a', BEACON_TARGET = '#ff5a3a', BEACON_PICKUP = '#4ad0ff'
 const FOLLOWER_COLOURS = ['#ff4a6a', '#4aa8ff', '#5adf6a', '#ffb43a', '#c86aff', '#3ae0d0', '#ff7ad0', '#f0f040']
 
@@ -99,6 +101,9 @@ export function createScope(def: MissionDef, h: MissionHost): MissionScope {
     tick() { for (const w of [...waiters]) w.step() },
     cleanup() {
       scope.dead = true
+      // a passed (or force-passed) mission may leave steps pending (a race's loser, a zombie script): end them, quietly
+      const over = new MissionFailed('Mission over.')
+      for (const w of [...waiters]) w.reject(over)
       waiters.clear()
       for (const c of cleanups.splice(0).reverse()) { try { c() } catch (e) { console.warn('gtb: cleanup', e) } }
       scope.blips.clear()
@@ -266,7 +271,7 @@ export function createScope(def: MissionDef, h: MissionHost): MissionScope {
       const bl = own(() => scope.blips.delete(fb.id))
       const maxGap = opts.maxGap ?? FOLLOW_MAX_GAP, minGap = opts.minGap ?? 0
       const t0 = world.time()
-      let lastWp = -1
+      let lastWp = -1, wpAt: XZ | null = null
       scope.objective = `Follow ${opts.label}.`
       try {
         await poll(() => {
@@ -274,7 +279,7 @@ export function createScope(def: MissionDef, h: MissionHost): MissionScope {
           const a = along(path, el * opts.mps)
           m.move(a.p, a.heading)
           fb.at = a.p
-          if (el - lastWp > 0.5) { lastWp = el; world.setWaypoint(a.p, opts.label) }
+          if (!wpAt || el - lastWp > FOLLOW_WP_S || dist(wpAt, a.p) > FOLLOW_WP_M) { lastWp = el; wpAt = { x: a.p.x, z: a.p.z }; world.setWaypoint(a.p, opts.label) }
           const gap = dist(world.pos(), a.p)
           scope.counter = `${Math.round(gap)} m`
           if (el > FOLLOW_GRACE_S) {
@@ -294,7 +299,7 @@ export function createScope(def: MissionDef, h: MissionHost): MissionScope {
       const lim = limit(opts.timeLimit, 'Out of time!')
       const what = opts.label ?? 'collected'
       scope.objective = opts.label ? `Collect the ${opts.label}.` : 'Collect them all.'
-      let lastWp = -1
+      let lastWp = -1, aimed: XZ | null = null
       try {
         return await poll(() => {
           scope.counter = `${got}/${n} ${what}`
@@ -310,7 +315,7 @@ export function createScope(def: MissionDef, h: MissionHost): MissionScope {
             lastWp = t
             let best = left[0]
             for (const l of left) if (dist(me, l.p) < dist(me, best.p)) best = l
-            world.setWaypoint(best.p, opts.label)
+            if (best.p !== aimed) { aimed = best.p; world.setWaypoint(best.p, opts.label) }   // a replan only when the target changes
           }
           return undefined
         })
@@ -396,6 +401,19 @@ export function createScope(def: MissionDef, h: MissionHost): MissionScope {
       const b = handle(markers.beacon(p, colour ?? BEACON_YELLOW)), bl = blip({ at: p, colour: colour ?? BEACON_YELLOW })
       return { remove() { b.drop(); bl() } }
     },
+  }
+  // Every promise a step returns gets a no-op catch, so a fire-and-forget `void ctx.radio(...)` (or a race's loser)
+  // that rejects when the mission is aborted / over never surfaces as an unhandled rejection; awaiting callers still
+  // see the rejection. A step called after the mission is over rejects (instead of throwing synchronously).
+  const quiet = ctx as unknown as Record<string, unknown>
+  for (const k of ['say', 'radio', 'choose', 'talk', 'goTo', 'checkpoints', 'stealBike', 'loseHeat', 'follow', 'collect', 'deliver', 'waitFor', 'wait'] as const) {
+    const f = quiet[k] as (...a: unknown[]) => Promise<unknown>
+    quiet[k] = (...a: unknown[]): Promise<unknown> => {
+      let p: Promise<unknown>
+      try { p = f.apply(ctx, a) } catch (e) { p = Promise.reject(e) }
+      p.catch(() => {})
+      return p
+    }
   }
   scope.ctx = ctx
   return scope

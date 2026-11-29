@@ -30,6 +30,12 @@ export function loadState(storage: Storage | null, search: string, starterBike: 
   const done = q.get('gtbdone')
   if (done) for (const id of done.split(',').map(s => s.trim()).filter(Boolean)) if (!state.done.includes(id)) state.done.push(id)
   if (done) fresh = false
+  // a corrupt / hand-edited save must not make money NaN or `.includes` throw every frame
+  if (!Number.isFinite(state.money)) state.money = base.money
+  if (!Number.isFinite(state.respect)) state.respect = 0
+  for (const k of ['garage', 'done', 'collected', 'items', 'texts'] as const) if (!Array.isArray(state[k])) (state as unknown as Record<string, unknown[]>)[k] = []
+  if (typeof state.bike !== 'string') state.bike = starterBike
+  delete state.flags.__noReward
   state.stars = 0
   return { state, fresh }
 }

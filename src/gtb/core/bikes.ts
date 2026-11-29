@@ -101,9 +101,11 @@ export function createBikeTheft(world: GtbWorld, markers: Markers, _state: GtbSt
     remove,
     /** debug: the parked bikes */
     list: () => list.map(e => ({ id: e.id, bike: e.bike.id, at: e.at, target: e.target })),
-    leave(p, bikeId) {
+    /** returns the new parked bike's id ('' when none) — the engine keeps it from being offered straight back */
+    leave(p, bikeId): string {
       const b = def(bikeId)
-      if (b && !place(b, p, false)) place(b, p, false, true)   // at the kerb beside where it was left
+      if (!b) return ''
+      return place(b, p, false) || place(b, p, false, true)   // at the kerb beside where it was left
     },
   }
   return sys
