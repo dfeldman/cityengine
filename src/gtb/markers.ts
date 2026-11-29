@@ -16,11 +16,14 @@ import { CreateBox } from '@babylonjs/core/Meshes/Builders/boxBuilder'
 import { CreatePlane } from '@babylonjs/core/Meshes/Builders/planeBuilder'
 import type { Scene } from '@babylonjs/core/scene'
 import type { GtbWorld, Markers, MarkerHandle, SpeakerLook, XZ } from './api.ts'
+import { charId, createGtbAvatars, type BodyTicket } from './avatars.ts'
 
 // ---- tunables
 const BEACON_R = 2.5, BEACON_H = 6, BEACON_ALPHA = 0.35, BEACON_BEAM_H = 140, BEACON_BEAM_D = 1.6, BEACON_BEAM_ALPHA = 0.38, BEACON_COLOUR = '#ffd400'
 const CROISSANT_Y = 1.0, CROISSANT_SPIN = 2.2, CROISSANT_SCALE = 2, CROISSANT_BOB = 0.12
-const NPC_LABEL_Y = 2.55, NPC_ARROW_Y = 3.35, LEAN = 0.12
+const NPC_LABEL_Y = 2.3, NPC_ARROW_Y = 3.0, LEAN = 0.12
+/** the name label (m), and how near the rider it hides (it covered the cutscene two-shot) */
+const NPC_LABEL_W = 1.6, NPC_LABEL_H = 0.4, NPC_LABEL_HIDE_M = 6
 const SKIN = '#e8b890', SCOOT_GREEN = '#a6ff00', COP_BLUE = '#14224f', FLASH_HZ = 3
 
 /** pass as rider()'s colour or `who` to ride as Zoé */
@@ -29,8 +32,14 @@ const ZOE_JACKET = '#e0a526', ZOE_HAIR = '#1c1210', ZOE_SKIN = '#b8805a', FIXIE 
 
 interface Live { root: TransformNode; update?: (t: number) => void; dispose?: () => void; visible: boolean }
 
+/** the primitive figure stays until the kit body arrives, then hides */
+const swapIn = (ticket: BodyTicket | null, placeholder: TransformNode): void => {
+  void ticket?.ready.then((ok) => { if (ok && !placeholder.isDisposed()) placeholder.setEnabled(false) })
+}
+
 export function createMarkers(world: GtbWorld): Markers {
   const scene: Scene = world.scene
+  const avatars = createGtbAvatars(scene)
   const live = new Set<Live>()
   let clock = 0
   const mats = new Map<string, StandardMaterial>()
@@ -293,8 +302,12 @@ export function createMarkers(world: GtbWorld): Markers {
     const root = node('npc')
     const nn = normName(look.name)
     const ch = CHARS.find(c => c.re.test(nn))
-    if (ch) assemble(root, 'npc', ch.build)
-    else figure(root, solid(look.colour))
+    const ph = node('npc-ph', root)
+    if (ch) assemble(ph, 'npc', ch.build)
+    else figure(ph, solid(look.colour))
+    const cid = charId(look.name)
+    const ticket = cid ? avatars.acquire(cid, 'stand', root) : null
+    swapIn(ticket, ph)
     const tex = new DynamicTexture('npc-label', { width: 512, height: 128 }, scene, true)
     const g = tex.getContext() as CanvasRenderingContext2D
     g.clearRect(0, 0, 512, 128)
@@ -311,7 +324,7 @@ export function createMarkers(world: GtbWorld): Markers {
     const lm = new StandardMaterial('npc-label-m', scene)
     lm.diffuseTexture = tex; lm.useAlphaFromDiffuseTexture = true
     lm.emissiveColor = new Color3(1, 1, 1); lm.disableLighting = true; lm.backFaceCulling = false
-    const plane = CreatePlane('label', { width: 3.2, height: 0.8 }, scene)
+    const plane = CreatePlane('label', { width: NPC_LABEL_W, height: NPC_LABEL_H }, scene)
     plane.billboardMode = Mesh.BILLBOARDMODE_ALL
     plane.position.y = NPC_LABEL_Y
     fin(plane, lm, root)
@@ -321,10 +334,16 @@ export function createMarkers(world: GtbWorld): Markers {
     fin(arrow, glow(look.colour), root)
     const h = makeHandle({
       root,
-      update: (t) => { arrow.position.y = NPC_ARROW_Y + Math.sin(t * 3) * 0.12; arrow.rotation.y = t * 1.5 },
-      dispose: () => { tex.dispose(); lm.dispose(); },
+      update: (t) => {
+        arrow.position.y = NPC_ARROW_Y + Math.sin(t * 3) * 0.12; arrow.rotation.y = t * 1.5
+        const me = world.pos()
+        plane.isVisible = Math.hypot(me.x - root.position.x, me.z - root.position.z) > NPC_LABEL_HIDE_M
+      },
+      dispose: () => { ticket?.release(); tex.dispose(); lm.dispose(); },
     })
-    h.move(p)
+    // facing the rider (a caller's move(p, heading) still wins)
+    const me = world.pos()
+    h.move(p, Math.hypot(me.x - p.x, me.z - p.z) > 0.01 ? Math.atan2(me.x - p.x, me.z - p.z) : undefined)
     return h
   }
 
@@ -359,8 +378,12 @@ export function createMarkers(world: GtbWorld): Markers {
 
   const rider = (p: XZ, colour: string, who?: string): MarkerHandle => {
     const root = node('rider')
+    let ticket: BodyTicket | null = null
     if (who === ZOE_RIDER || colour === '#zoe' || colour === ZOE_RIDER) {
-      assemble(root, 'zoe', (add, col) => {
+      const ph = node('zoe-ph', root)
+      ticket = avatars.acquire('zoe', 'ride', root)
+      swapIn(ticket, ph)
+      assemble(ph, 'zoe', (add, col) => {
         const sub = node('zb', col)
         bikeBody(sub, FIXIE, ZOE_JACKET)
         for (const m of sub.getChildMeshes(false)) add(m as Mesh, m.material as StandardMaterial)
@@ -376,7 +399,7 @@ export function createMarkers(world: GtbWorld): Markers {
       bikeBody(root, colour, '#f4f4f4')
       figure(root, solid(colour), { seated: true, z: -0.1 })
     }
-    const h = makeHandle({ root })
+    const h = makeHandle({ root, dispose: () => ticket?.release() })
     h.move(p, 0)
     return h
   }
@@ -467,6 +490,7 @@ export function createMarkers(world: GtbWorld): Markers {
     beacon, npc, bike, croissant, police, rider, scooter,
     tick(dt: number) {
       clock += dt
+      avatars.tick(dt)
       for (const l of live) if (l.visible) l.update?.(clock)
       const pl = 0.82 + 0.18 * Math.sin(clock * 2)
       for (const q of pulsing) q.m.alpha = q.a * pl
