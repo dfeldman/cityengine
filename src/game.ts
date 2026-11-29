@@ -3122,6 +3122,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
     const k = e.code || e.key
     if (k !== 'Escape' && k !== 'ContextMenu' && k !== 'GoBack') return
     if (minimap.isLarge || travel?.isOpen || welcomeOpen()) return
+    if (document.querySelector('#gtb-ui .gtb-modal, #gtb-ui .gtb-phone-bg')) return // GTB: Escape closes its own menu / phone
     e.stopImmediatePropagation()
     e.preventDefault()
     menu.open()
@@ -3181,6 +3182,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
    * ride cost the rider no time at all.
    */
   let simSeconds = 0
+  let gtbClock = 0 // GTB
   // ---------------------------------------------------------------- GTB: Grand Theft Bicycle (docs/GTB.md)
   // The GtbWorld adapter's closures (src/gtb/world.ts). Nothing of src/gtb is loaded unless opts.gtb.
   let gtbRuntime: GtbRuntime | null = null
@@ -3196,7 +3198,8 @@ export async function game(canvas: HTMLCanvasElement, opts: {
       pos: () => ({ x: lastAt.x, z: lastAt.z }),
       heading: () => lastDrawn?.heading ?? nav.heading(),
       speed: () => lastState?.speed ?? 0,
-      time: () => simSeconds,
+      // GTB's own clock: runs whenever the game isn't paused, even while the rider is held still (dialogue, 'stand still' steps)
+      time: () => gtbClock,
       travelled: () => nav.travelled,
       toLocal: (ll) => proj.toLocal(ll),
       toLatLon: (p) => proj.toLatLon(p),
@@ -4080,7 +4083,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
       // nothing above runs while paused
       minimap.draw(lastAt, camHeading, null)
     }
-    gtbRuntime?.tick(!controls.paused() && !minimap.isLarge ? dt : 0) // GTB
+    { const gdt = !controls.paused() && !minimap.isLarge ? dt : 0; gtbClock += gdt; gtbRuntime?.tick(gdt) } // GTB
     scene.render()
     // the first frame builds every tile in view at once: its cost is the stutter a new area would bring
     if (marks.firstFrame === undefined) { mark('firstFrame'); firstFrameAt = performance.now() }
