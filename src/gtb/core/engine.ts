@@ -20,7 +20,8 @@ import { showTitle, overlayKey } from '../ui/title.ts'
 // tunables
 const START_RADIUS = 8
 const NPC_RADIUS = 6, NPC_SPAWN_M = 600, NPC_MAX_SPEED = 4
-const STEAL_RADIUS = 4
+/** a parked bike is offered within STEAL_RADIUS, and stays offered for STEAL_GRACE_S after riding past (up to STEAL_GRACE_M): couch riders roll at 4–10 m/s */
+const STEAL_RADIUS = 8, STEAL_GRACE_S = 1.5, STEAL_GRACE_M = 16
 const SHOP_RADIUS = 10, PAINT_RADIUS = 10, RESPRAY_PRICE = 100
 const CROISSANT_SPAWN_M = 300, CROISSANT_RADIUS = 3, CROISSANT_MONEY = 25, CROISSANT_COUNT = 50
 const START_BEACON_M = 900
@@ -474,10 +475,16 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
     setAction(null, null)
     Promise.resolve().then(f).catch(e => console.warn('gtb: interaction', e)).finally(() => { interacting = false })
   }
+  let lastBike: { id: string; until: number } | null = null
   function findAction(me: XZ): void {
     if (busy() || world.paused()) { setAction(null, null); return }
     // a mission's target bike first, then mission starts, NPCs, garage, shops, paint, any parked bike
-    const bike = bikes.nearest(me, STEAL_RADIUS)
+    let bike = bikes.nearest(me, STEAL_RADIUS)
+    if (bike) lastBike = { id: bike.id, until: world.time() + STEAL_GRACE_S }
+    else if (lastBike && world.time() < lastBike.until) {
+      const b = bikes.nearest(me, STEAL_GRACE_M)
+      if (b && b.id === lastBike.id) bike = b
+    }
     if (bike?.target) return setAction(`L — Steal the ${bike.bike.name}${bike.bike.heat ? ` (${'★'.repeat(bike.bike.heat)})` : ''}`, () => steal(bike.id))
     if (!running) {
       for (const m of shownMissions()) {
@@ -532,6 +539,8 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
 
   function welcome(): void {
     welcomed = true
+    // a new game begins where story 1 does (the city's origin can be kilometres away from it)
+    if (PLACES.start && !state.done.length) world.teleport(resolve('start'))
     void (async () => {
       await splash('title', 'GRAND THEFT BICYCLE', 'PARIS')
       await dialogue.radio('jm', 'Paris. Seven years in a Belgian gravel commune and it still smells of butter and diesel. Uncle Gérard says he has "a little job". C\'est la vie.').catch(() => {})
