@@ -50,7 +50,7 @@ debt to his uncle. Laconic, vain about his calves, says "C'est la vie" when anyt
 
 ## Side activities
 
-- **Steal any bike** — parked bikes appear along streets; press **E** next to one to steal it. Every bike has a name,
+- **Steal any bike** — parked bikes appear along streets; press **L** next to one to steal it. Every bike has a name,
   a speed multiplier and a joke. Stealing gives wanted heat.
 - **Wanted stars (★–★★★★★)** — the Brigade Anti-Cycliste on Segways. Get far enough and out of sight for long enough
   and the heat fades. Caught = **VERBALISÉ** (fined, bike confiscated). Or duck into a **Repeindre & Rouler**
