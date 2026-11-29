@@ -8,6 +8,17 @@
  * Voices: Gérard needy & warm; Brigitte threatens only in cheese; Lenteur rhymes the traffic code; Zoé is
  * lowercase; PAX is a TED talk; the Mime is *stage directions only*; Josette is sweet and terrifying; Kevin
  * mispronounces everything; Doc's disclaimers are longer than his offers.
+ *
+ * The romance (JM & Zoé): hubs branch on storyStage and rel.zoe (−100..100), read defensively. Story flags read here
+ * (set by the missions; any may be absent):
+ *   zoe_race_won       boolean   story5 (false = she won; absent = treated as JM won)
+ *   zoe_bench_sincere  boolean   story3 bench: JM was sincere
+ *   jm_kept_her_bike   boolean   story2: kept Zoé's bike "as a loan, with interest"
+ *   jm_confronted_zoe  boolean   story7 choice: confronted her (Zoé's hub also sets it)
+ *   jm_forgave_now     boolean   story9 choice: forgave her at once
+ *   jm_made_her_earn_it boolean  story9 choice: made her earn it
+ * Flags set here: gerard_shipper, gerard_tender, zoe_hub_*, jm_kept_note, mime_pointed_benali, kevin_married_lie,
+ * doc_love_potion.
  */
 import type { DialogueNode, DialogueTree, GtbState, NpcDef, NpcId, SpeakerLook } from '../api.ts'
 
@@ -39,7 +50,7 @@ const gerard: NpcDef = {
   home: 'gerardShop',
   hub(s) {
     const st = storyStage(s)
-    const start = st === 0 ? 'g0' : st >= 10 ? 'g10' : st >= 9 ? 'g9' : st >= 6 ? 'g6' : flag(s, 'gerard_lent_money') ? 'gLent' : 'g1'
+    const start = st === 0 ? 'g0' : st >= 10 ? 'g10' : st >= 9 ? 'g9' : st === 8 ? 'g8' : st >= 6 ? 'g6' : flag(s, 'gerard_lent_money') ? 'gLent' : 'g1'
     return tree(start, [
       // --- before the story really starts
       { id: 'g0', who: 'gerard', text: "NEVEU! My little derailleur! Seven years in Belgium and you come back looking like a gravel road! Come in, come in, mind the bucket, the roof is having a small moment.",
@@ -60,6 +71,7 @@ const gerard: NpcDef = {
           { text: "Here. Twenty euros. Don't spend it on a business plan.", next: 'g1yes', money: -20, rel: 8, set: { gerard_lent_money: true } },
           { text: "Which Thursday, Tonton?", next: 'g1which' },
           { text: "I came back from Belgium with one bike and your debt. You do the maths.", next: 'g1no', rel: -4 },
+          { text: "Tonton... about Zoé.", next: 'gZoe' },
         ] },
       { id: 'g1yes', who: 'gerard', text: "You are a saint. A saint with calves. I will repay you with interest, and the interest will be my love. Also the money. Later. Possibly.", result: 'lent' },
       { id: 'g1which', who: 'gerard', text: "A good one. A Thursday with sun. Thursdays have been unlucky for me since 1994, but statistically one of them must turn.",
@@ -75,9 +87,19 @@ const gerard: NpcDef = {
           { text: "So... about repaying me?", next: 'gLent2', rel: -1 },
           { text: "Keep it, Tonton. Buy a croissant.", next: 'gLent3', rel: 6, set: { gerard_forgiven: true } },
           { text: "Could you lend me twenty?", next: 'gLent4' },
+          { text: "Tonton... about Zoé.", next: 'gZoe' },
         ] },
       { id: 'gLent2', who: 'gerard', text: "Repaying! Neveu! Between family? Money is a river. It flows. Currently it flows toward the boulangerie. Come, we follow the river.", result: 'bye' },
       { id: 'gLent3', who: 'gerard', text: "A croissant! With YOUR twenty euros! I'll buy a croissant and name it after you. Jean-Michel the Croissant. Golden. Flaky. A bit smug.", result: 'bye' },
+      { id: 'gZoe', who: 'gerard', text: (x) => rel(x, 'zoe') > 20
+          ? "Zoé! You said Zoé! Neveu, she's the one. She CUT YOU OFF. That is how your aunt and I met: she cut me off at the Bastille in 1979 and I followed her for eleven years. Bring her to the boulangerie!"
+          : "Zoé Benali! I said don't. She'll eat you. ...But neveu, she CUT YOU OFF. Do you know who else cut me off? Your aunt. Rue de la Roquette, 1979. Married in '81. She's the one, I can feel it in my inner tubes.",
+        choices: [
+          { text: "She's a rival, Tonton. That's all.", next: 'gZoe1', rel: 1 },
+          { text: "...You really think so?", next: 'gZoe2', rel: 4, set: { gerard_shipper: true } },
+        ] },
+      { id: 'gZoe1', who: 'gerard', text: "A rival! Ha! Your aunt was my rival for nine months. Then she was my wife for thirty years. Then my rival again, at Scrabble. Rivals is step one, neveu. I have a chart.", result: 'bye' },
+      { id: 'gZoe2', who: 'gerard', text: "Do I THINK so? I have already named the children. Don't tell her. Tell her a bit. Tell her the croissants here are very good, which is a lie, and that your uncle is a lovely man, which is true.", result: 'bye' },
       { id: 'gLent4', who: 'gerard', text: "Ha! HA! Oh, neveu. My little derailleur. You make jokes now. Belgium was good for you.", result: 'bye' },
 
       // --- after Disruption: the Bicycle Prohibition Act
@@ -91,7 +113,18 @@ const gerard: NpcDef = {
       { id: 'g6b', who: 'gerard', text: "Never say that word in this shop. The last man who said 'synergy' in here left with a pump in a place pumps are not designed for. Figuratively. Mostly.", result: 'bye' },
       { id: 'g6c', who: 'gerard', text: "Neveu, the Republic is in danger and you talk about twenty euros? ...Twenty-three now, with the interest I am paying you in spirit.", result: 'bye' },
 
-      { id: 'g9', who: 'gerard', text: "Critical Mass, neveu! Ten thousand bicycles past my shop! I sold eleven bells and a pump! It is my best day since the Mitterrand years!",
+      { id: 'g8', who: 'gerard', text: "Neveu. Sit. No, sit, sit. I don't want anything. I made a coffee. It's for you. That's all. Your aunt left once, you know, for three days, in 1984. She came back with a melon and an apology. Some people need to ride away to find the way back.",
+        choices: [
+          { text: "C'est la vie, Tonton.", next: 'g8a' },
+          { text: "She took the Vélib' to PAX.", next: 'g8b', rel: 3 },
+          { text: "Thank you. For not asking.", next: 'g8c', rel: 8, set: { gerard_tender: true } },
+        ] },
+      { id: 'g8a', who: 'gerard', text: "C'est la vie, c'est la vie. You said that when they banned you, too. And then you didn't eat for a week. Drink the coffee, my little derailleur. Then we see.", result: 'bye' },
+      { id: 'g8b', who: 'gerard', text: "Then she had a reason, neveu. Nobody cuts off Jean-Michel Pédale on a corner for no reason. Find the reason. I'll keep the coffee warm. I'll keep it warm all week.", result: 'bye' },
+      { id: 'g8c', who: 'gerard', text: "For once in my life, neveu, I want nothing. Not even the twenty euros. ...Don't get used to it. But tonight, nothing. Just you and the bad coffee.", result: 'bye' },
+
+      { id: 'g9', who: 'gerard', text: (x) => "Critical Mass, neveu! Ten thousand bicycles past my shop! I sold eleven bells and a pump! It is my best day since the Mitterrand years!" +
+          (rel(x, 'zoe') > 0 ? " And YOU and HER, at the front, side by side! I cried. I told the whole street: that's my nephew and his rival. His RIVAL. Wink." : ""),
         choices: [
           { text: "Proud of you, Tonton.", next: 'g9a', rel: 5 },
           { text: "Eleven bells. So you can pay me back?", next: 'g9b', if: (x) => flag(x, 'gerard_lent_money') && !flag(x, 'gerard_forgiven') },
@@ -106,8 +139,10 @@ const gerard: NpcDef = {
         choices: [
           { text: "C'est la vie, Tonton. A good one, for once.", next: 'g10a', rel: 4 },
           { text: "Let's go to the boulangerie.", next: 'g10b', rel: 10, set: { gerard_boulangerie: true } },
+          { text: "Zoé's coming too.", next: 'g10c', rel: 6, if: (x) => rel(x, 'zoe') > 0 },
         ] },
       { id: 'g10a', who: 'gerard', text: "For once! Ha! Now, this victory... it calls for twenty euros. I'll pay you back. A Thursday.", result: 'bye' },
+      { id: 'g10c', who: 'gerard', text: "ZOÉ is coming? To MY boulangerie? I'll wear the good apron! The one without the hole! Neveu, I said it the first day: she cut you off. That's love. I have been right ONE time in my life and it is THIS time.", result: 'boulangerie' },
       { id: 'g10b', who: 'gerard', text: "YOU asked ME? To the BOULANGERIE? Neveu, this is the best day of my life. Hold my apron. No. Hold my apron. I'm crying into it.", result: 'boulangerie' },
     ])
   },
@@ -126,6 +161,9 @@ const gerard: NpcDef = {
     "the bank called. I told them you are my financial advisor. if they phone, be confident",
     "neveu do you know how to fix a roof with inner tubes. asking for the roof",
     "I love you my little derailleur. also can you pick up milk",
+    "saw you with the courier girl. ZOÉ. she cut you off AGAIN. neveu that's twice. that's a sign. that's two signs",
+    "bring Zoé to the boulangerie. I will pretend I didn't invite her. I'm very subtle",
+    "your aunt would have LOVED her. she'd have hated you a bit for being slow. like I do. lovingly",
   ],
   phoneLines: [
     "Neveu! You called! Let's go to the boulangerie! The one with the angry lady. She loves me secretly.",
@@ -153,6 +191,7 @@ const brigitte: NpcDef = {
   hub(s) {
     const st = storyStage(s)
     const start = st < 3 ? 'b0' : st >= 10 ? 'b10' : st >= 8 ? 'b8' : s.stats.missionsFailed > 3 ? 'bFail' : 'b3'
+    const zr = rel(s, 'zoe')
     return tree(start, [
       { id: 'b0', who: 'brigitte', text: "Monsieur Pédale. You may enter. Wipe your tyres. In this shop, some men age like Comté. Others like milk. We shall see which you are.",
         choices: [
@@ -170,7 +209,17 @@ const brigitte: NpcDef = {
           { text: "I'd like a raise.", next: 'b3raise' },
           { text: "Do you have anything for me, Madame?", next: 'b3job', rel: 2 },
           { text: "Can I taste the Comté?", next: 'b3taste', rel: 1 },
+          { text: "Madame... about Mademoiselle Benali.", next: 'b3zoe' },
         ] },
+      { id: 'b3zoe', who: 'brigitte', text: () => zr > 30
+          ? "Ah. You have the look of a man who has left his Camembert in the sun and is surprised it has opened. Love, Monsieur Pédale, like Roquefort, needs a cave and patience. You have neither. Acquire them."
+          : "La Fourche. A Crottin de Chavignol: small, hard, aged far too quickly by circumstance. One does not bite such a cheese, Monsieur Pédale. One waits until it decides you are worth softening for.",
+        choices: [
+          { text: "And if she never softens?", next: 'b3zoe1', rel: 2 },
+          { text: "I'm not in love, Madame.", next: 'b3zoe2' },
+        ] },
+      { id: 'b3zoe1', who: 'brigitte', text: "Then you will have stood beside a very fine cheese for a very long time. There are worse lives. I have had several of them.", result: 'bye' },
+      { id: 'b3zoe2', who: 'brigitte', text: "Of course not. And the Munster in my window is not a smell, it is a 'presence'. Run along, Monsieur Pédale. You are ripening in front of me. It is indecent.", result: 'bye' },
       { id: 'b3raise', who: 'brigitte', text: "A raise. How bold. Do you know what happens to a cheese that asks to be moved to a warmer shelf, Monsieur Pédale? It runs. Briefly. Then it is thrown away.",
         choices: [
           { text: "...Understood. No raise.", next: 'b3ok', rel: 2 },
@@ -189,19 +238,22 @@ const brigitte: NpcDef = {
       { id: 'bFail1', who: 'brigitte', text: "Do. I would hate to have to… melt you down for fondue. Figuratively. I am a businesswoman, not a savage.", result: 'bye' },
       { id: 'bFail2', who: 'brigitte', text: "To those raised in barns, yes. Leave. Gently. Like a soufflé that knows it is being watched.", result: 'bye' },
 
-      { id: 'b8', who: 'brigitte', text: (x) => /gold/i.test(x.bike)
-          ? "You came here ON the Golden Vélib'? In daylight? Monsieur Pédale, that is like walking into a gendarmerie wearing a Reblochon as a hat."
-          : "The Golden Vélib'. Fifty years I wanted it. Now it sits in my cellar between the Beaufort and the Salers. I have never been happier. I almost smiled. Don't tell anyone.",
+      { id: 'b8', who: 'brigitte', text: (x) => done(x, 9)
+          ? "So. The girl came back, and the Golden Vélib' did not. I have decided to be philosophical. A cheese one cannot have is the only one that never disappoints."
+          : "The Golden Vélib'. Fifty years I wanted it. It was in my hands for nine minutes, then in hers, then in that boy's garage with the ring light. A girl does not ride off with the gold to PAX for the pleasure of his company, Monsieur Pédale. Something in her is owed, or owing. I smell it, but I cannot name the cheese.",
         choices: [
-          { text: "You're welcome, Madame.", next: 'b8a', rel: 4 },
-          { text: "My cut, please.", next: 'b8b', money: 100, set: { brigitte_paid_heist: true }, if: (x) => !flag(x, 'brigitte_paid_heist') },
-          { text: "Josette did most of it, honestly.", next: 'b8c', rel: 2 },
+          { text: "Owing what? To whom?", next: 'b8a', rel: 2, if: (x) => !done(x, 9) },
+          { text: "I'm sorry, Madame. The job failed.", next: 'b8b', rel: 3 },
+          { text: "Was she worth it? Partnering us?", next: 'b8c', rel: 2 },
         ] },
-      { id: 'b8a', who: 'brigitte', text: "I am not in the habit of saying thank you. It ruins the rind. But you may consider yourself… ripening nicely.", result: 'bye' },
-      { id: 'b8b', who: 'brigitte', text: "One hundred euros. Count it. Then never mention it, or you will learn how a Cantal feels when the wire goes through it.", result: 'paid' },
-      { id: 'b8c', who: 'brigitte', text: "Josette. Yes. In 1968 she stole my bicycle, my fiancé's bicycle and the bicycle of the gendarme who came to ask about it. I have respected her ever since. Like a very old Mimolette.", result: 'bye' },
+      { id: 'b8a', who: 'brigitte', text: "A Brie that hides its rind is hiding a crack. I do not ask a cheese its secrets; I wait for it to tell me. Go to Belleville, Monsieur Pédale. And do not arrive like a Gorgonzola, all blue and dripping. Arrive like a Comté: firm, and patient, and there.", result: 'bye' },
+      { id: 'b8b', who: 'brigitte', text: "The job did not fail. The job changed shelf. I shall put it on PAX's account, and PAX's account, Monsieur Pédale, is about to be... grated.", result: 'bye' },
+      { id: 'b8c', who: 'brigitte', text: () => zr > 20
+          ? "I hired two to see who was worth keeping. I kept both. I rarely err on a pairing. Époisses and a Chablis; you and La Fourche. Both a little aggressive. Both better together."
+          : "Ask me again when you have both stopped sulking. Sulking curdles the milk, and I can smell the milk from here.", result: 'bye' },
 
-      { id: 'b10', who: 'brigitte', text: "Bicycles saved. Scooters humiliated. The Vélib' market is… back in season. You did well, Monsieur Pédale. You aged like Comté after all.",
+      { id: 'b10', who: 'brigitte', text: () => "Bicycles saved. Scooters humiliated. The Vélib' market is… back in season. You did well, Monsieur Pédale. You aged like Comté after all." +
+          (zr > 30 ? " And you found your cave. Bring Mademoiselle Benali to the shop. I have a Brillat-Savarin for two. It is the only cheese I sell in pairs." : ""),
         choices: [
           { text: "Was that a compliment?", next: 'b10a', rel: 3 },
           { text: "Thirty-six months?", next: 'b10b', rel: 5 },
@@ -223,6 +275,8 @@ const brigitte: NpcDef = {
     "The shop is closed Mondays. The business is not.",
     "I have a Saint-Nectaire older than your career. It has also been banned from the Tour.",
     "Fresh Vélib's in from Montparnasse. Firm, young, slightly unlocked.",
+    "Mademoiselle Benali asked if you had phoned. I told her you are a Beaufort: slow to speak, worth the wait. Do not prove me wrong.",
+    "A word on love, Monsieur Pédale: never refrigerate it. It goes chalky and tastes of regret.",
   ],
   phoneLines: [
     "Monsieur Pédale. I have nothing for you. Silence is a cheese too. Enjoy it.",
@@ -286,7 +340,15 @@ const lenteur: NpcDef = {
           { text: "Any more 'favours', Inspecteur?", next: 'l4fav' },
           { text: "Read me a poem.", next: 'l4poem', rel: 4 },
           { text: "You're corrupt, you know.", next: 'l4cor', rel: -3 },
+          { text: "Why did you really arrest Zoé?", next: 'l4zoe' },
         ] },
+      { id: 'l4zoe', who: 'lenteur', text: "Mademoiselle Benali. Her file is THIS thick. *holds hands apart like a man describing a fish.* Red lights, pavements, a fountain. 'She rides like the wind, and she rides like a sin / and she never once rang, not a ding, not a din.' It's my best work. It's eleven volumes.",
+        choices: [
+          { text: "Can I read it?", next: 'l4zoe1', rel: 2 },
+          { text: "You've got a crush on her file.", next: 'l4zoe2', rel: -2 },
+        ] },
+      { id: 'l4zoe1', who: 'lenteur', text: "Volume four only. It is mostly sketches of her bell. She has no bell. They are sketches of where a bell would be. It is very moving.", result: 'bye' },
+      { id: 'l4zoe2', who: 'lenteur', text: "I have a crush on ORDER, Pédale. And she is the opposite of order. That is why the file is so thick. Some men write diaries. I write citations.", result: 'bye' },
       { id: 'l4fav', who: 'lenteur', text: "Always. Cars park in the bike lanes and I am too dignified to approach them. You ring. I watch. The State is grateful. The State is me.", result: 'bye' },
       { id: 'l4poem', who: 'lenteur', text: "'Oh lane of the bicycle, painted so green / why is a van always parked in between? / I fine not the van, for the van is too large / I fine the small cyclist. I'm in charge.' ...I weep every time.", result: 'bye' },
       { id: 'l4cor', who: 'lenteur', text: "Corrupt is a strong word. I prefer 'flexible in rhyme and in law'. Like the great poets. Who were also, often, fined.", result: 'bye' },
@@ -295,11 +357,14 @@ const lenteur: NpcDef = {
         choices: [
           { text: "Help us stop the Prohibition Act.", next: 'l6a', rel: 3, set: { lenteur_doubts: true } },
           { text: "Enjoy the karaoke, Inspecteur.", next: 'l6b', rel: -1 },
+          { text: "Zoé finally bought a bell. Matches mine.", next: 'l6bells', if: (x) => x.items.includes('bell') && rel(x, 'zoe') > 20 },
         ] },
+      { id: 'l6bells', who: 'lenteur', text: "Matching bells. You and her. Ding, and then, a little later, ding. Do you know how long I have waited for someone to ding back, Pédale? 'Two bells on two bikes on the Pont des Arts / and one lonely bell in the Brigade's heart.' ...Leave me. I am filing a complaint against myself for envy.", result: 'bye' },
       { id: 'l6a', who: 'lenteur', text: "Officially: no. Unofficially: if there were no more bicycles, whom would I fine? I would have to fine… scooters. They have no bells either. It would be anarchy squared.", result: 'bye' },
       { id: 'l6b', who: 'lenteur', text: "I sang 'Ne me quitte pas' to a Segway. It left anyway. On its own. Sixty metres. Then fell over. Like my career.", result: 'bye' },
 
-      { id: 'l10', who: 'lenteur', text: "The act is dead. The bicycle lives. And I, Hugo Lenteur, have been promoted, for 'leadership during the crisis'. I was hiding in a bin. A leaderly bin.",
+      { id: 'l10', who: 'lenteur', text: (x) => "The act is dead. The bicycle lives. And I, Hugo Lenteur, have been promoted, for 'leadership during the crisis'. I was hiding in a bin. A leaderly bin." +
+          (rel(x, 'zoe') > 20 ? " Also, I have closed Mademoiselle Benali's file. I have opened a new one. It is called 'Pédale & Benali'. It is already this thick." : ""),
         choices: [
           { text: "Congratulations, Inspecteur.", next: 'l10a', rel: 4 },
           { text: "One last poem?", next: 'l10b', rel: 6 },
@@ -336,19 +401,24 @@ const lenteur: NpcDef = {
 
 const zoe: NpcDef = {
   id: 'zoe',
-  name: 'Zoé "La Fourche"',
-  role: 'delivery courier, rival',
+  name: 'Zoé "La Fourche" Benali',
+  role: 'courier, fastest rider in Paris',
   colour: '#2fb39a',
-  emoji: '🛵',
-  voice: "deadpan gen z. all lowercase, no exclamation marks, ever. roasts jm's age ('ok boomer-on-a-bike'), his " +
-    "lycra and his 'tour de france lore'. secretly the best rider in paris and secretly fond of him; shows it by " +
-    "insulting him slightly less.",
+  emoji: '🚴‍♀️',
+  voice: "deadpan. all lowercase, no exclamation marks, ever. roasts jm's age ('ok boomer-on-a-bike'), his lycra and " +
+    "his 'tour de france lore'. trusts no one, fixes everything alone, keeps a playlist called 'do not open'. " +
+    "sincere only when it costs her something, and then very briefly, and then she changes the subject to food.",
   home: 'zoeSpot',
   hub(s) {
     const st = storyStage(s)
-    const start = st < 5 ? 'z0' : st >= 10 ? 'z10' : st >= 9 ? 'z9' : s.flags.zoe_race_won === false ? 'z5lost' : 'z5'
+    const r = rel(s, 'zoe')
+    const start = st < 2 ? 'z0' : st === 2 ? 'z2' : st === 3 ? 'z3' : st === 4 ? 'z4' : st === 5 ? (s.flags.zoe_race_won === false ? 'z5lost' : 'z5')
+      : st <= 7 ? 'z6' : st === 8 ? 'z8' : st === 9 ? 'z9' : 'z10'
     return tree(start, [
-      { id: 'z0', who: 'zoe', text: "oh no. it's the guy from the tour de france. the one who got banned for being smug on a hill. iconic. in a bad way.",
+      // --- ACT I: rivals
+      { id: 'z0', who: 'zoe', text: (x) => done(x, 1)
+          ? "oh no. it's the guy i cut off on the corner. you brake like you're apologising to the road. iconic. in a bad way."
+          : "oh no. it's the guy from the tour de france. the one who got banned for being smug on a hill. iconic. in a bad way.",
         choices: [
           { text: "It was a descent, actually.", next: 'z0a', rel: 1 },
           { text: "And you are?", next: 'z0b' },
@@ -358,63 +428,148 @@ const zoe: NpcDef = {
       { id: 'z0b', who: 'zoe', text: "zoé. people call me la fourche. because i stick it in you on the corners. that's a cycling thing, not a threat. ok it's a bit of a threat.", result: 'bye' },
       { id: 'z0c', who: 'zoe', text: "sure. sign it 'from a man whose knees are older than tiktok'.", result: 'bye' },
 
-      { id: 'z5', who: 'zoe', text: (x) => "you beat me. i'm processing it. like a deep fryer. " + (x.stats.metres > 50000 ? "you've ridden like " + Math.round(x.stats.metres / 1000) + " km. touch grass. on a bike." : "anyway. respect, i guess. ew."),
+      { id: 'z2', who: 'zoe', text: (x) => flag(x, 'jm_kept_her_bike')
+          ? "so. you're still on my bike. the loan has interest. the interest is i get to be rude to you forever. we're at day " + (2 + x.stats.bikesStolen % 9) + ". compounding."
+          : "you stole my bike. then you gave it back. then you looked at me like a sad golden retriever. pick a genre.",
+        choices: [
+          { text: "Your bike rides beautifully. Like it's been loved.", next: 'z2a', rel: 4 },
+          { text: "Your seat was set for a hobbit.", next: 'z2b', rel: -1 },
+          { text: "Josette says she knew your mother.", next: 'z2c', rel: 2 },
+        ] },
+      { id: 'z2a', who: 'zoe', text: "my mum built that wheel. don't make it a moment. it's a wheel.", result: 'bye' },
+      { id: 'z2b', who: 'zoe', text: "it's set for a person who doesn't sit like a deckchair. look it up.", result: 'bye' },
+      { id: 'z2c', who: 'zoe', text: "everybody in belleville knew my mother. she fixed half of them. the bikes, i mean. also some of the people. anyway. bye.", result: 'bye' },
+
+      // --- reluctant partners
+      { id: 'z3', who: 'zoe', text: (x) => flag(x, 'zoe_bench_sincere')
+          ? "partners. brigitte says. i don't do partners. i did talk to you on a bench for like twenty minutes though. nobody saw that. right."
+          : "partners. brigitte says. i don't do partners. i do pad thai, and corners, and being alone in a calm and healthy way.",
+        choices: [
+          { text: "Fifty-fifty. I do the charm, you do the speed.", next: 'z3a', rel: 3 },
+          { text: "You can ride in my slipstream if you get tired.", next: 'z3b', rel: -2 },
+          { text: "C'est la vie.", next: 'z3c' },
+          { text: "I liked the bench.", next: 'z3d', rel: 6, if: (x) => flag(x, 'zoe_bench_sincere') },
+        ] },
+      { id: 'z3a', who: 'zoe', text: "you do the charm. lol. ok. 70/30 and you carry the époisses. it smells like your shoes.", result: 'bye' },
+      { id: 'z3b', who: 'zoe', text: "your slipstream is a museum. i'd have to buy a ticket.", result: 'bye' },
+      { id: 'z3c', who: 'zoe', text: "you say that like a shrug with a passport. what does it even mean. don't answer. it means 'i'm scared of feelings, but in french'.", result: 'bye' },
+      { id: 'z3d', who: 'zoe', text: "...yeah. the bench was ok. the bench was a good bench. i'm not discussing the bench further. it's a private bench.", set: { zoe_hub_bench_twice: true }, result: 'bye' },
+
+      { id: 'z4', who: 'zoe', text: "for the record i wasn't waiting for you outside the commissariat. i was standing there for an hour because the light was nice. it's a lifestyle.",
+        choices: [
+          { text: "You were worried.", next: 'z4a', rel: 3 },
+          { text: "Lenteur says your file is 'this thick'.", next: 'z4b', rel: 1 },
+          { text: "I'd ring a thousand bells for you.", next: 'z4c', rel: 5 },
+        ] },
+      { id: 'z4a', who: 'zoe', text: "i was worried you'd be bad at it and i'd have to break out myself. which i was about to. with a spoon. ...thanks. for the bells. whatever.", result: 'bye' },
+      { id: 'z4b', who: 'zoe', text: "it's thick because he writes in rhyme. 'she rode through a red / and i wish i was dead'. that's a whole page. it's about him.", result: 'bye' },
+      { id: 'z4c', who: 'zoe', text: "that's the most boomer thing anyone has ever said to me. ...say it again. no. don't. i heard it.", result: 'bye' },
+
+      // --- something more
+      { id: 'z5', who: 'zoe', text: (x) => (r > 30
+          ? "you beat me. i'm processing it. also the quay thing. the night ride. i'm processing that slower. "
+          : "you beat me. i'm processing it. like a deep fryer. ") +
+          (x.stats.metres > 50000 ? "you've ridden like " + Math.round(x.stats.metres / 1000) + " km. touch grass. on a bike." : "anyway. respect, i guess. ew."),
         choices: [
           { text: "I'm just built different.", next: 'z5a', rel: -1 },
           { text: "You were fast. Really.", next: 'z5b', rel: 5 },
-          { text: "Rematch?", next: 'z5c', rel: 2 },
+          { text: "Ride the quays with me again tonight?", next: 'z5c', rel: 4, set: { zoe_hub_quays_again: true } },
         ] },
       { id: 'z5a', who: 'zoe', text: "you're built in 1990. there's a difference.", result: 'bye' },
       { id: 'z5b', who: 'zoe', text: "...ok that was weirdly nice. stop. i don't have the emotional bandwidth, i have nine pad thais on the back.", result: 'bye' },
-      { id: 'z5c', who: 'zoe', text: "obviously. but my rating drops if the food goes cold. i'm a 4.97, i'm not throwing that away for a man in lycra.", result: 'bye' },
+      { id: 'z5c', who: 'zoe', text: "maybe. if you don't explain the 1998 tour. and if you ride on my left. it's my good side. i don't have a bad side. it's just my good side.", result: 'bye' },
 
-      { id: 'z5lost', who: 'zoe', text: "so. i won. you looked like a dad chasing a bus. no shade. ok some shade. quite a lot of shade actually.",
+      { id: 'z5lost', who: 'zoe', text: (x) => "so. i won. you looked like a dad chasing a bus. " +
+          (rel(x, 'zoe') > 30 ? "a cute dad. chasing a cute bus. forget i said that. the wind said it." : "no shade. ok some shade. quite a lot of shade actually."),
         choices: [
           { text: "I let you win.", next: 'z5l1', rel: -2 },
           { text: "You're the best rider in Paris.", next: 'z5l2', rel: 6 },
+          { text: "The night ride, though.", next: 'z5l3', rel: 4 },
         ] },
       { id: 'z5l1', who: 'zoe', text: "you let me win like the eiffel tower lets you climb it. slowly and with a lot of wheezing.", result: 'bye' },
       { id: 'z5l2', who: 'zoe', text: "i know. but it's nice to hear it from a historical figure.", result: 'bye' },
+      { id: 'z5l3', who: 'zoe', text: "the night ride was fine. the river was fine. you were... adjacent to fine. stop smiling with your calves.", result: 'bye' },
 
-      { id: 'z9', who: 'zoe', text: "critical mass was kind of a vibe ngl. ten thousand bikes. i delivered a burger to someone in the middle of it. 5 stars. they cried.",
+      // --- ACT II: warm, evasive (the PAX secret)
+      { id: 'z6', who: 'zoe', text: (x) => (rel(x, 'zoe') > 30 ? "hey. you. i saved you a spring roll. it's cold. that's how you know it's love. joke. " : "hey. ") +
+          "sorry i missed your call. i was. busy. with a thing. a normal thing. ask me about anything else.",
+        choices: [
+          { text: "What thing?", next: 'z6what', rel: -2 },
+          { text: "Anything else, then. How's the shop?", next: 'z6shop', rel: 2 },
+          { text: "You know you can tell me. Whatever it is.", next: 'z6tell', rel: 4 },
+          { text: "I saw your name on PAX's payroll.", next: 'z6pax', rel: -4, set: { jm_confronted_zoe: true }, if: (x) => done(x, 7) && !flag(x, 'jm_confronted_zoe') },
+        ] },
+      { id: 'z6what', who: 'zoe', text: "a thing with a lowercase t. a little t. nothing. ok? there's a cop on oberkampf. i'm going. not because of the question. because of the cop.", result: 'bye' },
+      { id: 'z6shop', who: 'zoe', text: "the shop's fine. mum's fine. everything's fine. the scooters are fine. i'm fine. that's five fines. like a lenteur ticket. ...it's not fine. but it's mine. i've got it.", result: 'bye' },
+      { id: 'z6tell', who: 'zoe', text: "...i know. that's the problem. go home, jm. ride safe. that's not a roast. i don't have one today. weird day.", result: 'bye' },
+      { id: 'z6pax', who: 'zoe', text: "you went through his papers. wow. ok. it's not what it looks like. it's worse and also more boring. i can't. not yet. please don't look at me like a golden retriever.", result: 'bye' },
+
+      // --- the heartbreak: she isn't here
+      { id: 'z8', who: 'narrator', text: (x) => "Her spot by the canal is empty. Under a bollard, a delivery receipt, folded once. In biro, lowercase: " +
+          "'gone. sorry.' " + (rel(x, 'zoe') > 30 ? "Underneath, crossed out so hard it tore: 'you were the good kind of slow.'" : "Nothing else. Not even a roast."),
+        choices: [
+          { text: "C'est la vie.", next: 'z8a' },
+          { text: "(Keep the note.)", next: 'z8b', set: { jm_kept_note: true } },
+        ] },
+      { id: 'z8a', who: 'jm', text: "...C'est la vie. (It has never sounded less like armour.)", result: 'bye' },
+      { id: 'z8b', who: 'narrator', text: "You fold it into the pocket where the Tour medal used to go. It weighs more.", result: 'bye' },
+
+      // --- ACT III: together
+      { id: 'z9', who: 'zoe', text: (x) => flag(x, 'jm_forgave_now')
+          ? "you forgave me in like four seconds. that's insane. i had a whole speech. it had slides. ...critical mass was kind of a vibe ngl."
+          : flag(x, 'jm_made_her_earn_it')
+            ? "still earning it. i fixed your brakes. and your gears. and your saddle, it was set for a deckchair. that's three. how many is it. don't say a number."
+            : "critical mass was kind of a vibe ngl. ten thousand bikes. and you at the front. looking smug. on purpose this time.",
         choices: [
           { text: "Admit it. You like me.", next: 'z9a', rel: 3 },
-          { text: "Did you share the tip?", next: 'z9b', money: 8 },
+          { text: "You came back. That's what counts.", next: 'z9b', rel: 6 },
+          { text: "Next time, tell me. Before the gold bike.", next: 'z9c', rel: 2 },
         ] },
-      { id: 'z9a', who: 'zoe', text: "i tolerate you at like a 6 out of 10. which for me is basically a wedding.", result: 'bye' },
-      { id: 'z9b', who: 'zoe', text: "here. eight euros. don't tell anyone, i have a reputation for being dead inside.", result: 'tip' },
+      { id: 'z9a', who: 'zoe', text: (x) => rel(x, 'zoe') > 40
+          ? "i like you at like a 9 out of 10. which for me is basically a wedding. kevin's going to be unbearable."
+          : "i tolerate you at like a 6 out of 10. which for me is basically a wedding.", result: 'bye' },
+      { id: 'z9b', who: 'zoe', text: "i didn't come back. i rode in a big circle very fast and you happened to be at the end of it. ...yeah. ok. i came back.", result: 'bye' },
+      { id: 'z9c', who: 'zoe', text: "deal. no more secrets. except the playlist. the playlist stays closed. it's called 'do not open' for legal reasons.", result: 'bye' },
 
       { id: 'z10', who: 'zoe', text: (x) => "pax is finished. his scooters are in the seine. the fish are subscribed now. " +
-          (rel(x, 'zoe') > 30 ? "you're ok, jm. like, actually. don't make it weird." : "you're… fine. you're a fine man. a fine old man."),
+          (rel(x, 'zoe') > 40 ? "and the shop has a new sign. 'benali & pédale'. i let you have the ampersand. it's the best letter." :
+            rel(x, 'zoe') < -10 ? "you're still annoying. i'm still faster. we're still here. apparently that's a relationship." :
+              "you're ok, jm. like, actually. don't make it weird."),
         choices: [
-          { text: "Team up? Courier and thief?", next: 'z10a', rel: 5, set: { zoe_partner: true } },
+          { text: "Ride with me tomorrow?", next: 'z10a', rel: 5, set: { zoe_partner: true } },
           { text: "Call me boomer one more time.", next: 'z10b' },
+          { text: "C'est la vie.", next: 'z10c', rel: 3 },
         ] },
-      { id: 'z10a', who: 'zoe', text: "50/50. and you don't explain the 1998 tour to me ever again. that's the deal.", result: 'partner' },
-      { id: 'z10b', who: 'zoe', text: "boomer. ok boomer-on-a-bike. ok legacy rider. ok retro-pedaller. i have more. i have so many more.", result: 'bye' },
+      { id: 'z10a', who: 'zoe', text: "tomorrow and the day after. 50/50. and you never explain the 1998 tour to me again. ...ok you can explain it once. on the tandem. i'll pretend to sleep.", result: 'partner' },
+      { id: 'z10b', who: 'zoe', text: "boomer. ok boomer-on-a-bike. ok legacy rider. ok my legacy rider. that one slipped out. i have more. i have so many more.", result: 'bye' },
+      { id: 'z10c', who: 'zoe', text: "you used to say that like a door closing. now it sounds like a door left open. disgusting. come here.", result: 'bye' },
     ])
   },
+  // a romance in miniature (sent at random, but written in order)
   texts: [
     "ok boomer-on-a-bike",
     "saw you on the quai. your form is very 'museum exhibit'",
-    "u up? jk i don't care. there's a cop on rue oberkampf. you're welcome",
-    "your bike is beige. like your personality. like the 1990s",
-    "pax's scooters are blocking the canal again. i'm keying their apps. emotionally",
-    "do you stretch or do you just creak",
-    "delivered a pizza to a guy who had a poster of you. he was 60. that's your demographic",
     "fastest route to bastille is not the one you took. it's never the one you took",
-    "lol you got busted. classic",
+    "do you stretch or do you just creak",
+    "there's a cop on rue oberkampf. you're welcome. this is not friendship",
+    "lol you got busted. classic. ...you ok though",
+    "pax's scooters are blocking the canal again. i'm keying their apps. emotionally",
     "ngl you rode well today. deleting this in 5 seconds",
-    "if you die on the périphérique can i have your gloves",
-    "brb doing 40 in a 30 with a poke bowl",
+    "saved you a spring roll. it's cold. eat it anyway",
+    "u up. not in a weird way. ok maybe in a weird way",
+    "the quays at night are better with you on my left. that's a cycling observation",
+    "added a song to the playlist. no you can't see it",
+    "missed your call. sorry. i'll explain. not today",
+    "if you die on the périphérique i'm keeping your gloves. and also i'd be sad. mostly about the gloves",
+    "goodnight jm. ride safe. that's all. that's the whole text",
   ],
   phoneLines: [
     "why are you calling. who calls. are you ok. are you 104",
     "i'm mid-delivery. this is a voicemail. it's me pretending to be a voicemail. beep.",
-    "if this is about the race, no. if this is about pad thai, also no.",
-    "you're on speaker. the customer says hi. she says you look old in your profile pic.",
-    "text me like a normal person. or don't. honestly don't.",
-    "zoé's not here. this is her bike. the bike says 'ok boomer'.",
+    "if this is about the race, no. if this is about pad thai, also no. if it's about you... maybe. talk fast.",
+    "you're on speaker. the customer says hi. she says you look old in your profile pic. i said he's not old, he's vintage. ...don't.",
+    "text me like a normal person. or don't. ok do.",
+    "zoé's not here. this is her bike. the bike says 'ok boomer'. the bike also says come by the canal later.",
   ],
 }
 
@@ -432,7 +587,7 @@ const pax: NpcDef = {
   home: 'paxHQ',
   hub(s) {
     const st = storyStage(s)
-    const start = st < 6 ? 'p0' : st >= 10 ? 'p10' : flag(s, 'pax_pitched') ? 'p6b' : 'p6'
+    const start = st < 6 ? 'p0' : st >= 10 ? 'p10' : st >= 8 ? 'p8' : flag(s, 'pax_pitched') ? 'p6b' : 'p6'
     return tree(start, [
       { id: 'p0', who: 'pax', text: "JM. Can I call you JM? I'm going to call you JM. Close your eyes. Imagine a city. ...Now imagine it with no friction. That city? Is a subscription. Let that sink in.",
         choices: [
@@ -449,7 +604,9 @@ const pax: NpcDef = {
           { text: "You're banning bicycles. In PARIS.", next: 'p6a', rel: -3, set: { pax_pitched: true } },
           { text: "What's in it for me?", next: 'p6b0', set: { pax_pitched: true } },
           { text: "Do the scooters have bells?", next: 'p6c', set: { pax_pitched: true } },
+          { text: "Stay away from Zoé.", next: 'p6z', rel: -3, set: { pax_pitched: true } },
         ] },
+      { id: 'p6z', who: 'pax', text: "Zoé? JM, Zoé is a 10x rider. Fastest in Paris, 4.97 rating, zero churn. You're a 0.5x. Respectfully. I'm offering her a platform. You're offering her... knee braces. Let the market decide. The market is me.", result: 'bye' },
       { id: 'p6a', who: 'pax', text: "I'm not banning. I'm sunsetting. Big difference. One is cruel. The other has a gradient on the logo.", result: 'bye' },
       { id: 'p6b0', who: 'pax', text: "Equity. Well, 'equity'. Air quotes are load-bearing. A lifetime Trottinette Platinum pass. 12% off Thursdays. And the honour of being on the right side of disruption.",
         choices: [
@@ -465,10 +622,22 @@ const pax: NpcDef = {
           { text: "I'm going to stop you, PAX.", next: 'p6b1', rel: -4, set: { pax_warned: true } },
           { text: "Fourteen minutes is up. Bye.", next: 'p6b2' },
           { text: "Do you ever... go outside?", next: 'p6b3' },
+          { text: "What does Zoé owe you?", next: 'p6bz', rel: -2 },
         ] },
+      { id: 'p6bz', who: 'pax', text: "Owe is such a legacy word. Zoé and I have an 'aligned incentive structure'. It's private, JM. Like her playlist. Which I've seen. It's mostly about a man with old knees. Not me. My knees are on a subscription.", result: 'bye' },
       { id: 'p6b1', who: 'pax', text: "Love that. Conflict is just collaboration that hasn't been monetised. See you at the Hôtel de Ville. I'll be the one with the pen. And a ring light.", result: 'bye' },
       { id: 'p6b2', who: 'pax', text: "Respect for the timebox. I've been timeboxing since I was six. My mother scheduled hugs. Quarterly. It made me who I am.", result: 'bye' },
       { id: 'p6b3', who: 'pax', text: "Outside is just a UI we haven't designed yet. I go 'outside' every morning. In VR. It's a beach. No bicycles. Peaceful.", result: 'bye' },
+
+      { id: 'p8', who: 'pax', text: (x) => done(x, 9)
+          ? "JM. So she came back to you. Fascinating. A 10x rider choosing a 0.5x. Statistically it's an outlier. Emotionally it's... no, I don't have that module. Hôtel de Ville. Bring your tandem. I'll bring a fleet."
+          : "JM! Heads up: Zoé delivered. Like I said: 10x. She brought me the Golden Vélib', I cleared a little line on a spreadsheet. Everyone wins. Except you. You're a learning.",
+        choices: [
+          { text: "You'll lose her, PAX. You never had her.", next: 'p8a', rel: -3 },
+          { text: "C'est la vie.", next: 'p8b' },
+        ] },
+      { id: 'p8a', who: 'pax', text: "I don't 'have' people, JM. I onboard them. And she's churning. I know. I've got a dashboard for it. The line is pointing at you. I hate that line.", result: 'bye' },
+      { id: 'p8b', who: 'pax', text: "'C'est la vie.' Love that. Legacy wisdom. I'm going to put it on a mug and sell it back to you at a 400% margin.", result: 'bye' },
 
       { id: 'p10', who: 'pax', text: "JM. Okay. So. Huge learnings. The act failed, the scooters are in the Seine, the board — me — has fired me. I'm pivoting. To a podcast. About failure. It's called 'Fail Forward (On A Scooter)'. Would you come on as a guest?",
         choices: [
@@ -493,6 +662,8 @@ const pax: NpcDef = {
     "Your 7-day free trial of Not Being Disrupted has expired.",
     "📅 Invite declined by: Gérard ('who is this'). Rescheduling.",
     "Great to connect! I've endorsed you for 'Stealing' and 'Legacy Hardware'.",
+    "Real talk, JM: Zoé is a 10x rider. You're a 0.5x. I say that with love. Well, with metrics.",
+    "📅 Invite: 'Zoé x PAX: Mentorship Sync' — Declined by: Zoé ('lol no'). Rescheduling. Rescheduling. Rescheduling.",
   ],
   phoneLines: [
     "JM! Love that you're calling. I'm going to put you on hold while I put the hold on hold. Disruption.",
@@ -518,14 +689,18 @@ const mime: NpcDef = {
   home: 'mimeCorner',
   hub(s) {
     const st = storyStage(s)
-    const start = st < 7 ? 'm0' : st >= 10 ? 'm10' : st >= 8 ? 'm8' : 'm7'
+    const start = st < 7 ? 'm0' : st >= 10 ? 'm10' : st === 8 ? 'mGone' : st >= 9 ? 'm8' : 'm7'
     return tree(start, [
       { id: 'm0', who: 'mime', text: "*is trapped in an invisible box. Notices JM. Points at a sign on the box. The sign is also invisible. It says, apparently, 'INFORMATION'.*",
         choices: [
           { text: "Do you know anything about PAX?", next: 'm0a', rel: 2 },
           { text: "(Mime being trapped in a box back at him.)", next: 'm0b', rel: 6, set: { mime_mimed_back: true } },
           { text: "Just say it, mate.", next: 'm0c', rel: -3 },
+          { text: "What do you know about Zoé?", next: 'mZoe', if: (x) => done(x, 1) },
         ] },
+      { id: 'mZoe', who: 'mime', text: (x) => "*mimes a heart. Holds it out to JM. Snaps it in two. Looks at the pieces, sad.* " +
+          (done(x, 5) ? "*Then puts them back together, mimes a bicycle built for two, and pedals it, very pleased, with an invisible passenger.*" : "*Then shrugs: not yet.*"),
+        result: 'bye' },
       { id: 'm0a', who: 'mime', text: "*mimes a man on a scooter. Mimes the scooter running over a bicycle. Mimes crying. Mimes a calendar invite. Shudders.*", result: 'bye' },
       { id: 'm0b', who: 'mime', text: "*is stunned. Taps JM's invisible box. Opens a tiny invisible door in it. Steps inside. Now they are both in JM's box. It is cramped. He seems happy.*", result: 'bye' },
       { id: 'm0c', who: 'mime', text: "*clutches heart. Staggers. Mimes writing a strongly worded letter. Mimes posting it. Mimes the letter coming back, marked 'RETURN TO SENDER: TOO LOUD'.*", result: 'bye' },
@@ -541,7 +716,15 @@ const mime: NpcDef = {
       { id: 'm7b', who: 'mime', text: "*holds the coin up to the light. Mimes it being the most beautiful coin in Paris. Pockets it in an invisible pocket. It falls through. Picks it up. Pockets it in a real pocket. Winks.*", result: 'tip' },
       { id: 'm7c', who: 'mime', text: "*mimes a tall tower. A large church. A man eating a crêpe very aggressively. Then shrugs, which means: 'figure it out, you are the protagonist'.*", result: 'bye' },
 
-      { id: 'm8', who: 'mime', text: "*mimes riding a bicycle. A golden one. Mimes four policemen on Segways chasing it. Mimes JM getting away. Mimes applause. Mimes being moved by his own applause.*",
+      { id: 'mGone', who: 'mime', text: "*sees JM's face. Stops miming for a whole second. Then: mimes a woman riding off with something very heavy and very shiny. Mimes a wrench. Mimes a shopfront, a small one, with a sign. Points east, toward Belleville. Mimes the sign: BENALI CYCLES.*",
+        choices: [
+          { text: "She's at her mother's shop?", next: 'mGone1', rel: 3, set: { mime_pointed_benali: true } },
+          { text: "I don't want to know.", next: 'mGone2' },
+        ] },
+      { id: 'mGone1', who: 'mime', text: "*nods. Mimes a heart, snapped in two. Then, slowly, mimes a bicycle built for two. Leaves the back seat empty. Looks at JM. Waits.*", result: 'bye' },
+      { id: 'mGone2', who: 'mime', text: "*mimes JM's heart. It is in an invisible box. The box is very small. He taps it, gently, and mimes: it's ok to open it.*", result: 'bye' },
+
+      { id: 'm8', who: 'mime', text: "*mimes riding a bicycle. A golden one. Mimes four policemen on Segways chasing it. Mimes a woman riding away with it, and a man left standing. Then mimes her riding back, without it. Mimes applause. Mimes being moved by his own applause.*",
         choices: [
           { text: "You saw the heist?", next: 'm8a' },
           { text: "(Silently applaud him.)", next: 'm8b', rel: 6 },
@@ -554,8 +737,10 @@ const mime: NpcDef = {
         choices: [
           { text: "Say it again!", next: 'm10a', rel: -1 },
           { text: "Merci, mon ami.", next: 'm10b', rel: 5 },
+          { text: "Mime us. Me and Zoé.", next: 'm10c', rel: 3 },
         ] },
       { id: 'm10a', who: 'mime', text: "*mimes a very long contract. Points at a clause. The clause says: ONE WORD. Mimes a union lawyer.*", result: 'bye' },
+      { id: 'm10c', who: 'mime', text: "*mimes a tandem. Two riders. The one in front is fast and rude; he mimes her rolling her eyes perfectly. The one behind is smug. Both are smiling. He wipes an invisible tear and charges JM an invisible euro for it.*", result: 'bye' },
       { id: 'm10b', who: 'mime', text: "*hugs JM. Mimes the hug lasting forever. It lasts four seconds. He leaves through an invisible door. It's a revolving door. He comes back. Leaves again.*", result: 'bye' },
     ])
   },
@@ -572,6 +757,7 @@ const mime: NpcDef = {
     "🌧️☂️(🫥)",
     "🐟🛴🌊😂",
     "🕰️🏃‍♂️💨",
+    "❤️💔🚲🚲",
   ],
   phoneLines: [
     "*the line is silent. Very expressively silent. You can hear him miming a telephone.*",
@@ -615,7 +801,15 @@ const josette: NpcDef = {
           { text: "Teach me something new, Mamie.", next: 'j2teach', rel: 3 },
           { text: "Just the biscuit, please.", next: 'j2bis', rel: 1 },
           { text: "Is there tea? Something not illegal?", next: 'j2tea' },
+          { text: "Mamie, you knew Zoé's mother?", next: 'j2zoe', rel: 2 },
         ] },
+      { id: 'j2zoe', who: 'josette', text: "Nadia Benali. Best hands in Belleville. She trued a wheel for me in 1998 while I was being chased, and didn't ask a single question. That girl has her hands. And her silences. Biscuit?",
+        choices: [
+          { text: "How do I get past the silences, Mamie?", next: 'j2zoe1', rel: 3 },
+          { text: "I'm not trying to get past anything.", next: 'j2zoe2' },
+        ] },
+      { id: 'j2zoe1', who: 'josette', text: "Like any good job, poussin. You case it first: what she loves, when she's tired, where she keeps the spare key. You never force the lock. You wait until it opens for you. And you always, always bring a biscuit.", result: 'bye' },
+      { id: 'j2zoe2', who: 'josette', text: "Of course not. And I didn't steal the Élysée teapot, it 'came with me'. Eat your biscuit, mon poussin. Your ears have gone pink.", result: 'bye' },
       { id: 'j2teach', who: 'josette', text: "Always look behind you before you steal a bike, poussin. Not for police. For other old ladies. We're everywhere, and we're faster than we look.", result: 'bye' },
       { id: 'j2bis', who: 'josette', text: "There. Sablé. My own recipe: butter, sugar, and a little file baked inside, in case you're ever arrested. I'm joking, there's no file. Check anyway.", result: 'bye' },
       { id: 'j2tea', who: 'josette', text: "There's tea, poussin. The teapot I stole from the Élysée in 1974. Giscard never noticed. Milk?", result: 'bye' },
@@ -628,20 +822,26 @@ const josette: NpcDef = {
       { id: 'jBust1', who: 'josette', text: "Segways go twelve kilometres an hour, poussin. I was outrunning the gendarmerie in 1965 on a bicycle with a goat in the basket. The goat helped. You must find your goat.", result: 'bye' },
       { id: 'jBust2', who: 'josette', text: "I know you will. Here, ten euros, for the fines. Don't tell your uncle. He'd borrow it. He'd borrow the knitting.", result: 'bye' },
 
-      { id: 'j8', who: 'josette', text: (x) => "The Golden Vélib'! Mon poussin, I tried for that one in 1971. Brigitte's fiancé was guarding it. We were all so young." +
-          (/gold/i.test(x.bike) ? " And you're riding it? In front of my window? Darling. Hide it under a tea towel at least." : ""),
+      { id: 'j8', who: 'josette', text: (x) => done(x, 9)
+          ? "She came back to you, poussin. Nadia's girl. I knew she would. The good ones always come back to the scene of the crime. That's how they get caught. Lovely."
+          : "Sit down, poussin. Mamie's made tea. No biscuits today, it's not a biscuit day. Nadia's shop in Belleville is drowning, and that girl has been holding it up alone with her two hands. A good thief never steals without a reason, mon poussin. Do the sum yourself.",
         choices: [
-          { text: "I couldn't have done it without you.", next: 'j8a', rel: 6 },
-          { text: "Was it hard, back then?", next: 'j8b' },
+          { text: "She could have told me.", next: 'j8a', rel: 3 },
+          { text: "What do I do, Mamie?", next: 'j8b', rel: 5 },
+          { text: "It's fine. C'est la vie.", next: 'j8c' },
         ] },
-      { id: 'j8a', who: 'josette', text: "No, you couldn't. But you were very brave about it. Have a chouquette. They're from the boulangerie on Belleville. I paid for them, for once. Felt strange.", result: 'bye' },
-      { id: 'j8b', who: 'josette', text: "Everything was hard back then, poussin. The locks were iron, the policemen were iron, the bread was iron. But nobody had an app to find their bike. Golden age.", result: 'bye' },
+      { id: 'j8a', who: 'josette', text: "Of course she could. And I could have told your grandfather I stole his bicycle the night we met. I told him on our fortieth anniversary. Some confessions need a getaway car, poussin.", result: 'bye' },
+      { id: 'j8b', who: 'josette', text: "What any good thief does after a job goes wrong, poussin. You go back for your partner. You never, ever leave your partner. That's the only rule I've never broken. Well. Twice. But I went back both times.", result: 'bye' },
+      { id: 'j8c', who: 'josette', text: "Don't you 'c'est la vie' your Mamie, mon poussin. I was there when you said it at your ban. You said it with your mouth and your eyes said something else. Your eyes are saying it now.", result: 'bye' },
 
       { id: 'j10', who: 'josette', text: "You saved the bicycles, poussin. Now, I've made a tarte tatin and I've changed my will. You get the tarte. The fourteen hundred bicycles in the cellar go to the nation.",
         choices: [
           { text: "Fourteen HUNDRED?", next: 'j10a' },
           { text: "Can I have the tarte now?", next: 'j10b', rel: 3 },
+          { text: "Thank you for the tandem, Mamie.", next: 'j10c', rel: 5 },
         ] },
+      { id: 'j10c', who: 'josette', text: (x) => "That tandem, poussin, I stole it in 1969 from a couple on their honeymoon. They walked home holding hands. Best thing that ever happened to them, they wrote to say so. " +
+          (rel(x, 'zoe') > 30 ? "Now it's yours and Zoé's. Keep it. Nadia would be so pleased. Bring the girl for tea." : "Keep it. Even when you bicker. Especially then."), result: 'bye' },
       { id: 'j10a', who: 'josette', text: "Give or take. I stopped counting at the Pompidou years. There's a tandem in there that belonged to a minister. Don't tell him. He's dead. Don't tell him anyway.", result: 'bye' },
       { id: 'j10b', who: 'josette', text: "Of course, poussin. Mind the knife. Not because it's sharp — because it's evidence. Eat up.", result: 'bye' },
     ])
@@ -659,6 +859,8 @@ const josette: NpcDef = {
     "Come to tea Sunday. Bring a bike. Not yours",
     "😘🍪🔓",
     "Mamie found your old Tour de France poster. I've put it in the downstairs toilet. Pride of place",
+    "Saw you and the Benali girl on the quai. Poussin. You were smiling. I almost called the police, I didn't recognise you",
+    "Love is like a getaway, poussin: plan it carefully, then trust the person on the other bike",
   ],
   phoneLines: [
     "Allô? Poussin! Just checking you're warm. And not followed. Are you followed? Turn left twice. Now right. Good.",
@@ -701,7 +903,15 @@ const kevin: NpcDef = {
           { text: "The Louvre has the Mona Lisa.", next: 'k3a', rel: 3, set: { kevin_helped: true } },
           { text: "The thinking guy IS the Mona Lisa.", next: 'k3b', set: { kevin_helped: true } },
           { text: "Kevin, buy both snow globes.", next: 'k3c', rel: 2, money: 3, set: { kevin_helped: true } },
+          { text: "Have you seen Zoé? The courier?", next: 'k3z' },
         ] },
+      { id: 'k3z', who: 'kevin', text: "Your WIFE? Buddy! The girl with the green bike who yells at you? She went that way! Or that way! She's so fast! Linda and I fight like that too. That's how you know it's REAL. How long you two been married?",
+        choices: [
+          { text: "We're not married, Kevin.", next: 'k3z1', rel: 1 },
+          { text: "...Seven years. Belgium.", next: 'k3z2', rel: 3, set: { kevin_married_lie: true } },
+        ] },
+      { id: 'k3z1', who: 'kevin', text: "Ohhh, ENGAGED. Got it. The French take their time! Linda made me wait four years. I proposed at an Applebee's. You should propose at the Lover Museum. It's romantic! It's got LOVER in it!", result: 'bye' },
+      { id: 'k3z2', who: 'kevin', text: "SEVEN YEARS! In BELGIUM! Is that like a waffle thing? Buddy, that's beautiful. I'm gonna tell Linda. She's gonna cry. Then she's gonna ask why I don't yell at her more.", result: 'bye' },
       { id: 'k3a', who: 'kevin', text: "The LOO-ver! Like a bathroom! Got it! Here's a tip for YOU, buddy: never order 'a coke' at a café. Order 'oon Coca'. They LOVE that. They love it so much they charge you nine euros.", result: 'bye' },
       { id: 'k3b', who: 'kevin', text: "Wow. I did NOT know she was thinking. That explains the smile. She's got a plan. Respect, lady.", result: 'bye' },
       { id: 'k3c', who: 'kevin', text: "BOTH?! You're a genius! This is why I love Europe — they let you just DO things! Here, have three bucks. Is that a lot here? Don't tell me.", result: 'bye' },
@@ -712,7 +922,9 @@ const kevin: NpcDef = {
           { text: "Need directions, Kevin?", next: 'kA1', rel: 2 },
           { text: "Kevin, it's 'Champs-Élysées'.", next: 'kA2', rel: 1 },
           { text: "Got any tips?", next: 'kA3' },
+          { text: "Any marriage advice, Kevin?", next: 'kA4', rel: 2, if: (x) => done(x, 3) },
         ] },
+      { id: 'kA4', who: 'kevin', text: "For you and the missus? Buddy. Two words: date night. Linda and I do Olive Garden every Thursday. Take her somewhere nice. The Shomps-Elisa. Or Mont-Martree. Or that bridge with all the locks! I put a lock on it! Then I lost the key! Then I lost the bridge!", result: 'bye' },
       { id: 'kA1', who: 'kevin', text: "Always! I'm trying to find Mont-Martree. Is it a mountain? My Fitbit said I climbed it twice but I think I was in the same stairwell.", result: 'bye' },
       { id: 'kA2', who: 'kevin', text: "Shomp-zay-lee-ZAY. Shom-ZELLY-zay. Chomps! Elise! ...You know what, I'm gonna call it 'the big street'. The French love that.", result: 'bye' },
       { id: 'kA3', who: 'kevin', text: "Pro tip: if you say 'merci' really LOUD, you get a discount. Didn't work yet. But I believe in it. Also: the Seine is not a swimming pool. Learned that one yesterday.", result: 'bye' },
@@ -722,15 +934,17 @@ const kevin: NpcDef = {
           { text: "You were great out there, Kevin.", next: 'k9a', rel: 5 },
           { text: "Are you hurt?", next: 'k9b' },
         ] },
-      { id: 'k9a', who: 'kevin', text: "I'm gonna tell everyone in Ohio. Well, Dayton. Well, my wife. She's gonna say 'Kevin, you said you were going to the Lover'. And I'll say: Linda. I WAS the Lover. Of FREEDOM.", result: 'bye' },
+      { id: 'k9a', who: 'kevin', text: "I'm gonna tell everyone in Ohio. Well, Dayton. Well, my wife. She's gonna say 'Kevin, you said you were going to the Lover'. And I'll say: Linda. I WAS the Lover. Of FREEDOM. Also I saw you and your wife at the front! So glad you two made up! Marriage, right?!", result: 'bye' },
       { id: 'k9b', who: 'kevin', text: "Nope! A very nice old lady caught me! She also took my bike! And my watch! And she gave me a cookie! What a city!", result: 'bye' },
 
       { id: 'k10', who: 'kevin', text: "Buddy, I'm going home tomorrow. I came for a week. I've been here four months. I don't know how to get to the airport. I've never known how to get anywhere.",
         choices: [
           { text: "Charles de Gaulle. RER B. I'll take you.", next: 'k10a', rel: 6 },
           { text: "Stay, Kevin. Paris needs you.", next: 'k10b', rel: 4, set: { kevin_stays: true } },
+          { text: "Zoé says goodbye.", next: 'k10c', rel: 3 },
         ] },
       { id: 'k10a', who: 'kevin', text: "Charles DE GALL! The guy from the history! Is he gonna be there?! Buddy, I'll miss you. You're my best French friend. You're my only French friend. You're the only person who answered me.", result: 'bye' },
+      { id: 'k10c', who: 'kevin', text: "Your WIFE? Buddy, she's the best. She told me the airport is 'that way, forever'. Very romantic people, you two. Name a kid Kevin. Or a bike. I'm not picky.", result: 'bye' },
       { id: 'k10b', who: 'kevin', text: "You know what? I WILL. I'll open a diner. 'Kevin's Kwah-Sants'. Bottomless coffee. The French are gonna HATE it. And then they're gonna LOVE it. That's the American dream, baby.", result: 'bye' },
     ])
   },
@@ -749,6 +963,8 @@ const kevin: NpcDef = {
     "i bought a beret! the guy said it was 'très américain'. thanks guy!!",
     "is Versailles a part of Paris or a different country. I'm on the bus and it's been 3 hours",
     "[blurry photo of you] HEY that's YOU! you're famous here buddy!!",
+    "saw your wife!! she called me 'ohio' and stole my fries. what a woman. you're a lucky guy buddy",
+    "[blurry photo of you and the courier girl] ANNIVERSARY PIC!! sending to Linda",
   ],
   phoneLines: [
     "BUDDY! Hold on, I'm in a crêpe line. Is it 'crayp' or 'crep'? The lady says 'go away'. Is that a crêpe?",
@@ -781,7 +997,15 @@ const doc: NpcDef = {
           { text: "What's in it?", next: 'd0what' },
           { text: "Yes. One. (€15)", next: 'd0buy', money: -15, set: { doc_bought: true }, rel: 3 },
           { text: "I'm clean, Doc. Banned for smugness, not drugs.", next: 'd0clean', rel: -1 },
+          { text: "Got anything for... matters of the heart?", next: 'dLove', if: (x) => storyStage(x) >= 3 },
         ] },
+      { id: 'dLove', who: 'doc', text: "Psst. Love potion. Ancient recipe. One shot. (€8) *Disclaimer: this love potion is an espresso. It has always been an espresso. It will not make anyone love you. It will make you brave enough to say something stupid at speed, which, statistically, is how most love begins. Do not give to couriers; they are already too fast. Side effects: honesty, palpitations, a sudden urge to say 'c'est la vie' and not mean it.*",
+        choices: [
+          { text: "One love potion. (€8)", next: 'dLove1', money: -8, rel: 3, set: { doc_bought: true, doc_love_potion: true } },
+          { text: "That's an espresso, Doc.", next: 'dLove2' },
+        ] },
+      { id: 'dLove1', who: 'doc', text: "Down in one. Now go. Tell her. *Pharmacie Dopage accepts no responsibility for what you tell her, how she reacts, or the wedding.*", result: 'bought' },
+      { id: 'dLove2', who: 'doc', text: "It's an espresso WITH INTENT. *Intent not included.*", result: 'bye' },
       { id: 'd0what', who: 'doc', text: "Butter. Flour. Energy. *Disclaimer:* this croissant is not a medicine, a supplement, a food, or a legally recognised object. Side effects may include speed, speech, speech at speed, seeing the 1989 Tour de France, a sudden fluency in Flemish, mild levitation, moderate levitation, an urge to file taxes, and croissant. Not for use by cyclists, non-cyclists, or anyone with a body. Consult a doctor. I am a doctor. Don't consult me.",
         choices: [
           { text: "...One, please. (€15)", next: 'd0buy', money: -15, set: { doc_bought: true, doc_disclaimer_read: true }, rel: 4 },
@@ -804,6 +1028,7 @@ const doc: NpcDef = {
           { text: "Chamois cream? (€25)", next: 'dR1', money: -25, rel: 2, if: (x) => x.money >= 25 },
           { text: "Here's some gossip: PAX bribed the council.", next: 'dR2', rel: 4, if: (x) => done(x, 6) },
           { text: "Doc, are you actually a doctor?", next: 'dR3' },
+          { text: "Another love potion.", next: 'dLove', if: (x) => storyStage(x) >= 3 },
         ] },
       { id: 'dR1', who: 'doc', text: "Apply generously. *Formulated for chamois, not humans. May contain chamois. Do not ask how. Cream may become self-aware in warm weather. If cream speaks, do not answer. If cream answers, sell it back to me at cost.*", result: 'bought' },
       { id: 'dR2', who: 'doc', text: "Old news. Their council car parks at the back of my alley. Second Tuesday. I sell them 'pre-meeting confidence lozenges'. *Lozenges legally a hat.*", result: 'bye' },
@@ -827,6 +1052,7 @@ const doc: NpcDef = {
     "Chamois cream back in stock. *Batch 7 has been recalled by the chamois.*",
     "Did the croissant work? Don't tell me. *Telling me constitutes a review, and I do not accept reviews.*",
     "Zoé bought nothing. She just stared at me and said 'cringe'. *Cringe is not a valid medical diagnosis. I looked.*",
+    "Zoé came back. Bought one love potion. For you, she said. Then drank it herself. *Potion is espresso. Espresso is non-refundable.*",
     "Your uncle tried to pay with a cheque. *Cheque not accepted, not cashed, now framed.*",
     "Limited edition: Tour de France throwback pills. They're Tic Tacs. *They're legally Tic Tacs.*",
     "PAX wants a 'productivity microdose'. I sold him oregano. *Oregano not for productivity. PAX not for oregano.*",
