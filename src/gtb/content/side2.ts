@@ -13,8 +13,8 @@ const K = {
   petanqueBet: 50, petanqueWin: 120, petanqueSlack: 1.25,
   coutureFragile: 4.0,
   monaFragile: 3.2,
-  marathonRunnerMps: 6.0,
-  boatMps: 6.5, boatBonus: 120,
+  marathonRunnerMps: 7.0,
+  boatMps: 8.0, boatBonus: 120,
   flagTourists: 6, flagRadius: 320,
   pigeonBakeries: 5, pigeonRadius: 380,
   climbSlack: 1.15,
@@ -81,7 +81,7 @@ const petanque: MissionDef = {
   blurb: 'Dédé bets you cannot ride to Sacré-Cœur and back before his game ends.',
   reward: { money: 60, respect: 4 }, passText: 'Dédé has demanded a rematch. Dédé always demands a rematch.',
   async run(ctx) {
-    await ctx.say('stranger', 'DÉDÉ (pétanque, 40 years undefeated, allegedly): Eh, the cyclist. My game finishes in a few minutes. I bet you cannot ride to Sacré-Cœur and back before the last boule.')
+    await ctx.say('stranger', 'DÉDÉ (pétanque, 40 years undefeated, allegedly): Eh, the cyclist. My game has about half an hour left, and I am stalling. I bet you cannot ride to Sacré-Cœur and back before the last boule.')
     const canBet = ctx.state.money >= K.petanqueBet
     const c = await ctx.choose('jm', 'Dédé is polishing a boule with the confidence of a man who has never lost a bet he remembers.',
       canBet ? [`Bet €${K.petanqueBet}`, 'No bet. Just pride.'] : ['No bet. Just pride. (You are broke.)'])
@@ -148,7 +148,7 @@ const couture: MissionDef = {
       'MAXIMILIEN: The model is wearing a bin bag in the meantime. It is accidentally the best look of the season.',
       'MAXIMILIEN: Every pothole you hit, a fashion journalist dies inside.',
     ], 12)
-    await ctx.deliver({ pickup: ATELIER, dropoff: PALAIS_TOKYO, cargo: 'couture dress', fragile: K.coutureFragile, timeLimit: limit(ctx, ATELIER, PALAIS_TOKYO, 60) })
+    await ctx.deliver({ pickup: ATELIER, dropoff: PALAIS_TOKYO, cargo: 'couture dress', fragile: K.coutureFragile, timeLimit: Math.round(chainLength(ctx, [ATELIER, PALAIS_TOKYO]) / K.mps * K.slack + 60) })
     await ctx.say('stranger', 'MAXIMILIEN: Not a crease! And you — your sweat — your desperation — the jersey! Walk in the show. No? Fine. Take my card. It is made of linen.')
     ctx.text('zoe', 'heard you didn\'t crease it. respect. still boomer tho')
     ctx.rel('zoe', 5)
@@ -200,7 +200,7 @@ const accordion: MissionDef = {
       'LUCIEN (phone): I can hear her! She sounds frightened! She sounds in B-flat!',
     ], 9)
     ctx.objective('Lose the Brigade Anti-Cycliste.')
-    await ctx.loseHeat({ timeLimit: 240 })
+    await ctx.loseHeat({ timeLimit: 300 })
     ctx.objective('Bring the accordion back to Lucien.')
     await ctx.goTo(ABBESSES, { radius: 35, label: 'Lucien', timeLimit: limit(ctx, ctx.world.pos(), ABBESSES, 90) })
     await ctx.say('stranger', 'LUCIEN: My darling! *plays three notes, weeps, plays three more* For you, monsieur: a song. And the cargo bike — leave it by the courier\'s depot, eh? With a note. We are not animals.')
@@ -235,7 +235,7 @@ const tourFlag: MissionDef = {
 
 // ---------------------------------------------------------------- 8. Race the bateau-mouche
 const ALMA = LL(48.8640, 2.3012)
-const QUAIS = [LL(48.8655, 2.3125), LL(48.8622, 2.3290), LL(48.8589, 2.3405), LL(48.8572, 2.3500)]
+const QUAIS = [LL(48.8655, 2.3125), LL(48.8622, 2.3290), LL(48.8590, 2.3420), LL(48.8572, 2.3500)]
 const bateau: MissionDef = {
   id: 'side2-bateau', title: 'Faster Than a Bateau', giver: 'stranger', kind: 'side', requires: ['story5'], at: ALMA,
   blurb: 'A bateau-mouche guide bets her boat beats you along the quays to the Hôtel de Ville.',
@@ -354,8 +354,8 @@ const amnesty: MissionDef = {
       ctx.objective(`Find lost Vélib' ${i + 1} of 2.`)
       await ctx.stealBike({ at: spot, bike: 'velib', label: `Lost Vélib' ${i + 1}`, timeLimit: limit(ctx, ctx.world.pos(), spot, 120) })
       ctx.setWanted(0) // the amnesty covers it. Allegedly.
-      if (i === 0) void ctx.radio('lenteur', 'Do not get stopped. My officers have not been told about the amnesty. Nobody has. It is very new.')
-      else void ctx.radio('lenteur', 'The photographer is getting bored. He is photographing a pigeon. The pigeon looks better than you.')
+      if (i === 0) ctx.radio('lenteur', 'Do not get stopped. My officers have not been told about the amnesty. Nobody has. It is very new.').catch(() => {})
+      else ctx.radio('lenteur', 'The photographer is getting bored. He is photographing a pigeon. The pigeon looks better than you.').catch(() => {})
       ctx.objective('Return it to the Hôtel de Ville dock.')
       await ctx.goTo('hotelDeVille', { radius: 40, label: 'Amnesty dock', timeLimit: limit(ctx, spot, 'hotelDeVille', 90) })
     }
