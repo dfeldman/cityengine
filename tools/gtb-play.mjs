@@ -36,7 +36,9 @@ if (id && id !== 'none') {
     if (s.choices) { await page.keyboard.press('Space'); await page.keyboard.press(`Digit${Math.min(s.choices, Number(args.choice ?? 1))}`) }
     else await page.keyboard.press('Space')
     if (/\(Tab\)/.test(s.ui)) { await page.keyboard.press('Tab'); await page.waitForTimeout(300); await page.keyboard.press('Tab') }
-    if (/L\s*[—-]/.test(s.act) || /L\s*[—-]/.test(s.ui)) await page.keyboard.press('KeyL')
+    // L for mission/talk/shop pills; steal only when the objective asks for it (or --steal)
+    const lp = /L\s*[—-][^€]*/.exec(s.ui)?.[0] ?? (/L\s*[—-]/.test(s.act) ? s.act : '')
+    if (lp && (!/Steal/i.test(lp) || args.steal || /steal|nick|take|grab|borrow/i.test(s.ui.replace(lp, '')))) await page.keyboard.press('KeyL')
     if (s.t && !args.noTp) await page.evaluate((p) => window.__gtb.tpXZ(p.x, p.z), s.t.p)
   }
 }
