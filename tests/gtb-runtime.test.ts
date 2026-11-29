@@ -10,7 +10,7 @@ function fakes(missions: MissionDef[], npcs: Record<string, NpcDef> = {}, answer
   const world = {
     scene: null as never,
     pos: () => w.pos, heading: () => 0, speed: () => 5, time: () => w.t, travelled: () => 0,
-    toLocal: () => ({ x: 0, z: 0 }), toLatLon: () => ({ lat: 0, lon: 0 }), snap: (p: XZ) => p,
+    toLocal: (ll: { lat: number; lon: number }) => ({ x: (ll.lon - 2.332) * 73000, z: (ll.lat - 48.8605) * 111000 }), toLatLon: () => ({ lat: 0, lon: 0 }), snap: (p: XZ) => p,
     routeLength: () => null, routePath: () => null, randomStreetPoint: () => null, placeName: () => 'somewhere', groundY: () => 0,
     setWaypoint() {}, waypointDistance: () => null, setSpeedFactor() {}, halt() {}, hold(on: boolean) { w.held = on }, teleport() {},
     setBikeColour() {}, walkers: () => [], cars: () => [], setBlips() {}, banner() {}, note() {}, action() {}, paused: () => false,

@@ -186,6 +186,7 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
   function steal(id: string): void {
     const p = bikes.steal(id)
     if (!p) return
+    setAction(null, null, true)   // the stolen bike's pill must not linger
     const here = world.pos()
     if (state.bike) {
       const at = { x: here.x + 1.2, z: here.z + 0.8 }
@@ -510,7 +511,12 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
   // ---------------------------------------------------------------- interaction (the L action)
   let actionFn: (() => void) | null = null
   let actionText: string | null = null
-  function setAction(text: string | null, fn: (() => void) | null): void {
+  /** an offered action stays up ACTION_GRACE_S after the rider rolls out of range (couch riders rarely stop dead) */
+  const ACTION_GRACE_S = 1.5
+  let actionUntil = 0
+  function setAction(text: string | null, fn: (() => void) | null, force = false): void {
+    if (text) actionUntil = world.time() + ACTION_GRACE_S
+    else if (!force && actionFn && world.time() < actionUntil && !busy()) return
     actionFn = fn
     if (text !== actionText) {
       actionText = text
@@ -522,7 +528,7 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
   const busy = (): boolean => interacting || ui.busy() || dialogue.holding()
   function runInteraction(f: () => Promise<void> | void): void {
     interacting = true
-    setAction(null, null)
+    setAction(null, null, true)
     Promise.resolve().then(f).catch(e => console.warn('gtb: interaction', e)).finally(() => { interacting = false })
   }
   let lastBike: { id: string; until: number } | null = null
