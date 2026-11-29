@@ -23,6 +23,10 @@ const CROISSANT_Y = 1.0, CROISSANT_SPIN = 2.2, CROISSANT_SCALE = 2, CROISSANT_BO
 const NPC_LABEL_Y = 2.55, NPC_ARROW_Y = 3.35, LEAN = 0.12
 const SKIN = '#e8b890', SCOOT_GREEN = '#a6ff00', COP_BLUE = '#14224f', FLASH_HZ = 3
 
+/** pass as rider()'s colour or `who` to ride as Zoé */
+export const ZOE_RIDER = 'zoe'
+const ZOE_JACKET = '#e0a526', ZOE_HAIR = '#1c1210', ZOE_SKIN = '#b8805a', FIXIE = '#111114'
+
 interface Live { root: TransformNode; update?: (t: number) => void; dispose?: () => void; visible: boolean }
 
 export function createMarkers(world: GtbWorld): Markers {
@@ -151,10 +155,146 @@ export function createMarkers(world: GtbWorld): Markers {
     return h
   }
 
+
+  // ---------------------------------------------------------------------------------------------- characters
+  const scrap = node('gtb-scrap')
+  type Add = (m: Mesh, mat: StandardMaterial) => Mesh
+  /** build parts unparented-to-root, then merge per material into one mesh each (cheap) and parent under root */
+  const assemble = (root: TransformNode, name: string, build: (add: Add, col: TransformNode) => void): void => {
+    const col = node(name + '-col')
+    const parts: [Mesh, StandardMaterial][] = []
+    build((m, mat) => { m.material = mat; m.setParent(col); m.isPickable = false; parts.push([m, mat]); return m }, col)
+    col.computeWorldMatrix(true)
+    const groups = new Map<StandardMaterial, Mesh[]>()
+    for (const [m, mat] of parts) { m.computeWorldMatrix(true); (groups.get(mat) ?? groups.set(mat, []).get(mat)!).push(m) }
+    for (const [mat, ms] of groups) {
+      for (const m of ms) m.setParent(null)
+      const merged = Mesh.MergeMeshes(ms, true, true, undefined, false, false)
+      if (merged) { merged.material = mat; merged.parent = root; merged.isPickable = false }
+    }
+    col.dispose()
+  }
+  const sph = (add: Add, mat: StandardMaterial, d: number, x: number, y: number, z: number, sx = 1, sy = 1, sz = 1, seg = 8): Mesh => {
+    const m = CreateSphere('s', { diameter: d, segments: seg }, scene)
+    m.position.set(x, y, z); m.scaling.set(sx, sy, sz)
+    return add(m, mat)
+  }
+  const box = (add: Add, mat: StandardMaterial, w: number, h: number, d: number, x: number, y: number, z: number): Mesh => {
+    const m = CreateBox('b', { width: w, height: h, depth: d }, scene)
+    m.position.set(x, y, z)
+    return add(m, mat)
+  }
+  const cyl = (add: Add, mat: StandardMaterial, h: number, dt: number, db: number, x: number, y: number, z: number): Mesh => {
+    const m = CreateCylinder('c', { height: h, diameterTop: dt, diameterBottom: db, tessellation: 14 }, scene)
+    m.position.set(x, y, z)
+    return add(m, mat)
+  }
+  const caps = (add: Add, mat: StandardMaterial, h: number, r: number, x: number, y: number, z: number, rx = 0): Mesh => {
+    const m = CreateCapsule('k', { height: h, radius: r, tessellation: 10, capSubdivisions: 3 }, scene)
+    m.position.set(x, y, z); m.rotation.x = rx
+    return add(m, mat)
+  }
+  /** two legs from the hip down to the ground (or a seat) */
+  const legs = (add: Add, mat: StandardMaterial, hipY: number, w: number, d: number): void => {
+    for (const s of [-1, 1]) add(tube(V(s * w, hipY, 0), V(s * w, 0.05, 0), d, mat, scrap), mat)
+  }
+  /** Zoé's head: skin, dark curls bursting out of a mustard helmet; c = head centre */
+  const zoeHead = (add: Add, x: number, y: number, z: number): void => {
+    sph(add, solid(ZOE_SKIN), 0.27, x, y, z)
+    const hair = solid(ZOE_HAIR)
+    for (let i = 0; i < 9; i++) {
+      const a = (i / 9) * Math.PI * 2
+      sph(add, hair, 0.17, x + Math.sin(a) * 0.15, y + 0.02 + (i % 2) * 0.05, z - 0.02 + Math.cos(a) * 0.14 - 0.03, 1, 1, 1, 5)
+    }
+    sph(add, hair, 0.2, x, y - 0.1, z - 0.2, 1, 1, 1, 5) // pony-puff
+    const hm = CreateSphere('hm', { diameter: 0.34, segments: 8, slice: 0.5 }, scene)
+    hm.position.set(x, y + 0.04, z + 0.01)
+    add(hm, solid('#f0c040'))
+    cyl(add, solid(FIXIE), 0.02, 0.34, 0.34, x, y + 0.04, z + 0.01)
+  }
+  const zoeStanding = (add: Add): void => {
+    const jacket = solid(ZOE_JACKET)
+    caps(add, jacket, 1.1, 0.19, 0, 0.8, 0)
+    legs(add, solid('#1d1f26'), 0.5, 0.09, 0.15)
+    zoeHead(add, 0, 1.55, 0)
+    // arm resting on the bars of the fixie
+    add(tube(V(0.17, 1.2, 0), V(0.5, 0.98, 0.3), 0.09, jacket, scrap), jacket)
+  }
+
+  const zoeFixie = (col: TransformNode, add: Add, x: number, lean: number): void => {
+    const sub = node('fixie', col)
+    sub.position.x = x; sub.rotation.z = lean
+    bikeBody(sub, FIXIE, ZOE_JACKET)
+    for (const m of sub.getChildMeshes(false)) add(m as Mesh, m.material as StandardMaterial)
+  }
+
+  type CharFn = (add: Add, col: TransformNode) => void
+  const CHARS: { re: RegExp; build: CharFn }[] = [
+    { re: /\bzoe\b/, build: (add, col) => { zoeStanding(add); zoeFixie(col, add, 0.75, 0.1) } },
+    { re: /gerard/, build: (add) => {
+      caps(add, solid('#c9803a'), 1.2, 0.36, 0, 0.78, 0); legs(add, solid('#3a3f55'), 0.4, 0.14, 0.2)
+      box(add, solid('#f2efe6'), 0.5, 0.7, 0.06, 0, 0.78, 0.34)
+      sph(add, solid(SKIN), 0.32, 0, 1.6, 0)
+      sph(add, solid('#16161a'), 0.46, 0.04, 1.77, 0, 1, 0.25, 1)
+      cyl(add, solid('#16161a'), 0.06, 0.04, 0.04, 0.04, 1.93, 0)
+      sph(add, solid('#2a1a14'), 0.18, 0, 1.52, 0.14, 1.5, 0.35, 0.6, 6) } },
+    { re: /brigitte/, build: (add) => {
+      cyl(add, solid('#6b2d5c'), 1.1, 0.34, 0.6, 0, 0.7, 0); caps(add, solid('#6b2d5c'), 0.7, 0.17, 0, 1.2, 0)
+      sph(add, solid(SKIN), 0.27, 0, 1.78, 0)
+      const hair = solid('#c9b99a'); sph(add, hair, 0.3, 0, 1.82, -0.03, 1, 0.8, 1); sph(add, hair, 0.2, 0, 1.82, -0.18)
+      const pearl = solid('#fbfbf6')
+      for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; sph(add, pearl, 0.07, Math.sin(a) * 0.15, 1.5 - Math.abs(Math.sin(a / 2)) * 0.01, Math.cos(a) * 0.15, 1, 1, 1, 5) } } },
+    { re: /lenteur/, build: (add) => {
+      caps(add, solid(COP_BLUE), 1.2, 0.26, 0, 0.78, 0); legs(add, solid('#0d1636'), 0.4, 0.11, 0.16)
+      sph(add, solid(SKIN), 0.28, 0, 1.6, 0)
+      cyl(add, solid(COP_BLUE), 0.14, 0.3, 0.26, 0, 1.8, 0); cyl(add, solid('#f2f2f2'), 0.04, 0.27, 0.27, 0, 1.73, 0)
+      box(add, solid('#1b1b1f'), 0.24, 0.02, 0.12, 0, 1.72, 0.16); box(add, solid('#f2f2f2'), 0.5, 0.05, 0.28, 0, 0.98, 0)
+      box(add, solid('#d8b030'), 0.08, 0.08, 0.02, 0.1, 1.2, 0.25) } },
+    { re: /\bpax\b/, build: (add) => {
+      const lime = solid(SCOOT_GREEN), dark = solid('#1b1b1f'), blk = solid('#0c0c0e')
+      box(add, lime, 0.2, 0.06, 0.75, 0, 0.17, -0.05)
+      for (const z of [-0.45, 0.45]) { const w = CreateCylinder('w', { height: 0.06, diameter: 0.3, tessellation: 14 }, scene); w.rotation.z = Math.PI / 2; w.position.set(0, 0.15, z); add(w, dark) }
+      add(tube(V(0, 0.2, 0.42), V(0, 1.1, 0.34), 0.05, lime, scrap), lime)
+      add(tube(V(-0.28, 1.1, 0.34), V(0.28, 1.1, 0.34), 0.035, dark, scrap), dark)
+      caps(add, blk, 1.15, 0.22, 0, 0.95, -0.15); sph(add, solid(SKIN), 0.27, 0, 1.78, -0.15)
+      sph(add, solid('#2a2018'), 0.29, 0, 1.82, -0.17, 1, 0.7, 1)
+      for (const s of [-1, 1]) add(tube(V(s * 0.2, 1.3, -0.15), V(s * 0.27, 1.12, 0.34), 0.08, blk, scrap), blk)
+      for (const s of [-1, 1]) add(tube(V(s * 0.1, 0.75, -0.17), V(s * 0.1, 0.22, -0.18), 0.13, blk, scrap), blk) } },
+    { re: /\bmime\b/, build: (add) => {
+      const wh = solid('#f4f4f4'), bk = solid('#111114')
+      caps(add, wh, 1.2, 0.24, 0, 0.78, 0); legs(add, bk, 0.4, 0.11, 0.16)
+      for (let i = 0; i < 6; i++) { const t = CreateTorus('r', { diameter: 0.5, thickness: 0.06, tessellation: 14 }, scene); t.position.y = 0.4 + i * 0.17; add(t, bk) }
+      sph(add, wh, 0.3, 0, 1.6, 0)
+      sph(add, bk, 0.42, 0.04, 1.77, 0, 1, 0.25, 1); sph(add, bk, 0.04, 0.04, 1.89, 0, 1, 1, 1, 4)
+      for (const s of [-1, 1]) sph(add, bk, 0.04, s * 0.06, 1.62, 0.13, 1, 1, 1, 4) } },
+    { re: /josette/, build: (add) => {
+      const car = solid('#8a5a8c')
+      caps(add, car, 0.95, 0.22, 0, 0.62, 0.05, 0.3); legs(add, solid('#4a4048'), 0.35, 0.09, 0.13)
+      sph(add, solid('#d9a888'), 0.26, 0, 1.22, 0.25)
+      const gr = solid('#d6d6d6'); sph(add, gr, 0.28, 0, 1.25, 0.22, 1, 0.8, 1); sph(add, gr, 0.15, 0, 1.38, 0.18, 1, 1, 1, 6)
+      add(tube(V(0.3, 0.05, 0.3), V(0.28, 0.85, 0.3), 0.04, solid('#5a3a22'), scrap), solid('#5a3a22'))
+      add(tube(V(0.17, 0.95, 0.1), V(0.28, 0.85, 0.3), 0.07, car, scrap), car) } },
+    { re: /kevin/, build: (add) => {
+      caps(add, solid('#4fa3d8'), 1.2, 0.27, 0, 0.78, 0); legs(add, solid('#c8b878'), 0.45, 0.11, 0.17)
+      sph(add, solid('#d9553f'), 0.3, 0, 1.6, 0)
+      cyl(add, solid('#c0202a'), 0.1, 0.3, 0.3, 0, 1.76, 0); box(add, solid('#c0202a'), 0.26, 0.02, 0.16, 0, 1.72, 0.2)
+      box(add, solid('#1b1b1f'), 0.26, 0.17, 0.12, 0, 1.05, 0.3); cyl(add, solid('#555a66'), 0.1, 0.1, 0.1, 0, 1.05, 0.4).rotation.x = Math.PI / 2 } },
+    { re: /\bdoc/, build: (add) => {
+      const wh = solid('#f6f6f2')
+      cyl(add, wh, 1.15, 0.4, 0.6, 0, 0.75, 0); legs(add, solid('#3a3a42'), 0.35, 0.1, 0.15)
+      sph(add, solid(SKIN), 0.28, 0, 1.62, 0); sph(add, solid('#555'), 0.3, 0, 1.68, -0.03, 1, 0.7, 1)
+      const g = solid('#1f9d55'); box(add, g, 0.06, 0.2, 0.02, 0.1, 1.15, 0.28); box(add, g, 0.2, 0.06, 0.02, 0.1, 1.15, 0.28)
+      const gl = CreateTorus('gl', { diameter: 0.1, thickness: 0.015, tessellation: 10 }, scene); gl.rotation.x = Math.PI / 2; gl.position.set(0, 1.62, 0.14); add(gl, solid('#222')) } },
+  ]
+  const normName = (n: string): string => n.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+
   // ---------------------------------------------------------------------------------------------- npc
   const npc = (p: XZ, look: SpeakerLook): MarkerHandle => {
     const root = node('npc')
-    figure(root, solid(look.colour))
+    const nn = normName(look.name)
+    const ch = CHARS.find(c => c.re.test(nn))
+    if (ch) assemble(root, 'npc', ch.build)
+    else figure(root, solid(look.colour))
     const tex = new DynamicTexture('npc-label', { width: 512, height: 128 }, scene, true)
     const g = tex.getContext() as CanvasRenderingContext2D
     g.clearRect(0, 0, 512, 128)
@@ -217,10 +357,25 @@ export function createMarkers(world: GtbWorld): Markers {
     return h
   }
 
-  const rider = (p: XZ, colour: string): MarkerHandle => {
+  const rider = (p: XZ, colour: string, who?: string): MarkerHandle => {
     const root = node('rider')
-    bikeBody(root, colour, '#f4f4f4')
-    figure(root, solid(colour), { seated: true, z: -0.1 })
+    if (who === ZOE_RIDER || colour === '#zoe' || colour === ZOE_RIDER) {
+      assemble(root, 'zoe', (add, col) => {
+        const sub = node('zb', col)
+        bikeBody(sub, FIXIE, ZOE_JACKET)
+        for (const m of sub.getChildMeshes(false)) add(m as Mesh, m.material as StandardMaterial)
+        const jacket = solid(ZOE_JACKET)
+        caps(add, jacket, 0.8, 0.17, 0, 1.2, -0.05, 0.55)
+        zoeHead(add, 0, 1.64, 0.2)
+        for (const s of [-1, 1]) {
+          add(tube(V(s * 0.12, 0.95, -0.15), V(s * 0.12, 0.55, 0.15), 0.14, solid('#1d1f26'), scrap), solid('#1d1f26'))
+          add(tube(V(s * 0.16, 1.35, 0.05), V(s * 0.22, 1.0, 0.42), 0.08, jacket, scrap), jacket)
+        }
+      })
+    } else {
+      bikeBody(root, colour, '#f4f4f4')
+      figure(root, solid(colour), { seated: true, z: -0.1 })
+    }
     const h = makeHandle({ root })
     h.move(p, 0)
     return h
