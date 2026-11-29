@@ -45,7 +45,9 @@ export function createBikeTheft(world: GtbWorld, markers: Markers, _state: GtbSt
   }
 
   function place(b: BikeDef, p: XZ, target: boolean, exact = false): string {
-    const k = exact ? { at: p, heading: Math.random() * Math.PI * 2 } : kerb(p) ?? (target ? { at: p, heading: 0 } : null)
+    let k = exact ? { at: p, heading: Math.random() * Math.PI * 2 } : kerb(p) ?? (target ? { at: p, heading: 0 } : null)
+    // a mission's target stays where its beacon and waypoint are: a kerb that snapped onto another street is refused
+    if (target && k && Math.hypot(k.at.x - p.x, k.at.z - p.z) > 6) k = { at: p, heading: k.heading }
     if (!k) return ''
     const id = `bike${++seq}`
     const h = markers.bike(k.at, b.frame, b.accent, k.heading)
