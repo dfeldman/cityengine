@@ -9,9 +9,10 @@ const K = {
   mps: 5.5, // assumed average riding speed for time limits
   slack: 1.5, // time-limit slack multiplier
   minFar: 400, maxFar: 1200,
-  frenzyPoints: 8, frenzySeconds: 60, frenzyRadius: 150,
+  frenzyPoints: 8, frenzySeconds: 70, frenzyRadius: 130,
   vigilantePoints: 4,
-  slowSpeed: 4, slowSeconds: 30, slowFail: 7, fastLimit: 8,
+  slowSpeed: 4, slowSeconds: 30, slowFail: 7, fastLimit: 8, slowZone: 220,
+  tipPerSec: 0.25, tipMax: 90,
 }
 
 const LL = (lat: number, lon: number) => ({ lat, lon })
@@ -35,6 +36,18 @@ function around(ctx: MissionCtx, n: number, r: number): XZ[] {
     out.push(ctx.world.snap(q) ?? q)
   }
   return out
+}
+/** fire-and-forget subtitles that die quietly when the mission ends (a rejected radio/wait would be unhandled) */
+function chatter(ctx: MissionCtx, who: Parameters<MissionCtx['radio']>[0], lines: string[], gap: number): void {
+  void (async () => {
+    try { for (const l of lines) { await ctx.radio(who, who === 'stranger' ? l : l.replace(/^[\p{L} .]{2,12}: /u, '')); await ctx.wait(gap) } } catch { /* mission over */ }
+  })()
+}
+/** total streets distance through a chain of places starting at the rider */
+function chainLength(ctx: MissionCtx, pts: XZ[]): number {
+  let prev = ctx.world.pos(), d = 0
+  for (const q of pts) { d += ctx.world.routeLength(prev, q) ?? Math.hypot(prev.x - q.x, prev.z - q.z) * 1.4; prev = q }
+  return d
 }
 /** wait until the rider has been below `speed` for `secs` of sim time */
 async function holdStill(ctx: MissionCtx, secs: number, speed = 0.7): Promise<void> {
@@ -68,7 +81,7 @@ function kevinMission(k: KevinSpec): MissionDef {
       const wrong = c === 1
       if (wrong) ctx.state.flags['kevinWrong_' + k.slug] = true
       const dest = wrong ? k.wrongPlace : k.place
-      void (async () => { for (const l of k.phone) { await ctx.radio('kevin', l); await ctx.wait(4) } })()
+      chatter(ctx, 'kevin', k.phone, 4)
       ctx.objective(wrong ? 'Take Kevin "there". Be convincing.' : `Guide Kevin to ${k.real}.`)
       await ctx.goTo(dest, { radius: 40, label: wrong ? 'Totally the right place' : k.real })
       if (wrong) {
@@ -136,11 +149,11 @@ const taxi: MissionDef = {
     ctx.objective('Find your fare.')
     await ctx.goTo(pick, { radius: 25, label: 'Fare' })
     const tl = limit(ctx, pick, drop, 25)
-    void (async () => { for (const l of f.lines) { await ctx.radio('stranger', `${f.name}: ${l}`); await ctx.wait(7) } })()
+    chatter(ctx, 'stranger', f.lines.map(l => `${f.name}: ${l}`), 7)
     const t0 = ctx.world.time()
-    await ctx.deliver({ pickup: pick, dropoff: drop, cargo: 'a ' + f.name.toLowerCase(), timeLimit: tl })
+    await ctx.deliver({ pickup: pick, dropoff: drop, cargo: f.name.toLowerCase(), timeLimit: tl })
     const left = Math.max(0, tl - (ctx.world.time() - t0))
-    const tip = Math.round(left * 0.8)
+    const tip = Math.min(K.tipMax, Math.round(left * K.tipPerSec))
     await ctx.say('stranger', `${f.name}: ${f.tip}`)
     if (tip > 0) ctx.reward(tip, 0)
   },
@@ -156,9 +169,10 @@ const vigilante: MissionDef = {
     await ctx.say('lenteur', 'A bell! Finally, a citizen. Four cars are parked in the bike lane. Ride past and ring. It is not a crime. It is poetry.')
     await ctx.say('lenteur', 'Roses are red, / violets are blue, / the car is on the lane, / and the bell is for you.')
     if (ctx.state.items.includes('bell') === false) ctx.fail('No bell. Bell-Nation is on Rue de Rivoli.')
-    const pts = Array.from({ length: K.vigilantePoints }, () => randPoint(ctx, 150, 700))
+    const pts: XZ[] = []
+    for (let i = 0; i < K.vigilantePoints; i++) pts.push(randPoint(ctx, 150, 450, pts[i - 1]))
     ctx.objective('Ring your bell at the parked cars (ride past).')
-    const n = await ctx.collect(pts, { label: 'Car in the bike lane', all: true, timeLimit: 240 })
+    const n = await ctx.collect(pts, { label: 'Car in the bike lane', all: true, timeLimit: Math.round(chainLength(ctx, pts) / K.mps * K.slack + 30) })
     await ctx.say('lenteur', `${n} cars bell-ed. The Republic thanks you. I will take the credit.`)
   },
 }
@@ -191,16 +205,22 @@ const longCon: MissionDef = {
     await ctx.stealBike({ at: spot, bike: 'brompton', label: 'Brompton', timeLimit: 240 })
     ctx.setWanted(1)
     const owner = randPoint(ctx, 500, 1100, spot)
-    ctx.objective(c === 0 ? 'Return the Brompton to its owner.' : 'Shake the heat, then sell it. (Or return it.)')
+    if (c === 1) {
+      ctx.objective("Fence the Brompton at Gérard's.")
+      await ctx.goTo('gerardShop', { radius: 30, label: "Gérard's (the fence)" })
+      ctx.setWanted(0)
+      await ctx.say('gerard', 'A Brompton! Neveu! I did not ask where it came from. Here is forty euros and no follow-up questions.')
+      await ctx.say('josette', '(on the phone) Selling it, dear? Well. It is a living. But a pension is better.')
+      ctx.reward(40, -1)
+      ctx.rel('josette', -2)
+      return
+    }
+    ctx.objective('Return the Brompton to its owner.')
     await ctx.goTo(owner, { radius: 30, label: 'Owner' })
     ctx.setWanted(0)
-    if (c === 1) {
-      await ctx.say('josette', '(on the phone) You hesitated, dear. That is good. It means you have a conscience, which is a very expensive lock to pick.')
-      ctx.reward(40, -1)
-    }
     await ctx.say('stranger', 'OWNER: My bike! It was stolen an hour ago! And here you are, bringing it back! There are still good people.')
     await ctx.say('jm', '(It is, technically, the best-laundered favour in Paris.)')
-    ctx.reward(c === 0 ? 100 : 0, 1)
+    ctx.reward(100, 1)
     ctx.rel('josette', 5)
   },
 }
@@ -215,7 +235,7 @@ const oldSchool: MissionDef = {
     const spot = randPoint(ctx, 300, 900)
     await ctx.stealBike({ at: spot, bike: 'penny-farthing', label: 'Penny-farthing', timeLimit: 300 })
     ctx.objective('Ride the penny-farthing to the Musée d\'Orsay.')
-    void ctx.radio('josette', 'Josette: Keep your chin up, dear! And your centre of gravity!')
+    chatter(ctx, 'josette', ['Josette: Keep your chin up, dear! And your centre of gravity!'], 1)
     await ctx.goTo('orsay', { radius: 40, label: "Musée d'Orsay", timeLimit: 600 })
     ctx.setWanted(0)
     await ctx.say('stranger', 'CURATOR: Is that... a 1871 original? Please come in. Please, sir. Do not park it. Do not.')
@@ -253,7 +273,7 @@ const rush: MissionDef = {
 
 // ---------------------------------------------------------------- Gérard
 const baguette: MissionDef = {
-  id: 'side-baguette-run', title: 'Before It Goes Stale', giver: 'gerard', kind: 'side', at: 'gerardShop',
+  id: 'side-baguette-run', title: 'Before It Goes Stale', giver: 'gerard', kind: 'side', requires: ['story1'], at: 'gerardShop',
   blurb: 'Fetch a baguette from the boulangerie and bring it back, fast.',
   reward: { money: 60, respect: 1 }, passText: 'The baguette was still, technically, a baguette.',
   async run(ctx) {
@@ -278,7 +298,9 @@ const date: MissionDef = {
     await ctx.say('gerard', 'Follow her. Not creepily. Cyclistically. See if she likes bike rides. Take notes.')
     const c = await ctx.choose('jm', 'This is a bad idea.', ['Do it, discreetly', 'Do it, with binoculars (no)'])
     if (c === 1) await ctx.say('gerard', 'No binoculars! Just your eyes! And your devotion!')
-    await ctx.follow({ from: 'placeVosges', to: 'luxembourg', mps: 4, label: 'Colette', maxGap: 70, minGap: 12 })
+    ctx.objective('Find Colette at Place des Vosges.')
+    await ctx.goTo('placeVosges', { radius: 40, label: 'Colette (Place des Vosges)', timeLimit: limit(ctx, ctx.world.pos(), 'placeVosges', 30) })
+    await ctx.follow({ from: 'placeVosges', to: 'luxembourg', mps: 5.5, label: 'Colette', maxGap: 90, minGap: 8 })
     await ctx.say('jm', '(Colette stops, laughs, pets a dog, buys a croissant, and pedals off. She seems to like cycling.)')
     ctx.text('gerard', 'Well?? Does she?? Tell me everything! Also lend me twenty euros!')
     ctx.rel('gerard', 5)
@@ -296,8 +318,11 @@ const community: MissionDef = {
     await ctx.goTo('champs', { radius: 60, label: 'Pedestrian zone' })
     ctx.objective(`Ride slowly! Under ${K.slowSpeed} m/s for ${K.slowSeconds} s.`)
     let slow = 0, fast = 0, last = ctx.world.time()
+    const zone = ctx.at('champs')
     await ctx.waitFor(() => {
       const t = ctx.world.time(), dt = Math.min(t - last, 0.5); last = t
+      const p = ctx.world.pos()
+      if (Math.hypot(p.x - zone.x, p.z - zone.z) > K.slowZone) return false // stay in the zone to count
       if (ctx.world.speed() > K.fastLimit) fast += dt
       else if (ctx.world.speed() < K.slowSpeed) slow += dt
       if (fast > K.slowFail) return true
@@ -316,14 +341,10 @@ const beta: MissionDef = {
   async run(ctx) {
     await ctx.say('pax', 'JM! Disrupt your commute! I need a human to ride a Vélib from the Hôtel de Ville to my campus. For research. And for engagement.')
     const c = await ctx.choose('jm', 'He is holding a phone on a selfie stick.', ['Fine, but I am keeping the tweet money', 'I will ride it. I will hate it.'])
-    await ctx.stealBike({ at: 'hotelDeVille', bike: 'velib', label: 'Vélib', timeLimit: 300 })
-    void (async () => {
-      for (const l of ['PAX: Live-tweeting: a man is riding a heavy bicycle. It is 2025. Why. #mobilityaslifestyle', 'PAX: Update: he is sweating. Our scooters do not sweat. #synergy', 'PAX: 4.2M impressions. Thank you, JM, for your content.']) {
-        await ctx.radio('pax', l); await ctx.wait(10)
-      }
-    })()
+    await ctx.stealBike({ at: 'hotelDeVille', bike: 'velib', label: 'Vélib at the Hôtel de Ville', timeLimit: limit(ctx, ctx.world.pos(), 'hotelDeVille', 60) })
+    chatter(ctx, 'pax', ['PAX: Live-tweeting: a man is riding a heavy bicycle. It is 2025. Why. #mobilityaslifestyle', 'PAX: Update: he is sweating. Our scooters do not sweat. #synergy', 'PAX: 4.2M impressions. Thank you, JM, for your content.'], 10)
     ctx.objective('Ride the Vélib to the Trottinette.ai Campus.')
-    await ctx.goTo('paxHQ', { radius: 50, label: 'Campus', timeLimit: 1500 })
+    await ctx.goTo('paxHQ', { radius: 50, label: 'Campus', timeLimit: limit(ctx, 'hotelDeVille', 'paxHQ', 120) })
     ctx.setWanted(0)
     await ctx.say('pax', c === 0 ? 'Your equity is a share of a tweet. Congratulations!' : 'Thank you. The feedback is: you suffered. We will reflect that in the pricing.')
     ctx.rel('pax', -2)
@@ -343,9 +364,9 @@ const trial: MissionDef = {
     const pts = [randPoint(ctx, 250, 500)]
     pts.push(randPoint(ctx, 250, 500, pts[0]), randPoint(ctx, 250, 500, pts[1]), randPoint(ctx, 250, 500, pts[2]))
     ctx.objective('Hit the checkpoints!')
-    void ctx.radio('doc', 'Doc: Side effect one: you can hear colours. Side effect two: they are all beige.')
+    chatter(ctx, 'doc', ['Doc: Side effect one: you can hear colours. Side effect two: they are all beige.'], 1)
     const total = pts.reduce((s, p, i) => s + (ctx.world.routeLength(i ? pts[i - 1] : ctx.world.pos(), p) ?? 400), 0)
-    const r = await ctx.checkpoints(pts, { timeLimit: Math.round(total / 7 + 25), label: 'Trial' })
+    const r = await ctx.checkpoints(pts, { timeLimit: Math.round(total / 6 + 30), label: 'Trial' })
     await ctx.say('doc', `${Math.round(r.seconds)} seconds! *whisper* Wonderful. Terrifying. Please come back for the follow-up.`)
     ctx.rel('doc', 5)
   },
