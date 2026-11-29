@@ -3227,6 +3227,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
         if (destination) replan()
       },
       setBikeColour: (frame, accent) => rider?.setBikeColour(frame, accent),
+      dressRider: (look) => rider?.dress(look),
       walkers: () => crowd.all,
       cars: () => traffic.all,
       setBlips: (b) => { minimap.blips = b },

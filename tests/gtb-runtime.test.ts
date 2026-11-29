@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import type { BikeTheft, DialogueLine, GtbUi, GtbWorld, Markers, MissionDef, NpcDef, WantedSystem, XZ } from '../src/gtb/api.ts'
-import { createRuntimeWith, type GtbContent } from '../src/gtb/core/engine.ts'
+import { createRuntimeWith, ZOE_BIKE, ZOE_LOOK, type GtbContent } from '../src/gtb/core/engine.ts'
 import { defaultState } from '../src/gtb/core/state.ts'
 
 const settle = (): Promise<void> => new Promise(r => setTimeout(r, 0))
 
-function fakes(missions: MissionDef[], npcs: Record<string, NpcDef> = {}, answers: number[] = [], over: { line?: GtbUi['line']; bikes?: Partial<BikeTheft> } = {}) {
+function fakes(missions: MissionDef[], npcs: Record<string, NpcDef> = {}, answers: number[] = [], over: { line?: GtbUi['line']; bikes?: Partial<BikeTheft>; world?: Record<string, unknown> } = {}) {
   const w = { pos: { x: 0, z: 0 } as XZ, t: 0, held: false }
   const world = {
     scene: null as never,
@@ -15,6 +15,7 @@ function fakes(missions: MissionDef[], npcs: Record<string, NpcDef> = {}, answer
     setWaypoint() {}, waypointDistance: () => null, setSpeedFactor() {}, halt() {}, hold(on: boolean) { w.held = on }, teleport() {},
     setBikeColour() {}, walkers: () => [], cars: () => [], setBlips() {}, banner() {}, note() {}, action() {}, paused: () => false,
   } satisfies GtbWorld
+  Object.assign(world, over.world ?? {})
   const splashes: string[] = []
   const lines: string[] = []
   const subs: string[] = []
@@ -149,5 +150,35 @@ describe('GTB runtime', () => {
     f.w.pos = { x: 1020, z: 0 }
     await f.step(1)
     expect(f.rt.actionText()).toBe('L — Steal Starter')
+  })
+
+  it('a lead:zoe mission dresses the rider as Zoé on her fixie, and gives JM back at the end', async () => {
+    const dressed: unknown[] = [], colours: string[] = [], speeds: number[] = []
+    const world = { dressRider: (l: unknown) => dressed.push(l), setBikeColour: (f: string) => colours.push(f), setSpeedFactor: (f: number) => speeds.push(f) }
+    const zoe = { ...mission('zoe1', ctx => ctx.wait(1)), lead: 'zoe' as const }
+    const f = fakes([zoe], {}, [], { world })
+    const done = f.rt.start('zoe1')
+    await f.step(1)
+    expect(dressed).toEqual([ZOE_LOOK])
+    expect(speeds.at(-1)).toBeCloseTo(ZOE_BIKE.speed)
+    expect(colours.at(-1)).toBe(ZOE_BIKE.frame)
+    await f.step(4)
+    await done
+    expect(f.state.done).toContain('zoe1')
+    expect(dressed).toEqual([ZOE_LOOK, null])
+    expect(speeds.at(-1)).toBe(1)
+    expect(colours.at(-1)).toBe('#fff')
+    expect(f.state.bike).toBe('starter')
+    expect(f.splashes.slice(0, 2)).toEqual(['zoe:ZOÉ', 'title:zoe1'])
+  })
+
+  it('ctx.setLead switches mid-mission and a failed mission still restores JM', async () => {
+    const dressed: unknown[] = []
+    const f = fakes([mission('swap', async ctx => { ctx.setLead('zoe'); await ctx.wait(1); ctx.fail('nope') })], {}, [], { world: { dressRider: (l: unknown) => dressed.push(l) } })
+    const done = f.rt.start('swap')
+    await f.step(5)
+    await done
+    expect(dressed).toEqual([ZOE_LOOK, null])
+    expect(f.state.done).not.toContain('swap')
   })
 })

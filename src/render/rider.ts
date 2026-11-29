@@ -39,6 +39,9 @@ import { initAssets } from '../assets.ts'
  */
 // (where the kit's assets come from, bucket or public/, is set up by initAssets: src/assets.ts)
 
+/** a recolour: skin, hair, top and bottoms */
+export interface RiderLook { skin: string; hair: string; top: string; bottom: string }
+
 export interface RiderOptions {
   preset?: Preset
   spec?: AvatarSpec
@@ -138,6 +141,7 @@ export class Rider {
     avatar.root.setEnabled(true)
     this.avatar = avatar
     this.claimRenderingGroup()
+    this.base = cloneSpec(avatar.spec)
     if (this.look) this.dress(this.look)
   }
 
@@ -175,7 +179,9 @@ export class Rider {
     list.push(...rest, ...ours)
   }
 
-  private look: { skin: string; hair: string; top: string; bottom: string } | null = null
+  private look: RiderLook | null = null
+  /** the spec as built, before any dress() */
+  private base: ReturnType<typeof cloneSpec> | null = null
 
   /**
    * Wear somebody's colours: skin, hair, top and bottoms. A recolour, not a rebuild — the kit keeps the
@@ -183,10 +189,12 @@ export class Rider {
    * and the walker who was a box a moment ago is recognisably the same person now. Before the body has
    * finished building, the look is held and applied when it arrives.
    */
-  dress(look: { skin: string; hair: string; top: string; bottom: string }): void {
+  dress(look: RiderLook | null): void {
     this.look = look
     const a = this.avatar
     if (!a) return
+    // null: back to the body as built (GTB's ZOÉ chapters dress the player as her, then hand JM back)
+    if (!look) { if (this.base) a.setLook(cloneSpec(this.base)); return }
     const spec = cloneSpec(a.spec)
     spec.skin.color = look.skin
     spec.hair.color = look.hair

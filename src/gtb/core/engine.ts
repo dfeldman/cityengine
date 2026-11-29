@@ -19,9 +19,13 @@ import { createBody } from './body.ts'
 import { createEstate } from './estate.ts'
 import { saveState, SAVE_KEY } from './state.ts'
 import { showTitle, overlayKey } from '../ui/title.ts'
+import { MISSION_SCORE, WANTED_CUE } from '../content/score.ts'
+import type { GtbWorldExtras } from '../world.ts'
 
 // tunables
 const START_RADIUS = 8
+/** seconds a rider is held inside the next story mission's beacon (once per approach) */
+const START_HOLD_S = 5
 const NPC_RADIUS = 6, NPC_SPAWN_M = 600, NPC_MAX_SPEED = 4
 /** a parked bike is offered within STEAL_RADIUS, and stays offered for STEAL_GRACE_S after riding past (up to STEAL_GRACE_M): couch riders roll at 4–10 m/s */
 const STEAL_RADIUS = 8, STEAL_GRACE_S = 1.5, STEAL_GRACE_M = 16
@@ -39,6 +43,16 @@ const WAYPOINT_ARRIVE_M = 15
 /** the bike just left behind on a swap is not offered for stealing back for this long, or until this far away */
 const LEFT_BIKE_S = 3, LEFT_BIKE_M = 6
 const SIDE_COLOUR = '#4ad0ff'
+/** ZOÉ chapters (docs/GTB.md "The leads"): the rider dressed as her, her bike, her speed. Not a content/bikes.ts bike: state.bike stays JM's */
+export const ZOE_LOOK = { skin: '#b06f43', hair: '#16110e', top: '#d8a12a', bottom: '#111111' }
+export const ZOE_BIKE = { id: 'zoe-fixie', frame: '#1c1c1c', accent: '#e0a020', speed: 1.15 }
+export const LEAD_COLOURS: Record<'jm' | 'zoe', string> = { jm: '#e8e8e8', zoe: '#e0a020' }
+/** a change of Zoé's meter this big gets a toast, at most once per REL_TOAST_S */
+const REL_TOAST_MIN = 5, REL_TOAST_S = 8
+/** seconds the MISSION_SCORE pass cue plays after MISSION PASSED */
+const PASS_CUE_S = 20
+/** WANTED_CUE from this many stars */
+const CHASE_CUE_STARS = 3
 /** Docteur Dopage boosts: item id → speed factor × seconds */
 export const DOC_BOOSTS: Record<string, { factor: number; seconds: number }> = { espresso: { factor: 1.25, seconds: 60 } }
 const DOC_DEFAULT = { factor: 1.2, seconds: 60 }
@@ -64,6 +78,8 @@ export interface GtbAudioLike {
   ring?(): void; textPing?(): void; bell?(): void; horn?(): void; coin?(): void; croissant?(): void; steal?(): void
   siren?(on: boolean): void
   radio?(stationId: string | null): void
+  /** the music score (content/score.ts cues); null = off */
+  score?(cue: string | null): void
 }
 
 export interface RuntimeDeps {
@@ -123,7 +139,19 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
     state.money = Math.max(0, Math.round(state.money + d))
     if (d > 0) { state.stats.moneyEarned += d; audio.coin?.() }
   }
-  function rel(npc: NpcId, d: number): void { state.rel[npc] = Math.max(-100, Math.min(100, (state.rel[npc] ?? 0) + d)) }
+  let relToastT = -Infinity
+  function rel(npc: NpcId, d: number): void {
+    if (!Number.isFinite(d)) return
+    const was = state.rel[npc] ?? 0
+    state.rel[npc] = Math.max(-100, Math.min(100, was + d))
+    const ch = state.rel[npc]! - was
+    if (npc === 'zoe' && Math.abs(ch) >= REL_TOAST_MIN && world.time() - relToastT >= REL_TOAST_S) {
+      relToastT = world.time()
+      ui.toast(`${ch > 0 ? '♥' : '💔'} Zoé will remember that.`)
+    }
+  }
+  /** Zoé's meter as five hearts */
+  const hearts = (v = state.rel.zoe ?? 0): string => { const n = Math.max(0, Math.min(5, Math.round((v + 100) / 40))); return '♥'.repeat(n) + '♡'.repeat(5 - n) }
   function text(from: NpcId, message: string): void {
     const n = npcs[from]
     state.texts.push({ from: n?.name ?? from, text: message, at: world.time() })
@@ -169,7 +197,20 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
 
   // ---------------------------------------------------------------- bikes & boosts
   let boosts: { factor: number; until: number }[] = []
-  const applySpeed = (): void => { world.setSpeedFactor(boosts.reduce((f, b) => f * b.factor, bikeDef(state.bike).speed)) }
+  /** who the player rides as; zoeBike: a bike Zoé stole this chapter (null = her fixie) — never state.bike */
+  let lead: 'jm' | 'zoe' = 'jm'
+  let zoeBike: BikeDef | null = null
+  const baseSpeed = (): number => lead === 'zoe' ? (zoeBike?.speed ?? ZOE_BIKE.speed) : bikeDef(state.bike).speed
+  const applySpeed = (): void => { world.setSpeedFactor(boosts.reduce((f, b) => f * b.factor, baseSpeed())) }
+  function setLead(l: 'jm' | 'zoe'): void {
+    const ex = world as GtbWorld & Partial<GtbWorldExtras>
+    if (l === lead) return
+    lead = l
+    zoeBike = null
+    if (l === 'zoe') { ex.dressRider?.(ZOE_LOOK); world.setBikeColour(ZOE_BIKE.frame, ZOE_BIKE.accent) }
+    else { ex.dressRider?.(null); const d = bikeDef(state.bike); world.setBikeColour(d.frame, d.accent) }
+    applySpeed()
+  }
   function setBike(id: string): void {
     const d = bikeDef(id)
     state.bike = d.id
@@ -188,12 +229,18 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
     if (!p) return
     setAction(null, null, true)   // the stolen bike's pill must not linger
     const here = world.pos()
-    if (state.bike) {
+    if (lead === 'zoe') {
+      // Zoé's ride: swap her bike for this one, leave JM's (state.bike) alone; a stolen one she drops stays parked
+      if (zoeBike) (bikes.leave as (p: XZ, b: string) => string | void)({ x: here.x + 1.2, z: here.z + 0.8 }, zoeBike.id)
+      zoeBike = p.bike
+      world.setBikeColour(p.bike.frame, p.bike.accent)
+      applySpeed()
+    } else if (state.bike) {
       const at = { x: here.x + 1.2, z: here.z + 0.8 }
       const left = (bikes.leave as (p: XZ, b: string) => string | void)(at, state.bike)
       leftBike = typeof left === 'string' && left ? { id: left, at: { ...here }, until: world.time() + LEFT_BIKE_S } : null
     }
-    setBike(p.bike.id)
+    if (lead !== 'zoe') setBike(p.bike.id)
     if (p.target) stolen.add(p.id)
     if (p.bike.heat > 0) wanted.add(p.bike.heat)
     state.stats.bikesStolen++
@@ -207,7 +254,7 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
   let splashQ: Promise<void> = Promise.resolve()
   function splash(kind: Parameters<GtbUi['splash']>[0], title: string, sub?: string): Promise<void> {
     splashQ = splashQ.then(() => {
-      if (kind !== 'custom') audio.jingle?.(kind)
+      if (kind !== 'custom' && (kind as string) !== 'zoe') audio.jingle?.(kind)
       return ui.splash(kind, title, sub)
     }).catch(() => {})
     return splashQ
@@ -222,10 +269,20 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
     const s = nextStory()
     return [...(s ? [s] : []), ...missions.filter(m => m.kind === 'side' && isAvail(m))]
   }
+  /** "ZOÉ — Disruption" for a ZOÉ chapter */
+  const chapterTitle = (m: MissionDef): string => m.lead === 'zoe' ? `ZOÉ — ${m.title}` : m.title
   const giverColour = (m: MissionDef): string => m.kind === 'story' ? '#ffd23a' : (m.giver !== 'stranger' && npcs[m.giver]?.colour) || SIDE_COLOUR
   const giverGlyph = (m: MissionDef): string => (m.giver === 'stranger' ? '?' : (npcs[m.giver]?.name ?? m.giver).replace(/^(Tonton|Madame|Inspecteur|Mamie|Docteur|Le)\s+/, '')[0] ?? '?').toUpperCase()
 
   let running: MissionScope | null = null
+  // the music score (audio.score): the mission's cue, else 'zoe' in a ZOÉ chapter, the pass cue for a while, the chase at CHASE_CUE_STARS
+  let missionCue: string | null = null, lastCue: string | null = null, passCue: string | null = null, passCueUntil = -Infinity
+  let scoreNow: string | null | undefined
+  function tickScore(): void {
+    const cue = missionCue ?? (running && lead === 'zoe' ? 'zoe' : null)
+      ?? (state.stars >= CHASE_CUE_STARS ? WANTED_CUE : null) ?? (world.time() < passCueUntil ? passCue : null)
+    if (cue !== scoreNow) { scoreNow = cue; audio.score?.(cue) }
+  }
   let forcePass: (() => void) | null = null
 
   async function startMission(m: MissionDef): Promise<void> {
@@ -235,6 +292,7 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
     delete state.flags.__noReward
     const scope = createScope(m, {
       world, ui, state, markers, wanted, bikes, dialogue, resolve, stolen, trail: () => trail, text, reward, rel, rand, placeName,
+      lead: () => lead, setLead,
     })
     running = scope
     clearStarts()
@@ -243,6 +301,11 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
     const giver = m.giver === 'stranger' ? 'A stranger' : (npcs[m.giver]?.name ?? m.giver)
     let passed = false, noReward = false
     try {
+      setLead(m.lead ?? 'jm')
+      const sc = MISSION_SCORE[m.id]
+      missionCue = sc && sc.start !== undefined ? sc.start : (lead === 'zoe' ? 'zoe' : null)
+      passCueUntil = -Infinity
+      if (lead === 'zoe') await splash('zoe' as Parameters<GtbUi['splash']>[0], 'ZOÉ', m.kind === 'story' ? 'a ZOÉ chapter' : undefined)
       await splash('title', m.title, giver)
       const forced = new Promise<void>(res => { forcePass = res })
       const run = m.run(scope.ctx)
@@ -260,6 +323,9 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
       forcePass = null
       scope.cleanup()
       running = null
+      setLead('jm')
+      lastCue = missionCue
+      missionCue = null
       noReward = !!state.flags.__noReward
       delete state.flags.__noReward
       shownT = -Infinity
@@ -272,6 +338,10 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
       }
       const sub = m.passText ?? (noReward ? (pick(content.quips) ?? '') : `€${m.reward.money}  ·  RESPECT +${m.reward.respect}${content.quips.length ? `  —  ${pick(content.quips)}` : ''}`)
       void splash('passed', 'MISSION PASSED', sub)
+      // pass: a cue, null = silence, undefined = the start cue plays on; faded out PASS_CUE_S later
+      const pc = MISSION_SCORE[m.id]?.pass
+      passCue = pc !== undefined ? pc : lastCue
+      passCueUntil = world.time() + PASS_CUE_S
     }
     save()
     pointToNextStory(false)
@@ -297,8 +367,8 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
   function pointToNextStory(announce: boolean): MissionDef | undefined {
     const s = nextStory()
     if (s && !running) {
-      setFreeWaypoint(resolve(s.at), s.title)
-      if (announce) ui.toast(`🎯 ${s.title}`)
+      setFreeWaypoint(resolve(s.at), chapterTitle(s))
+      if (announce) ui.toast(`🎯 ${chapterTitle(s)}`)
     }
     return s
   }
@@ -379,7 +449,7 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
     state.stats.timesBusted++
     wanted.clear()
     world.halt()
-    if (state.bike !== content.starterBike) setBike(content.starterBike)
+    if (lead === 'jm' && state.bike !== content.starterBike) setBike(content.starterBike)
     void splash('busted', 'VERBALISÉ', `${pick(content.busted) ?? 'Ticket.'}  −€${fine}`)
     running?.abort('VERBALISÉ.')
     save()
@@ -487,7 +557,8 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
       ['Bikes stolen', String(s.bikesStolen)], ['Times verbalisé', String(s.timesBusted)], ['Times épuisé', String(s.timesExhausted)], ['Most stars', '★'.repeat(s.maxStars) || '—'],
       ['Golden croissants', `${s.croissants}/${content.croissants.length || CROISSANT_COUNT}`],
       ['Distance ridden', `${(s.metres / 1000).toFixed(1)} km`], ['Money earned', `€${s.moneyEarned}`], ['Cheats used', String(s.cheatsUsed)],
-      ['Bikes in the garage', String(state.garage.length)], ['Current bike', bikeDef(state.bike).name], ...estate.rows(),
+      ['Bikes in the garage', String(state.garage.length)], ['Current bike', bikeDef(state.bike).name],
+      ...(met('zoe') || state.rel.zoe ? [['Zoé ♥', `${hearts()}  (${state.rel.zoe ?? 0})`] as [string, string]] : []), ...estate.rows(),
     ]
   }
   /** the phone's stats button: available missions (pick one to set the GPS), or the stats screen */
@@ -501,7 +572,8 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
     else if (i > 1) { setFreeWaypoint(resolve(list[i - 2].at), list[i - 2].title); ui.toast(`🎯 ${list[i - 2].title}`) }
   }
   function openPhone(tab?: 'cheats'): void {
-    const contacts: PhoneContact[] = Object.values(npcs).filter(n => met(n.id)).map(n => ({ id: n.id, name: n.name, emoji: n.emoji, colour: n.colour }))
+    const contacts: (PhoneContact & { hearts?: string })[] = Object.values(npcs).filter(n => met(n.id))
+      .map(n => ({ id: n.id, name: n.name, emoji: n.emoji, colour: n.colour, ...(n.id === 'zoe' ? { hearts: hearts() } : {}) }))
     const texts = state.texts.slice().reverse()
     const opts = { contacts, texts, onCall, onCheat, tab, onStats: () => { ui.closePhone(); void missionList() } }
     ui.phone(opts as Parameters<GtbUi['phone']>[0])
@@ -570,11 +642,11 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
       }
       for (const m of shownCached()) {
         if (dist(me, resolve(m.at)) > START_RADIUS) continue
-        if (!shopHit) return setAction(`L — Start: ${m.title}`, () => { void startMission(m) })
+        if (!shopHit) return setAction(`L — Start: ${chapterTitle(m)}`, () => { void startMission(m) })
         // a mission starting at a shop (story 2 at Gérard's): L asks which
         const sh = shopHit
-        return setAction(`L — Start: ${m.title} · ${sh.label.replace(/^L — /, '')}`, () => runInteraction(async () => {
-          const i = await holdMenu(m.title, [{ label: `Start: ${m.title}`, detail: m.blurb }, { label: sh.label.replace(/^L — /, '') }])
+        return setAction(`L — Start: ${chapterTitle(m)} · ${sh.label.replace(/^L — /, '')}`, () => runInteraction(async () => {
+          const i = await holdMenu(chapterTitle(m), [{ label: `Start: ${chapterTitle(m)}`, detail: m.blurb }, { label: sh.label.replace(/^L — /, '') }])
           if (i === 0) void startMission(m); else if (i === 1) await sh.run()
         }))
       }
@@ -625,6 +697,7 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
   let nextAch = 0
   let blipT = -Infinity, saveT = world.time(), nextText = world.time() + TEXT_MIN_S + rand() * (TEXT_MAX_S - TEXT_MIN_S)
   let welcomed = !deps.fresh, guided = !!deps.fresh
+  let startHoldT = 0, startHeldFor: string | null = null
   let siren = false
   let completionNow = completion()
 
@@ -689,6 +762,12 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
     }
     if (croissantMarkers.size) tickCroissants(me, true)
     if (freeWaypoint && !running && dist(me, freeWaypoint) <= WAYPOINT_ARRIVE_M) setFreeWaypoint(null)
+    // couch riders can't stop: pause them a moment inside the next story beacon so the L pill can be pressed
+    const ns = running ? undefined : nextStory()
+    const nsd = ns ? dist(me, resolve(ns.at)) : Infinity
+    if (ns && nsd <= START_RADIUS && startHeldFor !== ns.id && !startHoldT) { startHeldFor = ns.id; startHoldT = t + START_HOLD_S; world.hold(true) }
+    if (startHoldT && (t >= startHoldT || running)) { startHoldT = 0; world.hold(false) }
+    if (startHeldFor && nsd > START_RADIUS * 3) startHeldFor = null
 
     findAction(me)
 
@@ -705,11 +784,12 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
     estate.tick(dt)
     if (!running) estate.tickEggs(me)
 
+    tickScore()
     ui.hud({
       money: state.money, stars: state.stars, respect: state.respect,
       objective: running?.objective ?? null, timer: running?.timer ?? null, counter: running?.counter ?? null,
-      completion: completionNow, radio: radioText,
-    })
+      completion: completionNow, radio: radioText, lead,
+    } as Parameters<GtbUi['hud']>[0])
   }
 
   function key(e: KeyboardEvent): boolean {

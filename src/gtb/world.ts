@@ -50,6 +50,8 @@ export interface GtbWorldExtras {
    * carriageway and the street's heading there. null on bridges, footways, crossings, park paths, model decks.
    */
   kerb(p: XZ, side: number): { at: XZ; heading: number } | null
+  /** dress the player as someone else (a ZOÉ chapter); null gives back the rider's own look */
+  dressRider(look: { skin: string; hair: string; top: string; bottom: string } | null): void
 }
 
 export interface WorldDeps {
@@ -87,6 +89,7 @@ export interface WorldDeps {
   energy(): number | null
   refillEnergy(): void
   riderY(): number
+  dressRider?(look: { skin: string; hair: string; top: string; bottom: string } | null): void
 }
 
 type OnGraph = { edgeId: number; s: number; at: XZ; d: number; seg: number }
@@ -295,6 +298,7 @@ export function createWorld(d: WorldDeps): GtbWorld & GtbWorldExtras {
     energy: () => d.energy(),
     refillEnergy: () => d.refillEnergy(),
     riderY: () => d.riderY(),
+    dressRider: (look) => d.dressRider?.(look),
     airborne,
   }
 }

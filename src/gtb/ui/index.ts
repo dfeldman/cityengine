@@ -12,6 +12,10 @@ export type GtbUiKeys = GtbUi & {
 // tunables
 const HUD_TOP = 236            // px: under the minimap/banner stack
 const SPLASH_MS = 3500
+/** the ZOÉ flourish before a ZOÉ chapter's title */
+const LEAD_SPLASH_MS = 1600
+/** the HUD lead badge: text and colour */
+const LEAD_TAGS: Record<'jm' | 'zoe', [string, string]> = { jm: ['JM', '#e8e8e8'], zoe: ['ZOÉ', '#e0a020'] }
 const TYPE_MS = 16             // per character
 const RIDE_BASE_MS = 1200, RIDE_PER_CHAR = 45, RIDE_QUEUE_MAX = 3
 /** on-screen buttons under the HUD for touch/mouse players: [icon, key code they press, tooltip] */
@@ -79,6 +83,10 @@ const CSS = `
 .gtb-splash.title::before,.gtb-splash.title::after{content:"";position:absolute;left:0;right:0;height:15vh;background:#000}
 .gtb-splash.title::before{top:0}.gtb-splash.title::after{bottom:0}
 .gtb-splash.title{background:rgba(0,0,0,.45)}
+.gtb-splash.zoe{animation-duration:${LEAD_SPLASH_MS}ms;background:rgba(0,0,0,.35)}
+.gtb-splash.zoe .gtb-big{font-size:clamp(70px,14vw,200px);letter-spacing:8px;-webkit-text-stroke:8px #000;transform:skewX(-8deg)}
+.gtb-lead{font-size:16px;padding:1px 8px;border:3px solid #000;border-radius:4px;color:#000;letter-spacing:2px;box-shadow:2px 3px 0 #000}
+.gtb-hearts{color:#ff5a8a;margin-left:6px;letter-spacing:1px}
 .gtb-phone-bg{position:absolute;inset:0;pointer-events:auto}
 .gtb-phone{position:absolute;right:26px;bottom:20px;width:276px;height:480px;background:#16161c;border-radius:36px;border:5px solid #3a3a46;padding:14px 10px 12px;pointer-events:auto;transform:translateY(115%);transition:transform .35s cubic-bezier(.2,.9,.3,1);box-shadow:0 10px 40px #000;display:flex;flex-direction:column;font-family:Arial,sans-serif}
 .gtb-phone.open{transform:none}
@@ -118,6 +126,7 @@ export function createUi(): GtbUiKeys {
 
   // ---------------- HUD
   const hudEl = el('div', 'gtb-hud', '', root)
+  const leadEl = el('div', 'gtb-lead', '', hudEl)
   const moneyEl = el('div', 'gtb-money', '', hudEl)
   const starsEl = el('div', 'gtb-stars', '', hudEl)
   const starSpans: HTMLElement[] = []
@@ -144,7 +153,8 @@ export function createUi(): GtbUiKeys {
   const last: Record<string, unknown> = {}
   const set = <T,>(k: string, v: T, f: (v: T) => void): void => { if (last[k] !== v) { last[k] = v; f(v) } }
 
-  function hud(s: HudState): void {
+  function hud(s: HudState & { lead?: 'jm' | 'zoe' }): void {
+    set('lead', s.lead ?? 'jm', v => { const [t, c] = LEAD_TAGS[v]; leadEl.textContent = t; leadEl.style.background = c })
     set('m', s.money, v => { moneyEl.textContent = eur(v) })
     set('s', s.stars, v => starSpans.forEach((e, i) => e.classList.toggle('on', i < v)))
     set('r', s.respect, v => { respectEl.textContent = `RESPECT ${Math.round(v)}${s.completion ? ` · ${Math.round(s.completion)}%` : ''}` })
@@ -254,12 +264,12 @@ export function createUi(): GtbUiKeys {
   const splashes = new Set<() => void>()
   function splash(kind: SplashKind, title: string, sub?: string): Promise<void> {
     return new Promise<void>(resolve => {
-      const colours: Record<SplashKind, string> = { passed: '#f7d11e', failed: '#e0241d', busted: '#4a86ff', exhausted: '#d03a3a', title: '#fff', custom: '#fff' }
+      const colours: Record<string, string> = { passed: '#f7d11e', failed: '#e0241d', busted: '#4a86ff', exhausted: '#d03a3a', title: '#fff', custom: '#fff', zoe: LEAD_TAGS.zoe[1] }
       const node = el('div', 'gtb-splash ' + kind, '', root)
       const big = el('div', 'gtb-big', esc(title), node); big.style.color = colours[kind]
       if (sub) el('div', 'gtb-ssub', markup(sub), node)
       const done = (): void => { if (!splashes.delete(done)) return; clearTimeout(t); node.remove(); resolve() }
-      const t = window.setTimeout(done, SPLASH_MS)
+      const t = window.setTimeout(done, (kind as string) === 'zoe' ? LEAD_SPLASH_MS : SPLASH_MS)
       splashes.add(done)
     })
   }
@@ -345,7 +355,7 @@ export function createUi(): GtbUiKeys {
     const scr = el('div', 'gtb-scr', '', p.node)
     if (p.tab === 'contacts') {
       p.contacts.forEach((c, i) => {
-        const r = el('div', 'gtb-pi unread' + (i === p.sel ? ' sel' : ''), `<div class="gtb-ci" style="background:${esc(c.colour)}">${esc(c.emoji)}</div><div>${esc(c.name)}</div><div style="margin-left:auto">📞</div>`, scr)
+        const r = el('div', 'gtb-pi unread' + (i === p.sel ? ' sel' : ''), `<div class="gtb-ci" style="background:${esc(c.colour)}">${esc(c.emoji)}</div><div>${esc(c.name)}${(c as PhoneContact & { hearts?: string }).hearts ? `<span class="gtb-hearts">${esc((c as PhoneContact & { hearts?: string }).hearts!)}</span>` : ''}</div><div style="margin-left:auto">📞</div>`, scr)
         r.addEventListener('click', () => p.opts.onCall(c.id))
       })
       if (!p.contacts.length) scr.textContent = 'Aucun contact.'

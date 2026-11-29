@@ -310,6 +310,8 @@ export interface MissionCtx {
   fail(reason: string): never
   /** a place → snapped world x/z */
   at(place: Place): XZ
+  /** switch who the player rides as mid-mission (a ZOÉ chapter that hands over to JM, or back); reset at mission end */
+  setLead(lead: 'jm' | 'zoe'): void
   /** a temporary marker (beacon) the mission owns; removed at mission end */
   beacon(place: Place, colour?: string): { remove(): void }
 }
@@ -334,6 +336,8 @@ export interface MissionDef {
   passText?: string
   /** repeatable (side activities) */
   repeatable?: boolean
+  /** who the player rides as for this mission (default 'jm'); 'zoe' = a ZOÉ chapter (rider dressed as her, HUD tag) */
+  lead?: 'jm' | 'zoe'
 }
 
 // ------------------------------------------------------------------------------------------------ markers (markers.ts)
@@ -357,7 +361,7 @@ export interface Markers {
   /** a Brigade Anti-Cycliste officer on a Segway, flashing blue light */
   police(p: XZ): MarkerHandle
   /** another cyclist (rival racer, follow target, Critical Mass parade) */
-  rider(p: XZ, colour: string): MarkerHandle
+  rider(p: XZ, colour: string, who?: string): MarkerHandle
   /** one of PAX's rental e-scooters (with rider) */
   scooter(p: XZ): MarkerHandle
   /** animations (spin, bob, flash) */

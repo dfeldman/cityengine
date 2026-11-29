@@ -29,6 +29,9 @@ export interface MissionHost {
   text(from: NpcId, message: string): void
   reward(money: number, respect?: number): void
   rel(npc: NpcId, delta: number): void
+  /** who the player rides as; setLead switches (reset by the runner at mission end) */
+  lead(): 'jm' | 'zoe'
+  setLead(lead: 'jm' | 'zoe'): void
   rand(): number
   /** PLACES[id].name */
   placeName(id: string): string | undefined
@@ -265,7 +268,9 @@ export function createScope(def: MissionDef, h: MissionHost): MissionScope {
       const from = at(opts.from), to = at(opts.to)
       const path = world.routePath(from, to, 2) ?? [from, to]
       const scoot = /scoot|trott|pax/i.test(opts.label)
-      const m = handle(scoot ? markers.scooter(from) : markers.rider(from, '#ffffff'))
+      // following Zoé while playing JM: her own rider (markers.ts ZOE_RIDER, passed as the colour)
+      const zoe = h.lead() === 'jm' && /zo[eé]/i.test(opts.label)
+      const m = handle(scoot ? markers.scooter(from) : markers.rider(from, zoe ? 'zoe' : '#ffffff'))
       const fb: Blip = { id: `m${blipN++}`, at: from, colour: '#ff4a3a', big: true }
       scope.blips.set(fb.id, fb)
       const bl = own(() => scope.blips.delete(fb.id))
@@ -393,6 +398,7 @@ export function createScope(def: MissionDef, h: MissionHost): MissionScope {
     text(from, message) { h.text(from, message) },
     reward(money, respect) { alive(); h.reward(money, respect) },
     rel(npc, delta) { h.rel(npc, delta) },
+    setLead(lead) { alive(); h.setLead(lead) },
     fail(reason): never { throw new MissionFailed(reason) },
     at,
     beacon(place, colour) {
