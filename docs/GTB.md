@@ -6,6 +6,28 @@ illegal croissant smuggling and general insolence. Police "chases" end in a tick
 The tone: loud, self-aware, mocking the big-budget crime game (its sirens, its phone calls from needy cousins,
 its "MISSION PASSED" splash, its radio DJs, its wanted stars, its cheat codes, its 100% completion grind).
 
+## How to play
+
+Start the worktree's dev server (`.claude/launch.json` config **gtb**, port 5210) and open
+**http://localhost:5210/?city=paris-centre&gtb=1&mode=couch**
+
+| key | does |
+|---|---|
+| ↑ / ↓ | effort (couch mode: watch the energy bar) |
+| ← / → | turn at the next junction |
+| **L** | interact: start a mission at a yellow beacon, talk to an NPC, steal a parked bike, shop, respray |
+| **Tab** | the Pomme Phone: contacts, texts, cheats, stats |
+| **,** / **.** | radio station |
+| **`** | phone (cheats) |
+| 1–4 | dialogue choices · Space/Enter advances |
+| M | the big map (blips: missions, NPCs, paint shops) |
+
+URL extras: `&gtbreset=1` new game (save is localStorage `gtb.save.v1`) · `&gtbdone=story1,story2` mark missions
+passed (jump ahead) · `&sound=0`.
+
+Debug probes: `window.__gtb` (state, start(id), pass(), fail(), setWanted(n), give(n), tp(placeId), tpXZ(x,z),
+target(), ui()) and `window.__gtbWorld`. Playtest driver: `node tools/gtb-play.mjs <missionId> --done=…`.
+
 ## The hero
 
 **Jean-Michel "JM" Pédale**, 34. Former Tour de France domestique, banned for life for "excessive smugness on a
