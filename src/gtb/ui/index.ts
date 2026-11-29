@@ -17,6 +17,8 @@ const SPLASH_MS = 3500
 const LEAD_SPLASH_MS = 1600
 /** the HUD lead badge: text and colour */
 const LEAD_TAGS: Record<'jm' | 'zoe', [string, string]> = { jm: ['JM', '#e8e8e8'], zoe: ['ZOÉ', '#e0a020'] }
+/** phone chat: typing dots on the newest incoming message when a thread opens; gap before a new timestamp */
+const TYPING_MS = 1000, TS_GAP_S = 300
 const TYPE_MS = 16             // per character
 const RIDE_BASE_MS = 1200, RIDE_PER_CHAR = 45, RIDE_QUEUE_MAX = 3
 /** on-screen buttons under the HUD for touch/mouse players: [icon, key code they press, tooltip] */
@@ -104,6 +106,32 @@ const CSS = `
 .gtb-pi .gtb-ci{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
 .gtb-pi.unread{font-weight:700}.gtb-pi:not(.unread){font-weight:400;color:#bbb}
 .gtb-pi small{display:block;font-weight:700;color:#ff9db8;font-size:11px}
+.gtb-pcv{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:12px;cursor:pointer;border:2px solid transparent;color:#bbb}
+.gtb-pcv.sel,.gtb-pcv:hover{background:#23232c;border-color:#ff5c8a}
+.gtb-pcv .gtb-av{width:36px;height:36px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:20px;flex:none;position:relative}
+.gtb-pcv .gtb-av svg{width:100%;height:100%;display:block}
+.gtb-pcv .gtb-cm{flex:1;min-width:0}
+.gtb-pcv .gtb-cn{display:flex;justify-content:space-between;font-size:13px;color:#eee;font-weight:700}
+.gtb-pcv .gtb-cn i{font:400 10px Arial;color:#888;font-style:normal;flex:none;margin-left:4px}
+.gtb-pcv .gtb-cp{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gtb-pcv.unread .gtb-cp{color:#fff;font-weight:700}
+.gtb-pcv .gtb-dot{width:9px;height:9px;border-radius:50%;background:#3a8dff;flex:none;visibility:hidden}
+.gtb-pcv.unread .gtb-dot{visibility:visible}
+.gtb-pin{color:#ff5a8a;margin-left:4px}
+.gtb-thh{display:flex;align-items:center;gap:6px;padding:0 0 6px;border-bottom:1px solid #23232c;margin-bottom:6px;position:sticky;top:0;background:#0c0c10}
+.gtb-thh .gtb-back{font:700 22px Arial;color:#3a8dff;cursor:pointer;padding:0 6px;line-height:1}
+.gtb-thh .gtb-av{width:28px;height:28px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:16px}
+.gtb-thh .gtb-av svg{width:100%;height:100%}
+.gtb-thh b{font-size:13px;color:#eee}
+.gtb-bub{max-width:82%;padding:7px 10px;border-radius:16px;margin:2px 0;font:14px/1.25 Arial;color:#fff;word-wrap:break-word;width:fit-content}
+.gtb-bub.in{border-bottom-left-radius:4px;margin-right:auto}
+.gtb-bub.out{background:#2a7bf6;border-bottom-right-radius:4px;margin-left:auto}
+.gtb-bts{font:10px Arial;color:#777;text-align:center;margin:8px 0 2px}
+.gtb-bts.out{text-align:right}
+.gtb-typing{display:flex;gap:4px;padding:11px 12px}
+.gtb-typing span{width:7px;height:7px;border-radius:50%;background:#ddd;opacity:.4;animation:gtb-tdot 1s infinite}
+.gtb-typing span:nth-child(2){animation-delay:.15s}.gtb-typing span:nth-child(3){animation-delay:.3s}
+@keyframes gtb-tdot{0%,60%,100%{opacity:.3;transform:none}30%{opacity:1;transform:translateY(-3px)}}
 .gtb-pcode{font:700 24px monospace;text-align:center;background:#000;border-radius:8px;padding:8px;min-height:44px;color:#6fcf4a;letter-spacing:3px;word-break:break-all}
 .gtb-preply{font:700 14px Arial;text-align:center;margin-top:10px;color:#ffd21f;min-height:20px}
 `
@@ -349,8 +377,38 @@ export function createUi(): GtbUiKeys {
   // ---------------- phone
   type Tab = 'contacts' | 'texts' | 'cheats' | 'stats'
   const TABS: [Tab, string][] = [['contacts', '📇 Contacts'], ['texts', '💬 Textos'], ['cheats', '🔢 Codes'], ['stats', '📊 Stats']]
-  interface Phone { bg: HTMLElement; node: HTMLElement; tab: Tab; sel: number; code: string; reply: string; contacts: PhoneContact[]; texts: PhoneText[]; opts: { onCall(id: string): void; onCheat(code: string): string; onStats?: () => void } }
+  interface Phone { convo: string | null; typingUntil: number; bg: HTMLElement; node: HTMLElement; tab: Tab; sel: number; code: string; reply: string; contacts: PhoneContact[]; texts: PhoneText[]; opts: { onCall(id: string): void; onCheat(code: string): string; onStats?: () => void; now?: number | (() => number) } }
   let ph: Phone | null = null
+  const isOut = (t: PhoneText): boolean => t.from === 'jm' || t.from === 'me'
+  const lightColour = (c: string): boolean => { const m = /^#([0-9a-f]{6})$/i.exec(c); if (!m) return false; const n = parseInt(m[1], 16); return (0.3 * (n >> 16) + 0.59 * ((n >> 8) & 255) + 0.11 * (n & 255)) > 150 }
+  function phoneNow(p: Phone): number {
+    const n = p.opts.now
+    const v = typeof n === 'function' ? n() : n
+    return typeof v === 'number' && isFinite(v) ? v : Math.max(0, ...p.texts.map(t => t.at))
+  }
+  function relTime(d: number): string {
+    if (d < 10) return 'now'
+    if (d < 60) return Math.floor(d) + ' s ago'
+    if (d < 3600) return Math.floor(d / 60) + ' min ago'
+    if (d < 86400) return Math.floor(d / 3600) + ' h ago'
+    return Math.floor(d / 86400) + ' d ago'
+  }
+  function avatar(id: string, c?: PhoneContact): string { return portraitSvg(id) ?? esc(c ? c.emoji : '👤') }
+  /** conversations by sender (outgoing texts are grouped under `to` if present, else skipped from grouping), Zoé pinned, newest first */
+  function convos(p: Phone): { id: string; c?: PhoneContact; texts: PhoneText[]; last: PhoneText; unread: boolean }[] {
+    const m = new Map<string, PhoneText[]>()
+    for (const t of p.texts) { const k = isOut(t) ? ((t as PhoneText & { to?: string }).to ?? '') : t.from; if (!k) continue; (m.get(k) ?? m.set(k, []).get(k)!).push(t) }
+    const out = [...m].map(([id, texts]) => ({ id, c: p.contacts.find(x => x.id === id), texts, last: texts.reduce((a, b) => (b.at >= a.at ? b : a)), unread: texts.some(t => !isOut(t) && !t.read) }))
+    out.sort((a, b) => (a.id === 'zoe' ? -1 : 0) - (b.id === 'zoe' ? -1 : 0) || b.last.at - a.last.at)
+    return out
+  }
+  function phoneOpenConvo(p: Phone, id: string): void {
+    p.convo = id
+    const cv = convos(p).find(x => x.id === id)
+    if (cv) { const newest = cv.last; if (!isOut(newest)) p.typingUntil = performance.now() + TYPING_MS; for (const t of cv.texts) t.read = true }
+    phoneRender()
+  }
+  function phoneBack(p: Phone): void { p.convo = null; p.typingUntil = 0; phoneRender() }
   function phoneRender(): void {
     const p = ph; if (!p) return
     p.node.innerHTML = ''
@@ -358,7 +416,7 @@ export function createUi(): GtbUiKeys {
     const tabs = el('div', 'gtb-tabs', '', p.node)
     TABS.forEach(([id, label]) => {
       const t = el('div', 'gtb-tab' + (id === p.tab ? ' sel' : ''), label.replace(/^\S+ /, ''), tabs)
-      t.addEventListener('click', () => { p.tab = id; p.sel = 0; phoneRender() })
+      t.addEventListener('click', () => { p.tab = id; p.sel = 0; p.convo = null; phoneRender() })
     })
     const scr = el('div', 'gtb-scr', '', p.node)
     if (p.tab === 'contacts') {
@@ -368,12 +426,41 @@ export function createUi(): GtbUiKeys {
       })
       if (!p.contacts.length) scr.textContent = 'Aucun contact.'
     } else if (p.tab === 'texts') {
-      const sorted = [...p.texts].sort((a, b) => b.at - a.at)
-      sorted.forEach((t, i) => {
-        const c = p.contacts.find(x => x.id === t.from)
-        el('div', 'gtb-pi' + (t.read ? '' : ' unread') + (i === p.sel ? ' sel' : ''), `<div><small>${esc(c ? c.emoji + ' ' + c.name : t.from)}</small>${esc(t.text)}</div>`, scr)
-      })
-      if (!sorted.length) scr.textContent = 'Aucun message.'
+      if (p.convo) {
+        const cv = convos(p).find(x => x.id === p.convo)
+        if (!cv) { p.convo = null; phoneRender(); return }
+        const h = el('div', 'gtb-thh', '', scr)
+        const bk = el('div', 'gtb-back', '‹', h); bk.addEventListener('click', () => phoneBack(p))
+        el('div', 'gtb-av', avatar(cv.id, cv.c), h).style.background = cv.c ? cv.c.colour : '#555'
+        el('b', '', esc(cv.c ? cv.c.name : cv.id), h)
+        const msgs = [...cv.texts].sort((x, y) => x.at - y.at)
+        const nw = phoneNow(p)
+        let last = -1e9
+        msgs.forEach((t, i) => {
+          const out = isOut(t)
+          if (t.at - last > TS_GAP_S) el('div', 'gtb-bts' + (out ? ' out' : ''), esc(relTime(nw - t.at)), scr)
+          last = t.at
+          const b = el('div', 'gtb-bub ' + (out ? 'out' : 'in'), '', scr)
+          if (!out && cv.c) b.style.background = cv.c.colour
+          if (!out && cv.c && lightColour(cv.c.colour)) b.style.color = '#111'
+          if (i === msgs.length - 1 && !out && p.typingUntil > performance.now()) {
+            b.classList.add('gtb-typing'); b.innerHTML = '<span></span><span></span><span></span>'
+            setTimeout(() => { if (ph === p) phoneRender() }, p.typingUntil - performance.now() + 20)
+          } else b.textContent = t.text
+        })
+        scr.scrollTop = scr.scrollHeight
+      } else {
+        const list = convos(p)
+        const nw = phoneNow(p)
+        list.forEach((cv, i) => {
+          const r = el('div', 'gtb-pcv' + (cv.unread ? ' unread' : '') + (i === p.sel ? ' sel' : ''), '', scr)
+          el('div', 'gtb-av', avatar(cv.id, cv.c), r).style.background = cv.c ? cv.c.colour : '#555'
+          el('div', 'gtb-cm', `<div class="gtb-cn"><span>${esc(cv.c ? cv.c.name : cv.id)}${cv.id === 'zoe' ? '<span class="gtb-pin">♥</span>' : ''}</span><i>${esc(relTime(nw - cv.last.at))}</i></div><div class="gtb-cp">${isOut(cv.last) ? 'You: ' : ''}${esc(cv.last.text)}</div>`, r)
+          el('div', 'gtb-dot', '', r)
+          r.addEventListener('click', () => { p.sel = i; phoneOpenConvo(p, cv.id) })
+        })
+        if (!list.length) scr.textContent = 'Aucun message.'
+      }
     } else if (p.tab === 'cheats') {
       el('div', 'gtb-pcode', esc(p.code) || '&nbsp;', scr)
       el('div', 'gtb-preply', esc(p.reply), scr)
@@ -384,12 +471,12 @@ export function createUi(): GtbUiKeys {
     }
   }
   /** extra opts beyond GtbUi's: `tab` opens on that tab (Backquote: 'cheats'), `onStats` the stats button */
-  function phone(opts: { contacts: PhoneContact[]; texts: PhoneText[]; onCall(id: string): void; onCheat(code: string): string; tab?: Tab; onStats?: () => void }): void {
+  function phone(opts: { contacts: PhoneContact[]; texts: PhoneText[]; onCall(id: string): void; onCheat(code: string): string; tab?: Tab; onStats?: () => void; now?: number | (() => number) }): void {
     closePhone()
     const bg = el('div', 'gtb-phone-bg', '', root)
     const node = el('div', 'gtb-phone', '', root)
     bg.addEventListener('click', closePhone)
-    ph = { bg, node, tab: opts.tab && TABS.some(t => t[0] === opts.tab) ? opts.tab : 'contacts', sel: 0, code: '', reply: '', contacts: opts.contacts, texts: opts.texts, opts: opts as Phone['opts'] }
+    ph = { convo: null, typingUntil: 0, bg, node, tab: opts.tab && TABS.some(t => t[0] === opts.tab) ? opts.tab : 'contacts', sel: 0, code: '', reply: '', contacts: opts.contacts, texts: opts.texts, opts: opts as Phone['opts'] }
     phoneRender()
     requestAnimationFrame(() => requestAnimationFrame(() => node.classList.add('open')))
   }
@@ -401,8 +488,9 @@ export function createUi(): GtbUiKeys {
   function phoneKey(e: KeyboardEvent): void {
     const p = ph; if (!p) return
     const ti = TABS.findIndex(t => t[0] === p.tab)
-    const goTab = (d: number): void => { p.tab = TABS[(ti + d + TABS.length) % TABS.length][0]; p.sel = 0; phoneRender() }
-    const count = p.tab === 'contacts' ? p.contacts.length : p.tab === 'texts' ? p.texts.length : 0
+    const goTab = (d: number): void => { p.convo = null; p.tab = TABS[(ti + d + TABS.length) % TABS.length][0]; p.sel = 0; phoneRender() }
+    const count = p.tab === 'contacts' ? p.contacts.length : p.tab === 'texts' ? (p.convo ? 0 : convos(p).length) : 0
+    if (p.convo && ['Escape', 'Backspace', 'ArrowLeft'].includes(e.code)) { phoneBack(p); return }
     if (e.code === 'Escape') { closePhone(); return }
     if (e.code === 'Backquote') { if (p.tab === 'cheats') closePhone(); else { p.tab = 'cheats'; p.sel = 0; phoneRender() } return }
     if (e.code === 'ArrowLeft') goTab(-1)
@@ -411,6 +499,7 @@ export function createUi(): GtbUiKeys {
     else if (e.code === 'ArrowUp' && count) { p.sel = (p.sel - 1 + count) % count; phoneRender() }
     else if (e.code === 'Enter') {
       if (p.tab === 'contacts') { const c = p.contacts[p.sel]; if (c) p.opts.onCall(c.id) }
+      else if (p.tab === 'texts') { if (!p.convo) { const cv = convos(p)[p.sel]; if (cv) phoneOpenConvo(p, cv.id) } }
       else if (p.tab === 'cheats') { if (p.code) { p.reply = p.opts.onCheat(p.code); p.code = ''; phoneRender() } }
       else if (p.tab === 'stats') p.opts.onStats?.()
     } else if (p.tab === 'cheats') {

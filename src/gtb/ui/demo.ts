@@ -10,6 +10,15 @@ setInterval(() => { t = t > 0 ? t - 1 : 95; ui.hud({ money: 1250, stars: 3, resp
 const contacts = [{ id: 'gerard', name: 'Tonton Gérard', emoji: '🧔', colour: '#f2a33a' }, { id: 'zoe', name: 'Zoé', emoji: '🚲', colour: '#4ad0c0' }]
 const texts = [{ from: 'gerard', text: 'Viens au garage, j\'ai un vélo pour toi.', at: 2 }, { from: 'zoe', text: 'Critical Mass vendredi !', at: 5, read: true }]
 const phoneOpts = { contacts, texts, onCall: (id: string) => ui.toast('Calling ' + id), onCheat: (c: string) => c === 'BAGUETTE' ? 'CHEAT ACTIVATED' : 'Nope', onStats: () => { void ui.stats('Stats', [['Bikes stolen', '3'], ['Metres', '12040']]) } }
+const zt = (text: string, at: number, read = true) => ({ from: 'zoe', text, at, read })
+const chatOpts = { ...phoneOpts, now: 4000, contacts: [...contacts, { id: 'brigitte', name: 'Brigitte', emoji: '👩', colour: '#d96aa7' }, { id: 'pax', name: 'Pax', emoji: '☮️', colour: '#8fd16a' }], texts: [
+  { from: 'gerard', text: 'Viens au garage, j\'ai un vélo pour toi.', at: 2000, read: true },
+  { from: 'brigitte', text: 'Tu as oublié ton casque. Encore.', at: 3500, read: true },
+  { from: 'pax', text: 'the bell is a state of mind', at: 3000 },
+  zt('hey. you alive?', 3300), zt('saw you wipe out on rue de rivoli. very elegant', 3320), zt('no judgement. ok some judgement', 3330),
+  { from: 'jm', text: 'i was testing the pavement', at: 3400, read: true },
+  zt('mm. critical mass is friday. wear something that isn\'t a hoodie', 3880, false),
+] }
 const btns: [string, () => void][] = [
   ['block', () => { void ui.line({ who: g, text: 'Alors, petit, tu veux gagner des euros ? Il y a un vélo mal garé près du Louvre.', choices: ['Oui, Tonton', 'Non merci', 'Combien ?'] }).then(n => ui.toast('choice ' + n)) }],
   ['ride', () => { void ui.line({ who: z, text: 'Derrière toi, la Brigade Anti-Cycliste !', mode: 'ride' }) }],
@@ -20,6 +29,7 @@ const btns: [string, () => void][] = [
   ['title', () => { void ui.splash('title', 'Chapitre 1: Le Vélo Rouge') }],
   ['menu', () => { void ui.menu('Chez Gérard', [{ label: 'Bell', detail: 'Ding ding', price: 20 }, { label: 'Beret', price: 45 }, { label: 'Gold chain', price: 9999, disabled: true }], 'Cash only') }],
   ['phone', () => ui.phone(phoneOpts)],
+  ['chat', () => ui.phone({ ...chatOpts, tab: 'texts' } as typeof phoneOpts)],
   ['toast', () => ui.toast('📱 New text from Tonton Gérard')],
 ]
 const bar = document.getElementById('bar')!

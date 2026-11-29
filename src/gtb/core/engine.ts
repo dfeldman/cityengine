@@ -612,7 +612,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
     const contacts: (PhoneContact & { hearts?: string })[] = Object.values(npcs).filter(n => met(n.id))
       .map(n => ({ id: n.id, name: n.name, emoji: n.emoji, colour: n.colour, ...(n.id === 'zoe' ? { hearts: hearts() } : {}) }))
     const texts = state.texts.slice().reverse()
-    const opts = { contacts, texts, onCall, onCheat, tab, onStats: () => { ui.closePhone(); void missionList() } }
+    const opts = { contacts, texts, onCall, onCheat, tab, now: () => world.time(), onStats: () => { ui.closePhone(); void missionList() } }
     ui.phone(opts as Parameters<GtbUi['phone']>[0])
     for (const t of state.texts) t.read = true
   }
