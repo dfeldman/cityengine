@@ -257,4 +257,19 @@ describe('GTB runtime', () => {
     await done
     expect(figs).toHaveLength(1)
   })
+
+  it('a replayed mission changes no progress (done/money/flags)', async () => {
+    const f = fakes([mission('rp', async ctx => { ctx.state.flags.rp_flag = true; ctx.state.rel.zoe = 3; await ctx.goTo({ x: 0, z: 100 }) })])
+    f.state.done.push('rp')
+    f.state.money = 50
+    const before = JSON.stringify({ d: f.state.done, m: f.state.money, f: f.state.flags, r: f.state.rel })
+    const done = f.rt.replay('rp')
+    await f.step(2)
+    f.w.pos = { x: 0, z: 100 }
+    await f.step(4)
+    await done
+    expect(JSON.stringify({ d: f.state.done, m: f.state.money, f: f.state.flags, r: f.state.rel })).toBe(before)
+    expect(f.splashes).toContain('passed:REPLAY COMPLETE')
+    expect(f.splashes).not.toContain('passed:MISSION PASSED')
+  })
 })

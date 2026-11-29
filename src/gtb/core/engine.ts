@@ -106,6 +106,8 @@ export interface RuntimeDeps {
 export interface GtbRuntimeDebug extends GtbRuntime {
   state: GtbState
   start(id: string): Promise<void>
+  /** replay a completed story mission: no reward, no progress change */
+  replay(id: string): Promise<void>
   /** the mission currently running */
   running(): string | null
   pass(): void
@@ -354,8 +356,11 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
   }
   let forcePass: (() => void) | null = null
 
-  async function startMission(m: MissionDef): Promise<void> {
+  /** replay mode: nothing a mission does survives (done/money/flags/rel/items/bike/garage/stats are restored) */
+  const SKIP_FARE = 20
+  async function startMission(m: MissionDef, replay = false): Promise<void> {
     if (running) return
+    const snap = replay ? structuredClone({ flags: state.flags, rel: state.rel, money: state.money, items: state.items, bike: state.bike, garage: state.garage, stats: state.stats, respect: state.respect, done: state.done, stars: state.stars }) : null
     // a mission that pays its own way (e.g. a branch with its own ctx.reward) sets state.flags.__noReward = true
     // during run(); the runner then skips m.reward on MISSION PASSED. Cleared at every start and end, never saved.
     delete state.flags.__noReward
@@ -389,7 +394,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
       const msg = e instanceof MissionFailed ? e.message || 'Mission failed.' : 'Something went wrong.'
       const reason = msg.charAt(0).toUpperCase() + msg.slice(1)
       if (!(e instanceof MissionFailed)) console.error('gtb: mission crashed', m.id, e)
-      state.stats.missionsFailed++
+      if (!replay) state.stats.missionsFailed++
       scope.abort(reason)
       failed = true
       void splash('failed', 'MISSION FAILED', reason)
@@ -404,6 +409,19 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
       noReward = !!state.flags.__noReward
       delete state.flags.__noReward
       shownT = -Infinity
+      if (snap) {
+        for (const k of Object.keys(state.flags)) delete state.flags[k]
+        Object.assign(state.flags, snap.flags)
+        state.rel = snap.rel; state.money = snap.money; state.items = snap.items; state.garage = snap.garage
+        state.stats = snap.stats; state.respect = snap.respect; state.done = snap.done
+        if (state.bike !== snap.bike) { state.bike = snap.bike; setBike(snap.bike) }
+      }
+    }
+    if (replay) {
+      if (passed) void splash('passed', 'REPLAY COMPLETE', 'No reward — the story stays as it was.')
+      save()
+      pointToNextStory(false)
+      return
     }
     if (passed) {
       if (!state.done.includes(m.id)) state.done.push(m.id)
@@ -658,12 +676,26 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
   /** the phone's stats button: available missions (pick one to set the GPS), or the stats screen */
   async function missionList(): Promise<void> {
     const list = running ? [] : shownMissions()
+    const replayable = running ? [] : missions.filter(m => m.kind === 'story' && state.done.includes(m.id))
+    const next = running ? undefined : nextStory()
     const items: MenuItem[] = [{ label: '📊 Stats', detail: `${completion()}% complete` }, { label: '🏆 Achievements', detail: `${ACHIEVEMENTS.filter(a => state.flags[`ach_${a.id}`]).length}/${ACHIEVEMENTS.length}` },
+      { label: '🎬 Replay a story mission', detail: replayable.length ? `${replayable.length} to choose from` : 'none completed yet' },
+      { label: '⏭ Skip to next mission start', detail: next ? `${chapterTitle(next)}  (€${SKIP_FARE} taxi-vélo fare)` : 'no story mission waiting' },
       ...list.map(m => ({ label: m.title, detail: `${m.giver === 'stranger' ? 'A stranger' : (npcs[m.giver]?.name ?? m.giver)} — ${m.blurb}  (€${m.reward.money})` }))]
     const i = await holdMenu('Missions', items, running ? 'Finish the current mission first.' : 'Pick one to set the GPS.')
     if (i === 0) void ui.stats('Stats', statsRows())
     else if (i === 1) void ui.stats('Achievements', ACHIEVEMENTS.map(a => [`${state.flags[`ach_${a.id}`] ? '✓' : '✗'} ${a.name}`, a.blurb] as [string, string]))
-    else if (i > 1) { setFreeWaypoint(resolve(list[i - 2].at), list[i - 2].title); ui.toast(`🎯 ${list[i - 2].title}`) }
+    else if (i === 2) {
+      if (!replayable.length) { ui.toast('Nothing to replay yet.'); return }
+      const j = await holdMenu('Replay a story mission', replayable.map(m => ({ label: chapterTitle(m), detail: m.blurb })), 'No reward, no respect — your progress is untouched.')
+      if (j >= 0 && !running) { const m = replayable[j]; world.teleport(resolve(m.at)); void startMission(m, true) }
+    } else if (i === 3) {
+      if (!next || running) { ui.toast('No story mission waiting.'); return }
+      if (state.money < SKIP_FARE) { ui.toast(`🚕 Taxi-vélo wants €${SKIP_FARE}. You have lint.`); return }
+      addMoney(-SKIP_FARE)
+      world.teleport(resolve(next.at))
+      ui.toast(`🚕 Taxi-vélo: −€${SKIP_FARE}. "Pourboire? Non? Bon."`)
+    } else if (i > 3) { setFreeWaypoint(resolve(list[i - 4].at), list[i - 4].title); ui.toast(`🎯 ${list[i - 4].title}`) }
   }
   function openPhone(tab?: 'cheats'): void {
     const contacts: (PhoneContact & { hearts?: string })[] = Object.values(npcs).filter(n => met(n.id))
@@ -952,6 +984,10 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
       const m = missions.find(x => x.id === id)
       if (!m) { console.warn('gtb: no mission', id); return Promise.resolve() }
       return startMission(m)
+    },
+    replay(id: string) {
+      const m = missions.find(x => x.id === id)
+      return m ? startMission(m, true) : Promise.resolve()
     },
     running: () => running?.def.id ?? null,
     pass() { forcePass?.() },
