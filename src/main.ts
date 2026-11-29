@@ -273,6 +273,8 @@ if (params.get('model')) {
     at: (tourPick ? { lat: tourPick.stops[0].lat, lon: tourPick.stops[0].lon } : null) ?? parseLatLon(params.get('at') ?? '') ?? platform?.resumeAt(city) ?? undefined,
     // tour mode, and which tour (null: a free ride)
     tour: touring ? { pick: tourPick } : undefined,
+    // GRAND THEFT BICYCLE (docs/GTB.md)
+    gtb: params.get('gtb') === '1',
     // the city's own in-place jump (game.ts `__jump`), so going to a place inside it does not reload the page
     goTo: (text: string, here?: boolean) => goTo(text, cities, here ? city : undefined,
       (ll) => (window as unknown as { __jump?: (lat: number, lon: number) => boolean }).__jump?.(ll.lat, ll.lon) ?? false),

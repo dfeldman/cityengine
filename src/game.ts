@@ -137,6 +137,7 @@ import type { Platform } from './platform.ts'
 import { EndScreen, type EndDelivery, type EndTour } from './ui/end-screen.ts'
 import { Tools } from '@babylonjs/core/Misc/tools'
 import { Navigator, pointAlong } from './sim/navigate.ts'
+import type { GtbRuntime } from './gtb/index.ts' // GTB (type only: nothing of src/gtb loads without ?gtb=1)
 import { Transit, type Placer, type TransitKind, type VehicleView } from './sim/transit.ts'
 import { Ride, cornerRadius } from './sim/ride.ts'
 import { addEdges, departureBearing, exits, resolve, type CityGraph, type Edge } from './city/graph.ts'
@@ -225,6 +226,8 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   route?: 'auto' | 'manual'
   /** TOUR MODE (src/game/tour.ts): no deliveries; `pick` the tour to ride, null for a free ride */
   tour?: { pick: Tour | null }
+  /** GRAND THEFT BICYCLE (docs/GTB.md, src/gtb): no deliveries, no welcome or landmark cards; GTB runs the show */
+  gtb?: boolean
   /** how much the device can hold (src/tier.ts); desktop when not said */
   tier?: Tier
   /** couch, trainer or trainer debug (src/modes.ts); trainer debug when not said (the tools' and tests' game) */
@@ -1817,7 +1820,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
    * Whether THE DELIVERY GAME is on. It is one game played in this world; tour mode (src/game/tour.ts) is another,
    * and more are coming (owner, 2026-10-27) — each turns this off and brings its own.
    */
-  const deliveries = !opts.tour
+  const deliveries = !opts.tour && !opts.gtb // GTB
   const kitchenList = src.index.region === 'san-francisco' ? SF_KITCHENS.restaurants : src.index.region === 'paris' ? PARIS_KITCHENS.restaurants : []
   const kitchens: Source[] = (() => {
     const pr = new Projection(pkg.origin)
@@ -2064,7 +2067,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
     for (const l of pkg.landmarks ?? []) staticPlaces.push({ name: l.name, x: l.x, z: l.z })
   }
   // (not in tour mode: the stop card, ui/tour.ts, has its corner)
-  const card = opts.freeze || opts.tour ? null : new LandmarkCard(function* () {
+  const card = opts.freeze || opts.tour || opts.gtb ? null : new LandmarkCard(function* () {
     yield* landmarks?.placed ?? []
     yield* staticPlaces
   })
@@ -3178,6 +3181,68 @@ export async function game(canvas: HTMLCanvasElement, opts: {
    * ride cost the rider no time at all.
    */
   let simSeconds = 0
+  // ---------------------------------------------------------------- GTB: Grand Theft Bicycle (docs/GTB.md)
+  // The GtbWorld adapter's closures (src/gtb/world.ts). Nothing of src/gtb is loaded unless opts.gtb.
+  let gtbRuntime: GtbRuntime | null = null
+  let gtbHold = false
+  let gtbWaypoint: { x: number; z: number } | null = null
+  let gtbLabel = ''
+  const gtbBaseSpeedup = ride.speedup
+  const startGtbMode = async (): Promise<void> => {
+    const [{ createWorld }, { startGtb }] = await Promise.all([import('./gtb/world.ts'), import('./gtb/index.ts')])
+    const world = createWorld({
+      scene, rides,
+      skipEdge: (e) => e.name === GONDOLA_NAME || e.name === LIFT_NAME,
+      pos: () => ({ x: lastAt.x, z: lastAt.z }),
+      heading: () => lastDrawn?.heading ?? nav.heading(),
+      speed: () => lastState?.speed ?? 0,
+      time: () => simSeconds,
+      travelled: () => nav.travelled,
+      toLocal: (ll) => proj.toLocal(ll),
+      toLatLon: (p) => proj.toLatLon(p),
+      landmarks: () => [...(landmarks?.placed ?? []), ...(pkg.landmarks ?? [])],
+      groundY: (p) => city.terrain.heightAt(p.x, p.z),
+      setWaypoint: (p, label) => {
+        gtbWaypoint = p ? { x: p.x, z: p.z } : null
+        gtbLabel = label ?? ''
+        if (gtbWaypoint) { destination = gtbWaypoint; tour = null; deliveryRouted = false; replan() } else clearRoute()
+      },
+      waypointDistance: () => gtbWaypoint && destination === gtbWaypoint && route ? route.length : null,
+      setSpeedFactor: (f) => { ride.speedup = gtbBaseSpeedup * Math.max(0.05, f) },
+      halt: () => ride.halt(),
+      hold: (on) => { gtbHold = on },
+      teleport: (p) => {
+        const got = placeOnGraph(p, nav.heading())
+        if (!got) return
+        nav.placeAt(got.pos)
+        ride.halt()
+        const at = nav.at()
+        lastAt = { x: at.x, z: at.z }
+        lastDrawn = null
+        city.update(at.x, at.z)
+        camHeading = nav.heading()
+        if (destination) replan()
+      },
+      setBikeColour: (frame, accent) => rider?.setBikeColour(frame, accent),
+      walkers: () => crowd.all,
+      cars: () => traffic.all,
+      setBlips: (b) => { minimap.blips = b },
+      banner: (t, sub, ms) => hud.banner(t, sub, ms),
+      note: (t) => hud.note(t),
+      action: (t, tap) => hud.action(t, tap),
+      paused: () => controls.paused() || minimap.isLarge,
+    })
+    ;(window as unknown as Record<string, unknown>).__gtbWorld = world
+    gtbRuntime = await startGtb(world)
+    ;(window as unknown as Record<string, unknown>).__gtb = gtbRuntime
+    // capture phase on window: GTB's keys win over every game handler
+    addEventListener('keydown', (e) => {
+      if (!gtbRuntime) return
+      if (e.target instanceof HTMLElement && e.target.closest('input, textarea, select')) return
+      if (gtbRuntime.key(e)) { e.preventDefault(); e.stopImmediatePropagation() }
+    }, true)
+  }
+  // ---------------------------------------------------------------- /GTB
   const frame = (): void => {
     /*
      * Nothing to draw into: a hidden or collapsed pane leaves the canvas a pixel or so tall, render targets scaled
@@ -3340,7 +3405,9 @@ export async function game(canvas: HTMLCanvasElement, opts: {
         routedAt = now
         replan()
         // (a delivery's own stop is the delivery's to announce: it says "picked up" and routes on)
-        if (route && route.length < 20 && !deliveryRouted && !guide) {
+        // GTB: its waypoint is its own to announce (and wins back the GPS when cleared or replaced)
+        if (gtbWaypoint && destination !== gtbWaypoint) { destination = gtbWaypoint; replan() }
+        if (route && route.length < 20 && !deliveryRouted && !guide && !(gtbWaypoint && destination === gtbWaypoint)) {
           const here = destination!
           const reached = placeName(here)
           if (tour && nextWaypoint()) {
@@ -3379,7 +3446,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
         const next = route.turnRound ? 'turn round' : exit && junction && exit.turn !== 'straight' ? `${exit.turn} soon` : ''
         // a tour: which stop and how far to it, then how far ridden of the whole (owner, 2026-10-29: "display current
         // and total distance, as well as current and total waypoints")
-        let line = `${tour ? `${tour.of - tour.left.length}/${tour.of} · ` : ''}${left}`
+        let line = `${gtbWaypoint && destination === gtbWaypoint && gtbLabel ? `${gtbLabel} · ` : ''}${tour ? `${tour.of - tour.left.length}/${tour.of} · ` : ''}${left}` // GTB label
         if (guide) {
           const km = statsOf(guide.tour)?.km
           const d = (m: number): string => (imperialNow() ? (m / 1609.344) : (m / 1000)).toFixed(1)
@@ -3433,7 +3500,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
       // …and while the rider is picking themselves up after a collision (render/rider.ts `tumble`)
       const pausedNow = controls.paused() ? 'paused' : frozen ? 'frozen' : menuHeld ? 'menu' : ''
       if (pausedNow !== pausedWas) { telemetryEvent(pausedNow ? 'pause' : 'unpause', { why: pausedNow || pausedWas }); pausedWas = pausedNow }
-      const hold = frozen || menuHeld || jumpWait() || controls.paused() || riding || !!rider?.tumbling || stillInWay(lastRider, now) || welcomeOpen() || tourPicking
+      const hold = frozen || menuHeld || jumpWait() || controls.paused() || riding || !!rider?.tumbling || stillInWay(lastRider, now) || welcomeOpen() || tourPicking || gtbHold // GTB
         // (waiting at the gondola's station: the cabin is boarded, the track is not ridden; and in a lift)
         || (!riding && nav.edge.name === GONDOLA_NAME)
         || (!riding && nav.edge.name === LIFT_NAME && liftUsed !== nav.position.edgeId)
@@ -4010,6 +4077,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
       // nothing above runs while paused
       minimap.draw(lastAt, camHeading, null)
     }
+    gtbRuntime?.tick(!controls.paused() && !minimap.isLarge ? dt : 0) // GTB
     scene.render()
     // the first frame builds every tile in view at once: its cost is the stutter a new area would bring
     if (marks.firstFrame === undefined) { mark('firstFrame'); firstFrameAt = performance.now() }
@@ -4026,7 +4094,8 @@ export async function game(canvas: HTMLCanvasElement, opts: {
       if (recovered) setTimeout(tell, 800)
       // and the welcome screen over the city, gone at the first key (BUGS.md #165)
       // (in tour mode the picker was the welcome: main.ts)
-      if (!opts.freeze && !opts.tour) welcomeScreen(src.index?.name ?? opts.city, !nav.fast, !!opts.platform, pkg.region)
+      if (opts.gtb) void startGtbMode() // GTB
+      else if (!opts.freeze && !opts.tour) welcomeScreen(src.index?.name ?? opts.city, !nav.fast, !!opts.platform, pkg.region)
       else if (opts.tour) {
         tourFrom = { m: nav.travelled, s: simSeconds }
         hud.banner(guide ? guide.tour.name : 'Free ride', guide ? `${guide.count} stops` : 'ride wherever you like · Esc → Tour to choose one', 6000)
