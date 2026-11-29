@@ -14,6 +14,8 @@ const HUD_TOP = 236            // px: under the minimap/banner stack
 const SPLASH_MS = 3500
 const TYPE_MS = 16             // per character
 const RIDE_BASE_MS = 1200, RIDE_PER_CHAR = 45, RIDE_QUEUE_MAX = 3
+/** on-screen buttons under the HUD for touch/mouse players: [icon, key code they press, tooltip] */
+const HUD_BUTTONS: [string, string, string][] = [['📱', 'Tab', 'Phone (Tab)'], ['📻', 'Period', 'Next radio station (.)'], ['🔔', 'KeyK', 'Bell (K)']]
 const FONT = `"Pricedown", "Impact", "Haettenschweiler", "Arial Narrow Bold", "Arial Black", sans-serif`
 
 const CSS = `
@@ -27,7 +29,11 @@ const CSS = `
 .gtb-star.on{color:#fff;animation:gtbStar 1s steps(2) infinite}
 @keyframes gtbStar{50%{color:#bcd4ff}}
 .gtb-respect{font-size:15px;color:#e8c1ff;-webkit-text-stroke:3px #000;paint-order:stroke fill;letter-spacing:1px}
-.gtb-radio{width:260px;overflow:hidden;white-space:nowrap;background:rgba(0,0,0,.55);border-radius:6px;padding:3px 0;margin-top:4px;font-size:13px;color:#ffd96a;border:1px solid rgba(255,255,255,.2)}
+.gtb-radio{width:320px;overflow:hidden;white-space:nowrap;background:rgba(0,0,0,.55);border-radius:6px;padding:3px 0;margin-top:4px;font:700 15px Arial,sans-serif;color:#ffd96a;border:1px solid rgba(255,255,255,.2)}
+.gtb-btns{display:flex;gap:6px;margin-top:6px;pointer-events:auto;position:relative;z-index:40}
+.gtb-hbtn{width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font:18px Arial,sans-serif;cursor:pointer;opacity:.75;touch-action:manipulation}
+.gtb-hbtn:hover{opacity:1;background:rgba(0,0,0,.75)}
+.gtb-num{font-style:normal;color:#ffd21f;margin-right:8px;font-family:Arial,sans-serif;font-weight:700}
 .gtb-radio span{display:inline-block;padding-left:100%;animation:gtbMarq 14s linear infinite}
 @keyframes gtbMarq{to{transform:translateX(-100%)}}
 .gtb-timer{position:absolute;top:70px;left:50%;transform:translateX(-50%);font-size:44px;letter-spacing:2px}
@@ -37,12 +43,12 @@ const CSS = `
 .gtb-act{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);background:#ffd21f;color:#000;font:700 18px Arial,sans-serif;padding:7px 18px;border-radius:22px;border:3px solid #000;box-shadow:0 3px 0 #000;pointer-events:auto;cursor:pointer;white-space:nowrap;display:none}
 .gtb-obj b{font-weight:normal;color:#ffd21f}
 .gtb-sub{position:absolute;bottom:146px;left:50%;transform:translateX(-50%);max-width:70vw;text-align:center;font-size:21px;background:rgba(0,0,0,.55);padding:6px 16px;border-radius:8px;font-family:Arial,Helvetica,sans-serif;font-weight:700;line-height:1.3}
-.gtb-hasdlg .gtb-sub{bottom:250px}
+.gtb-hasdlg .gtb-sub{bottom:286px}
 .gtb-toasts{position:absolute;top:16px;left:16px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
 .gtb-toast{background:rgba(10,10,14,.82);border-left:5px solid #ffd21f;padding:7px 14px;border-radius:6px;font:700 15px Arial,sans-serif;animation:gtbIn .25s ease-out;max-width:340px}
 .gtb-toast.out{opacity:0;transform:translateX(-30px);transition:.4s}
 @keyframes gtbIn{from{opacity:0;transform:translateX(-30px)}}
-.gtb-dlg{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);width:min(820px,94vw);background:rgba(8,8,12,.88);border-radius:16px;padding:14px 18px;display:flex;gap:16px;pointer-events:auto;cursor:pointer;box-shadow:0 6px 30px rgba(0,0,0,.6)}
+.gtb-dlg{position:absolute;bottom:58px;left:50%;transform:translateX(-50%);width:min(820px,94vw);background:rgba(8,8,12,.88);border-radius:16px;padding:14px 18px;display:flex;gap:16px;pointer-events:auto;cursor:pointer;box-shadow:0 6px 30px rgba(0,0,0,.6)}
 .gtb-av{flex:none;width:66px;height:66px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:36px;border:4px solid #fff}
 .gtb-dlg-body{flex:1;min-width:0}
 .gtb-name{font-size:24px;letter-spacing:1px;-webkit-text-stroke:3px #000;paint-order:stroke fill}
@@ -118,6 +124,12 @@ export function createUi(): GtbUiKeys {
   for (let i = 0; i < 5; i++) starSpans.push(el('span', 'gtb-star', '★', starsEl))
   const respectEl = el('div', 'gtb-respect', '', hudEl)
   const radioEl = el('div', 'gtb-radio', '', hudEl); radioEl.style.display = 'none'
+  // touch / mouse: the same as Tab (phone), Period (next station), KeyK (bell) — synthesized keydowns on window
+  const btns = el('div', 'gtb-btns', '', hudEl)
+  for (const [icon, code, tip] of HUD_BUTTONS) {
+    const b = el('div', 'gtb-hbtn', icon, btns); b.title = tip
+    b.addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); window.dispatchEvent(new KeyboardEvent('keydown', { code, key: code === 'Period' ? '.' : code === 'KeyK' ? 'k' : code, bubbles: true, cancelable: true })) })
+  }
   const timerEl = el('div', 'gtb-timer gtb-stroke', '', root)
   const counterEl = el('div', 'gtb-counter gtb-stroke', '', root)
   const objEl = el('div', 'gtb-obj', '', root)
@@ -273,12 +285,12 @@ export function createUi(): GtbUiKeys {
       const m: Menu = { node, items, sel: Math.max(0, items.findIndex(i => !i.disabled)), resolve }
       items.forEach((it, i) => {
         const r = el('div', 'gtb-item' + (it.disabled ? ' dis' : ''),
-          `<div>${esc(it.label)}${it.detail ? `<small>${esc(it.detail)}</small>` : ''}</div>${it.price != null ? `<div class="gtb-price">€${it.price}</div>` : ''}`, panel)
+          `<div>${i < 9 ? `<i class="gtb-num">${i + 1}</i>` : ''}${esc(it.label)}${it.detail ? `<small>${esc(it.detail)}</small>` : ''}</div>${it.price != null ? `<div class="gtb-price">€${it.price}</div>` : ''}`, panel)
         r.addEventListener('mouseenter', () => { if (!it.disabled) { m.sel = i; paint() } })
         r.addEventListener('click', () => { if (!it.disabled) menuDone(i) })
         rows.push(r)
       })
-      el('div', 'gtb-foot', esc(footer ?? '') + (footer ? '<br>' : '') + '↑↓ Enter · Esc to leave', panel)
+      el('div', 'gtb-foot', esc(footer ?? '') + (footer ? '<br>' : '') + '1–9 / ↑↓ Enter · Esc to leave', panel)
       node.addEventListener('click', e => { if (e.target === node) menuDone(-1) })
       const paint = (): void => rows.forEach((r, i) => r.classList.toggle('sel', i === m.sel))
       ;(m as Menu & { paint?: () => void }).paint = paint
@@ -292,6 +304,8 @@ export function createUi(): GtbUiKeys {
       for (let k = 1; k <= n; k++) { const j = (m.sel + d * k + n * k) % n; if (!m.items[j].disabled) { m.sel = j; break } }
       m.paint?.()
     }
+    const dg = /^(?:Digit|Numpad)([1-9])$/.exec(e.code)
+    if (dg) { const j = +dg[1] - 1; if (m.items[j] && !m.items[j].disabled) menuDone(j); return }
     if (e.code === 'ArrowDown') step(1)
     else if (e.code === 'ArrowUp') step(-1)
     else if (e.code === 'Enter' || e.code === 'Space') { if (m.items[m.sel] && !m.items[m.sel].disabled) menuDone(m.sel) }

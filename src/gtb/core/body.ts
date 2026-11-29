@@ -25,6 +25,8 @@ const EXHAUST_FINE = 100
 const EMPTY_AT = 0.001
 /** seconds after waking before the bar can trigger again */
 const EXHAUST_COOLDOWN_S = 10
+/** energy fractions that warn before ÉPUISÉ (each once, re-armed when the bar is back above LOW_REARM) */
+const LOW_WARN = [0.3, 0.12], LOW_REARM = 0.45
 const STUNT_MIN_AIR_S = 0.25
 /** airtime or drop past these is INSANE, below MILDLY IMPRESSIVE */
 const STUNT_INSANE_AIR_S = 1.0, STUNT_INSANE_DROP_M = 3
@@ -108,12 +110,19 @@ export function createBody(world: GtbWorld, h: BodyHooks): Body {
   }
 
   // ---------------------------------------------------------------- speed joke
-  let fast = 0, joked = false
+  let fast = 0, joked = false, warned = 0
 
   function tick(dt: number): void {
     if (dt <= 0) return
     const e = x.energy?.() ?? null
     if (e !== null && e <= EMPTY_AT && world.time() - wokeAt > EXHAUST_COOLDOWN_S) { exhaust(); return }
+    if (e !== null) {
+      if (e > LOW_REARM) warned = 0
+      else if (warned < LOW_WARN.length && e <= LOW_WARN[warned]) {
+        warned++
+        h.ui.toast(warned === 1 ? '⚡ Energy low — ease off (↓) or grab a croissant, or it\'s ÉPUISÉ.' : '⚡⚡ Energy nearly gone! Ease off NOW (↓↓).', 6000)
+      }
+    }
 
     if (x.airborne) {
       if (x.airborne()) {

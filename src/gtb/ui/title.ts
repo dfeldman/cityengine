@@ -56,6 +56,7 @@ const CSS = `
  background:radial-gradient(ellipse at 50% 40%,rgba(0,0,0,.55),rgba(0,0,0,.92));animation:gtbTfade .8s ease-out}
 @keyframes gtbTfade{from{opacity:0}}
 #gtb-title.over{background:rgba(0,0,0,.82)}
+body:has(#gtb-title:not(.over)) #gtb-ui .gtb-hud{visibility:hidden}
 #gtb-title *{box-sizing:border-box}
 .gtbt-logo{display:flex;flex-direction:column;align-items:center;line-height:.82;transform:rotate(-3deg);margin-bottom:6px}
 .gtbt-w{font-size:min(15vh,17vw);letter-spacing:2px;-webkit-text-stroke:min(1.6vh,10px) #000;paint-order:stroke fill;text-shadow:5px 7px 0 #000;font-weight:normal;text-transform:uppercase}

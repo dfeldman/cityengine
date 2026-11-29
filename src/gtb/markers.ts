@@ -18,7 +18,7 @@ import type { Scene } from '@babylonjs/core/scene'
 import type { GtbWorld, Markers, MarkerHandle, SpeakerLook, XZ } from './api.ts'
 
 // ---- tunables
-const BEACON_R = 2.5, BEACON_H = 6, BEACON_ALPHA = 0.35, BEACON_BEAM_H = 140, BEACON_COLOUR = '#ffd400'
+const BEACON_R = 2.5, BEACON_H = 6, BEACON_ALPHA = 0.35, BEACON_BEAM_H = 140, BEACON_BEAM_D = 1.6, BEACON_BEAM_ALPHA = 0.38, BEACON_COLOUR = '#ffd400'
 const CROISSANT_Y = 1.0, CROISSANT_SPIN = 2.2, CROISSANT_SCALE = 2, CROISSANT_BOB = 0.12
 const NPC_LABEL_Y = 2.55, NPC_ARROW_Y = 3.35, LEAN = 0.12
 const SKIN = '#e8b890', SCOOT_GREEN = '#a6ff00', COP_BLUE = '#14224f', FLASH_HZ = 3
@@ -137,9 +137,9 @@ export function createMarkers(world: GtbWorld): Markers {
     const cyl = CreateCylinder('col', { height: BEACON_H, diameter: BEACON_R * 2, tessellation: 40, cap: Mesh.NO_CAP }, scene)
     cyl.position.y = BEACON_H / 2
     fin(cyl, col, root, 3)
-    const beam = CreateCylinder('beam', { height: BEACON_BEAM_H, diameter: 0.5, tessellation: 8, cap: Mesh.NO_CAP }, scene)
+    const beam = CreateCylinder('beam', { height: BEACON_BEAM_H, diameter: BEACON_BEAM_D, tessellation: 12, cap: Mesh.NO_CAP }, scene)
     beam.position.y = BEACON_BEAM_H / 2
-    fin(beam, glow(colour, 0.22, true), root, 3)
+    fin(beam, glow(colour, BEACON_BEAM_ALPHA, true), root, 3)
     const ring = CreateTorus('ring', { diameter: BEACON_R * 2, thickness: 0.2, tessellation: 48 }, scene)
     ring.position.y = 0.08
     fin(ring, glow(colour, 0.7), root, 3)

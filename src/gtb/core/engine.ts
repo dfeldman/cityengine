@@ -624,7 +624,7 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
   let lastTravelled = world.travelled()
   let nextAch = 0
   let blipT = -Infinity, saveT = world.time(), nextText = world.time() + TEXT_MIN_S + rand() * (TEXT_MAX_S - TEXT_MIN_S)
-  let welcomed = !deps.fresh
+  let welcomed = !deps.fresh, guided = !!deps.fresh
   let siren = false
   let completionNow = completion()
 
@@ -650,6 +650,7 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
       return
     }
     if (!welcomed) welcome()
+    else if (!guided) { guided = true; if (!running) pointToNextStory(true) }   // a loaded save: GPS to the next story mission too
     const t = world.time(), me = world.pos()
 
     // stats, trail
