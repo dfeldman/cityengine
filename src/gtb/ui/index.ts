@@ -1,0 +1,367 @@
+/** GTB DOM UI: HUD, dialogue, splash, menu, phone, stats, toasts, radio ticker. No game logic. */
+import type { GtbUi, HudState, DialogueLine, SplashKind, MenuItem, PhoneContact, PhoneText } from '../api.ts'
+
+export type GtbUiKeys = GtbUi & { key(e: KeyboardEvent): boolean }
+
+// tunables
+const HUD_TOP = 236            // px: under the minimap/banner stack
+const SPLASH_MS = 3500
+const TYPE_MS = 16             // per character
+const RIDE_BASE_MS = 1200, RIDE_PER_CHAR = 45
+const FONT = `"Pricedown", "Impact", "Haettenschweiler", "Arial Narrow Bold", "Arial Black", sans-serif`
+
+const CSS = `
+#gtb-ui{position:fixed;inset:0;pointer-events:none;z-index:30;font-family:${FONT};color:#fff;user-select:none}
+#gtb-ui *{box-sizing:border-box}
+.gtb-stroke{-webkit-text-stroke:5px #000;paint-order:stroke fill;text-shadow:2px 3px 0 #000}
+.gtb-hud{position:absolute;right:18px;top:${HUD_TOP}px;text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.gtb-money{font-size:38px;letter-spacing:1px;color:#6fcf4a;-webkit-text-stroke:5px #000;paint-order:stroke fill;text-shadow:2px 3px 0 #000}
+.gtb-stars{font-size:30px;letter-spacing:2px;line-height:1}
+.gtb-star{display:inline-block;color:rgba(0,0,0,.35);-webkit-text-stroke:3px #000;paint-order:stroke fill}
+.gtb-star.on{color:#fff;animation:gtbStar 1s steps(2) infinite}
+@keyframes gtbStar{50%{color:#bcd4ff}}
+.gtb-respect{font-size:15px;color:#e8c1ff;-webkit-text-stroke:3px #000;paint-order:stroke fill;letter-spacing:1px}
+.gtb-radio{width:260px;overflow:hidden;white-space:nowrap;background:rgba(0,0,0,.55);border-radius:6px;padding:3px 0;margin-top:4px;font-size:13px;color:#ffd96a;border:1px solid rgba(255,255,255,.2)}
+.gtb-radio span{display:inline-block;padding-left:100%;animation:gtbMarq 14s linear infinite}
+@keyframes gtbMarq{to{transform:translateX(-100%)}}
+.gtb-timer{position:absolute;top:70px;left:50%;transform:translateX(-50%);font-size:44px;letter-spacing:2px}
+.gtb-timer.low{color:#ff4a3a}
+.gtb-counter{position:absolute;top:122px;left:50%;transform:translateX(-50%);font-size:22px;color:#ffd96a}
+.gtb-obj{position:absolute;bottom:96px;left:50%;transform:translateX(-50%);max-width:80vw;text-align:center;font-size:24px;-webkit-text-stroke:4px #000;paint-order:stroke fill;text-shadow:1px 2px 0 #000;letter-spacing:.5px}
+.gtb-obj b{font-weight:normal;color:#ffd21f}
+.gtb-sub{position:absolute;bottom:146px;left:50%;transform:translateX(-50%);max-width:70vw;text-align:center;font-size:21px;background:rgba(0,0,0,.55);padding:6px 16px;border-radius:8px;font-family:Arial,Helvetica,sans-serif;font-weight:700;line-height:1.3}
+.gtb-toasts{position:absolute;top:16px;left:16px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.gtb-toast{background:rgba(10,10,14,.82);border-left:5px solid #ffd21f;padding:7px 14px;border-radius:6px;font:700 15px Arial,sans-serif;animation:gtbIn .25s ease-out;max-width:340px}
+.gtb-toast.out{opacity:0;transform:translateX(-30px);transition:.4s}
+@keyframes gtbIn{from{opacity:0;transform:translateX(-30px)}}
+.gtb-dlg{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);width:min(820px,94vw);background:rgba(8,8,12,.88);border-radius:16px;padding:14px 18px;display:flex;gap:16px;pointer-events:auto;cursor:pointer;box-shadow:0 6px 30px rgba(0,0,0,.6)}
+.gtb-av{flex:none;width:66px;height:66px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:36px;border:4px solid #fff}
+.gtb-dlg-body{flex:1;min-width:0}
+.gtb-name{font-size:24px;letter-spacing:1px;-webkit-text-stroke:3px #000;paint-order:stroke fill}
+.gtb-text{font:600 19px/1.35 Arial,Helvetica,sans-serif;min-height:52px;margin-top:2px}
+.gtb-hint{font:12px Arial,sans-serif;color:#999;text-align:right}
+.gtb-choices{display:flex;flex-direction:column;gap:5px;margin-top:8px}
+.gtb-choice{font:700 17px Arial,sans-serif;background:#23232c;padding:7px 12px;border-radius:8px;cursor:pointer;border:2px solid transparent}
+.gtb-choice:hover{border-color:#ffd21f;background:#2f2f3a}
+.gtb-choice i{font-style:normal;color:#ffd21f;margin-right:10px}
+.gtb-modal{position:absolute;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;pointer-events:auto}
+.gtb-panel{background:#111118;border:3px solid #ffd21f;border-radius:14px;padding:18px 22px;min-width:340px;max-width:92vw;max-height:84vh;overflow:auto;box-shadow:0 10px 50px #000}
+.gtb-panel h2{margin:0 0 10px;font-size:34px;font-weight:normal;color:#ffd21f;-webkit-text-stroke:4px #000;paint-order:stroke fill;letter-spacing:1px}
+.gtb-item{display:flex;justify-content:space-between;gap:20px;padding:8px 12px;border-radius:8px;font:700 17px Arial,sans-serif;cursor:pointer;border:2px solid transparent}
+.gtb-item.sel{background:#2c2c38;border-color:#ffd21f}
+.gtb-item.dis{opacity:.4;cursor:default}
+.gtb-item small{display:block;font-weight:400;color:#aaa;font-size:13px;margin-top:2px}
+.gtb-price{color:#6fcf4a;white-space:nowrap}
+.gtb-foot{font:13px Arial,sans-serif;color:#999;margin-top:10px}
+.gtb-row{display:flex;justify-content:space-between;gap:40px;padding:6px 0;border-bottom:1px solid #2a2a34;font:700 17px Arial,sans-serif}
+.gtb-row span:last-child{color:#ffd21f}
+.gtb-btn{display:inline-block;margin-top:14px;background:#ffd21f;color:#000;font:700 16px Arial,sans-serif;padding:8px 20px;border-radius:8px;cursor:pointer}
+.gtb-splash{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;animation:gtbSplash ${SPLASH_MS}ms ease-out forwards;text-align:center}
+@keyframes gtbSplash{0%{opacity:0;transform:scale(1.2)}10%{opacity:1;transform:scale(1)}82%{opacity:1}100%{opacity:0}}
+.gtb-big{font-size:clamp(46px,11vw,150px);line-height:1;-webkit-text-stroke:10px #000;paint-order:stroke fill;text-shadow:5px 7px 0 #000;letter-spacing:2px}
+.gtb-ssub{font-size:clamp(20px,3.4vw,44px);margin-top:14px;-webkit-text-stroke:6px #000;paint-order:stroke fill;color:#fff}
+.gtb-splash.exhausted{backdrop-filter:grayscale(.95) contrast(1.1) brightness(.75);background:rgba(90,0,0,.25)}
+.gtb-splash.title .gtb-big{font-size:clamp(34px,6vw,84px);-webkit-text-stroke:6px #000;font-weight:normal}
+.gtb-splash.title::before,.gtb-splash.title::after{content:"";position:absolute;left:0;right:0;height:15vh;background:#000}
+.gtb-splash.title::before{top:0}.gtb-splash.title::after{bottom:0}
+.gtb-splash.title{background:rgba(0,0,0,.45)}
+.gtb-phone-bg{position:absolute;inset:0;pointer-events:auto}
+.gtb-phone{position:absolute;right:26px;bottom:20px;width:276px;height:480px;background:#16161c;border-radius:36px;border:5px solid #3a3a46;padding:14px 10px 12px;pointer-events:auto;transform:translateY(115%);transition:transform .35s cubic-bezier(.2,.9,.3,1);box-shadow:0 10px 40px #000;display:flex;flex-direction:column;font-family:Arial,sans-serif}
+.gtb-phone.open{transform:none}
+.gtb-phone::before{content:"";width:70px;height:6px;border-radius:3px;background:#000;margin:0 auto 8px}
+.gtb-ptitle{text-align:center;font:400 15px ${FONT};color:#ff7aa8;letter-spacing:1px;margin-bottom:6px}
+.gtb-tabs{display:flex;gap:2px;margin-bottom:6px}
+.gtb-tab{flex:1;text-align:center;font:700 11px Arial;padding:6px 0;background:#23232c;border-radius:8px;cursor:pointer;color:#bbb}
+.gtb-tab.sel{background:#ff5c8a;color:#fff}
+.gtb-scr{flex:1;overflow:auto;background:#0c0c10;border-radius:14px;padding:6px}
+.gtb-pi{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;cursor:pointer;font-size:14px;border:2px solid transparent}
+.gtb-pi.sel,.gtb-pi:hover{background:#23232c;border-color:#ff5c8a}
+.gtb-pi .gtb-ci{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+.gtb-pi.unread{font-weight:700}.gtb-pi:not(.unread){font-weight:400;color:#bbb}
+.gtb-pi small{display:block;font-weight:700;color:#ff9db8;font-size:11px}
+.gtb-pcode{font:700 24px monospace;text-align:center;background:#000;border-radius:8px;padding:8px;min-height:44px;color:#6fcf4a;letter-spacing:3px;word-break:break-all}
+.gtb-preply{font:700 14px Arial;text-align:center;margin-top:10px;color:#ffd21f;min-height:20px}
+`
+
+const esc = (s: string): string => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' } as Record<string, string>)[c])
+const markup = (s: string): string => esc(s).replace(/\{(.*?)\}/g, '<b>$1</b>')
+const eur = (n: number): string => (n < 0 ? '-' : '') + '€' + String(Math.round(Math.abs(n))).padStart(8, '0')
+
+function el(tag: string, cls: string, html = '', parent?: HTMLElement): HTMLElement {
+  const e = document.createElement(tag)
+  e.className = cls
+  if (html) e.innerHTML = html
+  if (parent) parent.appendChild(e)
+  return e
+}
+
+export function createUi(): GtbUiKeys {
+  if (!document.getElementById('gtb-ui-style')) {
+    const st = document.createElement('style'); st.id = 'gtb-ui-style'; st.textContent = CSS; document.head.appendChild(st)
+  }
+  const old = document.getElementById('gtb-ui'); if (old) old.remove()
+  const root = el('div', ''); root.id = 'gtb-ui'; document.body.appendChild(root)
+
+  // ---------------- HUD
+  const hudEl = el('div', 'gtb-hud', '', root)
+  const moneyEl = el('div', 'gtb-money', '', hudEl)
+  const starsEl = el('div', 'gtb-stars', '', hudEl)
+  const starSpans: HTMLElement[] = []
+  for (let i = 0; i < 5; i++) starSpans.push(el('span', 'gtb-star', '★', starsEl))
+  const respectEl = el('div', 'gtb-respect', '', hudEl)
+  const radioEl = el('div', 'gtb-radio', '', hudEl); radioEl.style.display = 'none'
+  const timerEl = el('div', 'gtb-timer gtb-stroke', '', root)
+  const counterEl = el('div', 'gtb-counter gtb-stroke', '', root)
+  const objEl = el('div', 'gtb-obj', '', root)
+  const last: Record<string, unknown> = {}
+  const set = <T,>(k: string, v: T, f: (v: T) => void): void => { if (last[k] !== v) { last[k] = v; f(v) } }
+
+  function hud(s: HudState): void {
+    set('m', s.money, v => { moneyEl.textContent = eur(v) })
+    set('s', s.stars, v => starSpans.forEach((e, i) => e.classList.toggle('on', i < v)))
+    set('r', s.respect, v => { respectEl.textContent = `RESPECT ${Math.round(v)}${s.completion ? ` · ${Math.round(s.completion)}%` : ''}` })
+    set('c', s.completion, () => { respectEl.textContent = `RESPECT ${Math.round(s.respect)}${s.completion ? ` · ${Math.round(s.completion)}%` : ''}` })
+    set('o', s.objective, v => { objEl.style.display = v ? '' : 'none'; objEl.innerHTML = v ? markup(v) : '' })
+    set('t', s.timer == null ? null : Math.ceil(s.timer), v => {
+      timerEl.style.display = v == null ? 'none' : ''
+      if (v != null) { timerEl.textContent = `${Math.floor(v / 60)}:${String(v % 60).padStart(2, '0')}`; timerEl.classList.toggle('low', v <= 10) }
+    })
+    set('k', s.counter, v => { counterEl.style.display = v ? '' : 'none'; counterEl.textContent = v ?? '' })
+    set('rad', s.radio, v => {
+      radioEl.style.display = v ? '' : 'none'
+      radioEl.innerHTML = ''
+      if (v) { const sp = el('span', '', '', radioEl); sp.textContent = v; sp.style.animationDuration = Math.max(10, v.length * 0.28) + 's' }
+    })
+  }
+  hud({ money: 0, stars: 0, respect: 0, objective: null, timer: null, counter: null, completion: 0, radio: null })
+
+  // ---------------- dialogue
+  interface Dlg { mode: 'block' | 'ride'; resolve(n: number): void; node: HTMLElement; timer: number; full: string; txt?: HTMLElement; choicesEl?: HTMLElement; n: number; typing: boolean; ti?: number; hint?: HTMLElement }
+  let dlg: Dlg | null = null
+
+  function closeDialogue(): void {
+    const d = dlg; if (!d) return
+    dlg = null
+    clearTimeout(d.timer); if (d.ti) clearInterval(d.ti)
+    d.node.remove(); d.resolve(-1)
+  }
+  function finish(n: number): void {
+    const d = dlg; if (!d) return
+    dlg = null; clearTimeout(d.timer); if (d.ti) clearInterval(d.ti)
+    d.node.remove(); d.resolve(n)
+  }
+  function completeTyping(d: Dlg): void {
+    if (d.ti) clearInterval(d.ti); d.ti = undefined; d.typing = false
+    if (d.txt) d.txt.textContent = d.full
+    if (d.choicesEl) d.choicesEl.style.display = ''
+    if (d.hint) d.hint.style.display = ''
+  }
+  function advance(): void { // click / Space / Enter
+    const d = dlg; if (!d || d.mode !== 'block') return
+    if (d.typing) completeTyping(d)
+    else if (d.n === 0) finish(-1)
+  }
+  function line(l: DialogueLine): Promise<number> {
+    closeDialogue()
+    return new Promise<number>(resolve => {
+      const mode = l.mode === 'ride' ? 'ride' : 'block'
+      const who = l.who
+      if (mode === 'ride') {
+        const node = el('div', 'gtb-sub', `<span style="color:${esc(who.colour)}">${esc(who.name)}</span>: ${markup(l.text)}`, root)
+        const ms = l.ms ?? RIDE_BASE_MS + RIDE_PER_CHAR * l.text.length
+        const d: Dlg = { mode, resolve, node, full: l.text, n: 0, typing: false, timer: window.setTimeout(() => finish(-1), ms) }
+        dlg = d; return
+      }
+      const node = el('div', 'gtb-dlg', '', root)
+      const av = el('div', 'gtb-av', esc(who.emoji), node); av.style.background = who.colour
+      const body = el('div', 'gtb-dlg-body', '', node)
+      const nm = el('div', 'gtb-name', esc(who.name), body); nm.style.color = who.colour
+      const txt = el('div', 'gtb-text', '', body)
+      const choices = (l.choices ?? []).slice(0, 4)
+      let choicesEl: HTMLElement | undefined
+      if (choices.length) {
+        choicesEl = el('div', 'gtb-choices', '', body); choicesEl.style.display = 'none'
+        choices.forEach((c, i) => {
+          const b = el('div', 'gtb-choice', `<i>${i + 1}</i>${esc(c)}`, choicesEl)
+          b.addEventListener('click', ev => { ev.stopPropagation(); if (dlg && !dlg.typing) finish(i) })
+        })
+      }
+      const hint = el('div', 'gtb-hint', choices.length ? '' : 'Space ▸', body); hint.style.display = 'none'
+      const d: Dlg = { mode, resolve, node, timer: 0, full: l.text, txt, choicesEl, n: choices.length, typing: true, hint }
+      let i = 0
+      d.ti = window.setInterval(() => { i += 1; txt.textContent = l.text.slice(0, i); if (i >= l.text.length) completeTyping(d) }, TYPE_MS)
+      node.addEventListener('click', advance)
+      dlg = d
+    })
+  }
+
+  // ---------------- splash
+  const splashes = new Set<() => void>()
+  function splash(kind: SplashKind, title: string, sub?: string): Promise<void> {
+    return new Promise<void>(resolve => {
+      const colours: Record<SplashKind, string> = { passed: '#f7d11e', failed: '#e0241d', busted: '#4a86ff', exhausted: '#d03a3a', title: '#fff', custom: '#fff' }
+      const node = el('div', 'gtb-splash ' + kind, '', root)
+      const big = el('div', 'gtb-big', esc(title), node); big.style.color = colours[kind]
+      if (sub) el('div', 'gtb-ssub', markup(sub), node)
+      const done = (): void => { if (!splashes.delete(done)) return; clearTimeout(t); node.remove(); resolve() }
+      const t = window.setTimeout(done, SPLASH_MS)
+      splashes.add(done)
+    })
+  }
+
+  // ---------------- toasts
+  const toastsEl = el('div', 'gtb-toasts', '', root)
+  function toast(text: string, ms = 3500): void {
+    const t = el('div', 'gtb-toast', markup(text), toastsEl)
+    while (toastsEl.children.length > 5) toastsEl.firstElementChild?.remove()
+    setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 450) }, ms)
+  }
+
+  // ---------------- menu
+  interface Menu { node: HTMLElement; items: MenuItem[]; sel: number; resolve(n: number): void }
+  let menuS: Menu | null = null
+  function menuDone(n: number): void { const m = menuS; if (!m) return; menuS = null; m.node.remove(); m.resolve(n) }
+  function menu(title: string, items: MenuItem[], footer?: string): Promise<number> {
+    if (menuS) menuDone(-1)
+    return new Promise<number>(resolve => {
+      const node = el('div', 'gtb-modal', '', root)
+      const panel = el('div', 'gtb-panel', `<h2>${esc(title)}</h2>`, node)
+      const rows: HTMLElement[] = []
+      const m: Menu = { node, items, sel: Math.max(0, items.findIndex(i => !i.disabled)), resolve }
+      items.forEach((it, i) => {
+        const r = el('div', 'gtb-item' + (it.disabled ? ' dis' : ''),
+          `<div>${esc(it.label)}${it.detail ? `<small>${esc(it.detail)}</small>` : ''}</div>${it.price != null ? `<div class="gtb-price">€${it.price}</div>` : ''}`, panel)
+        r.addEventListener('mouseenter', () => { if (!it.disabled) { m.sel = i; paint() } })
+        r.addEventListener('click', () => { if (!it.disabled) menuDone(i) })
+        rows.push(r)
+      })
+      el('div', 'gtb-foot', esc(footer ?? '') + (footer ? '<br>' : '') + '↑↓ Enter · Esc to leave', panel)
+      node.addEventListener('click', e => { if (e.target === node) menuDone(-1) })
+      const paint = (): void => rows.forEach((r, i) => r.classList.toggle('sel', i === m.sel))
+      ;(m as Menu & { paint?: () => void }).paint = paint
+      paint(); menuS = m
+    })
+  }
+  function menuKey(e: KeyboardEvent): void {
+    const m = menuS as (Menu & { paint?: () => void }) | null; if (!m) return
+    const step = (d: number): void => {
+      const n = m.items.length; if (!n) return
+      for (let k = 1; k <= n; k++) { const j = (m.sel + d * k + n * k) % n; if (!m.items[j].disabled) { m.sel = j; break } }
+      m.paint?.()
+    }
+    if (e.code === 'ArrowDown') step(1)
+    else if (e.code === 'ArrowUp') step(-1)
+    else if (e.code === 'Enter' || e.code === 'Space') { if (m.items[m.sel] && !m.items[m.sel].disabled) menuDone(m.sel) }
+    else if (e.code === 'Escape' || e.code === 'Backspace') menuDone(-1)
+  }
+
+  // ---------------- stats
+  let statsS: { node: HTMLElement; resolve(): void } | null = null
+  function statsDone(): void { const s = statsS; if (!s) return; statsS = null; s.node.remove(); s.resolve() }
+  function stats(title: string, rows: [string, string][]): Promise<void> {
+    statsDone()
+    return new Promise<void>(resolve => {
+      const node = el('div', 'gtb-modal', '', root)
+      const panel = el('div', 'gtb-panel', `<h2>${esc(title)}</h2>`, node)
+      for (const [a, b] of rows) el('div', 'gtb-row', `<span>${esc(a)}</span><span>${esc(b)}</span>`, panel)
+      const btn = el('div', 'gtb-btn', 'Fermer', panel)
+      btn.addEventListener('click', statsDone)
+      node.addEventListener('click', e => { if (e.target === node) statsDone() })
+      statsS = { node, resolve }
+    })
+  }
+
+  // ---------------- phone
+  type Tab = 'contacts' | 'texts' | 'cheats' | 'stats'
+  const TABS: [Tab, string][] = [['contacts', '📇 Contacts'], ['texts', '💬 Textos'], ['cheats', '🔢 Codes'], ['stats', '📊 Stats']]
+  interface Phone { bg: HTMLElement; node: HTMLElement; tab: Tab; sel: number; code: string; reply: string; contacts: PhoneContact[]; texts: PhoneText[]; opts: { onCall(id: string): void; onCheat(code: string): string; onStats?: () => void } }
+  let ph: Phone | null = null
+  function phoneRender(): void {
+    const p = ph; if (!p) return
+    p.node.innerHTML = ''
+    el('div', 'gtb-ptitle', '🍎 Pomme Phone', p.node)
+    const tabs = el('div', 'gtb-tabs', '', p.node)
+    TABS.forEach(([id, label]) => {
+      const t = el('div', 'gtb-tab' + (id === p.tab ? ' sel' : ''), label.replace(/^\S+ /, ''), tabs)
+      t.addEventListener('click', () => { p.tab = id; p.sel = 0; phoneRender() })
+    })
+    const scr = el('div', 'gtb-scr', '', p.node)
+    if (p.tab === 'contacts') {
+      p.contacts.forEach((c, i) => {
+        const r = el('div', 'gtb-pi unread' + (i === p.sel ? ' sel' : ''), `<div class="gtb-ci" style="background:${esc(c.colour)}">${esc(c.emoji)}</div><div>${esc(c.name)}</div><div style="margin-left:auto">📞</div>`, scr)
+        r.addEventListener('click', () => p.opts.onCall(c.id))
+      })
+      if (!p.contacts.length) scr.textContent = 'Aucun contact.'
+    } else if (p.tab === 'texts') {
+      const sorted = [...p.texts].sort((a, b) => b.at - a.at)
+      sorted.forEach((t, i) => {
+        const c = p.contacts.find(x => x.id === t.from)
+        el('div', 'gtb-pi' + (t.read ? '' : ' unread') + (i === p.sel ? ' sel' : ''), `<div><small>${esc(c ? c.emoji + ' ' + c.name : t.from)}</small>${esc(t.text)}</div>`, scr)
+      })
+      if (!sorted.length) scr.textContent = 'Aucun message.'
+    } else if (p.tab === 'cheats') {
+      el('div', 'gtb-pcode', esc(p.code) || '&nbsp;', scr)
+      el('div', 'gtb-preply', esc(p.reply), scr)
+      el('div', 'gtb-foot', 'Tapez un code, puis Entrée.', scr)
+    } else {
+      const b = el('div', 'gtb-btn', 'Ouvrir les stats', scr)
+      b.addEventListener('click', () => p.opts.onStats?.())
+    }
+  }
+  function phone(opts: { contacts: PhoneContact[]; texts: PhoneText[]; onCall(id: string): void; onCheat(code: string): string }): void {
+    closePhone()
+    const bg = el('div', 'gtb-phone-bg', '', root)
+    const node = el('div', 'gtb-phone', '', root)
+    bg.addEventListener('click', closePhone)
+    ph = { bg, node, tab: 'contacts', sel: 0, code: '', reply: '', contacts: opts.contacts, texts: opts.texts, opts: opts as Phone['opts'] }
+    phoneRender()
+    requestAnimationFrame(() => requestAnimationFrame(() => node.classList.add('open')))
+  }
+  function closePhone(): void {
+    const p = ph; if (!p) return
+    ph = null; p.bg.remove(); p.node.classList.remove('open')
+    setTimeout(() => p.node.remove(), 400)
+  }
+  function phoneKey(e: KeyboardEvent): void {
+    const p = ph; if (!p) return
+    const ti = TABS.findIndex(t => t[0] === p.tab)
+    const goTab = (d: number): void => { p.tab = TABS[(ti + d + TABS.length) % TABS.length][0]; p.sel = 0; phoneRender() }
+    const count = p.tab === 'contacts' ? p.contacts.length : p.tab === 'texts' ? p.texts.length : 0
+    if (e.code === 'Escape') { closePhone(); return }
+    if (e.code === 'ArrowLeft') goTab(-1)
+    else if (e.code === 'ArrowRight') goTab(1)
+    else if (e.code === 'ArrowDown' && count) { p.sel = (p.sel + 1) % count; phoneRender() }
+    else if (e.code === 'ArrowUp' && count) { p.sel = (p.sel - 1 + count) % count; phoneRender() }
+    else if (e.code === 'Enter') {
+      if (p.tab === 'contacts') { const c = p.contacts[p.sel]; if (c) p.opts.onCall(c.id) }
+      else if (p.tab === 'cheats') { if (p.code) { p.reply = p.opts.onCheat(p.code); p.code = ''; phoneRender() } }
+      else if (p.tab === 'stats') p.opts.onStats?.()
+    } else if (p.tab === 'cheats') {
+      if (e.code === 'Backspace') { p.code = p.code.slice(0, -1); phoneRender() }
+      else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey) { p.code += e.key.toUpperCase(); p.reply = ''; phoneRender() }
+    }
+  }
+
+  // ---------------- keys
+  function key(e: KeyboardEvent): boolean {
+    if (statsS) {
+      if (['Escape', 'Enter', 'Space', 'Backspace'].includes(e.code)) statsDone()
+      return true
+    }
+    if (menuS) { menuKey(e); return true }
+    if (ph) { if (e.code === 'Tab') return false; phoneKey(e); return true }
+    const d = dlg
+    if (d && d.mode === 'block') {
+      const m = /^(?:Digit|Numpad)([1-4])$/.exec(e.code)
+      if (m) { if (d.typing) completeTyping(d); else if (+m[1] <= d.n) finish(+m[1] - 1); return true }
+      if (e.code === 'Space' || e.code === 'Enter') { advance(); return true }
+    }
+    return false
+  }
+
+  return {
+    hud, line, closeDialogue, splash, toast, menu, phone, closePhone, stats, key,
+    phoneOpen: () => !!ph,
+    busy: () => !!(dlg && dlg.mode === 'block') || !!menuS || !!ph || !!statsS,
+  }
+}

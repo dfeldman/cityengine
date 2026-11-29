@@ -1,0 +1,338 @@
+/**
+ * GTB markers: every mesh GTB puts in the world, from primitives. Model space: +z forward, y up, 1 unit = 1 m.
+ * Heading (game convention: forward = (sin h, cos h) in x,z) equals Babylon rotation.y for a +z-forward model.
+ */
+import { Color3 } from '@babylonjs/core/Maths/math.color'
+import { Vector3, Quaternion } from '@babylonjs/core/Maths/math.vector'
+import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial'
+import { DynamicTexture } from '@babylonjs/core/Materials/Textures/dynamicTexture'
+import { Mesh } from '@babylonjs/core/Meshes/mesh'
+import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
+import { CreateCylinder } from '@babylonjs/core/Meshes/Builders/cylinderBuilder'
+import { CreateSphere } from '@babylonjs/core/Meshes/Builders/sphereBuilder'
+import { CreateTorus } from '@babylonjs/core/Meshes/Builders/torusBuilder'
+import { CreateCapsule } from '@babylonjs/core/Meshes/Builders/capsuleBuilder'
+import { CreateBox } from '@babylonjs/core/Meshes/Builders/boxBuilder'
+import { CreatePlane } from '@babylonjs/core/Meshes/Builders/planeBuilder'
+import type { Scene } from '@babylonjs/core/scene'
+import type { GtbWorld, Markers, MarkerHandle, SpeakerLook, XZ } from './api.ts'
+
+// ---- tunables
+const BEACON_R = 2.5, BEACON_H = 6, BEACON_ALPHA = 0.35, BEACON_BEAM_H = 140, BEACON_COLOUR = '#ffd400'
+const CROISSANT_Y = 1.0, CROISSANT_SPIN = 2.2, CROISSANT_SCALE = 2, CROISSANT_BOB = 0.12
+const NPC_LABEL_Y = 2.55, NPC_ARROW_Y = 3.35, LEAN = 0.12
+const SKIN = '#e8b890', SCOOT_GREEN = '#a6ff00', COP_BLUE = '#14224f', FLASH_HZ = 3
+
+interface Live { root: TransformNode; update?: (t: number) => void; dispose?: () => void; visible: boolean }
+
+export function createMarkers(world: GtbWorld): Markers {
+  const scene: Scene = world.scene
+  const live = new Set<Live>()
+  let clock = 0
+  const mats = new Map<string, StandardMaterial>()
+  const pulsing: { m: StandardMaterial; a: number }[] = []
+
+  const solid = (hex: string): StandardMaterial => {
+    const k = 's' + hex
+    let m = mats.get(k)
+    if (!m) {
+      m = new StandardMaterial('gtb-' + k, scene)
+      m.diffuseColor = Color3.FromHexString(hex)
+      m.specularColor = new Color3(0.1, 0.1, 0.1)
+      mats.set(k, m)
+    }
+    return m
+  }
+  const glow = (hex: string, alpha = 1, pulse = false): StandardMaterial => {
+    const k = 'g' + hex + alpha + pulse
+    let m = mats.get(k)
+    if (!m) {
+      m = new StandardMaterial('gtb-' + k, scene)
+      m.disableLighting = true
+      m.emissiveColor = Color3.FromHexString(hex)
+      m.alpha = alpha
+      m.backFaceCulling = false
+      mats.set(k, m)
+      if (pulse) pulsing.push({ m, a: alpha })
+    }
+    return m
+  }
+  const flashMat = new StandardMaterial('gtb-flash', scene)
+  flashMat.disableLighting = true
+  flashMat.emissiveColor = new Color3(0.1, 0.35, 1)
+
+  const fin = <T extends Mesh>(m: T, mat: StandardMaterial, parent: TransformNode, group = 0): T => {
+    m.material = mat
+    m.parent = parent
+    m.isPickable = false
+    if (group) m.renderingGroupId = group
+    return m
+  }
+  const node = (name: string, parent?: TransformNode): TransformNode => {
+    const n = new TransformNode(name, scene)
+    if (parent) n.parent = parent
+    return n
+  }
+  /** cylinder between two model-space points */
+  const tube = (a: Vector3, b: Vector3, d: number, mat: StandardMaterial, parent: TransformNode): Mesh => {
+    const dir = b.subtract(a), len = dir.length()
+    const m = CreateCylinder('t', { height: len, diameter: d, tessellation: 8 }, scene)
+    m.position = a.add(b).scale(0.5)
+    const up = Vector3.Up(), n = dir.normalize()
+    const axis = Vector3.Cross(up, n)
+    if (axis.lengthSquared() > 1e-8) m.rotationQuaternion = Quaternion.RotationAxis(axis.normalize(), Math.acos(Math.min(1, Math.max(-1, Vector3.Dot(up, n)))))
+    else if (n.y < 0) m.rotationQuaternion = Quaternion.RotationAxis(Vector3.Right(), Math.PI)
+    return fin(m, mat, parent)
+  }
+  const V = (x: number, y: number, z: number) => new Vector3(x, y, z)
+  /** wheel: torus tyre + hub disc, axle along x */
+  const wheel = (parent: TransformNode, y: number, z: number, dia: number, tyre: StandardMaterial, rim: StandardMaterial) => {
+    const t = CreateTorus('w', { diameter: dia, thickness: dia * 0.09, tessellation: 20 }, scene)
+    t.rotation.z = Math.PI / 2; t.position.set(0, y, z)
+    fin(t, tyre, parent)
+    const h = CreateCylinder('h', { height: 0.04, diameter: dia * 0.8, tessellation: 16 }, scene)
+    h.rotation.z = Math.PI / 2; h.position.set(0, y, z)
+    fin(h, rim, parent)
+  }
+  /** standing (or seated) person */
+  const figure = (parent: TransformNode, body: StandardMaterial, opts: { seated?: boolean; z?: number; y?: number } = {}): TransformNode => {
+    const f = node('fig', parent)
+    f.position.set(0, opts.y ?? 0, opts.z ?? 0)
+    const skin = solid(SKIN)
+    if (opts.seated) {
+      const b = fin(CreateCapsule('b', { height: 0.8, radius: 0.2, tessellation: 10, capSubdivisions: 3 }, scene), body, f)
+      b.position.set(0, 1.2, 0.05); b.rotation.x = 0.55
+      fin(CreateSphere('hd', { diameter: 0.26, segments: 8 }, scene), skin, f).position.set(0, 1.62, 0.28)
+      // thighs
+      for (const s of [-1, 1]) tube(V(s * 0.12, 0.95, -0.05), V(s * 0.12, 0.55, 0.25), 0.15, solid('#25282e'), f)
+    } else {
+      const b = fin(CreateCapsule('b', { height: 1.2, radius: 0.24, tessellation: 10, capSubdivisions: 3 }, scene), body, f)
+      b.position.y = 0.75
+      fin(CreateSphere('hd', { diameter: 0.28, segments: 8 }, scene), skin, f).position.y = 1.58
+    }
+    return f
+  }
+
+  const makeHandle = (spec: Omit<Live, 'visible'>, base = 0): MarkerHandle => {
+    const l: Live = { visible: true, ...spec }
+    live.add(l)
+    return {
+      move(p: XZ, heading?: number) {
+        l.root.position.set(p.x, world.groundY(p) + base, p.z)
+        if (heading !== undefined) l.root.rotation.y = heading
+      },
+      setVisible(v: boolean) { l.visible = v; l.root.setEnabled(v) },
+      remove() {
+        if (!live.delete(l)) return
+        l.dispose?.()
+        l.root.dispose(false, false)
+      },
+    }
+  }
+
+  // ---------------------------------------------------------------------------------------------- beacon
+  const beacon = (p: XZ, colour: string = BEACON_COLOUR): MarkerHandle => {
+    const root = node('beacon')
+    const col = glow(colour, BEACON_ALPHA, true)
+    const cyl = CreateCylinder('col', { height: BEACON_H, diameter: BEACON_R * 2, tessellation: 40, cap: Mesh.NO_CAP }, scene)
+    cyl.position.y = BEACON_H / 2
+    fin(cyl, col, root, 3)
+    const beam = CreateCylinder('beam', { height: BEACON_BEAM_H, diameter: 0.5, tessellation: 8, cap: Mesh.NO_CAP }, scene)
+    beam.position.y = BEACON_BEAM_H / 2
+    fin(beam, glow(colour, 0.22, true), root, 3)
+    const ring = CreateTorus('ring', { diameter: BEACON_R * 2, thickness: 0.2, tessellation: 48 }, scene)
+    ring.position.y = 0.08
+    fin(ring, glow(colour, 0.7), root, 3)
+    const disc = CreateCylinder('disc', { height: 0.02, diameter: BEACON_R * 2, tessellation: 40 }, scene)
+    disc.position.y = 0.05
+    fin(disc, glow(colour, 0.18), root, 3)
+    const h = makeHandle({ root })
+    h.move(p)
+    return h
+  }
+
+  // ---------------------------------------------------------------------------------------------- npc
+  const npc = (p: XZ, look: SpeakerLook): MarkerHandle => {
+    const root = node('npc')
+    figure(root, solid(look.colour))
+    const tex = new DynamicTexture('npc-label', { width: 512, height: 128 }, scene, true)
+    const g = tex.getContext() as CanvasRenderingContext2D
+    g.clearRect(0, 0, 512, 128)
+    g.fillStyle = 'rgba(10,10,20,0.62)'
+    g.beginPath(); g.roundRect(4, 14, 504, 100, 40); g.fill()
+    g.lineWidth = 5; g.strokeStyle = look.colour; g.stroke()
+    g.font = '64px sans-serif'; g.textBaseline = 'middle'; g.textAlign = 'left'
+    g.fillStyle = '#fff'
+    g.fillText(look.emoji, 26, 66)
+    g.font = 'bold 50px sans-serif'
+    g.fillText(look.name, 120, 68, 370)
+    tex.hasAlpha = true
+    tex.update()
+    const lm = new StandardMaterial('npc-label-m', scene)
+    lm.diffuseTexture = tex; lm.useAlphaFromDiffuseTexture = true
+    lm.emissiveColor = new Color3(1, 1, 1); lm.disableLighting = true; lm.backFaceCulling = false
+    const plane = CreatePlane('label', { width: 3.2, height: 0.8 }, scene)
+    plane.billboardMode = Mesh.BILLBOARDMODE_ALL
+    plane.position.y = NPC_LABEL_Y
+    fin(plane, lm, root)
+    // bobbing chevron: a downward cone in their colour
+    const arrow = CreateCylinder('arrow', { height: 0.5, diameterTop: 0.55, diameterBottom: 0, tessellation: 4 }, scene)
+    arrow.rotation.y = Math.PI / 4
+    fin(arrow, glow(look.colour), root)
+    const h = makeHandle({
+      root,
+      update: (t) => { arrow.position.y = NPC_ARROW_Y + Math.sin(t * 3) * 0.12; arrow.rotation.y = t * 1.5 },
+      dispose: () => { tex.dispose(); lm.dispose(); },
+    })
+    h.move(p)
+    return h
+  }
+
+  // ---------------------------------------------------------------------------------------------- bikes
+  const bikeBody = (parent: TransformNode, frame: string, accent: string) => {
+    const fm = solid(frame), am = solid(accent), dark = solid('#1b1b1f')
+    wheel(parent, 0.35, -0.55, 0.7, dark, am)
+    wheel(parent, 0.35, 0.55, 0.7, dark, am)
+    const bb = V(0, 0.3, 0), seat = V(0, 0.85, -0.2), headT = V(0, 0.92, 0.42), headB = V(0, 0.58, 0.48)
+    const rh = V(0, 0.35, -0.55), fh = V(0, 0.35, 0.55)
+    tube(bb, seat, 0.04, fm, parent); tube(seat, headT, 0.04, fm, parent); tube(bb, headB, 0.05, fm, parent)
+    tube(rh, bb, 0.03, fm, parent); tube(rh, seat, 0.03, fm, parent); tube(headT, fh, 0.035, am, parent)
+    tube(V(0, 0.84, -0.2), V(0, 0.95, -0.22), 0.03, am, parent)
+    const sad = CreateSphere('sad', { diameter: 1, segments: 6 }, scene)
+    sad.scaling.set(0.14, 0.05, 0.28); sad.position.set(0, 0.97, -0.24)
+    fin(sad, dark, parent)
+    tube(V(-0.26, 1.0, 0.42), V(0.26, 1.0, 0.42), 0.03, dark, parent)
+    tube(headT, V(0, 1.0, 0.42), 0.035, am, parent)
+  }
+
+  const bike = (p: XZ, frame: string, accent: string, heading = 0): MarkerHandle => {
+    const root = node('bike')
+    const lean = node('lean', root)
+    lean.rotation.z = LEAN
+    bikeBody(lean, frame, accent)
+    // kickstand
+    tube(V(0.02, 0.3, -0.05), V(0.2, 0, -0.1), 0.025, solid('#333'), root)
+    const h = makeHandle({ root })
+    h.move(p, heading)
+    return h
+  }
+
+  const rider = (p: XZ, colour: string): MarkerHandle => {
+    const root = node('rider')
+    bikeBody(root, colour, '#f4f4f4')
+    figure(root, solid(colour), { seated: true, z: -0.1 })
+    const h = makeHandle({ root })
+    h.move(p, 0)
+    return h
+  }
+
+  // ---------------------------------------------------------------------------------------------- croissant
+  const croissant = (p: XZ): MarkerHandle => {
+    const root = node('croissant')
+    const spinner = node('spin', root)
+    const tilt = node('tilt', spinner)
+    tilt.rotation.x = 0.9
+    tilt.scaling.setAll(CROISSANT_SCALE)
+    const gold = glow('#ffb81c')
+    const crust = glow('#ff9a00')
+    const R = 0.2, N = 7
+    for (let i = 0; i < N; i++) {
+      const a = ((i / (N - 1)) * 2 - 1) * 1.15
+      const w = 1 - Math.abs(a / 1.15) * 0.6 // fat middle, tapered tips
+      const s = CreateSphere('c', { diameter: 1, segments: 8 }, scene)
+      s.scaling.set(0.2 * w, 0.2 * w, 0.22)
+      s.position.set(R * Math.sin(a), 0, R * Math.cos(a) - R)
+      s.rotation.y = Math.PI / 2 + a
+      fin(s, i % 2 ? gold : crust, tilt)
+    }
+    const ring = CreateTorus('ring', { diameter: 1.4, thickness: 0.05, tessellation: 32 }, scene)
+    ring.position.y = 0.06
+    fin(ring, glow('#ffd34a', 0.5), root)
+    const h = makeHandle({
+      root,
+      update: (t) => {
+        spinner.rotation.y = t * CROISSANT_SPIN
+        spinner.position.y = CROISSANT_Y + Math.sin(t * 2.2) * CROISSANT_BOB
+      },
+    })
+    h.move(p)
+    return h
+  }
+
+  // ---------------------------------------------------------------------------------------------- segway / scooter
+  const police = (p: XZ): MarkerHandle => {
+    const root = node('police')
+    const dark = solid('#1b1b1f'), body = solid(COP_BLUE)
+    const deck = fin(CreateBox('deck', { width: 0.5, height: 0.08, depth: 0.4 }, scene), solid('#3a3d46'), root)
+    deck.position.y = 0.28
+    for (const s of [-1, 1]) {
+      const w = CreateCylinder('w', { height: 0.1, diameter: 0.5, tessellation: 18 }, scene)
+      w.rotation.z = Math.PI / 2; w.position.set(s * 0.32, 0.25, 0)
+      fin(w, dark, root)
+    }
+    tube(V(0, 0.3, 0.2), V(0, 1.15, 0.22), 0.05, solid('#c9ccd4'), root)
+    tube(V(-0.22, 1.15, 0.22), V(0.22, 1.15, 0.22), 0.04, dark, root)
+    const cop = figure(root, body, { y: 0.32, z: -0.05 })
+    // képi: white band + flat top
+    const cap = fin(CreateCylinder('kepi', { height: 0.1, diameterTop: 0.3, diameterBottom: 0.26, tessellation: 14 }, scene), solid('#f2f2f2'), cop)
+    cap.position.y = 1.76
+    const visor = fin(CreateBox('visor', { width: 0.24, height: 0.02, depth: 0.1 }, scene), dark, cop)
+    visor.position.set(0, 1.72, 0.15)
+    // belt/tie so he reads as an officer
+    const belt = fin(CreateCylinder('belt', { height: 0.06, diameter: 0.5, tessellation: 12 }, scene), solid('#f2f2f2'), cop)
+    belt.position.y = 0.95
+    // flashing light on a short mast
+    tube(V(0, 1.8, -0.05), V(0, 2.1, -0.05), 0.03, dark, root)
+    const lamp = fin(CreateSphere('lamp', { diameter: 0.22, segments: 8 }, scene), flashMat, root)
+    lamp.position.set(0, 2.18, -0.05)
+    const h = makeHandle({ root })
+    h.move(p, 0)
+    return h
+  }
+
+  const scooter = (p: XZ): MarkerHandle => {
+    const root = node('scooter')
+    const green = solid(SCOOT_GREEN), dark = solid('#1b1b1f')
+    const deck = fin(CreateBox('deck', { width: 0.2, height: 0.06, depth: 0.75 }, scene), green, root)
+    deck.position.set(0, 0.17, -0.05)
+    for (const z of [-0.45, 0.45]) {
+      const w = CreateCylinder('w', { height: 0.06, diameter: 0.3, tessellation: 14 }, scene)
+      w.rotation.z = Math.PI / 2; w.position.set(0, 0.15, z)
+      fin(w, dark, root)
+    }
+    tube(V(0, 0.2, 0.42), V(0, 1.1, 0.34), 0.05, green, root)
+    tube(V(-0.28, 1.1, 0.34), V(0.28, 1.1, 0.34), 0.035, dark, root)
+    figure(root, solid('#0c0c0e'), { y: 0.2, z: -0.18 })
+    const h = makeHandle({ root })
+    h.move(p, 0)
+    return h
+  }
+
+  return {
+    beacon, npc, bike, croissant, police, rider, scooter,
+    tick(dt: number) {
+      clock += dt
+      for (const l of live) if (l.visible) l.update?.(clock)
+      const pl = 0.82 + 0.18 * Math.sin(clock * 2)
+      for (const q of pulsing) q.m.alpha = q.a * pl
+      const on = Math.sin(clock * Math.PI * 2 * FLASH_HZ) > 0
+      flashMat.emissiveColor.set(on ? 0.1 : 0.02, on ? 0.35 : 0.04, on ? 1 : 0.12)
+    },
+  }
+}
+
+/** one of each, in a row 6 m apart in front of the rider */
+export function markerDemo(markers: Markers, world: GtbWorld): MarkerHandle[] {
+  const o = world.pos(), h = world.heading()
+  const fx = Math.sin(h), fz = Math.cos(h), rx = Math.cos(h), rz = -Math.sin(h)
+  const at = (i: number): XZ => ({ x: o.x + fx * 10 + rx * (i - 3) * 6, z: o.z + fz * 10 + rz * (i - 3) * 6 })
+  return [
+    markers.beacon(at(0)),
+    markers.npc(at(1), { name: 'Tonton Gérard', colour: '#e0572f', emoji: '🥖' }),
+    markers.bike(at(2), '#d62828', '#f7b801', Math.PI / 2),
+    markers.croissant(at(3)),
+    markers.police(at(4)),
+    markers.rider(at(5), '#2a9d8f'),
+    markers.scooter(at(6)),
+  ]
+}
