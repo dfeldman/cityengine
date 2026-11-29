@@ -59,6 +59,32 @@ const S9 = [
   P + 'The Périphérique is closed to cars and open to bells. Motorists describe a new feeling, thought to be patience.',
   P + 'Critical Mass coverage: the peloton, led by a man in a Belgian jumper, is said to stretch from Bastille to the horizon.',
 ]
+const P2 = [
+  P + 'Witnesses report a courier and a former professional seen arguing, loudly and at length, about whose bicycle a bicycle was. Neither party left. Neither party won.',
+  P + 'The argument on the Rue de Rivoli lasted forty minutes and, according to a baker, "contained at least three compliments disguised as insults".',
+  P + 'Sources confirm the courier "was faster", and the ex-pro "was nearly as fast, in his own mind". The bike has not been commented upon.',
+  P + 'Inspecteur Lenteur has opened a file on "the duo". The file is, he says, "mostly the way they look at each other".',
+]
+const R5 = [
+  P + 'Romance on the quays? A courier and a man in a Belgian jumper were seen riding side by side at dusk, in what experts call "suspiciously good light".',
+  P + 'Parisians along the Seine report two cyclists riding so close their handlebars appear to have been introduced.',
+  P + 'The couple, who deny being a couple, were last seen not talking, in the way only couples do.',
+  P + 'Tonton Gérard has issued a statement on the affair. It is eleven pages long and mostly a request that someone invite him.',
+  P + 'A pigeon at the Pont des Arts is said to have "witnessed everything" and has declined to take the stand, citing taste.',
+]
+const S8 = [
+  P + 'The Golden Vélib\' has been sighted at the headquarters of Trottinette.ai, in the arms of a courier. Observers describe the scene as "regrettable and, in its way, shiny".',
+  P + 'A man in a cycling cap was reportedly seen outside the Trottinette.ai tower, watching a window, saying nothing. A source adds: "he looked, how you say, bereft."',
+  P + 'PAX has addressed the press: "The Golden Vélib\' is now a synergy asset." The Golden Vélib\' has not been reached for comment.',
+  P + 'Benali Cycles in Belleville has apparently received a significant payment. The owner, asked how, replied that she "was not told", and sat down.',
+]
+const S9R = [
+  P + 'The two leaders of the Critical Mass were seen at the front, together, apparently no longer arguing. Some say they never were.',
+  P + 'In a ceremony on the Place de la République, the couple leading the peloton rang a pair of bells in unison. Nobody knows why. Everybody wept.',
+  P + 'Gérard has been seen in tears at the roadside, waving a flag that reads "NEVEU & ZOÉ". He was asked to lower it. He was asked three times.',
+  P + 'The tandem rumoured to be used for the finale was spotted near Hôtel de Ville, steered by two people who clearly have been talking.',
+  P + 'Romance update: sources close to the courier say she "does not do feelings". Sources close to the ex-pro say he is "in a state of panic, with beautiful calves".',
+]
 const END = [
   P + 'Minister Pax has withdrawn the Bicycle Prohibition Act and announced a city-run pedalo rental on the Seine, "for transparency".',
   P + 'Paris declares a Day of the Bicycle. Cars asked to behave and to look, for once, a little ashamed.',
@@ -79,6 +105,12 @@ export function newsLines(s: GtbState): string[] {
   if (s.stats.timesExhausted >= 1) out.push(...EXHAUSTED)
   if (done(s, 'story6')) out.push(...S6)
   if (done(s, 'story9')) out.push(...S9)
+  const zoe = (s.rel && typeof s.rel.zoe === 'number') ? s.rel.zoe : 0
+  const dn = Array.isArray(s.done) ? s.done : []
+  if (done(s, 'story2')) out.push(...P2)
+  if (done(s, 'story5')) out.push(...R5)
+  if (done(s, 'story8')) out.push(...S8)
+  if (done(s, 'story9') || done(s, 'story10') || (dn.length >= 9 && zoe >= 20)) out.push(...S9R)
   if (s.flags.game_complete || done(s, 'story10')) out.push(...END)
   return out
 }
