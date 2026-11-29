@@ -9,25 +9,41 @@ its "MISSION PASSED" splash, its radio DJs, its wanted stars, its cheat codes, i
 ## How to play
 
 Start the worktree's dev server (`.claude/launch.json` config **gtb**, port 5210) and open
-**http://localhost:5210/?city=paris-centre&gtb=1&mode=couch**
+**http://localhost:5210/?city=paris-centre&gtb=1&mode=couch**. A title screen (Continue / New Game / Controls /
+Credits) shows over the loading city. **H** (or F1) opens the controls sheet any time.
 
 | key | does |
 |---|---|
 | ↑ / ↓ | effort (couch mode: watch the energy bar) |
 | ← / → | turn at the next junction |
-| **L** | interact: start a mission at a yellow beacon, talk to an NPC, steal a parked bike, shop, respray |
-| **Tab** | the Pomme Phone: contacts, texts, cheats, stats |
-| **K** | ring your bell (buy one at Bell-Nation first) |
-| **,** / **.** | radio station |
-| **`** | phone (cheats) |
-| 1–4 | dialogue choices · Space/Enter advances |
-| M | the big map (blips: missions, NPCs, paint shops) |
+| **L** | interact: start a mission at a beacon, talk to an NPC, steal a parked bike, shop, respray, garage, buy a property (also selects in menus) |
+| **Tab** | the Pomme Phone: Contacts, Textos, Codes, Stats (Tab/Esc closes) |
+| **`** | phone straight to the Codes tab (type a cheat, Enter) |
+| **K** | ring your bell / horn (buy one at Bell-Nation first; Lenteur counts rings) |
+| **,** / **.** | radio: previous / next station |
+| 1–9 | pick a menu item (shops, garage, retry); 1–4 pick a dialogue choice |
+| Space / Enter | advance dialogue; confirm in menus; Esc/Backspace leaves a menu |
+| **M** | the big map (blips: missions, NPCs, paint shops, properties) |
+| **H** / F1 | controls sheet |
 
-URL extras: `&gtbreset=1` new game (save is localStorage `gtb.save.v1`) · `&gtbdone=story1,story2` mark missions
-passed (jump ahead) · `&sound=0`.
+On-screen buttons for touch/mouse: 📱 phone, 📻 next station, 🔔 bell.
 
-Debug probes: `window.__gtb` (state, start(id), pass(), fail(), setWanted(n), give(n), tp(placeId), tpXZ(x,z),
-target(), ui()) and `window.__gtbWorld`. Playtest driver: `node tools/gtb-play.mjs <missionId> --done=…`.
+URL params: `?gtb=1` (turn the mode on; with `&city=paris-centre`) · `&gtbreset=1` new game (the save is
+localStorage `gtb.save.v1`) · `&gtbdone=story1,story2` mark missions passed (jump ahead) · `&gtbtitle=0` skip the
+title / `=1` force it (automated browsers skip it by default) · `&gtbavatars=0` primitive NPC figures only,
+`=N` raise the avatar-kit body cap (default 4) · `&sound=0` mute GTB audio.
+
+Debug probes: `window.__gtbWorld` (the engine adapter: pos(), heading(), randomStreetPoint(), teleport()…) and
+`window.__gtb`: `state` (live save), `start(id)`, `running()`, `pass()`, `fail(reason)`, `setWanted(n)`,
+`give(n)`, `exhaust()` (force ÉPUISÉ), `tp(placeId)`, `tpXZ(x,z)`, `target()` (last GPS waypoint),
+`ui()` (HUD/dialogue text), `action()` (current L pill), `key(code)` (synthesize a keydown), `bikes()`,
+`cops()`, `roadblocks()`, `completion()`, `cheatFlags`, `ambient.start(kind)/current()/cancel()`.
+
+Playtest driver: `node tools/gtb-play.mjs <missionId> [--done=story1,story2] [--choice=N] [--steps=N]
+[--shot=out.jpg] [--steal] [--noTp] [--q=&extra=params]`. It loads paris-centre fresh, starts the mission, answers
+dialogue, presses L at pills and teleports to each GPS target. Variants: `gtb-play-a1.mjs`, `gtb-play-r2.mjs`
+(copies of the same driver with per-run tweaks) and `gtb-play-s3.mjs` (real riding, no teleport: `--v=7 --mode=name`,
+1000×600 viewport). Needs the :5210 server.
 
 ## The leads — a love story on two wheels
 
@@ -106,23 +122,137 @@ ACT III — RIDE OR DIE
     still bickering, still together — "c'est la vie" now means something). Credits; Gérard texts both of them about
     the boulangerie. Completion: 99%.
 
-## Side activities
 
-- **Steal any bike** — parked bikes appear along streets; press **L** next to one to steal it. Every bike has a name,
-  a speed multiplier and a joke. Stealing gives wanted heat.
-- **Wanted stars (★–★★★★★)** — the Brigade Anti-Cycliste on Segways. Get far enough and out of sight for long enough
-  and the heat fades. Caught = **VERBALISÉ** (fined, bike confiscated). Or duck into a **Repeindre & Rouler**
-  (paint shop) to lose the heat instantly for €.
-- **Side quests** from the story NPCs and random strangers.
-- **Golden croissants** — 50 hidden collectibles.
-- **Vélo-taxi** fares (tourists with opinions), **Bike-lane vigilante**, **Croissant frenzy** (timed collection).
-- **Radio** — stations as a ticker of DJ chatter and ads (R to change station).
-- **The phone** (Tab) — contacts, texts, cheat codes.
-- **Shops** — "Bell-Nation" (bells, horns, baskets, berets), Docteur Dopage (boosts).
-- **Save** — automatic, to localStorage, at every mission passed and safehouse.
-- **Stats** — 99% completion forever.
+## What's in the game
+
+Missions total **56** (10 story + 46 side); all give money, many give respect, and each unlocks via `requires`.
+
+| group | count | what |
+|---|---|---|
+| Story | 10 | STORY_1 (5) + STORY_2 (5), the outline above; Zoé chapters switch the lead (`ctx.setLead`) |
+| Side vol. 1 (`side.ts`) | 15 | Kevin's three sights (Eiffel, Louvre, Notre-Dame) · repeatable Vélo-Taxi, Bike-Lane Vigilante, Croissant Frenzy, Zoé's Delivery Rush · Josette's Long Con → Old School · Gérard's Baguette Run → Tonton's Date · Community Service · Beta Test (PAX) · Clinical Trial (Doc) · Invisible Bike (Mime) |
+| Side vol. 2 (`side2.ts`) | 12 | strangers and NPCs: First Edition, Le Cochonnet, 7 Down, Do Not Crease (Zoé), Wrong Turn at Km 31, La Vie en Cargo, Follow the Yellow Umbrella, Faster Than a Bateau, Definitely a Replica, Syndicat des Pigeons (Mime), One Last Climb, Amnistie Vélib' (Lenteur) |
+| Side vol. 3 (`side3.ts`) | 16 | sixteen different *rules*: photo safari, no brakes, slow race, speed camera, smelly stealth, traffic dodge, film chase (keep the heat), haggling, mimed treasure hunt, step app, laps, rhythm, hide-and-seek, escort, breakfast run, mixtape (Zoé) |
+| Hangouts (`hangouts.ts`) | 3 (all repeatable) | **Zoé date**: she offers 3 of 7 kinds (sunset, crêpe run, race to the tower, quays + playlist, fix bikes, midnight picnic, BMX trick); dates 5 and 10 are fixed scenes · **Gérard** calls: boulangerie, pétanque, three-hour lunch, the Tour on a bar TV (refuse and his texts get sadder) · **Josette's tea**: an errand (pills, bolt cutters, wool, Raymond, lilies) then a chapter of her five-part 1968 caper. Companion/rider and scene partners (the speaking NPC stands in the shot) support these |
+
+Mission machinery (`core/missions.ts`): steps are polled from the tick; `ctx.companion(who)` puts a story character
+riding beside you; scene partners and `cinema.ts` (two-shot / orbit / wide camera, letterbox bars, "Previously on
+Grand Theft Bicycle…" recap) frame dialogue; failing a story mission offers **Retry (from here)**; between missions
+the HUD shows **Next: <chapter> — giver (place)**; timer/counter lines and a GPS waypoint show on the HUD.
+
+**World and systems**
+
+- **Bikes** (`bikes.ts`, 19): JM's Peugeot, Vélib', rusty Peugeot, Pinarellooo, cargo, fixie, tandem, Golden Vélib',
+  Brompton-ish, penny-farthing, bakery bike, BMX, Omafiets, e-bike, recumbent, gravel bike, Leader's yellow bike,
+  padlock art bike, tourist rental. Each has speed multiplier, rarity (parked-bike spawn weight), heat and a joke.
+  `core/bikes.ts` keeps ~8–12 parked bikes 60–250 m from the rider; **L** steals one (heat by bike). Stolen bikes go
+  to **Gérard's garage** (L at his shop: store/swap; ≥5 kept = an achievement).
+- **Wanted** (`wanted.ts`, `heat.ts`): 0–5★. The Brigade on Segways (count = stars, 6 at 5★) spawns 70–140 m behind
+  and chases along your own trail; close + slow = **VERBALISÉ** (fine, bike confiscated, random sub-line). Heat fades
+  out of sight. 3★+ roadblocks (CONTRÔLE VÉLO), 4★+ a Brigade drone (slows fading), 5★ a tandem of officers and a
+  call from Lenteur. The HUD shows a police readout (`🚓 42 m ⬅️`, nearest officer and bearing).
+  Lose the heat: ride out of sight, pay a **paint shop**, buy a new frame number, or cheat.
+- **Shops** (18 items): Bell-Nation (9: bell, horn, basket, beret, Bell of Approval, streamers, shades, Marseillaise
+  bell, Lycra Lux) · Docteur Dopage (5 boosts: espresso, energy croissant, smoothie, gel, cheese shot) ·
+  Repeindre & Rouler (4: three resprays, new plates = −1★), with **4 paint shops** (Batignolles, Bastille, Grenelle,
+  Montparnasse).
+- **Properties / safehouses** (`estate.ts`, 7): bouquiniste box, Vélib' dock, chambre de bonne, crêpe stand, Gérard's
+  shop (needs "The Cheese Run"), péniche, La Défense rooftop. Each earns € per 5 min of play (capped at 12 periods
+  banked) and is a safehouse that saves.
+- **Easter eggs** (12) in `eastereggs.ts`: walk within 15 m of a hidden spot for a toast, a ride line and €50.
+- **Golden croissants**: 50 hidden collectibles (`collectibles.ts`); the RADAR cheat shows them.
+- **Radio** (8 stations, `radio.ts`): Radio Baguette, Accordéon Rock FM, Non-Stop Mime Radio, Talk Vélo,
+  Trottinette.ai Lifestyle Stream, Radio Classique-ish, K-OHIO 101.5, Radio Amour; a ticker of DJ chatter and ads,
+  plus procedural quiet loops. `news.ts` bulletins react to your progress.
+- **Ambient street events** (`ambient.ts`, one at a time while free roaming): tourist asking the way, unlocked
+  Vélib', pigeon ambush, blocked bike lane, street race, busker tempo; plus passer-by shouts.
+- **Body** (`body.ts`): couch-mode energy running dry = **ÉPUISÉ** (wake at a hospital, fined, mission fails, energy
+  refilled; softened in the tutorial). **Stunt bonus** for big drops at speed (the game has no jumps), once per
+  cell.
+- **Achievements** (29, `achievements.ts`): thefts, busts, story milestones, croissants, Gérard's loan, cheating,
+  ÉPUISÉ, distance (marathon, 100 km), bell rings, money, failures, garage.
+- **Phone**: Contacts (call or text the NPCs), Textos (inbox, with replies), Codes (cheats), Stats (completion,
+  money, respect, stats).
+- **Completion** shown capped at 99%: 60% story, 25% side missions (hangouts count), 15% croissants.
+- **Audio** (`audio.ts`, `content/score.ts`): all procedural WebAudio, no files: jingles, phone, bell/horn, sirens,
+  radio loops, and the JM & Zoé love theme (cues love / heist / heartbreak / chase / finale / zoe per mission).
+- **Cast visuals**: `avatars.ts` makes story NPCs and Zoé's companion rider avatar-kit people (pool of 4); `portraits.ts`
+  draws SVG dialogue portraits with moods.
+- **Save**: automatic to localStorage at every mission passed and at safehouses.
+
+## Cheat codes
+
+Type on the phone's Codes tab (**`**). Using any one earns the *Cheater* achievement.
+
+| code | effect |
+|---|---|
+| BAGUETTE | +€250 |
+| FROMAGE | +€1000 |
+| LAISSEZMOI | clear wanted |
+| ALLSTARS | five stars |
+| TOURDEFRANCE | 1.6× speed, 60 s |
+| PEDALER | 1.3× speed, 120 s |
+| GRAVITY | 1.2× speed, 30 s |
+| GOLDENBOY | Golden Vélib' |
+| PENNY | penny-farthing |
+| VELIB | Vélib' |
+| MAMIE | rusty Peugeot and a clean slate (wanted 0) |
+| RADAR | croissant radar |
+| DINGDING | bell mania |
+| JETPACK | "This is a bicycle game." (does nothing) |
+
+## Tests
+
+`npx vitest run --dir tests tests/gtb-*.test.ts` (a bare vitest scans worktrees and is very slow):
+`gtb-runtime` (engine with fakes), `gtb-wanted` (stars, cops, busting), `gtb-ambient` (street events),
+`gtb-properties` (income, purchase), `gtb-achievements` (achievements and news).
 
 ## Code layout
 
-`src/gtb/` — the whole game. `src/gtb/api.ts` is the contract every part codes against. Content is data:
-`src/gtb/content/*.ts`. The engine adapter (`src/gtb/world.ts`) is the only file that knows game.ts internals.
+`src/gtb/` is the whole game. `api.ts` is the contract every part codes against; content is data in `content/`; only
+`world.ts` knows `game.ts` internals.
+
+| file | does |
+|---|---|
+| `index.ts` | entry point: `startGtb`, returns the runtime ticked each frame and offered every keydown |
+| `api.ts` | types: GtbWorld, GtbUi, GtbState, MissionDef, NpcId, BikeDef, ShopItem, CheatDef, … |
+| `world.ts` | engine adapter built in game.ts; the only file touching game internals |
+| `markers.ts` | every mesh GTB adds (beacons, NPCs, bikes, cops…) from primitives |
+| `markers-demo.*`, `audio-demo.*` | standalone demo pages for markers and audio |
+| `avatars.ts` | avatar-kit bodies for story NPCs and Zoé's rider (pooled, `?gtbavatars`) |
+| `audio.ts` | procedural WebAudio: jingles, siren, radio loops, score |
+| `core/engine.ts` | runtime: mission runner, NPC hubs, shops, garage, paint, phone, cheats, radio, retry, Next objective, police readout, `__gtb` |
+| `core/runtime.ts` | wires real UI, markers, wanted, bikes, audio and content into the engine |
+| `core/state.ts` | default state, save/load, `?gtbreset` / `?gtbdone` |
+| `core/missions.ts` | mission scope and `MissionCtx` (steps, beacons, companion, lead) |
+| `core/dialogue.ts` | speaker looks, blocking/ride lines, DialogueTree walker |
+| `core/cinema.ts` | cutscene camera, letterbox, "Previously on…" recap |
+| `core/wanted.ts` | stars and the Brigade on Segways, busting |
+| `core/heat.ts` | roadblocks, drone, tandem at high stars |
+| `core/bikes.ts` | parked-bike spawning and theft |
+| `core/ambient.ts` | random street events and shouts |
+| `core/body.ts` | ÉPUISÉ and stunt bonus |
+| `core/estate.ts` | properties and Easter eggs |
+| `ui/index.ts` | HUD, dialogue, splash, menus, phone, stats, toasts, radio ticker |
+| `ui/title.ts` | title screen, controls sheet (H), credits |
+| `ui/portraits.ts` | SVG character portraits; `portraits-demo.*`, `demo.*` are demo pages |
+| `content/story1.ts`, `story2.ts` | the ten story missions |
+| `content/side.ts`, `side2.ts`, `side3.ts` | 15 + 12 + 16 side missions |
+| `content/hangouts.ts` | Zoé dates, Gérard's invitations, Josette's tea |
+| `content/npcs.ts` | the nine NPCs: looks, hub dialogues, texts, phone lines |
+| `content/bikes.ts`, `shop.ts`, `cheats.ts`, `achievements.ts` | bikes, shop items, cheat codes, achievements |
+| `content/properties.ts`, `eastereggs.ts`, `collectibles.ts` | safehouses, hidden spots, 50 croissants |
+| `content/radio.ts`, `news.ts`, `score.ts` | stations, progress-aware news, love-theme score data |
+| `content/places.ts`, `flavour.ts` | named places (shared lat/lon), busted/exhausted/loading/quip lines |
+
+## Known gaps
+
+No `TODO` comments exist in `src/gtb`. Limits visible in the code:
+
+- Paris only (paris-centre); the SF city has no GTB content.
+- The Brigade chases along the rider's trail, with no routing; it is simple, not smart.
+- The game has no jumps, so the stunt bonus only reads steep drops.
+- JETPACK is a joke code with no effect; DINGDING sets `bellMania` but nothing reads it yet.
+- At most 4 avatar-kit bodies exist at once; extra NPCs fall back to primitive figures.
+- Ambient events run only while free roaming (not during missions).
+- Playtest drivers `gtb-play-a1/r2/s3.mjs` are untracked one-offs and duplicate gtb-play.mjs.
