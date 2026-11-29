@@ -146,19 +146,21 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
   const pick = <T>(a: readonly T[]): T | undefined => a.length ? a[Math.floor(rand() * a.length)] : undefined
   const npcs = content.npcs
   const bikeDef = (id: string): BikeDef => content.bikes.find(b => b.id === id) ?? content.bikes.find(b => b.id === content.starterBike) ?? content.bikes[0]
-  const save = (): void => saveState(storage, state)
-
-  // world.hold is reference-counted across everyone who holds the rider (dialogue, menus, ambient, title, welcome):
-  // a pair of hold(true)/hold(false) calls never frees the rider while another holder still has them
-  {
-    const rawHold = world.hold.bind(world)
-    let holdN = 0
-    world.hold = (on: boolean): void => {
-      const was = holdN > 0
-      holdN = Math.max(0, holdN + (on ? 1 : -1))
-      if ((holdN > 0) !== was) rawHold(holdN > 0)
-    }
+  /** a replay in progress (startMission(m, true)): the snapshot it restores, and croissant money picked up meanwhile */
+  type ReplaySnap = Pick<GtbState, 'flags' | 'rel' | 'money' | 'items' | 'bike' | 'garage' | 'stats' | 'respect' | 'done'>
+  let replaying: { snap: ReplaySnap; keptMoney: number } | null = null
+  /** flags a replay keeps (earned achievements, property income, eggs): restoring them would re-fire / lose them */
+  const REPLAY_KEEP_FLAG = /^(ach_|propcash_|egg_)/
+  /** what a replay restores: its snapshot, plus what the world (not the mission) gave meanwhile */
+  function replayRestore(r: { snap: ReplaySnap; keptMoney: number }): ReplaySnap {
+    const s = structuredClone(r.snap)
+    for (const [k, v] of Object.entries(state.flags)) if (REPLAY_KEEP_FLAG.test(k)) s.flags[k] = v
+    s.money = Math.max(0, s.money + r.keptMoney)
+    s.stats.metres = state.stats.metres; s.stats.croissants = state.stats.croissants; s.stats.moneyEarned += r.keptMoney
+    return s
   }
+  // mid-replay autosaves write the state the replay will restore (a reload mid-replay must not keep its rewards)
+  const save = (): void => saveState(storage, replaying ? { ...state, ...replayRestore(replaying) } : state)
 
   // ---------------------------------------------------------------- money, rel, texts
   function addMoney(d: number): void {
@@ -371,8 +373,9 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
   /** replay mode: nothing a mission does survives (done/money/flags/rel/items/bike/garage/stats are restored) */
   const SKIP_FARE = 20
   async function startMission(m: MissionDef, replay = false): Promise<void> {
-    if (running) return
-    const snap = replay ? structuredClone({ flags: state.flags, rel: state.rel, money: state.money, items: state.items, bike: state.bike, garage: state.garage, stats: state.stats, respect: state.respect, done: state.done, stars: state.stars }) : null
+    if (running || switching) return
+    const snap: ReplaySnap | null = replay ? structuredClone({ flags: state.flags, rel: state.rel, money: state.money, items: state.items, bike: state.bike, garage: state.garage, stats: state.stats, respect: state.respect, done: state.done }) : null
+    replaying = snap ? { snap, keptMoney: 0 } : null
     // a mission that pays its own way (e.g. a branch with its own ctx.reward) sets state.flags.__noReward = true
     // during run(); the runner then skips m.reward on MISSION PASSED. Cleared at every start and end, never saved.
     delete state.flags.__noReward
@@ -399,6 +402,8 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
         if (lead === 'zoe') await splash('zoe' as Parameters<GtbUi['splash']>[0], 'ZOÉ', m.kind === 'story' ? 'a ZOÉ chapter' : undefined)
         await splash('title', m.title, giver)
       })
+      // busted / ÉPUISÉ / a debug fail during the title cards: fail with that reason, never start the script
+      if (scope.dead) await scope.aborted
       const forced = new Promise<void>(res => { forcePass = res })
       const run = m.run(scope.ctx)
       run.catch(() => {})
@@ -418,19 +423,22 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
       ;(world as GtbWorld & Partial<GtbWorldExtras>).setTimeOfDay?.(null) // the load-time hour (MISSION_MOOD)
       if (partner && !dialogue.holding()) partner.until = Math.min(partner.until, world.time() + PARTNER_LINGER_S)
       running = null
+      noReward = !!state.flags.__noReward
+      delete state.flags.__noReward
+      // a replay's restore first: roamLead() below reads the restored flags (roam_lead) and done (story6/8/9)
+      if (replaying) {
+        const r = replayRestore(replaying)
+        replaying = null
+        for (const k of Object.keys(state.flags)) delete state.flags[k]
+        Object.assign(state.flags, r.flags)
+        state.rel = r.rel; state.money = r.money; state.items = r.items; state.garage = r.garage
+        state.stats = r.stats; state.respect = r.respect; state.done = r.done
+        if (state.bike !== r.bike) setBike(r.bike)
+      }
       setLead(roamLead())   // back to whoever was roaming (story missions ride as their own lead)
       lastCue = missionCue
       missionCue = null
-      noReward = !!state.flags.__noReward
-      delete state.flags.__noReward
       shownT = -Infinity
-      if (snap) {
-        for (const k of Object.keys(state.flags)) delete state.flags[k]
-        Object.assign(state.flags, snap.flags)
-        state.rel = snap.rel; state.money = snap.money; state.items = snap.items; state.garage = snap.garage
-        state.stats = snap.stats; state.respect = snap.respect; state.done = snap.done
-        if (state.bike !== snap.bike) { state.bike = snap.bike; setBike(snap.bike) }
-      }
     }
     if (replay) {
       if (passed) void splash('passed', 'REPLAY COMPLETE', 'No reward — the story stays as it was.')
@@ -615,6 +623,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
         state.stats.croissants++
         const n = content.croissants.filter(x => state.collected.includes(x.id)).length
         addMoney(CROISSANT_MONEY)
+        if (replaying) replaying.keptMoney += CROISSANT_MONEY   // state.collected isn't restored: neither is its money
         audio.croissant?.()
         ui.toast(`🥐 Golden croissant ${n}/${content.croissants.length || CROISSANT_COUNT}: ${c.name}`)
         save()
@@ -734,6 +743,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
       await wide(async () => {
         ui.toast('💨 …meanwhile, across Paris', 3000)
         world.teleport(at)
+        ambient.cancel()   // the other lead's street event (a race, a tourist) stays with them, not across Paris
         state.flags.roam_lead = to
         setLead(to)
         await splash(to === 'zoe' ? 'zoe' as Parameters<GtbUi['splash']>[0] : 'custom', to === 'zoe' ? 'ZOÉ' : 'JM', '…meanwhile, across Paris')
@@ -747,7 +757,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
     } finally { world.hold(false); switching = false }
   }
   function openPhone(tab?: 'cheats'): void {
-    const contacts: (PhoneContact & { hearts?: string })[] = Object.values(npcs).filter(n => met(n.id))
+    const contacts: (PhoneContact & { hearts?: string })[] = Object.values(npcs).filter(n => met(n.id) && n.id !== lead)
       .map(n => ({ id: n.id, name: n.name, emoji: n.emoji, colour: n.colour, ...(n.id === 'zoe' ? { hearts: hearts() } : {}) }))
     const texts = state.texts.slice().reverse()
     const opts = { contacts, texts, onCall, onCheat, tab, now: () => world.time(), onStats: () => { ui.closePhone(); void missionList() } }
@@ -958,7 +968,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
     if (t >= nextAch) { nextAch = t + 2; for (const id of checkAchievements(state)) { const a = ACHIEVEMENTS.find(x => x.id === id)!; ui.toast(`🏆 ACHIEVEMENT UNLOCKED — ${a.name}: ${a.blurb}`, 5000); audio.coin?.() } }
     if (t >= nextText) {
       nextText = t + TEXT_MIN_S + rand() * (TEXT_MAX_S - TEXT_MIN_S)
-      const who = pick(Object.values(npcs).filter(n => met(n.id) && n.texts.length))
+      const who = pick(Object.values(npcs).filter(n => met(n.id) && n.texts.length && n.id !== lead))
       if (who && !running) {
         // Zoé's texts tell the romance in order (npcs.ts writes them as a sequence); everyone else's are random
         if (who.id === 'zoe') {

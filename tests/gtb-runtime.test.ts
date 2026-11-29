@@ -5,7 +5,7 @@ import { defaultState } from '../src/gtb/core/state.ts'
 
 const settle = (): Promise<void> => new Promise(r => setTimeout(r, 0))
 
-function fakes(missions: MissionDef[], npcs: Record<string, NpcDef> = {}, answers: number[] = [], over: { line?: GtbUi['line']; bikes?: Partial<BikeTheft>; world?: Record<string, unknown>; markers?: Partial<Markers> } = {}) {
+function fakes(missions: MissionDef[], npcs: Record<string, NpcDef> = {}, answers: number[] = [], over: { line?: GtbUi['line']; bikes?: Partial<BikeTheft>; world?: Record<string, unknown>; markers?: Partial<Markers>; storage?: Storage } = {}) {
   const w = { pos: { x: 0, z: 0 } as XZ, t: 0, held: false }
   const world = {
     scene: null as never,
@@ -34,7 +34,7 @@ function fakes(missions: MissionDef[], npcs: Record<string, NpcDef> = {}, answer
     starterBike: 'starter', shop: [], radio: [], cheats: [], croissants: [], busted: ['b'], stranger: [], quips: ['q'],
   }
   const state = defaultState('starter')
-  const rt = createRuntimeWith(world as GtbWorld, { ui, markers, wanted, bikes, state, fresh: false, content, rand: () => 0.5 })
+  const rt = createRuntimeWith(world as GtbWorld, { ui, markers, wanted, bikes, state, fresh: false, content, rand: () => 0.5, storage: over.storage })
   const step = async (n = 1, dt = 0.5): Promise<void> => { for (let i = 0; i < n; i++) { w.t += dt; rt.tick(dt); await settle() } }
   return { w, rt, state, splashes, subs, lines, step, ui }
 }
@@ -300,5 +300,46 @@ describe('GTB runtime', () => {
     expect(JSON.stringify({ d: f.state.done, m: f.state.money, f: f.state.flags, r: f.state.rel })).toBe(before)
     expect(f.splashes).toContain('passed:REPLAY COMPLETE')
     expect(f.splashes).not.toContain('passed:MISSION PASSED')
+  })
+
+  it('busted during the title cards fails the mission with that reason and never starts its script', async () => {
+    let ran = false
+    const f = fakes([mission('tc', async ctx => { ran = true; await ctx.wait(1) })])
+    let endSplash: () => void = () => {}
+    f.ui.splash = (kind, title, sub) => { f.splashes.push(`${kind}:${title}`); f.subs.push(sub ?? ''); return kind === 'title' ? new Promise<void>(r => { endSplash = r }) : Promise.resolve() }
+    const done = f.rt.start('tc')
+    await f.step(1)
+    f.rt.fail('VERBALISÉ.')
+    endSplash()
+    await done
+    await f.step(1)
+    expect(ran).toBe(false)
+    expect(f.subs.at(f.splashes.indexOf('failed:MISSION FAILED'))).toBe('VERBALISÉ.')
+  })
+
+  it('a replay restores roam_lead before picking the lead, keeps earned achievements, and autosaves the restored state', async () => {
+    const mem = new Map<string, string>()
+    const storage = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => { mem.set(k, v) } } as unknown as Storage
+    const st = { ...mission('st', async ctx => {
+      ctx.state.flags.roam_lead = 'jm'; ctx.state.stats.bikesStolen = 1; ctx.state.money += 999
+      await ctx.goTo({ x: 0, z: 100 })
+    }), kind: 'story' as const }
+    const f = fakes([st], {}, [], { storage })
+    f.state.done.push('st', 'story6')
+    expect(await f.rt.switchLead('zoe')).toBe(true)
+    const done = f.rt.replay('st')
+    await f.step(130)   // past an autosave (60 s) and an achievement check
+    expect(f.state.flags.ach_gtb).toBe(true)
+    const saved = JSON.parse(mem.get('gtb.save.v1')!)
+    expect(saved.money).toBe(50)
+    expect(saved.flags.roam_lead).toBe('zoe')
+    f.w.pos = { x: 0, z: 100 }
+    await f.step(3)
+    await done
+    expect(f.state.flags.roam_lead).toBe('zoe')
+    expect(f.rt.lead()).toBe('zoe')
+    expect(f.state.money).toBe(50)
+    expect(f.state.stats.bikesStolen).toBe(0)
+    expect(f.state.flags.ach_gtb).toBe(true)   // not re-earned (a second toast) later
   })
 })
