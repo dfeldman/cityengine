@@ -23,6 +23,9 @@
  * cost), and because the platform runs on whatever GPU the rider's machine has.
  */
 import { Color3 } from '@babylonjs/core/Maths/math.color'
+import { anisotropic } from './aniso.ts'
+import { facadeTexUrl } from './facade-ktx2.ts'
+import type { Engine } from '@babylonjs/core/Engines/engine'
 import { Vector3, Vector4 } from '@babylonjs/core/Maths/math.vector'
 import { Constants } from '@babylonjs/core/Engines/constants'
 import { Effect } from '@babylonjs/core/Materials/effect'
@@ -31,6 +34,7 @@ import { Texture } from '@babylonjs/core/Materials/Textures/texture'
 import type { Scene } from '@babylonjs/core/scene'
 import { wallPageOf } from '../city/facade.ts'
 import { GRASS_GLSL, GRASS_CODE_BASE, GRASS_CODE_STEP, getGrassDetail } from './grass-glsl.ts'
+import { PLAZA_GLSL, PLAZA_CODE_BASE, PLAZA_CODE_STEP } from './plaza-glsl.ts'
 import { LITTER_GLSL, LITTER_UNIFORMS, SITE, bindLitter, litterDefines, litterSamplers } from './litter-glsl.ts'
 
 const VERTEX = `
@@ -135,6 +139,12 @@ float wNoise(vec2 p) {
 #if GRASS_AREAS > 0
 ${GRASS_GLSL}
 #endif
+#ifndef PLAZA_AREAS
+#define PLAZA_AREAS 0
+#endif
+#if PLAZA_AREAS > 0
+${PLAZA_GLSL}
+#endif
 ${LITTER_GLSL}
 #define F_MOTTLE 0.065     // bedding in the stone, ± brightness (half this on styles that are neither stone nor render)
 #define F_HUE 0.03         // and its warm/cool drift, ±
@@ -148,6 +158,10 @@ ${LITTER_GLSL}
 #define F_RELIEF 1.3       // relief: shade per unit of luminance step up the wall
 #define F_RELIEF_M 0.025   // metres up the wall the relief probe looks
 #define F_RELIEF_MAX 0.2
+#define W_RECESS_STONE 0.20   // window depth, metres: dressed stone (Haussmann), render (SF stucco, sash), anything else
+#define W_RECESS_RENDER 0.10
+#define W_RECESS_OTHER 0.10
+#define W_REVEAL_SHADE 0.62   // the exposed side of the opening, against the lit wall
 #define F_NEAR 40.0        // the fine terms (courses, grain, relief) are gone by here, metres
 float fHash(vec2 p) {
   vec3 p3 = fract(vec3(p.xyx) * 0.1031);
@@ -163,12 +177,30 @@ float fNoise(vec2 p) {
 // The sky, as a function of direction. There is no environment map — a city of this size cannot afford one
 // per material and would not gain much — so the sky is the same two-colour gradient the ambient term uses,
 // which means a reflection always agrees with the light in the scene.
+#define SK_FREQ 5.0        // far-skyline noise: masses around the compass
+#define SK_H0 0.05         // silhouette height (tan of elevation): base, and the noise's range on top of it
+#define SK_H1 0.17
+#define SK_DARK 0.62       // masses are this much of the horizon haze
+#define SK_COVER 0.85
+#define SK_WIN_X 90.0      // night window grid: columns per radian, rows per unit of elevation
+#define SK_WIN_Y 70.0
 vec3 skyAt(vec3 dir) {
   float up = clamp(dir.y, -1.0, 1.0);
   vec3 above = mix(horizon, zenith, pow(max(up, 0.0), 0.55));
   // below the horizon a window reflects the street, not the sky, which is what stops ground-floor glass from
   // glowing brighter than the sky above it
   vec3 below = mix(horizon * 0.55, groundColour * 1.4, pow(max(-up, 0.0), 0.6));
+#if FACADE_DETAIL > 0
+  // the far city: a noise silhouette of building masses along the horizon, darker than the haze it stands in, lit rows at night
+  // (glass only reaches here; tunables SK_*)
+  vec2 sp = normalize(dir.xz + vec2(1e-4)) * SK_FREQ;
+  float sh = SK_H0 + SK_H1 * (fNoise(sp) * 0.65 + fNoise(sp * 3.1) * 0.35);
+  float inCity = (1.0 - smoothstep(sh - 0.012, sh, up)) * smoothstep(-0.03, 0.0, up);
+  vec3 mass = horizon * SK_DARK;
+  vec2 wc2 = floor(vec2(atan(dir.z, dir.x) * SK_WIN_X, up * SK_WIN_Y));
+  mass += vec3(1.0, 0.8, 0.5) * step(0.7, fHash(wc2)) * night * 0.9 * step(0.0, up);
+  above = mix(above, mass, inCity * SK_COVER);
+#endif
   return up > 0.0 ? above : below;
 }
 
@@ -189,8 +221,8 @@ bool underside(vec3 p, vec3 e) {
 
 // glass tint strength (Dress.glassTint): the interior's gain, and how far the reflection leans to the tint
 #define GLASS_BODY 2.2
-#define GLASS_SKY_GAIN 1.8
-#define GLASS_SKY_MIX 0.55
+#define GLASS_SKY_GAIN 1.5
+#define GLASS_SKY_MIX 0.45
 // a PALE tint (luminance from LO to 0.9) also lifts the room's gain by up to GLASS_PALE_GAIN: silver and pale-blue glass (La Defense)
 // would otherwise read as dark as the painted pane. Dark tints (lum < LO) are untouched.
 #define GLASS_PALE_GAIN 0.32
@@ -218,20 +250,182 @@ bool underside(vec3 p, vec3 e) {
 #define G_FOLDS 7.0         // folds across a sheer (FACADE_DETAIL 2), and how deep
 #define G_FOLD_AMP 0.1
 #define G_SHOP_H 2.6        // no dressing on a pane whose centre is below this, metres: shop windows
+// A SHOP WINDOW (an atlas pane centred below G_SHOP_H) is a lit shop, not a dark room under a sky mirror: the street-level eye sees it at
+// a grazing angle, so plain glass reflected the horizon / below-horizon haze and every ground floor read as a flat navy sheet.
+#define SHOP_LIGHT vec3(1.0, 0.86, 0.68)  // the shop's own lamps, warm; times SHOP_LIGHT_AMT, plus the daylight behind the glass
+#define SHOP_LIGHT_AMT 0.55
+#define SHOP_GOODS 0.4      // goods on display: a band of colour low in the window, per shop
+#define SHOP_GOODS_TOP 0.4  // the display's top, of the pane's height
+#define SHOP_REFL vec3(0.44, 0.40, 0.35)  // what a shop window reflects: the pavement and the houses across the street (albedo)
+#define SHOP_FRESNEL_MAX 0.42
+#define SHOP_CELL_H 3.35   // metres: an atlas cell this tall is a ground storey (upper storeys' cells are 2.8..3.4)
+#define SHOP_SLOPE_H 2.4   // …and is a shop if its centre is within G_SHOP_H + this of the building's foot
 #define G_F0 0.05           // reflectance square-on: clear glass, tinted, blue reflective, silver mirror
 #define G_F0_COAT 0.14
-#define G_F0_BLUE 0.24
+#define G_F0_BLUE 0.20
+#define G_TINT_SAT 0.62     // how much of a glass tint's chroma survives (1 = as the hex says)
+#define G_JITTER 0.07       // per-pane normal jitter, curtain-wall tiles; and the (smaller) atlas windows'
+#define G_JITTER_ATLAS 0.035
 #define G_F0_MIRROR 0.38
 #define G_ATLAS vec2(8.0, 21.0)  // atlas cells across and down (tools/facadegen/paint.py COLS, ROWS)
 #define G_ART 0.9375        // a cell's painted part, ART / CELL (240 / 256)
 
 vec3 coatColour(float k) {
-  return k < 1.0 ? vec3(0.40, 0.62, 0.62)   // blue-green low-e, the commonest tower glass since the 1990s
-       : k < 2.0 ? vec3(0.38, 0.52, 0.70)   // blue reflective
+  return k < 1.0 ? vec3(0.45, 0.58, 0.57)   // blue-green low-e, the commonest tower glass since the 1990s
+       : k < 2.0 ? vec3(0.42, 0.52, 0.64)   // blue reflective
        : k < 3.0 ? vec3(0.60, 0.48, 0.36)   // bronze
        : k < 4.0 ? vec3(0.46, 0.48, 0.52)   // grey
        : k < 5.0 ? vec3(0.80, 0.84, 0.88)   // silver mirror
        : vec3(0.72, 0.82, 0.80);            // contemporary near-clear
+}
+
+/*
+ * ROOFS (docs/VISUAL-UPGRADE-PLAN.md item 5; FACADE_DETAIL > 0). A roof triangle carries kind 3..6 (roofs.ts) and is drawn here by
+ * material from the building's roof colour, in metres on the slope: seams, courses and tiles fade by ROOF_FINE_NEAR..FAR so a far
+ * roof is its mean colour, not moire. All arithmetic.
+ */
+#define ROOF_FINE_NEAR 22.0   // metres: the seams / courses / tiles are full strength inside this, gone by FAR
+#define ROOF_FINE_FAR 100.0
+#define ROOF_SLOPE_STRETCH 1.35 // slope length per metre of plan, on a pitched face (its normal is not the true slope normal)
+#define ROOF_ZINC vec3(0.46, 0.50, 0.55)  // zinc's blue-grey, scaled by the palette roof's luminance
+#define ROOF_ZINC_SEAM 0.5    // standing-seam pitch, metres
+#define ROOF_ZINC_SEAM_DARK 0.17
+#define ROOF_PATINA 0.12      // broad lighter/greener drifts on zinc
+#define ROOF_SHEEN_POW 26.0   // zinc's sun glint; its strength is roofSheen below
+#define ROOF_ZINC_SHEEN 0.16
+#define ROOF_SLATE vec3(0.27, 0.29, 0.33)
+#define ROOF_SLATE_H 0.24     // slate course height and width, metres
+#define ROOF_SLATE_W 0.32
+#define ROOF_TILE vec3(0.70, 0.33, 0.21)  // clay tile: orange-red, pulled toward the palette's roof by ROOF_TILE_KEEP
+#define ROOF_TILE_KEEP 0.3
+#define ROOF_TILE_W 0.26      // a barrel's width across the slope, and a tile's length down it
+#define ROOF_TILE_L 0.38
+#define ROOF_TILE_VAR 0.2     // per-tile brightness, +-
+#define ROOF_TAR vec3(0.50, 0.48, 0.45)   // flat roofs: warm-grey tar and gravel, with lighter membrane patches…
+#define ROOF_COAT vec3(0.74, 0.74, 0.72)  // …a white / silver reflective coating on ROOF_COAT_ODDS of them
+#define ROOF_TAN vec3(0.63, 0.57, 0.48)   // …and a tan granule cap sheet on ROOF_TAN_ODDS
+#define ROOF_COAT_ODDS 0.22
+#define ROOF_TAN_ODDS 0.14
+#define ROOF_FLAT_KEEP 0.12   // how much of the palette's (dark grey) roof colour survives on a flat roof
+#define ROOF_PATCH_AMT 0.32   // a membrane patch's strength
+#define ROOF_GRAIN 0.07       // the gravel's fine speckle, +- (fades with distance)
+#define ROOF_PATCH_ODDS 0.78  // noise level above which a membrane patch shows (higher = fewer)
+#define ROOF_GUTTER 0.05      // the eave's dark band: this fraction of a pitched face's uv.v (0 at the eave)
+#define ROOF_GUTTER_DARK 0.45
+vec3 roofSurface(float k, vec3 tint, vec3 pos, vec3 n, float depth, float uvv, float seed, out float sheen) {
+  sheen = 0.0;
+  float L = dot(tint, vec3(0.299, 0.587, 0.114));
+  float fine = 1.0 - smoothstep(ROOF_FINE_NEAR, ROOF_FINE_FAR, depth);
+  float tone = 1.0 + (fract(seed * 5.17) - 0.5) * 0.24;   // each roof its own age
+  vec2 dn = n.xz;
+  float dl = length(dn);
+  bool pitched = dl > 0.12 && n.y < 0.8;
+  vec2 dd = pitched ? dn / dl : vec2(1.0, 0.0);   // down the slope
+  vec2 tg = vec2(-dd.y, dd.x);
+  vec2 q = vec2(dot(pos.xz, tg), dot(pos.xz, dd) * (pitched ? ROOF_SLOPE_STRETCH : 1.0));
+  vec3 c;
+  if (k < 3.5) {
+    // zinc: standing seams down the slope, each sheet a touch different, a sheen, patina drifts
+    float sx = q.x / ROOF_ZINC_SEAM;
+    float sid = floor(sx);
+    float fr = fract(sx);
+    float sd = min(fr, 1.0 - fr) * ROOF_ZINC_SEAM;
+    c = ROOF_ZINC * (0.48 + 0.6 * L) * tone;
+    c *= 1.0 + (fHash(vec2(sid, seed * 37.0)) - 0.5) * 0.09 * fine;
+    float pat = fNoise(pos.xz / 5.0 + seed * 11.0) * 0.6 + fNoise(pos.xz / 1.3 + seed * 3.0) * 0.4 - 0.5;
+    c = mix(c, vec3(dot(c, vec3(0.333))) * vec3(0.95, 1.03, 0.98), clamp(pat * 2.0, 0.0, 1.0) * ROOF_PATINA * 3.0) * (1.0 + pat * ROOF_PATINA);
+    float seam = 1.0 - smoothstep(0.012, 0.034, sd);
+    c *= 1.0 - ROOF_ZINC_SEAM_DARK * seam * fine;
+    c += 0.05 * smoothstep(0.034, 0.07, sd) * (1.0 - smoothstep(0.07, 0.12, sd)) * fine;  // the seam's lit shoulder
+    float cj = 1.0 - smoothstep(0.01, 0.025, abs(fract(q.y / 2.2 + fHash(vec2(sid, 1.0))) - 0.5) * 2.2 - 1.05);
+    c *= 1.0 - 0.07 * cj * fine;
+    sheen = ROOF_ZINC_SHEEN * (pitched ? 1.0 : 0.5);
+  } else if (k < 4.5) {
+    // slate: offset courses, each slate its own grey
+    float row = floor(q.y / ROOF_SLATE_H);
+    float cx = q.x / ROOF_SLATE_W + 0.5 * mod(row, 2.0);
+    vec2 id = vec2(floor(cx), row);
+    vec2 f = vec2(fract(cx), fract(q.y / ROOF_SLATE_H));
+    c = ROOF_SLATE * (0.7 + 0.8 * L) * tone;
+    c *= 1.0 + (fHash(id + seed * 50.0) - 0.5) * 0.3 * (0.4 + 0.6 * fine);
+    c = mix(c, c * vec3(1.15, 1.05, 0.9), step(0.93, fHash(id + 7.0)) * fine);
+    float gap = max(1.0 - smoothstep(0.0, 0.05, f.x), 1.0 - smoothstep(0.0, 0.1, f.y)) * fine;
+    c *= 1.0 - 0.32 * gap;
+    sheen = 0.04;
+  } else if (k < 5.5) {
+    // clay tile: barrel rows, a shade across each barrel, a shadow line under each course, every tile its own red
+    float row = floor(q.y / ROOF_TILE_L);
+    float cx = q.x / ROOF_TILE_W + 0.5 * mod(row, 2.0);
+    vec2 id = vec2(floor(cx), row);
+    vec2 f = vec2(fract(cx), fract(q.y / ROOF_TILE_L));
+    c = mix(ROOF_TILE, tint * 1.15, ROOF_TILE_KEEP) * tone;
+    float tv = fHash(id + seed * 50.0) - 0.5;
+    c *= 1.0 + tv * 2.0 * ROOF_TILE_VAR * (0.35 + 0.65 * fine);
+    c *= 1.0 + vec3(0.12, 0.0, -0.12) * (fHash(id + 3.0) - 0.5) * 2.0;
+    c *= 1.0 + (0.5 - 0.5 * cos(f.x * 6.2832) - 0.5) * 0.28 * fine;
+    c *= 1.0 - 0.34 * (1.0 - smoothstep(0.0, 0.14, 1.0 - f.y)) * fine;
+    sheen = 0.03;
+  } else {
+    // flat: tar and gravel, with lighter membrane patches and the odd plant-room block
+    vec2 g = pos.xz;
+    float rk = fract(seed * 13.71);   // which finish this roof has
+    vec3 fin = rk < ROOF_COAT_ODDS ? ROOF_COAT : rk < ROOF_COAT_ODDS + ROOF_TAN_ODDS ? ROOF_TAN : ROOF_TAR;
+    c = mix(fin, tint, ROOF_FLAT_KEEP) * tone;
+    c *= 1.0 + (fNoise(g * 7.0 + seed * 9.0) - 0.5) * 2.0 * ROOF_GRAIN * fine + (fNoise(g / 3.0 + seed * 13.0) - 0.5) * 0.08;
+    vec2 cell = floor(g / vec2(3.4, 2.5) + seed * 29.0);
+    float pr = fHash(cell);
+    c = mix(c, c * vec3(1.12, 1.11, 1.10) + 0.04, step(ROOF_PATCH_ODDS, pr) * ROOF_PATCH_AMT * (0.4 + 0.6 * fine));
+    vec2 bc = floor(g / 7.0 + seed * 41.0);
+    vec2 bf = fract(g / 7.0 + seed * 41.0);
+    float blk = step(0.84, fHash(bc + 5.0)) * step(0.2, bf.x) * step(bf.x, 0.55) * step(0.25, bf.y) * step(bf.y, 0.6);
+    c = mix(c, vec3(0.62, 0.63, 0.64), blk * 0.8);
+  }
+  if (pitched) c *= 1.0 - ROOF_GUTTER_DARK * (1.0 - smoothstep(0.0, ROOF_GUTTER, uvv)) * (0.3 + 0.7 * fine);
+  return c;
+}
+
+/*
+ * INTERIOR MAPPING (FACADE_DETAIL 2; docs/VISUAL-UPGRADE-PLAN.md item 3.3). Behind a tinted or coated pane there is a room: a ray from the eye,
+ * through the point on the pane, into a box (ceiling, back wall, side walls, floor), shaded by the cell's own random. Arithmetic only.
+ */
+#define IM_W 3.0          // room width (the pane's), height and base depth, metres; depth varies by IM_DEPTH_VAR per room
+#define IM_H 3.2
+#define IM_D 4.0
+#define IM_DEPTH_VAR 3.0
+#define IM_AMT 0.9        // how much of the pane's dark fill the room replaces
+#define IM_LIGHT_DAY 0.35 // ceiling lights, day (some rooms keep them on)
+vec3 roomMap(vec3 view, vec3 n, vec3 uAxis, vec2 pf, float r) {
+  vec3 t = normalize(vec3(uAxis.x, 0.0, uAxis.z) + vec3(1e-5, 0.0, 0.0));
+  vec3 nh = normalize(vec3(n.x, 0.0, n.z) + vec3(1e-5, 0.0, 0.0));
+  vec3 v = vec3(dot(view, t), view.y, dot(view, -nh));   // into the room is +z
+  v.z = max(v.z, 0.05);
+  float D = IM_D + IM_DEPTH_VAR * fract(r * 3.7);
+  vec3 o = vec3((pf.x - 0.5) * IM_W, (pf.y - 0.5) * IM_H, 0.0);
+  float sz = D / v.z;
+  float sx = v.x > 0.0 ? (IM_W * 0.5 - o.x) / v.x : v.x < 0.0 ? (-IM_W * 0.5 - o.x) / v.x : 1e9;
+  float sy = v.y > 0.0 ? (IM_H * 0.5 - o.y) / v.y : v.y < 0.0 ? (-IM_H * 0.5 - o.y) / v.y : 1e9;
+  float s = min(sz, min(sx, sy));
+  vec3 h = o + v * s;
+  float hue = fract(r * 5.31);
+  vec3 wallC = mix(vec3(0.80, 0.78, 0.72), mix(vec3(0.62, 0.70, 0.74), vec3(0.78, 0.66, 0.55), hue), 0.6 + 0.4 * fract(r * 9.1));
+  vec3 c;
+  if (s == sy && v.y > 0.0) {
+    // ceiling, with a light panel
+    c = vec3(0.86);
+    float lp = (1.0 - smoothstep(0.28, 0.4, abs(h.x - 0.0))) * (1.0 - smoothstep(0.3, 0.45, abs(h.z - D * 0.5) / D * 2.0 * 0.5));
+    c = mix(c, vec3(1.0, 0.95, 0.85) * 1.6, lp * (night > 0.01 ? 1.0 : IM_LIGHT_DAY * step(0.6, fract(r * 13.7))));
+  } else if (s == sy) {
+    c = vec3(0.30, 0.28, 0.27) * (0.8 + 0.4 * fNoise(h.xz * 2.0 + r * 9.0));  // floor: carpet
+  } else if (s == sx) {
+    c = wallC * 0.78;
+  } else {
+    c = wallC * (0.95 - 0.35 * smoothstep(0.0, D, D - h.z * 0.0) * 0.0);
+    // a desk and a partition now and then
+    float desk = step(0.55, fract(r * 17.3)) * step(abs(h.y + IM_H * 0.5 - 0.75), 0.04 + 0.35 * step(h.y, -IM_H * 0.5 + 1.1));
+    c = mix(c, c * 0.5, desk * 0.5);
+  }
+  c *= 1.0 / (1.0 + 0.1 * s);   // light falls off down the room
+  return c;
 }
 
 void main(void) {
@@ -242,7 +436,10 @@ void main(void) {
   vec4 w = texture2D(wallTex, vUV);
   vec4 a = texture2D(atlasTex, vUV);
   // the kind is the alpha's integer part; its fraction carries a glass tint (buildings.ts glassCode, GLASS_SCALE 8192)
-  float kindInt = floor(vKind + 0.0001);
+  float kindRaw = floor(vKind + 0.0001);
+  // 3..6 = a ROOF surface drawn procedurally (roofs.ts ROOF_KIND_*): zinc, slate, tile, flat. It samples the wall page like kind 0.
+  float roofK = kindRaw > 2.5 ? kindRaw - 2.0 : 0.0;
+  float kindInt = kindRaw > 2.5 ? 0.0 : kindRaw;
   float gcode = floor((vKind - kindInt) * 8192.0 + 0.5) - 1.0;
   vec3 glassTint = gcode < 0.0 ? vec3(1.0)
     : vec3(floor(gcode / 256.0), mod(floor(gcode / 16.0), 16.0), mod(gcode, 16.0)) / 15.0;
@@ -255,6 +452,13 @@ void main(void) {
   float gFw = length(fwidth(vWorld.xz));
   float gGrain = dot(w.rgb - texture2D(wallTex, vec2(0.5), 14.0).rgb, vec3(0.333)) * 0.5;
   float gSheen = 0.0;
+#endif
+#if PLAZA_AREAS > 0
+  // a paved square's type (render/plaza-glsl.ts): 1 slabs, 2 setts, 3 concrete, in the alpha's fraction above the grass codes; its uvs
+  // are metres along the square. The pixel size here, in uniform flow
+  float pT = floor((vKind - kindInt - ${PLAZA_CODE_BASE.toFixed(4)}) / ${PLAZA_CODE_STEP.toFixed(4)} + 0.5);
+  pT = (flatGround > 0.5 && vKind - kindInt > ${(PLAZA_CODE_BASE + PLAZA_CODE_STEP * 0.5).toFixed(4)} && pT > 0.5 && pT < 3.5) ? pT : 0.0;
+  vec2 pFw = fwidth(vUV);
 #endif
 #if LITTER > 0
   // (render/litter-glsl.ts: its pixel size here, in uniform flow)
@@ -283,8 +487,31 @@ void main(void) {
   vec2 duv = kindInt > 0.5 ? vUV - (floor(gcell) + 0.5) / G_ATLAS : vec2(0.0);
   vec3 wc = abs(wdet) > 1e-14
     ? vWorld - ((wpx * wuy.y - wpy * wux.y) * duv.x + (wpy * wux.x - wpx * wuy.x) * duv.y) / wdet : vWorld;
+  // which way the pane's u runs in the world (interior mapping's across-axis), from the same Jacobian
+  vec3 paneU = abs(wdet) > 1e-14 ? (wpx * wuy.y - wpy * wux.y) / wdet : vec3(1.0, 0.0, 0.0);
   float winR = kindInt > 0.5 ? fHash(floor(wc.xz * 2.0) + floor(wc.y * 2.0) * vec2(17.0, 31.0))
                              : fHash(floor(vUV) + vFoot.y * 97.0);
+#if FACADE_DETAIL > 1
+  {
+    /*
+     * WINDOW DEPTH (item 4): an atlas window is a hole in the wall with the glass set back by a per-style depth. The glass seen at this
+     * pixel is the one the eye ray reaches W_RECESS metres behind, so its lookup is the same cell shifted along the view (parallax); if that
+     * lands off the glass the ray has hit the side of the opening, painted in the wall's own colour, shaded. Fetches stay in uniform flow:
+     * the offset is a select, never a branch. Gone by F_NEAR.
+     */
+    vec3 rn = normalize(vNormal), rv = normalize(vWorld - eye);
+    float rcos = max(dot(rv, -rn), 0.2);
+    float rd = (stoneKind > 1.5 ? W_RECESS_RENDER : stoneKind > 0.5 ? W_RECESS_STONE : W_RECESS_OTHER) * (1.0 - smoothstep(F_NEAR * 0.5, F_NEAR, vDepth));
+    vec3 dT = rv * (rd / rcos) + rn * rd;
+    vec3 pV = abs(wdet) > 1e-14 ? (wpy * wux.x - wpx * wuy.x) / wdet : vec3(0.0, 1.0, 0.0);
+    vec2 roff = vec2(dot(dT, paneU) / (dot(paneU, paneU) + 1e-6), dot(dT, pV) / (dot(pV, pV) + 1e-6));
+    vec2 cc = (floor(gcell) + 0.5) / G_ATLAS;
+    vec2 ruv2 = clamp(vUV + roff, cc - 0.5 * G_ART / G_ATLAS, cc + 0.5 * G_ART / G_ATLAS);
+    vec4 a2 = texture2D(atlasTex, kindInt > 0.5 && kindInt < 1.5 ? ruv2 : vUV);
+    bool g0 = a.a > 0.004 && a.a < 0.035, g2 = a2.a > 0.004 && a2.a < 0.035;
+    if (kindInt > 0.5 && kindInt < 1.5 && g0) albedo = g2 ? a2 : vec4(a2.rgb * W_REVEAL_SHADE, max(a2.a, 0.5));
+  }
+#endif
 #endif
   // 2 = a wrought-iron RAIL (BUGS.md #23): uv.x metres along it, uv.y 0 at its foot to 1 at its top. The
   // openwork is cut here, not modelled: a top and bottom rail, bars every 11 cm, and a band of rings at
@@ -332,8 +559,15 @@ void main(void) {
     }
 #endif
     float fresnel = f0 + (1.0 - f0) * pow(1.0 - cosine, 5.0);
+    float shopP = 0.0;
 
-    vec3 reflected = reflect(view, n);
+#if FACADE_DETAIL > 0
+    // each pane a touch off the plane of the next, so neighbours reflect different bits of sky (real glazing is never coplanar)
+    vec3 nj = normalize(n + (vec3(fract(winR * 91.7), fract(winR * 53.3), fract(winR * 17.9)) - 0.5) * 2.0 * (kindInt > 0.5 ? G_JITTER_ATLAS : G_JITTER));
+#else
+    vec3 nj = n;
+#endif
+    vec3 reflected = reflect(view, nj);
     vec3 sky = skyAt(reflected);
 
     // the sun, caught in the pane
@@ -344,6 +578,7 @@ void main(void) {
     vec3 interior = albedo.rgb * 0.34 + skyColour * 0.06;
     // a tinted pane: the room behind it takes the tint (scaled up, a #3d5c70 is a dark colour) and the reflection some
     float glassLum = dot(glassTint, vec3(0.299, 0.587, 0.114));
+    glassTint = mix(vec3(glassLum), glassTint, G_TINT_SAT);   // a glass tint's chroma, pulled toward its grey (it read as blue paint)
     interior = gcode < 0.0 ? interior : interior * glassTint * GLASS_BODY * (1.0 + GLASS_PALE_GAIN * smoothstep(GLASS_PALE_LO, 0.9, glassLum));
     sky = gcode < 0.0 ? sky : sky * mix(vec3(1.0), glassTint * GLASS_SKY_GAIN, GLASS_SKY_MIX);
 #if FACADE_DETAIL > 0
@@ -372,12 +607,42 @@ void main(void) {
         cover = step(down, 0.2 + 0.6 * r3);
         dress = G_BLIND * (0.88 + 0.14 * r2);
       }
-      cover *= step(G_SHOP_H, vFoot.x + wc.y - vWorld.y);
-      interior = mix(interior * (1.0 + glassMix.w), dress * behind, cover);
+      // a shop pane: centred low, or a tall ground-storey cell centred within SHOP_SLOPE_H of that (a building on a slope has its foot
+      // below the pavement, so its shop windows stood above G_SHOP_H and got sheers)
+      float paneH = vFoot.x + wc.y - vWorld.y;
+      float cellH = abs(wdet) > 1e-14 ? length((wpy * wux.x - wpx * wuy.x) / wdet) / G_ATLAS.y : 0.0;
+      float shopLow = step(0.5, kindInt) * step(kindInt, 1.5) * max(1.0 - step(G_SHOP_H, paneH), step(SHOP_CELL_H, cellH) * (1.0 - step(G_SHOP_H + SHOP_SLOPE_H, paneH)));
+      shopLow = max(shopLow, 1.0 - step(G_SHOP_H, paneH));
+      cover *= 1.0 - shopLow;
+      vec3 room = interior * (1.0 + glassMix.w);
+#if FACADE_DETAIL > 1
+      // an office or tower pane (tinted or coated glass, a vertical face, above the shop windows): a room behind it
+      if (gcode >= 0.0 && abs(n.y) < 0.4) {
+        float pv = kindInt > 0.5 ? 1.0 - wf.y : wf.y;
+        vec3 rm = roomMap(view, n, paneU, vec2(wf.x, pv), winR) * behind * 2.4;
+        // after dark the room is lit or not as a whole; by day it is the daylight behind the glass
+        rm *= mix(1.0, 0.45, night * (1.0 - step(0.58, fract(winR * 23.7))));
+        room = mix(room, rm * mix(vec3(1.0), glassTint, 0.5), IM_AMT * (1.0 - shopLow));
+      }
+#endif
+      interior = mix(room, dress * behind, cover);
+      // a shop window: a lit shop behind (its back and sides, goods along the bottom of the display) and the street in the glass
+      shopP = step(0.5, kindInt) * step(kindInt, 1.5) * shopLow * (1.0 - step(0.4, abs(n.y)));
+      if (shopP > 0.5) {
+        float sv = 1.0 - wf.y;   // up the pane (an atlas cell's v runs down)
+        vec3 shopRoom = roomMap(view, n, paneU, vec2(wf.x, sv), winR) * (SHOP_LIGHT * SHOP_LIGHT_AMT + behind * 0.5);
+        vec3 gc = 0.5 + 0.28 * cos(6.2832 * (fract(winR * 3.31) + vec3(0.0, 0.33, 0.67)));
+        float gm = fNoise(vec2(wf.x * 16.0, sv * 7.0) + winR * 40.0);
+        float band = (1.0 - smoothstep(SHOP_GOODS_TOP - 0.06, SHOP_GOODS_TOP, sv)) * smoothstep(0.2, 0.28, sv);
+        shopRoom = mix(shopRoom, gc * (0.35 + 0.65 * gm) * SHOP_LIGHT * (SHOP_LIGHT_AMT + 0.25), band * SHOP_GOODS);
+        interior = shopRoom * (gcode < 0.0 ? vec3(1.0) : mix(vec3(1.0), glassTint, 0.3));
+        vec3 street = SHOP_REFL * (mix(groundColour, skyColour, 0.5) + sunColour * 0.3);
+        sky = mix(street, sky, smoothstep(0.15, 0.6, reflected.y));
+      }
     }
 #endif
 
-    lit = mix(interior, sky, clamp(fresnel * 1.35, 0.0, 0.94)) + sunColour * spec * 1.6;
+    lit = mix(interior, sky, clamp(fresnel * 1.35, 0.0, mix(0.94, SHOP_FRESNEL_MAX, shopP))) + sunColour * spec * 1.6;
 
     /*
      * After dark, some of the windows are on.
@@ -410,6 +675,14 @@ void main(void) {
     // whole city came out high-key and flat: pale stone, pale render, pale concrete, no material reading as
     // darker than any other. This is the exposure the painted pages are actually meant to be seen at.
     vec3 base = albedo.rgb * mix(vec3(1.0), vTint, albedo.a) * 0.80;
+    float roofSheen = 0.0;
+#if FACADE_DETAIL > 0
+    // (roofSurface takes the RAW kind, 3..6: handing it roofK drew flat roofs as slate and slate and tile as zinc)
+    if (roofK > 0.5) base = roofSurface(roofK + 2.0, vTint, vWorld, n, vDepth, vUV.y, vFoot.y, roofSheen);
+#endif
+#if PLAZA_AREAS > 0
+    if (pT > 0.5) base = plazaSurface(pT, vUV, pFw, vTint, base);
+#endif
 #if GRASS_AREAS > 0
     if (gT > 0.5) base = grassSurface(gT, vWorld, vDepth, view, sunDir, gFw, gGrain, gSheen);
 #endif
@@ -437,7 +710,7 @@ void main(void) {
     }
 #if FACADE_DETAIL > 0
     // (walls of buildings only — not roofs, the ground variant, rails or anything without a foot)
-    float fd = step(0.0005, vFoot.y) * (1.0 - flatGround) * (1.0 - smoothstep(0.35, 0.7, abs(n.y))) * step(kindInt, 1.5);
+    float fd = step(roofK, 0.5) * step(0.0005, vFoot.y) * (1.0 - flatGround) * (1.0 - smoothstep(0.35, 0.7, abs(n.y))) * step(kindInt, 1.5);
     if (fd > 0.0) {
       float seed = vFoot.y;
       vec2 tg = normalize(vec2(-n.z, n.x) + vec2(1e-5, 0.0));
@@ -486,7 +759,7 @@ void main(void) {
     }
 #endif
 #if LITTER_WALLS > 0
-    if (vFoot.y > 0.0005 && abs(n.y) < 0.35 && isGlass < 0.5 && kindInt < 1.5) {
+    if (vFoot.y > 0.0005 && abs(n.y) < 0.35 && isGlass < 0.5 && kindInt < 1.5 && roofK < 0.5) {
       vec2 ltT = normalize(vec2(-n.z, n.x) + vec2(1e-5, 0.0));
       base = litterWall(vWorld.xz, vec2(dot(vWorld.xz, ltT), vFoot.x), vFoot.y, step(0.5, stoneKind) * step(stoneKind, 1.5), vDepth, base);
     }
@@ -496,6 +769,7 @@ void main(void) {
     // a hemisphere term so north-facing walls are sky-lit rather than black
     float up = n.y * 0.5 + 0.5;
     lit = base * (mix(groundColour, skyColour, up) + sunColour * sun);
+    if (roofSheen > 0.0) lit += sunColour * pow(max(dot(n, normalize(-normalize(sunDir) - view)), 0.0), ROOF_SHEEN_POW) * roofSheen;
 #if LITTER > 0
     if (ltGloss > 0.0) lit += sunColour * pow(max(dot(n, normalize(-normalize(sunDir) - view)), 0.0), 40.0) * ltGloss * 0.7;
 #endif
@@ -751,12 +1025,14 @@ export function facadeMaterial(scene: Scene, styleId: string, assetBase: string,
     uniforms: ['world', 'worldViewProjection', 'sunDir', 'sunColour', 'skyColour', 'groundColour',
       'fogColour', 'fogDensity', 'eye', 'zenith', 'horizon', 'night', 'flatGround', 'weathering', 'stoneKind', 'pageCourses', 'glassMix', 'glassCoat',
       ...LITTER_UNIFORMS],
-    samplers: ['wallTex', 'atlasTex', ...litterSamplers(litterWalls)],
+    samplers: ['wallTex', 'atlasTex', ...litterSamplers(litterWalls, litterSite)],
     defines: [`#define FACADE_DETAIL ${FACADE_DETAIL}`, `#define GRASS_DETAIL ${getGrassDetail()}`,
       `#define GRASS_AREAS ${variant === 'ground' && getGrassDetail() > 0 ? 1 : 0}`,
+      // paved squares (render/plaza-glsl.ts): the ground variant, with facade detail on
+      `#define PLAZA_AREAS ${variant === 'ground' && FACADE_DETAIL > 0 ? 1 : 0}`,
       ...litterDefines(litterSite, litterWalls)],
   })
-  bindLitter(mat, scene, litterWalls)
+  bindLitter(mat, scene, litterWalls, litterSite)
   const [kind, courses] = STONE_PAGES[wallPageOf(styleId).replace(/-far$/, '')] ?? [0, 0]
   mat.setFloat('stoneKind', kind)
   mat.setFloat('pageCourses', courses)
@@ -765,10 +1041,12 @@ export function facadeMaterial(scene: Scene, styleId: string, assetBase: string,
   mat.setFloat('glassCoat', coat)
 
   // (a style that borrows another's paintings binds that one's page: facade.ts `Style.art`)
-  const wall = new Texture(`${assetBase}walls/${wallPageOf(styleId)}.png`, scene, false, false)
+  // (KTX2 on the desktop tier where the GPU keeps it compressed, PNG otherwise: render/facade-ktx2.ts)
+  const engine = scene.getEngine() as Engine
+  const wall = anisotropic(new Texture(facadeTexUrl(engine, assetBase, `walls/${wallPageOf(styleId)}`), scene, false, false))
   wall.wrapU = Texture.WRAP_ADDRESSMODE
   wall.wrapV = Texture.WRAP_ADDRESSMODE
-  const atlas = new Texture(`${assetBase}atlas.png`, scene, false, false)
+  const atlas = anisotropic(new Texture(facadeTexUrl(engine, assetBase, 'atlas'), scene, false, false))
   // clamped, so a cell cannot sample its neighbour even before the 8 px bleed margin is reached
   atlas.wrapU = Texture.CLAMP_ADDRESSMODE
   atlas.wrapV = Texture.CLAMP_ADDRESSMODE

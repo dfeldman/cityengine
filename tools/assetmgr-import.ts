@@ -239,6 +239,10 @@ async function main() {
   const FIXED = [
     { dir: 'public/facades', match: /\.png$/, subtype: 'texture', generator: 'tools/facadegen/paint.py', what: 'facade texture atlas' },
     { dir: 'public/facades/walls', match: /\.png$/, subtype: 'texture', generator: 'tools/facadegen/paint.py', what: 'facade wall texture' },
+    // KTX2 copies of the same pages (tools/facadegen/ktx2.py; render/facade-ktx2.ts picks them per GPU/tier). Their ids
+    // carry -ktx2 so they do not replace the PNG of the same stem.
+    { dir: 'public/facades', match: /\.ktx2$/, subtype: 'texture', generator: 'tools/facadegen/ktx2.py', what: 'facade texture atlas (KTX2)', idSuffix: '-ktx2' },
+    { dir: 'public/facades/walls', match: /\.ktx2$/, subtype: 'texture', generator: 'tools/facadegen/ktx2.py', what: 'facade wall texture (KTX2)', idSuffix: '-ktx2' },
     { dir: 'public/palms', match: /\.png$/, subtype: 'texture', generator: 'tools/palmgen', what: 'palm texture' },
     { dir: 'public/roads', match: /\.png$/, subtype: 'texture', generator: 'tools/roadgen', what: 'road surface texture' },
     { dir: 'public/rocks/textures', match: /\.jpg$/, subtype: 'texture', polyHaven: true, what: 'rock surface (Poly Haven, via assetkit rockgen)' },
@@ -250,8 +254,8 @@ async function main() {
     for (const name of (await readdir(join(ROOT, group.dir))).filter((n) => group.match.test(n)).sort()) {
       const rel = join(group.dir, name).replace(/^\.\//, '')
       const src = join(ROOT, rel)
-      const stem = name.replace(/\.[a-z]+$/, '')
-      const id = slugify(rel.replace(/^public\//, '').replace(/\.[a-z]+$/, ''))
+      const stem = name.replace(/\.[a-z0-9]+$/, '')
+      const id = slugify(rel.replace(/^public\//, '').replace(/\.[a-z0-9]+$/, '')) + ((group as { idSuffix?: string }).idSuffix ?? '')
       const changed = await upsert(id, {
         src,
         asset: {

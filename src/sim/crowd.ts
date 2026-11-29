@@ -525,7 +525,23 @@ export class Crowd {
   }
   private first = true
 
-  update(dt: number, rider: Point, edgesNear: Iterable<Edge>): void {
+  /** where the cycling leaders ride, for the traffic to brake for */
+  cycleBodies(): CycleBody[] {
+    const out: CycleBody[] = []
+    for (const w of this.walkers) {
+      if (w.kind !== 'cycle') continue
+      const e = this.g.edges.get(w.edgeId)
+      if (e) out.push({ edgeId: w.edgeId, s: w.s, dir: w.dir, speed: this.goals.get(w.id)?.speed ?? w.speed, lane: this.cycleLane(e) })
+    }
+    return out
+  }
+
+  /** a cyclist's distance from the centre line, on the right of its way (same formula as the placement in `update`) */
+  private cycleLane(e: Edge): number {
+    return e.foot || e.park ? Math.max(0.7, e.width / 2 - 0.9) : Math.max(CYCLE_LANE_MIN, e.width / 2 - CYCLE_KERB_GAP)
+  }
+
+  update(dt: number, rider: Point, edgesNear: Iterable<Edge>, vehicles: readonly CarFootprint[] = []): void {
     if (this.cfg.perKm === 0) return
 
     for (const e of edgesNear) {
@@ -702,6 +718,34 @@ export class Crowd {
     }
 
     /*
+     * CARS (owner, 2026-11-27: "NPCs can bike through cars"): a crowd cyclist never looked at the traffic. One whose lane
+     * has a car just ahead of it, going its way, now falls in behind at the car's pace (stopping at CYCLE_CAR_GAP clear),
+     * and the traffic in turn brakes for the cyclist (`cycleBodies` -> `Traffic.setCyclists`). Cars are bucketed by
+     * edge once per update; the check is O(cyclists x cars on their own edge).
+     */
+    if (vehicles.length) {
+      const byEdge = new Map<number, CarFootprint[]>()
+      for (const c of vehicles) { const l = byEdge.get(c.edgeId); if (l) l.push(c); else byEdge.set(c.edgeId, [c]) }
+      for (const w of this.walkers) {
+        if (w.kind !== 'cycle' || (w.leader !== undefined && byId.has(w.leader))) continue
+        const cars = byEdge.get(w.edgeId)
+        const e = this.g.edges.get(w.edgeId)
+        if (!cars || !e) continue
+        const lat = this.cycleLane(e)
+        const goal = this.goals.get(w.id) ?? { dodge: 0, speed: w.speed }
+        for (const c of cars) {
+          if (c.dir !== w.dir || Math.abs(c.lane - lat) > c.halfWid + CYCLE_HALF_WID + CYCLE_CAR_SIDE) continue
+          const centre = (c.s - w.s) * w.dir
+          const clear = centre - c.halfLen - CYCLE_HALF_LEN
+          if (centre <= 0 || clear > CYCLE_CAR_LOOK) continue
+          goal.speed = clear <= CYCLE_CAR_GAP ? Math.min(goal.speed, clear < 0 ? 0 : Math.max(0, c.speed - 0.5))
+            : Math.min(goal.speed, c.speed + (clear - CYCLE_CAR_GAP) * CYCLE_CAR_EASE)
+        }
+        this.goals.set(w.id, goal)
+      }
+    }
+
+    /*
      * Out of the rider's way (BUGS.md #42). Nobody collides with anybody here — but a rider going through a
      * crowd that does not move feels like they are mowing people down. So a leader ahead of the rider (within
      * 14 m, under 1.6 m off their line) steps away from the line, as far as the pavement or path allows and a
@@ -804,7 +848,7 @@ export class Crowd {
        * where a pavement would be, walkers on the Pont Marie stood on the Seine beside it. On a footpath
        * they walk down the middle of it; on a street, out on the pavement.
        */
-      const lane = w.kind === 'cycle' ? Math.max(0.7, eNow.width / 2 - (eNow.foot || eNow.park ? 0.9 : CYCLE_KERB_GAP))
+      const lane = w.kind === 'cycle' ? this.cycleLane(eNow)
         : eNow.foot ? 0
         : this.bridge(eNow) ? Math.max(0.6, eNow.width / 2 - 0.5) : eNow.width / 2 + eNow.walk * 0.5
       // the group's formation and the sidestep, kept inside the pavement (or the path) — and a little past its
@@ -826,7 +870,10 @@ export class Crowd {
       w.formNow = w.formNow === undefined ? formGoal : w.formNow + Math.max(-dt * 1.2, Math.min(dt * 1.2, formGoal - w.formNow))
       // (all of it together no quicker across than a quick sidestep, 3 m/s: the sidestep and the drift back to their
       // own side, each eased on its own, added up to 3.4 m/s when they ran the same way)
-      const offGoal = Math.max(-halfWalk, Math.min(halfWalk, keep + w.dodge + w.formNow))
+      let offGoal = Math.max(-halfWalk, Math.min(halfWalk, keep + w.dodge + w.formNow))
+      // a street cyclist never drifts kerbwards of its lane (the side the kerb bays' cars stand): a sidestep or riding
+      // abreast goes out into the road instead (owner, 2026-11-28: "NPCs on bikes sometimes go through parked cars")
+      if (w.kind === 'cycle' && !eNow.foot && !eNow.park && offGoal * w.side > CYCLE_KERB_DRIFT) offGoal = CYCLE_KERB_DRIFT * w.side
       const off = w.offNow === undefined || dt <= 0 ? offGoal : w.offNow + Math.max(-2.95 * dt, Math.min(2.95 * dt, offGoal - w.offNow))
       w.offNow = off
       // onto the pavement: `side` is relative to the STREET, so it does not change when they turn round
@@ -870,6 +917,22 @@ export class Crowd {
  * where the old 0.9 m put them, so they rode through the cars. Paths and park ways keep 0.9.
  */
 const CYCLE_KERB_GAP = 2.5
+/** a street cyclist's least distance from the centre line (a one-way street of 5.6 m has bays on its left kerb, their cars' inner sides 0.85 m out) */
+const CYCLE_LANE_MIN = 0.4
+/** metres a street cyclist may drift kerbwards of its lane (sidestep, riding abreast): the bays' cars' inner sides are ~0.55 m past its wheels */
+const CYCLE_KERB_DRIFT = 0.1
+/** crowd cyclist vs cars (the cyclist's half length / width; clear metres at which it stops behind a car; how far ahead it looks; lateral slack; m/s of speed allowed per spare metre) */
+const CYCLE_HALF_LEN = 0.9
+const CYCLE_HALF_WID = 0.3
+const CYCLE_CAR_GAP = 1.2
+const CYCLE_CAR_LOOK = 12
+const CYCLE_CAR_SIDE = 0.4
+const CYCLE_CAR_EASE = 0.8
+
+/** a car as the crowd's cyclists see it (`Traffic.footprints`) */
+export interface CarFootprint { edgeId: number; s: number; dir: 1 | -1; speed: number; lane: number; halfLen: number; halfWid: number }
+/** a crowd cyclist as the traffic sees it (`Crowd.cycleBodies`) */
+export interface CycleBody { edgeId: number; s: number; dir: 1 | -1; speed: number; lane: number }
 
 /** One person's colours, in both forms. */
 const SPORT_TOPS = ['#1f6bff', '#22c7ee', '#e03131', '#e5157f', '#ffd42a', '#12a874', '#ffffff', '#111111']

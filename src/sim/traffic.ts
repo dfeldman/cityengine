@@ -31,8 +31,13 @@ import { distance, type Point } from '../city/geo.ts'
 import { exits, type CityGraph, type Edge, type Turn } from '../city/graph.ts'
 import { pointAlong } from './navigate.ts'
 import { profileAt } from '../city/terrain.ts'
+import type { CarFootprint, CycleBody } from './crowd.ts'
+const CYCLE_HALF_LEN = 0.9, CYCLE_HALF_WID = 0.3
+/** cars see a crowd cyclist this far ahead (m), with this much lateral slack (m) */
+const CYCLE_LOOK = 40, CYCLE_LANE_SLACK = 0.5
 import { SIZE, boxOf, overlap, type Box } from './collide.ts'
 import { bearingFrom as bearingOut, drives, type Signals } from './signals.ts'
+import { SHARES_NONE, TWO_CRUISE, TWO_SIZE, twoWheelOf, type TwoWheel, type TwoWheelShares } from './two-wheelers.ts'
 
 export type VehicleKind = 'car' | 'bus'
 
@@ -68,6 +73,8 @@ export interface Vehicle {
    * truck is 7 m, a minivan 5; without it every car was a 4.4 m box and the back of a long one could be ridden through.
    */
   size?: { len: number; wid: number }
+  /** a kick scooter, vespa or motorcycle rather than a car (sim/two-wheelers.ts; it carries its own `size`) */
+  ride?: TwoWheel
   /** a streetcar or cable car standing in for a vehicle (`Traffic.setTransit`): what to call it */
   transit?: string
   /** the exit chosen at the junction ahead, and what kind of turn it is */
@@ -291,8 +298,12 @@ export class Traffic {
   private refillAt = 0
   private readonly r = rng(0xc0ffee)
 
+  /** how many cars in 100 are two-wheelers, of each kind (sim/two-wheelers.ts) */
+  private readonly twoShares: TwoWheelShares
+
   constructor(graph: CityGraph, level: keyof typeof TRAFFIC | TrafficConfig = 'some',
-    opt: { signals?: Signals; zoneFactor?: (p: Point) => number; lookAhead?: boolean; carFree?: (e: Edge) => boolean; closed?: (e: Edge) => boolean; edgeFactor?: (e: Edge) => number } = {}) {
+    opt: { signals?: Signals; zoneFactor?: (p: Point) => number; lookAhead?: boolean; carFree?: (e: Edge) => boolean; closed?: (e: Edge) => boolean; edgeFactor?: (e: Edge) => number; twoWheelers?: TwoWheelShares } = {}) {
+    this.twoShares = opt.twoWheelers ?? SHARES_NONE
     this.lookAhead = opt.lookAhead ?? true
     this.carFree = opt.carFree ?? (() => false)
     this.closed = opt.closed ?? (() => false)
@@ -304,6 +315,18 @@ export class Traffic {
   }
 
   get all(): readonly Vehicle[] { return this.vehicles }
+
+  /** the cars as the crowd's cyclists see them (sim/crowd.ts): to fall in behind rather than ride through */
+  footprints(): CarFootprint[] {
+    return this.vehicles.map((v) => ({ edgeId: v.edgeId, s: v.s, dir: v.dir, speed: v.speed, lane: v.lane, halfLen: this.halfLen(v), halfWid: this.halfWid(v) }))
+  }
+
+  private cyclists = new Map<string, CycleBody[]>()
+  /** the crowd's cyclists (`Crowd.cycleBodies`), by `edge:dir`: obstacles for the cars behind them */
+  setCyclists(list: readonly CycleBody[]): void {
+    this.cyclists.clear()
+    for (const c of list) { const k = `${c.edgeId}:${c.dir}`; const l = this.cyclists.get(k); if (l) l.push(c); else this.cyclists.set(k, [c]) }
+  }
   get time(): number { return this.t }
 
   /**
@@ -928,7 +951,9 @@ export class Traffic {
         const bus = (free ? r() < BUS_SHARE_CARFREE : r() < BUS_SHARE && e.width >= 8) && this.busRun(e, dir) >= this.cfg.range * BUS_RUN
         // (from the id, not the street's random stream: drawing one more number reshuffled every other choice)
         const taxi = !bus && (free || ((this.nextId * 2654435761) >>> 0) % 100 < 8)
-        const half = (bus ? SIZE.bus : SIZE.car).len / 2
+        // (from the id too, like a taxi: a kick scooter, a vespa or a motorcycle, small and short)
+        const ride = bus || taxi ? null : twoWheelOf(this.nextId, this.twoShares)
+        const half = (ride ? TWO_SIZE[ride] : bus ? SIZE.bus : SIZE.car).len / 2
         // room for SPEED, not just length: a slow car spawned 8 m ahead of a faster one was inside its stopping
         // distance (seen at 90 cars/km in the crossroads test)
         if (this.vehicles.some((o) => o.edgeId === e.id && o.dir === dir && Math.abs(o.s - s) < half + this.halfLen(o) + BUMPER + 12)) continue
@@ -938,7 +963,8 @@ export class Traffic {
         this.vehicles.push({
           id: this.nextId++, kind: bus ? 'bus' : 'car', edgeId: e.id, s, dir,
           // 18–27 km/h: the delivery game's joke is that the bike is faster than the traffic (owner, 2026-09-29)
-          cruise: (bus ? 4.5 : 5) + r() * 2.5, speed: 2 + r() * 2, lane: laneOf(e),
+          cruise: ride ? TWO_CRUISE[ride][0] + r() * TWO_CRUISE[ride][1] : (bus ? 4.5 : 5) + r() * 2.5, speed: 2 + r() * 2, lane: laneOf(e),
+          ...(ride ? { ride, size: { ...TWO_SIZE[ride] } } : {}),
           // (the colour drawn whatever it is, so a taxi does not reshuffle the street's random stream)
           colour: ((c: [number, number, number]) => bus ? [0.85, 0.35, 0.18] as [number, number, number] : taxi ? [0.95, 0.78, 0.12] as [number, number, number] : c)(bus ? [0, 0, 0] : CAR_COLOURS[Math.floor(r() * CAR_COLOURS.length)]),
           ...(taxi ? { taxi: true as const } : {}),
@@ -1406,6 +1432,21 @@ export class Traffic {
       const behind = (v.s - rider.s) * rider.dir
       if (rider.dir === v.dir && rider.grade < DESCENT && behind > 0 && behind < 60) v0 = Math.max(v0, rider.speed + 1.5)
     } else v.pass = undefined   // (the rider gone from this street, or the two ignoring each other after a crash: back in lane)
+    // crowd cyclists in this lane ahead: followed like a car (the nearest one in the way)
+    {
+      const cs = this.cyclists.get(`${v.edgeId}:${v.dir}`)
+      if (cs) {
+        let best: CycleBody | null = null
+        let bestClear = Infinity
+        for (const c of cs) {
+          const g = (c.s - v.s) * v.dir
+          if (g <= 0 || Math.abs(c.lane - v.lane) > this.halfWid(v) + CYCLE_HALF_WID + CYCLE_LANE_SLACK) continue
+          const clear = g - this.halfLen(v) - CYCLE_HALF_LEN
+          if (clear < bestClear) { bestClear = clear; best = c }
+        }
+        if (best && bestClear < CYCLE_LOOK) { obstacles.push([Math.max(0, bestClear), best.speed]); whys.push('crowd cyclist') }
+      }
+    }
     // steering across: out to the passing lane, and back to the middle of the lane once the rider is behind
     {
       const want = v.pass ?? laneOf(e)

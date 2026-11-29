@@ -106,7 +106,9 @@ const QW_CAP_T = 0.3
 /** the cap out over the slope behind a wall to the baked `cap` width: off, the wall's own thickness only — the ground is the 1 m survey now and
  *  a flat slab metres wide at the wall's top stood through it in a sawtooth (owner, 2026-11-08: "just the wall … with low tesselation") */
 const QW_CAP_WIDE = false
-const QW_OVERLAP = 0.15
+/** run-on past each end where pieces meet straight: just enough to close a hairline. At 0.15 the two pieces' faces, cordons, stains and
+ *  caps lay coplanar over 0.3 m at every joint of a straight run — a flickering stripe every 2 m (owner, 2026-11-27: "major z-fighting on quay walls") */
+const QW_OVERLAP = 0.02
 /** at a bend a piece runs on past its end by the stone's thickness × tan(half the turn), at most QW_MITRE_MAX m, so the outside of the
  *  bend shows no slot (2026-11-09: the band's walls are smoothed lines of 2 m pieces; a corner kept sharp opened 0.8 m on its outside) */
 const QW_MITRE = true, QW_MITRE_MAX = 2

@@ -70,3 +70,35 @@ export function levelUp(): void {
   if (!a) return
   ;[523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5].forEach((f, i) => note(a, f, i * 0.09 + (i > 3 ? 0.08 : 0), i === 5 ? 0.7 : 0.25, 0.11))
 }
+
+/**
+ * A helicopter's rotor (render/aircraft.ts): low-passed noise throbbing at the blade rate, kept running once started.
+ * `gain` 0 is silent (the voice is made only when first needed); `pan` −1 left … 1 right.
+ */
+let rotorVoice: { out: GainNode; pan: StereoPannerNode } | null = null
+const ROTOR_THROB = 13      // Hz, the blade pass
+const ROTOR_CUTOFF = 420    // Hz
+export function rotorSound(gain: number, pan: number): void {
+  if (!rotorVoice && gain < 0.002) return
+  const a = audio()
+  if (!a) return
+  if (!rotorVoice) {
+    const buf = a.createBuffer(1, a.sampleRate * 2, a.sampleRate)
+    const d = buf.getChannelData(0)
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1
+    const src = a.createBufferSource(); src.buffer = buf; src.loop = true
+    const lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = ROTOR_CUTOFF; lp.Q.value = 0.7
+    const throb = a.createGain(); throb.gain.value = 0.55
+    const lfo = a.createOscillator(); lfo.frequency.value = ROTOR_THROB
+    const depth = a.createGain(); depth.gain.value = 0.45
+    lfo.connect(depth).connect(throb.gain)
+    const out = a.createGain(); out.gain.value = 0
+    const p = a.createStereoPanner()
+    src.connect(lp).connect(throb).connect(out).connect(p).connect(a.destination)
+    src.start(); lfo.start()
+    rotorVoice = { out, pan: p }
+  }
+  const t = a.currentTime
+  rotorVoice.out.gain.setTargetAtTime(muted ? 0 : gain, t, 0.15)
+  rotorVoice.pan.pan.setTargetAtTime(Math.max(-1, Math.min(1, pan)), t, 0.15)
+}

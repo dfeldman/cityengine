@@ -89,3 +89,9 @@ coarse per-tile density can come later if it's needed.
   - `?litterx=N` multiplies every amount, for tuning.
 - To turn it off in a place: add a zone with `litter: 0, tags: 0, leaves: 0`. To turn it off on a surface: return
   `SITE.none` from `litterSite()`.
+- Leaves follow the trees (2026-11-27): `src/render/leaf-map.ts` splats every planted tree's fall (crown radius × `LM.reach`, a
+  little downwind, `FALL` per form: planes and deciduous 1, evergreens about 0.3, palms almost 0) into a 128² wrapping texture
+  round the eye, rebuilt every 14 m. `litterGround` reads it (`leafTex`, ground materials only): leaves away from trees are
+  `LT.leafAway`, under a crown up to `LT.leafUnder` more. They lie in drifts (two noises, `leafClump`/`leafClump2`; `pileLow`
+  between drifts, `pileHigh` in one); a dense drift adds up to two finer layers of smaller leaves underneath (`pileFrom`, `pile2From`); a flat brown mat was tried and read as a stain.
+  `?litter=2` shows the leaf map as blue; `window.__leafMap` says where it was last built.

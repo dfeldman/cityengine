@@ -27,10 +27,10 @@ import { box } from './render/models.ts'
 import { PROCEDURAL } from './render/landmarks/procedural.ts'
 import { SF_VEHICLES } from './render/sf/trains.ts'
 import { bartEntrance } from './render/sf/furniture.ts'
-import { sfFireAlarmBox, nycFireAlarmBox, utilityPole, pathOfGold } from './render/us-furniture.ts'
+import { sfFireAlarmBox, nycFireAlarmBox, utilityPole, pathOfGold, bikeRack as sfBikeRack } from './render/us-furniture.ts'
 import { topiaryBall, topiaryBox, topiaryCone, topiaryStandard } from './render/topiary.ts'
 import { cobraHeadArm, sfConcreteLight, sfSteelLight, dragonLamp } from './render/sf/street-lights.ts'
-import { bench, bikeParking, guimardEntrance, parisEntrance, parisNewsstand } from './render/models.ts'
+import { bench, bikeParking, velibStation, bikeDocks, guimardEntrance, parisEntrance, parisNewsstand } from './render/models.ts'
 import { parisStreetModel } from './render/paris/street.ts'
 import { cafeBoard, stoneBench, laPosteBox, parisPanel, boxwoodPot, horodateur, jardiniere, parisBench, parisBusStop, parisLamp, parisLampConsole, parisWallLamp, sucette, treePit, wallaceFountain } from './render/paris/furniture.ts'
 import { champsElyseesMast, marechauxMast } from './render/paris/famous-lamps.ts'
@@ -98,6 +98,7 @@ export async function modelShowcase(canvas: HTMLCanvasElement, name: string, siz
     parisBusStop: (o) => parisBusStop(o, true, 3), parisStopPost: (o) => parisBusStop(o, false, 5),
     sanisette: (o) => parisStreetModel('sanisette', 1)!(o),
     bikeRack: (o) => bikeParking(6, 11)(o), bikeRackEmpty: (o) => bikeParking(6, 4)(o),
+    velib: (o) => velibStation(8, 5)(o), bikeDocks: (o) => bikeDocks([0.2, 0.45, 0.75])(o), sfBikeRack: (o) => sfBikeRack(o, 3),
     cageBin: (o) => parisStreetModel('litter', 1)!(o), litterHoop: (o) => parisStreetModel('litter', 7)!(o), laPosteBox, parisPanel: (o) => parisPanel(o, 2),
     // the moored boat library (render/paris/moored.ts, named-boats.ts): `?model=boat_peniche_3` (kind, seed), `?model=boat_Batofar`
     ...BOAT_MODELS,

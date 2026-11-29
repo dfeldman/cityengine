@@ -97,6 +97,7 @@ export function setRegionFog(scene: Scene, density: number | null): void {
   // the PBR trees' fog (game.ts sets Babylon's own fog to match the shaders'): the park's air, or the hour's
   scene.fogDensity = (density ?? DAYLIGHT.fogDensity) * PBR_FOG
   eachShader(scene, (m) => {
+    if ((m.metadata as { ownFog?: boolean } | null)?.ownFog) return   // the sky's craft keep their thin air (render/aircraft.ts)
     const current = (m as unknown as { _floats?: Record<string, number> })._floats?.fogDensity
     if (current !== undefined && !original.has(m)) original.set(m, current)
     const base = original.get(m)

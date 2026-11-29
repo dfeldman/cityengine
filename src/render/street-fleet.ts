@@ -13,6 +13,7 @@ import type { Scene } from '@babylonjs/core/scene'
 import { Fleet, randomSpec, slopePose, steerForCurvature, type Archetype, type Car, type CarSpec, type Livery } from 'carkit'
 import { DAYLIGHT, NIGHT } from './facade-material.ts'
 import type { Vehicle } from '../sim/traffic.ts'
+import { TwoWheelers } from './two-wheelers.ts'
 
 /**
  * The city's mix of shapes, by weight (after carkit's demo): mostly sedans, hatchbacks and SUVs, a few vans and
@@ -104,8 +105,12 @@ export class StreetFleet {
   private lookNight = -1
 
   private readonly kit: CarKit
+  /** the kick scooters, vespas and motorcycles among the traffic (`Vehicle.ride`): drawn there, not by carkit */
+  readonly two: TwoWheelers
+  private readonly rides: Vehicle[] = []
 
   constructor(scene: Scene, kit?: CarKit) {
+    this.two = new TwoWheelers(scene)
     this.kit = kit ?? { mix: MIX }
     // the buildings' group (the groups after 0 clear depth, and the streets bury anything left in 0); no shadows
     // of carkit's own: Life lays its sun-stretched blob under every vehicle, sized from the car
@@ -167,7 +172,9 @@ export class StreetFleet {
     Object.assign(this.worst, { excess: 0, n: 0 })
     ;(globalThis as unknown as { __fleetWorst?: unknown }).__fleetWorst = this.worst
     const headlights = NIGHT > 0.3
+    this.rides.length = 0
     for (const v of vehicles) {
+      if (v.ride) { this.rides.push(v); continue }
       let t = this.tracks.get(v.id)
       if (!t) {
         t = { car: this.spawn(v), x: v.at.x, z: v.at.z, heading: v.heading, y: v.y, grade: 0, seen: 0 }
@@ -289,6 +296,7 @@ export class StreetFleet {
       this.tracks.delete(id)
     }
     this.fleet.update(dt)
+    this.two.update(dt, this.rides, groundAt, shadow)
   }
 
   /**

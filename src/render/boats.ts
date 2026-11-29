@@ -21,7 +21,7 @@ import type { TileLayer } from './city.ts'
 import type { PackedBoat } from '../city/package.ts'
 import type { TileArea } from '../city/tiles.ts'
 import type { Terrain } from '../city/terrain.ts'
-import { gangway, rnd, shoreHut, HUT } from './moored.ts'
+import { gangway, marineFinish, rnd, shoreHut, HUT } from './moored.ts'
 import { MOORED, MOORED_SIZES, type Builder, type MooredKind } from './paris/moored.ts'
 import { namedBoat } from './paris/named-boats.ts'
 import { TILE } from '../city/tiles.ts'
@@ -148,6 +148,7 @@ export const PARIS_BOATS: BoatLibrary = {
 
 /** Copy a boat built in its own frame into the tile's builder: rotated by `angle` about y (local +z → (sin, cos)), lifted to `y`. */
 function place(out: MeshBuilder, part: MeshBuilder, cx: number, y: number, cz: number, angle: number): void {
+  marineFinish(part)
   const c = Math.cos(angle)
   const s = Math.sin(angle)
   const base = out.positions.length / 3
@@ -233,7 +234,10 @@ export function boatsLayer(scene: Scene, terrain?: Terrain, lib: BoatLibrary | n
         const rise = g - level
         const side = (cx - bx) * bank.nx + (cz - bz) * bank.nz - B / 2
         if (rise - deck < GANGWAY_MAX_RISE && side < 4) {
+          const u0 = out.uvs.length
           gangway(out, [bx + bank.nx * (side + 0.2), level + deck, bz + bank.nz * (side + 0.2)], [qx, g, qz])
+          // well above any waterline for the MARINE look (moored.ts marineFinish): no grime band on the gangway
+          for (let i = u0 + 1; i < out.uvs.length; i += 2) out.uvs[i] = 9
         }
         if (!kind || r() > (lib?.huts[kind] ?? 0) || rise < HUT_RISE[0] || rise > HUT_RISE[1]) return
         const d = HUT.d[1]

@@ -3,18 +3,18 @@
   "id": "p-cadenas",
   "family": "portrait",
   "kind": "product",
-  "layout": "photo",
+  "layout": "comic",
   "brand": "LE CADENAS",
-  "headline": "Plus fidèle que votre ex.",
+  "headline": "Moi, je ne pars jamais. Contrairement à votre vélo.",
   "sub": "Antivol en acier trempé.",
   "small": "Existe en trois tailles de regrets.",
   "art": "lock",
   "palette": [
-   "#ffd60a",
-   "#111111",
-   "#e63946"
+   "#ffe14d",
+   "#1a1a1a",
+   "#e5261f"
   ],
-  "font": "black"
+  "font": "comic"
  },
  {
   "id": "p-sueur",
@@ -27,9 +27,9 @@
   "small": "Eau de toilette · 50 ml",
   "art": "perfume",
   "palette": [
-   "#fafafa",
+   "#f7f3ec",
    "#1a1a1a",
-   "#8a8a8a"
+   "#b4532a"
   ],
   "font": "didone"
  },
@@ -37,18 +37,18 @@
   "id": "p-beurre",
   "family": "portrait",
   "kind": "product",
-  "layout": "type",
+  "layout": "retro",
   "brand": "MAISON BEURRÉ",
   "headline": "Le beurre, c'est la vie. Le reste est de la farine.",
-  "sub": "",
+  "sub": "Depuis 1887, à peu près.",
   "small": "Croissants pur beurre depuis hier",
   "art": "croissant",
   "palette": [
-   "#f4ead5",
-   "#1b1b1b",
-   "#d62828"
+   "#f6e7c1",
+   "#3b2a20",
+   "#d9482b"
   ],
-  "font": "serif"
+  "font": "signpainter"
  },
  {
   "id": "p-assur",
@@ -56,16 +56,16 @@
   "kind": "service",
   "layout": "split",
   "brand": "ALLIANCE SOLIDE",
-  "headline": "Assuré contre tout. Sauf les grèves.",
-  "sub": "Tout le reste est inclus.",
+  "headline": "Assuré contre tout. Sauf contre vous-même.",
+  "sub": "Le reste est inclus.",
   "small": "Voir conditions, annexe 14, page 212",
   "art": "cloud",
   "palette": [
-   "#14213d",
-   "#fdf6e3",
-   "#fca311"
+   "#4a1942",
+   "#fcebd5",
+   "#f2b134"
   ],
-  "font": "sans"
+  "font": "din"
  },
  {
   "id": "e-balcon",
@@ -78,9 +78,9 @@
   "small": "12 — 19 MARS",
   "art": "house",
   "palette": [
-   "#3c1642",
-   "#f8edeb",
-   "#ffb703"
+   "#4a1942",
+   "#fcebd5",
+   "#f2b134"
   ],
   "font": "serif"
  },
@@ -88,18 +88,18 @@
   "id": "p-sommeil",
   "family": "portrait",
   "kind": "product",
-  "layout": "photo",
+  "layout": "sale",
   "brand": "SOMMEIL & FILS",
-  "headline": "Votre sixième étage mérite un vrai lit.",
-  "sub": "Livraison par la fenêtre.",
-  "small": "Matelas dès 490 €",
+  "headline": "−40 %",
+  "sub": "Votre sixième étage mérite un vrai lit.",
+  "small": "Livraison par la fenêtre · matelas dès 490 €",
   "art": "bed",
   "palette": [
-   "#0077b6",
-   "#ffffff",
-   "#ffb703"
+   "#ffe14d",
+   "#1a1a1a",
+   "#e5261f"
   ],
-  "font": "sans"
+  "font": "black"
  },
  {
   "id": "e-pave",
@@ -112,28 +112,28 @@
   "small": "SAM 21 H",
   "art": "note",
   "palette": [
-   "#0b132b",
-   "#f8f9fa",
-   "#5bc0be"
+   "#fdf0e6",
+   "#1f2a44",
+   "#e4572e"
   ],
-  "font": "condensed"
+  "font": "didone"
  },
  {
   "id": "p-filant",
   "family": "portrait",
   "kind": "product",
-  "layout": "type",
+  "layout": "pattern",
   "brand": "FROMAGERIE FILANT",
-  "headline": "Il sent fort. Vous aussi, après la côte.",
-  "sub": "",
-  "small": "Le brie qui a des opinions",
+  "headline": "Il sent fort. Il a raison.",
+  "sub": "Le brie qui a des opinions.",
+  "small": "Affiné en cave, jamais en réunion",
   "art": "cheese",
   "palette": [
-   "#ffd60a",
-   "#111111",
-   "#e63946"
+   "#f9f0e4",
+   "#00685f",
+   "#ff3d94"
   ],
-  "font": "slab"
+  "font": "rounded"
  },
  {
   "id": "e-elegie",
@@ -146,43 +146,43 @@
   "small": "DU 3 AU 10 AVRIL",
   "art": "tower",
   "palette": [
-   "#c1121f",
-   "#fff1e6",
-   "#ffd166"
+   "#143d33",
+   "#f2f7e8",
+   "#ff6392"
   ],
-  "font": "didone"
+  "font": "condensed"
  },
  {
   "id": "p-courrier",
   "family": "portrait",
   "kind": "service",
-  "layout": "split",
+  "layout": "type",
   "brand": "COURRIER GRIS",
-  "headline": "Livraison par pigeon. Plus fiable que la grève.",
+  "headline": "Livraison par pigeon. Il connaît un raccourci.",
   "sub": "Colis légers uniquement.",
   "small": "Délai : quand il veut",
   "art": "pigeon",
   "palette": [
-   "#cad2c5",
-   "#2f3e46",
-   "#bc4749"
+   "#4a1942",
+   "#fcebd5",
+   "#f2b134"
   ],
-  "font": "hand"
+  "font": "clarendon"
  },
  {
   "id": "p-minuscule",
   "family": "portrait",
   "kind": "service",
-  "layout": "photo",
+  "layout": "swiss",
   "brand": "IMMO MINUSCULE",
-  "headline": "Studio 9 m². Vue sur un autre mur.",
-  "sub": "Charmant. Très charmant. Par nécessité.",
+  "headline": "studio 9 m²",
+  "sub": "Vue sur un autre mur. Charmant, par nécessité.",
   "small": "720 € / mois, charges en sus",
   "art": "house",
   "palette": [
-   "#e9d8a6",
-   "#3d2c1e",
-   "#0a9396"
+   "#f9f0e4",
+   "#00685f",
+   "#ff3d94"
   ],
   "font": "sans"
  },
@@ -197,96 +197,96 @@
   "small": "TOUS LES JOURS SAUF GRÈVE",
   "art": "pigeon",
   "palette": [
-   "#d9d9d9",
-   "#202020",
-   "#e4572e"
+   "#fff6c9",
+   "#2b2540",
+   "#ff4f81"
   ],
-  "font": "slab"
+  "font": "cochin"
  },
  {
   "id": "p-trotti",
   "family": "portrait",
   "kind": "product",
-  "layout": "type",
+  "layout": "ransom",
   "brand": "TROTTI-TROTTE",
-  "headline": "Arrivez en retard, mais plus vite.",
-  "sub": "",
+  "headline": "EN RETARD, MAIS VITE",
+  "sub": "Trottinettes électriques de quartier.",
   "small": "Casque non fourni. Sagesse non plus.",
   "art": "scooter",
   "palette": [
-   "#d8f3dc",
-   "#1b4332",
-   "#e63946"
+   "#efe7d6",
+   "#1a1a1a",
+   "#e0245e"
   ],
-  "font": "black"
+  "font": "typewriter"
  },
  {
   "id": "p-dimanche",
   "family": "portrait",
   "kind": "product",
-  "layout": "photo",
+  "layout": "neon",
   "brand": "CAVES DU DIMANCHE",
-  "headline": "Le vin se déguste. Le lundi aussi.",
-  "sub": "",
+  "headline": "Le lundi aussi.",
+  "sub": "Le vin se déguste. Tous les jours.",
   "small": "L'abus d'alcool est dangereux pour la santé. Le lundi aussi.",
   "art": "wine",
   "palette": [
-   "#3c1642",
-   "#f8edeb",
-   "#ffb703"
+   "#ff3fa4",
+   "#fff4e0",
+   "#39f3ff"
   ],
-  "font": "serif"
+  "font": "script"
  },
  {
   "id": "e-reve",
   "family": "portrait",
   "kind": "event",
-  "layout": "event",
+  "layout": "neon",
   "brand": "CINÉMA LE RIDEAU",
   "headline": "Le Vélo et la Pluie",
   "sub": "Film noir. Très mouillé.",
   "small": "DÈS LE 14 MAI · 20 H 30",
   "art": "film",
   "palette": [
-   "#111111",
-   "#f5f5f5",
-   "#ffd60a"
+   "#39f3ff",
+   "#fff4e0",
+   "#ff3fa4"
   ],
-  "font": "condensed"
+  "font": "phosphate"
  },
  {
   "id": "p-escalier",
   "family": "portrait",
   "kind": "service",
-  "layout": "split",
+  "layout": "sale",
   "brand": "FORME & CIE",
-  "headline": "Votre escalier est déjà une salle de sport.",
-  "sub": "Résiliez le nôtre.",
+  "headline": "RÉSILIEZ",
+  "sub": "Votre escalier est déjà une salle de sport.",
   "small": "Abonnement 49 €, sans engagement ni espoir",
   "art": "shoe",
   "palette": [
-   "#005f73",
-   "#fefae0",
-   "#ee9b00"
+   "#2d6cdf",
+   "#ffffff",
+   "#ffd43b"
   ],
-  "font": "condensed"
+  "font": "party"
  },
  {
   "id": "p-sourire",
   "family": "portrait",
   "kind": "service",
-  "layout": "type",
+  "layout": "comic",
   "brand": "CABINET DU SOURIRE",
   "headline": "Souriez. Mais pas trop. Vous êtes à Paris.",
   "sub": "",
   "small": "Rendez-vous : dans trois mois",
   "art": "tooth",
   "palette": [
-   "#d6eaf8",
-   "#17202a",
-   "#c0392b"
+   "#12b886",
+   "#06251c",
+   "#fff3b0"
   ],
-  "font": "didone"
+  "font": "hand"
  },
  {
   "id": "e-sansfrein",
@@ -299,77 +299,77 @@
   "small": "DU 1er AU 30 JUIN",
   "art": "bike",
   "palette": [
-   "#ffd60a",
-   "#111111",
-   "#e63946"
+   "#0f4c3a",
+   "#f7edd6",
+   "#ff9f1c"
   ],
-  "font": "black"
+  "font": "bradley"
  },
  {
   "id": "p-silence",
   "family": "portrait",
   "kind": "service",
-  "layout": "minimal",
+  "layout": "photo",
   "brand": "BANQUE DU SILENCE",
   "headline": "Votre argent. Notre indifférence élégante.",
   "sub": "",
   "small": "Parlons-en. Ou pas.",
   "art": "key",
   "palette": [
-   "#fafafa",
-   "#1a1a1a",
-   "#8a8a8a"
+   "#4a1942",
+   "#fcebd5",
+   "#f2b134"
   ],
-  "font": "didone"
+  "font": "sans"
  },
  {
   "id": "p-coin",
   "family": "portrait",
   "kind": "product",
-  "layout": "photo",
+  "layout": "retro",
   "brand": "CAFÉ DU COIN",
   "headline": "Un expresso : 4 €. Le droit de rester : inestimable.",
   "sub": "",
   "small": "Le serveur vous ignore avec soin",
   "art": "coffee",
   "palette": [
-   "#e9d8a6",
-   "#3d2c1e",
-   "#0a9396"
+   "#fdebd3",
+   "#264653",
+   "#e76f51"
   ],
-  "font": "serif"
+  "font": "clarendon"
  },
  {
   "id": "e-fromage",
   "family": "portrait",
   "kind": "event",
-  "layout": "event",
+  "layout": "retro",
   "brand": "SALON DU FROMAGE QUI PUE",
   "headline": "Odeurs de France",
   "sub": "Dégustation. Masque offert.",
   "small": "9 — 11 OCTOBRE",
   "art": "cheese",
   "palette": [
-   "#fad7a0",
-   "#2e1c0e",
-   "#922b21"
+   "#f4e3d0",
+   "#1e3a5f",
+   "#d96b3b"
   ],
-  "font": "slab"
+  "font": "script"
  },
  {
   "id": "p-rouelibre",
   "family": "portrait",
   "kind": "product",
-  "layout": "type",
+  "layout": "sale",
   "brand": "ROUE LIBRE",
-  "headline": "Votre vélo a des pavés dans l'âme.",
-  "sub": "",
+  "headline": "−30 %",
+  "sub": "Votre vélo a des pavés dans l'âme.",
   "small": "Pneus renforcés, dos non remboursé",
   "art": "tire",
   "palette": [
-   "#111111",
-   "#f5f5f5",
-   "#ffd60a"
+   "#ff5d8f",
+   "#2a0a1a",
+   "#fff3b0"
   ],
   "font": "condensed"
  },
@@ -377,52 +377,52 @@
   "id": "p-coeurs",
   "family": "portrait",
   "kind": "service",
-  "layout": "split",
+  "layout": "neon",
   "brand": "CŒURS SÉRIEUX",
-  "headline": "Rencontrez quelqu'un qui n'est pas en grève.",
-  "sub": "Inscription gratuite. Sentiments en sus.",
+  "headline": "Cœur cherche cœur",
+  "sub": "Rencontrez quelqu'un qui sait lire une carte.",
   "small": "",
   "art": "heart",
   "palette": [
-   "#ffc2d4",
-   "#3a0ca3",
-   "#d00000"
+   "#7cff6b",
+   "#fff4e0",
+   "#ff7b2e"
   ],
-  "font": "script"
+  "font": "signpainter"
  },
  {
   "id": "e-quartet",
   "family": "portrait",
   "kind": "event",
-  "layout": "event",
+  "layout": "neon",
   "brand": "LE SOUS-SOL",
   "headline": "Quartet du Sous-Sol",
   "sub": "Jazz, fumée artificielle, un saxophone vexé",
   "small": "VEN 22 H",
   "art": "note",
   "palette": [
-   "#0b132b",
-   "#f8f9fa",
-   "#5bc0be"
+   "#ff7b2e",
+   "#fff4e0",
+   "#39f3ff"
   ],
-  "font": "script"
+  "font": "bradley"
  },
  {
   "id": "p-majeste",
   "family": "portrait",
   "kind": "product",
-  "layout": "photo",
+  "layout": "pattern",
   "brand": "CROQUETTES MAJESTÉ",
   "headline": "Pour chats qui méprisent tout.",
   "sub": "Saveur saumon. Mépris inclus.",
   "small": "",
   "art": "cat",
   "palette": [
-   "#cdb4db",
-   "#240046",
-   "#ff6d00"
+   "#fff7e0",
+   "#2536a8",
+   "#ff5a8a"
   ],
-  "font": "serif"
+  "font": "black"
  },
  {
   "id": "e-ballet",
@@ -435,28 +435,28 @@
   "small": "DU 5 AU 8 NOVEMBRE",
   "art": "shoe",
   "palette": [
-   "#c1121f",
-   "#fff1e6",
-   "#ffd166"
+   "#fdecd2",
+   "#4a1c1c",
+   "#2a9d8f"
   ],
-  "font": "didone"
+  "font": "copper"
  },
  {
   "id": "p-tete",
   "family": "portrait",
   "kind": "product",
-  "layout": "type",
+  "layout": "photo",
   "brand": "TÊTE D'ŒUF",
-  "headline": "Protégez ce qui reste de vos idées.",
+  "headline": "Ne me prenez pas pour un chapeau.",
   "sub": "",
   "small": "Casque homologué pour penseurs",
   "art": "helmet",
   "palette": [
-   "#f4ead5",
-   "#1b1b1b",
-   "#d62828"
+   "#fdf0e6",
+   "#1f2a44",
+   "#e4572e"
   ],
-  "font": "serif"
+  "font": "black"
  },
  {
   "id": "e-conciergerie",
@@ -469,11 +469,11 @@
   "small": "DIM 17 H · ÉGLISE SAINT-ANATOLE",
   "art": "note",
   "palette": [
-   "#cad2c5",
-   "#2f3e46",
-   "#bc4749"
+   "#0e3b43",
+   "#fbeed7",
+   "#ffb627"
   ],
-  "font": "hand"
+  "font": "clarendon"
  },
  {
   "id": "e-court",
@@ -486,45 +486,45 @@
   "small": "SAM 23 H",
   "art": "film",
   "palette": [
-   "#14213d",
-   "#fdf6e3",
-   "#fca311"
+   "#fbe4e8",
+   "#3b1e4a",
+   "#0f9d9a"
   ],
-  "font": "mono"
+  "font": "slab"
  },
  {
   "id": "e-queue",
   "family": "portrait",
   "kind": "event",
-  "layout": "event",
+  "layout": "swiss",
   "brand": "GALERIE LA FILE",
-  "headline": "L'art de faire la queue",
+  "headline": "l'art de faire la queue",
   "sub": "Installation. Veuillez patienter.",
   "small": "JUSQU'AU 30 AVRIL",
   "art": "star",
   "palette": [
-   "#d9d9d9",
-   "#202020",
-   "#e4572e"
+   "#fff7e0",
+   "#2536a8",
+   "#ff5a8a"
   ],
-  "font": "black"
+  "font": "din"
  },
  {
   "id": "e-regrets",
   "family": "portrait",
   "kind": "event",
-  "layout": "event",
+  "layout": "ransom",
   "brand": "SALON DU VÉLO ET DES REGRETS",
-  "headline": "Vous avez vendu le vôtre ?",
+  "headline": "VOUS L'AVEZ VENDU ?",
   "sub": "Occasions, anecdotes, remords",
   "small": "20 — 22 FÉVRIER",
   "art": "bike",
   "palette": [
-   "#d8f3dc",
-   "#1b4332",
-   "#e63946"
+   "#ffe14d",
+   "#1a1a1a",
+   "#2d6cdf"
   ],
-  "font": "condensed"
+  "font": "black"
  },
  {
   "id": "p-mauvais",
@@ -537,11 +537,11 @@
   "small": "Collection hiver, printemps, été",
   "art": "glasses",
   "palette": [
-   "#111111",
-   "#f5f5f5",
-   "#ffd60a"
+   "#f4efe6",
+   "#2b2d42",
+   "#2a9d8f"
   ],
-  "font": "didone"
+  "font": "futura"
  },
  {
   "id": "p2-voisin",
@@ -554,11 +554,11 @@
   "small": "3 — 14 AVRIL",
   "art": "mask",
   "palette": [
-   "#1d3557",
-   "#f1faee",
-   "#ffb703"
+   "#5a1a2b",
+   "#fbe9d0",
+   "#4fc1b0"
   ],
-  "font": "serif"
+  "font": "optima"
  },
  {
   "id": "p2-critere",
@@ -571,11 +571,11 @@
   "small": "DIM. 9 H · DÉPART DEVANT LA BOULANGERIE",
   "art": "bike",
   "palette": [
-   "#ffd60a",
-   "#14213d",
-   "#d00000"
+   "#e6f7f1",
+   "#0b3d3a",
+   "#ff5e5b"
   ],
-  "font": "black"
+  "font": "herculanum"
  },
  {
   "id": "p2-bal",
@@ -588,11 +588,11 @@
   "small": "SAM. 21 H · ENTRÉE LIBRE",
   "art": "p_accordion",
   "palette": [
-   "#6a040f",
-   "#fff3b0",
-   "#f48c06"
+   "#12355b",
+   "#f1f7ff",
+   "#ffb400"
   ],
-  "font": "didone"
+  "font": "party"
  },
  {
   "id": "p2-parapluie",
@@ -605,28 +605,28 @@
   "small": "DU 8 AU 10 OCTOBRE",
   "art": "p_umbrella",
   "palette": [
-   "#264653",
-   "#e9f5db",
-   "#f4a261"
+   "#1b2a49",
+   "#f6efe0",
+   "#ff6f59"
   ],
-  "font": "sans"
+  "font": "black"
  },
  {
   "id": "p2-petits",
   "family": "portrait",
   "kind": "event",
-  "layout": "event",
-  "brand": "SALON DES PETITS APPARTEMENTS",
-  "headline": "Vivre à 12 m², et en être fier",
-  "sub": "Lits escamotables · cuisines en tiroir",
-  "small": "ENTRÉE 4 € · ASCENSEUR EN PANNE",
-  "art": "house",
+  "layout": "swiss",
+  "brand": "SALON DES PLANTES FATIGUÉES",
+  "headline": "Ficus, basilic et autres regrets",
+  "sub": "Conseils d'arrosage · mouchoirs offerts",
+  "small": "ENTRÉE 4 € · ARROSOIR À L'ACCUEIL",
+  "art": "plant",
   "palette": [
-   "#e0fbfc",
-   "#293241",
-   "#ee6c4d"
+   "#eef7e4",
+   "#7a1f6b",
+   "#14a085"
   ],
-  "font": "condensed"
+  "font": "futura"
  },
  {
   "id": "p2-escargots",
@@ -639,11 +639,11 @@
   "small": "VEN. · 8 €",
   "art": "p_snail",
   "palette": [
-   "#22223b",
-   "#f2e9e4",
-   "#f6bd60"
+   "#3d1d63",
+   "#f5e9ff",
+   "#ffd23f"
   ],
-  "font": "black"
+  "font": "gill"
  },
  {
   "id": "p2-eclusier",
@@ -656,28 +656,28 @@
   "small": "15 — 22 NOVEMBRE",
   "art": "bridge",
   "palette": [
-   "#10002b",
-   "#e0aaff",
-   "#ff9e00"
+   "#e3f0fb",
+   "#12304d",
+   "#ff8a3d"
   ],
-  "font": "didone"
+  "font": "signpainter"
  },
  {
   "id": "p2-ferraille",
   "family": "portrait",
   "kind": "event",
-  "layout": "event",
+  "layout": "swiss",
   "brand": "GALERIE DU DEUXIÈME",
-  "headline": "Cent vélos rouillés",
+  "headline": "cent vélos rouillés",
   "sub": "Exposition de ferraille poétique · entrée libre",
   "small": "JUSQU'AU 30 JUIN",
   "art": "chain",
   "palette": [
-   "#f8f9fa",
-   "#212529",
-   "#e76f51"
+   "#0e3b43",
+   "#fbeed7",
+   "#ffb627"
   ],
-  "font": "slab"
+  "font": "gill"
  },
  {
   "id": "p2-doigts",
@@ -690,77 +690,77 @@
   "small": "MER. 19 H · GRATUIT",
   "art": "p_piano",
   "palette": [
-   "#f4f1de",
-   "#3d405b",
-   "#e07a5f"
+   "#22305f",
+   "#fdf3dc",
+   "#f25c78"
   ],
-  "font": "didone"
+  "font": "futura"
  },
  {
   "id": "p2-invisible",
   "family": "portrait",
   "kind": "event",
-  "layout": "event",
+  "layout": "ransom",
   "brand": "SALLE DES FÊTES DU 12 BIS",
-  "headline": "Championnat de guitare imaginaire",
+  "headline": "GUITARE IMAGINAIRE",
   "sub": "Zéro corde. Cent pour cent solo.",
   "small": "SAM. 20 H · 6 €",
   "art": "p_guitar",
   "palette": [
-   "#ff006e",
-   "#ffffff",
-   "#ffbe0b"
+   "#d9f0e8",
+   "#14213d",
+   "#ff5d5d"
   ],
-  "font": "black"
+  "font": "slab"
  },
  {
   "id": "p2-baguette",
   "family": "portrait",
   "kind": "event",
-  "layout": "event",
+  "layout": "retro",
   "brand": "FÊTE DE LA BAGUETTE",
   "headline": "Le plus long pain de la rue",
   "sub": "Concours, dégustation, miettes",
   "small": "DIM. 10 H — 18 H",
   "art": "baguette",
   "palette": [
-   "#fefae0",
-   "#432818",
-   "#bc6c25"
+   "#fbe3b8",
+   "#2c3e50",
+   "#e76f51"
   ],
-  "font": "serif"
+  "font": "bradley"
  },
  {
   "id": "p2-tandem",
   "family": "portrait",
   "kind": "event",
-  "layout": "event",
+  "layout": "retro",
   "brand": "CIRQUE DU GRAND TANDEM",
   "headline": "À deux sur un fil",
   "sub": "Acrobates, vélos, et un peu de peur",
   "small": "DU 2 AU 17 MAI",
   "art": "tandem",
   "palette": [
-   "#023e8a",
-   "#caf0f8",
-   "#ffd166"
+   "#fff0cf",
+   "#6b1d1d",
+   "#2a9d8f"
   ],
-  "font": "condensed"
+  "font": "herculanum"
  },
  {
   "id": "p2-roulis",
   "family": "portrait",
   "kind": "event",
-  "layout": "event",
+  "layout": "neon",
   "brand": "PÉNICHE LE ROULIS",
   "headline": "Jazz sous la pluie",
   "sub": "Quartet de fortune, bière de caisse",
   "small": "JEU. 21 H · 10 €",
   "art": "note",
   "palette": [
-   "#0b132b",
-   "#f1faee",
-   "#5bc0be"
+   "#ffe94a",
+   "#fff4e0",
+   "#ff3fa4"
   ],
   "font": "script"
  },
@@ -775,28 +775,28 @@
   "small": "TOUS LES SOIRS SAUF LUNDI",
   "art": "bell",
   "palette": [
-   "#fcbf49",
-   "#003049",
-   "#d62828"
+   "#efe6ff",
+   "#2a1a5e",
+   "#ff7a00"
   ],
-  "font": "slab"
+  "font": "sans"
  },
  {
   "id": "p2-gateau",
   "family": "portrait",
   "kind": "product",
-  "layout": "photo",
+  "layout": "pattern",
   "brand": "PÂTISSERIE DU PRÉTEXTE",
   "headline": "Un gâteau. Une raison. N'importe laquelle.",
   "sub": "Génoise maison, bougies en option.",
   "small": "Ouvert même les jours sans anniversaire",
   "art": "p_cake",
   "palette": [
-   "#ffafcc",
-   "#2b2d42",
-   "#7209b7"
+   "#eef7e4",
+   "#7a1f6b",
+   "#14a085"
   ],
-  "font": "script"
+  "font": "futura"
  },
  {
   "id": "p2-escargot-express",
@@ -809,28 +809,28 @@
   "small": "",
   "art": "p_snail",
   "palette": [
-   "#a7c957",
-   "#1b1b1b",
-   "#bc4749"
+   "#143d33",
+   "#f2f7e8",
+   "#ff6392"
   ],
-  "font": "black"
+  "font": "gill"
  },
  {
   "id": "p2-maison-parapluie",
   "family": "portrait",
   "kind": "product",
-  "layout": "photo",
+  "layout": "sale",
   "brand": "MAISON PARAPLUIE",
-  "headline": "Il pleut. Vous, non.",
-  "sub": "Le parapluie qui ne se retourne que par politesse.",
-  "small": "Dès 19 €",
+  "headline": "−25 %",
+  "sub": "Il pleut. Vous, non.",
+  "small": "Le parapluie qui ne se retourne que par politesse · dès 19 €",
   "art": "p_umbrella",
   "palette": [
-   "#0077b6",
-   "#ffffff",
-   "#ffd60a"
+   "#12b886",
+   "#06251c",
+   "#fff3b0"
   ],
-  "font": "sans"
+  "font": "rounded"
  },
  {
   "id": "p2-echelle",
@@ -843,9 +843,9 @@
   "small": "Échelles, escabeaux, conseils",
   "art": "p_ladder",
   "palette": [
-   "#fff1e6",
-   "#1b263b",
-   "#e85d04"
+   "#fdf0e6",
+   "#1f2a44",
+   "#e4572e"
   ],
   "font": "slab"
  },
@@ -853,18 +853,18 @@
   "id": "p2-deratizen",
   "family": "portrait",
   "kind": "service",
-  "layout": "type",
+  "layout": "comic",
   "brand": "DÉRATIZEN",
-  "headline": "Dératisation douce : on les invite à partir.",
+  "headline": "On déménage, on déménage. Laissez-nous la tomme.",
   "sub": "",
   "small": "Devis gratuit, souris reconnaissantes",
   "art": "p_mouse",
   "palette": [
-   "#e9ecef",
-   "#212529",
-   "#d00000"
+   "#f9f0e4",
+   "#00685f",
+   "#ff3d94"
   ],
-  "font": "condensed"
+  "font": "rounded"
  },
  {
   "id": "p2-blanccasse",
@@ -877,28 +877,28 @@
   "small": "Peinture, rouleaux, patience",
   "art": "p_roller",
   "palette": [
-   "#caf0f8",
-   "#03045e",
-   "#ff5400"
+   "#143d33",
+   "#f2f7e8",
+   "#ff6392"
   ],
-  "font": "serif"
+  "font": "cochin"
  },
  {
   "id": "p2-horloge",
   "family": "portrait",
   "kind": "product",
   "layout": "minimal",
-  "brand": "HORLOGERIE DU MÉTRO",
+  "brand": "HORLOGERIE DU PONT",
   "headline": "Huit minutes de retard.",
   "sub": "",
   "small": "Toujours à l'heure, jamais à la vôtre",
   "art": "p_clock",
   "palette": [
-   "#fafafa",
-   "#1a1a1a",
-   "#d62828"
+   "#101820",
+   "#f2ece1",
+   "#e6b422"
   ],
-  "font": "didone"
+  "font": "optima"
  },
  {
   "id": "p2-muet",
@@ -911,9 +911,9 @@
   "small": "Flacon de 100 ml",
   "art": "chain",
   "palette": [
-   "#f1f1f1",
-   "#111111",
-   "#7a7a7a"
+   "#0f1c2e",
+   "#f4f1ea",
+   "#ff7f50"
   ],
   "font": "sans"
  },
@@ -921,18 +921,18 @@
   "id": "p2-grain",
   "family": "portrait",
   "kind": "product",
-  "layout": "minimal",
+  "layout": "pattern",
   "brand": "LE GRAIN",
   "headline": "Café. Point.",
   "sub": "",
   "small": "Torréfié ce matin, bu ce matin",
   "art": "coffee",
   "palette": [
-   "#2b2118",
-   "#f4e9d8",
-   "#c68b59"
+   "#e3f0fb",
+   "#12304d",
+   "#ff8a3d"
   ],
-  "font": "serif"
+  "font": "party"
  },
  {
   "id": "p2-depanne",
@@ -942,14 +942,14 @@
   "brand": "SERRURERIE DU RETARD",
   "headline": "Clés perdues ? Dépannage en 20 minutes. Ou en 2 heures.",
   "sub": "Selon l'étage.",
-  "small": "Jour et nuit · hors grèves",
+  "small": "Jour et nuit · dimanches compris",
   "art": "key",
   "palette": [
-   "#005f73",
-   "#e9d8a6",
-   "#ee9b00"
+   "#fdf0e6",
+   "#1f2a44",
+   "#e4572e"
   ],
-  "font": "sans"
+  "font": "condensed"
  },
  {
   "id": "p2-pedale",
@@ -962,11 +962,11 @@
   "small": "Cour du 14 · du mardi au samedi",
   "art": "p_wrench",
   "palette": [
-   "#3a0ca3",
-   "#f8f9fa",
-   "#f72585"
+   "#143d33",
+   "#f2f7e8",
+   "#ff6392"
   ],
-  "font": "condensed"
+  "font": "futura"
  },
  {
   "id": "p2-montmartron",
@@ -974,14 +974,14 @@
   "kind": "product",
   "layout": "hero",
   "brand": "MONTMARTRON",
-  "headline": "Le vélo qui rit des pentes.",
+  "headline": "Le vélo qui prend les côtes pour des suggestions.",
   "sub": "",
   "small": "Électrique · 25 km/h · 0 regret",
   "art": "bike",
   "palette": [
-   "#0d1b2a",
-   "#e0e1dd",
-   "#ffb703"
+   "#4a1942",
+   "#fcebd5",
+   "#f2b134"
   ],
   "font": "didone"
  },
@@ -991,16 +991,16 @@
   "kind": "product",
   "layout": "hero",
   "brand": "LUMIÈRE & FILS",
-  "headline": "Le casque. Pour les têtes qui comptent.",
+  "headline": "Le casque. Parce que votre crâne est votre seul crâne.",
   "sub": "",
   "small": "Édition limitée · sur rendez-vous",
   "art": "helmet",
   "palette": [
-   "#f8f9fa",
-   "#212529",
-   "#c1121f"
+   "#143d33",
+   "#f2f7e8",
+   "#ff6392"
   ],
-  "font": "didone"
+  "font": "copper"
  },
  {
   "id": "p2-beret",
@@ -1013,11 +1013,11 @@
   "small": "Laine · fait main · un seul modèle",
   "art": "p_beret",
   "palette": [
-   "#1b1b1b",
-   "#f2e9e4",
-   "#d00000"
+   "#1b2a49",
+   "#f6efe0",
+   "#ff6f59"
   ],
-  "font": "serif"
+  "font": "cochin"
  },
  {
   "id": "p2-q-selle",
@@ -1030,9 +1030,9 @@
   "small": "Gel · mousse · confiance",
   "art": "bike",
   "palette": [
-   "#fdf0d5",
-   "#003049",
-   "#c1121f"
+   "#fdf0e6",
+   "#1f2a44",
+   "#e4572e"
   ],
   "font": "serif"
  },
@@ -1047,11 +1047,11 @@
   "small": "Petit-déjeuner des grimpeurs",
   "art": "coffee",
   "palette": [
-   "#f4f1de",
-   "#3d405b",
-   "#e07a5f"
+   "#fff6c9",
+   "#2b2540",
+   "#ff4f81"
   ],
-  "font": "serif"
+  "font": "cochin"
  },
  {
   "id": "p2-q-antivol",
@@ -1064,43 +1064,43 @@
   "small": "Acier trempé · garantie à vie du vélo",
   "art": "lock",
   "palette": [
-   "#e5e5e5",
-   "#14213d",
-   "#fca311"
+   "#fbe4e8",
+   "#3b1e4a",
+   "#0f9d9a"
   ],
-  "font": "serif"
+  "font": "bradley"
  },
  {
   "id": "l-bleu",
   "family": "landscape",
   "kind": "service",
-  "layout": "photo",
+  "layout": "retro",
   "brand": "EXPRESS DU SUD",
   "headline": "Partir. Revenir en retard.",
   "sub": "Marseille en trois heures. Le retour, c'est autre chose.",
   "small": "",
   "art": "bridge",
   "palette": [
-   "#0077b6",
-   "#ffffff",
-   "#ffb703"
+   "#f8e8c8",
+   "#4b2e83",
+   "#e8742c"
   ],
-  "font": "sans"
+  "font": "cochin"
  },
  {
   "id": "l-yaourt",
   "family": "landscape",
   "kind": "product",
-  "layout": "split",
+  "layout": "pattern",
   "brand": "LAITERIE DES PRÉS",
   "headline": "Yaourt au pot. Pot consigné. Regrets non consignés.",
   "sub": "",
   "small": "",
   "art": "icecream",
   "palette": [
-   "#f4ead5",
-   "#1b1b1b",
-   "#d62828"
+   "#fdf3d9",
+   "#1f3fa8",
+   "#ff6a1f"
   ],
   "font": "slab"
  },
@@ -1110,16 +1110,16 @@
   "kind": "service",
   "layout": "type",
   "brand": "MAÎTRE DUBOIS & ASSOCIÉS",
-  "headline": "Votre propriétaire a un avocat. Prenez-en deux.",
+  "headline": "Votre ex a un avocat. Prenez-en deux.",
   "sub": "",
   "small": "Première consultation : une heure, un café",
   "art": "key",
   "palette": [
-   "#14213d",
-   "#fdf6e3",
-   "#fca311"
+   "#fff6c9",
+   "#2b2540",
+   "#ff4f81"
   ],
-  "font": "didone"
+  "font": "gill"
  },
  {
   "id": "l-fournil",
@@ -1132,130 +1132,130 @@
   "small": "",
   "art": "baguette",
   "palette": [
-   "#e9d8a6",
-   "#3d2c1e",
-   "#0a9396"
+   "#fff6c9",
+   "#2b2540",
+   "#ff4f81"
   ],
-  "font": "serif"
+  "font": "futura"
  },
  {
   "id": "l-velocite",
   "family": "landscape",
   "kind": "product",
-  "layout": "split",
+  "layout": "sale",
   "brand": "VÉLOCITÉ",
-  "headline": "Le métro est en grève. Vous, non.",
+  "headline": "−20 %",
   "sub": "Vélos de ville dès 380 €",
-  "small": "",
+  "small": "Le métro est en grève. Vous, non.",
   "art": "bike",
   "palette": [
-   "#ffd60a",
-   "#111111",
-   "#e63946"
+   "#ff7a1a",
+   "#1a1209",
+   "#fff6d6"
   ],
-  "font": "black"
+  "font": "din"
  },
  {
   "id": "l-noir",
   "family": "landscape",
   "kind": "product",
-  "layout": "minimal",
+  "layout": "swiss",
   "brand": "ATELIER BLANC",
-  "headline": "Le blanc. Pour changer.",
+  "headline": "le blanc. pour changer.",
   "sub": "",
   "small": "",
   "art": "star",
   "palette": [
-   "#fafafa",
-   "#1a1a1a",
-   "#8a8a8a"
+   "#e9f6f3",
+   "#a8104a",
+   "#00a39a"
   ],
-  "font": "didone"
+  "font": "sans"
  },
  {
   "id": "l-allo",
   "family": "landscape",
   "kind": "service",
-  "layout": "type",
+  "layout": "comic",
   "brand": "ALLÔ MOBILE",
-  "headline": "Parlez sous le tunnel. Personne n'entendra.",
+  "headline": "Allô ? Allô ? Je suis dans le tunnel !",
   "sub": "",
   "small": "Forfait 12 € · 3 Go d'espoir",
   "art": "phone",
   "palette": [
-   "#005f73",
-   "#fefae0",
-   "#ee9b00"
+   "#fff7e0",
+   "#2536a8",
+   "#ff5a8a"
   ],
-  "font": "condensed"
+  "font": "comic"
  },
  {
   "id": "l-bonsens",
   "family": "landscape",
   "kind": "psa",
-  "layout": "photo",
+  "layout": "split",
   "brand": "COMITÉ DU BON SENS",
   "headline": "Pour votre santé, pédalez au moins 30 minutes par jour.",
   "sub": "",
   "small": "",
   "art": "sun",
   "palette": [
-   "#d8f3dc",
-   "#1b4332",
-   "#e63946"
+   "#fff6c9",
+   "#2b2540",
+   "#ff4f81"
   ],
-  "font": "sans"
+  "font": "slab"
  },
  {
   "id": "l-mousse",
   "family": "landscape",
   "kind": "product",
-  "layout": "split",
+  "layout": "neon",
   "brand": "BRASSERIE LA MOUSSE",
-  "headline": "Blonde, brune, ou lundi.",
+  "headline": "Blonde, brune, lundi.",
   "sub": "",
   "small": "L'abus d'alcool est dangereux pour la santé.",
   "art": "bottle",
   "palette": [
-   "#c1121f",
-   "#fff1e6",
-   "#ffd166"
+   "#39f3ff",
+   "#fff4e0",
+   "#ffe94a"
   ],
-  "font": "slab"
+  "font": "phosphate"
  },
  {
   "id": "l-plafond",
   "family": "landscape",
   "kind": "service",
-  "layout": "type",
-  "brand": "PIERRE & PLAFOND",
-  "headline": "Plafond bas. Prix haut.",
-  "sub": "",
-  "small": "Visites sur rendez-vous, à genoux",
-  "art": "house",
+  "layout": "comic",
+  "brand": "BRICO DU COIN",
+  "headline": "J'avais dit un trou. Pas un cratère.",
+  "sub": "Mèches, chevilles, pardons.",
+  "small": "Ouvert du lundi au samedi",
+  "art": "p_wrench",
   "palette": [
-   "#f4ead5",
-   "#1b1b1b",
-   "#d62828"
+   "#eef7e4",
+   "#7a1f6b",
+   "#14a085"
   ],
-  "font": "black"
+  "font": "comic"
  },
  {
   "id": "l2-reveil",
   "family": "landscape",
   "kind": "service",
-  "layout": "photo",
-  "brand": "RÉVEIL-STATION",
-  "headline": "Dormez dans le métro. Descendez au bon arrêt.",
-  "sub": "Alarme à vibrations, garantie jusqu'au terminus.",
+  "layout": "retro",
+  "brand": "SIESTE & CIE",
+  "headline": "Sieste de vingt minutes. Facturée trente.",
+  "sub": "Fauteuils inclinables, réveil par doux chantage.",
   "small": "",
   "art": "p_clock",
   "palette": [
-   "#1d3557",
-   "#f1faee",
-   "#ffb703"
+   "#e8f0e0",
+   "#2f4a3a",
+   "#e9a23b"
   ],
-  "font": "black"
+  "font": "party"
  },
  {
   "id": "l2-dignite",
@@ -1268,62 +1268,62 @@
   "small": "",
   "art": "bike",
   "palette": [
-   "#ffd166",
-   "#073b4c",
-   "#ef476f"
+   "#0f4c3a",
+   "#f7edd6",
+   "#ff9f1c"
   ],
-  "font": "sans"
+  "font": "din"
  },
  {
   "id": "l2-seine",
   "family": "landscape",
   "kind": "service",
-  "layout": "photo",
+  "layout": "retro",
   "brand": "SEINE & SOUS",
   "headline": "La Seine, vue d'en bas.",
   "sub": "Croisière à la rame, vue sur les canards.",
   "small": "",
   "art": "fish",
   "palette": [
-   "#0096c7",
-   "#ffffff",
-   "#ffd60a"
+   "#e6f1ea",
+   "#5b2a1a",
+   "#e0a526"
   ],
-  "font": "sans"
+  "font": "slab"
  },
  {
   "id": "l2-agence",
   "family": "landscape",
   "kind": "service",
-  "layout": "type",
+  "layout": "ransom",
   "brand": "AGENCE LE CLOU",
-  "headline": "Propriétaire cherche locataire sans bruit, sans chat, sans vie.",
-  "sub": "",
+  "headline": "LOCATAIRE SANS BRUIT",
+  "sub": "Pas de chat. Pas de vie.",
   "small": "Loyer négociable. Pas par vous.",
   "art": "house",
   "palette": [
-   "#f1faee",
-   "#1d3557",
-   "#e63946"
+   "#f5d0e6",
+   "#1d1d3a",
+   "#00a896"
   ],
-  "font": "serif"
+  "font": "phosphate"
  },
  {
   "id": "l2-parapluie-greve",
   "family": "landscape",
   "kind": "product",
-  "layout": "type",
-  "brand": "PARAPLUIES DE GRÈVE",
-  "headline": "Les grèves, c'est comme la pluie : prévoyez large.",
-  "sub": "",
-  "small": "Abris de fortune dès 15 €",
-  "art": "p_umbrella",
+  "layout": "sale",
+  "brand": "BOTTES & BOTTES",
+  "headline": "2 = 3",
+  "sub": "La troisième paire est pour les flaques.",
+  "small": "Bottes caoutchouc dès 25 €",
+  "art": "shoe",
   "palette": [
-   "#ffbe0b",
-   "#1b1b1b",
-   "#3a86ff"
+   "#7b3fe4",
+   "#ffffff",
+   "#ffe14d"
   ],
-  "font": "black"
+  "font": "phosphate"
  },
  {
   "id": "l2-pedaler",
@@ -1336,28 +1336,28 @@
   "small": "Rien d'autre.",
   "art": "bike",
   "palette": [
-   "#fafafa",
-   "#1a1a1a",
-   "#8a8a8a"
+   "#e9ecef",
+   "#14213d",
+   "#e0527a"
   ],
-  "font": "didone"
+  "font": "copper"
  },
  {
   "id": "l2-cafepave",
   "family": "landscape",
   "kind": "service",
-  "layout": "minimal",
-  "brand": "CAFÉ DU PAVÉ",
-  "headline": "Un café. Un pavé. Un jour.",
+  "layout": "pattern",
+  "brand": "CHOCOLATERIE DU PAVÉ",
+  "headline": "Pavé au chocolat. Se lance, mais se mange.",
   "sub": "",
-  "small": "",
-  "art": "coffee",
+  "small": "Dix pavés, un sourire",
+  "art": "p_cake",
   "palette": [
-   "#f4e9d8",
-   "#2b2118",
-   "#8d5524"
+   "#f6efe0",
+   "#b3290c",
+   "#1a5fb4"
   ],
-  "font": "serif"
+  "font": "gill"
  },
  {
   "id": "l2-roue",
@@ -1365,33 +1365,33 @@
   "kind": "service",
   "layout": "split",
   "brand": "ATELIER DE LA ROUE",
-  "headline": "Le vélo se répare. Le métro, on attend.",
+  "headline": "Le vélo se répare en vingt minutes. Le reste, on ne sait pas.",
   "sub": "Chaîne, freins, patience : tout est en stock.",
   "small": "",
   "art": "p_wrench",
   "palette": [
-   "#264653",
-   "#f1faee",
-   "#e9c46a"
+   "#0f4c3a",
+   "#f7edd6",
+   "#ff9f1c"
   ],
-  "font": "condensed"
+  "font": "gill"
  },
  {
   "id": "l2-piano",
   "family": "landscape",
   "kind": "product",
-  "layout": "split",
+  "layout": "comic",
   "brand": "PIANOS DE L'IMPASSE",
-  "headline": "Piano droit. Voisins gauches.",
+  "headline": "Je suis droit. Vos voisins, un peu moins.",
   "sub": "Livraison au sixième : deux hommes, un cri.",
   "small": "",
   "art": "p_piano",
   "palette": [
-   "#f8f9fa",
-   "#212529",
-   "#e63946"
+   "#ff5d8f",
+   "#2a0a1a",
+   "#fff3b0"
   ],
-  "font": "slab"
+  "font": "hand"
  },
  {
   "id": "l2-rouedor",
@@ -1408,24 +1408,24 @@
    "#f5f3f4",
    "#d4af37"
   ],
-  "font": "didone"
+  "font": "signpainter"
  },
  {
   "id": "l2-tour",
   "family": "landscape",
   "kind": "service",
-  "layout": "hero",
+  "layout": "swiss",
   "brand": "ASCENSEUR & CIE",
-  "headline": "Montez plus haut que votre loyer.",
+  "headline": "montez plus haut que vos soucis.",
   "sub": "",
   "small": "Visite du ciel · 12 € · assis",
   "art": "tower",
   "palette": [
-   "#10002b",
-   "#e0aaff",
-   "#ffd60a"
+   "#fff0e8",
+   "#0b4f8a",
+   "#ff7a45"
   ],
-  "font": "sans"
+  "font": "din"
  },
  {
   "id": "l2-beret",
@@ -1433,14 +1433,14 @@
   "kind": "product",
   "layout": "hero",
   "brand": "BÉRET & BÉRET",
-  "headline": "Ne perdez pas la tête. Gardez le béret.",
+  "headline": "Gardez la tête froide. Et le béret chaud.",
   "sub": "",
   "small": "Depuis un certain temps",
   "art": "p_beret",
   "palette": [
-   "#d00000",
-   "#fff1e6",
-   "#111111"
+   "#0e3b43",
+   "#fbeed7",
+   "#ffb627"
   ],
   "font": "serif"
  },
@@ -1451,15 +1451,15 @@
   "layout": "quote",
   "brand": "LIBRE-VÉLO",
   "headline": "Depuis que je pédale, je ne pense plus à mon loyer.",
-  "sub": "— Gérard, 54 ans, cycliste depuis mardi",
+  "sub": "— Josiane, 58 ans, cycliste depuis hier",
   "small": "Abonnement mensuel · résiliable en cas de pente",
   "art": "bike",
   "palette": [
-   "#fdf0d5",
-   "#003049",
-   "#c1121f"
+   "#f9f0e4",
+   "#00685f",
+   "#ff3d94"
   ],
-  "font": "serif"
+  "font": "optima"
  },
  {
   "id": "l2-q-metro",
@@ -1472,11 +1472,11 @@
   "small": "Pour arriver à l'heure, sans lui",
   "art": "bike",
   "palette": [
-   "#e9ecef",
-   "#212529",
-   "#e76f51"
+   "#e3f0fb",
+   "#12304d",
+   "#ff8a3d"
   ],
-  "font": "serif"
+  "font": "hand"
  },
  {
   "id": "f-chat",
@@ -1489,9 +1489,9 @@
   "small": "06 39 98 13 42",
   "art": "cat",
   "palette": [
-   "#f6e58d",
-   "#1d1d1d",
-   "#c0392b"
+   "#fff36b",
+   "#111111",
+   "#d6002f"
   ],
   "font": "hand"
  },
@@ -1506,11 +1506,11 @@
   "small": "06 39 98 16 44",
   "art": "note",
   "palette": [
-   "#f2efe6",
-   "#222222",
-   "#b00020"
+   "#d9f7ff",
+   "#111111",
+   "#d6002f"
   ],
-  "font": "hand"
+  "font": "mono"
  },
  {
   "id": "f-coloc",
@@ -1518,31 +1518,31 @@
   "kind": "service",
   "layout": "flyer",
   "brand": "",
-  "headline": "COLOC 7 M²",
-  "sub": "Lit mezzanine. Plafond en option. 550 € tout compris.",
+  "headline": "COURS DE CUISINE",
+  "sub": "Apprenez à rater un soufflé avec élégance.",
   "small": "06 39 98 19 46",
-  "art": "bed",
+  "art": "bread",
   "palette": [
-   "#d6eaf8",
-   "#17202a",
-   "#c0392b"
+   "#ffe3cf",
+   "#1a1a1a",
+   "#1b6ec2"
   ],
-  "font": "mono"
+  "font": "typewriter"
  },
  {
   "id": "f-vide",
   "family": "flyer",
   "kind": "event",
-  "layout": "flyer",
+  "layout": "notebook",
   "brand": "",
-  "headline": "VIDE-GRENIER",
-  "sub": "Dimanche, place des Tilleuls. Ex non inclus.",
-  "small": "01 99 00 22 48",
+  "headline": "Chers voisins,",
+  "sub": "Vide-grenier dimanche, place des Tilleuls. Mon ex n'est pas à vendre, j'ai demandé.",
+  "small": "Hélène, 3e B",
   "art": "star",
   "palette": [
-   "#dff0d8",
-   "#1d3a1d",
-   "#a94442"
+   "#fdfdf6",
+   "#1b3a8c",
+   "#d1495b"
   ],
   "font": "hand"
  },
@@ -1557,28 +1557,28 @@
   "small": "06 39 98 25 50",
   "art": "tire",
   "palette": [
-   "#fad7a0",
-   "#2e1c0e",
-   "#922b21"
+   "#fffbe6",
+   "#1a1a1a",
+   "#087f5b"
   ],
-  "font": "hand"
+  "font": "chalk"
  },
  {
   "id": "f-chorale",
   "family": "flyer",
   "kind": "event",
-  "layout": "flyer",
-  "brand": "",
-  "headline": "CHORALE CHERCHE BASSES",
-  "sub": "Vous chantez faux ? Parfait, nous aussi. Mardi 19 h.",
+  "layout": "menu",
+  "brand": "CRÊPERIE DU PETIT BEURRE",
+  "headline": "Ça tourne bien.",
+  "sub": "Galette complète 9,50 € · Crêpe beurre-sucre 4 € · Crêpe chocolat 5 € · Galette chèvre-miel 8 € · Cidre 5 €",
   "small": "06 39 98 28 52",
-  "art": "note",
+  "art": "croissant",
   "palette": [
-   "#f2efe6",
-   "#222222",
-   "#b00020"
+   "#fff3d6",
+   "#2b2118",
+   "#c1272d"
   ],
-  "font": "hand"
+  "font": "chalk"
  },
  {
   "id": "f-francais",
@@ -1591,28 +1591,28 @@
   "small": "06 39 98 31 54",
   "art": "glasses",
   "palette": [
-   "#f6e58d",
-   "#1d1d1d",
-   "#c0392b"
+   "#ffd1e6",
+   "#1a1a1a",
+   "#0a7a6e"
   ],
-  "font": "mono"
+  "font": "rounded"
  },
  {
   "id": "f-pigeon",
   "family": "flyer",
   "kind": "service",
-  "layout": "flyer",
-  "brand": "",
-  "headline": "PIGEON TROUVÉ",
-  "sub": "Il a l'air de savoir quelque chose. Réclamez-le.",
+  "layout": "menu",
+  "brand": "KEBAB LE VOYAGEUR",
+  "headline": "Ouvert quand vous avez faim.",
+  "sub": "Kebab sauce blanche 7 € · Assiette frites 9 € · Dürüm poulet 7,50 € · Cola 2 € · Baklava 3 €",
   "small": "06 39 98 34 56",
-  "art": "pigeon",
+  "art": "burrito",
   "palette": [
-   "#d6eaf8",
-   "#17202a",
-   "#c0392b"
+   "#fff8e1",
+   "#1c2a4a",
+   "#e04a3a"
   ],
-  "font": "hand"
+  "font": "slab"
  },
  {
   "id": "f-demenage",
@@ -1625,62 +1625,62 @@
   "small": "06 39 98 37 58",
   "art": "house",
   "palette": [
-   "#fad7a0",
-   "#2e1c0e",
-   "#922b21"
+   "#e5ffd1",
+   "#111111",
+   "#a8104a"
   ],
-  "font": "hand"
+  "font": "bradley"
  },
  {
   "id": "f-yoga",
   "family": "flyer",
   "kind": "event",
-  "layout": "flyer",
+  "layout": "notebook",
   "brand": "",
-  "headline": "YOGA DU MARDI",
-  "sub": "Respirez. C'est pollué, mais respirez.",
+  "headline": "Yoga du mardi",
+  "sub": "Cour, 19 h. Apportez un tapis. Respirez : c'est pollué, mais respirez.",
   "small": "06 39 98 40 60",
   "art": "plant",
   "palette": [
-   "#dff0d8",
-   "#1d3a1d",
-   "#a94442"
+   "#fbfaf0",
+   "#23398f",
+   "#e0525c"
   ],
-  "font": "hand"
+  "font": "bradley"
  },
  {
   "id": "f-parapluie",
   "family": "flyer",
   "kind": "service",
-  "layout": "flyer",
+  "layout": "notebook",
   "brand": "",
-  "headline": "TROUVÉ : UN PARAPLUIE",
-  "sub": "Décrivez la pluie pour le récupérer.",
-  "small": "06 39 98 43 62",
+  "headline": "Parapluie trouvé",
+  "sub": "Bleu, un peu tordu, sous les boîtes aux lettres. Décrivez la pluie du jour pour le récupérer.",
+  "small": "Mme Garnier, 1er",
   "art": "rain",
   "palette": [
-   "#f2efe6",
-   "#222222",
-   "#b00020"
+   "#fffef5",
+   "#1f3b7a",
+   "#c94b4b"
   ],
-  "font": "hand"
+  "font": "chalk"
  },
  {
   "id": "f-canape",
   "family": "flyer",
   "kind": "service",
-  "layout": "flyer",
+  "layout": "notebook",
   "brand": "",
-  "headline": "DONNE CANAPÉ",
-  "sub": "Vous venez le chercher. 5e sans ascenseur. Il pèse une tonne.",
+  "headline": "Donne canapé",
+  "sub": "Vous venez le chercher. 5e sans ascenseur. Il pèse une tonne et il a de l'histoire.",
   "small": "06 39 98 46 64",
   "art": "bed",
   "palette": [
-   "#f6e58d",
-   "#1d1d1d",
-   "#c0392b"
+   "#fdfdf6",
+   "#1b3a8c",
+   "#d1495b"
   ],
-  "font": "hand"
+  "font": "comic"
  },
  {
   "id": "f-maths",
@@ -1693,26 +1693,26 @@
   "small": "06 39 98 49 66",
   "art": "chart",
   "palette": [
-   "#d6eaf8",
-   "#17202a",
-   "#c0392b"
+   "#e8e0ff",
+   "#1a1a1a",
+   "#c2185b"
   ],
-  "font": "mono"
+  "font": "comic"
  },
  {
   "id": "f-tricot",
   "family": "flyer",
   "kind": "event",
-  "layout": "flyer",
+  "layout": "notebook",
   "brand": "",
-  "headline": "ATELIER TRICOT",
-  "sub": "Pulls pour chiens, bonnets pour guidons. Jeudi 18 h.",
+  "headline": "Atelier tricot",
+  "sub": "Pulls pour chiens, bonnets pour guidons. Jeudi, 18 h, local du rez-de-chaussée.",
   "small": "06 39 98 52 68",
   "art": "sock",
   "palette": [
-   "#fad7a0",
-   "#2e1c0e",
-   "#922b21"
+   "#fbfaf0",
+   "#23398f",
+   "#e0525c"
   ],
   "font": "hand"
  },
@@ -1720,18 +1720,18 @@
   "id": "f-petanque",
   "family": "flyer",
   "kind": "service",
-  "layout": "flyer",
+  "layout": "notebook",
   "brand": "",
-  "headline": "CHERCHE PARTENAIRE PÉTANQUE",
-  "sub": "Pastis fourni. Honneur non.",
+  "headline": "Cherche partenaire",
+  "sub": "Pétanque, mercredi, square des Tilleuls. Pastis fourni. Honneur non.",
   "small": "06 39 98 55 70",
   "art": "star",
   "palette": [
-   "#dff0d8",
-   "#1d3a1d",
-   "#a94442"
+   "#fffef5",
+   "#1f3b7a",
+   "#c94b4b"
   ],
-  "font": "hand"
+  "font": "bradley"
  },
  {
   "id": "f-chien",
@@ -1744,9 +1744,9 @@
   "small": "06 39 98 58 72",
   "art": "dog",
   "palette": [
-   "#f2efe6",
-   "#222222",
-   "#b00020"
+   "#ffffff",
+   "#111111",
+   "#0057d9"
   ],
   "font": "hand"
  },
@@ -1756,33 +1756,33 @@
   "kind": "service",
   "layout": "flyer",
   "brand": "",
-  "headline": "COURS DE PIANO",
+  "headline": "COURS DE TROMPETTE",
   "sub": "Premier cours offert. Voisins prévenus.",
   "small": "06 39 98 21 05",
-  "art": "p_piano",
+  "art": "note",
   "palette": [
-   "#f6f1e0",
-   "#1d1d1d",
-   "#c0392b"
+   "#fff3d6",
+   "#222222",
+   "#2b6cb0"
   ],
-  "font": "hand"
+  "font": "mono"
  },
  {
   "id": "f2-peintre",
   "family": "flyer",
   "kind": "service",
-  "layout": "flyer",
-  "brand": "",
-  "headline": "PEINTRE EN BÂTIMENT",
-  "sub": "Vos murs ont vu pire. Blanc cassé, nerfs solides.",
+  "layout": "menu",
+  "brand": "PIZZERIA LA MARGUERITE TRISTE",
+  "headline": "Pâte fine, humeur épaisse.",
+  "sub": "Margherita 9 € · Reine 11 € · Quatre fromages 12 € · Calzone 11 € · Tiramisu 5 €",
   "small": "06 39 98 35 18",
-  "art": "p_roller",
+  "art": "cheese",
   "palette": [
-   "#e8f4f8",
-   "#1d1d1d",
-   "#1565c0"
+   "#fff0f3",
+   "#4a1626",
+   "#087f5b"
   ],
-  "font": "hand"
+  "font": "rounded"
  },
  {
   "id": "f2-velo-adultes",
@@ -1795,28 +1795,28 @@
   "small": "06 39 98 62 47",
   "art": "bike",
   "palette": [
-   "#ffe8a3",
-   "#222222",
-   "#d62828"
+   "#f4f4f4",
+   "#111111",
+   "#d9480f"
   ],
-  "font": "hand"
+  "font": "chalk"
  },
  {
   "id": "f2-montre",
   "family": "flyer",
   "kind": "service",
-  "layout": "flyer",
-  "brand": "",
-  "headline": "MONTRES REMISES À L'HEURE",
-  "sub": "Pas à l'heure de pointe. À la bonne.",
+  "layout": "menu",
+  "brand": "BÒ BÚN DU PONT",
+  "headline": "Frais, rapide, croustillant.",
+  "sub": "Bò bún bœuf 10 € · Bò bún nems 10 € · Nems x4 5 € · Soupe pho 11 € · Thé glacé 3 €",
   "small": "01 99 00 17 24",
-  "art": "p_clock",
+  "art": "bottle",
   "palette": [
-   "#f2efe6",
-   "#222222",
-   "#b00020"
+   "#fde8d8",
+   "#3b1d12",
+   "#127a6b"
   ],
-  "font": "mono"
+  "font": "clarendon"
  },
  {
   "id": "f2-escargots",
@@ -1824,67 +1824,67 @@
   "kind": "civic",
   "layout": "flyer",
   "brand": "",
-  "headline": "ESCARGOTS À DONNER",
-  "sub": "Dix escargots, pas pressés de partir.",
+  "headline": "POISSON ROUGE À DONNER",
+  "sub": "Dix ans, un bocal, très peu de conversation.",
   "small": "06 39 98 90 03",
-  "art": "p_snail",
+  "art": "fish",
   "palette": [
-   "#d8f3dc",
-   "#1b4332",
-   "#d00000"
+   "#ffffff",
+   "#111111",
+   "#0057d9"
   ],
-  "font": "hand"
+  "font": "typewriter"
  },
  {
   "id": "f2-souris",
   "family": "flyer",
   "kind": "service",
-  "layout": "flyer",
-  "brand": "",
-  "headline": "SOURIS : ON S'EN OCCUPE",
-  "sub": "Dératisation douce. Les souris vous remercient.",
+  "layout": "menu",
+  "brand": "FALAFEL LA BOULE D'OR",
+  "headline": "Tout est rond, sauf le prix.",
+  "sub": "Sandwich falafel 6 € · Assiette mixte 10 € · Houmous 4 € · Frites 3 € · Limonade 3 €",
   "small": "01 99 00 83 66",
-  "art": "p_mouse",
+  "art": "burrito",
   "palette": [
-   "#f5f5f5",
-   "#212121",
-   "#e63946"
+   "#e6f2ff",
+   "#10304f",
+   "#e8590c"
   ],
-  "font": "hand"
+  "font": "signpainter"
  },
  {
   "id": "f2-accordeon",
   "family": "flyer",
   "kind": "product",
-  "layout": "flyer",
-  "brand": "",
-  "headline": "ACCORDÉON À VENDRE",
-  "sub": "Peu servi. Beaucoup entendu.",
+  "layout": "menu",
+  "brand": "SANDWICHERIE LE PETIT CREUX",
+  "headline": "Du pain, du jambon, du bonheur.",
+  "sub": "Jambon-beurre 5 € · Poulet-crudités 6,50 € · Formule midi 9 € · Cookie 2 € · Café 1,50 €",
   "small": "06 39 98 07 71",
-  "art": "p_accordion",
+  "art": "baguette",
   "palette": [
-   "#fff3b0",
-   "#1d1d1d",
-   "#9d0208"
+   "#e9f6ef",
+   "#17342b",
+   "#e8751a"
   ],
-  "font": "hand"
+  "font": "party"
  },
  {
   "id": "f2-echelle",
   "family": "flyer",
   "kind": "service",
-  "layout": "flyer",
-  "brand": "",
-  "headline": "ÉCHELLE À LOUER",
-  "sub": "Pour atteindre vos rêves, ou le plafond.",
+  "layout": "menu",
+  "brand": "POULET DORÉ",
+  "headline": "Il tourne, vous attendez.",
+  "sub": "Poulet entier 11 € · Demi-poulet 6 € · Pommes de terre 3 € · Salade 4 € · Tarte du jour 4 €",
   "small": "06 39 98 54 29",
-  "art": "p_ladder",
+  "art": "sun",
   "palette": [
-   "#f4a261",
-   "#1d1d1d",
-   "#264653"
+   "#f3e9ff",
+   "#2a1a4a",
+   "#e8590c"
   ],
-  "font": "hand"
+  "font": "bradley"
  },
  {
   "id": "f2-g1",
@@ -1899,7 +1899,7 @@
   "palette": [
    "#f7ff00",
    "#111111",
-   "#e63946"
+   "#6a00ff"
   ],
   "font": "black"
  },
@@ -1916,7 +1916,7 @@
   "palette": [
    "#ff6ec7",
    "#111111",
-   "#ffffff"
+   "#0033cc"
   ],
   "font": "condensed"
  },
@@ -1931,28 +1931,28 @@
   "small": "JEU 20H30 · 8 €",
   "art": "pigeon",
   "palette": [
-   "#8fd3ff",
+   "#7dff6a",
    "#111111",
-   "#0033cc"
+   "#d0005f"
   ],
-  "font": "black"
+  "font": "phosphate"
  },
  {
   "id": "f2-g4",
   "family": "flyer",
   "kind": "event",
-  "layout": "gig",
+  "layout": "ransom",
   "brand": "SQUAT LA FOURMILIÈRE",
   "headline": "FREIN À MAIN SERRÉ",
   "sub": "Punk à vélo · tournée du quartier",
   "small": "DIM 17H · 3 €",
   "art": "bike",
   "palette": [
-   "#7dff6a",
-   "#111111",
-   "#d00000"
+   "#222222",
+   "#f5f0e1",
+   "#ff4d6d"
   ],
-  "font": "condensed"
+  "font": "herculanum"
  },
  {
   "id": "f2-g5",
@@ -1960,16 +1960,16 @@
   "kind": "event",
   "layout": "gig",
   "brand": "LA LAVERIE DE NUIT",
-  "headline": "SCÈNE OUVERTE : ON SE LANCE",
-  "sub": "Inscription sur place · trois minutes max",
+  "headline": "SCÈNE OUVERTE AUX COURAGEUX",
+  "sub": "Inscription sur place · trois minutes max · le public peut partir",
   "small": "MAR 20H · GRATUIT",
   "art": "note",
   "palette": [
    "#ffb347",
    "#111111",
-   "#ffffff"
+   "#0b3d91"
   ],
-  "font": "black"
+  "font": "party"
  },
  {
   "id": "f2-g6",
@@ -1982,11 +1982,11 @@
   "small": "MER 21H · 5 €",
   "art": "p_clock",
   "palette": [
-   "#ffffff",
+   "#8fd3ff",
    "#111111",
-   "#ff2d95"
+   "#c2185b"
   ],
-  "font": "condensed"
+  "font": "din"
  },
  {
   "id": "f2-g7",
@@ -1999,11 +1999,11 @@
   "small": "SAM 23H30 · 10 €",
   "art": "star",
   "palette": [
-   "#f7ff00",
+   "#ff9ad5",
    "#111111",
-   "#6a00ff"
+   "#005f4a"
   ],
-  "font": "black"
+  "font": "clarendon"
  },
  {
   "id": "f2-g8",
@@ -2011,16 +2011,16 @@
   "kind": "event",
   "layout": "gig",
   "brand": "CAVE SAINT-CRÉPUSCULE",
-  "headline": "LES ESCARGOTS ÉLECTRIQUES",
+  "headline": "LES LENTS DÉMARRAGES",
   "sub": "Rock lent · bière rapide",
   "small": "VEN 22H · 6 €",
-  "art": "p_snail",
+  "art": "star",
   "palette": [
-   "#ff6ec7",
+   "#c6ff00",
    "#111111",
-   "#f7ff00"
+   "#7b1fa2"
   ],
-  "font": "black"
+  "font": "herculanum"
  },
  {
   "id": "f2-g9",
@@ -2033,28 +2033,28 @@
   "small": "DIM 18H · UN CROQUE",
   "art": "p_accordion",
   "palette": [
-   "#ffb347",
+   "#ff8c42",
    "#111111",
-   "#9d0208"
+   "#0b3d91"
   ],
-  "font": "condensed"
+  "font": "black"
  },
  {
   "id": "f2-g10",
   "family": "flyer",
   "kind": "event",
-  "layout": "gig",
+  "layout": "ransom",
   "brand": "LA BELLE DE TRAVERSE",
-  "headline": "MÉTRO BOULOT BOUILLIE",
+  "headline": "BOULOT BOUILLIE",
   "sub": "Cover band de nos propres soucis",
   "small": "SAM 22H · 4 €",
   "art": "mask",
   "palette": [
-   "#8fd3ff",
-   "#111111",
-   "#ff006e"
+   "#ffd6a5",
+   "#1a1a1a",
+   "#3a86ff"
   ],
-  "font": "black"
+  "font": "typewriter"
  },
  {
   "id": "f2-g11",
@@ -2067,9 +2067,9 @@
   "small": "JEU 21H · CHAPEAU",
   "art": "p_guitar",
   "palette": [
-   "#7dff6a",
+   "#5ef2ff",
    "#111111",
-   "#ffffff"
+   "#d6006f"
   ],
   "font": "condensed"
  },
@@ -2084,11 +2084,11 @@
   "small": "SAM 22H · ENTRÉE 2 €",
   "art": "shoe",
   "palette": [
-   "#ffffff",
+   "#ffee32",
    "#111111",
-   "#ff6ec7"
+   "#e4002b"
   ],
-  "font": "black"
+  "font": "phosphate"
  },
  {
   "id": "f2-g13",
@@ -2101,11 +2101,11 @@
   "small": "VEN 20H · PRIX LIBRE",
   "art": "bell",
   "palette": [
-   "#f7ff00",
+   "#ff5fa2",
    "#111111",
-   "#2d6a4f"
+   "#00e5ff"
   ],
-  "font": "condensed"
+  "font": "party"
  },
  {
   "id": "f2-g14",
@@ -2118,11 +2118,11 @@
   "small": "SAM 21H · 7 €",
   "art": "helmet",
   "palette": [
-   "#ff6ec7",
+   "#b6ff3b",
    "#111111",
-   "#7dff6a"
+   "#3a0ca3"
   ],
-  "font": "black"
+  "font": "din"
  },
  {
   "id": "f2-l1",
@@ -2135,9 +2135,9 @@
   "small": "RÉCOMPENSE : UN CAFÉ",
   "art": "p_clock",
   "palette": [
-   "#ffffff",
+   "#fff36b",
    "#111111",
-   "#d00000"
+   "#d6002f"
   ],
   "font": "black"
  },
@@ -2152,11 +2152,11 @@
   "small": "06 39 98 44 10",
   "art": "bike",
   "palette": [
-   "#fff3a0",
+   "#d9f7ff",
    "#111111",
-   "#c1121f"
+   "#d6002f"
   ],
-  "font": "black"
+  "font": "hand"
  },
  {
   "id": "f2-l3",
@@ -2169,26 +2169,26 @@
   "small": "RÉCOMPENSE : UN CROISSANT",
   "art": "key",
   "palette": [
-   "#ffe5b4",
-   "#111111",
-   "#d00000"
+   "#ffe3cf",
+   "#1a1a1a",
+   "#1b6ec2"
   ],
-  "font": "hand"
+  "font": "typewriter"
  },
  {
   "id": "f2-l4",
   "family": "flyer",
   "kind": "civic",
-  "layout": "lost",
+  "layout": "ransom",
   "brand": "LE VOISIN DU PIANO",
-  "headline": "RECHERCHÉ",
+  "headline": "ON A DES QUESTIONS",
   "sub": "Dernière écoute : 23 h, un mardi. Mérite une conversation. Amicale.",
   "small": "06 39 98 16 52",
   "art": "p_piano",
   "palette": [
-   "#ffffff",
-   "#111111",
-   "#e63946"
+   "#e8e8e8",
+   "#0f0f0f",
+   "#ff006e"
   ],
   "font": "black"
  },
@@ -2203,11 +2203,11 @@
   "small": "01 99 00 29 40",
   "art": "p_snail",
   "palette": [
-   "#d8f3dc",
-   "#111111",
-   "#d00000"
+   "#fffbe6",
+   "#1a1a1a",
+   "#087f5b"
   ],
-  "font": "hand"
+  "font": "condensed"
  },
  {
   "id": "f2-l6",
@@ -2220,11 +2220,11 @@
   "small": "06 39 98 70 85",
   "art": "sock",
   "palette": [
-   "#ffffff",
-   "#111111",
-   "#0077b6"
+   "#ffd1e6",
+   "#1a1a1a",
+   "#0a7a6e"
   ],
-  "font": "black"
+  "font": "hand"
  },
  {
   "id": "f2-l7",
@@ -2237,28 +2237,28 @@
   "small": "RÉCOMPENSE : UNE BAGUETTE",
   "art": "p_beret",
   "palette": [
-   "#ffd6a5",
+   "#e5ffd1",
    "#111111",
-   "#9d0208"
+   "#a8104a"
   ],
-  "font": "hand"
+  "font": "black"
  },
  {
   "id": "f2-l8",
   "family": "flyer",
   "kind": "civic",
-  "layout": "lost",
+  "layout": "ransom",
   "brand": "MA ROUE AVANT",
-  "headline": "VOLÉ",
+  "headline": "RENDEZ LA ROUE AVANT",
   "sub": "Il me reste la roue arrière. Elle se sent seule.",
   "small": "06 39 98 76 31",
   "art": "tire",
   "palette": [
-   "#f7ff00",
-   "#111111",
-   "#d00000"
+   "#1d3557",
+   "#f1faee",
+   "#ffb703"
   ],
-  "font": "black"
+  "font": "slab"
  },
  {
   "id": "f2-l9",
@@ -2271,11 +2271,11 @@
   "small": "06 39 98 48 02",
   "art": "dog",
   "palette": [
-   "#ffffff",
-   "#111111",
-   "#c1121f"
+   "#e8e0ff",
+   "#1a1a1a",
+   "#c2185b"
   ],
-  "font": "hand"
+  "font": "typewriter"
  },
  {
   "id": "f2-l10",
@@ -2288,9 +2288,9 @@
   "small": "RÉCOMPENSE : LE CROISSANT",
   "art": "croissant",
   "palette": [
-   "#fff1c1",
+   "#ffffff",
    "#111111",
-   "#bc6c25"
+   "#0057d9"
   ],
   "font": "hand"
  },
@@ -2305,11 +2305,11 @@
   "small": "01 99 00 61 38",
   "art": "phone",
   "palette": [
-   "#ffffff",
-   "#111111",
-   "#3a0ca3"
+   "#fff3d6",
+   "#222222",
+   "#2b6cb0"
   ],
-  "font": "black"
+  "font": "condensed"
  },
  {
   "id": "f2-l12",
@@ -2322,9 +2322,9 @@
   "small": "06 39 98 25 93",
   "art": "helmet",
   "palette": [
-   "#caf0f8",
+   "#f4f4f4",
    "#111111",
-   "#d00000"
+   "#d9480f"
   ],
   "font": "black"
  },
@@ -2339,9 +2339,9 @@
   "small": "Le conseil syndical",
   "art": "house",
   "palette": [
-   "#ffffff",
+   "#fff36b",
    "#111111",
-   "#444444"
+   "#d6002f"
   ],
   "font": "mono"
  },
@@ -2356,79 +2356,79 @@
   "small": "Samedi, 19 h",
   "art": "wine",
   "palette": [
-   "#fffbe6",
-   "#1a1a1a",
-   "#b00020"
+   "#d9f7ff",
+   "#111111",
+   "#d6002f"
   ],
-  "font": "mono"
+  "font": "typewriter"
  },
  {
   "id": "f2-n3",
   "family": "flyer",
   "kind": "civic",
-  "layout": "notice",
+  "layout": "notebook",
   "brand": "LE VOISIN DU 4e",
-  "headline": "PLACE VÉLO",
-  "sub": "Cher inconnu : le local à vélos n'est pas à vous. Mon vélo vous remercie de le lui rendre.",
+  "headline": "Cher inconnu,",
+  "sub": "Le local à vélos n'est pas à vous. Mon vélo vous remercie de le lui rendre.",
   "small": "Cordialement, le 4e",
   "art": "bike",
   "palette": [
-   "#f2f2f2",
-   "#111111",
-   "#555555"
+   "#fdfdf6",
+   "#1b3a8c",
+   "#d1495b"
   ],
-  "font": "mono"
+  "font": "chalk"
  },
  {
   "id": "f2-n4",
   "family": "flyer",
   "kind": "civic",
-  "layout": "notice",
+  "layout": "notebook",
   "brand": "LA VOISINE DU 2e",
-  "headline": "LES POUBELLES ONT UN JOUR",
-  "sub": "Elles ont aussi un tri. Le verre n'est pas du plastique. Je vous observe, affectueusement.",
+  "headline": "À qui de droit,",
+  "sub": "Les poubelles ont un jour. Elles ont aussi un tri. Le verre n'est pas du plastique. Je vous observe, affectueusement.",
   "small": "Mme Roussel, 2e gauche",
   "art": "can",
   "palette": [
-   "#fff9db",
-   "#1a1a1a",
-   "#c92a2a"
+   "#fbfaf0",
+   "#23398f",
+   "#e0525c"
   ],
-  "font": "mono"
+  "font": "hand"
  },
  {
   "id": "f2-n5",
   "family": "flyer",
   "kind": "civic",
   "layout": "notice",
-  "brand": "ÉCHANGE",
-  "headline": "APPARTEMENT À ÉCHANGER",
-  "sub": "Studio 14 m², Paris, contre maison en Bretagne. Vue sur cour. Ou sur la cour d'à côté.",
+  "brand": "TROC DE QUARTIER",
+  "headline": "CONTRE UNE PERCEUSE",
+  "sub": "Je donne un tableau (paysage, format moyen). Je cherche une perceuse (en état). Troc sérieux.",
   "small": "06 39 98 31 77",
-  "art": "house",
+  "art": "p_wrench",
   "palette": [
-   "#ffffff",
-   "#111111",
-   "#1d3557"
+   "#ffe3cf",
+   "#1a1a1a",
+   "#1b6ec2"
   ],
-  "font": "mono"
+  "font": "din"
  },
  {
   "id": "f2-n6",
   "family": "flyer",
   "kind": "civic",
-  "layout": "notice",
+  "layout": "flyer",
   "brand": "LÉA, 17 ANS",
   "headline": "BABY-SITTING",
   "sub": "Étudiante sérieuse. Contes, devoirs, sieste. Pas d'écran avant 20 h.",
   "small": "06 39 98 12 66",
   "art": "star",
   "palette": [
-   "#fff0f5",
+   "#fff3d6",
    "#222222",
-   "#d6336c"
+   "#2b6cb0"
   ],
-  "font": "mono"
+  "font": "rounded"
  },
  {
   "id": "f2-n7",
@@ -2441,11 +2441,11 @@
   "small": "01 99 00 45 73",
   "art": "bed",
   "palette": [
-   "#fdf6e3",
+   "#fffbe6",
    "#1a1a1a",
-   "#8b4513"
+   "#087f5b"
   ],
-  "font": "mono"
+  "font": "sans"
  },
  {
   "id": "f2-n8",
@@ -2458,9 +2458,9 @@
   "small": "06 39 98 83 20",
   "art": "cat",
   "palette": [
-   "#ffffff",
-   "#111111",
-   "#6a4c93"
+   "#ffd1e6",
+   "#1a1a1a",
+   "#0a7a6e"
   ],
   "font": "mono"
  },
@@ -2475,11 +2475,11 @@
   "small": "Mercredi, 17 h",
   "art": "p_wrench",
   "palette": [
-   "#f8f9fa",
+   "#e5ffd1",
    "#111111",
-   "#e8590c"
+   "#a8104a"
   ],
-  "font": "mono"
+  "font": "typewriter"
  },
  {
   "id": "f2-n10",
@@ -2492,11 +2492,11 @@
   "small": "Le comité",
   "art": "p_clock",
   "palette": [
-   "#fff3bf",
+   "#e8e0ff",
    "#1a1a1a",
-   "#495057"
+   "#c2185b"
   ],
-  "font": "mono"
+  "font": "gill"
  },
  {
   "id": "f2-n11",
@@ -2511,7 +2511,7 @@
   "palette": [
    "#ffffff",
    "#111111",
-   "#c92a2a"
+   "#0057d9"
   ],
   "font": "mono"
  },
@@ -2519,18 +2519,18 @@
   "id": "f2-n12",
   "family": "flyer",
   "kind": "civic",
-  "layout": "notice",
+  "layout": "ransom",
   "brand": "LE 5e DROITE",
-  "headline": "MUSIQUE APRÈS 22 H",
-  "sub": "Nous aimons la musique. Nous aimons aussi dormir. Entre les deux, il y a la gentillesse.",
+  "headline": "DORMIR EST UN ART",
+  "sub": "Nous aimons la musique. Nous aimons aussi dormir.",
   "small": "Merci d'avance",
   "art": "note",
   "palette": [
-   "#f1f3f5",
+   "#cfe8ff",
    "#1a1a1a",
-   "#364fc7"
+   "#ff5a1f"
   ],
-  "font": "mono"
+  "font": "condensed"
  },
  {
   "id": "f2-n13",
@@ -2543,11 +2543,11 @@
   "small": "Jeudi, 18 h",
   "art": "plant",
   "palette": [
-   "#ebfbee",
-   "#1a1a1a",
-   "#2b8a3e"
+   "#fff3d6",
+   "#222222",
+   "#2b6cb0"
   ],
-  "font": "mono"
+  "font": "din"
  },
  {
   "id": "f2-n14",
@@ -2560,10 +2560,10 @@
   "small": "06 39 98 99 14",
   "art": "key",
   "palette": [
-   "#fff9db",
-   "#1a1a1a",
-   "#7048e8"
+   "#f4f4f4",
+   "#111111",
+   "#d9480f"
   ],
-  "font": "mono"
+  "font": "typewriter"
  }
 ]

@@ -14,7 +14,7 @@
  * The crank angle comes from the ride model rather than from a cadence invented here, which is what makes
  * coasting read: stop pedalling and the legs stop while the wheels keep turning.
  */
-import { Quaternion, TransformNode, Vector3 } from '@babylonjs/core/Legacy/legacy'
+import { Material, Matrix, Node, Plane, Quaternion, TransformNode, Vector3 } from '@babylonjs/core/Legacy/legacy'
 import type { AbstractMesh, Scene } from '@babylonjs/core'
 import {
   Avatar,
@@ -91,6 +91,15 @@ export class Rider {
     await initAssets()
     const geometry = await new GeometryService().request(spec, quality)
     if (!geometry) return
+    // the eyes' middle at rest, from the head joint: where a first-person camera sits (`eyeAt`)
+    {
+      const p = geometry.eyes.positions
+      let x = 0, y = 0, z = 0
+      const n = p.length / 3
+      for (let i = 0; i < p.length; i += 3) { x += p[i]; y += p[i + 1]; z += p[i + 2] }
+      const h = geometry.rig.joints.head
+      this.eyeFromHead = new Vector3(x / n - h[0], y / n - h[1], z / n - h[2])
+    }
     const avatar = new Avatar(this.scene, spec, {
       geometry, quality, name: 'player', expressions: opts.expressions ?? true,
     })
@@ -137,6 +146,7 @@ export class Rider {
     avatar.root.setEnabled(true)
     this.avatar = avatar
     this.claimRenderingGroup()
+    this.applyHead()
     if (this.look) this.dress(this.look)
   }
 
@@ -175,6 +185,171 @@ export class Rider {
   }
 
   private look: { skin: string; hair: string; top: string; bottom: string } | null = null
+
+  /*
+   * FIRST PERSON (owner, 2026-11-27: "must show arms and bike itself, not just be body-less"). The avatar kit's
+   * cycling pose is upright, with the hands ~0.65 m straight under the eyes, so from the true eye the arms and the
+   * bike are out of any sane view — hence the viewmodel below.
+   *
+   * VIEWMODEL (owner chose it, 2026-11-27; "arms would either go out of frame or connect to the chest"): the camera
+   * sits at the true eyes, and in first person only the bike is drawn `FPV_SHIFT` further forward and the arms are
+   * re-posed to reach its grips from shoulders moved below the bottom of the frame (two-bone IK, elbows out and
+   * down), so the arms come up into the picture from out of it, hands on the bars, as when a rider looks down.
+   * The legs stay put (out of sight below); the rider's shadow shows the change. The skin the moved shoulders
+   * stretch from the chest is clipped off (`FPV_CLIP_Z`), the cut drawn two-sided so nothing reads hollow.
+   *
+   * The head is collapsed (its bone scaled to nothing: skull, hair, eyes and all go with it) rather than hidden by
+   * layer or clip plane, so it is out of every pass — the skin pre-pass and the AO depth too. Its shadow goes with it.
+   */
+  private eyeFromHead: Vector3 | null = null
+  private firstPerson = false
+  private lastRoll = 0
+  /** the camera from the eyes, in the body's frame, m: behind them (+), and above */
+  static FPV_BACK = 0
+  static FPV_UP = 0
+  /** the bike (and so the grips, and the hands on them) forward of where it really is, in first person, m */
+  static FPV_SHIFT = 0.65
+  /** the hands a little below the grips' shifted place, m: lower in the frame */
+  static FPV_HAND_DROP = 0
+  /** the shoulder joints moved forward, down and out, m (body frame): below the bottom of the frame, so the arms
+   *  come up into the picture from out of it, as a real rider's do when they look down */
+  static FPV_SH_FWD = 0.6
+  static FPV_SH_DROP = 0.56
+  static FPV_SH_OUT = 0.05
+  /** where on the hand it holds the bar: this far from the wrist towards the fingers' roots (1 = at them) */
+  static FPV_GRIP_ALONG = 0.8
+  /** how much of the forearm's new slope the wrist follows, 0–1 */
+  static FPV_WRIST_FOLLOW = 0.25
+  /** which way the elbows bend: out (this much) and down */
+  static FPV_ELBOW_OUT = 0.7
+  /** in first person the body is drawn only forward of this, m (body frame): the arms, not the skin the moved
+   *  shoulders stretch back to the chest */
+  static FPV_CLIP_Z = 0.35
+  private shoulderRest = new Map<string, Vector3>()
+  private clip = new Plane(0, 0, 0, 0)
+  private culled = new Map<Material, { cull: boolean; two: boolean }>()
+  setFirstPerson(on: boolean): void {
+    this.firstPerson = on
+    this.applyHead()
+    this.applyViewmodel()
+  }
+  /** after each `avatar.update`: the shoulders (and so the arms) and the bike moved for the viewmodel, or put back */
+  private applyViewmodel(): void {
+    const a = this.avatar
+    if (!a) return
+    const on = this.firstPerson && !this.standing
+    if (this.bike) this.bike.root.position.z = on ? Rider.FPV_SHIFT : 0
+    if (on) {
+      // this frame's placement (`update` has just moved the root): a frame stale is a quarter metre at speed
+      this.root.computeWorldMatrix(true)
+      const bw = this.body.computeWorldMatrix(true)
+      const f = Vector3.TransformNormal(Vector3.Forward(), bw).normalize()
+      const p0 = Vector3.TransformCoordinates(new Vector3(0, 0, Rider.FPV_CLIP_Z), bw)
+      // Babylon drops what is on the plane's positive side: everything behind p0
+      this.clip.normal.copyFromFloats(-f.x, -f.y, -f.z)
+      this.clip.d = Vector3.Dot(f, p0)
+    }
+    for (const m of a.getMeshes()) {
+      const mat = m.material as (Material & { twoSidedLighting?: boolean }) | null
+      if (!mat) continue
+      mat.clipPlane = on ? this.clip : null
+      // the cut sleeves, seen into, lit like their outsides: they read as solid arms, not hollow tubes
+      const was = this.culled.get(mat)
+      if (on && !was) {
+        this.culled.set(mat, { cull: mat.backFaceCulling, two: !!mat.twoSidedLighting })
+        mat.backFaceCulling = false
+        if ('twoSidedLighting' in mat) mat.twoSidedLighting = true
+      } else if (!on && was) {
+        mat.backFaceCulling = was.cull
+        if ('twoSidedLighting' in mat) mat.twoSidedLighting = was.two
+        this.culled.delete(mat)
+      }
+    }
+    const bw = this.body.getWorldMatrix()
+    const toW = (x: number, y: number, z: number) => Vector3.TransformNormal(new Vector3(x, y, z), bw)
+    for (const side of ['L', 'R']) {
+      const sh = a.nodes.get(`shoulder.${side}`)
+      const ua = a.nodes.get(`upperArm.${side}`)
+      const fa = a.nodes.get(`forearm.${side}`)
+      const hd = a.nodes.get(`hand.${side}`)
+      const chest = sh?.parent as TransformNode | null | undefined
+      if (!sh || !ua || !fa || !hd || !chest) continue
+      let rest = this.shoulderRest.get(side)
+      if (!rest) { rest = sh.position.clone(); this.shoulderRest.set(side, rest) }
+      sh.position.copyFrom(rest)
+      if (!on) continue
+      // the kit's own hand, and where the viewmodel wants it: on the shifted grip
+      const sgn = side === 'L' ? -1 : 1
+      refreshDown(hd)
+      const H0 = hd.getAbsolutePosition().clone()
+      const handW = hd.getWorldMatrix().clone()
+      const kitFore = H0.subtract(fa.getAbsolutePosition()).normalize()
+      // the palm's hold on the bar: out along the hand (towards its fingers' roots) from the wrist. It is that point,
+      // not the wrist, that is pinned to the shifted grip, so turning the hand cannot lift it off the bar
+      const kids = hd.getChildTransformNodes(true)
+      const along = new Vector3()
+      for (const k of kids) along.addInPlace(k.getAbsolutePosition())
+      if (kids.length) along.scaleInPlace(1 / kids.length).subtractInPlace(H0)
+      const gripOff = along.scale(Rider.FPV_GRIP_ALONG)
+      const G = H0.add(gripOff).addInPlace(toW(0, -Rider.FPV_HAND_DROP, Rider.FPV_SHIFT))
+      // the shoulder out of the picture
+      sh.position.addInPlace(Vector3.TransformNormal(toW(sgn * Rider.FPV_SH_OUT, -Rider.FPV_SH_DROP, Rider.FPV_SH_FWD),
+        Matrix.Invert(chest.getWorldMatrix())))
+      refreshDown(hd)
+      // two-bone IK from there to the grip, the elbow bending out and down
+      const S = ua.getAbsolutePosition().clone()
+      const E0 = fa.getAbsolutePosition().clone()
+      const la = Vector3.Distance(S, E0)
+      const lb = Vector3.Distance(E0, hd.getAbsolutePosition())
+      // the hand turned part of the way the forearm turns (all of it and the fingers point off the bar; none and the
+      // wrist bends double under the cuff), the forearm's new line taken as the shoulder's to the grip
+      const turn = new Quaternion()
+      Quaternion.FromUnitVectorsToRef(kitFore, G.subtract(S).normalize(), turn)
+      const part = Quaternion.Slerp(Quaternion.Identity(), turn, Rider.FPV_WRIST_FOLLOW)
+      const Ht = G.subtract(gripOff.applyRotationQuaternion(part))
+      const toT = Ht.subtract(S)
+      const d = Math.max(Math.abs(la - lb) + 1e-3, Math.min((la + lb) * 0.999, toT.length()))
+      const dir = toT.normalize()
+      const x = (la * la - lb * lb + d * d) / (2 * d)
+      const h = Math.sqrt(Math.max(0, la * la - x * x))
+      const pole = toW(sgn * Rider.FPV_ELBOW_OUT, -1, 0).normalize()
+      pole.subtractInPlace(dir.scale(Vector3.Dot(pole, dir))).normalize()
+      const E = S.add(dir.scale(x)).addInPlace(pole.scale(h))
+      const H = S.add(dir.scale(d))
+      aimBone(ua, S, E0, E)
+      refreshDown(hd)
+      aimBone(fa, E, hd.getAbsolutePosition(), H)
+      refreshDown(hd)
+      setWorld(hd, handW.multiply(Matrix.Translation(-H0.x, -H0.y, -H0.z))
+        .multiply(Matrix.FromQuaternionToRef(part, new Matrix())).multiply(Matrix.Translation(H.x, H.y, H.z)))
+    }
+  }
+  private applyHead(): void {
+    const head = this.avatar?.nodes.get('head')
+    if (head) head.scaling.setAll(this.firstPerson ? 1e-3 : 1)
+  }
+
+  /**
+   * Where the first-person camera goes, for a rider put at `at`/`heading`/`lean` THIS frame (the pose itself is
+   * last frame's: a 60th of a second of pedalling, where a frame of travel at speed would have put the camera
+   * metres behind). Null until the body is built.
+   */
+  eyeAt(at: { x: number; z: number }, heading: number, lean: number, groundY: number, out = new Vector3()): Vector3 | null {
+    const a = this.avatar
+    const head = a?.nodes.get('head')
+    if (!a || !head || !this.eyeFromHead) return null
+    // the head joint, into the body's own frame as of last frame (the avatar faces +z there)…
+    this.body.computeWorldMatrix(true)
+    head.computeWorldMatrix(true)
+    const local = Vector3.TransformCoordinates(head.getAbsolutePosition(), Matrix.Invert(this.body.getWorldMatrix()))
+      .addInPlace(this.eyeFromHead).addInPlaceFromFloats(0, Rider.FPV_UP, -Rider.FPV_BACK)
+    // …and back out through this frame's placement (the same as `update` will give the root and the body)
+    const roll = this.standing ? 0 : this.tumbleT >= 0 ? this.lastRoll : Math.max(-0.35, Math.min(0.35, lean))
+    const m = Matrix.RotationAxis(Vector3.Forward(), roll)
+      .multiply(Matrix.RotationYawPitchRoll(heading, 0, 0))
+      .multiply(Matrix.Translation(at.x, 0.05 + groundY, at.z))
+    return out.copyFrom(Vector3.TransformCoordinates(local, m))
+  }
 
   /**
    * Wear somebody's colours: skin, hair, top and bottoms. A recolour, not a rebuild — the kit keeps the
@@ -261,8 +436,8 @@ export class Rider {
     // a tip-over, after a collision, is the cornering lean carried all the way: the bike and the rider roll onto
     // their side about the tyres' contact with the road, stay down a moment, and get up
     const roll = this.tumbleRoll(dt)
-    this.body.rotationQuaternion = Quaternion.RotationAxis(
-      Vector3.Forward(), this.standing ? 0 : roll ?? Math.max(-0.35, Math.min(0.35, lean)))
+    this.lastRoll = this.standing ? 0 : roll ?? Math.max(-0.35, Math.min(0.35, lean))
+    this.body.rotationQuaternion = Quaternion.RotationAxis(Vector3.Forward(), this.lastRoll)
 
     // Enforced every frame, not once at build. The kit re-asserts it as materials are created — clothes and
     // hair arrive over several seconds — so setting it once left the city washed out again a moment later.
@@ -307,5 +482,32 @@ export class Rider {
     // `avatar.update`, not `animator.update`: the former drives the whole body — skinning, breathing and
     // the gait. Calling the animator alone left the rider posed and perfectly still.
     avatar.update(dt)
+    this.applyViewmodel()
   }
+}
+
+/** a node's world matrix and its ancestors', freshly, top-down (Babylon's own recompute trusts a cached parent) */
+function refreshDown(n: TransformNode): void {
+  const chain: TransformNode[] = []
+  for (let p: Node | null = n; p; p = p.parent) if (p instanceof TransformNode) chain.push(p)
+  for (let i = chain.length - 1; i >= 0; i--) chain[i].computeWorldMatrix(true)
+}
+
+/** a node given this world matrix, by its local rotation only (its joint stays where it is) */
+function setWorld(n: TransformNode, w: Matrix): void {
+  const parent = n.parent as TransformNode | null
+  const local = parent ? w.multiply(Matrix.Invert(parent.getWorldMatrix())) : w
+  const q = new Quaternion()
+  local.decompose(undefined, q, undefined)
+  if (n.rotationQuaternion) n.rotationQuaternion.copyFrom(q)
+  else n.rotationQuaternion = q
+}
+
+/** turn a bone about its joint `pivot` so the point `from` (on it or its children) goes to `to` */
+function aimBone(n: TransformNode, pivot: Vector3, from: Vector3, to: Vector3): void {
+  const q = new Quaternion()
+  Quaternion.FromUnitVectorsToRef(from.subtract(pivot).normalize(), to.subtract(pivot).normalize(), q)
+  const r = Matrix.Translation(-pivot.x, -pivot.y, -pivot.z).multiply(Matrix.FromQuaternionToRef(q, new Matrix()))
+    .multiply(Matrix.Translation(pivot.x, pivot.y, pivot.z))
+  setWorld(n, n.getWorldMatrix().multiply(r))
 }

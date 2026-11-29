@@ -1168,6 +1168,86 @@ export function kiosk(out: MeshBuilder): void {
   box(out, 0, 2.5, 0.3, 1.35, 0.06, 1.25, [0.75, 0.2, 0.18], FIXED)
 }
 
+/*
+ * ONE PARKED BICYCLE, shared by every rack, hoop row and dock (owner, 2026-11-27: "distractingly cubical"; there are a
+ * ton of them, so it stays cheap). Round tyres (BIKE_TYRE_SEG flat-faced segments, a band and both side rings, with no
+ * spokes, so the wheel reads see-through), and a frame of thin open tubes: the diamond, the stays and fork, a saddle on its post,
+ * the bars across. About 140 quads, the same as the old boxes. Built along +x (rear hub at x = 0, front at BIKE_BASE),
+ * in the plane z = 0, then stamped into `out` at (x0, z), turned `yaw` about y.
+ */
+export const BIKE_TYRE_SEG = 10
+export const BIKE_WHEEL_R = 0.33
+export const BIKE_TYRE = 0.03          // radial depth of the tyre ring
+export const BIKE_TYRE_W = 0.036       // the tyre's width across
+export const BIKE_TUBE = 0.03          // frame tube thickness
+export const BIKE_BASE = 1.05          // wheelbase
+export const BIKE_BASKET: V3 = [0.12, 0.06, 0.13]   // the front basket's half sizes
+export interface BikeLook { colour: Rgb; bars?: number; basket?: Rgb | null; step?: boolean; tyre?: Rgb }
+const BIKE_METAL: Rgb = [0.55, 0.55, 0.57]
+
+function bikeAt0(b: MeshBuilder, o: BikeLook): void {
+  const tyre = o.tyre ?? [0.08, 0.08, 0.08]
+  const c = o.colour, R = BIKE_WHEEL_R, Y = R, hw = BIKE_TYRE_W / 2, T = BIKE_TUBE
+  const uv: [number, number][] = [[0, 0], [1, 0], [1, 1], [0, 1]]
+  for (const wx of [0, BIKE_BASE]) {
+    const pt = (a: number, r: number, z: number): V3 => [wx + Math.cos(a) * r, Y + Math.sin(a) * r, z]
+    for (let k = 0; k < BIKE_TYRE_SEG; k++) {
+      const a0 = (k / BIKE_TYRE_SEG) * Math.PI * 2, a1 = ((k + 1) / BIKE_TYRE_SEG) * Math.PI * 2, am = (a0 + a1) / 2
+      b.quad([pt(a0, R, -hw), pt(a0, R, hw), pt(a1, R, hw), pt(a1, R, -hw)], [Math.cos(am), Math.sin(am), 0], uv, tyre, FIXED)
+      for (const s of [1, -1] as const) {
+        const q = [pt(a0, R, s * hw), pt(a0, R - BIKE_TYRE, s * hw), pt(a1, R - BIKE_TYRE, s * hw), pt(a1, R, s * hw)]
+        b.quad(s > 0 ? q : [q[3], q[2], q[1], q[0]], [0, 0, s], uv, tyre, FIXED)
+      }
+    }
+    strut(b, [wx, Y, -0.05], [wx, Y, 0.05], 0.025, 0.025, BIKE_METAL, FIXED, false)        // the hub
+  }
+  const bb: V3 = [0.42, 0.3, 0], seat: V3 = [0.32, 0.8, 0], headT: V3 = [0.9, 0.84, 0], headB: V3 = [0.94, 0.68, 0]
+  const tube = (a: V3, e: V3, w = T): void => strut(b, a, e, w, w, c, FIXED, false)
+  tube(bb, seat)
+  tube(headB, bb, T * 1.2)
+  if (o.step) tube([0.92, 0.6, 0], [0.5, 0.36, 0], T * 1.2)                                  // a step-through's low tube
+  else tube(seat, headT)
+  tube(headT, headB, T * 1.2)
+  for (const s of [-1, 1]) {
+    tube(bb, [0, Y, s * 0.05], T * 0.7)                                                     // chain stays
+    tube([0.33, 0.76, 0], [0, Y, s * 0.05], T * 0.7)                                        // seat stays
+    tube(headB, [BIKE_BASE, Y, s * 0.045], T * 0.8)                                         // the fork
+  }
+  strut(b, seat, [0.3, 0.9, 0], 0.022, 0.022, BIKE_METAL, FIXED, false)                     // the seat post
+  strut(b, [0.19, 0.92, 0], [0.42, 0.92, 0], 0.075, 0.04, tyre, FIXED, true)                // the saddle
+  const stem: V3 = [0.88, 0.98, 0]
+  tube(headT, stem, 0.024)
+  const ba = o.bars ?? 0, bx = Math.sin(ba) * 0.25, bz = Math.cos(ba) * 0.25
+  strut(b, [stem[0] - bx, stem[1], -bz], [stem[0] + bx, stem[1], bz], 0.024, 0.024, tyre, FIXED, false)   // the bars
+  if (o.basket) box(b, 1.1, 0.86, 0, BIKE_BASKET[0], BIKE_BASKET[1], BIKE_BASKET[2], o.basket, FIXED)
+}
+
+/** Stamp one parked bike into `out`: rear hub at (x0, 0, z), running along +x turned by `yaw` (−π/2: along +z). */
+export function parkedBike(out: MeshBuilder, x0: number, z: number, yaw: number, look: BikeLook): void {
+  const b = new MeshBuilder()
+  bikeAt0(b, look)
+  const cs = Math.cos(yaw), sn = Math.sin(yaw), base = out.positions.length / 3
+  for (let i = 0; i < b.positions.length; i += 3) {
+    const px = b.positions[i], pz = b.positions[i + 2]
+    out.positions.push(x0 + px * cs + pz * sn, b.positions[i + 1], z - px * sn + pz * cs)
+    const nx = b.normals[i], nz = b.normals[i + 2]
+    out.normals.push(nx * cs + nz * sn, b.normals[i + 1], -nx * sn + nz * cs)
+  }
+  for (const u of b.uvs) out.uvs.push(u)
+  for (const u of b.colors) out.colors.push(u)
+  for (const k of b.indices) out.indices.push(base + k)
+}
+
+/** An inverted-U hoop of round-ish steel, legs at x = xa and xb, top at y = h, in the plane z (alongZ: legs at z = xa, xb in the plane x = z). */
+export function hoop(out: MeshBuilder, xa: number, xb: number, z: number, h: number, colour: Rgb, alongZ = false): void {
+  const r = (xb - xa) / 2, cx = (xa + xb) / 2, yk = h - r * 0.8
+  const P = (u: number, y: number): V3 => alongZ ? [z, y, u] : [u, y, z]
+  const pts: V3[] = [P(xa, 0), P(xa, yk)]
+  for (let k = 1; k < 4; k++) { const a = Math.PI - (k / 4) * Math.PI; pts.push(P(cx + Math.cos(a) * r, yk + Math.sin(a) * r * 0.8)) }
+  pts.push(P(xb, yk), P(xb, 0))
+  for (let i = 0; i + 1 < pts.length; i++) strut(out, pts[i], pts[i + 1], 0.045, 0.045, colour, FIXED, false)
+}
+
 /** A bike-share station: a terminal and a row of docks along the kerb, some with a bike in. */
 /*
  * The model factories hand back the SAME function for the same arguments, so render/city.ts `placeModel` builds each
@@ -1194,11 +1274,7 @@ function bikeDocksOf(colour: Rgb): (out: MeshBuilder) => void {
     for (let i = 0; i < 7; i++) {
       const z = -2.6 + i * 0.85
       box(out, 0, 0.38, z, 0.04, 0.38, 0.07, colour, FIXED)
-      if (i % 3 !== 1) {                                                         // a docked bike, as a frame
-        box(out, 0.55, 0.55, z, 0.55, 0.03, 0.02, colour, FIXED)
-        box(out, 0.2, 0.35, z, 0.3, 0.3, 0.015, [0.1, 0.1, 0.1], FIXED)
-        box(out, 0.9, 0.35, z, 0.3, 0.3, 0.015, [0.1, 0.1, 0.1], FIXED)
-      }
+      if (i % 3 !== 1) parkedBike(out, 0.15, z, 0, { colour, step: true, basket: [0.2, 0.21, 0.22], bars: (i % 2 - 0.5) * 0.4 })
     }
   }
 }
@@ -1218,26 +1294,12 @@ export function velibStation(n: number, seed: number): (out: MeshBuilder) => voi
     box(out, 0.17, 1.2, -L / 2 - 0.9, 0.06, 0.45, 0.13, [0.86, 0.86, 0.82], FIXED)
     let h = seed >>> 0
     const r = (): number => { h = (Math.imul(h ^ (h >>> 15), 0x2c1b3c6d) + 0x9e3779b9) >>> 0; return h / 4294967296 }
-    const wheel = (x: number, z: number): void => {
-      for (let i = 0; i < 8; i++) {
-        const a0 = (i / 8) * Math.PI * 2, a1 = ((i + 1) / 8) * Math.PI * 2, R = 0.32
-        for (const f of [1, -1] as const) {
-          const pts: [number, number, number][] = [[x, 0.34, z + f * 0.02], [x + Math.cos(a0) * R, 0.34 + Math.sin(a0) * R, z + f * 0.02], [x + Math.cos(a1) * R, 0.34 + Math.sin(a1) * R, z + f * 0.02], [x, 0.34, z + f * 0.02]]
-          out.quad(f > 0 ? pts : [pts[3], pts[2], pts[1], pts[0]], [0, 0, f], [[0, 0], [1, 0], [1, 1], [0, 1]], tyre, FIXED)
-        }
-      }
-    }
     for (let i = 0; i < n; i++) {
       const z = -L / 2 + i * 0.8
       box(out, 0, 0.42, z, 0.06, 0.42, 0.09, grey, FIXED)
       if (r() < 0.33) continue
       const c: Rgb = r() < 0.35 ? [0.32, 0.62, 0.66] : [0.42, 0.68, 0.28]
-      wheel(0.32, z); wheel(1.38, z)
-      box(out, 0.85, 0.62, z, 0.5, 0.035, 0.03, c, FIXED)
-      box(out, 0.6, 0.5, z, 0.04, 0.2, 0.03, c, FIXED)
-      box(out, 0.62, 0.86, z, 0.12, 0.03, 0.06, tyre, FIXED)
-      box(out, 1.3, 0.92, z, 0.04, 0.3, 0.03, c, FIXED)
-      box(out, 1.48, 0.95, z, 0.16, 0.1, 0.17, c, FIXED)
+      parkedBike(out, 0.3, z, 0, { colour: c, step: true, basket: [0.2, 0.21, 0.22], bars: (r() - 0.5) * 0.5, tyre })
     }
   }
 }
@@ -1274,42 +1336,15 @@ function bikeParkingOf(n: number, seed: number): (out: MeshBuilder) => void {
      * its bars turned — built at the origin and stamped in, so one in a dozen can lie locked across the row's end too.
      */
     const bike = (z: number, x0: number, c: Rgb, yaw: number): void => {
-      const b = new MeshBuilder()
-      // each wheel a ring of eight tyre segments and a hub, not a slab: a square of black read as a box from the side
-      for (const wx of [0, 1.05]) {
-        for (let k = 0; k < 8; k++) {
-          const a0 = (k / 8) * Math.PI * 2, a1 = ((k + 1) / 8) * Math.PI * 2
-          strut(b, [wx + Math.cos(a0) * 0.31, 0.33 + Math.sin(a0) * 0.31, 0], [wx + Math.cos(a1) * 0.31, 0.33 + Math.sin(a1) * 0.31, 0], 0.035, 0.04, tyre, FIXED, false)
-        }
-        box(b, wx, 0.33, 0, 0.03, 0.03, 0.02, [0.55, 0.55, 0.56], FIXED)
-        for (const a of [0.4, 2.0]) strut(b, [wx + Math.cos(a) * 0.3, 0.33 + Math.sin(a) * 0.3, 0], [wx - Math.cos(a) * 0.3, 0.33 - Math.sin(a) * 0.3, 0], 0.006, 0.006, [0.6, 0.6, 0.62], FIXED, false)
-      }
-      box(b, 0.52, 0.6, 0, 0.45, 0.03, 0.025, c, FIXED)
-      box(b, 0.3, 0.48, 0, 0.035, 0.2, 0.025, c, FIXED)
-      strut(b, [0.95, 0.62, 0], [0.42, 0.33, 0], 0.04, 0.04, c, FIXED, false)              // the down tube
-      strut(b, [0.42, 0.33, 0], [0, 0.33, 0], 0.03, 0.03, c, FIXED, false)                 // the chain stay
-      box(b, 0.3, 0.84, 0, 0.11, 0.025, 0.05, tyre, FIXED)
-      box(b, 0.95, 0.9, 0, 0.03, 0.28, 0.025, c, FIXED)
       const bars = (r() - 0.5) * 0.9
-      box(b, 0.95, 1.18, 0, 0.03 + Math.abs(Math.sin(bars)) * 0.2, 0.02, 0.03 + Math.abs(Math.cos(bars)) * 0.24, tyre, FIXED)
-      if (r() < 0.25) box(b, 1.2, 0.7, 0, 0.14, 0.08, 0.13, r() < 0.5 ? [0.1, 0.1, 0.1] : [0.5, 0.38, 0.22], FIXED)   // a basket
-      const cs = Math.cos(yaw), sn = Math.sin(yaw), base = out.positions.length / 3
-      for (let i = 0; i < b.positions.length; i += 3) {
-        const px = b.positions[i], pz = b.positions[i + 2]
-        out.positions.push(x0 + px * cs + pz * sn, b.positions[i + 1], z - px * sn + pz * cs)
-        const nx = b.normals[i], nz = b.normals[i + 2]
-        out.normals.push(nx * cs + nz * sn, b.normals[i + 1], -nx * sn + nz * cs)
-      }
-      out.uvs.push(...b.uvs)
-      out.colors.push(...b.colors)
-      for (const k of b.indices) out.indices.push(base + k)
+      const basket: Rgb | null = r() < 0.25 ? (r() < 0.5 ? [0.1, 0.1, 0.1] : [0.5, 0.38, 0.22]) : null
+      parkedBike(out, x0, z, yaw, { colour: c, bars, basket, step: r() < 0.3, tyre })
     }
     const fill = 0.45 + r() * 0.55
     for (let i = 0; i < n; i++) {
       const z = -L / 2 + i * 0.9
       // the hoop: two legs and the bar across, 0.8 m tall
-      for (const x of [0.15, 0.75]) box(out, x, 0.4, z, 0.025, 0.4, 0.025, steel, FIXED)
-      box(out, 0.45, 0.8, z, 0.32, 0.025, 0.025, steel, FIXED)
+      hoop(out, 0.15, 0.75, z, 0.82, steel)
       const skew = (): number => (r() - 0.5) * 0.36
       if (r() < fill) bike(z + 0.12 + (r() - 0.5) * 0.08, -0.05 - r() * 0.25, PAINT[Math.floor(r() * PAINT.length)], skew())
       if (r() < fill * 0.8) bike(z - 0.12 + (r() - 0.5) * 0.08, 0.05 - r() * 0.2, PAINT[Math.floor(r() * PAINT.length)], skew())

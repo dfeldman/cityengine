@@ -1,7 +1,7 @@
 /**
  * Paints a set of street ads (src/city/affiches/<set>.json) into its atlas page, public/affiches/<set>.webp, cell by
  * cell where src/render/affiches-layout.ts puts them: each ad an HTML card — real type in the Mac's own faces,
- * gradients, the pictograms of tools/affiches/art.ts — laid out by one of eleven templates, photographed once by
+ * gradients, the pictograms of tools/affiches/art.ts — laid out by one of twenty templates, photographed once by
  * headless Chromium. The game only ever samples the picture.
  *
  *   npx vite-node tools/affiches/render.ts -- [paris|sf ...]        (no argument: every set)
@@ -29,9 +29,27 @@ const FONTS: Record<string, string> = {
   mono: `Menlo, 'Courier New', monospace`,
   hand: `'Marker Felt', Noteworthy, 'Chalkboard SE', cursive`,
   black: `'Arial Black', Impact, 'Helvetica Neue', sans-serif`,
+  futura: `Futura, 'Avenir Next', sans-serif`,
+  gill: `'Gill Sans', 'Gill Sans MT', sans-serif`,
+  copper: `Copperplate, 'Copperplate Gothic Light', serif`,
+  din: `'DIN Condensed', 'Avenir Next Condensed', sans-serif`,
+  rounded: `'Arial Rounded MT Bold', 'Avenir Next', sans-serif`,
+  chalk: `Chalkduster, 'Marker Felt', cursive`,
+  bradley: `'Bradley Hand', Noteworthy, cursive`,
+  phosphate: `Phosphate, Impact, sans-serif`,
+  signpainter: `SignPainter, 'SignPainter-HouseScript', 'Brush Script MT', cursive`,
+  clarendon: `Superclarendon, Rockwell, Georgia, serif`,
+  optima: `Optima, 'Gill Sans', sans-serif`,
+  comic: `'Comic Sans MS', 'Chalkboard SE', cursive`,
+  typewriter: `'American Typewriter', 'Courier New', monospace`,
+  cochin: `Cochin, Baskerville, serif`,
+  herculanum: `Herculanum, Papyrus, serif`,
+  party: `'Party LET', 'Marker Felt', cursive`,
 }
 /** the heavy face a template's headline falls back on when the entry's own is a light one */
-const WEIGHT: Record<string, number> = { sans: 900, condensed: 800, serif: 700, didone: 400, slab: 700, script: 400, mono: 700, hand: 700, black: 900 }
+const WEIGHT: Record<string, number> = { sans: 900, condensed: 800, serif: 700, didone: 400, slab: 700, script: 400, mono: 700, hand: 700, black: 900,
+  futura: 700, gill: 700, copper: 400, din: 700, rounded: 700, chalk: 400, bradley: 700, phosphate: 400, signpainter: 400, clarendon: 900, optima: 700,
+  comic: 700, typewriter: 700, cochin: 700, herculanum: 400, party: 400 }
 
 /** the set being painted (its quotation marks) */
 let LANG = 'paris'
@@ -44,6 +62,28 @@ function bx(l: number, t: number, w: number, h: number, inner: string, style = '
 }
 const art = (e: Entry, l: number, t: number, w: number, h: number, colour: string, flip = false): string =>
   bx(l, t, w, h, artSvg(e.art), `color:${colour};${flip ? 'transform:scaleX(-1);' : ''}`)
+
+
+/** a pictogram as a CSS background tile, in one colour, its cut-outs clear */
+const artTile = (key: string, colour: string): string =>
+  `url('data:image/svg+xml,${encodeURIComponent(artSvg(key).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ').replace(/currentColor/g, colour).replace(/var\(--bg\)/g, 'none')).replace(/'/g, '%27')}')`
+/** a starburst's polygon, n points, inner radius as a share of the outer */
+const burst = (n: number, inner: number): string => Array.from({ length: n * 2 }, (_, i) => {
+  const a = (i / (n * 2)) * Math.PI * 2, rr = i % 2 ? inner : 1
+  return `${(50 + Math.sin(a) * 50 * rr).toFixed(1)}% ${(50 - Math.cos(a) * 50 * rr).toFixed(1)}%`
+}).join(',')
+/** ransom-note letters: each its own scrap, face, tilt */
+function ransom(text: string, seed: number): string {
+  const faces = ['black', 'didone', 'slab', 'clarendon', 'typewriter', 'futura', 'phosphate', 'cochin']
+  const scraps = ['#fff', '#111', '#f7e463', '#e84a5f', '#9ad3f7', '#f2f0e6']
+  let i = 0
+  return text.split(/\s+/).map((word) => `<span style="display:inline-block;white-space:nowrap;margin:0 .15em">${[...word].map((ch) => {
+    i++
+    const h = hash(String(seed) + i), bg = scraps[h % scraps.length]
+    const ink = bg === '#111' ? '#fff' : bg === '#e84a5f' ? '#fff' : '#111'
+    return `<span style="display:inline-block;padding:0 .06em;margin:.02em;background:${bg};color:${ink};font-family:${FONTS[faces[(h >> 4) % faces.length]]};font-weight:${(h >> 8) % 2 ? 900 : 400};transform:rotate(${((h >> 12) % 13) - 6}deg) translateY(${((h >> 16) % 5) - 2}%)">${esc(ch)}</span>`
+  }).join('')}</span>`).join(' ')
+}
 
 function card(e: Entry): string {
   const wide = CELL[e.family].w > CELL[e.family].h
@@ -131,6 +171,111 @@ function card(e: Entry): string {
           art(e, 8, 76, 18, 14, 'var(--acc)') + bx(30, 76, 64, 14, esc(e.brand), `${H}text-align:right`, 6) +
           bx(0, 93, 100, 7, esc(e.small), 'background:var(--acc);color:var(--bg);text-align:center;font-weight:600', 2.4)
     }
+    case 'retro': { // a sunburst, a round badge with the picture, the name on a ribbon (a 1950s travel or soda poster)
+      const rays = `background:repeating-conic-gradient(from ${r % 30}deg at 50% ${wide ? 50 : 34}%, var(--acc) 0 8deg, color-mix(in srgb, var(--acc) 70%, var(--bg)) 8deg 16deg)`
+      const ribbon = 'background:var(--ink);color:var(--bg);clip-path:polygon(0 0,100% 0,96% 50%,100% 100%,0 100%,4% 50%);text-align:center;padding:0 7%;box-sizing:border-box'
+      const R = `font-family:${FONTS.clarendon};font-weight:900`
+      return wide
+        ? bx(0, 0, 100, 100, '', rays) + bx(36, 6, 28, 88, '', 'background:var(--bg);border-radius:50%;border:3px solid var(--ink)') + art(e, 40, 18, 20, 52, 'var(--ink)', flip) +
+          bx(2, 18, 33, 40, esc(e.headline), `${R};color:var(--bg);text-shadow:2px 2px 0 var(--ink);text-align:center`, 12) + bx(2, 62, 33, 26, esc(e.sub), `font-weight:700;color:var(--bg);text-align:center;text-shadow:1px 1px 0 var(--ink)`, 10) +
+          bx(66, 30, 32, 34, esc(e.brand), `${R};${ribbon}`, 14) + bx(66, 70, 32, 16, esc(e.small), 'font-weight:700;color:var(--bg);text-align:center', 7)
+        : bx(0, 0, 100, 100, '', rays) + bx(20, 9, 60, 41, '', 'background:var(--bg);border-radius:50%;border:3px solid var(--ink)') + art(e, 30, 16, 40, 27, 'var(--ink)', flip) +
+          bx(4, 53, 92, 15, esc(e.headline), `${R};${ribbon}`, 7) +
+          bx(8, 70, 84, 13, esc(e.sub), `font-weight:700;color:var(--bg);text-align:center;text-shadow:1px 1px 0 var(--ink)`, 4.2) +
+          bx(0, 86, 100, 14, esc(e.brand), `${R};background:var(--ink);color:var(--acc);text-align:center;letter-spacing:.06em`, 6)
+    }
+    case 'pattern': { // the picture as wallpaper, a label in the middle (packaging, a shop's own paper)
+      const wall = `opacity:.5;background:${artTile(e.art, e.palette[2])} 0 0/${wide ? 12 : 22}% auto, var(--bg)`
+      return bx(-5, -5, 110, 110, '', `${wall};transform:rotate(${flip ? -8 : 8}deg)`) + (wide
+        ? bx(22, 14, 56, 72, '', 'background:var(--bg);border:3px solid var(--ink);border-radius:6px;box-shadow:4px 4px 0 var(--acc)') +
+          bx(26, 18, 48, 36, esc(e.headline), `${H}text-align:center`, 20) + bx(26, 56, 48, 14, esc(e.sub), 'text-align:center;font-weight:500', 8) +
+          bx(26, 71, 48, 12, esc(e.brand), `${H}color:var(--acc);text-align:center;letter-spacing:.08em`, 8)
+        : bx(10, 26, 80, 50, '', 'background:var(--bg);border:3px solid var(--ink);border-radius:50% / 22%;box-shadow:3px 3px 0 var(--acc)') +
+          bx(16, 32, 68, 18, esc(e.brand), `${H}color:var(--acc);text-align:center`, 7) + bx(16, 50, 68, 13, esc(e.headline), `font-family:${f};text-align:center;font-weight:600`, 4.4) +
+          bx(16, 63, 68, 9, esc(e.sub), 'text-align:center;opacity:.8', 3) + bx(0, 88, 100, 12, esc(e.small), 'background:var(--ink);color:var(--bg);text-align:center;font-weight:700', 3))
+    }
+    case 'sale': { // a starburst shouting a number or a word, askew; the rest tidy beneath
+      const star = `background:var(--acc);clip-path:polygon(${burst(16, 0.78)});transform:rotate(${flip ? 8 : -8}deg);text-align:center;color:var(--bg)`
+      return wide
+        ? bx(0, 0, 100, 100, '', 'background:repeating-linear-gradient(135deg, transparent 0 14px, rgba(0,0,0,.05) 14px 28px)') +
+          bx(flip ? 66 : 2, 2, 32, 96, `<span style="${H}">${esc(e.headline)}</span>`, `${star};padding:0 17%;box-sizing:border-box`, 20) +
+          bx(flip ? 4 : 37, 12, 58, 44, esc(e.sub), `${H}`, 22) + art(e, flip ? 50 : 84, 58, 13, 34, 'var(--acc)') +
+          bx(flip ? 4 : 37, 62, 44, 28, esc(e.brand), `${H}color:var(--acc)`, 16)
+        : bx(0, 0, 100, 100, '', 'background:repeating-linear-gradient(135deg, transparent 0 10px, rgba(0,0,0,.05) 10px 20px)') +
+          bx(6, 4, 88, 60, `<span style="${H}">${esc(e.headline)}</span>`, `${star};padding:0 14%;box-sizing:border-box`, 12) +
+          bx(6, 64, 88, 13, esc(e.sub), `${H}text-align:center`, 5) + art(e, 6, 79, 16, 13, 'var(--acc)') +
+          bx(26, 79, 68, 13, esc(e.brand), `${H}color:var(--acc);text-align:right`, 5.5) + bx(6, 93, 88, 5, esc(e.small), 'opacity:.7;text-align:center', 2.2)
+    }
+    case 'comic': { // a character with something to say: the picture, a speech bubble, a halftone sky
+      const dots = 'background:radial-gradient(color-mix(in srgb, var(--acc) 60%, var(--bg)) 30%, transparent 33%) 0 0/7px 7px, var(--bg)'
+      const bubble = (l: number, t: number, w: number, h: number, tail: string): string =>
+        bx(l, t, w, h, `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M8 4 H92 Q98 4 98 12 V70 Q98 78 90 78 H${tail} Q6 78 4 70 V12 Q4 4 12 4 Z" fill="#fff" stroke="#111" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>`)
+      const say = `font-family:${FONTS.comic};font-weight:700;color:#111;text-align:center`
+      return wide
+        ? bx(0, 0, 100, 100, '', dots) + art(e, 3, 30, 22, 66, 'var(--ink)', flip) +
+          bubble(22, 4, 52, 88, '40 L22 98 L30 78') + bx(26, 10, 44, 54, esc(e.headline), say, 24) +
+          bx(76, 12, 22, 50, esc(e.sub), `font-weight:700;color:var(--ink)`, 10) + bx(76, 68, 22, 24, esc(e.brand), `${H}color:var(--acc);text-shadow:1px 1px 0 var(--ink)`, 12)
+        : bx(0, 0, 100, 100, '', dots) + bubble(4, 3, 92, 48, '46 L28 98 L34 78') + bx(10, 7, 80, 28, esc(e.headline), say, 8) +
+          art(e, 8, 50, 46, 32, 'var(--ink)', flip) + bx(56, 52, 40, 28, esc(e.sub), 'font-weight:700', 4) +
+          bx(0, 84, 100, 16, esc(e.brand), `${H}background:var(--ink);color:var(--acc);text-align:center`, 6.5)
+    }
+    case 'neon': { // a night sign: dark brick, the words and the picture in glowing tube
+      const glow = (c: string): string => `color:${c};text-shadow:0 0 2px #fff, 0 0 6px ${c}, 0 0 14px ${c}`
+      const brick = 'background:repeating-linear-gradient(0deg, rgba(255,255,255,.04) 0 1px, transparent 1px 9px), repeating-linear-gradient(90deg, rgba(255,255,255,.03) 0 1px, transparent 1px 18px), #16121c'
+      const tube = `filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 6px ${e.palette[2]})`
+      return wide
+        ? bx(0, 0, 100, 100, '', brick) + art(e, flip ? 76 : 4, 14, 20, 72, e.palette[2], flip).replace('style="', `style="${tube};`) +
+          bx(flip ? 4 : 27, 10, 68, 50, esc(e.headline), `font-family:${FONTS.signpainter};${glow(e.palette[2])};text-align:center`, 34) +
+          bx(flip ? 4 : 27, 62, 68, 14, esc(e.sub), `${glow(e.palette[0])};text-align:center;font-weight:600`, 9) +
+          bx(flip ? 4 : 27, 78, 68, 14, esc(e.brand), `font-family:${f};${glow('#fff')};text-align:center;letter-spacing:.2em`, 9)
+        : bx(0, 0, 100, 100, '', brick) + art(e, 26, 8, 48, 32, e.palette[2], flip).replace('style="', `style="${tube};`) +
+          bx(5, 42, 90, 24, esc(e.headline), `font-family:${FONTS.signpainter};${glow(e.palette[2])};text-align:center`, 12) +
+          bx(8, 67, 84, 10, esc(e.sub), `${glow(e.palette[0])};text-align:center;font-weight:600`, 4) +
+          bx(6, 80, 88, 9, esc(e.brand), `font-family:${f};${glow('#fff')};text-align:center;letter-spacing:.2em`, 4.6) +
+          bx(6, 91, 88, 6, esc(e.small), 'color:#aaa;text-align:center', 2.4)
+    }
+    case 'swiss': { // a museum's poster: big plain geometry overlapping, small grotesk on a strict grid
+      const g = r % 3
+      const shapes = g === 0 ? bx(-10, -6, 90, 62, '', 'border-radius:50%;background:color-mix(in srgb, var(--acc) 70%, white)') + bx(30, 20, 80, 54, '', 'border-radius:50%;background:var(--ink);opacity:.8')
+        : g === 1 ? [0, 1, 2, 3].map((i) => bx(8 + i * 22, 6 + i * 5, 14, 60 - i * 6, '', `background:${i % 2 ? 'var(--ink)' : 'var(--acc)'}`)).join('')
+        : bx(10, 4, 80, 64, '', 'background:var(--acc);clip-path:polygon(50% 0,100% 100%,0 100%)') + bx(30, 30, 40, 40, '', 'border-radius:50%;background:var(--bg)')
+      const grot = `font-family:${FONTS.gill};font-weight:600`
+      return wide
+        ? bx(0, 0, 52, 100, '', '') + shapes.replace(/left:(-?[\d.]+)%;top:(-?[\d.]+)%;width:([\d.]+)%;height:([\d.]+)%/g, (_m, l, t, w, h) => `left:${+l * 0.5}%;top:${+t * 1.4}%;width:${+w * 0.5}%;height:${+h * 1.4}%`) +
+          bx(56, 10, 40, 50, esc(e.headline).toLowerCase(), `${grot};line-height:1`, 22) + bx(56, 62, 40, 14, esc(e.sub), grot + ';font-weight:400', 8) +
+          bx(56, 80, 40, 12, esc(e.brand), grot + ';color:var(--acc)', 8)
+        : shapes + bx(6, 70, 60, 16, esc(e.headline).toLowerCase(), `${grot};line-height:1`, 6.5) + bx(6, 86, 60, 9, esc(e.sub), grot + ';font-weight:400', 2.8) +
+          bx(70, 70, 24, 26, esc(e.brand), `${grot};text-align:right;color:var(--acc)`, 3.4) + bx(70, 92, 24, 5, esc(e.small), 'text-align:right;font-size:8px;opacity:.7', 2)
+    }
+    case 'ransom': { // the headline cut letter by letter from magazines
+      return bx(0, 0, 100, 100, '', 'box-shadow:inset 0 0 12px rgba(0,0,0,.25)') +
+        bx(4, 4, 92, wide ? 56 : 44, `<div style="text-align:center;line-height:1.15">${ransom(e.headline.toUpperCase(), r)}</div>`, '', wide ? 15 : 9) +
+        art(e, wide ? 4 : 30, wide ? 62 : 49, wide ? 14 : 40, wide ? 34 : 22, 'var(--ink)', flip) +
+        bx(wide ? 22 : 6, wide ? 62 : 72, wide ? 74 : 88, wide ? 20 : 14, esc(e.sub), `font-family:${FONTS.typewriter};text-align:center`, wide ? 9 : 4.6) +
+        bx(wide ? 22 : 6, wide ? 84 : 87, wide ? 74 : 88, wide ? 12 : 10, esc(e.small || e.brand), `font-family:${FONTS.black};font-weight:900;text-align:center;color:var(--acc)`, wide ? 7 : 5)
+    }
+    case 'notebook': { // a page torn from a school notebook: blue rules, the red margin, ballpoint
+      const ruled = 'background:repeating-linear-gradient(180deg, transparent 0 9.2%, #9ec3e6 9.2% 10%), #fdfdf6'
+      const pen = '#1d3c8f'
+      return bx(0, 0, 100, 100, '', ruled) + bx(13, 0, 1, 100, '', 'background:#e88') +
+        [...Array(6)].map((_, i) => bx(3, 8 + i * 16, 5, 4, '', 'background:#777;border-radius:50%')).join('') +
+        bx(16, 3, 80, 18, esc(e.headline), `font-family:${FONTS.bradley};font-weight:700;color:${pen};text-decoration:underline;text-align:center`, 9) +
+        art(e, 56, 22, 36, 26, pen, flip) +
+        bx(17, 24, 40, 50, esc(e.sub), `font-family:${FONTS.bradley};color:${pen};line-height:1.25`, 6) +
+        bx(16, 78, 80, 16, esc(e.small), `font-family:${FONTS.bradley};font-weight:700;color:#b0102a;text-align:center;transform:rotate(-3deg)`, 6)
+    }
+    case 'menu': { // the takeaway's menu: the name in a band, the dishes with their prices
+      const items = (e.sub ?? '').split(/\s*·\s*/).filter(Boolean).slice(0, 6)
+      const rows = items.map((it) => {
+        const m = it.match(/^(.*?)\s+([\d,.]+\s?(?:€|\$)|\$[\d.]+)$/)
+        return `<div style="display:flex;gap:4%;white-space:nowrap"><span style="overflow:hidden">${esc(m ? m[1] : it)}</span><span style="flex:1;border-bottom:1px dotted currentColor;margin-bottom:.3em"></span><b>${esc(m ? m[2] : '')}</b></div>`
+      }).join('')
+      return bx(0, 0, 100, 22, esc(e.brand), `font-family:${FONTS.phosphate};background:var(--acc);color:var(--bg);text-align:center`, 12) +
+        bx(5, 23, 90, 10, esc(e.headline), `font-family:${FONTS.signpainter};text-align:center;color:var(--acc)`, 7) +
+        art(e, 70, 34, 26, 18, 'var(--acc)', flip) +
+        bx(6, 35, flip ? 62 : 62, 50, rows, `font-family:${FONTS.din};font-weight:700;line-height:1.3`, 5.6) +
+        bx(0, 87, 100, 13, esc(e.small), `font-family:${FONTS.black};font-weight:900;background:var(--ink);color:var(--bg);text-align:center`, 6)
+    }
     case 'gig': { // a xeroxed show bill on loud paper: the venue in a black band, the act huge and askew, the art in coarse dots
       const tilt = ((r % 7) - 3) * 1.2
       return bx(0, 0, 100, 100, '', 'box-shadow:inset 0 0 14px rgba(0,0,0,.35)') +
@@ -179,12 +324,13 @@ function page(entries: Entry[], rects: Record<AfficheFamily, AfficheRect[]>, hei
     const [bg, ink, acc] = e.layout === 'flyer' ? ['#f2f0e6', '#151515', e.palette[2]] : e.palette
     // (the card drawn over its gutter too, so the gutter is its own ground; the content keeps to the cell)
     return `<div class="card" style="left:${rc.x - GUTTER}px;top:${rc.y - GUTTER}px;padding:${GUTTER}px;--bg:${bg};--ink:${ink};--acc:${acc};background:${bg};color:${ink}">
-      <div class="in" style="width:${rc.w}px;height:${rc.h}px;font-size:${rc.h / 100}px;font-family:${FONTS[e.font] ?? FONTS.sans}">${card(e)}</div></div>`
+      <div class="in" style="--grain:${e.family === 'flyer' ? 0.55 : 0.3};width:${rc.w}px;height:${rc.h}px;font-size:${rc.h / 100}px;font-family:${FONTS[e.font] ?? FONTS.sans}">${card(e)}</div></div>`
   }).join('\n')
   return `<!doctype html><html><head><meta charset="utf-8"><style>
     html,body{margin:0;width:${PAGE_W}px;height:${height}px;background:#777;overflow:hidden}
     .card{position:absolute;overflow:hidden}
     .in{position:relative;overflow:hidden}
+    .in::after{content:'';position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;opacity:var(--grain);background:url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 .5  0 0 0 0 .45  0 0 0 0 .4  0 0 0 1.4 -.35"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>')}")}
     .b{position:absolute;display:flex;flex-direction:column;justify-content:safe center;overflow:hidden;line-height:1.05;word-break:normal;overflow-wrap:normal;hyphens:none}
     .b svg{width:100%;height:100%}
     .sm{font-size:max(7px,2.4em);opacity:.85;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:clip;flex:1}
@@ -216,8 +362,10 @@ const out = resolve('public/affiches')
 mkdirSync(out, { recursive: true })
 const browser = await chromium.launch()
 for (const set of sets.length ? sets : ['paris', 'sf']) {
-  LANG = set
-  const entries = JSON.parse(readFileSync(resolve(`src/city/affiches/${set}.json`), 'utf8')) as Entry[]
+  // (a .json path paints a trial set beside itself: AFFICHE_LANG=paris|sf picks its quotation marks)
+  const trial = set.endsWith('.json')
+  LANG = trial ? (process.env.AFFICHE_LANG ?? 'paris') : set
+  const entries = JSON.parse(readFileSync(trial ? resolve(set) : resolve(`src/city/affiches/${set}.json`), 'utf8')) as Entry[]
   const counts = Object.fromEntries(FAMILIES.map((f) => [f, entries.filter((e) => e.family === f).length])) as Record<AfficheFamily, number>
   const { rects, height } = packAffiches(counts)
   const pg = await browser.newPage({ viewport: { width: PAGE_W, height } })
@@ -226,6 +374,7 @@ for (const set of sets.length ? sets : ['paris', 'sf']) {
   await pg.evaluate(FIT)
   const png = await pg.screenshot({ type: 'png' })
   await pg.close()
+  if (trial) { await sharp(png).extract({ left: 0, top: 0, width: PAGE_W, height: Math.min(height, Number(process.env.AFFICHE_CROP ?? height)) }).png().toFile(set.replace(/\.json$/, '.png')); continue }
   await sharp(png).webp({ quality: 90 }).toFile(`${out}/${set}.webp`)
   if (process.env.AFFICHE_PREVIEW) await sharp(png).resize(Math.round(PAGE_W / 2)).png().toFile(`${out}/${set}-preview.png`)
   console.log(`${set}: ${entries.length} ads, ${JSON.stringify(counts)}, page ${PAGE_W}×${height}`)

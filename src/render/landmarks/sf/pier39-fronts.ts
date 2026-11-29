@@ -315,7 +315,7 @@ export function playersBubbaFront(out: MeshBuilder, fit: Fit): void {
  * panoramio"): an open square box of royal-blue boards on four timber legs, each board arched up in the middle with PIER
  * over a big 39 in white serif, and a golden sea lion sitting up either side of the arch; by it the navy board PLEASE
  * DON'T FEED OR HARASS OUR SEA LION FRIENDS on two posts. Faces ENE, to the viewing rail (rotateDeg 65.6); placed at the
- * sea (`deckAbove: 0`). The sea lions on the floats are TRIPO.md #6's (`seaLionFloats`), not modelled here.
+ * sea (`deckAbove: 0`). The sea lions on the floats are sea-lions.ts's (`seaLionFloats`), not modelled here.
  */
 export function seaLionSign(out: MeshBuilder, _fit: Fit): void {
   const k = kit(out, 0)

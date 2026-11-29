@@ -222,9 +222,10 @@ import { lyonStreetSteps } from './lyon-steps.ts'
 import { SCRATCH_1 } from './scratch-1.ts'
 import { SCRATCH_2 } from './scratch-2.ts'
 import { SCRATCH_3 } from './scratch-3.ts'
+import { oaklandDowntown, emeryvilleTowers, berkeleyDowntown, burlingameShore, portOfOaklandCranes } from './far-clusters.ts'
 
 export const SF_BUILDERS: Record<string, (out: MeshBuilder, fit: Fit) => void> = {
-  goldenGateBridge, goldenGateBridgeNear, sutroTower, sutroTowerNear, bayBridge, bayBridgeNear, transamericaPyramid, salesforceTower, coitTower, ferryBuilding, cityHall,
+  goldenGateBridge, goldenGateBridgeNear, sutroTower, sutroTowerNear, bayBridge, bayBridgeNear, transamericaPyramid, salesforceTower, coitTower, ferryBuilding, cityHall, oaklandDowntown, emeryvilleTowers, berkeleyDowntown, burlingameShore, portOfOaklandCranes,
   ...TOWER_PRESETS, fiveFiveFiveCalifornia, ...WHARF_CARNIVAL, ...WHARF_SHOPS, ...WHARF_LANDSIDE, ...PIER39_FRONTS, ...PIER39_STYLE, ghirardelliSign, ...PIERS, sfmoma_151_third, metreon_135_fourth, ica_345_montgomery, columbusTower_916_kearny, palaceOfFineArts_3301_lyon,
   e12_stevensonPlace_149840694, e12_argenta_940206084,
   yerbaBuenaGardens, mosconeNorth, mosconeSkybridge, mosconeSouthDeck, mosconeOpenBridge,

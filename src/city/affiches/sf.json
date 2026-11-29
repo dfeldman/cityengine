@@ -3,16 +3,16 @@
   "id": "s-brain",
   "family": "portrait",
   "kind": "product",
-  "layout": "photo",
+  "layout": "sale",
   "brand": "BRAINBUCKET",
-  "headline": "Your skull has no cloud backup.",
-  "sub": "Helmets, but make it smart.",
-  "small": "$89 · free returns, not free brains",
+  "headline": "70% OFF",
+  "sub": "Helmets for the only brain you have.",
+  "small": "$89 · was $297 · brains not included",
   "art": "helmet",
   "palette": [
-   "#ffd60a",
-   "#111111",
-   "#e63946"
+   "#ff7a2f",
+   "#0b2a8c",
+   "#ffe9c2"
   ],
   "font": "black"
  },
@@ -27,45 +27,45 @@
   "small": "$3,400/mo · broom closet sold separately",
   "art": "house",
   "palette": [
-   "#f4ead5",
-   "#1b1b1b",
-   "#d62828"
+   "#e9dfc0",
+   "#36443a",
+   "#d97b29"
   ],
-  "font": "slab"
+  "font": "clarendon"
  },
  {
   "id": "e-foghorns",
   "family": "portrait",
   "kind": "event",
-  "layout": "event",
+  "layout": "neon",
   "brand": "THE DRAFTY ROOM",
-  "headline": "The Foghorns",
+  "headline": "THE FOGHORNS",
   "sub": "Live. Loud. Slightly damp.",
   "small": "FRI 9 PM · $15",
   "art": "note",
   "palette": [
-   "#0b132b",
-   "#f8f9fa",
-   "#5bc0be"
+   "#39f3ff",
+   "#f0fbff",
+   "#ff3fa4"
   ],
-  "font": "condensed"
+  "font": "signpainter"
  },
  {
   "id": "s-gutsy",
   "family": "portrait",
   "kind": "product",
-  "layout": "photo",
+  "layout": "quote",
   "brand": "GUTSY BREW",
-  "headline": "Live cultures. Live a little.",
-  "sub": "Small-batch kombucha, probably alive.",
+  "headline": "Tastes alive. In a good way. Mostly.",
+  "sub": "- Wren, 27, a kitchen with one window",
   "small": "$9.50 · refills are a lifestyle",
   "art": "bottle",
   "palette": [
-   "#d8f3dc",
-   "#1b4332",
-   "#e63946"
+   "#d4f5e4",
+   "#0d3b36",
+   "#ff6f59"
   ],
-  "font": "sans"
+  "font": "rounded"
  },
  {
   "id": "s-starter",
@@ -78,11 +78,11 @@
   "small": "Sourdough, 14 hours, no apologies",
   "art": "bread",
   "palette": [
-   "#e9d8a6",
-   "#3d2c1e",
-   "#0a9396"
+   "#f3d9b1",
+   "#3b2a20",
+   "#c8553d"
   ],
-  "font": "serif"
+  "font": "bradley"
  },
  {
   "id": "e-pitch",
@@ -95,45 +95,45 @@
   "small": "JUL 12 — 28",
   "art": "star",
   "palette": [
-   "#3c1642",
-   "#f8edeb",
-   "#ffb703"
+   "#3a1450",
+   "#fbeaff",
+   "#ffd23f"
   ],
-  "font": "serif"
+  "font": "cochin"
  },
  {
   "id": "s-fogline",
   "family": "portrait",
   "kind": "product",
-  "layout": "type",
+  "layout": "comic",
   "brand": "FOGLINE OUTERWEAR",
-  "headline": "It's July. Obviously.",
-  "sub": "",
+  "headline": "It's July. Wear a jacket. I'm a cloud, I'd know.",
+  "sub": "Outerwear for the permanently damp.",
   "small": "Jackets from $240 · layers from $60",
   "art": "cloud",
   "palette": [
-   "#d9d9d9",
-   "#202020",
-   "#e4572e"
+   "#cfe8ff",
+   "#10244f",
+   "#ff6b3d"
   ],
-  "font": "condensed"
+  "font": "comic"
  },
  {
   "id": "s-zippy",
   "family": "portrait",
   "kind": "product",
-  "layout": "photo",
+  "layout": "sale",
   "brand": "ZIPPY",
-  "headline": "Arrive in five minutes. Arrive in a tree.",
-  "sub": "",
+  "headline": "FREE*",
+  "sub": "*first four seconds. Then a tree.",
   "small": "$0.40/min · helmets sold separately",
   "art": "scooter",
   "palette": [
-   "#005f73",
-   "#fefae0",
-   "#ee9b00"
+   "#0b4f5c",
+   "#fdf0d5",
+   "#ff8a5b"
   ],
-  "font": "black"
+  "font": "phosphate"
  },
  {
   "id": "s-muse",
@@ -142,15 +142,15 @@
   "layout": "minimal",
   "brand": "SANDWICH.AI",
   "headline": "We put AI in your sandwich.",
-  "sub": "",
+  "sub": "Join the waitlist. We have no sandwiches yet.",
   "small": "Join the waitlist",
   "art": "laptop",
   "palette": [
-   "#fafafa",
-   "#1a1a1a",
-   "#8a8a8a"
+   "#f4f1ea",
+   "#111111",
+   "#ff4d2e"
   ],
-  "font": "sans"
+  "font": "mono"
  },
  {
   "id": "e-founders",
@@ -163,11 +163,11 @@
   "small": "TUE 8 PM · 2-drink minimum",
   "art": "mask",
   "palette": [
-   "#c1121f",
-   "#fff1e6",
-   "#ffd166"
+   "#6b0f2a",
+   "#ffe9dc",
+   "#ffc857"
   ],
-  "font": "black"
+  "font": "party"
  },
  {
   "id": "s-quake",
@@ -180,9 +180,9 @@
   "small": "Plans from $19/mo",
   "art": "house",
   "palette": [
-   "#14213d",
-   "#fdf6e3",
-   "#fca311"
+   "#14275e",
+   "#f4efe0",
+   "#ffb347"
   ],
   "font": "serif"
  },
@@ -190,18 +190,18 @@
   "id": "s-love",
   "family": "portrait",
   "kind": "service",
-  "layout": "type",
+  "layout": "comic",
   "brand": "LOVE.EXE",
-  "headline": "Meet someone who also owns a standing desk.",
-  "sub": "",
+  "headline": "I said coffee. She said 'let's sync calendars.'",
+  "sub": "Meet someone who also owns a standing desk.",
   "small": "Compatibility: 94% (we made that up)",
   "art": "heart",
   "palette": [
-   "#ffc2d4",
-   "#3a0ca3",
-   "#d00000"
+   "#ffd9de",
+   "#4a1530",
+   "#1f8a8a"
   ],
-  "font": "hand"
+  "font": "comic"
  },
  {
   "id": "e-bayhill",
@@ -224,35 +224,35 @@
   "id": "s-climb",
   "family": "portrait",
   "kind": "service",
-  "layout": "photo",
+  "layout": "retro",
   "brand": "CLIMB CO.",
   "headline": "Hills are free. Climbing is $189 a month.",
   "sub": "",
   "small": "First class $0, second guess $189",
   "art": "hill",
   "palette": [
-   "#0077b6",
-   "#ffffff",
-   "#ffb703"
+   "#efc9a5",
+   "#2e2a4a",
+   "#d9534f"
   ],
-  "font": "sans"
+  "font": "gill"
  },
  {
   "id": "s-beanery",
   "family": "portrait",
   "kind": "product",
-  "layout": "type",
+  "layout": "neon",
   "brand": "BEANERY NINE",
-  "headline": "$9 coffee. Free Wi-Fi. Free judgment.",
-  "sub": "",
+  "headline": "OPEN LATE-ISH",
+  "sub": "$9 coffee. Free Wi-Fi. Free judgment.",
   "small": "Laptops welcome until 11:01",
   "art": "coffee",
   "palette": [
-   "#111111",
-   "#f5f5f5",
-   "#ffd60a"
+   "#39f3ff",
+   "#fff6e8",
+   "#ff3fa4"
   ],
-  "font": "slab"
+  "font": "signpainter"
  },
  {
   "id": "e-barista",
@@ -269,7 +269,7 @@
    "#1b1b1b",
    "#d62828"
   ],
-  "font": "didone"
+  "font": "copper"
  },
  {
   "id": "s-woof",
@@ -282,62 +282,62 @@
   "small": "",
   "art": "dog",
   "palette": [
-   "#cad2c5",
-   "#2f3e46",
-   "#bc4749"
+   "#dfe8d5",
+   "#25362b",
+   "#e0592a"
   ],
-  "font": "sans"
+  "font": "optima"
  },
  {
   "id": "s-brightline",
   "family": "portrait",
   "kind": "service",
-  "layout": "split",
+  "layout": "comic",
   "brand": "PEARLY DENTAL",
-  "headline": "Whiter than your investor deck.",
+  "headline": "Open wide. Our valuation is wider.",
   "sub": "Teeth, but disruptive.",
   "small": "New patients: 3 months, $400",
   "art": "tooth",
   "palette": [
-   "#fafafa",
-   "#1a1a1a",
-   "#8a8a8a"
+   "#dff6ff",
+   "#0b2c4a",
+   "#ff5d73"
   ],
-  "font": "condensed"
+  "font": "hand"
  },
  {
   "id": "e-sourdough",
   "family": "portrait",
   "kind": "event",
-  "layout": "event",
-  "brand": "FORT MASON HALL",
+  "layout": "retro",
+  "brand": "FOGHORN HALL",
   "headline": "Sourdough Summit",
   "sub": "Forty bakers. One starter. Zero gluten-free.",
   "small": "SAT & SUN · 10 AM",
   "art": "bread",
   "palette": [
-   "#e9d8a6",
-   "#3d2c1e",
-   "#0a9396"
+   "#f3d9b1",
+   "#3b2a20",
+   "#c8553d"
   ],
-  "font": "slab"
+  "font": "bradley"
  },
  {
   "id": "s-snooze",
   "family": "portrait",
   "kind": "product",
-  "layout": "photo",
+  "layout": "comic",
   "brand": "SNOOZE LABS",
-  "headline": "Sleep like your runway is infinite.",
-  "sub": "",
+  "headline": "I slept nine hours. Investors are asking why.",
+  "sub": "Mattresses for the well-funded.",
   "small": "Queen $1,100 · nightmares extra",
   "art": "bed",
   "palette": [
-   "#0b132b",
-   "#f8f9fa",
-   "#5bc0be"
+   "#e6dcff",
+   "#2a1a5e",
+   "#ff7a45"
   ],
-  "font": "script"
+  "font": "comic"
  },
  {
   "id": "s-oak",
@@ -350,9 +350,9 @@
   "small": "Member of several things",
   "art": "key",
   "palette": [
-   "#111111",
-   "#f5f5f5",
-   "#ffd60a"
+   "#0f4d3f",
+   "#f6ecd2",
+   "#ffb703"
   ],
   "font": "didone"
  },
@@ -360,26 +360,26 @@
   "id": "s-marine",
   "family": "portrait",
   "kind": "product",
-  "layout": "minimal",
+  "layout": "swiss",
   "brand": "OVERCAST Nº 5",
-  "headline": "The fragrance. Damp. Gray. Faintly hopeful.",
-  "sub": "",
+  "headline": "overcast nº 5",
+  "sub": "The fragrance. Damp. Gray. Faintly hopeful.",
   "small": "Eau de parfum · 1.7 oz",
   "art": "perfume",
   "palette": [
-   "#d9d9d9",
-   "#202020",
+   "#e8e6e1",
+   "#1d1d1f",
    "#e4572e"
   ],
-  "font": "serif"
+  "font": "futura"
  },
  {
   "id": "e-quit",
   "family": "portrait",
   "kind": "event",
-  "layout": "event",
+  "layout": "swiss",
   "brand": "PAGES & CO. ANNEX",
-  "headline": "An Evening With a Man Who Quit Tech",
+  "headline": "a man who quit tech",
   "sub": "He grows tomatoes now. He's fine. He's not fine.",
   "small": "THU 7 PM · FREE, NO PITCH",
   "art": "plant",
@@ -388,39 +388,39 @@
    "#1b4332",
    "#e63946"
   ],
-  "font": "hand"
+  "font": "sans"
  },
  {
   "id": "s-hire",
   "family": "portrait",
   "kind": "service",
-  "layout": "type",
+  "layout": "ransom",
   "brand": "HIREBRO",
-  "headline": "Rockstar ninja wanted. Equity: a feeling.",
-  "sub": "",
+  "headline": "ROCKSTAR NINJA WANTED",
+  "sub": "Equity: a feeling.",
   "small": "Free snacks. Free feelings.",
   "art": "star",
   "palette": [
-   "#ffd60a",
+   "#f1e9d8",
    "#111111",
    "#e63946"
   ],
-  "font": "black"
+  "font": "typewriter"
  },
  {
   "id": "s-scoop",
   "family": "portrait",
   "kind": "product",
-  "layout": "split",
+  "layout": "pattern",
   "brand": "FOGGY SCOOPS",
-  "headline": "Ice cream, because it's 54° and we gave up.",
+  "headline": "Ice cream at 54°. We've given up.",
   "sub": "Flavors: Mist, Overcast, Drizzle",
   "small": "$7 a cone, $9 a regret",
   "art": "icecream",
   "palette": [
-   "#ffc2d4",
-   "#3a0ca3",
-   "#d00000"
+   "#ff7eb3",
+   "#06404a",
+   "#fff3d6"
   ],
   "font": "script"
  },
@@ -435,28 +435,28 @@
   "small": "Valencia & 22nd",
   "art": "bike",
   "palette": [
-   "#005f73",
-   "#fefae0",
-   "#ee9b00"
+   "#0b4f5c",
+   "#fdf0d5",
+   "#ff8a5b"
   ],
-  "font": "condensed"
+  "font": "din"
  },
  {
   "id": "e-flea",
   "family": "portrait",
   "kind": "event",
-  "layout": "event",
+  "layout": "ransom",
   "brand": "POTRERO FLEA",
-  "headline": "Stoop Sale of the Century",
+  "headline": "STOOP SALE: EPIC",
   "sub": "Used standing desks, 40% off. They never worked.",
   "small": "SUN 9 AM",
   "art": "star",
   "palette": [
-   "#e9d8a6",
-   "#3d2c1e",
-   "#0a9396"
+   "#efe3c2",
+   "#14110f",
+   "#d1362b"
   ],
-  "font": "slab"
+  "font": "mono"
  },
  {
   "id": "s-fiber",
@@ -464,14 +464,14 @@
   "kind": "service",
   "layout": "type",
   "brand": "FIBERFOX",
-  "headline": "Internet so fast your landlord raises the rent.",
+  "headline": "Internet so fast, it is already disappointed.",
   "sub": "",
   "small": "Gigabit from $89",
   "art": "laptop",
   "palette": [
-   "#14213d",
-   "#fdf6e3",
-   "#fca311"
+   "#0e1b3d",
+   "#f4efe0",
+   "#ff9f1c"
   ],
   "font": "condensed"
  },
@@ -479,33 +479,33 @@
   "id": "s-realty",
   "family": "portrait",
   "kind": "service",
-  "layout": "split",
+  "layout": "hero",
   "brand": "SUNSET & CO. REALTY",
   "headline": "Own a piece of the Sunset. Fog included.",
   "sub": "3BR, 1BA, 2 dreams",
   "small": "Open Sun · bring a sweater",
   "art": "house",
   "palette": [
-   "#cad2c5",
-   "#2f3e46",
-   "#bc4749"
+   "#f5cdb6",
+   "#4a2c2a",
+   "#2f7f79"
   ],
-  "font": "serif"
+  "font": "cochin"
  },
  {
   "id": "s-ulocked",
   "family": "portrait",
   "kind": "product",
-  "layout": "photo",
+  "layout": "sale",
   "brand": "U-LOCKED",
-  "headline": "Your bike is not safe. This helps. Slightly.",
-  "sub": "",
+  "headline": "UNSAFE*",
+  "sub": "*your bike. This helps. Slightly.",
   "small": "$59 · now with extra optimism",
   "art": "lock",
   "palette": [
-   "#c1121f",
-   "#fff1e6",
-   "#ffd166"
+   "#d7263d",
+   "#fff6e5",
+   "#ffd23f"
   ],
   "font": "black"
  },
@@ -513,8 +513,8 @@
   "id": "e-ocean",
   "family": "portrait",
   "kind": "event",
-  "layout": "event",
-  "brand": "OCEAN BEACH BANDSHELL",
+  "layout": "retro",
+  "brand": "SEAWALL BANDSHELL",
   "headline": "Surf Rock for Fog People",
   "sub": "Four bands, no sun, one bonfire",
   "small": "SAT 6 PM",
@@ -524,47 +524,47 @@
    "#ffffff",
    "#ffb703"
   ],
-  "font": "condensed"
+  "font": "futura"
  },
  {
   "id": "s-shuttle",
   "family": "portrait",
   "kind": "service",
-  "layout": "type",
+  "layout": "sale",
   "brand": "COMMUTE LABS",
-  "headline": "Your shuttle has Wi-Fi and a vibe.",
-  "sub": "",
+  "headline": "YES.",
+  "sub": "Your shuttle has Wi-Fi and a vibe.",
   "small": "Free for employees. Soul extra.",
   "art": "gear",
   "palette": [
-   "#d9d9d9",
-   "#202020",
-   "#e4572e"
+   "#f4d35e",
+   "#0d3b66",
+   "#ee6c4d"
   ],
-  "font": "sans"
+  "font": "din"
  },
  {
   "id": "s2-e-comedy",
   "family": "portrait",
   "kind": "event",
-  "layout": "event",
+  "layout": "neon",
   "brand": "THE SOGGY ANCHOR",
-  "headline": "Fog Calling: Stand-Up Night",
-  "sub": "Six comics. One heckler. Zero sun.",
+  "headline": "STAND-UP NIGHT",
+  "sub": "Six comics. One heckler. Zero refunds.",
   "small": "THU 8 PM · $12",
   "art": "mask",
   "palette": [
-   "#1d1a3a",
-   "#fff4d6",
-   "#ff7a59"
+   "#ff7b2e",
+   "#fff8e0",
+   "#7cff6b"
   ],
-  "font": "condensed"
+  "font": "script"
  },
  {
   "id": "s2-e-cablerace",
   "family": "portrait",
   "kind": "event",
-  "layout": "event",
+  "layout": "retro",
   "brand": "HYDE STREET HALL",
   "headline": "Cable Car Karaoke",
   "sub": "Sing the hill. Ring the bell.",
@@ -575,7 +575,7 @@
    "#3b1f0e",
    "#c8102e"
   ],
-  "font": "slab"
+  "font": "copper"
  },
  {
   "id": "s2-e-bikeswap",
@@ -592,7 +592,7 @@
    "#0b3d2e",
    "#f4a300"
   ],
-  "font": "sans"
+  "font": "rounded"
  },
  {
   "id": "s2-e-crit",
@@ -605,9 +605,9 @@
   "small": "SAT 9 AM · $20",
   "art": "helmet",
   "palette": [
-   "#ff5a36",
-   "#fff",
-   "#111"
+   "#ff4f2b",
+   "#fff8ee",
+   "#14213d"
   ],
   "font": "black"
  },
@@ -626,16 +626,16 @@
    "#7a1f00",
    "#1b998b"
   ],
-  "font": "black"
+  "font": "slab"
  },
  {
   "id": "s2-e-gallery",
   "family": "portrait",
   "kind": "event",
-  "layout": "event",
+  "layout": "swiss",
   "brand": "THE THIN WALL GALLERY",
-  "headline": "Opening: Fog, in Oils",
-  "sub": "Wine, cheese, 40 shades of gray.",
+  "headline": "fog, in oils",
+  "sub": "Opening night. Wine, cheese, 40 shades of gray.",
   "small": "FRI 6 PM · FREE",
   "art": "star",
   "palette": [
@@ -643,7 +643,7 @@
    "#1a1a1a",
    "#c0392b"
   ],
-  "font": "didone"
+  "font": "futura"
  },
  {
   "id": "s2-e-wave",
@@ -666,15 +666,15 @@
   "id": "s2-e-skate",
   "family": "portrait",
   "kind": "event",
-  "layout": "event",
+  "layout": "ransom",
   "brand": "PIER 12 PARK",
-  "headline": "Kickflip Jam for Grown-Ups",
-  "sub": "Knee pads mandatory. Ego optional.",
+  "headline": "KICKFLIP JAM",
+  "sub": "For grown-ups. Knee pads mandatory. Ego optional.",
   "small": "SUN 1 PM · $8",
   "art": "s_skate",
   "palette": [
    "#ff9f1c",
-   "#111",
+   "#111111",
    "#2ec4b6"
   ],
   "font": "black"
@@ -694,41 +694,41 @@
    "#fdf0d5",
    "#e36414"
   ],
-  "font": "slab"
+  "font": "chalk"
  },
  {
   "id": "s2-e-robotslam",
   "family": "portrait",
   "kind": "event",
-  "layout": "event",
+  "layout": "neon",
   "brand": "THE LOOSE BOLT",
-  "headline": "Robot Poetry Slam",
+  "headline": "ROBOT POETRY SLAM",
   "sub": "Humans in the audience. For now.",
   "small": "FRI 9 PM · $14",
   "art": "s_robot",
   "palette": [
-   "#10002b",
-   "#e0aaff",
-   "#ff9e00"
+   "#7cff6b",
+   "#f2e9ff",
+   "#39f3ff"
   ],
-  "font": "mono"
+  "font": "phosphate"
  },
  {
   "id": "s2-e-night",
   "family": "portrait",
   "kind": "event",
-  "layout": "event",
+  "layout": "neon",
   "brand": "OLD STAMP ANNEX",
-  "headline": "Night Market on Wheels",
+  "headline": "NIGHT MARKET",
   "sub": "Dumplings. Lanterns. Rolling stalls.",
   "small": "FRI-SAT 6-11 PM",
   "art": "bottle",
   "palette": [
-   "#7b2cbf",
-   "#fff",
-   "#ffd60a"
+   "#ffe94a",
+   "#ffffff",
+   "#ff7b2e"
   ],
-  "font": "condensed"
+  "font": "party"
  },
  {
   "id": "s2-e-guitar",
@@ -779,7 +779,7 @@
    "#2b1b17",
    "#a8453c"
   ],
-  "font": "didone"
+  "font": "optima"
  },
  {
   "id": "s2-hero3",
@@ -796,7 +796,7 @@
    "#eaf2f8",
    "#00c2a8"
   ],
-  "font": "sans"
+  "font": "futura"
  },
  {
   "id": "s2-quote1",
@@ -804,7 +804,7 @@
   "kind": "product",
   "layout": "quote",
   "brand": "CLEATS & SON BIKES",
-  "headline": "\"I sold my car. My calves have opinions now.\"",
+  "headline": "I sold my car. My calves have opinions now.",
   "sub": "- Dana, 34, Outer Sunset",
   "small": "Tune-ups from $60",
   "art": "bike",
@@ -821,7 +821,7 @@
   "kind": "service",
   "layout": "quote",
   "brand": "FOGLIFT PHYSIO",
-  "headline": "\"My knees forgave me. The hills did not.\"",
+  "headline": "My knees forgave me. The hills did not.",
   "sub": "- Marcus, 41, Twin Peaks-ish",
   "small": "Book a bend",
   "art": "hill",
@@ -830,7 +830,7 @@
    "#12322b",
    "#e07a1f"
   ],
-  "font": "serif"
+  "font": "cochin"
  },
  {
   "id": "s2-quote3",
@@ -838,7 +838,7 @@
   "kind": "product",
   "layout": "quote",
   "brand": "EL TIGRE BURRITOS",
-  "headline": "\"I ate it in 2019. I am still full.\"",
+  "headline": "I ate it in 2019. I am still full.",
   "sub": "- Priya, 29, the Mission, mostly",
   "small": "Super size · $13",
   "art": "burrito",
@@ -847,7 +847,7 @@
    "#3b2300",
    "#c1121f"
   ],
-  "font": "serif"
+  "font": "bradley"
  },
  {
   "id": "s2-photo1",
@@ -864,30 +864,30 @@
    "#0b2545",
    "#ef233c"
   ],
-  "font": "sans"
+  "font": "rounded"
  },
  {
   "id": "s2-photo2",
   "family": "portrait",
   "kind": "product",
-  "layout": "photo",
+  "layout": "pattern",
   "brand": "PEDAL PUDDING",
   "headline": "Dessert for people who rode here.",
   "sub": "Pudding cups, 400 calories earned.",
   "small": "$6 · spoon included",
   "art": "icecream",
   "palette": [
-   "#ffc8dd",
-   "#3d0a2f",
-   "#7209b7"
+   "#ff9a3c",
+   "#0b2a8c",
+   "#fff1d6"
   ],
-  "font": "black"
+  "font": "party"
  },
  {
   "id": "s2-photo3",
   "family": "portrait",
   "kind": "product",
-  "layout": "photo",
+  "layout": "pattern",
   "brand": "AVO-KADO",
   "headline": "Toast $19. Avocado: legally mandatory.",
   "sub": "Brunch, as a service.",
@@ -898,7 +898,7 @@
    "#2a3a0a",
    "#e76f51"
   ],
-  "font": "sans"
+  "font": "optima"
  },
  {
   "id": "s2-photo4",
@@ -915,7 +915,7 @@
    "#03045e",
    "#ff6b35"
   ],
-  "font": "condensed"
+  "font": "slab"
  },
  {
   "id": "s2-type1",
@@ -938,29 +938,29 @@
   "id": "s2-type2",
   "family": "portrait",
   "kind": "service",
-  "layout": "type",
+  "layout": "retro",
   "brand": "MUNI WHO?",
   "headline": "Your bus is 11 minutes away. Forever.",
   "sub": "Ride a bike instead.",
   "small": "Free to rethink",
   "art": "bike",
   "palette": [
-   "#ffffff",
-   "#0d1b2a",
-   "#ff3c38"
+   "#f5ecd7",
+   "#12355b",
+   "#e63946"
   ],
-  "font": "black"
+  "font": "phosphate"
  },
  {
   "id": "s2-type3",
   "family": "portrait",
   "kind": "service",
   "layout": "type",
-  "brand": "FOG & SONS PLUMBING",
-  "headline": "Leaks! Floods! Damp, but legal.",
-  "sub": "Same-day. Same fog.",
+  "brand": "STAN & SONS PLUMBING",
+  "headline": "Leaks! Floods! Mild panic!",
+  "sub": "Same-day. Same Stan.",
   "small": "555-0142",
-  "art": "cloud",
+  "art": "rain",
   "palette": [
    "#e8eddf",
    "#242423",
@@ -1000,16 +1000,16 @@
    "#f4f4f4",
    "#ffd60a"
   ],
-  "font": "sans"
+  "font": "gill"
  },
  {
   "id": "s2-min3",
   "family": "portrait",
   "kind": "service",
-  "layout": "minimal",
+  "layout": "swiss",
   "brand": "HILL HOUSE REALTY",
-  "headline": "Walk-up. Literally. All 142 steps.",
-  "sub": "",
+  "headline": "walk-up. literally.",
+  "sub": "All 142 steps.",
   "small": "Open house Sun",
   "art": "s_victorian",
   "palette": [
@@ -1017,7 +1017,7 @@
    "#283618",
    "#bc6c25"
   ],
-  "font": "didone"
+  "font": "din"
  },
  {
   "id": "s2-split1",
@@ -1034,7 +1034,7 @@
    "#3d1c18",
    "#1d7874"
   ],
-  "font": "slab"
+  "font": "clarendon"
  },
  {
   "id": "s2-split2",
@@ -1051,13 +1051,13 @@
    "#0a2e0c",
    "#ff6d00"
   ],
-  "font": "sans"
+  "font": "rounded"
  },
  {
   "id": "s2-split3",
   "family": "portrait",
   "kind": "service",
-  "layout": "split",
+  "layout": "pattern",
   "brand": "SHEEPISH SELF STORAGE",
   "headline": "Your stuff, but not your problem.",
   "sub": "Climate controlled: foggy.",
@@ -1068,7 +1068,7 @@
    "#3a1f00",
    "#4361ee"
   ],
-  "font": "condensed"
+  "font": "sans"
  },
  {
   "id": "w-vibe",
@@ -1081,9 +1081,9 @@
   "small": "",
   "art": "cloud",
   "palette": [
-   "#111111",
-   "#f5f5f5",
-   "#ffd60a"
+   "#fff0b8",
+   "#2b1d4a",
+   "#ff5e5b"
   ],
   "font": "black"
  },
@@ -1098,11 +1098,11 @@
   "small": "",
   "art": "fish",
   "palette": [
-   "#0077b6",
-   "#ffffff",
-   "#ffb703"
+   "#0b4f5c",
+   "#fdf0d5",
+   "#ff8a5b"
   ],
-  "font": "condensed"
+  "font": "din"
  },
  {
   "id": "w-ted",
@@ -1119,7 +1119,7 @@
    "#111111",
    "#e63946"
   ],
-  "font": "black"
+  "font": "clarendon"
  },
  {
   "id": "w-snooze",
@@ -1127,39 +1127,39 @@
   "kind": "product",
   "layout": "minimal",
   "brand": "SNOOZE LABS",
-  "headline": "Cheaper than a month's rent. Also a bed.",
-  "sub": "",
+  "headline": "Finally, a bed with benefits.",
+  "sub": "Snooze Labs. Mattresses for the funded.",
   "small": "",
   "art": "bed",
   "palette": [
-   "#0b132b",
-   "#f8f9fa",
-   "#5bc0be"
+   "#12214a",
+   "#f5f1e6",
+   "#8ee3d8"
   ],
-  "font": "sans"
+  "font": "optima"
  },
  {
   "id": "w-burrito",
   "family": "wide",
   "kind": "product",
-  "layout": "photo",
+  "layout": "pattern",
   "brand": "EL GRANDE",
   "headline": "Burrito the size of a baby. Hug it.",
   "sub": "",
   "small": "",
   "art": "burrito",
   "palette": [
-   "#c1121f",
-   "#fff1e6",
-   "#ffd166"
+   "#ffd23f",
+   "#7a0f23",
+   "#2a9d8f"
   ],
-  "font": "slab"
+  "font": "rounded"
  },
  {
   "id": "w-psa",
   "family": "wide",
   "kind": "psa",
-  "layout": "split",
+  "layout": "type",
   "brand": "CITY RIDE PSA",
   "headline": "Hills aren't hard. Drivers are.",
   "sub": "",
@@ -1176,16 +1176,16 @@
   "id": "w-overseer",
   "family": "wide",
   "kind": "service",
-  "layout": "type",
+  "layout": "neon",
   "brand": "OVERSEER LABS",
-  "headline": "Our AI manages your AI.",
+  "headline": "OUR AI MANAGES YOUR AI",
   "sub": "",
   "small": "",
   "art": "laptop",
   "palette": [
-   "#14213d",
-   "#fdf6e3",
-   "#fca311"
+   "#7cff6b",
+   "#e8fff0",
+   "#39f3ff"
   ],
   "font": "mono"
  },
@@ -1193,120 +1193,120 @@
   "id": "w-kombu",
   "family": "wide",
   "kind": "product",
-  "layout": "photo",
+  "layout": "retro",
   "brand": "GUTSY BREW",
-  "headline": "Brewed slowly by someone who quit tech.",
+  "headline": "Brewed slowly by a tech quitter.",
   "sub": "",
   "small": "",
   "art": "bottle",
   "palette": [
-   "#cad2c5",
-   "#2f3e46",
-   "#bc4749"
+   "#e9dfc0",
+   "#36443a",
+   "#d97b29"
   ],
-  "font": "hand"
+  "font": "herculanum"
  },
  {
   "id": "w-pivot",
   "family": "wide",
   "kind": "service",
-  "layout": "type",
+  "layout": "ransom",
   "brand": "PIVOT PARTNERS",
-  "headline": "Pivot. Pivot. Pivot. We bill hourly.",
-  "sub": "",
+  "headline": "PIVOT. PIVOT. PIVOT.",
+  "sub": "We bill hourly.",
   "small": "",
   "art": "rocket",
   "palette": [
-   "#f4ead5",
-   "#1b1b1b",
-   "#d62828"
+   "#f2e8d5",
+   "#14110f",
+   "#e63946"
   ],
-  "font": "black"
+  "font": "party"
  },
  {
   "id": "w-quake",
   "family": "wide",
   "kind": "service",
-  "layout": "minimal",
+  "layout": "swiss",
   "brand": "EARTHQUAKE & SON",
-  "headline": "Earthquake insurance? Ha.",
+  "headline": "earthquake insurance? ha.",
   "sub": "",
   "small": "",
   "art": "house",
   "palette": [
-   "#fafafa",
-   "#1a1a1a",
-   "#8a8a8a"
+   "#f2f0eb",
+   "#111111",
+   "#e63946"
   ],
-  "font": "serif"
+  "font": "din"
  },
  {
   "id": "w-nook",
   "family": "wide",
   "kind": "service",
-  "layout": "split",
-  "brand": "NOOK LIVING",
-  "headline": "Studio. $3,900. Walls extra.",
-  "sub": "",
+  "layout": "sale",
+  "brand": "WOBBLE DESKS",
+  "headline": "$0 DOWN",
+  "sub": "Standing desks. Sitting payments.",
   "small": "",
-  "art": "key",
+  "art": "laptop",
   "palette": [
-   "#ffd60a",
-   "#111111",
-   "#e63946"
+   "#7ae0d2",
+   "#12214a",
+   "#ff5e5b"
   ],
-  "font": "slab"
+  "font": "black"
  },
  {
   "id": "w-drip",
   "family": "wide",
   "kind": "product",
-  "layout": "photo",
+  "layout": "comic",
   "brand": "DRIPHOUSE",
-  "headline": "Drip coffee. $7. Please sit.",
+  "headline": "It's $7. It's drip. Just sit.",
   "sub": "",
   "small": "",
   "art": "coffee",
   "palette": [
-   "#005f73",
-   "#fefae0",
-   "#ee9b00"
+   "#ffd8b8",
+   "#4a1d12",
+   "#0f7c8a"
   ],
-  "font": "sans"
+  "font": "comic"
  },
  {
   "id": "w2-photo1",
   "family": "wide",
   "kind": "product",
   "layout": "photo",
-  "brand": "EL GRANDE",
-  "headline": "Burrito: 3 lbs. Regrets: 0.",
-  "sub": "Foil-wrapped, bike-friendly.",
-  "small": "$14",
-  "art": "burrito",
+  "brand": "KELP & CO.",
+  "headline": "Kelp: what is for lunch.",
+  "sub": "Wraps for the ocean-curious.",
+  "small": "$12",
+  "art": "fish",
   "palette": [
-   "#ffe66d",
-   "#4a1000",
-   "#e63946"
+   "#0e5a64",
+   "#f4f1e6",
+   "#ffb703"
   ],
-  "font": "black"
+  "font": "gill"
  },
  {
   "id": "w2-photo2",
   "family": "wide",
   "kind": "product",
-  "layout": "photo",
+  "layout": "retro",
   "brand": "SOURDOUGH DEPT.",
   "headline": "Born in a basement. Raised on fog.",
   "sub": "Crust you can feel from the road.",
   "small": "",
   "art": "bread",
   "palette": [
-   "#f2d7b6",
-   "#3a1f0a",
-   "#8c2f1b"
+   "#f3d9b1",
+   "#3b2a20",
+   "#c8553d"
   ],
-  "font": "slab"
+  "font": "copper"
  },
  {
   "id": "w2-type1",
@@ -1319,17 +1319,17 @@
   "small": "Series Z",
   "art": "s_robot",
   "palette": [
-   "#0b132b",
-   "#f1faee",
-   "#5bc0be"
+   "#10162f",
+   "#e9f5ff",
+   "#5eead4"
   ],
-  "font": "mono"
+  "font": "typewriter"
  },
  {
   "id": "w2-type2",
   "family": "wide",
   "kind": "service",
-  "layout": "type",
+  "layout": "hero",
   "brand": "CROW & CROW LAW",
   "headline": "Hit by a scooter? Call us.",
   "sub": "Personal injury, 24/7.",
@@ -1337,18 +1337,18 @@
   "art": "scooter",
   "palette": [
    "#ffd60a",
-   "#111",
+   "#111111",
    "#d00000"
   ],
-  "font": "black"
+  "font": "clarendon"
  },
  {
   "id": "w2-min1",
   "family": "wide",
   "kind": "service",
-  "layout": "minimal",
+  "layout": "swiss",
   "brand": "MOTION OS",
-  "headline": "Synergy as a service.",
+  "headline": "synergy as a service.",
   "sub": "",
   "small": "",
   "art": "gear",
@@ -1357,24 +1357,24 @@
    "#212529",
    "#ff6b35"
   ],
-  "font": "sans"
+  "font": "din"
  },
  {
   "id": "w2-min2",
   "family": "wide",
   "kind": "service",
-  "layout": "minimal",
+  "layout": "ransom",
   "brand": "NOT-A-STARTUP",
-  "headline": "We make blockchain for toast.",
+  "headline": "BLOCKCHAIN FOR TOAST",
   "sub": "",
   "small": "",
   "art": "bread",
   "palette": [
-   "#1a1a1a",
-   "#f5f5f5",
-   "#ffb703"
+   "#f2e8d5",
+   "#14110f",
+   "#e63946"
   ],
-  "font": "condensed"
+  "font": "typewriter"
  },
  {
   "id": "w2-split1",
@@ -1397,18 +1397,18 @@
   "id": "w2-split2",
   "family": "wide",
   "kind": "product",
-  "layout": "split",
-  "brand": "FOGBANK COFFEE",
-  "headline": "Dark roast. Darker weather.",
+  "layout": "pattern",
+  "brand": "BLACKOUT COFFEE",
+  "headline": "Dark roast. Darker mornings.",
   "sub": "Roasted loudly every morning.",
   "small": "",
-  "art": "s_fogbank",
+  "art": "coffee",
   "palette": [
-   "#e5e5e5",
+   "#efe2c8",
    "#14213d",
-   "#fca311"
+   "#e76f51"
   ],
-  "font": "slab"
+  "font": "copper"
  },
  {
   "id": "w2-hero1",
@@ -1431,7 +1431,7 @@
   "id": "w2-hero2",
   "family": "wide",
   "kind": "service",
-  "layout": "hero",
+  "layout": "retro",
   "brand": "CABLE & CO",
   "headline": "Slowest commute. Best view.",
   "sub": "Rides from $9. Ding included.",
@@ -1442,15 +1442,15 @@
    "#3a0d0d",
    "#bc4749"
   ],
-  "font": "didone"
+  "font": "bradley"
  },
  {
   "id": "w2-quote1",
   "family": "wide",
   "kind": "product",
   "layout": "quote",
-  "brand": "FOGGY SCOOPS",
-  "headline": "\"It melted. In July. I cried.\"",
+  "brand": "GELATO GARAGE",
+  "headline": "Best gelato I have ever cried over.",
   "sub": "- Jess, 31, Richmond",
   "small": "",
   "art": "icecream",
@@ -1459,7 +1459,7 @@
    "#2b2d42",
    "#ef233c"
   ],
-  "font": "serif"
+  "font": "cochin"
  },
  {
   "id": "w2-quote2",
@@ -1467,7 +1467,7 @@
   "kind": "service",
   "layout": "quote",
   "brand": "SEAWALL SELF-CARE",
-  "headline": "\"My landlord loved my yoga. Then my lease.\"",
+  "headline": "I found my center. Lost my keys.",
   "sub": "- Theo, 38, Dogpatch",
   "small": "",
   "art": "heart",
@@ -1489,9 +1489,9 @@
   "small": "555-0142",
   "art": "cat",
   "palette": [
-   "#f6e58d",
+   "#fff2a8",
    "#1d1d1d",
-   "#c0392b"
+   "#d62839"
   ],
   "font": "hand"
  },
@@ -1506,11 +1506,11 @@
   "small": "555-0117",
   "art": "note",
   "palette": [
-   "#f2efe6",
-   "#222222",
-   "#b00020"
+   "#ffd6e0",
+   "#2a1a2e",
+   "#c2185b"
   ],
-  "font": "hand"
+  "font": "typewriter"
  },
  {
   "id": "fs-room",
@@ -1518,14 +1518,14 @@
   "kind": "service",
   "layout": "flyer",
   "brand": "",
-  "headline": "ROOM $1,900",
-  "sub": "It's a closet. Has a door. Door is lovely.",
+  "headline": "LEARN TO WHISTLE",
+  "sub": "Hail cabs, dogs and tiny hope. Saturdays, 10 AM.",
   "small": "555-0188",
-  "art": "house",
+  "art": "note",
   "palette": [
-   "#d6eaf8",
-   "#17202a",
-   "#c0392b"
+   "#cfeeff",
+   "#0d2a44",
+   "#e4572e"
   ],
   "font": "mono"
  },
@@ -1533,16 +1533,16 @@
   "id": "fs-bike",
   "family": "flyer",
   "kind": "service",
-  "layout": "flyer",
+  "layout": "notebook",
   "brand": "",
-  "headline": "BIKE TUNE-UPS $40",
-  "sub": "I come to you. I judge your chain.",
-  "small": "555-0163",
+  "headline": "Bike tune-ups, $40",
+  "sub": "Hi! I come to you. I judge your chain a little. Okay, a lot.",
+  "small": "- Rosa, 555-0163",
   "art": "chain",
   "palette": [
-   "#dff0d8",
-   "#1d3a1d",
-   "#a94442"
+   "#fdfbe9",
+   "#1c3a6e",
+   "#d6336c"
   ],
   "font": "hand"
  },
@@ -1550,69 +1550,69 @@
   "id": "fs-synth",
   "family": "flyer",
   "kind": "service",
-  "layout": "flyer",
+  "layout": "ransom",
   "brand": "",
-  "headline": "LEARN SYNTH",
-  "sub": "Make weird noises. Annoy neighbors professionally.",
+  "headline": "NOISE LESSONS",
+  "sub": "Learn synth. Make weird sounds. Annoy neighbors professionally.",
   "small": "555-0194",
   "art": "note",
   "palette": [
-   "#fad7a0",
-   "#2e1c0e",
-   "#922b21"
+   "#f4e7c8",
+   "#111111",
+   "#e63946"
   ],
-  "font": "hand"
+  "font": "typewriter"
  },
  {
   "id": "fs-roomie",
   "family": "flyer",
   "kind": "service",
-  "layout": "flyer",
+  "layout": "notebook",
   "brand": "",
-  "headline": "SEEKING ROOMMATE",
-  "sub": "No dairy. No lawyers. No VCs. Quiet cat OK.",
+  "headline": "Roommate wanted",
+  "sub": "Dear future roommate: no dairy, no lawyers, no VCs. Quiet cat OK. I water my plant. You water the other plant.",
   "small": "555-0129",
   "art": "house",
   "palette": [
-   "#f2efe6",
-   "#222222",
-   "#b00020"
+   "#fff9e6",
+   "#2f6b3a",
+   "#c0392b"
   ],
-  "font": "hand"
+  "font": "comic"
  },
  {
   "id": "fs-couch",
   "family": "flyer",
   "kind": "service",
-  "layout": "flyer",
+  "layout": "notebook",
   "brand": "",
   "headline": "FREE COUCH",
-  "sub": "You carry it. Four flights. It is heavy and emotional.",
-  "small": "555-0170",
+  "sub": "It is heavy. It is emotional. It is on the 4th floor, no elevator. I believe in you.",
+  "small": "- Dev, 555-0170",
   "art": "bed",
   "palette": [
-   "#f6e58d",
-   "#1d1d1d",
-   "#c0392b"
+   "#f2fbff",
+   "#7a2a8c",
+   "#e4572e"
   ],
-  "font": "hand"
+  "font": "rounded"
  },
  {
   "id": "fs-barter",
   "family": "flyer",
   "kind": "service",
-  "layout": "flyer",
-  "brand": "",
-  "headline": "BARTER",
-  "sub": "Sourdough for debugging. Pickles for a ride to Oakland.",
+  "layout": "menu",
+  "brand": "SLICE OF LIFE PIZZA",
+  "headline": "Big slices. Small talk.",
+  "sub": "Cheese slice $4 · Pepperoni slice $4.50 · Garlic knots $3 · Whole pie $22 · Soda $2",
   "small": "555-0138",
   "art": "bread",
   "palette": [
-   "#dff0d8",
-   "#1d3a1d",
-   "#a94442"
+   "#ffe9c7",
+   "#7a1212",
+   "#1f7a4d"
   ],
-  "font": "hand"
+  "font": "chalk"
  },
  {
   "id": "fs-taichi",
@@ -1621,13 +1621,13 @@
   "layout": "flyer",
   "brand": "",
   "headline": "TAI CHI IN THE PARK",
-  "sub": "7 AM. Fog included. Bring a jacket and patience.",
+  "sub": "7 AM. Slow motion. Bring a jacket and patience.",
   "small": "555-0155",
   "art": "cloud",
   "palette": [
-   "#d6eaf8",
-   "#17202a",
-   "#c0392b"
+   "#dff5e1",
+   "#143a22",
+   "#e4572e"
   ],
   "font": "hand"
  },
@@ -1635,86 +1635,86 @@
   "id": "fs-dog",
   "family": "flyer",
   "kind": "service",
-  "layout": "flyer",
-  "brand": "",
-  "headline": "DOG WALKER",
-  "sub": "Your dog will meet more people than you.",
+  "layout": "menu",
+  "brand": "HOT DOG HILL",
+  "headline": "Every dog has its hill.",
+  "sub": "Classic dog $5 · Chili dog $6.50 · Kraut dog $6 · Fries $3.50 · Lemonade $3",
   "small": "555-0176",
   "art": "dog",
   "palette": [
-   "#fad7a0",
-   "#2e1c0e",
-   "#922b21"
+   "#fff0a8",
+   "#8a1c1c",
+   "#1c6e8c"
   ],
-  "font": "hand"
+  "font": "slab"
  },
  {
   "id": "fs-scooter",
   "family": "flyer",
   "kind": "service",
-  "layout": "flyer",
+  "layout": "notebook",
   "brand": "",
-  "headline": "FOUND: SCOOTER IN TREE",
-  "sub": "Still in tree. Call if it's yours. Bring a ladder.",
+  "headline": "Scooter in tree",
+  "sub": "Found: one scooter, in the tree out front. Still in the tree. Please bring a ladder.",
   "small": "555-0111",
   "art": "scooter",
   "palette": [
-   "#f2efe6",
-   "#222222",
-   "#b00020"
+   "#fffdf2",
+   "#274b8f",
+   "#c0392b"
   ],
-  "font": "mono"
+  "font": "hand"
  },
  {
   "id": "fs-bowl",
   "family": "flyer",
   "kind": "event",
-  "layout": "flyer",
-  "brand": "",
-  "headline": "SOUND BATH",
-  "sub": "Singing bowls. $40. Sit. Think about rent.",
+  "layout": "menu",
+  "brand": "BELL & BAGEL",
+  "headline": "Ring for seconds.",
+  "sub": "Plain bagel $2.50 · Lox & schmear $9 · Egg sandwich $7 · Cream cheese tub $5 · Drip coffee $3",
   "small": "555-0182",
   "art": "bell",
   "palette": [
-   "#d6eaf8",
-   "#17202a",
-   "#c0392b"
+   "#e9f5ff",
+   "#0a2a5a",
+   "#e07a1f"
   ],
-  "font": "hand"
+  "font": "gill"
  },
  {
   "id": "fs-poem",
   "family": "flyer",
   "kind": "event",
-  "layout": "flyer",
+  "layout": "ransom",
   "brand": "",
-  "headline": "OPEN MIC: POEMS ABOUT PARKING",
-  "sub": "Wed 8 PM. Sign up early. Feelings have no meter.",
+  "headline": "POEMS ABOUT PARKING",
+  "sub": "Open mic. Wed 8 PM. Sign up early. Feelings have no meter.",
   "small": "555-0149",
   "art": "note",
   "palette": [
-   "#f6e58d",
-   "#1d1d1d",
-   "#c0392b"
+   "#f1e6c9",
+   "#111111",
+   "#2a9d8f"
   ],
-  "font": "hand"
+  "font": "party"
  },
  {
   "id": "fs-python",
   "family": "flyer",
   "kind": "service",
-  "layout": "flyer",
+  "layout": "notebook",
   "brand": "",
-  "headline": "PYTHON FOR TODDLERS",
-  "sub": "Ages 2–5. Naptime included. Future founders welcome.",
+  "headline": "Python for toddlers",
+  "sub": "Ages 2-5. Snack break at minute 4. Future founders welcome. Parents: please do not ask about equity.",
   "small": "555-0123",
   "art": "laptop",
   "palette": [
-   "#dff0d8",
-   "#1d3a1d",
-   "#a94442"
+   "#f6fff0",
+   "#1d5a3a",
+   "#d6336c"
   ],
-  "font": "hand"
+  "font": "rounded"
  },
  {
   "id": "fs-parking",
@@ -1727,11 +1727,11 @@
   "small": "555-0166",
   "art": "key",
   "palette": [
-   "#fad7a0",
-   "#2e1c0e",
-   "#922b21"
+   "#ffe0b8",
+   "#3a1a08",
+   "#c03221"
   ],
-  "font": "hand"
+  "font": "rounded"
  },
  {
   "id": "fs-stoop",
@@ -1744,11 +1744,11 @@
   "small": "555-0191",
   "art": "star",
   "palette": [
-   "#f2efe6",
-   "#222222",
-   "#b00020"
+   "#f6ead0",
+   "#2a2a2a",
+   "#d1362b"
   ],
-  "font": "hand"
+  "font": "condensed"
  },
  {
   "id": "fs2-t1",
@@ -1761,9 +1761,9 @@
   "small": "555-0101",
   "art": "star",
   "palette": [
-   "#f2efe6",
-   "#222",
-   "#b00020"
+   "#e8f5c8",
+   "#2a3a10",
+   "#e63946"
   ],
   "font": "hand"
  },
@@ -1778,45 +1778,45 @@
   "small": "555-0102",
   "art": "lock",
   "palette": [
-   "#fdf6e3",
-   "#1d1d1d",
-   "#1e6091"
+   "#e9f1ff",
+   "#12284c",
+   "#e4572e"
   ],
-  "font": "mono"
+  "font": "din"
  },
  {
   "id": "fs2-t3",
   "family": "flyer",
   "kind": "service",
-  "layout": "flyer",
-  "brand": "",
-  "headline": "FREE FOG. BRING A JAR.",
-  "sub": "Delivered fresh most mornings.",
+  "layout": "menu",
+  "brand": "STEAM TEAM DIM SUM",
+  "headline": "Fresh off the cart. The cart is a bike.",
+  "sub": "Pork buns $6 · Shrimp dumplings $7 · Sticky rice $5 · Egg tarts $4 · Jasmine tea $3",
   "small": "555-0103",
-  "art": "s_fogbank",
+  "art": "cloud",
   "palette": [
-   "#eef3f6",
-   "#1f2d3a",
-   "#3a86ff"
+   "#fde2e4",
+   "#5a0f1f",
+   "#0f766e"
   ],
-  "font": "hand"
+  "font": "cochin"
  },
  {
   "id": "fs2-t4",
   "family": "flyer",
   "kind": "service",
-  "layout": "flyer",
-  "brand": "",
-  "headline": "SOURDOUGH SITTER",
-  "sub": "I feed your starter while you are away.",
+  "layout": "menu",
+  "brand": "PHO REAL",
+  "headline": "Warm bowls. Cold city.",
+  "sub": "Beef pho $15 · Chicken pho $14 · Spring rolls $8 · Thai iced tea $5 · Extra basil $1",
   "small": "555-0104",
-  "art": "bread",
+  "art": "cloud",
   "palette": [
-   "#faf0e1",
-   "#3b2300",
-   "#c1121f"
+   "#e3f6e5",
+   "#12372a",
+   "#e4572e"
   ],
-  "font": "hand"
+  "font": "futura"
  },
  {
   "id": "fs2-t5",
@@ -1829,62 +1829,62 @@
   "small": "555-0105",
   "art": "s_skate",
   "palette": [
-   "#f6f6f6",
-   "#111",
-   "#ff6600"
+   "#ffe3f1",
+   "#3b0a2a",
+   "#0a9396"
   ],
-  "font": "mono"
+  "font": "comic"
  },
  {
   "id": "fs2-t6",
   "family": "flyer",
   "kind": "service",
-  "layout": "flyer",
+  "layout": "ransom",
   "brand": "",
-  "headline": "TAX HELP FOR FREELANCE DJs",
+  "headline": "TAX HELP FOR DJS",
   "sub": "Receipts are optional. Ours are not.",
   "small": "555-0106",
   "art": "note",
   "palette": [
    "#fff9db",
-   "#222",
-   "#6a040f"
+   "#222222",
+   "#c1121f"
   ],
-  "font": "hand"
+  "font": "black"
  },
  {
   "id": "fs2-t7",
   "family": "flyer",
-  "kind": "event",
-  "layout": "flyer",
-  "brand": "",
-  "headline": "LEARN TO ROLL A BURRITO",
-  "sub": "Saturdays. Bring your own beans.",
+  "kind": "service",
+  "layout": "menu",
+  "brand": "TACOS LOS TRES GATOS",
+  "headline": "Three cats. Zero complaints.",
+  "sub": "Super burrito $14 · Al pastor tacos $4 · Chips & salsa $4 · Horchata $3.50 · Flan $5",
   "small": "555-0107",
   "art": "burrito",
   "palette": [
-   "#f4ebd9",
-   "#2a1608",
-   "#2d6a4f"
+   "#ffe14d",
+   "#7a1f00",
+   "#1b998b"
   ],
-  "font": "hand"
+  "font": "party"
  },
  {
   "id": "fs2-t8",
   "family": "flyer",
   "kind": "service",
-  "layout": "flyer",
-  "brand": "",
-  "headline": "FRIENDLY SEAGULL MEDIATION",
-  "sub": "Your fries. Their beak. Resolved.",
+  "layout": "menu",
+  "brand": "HARBOR HOAGIES",
+  "headline": "Hold the gulls.",
+  "sub": "Italian hoagie $13 · Turkey club $12 · Meatball sub $12 · Pickle spear $1 · Root beer $3",
   "small": "555-0108",
   "art": "gull",
   "palette": [
-   "#edf6f9",
-   "#14213d",
-   "#e63946"
+   "#d7ecff",
+   "#0b2545",
+   "#ef233c"
   ],
-  "font": "mono"
+  "font": "clarendon"
  },
  {
   "id": "fs2-g1",
@@ -1926,8 +1926,8 @@
   "kind": "event",
   "layout": "gig",
   "brand": "PIER 80 ANNEX",
-  "headline": "FOG HORN ORCHESTRA",
-  "sub": "14 horns, 1 lighthouse",
+  "headline": "BRASS MOB",
+  "sub": "14 tubas, 1 parade permit",
   "small": "SUN 6PM · FREE",
   "art": "bell",
   "palette": [
@@ -1935,7 +1935,7 @@
    "#111111",
    "#0066ff"
   ],
-  "font": "black"
+  "font": "phosphate"
  },
  {
   "id": "fs2-g4",
@@ -1952,7 +1952,7 @@
    "#111111",
    "#7a0019"
   ],
-  "font": "condensed"
+  "font": "herculanum"
  },
  {
   "id": "fs2-g5",
@@ -1969,22 +1969,22 @@
    "#111111",
    "#ff3d00"
   ],
-  "font": "black"
+  "font": "party"
  },
  {
   "id": "fs2-g6",
   "family": "flyer",
   "kind": "event",
-  "layout": "gig",
+  "layout": "flyer",
   "brand": "HIGH PEAK GARAGE",
   "headline": "GARAGE SALE-ISH",
-  "sub": "Records, skates, one canoe",
+  "sub": "Records, a toaster, one canoe",
   "small": "SAT 8-2 · CASH",
   "art": "s_skate",
   "palette": [
-   "#ffffff",
-   "#111111",
-   "#e6007a"
+   "#fff1a8",
+   "#1a1a1a",
+   "#d6336c"
   ],
   "font": "hand"
  },
@@ -2020,7 +2020,7 @@
    "#1a0033",
    "#ffee00"
   ],
-  "font": "black"
+  "font": "futura"
  },
  {
   "id": "fs2-g9",
@@ -2028,16 +2028,16 @@
   "kind": "event",
   "layout": "gig",
   "brand": "WAREHOUSE 17B",
-  "headline": "DEEP FOG RAVE",
-  "sub": "Bass. Mist. Zero sunlight.",
-  "small": "SAT 11PM · $15 · 21+",
-  "art": "s_fogbank",
+  "headline": "DEEP SLEEP RAVE",
+  "sub": "Bass until 11:30. Then bed.",
+  "small": "SAT 8PM · $15 · 21+",
+  "art": "gear",
   "palette": [
    "#c8ff00",
    "#111111",
    "#ff006e"
   ],
-  "font": "condensed"
+  "font": "black"
  },
  {
   "id": "fs2-g10",
@@ -2054,7 +2054,7 @@
    "#111111",
    "#0066ff"
   ],
-  "font": "black"
+  "font": "slab"
  },
  {
   "id": "fs2-g11",
@@ -2071,24 +2071,24 @@
    "#1b3a00",
    "#ff3d00"
   ],
-  "font": "black"
+  "font": "rounded"
  },
  {
   "id": "fs2-g12",
   "family": "flyer",
   "kind": "event",
-  "layout": "gig",
+  "layout": "flyer",
   "brand": "THE LEANING BAR",
   "headline": "OPEN MIC: ANY INSTRUMENT",
   "sub": "Kazoo, cello, kettle",
   "small": "TUE 8PM · FREE",
   "art": "s_guitar",
   "palette": [
-   "#ffb347",
-   "#111111",
-   "#ffffff"
+   "#ffe8d6",
+   "#2b1a12",
+   "#1e6091"
   ],
-  "font": "hand"
+  "font": "typewriter"
  },
  {
   "id": "fs2-g13",
@@ -2118,11 +2118,11 @@
   "small": "SAT 2PM · FREE",
   "art": "s_taco",
   "palette": [
-   "#ffffff",
+   "#b6ff3b",
    "#111111",
-   "#ff3d00"
+   "#ff2e93"
   ],
-  "font": "black"
+  "font": "phosphate"
  },
  {
   "id": "fs2-l1",
@@ -2156,16 +2156,16 @@
    "#111111",
    "#e63946"
   ],
-  "font": "black"
+  "font": "condensed"
  },
  {
   "id": "fs2-l3",
   "family": "flyer",
   "kind": "service",
-  "layout": "lost",
-  "brand": "MY MOTIVATION",
-  "headline": "MISSING",
-  "sub": "Last seen Monday at 9 AM. Answers to \"do it\".",
+  "layout": "ransom",
+  "brand": "",
+  "headline": "MISSING: MOTIVATION",
+  "sub": "Last seen Monday, 9 AM. Answers to \"do it\".",
   "small": "555-0111",
   "art": "rocket",
   "palette": [
@@ -2173,7 +2173,7 @@
    "#3a0d0d",
    "#bb3e03"
   ],
-  "font": "hand"
+  "font": "typewriter"
  },
  {
   "id": "fs2-l4",
@@ -2207,15 +2207,15 @@
    "#111111",
    "#3d5a80"
   ],
-  "font": "black"
+  "font": "signpainter"
  },
  {
   "id": "fs2-l6",
   "family": "flyer",
   "kind": "service",
-  "layout": "lost",
-  "brand": "MY HOT TAKE",
-  "headline": "LOST",
+  "layout": "ransom",
+  "brand": "A Concerned Person",
+  "headline": "LOST: MY HOT TAKE",
   "sub": "Last seen in a comments section. Will not be missed.",
   "small": "REWARD: NONE",
   "art": "star",
@@ -2224,7 +2224,7 @@
    "#111111",
    "#c9184a"
   ],
-  "font": "hand"
+  "font": "party"
  },
  {
   "id": "fs2-l7",
@@ -2241,7 +2241,7 @@
    "#111111",
    "#d00000"
   ],
-  "font": "black"
+  "font": "comic"
  },
  {
   "id": "fs2-l8",
@@ -2258,7 +2258,7 @@
    "#111111",
    "#c1121f"
   ],
-  "font": "black"
+  "font": "din"
  },
  {
   "id": "fs2-l9",
@@ -2275,7 +2275,7 @@
    "#111111",
    "#1d3557"
   ],
-  "font": "hand"
+  "font": "chalk"
  },
  {
   "id": "fs2-l10",
@@ -2292,7 +2292,7 @@
    "#111111",
    "#ff6b35"
   ],
-  "font": "hand"
+  "font": "rounded"
  },
  {
   "id": "fs2-l11",
@@ -2301,7 +2301,7 @@
   "layout": "lost",
   "brand": "MY KEYS",
   "headline": "LOST",
-  "sub": "On a bike key ring. Possibly in a burrito.",
+  "sub": "On a bike key ring. Possibly in a tote bag.",
   "small": "REWARD: $20",
   "art": "key",
   "palette": [
@@ -2339,26 +2339,26 @@
   "small": "Signed, Management-ish",
   "art": "star",
   "palette": [
-   "#fdfdfd",
+   "#f7f9f4",
    "#111111",
-   "#444444"
+   "#2a6f4f"
   ],
-  "font": "mono"
+  "font": "typewriter"
  },
  {
   "id": "fs2-n2",
   "family": "flyer",
   "kind": "service",
-  "layout": "notice",
+  "layout": "flyer",
   "brand": "Landlord Mike",
   "headline": "RENT UPDATE",
   "sub": "Rent is going up. The window is staying the same. Thanks for understanding.",
   "small": "Effective Monday",
   "art": "house",
   "palette": [
-   "#fffbe6",
+   "#fff6d6",
    "#111111",
-   "#444444"
+   "#c0392b"
   ],
   "font": "mono"
  },
@@ -2373,28 +2373,28 @@
   "small": "$1,950 · 555-0121",
   "art": "bed",
   "palette": [
-   "#f3f3ef",
-   "#111111",
-   "#444444"
+   "#f3f0ff",
+   "#14102a",
+   "#6b46c1"
   ],
-  "font": "mono"
+  "font": "typewriter"
  },
  {
   "id": "fs2-n4",
   "family": "flyer",
   "kind": "service",
-  "layout": "notice",
+  "layout": "notebook",
   "brand": "Dog Walker Dee",
-  "headline": "DOG WALKING",
-  "sub": "Hills included. Your dog will return exhausted and unionized.",
-  "small": "$25/walk · 555-0122",
+  "headline": "Dog walking",
+  "sub": "Hi neighbors! Hills included. Your dog comes back tired, muddy and slightly smug. $25 a walk.",
+  "small": "Dee, 555-0122",
   "art": "dog",
   "palette": [
-   "#eef6ee",
-   "#111111",
-   "#444444"
+   "#fffdf2",
+   "#a23b72",
+   "#2a6f4f"
   ],
-  "font": "mono"
+  "font": "hand"
  },
  {
   "id": "fs2-n5",
@@ -2407,9 +2407,9 @@
   "small": "$30/hr · 555-0123",
   "art": "s_guitar",
   "palette": [
-   "#fff8e8",
-   "#111111",
-   "#444444"
+   "#fff1e0",
+   "#2b1a0a",
+   "#bb3e03"
   ],
   "font": "mono"
  },
@@ -2417,18 +2417,18 @@
   "id": "fs2-n6",
   "family": "flyer",
   "kind": "service",
-  "layout": "notice",
+  "layout": "notebook",
   "brand": "Garage Gary",
-  "headline": "BIKE REPAIR IN GARAGE",
-  "sub": "Flats, chains, feelings. Knock twice. Dog is friendly, cat is not.",
-  "small": "Open evenings",
+  "headline": "Bike repair in my garage",
+  "sub": "Flats, chains, feelings. Knock twice. The dog is friendly. The cat is not.",
+  "small": "Gary, evenings, 555-0132",
   "art": "tire",
   "palette": [
-   "#f4f4f0",
-   "#111111",
-   "#444444"
+   "#fffbea",
+   "#13294b",
+   "#c0392b"
   ],
-  "font": "mono"
+  "font": "typewriter"
  },
  {
   "id": "fs2-n7",
@@ -2441,11 +2441,11 @@
   "small": "Thu 7 PM, garage",
   "art": "s_meter",
   "palette": [
-   "#fdfdf5",
-   "#111111",
-   "#444444"
+   "#eef6ff",
+   "#0c1f3a",
+   "#1e6091"
   ],
-  "font": "mono"
+  "font": "typewriter"
  },
  {
   "id": "fs2-n8",
@@ -2458,9 +2458,9 @@
   "small": "Unit 4",
   "art": "cat",
   "palette": [
-   "#ffffff",
-   "#111111",
-   "#444444"
+   "#fff0f3",
+   "#2a0f18",
+   "#c9184a"
   ],
   "font": "mono"
  },
@@ -2468,18 +2468,18 @@
   "id": "fs2-n9",
   "family": "flyer",
   "kind": "service",
-  "layout": "notice",
+  "layout": "notebook",
   "brand": "Tutor Tom",
-  "headline": "MATH TUTORING",
-  "sub": "Fractions made scary then un-scary. Also taught: bike math (gears).",
-  "small": "$40/hr · 555-0124",
+  "headline": "Math tutoring",
+  "sub": "Fractions made scary, then un-scary. Also taught: breathing.",
+  "small": "Tom, $40/hr, 555-0124",
   "art": "gear",
   "palette": [
-   "#f7f7f2",
-   "#111111",
-   "#444444"
+   "#f2fff6",
+   "#154a3a",
+   "#e4572e"
   ],
-  "font": "mono"
+  "font": "comic"
  },
  {
   "id": "fs2-n10",
@@ -2492,11 +2492,11 @@
   "small": "Thank you",
   "art": "sock",
   "palette": [
-   "#fffef0",
-   "#111111",
-   "#444444"
+   "#f4fbe9",
+   "#1d2a0a",
+   "#4d7c0f"
   ],
-  "font": "mono"
+  "font": "typewriter"
  },
  {
   "id": "fs2-n11",
@@ -2504,14 +2504,14 @@
   "kind": "service",
   "layout": "notice",
   "brand": "Victorian Flat, Unit B",
-  "headline": "ROOM FOR RENT $$$",
-  "sub": "Sunny, if you stand on a chair at noon. Sharing a bath with a ghost.",
-  "small": "$2,400 · 555-0125",
+  "headline": "WE HAVE A PEACOCK",
+  "sub": "He is not ours. He is very loud at 6 AM. Please do not feed him. He knows.",
+  "small": "Unit B",
   "art": "s_victorian",
   "palette": [
-   "#fbfbf5",
+   "#fdf4e3",
    "#111111",
-   "#444444"
+   "#a23b72"
   ],
   "font": "mono"
  },
@@ -2526,11 +2526,11 @@
   "small": "- Pat",
   "art": "lock",
   "palette": [
-   "#f8f8f0",
+   "#f0f8ff",
    "#111111",
-   "#444444"
+   "#d00000"
   ],
-  "font": "mono"
+  "font": "typewriter"
  },
  {
   "id": "fs2-n13",
@@ -2543,9 +2543,9 @@
   "small": "Thank you",
   "art": "plant",
   "palette": [
-   "#f5fbf0",
-   "#111111",
-   "#444444"
+   "#f1fbed",
+   "#14290f",
+   "#2a9d4f"
   ],
   "font": "mono"
  },
@@ -2562,8 +2562,8 @@
   "palette": [
    "#fff9ec",
    "#111111",
-   "#444444"
+   "#bb3e03"
   ],
-  "font": "mono"
+  "font": "typewriter"
  }
 ]

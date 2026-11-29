@@ -38,6 +38,8 @@ export interface PackedEdge {
   park?: boolean
   /** on a model's own paved level (city/model-walks.ts): its heights are the level's, the ground under it a pit. Not baked: set as the tile loads */
   onModel?: boolean
+  /** a foot way across a paved square (Paris): ridden, but not painted — the square's own paving is the walk. Not baked: set as the tile loads (city/park-area.ts squareWalks) */
+  inSquare?: boolean
   name?: string
   foot: boolean
   /**
@@ -456,7 +458,7 @@ export interface CityPackage {
   /** named buildings, for their name plates and totems */
   landmarks?: PackedLandmark[]
   /** far landmarks on the horizon, in local metres (tools/cities.ts `skyline`) */
-  skyline?: { name: string; x: number; z: number; procedural: string; heightM: number; baseY?: number; bearing?: number; boost?: number; hx?: number; hz?: number }[]
+  skyline?: { name: string; x: number; z: number; procedural: string; heightM: number; baseY?: number; bearing?: number; boost?: number; hx?: number; hz?: number; hazeMax?: number }[]
   /** mapped street furniture (tools/overpass.ts `furnitureQuery`); absent on a package baked before it */
   furniture?: PackedFurniture[]
   /**

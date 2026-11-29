@@ -11,13 +11,15 @@ await page.addStyleTag({ content: 'body > *:not(canvas):not(#app) , #minimap { v
 await page.waitForTimeout(2000)
 const boats = await page.evaluate('window.__boats()') as { kind: string; x: number; z: number; heading: number }[]
 console.log(boats.map((b) => `${b.kind} ${b.x.toFixed(0)},${b.z.toFixed(0)}`).join('\n'))
+const DIST = Number(process.env.DIST ?? 60)
+const HEIGHT = Number(process.env.HEIGHT ?? 5)
 const want = process.argv[2] ? process.argv[2].split(',').map(Number) : [0, 1, 2, 3, 5]
 for (const i of want) {
   // follow it for a few seconds: aim at where it is, let the tiles come in, re-aim, shoot
   for (let k = 0; k < 6; k++) {
     const b = (await page.evaluate('window.__boats()') as typeof boats)[i]
     const side = b.heading + Math.PI * 0.62
-    await page.evaluate(`window.__viewLocal([${b.x + Math.sin(side) * 60}, 5, ${b.z + Math.cos(side) * 60}], [${b.x}, 1, ${b.z}])`)
+    await page.evaluate(`window.__viewLocal([${b.x + Math.sin(side) * DIST}, ${HEIGHT}, ${b.z + Math.cos(side) * DIST}], [${b.x}, 1, ${b.z}])`)
     await page.waitForTimeout(k === 0 ? 5000 : 700)
   }
   const b = (await page.evaluate('window.__boats()') as (typeof boats[0] & { drawn: boolean })[])[i]

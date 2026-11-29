@@ -10,7 +10,7 @@ import { isReplaced, replacedIds, packedIds, restyles, type LandmarkEntry } from
 
 /** landmark builders drawn as plain extrusions (defense3 kit `d3*`), which get the city's passage vaults */
 export const VAULT_BUILDERS = /^d3/
-import { gardenWalks, parkTile, type ParkMap } from '../city/park-area.ts'
+import { gardenWalks, squareWalks, parkTile, type ParkMap } from '../city/park-area.ts'
 import { region } from '../city/region.ts'
 
 /** an untagged building in a park, larger than a kiosk: OSM's building=yes with no height, kept to a pavilion's size */
@@ -27,7 +27,7 @@ const inside = (r: number[], x: number, z: number): boolean => {
   return o
 }
 
-export function tilePreparer(entries: LandmarkEntry[], index: Pick<CityIndex, 'origin' | 'landmarks' | 'region'>, parkMap?: ParkMap): (t: TileData) => TileData {
+export function tilePreparer(entries: LandmarkEntry[], index: Pick<CityIndex, 'origin' | 'landmarks' | 'region' | 'garden'>, parkMap?: ParkMap): (t: TileData) => TileData {
   /*
    * OPEN COUNTRY IS DECIDED HERE, once per tile, before anything reads a way's width (city/park-area.ts).
    * One place rather than a test inside every consumer: the road surface, the kerb, the centre line, the
@@ -50,13 +50,20 @@ export function tilePreparer(entries: LandmarkEntry[], index: Pick<CityIndex, 'o
   // an entry naming an outline the bake replaced with its own parts takes those parts too (`isReplaced`,
   // BUGS.md #100): without it the parts stayed in the massing and a plain box stood in the landmark's place
 
+  // the traced gardens' gravel rings, with their boxes, for the walks through them (city/park-area.ts gardenWalks)
+  const planRings = (index.garden?.flats ?? []).filter((f) => f.kind === 'gravel').map((f) => {
+    let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity
+    for (let i = 0; i < f.ring.length; i += 2) { x0 = Math.min(x0, f.ring[i]); x1 = Math.max(x1, f.ring[i]); z0 = Math.min(z0, f.ring[i + 1]); z1 = Math.max(z1, f.ring[i + 1]) }
+    return { ring: f.ring, x0, x1, z0, z1 }
+  })
   const allKinds = new Map<number, string>((index.landmarks ?? []).map((l) => [l.id, l.kind]))
   return (t0) => {
     parkMap?.add(t0.key, t0.areas, t0.buildings.length)
     const [ktx, ktz] = t0.key.split(',').map(Number)
     const parked = parkTile(t0, parkStyle, { x0: ktx * TILE, z0: ktz * TILE, x1: (ktx + 1) * TILE, z1: (ktz + 1) * TILE })
     // (and a Paris square, however small: its walks are a garden's raked gravel, where a footway elsewhere is a pavement)
-    const t = index.region === 'paris' ? gardenWalks(parked, parkStyle, { x0: ktx * TILE, z0: ktz * TILE, x1: (ktx + 1) * TILE, z1: (ktz + 1) * TILE }) : parked
+    const t0w = index.region === 'paris' ? gardenWalks(parked, parkStyle, { x0: ktx * TILE, z0: ktz * TILE, x1: (ktx + 1) * TILE, z1: (ktz + 1) * TILE }, planRings.filter((r) => r.x1 >= ktx * TILE && r.x0 <= (ktx + 1) * TILE && r.z1 >= ktz * TILE && r.z0 <= (ktz + 1) * TILE).map((r) => r.ring)) : parked
+    const t = index.region === 'paris' ? squareWalks(t0w, { x0: ktx * TILE, z0: ktz * TILE, x1: (ktx + 1) * TILE, z1: (ktz + 1) * TILE }) : t0w
     /*
      * And a restyle keeps its buildings but changes their dress — the Place des Vosges's brick and stone —
      * with the steep slate roof that goes with it.

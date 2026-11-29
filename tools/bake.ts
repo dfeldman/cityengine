@@ -113,7 +113,7 @@ import { frontageOf, totemPoint } from '../src/city/landmark-place.ts'
 import { landmarkKind, score } from './landmark-rank.ts'
 import { BT_FOOT_DECKS, DALLE_BT, WALKWAYS, applyWalkways, btFootDecks, btOffset, capUnderDecks, dalleHeight, dalleVerts, stairsAtDeckEnds } from './defense-decks.ts'
 import { alignDeckEnds, closedFootBridge, bridgeHeights, liftWalksOffTheSea, meetDecks, rampFootBridgeEnds, footBridgeLinks, mergeBridgeLanes } from './bridges.ts'
-import { bedPosts, footWaysOnTracks, levelParisRails, parisRailRecord, railFineTiles, stationShells, straightDeck } from './rail-levels.ts'
+import { bedPosts, footWaysOnTracks, levelParisRails, parisRailRecord, railFineTiles, roofedBy, stationShells, straightDeck } from './rail-levels.ts'
 import { levelFootOnDecks } from '../src/render/rail-overbridge.ts'
 import { RAIL_DECKS } from '../src/city/paris/rail-decks.ts'
 import { gardenPaths } from './gardens/paths.ts'
@@ -4495,7 +4495,9 @@ async function bake(spec: CitySpec): Promise<void> {
         if (shipped.fineTiles.has(k2)) { b.src = terrainFine.src; b.resM = terrainFine.resM } else { b.src = terrain.src; b.resM = terrain.resM }
       }
       return moved
-    }, () => nextRail++)
+    }, () => nextRail++,
+    // (the lidar under a station hall's roof is the streets round it, not the tracks' floor: Saint-Lazare's throat rode 7 m up for 1.4 km)
+    roofedBy(buildings))
     rails.length = 0
     rails.push(...got.rails)
     for (const r of got.roofed) buriedRails.push({ points: r.points })

@@ -865,11 +865,13 @@ export function tileNearParts(parts: PartLike[], tx: number, tz: number, slack =
 const SKYLINE_R = 80
 /** where the stand-in is placed (and its foot clamped to the ground) before it is shrunk to SKYLINE_R */
 const SKYLINE_PLACE_R = 800
+/** the most haze a stand-in takes, unless its entry says (`hazeMax`: downtown Oakland, washed to sky at 0.8 across 12 km of bay) */
+const SKYLINE_HAZE_MAX = 0.8
 /** how far below the ground at SKYLINE_PLACE_R the stand-in's foot is sunk */
 const SKYLINE_SINK = 3
 
 /** A skyline landmark: its true position, and how much larger than true it is drawn (see skylineBoost). */
-interface SkyItem { name: string; mesh: Mesh; x: number; y: number; z: number; boost: number; haze: { fog: number } }
+interface SkyItem { name: string; mesh: Mesh; x: number; y: number; z: number; boost: number; haze: { fog: number }; hazeMax: number }
 
 /**
  * Far landmarks are drawn larger than true, growing with distance: 1× inside 1.5 km, 1.8× by 5 km. At its true
@@ -1154,7 +1156,7 @@ export class Landmarks {
         if (near.rotateDeg !== undefined) m.rotation.y = (near.rotateDeg * Math.PI) / 180
       }
       // a long thing needs less of the distance boost a slender tower does (the Golden Gate is 2.7 km of it)
-      this.sky.push({ name: s.name, mesh: m, x: at.x, y: at.y, z: at.z, boost: s.boost ?? skylineBoost(d), haze: item })
+      this.sky.push({ name: s.name, mesh: m, x: at.x, y: at.y, z: at.z, boost: s.boost ?? skylineBoost(d), haze: item, hazeMax: s.hazeMax ?? SKYLINE_HAZE_MAX })
     }
     if (this.sky.length) scene.onBeforeCameraRenderObservable.add((cam) => this.placeSkyline(cam.parent ? cam.globalPosition : cam.position))  // (globalPosition lags a hand-set position by a frame)
   }
@@ -1809,7 +1811,7 @@ export class Landmarks {
       s.mesh.scaling.setAll(k * q * s.boost)
       // as hazed as the city would be at its true distance, but never past 0.8 — a little under what the city's own fog has
       // reached at the 1.3 km where the real model hands over to this one
-      const f = Math.min(0.8, 1 - Math.exp(-d * DAYLIGHT.fogDensity))
+      const f = Math.min(s.hazeMax, 1 - Math.exp(-d * DAYLIGHT.fogDensity))
       s.haze.fog = -Math.log(1 - f) / Math.max(R, d * k * q)
     }
   }

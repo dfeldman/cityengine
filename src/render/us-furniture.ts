@@ -16,7 +16,7 @@
  */
 import { affiche, AFFICHE_LIFT } from './affiches.ts'
 import type { MeshBuilder } from './buildings.ts'
-import { box, prism, strut, lathe, tube, EMIT, FIXED, LAMP_LIGHTS, type Rgb } from './models.ts'
+import { box, prism, strut, lathe, tube, EMIT, FIXED, LAMP_LIGHTS, parkedBike, hoop, type Rgb } from './models.ts'
 
 const STEEL: Rgb = [0.5, 0.52, 0.54]
 const DARK: Rgb = [0.14, 0.14, 0.15]
@@ -354,22 +354,11 @@ export function bikeRack(out: MeshBuilder, seed = 0): void {
   const HOOP: Rgb = [0.2, 0.21, 0.23]
   for (let i = 0; i < n; i++) {
     const x = (i - (n - 1) / 2) * 0.9
-    for (const dz of [-0.35, 0.35]) strut(out, [x, 0, dz], [x, 0.8, dz], 0.025, 0.025, HOOP, FIXED, false)
-    strut(out, [x, 0.8, -0.35], [x, 0.85, 0], 0.025, 0.025, HOOP, FIXED, false)
-    strut(out, [x, 0.85, 0], [x, 0.8, 0.35], 0.025, 0.025, HOOP, FIXED, false)
+    hoop(out, -0.35, 0.35, x, 0.85, HOOP, true)
     if (r(i + 5) < 0.55) {
       // a bike leaning on it: two wheels and a frame, in a colour
       const c: Rgb = [[0.75, 0.12, 0.1], [0.12, 0.3, 0.6], [0.1, 0.1, 0.1], [0.2, 0.5, 0.3], [0.85, 0.85, 0.82]][Math.floor(r(i + 9) * 5)] as Rgb
-      const bx = x + 0.12
-      // the wheels: an octagon of tyre each, standing in the bike's own plane
-      for (const dz of [-0.55, 0.55]) for (let k = 0; k < 8; k++) {
-        const a0 = (k / 8) * Math.PI * 2, a1 = ((k + 1) / 8) * Math.PI * 2
-        strut(out, [bx, 0.35 + Math.sin(a0) * 0.33, dz + Math.cos(a0) * 0.33], [bx, 0.35 + Math.sin(a1) * 0.33, dz + Math.cos(a1) * 0.33], 0.03, 0.03, [0.08, 0.08, 0.08], FIXED, false)
-      }
-      strut(out, [bx, 0.35, -0.55], [bx, 0.7, 0.05], 0.025, 0.025, c, FIXED, false)
-      strut(out, [bx, 0.7, 0.05], [bx, 0.35, 0.55], 0.025, 0.025, c, FIXED, false)
-      strut(out, [bx, 0.35, -0.55], [bx, 0.35, 0.55], 0.025, 0.025, c, FIXED, false)
-      strut(out, [bx, 0.7, 0.05], [bx, 0.95, -0.15], 0.02, 0.02, [0.1, 0.1, 0.1], FIXED, false)
+      parkedBike(out, x + 0.12, -0.52, -Math.PI / 2, { colour: c, bars: (r(i + 13) - 0.5) * 0.8, step: r(i + 17) < 0.3 })
     }
   }
 }

@@ -239,3 +239,21 @@ export function planTier(out: MeshBuilder, L: number, B: number, s: HullShape, z
     out.quad([[-p.w, y0, p.z], [p.w, y0, p.z], [p.w, y1, p.z], [-p.w, y1, p.z]], [0, 0, nz], [[0, 0], [1, 0], [1, 1], [0, 1]], colour, F)
   }
 }
+
+/**
+ * Ready a boat built in its own frame (waterline at y = 0) for the boat material's MARINE look (render/cartoon-material.ts):
+ * every vertex's uv becomes (a few-metre run along the boat, for the glass's lit rooms after dark; its height above the
+ * waterline, for the grime band and streaks), and the shared GLASS becomes the reflective glass surface. Run it on the
+ * finished boat, before it is placed or applied: the uvs are rewritten whole, whatever the builders left in them.
+ */
+export function marineFinish(out: MeshBuilder): void {
+  const n = out.positions.length / 3
+  out.uvs.length = 0
+  for (let i = 0; i < n; i++) out.uvs.push((out.positions[i * 3] + out.positions[i * 3 + 2]) / MARINE_ROOM, out.positions[i * 3 + 1])
+  const tag = 6 / 64   // SURFACES.glass, render/cartoon-material.ts (not imported: the builders run headless too)
+  for (let i = 0; i < out.colors.length; i += 4) {
+    if (out.colors[i + 3] === 0 && Math.abs(out.colors[i] - GLASS[0]) < 1e-4 && Math.abs(out.colors[i + 1] - GLASS[1]) < 1e-4 && Math.abs(out.colors[i + 2] - GLASS[2]) < 1e-4) out.colors[i + 3] = tag
+  }
+}
+/** metres of glass per lit-or-dark room after dark */
+const MARINE_ROOM = 3

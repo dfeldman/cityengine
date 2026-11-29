@@ -84,6 +84,7 @@ uniform float fogDensity;
 uniform float night;
 uniform float stone;
 uniform float flood;
+uniform float marine;
 uniform sampler2D rockTex;
 varying vec3 vWorld;
 varying float vSurface;
@@ -216,9 +217,21 @@ vec3 mirrorTile(vec2 cell, vec3 n, vec3 tt, vec3 bt, vec3 c) {
   vec3 matt = c * (0.5 + 0.6 * r1);
   return mix(matt, skyReflect(nb) * 0.8, polished * 0.92);
 }
+// HIDE (surface 24): wrap, rim share, gloss for wet (dark) and dry (pale) coats, mottle
+#define H_WRAP 0.4
+#define H_RIM 0.35
+#define H_SHINE 24.0
+#define H_SPEC_WET 0.35
+#define H_SPEC_DRY 0.06
+#define H_MOTTLE 0.06
 vec3 surfaceLook(vec3 c, vec3 n, float sid) {
   vec2 p = faceCoords(n);
   float vert = abs(n.y) < 0.7 ? 1.0 : 0.0;
+  if (sid > 23.5) {
+    // 24 HIDE: an animal's skin or coat (the sea lions). A faint mottle in world metres so a body is not plastic; its
+    // light is the soft MARINE wrap, set in main(). Tunables: H_ there.
+    return c * (1.0 + 2.0 * H_MOTTLE * (vnoise(vWorld.xz * 3.0 + vWorld.y * 2.0) - 0.5));
+  }
   if (sid > 22.5) return c;   // 23 NET: its see-through is the discard in main()
   if (sid > 21.5) {
     // 22 SETTS: granite cobbles, the château terraces of Saint-Cloud (owner, 2026-11-04: "everything in the allées area
@@ -523,6 +536,44 @@ vec3 surfaceLook(vec3 c, vec3 n, float sid) {
   return c * (0.93 + 0.07 * smoothstep(0.0, 0.25, board)) * mix(1.0, 0.95 + 0.1 * hash2(vec2(floor(p.y / 0.15), floor(p.x / 4.0))), nearFade(15.0, 40.0));
 }
 // a 4x4 ordered-dither threshold in [0, 1), for the NET's screen door
+/*
+ * MARINE (owner, 2026-11-27: boats "flat shaded and look distractingly cartoony"). On the boat material only (the marine
+ * flag): paint a little faded and mottled, rust and water streaks down the sides, a ragged grime band at the waterline,
+ * scuffed decks. vUV.y is the height above the boat's waterline (moored.ts marineFinish). Lighting in main(): a soft
+ * wrapped sun instead of the cel step, a third of the rim, a gloss highlight, the sky in the paint at grazing angles, and
+ * the river's light bounced up onto the low sides. Tunables: M_ below. NOTE no semicolons in comments here.
+ */
+#define M_SAT 0.6
+#define M_WHITE 0.86
+#define M_MOTTLE 0.07
+#define M_STREAK 0.12
+#define M_RUST vec3(0.78, 0.6, 0.46)
+#define M_LINE 0.42
+#define M_GRIME vec3(0.2, 0.22, 0.14)
+#define M_SCUFF 0.12
+#define M_WRAP 0.25
+#define M_RIM 0.3
+#define M_SPEC 0.32
+#define M_SHINE 48.0
+#define M_FRES 0.22
+#define M_BOUNCE 0.18
+vec3 marineLook(vec3 c, vec3 n, float h) {
+  float lum = dot(c, vec3(0.3, 0.59, 0.11));
+  c = mix(vec3(lum), c, M_SAT);
+  c *= mix(1.0, M_WHITE, smoothstep(0.6, 0.92, lum));
+  float near = nearFade(40.0, 140.0);
+  float vert = step(abs(n.y), 0.7);
+  vec2 p = faceCoords(n);
+  c *= 1.0 + 2.0 * M_MOTTLE * (vnoise(p * vec2(0.3, 0.6) + n.xz * 5.0) - 0.5);
+  float streak = smoothstep(0.6, 0.9, vnoise(vec2(p.x * 4.5, p.y * 0.18)) * (0.55 + 0.45 * vnoise(p * 0.4 + 3.7))) * vert * near;
+  streak *= 0.4 + 0.6 * (1.0 - smoothstep(0.5, 3.5, h));
+  c = mix(c, c * M_RUST, streak * 0.35) * (1.0 - M_STREAK * streak);
+  float edge = M_LINE * (0.6 + 0.8 * vnoise(vec2(p.x * 1.3, 5.0)));
+  float wl = (1.0 - smoothstep(edge * 0.55, edge, h)) * vert;
+  c = mix(c, mix(c, M_GRIME, 0.55) * 0.75, wl);
+  if (n.y > 0.7) c *= 1.0 + 2.0 * M_SCUFF * (vnoise(vWorld.xz * 1.4) - 0.5) * near;
+  return c;
+}
 float bayer2(vec2 a) { a = floor(a); return fract(dot(a, vec2(0.5, a.y * 0.75))); }
 float bayer4(vec2 a) { return bayer2(0.5 * a) * 0.25 + bayer2(a); }
 void main(void) {
@@ -532,23 +583,38 @@ void main(void) {
    * kept, the rest discarded so what is behind shows through. Face on the mesh is mostly holes; edge on, the wires
    * close up, so the share kept rises at grazing angles, as a real net greys over where you see it slantwise.
    */
-  if (vSurface > 22.5) {
+  if (vSurface > 22.5 && vSurface < 23.5) {
     float edgeOn = 1.0 - abs(dot(n, vView));
     if (bayer4(gl_FragCoord.xy) > mix(0.3, 0.8, edgeOn * edgeOn)) discard;
   }
-  float sun = max(dot(n, -normalize(sunDir)), 0.0);
-  // banded rather than smooth: the step is what makes it read as drawn rather than rendered
-  sun = smoothstep(0.0, 0.02, sun - 0.5) * 0.55 + sun * 0.45;
+  float sunDot = dot(n, -normalize(sunDir));
+  float sun = max(sunDot, 0.0);
+  // banded rather than smooth: the step is what makes it read as drawn rather than rendered (not the boats: MARINE)
+  bool hide = vSurface > 23.5 && vSurface < 24.5;
+  sun = hide ? clamp((sunDot + H_WRAP) / (1.0 + H_WRAP), 0.0, 1.0) : marine > 0.5 ? clamp((sunDot + M_WRAP) / (1.0 + M_WRAP), 0.0, 1.0) : smoothstep(0.0, 0.02, sun - 0.5) * 0.55 + sun * 0.45;
   float up = n.y * 0.5 + 0.5;
   // a surface a builder asked for, in any static material; the automatic pale-stone look only on the monuments
-  vec3 base = vSurface > 0.5 ? surfaceLook(vColour.rgb, n, vSurface) : stone > 0.5 ? dressed(vColour.rgb, n) : vColour.rgb;
+  vec3 base = vSurface > 0.5 ? surfaceLook(vColour.rgb, n, vSurface) : marine > 0.5 ? marineLook(vColour.rgb, n, vUV.y) : stone > 0.5 ? dressed(vColour.rgb, n) : vColour.rgb;
   vec3 lit = base * (mix(groundColour, skyColour, up) + sunColour * sun);
   // a rim light, so a dark shape never disappears into a dark background
   float rim = pow(1.0 - max(dot(n, -vView), 0.0), 3.0);
   // but mostly in the object's own brightness: added flat, it turned every thin dark thing (a bollard, a
   // lamp post, all glancing faces) pale sky-blue
   float lum = dot(vColour.rgb, vec3(0.3, 0.59, 0.11));
-  lit += skyColour * rim * (0.18 + 0.47 * lum);
+  lit += skyColour * rim * (0.18 + 0.47 * lum) * (hide ? H_RIM : marine > 0.5 ? M_RIM : 1.0);
+  if (hide) {
+    // wet coats shine, dry ones barely: the gloss falls off with the coat's brightness
+    vec3 V = -normalize(vView);
+    vec3 H = normalize(V - normalize(sunDir));
+    lit += sunColour * pow(max(dot(n, H), 0.0), H_SHINE) * mix(H_SPEC_WET, H_SPEC_DRY, smoothstep(0.1, 0.45, lum)) * step(0.0, sunDot);
+  }
+  if (marine > 0.5) {
+    vec3 V = -normalize(vView);
+    vec3 H = normalize(V - normalize(sunDir));
+    lit += sunColour * pow(max(dot(n, H), 0.0), M_SHINE) * M_SPEC * step(0.0, sunDot);
+    if (vSurface < 0.5) lit = mix(lit, skyReflect(n), M_FRES * pow(1.0 - max(dot(n, V), 0.0), 4.0));
+    lit += base * skyColour * M_BOUNCE * step(abs(n.y), 0.7) * (1.0 - smoothstep(0.0, 2.5, vUV.y));
+  }
   /*
    * FLOODLIGHTS on the monuments after dark (night views 2026-10-05: City Hall, the Ferry Building and both bridges
    * were near-black shapes against the night sky — the real ones are floodlit). On the landmark and bridge materials
@@ -600,9 +666,9 @@ void main(void) {
   vColour = vec4(color.rgb, step(0.4, color.a) * (1.0 - step(0.9, color.a)));
   vView = normalize(wp.xyz - eye);
   vDepth = gl_Position.w;
-  // a surface from the landmark library (SURFACES below), carried as a small alpha: id / 64, ids up to 23 (0.36
+  // a surface from the landmark library (SURFACES below), carried as a small alpha: id / 64, ids up to 24 (0.39
   // stays clear of the 0.4 that marks a light, models.ts EMIT)
-  vSurface = color.a < 0.36 ? floor(color.a * 64.0 + 0.5) : 0.0;
+  vSurface = color.a < 0.39 ? floor(color.a * 64.0 + 0.5) : 0.0;
 }
 `
 
@@ -613,7 +679,7 @@ let registered = false
  * landmark material (in world metres, so every building shares the same brick and stone). A builder passes
  * `surfaceTag(SURFACES.brick)` as the quad's tag. Tag 0 is the old default, pale dressed stone by colour.
  */
-export const SURFACES = { ashlar: 1, brick: 2, granite: 3, terracotta: 4, concrete: 5, glass: 6, metal: 7, stucco: 8, copper: 9, tile: 10, clapboard: 11, rock: 12, foliage: 13, planks: 14, panel: 15, clipped: 16, blossom: 17, mirror: 18, moucharabieh: 19, tessera: 20, locks: 21, setts: 22, net: 23 } as const
+export const SURFACES = { ashlar: 1, brick: 2, granite: 3, terracotta: 4, concrete: 5, glass: 6, metal: 7, stucco: 8, copper: 9, tile: 10, clapboard: 11, rock: 12, foliage: 13, planks: 14, panel: 15, clipped: 16, blossom: 17, mirror: 18, moucharabieh: 19, tessera: 20, locks: 21, setts: 22, net: 23, hide: 24 } as const
 export type Surface = keyof typeof SURFACES
 export const surfaceTag = (s: Surface): number => SURFACES[s] / 64
 
@@ -636,7 +702,7 @@ export function cartoonMaterial(scene: Scene, name = 'cartoon', instanced = true
       ? ['position', 'normal', 'color', 'world0', 'world1', 'world2', 'world3', 'instColor']
       : ['position', 'normal', 'color', 'uv'],
     uniforms: ['world', 'viewProjection', 'eye', 'sunDir', 'sunColour', 'skyColour', 'groundColour',
-      'fogColour', 'fogDensity', 'night', 'stone', 'flood'],
+      'fogColour', 'fogDensity', 'night', 'stone', 'flood', 'marine'],
     samplers: ['rockTex'],
     defines: [`#define FACADE_DETAIL ${FACADE_DETAIL}`],
   })
@@ -649,6 +715,8 @@ export function cartoonMaterial(scene: Scene, name = 'cartoon', instanced = true
   mat.setFloat('stone', name === 'cartoonLandmark' || name === 'cartoonBridge' ? 1 : 0)
   // floodlit after dark: the monuments, the bridge structures, and the skyline's far landmarks and bridges
   mat.setFloat('flood', name === 'cartoonLandmark' || name === 'cartoonBridge' || name.startsWith('cartoonSkyline') ? 1 : 0)
+  // the boats' own look (MARINE in the fragment shader)
+  mat.setFloat('marine', name === 'cartoonBoat' ? 1 : 0)
   mat.backFaceCulling = true
   /**
    * An explicit depth function, so nothing inherits one.

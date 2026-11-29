@@ -208,24 +208,7 @@ function canopy(out: MeshBuilder, pair: [Rgb, Rgb], y: number): void {
 }
 
 /** one market stall: its poles, the trestle under a cloth, crates of whatever it sells, the striped canopy */
-export function marketStall(seed: number): (out: MeshBuilder) => void {
-  return (out) => {
-    const r = picker(seed)
-    const pole: Rgb = [0.3, 0.32, 0.33]
-    for (const x of [-1.05, 1.25]) for (const z of [-1.45, 1.45]) box(out, x, x < 0 ? 1.3 : 1.1, z, 0.025, x < 0 ? 1.3 : 1.1, 0.025, pole, FIXED)
-    box(out, 0.55, 0.4, 0, 0.5, 0.4, 1.4, [0.82, 0.8, 0.74], FIXED)
-    box(out, 0.55, 0.82, 0, 0.56, 0.02, 1.45, [0.32, 0.26, 0.2], FIXED)
-    for (let i = 0; i < 6; i++) {
-      const z = -1.15 + i * 0.46
-      for (const x of [0.28, 0.82]) {
-        const c = GOODS[Math.floor(r() * GOODS.length)]
-        box(out, x, 0.9, z, 0.22, 0.06, 0.2, [0.68, 0.54, 0.36], FIXED)
-        box(out, x, 0.98, z, 0.19, 0.04, 0.17, c, FIXED)
-      }
-    }
-    canopy(out, AWNINGS[Math.floor(r() * AWNINGS.length)], 2.15)
-  }
-}
+export { marketStall } from '../market-stalls.ts'
 
 /** a crêpe, ice-cream or souvenir stand: a little closed booth with a counter and a canopy; what it sells in the colours */
 function stand(kind: 'crepes' | 'glaces' | 'souvenirs', seed: number): (out: MeshBuilder) => void {

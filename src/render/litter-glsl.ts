@@ -26,6 +26,7 @@ import type { Scene } from '@babylonjs/core/scene'
 import type { Texture } from '@babylonjs/core/Materials/Textures/texture'
 import { Projection, type LatLon } from '../city/geo.ts'
 import { tagAtlas, TAG_ATLAS } from './graffiti-tags.ts'
+import { leafTexture, LM } from './leaf-map.ts'
 
 export const LT = {
   /** everything is drawn nearer than this (m), fading out from fadeFrom × near */
@@ -37,6 +38,14 @@ export const LT = {
 
   /** the fine layer (leaves, gum): cell (m), leaf half-length range (m); leaves clump on this noise scale (m) */
   fineCell: 0.5, leafL0: 0.05, leafL1: 0.12, leafClump: 2.6,
+  /** leaves and trees (render/leaf-map.ts): how many lie away from any tree, how many more under a full crown's fall */
+  leafAway: 0.15, leafUnder: 4.0,
+  /** clumps: a second, finer noise (m) ragging the drifts' edges; the density between drifts and in one (× the cell odds) */
+  leafClump2: 0.7, pileLow: 0.08, pileHigh: 5.0,
+  /** a drift's own layers: past pileFrom (cell odds) a finer layer of smaller leaves fills in (cell m, half-length m), and
+   *  past pileFrom + pile2From a finer one still, under it (no flat brown mat: the owner read it as a stain) */
+  pileFrom: 0.55, pileCell: 0.3, pileL0: 0.04, pileL1: 0.1,
+  pile2From: 0.5, pile2Cell: 0.24, pile2L0: 0.035, pile2L1: 0.08,
   /** the junk layer (twigs, paper, cans, butts, weeds): cell (m) */
   junkCell: 1.25,
   /** footprints and tyre tracks: cell (m), stride (m), the share of tracks that are a bicycle's */
@@ -160,15 +169,17 @@ export function litterDefines(site: number, walls = false): string[] {
   return [`#define LITTER ${on ? LITTER : 0}`, `#define LITTER_SITE ${on ? site : 0}`, `#define LITTER_WALLS ${on && walls ? 1 : 0}`]
 }
 export const LITTER_UNIFORMS = ['ltZone', 'ltAmt', 'ltBase']
-export const litterSamplers = (walls: boolean): string[] => (LITTER > 0 && walls ? ['tagTex'] : [])
+export const litterSamplers = (walls: boolean, site = 0): string[] =>
+  LITTER > 0 ? [...(walls ? ['tagTex'] : []), ...(site !== 0 ? ['leafTex'] : [])] : []
 
-/** sets a material's place uniforms and, for walls, the tag atlas; a no-op with litter off */
-export function bindLitter(mat: ShaderMaterial, scene: Scene, walls = false): void {
+/** sets a material's place uniforms, the tag atlas for walls and the leaf map for ground (site ≠ 0); a no-op with litter off */
+export function bindLitter(mat: ShaderMaterial, scene: Scene, walls = false, site = 0): void {
   if (LITTER <= 0) return
   mat.setArray4('ltZone', Array.from(ZONES))
   mat.setArray4('ltAmt', Array.from(AMTS))
   mat.setVector4('ltBase', { x: BASE[0], y: BASE[1], z: BASE[2], w: BASE[3] } as never)
   if (walls) mat.setTexture('tagTex', tagAtlas(scene, REGION) as Texture)
+  if (site !== 0) mat.setTexture('leafTex', leafTexture(scene))
 }
 
 const f = (v: number): string => v.toFixed(4)
@@ -195,6 +206,9 @@ uniform vec4 ltAmt[LT_ZONES];    // litter, tags, leaves (already the season's)
 uniform vec4 ltBase;             // the same three for the rest of the city, and the zone count
 #if LITTER_WALLS > 0
 uniform sampler2D tagTex;
+#endif
+#if LITTER_SITE != 0
+uniform sampler2D leafTex;   // render/leaf-map.ts: the fall from the trees round the rider, wrapping every ${LM.size} m
 #endif
 float ltH(vec2 c) { return fract(sin(dot(mod(c, 811.0), vec2(12.9898, 78.233))) * 43758.5453); }
 float ltN(vec2 p) {
@@ -236,14 +250,14 @@ float ltSiteMud(float site) {
   return site < 1.5 ? a.x : site < 2.5 ? a.y : site < 3.5 ? a.z : site < 4.5 ? a.w : site < 5.5 ? b.x : site < 6.5 ? b.y : b.z;
 }
 
-// LEAVES and GUM: one item a ${LT.fineCell} m cell at most
-void ltFine(vec2 p, float leafD, float gumD, float fw, inout vec3 base) {
-  vec2 c = floor(p / ${f(LT.fineCell)});
+// LEAVES and GUM: one item a cell at most; jit is how far its centre may wander (a share of the cell) so the leaf stays inside
+void ltFine(vec2 p, float cell, float jit, float l0, float l1, float seed, float leafD, float gumD, float fw, inout vec3 base) {
+  vec2 c = floor(p / cell) + seed;
   float h = ltH(c + 7.0);
   if (h >= leafD + gumD) return;
-  vec2 o = (c + 0.3 + 0.4 * vec2(ltH(c + 1.3), ltH(c + 2.9))) * ${f(LT.fineCell)};
+  vec2 o = (c - seed + 0.5 + jit * (vec2(ltH(c + 1.3), ltH(c + 2.9)) - 0.5)) * cell;
   vec2 d0 = p - o;
-  if (dot(d0, d0) > ${f((LT.leafL1 + 0.02) ** 2)}) return;
+  if (dot(d0, d0) > (l1 + 0.02) * (l1 + 0.02)) return;
   if (h >= leafD) {
     // gum: a flattened black spot, a little lighter at its rim
     float r = mix(0.007, 0.016, ltH(c + 4.4));
@@ -252,7 +266,7 @@ void ltFine(vec2 p, float leafD, float gumD, float fw, inout vec3 base) {
     base = mix(base, mix(gum, base * 0.8, smoothstep(-r * 0.4, 0.0, d)), ltCov(d, fw) * 0.85);
     return;
   }
-  float L = mix(${f(LT.leafL0)}, ${f(LT.leafL1)}, ltH(c + 4.4));
+  float L = mix(l0, l1, ltH(c + 4.4));
   float W = L * mix(0.38, 0.62, ltH(c + 5.5));
   vec2 q = ltRot(d0, ltH(c + 2.2) * 6.2832);
   float lw = W * max(1.0 - q.x * q.x / (L * L), 0.0);
@@ -384,8 +398,12 @@ float litterGround(vec2 p, float depth, float site, float edge, float fw, float 
   float lit = amt.x * ltBlock(p);
   vec4 dens = ltSiteDens(site);
   float gloss = 0.0;
+  float under = 0.0;
+#if LITTER_SITE != 0
+  under = texture2D(leafTex, p * ${f(1 / LM.size)}).r * ${f(LM.full)};
+#endif
 #if LITTER > 1
-  base = mix(base, vec3(lit * 0.5, amt.y * 0.4, amt.z * 0.5), 0.7);
+  base = mix(base, vec3(lit * 0.3, amt.y * 0.3, amt.z * under), 0.85);
   return 0.0;
 #endif
   // where in the site: the gutter gathers it against the kerb, the lane keeps a little
@@ -403,8 +421,21 @@ float litterGround(vec2 p, float depth, float site, float edge, float fw, float 
     float s = (1.0 - smoothstep(0.0, 0.22, (1.0 - edge) * ${f(LT.gutterW)})) * ltN(p * 1.7);
     base = mix(base, vec3(0.30, 0.26, 0.21), s * ${f(LT.silt)} * min(lit, 1.0));
   }
-  float leaves = amt.z * dens.x * place * smoothstep(0.3, 0.8, ltN(p / ${f(LT.leafClump)}));
-  ltFine(p, leaves, dens.y * lit, fw, base);
+  // leaves: mostly under the trees (the leaf map), in drifts whose edges the finer noise rags; a drift under a full crown
+  // fills in with a second layer of smaller leaves over a mat of leaf bits
+  float drift = 0.68 * ltN(p / ${f(LT.leafClump)}) + 0.32 * ltN(p / ${f(LT.leafClump2)} + 17.0);
+  float u = min(under, 1.0);
+  float pile = smoothstep(0.52 - 0.14 * u, 0.74 - 0.12 * u, drift);
+  float leaves = amt.z * dens.x * place * (${f(LT.leafAway)} + ${f(LT.leafUnder)} * under) * (${f(LT.pileLow)} + ${f(LT.pileHigh)} * pile);
+  if (leaves > ${f(LT.pileFrom)}) {
+    // the bottom of the drift: smaller leaves on two finer grids, so a thick drift is leaves on leaves, never a flat stain
+    ltFine(p, ${f(LT.pile2Cell)}, ${f(1 - 2 * (LT.pile2L1 + 0.02) / LT.pile2Cell)}, ${f(LT.pile2L0)}, ${f(LT.pile2L1)}, 211.0,
+           min(leaves - ${f(LT.pileFrom + LT.pile2From)}, 0.9), 0.0, fw, base);
+    ltFine(p, ${f(LT.pileCell)}, ${f(1 - 2 * (LT.pileL1 + 0.02) / LT.pileCell)}, ${f(LT.pileL0)}, ${f(LT.pileL1)}, 101.0,
+           min(leaves - ${f(LT.pileFrom)}, 0.9), 0.0, fw, base);
+  }
+  ltFine(p, ${f(LT.fineCell)}, ${f(1 - 2 * (LT.leafL1 + 0.02) / LT.fineCell)}, ${f(LT.leafL0)}, ${f(LT.leafL1)}, 0.0,
+         min(leaves, 0.85), dens.y * lit, fw, base);
   gloss += ltJunk(p, dens.z * lit * place, ltSiteJunk(site), fw, base);
   // prints: always on dirt, on a pavement only once it is wet (a wet sole on dry stone, and the other way)
   float prints = dens.w * (site > 2.5 ? 1.0 : wet) * (0.5 + 0.5 * min(lit, 1.0));

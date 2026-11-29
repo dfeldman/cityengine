@@ -22,6 +22,34 @@ const ccw = (r: P2[]): P2[] => (area(r) > 0 ? r : [...r].reverse())
 const STONE = '#a99f88'
 const IRON: Rgb = hex('#20282b'), GILT: Rgb = [0.72, 0.55, 0.2], GLASS: Rgb = hex('#3d4c54'), LIT: Rgb = hex('#7d6b4e')
 
+/*
+ * A department store's VITRINE: a lit display window in a dark bronze frame on a low riser, not a flat dark panel (it read as a navy
+ * sheet down the whole boulevard). The display's back is warm and lit; goods stand along its floor in each bay's own colours; two
+ * mullions. Tunables VT_*. Layers stand 4 cm apart: coplanar.ts drops a face inside another within 1.5 cm.
+ */
+const VT_FRAME: Rgb = hex('#262b2a')   // painted bronze-black
+const VT_LIT: Rgb = hex('#bfa078')     // the display's lit back wall, low down where the lamps are aimed
+const VT_DEEP: Rgb = hex('#5e5044')    // its upper half: the store's depth seen through the glass, and the glass's own darkness
+const VT_DEEP_FROM = 0.5               // of the glass's height
+const VT_FLOOR: Rgb = hex('#9c8466')   // its floor, seen over the riser
+const VT_RISER = 0.55                  // m, the stall riser under the glass
+const VT_FRAME_W = 0.24                // m, the frame round the glass and the mullions
+const VT_GOODS: Rgb[] = [hex('#a8343a'), hex('#2f4f6e'), hex('#d8d2c4'), hex('#1f1f22'), hex('#b8893a'), hex('#5b7a4a'), hex('#c46e8a')]
+function vitrine(w: Wall, m: number, hw: number, top: number, i: number): void {
+  const y0 = 0.25, g0 = y0 + VT_RISER, g1 = top - VT_FRAME_W
+  w.rect(m - hw, m + hw, y0, top, VT_FRAME, 0.12)
+  w.rect(m - hw + VT_FRAME_W, m + hw - VT_FRAME_W, g0, g1, VT_LIT, 0.16)
+  w.rect(m - hw + VT_FRAME_W, m + hw - VT_FRAME_W, g0 + (g1 - g0) * VT_DEEP_FROM, g1, VT_DEEP, 0.2)
+  w.rect(m - hw + VT_FRAME_W, m + hw - VT_FRAME_W, g0, g0 + 0.35, VT_FLOOR, 0.24)
+  // the goods: three to five pieces, a mannequin's height or a stack's, each its own colour
+  const n = 3 + (i % 3), span = (hw - VT_FRAME_W) * 2
+  for (let k = 0; k < n; k++) {
+    const u = m - hw + VT_FRAME_W + span * ((k + 0.5) / n), gw = span / n * 0.32, gh = 0.6 + ((i * 7 + k * 3) % 5) * 0.3
+    w.rect(u - gw, u + gw, g0 + 0.2, Math.min(g0 + 0.2 + gh, g1 - 0.3), VT_GOODS[(i * 3 + k * 5) % VT_GOODS.length], 0.28)
+  }
+  for (const t of [-1 / 3, 1 / 3]) w.rect(m + t * hw * 2 - VT_FRAME_W / 2, m + t * hw * 2 + VT_FRAME_W / 2, g0, g1, VT_FRAME, 0.32)
+}
+
 /**
  * The department store's front, on a street wall: dark shop glass and a glazed iron marquise at the foot; the great arched windows through three floors between stone piers; a garland and a medallion over each arch; the attic's small windows; a heavy cornice. About 40 triangles a bay.
  */
@@ -30,7 +58,7 @@ function storeWall(w: Wall, p: Pal, o: { eaves: number; bay: number; arched?: bo
   const shop = o.shop ?? 5.4, spring = o.eaves - 6.2
   mids.forEach((m, i) => {
     const hw = step * 0.38
-    w.rect(m - hw, m + hw, 0.25, shop - 0.7, i % 3 === 1 ? LIT : GLASS, 0.12)
+    vitrine(w, m, hw, shop - 0.7, i)
     w.rect(m - step * 0.46, m + step * 0.46, shop - 0.7, shop, shade(p.stone, 0.92), 0.14)
     if (o.arched !== false) {
       w.arch(m, shop + 0.35, hw * 2 + 0.5, spring - shop, p.trim, 0.1)
@@ -340,7 +368,7 @@ function jourdainWall(w: Wall, eaves: number): void {
   w.rect(0, w.L, 0, eaves, BLEU, 0.08)
   mids.forEach((m, i) => {
     const hw = step * 0.44
-    w.rect(m - hw, m + hw, 0.25, 4.6, i % 3 === 2 ? LIT : hex('#35434a'), 0.12)
+    vitrine(w, m, hw, 4.6, i)
     // the shop's tall glass through three floors, iron bars across
     w.rect(m - hw, m + hw, 5.4, eaves - 4.6, hex('#4f6a72'), 0.12)
     for (let y = 8.7; y < eaves - 5; y += 3.4) w.rect(m - hw, m + hw, y - 0.14, y + 0.14, BLEU, 0.15)

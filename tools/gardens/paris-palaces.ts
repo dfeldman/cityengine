@@ -396,6 +396,20 @@ const tuileriesFerACheval = (): GardenPlan => {
  * The CARROUSEL's lawns (OSM has the yew rays and the hedged squares; this is the turf round them and the sand they stand in). The
  * esplanade's sand stops short of the avenue's two tunnel mouths, and short of the Pyramid's roundabout.
  */
+/** the Carrousel's yew rays (OSM's untagged hedges in its ring), m */
+const CARROUSEL_YEW = { h: 1.3, w: 1.7 }
+/** a square's yew ring: its bars' centre lines this far from the square's middle, this long, this wide and tall; the middle block's side and height */
+const CARROUSEL_SQ = { off: 13, len: 20, w: 4, h: 1.6, block: 7, blockH: 2 }
+/** one Carrousel square's yews, round its middle (u, v) in the Tuileries frame */
+const carrouselSquare = (f: Frame, u: number, v: number): NonNullable<GardenPlan['hedges']> => {
+  const { off, len, w, h, block, blockH } = CARROUSEL_SQ
+  const bar = (u0: number, v0: number, u1: number, v1: number): { line: LL[]; h: number; w: number } => ({ line: [f(u0, v0), f(u1, v1)], h, w })
+  return [
+    bar(u - len / 2, v - off, u + len / 2, v - off), bar(u - len / 2, v + off, u + len / 2, v + off),
+    bar(u - off, v - len / 2, u - off, v + len / 2), bar(u + off, v - len / 2, u + off, v + len / 2),
+    { line: [f(u - block / 2, v), f(u + block / 2, v)], h: blockH, w: block },
+  ]
+}
 const carrousel = (): GardenPlan => {
   const f = TUI
   const ring = poly(f, [[-120, -78], [-120, 82], [-160, 82], [-160, 121.5], [-262, 121.5], [-266, 106], [-321, 120], [-362, 120], [-353, 72], [-321, 36], [-340, 32], [-340, -32], [-327, -34], [-362, -57.5], [-363, -87.5], [-266, -99], [-262, -116], [-160, -100], [-160, -78]])
@@ -403,6 +417,11 @@ const carrousel = (): GardenPlan => {
     name: 'Jardins du Carrousel',
     ring,
     gravel: [ring],
+    // (the yew rays fanning from the arch are thick clipped bands on the aerial, ~2.5 m of hedge and shadow at 0.1 m/px: OSM's lines
+    //  drawn at the default 1.1 × 0.8 m read as thin pencil lines; owner, 2026-11-28)
+    osmHedge: CARROUSEL_YEW,
+    // the two squares' yew: a ring of four thick bars, open at the corners, round a clipped block at the middle (aerial 2024)
+    hedges: [carrouselSquare(f, -293.7, -65), carrouselSquare(f, -293.5, 66)].flat(),
     lawn: [
       poly(f, [[-160, -100], [-160, -7], [-205.5, -7], [-205.5, -115], [-195, -112], [-180, -105]]),
       poly(f, [[-210, -115], [-210, -7], [-236, -7], [-262, -32], [-262, -110]]),

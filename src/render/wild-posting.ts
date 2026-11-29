@@ -27,6 +27,8 @@ export const WILD = {
   lift: 0.03, layer: 0.005,
   /** how many different models; the most a flyer is turned off straight, radians */
   variants: 12, tilt: 0.16,
+  /** a pasted row's sheets: off level (radians), off line (metres), and the share of a sheet each overlaps the last */
+  rowTilt: 0.025, jitter: 0.025, overlap: 0.04,
 }
 /** the walls that get it: everyday buildings, not the palaces, churches and offices */
 export const WILD_STYLES = new Set<StyleId>(['haussmann', 'marais', 'brick', 'tenement', 'bauhaus', 'brutalist', 'towerblock',
@@ -40,7 +42,14 @@ function wildPosting(out: MeshBuilder, v: number): void {
   if (habit <= 1) {
     // the row: the same bill each time (the same seed and k), the second row another (k 1), half a sheet along
     const n = 2 + (v * 3) % 4
-    for (let i = 0; i < n; i++) affiche(out, 'portrait', (i - (n - 1) / 2) * bill.hw * 2, bill.y, lift, 0, 1, bill.hw, bill.hh, v, false, 'event').k = 0
+    // (pasted by hand: each sheet a little off level and off line; now and then one sheet of another bill over the row)
+    const odd = v % 5 === 0 ? (v >> 1) % n : -1
+    for (let i = 0; i < n; i++) {
+      const f = affiche(out, 'portrait', (i - (n - 1) / 2) * bill.hw * 2 * (1 - WILD.overlap), bill.y + (h01(v, i + 30) - 0.5) * 2 * WILD.jitter, lift + (i === odd ? layer : 0),
+        0, 1, bill.hw, bill.hh, v, false, 'event')
+      f.k = i === odd ? 2 : 0
+      f.tilt = (h01(v, i + 50) - 0.5) * 2 * WILD.rowTilt
+    }
     if (habit === 1) {
       const m = Math.max(1, n - 1)
       for (let i = 0; i < m; i++) affiche(out, 'portrait', (i - (m - 1) / 2) * bill.hw * 2 + bill.hw * 0.4, bill.y + bill.hh * 2, lift + layer, 0, 1, bill.hw, bill.hh, v, false, 'event').k = 1

@@ -22,8 +22,9 @@ import { guimardTest } from './render/paris/guimard-sites.ts'
 import { RED_WALLACE } from './render/paris/wallace.ts'
 import { loadLooks } from './city/appearance.ts'
 import { parseLatLon } from './ui/goto.ts'
+import { decodeGeo, encodeGeo, regionAt } from './ui/geocode.ts'
 import { asMassing, fringeLayer, massing, midRoads } from './render/fringe.ts'
-import { terracesLayer } from './render/terraces.ts'
+import { terraceGroundStats, terracesLayer } from './render/terraces.ts'
 import { MID, VIEW, setGroundStride, setRings, setBuildBudget } from './render/city.ts'
 import { keyed, touchScreen } from './ui/touch.ts'
 import { Inspector } from './ui/inspector.ts'
@@ -66,6 +67,21 @@ import { stairsLayer } from './render/stairs.ts'
 import { SF_STAIRWAYS } from './render/landmarks/sf/stairways.ts'
 import { THREE_GEMS_EYE } from './render/landmarks/sf/de-young-garden.ts'
 import { SF_TUNNELS } from './render/landmarks/sf/tunnels.ts'
+import { FAR_SKYLINE } from './render/landmarks/sf/far-clusters.ts'
+
+/**
+ * Far landmarks added at load rather than baked into the index (no rebake for a far stand-in): the tall places across
+ * the bay from San Francisco (render/landmarks/sf/far-clusters.ts). One a future bake already carries, by name, is skipped.
+ */
+function withRuntimeSkyline(pkg: { region?: string; origin: { lat: number; lon: number }; skyline?: CityPackage['skyline'] }, sea: number): CityPackage['skyline'] {
+  const have = pkg.skyline ?? []
+  if (pkg.region !== 'san-francisco') return have
+  const proj = new Projection(pkg.origin)
+  return [...have, ...FAR_SKYLINE.filter((o) => !have.some((s) => s.name === o.name)).map((o) => {
+    const p = proj.toLocal(o)
+    return { name: o.name, x: p.x, z: p.z, procedural: o.procedural, heightM: o.heightM, baseY: sea + o.ground, boost: o.boost, hazeMax: o.hazeMax }
+  })]
+}
 import { SF_BRIDGE_DECKS, BAY_CROSSINGS, GONDOLA_NAME, GONDOLA_TRACK, LIFT_NAME } from './city/sf/bridges.ts'
 /** seconds a ride in one of Salesforce Park's lifts takes */
 const LIFT_SECONDS = 6
@@ -87,9 +103,14 @@ import { BakedCrowd, cityClothes, peopleLights, wardrobeFor } from './render/cro
 import { DogWalks } from './render/dog-walks.ts'
 import { HERDS, Zoo } from './render/zoo.ts'
 import { Birds } from './render/birds.ts'
+import { Aircraft } from './render/aircraft.ts'
 import { Critters } from './render/critters.ts'
 import { waterLookup } from './render/watermask.ts'
 import { CableRiders } from './render/cable-riders.ts'
+import { CafeDiners } from './render/cafe-diners.ts'
+import { StreetEntertainers } from './render/street-entertainers.ts'
+import { Buskers } from './render/buskers.ts'
+import { SHARES_NONE, SHARES_PARIS, SHARES_SF } from './sim/two-wheelers.ts'
 import { FerrisWheel, ROUE_DE_PARIS, SKYSTAR } from './render/sf/ferris.ts'
 import { Balloon, BALLON_DE_PARIS, Rides, VASQUE, type Ride as BoardRide } from './render/paris/balloons.ts'
 import { PARIS_OBSERVE, type ObservePoint } from './game/observe-points.ts'
@@ -109,6 +130,7 @@ import { updateCartoonEye } from './render/cartoon-material.ts'
 import { DAYLIGHT, setFacadeDetail, setWeathering, updateEye } from './render/facade-material.ts'
 import { setRoadDetail } from './render/road-material.ts'
 import { setLitter, setLitterPlace } from './render/litter-glsl.ts'
+import { updateLeafMap } from './render/leaf-map.ts'
 import { setGrassDetail, getGrassDetail, GRASS_FIELD_GLSL } from './render/grass-glsl.ts'
 import { GrassMask } from './render/grass-mask.ts'
 import { GrassNear } from './render/grass-near.ts'
@@ -130,6 +152,10 @@ import { telemetryBake, telemetryBug, telemetryEvent, telemetryOptions, telemetr
 import { autoReduced, recoveryNote, riding as ridingNow } from './ui/crashguard.ts'
 import { FEATURE_OFF, SETTING_DEFS, onSettings, setSetting, settings, type SettingDef } from './ui/settings.ts'
 import { PBR_FOG, photoMode, setRegionFog } from './render/photo.ts'
+import { installPbrGammaFog } from './render/pbr-fog.ts'
+import { setAnisotropyForTier } from './render/aniso.ts'
+import { setFacadeTier } from './render/facade-ktx2.ts'
+import { applyCityLook } from './render/city-looks.ts'
 import { gpuMB, showMemory, watchHeap } from './render/heap.ts'
 import { Minimap } from './ui/minimap.ts'
 import { LocalControls, type Controls } from './controls.ts'
@@ -169,6 +195,12 @@ const ASSETS = new URL('facades/', document.baseURI).href
  * several times below what can be afforded. Until a bake raises the cap, the canopy is closed here.
  */
 const CANOPY = 3
+/** geocodes (ui/geocode.ts): which city a region's codes reload into, how often the = display refreshes (ms), and
+ *  where a restored view looks — at the ground GEO_AHEAD m ahead, or GEO_AHEAD_K camera heights ahead if further */
+const GEO_HOME: Record<string, string> = { paris: 'paris-centre', sf: 'san-francisco' }
+const GEO_HUD_MS = 200
+const GEO_AHEAD = 25
+const GEO_AHEAD_K = 1.5
 
 export async function game(canvas: HTMLCanvasElement, opts: {
   city: string; device: 'bike' | 'treadmill'; traffic?: 'none' | 'some' | 'busy'
@@ -208,7 +240,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
    * network are invisible from the saddle and obvious from thirty metres up, and most of what makes a city
    * look built rather than generated lives up there.
    */
-  view?: 'ride' | 'high'
+  view?: 'ride' | 'high' | 'first'
   /** road traffic (cars and buses): on unless `?cars=0` (2026-09-29) */
   cars?: boolean
   /**
@@ -255,6 +287,8 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   if (showcase) opts = { ...opts, at: { lat: showcase.lat, lon: showcase.lon } }
   // what this device can hold (src/tier.ts, BUGS.md #242): set before anything is built
   const tier = TIERS[opts.tier ?? 'desktop']
+  setAnisotropyForTier(opts.tier ?? 'desktop')
+  setFacadeTier(opts.tier ?? 'desktop')
   // `?rings=2,5` tries other rings on a device without a code change (src/tier.ts has the defaults)
   const rings = new URLSearchParams(location.search).get('rings')?.split(',').map(Number)
   setRings(rings?.[0] ?? tier.view, rings?.[1] ?? tier.mid)
@@ -408,6 +442,8 @@ export async function game(canvas: HTMLCanvasElement, opts: {
    * with this sun, so choosing the hour later would leave a city lit at noon under a midnight sky.
    */
   setTimeOfDay(opts.time ?? 'day')
+  // the city's own light (render/city-looks.ts), under the weather and over the hour; day only
+  if (!new URLSearchParams(location.search).has('nocitylook')) applyCityLook(opts.city, opts.time ?? 'day')
   // and then the weather on top of it, for the same reason and in this order: it modifies the hour it is
   setWeather(opts.weather ?? 'clear')
   // Menu → Settings → Graphics → Fog (owner, 2026-10-15): off clears the air — every material reads this density as
@@ -519,6 +555,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   scene.fogMode = Scene.FOGMODE_EXP
   scene.fogColor = DAYLIGHT.fogColour
   scene.fogDensity = DAYLIGHT.fogDensity * PBR_FOG
+  installPbrGammaFog(scene) // the PBR materials take this density but fog in display space (render/pbr-fog.ts)
   setupGroundLayers(scene)
   plog('scene+ground', Math.round(performance.now() - __t1))
   const __t2 = performance.now()
@@ -856,7 +893,25 @@ export async function game(canvas: HTMLCanvasElement, opts: {
     city.midBuild = (t) => [...massing(scene, [...t.buildings.map(asMassing), ...t.fringe],
       region(pkg.region), city.terrain, ASSETS, `mid:${t.key}`), ...(VIEW <= 1 ? midRoads(scene, (t as { midEdges?: typeof t.edges }).midEdges ?? t.edges, city.terrain, t.key) : [])]
   }
-  if (region(pkg.region).furniture.terraces) city.addLayer(terracesLayer(scene, city.terrain))
+  // and people at their tables (render/cafe-diners.ts): off wherever the street crowd is; bodies baked after the crowd's
+  const cafeDiners = region(pkg.region).furniture.terraces && !off.has('crowd') && !off.has('diners') && !off.has('life') ? new CafeDiners(scene) : null
+  ;(window as unknown as Record<string, unknown>).__diners = () => cafeDiners?.stats()
+  ;(window as unknown as Record<string, unknown>).__dinerSeats = () => cafeDiners?.allSeats()
+  ;(window as unknown as Record<string, unknown>).__terraceGround = terraceGroundStats
+  if (region(pkg.region).furniture.terraces) city.addLayer(terracesLayer(scene, city.terrain, cafeDiners))
+  // street entertainers on the paved squares (render/street-entertainers.ts): mimes, statues, painters, jugglers, a slackline, unicycles
+  const entertainers = !off.has('crowd') && !off.has('entertainers') && !off.has('life') ? new StreetEntertainers(scene, city.terrain, pkg.region ?? 'paris', pkg.origin) : null
+  ;(window as unknown as Record<string, unknown>).__entertainers = () => entertainers?.stats()
+  if (entertainers) city.addLayer(entertainers.layer())
+  // buskers on the pavements and by metro entrances (render/buskers.ts): guitar, accordion, trumpet
+  const buskers = !off.has('crowd') && !off.has('buskers') && !off.has('life') ? new Buskers(scene, city.terrain, pkg.region) : null
+  ;(window as unknown as Record<string, unknown>).__buskers = () => buskers?.stats()
+  ;(window as unknown as Record<string, unknown>).__buskerPin = (x?: number, z?: number) => { if (buskers) buskers.pinned = x === undefined || z === undefined ? null : { x, z } }
+  if (buskers) city.addLayer(buskers.layer())
+  // the market stalls' sellers and customers (render/market-stalls.ts): the same standing bodies, placed by the city's furniture
+  const marketPeople = !off.has('crowd') && !off.has('market') && !off.has('life') ? new CafeDiners(scene, { clip: 'Idle_Loop', name: 'marketPerson', variants: 3 }) : null
+  city.marketPeople = marketPeople
+  ;(window as unknown as Record<string, unknown>).__market = () => marketPeople?.stats()
   mark('terraces')
   // the river's parapets and the bouquinistes on the quays (render/quays.ts)
   const quays = quaysLayer(scene, pkg, city.terrain, region(pkg.region).riverDrop ?? 0, region(pkg.region).lowerQuays, index.quayWalls)
@@ -934,6 +989,17 @@ export async function game(canvas: HTMLCanvasElement, opts: {
     city.addLayer(metroSignsLayer(scene, city.terrain, (x, z) => city.streetBearing(x, z), city.guimardAt ?? (() => true), (x, z) => city.metroSpot.get(`${x},${z}`) ?? null))
   }
   const sky = off.has('sky') ? null : new Sky(scene)
+  // airliners, helicopters, San Francisco's float planes and hot-air balloons (render/aircraft.ts); `?aircraft=N` busier
+  const aircraft = off.has('aircraft') || off.has('life') ? null : new Aircraft(scene, pkg.region ?? '', pkg.origin,
+    (x, z) => city.waterLevelAt(x, z) ?? city.terrain.heightAt(x, z), Number(new URLSearchParams(location.search).get('aircraft') ?? 1) || 1,
+    (x, z, r) => {    // the tallest roof near a point, so low passes clear it
+      let top = -Infinity
+      for (const t of prepared.tiles.values()) for (const b of t.buildings) {
+        if (b.ring.length < 6 || Math.abs(b.ring[0] - x) > r + 60 || Math.abs(b.ring[1] - z) > r + 60) continue
+        top = Math.max(top, (b.baseY ?? city.terrain.heightAt(b.ring[0], b.ring[1])) + (b.height ?? (b.levels ? b.levels * 3.2 : 10)))
+      }
+      return top
+    })
   // ground landmarks pave, as trees clearings (render/vegetation.ts `clear`)
   const clearingsEarly: { x: number; z: number }[][] = []
   let treesReady = false
@@ -957,7 +1023,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   const landmarks = off.has('landmarks') ? null
     // (the sea's level, from the index: `deckAbove` — the piers — places by it; without it every pier fell through to
     //  the drape on the sea bed and stood 3-10 m under the water, BUGS.md #258)
-    : new Landmarks(scene, { ...pkg, seaLevel: index.sea ?? null }, landmarkList, city.terrain, new URL(`landmarks/${pkg.region ?? opts.city}/`, document.baseURI).href)
+    : new Landmarks(scene, { ...pkg, skyline: withRuntimeSkyline(pkg, index.sea ?? 0), seaLevel: index.sea ?? null }, landmarkList, city.terrain, new URL(`landmarks/${pkg.region ?? opts.city}/`, document.baseURI).href)
   // each fitted to its own building as the tile with it arrives — the building as baked, before prepare took it out
   // the statues from the user's models, at most three in memory (render/statues.ts)
   // zoo animals at their hand-placed spots (render/zoo.ts): loaded only when the rider comes near one
@@ -1232,7 +1298,9 @@ export async function game(canvas: HTMLCanvasElement, opts: {
     slowAt.set(e.id, f)
     return f
   }
-  const traffic = new Traffic(graph, trafficLevel, { signals, zoneFactor, carFree, closed, edgeFactor })
+  // a few kick scooters, vespas and motorcycles among the cars (sim/two-wheelers.ts); more vespas in France
+  const twoWheelers = off.has('twowheelers') ? SHARES_NONE : region(pkg.region).roadSigns?.catalogue === 'fr' ? SHARES_PARIS : SHARES_SF
+  const traffic = new Traffic(graph, trafficLevel, { signals, zoneFactor, carFree, closed, edgeFactor, twoWheelers })
   const courtPlayers = new CourtPlayers()
   // the never-stuck squeeze THROUGH a standing car: only on a trainer, which cannot back up (sim/traffic.ts `squeeze`)
   // …and in the trainer modes (slow input: a rider who may have no controls at all, owner 2026-10-03) the squeeze comes
@@ -1598,6 +1666,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
      * ceiling of all. A passenger is a stranger like any other.
      */
     if (!off.has('crowd') && !off.has('cableriders')) void c.ready.then(() => { cableRiders = new CableRiders(scene) })
+    void c.ready.then(() => cafeDiners?.start()).then(() => marketPeople?.start()).then(() => entertainers?.start()).then(() => buskers?.start())
     void c.ready.then(() => {
       strangers = c
       // some strangers walk a dog on a lead (render/dog-walks.ts, dogkit dogs; who has one: sim/crowd.ts `dogShare`)
@@ -2276,8 +2345,6 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   ;(window as unknown as Record<string, unknown>).__routeLeft = () => (route ? Math.round(route.length) : null)
   // the tour's progress, for tools/tour-movie (read-only): the next stop, how many, and whether it just finished
   ;(window as unknown as Record<string, unknown>).__tour = () => ({ id: guide?.tour.id ?? null, next: guide?.upcoming?.n ?? null, of: guide?.count ?? null, ended: tourEndOffered })
-  // the tour's progress, for tools/tour-movie (read-only): the next stop, how many, and whether it just finished
-  ;(window as unknown as Record<string, unknown>).__tour = () => ({ id: guide?.tour.id ?? null, next: guide?.upcoming?.n ?? null, of: guide?.count ?? null, ended: tourEndOffered })
   ;(window as unknown as Record<string, unknown>).__travelled = () => nav.travelled
   // where the rider is, for the bike/run switch to carry over (main.ts)
   // (the ground's height at a lat/lon, for measuring a landmark's slope from tools/probe-eval.ts)
@@ -2668,7 +2735,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
     showBugs()
     // and to beacons, pinned to the spot looked at, with a screenshot (src/telemetry.ts; nothing when telemetry is off)
     bugs.onReport = (b) => telemetryBug(b.text, { lat: b.lat, lon: b.lon, alt: b.spot.y },
-      { street: b.street, facing: b.facing, near: b.near, cam: { lat: b.camLat, lon: b.camLon, y: b.cam.y }, bearing: b.bearing, pitch: b.pitch, localSpot: b.spot })
+      { street: b.street, facing: b.facing, near: b.near, cam: { lat: b.camLat, lon: b.camLon, y: b.cam.y }, bearing: b.bearing, pitch: b.pitch, localSpot: b.spot, geo: geoHere() })
     bugs.onSaved = (n, stored) => debug.toast(stored ? `bug report saved: ${n} in all (Menu → Bug reports)` : 'could not save the bug report: browser storage is full or off')
     bugs.onGo = (b) => { if (opts.goTo) { const why = opts.goTo(`${b.lat}, ${b.lon}`, true); if (why) debug.toast(why) } }
   }
@@ -2682,15 +2749,22 @@ export async function game(canvas: HTMLCanvasElement, opts: {
      * The clipboard stays a bare "lat, lon", which is what pastes into Google Maps.
      */
     const facing = lookingAt()
-    void Promise.all([copyText(text), nearestNames(at)]).then(([ok, names]) => {
-      debug.toast(`${ok ? 'copied' : 'could not copy'}  ${text}`
+    /*
+     * THE GEOCODE (ui/geocode.ts; owner, 2026-11-29): C copies the camera's pose as eight characters — what bug reports are
+     * filed under, and what G or a paste takes back to the same view. The lat, lon is still in the toast.
+     */
+    const geo = geoHere()
+    void Promise.all([copyText(geo ?? text), nearestNames(at)]).then(([ok, names]) => {
+      debug.toast(`${ok ? 'copied' : 'could not copy'}  ${geo ? `${geo}  ·  ` : ''}${text}`
         + (facing ? `\nlooking at: ${facing.label}` : '')
         + (names.length ? `\nnearest: ${names.join(' · ')}` : '')
         + `\nedge ${nav.mapEdgeId()}${nav.edge.name ? ` · ${nav.edge.name}` : ''}   ?city=${opts.city}&start=${nav.mapEdgeId()}`, 9000)
     })
   }, opts.goTo && (() => {
-    const text = prompt('Go to — paste "lat, lon" (from Street View or Google Maps):')
-    if (text) { const why = opts.goTo!(text); if (why) debug.toast(why) }
+    const text = prompt('Go to — a geocode (ABCD-EFGH, from C or the = display) or "lat, lon" (from Street View or Google Maps):')
+    if (!text) return
+    const why = decodeGeo(text) ? geoGo(text) : opts.goTo!(text)
+    if (why) debug.toast(why)
   }), () => {
     const mode = paths.cycle()
     debug.toast(mode === 'full'
@@ -2702,9 +2776,10 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   addEventListener('paste', (e) => {
     if (!opts.goTo || (e.target instanceof HTMLElement && e.target.closest('input, textarea, select'))) return
     const text = e.clipboardData?.getData('text') ?? ''
-    if (!parseLatLon(text)) return
+    const geo = decodeGeo(text) !== null
+    if (!geo && !parseLatLon(text)) return
     e.preventDefault()
-    const why = opts.goTo(text)
+    const why = geo ? geoGo(text) : opts.goTo(text)
     if (why) debug.toast(why)
   })
   /*
@@ -2854,6 +2929,39 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   camera.maxZ = 1400   // comfortably outside the sky dome (SKY_RADIUS)
   camera.fov = 1.02
   scene.activeCamera = camera
+  /*
+   * FIRST PERSON (H, Menu → Ride, `?view=first`; owner, 2026-11-27): the eye at the rider's own eyes, the arms, the
+   * hands on the bars, the stem and the front wheel in the bottom of the view (render/rider.ts `eyeAt`: a helmet cam,
+   * just behind and above the eyes, since the kit's upright pose has the hands under the chin). The near plane comes
+   * in for it — the shoulders are under half a metre off — and goes back out for the chase camera, whose
+   * depth precision the ground layers need. Aboard a transit, frozen or from above, it is the usual camera.
+   */
+  const FPV = {
+    /** near plane, m: the shoulders are ~0.4 m from the helmet cam (render/rider.ts FPV_BACK/FPV_UP) */
+    minZ: 0.3,
+    /** vertical field of view, rad: wider than the chase camera's so the bars and wheel are in it */
+    fov: 1.4,
+    /** looking down from the road ahead, rad, so the bike is in the bottom of the frame */
+    pitch: 0.4,
+    /** how much of the body's lean the view rolls with */
+    roll: 0.6,
+    /** how fast the view follows the bike's heading, 1/s */
+    turn: 10,
+  }
+  let firstPerson = opts.view === 'first'
+  try { if (opts.view !== 'high' && localStorage.getItem('cityengine.view') === 'first') firstPerson = true } catch { /* private mode */ }
+  let fpvHeading = nav.heading()
+  let fpvOn = false
+  const setFirstPerson = (on: boolean): void => {
+    firstPerson = on
+    try { localStorage.setItem('cityengine.view', on ? 'first' : 'chase') } catch { /* fine */ }
+    hud.note(on ? 'first-person view' : 'chase view')
+  }
+  addEventListener('keydown', (e) => {
+    if (e.code !== 'KeyH' || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return
+    if (e.target instanceof HTMLElement && e.target.closest('input, textarea, select')) return
+    setFirstPerson(!firstPerson)
+  })
   // speed, felt (ui/speedlines.ts): the view opens and streaks rush past the edges on a fast descent
   const speedLines = off.has('speedlines') || opts.freeze ? null : new SpeedLines()
 
@@ -2994,6 +3102,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
     { label: 'Pause, look around', info: 'space' },
     { label: 'While paused', info: 'W A S D to move, Q E down and up, drag to orbit, wheel to zoom' },
     { label: 'Turn around', info: 'U' },
+    { label: 'First-person view', info: 'H' },
     { label: 'Straight on', info: 'S' },
     { label: 'Map', info: 'M' },
     { label: 'Search landmarks', info: '/' },
@@ -3028,6 +3137,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
       : { label: '🏁 End ride', hint: 'see the summary', run: endSession },
     { label: 'Ride', sub: (): MenuItem[] => [
       { label: 'Turn around', hint: keyHint('U'), run: () => (controls.press ? controls.press('back') : nav.turnAround()) },
+      { label: firstPerson ? 'Chase view' : 'First-person view', hint: keyHint('H'), run: () => setFirstPerson(!firstPerson) },
       ...(transit.aboard ? [{ label: 'Get off', hint: keyHint('B'), run: transitAction },
         { label: 'Get off right here', hint: 'if stuck', run: () => {
           const pos = transit.abandon(placeOnGraph)
@@ -3727,7 +3837,8 @@ export async function game(canvas: HTMLCanvasElement, opts: {
         beacon.update(dt)
         ;(window as unknown as Record<string, unknown>).__traffic = { traffic, rider: riderNow, state: lastState, hold, speedNow: ride.speed }
         lightClock = trafficLevel === 'none' ? lightClock + dt : traffic.time
-        lamps?.update(now, city.heads.values(), (node, edge) => signals.aspect(node, edge, lightClock))
+        lamps?.update(now, city.heads.values(), (node, edge) => signals.aspect(node, edge, lightClock),
+          (node, edge) => signals.walk(node, edge, lightClock))
         /*
          * A COLLISION, in a junction (owner, 2026-09-29): not animated. The bike stops dead, the car stops too
          * (sim/traffic.ts), a message says so, and both carry on. In the game proper it costs points.
@@ -3767,7 +3878,8 @@ export async function game(canvas: HTMLCanvasElement, opts: {
             })
           }
         }
-        crowd.update(dt, at, near)
+        crowd.update(dt, at, near, traffic.footprints())
+        traffic.setCyclists(crowd.cycleBodies())
         /*
          * …and a PEDESTRIAN (owner, 2026-09-29: "colliding with an NPC is somewhat rare, since they don't cross the
          * street much, but it can happen"): the same tumble and a word of apology. Only riding at some speed — a
@@ -3829,10 +3941,15 @@ export async function game(canvas: HTMLCanvasElement, opts: {
         life.balls = courtPlayers.balls
         life.update(dt, traffic.all.filter((v) => !tunnels.hides(v.edgeId)), walkers, at, strangers?.drawn, city.terrain, focus)
         cableRiders?.update(dt, life.transitBodies, focus)
+        cafeDiners?.update(dt, focus)
+        entertainers?.update(dt, focus)
+        buskers?.update(dt, focus)
+        marketPeople?.update(dt, focus)
         river?.update(dt, focus)
         for (const b of bay) b.update(dt, focus)
       }
       sky?.update(dt, at)
+      aircraft?.update(dt, at)
       beachCrowd?.update(dt)
       // the raised decks (docs/SKYPARKS.md), drained before both layers update: a deck arrives when its
       // landmark's tile streams in, so a one-time hookup at startup would miss every one of them. Trees and
@@ -3851,6 +3968,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
         plantsPlaced = landmarks.plants.length
       }
       trees.update(camera.position)
+      updateLeafMap(camera.position, trees)
       plants.update(camera.position)
 
       // Chase camera. Both the position and the look-at come from the SAME smoothed heading, so the rider
@@ -3954,10 +4072,30 @@ export async function game(canvas: HTMLCanvasElement, opts: {
       camHeight += (lift + groundY - camHeight) * Math.min(1, dt * (vaultH === null ? 4 : 8))
       // (only on the ground, the rider's own speed: not aboard, not from above)
       const felt = high || riding || speedLines === null ? 0 : (lastState?.speed ?? 0)
-      camera.fov += (fovFor(felt) - camera.fov) * Math.min(1, dt * 2)
+      camera.fov += ((fpvOn ? FPV.fov - fovFor(0) : 0) + fovFor(felt) - camera.fov) * Math.min(1, dt * 2)
       speedLines?.update(dt, felt)
+      // The bike points where it is GOING and leans and steers by how fast that turns (bikePose, below)
+      const pose = bikePose(dt, at, heading, onBoard ? 0 : state.speed)
       const wheelCam = transit.aboard?.kind === 'wheel' ? skystar?.cameraAboard() : null
-      if (!frozen && wheelCam) {
+      // first person: at the rider's eyes, once the body is there to look out of
+      let dh = pose.heading - fpvHeading
+      while (dh > Math.PI) dh -= 2 * Math.PI
+      while (dh < -Math.PI) dh += 2 * Math.PI
+      fpvHeading += dh * Math.min(1, dt * FPV.turn)
+      const eye = firstPerson && !frozen && !high && !riding && !riderHidden
+        ? rider?.eyeAt(at, pose.heading, pose.lean, groundY) ?? null : null
+      if (!!eye !== fpvOn) {
+        fpvOn = !!eye
+        rider?.setFirstPerson(fpvOn)
+        camera.minZ = fpvOn ? FPV.minZ : 0.9
+        if (fpvOn) { fpvHeading = pose.heading; camera.fov = FPV.fov }
+      }
+      if (eye) {
+        camera.position.copyFrom(eye)
+        // the road's own grade ahead (the chase camera's aim), and a little below it
+        const grade = Math.atan2(aheadY + 1.3 - eye.y, 12)
+        camera.rotation.set(-(grade - FPV.pitch), fpvHeading, -FPV.roll * Math.max(-0.35, Math.min(0.35, pose.lean)))
+      } else if (!frozen && wheelCam) {
         // up on the wheel: the camera rides beside the gondola, looking out over the Wharf to the bay
         camera.position.copyFrom(wheelCam.eye)
         camera.setTarget(wheelCam.look)
@@ -3980,8 +4118,6 @@ export async function game(canvas: HTMLCanvasElement, opts: {
       updateWater(scene, now / 1000, camera.position)
       rain?.update(dt, camera.position)
 
-      // The bike points where it is GOING and leans and steers by how fast that turns (bikePose, below)
-      const pose = bikePose(dt, at, heading, onBoard ? 0 : state.speed)
       rider?.update(dt, at, pose.heading, state.speed, state.crank, pose.lean, state.working, groundY, pose.steer)
       ;(window as unknown as Record<string, unknown>).__pose = { ...pose, navLean: sm.lean, speed: state.speed }
       life.riderShadow(at, pose.heading, groundY)
@@ -4203,6 +4339,66 @@ export async function game(canvas: HTMLCanvasElement, opts: {
     hud.banner(forfeit.length ? 'Jumped — delivery forfeit' : 'Jumped', `${lat.toFixed(5)}, ${lon.toFixed(5)} · ${placeName(at)}`)
     return true
   }
+  /*
+   * GEOCODES (ui/geocode.ts): the camera's pose as eight characters, and back. Going to one puts the rider on the nearest
+   * street (as `__jump` does) and holds the camera exactly where the code says, frozen; space rides on from there.
+   * A code from the other region, or one outside a mini city's streets, reloads into that region's full city with
+   * `?geo=`, which is applied once the game is up.
+   */
+  function geoHere(): string | null {
+    const f = camera.position
+    const d = camera.getTarget().subtract(f)
+    const ll = proj.toLatLon(f)
+    return encodeGeo({ lat: ll.lat, lon: ll.lon, alt: f.y - city.terrain.heightAt(f.x, f.z),
+      heading: Math.atan2(d.x, d.z) })
+  }
+  function geoGo(text: string): string | null {
+    const o = proj.toLatLon({ x: 0, z: 0 })
+    const here = regionAt(o.lat, o.lon)
+    const g = decodeGeo(text, here?.id)
+    if (!g) return `not a geocode: ${text.slice(0, 40)}`
+    if ('error' in g) return g.error
+    const reload = (): null => {
+      const q = new URLSearchParams(location.search)
+      q.set('city', GEO_HOME[g.region] ?? opts.city)
+      q.set('geo', g.code)
+      q.delete('at'); q.delete('start')
+      location.search = `?${q}`
+      return null
+    }
+    if (g.region !== here?.id) return reload()
+    const p = proj.toLocal({ lat: g.lat, lon: g.lon })
+    // the rider to the nearest street first (it drops any held view); none near: this mini city has not got the spot
+    if (!(w.__jump as (a: number, b: number) => boolean)(g.lat, g.lon) && opts.city !== GEO_HOME[g.region]) return reload()
+    // no pitch in the code: look at the ground ahead, GEO_AHEAD metres or GEO_AHEAD_K heights out, whichever is further
+    const ground = city.terrain.heightAt(p.x, p.z)
+    const from = new Vector3(p.x, ground + g.alt, p.z)
+    const ahead = Math.max(GEO_AHEAD, g.alt * GEO_AHEAD_K)
+    held = { from, to: new Vector3(p.x + Math.sin(g.heading) * ahead, ground + 1.5, p.z + Math.cos(g.heading) * ahead) }
+    if (!frozen) { frozen = true; orbit.active = true; debug.frozen(true) }
+    streamAt(held.to)
+    hud.banner(g.code, `${g.lat.toFixed(5)}, ${g.lon.toFixed(5)} · ${placeName(p)}`)
+    return null
+  }
+  /*
+   * = shows the geocode continuously, top centre (remembered across reloads, for recordings). Big, monospace,
+   * white on black, so it survives video compression; refreshed GEO_HUD_MS, not per frame.
+   */
+  const geoHud = document.createElement('div')
+  geoHud.style.cssText = 'position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:6;padding:3px 10px;border-radius:5px;'
+    + 'background:#000c;color:#fff;font:700 18px ui-monospace,Menlo,monospace;letter-spacing:1px;pointer-events:none'
+  document.body.appendChild(geoHud)
+  let geoShown = false
+  try { geoShown = localStorage.getItem('geoHud') === '1' } catch { /* storage off */ }
+  const geoTick = (): void => { geoHud.hidden = !geoShown; if (geoShown) geoHud.textContent = `${geoHere() ?? '(outside the regions)'}  ${opts.city}` }
+  geoTick()
+  setInterval(geoTick, GEO_HUD_MS)
+  addEventListener('keydown', (e) => {
+    if (e.code !== 'Equal' || e.repeat || welcomeOpen() || (e.target instanceof HTMLElement && e.target.closest('input, textarea, select, [contenteditable]'))) return
+    geoShown = !geoShown
+    try { localStorage.setItem('geoHud', geoShown ? '1' : '0') } catch { /* storage off */ }
+    geoTick()
+  })
   w.__pick = (x: number, y: number) => {
     const hit = scene.pick(x, y, (m) => m.isEnabled() && m.isVisible, false, camera)
     return hit?.hit ? { mesh: hit.pickedMesh?.name, at: hit.pickedPoint?.asArray().map((v) => Math.round(v * 10) / 10) } : null
@@ -4239,6 +4435,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
     void copyText(text).then((ok) => debug.toast(`${ok ? 'view copied' : 'could not copy'} — paste it into views/${opts.city}.json\n${text}`))
   })
   ;(window as unknown as { gameReady?: boolean }).gameReady = true
+  { const g = new URLSearchParams(location.search).get('geo'); if (g) { const why = geoGo(g); if (why) debug.toast(why) } }
   // beacons (src/telemetry.ts): the rider's place for heartbeats, a frame for bug screenshots, and loading is over
   telemetryBake(src.stamp)
   telemetryWorld(() => { const ll = proj.toLatLon(lastAt); return { lat: ll.lat, lon: ll.lon, alt: nav.elevation().y, street: nav.edge.name || undefined } },

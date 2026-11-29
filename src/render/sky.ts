@@ -188,7 +188,8 @@ export class Sky {
      * one day — haze with distance, a sun that colours the sky it sits in, cloud shadow on the ground — and
      * that will reuse this. `new Sky(scene, { clouds: 34 })` brings them back for anyone experimenting.
      */
-    const o: SkyOptions = { clouds: 0, birds: 7, planes: 2, ...opts }
+    // (planes: 0 — the airliners are render/aircraft.ts now; these sat past the far plane and were never drawn)
+    const o: SkyOptions = { clouds: 0, birds: 7, planes: 0, ...opts }
 
     if (!domeRegistered) {
       Effect.ShadersStore['skyDomeVertexShader'] = DOME_VERTEX

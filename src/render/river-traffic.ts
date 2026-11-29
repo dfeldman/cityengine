@@ -14,10 +14,11 @@ import { MeshBuilder } from './buildings.ts'
 import { box, wedge, type Rgb } from './models.ts'
 import { cartoonMaterial } from './cartoon-material.ts'
 import { waterMaterial } from './fountains.ts'
+import { GLASS, marineFinish } from './moored.ts'
 
 export const F = 0
 export const WHITE: Rgb = [0.93, 0.93, 0.9]
-export const GLASS: Rgb = [0.16, 0.24, 0.3]
+export { GLASS } from './moored.ts'
 export const DARK: Rgb = [0.1, 0.11, 0.13]
 export const SHIRTS: Rgb[] = [[0.8, 0.2, 0.2], [0.2, 0.35, 0.7], [0.95, 0.85, 0.3], [0.9, 0.9, 0.9], [0.15, 0.15, 0.18], [0.3, 0.6, 0.35], [0.85, 0.5, 0.6]]
 
@@ -112,6 +113,7 @@ export class RiverTraffic {
       const kind = fleet[i % fleet.length]
       const out = new MeshBuilder()
       const { L, B } = kind.build(out, 7919 * (i + 1))
+      marineFinish(out)
       const mesh = new Mesh(`riverboat:${i}`, scene)
       out.toVertexData().applyToMesh(mesh)
       mesh.material = mat

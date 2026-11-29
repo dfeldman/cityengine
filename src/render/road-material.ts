@@ -18,6 +18,7 @@
  *      ──────┬──────────────┬───────┬──────────────┬──────
  *       dark │    polished  │ line  │   polished   │ dark
  */
+import { anisotropic } from './aniso.ts'
 import { Constants } from '@babylonjs/core/Engines/constants'
 import { Effect } from '@babylonjs/core/Materials/effect'
 import { ShaderMaterial } from '@babylonjs/core/Materials/shaderMaterial'
@@ -26,7 +27,7 @@ import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 import type { Scene } from '@babylonjs/core/scene'
 import { DAYLIGHT, NIGHT, WETNESS, type SkyLook } from './facade-material.ts'
 import { GRASS_GLSL, getGrassDetail } from './grass-glsl.ts'
-import { LITTER_GLSL, LITTER_UNIFORMS, LT, SITE, bindLitter, litterDefines } from './litter-glsl.ts'
+import { LITTER_GLSL, LITTER_UNIFORMS, LT, SITE, bindLitter, litterDefines, litterSamplers } from './litter-glsl.ts'
 
 /** How many metres of road one tile of a surface page covers. Matches tools/roadgen/paint.py. */
 export const ROAD_PAGE_METRES = 6.0
@@ -248,6 +249,102 @@ const TRAIL_SURFACE = `
         base = mix(base, lc, leaf);
       }
     }
+  }
+#endif
+`
+
+/**
+ * PAVEMENTS (docs/VISUAL-UPGRADE-PLAN.md item 6). The corridor layer (render/city.ts) is what shows of the pavements and
+ * the junctions' footways round the carriageway. Its street strips carry −1 − the carriageway's half-width in the colour
+ * alpha (so −1 is a strip with no kerb, a foot way), and uv = (metres across from the centre line, metres along); a
+ * junction's hull carries −0.75 and is laid on world axes. Anything else on the layer (a brick street's pavement: 0) is
+ * left as it was. Compiled only into the corridor's material (PAVE 1 San Francisco, 2 Paris) and only with ROAD DETAIL on:
+ * level 1 the joints, kerb and per-slab tone; level 2 adds stains, aggregate, patches and granite speckle. Arithmetic only.
+ *   SF: pale scored concrete slabs on a grid from the kerb, a darker kerb top, an expansion joint every few slabs.
+ *   Paris: fine warm asphalt (the page's grain kept as a ratio), patches, a granite kerb in 1 m blocks.
+ */
+export const PV = {
+  /** SF: the slab (m), a score line's width (m) and shade, an expansion joint every `exp` slabs, its width and shade */
+  slab: 1.52, joint: 0.03, jointShade: 0.56, exp: 4, expW: 0.045, expShade: 0.45,
+  /** SF: per-slab tone swing, a slab's own mottle, the stains' scale (m), strength and colour */
+  tone: 0.14, mottle: 0.1, stain: 2.6, stainAmt: 0.55, stainShade: [0.8, 0.78, 0.74] as const,
+  /** SF: the kerb's top band (m) and its shade */
+  kerbW: 0.22, kerbShade: 0.84,
+  /** Paris: the asphalt's colour, how much of the page's grain and broad tone it keeps, the aggregate's chip (m) and swing */
+  trottoir: [0.205, 0.197, 0.185] as const, grain: 0.75, agg: 0.022, aggAmp: 0.22,
+  /** Paris: patches: a cell (m) along, the odds, the shades (darker newer / lighter older) */
+  patch: 11, patchOdds: 0.35, patchDark: 0.86, patchLight: 1.12,
+  /** Paris: the granite kerb: width (m), block length (m), colour */
+  gkW: 0.3, gkLen: 1.0, granite: [0.62, 0.61, 0.59] as const,
+}
+let PAVE_PARIS = false
+/** the city's pavement style, before the first material is made (render/city.ts) */
+export function setPavementStyle(paris: boolean): void { PAVE_PARIS = paris }
+const PAVE_SURFACE = `
+#if PAVE > 0
+  {
+    float pOn = step(vHalf, -0.6);
+    bool pStrip = vHalf < -0.95;
+    float pKerb = pStrip ? -vHalf - 1.0 : 0.0;
+    float pk = step(0.3, pKerb);
+    vec2 pc = pStrip ? vec2(abs(across) - pKerb, along) : vWorld.xz;
+    vec2 pfw = fwidth(pc);
+    float pFar = max(pfw.x, pfw.y);
+    float pwf = length(fwidth(vWorld.xz));
+    vec3 pv;
+#if PAVE == 1
+    float pNear = 1.0 - smoothstep(0.2, 0.6, pFar / ${f(PV.slab)});
+    vec2 sc = vec2(pc.x - pk * ${f(PV.kerbW)}, pc.y) / ${f(PV.slab)};
+    vec2 cell = floor(sc);
+    vec2 fr = (fract(sc + 0.5) - 0.5) * ${f(PV.slab)};
+    float jt = clamp(line(fr.x, ${f(PV.joint)}, pfw.x) + line(fr.y, ${f(PV.joint)}, pfw.y), 0.0, 1.0);
+    float ex = (fract(sc.y / ${f(PV.exp)} + 0.5) - 0.5) * ${f(PV.slab * PV.exp)};
+    float je = line(ex, ${f(PV.expW)}, pfw.y);
+    pv = base * (1.0 + (hashc(cell + 3.0 * step(0.0, across)) - 0.5) * ${f(PV.tone)} * pNear);
+#if ROAD_DETAIL > 1
+    pv *= 1.0 + (vnoise(pc * 1.9 + cell * 7.3) - 0.5) * ${f(PV.mottle)} * pNear;
+    float st = smoothstep(0.58, 0.9, vnoise(vWorld.xz * ${f(1 / PV.stain)} + 41.0)) * (0.6 + 0.4 * vnoise(vWorld.xz * 1.3));
+    pv *= mix(vec3(1.0), ${v3(PV.stainShade)}, st * ${f(PV.stainAmt)});
+#endif
+    pv *= 1.0 - jt * ${f(1 - PV.jointShade)} - je * ${f(1 - PV.expShade)};
+    float kb = pk * (1.0 - smoothstep(${f(PV.kerbW)} - pfw.x, ${f(PV.kerbW)} + pfw.x, pc.x));
+    pv *= mix(1.0, ${f(PV.kerbShade)}, kb);
+    pv *= 1.0 - line(pc.x - ${f(PV.kerbW)}, ${f(PV.joint)}, pfw.x) * pk * ${f(1 - PV.jointShade)};
+#else
+    float pNear = 1.0 - smoothstep(0.15, 0.5, pFar / ${f(PV.gkLen)});
+    float g = dot(base, vec3(0.333)) / max(dot(mean * vTint * 1.25, vec3(0.333)), 0.02);
+    pv = ${v3(PV.trottoir)} * mix(1.0, g, ${f(PV.grain)});
+#if ROAD_DETAIL > 1
+    // fine aggregate, gone before a chip is a pixel
+    pv *= 1.0 + (hashc(floor(vWorld.xz / ${f(PV.agg)})) - 0.5) * ${f(PV.aggAmp)} * (1.0 - smoothstep(${f(PV.agg * 0.4)}, ${f(PV.agg * 1.2)}, pwf));
+    // patches: a trench filled with newer (darker) or an old (paler) square of asphalt, each side on its own
+    float pcy = floor(pc.y / ${f(PV.patch)});
+    float ph = hashc(vec2(pcy, 13.0 + step(0.0, across)));
+    if (ph < ${f(PV.patchOdds)}) {
+      float la = pc.y - pcy * ${f(PV.patch)};
+      float a0 = fract(ph * 7.31) * 0.5 * ${f(PV.patch)};
+      float a1 = a0 + (0.12 + 0.3 * fract(ph * 3.17)) * ${f(PV.patch)};
+      float c0 = pk * ${f(PV.gkW)} + fract(ph * 11.7) * 2.0;
+      float c1 = c0 + 0.6 + 1.8 * fract(ph * 5.93);
+      float d = max(max(a0 - la, la - a1), max(c0 - pc.x, pc.x - c1));
+      float fw = pfw.x + pfw.y;
+      float shade = fract(ph * 23.1) < 0.6 ? ${f(PV.patchDark)} : ${f(PV.patchLight)};
+      pv *= mix(1.0, shade, 1.0 - smoothstep(-fw, fw, d));
+      pv *= 1.0 - line(d, 0.04, fw) * 0.25;
+    }
+#endif
+    // the granite kerb: 1 m blocks, each its own shade, a joint between, a dark line where it meets the asphalt
+    float kb = pk * (1.0 - smoothstep(${f(PV.gkW)} - pfw.x, ${f(PV.gkW)} + pfw.x, pc.x));
+    float bu = pc.y / ${f(PV.gkLen)};
+    vec3 gran = ${v3(PV.granite)} * (0.9 + 0.2 * hashc(vec2(floor(bu), 71.0 + step(0.0, across))) * pNear);
+#if ROAD_DETAIL > 1
+    gran *= 1.0 + (hashc(floor(vWorld.xz / 0.015)) - 0.5) * 0.3 * (1.0 - smoothstep(0.006, 0.018, pwf));
+#endif
+    gran *= 1.0 - line((fract(bu + 0.5) - 0.5) * ${f(PV.gkLen)}, 0.012, pfw.y) * 0.45;
+    pv = mix(pv, gran, kb);
+    pv *= 1.0 - line(pc.x - ${f(PV.gkW)}, 0.025, pfw.x) * pk * 0.45;
+#endif
+    base = mix(base, pv, pOn);
   }
 #endif
 `
@@ -541,6 +638,7 @@ ${TRAIL_SURFACE}
     base = mix(base, paint * wear, clamp(centre + edges, 0.0, 1.0) * 0.92);
   }
 #endif
+${PAVE_SURFACE}
 
   /*
    * Where the water stands. Puddles are low-frequency noise in WORLD metres, so they stay put as the rider
@@ -709,16 +807,18 @@ export function roadMaterial(scene: Scene, surface: string, assetBase: string,
 
   // (a park trail of a page with a look, road detail on: render/city.ts gives its strips their half-width)
   const look = variant === 'layer:trail' && ROAD_DETAIL > 0 ? TRAIL_LOOK[surface] : undefined
+  const ltSite = litterSite(surface, variant)
   const mat = new ShaderMaterial(name, scene, 'road', {
     attributes: ['position', 'normal', 'uv', 'color'],
     uniforms: ['world', 'worldViewProjection', 'sunDir', 'sunColour', 'skyColour', 'groundColour',
       'fogColour', 'fogDensity', 'pageMetres', 'marked', 'night', 'wetness', 'zenith', 'horizon', 'eye', 'cliff', 'lanes', ...LITTER_UNIFORMS],
-    samplers: ['surfaceTex'],
+    samplers: ['surfaceTex', ...litterSamplers(false, ltSite)],
     defines: [`#define ROAD_DETAIL ${ROAD_DETAIL}`, `#define GRASS_DETAIL ${getGrassDetail()}`,
       `#define GRASS_GROUND ${surface === 'grass' && !variant && getGrassDetail() > 0 ? 1 : 0}`, ...trailDefines(look),
-      ...litterDefines(litterSite(surface, variant))],
+      ...litterDefines(ltSite),
+      `#define PAVE ${variant === 'layer:corridor' && ROAD_DETAIL > 0 ? (PAVE_PARIS ? 2 : 1) : 0}`],
   })
-  bindLitter(mat, scene)
+  bindLitter(mat, scene, false, ltSite)
   // (only the base ground's own material: a road, a deck's sides and the painted layers are never cliffs)
   mat.setFloat('cliff', CLIFF_SURFACES.has(surface) && !variant ? 1 : 0)
   /*
@@ -737,7 +837,7 @@ export function roadMaterial(scene: Scene, surface: string, assetBase: string,
    * Swapped on a render observer rather than `onLoadObservable`, because a texture whose image is already
    * in the browser's cache never fires that observable and the road would keep its flat pixel for ever.
    */
-  const tex = new Texture(`${assetBase}${surface}.png`, scene, false, false)
+  const tex = anisotropic(new Texture(`${assetBase}${surface}.png`, scene, false, false))
   tex.wrapU = Texture.WRAP_ADDRESSMODE
   tex.wrapV = Texture.WRAP_ADDRESSMODE
   const thumb = PAGE_THUMB[surface]

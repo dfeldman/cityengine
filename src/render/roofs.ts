@@ -230,10 +230,45 @@ export interface RoofSpec {
 }
 
 /**
+ * ROOF MATERIAL (docs/VISUAL-UPGRADE-PLAN.md item 5). Every surface the roof builders emit is tagged, in the vertex alpha's
+ * integer part, with a roof kind the facade shader draws procedurally (facade-material.ts, ROOF_*): 3 zinc, 4 slate, 5 clay tile,
+ * 6 flat (tar and gravel). The pages keep 0..2; the fraction still carries glass / grass codes. Chosen here from the roof's shape
+ * and colour (a red-brown pitched roof is tile; a grey one zinc or slate by the building's own hash), so no new data is needed.
+ */
+export const ROOF_KIND_ZINC = 3, ROOF_KIND_SLATE = 4, ROOF_KIND_TILE = 5, ROOF_KIND_FLAT = 6
+const ROOF_TILE_RED = 1.18     // a roof whose r exceeds g by this ratio (and b by 1.3x) is clay tile
+const ROOF_SLATE_ODDS = 0.35   // of the grey pitched roofs, the share that is slate rather than zinc
+export function roofKindOf(ring: Pt[], spec: RoofSpec): number {
+  if (spec.shape === 'flat' || spec.height < 0.3) return ROOF_KIND_FLAT
+  const [r, g, b] = spec.colour
+  if (r > g * ROOF_TILE_RED && r > b * 1.3) return ROOF_KIND_TILE
+  let hx = 0, hz = 0
+  for (const p of ring) { hx += p.x; hz += p.z }
+  const h = Math.abs(Math.sin(hx * 12.9898 + hz * 78.233) * 43758.5453) % 1
+  return h < ROOF_SLATE_ODDS ? ROOF_KIND_SLATE : ROOF_KIND_ZINC
+}
+function tagRoof(out: MeshBuilder, c0: number, kind: number): void {
+  const c = out.colors
+  for (let i = c0 + 3; i < c.length; i += 4) if (c[i] === 0) c[i] = kind
+}
+export function buildRoof(out: MeshBuilder, ring: Pt[], spec: RoofSpec): number {
+  const c0 = out.colors.length
+  const r = buildRoofInner(out, ring, spec)
+  tagRoof(out, c0, roofKindOf(ring, spec))
+  return r
+}
+export function buildRoofAroundCourts(out: MeshBuilder, ring: Pt[], holes: Pt[][], spec: RoofSpec): number {
+  const c0 = out.colors.length
+  const r = buildRoofAroundCourtsInner(out, ring, holes, spec)
+  tagRoof(out, c0, roofKindOf(ring, spec))
+  return r
+}
+
+/**
  * Build a roof on `ring`, returning the height it reaches. The wall builder uses that to know where the
  * building actually stops.
  */
-export function buildRoof(out: MeshBuilder, ring: Pt[], spec: RoofSpec): number {
+function buildRoofInner(out: MeshBuilder, ring: Pt[], spec: RoofSpec): number {
   const { y, colour } = spec
   const size = ringSize(ring)
   const h = Math.max(0, Math.min(spec.height, size * 0.9))
@@ -701,7 +736,7 @@ function rngOf(seed: number): () => number {
  * Where the band is too thin for both slopes to fit (the insets would cross), a flat top with holes instead —
  * never a roof across a courtyard.
  */
-export function buildRoofAroundCourts(out: MeshBuilder, ring: Pt[], holes: Pt[][], spec: RoofSpec): number {
+function buildRoofAroundCourtsInner(out: MeshBuilder, ring: Pt[], holes: Pt[][], spec: RoofSpec): number {
   const { y, colour } = spec
   const flat = (): number => { capPolygonWithHoles(out, [ring, ...holes], y, colour, 0); return y }
   if (spec.shape === 'flat' || spec.height < 0.3) return flat()

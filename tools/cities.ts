@@ -543,6 +543,14 @@ export const CITIES: CitySpec[] = [
     styles: [{ id: 'haussmann', weight: 1 }],
     note: 'A test area: Pont de Grenelle right bank stairs (docs/SEINE-MULTILEVEL.md).',
   },
+  /* Track beds heaping ground along the lines (tools/rail-bed-survey.ts, 2026-11-27). */
+  {
+    id: 'porte-versailles-mini', live: false, test: true, region: 'paris',
+    name: 'Porte de Versailles test area (track beds)',
+    centre: { lat: 48.8325, lon: 2.2885 }, radius: 800, wide: false, ground: 'grass', datum: 32.94,
+    styles: [{ id: 'haussmann', weight: 1 }],
+    note: 'A test area: the T3a down Boulevard Lefebvre to Boulevard Victor (a tram bed held to a railway grade stood 5.8 m over the street) and the Petite Ceinture on its bank beside it (its bed 8.7 m over the lidar).',
+  },
   /* The band's regressions on the first paris-centre band bake (plans/bridgeheads/NOTES.md, 2026-11-08). */
   {
     id: 'louvre-mini', live: false, test: true, region: 'paris',

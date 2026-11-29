@@ -51,7 +51,9 @@ export const GR = {
   /** darker tufts (how much of dark they mix to), worn bare ground (share of its type below, bare mixes to this much) */
   tuftAmt: 0.55, wearAmt: 0.85,
   /** mowing stripes on manicured: the band width (m), the world direction (unit), brightness swing */
-  stripeW: 3.2, stripeDir: [0.8, 0.6] as [number, number], stripeAmp: 0.24,
+  // (0.24 swung the bands a quarter either way, bold diagonals across every garden lawn that the aerials do not show — the Carrousel's
+  //  and the Tuileries' read as one even green from above; owner, 2026-11-28: a hint of them, close up)
+  stripeW: 3.2, stripeDir: [0.8, 0.6] as [number, number], stripeAmp: 0.08,
   /** flecks (clover, weed, flowers): cells per metre, the depth (m) they are gone by (odds: upkeep.fleck) */
   fleckDens: 5, fleckNear: 24,
   /** grazing angle (blade sides, not soil): the yellow shift, the saturation gain, the brightening far off (depth m from, to) */

@@ -276,7 +276,7 @@ if (params.get('model')) {
     // the city's own in-place jump (game.ts `__jump`), so going to a place inside it does not reload the page
     goTo: (text: string, here?: boolean) => goTo(text, cities, here ? city : undefined,
       (ll) => (window as unknown as { __jump?: (lat: number, lon: number) => boolean }).__jump?.(ll.lat, ll.lon) ?? false),
-    view: params.get('view') === 'high' ? 'high' : 'ride',
+    view: params.get('view') === 'high' ? 'high' : params.get('view') === 'first' ? 'first' : 'ride',
     freeze: params.get('freeze') === '1',
     paths: params.get('paths') === '1',
     // (a Dandyhorse launch first, then the address, then Menu → Settings → Graphics)

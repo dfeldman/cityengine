@@ -50,7 +50,8 @@ const PALM_SEEDS: Record<PalmKind, number> = { canary: 1, fan: 2, queen: 3, spik
 // The species a city plants come from its region (render/flora.ts): San Francisco's include generated palms.
 
 interface TreeEntry { species: string; file: string; height: number; bounds?: { top: number }; season?: string; base?: string }
-type Model = { parts: Mesh[]; far: Mesh[]; farther: Mesh[]; park: boolean; top: number; palm?: boolean }
+/** `farTop`: the top of the model `farther` was borrowed from (collapseFarTiers), so its trees can be rescaled to their own height */
+type Model = { parts: Mesh[]; far: Mesh[]; farther: Mesh[]; park: boolean; top: number; palm?: boolean; farTop?: number }
 
 /** Where a tree goes, worked out once at load and then never again. */
 /** `height` is the tree's height in METRES, not a scale: the models are forest trees of all sizes */
@@ -63,6 +64,8 @@ const MAX_FULL = 50
 const MAX_LIGHT = 300
 /** past this a tree is drawn as its crown alone, in cities that ask (`farCrowns`) */
 const FAR_CROWN = 350
+/** the middle tier (LOD1) is also borrowed from the pool's representative; off, each tree keeps its own LOD1 and only LOD2 is shared */
+const COLLAPSE_MID = false
 
 /** the tallest tree a clearing's crown reach is reckoned for (m): bounds the box test, nothing is cut at it */
 const CLEAR_MAX_HEIGHT = 30
@@ -269,8 +272,14 @@ export class Vegetation {
     if (!this.dirty || this.models.length === 0) return
     this.dirty = false
     this.plantings = [...this.byTile.values()].flat()
+    this.ver++
     this.plant()
   }
+
+  /** the trees planted now, and a count that moves whenever they change: the leaf map's source (render/leaf-map.ts) */
+  private ver = 0
+  get version(): number { return this.ver }
+  get trees(): readonly Planting[] { return this.plantings }
 
   /**
    * Load a handful of models and plant everything on them.
@@ -521,7 +530,7 @@ export class Vegetation {
    * The variants are worth their cost where they are seen. PARKS.md: *"a park that repeats four models
    * every 4.5 m reads as wallpaper at rider speed"* — at rider speed, in the near ring. At two hundred
    * metres, under this park's own canopy and its fog, a tree is a dark shape and which of five oaks it is
-   * cannot be told. So the near ring keeps every variant and the two far tiers of a pool are all redirected
+   * cannot be told. So the near and middle rings keep every variant and the farthest tier of a pool is redirected (COLLAPSE_MID puts the middle back)
    * to ONE member of it: the variants stop multiplying with the distance bands, and the tail goes.
    *
    * The representative is the pool's MEDIAN by height rather than its first, because a planting's matrix is
@@ -538,7 +547,9 @@ export class Vegetation {
       const trees = pool.filter((m) => !m.palm)
       if (trees.length < 2) continue
       const rep = [...trees].sort((a, b) => a.top - b.top)[Math.floor(trees.length / 2)]
-      for (const m of trees) { m.far = rep.far; m.farther = rep.farther }
+      // (the middle tier stays each model's own: borrowing it swapped a tree for another species at the
+      // LOD0→LOD1 line, which in a grove is only 30 m off; owner, 2026-11-28: "trees change a lot going from lod1 to lod0")
+      for (const m of trees) { if (COLLAPSE_MID) m.far = rep.far; m.farther = rep.farther; m.farTop = rep.top }
     }
   }
 
@@ -635,9 +646,18 @@ export class Vegetation {
          * A palm keeps its model: its outline is the whole of it.
          */
         if (this.farCrowns && this.crownMesh && d > FAR_CROWN && !model.palm) { crowns.push(mat[12], mat[13], mat[14], p.height); return }
-        for (const part of d < nearR ? model.parts : d < midR ? model.far : model.farther) {
+        const tier = d < nearR ? 0 : d < midR ? 1 : 2
+        // a tier borrowed from another model is drawn at THIS tree's height: the matrix was scaled from this model's top
+        let m4 = mat
+        const borrowed = model.farTop !== undefined && model.farTop !== model.top && (tier === 2 || (tier === 1 && COLLAPSE_MID))
+        if (borrowed) {
+          const k = model.top / model.farTop!
+          m4 = mat.slice()
+          for (let j = 0; j < 12; j++) if (j % 4 !== 3) m4[j] *= k
+        }
+        for (const part of tier === 0 ? model.parts : tier === 1 ? model.far : model.farther) {
           const list = buckets.get(part) ?? []
-          list.push(mat)
+          list.push(m4)
           buckets.set(part, list)
         }
       })
@@ -819,6 +839,7 @@ export function foliageLights(scene: Scene): void {
     const sky = new HemisphericLight('foliage', new V3(0, 1, 0), scene)
     sky.diffuse = DAYLIGHT.skyColour.scale(1.5)
     sky.groundColor = DAYLIGHT.groundColour.scale(1.6)
+    sky.specular = new Color3(0, 0, 0)
     /*
      * Dimmed under cloud. Overcast raises the ambient and drops the sun, which is right for the city but
      * leaves the trees — the one thing here lit by real Babylon lights rather than by hand — brighter

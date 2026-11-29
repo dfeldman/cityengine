@@ -746,19 +746,31 @@ export function liftViaducts(decks: PackedRail[], ground: (x: number, z: number)
 const BED_REACH = 60
 /** a railway's steepest (the RER's ramps into their tunnels are about this; a street's hole is far past it) */
 const BED_GRADE = 0.04
+/**
+ * …and a tram's, which climbs the street it runs in (2026-11-27, Boulevard Victor at the Porte de Versailles: the T3a comes down
+ * from the Porte de Vanves 27 m in 800 m, steeper than 4 % for stretches, and held to a railway's grade its bed stood 5.8 m over the
+ * boulevard at the foot of the slope, the ground heaped up to it in a ridge along the track). A street's hole is still far past it.
+ */
+const BED_GRADE_TRAM = 0.1
 /** the line sampled this often */
 const BED_STEP = 4
 /** a run this far under the level, with a rim both sides, is a deck: the ground has the hole under a bridge */
 const HOLE_DEEP = 2.5
 /** …from where the ground comes back to within this of the level */
 const HOLE_RIM = 0.7
-/** …and no longer than this: longer is a valley */
-const HOLE_LONG = 150
+/**
+ * …and no longer than this: longer is a valley. (Was 150; 2026-11-27, the Petite Ceinture by the Porte de Versailles crosses ~180 m of
+ * flat streets on a viaduct OSM tags only `layer=1`, and taken for a valley its bed heaped an 8 m bank along it over the streets.)
+ */
+const HOLE_LONG = 300
 /** …and at least this long, or it is a culvert's dimple */
 const HOLE_SHORT = 8
 /** a line this short takes its level from the longer line beside it (a crossover's window is all hole) */
 const BED_SHORT = 150
 const BED_BESIDE = 20
+/** a track within this of another's deck (metres), its level within DECK_LEVEL of the deck's, is on that deck (two tracks over one viaduct) */
+const DECK_BESIDE = 10
+const DECK_LEVEL = 3
 /** the ground's posts within this of a line go to its level */
 export const BED_WIDE = 6
 
@@ -835,7 +847,7 @@ const sampleLine = (l: Line, s: number): Pt => {
 }
 
 /** the level at each sample, given the ground at each and which samples the way itself calls a bridge */
-export function bedProfile(g: number[], tagged: boolean[], step = BED_STEP): number[] {
+export function bedProfile(g: number[], tagged: boolean[], step = BED_STEP, grade = BED_GRADE): number[] {
   const n = g.length
   const reach = Math.round(BED_REACH / step)
   const b = new Array<number>(n).fill(NaN)
@@ -857,13 +869,13 @@ export function bedProfile(g: number[], tagged: boolean[], step = BED_STEP): num
     last = i
   }
   // the grade: a level can only fall so fast either way, so a hole wider than the window fills from its rims
-  for (let i = 1; i < n; i++) b[i] = Math.max(b[i], b[i - 1] - BED_GRADE * step)
-  for (let i = n - 2; i >= 0; i--) b[i] = Math.max(b[i], b[i + 1] - BED_GRADE * step)
+  for (let i = 1; i < n; i++) b[i] = Math.max(b[i], b[i - 1] - grade * step)
+  for (let i = n - 2; i >= 0; i--) b[i] = Math.max(b[i], b[i + 1] - grade * step)
   return b
 }
 
 /** which samples are a deck: `tagged`, and each run standing clear of the ground with a rim either side, from rim to rim */
-export function holeRuns(g: number[], b: number[], step = BED_STEP): boolean[] {
+export function holeRuns(g: number[], b: number[], step = BED_STEP, long = HOLE_LONG): boolean[] {
   const n = g.length
   const deck = new Array<boolean>(n).fill(false)
   for (let i = 0; i < n; i++) {
@@ -873,7 +885,7 @@ export function holeRuns(g: number[], b: number[], step = BED_STEP): boolean[] {
     while (e < n - 1 && b[e] - g[e] >= HOLE_RIM) e++
     const rims = b[a] - g[a] < HOLE_RIM && b[e] - g[e] < HOLE_RIM
     const L = (e - a) * step
-    if (rims && L <= HOLE_LONG && L >= HOLE_SHORT) for (let k = a; k <= e; k++) deck[k] = true
+    if (rims && L <= long && L >= HOLE_SHORT) for (let k = a; k <= e; k++) deck[k] = true
     i = e
   }
   return deck
@@ -883,7 +895,33 @@ export function holeRuns(g: number[], b: number[], step = BED_STEP): boolean[] {
  * Each track's level, and its bridges from it. Returns the ways cut into pieces (a deck with its heights; the open pieces lying on the ground; a long tagged viaduct left for `liftViaducts`) and
  * the level to lay the ground's posts to.
  */
-export function bedLines(rails: PackedRail[], ground: (x: number, z: number) => number, nextId: () => number): { rails: PackedRail[]; beds: { x: number; z: number; y: number }[]; holes: number; decks: number; levelled: Set<PackedRail> } {
+/** Whether a point is under one of these buildings' roofs (standing on the ground): a 50 m grid of their rings. */
+export function roofedBy(buildings: { ring: number[]; minHeight?: number }[], cell = 50): (x: number, z: number) => boolean {
+  const grid = new Map<string, number[][]>()
+  for (const b of buildings) {
+    if ((b.minHeight ?? 0) > 3 || b.ring.length < 6) continue
+    let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity
+    for (let i = 0; i < b.ring.length; i += 2) { x0 = Math.min(x0, b.ring[i]); x1 = Math.max(x1, b.ring[i]); z0 = Math.min(z0, b.ring[i + 1]); z1 = Math.max(z1, b.ring[i + 1]) }
+    for (let cx = Math.floor(x0 / cell); cx <= Math.floor(x1 / cell); cx++) for (let cz = Math.floor(z0 / cell); cz <= Math.floor(z1 / cell); cz++) {
+      const k = `${cx},${cz}`; (grid.get(k) ?? grid.set(k, []).get(k)!).push(b.ring)
+    }
+  }
+  return (x, z) => (grid.get(`${Math.floor(x / cell)},${Math.floor(z / cell)}`) ?? []).some((r) => {
+    let o = false
+    for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) if ((r[i + 1] > z) !== (r[j + 1] > z) && x < ((r[j] - r[i]) * (z - r[i + 1])) / (r[j + 1] - r[i + 1]) + r[i]) o = !o
+    return o
+  })
+}
+
+export interface BedOptions {
+  /** a railway's and a tram's steepest */
+  grades?: { rail: number; tram: number }
+  /** the longest run standing clear of the ground that is a deck rather than a valley */
+  holeLong?: number
+  /** under a roof: the lidar never saw the ground there, so its samples are not a level (a station hall's) */
+  roofed?: (x: number, z: number) => boolean
+}
+export function bedLines(rails: PackedRail[], ground: (x: number, z: number) => number, nextId: () => number, opts: BedOptions = {}): { rails: PackedRail[]; beds: { x: number; z: number; y: number }[]; holes: number; decks: number; levelled: Set<PackedRail> } {
   // (a tram's own way too: the T2 runs on the old Moulineaux line's banks, with the same holes in them, and it had every one of these faults)
   const on = (r: PackedRail): boolean => (r.kind === 'rail' || r.kind === 'tram') && !r.funicular
   const mine = rails.filter(on)
@@ -891,20 +929,25 @@ export function bedLines(rails: PackedRail[], ground: (x: number, z: number) => 
   const lines = railLines(mine)
   const levelled = new Set<PackedRail>()
   const beds: { x: number; z: number; y: number }[] = []
-  type S = { ss: number[]; pts: Pt[]; g: number[]; tagged: boolean[]; b: number[] }
+  const grades = opts.grades ?? { rail: BED_GRADE, tram: BED_GRADE_TRAM }, holeLong = opts.holeLong ?? HOLE_LONG
+  type S = { ss: number[]; pts: Pt[]; g: number[]; tagged: boolean[]; blind: boolean[]; b: number[]; grade: number }
   const data = new Map<Line, S>()
   // the long lines first
   for (const l of lines) {
     const L = l.cum[l.cum.length - 1]
     const n = Math.max(2, Math.round(L / BED_STEP) + 1)
-    const ss: number[] = [], pts: Pt[] = [], g: number[] = [], tagged: boolean[] = []
+    const ss: number[] = [], pts: Pt[] = [], g: number[] = [], tagged: boolean[] = [], blind: boolean[] = []
     for (let i = 0; i < n; i++) {
       const s = (L * i) / (n - 1), q = sampleLine(l, s)
       ss.push(s); pts.push(q); g.push(ground(q.x, q.z))
       tagged.push(l.ways.some((w) => w.r.bridge && s >= w.s0 && s <= w.s1))
+      // (a sample with no ground of its own, a bridge's or a roof's, is left out of the level's median)
+      blind.push(tagged[i] || !!opts.roofed?.(q.x, q.z))
     }
     const big = L >= BED_SHORT
-    data.set(l, { ss, pts, g, tagged, b: big ? bedProfile(g, tagged, L / (n - 1)) : [] })
+    // (a line all of tram track climbs as its street does)
+    const grade = l.ways.every((w) => w.r.kind === 'tram') ? grades.tram : grades.rail
+    data.set(l, { ss, pts, g, tagged, blind, grade, b: big ? bedProfile(g, blind, L / (n - 1), grade) : [] })
   }
   const CELL = 30
   const grid = new Map<string, { x: number; z: number; y: number }[]>()
@@ -923,6 +966,8 @@ export function bedLines(rails: PackedRail[], ground: (x: number, z: number) => 
     return best
   }
   let holes = 0, decks = 0
+  // each line's level and its decks first, so a track beside another's deck can be one too
+  const runs = new Map<Line, boolean[]>()
   for (const l of lines) {
     const d = data.get(l)!
     const L = l.cum[l.cum.length - 1]
@@ -930,9 +975,36 @@ export function bedLines(rails: PackedRail[], ground: (x: number, z: number) => 
       const near = d.pts.map((p) => besideLevel(p.x, p.z))
       const known = near.filter((v) => v !== null).length
       // (a short line alone is its own: its ground, straightened between its ends only by the same rule)
-      d.b = known >= near.length / 2 ? near.map((v, i) => v ?? d.g[i]) : bedProfile(d.g, d.tagged, L / Math.max(1, d.g.length - 1))
+      d.b = known >= near.length / 2 ? near.map((v, i) => v ?? d.g[i]) : bedProfile(d.g, d.blind, L / Math.max(1, d.g.length - 1), d.grade)
     }
-    const run = holeRuns(d.g, d.b, L / Math.max(1, d.g.length - 1))
+    runs.set(l, holeRuns(d.g, d.b, L / Math.max(1, d.g.length - 1), holeLong))
+  }
+  /*
+   * A TRACK BESIDE A DECK (2026-11-27, the Petite Ceinture's viaduct by the Porte de Versailles): two tracks cross it side by side, and OSM
+   * starts the second in the middle of the span, so it has no bank at that end and `holeRuns` never called it a deck; its bed heaped an 8 m
+   * bank under the viaduct. A sample clear of the ground beside another line's deck, at its level, is on that deck.
+   */
+  {
+    const deckGrid = new Map<string, { x: number; z: number; y: number }[]>()
+    for (const l of lines) {
+      const d = data.get(l)!, run = runs.get(l)!
+      d.pts.forEach((p, i) => { if (run[i] || d.tagged[i]) { const k = `${Math.floor(p.x / CELL)},${Math.floor(p.z / CELL)}`; (deckGrid.get(k) ?? deckGrid.set(k, []).get(k)!).push({ x: p.x, z: p.z, y: d.b[i] }) } })
+    }
+    for (const l of lines) {
+      const d = data.get(l)!, run = runs.get(l)!
+      d.pts.forEach((p, i) => {
+        if (run[i] || d.tagged[i] || d.b[i] - d.g[i] < HOLE_RIM) return
+        const cx = Math.floor(p.x / CELL), cz = Math.floor(p.z / CELL)
+        for (let a = -1; a <= 1 && !run[i]; a++) for (let c = -1; c <= 1 && !run[i]; c++) for (const q of deckGrid.get(`${cx + a},${cz + c}`) ?? []) {
+          if (Math.hypot(q.x - p.x, q.z - p.z) <= DECK_BESIDE && Math.abs(q.y - d.b[i]) <= DECK_LEVEL) { run[i] = true; break }
+        }
+      })
+    }
+  }
+  for (const l of lines) {
+    const d = data.get(l)!
+    const L = l.cum[l.cum.length - 1]
+    const run = runs.get(l)!
     const deckAt = (i: number): boolean => run[i] || d.tagged[i]
     // a tagged run too long to be a bank-to-bank deck goes on as a viaduct, its way whole
     const longTagged = new Set<PackedRail>()
@@ -1030,9 +1102,9 @@ export interface RailStage { rails: PackedRail[]; roofed: PackedRail[]; spans: n
  * and returns how many it moved; `ground` reads them afterwards.
  */
 export function levelParisRails(open: PackedRail[], sunk: PackedRail[], buried: { points: number[] }[], streets: OverLine[], ground: (x: number, z: number) => number,
-  layBed: (beds: { x: number; z: number; y: number }[]) => number, nextId: () => number): RailStage {
+  layBed: (beds: { x: number; z: number; y: number }[]) => number, nextId: () => number, underRoof?: (x: number, z: number) => boolean): RailStage {
   const { lying, roofed } = lyingSunk(sunk, open, ground)
-  const bed = bedLines([...open, ...lying], ground, nextId)
+  const bed = bedLines([...open, ...lying], ground, nextId, { roofed: underRoof })
   const posts = layBed(bed.beds)
   const levelled = bed.levelled
   const got = bridgesOverStreets(bed.rails, streets, ground, levelled, nextId)

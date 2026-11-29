@@ -20,7 +20,9 @@ import { modelLevelAt } from '../city/model-walks.ts'
 /** metres round a landmark's footprint where its own figure/pedestal stands (the Molière statue's point is 6 m out, in front) */
 const FIGURE_PAD = 6
 const FIGURE_KINDS = new Set(['statue', 'bust', 'sculpture'])
-import { marketStall, parisStreetModel, PARIS_STREET } from './paris/street.ts'
+import { parisStreetModel, PARIS_STREET } from './paris/street.ts'
+import { CUSTOMER_CHANCE, HAND_MARKETS, marketStall, ROW_GAP, ROW_PITCH, SELLER_YAW, STALL_CUSTOMERS, STALL_SELLER, type StallStyle } from './market-stalls.ts'
+import type { CafeDiners, Seat } from './cafe-diners.ts'
 import { afficheMeshes } from './affiches.ts'
 import { WILD, WILD_MODELS, WILD_STYLES } from './wild-posting.ts'
 import { horodateur, jardiniere, laPosteBox, parisBench, parisBusStop, parisLamp, parisLampConsole, parisLampTaped, TAPED, parisWallLamp, parisPanel, sucette, treePit } from './paris/furniture.ts'
@@ -40,6 +42,7 @@ import { streetClockPost } from './street-clock.ts'
 import { clockFace } from './landmarks/parts.ts'
 import { Clocks } from './clocks.ts'
 import { GRASS_TYPE, grassCode, getGrassDetail } from './grass-glsl.ts'
+import { PLAZA_TYPE, plazaCode } from './plaza-glsl.ts'
 import { GardenTiles, GARDEN_TINT, insideRing as inGardenRing } from './garden.ts'
 import { MeshBuilder, buildBuilding, capPolygon, fronts, type StreetFacing, capPolygonWithHoles, type Arch, type AtlasManifest, type Ring } from './buildings.ts'
 import { archSize, passageArches } from './passages.ts'
@@ -48,16 +51,16 @@ import { LID_SLAB_T, LID_TOP_SINK, LID_TOP_GROUND, inOutline } from './bridge-st
 /** the chase camera keeps under a lid's slab this far past its outline (the camera trails the rider into the mouth) */
 const LID_CAM_PAD = 3
 import { straightOutline } from '../city/bridge-axis.ts'
-import { facadeMaterial } from './facade-material.ts'
+import { facadeMaterial, FACADE_DETAIL } from './facade-material.ts'
 import { cartoonMaterial } from './cartoon-material.ts'
 import { court } from './sports.ts'
 import { surfaceTag } from './cartoon-material.ts'
-import { groundLayerMaterial, roadMaterial, CLIFF_SURFACES, CLIFF_GRADE_FROM, CLIFF_GRADE_TO, CLIFF_GRADE_RUN, trailPad, trailDetail } from './road-material.ts'
+import { groundLayerMaterial, roadMaterial, setPavementStyle, CLIFF_SURFACES, CLIFF_GRADE_FROM, CLIFF_GRADE_TO, CLIFF_GRADE_RUN, trailPad, trailDetail } from './road-material.ts'
 import { addShadow, shadowMaterial, shadowOffset, softShadowMaterial, SHADOW_Y } from './shadows.ts'
 import { DAYLIGHT } from './facade-material.ts'
 import {
   bench, bikeDocks, bollard, box, motoParking, hydrant, ctaEntrance, drinkingTap, genericEntrance, guimardEntrance, parisEntrance, kiosk, lampPost,
-  morrisColumn, parisBarrier, velibStation, bikeParking, metroTotem, nycSubwayEntrance, parisNewsstand, trafficLight, trafficLightMast, trafficLightParis,
+  morrisColumn, parisBarrier, velibStation, bikeParking, metroTotem, nycSubwayEntrance, parisNewsstand, trafficLight,
   wallLamp, strut, prism, FIXED, LAMP_LIGHTS,
 } from './models.ts'
 import { glowWanted, lampGlowMesh, type LampLight } from './lamp-glow.ts'
@@ -78,6 +81,7 @@ import { Terrain, type PackedTerrain } from '../city/terrain.ts'
 import { WallGround, WG_ON, refineAtWallsSteps } from '../city/wall-ground.ts'
 import { wallsFirst } from './depth-copies.ts'
 import { Carriageways } from '../city/carriageways.ts'
+import { STATION_PANEL, TRAM_SHELTER, bartEntrancePanel, hasStationPanel, parisEntrancePanel, parisTramShelter, sfTramShelter, tramShelterSpots, type TramSeg } from './station-panels.ts'
 import { bartEntrance, sfTrashCan, chainBollard, streetBanners } from './sf/furniture.ts'
 import { waterLookup } from './watermask.ts'
 import { beachTint, buildShore, revetmentBand, shoreDistance, type ShoreIndex } from './shore.ts'
@@ -136,6 +140,7 @@ import { onSurface, steeperThanWall, waterLevels, wholeWater } from '../city/pac
 import { buildingFooting, simplifyRing } from '../map/footing.ts'
 import { isParisHouse } from './paris-houses.ts'
 import { signalLamps, type SignalHead } from './lamps.ts'
+import { signalFor } from './signal-models.ts'
 import { StreetGrade } from '../city/grade.ts'
 
 /** Tile size in metres: the ONE grid, shared with the bake (city/tiles.ts). */
@@ -237,6 +242,30 @@ function dropSteep(out: MeshBuilder, maxGrade = OVERLAY_MAX_GRADE): number {
   return n
 }
 
+/**
+ * STEEP-SLOPE LIFT for park trails (owner: "on very steep hills, terrain pokes through the path"). A trail is draped on the raw
+ * ground at its own vertices, TRAIL_BASE_LIFT over it, in the same depth-tested group as the park's grass, whose triangles are up
+ * to 8 m and chord across the hill: where the hill is concave or steep, the chord stands above the trail's surface by far more than
+ * the fixed lift, and the grass shows through the path. Each vertex is lifted by the chord's worst bow at the grass's span
+ * (TRAIL_BOW_SPAN m either way, four directions) times TRAIL_BOW_GAIN, plus TRAIL_SLOPE_GAIN m per unit of grade, up to TRAIL_LIFT_MAX.
+ */
+export const TRAIL_BOW_SPAN = 4, TRAIL_BOW_GAIN = 1.25, TRAIL_SLOPE_GAIN = 0.12, TRAIL_LIFT_MAX = 0.6
+function liftTrailsOnSlopes(P: number[], terrain: Terrain): void {
+  const g = (x: number, z: number): number => terrain.grassHeightAt(x, z)
+  const s = TRAIL_BOW_SPAN, d = s * Math.SQRT1_2
+  const dirs = [[s, 0], [0, s], [d, d], [d, -d]]
+  for (let i = 0; i < P.length; i += 3) {
+    const x = P[i], z = P[i + 2], h = g(x, z)
+    let bow = 0, slope = 0
+    for (const [dx, dz] of dirs) {
+      const a = g(x + dx, z + dz), b = g(x - dx, z - dz)
+      bow = Math.max(bow, (a + b) / 2 - h)
+      slope = Math.max(slope, Math.abs(a - b) / (2 * Math.hypot(dx, dz)))
+    }
+    P[i + 1] += Math.min(TRAIL_LIFT_MAX, bow * TRAIL_BOW_GAIN + slope * TRAIL_SLOPE_GAIN)
+  }
+}
+
 function groundGrid(t: PackedTerrain | undefined | null): PackedTerrain | undefined {
   if (!t || GROUND_STRIDE === 1) return t ?? undefined
   const k = GROUND_STRIDE
@@ -323,7 +352,46 @@ function grassKind(a: PackedArea, tint: readonly number[]): number {
   return grassCode(a.kind === 'park' && a.meadow ? GRASS_TYPE.meadow : GRASS_TYPE.lawn)
 }
 
-const YELLOW: [number, number, number] = [0.89, 0.71, 0.0]
+/**
+ * A PAVED SQUARE'S PAVING (render/plaza-glsl.ts). Without a bake tag for it (PackedArea carries no OSM `surface` for plain paving)
+ * the type is chosen here: San Francisco's plazas are scored concrete; a Paris piece over PLAZA_SLAB_M2 is coursed slabs (the
+ * parvis, the Hôtel de Ville), a smaller one setts at PLAZA_SETT_ODDS, keyed to a PLAZA_SEED_CELL m cell so a square cut by a
+ * tile edge mostly agrees with itself.
+ */
+const PLAZA_SLAB_M2 = 1500, PLAZA_SETT_ODDS = 0.45, PLAZA_SEED_CELL = 150
+/** ?plazatype=1..3 draws every paved square as that type, -1 as before this paving (look-development knobs) */
+const PLAZA_FORCE = typeof location !== 'undefined' ? Number(new URLSearchParams(location.search).get('plazatype')) || 0 : 0
+function plazaType(paris: boolean, ring: { x: number; z: number }[]): number {
+  // (no paving without facade detail: the ground shader draws it only then, and its metre uvs would tile the page)
+  if (FACADE_DETAIL === 0) return 0
+  if (PLAZA_FORCE) return Math.max(0, PLAZA_FORCE)
+  if (!paris) return PLAZA_TYPE.concrete
+  let area = 0, cx = 0, cz = 0
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { area += ring[j].x * ring[i].z - ring[i].x * ring[j].z; cx += ring[i].x; cz += ring[i].z }
+  if (Math.abs(area) / 2 >= PLAZA_SLAB_M2) return PLAZA_TYPE.slabs
+  const h = hashName(`${Math.floor(cx / ring.length / PLAZA_SEED_CELL)},${Math.floor(cz / ring.length / PLAZA_SEED_CELL)}`)
+  return (h % 1000) / 1000 < PLAZA_SETT_ODDS ? PLAZA_TYPE.setts : PLAZA_TYPE.slabs
+}
+/** …and its uvs, from `base` on: metres along / across the ring's dominant direction (length-weighted, mod 90°; a tile's clip
+ *  edges, exactly on the axes, left out), so the courses run with the square and agree across tiles */
+function layPlazaUvs(out: MeshBuilder, base: number, ring: { x: number; z: number }[]): void {
+  let sx = 0, sy = 0
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const dx = ring[i].x - ring[j].x, dz = ring[i].z - ring[j].z
+    if (Math.abs(dx) < 1e-6 || Math.abs(dz) < 1e-6) continue
+    const l = Math.hypot(dx, dz), t = Math.atan2(dz, dx) * 4
+    sx += l * Math.cos(t); sy += l * Math.sin(t)
+  }
+  const th = sx === 0 && sy === 0 ? 0 : Math.atan2(sy, sx) / 4, c = Math.cos(th), s = Math.sin(th)
+  for (let v = base, n = out.positions.length / 3; v < n; v++) {
+    const x = out.positions[v * 3], z = out.positions[v * 3 + 2]
+    out.uvs[v * 2] = x * c + z * s
+    out.uvs[v * 2 + 1] = -x * s + z * c
+  }
+}
+
+/** the double-yellow centre line and the Paris bus-stop zigzag: a dusty amber (lit by the cartoon shader it renders ~sRGB 225,180,40), not a neon (visual plan item 8) */
+const YELLOW: [number, number, number] = [0.72, 0.52, 0.10]
 
 /** The colours of the ground, which are not part of any building's palette. The carriageway is not here:
  * its colour comes from its own painted surface page, through `src/render/road-material.ts`. */
@@ -488,6 +556,9 @@ const SF_ARTERIAL_WIDTH = 13
 const LAMP_SINK = new WeakMap<MeshBuilder, LampLight[]>()
 /** wild-posting walls placed ([x, z, heading, variant]), for finding one to photograph */
 const WILD_PLACED: number[][] = []
+/** the station panels placed (render/station-panels.ts), [x, z, heading], for shots */
+const STATION_PANELS: number[][] = []
+if (typeof window !== 'undefined') (window as unknown as Record<string, unknown>).__stationPanels = STATION_PANELS
 if (typeof window !== 'undefined') (window as unknown as Record<string, unknown>).__wildPlaced = WILD_PLACED
 /** lamps placed after dark, by model, for tools/perf/lamp-count.mjs */
 const LAMPS_PLACED: Record<string, number | string> = {}
@@ -571,7 +642,7 @@ export function densify(pts: { x: number; z: number }[], step = 4): { x: number;
 }
 
 function quadStrip(out: MeshBuilder, pts0: { x: number; z: number }[], width: number, y: number,
-                   tint: [number, number, number], ground?: (x: number, z: number) => number, carriage = false): void {
+                   tint: [number, number, number], ground?: (x: number, z: number) => number, carriage = false, pave?: number): void {
   const pts = densify(pts0)
   const h = width / 2
   /*
@@ -580,7 +651,8 @@ function quadStrip(out: MeshBuilder, pts0: { x: number; z: number }[], width: nu
    * A CARRIAGEWAY also carries its half-width in the colour's alpha, for the shader's lanes.
    */
   let s = 0
-  const kind = carriage ? h : 0
+  // (a PAVEMENT strip: −1 − the carriageway's half-width, for the corridor's pavement shader, render/road-material.ts PV)
+  const kind = carriage ? h : pave !== undefined ? -1 - pave : 0
   for (let i = 1; i < pts.length; i++, s += Math.hypot(pts[i - 1].x - pts[i - 2].x, pts[i - 1].z - pts[i - 2].z)) {
     const a = pts[i - 1]
     const b = pts[i]
@@ -2238,6 +2310,8 @@ export class City {
   }
   /** the main-line tracks on the ground, by tile, as segments: what a street's bridge stands over (Paris) */
   private readonly tracksIn = new Map<string, { ax: number; az: number; bx: number; bz: number }[]>()
+  /** at-grade tram track by tile, each piece filed where its middle is (the tram stops' shelters stand by it) */
+  private readonly tramsIn = new Map<string, TramSeg[]>()
   private trackNear(x: number, z: number, r: number): boolean {
     const tx = Math.floor(x / TILE), tz = Math.floor(z / TILE)
     for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const s of this.tracksIn.get(key(tx + a, tz + b)) ?? []) {
@@ -2313,6 +2387,17 @@ export class City {
   source: TileSource | null = null
   private readonly nearCache = new Map<string, Near>()
 
+  /** the sellers and customers at the market stalls (render/cafe-diners.ts, standing), set by the game */
+  marketPeople: CafeDiners | null = null
+  private handMarketsLocal: { x: number; z: number; bearing?: number; n: number; style: StallStyle }[] | null = null
+  private handMarkets(): { x: number; z: number; bearing?: number; n: number; style: StallStyle }[] {
+    if (!this.handMarketsLocal) {
+      const proj = new Projection(this.pkg.origin)
+      this.handMarketsLocal = (HAND_MARKETS[this.region.id] ?? []).map((m) => ({ ...proj.toLocal(m), bearing: m.bearing, n: m.n, style: m.style }))
+    }
+    return this.handMarketsLocal
+  }
+
   /** true once render/paris-houses.ts is drawing the suburban houses, so the facade grammar leaves them out */
   housesLayer = false
   addLayer(layer: TileLayer): this {
@@ -2352,6 +2437,7 @@ export class City {
      * first tile needs it. Only the carriageway: every road is asphalt, it is one 512px page, and warming
      * all ten surfaces would be 13 MB spent on cobblestones and boards that most cities never show.
      */
+    setPavementStyle(region(pkg.region).roadPaint === 'paris')
     groundLayerMaterial(scene, this.roadAssets, 'asphalt', 'carriage')
     // …and the pavements' page, which is the grey the owner sees under a road that has not got its own yet
     groundLayerMaterial(scene, this.roadAssets, 'concrete', 'corridor')
@@ -2637,6 +2723,19 @@ export class City {
         stands.push(k)
         this.bucket(this.pointsIn, k.x, k.z, k)
       }
+    }
+    {
+      const [tx, tz] = t.key.split(',').map(Number)
+      const mine: TramSeg[] = []
+      for (const r of t.rails) {
+        if (r.kind !== 'tram' || r.heights || r.disused) continue
+        for (let i = 2; i < r.points.length; i += 2) {
+          const mx = (r.points[i - 2] + r.points[i]) / 2, mz = (r.points[i - 1] + r.points[i + 1]) / 2
+          if (Math.floor(mx / TILE) !== tx || Math.floor(mz / TILE) !== tz) continue
+          mine.push({ ax: r.points[i - 2], az: r.points[i - 1], bx: r.points[i], bz: r.points[i + 1], cable: !!r.cable })
+        }
+      }
+      this.tramsIn.set(key(tx, tz), mine)
     }
     if (this.region.viaduct === 'paris') for (const r of t.rails) {
       if (r.kind !== 'rail' || r.funicular) continue
@@ -2987,6 +3086,7 @@ export class City {
     for (const m of t.meshes) m.dispose()
     for (const [name, ms] of t.layers) { for (const m of ms) m.dispose(); this.layerByName.get(name)?.release?.(k) }
     this.wallace?.release(k)
+    this.marketPeople?.dropTile(k)
     this.tiles.delete(k)
     this.nearCache.delete(k)
     this.heads.delete(k)
@@ -3379,6 +3479,7 @@ export class City {
         for (const m of t.meshes) m.dispose()
         for (const [name, ms] of t.layers) { for (const m of ms) m.dispose(); this.layerByName.get(name)?.release?.(k) }
         this.wallace?.release(k)
+        this.marketPeople?.dropTile(k)
         this.tiles.delete(k)
         this.nearCache.delete(k)
         this.heads.delete(k)
@@ -3742,9 +3843,12 @@ export class City {
           && (() => { const r = unpackPoints(a.ring), ps = areasHere.filter((p) => p.kind === 'park').map((p) => unpackPoints(p.ring)); return r.filter((q) => ps.some((p) => inGardenRing(p, q.x, q.z))).length * 2 >= r.length })()
         // (a Paris square is grey-gold limestone and setts, not the sandy tan of a Californian plaza: the Concorde, the Vendôme and the parvis read as sand in patches, their outlines stepped by the pavements round them. Near a pavement's colour, the steps go; owner, "the Concorde's paving")
         const tint = walkInGarden ? GARDEN_TINT.gravel : a.kind === 'paved' && !a.surface && !a.brick && this.pkg.region === 'paris' ? PARIS_SQUARE : a.surface ? SURFACE_ON_PAGE[a.surface] : a.kind === 'sand' ? SAND_ON_PAGE : a.brick && this.region.brickStreets ? this.region.brickStreets.colour : a.beds ? (a.moss ? MOSS : BEDS) : wet ? WET_ROCK : AREA_TINT[a.kind]
+        // (a paved square's paving, drawn by the ground shader: render/plaza-glsl.ts)
+        const pz = a.kind === 'paved' && !a.surface && !a.brick && !walkInGarden ? plazaType(this.pkg.region === 'paris', unpackPoints(a.ring)) : 0
         capPolygonWithHoles(into, [unpackPoints(a.ring), ...(a.holes ?? []).map(unpackPoints)],
           // (a Paris square's plain paving: the concrete page at 2.4 m read as tan planks across the Concorde and the parvis of Notre-Dame)
-          0.02, tint, grassKind(a, tint), a.kind === 'sand' || a.surface ? 1 : a.kind === 'paved' && this.pkg.region === 'paris' ? 24 : 2.4, a.kind === 'sand' ? Math.min(AREA_MAX_EDGE, SAND_MAX_EDGE) : AREA_MAX_EDGE)
+          0.02, tint, grassKind(a, tint) || (pz ? plazaCode(pz) : 0), a.kind === 'sand' || a.surface ? 1 : a.kind === 'paved' && this.pkg.region === 'paris' ? 24 : 2.4, a.kind === 'sand' ? Math.min(AREA_MAX_EDGE, SAND_MAX_EDGE) : AREA_MAX_EDGE)
+        if (pz) layPlazaUvs(into, base, unpackPoints(a.ring))
         /*
          * DRY GROUND (ZoneProps `dry`; owner, 2026-10-06: the Marin Headlands are "very dry and covered in low shrubs", and
          * a green lawn over them read as a golf course): grass, park and wood inside such a zone take the colours of
@@ -3790,7 +3894,10 @@ export class City {
       const bx0 = ktx * TILE, bz0 = ktz * TILE
       if (g.x1 < bx0 || g.x0 > bx0 + TILE || g.z1 < bz0 || g.z0 > bz0 + TILE) continue
       const piece = clipToBox(g.ring, bx0, bz0, bx0 + TILE, bz0 + TILE)
-      if (piece.length >= 3) capPolygonWithHoles(areas, [piece], 0.035, AREA_TINT.paved, 0, 2.4, AREA_MAX_EDGE)
+      if (piece.length < 3) continue
+      const pb = areas.positions.length / 3, pz = plazaType(this.pkg.region === 'paris', g.ring)
+      capPolygonWithHoles(areas, [piece], 0.035, AREA_TINT.paved, pz ? plazaCode(pz) : 0, 2.4, AREA_MAX_EDGE)
+      if (pz) layPlazaUvs(areas, pb, g.ring)
     }
     /*
      * BAND 1, over the areas: the rip-rap revetment along the mapped seawall (docs/PARKS.md). Drawn LAST of
@@ -3891,7 +3998,8 @@ export class City {
        */
       // (a FOOT way takes a metre of slop, not 4.5: the slop is for streets meeting at shallow angles, and on an open
       //  hillside outside any mapped park — Twin Peaks' slopes — each 3 m trail became a 7.5 m concrete stripe, 2026-10-04)
-      if (!e.park) { const i0 = corridor.indices.length; quadStrip(corridor, pts, e.width + 2 * e.walk + (e.foot ? 1 : 4.5), 0.15, PAVEMENT, (x, z) => this.terrain.heightAt(x, z)); seamClip(corridor, i0, e.id) }
+      // (a foot way across a paved square is the square's own stone: not painted, city/park-area.ts squareWalks)
+      if (!e.park && !e.inSquare) { const i0 = corridor.indices.length; quadStrip(corridor, pts, e.width + 2 * e.walk + (e.foot ? 1 : 4.5), 0.15, PAVEMENT, (x, z) => this.terrain.heightAt(x, z), false, e.foot ? 0 : e.width / 2); seamClip(corridor, i0, e.id) }
       /*
        * …but a park's FOOT way is still drawn, at its own width and in its own surface (Golden Gate Park audit,
        * 2026-10-05). A foot way is only ever drawn in this layer, so taking the park's concrete out (#201) took every
@@ -4058,7 +4166,7 @@ export class City {
       // Generously wider than the carriageway hull: the corridor layer's job is to leave no bare ground
       // anywhere near a junction, and being painted rather than unioned it can overlap as much as it likes.
       // no concrete apron where a park's ways meet (see `e.park` above) — in the park the ways simply cross
-      if (!n.park) capPolygon(corridor, junctionHull(n.arms, n.at, n.walk + 3), 0.15, PAVEMENT, 0, 2.4)
+      if (!n.park) capPolygon(corridor, junctionHull(n.arms, n.at, n.walk + 3), 0.15, PAVEMENT, -0.75, 2.4)
 
       /**
        * A carriageway hull is only drawn where one is actually needed, and in the surface the streets that
@@ -4208,7 +4316,7 @@ export class City {
         const dx = w.bx - w.ax, dz = w.bz - w.az, L = Math.hypot(dx, dz)
         if (L < 0.2 || w.top - w.low < 1) continue
         const nx = -dz / L * WALL_FOOT_PAVE / 2, nz = dx / L * WALL_FOOT_PAVE / 2
-        quadStrip(corridor, [{ x: w.ax + nx, z: w.az + nz }, { x: w.bx + nx, z: w.bz + nz }], WALL_FOOT_PAVE, 0.15, PAVEMENT)
+        quadStrip(corridor, [{ x: w.ax + nx, z: w.az + nz }, { x: w.bx + nx, z: w.bz + nz }], WALL_FOOT_PAVE, 0.15, PAVEMENT, undefined, false, 0)
       }
     }
     // (each way's overlays clipped at the tile's seams: render/clip-mesh.ts)
@@ -4304,6 +4412,7 @@ export class City {
       yield* refineAtWallsSteps(out, this.terrain)
       yield 'refined'
       yield* this.terrain.drapeSteps(out.positions, true)
+      liftTrailsOnSlopes(out.positions, this.terrain)
       this.liftOnLids(out.positions)
       out.toVertexData().applyToMesh(m)
       m.material = groundLayerMaterial(this.scene, this.roadAssets, page, 'trail')
@@ -5360,14 +5469,15 @@ export class City {
          */
         if (signalKerb.whyNoFurniture(px, pz, 1.2) !== null) continue
         // the region's own signal: a Paris post, or a North American mast arm out over this arm's lanes
-        const signal = this.region.signals === 'mastArm' ? trafficLightMast(a.half * 1.1 + n.walk * 0.55)
-          : this.region.signals === 'paris' ? trafficLightParis : trafficLight
+        // (SF: a corner post on a narrow street, a mast arm on a wide one — render/signal-models.ts)
+        const reach = a.half * 1.1 + n.walk * 0.55
+        const signal = signalFor(this.region.signals, a.half, reach)?.model ?? trafficLight
         const facing = Math.atan2(-a.ux, -a.uz)
         placeModel(furniture, signal, px, 0.15, pz, facing)
         // where this head's lamps are, for the live lamps (render/lamps.ts): the traffic it stops arrives along
         // this arm, so its light is that arm's
         if (a.edgeId !== undefined) {
-          const lamps = signalLamps(this.region.signals, a.half * 1.1 + n.walk * 0.55)
+          const lamps = signalLamps(this.region.signals, a.half, reach)
           const cos = Math.cos(facing)
           const sin = Math.sin(facing)
           const list = this.heads.get(k) ?? this.heads.set(k, []).get(k)!
@@ -5378,7 +5488,7 @@ export class City {
             // the mast arm or down below the head — owner, 2026-10-16, 37.796241 −122.405121, BUGS.md #300.)
             const g = this.terrain.heightAt(px, pz)
             const at = l.at.map(([lx, ly, lz]) => [px + lx * cos + lz * sin, g + 0.15 + ly, pz - lx * sin + lz * cos]) as SignalHead['at']
-            list.push({ nodeId: id, edgeId: a.edgeId, facing, scale: l.scale, at })
+            list.push({ nodeId: id, edgeId: a.edgeId, facing: facing + l.facing, scale: l.scale, at, ped: l.ped })
           }
         }
         // the stop bar across this arm's carriageway
@@ -5992,6 +6102,7 @@ export class City {
     //  2-8 m apart stood through each other and fought — owner, 2026-10-06, "billboards have z fighting")
     const boards: { x: number; z: number }[] = []
     const standRows: { kind: string; x: number; z: number }[] = []
+    const tramShelters: { x: number; z: number }[] = []
     let metroRings: { x: number; z: number }[][] | null = null
     const blockRings = (): { x: number; z: number }[][] => metroRings ??= (() => {
       const rs: { x: number; z: number }[][] = []
@@ -6008,9 +6119,46 @@ export class City {
       }
       return false
     }
+    /*
+     * MARKETS (render/market-stalls.ts): two rows of stalls facing each other across an aisle along `h`, wherever each
+     * stall finds room, its seller behind the table and a customer or two in front (the standing bodies, `marketPeople`).
+     */
+    const stallPeople: Seat[] = []
+    const stallFree = (x: number, z: number): boolean => !pointKerb.inside(x, z, 0.4) && !blockRings().some((r) => insideRing(r, x, z))
+    const layStalls = (cx: number, cz: number, h: number, n: number, style: StallStyle, seed: number): void => {
+      const ax = Math.sin(h), az = Math.cos(h)
+      for (let i = 0; i < n; i++) {
+        for (const side of [0, 1]) {
+          const d = (i - (n - 1) / 2) * ROW_PITCH
+          const off = (side - 0.5) * ROW_GAP
+          const x = cx + ax * d + az * off, z = cz + az * d - ax * off
+          if (!stallFree(x, z) || !stallFree(x + ax * 1.5, z + az * 1.5) || !stallFree(x - ax * 1.5, z - az * 1.5)) continue
+          // (row 0 faces +x of the aisle, row 1 turned round to face it)
+          const sh = side === 0 ? h : h + Math.PI
+          const st = seed + i * 7 + side
+          placeModel(furniture, marketStall(st, style), x, 0.15, z, sh)
+          const fx = Math.cos(sh), fz = -Math.sin(sh), lx = Math.sin(sh), lz = Math.cos(sh)
+          const at = (p: { x: number; z: number }, yaw: number): void => {
+            const px = x + fx * p.x + lx * p.z, pz = z + fz * p.x + lz * p.z
+            stallPeople.push({ x: px, y: this.terrain.heightAt(px, pz) + 0.15, z: pz, yaw })
+          }
+          const face = Math.atan2(fx, fz)                      // the way the stall's front looks
+          at(STALL_SELLER, face + SELLER_YAW)
+          STALL_CUSTOMERS.forEach((c, j) => { if (((st * 31 + j * 17) % 100) / 100 < CUSTOMER_CHANCE) at(c, face + Math.PI + SELLER_YAW + ((j - 1) * 0.3)) })
+        }
+      }
+    }
+    for (const m of this.handMarkets()) {
+      if (key(...tileOf(m.x, m.z)) !== k) continue
+      layStalls(m.x, m.z, m.bearing ?? this.streetBearing(m.x, m.z), m.n, m.style, Math.abs(Math.round(m.x * 13 + m.z * 29)))
+    }
     yield 'points'
     for (const f of this.pointsIn.get(k) ?? []) {
       yield
+      if (f.kind === 'market') {
+        layStalls(f.x, f.z, this.streetBearing(f.x, f.z), 8 + Math.abs(Math.round(f.x * 13 + f.z * 29)) % 9, this.region.pointFurniture.parisStreet ? 'paris' : 'sf', Math.abs(Math.round(f.x * 13 + f.z * 29)))
+        continue
+      }
       /*
        * Paris's street (render/paris/street.ts): nothing in a building (OSM's sculptures are many in courtyards, some indoors
        * untagged) nor in a lane. A street market is a row of stalls along its street, wherever each stall finds room.
@@ -6018,20 +6166,6 @@ export class City {
       if (pf.parisStreet && PARIS_STREET.has(f.kind)) {
         const standsFree = (x: number, z: number): boolean => !pointKerb.inside(x, z, 0.4) && !blockRings().some((r) => insideRing(r, x, z))
         const seed = Math.abs(Math.round(f.x * 13 + f.z * 29))
-        if (f.kind === 'market') {
-          const h = this.streetBearing(f.x, f.z)
-          const ax = Math.sin(h), az = Math.cos(h)
-          const n = 8 + seed % 9
-          for (let i = 0; i < n; i++) {
-            for (const side of [0, 1]) {
-              const d = (i - n / 2) * 3.4
-              const x = f.x + ax * d + az * side * 4.2, z = f.z + az * d - ax * side * 4.2
-              if (!standsFree(x, z) || !standsFree(x + ax * 1.5, z + az * 1.5) || !standsFree(x - ax * 1.5, z - az * 1.5)) continue
-              placeModel(furniture, marketStall(seed + i * 7 + side), x, 0.15, z, h)
-            }
-          }
-          continue
-        }
         if (!standsFree(f.x, f.z)) continue
         if (FIGURE_KINDS.has(f.kind) && this.figureTaken(f.x, f.z)) continue
         const model = parisStreetModel(f.kind, seed)
@@ -6050,6 +6184,28 @@ export class City {
           }
         }
         if (model) placeModel(furniture, model, f.x, 0.15, f.z, bearing)
+        continue
+      }
+      /*
+       * A TRAM STOP: the region's shelter each side of its track, open to it (render/station-panels.ts); none at a cable
+       * car's stop, none where the street leaves no room.
+       */
+      if (f.kind === 'tramstop') {
+        const shelter = pf.busStop === 'paris' ? parisTramShelter : pf.busStop === 'muni' || pf.american ? sfTramShelter : null
+        if (!shelter || !TRAM_SHELTER.on || this.off.has('furniture')) continue
+        const [tx, tz] = tileOf(f.x, f.z)
+        const segs: TramSeg[] = []
+        for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) segs.push(...(this.tramsIn.get(key(tx + dx, tz + dz)) ?? []))
+        const free = (x: number, z: number): boolean => !pointKerb.inside(x, z, TRAM_SHELTER.kerb) && !blockRings().some((r) => insideRing(r, x, z))
+        const spots = tramShelterSpots(f.x, f.z, segs, free)
+        // (a stop that got none, for the shots: [x, z, how many track pieces round it, 0])
+        if (!spots.length && STATION_PANELS.length < 200) STATION_PANELS.push([Math.round(f.x), Math.round(f.z), segs.filter((q) => Math.hypot((q.ax + q.bx) / 2 - f.x, (q.az + q.bz) / 2 - f.z) < 30).length, 0])
+        for (const [x, z, h] of spots) {
+          if (tramShelters.some((q) => Math.hypot(q.x - x, q.z - z) < TRAM_SHELTER.apart)) continue
+          tramShelters.push({ x, z })
+          placeModel(furniture, shelter, x, 0.15, z, h)
+          if (STATION_PANELS.length < 200) STATION_PANELS.push([Math.round(x * 10) / 10, Math.round(z * 10) / 10, Math.round(h * 100) / 100, 1])
+        }
         continue
       }
       if (kerbOnly.has(f.kind) && skippedIf(pointKerb.whyNoFurniture(f.x, f.z), f.x, f.z, `osm ${f.kind}`)) continue
@@ -6107,7 +6263,10 @@ export class City {
         continue
       }
       const model = f.kind === 'metro'
-        ? (pf.metro === 'guimard' && this.guimardAt && !this.guimardAt(f.x, f.z) ? parisEntrance
+        ? (pf.metro === 'guimard' && this.guimardAt && !this.guimardAt(f.x, f.z)
+          // (a plain one now and then with RATP's lit panel at its closed end, a BART one with its poster: render/station-panels.ts)
+          ? (hasStationPanel(f.x, f.z, STATION_PANEL.every.paris) ? parisEntrancePanel : parisEntrance)
+          : pf.metro === 'bart' && hasStationPanel(f.x, f.z, STATION_PANEL.every.sf) ? bartEntrancePanel
           : ({ guimard: guimardEntrance, nyc: nycSubwayEntrance, cta: ctaEntrance, generic: genericEntrance, bart: bartEntrance })[pf.metro])
         : f.kind === 'fountain' ? drinkingTap
         : f.kind === 'column' ? morrisColumn
@@ -6125,7 +6284,7 @@ export class City {
         : pf.parisStreet && f.kind === 'postbox' ? laPosteBox
         : pf.parisStreet && f.kind === 'billboard' ? (o: MeshBuilder) => parisPanel(o, Math.round(f.x * 7 + f.z * 13))
         : f.kind === 'busstop' && pf.busStop ? (pf.busStop === 'muni' ? muniStop : pf.busStop === 'paris' ? (o: MeshBuilder) => parisBusStop(o, f.shelter ?? false, Math.round(f.x * 7 + f.z * 13)) : plainStop)
-        : null          // (drawn elsewhere: tram stops by the trams, hydrants along every pavement)
+        : null          // (drawn elsewhere: tram stops' shelters above, hydrants along every pavement)
       /*
        * A street clock on its post (OSM amenity=clock, support=pole): the dark iron column, the drum head and its four
        * dials, which tell the real time (render/clocks.ts; owner, 2026-10-04 — Union Square's sidewalk clock).
@@ -6227,6 +6386,7 @@ export class City {
         }
       }
       if (f.kind === 'metro') this.metroSpot.set(`${f.x},${f.z}`, { x: px, z: pz, heading: heading + turn })
+      if ((model === parisEntrancePanel || model === bartEntrancePanel) && STATION_PANELS.length < 200) STATION_PANELS.push([Math.round(px * 10) / 10, Math.round(pz * 10) / 10, Math.round((heading + turn) * 100) / 100])
       placeModel(furniture, model, px, 0.15, pz, heading + turn)
       // and beside a Paris entrance, its totem: the yellow M in its ring on a post, what a rider sees from down the street
       // (not beside one of Guimard's own, which carries its METROPOLITAIN board instead)
@@ -6317,6 +6477,7 @@ export class City {
         this.clockHands.raise(furniture.clocks, m, `street:${k}`)
       }
     }
+    this.marketPeople?.setTile(k, stallPeople)
 
     const byStyleSpans = new Map<StyleId, [number, number][]>()
     const byStyle = new Map<StyleId, MeshBuilder>()

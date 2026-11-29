@@ -350,8 +350,13 @@ export function parkTile<T extends {
 }
 
 /** A tile's footways that run through a `park` of any size, drawn by the park's rules: a walk, not a pavement (Paris's squares). */
-export function gardenWalks<T extends { edges: PackedEdge[]; areas: PackedArea[] }>(t: T, style: ParkStyle, bounds: { x0: number; z0: number; x1: number; z1: number }): T {
-  const rings = t.areas.filter((a) => a.kind === 'park').map((a) => a.ring)
+export function gardenWalks<T extends { edges: PackedEdge[]; areas: PackedArea[] }>(t: T, style: ParkStyle, bounds: { x0: number; z0: number; x1: number; z1: number }, planRings: readonly number[][] = []): T {
+  /*
+   * …and through a garden traced from the aerials (tools/gardens/, its gravel ring) that OSM has no park round: the Carrousel's lawns
+   * west of the arch lie outside both the Tuileries' outline and OSM's two little gardens, and their walks were drawn as the city's
+   * pavement, dark bands across the lawns (owner, 2026-11-28: "make the trails look nicer")
+   */
+  const rings = [...t.areas.filter((a) => a.kind === 'park').map((a) => a.ring), ...planRings]
   if (!rings.length) return t
   const inRing = (r: number[], x: number, z: number): boolean => {
     let c = false
@@ -366,6 +371,32 @@ export function gardenWalks<T extends { edges: PackedEdge[]; areas: PackedArea[]
       if (e.park || !e.foot || (e.kind !== 'footway' && e.kind !== 'path')) return e
       const [x, z] = midWithin(e.points, bounds)
       return rings.some((r) => inRing(r, x, z)) ? parkEdge(e, style) : e
+    }),
+  }
+}
+
+/**
+ * A tile's footways across a PAVED SQUARE (Paris): ridden, but not painted. OSM threads the Cour Napoléon and the Place du Carrousel
+ * with footways — some only routing links (`render=no`) — and each was painted as a dark pavement band over the square's pale stone,
+ * where the court itself is the walk (owner, 2026-11-28). A crossing keeps its zebra; a way on a bridge, in a tunnel or a passage is
+ * left be.
+ */
+export function squareWalks<T extends { edges: PackedEdge[]; areas: PackedArea[] }>(t: T, bounds: { x0: number; z0: number; x1: number; z1: number }): T {
+  const rings = t.areas.filter((a) => a.kind === 'paved').map((a) => a.ring)
+  if (!rings.length) return t
+  const inRing = (r: number[], x: number, z: number): boolean => {
+    let c = false
+    for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) {
+      if ((r[i + 1] > z) !== (r[j + 1] > z) && x < ((r[j] - r[i]) * (z - r[i + 1])) / (r[j + 1] - r[i + 1]) + r[i]) c = !c
+    }
+    return c
+  }
+  return {
+    ...t,
+    edges: t.edges.map((e) => {
+      if (e.park || !e.foot || (e.kind !== 'footway' && e.kind !== 'path') || e.crossing || e.bridge || e.tunnel || e.passage) return e
+      const [x, z] = midWithin(e.points, bounds)
+      return rings.some((r) => inRing(r, x, z)) ? { ...e, inSquare: true } : e
     }),
   }
 }

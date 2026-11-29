@@ -25,6 +25,8 @@ export const GREEN = 15
 export const AMBER = 3
 export const ALL_RED = 2.5
 export const CYCLE = 2 * (GREEN + AMBER + ALL_RED)
+/** the pedestrians' clearance (flashing hand / countdown) at the end of their walk, seconds */
+export const PED_CLEAR = 9
 
 export interface Arm { edgeId: number; bearing: number; width: number }
 
@@ -136,6 +138,24 @@ export class Signals {
     const u = ((t + c.offset) % CYCLE + CYCLE) % CYCLE
     const w = g === 0 ? u : (u + GREEN + AMBER + ALL_RED) % CYCLE
     return w >= GREEN + AMBER && w < GREEN + AMBER + ALL_RED
+  }
+
+  /**
+   * The pedestrian signal for people crossing ACROSS `edgeId`'s carriageway: they walk with the other group, while
+   * this arm's traffic is held. 'walk' for the first part of that green, then 'clear' (the US flashing hand, with
+   * `left` seconds of countdown) until the other group's amber ends, then 'stop'. Null where there are no lights.
+   */
+  walk(nodeId: number, edgeId: number, t: number): { state: 'walk' | 'clear' | 'stop'; left: number } | null {
+    const c = this.control(nodeId)
+    const g = c.group.get(edgeId)
+    if (c.kind !== 'lights' || g === undefined) return null
+    const half = GREEN + AMBER + ALL_RED
+    const u = ((t + c.offset) % CYCLE + CYCLE) % CYCLE
+    const w = g === 1 ? u : (u + half) % CYCLE   // the other group's place in its cycle
+    const clear = GREEN + AMBER
+    if (w < clear - PED_CLEAR) return { state: 'walk', left: clear - w }
+    if (w < clear) return { state: 'clear', left: clear - w }
+    return { state: 'stop', left: 0 }
   }
 
   /** seconds until the arm's light next turns green (0 while green) — for the tests' "nobody waits forever" */
