@@ -65,6 +65,12 @@ export interface GtbWorld {
   teleport(p: XZ): void
   /** recolour the rider's bike (a stolen bike looks different) */
   setBikeColour(frame: string, accent?: string): void
+  /** the engine's unoccupied bike (the kit model the player rides), upright; absent in the markers demo */
+  standingBike?(spot: { x: number; z: number; heading: number }, look: { frame: string; accent?: string }): { move(s: { x: number; z: number; heading: number }): void; remove(): void }
+  /** the engine's bike swap: brake, get off, walk over to bikeAt, get on; resolves with the left bike's handle (null: none), false refused */
+  swapBike?(bikeAt: { x: number; z: number; heading: number }, look: { frame: string; accent?: string }): Promise<{ move(s: { x: number; z: number; heading: number }): void; remove(): void } | null | false>
+  /** on the bike or on foot */
+  locomotion?(): 'bike' | 'foot'
   /** walkers near the rider (spawned locally around them) */
   walkers(): readonly Walker[]
   /** cars and buses near the rider */
@@ -385,7 +391,7 @@ export interface WantedSystem {
   fading(): number
 }
 
-export interface ParkedBike { id: string; bike: BikeDef; at: XZ; target?: boolean }
+export interface ParkedBike { id: string; bike: BikeDef; at: XZ; target?: boolean; heading?: number }
 
 /** core/bikes.ts: createBikeTheft(world, markers, state) — parked bikes appear along streets near the rider */
 export interface BikeTheft {
@@ -399,4 +405,6 @@ export interface BikeTheft {
   remove(id: string): void
   /** drop the current ridden bike at p as a parked one (when swapping) */
   leave(p: XZ, bikeId: string): void
+  /** a bike the engine left standing on a swap (world.swapBike), taken in as a parked one; returns its id */
+  adopt?(h: { move(s: { x: number; z: number; heading: number }): void; remove(): void }, bikeId: string): string
 }

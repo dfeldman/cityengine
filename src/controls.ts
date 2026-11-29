@@ -50,6 +50,20 @@ export type Steer = Turn | 'back'
 export class LocalControls implements Controls {
   private watts = 180
   private belt = 2.8
+  /**
+   * ON FOOT in couch play (src/game/locomotion.ts): ↑/↓ step through the gaits rather than nudging a belt — stand,
+   * walk, jog, run, sprint (m/s; the body's gait follows the speed, the kit running above ~2.6). Shift goes to the end.
+   */
+  static FOOT_GAITS = [0, 1.4, 2.6, 3.8, 5.5]
+  /** a standstill on foot (just off the bike) */
+  standStill(): void { this.belt = 0 }
+  private footStep(up: boolean, big: boolean): void {
+    const g = LocalControls.FOOT_GAITS
+    if (big) { this.belt = up ? g[g.length - 1] : 0; return }
+    let i = up ? g.findIndex((v) => v > this.belt + 0.01) : -1
+    if (!up) for (let j = g.length - 1; j >= 0 && i < 0; j--) if (g[j] < this.belt - 0.01) i = j
+    if (i >= 0) this.belt = g[i]
+  }
   private coasting = false
   private started = performance.now()
   private paused_ = false
@@ -105,10 +119,10 @@ export class LocalControls implements Controls {
       case 'ArrowUp':
         if (this.turnPending?.()) this.pending.push('straight')
         else if (bike) this.watts += 15 * big
-        else this.belt += 0.15 * big
+        else this.footStep(true, big > 1)
         e.preventDefault()
         break
-      case 'ArrowDown': bike ? (this.watts -= 15 * big) : (this.belt -= 0.15 * big); e.preventDefault(); break
+      case 'ArrowDown': bike ? (this.watts -= 15 * big) : this.footStep(false, big > 1); e.preventDefault(); break
       case 'ArrowLeft': this.pending.push('left'); e.preventDefault(); break
       case 'ArrowRight': this.pending.push('right'); e.preventDefault(); break
       case 'KeyS': this.pending.push('straight'); break

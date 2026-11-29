@@ -97,6 +97,9 @@ export interface WorldDeps {
   hold(on: boolean): void
   teleport(p: XZ): void
   setBikeColour(frame: string, accent?: string): void
+  standingBike?(spot: { x: number; z: number; heading: number }, look: { frame: string; accent?: string }): { move(s: { x: number; z: number; heading: number }): void; remove(): void }
+  swapBike?(bikeAt: { x: number; z: number; heading: number }, look: { frame: string; accent?: string }): Promise<{ move(s: { x: number; z: number; heading: number }): void; remove(): void } | null | false>
+  locomotion?(): 'bike' | 'foot'
   walkers(): readonly Walker[]
   cars(): readonly Car[]
   setBlips(b: Blip[]): void
@@ -310,6 +313,9 @@ export function createWorld(d: WorldDeps): GtbWorld & GtbWorldExtras {
     hold: (on) => d.hold(on),
     teleport: (p) => d.teleport(p),
     setBikeColour: (frame, accent) => d.setBikeColour(frame, accent),
+    ...(d.standingBike ? { standingBike: (s, l) => d.standingBike!(s, l) } : {}),
+    ...(d.swapBike ? { swapBike: (s, l) => d.swapBike!(s, l) } : {}),
+    ...(d.locomotion ? { locomotion: () => d.locomotion!() } : {}),
     walkers: () => d.walkers(),
     cars: () => d.cars(),
     setBlips: (b) => d.setBlips(b),

@@ -307,30 +307,52 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
   let leftBike: { id: string; at: XZ; until: number } | null = null
   /** "Steal the Golden Vélib'", not "Steal the The Golden Vélib'" */
   const theName = (name: string): string => /^(the|le|la|les)\s/i.test(name) || /^l'/i.test(name) ? name : `the ${name}`
+  /** a swap playing (world.swapBike): the walk over and the climb on take a second or two; no second steal meanwhile */
+  let swapping = false
   function steal(id: string): void {
+    if (swapping) return
     const p = bikes.steal(id)
     if (!p) return
     setAction(null, null, true)   // the stolen bike's pill must not linger
     const here = world.pos()
-    if (lead === 'zoe') {
-      // Zoé's ride: swap her bike for this one, leave JM's (state.bike) alone; a stolen one she drops stays parked
-      if (zoeBike) (bikes.leave as (p: XZ, b: string) => string | void)({ x: here.x + 1.2, z: here.z + 0.8 }, zoeBike.id)
-      zoeBike = p.bike
-      world.setBikeColour(p.bike.frame, p.bike.accent)
-      applySpeed()
-    } else if (state.bike) {
-      const at = { x: here.x + 1.2, z: here.z + 0.8 }
-      const left = (bikes.leave as (p: XZ, b: string) => string | void)(at, state.bike)
-      leftBike = typeof left === 'string' && left ? { id: left, at: { ...here }, until: world.time() + LEFT_BIKE_S } : null
+    const oldId = lead === 'zoe' ? zoeBike?.id : state.bike
+    const took = (): void => {
+      if (lead === 'zoe') { zoeBike = p.bike; world.setBikeColour(p.bike.frame, p.bike.accent); applySpeed() }
+      else setBike(p.bike.id)
+      if (p.target) stolen.add(p.id)
+      if (p.bike.heat > 0) wanted.add(p.bike.heat)
+      state.stats.bikesStolen++
+      audio.steal?.()
+      ui.toast(`🚲 ${p.bike.name} — ${p.bike.blurb}`, 5000)
+      const shout = rand() < SHOUT_CHANCE ? pick(content.stranger) : undefined
+      if (shout) void dialogue.radio('stranger', shout).catch(() => {})
     }
-    if (lead !== 'zoe') setBike(p.bike.id)
-    if (p.target) stolen.add(p.id)
-    if (p.bike.heat > 0) wanted.add(p.bike.heat)
-    state.stats.bikesStolen++
-    audio.steal?.()
-    ui.toast(`🚲 ${p.bike.name} — ${p.bike.blurb}`, 5000)
-    const shout = rand() < SHOUT_CHANCE ? pick(content.stranger) : undefined
-    if (shout) void dialogue.radio('stranger', shout).catch(() => {})
+    /*
+     * THE SWAP, ON SCREEN (owner, 2026-11-29: "show our player getting off their bike and onto the new bike, leaving the
+     * old one as unoccupied. lets not do bikejackings like in GTA"): the engine brakes, the player gets off, walks over to
+     * the empty bike and rides away on it; the old one stays standing where it was left, a parked bike like any other
+     * (Zoé's or JM's, kept out of the offer for a moment so a double L does not swap straight back).
+     */
+    if (world.swapBike) {
+      swapping = true
+      const spot = { x: p.at.x, z: p.at.z, heading: p.heading ?? world.heading?.() ?? 0 }
+      void world.swapBike(spot, { frame: p.bike.frame, accent: p.bike.accent }).then((left) => {
+        swapping = false
+        if (left === false) { if (p.target) bikes.spawnTarget(p.at, p.bike.id); else bikes.leave(p.at, p.bike.id); return }   // refused: the bike is still there
+        if (left && oldId) {
+          const lid = bikes.adopt?.(left, oldId) ?? ''
+          leftBike = lid ? { id: lid, at: { ...here }, until: world.time() + LEFT_BIKE_S } : null
+        } else left?.remove()
+        took()
+      })
+      return
+    }
+    // (no engine swap — the markers demo: the instant swap, the old bike dropped beside)
+    if (oldId) {
+      const left = (bikes.leave as (p: XZ, b: string) => string | void)({ x: here.x + 1.2, z: here.z + 0.8 }, oldId)
+      if (lead !== 'zoe') leftBike = typeof left === 'string' && left ? { id: left, at: { ...here }, until: world.time() + LEFT_BIKE_S } : null
+    }
+    took()
   }
 
   // ---------------------------------------------------------------- splashes (serialised)

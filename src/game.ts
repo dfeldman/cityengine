@@ -155,6 +155,9 @@ import { applyCityLook } from './render/city-looks.ts'
 import { gpuMB, showMemory, watchHeap } from './render/heap.ts'
 import { Minimap } from './ui/minimap.ts'
 import { LocalControls, type Controls } from './controls.ts'
+import { Locomotion, type LeftBike } from './game/locomotion.ts'
+import { StandingBikes } from './render/standing-bikes.ts'
+import type { TransformNode as BikeNode } from '@babylonjs/core'
 import type { Platform } from './platform.ts'
 import { EndScreen } from './ui/end-screen.ts'
 import { Tools } from '@babylonjs/core/Misc/tools'
@@ -1631,6 +1634,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
       : (() => { const seed = riderSeed !== null ? Number(riderSeed) : Math.floor(Math.random() * 1e9); return cityClothes(randomSpec(seed), seed, dressFor) })()
   const rider = off.has('rider') ? null
     : Rider.create(scene, opts.device, { ...(riderSpec ? { spec: riderSpec } : {}), expressions: tier.expressions })
+  ;(window as unknown as { __rider?: Rider | null }).__rider = rider   // debug: the player's body (render/rider.ts)
   /*
    * Every stranger is a real avatar-kit body, drawn by baked vertex animation (render/crowd-baked.ts).
    * The variants are built only once the rider's own body is on screen: the kit builds one body at a
@@ -1718,7 +1722,13 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   let plantsPlaced = 0
   life.gradeAt = (x, z) => city.deckAt(x, z)
 
-  const controls: Controls = opts.platform ?? new LocalControls(() => opts.device)
+  /*
+   * ON THE BIKE OR ON FOOT (src/game/locomotion.ts), switched live: the couch controls follow it (watts on the bike, a
+   * belt speed on foot), and so does the ride model. The hardware (opts.device) never changes.
+   */
+  let loco: Locomotion | null = null
+  const onFoot = (): boolean => (loco ? loco.kind === 'foot' : opts.device === 'treadmill')
+  const controls: Controls = opts.platform ?? new LocalControls(() => (onFoot() ? 'treadmill' : 'bike'))
   // ?start=<edgeId> drops the rider onto a particular street, which is how the shot harness samples the
   // city: road rendering goes wrong at junctions, and the start point is on a quiet straight.
   /*
@@ -1789,6 +1799,28 @@ export async function game(canvas: HTMLCanvasElement, opts: {
     for (let m = 0; m < opts.advance; m += 0.25) nav.advance(Math.min(0.25, opts.advance - m), 4.2)
   }
   const ride = new Ride()
+  // bikes standing in the street with nobody on them (render/standing-bikes.ts): a game's, and the player's left ones
+  const standingBikes = new StandingBikes(scene, (x, z) => city.terrain.heightAt(x, z), () => rider?.bikeFit ?? null)
+  loco = new Locomotion(opts.device === 'treadmill' ? 'foot' : 'bike', {
+    body: rider, canSwitch: !opts.platform,
+    speed: () => lastState?.speed ?? 0,
+    cap: (w) => ride.cap(w),
+    halt: () => ride.halt(),
+    placeAt: (p) => {
+      const got = placeOnGraph(p, p.heading)
+      if (!got) return
+      nav.placeAt(got.pos)
+      const at = nav.at()
+      lastAt = { x: at.x, z: at.z }
+      lastDrawn = null
+    },
+    veto: (to) => playing.locomotion?.(to) ?? null,
+    changed: (to) => { if (to === 'foot') (controls as Partial<LocalControls>).standStill?.() },
+    note: (t) => hud.note(t),
+    adopt: (left: LeftBike) => standingBikes.adopt(left.node as BikeNode, left.spot),
+  })
+  ;(window as unknown as Record<string, unknown>).__standingBikes = standingBikes
+  ;(window as unknown as Record<string, unknown>).__loco = loco   // debug: request('foot'|'bike'), kind, switching
   const play = MODES[opts.mode ?? 'debug']
   ride.speedup = opts.speedup && opts.speedup > 0 ? opts.speedup : play.speedup
   /*
@@ -2092,6 +2124,11 @@ export async function game(canvas: HTMLCanvasElement, opts: {
     hud.banner(`Destination: ${placeName(p)}`, `${toGo(route.length)} · ${minutes(route.length)}${touchScreen() ? '' : ' · N clears'}`)
   }
   // (N only: Escape is the pause menu now, which has Ride → Clear the route)
+  // Q: off the bike, or back on it (src/game/locomotion.ts); not while frozen (Q is the look-around camera's descend)
+  addEventListener('keydown', (e) => {
+    if (e.code !== 'KeyQ' || e.repeat || frozen || transit.aboard || e.ctrlKey || e.metaKey || (e.target instanceof HTMLElement && e.target.closest('input, textarea, select'))) return
+    void loco?.toggle()
+  })
   addEventListener('keydown', (e) => { if (e.code === 'KeyN' && !(e.target instanceof HTMLElement && e.target.closest('input, textarea, select'))) clearRoute() })
   // TOUR MODE: src/game/tour-mode.ts
   // the navigator's steering state, for probes of the two input modes (read-only)
@@ -2894,6 +2931,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
     { label: 'Ride', sub: (): MenuItem[] => [
       { label: 'Turn around', hint: keyHint('U'), run: () => (controls.press ? controls.press('back') : nav.turnAround()) },
       { label: firstPerson ? 'Chase view' : 'First-person view', hint: keyHint('H'), run: () => setFirstPerson(!firstPerson) },
+      ...(loco && !opts.platform && !transit.aboard ? [{ label: loco.kind === 'bike' ? 'Get off the bike' : 'Get on the bike', hint: keyHint('Q'), run: () => void loco?.toggle() }] : []),
       ...(transit.aboard ? [{ label: 'Get off', hint: keyHint('B'), run: transitAction },
         { label: 'Get off right here', hint: 'if stuck', run: () => {
           const pos = transit.abandon(placeOnGraph)
@@ -3084,6 +3122,12 @@ export async function game(canvas: HTMLCanvasElement, opts: {
       paused: () => controls.paused() || minimap.isLarge,
       frozen: () => frozen,
       setBikeColour: (frame, accent) => rider?.setBikeColour(frame, accent),
+      locomotion: () => loco?.kind ?? 'bike',
+      switchingLocomotion: () => !!loco?.switching,
+      setLocomotion: (to, o) => loco?.request(to, o) ?? Promise.resolve(false),
+      parkedBike: () => loco?.parkedBike() ?? null,
+      standingBike: (spot, look) => standingBikes.place(spot, look),
+      swapBike: (bikeAt, look) => (loco?.swap(bikeAt, look) ?? Promise.resolve(false)) as ReturnType<ModeHost['swapBike']>,
       dressRider: (look) => rider?.dress(look),
       walkers: () => crowd.all,
       cars: () => traffic.all,
@@ -3337,15 +3381,17 @@ export async function game(canvas: HTMLCanvasElement, opts: {
       // …and while the rider is picking themselves up after a collision (render/rider.ts `tumble`)
       const pausedNow = controls.paused() ? 'paused' : frozen ? 'frozen' : menuHeld ? 'menu' : ''
       if (pausedNow !== pausedWas) { telemetryEvent(pausedNow ? 'pause' : 'unpause', { why: pausedNow || pausedWas }); pausedWas = pausedNow }
-      const hold = frozen || menuHeld || jumpWait() || controls.paused() || riding || !!rider?.tumbling || stillInWay(lastRider, now) || welcomeOpen() || !!playing.held?.()
+      const hold = frozen || menuHeld || jumpWait() || controls.paused() || riding || !!rider?.tumbling || !!loco?.holding || stillInWay(lastRider, now) || welcomeOpen() || !!playing.held?.()
         // (waiting at the gondola's station: the cabin is boarded, the track is not ridden; and in a lift)
         || (!riding && nav.edge.name === GONDOLA_NAME)
         || (!riding && nav.edge.name === LIFT_NAME && liftUsed !== nav.position.edgeId)
-      if (hold) holdWhy = frozen ? 'frozen' : menuHeld ? 'menu' : landing ? 'landing' : controls.paused() ? 'paused' : riding ? 'riding' : rider?.tumbling ? 'tumbling'
+      if (hold) holdWhy = frozen ? 'frozen' : menuHeld ? 'menu' : landing ? 'landing' : controls.paused() ? 'paused' : riding ? 'riding' : rider?.tumbling ? 'tumbling' : loco?.holding ? 'getting off/on'
         : welcomeOpen() ? 'welcome' : nav.edge.name === GONDOLA_NAME ? 'gondola' : nav.edge.name === LIFT_NAME ? 'lift' : 'in the way'
       else holdWhy = ''
       // the watts the rider gets: what was measured (or typed), less what an empty energy bar will not pay for
-      const measured = controls.measured()
+      loco?.frame(dt)
+      // braking to get off or on: the pedals stop
+      const measured = loco?.braking ? { ...controls.measured(), power: 0, speed: 0, cadence: 0 } : controls.measured()
       const given = testkit.cruiseAt !== null ? { ...measured, power: testkit.watts(hold ? 0 : dt, lastState?.speed ?? 0, (ride as unknown as { cfg?: { topSpeed?: number } }).cfg?.topSpeed ?? 15.6), cadence: 85 } // test kit cruise: the bar is bypassed
         : energy && measured.power !== null ? { ...measured, power: energy.allowed(measured.power) } : measured
       // aboard a streetcar or cable car the legs rest: the bar refills as fast as it can (owner, 2026-10-01)
@@ -3357,7 +3403,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
         energyBar.el.classList.toggle('bonk', energy.bonked)
       }
       const state = hold && lastState ? { ...lastState, speed: 0, power: riding ? 0 : lastState.power, grade: riding ? 0 : lastState.grade }
-        : ride.step(dt, given, opts.device, surface, ground.grade, radius, junction?.ahead ?? Infinity,
+        : ride.step(dt, given, onFoot() ? 'treadmill' : 'bike', surface, ground.grade, radius, junction?.ahead ?? Infinity,
           // held behind the car ahead in the rider's lane (none on a descent: the traffic makes way instead) —
           // judged along the strip the rider is WEAVING to, and slowed to swing out in time when that is far across
           (lastLead = lastRider && !hold && !testkit.ghost ? heldBy(lastRider) : null), edge.foot) // test kit ghostTraffic
@@ -3410,7 +3456,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
       if (before && lastRider && crossed.length === 0) {
         const riderBox = (): ReturnType<typeof boxOf> => {
           const p = nav.smoothed()
-          return boxOf(p.point.x, p.point.z, p.heading, opts.device === 'treadmill' ? SIZE.runner : SIZE.bike)
+          return boxOf(p.point.x, p.point.z, p.heading, onFoot() ? SIZE.runner : SIZE.bike)
         }
         const blocked = (): ReturnType<typeof traffic.solidAt> | 'cyclist' | null => {
           const b = riderBox()
@@ -3580,7 +3626,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
         const onIt = street ? onEdge(street, at, heading) : null
         const riderNow: RiderNow | null = street && onIt ? {
           at, heading, speed: lastState?.speed ?? 0, edgeId: mapId, s: onIt.s, dir: onIt.dir, grade: nav.elevation().grade, y: nav.elevation().y, turn: nav.requested,
-          box: boxOf(at.x, at.z, heading, opts.device === 'treadmill' ? SIZE.runner : SIZE.bike),
+          box: boxOf(at.x, at.z, heading, onFoot() ? SIZE.runner : SIZE.bike),
         } : null
         lastRider = riderNow
         if (riderNow && !frozen) {

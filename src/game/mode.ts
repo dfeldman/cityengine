@@ -158,6 +158,11 @@ export interface GameMode {
   act?(id: string): boolean
   /** the rider bumped a car or a walker (after the engine's own topple and banner) */
   collided?(): void
+  /**
+   * The player asked to get off the bike ('foot') or back on ('bike') — Q, or the menu (src/game/locomotion.ts). Return a
+   * reason to refuse it (shown as a note), or null to let it happen. A game's own `setLocomotion` asks this too.
+   */
+  locomotion?(to: 'bike' | 'foot'): string | null
   /** the rider jumped across the map: anything a jump forfeits is off. A string is added to the banner ("delivery forfeit"). */
   jumped?(): string | null
   /** a transit fare, in dollars, to take off the mode's purse (the delivery game's earnings) */
@@ -191,6 +196,14 @@ export interface CityQueries {
 }
 
 /** What the engine offers a mode. Built once in game.ts; every member is live (read it when needed, don't cache). */
+/** an unoccupied bike in the street (ModeHost.standingBike, swapBike) */
+export interface StandingBikeHandle {
+  readonly spot: { x: number; z: number; heading: number }
+  move(spot: { x: number; z: number; heading: number }): void
+  recolour(look: { frame: string; accent?: string }): void
+  remove(): void
+}
+
 export interface ModeHost {
   readonly scene: Scene
   /** the ride graph (the streets the bike can take) */
@@ -254,6 +267,30 @@ export interface ModeHost {
   paused(): boolean
   /** true while the ride is frozen (look-around, an observation deck) */
   frozen(): boolean
+
+  // on the bike or on foot (src/game/locomotion.ts)
+  /** what the player is now; on foot the gait (stand, walk, run) follows the speed */
+  locomotion(): 'bike' | 'foot'
+  /** true from the request until the body has got off or on */
+  switchingLocomotion(): boolean
+  /**
+   * Brake to a stop and get off ('foot': the bike left standing, or put away with bike:'hide'), or get on ('bike': the
+   * bike at `bikeAt`, else the player's own parked bike if near, else one at hand). Resolves true once done.
+   */
+  setLocomotion(to: 'bike' | 'foot', opts?: { bike?: 'park' | 'hide'; bikeAt?: { x: number; z: number; heading: number } }): Promise<boolean>
+  /** where the player's own bike stands after a 'park' dismount, or null */
+  parkedBike(): { x: number; z: number; heading: number } | null
+  /**
+   * A bike standing in the street, upright, nobody on it (render/standing-bikes.ts): the same model the player rides.
+   * A game's parked bikes, to steal or hire; remove() when done with it.
+   */
+  standingBike(spot: { x: number; z: number; heading: number }, look: { frame: string; accent?: string }): StandingBikeHandle
+  /**
+   * Off this bike and onto the one at `bikeAt` (a game removes its own standing bike there first: the rider draws it from
+   * then on), coloured `look`. The bike got off stays standing: resolves with its handle (null when on foot with none
+   * parked), or false when refused. No bikejacking: the bike at `bikeAt` is an empty one.
+   */
+  swapBike(bikeAt: { x: number; z: number; heading: number }, look: { frame: string; accent?: string }): Promise<StandingBikeHandle | null | false>
 
   // the rider's look
   setBikeColour(frame: string, accent?: string): void

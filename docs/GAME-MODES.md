@@ -53,6 +53,24 @@ refillEnergy, paused, frozen), the rider's look (setBikeColour, dressRider), wal
 action, setBlips, setPins, beacon, sound, imperial, touch, toGo/far/clock), telemetry, endSession, testkit. Each
 member is there because a mode uses it; add one only with its first user.
 
+## On the bike or on foot (src/game/locomotion.ts)
+
+An engine feature, so every game has it. **Q** (or the menu's *Get off the bike* / *Get on the bike*) brakes the ride to a
+stop, the body gets off or on (render/rider.ts `switchTo`, animated: foot down, the leg over the back wheel, a step to
+the side), and the controls and the ride model follow: watts on the bike, a belt speed on foot, where ↑/↓ step through
+stand, walk, jog, run and sprint (`LocalControls.FOOT_GAITS`). On foot the player keeps to the cycling ride graph. The
+hardware never switches: on a platform's trainer or treadmill (`opts.platform`) the request is refused.
+
+- `host.locomotion()`, `host.switchingLocomotion()`, `host.setLocomotion('foot' | 'bike', { bike: 'park' | 'hide', bikeAt })`
+- `host.parkedBike()`: where the player's own bike was left standing
+- `host.standingBike(spot, look)`: an unoccupied bike in the street, upright, the kit model the player rides
+  (render/standing-bikes.ts); `remove()` when done
+- `host.swapBike(bikeAt, look)`: get off, walk to the empty bike at `bikeAt` (remove your own standing bike there first),
+  get on; resolves with the handle of the bike left behind. No bikejacking: only empty bikes are swapped onto.
+- `GameMode.locomotion?(to)`: return a reason to refuse a switch (shown as a note), or null.
+
+`window.__loco` (request, swap, kind) and `window.__rider` are the debug handles; `tools/loco-shot.mjs` photographs it.
+
 ## What still lives in game.ts, and why
 
 - **The city queries** (`cityQueries`: named junctions, building door points, built tiles) — they read the street

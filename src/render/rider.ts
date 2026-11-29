@@ -14,7 +14,7 @@
  * The crank angle comes from the ride model rather than from a cadence invented here, which is what makes
  * coasting read: stop pedalling and the legs stop while the wheels keep turning.
  */
-import { Color3, Material, Matrix, Node, Plane, Quaternion, TransformNode, Vector3 } from '@babylonjs/core/Legacy/legacy'
+import { Color3, Material, Matrix, Plane, Quaternion, TransformNode, Vector3 } from '@babylonjs/core/Legacy/legacy'
 import type { AbstractMesh, Scene } from '@babylonjs/core'
 import {
   Avatar,
@@ -26,8 +26,15 @@ import {
   cloneSpec,
   type AvatarSpec,
   type Preset,
+  type BikeFit,
 } from 'avatarkit'
 import { initAssets } from '../assets.ts'
+import { aimBone, ik2, jointAt, levelFoot, ramp, refreshDown, setWorld, spline } from './rider-moves.ts'
+
+/** what the body is doing: riding the bike, or on its feet */
+export type RiderLoco = 'bike' | 'foot'
+export interface Spot { x: number; z: number; heading: number }
+export interface BikeLook { frame: string; accent?: string }
 
 /**
  * Standalone the kit's assets sit next to the page (`public/mh` and `public/env` are symlinks into the kit);
@@ -57,20 +64,52 @@ export interface RiderOptions {
   expressions?: boolean
 }
 
+interface SwitchState {
+  kind: 'off' | 'on'
+  /** 'walk' to the bike, 'turn' to face along it, then 'move': the swing over the saddle */
+  phase: 'walk' | 'turn' | 'move'
+  t: number
+  /** progress of the swing over the saddle: 0 seated, 1 standing beside the bike (a dismount runs 0 to 1, a mount 1 to 0) */
+  p: number
+  /** where the bike stands, and so where the swing happens */
+  bike: Spot
+  hide: boolean
+  roll0: number
+  crank: number
+  wx: number; wz: number; wh: number
+  /** pace of the walk to the bike, m/s; chosen on its first frame from the distance */
+  walkV?: number
+  motion: Parameters<Avatar['setMotion']>[0]
+  done: (s: Spot | null) => void
+}
+
 export class Rider {
   private readonly scene: Scene
   private readonly root: TransformNode
   private readonly body: TransformNode
   private avatar?: Avatar
   private bike?: Bike
-  private readonly riding: boolean
+  private loco: RiderLoco
+  private bikeColourDef = '#c8482f'
+  private bikeHolder: TransformNode
+  private sw: SwitchState | null = null
+  private parked: Spot | null = null
+  private ankleH = 0.08
+  private spotOff = { x: 0, z: 0 }
+  private override: { x: number; z: number; h: number; t: number } | null = null
+  private pos = { x: 0, z: 0 }
+  private hd = 0
+  private lastAt = { x: 0, z: 0 }
+  private lastHd = 0
+  private lastGY = 0
   private travelled = 0
   private claimed = 0
   private gait: 'walk' | 'run' = 'run'
 
   private constructor(scene: Scene, mode: 'bike' | 'foot') {
     this.scene = scene
-    this.riding = mode === 'bike'
+    this.loco = mode
+    this.bikeHolder = new TransformNode('riderBikeHolder', scene)
     this.root = new TransformNode('rider', scene)
     this.body = new TransformNode('riderBody', scene)
     this.body.parent = this.root
@@ -134,15 +173,12 @@ export class Rider {
     ip.applyByPostProcess = false
     this.scene.environmentIntensity = 0.85
     avatar.root.parent = this.body
-    if (this.riding) {
-      // the kit builds the bike around this rider's own measurements, so the feet reach the pedals
-      this.bike = new Bike(this.scene, avatar.animator.fit, {
-        name: 'riderBike', color: opts.bikeColour ?? '#c8482f', accent: '#f6f3ea',
-      })
-      this.bike.root.parent = this.body
-      if (this.bikeLook) this.setBikeColour(this.bikeLook.frame, this.bikeLook.accent)
-    }
-    avatar.setMotion(this.riding ? { mode: 'cycle', cadence: 0, speed: 0 } : { mode: 'idle', speed: 0 })
+    this.pendingAvatar = avatar
+    this.bikeColourDef = opts.bikeColour ?? this.bikeColourDef
+    this.ankleH = geometry.rig.ankleH
+    this.makeBike()
+    if (this.loco === 'foot') this.bike?.root.setEnabled(false)
+    avatar.setMotion(this.loco === 'bike' ? { mode: 'cycle', cadence: 0, speed: 0 } : { mode: 'idle', speed: 0 })
     avatar.animator.snap()
     // held back until the skin and clothes are on, so it never appears half-painted
     avatar.root.setEnabled(false)
@@ -154,6 +190,21 @@ export class Rider {
     this.base = cloneSpec(avatar.spec)
     if (this.look) this.dress(this.look)
   }
+
+  /** the kit builds the bike around this rider's own measurements, so the feet reach the pedals */
+  private makeBike(): void {
+    const av = this.avatar ?? this.pendingAvatar
+    if (!av) return
+    this.bike = new Bike(this.scene, av.animator.fit, {
+      name: 'riderBike', color: this.bikeColourDef, accent: '#f6f3ea',
+    })
+    this.bike.root.parent = this.loco === 'bike' && !this.sw ? this.body : this.bikeHolder
+    if (this.bikeLook) this.setBikeColour(this.bikeLook.frame, this.bikeLook.accent)
+    this.claimed = -1
+  }
+  private pendingAvatar?: Avatar
+  /** the avatar's bike measurements, for building more standing bikes that match; null until the body is built */
+  get bikeFit(): BikeFit | null { return this.avatar?.animator.fit ?? null }
 
   /**
    * Put the rider in the same rendering group as the buildings.
@@ -244,8 +295,8 @@ export class Rider {
   private applyViewmodel(): void {
     const a = this.avatar
     if (!a) return
-    const on = this.firstPerson && !this.standing
-    if (this.bike) this.bike.root.position.z = on ? Rider.FPV_SHIFT : 0
+    const on = this.firstPerson && !this.standing && this.loco === 'bike' && !this.sw
+    if (this.bike && this.bike.root.parent === this.body) this.bike.root.position.z = on ? Rider.FPV_SHIFT : 0
     if (on) {
       // this frame's placement (`update` has just moved the root): a frame stale is a quarter metre at speed
       this.root.computeWorldMatrix(true)
@@ -351,6 +402,8 @@ export class Rider {
     const local = Vector3.TransformCoordinates(head.getAbsolutePosition(), Matrix.Invert(this.body.getWorldMatrix()))
       .addInPlace(this.eyeFromHead).addInPlaceFromFloats(0, Rider.FPV_UP, -Rider.FPV_BACK)
     // …and back out through this frame's placement (the same as `update` will give the root and the body)
+    // off the bike, or mid-switch: the body's own placement as of the last frame
+    if (this.loco === 'foot' || this.sw) return out.copyFrom(Vector3.TransformCoordinates(local, this.body.getWorldMatrix()))
     const roll = this.standing ? 0 : this.tumbleT >= 0 ? this.lastRoll : Math.max(-0.35, Math.min(0.35, lean))
     const m = Matrix.RotationAxis(Vector3.Forward(), roll)
       .multiply(Matrix.RotationYawPitchRoll(heading, 0, 0))
@@ -411,6 +464,271 @@ export class Rider {
     return over * k
   }
 
+  // ---- getting off and on (owner: GTB dismount, bike swaps) ----
+  /** seconds to get off, and to swing back on */
+  static DISMOUNT_T = 1.5
+  static MOUNT_T = 1.5
+  /** how far out to the bike's left the rider stands when off, m */
+  static STEP_OUT = 0.55
+  /** the bike and body tip towards the left foot as it comes down, rad (positive is left) */
+  static TIP = 0.16
+  /** a parked bike this near the rider is the one mounted, m */
+  static MOUNT_REACH = 4
+  /** pace of the walk to the bike, m/s, up to MOUNT_WALK_DIST away; further it is a jog (the kit's run gait) */
+  static MOUNT_WALK = 1.4
+  static MOUNT_JOG = 3
+  static MOUNT_WALK_DIST = 4
+  /** the walk over takes no longer than this, s (faster if the bike is further than the jog covers) */
+  static MOUNT_WALK_MAX_T = 4
+  /** how fast the body turns to face along the bike, rad/s */
+  static TURN_RATE = 5
+  /** after a dismount, seconds (time constant) for the side-step offset to ease away once walking */
+  static OFFSET_EASE = 0.35
+  /** swing progress at which the animation passes between sitting (cycle) and standing (idle) */
+  static MODE_P = 0.3
+  /** the left foot's landing, in the bike's frame (m): out to the left */
+  static FOOT_PLANT_X = -0.4
+  /** the right foot's path back over the saddle: waypoints as [out right, above the saddle, behind the saddle] m; W3 is [x, above the ground, z] */
+  static LEG_W1 = [0.2, 0.12, -0.3]
+  static LEG_W2 = [-0.02, 0.1, -0.5]
+  static LEG_W3 = [-0.45, 0.2, -0.15]
+  /** when the right leg is up and over, as progress ranges of the swing */
+  static LEG_P0 = 0.3
+  static LEG_P1 = 0.95
+  /** the elbow's lean out and down while a hand is on the bars (x out, y, z) */
+  static ELBOW_POLE = [0.7, -1, -0.2]
+
+  get locomotion(): RiderLoco { return this.loco }
+  get switching(): boolean { return this.sw !== null }
+  parkedBike(): Spot | null { return this.parked ? { ...this.parked } : null }
+
+  /**
+   * Hand over the parked bike (after a 'park' dismount): the rider forgets it and the caller owns the node, which
+   * stands upright where it was left, in no one's parent. Null when nothing is parked.
+   */
+  releaseParked(): { node: TransformNode; spot: Spot } | null {
+    if (!this.parked || !this.bike || this.sw) return null
+    const spot = this.parked
+    const node = this.bike.root
+    node.parent = null
+    node.position.set(spot.x, 0.05 + this.lastGY, spot.z)
+    node.rotationQuaternion = Quaternion.RotationYawPitchRoll(spot.heading, 0, 0)
+    node.setEnabled(true)
+    this.bike = undefined
+    this.parked = null
+    this.claimed = -1
+    return { node, spot: { ...spot } }
+  }
+
+  /**
+   * The whole swap, from riding at a standstill: get off with this bike left standing where it is, walk to the
+   * bike at `bikeAt`, get on it (coloured `look`). The old bike goes to the caller as `left`; the rider builds a
+   * fresh kit bike of its own for the one it mounts.
+   */
+  async swapBike(bikeAt: Spot, look: BikeLook): Promise<{ at: Spot; left: { node: TransformNode; spot: Spot } }> {
+    await this.switchTo('foot', { bike: 'park' })
+    const left = this.releaseParked()
+    const at = (await this.switchTo('bike', { bikeAt, look })) ?? { ...bikeAt }
+    return { at, left: left ?? { node: new TransformNode('noBike', this.scene), spot: { ...at } } }
+  }
+
+  /**
+   * Get off ('foot') or on ('bike') with the animation. Called at a standstill. Resolves when done with where the
+   * ride continues: for a mount the bike's spot, for a dismount null. `locomotion` flips at once.
+   */
+  switchTo(to: RiderLoco, opts: { bike?: 'park' | 'hide'; bikeAt?: Spot; look?: BikeLook } = {}): Promise<Spot | null> {
+    const here: Spot = { x: this.lastAt.x, z: this.lastAt.z, heading: this.lastHd }
+    if (this.sw || to === this.loco) return Promise.resolve(to === 'bike' ? here : null)
+    if (opts.look) { this.bikeLook = opts.look }
+    const a = this.avatar
+    if (to === 'foot') {
+      this.loco = 'foot'
+      this.gait = 'walk'
+      const park = opts.bike !== 'hide'
+      if (!a || !this.bike) { this.bike?.root.setEnabled(park); this.parked = park ? here : null; return Promise.resolve(null) }
+      this.parkBikeAt(here)
+      return new Promise((done) => {
+        this.sw = {
+          kind: 'off', phase: 'move', t: 0, p: 0, bike: here, hide: !park, roll0: this.lastRoll, crank: 0,
+          wx: here.x, wz: here.z, wh: here.heading, motion: { mode: 'cycle', speed: 0 }, done,
+        }
+        this.syncBike()
+      })
+    }
+    // ---- to the bike
+    this.loco = 'bike'
+    let spot = opts.bikeAt
+    if (!spot) {
+      const par = this.parked
+      if (par && this.bike && Math.hypot(par.x - this.pos.x, par.z - this.pos.z) <= Rider.MOUNT_REACH) spot = par
+      else {
+        // none to hand: it appears standing just to the player's right
+        const c = Math.cos(this.hd), sn = Math.sin(this.hd)
+        spot = { x: this.pos.x + c * Rider.STEP_OUT, z: this.pos.z - sn * Rider.STEP_OUT, heading: this.hd }
+      }
+    }
+    if (!a) { this.parked = null; return Promise.resolve(spot) }
+    // the bike to mount: the one parked here, else a fresh one
+    if (this.bike && this.parked && opts.bikeAt && Math.hypot(this.parked.x - spot.x, this.parked.z - spot.z) > 0.3) {
+      this.bike.root.setEnabled(false)   // the rider's own parked bike is left behind where it was (hidden: no owner)
+      this.bike.root.dispose()
+      this.bike = undefined
+    }
+    if (!this.bike) this.makeBike()
+    else if (!this.parked) this.bike.root.parent = this.bikeHolder
+    if (opts.look && this.bikeLook) this.setBikeColour(this.bikeLook.frame, this.bikeLook.accent)
+    this.parkBikeAt(spot, false)
+    this.parked = spot
+    const s: SwitchState = {
+      kind: 'on', phase: 'walk', t: 0, p: 1, bike: spot, hide: false, roll0: 0, crank: this.lastCrank,
+      wx: this.pos.x, wz: this.pos.z, wh: this.hd, motion: { mode: 'idle', speed: 0 }, done: () => {},
+    }
+    return new Promise((done) => { s.done = done; this.sw = s; this.syncBike() })
+  }
+  private lastCrank = 0
+
+  /** the bike stood in the world at `at` (upright), carried by the holder node */
+  private parkBikeAt(at: Spot, keepRoll = true): void {
+    const b = this.bike
+    if (!b) return
+    this.bikeHolder.position.set(at.x, 0.05 + this.lastGY, at.z)
+    this.bikeHolder.rotationQuaternion = Quaternion.RotationYawPitchRoll(at.heading, 0, keepRoll ? this.lastRoll : 0)
+    b.root.parent = this.bikeHolder
+    b.root.position.set(0, 0, 0)
+    b.root.rotationQuaternion = null
+    b.root.rotation.set(0, 0, 0)
+    b.root.setEnabled(true)
+  }
+
+  /** the body's side-step out from the bike at swing progress p, m (to the left, so negative x) */
+  private stepX(p: number): number { return -Rider.STEP_OUT * ramp(p, 0.25, 0.9) }
+
+  /** advance a mount or dismount by dt; where the root goes this frame, and how the body is rolled */
+  private stepSwitch(dt: number, sw: SwitchState, crank: number): { x: number; z: number; h: number; bodyRoll: number | null } {
+    sw.t += dt
+    this.lastCrank = crank
+    sw.crank = crank
+    const B = sw.bike
+    const left = { x: -Math.cos(B.heading), z: Math.sin(B.heading) }
+    const turnTo = (h: number, target: number, rate: number): number => {
+      let d = target - h
+      d = Math.atan2(Math.sin(d), Math.cos(d))
+      return h + Math.max(-rate * dt, Math.min(rate * dt, d))
+    }
+    if (sw.kind === 'off') {
+      sw.p = Math.min(1, sw.t / Rider.DISMOUNT_T)
+    } else if (sw.phase === 'walk') {
+      const tx = B.x + left.x * Rider.STEP_OUT, tz = B.z + left.z * Rider.STEP_OUT
+      const dx = tx - sw.wx, dz = tz - sw.wz, d = Math.hypot(dx, dz)
+      if (d < 0.06) { sw.phase = 'turn'; sw.motion = { mode: 'idle', speed: 0 } }
+      else {
+        sw.wh = turnTo(sw.wh, Math.atan2(dx, dz), Rider.TURN_RATE)
+        sw.walkV ??= Math.max(d <= Rider.MOUNT_WALK_DIST ? Rider.MOUNT_WALK : Rider.MOUNT_JOG, d / Rider.MOUNT_WALK_MAX_T)
+        const step = Math.min(d, sw.walkV * dt)
+        sw.wx += (dx / d) * step; sw.wz += (dz / d) * step
+        sw.motion = { mode: 'walk', speed: sw.walkV, effort: 0.3 }
+      }
+    } else if (sw.phase === 'turn') {
+      sw.wh = turnTo(sw.wh, B.heading, Rider.TURN_RATE)
+      if (Math.abs(Math.atan2(Math.sin(B.heading - sw.wh), Math.cos(B.heading - sw.wh))) < 0.05) {
+        sw.phase = 'move'; sw.t = 0
+        sw.wx = B.x + left.x * Rider.STEP_OUT; sw.wz = B.z + left.z * Rider.STEP_OUT; sw.wh = B.heading
+      }
+    } else {
+      sw.p = Math.max(0, 1 - sw.t / Rider.MOUNT_T)
+    }
+    if (sw.phase !== 'move') {
+      this.body.position.set(0, 0, 0)
+      return { x: sw.wx, z: sw.wz, h: sw.wh, bodyRoll: 0 }
+    }
+    const p = sw.p
+    sw.motion = p >= Rider.MODE_P ? { mode: 'idle', speed: 0 } : { mode: 'cycle', speed: 0, crank, cadence: 0, effort: 0.15 }
+    // the tip towards the left foot, then the bike coming upright on its own, the body upright on its feet
+    const tip = sw.roll0 + (Rider.TIP - sw.roll0) * ramp(p, 0, 0.2)
+    const bikeRoll = tip * (1 - ramp(p, 0.3, 0.8))
+    const bodyRoll = tip * (1 - ramp(p, 0.25, 0.6))
+    this.bikeHolder.position.set(B.x, 0.05 + this.lastGY, B.z)
+    this.bikeHolder.rotationQuaternion = Quaternion.RotationYawPitchRoll(B.heading, 0, bikeRoll)
+    this.body.position.set(this.stepX(p), 0, 0)
+    // done?
+    const finished = sw.kind === 'off' ? sw.p >= 1 : sw.p <= 0
+    if (finished) this.finishSwitch(sw)
+    return { x: B.x, z: B.z, h: B.heading, bodyRoll }
+  }
+
+  private finishSwitch(sw: SwitchState): void {
+    this.sw = null
+    const B = sw.bike
+    this.bikeHolder.rotationQuaternion = Quaternion.RotationYawPitchRoll(B.heading, 0, 0)
+    if (sw.kind === 'off') {
+      this.spotOff.x = B.x - Math.cos(B.heading) * Rider.STEP_OUT - this.lastAt.x
+      this.spotOff.z = B.z + Math.sin(B.heading) * Rider.STEP_OUT - this.lastAt.z
+      if (sw.hide) { this.bike?.root.setEnabled(false); this.parked = null } else this.parked = { ...B }
+      this.syncBike()
+      sw.done(null)
+    } else {
+      if (this.bike) { this.bike.root.parent = this.body; this.bike.root.position.set(0, 0, 0) }
+      this.parked = null
+      this.spotOff.x = 0; this.spotOff.z = 0
+      this.override = { x: B.x, z: B.z, h: B.heading, t: 0 }
+      this.syncBike()
+      sw.done({ ...B })
+    }
+  }
+
+  /** after `avatar.update` in the swing: legs and hands bent to the ground and the bars */
+  private poseSwitch(sw: SwitchState): void {
+    const a = this.avatar, fit = this.avatar?.animator.fit
+    if (!a || !fit || sw.phase !== 'move') return
+    const p = sw.p
+    this.root.computeWorldMatrix(true)
+    this.body.computeWorldMatrix(true)
+    const M = this.root.getWorldMatrix().clone()   // the bike's frame, level
+    const H = this.bikeHolder.computeWorldMatrix(true).clone()   // and tipped
+    const P = (m: Matrix, v: number[]) => Vector3.TransformCoordinates(new Vector3(v[0], v[1], v[2]), m)
+    const N = (m: Matrix, x: number, y: number, z: number) => Vector3.TransformNormal(new Vector3(x, y, z), m)
+    const n = (k: string) => a.nodes.get(k)!
+    const yawQ = Quaternion.RotationYawPitchRoll(sw.bike.heading, 0, 0)
+    const gy = this.root.position.y
+    // left foot: down on the ground out to the left, and held there
+    {
+      const w = ramp(p, 0.05, 0.2) * (1 - ramp(p, 0.8, 1))
+      if (w > 0.001) {
+        const ft = n('foot.L')
+        const A = jointAt(ft)
+        const T = Vector3.Lerp(A, P(M, [Rider.FOOT_PLANT_X, this.ankleH, fit.bb.z - 0.05]), w)
+        ik2(n('thigh.L'), n('shin.L'), ft, T, N(M, -0.15, 0, 1))
+        levelFoot(ft, yawQ, w * (1 - ramp(T.y - gy, 0.06, 0.3)))
+      }
+    }
+    // right leg: up, back over the saddle and the rear wheel, down beside the left
+    if (p > Rider.LEG_P0 && p < Rider.LEG_P1) {
+      const s = ramp(p, Rider.LEG_P0, Rider.LEG_P1)
+      const ft = n('foot.R')
+      const A = jointAt(ft)
+      const sad = fit.saddle
+      const w1 = Rider.LEG_W1, w2 = Rider.LEG_W2, w3 = Rider.LEG_W3
+      const pts = [A, P(H, [w1[0], sad.y + w1[1], sad.z + w1[2]]), P(H, [w2[0], sad.y + w2[1], sad.z + w2[2]]),
+        P(M, [w3[0], this.ankleH + w3[1], w3[2]]), A]
+      const T = spline(pts, s)
+      ik2(n('thigh.R'), n('shin.R'), ft, T, N(M, 0.2, 0, 1))
+      levelFoot(ft, yawQ, 1 - ramp(T.y - gy, 0.06, 0.3))
+    }
+    // hands on the bars while beside the bike
+    const wA = 1 - ramp(p, 0.85, 1)
+    if (p > Rider.MODE_P - 0.05 && wA > 0.001) {
+      for (const side of ['L', 'R']) {
+        const sg = side === 'L' ? -1 : 1
+        const hd = n(`hand.${side}`)
+        const A = jointAt(hd)
+        const T = Vector3.Lerp(A, P(H, [sg * Math.abs(fit.wrist.x), fit.wrist.y, fit.wrist.z]), wA)
+        ik2(n(`upperArm.${side}`), n(`forearm.${side}`), hd, T,
+          N(M, sg * Rider.ELBOW_POLE[0], Rider.ELBOW_POLE[1], Rider.ELBOW_POLE[2]))
+      }
+    }
+    refreshDown(n('hand.R'))
+  }
+
   hide(): void { this.root.setEnabled(false) }
   show(): void { this.root.setEnabled(true) }
 
@@ -421,11 +739,17 @@ export class Rider {
   setStanding(on: boolean): void {
     if (this.standing === on) return
     this.standing = on
-    this.bike?.root.setEnabled(!on)
+    this.syncBike()
     // the body's mesh count changes with the bike's, so the rendering group is claimed again
     this.claimed = -1
   }
   private standing = false
+  /** the bike is drawn when ridden, or left standing, and not aboard a cable car */
+  private syncBike(): void {
+    const shown = this.loco === 'bike' || this.sw !== null || this.parked !== null
+    this.bike?.root.setEnabled(shown && !this.standing)
+    this.claimed = -1
+  }
 
   private bikeLook: { frame: string; accent?: string } | null = null
   /**
@@ -456,12 +780,35 @@ export class Rider {
    */
   update(dt: number, at: { x: number; z: number }, heading: number, speed: number, crank: number,
          lean: number, working: boolean, groundY = 0, steer = 0): void {
-    this.root.position.set(at.x, 0.05 + groundY, at.z)
-    this.root.rotationQuaternion = Quaternion.RotationYawPitchRoll(heading, 0, 0)
+    this.lastAt.x = at.x; this.lastAt.z = at.z; this.lastHd = heading; this.lastGY = groundY
+    let px = at.x, pz = at.z, ph = heading
+    const sw = this.sw
+    let swRoll: number | null = null
+    if (sw && this.avatar) {
+      const r = this.stepSwitch(dt, sw, crank)
+      px = r.x; pz = r.z; ph = r.h; swRoll = r.bodyRoll
+    } else if (this.loco === 'foot' || this.override) {
+      const ov = this.override
+      if (ov) {
+        // the rider is where the mount ended; `at` is the game catching up with that spot
+        ov.t += dt
+        if (Math.hypot(at.x - ov.x, at.z - ov.z) < 0.2 || ov.t > 0.6) this.override = null
+        else { px = ov.x; pz = ov.z; ph = ov.h }
+      }
+      if (!this.override && this.loco === 'foot') {
+        // after a dismount the body stands beside where the bike was; that offset melts away once they walk
+        if (speed > 0.25) { const k = Math.exp(-dt / Rider.OFFSET_EASE); this.spotOff.x *= k; this.spotOff.z *= k }
+        px += this.spotOff.x; pz += this.spotOff.z
+      }
+      this.body.position.set(0, 0, 0)
+    } else this.body.position.set(0, 0, 0)
+    this.pos.x = px; this.pos.z = pz; this.hd = ph
+    this.root.position.set(px, 0.05 + groundY, pz)
+    this.root.rotationQuaternion = Quaternion.RotationYawPitchRoll(ph, 0, 0)
     // a tip-over, after a collision, is the cornering lean carried all the way: the bike and the rider roll onto
     // their side about the tyres' contact with the road, stay down a moment, and get up
     const roll = this.tumbleRoll(dt)
-    this.lastRoll = this.standing ? 0 : roll ?? Math.max(-0.35, Math.min(0.35, lean))
+    this.lastRoll = swRoll ?? (this.standing ? 0 : roll ?? (this.loco === 'foot' ? 0 : Math.max(-0.35, Math.min(0.35, lean))))
     this.body.rotationQuaternion = Quaternion.RotationAxis(Vector3.Forward(), this.lastRoll)
 
     // Enforced every frame, not once at build. The kit re-asserts it as materials are created — clothes and
@@ -489,7 +836,9 @@ export class Rider {
 
     if (this.standing) {
       avatar.setMotion({ mode: 'idle', speed: 0 })
-    } else if (this.riding) {
+    } else if (sw) {
+      avatar.setMotion(sw.motion)
+    } else if (this.loco === 'bike') {
       // `crank` rather than a cadence: the animator follows the angle the ride model integrated, so the legs
       // stop when the rider stops pedalling while the bike keeps rolling. That is the visual half of coasting.
       const cadence = working ? Math.max(40, Math.min(110, speed * 9)) : 0
@@ -507,32 +856,7 @@ export class Rider {
     // `avatar.update`, not `animator.update`: the former drives the whole body — skinning, breathing and
     // the gait. Calling the animator alone left the rider posed and perfectly still.
     avatar.update(dt)
+    if (sw && !this.standing) this.poseSwitch(sw)
     this.applyViewmodel()
   }
-}
-
-/** a node's world matrix and its ancestors', freshly, top-down (Babylon's own recompute trusts a cached parent) */
-function refreshDown(n: TransformNode): void {
-  const chain: TransformNode[] = []
-  for (let p: Node | null = n; p; p = p.parent) if (p instanceof TransformNode) chain.push(p)
-  for (let i = chain.length - 1; i >= 0; i--) chain[i].computeWorldMatrix(true)
-}
-
-/** a node given this world matrix, by its local rotation only (its joint stays where it is) */
-function setWorld(n: TransformNode, w: Matrix): void {
-  const parent = n.parent as TransformNode | null
-  const local = parent ? w.multiply(Matrix.Invert(parent.getWorldMatrix())) : w
-  const q = new Quaternion()
-  local.decompose(undefined, q, undefined)
-  if (n.rotationQuaternion) n.rotationQuaternion.copyFrom(q)
-  else n.rotationQuaternion = q
-}
-
-/** turn a bone about its joint `pivot` so the point `from` (on it or its children) goes to `to` */
-function aimBone(n: TransformNode, pivot: Vector3, from: Vector3, to: Vector3): void {
-  const q = new Quaternion()
-  Quaternion.FromUnitVectorsToRef(from.subtract(pivot).normalize(), to.subtract(pivot).normalize(), q)
-  const r = Matrix.Translation(-pivot.x, -pivot.y, -pivot.z).multiply(Matrix.FromQuaternionToRef(q, new Matrix()))
-    .multiply(Matrix.Translation(pivot.x, pivot.y, pivot.z))
-  setWorld(n, n.getWorldMatrix().multiply(r))
 }

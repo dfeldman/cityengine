@@ -9,6 +9,14 @@ export const BIKE_TUNE = { minCount: 8, maxCount: 12, near: 60, far: 250, despaw
 
 interface Entry extends ParkedBike { h: MarkerHandle; target: boolean }
 
+/** the engine's standing bike (world.standingBike / swapBike) as a marker */
+type EngineBike = { move(s: { x: number; z: number; heading: number }): void; remove(): void }
+const asMarker = (e: EngineBike, heading: number): MarkerHandle => ({
+  move: (p, h) => e.move({ x: p.x, z: p.z, heading: h ?? heading }),
+  setVisible: () => {},
+  remove: () => e.remove(),
+})
+
 export function createBikeTheft(world: GtbWorld, markers: Markers, _state: GtbState): BikeTheft {
   const list: Entry[] = []
   let seq = 0
@@ -50,8 +58,11 @@ export function createBikeTheft(world: GtbWorld, markers: Markers, _state: GtbSt
     if (target && k && Math.hypot(k.at.x - p.x, k.at.z - p.z) > 6) k = { at: p, heading: k.heading }
     if (!k) return ''
     const id = `bike${++seq}`
-    const h = markers.bike(k.at, b.frame, b.accent, k.heading)
-    list.push({ id, bike: b, at: k.at, target, h })
+    // the engine's own bike, the model the player rides, upright and empty (render/standing-bikes.ts); the markers'
+    // primitive one where there is no engine (the markers demo)
+    const h = world.standingBike ? asMarker(world.standingBike({ x: k.at.x, z: k.at.z, heading: k.heading }, { frame: b.frame, accent: b.accent }), k.heading)
+      : markers.bike(k.at, b.frame, b.accent, k.heading)
+    list.push({ id, bike: b, at: k.at, heading: k.heading, target, h })
     return id
   }
 
@@ -87,12 +98,12 @@ export function createBikeTheft(world: GtbWorld, markers: Markers, _state: GtbSt
         const d = Math.hypot(e.at.x - p.x, e.at.z - p.z)
         if (d <= bd) { bd = d; best = e }
       }
-      return best ? { id: best.id, bike: best.bike, at: best.at, target: best.target } : null
+      return best ? { id: best.id, bike: best.bike, at: best.at, heading: best.heading, target: best.target } : null
     },
     steal(id) {
       const e = list.find(x => x.id === id)
       if (!e) return null
-      const out: ParkedBike = { id: e.id, bike: e.bike, at: e.at, target: e.target }
+      const out: ParkedBike = { id: e.id, bike: e.bike, at: e.at, heading: e.heading, target: e.target }
       remove(id)
       return out
     },
@@ -108,6 +119,14 @@ export function createBikeTheft(world: GtbWorld, markers: Markers, _state: GtbSt
       const b = def(bikeId)
       if (!b) return ''
       return place(b, p, false) || place(b, p, false, true)   // at the kerb beside where it was left
+    },
+    adopt(e: EngineBike & { spot?: { x: number; z: number; heading: number } }, bikeId): string {
+      const b = def(bikeId)
+      if (!b) { e.remove(); return '' }
+      const s = e.spot ?? { ...world.pos(), heading: 0 }
+      const id = `bike${++seq}`
+      list.push({ id, bike: b, at: { x: s.x, z: s.z }, heading: s.heading, target: false, h: asMarker(e, s.heading) })
+      return id
     },
   }
   return sys
