@@ -210,13 +210,15 @@ Type on the phone's Codes tab (**`**). Using any one earns the *Cheater* achieve
 ## Code layout
 
 `src/gtb/` is the whole game. `api.ts` is the contract every part codes against; content is data in `content/`; only
-`world.ts` knows `game.ts` internals.
+`world.ts` knows `game.ts` internals. GTB plugs into the engine as a game mode (docs/GAME-MODES.md): `mode.ts` is its
+GameMode, made by the registry line in `src/game/games.ts`, and answers `world.ts`'s deps from the ModeHost.
 
 | file | does |
 |---|---|
 | `index.ts` | entry point: `startGtb`, returns the runtime ticked each frame and offered every keydown |
 | `api.ts` | types: GtbWorld, GtbUi, GtbState, MissionDef, NpcId, BikeDef, ShopItem, CheatDef, … |
-| `world.ts` | engine adapter built in game.ts; the only file touching game internals |
+| `mode.ts` | the GameMode (src/game/mode.ts): loads the rest in `start()`, builds the world from the ModeHost |
+| `world.ts` | engine adapter (GtbWorld) built from the ModeHost by mode.ts |
 | `markers.ts` | every mesh GTB adds (beacons, NPCs, bikes, cops…) from primitives |
 | `markers-demo.*`, `audio-demo.*` | standalone demo pages for markers and audio |
 | `avatars.ts` | avatar-kit bodies for story NPCs and Zoé's rider (pooled, `?gtbavatars`) |

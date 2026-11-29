@@ -1808,7 +1808,8 @@ export async function game(canvas: HTMLCanvasElement, opts: {
    */
   const gameEntry = pickGame(opts) // the game played: src/game/games.ts
   const builtTiles = new Set((index.tiles ?? []).filter((t) => t.buildings > 0).map((t) => tileKey(t.tx, t.tz)))
-  // the city's answers to a game's questions (src/game/mode.ts CityQueries): the delivery game's (game/delivery.ts DeliveryWorld)
+  // MODE: the city's answers to a game's questions (src/game/mode.ts CityQueries) stay here: they read the street graph and the
+  // baked tiles (the delivery game's DeliveryWorld, game/delivery.ts)
   const cityQueries: CityQueries = {
     builtAt: (x, z) => builtTiles.has(tileKey(Math.floor(x / TILE), Math.floor(z / TILE))),
     nameAt: (x, z) => {
@@ -3497,6 +3498,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
         life.riderAboard = transit.aboard !== null
         const hits = traffic.update(dt, riderNow ?? at, near)
         // the game's own step (GameMode.step: the delivery game, the tour guide), with the ride
+        // MODE: here in the life block, where the delivery game always ran (after the traffic, before its collisions); so ?off=life stops it too
         playing.step?.(dt, { at: { x: at.x, z: at.z }, heading, held: hold, loading: !!loading, aboard: transit.aboard !== null, frame: frames })
         observeTick(at)
         beacon.update(dt)
