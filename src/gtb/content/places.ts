@@ -26,6 +26,10 @@ export const PLACES: Record<string, LatLon & { name: string }> = {
   louvre: { name: 'Louvre', lat: 48.8611, lon: 2.3358 },
   concorde: { name: 'Place de la Concorde', lat: 48.8656, lon: 2.3212 },
   arc: { name: 'Arc de Triomphe', lat: 48.8738, lon: 2.2950 },
+  /** the top of the Champs by the Arc (the 'arc' point snaps into the Étoile tunnel) */
+  etoile: { name: 'Arc de Triomphe (top of the Champs)', lat: 48.8728, lon: 2.2985 },
+  madeleine: { name: 'La Madeleine', lat: 48.8700, lon: 2.3245 },
+  parcMonceau: { name: 'Parc Monceau', lat: 48.8796, lon: 2.3088 },
   champs: { name: 'Champs-Élysées', lat: 48.8698, lon: 2.3078 },
   eiffel: { name: 'Eiffel Tower', lat: 48.8584, lon: 2.2945 },
   invalides: { name: 'Les Invalides', lat: 48.8567, lon: 2.3125 },
