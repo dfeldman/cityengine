@@ -19,7 +19,7 @@ import { createBody } from './body.ts'
 import { createEstate } from './estate.ts'
 import { saveState, SAVE_KEY } from './state.ts'
 import { showTitle, overlayKey } from '../ui/title.ts'
-import { MISSION_SCORE, WANTED_CUE } from '../content/score.ts'
+import { MISSION_MOOD, MISSION_SCORE, WANTED_CUE } from '../content/score.ts'
 import type { GtbWorldExtras } from '../world.ts'
 import { recapLines } from './cinema.ts'
 
@@ -378,6 +378,8 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
     let passed = false, noReward = false, failed = false
     try {
       setLead(m.lead ?? 'jm')
+      const mood = MISSION_MOOD[m.id]
+      if (mood) (world as GtbWorld & Partial<GtbWorldExtras>).setTimeOfDay?.(mood)
       const sc = MISSION_SCORE[m.id]
       missionCue = sc && sc.start !== undefined ? sc.start : (lead === 'zoe' ? 'zoe' : null)
       passCueUntil = -Infinity
@@ -401,6 +403,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
     } finally {
       forcePass = null
       scope.cleanup()
+      ;(world as GtbWorld & Partial<GtbWorldExtras>).setTimeOfDay?.(null) // the load-time hour (MISSION_MOOD)
       if (partner && !dialogue.holding()) partner.until = Math.min(partner.until, world.time() + PARTNER_LINGER_S)
       running = null
       setLead('jm')

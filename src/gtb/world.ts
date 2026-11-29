@@ -58,6 +58,18 @@ export interface GtbWorldExtras {
    * chase camera is taken over (not the high view, not aboard).
    */
   cinema(mode: 'off' | 'orbit' | 'two-shot' | 'wide', target?: XZ | null): void
+  /**
+   * TEST ONLY (tools/gtb-ride-bot.mjs): hold the rider at `mps` world m/s (a PI controller on the watts, capped at the
+   * rider's top speed, the energy bar neither spent nor capping it); null hands the pedals back. Never called in play.
+   */
+  cruise(mps: number | null): void
+  /** TEST ONLY: ghostTraffic — cars neither hold, block nor hit the rider. Off until called. */
+  testMode(o: { ghostTraffic?: boolean }): void
+  /**
+   * The hour, changed live and blended over fadeS seconds (src/gtb/mood.ts; content/score.ts MISSION_MOOD): colours,
+   * fog, lit windows; the sun's direction stays (baked shadows). null = back to the load-time hour.
+   */
+  setTimeOfDay(t: 'dawn' | 'day' | 'dusk' | 'night' | null, fadeS?: number): void
 }
 
 export interface WorldDeps {
@@ -97,6 +109,9 @@ export interface WorldDeps {
   riderY(): number
   dressRider?(look: { skin: string; hair: string; top: string; bottom: string } | null): void
   cinema?(mode: 'off' | 'orbit' | 'two-shot' | 'wide', target?: XZ | null): void
+  cruise?(mps: number | null): void
+  testMode?(o: { ghostTraffic?: boolean }): void
+  setTimeOfDay?(t: 'dawn' | 'day' | 'dusk' | 'night' | null, fadeS?: number): void
 }
 
 type OnGraph = { edgeId: number; s: number; at: XZ; d: number; seg: number }
@@ -307,6 +322,9 @@ export function createWorld(d: WorldDeps): GtbWorld & GtbWorldExtras {
     riderY: () => d.riderY(),
     dressRider: (look) => d.dressRider?.(look),
     cinema: (mode, target) => d.cinema?.(mode, target),
+    cruise: (mps) => d.cruise?.(mps),
+    testMode: (o) => d.testMode?.(o),
+    setTimeOfDay: (t, fadeS) => d.setTimeOfDay?.(t, fadeS),
     airborne,
   }
 }

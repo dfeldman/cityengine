@@ -3192,8 +3192,26 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   let gtbWaypoint: { x: number; z: number } | null = null
   let gtbLabel = ''
   const gtbBaseSpeedup = ride.speedup
+  /*
+   * TEST ONLY (world.cruise / world.testMode, tools/gtb-ride-bot.mjs): a cruise control holding a world speed, and
+   * ghost traffic. Both off unless a tool calls them; nothing in play does.
+   */
+  let gtbCruise: number | null = null
+  let gtbCruiseI = 0
+  let gtbGhost = false
+  /** cruise's PI gains: watts per world m/s of error, and per m/s·s; the integral's clamp (W) */
+  const CRUISE_KP = 70, CRUISE_KI = 35, CRUISE_IMAX = 600, CRUISE_MAXW = 700
+  const gtbCruiseWatts = (dt: number): number => {
+    const top = (ride as unknown as { cfg?: { topSpeed?: number } }).cfg?.topSpeed ?? 15.6
+    const err = Math.min(gtbCruise ?? 0, top) - (lastState?.speed ?? 0)
+    gtbCruiseI = Math.max(0, Math.min(CRUISE_IMAX, gtbCruiseI + CRUISE_KI * err * dt))
+    // (a target of 0, or well over speed: no watts at all, so the ride's own brakes squeeze on)
+    if ((gtbCruise ?? 0) <= 0.05) { gtbCruiseI = 0; return 0 }
+    return Math.max(0, Math.min(CRUISE_MAXW, CRUISE_KP * err + gtbCruiseI))
+  }
   const startGtbMode = async (): Promise<void> => {
-    const [{ createWorld }, { startGtb }, { createCinemaCamera }] = await Promise.all([import('./gtb/world.ts'), import('./gtb/index.ts'), import('./gtb/core/cinema.ts')])
+    const [{ createWorld }, { startGtb }, { createCinemaCamera }, { createMood }] = await Promise.all([import('./gtb/world.ts'), import('./gtb/index.ts'), import('./gtb/core/cinema.ts'), import('./gtb/mood.ts')])
+    const mood = createMood(scene, opts.time ?? 'day', opts.weather ?? 'clear') // missions' hour (content/score.ts MISSION_MOOD)
     const cine = gtbCinema = createCinemaCamera({
       groundY: (p) => city.terrain.heightAt(p.x, p.z),
       room: (x, z, dx, dz, want) => city.clearBehind(x, z, dx, dz, want),
@@ -3245,6 +3263,9 @@ export async function game(canvas: HTMLCanvasElement, opts: {
       refillEnergy: () => { if (energy) { energy.level = 1; energy.bonked = false } },
       riderY: () => lastY,
       cinema: (m, t) => cine.set(m, t),
+      cruise: (mps) => { gtbCruise = mps === null || !Number.isFinite(mps) ? null : Math.max(0, mps); if (gtbCruise === null) gtbCruiseI = 0 },
+      testMode: (o) => { if (o.ghostTraffic !== undefined) gtbGhost = !!o.ghostTraffic },
+      setTimeOfDay: (t, fadeS) => mood.set(t, fadeS),
     })
     ;(window as unknown as Record<string, unknown>).__gtbWorld = world
     gtbRuntime = await startGtb(world)
@@ -3523,10 +3544,11 @@ export async function game(canvas: HTMLCanvasElement, opts: {
       else holdWhy = ''
       // the watts the rider gets: what was measured (or typed), less what an empty energy bar will not pay for
       const measured = controls.measured()
-      const given = energy && measured.power !== null ? { ...measured, power: energy.allowed(measured.power) } : measured
+      const given = gtbCruise !== null ? { ...measured, power: gtbCruiseWatts(hold ? 0 : dt), cadence: 85 } // GTB test cruise: the bar is bypassed
+        : energy && measured.power !== null ? { ...measured, power: energy.allowed(measured.power) } : measured
       // aboard a streetcar or cable car the legs rest: the bar refills as fast as it can (owner, 2026-10-01)
       if (energy && riding) energy.spend(0, dt)
-      else if (energy && !hold) energy.spend(Math.max(0, given.power ?? 0), dt)
+      else if (energy && !hold && gtbCruise === null) energy.spend(Math.max(0, given.power ?? 0), dt)
       if (energyBar && energy) {
         energyBar.fill.style.width = `${Math.round(energy.level * 100)}%`
         energyBar.el.classList.toggle('low', energy.level < 0.25)
@@ -3536,7 +3558,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
         : ride.step(dt, given, opts.device, surface, ground.grade, radius, junction?.ahead ?? Infinity,
           // held behind the car ahead in the rider's lane (none on a descent: the traffic makes way instead) —
           // judged along the strip the rider is WEAVING to, and slowed to swing out in time when that is far across
-          (lastLead = lastRider && !hold ? heldBy(lastRider) : null), edge.foot)
+          (lastLead = lastRider && !hold && !gtbGhost ? heldBy(lastRider) : null), edge.foot) // GTB test ghostTraffic
       lastState = state
       // held still behind traffic for a while: say how to get out (owner, 2026-09-29: stuck face to face with a car
       // on a narrow street) — a U-turn works from a standstill
@@ -3549,7 +3571,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
        * stalled for STALL_LIMIT seconds asking to go (pedalling, or reversing), the standing vehicles round them let them
        * through, at a creep (below).
        */
-      const asking = (controls.measured().power ?? 0) > 10 || (controls.measured().power ?? 0) < 0
+      const asking = (given.power ?? 0) > 10 || (controls.measured().power ?? 0) < 0 // (given: the GTB test cruise's watts count)
       // (stalled = not a metre further along, forward or back. SIDEWAYS does not count: standing, the navigator's
       // sidestep edges the rider across the lane looking for a way round, and when that drift reset this clock the
       // valve never opened — the hands-off soak stood 9.6 s face to face with a car in the box, 2026-10-03)
@@ -3575,7 +3597,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
        * crawling is not, and nothing else stopped the rider riding into it — head on, drifting sideways, downhill. So a
        * step along a street that would put the rider INSIDE such a car is undone, and they stop against it.
        */
-      const before = !opts.freeze && !hold && lastRider && !off.has('solid') ? nav.snapshot() : null
+      const before = !opts.freeze && !hold && lastRider && !off.has('solid') && !gtbGhost ? nav.snapshot() : null // GTB test ghostTraffic
       let crossed: number[] = []
       if (!opts.freeze && !hold) { crossed = nav.advance(state.speed * dt, state.speed); simSeconds += dt }
       if (!opts.freeze && !hold && state.reverse) nav.backUp(state.reverse * dt)
@@ -3815,7 +3837,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
          */
         // (not while aboard a streetcar or cable car: a car running into it is the tram's collision, not the rider's —
         // owner, 2026-10-01)
-        if (hits.length > 0 && now >= graceUntil && transit.aboard === null) {
+        if (hits.length > 0 && now >= graceUntil && transit.aboard === null && !gtbGhost) { // GTB test ghostTraffic
           graceUntil = now + 4000
           collisions += 1
           ride.halt()

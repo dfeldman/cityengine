@@ -14,6 +14,8 @@
  * gerard_hang_n, gerard_refused, josette_tea_n.
  */
 import type { MissionCtx, MissionDef, Place, Speaker, XZ, GtbState } from '../api.ts'
+import type { GtbWorldExtras } from '../world.ts'
+import { MISSION_MOOD } from './score.ts'
 
 const K = {
   mps: 7, slack: 1.4, stillMps: 0.8,
@@ -385,6 +387,7 @@ const zoeDate: MissionDef = {
       const k = await ctx.choose('zoe', `${opener}\n${offer.map((d, i) => `${i + 1}. ${d.pitch}`).join('\n')}`, [...offer.map(d => d.title), 'You pick.'])
       const d = k < offer.length ? offer[k] : pick(offer)
       if (k === offer.length) await ctx.say('zoe', `zoe: a man who lets me choose. suspicious. ${d.title.toLowerCase()}. obviously`)
+      ;(ctx.world as Partial<GtbWorldExtras>).setTimeOfDay?.(MISSION_MOOD[`date:${d.id}`] ?? null) // the engine restores the hour at the end
       await d.run(ctx)
       s.flags.date_last = d.id
       datePass = pick(['Gérard has asked how it went. Four times. In one text.', 'She texted you a single bicycle emoji. You have analysed it for an hour.', 'Not a date. Definitely a date.'])

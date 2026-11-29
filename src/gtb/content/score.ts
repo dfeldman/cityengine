@@ -50,3 +50,16 @@ export const MISSION_SCORE: Record<string, { start?: Cue | null; pass?: Cue | nu
   'side2-last-climb': { start: 'love', pass: null },
   'side2-accordion': { start: 'love', pass: null },
 }
+
+/**
+ * The hour a mission plays at (world.setTimeOfDay, src/gtb/mood.ts): applied at mission start, the load-time hour back
+ * at its end (pass, fail or abort). Zoé's dates are `date:<id>` (content/hangouts.ts sets them when the date is picked).
+ */
+export const MISSION_MOOD: Record<string, 'dawn' | 'day' | 'dusk' | 'night'> = {
+  story5: 'dusk',          // the night ride along the quays
+  story8: 'night',         // the heist
+  story9: 'dusk',
+  story10: 'dawn',         // the finale at sunrise
+  'date:sunset': 'dusk',   // Sunset at Sacré-Cœur
+  'date:picnic': 'night',  // Midnight Picnic
+}
