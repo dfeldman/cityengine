@@ -22,6 +22,8 @@ import type { MenuItem } from '../ui/menu.ts'
 import type { EndDelivery, EndTour } from '../ui/end-screen.ts'
 import type { Platform } from '../platform.ts'
 import type { Tour } from './tour.ts'
+import type { TimeOfDay, Weather } from '../render/facade-material.ts'
+import type { TestKit } from './testkit.ts'
 
 /** A point in the city, world metres (x east, z north). */
 export interface XZ { x: number; z: number }
@@ -61,8 +63,8 @@ export interface GameSetup {
   /** seconds an offer waits before it accepts itself (couch/trainer modes); null: offers wait for the rider */
   autoAccept: number | null
   /** the hour and weather the city was loaded at */
-  time?: 'dawn' | 'day' | 'dusk' | 'night'
-  weather?: string
+  time?: TimeOfDay
+  weather?: Weather
   /** tour mode: the tour to ride, null for a free ride */
   tour?: { pick: Tour | null }
 }
@@ -75,6 +77,8 @@ export interface GameEntry {
   wants(o: { gtb?: boolean; tour?: unknown; game?: string }): boolean
   /** what of the host it turns off (read at setup, before the mode is made) */
   replaces: Replaces
+  /** put the test kit (src/game/testkit.ts) on window as __testkit, for this game's tools */
+  testkit?: boolean
   /** make the mode; a Promise for a game whose code is loaded by dynamic import */
   create(host: ModeHost, setup: GameSetup): GameMode | Promise<GameMode>
 }
@@ -268,7 +272,7 @@ export interface ModeHost {
   /** minimap blips (GTB), replaced wholesale */
   setBlips(b: Blip[]): void
   /** numbered stop pins on the minimap (a delivery's 1 and 2); `next` is the one to ride to now */
-  setPins(p: { at: XZ; n: number; next?: boolean }[]): void
+  setPins(p: { at: XZ; n: 1 | 2; next?: boolean }[]): void
   /** a building lit up as a beacon, with its door on the street; null puts it out */
   beacon(b: { ring: number[]; baseY: number; height: number; kind: 'pickup' | 'dropoff'; door: { x: number; y: number; z: number } } | null): void
   /** the game's sound effects */
@@ -287,4 +291,6 @@ export interface ModeHost {
   telemetryOptions(o: Record<string, unknown>): void
   /** end the session: Dandyhorse's end, or the end screen standalone */
   endSession(): void
+  /** TEST ONLY (src/game/testkit.ts): the headless tools' cruise control and ghost traffic */
+  readonly testkit: TestKit
 }
