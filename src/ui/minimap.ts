@@ -14,6 +14,7 @@
  */
 import type { CityGraph } from '../city/graph.ts'
 import type { Point } from '../city/geo.ts'
+import type { Blip } from '../gtb/api.ts'
 
 export interface MinimapOptions {
   /** metres from the rider to the edge of the map */
@@ -124,6 +125,43 @@ export class Minimap {
    */
   /** the delivery's stops: `next` is where to ride now (in its colour, like the beacon); the other is a small grey pin */
   jobPins: { at: Point; n: 1 | 2; next?: boolean }[] = []
+  /** GTB's blips (src/gtb/api.ts Blip), replaced wholesale; `big` ones are held at the rim of the round map */
+  blips: Blip[] = []
+
+  private drawBlips(px: (p: Point) => [number, number], at: Point, rot: number): void {
+    const { ctx } = this
+    const [cx0, cy0] = px(at)
+    const rim = Math.min(ctx.canvas.width, ctx.canvas.height) / 2 / (window.devicePixelRatio || 1) - 10
+    for (const b of [...this.blips].sort((p, q) => Number(!!p.big) - Number(!!q.big))) {
+      let [x, y] = px(b.at)
+      if (!this.large && b.big) {
+        const dx = x - cx0
+        const dy = y - cy0
+        const d = Math.hypot(dx, dy)
+        if (d > rim) { x = cx0 + (dx / d) * rim; y = cy0 + (dy / d) * rim }
+      }
+      const r = (this.large ? 7 : 5) * (b.big ? 1.45 : 1)
+      ctx.beginPath()
+      ctx.arc(x, y, r, 0, Math.PI * 2)
+      ctx.fillStyle = b.colour
+      ctx.fill()
+      ctx.lineWidth = 1.5
+      ctx.strokeStyle = 'rgba(0,0,0,0.75)'
+      ctx.stroke()
+      if (b.glyph) {
+        // upright whatever way the round map has turned
+        ctx.save()
+        ctx.translate(x, y)
+        ctx.rotate(-rot)
+        ctx.fillStyle = '#111'
+        ctx.font = `800 ${Math.round(r * 1.3)}px -apple-system, system-ui, sans-serif`
+        ctx.textAlign = 'center'
+        ctx.textBaseline = 'middle'
+        ctx.fillText(b.glyph, 0, 0.5)
+        ctx.restore()
+      }
+    }
+  }
 
   private listen(): void {
     /*
@@ -425,6 +463,8 @@ export class Minimap {
       ctx.textBaseline = 'middle'
       ctx.fillText(String(pin.n), x, y + 0.5)
     }
+
+    if (this.blips.length) this.drawBlips(px, at, rot)
 
     ctx.font = this.large ? '600 11px -apple-system, system-ui, sans-serif' : '600 9px -apple-system, system-ui, sans-serif'
     ctx.textAlign = 'center'

@@ -39,7 +39,7 @@ import { quaysLayer } from './render/quays.ts'
 import { LoadingScreen, closeWelcome, welcomeOpen, welcomeScreen } from './ui/loading.ts'
 import { TravelCard } from './ui/travel.ts'
 import { stationsFor, metroName, fareFrom, destinations, type Station } from './game/stations.ts'
-import { LandmarkCard, loadLandmarkNotes, noteKey, type LandmarkInfo } from './ui/landmark-card.ts'
+import { LandmarkCard } from './ui/landmark-card.ts'
 import { Plants } from './render/plants.ts'
 import { roundaboutMonuments } from './render/paris/roundabout-monuments.ts'
 import { RIDE_OVERRIDES } from './city/overrides.ts'
@@ -82,7 +82,7 @@ function withRuntimeSkyline(pkg: { region?: string; origin: { lat: number; lon: 
     return { name: o.name, x: p.x, z: p.z, procedural: o.procedural, heightM: o.heightM, baseY: sea + o.ground, boost: o.boost, hazeMax: o.hazeMax }
   })]
 }
-import { SF_BRIDGE_DECKS, BAY_CROSSINGS, GONDOLA_NAME, GONDOLA_TRACK, LIFT_NAME } from './city/sf/bridges.ts'
+import { SF_BRIDGE_DECKS, GONDOLA_NAME, GONDOLA_TRACK, LIFT_NAME } from './city/sf/bridges.ts'
 /** seconds a ride in one of Salesforce Park's lifts takes */
 const LIFT_SECONDS = 6
 import { BridgeDecks, placement, toWorld } from './city/bridge-decks.ts'
@@ -93,8 +93,6 @@ import { Traffic, laneOf, onEdge, type RiderNow, type Vehicle } from './sim/traf
 import { Signals } from './sim/signals.ts'
 import { RoadSigns } from './render/road-signs.ts'
 import { SignalLamps } from './render/lamps.ts'
-import { ATE_LINES, PARIS_ATE_LINES, DEFAULTS as DELIVERY_DEFAULTS, Delivery, rate, type DeliveryEvent, type Job, type Source, type Stop } from './game/delivery.ts'
-import { DeliveryCard } from './ui/delivery-card.ts'
 import { Tunnels } from './render/tunnels.ts'
 import { Beacon } from './render/beacon.ts'
 import { SIZE, boxOf, overlap, segmentHits } from './sim/collide.ts'
@@ -120,8 +118,6 @@ import { Rider } from './render/rider.ts'
 import { Signs, setTextScale, type SignedJunction } from './render/signs.ts'
 import { GPU_PER_TILE_MB, HEAP_PER_TILE_MB, TIERS, type Tier } from './tier.ts'
 import { MODES, type GameMode } from './modes.ts'
-import SF_KITCHENS from './city/sf/restaurants.json'
-import PARIS_KITCHENS from './city/paris/restaurants.json'
 import SF_SLOW_STREETS from './city/sf/slow-streets.json'
 import { Energy } from './sim/energy.ts'
 import { capTextures } from './render/texture-cap.ts'
@@ -160,19 +156,20 @@ import { gpuMB, showMemory, watchHeap } from './render/heap.ts'
 import { Minimap } from './ui/minimap.ts'
 import { LocalControls, type Controls } from './controls.ts'
 import type { Platform } from './platform.ts'
-import { EndScreen, type EndDelivery, type EndTour } from './ui/end-screen.ts'
+import { EndScreen } from './ui/end-screen.ts'
 import { Tools } from '@babylonjs/core/Misc/tools'
 import { Navigator, pointAlong } from './sim/navigate.ts'
+import type { CityQueries, GameMode as PlayedGame, ModeHost } from './game/mode.ts' // GAME MODES (docs/GAME-MODES.md)
+import { makeMode, NO_MODE, pickGame } from './game/games.ts'
+import { TestKit } from './game/testkit.ts'
 import { Transit, type Placer, type TransitKind, type VehicleView } from './sim/transit.ts'
 import { Ride, cornerRadius } from './sim/ride.ts'
 import { addEdges, departureBearing, exits, resolve, type CityGraph, type Edge } from './city/graph.ts'
 import { modelLevelAt, onLevels } from './city/model-walks.ts'
 import { locate, rideExits, type RideGraph } from './city/ridegraph.ts'
-import { isTunnel, nearestOnGraph, planRoute, tourEdgeCost, type Route } from './sim/route.ts'
+import { nearestOnGraph, planRoute, type Route } from './sim/route.ts'
 import { SCENIC } from './city/scenic.ts'
-import { sightsFor } from './city/sights.ts'
-import { Sights, statsOf, TourGuide, toursFor, type GuideEvent, type Tour } from './game/tour.ts'
-import { TourCard, pickTour } from './ui/tour.ts'
+import type { Tour } from './game/tour.ts'
 import { unpackPoints, wholeWater, type CityPackage, type PackedArea, type PackedRail } from './city/package.ts'
 import { loadRide, openCity } from './city/tilestore.ts'
 import { PlantZones } from './city/zone-planting.ts'
@@ -257,6 +254,10 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   route?: 'auto' | 'manual'
   /** TOUR MODE (src/game/tour.ts): no deliveries; `pick` the tour to ride, null for a free ride */
   tour?: { pick: Tour | null }
+  /** GRAND THEFT BICYCLE (docs/GTB.md, src/gtb): no deliveries, no welcome or landmark cards; GTB runs the show */
+  gtb?: boolean
+  /** `?game=<id>`: the game to play, by its id in src/game/games.ts (an alias for ?gtb=1 / ?tour=) */
+  game?: string
   /** how much the device can hold (src/tier.ts); desktop when not said */
   tier?: Tier
   /** couch, trainer or trainer debug (src/modes.ts); trainer debug when not said (the tools' and tests' game) */
@@ -1869,40 +1870,16 @@ export async function game(canvas: HTMLCanvasElement, opts: {
     }
     return best
   }
-  // the long jobs over the Bay Bridge (src/city/sf/bridges.ts), in this city's metres
-  const crossings = (src.index.region === 'san-francisco' ? BAY_CROSSINGS : []).map((c) => {
-    const pr = new Projection(src.index.origin)
-    const f = pr.toLocal({ lat: c.from.lat, lon: c.from.lon })
-    return { name: c.name, chance: c.chance, from: { x: f.x, z: f.z, r: c.from.r },
-      places: c.places.map((p) => ({ name: p.name, ...pr.toLocal({ lat: p.lat, lon: p.lon }) })) }
-  })
-  /*
-   * THE KITCHENS (game/delivery.ts `Source`; owner, 2026-10-01): invented restaurants at fixed places, where jobs
-   * start. San Francisco's are in src/city/sf/restaurants.json, Paris's in src/city/paris/restaurants.json; a city without any keeps the old building-to-building
-   * jobs. The LEVEL sets how far a drop-off may be (500 m at level 1): it rises every three deliveries in this city
-   * (kept in the browser), or `?level=` sets it.
-   */
   /**
-   * Whether THE DELIVERY GAME is on. It is one game played in this world; tour mode (src/game/tour.ts) is another,
-   * and more are coming (owner, 2026-10-27) — each turns this off and brings its own.
+   * THE GAME played in this world (src/game/games.ts, src/game/mode.ts): the delivery game (src/game/delivery-mode.ts)
+   * by default; tour mode and Grand Theft Bicycle are others, and more are coming (owner, 2026-10-27) — each brings its
+   * own and turns off what of the host it replaces.
    */
-  const deliveries = !opts.tour
-  const kitchenList = src.index.region === 'san-francisco' ? SF_KITCHENS.restaurants : src.index.region === 'paris' ? PARIS_KITCHENS.restaurants : []
-  const kitchens: Source[] = (() => {
-    const pr = new Projection(pkg.origin)
-    return kitchenList.map((k) => ({ ...k, ...pr.toLocal({ lat: k.lat, lon: k.lon }) }))
-  })()
+  const gameEntry = pickGame(opts) // the game played: src/game/games.ts
   const builtTiles = new Set((index.tiles ?? []).filter((t) => t.buildings > 0).map((t) => tileKey(t.tx, t.tz)))
-  const DELIVERED_KEY = `sr-delivered:${opts.city}`
-  // what the deliveries have earned, kept like the count (the receipt adds to it; shown by the energy bar)
-  const EARNED_KEY = `sr-earned:${opts.city}`
-  let earned = 0
-  try { earned = Number(localStorage.getItem(EARNED_KEY)) || 0 } catch { /* private mode */ }
-  let delivered = 0
-  try { delivered = Number(localStorage.getItem(DELIVERED_KEY)) || 0 } catch { /* private mode: start at 0 */ }
-  const askedLevel = Number(new URLSearchParams(location.search).get('level'))
-  const levelFor = (n: number): number => askedLevel > 0 ? askedLevel : Math.min(DELIVERY_DEFAULTS.levels.length, 1 + Math.floor(n / 3))
-  const delivery = new Delivery({
+  // MODE: the city's answers to a game's questions (src/game/mode.ts CityQueries) stay here: they read the street graph and the
+  // baked tiles (the delivery game's DeliveryWorld, game/delivery.ts)
+  const cityQueries: CityQueries = {
     builtAt: (x, z) => builtTiles.has(tileKey(Math.floor(x / TILE), Math.floor(z / TILE))),
     nameAt: (x, z) => {
       // the nearest named street on the ride graph (a far drop-off, before its tiles are in to find a crossing)
@@ -1928,7 +1905,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
       }
       return out
     },
-    streetDistance: (ring) => streetPoint(ring).d,
+    streetPoint,
     junctionNear: (x, z, reach) => {
       const grid = namedJunctions()
       let best: { name: string; d: number } | null = null
@@ -1943,14 +1920,15 @@ export async function game(canvas: HTMLCanvasElement, opts: {
       }
       return best
     },
-  }, { crossings, autoAccept: play.autoAccept, sources: kitchens })
-  delivery.level = levelFor(delivered)
-  const deliveryCard = new DeliveryCard()
-  if (!opts.freeze && deliveries) {
-    deliveryCard.cash(earned)
-    const cash = document.querySelector('.sr-cash')
-    if (cash) corner.appendChild(cash)
   }
+  // the active game (src/game/mode.ts): NO_MODE until a dynamically imported one has loaded
+  let playing: PlayedGame = NO_MODE
+  const testkit = new TestKit()
+  if (gameEntry.testkit || new URLSearchParams(location.search).get('testkit') === '1') (window as unknown as Record<string, unknown>).__testkit = testkit
+  const modeReady = makeMode(gameEntry, modeHost(), {
+    city: opts.city, region: pkg.region ?? '', cityName: src.index?.name, freeze: !!opts.freeze, platform: opts.platform,
+    route: opts.route ?? 'auto', speedup: play.speedup, autoAccept: play.autoAccept, time: opts.time, weather: opts.weather, tour: opts.tour,
+  }, (m) => { playing = m })
   /*
    * FERRIES AND MUNI METRO (game/stations.ts, ui/travel.ts): ride up to a terminal or a stop, pick where to go, fade to
    * black, and arrive. Both lines are free (FARES), so the deliveries' takings are untouched by travelling; the fare
@@ -1963,36 +1941,11 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   if (travel) travel.onGo = (to, fare) => {
     const jump = (window as unknown as { __jump?: (lat: number, lon: number) => boolean }).__jump
     if (!jump?.(to.lat, to.lon)) return
-    earned -= fare
-    try { localStorage.setItem(EARNED_KEY, earned.toFixed(2)) } catch { /* fine */ }
-    deliveryCard.cash(earned, true)
+    playing.fare?.(fare) // (the delivery game's takings)
     hud.banner(to.line === 'ferry' ? `Ferry to ${to.name}` : `${metroName(index.region)} to ${to.name}`, fare > 0 ? `fare $${fare.toFixed(2)}` : 'free')
   }
   // the target building, lit up (render/beacon.ts)
   const beacon = new Beacon(scene)
-  const light = (s: Stop | null, kind: 'pickup' | 'dropoff'): void =>
-    beacon.show(s ? { ring: s.ring, baseY: s.baseY ?? 0, height: s.height ?? 10, kind, door: doorOf(s) } : null)
-  const doorOf = (s: Stop): { x: number; y: number; z: number } => {
-    const p = streetPoint(s.ring)
-    return { x: p.x, z: p.z, y: city.terrain.heightAt(p.x, p.z) }
-  }
-  /*
-   * AUTO-ROUTING (`?route=auto`, the default): the job's stop is the destination — its door on the street — and
-   * the navigator follows the planned route turn by turn, as it does for a pinned destination (the GPS). The plan is
-   * on the ride network, which is what keeps it off the freeways nobody rides (src/city/ridegraph.ts).
-   */
-  let deliveryRouted = false
-  const routeTo = (s: Stop | null): void => {
-    if (opts.route === 'manual') return
-    if (!s) { deliveryRouted = false; clearRoute(); return }
-    const p = streetPoint(s.ring)
-    destination = { x: p.x, z: p.z }
-    tour = null
-    deliveryRouted = true
-    replan()
-  }
-  // [#303 HOOK, 2026-10-17] this session's jobs, for the end screen on Dandyhorse (src/ui/end-screen.ts, src/platform.ts)
-  const sessionJobs: EndDelivery[] = []
   /** seconds actually ridden this session (pauses not counted), for the end screen */
   let rideSeconds = 0
   /**
@@ -2003,16 +1956,13 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   let endScreen: EndScreen | null = null
   const endRide = (): void => {
     endScreen ??= new EndScreen()
-    endScreen.show({ travelled: nav.travelled - rideStartM, seconds: rideSeconds, deliveries: [...sessionJobs], imperial: imperialNow(), place: pkg.name,
-      ...(opts.tour ? { tours: [...sessionTours] } : {}) }, () => {
-      sessionJobs.length = 0
-      sessionTours.length = 0
+    endScreen.show({ travelled: nav.travelled - rideStartM, seconds: rideSeconds, deliveries: [], imperial: imperialNow(), place: pkg.name,
+      ...playing.record?.() }, () => {
+      playing.clearRecord?.()
       rideSeconds = 0
       rideStartM = nav.travelled
     })
   }
-  /** tour mode: the tours finished this session, for the end screen */
-  const sessionTours: EndTour[] = []
   /**
    * END RIDE, in either mode (owner, 2026-10-28: "we don't have a good way to end a session … Right now it can be done
    * from the bridge app only"): on Dandyhorse the session completes from here and the platform's end screen comes up
@@ -2023,104 +1973,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
     else endRide()
   }
   let rideStartM = 0
-  const acceptedJobs = new Set<number>()
-  const jobLine = (job: Job, outcome: EndDelivery['outcome'], stars: number, dollars: number, seconds: number): void => {
-    sessionJobs.push({ emoji: job.item?.emoji ?? '📦', what: job.item?.name ?? 'A parcel', from: job.source?.name ?? job.pickup.label,
-      to: job.dropoff.label, stars, dollars, seconds, outcome })
-    telemetryEvent(`delivery:${outcome}`, { job: job.id, item: job.item?.name, stars, dollars, seconds: Math.round(seconds) })
-  }
-  const onDelivery = (events: DeliveryEvent[]): void => {
-    for (const ev of events) {
-      if (ev.kind === 'offer') {
-        const take = (): void => onDelivery(delivery.accept())
-        const skip = (): void => onDelivery(delivery.decline())
-        deliveryCard.offer(ev.job, play.autoAccept ?? DELIVERY_DEFAULTS.offerLasts, take, skip, opts.route !== 'manual', play.autoAccept !== null)
-        // trainer mode: on the phone too, beside the d-pad (src/platform.ts `offer`)
-        opts.platform?.offer(`${ev.job.item?.emoji ?? '📦'} ${ev.job.item?.name ?? 'a parcel'}: ${ev.job.pickup.label} → ${ev.job.dropoff.label}`, play.autoAccept ?? DELIVERY_DEFAULTS.offerLasts, take, skip)
-      } else if (ev.kind === 'offerExpired' || ev.kind === 'declined') {
-        deliveryCard.hideOffer()
-        opts.platform?.endOffer()
-      } else if (ev.kind === 'accepted') {
-        acceptedJobs.add(ev.job.id)   // [#303 HOOK]
-        telemetryEvent('delivery:accept', { job: ev.job.id, item: ev.job.item?.name, from: ev.job.pickup.label, to: ev.job.dropoff.label })
-        deliveryCard.hideOffer()
-        opts.platform?.endOffer()
-        const what = ev.job.item ? `${ev.job.item.emoji} ` : ''
-        deliveryCard.going(`1 · Pick up ${what}${ev.job.source ? 'at' : 'near'} ${ev.job.pickup.label}`)
-        light(ev.job.pickup, 'pickup')
-        routeTo(ev.job.pickup)
-        hud.banner('Go!', `pick up ${ev.job.item ? `the ${ev.job.item.name} ` : ''}${ev.job.source ? 'at' : 'near'} ${ev.job.pickup.label}`, 3000)
-      } else if (ev.kind === 'pickedUp') {
-        const what = ev.job.item ? `${ev.job.item.emoji} ` : ''
-        deliveryCard.going(`2 · Deliver ${what}near ${ev.job.dropoff.label}`)
-        light(ev.job.dropoff, 'dropoff')
-        routeTo(ev.job.dropoff)
-        sfx.pickup()
-        hud.banner('Picked up!', `${ev.job.item?.fragile ? 'FRAGILE — no crashes! ' : ''}now deliver near ${ev.job.dropoff.label}`, 3000)
-      } else if (ev.kind === 'stopMoved') {
-        // (a far stop pinned to its building once its tiles came in: light that, and route to its door — if it is
-        // the leg being ridden; a pickup pinned while still on offer just waits)
-        if (ev.stop === 'dropoff' || delivery.phase === 'toPickup') {
-          light(ev.job[ev.stop], ev.stop)
-          routeTo(ev.job[ev.stop])
-        }
-      } else if (ev.kind === 'forfeit') {
-        // a jump on the map: the job is off, unpaid (no teleporting to the door). And an offer still on the card goes
-        // with it (owner, 2026-10-05: a jump with the offer open left it stuck — the job was gone, so its buttons did
-        // nothing and it never timed out)
-        deliveryCard.hideOffer()
-        opts.platform?.endOffer()
-        deliveryCard.going(null)
-        light(null, 'pickup')
-        routeTo(null)
-        hud.banner('Delivery forfeit', `jumped away from the ${ev.job.item?.name ?? 'order'} · job cancelled, no pay`, 4500)
-        if (acceptedJobs.has(ev.job.id)) jobLine(ev.job, 'forfeit', 0, 0, 0)   // [#303 HOOK]
-      } else if (ev.kind === 'spoiled') {
-        // a fragile item and a collision: the job is off
-        deliveryCard.going(null)
-        light(null, 'pickup')
-        routeTo(null)
-        sfx.spoiled()
-        hud.banner(`${ev.job.item?.emoji ?? ''} Splat!`, `the ${ev.job.item?.name ?? 'delivery'} did not survive · job cancelled`, 4500)
-        jobLine(ev.job, 'spoiled', 0, 0, 0)   // [#303 HOOK]
-      } else if (ev.kind === 'eaten') {
-        // the pass: full energy, no pay, one star, and the customer has something to say
-        deliveryCard.going(null)
-        light(null, 'pickup')
-        routeTo(null)
-        eatHint = 0
-        if (energy) { energy.level = 1; energy.bonked = false }
-        const ate = pkg.region === 'paris' ? PARIS_ATE_LINES : ATE_LINES
-        const line = ate[Math.floor(Math.random() * ate.length)]
-        deliveryCard.receipt(ev.job, { stars: 1, fee: 0, tip: 0, line }, ev.seconds, null, `Ate the ${ev.job.item?.name ?? 'order'}`)
-        hud.banner(`${ev.job.item?.emoji ?? '🍽'} Mmm.`, 'full energy · no pay for this one', 3500)
-        jobLine(ev.job, 'eaten', 1, 0, ev.seconds)   // [#303 HOOK]
-      } else if (ev.kind === 'delivered') {
-        deliveryCard.going(null)
-        light(null, 'pickup')
-        routeTo(null)
-        delivered++
-        try { localStorage.setItem(DELIVERED_KEY, String(delivered)) } catch { /* fine */ }
-        const was = delivery.level
-        delivery.level = levelFor(delivered)
-        // the customer's stars and the pay (game/delivery.ts `rate`): judged at a steady rider's pace in this mode
-        const r = rate(ev.job, ev.seconds, ev.bumps, was, 6.5 * play.speedup, Math.random(), pkg.region === 'paris')
-        earned += r.fee + r.tip
-        try { localStorage.setItem(EARNED_KEY, earned.toFixed(2)) } catch { /* fine */ }
-        deliveryCard.receipt(ev.job, r, ev.seconds, delivery.level > was ? delivery.level : null)
-        deliveryCard.cash(earned, true)
-        jobLine(ev.job, 'delivered', r.stars, r.fee + r.tip, ev.seconds)   // [#303 HOOK]
-      }
-    }
-  }
-  addEventListener('keydown', (e) => { if (deliveryCard.key(e.code)) e.preventDefault() })
-  // E eats the order you are carrying (the pass); the hint comes up, for a few seconds a minute, once you are very late
-  let eatHint = 0
-  addEventListener('keydown', (e) => {
-    if (e.code !== 'KeyE' || frozen || (e.target instanceof HTMLElement && e.target.closest('input, textarea, select'))) return
-    onDelivery(delivery.eat())
-  })
-  ;(window as unknown as Record<string, unknown>).__delivery = delivery
+  // THE DELIVERY GAME: src/game/delivery-mode.ts
   // the landmark card (ui/landmark-card.ts): notes on the major landmark nearby, toggled with I
   const staticPlaces: { name: string; x: number; z: number }[] = []
   {
@@ -2133,7 +1986,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
     for (const l of pkg.landmarks ?? []) staticPlaces.push({ name: l.name, x: l.x, z: l.z })
   }
   // (not in tour mode: the stop card, ui/tour.ts, has its corner)
-  const card = opts.freeze || opts.tour ? null : new LandmarkCard(function* () {
+  const card = opts.freeze || gameEntry.replaces.landmarkCard ? null : new LandmarkCard(function* () {
     yield* landmarks?.placed ?? []
     yield* staticPlaces
   })
@@ -2163,9 +2016,8 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   let ownChoiceAt: number | null = null
   const replan = (): void => {
     if (!destination) { route = null; minimap.route = null; minimap.destination = null; paths.setRoute(null); return }
-    // (tour mode keeps out of tunnels and never ends a leg in one: sim/route.ts `tourEdgeCost`)
-    route = opts.tour ? planRoute(rides, nav.position, destination, nearestOnGraph(rides, destination, isTunnel), tourEdgeCost)
-      : planRoute(rides, nav.position, destination)
+    // (a game may plan its own: tours keep out of tunnels, GameMode.plan)
+    route = playing.plan ? playing.plan(rides, nav.position, destination) : planRoute(rides, nav.position, destination)
     minimap.route = route?.line ?? null
     minimap.destination = destination
     paths.setRoute(route ? [nav.position.edgeId, ...route.nodes.map((n) => route!.leave.get(n)!).filter((x) => x !== undefined)] : null)
@@ -2241,101 +2093,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   }
   // (N only: Escape is the pause menu now, which has Ride → Clear the route)
   addEventListener('keydown', (e) => { if (e.code === 'KeyN' && !(e.target instanceof HTMLElement && e.target.closest('input, textarea, select'))) clearRoute() })
-  /*
-   * TOUR MODE (src/game/tour.ts): no deliveries. A tour's stops are the GPS's destinations one after another — so
-   * the rider's own turn still wins at a junction, and a wrong turn is just a new route — with a card as each announced
-   * stop comes up. Anything that drops the route (boarding a cable car, a jump, N) is undone a frame later: the tour
-   * puts its stop back. A FREE RIDE has no route, and a card at each sight passed.
-   */
-  const tourPr = new Projection(pkg.origin)
-  const tourLocal = (ll: { lat: number; lon: number }): { x: number; z: number } => tourPr.toLocal(ll)
-  let guide: TourGuide | null = opts.tour?.pick ? new TourGuide(opts.tour.pick, tourLocal) : null
-  // (the landmarks' notes too, wherever the landmarks have been placed: ui/landmark-card.ts)
-  let tourNotes: Record<string, LandmarkInfo> = {}
-  if (opts.tour) void loadLandmarkNotes(document.baseURI, pkg.region ? [opts.city, pkg.region] : [opts.city]).then((n) => { tourNotes = n })
-  const sights = opts.tour ? new Sights(toursFor(opts.city), tourLocal, function* () {
-    for (const p of [...(landmarks?.placed ?? []), ...staticPlaces]) {
-      const k = noteKey(tourNotes, p.name)
-      if (k) yield { name: k, x: p.x, z: p.z, text: tourNotes[k].text, meta: [tourNotes[k].kind, tourNotes[k].year].filter(Boolean).join(', ') }
-    }
-  }, sightsFor(opts.city)) : null
-  /** where the last card of any kind came up (nav.travelled), so a tour's sights are spaced out */
-  let lastCardAt = -Infinity
-  /** metres ridden between a tour's cards at least, and how far off the next stop must still be for a sight's */
-  const SIGHT_GAP = 250
-  const SIGHT_CLEAR = 250
-  const tourCard = opts.tour && !opts.freeze ? new TourCard() : null
-  /** where the tour began, for its summary */
-  let tourFrom = { m: 0, s: 0 }
-  let tourPicking = false
-  /** a tour just finished: End ride and Keep riding are on the phone's buttons until the rider chooses */
-  let tourEndOffered = false
-  const aimGuide = (): void => {
-    const t = guide?.target
-    if (!t) return
-    destination = { x: t.x, z: t.z }
-    tour = null
-    replan()
-  }
-  /** the tour given up or finished: a free ride from here */
-  const endTour = (): void => { guide = null; clearRoute() }
-  const nextNamed = (i: number): string | undefined => guide?.stops.slice(i + 1).find((q) => q.n !== null)?.name
-  const onGuide = (events: (GuideEvent | null)[]): void => {
-    for (const ev of events) {
-      if (!ev || !guide) continue
-      if (ev.kind === 'approach') {
-        const after = nextNamed(ev.stop.i)
-        lastCardAt = nav.travelled
-        tourCard?.show(`Stop ${ev.stop.n} of ${guide.count}`, ev.stop.name ?? '', ev.stop.text ?? '', after ? `Next: ${after}` : 'The last stop')
-        continue
-      }
-      if (ev.next) { aimGuide(); continue }
-      // the last stop: how far, how long, and what now (and the free ride's sights not over its card meanwhile)
-      sights?.seen(ev.stop.name)
-      sights?.seen(guide.stops.find((q) => Math.hypot(q.x - ev.stop.x, q.z - ev.stop.z) < 150 && q.name)?.name)
-      const g = guide
-      const summary = `${far(nav.travelled - tourFrom.m)} in ${clock(simSeconds - tourFrom.s)} · ${g.count} stops`
-      sessionTours.push({ name: g.tour.name, stops: g.count })
-      telemetryEvent('tour:complete', { tour: g.tour.id, stops: g.count, m: Math.round(nav.travelled - tourFrom.m), s: Math.round(simSeconds - tourFrom.s) })
-      telemetryOptions({ tour: 'free' })
-      // …and the end of the session on offer: on the card, and on the phone beside the d-pad (a trainer's rider may
-      // have nothing else to press), until they choose
-      const keepRiding = (): void => { tourEndOffered = false; hud.banner('Free ride', 'ride wherever you like') }
-      setTimeout(() => {
-        tourEndOffered = true
-        tourCard?.complete(g.tour.name, summary, [
-          { label: '🏁 End ride', run: () => { tourEndOffered = false; endSession() } },
-          // (the picker needs a keyboard, a mouse or a finger: not offered on the phone)
-          { label: 'Choose another tour', run: () => { tourEndOffered = false; void chooseTour() } },
-          { label: 'Keep riding', run: keepRiding },
-        ], { note: opts.platform ? 'Or 🏁 End ride on your phone' : undefined, focus: !touchScreen() })
-      }, ev.stop.n !== null ? 9000 : 0)
-      endTour()
-    }
-  }
-  // the tour's state, for probes (read-only)
-  ;(window as unknown as Record<string, unknown>).__tour = () => guide ? { id: guide.tour.id, next: guide.next, of: guide.stops.length,
-    target: guide.target?.name ?? null, routeLeft: route ? Math.round(route.length) : null } : (opts.tour ? 'free' : null)
-  /** Menu → Choose a tour, or the end card's button: the picker over the ride, then off to the first stop */
-  const chooseTour = async (): Promise<void> => {
-    if (tourPicking) return
-    tourPicking = true
-    tourEndOffered = false
-    tourCard?.hide()
-    const t = await pickTour(toursFor(opts.city), { speedup: play.speedup, imperial: imperialNow(), touch: touchScreen(), platform: !!opts.platform, city: src.index?.name })
-    tourPicking = false
-    if (!t) { endTour(); telemetryOptions({ tour: 'free' }); hud.banner('Free ride', 'ride wherever you like'); return }
-    const jump = (window as unknown as { __jump?: (lat: number, lon: number, bearing?: number) => boolean }).__jump
-    // facing the second stop, so a tour that starts short of a landmark starts looking at it (not the way it came)
-    const a0 = tourLocal(t.stops[0]), a1 = t.stops[1] ? tourLocal(t.stops[1]) : a0
-    const face = (Math.atan2(a1.x - a0.x, a1.z - a0.z) * 180) / Math.PI
-    if (!jump?.(t.stops[0].lat, t.stops[0].lon, face)) { hud.banner('Could not start the tour', 'its first stop is off the streets'); return }
-    guide = new TourGuide(t, tourLocal)
-    tourFrom = { m: nav.travelled, s: simSeconds }
-    telemetryOptions({ tour: t.id })
-    telemetryEvent('tour:start', { tour: t.id, name: t.name })
-    hud.banner(t.name, `${guide.count} stops`)
-  }
+  // TOUR MODE: src/game/tour-mode.ts
   // the navigator's steering state, for probes of the two input modes (read-only)
   ;(window as unknown as Record<string, unknown>).__nav = () => {
     const j = nav.next()
@@ -2343,8 +2101,6 @@ export async function game(canvas: HTMLCanvasElement, opts: {
       across: nav.nudged, next: j ? { ahead: j.ahead, turns: [...j.turns], passThrough: j.passThrough, deadEnd: j.deadEnd } : null }
   }
   ;(window as unknown as Record<string, unknown>).__routeLeft = () => (route ? Math.round(route.length) : null)
-  // the tour's progress, for tools/tour-movie (read-only): the next stop, how many, and whether it just finished
-  ;(window as unknown as Record<string, unknown>).__tour = () => ({ id: guide?.tour.id ?? null, next: guide?.upcoming?.n ?? null, of: guide?.count ?? null, ended: tourEndOffered })
   ;(window as unknown as Record<string, unknown>).__travelled = () => nav.travelled
   // where the rider is, for the bike/run switch to carry over (main.ts)
   // (the ground's height at a lat/lon, for measuring a landmark's slope from tools/probe-eval.ts)
@@ -3144,24 +2900,9 @@ export async function game(canvas: HTMLCanvasElement, opts: {
           if (pos) backOnStreet(pos)
           hud.banner('Off the transit', 'put back on the nearest street')
         } }] : transit.boardable ? [{ label: 'Get on', hint: keyHint('B'), run: transitAction }] : []),
-      ...((destination || route) && !guide ? [{ label: 'Clear the route', hint: keyHint('N'), run: clearRoute }] : []),
+      ...((destination || route) && !playing.waypoint?.()?.sticky ? [{ label: 'Clear the route', hint: keyHint('N'), run: clearRoute }] : []),
     ] },
-    ...(opts.tour ? [{ label: 'Tour', sub: (): MenuItem[] => guide ? [
-      { label: guide.tour.name, info: `stop ${guide.upcoming?.n ?? guide.count} of ${guide.count}` },
-      ...(guide.upcoming ? [{ label: 'Next', info: `${guide.upcoming.name ?? ''}${route ? ` · ${toGo(route.length)}` : ''}` }] : []),
-      { label: 'Skip this stop', run: () => onGuide([guide?.skip() ?? null]) },
-      { label: 'Choose another tour', run: () => void chooseTour() },
-      { label: 'End the tour', hint: 'free ride', run: () => { endTour(); hud.banner('Free ride', 'ride wherever you like') } },
-    ] : [
-      { label: 'Free ride', info: 'no route' },
-      { label: 'Choose a tour', run: () => void chooseTour() },
-    ] }] : []),
-    ...(!deliveries ? [] : [{ label: 'Deliveries', sub: (): MenuItem[] => [
-      { label: 'Earned', info: `$${earned.toFixed(2)}` },
-      { label: 'Delivered', info: String(delivered) },
-      { label: 'Level', info: String(delivery.level) },
-      ...(delivery.phase === 'toDropoff' ? [{ label: 'Eat the order', hint: 'full energy, no pay', run: () => onDelivery(delivery.eat()) }] : []),
-    ] }]),
+    ...(playing.menu?.() ?? []),
     { label: 'Session', sub: (): MenuItem[] => [
       // (where, for a bug report: "what is this train doing here?")
       { label: 'Where', info: `${placeName(lastAt)} · ${(() => { const ll = proj.toLatLon(lastAt); return `${ll.lat.toFixed(5)}, ${ll.lon.toFixed(5)}` })()}` },
@@ -3229,6 +2970,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
     const k = e.code || e.key
     if (k !== 'Escape' && k !== 'ContextMenu' && k !== 'GoBack') return
     if (minimap.isLarge || travel?.isOpen || welcomeOpen()) return
+    if (playing.modal?.()) return // (the game's own modal: Escape closes that)
     e.stopImmediatePropagation()
     e.preventDefault()
     menu.open()
@@ -3288,6 +3030,81 @@ export async function game(canvas: HTMLCanvasElement, opts: {
    * ride cost the rider no time at all.
    */
   let simSeconds = 0
+  /** the active game's clock (ModeHost.time): runs whenever the game is not paused, even while the rider is held */
+  let modeClock = 0
+  // ---------------------------------------------------------------- GAME MODES (src/game/mode.ts, docs/GAME-MODES.md)
+  // the active game's keys first: the capture phase on window (after the pause menu's Escape, above), so they win
+  // over every other game handler
+  addEventListener('keydown', (e) => { if (playing.key?.(e)) { e.preventDefault(); e.stopImmediatePropagation() } }, true)
+  /** What the engine offers the active game (src/game/mode.ts ModeHost): closures over this ride, read when called. */
+  function modeHost(): ModeHost {
+    const baseSpeedup = ride.speedup
+    // (its own projection: a mode is made at setup, before the ride's `proj` below)
+    const pr = new Projection(pkg.origin)
+    return {
+      scene, rides, corner, testkit,
+      skipEdge: (e) => e.name === GONDOLA_NAME || e.name === LIFT_NAME,
+      pos: () => ({ x: lastAt.x, z: lastAt.z }),
+      heading: () => lastDrawn?.heading ?? nav.heading(),
+      speed: () => lastState?.speed ?? 0,
+      travelled: () => nav.travelled,
+      riderY: () => lastY,
+      time: () => modeClock,
+      ridden: () => simSeconds,
+      toLocal: (ll) => pr.toLocal(ll),
+      toLatLon: (p) => pr.toLatLon(p),
+      groundY: (p) => city.terrain.heightAt(p.x, p.z),
+      landmarks: () => [...(landmarks?.placed ?? []), ...(pkg.landmarks ?? [])],
+      places: function* () { yield* landmarks?.placed ?? []; yield* staticPlaces },
+      city: cityQueries,
+      clearBehind: (x, z, dx, dz, want) => city.clearBehind(x, z, dx, dz, want),
+      setWaypoint: (p) => { if (p) { destination = { x: p.x, z: p.z }; tour = null; replan() } else clearRoute() },
+      route: () => (route ? { length: route.length, end: route.target.at } : null),
+      waypointDistance: () => {
+        const w = playing.waypoint?.()
+        return w && route && destination && destination.x === w.at.x && destination.z === w.at.z ? route.length : null
+      },
+      setSpeedFactor: (f) => { ride.speedup = baseSpeedup * Math.max(0.05, f) },
+      halt: () => ride.halt(),
+      teleport: (p) => {
+        const got = placeOnGraph(p, nav.heading())
+        if (!got) return
+        nav.placeAt(got.pos)
+        ride.halt()
+        const at = nav.at()
+        lastAt = { x: at.x, z: at.z }
+        lastDrawn = null
+        city.update(at.x, at.z)
+        camHeading = nav.heading()
+        if (destination) replan()
+      },
+      jumpTo: (lat, lon, bearing) => (window as unknown as { __jump?: (lat: number, lon: number, bearing?: number) => boolean }).__jump?.(lat, lon, bearing) ?? false,
+      energy: () => energy?.level ?? null,
+      refillEnergy: () => { if (energy) { energy.level = 1; energy.bonked = false } },
+      paused: () => controls.paused() || minimap.isLarge,
+      frozen: () => frozen,
+      setBikeColour: (frame, accent) => rider?.setBikeColour(frame, accent),
+      dressRider: (look) => rider?.dress(look),
+      walkers: () => crowd.all,
+      cars: () => traffic.all,
+      banner: (t, sub, ms) => hud.banner(t, sub, ms),
+      note: (t) => hud.note(t),
+      action: (t, tap) => hud.action(t, tap),
+      setBlips: (b) => { minimap.blips = b },
+      setPins: (p) => { minimap.jobPins = p },
+      beacon: (b) => beacon.show(b),
+      sound: (name) => sfx[name](),
+      imperial: () => imperialNow(),
+      touch: () => touchScreen(),
+      toGo: (m) => toGo(m),
+      far: (m) => far(m),
+      clock: (sec) => clock(sec),
+      telemetry: (ev, data) => telemetryEvent(ev, data),
+      telemetryOptions: (o) => telemetryOptions(o),
+      endSession: () => endSession(),
+    }
+  }
+  // ---------------------------------------------------------------- /GAME MODES
   const frame = (): void => {
     /*
      * Nothing to draw into: a hidden or collapsed pane leaves the canvas a pixel or so tall, render targets scaled
@@ -3426,31 +3243,15 @@ export async function game(canvas: HTMLCanvasElement, opts: {
         const picked = nav.requestedEdge ?? resolve(junction.exits, nav.requested)?.edgeId ?? null
         hud.exits(junction.exits.map((x) => ({ edgeId: x.edgeId, angle: x.angle, name: rides.edges.get(x.edgeId)?.name })), picked)
       } else hud.exits(null, null)
-      // the tour (above): its stop back after anything dropped the route, and whether a stop is coming up or reached
-      // (not under the loading screen: the first stop's card is for a rider who can see it)
-      if (guide && !loading && !tourPicking && !transit.aboard) {
-        const t = guide.target
-        if (t && (!destination || destination.x !== t.x || destination.z !== t.z)) { aimGuide(); routedAt = now }
-        onGuide(guide.update(nav.at(), route ? route.length : null, route ? route.target.at : null))
-      } else if (sights && !guide && !loading && frames % 15 === 0) {
-        const s = sights.update(nav.at(), [], () => !tourCard?.isOpen)
-        if (s) tourCard?.show('Sight', s.name, s.text, s.meta)
-      }
-      // a tour's sights on the way: not over a stop's card, not just before the next stop's, and spaced out
-      if (sights && guide && !loading && !tourPicking && frames % 15 === 0) {
-        const toNext = route ? route.length : Infinity
-        const s = sights.update(nav.at(), guide.stops.filter((q) => q.n !== null), () => !tourCard?.isOpen && toNext > SIGHT_CLEAR && nav.travelled - lastCardAt > SIGHT_GAP, true)
-        if (s) {
-          tourCard?.show('On the way', s.name, s.text, s.meta)
-          lastCardAt = nav.travelled
-        }
-      }
+      // the game's GPS (GameMode.waypoint): a sticky one is put back after anything dropped or replaced the route
+      const owned = loading || transit.aboard ? null : playing.waypoint?.()
+      if (owned?.sticky && !(destination && destination.x === owned.at.x && destination.z === owned.at.z)) { destination = { x: owned.at.x, z: owned.at.z }; tour = null; replan(); routedAt = now }
       // the GPS: keep the route current, and ask for its exit at the junction ahead
       if (destination && now - routedAt > 1000) {
         routedAt = now
         replan()
-        // (a delivery's own stop is the delivery's to announce: it says "picked up" and routes on)
-        if (route && route.length < 20 && !deliveryRouted && !guide) {
+        // (a delivery's own stop is the delivery's to announce: it says "picked up" and routes on; and so any game's)
+        if (route && route.length < 20 && !playing.waypoint?.()) {
           const here = destination!
           const reached = placeName(here)
           if (tour && nextWaypoint()) {
@@ -3482,24 +3283,17 @@ export async function game(canvas: HTMLCanvasElement, opts: {
        * and with no street names (owner, 2026-10-14: "user neither knows nor cares about street names"); the turn
        * itself shows on the arrows.
        */
-      if (route && !delivery.job) {
+      if (route) {
         const want = junction ? route.leave.get(junction.nodeId) : undefined
         const exit = want === undefined || !junction ? undefined : junction.exits.find((x) => x.edgeId === want)
         const left = toGo(route.length)
         const next = route.turnRound ? 'turn round' : exit && junction && exit.turn !== 'straight' ? `${exit.turn} soon` : ''
         // a tour: which stop and how far to it, then how far ridden of the whole (owner, 2026-10-29: "display current
         // and total distance, as well as current and total waypoints")
-        let line = `${tour ? `${tour.of - tour.left.length}/${tour.of} · ` : ''}${left}`
-        if (guide) {
-          const km = statsOf(guide.tour)?.km
-          const d = (m: number): string => (imperialNow() ? (m / 1609.344) : (m / 1000)).toFixed(1)
-          const unit = imperialNow() ? 'mi' : 'km'
-          const ridden = nav.travelled - tourFrom.m
-          line = `Stop ${guide.upcoming?.n ?? guide.count}/${guide.count} · ${left} · `
-            + (km ? `${d(ridden)} of ${d(km * 1000)} ${unit}` : `${d(ridden)} ${unit} ridden`)
-        }
-        hud.gps(`⌖ ${line}${next ? ` · ${next}` : ''}`)
-      } else if (route) hud.gps(null)
+        const line = `${tour ? `${tour.of - tour.left.length}/${tour.of} · ` : ''}${left}`
+        const own = playing.gpsLine?.(line, left) // (the game's own text: GTB's label; null hides it)
+        hud.gps(own === null ? null : `⌖ ${own ?? line}${next ? ` · ${next}` : ''}`)
+      }
       paths.follow(nav.at())
       paths.update(nav.edge.id, junction, nav.requested)
       const edge = nav.edge
@@ -3543,7 +3337,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
       // …and while the rider is picking themselves up after a collision (render/rider.ts `tumble`)
       const pausedNow = controls.paused() ? 'paused' : frozen ? 'frozen' : menuHeld ? 'menu' : ''
       if (pausedNow !== pausedWas) { telemetryEvent(pausedNow ? 'pause' : 'unpause', { why: pausedNow || pausedWas }); pausedWas = pausedNow }
-      const hold = frozen || menuHeld || jumpWait() || controls.paused() || riding || !!rider?.tumbling || stillInWay(lastRider, now) || welcomeOpen() || tourPicking
+      const hold = frozen || menuHeld || jumpWait() || controls.paused() || riding || !!rider?.tumbling || stillInWay(lastRider, now) || welcomeOpen() || !!playing.held?.()
         // (waiting at the gondola's station: the cabin is boarded, the track is not ridden; and in a lift)
         || (!riding && nav.edge.name === GONDOLA_NAME)
         || (!riding && nav.edge.name === LIFT_NAME && liftUsed !== nav.position.edgeId)
@@ -3552,10 +3346,11 @@ export async function game(canvas: HTMLCanvasElement, opts: {
       else holdWhy = ''
       // the watts the rider gets: what was measured (or typed), less what an empty energy bar will not pay for
       const measured = controls.measured()
-      const given = energy && measured.power !== null ? { ...measured, power: energy.allowed(measured.power) } : measured
+      const given = testkit.cruiseAt !== null ? { ...measured, power: testkit.watts(hold ? 0 : dt, lastState?.speed ?? 0, (ride as unknown as { cfg?: { topSpeed?: number } }).cfg?.topSpeed ?? 15.6), cadence: 85 } // test kit cruise: the bar is bypassed
+        : energy && measured.power !== null ? { ...measured, power: energy.allowed(measured.power) } : measured
       // aboard a streetcar or cable car the legs rest: the bar refills as fast as it can (owner, 2026-10-01)
       if (energy && riding) energy.spend(0, dt)
-      else if (energy && !hold) energy.spend(Math.max(0, given.power ?? 0), dt)
+      else if (energy && !hold && testkit.cruiseAt === null) energy.spend(Math.max(0, given.power ?? 0), dt)
       if (energyBar && energy) {
         energyBar.fill.style.width = `${Math.round(energy.level * 100)}%`
         energyBar.el.classList.toggle('low', energy.level < 0.25)
@@ -3565,7 +3360,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
         : ride.step(dt, given, opts.device, surface, ground.grade, radius, junction?.ahead ?? Infinity,
           // held behind the car ahead in the rider's lane (none on a descent: the traffic makes way instead) —
           // judged along the strip the rider is WEAVING to, and slowed to swing out in time when that is far across
-          (lastLead = lastRider && !hold ? heldBy(lastRider) : null), edge.foot)
+          (lastLead = lastRider && !hold && !testkit.ghost ? heldBy(lastRider) : null), edge.foot) // test kit ghostTraffic
       lastState = state
       // held still behind traffic for a while: say how to get out (owner, 2026-09-29: stuck face to face with a car
       // on a narrow street) — a U-turn works from a standstill
@@ -3578,7 +3373,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
        * stalled for STALL_LIMIT seconds asking to go (pedalling, or reversing), the standing vehicles round them let them
        * through, at a creep (below).
        */
-      const asking = (controls.measured().power ?? 0) > 10 || (controls.measured().power ?? 0) < 0
+      const asking = (controls.measured().power ?? 0) > 10 || (testkit.cruiseAt !== null && (given.power ?? 0) > 10) || (controls.measured().power ?? 0) < 0 // (the test kit cruise's watts count too)
       // (stalled = not a metre further along, forward or back. SIDEWAYS does not count: standing, the navigator's
       // sidestep edges the rider across the lane looking for a way round, and when that drift reset this clock the
       // valve never opened — the hands-off soak stood 9.6 s face to face with a car in the box, 2026-10-03)
@@ -3604,7 +3399,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
        * crawling is not, and nothing else stopped the rider riding into it — head on, drifting sideways, downhill. So a
        * step along a street that would put the rider INSIDE such a car is undone, and they stop against it.
        */
-      const before = !opts.freeze && !hold && lastRider && !off.has('solid') ? nav.snapshot() : null
+      const before = !opts.freeze && !hold && lastRider && !off.has('solid') && !testkit.ghost ? nav.snapshot() : null // test kit ghostTraffic
       let crossed: number[] = []
       if (!opts.freeze && !hold) { crossed = nav.advance(state.speed * dt, state.speed); simSeconds += dt }
       if (!opts.freeze && !hold && state.reverse) nav.backUp(state.reverse * dt)
@@ -3814,26 +3609,10 @@ export async function game(canvas: HTMLCanvasElement, opts: {
         traffic.setTransit(off.has('tramobstacles') ? [] : life.transitBodies)
         life.riderAboard = transit.aboard !== null
         const hits = traffic.update(dt, riderNow ?? at, near)
-        // the delivery game: its clock runs with the ride (not while frozen or paused), and it watches the rider
-        if (!hold && deliveries) onDelivery(delivery.update(dt, at))
-        // very late with the order on board (past the one-star mark): offer the pass, for a few seconds every minute
-        const veryLate = !hold && delivery.phase === 'toDropoff' && delivery.job && (delivery.elapsed ?? 0) > Delivery.expected(delivery.job, 6.5 * play.speedup, pkg.region === 'paris') * 1.7
-        // the pass, as a button too: a phone has no E (owner, 2026-10-03)
-        hud.action(veryLate ? `${delivery.job?.item?.emoji ?? '🍽'} Eat the ${delivery.job?.item?.name ?? 'order'}` : null, () => onDelivery(delivery.eat()))
+        // the game's own step (GameMode.step: the delivery game, the tour guide), with the ride
+        // MODE: here in the life block, where the delivery game always ran (after the traffic, before its collisions); so ?off=life stops it too
+        playing.step?.(dt, { at: { x: at.x, z: at.z }, heading, held: hold, loading: !!loading, aboard: transit.aboard !== null, frame: frames })
         observeTick(at)
-        if (veryLate && delivery.job) {
-          eatHint -= dt
-          if (eatHint <= 0) { hud.banner(`${delivery.job.item?.emoji ?? '🍽'} Running very late…`, `${touchScreen() ? 'tap 🍽 below' : 'press E'} to eat the ${delivery.job.item?.name ?? 'order'} — full energy, no pay`, 5000); eatHint = 60 }
-        }
-        deliveryCard.navigate(delivery.target, { x: at.x, z: at.z, heading }, delivery.elapsed)
-        // the two stops on the maps, no route between them
-        const job = delivery.phase === 'toPickup' || delivery.phase === 'toDropoff' ? delivery.job : null
-        // only the stop to ride to NOW has colour (owner: "show the beacon to where you have to go next"); the pickup,
-        // once made, is gone, and the drop-off waits as a small grey 2 until then
-        if (minimap) minimap.jobPins = !job ? [] : delivery.phase === 'toPickup'
-          ? [{ at: job.pickup, n: 1, next: true }, { at: job.dropoff, n: 2 }]
-          : [{ at: job.dropoff, n: 2, next: true }]
-        deliveryCard.colour(delivery.phase === 'toDropoff' ? 'dropoff' : 'pickup')
         beacon.update(dt)
         ;(window as unknown as Record<string, unknown>).__traffic = { traffic, rider: riderNow, state: lastState, hold, speedNow: ride.speed }
         lightClock = trafficLevel === 'none' ? lightClock + dt : traffic.time
@@ -3845,7 +3624,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
          */
         // (not while aboard a streetcar or cable car: a car running into it is the tram's collision, not the rider's —
         // owner, 2026-10-01)
-        if (hits.length > 0 && now >= graceUntil && transit.aboard === null) {
+        if (hits.length > 0 && now >= graceUntil && transit.aboard === null && !testkit.ghost) { // test kit ghostTraffic
           graceUntil = now + 4000
           collisions += 1
           ride.halt()
@@ -3858,7 +3637,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
           const lines = ['Oops!', 'Whoa there!', 'Bonk!', 'Oof!']
           hud.banner(lines[collisions % lines.length], `bumped a ${hv.transit ?? hv.kind}${hits[0].nodeId >= 0 ? ' in the junction' : ''} · ${collisions} this ride`, 2600)
           sfx.bump()
-          onDelivery(delivery.collided())
+          playing.collided?.()
           // and the standing cars round the crash let the rider through at once: the car that hit them has stopped
           // against the queue it was in, and nothing about the rider getting up should mean waiting out the stall valve
           if (riderNow) traffic.squeezeAround(riderNow, 12)
@@ -3919,7 +3698,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
               : pkg.region === 'paris' ? ['Pardon !', 'Attention !', 'Excusez-moi !'] : ['Sorry!', 'Watch it!', 'Excuse me!']
             hud.banner(lines[collisions % lines.length], `clipped a ${what} · ${collisions} this ride`, 2600)
             sfx.bump()
-            onDelivery(delivery.collided())
+            playing.collided?.()
             ;(window as unknown as Record<string, unknown>).__collisions = collisions
             ;(((window as unknown as Record<string, unknown>).__collisionLog ??= []) as unknown[]).push({ kind: what, riderSpeed: +riderNow.speed.toFixed(1), riderEdge: riderNow.edgeId, walkerEdge: w.edgeId })
             break
@@ -4104,7 +3883,11 @@ export async function game(canvas: HTMLCanvasElement, opts: {
         camera.position.set(at.x - fx * camBack + fz * (camSide + camCentre), camHeight, at.z - fz * camBack - fx * (camSide + camCentre))
         // (tucked in, looking a little nearer and lower, so the rider sits in the frame rather than under it)
         const ahead = high ? 26 : 9 - 2 * tuck
-        camera.setTarget(new Vector3(at.x + fx * ahead, (high ? 6 : 1.9 - 0.4 * tuck) + aheadY, at.z + fz * ahead))
+        const chaseLook = new Vector3(at.x + fx * ahead, (high ? 6 : 1.9 - 0.4 * tuck) + aheadY, at.z + fz * ahead)
+        // the game's camera (GTB's cutscenes, gtb/core/cinema.ts): only over the plain ground chase; null when it is off
+        const cin = groundCam ? playing.camera?.(dt, camera.position, chaseLook, at, heading) ?? null : null
+        if (cin) camera.position.set(cin.eye.x, cin.eye.y, cin.eye.z)
+        camera.setTarget(cin ? new Vector3(cin.look.x, cin.look.y, cin.look.z) : chaseLook)
       }
 
       // glass and water are view-dependent, so they need the eye every frame; the chase camera is driven by
@@ -4146,6 +3929,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
       // nothing above runs while paused
       minimap.draw(lastAt, camHeading, null)
     }
+    { const gdt = !controls.paused() && !minimap.isLarge ? dt : 0; modeClock += gdt; playing.tick?.(gdt) } // the game's clock and tick
     scene.render()
     // the first frame builds every tile in view at once: its cost is the stutter a new area would bring
     if (marks.firstFrame === undefined) { mark('firstFrame'); firstFrameAt = performance.now() }
@@ -4162,11 +3946,8 @@ export async function game(canvas: HTMLCanvasElement, opts: {
       if (recovered) setTimeout(tell, 800)
       // and the welcome screen over the city, gone at the first key (BUGS.md #165)
       // (in tour mode the picker was the welcome: main.ts)
-      if (!opts.freeze && !opts.tour) welcomeScreen(src.index?.name ?? opts.city, !nav.fast, !!opts.platform, pkg.region)
-      else if (opts.tour) {
-        tourFrom = { m: nav.travelled, s: simSeconds }
-        hud.banner(guide ? guide.tour.name : 'Free ride', guide ? `${guide.count} stops` : 'ride wherever you like · Esc → Tour to choose one', 6000)
-      }
+      modeReady.then((m) => m.start?.()).catch((e) => console.error('the game did not start', e))
+      if (!opts.freeze && !gameEntry.replaces.welcome) welcomeScreen(src.index?.name ?? opts.city, !nav.fast, !!opts.platform, pkg.region)
     }
   }
   /*
@@ -4315,9 +4096,8 @@ export async function game(canvas: HTMLCanvasElement, opts: {
     // off whatever was carrying the rider first: a jump made aboard the gondola or a streetcar left the rider on the
     // vehicle, which then held them where it was for good — the "freeze" on a shift-click on the map (2026-10-02)
     if (transit.aboard) transit.abandon(() => null)
-    // and any delivery under way is forfeit, else a jump to the door would complete it
-    const forfeit = delivery.forfeit()
-    onDelivery(forfeit)
+    // and whatever the game says a jump forfeits (a delivery under way: else a jump to the door would complete it)
+    const forfeit = playing.jumped?.() ?? null
     gondolaFrom = null
     liftUsed = -1
     liftTime = 0
@@ -4336,7 +4116,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
     trees.update(new Vector3(at.x, 0, at.z))
     void wantTiles(at.x, at.z)
     landing = { x: at.x, z: at.z, since: performance.now(), said: 0, shown: false }
-    hud.banner(forfeit.length ? 'Jumped — delivery forfeit' : 'Jumped', `${lat.toFixed(5)}, ${lon.toFixed(5)} · ${placeName(at)}`)
+    hud.banner(forfeit ? `Jumped — ${forfeit}` : 'Jumped', `${lat.toFixed(5)}, ${lon.toFixed(5)} · ${placeName(at)}`)
     return true
   }
   /*
@@ -4471,12 +4251,12 @@ export async function game(canvas: HTMLCanvasElement, opts: {
         const top = !frozen && !transit.aboard ? nearTop(lastAt) : null
         if (observing && frozen) out.push({ id: 'observe', label: '🔭 Come down' })
         else if (top) out.push({ id: 'observe', label: `🔭 ${top.obscura ? 'Look in' : top.skyspace ? 'Sit in' : 'Observe from'} ${top.name.replace(/^the /, '')}` })
-        if (delivery.phase === 'toDropoff' && delivery.job && (delivery.elapsed ?? 0) > Delivery.expected(delivery.job, 6.5 * play.speedup, pkg.region === 'paris') * 1.7) {
-          out.push({ id: 'eat', label: `${delivery.job.item?.emoji ?? '🍽'} Eat the ${delivery.job.item?.name ?? 'order'}` })
-        }
+        // the game's own (the delivery game's pass: eat the order)
+        const own = playing.actions?.() ?? []
+        out.push(...own.filter((x) => !x.first).map(({ id, label }) => ({ id, label })))
         out.push({ id: 'map', label: minimap.isLarge ? '🗺️ Close the map' : '🗺️ Map' })
-        // a tour just finished: what now (first, so they are the big buttons the rider sees)
-        if (tourEndOffered) out.unshift({ id: 'end', label: '🏁 End ride' }, { id: 'ride-on', label: '🚲 Keep riding' })
+        // the game's own: a tour just finished, what now (first, so they are the big buttons the rider sees)
+        out.unshift(...own.filter((x) => x.first).map(({ id, label }) => ({ id, label })))
         return out
       },
       act: (id) => {
@@ -4484,15 +4264,13 @@ export async function game(canvas: HTMLCanvasElement, opts: {
         else if (id === 'observe') {
           if (observing && frozen) comeDown()
           else { const o = !frozen && !skystar?.aboard ? nearTop(lastAt) : null; if (o) goUp(o) }
-        } else if (id === 'eat') onDelivery(delivery.eat())
-        else if (id === 'map') toggleMap()
-        else if (id === 'end') { tourEndOffered = false; tourCard?.hide(); endSession() }
-        else if (id === 'ride-on') { tourEndOffered = false; tourCard?.hide(); hud.banner('Free ride', 'ride wherever you like') }
+        } else if (id === 'map') toggleMap()
+        else playing.act?.(id)
       },
       showMap: (on) => { if (on === minimap.isLarge) return false; toggleMap(); return true },
       // [#303 HOOK] the end screen's numbers: the ride and this session's jobs
-      record: () => ({ travelled: nav.travelled, deliveries: [...sessionJobs], collisions, imperial: imperialNow(), place: pkg.name,
-        ...(opts.tour ? { tours: [...sessionTours] } : {}) }),
+      record: () => ({ travelled: nav.travelled, deliveries: [], collisions, imperial: imperialNow(), place: pkg.name,
+        ...playing.record?.() }),
     })
   }
 }

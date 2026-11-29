@@ -14,7 +14,7 @@
  * The crank angle comes from the ride model rather than from a cadence invented here, which is what makes
  * coasting read: stop pedalling and the legs stop while the wheels keep turning.
  */
-import { Material, Matrix, Node, Plane, Quaternion, TransformNode, Vector3 } from '@babylonjs/core/Legacy/legacy'
+import { Color3, Material, Matrix, Node, Plane, Quaternion, TransformNode, Vector3 } from '@babylonjs/core/Legacy/legacy'
 import type { AbstractMesh, Scene } from '@babylonjs/core'
 import {
   Avatar,
@@ -38,6 +38,9 @@ import { initAssets } from '../assets.ts'
  * with a JSON parse error.
  */
 // (where the kit's assets come from, bucket or public/, is set up by initAssets: src/assets.ts)
+
+/** a recolour: skin, hair, top and bottoms */
+export interface RiderLook { skin: string; hair: string; top: string; bottom: string }
 
 export interface RiderOptions {
   preset?: Preset
@@ -137,6 +140,7 @@ export class Rider {
         name: 'riderBike', color: opts.bikeColour ?? '#c8482f', accent: '#f6f3ea',
       })
       this.bike.root.parent = this.body
+      if (this.bikeLook) this.setBikeColour(this.bikeLook.frame, this.bikeLook.accent)
     }
     avatar.setMotion(this.riding ? { mode: 'cycle', cadence: 0, speed: 0 } : { mode: 'idle', speed: 0 })
     avatar.animator.snap()
@@ -147,6 +151,7 @@ export class Rider {
     this.avatar = avatar
     this.claimRenderingGroup()
     this.applyHead()
+    this.base = cloneSpec(avatar.spec)
     if (this.look) this.dress(this.look)
   }
 
@@ -184,7 +189,9 @@ export class Rider {
     list.push(...rest, ...ours)
   }
 
-  private look: { skin: string; hair: string; top: string; bottom: string } | null = null
+  private look: RiderLook | null = null
+  /** the spec as built, before any dress() */
+  private base: ReturnType<typeof cloneSpec> | null = null
 
   /*
    * FIRST PERSON (owner, 2026-11-27: "must show arms and bike itself, not just be body-less"). The avatar kit's
@@ -357,10 +364,12 @@ export class Rider {
    * and the walker who was a box a moment ago is recognisably the same person now. Before the body has
    * finished building, the look is held and applied when it arrives.
    */
-  dress(look: { skin: string; hair: string; top: string; bottom: string }): void {
+  dress(look: RiderLook | null): void {
     this.look = look
     const a = this.avatar
     if (!a) return
+    // null: back to the body as built (GTB's ZOÉ chapters dress the player as her, then hand JM back)
+    if (!look) { if (this.base) a.setLook(cloneSpec(this.base)); return }
     const spec = cloneSpec(a.spec)
     spec.skin.color = look.skin
     spec.hair.color = look.hair
@@ -417,6 +426,22 @@ export class Rider {
     this.claimed = -1
   }
   private standing = false
+
+  private bikeLook: { frame: string; accent?: string } | null = null
+  /**
+   * Recolour the bike (GTB: a stolen bike looks different). The kit's frame and accent are one material each
+   * (`<name>.frame`, `<name>.accent`); before the bike is built the colours are kept and applied when it is.
+   */
+  setBikeColour(frame: string, accent?: string): void {
+    this.bikeLook = { frame, accent }
+    if (!this.bike) return
+    for (const m of this.bike.getMeshes()) {
+      const mat = m.material as { name?: string; diffuseColor?: Color3 } | null
+      if (!mat?.diffuseColor || !mat.name) continue
+      if (mat.name.endsWith('.frame')) mat.diffuseColor = Color3.FromHexString(frame)
+      else if (accent && mat.name.endsWith('.accent')) mat.diffuseColor = Color3.FromHexString(accent)
+    }
+  }
 
   /** Every mesh the rider is made of, for a shadow generator to cast from. */
   meshes(): AbstractMesh[] {

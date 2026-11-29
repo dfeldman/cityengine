@@ -1,0 +1,1076 @@
+/**
+ * GTB core runtime (docs/GTB.md): the mission runner, NPCs, bike theft, wanted/busted, shops, garage, croissants,
+ * radio, phone, HUD, save. Takes every dependency injected (createRuntimeWith) so tests can drive it with fakes;
+ * core/runtime.ts wires the real UI, markers, wanted, bikes and content.
+ */
+import { MissionFailed } from '../api.ts'
+import type {
+  BikeDef, BikeTheft, Blip, CheatCtx, CheatDef, GtbState, GtbUi, GtbWorld, MarkerHandle, Markers, MenuItem, MissionDef, NpcDef,
+  NpcId, PhoneContact, Place, RadioStation, ShopItem, WantedSystem, XZ,
+} from '../api.ts'
+import type { GtbRuntime } from '../index.ts'
+import { PLACES } from '../content/places.ts'
+import { ACHIEVEMENTS, checkAchievements } from '../content/achievements.ts'
+import { newsLines } from '../content/news.ts'
+import { createDialogue } from './dialogue.ts'
+import { createAmbient } from './ambient.ts'
+import { createScope, type MissionScope } from './missions.ts'
+import { createBody } from './body.ts'
+import { createEstate } from './estate.ts'
+import { saveState, SAVE_KEY } from './state.ts'
+import { showTitle, overlayKey } from '../ui/title.ts'
+import { MISSION_MOOD, MISSION_SCORE, WANTED_CUE } from '../content/score.ts'
+import type { GtbWorldExtras } from '../world.ts'
+import { recapLines } from './cinema.ts'
+
+// tunables
+const START_RADIUS = 8
+/** seconds a rider is held inside the next story mission's beacon (once per approach) */
+const START_HOLD_S = 5
+/** after a story mission fails, ask "Retry (from here)?" */
+const RETRY_ON_FAIL = true
+/** ÉPUISÉ in these (the tutorial) is only a splash, a fine and a refill: no fail, no hospital */
+const SOFT_EXHAUST_MISSIONS = ['story1', 'story2']
+/** the nearest cop's distance + bearing on the HUD while wanted (relative bearing beyond ±COP_BACK_DEG is ⬇️) */
+const COP_BACK_DEG = 120, COP_AHEAD_DEG = 30
+const NPC_RADIUS = 6, NPC_SPAWN_M = 600, NPC_MAX_SPEED = 4
+/** a parked bike is offered within STEAL_RADIUS, and stays offered for STEAL_GRACE_S after riding past (up to STEAL_GRACE_M): couch riders roll at 4–10 m/s */
+const STEAL_RADIUS = 8, STEAL_GRACE_S = 1.5, STEAL_GRACE_M = 16
+/** a shopkeeper chats before the menu at most once per SHOP_CHAT_S */
+const SHOP_CHAT_S = 300
+const SHOP_RADIUS = 10, PAINT_RADIUS = 10, RESPRAY_PRICE = 100
+const CROISSANT_SPAWN_M = 300, CROISSANT_RADIUS = 5, CROISSANT_MONEY = 25, CROISSANT_COUNT = 50
+const START_BEACON_M = 900
+const BLIP_EVERY_S = 0.5, AUTOSAVE_S = 60, RADIO_LINE_S = 12
+const TEXT_MIN_S = 180, TEXT_MAX_S = 360
+const SHOUT_CHANCE = 0.4
+const FINE_BASE = 50, FINE_PER_STAR = 50
+const TRAIL_STEP_M = 1, TRAIL_MAX = 400
+const WAYPOINT_ARRIVE_M = 15
+/** the bike just left behind on a swap is not offered for stealing back for this long, or until this far away */
+const LEFT_BIKE_S = 3, LEFT_BIKE_M = 6
+const SIDE_COLOUR = '#4ad0ff'
+/** ZOÉ chapters (docs/GTB.md "The leads"): the rider dressed as her, her bike, her speed. Not a content/bikes.ts bike: state.bike stays JM's */
+export const ZOE_LOOK = { skin: '#b06f43', hair: '#16110e', top: '#d8a12a', bottom: '#111111' }
+export const ZOE_BIKE = { id: 'zoe-fixie', frame: '#1c1c1c', accent: '#e0a020', speed: 1.15 }
+/** where a switch to Zoé lands without a saved spot or a zoeSpot place: Benali Cycles, Belleville */
+const SWITCH_ZOE_FALLBACK = { lat: 48.8718, lon: 2.3808 }
+export const LEAD_COLOURS: Record<'jm' | 'zoe', string> = { jm: '#e8e8e8', zoe: '#e0a020' }
+/** a change of Zoé's meter this big gets a toast, at most once per REL_TOAST_S */
+const REL_TOAST_MIN = 5, REL_TOAST_S = 8
+/** seconds the MISSION_SCORE pass cue plays after MISSION PASSED */
+const PASS_CUE_S = 20
+/** WANTED_CUE from this many stars */
+const CHASE_CUE_STARS = 3
+/** Docteur Dopage boosts: item id → speed factor × seconds */
+export const DOC_BOOSTS: Record<string, { factor: number; seconds: number }> = { espresso: { factor: 1.25, seconds: 60 } }
+const DOC_DEFAULT = { factor: 1.2, seconds: 60 }
+
+export interface GtbContent {
+  /** story missions in order, then side */
+  missions: MissionDef[]
+  npcs: Record<string, NpcDef>
+  bikes: BikeDef[]
+  starterBike: string
+  shop: ShopItem[]
+  radio: RadioStation[]
+  cheats: CheatDef[]
+  croissants: { id: string; name: string; lat: number; lon: number }[]
+  busted: string[]
+  stranger: string[]
+  quips: string[]
+}
+
+/** the audio module's surface (src/gtb/audio.ts); every method optional so a fake can be {} */
+export interface GtbAudioLike {
+  jingle?(kind: 'passed' | 'failed' | 'busted' | 'exhausted' | 'title'): void
+  ring?(): void; textPing?(): void; bell?(): void; horn?(): void; coin?(): void; croissant?(): void; steal?(): void
+  siren?(on: boolean): void
+  radio?(stationId: string | null): void
+  /** the music score (content/score.ts cues); null = off */
+  score?(cue: string | null): void
+}
+
+export interface RuntimeDeps {
+  ui: GtbUi & { key?(e: KeyboardEvent): boolean; action?(text: string | null, tap?: () => void): void }
+  markers: Markers
+  wanted: WantedSystem
+  bikes: BikeTheft
+  state: GtbState
+  /** no save was found: show the welcome */
+  fresh: boolean
+  content: GtbContent
+  audio?: GtbAudioLike
+  storage?: Storage | null
+  rand?: () => number
+}
+
+export interface GtbRuntimeDebug extends GtbRuntime {
+  state: GtbState
+  start(id: string): Promise<void>
+  /** replay a completed story mission: no reward, no progress change */
+  replay(id: string): Promise<void>
+  /** the mission currently running */
+  running(): string | null
+  pass(): void
+  fail(reason?: string): void
+  /** the current action pill text */
+  actionText(): string | null
+  /** free-roam character switch (the phone's Missions menu); false when refused (mission on, before story6, the break) */
+  switchLead(to: 'jm' | 'zoe'): Promise<boolean>
+  /** who the player rides as now */
+  lead(): 'jm' | 'zoe'
+  interact(): boolean
+}
+
+/** a blocking dialogue's speaker this near (m) gets a two-shot, else the camera orbits the rider */
+const CINE_TWO_SHOT_M = 20
+/** scene partner (a story NPC whose home figure is hidden, e.g. mid-mission): metres ahead / to the right of the rider
+ * it stands, and how long (s) it lingers after the last blocking line */
+const PARTNER_AHEAD_M = 2.2, PARTNER_RIGHT_M = 1.5, PARTNER_LINGER_S = 4
+const dist = (a: XZ, b: XZ): number => Math.hypot(a.x - b.x, a.z - b.z)
+
+export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRuntimeDebug {
+  // the game's hold is one boolean: count GTB's holders (start beacon, welcome, menus, dialogue, ambient, title) so one
+  // releasing never frees the rider another still holds. A prototype child keeps world's getters and extras visible.
+  let holdN = 0
+  const world: GtbWorld = Object.create(world0) as GtbWorld
+  world.hold = (on: boolean): void => {
+    if (on) { if (holdN++ === 0) world0.hold(true) }
+    else if (holdN > 0 && --holdN === 0) world0.hold(false)
+  }
+  const { ui, markers, wanted, bikes, state, content } = deps
+  const audio = deps.audio ?? {}
+  const rand = deps.rand ?? Math.random
+  const storage = deps.storage ?? null
+  const pick = <T>(a: readonly T[]): T | undefined => a.length ? a[Math.floor(rand() * a.length)] : undefined
+  const npcs = content.npcs
+  const bikeDef = (id: string): BikeDef => content.bikes.find(b => b.id === id) ?? content.bikes.find(b => b.id === content.starterBike) ?? content.bikes[0]
+  /** a replay in progress (startMission(m, true)): the snapshot it restores, and croissant money picked up meanwhile */
+  type ReplaySnap = Pick<GtbState, 'flags' | 'rel' | 'money' | 'items' | 'bike' | 'garage' | 'stats' | 'respect' | 'done'>
+  let replaying: { snap: ReplaySnap; keptMoney: number } | null = null
+  /** flags a replay keeps (earned achievements, property income, eggs): restoring them would re-fire / lose them */
+  const REPLAY_KEEP_FLAG = /^(ach_|propcash_|egg_)/
+  /** what a replay restores: its snapshot, plus what the world (not the mission) gave meanwhile */
+  function replayRestore(r: { snap: ReplaySnap; keptMoney: number }): ReplaySnap {
+    const s = structuredClone(r.snap)
+    for (const [k, v] of Object.entries(state.flags)) if (REPLAY_KEEP_FLAG.test(k)) s.flags[k] = v
+    s.money = Math.max(0, s.money + r.keptMoney)
+    s.stats.metres = state.stats.metres; s.stats.croissants = state.stats.croissants; s.stats.moneyEarned += r.keptMoney
+    return s
+  }
+  // mid-replay autosaves write the state the replay will restore (a reload mid-replay must not keep its rewards)
+  const save = (): void => saveState(storage, replaying ? { ...state, ...replayRestore(replaying) } : state)
+
+  // ---------------------------------------------------------------- money, rel, texts
+  function addMoney(d: number): void {
+    if (!Number.isFinite(d)) { console.warn('gtb: money change not a number', d); return }
+    if (!Number.isFinite(state.money)) state.money = 0
+    state.money = Math.max(0, Math.round(state.money + d))
+    if (d > 0) { state.stats.moneyEarned += d; audio.coin?.() }
+  }
+  let relToastT = -Infinity
+  function rel(npc: NpcId, d: number): void {
+    if (!Number.isFinite(d)) return
+    const was = state.rel[npc] ?? 0
+    state.rel[npc] = Math.max(-100, Math.min(100, was + d))
+    const ch = state.rel[npc]! - was
+    if (npc === 'zoe' && Math.abs(ch) >= REL_TOAST_MIN && world.time() - relToastT >= REL_TOAST_S) {
+      relToastT = world.time()
+      ui.toast(`${ch > 0 ? '♥' : '💔'} Zoé will remember that.`)
+    }
+  }
+  /** Zoé's meter as five hearts */
+  const hearts = (v = state.rel.zoe ?? 0): string => { const n = Math.max(0, Math.min(5, Math.round((v + 100) / 40))); return '♥'.repeat(n) + '♡'.repeat(5 - n) }
+  function text(from: NpcId, message: string): void {
+    const n = npcs[from]
+    if (n) state.flags[`met_${from}`] = true
+    state.texts.push({ from: n?.name ?? from, text: message, at: world.time() })
+    if (state.texts.length > 100) state.texts.splice(0, state.texts.length - 100)
+    ui.toast(`📱 ${n?.name ?? from}: ${message}`, 5000)
+    audio.textPing?.()
+  }
+  function reward(money: number, respect = 0): void {
+    if (!Number.isFinite(money)) money = 0
+    addMoney(money)
+    if (Number.isFinite(respect)) state.respect += respect
+    const bits = [money ? `${money > 0 ? '+' : '−'}€${Math.abs(money)}` : '', respect ? `RESPECT ${respect > 0 ? '+' : ''}${respect}` : ''].filter(Boolean)
+    if (bits.length) ui.toast(bits.join('  '))
+  }
+
+  // ---------------------------------------------------------------- cinema (core/cinema.ts)
+  // a blocking dialogue's shot wins over a 'wide' (title cards, the recap); with neither the chase camera is back
+  let cineTalk: { mode: 'orbit' | 'two-shot'; target?: XZ } | null = null
+  let cineWide = 0
+  const cineApply = (): void => {
+    (world as GtbWorld & Partial<GtbWorldExtras>).cinema?.(cineTalk?.mode ?? (cineWide > 0 ? 'wide' : 'off'), cineTalk?.target ?? null)
+  }
+  const wide = async <T>(p: () => Promise<T>): Promise<T> => {
+    cineWide++; cineApply()
+    try { return await p() } finally { cineWide--; cineApply() }
+  }
+  /** a temporary figure for a story NPC who talks while their home figure isn't there (removed PARTNER_LINGER_S after
+   * the dialogue ends; a new blocking line from them meanwhile reuses it) */
+  let partner: { who: string; h: MarkerHandle; at: XZ; until: number } | null = null
+  const dropPartner = (): void => { partner?.h.remove(); partner = null }
+  const scenePartner = (who: string): XZ => {
+    const me = world.pos()
+    if (partner && (partner.who !== who || dist(partner.at, me) > CINE_TWO_SHOT_M)) dropPartner()
+    if (!partner) {
+      const hd = world.heading(), fx = Math.sin(hd), fz = Math.cos(hd)
+      const at = { x: me.x + fx * PARTNER_AHEAD_M + fz * PARTNER_RIGHT_M, z: me.z + fz * PARTNER_AHEAD_M - fx * PARTNER_RIGHT_M }
+      const h = markers.npc(at, dialogue.look(who))
+      h.move(at, Math.atan2(me.x - at.x, me.z - at.z))
+      partner = { who, h, at, until: Infinity }
+    }
+    partner.until = Infinity
+    return partner.at
+  }
+  /** a blocking dialogue with `who`: a two-shot with the companion riding along, their home figure standing near, or a
+   * scene partner; an orbit round the rider for JM, the narrator, a stranger or whoever the player rides as */
+  const cineDialogue = (who: string | null): void => {
+    if (who === null) {
+      cineTalk = null
+      if (partner) partner.until = world.time() + PARTNER_LINGER_S
+    } else {
+      const n = npcs[who]
+      const mate = running?.companion()
+      const home = n ? resolve(n.home) : null
+      let p: XZ | null = null
+      if (mate && mate.who === who) p = { x: mate.pos.x, z: mate.pos.z }
+      else if (!n || who === lead) p = null
+      else if (!running && home && npcMarkers.has(who) && dist(home, world.pos()) <= CINE_TWO_SHOT_M) p = home
+      else p = scenePartner(who)
+      cineTalk = p ? { mode: 'two-shot', target: p } : { mode: 'orbit' }
+    }
+    cineApply()
+  }
+
+  const dialogue = createDialogue(world, ui, state, npcs, { money: addMoney, rel, cinema: (w) => cineDialogue(w) })
+  const ambient = createAmbient(world, ui, markers, state, { reward, boost: (f, s) => boost(f, s), rand })
+
+  // ---------------------------------------------------------------- places
+  const resolveCache = new Map<string, XZ>()
+  const warnedPlaces = new Set<string>()
+  const objCache = new WeakMap<object, XZ>()
+  function resolve(p: Place): XZ {
+    let xz: XZ
+    if (typeof p === 'string') {
+      const hit = resolveCache.get(p)
+      if (hit) return hit
+      const pl = PLACES[p]
+      if (!pl) { if (!warnedPlaces.has(p)) { warnedPlaces.add(p); console.warn(`gtb: unknown place '${p}'`) } return world.pos() }
+      xz = world.toLocal(pl)
+      const s = world.snap(xz) ?? xz
+      resolveCache.set(p, s)
+      return s
+    }
+    const hit = objCache.get(p)
+    if (hit) return hit
+    xz = 'lat' in p ? world.toLocal(p) : p
+    const s = world.snap(xz) ?? xz
+    objCache.set(p, s)   // content places are constant objects; snapping every frame would be costly
+    return s
+  }
+  const placeName = (id: string): string | undefined => PLACES[id]?.name
+
+  // ---------------------------------------------------------------- bikes & boosts
+  let boosts: { factor: number; until: number }[] = []
+  /** who the player rides as; zoeBike: a bike Zoé stole this chapter (null = her fixie) — never state.bike */
+  let lead: 'jm' | 'zoe' = 'jm'
+  let zoeBike: BikeDef | null = null
+  const baseSpeed = (): number => lead === 'zoe' ? (zoeBike?.speed ?? ZOE_BIKE.speed) : bikeDef(state.bike).speed
+  const applySpeed = (): void => { world.setSpeedFactor(boosts.reduce((f, b) => f * b.factor, baseSpeed())) }
+  function setLead(l: 'jm' | 'zoe'): void {
+    const ex = world as GtbWorld & Partial<GtbWorldExtras>
+    if (l === lead) return
+    lead = l
+    zoeBike = null
+    if (l === 'zoe') { ex.dressRider?.(ZOE_LOOK); world.setBikeColour(ZOE_BIKE.frame, ZOE_BIKE.accent) }
+    else { ex.dressRider?.(null); const d = bikeDef(state.bike); world.setBikeColour(d.frame, d.accent) }
+    applySpeed()
+  }
+  function setBike(id: string): void {
+    const d = bikeDef(id)
+    state.bike = d.id
+    if (lead === 'jm') world.setBikeColour(d.frame, d.accent)   // JM's bike: Zoé's ride keeps its paint
+    applySpeed()
+  }
+  /** character switching (free roam, after story6): who the player roams as; JM during the story8→story9 break */
+  const inBreak = (): boolean => state.done.includes('story8') && !state.done.includes('story9')
+  const canSwitch = (): boolean => state.done.includes('story6') && !inBreak()
+  const roamLead = (): 'jm' | 'zoe' => state.flags.roam_lead === 'zoe' && canSwitch() ? 'zoe' : 'jm'
+  function boost(factor: number, seconds: number): void { boosts.push({ factor, until: world.time() + seconds }); applySpeed() }
+
+  const stolen = new Set<string>()
+  /** the bike left behind on the last swap (not offered back at once: a double L would swap straight back) */
+  let leftBike: { id: string; at: XZ; until: number } | null = null
+  /** "Steal the Golden Vélib'", not "Steal the The Golden Vélib'" */
+  const theName = (name: string): string => /^(the|le|la|les)\s/i.test(name) || /^l'/i.test(name) ? name : `the ${name}`
+  function steal(id: string): void {
+    const p = bikes.steal(id)
+    if (!p) return
+    setAction(null, null, true)   // the stolen bike's pill must not linger
+    const here = world.pos()
+    if (lead === 'zoe') {
+      // Zoé's ride: swap her bike for this one, leave JM's (state.bike) alone; a stolen one she drops stays parked
+      if (zoeBike) (bikes.leave as (p: XZ, b: string) => string | void)({ x: here.x + 1.2, z: here.z + 0.8 }, zoeBike.id)
+      zoeBike = p.bike
+      world.setBikeColour(p.bike.frame, p.bike.accent)
+      applySpeed()
+    } else if (state.bike) {
+      const at = { x: here.x + 1.2, z: here.z + 0.8 }
+      const left = (bikes.leave as (p: XZ, b: string) => string | void)(at, state.bike)
+      leftBike = typeof left === 'string' && left ? { id: left, at: { ...here }, until: world.time() + LEFT_BIKE_S } : null
+    }
+    if (lead !== 'zoe') setBike(p.bike.id)
+    if (p.target) stolen.add(p.id)
+    if (p.bike.heat > 0) wanted.add(p.bike.heat)
+    state.stats.bikesStolen++
+    audio.steal?.()
+    ui.toast(`🚲 ${p.bike.name} — ${p.bike.blurb}`, 5000)
+    const shout = rand() < SHOUT_CHANCE ? pick(content.stranger) : undefined
+    if (shout) void dialogue.radio('stranger', shout).catch(() => {})
+  }
+
+  // ---------------------------------------------------------------- splashes (serialised)
+  let splashQ: Promise<void> = Promise.resolve()
+  function splash(kind: Parameters<GtbUi['splash']>[0], title: string, sub?: string): Promise<void> {
+    splashQ = splashQ.then(() => {
+      if (kind !== 'custom' && (kind as string) !== 'zoe') audio.jingle?.(kind)
+      return ui.splash(kind, title, sub)
+    }).catch(() => {})
+    return splashQ
+  }
+
+  // ---------------------------------------------------------------- missions
+  const missions = content.missions
+  const isAvail = (m: MissionDef): boolean =>
+    (!state.done.includes(m.id) || !!m.repeatable) && (m.requires ?? []).every(r => state.done.includes(r)) && (m.available?.(state) ?? true)
+  const nextStory = (): MissionDef | undefined => missions.find(m => m.kind === 'story' && isAvail(m))
+  const shownMissions = (): MissionDef[] => {
+    const s = nextStory()
+    // side missions belong to whoever is roaming (by lead, never giver: Zoé's hangouts are JM's dates)
+    const who = roamLead()
+    return [...(s ? [s] : []), ...missions.filter(m => m.kind === 'side' && (m.lead ?? 'jm') === who && isAvail(m))]
+  }
+  /** "ZOÉ — Disruption" for a ZOÉ chapter */
+  const chapterTitle = (m: MissionDef): string => m.lead === 'zoe' ? `ZOÉ — ${m.title}` : m.title
+  const giverColour = (m: MissionDef): string => m.kind === 'story' ? '#ffd23a' : (m.giver !== 'stranger' && npcs[m.giver]?.colour) || SIDE_COLOUR
+  const giverGlyph = (m: MissionDef): string => (m.giver === 'stranger' ? '?' : (npcs[m.giver]?.name ?? m.giver).replace(/^(Tonton|Madame|Inspecteur|Mamie|Docteur|Le)\s+/, '')[0] ?? '?').toUpperCase()
+
+  let running: MissionScope | null = null
+  // the music score (audio.score): the mission's cue, else 'zoe' in a ZOÉ chapter, the pass cue for a while, the chase at CHASE_CUE_STARS
+  let missionCue: string | null = null, lastCue: string | null = null, passCue: string | null = null, passCueUntil = -Infinity
+  let scoreNow: string | null | undefined
+  function tickScore(): void {
+    const cue = missionCue ?? (running && lead === 'zoe' ? 'zoe' : null)
+      ?? (state.stars >= CHASE_CUE_STARS ? WANTED_CUE : null) ?? (world.time() < passCueUntil ? passCue : null)
+    if (cue !== scoreNow) { scoreNow = cue; audio.score?.(cue) }
+  }
+  let forcePass: (() => void) | null = null
+
+  /** replay mode: nothing a mission does survives (done/money/flags/rel/items/bike/garage/stats are restored) */
+  const SKIP_FARE = 20
+  async function startMission(m: MissionDef, replay = false): Promise<void> {
+    if (running || switching) return
+    const snap: ReplaySnap | null = replay ? structuredClone({ flags: state.flags, rel: state.rel, money: state.money, items: state.items, bike: state.bike, garage: state.garage, stats: state.stats, respect: state.respect, done: state.done }) : null
+    replaying = snap ? { snap, keptMoney: 0 } : null
+    // a mission that pays its own way (e.g. a branch with its own ctx.reward) sets state.flags.__noReward = true
+    // during run(); the runner then skips m.reward on MISSION PASSED. Cleared at every start and end, never saved.
+    delete state.flags.__noReward
+    const scope = createScope(m, {
+      world, ui, state, markers, wanted, bikes, dialogue, resolve, stolen, trail: () => trail, text, reward, rel, rand, placeName, dropLeftBike: () => { if (leftBike) { bikes.remove(leftBike.id); leftBike = null } },
+      lead: () => lead, setLead,
+    })
+    running = scope
+    nextObjective = null
+    clearStarts()
+    if (ui.action) ui.action(null); else world.action(null)
+    actionText = null
+    actionFn = null
+    const giver = m.giver === 'stranger' ? 'A stranger' : (npcs[m.giver]?.name ?? m.giver)
+    let passed = false, noReward = false, failed = false
+    try {
+      setLead(m.lead ?? 'jm')
+      const mood = MISSION_MOOD[m.id]
+      if (mood) (world as GtbWorld & Partial<GtbWorldExtras>).setTimeOfDay?.(mood)
+      const sc = MISSION_SCORE[m.id]
+      missionCue = sc && sc.start !== undefined ? sc.start : (lead === 'zoe' ? 'zoe' : null)
+      passCueUntil = -Infinity
+      await wide(async () => {
+        if (lead === 'zoe') await splash('zoe' as Parameters<GtbUi['splash']>[0], 'ZOÉ', m.kind === 'story' ? 'a ZOÉ chapter' : undefined)
+        await splash('title', m.title, giver)
+      })
+      // busted / ÉPUISÉ / a debug fail during the title cards: fail with that reason, never start the script
+      if (scope.dead) await scope.aborted
+      const forced = new Promise<void>(res => { forcePass = res })
+      const run = m.run(scope.ctx)
+      run.catch(() => {})
+      await Promise.race([run, scope.aborted, forced])
+      passed = true
+    } catch (e) {
+      const msg = e instanceof MissionFailed ? e.message || 'Mission failed.' : 'Something went wrong.'
+      const reason = msg.charAt(0).toUpperCase() + msg.slice(1)
+      if (!(e instanceof MissionFailed)) console.error('gtb: mission crashed', m.id, e)
+      if (!replay) state.stats.missionsFailed++
+      scope.abort(reason)
+      failed = true
+      void splash('failed', 'MISSION FAILED', reason)
+    } finally {
+      forcePass = null
+      scope.cleanup()
+      ;(world as GtbWorld & Partial<GtbWorldExtras>).setTimeOfDay?.(null) // the load-time hour (MISSION_MOOD)
+      if (partner && !dialogue.holding()) partner.until = Math.min(partner.until, world.time() + PARTNER_LINGER_S)
+      running = null
+      noReward = !!state.flags.__noReward
+      delete state.flags.__noReward
+      // a replay's restore first: roamLead() below reads the restored flags (roam_lead) and done (story6/8/9)
+      if (replaying) {
+        const r = replayRestore(replaying)
+        replaying = null
+        for (const k of Object.keys(state.flags)) delete state.flags[k]
+        Object.assign(state.flags, r.flags)
+        state.rel = r.rel; state.money = r.money; state.items = r.items; state.garage = r.garage
+        state.stats = r.stats; state.respect = r.respect; state.done = r.done
+        if (state.bike !== r.bike) setBike(r.bike)
+      }
+      setLead(roamLead())   // back to whoever was roaming (story missions ride as their own lead)
+      lastCue = missionCue
+      missionCue = null
+      shownT = -Infinity
+    }
+    if (replay) {
+      if (passed) void splash('passed', 'REPLAY COMPLETE', 'No reward — the story stays as it was.')
+      save()
+      pointToNextStory(false)
+      return
+    }
+    if (passed) {
+      if (!state.done.includes(m.id)) state.done.push(m.id)
+      if (m.id === 'story8') state.flags.roam_lead = 'jm'   // the break: JM again; switch back after story9
+      setLead(roamLead())
+      if (!noReward) {
+        addMoney(m.reward.money)
+        if (Number.isFinite(m.reward.respect)) state.respect += m.reward.respect
+      }
+      const sub = m.passText ?? (noReward ? (pick(content.quips) ?? '') : `€${m.reward.money}  ·  RESPECT +${m.reward.respect}${content.quips.length ? `  —  ${pick(content.quips)}` : ''}`)
+      void splash('passed', 'MISSION PASSED', sub)
+      // pass: a cue, null = silence, undefined = the start cue plays on; faded out PASS_CUE_S later
+      const pc = MISSION_SCORE[m.id]?.pass
+      passCue = pc !== undefined ? pc : lastCue
+      passCueUntil = world.time() + PASS_CUE_S
+    }
+    save()
+    pointToNextStory(false)
+    // the restart beacon can be kilometres back: offer a retry from right here (a story mission's first goTo routes them)
+    if (failed && m.kind === 'story' && RETRY_ON_FAIL) {
+      await splashQ
+      if (running || !isAvail(m)) return
+      const i = await holdMenu('MISSION FAILED', [{ label: 'Retry (from here)', detail: chapterTitle(m) }, { label: 'Not now' }])
+      if (i === 0 && !running && isAvail(m)) void startMission(m)
+    }
+  }
+
+  // start beacons (only when no mission runs; meshes only within START_BEACON_M)
+  const starts = new Map<string, MarkerHandle>()
+  function clearStarts(): void { for (const h of starts.values()) h.remove(); starts.clear() }
+  function refreshStarts(shown: MissionDef[]): void {
+    const me = world.pos(), keep = new Set<string>()
+    for (const m of shown) {
+      const p = resolve(m.at)
+      if (dist(me, p) > START_BEACON_M) continue
+      keep.add(m.id)
+      if (!starts.has(m.id)) starts.set(m.id, markers.beacon(p, giverColour(m)))
+    }
+    for (const [id, h] of starts) if (!keep.has(id)) { h.remove(); starts.delete(id) }
+  }
+
+  // free waypoint (welcome / phone call), cleared on arrival
+  let freeWaypoint: XZ | null = null
+  function setFreeWaypoint(p: XZ | null, label?: string): void { freeWaypoint = p; world.setWaypoint(p, label) }
+  /** between missions: "Next: <title> — <giver> (<place>)" */
+  let nextObjective: string | null = null
+  function pointToNextStory(announce: boolean): MissionDef | undefined {
+    const s = nextStory()
+    if (running) return s
+    nextObjective = null
+    if (s) {
+      const p = resolve(s.at)
+      setFreeWaypoint(p, chapterTitle(s))
+      const giver = s.giver === 'stranger' ? 'a stranger' : (npcs[s.giver]?.name ?? s.giver)
+      const place = typeof s.at === 'string' ? (placeName(s.at) ?? world.placeName(p)) : world.placeName(p)
+      nextObjective = `Next: {${chapterTitle(s)}} — ${giver} (${place})`
+      if (announce) ui.toast(`🎯 ${chapterTitle(s)}`)
+    }
+    return s
+  }
+
+  // ---------------------------------------------------------------- NPCs at home
+  const npcMarkers = new Map<string, MarkerHandle>()
+  /** in the phone's contacts: anyone who has spoken to the player; Gérard always, Zoé after story 2 */
+  const met = (id: string): boolean => !!state.flags[`met_${id}`] || state.done.includes('story1') || id === 'gerard'
+    || (id === 'zoe' && state.done.includes('story2'))
+  /** between the heist and Critical Mass Zoé is gone from her spot (she's at Benali Cycles; the Mime knows) */
+  const npcAway = (id: string): boolean => id === 'zoe' && (inBreak() || lead === 'zoe')   // …or she's the one riding
+  function refreshNpcs(): void {
+    const me = world.pos()
+    for (const n of Object.values(npcs)) {
+      const p = resolve(n.home)
+      const want = !running && dist(me, p) <= NPC_SPAWN_M && !npcAway(n.id)
+      const h = npcMarkers.get(n.id)
+      if (want && !h) npcMarkers.set(n.id, markers.npc(p, dialogue.look(n.id)))
+      else if (!want && h) { h.remove(); npcMarkers.delete(n.id) }
+    }
+  }
+  async function talkTo(n: NpcDef): Promise<void> {
+    state.flags[`met_${n.id}`] = true
+    try { await dialogue.talk(n.hub(state), n.id) } catch (e) { console.warn('gtb: hub', e) }
+    save()
+  }
+
+  // ---------------------------------------------------------------- shops & garage
+  const holdMenu = async (title: string, items: MenuItem[], footer?: string): Promise<number> => {
+    world.hold(true)
+    try { return await ui.menu(title, items, footer) } finally { world.hold(false) }
+  }
+  async function garage(): Promise<void> {
+    const cur = bikeDef(state.bike), starter = state.bike === content.starterBike
+    const items: MenuItem[] = [
+      { label: `Store the ${cur.name}`, detail: 'ride out on your old faithful', disabled: starter },
+      { label: `Sell the ${cur.name}`, detail: 'no questions asked', price: cur.value, disabled: starter },
+      ...state.garage.map(id => ({ label: `Take the ${bikeDef(id).name}`, detail: bikeDef(id).blurb })),
+    ]
+    const i = await holdMenu("Gérard's garage", items, 'Neveu! Every bike has a story. Most of them are stolen.')
+    if (i === 0 && !starter) { state.garage.push(cur.id); setBike(content.starterBike); ui.toast(`🔧 ${cur.name} stored`) }
+    else if (i === 1 && !starter) { addMoney(cur.value); setBike(content.starterBike); ui.toast(`💶 Sold the ${cur.name} for €${cur.value}`) }
+    else if (i >= 2) {
+      const id = state.garage.splice(i - 2, 1)[0]
+      if (!starter) state.garage.push(cur.id)
+      setBike(id)
+      ui.toast(`🚲 ${bikeDef(id).name}`)
+    }
+    save()
+  }
+  async function shop(kind: 'bell' | 'doc'): Promise<void> {
+    const list = content.shop.filter(s => s.shop === kind)
+    const owned = (s: ShopItem): boolean => kind === 'bell' && state.items.includes(s.id)
+    const items: MenuItem[] = list.map(s => ({ label: s.name, detail: owned(s) ? 'owned' : s.blurb, price: s.price, disabled: owned(s) }))
+    const title = kind === 'bell' ? 'Bell-Nation' : 'Pharmacie Dopage'
+    const i = await holdMenu(title, items, kind === 'doc' ? 'Effects not guaranteed. Side effects guaranteed.' : 'A bike without a bell is anarchy.')
+    const s = list[i]
+    if (!s || owned(s)) return
+    if (state.money < s.price) { ui.toast(`Not enough money (€${s.price})`); return }
+    addMoney(-s.price)
+    if (kind === 'bell') { state.items.push(s.id); if (/bell/i.test(s.id)) audio.bell?.(); else if (/horn/i.test(s.id)) audio.horn?.() }
+    else { const b = DOC_BOOSTS[s.id] ?? DOC_DEFAULT; boost(b.factor, b.seconds); state.items.push(s.id) }
+    ui.toast(`🛍️ ${s.name}`)
+    save()
+  }
+  function respray(): void {
+    if (state.money < RESPRAY_PRICE) { ui.toast(`A respray is €${RESPRAY_PRICE}.`); return }
+    addMoney(-RESPRAY_PRICE)
+    wanted.clear()
+    const hue = Math.floor(rand() * 360)
+    world.setBikeColour(`hsl(${hue},70%,50%)`, `hsl(${(hue + 180) % 360},70%,60%)`)
+    ui.toast('🎨 Fresh paint. Nobody recognises you.')
+  }
+  const paintShops = Object.keys(PLACES).filter(k => k.startsWith('paint'))
+
+  // ---------------------------------------------------------------- busted
+  ;(wanted as { onRoadblockHit?: (() => void) | null }).onRoadblockHit = () => boost(0.35, 2)   // a CONTRÔLE VÉLO barrier: heavy slowdown for 2 s
+  wanted.onBusted = () => {
+    const stars = Math.max(wanted.stars, state.stars)   // wanted clears before calling; state.stars still holds the last tick's
+    const fine = Math.min(state.money, FINE_BASE + FINE_PER_STAR * stars)
+    state.money -= fine
+    state.stats.timesBusted++
+    wanted.clear()
+    world.halt()
+    if (lead === 'jm' && state.bike !== content.starterBike) setBike(content.starterBike)
+    void splash('busted', 'VERBALISÉ', `${pick(content.busted) ?? 'Ticket.'}  −€${fine}`)
+    running?.abort('VERBALISÉ.')
+    save()
+  }
+  // ÉPUISÉ, stunt bonuses, the speed joke (core/body.ts; needs world.ts's extras, feature-detected)
+  const body = createBody(world, { state, ui, splash, money: addMoney, abort: (r) => running?.abort(r), soft: () => !!running && SOFT_EXHAUST_MISSIONS.includes(running.def.id), clearHeat: () => wanted.clear(), save, rand })
+
+  // properties (safehouses, income) and Easter eggs (core/estate.ts)
+  const estate = createEstate(world, {
+    ui, state, resolve: ll => resolve(ll), addMoney, save, hold: holdMenu, clearHeat: () => wanted.clear(),
+    sms: (from, msg) => { state.texts.push({ from, text: msg, at: world.time() }); ui.toast(`📱 ${from}: ${msg}`, 5000); audio.textPing?.() },
+    radio: msg => { void dialogue.radio('jm', msg).catch(() => {}) },
+  })
+
+  // ---------------------------------------------------------------- croissants
+  const croissantMarkers = new Map<string, MarkerHandle>()
+  const croissantTotal = Math.max(content.croissants.length, 1)
+  const croissantXZ = new Map<string, XZ>()
+  const cXZ = (c: { id: string; lat: number; lon: number }): XZ => {
+    let p = croissantXZ.get(c.id)
+    if (!p) { p = resolve({ lat: c.lat, lon: c.lon }); croissantXZ.set(c.id, p) }
+    return p
+  }
+  /** spawn/despawn (throttled) or only pick up the spawned ones (every frame) */
+  function tickCroissants(me: XZ, pickupOnly: boolean): void {
+    for (const c of content.croissants) {
+      if (pickupOnly && !croissantMarkers.has(c.id)) continue
+      if (state.collected.includes(c.id)) continue
+      const p = cXZ(c), d = dist(me, p)
+      const h = croissantMarkers.get(c.id)
+      if (d <= CROISSANT_RADIUS) {
+        h?.remove(); croissantMarkers.delete(c.id)
+        state.collected.push(c.id)
+        state.stats.croissants++
+        const n = content.croissants.filter(x => state.collected.includes(x.id)).length
+        addMoney(CROISSANT_MONEY)
+        if (replaying) replaying.keptMoney += CROISSANT_MONEY   // state.collected isn't restored: neither is its money
+        audio.croissant?.()
+        ui.toast(`🥐 Golden croissant ${n}/${content.croissants.length || CROISSANT_COUNT}: ${c.name}`)
+        save()
+      } else if (pickupOnly) continue
+      else if (d <= CROISSANT_SPAWN_M && !h) croissantMarkers.set(c.id, markers.croissant(p))
+      else if (d > CROISSANT_SPAWN_M * 1.2 && h) { h.remove(); croissantMarkers.delete(c.id) }
+    }
+  }
+
+  // ---------------------------------------------------------------- completion
+  function completion(): number {
+    const story = missions.filter(m => m.kind === 'story'), side = missions.filter(m => m.kind === 'side')
+    const frac = (a: MissionDef[]): number => a.length ? a.filter(m => state.done.includes(m.id)).length / a.length : 0
+    const cr = content.croissants.filter(c => state.collected.includes(c.id)).length / croissantTotal
+    return Math.min(99, Math.floor(frac(story) * 60 + frac(side) * 25 + cr * 15))
+  }
+
+  // ---------------------------------------------------------------- radio
+  let station = content.radio.length ? 0 : -1
+  let radioText: string | null = null
+  let nextRadio = 0
+  function radioLine(): void {
+    const s = content.radio[station]
+    const news = s && rand() < 0.25 ? pick(newsLines(state)) : undefined
+    radioText = s ? (news ? `📻 🗞 FLASH INFO — ${news.replace(/^Flash Info:\s*/, '')}` : `📻 ${s.name} — ${pick(s.lines) ?? s.genre}`) : null
+    nextRadio = world.time() + RADIO_LINE_S
+  }
+  function cycleRadio(d: number): void {
+    const n = content.radio.length + 1   // + OFF (-1)
+    station = ((station + 1 + d) % n + n) % n - 1
+    const s = content.radio[station]
+    audio.radio?.(s ? s.id : null)
+    if (s) { radioText = `📻 ${s.name} — ${s.genre}`; nextRadio = world.time() + 4 } else radioText = null
+    ui.toast(s ? `📻 ${s.name}` : '📻 OFF', 1500)
+  }
+
+  // ---------------------------------------------------------------- phone & cheats
+  const cheatFlags: Record<string, unknown> = {}
+  const cheatCtx: CheatCtx = {
+    state, world, flags: cheatFlags,
+    setWanted: n => wanted.set(n), giveMoney: n => addMoney(n), setBike, boost,
+  }
+  function onCheat(code: string): string {
+    const c = content.cheats.find(x => x.code.toLowerCase() === code.trim().toLowerCase())
+    if (!c) return 'Nope.'
+    state.stats.cheatsUsed++
+    try { return c.apply(cheatCtx) } catch (e) { console.warn('gtb: cheat', e); return 'CHEAT ACTIVATED (sort of)' }
+  }
+  function onCall(id: string): void {
+    const n = npcs[id]
+    if (!n) return
+    ui.closePhone()
+    audio.ring?.()
+    const s = nextStory()
+    if (s && s.giver === id && !running) {
+      const p = resolve(s.at)
+      setFreeWaypoint(p, s.title)
+      void dialogue.radio(n.id, `Come to ${typeof s.at === 'string' ? (placeName(s.at) ?? world.placeName(p)) : world.placeName(p)}. I have a job for you: "${s.title}".`).catch(() => {})
+    } else {
+      const l = pick(n.phoneLines)
+      if (l) void dialogue.radio(n.id, l).catch(() => {})
+    }
+  }
+  function statsRows(): [string, string][] {
+    const s = state.stats
+    return [
+      ['Completion', `${completion()}%`], ['Money', `€${state.money}`], ['Respect', String(state.respect)],
+      ['Missions passed', String(state.done.length)], ['Missions failed', String(s.missionsFailed)],
+      ['Bikes stolen', String(s.bikesStolen)], ['Times verbalisé', String(s.timesBusted)], ['Times épuisé', String(s.timesExhausted)], ['Most stars', '★'.repeat(s.maxStars) || '—'],
+      ['Golden croissants', `${s.croissants}/${content.croissants.length || CROISSANT_COUNT}`],
+      ['Distance ridden', `${(s.metres / 1000).toFixed(1)} km`], ['Money earned', `€${s.moneyEarned}`], ['Cheats used', String(s.cheatsUsed)],
+      ['Bikes in the garage', String(state.garage.length)], ['Current bike', bikeDef(state.bike).name],
+      ...(met('zoe') || state.rel.zoe ? [['Zoé ♥', `${hearts()}  (${state.rel.zoe ?? 0})`] as [string, string]] : []), ...estate.rows(),
+    ]
+  }
+  /** the phone's stats button: available missions (pick one to set the GPS), or the stats screen */
+  async function missionList(): Promise<void> {
+    const list = running ? [] : shownMissions()
+    const replayable = running ? [] : missions.filter(m => m.kind === 'story' && state.done.includes(m.id))
+    const next = running ? undefined : nextStory()
+    const items: MenuItem[] = [{ label: '📊 Stats', detail: `${completion()}% complete` }, { label: '🏆 Achievements', detail: `${ACHIEVEMENTS.filter(a => state.flags[`ach_${a.id}`]).length}/${ACHIEVEMENTS.length}` },
+      { label: '🎬 Replay a story mission', detail: replayable.length ? `${replayable.length} to choose from` : 'none completed yet' },
+      { label: '⏭ Skip to next mission start', detail: next ? `${chapterTitle(next)}  (€${SKIP_FARE} taxi-vélo fare)` : 'no story mission waiting' },
+      ...list.map(m => ({ label: m.title, detail: `${m.giver === 'stranger' ? 'A stranger' : (npcs[m.giver]?.name ?? m.giver)} — ${m.blurb}  (€${m.reward.money})` }))]
+    // GTA-style character switch (after story6; off during the story8→story9 break, when Zoé is away)
+    const swTo: 'jm' | 'zoe' = roamLead() === 'zoe' ? 'jm' : 'zoe'
+    const swIdx = !running && state.done.includes('story6') ? items.push({ label: `🔄 Switch to ${swTo === 'zoe' ? 'Zoé' : 'JM'}`, detail: inBreak() ? 'Zoé is gone. Nobody knows where. (The Mime knows.)' : swTo === 'zoe' ? 'Zoé, somewhere in Belleville' : 'JM, wherever you left him', disabled: inBreak() }) - 1 : -1
+    const i = await holdMenu('Missions', items, running ? 'Finish the current mission first.' : 'Pick one to set the GPS.')
+    if (i === 0) void ui.stats('Stats', statsRows())
+    else if (i === 1) void ui.stats('Achievements', ACHIEVEMENTS.map(a => [`${state.flags[`ach_${a.id}`] ? '✓' : '✗'} ${a.name}`, a.blurb] as [string, string]))
+    else if (i === 2) {
+      if (!replayable.length) { ui.toast('Nothing to replay yet.'); return }
+      const j = await holdMenu('Replay a story mission', replayable.map(m => ({ label: chapterTitle(m), detail: m.blurb })), 'No reward, no respect — your progress is untouched.')
+      if (j >= 0 && !running) { const m = replayable[j]; world.teleport(resolve(m.at)); void startMission(m, true) }
+    } else if (i === 3) {
+      if (!next || running) { ui.toast('No story mission waiting.'); return }
+      if (state.money < SKIP_FARE) { ui.toast(`🚕 Taxi-vélo wants €${SKIP_FARE}. You have lint.`); return }
+      addMoney(-SKIP_FARE)
+      world.teleport(resolve(next.at))
+      ui.toast(`🚕 Taxi-vélo: −€${SKIP_FARE}. "Pourboire? Non? Bon."`)
+    } else if (i === swIdx) void switchLead(swTo)
+    else if (i > 3) { setFreeWaypoint(resolve(list[i - 4].at), list[i - 4].title); ui.toast(`🎯 ${list[i - 4].title}`) }
+  }
+  /** the switch: a wide shot and a whoosh, the other lead where they were (Zoé: her last spot, else zoeSpot /
+   * Benali Cycles; JM: his last spot), dressed and on their own bike. Persists as state.flags.roam_lead. */
+  let switching = false
+  async function switchLead(to: 'jm' | 'zoe'): Promise<boolean> {
+    if (running || switching || !canSwitch() || to === roamLead()) return false
+    switching = true
+    world.hold(true)
+    try {
+      const me = world.pos(), from = roamLead()
+      state.flags[`roam_${from}_x`] = Math.round(me.x); state.flags[`roam_${from}_z`] = Math.round(me.z)
+      const sx = state.flags[`roam_${to}_x`], sz = state.flags[`roam_${to}_z`]
+      const home: Place = to === 'zoe' ? (PLACES.zoeSpot ? 'zoeSpot' : SWITCH_ZOE_FALLBACK) : me
+      const at = typeof sx === 'number' && typeof sz === 'number' ? (world.snap({ x: sx, z: sz }) ?? { x: sx, z: sz }) : resolve(home)
+      await wide(async () => {
+        ui.toast('💨 …meanwhile, across Paris', 3000)
+        world.teleport(at)
+        ambient.cancel()   // the other lead's street event (a race, a tourist) stays with them, not across Paris
+        state.flags.roam_lead = to
+        setLead(to)
+        await splash(to === 'zoe' ? 'zoe' as Parameters<GtbUi['splash']>[0] : 'custom', to === 'zoe' ? 'ZOÉ' : 'JM', '…meanwhile, across Paris')
+      })
+      shownT = -Infinity
+      clearStarts()
+      setFreeWaypoint(null)
+      save()
+      pointToNextStory(false)
+      return true
+    } finally { world.hold(false); switching = false }
+  }
+  function openPhone(tab?: 'cheats'): void {
+    const contacts: (PhoneContact & { hearts?: string })[] = Object.values(npcs).filter(n => met(n.id) && n.id !== lead)
+      .map(n => ({ id: n.id, name: n.name, emoji: n.emoji, colour: n.colour, ...(n.id === 'zoe' ? { hearts: hearts() } : {}) }))
+    const texts = state.texts.slice().reverse()
+    const opts = { contacts, texts, onCall, onCheat, tab, now: () => world.time(), onStats: () => { ui.closePhone(); void missionList() } }
+    ui.phone(opts as Parameters<GtbUi['phone']>[0])
+    for (const t of state.texts) t.read = true
+  }
+
+  // ---------------------------------------------------------------- interaction (the L action)
+  let actionFn: (() => void) | null = null
+  let actionText: string | null = null
+  /** an offered action stays up ACTION_GRACE_S after the rider rolls out of range (couch riders rarely stop dead) */
+  const ACTION_GRACE_S = 1.5
+  let actionUntil = 0
+  function setAction(text: string | null, fn: (() => void) | null, force = false): void {
+    if (text) actionUntil = world.time() + ACTION_GRACE_S
+    else if (!force && actionFn && world.time() < actionUntil && !busy()) return
+    actionFn = fn
+    if (text !== actionText) {
+      actionText = text
+      const tap = text ? () => { interact() } : undefined
+      if (ui.action) ui.action(text, tap); else world.action(text, tap)
+    }
+  }
+  let interacting = false
+  const busy = (): boolean => interacting || ui.busy() || dialogue.holding()
+  function runInteraction(f: () => Promise<void> | void): void {
+    interacting = true
+    setAction(null, null, true)
+    Promise.resolve().then(f).catch(e => console.warn('gtb: interaction', e)).finally(() => { interacting = false })
+  }
+  let lastBike: { id: string; until: number } | null = null
+  const chatted = new Map<string, number>()
+  /** shownMissions() refreshed with the throttled upkeep (it filters every mission; findAction runs every frame) */
+  let shownList: MissionDef[] = [], shownT = -Infinity
+  const shownCached = (): MissionDef[] => {
+    const t = world.time()
+    if (t - shownT >= BLIP_EVERY_S || t < shownT) { shownT = t; shownList = shownMissions() }
+    return shownList
+  }
+  function findAction(me: XZ): void {
+    if (busy() || world.paused()) { setAction(null, null); return }
+    // a mission's target bike first, then mission starts, NPCs, garage, shops, paint, any parked bike
+    let bike = bikes.nearest(me, STEAL_RADIUS)
+    if (bike) lastBike = { id: bike.id, until: world.time() + STEAL_GRACE_S }
+    else if (lastBike && world.time() < lastBike.until) {
+      const b = bikes.nearest(me, STEAL_GRACE_M)
+      if (b && b.id === lastBike.id) bike = b
+    }
+    if (bike && leftBike && bike.id === leftBike.id) {
+      if (world.time() < leftBike.until || dist(me, leftBike.at) < LEFT_BIKE_M) bike = null
+      else leftBike = null
+    }
+    if (bike?.target) return setAction(`L — Steal ${theName(bike.bike.name)}${bike.bike.heat ? ` (${'★'.repeat(bike.bike.heat)})` : ''}`, () => steal(bike.id))
+    if (!running) {
+      // a shop whose keeper stands at it (Gérard's garage, Docteur Dopage): one action — a chat on the first visit
+      // in a while, then the menu (the NPC used to pre-empt the shop whenever the rider had stopped)
+      const shops: [string, string, () => Promise<void>][] = [
+        ['gerardShop', "L — Gérard's garage", garage], ['bellNation', 'L — Shop at Bell-Nation', () => shop('bell')], ['docAlley', 'L — Docteur Dopage', () => shop('doc')],
+      ]
+      let shopHit: { label: string; run: () => Promise<void> } | null = null
+      for (const [place, label, open] of shops) {
+        if (!PLACES[place] || dist(me, resolve(place)) > SHOP_RADIUS) continue
+        const keeper = Object.values(npcs).find(n => n.home === place && npcMarkers.has(n.id))
+        const chat = keeper && world.time() - (chatted.get(keeper.id) ?? -Infinity) > SHOP_CHAT_S
+        shopHit = { label, run: async () => { if (chat && keeper) { chatted.set(keeper.id, world.time()); await talkTo(keeper) } await open() } }
+        break
+      }
+      for (const m of shownCached()) {
+        if (dist(me, resolve(m.at)) > START_RADIUS) continue
+        if (!shopHit) return setAction(`L — Start: ${chapterTitle(m)}`, () => { void startMission(m) })
+        // a mission starting at a shop (story 2 at Gérard's): L asks which
+        const sh = shopHit
+        return setAction(`L — Start: ${chapterTitle(m)} · ${sh.label.replace(/^L — /, '')}`, () => runInteraction(async () => {
+          const i = await holdMenu(chapterTitle(m), [{ label: `Start: ${chapterTitle(m)}`, detail: m.blurb }, { label: sh.label.replace(/^L — /, '') }])
+          if (i === 0) void startMission(m); else if (i === 1) await sh.run()
+        }))
+      }
+      if (shopHit) { const sh = shopHit; return setAction(sh.label, () => runInteraction(sh.run)) }
+      if (world.speed() < NPC_MAX_SPEED) {
+        for (const n of Object.values(npcs)) {
+          if (npcMarkers.has(n.id) && dist(me, resolve(n.home)) <= NPC_RADIUS) return setAction(`L — Talk to ${n.name}`, () => runInteraction(() => { chatted.set(n.id, world.time()); return talkTo(n) }))
+        }
+      }
+    }
+    if (wanted.stars > 0) {
+      for (const k of paintShops) if (dist(me, resolve(k)) <= PAINT_RADIUS) return setAction(`L — Respray (€${RESPRAY_PRICE}): lose the heat`, respray)
+    }
+    const est = running ? null : estate.action(me)
+    if (est) return setAction(est.text, () => runInteraction(est.run))
+    const amb = running ? null : ambient.action()
+    if (amb) return setAction(amb.text, () => runInteraction(amb.run))
+    if (bike) return setAction(`L — Steal ${bike.bike.name}${bike.bike.heat ? ` (${'★'.repeat(bike.bike.heat)})` : ''}`, () => steal(bike.id))
+    setAction(null, null)
+  }
+  function interact(): boolean {
+    if (!actionFn || busy()) return false
+    const f = actionFn
+    f()
+    return true
+  }
+
+  // ---------------------------------------------------------------- blips
+  function blips(shown: MissionDef[]): Blip[] {
+    const out: Blip[] = []
+    if (running) out.push(...running.blips.values())
+    else {
+      for (const m of shown) out.push({ id: `start:${m.id}`, at: resolve(m.at), colour: giverColour(m), glyph: giverGlyph(m), big: m.kind === 'story' })
+      for (const n of Object.values(npcs)) if (!npcAway(n.id)) out.push({ id: `npc:${n.id}`, at: resolve(n.home), colour: n.colour, glyph: n.emoji })
+    }
+    for (const k of paintShops) out.push({ id: `paint:${k}`, at: resolve(k), colour: '#ff7ad0', glyph: '🎨' })
+    if (PLACES.gerardShop) out.push({ id: 'garage', at: resolve('gerardShop'), colour: '#ffd23a', glyph: '🔧' })
+    if (PLACES.bellNation) out.push({ id: 'bell', at: resolve('bellNation'), colour: '#4ad0ff', glyph: '🔔' })
+    if (PLACES.docAlley) out.push({ id: 'doc', at: resolve('docAlley'), colour: '#5adf6a', glyph: '💊' })
+    if (!running) out.push(...estate.blips())
+    if (cheatFlags.croissantRadar) for (const c of content.croissants) if (!state.collected.includes(c.id)) out.push({ id: `c:${c.id}`, at: cXZ(c), colour: '#ffd23a', glyph: '🥐' })
+    return out
+  }
+
+  // ---------------------------------------------------------------- tick
+  const trail: XZ[] = []
+  let lastTravelled = world.travelled()
+  let nextAch = 0
+  let blipT = -Infinity, saveT = world.time(), nextText = world.time() + TEXT_MIN_S + rand() * (TEXT_MAX_S - TEXT_MIN_S)
+  let welcomed = !deps.fresh, guided = !!deps.fresh
+  let startHoldT = 0, startHeldFor: string | null = null
+  let siren = false
+  let completionNow = completion()
+
+  function welcome(): void {
+    welcomed = true
+    // a new game begins where story 1 does (the city's origin can be kilometres away from it)
+    if (PLACES.start && !state.done.length) world.teleport(resolve('start'))
+    // held at the start beacon through the welcome (couch mode would otherwise roll the rider away from it)
+    world.hold(true)
+    void (async () => {
+      try {
+        await splash('title', 'GRAND THEFT BICYCLE', 'PARIS')
+        await dialogue.radio('jm', 'Paris. Seven years in a Belgian gravel commune and it still smells of butter and diesel. Uncle Gérard says he has "a little job". C\'est la vie.').catch(() => {})
+      } finally { world.hold(false) }   // holds are counted: a mission's own holds stay
+      pointToNextStory(true)
+    })()
+  }
+
+  let titleState = 0   // 0 not shown, 1 showing, 2 done
+  function tick(dt: number): void {
+    if (titleState < 2) {
+      if (titleState === 0) { titleState = 1; const has = !!deps.storage?.getItem(SAVE_KEY) || !deps.fresh; void showTitle({ world, hasSave: has }).catch(e => console.warn('gtb: title', e)).finally(() => { titleState = 2 }) }
+      return
+    }
+    if (!welcomed) welcome()
+    else if (!guided) {   // a loaded save: GPS to the next story mission too, and "Previously on…"
+      guided = true
+      if (!running) setLead(roamLead())   // a save that was roaming as Zoé
+      if (!running) pointToNextStory(true)
+      const recap = recapLines(state.done)
+      if (recap.length) void wide(async () => { for (const l of recap) await dialogue.radio('narrator', l).catch(() => {}) })
+    }
+    const t = world.time(), me = world.pos()
+
+    // stats, trail
+    const tr = world.travelled()
+    if (tr > lastTravelled) state.stats.metres += tr - lastTravelled
+    lastTravelled = tr
+    const last = trail[trail.length - 1]
+    if (!last || dist(last, me) >= TRAIL_STEP_M) { trail.push({ x: me.x, z: me.z }); if (trail.length > TRAIL_MAX) trail.shift() }
+
+    // systems
+    // the Brigade waits politely while a blocking line or a menu holds the rider (no tickets mid-conversation)
+    wanted.tick(dialogue.holding() || (ui.busy() && !ui.phoneOpen()) ? 0 : dt)
+    bikes.tick(dt)
+    markers.tick(dt)
+    if (partner && !dialogue.holding() && t >= partner.until) dropPartner()
+    state.stars = wanted.stars
+    if (state.stars > state.stats.maxStars) state.stats.maxStars = state.stars
+    const sir = state.stars > 0
+    if (sir !== siren) { siren = sir; audio.siren?.(sir) }
+
+    // boosts
+    if (boosts.length && boosts.some(b => b.until <= t)) { boosts = boosts.filter(b => b.until > t); applySpeed() }
+
+    // the mission's polls
+    running?.tick(dt)
+    ambient.tick(dt, !!running || state.stars > 0)
+
+    // throttled world upkeep
+    if (t - blipT >= BLIP_EVERY_S || t < blipT) {
+      blipT = t
+      const shown = running ? [] : shownCached()
+      completionNow = completion()
+      if (!running) refreshStarts(shown)
+      refreshNpcs()
+      tickCroissants(me, false)
+      world.setBlips(blips(shown))
+    }
+    if (croissantMarkers.size) tickCroissants(me, true)
+    if (freeWaypoint && !running && dist(me, freeWaypoint) <= WAYPOINT_ARRIVE_M) setFreeWaypoint(null)
+    // couch riders can't stop: pause them a moment inside the next story beacon so the L pill can be pressed
+    const ns = running ? undefined : nextStory()
+    const nsd = ns ? dist(me, resolve(ns.at)) : Infinity
+    if (ns && nsd <= START_RADIUS && startHeldFor !== ns.id && !startHoldT) { startHeldFor = ns.id; startHoldT = t + START_HOLD_S; world.hold(true) }
+    if (startHoldT && (t >= startHoldT || running)) { startHoldT = 0; world.hold(false) }
+    if (startHeldFor && nsd > START_RADIUS * 3) startHeldFor = null
+
+    findAction(me)
+
+    // radio, random texts, autosave
+    if (station >= 0 && t >= nextRadio) radioLine()
+    if (t >= nextAch) { nextAch = t + 2; for (const id of checkAchievements(state)) { const a = ACHIEVEMENTS.find(x => x.id === id)!; ui.toast(`🏆 ACHIEVEMENT UNLOCKED — ${a.name}: ${a.blurb}`, 5000); audio.coin?.() } }
+    if (t >= nextText) {
+      nextText = t + TEXT_MIN_S + rand() * (TEXT_MAX_S - TEXT_MIN_S)
+      const who = pick(Object.values(npcs).filter(n => met(n.id) && n.texts.length && n.id !== lead))
+      if (who && !running) {
+        // Zoé's texts tell the romance in order (npcs.ts writes them as a sequence); everyone else's are random
+        if (who.id === 'zoe') {
+          const i = Number(state.flags.zoe_text_i ?? 0)
+          if (i < who.texts.length) { text(who.id, who.texts[i]); state.flags.zoe_text_i = i + 1 }
+        } else text(who.id, pick(who.texts)!)
+      }
+    }
+    if (t - saveT >= AUTOSAVE_S) { saveT = t; save() }
+    body.tick(dt)
+    estate.tick(dt)
+    if (!running) estate.tickEggs(me)
+
+    tickScore()
+    ui.hud({
+      money: state.money, stars: state.stars, respect: state.respect,
+      objective: running ? running.objective : nextObjective, police: copReadout(), timer: running?.timer ?? null, counter: running?.counter ?? null,
+      completion: completionNow, radio: radioText, lead,
+    } as Parameters<GtbUi['hud']>[0])
+  }
+
+  /** "🚓 42 m ⬅️": the nearest officer while wanted (they ride behind the forward camera) */
+  function copReadout(): string | null {
+    if (wanted.stars <= 0) return null
+    const cops = (wanted as WantedSystem & { cops?(): { at: XZ }[] }).cops?.() ?? []
+    const me = world.pos()
+    let best: XZ | null = null, bd = Infinity
+    for (const c of cops) { const d = dist(c.at, me); if (d < bd) { bd = d; best = c.at } }
+    if (!best) return null
+    const h = world.heading()
+    const dx = best.x - me.x, dz = best.z - me.z
+    const fwd = dx * Math.sin(h) + dz * Math.cos(h), right = dx * Math.cos(h) - dz * Math.sin(h)
+    const rel = Math.abs(Math.atan2(right, fwd)) * 180 / Math.PI
+    const arrow = rel >= COP_BACK_DEG ? '⬇️' : rel <= COP_AHEAD_DEG ? '⬆️' : right > 0 ? '➡️' : '⬅️'
+    return `🚓 ${Math.round(bd)} m ${arrow}`
+  }
+
+  function key(e: KeyboardEvent): boolean {
+    if (overlayKey(e, titleState < 2 || ui.busy())) return true
+    if (ui.key?.(e)) return true
+    switch (e.code) {
+      case 'Tab':
+        if (e.repeat) return true
+        if (ui.phoneOpen()) ui.closePhone(); else if (!ui.busy()) openPhone()
+        return true
+      case 'Backquote':
+        if (e.repeat) return true
+        if (ui.phoneOpen()) ui.closePhone(); else if (!ui.busy()) openPhone('cheats')
+        return true
+      case 'KeyL':
+        if (e.repeat) return !!actionFn
+        return interact()
+      case 'KeyK': { // the bell (if you own one) — Lenteur counts these
+        if (e.repeat) return true
+        const bell = state.items.find((i) => /bell|horn/.test(i))
+        if (!bell) { ui.toast('🔕 No bell. Lenteur would call this anarchy. Bell-Nation, Rue de Rivoli.'); return true }
+        if (/horn/.test(bell) && !state.items.some((i) => /bell/.test(i))) audio.horn?.(); else audio.bell?.()
+        state.stats.bellsRung++
+        return true
+      }
+      case 'Comma': cycleRadio(-1); return true
+      case 'Period': cycleRadio(1); return true
+    }
+    return false
+  }
+
+  setBike(state.bike)
+  audio.radio?.(content.radio[station]?.id ?? null)
+
+  const rt: GtbRuntimeDebug = {
+    tick, key, state, interact,
+    start(id: string) {
+      const m = missions.find(x => x.id === id)
+      if (!m) { console.warn('gtb: no mission', id); return Promise.resolve() }
+      return startMission(m)
+    },
+    replay(id: string) {
+      const m = missions.find(x => x.id === id)
+      return m ? startMission(m, true) : Promise.resolve()
+    },
+    running: () => running?.def.id ?? null,
+    pass() { forcePass?.() },
+    fail(reason = 'Debug fail.') { running?.abort(reason) },
+    actionText: () => actionText,
+    switchLead: (to) => switchLead(to),
+    lead: () => lead,
+  }
+  if (typeof window !== 'undefined') {
+    // test probes: the GPS target any mission step set last, and a teleport to any x/z
+    let lastWp: { p: XZ; label?: string } | null = null
+    const setWp = world.setWaypoint.bind(world)
+    world.setWaypoint = (p, label) => { lastWp = p ? { p, label } : null; setWp(p, label) }
+    ;(window as unknown as { __gtb: unknown }).__gtb = {
+      target: () => lastWp, tpXZ: (x: number, z: number) => world.teleport({ x, z }),
+      ui: () => (document.getElementById('gtb-ui')?.innerText ?? '').replace(/\s+/g, ' '),
+      state, start: rt.start, pass: rt.pass, fail: rt.fail, running: rt.running,
+      setWanted: (n: number) => wanted.set(n), give: (n: number) => addMoney(n), exhaust: () => body.exhaust(),
+      tp: (id: string) => world.teleport(resolve(id)), completion, cheatFlags,
+      bikes: () => (bikes as { list?(): unknown }).list?.(), cops: () => (wanted as { cops?(): unknown }).cops?.(),
+      action: () => actionText, switchLead: rt.switchLead, lead: rt.lead, key: (code: string) => key(new KeyboardEvent('keydown', { code })),
+      roadblocks: () => (wanted as { roadblocks?(): unknown }).roadblocks?.(), ambient: { start: (k: never) => ambient.start(k), current: () => ambient.current(), cancel: () => ambient.cancel() },
+    }
+  }
+  return rt
+}
