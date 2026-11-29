@@ -3571,7 +3571,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
        * stalled for STALL_LIMIT seconds asking to go (pedalling, or reversing), the standing vehicles round them let them
        * through, at a creep (below).
        */
-      const asking = (given.power ?? 0) > 10 || (controls.measured().power ?? 0) < 0 // (given: the GTB test cruise's watts count)
+      const asking = (controls.measured().power ?? 0) > 10 || (gtbCruise !== null && (given.power ?? 0) > 10) || (controls.measured().power ?? 0) < 0 // (GTB test cruise's watts count too)
       // (stalled = not a metre further along, forward or back. SIDEWAYS does not count: standing, the navigator's
       // sidestep edges the rider across the lane looking for a way round, and when that drift reset this clock the
       // valve never opened — the hands-off soak stood 9.6 s face to face with a car in the box, 2026-10-03)

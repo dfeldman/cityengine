@@ -16,9 +16,9 @@ const K = {
   fixieFloor: 3, fixieStrikes: 4, fixieArm: 6,
   slowMps: 3.2, slowStopGrace: 5, slowMaxFactor: 2.4, slowArm: 1.5,
   camMps: 9.5, camRadius: 20, camRearm: 70, camPasses: 3, camSeconds: 300,
-  smellRadius: 7, smellPerWalker: 6, smellDecay: 6, smellMax: 100,
+  smellRadius: 4.5, smellPerWalker: 4, smellDecay: 10, smellMax: 100, // ride-bot 2026-11-29: 7 m / 6 per s failed in 54 s on the GPS route (9 pavement walkers inside 7 m of the carriageway)
   dodgeMetres: 700, dodgeNear: 2.5, dodgeSeenR: 22, dodgeCarsSeen: 6, dodgeSeconds: 420,
-  chaseStars: 2, chaseMinStars: 2, chaseSeconds: 60, chaseSetR: 550,
+  chaseStars: 2, chaseMinStars: 2, chaseSeconds: 40, chaseSetR: 550, // ride-bot 2026-11-29: 60 s failed both ways (8 m/s lost the cops at 38 s; 4.5 m/s busted at 47 s)
   haggleStart: 320, haggleBudget: 250, haggleRounds: 6, hagglePatience: 3,
   hintDelay: 20, hintBonus: 30, clueRadius: 45,
   stepMetres: 1500, stepSeconds: 300,
@@ -27,7 +27,7 @@ const K = {
   beatCues: 6, beatGap: 8, beatFast: 7.5, beatSlow: 5, beatNeed: 2.5, beatPass: 4, beatPay: 30,
   seekSquares: 5, seekRadius: 480, seekHit: 35, seekSeconds: 360,
   escortMps: 4, escortNear: 35, escortCeiling: 6.5, escortPatience: 25, escortStep: 4,
-  escortAhead: 10, // path points (2 m apart) ahead of Odette that still count as 'beside her'
+  escortAhead: 20, // path points (2 m apart) ahead of Odette that still count as 'beside her' (ride-bot 2026-11-29: 10 lost her when riding 0.2 m/s faster than her)
   breakfastTip: 150, breakfastCoolPerSec: 0.45, // °C a second, from 75
   mixDelay: 14,
 }

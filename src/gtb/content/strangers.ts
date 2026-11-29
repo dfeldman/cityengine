@@ -20,11 +20,11 @@ const K = {
   // Margaux
   takeFloor: 2.5, takeGrace: 2.5, takeCuts: 3, takeArm: 3.5,
   skidFast: 7.5, skidWithin: 2.5, skidRadius: 60, skidCone: 60, skidTries: 6, skidSeconds: 240, skidTryBonus: 20,
-  fanR: 25, fanAllow: 1, fanSeconds: 60, fanTimeout: 300, // Paris crowds are dense (crowd.density 2): 40 m from everyone is near-impossible off the quays
+  fanR: 15, fanAllow: 2, fanSeconds: 45, fanTimeout: 300, // Paris crowds are dense (crowd.density 2): 40 m from everyone is near-impossible off the quays; ride-bot 2026-11-29 at 25 m / 1 allowed: median 10 walkers inside 25 m round Les Halles, 23/60 s clear in 300 s
   // Fantôme
   ghostMps: 7, ghostMin: 5, ghostMax: 25, ghostPatience: 25, ghostSlow: 0.3, ghostWindow: 40, pacerGrace: 4,
   alpeMps: 3.8, alpeSlack: 1.5, alpeExtra: 40, alpeBeat: 60,
-  sprintMps: 11, sprintMetres: 200, sprintLane: 70, sprintSeconds: 360,
+  sprintMps: 9.5, sprintMetres: 200, sprintLane: 70, sprintSeconds: 360, // ride-bot 2026-11-29: 11 was out of reach — the Champs is cobbled (SURFACE_TOP 0.6) and 700 W held 10.8 there
   // Rayon
   evidenceNeed: 4, evidenceExtra: 60, depoNeed: 3, serveStars: 2, serveExtra: 120,
   // Abbé
@@ -333,7 +333,7 @@ const margaux3: MissionDef = {
   reward: { money: 300, respect: 6 }, passText: 'Margaux\'s new post: "Sometimes the most authentic thing is to disappear." It\'s sponsored by a VPN.',
   async run(ctx) {
     await ctx.say('stranger', 'MARGAUX (from behind a pillar, in a disguise that is just bigger sunglasses): Babe. Small thing. I accidentally tagged your location. Live. To 2.4 million people.')
-    await ctx.say('stranger', `MARGAUX: They think you\'re my boyfriend. They\'re coming for selfies. Every person on the street is a potential fan now. Get ${K.fanR} metres from all of them (one straggler is fine) — and stay clear for ${K.fanSeconds} seconds total. Then they lose interest. They have no attention span. That\'s my whole business model.`)
+    await ctx.say('stranger', `MARGAUX: They think you\'re my boyfriend. They\'re coming for selfies. Every person on the street is a potential fan now. Get ${K.fanR} metres from all of them (a couple of stragglers is fine) — and stay clear for ${K.fanSeconds} seconds total. Then they lose interest. They have no attention span. That\'s my whole business model.`)
     const c = await ctx.choose('jm', 'Somewhere, a group of teenagers screams your name. Your wrong name. "THIBAULT!"', ['I am not your boyfriend.', 'How do I lose them?'])
     await ctx.say('stranger', c === 0 ? 'MARGAUX: Nobody\'s anybody\'s boyfriend online. Ride!' : 'MARGAUX: Empty streets. Quays. Courtyards. Anywhere a brand would never go. Ride!')
     if (c === 0) ctx.text('zoe', 'why is a girl with 2 million followers calling you her bf. i don\'t care. just asking. i don\'t care')
