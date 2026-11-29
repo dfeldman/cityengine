@@ -3231,6 +3231,9 @@ export async function game(canvas: HTMLCanvasElement, opts: {
       note: (t) => hud.note(t),
       action: (t, tap) => hud.action(t, tap),
       paused: () => controls.paused() || minimap.isLarge,
+      energy: () => energy?.level ?? null,
+      refillEnergy: () => { if (energy) { energy.level = 1; energy.bonked = false } },
+      riderY: () => lastY,
     })
     ;(window as unknown as Record<string, unknown>).__gtbWorld = world
     gtbRuntime = await startGtb(world)

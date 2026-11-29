@@ -16,6 +16,32 @@ const RANDOM_TRIES = 40
 const CELL = 50
 /** routePath's default spacing (metres) */
 const PATH_STEP = 5
+/** airborne(): the drop is judged over this window (s)… */
+const AIR_WINDOW_S = 0.5
+/** …at least this fast (world m/s)… */
+const AIR_MIN_SPEED = 5
+/** …falling at least this much per metre ridden (a 30% slope: stairs, ramps, kerb steps; Paris streets top out near 15%)… */
+const AIR_GRADE = 0.3
+/** …and at least this far (m); more than AIR_MAX_DROP or a horizontal hop past AIR_MAX_HOP is a teleport or a lift */
+const AIR_MIN_DROP = 0.4, AIR_MAX_DROP = 15, AIR_MAX_HOP = 30
+
+/**
+ * Extras beyond the GtbWorld contract (api.ts), on the object createWorld returns: the core feature-detects them
+ * (`(world as GtbWorld & Partial<GtbWorldExtras>).energy?.()`), so fakes and tests can leave them out.
+ */
+export interface GtbWorldExtras {
+  /** couch mode's energy bar, 0 empty … 1 full; null without one (trainer, ?dev=1) */
+  energy(): number | null
+  /** fill the bar and lift the bonk (no-op without one) */
+  refillEnergy(): void
+  /** the rider's ground height as drawn (bridges and decks counted) */
+  riderY(): number
+  /**
+   * True while the rider is dropping steeply at speed. The game has no jumps, so this is the nearest thing: stairs,
+   * ramps and kerb steps taken fast. Sampled when called — call it every frame.
+   */
+  airborne(): boolean
+}
 
 export interface WorldDeps {
   scene: Scene
@@ -49,11 +75,14 @@ export interface WorldDeps {
   note(text: string): void
   action(text: string | null, tap?: () => void): void
   paused(): boolean
+  energy(): number | null
+  refillEnergy(): void
+  riderY(): number
 }
 
 type OnGraph = { edgeId: number; s: number; at: XZ; d: number }
 
-export function createWorld(d: WorldDeps): GtbWorld {
+export function createWorld(d: WorldDeps): GtbWorld & GtbWorldExtras {
   const g = d.rides
   /*
    * A grid of the graph's segments, so snapping is a few cells' work rather than a scan of every edge (60k in
@@ -159,6 +188,20 @@ export function createWorld(d: WorldDeps): GtbWorld {
     return street || 'somewhere'
   }
 
+  // airborne(): a short history of where the rider was and how high
+  let hist: { t: number; x: number; z: number; y: number }[] = []
+  const airborne = (): boolean => {
+    const t = d.time(), p = d.pos(), y = d.riderY()
+    const last = hist[hist.length - 1]
+    if (last && (t < last.t || Math.hypot(p.x - last.x, p.z - last.z) > AIR_MAX_HOP)) hist = []
+    if (!last || t > last.t) hist.push({ t, x: p.x, z: p.z, y })
+    while (hist.length > 2 && t - hist[1].t >= AIR_WINDOW_S) hist.shift()
+    const a = hist[0]
+    if (!a || d.speed() < AIR_MIN_SPEED) return false
+    const drop = a.y - y, run = Math.hypot(p.x - a.x, p.z - a.z)
+    return drop >= AIR_MIN_DROP && drop <= AIR_MAX_DROP && run > 0.5 && drop / run >= AIR_GRADE
+  }
+
   return {
     scene: d.scene,
     pos: () => d.pos(),
@@ -216,5 +259,9 @@ export function createWorld(d: WorldDeps): GtbWorld {
     note: (text) => d.note(text),
     action: (text, tap) => d.action(text, tap),
     paused: () => d.paused(),
+    energy: () => d.energy(),
+    refillEnergy: () => d.refillEnergy(),
+    riderY: () => d.riderY(),
+    airborne,
   }
 }
