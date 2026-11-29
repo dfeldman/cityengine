@@ -3234,7 +3234,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
     })
     ;(window as unknown as Record<string, unknown>).__gtbWorld = world
     gtbRuntime = await startGtb(world)
-    ;(window as unknown as Record<string, unknown>).__gtb = gtbRuntime
+    ;(window as unknown as Record<string, unknown>).__gtbRuntime = gtbRuntime
     // capture phase on window: GTB's keys win over every game handler
     addEventListener('keydown', (e) => {
       if (!gtbRuntime) return
