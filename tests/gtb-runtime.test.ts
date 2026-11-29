@@ -60,7 +60,7 @@ describe('GTB runtime', () => {
   it('fails a timed goTo when the time runs out, and keeps it available', async () => {
     const f = fakes([mission('timed', ctx => ctx.goTo({ x: 100, z: 0 }, { timeLimit: 10 }))])
     const done = f.rt.start('timed')
-    await f.step(25)
+    await f.step(40)   // 10 s × TIME_SLACK
     await done
     expect(f.state.done).not.toContain('timed')
     expect(f.state.stats.missionsFailed).toBe(1)

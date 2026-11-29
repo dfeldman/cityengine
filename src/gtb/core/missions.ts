@@ -7,6 +7,9 @@ import type { Blip, BikeTheft, GtbState, GtbUi, GtbWorld, MarkerHandle, Markers,
 import type { Dialogue } from './dialogue.ts'
 
 // tunables
+/** time limits ×TIME_SLACK (except waitFor); race rivals and follow targets slowed — real riders progress 3–5 m/s along routes */
+export const TIME_SLACK = 1.5, RIVAL_SCALE = 0.62, FOLLOW_SCALE = 0.8
+
 export const GOTO_RADIUS = 8
 export const CHECKPOINT_RADIUS = 10
 export const COLLECT_RADIUS = 4
@@ -177,7 +180,9 @@ export function createScope(def: MissionDef, h: MissionHost): MissionScope {
   }
 
   /** a time limit from now: the timer HUD while running; throws MissionFailed(msg) when it runs out */
-  function limit(seconds: number | undefined, msg = 'Too slow!'): { check(): void; left(): number; over(): boolean } {
+  function limit(seconds: number | undefined, msg = 'Too slow!', slack = true): { check(): void; left(): number; over(): boolean } {
+    // content writers timed missions at ~6.5–8 m/s; real progress through Paris (lights, junctions, traffic) is 3–5 m/s
+    if (seconds !== undefined && slack) seconds *= TIME_SLACK
     const t0 = world.time()
     const left = (): number => seconds === undefined ? Infinity : seconds - (world.time() - t0)
     return {
@@ -236,7 +241,7 @@ export function createScope(def: MissionDef, h: MissionHost): MissionScope {
           route.push(...seg)
           prev = q
         }
-        rivalTime = len / Math.max(0.1, opts.rival.mps)
+        rivalTime = len / Math.max(0.1, opts.rival.mps * RIVAL_SCALE)
         ghostPath = route.length > 1 ? route : null
         if (ghostPath) ghost = handle(markers.rider(ghostPath[0], '#ff4a3a'))
       }
@@ -254,7 +259,7 @@ export function createScope(def: MissionDef, h: MissionHost): MissionScope {
               const el = world.time() - t0
               const rv = opts.rival ? ` · ${opts.rival.name} ${fmtTime(rivalTime)}` : ''
               scope.counter = `${i}/${pts.length}${rv} · ${fmtTime(el)}`
-              if (ghost && ghostPath) { const a = along(ghostPath, el * opts.rival!.mps); ghost.move(a.p, a.heading) }
+              if (ghost && ghostPath) { const a = along(ghostPath, el * opts.rival!.mps * RIVAL_SCALE); ghost.move(a.p, a.heading) }
               return dist(world.pos(), pts[i]) <= CHECKPOINT_RADIUS ? true : undefined
             })
           } finally { cur.drop(); cb(); nxt?.drop(); nb?.() }
@@ -308,7 +313,7 @@ export function createScope(def: MissionDef, h: MissionHost): MissionScope {
       try {
         await poll(() => {
           const el = world.time() - t0
-          const a = along(path, el * opts.mps)
+          const a = along(path, el * opts.mps * FOLLOW_SCALE)
           m.move(a.p, a.heading)
           fb.at = a.p
           if (!wpAt || el - lastWp > FOLLOW_WP_S || dist(wpAt, a.p) > FOLLOW_WP_M) { lastWp = el; wpAt = { x: a.p.x, z: a.p.z }; world.setWaypoint(a.p, opts.label) }
@@ -388,7 +393,7 @@ export function createScope(def: MissionDef, h: MissionHost): MissionScope {
     },
 
     async waitFor(pred, opts = {}) {
-      const lim = limit(opts.timeLimit, opts.failText ?? 'Too slow!')
+      const lim = limit(opts.timeLimit, opts.failText ?? 'Too slow!', false)   // waitFor: the time IS the rule (custom mechanics)
       try { await poll(() => { if (pred()) return true; lim.check(); return undefined }) } finally { if (opts.timeLimit !== undefined) scope.timer = null }
     },
 
