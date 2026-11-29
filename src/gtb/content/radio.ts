@@ -16,7 +16,7 @@ export const RADIO: RadioStation[] = [
       "Horoscope for Taurus: you will find a croissant. It will not be yours. Eat it anyway.",
       "Caller on line two says the cyclist ignored a red light. Caller, it was a pink light. Moving on.",
       "Radio Baguette: we play the hits, we skip the Mondays, we cannot skip the Mondays.",
-      "Reports tonight of the courier duo again: she was faster, he was smoother, neither would admit to enjoying it. The Prefecture is monitoring the smugness.",
+      "Reports tonight of a courier and a disgraced ex-pro arguing at every red light in the Marais: she was faster, he was smoother, neither would admit to enjoying it. The Prefecture is monitoring the smugness.",
       "Ad: Benali Cycles, Belleville. Bikes mended while you wait, advice given whether you wait or not. 'Now with fewer scooters on the pavement outside,' says the owner, optimistically.",
       "Ad: Bell-Nation. A bell for every mood. Ding, for hello. Dong, for go away. The Bell of Approval 3000, for tourists.",
       "A listener writes in: 'Why does every song sound like it is sighing?' Because it is France, madame.",
