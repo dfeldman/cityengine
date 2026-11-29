@@ -609,7 +609,13 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
     actionText: () => actionText,
   }
   if (typeof window !== 'undefined') {
-    (window as unknown as { __gtb: unknown }).__gtb = {
+    // test probes: the GPS target any mission step set last, and a teleport to any x/z
+    let lastWp: { p: XZ; label?: string } | null = null
+    const setWp = world.setWaypoint.bind(world)
+    world.setWaypoint = (p, label) => { lastWp = p ? { p, label } : null; setWp(p, label) }
+    ;(window as unknown as { __gtb: unknown }).__gtb = {
+      target: () => lastWp, tpXZ: (x: number, z: number) => world.teleport({ x, z }),
+      ui: () => (document.getElementById('gtb-ui')?.innerText ?? '').replace(/\s+/g, ' '),
       state, start: rt.start, pass: rt.pass, fail: rt.fail, running: rt.running,
       setWanted: (n: number) => wanted.set(n), give: (n: number) => addMoney(n),
       tp: (id: string) => world.teleport(resolve(id)), completion, cheatFlags,
