@@ -10,6 +10,8 @@ import type {
 } from '../api.ts'
 import type { GtbRuntime } from '../index.ts'
 import { PLACES } from '../content/places.ts'
+import { ACHIEVEMENTS, checkAchievements } from '../content/achievements.ts'
+import { newsLines } from '../content/news.ts'
 import { createDialogue } from './dialogue.ts'
 import { createAmbient } from './ambient.ts'
 import { createScope, type MissionScope } from './missions.ts'
@@ -390,7 +392,8 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
   let nextRadio = 0
   function radioLine(): void {
     const s = content.radio[station]
-    radioText = s ? `📻 ${s.name} — ${pick(s.lines) ?? s.genre}` : null
+    const news = s && rand() < 0.25 ? pick(newsLines(state)) : undefined
+    radioText = s ? (news ? `📻 🗞 FLASH INFO — ${news.replace(/^Flash Info:\s*/, '')}` : `📻 ${s.name} — ${pick(s.lines) ?? s.genre}`) : null
     nextRadio = world.time() + RADIO_LINE_S
   }
   function cycleRadio(d: number): void {
@@ -443,11 +446,12 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
   /** the phone's stats button: available missions (pick one to set the GPS), or the stats screen */
   async function missionList(): Promise<void> {
     const list = running ? [] : shownMissions()
-    const items: MenuItem[] = [{ label: '📊 Stats', detail: `${completion()}% complete` },
+    const items: MenuItem[] = [{ label: '📊 Stats', detail: `${completion()}% complete` }, { label: '🏆 Achievements', detail: `${ACHIEVEMENTS.filter(a => state.flags[`ach_${a.id}`]).length}/${ACHIEVEMENTS.length}` },
       ...list.map(m => ({ label: m.title, detail: `${m.giver === 'stranger' ? 'A stranger' : (npcs[m.giver]?.name ?? m.giver)} — ${m.blurb}  (€${m.reward.money})` }))]
     const i = await holdMenu('Missions', items, running ? 'Finish the current mission first.' : 'Pick one to set the GPS.')
     if (i === 0) void ui.stats('Stats', statsRows())
-    else if (i > 0) { setFreeWaypoint(resolve(list[i - 1].at), list[i - 1].title); ui.toast(`🎯 ${list[i - 1].title}`) }
+    else if (i === 1) void ui.stats('Achievements', ACHIEVEMENTS.map(a => [`${state.flags[`ach_${a.id}`] ? '✓' : '✗'} ${a.name}`, a.blurb] as [string, string]))
+    else if (i > 1) { setFreeWaypoint(resolve(list[i - 2].at), list[i - 2].title); ui.toast(`🎯 ${list[i - 2].title}`) }
   }
   function openPhone(): void {
     const contacts: PhoneContact[] = Object.values(npcs).filter(n => met(n.id)).map(n => ({ id: n.id, name: n.name, emoji: n.emoji, colour: n.colour }))
@@ -533,6 +537,7 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
   // ---------------------------------------------------------------- tick
   const trail: XZ[] = []
   let lastTravelled = world.travelled()
+  let nextAch = 0
   let blipT = -Infinity, saveT = world.time(), nextText = world.time() + TEXT_MIN_S + rand() * (TEXT_MAX_S - TEXT_MIN_S)
   let welcomed = !deps.fresh
   let siren = false
@@ -541,9 +546,13 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
     welcomed = true
     // a new game begins where story 1 does (the city's origin can be kilometres away from it)
     if (PLACES.start && !state.done.length) world.teleport(resolve('start'))
+    // held at the start beacon through the welcome (couch mode would otherwise roll the rider away from it)
+    world.hold(true)
     void (async () => {
-      await splash('title', 'GRAND THEFT BICYCLE', 'PARIS')
-      await dialogue.radio('jm', 'Paris. Seven years in a Belgian gravel commune and it still smells of butter and diesel. Uncle Gérard says he has "a little job". C\'est la vie.').catch(() => {})
+      try {
+        await splash('title', 'GRAND THEFT BICYCLE', 'PARIS')
+        await dialogue.radio('jm', 'Paris. Seven years in a Belgian gravel commune and it still smells of butter and diesel. Uncle Gérard says he has "a little job". C\'est la vie.').catch(() => {})
+      } finally { if (!running) world.hold(false) }
       pointToNextStory(true)
     })()
   }
@@ -596,6 +605,7 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
 
     // radio, random texts, autosave
     if (station >= 0 && t >= nextRadio) radioLine()
+    if (t >= nextAch) { nextAch = t + 2; for (const id of checkAchievements(state)) { const a = ACHIEVEMENTS.find(x => x.id === id)!; ui.toast(`🏆 ACHIEVEMENT UNLOCKED — ${a.name}: ${a.blurb}`, 5000); audio.coin?.() } }
     if (t >= nextText) {
       nextText = t + TEXT_MIN_S + rand() * (TEXT_MAX_S - TEXT_MIN_S)
       const who = pick(Object.values(npcs).filter(n => met(n.id) && n.texts.length))
