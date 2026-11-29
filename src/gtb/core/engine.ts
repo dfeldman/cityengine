@@ -11,8 +11,11 @@ import type {
 import type { GtbRuntime } from '../index.ts'
 import { PLACES } from '../content/places.ts'
 import { createDialogue } from './dialogue.ts'
+import { createAmbient } from './ambient.ts'
 import { createScope, type MissionScope } from './missions.ts'
-import { saveState } from './state.ts'
+import { createBody } from './body.ts'
+import { saveState, SAVE_KEY } from './state.ts'
+import { showTitle, overlayKey } from '../ui/title.ts'
 
 // tunables
 const START_RADIUS = 8
@@ -56,7 +59,7 @@ export interface GtbAudioLike {
 }
 
 export interface RuntimeDeps {
-  ui: GtbUi & { key?(e: KeyboardEvent): boolean }
+  ui: GtbUi & { key?(e: KeyboardEvent): boolean; action?(text: string | null, tap?: () => void): void }
   markers: Markers
   wanted: WantedSystem
   bikes: BikeTheft
@@ -114,6 +117,7 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
   }
 
   const dialogue = createDialogue(world, ui, state, npcs, { money: addMoney, rel })
+  const ambient = createAmbient(world, ui, markers, state, { reward, boost: (f, s) => boost(f, s), rand })
 
   // ---------------------------------------------------------------- places
   const resolveCache = new Map<string, XZ>()
@@ -198,7 +202,8 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
     })
     running = scope
     clearStarts()
-    world.action(null); actionText = null
+    if (ui.action) ui.action(null); else world.action(null)
+    actionText = null
     const giver = m.giver === 'stranger' ? 'A stranger' : (npcs[m.giver]?.name ?? m.giver)
     let passed = false
     try {
@@ -336,6 +341,8 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
     running?.abort('VERBALISÉ.')
     save()
   }
+  // ÉPUISÉ, stunt bonuses, the speed joke (core/body.ts; needs world.ts's extras, feature-detected)
+  const body = createBody(world, { state, ui, splash, money: addMoney, abort: (r) => running?.abort(r), clearHeat: () => wanted.clear(), save, rand })
 
   // ---------------------------------------------------------------- croissants
   const croissantMarkers = new Map<string, MarkerHandle>()
@@ -426,16 +433,25 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
     return [
       ['Completion', `${completion()}%`], ['Money', `€${state.money}`], ['Respect', String(state.respect)],
       ['Missions passed', String(state.done.length)], ['Missions failed', String(s.missionsFailed)],
-      ['Bikes stolen', String(s.bikesStolen)], ['Times verbalisé', String(s.timesBusted)], ['Most stars', '★'.repeat(s.maxStars) || '—'],
+      ['Bikes stolen', String(s.bikesStolen)], ['Times verbalisé', String(s.timesBusted)], ['Times épuisé', String(s.timesExhausted)], ['Most stars', '★'.repeat(s.maxStars) || '—'],
       ['Golden croissants', `${s.croissants}/${content.croissants.length || CROISSANT_COUNT}`],
       ['Distance ridden', `${(s.metres / 1000).toFixed(1)} km`], ['Money earned', `€${s.moneyEarned}`], ['Cheats used', String(s.cheatsUsed)],
       ['Bikes in the garage', String(state.garage.length)], ['Current bike', bikeDef(state.bike).name],
     ]
   }
+  /** the phone's stats button: available missions (pick one to set the GPS), or the stats screen */
+  async function missionList(): Promise<void> {
+    const list = running ? [] : shownMissions()
+    const items: MenuItem[] = [{ label: '📊 Stats', detail: `${completion()}% complete` },
+      ...list.map(m => ({ label: m.title, detail: `${m.giver === 'stranger' ? 'A stranger' : (npcs[m.giver]?.name ?? m.giver)} — ${m.blurb}  (€${m.reward.money})` }))]
+    const i = await holdMenu('Missions', items, running ? 'Finish the current mission first.' : 'Pick one to set the GPS.')
+    if (i === 0) void ui.stats('Stats', statsRows())
+    else if (i > 0) { setFreeWaypoint(resolve(list[i - 1].at), list[i - 1].title); ui.toast(`🎯 ${list[i - 1].title}`) }
+  }
   function openPhone(): void {
     const contacts: PhoneContact[] = Object.values(npcs).filter(n => met(n.id)).map(n => ({ id: n.id, name: n.name, emoji: n.emoji, colour: n.colour }))
     const texts = state.texts.slice().reverse()
-    const opts = { contacts, texts, onCall, onCheat, onStats: () => { ui.closePhone(); void ui.stats('Stats', statsRows()) } }
+    const opts = { contacts, texts, onCall, onCheat, onStats: () => { ui.closePhone(); void missionList() } }
     ui.phone(opts as Parameters<GtbUi['phone']>[0])
     for (const t of state.texts) t.read = true
   }
@@ -445,7 +461,11 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
   let actionText: string | null = null
   function setAction(text: string | null, fn: (() => void) | null): void {
     actionFn = fn
-    if (text !== actionText) { actionText = text; world.action(text, text ? () => { interact() } : undefined) }
+    if (text !== actionText) {
+      actionText = text
+      const tap = text ? () => { interact() } : undefined
+      if (ui.action) ui.action(text, tap); else world.action(text, tap)
+    }
   }
   let interacting = false
   const busy = (): boolean => interacting || ui.busy() || dialogue.holding()
@@ -475,6 +495,8 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
     if (wanted.stars > 0) {
       for (const k of paintShops) if (dist(me, resolve(k)) <= PAINT_RADIUS) return setAction(`L — Respray (€${RESPRAY_PRICE}): lose the heat`, respray)
     }
+    const amb = running ? null : ambient.action()
+    if (amb) return setAction(amb.text, () => runInteraction(amb.run))
     if (bike) return setAction(`L — Steal ${bike.bike.name}${bike.bike.heat ? ` (${'★'.repeat(bike.bike.heat)})` : ''}`, () => steal(bike.id))
     setAction(null, null)
   }
@@ -517,7 +539,12 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
     })()
   }
 
+  let titleState = 0   // 0 not shown, 1 showing, 2 done
   function tick(dt: number): void {
+    if (titleState < 2) {
+      if (titleState === 0) { titleState = 1; const has = !!deps.storage?.getItem(SAVE_KEY) || !deps.fresh; void showTitle({ world, hasSave: has }).then(() => { titleState = 2 }) }
+      return
+    }
     if (!welcomed) welcome()
     const t = world.time(), me = world.pos()
 
@@ -542,6 +569,7 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
 
     // the mission's polls
     running?.tick(dt)
+    ambient.tick(dt, !!running || state.stars > 0)
 
     // throttled world upkeep
     if (t - blipT >= BLIP_EVERY_S || t < blipT) {
@@ -565,7 +593,7 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
       if (who && !running) text(who.id, pick(who.texts)!)
     }
     if (t - saveT >= AUTOSAVE_S) { saveT = t; save() }
-    // TODO(GTB): ÉPUISÉ — the game's energy bar isn't exposed through GtbWorld; when it is, splash('exhausted', 'ÉPUISÉ', EXHAUSTED_LINES) and stats.timesExhausted++.
+    body.tick(dt)
 
     ui.hud({
       money: state.money, stars: state.stars, respect: state.respect,
@@ -575,6 +603,7 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
   }
 
   function key(e: KeyboardEvent): boolean {
+    if (overlayKey(e, titleState < 2 || ui.busy())) return true
     if (ui.key?.(e)) return true
     switch (e.code) {
       case 'Tab':
@@ -617,8 +646,10 @@ export function createRuntimeWith(world: GtbWorld, deps: RuntimeDeps): GtbRuntim
       target: () => lastWp, tpXZ: (x: number, z: number) => world.teleport({ x, z }),
       ui: () => (document.getElementById('gtb-ui')?.innerText ?? '').replace(/\s+/g, ' '),
       state, start: rt.start, pass: rt.pass, fail: rt.fail, running: rt.running,
-      setWanted: (n: number) => wanted.set(n), give: (n: number) => addMoney(n),
+      setWanted: (n: number) => wanted.set(n), give: (n: number) => addMoney(n), exhaust: () => body.exhaust(),
       tp: (id: string) => world.teleport(resolve(id)), completion, cheatFlags,
+      bikes: () => (bikes as { list?(): unknown }).list?.(), cops: () => (wanted as { cops?(): unknown }).cops?.(),
+      action: () => actionText, key: (code: string) => key(new KeyboardEvent('keydown', { code })),
     }
   }
   return rt
