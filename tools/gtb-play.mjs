@@ -21,6 +21,12 @@ await page.waitForFunction('!!window.__gtb?.state', null, { timeout: 60_000 })
 await page.waitForTimeout(3000)
 let last = ''
 const ui = () => page.evaluate(() => window.__gtb.ui())
+// --switch=zoe|jm: the free-roam character switch first (phone Missions menu → 🔄 Switch to …)
+if (args.switch) {
+  const ok = await page.evaluate((to) => window.__gtb.switchLead(to), args.switch)
+  await page.waitForTimeout(4500)
+  console.log('SWITCH', args.switch, ok, JSON.stringify(await page.evaluate(() => ({ lead: window.__gtb.lead(), roam: window.__gtb.state.flags.roam_lead }))))
+}
 if (id && id !== 'none') {
   await page.evaluate((m) => { void window.__gtb.start(m) }, id)
   const steps = Number(args.steps ?? 200)
@@ -55,7 +61,7 @@ if (id && id !== 'none') {
     if (s.t && !args.noTp) await page.evaluate((p) => window.__gtb.tpXZ(p.x, p.z), s.t.p)
   }
 }
-const st = await page.evaluate(() => ({ done: window.__gtb.state.done, money: window.__gtb.state.money, stars: window.__gtb.state.stars, run: window.__gtb.running() }))
+const st = await page.evaluate(() => ({ lead: window.__gtb.lead?.(), done: window.__gtb.state.done, money: window.__gtb.state.money, stars: window.__gtb.state.stars, run: window.__gtb.running() }))
 console.log('RESULT', JSON.stringify(st))
 if (args.shot) await page.screenshot({ path: args.shot, type: 'jpeg', quality: 40 })
 console.log('ERRORS', [...new Set(errs)].filter((e) => !/ERR_CONNECTION_REFUSED/.test(e)).slice(0, 20).join('\n') || 'none')

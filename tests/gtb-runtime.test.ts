@@ -182,6 +182,35 @@ describe('GTB runtime', () => {
     expect(f.state.done).not.toContain('swap')
   })
 
+  it('free-roam character switch: the lead and dress persist through a story mission; side missions follow the lead', async () => {
+    const dressed: unknown[] = []
+    const js = mission('js', ctx => ctx.wait(1))
+    const zs = { ...mission('zs', ctx => ctx.wait(1)), lead: 'zoe' as const }
+    const st = { ...mission('st', ctx => ctx.wait(1)), kind: 'story' as const, at: { x: 5000, z: 0 } }
+    const f = fakes([st, js, zs], {}, [], { world: { dressRider: (l: unknown) => dressed.push(l) } })
+    expect(await f.rt.switchLead('zoe')).toBe(false)   // not before story6
+    f.state.done.push('story6')
+    await f.step(4)
+    expect(f.rt.actionText()).toBe('L — Start: js')
+    expect(await f.rt.switchLead('zoe')).toBe(true)
+    expect(f.state.flags.roam_lead).toBe('zoe')
+    expect(dressed.at(-1)).toEqual(ZOE_LOOK)
+    await f.step(4)
+    expect(f.rt.actionText()).toBe('L — Start: ZOÉ — zs')   // JM's side mission hidden as Zoé
+    const done = f.rt.start('st')   // a JM story mission rides as JM, then Zoé again
+    await f.step(1)
+    expect(dressed.at(-1)).toBeNull()
+    await f.step(4)
+    await done
+    expect(f.rt.lead()).toBe('zoe')
+    expect(dressed.at(-1)).toEqual(ZOE_LOOK)
+    expect(await f.rt.switchLead('jm')).toBe(true)
+    expect(f.state.flags.roam_lead).toBe('jm')
+    expect(dressed.at(-1)).toBeNull()
+    f.state.done.push('story8')   // the break: no switching
+    expect(await f.rt.switchLead('zoe')).toBe(false)
+  })
+
   it('offers a retry after a story mission fails, and keeps a Next objective between missions', async () => {
     let tries = 0
     const m: MissionDef = { ...mission('s1', ctx => { tries++; if (tries === 1) ctx.fail('nope'); return ctx.goTo({ x: 100, z: 0 }) }), kind: 'story' }

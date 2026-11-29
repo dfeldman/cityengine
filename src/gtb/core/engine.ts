@@ -53,6 +53,8 @@ const SIDE_COLOUR = '#4ad0ff'
 /** ZOÉ chapters (docs/GTB.md "The leads"): the rider dressed as her, her bike, her speed. Not a content/bikes.ts bike: state.bike stays JM's */
 export const ZOE_LOOK = { skin: '#b06f43', hair: '#16110e', top: '#d8a12a', bottom: '#111111' }
 export const ZOE_BIKE = { id: 'zoe-fixie', frame: '#1c1c1c', accent: '#e0a020', speed: 1.15 }
+/** where a switch to Zoé lands without a saved spot or a zoeSpot place: Benali Cycles, Belleville */
+const SWITCH_ZOE_FALLBACK = { lat: 48.8718, lon: 2.3808 }
 export const LEAD_COLOURS: Record<'jm' | 'zoe', string> = { jm: '#e8e8e8', zoe: '#e0a020' }
 /** a change of Zoé's meter this big gets a toast, at most once per REL_TOAST_S */
 const REL_TOAST_MIN = 5, REL_TOAST_S = 8
@@ -114,6 +116,10 @@ export interface GtbRuntimeDebug extends GtbRuntime {
   fail(reason?: string): void
   /** the current action pill text */
   actionText(): string | null
+  /** free-roam character switch (the phone's Missions menu); false when refused (mission on, before story6, the break) */
+  switchLead(to: 'jm' | 'zoe'): Promise<boolean>
+  /** who the player rides as now */
+  lead(): 'jm' | 'zoe'
   interact(): boolean
 }
 
@@ -285,9 +291,13 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
   function setBike(id: string): void {
     const d = bikeDef(id)
     state.bike = d.id
-    world.setBikeColour(d.frame, d.accent)
+    if (lead === 'jm') world.setBikeColour(d.frame, d.accent)   // JM's bike: Zoé's ride keeps its paint
     applySpeed()
   }
+  /** character switching (free roam, after story6): who the player roams as; JM during the story8→story9 break */
+  const inBreak = (): boolean => state.done.includes('story8') && !state.done.includes('story9')
+  const canSwitch = (): boolean => state.done.includes('story6') && !inBreak()
+  const roamLead = (): 'jm' | 'zoe' => state.flags.roam_lead === 'zoe' && canSwitch() ? 'zoe' : 'jm'
   function boost(factor: number, seconds: number): void { boosts.push({ factor, until: world.time() + seconds }); applySpeed() }
 
   const stolen = new Set<string>()
@@ -338,7 +348,9 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
   const nextStory = (): MissionDef | undefined => missions.find(m => m.kind === 'story' && isAvail(m))
   const shownMissions = (): MissionDef[] => {
     const s = nextStory()
-    return [...(s ? [s] : []), ...missions.filter(m => m.kind === 'side' && isAvail(m))]
+    // side missions belong to whoever is roaming (by lead, never giver: Zoé's hangouts are JM's dates)
+    const who = roamLead()
+    return [...(s ? [s] : []), ...missions.filter(m => m.kind === 'side' && (m.lead ?? 'jm') === who && isAvail(m))]
   }
   /** "ZOÉ — Disruption" for a ZOÉ chapter */
   const chapterTitle = (m: MissionDef): string => m.lead === 'zoe' ? `ZOÉ — ${m.title}` : m.title
@@ -406,7 +418,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
       ;(world as GtbWorld & Partial<GtbWorldExtras>).setTimeOfDay?.(null) // the load-time hour (MISSION_MOOD)
       if (partner && !dialogue.holding()) partner.until = Math.min(partner.until, world.time() + PARTNER_LINGER_S)
       running = null
-      setLead('jm')
+      setLead(roamLead())   // back to whoever was roaming (story missions ride as their own lead)
       lastCue = missionCue
       missionCue = null
       noReward = !!state.flags.__noReward
@@ -428,6 +440,8 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
     }
     if (passed) {
       if (!state.done.includes(m.id)) state.done.push(m.id)
+      if (m.id === 'story8') state.flags.roam_lead = 'jm'   // the break: JM again; switch back after story9
+      setLead(roamLead())
       if (!noReward) {
         addMoney(m.reward.money)
         if (Number.isFinite(m.reward.respect)) state.respect += m.reward.respect
@@ -490,7 +504,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
   const met = (id: string): boolean => !!state.flags[`met_${id}`] || state.done.includes('story1') || id === 'gerard'
     || (id === 'zoe' && state.done.includes('story2'))
   /** between the heist and Critical Mass Zoé is gone from her spot (she's at Benali Cycles; the Mime knows) */
-  const npcAway = (id: string): boolean => id === 'zoe' && state.done.includes('story8') && !state.done.includes('story9')
+  const npcAway = (id: string): boolean => id === 'zoe' && (inBreak() || lead === 'zoe')   // …or she's the one riding
   function refreshNpcs(): void {
     const me = world.pos()
     for (const n of Object.values(npcs)) {
@@ -685,6 +699,9 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
       { label: '🎬 Replay a story mission', detail: replayable.length ? `${replayable.length} to choose from` : 'none completed yet' },
       { label: '⏭ Skip to next mission start', detail: next ? `${chapterTitle(next)}  (€${SKIP_FARE} taxi-vélo fare)` : 'no story mission waiting' },
       ...list.map(m => ({ label: m.title, detail: `${m.giver === 'stranger' ? 'A stranger' : (npcs[m.giver]?.name ?? m.giver)} — ${m.blurb}  (€${m.reward.money})` }))]
+    // GTA-style character switch (after story6; off during the story8→story9 break, when Zoé is away)
+    const swTo: 'jm' | 'zoe' = roamLead() === 'zoe' ? 'jm' : 'zoe'
+    const swIdx = !running && state.done.includes('story6') ? items.push({ label: `🔄 Switch to ${swTo === 'zoe' ? 'Zoé' : 'JM'}`, detail: inBreak() ? 'Zoé is gone. Nobody knows where. (The Mime knows.)' : swTo === 'zoe' ? 'Zoé, somewhere in Belleville' : 'JM, wherever you left him', disabled: inBreak() }) - 1 : -1
     const i = await holdMenu('Missions', items, running ? 'Finish the current mission first.' : 'Pick one to set the GPS.')
     if (i === 0) void ui.stats('Stats', statsRows())
     else if (i === 1) void ui.stats('Achievements', ACHIEVEMENTS.map(a => [`${state.flags[`ach_${a.id}`] ? '✓' : '✗'} ${a.name}`, a.blurb] as [string, string]))
@@ -698,7 +715,36 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
       addMoney(-SKIP_FARE)
       world.teleport(resolve(next.at))
       ui.toast(`🚕 Taxi-vélo: −€${SKIP_FARE}. "Pourboire? Non? Bon."`)
-    } else if (i > 3) { setFreeWaypoint(resolve(list[i - 4].at), list[i - 4].title); ui.toast(`🎯 ${list[i - 4].title}`) }
+    } else if (i === swIdx) void switchLead(swTo)
+    else if (i > 3) { setFreeWaypoint(resolve(list[i - 4].at), list[i - 4].title); ui.toast(`🎯 ${list[i - 4].title}`) }
+  }
+  /** the switch: a wide shot and a whoosh, the other lead where they were (Zoé: her last spot, else zoeSpot /
+   * Benali Cycles; JM: his last spot), dressed and on their own bike. Persists as state.flags.roam_lead. */
+  let switching = false
+  async function switchLead(to: 'jm' | 'zoe'): Promise<boolean> {
+    if (running || switching || !canSwitch() || to === roamLead()) return false
+    switching = true
+    world.hold(true)
+    try {
+      const me = world.pos(), from = roamLead()
+      state.flags[`roam_${from}_x`] = Math.round(me.x); state.flags[`roam_${from}_z`] = Math.round(me.z)
+      const sx = state.flags[`roam_${to}_x`], sz = state.flags[`roam_${to}_z`]
+      const home: Place = to === 'zoe' ? (PLACES.zoeSpot ? 'zoeSpot' : SWITCH_ZOE_FALLBACK) : me
+      const at = typeof sx === 'number' && typeof sz === 'number' ? (world.snap({ x: sx, z: sz }) ?? { x: sx, z: sz }) : resolve(home)
+      await wide(async () => {
+        ui.toast('💨 …meanwhile, across Paris', 3000)
+        world.teleport(at)
+        state.flags.roam_lead = to
+        setLead(to)
+        await splash(to === 'zoe' ? 'zoe' as Parameters<GtbUi['splash']>[0] : 'custom', to === 'zoe' ? 'ZOÉ' : 'JM', '…meanwhile, across Paris')
+      })
+      shownT = -Infinity
+      clearStarts()
+      setFreeWaypoint(null)
+      save()
+      pointToNextStory(false)
+      return true
+    } finally { world.hold(false); switching = false }
   }
   function openPhone(tab?: 'cheats'): void {
     const contacts: (PhoneContact & { hearts?: string })[] = Object.values(npcs).filter(n => met(n.id))
@@ -854,6 +900,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
     if (!welcomed) welcome()
     else if (!guided) {   // a loaded save: GPS to the next story mission too, and "Previously on…"
       guided = true
+      if (!running) setLead(roamLead())   // a save that was roaming as Zoé
       if (!running) pointToNextStory(true)
       const recap = recapLines(state.done)
       if (recap.length) void wide(async () => { for (const l of recap) await dialogue.radio('narrator', l).catch(() => {}) })
@@ -996,6 +1043,8 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
     pass() { forcePass?.() },
     fail(reason = 'Debug fail.') { running?.abort(reason) },
     actionText: () => actionText,
+    switchLead: (to) => switchLead(to),
+    lead: () => lead,
   }
   if (typeof window !== 'undefined') {
     // test probes: the GPS target any mission step set last, and a teleport to any x/z
@@ -1009,7 +1058,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
       setWanted: (n: number) => wanted.set(n), give: (n: number) => addMoney(n), exhaust: () => body.exhaust(),
       tp: (id: string) => world.teleport(resolve(id)), completion, cheatFlags,
       bikes: () => (bikes as { list?(): unknown }).list?.(), cops: () => (wanted as { cops?(): unknown }).cops?.(),
-      action: () => actionText, key: (code: string) => key(new KeyboardEvent('keydown', { code })),
+      action: () => actionText, switchLead: rt.switchLead, lead: rt.lead, key: (code: string) => key(new KeyboardEvent('keydown', { code })),
       roadblocks: () => (wanted as { roadblocks?(): unknown }).roadblocks?.(), ambient: { start: (k: never) => ambient.start(k), current: () => ambient.current(), cancel: () => ambient.cancel() },
     }
   }
