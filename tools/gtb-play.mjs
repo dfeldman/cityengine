@@ -39,6 +39,11 @@ if (id && id !== 'none') {
     // L for mission/talk/shop pills; steal only when the objective asks for it (or --steal)
     const lp = /L\s*[—-][^€]*/.exec(s.ui)?.[0] ?? (/L\s*[—-]/.test(s.act) ? s.act : '')
     if (lp && (!/Steal/i.test(lp) || args.steal || /steal|nick|take|grab|borrow/i.test(s.ui.replace(lp, '')))) await page.keyboard.press('KeyL')
+    // 'Lose the Brigade' steps: jump well away from every cop (they then lose the trail and the heat fades)
+    if (/\bLose\b/i.test(s.ui) && !args.noTp) {
+      await page.evaluate(() => { const w = window.__gtbWorld; const me = w.pos(); const p = w.randomStreetPoint(me, 450, 700); if (p) window.__gtb.tpXZ(p.x, p.z) })
+      continue
+    }
     if (s.t && !args.noTp) await page.evaluate((p) => window.__gtb.tpXZ(p.x, p.z), s.t.p)
   }
 }
