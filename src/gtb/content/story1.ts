@@ -21,6 +21,8 @@
  *
  * Tunables are the constants just below.
  */
+import { MissionFailed } from '../api.ts'
+import { BIKES } from './bikes.ts'
 import type { MissionCtx, MissionDef, Speaker, XZ } from '../api.ts'
 
 // ------------------------------------------------------------------------------------------------ tunables
@@ -37,40 +39,53 @@ const S2_HEAT_LIMIT = 180
 /** story2: total seconds (steal + escape) for Josette's grades A and B; slower is a C */
 const S2_GRADE_A = 60
 const S2_GRADE_B = 120
-/** story3: the cheese's tolerance (m/s² deceleration) and seconds per route km */
-const S3_FRAGILE = 3.5
+/**
+ * story3: the cheese's tolerance, world m/s² of deceleration on a speed-1.0 bike (scaled by the bike's speed, since
+ * the world speedup scales braking too). Couch mode doubles physical decel: the sim's corner braking is ~4.8, a car
+ * ahead up to ~9.6 and the stop-pedalling brake ramps to ~6 (src/sim/ride.ts) — so corners pass, slams and full
+ * stops bruise it. Ease off the effort instead of stopping dead.
+ */
+const S3_FRAGILE = 5.6
 const S3_SECONDS_PER_KM = 160
 /** story3: assumed route when the street graph cannot route it (m) */
 const S3_FALLBACK_ROUTE = 2800
-/** story4: the whole inspection (checkpoints + red light), seconds */
-const S4_TIME_LIMIT = 330
+/** story4: the whole inspection (checkpoints + red light): seconds per route km, plus slack for the stop and the bell */
+const S4_SECONDS_PER_KM = 140
+const S4_SLACK = 30
+/** story4: assumed route when the street graph cannot route it (m) */
+const S4_FALLBACK_ROUTE = 2900
 /** story4: the full stop: below this speed (m/s) for this long (s); the light's patience (s) */
 const S4_STOP_SPEED = 0.5
 const S4_STOP_SECONDS = 3
 const S4_STOP_PATIENCE = 25
 /** story4: price of Lenteur's "regulation" bell (€) */
 const S4_BELL_PRICE = 40
-/** story4: seconds to ring at the car parked in the bike lane (only with a bell) */
-const S4_RING_WAIT = 10
-/** story5: Zoé's average speed over the race (world m/s). Top world speed is ~15.6; ~8.5 beats a careless rider. */
-const ZOE_MPS = 8.5
+/** story4: the fail line when the inspection runs out of time */
+const S4_LATE = 'Too late. Lenteur wrote the ticket — €135 — and stapled a sonnet to it.'
+/** story4: seconds to reach the van parked in the bike lane (soft: missing it only costs a haiku); ring radius (m) */
+const S4_VAN_WAIT = 45
+const S4_VAN_RADIUS = 14
+/** story5: Zoé's average speed over the race (world m/s). Top world speed is ~15.6; a couch rider averages 8–10, so 8.2 asks
+ *  for a clean line through the checkpoints without being a lock (the ~3.4 km route: Zoé ~7 min). */
+const ZOE_MPS = 8.2
 /** story5: a hard ceiling so a lost player does not ride forever (s) */
 const S5_TIME_LIMIT = 600
 
 // ------------------------------------------------------------------------------------------------ places
 
-/** a restaurant behind Opéra that orders cheese with a straight face */
-const RESTAURANT = { lat: 48.8708, lon: 2.3338 }
-/** story4: Boulevard de Sébastopol north from Châtelet, then the red light, then Boulevard de Strasbourg */
+/** a restaurant behind Opéra (Boulevard Haussmann side) that orders cheese with a straight face */
+const RESTAURANT = { lat: 48.8728, lon: 2.3345 }
+/** story4: Boulevard de Sébastopol north from Rivoli, then the red light, then Boulevard de Strasbourg */
 const SEBASTO_A = [
-  { lat: 48.8592, lon: 2.3478 }, // Châtelet end of Sébasto
-  { lat: 48.8628, lon: 2.3496 }, // Rue Rambuteau crossing
-  { lat: 48.8663, lon: 2.3513 }, // Réaumur–Sébastopol
+  { lat: 48.8600, lon: 2.3490 }, // Sébasto just north of Rivoli
+  { lat: 48.8630, lon: 2.3506 }, // Rue Rambuteau crossing
+  { lat: 48.8663, lon: 2.3524 }, // Réaumur–Sébastopol
 ]
-const RED_LIGHT = { lat: 48.8697, lon: 2.3532 } // Strasbourg-Saint-Denis
+const VAN = { lat: 48.8681, lon: 2.3531 } // the delivery van in the bike lane, top of Sébasto
+const RED_LIGHT = { lat: 48.8698, lon: 2.3540 } // Strasbourg-Saint-Denis
 const SEBASTO_B = [
-  { lat: 48.8728, lon: 2.3553 }, // Boulevard de Strasbourg
-  { lat: 48.8757, lon: 2.3575 }, // Gare de l'Est
+  { lat: 48.8728, lon: 2.3561 }, // Boulevard de Strasbourg
+  { lat: 48.8750, lon: 2.3574 }, // Gare de l'Est
 ]
 /** story5: down the canal, round République, the Grands Boulevards to Bastille */
 const RACE = [
@@ -122,6 +137,17 @@ async function maybe(ctx: MissionCtx, pred: () => boolean, seconds: number): Pro
 }
 
 const flag = (ctx: MissionCtx, k: string) => ctx.state.flags[k]
+/** any bell from Bell-Nation counts (bell, bell-approval, marseillaise-bell) */
+const bikeSpeed = (ctx: MissionCtx) => BIKES.find((b) => b.id === ctx.state.bike)?.speed ?? 1
+const hasBell = (ctx: MissionCtx) => ctx.state.items.some((i) => /bell/.test(i))
+
+/** swap the core's generic "Too slow!" / "Out of time!" for a line in the giver's voice */
+async function orFail<T>(p: Promise<T>, reason: string): Promise<T> {
+  try { return await p } catch (e) {
+    if (e instanceof MissionFailed && /too slow|out of time/i.test(e.message)) throw new MissionFailed(reason)
+    throw e
+  }
+}
 
 // ------------------------------------------------------------------------------------------------ 1
 
@@ -137,7 +163,7 @@ const story1: MissionDef = {
   async run(ctx) {
     chapter(ctx, 'Welcome Back, Neveu', 'Chapter One — Paris, again')
     await ctx.say('narrator', 'Gare du Nord. One bike. Zero euros. Calves like two loaves of pain de campagne.')
-    await ctx.say('jm', 'Paris. You never call. You never write. C\'est la vie.')
+    await ctx.say('jm', 'Nobody came to meet me. Not even the pigeons. They remember the descent.')
     await ctx.radio('gerard', '📞 NEVEU! You\'re back! My little derailleur! Come to the shop! Bring nothing! Especially not lawyers!')
 
     ctx.objective('Ride to Gérard Pièces & Rêves, in the Marais.')
@@ -237,7 +263,8 @@ const story2: MissionDef = {
     const target: XZ = { x: bikeAt.x + S2_BIKE_OFFSET.x, z: bikeAt.z + S2_BIKE_OFFSET.z }
     const t0 = ctx.world.time()
     ctx.objective('Steal the rusty Peugeot (L next to it).')
-    await ctx.stealBike({ at: target, bike: 'rusty-peugeot', label: 'Rusty Peugeot', timeLimit: S2_STEAL_LIMIT })
+    await orFail(ctx.stealBike({ at: target, bike: 'rusty-peugeot', label: 'Rusty Peugeot', timeLimit: S2_STEAL_LIMIT }),
+      'Too slow. The Peugeot\'s owner came back from Lyon, wept, and rode it away. Mamie ate every biscuit out of disappointment.')
     const stoleIn = ctx.world.time() - t0
     ctx.setWanted(1)
     void ctx.radio('josette', stoleIn < 20
@@ -318,10 +345,11 @@ const story3: MissionDef = {
         ? '📞 Your uncle called to thank me. Twice. Then asked for a loan. The rind of that man.'
         : '📞 Two hundred euros, Monsieur. For that price I expect the cheese to arrive happier than it left.'],
       ['jm', 'The cheese has never been happy. I can smell it.'],
-    ], () => ctx.deliver({ pickup: 'fromagerie', dropoff: RESTAURANT, cargo: 'Époisses (very old)', fragile: S3_FRAGILE, timeLimit: limit }), 12, 14)
+    ], () => orFail(ctx.deliver({ pickup: 'fromagerie', dropoff: RESTAURANT, cargo: 'Époisses (very old)', fragile: S3_FRAGILE * bikeSpeed(ctx), timeLimit: limit }),
+      'The soufflé fell. Madame Fromage has opened a file on you. It smells.'), 12, 14)
     ctx.objective(null)
 
-    await ctx.say('stranger', 'The chef opens the box. His eyes water. A waiter faints. "Magnifique," he whispers.')
+    await ctx.say('narrator', 'The chef opens the box. His eyes water. A waiter faints. "Magnifique," he whispers.')
     await ctx.radio('brigitte', '📞 Unbruised. You surprise me, Monsieur Pédale. Rather like a Camembert that turns out to be ripe.')
     await ctx.radio('jm', 'Is that a compliment?')
     await ctx.radio('brigitte', '📞 It is the closest you will get. A Brigade inspector has been asking about cyclists without bells. Do try not to be one.')
@@ -343,7 +371,7 @@ const story4: MissionDef = {
   async run(ctx) {
     chapter(ctx, 'Ring My Bell', 'Chapter Four — Île de la Cité')
     await ctx.say('lenteur', 'HALT, cyclist. Inspecteur Hugo Lenteur, Brigade Anti-Cycliste. Show me your bell.')
-    const hadBell = ctx.state.items.includes('bell')
+    const hadBell = hasBell(ctx)
     if (!hadBell) {
       await ctx.say('jm', 'I don\'t have a bell.')
       await ctx.say('lenteur', 'No bell. NO BELL. "A bike without a bell / is anarchy as well." I wrote that. Just now. Article R313-33.')
@@ -366,6 +394,7 @@ const story4: MissionDef = {
       ctx.state.flags.lenteur_bell = 'had'
       await ctx.say('jm', '*ding*')
       await ctx.say('lenteur', '…You have a bell. *visibly deflates* I had a whole speech.')
+      await ctx.say('lenteur', '"A bell, a bell, the man has a bell / and so my speech is… cancelled." It does not rhyme. I am rattled.')
       await ctx.say('lenteur', 'Your reflectors, however. They lack ambition. They reflect, yes. But do they ASPIRE?')
       await ctx.say('jm', 'They\'re reflectors.')
     }
@@ -382,7 +411,14 @@ const story4: MissionDef = {
       await ctx.say('lenteur', 'The ticket is €135 and a reading of my collected works. Or. You. Ride.')
     }
 
-    const deadline = ctx.world.time() + S4_TIME_LIMIT
+    // the limit follows the real street route (about 2.9 km), so a couch rider at ~7 m/s makes it with the stop
+    let route = 0, prev = ctx.world.pos()
+    for (const q of [...SEBASTO_A, VAN, RED_LIGHT, ...SEBASTO_B].map((p) => ctx.at(p))) {
+      route += ctx.world.routeLength(prev, q) ?? Math.hypot(q.x - prev.x, q.z - prev.z) * 1.3
+      prev = q
+    }
+    if (!(route > 0)) route = S4_FALLBACK_ROUTE
+    const deadline = ctx.world.time() + Math.round((route / 1000) * S4_SECONDS_PER_KM) + S4_SLACK
     const left = () => Math.max(1, deadline - ctx.world.time())
 
     ctx.objective('Bike-lane inspection: Boulevard de Sébastopol.')
@@ -390,17 +426,29 @@ const story4: MissionDef = {
       ['lenteur', '📞 "The lane is green, the lane is wide / park in it and I\'ll tan your hide." …Metaphorically. Tickets only.'],
       ['jm', 'That doesn\'t even scan.'],
       ['lenteur', '📞 "Signal left and signal right / or face my pen by day and night."'],
-    ], () => ctx.checkpoints(SEBASTO_A, { timeLimit: left(), label: 'Inspection point' }), 4, 10)
+    ], () => orFail(ctx.checkpoints(SEBASTO_A, { timeLimit: left(), label: 'Inspection point' }), S4_LATE), 4, 10)
 
-    if (ctx.state.items.includes('bell')) {
-      const bells0 = ctx.state.stats.bellsRung
-      void ctx.radio('lenteur', '📞 A delivery van, parked in the lane! RING AT IT, Pédale. Ring with the fury of the Republic.')
-      const rang = await maybe(ctx, () => ctx.state.stats.bellsRung > bells0, S4_RING_WAIT)
-      void ctx.radio('lenteur', rang ? '📞 *ding* Glorious. The van did not move, but it FELT something.' : '📞 You did not ring. I am writing a haiku about your cowardice. It has seventeen syllables of disappointment.')
-    }
+    // the van: ride up to it and JM rings (there is no bell key; riding close is the ring)
+    const belled = hasBell(ctx)
+    void ctx.radio('lenteur', belled
+      ? '📞 A delivery van, parked in the lane! Ride up and RING AT IT, Pédale. Ring with the fury of the Republic.'
+      : '📞 A delivery van, parked in the lane! Ride up to it and… say "ding". With your mouth. You have no bell. Shameful.')
+    ctx.objective(belled ? 'Ring at the van parked in the bike lane.' : 'Say "ding" at the van parked in the bike lane.')
+    const van = ctx.at(VAN)
+    const vanMark = ctx.beacon(VAN, '#ff4a3a')
+    ctx.world.setWaypoint(van, 'Van in the bike lane 🚚')
+    const rang = await maybe(ctx, () => Math.hypot(ctx.world.pos().x - van.x, ctx.world.pos().z - van.z) <= S4_VAN_RADIUS, Math.min(S4_VAN_WAIT, left()))
+    vanMark.remove()
+    ctx.world.setWaypoint(null)
+    if (rang && belled) ctx.state.stats.bellsRung++
+    void ctx.radio('lenteur', !rang
+      ? '📞 You rode past the van. I am writing a haiku about your cowardice. It has seventeen syllables of disappointment.'
+      : belled
+        ? '📞 *ding* Glorious. The van did not move, but it FELT something.'
+        : '📞 "Ding." …The driver laughed at you. I laughed at you. Buy a bell.')
 
     ctx.objective('Red light at Strasbourg-Saint-Denis.')
-    await ctx.goTo(RED_LIGHT, { radius: 18, timeLimit: left(), label: 'Red light 🔴' })
+    await orFail(ctx.goTo(RED_LIGHT, { radius: 18, timeLimit: left(), label: 'Red light 🔴' }), S4_LATE)
     void ctx.radio('lenteur', '📞 STOP. Even cyclists. ESPECIALLY cyclists. A full stop. Feet down. Three seconds. I am counting.')
     ctx.objective('Come to a FULL stop. 3 seconds.')
     let stillSince = -1
@@ -418,7 +466,7 @@ const story4: MissionDef = {
         ? '📞 For my greatest fan: "O helmet, O lane, O law so sweet / I\'d fine my mother on this street."'
         : '📞 You did not like my couplet. I have written another, specifically to punish you. It rhymes "Vélib\'" with "fine-elib".'],
       ['jm', 'Is that legal?'],
-    ], () => ctx.checkpoints(SEBASTO_B, { timeLimit: left(), label: 'Inspection point' }), 3, 10)
+    ], () => orFail(ctx.checkpoints(SEBASTO_B, { timeLimit: left(), label: 'Inspection point' }), S4_LATE), 3, 10)
     ctx.objective(null)
 
     await ctx.radio('lenteur', '📞 Inspection complete. I shall file it under "favours owed". You owe me now, Pédale. That is how favours work.')
@@ -469,7 +517,8 @@ const story5: MissionDef = {
       ['zoe', ctx.state.flags.zoe_taunt === 'calves'
         ? '📱 voice note: how are the calves. are they "smug" yet'
         : '📱 voice note: république roundabout is a vibe check. don\'t fail it'],
-    ], () => ctx.checkpoints(RACE, { rival: { name: 'Zoé', mps: ZOE_MPS }, timeLimit: S5_TIME_LIMIT, label: 'Race' }), 8, 12)
+    ], () => orFail(ctx.checkpoints(RACE, { rival: { name: 'Zoé', mps: ZOE_MPS }, timeLimit: S5_TIME_LIMIT, label: 'Race' }),
+      'Zoé finished ages ago, went home, and posted your GPS trace. It looks like spaghetti.'), 8, 12)
     ctx.objective(null)
 
     const won = res.beatRival
@@ -482,7 +531,8 @@ const story5: MissionDef = {
       await ctx.say('zoe', 'never say "pure calf" again. respect though. fr.')
     } else {
       ctx.rel('zoe', 5)
-      await ctx.say('zoe', `${Math.round(res.seconds)} seconds. i\'ve seen faster at a pigeon funeral. you can carry my bag starting now.`)
+      const sec = Math.round(res.seconds), t = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`
+      await ctx.say('zoe', `${t}. i\'ve seen faster at a pigeon funeral. you can carry my bag starting now.`)
       await ctx.say('jm', 'C\'est la vie.')
       await ctx.say('zoe', 'ok you\'re not totally washed. like 80% washed. i\'ll allow it.')
     }
