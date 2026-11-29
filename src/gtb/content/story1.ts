@@ -103,6 +103,8 @@ const S5_TALK_FIRST = 5
 const S5_TALK_GAP_MIN = 3
 const S5_TALK_GAP_MAX = 14
 const S5_LINE_S = 5
+/** story5 night ride: Zoé's real pace for spacing the talk — the core slows follow targets (FOLLOW_SCALE 0.8) */
+const S5_NIGHT_TALK_MPS = S5_NIGHT_MPS * 0.8
 /** story5: once she stops, how long the conversation may run on before the last scene starts anyway (s) */
 const S5_TALK_OVERRUN = 25
 
@@ -369,7 +371,7 @@ const story2: MissionDef = {
       ['jm', "You ride like someone's chasing you."],
       ['zoe', "📢 someone IS chasing us. he's on a hoverboard. pedal."],
       ['josette', '📞 Dear, who is that girl shouting at you? …Pink tape. Oh. OH. Is that little Zoé Benali?'],
-      ['josette', '📞 I taught her mother to lace a wheel in 1987. I may have pointed you at family. Lose the Segway anyway, darling.'],
+      ['josette', '📞 Her grandmother fixed every bike I stole in 1968. I may have pointed you at family. Lose the Segway anyway, darling.'],
       ['zoe', "📢 josette?? josette set you on MY bike? she taught me to pick a lock when i was nine. this city is a village."],
     ], () => ctx.loseHeat({ timeLimit: S2_HEAT_LIMIT }), 2, 8)
     ctx.objective(null)
@@ -407,7 +409,7 @@ const story2: MissionDef = {
       await ctx.say('zoe', "josette's rusty peugeot is round the corner. orphan since 2019. take that. it suits you. you're both vintage.")
       const me = ctx.world.pos()
       const p = ctx.world.randomStreetPoint(me, S2_PEUGEOT_MIN, S2_PEUGEOT_MAX) ?? { x: me.x + S2_PEUGEOT_MIN, z: me.z }
-      await ctx.stealBike({ at: p, bike: 'rusty-peugeot', label: "Take Josette's rusty Peugeot (L next to it)" })
+      await ctx.stealBike({ at: p, bike: 'rusty-peugeot', label: "Take Josette's rusty Peugeot (L next to it)", leaveOld: false })   // she rides off on her fixie
       ctx.setWanted(0)   // an orphan: nobody reports an orphan
       ctx.objective(null)
       await ctx.radio('jm', "C'est la vie.")
@@ -427,7 +429,7 @@ const story2: MissionDef = {
       : grade === 'B'
         ? "📞 Not bad. A little sweaty. We'll work on the sweat. Sweat is evidence."
         : '📞 Well. You lost them in the end. So did the 1971 Tour lose Poulidor, and nobody remembers that either.')
-    await ctx.radio('josette', "📞 Her mother Samira and I go back. That shutter's been half down a month. Samira says it's the hinge. It is not the hinge.")
+    await ctx.radio('josette', "📞 Her mother Nadia and I go back. That shutter's been half down a month. Nadia says it's the hinge. It is not the hinge.")
     await ctx.radio('josette', ctx.state.flags.josette_biscuit
       ? "📞 Keep the lock pick, dear. And Brigitte Fromage wants to meet you. She always wants to meet the quick ones. She's met Zoé."
       : "📞 Next time, eat the biscuit. Brigitte Fromage is asking about you. She doesn't ask twice. Well. She asks once, with cheese.")
@@ -478,7 +480,7 @@ const story3: MissionDef = {
     const to = ctx.at(RESTAURANT)
     const route = ctx.world.routeLength(from, to) ?? S3_FALLBACK_ROUTE
     const limit = Math.round((route / 1000) * S3_SECONDS_PER_KM * slowStretch(ctx))
-    void ctx.radio('brigitte', `📞 You have ${Math.floor(limit / 60)} minutes and ${limit % 60} seconds. The chef has a soufflé he cannot hold forever. Nor can I hold my temper.`)
+    void ctx.radio('brigitte', '📞 The clock is on your little screen, Monsieur. The chef has a soufflé he cannot hold forever. Nor can I hold my temper.')   // the core stretches limits (TIME_SLACK), so no number here
 
     ctx.objective('Deliver the Époisses behind the Opéra. Do NOT brake hard.')
     const t0 = ctx.world.time()
@@ -494,7 +496,7 @@ const story3: MissionDef = {
       ['zoe', onHerBike(ctx)
         ? '📱 voice note: if you bruise that cheese on my bike, i will know. the bike will tell me. we talk.'
         : '📱 voice note: how is the peugeot. does it creak when you lie. it creaked when josette lied and she lies constantly.'],
-      ['gerard', "📞 NEVEU! Brigitte says you're racing the Benali girl! For cheese! This is how your grandmother and I met! Except it was a herring!"],
+      ['gerard', "📞 NEVEU! Brigitte says you're racing the Benali girl! For cheese! This is how your grandparents met! Except it was a herring!"],
       ['zoe', "📱 voice note: your uncle just called me to ask my intentions. i have no intentions. i have a cheese."],
       ['brigitte', ctx.state.flags.brigitte_terms === 'gerard'
         ? '📞 Your uncle called to thank me. Twice. Then asked for a loan. The rind of that man.'
@@ -857,7 +859,7 @@ const story5: MissionDef = {
     const b = ctx.at('bastille'), na = ctx.at(NIGHT_A), nb = ctx.at(NIGHT_B)
     const len = (ctx.world.routeLength(b, na) ?? 0) + (ctx.world.routeLength(na, nb) ?? 0) || S5_NIGHT_FALLBACK
     const lines = nightLines(ctx)
-    const gap = Math.min(S5_TALK_GAP_MAX, Math.max(S5_TALK_GAP_MIN, (len / S5_NIGHT_MPS - S5_TALK_FIRST) / lines.length - S5_LINE_S))
+    const gap = Math.min(S5_TALK_GAP_MAX, Math.max(S5_TALK_GAP_MIN, (len / S5_NIGHT_TALK_MPS - S5_TALK_FIRST) / lines.length - S5_LINE_S))
     const talk = chatterRun(ctx, lines, S5_TALK_FIRST, gap)
     const lost = "You drifted off. She rode on alone along the quay — which, she'd tell you, is how she likes it. (She was lying.)"
     try {

@@ -162,13 +162,13 @@ export const RECAP: Record<string, string> = {
   story1: 'JM came home to Paris. A courier named Zoé took his line, his corner and most of his dignity.',
   story2: 'He stole a bike. It was hers. They outran the Brigade together, bickering the whole way.',
   story3: 'A cheese run made them partners. On a bench by the Seine, they almost had a real conversation.',
-  story4: 'JM rang every bell in Lenteur\'s route to spring her. She was not worried. She said so twice.',
+  story4: 'JM rode Lenteur\'s bell inspection, poetry and all, to spring her. She was not worried. She said so twice.',
   story5: 'A race, then a night ride along the quays. Somewhere on the way, it stopped being a rivalry.',
-  story6: 'PAX hired the duo. Zoé owes him money. JM does not know. JM is the only one who doesn\'t.',
-  story7: 'The Mime\'s files proved PAX bribed the council. Zoé\'s name was on his payroll.',
+  story6: 'PAX hired the duo, then cornered Zoé alone: his loan, her mother\'s shop. She told JM it was nothing.',
+  story7: 'The Mime\'s papers proved PAX bribed the council. Line 14 of his payroll: BENALI, Z. JM read it four times.',
   story8: 'The Great Vélib\' Heist went perfectly. Then Zoé rode off with the Golden Vélib\'. To PAX.',
   story9: '"i messed up," she texted. Then every cyclist in Paris rode behind the two of them.',
-  story10: 'They beat PAX on a tandem. JM finally rode for someone. C\'est la vie, now with meaning.',
+  story10: 'They beat PAX on her grandmother\'s tandem. The Mime said one word. JM finally rode for someone.',
 }
 
 /** the intro plus a line for each of the last `n` completed story missions (in order completed); [] with none */

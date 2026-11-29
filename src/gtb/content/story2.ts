@@ -5,7 +5,7 @@
  *
  * Flags read (defensive defaults): zoe_race_won, zoe_bench_sincere, jm_kept_her_bike, zoe_night, jm_said_maybe (story1–5); rel.zoe.
  * Flags set here: zoe_almost_told, zoe_pax_defiant, pax_bikes_returned (6) · mime_respect, jm_confronted + jm_confronted_zoe (7) ·
- * heist_style ('quiet' | 'style'), s8_kiss (8) · jm_forgave, jm_forgave_now, jm_made_her_earn_it, cm_zoe_lead (9) · finale_argument, jm_rides_for,
+ * heist_style ('quiet' | 'style'), s8_kiss (8; 8–9 read jm_confronted OR the hub's jm_confronted_zoe) · jm_forgave, jm_forgave_now, jm_made_her_earn_it, cm_zoe_lead (9) · finale_argument, jm_rides_for,
  * ending ('benali_pedale' | 'bickering'), game_complete (10).
  */
 import type { MissionDef, MissionCtx, LatLon, Place } from '../api.ts'
@@ -75,6 +75,10 @@ const S10_BIKE = 'tandem'
 const S10_BIKE_SPEED = BIKES.find(b => b.id === S10_BIKE)?.speed ?? 1
 
 const wait = (ctx: MissionCtx, s: number) => ctx.wait(s)
+/** the GTA-style chapter card (as story1.ts) */
+const chapter = (ctx: MissionCtx, title: string, sub: string): void => ctx.world.banner(title.toUpperCase(), sub, 4000)
+/** JM asked her about the payroll: by text in story7, or face to face at her hub (npcs.ts sets jm_confronted_zoe) */
+const confrontedHer = (ctx: MissionCtx): boolean => ctx.state.flags.jm_confronted === true || ctx.state.flags.jm_confronted_zoe === true
 const relZoe = (ctx: MissionCtx): number => ctx.state.rel.zoe ?? 0
 /** a story character rides beside the player (null: alone); optional until the engine's ctx.companion lands */
 const companion = (ctx: MissionCtx, who: 'zoe' | null): void =>
@@ -142,6 +146,7 @@ const story6: MissionDef = {
   reward: { money: 900, respect: 20 },
   passText: 'Three bikes stolen. One secret kept. JM still thinks he was helpful.',
   async run(ctx) {
+    chapter(ctx, 'Disruption', 'Chapter Six — La Défense · ZOÉ')
     await ctx.say('narrator', 'ZOÉ. The Trottinette.ai Campus. A lobby with a slide, a ball pit and no chairs. JM is "on comms".')
     await ctx.say('pax', "Zoé Benali. La Fourche. Pierre-Alexandre de Valmont — PAX. Don't shake my hand, I've disrupted handshakes.")
     await ctx.say('zoe', 'wasnt going to')
@@ -163,7 +168,6 @@ const story6: MissionDef = {
     }
 
     void ctx.radio('jm', "Right. I distract the Brigade, you take the bikes. I have a plan. The plan is mostly my calves.")
-    let stars = 1
     const distract: string[] = [
       "Update: I told a Segway cop he looked tired. He agreed. We talked for a while. He's going through a divorce. Ride faster.",
       "Update: I did a trackstand outside the commissariat to draw them off. They're filming it. One of them clapped. He's also calling it in.",
@@ -176,8 +180,8 @@ const story6: MissionDef = {
       ctx.objective(`Steal rival bike ${i + 1}/3 — owned by ${b.owner}.`)
       if (i === 1) chatter(ctx, [[20, 'kevin', "Hey! Kevin! I just met your husband by the police station! He's doing a bike trick for the cops! You guys are SO cute!"]])
       await stealing
-      ctx.setWanted(Math.max(stars, ctx.state.stars))
-      stars++
+      // the script owns the heat here: one star per bike (stolen-bike heat would stack to 5★ and JM says "three")
+      ctx.setWanted(i + 1)
       void ctx.radio('jm', distract[i])
       if (i === 0) chatter(ctx, [[6, 'pax', "Data point one acquired! I'm literally tearing up. It's the ring light."]])
       if (i === 2) chatter(ctx, [[7, 'lenteur', "La Fourche rides with Pédale's crew — / I've a thick file for him, and a thicker one for you!"]])
@@ -189,7 +193,7 @@ const story6: MissionDef = {
     await ctx.radio('zoe', "lost them. no thanks to u")
     await ctx.radio('jm', "You're welcome.")
     chatter(ctx, [
-      [4, 'josette', "Zoé, ma puce. Three in one afternoon, like your mother at twenty. Who's it for? ...Oh. Oh, that boy. Be careful, he keeps receipts."],
+      [4, 'josette', "Zoé, ma puce. Three in one afternoon, like me at twenty. Who's it for? ...Oh. Oh, that boy. Be careful, he keeps receipts."],
     ])
     await ctx.goTo('paxHQ', { label: 'the Trottinette.ai Campus' })
     await ctx.say('narrator', 'Two interns in matching vests collect the bikes. They call it "last-mile logistics". JM has hung up to "get a croissant for morale".')
@@ -233,7 +237,7 @@ const story6: MissionDef = {
       await ctx.say('jm', "Liar. You sound like me. C'est la vie.")
       await ctx.say('zoe', "don't. that's ur line, not mine")
     }
-    ctx.text('gerard', 'Neveu says you were brilliant today, Zoé! Also: the scooter man wants to ban BICYCLES?? Come to the shop, both of you 😢')
+    ctx.text('gerard', 'Neveu! Zoé says you were "adequate" on the phone today. From her that is a sonnet. Also the scooter man wants to ban BICYCLES?? Come to the shop, both of you 😢')
   },
 }
 
@@ -250,6 +254,7 @@ const story7: MissionDef = {
   reward: { money: 700, respect: 20 },
   passText: 'Proof of bribery! Obtained without a single word. And one name JM wishes he hadn\'t read.',
   async run(ctx) {
+    chapter(ctx, 'The Silent Treatment', 'Chapter Seven — Montmartre')
     await ctx.say('mime', '*is trapped in an invisible box. Notices JM. Points urgently at the box\'s invisible label: "INFORMATION".*')
     await ctx.say('jm', 'Bonjour to you too.')
     await ctx.say('mime', '*mimes a man in a quarter-zip handing over a fat envelope. Mimes counting money. Mimes a scooter. Mimes a sad bicycle.*')
@@ -348,7 +353,8 @@ const story8: MissionDef = {
   reward: { money: 2000, respect: 30 },
   passText: 'The heist worked. That was the problem.',
   async run(ctx) {
-    const confronted = ctx.state.flags.jm_confronted === true
+    const confronted = confrontedHer(ctx)
+    chapter(ctx, "The Great Vélib' Heist", 'Chapter Eight — Concorde')
     await ctx.say('brigitte', 'Monsieur Pédale. Mademoiselle Benali. Sit. Have a Mimolette. It is twenty-four months old, like my patience.')
     await ctx.say('brigitte', "There is a Vélib' painted in gold leaf, kept in a 'secure' dock by Concorde for the Mayor's photographs. Whoever rides it, Paris follows.")
     await ctx.say('zoe', 'and whoever sells it never has to work again')
@@ -394,7 +400,7 @@ const story8: MissionDef = {
       [4, 'jm', 'Why does that sound like a goodbye?'],
       [3, 'zoe', 'ride, old man'],
     ])
-    ctx.objective('Escape the Brigade Anti-Cycliste.')
+    ctx.objective("Lose the Brigade Anti-Cycliste — stay on the Golden Vélib'.")
     // the escape and the ride to the swap only count on the gold bike (swap it for a parked one and it's gone)
     const onGold = (): void => {
       if (ctx.state.bike !== 'golden-velib') throw new MissionFailed("You ditched the Golden Vélib'. Brigitte will never forgive you. She will, however, remember.")
@@ -428,7 +434,7 @@ const story8: MissionDef = {
     companion(ctx, null)
 
     ctx.objective(null)
-    await ctx.stealBike({ at: S8_SWAP, bike: 'jm-peugeot', label: 'Take back your old Peugeot (the swap)' })
+    await ctx.stealBike({ at: S8_SWAP, bike: 'jm-peugeot', label: 'Take back your old Peugeot (the swap)', leaveOld: false })   // she rides off on the gold
     await ctx.say('narrator', "She's already on the gold bike. She looks back once. Then she's gone, the wrong way, west.")
     await ctx.say('jm', '…Brigitte is south.')
 
@@ -482,7 +488,8 @@ const story9: MissionDef = {
   reward: { money: 1200, respect: 40 },
   passText: 'Three hundred riders at the Arc. Two at the front. Paris remembers it has wheels.',
   async run(ctx) {
-    const confronted = ctx.state.flags.jm_confronted === true
+    const confronted = confrontedHer(ctx)
+    chapter(ctx, 'Critical Mass', 'Chapter Nine — République · ZOÉ')
     const kissed = ctx.state.flags.s8_kiss === true
     await ctx.say('narrator', 'ZOÉ. République, the morning after. PAX glides up on a scooter shaped like a swan.')
     await ctx.say('pax', "La Fourche! My 10x! Debt: cleared, as promised. Quick update on the shop, though. Nothing personal — just strategy.")
@@ -506,14 +513,13 @@ const story9: MissionDef = {
     ctx.objective(null)
     await ctx.say('narrator', 'Benali Cycles. The shutter is down. A Trottinette.ai sticker on it: "COMING SOON: FREEDOM (€29.99/MONTH)".')
     await ctx.say('narrator', "A note taped under it, in Maman's handwriting: 'Zoé — at tante Leïla's. Not your fault. Never was. The key is where it always is. ♥'")
-    await ctx.say('zoe', 'i did it alone. i always do it alone. and look')
-    await ctx.say('zoe', '*types* i messed up. *deletes it* *types it again* *sends*')
+    await ctx.say('zoe', 'i did it alone. i always do it alone. and look. *types* i messed up. *deletes it* *types it again* *sends*')
 
     // the hand-over: the rest of the chapter is JM's
     ctx.setLead?.('jm')
     ctx.world.teleport(ctx.at('gerardShop'))
     ctx.text('zoe', 'i messed up')
-    await ctx.say('narrator', "Meanwhile — JM. Gérard's shop. The bad soup, day two.")
+    ctx.world.banner('MEANWHILE — JM', "Gérard's shop. The bad soup, day two.", 3500)
     await ctx.say('gerard', "Neveu. Your phone buzzed. I didn't look. …I looked. It's her. And she's outside. She's been outside for twenty minutes. On foot. Holding a croissant.")
     const f = await ctx.choose('jm', '(Through the window: Zoé, by the door, not knocking. The croissant is the good kind.)', [
       'Forgive her. Open the door now.',
@@ -544,19 +550,21 @@ const story9: MissionDef = {
     await ctx.say('zoe', kissed ? "and the bridge wasn't part of the plan. that was just. me. that part was real" : "the quays were real. i keep saying that because it's the only thing i'm sure of")
     if (ctx.state.flags.zoe_bench_sincere === true) await ctx.say('jm', 'On that bench by the Seine you told me one true thing. I knew there were more. I just had to wait for the right bench.')
     if (f === 1) {
-      await ctx.say('zoe', "so here's me earning it: the parade's tomorrow. we don't steal the gold back. we take the street back. critical mass. every bike in paris. you and me at the front")
+      await ctx.say('zoe', "so here's me earning it: his signing parade is tomorrow. so today we don't steal the gold back. we take the street back. critical mass. every bike in paris. you and me at the front")
       ctx.rel('zoe', 10)
       await ctx.say('jm', "…That is a good plan. I hate how good that plan is. Okay. Ride beside me.")
     } else {
       await ctx.say('zoe', "ok. so. critical mass. every bike in paris. you and me at the front. we take the street back")
     }
-    await ctx.say('gerard', '*has been listening from behind a rack of inner tubes the whole time* I MADE POSTERS. *full sob* I made them yesterday. I knew. I always know.')
-    await ctx.say('kevin', "*bursts in* GUYS! You had a FIGHT? My parents fight! They've been married forty years! THIS IS SO COOL! We start at the Bastard— the Basteel?")
-    await ctx.say('jm', 'Kevin, we are not married.')
-    await ctx.say('kevin', "That's exactly what my dad says!")
-
     ctx.state.flags.cm_zoe_lead = true
     companion(ctx, 'zoe')
+    // the comic relief rides along instead of holding up the start
+    chatter(ctx, [
+      [3, 'gerard', '*was behind a rack of inner tubes the whole time* I MADE POSTERS, neveu. *full sob* I made them yesterday. I knew. I always know.'],
+      [6, 'kevin', "GUYS! Kevin! You had a FIGHT? My parents fight! Forty years married! THIS IS SO COOL! Meet you at the Bastard— the Basteel?"],
+      [2, 'jm', 'Kevin, we are not married.'],
+      [2, 'kevin', "That's exactly what my dad says!"],
+    ])
     ctx.objective('Lead Critical Mass with Zoé: Bastille → Hôtel de Ville → Louvre → Concorde → Champs → Arc.')
     let joined = 0, drawn = 0
     const limitAt = ctx.world.time() + fairTime(ctx, S9_ROUTE, S9_PACE)
@@ -587,6 +595,7 @@ const story9: MissionDef = {
     await ctx.say('jm', 'Tomorrow, the Hôtel de Ville. PAX. The Act.')
     await ctx.say('zoe', 'together')
     await ctx.say('jm', 'Together. …I have never said that word on a bike before.')
+    companion(ctx, null)
     ctx.text('pax', "Cute parade, guys. Very analog. Tomorrow 9am the Act gets signed. 200 scooters say you'll be late. Zoé, offer's still open 🛴🛴🛴")
     ctx.text('josette', "Come by the Arc at dawn, my darlings. I have something built for two. No, not that. A bicycle. Honestly.")
   },
@@ -605,10 +614,16 @@ const story10: MissionDef = {
   reward: { money: 2000, respect: 40 },
   passText: 'Paris keeps its bicycles. Completion: 99%. (It was always going to be 99%.)',
   async run(ctx) {
-    await ctx.say('josette', "My darlings. In 1971 I stole this tandem from a Belgian wedding. The bride stayed. The groom was never seen again. Built for two, like a heist — and a heist is less paperwork than a marriage.")
-    await ctx.say('zoe', 'i call front')
-    await ctx.say('jm', 'I steer. You are the engine. I have been the engine my whole career. Today I steer.')
-    await ctx.say('zoe', "fine. but i'm judging every line u take")
+    chapter(ctx, 'Le Grand Finale', 'Chapter Ten — Étoile')
+    await ctx.say('josette', "My darlings. Île Saint-Louis, 1968: a minister's golden tandem, me, and a girl called Yamina Benali. The gold went to Pigalle. I kept the frame.")
+    await ctx.say('zoe', "…my grandmother's tandem. you kept it for fifty-eight years?")
+    await ctx.say('josette', 'Under a tarpaulin and three husbands. It wants two riders, poussin. It always did.')
+    await ctx.say('zoe', 'i steer')
+    await ctx.say('jm', 'Darling, I always steer.')
+    await ctx.say('zoe', 'not anymore')
+    await ctx.say('josette', "*sits down on a bollard, rather suddenly* …That's what she said. Word for word.")
+    await ctx.say('jm', "Then I'm the engine. I was an engine my whole career. First time I got to pick the rider.")
+    await ctx.say('zoe', "don't make me cry before a race. get on")
     ctx.objective(null)
     await ctx.stealBike({ at: 'etoile', bike: S10_BIKE, label: "Borrow Josette's tandem" })
     ctx.setWanted(0)
@@ -622,7 +637,7 @@ const story10: MissionDef = {
     ctx.objective('Beat PAX & 200 Trottinettes to the Hôtel de Ville — on the tandem.')
     chatter(ctx, [
       [8, 'kevin', "Go JM and Zoé! I'm at the Concorde with a sign! It says 'JUST MARRIED'! It's the only sign the shop had left!"],
-      [12, 'zoe', 'left here. no — ok, ur line was better. never repeat that'],
+      [12, 'zoe', 'left here. LEFT. ok. i steered, u pedalled, it worked. teamwork. never repeat that'],
       [14, 'josette', 'Chéri, I put a biscuit in every scooter charging port on the Rivoli. Old trick. Pedal.'],
       [20, 'brigitte', 'Monsieur, Mademoiselle. If you lose, I will name a cheese after you both. A very runny one. For two.'],
     ])
@@ -669,8 +684,7 @@ const story10: MissionDef = {
     await ctx.say('zoe', b === 0 ? '…ok. ok. i heard u. don\'t make me cry in a government building' : 'i heard that "don\'t tell her" bit. u said it out loud. idiot. …mine, though')
     await ctx.say('mime', '*steps out from behind a curtain. The whole room turns. He takes a breath. For the first time in his life, he speaks.*')
     await ctx.say('mime', 'Vélo.')
-    await ctx.say('narrator', 'Silence. A councillor drops his pen. Another starts to cry. Somewhere, a bell rings.')
-    await ctx.say('narrator', 'Outside, two hundred scooters chime at once: "BATTERY LOW". Then, one by one, they fall asleep in the street.')
+    await ctx.say('narrator', 'Silence. A councillor drops his pen. Outside, two hundred scooters chime at once — "BATTERY LOW" — and fall asleep in the street, one by one.')
     await ctx.say('pax', "No, no, no — it's fine, it's a feature! Scheduled downtime! Mindfulness mode! ...Does anyone have a bike I could borrow?")
     await ctx.say('jm', 'You could steal one. I know a girl.')
     await ctx.say('narrator', "The Bicycle Prohibition Act is torn up. Every Trottinette.ai contract is voided for bribery — including one 'bridge loan' on a bike shop in Belleville. PAX leaves on foot, pitching the idea of walking to nobody.")
@@ -704,7 +718,7 @@ const story10: MissionDef = {
       "and ZOÉ 'LA FOURCHE' BENALI — stunt riding, roasting, the heart of it",
       'Tonton Gérard — Pièces & Rêves (still open, technically); soup (do not)',
       'Madame Brigitte Fromage — cheese consultant, crime, romance',
-      'Mamie Josette — lock-picking, biscuits, one tandem (borrowed, 1971)',
+      'Mamie Josette — lock-picking, biscuits, one golden tandem (stripped, 1968; lent, today)',
       'Inspecteur Hugo Lenteur — poetry (unfortunately)',
       'Kevin from Ohio — navigation (do not), officiant (unlicensed)',
       'Docteur Dopage — legal department (legal-ish)',
