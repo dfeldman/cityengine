@@ -10,7 +10,7 @@ import { SEGMENTS } from './segments.ts'
 
 const K = {
   reelCombo: 4, reelSeconds: 180,
-  crownSeconds: 300, crownDare: 'valmy',
+  crownSeconds: 540, crownDare: 'grands-augustins',   // (540: the quai is ~3 km from Belleville; five minutes didn't cover the ride there)
   blendStars: 2, blendNeed: 2, blendSeconds: 240,
   foodNeed: 3, foodSeconds: 360, foodStandEvery: 40, // a new stand ahead every N s of sim time until one is eaten at
   bellNeed: 3, bellStars: 2, bellSeconds: 240,
@@ -56,13 +56,13 @@ const stuntReel: MissionDef = {
 const crowned: MissionDef = {
   open: true,
   id: 'side4-crowned', title: 'Crowned', giver: 'zoe', kind: 'side', requires: ['story6'], at: 'zoeSpot',
-  blurb: 'Zoé dares you to take a segment crown. She suggests the canal. She does not suggest it kindly.',
+  blurb: 'Zoé dares you to take a segment crown. She suggests the quai. She does not suggest it kindly.',
   reward: { money: 220, respect: 6 }, passText: 'Zoé has screenshotted it. For evidence, she says. Of what, she does not say.',
   async run(ctx) {
     await ctx.say('zoe', 'so there are crowns now. on the segments. little gold ones. the whole city is racing and nobody told the old people')
-    await ctx.say('zoe', 'i have the one on the canal towpath. valmy. it is mine. i have had it since march')
+    await ctx.say('zoe', 'i have the one on the quai. grands-augustins. by the bouquinistes. it is mine. i have had it since march')
     const c = await ctx.choose('jm', 'Zoé examines her nails with great concentration.', ['Any crown will do?', 'I\'ll take yours.'])
-    await ctx.say('zoe', c === 0 ? 'any crown. i\'m not a monster. i\'m just saying the canal one is the only one that would impress me' : 'lol. ok. i\'ll be at the lock. not watching')
+    await ctx.say('zoe', c === 0 ? 'any crown. i\'m not a monster. i\'m just saying the quai one is the only one that would impress me' : 'lol. ok. i\'ll be at the bouquinistes. not watching')
     ctx.rel('zoe', 1)
     const before = komSnap(ctx), left = clockLeft(ctx, K.crownSeconds), obj = objective(ctx)
     // the GPS brings you in from behind the gate, then points through it at the finish (a gate only starts heading that way)
@@ -74,9 +74,9 @@ const crowned: MissionDef = {
     try {
       await ctx.waitFor(() => {
         const l = left()
-        if (l <= 0) ctx.fail('"five minutes. i did it in three. in march. in the rain."')
+        if (l <= 0) ctx.fail('"nine minutes. i did it in six. in march. in the rain."')
         if (leg === 'in' && Math.hypot(ctx.world.pos().x - behind.x, ctx.world.pos().z - behind.z) < 15) { leg = 'through'; ctx.world.setWaypoint(b, seg.name) }
-        obj(`Win a segment crown (the Canal Saint-Martin one is the dare) — ${Math.ceil(l)} s`)
+        obj(`Win a segment crown (the Grands-Augustins one is the dare) — ${Math.ceil(l)} s`)
         return komSnap(ctx) !== before
       })   // (no timeLimit: it draws a second countdown and marks the step as timed; left() fails it)
     } finally { ctx.world.setWaypoint(null) }
