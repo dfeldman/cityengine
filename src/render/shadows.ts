@@ -502,7 +502,8 @@ export function shadowHull(ring: { x: number; z: number }[], height: number,
   return hull(pts)
 }
 
-function hull<T extends { x: number; z: number }>(pts: T[]): T[] {
+/** the convex hull of the points (monotone chain; duplicates and collinear points dropped) */
+export function hull<T extends { x: number; z: number }>(pts: T[]): T[] {
   const p = [...pts].sort((a, b) => (a.x - b.x) || (a.z - b.z))
   const cross = (o: T, a: T, b: T): number =>
     (a.x - o.x) * (b.z - o.z) - (a.z - o.z) * (b.x - o.x)

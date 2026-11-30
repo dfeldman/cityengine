@@ -35,7 +35,7 @@ import { MeshBuilder } from './buildings.ts'
 import { cartoonMaterial } from './cartoon-material.ts'
 import { DAYLIGHT } from './facade-material.ts'
 import { fogIsOff } from './photo.ts'
-import { penumbra, SHADOW_Y, shadowHull, shadowMaterial, shadowOffset, softHull, softShadowMaterial } from './shadows.ts'
+import { hull, penumbra, SHADOW_Y, shadowHull, shadowMaterial, shadowOffset, softHull, softShadowMaterial } from './shadows.ts'
 /** a landmark's shadow from its own vertices over this height (m), from at most this many of them */
 const LM_SHADOW_MIN_H = 1.5, LM_SHADOW_PTS = 6000
 /*
@@ -155,24 +155,29 @@ function modelShadowHulls(mb: MeshBuilder, scale: number, cosR: number, sinR: nu
   //  its moats, an L or a ring — cast its convex hull across the whole place as one dark band)
   // (past LM_SHADOW_MAX_PARTS, every part in a chunk together: a place of many small parts, the Concorde's lamps and columns, is
   //  bounded by its area; past it again, one hull of everything)
-  const chunk = (byPart: boolean): Map<string, { x: number; z: number }[]> | null => {
-    const parts = new Map<string, { x: number; z: number }[]>()
+  // (perf audit, 2026-11-30: each vertex once per part, not once per triangle it is in — about six times — and the hull taken straight,
+  //  not through shadowHull's slide of 0 m, which doubled every point again; the hull of the same points without the repeats is the same)
+  const WX = new Float64Array(n), WZ = new Float64Array(n), SX = new Float64Array(n), SZ = new Float64Array(n)
+  for (let i = 0; i < n; i++) { WX[i] = wx(i); WZ[i] = wz(i); const h = hs[i] * 0.85; SX[i] = WX[i] + off.x * h; SZ[i] = WZ[i] + off.z * h }
+  const chunkFast = (byPart: boolean): Map<string, { x: number; z: number }[]> | null => {
+    const parts = new Map<string, { x: number; z: number }[]>(), ids = new Map<string, number>(), lastIn = new Int32Array(n).fill(-1)
     for (let t = 0; t < I.length; t += 3) {
-      const v = [I[t], I[t + 1], I[t + 2]], h = v.find(high)
-      if (h === undefined) continue
-      const gx = Math.floor((wx(v[0]) + wx(v[1]) + wx(v[2])) / 3 / LM_SHADOW_CHUNK), gz = Math.floor((wz(v[0]) + wz(v[1]) + wz(v[2])) / 3 / LM_SHADOW_CHUNK)
+      const v0 = I[t], v1 = I[t + 1], v2 = I[t + 2], h = high(v0) ? v0 : high(v1) ? v1 : high(v2) ? v2 : -1
+      if (h < 0) continue
+      const gx = Math.floor((WX[v0] + WX[v1] + WX[v2]) / 3 / LM_SHADOW_CHUNK), gz = Math.floor((WZ[v0] + WZ[v1] + WZ[v2]) / 3 / LM_SHADOW_CHUNK)
       const key = byPart ? `${find(h)},${gx},${gz}` : `${gx},${gz}`
       let pts = parts.get(key)
-      if (!pts) { if (parts.size >= LM_SHADOW_MAX_PARTS) return null; parts.set(key, (pts = [])) }
-      for (const q of v) pts.push({ x: wx(q), z: wz(q) }, slid(q))
+      if (!pts) { if (parts.size >= LM_SHADOW_MAX_PARTS) return null; parts.set(key, (pts = [])); ids.set(key, ids.size) }
+      const id = ids.get(key)!
+      for (const q of [v0, v1, v2]) { if (lastIn[q] === id) continue; lastIn[q] = id; pts.push({ x: WX[q], z: WZ[q] }, { x: SX[q], z: SZ[q] }) }
     }
     return parts
   }
-  const parts = chunk(true) ?? chunk(false)
+  const parts = chunkFast(true) ?? chunkFast(false)
   if (!parts) return whole()
   lastShadowInfo.chunks = parts.size
   const out: { x: number; z: number }[][] = []
-  for (const pts of parts.values()) { const h = shadowHull(pts, 0, off); if (h.length >= 3) out.push(h) }
+  for (const pts of parts.values()) { const h = hull(pts); if (h.length >= 3) out.push(h) }
   return out
 }
 import { offsetRing } from './landmarks/parts.ts'
@@ -1272,6 +1277,10 @@ export class Landmarks {
 
   /** A tile's raw data was dropped: its models go, to be placed again when it comes back. */
   dropTile(key: string): void {
+    // (still queued: back to sleep with the tile, placed when it returns)
+    const waiting: LandmarkEntry[] = []
+    for (let i = this.queue.length - 1; i >= 0; i--) if (this.queue[i].home === key) { waiting.unshift(this.queue[i].e); this.queue.splice(i, 1) }
+    if (waiting.length) this.asleep.set(key, [...(this.asleep.get(key) ?? []), ...waiting])
     const here = this.live.get(key)
     if (!here) return
     this.live.delete(key)
@@ -1279,13 +1288,37 @@ export class Landmarks {
       for (const m of p.meshes) m.dispose()          // and with each host its signs, clock hands, rotors and water
       if (p.rec) { const i = this.placed.indexOf(p.rec); if (i >= 0) this.placed.splice(i, 1) }
     }
-    this.asleep.set(key, here.map((p) => p.e))
+    this.asleep.set(key, [...here.map((p) => p.e), ...waiting])
     for (let i = this.signs.length - 1; i >= 0; i--) if (this.signs[i].mesh.isDisposed()) this.signs.splice(i, 1)
     this.clockHands.prune()
     this.rotors.prune()
   }
 
+  /*
+   * PLACING ACROSS FRAMES (perf audit, 2026-11-30): a tile's landmarks were placed in the frame its data landed — fitting, the model,
+   * its shadow hulls — 5 s of the first 20 after load at the Louvre, frames of 600 ms. Once `defer` is on (game.ts, from gameReady)
+   * `place` queues, and `drain` places from the queue each frame within its budget (always at least one). The load itself stays
+   * synchronous, so a shot at gameReady sees what it always did; `queued` keeps __cityIdle false until the queue is empty.
+   */
+  defer = false
+  private readonly queue: { e: LandmarkEntry; home: string }[] = []
+  get queued(): number { return this.queue.length }
+  /** place queued landmarks for up to `ms` (at least one) */
+  drain(ms: number): void {
+    const t0 = performance.now()
+    while (this.queue.length) {
+      const q = this.queue.shift()!
+      this.placeNow(q.e, q.home)
+      if (performance.now() - t0 >= ms) break
+    }
+  }
+
   private place(e: LandmarkEntry, home: string): void {
+    if (this.defer) { this.queue.push({ e, home }); return }
+    this.placeNow(e, home)
+  }
+
+  private placeNow(e: LandmarkEntry, home: string): void {
     const first = !this.told.has(e)
     this.told.add(e)
     this.placing = { meshes: [], rec: null }

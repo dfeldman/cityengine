@@ -84,6 +84,8 @@ function withRuntimeSkyline(pkg: { region?: string; origin: { lat: number; lon: 
 }
 import { SF_BRIDGE_DECKS, BAY_CROSSINGS, GONDOLA_NAME, GONDOLA_TRACK, LIFT_NAME } from './city/sf/bridges.ts'
 /** seconds a ride in one of Salesforce Park's lifts takes */
+/** how long a frame spends placing queued landmarks (render/landmarks.ts `drain`; at least one a frame) */
+const LANDMARK_PLACE_MS = 4
 const LIFT_SECONDS = 6
 import { BridgeDecks, placement, toWorld } from './city/bridge-decks.ts'
 import { Sky } from './render/sky.ts'
@@ -4150,6 +4152,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
       // nothing above runs while paused
       minimap.draw(lastAt, camHeading, null)
     }
+    landmarks?.drain(LANDMARK_PLACE_MS)
     scene.render()
     // the first frame builds every tile in view at once: its cost is the stutter a new area would bring
     if (marks.firstFrame === undefined) { mark('firstFrame'); firstFrameAt = performance.now() }
@@ -4430,7 +4433,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   // the prepared tiles, for probing what reached the city (tools/, debugging)
   w.__tiles = prepared.tiles
   // nothing left to stream round the camera's focus (render/city.ts `idle`)
-  w.__cityIdle = () => city.idle
+  w.__cityIdle = () => city.idle && !landmarks?.queued
   w.__cityObj = city
   w.__Ray = Ray
   addEventListener('keydown', (e) => {
@@ -4438,6 +4441,8 @@ export async function game(canvas: HTMLCanvasElement, opts: {
     const text = JSON.stringify((w.__viewHere as () => unknown)())
     void copyText(text).then((ok) => debug.toast(`${ok ? 'view copied' : 'could not copy'} — paste it into views/${opts.city}.json\n${text}`))
   })
+  // (from here a tile's landmarks are placed a few a frame, render/landmarks.ts `drain`)
+  if (landmarks) landmarks.defer = true
   ;(window as unknown as { gameReady?: boolean }).gameReady = true
   { const g = new URLSearchParams(location.search).get('geo'); if (g) { const why = geoGo(g); if (why) debug.toast(why) } }
   // beacons (src/telemetry.ts): the rider's place for heartbeats, a frame for bug screenshots, and loading is over
