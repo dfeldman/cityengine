@@ -40,5 +40,6 @@ for (const x of [...beats, { t: +(now - t0).toFixed(1) }]) { if (x.t - prev > qu
 console.log('GAPS >', quiet, 's:', gaps.join(', ') || 'none')
 console.log('BEATS/min', (beats.length / ((now - t0) / 60)).toFixed(1), 'over', Math.round(now - t0), 's; mission now', await p.evaluate(() => window.__gtb.running()?.id ?? window.__gtb.running() ?? null))
 if (c0) console.log('CENSUS start', JSON.stringify(c0), 'end', JSON.stringify(await census()))
+console.log('PERF', JSON.stringify(await p.evaluate(() => window.__gtb.perf?.() ?? null)), 'ms per frame in the GTB engine')
 console.log('ERRORS', [...new Set(errs)].slice(0, 6).join('\n') || 'none')
 await b.close()
