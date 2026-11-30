@@ -200,7 +200,7 @@ export function createUi(): GtbUiKeys {
     set('p', s.police ?? null, v => { copEl.style.display = v ? '' : 'none'; copEl.textContent = v ?? '' })
     set('s', s.stars, v => starSpans.forEach((e, i) => e.classList.toggle('on', i < v)))
     const respectText = (): string => `${s.rank ? `${s.rank.toUpperCase()} · ` : ''}RESPECT ${Math.round(s.respect)}${s.completion ? ` · ${Math.round(s.completion)}%` : ''}`
-    set('r', s.respect, () => { respectEl.textContent = respectText() })
+    set('r', `${s.respect}|${s.rank ?? ''}`, () => { respectEl.textContent = respectText() })
     set('c', s.completion, () => { respectEl.textContent = respectText() })
     set('o', s.objective, v => { objEl.style.display = v ? '' : 'none'; objEl.innerHTML = v ? markup(v) : '' })
     set('t', s.timer == null ? null : Math.ceil(s.timer), v => {
