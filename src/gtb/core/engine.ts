@@ -1047,6 +1047,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
     if (bike) return setAction(`L — Steal ${bike.bike.name}${bike.bike.heat ? ` (${'★'.repeat(bike.bike.heat)})` : ''}`, () => steal(bike.id))
     setAction(null, null)
   }
+  let noBellT = -Infinity
   function interact(): boolean {
     if (!actionFn || busy()) return false
     const f = actionFn
@@ -1248,7 +1249,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
       case 'KeyK': { // the bell (if you own one) — Lenteur counts these
         if (e.repeat) return true
         const bell = state.items.find((i) => /bell|horn/.test(i))
-        if (!bell) { ui.toast('🔕 No bell. Lenteur would call this anarchy. Bell-Nation, Rue de Rivoli.'); return true }
+        if (!bell) { if (world.time() - noBellT > 10) { noBellT = world.time(); ui.toast('🔕 No bell. Lenteur would call this anarchy. Bell-Nation, Rue de Rivoli.') } return true }
         const horn = /horn/.test(bell) && !state.items.some((i) => /bell/.test(i))
         if (horn) audio.horn?.(); else audio.bell?.()
         state.stats.bellsRung++
