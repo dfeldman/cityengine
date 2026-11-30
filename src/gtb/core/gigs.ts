@@ -22,7 +22,8 @@ export const GIGS = {
   slipstream: { lo: 6, hi: 15, needS: 30, outGrace: 5, mps: 8, goalMin: 450, goalMax: 700, limitS: 100, money: [20, 35] as [number, number], respect: 3 },
   cake: { minM: 300, maxM: 600, mps: 4.5, slackS: 30, minS: 60, maxS: 150, arriveM: 12, windowS: 0.5, decel: 5, minV: 1.5, money: [20, 40] as [number, number], respect: 2 },
   scooter: { minM: 300, maxM: 500, mps: 6.8, countdown: 3, arriveM: 15, limitS: 120, money: [18, 32] as [number, number], respect: 2 },
-  tour: { legMin: 120, legMax: 250, stops: 3, arriveM: 10, maxMps: 4, mps: 5, slackS: 40, minS: 70, maxS: 200, money: [20, 38] as [number, number], respect: 2 },
+  tour: { legMin: 120, legMax: 250, stops: 3, arriveM: 14, maxMps: 4.5,   // (10 m / 4 m/s: a stop missed by braking a moment late)
+    mps: 5, slackS: 40, minS: 70, maxS: 200, money: [20, 38] as [number, number], respect: 2 },
   sprint: { targetMin: 230, targetMax: 280, countdown: 3, mps: 6, arriveM: 12, limitS: 90, money: [18, 30] as [number, number], respect: 2 },
 }
 
@@ -229,14 +230,17 @@ export function createGigs(world: GtbWorld, ui: GtbUi, markers: Markers, deps: G
       toast(`🎂 Deliver the wedding cake gently: ${Math.round(len)} m, ${Math.round(limit)} s. No hard braking!`, 5000)
       let t = 0, warned = false
       const samples: { t: number; v: number }[] = []
+      let lastAt = world.pos()
       return {
         handles: [bt],
         hud: () => `🎂 cake · ${Math.max(0, Math.ceil(limit - t))} s · ${Math.round(dist(world.pos(), dest))} m`,
         update(dt) {
           t += dt
           if (dist(world.pos(), dest) <= c.arriveM) return 'win'
-          // a dialogue holds the bike: the stop is the hold's, not the rider's braking
-          if (ui.busy()) samples.length = 0
+          // a dialogue or pause holds the bike, a teleport jumps it: the stop is theirs, not the rider's braking
+          const here = world.pos()
+          if (ui.busy() || world.paused?.() || dist(here, lastAt) > 15) samples.length = 0
+          lastAt = here
           const v = world.speed()
           samples.push({ t, v })
           while (samples.length > 2 && t - samples[1].t >= c.windowS) samples.shift()
@@ -270,7 +274,8 @@ export function createGigs(world: GtbWorld, ui: GtbUi, markers: Markers, deps: G
           rival.move(s.p, s.h)
           if (t >= c.countdown && !announced) { announced = true; toast('🛴 GO!', 1500) }
           if (dist(world.pos(), target) <= c.arriveM) return 'win'
-          return s.end || dist(s.p, target) <= c.arriveM || t > c.limitS ? 'fail' : null
+          // (the rival must really be there: a tie goes to the rider)
+          return s.end || dist(s.p, target) <= c.arriveM * 0.6 || t > c.limitS ? 'fail' : null
         },
       }
     },

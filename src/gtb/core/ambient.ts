@@ -36,7 +36,8 @@ export const AMBIENT = {
   /** a demonstration: crowdMin–crowdMax marchers across the street, spread spreadM apart; L to chant for a block */
   manif: { crowdMin: 3, crowdMax: 5, spreadM: 2.5, respect: 3, limitS: 90 },
   /** a flash mob of crowdMin–crowdMax dancers: ride within joinM of the middle at ≤ joinMaxSpeed m/s to join (respect); faster scatters them */
-  flashmob: { crowdMin: 4, crowdMax: 6, spreadM: 1.8, joinM: 4, joinMaxSpeed: 3.5, respect: 3, limitS: 90 },
+  flashmob: { crowdMin: 4, crowdMax: 6, spreadM: 1.8, joinM: 6, joinMaxSpeed: 4.5,   // (4 m / 3.5 m/s judged a rider still braking)
+    respect: 3, limitS: 90 },
   /** a wedding party at the kerb: pass within radiusM; with a bell L rings it (respect bellRespect), without it L waves (respect waveRespect) */
   wedding: { radiusM: 6, bellRespect: 4, waveRespect: 1, limitS: 90 },
   /** a courier offers a shortcut: stay within followM of her for followS s (she rides mps, from a point routeMinM–routeMaxM away); beyond goneM she is gone */
@@ -46,7 +47,7 @@ export const AMBIENT = {
 export type AmbientKind = 'tourist' | 'velib' | 'pigeon' | 'van' | 'race' | 'busker' | 'vendor' | 'chance' | 'dog' | 'highfive' | 'baguette' | 'manif' | 'flashmob' | 'wedding' | 'shortcut'
 const KINDS: AmbientKind[] = ['tourist', 'velib', 'pigeon', 'van', 'race', 'busker', 'vendor', 'chance', 'dog', 'highfive', 'baguette', 'manif', 'flashmob', 'wedding', 'shortcut']
 /** the events that fit on a mission's way somewhere: they neither send the rider off the route nor change the bike */
-export const TRAVEL_KINDS: readonly AmbientKind[] = ['tourist', 'pigeon', 'vendor', 'dog', 'highfive', 'baguette', 'flashmob']
+export const TRAVEL_KINDS: readonly AmbientKind[] = ['tourist', 'pigeon', 'vendor', 'dog', 'highfive', 'baguette']   // (not the flash mob: joining is a detour)
 /**
  * what the rider is doing: 'free' roaming (every event), 'travel' (a mission's untimed ride to somewhere: only
  * TRAVEL_KINDS, at longer gaps), 'busy' (a timed or tricky mission step, or wanted: nothing, and any event ends)

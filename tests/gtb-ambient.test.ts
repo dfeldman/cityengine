@@ -131,7 +131,7 @@ describe('GTB ambient', () => {
     expect(h.rewards).toEqual([]); expect(h.amb.current()).toBeNull()
   })
   it('flashmob: slow ride joins (respect), fast scatters (nothing), travel-safe', () => {
-    expect(TRAVEL_KINDS).toContain('flashmob')
+    expect(TRAVEL_KINDS).not.toContain('flashmob')   // (joining is a detour: free roam only)
     const a = fx(); a.amb.start('flashmob'); expect(a.amb.current()).toBe('flashmob'); a.w.pos = { x: 100, z: 1 }; a.w.speed = 2; a.run(1)
     expect(a.rewards).toEqual([0]); expect(a.amb.current()).toBeNull()
     const b = fx(); b.amb.start('flashmob'); b.w.pos = { x: 100, z: 1 }; b.w.speed = 9; b.run(1)
