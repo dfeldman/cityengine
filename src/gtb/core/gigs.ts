@@ -137,6 +137,7 @@ export function createGigs(world: GtbWorld, ui: GtbUi, markers: Markers, deps: G
       const start = along(path, c.headM, STEP)
       const thief = markers.rider(start.p, '#2f3640', 'Thief')
       const gb = markers.beacon(goal, '#2f3640')
+      world.setWaypoint(goal, "The thief's bolt-hole")   // (cut him off before he gets there)
       toast('🦹 The bag thief is getting away! Catch up within 8 m.', 4500)
       let run = c.headM
       return {
@@ -254,6 +255,7 @@ export function createGigs(world: GtbWorld, ui: GtbUi, markers: Markers, deps: G
       o.npc.setVisible(false)
       const rival = markers.scooter(start)
       const gb = markers.beacon(target, '#00cec9')
+      world.setWaypoint(target, 'Scooter race finish')
       const path = [start, ...rt]
       const d0 = dist(me, target)
       toast(`🛴 Race the scooter to the beacon! Go in ${c.countdown} s.`, 4000)
@@ -310,6 +312,7 @@ export function createGigs(world: GtbWorld, ui: GtbUi, markers: Markers, deps: G
       o.npc.setVisible(false)
       const rival = markers.rider(start, '#ff4757', 'Courier')
       const gb = markers.beacon(target, '#ff4757')
+      world.setWaypoint(target, 'Sprint finish')
       const path = [start, ...rt]
       toast(`🏁 Sprint! First to the beacon in ${c.countdown} s.`, 4000)
       let t = 0, announced = false
