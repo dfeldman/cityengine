@@ -47,7 +47,7 @@ if (!process.env.GIGONLY) {
 // 3. a gig: offered, accepted with L
 if (!process.env.VENDORONLY) {
   await ev(() => { window.__gtb.ambient.cancel(); window.__gtb.gigs.cancel() })
-  const ok = await ev(() => window.__gtb.gigs.offer('parcel'))
+  const ok = await ev((k) => window.__gtb.gigs.offer(k), process.env.GIGKIND ?? 'parcel')
   const g = await ev(() => window.__gtb.gigs.at())
   if (g) { await ev((q) => { window.__gtbWorld.cruise(0); window.__gtb.tpXZ(q.x + 1.5, q.z + 1.5) }, g); await p.waitForTimeout(2500) }   // (held still: the steal step's e-bike is quick to pass 4.5 m/s)
   const pill = await ev(() => window.__gtb.action())
