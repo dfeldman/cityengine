@@ -1248,13 +1248,15 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
         return interact()
       case 'KeyK': { // the bell (if you own one) — Lenteur counts these
         if (e.repeat) return true
-        const bell = state.items.find((i) => /bell|horn/.test(i))
+        // DINGDING (cheat): everything is a bell, and a loud one
+        const mania = !!cheatFlags.bellMania
+        const bell = state.items.find((i) => /bell|horn/.test(i)) ?? (mania ? 'bell' : undefined)
         if (!bell) { if (world.time() - noBellT > 10) { noBellT = world.time(); ui.toast('🔕 No bell. Lenteur would call this anarchy. Bell-Nation, Rue de Rivoli.') } return true }
         const horn = /horn/.test(bell) && !state.items.some((i) => /bell/.test(i))
         if (horn) audio.horn?.(); else audio.bell?.()
         state.stats.bellsRung++
         // the Brigade's weakness (Lenteur's bell obsession): an officer alongside startles and stops
-        const stunned = state.stars > 0 ? (wanted as { startle?(h: boolean, k?: number): number }).startle?.(horn, perks(state.respect).bellStun) ?? 0 : 0
+        const stunned = state.stars > 0 ? (wanted as { startle?(h: boolean, k?: number): number }).startle?.(horn || mania, perks(state.respect).bellStun * (mania ? 2 : 1)) ?? 0 : 0
         if (stunned) { bump('n_startle', stunned); ui.toast(pick(STARTLED)!, 3500) }
         return true
       }

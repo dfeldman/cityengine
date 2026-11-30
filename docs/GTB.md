@@ -279,6 +279,6 @@ No `TODO` comments exist in `src/gtb`. Limits visible in the code:
 - Paris only (paris-centre); the SF city has no GTB content.
 - The Brigade chases along the rider's trail, with no routing; it is simple, not smart.
 - The game has no jumps, so the stunt bonus only reads steep drops.
-- JETPACK is a joke code with no effect; DINGDING sets `bellMania` but nothing reads it yet.
+- JETPACK is a joke code with no effect (on purpose). DINGDING rings without a bell and stops the Brigade further and longer.
 - At most 4 avatar-kit bodies exist at once; extra NPCs fall back to primitive figures.
 - Ambient events in missions only on untimed travel legs, and only the tourist and the pigeons.
