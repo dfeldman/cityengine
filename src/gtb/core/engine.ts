@@ -329,7 +329,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
   })
   /** counters for the new mechanics' achievements (content/achievements.ts), in the save's flags */
   const bump = (k: string, n = 1): void => { state.flags[k] = Number(state.flags[k] ?? 0) + n }
-  const gigs = createGigs(wpProxy('gig'), ui, markers, { reward: (m, r) => { bump('n_gigs'); reward(m, r, true) },   // (the gig's own toast says it) payMul: () => perks(state.respect).gigPay, rand })
+  const gigs = createGigs(wpProxy('gig'), ui, markers, { reward: (m, r) => { bump('n_gigs'); reward(m, r, true) /* the gig's own toast says it */ }, payMul: () => perks(state.respect).gigPay, rand })
   let gigClock = 0, gigNext = GIG_EVERY_MIN_S
   const style = createStyle(world, ui, { reward: (m, r, q) => { state.flags.max_combo = Math.max(Number(state.flags.max_combo ?? 0), style.multiplier - 1) /* the ×N shown is multiplier − 1 */; state.flags.last_combo = style.multiplier - 1; bump('combo_seq'); reward(Math.round(m * perks(state.respect).stylePay), r, q) } })
   // Strava-style timed segments (core/segments.ts, content/segments.ts): free roam's street races against the clock
