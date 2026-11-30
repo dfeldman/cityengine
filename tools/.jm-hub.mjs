@@ -1,0 +1,22 @@
+// JM outside Gérard's shop while roaming as Zoé: switch, go there, check the pill and shoot. (:5210)
+import { chromium } from 'playwright'
+const out = process.argv[2] ?? 'jmhub.jpg'
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=metal', '--ignore-gpu-blocklist'] })
+const p = await b.newPage({ viewport: { width: 800, height: 500 } })
+const errs = []; p.on('pageerror', (e) => errs.push(e.message.slice(0, 200)))
+await p.goto('http://localhost:5210/?city=paris-centre&mode=couch&gtb=1&gtbreset=1&gtbdone=story1,story2,story3,story4,story5,story6')
+await p.waitForFunction('window.gameReady === true && !!window.__gtb?.beats', null, { timeout: 400000 })
+await p.waitForTimeout(3000)
+console.log('switch', await p.evaluate(() => window.__gtb.switchLead('zoe')))
+for (let i = 0; i < 8; i++) { await p.keyboard.press('Enter'); await p.waitForTimeout(800) }
+await p.evaluate(() => window.__gtb.tp('gerardShop'))
+await p.waitForTimeout(4000)
+const near = await p.evaluate(() => { const n = window.__scene.transformNodes.filter((t) => t.name === 'npc'); const me = window.__gtbWorld.pos(); return n.map((t) => Math.round(Math.hypot(t.position.x - me.x, t.position.z - me.z))) })
+console.log('npcs near', JSON.stringify(near), 'lead', await p.evaluate(() => window.__gtb.lead?.()))
+// stand by JM (4 m east, 3 m north of the shop)
+await p.evaluate(() => { const a = window.__gtb.jmAt(); if (a) window.__gtb.tpXZ(a.x + 1.5, a.z + 1.5) })
+await p.waitForTimeout(2500)
+console.log('pill', await p.evaluate(() => window.__gtb.action()))
+await p.screenshot({ path: out, type: 'jpeg', quality: 45 })
+console.log('ERRORS', errs.slice(0, 3).join(' | ') || 'none')
+await b.close()

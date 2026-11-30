@@ -1102,7 +1102,8 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
   function refreshJm(): void {
     const want = lead === 'zoe' && !running && canSwitch() && !!PLACES.gerardShop
     if (want && !jmHub) {
-      const shop = resolve('gerardShop'), at = world.snap({ x: shop.x + 4, z: shop.z + 3 }) ?? { x: shop.x + 4, z: shop.z + 3 }
+      // far enough from the door (SHOP_RADIUS) that his pill, not the garage's, comes up beside him
+      const shop = resolve('gerardShop'), at = world.snap({ x: shop.x + 13, z: shop.z + 9 }) ?? { x: shop.x + 13, z: shop.z + 9 }
       jmHub = { at, h: markers.npc(at, dialogue.look('jm')) }
     } else if (!want && jmHub) { jmHub.h.remove(); jmHub = null }
   }
@@ -1372,7 +1373,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
     const setWp = world.setWaypoint.bind(world)
     world.setWaypoint = (p, label) => { lastWp = p ? { p, label } : null; setWp(p, label) }
     ;(window as unknown as { __gtb: unknown }).__gtb = {
-      beats: () => beats, perf: () => ({ avg: +perf.avg.toFixed(3), max: +perf.max.toFixed(2) }), gigs: { offer: (k?: string) => (gigs.offer as (k?: string) => boolean)(k), current: () => gigs.current(), at: () => gigs.giverAt?.() ?? null, engaged: () => gigs.engaged, cancel: () => gigs.cancel() }, style: () => ({ combo: style.combo, x: style.multiplier, hud: style.hud() }), mate: (who: string | null) => (running?.ctx as { companion?(w: unknown): void } | undefined)?.companion?.(who), pacing: { why: () => ({ why: pacing.why, mode: ambientMode(), busy: ui.busy(), hold: dialogue.holding(), quiet: +(world.time() - lastBeat).toFixed(1), amb: ambient.current() }), eligible: () => pacing.eligible().map(c => c.id), call: (id: string) => { const c = content.calls?.find(x => x.id === id); return c ? playCall(c) : null } },
+      beats: () => beats, jmAt: () => jmHub?.at ?? null, perf: () => ({ avg: +perf.avg.toFixed(3), max: +perf.max.toFixed(2) }), gigs: { offer: (k?: string) => (gigs.offer as (k?: string) => boolean)(k), current: () => gigs.current(), at: () => gigs.giverAt?.() ?? null, engaged: () => gigs.engaged, cancel: () => gigs.cancel() }, style: () => ({ combo: style.combo, x: style.multiplier, hud: style.hud() }), mate: (who: string | null) => (running?.ctx as { companion?(w: unknown): void } | undefined)?.companion?.(who), pacing: { why: () => ({ why: pacing.why, mode: ambientMode(), busy: ui.busy(), hold: dialogue.holding(), quiet: +(world.time() - lastBeat).toFixed(1), amb: ambient.current() }), eligible: () => pacing.eligible().map(c => c.id), call: (id: string) => { const c = content.calls?.find(x => x.id === id); return c ? playCall(c) : null } },
       target: () => lastWp, tpXZ: (x: number, z: number) => world.teleport({ x, z }),
       ui: () => (document.getElementById('gtb-ui')?.innerText ?? '').replace(/\s+/g, ' '),
       state, start: rt.start, pass: rt.pass, fail: rt.fail, running: rt.running,
