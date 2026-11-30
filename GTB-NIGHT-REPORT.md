@@ -12,7 +12,7 @@ Everything is on branch **`gtb`** in `.claude/worktrees/gtb`. Nothing is merged 
 
 **Played through in the browser:**
 - Story 1 (ridden by the bot, 564 s, with the pigeon, food stand, tourist, tips and calls along the way), story 2 (bot) and story 9 (Zoé → JM mid-mission): all passed.
-- With `gtb-play`: story 4 passed. Stories 5, 6 and 8 ran with no errors up to the driver's step limit. Story 7 fails at "The PAX courier spotted you!": the teleporting driver lands on the courier it should tail, a limit of that driver.
+- With `gtb-play`: story 4 passed. Stories 5, 6 and 8 ran with no errors up to the driver's step limit. The teleporting driver fails story 7's tailing step (it lands on the courier), but the ride bot passes story 7.
 - Story 6 as Zoé, no errors.
 - All five new side missions start and run without errors.
 - The steal chance, gig, food stall and the Brigade alongside, via `tools/gtb-visible-probe.mjs` and `tools/.cop-shot.mjs`.
@@ -32,7 +32,8 @@ Everything is on branch **`gtb`** in `.claude/worktrees/gtb`. Nothing is merged 
 | Stuck behind a car | Once you've been stopped behind a standing car for 3 s: **one ↓ backs up** (it stops by itself after 2.5 m), ↑ gives your power back, and **←/→ edge round** 2.5× faster. A hint says so. Verified with `tools/unstick-probe.mjs`. |
 
 ## Also fixed
-- **Tailing missions** (story 7's courier) now show the distance band to keep on the HUD, "42 m (keep 15–120 m)". Before, it was only "42 m", so you couldn't know you'd be spotted under 15 m. The bot still gets spotted in story 7.
+- **Today's challenges**: three goals a day, the same all day and new tomorrow, each paid when done. They're listed in the phone's Missions screen.
+- **Tailing missions** (story 7's courier) now show the distance band to keep on the HUD, "42 m (keep 15–120 m)". Before, it was only "42 m", so you couldn't know you'd be spotted under 15 m. With the band showing, the ride bot now passes story 7 (843 s).
 - A third of street races, once JM knows Zoé, are against Zoé herself, on her own avatar and with her own lines.
 - **4 new street events**: a dog chase, a high five, a dropped baguette and a manif. That makes 12 kinds, and all 12 start in the real game with no errors (`tools/.ambient-kinds.mjs`). The phone's Missions list has a new entry, "Ask around for a street gig".
 - **Story 1's opening ride** has a scripted pigeon ambush at 70 s, a food stand at 140 s and a lost tourist at 225 s. Four first-ride tips (effort, phone, map, getting off and unstuck) show once per save.

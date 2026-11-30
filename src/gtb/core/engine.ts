@@ -20,6 +20,7 @@ import { createGigs } from './gigs.ts'
 import { createStyle } from './style.ts'
 import { createSegments } from './segments.ts'
 import { createHide } from './hide.ts'
+import { createChallenges } from './challenges.ts'
 import { STARTLED } from './wanted.ts'
 import { perks, rankIndex, RANKS } from './rank.ts'
 import { UPGRADES, upgradeMul } from '../content/upgrades.ts'
@@ -341,7 +342,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
   const bump = (k: string, n = 1): void => { state.flags[k] = Number(state.flags[k] ?? 0) + n }
   const gigs = createGigs(wpProxy('gig'), ui, markers, { reward: (m, r) => { bump('n_gigs'); reward(m, r, true) /* the gig's own toast says it */ }, payMul: () => perks(state.respect).gigPay, rand })
   let gigClock = 0, gigNext = GIG_EVERY_MIN_S
-  const style = createStyle(world, ui, { reward: (m, r, q) => { state.flags.max_combo = Math.max(Number(state.flags.max_combo ?? 0), style.multiplier - 1) /* the ×N shown is multiplier − 1 */; state.flags.last_combo = style.multiplier - 1; bump('combo_seq'); reward(Math.round(m * perks(state.respect).stylePay), r, q) } })
+  const style = createStyle(world, ui, { reward: (m, r, q) => { state.flags.max_combo = Math.max(Number(state.flags.max_combo ?? 0), style.multiplier - 1) /* the ×N shown is multiplier − 1 */; state.flags.last_combo = style.multiplier - 1; bump('combo_seq'); if (style.multiplier - 1 >= 5) bump('combo5_seq'); reward(Math.round(m * perks(state.respect).stylePay), r, q) } })
   // Strava-style timed segments (core/segments.ts, content/segments.ts): free roam's street races against the clock
   const segments = createSegments(wpProxy('segment'), ui, markers, state, { reward })
   // blend into a crowd to lose the Brigade (core/hide.ts)
@@ -350,6 +351,10 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
     cops: () => (wanted as { cops?(): { at: XZ }[] }).cops?.() ?? [],
   }, rand)
 
+  // today's challenges (core/challenges.ts): three a day, by the local date
+  const today = (): string => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
+  const challenges = createChallenges(state, today, (m, r, text) => { reward(m, r, true); ui.toast(text, 6000); audio.coin?.() })
+  let challengeT = 0
   const hideHud = (): string | null => { const p = hide.progress(); return p === null ? null : `🫥 blending in ${'▮'.repeat(Math.round(p * 8))}${'▯'.repeat(8 - Math.round(p * 8))}` }
 
   // ---------------------------------------------------------------- pacing: every line and toast is a beat
@@ -932,6 +937,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
     const items: MenuItem[] = [{ label: '📊 Stats', detail: `${completion()}% complete` }, { label: '🏆 Achievements', detail: `${ACHIEVEMENTS.filter(a => state.flags[`ach_${a.id}`]).length}/${ACHIEVEMENTS.length}` },
       { label: '🎬 Replay a story mission', detail: replayable.length ? `${replayable.length} to choose from` : 'none completed yet' },
       { label: '⏭ Skip to next mission start', detail: next ? `${chapterTitle(next)}  (€${SKIP_FARE} taxi-vélo fare)` : 'no story mission waiting' },
+      { label: "🎯 Today's challenges", detail: (() => { const r = challenges.rows(); return `${r.filter(x => x.done).length}/${r.length} done` })() },
       { label: '🧰 Ask around for a street gig', detail: running ? 'not during a mission' : gigs.current() ? 'you have one going' : 'a quick job, somewhere close', disabled: !!running || !!gigs.current() },
       ...list.map(m => ({ label: m.title, detail: `${m.giver === 'stranger' ? 'A stranger' : (npcs[m.giver]?.name ?? m.giver)} — ${m.blurb}  (€${m.reward.money})` }))]
     // GTA-style character switch (after story6; off during the story8→story9 break, when Zoé is away)
@@ -951,6 +957,8 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
       world.teleport(resolve(next.at))
       ui.toast(`🚕 Taxi-vélo: −€${SKIP_FARE}. "Pourboire? Non? Bon."`)
     } else if (i === 4) {
+      void ui.stats("Today's challenges", challenges.rows().map(r => [`${r.done ? '✓' : '○'} ${r.text}`, r.done ? `done  (+€${r.money})` : `${r.have}/${r.need}  ·  €${r.money}`] as [string, string]))
+    } else if (i === 5) {
       // a gig on demand (core/gigs.ts): someone close by has a job; the GPS finds them
       if (running || gigs.current()) return
       if (!gigs.offer()) { ui.toast('🧰 Nobody round here needs anything right now. Try another street.'); return }
@@ -958,7 +966,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
       if (at) setFreeWaypoint(at, 'Street gig')
       ui.toast('🧰 Word is someone close by needs a rider. GPS set.', 4000)
     } else if (i === swIdx) void switchLead(swTo)
-    else if (i > 4) { setFreeWaypoint(resolve(list[i - 5].at), list[i - 5].title); ui.toast(`🎯 ${list[i - 5].title}`) }
+    else if (i > 5) { setFreeWaypoint(resolve(list[i - 6].at), list[i - 6].title); ui.toast(`🎯 ${list[i - 6].title}`) }
   }
   /** the switch: a wide shot and a whoosh, the other lead where they were (Zoé: her last spot, else zoeSpot /
    * Benali Cycles; JM: his last spot), dressed and on their own bike. Persists as state.flags.roam_lead. */
@@ -1230,6 +1238,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
       style.tick(dt, onFoot || dialogue.holding() ? 'busy' : 'free')
       segments.tick(dt, gigs.engaged || onFoot ? 'busy' : running?.def.open && state.stars === 0 ? 'free' : am)
       if (!dialogue.holding() && !ui.busy() && !ui.phoneOpen() && !world.paused()) hide.tick(dt)
+      if ((challengeT += dt) >= 1) { challengeT = 0; if (!replaying) challenges.tick() }   // (a replay changes no progress)
       // first sight of a segment gate: what it is (once per save)
       if (!state.flags.tip_segment && am === 'free' && segments.running === null && segments.blips().length && !ui.busy()) {
         state.flags.tip_segment = true
