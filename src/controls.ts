@@ -88,7 +88,7 @@ export class LocalControls implements Controls {
     // the touch screen's effort slider sets the watts outright (ui/touch.ts)
     addEventListener('sr-watts', (e) => {
       const w = Number((e as CustomEvent).detail)
-      if (Number.isFinite(w)) this.watts = Math.max(REVERSE_WATTS, Math.min(700, w))
+      if (Number.isFinite(w)) { this.watts = Math.max(REVERSE_WATTS, Math.min(700, w)); this.resumeWatts = null }
     })
   }
 
@@ -99,6 +99,9 @@ export class LocalControls implements Controls {
    */
   blocked?: () => boolean
   private resumeWatts: number | null = null
+  /** the game ends a one-press reverse (backed far enough): the power from before ↓ comes back */
+  resume(): void { if (this.resumeWatts !== null && this.watts < 0) this.watts = this.resumeWatts; this.resumeWatts = null }
+  get reversing(): boolean { return this.resumeWatts !== null && this.watts < 0 }
 
   steerAxis(): -1 | 0 | 1 {
     const l = this.down.has('ArrowLeft') || this.down.has('KeyA')
@@ -133,7 +136,7 @@ export class LocalControls implements Controls {
         break
       case 'ArrowDown':
         if (bike && this.watts > 0 && this.blocked?.()) { this.resumeWatts = this.watts; this.watts = REVERSE_WATTS }
-        else if (bike) this.watts -= 15 * big
+        else if (bike) { this.watts -= 15 * big; this.resumeWatts = null }
         else this.footStep(false, big > 1)
         e.preventDefault()
         break

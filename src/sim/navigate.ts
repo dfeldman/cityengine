@@ -286,7 +286,7 @@ export class Navigator {
     if (dt <= 0) return
     const steering = this.fast && this.held !== 0
     // held steering (fast input), else the weave's strip, else a nudge's target (slow input: A/D) still to reach
-    let target = steering ? this.offset + this.held : this.weaveTarget ?? (Math.abs(this.offsetTarget - this.offset) > 0.05 ? this.offsetTarget : null)
+    let target = steering ? this.offset + this.held : this.weaveTarget ?? (this.clock < this.manualUntil && Math.abs(this.offsetTarget - this.offset) > 0.05 ? this.offsetTarget : null)
     if (target === null) return
     target = Math.max(-this.maxOffset, Math.min(this.maxOffset, target))
     if (this.fenceLo !== null) target = Math.max(target, Math.min(this.offset, this.fenceLo))

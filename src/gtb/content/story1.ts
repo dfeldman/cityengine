@@ -243,8 +243,9 @@ const story1: MissionDef = {
     // once Gérard's calls run out, the opening teaches street food: a stand on the way (core/ambient.ts 'vendor')
     void (async () => {
       if (await maybe(ctx, () => arrived, S1_FOOD_AT)) return
+      // the stand first: Gérard only mentions one that is really there
+      if (!ctx.street?.('vendor')) return
       await ctx.radio('gerard', "📞 Neveu! You sound hungry. Your calves sound hungry. There is a stand on your way — slow down, say Gérard sent you. They will charge double. Out of respect.")
-      ctx.street?.('vendor')
     })().catch(() => { /* the mission ended first */ })
     await withChatter(ctx, [
       ['jm', 'Seven years away. Paris still has the fastest rude people in Europe.'],

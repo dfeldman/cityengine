@@ -323,7 +323,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
   const bump = (k: string, n = 1): void => { state.flags[k] = Number(state.flags[k] ?? 0) + n }
   const gigs = createGigs(wpProxy('gig'), ui, markers, { reward: (m, r) => { bump('n_gigs'); reward(Math.round(m * perks(state.respect).gigPay), r) }, rand })
   let gigClock = 0, gigNext = GIG_EVERY_MIN_S
-  const style = createStyle(world, ui, { reward: (m, r, q) => { state.flags.max_combo = Math.max(Number(state.flags.max_combo ?? 0), style.multiplier); reward(Math.round(m * perks(state.respect).stylePay), r, q) } })
+  const style = createStyle(world, ui, { reward: (m, r, q) => { state.flags.max_combo = Math.max(Number(state.flags.max_combo ?? 0), style.multiplier - 1) /* the ×N shown is multiplier − 1 */; reward(Math.round(m * perks(state.respect).stylePay), r, q) } })
   // Strava-style timed segments (core/segments.ts, content/segments.ts): free roam's street races against the clock
   const segments = createSegments(wpProxy('segment'), ui, markers, state, { reward })
   // blend into a crowd to lose the Brigade (core/hide.ts)
@@ -1143,7 +1143,10 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
       gigs.tick(dt, am)
       if (am === 'free' && !onFoot && !gigs.current() && !ambient.active && segments.running === null && !ui.busy()) {
         gigClock += dt
-        if (gigClock >= gigNext && gigs.offer()) { gigClock = 0; gigNext = GIG_EVERY_MIN_S + rand() * (GIG_EVERY_MAX_S - GIG_EVERY_MIN_S) }
+        if (gigClock >= gigNext) {
+          if (gigs.offer()) { gigClock = 0; gigNext = GIG_EVERY_MIN_S + rand() * (GIG_EVERY_MAX_S - GIG_EVERY_MIN_S) }
+          else gigNext = gigClock + 5   // nowhere to put one here: look again shortly, not every frame
+        }
       } else if (gigs.current()) gigClock = 0
       // a gig in hand: no street event on top of it
       ambient.tick(dt, gigs.engaged ? 'busy' : am)

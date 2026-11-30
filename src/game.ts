@@ -163,7 +163,9 @@ import { EndScreen } from './ui/end-screen.ts'
 import { Tools } from '@babylonjs/core/Misc/tools'
 import { EDGE_SPEED, EDGE_SPEED_BLOCKED, Navigator, pointAlong } from './sim/navigate.ts'
 /** a standing car this close ahead, the rider stopped: blocked (faster sidestep, one-press reverse, a hint after BLOCKED_HINT_S) */
-const BLOCKED_GAP_M = 2.5, BLOCKED_HINT_S = 1.2
+const BLOCKED_GAP_M = 2.5, BLOCKED_HINT_S = 3
+/** stalled this long before it counts as blocked (a red-light queue clears sooner; ↓ there must still just ease off), s; a one-press reverse ends after backing this far, m */
+const BLOCKED_SETTLE_S = 3, REVERSE_MAX_M = 2.5
 import type { CityQueries, GameMode as PlayedGame, ModeHost } from './game/mode.ts' // GAME MODES (docs/GAME-MODES.md)
 import { makeMode, NO_MODE, pickGame } from './game/games.ts'
 import { TestKit } from './game/testkit.ts'
@@ -1788,8 +1790,8 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   // slow input: ↑ cancels a signalled turn that has not latched yet, rather than adding power (src/controls.ts)
   if (controls instanceof LocalControls) controls.turnPending = () => !nav.fast && !nav.isCommitted && nav.requested !== 'straight'
   /** stopped against a car that is not moving (sim/navigate.ts edges round faster; ↓ backs up in one press: controls.ts) */
-  let blockedNow = false, blockedFor = 0, blockedHinted = false
-  if (controls instanceof LocalControls) controls.blocked = () => blockedNow
+  let blockedNow = false, blockedFor = 0, blockedHinted = false, backedM = 0
+  if (controls instanceof LocalControls) controls.blocked = () => blockedNow && blockedFor >= BLOCKED_SETTLE_S
   ;(window as unknown as { __unstick: unknown }).__unstick = () => ({ power: controls.measured().power, blocked: blockedNow, for: +blockedFor.toFixed(1), lead: lastLead, offset: +nav.sideOffset.toFixed(2), travelled: +nav.travelled.toFixed(2) })
   // fast input: the direction held last frame, so a fresh press is also a tap (a turn just ahead, however brief)
   let lastAxis: -1 | 0 | 1 = 0
@@ -3101,7 +3103,8 @@ export async function game(canvas: HTMLCanvasElement, opts: {
       // a game's marker (GTB's Brigade alongside) stood on the street above or below (owner's "visible" ask, 2026-11-29)
       groundY: (p) => {
         const g = city.terrain.heightAt(p.x, p.z), at = lastDrawn
-        return at && Math.hypot(p.x - at.x, p.z - at.z) < 60 ? nearLevel(g, lastY, 2.5) : g
+        // close by only (on a 20% San Francisco hill the street 15 m away really is 3 m higher)
+        return at && Math.hypot(p.x - at.x, p.z - at.z) < 15 ? nearLevel(g, lastY, 2.5) : g
       },
       landmarks: () => [...(landmarks?.placed ?? []), ...(pkg.landmarks ?? [])],
       places: function* () { yield* landmarks?.placed ?? []; yield* staticPlaces },
@@ -3465,11 +3468,13 @@ export async function game(canvas: HTMLCanvasElement, opts: {
       // stopped (held behind a car, or against one): edge sideways round it (Navigator.sidestep), quicker when it's a
       // standing car in the way; and say how to get out, once a stop
       blockedNow = !opts.freeze && !hold && !!lastLead && lastLead.gap < BLOCKED_GAP_M && lastLead.speed < 0.5 && state.speed < 0.3 && !onFoot()
-      nav.edgeSpeed = blockedNow ? EDGE_SPEED_BLOCKED : EDGE_SPEED
+      nav.edgeSpeed = blockedNow && blockedFor >= BLOCKED_SETTLE_S ? EDGE_SPEED_BLOCKED : EDGE_SPEED
       blockedFor = blockedNow ? blockedFor + dt : 0
       if (!blockedNow && state.speed > 1) blockedHinted = false
       if (blockedFor > BLOCKED_HINT_S && !blockedHinted) { blockedHinted = true; hud.note(nav.fast ? 'blocked — hold ← or → to edge round it, ↓ to back up' : 'blocked — A or D to edge round it, ↓ to back up') }
-      if (!opts.freeze && !hold && lastRider && state.speed < 0.3) nav.sidestep(dt)
+      // a one-press reverse (controls.ts) stops after REVERSE_MAX_M: not on back into the traffic behind
+      if (controls instanceof LocalControls && controls.reversing) { backedM += (state.reverse ?? 0) * dt; if (backedM >= REVERSE_MAX_M) { controls.resume(); backedM = 0 } } else backedM = 0
+      if (!opts.freeze && !hold && lastRider && state.speed < 0.3 && !onFoot() && !uTurn) nav.sidestep(dt)
       // inside a vehicle the rider was let through: very slowly (the last resort above)
       if (lastRider && traffic.creeping(lastRider.box)) ride.cap(1.5)
       if (before && lastRider && crossed.length === 0) {
