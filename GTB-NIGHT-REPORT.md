@@ -64,6 +64,8 @@ Everything is on branch **`gtb`** in `.claude/worktrees/gtb`. Nothing is merged 
 - Fragile cargo is no longer bruised by stopping to talk.
 - Gigs and segments share one GPS pin with missions and the free waypoint.
 
+**Stability** (20 simulated minutes of free roam): no page errors, scene counts flat at the same plateau, GTB engine 0.07 ms a frame. Over that long a ride the pace thins to about 4.5 beats a minute, with occasional 40–80 s gaps. Part of that is the probe accepting gigs and then ignoring them: an accepted gig holds the director until it times out.
+
 **Leak check** (`tools/.census.mjs`, 10 minutes of riding, GTB on and off): the base game levels off after it streams in. GTB levels off at about 170 more materials (871 against 702), with meshes creeping up about 28 every 2.5 minutes, so no leak to worry about.
 
 **Economy check** (a Sonnet subagent read the numbers). Applied to tonight's systems only:
