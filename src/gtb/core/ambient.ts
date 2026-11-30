@@ -25,7 +25,8 @@ export const AMBIENT = {
   /** a food stand comes first in line below this much energy (couch mode's bar, 0–1) */
   vendor: { hungryBelow: 0.4 },
   /** a good bike left unlocked, owner inside: this long before they come out, s; respect for a clean getaway */
-  chance: { windowS: 25, respect: 2 },
+  // (cooldownS: a stolen bike sells at its full value in Gérard's garage, so a chance every few minutes out-earned the story)
+  chance: { windowS: 25, respect: 2, cooldownS: 480 },
 }
 
 export type AmbientKind = 'tourist' | 'velib' | 'pigeon' | 'van' | 'race' | 'busker' | 'vendor' | 'chance'
@@ -392,8 +393,10 @@ export function createAmbient(world: GtbWorld, ui: GtbUi, markers: Markers, stat
     return e
   }
 
+  let lastChance = -Infinity
   function mkChance(): Ev | null {
-    if (!deps.chanceBike) return null
+    if (!deps.chanceBike || clock - lastChance < AMBIENT.chance.cooldownS) return null
+    lastChance = clock
     const p = ahead(AMBIENT.spawnMinM * 0.5, AMBIENT.spawnMaxM * 0.7); if (!p) return null
     const b = deps.chanceBike(p); if (!b) return null
     const bt = markers.beacon(p, '#7dff9a')

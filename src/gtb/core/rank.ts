@@ -10,10 +10,10 @@ export interface Rank {
 
 export const RANKS: readonly Rank[] = [
   { at: 0, title: 'Touriste', perk: '' },
-  { at: 20, title: 'Coursier', perk: 'Street gigs pay 25% more: word gets around.' },
-  { at: 50, title: 'Habitué', perk: "Street food 30% off: 'for you, the regular price. The real one.'" },
-  { at: 100, title: 'Figure du Quartier', perk: 'Style combos pay 25% more: people film you now.' },
-  { at: 200, title: 'Légende de Paris', perk: 'Your bell stops the Brigade twice as long: they ask for autographs.' },
+  { at: 25, title: 'Coursier', perk: 'Street gigs pay 25% more: word gets around.' },
+  { at: 70, title: 'Habitué', perk: "Street food 30% off: 'for you, the regular price. The real one.'" },
+  { at: 140, title: 'Figure du Quartier', perk: 'Style combos pay 25% more: people film you now.' },
+  { at: 260, title: 'Légende de Paris', perk: 'Your bell stops the Brigade twice as long: they ask for autographs.' },
 ]
 
 export const RANK_PERK = { gigPay: 1.25, foodPrice: 0.7, stylePay: 1.25, bellStun: 2 }

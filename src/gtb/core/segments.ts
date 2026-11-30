@@ -10,7 +10,8 @@ export const SEGMENT = {
   showM: 250, maxBeacons: 3, startM: 12, minSpeed: 2, dirDot: 0.3, finishM: 15,
   abandonX: 2.5, offLineM: 400, rearmM: 60, scanS: 0.5,
   /** under par: base + scale × (fraction under par, capped at capFrac / capFrac) */
-  money: { base: 30, scale: 100, capFrac: 0.4, pbOver: 8, repeatShare: 0.25 },
+  // (base 30 / pbOver 8 / repeat 0.25 paid less than a minute of combos for a hard-won crown)
+  money: { base: 60, scale: 120, capFrac: 0.4, pbOver: 20, repeatShare: 0.4 },
   respect: { kom: 5, pb: 2 },
   /** the legend's ghost rides the segment at par pace (a rival to see, not a line on the HUD); its jersey */
   ghost: true, ghostColour: '#f2f2f2',

@@ -46,6 +46,14 @@ Everything is on branch **`gtb`** in `.claude/worktrees/gtb`. Nothing is merged 
 
 **Leak check** (`tools/.census.mjs`, 10 minutes of riding, GTB on and off): the base game levels off after it streams in. GTB levels off at about 170 more materials (871 against 702), with meshes creeping up about 28 every 2.5 minutes, so no leak to worry about.
 
+**Economy check** (a Sonnet subagent read the numbers). Applied to tonight's systems only:
+- Steal chances: at most one every 8 minutes. A stolen bike sells at full value in Gérard's garage, so frequent chances out-earned the story.
+- Style combos pay €0.12 a point (it was 0.15).
+- Segments pay more: base €60, personal best €20, repeat crowns 40%.
+- Ranks need 25 / 70 / 140 / 260 respect.
+
+**Left for you to decide:** property income and its 12-period offline cap (the real endgame at about €133/min), fines (€50 + €50 a star, capped at your cash), and bikes selling at full value in the garage. All of these predate tonight.
+
 ## Not done or not verified
 - **The ride bot**: story 2 passes. Story 3 still bruises the cheese. With the bot easing its speed it lasted 260 s instead of 54 s; the rest is braking at corners, which a real player has to manage too. Story 1 and the long side missions hit the bot's step limit before finishing; that's long rides at headless speed, not crashes.
 - The new side missions start, run and set their heat in the browser, but none was played to a pass (their rules need a real rider).
