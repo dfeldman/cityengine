@@ -2897,7 +2897,10 @@ export class City {
   private addFigureFree(a: { ring?: { x: number; z: number }[]; x: number; z: number; r: number }, pad: number): void {
     this.figureFree.push(a)
     const stale = new Set<string>()
-    for (const [k, list] of this.pointsIn) if (list.some((f) => FIGURE_KINDS.has(f.kind) && this.figureTaken(f.x, f.z))) stale.add(k)
+    // (only the points the NEW area takes: tested against every area, each landmark placed rebuilt every tile with a figure in any
+    //  footprint — with landmarks placed a few a frame, tiles were torn down and their jobs aborted over and over; 2026-11-30)
+    const inA = (x: number, z: number): boolean => Math.hypot(x - a.x, z - a.z) <= a.r && (!a.ring || inOutline(a.ring, x, z, FIGURE_PAD))
+    for (const [k, list] of this.pointsIn) if (list.some((f) => FIGURE_KINDS.has(f.kind) && inA(f.x, f.z))) stale.add(k)
     for (const k of stale) this.rebuild(k)
   }
 
