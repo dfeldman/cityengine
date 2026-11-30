@@ -50,7 +50,7 @@ Everything is on branch **`gtb`** in `.claude/worktrees/gtb`. Nothing is merged 
 
 **Economy check** (a Sonnet subagent read the numbers). Applied to tonight's systems only:
 - Steal chances: at most one every 8 minutes. A stolen bike sells at full value in Gérard's garage, so frequent chances out-earned the story.
-- Style combos pay €0.12 a point (it was 0.15).
+- Style combos pay €0.09 a point (it was 0.15).
 - Segments pay more: base €60, personal best €20, repeat crowns 40%.
 - Ranks need 25 / 70 / 140 / 260 respect.
 

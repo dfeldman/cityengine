@@ -18,7 +18,7 @@ export const STYLE = {
   timeoutS: 4,
   /** below this speed the combo ends */
   minMps: 3,
-  eurosPerPoint: 0.12,  // (0.3, then 0.15: combos were the biggest roaming income, ~€40/min; economy check 2026-11-30)
+  eurosPerPoint: 0.09,  // (0.3, 0.15, 0.12: a ×7 combo in Paris traffic still paid €72; the biggest roaming income — 2026-11-30)
   /** a combo of at least this many points also pays respect: 1 + floor(points / respectPerPoints), max respectMax */
   bigPoints: 300, respectPerPoints: 300, respectMax: 5,
   /** a small toast every this many moves */
