@@ -1790,6 +1790,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   /** stopped against a car that is not moving (sim/navigate.ts edges round faster; ↓ backs up in one press: controls.ts) */
   let blockedNow = false, blockedFor = 0, blockedHinted = false
   if (controls instanceof LocalControls) controls.blocked = () => blockedNow
+  ;(window as unknown as { __unstick: unknown }).__unstick = () => ({ power: controls.measured().power, blocked: blockedNow, for: +blockedFor.toFixed(1), lead: lastLead, offset: +nav.sideOffset.toFixed(2), travelled: +nav.travelled.toFixed(2) })
   // fast input: the direction held last frame, so a fresh press is also a tap (a turn just ahead, however brief)
   let lastAxis: -1 | 0 | 1 = 0
   // the ride graph drawn on the ground, for seeing how a junction really works (J; render/pathmap.ts)
