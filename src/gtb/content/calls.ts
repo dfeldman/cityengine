@@ -21,6 +21,8 @@ export interface PhoneCall {
   reward?: { money?: number; respect?: number }
   /** may come again (default once per save) */
   repeat?: boolean
+  /** who picks up: JM (default) or Zoé when she is the one riding; the 'jm' lines are then hers */
+  to?: 'jm' | 'zoe'
 }
 
 const BOULANGERIE: SpeakerLook = { name: 'Madame Dupuis', colour: '#c98a3c', emoji: '🥖' }

@@ -820,7 +820,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
     for (const [who, text] of c.lines) {
       // a mission, the heat or the phone took over: hang up (and the call can come again)
       if (ambientMode() === 'busy' || ui.phoneOpen() || (running && c.when === 'free')) { if (c.lines.length > 1) ui.toast('📵 Call dropped.', 2000); return }
-      if (who === 'jm') await dialogue.radio('jm', text)
+      if (who === 'jm') await dialogue.radio(c.to === 'zoe' ? 'zoe' : 'jm', text)
       else if (npc) await dialogue.radio(npc, text)
       else await ui.line({ who: c.from as SpeakerLook, text: `📞 ${text}`, mode: 'ride' })
     }
@@ -837,7 +837,8 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
     now: () => world.time(),
     mode: ambientMode,
     lastBeat: () => lastBeat,
-    canTalk: () => lead === 'jm' && !ui.busy() && !ui.phoneOpen() && !dialogue.holding() && !world.paused(),
+    lead: () => lead,
+    canTalk: () => !ui.busy() && !ui.phoneOpen() && !dialogue.holding() && !world.paused(),
     // the quiet filled by a street event, or now and then in free roam a gig
     ambient: {
       get engaged() { return ambient.engaged || gigs.current() !== null || segments.running !== null },

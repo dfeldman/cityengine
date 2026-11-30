@@ -32,6 +32,8 @@ export interface PacingDeps {
   /** `engaged`: the rider is in the middle of a street event (one waiting to be reached does not hold a call back) */
   ambient: { readonly engaged: boolean; kick(): boolean }
   calls: readonly PhoneCall[]
+  /** who the player is now (a call is for JM or for Zoé) */
+  lead?(): 'jm' | 'zoe'
   done(missionId: string): boolean
   /** a mission is running or passed: an offer for it is stale */
   taken(missionId: string): boolean
@@ -59,6 +61,7 @@ export function createPacing(d: PacingDeps): Pacing {
     const mode = d.mode()
     return d.calls.filter(c =>
       (c.when !== 'free' || mode === 'free')
+      && (c.to ?? 'jm') === (d.lead?.() ?? 'jm')
       && (c.repeat || !d.made(c.id))
       && (c.after ?? []).every(id => d.done(id))
       && (!c.before || !d.done(c.before))
