@@ -11,7 +11,8 @@ Everything is on branch **`gtb`** in `.claude/worktrees/gtb`. Nothing is merged 
 **Older test failures:** the building and landmark test files fail with "document is not defined". They fail the same way at 93f83db2, before tonight.
 
 **Played through in the browser:**
-- Story 2 (bot) and story 9 (Zoé → JM mid-mission).
+- Story 2 (bot) and story 9 (Zoé → JM mid-mission), both passed.
+- With `gtb-play`: story 4 passed. Stories 5, 6 and 8 ran with no errors up to the driver's step limit. Story 7 fails at "The PAX courier spotted you!": the teleporting driver lands on the courier it should tail, a limit of that driver.
 - Story 6 as Zoé, no errors.
 - All five new side missions start and run without errors.
 - The steal chance, gig, food stall and the Brigade alongside, via `tools/gtb-visible-probe.mjs` and `tools/.cop-shot.mjs`.
