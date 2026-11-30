@@ -170,6 +170,15 @@ the HUD shows **Next: <chapter> — giver (place)**; timer/counter lines and a G
   cream, fruit, falafel; L while slow buys; food refills energy, some boosts; below 40% energy a stand comes first),
   **steal chance** (a bike faster than yours, unlocked outside a café: take it within 25 s and nobody saw, no heat,
   +2 respect; after that the owner is back); plus passer-by shouts.
+- **Skill mechanics instead of crashes and bikejackings** (owner, 2026-11-29):
+  - **Street gigs** (`core/gigs.ts`, `content/gigs.ts`): 30–120 s jobs from a stranger at the kerb, offered by the pacing
+    director in free roam: parcel against the clock, pickpocket chase, lost dog/hat/kid, photo, slipstream a pro,
+    sprint a courier. L near the giver while slow to accept. `__gtb.gigs.offer(kind)`.
+  - **Style combo** (`core/style.ts`): near misses past cars, close shaves past pedestrians (over 9 m/s is reckless
+    and breaks it), slipstreaming cars, holding 9+ m/s; ×1…×8, banked after 4 s idle as € and respect; HUD counter line.
+  - **Segments** (`core/segments.ts`, `content/segments.ts`): 10 Strava-style timed stretches; ride through a start
+    gate heading for the finish; par ("local legend") and your best (saved in flags); KOM crown; ⏱ map blips.
+  - **Blend in** (`core/hide.ts`): wanted, stopped among 4+ pedestrians, no officer within 40 m: 6 s = a star off.
 - **Pacing director** (`core/pacing.ts`): every line and toast is a beat; after ~30 s of nothing it rings a **phone
   call** (`content/calls.ts`, 37: opening wrong numbers, spam, radio quizzes, the commune wanting its spoon back; cast
   calls gated on story progress; job offers that set the GPS to a side mission) or brings the next street event
