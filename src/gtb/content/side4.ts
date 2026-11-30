@@ -6,6 +6,7 @@
  * Counters are lifetime: every rule reads the start value and waits for the rise. Tunables live in K.
  */
 import type { MissionCtx, MissionDef } from '../api.ts'
+import { SEGMENTS } from './segments.ts'
 
 const K = {
   reelCombo: 4, reelSeconds: 180,
@@ -64,11 +65,17 @@ const crowned: MissionDef = {
     await ctx.say('zoe', c === 0 ? 'any crown. i\'m not a monster. i\'m just saying the canal one is the only one that would impress me' : 'lol. ok. i\'ll be at the lock. not watching')
     ctx.rel('zoe', 1)
     const before = komSnap(ctx), left = clockLeft(ctx, K.crownSeconds), obj = objective(ctx)
-    ctx.world.setWaypoint(ctx.at({ lat: 48.8690, lon: 2.3640 }), 'Canal Saint-Martin Towpath Tempo')
+    // the GPS brings you in from behind the gate, then points through it at the finish (a gate only starts heading that way)
+    const seg = SEGMENTS.find(x => x.id === K.crownDare)!
+    const a = ctx.at(seg.start), b = ctx.at(seg.end), L = Math.hypot(b.x - a.x, b.z - a.z) || 1
+    const behind = ctx.at({ x: a.x - (b.x - a.x) / L * 40, z: a.z - (b.z - a.z) / L * 40 })
+    let leg: 'in' | 'through' = 'in'
+    ctx.world.setWaypoint(behind, `${seg.name} (approach)`)
     try {
       await ctx.waitFor(() => {
         const l = left()
         if (l <= 0) ctx.fail('"five minutes. i did it in three. in march. in the rain."')
+        if (leg === 'in' && Math.hypot(ctx.world.pos().x - behind.x, ctx.world.pos().z - behind.z) < 15) { leg = 'through'; ctx.world.setWaypoint(b, seg.name) }
         obj(`Take a segment crown (the Canal Saint-Martin one is the dare) — ${Math.ceil(l)} s`)
         return komSnap(ctx) !== before
       })   // (no timeLimit: it draws a second countdown and marks the step as timed; left() fails it)

@@ -40,13 +40,13 @@ export function distToLine(p: XZ, a: XZ, b: XZ): number {
   return Math.hypot(p.x - (a.x + t * dx), p.z - (a.z + t * dz))
 }
 
-interface Seg { def: SegmentDef; a: XZ; b: XZ; armed: boolean; beacon: MarkerHandle | null }
+interface Seg { def: SegmentDef; a: XZ; b: XZ; armed: boolean; beacon: MarkerHandle | null; /** the wrong-way hint shown this visit */ hinted: boolean }
 
 export function createSegments(world: GtbWorld, ui: GtbUi, markers: Markers, state: GtbState, deps: SegmentDeps, defs: SegmentDef[] = SEGMENTS): Segments {
   let segs: Seg[] | null = null
   const all = (): Seg[] => segs ??= defs.map(def => {
     const a = world.toLocal(def.start), b = world.toLocal(def.end)
-    return { def, a: world.snap(a) ?? a, b: world.snap(b) ?? b, armed: true, beacon: null }
+    return { def, a: world.snap(a) ?? a, b: world.snap(b) ?? b, armed: true, beacon: null, hinted: false }
   })
   let run: { seg: Seg; t0: number; finish: MarkerHandle | null; ghost: { h: MarkerHandle; path: XZ[]; cum: number[]; along: number } | null } | null = null
   let scan = 0
@@ -138,7 +138,10 @@ export function createSegments(world: GtbWorld, ui: GtbUi, markers: Markers, sta
     }
     if (mode !== 'free') { clearBeacons(); return }
     const me = world.pos(), ss = all()
-    for (const s of ss) if (!s.armed && dist(me, s.a) > SEGMENT.rearmM) s.armed = true
+    for (const s of ss) {
+      if (!s.armed && dist(me, s.a) > SEGMENT.rearmM) s.armed = true
+      if (s.hinted && dist(me, s.a) > SEGMENT.rearmM) s.hinted = false
+    }
     // start check every tick (a 12 m gate at speed is crossed in under a second)
     if (world.speed() >= SEGMENT.minSpeed) {
       const h = world.heading(), fx = Math.sin(h), fz = Math.cos(h)
@@ -146,6 +149,8 @@ export function createSegments(world: GtbWorld, ui: GtbUi, markers: Markers, sta
         if (!s.armed || dist(me, s.a) > SEGMENT.startM) continue
         const L = dist(s.a, s.b) || 1
         if (((s.b.x - s.a.x) * fx + (s.b.z - s.a.z) * fz) / L > SEGMENT.dirDot) { start(s); return }
+        // at the gate the wrong way: say which way (once per gate visit)
+        if (s.hinted !== true) { s.hinted = true; ui.toast(`⏱ ${s.def.name}: ride through the gate heading for the finish to start the clock.`, 4000) }
       }
     }
     // beacons: the nearest few within showM

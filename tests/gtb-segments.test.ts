@@ -42,7 +42,7 @@ describe('GTB segments', () => {
     f.w.h = Math.PI / 2; f.w.speed = 1; f.run(1)
     expect(f.seg.running).toBeNull()                       // too slow
     f.w.speed = 8; f.run(1)
-    expect(f.seg.running).toBe('t'); expect(f.toasts[0]).toMatch(/SEGMENT: Test Drag — legend: Pépé 1:40/)
+    expect(f.seg.running).toBe('t'); expect(f.toasts.some((t) => /SEGMENT: Test Drag — legend: Pépé 1:40/.test(t))).toBe(true); expect(f.toasts[0]).toMatch(/heading for the finish/)
     expect(f.w.wp).toEqual({ x: 1000, z: 0 }); expect(f.seg.hud()).toMatch(/^⏱ 0:0\d · (Pépé \+\d+ s|you \+\d+ s|neck and neck) · best —/)
   })
   it('the gap to the legend: ahead, behind, and found again after a shortcut', () => {
