@@ -296,6 +296,8 @@ export interface ModeHost {
   setBikeColour(frame: string, accent?: string): void
   /** dress the player as someone else; null gives back the rider's own look */
   dressRider(look: { skin: string; hair: string; top: string; bottom: string } | null): void
+  /** become somebody else entirely (an avatar-kit spec: build, hair, clothes; render/rider.ts `wear`) */
+  wearRider?(spec: unknown): void
 
   // the people and cars round the rider (sim/crowd.ts, sim/traffic.ts)
   walkers(): readonly Walker[]

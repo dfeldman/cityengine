@@ -130,18 +130,11 @@ export class Rider {
   private async build(opts: RiderOptions): Promise<void> {
     const spec = normalizeSpec(opts.spec ?? (opts.preset ?? PRESETS[0]).spec)
     const quality = opts.quality ?? suggestQuality(this.scene.getEngine())
+    this.quality = quality
     await initAssets()
     const geometry = await new GeometryService().request(spec, quality)
     if (!geometry) return
-    // the eyes' middle at rest, from the head joint: where a first-person camera sits (`eyeAt`)
-    {
-      const p = geometry.eyes.positions
-      let x = 0, y = 0, z = 0
-      const n = p.length / 3
-      for (let i = 0; i < p.length; i += 3) { x += p[i]; y += p[i + 1]; z += p[i + 2] }
-      const h = geometry.rig.joints.head
-      this.eyeFromHead = new Vector3(x / n - h[0], y / n - h[1], z / n - h[2])
-    }
+    this.measure(geometry)
     const avatar = new Avatar(this.scene, spec, {
       geometry, quality, name: 'player', expressions: opts.expressions ?? true,
     })
@@ -189,6 +182,7 @@ export class Rider {
     this.applyHead()
     this.base = cloneSpec(avatar.spec)
     if (this.look) this.dress(this.look)
+    if (this.pendingWear) { const w = this.pendingWear; this.pendingWear = null; void this.wear(w) }
   }
 
   /** the kit builds the bike around this rider's own measurements, so the feet reach the pedals */
@@ -429,6 +423,46 @@ export class Rider {
     if (spec.clothes[0]) spec.clothes[0].color = look.top
     if (spec.clothes[1]) spec.clothes[1].color = look.bottom
     a.setLook(spec)
+  }
+
+  /**
+   * Become somebody else entirely: their build, hair and clothes, not only their colours (GTB's story leads: owner,
+   * 2026-11-29, Zoé's colours painted on a random body came out with the wrong hair, a coat over the legs and a
+   * made-up face). The body is rebuilt from the kit's geometry for `spec`; the bike under it is rebuilt to the new
+   * measurements when the rider is on it. Resolves once worn (or given up: no body yet, or replaced meanwhile).
+   */
+  async wear(specIn: unknown): Promise<void> {
+    const a = this.avatar
+    if (!a) { this.pendingWear = specIn; return }
+    const spec = normalizeSpec(specIn)
+    const geometry = await new GeometryService().request(spec, this.quality)
+    if (!geometry || this.avatar !== a) return
+    a.setSpec(spec, geometry)
+    this.measure(geometry)
+    this.look = null
+    this.base = cloneSpec(a.spec)
+    this.claimRenderingGroup()
+    this.applyHead()
+    // the bike was built to the old body's legs and reach
+    if (this.bike && this.loco === 'bike' && !this.sw && this.bike.root.parent === this.body) {
+      const enabled = this.bike.root.isEnabled()
+      this.bike.dispose()
+      this.makeBike()
+      this.bike?.root.setEnabled(enabled)
+    }
+    this.claimed = -1
+  }
+  private pendingWear: unknown = null
+  private quality: ReturnType<typeof suggestQuality> = 'medium'
+  /** the eyes' middle at rest, from the head joint (where a first-person camera sits, `eyeAt`), and the ankle height */
+  private measure(geometry: { eyes: { positions: ArrayLike<number> }; rig: { joints: { head: number[] }; ankleH: number } }): void {
+    const p = geometry.eyes.positions
+    let x = 0, y = 0, z = 0
+    const n = p.length / 3
+    for (let i = 0; i < p.length; i += 3) { x += p[i]; y += p[i + 1]; z += p[i + 2] }
+    const h = geometry.rig.joints.head
+    this.eyeFromHead = new Vector3(x / n - h[0], y / n - h[1], z / n - h[2])
+    this.ankleH = geometry.rig.ankleH
   }
 
   /** Out of sight, for a recycled body with nobody to be. */

@@ -30,6 +30,13 @@ const EU = { African: 0.02, Asian: 0.03, Caucasian: 0.95 }
 
 /** one look per story character (docs/GTB.md); clothes in wearing order (socks, bottoms, tops, shoes, hats) */
 export const LOOKS: Record<string, Look> = {
+  // the player in JM's chapters (render/rider.ts `wear`): thirties, back from seven years of Belgian gravel; trousers, not
+  // shorts or a coat, so nothing hangs through the saddle
+  jm: {
+    macros: { Gender: 0.92, Age: age(34), Weight: 0.32, Muscle: 0.6, Height: 0.58, BodyProportions: 0.7, ...EU },
+    skin: { color: '#e9b08b', redness: 0.55, beard: 0.4 }, eyes: 'brown', hair: { id: 'short02', color: '#2e1f17' }, eyebrows: 'eyebrow006',
+    clothes: [{ id: 'cortu_cargo_pants', color: '#3b4252' }, { id: 'elvs_crude_t-shirt_male', color: '#c8482f' }, { id: 'punkduck_cycling_shoes' }],
+  },
   zoe: {
     macros: { Gender: 0.04, Age: age(27), Weight: 0.3, Muscle: 0.52, Height: 0.5, BodyProportions: 0.7, BreastSize: 0.4, African: 0.3, Asian: 0.05, Caucasian: 0.65 },
     skin: { color: '#b06f43', redness: 0.45 }, eyes: 'brown', hair: { id: 'afro01', color: '#16110e' }, eyebrows: 'eyebrow010', eyelashes: 'eyelashes02',
@@ -270,3 +277,9 @@ export function createGtbAvatars(scene: Scene) {
   return { acquire, tick, get size() { return pool.size } }
 }
 export type GtbAvatars = ReturnType<typeof createGtbAvatars>
+
+/** a story lead's whole body for the player (gtb/mode.ts → render/rider.ts `wear`) */
+export function castSpec(who: 'jm' | 'zoe'): AvatarSpec {
+  const look = LOOKS[who]
+  return normalizeSpec({ ...look, skin: { ...look.skin } })
+}

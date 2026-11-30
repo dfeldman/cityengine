@@ -24,7 +24,7 @@ export function createGtbMode(host: ModeHost, setup: GameSetup): GameMode {
   return {
     id: 'gtb',
     async start() {
-      const [{ createWorld }, { startGtb }, { createCinemaCamera }, { createMood }] = await Promise.all([import('./world.ts'), import('./index.ts'), import('./core/cinema.ts'), import('./mood.ts')])
+      const [{ createWorld }, { startGtb }, { createCinemaCamera }, { createMood }, { castSpec }] = await Promise.all([import('./world.ts'), import('./index.ts'), import('./core/cinema.ts'), import('./mood.ts'), import('./avatars.ts')])
       const mood = createMood(host.scene, setup.time ?? 'day', setup.weather ?? 'clear') // missions' hour (content/score.ts MISSION_MOOD)
       const c = cine = createCinemaCamera({
         groundY: (p) => host.groundY(p),
@@ -58,6 +58,7 @@ export function createGtbMode(host: ModeHost, setup: GameSetup): GameMode {
         swapBike: (s, l) => host.swapBike(s, l),
         locomotion: () => host.locomotion(),
         dressRider: (look) => host.dressRider(look),
+        wearRider: (who) => host.wearRider?.(castSpec(who)),
         walkers: () => host.walkers(),
         cars: () => host.cars(),
         setBlips: (b) => host.setBlips(b),

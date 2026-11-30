@@ -3129,6 +3129,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
       standingBike: (spot, look) => standingBikes.place(spot, look),
       swapBike: (bikeAt, look) => (loco?.swap(bikeAt, look) ?? Promise.resolve(false)) as ReturnType<ModeHost['swapBike']>,
       dressRider: (look) => rider?.dress(look),
+      wearRider: (spec) => { void rider?.wear(spec) },
       walkers: () => crowd.all,
       cars: () => traffic.all,
       banner: (t, sub, ms) => hud.banner(t, sub, ms),

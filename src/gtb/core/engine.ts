@@ -305,10 +305,13 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
     if (l === lead) return
     lead = l
     zoeBike = null
-    if (l === 'zoe') { ex.dressRider?.(ZOE_LOOK); world.setBikeColour(ZOE_BIKE.frame, ZOE_BIKE.accent) }
-    else { ex.dressRider?.(null); const d = bikeDef(state.bike); world.setBikeColour(d.frame, d.accent) }
+    // the lead's own body (gtb/avatars.ts LOOKS); a host without `wearRider` only repaints
+    if (l === 'zoe') { if (ex.wearRider) ex.wearRider('zoe'); else ex.dressRider?.(ZOE_LOOK); world.setBikeColour(ZOE_BIKE.frame, ZOE_BIKE.accent) }
+    else { if (ex.wearRider) ex.wearRider('jm'); else ex.dressRider?.(null); const d = bikeDef(state.bike); world.setBikeColour(d.frame, d.accent) }
     applySpeed()
   }
+  // JM is JM from the start, not the base game's random body of the day
+  ;(world as GtbWorld & Partial<GtbWorldExtras>).wearRider?.('jm')
   function setBike(id: string): void {
     const d = bikeDef(id)
     state.bike = d.id
