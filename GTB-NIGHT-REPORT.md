@@ -61,7 +61,7 @@ Everything is on branch **`gtb`** in `.claude/worktrees/gtb`. Nothing is merged 
 
 ## Not done or not verified
 - **The ride bot**: story 2 passes. Story 3 still bruises the cheese. With the bot easing its speed it lasted 260 s instead of 54 s; the rest is braking at corners, which a real player has to manage too. The long side missions hit the bot's step limit before finishing; that's long rides at headless speed, not crashes.
-- The new side missions start, run and set their heat in the browser. With the ride bot, Le Critique (104 s) and Stunt Reel (38 s) passed. Crowned timed out: the canal gate snaps to the towpath, which the bot's route never crosses. Crowd Work and Ding Dong need a real rider.
+- The new side missions start, run and set their heat in the browser. With the ride bot, Le Critique (104 s), Stunt Reel (38 s) and Crowned (476 s, after moving its dare to the quai segment, giving it 9 minutes, and guiding the GPS through the gate) passed. Crowd Work and Ding Dong need a real rider.
 - **Base-game changes**, not GTB-only: overtaking slow crowd cyclists, getting unstuck behind cars, marker heights near the rider (`groundY`), and an optional trade for market stalls.
 - Nothing has been checked on a phone or touch screen. Touch players reverse with the effort slider ("back").
 - The separate shop-windows session left its work on branch `shop-interiors` (77f6fc9a), not merged.
