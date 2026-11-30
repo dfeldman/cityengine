@@ -25,6 +25,8 @@ export const GIGS = {
 
 export interface GigDeps {
   reward(money: number, respect?: number): void
+  /** the pay multiplier the game applies (street cred: core/rank.ts), so the toast says what was paid */
+  payMul?(): number
   rand?: () => number
 }
 export interface GigAction { text: string; run(): Promise<void> }
@@ -250,8 +252,9 @@ export function createGigs(world: GtbWorld, ui: GtbUi, markers: Markers, deps: G
     const giver = p.giver
     clearPlay()
     if (res === 'win') {
-      deps.reward(pay, c.respect)
-      toast(`✅ Gig done: +€${pay}`, 3500)
+      const paid = Math.round(pay * (deps.payMul?.() ?? 1))
+      deps.reward(paid, c.respect)
+      toast(`✅ Gig done: +€${paid}${c.respect ? `  ·  respect +${c.respect}` : ''}`, 3500)
       say(giver.look, pick(giver.win))
     } else {
       toast('❌ Gig failed.', 3000)
