@@ -3091,7 +3091,12 @@ export async function game(canvas: HTMLCanvasElement, opts: {
       ridden: () => simSeconds,
       toLocal: (ll) => pr.toLocal(ll),
       toLatLon: (p) => pr.toLatLon(p),
-      groundY: (p) => city.terrain.heightAt(p.x, p.z),
+      // near the rider, the rider's level when the terrain's surface is far off it: in a tunnel, on a bridge or a quay
+      // a game's marker (GTB's Brigade alongside) stood on the street above or below (owner's "visible" ask, 2026-11-29)
+      groundY: (p) => {
+        const g = city.terrain.heightAt(p.x, p.z), at = lastDrawn
+        return at && Math.hypot(p.x - at.x, p.z - at.z) < 60 ? nearLevel(g, lastY, 2.5) : g
+      },
       landmarks: () => [...(landmarks?.placed ?? []), ...(pkg.landmarks ?? [])],
       places: function* () { yield* landmarks?.placed ?? []; yield* staticPlaces },
       city: cityQueries,
