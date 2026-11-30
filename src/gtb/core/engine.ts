@@ -60,6 +60,8 @@ const TEXT_MIN_S = 180, TEXT_MAX_S = 360
 const PACING_GIG_SHARE = 0.4
 /** Zoé riding along in free roam (the phone's "Ride with Zoé"): a line every this many seconds */
 const ZOE_RIDE_LINE_S = 70
+/** seconds of riding together per bump of her meter, and the bump */
+const ZOE_RIDE_HEART_S = 300, ZOE_RIDE_HEART = 4
 const ZOE_RIDE_LINES = [
   'you brake like you\'re apologising to the road.',
   'that café does the good croissants. the ones gérard pretends he baked.',
@@ -1151,16 +1153,16 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
    * following the trail like a mission companion), a line now and then. Off when a mission starts, when the lead
    * switches, or on asking her to go.
    */
-  let zoeRide: { h: MarkerHandle; pos: XZ; nextLine: number } | null = null
+  let zoeRide: { h: MarkerHandle; pos: XZ; nextLine: number; together: number } | null = null
   function setZoeRide(on: boolean): void {
     if (on && !zoeRide) {
       const q = trailBehind(trail, world.pos(), world.heading(), COMPANION_BACK_M)
       const pos = { x: q.p.x + Math.cos(q.heading) * COMPANION_SIDE_M, z: q.p.z - Math.sin(q.heading) * COMPANION_SIDE_M }
-      zoeRide = { h: markers.rider(pos, COMPANION_ZOE, 'zoe'), pos, nextLine: world.time() + 20 }
+      zoeRide = { h: markers.rider(pos, COMPANION_ZOE, 'zoe'), pos, nextLine: world.time() + 20, together: 0 }
       void dialogue.radio('zoe', pick(['fine. but i choose the music.', 'ok. try to keep up.', 'i was going this way anyway.'])!).catch(() => {})
     } else if (!on && zoeRide) { zoeRide.h.remove(); zoeRide = null }
   }
-  function tickZoeRide(): void {
+  function tickZoeRide(dt: number): void {
     if (!zoeRide) return
     if (running || lead !== 'jm' || state.stars >= 3) {
       if (state.stars >= 3 && !running) void dialogue.radio('zoe', 'three stars? i don\'t know you. (she peels off down an alley)').catch(() => {})
@@ -1172,6 +1174,9 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
     if (gap > COMPANION_SNAP_M) { zoeRide.pos = tgt }
     else if (gap > 1e-3) { const k = Math.min(1, Math.max(world.speed() * 1.4, 3) * 0.05 / gap); zoeRide.pos = { x: zoeRide.pos.x + (tgt.x - zoeRide.pos.x) * k, z: zoeRide.pos.z + (tgt.z - zoeRide.pos.z) * k } }
     zoeRide.h.move(zoeRide.pos, q.heading)
+    // time together counts (her meter, state.rel.zoe): a heart's worth every ZOE_RIDE_HEART_S of riding side by side
+    if (world.speed() > 1) zoeRide.together += dt
+    if (zoeRide.together >= ZOE_RIDE_HEART_S) { zoeRide.together = 0; rel('zoe', ZOE_RIDE_HEART); ui.toast('♥ Zoé will remember that ride. (She says she won\'t.)', 4000) }
     if (world.time() >= zoeRide.nextLine && !ui.busy()) { zoeRide.nextLine = world.time() + ZOE_RIDE_LINE_S * (0.8 + rand() * 0.4); void dialogue.radio('zoe', pick(ZOE_RIDE_LINES)!).catch(() => {}) }
   }
 
@@ -1296,7 +1301,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
       style.tick(dt, onFoot || dialogue.holding() ? 'busy' : 'free')
       segments.tick(dt, gigs.engaged || onFoot ? 'busy' : running?.def.open && state.stars === 0 ? 'free' : am)
       if (!dialogue.holding() && !ui.busy() && !ui.phoneOpen() && !world.paused()) hide.tick(dt)
-      tickZoeRide()
+      tickZoeRide(dt)
       if ((challengeT += dt) >= 1) { challengeT = 0; if (!replaying) challenges.tick() }   // (a replay changes no progress)
       // first sight of a segment gate: what it is (once per save)
       if (!state.flags.tip_segment && am === 'free' && segments.running === null && segments.blips().length && !ui.busy()) {
