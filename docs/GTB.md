@@ -184,6 +184,8 @@ the HUD shows **Next: <chapter> — giver (place)**; timer/counter lines and a G
   - **Bell vs Brigade**: ring a bell (K) at an officer within 6 m and he wobbles to a stop for 3.5 s (a horn: 1.6× both).
   - **Tune-ups** (`content/upgrades.ts`): Gérard's garage sells tyres, chain, gears, wheels (€120–950, +2…5% each, ×1.15
     in all), fitted to JM whatever he rides.
+  - **Ride with Zoé** (phone Missions, after story3, as JM): she rides alongside on her own body and talks now and
+    then; she leaves at a mission, a lead switch or 3★.
   - **Today's challenges** (`core/challenges.ts`): three goals a day picked by the date from 10 (gigs, combos, a crown,
     food, the bell, blending in, a steal chance, 5 km, steals), paid when done; the phone's Missions list shows them.
   - **Street cred** (`core/rank.ts`): respect climbs Touriste → Coursier (25: gigs +25%) → Habitué (70: food −30%) →

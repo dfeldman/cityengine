@@ -32,6 +32,7 @@ Everything is on branch **`gtb`** in `.claude/worktrees/gtb`. Nothing is merged 
 | Stuck behind a car | Once you've been stopped behind a standing car for 3 s: **one ↓ backs up** (it stops by itself after 2.5 m), ↑ gives your power back, and **←/→ edge round** 2.5× faster. A hint says so. Verified with `tools/unstick-probe.mjs`. |
 
 ## Also fixed
+- **Ride with Zoé**: after story 3, the phone's Missions list has "Ride with Zoé". She rides alongside JM on her own avatar and says something now and then. She leaves when a mission starts, the lead switches, or you reach 3★.
 - **Today's challenges**: three goals a day, the same all day and new tomorrow, each paid when done. They're listed in the phone's Missions screen.
 - **Tailing missions** (story 7's courier) now show the distance band to keep on the HUD, "42 m (keep 15–120 m)". Before, it was only "42 m", so you couldn't know you'd be spotted under 15 m. With the band showing, the ride bot now passes story 7 (843 s).
 - A third of street races, once JM knows Zoé, are against Zoé herself, on her own avatar and with her own lines.

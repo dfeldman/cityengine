@@ -14,7 +14,7 @@ import { ACHIEVEMENTS, checkAchievements } from '../content/achievements.ts'
 import { newsLines } from '../content/news.ts'
 import { createDialogue } from './dialogue.ts'
 import { createAmbient } from './ambient.ts'
-import { createScope, type MissionScope } from './missions.ts'
+import { COMPANION_BACK_M, COMPANION_SIDE_M, COMPANION_SNAP_M, COMPANION_ZOE, createScope, trailBehind, type MissionScope } from './missions.ts'
 import { createPacing } from './pacing.ts'
 import { createGigs } from './gigs.ts'
 import { createStyle } from './style.ts'
@@ -58,6 +58,20 @@ const BLIP_EVERY_S = 0.5, AUTOSAVE_S = 60, RADIO_LINE_S = 12
 const TEXT_MIN_S = 180, TEXT_MAX_S = 360
 /** share of the pacing director's street-event slots given to a quick gig (core/gigs.ts) in free roam */
 const PACING_GIG_SHARE = 0.4
+/** Zoé riding along in free roam (the phone's "Ride with Zoé"): a line every this many seconds */
+const ZOE_RIDE_LINE_S = 70
+const ZOE_RIDE_LINES = [
+  'you brake like you\'re apologising to the road.',
+  'that café does the good croissants. the ones gérard pretends he baked.',
+  'left here. no, my left. you have a left, right?',
+  'i timed you on that last block. i\'m not telling you. it\'s for your own good.',
+  'maman says hi. she says it like a warning.',
+  'that pigeon has followed us for three streets. respect.',
+  'if lenteur shows up, you\'re the distraction. i\'m the getaway.',
+  'this is nice. don\'t make it weird.',
+  'race you to the next light. (she\'s already gone. she comes back. she pretends she didn\'t.)',
+  'seven years of gravel and you still can\'t corner. impressive, honestly.',
+]
 /** JM outside Gérard's shop when Zoé roams: a word if she stops (JM, then her reply) */
 const JM_HUB_LINES: [string, string][] = [
   ["Tonton made soup. Again. It's the same soup. He says it's 'aged'.", 'soup isn\'t cheese. tell him.'],
@@ -954,6 +968,8 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
     // GTA-style character switch (after story6; off during the story8→story9 break, when Zoé is away)
     const swTo: 'jm' | 'zoe' = roamLead() === 'zoe' ? 'jm' : 'zoe'
     const swIdx = !running && state.done.includes('story6') ? items.push({ label: `🔄 Switch to ${swTo === 'zoe' ? 'Zoé' : 'JM'}`, detail: inBreak() ? 'Zoé is gone. Nobody knows where. (The Mime knows.)' : swTo === 'zoe' ? 'Zoé, somewhere in Belleville' : 'JM, wherever you left him', disabled: inBreak() }) - 1 : -1
+    const rideIdx = state.done.includes('story3') && lead === 'jm' && !inBreak()
+      ? items.push({ label: zoeRide ? '🚲 Tell Zoé to go home' : '🚲 Ride with Zoé', detail: zoeRide ? 'she will pretend not to mind' : 'she rides alongside, and talks', disabled: !!running }) - 1 : -1
     const i = await holdMenu('Missions', items, running ? 'Finish the current mission first.' : 'Pick one to set the GPS.')
     if (i === 0) void ui.stats('Stats', statsRows())
     else if (i === 1) void ui.stats('Achievements', ACHIEVEMENTS.map(a => [`${state.flags[`ach_${a.id}`] ? '✓' : '✗'} ${a.name}`, a.blurb] as [string, string]))
@@ -976,7 +992,8 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
       const at = gigs.giverAt?.()
       if (at) setFreeWaypoint(at, 'Street gig')
       ui.toast('🧰 Word is someone close by needs a rider. GPS set.', 4000)
-    } else if (i === swIdx) void switchLead(swTo)
+    } else if (i === rideIdx) setZoeRide(!zoeRide)
+    else if (i === swIdx) void switchLead(swTo)
     else if (i > 5) { setFreeWaypoint(resolve(list[i - 6].at), list[i - 6].title); ui.toast(`🎯 ${list[i - 6].title}`) }
   }
   /** the switch: a wide shot and a whoosh, the other lead where they were (Zoé: her last spot, else zoeSpot /
@@ -1129,6 +1146,35 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
     } else if (!want && jmHub) { jmHub.h.remove(); jmHub = null }
   }
 
+  /**
+   * ZOÉ RIDING ALONG in free roam (after story3, JM leading): her own body on her fixie beside him (markers.rider 'zoe',
+   * following the trail like a mission companion), a line now and then. Off when a mission starts, when the lead
+   * switches, or on asking her to go.
+   */
+  let zoeRide: { h: MarkerHandle; pos: XZ; nextLine: number } | null = null
+  function setZoeRide(on: boolean): void {
+    if (on && !zoeRide) {
+      const q = trailBehind(trail, world.pos(), world.heading(), COMPANION_BACK_M)
+      const pos = { x: q.p.x + Math.cos(q.heading) * COMPANION_SIDE_M, z: q.p.z - Math.sin(q.heading) * COMPANION_SIDE_M }
+      zoeRide = { h: markers.rider(pos, COMPANION_ZOE, 'zoe'), pos, nextLine: world.time() + 20 }
+      void dialogue.radio('zoe', pick(['fine. but i choose the music.', 'ok. try to keep up.', 'i was going this way anyway.'])!).catch(() => {})
+    } else if (!on && zoeRide) { zoeRide.h.remove(); zoeRide = null }
+  }
+  function tickZoeRide(): void {
+    if (!zoeRide) return
+    if (running || lead !== 'jm' || state.stars >= 3) {
+      if (state.stars >= 3 && !running) void dialogue.radio('zoe', 'three stars? i don\'t know you. (she peels off down an alley)').catch(() => {})
+      setZoeRide(false); return
+    }
+    const me = world.pos(), q = trailBehind(trail, me, world.heading(), COMPANION_BACK_M)
+    const tgt = { x: q.p.x + Math.cos(q.heading) * COMPANION_SIDE_M, z: q.p.z - Math.sin(q.heading) * COMPANION_SIDE_M }
+    const gap = dist(zoeRide.pos, tgt)
+    if (gap > COMPANION_SNAP_M) { zoeRide.pos = tgt }
+    else if (gap > 1e-3) { const k = Math.min(1, Math.max(world.speed() * 1.4, 3) * 0.05 / gap); zoeRide.pos = { x: zoeRide.pos.x + (tgt.x - zoeRide.pos.x) * k, z: zoeRide.pos.z + (tgt.z - zoeRide.pos.z) * k } }
+    zoeRide.h.move(zoeRide.pos, q.heading)
+    if (world.time() >= zoeRide.nextLine && !ui.busy()) { zoeRide.nextLine = world.time() + ZOE_RIDE_LINE_S * (0.8 + rand() * 0.4); void dialogue.radio('zoe', pick(ZOE_RIDE_LINES)!).catch(() => {}) }
+  }
+
   function interact(): boolean {
     if (!actionFn || busy()) return false
     const f = actionFn
@@ -1250,6 +1296,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
       style.tick(dt, onFoot || dialogue.holding() ? 'busy' : 'free')
       segments.tick(dt, gigs.engaged || onFoot ? 'busy' : running?.def.open && state.stars === 0 ? 'free' : am)
       if (!dialogue.holding() && !ui.busy() && !ui.phoneOpen() && !world.paused()) hide.tick(dt)
+      tickZoeRide()
       if ((challengeT += dt) >= 1) { challengeT = 0; if (!replaying) challenges.tick() }   // (a replay changes no progress)
       // first sight of a segment gate: what it is (once per save)
       if (!state.flags.tip_segment && am === 'free' && segments.running === null && segments.blips().length && !ui.busy()) {
@@ -1400,7 +1447,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
     const setWp = world.setWaypoint.bind(world)
     world.setWaypoint = (p, label) => { lastWp = p ? { p, label } : null; setWp(p, label) }
     ;(window as unknown as { __gtb: unknown }).__gtb = {
-      beats: () => beats, jmAt: () => jmHub?.at ?? null, perf: () => ({ avg: +perf.avg.toFixed(3), max: +perf.max.toFixed(2) }), gigs: { offer: (k?: string) => (gigs.offer as (k?: string) => boolean)(k), current: () => gigs.current(), at: () => gigs.giverAt?.() ?? null, engaged: () => gigs.engaged, cancel: () => gigs.cancel() }, style: () => ({ combo: style.combo, x: style.multiplier, hud: style.hud() }), mate: (who: string | null) => (running?.ctx as { companion?(w: unknown): void } | undefined)?.companion?.(who), pacing: { why: () => ({ why: pacing.why, mode: ambientMode(), busy: ui.busy(), hold: dialogue.holding(), quiet: +(world.time() - lastBeat).toFixed(1), amb: ambient.current() }), eligible: () => pacing.eligible().map(c => c.id), call: (id: string) => { const c = content.calls?.find(x => x.id === id); return c ? playCall(c) : null } },
+      beats: () => beats, zoeRide: (on: boolean) => setZoeRide(on), jmAt: () => jmHub?.at ?? null, perf: () => ({ avg: +perf.avg.toFixed(3), max: +perf.max.toFixed(2) }), gigs: { offer: (k?: string) => (gigs.offer as (k?: string) => boolean)(k), current: () => gigs.current(), at: () => gigs.giverAt?.() ?? null, engaged: () => gigs.engaged, cancel: () => gigs.cancel() }, style: () => ({ combo: style.combo, x: style.multiplier, hud: style.hud() }), mate: (who: string | null) => (running?.ctx as { companion?(w: unknown): void } | undefined)?.companion?.(who), pacing: { why: () => ({ why: pacing.why, mode: ambientMode(), busy: ui.busy(), hold: dialogue.holding(), quiet: +(world.time() - lastBeat).toFixed(1), amb: ambient.current() }), eligible: () => pacing.eligible().map(c => c.id), call: (id: string) => { const c = content.calls?.find(x => x.id === id); return c ? playCall(c) : null } },
       target: () => lastWp, tpXZ: (x: number, z: number) => world.teleport({ x, z }),
       ui: () => (document.getElementById('gtb-ui')?.innerText ?? '').replace(/\s+/g, ' '),
       state, start: rt.start, pass: rt.pass, fail: rt.fail, running: rt.running,
