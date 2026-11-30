@@ -135,7 +135,11 @@ while (queue.length) {
     const loop = /Tail |wheel|Losing it|Dropped!|TOO CLOSE|drop back|Odette has stopped/.test(s.ui) && s.wp !== null && s.wp > LOOP_M && (gap ? s.wp > 3 * Number(gap[1]) + 40 : s.wp > 2 * LOOP_M)
     if ((wrong || loop) && i - lastU > 6) { await page.keyboard.press('KeyU'); lastU = i }
     const want = args.speed !== undefined ? Number(args.speed) : wrong ? 3 : approach(s.ui, s.wp) ?? speedFor(s.ui)
-    if (want !== speed) { speed = want; await page.evaluate((v) => window.__gtbWorld.cruise(v), want) }
+    // with fragile cargo aboard ("gently"), ease the speed down a step at a time: a cruise that drops 9 → 3.5 m/s at once
+    // brakes harder than the Époisses forgives (story3's "bruised")
+    const fragile = /gently|fragile|Époisses|do not shake/i.test(s.ui)
+    const next = fragile && speed != null && want < speed - 1 ? speed - 1 : want
+    if (next !== speed) { speed = next; await page.evaluate((v) => window.__gtbWorld.cruise(v), next) }
   }
   const end = await page.evaluate((m) => ({ done: (window.__gtb.state.done ?? []).includes?.(m) ?? !!window.__gtb.state.done?.[m], ui: window.__gtb.ui(), run: window.__gtb.running() }), id)
   if (end.run) await page.evaluate(() => window.__gtb.fail('bot: out of steps'))
