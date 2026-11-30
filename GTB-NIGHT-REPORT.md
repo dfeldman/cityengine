@@ -13,7 +13,7 @@ Everything is on branch **`gtb`** in `.claude/worktrees/gtb`. Nothing is merged 
   - Stuck behind slow cyclists: you now overtake.
 - **Checks:** 131 tests pass and the smoke tests pass. Stories 1, 2, 7 and 9 and three of the five new side missions were played through to a pass in a headless browser.
 
-**Size:** 145 commits on top of 93f83db2 (the master you last updated), 69 files, about 4,800 lines added.
+**Size:** 145 commits on top of 93f83db2 (the master you last updated), 70 files, about 5,100 lines added.
 
 **Screenshots** (untracked, in the worktree root): `.gtb-brigade-alongside.jpg`, `.gtb-food-stall.jpg`, `.gtb-segment-ghost.jpg`, `.gtb-zoe-ride.jpg`, `.gtb-jm-ride.jpg`.
 
