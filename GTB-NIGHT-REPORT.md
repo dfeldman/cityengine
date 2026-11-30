@@ -11,13 +11,13 @@ Everything is on branch **`gtb`** in `.claude/worktrees/gtb`. Nothing is merged 
   - ÉPUISÉ by accident: the first empty bar is now a bonk.
   - Stuck behind cars: one ↓ backs up, and ←/→ edge round faster.
   - Stuck behind slow cyclists: you now overtake.
-- **Checks:** 125 tests pass and the smoke tests pass. Stories 1, 2, 7 and 9 and three of the five new side missions were played through to a pass in a headless browser.
+- **Checks:** 131 tests pass and the smoke tests pass. Stories 1, 2, 7 and 9 and three of the five new side missions were played through to a pass in a headless browser.
 
 **Size:** 118 commits on top of 93f83db2 (the master you last updated), 69 files, about 4,800 lines added.
 
 **Screenshots** (untracked, in the worktree root): `.gtb-brigade-alongside.jpg`, `.gtb-food-stall.jpg`, `.gtb-segment-ghost.jpg`, `.gtb-zoe-ride.jpg`, `.gtb-jm-ride.jpg`.
 
-**Tests:** `npx vitest run --dir tests gtb- unstick navigate` → 123 pass. `node tools/mode-smoke.mjs all` passes delivery, tour and GTB.
+**Tests:** `npx vitest run --dir tests gtb- unstick navigate` → 131 pass. `node tools/mode-smoke.mjs all` passes delivery, tour and GTB.
 
 **Typecheck:** no errors in `src/gtb`, `src/game.ts`, `src/controls.ts`, `src/sim` or `src/render`. The project-wide errors left are older and not from tonight:
 - `@dandyhorse/gamekit` isn't installed in this worktree (`src/main.ts`, `src/platform.ts`).
