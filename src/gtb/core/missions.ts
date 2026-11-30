@@ -331,7 +331,7 @@ export function createScope(def: MissionDef, h: MissionHost): MissionScope {
           if (!wpAt || el - lastWp > FOLLOW_WP_S || dist(wpAt, a.p) > FOLLOW_WP_M) { lastWp = el; wpAt = { x: a.p.x, z: a.p.z }; world.setWaypoint(a.p, opts.label) }
           const gap = dist(world.pos(), a.p)
           // the band on the HUD: too close and they spot you, too far and you lose them (it was only "42 m": nobody knew)
-          scope.counter = minGap > 0 ? `${Math.round(gap)} m (keep ${minGap}–${maxGap} m)` : `${Math.round(gap)} m`
+          scope.counter = `${Math.round(gap)} m (keep ${minGap}–${maxGap} m)`
           if (el > FOLLOW_GRACE_S) {
             if (gap > maxGap) throw new MissionFailed(`You lost ${opts.label}.`)
             if (minGap > 0 && gap < minGap) throw new MissionFailed(`${opts.label} spotted you!`)
