@@ -17,6 +17,8 @@ export interface Vendor {
   name: string
   colour: string
   emoji: string
+  /** what its stall's table shows (render/market-stalls.ts trades) */
+  stall?: 'produce' | 'flowers' | 'cheese' | 'bread' | 'fish'
   /** the toast when it turns up */
   spotted: string
   /** the vendor's opener, in the menu */
@@ -26,7 +28,7 @@ export interface Vendor {
 
 export const VENDORS: Vendor[] = [
   {
-    id: 'crepes', name: 'Crêpe stand', colour: '#f2a541', emoji: '🥞',
+    id: 'crepes', name: 'Crêpe stand', colour: '#f2a541', emoji: '🥞', stall: 'bread',
     spotted: '🥞 A crêpe stand ahead. The smell reaches you before the GPS does.',
     greet: 'Bonjour! Sucre, Nutella, or the complète for a man with somewhere to be?',
     items: [
@@ -36,7 +38,7 @@ export const VENDORS: Vendor[] = [
     ],
   },
   {
-    id: 'boulangerie', name: 'Boulangerie window', colour: '#d9a35b', emoji: '🥐',
+    id: 'boulangerie', name: 'Boulangerie window', colour: '#d9a35b', emoji: '🥐', stall: 'bread',
     spotted: '🥐 A boulangerie with its window open. There is a queue. The queue is worth it.',
     greet: 'Monsieur. We have croissants, we have pain au chocolat, we do not have patience.',
     items: [
@@ -46,7 +48,7 @@ export const VENDORS: Vendor[] = [
     ],
   },
   {
-    id: 'cafe', name: 'Café terrace', colour: '#8b5a2b', emoji: '☕',
+    id: 'cafe', name: 'Café terrace', colour: '#8b5a2b', emoji: '☕', stall: 'bread',
     spotted: '☕ A café terrace on the corner. A waiter is ignoring everyone with real skill.',
     greet: '…Oui? *sighs in a way that has its own appellation contrôlée*',
     items: [
@@ -56,7 +58,7 @@ export const VENDORS: Vendor[] = [
     ],
   },
   {
-    id: 'glace', name: 'Ice-cream cart', colour: '#f7a8c4', emoji: '🍦',
+    id: 'glace', name: 'Ice-cream cart', colour: '#f7a8c4', emoji: '🍦', stall: 'produce',
     spotted: '🍦 An ice-cream cart. In any weather. This is Paris.',
     greet: 'Une boule, deux boules? Deux. Trust me. Deux.',
     items: [
@@ -65,7 +67,7 @@ export const VENDORS: Vendor[] = [
     ],
   },
   {
-    id: 'fruits', name: 'Market fruit stall', colour: '#5fb85a', emoji: '🍑',
+    id: 'fruits', name: 'Market fruit stall', colour: '#5fb85a', emoji: '🍑', stall: 'produce',
     spotted: '🍑 A market stall shouting prices at the street. Fruit, honestly priced, aggressively sold.',
     greet: 'Allez allez! Les pêches! Les abricots! Pour le cycliste, un prix de cycliste!',
     items: [
@@ -74,7 +76,7 @@ export const VENDORS: Vendor[] = [
     ],
   },
   {
-    id: 'falafel', name: 'Falafel window', colour: '#e0c060', emoji: '🧆',
+    id: 'falafel', name: 'Falafel window', colour: '#e0c060', emoji: '🧆', stall: 'produce',
     spotted: '🧆 A falafel window with a queue round the block. The queue moves fast. So will you, after.',
     greet: 'Spécial? Everything? Extra sauce? Of course extra sauce.',
     items: [

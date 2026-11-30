@@ -362,7 +362,7 @@ export function createAmbient(world: GtbWorld, ui: GtbUi, markers: Markers, stat
     const h = markers.npc(p, look)
     const bt = markers.beacon(p, v.colour)
     // a real stall in front of the seller, its table towards the rider (render/market-stalls.ts)
-    const st = markers.stall?.(p, world.pos(), Math.floor(rand() * 1000))
+    const st = markers.stall?.(p, world.pos(), Math.floor(rand() * 1000), v.stall)
     toast(v.spotted, 4500)
     const e: Ev = {
       kind: 'vendor', handles: st ? [h, bt, st] : [h, bt], anchor: p, age: 0, update: () => false,

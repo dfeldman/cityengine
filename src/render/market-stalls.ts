@@ -172,10 +172,12 @@ function tent(out: MeshBuilder, c: Rgb, banner: Rgb): void {
 }
 
 /** A market stall of the given style; its trade and colours from the seed. */
-export function marketStall(seed: number, style: StallStyle = 'paris'): (out: MeshBuilder) => void {
+/** `trade`: this trade rather than the style's mix (a game's food stand that sells bread, say) */
+export function marketStall(seed: number, style: StallStyle = 'paris', only?: StallTrade): (out: MeshBuilder) => void {
   return (out) => {
     const r = picker(seed)
-    const trade = pickTrade(style, r)
+    const mixed = pickTrade(style, r)
+    const trade = only ?? mixed
     // the table (trestles under a cloth or plank top)
     const cloth: Rgb = style === 'sf' ? pickOf(r, CLOTHS) : [0.32, 0.26, 0.2]
     for (const z of [-TABLE_HZ + 0.15, TABLE_HZ - 0.15]) box(out, TABLE_X, TABLE_Y / 2, z, TABLE_HX - 0.1, TABLE_Y / 2, 0.03, [0.35, 0.3, 0.25], FIXED)

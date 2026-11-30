@@ -504,10 +504,10 @@ export function createMarkers(world: GtbWorld): Markers {
 
   // ---------------------------------------------------------------------------------------------- street stall
   /** a market stall (render/market-stalls.ts) for a street-food vendor: `seller` stands behind it, its table faces `face` */
-  const stall = (seller: XZ, face: XZ, seed = 1): MarkerHandle => {
+  const stall = (seller: XZ, face: XZ, seed = 1, trade?: 'produce' | 'flowers' | 'cheese' | 'bread' | 'fish'): MarkerHandle => {
     const root = node('stall')
     const b = new MeshBuilder()
-    marketStall(seed, 'paris')(b)
+    marketStall(seed, 'paris', trade)(b)
     const m = new Mesh('stall-m', scene)
     b.toVertexData().applyToMesh(m)
     m.material = cartoonMaterial(scene, 'gtb-stall', false)

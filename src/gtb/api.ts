@@ -382,7 +382,7 @@ export interface Markers {
   /** one of PAX's rental e-scooters (with rider) */
   scooter(p: XZ): MarkerHandle
   /** a market stall for a street vendor standing at `seller`, its table facing `face` (optional: fakes may omit it) */
-  stall?(seller: XZ, face: XZ, seed?: number): MarkerHandle
+  stall?(seller: XZ, face: XZ, seed?: number, trade?: 'produce' | 'flowers' | 'cheese' | 'bread' | 'fish'): MarkerHandle
   /** animations (spin, bob, flash) */
   tick(dt: number): void
 }
