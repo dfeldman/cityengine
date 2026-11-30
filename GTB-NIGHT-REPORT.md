@@ -20,7 +20,7 @@ Everything is on branch **`gtb`** in `.claude/worktrees/gtb`. Nothing is merged 
 
 | Ask | What changed |
 |---|---|
-| Too little happens in the first 5 minutes | **Pacing director** (`core/pacing.ts`). After about 30 s of quiet it rings a phone call or starts a street event, during missions too. Story 1 went from 3.2 to 6.8 beats a minute, and its longest silence fell from 163 s+ to 32 s. Free roam runs at about 7.8 a minute. `node tools/gtb-beats.mjs` measures it. |
+| Too little happens in the first 5 minutes | **Pacing director** (`core/pacing.ts`). After about 30 s of quiet it rings a phone call or starts a street event, during missions too. Story 1 went from 3.2 to 6.8 beats a minute, and its longest silence fell from 163 s+ to 32 s. Free roam runs at about 6.4 a minute, longest silence 38 s. GTB's engine costs 0.29 ms a frame on average (worst 4.8 ms; `__gtb.perf()`). `node tools/gtb-beats.mjs` measures it. |
 | Phone calls and side quests | **90 phone calls** (`content/calls.ts`): wrong numbers, spam, radio quizzes, the cast by story progress, job offers that set the GPS, and calls for Zoé when you play her. **Street gigs** (`core/gigs.ts`): 30–120 s jobs every 75–140 s of free roam (parcel, pickpocket chase, lost dog, photo, slipstream, sprint). **5 new side missions** (`content/side4.ts`) built on the new mechanics. |
 | Opportunities to steal | **Steal chances**: a faster bike, unlocked outside a café. Take it within 25 s and nobody saw, so no heat. |
 | Buying food or items | **Food stands** (`content/food.ts`): a real market stall at the kerb, 6 vendors. Food refills energy and some gives a boost. **Gérard's tune-ups** in his garage: tyres, chain, gears and wheels, up to 15% faster on any bike. |
