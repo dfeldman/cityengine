@@ -25,7 +25,7 @@
  * (tools/fx-shots.ts).
  */
 import { BlurPostProcess, Camera, Constants, DepthRenderer, Effect, GeometryBufferRenderer, Matrix, PassPostProcess,
-  PostProcess, RenderTargetTexture, TargetCamera, Vector2, Vector3, type AbstractMesh, type Mesh, type Scene } from '@babylonjs/core'
+  PostProcess, RenderTargetTexture, TargetCamera, Vector2, Vector3, type AbstractMesh, type Mesh, type Scene, type SmartArray, type SubMesh } from '@babylonjs/core'
 import { ambientOcclusion } from './depth.ts'
 import { colourGrade, type Grade } from './grade.ts'
 import { DAYLIGHT } from './facade-material.ts'
@@ -185,7 +185,7 @@ export function postStack(scene: Scene, camera: Camera, choice: FxChoice, grade:
       // chosen, so a target with no render list of its own draws whatever list was left over — often empty, and then
       // the depth is blank for that frame and every shadow and contact on it blinks off
       camera.customRenderTargets.push(g.getGBuffer())
-      decalsOutOfDepth(g)
+      decalsOutOfDepth(g, camera)
       if (new URLSearchParams(location.search).has('dev')) (window as unknown as { __gbuf?: unknown }).__gbuf = g.getGBuffer()
       gbuf = g
     } else g.dispose()
@@ -239,18 +239,59 @@ export function postStack(scene: Scene, camera: Camera, choice: FxChoice, grade:
  * stood on a dark rectangle with a light middle (owner, 2026-11-20). Only these materials are dropped; glass and
  * water keep their depth.
  */
-const DEPTHLESS_MATERIALS = new Set(['shadow', 'shadowBlob'])
-function decalsOutOfDepth(g: GeometryBufferRenderer): void {
+// (the soft and leaf shade too: the same decals, perf audit 2026-11-30)
+const DEPTHLESS_MATERIALS = new Set(['shadow', 'shadowBlob', 'shadowSoft', 'shadowLeaf'])
+/*
+ * And no depth clear between the G-buffer's rendering groups (perf audit 2026-11-30: ~1 000 of a frame's ~2 400 draws were
+ * the G-buffer's). Its own rendering manager cleared depth before each group like the main pass, so the ground occluder —
+ * drawn at the start of each group, three copies of every chunk in view — was what kept a building behind a hill out of its
+ * depth. Without the clears the plain depth test keeps the nearest surface, which is what the shadow and contact passes
+ * want to read; the occluder, 0.15-0.6 m under the ground it stands for, can never win, so it is not drawn here at all.
+ * `?gbufclear=1` puts the old way back.
+ */
+const GBUF_GROUP_CLEARS = new URLSearchParams(location.search).get('gbufclear') === '1'
+/*
+ * Nor anything wholly past the passes that read it (same audit): the sun shadow stops at FX.shadow.maxZ of view depth and
+ * the contacts at AO.maxZ (shorter), and a pixel past maxZ or with no depth at all is left as it is either way — so a mesh
+ * whose bounding sphere lies entirely deeper than that changes no pixel. Most of a Paris view's draws are out there.
+ * Meshes whose bounds are not to be trusted (always active, thin instances) stay in. `?gbuffar=0` turns it off.
+ */
+const GBUF_FAR = new URLSearchParams(location.search).get('gbuffar') !== '0'
+const GBUF_FAR_MARGIN = 10 // metres past maxZ
+function decalsOutOfDepth(g: GeometryBufferRenderer, camera: Camera): void {
   const rt = g.getGBuffer()
   const draw = rt.customRenderFunction
   if (!draw) return
-  rt.customRenderFunction = (opaque, alphaTest, transparent, depthOnly) => {
-    let k = 0
-    for (let i = 0; i < transparent.length; i++) {
-      const sm = transparent.data[i]
-      if (!DEPTHLESS_MATERIALS.has(sm.getMaterial()?.name ?? '')) transparent.data[k++] = sm
+  if (!GBUF_GROUP_CLEARS) for (let k = 1; k < 4; k++) rt.setRenderingAutoClearDepthStencil(k, false)
+  const fwd = new Vector3()
+  let cx = 0, cy = 0, cz = 0
+  const far = FX.shadow.maxZ + GBUF_FAR_MARGIN
+  const beyond = (sm: SubMesh): boolean => {
+    if (!GBUF_FAR) return false
+    const m = sm.getMesh() as Mesh
+    if (m.alwaysSelectAsActiveMesh || (m.hasThinInstances ?? false)) return false
+    const bs = m.getBoundingInfo().boundingSphere
+    const c = bs.centerWorld
+    return (c.x - cx) * fwd.x + (c.y - cy) * fwd.y + (c.z - cz) * fwd.z - bs.radiusWorld > far
+  }
+  const filter = (list: SmartArray<SubMesh>, opaque: boolean): void => {
+    let j = 0
+    for (let i = 0; i < list.length; i++) {
+      const sm = list.data[i]
+      if (opaque && !GBUF_GROUP_CLEARS && sm.getMesh().name.startsWith('ground:occluder')) continue
+      if (!opaque && DEPTHLESS_MATERIALS.has(sm.getMaterial()?.name ?? '')) continue
+      if (beyond(sm)) continue
+      list.data[j++] = sm
     }
-    transparent.length = k
+    list.length = j
+  }
+  rt.customRenderFunction = (opaque, alphaTest, transparent, depthOnly) => {
+    camera.getDirectionToRef(Vector3.Forward(camera.getScene().useRightHandedSystem), fwd)
+    const p = camera.globalPosition
+    cx = p.x; cy = p.y; cz = p.z
+    filter(opaque, true)
+    filter(alphaTest, true)
+    filter(transparent, false)
     draw(opaque, alphaTest, transparent, depthOnly)
   }
 }
