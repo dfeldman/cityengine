@@ -37,7 +37,13 @@ Debug probes: `window.__gtbWorld` (the engine adapter: pos(), heading(), randomS
 `window.__gtb`: `state` (live save), `start(id)`, `running()`, `pass()`, `fail(reason)`, `setWanted(n)`,
 `give(n)`, `exhaust()` (force ÉPUISÉ), `tp(placeId)`, `tpXZ(x,z)`, `target()` (last GPS waypoint),
 `ui()` (HUD/dialogue text), `action()` (current L pill), `key(code)` (synthesize a keydown), `bikes()`,
-`cops()`, `roadblocks()`, `completion()`, `cheatFlags`, `ambient.start(kind)/current()/cancel()`.
+`cops()`, `roadblocks()`, `completion()`, `cheatFlags`, `ambient.start(kind)/current()/cancel()`,
+`beats()` (every line/toast with its game time), `pacing.why()/eligible()/call(id)`, `gigs.offer(kind)/current()/at()/engaged()/cancel()`,
+`style()`, `mate(who)`, `zoeRide(on)`, `jmAt()`, `hud()`, `perf()`.
+
+Night-of-2026-11-29 probes: `tools/gtb-beats.mjs` (pacing, contact sheet, census, `--lead=zoe`), `tools/gtb-visible-probe.mjs`,
+`tools/.cop-shot.mjs` (`BELL=1`, `ROADBLOCK=1`), `tools/.ambient-kinds.mjs`, `tools/.segment-shot.mjs`, `tools/.jm-hub.mjs`,
+`tools/.zoe-ride.mjs`, `tools/.map-blips.mjs`, `tools/unstick-probe.mjs`, `tools/.census.mjs`.
 
 Playtest driver: `node tools/gtb-play.mjs <missionId> [--done=story1,story2] [--choice=N] [--steps=N]
 [--shot=out.jpg] [--steal] [--noTp] [--q=&extra=params]`. It loads paris-centre fresh, starts the mission, answers
