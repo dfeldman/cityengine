@@ -75,7 +75,9 @@ export function createChallenges(state: GtbState, day: () => string, paid: (mone
     save(s)
     return s
   }
-  const current = (): Saved => { const d = day(); const s = load(); return s && s.day === d ? s : draw(d) }
+  // (a save from another version: ids no longer in the pool, or a malformed blob, simply redraws the day)
+  const valid = (s: Saved | null): s is Saved => !!s && Array.isArray(s.ids) && Array.isArray(s.done) && !!s.base && s.ids.every(id => CHALLENGES.some(c => c.id === id))
+  const current = (): Saved => { const d = day(); const s = load(); return valid(s) && s.day === d ? s : draw(d) }
 
   function rows(): ChallengeRow[] {
     const s = current()

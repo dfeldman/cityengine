@@ -357,7 +357,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
   /** counters for the new mechanics' achievements (content/achievements.ts), in the save's flags */
   const bump = (k: string, n = 1): void => { state.flags[k] = Number(state.flags[k] ?? 0) + n }
   const gigs = createGigs(wpProxy('gig'), ui, markers, { reward: (m, r) => { bump('n_gigs'); reward(m, r, true) /* the gig's own toast says it */ }, payMul: () => perks(state.respect).gigPay, rand })
-  let gigClock = 0, gigNext = GIG_EVERY_MIN_S
+  let gigClock = 0, gigNext = GIG_EVERY_MIN_S, systemsWarned = false
   const style = createStyle(world, ui, { reward: (m, r, q) => { state.flags.max_combo = Math.max(Number(state.flags.max_combo ?? 0), style.multiplier - 1) /* the ×N shown is multiplier − 1 */; state.flags.last_combo = style.multiplier - 1; bump('combo_seq'); if (style.multiplier - 1 >= 5) bump('combo5_seq'); reward(Math.round(m * perks(state.respect).stylePay), r, q) } })
   // Strava-style timed segments (core/segments.ts, content/segments.ts): free roam's street races against the clock
   const segments = createSegments(wpProxy('segment'), ui, markers, state, { reward })
@@ -512,7 +512,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
           leftBike = lid ? { id: lid, at: { ...here }, until: world.time() + LEFT_BIKE_S } : null
         } else left?.remove()
         took()
-      })
+      }, (e) => { swapping = false; console.warn('gtb: swap', e) })   // (a rejected swap must not leave stealing off for good)
       return
     }
     // (no engine swap — the markers demo: the instant swap, the old bike dropped beside)
@@ -1288,7 +1288,8 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
 
     // the mission's polls
     running?.tick(dt)
-    {
+    // the street systems: one throwing must not take findAction, the HUD and autosave down with it, frame after frame
+    try {
       const am = ambientMode()
       const onFoot = (world as GtbWorld & { locomotion?(): string }).locomotion?.() === 'foot'
       // the heat came on mid-gig (a steal, a red light): the gig is off
@@ -1329,7 +1330,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
             : '🚓 An officer alongside! Keep moving — slow down next to one and it\'s a ticket. (A bell from Bell-Nation works wonders on the Brigade.)', 7000)
         }
       }
-    }
+    } catch (e) { if (!systemsWarned) { systemsWarned = true; console.warn('gtb: a street system threw (the rest of the frame carries on)', e) } }
     pacing.tick()
 
     // throttled world upkeep

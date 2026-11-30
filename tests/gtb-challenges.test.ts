@@ -28,4 +28,12 @@ describe("gtb today's challenges", () => {
     expect(sets.some((x) => x !== a.join())).toBe(true)
     expect(ch.rows().every((r) => r.have === 0 && !r.done)).toBe(true)
   })
+  it('a save from another version (unknown ids, a broken blob) redraws the day instead of throwing', () => {
+    const s = defaultState('s')
+    s.flags.challenges_day = JSON.stringify({ day: '2026-11-30', ids: ['gone'], base: {}, done: [] })
+    const ch = createChallenges(s, () => '2026-11-30', () => {})
+    expect(() => ch.tick()).not.toThrow(); expect(ch.rows().length).toBe(CHALLENGES_PER_DAY)
+    s.flags.challenges_day = '{"day":"2026-11-30"}'
+    expect(() => ch.tick()).not.toThrow(); expect(ch.rows().length).toBe(CHALLENGES_PER_DAY)
+  })
 })
