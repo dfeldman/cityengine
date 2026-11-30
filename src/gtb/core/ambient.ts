@@ -19,7 +19,7 @@ export const AMBIENT = {
   velib: { money: 12, respect: 1, boost: 1.1, boostS: 40 },
   pigeon: { minSpeed: 6, seconds: 10, grace: 1.5, fine: 5, money: 5 },
   van: { radius: 6, money: 10, respect: 3 },
-  race: { zoeShare: 0.35, targetM: 600, tolM: 250, mps: 6.5, countdown: 3, arriveM: 15, money: 25, respect: 4, limitS: 180 },
+  race: { ignoreS: 20, callEveryS: 20, zoeShare: 0.35, targetM: 600, tolM: 250, mps: 6.5, countdown: 3, arriveM: 15, money: 25, respect: 4, limitS: 180 },
   busker: { lo: 5, hi: 8, seconds: 15, outGrace: 3, limitS: 70, money: 12, respect: 2 },
   shoutMinSpeed: 9, shoutRadius: 6, shoutEveryS: 40,
   /** a food stand comes first in line below this much energy (couch mode's bar, 0–1) */
@@ -302,6 +302,9 @@ export function createAmbient(world: GtbWorld, ui: GtbUi, markers: Markers, stat
     else ride('Courier', '#ff5252', '🛵', `Oi, grand-père! First to ${name} wins. Loser buys the croissants. Trois, deux, un...`)
     const path = [start, ...route]
     let t = 0, announced = false
+    // not racing (no progress towards the finish for ignoreS) ends it: an ignored race held everything else up for 3 min
+    let bestD = dist(me, lm.at), stale = 0, nextCall = AMBIENT.race.countdown + AMBIENT.race.callEveryS
+    const who = zoe ? 'Zoé' : 'The courier'
     return {
       kind: 'race', handles: [rider, goal], anchor: null, age: 0,
       update(dt) {
@@ -311,6 +314,19 @@ export function createAmbient(world: GtbWorld, ui: GtbUi, markers: Markers, stat
         const a = path[i], b = path[Math.min(path.length - 1, i + 1)]
         rider.move({ x: a.x + (b.x - a.x) * f, z: a.z + (b.z - a.z) * f }, Math.atan2(b.x - a.x, b.z - a.z))
         if (t >= AMBIENT.race.countdown && !announced) { announced = true; toast('🏁 GO!', 1500) }
+        const dNow = dist(world.pos(), lm.at)
+        if (dNow < bestD - 5) { bestD = dNow; stale = 0 } else stale += dt
+        if (announced && stale > AMBIENT.race.ignoreS) {
+          toast(zoe ? '🚲 Zoé looks back, sees you sightseeing, and waves without turning round. Race abandoned. By you.' : '🛵 The courier shrugs: "Not racing? Fine." Race over.', 4000)
+          return true
+        }
+        if (announced && t >= nextCall) {
+          nextCall = t + AMBIENT.race.callEveryS
+          // the rival's distance to go: the rest of the route from their point on it
+          let dThem = 0
+          for (let j = Math.min(path.length - 1, Math.floor(seg)); j < path.length - 1; j++) dThem += dist(path[j], path[j + 1])
+          toast(dThem < dNow ? `🏁 ${who} is ahead — ${Math.round(dNow)} m to go` : `🏁 You lead! ${Math.round(dNow)} m to ${name}`, 2500)
+        }
         if (dist(world.pos(), lm.at) <= AMBIENT.race.arriveM) {
           deps.reward(AMBIENT.race.money, AMBIENT.race.respect)
           toast(zoe ? '🏆 You beat Zoé. She says she let you. She did not let you. ♥' : '🏆 You beat a professional courier on a heavy bike. Legs of a champion.', 4500)
