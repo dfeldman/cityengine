@@ -53,6 +53,8 @@ Everything is on branch **`gtb`** in `.claude/worktrees/gtb`. Nothing is merged 
 - Segments pay more: base €60, personal best €20, repeat crowns 40%.
 - Ranks need 25 / 70 / 140 / 260 respect.
 
+**Small known quirk:** when the game auto-passes a slow cyclist, the style combo usually scores an "overtake" a moment later, so free points for something the game did.
+
 **Left for you to decide:** property income and its 12-period offline cap (the real endgame at about €133/min), fines (€50 + €50 a star, capped at your cash), and bikes selling at full value in the garage. All of these predate tonight.
 
 ## Not done or not verified
