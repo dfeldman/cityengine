@@ -150,9 +150,8 @@ function build(seed: number) {
   type Goal = { at: XZ; until: number; stopAt: number } | null
   let goal: Goal = null, restUntil = 0, wander = 0, targetSpeed = 6, nextDecision = 0
   let segPlan: { b: XZ } | null = null
-  let nextCar = 3, nextPed = 5, nextStars = 90, nextStart = 60, nextKey = 30, nextSeg = 200, nextCrowd = 0, nextCop = 0
+  let nextCar = 3, nextPed = 5, nextStars = 90, nextStart = 60, nextKey = 30, nextSeg = 200, nextCrowd = 0
   let starsSince = -1
-  let crowdBoost = 0
   const errors: unknown[] = []
   const stats = { keysL: 0, missionsStarted: 0, busts: 0, segRuns: 0, errands: 0, maxStars: 0 }
 

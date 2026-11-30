@@ -832,6 +832,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
   function ambientMode(): AmbientMode {
     if (state.stars > 0) return 'busy'
     if (!running) return 'free'
+    if (running.def.open && running.timer === null) return 'travel'
     return running.travel > 0 && running.timer === null && running.counter === null && !running.companion() ? 'travel' : 'busy'
   }
   /** a call from the pool: ring, the exchange as riding subtitles, then its payout and job */
@@ -1162,8 +1163,9 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
       // a gig in hand: no street event on top of it
       ambient.tick(dt, gigs.engaged ? 'busy' : am)
       // riding skill, so not on foot
-      style.tick(dt, onFoot ? 'busy' : am)
-      segments.tick(dt, gigs.engaged || onFoot ? 'busy' : am)
+      // riding skill counts on any ride, mission or not; not on foot, not while a dialogue holds the bike
+      style.tick(dt, onFoot || dialogue.holding() ? 'busy' : 'free')
+      segments.tick(dt, gigs.engaged || onFoot ? 'busy' : running?.def.open && state.stars === 0 ? 'free' : am)
       if (!dialogue.holding() && !ui.busy() && !ui.phoneOpen() && !world.paused()) hide.tick(dt)
       // first time an officer pulls up alongside: how to shake him (once per save)
       if (state.stars > 0 && !state.flags.tip_alongside) {

@@ -337,6 +337,11 @@ export interface MissionDef {
   requires?: string[]
   /** extra availability rule */
   available?: (s: GtbState) => boolean
+  /**
+   * an open-world mission: the free-roam systems keep running through it (segments start, street events and food
+   * stands come as on a plain ride; core/engine.ts ambientMode) — for missions whose rule IS one of them
+   */
+  open?: boolean
   /** where its start marker stands */
   at: Place
   /** one line on the mission list / start prompt */

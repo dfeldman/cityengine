@@ -125,7 +125,7 @@ ACT III — RIDE OR DIE
 
 ## What's in the game
 
-Missions total **56** (10 story + 46 side); all give money, many give respect, and each unlocks via `requires`.
+Missions total **61** (10 story + 51 side); all give money, many give respect, and each unlocks via `requires`.
 
 | group | count | what |
 |---|---|---|
@@ -133,6 +133,7 @@ Missions total **56** (10 story + 46 side); all give money, many give respect, a
 | Side vol. 1 (`side.ts`) | 15 | Kevin's three sights (Eiffel, Louvre, Notre-Dame) · repeatable Vélo-Taxi, Bike-Lane Vigilante, Croissant Frenzy, Zoé's Delivery Rush · Josette's Long Con → Old School · Gérard's Baguette Run → Tonton's Date · Community Service · Beta Test (PAX) · Clinical Trial (Doc) · Invisible Bike (Mime) |
 | Side vol. 2 (`side2.ts`) | 12 | strangers and NPCs: First Edition, Le Cochonnet, 7 Down, Do Not Crease (Zoé), Wrong Turn at Km 31, La Vie en Cargo, Follow the Yellow Umbrella, Faster Than a Bateau, Definitely a Replica, Syndicat des Pigeons (Mime), One Last Climb, Amnistie Vélib' (Lenteur) |
 | Side vol. 3 (`side3.ts`) | 16 | sixteen different *rules*: photo safari, no brakes, slow race, speed camera, smelly stealth, traffic dodge, film chase (keep the heat), haggling, mimed treasure hunt, step app, laps, rhythm, hide-and-seek, escort, breakfast run, mixtape (Zoé) |
+| Side vol. 4 (`side4.ts`) | 5 | the skill mechanics as missions (`open: true` keeps the free-roam systems running): Stunt Reel (×4 combo), Crowned (a segment crown, Zoé's dare), Crowd Work (lose 2 stars by blending in), Le Critique (3 street stands), Ding Dong (stop 3 officers with a bell) |
 | Hangouts (`hangouts.ts`) | 3 (all repeatable) | **Zoé date**: she offers 3 of 7 kinds (sunset, crêpe run, race to the tower, quays + playlist, fix bikes, midnight picnic, BMX trick); dates 5 and 10 are fixed scenes · **Gérard** calls: boulangerie, pétanque, three-hour lunch, the Tour on a bar TV (refuse and his texts get sadder) · **Josette's tea**: an errand (pills, bolt cutters, wool, Raymond, lilies) then a chapter of her five-part 1968 caper. Companion/rider and scene partners (the speaking NPC stands in the shot) support these |
 
 Mission machinery (`core/missions.ts`): steps are polled from the tick; `ctx.companion(who)` puts a story character
