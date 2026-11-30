@@ -204,10 +204,11 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
     ui.toast(`📱 ${n?.name ?? from}: ${message}`, 5000)
     audio.textPing?.()
   }
-  function reward(money: number, respect = 0): void {
+  function reward(money: number, respect = 0, quiet = false): void {
     if (!Number.isFinite(money)) money = 0
     addMoney(money)
     if (Number.isFinite(respect)) state.respect += respect
+    if (quiet) return
     const bits = [money ? `${money > 0 ? '+' : '−'}€${Math.abs(money)}` : '', respect ? `RESPECT ${respect > 0 ? '+' : ''}${respect}` : ''].filter(Boolean)
     if (bits.length) ui.toast(bits.join('  '))
   }

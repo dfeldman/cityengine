@@ -23,6 +23,8 @@ export const STYLE = {
   bigPoints: 300, respectPerPoints: 300, respectMax: 5,
   /** a small toast every this many moves */
   toastEvery: 3,
+  /** a banked combo is toasted from this many moves */
+  toastMinMoves: 2,
   /** a pedestrian/car is forgotten (can score again) once it is this far away */
   forgetM: 9,
   /** frame-to-frame matching radius for things without ids */
@@ -38,7 +40,8 @@ export const RECKLESS_LINES = [
 ]
 
 export interface StyleDeps {
-  reward(money: number, respect?: number): void
+  /** `quiet`: no money toast of its own (the STYLE toast says it) */
+  reward(money: number, respect?: number, quiet?: boolean): void
   cars?(): { at: XZ; heading?: number; speed?: number }[]
 }
 
@@ -78,8 +81,9 @@ export function createStyle(world: GtbWorld, ui: Pick<GtbUi, 'toast'>, deps: Sty
       const respect = points >= STYLE.bigPoints ? Math.min(STYLE.respectMax, 1 + Math.floor(points / STYLE.respectPerPoints)) : 0
       const parts = (Object.keys(NAMES) as Kind[]).filter(k => counts[k]).map(k => `${counts[k]} ${NAMES[k][counts[k] === 1 ? 0 : 1]}`)
       if (money > 0 || respect > 0) {
-        deps.reward(money, respect || undefined)
-        ui.toast(`🔥 STYLE ×${mult - 1 || 1} — ${parts.join(', ')}: +€${money}${respect ? ` +${respect} respect` : ''}`)
+        deps.reward(money, respect || undefined, true)
+        // a lone move pays quietly: the toast is for a real combo (a stream of "×1: +€4" was noise)
+        if (moves >= STYLE.toastMinMoves) ui.toast(`🔥 STYLE ×${mult - 1 || 1} — ${parts.join(', ')}: +€${money}${respect ? ` +${respect} respect` : ''}`)
       }
     }
     reset()
@@ -90,7 +94,7 @@ export function createStyle(world: GtbWorld, ui: Pick<GtbUi, 'toast'>, deps: Sty
     counts[kind] = (counts[kind] ?? 0) + 1
     moves++; idle = 0
     if (mult < STYLE.maxMultiplier) mult++
-    if (moves % STYLE.toastEvery === 0) ui.toast(`🔥 ×${mult} · ${Math.round(points)}`, 1200)
+    // (the live count is on the HUD counter line: no toast per move)
   }
 
   /** match/update tracks; calls onPass(track, thing, key) once at closest approach */
