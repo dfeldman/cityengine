@@ -134,7 +134,7 @@ while (queue.length) {
     const wrong = /wrong (way|angle)|NO TOWER/i.test(s.ui)
     // a pacer just behind or beside: the GPS route to it is a loop round the block (it is BEHIND the rider) — turn round
     const gap = /(\d+) m \((?:keep )?\d+[–-]\d+ m/.exec(s.ui)
-    const loop = /Tail |wheel|Losing it|Dropped!|TOO CLOSE|drop back|Odette has stopped/.test(s.ui) && s.wp !== null && s.wp > LOOP_M && (gap ? s.wp > 3 * Number(gap[1]) + 40 : s.wp > 2 * LOOP_M)
+    const loop = /Tail |wheel|Losing it|Dropped!|TOO CLOSE|drop back|Odette has stopped|Follow /.test(s.ui) && s.wp !== null && s.wp > LOOP_M && (gap ? s.wp > 3 * Number(gap[1]) + 40 : s.wp > 2 * LOOP_M)
     if ((wrong || loop) && i - lastU > 6) { await page.keyboard.press('KeyU'); lastU = i }
     // speed cues from the HUD's own objective/counter (the whole screen has radio and toasts with m/s in them too)
     const cue = s.hud ? [s.hud.objective, s.hud.counter].filter(Boolean).join('  ') : s.ui
