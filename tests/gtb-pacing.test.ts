@@ -7,6 +7,7 @@ const CALLS: PhoneCall[] = [
   { id: 'early', from: 'gerard', before: 'story2', lines: [['them', 'Neveu!']] },
   { id: 'later', from: 'josette', after: ['story2'], lines: [['them', 'Chéri.']] },
   { id: 'job', from: 'kevin', when: 'free', offer: 'side-x', lines: [['them', 'Dude.']] },
+  { id: 'forZoe', from: 'josette', to: 'zoe', lines: [['them', 'Ma petite.']] },
 ]
 
 function rig(over: Partial<PacingDeps> = {}, r = 0) {
@@ -23,6 +24,14 @@ function rig(over: Partial<PacingDeps> = {}, r = 0) {
 const flush = () => new Promise((r) => setTimeout(r, 0))
 
 describe('gtb pacing', () => {
+  it('a call rings for the lead it is meant for', () => {
+    let lead: 'jm' | 'zoe' = 'jm'
+    const { p } = rig({ lead: () => lead })
+    expect(p.eligible().map((c) => c.id)).not.toContain('forZoe')
+    lead = 'zoe'
+    const ids = p.eligible().map((c) => c.id)
+    expect(ids).toContain('forZoe'); expect(ids).not.toContain('early')
+  })
   it('stays out of the way until a quiet stretch', async () => {
     const { p, w } = rig()
     w.t = PACING.quietS.travel - 1; p.tick(); await flush()
