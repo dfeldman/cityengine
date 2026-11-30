@@ -41,6 +41,8 @@ const S1_TIME_LIMIT = 0
 const S1_PHONE_WAIT = 25
 /** story1: seconds into the ride when the courier (Zoé) cuts JM off */
 const S1_ZOE_AT = 7
+/** seconds into the ride when Gérard points out a food stand (after his chatter: 4 + 6 × 14 s) */
+const S1_FOOD_AT = 105
 /** story1: the freeze-frame card when the courier cuts in (title, subtitle) */
 const S1_ZOE_CARD: [string, string] = ['PINK BAR TAPE', 'no brakes · no lock · no apologies']
 /** story2: Zoé's fixie stands this far from Mamie Josette's door (world metres, x east / z north) */
@@ -238,6 +240,12 @@ const story1: MissionDef = {
       await ctx.say('stranger', '📢 the courier, over her shoulder: was.')
       await ctx.say('narrator', "She's gone before your freewheel stops ticking. A pigeon looks at you with something like pity.")
     }
+    // once Gérard's calls run out, the opening teaches street food: a stand on the way (core/ambient.ts 'vendor')
+    void (async () => {
+      if (await maybe(ctx, () => arrived, S1_FOOD_AT)) return
+      await ctx.radio('gerard', "📞 Neveu! You sound hungry. Your calves sound hungry. There is a stand on your way — slow down, say Gérard sent you. They will charge double. Out of respect.")
+      ctx.street?.('vendor')
+    })().catch(() => { /* the mission ended first */ })
     await withChatter(ctx, [
       ['jm', 'Seven years away. Paris still has the fastest rude people in Europe.'],
       ['gerard', "📞 Neveu, it's me again. Follow the GPS line. It knows Paris better than me. Everyone does."],

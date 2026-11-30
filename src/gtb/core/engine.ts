@@ -20,7 +20,7 @@ import { createGigs } from './gigs.ts'
 import { createStyle } from './style.ts'
 import { createSegments } from './segments.ts'
 import { createHide } from './hide.ts'
-import type { AmbientMode } from './ambient.ts'
+import { TRAVEL_KINDS, type AmbientKind, type AmbientMode } from './ambient.ts'
 import type { PhoneCall } from '../content/calls.ts'
 import type { SpeakerLook } from '../api.ts'
 import { createBody } from './body.ts'
@@ -502,6 +502,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
     const scope = createScope(m, {
       world, ui, state, markers, wanted, bikes, dialogue, resolve, stolen, trail: () => trail, text, reward, rel, rand, placeName, dropLeftBike: () => { if (leftBike) { bikes.remove(leftBike.id); leftBike = null } },
       lead: () => lead, setLead,
+      street: (k) => (TRAVEL_KINDS as readonly string[]).includes(k) && ambient.start(k as AmbientKind),
     })
     running = scope
     gigs.cancel()   // a street gig does not outlive the start of a real mission

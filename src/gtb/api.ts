@@ -320,6 +320,8 @@ export interface MissionCtx {
   companion(who: NpcId | 'jm' | null): void
   /** switch who the player rides as mid-mission (a ZOÉ chapter that hands over to JM, or back); reset at mission end */
   setLead(lead: 'jm' | 'zoe'): void
+  /** a street event on the way now: 'vendor' (food stand), 'tourist', 'pigeon'; false if it couldn't be placed */
+  street?(kind: 'vendor' | 'tourist' | 'pigeon'): boolean
   /** a temporary marker (beacon) the mission owns; removed at mission end */
   beacon(place: Place, colour?: string): { remove(): void }
 }
