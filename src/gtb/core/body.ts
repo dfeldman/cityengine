@@ -1,6 +1,6 @@
 /**
  * GTB's body (docs/GTB.md): what JM's legs do to the story.
- *  - ÉPUISÉ (the "WASTED" parody): couch mode's energy bar runs dry while riding → splash, wake up at the nearest
+ *  - ÉPUISÉ (the "WASTED" parody): couch mode's energy bar runs dry a second time within BONK_WINDOW_S of a bonk → splash, wake up at the nearest
  *    hospital, fined for the croissant drip, the running mission fails, energy refilled. No energy bar → never.
  *    In the tutorial (hooks.soft()) only the splash, the fine and the refill.
  *  - STUNT BONUS: the game has no jumps, so a steep drop at speed (stairs, ramps, kerb steps — world extras'
@@ -21,13 +21,19 @@ export const HOSPITALS: (LatLon & { name: string })[] = [
 ]
 
 // tunables
-const EXHAUST_FINE = 100
+const EXHAUST_FINE = 60
 /** energy at or below this counts as empty */
 const EMPTY_AT = 0.001
 /** seconds after waking before the bar can trigger again */
 const EXHAUST_COOLDOWN_S = 10
 /** energy fractions that warn before ÉPUISÉ (each once, re-armed when the bar is back above LOW_REARM) */
-const LOW_WARN = [0.3, 0.12], LOW_REARM = 0.45
+const LOW_WARN = [0.3, 0.15, 0.06], LOW_REARM = 0.45
+/**
+ * Running dry once is a BONK, not ÉPUISÉ (owner, 2026-11-29: "way too easy to hit épuisé, especially by accident"):
+ * the ride caps the power (sim/energy.ts) and a toast says so. Only running dry AGAIN within this many seconds of a
+ * bonk is ÉPUISÉ. A new empty counts once the bar is back above BONK_REARM.
+ */
+const BONK_WINDOW_S = 120, BONK_REARM = 0.25
 const STUNT_MIN_AIR_S = 0.25
 /** airtime or drop past these is INSANE, below MILDLY IMPRESSIVE */
 const STUNT_INSANE_AIR_S = 1.0, STUNT_INSANE_DROP_M = 3
@@ -119,17 +125,23 @@ export function createBody(world: GtbWorld, h: BodyHooks): Body {
   }
 
   // ---------------------------------------------------------------- speed joke
-  let fast = 0, joked = false, warned = 0
+  let fast = 0, joked = false, warned = 0, bonkAt = -Infinity, dry = false
 
   function tick(dt: number): void {
     if (dt <= 0) return
     const e = x.energy?.() ?? null
-    if (e !== null && e <= EMPTY_AT && world.time() - wokeAt > EXHAUST_COOLDOWN_S) { exhaust(); return }
+    if (e !== null && e > BONK_REARM) dry = false
+    if (e !== null && e <= EMPTY_AT && !dry && world.time() - wokeAt > EXHAUST_COOLDOWN_S) {
+      dry = true
+      if (world.time() - bonkAt <= BONK_WINDOW_S) { bonkAt = -Infinity; exhaust(); return }
+      bonkAt = world.time()
+      h.ui.toast('🥖 BONK! Legs gone. Soft-pedal (↓) till the bar comes back — run dry again soon and it\'s ÉPUISÉ.', 7000)
+    }
     if (e !== null) {
       if (e > LOW_REARM) warned = 0
       else if (warned < LOW_WARN.length && e <= LOW_WARN[warned]) {
         warned++
-        h.ui.toast(warned === 1 ? '⚡ Energy low — ease off (↓) or grab a croissant, or it\'s ÉPUISÉ.' : '⚡⚡ Energy nearly gone! Ease off NOW (↓↓).', 6000)
+        h.ui.toast(warned === 1 ? '⚡ Energy low — ease off (↓) or grab a croissant.' : warned === 2 ? '⚡⚡ Energy nearly gone! Ease off (↓↓).' : '⚡⚡⚡ Running on fumes — you\'re about to bonk!', 6000)
       }
     }
 

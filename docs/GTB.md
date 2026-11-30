@@ -173,7 +173,7 @@ the HUD shows **Next: <chapter> — giver (place)**; timer/counter lines and a G
   travel-safe events (tourist, pigeon) at 1.5× the gap. Timed steps, counters, a companion, or wanted: nothing.
   Measure with `node tools/gtb-beats.mjs [--mission=story1|none] [--secs=300]` (beats, gaps > 30 s, beats/min;
   `__gtb.beats()`, `__gtb.pacing.eligible()/call(id)`).
-- **Body** (`body.ts`): couch-mode energy running dry = **ÉPUISÉ** (wake at a hospital, fined, mission fails, energy
+- **Body** (`body.ts`): couch-mode energy running dry is a **bonk** (power capped, a warning); dry again within 2 min = **ÉPUISÉ** (wake at a hospital, fined, mission fails, energy
   refilled; softened in the tutorial). **Stunt bonus** for big drops at speed (the game has no jumps), once per
   cell.
 - **Achievements** (29, `achievements.ts`): thefts, busts, story milestones, croissants, Gérard's loan, cheating,
