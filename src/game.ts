@@ -472,7 +472,9 @@ export async function game(canvas: HTMLCanvasElement, opts: {
 
   const __t0 = performance.now()
   // (`limitDeviceRatio`: an iPhone's 3x is nine times the pixels — the framebuffer and every full-screen target)
-  const engine = new Engine(canvas, true, { antialias: true, limitDeviceRatio: tier.maxDpr === Infinity ? undefined : tier.maxDpr,
+  const dprAsked = Number(new URLSearchParams(location.search).get('dpr')) || 0
+  const maxDpr = dprAsked > 0 ? dprAsked : tier.maxDpr
+  const engine = new Engine(canvas, true, { antialias: true, limitDeviceRatio: maxDpr === Infinity ? undefined : maxDpr,
     doNotHandleContextLost: !tier.recoverContext }, true)
   capTextures(engine, tier.textureCaps, tier.textureMax)
   /*

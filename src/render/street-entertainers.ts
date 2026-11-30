@@ -17,7 +17,8 @@
  * statues, Dolores Park's slacklines…), each act snapped to clear ground near its point; then, sparsely, the city's other
  * big paved squares (hashed on the spot, not the tile piece, so a square split across tiles stays the same).
  */
-import { Avatar, GeometryService, cloneSpec, loadClips, normalizeSpec, randomSpec, type AvatarSpec, type ClipSet, type Clip } from 'avatarkit'
+import { quietBuild, sharedGeometry } from './avatar-geometry.ts'
+import { Avatar, cloneSpec, loadClips, normalizeSpec, randomSpec, type AvatarSpec, type ClipSet, type Clip } from 'avatarkit'
 import { BakedVertexAnimationManager } from '@babylonjs/core/BakedVertexAnimation/bakedVertexAnimationManager'
 import { VertexAnimationBaker } from '@babylonjs/core/BakedVertexAnimation/vertexAnimationBaker'
 import { Matrix, Quaternion, Vector3 } from '@babylonjs/core/Maths/math.vector'
@@ -68,6 +69,9 @@ const CLEAR_H = 0.35
 /** acts further than this from the eye are not drawn; re-picked when the eye has moved REPICK m */
 const RANGE = 140
 const REPICK = 15
+/** how long a spot's clear-ground verdict holds, and how many spots may be rayed in one frame (9 scene picks each) */
+const CLEAR_TTL_MS = 8000
+const CLEARS_PER_FRAME = 2
 
 // ---- tunables: look ----
 /** frames baked per act (the busier the motion in its loop, the more) */
@@ -461,6 +465,8 @@ export class StreetEntertainers {
   private near: Spot[] = []
   /** spots found blocked by something standing there (re-checked on each re-pick: landmarks stream in late) */
   private readonly blocked = new WeakMap<Spot, boolean>()
+  /** when each spot was last rayed (performance.now()) */
+  private readonly checkedAt = new WeakMap<Spot, number>()
   private at: { x: number; z: number } | null = null
   private dirty = false
   private time = 0
@@ -511,9 +517,9 @@ export class StreetEntertainers {
     for (const c of spec.clothes) c.color = '#ffffff'
     if (spec.clothes.length >= 3) spec.clothes[spec.clothes.length - 1].id = 'shoes06'
     await initAssets()
-    const geometry = await new GeometryService().request(spec, 'low')
+    const geometry = await sharedGeometry().request(spec, 'low')
     if (!geometry) return null
-    const avatar = new Avatar(this.scene, spec, { geometry, quality: 'low', name: `entertainer.${kind}` })
+    const avatar = quietBuild(this.scene, () => new Avatar(this.scene, spec, { geometry, quality: 'low', name: `entertainer.${kind}` }))
     avatar.root.setEnabled(false)
     await avatar.whenReady()
     avatar.animator.useClips(set)
@@ -675,7 +681,20 @@ export class StreetEntertainers {
     if (this.dirty) {
       this.dirty = false
       this.near = []
-      for (const spots of this.byTile.values()) for (const s of spots) if (Math.hypot(s.x - this.at.x, s.z - this.at.z) < RANGE && this.clear(s)) this.near.push(s)
+      // (perf audit, 2026-11-30: every spot in range re-rayed on every tile build was 19% of the riding main thread. A verdict
+      //  now holds for CLEAR_TTL_MS — long enough to stop the churn, short enough for a landmark streaming in late to count —
+      //  and at most CLEARS_PER_FRAME spots are rayed a frame; the rest wait, with their last verdict if they have one)
+      const now = performance.now()
+      let budget = CLEARS_PER_FRAME
+      for (const spots of this.byTile.values()) for (const s of spots) {
+        if (Math.hypot(s.x - this.at.x, s.z - this.at.z) >= RANGE) continue
+        const was = this.blocked.get(s), when = this.checkedAt.get(s) ?? -Infinity
+        let ok: boolean
+        if (was !== undefined && now - when < CLEAR_TTL_MS) ok = !was
+        else if (budget > 0) { budget--; ok = this.clear(s); this.checkedAt.set(s, now) }
+        else { this.dirty = true; if (was === undefined) continue; ok = !was }
+        if (ok) this.near.push(s)
+      }
     }
     for (const v of this.variants.values()) v.used = 0
     const P = this.props

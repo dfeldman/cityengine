@@ -10,7 +10,8 @@
  *  - The riders are cable-riders' machinery: a few low-quality kit bodies per pose, baked with VertexAnimationBaker
  *    and thin-instanced with each rider's own colours.
  */
-import { Avatar, GeometryService, RIDE_CLIPS, TWO_WHEEL_POSE, addRideClips, cloneSpec, loadClips, measureRideFit, mountFor, normalizeSpec,
+import { quietBuild, sharedGeometry } from './avatar-geometry.ts'
+import { Avatar, RIDE_CLIPS, TWO_WHEEL_POSE, addRideClips, cloneSpec, loadClips, measureRideFit, mountFor, normalizeSpec,
   randomSpec, twoWheelerParts, type AvatarSpec, type ClipSet, type Mount, type PartRole, type RideFit, type RidePose } from 'avatarkit'
 import { BakedVertexAnimationManager } from '@babylonjs/core/BakedVertexAnimation/bakedVertexAnimationManager'
 import { VertexAnimationBaker } from '@babylonjs/core/BakedVertexAnimation/vertexAnimationBaker'
@@ -161,9 +162,9 @@ export class TwoWheelers {
     for (const c of spec.clothes) c.color = '#ffffff'
     if (spec.clothes.length >= 3) spec.clothes[spec.clothes.length - 1].id = 'shoes06'
     await initAssets()
-    const geometry = await new GeometryService().request(spec, 'low')
+    const geometry = await sharedGeometry().request(spec, 'low')
     if (!geometry) return null
-    const avatar = new Avatar(this.scene, spec, { geometry, quality: 'low', name: `twoWheelRider${index}` })
+    const avatar = quietBuild(this.scene, () => new Avatar(this.scene, spec, { geometry, quality: 'low', name: `twoWheelRider${index}` }))
     avatar.root.setEnabled(false)
     await avatar.whenReady()
     const clip = RIDE_CLIPS[pose]

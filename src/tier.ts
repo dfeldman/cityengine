@@ -9,6 +9,12 @@
  * `?tier=phone` / `?tier=desktop` override the guess.
  */
 export type Tier = 'desktop' | 'phone' | 'ultra'
+/**
+ * The desktop's pixel-ratio cap (perf audit, 2026-11-30): a MacBook's Retina 2x drew 2880x1800 with MSAA and the post chain
+ * at ~71 ms of GPU a frame on an M4, ~22 ms at 1x. 1.5 draws 0.56 of the pixels and still looks sharp at riding speed.
+ * `?dpr=2` (or any number) overrides it, for photographs and comparisons.
+ */
+export const DESKTOP_MAX_DPR = 1.5
 
 export interface TierSettings {
   /** render/city.ts VIEW and MID: the built ring (full tiles out to VIEW + 2) and the massing ring, in tiles */
@@ -102,7 +108,7 @@ export const HEAP_PER_TILE_MB = 0.65
 export const GPU_PER_TILE_MB = 0.47
 
 export const TIERS: Record<Tier, TierSettings> = {
-  desktop: { view: 3, mid: 6, maxDpr: Infinity, ao: true, textScale: 1, textureCaps: [], textureMax: 0, bodies: 10, keepGeometry: true, recoverContext: true, memoryBudget: null, heapBudget: null, minMid: 6, without: [], groundStride: 1, buildMs: 7, heapBase: 386, expressions: true },
+  desktop: { view: 3, mid: 6, maxDpr: DESKTOP_MAX_DPR, ao: true, textScale: 1, textureCaps: [], textureMax: 0, bodies: 10, keepGeometry: true, recoverContext: true, memoryBudget: null, heapBudget: null, minMid: 6, without: [], groundStride: 1, buildMs: 7, heapBase: 386, expressions: true },
   /*
    * ULTRA (owner, 2026-10-01: "iOS Safari only supports up to 384 MB"): every iPhone and iPad. The city is the
    * streets, the buildings of the rider's own tile in full, simple massing two tiles out, the landmarks' skyline,

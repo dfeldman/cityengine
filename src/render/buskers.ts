@@ -12,7 +12,8 @@
  *  - trumpet    both hands up at the valves, bell forward and a little down, a slow bob; a small case in front
  * `buskers.where()` hands the sound system (later) each playing busker's position and instrument.
  */
-import { Avatar, GeometryService, cloneSpec, loadClips, normalizeSpec, randomSpec, type AvatarSpec, type ClipSet, type Clip } from 'avatarkit'
+import { quietBuild, sharedGeometry } from './avatar-geometry.ts'
+import { Avatar, cloneSpec, loadClips, normalizeSpec, randomSpec, type AvatarSpec, type ClipSet, type Clip } from 'avatarkit'
 import { BakedVertexAnimationManager } from '@babylonjs/core/BakedVertexAnimation/bakedVertexAnimationManager'
 import { VertexAnimationBaker } from '@babylonjs/core/BakedVertexAnimation/vertexAnimationBaker'
 import { Matrix, Quaternion, Vector3 } from '@babylonjs/core/Maths/math.vector'
@@ -402,9 +403,9 @@ export class Buskers {
     for (const c of spec.clothes) c.color = '#ffffff'
     if (spec.clothes.length >= 3) spec.clothes[spec.clothes.length - 1].id = 'shoes06'
     await initAssets()
-    const geometry = await new GeometryService().request(spec, 'low')
+    const geometry = await sharedGeometry().request(spec, 'low')
     if (!geometry) return null
-    const avatar = new Avatar(this.scene, spec, { geometry, quality: 'low', name: `busker.${kind}` })
+    const avatar = quietBuild(this.scene, () => new Avatar(this.scene, spec, { geometry, quality: 'low', name: `busker.${kind}` }))
     avatar.root.setEnabled(false)
     await avatar.whenReady()
     avatar.animator.useClips(set)

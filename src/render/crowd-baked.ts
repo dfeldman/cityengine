@@ -17,10 +17,10 @@
  * walker has always had. The kit's garments are authored white or grey precisely so they can take a
  * colour, so a multiply is what the kit itself does.
  */
+import { quietBuild, sharedGeometry } from './avatar-geometry.ts'
 import {
   Avatar,
   Bike,
-  GeometryService,
   cloneSpec,
   loadClips,
   normalizeSpec,
@@ -192,9 +192,9 @@ export class BakedCrowd {
     for (const c of spec.clothes) c.color = '#ffffff'
     if (spec.clothes.length >= 3) spec.clothes[spec.clothes.length - 1].id = 'shoes06'
     await initAssets()
-    const geometry = await new GeometryService().request(spec, 'low')
+    const geometry = await sharedGeometry().request(spec, 'low')
     if (!geometry) return null
-    const avatar = new Avatar(this.scene, spec, { geometry, quality: 'low', name: `${skate ? 'crowdSkater' : 'crowdChair'}${index}` })
+    const avatar = quietBuild(this.scene, () => new Avatar(this.scene, spec, { geometry, quality: 'low', name: `${skate ? 'crowdSkater' : 'crowdChair'}${index}` }))
     avatar.root.setEnabled(false)
     await avatar.whenReady()
     avatar.animator.useClips(set)
@@ -273,9 +273,9 @@ export class BakedCrowd {
     // at crowd distance and multiplied by two hundred pairs of feet
     if (spec.clothes.length >= 3) spec.clothes[spec.clothes.length - 1].id = 'shoes06'
     await initAssets()
-    const geometry = await new GeometryService().request(spec, 'low')
+    const geometry = await sharedGeometry().request(spec, 'low')
     if (!geometry) return null
-    const avatar = new Avatar(this.scene, spec, { geometry, quality: 'low', name: `crowd${index}` })
+    const avatar = quietBuild(this.scene, () => new Avatar(this.scene, spec, { geometry, quality: 'low', name: `crowd${index}` }))
     avatar.root.setEnabled(false)
     await avatar.whenReady()
 

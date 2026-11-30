@@ -13,7 +13,8 @@
  * Placed per tile, deterministically (a hash of the place), so a group is always where it was: a jittered grid over the
  * tile's sand, kept between the swash (16 m up from the waterline) and the dune grass (80 m).
  */
-import { Avatar, GeometryService, LOUNGE_CLIPS, beachChair, beachSpec, beachUmbrella, cloneSpec, loadClips, normalizeSpec, towel, type AvatarSpec, type PropGeometry } from 'avatarkit'
+import { quietBuild, sharedGeometry } from './avatar-geometry.ts'
+import { Avatar, LOUNGE_CLIPS, beachChair, beachSpec, beachUmbrella, cloneSpec, loadClips, normalizeSpec, towel, type AvatarSpec, type PropGeometry } from 'avatarkit'
 import { BakedVertexAnimationManager } from '@babylonjs/core/BakedVertexAnimation/bakedVertexAnimationManager'
 import { VertexAnimationBaker } from '@babylonjs/core/BakedVertexAnimation/vertexAnimationBaker'
 import { Matrix, Quaternion, Vector3 } from '@babylonjs/core/Maths/math.vector'
@@ -98,9 +99,9 @@ export class BeachCrowd {
     spec.hair.color = '#ffffff'
     for (const c of spec.clothes) c.color = '#ffffff'
     await initAssets()
-    const geometry = await new GeometryService().request(spec, 'low')
+    const geometry = await sharedGeometry().request(spec, 'low')
     if (!geometry) return null
-    const avatar = new Avatar(this.scene, spec, { geometry, quality: 'low', name: `beach${index}` })
+    const avatar = quietBuild(this.scene, () => new Avatar(this.scene, spec, { geometry, quality: 'low', name: `beach${index}` }))
     avatar.root.setEnabled(false)
     await avatar.whenReady()
     avatar.animator.useClips(set)
