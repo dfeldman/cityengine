@@ -41,6 +41,16 @@ describe('GTB style combo', () => {
     for (let i = 0; i < 40; i++) { g.w.cars = [{ id: 1, at: { x: 0, z: -5 }, heading: 0, speed: 8 }]; g.step(0.1) }
     expect(g.st.combo).toBe(0)
   })
+  it('overtaking a cyclist going the same way scores; one coming the other way, or a quicker one, does not', () => {
+    const ride = (heading: number, speed: number): number => {
+      const f = fx()
+      for (let s = 0; s < 40; s++) { f.w.walkers = [{ id: 7, kind: 'cycle', heading, speed, at: { x: 2.5, z: 8 - s * (f.w.speed - speed) * 0.1 } } as never]; f.step(0.1) }
+      return f.st.combo
+    }
+    expect(ride(0, 4)).toBe(1)          // same way, 4 m/s slower: an overtake (2.5 m aside: no close shave)
+    expect(ride(Math.PI, 4)).toBe(0)    // oncoming
+    expect(ride(0, 7.5)).toBe(0)        // barely slower: not an overtake
+  })
   it('speed hold scores each 5 s chunk', () => {
     const f = fx(); f.w.speed = 10
     for (let i = 0; i < 110; i++) f.step(0.1)

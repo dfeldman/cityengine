@@ -177,7 +177,7 @@ the HUD shows **Next: <chapter> — giver (place)**; timer/counter lines and a G
   - **Street gigs** (`core/gigs.ts`, `content/gigs.ts`): 30–120 s jobs from a stranger at the kerb, offered by the pacing
     director in free roam: parcel against the clock, pickpocket chase, lost dog/hat/kid, photo, slipstream a pro,
     sprint a courier. L near the giver while slow to accept. `__gtb.gigs.offer(kind)`.
-  - **Style combo** (`core/style.ts`): near misses past cars, close shaves past pedestrians (over 9 m/s is reckless
+  - **Style combo** (`core/style.ts`): near misses past cars, overtaking other cyclists, close shaves past pedestrians (over 9 m/s is reckless
     and breaks it), slipstreaming cars, holding 9+ m/s; ×1…×8, banked after 4 s idle as € and respect; HUD counter line.
   - **Segments** (`core/segments.ts`, `content/segments.ts`): 10 Strava-style timed stretches; ride through a start
     gate heading for the finish; par ("local legend") and your best (saved in flags); KOM crown; ⏱ map blips.

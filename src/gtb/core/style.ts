@@ -25,6 +25,8 @@ export const STYLE = {
   toastEvery: 3,
   /** a banked combo is toasted from this many moves */
   toastMinMoves: 2,
+  /** passing a crowd cyclist from behind: within latM aside, at least fasterMps quicker than them */
+  overtake: { minMps: 4, latM: 3, fasterMps: 1, points: 15 },
   /** a pedestrian/car is forgotten (can score again) once it is this far away */
   forgetM: 9,
   /** frame-to-frame matching radius for things without ids */
@@ -45,10 +47,11 @@ export interface StyleDeps {
   cars?(): { at: XZ; heading?: number; speed?: number }[]
 }
 
-type Kind = 'nearMiss' | 'shave' | 'slipstream' | 'speedHold'
+type Kind = 'nearMiss' | 'shave' | 'slipstream' | 'speedHold' | 'overtake'
 const NAMES: Record<Kind, [string, string]> = {
   nearMiss: ['near miss', 'near misses'], shave: ['close shave', 'close shaves'],
   slipstream: ['slipstream', 'slipstreams'], speedHold: ['speed hold', 'speed holds'],
+  overtake: ['overtake', 'overtakes'],
 }
 
 interface Track { key: number | string; at: XZ; minD: number; prev: number; done: boolean; stamp: number }
@@ -71,6 +74,8 @@ export function createStyle(world: GtbWorld, ui: Pick<GtbUi, 'toast'>, deps: Sty
   let moves = 0, points = 0, mult = 1, idle = 0, slipAcc = 0, holdAcc = 0, tickNo = 0, recklessUntil = -1
   const counts: Partial<Record<Kind, number>> = {}
   let carTracks: Track[] = [], walkTracks: Track[] = []
+  // overtakes: which side of the rider each nearby cyclist was last frame (1 ahead, −1 behind), and a cooldown per cyclist
+  const passSide = new Map<number, number>(), overtook = new Map<number, number>()
   const pedCool = new Map<string | number, number>()
 
   const reset = (): void => { moves = 0; points = 0; mult = 1; idle = 0; slipAcc = 0; holdAcc = 0; for (const k of Object.keys(counts)) delete counts[k as Kind] }
@@ -135,6 +140,21 @@ export function createStyle(world: GtbWorld, ui: Pick<GtbUi, 'toast'>, deps: Sty
         } else if (now >= recklessUntil) score('shave', STYLE.shave.points)
       })
     } else walkTracks = []
+
+    // overtakes: a cyclist going the same way, passed from behind to in front within a lane's width (the oldest flex in
+    // cycling), each one once in a while
+    if (spd >= STYLE.overtake.minMps) {
+      const h = world.heading(), fx = Math.sin(h), fz = Math.cos(h)
+      for (const w of world.walkers() as readonly { id?: number; kind?: string; at: XZ; heading?: number; speed?: number }[]) {
+        if (w.kind !== 'cycle' || typeof w.id !== 'number') continue
+        const dx = w.at.x - rp.x, dz = w.at.z - rp.z, along = dx * fx + dz * fz, lat = Math.abs(dx * fz - dz * fx)
+        if (Math.abs(along) > 12 || lat > STYLE.overtake.latM) { passSide.delete(w.id); continue }
+        const same = Math.cos((w.heading ?? h) - h) > 0.8 && spd - (w.speed ?? 0) > STYLE.overtake.fasterMps
+        const was = passSide.get(w.id)
+        passSide.set(w.id, along > 0 ? 1 : -1)
+        if (same && was === 1 && along <= 0 && (overtook.get(w.id) ?? -1) < now) { overtook.set(w.id, now + 20); score('overtake', STYLE.overtake.points) }
+      }
+    } else passSide.clear()
 
     // cars
     const cars = (deps.cars ? deps.cars() : (world.cars?.() ?? [])) as { id?: number; at: XZ; heading?: number; speed?: number }[]
