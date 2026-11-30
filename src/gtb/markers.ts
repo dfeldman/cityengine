@@ -70,6 +70,8 @@ export function createMarkers(world: GtbWorld): Markers {
     }
     return m
   }
+  /** the city's rendering group (buildings, ground's top layer, the rider) */
+  const MARKER_GROUP = 3
   const flashMat = new StandardMaterial('gtb-flash', scene)
   flashMat.disableLighting = true
   flashMat.emissiveColor = new Color3(0.1, 0.35, 1)
@@ -128,6 +130,10 @@ export function createMarkers(world: GtbWorld): Markers {
 
   const makeHandle = (spec: Omit<Live, 'visible'>, base = 0): MarkerHandle => {
     const l: Live = { visible: true, ...spec }
+    // with the city, in its rendering group (render/rider.ts claimRenderingGroup): Babylon clears depth between groups
+    // and the ground is drawn in groups 0–3, so a marker left in group 0 was painted over by the street — the Brigade,
+    // beacons and NPC figures were all but invisible (owner, 2026-11-29: "make important npcs … visible")
+    for (const m of spec.root.getChildMeshes(false)) if (m.renderingGroupId === 0) m.renderingGroupId = MARKER_GROUP
     live.add(l)
     return {
       move(p: XZ, heading?: number) {

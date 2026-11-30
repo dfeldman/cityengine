@@ -289,10 +289,27 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
   })
 
   // quick street gigs (core/gigs.ts, offered by the pacing director) and the style combo (core/style.ts)
-  const gigs = createGigs(world, ui, markers, { reward, rand })
+  /**
+   * ONE GPS PIN, several wanting it: a mission (it uses world directly and wins), a gig, a segment, the free waypoint
+   * (a phone call's or the next mission's). Gigs and segments get a world whose setWaypoint takes the pin only when no
+   * mission runs, and whose clear only lets go of their own pin, giving back the free one.
+   */
+  let wpOwner: string | null = null
+  let freeLabel: string | undefined
+  const wpProxy = (owner: string): GtbWorld => new Proxy(world, {
+    get(t, k) {
+      if (k === 'setWaypoint') return (p: XZ | null, label?: string): void => {
+        if (p) { if (running) return; wpOwner = owner; world.setWaypoint(p, label) }
+        else if (wpOwner === owner) { wpOwner = null; world.setWaypoint(running ? null : freeWaypoint, freeLabel) }
+      }
+      const v = (t as unknown as Record<string | symbol, unknown>)[k]
+      return typeof v === 'function' ? (v as (...a: unknown[]) => unknown).bind(t) : v
+    },
+  })
+  const gigs = createGigs(wpProxy('gig'), ui, markers, { reward, rand })
   const style = createStyle(world, ui, { reward })
   // Strava-style timed segments (core/segments.ts, content/segments.ts): free roam's street races against the clock
-  const segments = createSegments(world, ui, markers, state, { reward })
+  const segments = createSegments(wpProxy('segment'), ui, markers, state, { reward })
   // blend into a crowd to lose the Brigade (core/hide.ts)
   const hide = createHide(world, ui, {
     get stars() { return wanted.stars }, set: (n) => wanted.set(n),
@@ -519,6 +536,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
       if (!(e instanceof MissionFailed)) console.error('gtb: mission crashed', m.id, e)
       if (!replay) state.stats.missionsFailed++
       scope.abort(reason)
+      gigs.cancel()
       failed = true
       void splash('failed', 'MISSION FAILED', reason)
     } finally {
@@ -592,7 +610,11 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
 
   // free waypoint (welcome / phone call), cleared on arrival
   let freeWaypoint: XZ | null = null
-  function setFreeWaypoint(p: XZ | null, label?: string): void { freeWaypoint = p; world.setWaypoint(p, label) }
+  function setFreeWaypoint(p: XZ | null, label?: string): void {
+    freeWaypoint = p; freeLabel = label
+    // a gig's or a segment's pin stays until they let it go (then the free one comes back: wpProxy)
+    if (!wpOwner) world.setWaypoint(p, label)
+  }
   /** between missions: "Next: <title> — <giver> (<place>)" */
   let nextObjective: string | null = null
   function pointToNextStory(announce: boolean): MissionDef | undefined {
@@ -684,6 +706,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
   // ---------------------------------------------------------------- busted
   ;(wanted as { onRoadblockHit?: (() => void) | null }).onRoadblockHit = () => boost(0.35, 2)   // a CONTRÔLE VÉLO barrier: heavy slowdown for 2 s
   wanted.onBusted = () => {
+    gigs.cancel()
     const stars = Math.max(wanted.stars, state.stars)   // wanted clears before calling; state.stars still holds the last tick's
     const fine = Math.min(state.money, FINE_BASE + FINE_PER_STAR * stars)
     state.money -= fine
@@ -696,7 +719,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
     save()
   }
   // ÉPUISÉ, stunt bonuses, the speed joke (core/body.ts; needs world.ts's extras, feature-detected)
-  const body = createBody(world, { state, ui, splash, money: addMoney, abort: (r) => running?.abort(r), soft: () => !!running && SOFT_EXHAUST_MISSIONS.includes(running.def.id), clearHeat: () => wanted.clear(), save, rand })
+  const body = createBody(world, { state, ui, splash, money: addMoney, abort: (r) => { gigs.cancel(); running?.abort(r) }, soft: () => !!running && SOFT_EXHAUST_MISSIONS.includes(running.def.id), clearHeat: () => wanted.clear(), save, rand })
 
   // properties (safehouses, income) and Easter eggs (core/estate.ts)
   const estate = createEstate(world, {
@@ -811,7 +834,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
     canTalk: () => lead === 'jm' && !ui.busy() && !ui.phoneOpen() && !dialogue.holding() && !world.paused(),
     // the quiet filled by a street event, or now and then in free roam a gig
     ambient: {
-      get engaged() { return ambient.engaged || gigs.engaged || segments.running !== null },
+      get engaged() { return ambient.engaged || gigs.current() !== null || segments.running !== null },
       kick: () => (ambientMode() === 'free' && !ambient.active && rand() < PACING_GIG_SHARE && gigs.offer()) || ambient.kick(),
     },
     calls: content.calls ?? [],
@@ -1095,12 +1118,16 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
     running?.tick(dt)
     {
       const am = ambientMode()
+      const onFoot = (world as GtbWorld & { locomotion?(): string }).locomotion?.() === 'foot'
+      // the heat came on mid-gig (a steal, a red light): the gig is off
+      if (state.stars > 0 && gigs.current()) gigs.cancel()
       gigs.tick(dt, am)
       // a gig in hand: no street event on top of it
       ambient.tick(dt, gigs.engaged ? 'busy' : am)
-      style.tick(dt, am)
-      segments.tick(dt, gigs.engaged ? 'busy' : am)
-      if (!dialogue.holding()) hide.tick(dt)
+      // riding skill, so not on foot
+      style.tick(dt, onFoot ? 'busy' : am)
+      segments.tick(dt, gigs.engaged || onFoot ? 'busy' : am)
+      if (!dialogue.holding() && !ui.busy() && !ui.phoneOpen() && !world.paused()) hide.tick(dt)
     }
     pacing.tick()
 
@@ -1112,7 +1139,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
       if (!running) refreshStarts(shown)
       refreshNpcs()
       tickCroissants(me, false)
-      world.setBlips([...blips(shown), ...segments.blips().map((b, i) => ({ id: `seg${i}`, at: b.at, colour: b.colour, glyph: '⏱' }))])
+      world.setBlips([...blips(shown), ...(running || state.stars > 0 ? [] : segments.blips().map((b, i) => ({ id: `gtb-seg-${i}`, at: b.at, colour: b.colour, glyph: '⏱' })))])
     }
     if (croissantMarkers.size) tickCroissants(me, true)
     if (freeWaypoint && !running && dist(me, freeWaypoint) <= WAYPOINT_ARRIVE_M) setFreeWaypoint(null)
@@ -1147,7 +1174,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
     tickScore()
     ui.hud({
       money: state.money, stars: state.stars, respect: state.respect,
-      objective: running ? running.objective : nextObjective, police: copReadout(), timer: running?.timer ?? null, counter: running?.counter ?? hideHud() ?? segments.hud() ?? style.hud(),
+      objective: running ? running.objective : nextObjective, police: copReadout(), timer: running?.timer ?? null, counter: running?.counter ?? hideHud() ?? ([segments.hud(), style.hud()].filter(Boolean).join('  ·  ') || null),
       completion: completionNow, radio: radioText, lead,
     } as Parameters<GtbUi['hud']>[0])
   }

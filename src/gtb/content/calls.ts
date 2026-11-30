@@ -347,4 +347,258 @@ export const PHONE_CALLS: PhoneCall[] = [
       ['them', "It is a compliment with a clear methodology. Come to HQ. There will be kombucha and a small contract."],
     ],
   },
+
+  // ------------------------------------------------------------------ the new systems, in character (free roam, early)
+  {
+    id: 'tut-gerard-crepe', from: 'gerard', after: ['story1'], before: 'story4', when: 'free',
+    lines: [
+      ['them', 'Neveu! The crêpe lady on the corner owes me a favour. Show her your face and a crêpe appears. Hot. Free is a strong word.'],
+      ['jm', 'Free is not a strong word, Tonton, it is a price.'],
+      ['them', 'Hungry cyclists are fast cyclists. Eat something and you will feel like a young man. A young man with jam on him.'],
+    ],
+  },
+  {
+    id: 'tut-gerard-gigs', from: 'gerard', after: ['story1'], when: 'free',
+    lines: [
+      ['them', 'My little derailleur, a man with a bell and a hat plays outside the cafés. Stop beside him. Ride well. The coins come.'],
+      ['jm', 'So I am a busker now.'],
+      ['them', 'You are a business. A busker is a business with a hat. Nobody tips a man who is merely lost.'],
+    ],
+  },
+  {
+    id: 'tut-josette-crowd', from: 'josette', after: ['story2'], before: 'story4', when: 'free',
+    lines: [
+      ['them', 'Chéri, the Brigade wants a man who runs. So do not run. Stop. Look at a menu. Become furniture.'],
+      ['jm', 'Furniture. Among people?'],
+      ['them', 'Four or five strangers, no officer near, and six patient seconds. In 1964 I became a lamppost for a whole afternoon.'],
+    ],
+  },
+  {
+    id: 'tut-josette-slow', from: 'josette', after: ['story2'], when: 'free',
+    lines: [
+      ['them', 'The loveliest getaway is the one nobody sees. Walk the bike. Whistle. A pigeon is more suspicious than you are.'],
+      ['jm', 'I am being told to act like a pigeon.'],
+      ['them', 'A confident pigeon. They never get arrested, chéri. Ask yourself why.'],
+    ],
+  },
+  {
+    id: 'tut-zoe-segments', from: 'zoe', after: ['story1'], before: 'story4', when: 'free',
+    lines: [
+      ['them', 'so the city has timed stretches now. little flags. i hold, like, eleven of them. i checked your times.'],
+      ['jm', 'My times are fine.'],
+      ['them', "your time on the quai one is a time you'd give a pensioner. a nice one. with a cane. i'm just saying: beat par, get a crown."],
+    ],
+  },
+  {
+    id: 'tut-zoe-kom', from: 'zoe', after: ['story1'], when: 'free',
+    lines: [
+      ['them', "every flag in the marais has my name on it. i didn't ask. the city just knows."],
+      ['jm', 'Maybe I could take one.'],
+      ['them', "sure. take one. i'll leave you the one with the cobbles. and the dog. nobody wants that one."],
+    ],
+  },
+  {
+    id: 'tut-kevin-sprint', from: 'kevin', after: ['story1'], before: 'story4', when: 'free',
+    lines: [
+      ['them', "JM! Buddy! My Strava says I'm in the bottom hunderd percent of Paris. Could you sprint one of those flag things for me?"],
+      ['jm', 'It does not work like that, Kevin.'],
+      ['them', "I'll tell everyone back in Ohio it was me. They'll believe it. They believed the Eiffel Tower is in Texas."],
+    ],
+  },
+  {
+    id: 'tut-doc-slipstream', from: 'doc', after: ['story2'], before: 'story5', when: 'free',
+    lines: [
+      ['them', '*whispers* Aerodynamics are a conspiracy. Ride close behind a bus. The air gets tired and lets you through.'],
+      ['jm', 'Is that safe?'],
+      ['them', 'I am not a doctor. I am also not responsible. Both statements are legally framed. Mind the exhaust, it is mostly vitamins.'],
+    ],
+  },
+  {
+    id: 'tut-lenteur-nearmiss', from: 'lenteur', after: ['story1'], before: 'story4', when: 'free',
+    lines: [
+      ['them', 'Citizen Jean-Michel. My men report near misses. A near miss is a hit that lacked the courage to commit.'],
+      ['jm', 'Nobody was hit.'],
+      ['them', 'A cyclist who passes close, will soon pass the Brigade post. Thank you. I wrote that. In the car. At a red light.'],
+    ],
+  },
+  {
+    id: 'tut-lenteur-fines', from: 'lenteur', after: ['story2'], when: 'free',
+    lines: [
+      ['them', 'A warning, Jean-Michel: the Brigade has stars for you. One star, a glance. Two, a whistle. Five, a helicopter, and I love it.'],
+      ['jm', 'You love the helicopter.'],
+      ['them', 'It has a cup holder. Ride lawfully and the sky stays empty. Ride otherwise, and I will wave.'],
+    ],
+  },
+  {
+    id: 'tut-boss-courier', from: 'brigitte', after: ['story2'], before: 'story5', when: 'free',
+    lines: [
+      ['them', 'Monsieur Jean-Michel. The house takes small deliveries now. A parcel, a cheese, a signature. Tip well, tip fast.'],
+      ['jm', 'A courier job, Madame?'],
+      ['them', 'A courier, yes. Like Camembert: bounded, aromatic, and best delivered before it runs. Ask at any café.'],
+    ],
+  },
+  {
+    id: 'tut-boss-brigade-tip', from: 'brigitte', after: ['story3'], before: 'story6', when: 'free',
+    lines: [
+      ['them', 'A word to the wise. The Brigade smells a fugitive like a good Brie: slowly, then everywhere.'],
+      ['jm', 'So what do I do?'],
+      ['them', 'Be aged. Be quiet. Stand among people who are doing nothing and do it beautifully.'],
+    ],
+  },
+
+  // ------------------------------------------------------------------ mid and late ambient life
+  {
+    id: 'mid-gerard-kebab', from: 'gerard', after: ['story3'], when: 'any',
+    lines: [
+      ['them', 'Neveu! I have been to the kebab man by the shop. He says the cheese lady wants us both in a photo. For the wall!'],
+      ['jm', 'What wall?'],
+      ['them', 'The wall of people who owe her. It is a very warm wall. I am in the corner.'],
+    ],
+  },
+  {
+    id: 'mid-josette-pigeons', from: 'josette', after: ['story4'], when: 'any',
+    lines: [
+      ['them', "Chéri, I saw the inspector's new bell inspection. The man wore a monocle. I stole the monocle. It was easy."],
+      ['jm', 'Why would you want a monocle?'],
+      ['them', "I don't. I wanted to be able to say I had. At my age it is called a collection."],
+    ],
+  },
+  {
+    id: 'mid-zoe-bench', from: 'zoe', after: ['story4'], when: 'any',
+    lines: [
+      ['them', "the commissariat's coffee is a war crime. they gave me a cup and a form. i signed the form with the cup."],
+      ['jm', 'Are you okay?'],
+      ['them', 'obviously. i was told by a professional that i am a menace. i framed it. unrelated: thanks for the bell route.'],
+    ],
+  },
+  {
+    id: 'mid-kevin-seine', from: 'kevin', after: ['story4'], when: 'any',
+    lines: [
+      ['them', "JM! I walked the whole river! It's long and wet! A guy on a boat sold me a rose and a sandwich. Same guy."],
+      ['jm', 'Where are you now, Kevin?'],
+      ['them', "A big church with a gift shop. Notre Dame? Notre Dame. And you and Zoé are making it official, right? Great church for it."],
+    ],
+  },
+  {
+    id: 'mid-doc-smoke', from: 'doc', after: ['story5'], when: 'any',
+    lines: [
+      ['them', '*whispers* After the quay, a rider stopped by my back door. Radiant. Terrified. I sold her a smoothie and a pamphlet.'],
+      ['jm', 'Was it Zoé?'],
+      ['them', 'I cannot confirm the smoothie. The pamphlet was about love. Mostly its side effects.'],
+    ],
+  },
+  {
+    id: 'mid-lenteur-ode', from: 'lenteur', after: ['story5'], when: 'any',
+    lines: [
+      ['them', 'Citizen, I composed a new verse: "A ringing bell is a sin, when you ride a bike and not a limousine."'],
+      ['jm', 'That does not scan.'],
+      ['them', 'It scans in my heart. In my heart it also has a drum solo. Do not ride near the Marais tonight. Or do.'],
+    ],
+  },
+  {
+    id: 'mid-brigitte-aged', from: 'brigitte', after: ['story6'], when: 'any',
+    lines: [
+      ['them', 'Monsieur Jean-Michel. Some friendships are Comté: patient, firm, with holes where the truth gets out.'],
+      ['jm', 'I do not know what that means.'],
+      ['them', 'It means call her. Or I will send a very small cheese. With a very large note.'],
+    ],
+  },
+  {
+    id: 'mid-gerard-sad', from: 'gerard', after: ['story7'], when: 'any',
+    lines: [
+      ['them', 'Neveu. The shop is quiet. I have been polishing the same wrench since morning. It is very clean. It is the cleanest wrench.'],
+      ['jm', 'Tonton, I am coming by.'],
+      ['them', 'No, no! Ride. Be useful. I will say nothing. Only this: I made a second croissant. In case.'],
+    ],
+  },
+  {
+    id: 'late-zoe-text', from: 'zoe', after: ['story8'], when: 'any',
+    lines: [
+      ['them', "i'm not calling. this is a call, but it's not me calling. it's a butt-dial. i'm saying nothing."],
+      ['jm', 'I can hear you saying nothing.'],
+      ['them', 'then you can hear it stop. ok. it stopped. bye.'],
+    ],
+  },
+  {
+    id: 'late-josette-heist', from: 'josette', after: ['story8'], when: 'any',
+    lines: [
+      ['them', "Chéri, in 1968 I lost a bicycle to someone I trusted. I stole it back. Then I let her keep it. Think about the second part."],
+      ['jm', 'Is that your advice?'],
+      ['them', 'My advice is: ride. My other advice is the second part. Come for tea, bring a tool.'],
+    ],
+  },
+  {
+    id: 'late-kevin-banner', from: 'kevin', after: ['story9'], when: 'any',
+    lines: [
+      ['them', "JM! We're making banners for the Critical Mass! Mine says 'BIKES NOT BIKES'. I think I mean 'BIKES NOT SCOOTERS'."],
+      ['jm', 'Fix the first word, Kevin.'],
+      ['them', "No, it's good. It confuses them. The scooter guys stopped to read it. Three of them. They're still there."],
+    ],
+  },
+
+  // ------------------------------------------------------------------ spam and wrong numbers (repeatable)
+  {
+    id: 'spam-trot-loyalty', from: TROT, when: 'any', repeat: true,
+    lines: [
+      ['them', "Hi! You rode 0 of our scooters this month. As a loyalty reward, we are lowering your loyalty score to match."],
+      ['jm', 'That is not a reward.'],
+      ['them', 'Rate this call 1 to 5. Or 6. Our scale is disrupted.'],
+    ],
+  },
+  {
+    id: 'spam-dating-velo', from: { name: 'Pédale-Love', colour: '#e0457b', emoji: '💘' }, when: 'any', repeat: true,
+    lines: [
+      ['them', 'Pédale-Love! 14 cyclists near you want to match on gear ratio. Swipe right if you also hate cars.'],
+      ['jm', "I'm mid-ride."],
+      ['them', 'So is Claudine. 2.3 km. She likes bells and long hills. You have one match: yourself.'],
+    ],
+  },
+  {
+    id: 'spam-mairie-pothole', from: { name: "Mairie · Allô Nids-de-Poule", colour: '#6c7a89', emoji: '🕳️' }, when: 'any', repeat: true,
+    lines: [
+      ['them', "Bonjour, Allô Nids-de-Poule. Our records show YOU reported a pothole at 14 rue Oberkampf. Could you describe it?"],
+      ['jm', 'Round. Deep. Recently a bike.'],
+      ['them', 'Merci. We have forwarded it to the Department of Holes. They will call in 4 to 9 years.'],
+    ],
+  },
+  {
+    id: 'spam-radio-bells', from: RADIO, when: 'any', repeat: true,
+    lines: [
+      ['them', "Radio Baguette phone-in! Today's topic: cyclists' bells. Gérard from Créteil, you're live. Too loud or not loud enough?"],
+      ['jm', "Sorry, wrong number. I'm on a bike."],
+      ['them', 'Bold! Gérard says "ding" and hangs up. We go to a ding. Thank you, JM. A caller, a bell, a very lively morning.'],
+    ],
+  },
+  {
+    id: 'spam-assurance', from: { name: 'Assur-Mon-Vélo', colour: '#3b6fb0', emoji: '☂️' }, when: 'any', repeat: true,
+    lines: [
+      ['them', 'Do you have a bicycle? Are you in a street? Congratulations: you are eligible to be insured against the street.'],
+      ['jm', 'The street is not covered?'],
+      ['them', 'Only if it starts it. We call that "the street clause". It is on page 41, in a font we love.'],
+    ],
+  },
+  {
+    id: 'spam-pizza-wrong', from: { name: 'Chez Luigi (probablement)', colour: '#c84b31', emoji: '🍕' }, when: 'any', repeat: true,
+    lines: [
+      ['them', 'Allô, one margherita, one four-cheese, one for the dog, to rue de la Paix. Name is Lenteur. Like "slowly".'],
+      ['jm', 'You have the wrong number.'],
+      ['them', 'The dog will be disappointed. The dog is a large dog. Please advise.'],
+    ],
+  },
+  {
+    id: 'spam-vet-pigeon', from: { name: 'Clinique Vétérinaire Pigeon', colour: '#7f8fa6', emoji: '🕊️' }, when: 'any', repeat: true,
+    lines: [
+      ['them', 'We are calling about Gustave. He was on your handlebars Tuesday. He would like to file for custody.'],
+      ['jm', 'I have never met a Gustave.'],
+      ['them', 'Gustave says otherwise. Gustave is a pigeon. We take the pigeon at his word.'],
+    ],
+  },
+  {
+    id: 'spam-gym', from: { name: 'FitParis Premium', colour: '#d6a21e', emoji: '🏋️' }, when: 'any', repeat: true,
+    lines: [
+      ['them', "Hello! We noticed you ride up many hills. Would you like to pay to ride up nothing, indoors, in a room that smells of feet?"],
+      ['jm', 'I like the hills.'],
+      ['them', 'Of course. Our "Hill Simulation" is ninety euros a month. The hill is a rug.'],
+    ],
+  },
 ]
