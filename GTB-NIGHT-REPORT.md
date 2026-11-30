@@ -2,6 +2,17 @@
 
 Everything is on branch **`gtb`** in `.claude/worktrees/gtb`. Nothing is merged to master and nothing is pushed.
 
+**In short**
+- **The opening ride is never quiet now.** A pacing director rings phone calls (90) and starts street events (15 kinds, including food stands and steal chances) after about 30 s of quiet. Story 1's longest silence fell from 163 s+ to 32 s.
+- **New things to do that don't need crashes or bikejacking:** street gigs (9 kinds), a style combo (near misses, overtakes, slipstreaming), Strava-style segments with a ghost legend, blending into a crowd, ringing your bell at the Brigade, street-cred ranks, Gérard's tune-ups, daily challenges, and riding with Zoé (or JM).
+- **Your bug reports are fixed:**
+  - The mismatched avatar: JM and Zoé now wear their own bodies.
+  - The invisible Brigade and NPCs: they were drawn under the street.
+  - ÉPUISÉ by accident: the first empty bar is now a bonk.
+  - Stuck behind cars: one ↓ backs up, and ←/→ edge round faster.
+  - Stuck behind slow cyclists: you now overtake.
+- **Checks:** 125 tests pass and the smoke tests pass. Stories 1, 2, 7 and 9 and three of the five new side missions were played through to a pass in a headless browser.
+
 **Size:** 118 commits on top of 93f83db2 (the master you last updated), 69 files, about 4,800 lines added.
 
 **Screenshots** (untracked, in the worktree root): `.gtb-brigade-alongside.jpg`, `.gtb-food-stall.jpg`, `.gtb-segment-ghost.jpg`, `.gtb-zoe-ride.jpg`, `.gtb-jm-ride.jpg`.
