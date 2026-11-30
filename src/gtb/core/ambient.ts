@@ -19,7 +19,7 @@ export const AMBIENT = {
   velib: { money: 12, respect: 1, boost: 1.1, boostS: 40 },
   pigeon: { minSpeed: 6, seconds: 10, grace: 1.5, fine: 5, money: 5 },
   van: { radius: 6, money: 10, respect: 3 },
-  race: { targetM: 600, tolM: 250, mps: 6.5, countdown: 3, arriveM: 15, money: 25, respect: 4, limitS: 180 },
+  race: { zoeShare: 0.35, targetM: 600, tolM: 250, mps: 6.5, countdown: 3, arriveM: 15, money: 25, respect: 4, limitS: 180 },
   busker: { lo: 5, hi: 8, seconds: 15, outGrace: 3, limitS: 70, money: 12, respect: 2 },
   shoutMinSpeed: 9, shoutRadius: 6, shoutEveryS: 40,
   /** a food stand comes first in line below this much energy (couch mode's bar, 0–1) */
@@ -58,6 +58,8 @@ export interface AmbientDeps {
   money?(): number
   /** street-cred discount on food (core/rank.ts): price × this */
   priceMul?(): number
+  /** Zoé may be the one who challenges JM to a street race (after story3, JM riding) */
+  zoeRaces?(): boolean
   /**
    * a steal chance (owner, 2026-11-29: "GTA solves this with … opportunities to steal"): park a good bike at p that the
    * engine's own L steals, with no heat while `quiet()` (the owner is inside); null when none can be placed
@@ -290,11 +292,14 @@ export function createAmbient(world: GtbWorld, ui: GtbUi, markers: Markers, stat
     const route = world.routePath(me, lm.at, 5)
     if (!route || route.length < 8) return null
     const start = world.snap({ x: me.x + 3, z: me.z + 3 }) ?? me
-    const rider = markers.rider(start, '#ff5252')
+    // now and then it's Zoé herself (once JM knows her, and only when he's the one riding): her own body on the bike
+    const zoe = !!deps.zoeRaces?.() && rand() < AMBIENT.race.zoeShare
+    const rider = zoe ? markers.rider(start, '#e3a72f', 'zoe') : markers.rider(start, '#ff5252')
     const goal = markers.beacon(lm.at, '#ff5252')
     const name = nameOf(lm.key)
-    toast(`🏁 STREET RACE to ${name}! The courier starts in ${AMBIENT.race.countdown} s.`, 5000)
-    ride('Courier', '#ff5252', '🛵', `Oi, grand-père! First to ${name} wins. Loser buys the croissants. Trois, deux, un...`)
+    toast(`🏁 STREET RACE to ${name}! ${zoe ? 'Zoé' : 'The courier'} starts in ${AMBIENT.race.countdown} s.`, 5000)
+    if (zoe) ride('Zoé', '#e3a72f', '🚲', `race you to ${name}. loser explains to gérard why we're late. trois. deux. (she's already gone)`)
+    else ride('Courier', '#ff5252', '🛵', `Oi, grand-père! First to ${name} wins. Loser buys the croissants. Trois, deux, un...`)
     const path = [start, ...route]
     let t = 0, announced = false
     return {
@@ -308,11 +313,11 @@ export function createAmbient(world: GtbWorld, ui: GtbUi, markers: Markers, stat
         if (t >= AMBIENT.race.countdown && !announced) { announced = true; toast('🏁 GO!', 1500) }
         if (dist(world.pos(), lm.at) <= AMBIENT.race.arriveM) {
           deps.reward(AMBIENT.race.money, AMBIENT.race.respect)
-          toast('🏆 You beat a professional courier on a heavy bike. Legs of a champion.', 4500)
+          toast(zoe ? '🏆 You beat Zoé. She says she let you. She did not let you. ♥' : '🏆 You beat a professional courier on a heavy bike. Legs of a champion.', 4500)
           return true
         }
         if (seg >= path.length - 1 || t > AMBIENT.race.limitS) {
-          toast('🛵 The courier wins. "Ok boomer-on-a-bike." You owe him croissants in spirit.', 4500)
+          toast(zoe ? '🚲 Zoé wins. "ok boomer-on-a-bike." She is already holding two croissants. One is yours. Probably.' : '🛵 The courier wins. "Ok boomer-on-a-bike." You owe him croissants in spirit.', 4500)
           return true
         }
         return false

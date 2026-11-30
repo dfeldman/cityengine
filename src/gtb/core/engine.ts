@@ -288,6 +288,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
   const dialogue = createDialogue(world, ui, state, npcs, { money: addMoney, rel, cinema: (w) => cineDialogue(w) })
   const ambient = createAmbient(world, ui, markers, state, {
     reward, boost: (f, s) => boost(f, s), rand, money: () => state.money, priceMul: () => perks(state.respect).foodPrice,
+    zoeRaces: () => lead === 'jm' && state.done.includes('story3') && !inBreak(),
     energy: () => (world as GtbWorld & Partial<GtbWorldExtras>).energy?.() ?? null,
     eat: (f) => { bump('n_food'); (world as GtbWorld & Partial<GtbWorldExtras>).addEnergy?.(f) },
     chanceBike: (p) => {
