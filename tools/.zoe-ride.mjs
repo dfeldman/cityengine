@@ -4,7 +4,7 @@ const out = process.argv[2] ?? 'zoeride.jpg'
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=metal', '--ignore-gpu-blocklist'] })
 const p = await b.newPage({ viewport: { width: 800, height: 500 } })
 const errs = []; p.on('pageerror', (e) => errs.push(e.message.slice(0, 200)))
-await p.goto('http://localhost:5210/?city=paris-centre&mode=couch&gtb=1&gtbreset=1&gtbdone=story1,story2,story3${process.env.LEAD === 'zoe' ? ',story4,story5,story6' : ''}')
+await p.goto(`http://localhost:5210/?city=paris-centre&mode=couch&gtb=1&gtbreset=1&gtbdone=story1,story2,story3${process.env.LEAD === 'zoe' ? ',story4,story5,story6' : ''}`)
 await p.waitForFunction('window.gameReady === true && !!window.__gtb?.beats', null, { timeout: 400000 })
 await p.waitForTimeout(3000)
 if (process.env.LEAD === 'zoe') { await p.evaluate(() => window.__gtb.switchLead('zoe')); for (let i = 0; i < 8; i++) { await p.keyboard.press('Enter'); await p.waitForTimeout(700) } }
