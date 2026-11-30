@@ -1,0 +1,15 @@
+// the big map (M) with a street event and a gig offer on it (:5210)
+import { chromium } from 'playwright'
+const out = process.argv[2] ?? 'map.jpg'
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=metal', '--ignore-gpu-blocklist'] })
+const p = await b.newPage({ viewport: { width: 800, height: 500 } })
+const errs = []; p.on('pageerror', (e) => errs.push(e.message.slice(0, 200)))
+await p.goto('http://localhost:5210/?city=paris-centre&mode=couch&gtb=1&gtbreset=1&gtbdone=story1,story2')
+await p.waitForFunction('window.gameReady === true && !!window.__gtb?.beats', null, { timeout: 400000 })
+await p.waitForTimeout(3000)
+console.log(await p.evaluate(() => ({ v: window.__gtb.ambient.start('vendor'), g: window.__gtb.gigs.offer('parcel') })))
+await p.waitForTimeout(2500)
+await p.keyboard.press('KeyM'); await p.waitForTimeout(2500)
+await p.screenshot({ path: out, type: 'jpeg', quality: 50 })
+console.log('ERRORS', errs.slice(0, 3).join(' | ') || 'none')
+await b.close()
