@@ -15,6 +15,10 @@ import { newsLines } from '../content/news.ts'
 import { createDialogue } from './dialogue.ts'
 import { createAmbient } from './ambient.ts'
 import { createScope, type MissionScope } from './missions.ts'
+import { createPacing } from './pacing.ts'
+import type { AmbientMode } from './ambient.ts'
+import type { PhoneCall } from '../content/calls.ts'
+import type { SpeakerLook } from '../api.ts'
 import { createBody } from './body.ts'
 import { createEstate } from './estate.ts'
 import { saveState, SAVE_KEY } from './state.ts'
@@ -79,6 +83,8 @@ export interface GtbContent {
   busted: string[]
   stranger: string[]
   quips: string[]
+  /** the pacing director's phone calls (content/calls.ts) */
+  calls?: PhoneCall[]
 }
 
 /** the audio module's surface (src/gtb/audio.ts); every method optional so a fake can be {} */
@@ -248,6 +254,19 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
 
   const dialogue = createDialogue(world, ui, state, npcs, { money: addMoney, rel, cinema: (w) => cineDialogue(w) })
   const ambient = createAmbient(world, ui, markers, state, { reward, boost: (f, s) => boost(f, s), rand })
+
+  // ---------------------------------------------------------------- pacing: every line and toast is a beat
+  const beats: { t: number; k: string; text: string }[] = []
+  let lastBeat = world.time()
+  {
+    const line0 = ui.line.bind(ui), toast0 = ui.toast.bind(ui)
+    const stamp = (k: string, text: string): void => {
+      lastBeat = world.time()
+      beats.push({ t: +lastBeat.toFixed(1), k, text: text.slice(0, 80) }); if (beats.length > 400) beats.shift()
+    }
+    ui.line = (l) => { stamp(l.mode ?? 'line', `${l.who?.name ?? ''}: ${l.text}`); return line0(l).finally(() => { lastBeat = world.time() }) }
+    ui.toast = (text, ms) => { stamp('toast', text); toast0(text, ms) }
+  }
 
   // ---------------------------------------------------------------- places
   const resolveCache = new Map<string, XZ>()
@@ -694,6 +713,46 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
     state.stats.cheatsUsed++
     try { return c.apply(cheatCtx) } catch (e) { console.warn('gtb: cheat', e); return 'CHEAT ACTIVATED (sort of)' }
   }
+  // ---------------------------------------------------------------- pacing director (core/pacing.ts)
+  /** what the street events and calls may do now: free roam, a mission's plain ride somewhere, or hands off */
+  function ambientMode(): AmbientMode {
+    if (state.stars > 0) return 'busy'
+    if (!running) return 'free'
+    return running.travel > 0 && running.timer === null && running.counter === null && !running.companion() ? 'travel' : 'busy'
+  }
+  /** a call from the pool: ring, the exchange as riding subtitles, then its payout and job */
+  async function playCall(c: PhoneCall): Promise<void> {
+    state.flags[`call_${c.id}`] = true
+    audio.ring?.()
+    const npc = typeof c.from === 'string' ? c.from : null
+    if (npc) state.flags[`met_${npc}`] = true
+    for (const [who, text] of c.lines) {
+      if (who === 'jm') await dialogue.radio('jm', text)
+      else if (npc) await dialogue.radio(npc, text)
+      else await ui.line({ who: c.from as SpeakerLook, text: `📞 ${text}`, mode: 'ride' })
+    }
+    if (c.reward) reward(c.reward.money ?? 0, c.reward.respect ?? 0)
+    const m = c.offer ? content.missions.find(x => x.id === c.offer) : null
+    if (m && !running) {
+      const p = resolve(m.at)
+      setFreeWaypoint(p, m.title)
+      ui.toast(`📍 GPS set: "${m.title}"`, 4000)
+    }
+  }
+  const pacing = createPacing({
+    now: () => world.time(),
+    mode: ambientMode,
+    lastBeat: () => lastBeat,
+    canTalk: () => lead === 'jm' && !ui.busy() && !ui.phoneOpen() && !dialogue.holding() && !world.paused(),
+    ambient,
+    calls: content.calls ?? [],
+    done: (id) => state.done.includes(id),
+    taken: (id) => state.done.includes(id) || running?.def.id === id,
+    made: (id) => !!state.flags[`call_${id}`],
+    call: playCall,
+    rand,
+  })
+
   function onCall(id: string): void {
     const n = npcs[id]
     if (!n) return
@@ -962,7 +1021,8 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
 
     // the mission's polls
     running?.tick(dt)
-    ambient.tick(dt, !!running || state.stars > 0)
+    ambient.tick(dt, ambientMode())
+    pacing.tick()
 
     // throttled world upkeep
     if (t - blipT >= BLIP_EVERY_S || t < blipT) {
@@ -1084,6 +1144,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
     const setWp = world.setWaypoint.bind(world)
     world.setWaypoint = (p, label) => { lastWp = p ? { p, label } : null; setWp(p, label) }
     ;(window as unknown as { __gtb: unknown }).__gtb = {
+      beats: () => beats, pacing: { why: () => ({ why: pacing.why, mode: ambientMode(), busy: ui.busy(), hold: dialogue.holding(), quiet: +(world.time() - lastBeat).toFixed(1), amb: ambient.current() }), eligible: () => pacing.eligible().map(c => c.id), call: (id: string) => { const c = content.calls?.find(x => x.id === id); return c ? playCall(c) : null } },
       target: () => lastWp, tpXZ: (x: number, z: number) => world.teleport({ x, z }),
       ui: () => (document.getElementById('gtb-ui')?.innerText ?? '').replace(/\s+/g, ' '),
       state, start: rt.start, pass: rt.pass, fail: rt.fail, running: rt.running,

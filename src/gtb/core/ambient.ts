@@ -9,7 +9,10 @@ import { STRANGER_LINES } from '../content/flavour.ts'
 
 // tunables
 export const AMBIENT = {
-  firstMinS: 60, firstMaxS: 120, gapMinS: 90, gapMaxS: 180,
+  // (2026-11-29, owner: "in the first 5 minutes there is a long gap of just straight cycling": was 60–120 / 90–180)
+  firstMinS: 25, firstMaxS: 45, gapMinS: 40, gapMaxS: 80,
+  /** on a mission's plain ride to somewhere (no timer), the gap is this much longer: the mission has its own lines */
+  travelGapX: 1.5,
   spawnMinM: 90, spawnMaxM: 170, leaveM: 300, expireS: 150, talkRadius: 6, talkMaxSpeed: 4.5,
   tourist: { money: 15, respect: 2 },
   velib: { money: 12, respect: 1, boost: 1.1, boostS: 40 },
@@ -22,6 +25,13 @@ export const AMBIENT = {
 
 export type AmbientKind = 'tourist' | 'velib' | 'pigeon' | 'van' | 'race' | 'busker'
 const KINDS: AmbientKind[] = ['tourist', 'velib', 'pigeon', 'van', 'race', 'busker']
+/** the events that fit on a mission's way somewhere: they neither send the rider off the route nor change the bike */
+export const TRAVEL_KINDS: readonly AmbientKind[] = ['tourist', 'pigeon']
+/**
+ * what the rider is doing: 'free' roaming (every event), 'travel' (a mission's untimed ride to somewhere: only
+ * TRAVEL_KINDS, at longer gaps), 'busy' (a timed or tricky mission step, or wanted: nothing, and any event ends)
+ */
+export type AmbientMode = 'free' | 'travel' | 'busy'
 
 export interface AmbientDeps {
   /** money (can be negative) and respect, with a toast */
@@ -33,7 +43,14 @@ export interface AmbientDeps {
 export interface AmbientAction { text: string; run(): Promise<void> }
 export interface Ambient {
   /** `mission`: a mission is running — cancel any event and stay quiet */
-  tick(dt: number, mission: boolean): void
+  /** `true` is 'busy', `false` 'free' (the old signature) */
+  tick(dt: number, mode: AmbientMode | boolean): void
+  /** an event running now */
+  readonly active: boolean
+  /** one the rider is in the middle of (a waiting tourist or van, not yet reached, is not) */
+  readonly engaged: boolean
+  /** bring the next event forward (core/pacing.ts, after a quiet stretch); false when none can start now */
+  kick(): boolean
   /** the L action an event offers right now, if any */
   action(): AmbientAction | null
   /** debug/test: start one now (cancels the current) */
@@ -343,26 +360,40 @@ export function createAmbient(world: GtbWorld, ui: GtbUi, markers: Markers, stat
   }
 
   // ------------------------------------------------------------------ the tick
-  function tick(dt: number, mission: boolean): void {
+  let mode: AmbientMode = 'free'
+  const pool = (): AmbientKind[] => {
+    const ks = mode === 'travel' ? [...TRAVEL_KINDS] : KINDS
+    return ks.length > 1 ? ks.filter(k => k !== lastKind) : ks
+  }
+  function tick(dt: number, m: AmbientMode | boolean): void {
+    mode = m === true ? 'busy' : m === false ? 'free' : m
     const me = world.pos()
     track(me)
-    if (mission) { if (ev) end(); return }
+    if (mode === 'busy' || (mode === 'travel' && ev && !TRAVEL_KINDS.includes(ev.kind))) { if (ev) end(); if (mode === 'busy') return }
     if (world.paused() || ui.busy()) return
-    clock += dt; shoutClock += dt
+    clock += mode === 'travel' ? dt / AMBIENT.travelGapX : dt   // longer gaps on a mission's way
+    shoutClock += dt
     if (ev) {
       ev.age += dt
       const done = ev.update(dt)
       if (done || (ev.anchor && (dist(me, ev.anchor) > AMBIENT.leaveM || ev.age > AMBIENT.expireS))) end()
     } else if (clock >= nextAt) {
-      const pool = KINDS.filter(k => k !== lastKind)
-      for (let tries = 0; tries < 4 && !ev; tries++) begin(pick(pool))
-      if (!ev) nextAt = clock + 20
+      if (!kick()) nextAt = clock + 20
     }
     shouts(me)
   }
 
+  function kick(): boolean {
+    if (ev || mode === 'busy') return false
+    const ks = pool()
+    for (let tries = 0; tries < 4 && !ev; tries++) begin(pick(ks))
+    return !!ev
+  }
+
   return {
-    tick,
+    tick, kick,
+    get active() { return !!ev },
+    get engaged() { return !!ev && ev.anchor === null },
     action: () => (ev?.act && ev.act.ok() ? { text: ev.act.text, run: ev.act.run } : null),
     start: begin,
     current: () => ev?.kind ?? null,

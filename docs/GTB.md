@@ -166,6 +166,13 @@ the HUD shows **Next: <chapter> — giver (place)**; timer/counter lines and a G
   plus procedural quiet loops. `news.ts` bulletins react to your progress.
 - **Ambient street events** (`ambient.ts`, one at a time while free roaming): tourist asking the way, unlocked
   Vélib', pigeon ambush, blocked bike lane, street race, busker tempo; plus passer-by shouts.
+- **Pacing director** (`core/pacing.ts`): every line and toast is a beat; after ~30 s of nothing it rings a **phone
+  call** (`content/calls.ts`, 37: opening wrong numbers, spam, radio quizzes, the commune wanting its spoon back; cast
+  calls gated on story progress; job offers that set the GPS to a side mission) or brings the next street event
+  forward. Free roam: anything. A mission's untimed ride somewhere (`scope.travel`): calls marked 'any' and the
+  travel-safe events (tourist, pigeon) at 1.5× the gap. Timed steps, counters, a companion, or wanted: nothing.
+  Measure with `node tools/gtb-beats.mjs [--mission=story1|none] [--secs=300]` (beats, gaps > 30 s, beats/min;
+  `__gtb.beats()`, `__gtb.pacing.eligible()/call(id)`).
 - **Body** (`body.ts`): couch-mode energy running dry = **ÉPUISÉ** (wake at a hospital, fined, mission fails, energy
   refilled; softened in the tutorial). **Stunt bonus** for big drops at speed (the game has no jumps), once per
   cell.
@@ -256,4 +263,4 @@ No `TODO` comments exist in `src/gtb`. Limits visible in the code:
 - The game has no jumps, so the stunt bonus only reads steep drops.
 - JETPACK is a joke code with no effect; DINGDING sets `bellMania` but nothing reads it yet.
 - At most 4 avatar-kit bodies exist at once; extra NPCs fall back to primitive figures.
-- Ambient events run only while free roaming (not during missions).
+- Ambient events in missions only on untimed travel legs, and only the tourist and the pigeons.

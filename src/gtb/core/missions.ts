@@ -62,6 +62,8 @@ export interface MissionScope {
   objective: string | null
   timer: number | null
   counter: string | null
+  /** untimed goTo legs being ridden now (>0: a plain ride to somewhere: core/pacing.ts may fill it) */
+  travel: number
   /** the story character riding along (ctx.companion), null without one */
   companion(): { who: NpcId; pos: XZ } | null
 }
@@ -121,7 +123,7 @@ export function createScope(def: MissionDef, h: MissionHost): MissionScope {
   let mate: { who: NpcId; pos: XZ; drop(): void } | null = null
 
   const scope: MissionScope = {
-    def, dead: false, aborted, blips: new Map(), objective: null, timer: null, counter: null,
+    def, dead: false, aborted, blips: new Map(), objective: null, timer: null, counter: null, travel: 0,
     companion: () => mate && !scope.dead ? { who: mate.who, pos: mate.pos } : null,
     ctx: null as unknown as MissionCtx,
     abort(reason: string) {
@@ -218,9 +220,12 @@ export function createScope(def: MissionDef, h: MissionHost): MissionScope {
       const prevObj = scope.objective
       if (opts.label || !scope.objective) scope.objective = `Go to ${label}.`
       const lim = limit(opts.timeLimit)
+      const plain = opts.timeLimit === undefined
+      if (plain) scope.travel++
       try {
         await poll(() => { lim.check(); return dist(world.pos(), p) <= r ? true : undefined })
       } finally {
+        if (plain) scope.travel--
         b.drop(); bl(); scope.timer = null; world.setWaypoint(null)
         if (scope.objective === `Go to ${label}.`) scope.objective = prevObj
       }

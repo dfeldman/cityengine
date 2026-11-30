@@ -1,5 +1,6 @@
 /** GTB core runtime wiring: the real UI, markers, wanted, bike theft, audio and content into createRuntimeWith (engine.ts). */
 import type { GtbWorld } from '../api.ts'
+import { PHONE_CALLS } from '../content/calls.ts'
 import type { GtbRuntime } from '../index.ts'
 import { createUi } from '../ui/index.ts'
 import { createMarkers } from '../markers.ts'
@@ -36,7 +37,7 @@ export function createRuntime(world: GtbWorld): GtbRuntime {
     ui, markers, wanted, bikes, state, fresh, storage, audio: createAudio(),
     content: {
       missions: [...STORY_1, ...STORY_2, ...SIDE, ...SIDE_2, ...SIDE_3, ...HANGOUTS, ...STRANGERS, ...ZOE_SIDE], npcs: NPCS, bikes: BIKES, starterBike: STARTER_BIKE, shop: SHOP_ITEMS,
-      radio: RADIO, cheats: CHEATS, croissants: CROISSANTS, busted: BUSTED_LINES, stranger: STRANGER_LINES, quips: MISSION_PASSED_QUIPS,
+      radio: RADIO, cheats: CHEATS, croissants: CROISSANTS, busted: BUSTED_LINES, stranger: STRANGER_LINES, quips: MISSION_PASSED_QUIPS, calls: PHONE_CALLS,
     },
   })
 }
