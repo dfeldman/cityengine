@@ -355,6 +355,16 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
   const today = (): string => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
   const challenges = createChallenges(state, today, (m, r, text) => { reward(m, r, true); ui.toast(text, 6000); audio.coin?.() })
   let challengeT = 0
+  /** the street event waiting ahead and a gig's giver, on the map (they spawn out of sight; now they can be found) */
+  const STREET_GLYPH: Record<string, string> = { vendor: '🍴', chance: '🔓', tourist: '🧳', busker: '🎻', van: '🚚', velib: '🚲', highfive: '✋', baguette: '🥖', manif: '📢' }
+  function streetBlips(): Blip[] {
+    const out: Blip[] = []
+    const a = ambient.at?.(), k = ambient.current()
+    if (a && k && STREET_GLYPH[k]) out.push({ id: 'gtb-street', at: a, colour: '#ffd23a', glyph: STREET_GLYPH[k] })
+    const g = gigs.giverAt?.()
+    if (g) out.push({ id: 'gtb-gig', at: g, colour: '#7dff9a', glyph: '🧰' })
+    return out
+  }
   const hideHud = (): string | null => { const p = hide.progress(); return p === null ? null : `🫥 blending in ${'▮'.repeat(Math.round(p * 8))}${'▯'.repeat(8 - Math.round(p * 8))}` }
 
   // ---------------------------------------------------------------- pacing: every line and toast is a beat
@@ -1267,7 +1277,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
       refreshNpcs()
       refreshJm()
       tickCroissants(me, false)
-      world.setBlips([...blips(shown), ...(running || state.stars > 0 ? [] : segments.blips().map((b, i) => ({ id: `gtb-seg-${i}`, at: b.at, colour: b.colour, glyph: '⏱' })))])
+      world.setBlips([...blips(shown), ...(running || state.stars > 0 ? [] : segments.blips().map((b, i) => ({ id: `gtb-seg-${i}`, at: b.at, colour: b.colour, glyph: '⏱' }))), ...streetBlips()])
     }
     if (croissantMarkers.size) tickCroissants(me, true)
     if (freeWaypoint && !running && dist(me, freeWaypoint) <= WAYPOINT_ARRIVE_M) setFreeWaypoint(null)

@@ -84,6 +84,8 @@ export interface Ambient {
   /** debug/test: start one now (cancels the current) */
   start(kind: AmbientKind): boolean
   current(): AmbientKind | null
+  /** where the current event waits to be reached (null once engaged, or none) — a map blip */
+  at?(): XZ | null
   cancel(): void
 }
 
@@ -644,6 +646,7 @@ export function createAmbient(world: GtbWorld, ui: GtbUi, markers: Markers, stat
     tick, kick,
     get active() { return !!ev },
     get engaged() { return !!ev && ev.anchor === null },
+    at: () => (ev?.anchor ? { ...ev.anchor } : null),
     action: () => (ev?.act && ev.act.ok() ? { text: ev.act.text, run: ev.act.run } : null),
     start: begin,
     current: () => ev?.kind ?? null,
