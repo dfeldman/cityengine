@@ -226,12 +226,12 @@ export function createWanted(world: GtbWorld, markers: Markers, state: GtbState,
   }
 
   heat.onRoadblockHit = () => { sys.add(1); sys.onRoadblockHit?.() }
-  const sys: WantedSystem & { onRoadblockHit: (() => void) | null; roadblocks(): XZ[]; startle(horn?: boolean): number; cops(): { at: XZ; heading: number; trail: boolean }[] } = {
+  const sys: WantedSystem & { onRoadblockHit: (() => void) | null; roadblocks(): XZ[]; startle(horn?: boolean, longer?: number): number; cops(): { at: XZ; heading: number; trail: boolean }[] } = {
     /** a bell (or a horn: louder, further) at the Brigade: officers near enough wobble to a stop; how many */
-    startle(horn = false) {
+    startle(horn = false, longer = 1) {
       const me = world.pos(), k = horn ? WANTED.hornX : 1
       let n = 0
-      for (const c of cops) if (d2(c.at, me) <= WANTED.startleM * k && !(c.stun && c.stun > 0)) { c.stun = WANTED.startleS * k; c.slot = undefined; n++ }
+      for (const c of cops) if (d2(c.at, me) <= WANTED.startleM * k && !(c.stun && c.stun > 0)) { c.stun = WANTED.startleS * k * longer; c.slot = undefined; n++ }
       return n
     },
     /** debug: the officers */

@@ -21,6 +21,7 @@ import { createStyle } from './style.ts'
 import { createSegments } from './segments.ts'
 import { createHide } from './hide.ts'
 import { STARTLED } from './wanted.ts'
+import { perks, rankIndex, RANKS } from './rank.ts'
 import { TRAVEL_KINDS, type AmbientKind, type AmbientMode } from './ambient.ts'
 import type { PhoneCall } from '../content/calls.ts'
 import type { SpeakerLook } from '../api.ts'
@@ -205,10 +206,18 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
     ui.toast(`📱 ${n?.name ?? from}: ${message}`, 5000)
     audio.textPing?.()
   }
+  /** respect, and a RANK UP when it crosses a street-cred title (core/rank.ts) */
+  function addRespect(n: number): void {
+    if (!Number.isFinite(n) || !n) return
+    const was = rankIndex(state.respect)
+    state.respect += n
+    const now = rankIndex(state.respect)
+    if (now > was) { const r = RANKS[now]; ui.toast(`⭐ STREET CRED: ${r.title.toUpperCase()}${r.perk ? ` — ${r.perk}` : ''}`, 7000); audio.coin?.() }
+  }
   function reward(money: number, respect = 0, quiet = false): void {
     if (!Number.isFinite(money)) money = 0
     addMoney(money)
-    if (Number.isFinite(respect)) state.respect += respect
+    addRespect(respect)
     if (quiet) return
     const bits = [money ? `${money > 0 ? '+' : '−'}€${Math.abs(money)}` : '', respect ? `RESPECT ${respect > 0 ? '+' : ''}${respect}` : ''].filter(Boolean)
     if (bits.length) ui.toast(bits.join('  '))
@@ -268,7 +277,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
 
   const dialogue = createDialogue(world, ui, state, npcs, { money: addMoney, rel, cinema: (w) => cineDialogue(w) })
   const ambient = createAmbient(world, ui, markers, state, {
-    reward, boost: (f, s) => boost(f, s), rand, money: () => state.money,
+    reward, boost: (f, s) => boost(f, s), rand, money: () => state.money, priceMul: () => perks(state.respect).foodPrice,
     energy: () => (world as GtbWorld & Partial<GtbWorldExtras>).energy?.() ?? null,
     eat: (f) => (world as GtbWorld & Partial<GtbWorldExtras>).addEnergy?.(f),
     chanceBike: (p) => {
@@ -310,9 +319,9 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
       return typeof v === 'function' ? (v as (...a: unknown[]) => unknown).bind(t) : v
     },
   })
-  const gigs = createGigs(wpProxy('gig'), ui, markers, { reward, rand })
+  const gigs = createGigs(wpProxy('gig'), ui, markers, { reward: (m, r) => reward(Math.round(m * perks(state.respect).gigPay), r), rand })
   let gigClock = 0, gigNext = GIG_EVERY_MIN_S
-  const style = createStyle(world, ui, { reward })
+  const style = createStyle(world, ui, { reward: (m, r, q) => reward(Math.round(m * perks(state.respect).stylePay), r, q) })
   // Strava-style timed segments (core/segments.ts, content/segments.ts): free roam's street races against the clock
   const segments = createSegments(wpProxy('segment'), ui, markers, state, { reward })
   // blend into a crowd to lose the Brigade (core/hide.ts)
@@ -580,7 +589,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
       setLead(roamLead())
       if (!noReward) {
         addMoney(m.reward.money)
-        if (Number.isFinite(m.reward.respect)) state.respect += m.reward.respect
+        addRespect(m.reward.respect)
       }
       const sub = m.passText ?? (noReward ? (pick(content.quips) ?? '') : `€${m.reward.money}  ·  RESPECT +${m.reward.respect}${content.quips.length ? `  —  ${pick(content.quips)}` : ''}`)
       void splash('passed', 'MISSION PASSED', sub)
@@ -1193,7 +1202,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
 
     tickScore()
     ui.hud({
-      money: state.money, stars: state.stars, respect: state.respect,
+      money: state.money, stars: state.stars, respect: state.respect, rank: RANKS[rankIndex(state.respect)].title,
       objective: running ? running.objective : nextObjective, police: copReadout(), timer: running?.timer ?? null, counter: running?.counter ?? hideHud() ?? ([segments.hud(), style.hud()].filter(Boolean).join('  ·  ') || null),
       completion: completionNow, radio: radioText, lead,
     } as Parameters<GtbUi['hud']>[0])
@@ -1238,7 +1247,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
         if (horn) audio.horn?.(); else audio.bell?.()
         state.stats.bellsRung++
         // the Brigade's weakness (Lenteur's bell obsession): an officer alongside startles and stops
-        if (state.stars > 0 && (wanted as { startle?(h: boolean): number }).startle?.(horn)) ui.toast(pick(STARTLED)!, 3500)
+        if (state.stars > 0 && (wanted as { startle?(h: boolean, k?: number): number }).startle?.(horn, perks(state.respect).bellStun)) ui.toast(pick(STARTLED)!, 3500)
         return true
       }
       case 'Comma': cycleRadio(-1); return true

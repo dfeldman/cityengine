@@ -47,6 +47,8 @@ export interface AmbientDeps {
   /** give back this fraction of the bar */
   eat?(fraction: number): void
   money?(): number
+  /** street-cred discount on food (core/rank.ts): price × this */
+  priceMul?(): number
   /**
    * a steal chance (owner, 2026-11-29: "GTA solves this with … opportunities to steal"): park a good bike at p that the
    * engine's own L steals, with no heat while `quiet()` (the owner is inside); null when none can be placed
@@ -365,14 +367,16 @@ export function createAmbient(world: GtbWorld, ui: GtbUi, markers: Markers, stat
         async run() {
           e.anchor = null
           const cash = deps.money?.() ?? Infinity
+          const mul = deps.priceMul?.() ?? 1
+          const price = (it0: { price: number }): number => Math.max(1, Math.round(it0.price * mul))
           const i = await hold(() => ui.line({
             who: look, text: v.greet,
-            choices: [...v.items.map(it => `${it.name} — €${it.price}${it.price > cash ? ' (skint)' : ''}`), 'Non merci'],
+            choices: [...v.items.map(it => `${it.name} — €${price(it)}${price(it) > cash ? ' (skint)' : ''}`), 'Non merci'],
           }))
           const it = v.items[i]
           if (!it) { toast(`${v.emoji} Another time.`); return end() }
-          if (it.price > cash) { toast(`${v.emoji} €${it.price}? You have €${cash}. The ${v.name.toLowerCase()} pities you, but not for free.`, 4500); return end() }
-          deps.reward(-it.price)
+          if (price(it) > cash) { toast(`${v.emoji} €${price(it)}? You have €${cash}. The ${v.name.toLowerCase()} pities you, but not for free.`, 4500); return end() }
+          deps.reward(-price(it))
           deps.eat?.(it.energy)
           if (it.boost) deps.boost?.(it.boost.factor, it.boost.seconds)
           toast(`${v.emoji} ${it.line}${deps.energy?.() != null ? `  ⚡ +${Math.round(it.energy * 100)}%` : ''}`, 5000)

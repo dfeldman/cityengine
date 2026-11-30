@@ -95,6 +95,8 @@ export interface HudState {
   money: number
   stars: number
   respect: number
+  /** street-cred title (core/rank.ts) */
+  rank?: string
   /** "Get to Gérard's shop." — null hides */
   objective: string | null
   /** seconds left, null hides */

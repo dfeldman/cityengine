@@ -179,6 +179,8 @@ the HUD shows **Next: <chapter> — giver (place)**; timer/counter lines and a G
   - **Segments** (`core/segments.ts`, `content/segments.ts`): 10 Strava-style timed stretches; ride through a start
     gate heading for the finish; par ("local legend") and your best (saved in flags); KOM crown; ⏱ map blips.
   - **Bell vs Brigade**: ring a bell (K) at an officer within 6 m and he wobbles to a stop for 3.5 s (a horn: 1.6× both).
+  - **Street cred** (`core/rank.ts`): respect climbs Touriste → Coursier (20: gigs +25%) → Habitué (50: food −30%) →
+    Figure du Quartier (100: combos +25%) → Légende de Paris (200: the bell stuns ×2); RANK UP toast; title on the HUD.
   - **Blend in** (`core/hide.ts`): wanted, stopped among 4+ pedestrians, no officer within 40 m: 6 s = a star off.
 - **Pacing director** (`core/pacing.ts`): every line and toast is a beat; after ~30 s of nothing it rings a **phone
   call** (`content/calls.ts`, 37: opening wrong numbers, spam, radio quizzes, the commune wanting its spoon back; cast
