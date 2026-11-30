@@ -27,7 +27,7 @@ while (now - t0 < secs) {
   if (/\b1\b.*\b2\b/.test(s.ui) && /choose|\[1\]|1 ·|①/.test(s.ui)) await p.keyboard.press('Digit1')
   else if (s.ui !== last && /Enter|Space|▶|continue/i.test(s.ui)) await p.keyboard.press('Enter')
   else await p.keyboard.press('Digit1')
-  if (s.act && !/Steal/.test(s.act)) await p.keyboard.press('KeyL')   // (not a steal: heat would bust the run)
+  if (s.act && !/Steal|Start:|Respray/.test(s.act)) await p.keyboard.press('KeyL')   // (no steals: heat busts the run; no mission starts or resprays)
   await p.evaluate((v) => window.__gtbWorld.cruise(v), Number(a.speed ?? 6))
   last = s.ui
   if (a.sheet && now - t0 >= nextShot) { const f = `${a.sheet}-${String(Math.round(now - t0)).padStart(3, '0')}.jpg`; await p.screenshot({ path: f, type: 'jpeg', quality: 40 }); shots.push(f); nextShot += Number(a.every ?? 30) }
