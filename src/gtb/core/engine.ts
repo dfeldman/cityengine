@@ -313,7 +313,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
   const wpProxy = (owner: string): GtbWorld => new Proxy(world, {
     get(t, k) {
       if (k === 'setWaypoint') return (p: XZ | null, label?: string): void => {
-        if (p) { if (running) return; wpOwner = owner; world.setWaypoint(p, label) }
+        if (p) { if (running && !running.def.open) return; wpOwner = owner; world.setWaypoint(p, label) }
         else if (wpOwner === owner) { wpOwner = null; world.setWaypoint(running ? null : freeWaypoint, freeLabel) }
       }
       const v = (t as unknown as Record<string | symbol, unknown>)[k]

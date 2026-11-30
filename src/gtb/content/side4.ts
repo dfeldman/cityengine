@@ -54,23 +54,23 @@ const crowned: MissionDef = {
   blurb: 'Zoé dares you to take a segment crown. She suggests the canal. She does not suggest it kindly.',
   reward: { money: 220, respect: 6 }, passText: 'Zoé has screenshotted it. For evidence, she says. Of what, she does not say.',
   async run(ctx) {
-    await ctx.say('zoe', 'zoé: so there are crowns now. on the segments. little gold ones. the whole city is racing and nobody told the old people')
-    await ctx.say('zoe', 'zoé: i have the one on the canal towpath. valmy. it is mine. i have had it since march')
+    await ctx.say('zoe', 'so there are crowns now. on the segments. little gold ones. the whole city is racing and nobody told the old people')
+    await ctx.say('zoe', 'i have the one on the canal towpath. valmy. it is mine. i have had it since march')
     const c = await ctx.choose('jm', 'Zoé examines her nails with great concentration.', ['Any crown will do?', 'I\'ll take yours.'])
-    await ctx.say('zoe', c === 0 ? 'zoé: any crown. i\'m not a monster. i\'m just saying the canal one is the only one that would impress me' : 'zoé: lol. ok. i\'ll be at the lock. not watching')
+    await ctx.say('zoe', c === 0 ? 'any crown. i\'m not a monster. i\'m just saying the canal one is the only one that would impress me' : 'lol. ok. i\'ll be at the lock. not watching')
     ctx.rel('zoe', 1)
     const before = komSnap(ctx), left = clockLeft(ctx, K.crownSeconds), obj = objective(ctx)
     ctx.world.setWaypoint(ctx.at({ lat: 48.8690, lon: 2.3640 }), 'Canal Saint-Martin Towpath Tempo')
     try {
       await ctx.waitFor(() => {
         const l = left()
-        if (l <= 0) ctx.fail('Zoé: "five minutes. i did it in three. in march. in the rain."')
+        if (l <= 0) ctx.fail('"five minutes. i did it in three. in march. in the rain."')
         obj(`Take a segment crown (the Canal Saint-Martin one is the dare) — ${Math.ceil(l)} s`)
         return komSnap(ctx) !== before
       }, { timeLimit: K.crownSeconds + 30 })
     } finally { ctx.world.setWaypoint(null) }
     ctx.objective(null)
-    await ctx.radio('zoe', 'zoé: …i saw that. i\'m not saying it was good. i\'m saying i saw it. go away')
+    await ctx.radio('zoe', '…i saw that. i\'m not saying it was good. i\'m saying i saw it. go away')
   },
 }
 
