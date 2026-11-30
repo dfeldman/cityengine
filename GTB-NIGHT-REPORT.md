@@ -2,6 +2,10 @@
 
 Everything is on branch **`gtb`** in `.claude/worktrees/gtb`. Nothing is merged to master and nothing is pushed.
 
+**Size:** 118 commits on top of 93f83db2 (the master you last updated), 69 files, about 4,800 lines added.
+
+**Screenshots** (untracked, in the worktree root): `.gtb-brigade-alongside.jpg`, `.gtb-food-stall.jpg`, `.gtb-segment-ghost.jpg`, `.gtb-zoe-ride.jpg`.
+
 **Tests:** `npx vitest run --dir tests gtb- unstick navigate` → 123 pass. `node tools/mode-smoke.mjs all` passes delivery, tour and GTB.
 
 **Typecheck:** no errors in `src/gtb`, `src/game.ts`, `src/controls.ts`, `src/sim` or `src/render`. The project-wide errors left are older and not from tonight:
