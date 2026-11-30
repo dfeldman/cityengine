@@ -111,7 +111,7 @@ while (queue.length) {
   for (let i = 0; i < STEPS; i++) {
     await page.waitForTimeout(STEP_MS)
     const s = await page.evaluate(() => ({
-      run: window.__gtb.running(), ui: window.__gtb.ui(), v: window.__gtbWorld.speed(), wp: window.__gtbWorld.waypointDistance(),
+      run: window.__gtb.running(), ui: window.__gtb.ui(), hud: window.__gtb.hud?.() ?? null, v: window.__gtbWorld.speed(), wp: window.__gtbWorld.waypointDistance(),
       choices: [...document.querySelectorAll('#gtb-ui .gtb-choice')].filter((e) => e.offsetParent).map((e) => e.textContent ?? ''),
       act: document.querySelector('#hud [class*=action]')?.textContent ?? '',
     }))
@@ -136,7 +136,9 @@ while (queue.length) {
     const gap = /(\d+) m \((?:keep )?\d+[–-]\d+ m/.exec(s.ui)
     const loop = /Tail |wheel|Losing it|Dropped!|TOO CLOSE|drop back|Odette has stopped/.test(s.ui) && s.wp !== null && s.wp > LOOP_M && (gap ? s.wp > 3 * Number(gap[1]) + 40 : s.wp > 2 * LOOP_M)
     if ((wrong || loop) && i - lastU > 6) { await page.keyboard.press('KeyU'); lastU = i }
-    const want = args.speed !== undefined ? Number(args.speed) : wrong ? 3 : approach(s.ui, s.wp) ?? speedFor(s.ui)
+    // speed cues from the HUD's own objective/counter (the whole screen has radio and toasts with m/s in them too)
+    const cue = s.hud ? [s.hud.objective, s.hud.counter].filter(Boolean).join('  ') : s.ui
+    const want = args.speed !== undefined ? Number(args.speed) : wrong ? 3 : approach(cue, s.wp) ?? speedFor(cue)
     // with fragile cargo aboard ("gently"), ease the speed down a step at a time: a cruise that drops 9 → 3.5 m/s at once
     // brakes harder than the Époisses forgives (story3's "bruised")
     const fragile = /gently|fragile|Époisses|do not shake/i.test(s.ui)
