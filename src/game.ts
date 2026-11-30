@@ -3118,6 +3118,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
       speed: () => lastState?.speed ?? 0,
       travelled: () => nav.travelled,
       riderY: () => lastY,
+      heldAhead: () => ride.limit === 'leader',
       time: () => modeClock,
       ridden: () => simSeconds,
       toLocal: (ll) => pr.toLocal(ll),

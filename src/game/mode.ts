@@ -224,6 +224,8 @@ export interface ModeHost {
   travelled(): number
   /** the rider's ground height as drawn (bridges and decks counted) */
   riderY(): number
+  /** a vehicle or cyclist ahead is holding the rider's speed down this step (sim/ride.ts limit 'leader') */
+  heldAhead?(): boolean
   /** the MODE'S clock: seconds the game has not been paused (runs while the rider is held) */
   time(): number
   /** seconds actually ridden (not paused, not held) */

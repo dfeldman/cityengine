@@ -41,6 +41,7 @@ export interface GtbWorldExtras {
   addEnergy?(fraction: number): void
   /** the rider's ground height as drawn (bridges and decks counted) */
   riderY(): number
+  heldAhead?(): boolean
   /**
    * True while the rider is dropping steeply at speed. The game has no jumps, so this is the nearest thing: stairs,
    * ramps and kerb steps taken fast. Sampled when called — call it every frame.
@@ -114,6 +115,7 @@ export interface WorldDeps {
   refillEnergy(): void
   addEnergy?(fraction: number): void
   riderY(): number
+  heldAhead?(): boolean
   dressRider?(look: { skin: string; hair: string; top: string; bottom: string } | null): void
   wearRider?(who: 'jm' | 'zoe'): void
   cinema?(mode: 'off' | 'orbit' | 'two-shot' | 'wide', target?: XZ | null): void
@@ -332,6 +334,7 @@ export function createWorld(d: WorldDeps): GtbWorld & GtbWorldExtras {
     refillEnergy: () => d.refillEnergy(),
     addEnergy: (f) => d.addEnergy?.(f),
     riderY: () => d.riderY(),
+    heldAhead: () => d.heldAhead?.() ?? false,
     dressRider: (look) => d.dressRider?.(look),
     wearRider: (who) => d.wearRider?.(who),
     cinema: (mode, target) => d.cinema?.(mode, target),

@@ -391,6 +391,10 @@ export function createScope(def: MissionDef, h: MissionHost): MissionScope {
             // a dialogue or menu holds the bike (a street event on the way: a food stand, a tourist): the stop is the hold's, not
             // the rider's braking — the cargo is not bruised by talking
             if (ui.busy()) samples.length = 0
+            // a car or a cyclist cutting in snaps the speed down by itself (sim/ride.ts holds the rider to the leader):
+            // not the rider's doing, so not counted. A crash still is.
+            const held = (world as { heldAhead?(): boolean }).heldAhead
+            if (held?.call(world)) samples.length = 0
             lastAt = here
             if (fragile && opts.fragile !== undefined) {
               const t = world.time(), v = world.speed()
