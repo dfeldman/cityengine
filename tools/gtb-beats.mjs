@@ -13,6 +13,10 @@ p.on('pageerror', (e) => errs.push('PAGEERR ' + e.message.slice(0, 300)))
 await p.goto(`http://localhost:5210/?city=paris-centre&gtb=1&mode=couch&gtbreset=1${a.done ? '&gtbdone=' + a.done : ''}${a.q ?? ''}`)
 await p.waitForFunction('window.gameReady === true && !!window.__gtb?.beats', null, { timeout: 300_000 })
 await p.waitForTimeout(3000)
+if (a.lead === 'zoe') {   // roam as Zoé (needs --done=…story6)
+  console.log('switch', await p.evaluate(() => window.__gtb.switchLead('zoe')))
+  for (let i = 0; i < 10; i++) { await p.keyboard.press('Enter'); await p.waitForTimeout(700) }
+}
 const mission = a.mission ?? 'story1'
 const t0 = await p.evaluate((m) => { if (m !== 'none' && !window.__gtb.running()) window.__gtb.start(m); window.__gtbWorld.cruise(null); return window.__gtbWorld.time() }, mission)
 let now = t0, last = '', lw = ''
@@ -40,6 +44,7 @@ for (const x of [...beats, { t: +(now - t0).toFixed(1) }]) { if (x.t - prev > qu
 console.log('GAPS >', quiet, 's:', gaps.join(', ') || 'none')
 console.log('BEATS/min', (beats.length / ((now - t0) / 60)).toFixed(1), 'over', Math.round(now - t0), 's; mission now', await p.evaluate(() => window.__gtb.running()?.id ?? window.__gtb.running() ?? null))
 if (c0) console.log('CENSUS start', JSON.stringify(c0), 'end', JSON.stringify(await census()))
+console.log('LEAD', await p.evaluate(() => window.__gtb.lead?.()), 'calls', beats.filter((x) => /📞/.test(x.text)).length, 'gig offers', beats.filter((x) => /signalling|job|gig/i.test(x.text)).length)
 console.log('PERF', JSON.stringify(await p.evaluate(() => window.__gtb.perf?.() ?? null)), 'ms per frame in the GTB engine')
 console.log('ERRORS', [...new Set(errs)].slice(0, 6).join('\n') || 'none')
 await b.close()
