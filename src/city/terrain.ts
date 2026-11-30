@@ -107,6 +107,32 @@ interface Block { step: number; cols: number; dm: Int16Array; /** the shipped st
  */
 export const WALL_LOW_NO_LIFT = true
 
+/** each height cache's size, log2 of its entries (Terrain.cacheBits): 2^16 entries, 1.75 MB a table */
+export const HEIGHT_CACHE_BITS = 16
+
+/** a direct-mapped table of heights by exact (x, z) and generation (Terrain's height cache) */
+class HeightCache {
+  readonly x: Float64Array; readonly z: Float64Array; readonly v: Float64Array; readonly g: Int32Array
+  private readonly shift: number
+  private static readonly f = new Float64Array(2)
+  private static readonly u = new Uint32Array(HeightCache.f.buffer)
+  constructor(bits: number) {
+    const n = bits > 0 ? 1 << bits : 0
+    this.x = new Float64Array(n); this.z = new Float64Array(n); this.v = new Float64Array(n); this.g = new Int32Array(n)
+    this.shift = 32 - bits
+  }
+  /** ~slot on a hit (read v[~i]), the slot to fill on a miss (≥ v.length: no cache) */
+  find(x: number, z: number, gen: number): number {
+    const n = this.v.length
+    if (n === 0) return 0
+    const f = HeightCache.f, u = HeightCache.u
+    f[0] = x; f[1] = z
+    const h = (Math.imul(u[0] ^ Math.imul(u[1], 0x9e3779b1), 0x85ebca77) ^ Math.imul(u[2] ^ Math.imul(u[3], 0xc2b2ae3d), 0x27d4eb2f)) >>> this.shift
+    return this.g[h] === gen && this.x[h] === x && this.z[h] === z ? ~h : h
+  }
+  put(i: number, x: number, z: number, gen: number, v: number): void { this.x[i] = x; this.z[i] = z; this.g[i] = gen; this.v[i] = v }
+}
+
 export class Terrain {
   /**
    * The COARSE grid, from the index: the whole city's footprint, out past the box to the skyline objects.
@@ -140,8 +166,25 @@ export class Terrain {
   // (15 bits each, so the key is a small integer: past 2^30 every Map lookup boxed a double, 2026-11-06)
   private static at(tx: number, tz: number): number { return ((tx & 0x7fff) << 15) | (tz & 0x7fff) }
 
+  /*
+   * THE HEIGHT CACHE (perf audit, 2026-11-30): riding into the Seine band asked `heightAt` ~310k times a second and only a third were new
+   * points — the drape, the wall refinement, the steep-edge scan and the occluder each read the same vertices again, and every read walks
+   * the quay walls, the river mask and the street grade. One direct-mapped table per function, keyed by the exact (x, z): a hit is the
+   * same answer bit for bit. Everything the heights depend on — a block landing or dropping, a street filed into the grade
+   * (`invalidateHeights`), any of the hooks assigned — starts a new generation, and older entries are misses.
+   */
+  /** log2 of each table's entries; 0 turns the cache off (`?hcache=0` in game.ts) */
+  static cacheBits = HEIGHT_CACHE_BITS
+  private gen = 1
+  private readonly hc = new HeightCache(Terrain.cacheBits)
+  private readonly rc = new HeightCache(Terrain.cacheBits)
+  /** the heights changed (a street filed into the grade, render/city.ts): every cached height is forgotten */
+  invalidateHeights(): void { this.gen++ }
+
   /** regions.json `terrainTweaks`, in local metres (city/terrain-tweaks.ts): applied to each fine block as it lands */
-  tweaks: TerrainTweak[] = []
+  get tweaks(): TerrainTweak[] { return this._tweaks }
+  set tweaks(v: TerrainTweak[]) { this._tweaks = v; this.invalidateHeights() }
+  private _tweaks: TerrainTweak[] = []
 
   /** A tile's ground, as its data lands (render/city.ts `ingest`, which runs before anything is built). */
   addTile(tx: number, tz: number, b: TileTerrain | undefined): void {
@@ -171,11 +214,12 @@ export class Terrain {
       applyTweaks(this.tweaks, dm, cols, step, ox, oz)
     }
     this.blocks.set(k, step !== b.step ? { step, cols, dm, src: b.step } : { step, cols, dm })
+    this.invalidateHeights()
     this.onTile?.(tx, tz)
   }
 
   /** Forget a tile's ground (game.ts, as the tile leaves the ring). */
-  dropTile(tx: number, tz: number): void { if (this.blocks.delete(Terrain.at(tx, tz))) this.onTile?.(tx, tz) }
+  dropTile(tx: number, tz: number): void { if (this.blocks.delete(Terrain.at(tx, tz))) { this.invalidateHeights(); this.onTile?.(tx, tz) } }
 
   /** told when a tile's fine ground arrives or goes (render/city.ts: the depth occluder follows it, BUGS.md #240) */
   onTile: ((tx: number, tz: number) => void) | null = null
@@ -194,12 +238,24 @@ export class Terrain {
    * across its corridor, and inside the corridor everything draped — the road, the pavement, the furniture,
    * a street tree — stands at that level, not tipped with the hill. Null elsewhere.
    */
-  grade: ((x: number, z: number) => number | null) | null = null
+  get grade(): ((x: number, z: number) => number | null) | null { return this._grade }
+  set grade(v: ((x: number, z: number) => number | null) | null) { this._grade = v; this.invalidateHeights() }
+  private _grade: ((x: number, z: number) => number | null) | null = null
 
   /** the level of a street in a cut here (render/city.ts: StreetGrade `cutAt`), which wins over the ground */
-  cut: ((x: number, z: number) => number | null) | null = null
+  get cut(): ((x: number, z: number) => number | null) | null { return this._cut }
+  set cut(v: ((x: number, z: number) => number | null) | null) { this._cut = v; this.invalidateHeights() }
+  private _cut: ((x: number, z: number) => number | null) | null = null
 
   heightAt(x: number, z: number): number {
+    const c = this.hc, i = c.find(x, z, this.gen)
+    if (i < 0) return c.v[~i]
+    const h = this.heightNow(x, z)
+    if (i < c.v.length) c.put(i, x, z, this.gen, h)
+    return h
+  }
+
+  private heightNow(x: number, z: number): number {
     // in a street's cut (into a tunnel mouth) what is drawn follows the street, below the ground
     const c = this.cut?.(x, z)
     if (c !== null && c !== undefined) {
@@ -232,7 +288,9 @@ export class Terrain {
    * 3 m over the sea at the waterline — so near a sandy shore the ground is lowered onto a beach that runs down into the
    * water. Given the data's height, returns the ground's.
    */
-  shore: ((x: number, z: number, h: number) => number) | null = null
+  get shore(): ((x: number, z: number, h: number) => number) | null { return this._shore }
+  set shore(v: ((x: number, z: number, h: number) => number) | null) { this._shore = v; this.invalidateHeights() }
+  private _shore: ((x: number, z: number, h: number) => number) | null = null
 
   /** a park's grass kept under the streets beside it (city/grade.ts `grassAt`); null: the raw ground */
   grass: ((x: number, z: number, raw: number) => number) | null = null
@@ -244,7 +302,9 @@ export class Terrain {
   }
 
   /** the quay walls (city/wall-ground.ts): near one, the ground is read on the point's own side of it, clear of the post cell it cuts */
-  walls: WallGround | null = null
+  get walls(): WallGround | null { return this._walls }
+  set walls(v: WallGround | null) { this._walls = v; this.invalidateHeights() }
+  private _walls: WallGround | null = null
 
   /** the post spacing of the ground shipped at a point (the tile's block, else the coarse grid's) */
   stepAt(x: number, z: number): number {
@@ -253,9 +313,19 @@ export class Terrain {
   }
 
   /** inside a river: the ground held under the water's sheet (render/city.ts RIVER_CLAMP) */
-  river: ((x: number, z: number, h: number) => number) | null = null
+  get river(): ((x: number, z: number, h: number) => number) | null { return this._river }
+  set river(v: ((x: number, z: number, h: number) => number) | null) { this._river = v; this.invalidateHeights() }
+  private _river: ((x: number, z: number, h: number) => number) | null = null
 
   rawHeightAt(x: number, z: number): number {
+    const c = this.rc, i = c.find(x, z, this.gen)
+    if (i < 0) return c.v[~i]
+    const h = this.rawHeightNow(x, z)
+    if (i < c.v.length) c.put(i, x, z, this.gen, h)
+    return h
+  }
+
+  private rawHeightNow(x: number, z: number): number {
     const q = this.walls ? this.walls.readAt(x, z, this.stepAt(x, z)) : null
     let h = q ? this.dataHeightAt(q[0], q[1]) : this.dataHeightAt(x, z)
     if (this.river) h = this.river(x, z, h)

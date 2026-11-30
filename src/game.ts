@@ -473,6 +473,8 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   const __t0 = performance.now()
   // (`limitDeviceRatio`: an iPhone's 3x is nine times the pixels — the framebuffer and every full-screen target)
   const dprAsked = Number(new URLSearchParams(location.search).get('dpr')) || 0
+  // (`?hcache=0`: the ground height cache off, city/terrain.ts — to compare against)
+  { const hb = new URLSearchParams(location.search).get('hcache'); if (hb !== null) Terrain.cacheBits = Math.max(0, Math.min(22, Number(hb) || 0)) }
   const maxDpr = dprAsked > 0 ? dprAsked : tier.maxDpr
   const engine = new Engine(canvas, true, { antialias: true, limitDeviceRatio: maxDpr === Infinity ? undefined : maxDpr,
     doNotHandleContextLost: !tier.recoverContext }, true)

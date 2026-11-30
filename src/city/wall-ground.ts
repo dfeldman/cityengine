@@ -55,8 +55,12 @@ export class WallGround {
     this.count = n
   }
   private static key(cx: number, cz: number): number { return ((cx & 0xffff) << 16) | (cz & 0xffff) }
-  /** the nearest piece whose reach (`clear` m past the stone) holds the point: its along-line t (m) and signed s (+ = high side) */
-  private find(x: number, z: number, clear: number): { p: Piece; s: number } | null {
+  /** `find`'s signed s for the piece it returned (a field, not a fresh object: asked on every ground height near a wall, 2026-11-30) */
+  private fs = 0
+  /** `readAt`'s answer, reused: read it before the next call */
+  private readonly at: [number, number] = [0, 0]
+  /** the nearest piece whose reach (`clear` m past the stone) holds the point (its signed s, + = high side, left in `fs`) */
+  private find(x: number, z: number, clear: number): Piece | null {
     const l = this.cells.get(WallGround.key(Math.floor(x / WG_CELL), Math.floor(z / WG_CELL)))
     if (!l) return null
     let best: Piece | null = null, bs = 0, bd = Infinity
@@ -68,18 +72,20 @@ export class WallGround {
       const d = Math.abs(s - (WG_THICK - p.toe) / 2)
       if (d < bd) { bd = d; best = p; bs = s }
     }
-    return best ? { p: best, s: bs } : null
+    this.fs = bs
+    return best
   }
   private clearFor(step: number): number { return Math.max(WG_CLEAR, step * WG_CLEAR_CELLS) }
   /** where to read the ground for a point near a wall (null: where it is), for ground shipped at `step` m */
   readAt(x: number, z: number, step: number): [number, number] | null {
     if (step > WG_MAX_STEP) return null
-    const c = this.clearFor(step), f = this.find(x, z, c)
-    if (!f) return null
-    const { p, s } = f, mid = (WG_THICK - p.toe) / 2
+    const c = this.clearFor(step), p = this.find(x, z, c)
+    if (!p) return null
+    const s = this.fs, mid = (WG_THICK - p.toe) / 2
     const to = s >= mid ? Math.max(s, WG_THICK + c) : Math.min(s, -p.toe - c)
     if (to === s) return null
-    return [x + p.uz * (to - s), z - p.ux * (to - s)]
+    this.at[0] = x + p.uz * (to - s); this.at[1] = z - p.ux * (to - s)
+    return this.at
   }
   /** signed metres from the walls' steps, + on a high side: the MOST landward over every wall whose reach holds the point (a lower quai
    *  is the river wall's land even where it lies in the upper wall's toe reach), null out of every reach */
@@ -102,8 +108,8 @@ export class WallGround {
   /** which side of the nearest wall's step the point is on (+1 high, −1 low), 0 out of every wall's reach */
   side(x: number, z: number, step: number): number {
     if (step > WG_MAX_STEP) return 0
-    const f = this.find(x, z, this.clearFor(step))
-    return f ? (f.s >= (WG_THICK - f.p.toe) / 2 ? 1 : -1) : 0
+    const p = this.find(x, z, this.clearFor(step))
+    return p ? (this.fs >= (WG_THICK - p.toe) / 2 ? 1 : -1) : 0
   }
 }
 
@@ -185,7 +191,7 @@ export function* refineAtWallsSteps(out: Mesh3, terrain: Terrain, marked?: numbe
     }
     return false
   }
-  const len = (a: number, b: number): number => Math.hypot(P[a * 3] - P[b * 3], P[a * 3 + 2] - P[b * 3 + 2])
+  const len = (a: number, b: number): number => { const dx = P[a * 3] - P[b * 3], dz = P[a * 3 + 2] - P[b * 3 + 2]; return Math.sqrt(dx * dx + dz * dz) }
   const bulge = (a: number, b: number, l: number): boolean => l > D.conformEdge && terrain.stepAt(P[a * 3], P[a * 3 + 2]) <= D.conformStep &&
     Math.abs(terrain.heightAt((P[a * 3] + P[b * 3]) / 2, (P[a * 3 + 2] + P[b * 3 + 2]) / 2) - (hOf(a) + hOf(b)) / 2) > D.conform
   // (a stack, not recursion, so the refinement can pause between any two splits)

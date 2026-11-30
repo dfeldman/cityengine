@@ -196,7 +196,7 @@ function* subdivideSteps(out: MeshBuilder, maxEdge: number): Generator<void, voi
     for (let d = 0; d < 4; d++) C.push((C[a * 4 + d] + C[b * 4 + d]) / 2)
     return k
   }
-  const len = (a: number, b: number): number => Math.hypot(P[a * 3] - P[b * 3], P[a * 3 + 2] - P[b * 3 + 2])
+  const len = (a: number, b: number): number => { const dx = P[a * 3] - P[b * 3], dz = P[a * 3 + 2] - P[b * 3 + 2]; return Math.sqrt(dx * dx + dz * dz) }
   const split = (a: number, b: number, c: number, depth: number): void => {
     const ab = len(a, b), bc = len(b, c), ca = len(c, a), m = Math.max(ab, bc, ca)
     if (m <= maxEdge || depth > 10) { out.indices.push(a, b, c); return }
@@ -232,7 +232,7 @@ function dropSteep(out: MeshBuilder, maxGrade = OVERLAY_MAX_GRADE): number {
   for (let t = 0; t < I.length; t += 3) {
     let steep = false
     for (let q = 0; q < 3 && !steep; q++) {
-      const a = I[t + q], b = I[t + (q + 1) % 3], l = Math.hypot(P[a * 3] - P[b * 3], P[a * 3 + 2] - P[b * 3 + 2])
+      const a = I[t + q], b = I[t + (q + 1) % 3], ex = P[a * 3] - P[b * 3], ez = P[a * 3 + 2] - P[b * 3 + 2], l = Math.sqrt(ex * ex + ez * ez)
       if (Math.abs(P[a * 3 + 1] - P[b * 3 + 1]) > maxGrade * Math.max(l, 1e-3)) steep = true
     }
     if (steep) { n++; continue }
@@ -2511,7 +2511,7 @@ export class City {
    * its heights at both ends and its half-width with the pavements, filed in 10 m cells.
    */
   private readonly grade = new StreetGrade()
-  private fileGrade(e: PackedEdge): void { this.grade.add(e) }
+  private fileGrade(e: PackedEdge): void { if (this.grade.add(e)) this.terrain.invalidateHeights() }
   /** Dry land at (x, z)? Only when its tile is in and has no water piece there — an unloaded tile is not known dry. */
   dryAt(x: number, z: number): boolean {
     const here = this.areasIn.get(key(...tileOf(x, z)))

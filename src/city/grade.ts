@@ -63,8 +63,9 @@ export class StreetGrade {
   private readonly rampEnds = new Map<string, number>()
 
   /** File a street (idempotent by id). Bridges, tunnels and streets without heights have no corridor. */
-  add(e: Pick<PackedEdge, 'id' | 'points' | 'heights' | 'bridge' | 'tunnel' | 'foot' | 'width' | 'walk' | 'cut' | 'ramp'>): void {
-    if (this.seen.has(e.id) || !e.heights || e.bridge || e.tunnel) return
+  /** true when the street was filed (the levels changed: Terrain's height cache is forgotten) */
+  add(e: Pick<PackedEdge, 'id' | 'points' | 'heights' | 'bridge' | 'tunnel' | 'foot' | 'width' | 'walk' | 'cut' | 'ramp'>): boolean {
+    if (this.seen.has(e.id) || !e.heights || e.bridge || e.tunnel) return false
     this.seen.add(e.id)
     this.lastX = NaN
     const half = (e.foot ? e.width / 2 : e.width / 2 + Math.max(e.walk, 0.6)) + 0.3
@@ -82,6 +83,7 @@ export class StreetGrade {
       file(this.cells, sg, half + GRASS_MARGIN)
       file(this.tight, sg, half)
     }
+    return true
   }
 
   /** The level of the street whose corridor (x, z) is in — the nearest, where two overlap — or null. */
@@ -156,6 +158,9 @@ export class StreetGrade {
     return (this.last = this.nearestNow(x, z))
   }
 
+  /** `nearestNow`'s answer, one object reused (a fresh one per ground height was garbage enough to count, 2026-11-30) */
+  private readonly hit = { h: 0, cut: false }
+
   private nearestNow(x: number, z: number): { h: number; cut: boolean } | null {
     const list = this.tight.get(cellKey(Math.floor(x / 10), Math.floor(z / 10)))
     if (!list) return null
@@ -177,6 +182,8 @@ export class StreetGrade {
       bestH = sg.ha + (sg.hb - sg.ha) * t
       bestCut = sg.cut
     }
-    return bd2 === Infinity ? null : { h: bestH, cut: bestCut }
+    if (bd2 === Infinity) return null
+    this.hit.h = bestH; this.hit.cut = bestCut
+    return this.hit
   }
 }

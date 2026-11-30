@@ -62,6 +62,12 @@ const BERGE_REACH = 45
 // lower quays shorter than this along the street are dropped; gaps in one shorter than BERGE_MIN_GAP are filled
 const BERGE_MIN_RUN = 16
 const BERGE_MIN_GAP = 24
+/**
+ * Pass 1 reads the river and the walls only for steps within this of the tile (m); farther steps are counted along the quay and
+ * left blank. Past twice the short-run and gap rules' reach, no step can change how this tile's steps come out — and reading the
+ * whole of a kilometre of quai in every tile it touched made one tile's quays 135–260 ms in a frame (perf audit, 2026-11-30).
+ */
+const QUAY_STEP_WINDOW = 2 * (BERGE_MIN_RUN + BERGE_MIN_GAP)
 // stairs up from the lower quay, against the wall: one every BERGE_STAIR_PITCH metres of run, BERGE_STAIR_W wide
 const BERGE_STAIR_PITCH = 90
 const BERGE_STAIR_W = 1.8
@@ -173,7 +179,7 @@ interface WallIndex {
 
 function wallIndex(ws: QuayWall[]): WallIndex {
   const joints = wallJoints(ws)
-  const C = 25, m = new Map<string, QuayWall[]>()
+  const C = 25, m = new Map<string, QuayWall[]>(), order = new Map(ws.map((w, i) => [w, i]))
   for (const w of ws) {
     for (let cx = Math.floor((Math.min(w.ax, w.bx) - QW_FIND) / C); cx <= Math.floor((Math.max(w.ax, w.bx) + QW_FIND) / C); cx++)
       for (let cz = Math.floor((Math.min(w.az, w.bz) - QW_FIND) / C); cz <= Math.floor((Math.max(w.az, w.bz) + QW_FIND) / C); cz++) {
@@ -195,8 +201,13 @@ function wallIndex(ws: QuayWall[]): WallIndex {
       }
       return null
     },
+    // (from the grid, not a filter of every wall: asked per 3 m of the river's outline in every tile)
     inRect(r) {
-      return ws.filter((w) => { const x = (w.ax + w.bx) / 2, z = (w.az + w.bz) / 2; return x >= r.x0 && x < r.x1 && z >= r.z0 && z < r.z1 })
+      const got = new Set<QuayWall>()
+      for (let cx = Math.floor(r.x0 / C); cx <= Math.floor(r.x1 / C); cx++)
+        for (let cz = Math.floor(r.z0 / C); cz <= Math.floor(r.z1 / C); cz++)
+          for (const w of m.get(`${cx},${cz}`) ?? []) { const x = (w.ax + w.bx) / 2, z = (w.az + w.bz) / 2; if (x >= r.x0 && x < r.x1 && z >= r.z0 && z < r.z1) got.add(w) }
+      return got.size ? [...got].sort((a, b) => order.get(a)! - order.get(b)!) : []
     },
   }
 }
@@ -209,12 +220,32 @@ const BOOKSELLERS = new Set(["Quai de l'Hôtel de Ville", 'Quai des Célestins',
 
 type P = { x: number; z: number }
 
-function inside(ring: P[], x: number, z: number): boolean {
-  let o = false
+/** the z height of one band of `ringTest`'s edge index (m) */
+const RING_BAND = 8
+/**
+ * `inside` for one ring, answered from its edges binned by z band: the Seine's outline has thousands of points and `wet` is asked
+ * dozens of times a quay metre, which made a quay tile's build a 200+ ms frame (perf audit, 2026-11-30). Exactly `inside`'s answer:
+ * an edge can only flip the count when z lies in its z range, and every edge is in each band its range touches.
+ */
+function ringTest(ring: P[]): (x: number, z: number) => boolean {
+  let z0 = Infinity, z1 = -Infinity
+  for (const q of ring) { z0 = Math.min(z0, q.z); z1 = Math.max(z1, q.z) }
+  const nb = Math.max(1, Math.ceil((z1 - z0) / RING_BAND) + 1), bands: number[][] = Array.from({ length: nb }, () => [])
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-    if ((ring[i].z > z) !== (ring[j].z > z) && x < ((ring[j].x - ring[i].x) * (z - ring[i].z)) / (ring[j].z - ring[i].z) + ring[i].x) o = !o
+    const lo = Math.floor((Math.min(ring[i].z, ring[j].z) - z0) / RING_BAND), hi = Math.floor((Math.max(ring[i].z, ring[j].z) - z0) / RING_BAND)
+    for (let b = lo; b <= hi; b++) bands[b].push(i, j)
   }
-  return o
+  return (x, z) => {
+    const b = Math.floor((z - z0) / RING_BAND)
+    if (b < 0 || b >= nb) return false
+    const E = bands[b]
+    let o = false
+    for (let k = 0; k < E.length; k += 2) {
+      const ri = ring[E[k]], rj = ring[E[k + 1]]
+      if ((ri.z > z) !== (rj.z > z) && x < ((rj.x - ri.x) * (z - ri.z)) / (rj.z - ri.z) + ri.x) o = !o
+    }
+    return o
+  }
 }
 
 /** An upright box of half-extents (hl along the direction u, hw across it, full height h) at p, on the ground y. */
@@ -257,7 +288,7 @@ export function quaysLayer(scene: Scene, pkg: Pick<CityPackage, 'areas' | 'water
   }
 }
 
-interface Water { ring: Point[]; holes: Point[][]; x0: number; x1: number; z0: number; z1: number; level: number }
+interface Water { ring: Point[]; holes: Point[][]; x0: number; x1: number; z0: number; z1: number; level: number; wet: (x: number, z: number) => boolean }
 type Point = { x: number; z: number }
 
 function prepareWater(pkg: Pick<CityPackage, 'areas' | 'water'>, terrain: Terrain, drop: number): Water[] {
@@ -267,7 +298,9 @@ function prepareWater(pkg: Pick<CityPackage, 'areas' | 'water'>, terrain: Terrai
     const ring = unpackPoints(a.ring)
     let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity
     for (const q of ring) { x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); z0 = Math.min(z0, q.z); z1 = Math.max(z1, q.z) }
-    return { ring, holes: (a.holes ?? []).map(unpackPoints), x0, x1, z0, z1, level: levels[k] }
+    const holes = (a.holes ?? []).map(unpackPoints), inRing = ringTest(ring), inHole = holes.map(ringTest)
+    const wet = (x: number, z: number): boolean => inRing(x, z) && !inHole.some((h) => h(x, z))
+    return { ring, holes, x0, x1, z0, z1, level: levels[k], wet }
   })
 }
 
@@ -298,7 +331,7 @@ function buildQuays(scene: Scene, edges: CityPackage['edges'], water: Water[], t
   const mine = (x: number, z: number): boolean => x >= rect.x0 && x < rect.x1 && z >= rect.z0 && z < rect.z1
   // an island is a hole in the river: land
   const wet = (x: number, z: number): boolean => water.some((w) => x >= w.x0 && x <= w.x1 && z >= w.z0 && z <= w.z1
-    && inside(w.ring, x, z) && !w.holes.some((h) => inside(h, x, z)))
+    && w.wet(x, z))
   const out = new MeshBuilder()
   const seam = new MeshBuilder()
   let metres = 0
@@ -324,6 +357,10 @@ function buildQuays(scene: Scene, edges: CityPackage['edges'], water: Water[], t
         const mx = a.x + ux * (s + l / 2)
         const mz = a.z + uz * (s + l / 2)
         run += l
+        if (mx < rect.x0 - QUAY_STEP_WINDOW || mx > rect.x1 + QUAY_STEP_WINDOW || mz < rect.z0 - QUAY_STEP_WINDOW || mz > rect.z1 + QUAY_STEP_WINDOW) {
+          steps.push({ mx, mz, ux, uz, l, run, side: 0, edge: Infinity, top: -1, foot: -1, drop: 0, berge: false })
+          continue
+        }
         // which side is the river, and where its edge is: stepping out from the pavement up to 40 m each
         // way, the first point in water. The parapet stands a metre short of it — on the bank, which on the
         // Quai des Célestins is past a strip of lawn, not at the kerb
