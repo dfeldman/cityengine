@@ -57,6 +57,14 @@ const BLIP_EVERY_S = 0.5, AUTOSAVE_S = 60, RADIO_LINE_S = 12
 const TEXT_MIN_S = 180, TEXT_MAX_S = 360
 /** share of the pacing director's street-event slots given to a quick gig (core/gigs.ts) in free roam */
 const PACING_GIG_SHARE = 0.4
+/** JM outside Gérard's shop when Zoé roams: a word if she stops (JM, then her reply) */
+const JM_HUB_LINES: [string, string][] = [
+  ["Tonton made soup. Again. It's the same soup. He says it's 'aged'.", 'soup isn\'t cheese. tell him.'],
+  ['I timed myself on the canal segment. I was… not fast.', 'i know. it\'s on the app. everyone knows.'],
+  ["You look like you've been somewhere. Somewhere with sirens.", 'you look like you\'ve been here. for six hours.'],
+  ['Want to get a crêpe? I know a stand. Gérard says they owe him.', 'they don\'t owe him. nobody owes him. yes.'],
+  ['The Brigade stopped me for my bell. It was too loud. Then too quiet.', 'lenteur has a file on you now. welcome.'],
+]
 /** besides the quiet-filler: a gig offered every this many seconds of free roam (the toast stream rarely leaves 28 s quiet) */
 const GIG_EVERY_MIN_S = 75, GIG_EVERY_MAX_S = 140
 const SHOUT_CHANCE = 0.4
@@ -1069,6 +1077,11 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
     if (wanted.stars > 0) {
       for (const k of paintShops) if (dist(me, resolve(k)) <= PAINT_RADIUS) return setAction(`L — Respray (€${RESPRAY_PRICE}): lose the heat`, respray)
     }
+    if (jmHub && !running && dist(me, jmHub.at) <= NPC_RADIUS) return setAction('L — Talk to JM', () => runInteraction(async () => {
+      const [a, b] = pick(JM_HUB_LINES)!
+      await dialogue.say('jm', a)
+      await dialogue.say('zoe', b)
+    }))
     const est = running ? null : estate.action(me)
     if (est) return setAction(est.text, () => runInteraction(est.run))
     // street events also on a mission's plain ride (the food stand, the tourist: core/ambient.ts TRAVEL_KINDS)
@@ -1080,6 +1093,20 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
     setAction(null, null)
   }
   let noBellT = -Infinity
+  /**
+   * JM IN THE WORLD while the player roams as Zoé (owner, 2026-11-29: "make important npcs like jm … visible when
+   * appropriate"): he hangs around outside Gérard's shop, his own body (gtb/avatars.ts LOOKS.jm via markers.npc),
+   * and has a word if she stops by. Not during missions, not before story6 (no switching), not in the story8 break.
+   */
+  let jmHub: { at: XZ; h: MarkerHandle } | null = null
+  function refreshJm(): void {
+    const want = lead === 'zoe' && !running && canSwitch() && !!PLACES.gerardShop
+    if (want && !jmHub) {
+      const shop = resolve('gerardShop'), at = world.snap({ x: shop.x + 4, z: shop.z + 3 }) ?? { x: shop.x + 4, z: shop.z + 3 }
+      jmHub = { at, h: markers.npc(at, dialogue.look('jm')) }
+    } else if (!want && jmHub) { jmHub.h.remove(); jmHub = null }
+  }
+
   function interact(): boolean {
     if (!actionFn || busy()) return false
     const f = actionFn
@@ -1225,6 +1252,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
       completionNow = completion()
       if (!running) refreshStarts(shown)
       refreshNpcs()
+      refreshJm()
       tickCroissants(me, false)
       world.setBlips([...blips(shown), ...(running || state.stars > 0 ? [] : segments.blips().map((b, i) => ({ id: `gtb-seg-${i}`, at: b.at, colour: b.colour, glyph: '⏱' })))])
     }
