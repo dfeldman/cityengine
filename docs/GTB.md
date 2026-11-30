@@ -304,4 +304,10 @@ No `TODO` comments exist in `src/gtb`. Limits visible in the code:
 - The game has no jumps, so the stunt bonus only reads steep drops.
 - JETPACK is a joke code with no effect (on purpose). DINGDING rings without a bell and stops the Brigade further and longer.
 - At most 4 avatar-kit bodies exist at once; extra NPCs fall back to primitive figures.
-- Ambient events in missions only on untimed travel legs, and only the tourist and the pigeons.
+- Street events in missions only on untimed travel legs (and in `open` missions), and only the travel-safe kinds
+  (tourist, pigeon, vendor, dog, high five, baguette).
+- The Brigade officers are primitive figures, not avatar-kit bodies (the pool of 4 goes to the cast).
+- The ride bot (`tools/gtb-ride-bot.mjs`) passes stories 1, 2, 7 and side4 Le Critique / Stunt Reel / Crowned; it fails
+  story 3 (it brakes the cheese too hard at corners), 5 (drifts off the ride-along), 6 (steals any bike while the
+  objective says "Steal"), 8 (can't lose 3★), and Crowd Work / Ding Dong need a real rider.
+- A stolen bike sells at its full value in Gérard's garage; property income and fines are untuned for the new income.
