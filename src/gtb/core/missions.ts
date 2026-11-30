@@ -387,6 +387,9 @@ export function createScope(def: MissionDef, h: MissionHost): MissionScope {
             // a teleport (a jump of > 15 m between polls) halts the bike: not braking — start the window afresh
             const here = world.pos()
             if (dist(here, lastAt) > 15) samples.length = 0
+            // a dialogue or menu holds the bike (a street event on the way: a food stand, a tourist): the stop is the hold's, not
+            // the rider's braking — the cargo is not bruised by talking
+            if (ui.busy()) samples.length = 0
             lastAt = here
             if (fragile && opts.fragile !== undefined) {
               const t = world.time(), v = world.speed()
