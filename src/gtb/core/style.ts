@@ -18,7 +18,7 @@ export const STYLE = {
   timeoutS: 4,
   /** below this speed the combo ends */
   minMps: 3,
-  eurosPerPoint: 0.3,
+  eurosPerPoint: 0.15,   // (0.3 paid €76 for six close shaves in the first minutes: a story mission is €150)
   /** a combo of at least this many points also pays respect: 1 + floor(points / respectPerPoints), max respectMax */
   bigPoints: 300, respectPerPoints: 300, respectMax: 5,
   /** a small toast every this many moves */

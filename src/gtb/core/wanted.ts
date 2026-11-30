@@ -27,7 +27,16 @@ export const WANTED = {
    * so pulling alongside is not itself an arrest (slowing down next to one still is: bustNear).
    */
   alongSide: 3.0, alongAhead: 0.8,
+  /** a bell rung at an officer within startleM makes him wobble to a stop for startleS (a horn: ×hornX range and time) */
+  startleM: 6, startleS: 3.5, hornX: 1.6,
 }
+
+export const STARTLED = [
+  '🔔 DING! The officer startles, wobbles, and has a long conversation with his Segway about balance.',
+  '🔔 DING! "Is that… regulation pitch?" He stops to check the code. All 400 pages of it.',
+  '🔔 DING! The officer salutes the bell on reflex. Lenteur trained them well. Too well.',
+  '🔔 DING! Pure muscle memory: he pulls over to inspect your bell from a distance. From further. Further.',
+]
 
 export const SHOUTS = [
   'ARRÊTEZ! Your bell is NOT up to code!',
@@ -58,6 +67,8 @@ interface Cop {
   heading: number
   /** alongside slot (0 left, 1 right) while close */
   slot?: number
+  /** startled by a bell: stands still this many more seconds */
+  stun?: number
   /** absolute index into the rider's trail while following it; null: routing to it */
   ti: number | null
   /** speed multiplier (the tandem is faster than a Segway) */
@@ -167,6 +178,7 @@ export function createWanted(world: GtbWorld, markers: Markers, state: GtbState,
     return { x: me.x + fx * WANTED.alongAhead + Math.cos(h) * side, z: me.z + fz * WANTED.alongAhead - Math.sin(h) * side }
   }
   function moveCop(c: Cop, me0: XZ, dt: number, slot = 9): void {
+    if (c.stun && c.stun > 0) { c.stun -= dt; c.slot = undefined; return }
     const me = d2(c.at, me0) <= WANTED.straightNear ? slotPoint(slot, me0) : me0
     if (c.ti !== null && c.ti < trailBase) c.ti = null   // the trail moved on (or restarted): route back to it
     if (c.ti === null) {
@@ -214,7 +226,14 @@ export function createWanted(world: GtbWorld, markers: Markers, state: GtbState,
   }
 
   heat.onRoadblockHit = () => { sys.add(1); sys.onRoadblockHit?.() }
-  const sys: WantedSystem & { onRoadblockHit: (() => void) | null; roadblocks(): XZ[]; cops(): { at: XZ; heading: number; trail: boolean }[] } = {
+  const sys: WantedSystem & { onRoadblockHit: (() => void) | null; roadblocks(): XZ[]; startle(horn?: boolean): number; cops(): { at: XZ; heading: number; trail: boolean }[] } = {
+    /** a bell (or a horn: louder, further) at the Brigade: officers near enough wobble to a stop; how many */
+    startle(horn = false) {
+      const me = world.pos(), k = horn ? WANTED.hornX : 1
+      let n = 0
+      for (const c of cops) if (d2(c.at, me) <= WANTED.startleM * k && !(c.stun && c.stun > 0)) { c.stun = WANTED.startleS * k; c.slot = undefined; n++ }
+      return n
+    },
     /** debug: the officers */
     cops: () => cops.map(c => ({ at: { ...c.at }, heading: c.heading, trail: c.ti !== null })),
     roadblocks: () => heat.roadblocks(),

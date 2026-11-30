@@ -85,6 +85,19 @@ describe('wanted', () => {
     expect(w.stars).toBe(0)
     expect(f.ui.toast).toHaveBeenCalledWith(expect.stringContaining('strongly worded letter'))
   })
+  it('a bell startles an officer near: he stops, then carries on', () => {
+    const f = fake(8)
+    const w: any = createWanted(f.world, f.markers, f.state, f.ui)
+    w.set(1)
+    for (let i = 0; i < 600 && !(w.cops().length && Math.hypot(w.cops()[0].at.x - f.me.x, w.cops()[0].at.z - f.me.z) < 5); i++) w.tick(0.1)
+    const c0 = w.cops()[0].at
+    expect(w.startle()).toBe(1)
+    w.tick(0.5)
+    expect(w.cops()[0].at).toEqual(c0)
+    expect(w.startle()).toBe(0)   // already wobbling
+    for (let i = 0; i < 40; i++) w.tick(0.1)
+    expect(w.cops()[0].at).not.toEqual(c0)
+  })
   it('bikes keep a pool', () => {
     const f = fake(0)
     const b = createBikeTheft(f.world, f.markers, f.state)

@@ -20,6 +20,7 @@ import { createGigs } from './gigs.ts'
 import { createStyle } from './style.ts'
 import { createSegments } from './segments.ts'
 import { createHide } from './hide.ts'
+import { STARTLED } from './wanted.ts'
 import { TRAVEL_KINDS, type AmbientKind, type AmbientMode } from './ambient.ts'
 import type { PhoneCall } from '../content/calls.ts'
 import type { SpeakerLook } from '../api.ts'
@@ -1137,6 +1138,15 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
       style.tick(dt, onFoot ? 'busy' : am)
       segments.tick(dt, gigs.engaged || onFoot ? 'busy' : am)
       if (!dialogue.holding() && !ui.busy() && !ui.phoneOpen() && !world.paused()) hide.tick(dt)
+      // first time an officer pulls up alongside: how to shake him (once per save)
+      if (state.stars > 0 && !state.flags.tip_alongside) {
+        const me = world.pos(), near = ((wanted as { cops?(): { at: XZ }[] }).cops?.() ?? []).some(c => dist(c.at, me) < 5)
+        if (near) {
+          state.flags.tip_alongside = true
+          ui.toast(state.items.some(i => /bell|horn/.test(i)) ? '🚓 An officer alongside! Ring your bell (K) — they can\'t resist inspecting it. Or lose them in a crowd: stop among pedestrians.'
+            : '🚓 An officer alongside! Keep moving — slow down next to one and it\'s a ticket. (A bell from Bell-Nation works wonders on the Brigade.)', 7000)
+        }
+      }
     }
     pacing.tick()
 
@@ -1223,8 +1233,11 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
         if (e.repeat) return true
         const bell = state.items.find((i) => /bell|horn/.test(i))
         if (!bell) { ui.toast('🔕 No bell. Lenteur would call this anarchy. Bell-Nation, Rue de Rivoli.'); return true }
-        if (/horn/.test(bell) && !state.items.some((i) => /bell/.test(i))) audio.horn?.(); else audio.bell?.()
+        const horn = /horn/.test(bell) && !state.items.some((i) => /bell/.test(i))
+        if (horn) audio.horn?.(); else audio.bell?.()
         state.stats.bellsRung++
+        // the Brigade's weakness (Lenteur's bell obsession): an officer alongside startles and stops
+        if (state.stars > 0 && (wanted as { startle?(h: boolean): number }).startle?.(horn)) ui.toast(pick(STARTLED)!, 3500)
         return true
       }
       case 'Comma': cycleRadio(-1); return true
