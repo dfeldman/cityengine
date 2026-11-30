@@ -28,7 +28,7 @@ Everything is on branch **`gtb`** in `.claude/worktrees/gtb`. Nothing is merged 
 **Final regression, 06:00:** all green. Typecheck clean, 131 tests, mode smoke for all three modes, all 15 street events start, the visibility probe passes, JM's prompt shows as Zoé, story 1 passes end to end with the bot (565 s), and Le Critique and Stunt Reel pass.
 
 **Played through in the browser:**
-- Story 1 (ridden by the bot, 564 s, with the pigeon, food stand, tourist, tips and calls along the way), story 2 (bot) and story 9 (Zoé → JM mid-mission): all passed.
+- Story 1 (ridden by the bot, 565 s, with the pigeon, food stand, tourist, tips and calls along the way), story 2 (bot, 137 s), story 7 (bot, 868 s) and story 9 (Zoé → JM mid-mission): all passed, again at 06:20 on the final code.
 - With `gtb-play`: story 4 passed. Stories 5, 6 and 8 ran with no errors up to the driver's step limit. The teleporting driver fails story 7's tailing step (it lands on the courier), but the ride bot passes story 7.
 - Story 6 as Zoé, no errors.
 - All five new side missions start and run without errors.
