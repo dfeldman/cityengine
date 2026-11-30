@@ -1256,6 +1256,11 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
         state.flags.tip_segment = true
         ui.toast('⏱ A blue gate on the map is a SEGMENT: ride through it heading for its finish and the clock starts. Beat the local legend for a crown.', 8000)
       }
+      // the first stars ever: the ways out (once per save)
+      if (state.stars > 0 && !state.flags.tip_heat && !ui.busy()) {
+        state.flags.tip_heat = true
+        ui.toast('🚓 WANTED. Lose the Brigade: ride out of sight and let it fade · stop among a crowd of pedestrians · a paint shop respray · or ring a bell at one.', 8000)
+      }
       // first time an officer pulls up alongside: how to shake him (once per save)
       if (state.stars > 0 && !state.flags.tip_alongside) {
         const me = world.pos(), near = ((wanted as { cops?(): { at: XZ }[] }).cops?.() ?? []).some(c => dist(c.at, me) < 5)
