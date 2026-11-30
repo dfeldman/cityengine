@@ -27,12 +27,20 @@ export const AMBIENT = {
   /** a good bike left unlocked, owner inside: this long before they come out, s; respect for a clean getaway */
   // (cooldownS: a stolen bike sells at its full value in Gérard's garage, so a chance every few minutes out-earned the story)
   chance: { windowS: 25, respect: 2, cooldownS: 480 },
+  /** a yapping dog: hold minSpeed for seconds to outrun it; slower than that for `grace` s and it eats your sandwich (−fine) */
+  dog: { minSpeed: 5, seconds: 14, grace: 1.5, fine: 3, money: 4, respect: 1, backM: 4 },
+  /** a fan at the kerb: pass within radiusM at lo–hi m/s for a high five; faster is a near-amputation */
+  highfive: { radiusM: 2.5, lo: 3, hi: 8, money: 5, respect: 2, seeM: 25 },
+  /** a dropped baguette: ride through it within limitS (catch radius catchM) for a snack */
+  baguette: { catchM: 3.5, limitS: 45, money: 2, energy: 0.15 },
+  /** a demonstration: crowdMin–crowdMax marchers across the street, spread spreadM apart; L to chant for a block */
+  manif: { crowdMin: 3, crowdMax: 5, spreadM: 2.5, respect: 3, limitS: 90 },
 }
 
-export type AmbientKind = 'tourist' | 'velib' | 'pigeon' | 'van' | 'race' | 'busker' | 'vendor' | 'chance'
-const KINDS: AmbientKind[] = ['tourist', 'velib', 'pigeon', 'van', 'race', 'busker', 'vendor', 'chance']
+export type AmbientKind = 'tourist' | 'velib' | 'pigeon' | 'van' | 'race' | 'busker' | 'vendor' | 'chance' | 'dog' | 'highfive' | 'baguette' | 'manif'
+const KINDS: AmbientKind[] = ['tourist', 'velib', 'pigeon', 'van', 'race', 'busker', 'vendor', 'chance', 'dog', 'highfive', 'baguette', 'manif']
 /** the events that fit on a mission's way somewhere: they neither send the rider off the route nor change the bike */
-export const TRAVEL_KINDS: readonly AmbientKind[] = ['tourist', 'pigeon', 'vendor']
+export const TRAVEL_KINDS: readonly AmbientKind[] = ['tourist', 'pigeon', 'vendor', 'dog', 'highfive', 'baguette']
 /**
  * what the rider is doing: 'free' roaming (every event), 'travel' (a mission's untimed ride to somewhere: only
  * TRAVEL_KINDS, at longer gaps), 'busy' (a timed or tricky mission step, or wanted: nothing, and any event ends)
@@ -424,7 +432,131 @@ export function createAmbient(world: GtbWorld, ui: GtbUi, markers: Markers, stat
     }
   }
 
-  const makers: Record<AmbientKind, () => Ev | null> = { tourist: mkTourist, velib: mkVelib, pigeon: mkPigeon, van: mkVan, race: mkRace, busker: mkBusker, vendor: mkVendor, chance: mkChance }
+  function mkDog(): Ev {
+    const look: SpeakerLook = { name: 'Small dog', colour: '#c8a165', emoji: '🐕' }
+    const behind = (): XZ => { const me = world.pos(), d = dir ?? { x: 1, z: 0 }; return { x: me.x - d.x * AMBIENT.dog.backM, z: me.z - d.z * AMBIENT.dog.backM } }
+    const h = markers.npc(behind(), look)
+    toast(`🐕 A small dog bolts after you, yapping — keep above ${AMBIENT.dog.minSpeed} m/s for ${AMBIENT.dog.seconds} s!`, 4500)
+    ride('Small dog', look.colour, look.emoji, 'Yap yap YAP. (Translation: that sandwich is mine, cycliste.)')
+    let ok = 0, slow = 0
+    return {
+      kind: 'dog', handles: [h], anchor: null, age: 0,
+      update(dt) {
+        const me = world.pos(), d = dir ?? { x: 1, z: 0 }
+        h.move(behind(), Math.atan2(d.x, d.z))
+        void me
+        if (world.speed() >= AMBIENT.dog.minSpeed) slow = 0; else slow += dt
+        if (slow > AMBIENT.dog.grace) {
+          deps.reward(-AMBIENT.dog.fine)
+          toast(`🐕🥪 The dog steals your sandwich. Lunch: −€${AMBIENT.dog.fine}. He does not share.`, 4500)
+          return true
+        }
+        ok += dt
+        if (ok >= AMBIENT.dog.seconds) {
+          deps.reward(AMBIENT.dog.money, AMBIENT.dog.respect)
+          toast('🐕 Outrun! The dog sits down, panting, and reconsiders his life choices.', 4000)
+          return true
+        }
+        return false
+      },
+    }
+  }
+
+  function mkHighfive(): Ev | null {
+    const p = ahead(); if (!p) return null
+    const look: SpeakerLook = { name: 'Tour fan', colour: '#f1c40f', emoji: '🙌' }
+    const h = markers.npc(p, look)
+    const bt = markers.beacon(p, '#f1c40f')
+    toast('🙌 A fan at the kerb holds out a hand. Pass close, at a friendly pace.')
+    ride('Tour fan', look.colour, look.emoji, 'Allez, allez, allez! Tape-moi la main, champion!')
+    const c = AMBIENT.highfive
+    let near = false
+    return {
+      kind: 'highfive', handles: [h, bt], anchor: p, age: 0,
+      update() {
+        const d = dist(world.pos(), p), s = world.speed()
+        if (d <= c.radiusM) {
+          if (s > c.hi) { toast('🙌 You nearly took his arm off! He is still waving it, in a new direction.', 4500); return true }
+          if (s >= c.lo) {
+            deps.reward(c.money, c.respect)
+            toast('🙌 CLAP! A perfect high five. The crowd of one goes wild.', 4000)
+            return true
+          }
+          return false   // too slow: he is still holding his hand out
+        }
+        if (d <= c.seeM) near = true
+        if (near && d > c.seeM + 10) { toast('🙌 You missed him. He lowers his hand and shouts "Même pas un bonjour!"', 3500); return true }
+        return false
+      },
+    }
+  }
+
+  function mkBaguette(): Ev | null {
+    const p = ahead(); if (!p) return null
+    const look: SpeakerLook = { name: 'Dropped baguette', colour: '#d9a441', emoji: '🥖' }
+    const h = markers.npc(p, look)
+    const bt = markers.beacon(p, '#d9a441')
+    toast('🥖 A bakery bike ahead just dropped a baguette! Ride through it before it hits the gutter.', 4500)
+    ride('Boulanger', '#d9a441', '🥖', 'Ma baguette! Elle est tombée! Rattrapez-la, monsieur, c\'est pour le déjeuner du maire!')
+    let left = AMBIENT.baguette.limitS
+    return {
+      kind: 'baguette', handles: [h, bt], anchor: p, age: 0,
+      update(dt) {
+        if (dist(world.pos(), p) <= AMBIENT.baguette.catchM) {
+          deps.reward(AMBIENT.baguette.money, 0)
+          deps.eat?.(AMBIENT.baguette.energy)
+          toast('🥖 Caught it, one-handed! Crunchy, warm, and legally yours. Snack time.', 4500)
+          return true
+        }
+        left -= dt
+        if (left <= 0) { toast('🥖 The baguette hits the gutter. A pigeon is already negotiating.', 4000); return true }
+        return false
+      },
+    }
+  }
+
+  function mkManif(): Ev | null {
+    const p = ahead(); if (!p) return null
+    const look: SpeakerLook = { name: 'Manifestant', colour: '#e74c3c', emoji: '📢' }
+    const c = AMBIENT.manif
+    const n = c.crowdMin + Math.floor(rand() * (c.crowdMax - c.crowdMin + 1))
+    // across the street: perpendicular to the rider's heading
+    const d = dir ?? { x: 1, z: 0 }
+    const handles: MarkerHandle[] = []
+    for (let i = 0; i < n; i++) {
+      const o = (i - (n - 1) / 2) * c.spreadM
+      handles.push(markers.npc({ x: p.x - d.z * o, z: p.z + d.x * o }, { ...look, emoji: pick(['📢', '🪧', '🚩']) }))
+    }
+    handles.push(markers.beacon(p, '#e74c3c'))
+    toast('📢 MANIF! A demonstration fills the street ahead. Nobody is getting through. Join in, or take a side street.', 5000)
+    pitch('A manif. In Paris. On a weekday. Truly, I am surprised by nothing.')
+    let left = c.limitS
+    const e: Ev = {
+      kind: 'manif', handles, anchor: p, age: 0,
+      update(dt) { left -= dt; if (left <= 0) { toast('📢 The march moves on towards République. The street is yours again.', 3500); return true } return false },
+      act: {
+        text: 'L — Join the chant for a block',
+        ok: () => dist(world.pos(), p) <= AMBIENT.talkRadius * 2 && world.speed() <= AMBIENT.talkMaxSpeed,
+        async run() {
+          e.anchor = null
+          const i = await hold(() => ui.line({
+            who: look, text: 'Camarade à vélo! We are marching for... more bike lanes! Or fewer Mondays! Both! Chant with us!',
+            choices: ['"Des pistes! Des pistes!"', '"Du pain! Du vélo! Du fromage!"', 'Sorry, wrong crowd.'],
+          }))
+          if (i === 0 || i === 1) {
+            await hold(() => ui.line({ who: look, text: i === 0 ? 'DES PISTES! DES PISTES! You have the lungs of a revolution!' : 'DU FROMAGE! Magnifique. The slogan committee will hear of this.', mode: 'ride' }))
+            deps.reward(0, c.respect)
+            toast(`📢 You chant for a whole block, bell in hand. +${c.respect} respect`, 4500)
+          } else toast('📢 The marchers wave you off, slightly offended. Détour, then.', 3500)
+          end()
+        },
+      },
+    }
+    return e
+  }
+
+  const makers: Record<AmbientKind, () => Ev | null> = { tourist: mkTourist, velib: mkVelib, pigeon: mkPigeon, van: mkVan, race: mkRace, busker: mkBusker, vendor: mkVendor, chance: mkChance,
+    dog: mkDog, highfive: mkHighfive, baguette: mkBaguette, manif: mkManif }
 
   function end(): void {
     if (!ev) return

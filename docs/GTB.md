@@ -197,7 +197,7 @@ the HUD shows **Next: <chapter> — giver (place)**; timer/counter lines and a G
   cell.
 - **Achievements** (38, `achievements.ts`; the skill mechanics count in flags `n_gigs`, `max_combo`, `n_blend`, `n_food`, `n_chance`, `n_startle`): thefts, busts, story milestones, croissants, Gérard's loan, cheating,
   ÉPUISÉ, distance (marathon, 100 km), bell rings, money, failures, garage.
-- **Phone**: Contacts (call or text the NPCs), Textos (inbox, with replies), Codes (cheats), Stats (completion,
+- **Phone**: Contacts (call or text the NPCs), Textos (inbox, with replies), Codes (cheats), Missions (incl. "Ask around for a street gig": an offer close by, GPS set), Stats (completion,
   money, respect, stats).
 - **Completion** shown capped at 99%: 60% story, 25% side missions (hangouts count), 15% croissants.
 - **Audio** (`audio.ts`, `content/score.ts`): all procedural WebAudio, no files: jingles, phone, bell/horn, sirens,

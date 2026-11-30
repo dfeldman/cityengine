@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { DialogueLine, GtbUi, GtbWorld, Markers, XZ } from '../src/gtb/api.ts'
-import { AMBIENT, compass, createAmbient } from '../src/gtb/core/ambient.ts'
+import { AMBIENT, TRAVEL_KINDS, compass, createAmbient } from '../src/gtb/core/ambient.ts'
 import { defaultState } from '../src/gtb/core/state.ts'
 
 function fx(seed = 0.3, extra: Record<string, unknown> = {}) {
@@ -92,5 +92,42 @@ describe('GTB ambient', () => {
     expect(f.lines.filter(l => l.mode === 'ride' && l.who.name === 'Passer-by').length).toBe(1)
     f.run(40)
     expect(f.lines.filter(l => l.who.name === 'Passer-by').length).toBeGreaterThanOrEqual(2)
+  })
+  it('dog: outrun pays, too slow loses the sandwich; travel-safe', () => {
+    expect(TRAVEL_KINDS).toContain('dog')
+    const a = fx(); a.amb.start('dog'); a.w.speed = 8; a.run(AMBIENT.dog.seconds + 1)
+    expect(a.rewards).toEqual([AMBIENT.dog.money]); expect(a.amb.current()).toBeNull()
+    const b = fx(); b.amb.start('dog'); b.w.speed = 1; b.run(4)
+    expect(b.rewards).toEqual([-AMBIENT.dog.fine]); expect(b.amb.current()).toBeNull()
+  })
+  it('highfive: moderate pass pays, too fast does not, a miss does not', () => {
+    expect(TRAVEL_KINDS).toContain('highfive')
+    const a = fx(); a.amb.start('highfive'); a.w.pos = { x: 100, z: 1 }; a.w.speed = 5; a.run(1)
+    expect(a.rewards).toEqual([AMBIENT.highfive.money]); expect(a.amb.current()).toBeNull()
+    const b = fx(); b.amb.start('highfive'); b.w.pos = { x: 100, z: 1 }; b.w.speed = 12; b.run(1)
+    expect(b.rewards).toEqual([]); expect(b.amb.current()).toBeNull(); expect(b.toasts.join()).toMatch(/arm off/)
+    const c = fx(); c.amb.start('highfive'); c.w.pos = { x: 100, z: 20 }; c.w.speed = 5; c.run(1)
+    c.w.pos = { x: 100, z: 60 }; c.run(1)
+    expect(c.rewards).toEqual([]); expect(c.amb.current()).toBeNull()
+  })
+  it('baguette: caught gives a snack and a little cash; expiry gives nothing', () => {
+    expect(TRAVEL_KINDS).toContain('baguette')
+    const eaten: number[] = []
+    const a = fx(0.3, { eat: (x: number) => { eaten.push(x) } }); a.amb.start('baguette'); a.w.pos = { x: 100, z: 1 }; a.run(1)
+    expect(a.rewards).toEqual([AMBIENT.baguette.money]); expect(eaten).toEqual([AMBIENT.baguette.energy]); expect(a.amb.current()).toBeNull()
+    const b = fx(); b.amb.start('baguette'); b.run(AMBIENT.baguette.limitS + 2)
+    expect(b.rewards).toEqual([]); expect(b.amb.current()).toBeNull()
+  })
+  it('manif: free roam only; chanting pays respect, a detour or timeout pays nothing', async () => {
+    expect(TRAVEL_KINDS).not.toContain('manif')
+    const f = fx(); f.amb.start('manif'); expect(f.amb.current()).toBe('manif'); expect(f.amb.action()).toBeNull()
+    f.w.pos = { x: 100, z: 3 }; f.w.speed = 1
+    const act = f.amb.action(); expect(act?.text).toMatch(/chant/)
+    f.setAnswer(0); await act!.run()
+    expect(f.rewards).toEqual([0]); expect(f.amb.current()).toBeNull()
+    const g = fx(); g.amb.start('manif'); g.w.pos = { x: 100, z: 3 }; g.w.speed = 1; g.setAnswer(2); await g.amb.action()!.run()
+    expect(g.rewards).toEqual([]); expect(g.amb.current()).toBeNull()
+    const h = fx(); h.amb.start('manif'); h.w.pos = { x: 100 + AMBIENT.leaveM + 50, z: 0 }; h.run(1)
+    expect(h.rewards).toEqual([]); expect(h.amb.current()).toBeNull()
   })
 })
