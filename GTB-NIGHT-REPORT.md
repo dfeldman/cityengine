@@ -31,6 +31,7 @@ Everything is on branch **`gtb`** in `.claude/worktrees/gtb`. Nothing is merged 
 | Stuck behind a car | Once you've been stopped behind a standing car for 3 s: **one ↓ backs up** (it stops by itself after 2.5 m), ↑ gives your power back, and **←/→ edge round** 2.5× faster. A hint says so. Verified with `tools/unstick-probe.mjs`. |
 
 ## Also fixed
+- **Story 1's opening ride** has a scripted pigeon ambush at 70 s, a food stand at 140 s and a lost tourist at 225 s. Four first-ride tips (effort, phone, map, getting off and unstuck) show once per save.
 - **Stuck behind slow cyclists:** a crowd cyclist ahead held you at its speed, with no way past. The first contact sheet showed four minutes at 5–9 km/h in a narrow bike lane. Now, after 2.5 s behind the same cyclist, you overtake.
 - Story 1 showed a 2:20 countdown it shouldn't have (a soft wait used the mission timer). That also stopped street events during the ride.
 - Food stands use real market stalls, with bread or produce to match what they sell. Gigs show a HUD line (time left and distance).
@@ -46,7 +47,6 @@ Everything is on branch **`gtb`** in `.claude/worktrees/gtb`. Nothing is merged 
 ## Not done or not verified
 - **The ride bot**: story 2 passes. Story 3 fails because the bot's cruise control brakes hard enough to bruise the cheese, a limit of the bot. Story 1 and the long side missions hit the bot's step limit before finishing; that's long rides at headless speed, not crashes.
 - The new side missions start, run and set their heat in the browser, but none was played to a pass (their rules need a real rider).
-- Left alone: the gig toast shows the base pay, not the Coursier +25%; a segment's gap readout can jump on a route that doubles back.
 - **Base-game changes**, not GTB-only: overtaking slow crowd cyclists, getting unstuck behind cars, marker heights near the rider (`groundY`), and an optional trade for market stalls.
 - Nothing has been checked on a phone or touch screen. Touch players reverse with the effort slider ("back").
 - The separate shop-windows session left its work on branch `shop-interiors` (77f6fc9a), not merged.
