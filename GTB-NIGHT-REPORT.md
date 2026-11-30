@@ -2,7 +2,7 @@
 
 Everything is on branch **`gtb`** in `.claude/worktrees/gtb`. Nothing is merged to master and nothing is pushed.
 
-**Tests:** `npx vitest run --dir tests gtb- unstick navigate` → 114 pass. `node tools/mode-smoke.mjs all` passes delivery, tour and GTB.
+**Tests:** `npx vitest run --dir tests gtb- unstick navigate` → 123 pass. `node tools/mode-smoke.mjs all` passes delivery, tour and GTB.
 
 **Typecheck:** no errors in `src/gtb`, `src/game.ts`, `src/controls.ts`, `src/sim` or `src/render`. The project-wide errors left are older and not from tonight:
 - `@dandyhorse/gamekit` isn't installed in this worktree (`src/main.ts`, `src/platform.ts`).
@@ -38,13 +38,11 @@ Everything is on branch **`gtb`** in `.claude/worktrees/gtb`. Nothing is merged 
 - **Stuck behind slow cyclists:** a crowd cyclist ahead held you at its speed, with no way past. The first contact sheet showed four minutes at 5–9 km/h in a narrow bike lane. Now, after 2.5 s behind the same cyclist, you overtake.
 - Story 1 showed a 2:20 countdown it shouldn't have (a soft wait used the mission timer). That also stopped street events during the ride.
 - Food stands use real market stalls, with bread or produce to match what they sell. Gigs show a HUD line (time left and distance).
-- **5 new side missions** (`side4.ts`), with `MissionDef.open` so segments and street events keep running in them.
 - The bot steals at speed properly now, and the probes no longer steal by accident.
 - The HUD clutter: three toasts at most, the objective on one line, a compact layout for small windows.
 - Phone-line detection: phone lines no longer stand the caller in the shot.
 - A flaky wanted test and an ambient timing test are now deterministic.
 - Fragile cargo is no longer bruised by stopping to talk.
-- The ride bot now stops properly when it steals at speed.
 - Gigs and segments share one GPS pin with missions and the free waypoint.
 
 **Leak check** (`tools/.census.mjs`, 10 minutes of riding, GTB on and off): the base game levels off after it streams in. GTB levels off at about 170 more materials (871 against 702), with meshes creeping up about 28 every 2.5 minutes, so no leak to worry about.
