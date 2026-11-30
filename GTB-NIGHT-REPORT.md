@@ -27,7 +27,7 @@ Everything is on branch **`gtb`** in `.claude/worktrees/gtb`. Nothing is merged 
 | Mechanics as fun as crashes or bikejacking | **Style combo**: near misses, close shaves, slipstreaming and speed, up to ×8, paid in € and respect. **Segments**: 10 Strava-style timed stretches with a ghost "local legend" to chase and a live gap on the HUD. **Blend in**: stop among pedestrians to lose a star. **Bell vs Brigade**: ring at an officer alongside and he stops to inspect your bell. **Street cred**: five ranks, each with a perk. |
 | ÉPUISÉ too easy, especially by accident | The first empty bar is a **bonk**: power is capped and you get a warning. Only running dry again within 2 minutes is ÉPUISÉ. The fine is €60 instead of €100. |
 | The avatar render issue | It was Zoé's colours painted onto the base game's random body. Now JM and Zoé each **wear their own body**: build, hair and clothes (`Rider.wear`). |
-| JM and the Brigade visible | All GTB markers were in rendering group 0, so the street **painted over them**. They're now in the city's group. The two nearest officers **pull up alongside**. JM is a person in Zoé's scenes. |
+| JM and the Brigade visible | All GTB markers, plus the roadblocks, drone and tandem officers at high heat, were in rendering group 0, so the street **painted over them**. They're now in the city's group. The two nearest officers **pull up alongside**. JM is a person in Zoé's scenes. |
 | Stuck behind a car | Once you've been stopped behind a standing car for 3 s: **one ↓ backs up** (it stops by itself after 2.5 m), ↑ gives your power back, and **←/→ edge round** 2.5× faster. A hint says so. Verified with `tools/unstick-probe.mjs`. |
 
 ## Also fixed
