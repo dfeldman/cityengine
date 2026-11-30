@@ -21,7 +21,7 @@ Everything is on branch **`gtb`** in `.claude/worktrees/gtb`. Nothing is merged 
 
 | Ask | What changed |
 |---|---|
-| Too little happens in the first 5 minutes | **Pacing director** (`core/pacing.ts`). After about 30 s of quiet it rings a phone call or starts a street event, during missions too. Story 1 went from 3.2 to 6.8 beats a minute, and its longest silence fell from 163 s+ to 32 s. Free roam runs at about 6.4 a minute, longest silence 38 s. GTB's engine costs 0.29 ms a frame on average (worst 4.8 ms; `__gtb.perf()`). `node tools/gtb-beats.mjs` measures it. |
+| Too little happens in the first 5 minutes | **Pacing director** (`core/pacing.ts`). After about 30 s of quiet it rings a phone call or starts a street event, during missions too. Story 1 went from 3.2 to 6.8 beats a minute, and its longest silence fell from 163 s+ to 32 s. Free roam runs at about 6.4 a minute, longest silence 38 s. As Zoé it's 5.2 a minute, longest 39 s; an ignored street race used to block everything for up to 3 minutes and now ends after 20 s. GTB's engine costs 0.29 ms a frame on average (worst 4.8 ms; `__gtb.perf()`). `node tools/gtb-beats.mjs` measures it. |
 | Phone calls and side quests | **90 phone calls** (`content/calls.ts`): wrong numbers, spam, radio quizzes, the cast by story progress, job offers that set the GPS, and calls for Zoé when you play her. **Street gigs** (`core/gigs.ts`): 30–120 s jobs every 75–140 s of free roam (parcel, pickpocket chase, lost dog, photo, slipstream, sprint). **5 new side missions** (`content/side4.ts`) built on the new mechanics. |
 | Opportunities to steal | **Steal chances**: a faster bike, unlocked outside a café. Take it within 25 s and nobody saw, so no heat. |
 | Buying food or items | **Food stands** (`content/food.ts`): a real market stall at the kerb, 6 vendors. Food refills energy and some gives a boost. **Gérard's tune-ups** in his garage: tyres, chain, gears and wheels, up to 15% faster on any bike. |
@@ -32,6 +32,7 @@ Everything is on branch **`gtb`** in `.claude/worktrees/gtb`. Nothing is merged 
 | Stuck behind a car | Once you've been stopped behind a standing car for 3 s: **one ↓ backs up** (it stops by itself after 2.5 m), ↑ gives your power back, and **←/→ edge round** 2.5× faster. A hint says so. Verified with `tools/unstick-probe.mjs`. |
 
 ## Also fixed
+- **Tailing missions** (story 7's courier) now show the distance band to keep on the HUD, "42 m (keep 15–120 m)". Before, it was only "42 m", so you couldn't know you'd be spotted under 15 m. The bot still gets spotted in story 7.
 - A third of street races, once JM knows Zoé, are against Zoé herself, on her own avatar and with her own lines.
 - **4 new street events**: a dog chase, a high five, a dropped baguette and a manif. That makes 12 kinds, and all 12 start in the real game with no errors (`tools/.ambient-kinds.mjs`). The phone's Missions list has a new entry, "Ask around for a street gig".
 - **Story 1's opening ride** has a scripted pigeon ambush at 70 s, a food stand at 140 s and a lost tourist at 225 s. Four first-ride tips (effort, phone, map, getting off and unstuck) show once per save.
