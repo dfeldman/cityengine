@@ -61,7 +61,7 @@ Everything is on branch **`gtb`** in `.claude/worktrees/gtb`. Nothing is merged 
 
 ## Not done or not verified
 - **The ride bot**: story 2 passes. Story 3 still bruises the cheese. With the bot easing its speed it lasted 260 s instead of 54 s; the rest is braking at corners, which a real player has to manage too. The long side missions hit the bot's step limit before finishing; that's long rides at headless speed, not crashes.
-- The new side missions start, run and set their heat in the browser, but none was played to a pass (their rules need a real rider).
+- The new side missions start, run and set their heat in the browser. Le Critique passed with the ride bot (104 s); the other four need a real rider.
 - **Base-game changes**, not GTB-only: overtaking slow crowd cyclists, getting unstuck behind cars, marker heights near the rider (`groundY`), and an optional trade for market stalls.
 - Nothing has been checked on a phone or touch screen. Touch players reverse with the effort slider ("back").
 - The separate shop-windows session left its work on branch `shop-interiors` (77f6fc9a), not merged.
