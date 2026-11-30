@@ -7,7 +7,7 @@ p.on('pageerror', (e) => console.log('PAGEERR', e.message.slice(0, 200)))
 await p.goto(`http://localhost:5210/?city=paris-centre&mode=couch&gtb=1&gtbreset=1&gtbdone=story1,story2`)
 await p.waitForFunction('window.gameReady === true && window.riderReady === true && !!window.__gtb', null, { timeout: 300000 })
 await p.waitForTimeout(3000)
-await p.evaluate((m) => window.__gtb.start(m), mission)
+await p.evaluate((m) => { void window.__gtb.start(m) }, mission)
 for (let i = 0; i < 12; i++) { await p.keyboard.press('Enter'); await p.waitForTimeout(700) }
 await p.evaluate((w) => { window.__gtb.mate(w); window.__gtbWorld.cruise(5) }, who)
 await p.waitForTimeout(15000)
