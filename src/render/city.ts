@@ -124,6 +124,8 @@ let BUILD_MS = 7
 export function setBuildBudget(ms: number): void { BUILD_MS = Math.max(0.5, ms) }
 /** a tile build is spread across frames (CityRenderer.stepJob); the layers and the mid ring still get this much of a frame it ran in */
 const LAYER_RESERVE_MS = 2
+/** the ground occluder's own slice of a frame (its chunks rebuilt as fine ground lands), before the tile jobs' */
+const OCCLUDER_MS = 3
 /** …and a tile within this many of the rider's is built at up to JOB_NEAR_MS a frame, the rider's own (missing only when the builds
  *  fall behind) at up to JOB_OWN_MS: ground missing under the wheels is worse than a hitch, but not than a freeze of seconds */
 const JOB_NEAR_RING = 1, JOB_NEAR_MS = 20, JOB_OWN_MS = 60
@@ -3442,7 +3444,10 @@ export class City {
     }
     const first = this.tiles.size === 0
     const t0 = performance.now()
-    this.occluder?.update(first ? Infinity : 3)
+    this.occluder?.update(first ? Infinity : OCCLUDER_MS)
+    // (the tile jobs' budget counts from here: measured from t0 the occluder's slice came out of it, and a tile two rings out was left
+    //  ~1 ms a frame — 30 s and more a tile, the view taking minutes to fill; perf audit, 2026-11-30)
+    const tj = performance.now()
     const spent = (): boolean => !first && performance.now() - t0 > BUILD_MS
     const todo: string[] = []
     for (let dz = -VIEW; dz <= VIEW; dz++) {
@@ -3467,8 +3472,8 @@ export class City {
       if (ready.length && (!job || (dist(ready[0]) < dist(job.k) && this.jobs.length < MAX_JOBS))) job = this.startJob(ready.shift()!)
       if (!job) break
       const lim = limit(job.k)
-      if (performance.now() - t0 > lim) break
-      this.stepJob(job, lim === Infinity, () => performance.now() - t0 > lim)
+      if (performance.now() - tj > lim) break
+      this.stepJob(job, lim === Infinity, () => performance.now() - tj > lim)
     }
     waiting += this.jobs.length + ready.length
     // (a tile still in hand has had the frame; the layers and the mid ring get LAYER_RESERVE_MS of their own)
