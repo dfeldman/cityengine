@@ -22,6 +22,7 @@ import { createSegments } from './segments.ts'
 import { createHide } from './hide.ts'
 import { STARTLED } from './wanted.ts'
 import { perks, rankIndex, RANKS } from './rank.ts'
+import { UPGRADES, upgradeMul } from '../content/upgrades.ts'
 import { TRAVEL_KINDS, type AmbientKind, type AmbientMode } from './ambient.ts'
 import type { PhoneCall } from '../content/calls.ts'
 import type { SpeakerLook } from '../api.ts'
@@ -377,7 +378,8 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
   /** who the player rides as; zoeBike: a bike Zoé stole this chapter (null = her fixie) — never state.bike */
   let lead: 'jm' | 'zoe' = 'jm'
   let zoeBike: BikeDef | null = null
-  const baseSpeed = (): number => lead === 'zoe' ? (zoeBike?.speed ?? ZOE_BIKE.speed) : bikeDef(state.bike).speed
+  // JM's tune-ups from Gérard (content/upgrades.ts) go with him onto any bike
+  const baseSpeed = (): number => lead === 'zoe' ? (zoeBike?.speed ?? ZOE_BIKE.speed) : bikeDef(state.bike).speed * upgradeMul(state.items)
   const applySpeed = (): void => { world.setSpeedFactor(boosts.reduce((f, b) => f * b.factor, baseSpeed())) }
   function setLead(l: 'jm' | 'zoe'): void {
     const ex = world as GtbWorld & Partial<GtbWorldExtras>
@@ -684,10 +686,18 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
       { label: `Store the ${cur.name}`, detail: 'ride out on your old faithful', disabled: starter },
       { label: `Sell the ${cur.name}`, detail: 'no questions asked', price: cur.value, disabled: starter },
       ...state.garage.map(id => ({ label: `Take the ${bikeDef(id).name}`, detail: bikeDef(id).blurb })),
+      ...UPGRADES.map(u => ({ label: `Tune-up: ${u.name}`, detail: state.items.includes(u.id) ? 'fitted' : u.blurb, price: u.price, disabled: state.items.includes(u.id) })),
     ]
     const i = await holdMenu("Gérard's garage", items, 'Neveu! Every bike has a story. Most of them are stolen.')
     if (i === 0 && !starter) { state.garage.push(cur.id); setBike(content.starterBike); ui.toast(`🔧 ${cur.name} stored`) }
     else if (i === 1 && !starter) { addMoney(cur.value); setBike(content.starterBike); ui.toast(`💶 Sold the ${cur.name} for €${cur.value}`) }
+    else if (i >= 2 + state.garage.length) {
+      const u = UPGRADES[i - 2 - state.garage.length]
+      if (!u || state.items.includes(u.id)) return
+      if (state.money < u.price) { ui.toast(`🔧 €${u.price}. Gérard does not do credit. (He does. Not this.)`); return }
+      addMoney(-u.price); state.items.push(u.id); applySpeed()
+      ui.toast(`🔧 ${u.name} fitted. Every bike you ride is a little quicker now.`, 5000)
+    }
     else if (i >= 2) {
       const id = state.garage.splice(i - 2, 1)[0]
       if (!starter) state.garage.push(cur.id)

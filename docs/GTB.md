@@ -179,6 +179,8 @@ the HUD shows **Next: <chapter> — giver (place)**; timer/counter lines and a G
   - **Segments** (`core/segments.ts`, `content/segments.ts`): 10 Strava-style timed stretches; ride through a start
     gate heading for the finish; par ("local legend") and your best (saved in flags); KOM crown; ⏱ map blips.
   - **Bell vs Brigade**: ring a bell (K) at an officer within 6 m and he wobbles to a stop for 3.5 s (a horn: 1.6× both).
+  - **Tune-ups** (`content/upgrades.ts`): Gérard's garage sells tyres, chain, gears, wheels (€120–950, +2…5% each, ×1.15
+    in all), fitted to JM whatever he rides.
   - **Street cred** (`core/rank.ts`): respect climbs Touriste → Coursier (20: gigs +25%) → Habitué (50: food −30%) →
     Figure du Quartier (100: combos +25%) → Légende de Paris (200: the bell stuns ×2); RANK UP toast; title on the HUD.
   - **Blend in** (`core/hide.ts`): wanted, stopped among 4+ pedestrians, no officer within 40 m: 6 s = a star off.

@@ -799,4 +799,12 @@ export const PHONE_CALLS: PhoneCall[] = [
       ['jm', 'gérard sent you, didn\'t he.'],
     ],
   },
+  {
+    id: 'gerard-tuneups', from: 'gerard', after: ['story2'], when: 'free',
+    lines: [
+      ['them', "Neveu! Your bike sounds sad. I hear it from the shop. I have tyres, a chain, gears — all very legal, all very cheap!"],
+      ['jm', 'How cheap?'],
+      ['them', 'For family? Full price. Out of respect. Come to the garage, ask for the tune-ups. They go with you on any bike!'],
+    ],
+  },
 ]
