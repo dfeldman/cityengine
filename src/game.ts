@@ -166,6 +166,8 @@ import { EDGE_SPEED, EDGE_SPEED_BLOCKED, Navigator, pointAlong } from './sim/nav
 const BLOCKED_GAP_M = 2.5, BLOCKED_HINT_S = 3
 /** stalled this long before it counts as blocked (a red-light queue clears sooner; ↓ there must still just ease off), s; a one-press reverse ends after backing this far, m */
 const BLOCKED_SETTLE_S = 3, REVERSE_MAX_M = 2.5
+/** held behind the same crowd cyclist this long, the rider overtakes (it stops counting for CYCLIST_PASSED_S), s */
+const CYCLIST_PASS_S = 2.5, CYCLIST_PASSED_S = 12
 import type { CityQueries, GameMode as PlayedGame, ModeHost } from './game/mode.ts' // GAME MODES (docs/GAME-MODES.md)
 import { makeMode, NO_MODE, pickGame } from './game/games.ts'
 import { TestKit } from './game/testkit.ts'
@@ -1330,24 +1332,36 @@ export async function game(canvas: HTMLCanvasElement, opts: {
    * walkers"). Catching one up is no crash — that was a crash every 50 s, so they were left out altogether — the rider is
    * held behind one in their strip, at its pace, until they steer or weave past; and a step into one is undone (below).
    */
+  /**
+   * OVERTAKING A SLOW CYCLIST: a crowd cyclist ahead held the rider at its speed with no way past — a narrow bike lane
+   * behind a 2 m/s commuter was minutes of crawling (2026-11-29, GTB's opening ride). Held by the same one for
+   * CYCLIST_PASS_S, the rider rides past it: it no longer counts (ahead or as a box to bump) until it is well behind or a
+   * while has gone by.
+   */
+  const passedBikes = new Map<object, number>()
+  let bikeHolder: object | null = null, bikeHeldSince = 0
   const cyclistAhead = (r: RiderNow, shift: number): { gap: number; speed: number } | null => {
     const fx = Math.sin(r.heading), fz = Math.cos(r.heading)
     const rx = Math.cos(r.heading), rz = -Math.sin(r.heading)
-    let best: { gap: number; speed: number } | null = null
+    let best: { gap: number; speed: number } | null = null, holder: object | null = null
+    const now = performance.now() / 1000
+    for (const [w, t] of passedBikes) if (now - t > CYCLIST_PASSED_S) passedBikes.delete(w)
     for (const w of crowd.all) {
-      if (w.kind !== 'cycle') continue
+      if (w.kind !== 'cycle' || passedBikes.has(w)) continue
       const dx = w.at.x - r.at.x, dz = w.at.z - r.at.z
       const along = dx * fx + dz * fz
       if (along <= 0 || along > 25 || Math.abs(dx * rx + dz * rz - shift) > 0.9) continue
       if (w.y !== undefined && r.y !== undefined && Math.abs(w.y - r.y) > 3.5) continue
       const gap = Math.max(0, along - 1.9)
-      if (!best || gap < best.gap) best = { gap, speed: Math.max(0, w.speed * Math.cos(w.heading - r.heading)) }
+      if (!best || gap < best.gap) { best = { gap, speed: Math.max(0, w.speed * Math.cos(w.heading - r.heading)) }; holder = w }
     }
+    if (holder !== bikeHolder) { bikeHolder = holder; bikeHeldSince = now }
+    else if (holder && now - bikeHeldSince > CYCLIST_PASS_S) { passedBikes.set(holder, now); bikeHolder = null; return null }
     return best
   }
   const cyclistInside = (box: ReturnType<typeof boxOf>, was: ReturnType<typeof boxOf>): boolean => {
     for (const w of crowd.all) {
-      if (w.kind !== 'cycle' || Math.abs(w.at.x - box.x) > 4 || Math.abs(w.at.z - box.z) > 4) continue
+      if (w.kind !== 'cycle' || passedBikes.has(w) || Math.abs(w.at.x - box.x) > 4 || Math.abs(w.at.z - box.z) > 4) continue
       const b = boxOf(w.at.x, w.at.z, w.heading, SIZE.bike)
       if (overlap(box, b) && !overlap(was, b)) return true
     }

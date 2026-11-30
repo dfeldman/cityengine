@@ -180,9 +180,12 @@ async function withChatter<T>(ctx: MissionCtx, lines: Chat[], step: () => Promis
   try { return await step() } finally { c.stop() }
 }
 
-/** a soft step: a waitFor whose timeout is not a failure */
+/** a soft step: wait for pred, or give up quietly after `seconds` (true if pred came true) */
 async function maybe(ctx: MissionCtx, pred: () => boolean, seconds: number): Promise<boolean> {
-  try { await ctx.waitFor(pred, { timeLimit: seconds }); return true } catch { return false }
+  // (no timeLimit: that draws the mission's countdown on the HUD and marks the step as timed — a soft wait is neither)
+  const t0 = ctx.world.time()
+  await ctx.waitFor(() => pred() || ctx.world.time() - t0 >= seconds)
+  return pred()
 }
 
 const flag = (ctx: MissionCtx, k: string) => ctx.state.flags[k]
