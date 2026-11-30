@@ -192,7 +192,7 @@ the HUD shows **Next: <chapter> — giver (place)**; timer/counter lines and a G
 - **Body** (`body.ts`): couch-mode energy running dry is a **bonk** (power capped, a warning); dry again within 2 min = **ÉPUISÉ** (wake at a hospital, fined, mission fails, energy
   refilled; softened in the tutorial). **Stunt bonus** for big drops at speed (the game has no jumps), once per
   cell.
-- **Achievements** (29, `achievements.ts`): thefts, busts, story milestones, croissants, Gérard's loan, cheating,
+- **Achievements** (38, `achievements.ts`; the skill mechanics count in flags `n_gigs`, `max_combo`, `n_blend`, `n_food`, `n_chance`, `n_startle`): thefts, busts, story milestones, croissants, Gérard's loan, cheating,
   ÉPUISÉ, distance (marathon, 100 km), bell rings, money, failures, garage.
 - **Phone**: Contacts (call or text the NPCs), Textos (inbox, with replies), Codes (cheats), Stats (completion,
   money, respect, stats).

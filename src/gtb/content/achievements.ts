@@ -6,8 +6,20 @@ export interface Achievement { id: string; name: string; blurb: string; test(s: 
 const done = (s: GtbState, id: string): boolean => s.done.includes(id)
 const flag = (s: GtbState, k: string): boolean => !!s.flags[k]
 const owns = (s: GtbState, bike: string): boolean => s.bike === bike || s.garage.includes(bike)
+const n = (s: GtbState, k: string): number => Number(s.flags[k] ?? 0)
+const koms = (s: GtbState): number => Object.keys(s.flags).filter(k => k.startsWith('seg_kom_') && s.flags[k]).length
 
 export const ACHIEVEMENTS: Achievement[] = [
+  // the skill mechanics (core/gigs.ts, style.ts, segments.ts, hide.ts, ambient.ts food and chances, the bell)
+  { id: 'gig1', name: 'Gig Economy', blurb: 'Finish a street gig. Benefits not included.', test: s => n(s, 'n_gigs') >= 1 },
+  { id: 'gig10', name: 'Zero-Hours Hero', blurb: 'Finish 10 street gigs.', test: s => n(s, 'n_gigs') >= 10 },
+  { id: 'combo8', name: 'Burnout Parisien', blurb: 'Bank a ×8 style combo.', test: s => n(s, 'max_combo') >= 8 },
+  { id: 'kom1', name: 'Local Legend', blurb: 'Take a segment crown.', test: s => koms(s) >= 1 },
+  { id: 'kom5', name: 'King of the Mountains (and the Flat Bits)', blurb: 'Hold 5 segment crowns.', test: s => koms(s) >= 5 },
+  { id: 'blend', name: 'Just Another Tourist', blurb: 'Lose a star by blending into a crowd.', test: s => n(s, 'n_blend') >= 1 },
+  { id: 'gourmet', name: 'Fuelled by Butter', blurb: 'Eat 10 things from street stands.', test: s => n(s, 'n_food') >= 10 },
+  { id: 'chance', name: 'Opportunity Knocks (Then Goes for an Espresso)', blurb: 'Take an unlocked bike before its owner is back.', test: s => n(s, 'n_chance') >= 1 },
+  { id: 'startle', name: 'Ding Dong, the Cop Is Stunned', blurb: 'Stop 10 officers with your bell.', test: s => n(s, 'n_startle') >= 10 },
   { id: 'gtb', name: 'Grand Theft Bicycle', blurb: 'Steal your first bike.', test: s => s.stats.bikesStolen >= 1 },
   { id: 'serial', name: 'Serial Pédaleur', blurb: 'Steal 10 bikes.', test: s => s.stats.bikesStolen >= 10 },
   { id: 'ring', name: 'Organised Crime Ring (of Bells)', blurb: 'Steal 30 bikes.', test: s => s.stats.bikesStolen >= 30 },

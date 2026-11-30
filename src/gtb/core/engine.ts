@@ -279,7 +279,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
   const ambient = createAmbient(world, ui, markers, state, {
     reward, boost: (f, s) => boost(f, s), rand, money: () => state.money, priceMul: () => perks(state.respect).foodPrice,
     energy: () => (world as GtbWorld & Partial<GtbWorldExtras>).energy?.() ?? null,
-    eat: (f) => (world as GtbWorld & Partial<GtbWorldExtras>).addEnergy?.(f),
+    eat: (f) => { bump('n_food'); (world as GtbWorld & Partial<GtbWorldExtras>).addEnergy?.(f) },
     chanceBike: (p) => {
       // something worth the risk: faster than the ride now, not a mission prop
       const cur = bikeDef(lead === 'zoe' ? (zoeBike?.id ?? ZOE_BIKE.id) : state.bike).speed
@@ -319,14 +319,16 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
       return typeof v === 'function' ? (v as (...a: unknown[]) => unknown).bind(t) : v
     },
   })
-  const gigs = createGigs(wpProxy('gig'), ui, markers, { reward: (m, r) => reward(Math.round(m * perks(state.respect).gigPay), r), rand })
+  /** counters for the new mechanics' achievements (content/achievements.ts), in the save's flags */
+  const bump = (k: string, n = 1): void => { state.flags[k] = Number(state.flags[k] ?? 0) + n }
+  const gigs = createGigs(wpProxy('gig'), ui, markers, { reward: (m, r) => { bump('n_gigs'); reward(Math.round(m * perks(state.respect).gigPay), r) }, rand })
   let gigClock = 0, gigNext = GIG_EVERY_MIN_S
-  const style = createStyle(world, ui, { reward: (m, r, q) => reward(Math.round(m * perks(state.respect).stylePay), r, q) })
+  const style = createStyle(world, ui, { reward: (m, r, q) => { state.flags.max_combo = Math.max(Number(state.flags.max_combo ?? 0), style.multiplier); reward(Math.round(m * perks(state.respect).stylePay), r, q) } })
   // Strava-style timed segments (core/segments.ts, content/segments.ts): free roam's street races against the clock
   const segments = createSegments(wpProxy('segment'), ui, markers, state, { reward })
   // blend into a crowd to lose the Brigade (core/hide.ts)
   const hide = createHide(world, ui, {
-    get stars() { return wanted.stars }, set: (n) => wanted.set(n),
+    get stars() { return wanted.stars }, set: (n) => { if (n < wanted.stars) bump('n_blend'); wanted.set(n) },
     cops: () => (wanted as { cops?(): { at: XZ }[] }).cops?.() ?? [],
   }, rand)
 
@@ -425,6 +427,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
       if (lead === 'zoe') { zoeBike = p.bike; world.setBikeColour(p.bike.frame, p.bike.accent); applySpeed() }
       else setBike(p.bike.id)
       if (p.target) stolen.add(p.id)
+      if (hush) bump('n_chance')
       if (p.bike.heat > 0 && !hush) wanted.add(p.bike.heat)
       chances.delete(p.id)
       state.stats.bikesStolen++
@@ -1247,7 +1250,8 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
         if (horn) audio.horn?.(); else audio.bell?.()
         state.stats.bellsRung++
         // the Brigade's weakness (Lenteur's bell obsession): an officer alongside startles and stops
-        if (state.stars > 0 && (wanted as { startle?(h: boolean, k?: number): number }).startle?.(horn, perks(state.respect).bellStun)) ui.toast(pick(STARTLED)!, 3500)
+        const stunned = state.stars > 0 ? (wanted as { startle?(h: boolean, k?: number): number }).startle?.(horn, perks(state.respect).bellStun) ?? 0 : 0
+        if (stunned) { bump('n_startle', stunned); ui.toast(pick(STARTLED)!, 3500) }
         return true
       }
       case 'Comma': cycleRadio(-1); return true

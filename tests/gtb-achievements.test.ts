@@ -4,10 +4,10 @@ import { newsLines } from '../src/gtb/content/news.ts'
 import { defaultState } from '../src/gtb/core/state.ts'
 
 describe('GTB achievements & news', () => {
-  it('unique ids, 25-30 entries', () => {
+  it('unique ids, 25-40 entries', () => {
     expect(new Set(ACHIEVEMENTS.map(a => a.id)).size).toBe(ACHIEVEMENTS.length)
     expect(ACHIEVEMENTS.length).toBeGreaterThanOrEqual(25)
-    expect(ACHIEVEMENTS.length).toBeLessThanOrEqual(30)
+    expect(ACHIEVEMENTS.length).toBeLessThanOrEqual(40)
   })
   it('awards once and records a flag', () => {
     const s = defaultState('t')
