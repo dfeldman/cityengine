@@ -19,6 +19,7 @@ import { createPacing } from './pacing.ts'
 import { createGigs } from './gigs.ts'
 import { createStyle } from './style.ts'
 import { createSegments } from './segments.ts'
+import { createHide } from './hide.ts'
 import type { AmbientMode } from './ambient.ts'
 import type { PhoneCall } from '../content/calls.ts'
 import type { SpeakerLook } from '../api.ts'
@@ -292,6 +293,13 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
   const style = createStyle(world, ui, { reward })
   // Strava-style timed segments (core/segments.ts, content/segments.ts): free roam's street races against the clock
   const segments = createSegments(world, ui, markers, state, { reward })
+  // blend into a crowd to lose the Brigade (core/hide.ts)
+  const hide = createHide(world, ui, {
+    get stars() { return wanted.stars }, set: (n) => wanted.set(n),
+    cops: () => (wanted as { cops?(): { at: XZ }[] }).cops?.() ?? [],
+  }, rand)
+
+  const hideHud = (): string | null => { const p = hide.progress(); return p === null ? null : `🫥 blending in ${'▮'.repeat(Math.round(p * 8))}${'▯'.repeat(8 - Math.round(p * 8))}` }
 
   // ---------------------------------------------------------------- pacing: every line and toast is a beat
   const beats: { t: number; k: string; text: string }[] = []
@@ -1092,6 +1100,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
       ambient.tick(dt, gigs.engaged ? 'busy' : am)
       style.tick(dt, am)
       segments.tick(dt, gigs.engaged ? 'busy' : am)
+      if (!dialogue.holding()) hide.tick(dt)
     }
     pacing.tick()
 
@@ -1138,7 +1147,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
     tickScore()
     ui.hud({
       money: state.money, stars: state.stars, respect: state.respect,
-      objective: running ? running.objective : nextObjective, police: copReadout(), timer: running?.timer ?? null, counter: running?.counter ?? segments.hud() ?? style.hud(),
+      objective: running ? running.objective : nextObjective, police: copReadout(), timer: running?.timer ?? null, counter: running?.counter ?? hideHud() ?? segments.hud() ?? style.hud(),
       completion: completionNow, radio: radioText, lead,
     } as Parameters<GtbUi['hud']>[0])
   }
