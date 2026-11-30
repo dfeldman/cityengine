@@ -1,5 +1,5 @@
 // GTB pacing probe: how often does something happen? Needs the :5210 dev server.
-//   node tools/gtb-beats.mjs [--mission=story1] [--secs=300] [--speed=6] [--done=…] [--quiet=30]
+//   node tools/gtb-beats.mjs [--mission=story1] [--secs=300] [--speed=6] [--done=…] [--quiet=30] [--sheet=prefix --every=30]
 // New game, starts the mission (none: free roam), cruises at --speed m/s while the GPS steers, answers dialogue
 // (Enter, Digit1), presses L at pills. Prints every beat (__gtb.beats(): lines and toasts, game clock), then the gaps
 // longer than --quiet seconds and the beats per minute.
@@ -16,6 +16,7 @@ await p.waitForTimeout(3000)
 const mission = a.mission ?? 'story1'
 const t0 = await p.evaluate((m) => { if (m !== 'none' && !window.__gtb.running()) window.__gtb.start(m); window.__gtbWorld.cruise(null); return window.__gtbWorld.time() }, mission)
 let now = t0, last = '', lw = ''
+const shots = []; let nextShot = 15
 while (now - t0 < secs) {
   await p.waitForTimeout(700)
   const s = await p.evaluate(() => ({ ui: window.__gtb.ui(), act: window.__gtb.action(), t: window.__gtbWorld.time() }))
@@ -24,10 +25,12 @@ while (now - t0 < secs) {
   if (/\b1\b.*\b2\b/.test(s.ui) && /choose|\[1\]|1 ·|①/.test(s.ui)) await p.keyboard.press('Digit1')
   else if (s.ui !== last && /Enter|Space|▶|continue/i.test(s.ui)) await p.keyboard.press('Enter')
   else await p.keyboard.press('Digit1')
-  if (s.act) await p.keyboard.press('KeyL')
+  if (s.act && !/Steal/.test(s.act)) await p.keyboard.press('KeyL')   // (not a steal: heat would bust the run)
   await p.evaluate((v) => window.__gtbWorld.cruise(v), Number(a.speed ?? 6))
   last = s.ui
+  if (a.sheet && now - t0 >= nextShot) { const f = `${a.sheet}-${String(Math.round(now - t0)).padStart(3, '0')}.jpg`; await p.screenshot({ path: f, type: 'jpeg', quality: 40 }); shots.push(f); nextShot += Number(a.every ?? 30) }
 }
+if (shots.length) console.log('SHOTS', shots.join(' '))
 const beats = (await p.evaluate(() => window.__gtb.beats())).filter((x) => x.t >= t0).map((x) => ({ ...x, t: +(x.t - t0).toFixed(1) }))
 for (const x of beats) console.log(String(x.t).padStart(6), x.k.padEnd(5), x.text)
 let prev = 0; const gaps = []
