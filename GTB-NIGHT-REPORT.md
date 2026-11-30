@@ -13,7 +13,7 @@ Everything is on branch **`gtb`** in `.claude/worktrees/gtb`. Nothing is merged 
   - Stuck behind slow cyclists: you now overtake.
 - **Checks:** 131 tests pass and the smoke tests pass. Stories 1, 2, 7 and 9 and three of the five new side missions were played through to a pass in a headless browser.
 
-**Size:** 145 commits on top of 93f83db2 (the master you last updated), 70 files, about 5,100 lines added.
+**Size:** 154 commits on top of 93f83db2 (the master you last updated), 70 files, about 5,100 lines added.
 
 **Screenshots** (untracked, in the worktree root): `.gtb-brigade-alongside.jpg`, `.gtb-food-stall.jpg`, `.gtb-segment-ghost.jpg`, `.gtb-zoe-ride.jpg`, `.gtb-jm-ride.jpg`.
 
@@ -25,7 +25,7 @@ Everything is on branch **`gtb`** in `.claude/worktrees/gtb`. Nothing is merged 
 
 **Older test failures:** the building and landmark test files fail with "document is not defined". They fail the same way at 93f83db2, before tonight.
 
-**Final regression, 06:00:** all green. Typecheck clean, 131 tests, mode smoke for all three modes, all 15 street events start, the visibility probe passes, JM's prompt shows as Zoé, story 1 passes end to end with the bot (565 s), and Le Critique and Stunt Reel pass.
+**Final regression, 07:10 (after the last change):** all green. Typecheck clean, 131 tests, mode smoke for all three modes, all 15 street events start, the visibility probe passes, JM's prompt shows as Zoé, story 1 passes end to end with the bot (566 s), and Le Critique and Stunt Reel pass (06:00 run).
 
 **Played through in the browser:**
 - Story 1 (ridden by the bot, 565 s, with the pigeon, food stand, tourist, tips and calls along the way), story 2 (bot, 137 s), story 7 (bot, 868 s) and story 9 (Zoé → JM mid-mission): all passed, again at 06:20 on the final code.
