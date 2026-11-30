@@ -100,6 +100,7 @@ export function createSegments(world: GtbWorld, ui: GtbUi, markers: Markers, sta
     if (path.length < 2) return null
     const cum = [0]
     for (let i = 1; i < path.length; i++) cum.push(cum[i - 1] + dist(path[i - 1], path[i]))
+    if (cum[cum.length - 1] < 1) return null   // a degenerate route: no ghost (and no 0/0 gap)
     const h = markers.rider(s.a, SEGMENT.ghostColour, s.def.legend)
     return { h, path, cum }
   }

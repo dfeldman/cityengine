@@ -309,12 +309,19 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
    * mission runs, and whose clear only lets go of their own pin, giving back the free one.
    */
   let wpOwner: string | null = null
+  // the last pin set by anyone but a gig or segment (a mission's goTo, an open mission's own target)
+  let proxied = false, missionWp: { p: XZ; label?: string } | null = null
+  {
+    const set0 = world.setWaypoint.bind(world)
+    world.setWaypoint = (p, label) => { if (!proxied) missionWp = p ? { p, label } : null; set0(p, label) }
+  }
   let freeLabel: string | undefined
   const wpProxy = (owner: string): GtbWorld => new Proxy(world, {
     get(t, k) {
       if (k === 'setWaypoint') return (p: XZ | null, label?: string): void => {
-        if (p) { if (running && !running.def.open) return; wpOwner = owner; world.setWaypoint(p, label) }
-        else if (wpOwner === owner) { wpOwner = null; world.setWaypoint(running ? null : freeWaypoint, freeLabel) }
+        if (p) { if (running && !running.def.open) return; wpOwner = owner; proxied = true; try { world.setWaypoint(p, label) } finally { proxied = false } }
+        // let go: the open mission's own pin comes back, else the free one
+        else if (wpOwner === owner) { wpOwner = null; proxied = true; try { world.setWaypoint(running ? missionWp?.p ?? null : freeWaypoint, running ? missionWp?.label : freeLabel) } finally { proxied = false } }
       }
       const v = (t as unknown as Record<string | symbol, unknown>)[k]
       return typeof v === 'function' ? (v as (...a: unknown[]) => unknown).bind(t) : v
@@ -324,7 +331,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
   const bump = (k: string, n = 1): void => { state.flags[k] = Number(state.flags[k] ?? 0) + n }
   const gigs = createGigs(wpProxy('gig'), ui, markers, { reward: (m, r) => { bump('n_gigs'); reward(Math.round(m * perks(state.respect).gigPay), r) }, rand })
   let gigClock = 0, gigNext = GIG_EVERY_MIN_S
-  const style = createStyle(world, ui, { reward: (m, r, q) => { state.flags.max_combo = Math.max(Number(state.flags.max_combo ?? 0), style.multiplier - 1) /* the ×N shown is multiplier − 1 */; reward(Math.round(m * perks(state.respect).stylePay), r, q) } })
+  const style = createStyle(world, ui, { reward: (m, r, q) => { state.flags.max_combo = Math.max(Number(state.flags.max_combo ?? 0), style.multiplier - 1) /* the ×N shown is multiplier − 1 */; state.flags.last_combo = style.multiplier - 1; bump('combo_seq'); reward(Math.round(m * perks(state.respect).stylePay), r, q) } })
   // Strava-style timed segments (core/segments.ts, content/segments.ts): free roam's street races against the clock
   const segments = createSegments(wpProxy('segment'), ui, markers, state, { reward })
   // blend into a crowd to lose the Brigade (core/hide.ts)
@@ -521,7 +528,8 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
     const scope = createScope(m, {
       world, ui, state, markers, wanted, bikes, dialogue, resolve, stolen, trail: () => trail, text, reward, rel, rand, placeName, dropLeftBike: () => { if (leftBike) { bikes.remove(leftBike.id); leftBike = null } },
       lead: () => lead, setLead,
-      street: (k) => (TRAVEL_KINDS as readonly string[]).includes(k) && ambient.start(k as AmbientKind),
+      // not over an event the rider is in, nor a dialogue: the mission's street moment waits its turn (it just doesn't happen)
+      street: (k) => (TRAVEL_KINDS as readonly string[]).includes(k) && !ambient.current() && !ui.busy() && ambient.start(k as AmbientKind),
     })
     running = scope
     gigs.cancel()   // a street gig does not outlive the start of a real mission

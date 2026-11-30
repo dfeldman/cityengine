@@ -1346,7 +1346,8 @@ export async function game(canvas: HTMLCanvasElement, opts: {
     const fx = Math.sin(r.heading), fz = Math.cos(r.heading)
     const rx = Math.cos(r.heading), rz = -Math.sin(r.heading)
     let best: { gap: number; speed: number } | null = null, holder: object | null = null
-    const now = performance.now() / 1000
+    // ride time, not the wall: a dialogue, a pause or a hidden tab must not count as being held
+    const now = simSeconds
     for (const [w, t] of passedBikes) if (now - t > CYCLIST_PASSED_S) passedBikes.delete(w)
     for (const w of crowd.all) {
       if (w.kind !== 'cycle' || passedBikes.has(w)) continue
@@ -1359,7 +1360,9 @@ export async function game(canvas: HTMLCanvasElement, opts: {
     }
     // only a cyclist that is really holding the rider up counts towards the pass: close ahead, and no faster than the
     // rider is going (riding behind a quicker one is just riding)
-    const holding = !!best && best.gap < CYCLIST_HELD_GAP_M && best.speed <= (lastState?.speed ?? 0) + 0.5
+    // (both moving: a cyclist waiting at a red light ahead of a waiting rider is a queue, not an overtake)
+    const v = lastState?.speed ?? 0
+    const holding = !!best && best.gap < CYCLIST_HELD_GAP_M && v > 1.5 && best.speed > 0.5 && best.speed <= v + 0.5
     if (!holding) { bikeHolder = null }
     else if (holder !== bikeHolder) { bikeHolder = holder; bikeHeldSince = now }
     else if (holder && now - bikeHeldSince > CYCLIST_PASS_S) { passedBikes.set(holder, now); bikeHolder = null; overtakeNudge = true; return null }
@@ -3496,7 +3499,12 @@ export async function game(canvas: HTMLCanvasElement, opts: {
       // a one-press reverse (controls.ts) stops after REVERSE_MAX_M: not on back into the traffic behind
       if (controls instanceof LocalControls && controls.reversing) { backedM += (state.reverse ?? 0) * dt; if (backedM >= REVERSE_MAX_M) { controls.resume(); backedM = 0 } } else backedM = 0
       if (!opts.freeze && !hold && lastRider && state.speed < 0.3 && !onFoot() && !uTurn) nav.sidestep(dt)
-      if (overtakeNudge) { overtakeNudge = false; if (!nav.fast || lastAxis === 0) nav.nudge(-1) }
+      if (overtakeNudge) {
+        overtakeNudge = false
+        // out to the left only well before a junction, not on foot or turning, and not again while already out
+        const nx = nav.next(), far = !nx || nx.passThrough || nx.ahead > 30
+        if (far && !onFoot() && !uTurn && !hold && nav.sideOffset > -0.5 && (!nav.fast || lastAxis === 0)) nav.nudge(-1)
+      }
       // inside a vehicle the rider was let through: very slowly (the last resort above)
       if (lastRider && traffic.creeping(lastRider.box)) ride.cap(1.5)
       if (before && lastRider && crossed.length === 0) {

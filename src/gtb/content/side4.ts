@@ -18,6 +18,10 @@ const K = {
 const num = (ctx: MissionCtx, k: string): number => Number(ctx.state.flags[k] ?? 0)
 const komSnap = (ctx: MissionCtx): string => Object.keys(ctx.state.flags).filter(k => k.startsWith('seg_kom_') && ctx.state.flags[k]).sort().map(k => `${k}=${String(ctx.state.flags[k])}`).join('|')
 function objective(ctx: MissionCtx): (t: string) => void { let last = ''; return t => { if (t !== last) { last = t; ctx.objective(t) } } }
+/** the stars a mission set are taken back when it fails (a timeout left the player at 2★ in free roam) */
+async function coolOnFail<T>(ctx: MissionCtx, f: () => Promise<T>): Promise<T> {
+  try { return await f() } catch (e) { try { ctx.setWanted(0) } catch { /* the mission is already over */ } throw e }
+}
 function clockLeft(ctx: MissionCtx, seconds: number): () => number { const t0 = ctx.world.time(); return () => seconds - (ctx.world.time() - t0) }
 
 // ---------------------------------------------------------------- 1. STUNT REEL — bank a x4 combo
@@ -28,19 +32,19 @@ const stuntReel: MissionDef = {
   reward: { money: 150, respect: 4 }, passText: 'Kevin\'s reel has nine views. Eight are his mother, one is a very confused Frenchman.',
   async run(ctx) {
     await ctx.say('kevin', 'Hey buddy! Buddy! You ride like a — like a bike guy! I am making a REEL. For the algorithm. Which is a person, I think.')
-    await ctx.say('kevin', `KEVIN: Okay. You do the cool stuff. Zip past cars, squeeze past the pedestrians, draft behind a bus. When your combo hits times ${K.reelCombo}, I get the money shot. You've got ${K.reelSeconds / 60} minutes. Before I lose battery!`)
+    await ctx.say('kevin', `Okay. You do the cool stuff. Zip past cars, squeeze past the pedestrians, draft behind a bus. When your combo hits times ${K.reelCombo}, I get the money shot. You've got ${K.reelSeconds / 60} minutes. Before I lose battery!`)
     const c = await ctx.choose('jm', 'Kevin holds up a selfie stick with a phone on it, a second phone on that, and a third phone in his teeth.', ['Pedestrians mind being shaved?', 'Does the combo have to be pretty?'])
     await ctx.say('kevin', c === 0 ? 'In Ohio we call that "being close to people"! Bank it by riding clean afterwards, buddy. Smooth!' : 'It has to be BIG. Pretty is for Instagram. This is for the, um. Other one.')
-    const prior = num(ctx, 'max_combo'), left = clockLeft(ctx, K.reelSeconds), obj = objective(ctx)
-    ctx.state.flags.max_combo = 0 // measure THIS run; the lifetime best is restored below
-    try {
-      await ctx.waitFor(() => {
-        const l = left()
-        if (l <= 0) ctx.fail('Kevin\'s battery died. "That was my best footage! Wait, no. I have none."')
-        obj(`Bank a x${K.reelCombo} style combo (best so far x${num(ctx, 'max_combo')}) — ${Math.ceil(l)} s`)
-        return num(ctx, 'max_combo') >= K.reelCombo
-      }, { timeLimit: K.reelSeconds + 30 })
-    } finally { ctx.state.flags.max_combo = Math.max(prior, num(ctx, 'max_combo')) }
+    // this run's combos only: the engine counts every banked combo (combo_seq) and keeps the last one's ×N (last_combo)
+    const seq0 = num(ctx, 'combo_seq'), left = clockLeft(ctx, K.reelSeconds), obj = objective(ctx)
+    let best = 0
+    await ctx.waitFor(() => {
+      const l = left()
+      if (l <= 0) ctx.fail('Kevin\'s battery died. "That was my best footage! Wait, no. I have none."')
+      if (num(ctx, 'combo_seq') > seq0) best = Math.max(best, num(ctx, 'last_combo'))
+      obj(`Bank a x${K.reelCombo} style combo (best so far x${best}) — ${Math.ceil(l)} s`)
+      return best >= K.reelCombo
+    })
     ctx.objective(null)
     ctx.world.banner('📹 THE MONEY SHOT', `x${K.reelCombo} banked`, 2200)
     await ctx.radio('kevin', '📞 I got it! I got ALL of it! I am crying, buddy. On the sidewalk. A man gave me a tissue.')
@@ -67,7 +71,7 @@ const crowned: MissionDef = {
         if (l <= 0) ctx.fail('"five minutes. i did it in three. in march. in the rain."')
         obj(`Take a segment crown (the Canal Saint-Martin one is the dare) — ${Math.ceil(l)} s`)
         return komSnap(ctx) !== before
-      }, { timeLimit: K.crownSeconds + 30 })
+      })   // (no timeLimit: it draws a second countdown and marks the step as timed; left() fails it)
     } finally { ctx.world.setWaypoint(null) }
     ctx.objective(null)
     await ctx.radio('zoe', '…i saw that. i\'m not saying it was good. i\'m saying i saw it. go away')
@@ -87,14 +91,14 @@ const crowdWork: MissionDef = {
     ctx.setWanted(K.blendStars)
     ctx.world.banner('★★ HEAT', 'Josette made a phone call', 2200)
     const n0 = num(ctx, 'n_blend'), left = clockLeft(ctx, K.blendSeconds), obj = objective(ctx)
-    await ctx.waitFor(() => {
+    await coolOnFail(ctx, () => ctx.waitFor(() => {
       const l = left(), got = num(ctx, 'n_blend') - n0
       if (ctx.world.paused()) return false
       if (l <= 0) ctx.fail('Josette: "Too slow, petit. The crowd went home."')
       if (ctx.state.stars === 0 && got < K.blendNeed) ctx.fail('You lost them by running. "That is not blending, petit. That is cardio."')
       obj(`Lose the stars by BLENDING IN: stop among pedestrians (${got}/${K.blendNeed}) — ${Math.ceil(l)} s`)
       return got >= K.blendNeed
-    }, { timeLimit: K.blendSeconds + 30 })
+    }))
     ctx.objective(null)
     await ctx.radio('josette', '📞 Perfect. You looked like an overdressed Belgian. Come for biscuits.')
   },
@@ -120,7 +124,7 @@ const foodCritic: MissionDef = {
       if (t >= nextStand) { ctx.street?.('vendor'); nextStand = t + K.foodStandEvery }
       obj(`Eat at street stands ${got}/${K.foodNeed} — ${Math.ceil(l)} s`)
       return got >= K.foodNeed
-    }, { timeLimit: K.foodSeconds + 30 })
+    })   // (no timeLimit: it draws a second countdown and marks the step as timed; left() fails it)
     ctx.objective(null)
     await ctx.radio('gerard', '📞 They loved you! The editor is "full". I did not ask of what.')
   },
@@ -143,14 +147,14 @@ const dingDong: MissionDef = {
     await ctx.say('mime', c === 0 ? '*Mime: a pompous walk, a rhyming mouth that makes no sound, a very loud silent sigh.*' : '*The Mime, delighted, rings his own invisible bell back at you.*')
     ctx.setWanted(K.bellStars)
     const n0 = num(ctx, 'n_startle'), left = clockLeft(ctx, K.bellSeconds), obj = objective(ctx)
-    await ctx.waitFor(() => {
+    await coolOnFail(ctx, () => ctx.waitFor(() => {
       const l = left(), got = num(ctx, 'n_startle') - n0
       if (ctx.world.paused()) return false
       if (l <= 0) ctx.fail('*The Mime checks a wrist with no watch, shakes his head, and walks into an invisible wall.*')
       if (got < K.bellNeed && ctx.state.stars < K.bellStars) ctx.fail('You lost the heat before the third officer. *The Mime mimes a very disappointed balloon.*')
       obj(`Ring at the Brigade (K) to startle officers ${got}/${K.bellNeed}, keep ${K.bellStars}★ — ${Math.ceil(l)} s`)
       return got >= K.bellNeed
-    }, { timeLimit: K.bellSeconds + 30 })
+    }))
     ctx.objective(null)
     ctx.objective('Three officers stopped. Lose the Brigade.')
     await ctx.loseHeat({ timeLimit: 300 })
