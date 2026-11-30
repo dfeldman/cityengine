@@ -73,7 +73,9 @@ const S2_PEUGEOT_MAX = 30
  * ahead up to ~9.6 and the stop-pedalling brake ramps to ~6 (src/sim/ride.ts) — so corners pass, slams and full
  * stops bruise it. Ease off the effort instead of stopping dead.
  */
-const S3_FRAGILE = 5.6
+// (8, was 5.6: the ride's own automatic slowing — the brake 3 + a corner 2.4 + rough ground — stacks past 5.6 m/s² in
+// one step, which bruised the cheese in normal riding; only a real jolt, a crash or a sudden stop, should)
+const S3_FRAGILE = 8
 const S3_SECONDS_PER_KM = 160
 /** story3: assumed route when the street graph cannot route it (m) */
 const S3_FALLBACK_ROUTE = 2800
