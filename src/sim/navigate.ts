@@ -120,6 +120,8 @@ export const FAST_COMMIT_MAX = 7
 export const FAST_LATERAL = 3
 /** m/s across the street at a standstill, edging round a stopped car (`Navigator.sidestep`) */
 export const EDGE_SPEED = 0.6
+/** sideways speed at a standstill when blocked by a standing car (game.ts sets `edgeSpeed`): getting round it is the point */
+export const EDGE_SPEED_BLOCKED = 1.5
 /** Fast input: a tap counts for this long before the corner, seconds of travel. */
 export const FAST_TAP_SECONDS = 0.6
 
@@ -180,6 +182,8 @@ export class Navigator {
   private committed: Turn | null = null
   /** fast input (see the top of the file); slow — the trainer's declared intentions — otherwise */
   fast = false
+  /** sideways shuffle at a standstill, m/s (game.ts raises it while a standing car blocks the way) */
+  edgeSpeed = EDGE_SPEED
   /** fast input: the direction held now, −1 left, +1 right */
   private held: -1 | 0 | 1 = 0
   /** …spent: it has taken a corner, and counts again only once let go */
@@ -281,18 +285,20 @@ export class Navigator {
   sidestep(dt: number): void {
     if (dt <= 0) return
     const steering = this.fast && this.held !== 0
-    let target = steering ? this.offset + this.held : this.weaveTarget
+    // held steering (fast input), else the weave's strip, else a nudge's target (slow input: A/D) still to reach
+    let target = steering ? this.offset + this.held : this.weaveTarget ?? (Math.abs(this.offsetTarget - this.offset) > 0.05 ? this.offsetTarget : null)
     if (target === null) return
     target = Math.max(-this.maxOffset, Math.min(this.maxOffset, target))
     if (this.fenceLo !== null) target = Math.max(target, Math.min(this.offset, this.fenceLo))
     if (this.fenceHi !== null) target = Math.min(target, Math.max(this.offset, this.fenceHi))
-    const step = Math.max(-EDGE_SPEED * dt, Math.min(EDGE_SPEED * dt, target - this.offset))
+    const sp = this.edgeSpeed
+    const step = Math.max(-sp * dt, Math.min(sp * dt, target - this.offset))
     if (Math.abs(step) < 1e-5) return
     this.offset += step
     this.offsetTarget = this.offset
     if (steering) this.manualUntil = this.clock + Navigator.MANUAL_SECONDS
     const t = this.lateral()
-    if (this.shown !== null) this.shown += Math.max(-EDGE_SPEED * dt, Math.min(EDGE_SPEED * dt, t - this.shown))
+    if (this.shown !== null) this.shown += Math.max(-sp * dt, Math.min(sp * dt, t - this.shown))
   }
 
   /**

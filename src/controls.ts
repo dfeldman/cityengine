@@ -92,6 +92,14 @@ export class LocalControls implements Controls {
     })
   }
 
+  /**
+   * STUCK BEHIND A CAR (owner, 2026-11-29: "you get stuck behind a car and can't move at all … add moving left and right
+   * when stopped behind another car, and even reversing slightly"): the game says when a standing car blocks the way;
+   * then one ↓ backs up at once (instead of fifteen presses down through the watts) and one ↑ gives the power back.
+   */
+  blocked?: () => boolean
+  private resumeWatts: number | null = null
+
   steerAxis(): -1 | 0 | 1 {
     const l = this.down.has('ArrowLeft') || this.down.has('KeyA')
     const r = this.down.has('ArrowRight') || this.down.has('KeyD')
@@ -118,11 +126,17 @@ export class LocalControls implements Controls {
     switch (e.code) {
       case 'ArrowUp':
         if (this.turnPending?.()) this.pending.push('straight')
+        else if (bike && this.watts < 0 && this.resumeWatts !== null) { this.watts = this.resumeWatts; this.resumeWatts = null }
         else if (bike) this.watts += 15 * big
         else this.footStep(true, big > 1)
         e.preventDefault()
         break
-      case 'ArrowDown': bike ? (this.watts -= 15 * big) : this.footStep(false, big > 1); e.preventDefault(); break
+      case 'ArrowDown':
+        if (bike && this.watts > 0 && this.blocked?.()) { this.resumeWatts = this.watts; this.watts = REVERSE_WATTS }
+        else if (bike) this.watts -= 15 * big
+        else this.footStep(false, big > 1)
+        e.preventDefault()
+        break
       case 'ArrowLeft': this.pending.push('left'); e.preventDefault(); break
       case 'ArrowRight': this.pending.push('right'); e.preventDefault(); break
       case 'KeyS': this.pending.push('straight'); break
