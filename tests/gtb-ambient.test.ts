@@ -3,11 +3,11 @@ import type { DialogueLine, GtbUi, GtbWorld, Markers, XZ } from '../src/gtb/api.
 import { AMBIENT, TRAVEL_KINDS, compass, createAmbient } from '../src/gtb/core/ambient.ts'
 import { defaultState } from '../src/gtb/core/state.ts'
 
-function fx(seed = 0.3, extra: Record<string, unknown> = {}) {
+function fx(seed = 0.3, extra: Record<string, unknown> = {}, items: string[] = []) {
   const w = { pos: { x: 0, z: 0 } as XZ, t: 0, speed: 8, walkers: [] as { id: number; at: XZ }[] }
   const world = {
     pos: () => w.pos, speed: () => w.speed, time: () => w.t, toLocal: (ll: { lat: number; lon: number }) => ({ x: (ll.lon - 2.332) * 73000, z: (ll.lat - 48.8605) * 111000 }),
-    snap: (p: XZ) => p, routePath: (a: XZ, b: XZ) => [a, b], randomStreetPoint: (n: XZ, min: number) => ({ x: n.x + min + 10, z: n.z }),
+    snap: (p: XZ) => p, routePath: (a: XZ, b: XZ) => [a, { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 }, b], randomStreetPoint: (n: XZ, min: number) => ({ x: n.x + min + 10, z: n.z }),
     walkers: () => w.walkers, hold() {}, paused: () => false,
   } as unknown as GtbWorld
   const lines: DialogueLine[] = [], toasts: string[] = [], rewards: number[] = []
@@ -15,7 +15,7 @@ function fx(seed = 0.3, extra: Record<string, unknown> = {}) {
   const ui = { line: (l: DialogueLine) => { lines.push(l); return Promise.resolve(l.choices ? answer : -1) }, toast: (t: string) => { toasts.push(t) }, busy: () => false } as unknown as GtbUi
   const h = { move() {}, setVisible() {}, remove() {} }
   const markers = { beacon: () => h, npc: () => h, bike: () => h, rider: () => h } as unknown as Markers
-  const amb = createAmbient(world, ui, markers, defaultState('s'), { reward: m => { rewards.push(m) }, rand: () => seed, ...extra })
+  const amb = createAmbient(world, ui, markers, { ...defaultState('s'), items }, { reward: m => { rewards.push(m) }, rand: () => seed, ...extra })
   const run = (secs: number, dt = 0.5): void => { for (let i = 0; i < secs / dt; i++) { w.t += dt; amb.tick(dt, false) } }
   return { w, amb, lines, toasts, rewards, run, setAnswer: (n: number) => { answer = n } }
 }
@@ -129,5 +129,35 @@ describe('GTB ambient', () => {
     expect(g.rewards).toEqual([]); expect(g.amb.current()).toBeNull()
     const h = fx(); h.amb.start('manif'); h.w.pos = { x: 100 + AMBIENT.leaveM + 50, z: 0 }; h.run(1)
     expect(h.rewards).toEqual([]); expect(h.amb.current()).toBeNull()
+  })
+  it('flashmob: slow ride joins (respect), fast scatters (nothing), travel-safe', () => {
+    expect(TRAVEL_KINDS).toContain('flashmob')
+    const a = fx(); a.amb.start('flashmob'); expect(a.amb.current()).toBe('flashmob'); a.w.pos = { x: 100, z: 1 }; a.w.speed = 2; a.run(1)
+    expect(a.rewards).toEqual([0]); expect(a.amb.current()).toBeNull()
+    const b = fx(); b.amb.start('flashmob'); b.w.pos = { x: 100, z: 1 }; b.w.speed = 9; b.run(1)
+    expect(b.rewards).toEqual([]); expect(b.toasts.join()).toMatch(/400 phones/); expect(b.amb.current()).toBeNull()
+    const c = fx(); c.amb.start('flashmob'); c.w.pos = { x: 100, z: 30 }; c.run(AMBIENT.flashmob.limitS + 2)
+    expect(c.rewards).toEqual([]); expect(c.amb.current()).toBeNull()
+  })
+  it('wedding: free roam only; bell rings for more respect, no bell waves; timeout pays nothing', async () => {
+    expect(TRAVEL_KINDS).not.toContain('wedding')
+    const a = fx(0.3, {}, ['bell']); a.amb.start('wedding'); expect(a.amb.action()).toBeNull()
+    a.w.pos = { x: 65, z: 3 }
+    expect(a.amb.action()?.text).toMatch(/Ring for the newlyweds/); await a.amb.action()!.run()
+    expect(a.rewards).toEqual([0]); expect(a.toasts.join()).toMatch(new RegExp(`\\+${AMBIENT.wedding.bellRespect} respect`)); expect(a.amb.current()).toBeNull()
+    const b = fx(); b.amb.start('wedding'); b.w.pos = { x: 65, z: 3 }
+    expect(b.amb.action()?.text).toMatch(/Wave/); await b.amb.action()!.run()
+    expect(b.toasts.join()).toMatch(new RegExp(`\\+${AMBIENT.wedding.waveRespect} respect`)); expect(b.amb.current()).toBeNull()
+    const c = fx(); c.amb.start('wedding'); c.run(AMBIENT.wedding.limitS + 2)
+    expect(c.rewards).toEqual([]); expect(c.amb.current()).toBeNull()
+  })
+  it('shortcut: free roam only; following 25 s boosts, falling behind loses her without penalty', () => {
+    expect(TRAVEL_KINDS).not.toContain('shortcut')
+    const boosts: number[][] = []
+    const a = fx(0.3, { boost: (f: number, s: number) => { boosts.push([f, s]) } }); a.amb.start('shortcut'); expect(a.amb.current()).toBe('shortcut')
+    for (let i = 0; i < 80 && a.amb.current(); i++) { a.w.pos = { x: AMBIENT.shortcut.mps * (i * 0.5), z: 0 }; a.run(0.5) }
+    expect(boosts).toEqual([[AMBIENT.shortcut.boost, AMBIENT.shortcut.boostS]]); expect(a.rewards).toEqual([0]); expect(a.amb.current()).toBeNull()
+    const b = fx(0.3, { boost: (f: number, s: number) => { boosts.push([f, s]) } }); b.amb.start('shortcut'); b.run(15)
+    expect(boosts.length).toBe(1); expect(b.rewards).toEqual([]); expect(b.amb.current()).toBeNull(); expect(b.toasts.join()).toMatch(/disappears/)
   })
 })

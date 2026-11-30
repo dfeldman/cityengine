@@ -35,12 +35,18 @@ export const AMBIENT = {
   baguette: { catchM: 3.5, limitS: 45, money: 2, energy: 0.15 },
   /** a demonstration: crowdMin–crowdMax marchers across the street, spread spreadM apart; L to chant for a block */
   manif: { crowdMin: 3, crowdMax: 5, spreadM: 2.5, respect: 3, limitS: 90 },
+  /** a flash mob of crowdMin–crowdMax dancers: ride within joinM of the middle at ≤ joinMaxSpeed m/s to join (respect); faster scatters them */
+  flashmob: { crowdMin: 4, crowdMax: 6, spreadM: 1.8, joinM: 4, joinMaxSpeed: 3.5, respect: 3, limitS: 90 },
+  /** a wedding party at the kerb: pass within radiusM; with a bell L rings it (respect bellRespect), without it L waves (respect waveRespect) */
+  wedding: { radiusM: 6, bellRespect: 4, waveRespect: 1, limitS: 90 },
+  /** a courier offers a shortcut: stay within followM of her for followS s (she rides mps, from a point routeMinM–routeMaxM away); beyond goneM she is gone */
+  shortcut: { routeMinM: 300, routeMaxM: 500, minPathM: 200, mps: 7, followM: 25, followS: 25, goneM: 60, boost: 1.15, boostS: 30, respect: 1, limitS: 90 },
 }
 
-export type AmbientKind = 'tourist' | 'velib' | 'pigeon' | 'van' | 'race' | 'busker' | 'vendor' | 'chance' | 'dog' | 'highfive' | 'baguette' | 'manif'
-const KINDS: AmbientKind[] = ['tourist', 'velib', 'pigeon', 'van', 'race', 'busker', 'vendor', 'chance', 'dog', 'highfive', 'baguette', 'manif']
+export type AmbientKind = 'tourist' | 'velib' | 'pigeon' | 'van' | 'race' | 'busker' | 'vendor' | 'chance' | 'dog' | 'highfive' | 'baguette' | 'manif' | 'flashmob' | 'wedding' | 'shortcut'
+const KINDS: AmbientKind[] = ['tourist', 'velib', 'pigeon', 'van', 'race', 'busker', 'vendor', 'chance', 'dog', 'highfive', 'baguette', 'manif', 'flashmob', 'wedding', 'shortcut']
 /** the events that fit on a mission's way somewhere: they neither send the rider off the route nor change the bike */
-export const TRAVEL_KINDS: readonly AmbientKind[] = ['tourist', 'pigeon', 'vendor', 'dog', 'highfive', 'baguette']
+export const TRAVEL_KINDS: readonly AmbientKind[] = ['tourist', 'pigeon', 'vendor', 'dog', 'highfive', 'baguette', 'flashmob']
 /**
  * what the rider is doing: 'free' roaming (every event), 'travel' (a mission's untimed ride to somewhere: only
  * TRAVEL_KINDS, at longer gaps), 'busy' (a timed or tricky mission step, or wanted: nothing, and any event ends)
@@ -128,7 +134,6 @@ export function createAmbient(world: GtbWorld, ui: GtbUi, markers: Markers, stat
   const rand = deps.rand ?? Math.random
   const pick = <T>(a: readonly T[]): T => a[Math.floor(rand() * a.length)]
   const chance = (): number => rand()
-  void state
 
   let ev: Ev | null = null
   let nextAt = AMBIENT.firstMinS + chance() * (AMBIENT.firstMaxS - AMBIENT.firstMinS)
@@ -580,8 +585,111 @@ export function createAmbient(world: GtbWorld, ui: GtbUi, markers: Markers, stat
     return e
   }
 
+  function mkFlashmob(): Ev | null {
+    const p = ahead(); if (!p) return null
+    const c = AMBIENT.flashmob
+    const n = c.crowdMin + Math.floor(rand() * (c.crowdMax - c.crowdMin + 1))
+    const handles: MarkerHandle[] = []
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2, r = c.spreadM
+      const q = { x: p.x + Math.cos(a) * r, z: p.z + Math.sin(a) * r }
+      handles.push(markers.npc(world.snap(q) ?? q, { name: 'Danseur', colour: '#ff6bd6', emoji: i % 2 ? '🕺' : '💃' }))
+    }
+    handles.push(markers.beacon(p, '#ff6bd6'))
+    toast('💃 FLASH MOB! A crowd bursts into dance ahead. Roll through the middle, slowly, and join in.', 5000)
+    pitch('A flash mob. Do not make eye contact. Do not make eye contact. I am making eye contact.')
+    let left = c.limitS
+    return {
+      kind: 'flashmob', handles, anchor: p, age: 0,
+      update(dt) {
+        if (dist(world.pos(), p) <= c.joinM) {
+          if (world.speed() <= c.joinMaxSpeed) {
+            deps.reward(0, c.respect)
+            toast(`🕺 You wobble through the choreography with total commitment. The crowd roars. +${c.respect} respect`, 4500)
+          } else toast('📱 You scatter a flash mob — 400 phones filmed it. You are already trending, in the wrong way.', 4500)
+          return true
+        }
+        left -= dt
+        if (left <= 0) { toast('💃 The flash mob finishes its number, bows, and vanishes into the Métro.', 3500); return true }
+        return false
+      },
+    }
+  }
+
+  function mkWedding(): Ev | null {
+    const p0 = ahead(AMBIENT.spawnMinM * 0.6, AMBIENT.spawnMaxM * 0.8); if (!p0) return null
+    const kerb = (world as GtbWorld & { kerb?(p: XZ, side: number): { at: XZ; heading: number } | null }).kerb
+    const p = kerb?.call(world, p0, rand() < 0.5 ? 1 : -1)?.at ?? p0
+    const c = AMBIENT.wedding
+    const look: SpeakerLook = { name: 'Bride', colour: '#ffffff', emoji: '👰' }
+    const handles: MarkerHandle[] = [markers.npc(p, look)]
+    for (let i = 0; i < 2; i++) { const q = { x: p.x + (i ? 1.4 : -1.4), z: p.z + 0.8 }; handles.push(markers.npc(world.snap(q) ?? q, { name: 'Guest', colour: '#9b59b6', emoji: i ? '🤵' : '🎩' })) }
+    handles.push(markers.beacon(p, '#ffffff'))
+    toast('👰 A wedding party waves from the kerb ahead. Confetti is imminent.', 4500)
+    ride('Bride', look.colour, look.emoji, 'Monsieur le cycliste! Un petit signe pour les mariés!')
+    const hasBell = (): boolean => state.items.some(i => /bell/i.test(i))
+    let left = c.limitS
+    return {
+      kind: 'wedding', handles, anchor: p, age: 0,
+      update(dt) { left -= dt; if (left <= 0) { toast('👰 The wedding party heads into the mairie. Vive les mariés, anyway.', 3500); return true } return false },
+      act: {
+        get text() { return hasBell() ? 'L — Ring for the newlyweds' : 'L — Wave' },
+        ok: () => dist(world.pos(), p) <= c.radiusM,
+        async run() {
+          if (hasBell()) {
+            deps.reward(0, c.bellRespect)
+            toast(`🔔 Ding-ding! Confetti everywhere, a guest weeps, the bride tips her bouquet at you. +${c.bellRespect} respect`, 5000)
+          } else {
+            deps.reward(0, c.waveRespect)
+            toast(`👋 You wave. They wave back. Somebody mutters you could have had a bell. +${c.waveRespect} respect`, 4500)
+          }
+          end()
+        },
+      },
+    }
+  }
+
+  function mkShortcut(): Ev | null {
+    const me = world.pos(), c = AMBIENT.shortcut
+    const goal = world.randomStreetPoint(me, c.routeMinM, c.routeMaxM); if (!goal) return null
+    const route = world.routePath(me, goal, 5)
+    if (!route || route.length < 2) return null
+    const start = world.snap({ x: me.x + 3, z: me.z + 3 }) ?? me
+    const path = [start, ...route]
+    const cum = [0]
+    for (let i = 1; i < path.length; i++) cum.push(cum[i - 1] + dist(path[i - 1], path[i]))
+    const total = cum[cum.length - 1]
+    if (total < c.minPathM) return null
+    const rider = markers.rider(start, '#4ecdc4')
+    toast('🛵 A courier slows beside you: "Suis-moi! I know a shortcut!" Stay close.', 5000)
+    ride('Courier', '#4ecdc4', '🛵', 'Suis-moi, grand-père! Un raccourci! (It is mostly legal.)')
+    let t = 0, near = 0
+    return {
+      kind: 'shortcut', handles: [rider], anchor: null, age: 0,
+      update(dt) {
+        t += dt
+        const run = Math.min(total, t * c.mps)
+        let i = 1; while (i < cum.length - 1 && cum[i] < run) i++
+        const a = path[i - 1], b = path[i], f = cum[i] > cum[i - 1] ? (run - cum[i - 1]) / (cum[i] - cum[i - 1]) : 0
+        const at = { x: a.x + (b.x - a.x) * f, z: a.z + (b.z - a.z) * f }
+        rider.move(at, Math.atan2(b.x - a.x, b.z - a.z))
+        const d = dist(world.pos(), at)
+        if (d > c.goneM) { toast('🛵 The courier disappears round a corner. "Trop lent!" No harm done.', 3500); return true }
+        if (d <= c.followM) near += dt
+        if (near >= c.followS) {
+          deps.boost?.(c.boost, c.boostS)
+          deps.reward(0, c.respect)
+          toast('🛵 She skids to a stop: "Tiens — lights are green all the way down. Trust me." Tailwind!', 5000)
+          return true
+        }
+        if (run >= total || t > c.limitS) { toast('🛵 The shortcut ends at a dead end and a very smug cat. Courier gone.', 3500); return true }
+        return false
+      },
+    }
+  }
+
   const makers: Record<AmbientKind, () => Ev | null> = { tourist: mkTourist, velib: mkVelib, pigeon: mkPigeon, van: mkVan, race: mkRace, busker: mkBusker, vendor: mkVendor, chance: mkChance,
-    dog: mkDog, highfive: mkHighfive, baguette: mkBaguette, manif: mkManif }
+    dog: mkDog, highfive: mkHighfive, baguette: mkBaguette, manif: mkManif, flashmob: mkFlashmob, wedding: mkWedding, shortcut: mkShortcut }
 
   function end(): void {
     if (!ev) return

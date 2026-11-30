@@ -383,7 +383,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
   })
   let challengeT = 0
   /** the street event waiting ahead and a gig's giver, on the map (they spawn out of sight; now they can be found) */
-  const STREET_GLYPH: Record<string, string> = { vendor: '🍴', chance: '🔓', tourist: '🧳', busker: '🎻', van: '🚚', velib: '🚲', highfive: '✋', baguette: '🥖', manif: '📢' }
+  const STREET_GLYPH: Record<string, string> = { vendor: '🍴', chance: '🔓', tourist: '🧳', busker: '🎻', van: '🚚', velib: '🚲', highfive: '✋', baguette: '🥖', manif: '📢', flashmob: '💃', wedding: '👰' }
   function streetBlips(): Blip[] {
     const out: Blip[] = []
     const a = ambient.at?.(), k = ambient.current()
