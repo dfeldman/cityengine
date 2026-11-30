@@ -38,6 +38,8 @@ export interface Gigs {
   readonly engaged: boolean
   /** the kind on offer or running */
   current(): GigKind | null
+  /** where the giver of the open offer stands (debug, probes) */
+  giverAt?(): XZ | null
   cancel(): void
 }
 
@@ -266,6 +268,7 @@ export function createGigs(world: GtbWorld, ui: GtbUi, markers: Markers, deps: G
   return {
     get engaged() { return play !== null },
     current: () => play?.kind ?? off?.kind ?? null,
+    giverAt: () => (off ? { ...off.at } : null),
     cancel,
     offer(kind) {
       if (off || play) return false

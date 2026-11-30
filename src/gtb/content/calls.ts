@@ -34,6 +34,11 @@ const POMME: SpeakerLook = { name: 'Pomme Assistant', colour: '#9aa0a6', emoji: 
 const COMMUNE: SpeakerLook = { name: 'Commune de Gravel-sur-Meuse', colour: '#7a8c5a', emoji: '🥄' }
 const MAMAN: SpeakerLook = { name: 'Maman', colour: '#d9778a', emoji: '👩' }
 const VELIB: SpeakerLook = { name: "Enquête Vélib'", colour: '#e2574c', emoji: '📋' }
+const JM_CALLER: SpeakerLook = { name: 'JM', colour: '#e8e8e8', emoji: '🚲' }
+const TANTE: SpeakerLook = { name: 'Tante Leïla', colour: '#c9a14a', emoji: '🧕' }
+const COURIER: SpeakerLook = { name: "Flash'Livraison", colour: '#ff7a1a', emoji: '📦' }
+const SCOOT: SpeakerLook = { name: 'Trottinette.ai (nous vous manquons)', colour: '#19c37d', emoji: '🛴' }
+const FORUM: SpeakerLook = { name: 'Fixie Forum', colour: '#8e6fd1', emoji: '🔧' }
 
 export const PHONE_CALLS: PhoneCall[] = [
   // ------------------------------------------------------------------ the opening (before story2)
@@ -601,6 +606,197 @@ export const PHONE_CALLS: PhoneCall[] = [
       ['them', "Hello! We noticed you ride up many hills. Would you like to pay to ride up nothing, indoors, in a room that smells of feet?"],
       ['jm', 'I like the hills.'],
       ['them', 'Of course. Our "Hill Simulation" is ninety euros a month. The hill is a rug.'],
+    ],
+  },
+
+  // ------------------------------------------------------------------ calls to ZOÉ (to: 'zoe'; 'jm' lines are hers)
+  {
+    id: 'zoe-jm-sorry', from: JM_CALLER, after: ['story6'], when: 'any', to: 'zoe',
+    lines: [
+      ['them', 'Zoé? It is JM. I am calling to apologise for the phone call from earlier. The one where I was terrible.'],
+      ['jm', 'you were on speaker in front of a brigade. it was a performance.'],
+      ['them', 'In Gravel-sur-Meuse we say sorry with soup. I cannot send soup. I am sending words.'],
+      ['jm', 'i\'d rather the soup.'],
+    ],
+  },
+  {
+    id: 'zoe-jm-heating', from: JM_CALLER, after: ['story6'], when: 'any', to: 'zoe',
+    lines: [
+      ['them', 'Hello, it is JM. I wanted to check that you have eaten. Not for any reason. Commune habit.'],
+      ['jm', 'i ate a croissant standing up. like a professional.'],
+      ['them', 'In the commune, nobody ate standing. We sat in a circle and distrusted the chairs.'],
+      ['jm', 'jm. go to bed. you\'re 41.'],
+    ],
+  },
+  {
+    id: 'zoe-jm-pocket', from: JM_CALLER, after: ['story6'], when: 'any', to: 'zoe',
+    lines: [
+      ['them', 'Zoé! It is me. Sorry. I butt-dialled you. I am telling you this now, by calling you on purpose.'],
+      ['jm', 'i heard four minutes of you humming the tour de france theme.'],
+      ['them', 'It is a good theme. Please forget the last two minutes. There was a sneeze.'],
+      ['jm', 'it was a very brave sneeze.'],
+    ],
+  },
+  {
+    id: 'zoe-jm-playlist', from: JM_CALLER, after: ['story7'], when: 'any', to: 'zoe',
+    lines: [
+      ['them', 'I made you a playlist. It is forty-one songs. The first twenty are about bicycles. I am a little ashamed.'],
+      ['jm', 'is there any music from this century.'],
+      ['them', 'There is one. It is a bicycle bell. It is on loop. It is track nineteen.'],
+      ['jm', 'play it again. quietly.'],
+    ],
+  },
+  {
+    id: 'zoe-jm-silence', from: JM_CALLER, after: ['story7'], when: 'any', to: 'zoe',
+    lines: [
+      ['them', 'Zoé, I am not good at the silent treatment. Gérard says I broke it in three hours.'],
+      ['jm', 'it was a very loud silence. the whole street heard it.'],
+      ['them', 'I will try harder. Next time I will go silent for a full day, with the phone off.'],
+      ['jm', 'don\'t. i\'d answer.'],
+    ],
+  },
+  {
+    id: 'zoe-jm-gravel', from: JM_CALLER, after: ['story8'], when: 'any', to: 'zoe',
+    lines: [
+      ['them', 'I was thinking about Gravel-sur-Meuse. We have a tradition: when two people are good, they plant a leek together.'],
+      ['jm', 'you want to plant a leek.'],
+      ['them', 'Not a leek! A... figure of speech. A leek is the figure. Please do not tell Gérard.'],
+      ['jm', 'i\'m telling gérard.'],
+    ],
+  },
+  {
+    id: 'zoe-jm-warm', from: JM_CALLER, after: ['story9'], when: 'any', to: 'zoe',
+    lines: [
+      ['them', 'Zoé. I am not calling about the heist. I wanted to hear a voice that does not need me to be anything.'],
+      ['jm', 'you don\'t have to be anything. be at the next red light.'],
+      ['them', 'I will be early. I will be early with two coffees, one of which I have not decided about.'],
+      ['jm', 'the one for me. obviously.'],
+    ],
+  },
+  {
+    id: 'zoe-jm-promise', from: JM_CALLER, after: ['story9'], when: 'any', to: 'zoe',
+    lines: [
+      ['them', 'If it goes wrong tonight, I want you to know I would do it all again. Even the bell. Even the Belgian part.'],
+      ['jm', 'nothing\'s going wrong. i\'ve planned it.'],
+      ['them', 'You plan like Gérard cooks. With love and a lot of smoke.'],
+      ['jm', 'fair. ride beside me anyway.'],
+    ],
+  },
+  {
+    id: 'zoe-josette-mother', from: 'josette', after: ['story6'], when: 'any', to: 'zoe',
+    lines: [
+      ['them', 'Zoé, dear. I knew your mother in \'sixty-eight. She could open a Peugeot with a hairpin and a sigh.'],
+      ['jm', 'i\'ve heard. she never mentioned the sigh.'],
+      ['them', 'Some things you only learn from the thief. The lock is not the hard part, darling. Asking is.'],
+      ['jm', 'i\'m not asking anybody for anything.'],
+    ],
+  },
+  {
+    id: 'zoe-josette-advice', from: 'josette', after: ['story8'], when: 'any', to: 'zoe',
+    lines: [
+      ['them', 'About your cyclist. Never go in the front door, never leave by the window. Leave by the one he left open for you.'],
+      ['jm', 'you\'re talking about a heist.'],
+      ['them', 'I am always talking about a heist, dear. Also I am talking about him. Do not wait for the getaway.'],
+      ['jm', 'he\'s forty-one. he needs a plan.'],
+    ],
+  },
+  {
+    id: 'zoe-brigitte', from: 'brigitte', after: ['story6'], when: 'any', to: 'zoe',
+    lines: [
+      ['them', 'Zoé, ma belle, a woman with a wheel of Brie wants it by noon. I thought: who is fastest? Then I thought: Zoé.'],
+      ['jm', 'brie weighs. i\'ll do it for free if it\'s near the ride.'],
+      ['them', 'No, no. You are paid. In cheese. And one gossip about the tall Belgian.'],
+      ['jm', 'that\'s not a payment. that\'s a trap.'],
+    ],
+  },
+  {
+    id: 'zoe-pax-recruit', from: 'pax', after: ['story6'], when: 'any', to: 'zoe',
+    lines: [
+      ['them', 'Zoé. Pierre-Alexandre. Look: you are a ten-x rider, he is a point-five. This is not an insult. It is a spreadsheet.'],
+      ['jm', 'you called to insult him on my behalf.'],
+      ['them', 'I called to offer equity. In scooters. Think about what you could be: the Chief Pedal Officer.'],
+      ['jm', 'i\'d rather be in debt to a bike.'],
+    ],
+  },
+  {
+    id: 'zoe-gerard-shipper', from: 'gerard', after: ['story7'], when: 'any', to: 'zoe',
+    lines: [
+      ['them', 'Zoé! It is Tonton Gérard! I have made a small cake in the shape of two bicycles holding handlebars. It is not for any reason.'],
+      ['jm', 'gérard, you are not my uncle.'],
+      ['them', 'Not yet! But the cake exists. The cake is already family. Tell my nephew it is sugar-free. It is not.'],
+      ['jm', 'i\'ll pick it up. for the cake.'],
+    ],
+  },
+  {
+    id: 'zoe-lenteur-file', from: 'lenteur', after: ['story8'], when: 'any', to: 'zoe',
+    lines: [
+      ['them', 'Mademoiselle Benali! Your file is this thick: eleven centimetres, and one coffee ring from my sandwich.'],
+      ['jm', 'you called to tell me i\'m interesting.'],
+      ['them', 'Ride in a lane, ring a bell, ride like a rhyme. You are a crime; I have the time!'],
+      ['jm', 'inspector. that\'s not even a couplet.'],
+    ],
+  },
+  {
+    id: 'zoe-kevin-married', from: 'kevin', after: ['story6'], when: 'any', to: 'zoe',
+    lines: [
+      ['them', 'Hey, Zoh-ee! It is Kevin from Ohio! I just want to say congrats to you and your husband. Gee, the cute one, Jim!'],
+      ['jm', 'we\'re not married.'],
+      ['them', 'Oh! Engaged! Wow, it is the French way! I told my wife in Dayton. She cried. On a ferry.'],
+      ['jm', 'kevin. hang up gently.'],
+    ],
+  },
+  {
+    id: 'zoe-maman-1', from: MAMAN, after: ['story9'], when: 'any', to: 'zoe',
+    lines: [
+      ['them', 'Zoé, ma puce. It is Maman. I saw a news report. A girl on a bike, very fast. I said, it is my daughter or an idiot.'],
+      ['jm', 'maman. i\'m busy. it\'s both.'],
+      ['them', 'Then eat something. And be careful. And be proud. Those are three orders.'],
+      ['jm', 'i love you. don\'t tell anyone i said.'],
+    ],
+  },
+  {
+    id: 'zoe-maman-2', from: MAMAN, after: ['story9'], when: 'any', to: 'zoe',
+    lines: [
+      ['them', 'I do not need the debt paid. I need the girl who pays it to come home to dinner.'],
+      ['jm', 'it\'s my debt, maman.'],
+      ['them', 'It was always mine, ma chérie. Come for couscous. Bring the tall boy.'],
+      ['jm', 'he\'s forty-one. he\'ll bring a cake shaped like a bicycle.'],
+    ],
+  },
+  {
+    id: 'zoe-leila', from: TANTE, after: ['story9'], when: 'any', to: 'zoe',
+    lines: [
+      ['them', 'Zoé? Tante Leïla. Your mother is pretending she is not worried. She has ironed the tablecloth twice.'],
+      ['jm', 'tell her i\'m riding carefully.'],
+      ['them', 'I will lie for you. I am an aunt. It is my job.'],
+      ['jm', 'merci tata. i\'ll ring tonight.'],
+    ],
+  },
+  {
+    id: 'zoe-spam-dispatch', from: COURIER, when: 'any', to: 'zoe', repeat: true,
+    lines: [
+      ['them', 'Flash\'Livraison: you have 14 unaccepted orders. A man wants a hot salad from 11 kilometres away. He has waited. He is sad.'],
+      ['jm', 'he can eat a cold one.'],
+      ['them', 'Declining reduces your rating to a three-point-nine. At three, we cry. Please accept.'],
+      ['jm', 'i\'m not accepting. i\'m riding.'],
+    ],
+  },
+  {
+    id: 'zoe-spam-scoot', from: SCOOT, when: 'any', to: 'zoe', repeat: true,
+    lines: [
+      ['them', 'Hi Zoé! This is Trottinette.ai. We miss you. Your last scooter was returned 0 times. We are not angry, just robots.'],
+      ['jm', 'i stopped riding your scooters.'],
+      ['them', 'Here is a free ride. Do not tell the bicycle. It listens. It is judging.'],
+      ['jm', 'it\'s judging you.'],
+    ],
+  },
+  {
+    id: 'zoe-spam-forum', from: FORUM, when: 'any', to: 'zoe', repeat: true,
+    lines: [
+      ['them', 'Fixie Forum moderator here. Your post \'my chain is a vibe\' was removed. Reason: chain is not a vibe.'],
+      ['jm', 'it\'s a vibe. it\'s a lifestyle.'],
+      ['them', 'Appeal in writing, in Comic Sans, on a postcard. Post it by Thursday. Possibly a Thursday.'],
+      ['jm', 'gérard sent you, didn\'t he.'],
     ],
   },
 ]
