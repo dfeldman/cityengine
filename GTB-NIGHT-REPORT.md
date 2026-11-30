@@ -40,7 +40,7 @@ Everything is on branch **`gtb`** in `.claude/worktrees/gtb`. Nothing is merged 
 - **Today's challenges**: three goals a day, the same all day and new tomorrow, each paid when done. They're listed in the phone's Missions screen.
 - **Tailing missions** (story 7's courier) now show the distance band to keep on the HUD, "42 m (keep 15–120 m)". Before, it was only "42 m", so you couldn't know you'd be spotted under 15 m. With the band showing, the ride bot now passes story 7 (843 s).
 - A third of street races, once JM knows Zoé, are against Zoé herself, on her own avatar and with her own lines.
-- **4 new street events**: a dog chase, a high five, a dropped baguette and a manif. That makes 12 kinds, and all 12 start in the real game with no errors (`tools/.ambient-kinds.mjs`). The phone's Missions list has a new entry, "Ask around for a street gig".
+- **7 new street events**: a dog chase, a high five, a dropped baguette, a manif, a flash mob, a wedding party and a courier's shortcut. That makes 15 kinds, and all of them start in the real game with no errors (`tools/.ambient-kinds.mjs`). The phone's Missions list has a new entry, "Ask around for a street gig".
 - **Story 1's opening ride** has a scripted pigeon ambush at 70 s, a food stand at 140 s and a lost tourist at 225 s. Four first-ride tips (effort, phone, map, getting off and unstuck) show once per save.
 - **Stuck behind slow cyclists:** a crowd cyclist ahead held you at its speed, with no way past. The first contact sheet showed four minutes at 5–9 km/h in a narrow bike lane. Now, after 2.5 s behind the same cyclist, you overtake.
 - Story 1 showed a 2:20 countdown it shouldn't have (a soft wait used the mission timer). That also stopped street events during the ride.

@@ -1,6 +1,6 @@
 // every ambient kind starts in the real game without errors (:5210). node tools/.ambient-kinds.mjs [kind,kind…]
 import { chromium } from 'playwright'
-const kinds = (process.argv[2] ?? 'tourist,velib,pigeon,van,race,busker,vendor,chance,dog,highfive,baguette,manif').split(',')
+const kinds = (process.argv[2] ?? 'tourist,velib,pigeon,van,race,busker,vendor,chance,dog,highfive,baguette,manif,flashmob,wedding,shortcut').split(',')
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=metal', '--ignore-gpu-blocklist'] })
 const p = await b.newPage({ viewport: { width: 640, height: 400 } })
 const errs = []; p.on('pageerror', (e) => errs.push(e.message.slice(0, 200)))
