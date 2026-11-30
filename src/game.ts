@@ -1340,6 +1340,8 @@ export async function game(canvas: HTMLCanvasElement, opts: {
    */
   const passedBikes = new Map<object, number>()
   let bikeHolder: object | null = null, bikeHeldSince = 0
+  /** a cyclist just overtaken: swing out to the left (France) for the pass, the navigator's own nudge, back after a while */
+  let overtakeNudge = false
   const cyclistAhead = (r: RiderNow, shift: number): { gap: number; speed: number } | null => {
     const fx = Math.sin(r.heading), fz = Math.cos(r.heading)
     const rx = Math.cos(r.heading), rz = -Math.sin(r.heading)
@@ -1356,7 +1358,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
       if (!best || gap < best.gap) { best = { gap, speed: Math.max(0, w.speed * Math.cos(w.heading - r.heading)) }; holder = w }
     }
     if (holder !== bikeHolder) { bikeHolder = holder; bikeHeldSince = now }
-    else if (holder && now - bikeHeldSince > CYCLIST_PASS_S) { passedBikes.set(holder, now); bikeHolder = null; return null }
+    else if (holder && now - bikeHeldSince > CYCLIST_PASS_S) { passedBikes.set(holder, now); bikeHolder = null; overtakeNudge = true; return null }
     return best
   }
   const cyclistInside = (box: ReturnType<typeof boxOf>, was: ReturnType<typeof boxOf>): boolean => {
@@ -3490,6 +3492,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
       // a one-press reverse (controls.ts) stops after REVERSE_MAX_M: not on back into the traffic behind
       if (controls instanceof LocalControls && controls.reversing) { backedM += (state.reverse ?? 0) * dt; if (backedM >= REVERSE_MAX_M) { controls.resume(); backedM = 0 } } else backedM = 0
       if (!opts.freeze && !hold && lastRider && state.speed < 0.3 && !onFoot() && !uTurn) nav.sidestep(dt)
+      if (overtakeNudge) { overtakeNudge = false; if (!nav.fast || lastAxis === 0) nav.nudge(-1) }
       // inside a vehicle the rider was let through: very slowly (the last resort above)
       if (lastRider && traffic.creeping(lastRider.box)) ride.cap(1.5)
       if (before && lastRider && crossed.length === 0) {
