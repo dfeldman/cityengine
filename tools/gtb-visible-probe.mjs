@@ -17,7 +17,7 @@ await p.waitForFunction('window.gameReady === true && !!window.__gtb?.beats', nu
 log('ready'); await p.waitForTimeout(3000)
 const ev = (f, a) => p.evaluate(f, a)
 // 1. steal chance
-if (!process.env.GIGONLY) {
+if (!process.env.GIGONLY && !process.env.VENDORONLY) {
   const r = await ev(() => { const ok = window.__gtb.ambient.start('chance'); return { ok, cur: window.__gtb.ambient.current(), bikes: (window.__gtb.bikes() ?? []).length } })
   log('chance', JSON.stringify(r)); if (r.cur !== 'chance') fails.push('chance-start')
   const t = await ev(() => { const bs = window.__gtb.bikes() ?? []; const me = window.__gtbWorld.pos(); let best = null, bd = 1e9; for (const x of bs) { const d = Math.hypot(x.at.x - me.x, x.at.z - me.z); if (x.target && d < bd) { bd = d; best = x } } return best })
@@ -33,11 +33,19 @@ if (!process.env.GIGONLY) {
 if (!process.env.GIGONLY) {
   const r = await ev(() => { window.__gtb.ambient.cancel(); return window.__gtb.ambient.start('vendor') })
   log('vendor', r, await ev(() => window.__gtb.ui().slice(-160)))
-  await highCam(); await p.waitForTimeout(1500)
-  await p.screenshot({ path: `${out}-vendor.jpg`, type: 'jpeg', quality: 45 })
+  // next to the stall, looking at it
+  const st = await ev(() => { const n = window.__scene.transformNodes.find((t) => t.name === 'stall'); return n ? { x: n.position.x, z: n.position.z } : null })
+  log('stall', JSON.stringify(st)); if (!st) fails.push('vendor-stall')
+  if (st) {
+    await ev((q) => { window.__gtbWorld.cruise(null); window.__gtb.tpXZ(q.x + 4, q.z + 4) }, st); await p.waitForTimeout(2500)
+    await p.evaluate(`(() => { const sc = window.__scene, cam = sc.activeCamera, S = sc.transformNodes.find((t) => t.name === 'stall'),       R = sc.getTransformNodeByName('rider')
+      sc.onBeforeRenderObservable.add(() => { const P = S.getAbsolutePosition(), Q = R.getAbsolutePosition(), dx = Q.x - P.x, dz = Q.z - P.z, L = Math.hypot(dx, dz) || 1; cam.position.set(P.x + dx / L * 7, P.y + 2.6, P.z + dz / L * 7); cam.setTarget(new cam.position.constructor(P.x, P.y + 0.9, P.z)) }) })()`)
+    await p.waitForTimeout(1200)
+    await p.screenshot({ path: `${out}-vendor.jpg`, type: 'jpeg', quality: 45 })
+  }
 }
 // 3. a gig: offered, accepted with L
-{
+if (!process.env.VENDORONLY) {
   await ev(() => { window.__gtb.ambient.cancel(); window.__gtb.gigs.cancel() })
   const ok = await ev(() => window.__gtb.gigs.offer('parcel'))
   const g = await ev(() => window.__gtb.gigs.at())

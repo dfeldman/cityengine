@@ -353,14 +353,19 @@ export function createAmbient(world: GtbWorld, ui: GtbUi, markers: Markers, stat
   }
 
   function mkVendor(): Ev | null {
-    const p = ahead(AMBIENT.spawnMinM * 0.6, AMBIENT.spawnMaxM * 0.8); if (!p) return null
+    const p0 = ahead(AMBIENT.spawnMinM * 0.6, AMBIENT.spawnMaxM * 0.8); if (!p0) return null
+    // at the kerb, not in the traffic lane (core/bikes.ts places parked bikes the same way)
+    const kerb = (world as GtbWorld & { kerb?(p: XZ, side: number): { at: XZ; heading: number } | null }).kerb
+    const p = kerb?.call(world, p0, rand() < 0.5 ? 1 : -1)?.at ?? p0
     const v = pick(VENDORS)
     const look = { name: v.name, colour: v.colour, emoji: v.emoji }
     const h = markers.npc(p, look)
     const bt = markers.beacon(p, v.colour)
+    // a real stall in front of the seller, its table towards the rider (render/market-stalls.ts)
+    const st = markers.stall?.(p, world.pos(), Math.floor(rand() * 1000))
     toast(v.spotted, 4500)
     const e: Ev = {
-      kind: 'vendor', handles: [h, bt], anchor: p, age: 0, update: () => false,
+      kind: 'vendor', handles: st ? [h, bt, st] : [h, bt], anchor: p, age: 0, update: () => false,
       act: {
         text: `L — ${v.emoji} Buy food (${v.name.toLowerCase()})`,
         ok: () => dist(world.pos(), p) <= AMBIENT.talkRadius * 1.5 && world.speed() <= AMBIENT.talkMaxSpeed,

@@ -14,6 +14,9 @@ import { CreateTorus } from '@babylonjs/core/Meshes/Builders/torusBuilder'
 import { CreateCapsule } from '@babylonjs/core/Meshes/Builders/capsuleBuilder'
 import { CreateBox } from '@babylonjs/core/Meshes/Builders/boxBuilder'
 import { CreatePlane } from '@babylonjs/core/Meshes/Builders/planeBuilder'
+import { MeshBuilder } from '../render/buildings.ts'
+import { marketStall } from '../render/market-stalls.ts'
+import { cartoonMaterial } from '../render/cartoon-material.ts'
 import type { Scene } from '@babylonjs/core/scene'
 import type { GtbWorld, Markers, MarkerHandle, SpeakerLook, XZ } from './api.ts'
 import { LOOKS, charId, createGtbAvatars, type BodyTicket } from './avatars.ts'
@@ -499,8 +502,27 @@ export function createMarkers(world: GtbWorld): Markers {
     return h
   }
 
+  // ---------------------------------------------------------------------------------------------- street stall
+  /** a market stall (render/market-stalls.ts) for a street-food vendor: `seller` stands behind it, its table faces `face` */
+  const stall = (seller: XZ, face: XZ, seed = 1): MarkerHandle => {
+    const root = node('stall')
+    const b = new MeshBuilder()
+    marketStall(seed, 'paris')(b)
+    const m = new Mesh('stall-m', scene)
+    b.toVertexData().applyToMesh(m)
+    m.material = cartoonMaterial(scene, 'gtb-stall', false)
+    m.parent = root; m.isPickable = false
+    // the stall's front (its table) is local +x, the seller at local x −0.45: after a turn θ about y local +x is (cos θ, −sin θ)
+    const dx = face.x - seller.x, dz = face.z - seller.z, L = Math.hypot(dx, dz) || 1
+    const th = Math.atan2(-dz / L, dx / L)
+    const at = { x: seller.x + 0.45 * Math.cos(th), z: seller.z - 0.45 * Math.sin(th) }
+    const h = makeHandle({ root })
+    h.move(at, th)
+    return h
+  }
+
   return {
-    beacon, npc, bike, croissant, police, rider, scooter,
+    beacon, npc, bike, croissant, police, rider, scooter, stall,
     tick(dt: number) {
       clock += dt
       avatars.tick(dt)
