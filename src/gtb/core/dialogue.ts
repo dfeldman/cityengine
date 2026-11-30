@@ -59,9 +59,9 @@ export function createDialogue(world: GtbWorld, ui: GtbUi, state: GtbState, npcs
    * so the cutscene camera does not stand a caller in the shot (core/engine.ts cineDialogue: 'phone:<who>')
    */
   let phoneLines = 0
-  const PHONE_LINES = 6
+  const PHONE_LINES = 4
   const sceneOf = (who: Speaker, text: string): string => {
-    if (/📱|📞|\bcalling\b|on speaker|\bphone\b|\btexts?\b/i.test(text)) phoneLines = PHONE_LINES
+    if (/📱|📞|on speaker|\bon the phone\b|^\(?(?:jm|zoé|zoe|gérard|gerard)?\s*calling\.?\)?$/i.test(text)) phoneLines = PHONE_LINES
     else if (phoneLines > 0) phoneLines--
     return phoneLines > 0 ? `phone:${who}` : who
   }

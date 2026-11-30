@@ -82,6 +82,8 @@ interface Ev {
   age: number
   /** per-frame update; true = finished */
   update(dt: number): boolean
+  /** whatever outlives the markers (a chance's parked bike), when the event ends any way at all */
+  cleanup?(): void
   act?: { text: string; ok(): boolean; run(): Promise<void> }
 }
 
@@ -391,6 +393,7 @@ export function createAmbient(world: GtbWorld, ui: GtbUi, markers: Markers, stat
     let left = AMBIENT.chance.windowS
     return {
       kind: 'chance', handles: [bt], anchor: p, age: 0,
+      cleanup: () => { b.loud(); b.remove() },
       update(dt) {
         if (b.stolen()) {
           deps.reward(0, AMBIENT.chance.respect)
@@ -414,6 +417,7 @@ export function createAmbient(world: GtbWorld, ui: GtbUi, markers: Markers, stat
   function end(): void {
     if (!ev) return
     for (const h of ev.handles) h.remove()
+    ev.cleanup?.()
     ev = null
     nextAt = clock + AMBIENT.gapMinS + chance() * (AMBIENT.gapMaxS - AMBIENT.gapMinS)
   }

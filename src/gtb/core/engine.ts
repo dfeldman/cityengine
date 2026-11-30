@@ -16,6 +16,8 @@ import { createDialogue } from './dialogue.ts'
 import { createAmbient } from './ambient.ts'
 import { createScope, type MissionScope } from './missions.ts'
 import { createPacing } from './pacing.ts'
+import { createGigs } from './gigs.ts'
+import { createStyle } from './style.ts'
 import type { AmbientMode } from './ambient.ts'
 import type { PhoneCall } from '../content/calls.ts'
 import type { SpeakerLook } from '../api.ts'
@@ -47,6 +49,8 @@ const CROISSANT_SPAWN_M = 300, CROISSANT_RADIUS = 5, CROISSANT_MONEY = 25, CROIS
 const START_BEACON_M = 900
 const BLIP_EVERY_S = 0.5, AUTOSAVE_S = 60, RADIO_LINE_S = 12
 const TEXT_MIN_S = 180, TEXT_MAX_S = 360
+/** share of the pacing director's street-event slots given to a quick gig (core/gigs.ts) in free roam */
+const PACING_GIG_SHARE = 0.4
 const SHOUT_CHANCE = 0.4
 const FINE_BASE = 50, FINE_PER_STAR = 50
 const TRAIL_STEP_M = 1, TRAIL_MAX = 400
@@ -270,10 +274,21 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
       if (!def) return null
       const id = bikes.spawnTarget(p, def.id)
       if (!id) return null
-      quiet.add(id)
-      return { name: def.name, blurb: def.blurb, stolen: () => stolen.has(id), remove: () => { if (!stolen.has(id)) bikes.remove(id) }, loud: () => { quiet.delete(id) } }
+      const c = { id, claimed: false, loud: false }
+      chances.set(id, c)
+      return {
+        name: def.name, blurb: def.blurb,
+        // claimed at L (the swap takes a second or two: the owner coming out meanwhile does not undo it)
+        stolen: () => c.claimed,
+        remove: () => { if (!c.claimed) { bikes.remove(c.id); chances.delete(c.id) } },
+        loud: () => { if (!c.claimed) c.loud = true },
+      }
     },
   })
+
+  // quick street gigs (core/gigs.ts, offered by the pacing director) and the style combo (core/style.ts)
+  const gigs = createGigs(world, ui, markers, { reward, rand })
+  const style = createStyle(world, ui, { reward })
 
   // ---------------------------------------------------------------- pacing: every line and toast is a beat
   const beats: { t: number; k: string; text: string }[] = []
@@ -345,8 +360,9 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
   function boost(factor: number, seconds: number): void { boosts.push({ factor, until: world.time() + seconds }); applySpeed() }
 
   const stolen = new Set<string>()
-  /** steal chances (core/ambient.ts 'chance') whose owner is still inside: taking one adds no heat */
-  const quiet = new Set<string>()
+  /** steal chances (core/ambient.ts 'chance') by their parked bike's id: taken before the owner is back (`loud`) = no heat */
+  const chances = new Map<string, { id: string; claimed: boolean; loud: boolean }>()
+  const quietChance = (id: string): boolean => { const c = chances.get(id); return !!c && !c.loud }
   /** the bike left behind on the last swap (not offered back at once: a double L would swap straight back) */
   let leftBike: { id: string; at: XZ; until: number } | null = null
   /** "Steal the Golden Vélib'", not "Steal the The Golden Vélib'" */
@@ -355,8 +371,11 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
   let swapping = false
   function steal(id: string): void {
     if (swapping) return
+    const ch = chances.get(id)
+    const hush = quietChance(id)
     const p = bikes.steal(id)
     if (!p) return
+    if (ch && hush) ch.claimed = true
     setAction(null, null, true)   // the stolen bike's pill must not linger
     const here = world.pos()
     const oldId = lead === 'zoe' ? zoeBike?.id : state.bike
@@ -364,8 +383,8 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
       if (lead === 'zoe') { zoeBike = p.bike; world.setBikeColour(p.bike.frame, p.bike.accent); applySpeed() }
       else setBike(p.bike.id)
       if (p.target) stolen.add(p.id)
-      if (p.bike.heat > 0 && !quiet.has(p.id)) wanted.add(p.bike.heat)
-      quiet.delete(p.id)
+      if (p.bike.heat > 0 && !hush) wanted.add(p.bike.heat)
+      chances.delete(p.id)
       state.stats.bikesStolen++
       audio.steal?.()
       ui.toast(`🚲 ${p.bike.name} — ${p.bike.blurb}`, 5000)
@@ -383,7 +402,13 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
       const spot = { x: p.at.x, z: p.at.z, heading: p.heading ?? world.heading?.() ?? 0 }
       void world.swapBike(spot, { frame: p.bike.frame, accent: p.bike.accent }).then((left) => {
         swapping = false
-        if (left === false) { if (p.target) bikes.spawnTarget(p.at, p.bike.id); else bikes.leave(p.at, p.bike.id); return }   // refused: the bike is still there
+        if (left === false) {   // refused: the bike is still there (a chance keeps its window, under the new id)
+          if (p.target) {
+            const nid = bikes.spawnTarget(p.at, p.bike.id)
+            if (ch) { chances.delete(p.id); ch.id = nid; ch.claimed = false; if (nid) chances.set(nid, ch) }
+          } else bikes.leave(p.at, p.bike.id)
+          return
+        }
         if (left && oldId) {
           const lid = bikes.adopt?.(left, oldId) ?? ''
           leftBike = lid ? { id: lid, at: { ...here }, until: world.time() + LEFT_BIKE_S } : null
@@ -451,6 +476,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
       lead: () => lead, setLead,
     })
     running = scope
+    gigs.cancel()   // a street gig does not outlive the start of a real mission
     nextObjective = null
     clearStarts()
     if (ui.action) ui.action(null); else world.action(null)
@@ -748,15 +774,17 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
   }
   /** a call from the pool: ring, the exchange as riding subtitles, then its payout and job */
   async function playCall(c: PhoneCall): Promise<void> {
-    state.flags[`call_${c.id}`] = true
     audio.ring?.()
     const npc = typeof c.from === 'string' ? c.from : null
     if (npc) state.flags[`met_${npc}`] = true
     for (const [who, text] of c.lines) {
+      // a mission, the heat or the phone took over: hang up (and the call can come again)
+      if (ambientMode() === 'busy' || ui.phoneOpen() || (running && c.when === 'free')) { if (c.lines.length > 1) ui.toast('📵 Call dropped.', 2000); return }
       if (who === 'jm') await dialogue.radio('jm', text)
       else if (npc) await dialogue.radio(npc, text)
       else await ui.line({ who: c.from as SpeakerLook, text: `📞 ${text}`, mode: 'ride' })
     }
+    state.flags[`call_${c.id}`] = true
     if (c.reward) reward(c.reward.money ?? 0, c.reward.respect ?? 0)
     const m = c.offer ? content.missions.find(x => x.id === c.offer) : null
     if (m && !running) {
@@ -770,7 +798,11 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
     mode: ambientMode,
     lastBeat: () => lastBeat,
     canTalk: () => lead === 'jm' && !ui.busy() && !ui.phoneOpen() && !dialogue.holding() && !world.paused(),
-    ambient,
+    // the quiet filled by a street event, or now and then in free roam a gig
+    ambient: {
+      get engaged() { return ambient.engaged || gigs.engaged },
+      kick: () => (ambientMode() === 'free' && !ambient.active && rand() < PACING_GIG_SHARE && gigs.offer()) || ambient.kick(),
+    },
     calls: content.calls ?? [],
     done: (id) => state.done.includes(id),
     taken: (id) => state.done.includes(id) || running?.def.id === id,
@@ -917,7 +949,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
       if (world.time() < leftBike.until || dist(me, leftBike.at) < LEFT_BIKE_M) bike = null
       else leftBike = null
     }
-    if (bike?.target) return setAction(`L — Steal ${theName(bike.bike.name)}${quiet.has(bike.id) ? ' (nobody watching)' : bike.bike.heat ? ` (${'★'.repeat(bike.bike.heat)})` : ''}`, () => steal(bike.id))
+    if (bike?.target) return setAction(`L — Steal ${theName(bike.bike.name)}${quietChance(bike.id) ? ' (nobody watching)' : bike.bike.heat ? ` (${'★'.repeat(bike.bike.heat)})` : ''}`, () => steal(bike.id))
     if (!running) {
       // a shop whose keeper stands at it (Gérard's garage, Docteur Dopage): one action — a chat on the first visit
       // in a while, then the menu (the NPC used to pre-empt the shop whenever the rider had stopped)
@@ -954,8 +986,11 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
     }
     const est = running ? null : estate.action(me)
     if (est) return setAction(est.text, () => runInteraction(est.run))
-    const amb = running ? null : ambient.action()
+    // street events also on a mission's plain ride (the food stand, the tourist: core/ambient.ts TRAVEL_KINDS)
+    const amb = running && ambientMode() !== 'travel' ? null : ambient.action()
     if (amb) return setAction(amb.text, () => runInteraction(amb.run))
+    const gig = running ? null : gigs.action()
+    if (gig) return setAction(gig.text, () => runInteraction(gig.run))
     if (bike) return setAction(`L — Steal ${bike.bike.name}${bike.bike.heat ? ` (${'★'.repeat(bike.bike.heat)})` : ''}`, () => steal(bike.id))
     setAction(null, null)
   }
@@ -1047,7 +1082,13 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
 
     // the mission's polls
     running?.tick(dt)
-    ambient.tick(dt, ambientMode())
+    {
+      const am = ambientMode()
+      gigs.tick(dt, am)
+      // a gig in hand: no street event on top of it
+      ambient.tick(dt, gigs.engaged ? 'busy' : am)
+      style.tick(dt, am)
+    }
     pacing.tick()
 
     // throttled world upkeep
@@ -1093,7 +1134,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
     tickScore()
     ui.hud({
       money: state.money, stars: state.stars, respect: state.respect,
-      objective: running ? running.objective : nextObjective, police: copReadout(), timer: running?.timer ?? null, counter: running?.counter ?? null,
+      objective: running ? running.objective : nextObjective, police: copReadout(), timer: running?.timer ?? null, counter: running?.counter ?? style.hud(),
       completion: completionNow, radio: radioText, lead,
     } as Parameters<GtbUi['hud']>[0])
   }
@@ -1170,7 +1211,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
     const setWp = world.setWaypoint.bind(world)
     world.setWaypoint = (p, label) => { lastWp = p ? { p, label } : null; setWp(p, label) }
     ;(window as unknown as { __gtb: unknown }).__gtb = {
-      beats: () => beats, mate: (who: string | null) => (running?.ctx as { companion?(w: unknown): void } | undefined)?.companion?.(who), pacing: { why: () => ({ why: pacing.why, mode: ambientMode(), busy: ui.busy(), hold: dialogue.holding(), quiet: +(world.time() - lastBeat).toFixed(1), amb: ambient.current() }), eligible: () => pacing.eligible().map(c => c.id), call: (id: string) => { const c = content.calls?.find(x => x.id === id); return c ? playCall(c) : null } },
+      beats: () => beats, gigs: { offer: (k?: string) => (gigs.offer as (k?: string) => boolean)(k), current: () => gigs.current(), cancel: () => gigs.cancel() }, style: () => ({ combo: style.combo, x: style.multiplier, hud: style.hud() }), mate: (who: string | null) => (running?.ctx as { companion?(w: unknown): void } | undefined)?.companion?.(who), pacing: { why: () => ({ why: pacing.why, mode: ambientMode(), busy: ui.busy(), hold: dialogue.holding(), quiet: +(world.time() - lastBeat).toFixed(1), amb: ambient.current() }), eligible: () => pacing.eligible().map(c => c.id), call: (id: string) => { const c = content.calls?.find(x => x.id === id); return c ? playCall(c) : null } },
       target: () => lastWp, tpXZ: (x: number, z: number) => world.teleport({ x, z }),
       ui: () => (document.getElementById('gtb-ui')?.innerText ?? '').replace(/\s+/g, ' '),
       state, start: rt.start, pass: rt.pass, fail: rt.fail, running: rt.running,

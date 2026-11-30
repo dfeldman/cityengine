@@ -434,25 +434,37 @@ export class Rider {
   async wear(specIn: unknown): Promise<void> {
     const a = this.avatar
     if (!a) { this.pendingWear = specIn; return }
+    const seq = ++this.wearSeq
     const spec = normalizeSpec(specIn)
     const geometry = await new GeometryService().request(spec, this.quality)
-    if (!geometry || this.avatar !== a) return
+    // a later wear (a lead switch straight after the start's) wins, whichever geometry arrives first
+    if (!geometry || this.avatar !== a || seq !== this.wearSeq) return
     a.setSpec(spec, geometry)
     this.measure(geometry)
     this.look = null
     this.base = cloneSpec(a.spec)
     this.claimRenderingGroup()
     this.applyHead()
-    // the bike was built to the old body's legs and reach
-    if (this.bike && this.loco === 'bike' && !this.sw && this.bike.root.parent === this.body) {
-      const enabled = this.bike.root.isEnabled()
-      this.bike.dispose()
-      this.makeBike()
-      this.bike?.root.setEnabled(enabled)
-    }
+    // the bike was built to the old body's legs and reach: rebuilt now (on it, or parked under the holder), or once a
+    // getting-off/on in progress is over
+    if (this.sw) this.bikeStale = true
+    else this.refitBike()
     this.claimed = -1
   }
   private pendingWear: unknown = null
+  private wearSeq = 0
+  private bikeStale = false
+  private refitBike(): void {
+    this.bikeStale = false
+    if (!this.bike) return
+    const enabled = this.bike.root.isEnabled()
+    const parent = this.bike.root.parent
+    this.bike.dispose()
+    this.bike = undefined
+    this.makeBike()
+    const nb = this.bike as Bike | undefined   // (makeBike sets it: the narrowing above does not know)
+    if (nb) { nb.root.parent = parent; nb.root.setEnabled(enabled) }
+  }
   private quality: ReturnType<typeof suggestQuality> = 'medium'
   /** the eyes' middle at rest, from the head joint (where a first-person camera sits, `eyeAt`), and the ankle height */
   private measure(geometry: { eyes: { positions: ArrayLike<number> }; rig: { joints: { head: number[] }; ankleH: number } }): void {
@@ -698,6 +710,7 @@ export class Rider {
       this.spotOff.x = B.x - Math.cos(B.heading) * Rider.STEP_OUT - this.lastAt.x
       this.spotOff.z = B.z + Math.sin(B.heading) * Rider.STEP_OUT - this.lastAt.z
       if (sw.hide) { this.bike?.root.setEnabled(false); this.parked = null } else this.parked = { ...B }
+      if (this.bikeStale) this.refitBike()   // a wear() while getting off
       this.syncBike()
       sw.done(null)
     } else {
@@ -705,6 +718,7 @@ export class Rider {
       this.parked = null
       this.spotOff.x = 0; this.spotOff.z = 0
       this.override = { x: B.x, z: B.z, h: B.heading, t: 0 }
+      if (this.bikeStale) this.refitBike()   // a wear() while getting on
       this.syncBike()
       sw.done({ ...B })
     }

@@ -56,6 +56,8 @@ interface Cop {
   h: MarkerHandle
   at: XZ
   heading: number
+  /** alongside slot (0 left, 1 right) while close */
+  slot?: number
   /** absolute index into the rider's trail while following it; null: routing to it */
   ti: number | null
   /** speed multiplier (the tandem is faster than a Segway) */
@@ -239,9 +241,17 @@ export function createWanted(world: GtbWorld, markers: Markers, state: GtbState,
         if (cops.length === n) break
       }
       let nearest = Infinity
-      const order = cops.slice().sort((a, b) => d2(a.at, me) - d2(b.at, me))
+      // the two alongside slots are sticky: taken on coming within straightNear, let go beyond twice that (re-sorting by
+      // distance each tick swapped them, and an officer crossing the rider's line came within bustClose)
+      for (const c of cops) if (c.slot !== undefined && d2(c.at, me) > WANTED.straightNear * 2) c.slot = undefined
+      for (const c of cops) {
+        if (c.slot !== undefined || c.mul !== 1 || d2(c.at, me) > WANTED.straightNear) continue
+        const taken = new Set(cops.map(o => o.slot))
+        const free = [0, 1].find(s => !taken.has(s))
+        if (free !== undefined) c.slot = free
+      }
       for (const c of cops.slice()) {
-        moveCop(c, me, dt, c.mul === 1 ? order.indexOf(c) : 9)
+        moveCop(c, me, dt, c.slot ?? 9)
         const d = d2(c.at, me)
         if (d > WANTED.despawnDist) { drop(c); continue }
         if (d < nearest) nearest = d

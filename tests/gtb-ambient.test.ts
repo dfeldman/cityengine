@@ -22,7 +22,7 @@ function fx(seed = 0.3, extra: Record<string, unknown> = {}) {
 
 describe('GTB ambient', () => {
   it('steal chance: taken in time = respect, no heat; left = the owner takes it back (loud, removed)', () => {
-    const mk = () => { const b = { taken: false, removed: false, loud: false }; return { b, dep: { chanceBike: () => ({ name: 'X', blurb: '', stolen: () => b.taken, remove: () => { b.removed = true }, loud: () => { b.loud = true } }) } } }
+    const mk = () => { const b = { taken: false, removed: false, loud: false }; return { b, dep: { chanceBike: () => ({ name: 'X', blurb: '', stolen: () => b.taken, remove: () => { if (!b.taken) b.removed = true }, loud: () => { if (!b.taken) b.loud = true } }) } } }
     const a = mk(); const f = fx(0, a.dep); f.amb.start('chance'); f.run(5); a.b.taken = true; f.run(1)
     expect(f.rewards).toEqual([0]); expect(a.b.removed).toBe(false); expect(f.amb.current()).toBeNull()
     const c = mk(); const g = fx(0, c.dep); g.amb.start('chance'); g.run(AMBIENT.chance.windowS + 1)
