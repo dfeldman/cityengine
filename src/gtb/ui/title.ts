@@ -18,6 +18,9 @@ const LEGAL = 'No pedestrians were harmed. Several baguettes were. Rated V for V
 export const CONTROLS: [string, string][] = [
   ['↑ / ↓', 'Pedal harder / ease off (effort)'],
   ['← / →', 'Steer'],
+  ['↓ (stuck)', 'Behind a standing car: back up (↑ to go again); hold ← / → to edge round it'],
+  ['K', 'Bell: an officer alongside stops to inspect it'],
+  ['Q', 'Get off / on the bike'],
   ['L', 'Interact: talk, steal a bike, shop, start a mission'],
   ['Tab', 'Phone (contacts, texts, cheats)'],
   [', / .', 'Radio: previous / next station'],
