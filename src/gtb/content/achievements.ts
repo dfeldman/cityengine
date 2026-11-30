@@ -20,6 +20,8 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'gourmet', name: 'Fuelled by Butter', blurb: 'Eat 10 things from street stands.', test: s => n(s, 'n_food') >= 10 },
   { id: 'chance', name: 'Opportunity Knocks (Then Goes for an Espresso)', blurb: 'Take an unlocked bike before its owner is back.', test: s => n(s, 'n_chance') >= 1 },
   { id: 'startle', name: 'Ding Dong, the Cop Is Stunned', blurb: 'Stop 10 officers with your bell.', test: s => n(s, 'n_startle') >= 10 },
+  { id: 'zoeride', name: 'Not a Date', blurb: 'Ride five minutes with Zoé. She insists it was a coincidence.', test: s => n(s, 'n_zoe_rides') >= 1 },
+  { id: 'daily', name: 'Daily Grind', blurb: 'Finish all three of a day\'s challenges.', test: s => n(s, 'n_challenge_days') >= 1 },
   { id: 'gtb', name: 'Grand Theft Bicycle', blurb: 'Steal your first bike.', test: s => s.stats.bikesStolen >= 1 },
   { id: 'serial', name: 'Serial Pédaleur', blurb: 'Steal 10 bikes.', test: s => s.stats.bikesStolen >= 10 },
   { id: 'ring', name: 'Organised Crime Ring (of Bells)', blurb: 'Steal 30 bikes.', test: s => s.stats.bikesStolen >= 30 },

@@ -369,7 +369,10 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
 
   // today's challenges (core/challenges.ts): three a day, by the local date
   const today = (): string => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
-  const challenges = createChallenges(state, today, (m, r, text) => { reward(m, r, true); ui.toast(text, 6000); audio.coin?.() })
+  const challenges = createChallenges(state, today, (m, r, text) => {
+    reward(m, r, true); ui.toast(text, 6000); audio.coin?.()
+    if (challenges.rows().every(x => x.done || x.have >= x.need)) bump('n_challenge_days')
+  })
   let challengeT = 0
   /** the street event waiting ahead and a gig's giver, on the map (they spawn out of sight; now they can be found) */
   const STREET_GLYPH: Record<string, string> = { vendor: '🍴', chance: '🔓', tourist: '🧳', busker: '🎻', van: '🚚', velib: '🚲', highfive: '✋', baguette: '🥖', manif: '📢' }
@@ -1180,7 +1183,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
     zoeRide.h.move(zoeRide.pos, q.heading)
     // time together counts (her meter, state.rel.zoe): a heart's worth every ZOE_RIDE_HEART_S of riding side by side
     if (world.speed() > 1) zoeRide.together += dt
-    if (zoeRide.together >= ZOE_RIDE_HEART_S) { zoeRide.together = 0; rel('zoe', ZOE_RIDE_HEART); ui.toast('♥ Zoé will remember that ride. (She says she won\'t.)', 4000) }
+    if (zoeRide.together >= ZOE_RIDE_HEART_S) { zoeRide.together = 0; rel('zoe', ZOE_RIDE_HEART); bump('n_zoe_rides'); ui.toast('♥ Zoé will remember that ride. (She says she won\'t.)', 4000) }
     if (world.time() >= zoeRide.nextLine && !ui.busy() && !dialogue.holding() && !gigs.engaged) { zoeRide.nextLine = world.time() + ZOE_RIDE_LINE_S * (0.8 + rand() * 0.4); void dialogue.radio('zoe', pick(ZOE_RIDE_LINES)!).catch(() => {}) }
   }
 
