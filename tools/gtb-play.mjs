@@ -38,7 +38,7 @@ if (id && id !== 'none') {
       act: document.querySelector('#hud [class*=action]')?.textContent ?? '',
     }))
     if (s.ui !== last) { console.log(`[${i}]`, s.ui.slice(0, 300)); last = s.ui }
-    if (/MISSION FAILED/.test(s.ui)) console.log('FAILED:', s.ui.slice(0, 200))
+    if (/MISSION FAILED/.test(s.ui)) console.log('FAILED:', (s.ui.match(/MISSION FAILED.{0,160}/) ?? [s.ui.slice(0, 200)])[0])
     if (!s.run && i > 3) break
     if (s.choices) { await page.keyboard.press('Space'); await page.keyboard.press(`Digit${Math.min(s.choices, Number(args.choice ?? 1))}`) }
     else await page.keyboard.press('Space')
