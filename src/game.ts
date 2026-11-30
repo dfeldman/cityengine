@@ -3765,7 +3765,8 @@ export async function game(canvas: HTMLCanvasElement, opts: {
          * street much, but it can happen"): the same tumble and a word of apology. Only riding at some speed — a
          * walker brushing a standing bike is no crash — and the walker simply walks on.
          */
-        if (riderNow && !hold && ride.speed > 2 && now >= graceUntil && transit.aboard === null) {
+        // (the test kit's ghost traffic covers walkers too: a bot riding through a crowd is not what a test is testing)
+        if (riderNow && !hold && ride.speed > 2 && now >= graceUntil && transit.aboard === null && !testkit.ghost) {
           for (const w of crowd.all) {
             // not the crowd's cyclists: they share the road the rider's way, and catching one up from behind was two
             // crashes in 100 s (measured) — a nuisance, not a hazard
