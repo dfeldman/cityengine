@@ -363,6 +363,8 @@ export interface MarkerHandle {
   move(p: XZ, heading?: number): void
   setVisible(v: boolean): void
   remove(): void
+  /** an officer stopped by a bell wobbles on his Segway (police markers only) */
+  stunned?(on: boolean): void
 }
 
 /** createMarkers(world): Markers — all meshes GTB puts in the world. Cheap primitives, no downloads. */

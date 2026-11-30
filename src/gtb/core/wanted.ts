@@ -178,7 +178,7 @@ export function createWanted(world: GtbWorld, markers: Markers, state: GtbState,
     return { x: me.x + fx * WANTED.alongAhead + Math.cos(h) * side, z: me.z + fz * WANTED.alongAhead - Math.sin(h) * side }
   }
   function moveCop(c: Cop, me0: XZ, dt: number, slot = 9): void {
-    if (c.stun && c.stun > 0) { c.stun -= dt; c.slot = undefined; return }
+    if (c.stun && c.stun > 0) { c.stun -= dt; c.slot = undefined; c.h.stunned?.(c.stun > 0); return }
     const me = d2(c.at, me0) <= WANTED.straightNear ? slotPoint(slot, me0) : me0
     if (c.ti !== null && c.ti < trailBase) c.ti = null   // the trail moved on (or restarted): route back to it
     if (c.ti === null) {

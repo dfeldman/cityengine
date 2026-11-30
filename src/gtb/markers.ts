@@ -479,7 +479,9 @@ export function createMarkers(world: GtbWorld): Markers {
     tube(V(0, 1.8, -0.05), V(0, 2.1, -0.05), 0.03, dark, root)
     const lamp = fin(CreateSphere('lamp', { diameter: 0.22, segments: 8 }, scene), flashMat, root)
     lamp.position.set(0, 2.18, -0.05)
-    const h = makeHandle({ root })
+    // stopped by a bell (core/wanted.ts startle): a wobble on the Segway, side to side
+    let stun = false
+    const h: MarkerHandle = { ...makeHandle({ root, update: (t) => { root.rotation.z = stun ? 0.22 * Math.sin(t * 9) : 0 } }), stunned: (on) => { stun = on } }
     h.move(p, 0)
     return h
   }
