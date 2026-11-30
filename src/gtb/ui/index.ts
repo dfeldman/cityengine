@@ -47,7 +47,7 @@ const CSS = `
 .gtb-timer{position:absolute;top:70px;left:50%;transform:translateX(-50%);font-size:44px;letter-spacing:2px}
 .gtb-timer.low{color:#ff4a3a}
 .gtb-counter{position:absolute;top:122px;left:50%;transform:translateX(-50%);font-size:22px;color:#ffd96a}
-.gtb-obj{position:absolute;bottom:96px;left:50%;transform:translateX(-50%);max-width:80vw;text-align:center;font-size:24px;-webkit-text-stroke:4px #000;paint-order:stroke fill;text-shadow:1px 2px 0 #000;letter-spacing:.5px}
+.gtb-obj{position:absolute;bottom:96px;left:50%;transform:translateX(-50%);max-width:88vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;font-size:24px;-webkit-text-stroke:4px #000;paint-order:stroke fill;text-shadow:1px 2px 0 #000;letter-spacing:.5px}
 .gtb-act{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);background:#ffd21f;color:#000;font:700 18px Arial,sans-serif;padding:7px 18px;border-radius:22px;border:3px solid #000;box-shadow:0 3px 0 #000;pointer-events:auto;cursor:pointer;white-space:nowrap;display:none}
 .gtb-obj b{font-weight:normal;color:#ffd21f}
 .gtb-sub{position:absolute;bottom:146px;left:50%;transform:translateX(-50%);max-width:70vw;text-align:center;font-size:21px;background:rgba(0,0,0,.55);padding:6px 16px;border-radius:8px;font-family:Arial,Helvetica,sans-serif;font-weight:700;line-height:1.3}
@@ -56,6 +56,14 @@ const CSS = `
 .gtb-toast{background:rgba(10,10,14,.82);border-left:5px solid #ffd21f;padding:7px 14px;border-radius:6px;font:700 15px Arial,sans-serif;animation:gtbIn .25s ease-out;max-width:340px}
 .gtb-toast.out{opacity:0;transform:translateX(-30px);transition:.4s}
 @keyframes gtbIn{from{opacity:0;transform:translateX(-30px)}}
+@media (max-width:760px),(max-height:520px){
+.gtb-obj{font-size:16px;-webkit-text-stroke:3px #000;bottom:88px}
+.gtb-sub{font-size:14px;bottom:116px;max-width:86vw;padding:4px 10px}
+.gtb-toast{font-size:12px;max-width:46vw;padding:5px 10px}
+.gtb-counter{top:84px;font-size:16px}
+.gtb-timer{top:56px;font-size:30px}
+.gtb-act{font-size:14px;padding:5px 12px}
+}
 .gtb-dlg{position:absolute;bottom:58px;left:50%;transform:translateX(-50%);width:min(820px,94vw);background:rgba(8,8,12,.88);border-radius:16px;padding:14px 18px;display:flex;gap:16px;pointer-events:auto;cursor:pointer;box-shadow:0 6px 30px rgba(0,0,0,.6)}
 .gtb-av{flex:none;width:66px;height:66px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:36px;border:4px solid #fff}
 .gtb-av.gtb-pt{width:120px;height:144px;border-radius:10px;border-width:3px;overflow:hidden;margin:-48px 0 0 -6px;align-self:flex-start;box-shadow:0 4px 14px rgba(0,0,0,.6)}
@@ -311,10 +319,12 @@ export function createUi(): GtbUiKeys {
   }
 
   // ---------------- toasts
+  const TOASTS_MAX = 3
   const toastsEl = el('div', 'gtb-toasts', '', root)
   function toast(text: string, ms = 3500): void {
     const t = el('div', 'gtb-toast', markup(text), toastsEl)
-    while (toastsEl.children.length > 5) toastsEl.firstElementChild?.remove()
+    // three at most: with calls, street events, gigs and combos the stack piled up over the road (2026-11-29)
+    while (toastsEl.children.length > TOASTS_MAX) toastsEl.firstElementChild?.remove()
     setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 450) }, ms)
   }
 
