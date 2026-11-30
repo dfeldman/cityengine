@@ -1,0 +1,33 @@
+# GTB overnight report: 29–30 November 2026
+
+Everything is on branch **`gtb`** in `.claude/worktrees/gtb`. Nothing is merged to master and nothing is pushed.
+
+**Tests:** `npx vitest run --dir tests gtb- unstick navigate` → 112 pass. A full typecheck is clean for `src/gtb`, `src/game.ts`, `src/controls.ts` and `src/sim`.
+
+## Your asks
+
+| Ask | What changed |
+|---|---|
+| Too little happens in the first 5 minutes | **Pacing director** (`core/pacing.ts`). After about 30 s of quiet it rings a phone call or starts a street event, during missions too. Story 1 went from 3.2 to 5.6 beats a minute, and its longest silence fell from 163 s+ to 37 s. Free roam runs at about 7.8 a minute. `node tools/gtb-beats.mjs` measures it. |
+| Phone calls and side quests | **120 phone calls** (`content/calls.ts`): wrong numbers, spam, radio quizzes, the cast by story progress, job offers that set the GPS, and calls for Zoé when you play her. **Street gigs** (`core/gigs.ts`): 30–120 s jobs every 75–140 s of free roam (parcel, pickpocket chase, lost dog, photo, slipstream, sprint). **5 new side missions** (`content/side4.ts`) built on the new mechanics. |
+| Opportunities to steal | **Steal chances**: a faster bike, unlocked outside a café. Take it within 25 s and nobody saw, so no heat. |
+| Buying food or items | **Food stands** (`content/food.ts`): a real market stall at the kerb, 6 vendors. Food refills energy and some gives a boost. **Gérard's tune-ups** in his garage: tyres, chain, gears and wheels, up to 15% faster on any bike. |
+| Mechanics as fun as crashes or bikejacking | **Style combo**: near misses, close shaves, slipstreaming and speed, up to ×8, paid in € and respect. **Segments**: 10 Strava-style timed stretches with a ghost "local legend" to chase and a live gap on the HUD. **Blend in**: stop among pedestrians to lose a star. **Bell vs Brigade**: ring at an officer alongside and he stops to inspect your bell. **Street cred**: five ranks, each with a perk. |
+| ÉPUISÉ too easy, especially by accident | The first empty bar is a **bonk**: power is capped and you get a warning. Only running dry again within 2 minutes is ÉPUISÉ. The fine is €60 instead of €100. |
+| The avatar render issue | It was Zoé's colours painted onto the base game's random body. Now JM and Zoé each **wear their own body**: build, hair and clothes (`Rider.wear`). |
+| JM and the Brigade visible | All GTB markers were in rendering group 0, so the street **painted over them**. They're now in the city's group. The two nearest officers **pull up alongside**. JM is a person in Zoé's scenes. |
+| Stuck behind a car | Once you've been stopped behind a standing car for 3 s: **one ↓ backs up** (it stops by itself after 2.5 m), ↑ gives your power back, and **←/→ edge round** 2.5× faster. A hint says so. Verified with `tools/unstick-probe.mjs`. |
+
+## Also fixed
+- The HUD clutter: three toasts at most, the objective on one line, a compact layout for small windows.
+- Phone-line detection: phone lines no longer stand the caller in the shot.
+- A flaky wanted test and an ambient timing test are now deterministic.
+- Fragile cargo is no longer bruised by stopping to talk.
+- The ride bot now stops properly when it steals at speed.
+- Gigs and segments share one GPS pin with missions and the free waypoint.
+
+## Not done or not verified
+- **The ride bot**: story 2 passes. Story 3 fails because the bot's cruise control brakes hard enough to bruise the cheese, a limit of the bot. Story 1 and the long side missions hit the bot's step limit before finishing; that's long rides at headless speed, not crashes.
+- The new side missions (`side4.ts`) pass their unit checks but were not played through in the browser.
+- Nothing has been checked on a phone or touch screen. Touch players reverse with the effort slider ("back").
+- The separate shop-windows session left its work on branch `shop-interiors` (77f6fc9a), not merged.
