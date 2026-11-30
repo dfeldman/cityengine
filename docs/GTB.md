@@ -310,6 +310,6 @@ No `TODO` comments exist in `src/gtb`. Limits visible in the code:
   (tourist, pigeon, vendor, dog, high five, baguette).
 - The Brigade officers are primitive figures, not avatar-kit bodies (the pool of 4 goes to the cast).
 - The ride bot (`tools/gtb-ride-bot.mjs`) passes stories 1, 2, 7 and side4 Le Critique / Stunt Reel / Crowned; it fails
-  story 3 (it rides the cheese run without a bruise now but runs past its step limit), 5 (drifts off the ride-along), 6 (steals any bike while the
+  story 3 (the cheese still bruises in some runs: one bot run went 1167 s clean, the next failed at 133 s), 5 (drifts off the ride-along), 6 (steals any bike while the
   objective says "Steal"), 8 (can't lose 3★), and Crowd Work / Ding Dong need a real rider.
 - A stolen bike sells at its full value in Gérard's garage; property income and fines are untuned for the new income.
