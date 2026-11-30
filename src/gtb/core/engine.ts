@@ -23,6 +23,7 @@ import { createHide } from './hide.ts'
 import { STARTLED } from './wanted.ts'
 import { perks, rankIndex, RANKS } from './rank.ts'
 import { UPGRADES, upgradeMul } from '../content/upgrades.ts'
+import { SEGMENTS } from '../content/segments.ts'
 import { TRAVEL_KINDS, type AmbientKind, type AmbientMode } from './ambient.ts'
 import type { PhoneCall } from '../content/calls.ts'
 import type { SpeakerLook } from '../api.ts'
@@ -907,6 +908,10 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
       ['Golden croissants', `${s.croissants}/${content.croissants.length || CROISSANT_COUNT}`],
       ['Distance ridden', `${(s.metres / 1000).toFixed(1)} km`], ['Money earned', `€${s.moneyEarned}`], ['Cheats used', String(s.cheatsUsed)],
       ['Bikes in the garage', String(state.garage.length)], ['Current bike', bikeDef(state.bike).name],
+      ['Street cred', RANKS[rankIndex(state.respect)].title], ['Street gigs done', String(Number(state.flags.n_gigs ?? 0))],
+      ['Best style combo', `×${Number(state.flags.max_combo ?? 0)}`],
+      ['Segment crowns', `${Object.keys(state.flags).filter(k => k.startsWith('seg_kom_') && state.flags[k]).length}/${SEGMENTS.length}`],
+      ['Officers stopped by bell', String(Number(state.flags.n_startle ?? 0))], ['Street food eaten', String(Number(state.flags.n_food ?? 0))],
       ...(met('zoe') || state.rel.zoe ? [['Zoé ♥', `${hearts()}  (${state.rel.zoe ?? 0})`] as [string, string]] : []), ...estate.rows(),
     ]
   }
