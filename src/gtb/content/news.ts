@@ -85,6 +85,50 @@ const S9R = [
   P + 'The tandem rumoured to be used for the finale was spotted near Hôtel de Ville, steered by two people who clearly have been talking.',
   P + 'Romance update: sources close to the courier say she "does not do feelings". Sources close to the ex-pro say he is "in a state of panic, with beautiful calves".',
 ]
+const GIGS = [
+  P + 'The gig economy reaches bicycles: a Camembert arrived on time, upright and, witnesses say, flattered.',
+  P + 'Couriers report a new rival who delivers parcels and refuses the tip. Unions are suspicious of such serenity.',
+]
+const COMBO = [
+  P + 'A near-miss artist has terrified a bus driver into early retirement. The bus is said to be relieved.',
+  P + 'Judges at a nearby kerb awarded a passing cyclist a perfect score for style. The kerb declined to comment.',
+]
+const KOM = [
+  P + 'A record on the Rivoli stretch has fallen. Pépé Chaingang demands a recount, and a sit-down, and a coffee.',
+  P + 'Local legends are said to be "reviewing their retirement". Mireille Dérailleur has asked for the stopwatch to be inspected.',
+]
+const SEGS = [
+  P + 'Timekeepers on the quais report a mysterious pace. The pigeon who never yields has, for once, yielded.',
+  P + 'Strava is down. A spokesman blames "a man who keeps asking whether his time has been verified".',
+]
+const BLEND = [
+  P + 'Tourist numbers are up by one suspicious man, pretending to read a menu upside down.',
+  P + 'Police describe a suspect as "average height, average beret, average everything". The crowd closed ranks around him.',
+]
+const FOOD = [
+  P + 'A street vendor reports a regular customer who eats while riding. The crêpe has not complained.',
+  P + 'Dieticians warn against second lunch, third lunch and "whatever that man is doing near Saint-Michel".',
+]
+const CHANCE = [
+  P + 'Owners of unlocked bikes report a new phenomenon: "a gap of eleven seconds, and then a gap where the bike was".',
+  P + 'The Prefecture asks owners to return to their bikes more quickly. Owners ask the bikes to stop leaving.',
+]
+const STARTLE = [
+  P + 'The Brigade Anti-Cycliste has requested ear defenders after "an incident involving a small bell and a large dignity".',
+  P + 'An officer was seen standing very still, listening. He later said he was "reconsidering his career in bells".',
+]
+const RANK1 = [
+  P + 'The word "Coursier" is trending in the 10th. Nobody can say who promoted him, least of all him.',
+]
+const RANK2 = [
+  P + 'Café owners in the 6th now serve "the regular price, the real one" to a certain cyclist. The menu was not available to others.',
+]
+const RANK3 = [
+  P + 'A local figure of the neighbourhood has been filmed three hundred times this week, mostly from behind and mostly in a hurry.',
+]
+const RANK4 = [
+  P + 'Paris has a legend. The legend is reported to be "late, and sweating, and delighted". The Brigade asked for an autograph.',
+]
 const END = [
   P + 'Minister Pax has withdrawn the Bicycle Prohibition Act and announced a city-run pedalo rental on the Seine, "for transparency".',
   P + 'Paris declares a Day of the Bicycle. Cars asked to behave and to look, for once, a little ashamed.',
@@ -111,6 +155,22 @@ export function newsLines(s: GtbState): string[] {
   if (done(s, 'story5')) out.push(...R5)
   if (done(s, 'story8')) out.push(...S8)
   if (done(s, 'story9') || done(s, 'story10') || (dn.length >= 9 && zoe >= 20)) out.push(...S9R)
+  const f = s.flags || {}
+  const num = (k: string): number => (typeof f[k] === 'number' ? (f[k] as number) : 0)
+  if (num('n_gigs') >= 3) out.push(...GIGS)
+  if (num('max_combo') >= 6) out.push(...COMBO)
+  const keys = Object.keys(f)
+  if (keys.some((k) => k.startsWith('seg_kom_') && f[k])) out.push(...KOM)
+  if (keys.some((k) => k.startsWith('seg_best_'))) out.push(...SEGS)
+  if (num('n_blend') >= 1) out.push(...BLEND)
+  if (num('n_food') >= 5) out.push(...FOOD)
+  if (num('n_chance') >= 3) out.push(...CHANCE)
+  if (num('n_startle') >= 5) out.push(...STARTLE)
+  const r = s.respect || 0
+  if (r >= 20) out.push(...RANK1)
+  if (r >= 50) out.push(...RANK2)
+  if (r >= 100) out.push(...RANK3)
+  if (r >= 200) out.push(...RANK4)
   if (s.flags.game_complete || done(s, 'story10')) out.push(...END)
   return out
 }
