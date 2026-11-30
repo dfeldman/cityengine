@@ -62,7 +62,7 @@ const APPROACH_M = 90, APPROACH_MPS = 3.5
 /** a GPS route this long to a pacer means it is behind the rider (U-turn) */
 const LOOP_M = 120
 
-const MODS = ['side3', 'strangers', 'hangouts', 'story1', 'story2', 'side', 'side2']
+const MODS = ['side3', 'strangers', 'hangouts', 'story1', 'story2', 'side', 'side2', 'side4']
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=metal', '--ignore-gpu-blocklist'] })
 const page = await browser.newPage({ viewport: { width: 1280, height: 800 } })
 const errs = []
