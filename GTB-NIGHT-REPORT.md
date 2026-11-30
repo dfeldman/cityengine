@@ -44,8 +44,10 @@ Everything is on branch **`gtb`** in `.claude/worktrees/gtb`. Nothing is merged 
 - The ride bot now stops properly when it steals at speed.
 - Gigs and segments share one GPS pin with missions and the free waypoint.
 
+**Leak check** (`tools/.census.mjs`, 10 minutes of riding, GTB on and off): the base game levels off after it streams in. GTB levels off at about 170 more materials (871 against 702), with meshes creeping up about 28 every 2.5 minutes, so no leak to worry about.
+
 ## Not done or not verified
-- **The ride bot**: story 2 passes. Story 3 fails because the bot's cruise control brakes hard enough to bruise the cheese, a limit of the bot. Story 1 and the long side missions hit the bot's step limit before finishing; that's long rides at headless speed, not crashes.
+- **The ride bot**: story 2 passes. Story 3 still bruises the cheese. With the bot easing its speed it lasted 260 s instead of 54 s; the rest is braking at corners, which a real player has to manage too. Story 1 and the long side missions hit the bot's step limit before finishing; that's long rides at headless speed, not crashes.
 - The new side missions start, run and set their heat in the browser, but none was played to a pass (their rules need a real rider).
 - **Base-game changes**, not GTB-only: overtaking slow crowd cyclists, getting unstuck behind cars, marker heights near the rider (`groundY`), and an optional trade for market stalls.
 - Nothing has been checked on a phone or touch screen. Touch players reverse with the effort slider ("back").
