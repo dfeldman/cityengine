@@ -263,6 +263,12 @@ GameMode, made by the registry line in `src/game/games.ts`, and answers `world.t
 | `core/ambient.ts` | random street events and shouts |
 | `core/body.ts` | ÉPUISÉ and stunt bonus |
 | `core/estate.ts` | properties and Easter eggs |
+| `core/pacing.ts` | the pacing director: after a quiet stretch, a phone call or a street event |
+| `core/gigs.ts` | short street gigs (parcel, pickpocket, lost, photo, slipstream, sprint) |
+| `core/style.ts` | the style combo (near misses, close shaves, slipstream, speed) |
+| `core/segments.ts` | timed segments, the legend's ghost, bests and crowns |
+| `core/hide.ts` | blending into a crowd to lose stars |
+| `core/rank.ts` | street-cred titles and their perks |
 | `ui/index.ts` | HUD, dialogue, splash, menus, phone, stats, toasts, radio ticker |
 | `ui/title.ts` | title screen, controls sheet (H), credits |
 | `ui/portraits.ts` | SVG character portraits; `portraits-demo.*`, `demo.*` are demo pages |
@@ -273,6 +279,8 @@ GameMode, made by the registry line in `src/game/games.ts`, and answers `world.t
 | `content/bikes.ts`, `shop.ts`, `cheats.ts`, `achievements.ts` | bikes, shop items, cheat codes, achievements |
 | `content/properties.ts`, `eastereggs.ts`, `collectibles.ts` | safehouses, hidden spots, 50 croissants |
 | `content/radio.ts`, `news.ts`, `score.ts` | stations, progress-aware news, love-theme score data |
+| `content/side4.ts` | 5 side missions on the skill mechanics (`open: true`) |
+| `content/calls.ts`, `gigs.ts`, `food.ts`, `segments.ts`, `upgrades.ts` | phone calls, gig givers, food stands, segments, Gérard's tune-ups |
 | `content/places.ts`, `flavour.ts` | named places (shared lat/lon), busted/exhausted/loading/quip lines |
 
 ## Known gaps
