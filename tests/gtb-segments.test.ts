@@ -45,6 +45,17 @@ describe('GTB segments', () => {
     expect(f.seg.running).toBe('t'); expect(f.toasts[0]).toMatch(/SEGMENT: Test Drag — legend: Pépé 1:40/)
     expect(f.w.wp).toEqual({ x: 1000, z: 0 }); expect(f.seg.hud()).toMatch(/^⏱ 0:0\d · (Pépé \+\d+ s|you \+\d+ s|neck and neck) · best —/)
   })
+  it('the gap to the legend: ahead, behind, and found again after a shortcut', () => {
+    const f = fx(); f.run(1)
+    expect(f.seg.running).toBe('t')
+    // the legend rides 1000 m in par 100 s: 10 m/s. At t≈51 s (start ~1 s) he is ~500 m in
+    f.w.pos = { x: 700, z: 0 }; f.run(50)
+    expect(f.seg.hud()).toMatch(/you \+\d+ s/)          // 700 m in: ahead of him
+    f.w.pos = { x: 300, z: 0 }; f.run(0.5)
+    expect(f.seg.hud()).toMatch(/Pépé \+\d+ s/)         // 300 m in: behind (the window re-finds the rider)
+    f.w.pos = { x: 950, z: 0 }; f.run(0.5)
+    expect(f.seg.hud()).toMatch(/you \+\d+ s/)          // a jump ahead: the second pass finds them
+  })
   it('no start in travel or busy mode', () => {
     const f = fx(); f.run(2, 'travel'); f.run(2, 'busy')
     expect(f.seg.running).toBeNull(); expect(f.alive()).toBe(0)
