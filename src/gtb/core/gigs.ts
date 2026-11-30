@@ -38,6 +38,8 @@ export interface Gigs {
   readonly engaged: boolean
   /** the kind on offer or running */
   current(): GigKind | null
+  /** the HUD line of the gig running now, null with none */
+  hud?(): string | null
   /** where the giver of the open offer stands (debug, probes) */
   giverAt?(): XZ | null
   cancel(): void
@@ -49,9 +51,12 @@ interface Play {
   /** money override (parcel pays by time left); else a random sum in the kind's range */
   pay?(): number
   update(dt: number): Outcome
+  /** the HUD line while it runs (else the kind and the seconds so far) */
+  hud?(): string
 }
 interface Offer { kind: GigKind; giver: GigGiver; at: XZ; handles: MarkerHandle[]; npc: MarkerHandle }
 
+const GIG_EMOJI: Record<string, string> = { parcel: '📦', pickpocket: '👜', lost: '🐶', photo: '📸', slipstream: '🚴', sprint: '🏁' }
 const dist = (a: XZ, b: XZ): number => Math.hypot(a.x - b.x, a.z - b.z)
 
 export function createGigs(world: GtbWorld, ui: GtbUi, markers: Markers, deps: GigDeps): Gigs {
@@ -110,6 +115,7 @@ export function createGigs(world: GtbWorld, ui: GtbUi, markers: Markers, deps: G
       return {
         handles: [bt],
         pay: () => Math.round(c.money[0] + (c.money[1] - c.money[0]) * Math.max(0, 1 - t / limit)),
+        hud: () => `📦 parcel · ${Math.max(0, Math.ceil(limit - t))} s · ${Math.round(dist(world.pos(), dest))} m`,
         update(dt) {
           t += dt
           if (dist(world.pos(), dest) <= c.arriveM) return 'win'
@@ -269,6 +275,7 @@ export function createGigs(world: GtbWorld, ui: GtbUi, markers: Markers, deps: G
     get engaged() { return play !== null },
     current: () => play?.kind ?? off?.kind ?? null,
     giverAt: () => (off ? { ...off.at } : null),
+    hud: () => (play ? play.hud?.() ?? `${GIG_EMOJI[play.kind]} ${play.kind} · ${Math.floor(play.t)} s` : null),
     cancel,
     offer(kind) {
       if (off || play) return false

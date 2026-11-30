@@ -1222,7 +1222,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
     tickScore()
     ui.hud({
       money: state.money, stars: state.stars, respect: state.respect, rank: RANKS[rankIndex(state.respect)].title,
-      objective: running ? running.objective : nextObjective, police: copReadout(), timer: running?.timer ?? null, counter: running?.counter ?? hideHud() ?? ([segments.hud(), style.hud()].filter(Boolean).join('  ·  ') || null),
+      objective: running ? running.objective : nextObjective, police: copReadout(), timer: running?.timer ?? null, counter: running?.counter ?? hideHud() ?? ([gigs.hud?.() ?? null, segments.hud(), style.hud()].filter(Boolean).join('  ·  ') || null),
       completion: completionNow, radio: radioText, lead,
     } as Parameters<GtbUi['hud']>[0])
   }
