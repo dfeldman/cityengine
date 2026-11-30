@@ -154,6 +154,7 @@ export function createStyle(world: GtbWorld, ui: Pick<GtbUi, 'toast'>, deps: Sty
         passSide.set(w.id, along > 0 ? 1 : -1)
         if (same && was === 1 && along <= 0 && (overtook.get(w.id) ?? -1) < now) { overtook.set(w.id, now + 20); score('overtake', STYLE.overtake.points) }
       }
+      for (const [id, until] of overtook) if (until < now) overtook.delete(id)   // (bounded: crowd ids keep growing)
     } else passSide.clear()
 
     // cars
