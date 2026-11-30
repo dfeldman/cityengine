@@ -923,6 +923,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
     const items: MenuItem[] = [{ label: '📊 Stats', detail: `${completion()}% complete` }, { label: '🏆 Achievements', detail: `${ACHIEVEMENTS.filter(a => state.flags[`ach_${a.id}`]).length}/${ACHIEVEMENTS.length}` },
       { label: '🎬 Replay a story mission', detail: replayable.length ? `${replayable.length} to choose from` : 'none completed yet' },
       { label: '⏭ Skip to next mission start', detail: next ? `${chapterTitle(next)}  (€${SKIP_FARE} taxi-vélo fare)` : 'no story mission waiting' },
+      { label: '🧰 Ask around for a street gig', detail: running ? 'not during a mission' : gigs.current() ? 'you have one going' : 'a quick job, somewhere close', disabled: !!running || !!gigs.current() },
       ...list.map(m => ({ label: m.title, detail: `${m.giver === 'stranger' ? 'A stranger' : (npcs[m.giver]?.name ?? m.giver)} — ${m.blurb}  (€${m.reward.money})` }))]
     // GTA-style character switch (after story6; off during the story8→story9 break, when Zoé is away)
     const swTo: 'jm' | 'zoe' = roamLead() === 'zoe' ? 'jm' : 'zoe'
@@ -940,8 +941,15 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
       addMoney(-SKIP_FARE)
       world.teleport(resolve(next.at))
       ui.toast(`🚕 Taxi-vélo: −€${SKIP_FARE}. "Pourboire? Non? Bon."`)
+    } else if (i === 4) {
+      // a gig on demand (core/gigs.ts): someone close by has a job; the GPS finds them
+      if (running || gigs.current()) return
+      if (!gigs.offer()) { ui.toast('🧰 Nobody round here needs anything right now. Try another street.'); return }
+      const at = gigs.giverAt?.()
+      if (at) setFreeWaypoint(at, 'Street gig')
+      ui.toast('🧰 Word is someone close by needs a rider. GPS set.', 4000)
     } else if (i === swIdx) void switchLead(swTo)
-    else if (i > 3) { setFreeWaypoint(resolve(list[i - 4].at), list[i - 4].title); ui.toast(`🎯 ${list[i - 4].title}`) }
+    else if (i > 4) { setFreeWaypoint(resolve(list[i - 5].at), list[i - 5].title); ui.toast(`🎯 ${list[i - 5].title}`) }
   }
   /** the switch: a wide shot and a whoosh, the other lead where they were (Zoé: her last spot, else zoeSpot /
    * Benali Cycles; JM: his last spot), dressed and on their own bike. Persists as state.flags.roam_lead. */
