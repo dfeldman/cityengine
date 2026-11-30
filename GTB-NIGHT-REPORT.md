@@ -11,7 +11,7 @@ Everything is on branch **`gtb`** in `.claude/worktrees/gtb`. Nothing is merged 
 **Older test failures:** the building and landmark test files fail with "document is not defined". They fail the same way at 93f83db2, before tonight.
 
 **Played through in the browser:**
-- Story 2 (bot) and story 9 (Zoé → JM mid-mission), both passed.
+- Story 1 (ridden by the bot, 564 s, with the pigeon, food stand, tourist, tips and calls along the way), story 2 (bot) and story 9 (Zoé → JM mid-mission): all passed.
 - With `gtb-play`: story 4 passed. Stories 5, 6 and 8 ran with no errors up to the driver's step limit. Story 7 fails at "The PAX courier spotted you!": the teleporting driver lands on the courier it should tail, a limit of that driver.
 - Story 6 as Zoé, no errors.
 - All five new side missions start and run without errors.
@@ -56,7 +56,7 @@ Everything is on branch **`gtb`** in `.claude/worktrees/gtb`. Nothing is merged 
 **Left for you to decide:** property income and its 12-period offline cap (the real endgame at about €133/min), fines (€50 + €50 a star, capped at your cash), and bikes selling at full value in the garage. All of these predate tonight.
 
 ## Not done or not verified
-- **The ride bot**: story 2 passes. Story 3 still bruises the cheese. With the bot easing its speed it lasted 260 s instead of 54 s; the rest is braking at corners, which a real player has to manage too. Story 1 and the long side missions hit the bot's step limit before finishing; that's long rides at headless speed, not crashes.
+- **The ride bot**: story 2 passes. Story 3 still bruises the cheese. With the bot easing its speed it lasted 260 s instead of 54 s; the rest is braking at corners, which a real player has to manage too. The long side missions hit the bot's step limit before finishing; that's long rides at headless speed, not crashes.
 - The new side missions start, run and set their heat in the browser, but none was played to a pass (their rules need a real rider).
 - **Base-game changes**, not GTB-only: overtaking slow crowd cyclists, getting unstuck behind cars, marker heights near the rider (`groundY`), and an optional trade for market stalls.
 - Nothing has been checked on a phone or touch screen. Touch players reverse with the effort slider ("back").
