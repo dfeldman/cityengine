@@ -261,6 +261,18 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
     reward, boost: (f, s) => boost(f, s), rand, money: () => state.money,
     energy: () => (world as GtbWorld & Partial<GtbWorldExtras>).energy?.() ?? null,
     eat: (f) => (world as GtbWorld & Partial<GtbWorldExtras>).addEnergy?.(f),
+    chanceBike: (p) => {
+      // something worth the risk: faster than the ride now, not a mission prop
+      const cur = bikeDef(lead === 'zoe' ? (zoeBike?.id ?? ZOE_BIKE.id) : state.bike).speed
+      const good = content.bikes.filter(b => b.rarity > 0 && b.speed > cur && b.id !== state.bike)
+      const pool = good.length ? good : content.bikes.filter(b => b.rarity > 0 && b.id !== state.bike)
+      const def = pick(pool)
+      if (!def) return null
+      const id = bikes.spawnTarget(p, def.id)
+      if (!id) return null
+      quiet.add(id)
+      return { name: def.name, blurb: def.blurb, stolen: () => stolen.has(id), remove: () => { if (!stolen.has(id)) bikes.remove(id) }, loud: () => { quiet.delete(id) } }
+    },
   })
 
   // ---------------------------------------------------------------- pacing: every line and toast is a beat
@@ -333,6 +345,8 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
   function boost(factor: number, seconds: number): void { boosts.push({ factor, until: world.time() + seconds }); applySpeed() }
 
   const stolen = new Set<string>()
+  /** steal chances (core/ambient.ts 'chance') whose owner is still inside: taking one adds no heat */
+  const quiet = new Set<string>()
   /** the bike left behind on the last swap (not offered back at once: a double L would swap straight back) */
   let leftBike: { id: string; at: XZ; until: number } | null = null
   /** "Steal the Golden Vélib'", not "Steal the The Golden Vélib'" */
@@ -350,7 +364,8 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
       if (lead === 'zoe') { zoeBike = p.bike; world.setBikeColour(p.bike.frame, p.bike.accent); applySpeed() }
       else setBike(p.bike.id)
       if (p.target) stolen.add(p.id)
-      if (p.bike.heat > 0) wanted.add(p.bike.heat)
+      if (p.bike.heat > 0 && !quiet.has(p.id)) wanted.add(p.bike.heat)
+      quiet.delete(p.id)
       state.stats.bikesStolen++
       audio.steal?.()
       ui.toast(`🚲 ${p.bike.name} — ${p.bike.blurb}`, 5000)
@@ -902,7 +917,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
       if (world.time() < leftBike.until || dist(me, leftBike.at) < LEFT_BIKE_M) bike = null
       else leftBike = null
     }
-    if (bike?.target) return setAction(`L — Steal ${theName(bike.bike.name)}${bike.bike.heat ? ` (${'★'.repeat(bike.bike.heat)})` : ''}`, () => steal(bike.id))
+    if (bike?.target) return setAction(`L — Steal ${theName(bike.bike.name)}${quiet.has(bike.id) ? ' (nobody watching)' : bike.bike.heat ? ` (${'★'.repeat(bike.bike.heat)})` : ''}`, () => steal(bike.id))
     if (!running) {
       // a shop whose keeper stands at it (Gérard's garage, Docteur Dopage): one action — a chat on the first visit
       // in a while, then the menu (the NPC used to pre-empt the shop whenever the rider had stopped)

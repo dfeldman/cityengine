@@ -21,6 +21,13 @@ function fx(seed = 0.3, extra: Record<string, unknown> = {}) {
 }
 
 describe('GTB ambient', () => {
+  it('steal chance: taken in time = respect, no heat; left = the owner takes it back (loud, removed)', () => {
+    const mk = () => { const b = { taken: false, removed: false, loud: false }; return { b, dep: { chanceBike: () => ({ name: 'X', blurb: '', stolen: () => b.taken, remove: () => { b.removed = true }, loud: () => { b.loud = true } }) } } }
+    const a = mk(); const f = fx(0, a.dep); f.amb.start('chance'); f.run(5); a.b.taken = true; f.run(1)
+    expect(f.rewards).toEqual([0]); expect(a.b.removed).toBe(false); expect(f.amb.current()).toBeNull()
+    const c = mk(); const g = fx(0, c.dep); g.amb.start('chance'); g.run(AMBIENT.chance.windowS + 1)
+    expect(c.b.removed).toBe(true); expect(c.b.loud).toBe(true); expect(g.rewards).toEqual([])
+  })
   it('vendor: stop, buy, eat (paid, energy back); skint buys nothing; hungry riders get food first', async () => {
     let energy = 0.2; const eaten: number[] = []
     const f = fx(0, { energy: () => energy, eat: (x: number) => { eaten.push(x); energy += x }, money: () => 50 })

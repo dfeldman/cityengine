@@ -24,10 +24,12 @@ export const AMBIENT = {
   shoutMinSpeed: 9, shoutRadius: 6, shoutEveryS: 40,
   /** a food stand comes first in line below this much energy (couch mode's bar, 0–1) */
   vendor: { hungryBelow: 0.4 },
+  /** a good bike left unlocked, owner inside: this long before they come out, s; respect for a clean getaway */
+  chance: { windowS: 25, respect: 2 },
 }
 
-export type AmbientKind = 'tourist' | 'velib' | 'pigeon' | 'van' | 'race' | 'busker' | 'vendor'
-const KINDS: AmbientKind[] = ['tourist', 'velib', 'pigeon', 'van', 'race', 'busker', 'vendor']
+export type AmbientKind = 'tourist' | 'velib' | 'pigeon' | 'van' | 'race' | 'busker' | 'vendor' | 'chance'
+const KINDS: AmbientKind[] = ['tourist', 'velib', 'pigeon', 'van', 'race', 'busker', 'vendor', 'chance']
 /** the events that fit on a mission's way somewhere: they neither send the rider off the route nor change the bike */
 export const TRAVEL_KINDS: readonly AmbientKind[] = ['tourist', 'pigeon', 'vendor']
 /**
@@ -45,6 +47,11 @@ export interface AmbientDeps {
   /** give back this fraction of the bar */
   eat?(fraction: number): void
   money?(): number
+  /**
+   * a steal chance (owner, 2026-11-29: "GTA solves this with … opportunities to steal"): park a good bike at p that the
+   * engine's own L steals, with no heat while `quiet()` (the owner is inside); null when none can be placed
+   */
+  chanceBike?(p: XZ): { name: string; blurb: string; stolen(): boolean; remove(): void; loud(): void } | null
   rand?: () => number
 }
 
@@ -374,7 +381,35 @@ export function createAmbient(world: GtbWorld, ui: GtbUi, markers: Markers, stat
     return e
   }
 
-  const makers: Record<AmbientKind, () => Ev | null> = { tourist: mkTourist, velib: mkVelib, pigeon: mkPigeon, van: mkVan, race: mkRace, busker: mkBusker, vendor: mkVendor }
+  function mkChance(): Ev | null {
+    if (!deps.chanceBike) return null
+    const p = ahead(AMBIENT.spawnMinM * 0.5, AMBIENT.spawnMaxM * 0.7); if (!p) return null
+    const b = deps.chanceBike(p); if (!b) return null
+    const bt = markers.beacon(p, '#7dff9a')
+    toast(`🔓 ${b.name}, unlocked outside a café ahead. The owner just went in for an espresso. ${AMBIENT.chance.windowS} seconds, maybe.`, 6000)
+    pitch(`Unlocked. Untouched. Unwatched. ${b.name}. I am not saying I will. I am saying the universe is asking.`)
+    let left = AMBIENT.chance.windowS
+    return {
+      kind: 'chance', handles: [bt], anchor: p, age: 0,
+      update(dt) {
+        if (b.stolen()) {
+          deps.reward(0, AMBIENT.chance.respect)
+          toast(`🤫 Clean getaway. By the time the espresso is finished, so are you. +${AMBIENT.chance.respect} respect`, 5000)
+          return true
+        }
+        left -= dt
+        if (left <= 0) {
+          b.loud()
+          if (dist(world.pos(), p) < 40) toast("☕ The owner comes out, sees you eyeing their bike, and locks it with a look that could curdle milk.", 5000)
+          b.remove()
+          return true
+        }
+        return false
+      },
+    }
+  }
+
+  const makers: Record<AmbientKind, () => Ev | null> = { tourist: mkTourist, velib: mkVelib, pigeon: mkPigeon, van: mkVan, race: mkRace, busker: mkBusker, vendor: mkVendor, chance: mkChance }
 
   function end(): void {
     if (!ev) return

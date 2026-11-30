@@ -147,7 +147,8 @@ the HUD shows **Next: <chapter> — giver (place)**; timer/counter lines and a G
   padlock art bike, tourist rental. Each has speed multiplier, rarity (parked-bike spawn weight), heat and a joke.
   `core/bikes.ts` keeps ~8–12 parked bikes 60–250 m from the rider; **L** steals one (heat by bike). Stolen bikes go
   to **Gérard's garage** (L at his shop: store/swap; ≥5 kept = an achievement).
-- **Wanted** (`wanted.ts`, `heat.ts`): 0–5★. The Brigade on Segways (count = stars, 6 at 5★) spawns 70–140 m behind
+- **Wanted** (`wanted.ts`, `heat.ts`): 0–5★. Within 25 m the two nearest officers pull up alongside (3 m left/right),
+  in the chase camera's view. The Brigade on Segways (count = stars, 6 at 5★) spawns 70–140 m behind
   and chases along your own trail; close + slow = **VERBALISÉ** (fine, bike confiscated, random sub-line). Heat fades
   out of sight. 3★+ roadblocks (CONTRÔLE VÉLO), 4★+ a Brigade drone (slows fading), 5★ a tandem of officers and a
   call from Lenteur. The HUD shows a police readout (`🚓 42 m ⬅️`, nearest officer and bearing).
@@ -164,8 +165,11 @@ the HUD shows **Next: <chapter> — giver (place)**; timer/counter lines and a G
 - **Radio** (8 stations, `radio.ts`): Radio Baguette, Accordéon Rock FM, Non-Stop Mime Radio, Talk Vélo,
   Trottinette.ai Lifestyle Stream, Radio Classique-ish, K-OHIO 101.5, Radio Amour; a ticker of DJ chatter and ads,
   plus procedural quiet loops. `news.ts` bulletins react to your progress.
-- **Ambient street events** (`ambient.ts`, one at a time while free roaming): tourist asking the way, unlocked
-  Vélib', pigeon ambush, blocked bike lane, street race, busker tempo; plus passer-by shouts.
+- **Ambient street events** (`ambient.ts`, one at a time): tourist asking the way, unlocked Vélib', pigeon ambush,
+  blocked bike lane, street race, busker tempo, **food stand** (`content/food.ts`: crêpes, boulangerie, café, ice
+  cream, fruit, falafel; L while slow buys; food refills energy, some boosts; below 40% energy a stand comes first),
+  **steal chance** (a bike faster than yours, unlocked outside a café: take it within 25 s and nobody saw, no heat,
+  +2 respect; after that the owner is back); plus passer-by shouts.
 - **Pacing director** (`core/pacing.ts`): every line and toast is a beat; after ~30 s of nothing it rings a **phone
   call** (`content/calls.ts`, 37: opening wrong numbers, spam, radio quizzes, the commune wanting its spoon back; cast
   calls gated on story progress; job offers that set the GPS to a side mission) or brings the next street event
@@ -183,7 +187,9 @@ the HUD shows **Next: <chapter> — giver (place)**; timer/counter lines and a G
 - **Completion** shown capped at 99%: 60% story, 25% side missions (hangouts count), 15% croissants.
 - **Audio** (`audio.ts`, `content/score.ts`): all procedural WebAudio, no files: jingles, phone, bell/horn, sirens,
   radio loops, and the JM & Zoé love theme (cues love / heist / heartbreak / chase / finale / zoe per mission).
-- **Cast visuals**: `avatars.ts` makes story NPCs and Zoé's companion rider avatar-kit people (pool of 4); `portraits.ts`
+- **Cast visuals**: the player wears the lead's own body (`LOOKS.jm` / `LOOKS.zoe` via `Rider.wear`, not the base game's
+  random body); JM is a scene partner in ZOÉ's chapters (phone lines aren't). `avatars.ts` makes story NPCs and the
+  companion riders (any cast member, 2 m back, 1.4 m aside) avatar-kit people (pool of 4); `portraits.ts`
   draws SVG dialogue portraits with moods.
 - **Save**: automatic to localStorage at every mission passed and at safehouses.
 
