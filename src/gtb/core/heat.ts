@@ -74,7 +74,8 @@ export function createHeat(world: GtbWorld, ui: GtbUi): Heat {
     if (!m) { m = new StandardMaterial('gtb-heat-' + key, scene); m.disableLighting = true; m.emissiveColor = Color3.FromHexString(hex); mats.set(key, m) }
     return m
   }
-  const mk = <T extends Mesh>(m: T, mat: StandardMaterial, parent: TransformNode): T => { m.material = mat; m.parent = parent; m.isPickable = false; return m }
+  // in the city's rendering group (3): left in group 0 the street painted over them (markers.ts has the same note)
+  const mk = <T extends Mesh>(m: T, mat: StandardMaterial, parent: TransformNode): T => { m.material = mat; m.parent = parent; m.isPickable = false; m.renderingGroupId = 3; return m }
   const node = (name: string, parent?: TransformNode): TransformNode => {
     const n = new TransformNode(name, scene)
     if (parent) n.parent = parent
