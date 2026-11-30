@@ -17,7 +17,7 @@ function fx(answer = 0) {
   } as unknown as GtbWorld
   const lines: DialogueLine[] = [], toasts: string[] = [], rewards: [number, number | undefined][] = []
   const ui = { line: (l: DialogueLine) => { lines.push(l); return Promise.resolve(l.choices ? answer : -1) }, toast: (t: string) => { toasts.push(t) }, busy: () => false } as unknown as GtbUi
-  const markers = { beacon: mk, npc: mk, bike: mk, rider: mk } as unknown as Markers
+  const markers = { beacon: mk, npc: mk, bike: mk, rider: mk, scooter: mk } as unknown as Markers
   const g = createGigs(world, ui, markers, { reward: (m, r) => { rewards.push([m, r]) }, rand: () => 0.3 })
   const run = (s: number, dt = 0.5): void => { for (let i = 0; i < s / dt; i++) g.tick(dt, 'free') }
   /** make `kind` the next offer, walk to the giver, accept */
@@ -91,6 +91,30 @@ describe('GTB gigs', () => {
     const f = fx(); await f.begin('sprint'); f.w.pos = { x: f.w.pos.x + GIGS.sprint.targetMin + 10, z: 0 }; f.run(0.5)
     expect(f.rewards.length).toBe(1); cleared(f)
     const g = fx(); await g.begin('sprint'); g.run(GIGS.sprint.limitS)
+    expect(g.rewards).toEqual([]); cleared(g)
+  })
+  it('cake: a gentle ride wins; hard braking ruins it; timeout fails', async () => {
+    const f = fx(); await f.begin('cake'); f.w.speed = 6; f.run(3)
+    f.w.pos = { ...f.w.wp! }; f.run(0.5)
+    expect(f.rewards.length).toBe(1); cleared(f)
+    const g = fx(); await g.begin('cake'); g.w.speed = 8; g.run(2); g.w.speed = 0; g.run(1)
+    expect(g.rewards).toEqual([]); cleared(g)
+    const h = fx(); await h.begin('cake'); h.w.speed = 3; h.run(GIGS.cake.maxS + 2)
+    expect(h.rewards).toEqual([]); cleared(h)
+  })
+  it('scooter: arriving first wins; waiting lets it win', async () => {
+    const f = fx(); await f.begin('scooter'); f.w.pos = { x: f.w.pos.x + GIGS.scooter.minM + 10, z: 0 }; f.run(0.5)
+    expect(f.rewards.length).toBe(1); cleared(f)
+    const g = fx(); await g.begin('scooter'); g.run(GIGS.scooter.limitS)
+    expect(g.rewards).toEqual([]); cleared(g)
+  })
+  it('tour: three slow arrivals win; riding through fast does not count; timeout fails', async () => {
+    const f = fx(); await f.begin('tour')
+    f.w.speed = 8; f.w.pos = { ...f.w.wp! }; f.run(2)
+    expect(f.g.hud!()).toContain('stop 1/3'); f.w.speed = 2
+    for (let i = 0; i < 3; i++) { f.w.pos = { ...f.w.wp! }; f.run(0.5) }
+    expect(f.rewards.length).toBe(1); cleared(f)
+    const g = fx(); await g.begin('tour'); g.w.speed = 8; g.w.pos = { ...g.w.wp! }; g.run(GIGS.tour.maxS + 2)
     expect(g.rewards).toEqual([]); cleared(g)
   })
 })

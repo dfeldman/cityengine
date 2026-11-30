@@ -1,7 +1,7 @@
 /** GTB street gigs: who offers them and what they say (core/gigs.ts runs them). Comic voice, French sprinkled, no profanity. */
 import type { SpeakerLook } from '../api.ts'
 
-export const GIG_KINDS = ['parcel', 'pickpocket', 'lost', 'photo', 'slipstream', 'sprint'] as const
+export const GIG_KINDS = ['parcel', 'pickpocket', 'lost', 'photo', 'slipstream', 'sprint', 'cake', 'scooter', 'tour'] as const
 export type GigKind = typeof GIG_KINDS[number]
 
 export interface GigGiver {
@@ -44,6 +44,18 @@ export const GIVERS: Record<GigKind, GigGiver[]> = {
   sprint: [
     { look: g('Coursière Zazie', '#ff4757', '🛵'), offer: ['Eh, papy! Race you to that spot ahead! Two hundred and fifty metres. Loser buys croissants. Ready?', 'I bet you cannot beat me to the end of that road. Money says no. Trois, deux, un...'], win: ['Tu m\'as battue! Wow. Here, your winnings. I will be back.', 'You beat me! Don\'t get used to it, grand-père.'], fail: ['Haha! Too slow, vieux. Buy me croissants.', 'Beaten by a courier on a delivery bike. Pense à ta retraite.'] },
     { look: g('Livreur Mehdi', '#ffa502', '📦'), offer: ['You think you are fast? Ride to that spot ahead of me and I pay. Tricky, with a hundred kilos of pizza.', 'Hey cyclist, a friendly dare: first to the spot ahead. No brakes, no mercy, un peu de politesse.'], win: ['Respect! Fastest legs on this street. Here.', 'You win! I will blame the pizza.'], fail: ['Pizza beats bicycle! Better luck next time.', 'Too slow! Mehdi grins and vanishes.'] },
+  ],
+  cake: [
+    { look: g('Pâtissier Hugo', '#fab1a0', '🎂'), offer: ['Cycliste! A wedding cake, five tiers, and the church is over there. It must arrive standing. No sudden braking, no bumps, no drama. Only the bride may have drama.', 'Three days of sugar work, and the delivery van caught fire. Do not ask. Carry this gently and quickly. Both. At once.'], win: ['Intact! Not one sugar rose bruised. The bride weeps. The groom weeps harder.', 'Magnifique! The cake stands tall. Unlike the best man.'], fail: ['Catastrophe! The cake now looks like modern art. The wedding calls it "deconstructed".', 'Too late, or too bumpy, who knows. The guests ate the topper.'] },
+    { look: g('Madame Éclair', '#fd79a8', '🧁'), offer: ['A croquembouche for a wedding, young man. Forty profiteroles in a tower. One hard stop and it becomes an avalanche. Go smooth!', 'Take this cake to the reception. Brake like a swan lands: slowly, elegantly, with great regret.'], win: ['Parfait! The tower survived. The guests applaud the cake, not you, but I applaud you.', 'Delivered whole! Take your fee and a profiterole.'], fail: ['The tower fell. The guests are eating off the floor. Elegantly.', 'Ruined! Madame Éclair crosses herself with a whisk.'] },
+  ],
+  scooter: [
+    { look: g('Brand Ambassador Kyle', '#00cec9', '🛴'), offer: ['Hey! Kyle from Trottinette.ai. We are disrupting last-mile mobility with a frictionless, AI-native scooter. Race it to that spot ahead and let the synergy speak.', 'Let us align on a value-add: you versus our scooter, three hundred metres, pure thought leadership. Pivot to the finish line. Ready to scale?'], win: ['Wow. A legacy human beating our MVP. Let us circle back on that, here is your payout.', 'You won! That is a learning, not a failure. For us. Here is your cheque.'], fail: ['Our scooter wins! That is a ten-x improvement in time to value. Thanks for the data.', 'Trottinette.ai wins again. We will pivot your loss into a case study.'] },
+    { look: g('Growth Lead Priya', '#81ecec', '📈'), offer: ['Hi! Priya, Trottinette.ai. Our scooter is a pedal-free rideshare unicorn. Race it, and if you win, we call it user acquisition.', 'Quick stress test of our product-market fit: be the first to the beacon. Our scooter is fully autonomous and slightly sentient.'], win: ['You beat the scooter! Disruption was always going to need a human in the loop. Payout!', 'Ouch, a bike. Noted for the roadmap. Here is your reward.'], fail: ['The scooter wins. We are raising a round on this.', 'Better luck next quarter. The scooter has already tweeted about it.'] },
+  ],
+  tour: [
+    { look: g('Guide Solène', '#fdcb6e', '🚩'), offer: ['Pardon, monsieur! My group of tourists wants three famous stops, and I have lost the bus, the umbrella and my voice. Lead the way, slowly: they are in sandals!', 'Quick! A tour group of forty, one flag, zero stamina. Ride to the stops ahead, not too fast, or they will scatter like pigeons.'], win: ['Merci! Three stops, forty tourists, and only one lost. A record!', 'The group applauds you. One of them asks if you are the Eiffel Tower. Take your tip.'], fail: ['Too slow! The tourists have discovered a crêperie and will not be moved.', 'Oh la la, the group is gone. I think they joined another flag.'] },
+    { look: g('Guide Patrick', '#e17055', '🧭'), offer: ['Ahoy, cycliste! I have a group of retired tourists, a very small flag, and the schedule of a rail strike. Escort us to three stops. Gently.', 'My tourists walk at the speed of cheese. Lead them through three stops, never faster than a jog, and we shall be heroes of the Left Bank.'], win: ['Excellent! They took four hundred photos. Of you. Here is your fee.', 'Tour complete! The group thinks you are included in the price. Take this.'], fail: ['Too late! The group has gone to lunch, and lunch is eternal.', 'Failed! They are now following a different flag, and a very confident pigeon.'] },
   ],
 }
 

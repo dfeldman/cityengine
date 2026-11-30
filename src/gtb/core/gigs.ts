@@ -20,6 +20,9 @@ export const GIGS = {
   lost: { spotMin: 170, spotMax: 240, foundM: 8, handM: 8, limitS: 120, money: [8, 18] as [number, number], respect: 1 },
   photo: { minM: 150, maxM: 300, arriveM: 10, stopMps: 1, holdS: 3, limitS: 100, money: [10, 20] as [number, number], respect: 1 },
   slipstream: { lo: 6, hi: 15, needS: 30, outGrace: 5, mps: 8, goalMin: 450, goalMax: 700, limitS: 100, money: [20, 35] as [number, number], respect: 3 },
+  cake: { minM: 300, maxM: 600, mps: 4.5, slackS: 30, minS: 60, maxS: 150, arriveM: 12, windowS: 0.5, decel: 5, minV: 1.5, money: [20, 40] as [number, number], respect: 2 },
+  scooter: { minM: 300, maxM: 500, mps: 6.8, countdown: 3, arriveM: 15, limitS: 120, money: [18, 32] as [number, number], respect: 2 },
+  tour: { legMin: 120, legMax: 250, stops: 3, arriveM: 10, maxMps: 4, mps: 5, slackS: 40, minS: 70, maxS: 200, money: [20, 38] as [number, number], respect: 2 },
   sprint: { targetMin: 230, targetMax: 280, countdown: 3, mps: 6, arriveM: 12, limitS: 90, money: [18, 30] as [number, number], respect: 2 },
 }
 
@@ -58,7 +61,7 @@ interface Play {
 }
 interface Offer { kind: GigKind; giver: GigGiver; at: XZ; handles: MarkerHandle[]; npc: MarkerHandle }
 
-const GIG_EMOJI: Record<string, string> = { parcel: '📦', pickpocket: '👜', lost: '🐶', photo: '📸', slipstream: '🚴', sprint: '🏁' }
+const GIG_EMOJI: Record<string, string> = { parcel: '📦', pickpocket: '👜', lost: '🐶', photo: '📸', slipstream: '🚴', sprint: '🏁', cake: '🎂', scooter: '🛴', tour: '🧑‍🤝‍🧑' }
 const dist = (a: XZ, b: XZ): number => Math.hypot(a.x - b.x, a.z - b.z)
 
 export function createGigs(world: GtbWorld, ui: GtbUi, markers: Markers, deps: GigDeps): Gigs {
@@ -212,6 +215,90 @@ export function createGigs(world: GtbWorld, ui: GtbUi, markers: Markers, deps: G
           if (inBand >= c.needS) return 'win'
           if (out > c.outGrace || t > c.limitS || s.end) return 'fail'
           return null
+        },
+      }
+    },
+    cake(o) {
+      const c = GIGS.cake, me = world.pos()
+      const dest = world.randomStreetPoint(me, c.minM, c.maxM); if (!dest) return null
+      const len = route(me, dest)
+      const limit = Math.max(c.minS, Math.min(c.maxS, len / c.mps + c.slackS))
+      const bt = markers.beacon(dest, '#ff9ff3')
+      world.setWaypoint(dest, 'Wedding cake')
+      toast(`🎂 Deliver the wedding cake gently: ${Math.round(len)} m, ${Math.round(limit)} s. No hard braking!`, 5000)
+      let t = 0, warned = false
+      const samples: { t: number; v: number }[] = []
+      return {
+        handles: [bt],
+        hud: () => `🎂 cake · ${Math.max(0, Math.ceil(limit - t))} s · ${Math.round(dist(world.pos(), dest))} m`,
+        update(dt) {
+          t += dt
+          if (dist(world.pos(), dest) <= c.arriveM) return 'win'
+          // a dialogue holds the bike: the stop is the hold's, not the rider's braking
+          if (ui.busy()) samples.length = 0
+          const v = world.speed()
+          samples.push({ t, v })
+          while (samples.length > 2 && t - samples[1].t >= c.windowS) samples.shift()
+          const s0 = samples[0], span = t - s0.t
+          if (span >= c.windowS * 0.8 && s0.v > c.minV && (s0.v - v) / span > c.decel) { toast('🎂💥 The cake is ruined!', 3000); return 'fail' }
+          if (!warned && t > limit - 15) { warned = true; toast('⏱️ 15 seconds left on the cake!', 2500) }
+          return t > limit ? 'fail' : null
+        },
+      }
+    },
+    scooter(o) {
+      const c = GIGS.scooter, me = world.pos()
+      const target = world.randomStreetPoint(me, c.minM, c.maxM); if (!target) return null
+      const rt = world.routePath(me, target, STEP); if (!rt || rt.length < 4) return null
+      const start = world.snap({ x: me.x + 3, z: me.z + 3 }) ?? me
+      o.npc.setVisible(false)
+      const rival = markers.scooter(start)
+      const gb = markers.beacon(target, '#00cec9')
+      const path = [start, ...rt]
+      const d0 = dist(me, target)
+      toast(`🛴 Race the scooter to the beacon! Go in ${c.countdown} s.`, 4000)
+      let t = 0, announced = false, ran = 0
+      return {
+        handles: [rival, gb],
+        hud: () => `🛴 race · you +${Math.round(Math.max(0, d0 - dist(world.pos(), target)))} m / them +${Math.round(ran)} m`,
+        update(dt) {
+          t += dt
+          ran = Math.max(0, t - c.countdown) * c.mps
+          const s = along(path, ran, STEP)
+          rival.move(s.p, s.h)
+          if (t >= c.countdown && !announced) { announced = true; toast('🛴 GO!', 1500) }
+          if (dist(world.pos(), target) <= c.arriveM) return 'win'
+          return s.end || dist(s.p, target) <= c.arriveM || t > c.limitS ? 'fail' : null
+        },
+      }
+    },
+    tour(o) {
+      const c = GIGS.tour
+      const stops: XZ[] = []
+      let from = world.pos(), len = 0
+      for (let i = 0; i < c.stops; i++) {
+        const p = world.randomStreetPoint(from, c.legMin, c.legMax); if (!p) return null
+        len += route(from, p); stops.push(p); from = p
+      }
+      const limit = Math.max(c.minS, Math.min(c.maxS, len / c.mps + c.slackS))
+      const bt = markers.beacon(stops[0], '#fdcb6e')
+      world.setWaypoint(stops[0], 'Tour stop 1')
+      toast(`🧑‍🤝‍🧑 Lead the tour: ${c.stops} stops, ${Math.round(limit)} s. Arrive under ${c.maxMps} m/s so the tourists keep up.`, 5500)
+      let t = 0, i = 0, scolded = 0
+      return {
+        handles: [bt],
+        hud: () => `🧑‍🤝‍🧑 tour · stop ${Math.min(i + 1, c.stops)}/${c.stops} · ${Math.max(0, Math.ceil(limit - t))} s`,
+        update(dt) {
+          t += dt; scolded = Math.max(0, scolded - dt)
+          if (dist(world.pos(), stops[i]) <= c.arriveM) {
+            if (world.speed() < c.maxMps) {
+              i++
+              if (i >= c.stops) return 'win'
+              bt.move(stops[i]); world.setWaypoint(stops[i], `Tour stop ${i + 1}`)
+              toast(`🧑‍🤝‍🧑 Stop ${i}/${c.stops} done. On to the next!`, 2500)
+            } else if (scolded <= 0) { scolded = 4; toast('🐌 Slower! The tourists cannot keep up.', 2000) }
+          }
+          return t > limit ? 'fail' : null
         },
       }
     },
