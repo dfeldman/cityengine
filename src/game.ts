@@ -167,7 +167,7 @@ const BLOCKED_GAP_M = 2.5, BLOCKED_HINT_S = 3
 /** stalled this long before it counts as blocked (a red-light queue clears sooner; ↓ there must still just ease off), s; a one-press reverse ends after backing this far, m */
 const BLOCKED_SETTLE_S = 3, REVERSE_MAX_M = 2.5
 /** held behind the same crowd cyclist this long, the rider overtakes (it stops counting for CYCLIST_PASSED_S), s */
-const CYCLIST_PASS_S = 2.5, CYCLIST_PASSED_S = 12
+const CYCLIST_PASS_S = 2.5, CYCLIST_PASSED_S = 12, CYCLIST_HELD_GAP_M = 5
 import type { CityQueries, GameMode as PlayedGame, ModeHost } from './game/mode.ts' // GAME MODES (docs/GAME-MODES.md)
 import { makeMode, NO_MODE, pickGame } from './game/games.ts'
 import { TestKit } from './game/testkit.ts'
@@ -1357,7 +1357,11 @@ export async function game(canvas: HTMLCanvasElement, opts: {
       const gap = Math.max(0, along - 1.9)
       if (!best || gap < best.gap) { best = { gap, speed: Math.max(0, w.speed * Math.cos(w.heading - r.heading)) }; holder = w }
     }
-    if (holder !== bikeHolder) { bikeHolder = holder; bikeHeldSince = now }
+    // only a cyclist that is really holding the rider up counts towards the pass: close ahead, and no faster than the
+    // rider is going (riding behind a quicker one is just riding)
+    const holding = !!best && best.gap < CYCLIST_HELD_GAP_M && best.speed <= (lastState?.speed ?? 0) + 0.5
+    if (!holding) { bikeHolder = null }
+    else if (holder !== bikeHolder) { bikeHolder = holder; bikeHeldSince = now }
     else if (holder && now - bikeHeldSince > CYCLIST_PASS_S) { passedBikes.set(holder, now); bikeHolder = null; overtakeNudge = true; return null }
     return best
   }
