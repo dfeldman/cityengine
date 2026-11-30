@@ -554,7 +554,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
       world, ui, state, markers, wanted, bikes, dialogue, resolve, stolen, trail: () => trail, text, reward, rel, rand, placeName, dropLeftBike: () => { if (leftBike) { bikes.remove(leftBike.id); leftBike = null } },
       lead: () => lead, setLead,
       // not over an event the rider is in, nor a dialogue: the mission's street moment waits its turn (it just doesn't happen)
-      street: (k) => (TRAVEL_KINDS as readonly string[]).includes(k) && !ambient.current() && !ui.busy() && ambient.start(k as AmbientKind),
+      street: (k) => (TRAVEL_KINDS as readonly string[]).includes(k) && !ambient.current() && !ui.busy() && ambient.start(k as AmbientKind) ? ambient.at?.() ?? world.pos() : null,
     })
     running = scope
     refreshJm()

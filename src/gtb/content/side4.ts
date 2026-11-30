@@ -116,15 +116,22 @@ const foodCritic: MissionDef = {
     const c = await ctx.choose('jm', 'Gérard presses a notebook into your hand. It has a drawing of a fork on it.', ['I have no taste.', 'Who is the editor?'])
     await ctx.say('gerard', c === 0 ? 'Perfect! Neutral! Like Switzerland!' : 'A lovely man. He has never seen me. This is why it works.')
     const n0 = num(ctx, 'n_food'), left = clockLeft(ctx, K.foodSeconds), obj = objective(ctx)
-    ctx.street?.('vendor')
-    let nextStand = ctx.world.time() + K.foodStandEvery
+    // one stand at a time, the GPS on it; the next as soon as one is eaten at (or the last was left behind)
+    let placedAt = -Infinity, eaten = 0, nextTry = 0
+    const place = (t: number): void => {
+      const at = ctx.street?.('vendor')
+      if (at) { placedAt = t; ctx.world.setWaypoint(at, 'a food stand') } else nextTry = t + 4
+    }
+    place(ctx.world.time())
     await ctx.waitFor(() => {
       const l = left(), got = num(ctx, 'n_food') - n0, t = ctx.world.time()
       if (l <= 0) ctx.fail('The deadline passed. "Le Petit Gourmand" ran a review of a different cyclist. He liked the sausages.')
-      if (t >= nextStand) { ctx.street?.('vendor'); nextStand = t + K.foodStandEvery }
+      if (got > eaten) { eaten = got; placedAt = -Infinity }
+      if (got < K.foodNeed && t >= nextTry && t - placedAt > (placedAt === -Infinity ? 0 : K.foodStandEvery)) place(t)
       obj(`Eat at street stands ${got}/${K.foodNeed} — ${Math.ceil(l)} s`)
       return got >= K.foodNeed
     })   // (no timeLimit: it draws a second countdown and marks the step as timed; left() fails it)
+    ctx.world.setWaypoint(null)
     ctx.objective(null)
     await ctx.radio('gerard', '📞 They loved you! The editor is "full". I did not ask of what.')
   },

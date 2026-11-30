@@ -42,7 +42,7 @@ export interface MissionHost {
   lead(): 'jm' | 'zoe'
   setLead(lead: 'jm' | 'zoe'): void
   /** a street event now, on the way (core/ambient.ts kinds that fit a mission's ride: 'vendor', 'tourist', 'pigeon') */
-  street?(kind: string): boolean
+  street?(kind: string): XZ | null
   rand(): number
   /** PLACES[id].name */
   placeName(id: string): string | undefined
@@ -486,7 +486,7 @@ export function createScope(def: MissionDef, h: MissionHost): MissionScope {
     reward(money, respect) { alive(); h.reward(money, respect) },
     rel(npc, delta) { h.rel(npc, delta) },
     setLead(lead) { alive(); h.setLead(lead) },
-    street(kind) { alive(); return h.street?.(kind) ?? false },
+    street(kind) { alive(); return h.street?.(kind) ?? null },
     fail(reason): never { throw new MissionFailed(reason) },
     at,
     beacon(place, colour) {
