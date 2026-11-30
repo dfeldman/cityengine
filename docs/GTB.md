@@ -169,7 +169,9 @@ the HUD shows **Next: <chapter> — giver (place)**; timer/counter lines and a G
 - **Ambient street events** (`ambient.ts`, one at a time): tourist asking the way, unlocked Vélib', pigeon ambush,
   blocked bike lane, street race, busker tempo, **food stand** (`content/food.ts`: crêpes, boulangerie, café, ice
   cream, fruit, falafel; L while slow buys; food refills energy, some boosts; below 40% energy a stand comes first),
-  **steal chance** (a bike faster than yours, unlocked outside a café: take it within 25 s and nobody saw, no heat,
+  **dog** (outrun a yapping dog), **high five** (a fan at the kerb: pass close at a sensible speed), **baguette** (catch one
+  a bakery bike dropped: a snack), **manif** (free roam: a demo blocks the street; join the chant or detour),
+    **steal chance** (a bike faster than yours, unlocked outside a café: take it within 25 s and nobody saw, no heat,
   +2 respect; after that the owner is back); plus passer-by shouts.
 - **Skill mechanics instead of crashes and bikejackings** (owner, 2026-11-29):
   - **Street gigs** (`core/gigs.ts`, `content/gigs.ts`): 30–120 s jobs from a stranger at the kerb, offered by the pacing
