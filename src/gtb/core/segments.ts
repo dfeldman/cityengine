@@ -163,8 +163,22 @@ export function createSegments(world: GtbWorld, ui: GtbUi, markers: Markers, sta
     get running() { return run ? run.seg.def.id : null },
     hud() {
       if (!run) return null
-      const b = best(run.seg.def.id)
-      return `⏱ ${fmtTime(world.time() - run.t0)} · par ${fmtTime(run.seg.def.par)} · best ${b === null ? '—' : fmtTime(b)}`
+      const b = best(run.seg.def.id), t = world.time() - run.t0
+      // the gap to the legend: how far along the route each of you is, in seconds at the par pace
+      let gap = ''
+      if (run.ghost) {
+        const g = run.ghost, L = g.cum[g.cum.length - 1], me = world.pos()
+        let bestD = Infinity, along = 0
+        for (let i = 1; i < g.path.length; i++) {
+          const a = g.path[i - 1], c = g.path[i], dx = c.x - a.x, dz = c.z - a.z, l2 = dx * dx + dz * dz || 1
+          const k = Math.max(0, Math.min(1, ((me.x - a.x) * dx + (me.z - a.z) * dz) / l2))
+          const d = Math.hypot(a.x + dx * k - me.x, a.z + dz * k - me.z)
+          if (d < bestD) { bestD = d; along = g.cum[i - 1] + k * Math.sqrt(l2) }
+        }
+        const secs = Math.round((Math.min(L, (t / run.seg.def.par) * L) - along) / (L / run.seg.def.par))
+        gap = secs > 0 ? ` · ${run.seg.def.legend.split(' ')[0]} +${secs} s` : secs < 0 ? ` · you +${-secs} s` : ' · neck and neck'
+      }
+      return `⏱ ${fmtTime(t)}${gap} · best ${b === null ? '—' : fmtTime(b)}`
     },
     blips() {
       if (run) return [{ at: run.seg.b, colour: '#ffd23f', label: `Finish: ${run.seg.def.name}` }]
