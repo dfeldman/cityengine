@@ -1167,6 +1167,11 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
       style.tick(dt, onFoot || dialogue.holding() ? 'busy' : 'free')
       segments.tick(dt, gigs.engaged || onFoot ? 'busy' : running?.def.open && state.stars === 0 ? 'free' : am)
       if (!dialogue.holding() && !ui.busy() && !ui.phoneOpen() && !world.paused()) hide.tick(dt)
+      // first sight of a segment gate: what it is (once per save)
+      if (!state.flags.tip_segment && am === 'free' && segments.running === null && segments.blips().length && !ui.busy()) {
+        state.flags.tip_segment = true
+        ui.toast('⏱ A blue gate on the map is a SEGMENT: ride through it heading for its finish and the clock starts. Beat the local legend for a crown.', 8000)
+      }
       // first time an officer pulls up alongside: how to shake him (once per save)
       if (state.stars > 0 && !state.flags.tip_alongside) {
         const me = world.pos(), near = ((wanted as { cops?(): { at: XZ }[] }).cops?.() ?? []).some(c => dist(c.at, me) < 5)
