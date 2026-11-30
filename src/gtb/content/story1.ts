@@ -41,8 +41,8 @@ const S1_TIME_LIMIT = 0
 const S1_PHONE_WAIT = 25
 /** story1: seconds into the ride when the courier (Zoé) cuts JM off */
 const S1_ZOE_AT = 7
-/** seconds into the ride when Gérard points out a food stand (after his chatter: 4 + 6 × 14 s) */
-const S1_FOOD_AT = 105
+/** seconds into the ride when Gérard points out a food stand (after his chatter, whose last line lands at ~137 s) */
+const S1_FOOD_AT = 140
 /** story1: the freeze-frame card when the courier cuts in (title, subtitle) */
 const S1_ZOE_CARD: [string, string] = ['PINK BAR TAPE', 'no brakes · no lock · no apologies']
 /** story2: Zoé's fixie stands this far from Mamie Josette's door (world metres, x east / z north) */
