@@ -56,6 +56,8 @@ export function speedFor(t) {
 
 /** a stop-in-a-spot step ('…and stop facing X'): roll in slowly over the last metres, or the stop overshoots the spot */
 function approach(t, gps) {
+  // (a street stand: slow right down by it, so the L pill — which wants ≤ 4.5 m/s — comes up)
+  if (gps !== null && gps < 25 && /street stands|food stand|Buy food/i.test(t)) return 2
   return gps !== null && gps < APPROACH_M && /then stop|and stop|stop facing|stop dead/i.test(t) && !/\bSTOP\b/.test(t) ? APPROACH_MPS : null
 }
 const APPROACH_M = 90, APPROACH_MPS = 3.5
