@@ -908,7 +908,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
       ['Golden croissants', `${s.croissants}/${content.croissants.length || CROISSANT_COUNT}`],
       ['Distance ridden', `${(s.metres / 1000).toFixed(1)} km`], ['Money earned', `€${s.moneyEarned}`], ['Cheats used', String(s.cheatsUsed)],
       ['Bikes in the garage', String(state.garage.length)], ['Current bike', bikeDef(state.bike).name],
-      ['Street cred', RANKS[rankIndex(state.respect)].title], ['Street gigs done', String(Number(state.flags.n_gigs ?? 0))],
+      ['Street cred', RANKS[rankIndex(state.respect)]?.title ?? ''], ['Street gigs done', String(Number(state.flags.n_gigs ?? 0))],
       ['Best style combo', `×${Number(state.flags.max_combo ?? 0)}`],
       ['Segment crowns', `${Object.keys(state.flags).filter(k => k.startsWith('seg_kom_') && state.flags[k]).length}/${SEGMENTS.length}`],
       ['Officers stopped by bell', String(Number(state.flags.n_startle ?? 0))], ['Street food eaten', String(Number(state.flags.n_food ?? 0))],

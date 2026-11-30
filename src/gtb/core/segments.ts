@@ -172,8 +172,9 @@ export function createSegments(world: GtbWorld, ui: GtbUi, markers: Markers, sta
         // the nearest point of the route, searched only near where the rider was last (a route that doubles back would
         // otherwise jump the gap to its other leg)
         let bestD = Infinity, along = g.along
-        for (let i = 1; i < g.path.length; i++) {
-          if (g.cum[i] < g.along - 60 || g.cum[i - 1] > g.along + 120) continue
+        for (let pass = 0; pass < 2 && !(bestD < 40); pass++) for (let i = 1; i < g.path.length; i++) {
+          // (a second pass over the whole route when the rider is nowhere near the window: a shortcut, a parallel street)
+          if (pass === 0 && (g.cum[i] < g.along - 60 || g.cum[i - 1] > g.along + 120)) continue
           const a = g.path[i - 1], c = g.path[i], dx = c.x - a.x, dz = c.z - a.z, l2 = dx * dx + dz * dz || 1
           const k = Math.max(0, Math.min(1, ((me.x - a.x) * dx + (me.z - a.z) * dz) / l2))
           const d = Math.hypot(a.x + dx * k - me.x, a.z + dz * k - me.z)

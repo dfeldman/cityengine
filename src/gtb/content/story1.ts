@@ -257,6 +257,8 @@ const story1: MissionDef = {
       if (ctx.state.flags[`tip_${key}`]) continue
       void (async () => {
         if (await maybe(ctx, () => arrived, at)) return
+        // not over a dialogue: wait for a clear moment (a tip shown under one is lost)
+        if (!(await maybe(ctx, () => arrived || !ctx.ui.busy(), 30)) || arrived) return
         ctx.state.flags[`tip_${key}`] = true
         ctx.ui.toast(text, 6500)
       })().catch(() => { /* the mission ended first */ })
