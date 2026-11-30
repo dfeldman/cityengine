@@ -3408,7 +3408,8 @@ export async function game(canvas: HTMLCanvasElement, opts: {
       loco?.frame(dt)
       // braking to get off or on: the pedals stop
       const measured = loco?.braking ? { ...controls.measured(), power: 0, speed: 0, cadence: 0 } : controls.measured()
-      const given = testkit.cruiseAt !== null ? { ...measured, power: testkit.watts(hold ? 0 : dt, lastState?.speed ?? 0, (ride as unknown as { cfg?: { topSpeed?: number } }).cfg?.topSpeed ?? 15.6), cadence: 85 } // test kit cruise: the bar is bypassed
+      // (the test kit's cruise yields to a switch's braking too: a bot pressing L at speed must still come to a stop)
+      const given = testkit.cruiseAt !== null && !loco?.braking ? { ...measured, power: testkit.watts(hold ? 0 : dt, lastState?.speed ?? 0, (ride as unknown as { cfg?: { topSpeed?: number } }).cfg?.topSpeed ?? 15.6), cadence: 85 } // test kit cruise: the bar is bypassed
         : energy && measured.power !== null ? { ...measured, power: energy.allowed(measured.power) } : measured
       // aboard a streetcar or cable car the legs rest: the bar refills as fast as it can (owner, 2026-10-01)
       if (energy && riding) energy.spend(0, dt)
