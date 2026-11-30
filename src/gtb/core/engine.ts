@@ -53,6 +53,8 @@ const BLIP_EVERY_S = 0.5, AUTOSAVE_S = 60, RADIO_LINE_S = 12
 const TEXT_MIN_S = 180, TEXT_MAX_S = 360
 /** share of the pacing director's street-event slots given to a quick gig (core/gigs.ts) in free roam */
 const PACING_GIG_SHARE = 0.4
+/** besides the quiet-filler: a gig offered every this many seconds of free roam (the toast stream rarely leaves 28 s quiet) */
+const GIG_EVERY_MIN_S = 75, GIG_EVERY_MAX_S = 140
 const SHOUT_CHANCE = 0.4
 const FINE_BASE = 50, FINE_PER_STAR = 50
 const TRAIL_STEP_M = 1, TRAIL_MAX = 400
@@ -307,6 +309,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
     },
   })
   const gigs = createGigs(wpProxy('gig'), ui, markers, { reward, rand })
+  let gigClock = 0, gigNext = GIG_EVERY_MIN_S
   const style = createStyle(world, ui, { reward })
   // Strava-style timed segments (core/segments.ts, content/segments.ts): free roam's street races against the clock
   const segments = createSegments(wpProxy('segment'), ui, markers, state, { reward })
@@ -1123,6 +1126,10 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
       // the heat came on mid-gig (a steal, a red light): the gig is off
       if (state.stars > 0 && gigs.current()) gigs.cancel()
       gigs.tick(dt, am)
+      if (am === 'free' && !onFoot && !gigs.current() && !ambient.active && segments.running === null && !ui.busy()) {
+        gigClock += dt
+        if (gigClock >= gigNext && gigs.offer()) { gigClock = 0; gigNext = GIG_EVERY_MIN_S + rand() * (GIG_EVERY_MAX_S - GIG_EVERY_MIN_S) }
+      } else if (gigs.current()) gigClock = 0
       // a gig in hand: no street event on top of it
       ambient.tick(dt, gigs.engaged ? 'busy' : am)
       // riding skill, so not on foot
