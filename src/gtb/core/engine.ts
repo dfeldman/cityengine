@@ -62,6 +62,14 @@ const PACING_GIG_SHARE = 0.4
 const ZOE_RIDE_LINE_S = 70
 /** seconds of riding together per bump of her meter, and the bump */
 const ZOE_RIDE_HEART_S = 300, ZOE_RIDE_HEART = 4
+const JM_RIDE_LINES = [
+  "Did you know this street was cobbled in 1852? I didn't. I read it on a sign. Just now.",
+  'Tonton says we should come for soup. The soup says nothing. The soup has given up.',
+  'In the commune we rode in silence for hours. This is better. You can tell me to be quiet.',
+  'I timed that last stretch. We were very fast. I was mostly drafting you. Thank you.',
+  "That pigeon has been following us since République. I think it likes you. Everyone does.",
+  "Your mother called me. I don't know how she got my number. She asked about my intentions. I said 'cycling'.",
+]
 const ZOE_RIDE_LINES = [
   'you brake like you\'re apologising to the road.',
   'that café does the good croissants. the ones gérard pretends he baked.',
@@ -975,8 +983,9 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
     // GTA-style character switch (after story6; off during the story8→story9 break, when Zoé is away)
     const swTo: 'jm' | 'zoe' = roamLead() === 'zoe' ? 'jm' : 'zoe'
     const swIdx = !running && state.done.includes('story6') ? items.push({ label: `🔄 Switch to ${swTo === 'zoe' ? 'Zoé' : 'JM'}`, detail: inBreak() ? 'Zoé is gone. Nobody knows where. (The Mime knows.)' : swTo === 'zoe' ? 'Zoé, somewhere in Belleville' : 'JM, wherever you left him', disabled: inBreak() }) - 1 : -1
-    const rideIdx = state.done.includes('story3') && lead === 'jm' && !inBreak()
-      ? items.push({ label: zoeRide ? '🚲 Tell Zoé to go home' : '🚲 Ride with Zoé', detail: zoeRide ? 'she will pretend not to mind' : 'she rides alongside, and talks', disabled: !!running }) - 1 : -1
+    const mate = lead === 'jm' ? 'Zoé' : 'JM'
+    const rideIdx = state.done.includes('story3') && !inBreak()
+      ? items.push({ label: zoeRide ? `🚲 Tell ${mate} to go home` : `🚲 Ride with ${mate}`, detail: zoeRide ? (mate === 'Zoé' ? 'she will pretend not to mind' : 'he will mind, visibly') : mate === 'Zoé' ? 'she rides alongside, and talks' : 'he rides alongside, and talks. a lot', disabled: !!running }) - 1 : -1
     const i = await holdMenu('Missions', items, running ? 'Finish the current mission first.' : 'Pick one to set the GPS.')
     if (i < 0) return   // cancelled (and -1 is also rideIdx / swIdx when they aren't offered)
     if (i === 0) void ui.stats('Stats', statsRows())
@@ -1159,20 +1168,22 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
    * following the trail like a mission companion), a line now and then. Off when a mission starts, when the lead
    * switches, or on asking her to go.
    */
-  let zoeRide: { h: MarkerHandle; pos: XZ; nextLine: number; together: number } | null = null
+  // (as Zoé, the one riding along is JM: `who` is whoever isn't leading when it started)
+  let zoeRide: { who: 'zoe' | 'jm'; h: MarkerHandle; pos: XZ; nextLine: number; together: number } | null = null
   function setZoeRide(on: boolean): void {
-    if (on && state.stars >= 3) { ui.toast('🚲 Zoé: "with three stars on you? no."', 3000); return }
+    const who: 'zoe' | 'jm' = lead === 'jm' ? 'zoe' : 'jm'
+    if (on && state.stars >= 3) { ui.toast(who === 'zoe' ? '🚲 Zoé: "with three stars on you? no."' : '🚲 JM: "Three stars? I have a heart condition. Emotionally."', 3000); return }
     if (on && !zoeRide) {
       const q = trailBehind(trail, world.pos(), world.heading(), COMPANION_BACK_M)
       const pos = { x: q.p.x + Math.cos(q.heading) * COMPANION_SIDE_M, z: q.p.z - Math.sin(q.heading) * COMPANION_SIDE_M }
-      zoeRide = { h: markers.rider(pos, COMPANION_ZOE, 'zoe'), pos, nextLine: world.time() + 20, together: 0 }
-      void dialogue.radio('zoe', pick(['fine. but i choose the music.', 'ok. try to keep up.', 'i was going this way anyway.'])!).catch(() => {})
+      zoeRide = { who, h: who === 'zoe' ? markers.rider(pos, COMPANION_ZOE, 'zoe') : markers.rider(pos, dialogue.look('jm').colour, 'jm'), pos, nextLine: world.time() + 20, together: 0 }
+      void dialogue.radio(who, pick(who === 'zoe' ? ['fine. but i choose the music.', 'ok. try to keep up.', 'i was going this way anyway.'] : ["Yes! I mean — sure. If you're going that way. I'm going every way.", 'I brought a croissant. For morale. Mine.'])!).catch(() => {})
     } else if (!on && zoeRide) { zoeRide.h.remove(); zoeRide = null }
   }
   function tickZoeRide(dt: number): void {
     if (!zoeRide) return
-    if (running || lead !== 'jm' || state.stars >= 3) {
-      if (state.stars >= 3 && !running) void dialogue.radio('zoe', 'three stars? i don\'t know you. (she peels off down an alley)').catch(() => {})
+    if (running || lead === zoeRide.who || state.stars >= 3) {
+      if (state.stars >= 3 && !running) void dialogue.radio(zoeRide.who, zoeRide.who === 'zoe' ? 'three stars? i don\'t know you. (she peels off down an alley)' : 'Three stars! I will… create a diversion. Somewhere else. Bye!').catch(() => {})
       setZoeRide(false); return
     }
     const me = world.pos(), q = trailBehind(trail, me, world.heading(), COMPANION_BACK_M)
@@ -1183,8 +1194,8 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
     zoeRide.h.move(zoeRide.pos, q.heading)
     // time together counts (her meter, state.rel.zoe): a heart's worth every ZOE_RIDE_HEART_S of riding side by side
     if (world.speed() > 1) zoeRide.together += dt
-    if (zoeRide.together >= ZOE_RIDE_HEART_S) { zoeRide.together = 0; rel('zoe', ZOE_RIDE_HEART); bump('n_zoe_rides'); ui.toast('♥ Zoé will remember that ride. (She says she won\'t.)', 4000) }
-    if (world.time() >= zoeRide.nextLine && !ui.busy() && !dialogue.holding() && !gigs.engaged) { zoeRide.nextLine = world.time() + ZOE_RIDE_LINE_S * (0.8 + rand() * 0.4); void dialogue.radio('zoe', pick(ZOE_RIDE_LINES)!).catch(() => {}) }
+    if (zoeRide.together >= ZOE_RIDE_HEART_S) { zoeRide.together = 0; rel('zoe', ZOE_RIDE_HEART); bump('n_zoe_rides'); ui.toast(zoeRide.who === 'zoe' ? '♥ Zoé will remember that ride. (She says she won\'t.)' : '♥ JM hums the Tour theme all the way. Off-key. You don\'t stop him.', 4000) }
+    if (world.time() >= zoeRide.nextLine && !ui.busy() && !dialogue.holding() && !gigs.engaged) { zoeRide.nextLine = world.time() + ZOE_RIDE_LINE_S * (0.8 + rand() * 0.4); void dialogue.radio(zoeRide.who, pick(zoeRide.who === 'zoe' ? ZOE_RIDE_LINES : JM_RIDE_LINES)!).catch(() => {}) }
   }
 
   function interact(): boolean {
