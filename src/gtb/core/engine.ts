@@ -18,6 +18,7 @@ import { createScope, type MissionScope } from './missions.ts'
 import { createPacing } from './pacing.ts'
 import { createGigs } from './gigs.ts'
 import { createStyle } from './style.ts'
+import { createSegments } from './segments.ts'
 import type { AmbientMode } from './ambient.ts'
 import type { PhoneCall } from '../content/calls.ts'
 import type { SpeakerLook } from '../api.ts'
@@ -289,6 +290,8 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
   // quick street gigs (core/gigs.ts, offered by the pacing director) and the style combo (core/style.ts)
   const gigs = createGigs(world, ui, markers, { reward, rand })
   const style = createStyle(world, ui, { reward })
+  // Strava-style timed segments (core/segments.ts, content/segments.ts): free roam's street races against the clock
+  const segments = createSegments(world, ui, markers, state, { reward })
 
   // ---------------------------------------------------------------- pacing: every line and toast is a beat
   const beats: { t: number; k: string; text: string }[] = []
@@ -800,7 +803,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
     canTalk: () => lead === 'jm' && !ui.busy() && !ui.phoneOpen() && !dialogue.holding() && !world.paused(),
     // the quiet filled by a street event, or now and then in free roam a gig
     ambient: {
-      get engaged() { return ambient.engaged || gigs.engaged },
+      get engaged() { return ambient.engaged || gigs.engaged || segments.running !== null },
       kick: () => (ambientMode() === 'free' && !ambient.active && rand() < PACING_GIG_SHARE && gigs.offer()) || ambient.kick(),
     },
     calls: content.calls ?? [],
@@ -1088,6 +1091,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
       // a gig in hand: no street event on top of it
       ambient.tick(dt, gigs.engaged ? 'busy' : am)
       style.tick(dt, am)
+      segments.tick(dt, gigs.engaged ? 'busy' : am)
     }
     pacing.tick()
 
@@ -1099,7 +1103,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
       if (!running) refreshStarts(shown)
       refreshNpcs()
       tickCroissants(me, false)
-      world.setBlips(blips(shown))
+      world.setBlips([...blips(shown), ...segments.blips().map((b, i) => ({ id: `seg${i}`, at: b.at, colour: b.colour, glyph: '⏱' }))])
     }
     if (croissantMarkers.size) tickCroissants(me, true)
     if (freeWaypoint && !running && dist(me, freeWaypoint) <= WAYPOINT_ARRIVE_M) setFreeWaypoint(null)
@@ -1134,7 +1138,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
     tickScore()
     ui.hud({
       money: state.money, stars: state.stars, respect: state.respect,
-      objective: running ? running.objective : nextObjective, police: copReadout(), timer: running?.timer ?? null, counter: running?.counter ?? style.hud(),
+      objective: running ? running.objective : nextObjective, police: copReadout(), timer: running?.timer ?? null, counter: running?.counter ?? segments.hud() ?? style.hud(),
       completion: completionNow, radio: radioText, lead,
     } as Parameters<GtbUi['hud']>[0])
   }
