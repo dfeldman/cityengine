@@ -1362,7 +1362,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
     // rider is going (riding behind a quicker one is just riding)
     // (both moving: a cyclist waiting at a red light ahead of a waiting rider is a queue, not an overtake)
     const v = lastState?.speed ?? 0
-    const holding = !!best && best.gap < CYCLIST_HELD_GAP_M && v > 0.8 && best.speed > 0.5 && best.speed <= v + 0.5   // (0.8: the crawl behind a commuter was 1.4–2.5 m/s)
+    const holding = !!best && best.gap < CYCLIST_HELD_GAP_M && v > 0.8 && best.speed > 1 && best.speed <= v + 0.5   // (0.8: the crawl behind a commuter was 1.4–2.5 m/s)
     if (!holding) { bikeHolder = null }
     else if (holder !== bikeHolder) { bikeHolder = holder; bikeHeldSince = now }
     else if (holder && now - bikeHeldSince > CYCLIST_PASS_S) { passedBikes.set(holder, now); bikeHolder = null; overtakeNudge = true; return null }

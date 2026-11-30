@@ -312,19 +312,20 @@ export function createAmbient(world: GtbWorld, ui: GtbUi, markers: Markers, stat
         const run = Math.max(0, t - AMBIENT.race.countdown) * AMBIENT.race.mps
         const seg = Math.min(path.length - 1, run / 5), i = Math.floor(seg), f = seg - i
         const a = path[i], b = path[Math.min(path.length - 1, i + 1)]
-        rider.move({ x: a.x + (b.x - a.x) * f, z: a.z + (b.z - a.z) * f }, Math.atan2(b.x - a.x, b.z - a.z))
+        const rivalAt = { x: a.x + (b.x - a.x) * f, z: a.z + (b.z - a.z) * f }
+        rider.move(rivalAt, Math.atan2(b.x - a.x, b.z - a.z))
         if (t >= AMBIENT.race.countdown && !announced) { announced = true; toast('🏁 GO!', 1500) }
         const dNow = dist(world.pos(), lm.at)
-        if (dNow < bestD - 5) { bestD = dNow; stale = 0 } else stale += dt
+        // (only while riding, after the countdown: a red light is not quitting)
+        if (dNow < bestD - 5) { bestD = dNow; stale = 0 } else if (announced && world.speed() > 1.5) stale += dt
         if (announced && stale > AMBIENT.race.ignoreS) {
           toast(zoe ? '🚲 Zoé looks back, sees you sightseeing, and waves without turning round. Race abandoned. By you.' : '🛵 The courier shrugs: "Not racing? Fine." Race over.', 4000)
           return true
         }
         if (announced && t >= nextCall) {
           nextCall = t + AMBIENT.race.callEveryS
-          // the rival's distance to go: the rest of the route from their point on it
-          let dThem = 0
-          for (let j = Math.min(path.length - 1, Math.floor(seg)); j < path.length - 1; j++) dThem += dist(path[j], path[j + 1])
+          // like with like: both as the crow flies to the finish
+          const dThem = dist(rivalAt, lm.at)
           toast(dThem < dNow ? `🏁 ${who} is ahead — ${Math.round(dNow)} m to go` : `🏁 You lead! ${Math.round(dNow)} m to ${name}`, 2500)
         }
         if (dist(world.pos(), lm.at) <= AMBIENT.race.arriveM) {
@@ -425,9 +426,9 @@ export function createAmbient(world: GtbWorld, ui: GtbUi, markers: Markers, stat
   let lastChance = -Infinity
   function mkChance(): Ev | null {
     if (!deps.chanceBike || clock - lastChance < AMBIENT.chance.cooldownS) return null
-    lastChance = clock
     const p = ahead(AMBIENT.spawnMinM * 0.5, AMBIENT.spawnMaxM * 0.7); if (!p) return null
     const b = deps.chanceBike(p); if (!b) return null
+    lastChance = clock   // (only once one is really there)
     const bt = markers.beacon(p, '#7dff9a')
     toast(`🔓 ${b.name}, unlocked outside a café ahead. The owner just went in for an espresso. ${AMBIENT.chance.windowS} seconds, maybe.`, 6000)
     pitch(`Unlocked. Untouched. Unwatched. ${b.name}. I am not saying I will. I am saying the universe is asking.`)
@@ -455,7 +456,7 @@ export function createAmbient(world: GtbWorld, ui: GtbUi, markers: Markers, stat
 
   function mkDog(): Ev {
     const look: SpeakerLook = { name: 'Small dog', colour: '#c8a165', emoji: '🐕' }
-    const behind = (): XZ => { const me = world.pos(), d = dir ?? { x: 1, z: 0 }; return { x: me.x - d.x * AMBIENT.dog.backM, z: me.z - d.z * AMBIENT.dog.backM } }
+    const behind = (): XZ => { const me = world.pos(), d = dir ?? { x: 1, z: 0 }, q = { x: me.x - d.x * AMBIENT.dog.backM, z: me.z - d.z * AMBIENT.dog.backM }; return world.snap(q) ?? q }
     const h = markers.npc(behind(), look)
     toast(`🐕 A small dog bolts after you, yapping — keep above ${AMBIENT.dog.minSpeed} m/s for ${AMBIENT.dog.seconds} s!`, 4500)
     ride('Small dog', look.colour, look.emoji, 'Yap yap YAP. (Translation: that sandwich is mine, cycliste.)')
@@ -546,7 +547,8 @@ export function createAmbient(world: GtbWorld, ui: GtbUi, markers: Markers, stat
     const handles: MarkerHandle[] = []
     for (let i = 0; i < n; i++) {
       const o = (i - (n - 1) / 2) * c.spreadM
-      handles.push(markers.npc({ x: p.x - d.z * o, z: p.z + d.x * o }, { ...look, emoji: pick(['📢', '🪧', '🚩']) }))
+      const q = { x: p.x - d.z * o, z: p.z + d.x * o }
+      handles.push(markers.npc(world.snap(q) ?? q, { ...look, emoji: pick(['📢', '🪧', '🚩']) }))
     }
     handles.push(markers.beacon(p, '#e74c3c'))
     toast('📢 MANIF! A demonstration fills the street ahead. Nobody is getting through. Join in, or take a side street.', 5000)

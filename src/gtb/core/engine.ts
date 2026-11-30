@@ -547,6 +547,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
       street: (k) => (TRAVEL_KINDS as readonly string[]).includes(k) && !ambient.current() && !ui.busy() && ambient.start(k as AmbientKind),
     })
     running = scope
+    refreshJm()
     gigs.cancel()   // a street gig does not outlive the start of a real mission
     nextObjective = null
     clearStarts()
@@ -1086,11 +1087,6 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
     if (wanted.stars > 0) {
       for (const k of paintShops) if (dist(me, resolve(k)) <= PAINT_RADIUS) return setAction(`L — Respray (€${RESPRAY_PRICE}): lose the heat`, respray)
     }
-    if (jmHub && !running && dist(me, jmHub.at) <= NPC_RADIUS) return setAction('L — Talk to JM', () => runInteraction(async () => {
-      const [a, b] = pick(JM_HUB_LINES)!
-      await dialogue.say('jm', a)
-      await dialogue.say('zoe', b)
-    }))
     const est = running ? null : estate.action(me)
     if (est) return setAction(est.text, () => runInteraction(est.run))
     // street events also on a mission's plain ride (the food stand, the tourist: core/ambient.ts TRAVEL_KINDS)
@@ -1098,6 +1094,12 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
     if (amb) return setAction(amb.text, () => runInteraction(amb.run))
     const gig = running ? null : gigs.action()
     if (gig) return setAction(gig.text, () => runInteraction(gig.run))
+    // JM outside Gérard's while Zoé roams (refreshJm): slow down by him for a word
+    if (jmHub && !running && dist(me, jmHub.at) <= NPC_RADIUS && world.speed() < NPC_MAX_SPEED) return setAction('L — Talk to JM', () => runInteraction(async () => {
+      const [a, b] = pick(JM_HUB_LINES)!
+      await dialogue.say('jm', a)
+      await dialogue.say('zoe', b)
+    }))
     if (bike) return setAction(`L — Steal ${bike.bike.name}${bike.bike.heat ? ` (${'★'.repeat(bike.bike.heat)})` : ''}`, () => steal(bike.id))
     setAction(null, null)
   }
