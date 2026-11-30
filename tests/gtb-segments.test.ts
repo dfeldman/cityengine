@@ -15,7 +15,8 @@ function fx() {
   const toasts: string[] = [], rewards: [number, number | undefined][] = []
   let alive = 0, peak = 0
   const ui = { toast: (t: string) => { toasts.push(t) } } as unknown as GtbUi
-  const markers = { beacon: () => { alive++; peak = Math.max(peak, alive); let gone = false; return { move() {}, setVisible() {}, remove() { if (!gone) { gone = true; alive-- } } } } } as unknown as Markers
+  const mk = () => { alive++; peak = Math.max(peak, alive); let gone = false; return { move() {}, setVisible() {}, remove() { if (!gone) { gone = true; alive-- } } } }
+  const markers = { rider: mk, beacon: () => { alive++; peak = Math.max(peak, alive); let gone = false; return { move() {}, setVisible() {}, remove() { if (!gone) { gone = true; alive-- } } } } } as unknown as Markers
   const state = defaultState('s')
   // start at x=0 (east gate), end at x=1000
   const def = { ...DEF, start: { lat: 0, lon: 0 }, end: { lat: 0, lon: 1 } }

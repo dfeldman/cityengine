@@ -12,6 +12,8 @@ export const SEGMENT = {
   /** under par: base + scale × (fraction under par, capped at capFrac / capFrac) */
   money: { base: 30, scale: 100, capFrac: 0.4, pbOver: 8, repeatShare: 0.25 },
   respect: { kom: 5, pb: 2 },
+  /** the legend's ghost rides the segment at par pace (a rival to see, not a line on the HUD); its jersey */
+  ghost: true, ghostColour: '#f2f2f2',
 }
 
 export type SegmentMode = 'free' | 'travel' | 'busy'
@@ -45,7 +47,7 @@ export function createSegments(world: GtbWorld, ui: GtbUi, markers: Markers, sta
     const a = world.toLocal(def.start), b = world.toLocal(def.end)
     return { def, a: world.snap(a) ?? a, b: world.snap(b) ?? b, armed: true, beacon: null }
   })
-  let run: { seg: Seg; t0: number; finish: MarkerHandle | null } | null = null
+  let run: { seg: Seg; t0: number; finish: MarkerHandle | null; ghost: { h: MarkerHandle; path: XZ[]; cum: number[] } | null } | null = null
   let scan = 0
   const best = (id: string): number | null => { const v = state.flags[bestKey(id)]; return typeof v === 'number' && v > 0 ? v : null }
 
@@ -53,6 +55,7 @@ export function createSegments(world: GtbWorld, ui: GtbUi, markers: Markers, sta
   const end = (): void => {
     if (!run) return
     run.finish?.remove()
+    run.ghost?.h.remove()
     world.setWaypoint(null)
     run = null
   }
@@ -91,12 +94,30 @@ export function createSegments(world: GtbWorld, ui: GtbUi, markers: Markers, sta
     ui.toast(`⏱ Segment abandoned: ${s.def.name} (${why})`, 3500)
   }
 
+  /** the legend on the street: a rider along the route at the par pace */
+  function makeGhost(s: Seg): { h: MarkerHandle; path: XZ[]; cum: number[] } | null {
+    const path = (world as { routePath?(a: XZ, b: XZ): XZ[] | null }).routePath?.(s.a, s.b) ?? [s.a, s.b]
+    if (path.length < 2) return null
+    const cum = [0]
+    for (let i = 1; i < path.length; i++) cum.push(cum[i - 1] + dist(path[i - 1], path[i]))
+    const h = markers.rider(s.a, SEGMENT.ghostColour, s.def.legend)
+    return { h, path, cum }
+  }
+  /** where the ghost is t seconds in (the whole path takes par), and its heading */
+  function ghostAt(g: { path: XZ[]; cum: number[] }, t: number, par: number): { p: XZ; h: number } {
+    const L = g.cum[g.cum.length - 1], d = Math.min(L, (t / par) * L)
+    let i = 1
+    while (i < g.cum.length - 1 && g.cum[i] < d) i++
+    const a = g.path[i - 1], b = g.path[i], k = (d - g.cum[i - 1]) / Math.max(1e-6, g.cum[i] - g.cum[i - 1])
+    return { p: { x: a.x + (b.x - a.x) * k, z: a.z + (b.z - a.z) * k }, h: Math.atan2(b.x - a.x, b.z - a.z) }
+  }
+
   function start(s: Seg): void {
     if (s.beacon) { s.beacon.remove(); s.beacon = null }
     clearBeacons()
     s.armed = false
     const finish = markers.beacon(s.b, '#ffd23f')
-    run = { seg: s, t0: world.time(), finish }
+    run = { seg: s, t0: world.time(), finish, ghost: SEGMENT.ghost ? makeGhost(s) : null }
     world.setWaypoint(s.b, s.def.name)
     const b = best(s.def.id)
     ui.toast(`⏱ SEGMENT: ${s.def.name} — legend: ${s.def.legend} ${fmtTime(s.def.par)}${b !== null ? ` · your best ${fmtTime(b)}` : ''}`, 5000)
@@ -107,6 +128,7 @@ export function createSegments(world: GtbWorld, ui: GtbUi, markers: Markers, sta
     if (run) {
       if (mode !== 'free') { abandon(mode === 'busy' ? 'busy' : 'on a mission'); return }
       const me = world.pos(), r = run
+      if (r.ghost) { const g = ghostAt(r.ghost, world.time() - r.t0, r.seg.def.par); r.ghost.h.move(g.p, g.h) }
       if (dist(me, r.seg.b) <= SEGMENT.finishM) { finish(); return }
       if (world.time() - r.t0 > r.seg.def.par * SEGMENT.abandonX) { abandon('too slow'); return }
       if (distToLine(me, r.seg.a, r.seg.b) > SEGMENT.offLineM) { abandon('off course'); return }
