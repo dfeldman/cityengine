@@ -6,7 +6,7 @@ const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=metal', 
 const p = await b.newPage({ viewport: { width: 640, height: 400 } })
 const errs = []; p.on('pageerror', (e) => errs.push(e.message.slice(0, 200)))
 await p.goto('http://localhost:5210/?city=paris-centre&mode=couch&gtb=1&gtbreset=1&gtbdone=story1')
-await p.waitForFunction('window.gameReady === true && !!window.__unstick && !!window.__gtbWorld', null, { timeout: 400000 })
+await p.waitForFunction('window.gameReady === true && !!window.__unstick && !!window.__gtbWorld && !!window.__gtb', null, { timeout: 400000 })
 await p.waitForTimeout(3000); await p.mouse.click(320, 200).catch(() => {})
 for (let i = 0; i < 4; i++) await p.keyboard.press('ArrowUp')
 const st = () => p.evaluate(() => ({ ...window.__unstick(), at: window.__gtbWorld.pos() }))
@@ -28,12 +28,12 @@ const t0 = Date.now(); let found = null
 while (Date.now() - t0 < Number(a.mins ?? 4) * 60000) {
   await p.waitForTimeout(1000)
   const s = await st()
-  if (s.blocked && s.for > 1.5) { found = s; break }
+  if (s.blocked && s.for > 3.3) { found = s; break }
   if ((Date.now() - t0) % 10000 < 1000) await behindCar()
 }
 console.log('blocked', JSON.stringify(found))
 if (found) {
-  await p.keyboard.press('ArrowDown'); await p.waitForTimeout(2500)
+  await p.keyboard.press('ArrowDown'); await p.waitForTimeout(5000)
   const s1 = await st(); console.log('after ↓', JSON.stringify(s1), 'moved', +Math.hypot(s1.at.x - found.at.x, s1.at.z - found.at.z).toFixed(2), 'm', 'power', await p.evaluate(() => window.__pose?.power ?? null))
   await p.keyboard.press('ArrowUp')
   await p.keyboard.down('ArrowRight'); await p.waitForTimeout(2000); await p.keyboard.up('ArrowRight')
