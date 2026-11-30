@@ -571,10 +571,11 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
       lead: () => lead, setLead,
       // not over an event the rider is in, nor a dialogue: the mission's street moment waits its turn (it just doesn't happen)
       // (a waiting event the rider never reached gives way to the mission's; one they're in the middle of doesn't)
-      street: (k) => (TRAVEL_KINDS as readonly string[]).includes(k) && !ambient.engaged && !ui.busy() && ambient.start(k as AmbientKind) ? ambient.at?.() ?? world.pos() : null,
+      street: (k) => (TRAVEL_KINDS as readonly string[]).includes(k) && !ambient.engaged && !ui.busy() && ambient.start(k as AmbientKind) ? ambient.at?.() ?? null : null,
     })
     running = scope
     refreshJm()
+    setZoeRide(false)   // a mission has its own Zoé, or none
     gigs.cancel()   // a street gig does not outlive the start of a real mission
     nextObjective = null
     clearStarts()
@@ -974,6 +975,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
     const rideIdx = state.done.includes('story3') && lead === 'jm' && !inBreak()
       ? items.push({ label: zoeRide ? '🚲 Tell Zoé to go home' : '🚲 Ride with Zoé', detail: zoeRide ? 'she will pretend not to mind' : 'she rides alongside, and talks', disabled: !!running }) - 1 : -1
     const i = await holdMenu('Missions', items, running ? 'Finish the current mission first.' : 'Pick one to set the GPS.')
+    if (i < 0) return   // cancelled (and -1 is also rideIdx / swIdx when they aren't offered)
     if (i === 0) void ui.stats('Stats', statsRows())
     else if (i === 1) void ui.stats('Achievements', ACHIEVEMENTS.map(a => [`${state.flags[`ach_${a.id}`] ? '✓' : '✗'} ${a.name}`, a.blurb] as [string, string]))
     else if (i === 2) {
@@ -1156,6 +1158,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
    */
   let zoeRide: { h: MarkerHandle; pos: XZ; nextLine: number; together: number } | null = null
   function setZoeRide(on: boolean): void {
+    if (on && state.stars >= 3) { ui.toast('🚲 Zoé: "with three stars on you? no."', 3000); return }
     if (on && !zoeRide) {
       const q = trailBehind(trail, world.pos(), world.heading(), COMPANION_BACK_M)
       const pos = { x: q.p.x + Math.cos(q.heading) * COMPANION_SIDE_M, z: q.p.z - Math.sin(q.heading) * COMPANION_SIDE_M }
@@ -1178,7 +1181,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
     // time together counts (her meter, state.rel.zoe): a heart's worth every ZOE_RIDE_HEART_S of riding side by side
     if (world.speed() > 1) zoeRide.together += dt
     if (zoeRide.together >= ZOE_RIDE_HEART_S) { zoeRide.together = 0; rel('zoe', ZOE_RIDE_HEART); ui.toast('♥ Zoé will remember that ride. (She says she won\'t.)', 4000) }
-    if (world.time() >= zoeRide.nextLine && !ui.busy()) { zoeRide.nextLine = world.time() + ZOE_RIDE_LINE_S * (0.8 + rand() * 0.4); void dialogue.radio('zoe', pick(ZOE_RIDE_LINES)!).catch(() => {}) }
+    if (world.time() >= zoeRide.nextLine && !ui.busy() && !dialogue.holding() && !gigs.engaged) { zoeRide.nextLine = world.time() + ZOE_RIDE_LINE_S * (0.8 + rand() * 0.4); void dialogue.radio('zoe', pick(ZOE_RIDE_LINES)!).catch(() => {}) }
   }
 
   function interact(): boolean {

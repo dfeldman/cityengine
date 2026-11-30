@@ -75,7 +75,9 @@ const crowned: MissionDef = {
       await ctx.waitFor(() => {
         const l = left()
         if (l <= 0) ctx.fail('"nine minutes. i did it in six. in march. in the rain."')
-        if (leg === 'in' && Math.hypot(ctx.world.pos().x - behind.x, ctx.world.pos().z - behind.z) < 15) { leg = 'through'; ctx.world.setWaypoint(b, seg.name) }
+        // through the gate once at the approach point, or near the gate anyway (an approach point off the road can't be reached)
+        const me = ctx.world.pos()
+        if (leg === 'in' && (Math.hypot(me.x - behind.x, me.z - behind.z) < 15 || Math.hypot(me.x - a.x, me.z - a.z) < 30)) { leg = 'through'; ctx.world.setWaypoint(b, seg.name) }
         obj(`Win a segment crown (the Grands-Augustins one is the dare) — ${Math.ceil(l)} s`)
         return komSnap(ctx) !== before
       })   // (no timeLimit: it draws a second countdown and marks the step as timed; left() fails it)
