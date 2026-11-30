@@ -43,6 +43,13 @@ const S1_PHONE_WAIT = 25
 const S1_ZOE_AT = 7
 /** seconds into the ride when Gérard points out a food stand (after his chatter, whose last line lands at ~137 s) */
 const S1_FOOD_AT = 140
+/** the first ride's tips: seconds in, flag key, text */
+const S1_TIPS: [number, string, string][] = [
+  [18, 'effort', '💡 ↑ / ↓ set your effort. Watch the energy bar: run it dry and you bonk.'],
+  [95, 'phone', '💡 Tab opens the Pomme Phone: contacts, texts, codes, stats.'],
+  [185, 'map', '💡 M opens the big map. Blue gates are timed segments; 🔧 is Gérard\'s garage.'],
+  [260, 'getoff', '💡 Q gets you off the bike (and back on). Stuck behind a stopped car? ↓ backs up, ← → edge round.'],
+]
 /** street events put on the opening ride: seconds in, kind */
 const S1_STREET: [number, 'pigeon' | 'tourist'][] = [[70, 'pigeon'], [225, 'tourist']]
 /** story1: the freeze-frame card when the courier cuts in (title, subtitle) */
@@ -244,6 +251,15 @@ const story1: MissionDef = {
       await ctx.say('jm', 'That was my line.')
       await ctx.say('stranger', '📢 the courier, over her shoulder: was.')
       await ctx.say('narrator', "She's gone before your freewheel stops ticking. A pigeon looks at you with something like pity.")
+    }
+    // first-ride tips, once per save, spaced out (a new player has the controls sheet on H, but nobody reads sheets)
+    for (const [at, key, text] of S1_TIPS) {
+      if (ctx.state.flags[`tip_${key}`]) continue
+      void (async () => {
+        if (await maybe(ctx, () => arrived, at)) return
+        ctx.state.flags[`tip_${key}`] = true
+        ctx.ui.toast(text, 6500)
+      })().catch(() => { /* the mission ended first */ })
     }
     // the opening ride shows off the street (core/ambient.ts): a pigeon ambush early, a lost tourist late
     for (const [at, kind] of S1_STREET) {
