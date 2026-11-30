@@ -47,7 +47,7 @@ export function createSegments(world: GtbWorld, ui: GtbUi, markers: Markers, sta
     const a = world.toLocal(def.start), b = world.toLocal(def.end)
     return { def, a: world.snap(a) ?? a, b: world.snap(b) ?? b, armed: true, beacon: null }
   })
-  let run: { seg: Seg; t0: number; finish: MarkerHandle | null; ghost: { h: MarkerHandle; path: XZ[]; cum: number[] } | null } | null = null
+  let run: { seg: Seg; t0: number; finish: MarkerHandle | null; ghost: { h: MarkerHandle; path: XZ[]; cum: number[]; along: number } | null } | null = null
   let scan = 0
   const best = (id: string): number | null => { const v = state.flags[bestKey(id)]; return typeof v === 'number' && v > 0 ? v : null }
 
@@ -95,14 +95,14 @@ export function createSegments(world: GtbWorld, ui: GtbUi, markers: Markers, sta
   }
 
   /** the legend on the street: a rider along the route at the par pace */
-  function makeGhost(s: Seg): { h: MarkerHandle; path: XZ[]; cum: number[] } | null {
+  function makeGhost(s: Seg): { h: MarkerHandle; path: XZ[]; cum: number[]; along: number } | null {
     const path = (world as { routePath?(a: XZ, b: XZ): XZ[] | null }).routePath?.(s.a, s.b) ?? [s.a, s.b]
     if (path.length < 2) return null
     const cum = [0]
     for (let i = 1; i < path.length; i++) cum.push(cum[i - 1] + dist(path[i - 1], path[i]))
     if (cum[cum.length - 1] < 1) return null   // a degenerate route: no ghost (and no 0/0 gap)
     const h = markers.rider(s.a, SEGMENT.ghostColour, s.def.legend)
-    return { h, path, cum }
+    return { h, path, cum, along: 0 }
   }
   /** where the ghost is t seconds in (the whole path takes par), and its heading */
   function ghostAt(g: { path: XZ[]; cum: number[] }, t: number, par: number): { p: XZ; h: number } {
@@ -169,13 +169,17 @@ export function createSegments(world: GtbWorld, ui: GtbUi, markers: Markers, sta
       let gap = ''
       if (run.ghost) {
         const g = run.ghost, L = g.cum[g.cum.length - 1], me = world.pos()
-        let bestD = Infinity, along = 0
+        // the nearest point of the route, searched only near where the rider was last (a route that doubles back would
+        // otherwise jump the gap to its other leg)
+        let bestD = Infinity, along = g.along
         for (let i = 1; i < g.path.length; i++) {
+          if (g.cum[i] < g.along - 60 || g.cum[i - 1] > g.along + 120) continue
           const a = g.path[i - 1], c = g.path[i], dx = c.x - a.x, dz = c.z - a.z, l2 = dx * dx + dz * dz || 1
           const k = Math.max(0, Math.min(1, ((me.x - a.x) * dx + (me.z - a.z) * dz) / l2))
           const d = Math.hypot(a.x + dx * k - me.x, a.z + dz * k - me.z)
           if (d < bestD) { bestD = d; along = g.cum[i - 1] + k * Math.sqrt(l2) }
         }
+        g.along = along
         const secs = Math.round((Math.min(L, (t / run.seg.def.par) * L) - along) / (L / run.seg.def.par))
         gap = secs > 0 ? ` · ${run.seg.def.legend.split(' ')[0]} +${secs} s` : secs < 0 ? ` · you +${-secs} s` : ' · neck and neck'
       }
