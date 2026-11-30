@@ -1600,6 +1600,22 @@ function groundOccluder(scene: Scene, pkg: CityPackage, drop = 0, fine?: Terrain
       }
     }
   }
+  /*
+   * The bank probes above, remembered per lattice point (perf audit 2026-11-30): a cell's four corners are its
+   * neighbours' corners too, and every chunk rebuild — one per tile arriving — asked them all again; the water never
+   * moves. NaN = not asked yet, -Infinity = dry. `half` = the cell's centre.
+   */
+  const wetMemo = [new Float32Array(t.cols * t.rows).fill(NaN), new Float32Array(t.cols * t.rows).fill(NaN)]
+  const bankMemo = new Map<number, Float32Array>()
+  const wetLat = (c: number, r: number, half: 0 | 1): number | null => {
+    const m = wetMemo[half], k = r * t.cols + c
+    let v = m[k]
+    if (Number.isNaN(v)) {
+      const w = wetAt(t.x0 + (c + half * 0.5) * t.step, t.z0 + (r + half * 0.5) * t.step)
+      v = m[k] = w === null ? -Infinity : w
+    }
+    return v === -Infinity ? null : v
+  }
   let pos = new Float32Array(1 << 16)
   let idx = new Uint32Array(1 << 16)
   let np = 0
@@ -1648,7 +1664,7 @@ function groundOccluder(scene: Scene, pkg: CityPackage, drop = 0, fine?: Terrain
         yield
         setH()
         // does the cell straddle a bank? sample its corners and centre
-        const probes = [[0, 0], [1, 0], [0, 1], [1, 1], [0.5, 0.5]].map(([u, v]) => wetAt(x + u * t.step, z + v * t.step))
+        const probes = [wetLat(c, r, 0), wetLat(c + 1, r, 0), wetLat(c, r + 1, 0), wetLat(c + 1, r + 1, 0), wetLat(c, r, 1)]
         const allDry = probes.every((p) => p === null)
         const allWet = probes.every((p) => p !== null)
         // a tile with fine ground: the cell at the fine ground's own resolution, its lattice shared within it
@@ -1739,9 +1755,16 @@ function groundOccluder(scene: Scene, pkg: CityPackage, drop = 0, fine?: Terrain
         const n = Math.max(1, Math.round(t.step / 2))
         const sub = t.step / n
         const L = n + 3
-        const lvl: (number | null)[] = []
-        for (let j = -1; j <= n + 1; j++) for (let i = -1; i <= n + 1; i++) lvl.push(wetAt(x + i * sub, z + j * sub))
-        const at = (i: number, j: number): number | null => lvl[(j + 1) * L + (i + 1)]
+        // (remembered per cell: ~1 500 water lookups a bank cell, asked again at every rebuild — see wetMemo)
+        let lvl = bankMemo.get(r * t.cols + c)
+        if (!lvl) {
+          lvl = new Float32Array(L * L)
+          let q = 0
+          for (let j = -1; j <= n + 1; j++) for (let i = -1; i <= n + 1; i++) lvl[q++] = wetAt(x + i * sub, z + j * sub) ?? -Infinity
+          bankMemo.set(r * t.cols + c, lvl)
+        }
+        const lv = lvl
+        const at = (i: number, j: number): number | null => { const w = lv[(j + 1) * L + (i + 1)]; return w === -Infinity ? null : w }
         const near = (i: number, j: number): number | null => {
           let best: number | null = null
           for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {

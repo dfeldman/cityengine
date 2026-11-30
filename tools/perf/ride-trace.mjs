@@ -34,7 +34,7 @@ const rec = await page.evaluate(`new Promise((done) => {
     const m = s.meshes.length, t = s.textures.length, x = fx(), h = performance.memory ? performance.memory.usedJSHeapSize : 0, mat = s.materials.length
     out.push([+(now - t0).toFixed(1), +(now - last).toFixed(1), m - pm, t - pt, x - pe, mat - pmat, +((h - ph) / 1e6).toFixed(1)])
     pm = m; pt = t; pe = x; ph = h; pmat = mat; last = now
-    now - t0 < ${SECS * 1000} ? requestAnimationFrame(f) : done({ out, origin: performance.timeOrigin, meshes: m, textures: t, effects: x, materials: mat, heapMB: Math.round(h / 1e6) })
+    now - t0 < ${SECS * 1000} ? requestAnimationFrame(f) : done({ tiles: window.__cityObj ? window.__cityObj.tiles.size + '/' + (window.__cityObj.tiles.size + window.__cityObj.jobs.length) : '?', out, origin: performance.timeOrigin, meshes: m, textures: t, effects: x, materials: mat, heapMB: Math.round(h / 1e6) })
   }
   requestAnimationFrame(f)
 })`)
@@ -47,7 +47,7 @@ const iv = rec.out.map((r) => r[1]).slice(3)
 const sorted = iv.slice().sort((a, b) => a - b)
 const q = (p) => sorted[Math.floor(sorted.length * p)]
 console.log(`frames ${iv.length} in ${SECS}s = ${(iv.length / SECS).toFixed(1)} fps | median ${q(0.5)} p90 ${q(0.9)} p99 ${q(0.99)} max ${sorted.at(-1)} ms`)
-console.log(`hitches >${HITCH}ms: ${iv.filter((v) => v > HITCH).length}, >100ms: ${iv.filter((v) => v > 100).length}, >250ms: ${iv.filter((v) => v > 250).length} | end: ${rec.meshes} meshes ${rec.textures} tex ${rec.effects} effects ${rec.materials} mats heap ${rec.heapMB}MB`)
+console.log(`hitches >${HITCH}ms: ${iv.filter((v) => v > HITCH).length}, >100ms: ${iv.filter((v) => v > 100).length}, >250ms: ${iv.filter((v) => v > 250).length} | tiles built ${rec.tiles} | end: ${rec.meshes} meshes ${rec.textures} tex ${rec.effects} effects ${rec.materials} mats heap ${rec.heapMB}MB`)
 
 // ---- trace analysis ----
 const main = events.find((e) => e.name === 'thread_name' && e.args?.name === 'CrRendererMain')
@@ -88,13 +88,14 @@ function window(t0, t1, label) {
   const gpu = sum(gpuTasks.filter((e) => e.ts >= t0 && e.ts < t1).map((e) => e.dur)) / 1000
   const gpuLong = gpuTasks.filter((e) => e.ts >= t0 && e.ts < t1 && e.dur > 15000).map((e) => `${e.name} ${(e.dur / 1000).toFixed(0)}ms`).slice(0, 3)
   console.log(`  ${label}: GC ${gc.toFixed(1)}ms, compile ${compile.toFixed(1)}ms, GPU-proc long tasks ${gpu.toFixed(0)}ms ${gpuLong.join(', ')}`)
-  console.log(`    fns:   ${top(byFn, 6).join(' | ')}`)
-  console.log(`    files: ${top(byFile, 6).join(' | ')}`)
+  console.log(`    fns:   ${top(byFn, Number(arg('n', '6'))).join(' | ')}`)
+  console.log(`    files: ${top(byFile, Number(arg('n', '6'))).join(' | ')}`)
 }
 // main-thread tasks longer than the hitch threshold
 const tasks = onMain.filter((e) => e.ph === 'X' && (e.name === 'RunTask' || e.name === 'ThreadControllerImpl::RunTask') && e.dur > HITCH * 1000).sort((a, b) => b.dur - a.dur)
 console.log(`main-thread tasks >${HITCH}ms: ${tasks.length}; rAF callbacks ${raf.length}, median rAF ${raf.length ? (raf.map((e) => e.dur).sort((a, b) => a - b)[raf.length >> 1] / 1000).toFixed(1) : '?'}ms`)
 const t0 = raf[0]?.ts ?? 0, t1 = raf.at(-1)?.ts ?? 0
+{ const top = onMain.filter((e) => e.ph === 'X' && /^(ThreadControllerImpl::)?RunTask$/.test(e.name) && e.ts >= t0 && e.ts < t1); top.sort((a, b) => a.ts - b.ts); let u = 0, end = 0; for (const e of top) { const s0 = Math.max(e.ts, end), s1 = e.ts + e.dur; if (s1 > s0) u += s1 - s0; end = Math.max(end, s1) }; console.log(`main thread busy ${(u / (t1 - t0) * 100).toFixed(0)}% | rAF tasks ${(sum(raf.map((e) => e.dur)) / (t1 - t0) * 100).toFixed(0)}%`) }
 window(t0, t1, `WHOLE RUN (${((t1 - t0) / 1e6).toFixed(1)}s)`)
 for (const t of tasks.slice(0, Number(arg('top', '8')))) {
   const inner = onMain.filter((e) => e.ph === 'X' && e.ts >= t.ts && e.ts < t.ts + t.dur && e.dur > 5000 && e !== t && !/RunTask/.test(e.name)).sort((a, b) => b.dur - a.dur).slice(0, 4).map((e) => `${e.name}${e.args?.data?.url ? '(' + e.args.data.url.replace(/^.*\//, '') + ')' : ''} ${(e.dur / 1000).toFixed(0)}`)
