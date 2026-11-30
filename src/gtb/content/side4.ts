@@ -27,10 +27,10 @@ const stuntReel: MissionDef = {
   blurb: 'Kevin is filming a "bike ninja" reel. Bank a x4 style combo: near misses, close shaves, slipstreams.',
   reward: { money: 150, respect: 4 }, passText: 'Kevin\'s reel has nine views. Eight are his mother, one is a very confused Frenchman.',
   async run(ctx) {
-    await ctx.say('kevin', 'KEVIN: Hey buddy! Buddy! You ride like a — like a bike guy! I am making a REEL. For the algorithm. Which is a person, I think.')
+    await ctx.say('kevin', 'Hey buddy! Buddy! You ride like a — like a bike guy! I am making a REEL. For the algorithm. Which is a person, I think.')
     await ctx.say('kevin', `KEVIN: Okay. You do the cool stuff. Zip past cars, squeeze past the pedestrians, draft behind a bus. When your combo hits times ${K.reelCombo}, I get the money shot. You've got ${K.reelSeconds / 60} minutes. Before I lose battery!`)
     const c = await ctx.choose('jm', 'Kevin holds up a selfie stick with a phone on it, a second phone on that, and a third phone in his teeth.', ['Pedestrians mind being shaved?', 'Does the combo have to be pretty?'])
-    await ctx.say('kevin', c === 0 ? 'KEVIN: In Ohio we call that "being close to people"! Bank it by riding clean afterwards, buddy. Smooth!' : 'KEVIN: It has to be BIG. Pretty is for Instagram. This is for the, um. Other one.')
+    await ctx.say('kevin', c === 0 ? 'In Ohio we call that "being close to people"! Bank it by riding clean afterwards, buddy. Smooth!' : 'It has to be BIG. Pretty is for Instagram. This is for the, um. Other one.')
     const prior = num(ctx, 'max_combo'), left = clockLeft(ctx, K.reelSeconds), obj = objective(ctx)
     ctx.state.flags.max_combo = 0 // measure THIS run; the lifetime best is restored below
     try {
@@ -43,7 +43,7 @@ const stuntReel: MissionDef = {
     } finally { ctx.state.flags.max_combo = Math.max(prior, num(ctx, 'max_combo')) }
     ctx.objective(null)
     ctx.world.banner('📹 THE MONEY SHOT', `x${K.reelCombo} banked`, 2200)
-    await ctx.radio('kevin', 'KEVIN (phone): I got it! I got ALL of it! I am crying, buddy. On the sidewalk. A man gave me a tissue.')
+    await ctx.radio('kevin', '📞 I got it! I got ALL of it! I am crying, buddy. On the sidewalk. A man gave me a tissue.')
   },
 }
 
@@ -80,10 +80,10 @@ const crowdWork: MissionDef = {
   blurb: 'Josette sets the Brigade on you herself. Lose the heat the 1964 way: by standing very still among pedestrians.',
   reward: { money: 180, respect: 5 }, passText: 'Josette: "In 1964 I vanished into a funeral. Same principle. Fewer flowers."',
   async run(ctx) {
-    await ctx.say('josette', 'JOSETTE: Sit, petit. The Brigade has these little machines now, they look for a bicycle. They do not look for a tourist.')
-    await ctx.say('josette', 'JOSETTE: I have telephoned a friend. In a moment you will have two stars. Do not run. Run and they follow. Go among the people, stop, look at a pigeon, be a nobody.')
+    await ctx.say('josette', 'Sit, petit. The Brigade has these little machines now, they look for a bicycle. They do not look for a tourist.')
+    await ctx.say('josette', 'I have telephoned a friend. In a moment you will have two stars. Do not run. Run and they follow. Go among the people, stop, look at a pigeon, be a nobody.')
     const c = await ctx.choose('jm', 'Josette hands you a tiny bag of lavender-flavoured biscuits.', ['You arranged the stars?', 'And if they catch me?'])
-    await ctx.say('josette', c === 0 ? 'JOSETTE: One telephone call. Inspecteur Lenteur owes me for a bicycle he does not know he lost.' : 'JOSETTE: Then you are verbalisé and I am disappointed. I have been disappointed before. It was a Tuesday.')
+    await ctx.say('josette', c === 0 ? 'One telephone call. Inspecteur Lenteur owes me for a bicycle he does not know he lost.' : 'Then you are verbalisé and I am disappointed. I have been disappointed before. It was a Tuesday.')
     ctx.setWanted(K.blendStars)
     ctx.world.banner('★★ HEAT', 'Josette made a phone call', 2200)
     const n0 = num(ctx, 'n_blend'), left = clockLeft(ctx, K.blendSeconds), obj = objective(ctx)
@@ -96,7 +96,7 @@ const crowdWork: MissionDef = {
       return got >= K.blendNeed
     }, { timeLimit: K.blendSeconds + 30 })
     ctx.objective(null)
-    await ctx.radio('josette', 'JOSETTE (phone): Perfect. You looked like an overdressed Belgian. Come for biscuits.')
+    await ctx.radio('josette', '📞 Perfect. You looked like an overdressed Belgian. Come for biscuits.')
   },
 }
 
@@ -107,10 +107,10 @@ const foodCritic: MissionDef = {
   blurb: 'Gérard has told a magazine you are a food critic. Eat at three street stands in six minutes.',
   reward: { money: 120, respect: 3 }, passText: 'Your review runs on page 94: "Edible. Handlebar-adjacent. Three stars." Gérard frames it.',
   async run(ctx) {
-    await ctx.say('gerard', 'GÉRARD: Neveu! Little derailleur! Wonderful news — I told "Le Petit Gourmand" you are their new critic. They do not pay, but they send a sandwich.')
+    await ctx.say('gerard', 'Neveu! Little derailleur! Wonderful news — I told "Le Petit Gourmand" you are their new critic. They do not pay, but they send a sandwich.')
     await ctx.say('gerard', `GÉRARD: You must eat at ${K.foodNeed} street stands, quickly, to compare. Crêpe, kebab, a waffle with a view. The editor is waiting in six minutes. Not literally. In the sense of a deadline.`)
     const c = await ctx.choose('jm', 'Gérard presses a notebook into your hand. It has a drawing of a fork on it.', ['I have no taste.', 'Who is the editor?'])
-    await ctx.say('gerard', c === 0 ? 'GÉRARD: Perfect! Neutral! Like Switzerland!' : 'GÉRARD: A lovely man. He has never seen me. This is why it works.')
+    await ctx.say('gerard', c === 0 ? 'Perfect! Neutral! Like Switzerland!' : 'A lovely man. He has never seen me. This is why it works.')
     const n0 = num(ctx, 'n_food'), left = clockLeft(ctx, K.foodSeconds), obj = objective(ctx)
     ctx.street?.('vendor')
     let nextStand = ctx.world.time() + K.foodStandEvery
@@ -122,7 +122,7 @@ const foodCritic: MissionDef = {
       return got >= K.foodNeed
     }, { timeLimit: K.foodSeconds + 30 })
     ctx.objective(null)
-    await ctx.radio('gerard', 'GÉRARD (phone): They loved you! The editor is "full". I did not ask of what.')
+    await ctx.radio('gerard', '📞 They loved you! The editor is "full". I did not ask of what.')
   },
 }
 
