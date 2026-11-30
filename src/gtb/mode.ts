@@ -68,6 +68,7 @@ export function createGtbMode(host: ModeHost, setup: GameSetup): GameMode {
         paused: () => host.paused(),
         energy: () => host.energy(),
         refillEnergy: () => host.refillEnergy(),
+        addEnergy: (f) => host.addEnergy?.(f),
         riderY: () => host.riderY(),
         cinema: (m, t) => c.set(m, t),
         // TEST ONLY: aliases for the engine's test kit (src/game/testkit.ts), kept for tools/gtb-ride-bot.mjs

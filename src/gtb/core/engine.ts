@@ -239,12 +239,16 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
       cineTalk = null
       if (partner) partner.until = world.time() + PARTNER_LINGER_S
     } else {
-      const n = npcs[who]
+      // a caller on the phone (core/dialogue.ts sceneOf) is not in the shot
+      const phone = who.startsWith('phone:')
+      if (phone) who = who.slice(6)
+      // JM in ZOÉ's chapters is a person in the scene, like the cast (gtb/avatars.ts LOOKS.jm)
+      const n = npcs[who] ?? (who === 'jm' && lead === 'zoe' ? { id: 'jm', home: null } as unknown as NpcDef : undefined)
       const mate = running?.companion()
-      const home = n ? resolve(n.home) : null
+      const home = n?.home ? resolve(n.home) : null
       let p: XZ | null = null
       if (mate && mate.who === who) p = { x: mate.pos.x, z: mate.pos.z }
-      else if (!n || who === lead) p = null
+      else if (!n || who === lead || phone) p = null
       else if (!running && home && npcMarkers.has(who) && dist(home, world.pos()) <= CINE_TWO_SHOT_M) p = home
       else p = scenePartner(who)
       cineTalk = p ? { mode: 'two-shot', target: p } : { mode: 'orbit' }
@@ -253,7 +257,11 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
   }
 
   const dialogue = createDialogue(world, ui, state, npcs, { money: addMoney, rel, cinema: (w) => cineDialogue(w) })
-  const ambient = createAmbient(world, ui, markers, state, { reward, boost: (f, s) => boost(f, s), rand })
+  const ambient = createAmbient(world, ui, markers, state, {
+    reward, boost: (f, s) => boost(f, s), rand, money: () => state.money,
+    energy: () => (world as GtbWorld & Partial<GtbWorldExtras>).energy?.() ?? null,
+    eat: (f) => (world as GtbWorld & Partial<GtbWorldExtras>).addEnergy?.(f),
+  })
 
   // ---------------------------------------------------------------- pacing: every line and toast is a beat
   const beats: { t: number; k: string; text: string }[] = []
@@ -1147,7 +1155,7 @@ export function createRuntimeWith(world0: GtbWorld, deps: RuntimeDeps): GtbRunti
     const setWp = world.setWaypoint.bind(world)
     world.setWaypoint = (p, label) => { lastWp = p ? { p, label } : null; setWp(p, label) }
     ;(window as unknown as { __gtb: unknown }).__gtb = {
-      beats: () => beats, pacing: { why: () => ({ why: pacing.why, mode: ambientMode(), busy: ui.busy(), hold: dialogue.holding(), quiet: +(world.time() - lastBeat).toFixed(1), amb: ambient.current() }), eligible: () => pacing.eligible().map(c => c.id), call: (id: string) => { const c = content.calls?.find(x => x.id === id); return c ? playCall(c) : null } },
+      beats: () => beats, mate: (who: string | null) => (running?.ctx as { companion?(w: unknown): void } | undefined)?.companion?.(who), pacing: { why: () => ({ why: pacing.why, mode: ambientMode(), busy: ui.busy(), hold: dialogue.holding(), quiet: +(world.time() - lastBeat).toFixed(1), amb: ambient.current() }), eligible: () => pacing.eligible().map(c => c.id), call: (id: string) => { const c = content.calls?.find(x => x.id === id); return c ? playCall(c) : null } },
       target: () => lastWp, tpXZ: (x: number, z: number) => world.teleport({ x, z }),
       ui: () => (document.getElementById('gtb-ui')?.innerText ?? '').replace(/\s+/g, ' '),
       state, start: rt.start, pass: rt.pass, fail: rt.fail, running: rt.running,

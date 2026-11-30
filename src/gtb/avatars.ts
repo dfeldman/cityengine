@@ -104,6 +104,7 @@ export function charId(name: string): string | null {
   if (/\bpax\b/.test(n)) return 'pax'
   if (/\bmime\b/.test(n)) return 'mime'
   if (/\bdoc/.test(n)) return 'doc'
+  if (/^jm$|jean-michel/.test(n)) return 'jm'
   return null
 }
 

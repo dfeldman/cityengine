@@ -20,6 +20,13 @@ export const WANTED = {
   /** heat lasts at least minHeat + minHeatPerStar*(stars-1) s since the last crime before the fade clock may even start */
   minHeat: 35, minHeatPerStar: 12,
   shoutMin: 14, shoutMax: 28,
+  /**
+   * the nearest two officers, once within straightNear, pull up ALONGSIDE (left, then right) instead of riding into the
+   * rider's back wheel: in the chase camera they were never seen (owner, 2026-11-29: "make important npcs like jm and
+   * the bicycle police visible when appropriate"). This far to the side and ahead, m; the side stays beyond bustClose,
+   * so pulling alongside is not itself an arrest (slowing down next to one still is: bustNear).
+   */
+  alongSide: 3.0, alongAhead: 0.8,
 }
 
 export const SHOUTS = [
@@ -149,7 +156,16 @@ export function createWanted(world: GtbWorld, markers: Markers, state: GtbState,
     const i = trail.length - 1 - Math.round(back / WANTED.trailStep)
     return i >= 0 && trail.length > 1 ? i : null
   }
-  function moveCop(c: Cop, me: XZ, dt: number): void {
+  /** where an officer rides when close: beside the rider (slot 0 left, 1 right), else at them */
+  function slotPoint(slot: number, me: XZ): XZ {
+    if (slot > 1) return me
+    const h = world.heading(), fx = Math.sin(h), fz = Math.cos(h)
+    const side = (slot === 0 ? -1 : 1) * WANTED.alongSide
+    // right of a heading (x east, z north) is (cos h, −sin h)
+    return { x: me.x + fx * WANTED.alongAhead + Math.cos(h) * side, z: me.z + fz * WANTED.alongAhead - Math.sin(h) * side }
+  }
+  function moveCop(c: Cop, me0: XZ, dt: number, slot = 9): void {
+    const me = d2(c.at, me0) <= WANTED.straightNear ? slotPoint(slot, me0) : me0
     if (c.ti !== null && c.ti < trailBase) c.ti = null   // the trail moved on (or restarted): route back to it
     if (c.ti === null) {
       // close enough to the trail to join it?
@@ -223,8 +239,9 @@ export function createWanted(world: GtbWorld, markers: Markers, state: GtbState,
         if (cops.length === n) break
       }
       let nearest = Infinity
+      const order = cops.slice().sort((a, b) => d2(a.at, me) - d2(b.at, me))
       for (const c of cops.slice()) {
-        moveCop(c, me, dt)
+        moveCop(c, me, dt, c.mul === 1 ? order.indexOf(c) : 9)
         const d = d2(c.at, me)
         if (d > WANTED.despawnDist) { drop(c); continue }
         if (d < nearest) nearest = d

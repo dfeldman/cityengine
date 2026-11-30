@@ -54,9 +54,20 @@ export function createDialogue(world: GtbWorld, ui: GtbUi, state: GtbState, npcs
 
   /** anyone who has spoken to the player is in the phone's contacts */
   const meet = (who: Speaker | string): void => { if (npcs[who]) state.flags[`met_${who}`] = true }
-  const say = async (who: Speaker, text: string, abort?: Promise<never>): Promise<void> => { meet(who); scene = who; await line({ who: look(who), text }, abort) }
+  /**
+   * lines left that are presumed to be on the phone: set by any line that mentions one (📱, 📞, "calling", "on speaker"),
+   * so the cutscene camera does not stand a caller in the shot (core/engine.ts cineDialogue: 'phone:<who>')
+   */
+  let phoneLines = 0
+  const PHONE_LINES = 6
+  const sceneOf = (who: Speaker, text: string): string => {
+    if (/📱|📞|\bcalling\b|on speaker|\bphone\b|\btexts?\b/i.test(text)) phoneLines = PHONE_LINES
+    else if (phoneLines > 0) phoneLines--
+    return phoneLines > 0 ? `phone:${who}` : who
+  }
+  const say = async (who: Speaker, text: string, abort?: Promise<never>): Promise<void> => { meet(who); scene = sceneOf(who, text); await line({ who: look(who), text }, abort) }
   const radio = async (who: Speaker, text: string, abort?: Promise<never>): Promise<void> => { meet(who); await line({ who: look(who), text, mode: 'ride' }, abort) }
-  const choose = (who: Speaker, text: string, options: string[], abort?: Promise<never>): Promise<number> => { meet(who); scene = who; return line({ who: look(who), text, choices: options }, abort) }
+  const choose = (who: Speaker, text: string, options: string[], abort?: Promise<never>): Promise<number> => { meet(who); scene = sceneOf(who, text); return line({ who: look(who), text, choices: options }, abort) }
 
   const applySet = (set?: Record<string, number | boolean | string>): void => { if (set) Object.assign(state.flags, set) }
 

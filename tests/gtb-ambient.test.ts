@@ -3,7 +3,7 @@ import type { DialogueLine, GtbUi, GtbWorld, Markers, XZ } from '../src/gtb/api.
 import { AMBIENT, compass, createAmbient } from '../src/gtb/core/ambient.ts'
 import { defaultState } from '../src/gtb/core/state.ts'
 
-function fx(seed = 0.3) {
+function fx(seed = 0.3, extra: Record<string, unknown> = {}) {
   const w = { pos: { x: 0, z: 0 } as XZ, t: 0, speed: 8, walkers: [] as { id: number; at: XZ }[] }
   const world = {
     pos: () => w.pos, speed: () => w.speed, time: () => w.t, toLocal: (ll: { lat: number; lon: number }) => ({ x: (ll.lon - 2.332) * 73000, z: (ll.lat - 48.8605) * 111000 }),
@@ -15,19 +15,35 @@ function fx(seed = 0.3) {
   const ui = { line: (l: DialogueLine) => { lines.push(l); return Promise.resolve(l.choices ? answer : -1) }, toast: (t: string) => { toasts.push(t) }, busy: () => false } as unknown as GtbUi
   const h = { move() {}, setVisible() {}, remove() {} }
   const markers = { beacon: () => h, npc: () => h, bike: () => h, rider: () => h } as unknown as Markers
-  const amb = createAmbient(world, ui, markers, defaultState('s'), { reward: m => { rewards.push(m) }, rand: () => seed })
+  const amb = createAmbient(world, ui, markers, defaultState('s'), { reward: m => { rewards.push(m) }, rand: () => seed, ...extra })
   const run = (secs: number, dt = 0.5): void => { for (let i = 0; i < secs / dt; i++) { w.t += dt; amb.tick(dt, false) } }
   return { w, amb, lines, toasts, rewards, run, setAnswer: (n: number) => { answer = n } }
 }
 
 describe('GTB ambient', () => {
+  it('vendor: stop, buy, eat (paid, energy back); skint buys nothing; hungry riders get food first', async () => {
+    let energy = 0.2; const eaten: number[] = []
+    const f = fx(0, { energy: () => energy, eat: (x: number) => { eaten.push(x); energy += x }, money: () => 50 })
+    expect(f.amb.kick()).toBe(true)
+    expect(f.amb.current()).toBe('vendor')
+    f.w.pos = { x: AMBIENT.spawnMinM * 0.6 + 10, z: 0 }; f.w.speed = 1
+    const act = f.amb.action()
+    expect(act?.text).toMatch(/Buy food/)
+    f.setAnswer(0); await act!.run()
+    expect(f.rewards.length).toBe(1); expect(f.rewards[0]).toBeLessThan(0)
+    expect(eaten.length).toBe(1); expect(f.amb.current()).toBeNull()
+    const g = fx(0, { energy: () => 0.9, eat: () => {}, money: () => 0 })
+    g.amb.start('vendor'); g.w.pos = { x: AMBIENT.spawnMinM * 0.6 + 10, z: 0 }; g.w.speed = 1
+    g.setAnswer(0); await g.amb.action()!.run()
+    expect(g.rewards).toEqual([])
+  })
   it('compass: x east, z north', () => {
     expect(compass({ x: 0, z: 0 }, { x: 0, z: 10 })).toBe(0)
     expect(compass({ x: 0, z: 0 }, { x: 10, z: 0 })).toBe(2)
   })
   it('starts an event after the delay, and none during a mission', () => {
-    const f = fx()
-    f.run(30)
+    const f = fx(0.05)   // the first kind is the tourist, who waits (a pigeon would be over before the check)
+    f.run(AMBIENT.firstMinS - 2)
     expect(f.amb.current()).toBeNull()
     f.run(AMBIENT.firstMaxS)
     expect(f.amb.current()).not.toBeNull()

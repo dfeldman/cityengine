@@ -80,7 +80,8 @@ describe('wanted', () => {
     f.me.z += 400   // jump well past it
     w.tick(0.1)
     expect(w.roadblocks().length).toBe(0)
-    for (let i = 0; i < 2000 && w.stars > 0; i++) { f.me.z += 20; w.tick(0.1) }
+    // away sideways: straight on, a fresh roadblock may stand in the way (crashing it adds stars: a flaky 5 ≠ 0)
+    for (let i = 0; i < 2000 && w.stars > 0; i++) { f.me.x += 20; w.tick(0.1) }
     expect(w.stars).toBe(0)
     expect(f.ui.toast).toHaveBeenCalledWith(expect.stringContaining('strongly worded letter'))
   })

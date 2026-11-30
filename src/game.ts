@@ -3119,6 +3119,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
       jumpTo: (lat, lon, bearing) => (window as unknown as { __jump?: (lat: number, lon: number, bearing?: number) => boolean }).__jump?.(lat, lon, bearing) ?? false,
       energy: () => energy?.level ?? null,
       refillEnergy: () => { if (energy) { energy.level = 1; energy.bonked = false } },
+      addEnergy: (f) => { if (energy) { energy.level = Math.min(1, energy.level + f); if (energy.level >= energy.cfg.recoverAt) energy.bonked = false } },
       paused: () => controls.paused() || minimap.isLarge,
       frozen: () => frozen,
       setBikeColour: (frame, accent) => rider?.setBikeColour(frame, accent),

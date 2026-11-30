@@ -38,6 +38,7 @@ export interface GtbWorldExtras {
   energy(): number | null
   /** fill the bar and lift the bonk (no-op without one) */
   refillEnergy(): void
+  addEnergy?(fraction: number): void
   /** the rider's ground height as drawn (bridges and decks counted) */
   riderY(): number
   /**
@@ -111,6 +112,7 @@ export interface WorldDeps {
   paused(): boolean
   energy(): number | null
   refillEnergy(): void
+  addEnergy?(fraction: number): void
   riderY(): number
   dressRider?(look: { skin: string; hair: string; top: string; bottom: string } | null): void
   wearRider?(who: 'jm' | 'zoe'): void
@@ -328,6 +330,7 @@ export function createWorld(d: WorldDeps): GtbWorld & GtbWorldExtras {
     paused: () => d.paused(),
     energy: () => d.energy(),
     refillEnergy: () => d.refillEnergy(),
+    addEnergy: (f) => d.addEnergy?.(f),
     riderY: () => d.riderY(),
     dressRider: (look) => d.dressRider?.(look),
     wearRider: (who) => d.wearRider?.(who),

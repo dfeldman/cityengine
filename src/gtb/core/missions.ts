@@ -21,7 +21,8 @@ export const FOLLOWER_SPACING_M = 4
 export const FOLLOW_WP_M = 25, FOLLOW_WP_S = 3
 /** companion(): metres behind the rider along their trail, metres to the side (+ right), catch-up speed factor and
  * floor (m/s), and the gap past which they just reappear behind the rider (a teleport) */
-export const COMPANION_BACK_M = 5, COMPANION_SIDE_M = 1.2, COMPANION_CATCHUP = 1.4, COMPANION_MIN_MPS = 3, COMPANION_SNAP_M = 60
+// (was 5 m back: with the chase camera 7.5 m behind, the companion rode just under it, out of the picture)
+export const COMPANION_BACK_M = 2, COMPANION_SIDE_M = 1.4, COMPANION_CATCHUP = 1.4, COMPANION_MIN_MPS = 3, COMPANION_SNAP_M = 60
 /** Zoé's jersey on her companion rider */
 export const COMPANION_ZOE = '#e3a72f'
 const BEACON_YELLOW = '#ffd23a', BEACON_NEXT = '#8a7a3a', BEACON_TARGET = '#ff5a3a', BEACON_PICKUP = '#4ad0ff'
@@ -65,7 +66,7 @@ export interface MissionScope {
   /** untimed goTo legs being ridden now (>0: a plain ride to somewhere: core/pacing.ts may fill it) */
   travel: number
   /** the story character riding along (ctx.companion), null without one */
-  companion(): { who: NpcId; pos: XZ } | null
+  companion(): { who: NpcId | 'jm'; pos: XZ } | null
 }
 
 const dist = (a: XZ, b: XZ): number => Math.hypot(a.x - b.x, a.z - b.z)
@@ -120,7 +121,7 @@ export function createScope(def: MissionDef, h: MissionHost): MissionScope {
   aborted.catch(() => {})
   let blipN = 0
   let tickDt = 0
-  let mate: { who: NpcId; pos: XZ; drop(): void } | null = null
+  let mate: { who: NpcId | 'jm'; pos: XZ; drop(): void } | null = null
 
   const scope: MissionScope = {
     def, dead: false, aborted, blips: new Map(), objective: null, timer: null, counter: null, travel: 0,
@@ -450,7 +451,7 @@ export function createScope(def: MissionDef, h: MissionHost): MissionScope {
       const start = trailBehind(h.trail(), me, world.heading(), COMPANION_BACK_M)
       const side = (q: { p: XZ; heading: number }): XZ => ({ x: q.p.x + Math.cos(q.heading) * COMPANION_SIDE_M, z: q.p.z - Math.sin(q.heading) * COMPANION_SIDE_M })
       const pos = side(start)
-      const m = handle(who === 'zoe' ? markers.rider(pos, COMPANION_ZOE, 'zoe') : markers.rider(pos, dialogue.look(who).colour))
+      const m = handle(who === 'zoe' ? markers.rider(pos, COMPANION_ZOE, 'zoe') : markers.rider(pos, dialogue.look(who).colour, who))
       m.move(pos, start.heading)
       let hd = start.heading
       const w: Waiter = {

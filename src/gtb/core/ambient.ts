@@ -6,6 +6,7 @@
 import type { GtbState, GtbUi, GtbWorld, MarkerHandle, Markers, SpeakerLook, XZ } from '../api.ts'
 import { PLACES } from '../content/places.ts'
 import { STRANGER_LINES } from '../content/flavour.ts'
+import { VENDORS } from '../content/food.ts'
 
 // tunables
 export const AMBIENT = {
@@ -21,12 +22,14 @@ export const AMBIENT = {
   race: { targetM: 600, tolM: 250, mps: 6.5, countdown: 3, arriveM: 15, money: 25, respect: 4, limitS: 180 },
   busker: { lo: 5, hi: 8, seconds: 15, outGrace: 3, limitS: 70, money: 12, respect: 2 },
   shoutMinSpeed: 9, shoutRadius: 6, shoutEveryS: 40,
+  /** a food stand comes first in line below this much energy (couch mode's bar, 0–1) */
+  vendor: { hungryBelow: 0.4 },
 }
 
-export type AmbientKind = 'tourist' | 'velib' | 'pigeon' | 'van' | 'race' | 'busker'
-const KINDS: AmbientKind[] = ['tourist', 'velib', 'pigeon', 'van', 'race', 'busker']
+export type AmbientKind = 'tourist' | 'velib' | 'pigeon' | 'van' | 'race' | 'busker' | 'vendor'
+const KINDS: AmbientKind[] = ['tourist', 'velib', 'pigeon', 'van', 'race', 'busker', 'vendor']
 /** the events that fit on a mission's way somewhere: they neither send the rider off the route nor change the bike */
-export const TRAVEL_KINDS: readonly AmbientKind[] = ['tourist', 'pigeon']
+export const TRAVEL_KINDS: readonly AmbientKind[] = ['tourist', 'pigeon', 'vendor']
 /**
  * what the rider is doing: 'free' roaming (every event), 'travel' (a mission's untimed ride to somewhere: only
  * TRAVEL_KINDS, at longer gaps), 'busy' (a timed or tricky mission step, or wanted: nothing, and any event ends)
@@ -37,6 +40,11 @@ export interface AmbientDeps {
   /** money (can be negative) and respect, with a toast */
   reward(money: number, respect?: number): void
   boost?(factor: number, seconds: number): void
+  /** couch mode's energy bar, 0–1 (null: no bar) */
+  energy?(): number | null
+  /** give back this fraction of the bar */
+  eat?(fraction: number): void
+  money?(): number
   rand?: () => number
 }
 
@@ -333,7 +341,40 @@ export function createAmbient(world: GtbWorld, ui: GtbUi, markers: Markers, stat
     return e
   }
 
-  const makers: Record<AmbientKind, () => Ev | null> = { tourist: mkTourist, velib: mkVelib, pigeon: mkPigeon, van: mkVan, race: mkRace, busker: mkBusker }
+  function mkVendor(): Ev | null {
+    const p = ahead(AMBIENT.spawnMinM * 0.6, AMBIENT.spawnMaxM * 0.8); if (!p) return null
+    const v = pick(VENDORS)
+    const look = { name: v.name, colour: v.colour, emoji: v.emoji }
+    const h = markers.npc(p, look)
+    const bt = markers.beacon(p, v.colour)
+    toast(v.spotted, 4500)
+    const e: Ev = {
+      kind: 'vendor', handles: [h, bt], anchor: p, age: 0, update: () => false,
+      act: {
+        text: `L — ${v.emoji} Buy food (${v.name.toLowerCase()})`,
+        ok: () => dist(world.pos(), p) <= AMBIENT.talkRadius * 1.5 && world.speed() <= AMBIENT.talkMaxSpeed,
+        async run() {
+          e.anchor = null
+          const cash = deps.money?.() ?? Infinity
+          const i = await hold(() => ui.line({
+            who: look, text: v.greet,
+            choices: [...v.items.map(it => `${it.name} — €${it.price}${it.price > cash ? ' (skint)' : ''}`), 'Non merci'],
+          }))
+          const it = v.items[i]
+          if (!it) { toast(`${v.emoji} Another time.`); return end() }
+          if (it.price > cash) { toast(`${v.emoji} €${it.price}? You have €${cash}. The ${v.name.toLowerCase()} pities you, but not for free.`, 4500); return end() }
+          deps.reward(-it.price)
+          deps.eat?.(it.energy)
+          if (it.boost) deps.boost?.(it.boost.factor, it.boost.seconds)
+          toast(`${v.emoji} ${it.line}${deps.energy?.() != null ? `  ⚡ +${Math.round(it.energy * 100)}%` : ''}`, 5000)
+          end()
+        },
+      },
+    }
+    return e
+  }
+
+  const makers: Record<AmbientKind, () => Ev | null> = { tourist: mkTourist, velib: mkVelib, pigeon: mkPigeon, van: mkVan, race: mkRace, busker: mkBusker, vendor: mkVendor }
 
   function end(): void {
     if (!ev) return
@@ -386,6 +427,9 @@ export function createAmbient(world: GtbWorld, ui: GtbUi, markers: Markers, stat
   function kick(): boolean {
     if (ev || mode === 'busy') return false
     const ks = pool()
+    // hungry: food first
+    const e = deps.energy?.() ?? null
+    if (e !== null && e < AMBIENT.vendor.hungryBelow && ks.includes('vendor')) begin('vendor')
     for (let tries = 0; tries < 4 && !ev; tries++) begin(pick(ks))
     return !!ev
   }

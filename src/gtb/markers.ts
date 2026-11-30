@@ -16,7 +16,7 @@ import { CreateBox } from '@babylonjs/core/Meshes/Builders/boxBuilder'
 import { CreatePlane } from '@babylonjs/core/Meshes/Builders/planeBuilder'
 import type { Scene } from '@babylonjs/core/scene'
 import type { GtbWorld, Markers, MarkerHandle, SpeakerLook, XZ } from './api.ts'
-import { charId, createGtbAvatars, type BodyTicket } from './avatars.ts'
+import { LOOKS, charId, createGtbAvatars, type BodyTicket } from './avatars.ts'
 
 // ---- tunables
 const BEACON_R = 2.5, BEACON_H = 6, BEACON_ALPHA = 0.35, BEACON_BEAM_H = 140, BEACON_BEAM_D = 1.6, BEACON_BEAM_ALPHA = 0.38, BEACON_COLOUR = '#ffd400'
@@ -395,6 +395,13 @@ export function createMarkers(world: GtbWorld): Markers {
           add(tube(V(s * 0.16, 1.35, 0.05), V(s * 0.22, 1.0, 0.42), 0.08, jacket, scrap), jacket)
         }
       })
+    } else if (who && who in LOOKS) {
+      // a story character on a bike (JM riding along in ZOÉ's chapters, the cast): their kit body, a figure till then
+      const ph = node('cast-ph', root)
+      bikeBody(ph, colour, '#f4f4f4')
+      figure(ph, solid(colour), { seated: true, z: -0.1 })
+      ticket = avatars.acquire(who, 'ride', root)
+      swapIn(ticket, ph)
     } else {
       bikeBody(root, colour, '#f4f4f4')
       figure(root, solid(colour), { seated: true, z: -0.1 })

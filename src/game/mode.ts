@@ -263,6 +263,8 @@ export interface ModeHost {
   energy(): number | null
   /** fill the bar and lift the bonk */
   refillEnergy(): void
+  /** give back this fraction of the energy bar (food) */
+  addEnergy?(fraction: number): void
   /** true while the game is paused or the big map is open */
   paused(): boolean
   /** true while the ride is frozen (look-around, an observation deck) */
