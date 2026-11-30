@@ -16,6 +16,8 @@ await p.waitForTimeout(3000)
 const mission = a.mission ?? 'story1'
 const t0 = await p.evaluate((m) => { if (m !== 'none' && !window.__gtb.running()) window.__gtb.start(m); window.__gtbWorld.cruise(null); return window.__gtbWorld.time() }, mission)
 let now = t0, last = '', lw = ''
+const census = () => p.evaluate(() => ({ meshes: window.__scene.meshes.length, materials: window.__scene.materials.length, nodes: window.__scene.transformNodes.length, textures: window.__scene.textures.length, gtbNodes: window.__scene.transformNodes.filter((n) => /^(npc|stall|beacon|rider|police|bike|croissant|scooter|cast-ph|zoe-ph|npc-ph)$/.test(n.name)).length, gtbTex: window.__scene.textures.filter((t) => /npc-label/.test(t.name)).length }))
+const c0 = a.leak ? await census() : null
 const shots = []; let nextShot = 15
 while (now - t0 < secs) {
   await p.waitForTimeout(700)
@@ -37,5 +39,6 @@ let prev = 0; const gaps = []
 for (const x of [...beats, { t: +(now - t0).toFixed(1) }]) { if (x.t - prev > quiet) gaps.push(`${prev}–${x.t} (${Math.round(x.t - prev)} s)`); prev = x.t }
 console.log('GAPS >', quiet, 's:', gaps.join(', ') || 'none')
 console.log('BEATS/min', (beats.length / ((now - t0) / 60)).toFixed(1), 'over', Math.round(now - t0), 's; mission now', await p.evaluate(() => window.__gtb.running()?.id ?? window.__gtb.running() ?? null))
+if (c0) console.log('CENSUS start', JSON.stringify(c0), 'end', JSON.stringify(await census()))
 console.log('ERRORS', [...new Set(errs)].slice(0, 6).join('\n') || 'none')
 await b.close()

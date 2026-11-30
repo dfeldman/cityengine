@@ -2,7 +2,19 @@
 
 Everything is on branch **`gtb`** in `.claude/worktrees/gtb`. Nothing is merged to master and nothing is pushed.
 
-**Tests:** `npx vitest run --dir tests gtb- unstick navigate` → 112 pass. A full typecheck is clean for `src/gtb`, `src/game.ts`, `src/controls.ts` and `src/sim`.
+**Tests:** `npx vitest run --dir tests gtb- unstick navigate` → 114 pass. `node tools/mode-smoke.mjs all` passes delivery, tour and GTB.
+
+**Typecheck:** no errors in `src/gtb`, `src/game.ts`, `src/controls.ts`, `src/sim` or `src/render`. The project-wide errors left are older and not from tonight:
+- `@dandyhorse/gamekit` isn't installed in this worktree (`src/main.ts`, `src/platform.ts`).
+- `tools/benchmark` has type errors.
+
+**Older test failures:** the building and landmark test files fail with "document is not defined". They fail the same way at 93f83db2, before tonight.
+
+**Played through in the browser:**
+- Story 2 (bot) and story 9 (Zoé → JM mid-mission).
+- Story 6 as Zoé, no errors.
+- All five new side missions start and run without errors.
+- The steal chance, gig, food stall and the Brigade alongside, via `tools/gtb-visible-probe.mjs` and `tools/.cop-shot.mjs`.
 
 ## Your asks
 
@@ -33,6 +45,8 @@ Everything is on branch **`gtb`** in `.claude/worktrees/gtb`. Nothing is merged 
 
 ## Not done or not verified
 - **The ride bot**: story 2 passes. Story 3 fails because the bot's cruise control brakes hard enough to bruise the cheese, a limit of the bot. Story 1 and the long side missions hit the bot's step limit before finishing; that's long rides at headless speed, not crashes.
-- The new side missions (`side4.ts`) pass their unit checks but were not played through in the browser.
+- The new side missions start, run and set their heat in the browser, but none was played to a pass (their rules need a real rider).
+- Left alone: the gig toast shows the base pay, not the Coursier +25%; a segment's gap readout can jump on a route that doubles back.
+- **Base-game changes**, not GTB-only: overtaking slow crowd cyclists, getting unstuck behind cars, marker heights near the rider (`groundY`), and an optional trade for market stalls.
 - Nothing has been checked on a phone or touch screen. Touch players reverse with the effort slider ("back").
 - The separate shop-windows session left its work on branch `shop-interiors` (77f6fc9a), not merged.
