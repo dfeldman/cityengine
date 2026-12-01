@@ -152,6 +152,8 @@ export class Statues {
   private readonly scene: Scene
   private readonly base: string
   private readonly slots: Slot[]
+  /** the procedural landmarks a model here stands in for (landmarks.ts keeps their shadows as named meshes, hidden below) */
+  get replacedNames(): string[] { return this.slots.flatMap((s) => (s.e.replaces ? [s.e.replaces] : [])) }
   private readonly terrain: Terrain
   private readonly placed: () => { name: string; x: number; y?: number; z: number; rotation?: number }[]
   private last = 0

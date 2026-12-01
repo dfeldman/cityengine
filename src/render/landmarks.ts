@@ -28,6 +28,7 @@ export const slowCoplanar: [string, number, number][] = []
 if (typeof window !== 'undefined') Object.defineProperty(window, '__slowCoplanar', { get: () => slowCoplanar })
 if (typeof window !== 'undefined') Object.defineProperty(window, '__coplanarMs', { get: () => coplanarMs })
 import { Mesh } from '@babylonjs/core/Meshes/mesh'
+import { VertexData } from '@babylonjs/core/Meshes/mesh.vertexData'
 import { SceneLoader } from '@babylonjs/core/Loading/sceneLoader'
 import type { Scene } from '@babylonjs/core/scene'
 import { Vector3 } from '@babylonjs/core/Maths/math.vector'
@@ -194,6 +195,31 @@ import { RenderingGroup } from '@babylonjs/core/Rendering/renderingGroup'
  */
 let KEEP_GEOMETRY = true
 export function setKeepGeometry(keep: boolean): void { KEEP_GEOMETRY = keep }
+/*
+ * ONE SHADOW MESH PER TILE (perf audit, 2026-11-30): each procedural landmark drew its shadow and its penumbra skirt as two meshes of
+ * its own — ~190 of the Louvre view's 1360 draws, most a few hundred indices. A tile's landmarks are placed and dropped together, so
+ * their shadows go into one hard and one soft mesh per home tile, rebuilt when the tile's last queued landmark is placed. The depth
+ * union and the stencil are per fragment, so one draw darkens exactly what the many did. ?lmshadowmerge=0 draws them apart again.
+ */
+const LM_SHADOW_MERGE = typeof location === 'undefined' || !/[?&]lmshadowmerge=0/.test(location.search)
+interface ShadowPart { pos: number[]; col: number[]; idx: number[] }
+interface ShadowPiece { name: string; hard: ShadowPart | null; soft: ShadowPart | null }
+const shadowPart = (mb: MeshBuilder): ShadowPart | null => (mb.triangles > 0 ? { pos: mb.positions, col: mb.colors, idx: mb.indices } : null)
+function shadowVertexData(parts: ShadowPart[]): VertexData {
+  let nv = 0, ni = 0
+  for (const q of parts) { nv += q.pos.length / 3; ni += q.idx.length }
+  const pos = new Float32Array(nv * 3), col = new Float32Array(nv * 4), idx = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni)
+  let v = 0, i = 0
+  for (const q of parts) {
+    pos.set(q.pos, v * 3); col.set(q.col, v * 4)
+    for (const k of q.idx) idx[i++] = k + v
+    v += q.pos.length / 3
+  }
+  const vd = new VertexData()
+  vd.positions = pos; vd.colors = col; vd.indices = idx
+  return vd
+}
+
 const shed = (m: Mesh): void => {
   if (KEEP_GEOMETRY) return
   m.refreshBoundingInfo({ updatePositionsArray: false })
@@ -1000,6 +1026,48 @@ export class Landmarks {
   private readonly told = new Set<LandmarkEntry>()
   /** the model being placed now, and the meshes it made (`place`) */
   private placing: { meshes: Mesh[]; rec: Landmarks['placed'][number] | null } | null = null
+  /** the home tile of the landmark being placed (its shadow goes in that tile's merged mesh) */
+  private placingHome: string | null = null
+  private readonly shadowPieces = new Map<string, ShadowPiece[]>()
+  private readonly shadowMeshes = new Map<string, Mesh[]>()
+  private readonly shadowDirty = new Set<string>()
+  /** landmarks whose shadow keeps its own named mesh: a statue model replacing one hides it by name (statues.ts) */
+  private shadowApart = new Set<string>()
+  setShadowApart(names: Iterable<string>): void {
+    this.shadowApart = new Set(names)
+    for (const [home, list] of this.shadowPieces) if (list.some((p) => this.shadowApart.has(p.name))) this.shadowDirty.add(home)
+    for (const home of [...this.shadowDirty]) this.flushShadows(home)
+  }
+  private shadowMesh(name: string, parts: ShadowPart[], soft: boolean): Mesh {
+    const m = new Mesh(name, this.scene)
+    shadowVertexData(parts).applyToMesh(m)
+    m.material = soft ? softShadowMaterial(this.scene) : shadowMaterial(this.scene)
+    m.renderingGroupId = 3
+    m.isPickable = false
+    m.freezeWorldMatrix()
+    shed(m)
+    return m
+  }
+  /** (re)build a home tile's shadow meshes from its pieces */
+  private flushShadows(home: string): void {
+    this.shadowDirty.delete(home)
+    for (const m of this.shadowMeshes.get(home) ?? []) m.dispose()
+    const out: Mesh[] = []
+    const merged = { hard: [] as ShadowPart[], soft: [] as ShadowPart[] }
+    for (const p of this.shadowPieces.get(home) ?? []) {
+      if (this.shadowApart.has(p.name)) {
+        if (p.hard) out.push(this.shadowMesh(`landmark:shadow:${p.name}`, [p.hard], false))
+        if (p.soft) out.push(this.shadowMesh(`landmark:shadow:soft:${p.name}`, [p.soft], true))
+      } else {
+        if (p.hard) merged.hard.push(p.hard)
+        if (p.soft) merged.soft.push(p.soft)
+      }
+    }
+    if (merged.hard.length) out.push(this.shadowMesh(`landmark:shadow:tile ${home}`, merged.hard, false))
+    if (merged.soft.length) out.push(this.shadowMesh(`landmark:shadow:soft:tile ${home}`, merged.soft, true))
+    if (out.length) this.shadowMeshes.set(home, out)
+    else this.shadowMeshes.delete(home)
+  }
   /**
    * The model entry that names each building id ITSELF (not through an outline). An entry fitted to an OUTLINE takes
    * the union of its parts — but not a part another model names for itself: the Paramount's entry named the 3-storey
@@ -1281,6 +1349,8 @@ export class Landmarks {
     const waiting: LandmarkEntry[] = []
     for (let i = this.queue.length - 1; i >= 0; i--) if (this.queue[i].home === key) { waiting.unshift(this.queue[i].e); this.queue.splice(i, 1) }
     if (waiting.length) this.asleep.set(key, [...(this.asleep.get(key) ?? []), ...waiting])
+    for (const m of this.shadowMeshes.get(key) ?? []) m.dispose()
+    this.shadowMeshes.delete(key); this.shadowPieces.delete(key); this.shadowDirty.delete(key)
     const here = this.live.get(key)
     if (!here) return
     this.live.delete(key)
@@ -1309,6 +1379,7 @@ export class Landmarks {
     while (this.queue.length) {
       const q = this.queue.shift()!
       this.placeNow(q.e, q.home)
+      if (this.shadowDirty.has(q.home) && !this.queue.some((r) => r.home === q.home)) this.flushShadows(q.home)
       if (performance.now() - t0 >= ms) break
     }
   }
@@ -1316,15 +1387,18 @@ export class Landmarks {
   private place(e: LandmarkEntry, home: string): void {
     if (this.defer) { this.queue.push({ e, home }); return }
     this.placeNow(e, home)
+    if (this.shadowDirty.has(home)) this.flushShadows(home)
   }
 
   private placeNow(e: LandmarkEntry, home: string): void {
     const first = !this.told.has(e)
     this.told.add(e)
     this.placing = { meshes: [], rec: null }
+    this.placingHome = e.procedural ? home : null
     try { this.placeOnce(e, first) } finally {
       const got = this.placing
       this.placing = null
+      this.placingHome = null
       if (e.procedural && got.meshes.length > 0) {
         const list = this.live.get(home) ?? []
         list.push({ e, ...got })
@@ -1692,7 +1766,16 @@ export class Landmarks {
         if (fromModel.length && fromModel.length <= LM_SHADOW_STACK_MAX && (unionArea(fromModel) < fa || area(shadowHull(fromModel.flat(), 0, off)) > LM_SHADOW_SPREAD * fa)) for (const r of fromModel) softHull(shadows, skirts, r, pw, SHADOW_Y)
         else softHull(shadows, skirts, fromFoot, pw, SHADOW_Y)
       }
-      if (shadows.triangles > 0) {
+      if (LM_SHADOW_MERGE && this.placingHome && (shadows.triangles > 0 || skirts.triangles > 0)) {
+        bisectLong(shadows, LM_SHADOW_EDGE)
+        this.terrain.drape(shadows.positions)
+        bisectLong(skirts, LM_SHADOW_EDGE)
+        this.terrain.drape(skirts.positions)
+        const list = this.shadowPieces.get(this.placingHome) ?? []
+        list.push({ name: e.name, hard: shadowPart(shadows), soft: shadowPart(skirts) })
+        this.shadowPieces.set(this.placingHome, list)
+        this.shadowDirty.add(this.placingHome)
+      } else if (shadows.triangles > 0) {
         const sm = new Mesh(`landmark:shadow:${e.name}`, this.scene)
         this.placing?.meshes.push(sm)
         // (draped at every LM_SHADOW_EDGE m, not only at its corners: the Colonne Vendôme's 37 m strip, a plane between its ends, sank
@@ -1705,7 +1788,7 @@ export class Landmarks {
         sm.isPickable = false
         shed(sm)
       }
-      if (skirts.triangles > 0) {
+      if (!(LM_SHADOW_MERGE && this.placingHome) && skirts.triangles > 0) {
         const km = new Mesh(`landmark:shadow:soft:${e.name}`, this.scene)
         this.placing?.meshes.push(km)
         bisectLong(skirts, LM_SHADOW_EDGE)

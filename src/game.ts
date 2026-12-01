@@ -1094,6 +1094,8 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   const statues = off.has('landmarks') ? null : new Statues(scene, await statueManifest(document.baseURI, opts.city, pkg.region),
     pkg.origin, city.terrain, new URL('./', document.baseURI).href, () => landmarks?.placed ?? [], index.sea ?? null)
   ;(window as unknown as { __statues?: unknown }).__statues = statues
+  // (a statue model hides the stand-in's shadow by name, so those keep their own meshes: landmarks.ts LM_SHADOW_MERGE)
+  if (statues && landmarks) landmarks.setShadowApart(statues.replacedNames)
   /** a pooled statue is the real figure: no generic street figure within this many metres of it */
   const STATUE_FIGURE_CLEAR = 6
   for (const p of statues?.positions ?? []) city.noFigureNear(p.x, p.z, STATUE_FIGURE_CLEAR)
