@@ -120,7 +120,7 @@ import { PLAYER_SPOT } from './render/sf/trains.ts'
 import { normalizeSpec, randomSpec } from 'avatarkit'
 import { Rider } from './render/rider.ts'
 import { Signs, setTextScale, type SignedJunction } from './render/signs.ts'
-import { GPU_PER_TILE_MB, HEAP_PER_TILE_MB, TIERS, type Tier } from './tier.ts'
+import { GPU_PER_TILE_MB, HEAP_PER_TILE_MB, HIGH_DPR, TIERS, type Tier } from './tier.ts'
 import { MODES, type GameMode } from './modes.ts'
 import SF_KITCHENS from './city/sf/restaurants.json'
 import PARIS_KITCHENS from './city/paris/restaurants.json'
@@ -477,7 +477,9 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   const dprAsked = Number(new URLSearchParams(location.search).get('dpr')) || 0
   // (`?hcache=0`: the ground height cache off, city/terrain.ts — to compare against)
   { const hb = new URLSearchParams(location.search).get('hcache'); if (hb !== null) Terrain.cacheBits = Math.max(0, Math.min(22, Number(hb) || 0)) }
-  const maxDpr = dprAsked > 0 ? dprAsked : tier.maxDpr
+  // (High chosen by hand, not by Auto, draws at HIGH_DPR: src/tier.ts)
+  const highChosen = (new URLSearchParams(location.search).get('tier') ?? settings().quality) === 'desktop'
+  const maxDpr = dprAsked > 0 ? dprAsked : highChosen ? HIGH_DPR : tier.maxDpr
   const engine = new Engine(canvas, true, { antialias: true, limitDeviceRatio: maxDpr === Infinity ? undefined : maxDpr,
     doNotHandleContextLost: !tier.recoverContext }, true)
   capTextures(engine, tier.textureCaps, tier.textureMax)

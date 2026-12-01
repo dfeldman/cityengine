@@ -10,11 +10,12 @@
  */
 export type Tier = 'desktop' | 'phone' | 'ultra'
 /**
- * The desktop's pixel-ratio cap (perf audit, 2026-11-30): a MacBook's Retina 2x drew 2880x1800 with MSAA and the post chain
- * at ~71 ms of GPU a frame on an M4, ~22 ms at 1x. 1.5 draws 0.56 of the pixels and still looks sharp at riding speed.
- * `?dpr=2` (or any number) overrides it, for photographs and comparisons.
+ * The pixel-ratio cap (perf audit, 2026-11-30): a MacBook's Retina 2x drew 2880x1800 with MSAA and the post chain at ~71 ms of
+ * GPU a frame on an M4, ~22 ms at 1x. Owner, 2026-11-30: 1x by default — Auto included — and HIGH_DPR only when High is chosen
+ * by hand (settings Quality, or ?tier=desktop). `?dpr=2` (or any number) overrides both, for photographs and comparisons.
  */
-export const DESKTOP_MAX_DPR = 1.5
+export const DESKTOP_MAX_DPR = 1
+export const HIGH_DPR = 1.5
 
 export interface TierSettings {
   /** render/city.ts VIEW and MID: the built ring (full tiles out to VIEW + 2) and the massing ring, in tiles */
@@ -157,7 +158,7 @@ export const TIERS: Record<Tier, TierSettings> = {
      * Move it when a phone has gone a few kilometres without dying, not before.
      */
     heapBase: 210 },
-  phone: { view: 1, mid: 5, maxDpr: 1.5, ao: false, textScale: 0.5,
+  phone: { view: 1, mid: 5, maxDpr: 1, ao: false, textScale: 0.5,
     // the vegetation libraries' and the avatar kit's images: leaf atlases, barks, skins, clothes
     textureCaps: [{ match: /\/(sftrees|trees|plants|palms|mh)\//, max: 512 }, { match: /\/facades\//, max: 2048 }], textureMax: 2048, bodies: 4, keepGeometry: false, recoverContext: false, memoryBudget: 1000, heapBudget: 600, minMid: 3, without: [], groundStride: 1, buildMs: 7,
     // measured 2026-10-20: rings 1,3 (99 tiles) retained 304 MB, rings 1,5 retained 329 — see above
