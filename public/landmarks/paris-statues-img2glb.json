@@ -702,6 +702,32 @@
   "beside": "Arion"
  },
  {
+  "id": "cariatide-a-l-urne",
+  "name": "Cariatide à l'urne",
+  "asset": "cariatide-a-l-urne",
+  "lat": 48.85503,
+  "lon": 2.31548,
+  "bearing": 103,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-005; facing towards the camera of its photo (43 m); Rodin's free-standing crouching caryatid in the Musée Rodin garden, not a façade piece (2026-12-04)"
+ },
+ {
+  "id": "cariatide-a-la-pierre",
+  "name": "Cariatide à la pierre",
+  "asset": "cariatide-a-la-pierre",
+  "lat": 48.85496,
+  "lon": 2.31607,
+  "bearing": 252,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-005; facing towards the camera of its photo (7 m); Rodin's free-standing crouching caryatid in the Musée Rodin garden, not a façade piece (2026-12-04)"
+ },
+ {
   "id": "casimir-perier",
   "name": "Casimir Périer",
   "asset": "casimir-perier",

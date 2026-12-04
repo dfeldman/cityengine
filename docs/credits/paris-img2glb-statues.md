@@ -1,8 +1,8 @@
 # Paris statues made from photographs: credits
 
-Written by tools/img2glb-statues.ts; do not edit. The 408 statue models placed by public/landmarks/paris-statues-img2glb.json were made by assetkit tools/img2glb (Hunyuan3D / Trellis2 through Modly) from one photograph each, and carry that photograph's licence: a model made from a CC BY-SA photo is CC BY-SA, from a CC BY one CC BY, from a public-domain or CC0 one CC0. The same licence and attribution are on each model in the assetmgr index assetkit-models-paris.
+Written by tools/img2glb-statues.ts; do not edit. The 410 statue models placed by public/landmarks/paris-statues-img2glb.json were made by assetkit tools/img2glb (Hunyuan3D / Trellis2 through Modly) from one photograph each, and carry that photograph's licence: a model made from a CC BY-SA photo is CC BY-SA, from a CC BY one CC BY, from a public-domain or CC0 one CC0. The same licence and attribution are on each model in the assetmgr index assetkit-models-paris.
 
-CC-BY-SA-3.0 128 · CC-BY-SA-4.0 94 · CC-BY-2.0 90 · CC0-1.0 64 · CC-BY-SA-2.0 13 · CC-BY-2.5 7 · CC-BY-3.0 6 · CC-BY-4.0 2 · CC-BY-SA-2.5 2 · CC-BY-SA-2.0-FR 1 · CC-BY-2.0-FR 1
+CC-BY-SA-3.0 128 · CC-BY-SA-4.0 95 · CC-BY-2.0 91 · CC0-1.0 64 · CC-BY-SA-2.0 13 · CC-BY-2.5 7 · CC-BY-3.0 6 · CC-BY-4.0 2 · CC-BY-SA-2.5 2 · CC-BY-SA-2.0-FR 1 · CC-BY-2.0-FR 1
 
 | statue | licence | made from |
 |---|---|---|
@@ -59,6 +59,8 @@ CC-BY-SA-3.0 128 · CC-BY-SA-4.0 94 · CC-BY-2.0 90 · CC0-1.0 64 · CC-BY-SA-2.
 | Caïn venant de tuer son frère Abel | CC-BY-SA-3.0 | Made from "Tristesse a Tuilerie.jpg" by Teodora (https://commons.wikimedia.org/wiki/File:Tristesse_a_Tuilerie.jpg), CC BY-SA 3.0 |
 | Calliope | CC0-1.0 | Made from "Paris 6e - Jardin du Luxembourg - Calliope (Fernando Pelliccia).jpg" by Fernando Pelliccia (https://commons.wikimedia.org/wiki/File:Paris_6e_-_Jardin_du_Luxembourg_-_Calliope_%28Fernando_Pelliccia%29.jpg), Public domain |
 | Callisto | CC-BY-SA-3.0 | Made from "Parc de Versailles, Bosquet des Dômes, Nymphe de Diane, Anselme Flamen 01.jpg" by Coyau (https://commons.wikimedia.org/wiki/File:Parc_de_Versailles%2C_Bosquet_des_D%C3%B4mes%2C_Nymphe_de_Diane%2C_Anselme_Flamen_01.jpg), CC BY-SA 3.0 |
+| Cariatide à l'urne | CC-BY-2.0 | Made from "Musée Rodin, Paris 29 November 2011 - Statue 11.jpg" by couscouschocolat from Issy-Les-Moulineaux, France (https://commons.wikimedia.org/wiki/File:Mus%C3%A9e_Rodin%2C_Paris_29_November_2011_-_Statue_11.jpg), CC BY 2.0 |
+| Cariatide à la pierre | CC-BY-SA-4.0 | Made from "Cariatide portant sa pierre, Rodin.JPG" by Ibex73 (https://commons.wikimedia.org/wiki/File:Cariatide_portant_sa_pierre%2C_Rodin.JPG), CC BY-SA 4.0 |
 | Casimir Périer | CC-BY-SA-4.0 | Made from "Statue Casimir Périer Père Lachaise.jpg" by Herbert wie (https://commons.wikimedia.org/wiki/File:Statue_Casimir_P%C3%A9rier_P%C3%A8re_Lachaise.jpg), CC BY-SA 4.0 |
 | Cassandre Se Met Sous La Protection De Pallas | CC-BY-2.0 | Made from "Cassandre se met sous la protection de Pallas by Aimé Millet, SIAM PP 2016.jpg" by Jason Riedy from East Point, GA, USA (https://commons.wikimedia.org/wiki/File:Cassandre_se_met_sous_la_protection_de_Pallas_by_Aim%C3%A9_Millet%2C_SIAM_PP_2016.jpg), CC BY 2.0 |
 | Cavalier Arabe | CC-BY-SA-3.0 | Made from "Cavalier arabe pont d'Iena RD am.jpg" by Siren-Com (https://commons.wikimedia.org/wiki/File:Cavalier_arabe_pont_d%27Iena_RD_am.jpg), CC BY-SA 3.0 |

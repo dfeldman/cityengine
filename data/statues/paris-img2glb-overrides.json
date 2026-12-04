@@ -362,5 +362,13 @@
   "lat": 48.8549318,
   "lon": 2.3164424,
   "note": "onto OSM way/279114996 (8 m from the model's own point, whose generic figure stood beside it; 2026-12-04)"
+ },
+ "cariatide-a-l-urne": {
+  "keep": true,
+  "note": "Rodin's free-standing crouching caryatid in the Musée Rodin garden, not a façade piece (2026-12-04)"
+ },
+ "cariatide-a-la-pierre": {
+  "keep": true,
+  "note": "Rodin's free-standing crouching caryatid in the Musée Rodin garden, not a façade piece (2026-12-04)"
  }
 }
