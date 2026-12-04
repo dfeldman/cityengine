@@ -302,5 +302,65 @@
  },
  "apollon-488058-21114": {
   "skip": "photo shows the Bassin d'Apollon's chariot group (modelled there as apollon-god and its horses), not this Apollon; the model is a flat 13 m slab (2026-12-04)"
+ },
+ "la-misere": {
+  "lat": 48.8625607,
+  "lon": 2.3296931,
+  "note": "onto OSM node/2165181103 (7 m from the model's own point, whose generic figure stood beside it; 2026-12-04)"
+ },
+ "le-centaur-nessus-enlevant-dejanire": {
+  "lat": 48.8632941,
+  "lon": 2.3293099,
+  "note": "onto OSM node/830365915 (8 m from the model's own point, whose generic figure stood beside it; 2026-12-04)"
+ },
+ "le-serment-de-spartacus": {
+  "lat": 48.8631911,
+  "lon": 2.3287419,
+  "note": "onto OSM node/830365843 (7 m from the model's own point, whose generic figure stood beside it; 2026-12-04)"
+ },
+ "cain-venant-de-tuer-son-frere-abel": {
+  "lat": 48.8628709,
+  "lon": 2.3299163,
+  "note": "onto OSM node/2165181109 (7 m from the model's own point, whose generic figure stood beside it; 2026-12-04)"
+ },
+ "stegosaure": {
+  "lat": 48.8434245,
+  "lon": 2.3636278,
+  "note": "onto OSM node/1125739593 (14 m from the model's own point, whose generic figure stood beside it; 2026-12-04)"
+ },
+ "le-bon-samaritain": {
+  "lat": 48.862467,
+  "lon": 2.3292732,
+  "note": "onto OSM node/2165181100 (8 m from the model's own point, whose generic figure stood beside it; 2026-12-04)"
+ },
+ "alexandre-combattant": {
+  "lat": 48.8626097,
+  "lon": 2.3288102,
+  "note": "onto OSM node/2165181105 (8 m from the model's own point, whose generic figure stood beside it; 2026-12-04)"
+ },
+ "medee": {
+  "lat": 48.8628881,
+  "lon": 2.3286583,
+  "note": "onto OSM node/2165181110 (7 m from the model's own point, whose generic figure stood beside it; 2026-12-04)"
+ },
+ "thesee-combattant-le-minotaure": {
+  "lat": 48.8631477,
+  "lon": 2.3297739,
+  "note": "onto OSM node/2165181114 (8 m from the model's own point, whose generic figure stood beside it; 2026-12-04)"
+ },
+ "la-france-de-charlemagne": {
+  "lat": 48.8643778,
+  "lon": 2.3140792,
+  "note": "onto OSM node/11112603688 (13 m from the model's own point, whose generic figure stood beside it; 2026-12-04)"
+ },
+ "l-air-hongre": {
+  "lat": 48.8058464,
+  "lon": 2.1189855,
+  "note": "onto OSM node/11150142449 (11 m from the model's own point, whose generic figure stood beside it; 2026-12-04)"
+ },
+ "pierre-de-wissant": {
+  "lat": 48.8549318,
+  "lon": 2.3164424,
+  "note": "onto OSM way/279114996 (8 m from the model's own point, whose generic figure stood beside it; 2026-12-04)"
  }
 }

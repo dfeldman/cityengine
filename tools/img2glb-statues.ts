@@ -85,7 +85,7 @@ const HALF_WIDTH: Record<string, number> = {
 /** names that say the piece is not a free-standing statue (a relief, a façade figure): skipped */
 const NOT_FREE = /\b(bas[- ]relief|haut[- ]relief|relief|medaillon|cariatide|atlante|fronton|facade|plaque|mascaron|frise)s?\b/
 const STOP = new Set(['de', 'du', 'des', 'la', 'le', 'les', 'l', 'd', 'a', 'au', 'aux', 'et', 'en', 'the', 'of', 'statue', 'monument', 'fontaine',
-  'buste', 'saint', 'sainte', 'place', 'paris', 'square', 'jardin', 'groupe', 'sculpture', 'memorial', 'hommage'])
+  'buste', 'saint', 'sainte', 'place', 'paris', 'eau', 'square', 'jardin', 'groupe', 'sculpture', 'memorial', 'hommage'])
 
 // ---- inputs
 const proj = new Projection({ lat: 48.8605, lon: 2.332 })

@@ -13,7 +13,7 @@ to hide the generic figure. Indoor works and works owned by a procedural landmar
 
 | Reason | Paris | La Défense | Versailles | Other regions |
 |---|---|---|---|---|
-| no photo | 195 | 0 | 98 | 27 |
+| no photo | 195 | 0 | 99 | 27 |
 | unnamed | 209 | 7 | 18 | 28 |
 | not on the list | 8 | 0 | 0 | 0 |
 | photos, never modelled | 8 | 0 | 2 | 0 |
@@ -24,10 +24,9 @@ to hide the generic figure. Indoor works and works owned by a procedural landmar
 | rejected: wrong photo | 7 | 0 | 12 | 0 |
 | rejected: other | 1 | 0 | 1 | 0 |
 | skipped at placement | 7 | 0 | 0 | 0 |
-| placed but not matched | 23 | 0 | 4 | 0 |
-| Versailles: model held back | 0 | 0 | 2 | 0 |
+| placed but not matched | 22 | 0 | 5 | 0 |
 | never surveyed | 0 | 0 | 2 | 20 |
-| **total** | 531 | 7 | 151 | 75 |
+| **total** | 530 | 7 | 151 | 75 |
 
 ## Paris
 
@@ -616,35 +615,34 @@ A model exists but tools/img2glb-statues.ts skipped it when placing (reason give
 | Statue équestre de Louis XIV | sculpture | François-Joseph Bosio | 48.86575, 2.34116 | way/368793311 | on a roundabout island (a generic roundabout monument stands in); statue-equestre-de-louis-xiv: drawn by the landmark "Louis XIV — Place des Victoires" |
 | (unnamed) | statue |  | 48.87540, 2.31951 | node/12729264496 | statue-equestre-de-jeanne-d-arc: already in paris-statues.json: jeanne-augustin-equestre (on Jeanne d'Arc équestre (place Saint-Augustin)) |
 
-### Paris: placed but not matched (23)
+### Paris: placed but not matched (22)
 
 A model is placed, but more than 6 m from the OSM point: the generic figure probably still stands beside it.
 
 | Work | Kind | Sculptor | lat, lon | OSM | Reason |
 |---|---|---|---|---|---|
+| Alexandre Combattant | statue | Charles-Francois Leboeuf | 48.86258, 2.32891 | node/5341838120 | model alexandre-combattant is placed, but not within 6 m of this OSM point: check its position |
+| Caïn venant de tuer son frère Abel | statue | Henri Vidal | 48.86281, 2.32991 | node/5341838723 | model cain-venant-de-tuer-son-frere-abel is placed, but not within 6 m of this OSM point: check its position |
 | Flore | statue |  | 48.84654, 2.33783 | node/3099607379 | model flore is placed, but not within 6 m of this OSM point: check its position |
+| La Misere | statue | Jean Baptiste Hugues | 48.86260, 2.32976 | node/5341838724 | model la-misere is placed, but not within 6 m of this OSM point: check its position |
+| Le Bon Samaritain | statue | Francois Sicard | 48.86250, 2.32917 | node/5341838726 | model le-bon-samaritain is placed, but not within 6 m of this OSM point: check its position |
+| Le Centaur Nessus Enlevant Dejanire | statue | Laurent-Honore Marqueste | 48.86326, 2.32941 | node/5341838118 | model le-centaur-nessus-enlevant-dejanire is placed, but not within 6 m of this OSM point: check its position |
+| Le Serment de Spartacus | statue | Louis Ernest Barrias | 48.86316, 2.32882 | node/5341817073 | model le-serment-de-spartacus is placed, but not within 6 m of this OSM point: check its position |
 | Les Lions | statue | Jean Baptiste Henraux | 48.84573, 2.33678 | node/2047063911 | model les-lions is placed, but not within 6 m of this OSM point: check its position |
+| Medee | statue | Jean Baptiste Gasq | 48.86295, 2.32867 | node/5341817074 | model medee is placed, but not within 6 m of this OSM point: check its position |
+| Stégosaure | statue |  | 48.84354, 2.36355 | node/1125739697 | model stegosaure is placed, but not within 6 m of this OSM point: check its position |
+| Thesee Combattant le Minotaure | statue | Etienne Jules Ramey | 48.86318, 2.32967 | node/5341838721 | model thesee-combattant-le-minotaure is placed, but not within 6 m of this OSM point: check its position |
+| Pierre de Wissant | sculpture | Rodin | 48.85486, 2.31644 | node/2833641428 | model pierre-de-wissant is placed, but not within 6 m of this OSM point: check its position |
 | Pierre de Wissant | sculpture | Rodin | 48.85491, 2.31627 | node/6796052295 | model pierre-de-wissant is placed, but not within 6 m of this OSM point: check its position |
-| Pierre de Wissant | sculpture | Rodin | 48.85493, 2.31644 | way/279114996 | model pierre-de-wissant is placed, but not within 6 m of this OSM point: check its position |
 | (unnamed) | sculpture |  | 48.86257, 2.32984 | node/830365593 | model la-misere is placed, but not within 6 m of this OSM point: check its position |
-| (unnamed) | sculpture |  | 48.86334, 2.32944 | node/830365705 | GLB le-centaur-nessus-enlevant-dejanire, 10 m off: the generic figure probably still stands beside it |
-| (unnamed) | sculpture |  | 48.86319, 2.32874 | node/830365843 | model le-serment-de-spartacus is placed, but not within 6 m of this OSM point: check its position |
+| (unnamed) | sculpture |  | 48.86334, 2.32944 | node/830365705 | GLB le-centaur-nessus-enlevant-dejanire, 11 m off: the generic figure probably still stands beside it |
 | (unnamed) | sculpture |  | 48.86279, 2.33001 | node/830365844 | model cain-venant-de-tuer-son-frere-abel is placed, but not within 6 m of this OSM point: check its position |
-| (unnamed) | sculpture |  | 48.86329, 2.32931 | node/830365915 | GLB le-centaur-nessus-enlevant-dejanire, 8 m off: the generic figure probably still stands beside it |
 | (unnamed) | sculpture |  | 48.86320, 2.32889 | node/830365947 | model le-serment-de-spartacus is placed, but not within 6 m of this OSM point: check its position |
-| (unnamed) | sculpture |  | 48.84342, 2.36363 | node/1125739593 | GLB stegosaure, 14 m off: the generic figure probably still stands beside it |
-| (unnamed) | sculpture |  | 48.86242, 2.32915 | node/2165181099 | GLB le-bon-samaritain, 9 m off: the generic figure probably still stands beside it |
-| (unnamed) | sculpture |  | 48.86247, 2.32927 | node/2165181100 | GLB le-bon-samaritain, 8 m off: the generic figure probably still stands beside it |
-| (unnamed) | sculpture |  | 48.86252, 2.32884 | node/2165181102 | GLB alexandre-combattant, 9 m off: the generic figure probably still stands beside it |
-| (unnamed) | sculpture |  | 48.86256, 2.32969 | node/2165181103 | model la-misere is placed, but not within 6 m of this OSM point: check its position |
-| (unnamed) | sculpture |  | 48.86261, 2.32881 | node/2165181105 | GLB alexandre-combattant, 8 m off: the generic figure probably still stands beside it |
-| (unnamed) | sculpture |  | 48.86287, 2.32992 | node/2165181109 | model cain-venant-de-tuer-son-frere-abel is placed, but not within 6 m of this OSM point: check its position |
-| (unnamed) | sculpture |  | 48.86289, 2.32866 | node/2165181110 | model medee is placed, but not within 6 m of this OSM point: check its position |
+| (unnamed) | sculpture |  | 48.86242, 2.32915 | node/2165181099 | GLB le-bon-samaritain, 11 m off: the generic figure probably still stands beside it |
+| (unnamed) | sculpture |  | 48.86252, 2.32884 | node/2165181102 | GLB alexandre-combattant, 10 m off: the generic figure probably still stands beside it |
 | (unnamed) | sculpture |  | 48.86297, 2.32858 | node/2165181111 | model medee is placed, but not within 6 m of this OSM point: check its position |
-| (unnamed) | sculpture |  | 48.86315, 2.32977 | node/2165181114 | GLB thesee-combattant-le-minotaure, 8 m off: the generic figure probably still stands beside it |
-| (unnamed) | sculpture |  | 48.86325, 2.32975 | node/2165181115 | GLB thesee-combattant-le-minotaure, 10 m off: the generic figure probably still stands beside it |
+| (unnamed) | sculpture |  | 48.86325, 2.32975 | node/2165181115 | GLB thesee-combattant-le-minotaure, 11 m off: the generic figure probably still stands beside it |
 | (unnamed) | sculpture |  | 48.86298, 2.31395 | node/11112345643 | GLB la-france-a-la-renaissance, 12 m off: the generic figure probably still stands beside it |
-| (unnamed) | sculpture |  | 48.86438, 2.31408 | node/11112603688 | GLB la-france-de-charlemagne, 13 m off: the generic figure probably still stands beside it |
 
 ## La Défense
 
@@ -664,7 +662,7 @@ OSM gives no name; the statue list only took named works, so nobody looked for p
 
 ## Versailles
 
-### Versailles: no photo (98)
+### Versailles: no photo (99)
 
 The photo search (tools/paris-statues.ts, Wikimedia Commons by category or geotag within 200 m) found nothing usable.
 
@@ -720,6 +718,7 @@ The photo search (tools/paris-statues.ts, Wikimedia Commons by category or geota
 | La Clarté | sculpture | Lazzaro Baldi | 48.80833, 2.10994 | node/5829770985 | no usable photograph found (la-clarte/ has none) |
 | Le Couple | sculpture | Jano Ayrel | 48.80089, 2.12974 | node/3825613306 | no usable photograph found (le-couple/ has none) |
 | Le Gladiateur mourant Ludovisi | sculpture | Monier | 48.80507, 2.11600 | node/1385955995 | no usable photograph found (le-gladiateur-mourant-ludovisi/ has none) |
+| Le Midi ou Vénus | sculpture | Marsy | 48.80592, 2.11907 | node/1385956591 | no usable photograph found (le-midi-ou-venus/ has none) |
 | Le Poème Lyrique | sculpture | Tuby | 48.80476, 2.11804 | node/1385955876 | no usable photograph found (le-poeme-lyrique/ has none) |
 | Le Poéme pastoral | sculpture | Pierre Granier | 48.80665, 2.11951 | node/1385957703 | no usable photograph found (le-poeme-pastoral/ has none) |
 | Le Printemps | sculpture | Laurent Magnier | 48.80469, 2.11833 | node/1385955852 | no usable photograph found (le-printemps-magnier/ has none) |
@@ -847,9 +846,9 @@ Rejected in review for another reason.
 
 | Work | Kind | Sculptor | lat, lon | OSM | Reason |
 |---|---|---|---|---|---|
-| Limier terrassant un cerf | statue | Jacques Houzeau | 48.80467, 2.11827 | node/10948560263 | limier-terrassant-un-cerf: on a pedestal of render/landmarks/paris/versailles/minor/parterre-basins.ts, which draws a plain bronze stand-in there: attach it to that pedestal (CFG.standin off) rather than place it beside (2026-12-04) |
+| Limier terrassant un cerf | statue | Jacques Houzeau | 48.80467, 2.11827 | node/10948560263 | limier-terrassant-un-cerf: attached to its pedestal on render/landmarks/paris/versailles/minor/parterre-basins.ts (paris-statues.json parterre-*, 2026-12-04) |
 
-### Versailles: placed but not matched (4)
+### Versailles: placed but not matched (5)
 
 A model is placed, but more than 6 m from the OSM point: the generic figure probably still stands beside it.
 
@@ -857,17 +856,9 @@ A model is placed, but more than 6 m from the OSM point: the generic figure prob
 |---|---|---|---|---|---|
 | Sphinx chevauché par un Amour | statue | Jacques Houzeau;Louis Lerambert | 48.80417, 2.11947 | node/5572028370 | model sphinx-chevauche-par-un-amour is placed, but not within 6 m of this OSM point: check its position |
 | Bacchus | sculpture | Robert Le Lorrain | 48.80682, 2.10970 | node/12604127527 | model bacchus is placed, but not within 6 m of this OSM point: check its position |
+| L'Air | sculpture | Le Hongre | 48.80581, 2.11885 | node/1385956497 | model l-air-hongre is placed, but not within 6 m of this OSM point: check its position |
 | Bacchus | bust | Jean Degoullons;Jean Raon | 48.80666, 2.11090 | node/1385957712 | model bacchus is placed, but not within 6 m of this OSM point: check its position |
 | Faune | bust | Jacques Houzeau | 48.80666, 2.11666 | node/1385957675 | model faune is placed, but not within 6 m of this OSM point: check its position |
-
-### Versailles: Versailles: model held back (2)
-
-A model exists, but tools/img2glb-statues.ts skips everything west of lon 2.2 ("Versailles: out of scope for now"). Lifting that would place these.
-
-| Work | Kind | Sculptor | lat, lon | OSM | Reason |
-|---|---|---|---|---|---|
-| Le Soir | sculpture | Desjardins | 48.80580, 2.11899 | node/6289228617 | model le-soir-desjardins exists; img2glb-statues.ts skips Versailles ("out of scope for now") |
-| (unnamed) | sculpture |  | 48.80585, 2.11899 | node/11150142449 | model le-soir-desjardins exists; img2glb-statues.ts skips Versailles ("out of scope for now") |
 
 ### Versailles: never surveyed (2)
 
