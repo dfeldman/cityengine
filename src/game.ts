@@ -91,7 +91,7 @@ import { BridgeDecks, placement, toWorld } from './city/bridge-decks.ts'
 import { Sky } from './render/sky.ts'
 import { Landmarks, landmarkManifest, packedIds, setKeepGeometry } from './render/landmarks.ts'
 import { Statues, statueManifest } from './render/statues.ts'
-import { Traffic, laneOf, onEdge, type RiderNow, type Vehicle } from './sim/traffic.ts'
+import { Traffic, laneOf, onEdge, type Body, type RiderNow, type Vehicle } from './sim/traffic.ts'
 import { Signals } from './sim/signals.ts'
 import { RoadSigns } from './render/road-signs.ts'
 import { SignalLamps } from './render/lamps.ts'
@@ -1332,24 +1332,52 @@ export async function game(canvas: HTMLCanvasElement, opts: {
    * walkers"). Catching one up is no crash — that was a crash every 50 s, so they were left out altogether — the rider is
    * held behind one in their strip, at its pace, until they steer or weave past; and a step into one is undone (below).
    */
-  const cyclistAhead = (r: RiderNow, shift: number): { gap: number; speed: number } | null => {
+  /*
+   * …but never for good (owner, 2026-12-04: "the most common way I get permanently stuck if I leave the game running":
+   * behind an NPC cyclist queued behind a car, or face to face with one coming the other way — crowd cyclists do not
+   * yield to the rider, the weave did not see them, and neither the 5 s valve nor the last resort let one go). Held by
+   * the same cyclist that is standing or coming at the rider for CYCLIST_VALVE s, the rider passes it (and the last
+   * resort passes every cyclist round them); a passed cyclist stops being solid to the rider for CYCLIST_PASSED s.
+   * Every hold needs a release a hands-off rider reaches: docs/NEVER-STUCK.md.
+   */
+  const CYCLIST_VALVE = 4, CYCLIST_PASSED = 15
+  const passedCyclists = new Map<number, number>()
+  let cyclistHeld: { id: number; since: number } | null = null
+  const cyclistPassed = (id: number): boolean => {
+    const until = passedCyclists.get(id)
+    if (until === undefined) return false
+    if (until > traffic.time) return true
+    passedCyclists.delete(id)
+    return false
+  }
+  const cyclistAhead = (r: RiderNow, shift: number): { gap: number; speed: number; id: number } | null => {
     const fx = Math.sin(r.heading), fz = Math.cos(r.heading)
     const rx = Math.cos(r.heading), rz = -Math.sin(r.heading)
-    let best: { gap: number; speed: number } | null = null
+    let best: { gap: number; speed: number; id: number } | null = null
     for (const w of crowd.all) {
-      if (w.kind !== 'cycle') continue
+      if (w.kind !== 'cycle' || (!off.has('cyclistvalve') && cyclistPassed(w.id))) continue
       const dx = w.at.x - r.at.x, dz = w.at.z - r.at.z
       const along = dx * fx + dz * fz
       if (along <= 0 || along > 25 || Math.abs(dx * rx + dz * rz - shift) > 0.9) continue
       if (w.y !== undefined && r.y !== undefined && Math.abs(w.y - r.y) > 3.5) continue
       const gap = Math.max(0, along - 1.9)
-      if (!best || gap < best.gap) best = { gap, speed: Math.max(0, w.speed * Math.cos(w.heading - r.heading)) }
+      if (!best || gap < best.gap) best = { gap, speed: Math.max(0, w.speed * Math.cos(w.heading - r.heading)), id: w.id }
     }
     return best
   }
+  /** the crowd's cyclists near the rider, not passed, as bodies for the weave to steer round */
+  const cyclistBodies = (r: RiderNow): Body[] => {
+    const out: Body[] = []
+    for (const w of crowd.all) {
+      if (w.kind !== 'cycle' || !w.at || Math.abs(w.at.x - r.at.x) > 30 || Math.abs(w.at.z - r.at.z) > 30 || cyclistPassed(w.id)) continue
+      if (w.y !== undefined && r.y !== undefined && Math.abs(w.y - r.y) > 3.5) continue
+      out.push({ box: boxOf(w.at.x, w.at.z, w.heading, SIZE.bike), speed: w.speed, heading: w.heading })
+    }
+    return out
+  }
   const cyclistInside = (box: ReturnType<typeof boxOf>, was: ReturnType<typeof boxOf>): boolean => {
     for (const w of crowd.all) {
-      if (w.kind !== 'cycle' || Math.abs(w.at.x - box.x) > 4 || Math.abs(w.at.z - box.z) > 4) continue
+      if (w.kind !== 'cycle' || Math.abs(w.at.x - box.x) > 4 || Math.abs(w.at.z - box.z) > 4 || (!off.has('cyclistvalve') && cyclistPassed(w.id))) continue
       const b = boxOf(w.at.x, w.at.z, w.heading, SIZE.bike)
       if (overlap(box, b) && !overlap(was, b)) return true
     }
@@ -1358,7 +1386,14 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   const heldBy = (r: RiderNow): { gap: number; speed: number } | null => {
     const car = carHeldBy(r)
     const bike = cyclistAhead(r, weaveShift ?? 0)
-    return !bike ? car : !car || bike.gap < car.gap ? bike : car
+    const holder = !bike ? car : !car || bike.gap < car.gap ? bike : car
+    // the cyclist valve: its clock runs only while that cyclist stands or comes at the rider, close (only the frame's
+    // one real look: not `probe` calls)
+    if (bike && holder === bike && bike.speed < 1 && bike.gap < 3 && !off.has('cyclistvalve')) {
+      if (cyclistHeld?.id !== bike.id) cyclistHeld = { id: bike.id, since: traffic.time }
+      if (traffic.time - cyclistHeld.since > CYCLIST_VALVE) { passedCyclists.set(bike.id, traffic.time + CYCLIST_PASSED); cyclistHeld = null; return car }
+    } else cyclistHeld = null
+    return holder
   }
   const carHeldBy = (r: RiderNow): { gap: number; speed: number } | null => {
     const shift = weaveShift ?? 0
@@ -2428,6 +2463,8 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   /** the lift being ridden: seconds in it, and the one just ridden (not held in again on the way out of it) */
   let liftTime = 0
   let liftUsed = -1
+  /** the last thing that knocked the rider over, for the probes (`__ride().lastHit`, tools/trainer-soak.ts) */
+  let lastHit: { what: string; speed: number; why: string | null; junction: boolean; weave: number | null } | null = null
   /** why the rider is held this frame, for the probes (`__ride().hold`) */
   let holdWhy = ''
   /*
@@ -3600,7 +3637,11 @@ export async function game(canvas: HTMLCanvasElement, opts: {
         stallFrom = lastRider ? { ...lastRider.at } : null
       } else stalled += dt
       if (stalled > STALL_LIMIT && lastRider) {
-        const n = traffic.squeezeAround(lastRider)
+        let n = traffic.squeezeAround(lastRider)
+        // …and the crowd's cyclists round them (not vehicles, so squeezeAround never let one go)
+        if (!off.has('cyclistvalve')) for (const w of crowd.all) {
+          if (w.kind === 'cycle' && Math.hypot(w.at.x - lastRider.at.x, w.at.z - lastRider.at.z) < 10) { passedCyclists.set(w.id, traffic.time + CYCLIST_PASSED); n++ }
+        }
         if (n > 0) hud.note('squeezing through…')
         stalled = 0
       }
@@ -3810,7 +3851,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
           // (resting door-clear of the parked cars on the right, not in their row: Navigator `capHome`)
           const parkLine = off.has('parkline') ? null : traffic.parkedLine(riderNow, nav.nudged)
           nav.capHome(parkLine === null ? null : nav.nudged + parkLine - SIZE.bike.wid / 2 - DOOR_CLEAR)
-          weaveShift = traffic.weave(riderNow, reach.left, reach.right, nav.preferShift, weaveAt === null || off.has('weavehold') ? null : weaveAt - nav.nudged)
+          weaveShift = traffic.weave(riderNow, reach.left, reach.right, nav.preferShift, weaveAt === null || off.has('weavehold') ? null : weaveAt - nav.nudged, off.has('cyclistvalve') ? [] : cyclistBodies(riderNow))
           // steering by hand (fast input): the rider goes where they steer, and is held judged from there
           if (nav.fast && lastAxis !== 0) weaveShift = 0
           weaveAt = weaveShift === null || Math.abs(weaveShift) < 0.05 ? null : nav.nudged + weaveShift
@@ -3865,6 +3906,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
           hitUntil = now + 4000
           const side = Math.sin(heading) * (hv.at.z - at.z) - Math.cos(heading) * (hv.at.x - at.x) > 0 ? 1 : -1
           rider?.tumble(side)
+          lastHit = { what: hv.transit ?? hv.kind, speed: hv.speed, why: hv.why ?? null, junction: hits[0].nodeId >= 0, weave: weaveShift }
           const lines = ['Oops!', 'Whoa there!', 'Bonk!', 'Oof!']
           hud.banner(lines[collisions % lines.length], `bumped a ${hv.transit ?? hv.kind}${hits[0].nodeId >= 0 ? ' in the junction' : ''} · ${collisions} this ride`, 2600)
           sfx.bump()
@@ -3923,6 +3965,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
             collisions += 1
             ride.halt()
             rider?.tumble(Math.sin(heading) * (hit.z - at.z) - Math.cos(heading) * (hit.x - at.x) > 0 ? 1 : -1)
+            lastHit = { what, speed: w.speed, why: null, junction: false, weave: weaveShift }
             // (in French in Paris: PARIS_BUGS #265)
             const lines = what.startsWith('dog')
               ? (pkg.region === 'paris' ? ['Mon chien !', 'Attention au chien !', 'Oh là là !'] : ['My dog!', 'Watch the dog!', 'Hey, easy!'])
@@ -4249,6 +4292,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
     x: lastAt.x, z: lastAt.z, y: lastY, terrain: city.terrain.heightAt(lastAt.x, lastAt.z), edge: nav.mapEdgeId(),
     elevation: nav.elevation().y, limit: ride.limit, surface: nav.edge.surface, foot: nav.edge.foot, grade: lastState?.grade ?? 0,
     junction: nav.next()?.ahead ?? null, speedup: ride.speedup, sim: simSeconds, travelled: nav.travelled,
+    collisions, lastHit,
   })
   /*
    * Views (tools/views.ts, views/<city>.json): `__view(from, to)` holds the camera at [lat, lon, metres above

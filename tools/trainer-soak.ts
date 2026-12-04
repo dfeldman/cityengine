@@ -24,7 +24,7 @@ page.on('pageerror', (e) => console.log('pageerror', e.message.slice(0, 200)))
 await page.goto(`http://localhost:${arg('port', '5200')}/?city=${city}&mode=debug&at=${at}${arg('without') ? `&without=${arg('without')}` : ''}`)
 await page.waitForFunction('window.gameReady === true && window.riderReady === true', null, { timeout: 180_000 })
 // (the welcome card, if any, goes the way a trainer rider's would: on its own, or not at all — so nothing is pressed)
-type Ride = { sim?: number; travelled?: number; limit?: string; surface?: string; foot?: boolean; grade?: number; junction?: number | null; hold: string; speed: number; x: number; z: number; lead: { gap: number; speed: number } | null; stalled: number }
+type Ride = { sim?: number; travelled?: number; limit?: string; surface?: string; foot?: boolean; grade?: number; junction?: number | null; hold: string; speed: number; x: number; z: number; lead: { gap: number; speed: number } | null; stalled: number; collisions?: number; lastHit?: unknown }
 type Stall = { from: number; seconds: number; x: number; z: number; hold: string; lead: string; solid: string; ll: string }
 const stalls: Stall[] = []
 let cur: Stall | null = null
@@ -41,6 +41,8 @@ while (Date.now() - t0 < minutes * 60_000) {
   const r = await page.evaluate('window.__ride()') as Ride
   const solid = await page.evaluate('JSON.stringify(window.__solid?.last ?? null)') as string
   if (last) travelled += Math.hypot(r.x - last.x, r.z - last.z)
+  // every crash, and what it was (game.ts `__ride().lastHit`)
+  if (last && (r.collisions ?? 0) > (last.collisions ?? 0)) console.log(`  crash ${r.collisions} at ${Math.round(r.x)},${Math.round(r.z)}: ${JSON.stringify(r.lastHit)}`)
   last = r
   first ??= r
   const t = (Date.now() - t0) / 1000

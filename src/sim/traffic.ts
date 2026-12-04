@@ -165,6 +165,9 @@ export interface RiderNow {
   y?: number
 }
 
+/** something else on the street the weave steers round (`Traffic.weave`): its box, speed and heading */
+export interface Body { box: Box; speed: number; heading: number }
+
 /** vertical separation beyond which the rider and a vehicle are on different levels */
 const LEVELS = 3.5
 
@@ -630,7 +633,7 @@ export class Traffic {
     return { left: Math.min(0, left), right: Math.max(0, right) }
   }
 
-  weave(rider: RiderNow, left: number, right: number, prefer = 0, prev: number | null = null): number | null {
+  weave(rider: RiderNow, left: number, right: number, prefer = 0, prev: number | null = null, others: readonly Body[] = []): number | null {
     const look = Math.max(10, rider.speed * 3)
     const fx = Math.sin(rider.heading)
     const fz = Math.cos(rider.heading)
@@ -660,6 +663,16 @@ export class Traffic {
       }
       if (f1 < -SIZE.bike.len / 2 || f0 > look) continue
       blocked.push([l0 - margin, l1 + margin])
+    }
+    // …and `others` (the crowd's cyclists, game.ts): standing or slow ones the rider's way, and any coming AT the rider —
+    // a cyclist face to face never gives way on its own, so the rider moves over (owner, 2026-12-04)
+    for (const o of others) {
+      const ox = o.box.x - rider.at.x, oz = o.box.z - rider.at.z
+      const f = ox * fx + oz * fz, l = ox * rx + oz * rz
+      if (f < -SIZE.bike.len / 2 || f > look || Math.abs(l) > 6) continue
+      if (o.speed > 1 && Math.cos(o.heading - rider.heading) > -0.5) continue
+      const half = Math.abs(o.box.halfWid * Math.cos(o.heading - rider.heading)) + Math.abs(o.box.halfLen * Math.sin(o.heading - rider.heading))
+      blocked.push([l - half - margin, l + half + margin])
     }
     const free = (l: number): boolean => blocked.every(([a, b]) => l < a || l > b)
     /*
@@ -754,7 +767,8 @@ export class Traffic {
       }
     }
     /*
-     * NEVER STUCK FOR GOOD: held by the same vehicle for a while, the rider squeezes past it, as a cyclist would, and
+     * NEVER STUCK FOR GOOD (docs/NEVER-STUCK.md has every layer that keeps the rider moving, and how to soak them): held by
+     * the same vehicle for a while, the rider squeezes past it, as a cyclist would, and
      * it stops counting as an obstacle to them. Waiting for ever is a bug, and there were several (a car that believed
      * it was still in a junction, a ring of queues). 5 s behind a car that is STANDING (gridlock is for zooming
      * round, owner 2026-09-29 — 20 s at every junction was "very slow") or crawling under 2 m/s (a car creeping at
