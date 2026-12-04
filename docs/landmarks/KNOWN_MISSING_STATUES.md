@@ -18,17 +18,16 @@ to hide the generic figure. Indoor works and works owned by a procedural landmar
 | not on the list | 8 | 0 | 0 | 0 |
 | photos, never modelled | 8 | 0 | 2 | 0 |
 | in a batch, never made | 7 | 0 | 0 | 0 |
-| photo rejected in review | 46 | 0 | 12 | 0 |
+| photo rejected in review | 43 | 0 | 12 | 0 |
 | given up in review | 2 | 0 | 0 | 0 |
-| rejected: bad model | 18 | 0 | 0 | 0 |
-| rejected: wrong photo | 7 | 0 | 11 | 0 |
-| rejected: other | 1 | 0 | 0 | 0 |
+| rejected: bad model | 21 | 0 | 0 | 0 |
+| rejected: wrong photo | 7 | 0 | 12 | 0 |
+| rejected: other | 1 | 0 | 1 | 0 |
 | skipped at placement | 7 | 0 | 0 | 0 |
-| placed but not matched | 23 | 0 | 0 | 0 |
-| model outside the detail box | 0 | 0 | 0 | 2 |
-| Versailles: model held back | 0 | 0 | 44 | 0 |
+| placed but not matched | 23 | 0 | 4 | 0 |
+| Versailles: model held back | 0 | 0 | 2 | 0 |
 | never surveyed | 0 | 0 | 2 | 20 |
-| **total** | 531 | 7 | 187 | 77 |
+| **total** | 531 | 7 | 151 | 75 |
 
 ## Paris
 
@@ -494,7 +493,7 @@ In a review batch, but no model is on the Mac: not made on ml1, or not copied ba
 | La Seine | sculpture | Louis Petitot | 48.85887, 2.33239 | node/4839163375 | la-seine: in review batch paris-003 but no model on the Mac (not made, or not copied from ml1) |
 | La Ville de Paris | sculpture | Louis Petitot | 48.85876, 2.33284 | node/4839163372 | la-ville-de-paris: in review batch paris-003 but no model on the Mac (not made, or not copied from ml1) |
 
-### Paris: photo rejected in review (46)
+### Paris: photo rejected in review (43)
 
 A model was made, but from a photo later rejected on the review page (a painting, the wrong work, a poor shot); the pipeline will not size or publish it until it is remade from a new photo.
 
@@ -534,8 +533,6 @@ A model was made, but from a photo later rejected on the review page (a painting
 | Le cri, l'écrit | sculpture | Fabrice Hyber | 48.84624, 2.33903 | node/3099606111 | model le-cri-l-ecrit was made from a photo since rejected on the review page: needs a new photo and a remake |
 | Monument à la Mission Flatters | sculpture |  | 48.82261, 2.33769 | way/79805328 | model monument-a-la-mission-flatters was made from a photo since rejected on the review page: needs a new photo and a remake |
 | ONU Corée | sculpture | Roger Kressmann | 48.85394, 2.35662 | node/4523602718 | model onu-coree was made from a photo since rejected on the review page: needs a new photo and a remake |
-| Retour de Chasse | sculpture | Antonin Carles | 48.86358, 2.33150 | node/5341852787 | model retour-de-chasse was made from a photo since rejected on the review page: needs a new photo and a remake |
-| Statue du Maréchal Ney | sculpture | François Rude | 48.84004, 2.33634 | way/63844704 | model statue-du-marechal-ney was made from a photo since rejected on the review page: needs a new photo and a remake |
 | Statue les Naufrages | sculpture |  | 48.82213, 2.33963 | node/10864611805 | model statue-les-naufrages was made from a photo since rejected on the review page: needs a new photo and a remake |
 | The Welcoming Hands | sculpture | Louise Bourgeois | 48.86530, 2.32295 | node/4086219315 | model the-welcoming-hands was made from a photo since rejected on the review page: needs a new photo and a remake |
 | Turenne enfant | sculpture | Lucien-Benoit Hercule | 48.86246, 2.36449 | node/428151169 | model turenne-enfant was made from a photo since rejected on the review page: needs a new photo and a remake |
@@ -543,7 +540,6 @@ A model was made, but from a photo later rejected on the review page (a painting
 | Charles Gounod | bust | Antonin Mercié | 48.87902, 2.30969 | way/68335800 | model charles-gounod was made from a photo since rejected on the review page: needs a new photo and a remake |
 | Elie Wiesel | bust | Denis Chetboune | 48.86405, 2.36111 | node/11011417765 | model elie-wiesel was made from a photo since rejected on the review page: needs a new photo and a remake |
 | Jean Moulin | bust |  | 48.82340, 2.24981 | node/2523782453 | model jean-moulin was made from a photo since rejected on the review page: needs a new photo and a remake |
-| Monument commémoratif à Paul Huet | bust |  | 48.83904, 2.22127 | node/5741426787 | model monument-commemoratif-a-paul-huet was made from a photo since rejected on the review page: needs a new photo and a remake |
 | Raoul Follereau | bust |  | 48.87634, 2.36400 | node/5519226589 | model raoul-follereau was made from a photo since rejected on the review page: needs a new photo and a remake |
 | Tarass Chevtchenko | bust |  | 48.85470, 2.33082 | node/9743275919 | model tarass-chevtchenko was made from a photo since rejected on the review page: needs a new photo and a remake |
 
@@ -556,7 +552,7 @@ Given up after attempts in review (notes from paris.json).
 | Entourage à écusson Guimard | sculpture | Hector Guimard | 48.83087, 2.35482 | node/5313588576 | entourage-a-ecusson-guimard: given up in review; tries: already have this object |
 | Édicule Guimard | sculpture | Hector Guimard | 48.85521, 2.34715 | way/996669195 | edicule-guimard: given up in review; tries: already have this object |
 
-### Paris: rejected: bad model (18)
+### Paris: rejected: bad model (21)
 
 A model was made but rejected in review (override in data/statues/paris-img2glb-overrides.json).
 
@@ -578,7 +574,10 @@ A model was made but rejected in review (override in data/statues/paris-img2glb-
 | L'Arbre Neuronal | sculpture | Marc Vellay | 48.85414, 2.32526 | node/13758998803 | l-arbre-neuronal: bad model (review r3) |
 | L'Arbre des voyelles | sculpture | Giuseppe Penone | 48.86294, 2.32611 | way/96156151 | l-arbre-des-voyelles: bad model (review r4); tries: model is a flat box  |
 | La Grande Musicienne | sculpture | Henri Laurens | 48.86391, 2.32481 | node/5342394895 | la-grande-musicienne: bad model (review r3) |
+| Retour de Chasse | sculpture | Antonin Carles | 48.86358, 2.33150 | node/5341852787 | retour-de-chasse: bad model (sizes read 2026-12-04: a broken flat slab) |
+| Statue du Maréchal Ney | sculpture | François Rude | 48.84004, 2.33634 | way/63844704 | statue-du-marechal-ney: bad model (sizes read 2026-12-04: only the pedestal ring, no figure) |
 | Édicule Guimard | sculpture | Hector Guimard | 48.86906, 2.38042 | way/1226581020 | edicule-guimard-488691-23804: bad model (review r4) |
+| Monument commémoratif à Paul Huet | bust |  | 48.83904, 2.22127 | node/5741426787 | monument-commemoratif-a-paul-huet: bad model (sizes read 2026-12-04: a broken slab) |
 | Ronsard | bust |  | 48.84903, 2.34635 | node/3370212881 | ronsard: bad model (review r4) |
 
 ### Paris: rejected: wrong photo (7)
@@ -697,7 +696,6 @@ The photo search (tools/paris-statues.ts, Wikimedia Commons by category or geota
 | statue de l'Abbé de l'Epée | statue |  | 48.79863, 2.12400 | node/2456601097 | no usable photograph found (statue-de-l-abbe-de-l-epee/ has none) |
 | ANCHIMOLE, DIT AUSSI MORPHÉE | sculpture | Nicolas Poussin | 48.80555, 2.11480 | node/11150667053 | no usable photograph found (anchimole-dit-aussi-morphee/ has none) |
 | Achéloüs | sculpture | Simon Mazière | 48.80547, 2.11594 | node/1385956126 | no usable photograph found (achelous/ has none) |
-| Adrastée | sculpture |  | 48.80692, 2.11590 | node/1386900288 | no usable photograph found (adrastee/ has none) |
 | Afonso Henrique Le Conquérent | sculpture | Jano Aão Gutileiro | 48.80082, 2.12985 | node/3825613302 | no usable photograph found (afonso-henrique-le-conquerent/ has none) |
 | Antinoüs du Belvédère | sculpture |  | 48.80554, 2.11159 | node/1385956150 | no usable photograph found (antinous-du-belvedere-488055-21116/ has none) |
 | Aruncus | sculpture |  | 48.80503, 2.11422 | node/12604031678 | no usable photograph found (aruncus/ has none) |
@@ -724,6 +722,7 @@ The photo search (tools/paris-statues.ts, Wikimedia Commons by category or geota
 | Le Gladiateur mourant Ludovisi | sculpture | Monier | 48.80507, 2.11600 | node/1385955995 | no usable photograph found (le-gladiateur-mourant-ludovisi/ has none) |
 | Le Poème Lyrique | sculpture | Tuby | 48.80476, 2.11804 | node/1385955876 | no usable photograph found (le-poeme-lyrique/ has none) |
 | Le Poéme pastoral | sculpture | Pierre Granier | 48.80665, 2.11951 | node/1385957703 | no usable photograph found (le-poeme-pastoral/ has none) |
+| Le Printemps | sculpture | Laurent Magnier | 48.80469, 2.11833 | node/1385955852 | no usable photograph found (le-printemps-magnier/ has none) |
 | L’Hiver | sculpture | Jean-Baptiste Théodon | 48.80577, 2.11468 | node/12604031677 | no usable photograph found (l-hiver-theodon/ has none) |
 | Mercure | sculpture |  | 48.80911, 2.11701 | node/1410096037 | no usable photograph found (mercure-488091-21170/ has none) |
 | Minerve | sculpture | Guidi | 48.80528, 2.11489 | node/6943751406 | no usable photograph found (minerve-guidi/ has none) |
@@ -823,7 +822,7 @@ A model was made, but from a photo later rejected on the review page (a painting
 | Mercure | sculpture | Corneille Van Clève | 48.80512, 2.11573 | node/10948895425 | model mercure was made from a photo since rejected on the review page: needs a new photo and a remake |
 | Pan | sculpture | Domenico Guidi | 48.80695, 2.11597 | node/12598283732 | model pan-guidi was made from a photo since rejected on the review page: needs a new photo and a remake |
 
-### Versailles: rejected: wrong photo (11)
+### Versailles: rejected: wrong photo (12)
 
 Rejected: the source photo showed something else.
 
@@ -838,59 +837,37 @@ Rejected: the source photo showed something else.
 | Apollon du Belvédère | sculpture | Pierre Mazeline | 48.80495, 2.11594 | node/2040723418 | apollon-du-belvedere-mazeline: the same model as antinous, antinous-gros, uranie (one photo for several works): which it shows is unchecked |
 | Tigrane | sculpture | Mathieu Lespagnandelle | 48.80620, 2.11847 | node/1385957013 | tigrane: the same model as le-melancolique (one photo for several works): which it shows is unchecked |
 | Uranie | sculpture | Martin Cartier | 48.80488, 2.11620 | node/1385955934 | uranie: the same model as antinous, antinous-gros, apollon-du-belvedere-mazeline (one photo for several works): which it shows is unchecked |
+| Apollon | bust |  | 48.80575, 2.11141 | node/1385956447 | apollon-488058-21114: photo shows the Bassin d'Apollon's chariot group (modelled there as apollon-god and its horses), not this Apollon; the model is a flat 13 m slab (2026-12-04) |
 | Isocrate | bust | Pierre Granier | 48.80687, 2.11946 | node/1385957869 | isocrate: the same model as ulysse (one photo for several works): which it shows is unchecked |
 | Ulysse | bust | Philippe_Magnier | 48.80695, 2.11986 | node/1388348794 | ulysse: the same model as isocrate (one photo for several works): which it shows is unchecked |
 
-### Versailles: Versailles: model held back (44)
+### Versailles: rejected: other (1)
+
+Rejected in review for another reason.
+
+| Work | Kind | Sculptor | lat, lon | OSM | Reason |
+|---|---|---|---|---|---|
+| Limier terrassant un cerf | statue | Jacques Houzeau | 48.80467, 2.11827 | node/10948560263 | limier-terrassant-un-cerf: on a pedestal of render/landmarks/paris/versailles/minor/parterre-basins.ts, which draws a plain bronze stand-in there: attach it to that pedestal (CFG.standin off) rather than place it beside (2026-12-04) |
+
+### Versailles: placed but not matched (4)
+
+A model is placed, but more than 6 m from the OSM point: the generic figure probably still stands beside it.
+
+| Work | Kind | Sculptor | lat, lon | OSM | Reason |
+|---|---|---|---|---|---|
+| Sphinx chevauché par un Amour | statue | Jacques Houzeau;Louis Lerambert | 48.80417, 2.11947 | node/5572028370 | model sphinx-chevauche-par-un-amour is placed, but not within 6 m of this OSM point: check its position |
+| Bacchus | sculpture | Robert Le Lorrain | 48.80682, 2.10970 | node/12604127527 | model bacchus is placed, but not within 6 m of this OSM point: check its position |
+| Bacchus | bust | Jean Degoullons;Jean Raon | 48.80666, 2.11090 | node/1385957712 | model bacchus is placed, but not within 6 m of this OSM point: check its position |
+| Faune | bust | Jacques Houzeau | 48.80666, 2.11666 | node/1385957675 | model faune is placed, but not within 6 m of this OSM point: check its position |
+
+### Versailles: Versailles: model held back (2)
 
 A model exists, but tools/img2glb-statues.ts skips everything west of lon 2.2 ("Versailles: out of scope for now"). Lifting that would place these.
 
 | Work | Kind | Sculptor | lat, lon | OSM | Reason |
 |---|---|---|---|---|---|
-| Amphitrite | statue | Jacques Bourdet;Nicolas Massé;Michel Anguier | 48.80768, 2.11354 | node/1385958812 | model amphitrite exists; img2glb-statues.ts skips Versailles ("out of scope for now") |
-| Apollon | statue |  | 48.80401, 2.11324 | node/1385955389 | model apollon-488040-21132 exists; img2glb-statues.ts skips Versailles ("out of scope for now") |
-| Arion | statue | Jean Raon | 48.80757, 2.11372 | node/1385958650 | model arion exists; img2glb-statues.ts skips Versailles ("out of scope for now") |
-| Aristée et Protée | statue | Sébastien Slodtz | 48.80733, 2.11164 | node/1385958093 | model aristee-et-protee exists; img2glb-statues.ts skips Versailles ("out of scope for now") |
-| Bacchus | statue |  | 48.80656, 2.11054 | node/10955686455 | model bacchus exists; img2glb-statues.ts skips Versailles ("out of scope for now") |
-| Callisto | statue | Anselme Flamen | 48.80750, 2.11374 | node/1385958608 | model callisto exists; img2glb-statues.ts skips Versailles ("out of scope for now") |
-| Didon | statue | Jean-Baptiste Poultier | 48.80644, 2.11339 | node/1385957298 | model didon exists; img2glb-statues.ts skips Versailles ("out of scope for now") |
-| Femme drapée | statue |  | 48.80359, 2.11269 | node/1385955060 | model femme-drapee exists; img2glb-statues.ts skips Versailles ("out of scope for now") |
-| Galatée | statue | Jean-Baptiste Tuby | 48.80769, 2.11343 | node/1385958815 | model galatee exists; img2glb-statues.ts skips Versailles ("out of scope for now") |
-| Hercule Farnèse | statue | Jean Cornu | 48.80511, 2.11042 | node/1385956014 | model hercule-farnese-cornu exists; img2glb-statues.ts skips Versailles ("out of scope for now") |
-| L'Aurore | statue | Philippe Magnier | 48.80751, 2.11320 | node/1385958619 | model l-aurore-magnier exists; img2glb-statues.ts skips Versailles ("out of scope for now") |
-| L'Automne | statue | Thomas Regnaudin | 48.80680, 2.12005 | node/1385957801 | model l-automne exists; img2glb-statues.ts skips Versailles ("out of scope for now") |
-| La Renommée du Roi | statue | Domenico Guidi | 48.80959, 2.12296 | node/6920741880 | model la-renommee-du-roi exists; img2glb-statues.ts skips Versailles ("out of scope for now") |
-| Milon de Crotone | statue | Pierre Puget | 48.80580, 2.11571 | node/1385956494 | model milon-de-crotone exists; img2glb-statues.ts skips Versailles ("out of scope for now") |
-| Nymphe à la coquille Borghèse | statue | Antoine Coysevox;Auguste Suchetet | 48.80657, 2.11693 | node/1385957363 | model nymphe-a-la-coquille-borghese exists; img2glb-statues.ts skips Versailles ("out of scope for now") |
-| Paetus et Arria Ludovisi | statue | François Lespingola | 48.80625, 2.11636 | node/1385957027 | model paetus-et-arria-ludovisi exists; img2glb-statues.ts skips Versailles ("out of scope for now") |
-| Persée et Andromède | statue | Pierre Puget | 48.80619, 2.11593 | node/1385957010 | model persee-et-andromede exists; img2glb-statues.ts skips Versailles ("out of scope for now") |
-| Statue de Jules Hardouin-Mansart | statue |  | 48.80589, 2.14119 | way/74625218 | model statue-de-jules-hardouin-mansart exists; img2glb-statues.ts skips Versailles ("out of scope for now") |
-| Statue équestre de Louis XIV | statue | Pierre Cartellier;Louis Petitot | 48.80329, 2.12598 | way/124861532 | model statue-equestre-de-louis-xiv-cartellier exists; img2glb-statues.ts skips Versailles ("out of scope for now") |
-| Statue équestre de Louis XIV sous les traits de Marcus Curtius | statue | Bernin et Girardon | 48.79391, 2.11330 | node/13250002211 | model statue-equestre-de-louis-xiv-sous-les-traits-de-marcus-curti exists; img2glb-statues.ts skips Versailles ("out of scope for now") |
-| Vénus | statue |  | 48.80372, 2.11306 | node/1385955147 | model venus-488037-21131 exists; img2glb-statues.ts skips Versailles ("out of scope for now") |
-| Bacchus | sculpture | Robert Le Lorrain | 48.80682, 2.10970 | node/12604127527 | model bacchus exists; img2glb-statues.ts skips Versailles ("out of scope for now") |
-| Faune | sculpture | Domenico Guidi | 48.80687, 2.11592 | node/12598283731 | model faune exists; img2glb-statues.ts skips Versailles ("out of scope for now") |
-| Flore | sculpture | Lacroix | 48.80719, 2.11578 | node/1386900307 | model flore-lacroix exists; img2glb-statues.ts skips Versailles ("out of scope for now") |
-| L'Afrique | sculpture | Jean Cornu;Sibrayque | 48.80621, 2.11925 | node/1385957016 | model l-afrique-cornu exists; img2glb-statues.ts skips Versailles ("out of scope for now") |
-| L'Europe | sculpture | Pierre Mazeline | 48.80607, 2.11916 | node/1385956953 | model l-europe-mazeline exists; img2glb-statues.ts skips Versailles ("out of scope for now") |
-| La Terre | sculpture | Benoît Massou | 48.80650, 2.11942 | node/1385957325 | model la-terre-massou exists; img2glb-statues.ts skips Versailles ("out of scope for now") |
-| Le sanguin | sculpture | Jouvenet | 48.80674, 2.12142 | node/1385957756 | model le-sanguin exists; img2glb-statues.ts skips Versailles ("out of scope for now") |
-| Apollon | bust |  | 48.80575, 2.11141 | node/1385956447 | model apollon-488058-21114 exists; img2glb-statues.ts skips Versailles ("out of scope for now") |
-| Appolonius | bust | Barthélémy de Mélo | 48.80678, 2.11950 | node/1385957908 | model appolonius exists; img2glb-statues.ts skips Versailles ("out of scope for now") |
-| Bacchante | bust | Jean Dedieu | 48.80648, 2.11657 | node/1385957307 | model bacchante exists; img2glb-statues.ts skips Versailles ("out of scope for now") |
-| Bacchus | bust | Jean Degoullons;Jean Raon | 48.80666, 2.11090 | node/1385957712 | model bacchus exists; img2glb-statues.ts skips Versailles ("out of scope for now") |
-| Cérès | bust | Jean-Baptiste Poultier | 48.80673, 2.11683 | node/6920741881 | model ceres exists; img2glb-statues.ts skips Versailles ("out of scope for now") |
-| Diogène | bust | Matthieu Lespagnandelle | 48.80676, 2.11673 | node/1385957815 | model diogene exists; img2glb-statues.ts skips Versailles ("out of scope for now") |
-| Faune | bust | Jacques Houzeau | 48.80666, 2.11666 | node/1385957675 | model faune exists; img2glb-statues.ts skips Versailles ("out of scope for now") |
-| Flore | bust | Marc Arcis;Simon Mazière | 48.80672, 2.11110 | node/1385957743 | model flore-arcis exists; img2glb-statues.ts skips Versailles ("out of scope for now") |
-| Hercule | bust | Louis Le Conte | 48.80631, 2.11646 | node/1385957195 | model hercule exists; img2glb-statues.ts skips Versailles ("out of scope for now") |
-| Junon | bust | Jean-Jacques Clérion | 48.80775, 2.11159 | node/2334433157 | model junon exists; img2glb-statues.ts skips Versailles ("out of scope for now") |
-| Jupiter | bust | Jean-Jacques Clérion | 48.80762, 2.11165 | node/1385958700 | model jupiter exists; img2glb-statues.ts skips Versailles ("out of scope for now") |
-| Lysias | bust | Jean Dedieu | 48.80700, 2.11965 | node/1385957936 | model lysias exists; img2glb-statues.ts skips Versailles ("out of scope for now") |
-| Pan | bust | Simon Mazière | 48.80681, 2.11126 | node/1385957816 | model pan-maziere exists; img2glb-statues.ts skips Versailles ("out of scope for now") |
-| Pomone | bust | Étienne Le Hongre | 48.80663, 2.11068 | node/10955350308 | model pomone-hongre exists; img2glb-statues.ts skips Versailles ("out of scope for now") |
-| Syrinx | bust | Simon Mazière | 48.80748, 2.11169 | node/1385958592 | model syrinx exists; img2glb-statues.ts skips Versailles ("out of scope for now") |
-| Théophraste | bust | Simon Hurtrelle | 48.80695, 2.11952 | node/1385957911 | model theophraste exists; img2glb-statues.ts skips Versailles ("out of scope for now") |
+| Le Soir | sculpture | Desjardins | 48.80580, 2.11899 | node/6289228617 | model le-soir-desjardins exists; img2glb-statues.ts skips Versailles ("out of scope for now") |
+| (unnamed) | sculpture |  | 48.80585, 2.11899 | node/11150142449 | model le-soir-desjardins exists; img2glb-statues.ts skips Versailles ("out of scope for now") |
 
 ### Versailles: never surveyed (2)
 
@@ -971,15 +948,6 @@ OSM gives no name; the statue list only took named works, so nobody looked for p
 | (unnamed) | sculpture |  | 48.83956, 2.44287 | node/14246388708 | unnamed in OSM: the statue list (tools/paris-statues.ts) took named works only |
 | (unnamed) | sculpture |  | 48.82564, 2.41462 | way/1202404674 | unnamed in OSM: the statue list (tools/paris-statues.ts) took named works only |
 | (unnamed) | sculpture |  | 48.83714, 2.44177 | way/1202384922 | unnamed in OSM: the statue list (tools/paris-statues.ts) took named works only |
-
-### Other regions: model outside the detail box (2)
-
-A model exists, but its point is outside the modelled area.
-
-| Work | Kind | Sculptor | lat, lon | OSM | Reason |
-|---|---|---|---|---|---|
-| André Honnorat | sculpture |  | 48.81966, 2.33858 | node/3122813121 | model andre-honnorat exists but its point is outside the detail box (outside the paris-centre detail box (no city modelled there)) |
-| PAJARO XIII | sculpture | Jouan Soriano | 48.81858, 2.34083 | node/3588040158 | model pajaro-xiii exists but its point is outside the detail box (outside the paris-centre detail box (no city modelled there)) |
 
 ### Other regions: never surveyed (20)
 

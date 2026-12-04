@@ -28,6 +28,9 @@ import { createInterface } from 'node:readline'
 import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 import { Projection } from '../src/city/geo.ts'
+import { VERSAILLES_REGIONS } from './regions/versailles.ts'
+import { PARIS_EXTRA_REGIONS } from './regions/paris-extra.ts'
+import type { DetailRegion } from './cities.ts'
 
 const ROOT = resolve(import.meta.dirname, '..')
 const AK = resolve(ROOT, '..', 'assetkit')
@@ -37,7 +40,8 @@ const OVERRIDES = resolve(ROOT, 'data', 'statues', 'paris-img2glb-overrides.json
 const CREDITS = resolve(ROOT, 'docs', 'credits', 'paris-img2glb-statues.md')
 const CAMERA_CACHE = resolve(ROOT, 'tools', 'cache', 'commons-camera.json')
 const PBF = resolve(ROOT, 'tools', 'cache', 'osm', 'ile-de-france-latest.osm.pbf')
-const PARIS_BOX = '2.20,48.80,2.43,48.92'
+// (west to the Parc de Versailles: its detail regions are modelled too)
+const PARIS_BOX = '2.06,48.78,2.43,48.92'
 const CELL = 100
 /** paris-centre's DETAIL box (tools/cities.ts), metres from its origin on the Palais-Royal: the city is modelled only inside */
 const DETAIL = { west: 8355, east: 5715, north: 4175, south: 4510 }
@@ -146,6 +150,28 @@ function nameMatch(a: string, b: string): number {
   return n / Math.min(ta.size, tb.size)
 }
 
+/** inside one of paris-centre's detail regions (tools/cities.ts DetailRegion: rings or a line, plus `margin` metres) */
+const REGIONS = [...VERSAILLES_REGIONS, ...PARIS_EXTRA_REGIONS].map((r: DetailRegion) => ({
+  margin: r.margin, rings: (r.rings ?? []).map((ring) => ring.map(([la, lo]) => L(la, lo))), line: r.line?.map(([la, lo]) => L(la, lo)),
+}))
+const segD = (p: P, a: P, b: P): number => {
+  const dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz
+  const t = l2 ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.z - a.z) * dz) / l2)) : 0
+  return Math.hypot(p.x - a.x - t * dx, p.z - a.z - t * dz)
+}
+const inRegionRing = (ring: P[], p: P): boolean => {
+  let k = false
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const a = ring[i], c = ring[j]
+    if ((a.z > p.z) !== (c.z > p.z) && p.x < (c.x - a.x) * (p.z - a.z) / (c.z - a.z) + a.x) k = !k
+  }
+  return k
+}
+function inRegion(p: P): boolean {
+  return REGIONS.some((r) => r.rings.some((ring) => inRegionRing(ring, p) || ring.some((a, i) => segD(p, a, ring[(i + 1) % ring.length]) <= r.margin))
+    || (r.line ?? []).some((a, i, l) => i + 1 < l.length && segD(p, a, l[i + 1]) <= r.margin))
+}
+
 // ---- the candidates
 const candidates: { id: string; meta: Meta; at: P; lat: number; lon: number }[] = []
 const report: Record<string, { batch: string; status: string; reason?: string; note?: string }> = {}
@@ -164,8 +190,9 @@ for (const id of [...batchOf.keys()].sort()) {
   const loc = o.lat !== undefined && o.lon !== undefined ? { lat: o.lat, lon: o.lon } : meta.extra.model.location
   if (!loc) { report[id] = { batch: b, status: 'skipped', reason: 'no location' }; continue }
   const at = L(loc.lat, loc.lon)
-  if (at.x < -DETAIL.west || at.x > DETAIL.east || at.z < -DETAIL.south || at.z > DETAIL.north) {
-    report[id] = { batch: b, status: 'skipped', reason: loc.lon < 2.2 ? 'Versailles: out of scope for now' : 'outside the paris-centre detail box (no city modelled there)' }
+  // (the city is modelled in the detail box and in paris-centre's detail regions: Versailles, Saint-Cloud, Vincennes… owner, 2026-12-04)
+  if ((at.x < -DETAIL.west || at.x > DETAIL.east || at.z < -DETAIL.south || at.z > DETAIL.north) && !inRegion(at)) {
+    report[id] = { batch: b, status: 'skipped', reason: 'outside the paris-centre detail box and its detail regions (no city modelled there)' }
     continue
   }
   candidates.push({ id, meta, at, lat: loc.lat, lon: loc.lon })

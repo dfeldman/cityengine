@@ -275,5 +275,32 @@
  },
  "monument-commemoratif-a-paul-huet": {
   "skip": "bad model (sizes read 2026-12-04: a broken slab)"
+ },
+ "la-dordogne": {
+  "skip": "on a pedestal of render/landmarks/paris/versailles/minor/parterre-basins.ts, which draws a plain bronze stand-in there: attach it to that pedestal (CFG.standin off) rather than place it beside (2026-12-04)"
+ },
+ "nymphe-et-amour": {
+  "skip": "on a pedestal of render/landmarks/paris/versailles/minor/parterre-basins.ts, which draws a plain bronze stand-in there: attach it to that pedestal (CFG.standin off) rather than place it beside (2026-12-04)"
+ },
+ "nymphe-et-amour-tenant-une-guirlande-de-fleurs": {
+  "skip": "on a pedestal of render/landmarks/paris/versailles/minor/parterre-basins.ts, which draws a plain bronze stand-in there: attach it to that pedestal (CFG.standin off) rather than place it beside (2026-12-04)"
+ },
+ "nymphe-et-enfant-a-la-conque": {
+  "skip": "on a pedestal of render/landmarks/paris/versailles/minor/parterre-basins.ts, which draws a plain bronze stand-in there: attach it to that pedestal (CFG.standin off) rather than place it beside (2026-12-04)"
+ },
+ "nymphe-et-zephyr": {
+  "skip": "on a pedestal of render/landmarks/paris/versailles/minor/parterre-basins.ts, which draws a plain bronze stand-in there: attach it to that pedestal (CFG.standin off) rather than place it beside (2026-12-04)"
+ },
+ "limier-terrassant-un-cerf": {
+  "skip": "on a pedestal of render/landmarks/paris/versailles/minor/parterre-basins.ts, which draws a plain bronze stand-in there: attach it to that pedestal (CFG.standin off) rather than place it beside (2026-12-04)"
+ },
+ "tigre-terrassant-un-ours": {
+  "skip": "on a pedestal of render/landmarks/paris/versailles/minor/parterre-basins.ts, which draws a plain bronze stand-in there: attach it to that pedestal (CFG.standin off) rather than place it beside (2026-12-04)"
+ },
+ "bassin-d-encelade": {
+  "skip": "the same work as bassin-de-l-encelade, at the same point (2026-12-04)"
+ },
+ "apollon-488058-21114": {
+  "skip": "photo shows the Bassin d'Apollon's chariot group (modelled there as apollon-god and its horses), not this Apollon; the model is a flat 13 m slab (2026-12-04)"
  }
 }
