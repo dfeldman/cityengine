@@ -277,25 +277,25 @@
   "skip": "bad model (sizes read 2026-12-04: a broken slab)"
  },
  "la-dordogne": {
-  "skip": "on a pedestal of render/landmarks/paris/versailles/minor/parterre-basins.ts, which draws a plain bronze stand-in there: attach it to that pedestal (CFG.standin off) rather than place it beside (2026-12-04)"
+  "skip": "attached to its pedestal on render/landmarks/paris/versailles/minor/parterre-basins.ts (paris-statues.json parterre-*, 2026-12-04)"
  },
  "nymphe-et-amour": {
-  "skip": "on a pedestal of render/landmarks/paris/versailles/minor/parterre-basins.ts, which draws a plain bronze stand-in there: attach it to that pedestal (CFG.standin off) rather than place it beside (2026-12-04)"
+  "skip": "made from the photo of 'Nymphe et Amour tenant une guirlande de fleurs' (same image as that model): not this work (2026-12-04)"
  },
  "nymphe-et-amour-tenant-une-guirlande-de-fleurs": {
-  "skip": "on a pedestal of render/landmarks/paris/versailles/minor/parterre-basins.ts, which draws a plain bronze stand-in there: attach it to that pedestal (CFG.standin off) rather than place it beside (2026-12-04)"
+  "skip": "attached to its pedestal on render/landmarks/paris/versailles/minor/parterre-basins.ts (paris-statues.json parterre-*, 2026-12-04)"
  },
  "nymphe-et-enfant-a-la-conque": {
-  "skip": "on a pedestal of render/landmarks/paris/versailles/minor/parterre-basins.ts, which draws a plain bronze stand-in there: attach it to that pedestal (CFG.standin off) rather than place it beside (2026-12-04)"
+  "skip": "attached to its pedestal on render/landmarks/paris/versailles/minor/parterre-basins.ts (paris-statues.json parterre-*, 2026-12-04)"
  },
  "nymphe-et-zephyr": {
-  "skip": "on a pedestal of render/landmarks/paris/versailles/minor/parterre-basins.ts, which draws a plain bronze stand-in there: attach it to that pedestal (CFG.standin off) rather than place it beside (2026-12-04)"
+  "skip": "attached to its pedestal on render/landmarks/paris/versailles/minor/parterre-basins.ts (paris-statues.json parterre-*, 2026-12-04)"
  },
  "limier-terrassant-un-cerf": {
-  "skip": "on a pedestal of render/landmarks/paris/versailles/minor/parterre-basins.ts, which draws a plain bronze stand-in there: attach it to that pedestal (CFG.standin off) rather than place it beside (2026-12-04)"
+  "skip": "attached to its pedestal on render/landmarks/paris/versailles/minor/parterre-basins.ts (paris-statues.json parterre-*, 2026-12-04)"
  },
  "tigre-terrassant-un-ours": {
-  "skip": "on a pedestal of render/landmarks/paris/versailles/minor/parterre-basins.ts, which draws a plain bronze stand-in there: attach it to that pedestal (CFG.standin off) rather than place it beside (2026-12-04)"
+  "skip": "attached to its pedestal on render/landmarks/paris/versailles/minor/parterre-basins.ts (paris-statues.json parterre-*, 2026-12-04)"
  },
  "bassin-d-encelade": {
   "skip": "the same work as bassin-de-l-encelade, at the same point (2026-12-04)"

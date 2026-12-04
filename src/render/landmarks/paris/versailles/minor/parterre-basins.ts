@@ -36,6 +36,11 @@ const CFG = {
   crowns: { n: 3, at: 0.5, r: 1.0, h: 0.1, up: 1.3 },
   /** show the plain bronze stand-ins (off when the Modly models are attached) */
   standin: true,
+  /** works whose model is attached to its pedestal (public/landmarks/paris-statues.json, `attach.to` this entry): no stand-in there */
+  modelled: new Set(['La Dordogne', 'Nymphe et Amour tenant une guirlande de fleurs', 'Nymphe et enfant à la conque', 'Nymphe et Zéphyr',
+    'Limier terrassant un cerf', 'Tigre terrassant un ours']),
+  /** …and of those, the ones whose model brings its own pedestal: none drawn here (the model stands on the coping) */
+  ownPedestal: new Set(['Nymphe et Amour tenant une guirlande de fleurs']),
   stone: '#d9d5c9', stoneDark: '#bdb8aa', bronze: '#46503f',
   y: 0,
 }
@@ -96,12 +101,12 @@ type Kind = 'river' | 'group' | 'beast'
 const RIVERS = /^(La Seine|La Marne|La Loire|Le Loiret|La Garonne|La Dordogne|Le Rh|La Sa)/
 
 /** a pedestal (plinth, die, cap) and, if CFG.standin, a plain bronze mass on it; centred on (x,z), long axis `hd` (boxAlong's heading) */
-function pedestal(out: MeshBuilder, x: number, z: number, hd: number, y: number, kind: Kind): void {
+function pedestal(out: MeshBuilder, x: number, z: number, hd: number, y: number, kind: Kind, standin = CFG.standin): void {
   const s = CFG[kind], STONE = hex(CFG.stone), ASH = surfaceTag('ashlar'), B = hex(CFG.bronze)
   boxAlong(out, x, y + 0.1, z, s.hl + CFG.plinth, 0.1, s.hd + CFG.plinth, hd, shade(STONE, 0.92), ASH)
   boxAlong(out, x, y + 0.2 + (s.h - 0.32) / 2, z, s.hl, (s.h - 0.32) / 2, s.hd, hd, STONE, ASH)
   boxAlong(out, x, y + s.h - 0.06, z, s.hl + CFG.cap, 0.06, s.hd + CFG.cap, hd, shade(STONE, 1.06), ASH)
-  if (!CFG.standin) return
+  if (!standin) return
   const top = y + s.h, c = Math.cos(hd), sn = Math.sin(hd)
   // boxAlong's local +x runs along heading `hd` (x' = x cos hd + z sin hd ... as in Neptune: heading = atan2(-dz, dx)), so an offset u along the edge is (u cos, -u sin)
   const along = (u: number): [number, number] => [x + u * c, z - u * sn]
@@ -125,16 +130,21 @@ function pedestal(out: MeshBuilder, x: number, z: number, hd: number, y: number,
 /** a basin with a coping and pedestals at the given world points (versailles-mini metres); `own` is the water's edge relative to its bounding-box centre `bb` (world), which is the entry's lat/lon */
 function parterreBasin(out: MeshBuilder, fit: Fit, own: [number, number][], bb: [number, number], pts: Pt[], beasts: boolean, c = CFG.coping): void {
   const y = (fit.grade ?? 0) + CFG.y
+  copingOf(out, edgeRing(own), y, c)
+  for (const p of pedestalsOf(own, bb, pts, beasts, c)) if (!CFG.ownPedestal.has(p.name)) pedestal(out, p.x, p.z, p.hd, y + c.h, p.kind, CFG.standin && !CFG.modelled.has(p.name))
+}
+
+/** where each pedestal stands in the entry's frame: its centre, heading, kind, top over the grade, and the compass bearing out from the water */
+function pedestalsOf(own: [number, number][], bb: [number, number], pts: Pt[], beasts: boolean, c = CFG.coping): { name: string; x: number; z: number; hd: number; kind: Kind; top: number; bearing: number }[] {
   const ring = edgeRing(own)
-  const ox = -bb[0], oz = -bb[1]
-  copingOf(out, ring, y, c)
-  for (const [wx, wz, name] of pts) {
-    const s = snap(ring, { x: wx + ox, z: wz + oz })
+  return pts.map(([wx, wz, name]) => {
+    const s = snap(ring, { x: wx - bb[0], z: wz - bb[1] })
     // the pedestal stands on the coping, its long side along the edge, centred half the coping's width out
     const kind: Kind = beasts ? 'beast' : RIVERS.test(name) ? 'river' : 'group'
     const d = CFG.clear + CFG[kind].hd + CFG.plinth
-    pedestal(out, s.x + s.ox * d, s.z + s.oz * d, s.hd, y + c.h, kind)
-  }
+    const bearing = ((Math.atan2(s.ox, s.oz) * 180) / Math.PI + 360) % 360
+    return { name, x: s.x + s.ox * d, z: s.z + s.oz * d, hd: s.hd, kind, top: CFG.y + c.h + (CFG.ownPedestal.has(name) ? 0 : CFG[kind].h), bearing }
+  })
 }
 
 // the water's edges, from OSM (way/237843251, 257712056, 1202778307, 92619297, 92619334, 92619350), metres from each one's bounding-box centre
@@ -177,5 +187,15 @@ function crowns(out: MeshBuilder, fit: Fit, own: [number, number][]): void {
 export function versaillesCouronnes(out: MeshBuilder, fit: Fit): void { crowns(out, fit, CROWN_E_RING) }
 /** the west Bassin des Couronnes */
 export function versaillesCouronnesOuest(out: MeshBuilder, fit: Fit): void { crowns(out, fit, CROWN_W_RING) }
+
+/** each basin's pedestals in its entry's frame (for statue models attached to them: tools/parterre-attach.ts) */
+export function parterrePedestals(): Record<string, ReturnType<typeof pedestalsOf>> {
+  return {
+    "Versailles: Parterre d'Eau, bassin du Midi": pedestalsOf(MIDI_RING, [-577.9, 50.2], MIDI, false),
+    "Versailles: Parterre d'Eau, bassin du Nord": pedestalsOf(NORD_RING, [-554.2, 107.5], NORD, false),
+    'Versailles: Fontaine du Point du Jour': pedestalsOf(PDJ_RING, [-639.2, 29.7], POINT_DU_JOUR, true),
+    'Versailles: Fontaine du Soir': pedestalsOf(SOIR_RING, [-584.5, 166.3], SOIR, true),
+  }
+}
 
 export const VERSAILLES_PARTERRES = { versaillesParterreMidi, versaillesParterreNord, versaillesPointDuJour, versaillesFontaineDuSoir, versaillesCouronnes, versaillesCouronnesOuest }
