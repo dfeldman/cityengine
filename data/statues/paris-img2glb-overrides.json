@@ -266,5 +266,14 @@
  },
  "uranie": {
   "skip": "the same model as antinous, antinous-gros, apollon-du-belvedere-mazeline (one photo for several works): which it shows is unchecked"
+ },
+ "retour-de-chasse": {
+  "skip": "bad model (sizes read 2026-12-04: a broken flat slab)"
+ },
+ "statue-du-marechal-ney": {
+  "skip": "bad model (sizes read 2026-12-04: only the pedestal ring, no figure)"
+ },
+ "monument-commemoratif-a-paul-huet": {
+  "skip": "bad model (sizes read 2026-12-04: a broken slab)"
  }
 }

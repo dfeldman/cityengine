@@ -1,5 +1,7 @@
 # Paris statues and sculptures that want a real model
 
+> **Out of date (2026-12-04):** the GLB count here predates most models (now 139 in paris-statues.json + 252 in paris-statues-img2glb.json). For what is still drawn procedurally, see [PROCEDURAL-STATUES.md](PROCEDURAL-STATUES.md) (tools/procedural-statues.ts).
+
 Written by tools/paris-statues.ts from OSM (owner, 2026-10-30). 1106 named works in the box; 35 already have a GLB (public/landmarks/paris-statues.json). Reference folders for the first ones: `../assetkit/statues_to_model/paris/<slug>/`, each with photographs and an `about.md` holding a prompt for the modeller.
 
 The rank: in the middle of a place, beside a rideable street, a known sculptor, documented. "Seen from": place = the centre of a roundabout the bake found; street = within about 40 m of a rideable way. A rank is a guess at what a rider gets, not a judgement of the work; move any of them.
