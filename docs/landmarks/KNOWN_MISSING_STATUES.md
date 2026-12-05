@@ -13,10 +13,10 @@ to hide the generic figure. Indoor works and works owned by a procedural landmar
 
 | Reason | Paris | La Défense | Versailles | Other regions |
 |---|---|---|---|---|
-| no photo | 171 | 0 | 96 | 26 |
-| unnamed | 217 | 7 | 18 | 28 |
+| no photo | 172 | 0 | 97 | 26 |
+| unnamed | 203 | 7 | 18 | 28 |
 | not on the list | 8 | 0 | 0 | 0 |
-| photos, never modelled | 32 | 0 | 4 | 1 |
+| photos, never modelled | 31 | 0 | 3 | 1 |
 | in a batch, never made | 7 | 0 | 0 | 0 |
 | photo rejected in review | 43 | 0 | 12 | 0 |
 | given up in review | 2 | 0 | 0 | 0 |
@@ -24,14 +24,15 @@ to hide the generic figure. Indoor works and works owned by a procedural landmar
 | rejected: wrong photo | 7 | 0 | 12 | 0 |
 | rejected: other | 1 | 0 | 1 | 0 |
 | skipped at placement | 3 | 0 | 0 | 0 |
-| placed but not matched | 14 | 0 | 4 | 0 |
+| placed but not matched | 6 | 0 | 4 | 0 |
 | Versailles: model held back | 0 | 0 | 2 | 0 |
 | never surveyed | 0 | 0 | 2 | 20 |
+| a vase | 22 | 0 | 0 | 0 |
 | **total** | 526 | 7 | 151 | 75 |
 
 ## Paris
 
-### Paris: no photo (171)
+### Paris: no photo (172)
 
 The photo search (tools/paris-statues.ts, Wikimedia Commons by category or geotag within 200 m) found nothing usable.
 
@@ -53,6 +54,7 @@ The photo search (tools/paris-statues.ts, Wikimedia Commons by category or geota
 | Flore | statue |  | 48.84872, 2.33601 | node/3099607894 | no usable photograph found (flore-488487-23360/ has none) |
 | Force et Tendresse | statue | Eugene Dodeigne | 48.86339, 2.33146 | node/5341852786 | no usable photograph found (force-et-tendresse/ has none) |
 | Gisèle Halimi | statue |  | 48.89677, 2.35946 | node/13634739601 | no usable photograph found (gisele-halimi/ has none) |
+| Génie au trident | statue | André Massoulle | 48.86313, 2.31379 | node/6064833264 | no usable photograph found (genie-au-trident/ has none) |
 | Général Leclerc | statue |  | 48.82483, 2.27359 | node/10135382902 | no usable photograph found (general-leclerc/ has none) |
 | Homme couché nu | statue | Lucien Gibert | 48.89477, 2.33462 | node/12498025907 | no usable photograph found (homme-couche-nu/ has none) |
 | Jeanne Barret | statue |  | 48.89552, 2.35955 | node/13634748102 | no usable photograph found (jeanne-barret/ has none) |
@@ -209,7 +211,7 @@ The photo search (tools/paris-statues.ts, Wikimedia Commons by category or geota
 | Édouard Pailleron | bust | Léopold Bernstamm | 48.87932, 2.31170 | node/4861495923 | no usable photograph found (edouard-pailleron/ has none) |
 | (unnamed) | bust | Pierre Jean David d’Angers | 48.86280, 2.39314 | node/1915793659 | no usable photograph found (buste-d-honore-de-balzac/ has none) |
 
-### Paris: unnamed (217)
+### Paris: unnamed (203)
 
 OSM gives no name; the statue list only took named works, so nobody looked for photos.
 
@@ -276,24 +278,11 @@ OSM gives no name; the statue list only took named works, so nobody looked for p
 | (unnamed) | statue |  | 48.82093, 2.33822 | way/993266454 | unnamed in OSM: the statue list (tools/paris-statues.ts) took named works only |
 | (unnamed) | sculpture | Charles-Auguste Lebourg | 48.88601, 2.34145 | node/528275434 | unnamed in OSM: the statue list (tools/paris-statues.ts) took named works only |
 | (unnamed) | sculpture | Charles-Auguste Lebourg | 48.86715, 2.35318 | node/569927613 | unnamed in OSM: the statue list (tools/paris-statues.ts) took named works only |
-| (unnamed) | sculpture |  | 48.86334, 2.32944 | node/830365705 | unnamed in OSM: the statue list (tools/paris-statues.ts) took named works only |
-| (unnamed) | sculpture |  | 48.86329, 2.32931 | node/830365915 | unnamed in OSM: the statue list (tools/paris-statues.ts) took named works only |
 | (unnamed) | sculpture |  | 48.83283, 2.23136 | node/1000092836 | unnamed in OSM: the statue list (tools/paris-statues.ts) took named works only |
 | (unnamed) | sculpture | Jean-François Briant | 48.84486, 2.38880 | node/1091703727 | unnamed in OSM: the statue list (tools/paris-statues.ts) took named works only |
 | (unnamed) | sculpture |  | 48.84417, 2.35664 | node/1125739567 | unnamed in OSM: the statue list (tools/paris-statues.ts) took named works only |
 | (unnamed) | sculpture |  | 48.84694, 2.23879 | node/1232263982 | unnamed in OSM: the statue list (tools/paris-statues.ts) took named works only |
-| (unnamed) | sculpture |  | 48.86198, 2.32844 | node/2165181097 | unnamed in OSM: the statue list (tools/paris-statues.ts) took named works only |
-| (unnamed) | sculpture |  | 48.86242, 2.32915 | node/2165181099 | unnamed in OSM: the statue list (tools/paris-statues.ts) took named works only |
-| (unnamed) | sculpture |  | 48.86247, 2.32927 | node/2165181100 | unnamed in OSM: the statue list (tools/paris-statues.ts) took named works only |
-| (unnamed) | sculpture |  | 48.86252, 2.32884 | node/2165181102 | unnamed in OSM: the statue list (tools/paris-statues.ts) took named works only |
-| (unnamed) | sculpture |  | 48.86259, 2.32786 | node/2165181104 | unnamed in OSM: the statue list (tools/paris-statues.ts) took named works only |
-| (unnamed) | sculpture |  | 48.86261, 2.32881 | node/2165181105 | unnamed in OSM: the statue list (tools/paris-statues.ts) took named works only |
-| (unnamed) | sculpture |  | 48.86269, 2.32793 | node/2165181106 | unnamed in OSM: the statue list (tools/paris-statues.ts) took named works only |
-| (unnamed) | sculpture |  | 48.86315, 2.32977 | node/2165181114 | unnamed in OSM: the statue list (tools/paris-statues.ts) took named works only |
-| (unnamed) | sculpture |  | 48.86325, 2.32975 | node/2165181115 | unnamed in OSM: the statue list (tools/paris-statues.ts) took named works only |
-| (unnamed) | sculpture |  | 48.86367, 2.32865 | node/2165181117 | unnamed in OSM: the statue list (tools/paris-statues.ts) took named works only |
 | (unnamed) | sculpture |  | 48.86372, 2.33010 | node/2165181118 | unnamed in OSM: the statue list (tools/paris-statues.ts) took named works only |
-| (unnamed) | sculpture |  | 48.86376, 2.32872 | node/2165181119 | unnamed in OSM: the statue list (tools/paris-statues.ts) took named works only |
 | (unnamed) | sculpture |  | 48.86381, 2.32979 | node/2165181120 | unnamed in OSM: the statue list (tools/paris-statues.ts) took named works only |
 | (unnamed) | sculpture |  | 48.84187, 2.38734 | node/2361728730 | unnamed in OSM: the statue list (tools/paris-statues.ts) took named works only |
 | (unnamed) | sculpture |  | 48.84202, 2.38706 | node/2361728739 | unnamed in OSM: the statue list (tools/paris-statues.ts) took named works only |
@@ -301,7 +290,6 @@ OSM gives no name; the statue list only took named works, so nobody looked for p
 | (unnamed) | sculpture |  | 48.87563, 2.30357 | node/2415681449 | unnamed in OSM: the statue list (tools/paris-statues.ts) took named works only |
 | (unnamed) | sculpture | Davos Hanich | 48.88542, 2.37711 | node/2432317066 | unnamed in OSM: the statue list (tools/paris-statues.ts) took named works only |
 | (unnamed) | sculpture | Laurence Jenkell | 48.87360, 2.29677 | node/2680737661 | unnamed in OSM: the statue list (tools/paris-statues.ts) took named works only |
-| (unnamed) | sculpture |  | 48.86188, 2.32875 | node/3404801947 | unnamed in OSM: the statue list (tools/paris-statues.ts) took named works only |
 | (unnamed) | sculpture |  | 48.82966, 2.27787 | node/5375202514 | unnamed in OSM: the statue list (tools/paris-statues.ts) took named works only |
 | (unnamed) | sculpture |  | 48.82933, 2.27833 | node/5375202515 | unnamed in OSM: the statue list (tools/paris-statues.ts) took named works only |
 | (unnamed) | sculpture | Shamaï Haber | 48.84990, 2.32679 | node/5978053557 | unnamed in OSM: the statue list (tools/paris-statues.ts) took named works only |
@@ -448,7 +436,7 @@ Named, but no photo folder matches it by name and position. Possibly a name or p
 | Hommage à Gaston Monnerville Homme d'état né en Gu | bust |  | 48.84420, 2.33702 | node/7608924633 | no photo folder found for it (not on the statue list, or its name/position there differs) |
 | Émile Verhaeren | bust |  | 48.85165, 2.34573 | node/7130414162 | no photo folder found for it (not on the statue list, or its name/position there differs) |
 
-### Paris: photos, never modelled (32)
+### Paris: photos, never modelled (31)
 
 Photographs were gathered but the work never went into an img2glb review batch.
 
@@ -456,7 +444,6 @@ Photographs were gathered but the work never went into an img2glb review batch.
 |---|---|---|---|---|---|
 | Antoine Parmentier | statue |  | 48.88445, 2.26941 | node/7636832977 | 4 photo(s) in antoine-parmentier/ but never put in a review batch |
 | Buste d'André Gill | statue |  | 48.88284, 2.34035 | node/1789318312 | 4 photo(s) in buste-d-andre-gill/ but never put in a review batch |
-| Génie au trident | statue | André Massoulle | 48.86313, 2.31379 | node/6064833264 | 1 photo(s) in genie-au-trident/ but never put in a review batch |
 | J. H. Mansart | statue |  | 48.85444, 2.31186 | node/12110427101 | 1 photo(s) in j-h-mansart/ but never put in a review batch |
 | Jean Baptiste Carpeaux | statue |  | 48.89179, 2.33142 | node/4905532822 | 2 photo(s) in jean-baptiste-carpeaux/ but never put in a review batch |
 | Molière - Jean-Baptiste Poquelin | statue |  | 48.86554, 2.33667 | node/1492900647 | 3 photo(s) in moliere-jean-baptiste-poquelin/ but never put in a review batch |
@@ -620,7 +607,7 @@ A model exists but tools/img2glb-statues.ts skipped it when placing (reason give
 | Statue équestre de Louis XIV | sculpture | François-Joseph Bosio | 48.86575, 2.34116 | way/368793311 | on a roundabout island (a generic roundabout monument stands in); statue-equestre-de-louis-xiv: drawn by the landmark "Louis XIV — Place des Victoires" |
 | (unnamed) | statue |  | 48.87540, 2.31951 | node/12729264496 | statue-equestre-de-jeanne-d-arc: already in paris-statues.json: jeanne-augustin-equestre (on Jeanne d'Arc équestre (place Saint-Augustin)) |
 
-### Paris: placed but not matched (14)
+### Paris: placed but not matched (6)
 
 A model is placed, but more than 6 m from the OSM point: the generic figure probably still stands beside it.
 
@@ -629,17 +616,38 @@ A model is placed, but more than 6 m from the OSM point: the generic figure prob
 | Flore | statue |  | 48.84654, 2.33783 | node/3099607379 | model flore is placed, but not within 6 m of this OSM point: check its position |
 | Les Lions | statue | Jean Baptiste Henraux | 48.84573, 2.33678 | node/2047063911 | model les-lions is placed, but not within 6 m of this OSM point: check its position |
 | Pierre de Wissant | sculpture | Rodin | 48.85491, 2.31627 | node/6796052295 | model pierre-de-wissant is placed, but not within 6 m of this OSM point: check its position |
-| (unnamed) | sculpture |  | 48.86257, 2.32984 | node/830365593 | model la-misere is placed, but not within 6 m of this OSM point: check its position |
-| (unnamed) | sculpture |  | 48.86319, 2.32874 | node/830365843 | model le-serment-de-spartacus is placed, but not within 6 m of this OSM point: check its position |
-| (unnamed) | sculpture |  | 48.86279, 2.33001 | node/830365844 | model cain-venant-de-tuer-son-frere-abel is placed, but not within 6 m of this OSM point: check its position |
-| (unnamed) | sculpture |  | 48.86320, 2.32889 | node/830365947 | model le-serment-de-spartacus is placed, but not within 6 m of this OSM point: check its position |
 | (unnamed) | sculpture |  | 48.84342, 2.36363 | node/1125739593 | GLB stegosaure, 14 m off: the generic figure probably still stands beside it |
-| (unnamed) | sculpture |  | 48.86256, 2.32969 | node/2165181103 | model la-misere is placed, but not within 6 m of this OSM point: check its position |
-| (unnamed) | sculpture |  | 48.86287, 2.32992 | node/2165181109 | model cain-venant-de-tuer-son-frere-abel is placed, but not within 6 m of this OSM point: check its position |
-| (unnamed) | sculpture |  | 48.86289, 2.32866 | node/2165181110 | model medee is placed, but not within 6 m of this OSM point: check its position |
-| (unnamed) | sculpture |  | 48.86297, 2.32858 | node/2165181111 | model medee is placed, but not within 6 m of this OSM point: check its position |
 | (unnamed) | sculpture |  | 48.86298, 2.31395 | node/11112345643 | GLB la-france-a-la-renaissance, 12 m off: the generic figure probably still stands beside it |
 | (unnamed) | sculpture |  | 48.86438, 2.31408 | node/11112603688 | GLB la-france-de-charlemagne, 13 m off: the generic figure probably still stands beside it |
+
+### Paris: a vase (22)
+
+OSM tags it artwork_type=sculpture with a note or description saying vase (the Tuileries flank each statue with two). The generic sculpture drawn there stands in for it; no figure model is wanted.
+
+| Work | Kind | Sculptor | lat, lon | OSM | Reason |
+|---|---|---|---|---|---|
+| (unnamed) | sculpture |  | 48.86257, 2.32984 | node/830365593 | tagged a sculpture, noted a vase: drawn as an abstract sculpture, which will do |
+| (unnamed) | sculpture |  | 48.86334, 2.32944 | node/830365705 | tagged a sculpture, noted a vase: drawn as an abstract sculpture, which will do |
+| (unnamed) | sculpture |  | 48.86319, 2.32874 | node/830365843 | tagged a sculpture, noted a vase: drawn as an abstract sculpture, which will do |
+| (unnamed) | sculpture |  | 48.86279, 2.33001 | node/830365844 | tagged a sculpture, noted a vase: drawn as an abstract sculpture, which will do |
+| (unnamed) | sculpture |  | 48.86329, 2.32931 | node/830365915 | tagged a sculpture, noted a vase: drawn as an abstract sculpture, which will do |
+| (unnamed) | sculpture |  | 48.86320, 2.32889 | node/830365947 | tagged a sculpture, noted a vase: drawn as an abstract sculpture, which will do |
+| (unnamed) | sculpture |  | 48.86198, 2.32844 | node/2165181097 | tagged a sculpture, noted a vase: drawn as an abstract sculpture, which will do |
+| (unnamed) | sculpture |  | 48.86242, 2.32915 | node/2165181099 | tagged a sculpture, noted a vase: drawn as an abstract sculpture, which will do |
+| (unnamed) | sculpture |  | 48.86247, 2.32927 | node/2165181100 | tagged a sculpture, noted a vase: drawn as an abstract sculpture, which will do |
+| (unnamed) | sculpture |  | 48.86252, 2.32884 | node/2165181102 | tagged a sculpture, noted a vase: drawn as an abstract sculpture, which will do |
+| (unnamed) | sculpture |  | 48.86256, 2.32969 | node/2165181103 | tagged a sculpture, noted a vase: drawn as an abstract sculpture, which will do |
+| (unnamed) | sculpture |  | 48.86259, 2.32786 | node/2165181104 | tagged a sculpture, noted a vase: drawn as an abstract sculpture, which will do |
+| (unnamed) | sculpture |  | 48.86261, 2.32881 | node/2165181105 | tagged a sculpture, noted a vase: drawn as an abstract sculpture, which will do |
+| (unnamed) | sculpture |  | 48.86269, 2.32793 | node/2165181106 | tagged a sculpture, noted a vase: drawn as an abstract sculpture, which will do |
+| (unnamed) | sculpture |  | 48.86287, 2.32992 | node/2165181109 | tagged a sculpture, noted a vase: drawn as an abstract sculpture, which will do |
+| (unnamed) | sculpture |  | 48.86289, 2.32866 | node/2165181110 | tagged a sculpture, noted a vase: drawn as an abstract sculpture, which will do |
+| (unnamed) | sculpture |  | 48.86297, 2.32858 | node/2165181111 | tagged a sculpture, noted a vase: drawn as an abstract sculpture, which will do |
+| (unnamed) | sculpture |  | 48.86315, 2.32977 | node/2165181114 | tagged a sculpture, noted a vase: drawn as an abstract sculpture, which will do |
+| (unnamed) | sculpture |  | 48.86325, 2.32975 | node/2165181115 | tagged a sculpture, noted a vase: drawn as an abstract sculpture, which will do |
+| (unnamed) | sculpture |  | 48.86367, 2.32865 | node/2165181117 | tagged a sculpture, noted a vase: drawn as an abstract sculpture, which will do |
+| (unnamed) | sculpture |  | 48.86376, 2.32872 | node/2165181119 | tagged a sculpture, noted a vase: drawn as an abstract sculpture, which will do |
+| (unnamed) | sculpture |  | 48.86188, 2.32875 | node/3404801947 | tagged a sculpture, noted a vase: drawn as an abstract sculpture, which will do |
 
 ## La Défense
 
@@ -659,7 +667,7 @@ OSM gives no name; the statue list only took named works, so nobody looked for p
 
 ## Versailles
 
-### Versailles: no photo (96)
+### Versailles: no photo (97)
 
 The photo search (tools/paris-statues.ts, Wikimedia Commons by category or geotag within 200 m) found nothing usable.
 
@@ -685,6 +693,7 @@ The photo search (tools/paris-statues.ts, Wikimedia Commons by category or geota
 | Leucothée | statue | Rayol | 48.80733, 2.11351 | node/1385958086 | no usable photograph found (leucothee/ has none) |
 | Molière | statue | Xavier Veilhan | 48.80009, 2.12800 | node/9789880345 | no usable photograph found (moliere-veilhan/ has none) |
 | Personnage romain | statue |  | 48.80841, 2.10970 | node/5158726621 | no usable photograph found (personnage-romain/ has none) |
+| Statue de Jean-Baptiste de la Quintinie | statue |  | 48.79909, 2.12137 | node/366702541 | no usable photograph found (statue-de-jean-baptiste-de-la-quintinie/ has none) |
 | Statue de Le Nôtre | statue |  | 48.80548, 2.14118 | way/127612020 | no usable photograph found (statue-de-le-notre/ has none) |
 | Vénus Médicis | statue |  | 48.80677, 2.11359 | node/1385957790 | no usable photograph found (venus-medicis/ has none) |
 | statue de l'Abbé de l'Epée | statue |  | 48.79863, 2.12400 | node/2456601097 | no usable photograph found (statue-de-l-abbe-de-l-epee/ has none) |
@@ -787,13 +796,12 @@ OSM gives no name; the statue list only took named works, so nobody looked for p
 | (unnamed) | sculpture |  | 48.81482, 2.10775 | node/11151248189 | unnamed in OSM: the statue list (tools/paris-statues.ts) took named works only |
 | (unnamed) | sculpture |  | 48.81479, 2.10763 | node/11151248190 | unnamed in OSM: the statue list (tools/paris-statues.ts) took named works only |
 
-### Versailles: photos, never modelled (4)
+### Versailles: photos, never modelled (3)
 
 Photographs were gathered but the work never went into an img2glb review batch.
 
 | Work | Kind | Sculptor | lat, lon | OSM | Reason |
 |---|---|---|---|---|---|
-| Statue de Jean-Baptiste de la Quintinie | statue |  | 48.79909, 2.12137 | node/366702541 | 1 photo(s) in statue-de-jean-baptiste-de-la-quintinie/ but never put in a review batch |
 | Vénus Richelieu | statue | Pierre Legros | 48.80611, 2.11466 | node/1385956979 | 2 photo(s) in venus-richelieu/ but never put in a review batch |
 | Le Printemps | sculpture | Laurent Magnier | 48.80469, 2.11833 | node/1385955852 | 4 photo(s) in le-printemps-magnier/ but never put in a review batch |
 | Vertumne | bust | Étienne Le Hongre | 48.80786, 2.11147 | node/2334433158 | 3 photo(s) in vertumne-hongre/ but never put in a review batch |

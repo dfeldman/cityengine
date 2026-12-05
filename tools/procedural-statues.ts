@@ -163,7 +163,7 @@ const SEINE = (() => { // the Seine's water within the box, from the bake's rive
   return existsSync(f) ? f : null
 })()
 
-interface Row { name: string; kind: string; lat: number; lon: number; osm: string; area: string; cls: string; why: string; artist: string; wikidata: string }
+interface Row { name: string; kind: string; lat: number; lon: number; osm: string; area: string; cls: string; why: string; vase: boolean; artist: string; wikidata: string }
 const rows: Row[] = []
 const seen = new Set<string>()
 const matched = new Set<string>()
@@ -206,7 +206,7 @@ for (const f of arts) {
     cls = att.length || e.model ? 'landmark-glb' : 'landmark'; why = `${e.name}${e.procedural ? ` (${e.procedural})` : e.model ? ' (GLB landmark)' : ''}${att.length ? `; GLBs on it: ${att.map((m) => m.id).join(', ')}` : ''}`
   }
   else if (isle) cls = 'roundabout'
-  rows.push({ name, kind, lat, lon, osm, area, cls, why, artist: t.artist_name ?? t.artist ?? '', wikidata: t.wikidata ?? t['subject:wikidata'] ?? '' })
+  rows.push({ name, kind, lat, lon, osm, area, cls, why, vase: /\bvase\b/i.test(`${t.note ?? ''} ${t.description ?? ''}`), artist: t.artist_name ?? t.artist ?? '', wikidata: t.wikidata ?? t['subject:wikidata'] ?? '' })
 }
 void SEINE
 

@@ -86,6 +86,7 @@ def attempts_note(fid):
 
 def reason(r):
     """(bucket, detail): the bucket is the reason's family, for grouping"""
+    if r.get('vase'): return ('a vase', 'tagged a sculpture, noted a vase: drawn as an abstract sculpture, which will do', None)
     fid = find_folder(r)
     if fid is None:
         if not r['name']: return ('unnamed', 'unnamed in OSM: the statue list (tools/paris-statues.ts) took named works only', None)
@@ -113,8 +114,9 @@ def reason(r):
 
 ORDER = ['no photo', 'unnamed', 'not on the list', 'photos, never modelled', 'in a batch, never made', 'made, not published', 'photo rejected in review', 'given up in review',
          'rejected: bad model', 'rejected: wrong photo', 'rejected: duplicate', 'rejected: other', 'skipped at placement', 'placed but not matched',
-         'model outside the detail box', 'Versailles: model held back', 'never surveyed']
+         'model outside the detail box', 'Versailles: model held back', 'never surveyed', 'a vase']
 EXPLAIN = {
+    'a vase': 'OSM tags it artwork_type=sculpture with a note or description saying vase (the Tuileries flank each statue with two). The generic sculpture drawn there stands in for it; no figure model is wanted.',
     'no photo': 'The photo search (tools/paris-statues.ts, Wikimedia Commons by category or geotag within 200 m) found nothing usable.',
     'unnamed': 'OSM gives no name; the statue list only took named works, so nobody looked for photos.',
     'not on the list': 'Named, but no photo folder matches it by name and position. Possibly a name or position mismatch between OSM and the list, or added to OSM since.',
