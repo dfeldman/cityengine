@@ -380,5 +380,17 @@
  },
  "apollon-musagete": {
   "skip": "bad model: made from a view of the whole Palais de Chaillot, illegible in game (owner, 2026-12-04); the generic figure stands in"
+ },
+ "la-renommee-au-combat": {
+  "height": 4.5,
+  "note": "Pont Alexandre III gilded Renommée group: 4.5 m (the sizing guess of 2.8–3 m read small on its 17 m pylon; 2026-12-04)"
+ },
+ "la-renommee-de-la-guerre": {
+  "height": 4.5,
+  "note": "Pont Alexandre III gilded Renommée group: 4.5 m (the sizing guess of 2.8–3 m read small on its 17 m pylon; 2026-12-04)"
+ },
+ "la-renommee-des-arts": {
+  "height": 4.5,
+  "note": "Pont Alexandre III gilded Renommée group: 4.5 m (the sizing guess of 2.8–3 m read small on its 17 m pylon; 2026-12-04)"
  }
 }

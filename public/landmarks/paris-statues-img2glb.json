@@ -2978,11 +2978,12 @@
   "lon": 2.31381,
   "bearing": 358,
   "lodRanges": [
-   30,
-   120
+   45,
+   180
   ],
   "raise": 17,
-  "note": "img2glb paris-003; facing towards the nearest pedestrian (Promenade des Berges de la Seine — Port des Invalides), 6 m; on top of the 17 m structure way/64959941 under it",
+  "height": 4.5,
+  "note": "img2glb paris-003; facing towards the nearest pedestrian (Promenade des Berges de la Seine — Port des Invalides), 6 m; on top of the 17 m structure way/64959941 under it; Pont Alexandre III gilded Renommée group: 4.5 m (the sizing guess of 2.8–3 m read small on its 17 m pylon; 2026-12-04)",
   "beside": "La France à la Renaissance"
  },
  {
@@ -2993,11 +2994,12 @@
   "lon": 2.31314,
   "bearing": 358,
   "lodRanges": [
-   30,
-   112
+   45,
+   180
   ],
   "raise": 17,
-  "note": "img2glb paris-003; facing towards the nearest pedestrian (Promenade des Berges de la Seine — Port des Invalides), 6 m; on top of the 17 m structure way/230227015 under it",
+  "height": 4.5,
+  "note": "img2glb paris-003; facing towards the nearest pedestrian (Promenade des Berges de la Seine — Port des Invalides), 6 m; on top of the 17 m structure way/230227015 under it; Pont Alexandre III gilded Renommée group: 4.5 m (the sizing guess of 2.8–3 m read small on its 17 m pylon; 2026-12-04)",
   "beside": "La France sous Louis XIV"
  },
  {
@@ -3008,11 +3010,12 @@
   "lon": 2.31393,
   "bearing": 163,
   "lodRanges": [
-   30,
-   112
+   45,
+   180
   ],
   "raise": 17,
-  "note": "img2glb paris-003; facing towards the nearest service (Port des Champs-Élysées), 5 m; on top of the 17 m structure way/230227014 under it",
+  "height": 4.5,
+  "note": "img2glb paris-003; facing towards the nearest service (Port des Champs-Élysées), 5 m; on top of the 17 m structure way/230227014 under it; Pont Alexandre III gilded Renommée group: 4.5 m (the sizing guess of 2.8–3 m read small on its 17 m pylon; 2026-12-04)",
   "beside": "La France de Charlemagne"
  },
  {
