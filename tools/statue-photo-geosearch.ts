@@ -28,6 +28,8 @@ const RADIUS = Number(arg('radius') ?? 60)
  *  <work>, <sculptor>"), for folders the geosearch left empty; only Versailles folders unless --anywhere */
 const TEXT = process.argv.includes('--text')
 const ANYWHERE = process.argv.includes('--anywhere')
+/** --force (with --only): search folders that have photos too, adding after them (a model rejected for a wrong photo) */
+const FORCE = process.argv.includes('--force') && ONLY !== undefined
 /** --anywhere: a geotagged hit outside Versailles must be this close (m) */
 const ANYWHERE_GEO_M = 1500
 /** single-word subjects the park repeats: these need the sculptor's name in the title too */
@@ -116,7 +118,7 @@ for (const slug of readdirSync(DIR).sort()) {
   if (!existsSync(aboutP)) continue
   const have = readdirSync(dir).filter((f) => /\.(jpe?g|png|webp)$/i.test(f))
   if (TEXT && !ANYWHERE && !/Versailles/.test(readFileSync(aboutP, 'utf8'))) continue
-  if (REJECTED ? !have.length || !have.every((f) => rejected[slug]?.includes(f)) : have.length) continue
+  if (REJECTED ? !have.length || !have.every((f) => rejected[slug]?.includes(f)) : have.length && !FORCE) continue
   const about = readFileSync(aboutP, 'utf8')
   const loc = about.match(/Location: .*?\((-?[\d.]+), (-?[\d.]+)\)/)
   if (!loc) continue
@@ -156,7 +158,7 @@ for (const slug of readdirSync(DIR).sort()) {
   console.log(`${pics.length} ${slug}: ${pics.map((p) => `${p.title} (${p.d.toFixed(0)} m)`).join(' | ').slice(0, 220)}`)
   if (DRY) { gained++; continue }
   const used: string[] = []
-  const first = REJECTED ? Math.max(0, ...have.map((f) => Number(f.match(/^(\d+)\./)?.[1] ?? 0))) : 0
+  const first = REJECTED || FORCE ? Math.max(0, ...have.map((f) => Number(f.match(/^(\d+)\./)?.[1] ?? 0))) : 0
   let k = first
   for (const p of pics) {
     const file = `${++k}.${/png/i.test(p.url) ? 'png' : 'jpg'}`
@@ -167,10 +169,10 @@ for (const slug of readdirSync(DIR).sort()) {
   }
   if (k === first) continue
   gained++
-  if (REJECTED) {
+  if (REJECTED || (FORCE && have.length)) {
     // (after the old, rejected ones: their lines stay, so the review page's rejections still name the right files)
     const m = about.match(/- Images, from[^\n]*\n(?:  - [^\n]*\n)*/)
-    const add = `  - (added ${new Date().toISOString().slice(0, 10)}, ${cat ? `more of Category:${cat}` : `Commons geosearch within ${RADIUS} m`}, the earlier photos all rejected in review)\n${used.join('\n')}\n`
+    const add = `  - (added ${new Date().toISOString().slice(0, 10)}, ${TEXT ? 'Commons title search, --force' : cat ? `more of Category:${cat}` : `Commons geosearch within ${RADIUS} m`}, the earlier photos ${FORCE ? 'gave a wrong model' : 'all rejected in review'})\n${used.join('\n')}\n`
     writeFileSync(aboutP, m ? about.replace(m[0], m[0] + add) : about.replace(/\n\n\*\*Model prompt/, `\n- Images:\n${add}\n**Model prompt`))
     continue
   }
