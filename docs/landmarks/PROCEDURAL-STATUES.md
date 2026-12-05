@@ -1,6 +1,6 @@
 # Statues still drawn procedurally (Paris, La Défense, Versailles)
 
-Written by tools/procedural-statues.ts, 2026-12-04, from the local OSM pbf with the bake's own statue filter (tools/bake.ts parisStreetKind: artwork_type or memorial = statue|bust|sculpture, not indoor, no level, not on a wall), inside the paris-centre detail box and its detail regions. A work OSM tags otherwise is not drawn as a figure and is not in the OSM tables; the hand-built builders are listed separately at the end.
+Written by tools/procedural-statues.ts, 2026-12-05, from the local OSM pbf with the bake's own statue filter (tools/bake.ts parisStreetKind: artwork_type or memorial = statue|bust|sculpture, not indoor, no level, not on a wall), inside the paris-centre detail box and its detail regions. A work OSM tags otherwise is not drawn as a figure and is not in the OSM tables; the hand-built builders are listed separately at the end.
 
 Classes:
 
@@ -14,12 +14,12 @@ Classes:
 
 | Area | glb | doubled | generic | landmark | landmark-glb | roundabout | inside |
 |---|---|---|---|---|---|---|---|
-| Paris | 339 | 49 | 475 | 197 | 21 | 6 | 110 |
+| Paris | 341 | 49 | 473 | 197 | 21 | 6 | 110 |
 | La Défense | 0 | 0 | 6 | 25 | 0 | 1 | 2 |
-| Versailles | 57 | 14 | 137 | 20 | 26 | 0 | 3 |
+| Versailles | 57 | 14 | 137 | 18 | 28 | 0 | 3 |
 | Other regions | 2 | 0 | 75 | 3 | 5 | 0 | 0 |
 
-## Paris: generic procedural figure (475)
+## Paris: generic procedural figure (473)
 
 | Work | Kind | Sculptor | Where | lat, lon | OSM | Note |
 |---|---|---|---|---|---|---|
@@ -138,8 +138,6 @@ Classes:
 | Balzac | sculpture | Rodin | Paris | 48.85542, 2.31532 | node/2833186300 |  |
 | Baron Haussmann | sculpture | François Cogné | Paris | 48.87532, 2.31641 | node/825260268 |  |
 | Belt II | sculpture | Kyubei Kiyomizu | Paris | 48.84859, 2.35959 | node/5549948705 | Q2895130 |
-| Cariatide à l'urne | sculpture | Rodin | Paris | 48.85503, 2.31548 | node/6796052296 |  |
-| Cariatide à la pierre | sculpture | Rodin | Paris | 48.85496, 2.31607 | node/6796052297 |  |
 | Chat | sculpture |  | Paris | 48.87483, 2.36069 | node/13274492570 |  |
 | Cheval cabré | sculpture | Camilo Otero | Paris | 48.84189, 2.34809 | node/4691939008 | Q18168586 |
 | Chevalier de La Barre | sculpture | Emmanuel Ball | Paris | 48.88600, 2.34157 | node/2422037552 | Q23637015 |
@@ -506,8 +504,8 @@ Classes:
 | Alexandre Combattant | statue | Charles-Francois Leboeuf | Paris | 48.86258, 2.32891 | node/5341838120 | Q18147640; alexandre-combattant, 8 m off |
 | Buchenwald-Dora | statue |  | Paris | 48.86017, 2.39980 | node/13990513306 | auschwitz-birkenau, 13 m off |
 | Caïn venant de tuer son frère Abel | statue | Henri Vidal | Paris | 48.86281, 2.32991 | node/5341838723 | Q18147655; cain-venant-de-tuer-son-frere-abel, 7 m off |
-| Cariatide à l'urne | statue | Auguste Rodin | Paris | 48.85519, 2.31553 | node/13667364119 | la-muse-whistler, 13 m off |
-| Cariatide à la pierre | statue | Auguste Rodin | Paris | 48.85512, 2.31611 | node/13667335742 | cybele, 12 m off |
+| Cariatide à l'urne | statue | Auguste Rodin | Paris | 48.85519, 2.31553 | node/13667364119 | cariatide-a-l-urne, 19 m off |
+| Cariatide à la pierre | statue | Auguste Rodin | Paris | 48.85512, 2.31611 | node/13667335742 | cariatide-a-la-pierre, 19 m off |
 | Daphné | statue | Nicolas Coustou | Paris | 48.86299, 2.32763 | node/5341809810 | Q18147632; apollon, 9 m off |
 | Flore | statue |  | Paris | 48.84654, 2.33783 | node/3099607379 | flore, 96 m off |
 | Génie au trident | statue | André Massoulle | Paris | 48.86313, 2.31379 | node/6064833264 | la-france-a-la-renaissance, 11 m off |
@@ -1122,7 +1120,7 @@ Classes:
 | Faune | bust | Jacques Houzeau | Parc de Versailles | 48.80666, 2.11666 | node/1385957675 | faune, 59 m off |
 | Isocrate | bust | Pierre Granier | Parc de Versailles | 48.80687, 2.11946 | node/1385957869 | Q3441667; appolonius, 10 m off |
 
-## Versailles: on a landmark builder's spot, no GLB (20)
+## Versailles: on a landmark builder's spot, no GLB (18)
 
 | Work | Kind | Sculptor | Where | lat, lon | OSM | Note |
 |---|---|---|---|---|---|---|
@@ -1133,7 +1131,6 @@ Classes:
 | Vénus accroupie | statue | Antoine Coysevox | Parc de Versailles | 48.80565, 2.12039 | node/6289228619 | Q18782752; Château de Versailles (versaillesChateau) |
 | Amours | sculpture | François Girardon | Parc de Versailles | 48.81649, 2.10154 | node/4265105178 | Bassin de la Petite Gerbe (rebord) (versaillesRimPetiteGerbe) |
 | Amours | sculpture | François Girardon | Parc de Versailles | 48.81623, 2.10028 | node/4265122871 | Bassin du Plat-Fond (rebord) (versaillesRimPlatFond) |
-| Buffet d'eau | sculpture | Jules-Hardouin Mansart;Louis Garnier;Jean Hardy;Jean de Lapierre;Robert Le Lorrain;Jean-Louis Lemoyne;Simon Mazière;Corneille Van Clève | Parc de Versailles | 48.81693, 2.10188 | relation/9087524 | Buffet d'eau (Grand Trianon) (versaillesBuffetEau) |
 | Dragon | sculpture | Jean Hardy | Parc de Versailles | 48.81608, 2.10034 | node/4265122873 | Bassin du Plat-Fond (rebord) (versaillesRimPlatFond) |
 | Dragon | sculpture | Jean Hardy | Parc de Versailles | 48.81628, 2.10050 | node/4265122874 | Bassin du Plat-Fond (rebord) (versaillesRimPlatFond) |
 | Grotte | sculpture |  | Parc de Versailles | 48.80664, 2.11853 | way/224643670 | Versailles: the grotto of the Bains d'Apollon (versaillesBainsApollon) |
@@ -1143,11 +1140,10 @@ Classes:
 | Océan | sculpture | Jean-Baptiste Lemoyne | Parc de Versailles | 48.80864, 2.12153 | node/12618409698 | Versailles: the Bassin de Neptune (versaillesNeptune) |
 | Protée | sculpture | Edmé Bouchardon | Parc de Versailles | 48.80824, 2.12301 | node/12618409700 | Versailles: the Bassin de Neptune (versaillesNeptune) |
 | (unnamed) | sculpture |  | Parc de Versailles | 48.80534, 2.11674 | node/6289228620 | Versailles: Bassin des Lézards (south) (bassinDesLezards) |
-| (unnamed) | sculpture |  | Parc de Versailles | 48.80550, 2.11770 | node/11150142474 | Versailles: Bassin de Latone (bassinDeLatone) |
 | (unnamed) | sculpture |  | Parc de Versailles | 48.81613, 2.10080 | node/11150960118 | Bassin du Plat-Fond (rebord) (versaillesRimPlatFond) |
 | (unnamed) | sculpture |  | Parc de Versailles | 48.81598, 2.10067 | node/11150960119 | Bassin du Plat-Fond (rebord) (versaillesRimPlatFond) |
 
-## Versailles: on a landmark builder's spot, with a GLB (26)
+## Versailles: on a landmark builder's spot, with a GLB (28)
 
 | Work | Kind | Sculptor | Where | lat, lon | OSM | Note |
 |---|---|---|---|---|---|---|
@@ -1176,7 +1172,9 @@ Classes:
 | Un Amour tenant un oiseau et deux enfants | statue | Jean Degoullons | Parc de Versailles | 48.80511, 2.11961 | node/2457051282 | Versailles: Parterre d'Eau, bassin du Nord (versaillesParterreNord); GLBs on it: parterre-la-dordogne, parterre-nymphe-et-amour-tenant-une-guirlande-de-fleurs, parterre-nymphe-et-enfant-a-la-conque |
 | Un Amour tenant un oiseau et deux enfants, dont un assis | statue | Simon Mazière | Parc de Versailles | 48.80479, 2.11856 | node/6468279373 | Versailles: Parterre d'Eau, bassin du Midi (versaillesParterreMidi); GLBs on it: parterre-nymphe-et-zephyr |
 | Un Amour, deux enfants et un cygne | statue | Jacques Buirette;François Lespingola | Parc de Versailles | 48.80562, 2.11907 | node/2486144622 | Versailles: Parterre d'Eau, bassin du Nord (versaillesParterreNord); GLBs on it: parterre-la-dordogne, parterre-nymphe-et-amour-tenant-une-guirlande-de-fleurs, parterre-nymphe-et-enfant-a-la-conque |
+| Buffet d'eau | sculpture | Jules-Hardouin Mansart;Louis Garnier;Jean Hardy;Jean de Lapierre;Robert Le Lorrain;Jean-Louis Lemoyne;Simon Mazière;Corneille Van Clève | Parc de Versailles | 48.81693, 2.10188 | relation/9087524 | Buffet d'eau (Grand Trianon) (versaillesBuffetEau); GLBs on it: trianon-buffet-neptune, trianon-buffet-amphitrite |
 | Le Point du Jour | sculpture | Marsy | Parc de Versailles | 48.80476, 2.11821 | node/1385955875 | Versailles: Fontaine du Point du Jour (versaillesPointDuJour); GLBs on it: parterre-limier-terrassant-un-cerf, parterre-tigre-terrassant-un-ours |
+| (unnamed) | sculpture |  | Parc de Versailles | 48.80550, 2.11770 | node/11150142474 | Versailles: Bassin de Latone (bassinDeLatone); GLBs on it: latone-group, latone-frog-0-0, latone-frog-0-1, latone-frog-0-2, latone-frog-0-3, latone-frog-0-4, latone-frog-0-5, latone-frog-0-6, latone-frog-0-7, latone-frog-1-0, latone-frog-1-1, latone-frog-1-2, latone-frog-1-3, latone-frog-1-4, latone-frog-1-5, latone-frog-1-6, latone-frog-2-0, latone-frog-2-1, latone-frog-2-2, latone-frog-2-3, latone-frog-2-4, latone-frog-2-5, latone-frog-3-0, latone-frog-3-1, latone-frog-3-2, latone-frog-3-3, latone-frog-3-4, latone-peasant-1, latone-peasant-2, latone-peasant-3, latone-peasant-4, latone-peasant-5, latone-peasant-6 |
 
 ## Versailles: inside a building (indoor) (3)
 

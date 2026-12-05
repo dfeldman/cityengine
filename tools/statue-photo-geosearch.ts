@@ -106,7 +106,8 @@ for (const slug of readdirSync(DIR).sort()) {
   const JUNK = /btv1b|litograf|lithograph|masque|tarentelle|score|partition|manuscri|letter|lettre|\bavenue\b|\brue\b|arr[êe]t|\bbus\b|bo[îi]te|\bmetro\b|station/i
   const MONUMENT = /statue|monument|buste|bust|sculpt|bronze|marbre|marble|memorial|m[ée]morial|stele|st[èe]le|fontaine|fountain/i
   const fromCat = cat ? (await inCategory(cat, Number(loc[1]), Number(loc[2]))).filter((p) => fresh(p) && words(p.title).some((w) => keys.has(w))
-    && (MONUMENT.test(p.title) || p.d < CAT_GEO_M) && !JUNK.test(p.title)) : []
+    // (and is geotagged near it: untagged category photos turned out to be the same man's bust in Opio, London or Quito)
+    && p.d < CAT_GEO_M && !JUNK.test(p.title)) : []
   const step = Math.max(1, Math.floor(fromCat.length / MAX_PICS))
   const pics = fromCat.length ? fromCat.filter((_, i) => i % step === 0).slice(0, MAX_PICS)
     // (a second look after rejections wants the title to say it is the work, not the avenue named after the same man)
