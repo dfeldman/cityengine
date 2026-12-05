@@ -303,153 +303,6 @@
  "apollon-488058-21114": {
   "skip": "photo shows the Bassin d'Apollon's chariot group (modelled there as apollon-god and its horses), not this Apollon; the model is a flat 13 m slab (2026-12-04)"
  },
- "la-misere": {
-  "lat": 48.8625607,
-  "lon": 2.3296931,
-  "note": "onto OSM node/2165181103 (7 m from the model's own point, whose generic figure stood beside it; 2026-12-04); its duplicate OSM node(s) node/5341838724, node/830365593 cleared of the generic figure (2026-12-04)",
-  "clear": [
-   [
-    48.8626029,
-    2.3297582
-   ],
-   [
-    48.8625656,
-    2.3298422
-   ]
-  ]
- },
- "le-centaur-nessus-enlevant-dejanire": {
-  "lat": 48.8632941,
-  "lon": 2.3293099,
-  "note": "onto OSM node/830365915 (8 m from the model's own point, whose generic figure stood beside it; 2026-12-04); its duplicate OSM node(s) node/5341838118, node/830365705 cleared of the generic figure (2026-12-04)",
-  "clear": [
-   [
-    48.8632611,
-    2.3294131
-   ],
-   [
-    48.8633437,
-    2.3294402
-   ]
-  ]
- },
- "le-serment-de-spartacus": {
-  "lat": 48.8631911,
-  "lon": 2.3287419,
-  "note": "onto OSM node/830365843 (7 m from the model's own point, whose generic figure stood beside it; 2026-12-04); its duplicate OSM node(s) node/5341817073, node/830365947 cleared of the generic figure (2026-12-04)",
-  "clear": [
-   [
-    48.8631562,
-    2.3288239
-   ],
-   [
-    48.8632007,
-    2.3288874
-   ]
-  ]
- },
- "cain-venant-de-tuer-son-frere-abel": {
-  "lat": 48.8628709,
-  "lon": 2.3299163,
-  "note": "onto OSM node/2165181109 (7 m from the model's own point, whose generic figure stood beside it; 2026-12-04); its duplicate OSM node(s) node/5341838723, node/830365844 cleared of the generic figure (2026-12-04)",
-  "clear": [
-   [
-    48.8628098,
-    2.3299121
-   ],
-   [
-    48.8627885,
-    2.3300055
-   ]
-  ]
- },
- "stegosaure": {
-  "lat": 48.8434245,
-  "lon": 2.3636278,
-  "note": "onto OSM node/1125739593 (14 m from the model's own point, whose generic figure stood beside it; 2026-12-04); its duplicate OSM node(s) node/1125739697 cleared of the generic figure (2026-12-04)",
-  "clear": [
-   [
-    48.8435447,
-    2.3635453
-   ]
-  ]
- },
- "le-bon-samaritain": {
-  "lat": 48.862467,
-  "lon": 2.3292732,
-  "note": "onto OSM node/2165181100 (8 m from the model's own point, whose generic figure stood beside it; 2026-12-04); its duplicate OSM node(s) node/5341838726, node/2165181099 cleared of the generic figure (2026-12-04)",
-  "clear": [
-   [
-    48.862496,
-    2.3291709
-   ],
-   [
-    48.8624187,
-    2.3291498
-   ]
-  ]
- },
- "alexandre-combattant": {
-  "lat": 48.8626097,
-  "lon": 2.3288102,
-  "note": "onto OSM node/2165181105 (8 m from the model's own point, whose generic figure stood beside it; 2026-12-04); its duplicate OSM node(s) node/5341838120, node/2165181102 cleared of the generic figure (2026-12-04)",
-  "clear": [
-   [
-    48.8625793,
-    2.3289136
-   ],
-   [
-    48.8625186,
-    2.3288371
-   ]
-  ]
- },
- "medee": {
-  "lat": 48.8628881,
-  "lon": 2.3286583,
-  "note": "onto OSM node/2165181110 (7 m from the model's own point, whose generic figure stood beside it; 2026-12-04); its duplicate OSM node(s) node/5341817074, node/2165181111 cleared of the generic figure (2026-12-04)",
-  "clear": [
-   [
-    48.8629492,
-    2.3286724
-   ],
-   [
-    48.8629677,
-    2.3285758
-   ]
-  ]
- },
- "thesee-combattant-le-minotaure": {
-  "lat": 48.8631477,
-  "lon": 2.3297739,
-  "note": "onto OSM node/2165181114 (8 m from the model's own point, whose generic figure stood beside it; 2026-12-04); its duplicate OSM node(s) node/5341838721, node/2165181115 cleared of the generic figure (2026-12-04)",
-  "clear": [
-   [
-    48.8631763,
-    2.3296696
-   ],
-   [
-    48.8632467,
-    2.3297535
-   ]
-  ]
- },
- "la-france-de-charlemagne": {
-  "lat": 48.8643778,
-  "lon": 2.3140792,
-  "note": "onto OSM node/11112603688 (13 m from the model's own point, whose generic figure stood beside it; 2026-12-04)"
- },
- "l-air-hongre": {
-  "lat": 48.8058464,
-  "lon": 2.1189855,
-  "note": "onto OSM node/11150142449 (11 m from the model's own point, whose generic figure stood beside it; 2026-12-04); its duplicate OSM node(s) node/1385956497 cleared of the generic figure (2026-12-04)",
-  "clear": [
-   [
-    48.8058113,
-    2.1188514
-   ]
-  ]
- },
  "pierre-de-wissant": {
   "lat": 48.8549318,
   "lon": 2.3164424,
@@ -463,21 +316,25 @@
  },
  "cariatide-a-l-urne": {
   "keep": true,
-  "note": "Rodin's free-standing crouching caryatid in the Musée Rodin garden, not a façade piece (2026-12-04); its duplicate OSM node(s) node/13667364119 cleared of the generic figure (2026-12-04)",
+  "note": "onto its named OSM node/13667364119, 19 m from the model's own point (Musée Rodin garden; 2026-12-04); the older node/6796052296 of the same name and sculptor, 18 m off, gives way",
+  "lat": 48.8551929,
+  "lon": 2.315534,
   "clear": [
    [
-    48.8551929,
-    2.315534
+    48.855034,
+    2.3154813
    ]
   ]
  },
  "cariatide-a-la-pierre": {
   "keep": true,
-  "note": "Rodin's free-standing crouching caryatid in the Musée Rodin garden, not a façade piece (2026-12-04); its duplicate OSM node(s) node/13667335742 cleared of the generic figure (2026-12-04)",
+  "note": "onto its named OSM node/13667335742, 19 m from the model's own point (Musée Rodin garden; 2026-12-04); the older node/6796052297 of the same name and sculptor, 18 m off, gives way",
+  "lat": 48.8551249,
+  "lon": 2.3161051,
   "clear": [
    [
-    48.8551249,
-    2.3161051
+    48.8549647,
+    2.3160667
    ]
   ]
  }

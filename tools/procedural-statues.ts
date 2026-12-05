@@ -197,7 +197,8 @@ for (const f of arts) {
   const isle = isles.find((r) => Math.hypot(X(r.lon!) - x, Z(r.lat!) - z) < (r.r ?? 0))
   const inB = insideBuilding(x, z, osm)
   if (near) { cls = 'glb'; why = near.id; matched.add(near.id) }
-  else if (named || nearish) { const m = (named ?? nearish)!; cls = 'doubled'; why = `${m.id}, ${Math.hypot(X(m.lon!) - x, Z(m.lat!) - z).toFixed(0)} m off`; matched.add(m.id) }
+  // (a vase OSM tags as a sculpture — the Tuileries' flank each statue — is its own thing, drawn as an abstract sculpture)
+  else if ((named || nearish) && !/\bvase\b/i.test(`${t.note ?? ''} ${t.description ?? ''}`)) { const m = (named ?? nearish)!; cls = 'doubled'; why = `${m.id}, ${Math.hypot(X(m.lon!) - x, Z(m.lat!) - z).toFixed(0)} m off`; matched.add(m.id) }
   else if (inB) { cls = 'inside'; why = inB }
   else if (spot || ringE) {
     const e = (spot ?? ringE)!

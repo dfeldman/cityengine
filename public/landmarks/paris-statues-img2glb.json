@@ -17,24 +17,14 @@
   "id": "alexandre-combattant",
   "name": "Alexandre Combattant",
   "asset": "alexandre-combattant",
-  "lat": 48.8626097,
-  "lon": 2.3288102,
-  "bearing": 53,
+  "lat": 48.86258,
+  "lon": 2.32891,
+  "bearing": 116,
   "lodRanges": [
    30,
    90
   ],
-  "clear": [
-   [
-    48.8625793,
-    2.3289136
-   ],
-   [
-    48.8625186,
-    2.3288371
-   ]
-  ],
-  "note": "img2glb paris-002; facing towards the nearest footway, 14 m; onto OSM node/2165181105 (8 m from the model's own point, whose generic figure stood beside it; 2026-12-04); its duplicate OSM node(s) node/5341838120, node/2165181102 cleared of the generic figure (2026-12-04)"
+  "note": "img2glb paris-002; facing towards the nearest footway, 10 m"
  },
  {
   "id": "alexandre-dumas",
@@ -675,24 +665,14 @@
   "id": "cain-venant-de-tuer-son-frere-abel",
   "name": "Caïn venant de tuer son frère Abel",
   "asset": "cain-venant-de-tuer-son-frere-abel",
-  "lat": 48.8628709,
-  "lon": 2.3299163,
-  "bearing": 274,
+  "lat": 48.86281,
+  "lon": 2.32991,
+  "bearing": 275,
   "lodRanges": [
    30,
    92
   ],
-  "clear": [
-   [
-    48.8628098,
-    2.3299121
-   ],
-   [
-    48.8627885,
-    2.3300055
-   ]
-  ],
-  "note": "img2glb paris-002; facing towards the nearest footway, 14 m; onto OSM node/2165181109 (7 m from the model's own point, whose generic figure stood beside it; 2026-12-04); its duplicate OSM node(s) node/5341838723, node/830365844 cleared of the generic figure (2026-12-04)"
+  "note": "img2glb paris-002; facing towards the nearest footway, 14 m"
  },
  {
   "id": "calliope",
@@ -725,39 +705,41 @@
   "id": "cariatide-a-l-urne",
   "name": "Cariatide à l'urne",
   "asset": "cariatide-a-l-urne",
-  "lat": 48.85503,
-  "lon": 2.31548,
-  "bearing": 103,
+  "lat": 48.8551929,
+  "lon": 2.315534,
+  "bearing": 126,
   "lodRanges": [
    30,
    90
   ],
   "clear": [
    [
-    48.8551929,
-    2.315534
+    48.855034,
+    2.3154813
    ]
   ],
-  "note": "img2glb paris-005; facing towards the camera of its photo (43 m); Rodin's free-standing crouching caryatid in the Musée Rodin garden, not a façade piece (2026-12-04); its duplicate OSM node(s) node/13667364119 cleared of the generic figure (2026-12-04)"
+  "note": "img2glb paris-005; facing towards the camera of its photo (47 m); onto its named OSM node/13667364119, 19 m from the model's own point (Musée Rodin garden; 2026-12-04); the older node/6796052296 of the same name and sculptor, 18 m off, gives way",
+  "beside": "La Muse Whistler"
  },
  {
   "id": "cariatide-a-la-pierre",
   "name": "Cariatide à la pierre",
   "asset": "cariatide-a-la-pierre",
-  "lat": 48.85496,
-  "lon": 2.31607,
-  "bearing": 252,
+  "lat": 48.8551249,
+  "lon": 2.3161051,
+  "bearing": 205,
   "lodRanges": [
    30,
    90
   ],
   "clear": [
    [
-    48.8551249,
-    2.3161051
+    48.8549647,
+    2.3160667
    ]
   ],
-  "note": "img2glb paris-005; facing towards the camera of its photo (7 m); Rodin's free-standing crouching caryatid in the Musée Rodin garden, not a façade piece (2026-12-04); its duplicate OSM node(s) node/13667335742 cleared of the generic figure (2026-12-04)"
+  "note": "img2glb paris-005; facing towards the camera of its photo (23 m); onto its named OSM node/13667335742, 19 m from the model's own point (Musée Rodin garden; 2026-12-04); the older node/6796052297 of the same name and sculptor, 18 m off, gives way",
+  "beside": "Cybele"
  },
  {
   "id": "casimir-perier",
@@ -1033,7 +1015,8 @@
    30,
    90
   ],
-  "note": "img2glb paris-005; facing towards the camera of its photo (11 m)"
+  "note": "img2glb paris-005; facing towards the camera of its photo (11 m)",
+  "beside": "Cariatide à la pierre"
  },
  {
   "id": "dante",
@@ -2213,20 +2196,14 @@
   "id": "l-air-hongre",
   "name": "L'Air",
   "asset": "l-air-hongre",
-  "lat": 48.8058464,
-  "lon": 2.1189855,
-  "bearing": 132,
+  "lat": 48.80581,
+  "lon": 2.11885,
+  "bearing": 129,
   "lodRanges": [
    30,
    90
   ],
-  "clear": [
-   [
-    48.8058113,
-    2.1188514
-   ]
-  ],
-  "note": "img2glb paris-008; facing towards the camera of its photo (158 m); onto OSM node/11150142449 (11 m from the model's own point, whose generic figure stood beside it; 2026-12-04); its duplicate OSM node(s) node/1385956497 cleared of the generic figure (2026-12-04)",
+  "note": "img2glb paris-008; facing towards the camera of its photo (163 m)",
   "beside": "Versailles: Fontaine du Soir"
  },
  {
@@ -2650,14 +2627,15 @@
   "id": "la-france-de-charlemagne",
   "name": "La France de Charlemagne",
   "asset": "la-france-de-charlemagne",
-  "lat": 48.8643778,
-  "lon": 2.3140792,
-  "bearing": 261,
+  "lat": 48.8643,
+  "lon": 2.31394,
+  "bearing": 280,
   "lodRanges": [
    30,
    90
   ],
-  "note": "img2glb paris-009; facing towards the camera of its photo (31 m); onto OSM node/11112603688 (13 m from the model's own point, whose generic figure stood beside it; 2026-12-04)"
+  "note": "img2glb paris-009; facing towards the camera of its photo (21 m)",
+  "beside": "La renommée des arts"
  },
  {
   "id": "la-france-moderne",
@@ -2808,24 +2786,14 @@
   "id": "la-misere",
   "name": "La Misere",
   "asset": "la-misere",
-  "lat": 48.8625607,
-  "lon": 2.3296931,
-  "bearing": 324,
+  "lat": 48.8626,
+  "lon": 2.32976,
+  "bearing": 26,
   "lodRanges": [
    33,
    132
   ],
-  "clear": [
-   [
-    48.8626029,
-    2.3297582
-   ],
-   [
-    48.8625656,
-    2.3298422
-   ]
-  ],
-  "note": "img2glb paris-003; facing towards the nearest footway, 14 m; onto OSM node/2165181103 (7 m from the model's own point, whose generic figure stood beside it; 2026-12-04); its duplicate OSM node(s) node/5341838724, node/830365593 cleared of the generic figure (2026-12-04)"
+  "note": "img2glb paris-003; facing towards the nearest footway (Allée Centrale), 12 m"
  },
  {
   "id": "la-montagne",
@@ -2878,7 +2846,8 @@
    30,
    90
   ],
-  "note": "img2glb paris-009; facing towards the nearest footway, 8 m"
+  "note": "img2glb paris-009; facing towards the nearest footway, 8 m",
+  "beside": "Cariatide à l'urne"
  },
  {
   "id": "la-navigation",
@@ -3028,7 +2997,8 @@
    112
   ],
   "raise": 17,
-  "note": "img2glb paris-003; facing towards the nearest service (Port des Champs-Élysées), 5 m; on top of the 17 m structure way/230227014 under it"
+  "note": "img2glb paris-003; facing towards the nearest service (Port des Champs-Élysées), 5 m; on top of the 17 m structure way/230227014 under it",
+  "beside": "La France de Charlemagne"
  },
  {
   "id": "la-renommee-du-roi",
@@ -3220,24 +3190,14 @@
   "id": "le-bon-samaritain",
   "name": "Le Bon Samaritain",
   "asset": "le-bon-samaritain",
-  "lat": 48.862467,
-  "lon": 2.3292732,
-  "bearing": 360,
+  "lat": 48.8625,
+  "lon": 2.32917,
+  "bearing": 18,
   "lodRanges": [
    30,
    92
   ],
-  "clear": [
-   [
-    48.862496,
-    2.3291709
-   ],
-   [
-    48.8624187,
-    2.3291498
-   ]
-  ],
-  "note": "img2glb paris-010; facing towards the nearest footway, 13 m; onto OSM node/2165181100 (8 m from the model's own point, whose generic figure stood beside it; 2026-12-04); its duplicate OSM node(s) node/5341838726, node/2165181099 cleared of the generic figure (2026-12-04)"
+  "note": "img2glb paris-010; facing towards the nearest footway, 10 m"
  },
  {
   "id": "le-botteleur",
@@ -3256,24 +3216,14 @@
   "id": "le-centaur-nessus-enlevant-dejanire",
   "name": "Le Centaur Nessus Enlevant Dejanire",
   "asset": "le-centaur-nessus-enlevant-dejanire",
-  "lat": 48.8632941,
-  "lon": 2.3293099,
-  "bearing": 182,
+  "lat": 48.86326,
+  "lon": 2.32941,
+  "bearing": 197,
   "lodRanges": [
    43,
    172
   ],
-  "clear": [
-   [
-    48.8632611,
-    2.3294131
-   ],
-   [
-    48.8633437,
-    2.3294402
-   ]
-  ],
-  "note": "img2glb paris-010; facing towards the nearest footway, 14 m; onto OSM node/830365915 (8 m from the model's own point, whose generic figure stood beside it; 2026-12-04); its duplicate OSM node(s) node/5341838118, node/830365705 cleared of the generic figure (2026-12-04)"
+  "note": "img2glb paris-010; facing towards the nearest footway, 11 m"
  },
  {
   "id": "le-charmeur-de-serpent",
@@ -3621,24 +3571,14 @@
   "id": "le-serment-de-spartacus",
   "name": "Le Serment de Spartacus",
   "asset": "le-serment-de-spartacus",
-  "lat": 48.8631911,
-  "lon": 2.3287419,
-  "bearing": 206,
+  "lat": 48.86316,
+  "lon": 2.32882,
+  "bearing": 137,
   "lodRanges": [
    30,
    104
   ],
-  "clear": [
-   [
-    48.8631562,
-    2.3288239
-   ],
-   [
-    48.8632007,
-    2.3288874
-   ]
-  ],
-  "note": "img2glb paris-011; facing towards the nearest footway (Allée Centrale), 15 m; onto OSM node/830365843 (7 m from the model's own point, whose generic figure stood beside it; 2026-12-04); its duplicate OSM node(s) node/5341817073, node/830365947 cleared of the generic figure (2026-12-04)"
+  "note": "img2glb paris-011; facing towards the nearest footway, 14 m"
  },
  {
   "id": "le-silence",
@@ -4135,24 +4075,14 @@
   "id": "medee",
   "name": "Medee",
   "asset": "medee",
-  "lat": 48.8628881,
-  "lon": 2.3286583,
-  "bearing": 88,
+  "lat": 48.86295,
+  "lon": 2.32867,
+  "bearing": 26,
   "lodRanges": [
    30,
    91
   ],
-  "clear": [
-   [
-    48.8629492,
-    2.3286724
-   ],
-   [
-    48.8629677,
-    2.3285758
-   ]
-  ],
-  "note": "img2glb paris-012; facing towards the nearest footway, 14 m; onto OSM node/2165181110 (7 m from the model's own point, whose generic figure stood beside it; 2026-12-04); its duplicate OSM node(s) node/5341817074, node/2165181111 cleared of the generic figure (2026-12-04)"
+  "note": "img2glb paris-012; facing towards the nearest footway (Allée Centrale), 12 m"
  },
  {
   "id": "mediterranee",
@@ -5274,20 +5204,14 @@
   "id": "stegosaure",
   "name": "Stégosaure",
   "asset": "stegosaure",
-  "lat": 48.8434245,
-  "lon": 2.3636278,
-  "bearing": 342,
+  "lat": 48.84354,
+  "lon": 2.36355,
+  "bearing": 69,
   "lodRanges": [
    30,
    90
   ],
-  "clear": [
-   [
-    48.8435447,
-    2.3635453
-   ]
-  ],
-  "note": "img2glb paris-015; facing towards the camera of its photo (15 m); onto OSM node/1125739593 (14 m from the model's own point, whose generic figure stood beside it; 2026-12-04); its duplicate OSM node(s) node/1125739697 cleared of the generic figure (2026-12-04)"
+  "note": "img2glb paris-015; facing towards the nearest footway, 13 m"
  },
  {
   "id": "strasbourg",
@@ -5359,24 +5283,14 @@
   "id": "thesee-combattant-le-minotaure",
   "name": "Thesee Combattant le Minotaure",
   "asset": "thesee-combattant-le-minotaure",
-  "lat": 48.8631477,
-  "lon": 2.3297739,
-  "bearing": 265,
+  "lat": 48.86318,
+  "lon": 2.32967,
+  "bearing": 216,
   "lodRanges": [
    30,
    90
   ],
-  "clear": [
-   [
-    48.8631763,
-    2.3296696
-   ],
-   [
-    48.8632467,
-    2.3297535
-   ]
-  ],
-  "note": "img2glb paris-015; facing towards the camera of its photo (11 m); onto OSM node/2165181114 (8 m from the model's own point, whose generic figure stood beside it; 2026-12-04); its duplicate OSM node(s) node/5341838721, node/2165181115 cleared of the generic figure (2026-12-04)"
+  "note": "img2glb paris-015; facing towards the camera of its photo (6 m)"
  },
  {
   "id": "thomas-jefferson",
