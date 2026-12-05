@@ -450,6 +450,7 @@
   },
   {
     "id": "jdp-lions-west",
+    "clear": [[48.8436851, 2.3555129]],
     "name": "Fontaine aux lions du Jardin des plantes: lion (west)",
     "attach": { "to": "Fontaine aux lions du Jardin des plantes", "at": [-3.2, 4.0, 1.0], "bearing": 202 },
     "range": 150,
@@ -930,6 +931,7 @@
   },
   {
     "id": "jeanne-augustin-equestre",
+    "clear": [[48.8753963, 2.3195072]],
     "name": "Jeanne d'Arc équestre (place Saint-Augustin): horse and rider",
     "attach": {
       "to": "Jeanne d'Arc équestre (place Saint-Augustin)",
