@@ -181,6 +181,12 @@ const DEFAULT_OVER_WATER: StructureStyle = { kind: 'stone', span: 28, rise: 0.55
 /** a bridge over a road or a quay only: a plain stone-faced slab, as the ways drew it before */
 const DEFAULT_OVER_LAND: StructureStyle = { kind: 'girder', parapet: 'stone', lamps: 'none', iron: [0.66, 0.62, 0.55] }
 /**
+ * …and a bridge over land whose ways are all footways is a footbridge: a light steel girder with an iron railing, not a stone
+ * trough (owner, 2026-12-04, the Petite Ceinture and the Raccordement de Bel-Air over the streets by the Porte de Vincennes,
+ * 48.8384, 2.4068: "not concrete gutters … maybe a nice metal fence").
+ */
+const FOOT_OVER_LAND: StructureStyle = { kind: 'girder', parapet: 'iron', lamps: 'none', depth: 1.1, iron: [0.24, 0.29, 0.27] }
+/**
  * …and outside Paris an unnamed footbridge over water is not a stone arch bridge: the walkway between the Embarcadero's
  * Piers 15 and 17 (the Exploratorium's) drew as a Seine bridge with two great stone arches (owner, 2026-10-03). A light
  * steel girder with an iron railing instead.
@@ -624,7 +630,7 @@ function buildStructure(out: MeshBuilder, b: PackedBridge, ring: P[], edges: Pac
     // (its land face BANK_PIER_OUT past the river's first metre, the arch over the quais run on to it)
     if (q.wet) { p.b = q.a + BANK_PIER_OUT; q.a = p.b + BANK_PIER } else { q.a = p.b - BANK_PIER_OUT; p.b = q.a - BANK_PIER }
   }
-  const style = styleFor(b, styles) ?? (overWater ? waterDefault : DEFAULT_OVER_LAND)
+  const style = styleFor(b, styles) ?? (overWater ? waterDefault : own.length && !roads.size ? FOOT_OVER_LAND : DEFAULT_OVER_LAND)
   const stone = style.stone ?? LIMESTONE
   const iron = style.iron ?? IRON_GREEN
   const spans = open.filter((q) => q.b - q.a >= 6)

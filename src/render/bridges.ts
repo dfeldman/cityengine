@@ -90,10 +90,10 @@ function wall(out: MeshBuilder, f: Frame[], o: number, dy0: number, dy1: number,
 
 /** A grassed embankment along an offset: from the deck's edge `top` above it, out and down to the ground at 1 in 2. */
 const TURF: Rgb = [0.2, 0.29, 0.15]
-function bank(out: MeshBuilder, f: Frame[], o: number, top: number, side: 1 | -1, ground: (x: number, z: number) => number): void {
+function bank(out: MeshBuilder, f: Frame[], o: number, top: number, side: 1 | -1, ground: (x: number, z: number) => number, slope = 2): void {
   const at = (fr: Frame): { top: [number, number, number]; foot: [number, number, number] } => {
     const x = fr.x + fr.nx * o, z = fr.z + fr.nz * o
-    const run = Math.max(0.5, 2 * (fr.y + top - ground(x, z)))
+    const run = Math.max(0.5, slope * (fr.y + top - ground(x, z)))
     const fx = x + fr.nx * side * run, fz = z + fr.nz * side * run
     return { top: [x, fr.y + top, z], foot: [fx, ground(fx, fz) - 0.15, fz] }
   }
@@ -123,6 +123,19 @@ const WALK_POST_EVERY = 1.5, WALK_GLAZED_H = 2.6
 const WALK_GLASS: Rgb = [0.55, 0.68, 0.72]
 const WALK_IRON: Rgb = [0.17, 0.2, 0.19]
 const FOOT_SLAB_CLEAR = 1.2, FOOT_PIER_EVERY = 10
+/** Paris footway decks with no walkStyle: steel railing (WALK_IRON), a slab FOOT_FASCIA deep with a FOOT_EDGE fascia */
+const PLAIN_FOOT_RAILING = true, FOOT_FASCIA = 0.45
+const FOOT_EDGE: Rgb = [0.3, 0.31, 0.3]
+/**
+ * OLD RAILWAY ALIGNMENTS walked as footways (owner, 2026-12-04, the Petite Ceinture over a street at 48.8384, 2.4068 and the
+ * Raccordement de Bel-Air at 48.8406, 2.4045: "no entrance/exit ramps on either side"). The line ran on an earth embankment
+ * to each of its bridges; the bake ramps the footway up to the deck but leaves the ground flat, and a footway ramp more than
+ * FOOT_SLAB_CLEAR up was drawn as a slab on piers: a box floating off each end of the bridge. The package keeps no railway
+ * tag, so the alignment is known by its name: these ramps get a grassed bank at RAIL_BANK_SLOPE (run per rise) up to
+ * RAIL_BANK_MAX over the ground, and the stone abutment face where they meet the bridge.
+ */
+const RAIL_WALK = /Petite Ceinture|^Ligne d[e'’]|Raccordement|Coulée Verte/
+const RAIL_BANK_SLOPE = 1.5, RAIL_BANK_MAX = 9
 function standsClear(f: Frame[], ground: (x: number, z: number) => number, clear = EMBANKMENT): boolean {
   for (const fr of f) if (fr.y - ground(fr.x, fr.z) > clear) return true
   return false
@@ -163,6 +176,7 @@ export function deck(out: MeshBuilder, e: PackedEdge, terrain: Terrain, walk = e
   if (FREEWAY.has(e.kind)) walk = 0
   const outer = e.foot ? e.width / 2 : e.width / 2 + Math.max(0.6, walk)
   const ground = (x: number, z: number): number => terrain.heightAt(x, z)
+  let railBank = false
   // the running surfaces, a hair above the heights so the rider's wheels are on them
   if (road > 0) {
     strip(out, f, -road, road, 0.02, ASPHALT)
@@ -268,18 +282,31 @@ export function deck(out: MeshBuilder, e: PackedEdge, terrain: Terrain, walk = e
         if (fr.y - 1.25 - ground(cx, cz) > 1) pier(out, cx, cz, ground(cx, cz) - 0.5, fr.y - 1.25, 0.22, 0.22, Math.atan2(fr.nx, fr.nz))
       }
     }
-  } else if (e.bridge || standsClear(f, ground, e.foot ? FOOT_SLAB_CLEAR : EMBANKMENT)) {
+  } else if (e.bridge || (!(railBank = e.foot && RAIL_WALK.test(e.name ?? '') && !standsClear(f, ground, RAIL_BANK_MAX))
+             && standsClear(f, ground, e.foot ? FOOT_SLAB_CLEAR : EMBANKMENT))) {
+    /*
+     * A Paris footway deck no listed style claims gets the steel railing, not stone parapets (owner, 2026-12-04, the Petite
+     * Ceinture and Raccordement de Bel-Air footbridges by the Porte de Vincennes: "not concrete gutters … maybe a nice metal fence").
+     * Its slab is FOOT_FASCIA deep, so the side reads as a thin edge under the railing, not a trough.
+     */
+    const plainFoot = PLAIN_FOOT_RAILING && e.foot && !e.walkStyle && tones === PARIS_DECK
+    if (plainFoot) {
+      wall(out, f, -outer - 0.12, -FOOT_FASCIA, top, FOOT_EDGE, -1)
+      wall(out, f, outer + 0.12, -FOOT_FASCIA, top, FOOT_EDGE, 1)
+      strip(out, f, -outer - 0.12, outer + 0.12, -FOOT_FASCIA, UNDER, true)
+    } else {
     // the slab's fascia and soffit
     wall(out, f, -outer - 0.3, -0.9, top, STONE, -1)
     wall(out, f, outer + 0.3, -0.9, top, STONE, 1)
     strip(out, f, -outer - 0.3, outer + 0.3, -0.9, UNDER, true)
+    }
     // the parapets: 0.3 m wide, 1.1 m above the pavement, with their tops — only along the stretches where that side
     // is OPEN (see `openRuns`)
     for (const side of [-1, 1] as const) {
       const o0 = side * outer
       const o1 = side * (outer + 0.3)
       for (const run of openRuns(f, side * (outer + 0.8), beside)) {
-        if (e.walkStyle === 'steel' || e.walkStyle === 'timber') {
+        if (e.walkStyle === 'steel' || e.walkStyle === 'timber' || plainFoot) {
           // a listed La Défense walkway in steel: an openwork railing, a top rail, a mid rail and posts (WALK_POST_EVERY)
           const r1 = side * (outer + 0.06)
           wall(out, run, r1, top + 1.02, top + 1.1, WALK_IRON, side)
@@ -317,7 +344,7 @@ export function deck(out: MeshBuilder, e: PackedEdge, terrain: Terrain, walk = e
       const t = (s - p.s) / Math.max(1e-6, q.s - p.s)
       const x = p.x + (q.x - p.x) * t
       const z = p.z + (q.z - p.z) * t
-      const yTop = p.y + (q.y - p.y) * t - 0.9
+      const yTop = p.y + (q.y - p.y) * t - (plainFoot ? FOOT_FASCIA : 0.9)
       const yBot = ground(x, z) - 1 - drop
       if (yTop - yBot < 1.2) continue
       const w = Math.max(1.2, (outer * 2) / 3) / 2
@@ -363,8 +390,8 @@ export function deck(out: MeshBuilder, e: PackedEdge, terrain: Terrain, walk = e
      * …but in a PARK a grassed bank, sloping out about 1 in 2 to the ground (Golden Gate Park, 2026-10-05: Crossover
      * Drive's approaches to its bridge over Transverse Drive stood in the meadow as dark stone walls).
      */
-    if (e.park) {
-      for (const side of [-1, 1] as const) bank(out, f, side * outer, top, side, fill)
+    if (e.park || railBank) {
+      for (const side of [-1, 1] as const) bank(out, f, side * outer, top, side, fill, railBank ? RAIL_BANK_SLOPE : 2)
     } else {
       wall(out, f, -outer, 0, top, STONE, -1, fill)
       wall(out, f, outer, 0, top, STONE, 1, fill)
