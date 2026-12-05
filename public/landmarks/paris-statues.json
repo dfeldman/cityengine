@@ -1,4 +1,20 @@
 [
+  {
+    "id": "trocadero-apollon-musagete",
+    "name": "Palais de Chaillot: Apollon musagète (Henri Bouchard)",
+    "asset": "trocadero-apollon-musagete",
+    "lat": 48.8624591,
+    "lon": 2.2889143,
+    "bearing": 118,
+    "plinth": [
+      4.5,
+      4.5,
+      2.0
+    ],
+    "plinthColour": "#e6e2da",
+    "range": 300,
+    "note": "Bouchard's bronze (1937) before the Paris wing, at OSM's node/5310162931; facing away from the façade 9 m behind it. assetkit img2glb guided (trellis2) from the owner's photo, 2026-12-04; 5.2 m (Wikidata); the large white marble block is the plinth (size estimated from the photo). Replaces the img2glb apollon-musagete, made from a view of the whole palace."
+  },
   {"id": "parterre-la-dordogne", "name": "Versailles: Parterre d'Eau, bassin du Nord: La Dordogne", "asset": "la-dordogne", "attach": {"to": "Versailles: Parterre d'Eau, bassin du Nord", "at": [35.61, 1.03, -25.4], "bearing": 113}, "range": 300, "note": "img2glb model on its parterre-basins.ts pedestal, facing out from the water (parterre-attach 2026-12-04)"},
   {"id": "parterre-nymphe-et-amour-tenant-une-guirlande-de-fleurs", "name": "Versailles: Parterre d'Eau, bassin du Nord: Nymphe et Amour tenant une guirlande de fleurs", "asset": "nymphe-et-amour-tenant-une-guirlande-de-fleurs", "attach": {"to": "Versailles: Parterre d'Eau, bassin du Nord", "at": [-16.6, 0.28, -14.51], "bearing": 201}, "range": 300, "note": "img2glb model on its parterre-basins.ts pedestal, facing out from the water (parterre-attach 2026-12-04)"},
   {"id": "parterre-nymphe-et-enfant-a-la-conque", "name": "Versailles: Parterre d'Eau, bassin du Nord: Nymphe et enfant à la conque", "asset": "nymphe-et-enfant-a-la-conque", "attach": {"to": "Versailles: Parterre d'Eau, bassin du Nord", "at": [15.93, 1.08, 14.21], "bearing": 22}, "range": 300, "note": "img2glb model on its parterre-basins.ts pedestal, facing out from the water (parterre-attach 2026-12-04)"},
