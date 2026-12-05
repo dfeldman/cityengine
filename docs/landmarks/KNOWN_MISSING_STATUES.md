@@ -13,10 +13,10 @@ to hide the generic figure. Indoor works and works owned by a procedural landmar
 
 | Reason | Paris | La Défense | Versailles | Other regions |
 |---|---|---|---|---|
-| no photo | 172 | 0 | 97 | 26 |
+| no photo | 172 | 0 | 69 | 26 |
 | unnamed | 203 | 7 | 18 | 28 |
 | not on the list | 8 | 0 | 0 | 0 |
-| photos, never modelled | 31 | 0 | 3 | 1 |
+| photos, never modelled | 31 | 0 | 31 | 1 |
 | in a batch, never made | 7 | 0 | 0 | 0 |
 | photo rejected in review | 43 | 0 | 12 | 0 |
 | given up in review | 2 | 0 | 0 | 0 |
@@ -667,81 +667,56 @@ OSM gives no name; the statue list only took named works, so nobody looked for p
 
 ## Versailles
 
-### Versailles: no photo (97)
+### Versailles: no photo (69)
 
 The photo search (tools/paris-statues.ts, Wikimedia Commons by category or geotag within 200 m) found nothing usable.
 
 | Work | Kind | Sculptor | lat, lon | OSM | Reason |
 |---|---|---|---|---|---|
-| Achille à Scyros | statue | Vigier | 48.80681, 2.11200 | node/1385957819 | no usable photograph found (achille-a-scyros/ has none) |
-| Amazone | statue | Buirette | 48.80672, 2.11236 | node/1385957749 | no usable photograph found (amazone/ has none) |
-| Apollon à la Lyre | statue |  | 48.80826, 2.11024 | node/5158712524 | no usable photograph found (apollon-a-la-lyre/ has none) |
-| Artemise | statue | Armand Lefebvre;Desjardins | 48.80714, 2.11221 | node/1385957999 | no usable photograph found (artemise/ has none) |
 | Cléopâtre Mourant | statue | Jean-Baptiste Goy | 48.80853, 2.10932 | node/5158726721 | no usable photograph found (cleopatre-mourant/ has none) |
-| Cyparisse | statue | Flamen | 48.80704, 2.11256 | node/1385957965 | no usable photograph found (cyparisse/ has none) |
 | Cérès Mattei, dite aussi Faustine | statue | François Lespingola | 48.80939, 2.12172 | node/12847273676 | no usable photograph found (ceres-mattei-dite-aussi-faustine/ has none) |
-| Faune au Chevreau | statue |  | 48.80634, 2.11377 | node/1385957215 | no usable photograph found (faune-au-chevreau-488063-21138/ has none) |
 | Gladiateur combattant | statue | Nicolas Coustou | 48.80315, 2.11685 | node/1385954928 | no usable photograph found (gladiateur-combattant/ has none) |
 | Hercule et Télèphe | statue |  | 48.80667, 2.11397 | node/1385957717 | no usable photograph found (hercule-et-telephe/ has none) |
 | Junon | statue |  | 48.80644, 2.11486 | node/1385957295 | no usable photograph found (junon-488064-21149/ has none) |
 | Junon Cesi, dite aussi Bérénice | statue | François Lespingola | 48.80888, 2.12369 | node/12847273675 | no usable photograph found (junon-cesi-dite-aussi-berenice/ has none) |
-| L'hiver | statue | François Girardon | 48.80661, 2.12074 | node/1385957677 | no usable photograph found (l-hiver-girardon/ has none) |
-| L'été | statue | Hutinot | 48.80667, 2.12052 | node/1385957721 | no usable photograph found (l-ete-hutinot/ has none) |
 | La Fidélité | statue | Armand Lefebvre | 48.80600, 2.11506 | node/1385956926 | no usable photograph found (la-fidelite/ has none) |
 | La Fourberie | statue | Le Conte | 48.80633, 2.11524 | node/1385957203 | no usable photograph found (la-fourberie/ has none) |
-| Laocoon | statue |  | 48.81633, 2.10520 | node/3660683598 | no usable photograph found (laocoon/ has none) |
 | Leucothée | statue | Rayol | 48.80733, 2.11351 | node/1385958086 | no usable photograph found (leucothee/ has none) |
 | Molière | statue | Xavier Veilhan | 48.80009, 2.12800 | node/9789880345 | no usable photograph found (moliere-veilhan/ has none) |
-| Personnage romain | statue |  | 48.80841, 2.10970 | node/5158726621 | no usable photograph found (personnage-romain/ has none) |
 | Statue de Jean-Baptiste de la Quintinie | statue |  | 48.79909, 2.12137 | node/366702541 | no usable photograph found (statue-de-jean-baptiste-de-la-quintinie/ has none) |
 | Statue de Le Nôtre | statue |  | 48.80548, 2.14118 | way/127612020 | no usable photograph found (statue-de-le-notre/ has none) |
 | Vénus Médicis | statue |  | 48.80677, 2.11359 | node/1385957790 | no usable photograph found (venus-medicis/ has none) |
-| statue de l'Abbé de l'Epée | statue |  | 48.79863, 2.12400 | node/2456601097 | no usable photograph found (statue-de-l-abbe-de-l-epee/ has none) |
 | ANCHIMOLE, DIT AUSSI MORPHÉE | sculpture | Nicolas Poussin | 48.80555, 2.11480 | node/11150667053 | no usable photograph found (anchimole-dit-aussi-morphee/ has none) |
 | Achéloüs | sculpture | Simon Mazière | 48.80547, 2.11594 | node/1385956126 | no usable photograph found (achelous/ has none) |
 | Afonso Henrique Le Conquérent | sculpture | Jano Aão Gutileiro | 48.80082, 2.12985 | node/3825613302 | no usable photograph found (afonso-henrique-le-conquerent/ has none) |
 | Antinoüs du Belvédère | sculpture |  | 48.80554, 2.11159 | node/1385956150 | no usable photograph found (antinous-du-belvedere-488055-21116/ has none) |
 | Aruncus | sculpture |  | 48.80503, 2.11422 | node/12604031678 | no usable photograph found (aruncus/ has none) |
-| BACCHANTE, DITE AUSSI POMONE | sculpture | Pierre Laviron | 48.80559, 2.11495 | node/11150667054 | no usable photograph found (bacchante-dite-aussi-pomone/ has none) |
 | Bacchus | sculpture | Louis-Aimé Lejeune | 48.80819, 2.11054 | node/5158712523 | no usable photograph found (bacchus-lejeune/ has none) |
-| Castor et Pollux | sculpture | Antoine Coysevox | 48.80557, 2.11594 | node/1385956159 | no usable photograph found (castor-et-pollux/ has none) |
 | Circlè | sculpture | Laurent Magnier | 48.80499, 2.11576 | node/11150667048 | no usable photograph found (circle/ has none) |
-| Empereur romain | sculpture |  | 48.80812, 2.11086 | node/10151369327 | no usable photograph found (empereur-romain/ has none) |
 | Faune à la Flûte | sculpture | Simon Hurtrelle | 48.80634, 2.11830 | node/2334432669 | no usable photograph found (faune-a-la-flute/ has none) |
 | Faustine | sculpture | Regnaudin | 48.80649, 2.11778 | node/1385957323 | no usable photograph found (faustine/ has none) |
-| Femme à l’enfant | sculpture |  | 48.80697, 2.10909 | node/12604127529 | no usable photograph found (femme-a-l-enfant/ has none) |
 | Ganymède et Zeus | sculpture |  | 48.80669, 2.11702 | node/1385957733 | no usable photograph found (ganymede-et-zeus/ has none) |
 | Génie conduisant un dragon marin | sculpture | Edmé Bouchardon | 48.80830, 2.12341 | node/6283632485 | no usable photograph found (genie-conduisant-un-dragon-marin/ has none) |
 | Génocide de Arméniens de 1915 | sculpture |  | 48.80086, 2.12954 | node/3825613305 | no usable photograph found (genocide-de-armeniens-de-1915/ has none) |
 | HERCULE, DIT AUSSI VERTUMNE | sculpture | Nicolas Poussin | 48.80549, 2.11501 | node/11150667055 | no usable photograph found (hercule-dit-aussi-vertumne/ has none) |
 | Hercule | sculpture | René Grégoire | 48.80704, 2.10878 | node/12604127530 | no usable photograph found (hercule-gregoire/ has none) |
-| Hercule Commode | sculpture | Coustou | 48.80655, 2.11753 | node/1385957353 | no usable photograph found (hercule-commode/ has none) |
 | Hercule Mazarin | sculpture |  | 48.80690, 2.10938 | node/12604127528 | no usable photograph found (hercule-mazarin/ has none) |
-| Hercule au serpent | sculpture | Poussin | 48.80523, 2.11490 | node/9827823217 | no usable photograph found (hercule-au-serpent/ has none) |
 | Junon | sculpture |  | 48.80711, 2.10849 | node/12604127531 | no usable photograph found (junon-488071-21085/ has none) |
 | L'abondance | sculpture |  | 48.80712, 2.11604 | node/1386900305 | no usable photograph found (l-abondance-488071-21160/ has none) |
-| La Clarté | sculpture | Lazzaro Baldi | 48.80833, 2.10994 | node/5829770985 | no usable photograph found (la-clarte/ has none) |
 | Le Couple | sculpture | Jano Ayrel | 48.80089, 2.12974 | node/3825613306 | no usable photograph found (le-couple/ has none) |
 | Le Gladiateur mourant Ludovisi | sculpture | Monier | 48.80507, 2.11600 | node/1385955995 | no usable photograph found (le-gladiateur-mourant-ludovisi/ has none) |
-| Le Poème Lyrique | sculpture | Tuby | 48.80476, 2.11804 | node/1385955876 | no usable photograph found (le-poeme-lyrique/ has none) |
-| Le Poéme pastoral | sculpture | Pierre Granier | 48.80665, 2.11951 | node/1385957703 | no usable photograph found (le-poeme-pastoral/ has none) |
 | L’Hiver | sculpture | Jean-Baptiste Théodon | 48.80577, 2.11468 | node/12604031677 | no usable photograph found (l-hiver-theodon/ has none) |
 | Mercure | sculpture |  | 48.80911, 2.11701 | node/1410096037 | no usable photograph found (mercure-488091-21170/ has none) |
 | Minerve | sculpture | Guidi | 48.80528, 2.11489 | node/6943751406 | no usable photograph found (minerve-guidi/ has none) |
 | Méléagre | sculpture |  | 48.80568, 2.11188 | node/1385956384 | no usable photograph found (meleagre/ has none) |
-| Pandore | sculpture | Pierre Legros | 48.80530, 2.11584 | node/1385956100 | no usable photograph found (pandore/ has none) |
-| Personnage romain | sculpture |  | 48.80676, 2.11000 | node/12604127526 | no usable photograph found (personnage-romain-488068-21100/ has none) |
 | Platon | sculpture | Joseph Rayol | 48.80503, 2.11567 | node/11150667047 | no usable photograph found (platon/ has none) |
 | Podalire | sculpture |  | 48.80740, 2.11568 | node/12604000123 | no usable photograph found (podalire/ has none) |
-| Pomone | sculpture | Nicolas Poussin | 48.80545, 2.11487 | node/11150667052 | no usable photograph found (pomone-poussin/ has none) |
 | Taridate | sculpture | Antoine André | 48.80464, 2.11752 | node/4267057847 | no usable photograph found (taridate/ has none) |
-| Uranie | sculpture |  | 48.80662, 2.11727 | node/1385957680 | no usable photograph found (uranie-488066-21173/ has none) |
 | Vénus Callipyge | sculpture | Jean-Jacques Clérion | 48.80461, 2.11725 | node/4267057846 | no usable photograph found (venus-callipyge-clerion/ has none) |
 | Agrippine | bust |  | 48.81698, 2.10462 | node/6920526585 | no usable photograph found (agrippine/ has none) |
 | Alexandre le Grand | bust |  | 48.80569, 2.11147 | node/1385956399 | no usable photograph found (alexandre-le-grand/ has none) |
 | Alexandre le Grand | bust |  | 48.81699, 2.10479 | node/2053327521 | no usable photograph found (alexandre-le-grand-488170-21048/ has none) |
 | Antonin | bust |  | 48.81665, 2.10487 | node/6920515040 | no usable photograph found (antonin/ has none) |
-| Caracalla | bust |  | 48.81696, 2.10452 | node/6920526587 | no usable photograph found (caracalla/ has none) |
 | Claude | bust |  | 48.81684, 2.10488 | node/6920526592 | no usable photograph found (claude/ has none) |
 | Cléopatre/Lucrèce | bust |  | 48.81683, 2.10418 | node/6920515043 | no usable photograph found (cleopatre-lucrece/ has none) |
 | Didon | bust |  | 48.81651, 2.10485 | node/6920515037 | no usable photograph found (didon-488165-21048/ has none) |
@@ -758,16 +733,13 @@ The photo search (tools/paris-statues.ts, Wikimedia Commons by category or geota
 | Jeune Romain | bust |  | 48.81676, 2.10405 | node/6920515046 | no usable photograph found (jeune-romain/ has none) |
 | L'Afrique | bust |  | 48.81697, 2.10457 | node/6920526586 | no usable photograph found (l-afrique-488170-21046/ has none) |
 | L'Afrique | bust |  | 48.81680, 2.10488 | node/6920526593 | no usable photograph found (claude/ has none) |
-| L'Amérique | bust |  | 48.81677, 2.10409 | node/6920515045 | no usable photograph found (l-amerique-488168-21041/ has none) |
 | L'Asie | bust |  | 48.81690, 2.10485 | node/6920526590 | no usable photograph found (l-asie-488169-21049/ has none) |
-| L'Europe | bust |  | 48.81647, 2.10483 | node/6920515036 | no usable photograph found (l-europe-488165-21048/ has none) |
 | Marc Aurèle | bust |  | 48.80536, 2.11182 | node/1385956106 | no usable photograph found (marc-aurele/ has none) |
 | Mithridate | bust |  | 48.81656, 2.10486 | node/6920515038 | no usable photograph found (mithridate/ has none) |
 | Néron jeune, dit à tort Géta | bust |  | 48.81687, 2.10428 | node/6920515041 | no usable photograph found (neron-jeune-dit-a-tort-geta/ has none) |
 | Personnage antique, dit à tort Hannibal | bust |  | 48.80547, 2.11205 | node/1385956127 | no usable photograph found (personnage-antique-dit-a-tort-hannibal/ has none) |
 | Personnage romain, dit à tort Septime Sévère | bust |  | 48.80580, 2.11171 | node/1385956491 | no usable photograph found (personnage-romain-dit-a-tort-septime-severe/ has none) |
 | Scipion | bust |  | 48.81698, 2.10467 | node/6920515084 | no usable photograph found (scipion/ has none) |
-| Vitellius | bust |  | 48.81685, 2.10423 | node/6920515042 | no usable photograph found (vitellius/ has none) |
 | Vitellius | bust |  | 48.81687, 2.10487 | node/6920526591 | no usable photograph found (claude/ has none) |
 | (unnamed) | sculpture |  | 48.80531, 2.11495 | node/11150667051 | no usable photograph found (minerve-guidi/ has none) |
 
@@ -796,15 +768,43 @@ OSM gives no name; the statue list only took named works, so nobody looked for p
 | (unnamed) | sculpture |  | 48.81482, 2.10775 | node/11151248189 | unnamed in OSM: the statue list (tools/paris-statues.ts) took named works only |
 | (unnamed) | sculpture |  | 48.81479, 2.10763 | node/11151248190 | unnamed in OSM: the statue list (tools/paris-statues.ts) took named works only |
 
-### Versailles: photos, never modelled (3)
+### Versailles: photos, never modelled (31)
 
 Photographs were gathered but the work never went into an img2glb review batch.
 
 | Work | Kind | Sculptor | lat, lon | OSM | Reason |
 |---|---|---|---|---|---|
+| Achille à Scyros | statue | Vigier | 48.80681, 2.11200 | node/1385957819 | 1 photo(s) in achille-a-scyros/ but never put in a review batch |
+| Amazone | statue | Buirette | 48.80672, 2.11236 | node/1385957749 | 3 photo(s) in amazone/ but never put in a review batch |
+| Apollon à la Lyre | statue |  | 48.80826, 2.11024 | node/5158712524 | 4 photo(s) in apollon-a-la-lyre/ but never put in a review batch |
+| Artemise | statue | Armand Lefebvre;Desjardins | 48.80714, 2.11221 | node/1385957999 | 3 photo(s) in artemise/ but never put in a review batch |
+| Cyparisse | statue | Flamen | 48.80704, 2.11256 | node/1385957965 | 4 photo(s) in cyparisse/ but never put in a review batch |
+| Faune au Chevreau | statue |  | 48.80634, 2.11377 | node/1385957215 | 2 photo(s) in faune-au-chevreau-488063-21138/ but never put in a review batch |
+| L'hiver | statue | François Girardon | 48.80661, 2.12074 | node/1385957677 | 3 photo(s) in l-hiver-girardon/ but never put in a review batch |
+| L'été | statue | Hutinot | 48.80667, 2.12052 | node/1385957721 | 1 photo(s) in l-ete-hutinot/ but never put in a review batch |
+| Laocoon | statue |  | 48.81633, 2.10520 | node/3660683598 | 4 photo(s) in laocoon/ but never put in a review batch |
+| Personnage romain | statue |  | 48.80841, 2.10970 | node/5158726621 | 4 photo(s) in personnage-romain/ but never put in a review batch |
 | Vénus Richelieu | statue | Pierre Legros | 48.80611, 2.11466 | node/1385956979 | 2 photo(s) in venus-richelieu/ but never put in a review batch |
+| statue de l'Abbé de l'Epée | statue |  | 48.79863, 2.12400 | node/2456601097 | 2 photo(s) in statue-de-l-abbe-de-l-epee/ but never put in a review batch |
+| BACCHANTE, DITE AUSSI POMONE | sculpture | Pierre Laviron | 48.80559, 2.11495 | node/11150667054 | 1 photo(s) in bacchante-dite-aussi-pomone/ but never put in a review batch |
+| Castor et Pollux | sculpture | Antoine Coysevox | 48.80557, 2.11594 | node/1385956159 | 1 photo(s) in castor-et-pollux/ but never put in a review batch |
+| Empereur romain | sculpture |  | 48.80812, 2.11086 | node/10151369327 | 2 photo(s) in empereur-romain/ but never put in a review batch |
+| Femme à l’enfant | sculpture |  | 48.80697, 2.10909 | node/12604127529 | 4 photo(s) in femme-a-l-enfant/ but never put in a review batch |
+| Hercule Commode | sculpture | Coustou | 48.80655, 2.11753 | node/1385957353 | 1 photo(s) in hercule-commode/ but never put in a review batch |
+| Hercule au serpent | sculpture | Poussin | 48.80523, 2.11490 | node/9827823217 | 4 photo(s) in hercule-au-serpent/ but never put in a review batch |
+| La Clarté | sculpture | Lazzaro Baldi | 48.80833, 2.10994 | node/5829770985 | 3 photo(s) in la-clarte/ but never put in a review batch |
+| Le Poème Lyrique | sculpture | Tuby | 48.80476, 2.11804 | node/1385955876 | 4 photo(s) in le-poeme-lyrique/ but never put in a review batch |
+| Le Poéme pastoral | sculpture | Pierre Granier | 48.80665, 2.11951 | node/1385957703 | 3 photo(s) in le-poeme-pastoral/ but never put in a review batch |
 | Le Printemps | sculpture | Laurent Magnier | 48.80469, 2.11833 | node/1385955852 | 4 photo(s) in le-printemps-magnier/ but never put in a review batch |
+| Pandore | sculpture | Pierre Legros | 48.80530, 2.11584 | node/1385956100 | 1 photo(s) in pandore/ but never put in a review batch |
+| Personnage romain | sculpture |  | 48.80676, 2.11000 | node/12604127526 | 4 photo(s) in personnage-romain-488068-21100/ but never put in a review batch |
+| Pomone | sculpture | Nicolas Poussin | 48.80545, 2.11487 | node/11150667052 | 1 photo(s) in pomone-poussin/ but never put in a review batch |
+| Uranie | sculpture |  | 48.80662, 2.11727 | node/1385957680 | 3 photo(s) in uranie-488066-21173/ but never put in a review batch |
+| Caracalla | bust |  | 48.81696, 2.10452 | node/6920526587 | 3 photo(s) in caracalla/ but never put in a review batch |
+| L'Amérique | bust |  | 48.81677, 2.10409 | node/6920515045 | 2 photo(s) in l-amerique-488168-21041/ but never put in a review batch |
+| L'Europe | bust |  | 48.81647, 2.10483 | node/6920515036 | 4 photo(s) in l-europe-488165-21048/ but never put in a review batch |
 | Vertumne | bust | Étienne Le Hongre | 48.80786, 2.11147 | node/2334433158 | 3 photo(s) in vertumne-hongre/ but never put in a review batch |
+| Vitellius | bust |  | 48.81685, 2.10423 | node/6920515042 | 3 photo(s) in vitellius/ but never put in a review batch |
 
 ### Versailles: photo rejected in review (12)
 
