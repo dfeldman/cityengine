@@ -114,3 +114,4 @@ figures). Shots with CITY=paris-centre; x = (lon − 2.332)·73270, z = (lat −
 - Mémorial Napoléon (n7954718390): skipped: memorial=plaque, level=-1 (indoors/underground), a plaque only
 - Marcel Proust (n13054648352): skipped: amenity=bench + installation, no photo or description, nothing more than a bench to draw
 - Statue de Jean Jaurès, Courbevoie: skipped: already placed as an img2glb statue (paris-statues-img2glb.json statue-de-jean-jaures-courbevoie)
+- (unnamed) n12726552729, 48.89473, 2.24107 (2026-12-04, seen in its Panoramax picture 4eb3c999-aebe-44ad-af01-90e11531d48e): a white marble bust, about 2.5 m, whose head breaks up into windswept fragments, on a plain white block of about 1.2 m before a curved glass façade. Artist unknown; drawn as the generic abstract sculpture for now. A candidate for a guided Modly piece once named.
