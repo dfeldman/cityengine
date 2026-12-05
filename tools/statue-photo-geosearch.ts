@@ -28,6 +28,8 @@ const RADIUS = Number(arg('radius') ?? 60)
  *  <work>, <sculptor>"), for folders the geosearch left empty; only Versailles folders unless --anywhere */
 const TEXT = process.argv.includes('--text')
 const ANYWHERE = process.argv.includes('--anywhere')
+/** --anywhere: a geotagged hit outside Versailles must be this close (m) */
+const ANYWHERE_GEO_M = 1500
 /** single-word subjects the park repeats: these need the sculptor's name in the title too */
 /** a painting, a ceiling or a room of the palace, not a statue in the park */
 const PAINTING = /google art project|plafond|ceiling|salon|salle|galerie|gallery|nature morte|peinture|painting|tableau|concert|appartement|chambre|cabinet|atget|m[ée]dailler|tapisserie|tapestry/i
@@ -141,6 +143,8 @@ for (const slug of readdirSync(DIR).sort()) {
     .filter((p) => fresh(p) && !JUNK.test(p.title) && ` ${norm(p.title)} `.includes(` ${norm(name)} `)
       // (no distance test: many park statues are copies, and the photos of the originals, in the Louvre ("MR …"), are as good)
       && !PAINTING.test(p.title)
+      // (outside Versailles a work has casts elsewhere: geotagged near it, or untagged with Paris in the title)
+      && (/Versailles/.test(about) || p.d < ANYWHERE_GEO_M || (p.d === Infinity && /paris/.test(norm(p.title))))
       && (words(name).length >= 2 || (surname.length > 2 ? norm(p.title).includes(surname)
         : norm(name).length >= 6 && !COMMON_SUBJECT.test(norm(name)) && /versailles|\bmr \d/.test(norm(p.title)))))
     .slice(0, MAX_PICS) : []

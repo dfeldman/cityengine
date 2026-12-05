@@ -13,10 +13,10 @@ to hide the generic figure. Indoor works and works owned by a procedural landmar
 
 | Reason | Paris | La Défense | Versailles | Other regions |
 |---|---|---|---|---|
-| no photo | 172 | 0 | 69 | 26 |
+| no photo | 163 | 0 | 69 | 26 |
 | unnamed | 203 | 7 | 18 | 28 |
 | not on the list | 8 | 0 | 0 | 0 |
-| photos, never modelled | 31 | 0 | 31 | 1 |
+| photos, never modelled | 40 | 0 | 31 | 1 |
 | in a batch, never made | 7 | 0 | 0 | 0 |
 | photo rejected in review | 43 | 0 | 12 | 0 |
 | given up in review | 2 | 0 | 0 | 0 |
@@ -32,7 +32,7 @@ to hide the generic figure. Indoor works and works owned by a procedural landmar
 
 ## Paris
 
-### Paris: no photo (172)
+### Paris: no photo (163)
 
 The photo search (tools/paris-statues.ts, Wikimedia Commons by category or geotag within 200 m) found nothing usable.
 
@@ -54,7 +54,6 @@ The photo search (tools/paris-statues.ts, Wikimedia Commons by category or geota
 | Flore | statue |  | 48.84872, 2.33601 | node/3099607894 | no usable photograph found (flore-488487-23360/ has none) |
 | Force et Tendresse | statue | Eugene Dodeigne | 48.86339, 2.33146 | node/5341852786 | no usable photograph found (force-et-tendresse/ has none) |
 | Gisèle Halimi | statue |  | 48.89677, 2.35946 | node/13634739601 | no usable photograph found (gisele-halimi/ has none) |
-| Génie au trident | statue | André Massoulle | 48.86313, 2.31379 | node/6064833264 | no usable photograph found (genie-au-trident/ has none) |
 | Général Leclerc | statue |  | 48.82483, 2.27359 | node/10135382902 | no usable photograph found (general-leclerc/ has none) |
 | Homme couché nu | statue | Lucien Gibert | 48.89477, 2.33462 | node/12498025907 | no usable photograph found (homme-couche-nu/ has none) |
 | Jeanne Barret | statue |  | 48.89552, 2.35955 | node/13634748102 | no usable photograph found (jeanne-barret/ has none) |
@@ -84,7 +83,6 @@ The photo search (tools/paris-statues.ts, Wikimedia Commons by category or geota
 | Statue de Georges Bernanos | statue | William Chattaway | 48.84058, 2.33730 | node/4687566189 | no usable photograph found (statue-de-georges-bernanos/ has none) |
 | Statue de Maryse Bastié | statue |  | 48.83729, 2.27209 | node/3507316664 | no usable photograph found (statue-de-maryse-bastie/ has none) |
 | Statue de Saint-Louis | statue |  | 48.84922, 2.34132 | node/676907609 | no usable photograph found (statue-de-saint-louis/ has none) |
-| Statue de Valentin Haüy | statue | Jacques Joseph Émile Badiou de la Tronchère | 48.84742, 2.31577 | way/1351508557 | no usable photograph found (statue-de-valentin-hauy/ has none) |
 | Statue de l’étalon Amiral | statue |  | 48.86792, 2.26189 | node/6381380585 | no usable photograph found (statue-de-l-etalon-amiral/ has none) |
 | Statue du Chevalier Bayard | statue |  | 48.84543, 2.32769 | node/3294534610 | no usable photograph found (statue-du-chevalier-bayard/ has none) |
 | Sépulture anticipée de Violaine VANOYEKE | statue |  | 48.86088, 2.39346 | node/13811442601 | no usable photograph found (sepulture-anticipee-de-violaine-vanoyeke/ has none) |
@@ -99,7 +97,6 @@ The photo search (tools/paris-statues.ts, Wikimedia Commons by category or geota
 | Alliance 2020 | sculpture | Victoire d'Harcourt | 48.84594, 2.31463 | node/11198072370 | no usable photograph found (alliance-2020/ has none) |
 | Angel Bear | sculpture | Richard Texier | 48.88003, 2.35482 | node/4825695214 | no usable photograph found (angel-bear/ has none) |
 | Antoine de Saint-Exupéry | sculpture | Madeleine Tézenas Du Montcel | 48.85757, 2.31109 | node/11233623926 | no usable photograph found (antoine-de-saint-exupery/ has none) |
-| Aphrodite | sculpture | Rodin | 48.85513, 2.31522 | way/278489392 | no usable photograph found (aphrodite/ has none) |
 | Athéna | sculpture | Philippe-Laurent Roland | 48.86223, 2.31905 | node/2387428446 | no usable photograph found (athena/ has none) |
 | Aux Évadés | sculpture |  | 48.86386, 2.27705 | node/1449497785 | no usable photograph found (aux-evades/ has none) |
 | Baby Bear | sculpture | Bordalo II | 48.82825, 2.37798 | node/12861557458 | no usable photograph found (baby-bear/ has none) |
@@ -139,10 +136,8 @@ The photo search (tools/paris-statues.ts, Wikimedia Commons by category or geota
 | L'arbre De La Paix | sculpture | Hedva Ser | 48.86394, 2.27644 | node/12644373850 | no usable photograph found (l-arbre-de-la-paix/ has none) |
 | L'arbre des frères Martel | sculpture |  | 48.83595, 2.23964 | node/9604265416 | no usable photograph found (l-arbre-des-freres-martel/ has none) |
 | L'arche de la fraternité | sculpture | Georges Rousse | 48.82377, 2.36205 | node/7647521691 | no usable photograph found (l-arche-de-la-fraternite/ has none) |
-| L'hiver | sculpture | Jean Raon | 48.86464, 2.32479 | node/4086247186 | no usable photograph found (l-hiver-raon/ has none) |
 | L'homme aux semelles devant | sculpture | Jean-Robert Ipoustéguy | 48.84675, 2.36217 | node/2366444199 | no usable photograph found (l-homme-aux-semelles-devant/ has none) |
 | L'oiseau | sculpture | Niki de Saint Phalle | 48.83917, 2.32908 | node/12741105490 | no usable photograph found (l-oiseau/ has none) |
-| L'ombre | sculpture | Rodin | 48.85399, 2.31568 | way/278789664 | no usable photograph found (l-ombre/ has none) |
 | L'Échiquier, grand | sculpture | Germaine Richier | 48.86392, 2.32712 | node/13607744842 | no usable photograph found (l-echiquier-grand/ has none) |
 | L'Équilibre | sculpture | André Hogommat | 48.89697, 2.30983 | node/8397836795 | no usable photograph found (l-equilibre/ has none) |
 | L'âne | sculpture |  | 48.83121, 2.30089 | node/9534706111 | no usable photograph found (l-ane/ has none) |
@@ -154,7 +149,6 @@ The photo search (tools/paris-statues.ts, Wikimedia Commons by category or geota
 | La Naissance des formes | sculpture | Ossip Zadkine | 48.83946, 2.33001 | way/169987897 | no usable photograph found (la-naissance-des-formes/ has none) |
 | La Science | sculpture | Eugène Guillaume | 48.84225, 2.35666 | node/1125739569 | no usable photograph found (la-science-guillaume/ has none) |
 | La Tour d'exercice | sculpture | Wang Du | 48.88435, 2.28910 | node/1015358604 | no usable photograph found (la-tour-d-exercice/ has none) |
-| La Victoire du droit | sculpture | Antoine Bourdelle | 48.84316, 2.31807 | node/13108749160 | no usable photograph found (la-victoire-du-droit/ has none) |
 | La tête de l'homme oiseau | sculpture |  | 48.85817, 2.36192 | node/11846412282 | no usable photograph found (la-tete-de-l-homme-oiseau/ has none) |
 | Lamarck | sculpture |  | 48.84229, 2.35664 | node/1125739759 | no usable photograph found (lamarck/ has none) |
 | Lavoisier | sculpture | Zadkine | 48.86051, 2.31683 | node/6766093127 | no usable photograph found (lavoisier-zadkine/ has none) |
@@ -181,8 +175,6 @@ The photo search (tools/paris-statues.ts, Wikimedia Commons by category or geota
 | Mosaïque et bassin d'André Baudoin | sculpture | André Baudoin | 48.84764, 2.35699 | node/6552432280 | no usable photograph found (mosaique-et-bassin-d-andre-baudoin/ has none) |
 | Neptune II | sculpture | François Stahly | 48.84801, 2.36032 | node/11813823749 | no usable photograph found (neptune-ii/ has none) |
 | Open Book | sculpture | Diane Maclean | 48.89340, 2.31202 | node/10303261914 | no usable photograph found (open-book/ has none) |
-| Pelletier et Caventou | sculpture |  | 48.84405, 2.33918 | way/182697269 | no usable photograph found (pelletier-et-caventou/ has none) |
-| Pierre Puvis de Chavannes | sculpture |  | 48.85018, 2.34416 | node/9426205208 | no usable photograph found (pierre-puvis-de-chavannes/ has none) |
 | Poisson-sirène | sculpture |  | 48.83790, 2.32676 | node/11117157072 | no usable photograph found (poisson-sirene/ has none) |
 | Pour la Chimère | sculpture | Paul Landowski | 48.84774, 2.24094 | node/1232263944 | no usable photograph found (pour-la-chimere/ has none) |
 | Poème mythique | sculpture | Jimenez Deridia | 48.88601, 2.29016 | node/13244746547 | no usable photograph found (poeme-mythique/ has none) |
@@ -208,7 +200,6 @@ The photo search (tools/paris-statues.ts, Wikimedia Commons by category or geota
 | Dora Maar | bust | Picasso | 48.85429, 2.33389 | node/1506812726 | no usable photograph found (dora-maar/ has none) |
 | St-Exupery | bust | Consuelo de Saint Exupery | 48.85074, 2.31267 | node/9791175805 | no usable photograph found (st-exupery/ has none) |
 | Statue Léon Dierx | bust |  | 48.88731, 2.31655 | node/7778236536 | no usable photograph found (statue-leon-dierx/ has none) |
-| Édouard Pailleron | bust | Léopold Bernstamm | 48.87932, 2.31170 | node/4861495923 | no usable photograph found (edouard-pailleron/ has none) |
 | (unnamed) | bust | Pierre Jean David d’Angers | 48.86280, 2.39314 | node/1915793659 | no usable photograph found (buste-d-honore-de-balzac/ has none) |
 
 ### Paris: unnamed (203)
@@ -436,7 +427,7 @@ Named, but no photo folder matches it by name and position. Possibly a name or p
 | Hommage à Gaston Monnerville Homme d'état né en Gu | bust |  | 48.84420, 2.33702 | node/7608924633 | no photo folder found for it (not on the statue list, or its name/position there differs) |
 | Émile Verhaeren | bust |  | 48.85165, 2.34573 | node/7130414162 | no photo folder found for it (not on the statue list, or its name/position there differs) |
 
-### Paris: photos, never modelled (31)
+### Paris: photos, never modelled (40)
 
 Photographs were gathered but the work never went into an img2glb review batch.
 
@@ -444,16 +435,19 @@ Photographs were gathered but the work never went into an img2glb review batch.
 |---|---|---|---|---|---|
 | Antoine Parmentier | statue |  | 48.88445, 2.26941 | node/7636832977 | 4 photo(s) in antoine-parmentier/ but never put in a review batch |
 | Buste d'André Gill | statue |  | 48.88284, 2.34035 | node/1789318312 | 4 photo(s) in buste-d-andre-gill/ but never put in a review batch |
+| Génie au trident | statue | André Massoulle | 48.86313, 2.31379 | node/6064833264 | 1 photo(s) in genie-au-trident/ but never put in a review batch |
 | J. H. Mansart | statue |  | 48.85444, 2.31186 | node/12110427101 | 1 photo(s) in j-h-mansart/ but never put in a review batch |
 | Jean Baptiste Carpeaux | statue |  | 48.89179, 2.33142 | node/4905532822 | 2 photo(s) in jean-baptiste-carpeaux/ but never put in a review batch |
 | Molière - Jean-Baptiste Poquelin | statue |  | 48.86554, 2.33667 | node/1492900647 | 3 photo(s) in moliere-jean-baptiste-poquelin/ but never put in a review batch |
 | Nymphes de la Neva avec les armes de la Russie | statue | Georges Récipon | 48.86367, 2.31382 | node/6064833267 | 1 photo(s) in nymphes-de-la-neva-avec-les-armes-de-la-russie/ but never put in a review batch |
 | Statue de Bernard Palissy | statue | Louis-Ernest Barrias | 48.82875, 2.22335 | node/2579101643 | 4 photo(s) in statue-de-bernard-palissy-barrias/ but never put in a review batch |
 | Statue de Léon Gambetta | statue | Aubé | 48.86594, 2.39993 | node/2517453242 | 4 photo(s) in statue-de-leon-gambetta/ but never put in a review batch |
+| Statue de Valentin Haüy | statue | Jacques Joseph Émile Badiou de la Tronchère | 48.84742, 2.31577 | way/1351508557 | 2 photo(s) in statue-de-valentin-hauy/ but never put in a review batch |
 | Statue de la Liberté | statue | Auguste Bartholdi | 48.84638, 2.33315 | node/2549604493 | 4 photo(s) in statue-de-la-liberte-bartholdi/ but never put in a review batch |
 | Vulcain | statue | Charles Antoine Bridan | 48.84678, 2.33832 | node/3099188150 | 4 photo(s) in vulcain/ but never put in a review batch |
 | Vénus au Dauphin | statue |  | 48.84683, 2.33606 | node/3099608130 | 2 photo(s) in venus-au-dauphin/ but never put in a review batch |
 | Alexandre Brongniart | sculpture |  | 48.84233, 2.35661 | node/1125740122 | 2 photo(s) in alexandre-brongniart/ but never put in a review batch |
+| Aphrodite | sculpture | Rodin | 48.85513, 2.31522 | way/278489392 | 1 photo(s) in aphrodite/ but never put in a review batch |
 | Aux victimes des Révolutions | sculpture | Paul Moreau-Vauthier | 48.86357, 2.39115 | node/1688357881 | 1 photo(s) in aux-victimes-des-revolutions/ but never put in a review batch |
 | Balzac | sculpture | Rodin | 48.85542, 2.31532 | node/2833186300 | 2 photo(s) in balzac/ but never put in a review batch |
 | Baron Haussmann | sculpture | François Cogné | 48.87532, 2.31641 | node/825260268 | 1 photo(s) in baron-haussmann/ but never put in a review batch |
@@ -461,8 +455,13 @@ Photographs were gathered but the work never went into an img2glb review batch.
 | Geoffroy Saint-Hilaire | sculpture |  | 48.84221, 2.35669 | node/1125739686 | 1 photo(s) in geoffroy-saint-hilaire/ but never put in a review batch |
 | Georges Cuvier | sculpture |  | 48.84217, 2.35671 | node/1125739969 | 1 photo(s) in georges-cuvier/ but never put in a review batch |
 | Hommage à Cézanne | sculpture | Aristide Maillol | 48.86280, 2.33142 | node/11111297483 | 2 photo(s) in hommage-a-cezanne/ but never put in a review batch |
+| L'hiver | sculpture | Jean Raon | 48.86464, 2.32479 | node/4086247186 | 4 photo(s) in l-hiver-raon/ but never put in a review batch |
+| L'ombre | sculpture | Rodin | 48.85399, 2.31568 | way/278789664 | 3 photo(s) in l-ombre/ but never put in a review batch |
+| La Victoire du droit | sculpture | Antoine Bourdelle | 48.84316, 2.31807 | node/13108749160 | 1 photo(s) in la-victoire-du-droit/ but never put in a review batch |
 | Le Repos du Soir | sculpture |  | 48.82938, 2.27943 | node/11087149714 | 3 photo(s) in le-repos-du-soir/ but never put in a review batch |
 | Lion | sculpture | Giuseppe Franchi | 48.86618, 2.32333 | node/5342147477 | 1 photo(s) in lion-franchi/ but never put in a review batch |
+| Pelletier et Caventou | sculpture |  | 48.84405, 2.33918 | way/182697269 | 1 photo(s) in pelletier-et-caventou/ but never put in a review batch |
+| Pierre Puvis de Chavannes | sculpture |  | 48.85018, 2.34416 | node/9426205208 | 1 photo(s) in pierre-puvis-de-chavannes/ but never put in a review batch |
 | Vertumne | sculpture | François Barois | 48.86414, 2.32453 | node/4086247185 | 3 photo(s) in vertumne/ but never put in a review batch |
 | Vision du Poète | sculpture | Georges Bareau | 48.86173, 2.26805 | node/1752811315 | 4 photo(s) in vision-du-poete/ but never put in a review batch |
 | Vénus des Arts | sculpture | Arman | 48.85531, 2.33702 | node/4546850480 | 1 photo(s) in venus-des-arts/ but never put in a review batch |
@@ -472,6 +471,7 @@ Photographs were gathered but the work never went into an img2glb review batch.
 | Grand Commandement Blanc | bust |  | 48.86425, 2.32239 | node/5342242205 | 1 photo(s) in grand-commandement-blanc/ but never put in a review batch |
 | Gustave Flaubert | bust | Jean-Baptiste Clesinger | 48.84613, 2.33928 | way/62874967 | 1 photo(s) in gustave-flaubert/ but never put in a review batch |
 | Sergent Jules Bobillot | bust | Georges Saupique | 48.82771, 2.35254 | node/10919548030 | 3 photo(s) in sergent-jules-bobillot/ but never put in a review batch |
+| Édouard Pailleron | bust | Léopold Bernstamm | 48.87932, 2.31170 | node/4861495923 | 1 photo(s) in edouard-pailleron/ but never put in a review batch |
 | (unnamed) | sculpture |  | 48.86175, 2.26806 | node/4036295139 | 4 photo(s) in vision-du-poete/ but never put in a review batch |
 
 ### Paris: in a batch, never made (7)
