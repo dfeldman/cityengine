@@ -10,7 +10,7 @@ import { surfaceTag } from '../../../cartoon-material.ts'
 import { prism } from '../../../models.ts'
 import type { Fit } from '../../fit.ts'
 import { block, hex, placed, shade, type Rgb } from '../../kit.ts'
-import { faceBand } from '../../tower.ts'
+import { faceBand, tower, type Face, type TowerSpec } from '../../tower.ts'
 import { GRASS, PAGODES, PLAY, WOOD, type R } from './olympiades-plan.ts'
 
 type P = { x: number; z: number }
@@ -212,3 +212,15 @@ function blob(out: MeshBuilder, x: number, y: number, z: number, r: number, h: n
     prism(out, x, z, y + Math.sin(a0) * h, y + Math.sin(a1) * h, Math.cos(a0) * r, 7, c, surfaceTag('foliage'), Math.cos(a1) * r + 0.01)
   }
 }
+
+/**
+ * The Olympiades towers (moved here from towers.ts, 2026-12-04). Commons "Les tours de Paris 13.jpg" (besopha, 2009): warm pale grey
+ * precast skins with a fine punched grid of small dark windows, flat parapet tops; not dark-brown fins. Tune here.
+ */
+const OLY_WIN = '#3a3e42', OLY_PITCH = 1.9, OLY_SOLID = 0.5, OLY_FLOOR = 2.9, OLY_DEPTH = 0.25
+const olyFace = (wall: string): Face => ({ kind: 'punched', wall: hex(wall), glass: hex(OLY_WIN), pitch: OLY_PITCH, solid: OLY_SOLID, floor: OLY_FLOOR, depth: OLY_DEPTH, material: 'concrete' })
+const OLY: TowerSpec = { height: 104, roof: hex('#8a857a'), tiers: [{ to: 1, face: olyFace('#a59e90') }], crown: { kind: 'parapet', height: 1.2, colour: hex('#b2ab9d') }, penthouse: 2 }
+const olyRaised = (spec: TowerSpec) => (out: MeshBuilder, fit: Fit): void => tower(out, fit, spec)
+export const olympiadesTower = olyRaised(OLY)
+export const olympiadesPale = olyRaised({ ...OLY, tiers: [{ to: 1, face: olyFace('#b8b2a5') }] })
+export const olympiadesRust = olyRaised({ ...OLY, tiers: [{ to: 1, face: olyFace('#9c9080') }] })

@@ -15,6 +15,7 @@ import { hex, shade } from '../../kit.ts'
 import { prism } from '../../../models.ts'
 import { boxAlong } from '../../parts.ts'
 import { registerRing } from '../museums/enframe.ts'
+import { clippedHedgeRow } from '../../../garden.ts'
 import { CENT_FLIGHTS, PARTERRE_BASIN, PARTERRE_BEDS, PARTERRE_RING, type EN } from './orangerie-data.ts'
 
 const FOLIAGE = surfaceTag('foliage')
@@ -22,7 +23,7 @@ const hash = (a: number, b: number): number => { const v = Math.sin(a * 12.9898 
 const headingOf = (tx: number, tz: number): number => Math.atan2(-tz, tx)
 
 /** the box edging of the broderie: strip width and height, the shortest edge drawn, the smallest bed edged (m²) */
-export const BRODERIE = { w: 0.32, h: 0.3, minEdge: 0.3, minArea: 6, colour: '#33502b' }
+export const BRODERIE = { w: 0.34, h: 0.36, minEdge: 0.3, minArea: 6 }
 /**
  * the tubs: the caisse's side and height, its corner finials' height, the trunk's height above the tub and its radius, the crown's
  * radius and height, the spacing along a row, the rows' insets from the parterre's wall (the first two along the Orangerie's front,
@@ -34,7 +35,6 @@ export const TUBS = {
   wood: '#3f6b3a', finialCol: '#e8e0cc', trunkCol: '#5a4630', crown: ['#3f6f2e', '#4a7a30', '#366a38'],
 }
 
-type V3 = [number, number, number]
 
 const areaOf = (r: EN[]): number => r.reduce((s, a, i) => { const b = r[(i + 1) % r.length]; return s + a[0] * b[1] - b[0] * a[1] }, 0) / 2
 const inside = (p: EN, r: EN[]): boolean => {
@@ -67,22 +67,9 @@ function along(line: EN[], step: number, d: number, closed: boolean): { p: EN; t
   return res
 }
 
-/** a closed strip of dark box along a ring's edges: top and both sides */
+/** the box edging along a ring: garden.ts's clipped hedge, on the ground as it is (the parterre is sunk below the builder's base) */
 function edging(out: MeshBuilder, ring: EN[], F: ReturnType<typeof registerRing>, fit: Fit): void {
-  const col = hex(BRODERIE.colour), top = shade(col, 1.12), h = BRODERIE.h, hw = BRODERIE.w / 2
-  const uv: [number, number][] = [[0, 0], [1, 0], [1, 1], [0, 1]]
-  for (let i = 0; i < ring.length; i++) {
-    const a = F.xz(ring[i][0], ring[i][1]), b = F.xz(ring[(i + 1) % ring.length][0], ring[(i + 1) % ring.length][1])
-    const dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz)
-    if (l < BRODERIE.minEdge) continue
-    const nx = -dz / l * hw, nz = dx / l * hw
-    const y0 = Math.max(0, fit.groundAt?.((a.x + b.x) / 2, (a.z + b.z) / 2) ?? 0) - 0.02, y1 = y0 + h
-    const A: V3 = [a.x + nx, y0, a.z + nz], B: V3 = [b.x + nx, y0, b.z + nz], C: V3 = [b.x - nx, y0, b.z - nz], D: V3 = [a.x - nx, y0, a.z - nz]
-    const up = (v: V3): V3 => [v[0], y1, v[2]]
-    out.quad([up(D), up(C), up(B), up(A)].reverse() as V3[], [0, 1, 0], uv, top, FOLIAGE)
-    out.quad([A, B, up(B), up(A)], [nx, 0, nz], uv, col, FOLIAGE)
-    out.quad([C, D, up(D), up(C)], [-nx, 0, -nz], uv, col, FOLIAGE)
-  }
+  clippedHedgeRow(out, ring.map((p) => F.xz(p[0], p[1])), BRODERIE.h, BRODERIE.w, true, (x, z) => fit.groundAt?.(x, z) ?? 0, BRODERIE.minEdge)
 }
 
 /** one caisse de Versailles with its tree: the tub, its corner finials, a bare trunk and a round clipped crown */
@@ -141,7 +128,7 @@ export function versaillesOrangerieParterre(out: MeshBuilder, fit: Fit): void {
     if (rr || placed.some((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < T.side * 1.4)) continue
     placed.push(p)
     const q = F.xz(p[0], p[1]), t2 = F.xz(p[0] + t[0], p[1] + t[1])
-    tub(out, q.x, Math.max(0, fit.groundAt?.(q.x, q.z) ?? 0), q.z, headingOf(t2.x - q.x, t2.z - q.z), count++)
+    tub(out, q.x, fit.groundAt?.(q.x, q.z) ?? 0, q.z, headingOf(t2.x - q.x, t2.z - q.z), count++)
   }
 }
 

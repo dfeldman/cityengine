@@ -29,6 +29,7 @@ import { SF_VEHICLES } from './render/sf/trains.ts'
 import { bartEntrance } from './render/sf/furniture.ts'
 import { sfFireAlarmBox, nycFireAlarmBox, utilityPole, pathOfGold, bikeRack as sfBikeRack } from './render/us-furniture.ts'
 import { topiaryBall, topiaryBox, topiaryCone, topiaryStandard } from './render/topiary.ts'
+import { vaseShowcase } from './render/vases.ts'
 import { cobraHeadArm, sfConcreteLight, sfSteelLight, dragonLamp } from './render/sf/street-lights.ts'
 import { bench, bikeParking, velibStation, bikeDocks, guimardEntrance, parisEntrance, parisNewsstand } from './render/models.ts'
 import { parisStreetModel } from './render/paris/street.ts'
@@ -92,6 +93,8 @@ export async function modelShowcase(canvas: HTMLCanvasElement, name: string, siz
   const FURNITURE: Record<string, (o: MeshBuilder) => void> = {
     cobraOnPole: (o) => { utilityPole(o, 3); cobraHeadArm(o) }, sfConcreteLight, sfSteelLight, dragonLamp, pathOfGold,
     topiaryTrio: (o) => { const y: [number, number, number] = [0.05, 0.11, 0.055]; topiaryBall(o, -2.2, 0, 0, 0.75, y, { seed: 1 }); topiaryCone(o, 0, 0, 0, 3.2, 0.8, y, { seed: 2 }); topiaryBox(o, 2.2, 0, 0, 1.3, 1.3, 1.3, y, { seed: 3 }); topiaryStandard(o, 0, 0, 2.4, 1.2, 0.5, y, [0.17, 0.13, 0.1], { seed: 4 }) },
+    // Versailles garden vases (render/vases.ts): `?model=versaillesVases`
+    versaillesVases: vaseShowcase,
     bartEntrance, bench, sfFireAlarmBox, nycFireAlarmBox, guimardEntrance, parisEntrance,
     // Paris's pavement (render/paris/furniture.ts): `?model=parisBench`
     parisBench, parisLamp, parisLampConsole, parisWallLamp, champsElyseesMast, marechauxMast, wallaceFountain, parisNewsstand, horodateur, treePit: treePit(true),

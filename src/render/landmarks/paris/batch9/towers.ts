@@ -1,11 +1,11 @@
 /**
  * Batch 9's towers (2026-10-31, claude-sonnet-5-5). Each skin is read from a photograph where one was found, and says so; where none was, the skin is a plain concrete guess and the comment says that too.
- *   hyattEtoile: photo (Commons, Hyatt Regency Paris Étoile, Jan 2023): a round shaft of white-silver ribs and gold-tan glass, a lettered ring at the top, a mast.
+ *   (hyattEtoile moved to commercial1/hyattEtoile.ts)
  *   pullmanMontparnasse: photo (fr.wikipedia, Oct 2020): white vertical panels with narrow dark window strips, stepped skyline.
  *   superChapelle: photo (Commons, Porte de la Chapelle, 2022): pale grey-cream concrete, small regular windows.
  *   tourAlbert: photo (fr.wikipedia): white panels and glazed bands on a steel frame, an open dark storey a third of the way up.
  *   tourSequana: photo (Commons): an ellipse of blue-teal glass with a dark band at every floor.
- *   superMontparnasse, tourBagnolet, tourItalie37, tourVandrezanne: NO usable photo; a plain concrete grid, heights from OSM and APUR. Their look is unverified.
+ *   superMontparnasse, tourItalie37, tourVandrezanne: NO usable photo; a plain concrete grid, heights from OSM and APUR. Their look is unverified.
  */
 import type { MeshBuilder } from '../../../buildings.ts'
 import type { Fit } from '../../fit.ts'
@@ -17,13 +17,6 @@ const face = (kind: Face['kind'], wall: string, glass: string, pitch: number, so
 const cont = (f: Face): Face => ({ ...f, continuous: true })
 const make = (spec: TowerSpec) => (out: MeshBuilder, fit: Fit): void => tower(out, fit, spec)
 const plinth = (h: number, c: string) => ({ height: h, face: { kind: 'blank' as const, wall: hex(c), material: 'concrete' as const } })
-
-/** Hyatt Regency Paris Étoile, ex Concorde Lafayette (1974, Michel Proux, Pierre Dufau, Pierre Duterrier? unverified): the shaft to APUR's 119 m roof, the lettered ring and the mast up to 137 m. */
-export const hyattEtoile = make({
-  height: 119, roof: hex('#8a8985'), base: plinth(6, '#5d5c59'),
-  tiers: [{ to: 1, face: cont(face('fins', '#fbfaf6', '#d9a24e', 2.0, 0.36, 3.4, 0.25, 'stucco')) }],
-  crown: { kind: 'lantern', height: 3.6, inset: 0.4, face: { kind: 'blank', wall: hex('#cac7c0') }, cap: { kind: 'mast', height: 14, colour: hex('#9b9b9b'), width: 0.5 } },
-})
 
 /** Pullman Paris Montparnasse, ex Méridien (1974): white panels, dark strips, a stepped roof. */
 export const pullmanMontparnasse = make({
@@ -60,11 +53,19 @@ export const tourAlbert = make({
   crown: { kind: 'parapet', height: 1.6, colour: hex('#3c3f42'), material: 'metal' },
 })
 
-/** Les Mercuriales' tower, Bagnolet (1975; OSM 114 m, glass): Street View shows a slim tower of dark bronze-framed grey-blue curtain wall with a twin beside it. */
-export const tourBagnolet = make({
-  height: 114, roof: hex('#6f5f52'),
-  tiers: [{ to: 1, face: face('curtain', '#2a2018', '#4c5d69', 1.6, 0.5, 3.7, 0.3, 'metal') }],
-  crown: { kind: 'parapet', height: 1.4, colour: hex('#2e241c') }, penthouse: 1,
+/** Les Mercuriales, Tour Ponant and Tour Levant, Bagnolet (1975; OSM 122 m: glass shaft to 114 m, black crown above):
+ * Commons photos (Tours_Mercuriales_et_ancien_hôtel_de_ville_de_Bagnolet_(20251007)_1.jpg, Porte_de_bagnolet_skyline.jpg)
+ * show sheer slabs of dark blue reflective glass, fine vertical mullions, no floor bands, a plain opaque top band.
+ * One builder for both: the Ponant claims its baked shaft and crown parts; the Levant is missing from the bake, so its
+ * entry stands at a lat/lon. */
+const MERC = { glassTop: 114, crownTop: 122, mullion: 1.5, solid: 0.12, floor: 3.4, frame: '#1a2029', glass: '#14233a', crown: '#121417' }
+export const tourMercuriales = make({
+  height: MERC.crownTop, roof: hex('#5e5249'),
+  tiers: [
+    { to: MERC.glassTop, face: face('curtain', MERC.frame, MERC.glass, MERC.mullion, MERC.solid, MERC.floor, 0.15, 'metal') },
+    { to: MERC.crownTop, face: { kind: 'blank', wall: hex(MERC.crown), material: 'metal' } },
+  ],
+  crown: { kind: 'flat' },
 })
 
 /** the 37-level tower of 1977 off the Avenue de Choisy (APUR 97.9 m): no photo; the Italie 13 brutalist style: pale precast, strong floor slabs every 4th level, dark ribbons, plant boxes. */

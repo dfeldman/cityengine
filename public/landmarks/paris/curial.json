@@ -1,0 +1,202 @@
+[
+  {
+    "osm": [
+      "way/64037716"
+    ],
+    "name": "Cité Curial-Michelet, tour J",
+    "procedural": "curialTower",
+    "height": 62,
+    "note": "curial/towers.ts: cream panels, recessed storey strips, dark grey bands; 19 storeys (OSM levels), height from levels",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/64038010"
+    ],
+    "name": "Cité Curial-Michelet tower",
+    "procedural": "curialTower",
+    "height": 62,
+    "note": "curial/towers.ts: cream panels, recessed storey strips, dark grey bands; 19 storeys (OSM levels), height from levels",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/64038102"
+    ],
+    "name": "Cité Curial-Michelet, tour B",
+    "procedural": "curialTower",
+    "height": 62,
+    "note": "curial/towers.ts: cream panels, recessed storey strips, dark grey bands; 19 storeys (OSM levels), height from levels",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/64038232"
+    ],
+    "name": "Cité Curial-Michelet, tour L",
+    "procedural": "curialTower",
+    "height": 62,
+    "note": "curial/towers.ts: cream panels, recessed storey strips, dark grey bands; 19 storeys (OSM levels), height from levels",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/64038269"
+    ],
+    "name": "Cité Curial-Michelet, tour C",
+    "procedural": "curialTower",
+    "height": 65,
+    "note": "curial/towers.ts: cream panels, recessed storey strips, dark grey bands; 19 storeys (OSM levels), height from levels",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/64038479"
+    ],
+    "name": "Cité Curial-Michelet, tour F",
+    "procedural": "curialTower",
+    "height": 62,
+    "note": "curial/towers.ts: cream panels, recessed storey strips, dark grey bands; 19 storeys (OSM levels), height from levels",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/64038705"
+    ],
+    "name": "Cité Curial-Michelet, tour D",
+    "procedural": "curialTower",
+    "height": 62,
+    "note": "curial/towers.ts: cream panels, recessed storey strips, dark grey bands; 19 storeys (OSM levels), height from levels",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/64038957"
+    ],
+    "name": "Cité Curial-Michelet, tour M",
+    "procedural": "curialTower",
+    "height": 62,
+    "note": "curial/towers.ts: cream panels, recessed storey strips, dark grey bands; 19 storeys (OSM levels), height from levels",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/64039189"
+    ],
+    "name": "Cité Curial-Michelet, tour P",
+    "procedural": "curialTower",
+    "height": 62,
+    "note": "curial/towers.ts: cream panels, recessed storey strips, dark grey bands; 19 storeys (OSM levels), height from levels",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/64039385"
+    ],
+    "name": "Cité Curial-Michelet, tour N",
+    "procedural": "curialTower",
+    "height": 62,
+    "note": "curial/towers.ts: cream panels, recessed storey strips, dark grey bands; 19 storeys (OSM levels), height from levels",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/64039536"
+    ],
+    "name": "Cité Curial-Michelet tower",
+    "procedural": "curialTower",
+    "height": 62,
+    "note": "curial/towers.ts: cream panels, recessed storey strips, dark grey bands; 19 storeys (OSM levels), height from levels",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/64039657"
+    ],
+    "name": "Cité Curial-Michelet, tour H",
+    "procedural": "curialTower",
+    "height": 62,
+    "note": "curial/towers.ts: cream panels, recessed storey strips, dark grey bands; 19 storeys (OSM levels), height from levels",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/64039711"
+    ],
+    "name": "Cité Curial-Michelet, tour K",
+    "procedural": "curialTower",
+    "height": 62,
+    "note": "curial/towers.ts: cream panels, recessed storey strips, dark grey bands; 19 storeys (OSM levels), height from levels",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/64039742"
+    ],
+    "name": "Cité Curial-Michelet tower",
+    "procedural": "curialTower",
+    "height": 62,
+    "note": "curial/towers.ts: cream panels, recessed storey strips, dark grey bands; 19 storeys (OSM levels), height from levels",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/64040001"
+    ],
+    "name": "Cité Curial-Michelet, tour I",
+    "procedural": "curialTower",
+    "height": 62,
+    "note": "curial/towers.ts: cream panels, recessed storey strips, dark grey bands; 19 storeys (OSM levels), height from levels",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/64040079"
+    ],
+    "name": "Cité Curial-Michelet tower",
+    "procedural": "curialTower",
+    "height": 62,
+    "note": "curial/towers.ts: cream panels, recessed storey strips, dark grey bands; 19 storeys (OSM levels), height from levels",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/64040118"
+    ],
+    "name": "Cité Curial-Michelet, tour G",
+    "procedural": "curialTower",
+    "height": 62,
+    "note": "curial/towers.ts: cream panels, recessed storey strips, dark grey bands; 19 storeys (OSM levels), height from levels",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/64040392"
+    ],
+    "name": "Cité Curial-Michelet, tour O",
+    "procedural": "curialTower",
+    "height": 62,
+    "note": "curial/towers.ts: cream panels, recessed storey strips, dark grey bands; 19 storeys (OSM levels), height from levels",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/64040462"
+    ],
+    "name": "Cité Curial-Michelet, tour A",
+    "procedural": "curialTower",
+    "height": 62,
+    "note": "curial/towers.ts: cream panels, recessed storey strips, dark grey bands; 19 storeys (OSM levels), height from levels",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/64040880"
+    ],
+    "name": "Cité Curial-Michelet, tour E",
+    "procedural": "curialTower",
+    "height": 62,
+    "note": "curial/towers.ts: cream panels, recessed storey strips, dark grey bands; 19 storeys (OSM levels), height from levels",
+    "madeBy": "claude-opus-5-5"
+  }
+]

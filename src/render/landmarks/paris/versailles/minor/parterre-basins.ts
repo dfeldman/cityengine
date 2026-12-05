@@ -16,32 +16,45 @@ import { surfaceTag } from '../../../../cartoon-material.ts'
 import type { Fit } from '../../../fit.ts'
 import { hex, lathe, shade } from '../../../kit.ts'
 import { boxAlong } from '../../../parts.ts'
+import { capPolygonWithHoles } from '../../../../buildings.ts'
 
 type P2 = { x: number; z: number }
 type Pt = [number, number, string]
 
 const CFG = {
   /** the coping: width outside the water's edge, height over the ground, the raised inner lip's width and extra height, how far its face drops below the ground */
-  coping: { w: 2.3, h: 0.28, lip: 0.3, lipH: 0.1, drop: 0.35 },
+  coping: { w: 2.3, h: 0.5, lip: 0.3, lipH: 0.1, drop: 0.35 },
   /** a plain curb (Couronnes) in place of the coping */
   curb: { w: 0.7, h: 0.35, lip: 0.2, lipH: 0.06, drop: 0.35 },
-  /** pedestals (half-length along the edge, half-depth, height, cap and plinth overhang) by kind of work */
-  river: { hl: 1.45, hd: 0.7, h: 0.75 },
-  group: { hl: 0.8, hd: 0.8, h: 0.8 },
-  beast: { hl: 1.1, hd: 0.75, h: 0.95 },
+  /** pedestals (half-length along the edge, half-depth, height, cap and plinth overhang) by kind of work. The coping was 0.28 high and the
+   *  pedestals 0.22 taller before the sand (2026-12-05): the attached statues' heights (paris-statues.json) count on coping + pedestal */
+  river: { hl: 1.45, hd: 0.7, h: 0.53 },
+  group: { hl: 0.8, hd: 0.8, h: 0.58 },
+  beast: { hl: 1.1, hd: 0.75, h: 0.73 },
   cap: 0.12, plinth: 0.1,
   /** gap between the water's lip and a pedestal's plinth */
   clear: 0.3,
   /** the Couronnes: groups per basin, ring radius as a share of the basin's, plinth radius and height over the ground, the stand-in's height */
-  crowns: { n: 3, at: 0.5, r: 1.0, h: 0.1, up: 1.3 },
+  crowns: { n: 3, at: 0.5, r: 1.3, h: 0.1, up: 1.3, model: true },
   /** show the plain bronze stand-ins (off when the Modly models are attached) */
   standin: true,
   /** works whose model is attached to its pedestal (public/landmarks/paris-statues.json, `attach.to` this entry): no stand-in there */
-  modelled: new Set(['La Dordogne', 'Nymphe et Amour tenant une guirlande de fleurs', 'Nymphe et enfant à la conque', 'Nymphe et Zéphyr',
-    'Limier terrassant un cerf', 'Tigre terrassant un ours']),
+  modelled: new Set(['La Dordogne', 'La Seine', 'La Marne', 'La Loire', 'Le Loiret', 'La Garonne', 'Le Rhône', 'La Saône', 'Nymphe et Amour tenant une guirlande de fleurs', 'Nymphe et enfant à la conque', 'Nymphe et Zéphyr',
+    'Limier terrassant un cerf', 'Tigre terrassant un ours', 'Lion terrassant un sanglier', 'Lion terrassant un loup',
+    // guided Modly groups (parterre-<id> entries, 2026-12-04)
+    'Un Amour, deux enfants et un cygne', 'Un Amour tenant un oiseau et deux enfants, dont un assis', 'Nymphe et enfant tenant des oiseaux',
+    'Nymphe et enfant au trident', 'Nymphe et jeune triton', 'Un Amour tenant un oiseau et deux enfants', 'Deux Amours et une fillette tenant un miroir',
+    'Nymphe et Amour', 'Nymphe et Amour tenant un carquois', 'Un Amour tenant un flambeau et deux enfants',
+    'Deux Amours et un enfant soufflant dans une conque', 'Deux Amours, un enfant et deux dauphins']),
   /** …and of those, the ones whose model brings its own pedestal: none drawn here (the model stands on the coping) */
   ownPedestal: new Set(['Nymphe et Amour tenant une guirlande de fleurs']),
   stone: '#d9d5c9', stoneDark: '#bdb8aa', bronze: '#46503f',
+  /**
+   * the Parterre d'Eau's raked sand (owner, 2026-12-04: "i'd prefer that the sand be flat and not have terrain popping in" — OSM maps
+   * only its paths, so the grass showed through between them in blotches): one flat terrace round both basins, drawn by the Midi's
+   * entry, on the ground regions.json's terrainTweaks 'Parterre d'Eau' levels flat at runtime. Margin out from the basins' hull, lift over the grade, tint.
+   */
+  sand: { margin: 12, lift: 0.42, skirt: 0.4, colour: '#a38f66' },
   y: 0,
 }
 
@@ -134,6 +147,35 @@ function parterreBasin(out: MeshBuilder, fit: Fit, own: [number, number][], bb: 
   for (const p of pedestalsOf(own, bb, pts, beasts, c)) if (!CFG.ownPedestal.has(p.name)) pedestal(out, p.x, p.z, p.hd, y + c.h, p.kind, CFG.standin && !CFG.modelled.has(p.name))
 }
 
+const NORD_IN_MIDI = (): [number, number][] => NORD_RING.map(([x, z]) => [x + NORD_BB[0] - MIDI_BB[0], z + NORD_BB[1] - MIDI_BB[1]])
+/** the terrace's outline before the hull: every water-edge point of both basins, ringed at the margin (Midi's frame) */
+function sandPoints(a: [number, number][], b: [number, number][]): P2[] {
+  const m = CFG.sand.margin, pts: P2[] = []
+  for (const [x, z] of [...a, ...b]) for (let k = 0; k < 16; k++) pts.push({ x: x + Math.cos((k / 16) * Math.PI * 2) * m, z: z + Math.sin((k / 16) * Math.PI * 2) * m })
+  return pts
+}
+/** the flat sand round the two basins: the hull of both, grown by CFG.sand.margin, the water cut out (the coping covers the seam) */
+function sandTerrace(out: MeshBuilder, fit: Fit, a: [number, number][], b: [number, number][]): void {
+  const S = CFG.sand, pts: P2[] = sandPoints(a, b)
+  // (the convex hull, monotone chain)
+  pts.sort((p, q) => p.x - q.x || p.z - q.z)
+  const side = (o: P2, p: P2, q: P2): number => (p.x - o.x) * (q.z - o.z) - (p.z - o.z) * (q.x - o.x)
+  const lo: P2[] = [], hi: P2[] = []
+  for (const p of pts) { while (lo.length > 1 && side(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p) }
+  for (const p of [...pts].reverse()) { while (hi.length > 1 && side(hi[hi.length - 2], hi[hi.length - 1], p) <= 0) hi.pop(); hi.push(p) }
+  const hull = [...lo.slice(0, -1), ...hi.slice(0, -1)]
+  // (at the basin's grade, the levelled terrace's height, lifted clear of the ground layers' depth offset, which seen from above is decimetres, and under the coping's top)
+  const y = (fit.grade ?? 0) + CFG.y
+  const c = hex(S.colour)
+  capPolygonWithHoles(out, [hull, edgeRing(a), edgeRing(b)], y + S.lift, c, surfaceTag('concrete'), 4, 12)
+  // (its edge: a face down into the ground all round, so the lift reads as the terrace's rim, not a slab in the air)
+  for (let i = 0; i < hull.length; i++) {
+    const p = hull[i], q = hull[(i + 1) % hull.length], l = Math.hypot(q.x - p.x, q.z - p.z) || 1
+    const v = (r: P2, h: number): [number, number, number] => [r.x, h, r.z]
+    out.quad([v(p, y - S.skirt), v(q, y - S.skirt), v(q, y + S.lift), v(p, y + S.lift)], [(q.z - p.z) / l, 0, -(q.x - p.x) / l], [[0, 0], [1, 0], [1, 1], [0, 1]], shade(c, 0.85), surfaceTag('concrete'))
+  }
+}
+
 /** where each pedestal stands in the entry's frame: its centre, heading, kind, top over the grade, and the compass bearing out from the water */
 function pedestalsOf(own: [number, number][], bb: [number, number], pts: Pt[], beasts: boolean, c = CFG.coping): { name: string; x: number; z: number; hd: number; kind: Kind; top: number; bearing: number }[] {
   const ring = edgeRing(own)
@@ -162,9 +204,13 @@ const POINT_DU_JOUR: Pt[] = [[-635.1, 23.8, 'Tigre terrassant un ours'], [-633.0
 const SOIR: Pt[] = [[-580.5, 160.8, 'Lion terrassant un sanglier'], [-578.3, 166.4, 'Lion terrassant un loup']]
 
 /** Parterre d'Eau, south basin (Bassin du Midi) */
-export function versaillesParterreMidi(out: MeshBuilder, fit: Fit): void { parterreBasin(out, fit, MIDI_RING, [-577.9, 50.2], MIDI, false) }
+export function versaillesParterreMidi(out: MeshBuilder, fit: Fit): void {
+  parterreBasin(out, fit, MIDI_RING, MIDI_BB, MIDI, false)
+  sandTerrace(out, fit, MIDI_RING, NORD_IN_MIDI())
+}
+const MIDI_BB: [number, number] = [-577.9, 50.2], NORD_BB: [number, number] = [-554.2, 107.5]
 /** Parterre d'Eau, north basin (Bassin du Nord) */
-export function versaillesParterreNord(out: MeshBuilder, fit: Fit): void { parterreBasin(out, fit, NORD_RING, [-554.2, 107.5], NORD, false) }
+export function versaillesParterreNord(out: MeshBuilder, fit: Fit): void { parterreBasin(out, fit, NORD_RING, NORD_BB, NORD, false) }
 /** Fontaine du Point du Jour: coping and the tiger and hound groups */
 export function versaillesPointDuJour(out: MeshBuilder, fit: Fit): void { parterreBasin(out, fit, PDJ_RING, [-639.2, 29.7], POINT_DU_JOUR, true) }
 /** Fontaine du Soir: coping and the two lion groups */
@@ -180,7 +226,7 @@ function crowns(out: MeshBuilder, fit: Fit, own: [number, number][]): void {
   for (let i = 0; i < K.n; i++) {
     const a = (i / K.n) * Math.PI * 2 + 0.5, x = cx + Math.sin(a) * R * K.at, z = cz + Math.cos(a) * R * K.at
     lathe(out, x, z, [[0, y - 0.6], [K.r, y - 0.6], [K.r, y + K.h], [K.r * 0.8, y + K.h + 0.05], [0, y + K.h + 0.05]], 10, shade(STONE, 0.9))
-    if (CFG.standin) lathe(out, x, z, [[0, y + K.h], [0.55, y + K.h], [0.4, y + K.h + K.up * 0.4], [0.28, y + K.h + K.up * 0.8], [0.18, y + K.h + K.up], [0, y + K.h + K.up + 0.05]], 8, B)
+    if (CFG.standin && !K.model) lathe(out, x, z, [[0, y + K.h], [0.55, y + K.h], [0.4, y + K.h + K.up * 0.4], [0.28, y + K.h + K.up * 0.8], [0.18, y + K.h + K.up], [0, y + K.h + K.up + 0.05]], 8, B)
   }
 }
 

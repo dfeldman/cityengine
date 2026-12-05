@@ -1,0 +1,25 @@
+import { createRequire } from 'node:module'
+const { chromium } = createRequire(import.meta.url)('playwright')
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=metal', '--ignore-gpu-blocklist'] })
+const p = await b.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 })
+await p.goto('http://localhost:5200/?city=paris-centre&at=48.8606,2.3376')
+await p.waitForFunction('window.gameReady === true', null, { timeout: 240000 })
+await p.waitForTimeout(Number(process.argv[2] || 90000))
+const r = await p.evaluate(`new Promise((done) => {
+  const s = window.__scene, e = s.getEngine(), now = () => performance.now()
+  const acc = {}; let t = 0, f = 0, last = 0
+  const mark = (k) => { const n = now(); acc[k] = (acc[k] || 0) + n - t; t = n }
+  const on = (obs, k) => obs.add(() => mark(k))
+  s.onBeforeAnimationsObservable.add(() => { const n = now(); if (last) acc['between frames (game logic, rAF wait)'] = (acc['between frames (game logic, rAF wait)'] || 0) + n - last; t = n })
+  on(s.onBeforeRenderObservable, 'animations + before-render hooks')
+  on(s.onBeforeActiveMeshesEvaluationObservable, 'pre-eval')
+  on(s.onAfterActiveMeshesEvaluationObservable, 'evaluate active meshes')
+  on(s.onBeforeRenderTargetsRenderObservable, 'pre-RT')
+  on(s.onAfterRenderTargetsRenderObservable, 'render targets (gBuffer, shadow map)')
+  on(s.onBeforeDrawPhaseObservable, 'pre-draw')
+  on(s.onAfterDrawPhaseObservable, 'main draw')
+  s.onAfterRenderObservable.add(() => { mark('post-processes etc'); last = now(); f++ })
+  setTimeout(() => done(JSON.stringify(Object.fromEntries(Object.entries(acc).map(([k, v]) => [k, +(v / f).toFixed(1)])).concat ? 0 : Object.fromEntries(Object.entries(acc).map(([k, v]) => [k, +(v / f).toFixed(1)])))), 8000)
+})`)
+console.log(r)
+await b.close()

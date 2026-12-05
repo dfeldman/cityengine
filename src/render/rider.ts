@@ -221,7 +221,9 @@ export class Rider {
   /** how much of the forearm's new slope the wrist follows, 0–1 */
   static FPV_WRIST_FOLLOW = 0.25
   /** which way the elbows bend: out (this much) and down */
-  static FPV_ELBOW_OUT = 0.7
+  static FPV_ELBOW_OUT = 2
+  /** the arm's reach shoulder to wrist as a share of its length, 0–1: the shoulder backs off to make it so */
+  static FPV_REACH = 0.94
   /** in first person the body is drawn only forward of this, m (body frame): the arms, not the skin the moved
    *  shoulders stretch back to the chest */
   static FPV_CLIP_Z = 0.35
@@ -266,6 +268,7 @@ export class Rider {
       }
     }
     const bw = this.body.getWorldMatrix()
+    const f = Vector3.TransformNormal(Vector3.Forward(), bw).normalize()
     const toW = (x: number, y: number, z: number) => Vector3.TransformNormal(new Vector3(x, y, z), bw)
     for (const side of ['L', 'R']) {
       const sh = a.nodes.get(`shoulder.${side}`)
@@ -297,10 +300,23 @@ export class Rider {
         Matrix.Invert(chest.getWorldMatrix())))
       refreshDown(hd)
       // two-bone IK from there to the grip, the elbow bending out and down
-      const S = ua.getAbsolutePosition().clone()
+      let S = ua.getAbsolutePosition().clone()
+      const la = Vector3.Distance(S, fa.getAbsolutePosition())
+      const lb = Vector3.Distance(fa.getAbsolutePosition(), hd.getAbsolutePosition())
+      // the shoulder backed off (along the body's back) until the arm reaches FPV_REACH of its length: too near the
+      // grip and the elbow folds into a dog's hind leg, the forearm foreshortened to a stub
+      {
+        const v = G.subtract(gripOff).subtract(S)
+        const L = Rider.FPV_REACH * (la + lb)
+        const vf = Vector3.Dot(v, f)
+        const t = -vf + Math.sqrt(Math.max(0, vf * vf - v.lengthSquared() + L * L))
+        if (t > 0) {
+          sh.position.addInPlace(Vector3.TransformNormal(f.scale(-t), Matrix.Invert(chest.getWorldMatrix())))
+          refreshDown(hd)
+          S = ua.getAbsolutePosition().clone()
+        }
+      }
       const E0 = fa.getAbsolutePosition().clone()
-      const la = Vector3.Distance(S, E0)
-      const lb = Vector3.Distance(E0, hd.getAbsolutePosition())
       // the hand turned part of the way the forearm turns (all of it and the fingers point off the bar; none and the
       // wrist bends double under the cuff), the forearm's new line taken as the shoulder's to the grip
       const turn = new Quaternion()

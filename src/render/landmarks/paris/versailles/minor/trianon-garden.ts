@@ -56,6 +56,8 @@ export const versaillesRimLaocoon = rim('laocoon')
 /* ------------------------------------------------------------------------------------------------------ fountains */
 
 const LEAD = '#4d4f46', BRONZE = '#4a3f2e'
+/** which figures still stand as procedural stand-ins; false where the Modly model (public/landmarks/paris-statues.json, ids trianon-*) replaces them */
+const STANDIN = { children: false, amour: true, buffet: false, pavilionRoof: false }
 
 /** A small figure stand-in: a tapering body with a head, `h` tall, at (x, z) from y0. */
 function figure(out: MeshBuilder, x: number, z: number, y0: number, h: number, c: string): void {
@@ -64,14 +66,14 @@ function figure(out: MeshBuilder, x: number, z: number, y0: number, h: number, c
   dome(out, x, z, y0 + h * 0.76, h * 0.11, h * 0.2, col, 8)
 }
 
-const CHILDREN = { drum: 0.85, rock: 0.55, kids: 3, kidH: 0.75 }
+const CHILDREN = { drum: 0.85, rock: 0.8, kids: 3, kidH: 0.75 }
 /** Three lead children playing on a rock: a drum under the water, a low rock and three small stand-ins. */
 function children(out: MeshBuilder, fit: Fit, key: 'oiseaux' | 'poissons'): void {
   const C = CHILDREN, g = (fit.groundAt?.(0, 0) ?? fit.grade ?? 0)
   coping(out, fit, TRIANON_RINGS[key])
   prism(out, 0, 0, g - 0.45, g + 0.02, C.drum, 12, hex('#8d887a'))
   prism(out, 0, 0, g, g + 0.3, C.rock, 9, hex(LEAD), 0, C.rock * 0.8)
-  for (let i = 0; i < C.kids; i++) {
+  if (STANDIN.children) for (let i = 0; i < C.kids; i++) {
     const a = (i / C.kids) * Math.PI * 2 + 0.5
     figure(out, Math.cos(a) * 0.3, Math.sin(a) * 0.3, g + 0.28, C.kidH, LEAD)
   }
@@ -80,10 +82,13 @@ export const versaillesFontaineEnfantsOiseaux = (out: MeshBuilder, fit: Fit): vo
 export const versaillesFontaineEnfantsPoissons = (out: MeshBuilder, fit: Fit): void => children(out, fit, 'poissons')
 
 const AMOUR = { coping: 0.3, dolphinLen: 1.7, rise: 0.9, cupidH: 0.65 }
-/** Marsy's Love astride a dolphin: a drum, a curved bronze dolphin leaping and a small cupid on its back. */
+/** Marsy's Love astride a dolphin (1670–71). The real fountain (OSM node/11026542613's linked photo, 2026-12-05) is a lead piece of
+ *  three scalloped shell basins, pink inside, rising from the pool, Love with his bow seated on a dolphin on the top one; the stand-in
+ *  (a drum, a leaping dolphin and a small figure) is drawn only while STANDIN.amour is true. */
 export function versaillesFontaineAmour(out: MeshBuilder, fit: Fit): void {
   const A = AMOUR, g = fit.groundAt?.(0, 0) ?? fit.grade ?? 0
   coping(out, fit, TRIANON_RINGS.amour, { w: A.coping })
+  if (!STANDIN.amour) return   // the Modly piece is the whole fountain: scalloped shell basins in three tiers with Love on his dolphin on top
   prism(out, 0, 0, g - 0.4, g + 0.02, 0.55, 10, hex('#8d887a'))
   const path: V3[] = []
   for (let i = 0; i <= 10; i++) {
@@ -159,8 +164,10 @@ export function versaillesPavillonFrancais(out: MeshBuilder, fit: Fit): void {
     const k = 1 - 0.55 / r, x = p.x * k, z = p.z * k
     if (outer++ % 2 === 0) {
       block(out, x - 0.4, x + 0.4, z - 0.4, z + 0.4, top, top + P.statue.plinth, shade(stone, 1.05))
-      figure(out, x, z, top + P.statue.plinth, P.statue.h, P.stone)
-      figure(out, x + 0.45, z + 0.2, top + P.statue.plinth, P.statue.h * 0.8, P.stone)
+      if (STANDIN.pavilionRoof) {
+        figure(out, x, z, top + P.statue.plinth, P.statue.h, P.stone)
+        figure(out, x + 0.45, z + 0.2, top + P.statue.plinth, P.statue.h * 0.8, P.stone)
+      }
     } else {
       prism(out, x, z, top, top + 0.25, 0.3, 6, hex(P.stone))
       prism(out, x, z, top + 0.25, top + P.urn.h, P.urn.r, 8, hex(P.urnCol), 0, P.urn.r * 0.5)
@@ -279,8 +286,10 @@ export function versaillesBuffetEau(out: MeshBuilder, fit: Fit): void {
   block(out, cx - B.topHw, cx + B.topHw, mz + 0.8, B.zb - 0.3, ty, ty + B.top, red)
   roof(out, cx - B.topHw - 0.2, cx + B.topHw + 0.2, mz + 0.7, B.zb - 0.2, ty + B.top, 0.6, 1.1, 0.25, hex(B.white))
   const gold = B.gold
-  figure(out, cx - 0.8, mz + 1.2, ty + B.top + 0.35, 1.5, gold)
-  figure(out, cx + 0.8, mz + 1.2, ty + B.top + 0.35, 1.5, gold)
+  if (STANDIN.buffet) {
+    figure(out, cx - 0.8, mz + 1.2, ty + B.top + 0.35, 1.5, gold)
+    figure(out, cx + 0.8, mz + 1.2, ty + B.top + 0.35, 1.5, gold)
+  }
   for (const s of [-1, 1]) {
     block(out, cx + s * (B.topHw + 1.1) - 0.55, cx + s * (B.topHw + 1.1) + 0.55, mz + 0.3, mz + 1.0, ty, ty + 0.5, hex(B.gold))
     block(out, cx + s * (B.x1 - B.x0 - 1.2) / 2 - 0.5, cx + s * (B.x1 - B.x0 - 1.2) / 2 + 0.5, mz + 0.3, mz + 1.2, ty - 0.1, ty + 0.65, hex(B.gold))

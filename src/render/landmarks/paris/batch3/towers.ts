@@ -22,9 +22,12 @@ const hash = (a: number, b: number): number => { const v = Math.sin(a * 12.9898 
  * are bundles of pipes, each stopping at its own height: an organ, and from the Bassin de la Villette the one skyline of its kind in Paris. Heights from pss-archi's list; the pipes from memory of photographs, as the sources I could read don't describe them; OSM's zigzag outline is the bundle's plan. Pipes the width of a room or two run round
  * every wall, standing out by a metre or two, and stop `steps` floors or fewer under the top; the corners stop soonest, so the crown stairs in. The core is a dark rough stump behind them.
  */
-function organ(out: MeshBuilder, fit: Fit, o: { steps: number; floor?: number; low?: boolean }): void {
+// tunables (Commons photo 27199297528, 2026-12-04): the towers are pale cream tile, the pipes ~2 rooms wide, windows in vertical strips
+export const ORGUES_TOWER_COLOUR = '#e6e0d2', ORGUES_BLOC_COLOUR = '#d6cfbf', ORGUES_PIPE_W = 3.6
+export const ORGUES_BEIGE = '#cdb898', ORGUES_BEIGE_SHARE = 0.25
+export function organ(out: MeshBuilder, fit: Fit, o: { steps: number; floor?: number; low?: boolean; colour?: string }): void {
   const ring = towerRing(fit), H = fit.height, floor = o.floor ?? 3.05
-  const C = hex('#64605a'), GLASS: Rgb = hex('#232a30'), DK = shade(C, 0.72)
+  const C = hex(o.colour ?? ORGUES_BLOC_COLOUR), GLASS: Rgb = hex('#232a30'), DK = shade(C, 0.72)
   const core = insetRing(ring, 1.2)
   const coreTop = H - (o.low ? 1.5 : 3) * floor
   faceBand(out, core, 0, coreTop, { kind: 'blank', wall: DK, material: 'concrete' })
@@ -35,7 +38,7 @@ function organ(out: MeshBuilder, fit: Fit, o: { steps: number; floor?: number; l
   for (let i = 0; i < ring.length; i++) {
     const e = edgeAt(ring, i)
     if (e.L < 1.2) continue
-    const n = Math.max(1, Math.round(e.L / 3.6))
+    const n = Math.max(1, Math.round(e.L / ORGUES_PIPE_W))
     const w = e.L / n
     for (let k = 0; k < n; k++) {
       const u = (k + 0.5) * w
@@ -46,8 +49,9 @@ function organ(out: MeshBuilder, fit: Fit, o: { steps: number; floor?: number; l
       const top = H - drop * floor
       const d = 0.8 + hash(z, x) * 1.3
       const tone = 0.9 + hash(x + 3, z) * 0.2
+      const beige = hash(x + 7, z + 5) < ORGUES_BEIGE_SHARE
       const hx = w / 2 - 0.12, hy = top / 2, hz = (d + 1.2) / 2
-      boxAlong(out, x + e.nx * (d - 1.2) / 2, hy, z + e.nz * (d - 1.2) / 2, hx, hy, hz, e.heading, shade(C, tone))
+      boxAlong(out, x + e.nx * (d - 1.2) / 2, hy, z + e.nz * (d - 1.2) / 2, hx, hy, hz, e.heading, shade(beige ? hex(ORGUES_BEIGE) : C, tone))
       // a window to a floor on the pipe's face, and a slit on its side every other: what makes a pipe a pipe at riding distance
       const P = (t: number, y: number, dd: number): [number, number, number] => [x + e.tx * t + e.nx * dd, y, z + e.tz * t + e.nz * dd]
       const nn: [number, number, number] = [e.nx, 0, e.nz]
@@ -147,20 +151,23 @@ const raised = (spec: TowerSpec) => (out: MeshBuilder, fit: Fit): void => tower(
  * THE FRONT DE SEINE (Pottier, Proux, Marty and Lopez, 1967–90; "Beaugrenelle"): twenty towers of about 98 m on a 2-level slab, the one piece of the Plan d'urbanisme of the 1960s that went up. From the Pont de Grenelle or the Eiffel Tower, a palisade of flat tops, each its own
  * skin: pale ribbed concrete and bronze glass; dark curtain; white balconies. Tones are from the aerial's roofs and memory of photographs; which tower has which skin is the part most worth a street-view check. Tour Cristal's mirror is the exception: lit up pale, with its frame, so it doesn't read as a dark box.
  */
+/* Tones from Commons photos (2026-12-04, P1040960 and Beaugrenelle @ Paris 25530225466): pale grey concrete grids with mid
+ * blue-grey glass, a few blue curtain-wall towers, one brick-red; nothing near black. Tune here. */
+const FDS_WALL = '#c4c0b6', FDS_GLASS = '#7a868e', FDS_PALE = '#d6d3cb', FDS_BLUE = '#7d93a3', FDS_RED = '#8e4636'
 const FDS: TowerSpec = {
-  height: 98, roof: hex('#8d8878'),
-  base: { height: 7, face: { kind: 'curtain', wall: hex('#57585a'), glass: hex('#3a4347'), pitch: 2.4, floor: 3.5 } },
-  tiers: [{ to: 1, face: band('#928a78', '#322f2c', 0.46) }],
-  crown: { kind: 'parapet', height: 1.1, colour: hex('#b9b09c') },
+  height: 98, roof: hex('#9a978e'),
+  base: { height: 7, face: { kind: 'curtain', wall: hex('#6b6c6c'), glass: hex('#46525a'), pitch: 2.4, floor: 3.5 } },
+  tiers: [{ to: 1, face: band(FDS_WALL, FDS_GLASS, 0.62) }],
+  crown: { kind: 'parapet', height: 1.1, colour: hex('#cfcbc0') },
   penthouse: 2,
 }
-export const fdsRibbed = raised({ ...FDS, tiers: [{ to: 1, face: fins('#8d8571', '#2c2a28', 2.5, 0.44, 0.5) }] })
+export const fdsRibbed = raised({ ...FDS, tiers: [{ to: 1, face: fins(FDS_WALL, FDS_GLASS, 2.5, 0.6, 0.5) }] })
 export const fdsBanded = raised(FDS)
-export const fdsBalcon = raised({ ...FDS, tiers: [{ to: 1, face: band('#a6a294', '#3a4142', 0.36) }], crown: { kind: 'parapet', height: 1.4, colour: hex('#c4bfb0') } })
-export const fdsBronze = raised({ ...FDS, tiers: [{ to: 1, face: { kind: 'curtain', wall: hex('#6f6555'), glass: hex('#47403a'), pitch: 2.1, floor: 3.05 } }], roof: hex('#6a6456') })
-export const fdsCristal = raised({ ...FDS, roof: hex('#7c8a91'), tiers: [{ to: 1, face: { kind: 'curtain', wall: hex('#cbd2d3'), glass: hex('#6f94a4'), pitch: 2.4, floor: 3.4 } }], crown: { kind: 'parapet', height: 2, colour: hex('#b3bec2') } })
+export const fdsBalcon = raised({ ...FDS, tiers: [{ to: 1, face: band(FDS_PALE, '#7d878e', 0.55) }], crown: { kind: 'parapet', height: 1.4, colour: hex('#dedbd3') } })
+export const fdsBronze = raised({ ...FDS, tiers: [{ to: 1, face: band(FDS_RED, '#3e3a38', 0.55) }], roof: hex('#6e5148') })
+export const fdsCristal = raised({ ...FDS, roof: hex('#7c8a91'), tiers: [{ to: 1, face: { kind: 'curtain', wall: hex('#b9c4ca'), glass: hex(FDS_BLUE), pitch: 2.4, floor: 3.4 } }], crown: { kind: 'parapet', height: 2, colour: hex('#b3bec2') } })
 /** the Tour Mirabeau's offices, a fat stepped block (way/53447028, 50 m on a square of 73 m) and Le Village beside: a brown curtain over its ring */
-export const fdsMirabeau = raised({ ...FDS, height: 50, roof: hex('#6d675a'), tiers: [{ to: 0.7, face: { kind: 'bands', wall: hex('#7c6e5b'), glass: hex('#37332f'), solid: 0.4, floor: 3.2 } }, { to: 1, inset: 5, face: { kind: 'bands', wall: hex('#7c6e5b'), glass: hex('#37332f'), solid: 0.4, floor: 3.2 } }] })
+export const fdsMirabeau = raised({ ...FDS, height: 50, roof: hex('#6d675a'), tiers: [{ to: 0.7, face: { kind: 'bands', wall: hex('#8a7c69'), glass: hex('#45413c'), solid: 0.4, floor: 3.2 } }, { to: 1, inset: 5, face: { kind: 'bands', wall: hex('#8a7c69'), glass: hex('#45413c'), solid: 0.4, floor: 3.2 } }] })
 
 /**
  * LES OLYMPIADES (Michel Holley, 1969–77, on the Gare des Gobelins's goods yard): towers named for Olympic cities standing on a dalle over the lorries. Sandblasted precast panels on a 6 m module, ribbed in a hyperbolic section: from far off they're vertical stripes (fr.wikipedia). The bars are grids.
@@ -214,3 +221,26 @@ export function fdsChimney(out: MeshBuilder, fit: Fit): void {
   for (const y of [H * 0.45, H * 0.72, H * 0.97]) prism(out, 0, 0, y, y + 1, r - ((y / H) * 1.6) + 0.7, 12, shade(C, 1.08), 0)
   prism(out, 0, 0, H - 0.1, H, 2.3, 12, hex('#26282a'), 0)
 }
+
+/* ---------------------------------------------------------------- Front de Seine leftovers (fds2, 2026-12-04, claude-opus-5-5) */
+/* Commons: "Front-de-Seine @ Grenelle @ Paris 15 (31358917826).jpg" (Hachette, curved glass on pilotis) and
+ * "Rue Nélaton - Paris XV (FR75) - 2021-08-08 - 1.jpg" (Le Parisien/Les Echos: white with dark ribbon windows). Tune here. */
+const FDS2_HACHETTE_WALL = '#9c8a70', FDS2_HACHETTE_GLASS = '#5d7286', FDS2_PILOTIS = 8
+const FDS2_PARISIEN_WALL = '#dcdad3', FDS2_PARISIEN_GLASS = '#3f474d'
+/** HACHETTE LIVRE (way/115878593, Pottier & Proux 1970): a bowed slab of glass on a tan mullion grid, lifted on dark pilotis over a glazed ground floor. */
+export const fdsHachette = raised({
+  height: 44, roof: hex('#8a8478'),
+  base: { height: FDS2_PILOTIS, face: { kind: 'curtain', wall: hex('#3c3b39'), glass: hex('#2f3a40'), pitch: 3, floor: FDS2_PILOTIS / 2 } },
+  tiers: [{ to: 1, face: { kind: 'curtain', wall: hex(FDS2_HACHETTE_WALL), glass: hex(FDS2_HACHETTE_GLASS), pitch: 2.7, floor: 3.1 } }],
+  cornices: [{ at: FDS2_PILOTIS, depth: 0.6, height: 0.8, colour: hex('#cfcabe') }],
+  crown: { kind: 'parapet', height: 1.2, colour: hex('#cfcabe') },
+})
+/** GROUPE LE PARISIEN / LES ECHOS (relation/540848, 10 bd de Grenelle): a pale office block, continuous dark ribbon windows. */
+export const fdsParisien = raised({
+  height: 56, roof: hex('#94918a'),
+  base: { height: 5, face: { kind: 'curtain', wall: hex('#55585a'), glass: hex('#3a4448'), pitch: 3, floor: 5 } },
+  tiers: [{ to: 1, face: band(FDS2_PARISIEN_WALL, FDS2_PARISIEN_GLASS, 0.5, 3.2) }],
+  crown: { kind: 'parapet', height: 1.2, colour: hex('#e0ded8') },
+  penthouse: 1,
+})
+/** TOUR MERCURE (way/53482344, 1973, 14 floors on the slab): a short member of the family, banded like fdsBanded (no photo found: tone guessed). */

@@ -149,5 +149,40 @@
     "shadow": false,
     "note": "The low 1977 hall on the Boulevard de Bercy, the covered auto-train track along its side (OSM maps both as one layer-2 way, which the city drew as a solid two-storey block over the rails) and the three platform canopies (raised roofs the bake does not draw). Generated into stations/data.ts in this entry's frame, front −z to the boulevard (302°). Part 1221427146, a one-storey block mapped inside the hall, goes with it. The small Auto-Train building (468790340) stays the city's.",
     "stone": false
+  },
+  {
+    "name": "Gare du Pont de l'Alma (river pavilion)",
+    "procedural": "gareAlmaRiver",
+    "osm": [
+      "way/69045395",
+      "way/1057258652"
+    ],
+    "front": 355.5,
+    "height": 4.3,
+    "note": "Gare du Pont de l'Alma's 2021 street pavilion: a thin flat roof on posts over a low box and the RER stair (stations/alma.ts; owner's Street View photos 2026-12-04). OSM maps the roof as a building:part=roof multipolygon round the box, drawn before as a 28 m Haussmann block. Height APUR's. River side: café + ticket box.",
+    "madeBy": "claude-opus-5-5",
+    "lat": 48.862695,
+    "lon": 2.301028,
+    "size": [
+      26.9,
+      10.0
+    ]
+  },
+  {
+    "name": "Gare du Pont de l'Alma (street pavilion)",
+    "procedural": "gareAlmaStreet",
+    "osm": [
+      "way/1032584249"
+    ],
+    "front": 355.5,
+    "height": 3.9,
+    "note": "Gare du Pont de l'Alma's 2021 street pavilion: a thin flat roof on posts over a low box and the RER stair (stations/alma.ts; owner's Street View photos 2026-12-04). OSM maps the roof as a building:part=roof multipolygon round the box, drawn before as a 28 m Haussmann block. Height APUR's. Street side: slatted ticket office.",
+    "madeBy": "claude-opus-5-5",
+    "lat": 48.862539,
+    "lon": 2.301046,
+    "size": [
+      26.9,
+      10.3
+    ]
   }
 ]

@@ -110,7 +110,7 @@ const hash = (a: number, b: number, k: number): number => { const v = Math.sin(a
 const pick = <T>(list: readonly T[], h: number): T => list[Math.floor(h * list.length) % list.length]
 
 /** One act: where, the way it faces, and what it is. */
-export interface Spot { x: number; y: number; z: number; yaw: number; act: Act; at?: string; tops?: string }
+export interface Spot { x: number; y: number; z: number; yaw: number; act: Act; at?: string; tops?: string; /** the height it was placed at (standY) */ y0?: number }
 
 // ---- the derived clips ----
 type V3 = [number, number, number]
@@ -317,7 +317,7 @@ function frameMesh(saddleY: number, saddleZ: number): MeshBuilder {
 }
 
 // ---- placement ----
-type Road = { pts: number[]; half: number }
+type Road = { pts: number[]; half: number; heights?: number[] }
 type Ring = { x: number; z: number }[]
 /** the distance from (x, z) to a road's carriageway edge (negative inside it) */
 function roadGap(roads: Road[], x: number, z: number): number {
@@ -350,12 +350,29 @@ type Poly = { ring: Ring; holes: Ring[] }
 const inPoly = (p: Poly, x: number, z: number): boolean => inside(p.ring, x, z) && !p.holes.some((h) => inside(h, x, z))
 interface Ground {
   roads: Road[]; foot: Road[]; paved: Poly[]; green: Poly[]; water: Poly[]; other: Poly[]; blds: Ring[]
+  /** foot ways on bridges, with their deck heights: an act on one stands on the deck, not the riverbed under it */
+  decks: Road[]
+}
+/** Where an act at (x, z) stands: a bridge foot way's deck height inside its width, else the terrain (owner, 2026-12-04,
+ *  48.852808, 2.352610: a unicyclist and its crowd on the Seine's bed under the Pont Saint-Louis, 11 m below the deck). */
+function standY(g: Ground, terrain: Terrain, x: number, z: number): number {
+  for (const r of g.decks) {
+    const p = r.pts, h = r.heights!
+    for (let i = 0; i + 3 < p.length; i += 2) {
+      const ax = p[i], az = p[i + 1], ex = p[i + 2] - ax, ez = p[i + 3] - az, L = ex * ex + ez * ez || 1
+      const t = Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / L))
+      if (Math.hypot(ax + ex * t - x, az + ez * t - z) <= r.half) return h[i / 2] + (h[i / 2 + 1] - h[i / 2]) * t
+    }
+  }
+  return terrain.heightAt(x, z)
 }
 function groundOf(near: Parameters<TileLayer['build']>[0]): Ground {
-  const g: Ground = { roads: [], foot: [], paved: [], green: [], water: [], other: [], blds: [] }
+  const g: Ground = { roads: [], foot: [], paved: [], green: [], water: [], other: [], blds: [], decks: [] }
   for (const e of near.around.edges) {
     if (e.tunnel) continue
-    ;(e.foot ? g.foot : g.roads).push({ pts: e.points, half: e.width / 2 + (e.foot ? e.walk : 0) })
+    const r: Road = { pts: e.points, half: e.width / 2 + (e.foot ? e.walk : 0) }
+    ;(e.foot ? g.foot : g.roads).push(r)
+    if (e.foot && e.bridge && e.heights && e.heights.length * 2 === e.points.length) g.decks.push({ ...r, heights: e.heights })
   }
   for (const a of near.around.areas) {
     const r: Poly = { ring: unpackPoints(a.ring), holes: (a.holes ?? []).map(unpackPoints) }
@@ -426,7 +443,7 @@ function squareSpots(ring: Ring, g: Ground, region: string, terrain: Terrain, ta
     let r = hash(c.x, c.z, 17) * total, act: Act = 'statue'
     for (const a of ACTS) { r -= weights[a]; if (r <= 0) { act = a; break } }
     if (!fits(g, act, c.x, c.z)) { if (act === 'statue' || !fits(g, 'statue', c.x, c.z)) continue; act = 'statue' }
-    out.push({ x: c.x, y: terrain.heightAt(c.x, c.z), z: c.z, yaw: openYaw(g, c.x, c.z, hash(c.x, c.z, 19)), act })
+    out.push({ x: c.x, y: standY(g, terrain, c.x, c.z), z: c.z, yaw: openYaw(g, c.x, c.z, hash(c.x, c.z, 19)), act })
   }
   return out
 }
@@ -448,7 +465,7 @@ function hotspotSpots(name: string, cx: number, cz: number, acts: Act[], r: numb
     // mapped paving or a foot way first; any open ground only when there is none (lawns OSM never mapped look like open ground)
     const c = cands.find((c) => ok(c, false)) ?? cands.find((c) => ok(c, true))
     if (!c) continue
-    out.push({ x: c.x, y: terrain.heightAt(c.x, c.z), z: c.z, yaw: openYaw(g, c.x, c.z, hash(c.x, c.z, 29)), act, at: name })
+    out.push({ x: c.x, y: standY(g, terrain, c.x, c.z), z: c.z, yaw: openYaw(g, c.x, c.z, hash(c.x, c.z, 29)), act, at: name })
   }
   return out
 }
@@ -646,8 +663,10 @@ export class StreetEntertainers {
     })
     // the act stands on what is at its centre (a monument's own parvis, a bridge deck); nothing round it may stick up
     // over that (a step down is fine)
-    const floor = Number.isNaN(tops[0]) ? this.terrain.heightAt(s.x, s.z) : tops[0]
-    const ok = tops.every((y) => Number.isNaN(y) || y < floor + CLEAR_H) && floor - this.terrain.heightAt(s.x, s.z) < 12
+    // (no mesh met: the height it was placed at, a bridge way's deck or the terrain — standY)
+    s.y0 ??= s.y
+    const floor = Number.isNaN(tops[0]) ? s.y0 : tops[0]
+    const ok = tops.every((y) => Number.isNaN(y) || y < floor + CLEAR_H) && floor - s.y0 < 12
     if (ok) s.y = floor
     s.tops = tops.map((t) => Number.isNaN(t) ? '-' : Math.round((t - floor) * 10) / 10).join(' ') + ` floor ${floor.toFixed(1)} terrain ${this.terrain.heightAt(s.x, s.z).toFixed(1)}`
     this.blocked.set(s, !ok)

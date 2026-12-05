@@ -5,7 +5,7 @@
  *   tourBlanqui: frame g2-15: beige-cream, far off, small regular windows.
  *   tourBred: frame g2-18: white, fine grid over a stone base (seen only at its foot).
  *   tourBoisLePretre: NO photo of it (g2-19 shows a dark-clad neighbour); Lacaton & Vassal's glazed winter gardens round a 1960s tower, from memory of the Wikipedia picture: pale glass and white frames.
- *   tourFetes (way 227927908): frame g2-20: tan tower, fine grid, glass podium.
+ *   tourFetes: moved to fetes.ts (2026-12-04).
  *   marriottRiveGauche: NO photo; pale concrete with window bands, a guess.
  * Skipped: way 229412474 (Gare Montparnasse) is a building:part, layer 4, glass, height 78: an overlay on the station, not a tower. Way 75390823 is an industrial cadastre block with no height tag.
  */
@@ -52,14 +52,6 @@ export const tourBoisLePretre = make({
   height: 51, roof: hex('#9a9a96'),
   tiers: [{ to: 1, face: face('curtain', '#e6e8e6', '#9fb2b8', 2.4, 0.4, 3, 0.2, 'metal') }],
   crown: { kind: 'parapet', height: 1.0, colour: hex('#cfd2d0') },
-})
-
-/** Place des Fêtes tower (85 m): tan, a fine grid, a glass podium. */
-export const tourFetes = make({
-  height: 85, roof: hex('#7f7a70'),
-  base: { height: 8, face: face('curtain', '#4a4f52', '#6f858f', 2.4, 0.3, 4, 0.2, 'metal') },
-  tiers: [{ to: 1, face: face('punched', '#cdb48c', '#4d555b', 1.7, 0.55, 3, 0.2) }],
-  crown: { kind: 'parapet', height: 1.1, colour: hex('#b79f78') }, penthouse: 1,
 })
 
 /** Paris Marriott Rive Gauche (Bd Saint-Jacques, 18 levels): no photo; pale concrete with window bands, a guess. */

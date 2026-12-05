@@ -15,5 +15,6 @@ await page.waitForFunction('window.treesReady === true', null, { timeout: 120_00
 // --clean: the interface off (for the console's screenshot.jpg)
 if (process.argv.includes('--clean')) await page.addStyleTag({ content: 'body > *:not(canvas):not(#app), #minimap { visibility: hidden !important }' })
 await page.waitForTimeout(2500)
+if (process.env.DBG) console.log(await page.evaluate(process.env.DBG))
 await page.screenshot({ path: arg('out') })
 await browser.close()

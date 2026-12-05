@@ -23,14 +23,20 @@ const MIROIR_RING: [number, number][] = [[15.42, 26.23], [19.85, 24.07], [25.27,
 const CURB_OUT = 0.7, CURB_H = 0.3, CURB_DEPTH = 0.3   // the stone kerb: width outside the water, height over the ground, how far its inner face goes down
 const COPE_OVER = 0.06, COPE_H = 0.08                  // the coping's overhang and thickness
 const MITER_MAX = 2.2                                  // limit on a corner's offset stretch
-const ISLAND_DROP = -1.38                                // the island's level relative to the kerb's ground: the bake's water/island ground is ~1.2 m lower (terrain -21.6 vs -20.4)
+const ISLAND_DROP = -1.97                                // the island's level relative to the kerb's ground: the bake's water/island ground is ~1.2 m lower (terrain -21.6 vs -20.4)
 const ISLAND_H = 0.05, DRUM_H = 0                      // the group's wet base: height over the water, no drum
-const STANDIN = true                                   // the procedural group; false when the Modly group (APOLLON_STAND_AT) replaces it
+const STANDIN = false                                  // the procedural group; false when the Modly group (APOLLON_STAND_AT) replaces it
 const ROCK_R = 5.0, ROCK_H = 0.9                       // the waves/rock under the chariot
 const GROUP_FACING = 90                                // degrees: the horses face this bearing (east, the chateau)
 const HORSE_L = 3.0, HORSE_SPREAD = 2.2 // a horse's body length, withers height, lateral spacing of the four
 const STONE: Rgb = hex('#c9c3b2'), ROCK: Rgb = hex('#4a443b')
-const WET: Rgb = hex('#25231f')                          // wet dark stone
+const WATER_ABOVE_ISLAND = 0.05                          // the water surface over the island's top (the bake's water is 1.92 below the kerb's ground here)
+const ROCKS_AT: [number, number] = [1.5, 0], ROCK_LOW: [number, number] = [4.5, 0.55]   // the low rock/foam mass: centre offset from the group's, radius, height over its base
+const APOLLO_ROCK_AT: [number, number] = [-3.5, 0], APOLLO_ROCK: [number, number] = [2.0, 1.0]
+const ISLAND_FLOOR = 0.04                                 // the opaque floor's depth under the surface
+const POOL: [number, number, number] = [0.09, 0.15, 0.2]   // the pool's tint, tuned to the bake's water around it
+const FOAM: Rgb = hex('#3e4a46')
+const WET: Rgb = hex('#1b2f38')                          // wet dark stone
 
 /** the group's centre, on the island's drum (the Modly group attaches here, x east, z north, y up) */
 export const APOLLON_STAND_AT = (): [number, number, number] => [-0.31, ISLAND_H + DRUM_H, 0.08]
@@ -131,9 +137,16 @@ function apollon(out: MeshBuilder, fit: Fit): void {
   curbed(out, y, APOLLON_RING)
   // the island: its own kerb round OSM's inner ring, a grass top, the drum and the group
   const isl = ccw(ISLAND_RING.map(([x, z]) => ({ x, z })))
-  wall(out, isl, y + ISLAND_DROP - 0.5, y + ISLAND_DROP + ISLAND_H, WET, false)
-  capPolygonWithHoles(out, [isl], y + ISLAND_DROP + ISLAND_H, WET, FIXED)
+  // the bake's water has a hole where OSM maps the island: a still-water pool (the fountains' own surface, render/water.ts) fills it at the measured water level,
+  // over an opaque deep-water floor just under it (hides the models' base slabs); no wall, so no ring shows
+  const wlv = y + ISLAND_DROP + ISLAND_H
+  capPolygonWithHoles(out, [isl], wlv - ISLAND_FLOOR, WET, FIXED)
+  out.water.push({ kind: 'pool', ring: isl, y: wlv, colour: POOL })
   const [sx, , sz] = APOLLON_STAND_AT()
+  // a low rough mass of rock and foam breaking the surface under the group (the real one rises straight from the water), and a taller one under Apollo's chariot
+  const wl = y + ISLAND_DROP + WATER_ABOVE_ISLAND
+  rockPile(out, sx + ROCKS_AT[0], wl - 0.5, sz, ROCK_LOW[0], ROCK_LOW[1], FOAM, 4, 16)
+  rockPile(out, sx + APOLLO_ROCK_AT[0], wl - 0.5, sz + APOLLO_ROCK_AT[1], APOLLO_ROCK[0], APOLLO_ROCK[1], FOAM, 7, 9)
   if (STANDIN) chariotGroup(out, sx, y + ISLAND_DROP + ISLAND_H + DRUM_H, sz)
 }
 

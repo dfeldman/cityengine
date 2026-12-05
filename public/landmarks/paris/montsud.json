@@ -1,0 +1,52 @@
+[
+  {
+    "osm": [
+      "way/1078512495"
+    ],
+    "name": "Immeuble Vaugirard (offices)",
+    "procedural": "montsudVaugirardSlab",
+    "height": 56,
+    "note": "batch11 DubuissonSlab MONTSUD_VAUGIRARD",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/1078512496"
+    ],
+    "name": "Immeuble Vaugirard (housing)",
+    "procedural": "montsudVaugirardSlab",
+    "height": 56,
+    "note": "batch11 DubuissonSlab MONTSUD_VAUGIRARD",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "relation/1666789"
+    ],
+    "name": "Ilot Pasteur curved offices",
+    "procedural": "montsudPasteurCurve",
+    "height": 31,
+    "note": "montsud: banded curve, Commons photos",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/79687603"
+    ],
+    "name": "Place de Catalogne tower",
+    "procedural": "montsudCatalogneTower",
+    "height": 60,
+    "note": "montsud: pale punched tower",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/80266009"
+    ],
+    "name": "Place Renaud-Barrault tower",
+    "procedural": "montsudCatalogneTower",
+    "height": 60,
+    "note": "montsud: pale punched tower",
+    "madeBy": "claude-opus-5-5"
+  }
+]

@@ -2659,7 +2659,35 @@
     "height": 5.85,
     "sign": false,
     "madeBy": "claude-sonnet-5-5",
-    "note": "Q3333171, 2002 (Gérard Collin-Thiébaut): three pale columns 5.85 m high (Wikipedia) with scrolling-name displays in blue, white and red on both broad faces. Placed on the centre of OSM way 814263041 (18.3 x 10.7 m, long axis NE-SW along the quai). Column width 0.85, depth 0.42, spacing 2.7 m and the display strip are estimated off a Commons photo; the displays are static lit dashes."
+    "note": "Q3333171, 2002 (Gérard Collin-Thiébaut): three pale concrete columns 5.85 m high (Wikipedia) standing in a ~31 m screen of free-standing vertical bars painted red, white and blue, a see-through French flag, red at the west end. Placed on the centre of OSM way 814263041 (long axis along the quai); column width/spacing, bar height (6.6 m) and pitch (0.3 m) read off the owner's street photo from the quai, 2026-12-04."
+  },
+  {
+    "name": "Monument aux morts de la guerre de 1870 (place de Fontenoy)",
+    "procedural": "monument1870Fontenoy",
+    "kind": "monument",
+    "lat": 48.850845,
+    "lon": 2.306062,
+    "rotateDeg": 0,
+    "osm": ["way/68906600"],
+    "size": [4.8, 4.7],
+    "height": 7.8,
+    "sign": false,
+    "madeBy": "claude-sonnet-5-5",
+    "note": "Q23640002: a pale stone obelisk on a stepped base, placed on OSM way 68906600 (a ~4.8 m square). Procedural stand-in; no photo seen, so the shaft height (5.2 m) and base proportions are estimates (constants in monument-1870-fontenoy.ts). Added 2026-12-04 (Champ de Mars area audit): OSM maps it as a memorial=obelisk way, which the street-statue filter does not draw."
+  },
+  {
+    "name": "Buste de Lucien Guitry",
+    "procedural": "busteLucienGuitry",
+    "kind": "monument",
+    "lat": 48.857568,
+    "lon": 2.298710,
+    "rotateDeg": 0,
+    "osm": ["way/69034522"],
+    "size": [1.0, 0.9],
+    "height": 2.5,
+    "sign": false,
+    "madeBy": "claude-sonnet-5-5",
+    "note": "Bronze bust (OSM sculpture_type=bronze) of the actor, unveiled by Sacha Guitry 10 Nov 1931, on a pale stone pedestal; placed on OSM way 69034522 (~0.9 m). Procedural stand-in (boxes and a prism for the head); no photo seen, sizes estimated. A GLB (guided) would be better: no usable Commons photo found (KNOWN_MISSING_STATUES.md). Added 2026-12-04."
   },
   {
     "name": "Monument du corps expéditionnaire russe",

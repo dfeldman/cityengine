@@ -448,6 +448,13 @@ export const CITIES: CitySpec[] = [
     note: 'A test area: the Tunnel Concorde under the Port de la Concorde.',
   },
   {
+    id: 'cite-mini', live: false, test: true, region: 'paris',
+    name: 'Île de la Cité test area (quay stairs)',
+    centre: { lat: 48.8550, lon: 2.3468 }, radius: 550, wide: false, ground: 'grass', datum: 32.94,
+    styles: [{ id: 'haussmann', weight: 1 }],
+    note: 'A test area (owner, 2026-12-04): stairs landward of the quay walls by the Pont Neuf, the Petit-Pont\'s stair, the Pont Saint-Louis.',
+  },
+  {
     id: 'tuileries-mini', live: false, test: true, region: 'paris',
     name: 'Tuileries test area (bike tunnel)',
     centre: { lat: 48.8613, lon: 2.3290 }, radius: 550, wide: false, ground: 'grass',

@@ -20,6 +20,8 @@ const HEIGHT_FIXES: Record<number, number> = {
 }
 /** Pitches whose courts are red clay though OSM gives no surface: the same club's bank of four. */
 const CLAY_PITCHES = new Set<number>([24732817])
+/** covered= values that put a way under a building at grade: a passage, drawn as an arch (covered=yes, arcade, colonnade…) */
+const COVERED_PASSAGE = /^(yes|building_passage|arcade|building_arcade|colonnade|archway)$/
 
 /**
  * Turn a real place into a city package, once, offline.
@@ -105,7 +107,7 @@ import { Projection, haversine } from '../src/city/geo.ts'
 import { COURT_MAX_M2, courtEligible, courtSport, fitCourt, ringArea, tileCourts } from '../src/city/sports.ts'
 import { chooseStyle, style as styleOf, type StyleId } from '../src/city/facade.ts'
 import { packPoints, unpackPoints, waterLevels, onSurface, type CityPackage, type PackedPoi, type QuayWall, type PackedArea, type PackedBuilding, type PackedFringe, type PackedEdge, type PackedCourt, type PackedFurniture, type PackedLandmark, type PackedRail, type RoofShape } from '../src/city/package.ts'
-import { pavementFor } from '../src/city/pavement.ts'
+import { mainCarriageway, pavementFor } from '../src/city/pavement.ts'
 import { ringForm, thresholds, type RingForm } from '../src/city/ring-forms.ts'
 import { largestComponent, lengthOf, type Edge } from '../src/city/graph.ts'
 import { rideGraph, rideStats } from '../src/city/ridegraph.ts'
@@ -378,7 +380,8 @@ function wayTags(t: Record<string, string>): Pick<PackedEdge, 'noBike' | 'kind' 
      * PASSAGE, not a tunnel: at grade, rideable, and drawn as an arch (render/passages.ts). As a tunnel it
      * was dropped from the ride graph and both classic ways into the Place des Vosges were dead ends.
      */
-    ...(t.tunnel === 'building_passage' || (t.covered === 'yes' && !yes(t.tunnel)) ? { passage: true }
+    // (covered=arcade/colonnade too: Galerie de Nemours, Place Colette, `covered=colonnade`, ran into a solid wall; owner, 2026-12-04)
+    ...(t.tunnel === 'building_passage' || (COVERED_PASSAGE.test(t.covered ?? '') && !yes(t.tunnel)) ? { passage: true }
       : yes(t.tunnel) ? { tunnel: true } : {}),
   }
 }
@@ -893,7 +896,9 @@ async function bake(spec: CitySpec): Promise<void> {
           const separate = measured && (/^(separate|no|none)$/.test(w.tags.sidewalk ?? '') || w.tags['sidewalk:both'] === 'separate')
           // (no pavement beside a freeway: the Bay Bridge's approaches had 3.8 m of paving each side, and people on it)
           const freeway = w.tags.highway === 'motorway' || w.tags.highway === 'motorway_link'
-          const walk = foot || freeway ? 0 : kerbToKerb ? pavementForNA(corridor) : separate ? 0.6 : pavementFor(corridor)
+          // a main road whose lanes or width are TAGGED: that is its carriageway, never a corridor to take pavements from
+          const main = !kerbToKerb && !foot && !freeway && !separate && measured ? mainCarriageway(w.tags, corridor) : null
+          const walk = foot || freeway ? 0 : kerbToKerb ? pavementForNA(corridor) : separate ? 0.6 : main !== null ? pavementFor(main) : pavementFor(corridor)
           edges.push({
             id: edgeId++, a: w.nodes[startIdx], b: w.nodes[i],
             // (Paris's lower quays, the "Port de …" roads along the Seine, are cobbled whatever OSM says — owner, 2026-10-30,
@@ -905,8 +910,10 @@ async function bake(spec: CitySpec): Promise<void> {
               (w.tags.surface === 'paving_stones' && PAVE_STREETS.has(w.tags.highway))) ? 'cobblestone' : surfaceOf(w.tags),
             // the carriageway is the corridor less its two pavements, never narrower than a single lane —
             // or, where the region measures kerb to kerb, the width itself
-            width: foot || kerbToKerb || separate || freeway ? corridor : Math.max(2.8, corridor - 2 * walk),
+            width: main ?? (foot || kerbToKerb || separate || freeway ? corridor : Math.max(2.8, corridor - 2 * walk)),
             walk,
+            // (what the old rule gave: `fitMainRoads` never narrows below it, and drops the field)
+            ...(main !== null ? { mainOld: Math.max(2.8, corridor - 2 * pavementFor(corridor)), mainOldWalk: pavementFor(corridor) } : {}),
             name: w.tags.name, foot,
             // OSM marks these itself, which is far better than guessing from where two ways overlap
             crossing: w.tags.footway === 'crossing' || w.tags.path === 'crossing'
@@ -1096,6 +1103,23 @@ async function bake(spec: CitySpec): Promise<void> {
     const lv = pp.buildingLevels ?? (pp.buildingHeight ? Math.round(pp.buildingHeight / 3.5) : undefined)
     if (lv !== undefined) tallest.set(owner.id, Math.max(tallest.get(owner.id) ?? 0, lv))
   }
+  /*
+   * A part with no height inside a LOW building that was measured (APUR, Paris). Parts skip the survey (it measures
+   * the whole building) and fell to the neighbour guess: the Gare du Pont de l'Alma's two flat station roofs, mapped
+   * as `building:part=roof` multipolygons round their kiosks, stood as 28 m Haussmann blocks on the quai Branly where
+   * APUR measures 4 m (owner, 2026-12-04: "really 1-story flat shed-like structures"). Under LOW_MEASURED_TOP the
+   * survey's top is the part's top: nothing in a 4 m building is 28 m. A roof part nobody measured is a canopy at
+   * ROOF_PART_TOP rather than a guessed tenement; either way the canopy rule below makes it a slab.
+   */
+  const LOW_MEASURED_TOP = 7, ROOF_PART_TOP = 4.5
+  const outlineById = new Map(outlines.map((w) => [w.id, w]))
+  const partTop = (w: OsmWay): number | undefined => {
+    if (!isPart(w.tags) || hasHeightTag(w.tags) || w.tags.min_height !== undefined || w.tags['building:min_level'] !== undefined) return undefined
+    const o = ownerOf.get(w.id) ?? outlineById.get(relOwnerOf.get(w.id) ?? -1)
+    const rec = spec.region === 'paris' && o?.geometry && recordOf ? recordOf(o.geometry) as { height?: number } | null : null
+    if (rec?.height && rec.height >= 2.5 && rec.height <= LOW_MEASURED_TOP) return rec.height
+    return w.tags['building:part'] === 'roof' ? ROOF_PART_TOP : undefined
+  }
   const buildings: PackedBuilding[] = []
   const raisedOutlines = new Set<number>()
   /*
@@ -1157,7 +1181,8 @@ async function bake(spec: CitySpec): Promise<void> {
     const ring = w.geometry.slice(0, -1).map((g) => proj.toLocal(g))  // OSM closes the ring; we do not
     // (a landmark's own tiny outline stays: Ville-d'Avray's Fontaine du Roi is 4 x 3 m, and dropping it dropped its model)
     if (ring.length < 3 || (area(ring) < 12 && !shipModels.has(w.id))) continue
-    const own = withLevels(w.tags, ring, w.id)
+    const top = partTop(w)
+    const own = withLevels(top === undefined ? w.tags : { 'roof:shape': 'flat', ...w.tags, height: top.toFixed(1) }, ring, w.id)
     if (own.inferred) inferredCount++
     const p = getBuildingParamsFromOSMTags(own.tags) as {
       buildingLevels?: number; buildingHeight?: number; buildingMinHeight?: number
@@ -1262,10 +1287,10 @@ async function bake(spec: CitySpec): Promise<void> {
        * Palace of Fine Arts' stood beside the hall as a 21 m tenement (2026-10-05). So: a half-metre roof slab at the
        * top, nothing under it.
        */
-      minHeight: /^(roof|carport|shelter|gazebo)$/.test(w.tags.building ?? '') && (p.buildingHeight ?? 0) > 1.5
+      minHeight: (/^(roof|carport|shelter|gazebo)$/.test(w.tags.building ?? '') || w.tags['building:part'] === 'roof') && (p.buildingHeight ?? 0) > 1.5
         ? Math.max(p.buildingMinHeight ?? 0, (tall ? raised! : low ? capped! : p.buildingHeight!) - 0.5)
         : p.buildingMinHeight,
-      ...withRoofMaterial(roofFor(w.tags, p, styleId, ccwRing, w.id), spec.region === 'paris' ? recordOf?.(w.geometry) as { roofMat?: string } | null : null),
+      ...withRoofMaterial(roofFor(top === undefined ? w.tags : { 'roof:shape': 'flat', ...w.tags }, p, styleId, ccwRing, w.id), spec.region === 'paris' ? recordOf?.(w.geometry) as { roofMat?: string } | null : null),
       ...(own.inferred ? { levelsInferred: true as const } : {}),
       ...(kind ? { archetype: kind.archetype } : {}),
       ...(kind?.wall ? { wall: kind.wall } : {}),
@@ -1290,6 +1315,8 @@ async function bake(spec: CitySpec): Promise<void> {
   }
   if (streetRegion.streetWidth === 'carriageway') fitStreetsBetweenBuildings(kept, buildings)
   if (streetRegion.roadPaint === 'paris') parisParkingLanes(kept, buildings)
+  // (after the parking lanes, which widen a secondary without looking at a contre-allée beside it: Avenue Kléber)
+  if (!kerbToKerbRegion(streetRegion)) fitMainRoads(kept, buildings)
 
   // ---- the green and the wet, and the paved squares (their own query: only as areas, never as streets)
   const squares = await overpassDetail(squaresQuery, spec).catch((e) => {
@@ -6090,6 +6117,103 @@ function fitStreetsBetweenBuildings(edges: PackedEdge[], buildings: PackedBuildi
     shrunk++
   }
   console.log(`  ${shrunk} streets fitted between their buildings`)
+}
+
+/** a region whose OSM widths are kerb to kerb (North America): `mainCarriageway` is not applied there */
+const kerbToKerbRegion = (r: { streetWidth?: string }): boolean => r.streetWidth === 'carriageway'
+/** a widened main road keeps this much clear of a parallel road's carriageway (a dual carriageway's median), m */
+const MAIN_PAIR_GAP = 0.6
+/** …looking this far to each side for one, m, and only at roads within this angle of parallel (cos) */
+const MAIN_PAIR_LOOK = 25, MAIN_PAIR_COS = 0.85
+
+/**
+ * FIT THE WIDENED MAIN ROADS (`mainCarriageway`, docs/ROAD-WIDTHS-PENDING.md). A lane count kept whole can be more
+ * than the street has room for:
+ *   - a DUAL CARRIAGEWAY's two one-way ways (Pont de Sèvres, Versailles's Avenue du Général de Gaulle, Sèvres's Rue
+ *     Troyon) sit closer than their widened halves, and overlapped each other; a contre-allée beside its avenue
+ *     (Avenue Kléber) the same. Every 10 m, the nearest parallel driving way each side on the same level; the gap
+ *     between the centre lines is shared in proportion to the two widths, less MAIN_PAIR_GAP;
+ *   - the BUILDINGS (`medianGap`): the pavements give way first (to 1 m), then the carriageway.
+ * Never below what the old rule gave (`mainOld`). Only edges `mainCarriageway` widened are touched.
+ */
+function fitMainRoads(edges: PackedEdge[], buildings: PackedBuilding[]): void {
+  type Main = PackedEdge & { mainOld?: number; mainOldWalk?: number }
+  const mains = (edges as Main[]).filter((e) => e.mainOld !== undefined)
+  if (!mains.length) return
+  const DRIVE = /^(motorway|trunk|primary|secondary|tertiary|residential|unclassified|living_street|service)(_link)?$/
+  const CELL = 50
+  const segs: { e: PackedEdge; ax: number; az: number; bx: number; bz: number }[] = []
+  const grid = new Map<string, number[]>()
+  for (const e of edges) {
+    if (e.foot || e.tunnel || !DRIVE.test(e.kind ?? '')) continue
+    const p = unpackPoints(e.points)
+    for (let i = 1; i < p.length; i++) {
+      const id = segs.length
+      segs.push({ e, ax: p[i - 1].x, az: p[i - 1].z, bx: p[i].x, bz: p[i].z })
+      const x0 = Math.floor(Math.min(p[i - 1].x, p[i].x) / CELL), x1 = Math.floor(Math.max(p[i - 1].x, p[i].x) / CELL)
+      const z0 = Math.floor(Math.min(p[i - 1].z, p[i].z) / CELL), z1 = Math.floor(Math.max(p[i - 1].z, p[i].z) / CELL)
+      for (let gx = x0; gx <= x1; gx++) for (let gz = z0; gz <= z1; gz++) { const k = `${gx},${gz}`; (grid.get(k) ?? grid.set(k, []).get(k)!).push(id) }
+    }
+  }
+  let paired = 0
+  for (const e of mains) {
+    const p = unpackPoints(e.points)
+    const rooms: number[] = []
+    let len = 0
+    let total = 0
+    for (let i = 1; i < p.length; i++) total += Math.hypot(p[i].x - p[i - 1].x, p[i].z - p[i - 1].z)
+    for (let i = 1; i < p.length; i++) {
+      const dx = p[i].x - p[i - 1].x, dz = p[i].z - p[i - 1].z, L = Math.hypot(dx, dz)
+      if (L < 1e-6) continue
+      const ux = dx / L, uz = dz / L, nx = -uz, nz = ux
+      for (let t = 5; t < L; t += 10) {
+        // (not within 6 m of its start on a longer edge: a junction's other arms are not parallel neighbours)
+        if (len + t < 6 && total > 16) continue
+        const px = p[i - 1].x + ux * t, pz = p[i - 1].z + uz * t
+        let room = Infinity
+        const seen = new Set<number>()
+        for (let gx = Math.floor((px - MAIN_PAIR_LOOK) / CELL); gx <= Math.floor((px + MAIN_PAIR_LOOK) / CELL); gx++) for (let gz = Math.floor((pz - MAIN_PAIR_LOOK) / CELL); gz <= Math.floor((pz + MAIN_PAIR_LOOK) / CELL); gz++) for (const id of grid.get(`${gx},${gz}`) ?? []) {
+          if (seen.has(id)) continue
+          seen.add(id)
+          const s = segs[id], o = s.e
+          if (o.id === e.id || o.a === e.a || o.a === e.b || o.b === e.a || o.b === e.b) continue
+          if ((o.layer ?? 0) !== (e.layer ?? 0) || !!o.bridge !== !!e.bridge) continue
+          const sx = s.bx - s.ax, sz = s.bz - s.az, sl = Math.hypot(sx, sz)
+          if (sl < 1e-6 || Math.abs((sx * ux + sz * uz) / sl) < MAIN_PAIR_COS) continue
+          // where the perpendicular through p meets it
+          const den = nx * sz - nz * sx
+          if (Math.abs(den) < 1e-6) continue
+          const d = ((s.ax - px) * sz - (s.az - pz) * sx) / den
+          const u = ((s.ax - px) * nz - (s.az - pz) * nx) / den
+          if (u < 0 || u > 1 || Math.abs(d) > MAIN_PAIR_LOOK) continue
+          const share = Math.abs(d) * e.width / (e.width + o.width) - MAIN_PAIR_GAP / 2
+          room = Math.min(room, share)
+        }
+        if (room < Infinity) rooms.push(room)
+      }
+      len += L
+    }
+    // the room along most of it (its lower quartile: a pair splaying apart at one end still overlaps along the rest)
+    if (rooms.length >= 1) {
+      rooms.sort((a, b) => a - b)
+      const half = rooms[Math.floor(rooms.length / 4)]
+      if (half * 2 < e.width) { e.width = Math.round(Math.max(e.mainOld!, half * 2) * 100) / 100; e.walk = Math.min(e.walk, pavementFor(e.width)); paired++ }
+    }
+  }
+  const walls = wallGrid(buildings)
+  let fitted = 0
+  for (const e of mains) {
+    const gap = medianGap(e, walls)
+    if (gap !== null && e.width + 2 * e.walk > gap) {
+      const floor = Math.min(e.walk, Math.max(1, e.mainOldWalk ?? 1))
+      e.walk = Math.round(Math.max(floor, Math.min(e.walk, (gap - e.width) / 2)) * 100) / 100
+      if (e.width + 2 * e.walk > gap) e.width = Math.round(Math.max(e.mainOld!, gap - 2 * e.walk) * 100) / 100
+      fitted++
+    }
+    delete e.mainOld
+    delete e.mainOldWalk
+  }
+  console.log(`  widened main roads: ${mains.length}, ${paired} narrowed beside a parallel road, ${fitted} fitted between their buildings`)
 }
 
 /**

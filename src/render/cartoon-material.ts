@@ -16,6 +16,7 @@
  * shadow against a dark road disappears.
  */
 import { Vector3 } from '@babylonjs/core/Maths/math.vector'
+import { bindCameraRelative } from './camera-relative.ts'
 import { Constants } from '@babylonjs/core/Engines/constants'
 import { Effect } from '@babylonjs/core/Materials/effect'
 import { Texture } from '@babylonjs/core/Materials/Textures/texture'
@@ -43,6 +44,8 @@ attribute vec4 world2;
 attribute vec4 world3;
 attribute vec4 instColor;
 uniform mat4 viewProjection;
+uniform mat4 vpRel;
+uniform vec3 camPos;
 uniform vec3 eye;
 varying vec3 vNormal;
 varying vec4 vColour;
@@ -55,7 +58,8 @@ void main(void) {
   mat4 W = mat4(world0, world1, world2, world3);
   vec4 wp = W * vec4(position, 1.0);
   vWorld = wp.xyz;
-  gl_Position = viewProjection * wp;
+  // camera-relative (owner, 2026-12-04: z-fighting on every window at Versailles, 16 km out): see bindCameraRelative
+  gl_Position = vpRel * vec4(wp.xyz - camPos, 1.0);
   vNormal = normalize(mat3(W) * normal);
   // instColor.a says how much of the instance colour replaces the mesh's own: 1 for a car's body panels,
   // 0 for its windows and wheels, which must stay dark whatever colour the car is painted
@@ -649,6 +653,8 @@ attribute vec4 color;
 attribute vec2 uv;
 uniform mat4 world;
 uniform mat4 viewProjection;
+uniform mat4 vpRel;
+uniform vec3 camPos;
 uniform vec3 eye;
 varying vec3 vNormal;
 varying vec4 vColour;
@@ -661,7 +667,8 @@ void main(void) {
   vec4 wp = world * vec4(position, 1.0);
   vUV = uv;
   vWorld = wp.xyz;
-  gl_Position = viewProjection * wp;
+  // camera-relative (owner, 2026-12-04: z-fighting on every window at Versailles, 16 km out): see bindCameraRelative
+  gl_Position = vpRel * vec4(wp.xyz - camPos, 1.0);
   vNormal = normalize(mat3(world) * normal);
   vColour = vec4(color.rgb, step(0.4, color.a) * (1.0 - step(0.9, color.a)));
   vView = normalize(wp.xyz - eye);
@@ -701,7 +708,7 @@ export function cartoonMaterial(scene: Scene, name = 'cartoon', instanced = true
     attributes: instanced
       ? ['position', 'normal', 'color', 'world0', 'world1', 'world2', 'world3', 'instColor']
       : ['position', 'normal', 'color', 'uv'],
-    uniforms: ['world', 'viewProjection', 'eye', 'sunDir', 'sunColour', 'skyColour', 'groundColour',
+    uniforms: ['world', 'viewProjection', 'vpRel', 'camPos', 'eye', 'sunDir', 'sunColour', 'skyColour', 'groundColour',
       'fogColour', 'fogDensity', 'night', 'stone', 'flood', 'marine'],
     samplers: ['rockTex'],
     defines: [`#define FACADE_DETAIL ${FACADE_DETAIL}`],
@@ -728,6 +735,7 @@ export function cartoonMaterial(scene: Scene, name = 'cartoon', instanced = true
    * drawn in, and then the whole city goes wrong at once.
    */
   mat.depthFunction = Constants.LEQUAL
+  bindCameraRelative(mat, scene)
   return mat
 }
 

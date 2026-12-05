@@ -644,7 +644,8 @@ export function densify(pts: { x: number; z: number }[], step = 4): { x: number;
 }
 
 function quadStrip(out: MeshBuilder, pts0: { x: number; z: number }[], width: number, y: number,
-                   tint: [number, number, number], ground?: (x: number, z: number) => number, carriage = false, pave?: number): void {
+                   tint: [number, number, number], ground?: (x: number, z: number) => number, carriage = false, pave?: number,
+                   kerb?: (x: number, z: number, ox: number, oz: number, s: number) => boolean): void {
   const pts = densify(pts0)
   const h = width / 2
   /*
@@ -693,9 +694,28 @@ function quadStrip(out: MeshBuilder, pts0: { x: number; z: number }[], width: nu
         [[h * s0, s - h * 0.55], [h * s1, s - h * 0.55], [h * s1, s + len + h * 0.55], [h * s0, s + len + h * 0.55]],
         tint, kind,
       )
+      // (a carriageway's kerb flag per corner, in the green: render/road-material.ts KERB; one column, corners +h, −h, −h, +h)
+      if (kerb && cols === 1) {
+        const v = out.positions.length / 3 - 4
+        const ux = nx / h, uz = nz / h
+        const flags = [kerb(a.x, a.z, ux, uz, s), kerb(a.x, a.z, -ux, -uz, s), kerb(b.x, b.z, -ux, -uz, s + len), kerb(b.x, b.z, ux, uz, s + len)]
+        for (let q = 0; q < 4; q++) if (flags[q]) out.colors[(v + q) * 4 + 1] = tint[0] + KERB_FLAG
+      }
     }
   }
 }
+
+/** what a carriageway's green gains where its edge is a real kerb (render/road-material.ts reads (g − r) × 4) */
+const KERB_FLAG = 0.25
+/**
+ * THE SHADER KERB's test (owner, 2026-12-04: "a lot of the edges of sidewalks in paris are not real edges, since the streets
+ * are tangled and poorly mapped, and we don't want to draw a curb in the middle of another sidewalk"). A carriageway's edge is
+ * a kerb where the street has a pavement, away from the junctions at its ends (cut back as the physical kerb is), and where
+ * KERB_PROBE m beyond the edge is not some other carriageway — a street mapped beside or across it, a slip road, a tangle.
+ */
+const KERB_PROBE = 0.7
+/** how much of a probe's distance from another carriageway's edge it must be inside to count as on it (m) */
+const KERB_INSIDE = 0.2
 
 /**
  * The kerb: a vertical face either side of the carriageway, from the road up to the pavement.
@@ -3438,6 +3458,35 @@ export class City {
     return low
   }
 
+  /** the near carriageways for kerbTest, per tile build: polyline, half-width, bounds */
+  private kerbRoads: { edges: PackedEdge[]; roads: { id: number; pts: Point[]; h: number; x0: number; x1: number; z0: number; z1: number }[] } | null = null
+  /** a carriageway's kerb test (KERB_PROBE above), or none where the street has no kerb at all */
+  private kerbTest(e: PackedEdge, pts: Point[]): ((x: number, z: number, ox: number, oz: number, s: number) => boolean) | undefined {
+    if (e.walk <= 0 || e.park || e.inSquare) return undefined
+    if (this.kerbRoads?.edges !== this.nearEdges) {
+      const roads = this.nearEdges.filter((n) => !n.foot && !this.raisedIds.has(n.id)).map((n) => {
+        const p = unpackPoints(n.points), h = n.width / 2
+        return { id: n.id, pts: p, h, x0: Math.min(...p.map((q) => q.x)) - h, x1: Math.max(...p.map((q) => q.x)) + h,
+          z0: Math.min(...p.map((q) => q.z)) - h, z1: Math.max(...p.map((q) => q.z)) + h }
+      })
+      this.kerbRoads = { edges: this.nearEdges, roads }
+    }
+    const roads = this.kerbRoads.roads
+    let L = 0
+    for (let i = 1; i < pts.length; i++) L += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].z - pts[i - 1].z)
+    const s0 = this.cutback(e.a), s1 = L - this.cutback(e.b)
+    const h = e.width / 2
+    return (x, z, ox, oz, s) => {
+      if (s < s0 || s > s1) return false
+      const q = { x: x + ox * (h + KERB_PROBE), z: z + oz * (h + KERB_PROBE) }
+      for (const r of roads) {
+        if (r.id === e.id || q.x < r.x0 || q.x > r.x1 || q.z < r.z0 || q.z > r.z1) continue
+        for (let i = 1; i < r.pts.length; i++) if (pointToSegment(q, r.pts[i - 1], r.pts[i]) < r.h - KERB_INSIDE) return false
+      }
+      return true
+    }
+  }
+
   /** How far a street is cut back at this node; 0 where it simply ends or bends. */
   private cutback(nodeId: number): number {
     const n = this.nodes.get(nodeId)
@@ -4153,7 +4202,7 @@ export class City {
       const out = roads.get(drawn) ?? new MeshBuilder()
       roads.set(drawn, out)
       const i0 = out.indices.length
-      quadStrip(out, pts, e.width, 0.05, [0.5, 0.5, 0.5], undefined, true)
+      quadStrip(out, pts, e.width, 0.05, [0.5, 0.5, 0.5], undefined, true, undefined, this.kerbTest(e, pts))
       seamClip(out, i0, e.id)
       if (stripe && e.width > stripe.cobbles + 2) {
         const side = (e.width - stripe.cobbles) / 2, off = stripe.cobbles / 2 + side / 2
@@ -6128,6 +6177,10 @@ export class City {
     // signals, tram and bus stops and métro entrances do stand in the middle of a road)
     // (from this tile and its neighbours: a stop near the edge of the tile stands by a street that may be in the next one)
     const pointKerb = new Carriageways(around.filter((e) => !this.raisedIds.has(e.id)))
+    // (a stop sign or bus stop also keeps off a PEDESTRIAN street — Golden Gate Park's car-free drives, JFK Promenade and
+    //  Music Concourse Drive, are highway=pedestrian, so pointKerb never saw them and OSM's stop nodes stood on their centre
+    //  lines: owner, 2026-12-04, 37.772576 −122.466507. Their trails stay out: a footway is not a street)
+    const signKerb = new Carriageways(around.filter((e) => !this.raisedIds.has(e.id)).map((e) => (e.foot && e.kind === 'pedestrian' ? { ...e, foot: false } : e)))
     const kerbOnly = new Set(['column', 'kiosk', 'billboard', 'postbox', 'hydrant', 'callbox', 'bikeshare', 'bikeparking', 'motoparking', 'fountain', 'litter', 'recycling', 'sanisette', 'crepes', 'glaces', 'souvenirs'])
     // (one billboard where OSM maps two a few metres apart — the two faces of one sign, or one sign twice: 14.6 m boards
     //  2-8 m apart stood through each other and fought — owner, 2026-10-06, "billboards have z fighting")
@@ -6340,8 +6393,8 @@ export class City {
       let px = f.x
       let pz = f.z
       if (kerb) {
-        if (pointKerb.inside(px, pz, 0.3)) { px += Math.cos(heading) * kerb; pz -= Math.sin(heading) * kerb }
-        ;({ x: px, z: pz } = pointKerb.toPavement(px, pz))
+        if (signKerb.inside(px, pz, 0.3)) { px += Math.cos(heading) * kerb; pz -= Math.sin(heading) * kerb }
+        ;({ x: px, z: pz } = signKerb.toRoadside(px, pz))
       }
       /*
        * A billboard turned to run along the street is a thin edge to anyone riding up it, and only glimpsed at a

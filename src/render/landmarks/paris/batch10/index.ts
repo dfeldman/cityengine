@@ -3,8 +3,9 @@
  */
 import type { MeshBuilder } from '../../../buildings.ts'
 import type { Fit } from '../../fit.ts'
-import { tourVandrezanne2, tourQuaiSeine, tourBlanqui, tourBred, tourFetes, marriottRiveGauche } from './towers.ts'
+import { tourVandrezanne2, tourQuaiSeine, tourBlanqui, tourBred, marriottRiveGauche } from './towers.ts'
+import { tourFetes, fetesNord, fetesOuest, fetesCream19, fetesCream18, fetesCream17, fetesCream16, fetesCream15, fetesGrey } from './fetes.ts'
 
 export const PARIS_BATCH10: Record<string, (out: MeshBuilder, fit: Fit) => void> = {
-  tourVandrezanne2, tourQuaiSeine, tourBlanqui, tourBred, tourFetes, marriottRiveGauche,
+  tourVandrezanne2, tourQuaiSeine, tourBlanqui, tourBred, tourFetes, fetesNord, fetesOuest, fetesCream19, fetesCream18, fetesCream17, fetesCream16, fetesCream15, fetesGrey, marriottRiveGauche,
 }

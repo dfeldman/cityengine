@@ -1091,6 +1091,14 @@ Left out on purpose:
 - Temporary or seasonal works: Garaizabal 2021, and the Olympic cauldron (summers only).
 - Reflejo VII (Javier Marín): no source places it in Paris; the edition on record stands at the Labirinto della Masone, Fontanellato.
 
+### D2: Champ de Mars / Trocadéro audit (2026-12-04)
+
+- Statue équestre du maréchal Joffre (Real del Sarte, 1939; Q13499542), place Joffre, 48.85291, 2.30284 (OSM node 8666735106 is tagged indoor=yes, so no generic figure is drawn there). Modelled 2026-12-05: guided Hunyuan from photo 3460 (a trellis2 try gave shards); entry place-joffre-equestre in paris-statues.json, pedestal estimated.
+- Procedural stand-ins now in monuments.json: Monument aux morts de la guerre de 1870 (obelisk, way 68906600), Buste de Lucien Guitry (way 69034522, bronze bust on pedestal; wants a photo).
+- Still the generic street figure (named OSM nodes, no model): Chevaux et chien (Guyot, Q18168647), L'Homme (Traverse), La Femme (Bacqué), La Danse Triomphale (Sarrabezolles, Q82308941). Taureau et daim already modelled (trocadero-taureau).
+- The four sculptures at 48.8526, 2.3032 (node 2561354466/69/71/74, height 3 at min_height 11) are the École Militaire façade's roof statues, and node 5309961080 is its clock: part of the building, skipped.
+- Unnamed OSM artworks left alone (nothing identifies them): node 7166506795 (in the Vél' d'Hiv' memorial garden, which a landmark entry owns), 12646952005 (in a 2.5 m pyramidal-roofed building outline), 12314297227, 7048913486.
+
 ## E: outdoor works on Wikidata that OSM lacks (all of Paris, 2026-11-20)
 
 Found by a Wikidata box query over the bake area: works with no OSM artwork within 25 m and no matching name within 300 m, not inside a building footprint, and not marked demolished or ended. They were then read by hand, and indoor collection pieces, reliefs, plain fountains, temporary works and anything the city already models were removed. Positions are Wikidata's: most are good to about 10 m, and four decimals means a rough placement. "Area" replaces "Seen from" (no ride-distance check was run). Not covered: works OSM maps without a name (big clusters at the Trocadéro, La Villette and the Grand Palais), and sculpture gardens missing from both sources (Musée Zadkine, Musée Bourdelle).

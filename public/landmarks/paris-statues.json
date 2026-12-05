@@ -1,1877 +1,282 @@
 [
-  {
-    "id": "trocadero-apollon-musagete",
-    "name": "Palais de Chaillot: Apollon musagète (Henri Bouchard)",
-    "asset": "trocadero-apollon-musagete",
-    "lat": 48.8624591,
-    "lon": 2.2889143,
-    "bearing": 118,
-    "plinth": [
-      4.5,
-      4.5,
-      2.0
-    ],
-    "plinthColour": "#e6e2da",
-    "range": 300,
-    "note": "Bouchard's bronze (1937) before the Paris wing, at OSM's node/5310162931; facing away from the façade 9 m behind it. assetkit img2glb guided (trellis2) from the owner's photo, 2026-12-04; 5.2 m (Wikidata); the large white marble block is the plinth (size estimated from the photo). Replaces the img2glb apollon-musagete, made from a view of the whole palace."
-  },
-  {"id": "parterre-la-dordogne", "name": "Versailles: Parterre d'Eau, bassin du Nord: La Dordogne", "asset": "la-dordogne", "attach": {"to": "Versailles: Parterre d'Eau, bassin du Nord", "at": [35.61, 1.03, -25.4], "bearing": 113}, "range": 300, "note": "img2glb model on its parterre-basins.ts pedestal, facing out from the water (parterre-attach 2026-12-04)"},
-  {"id": "parterre-nymphe-et-amour-tenant-une-guirlande-de-fleurs", "name": "Versailles: Parterre d'Eau, bassin du Nord: Nymphe et Amour tenant une guirlande de fleurs", "asset": "nymphe-et-amour-tenant-une-guirlande-de-fleurs", "attach": {"to": "Versailles: Parterre d'Eau, bassin du Nord", "at": [-16.6, 0.28, -14.51], "bearing": 201}, "range": 300, "note": "img2glb model on its parterre-basins.ts pedestal, facing out from the water (parterre-attach 2026-12-04)"},
-  {"id": "parterre-nymphe-et-enfant-a-la-conque", "name": "Versailles: Parterre d'Eau, bassin du Nord: Nymphe et enfant à la conque", "asset": "nymphe-et-enfant-a-la-conque", "attach": {"to": "Versailles: Parterre d'Eau, bassin du Nord", "at": [15.93, 1.08, 14.21], "bearing": 22}, "range": 300, "note": "img2glb model on its parterre-basins.ts pedestal, facing out from the water (parterre-attach 2026-12-04)"},
-  {"id": "parterre-nymphe-et-zephyr", "name": "Versailles: Parterre d'Eau, bassin du Midi: Nymphe et Zéphyr", "asset": "nymphe-et-zephyr", "attach": {"to": "Versailles: Parterre d'Eau, bassin du Midi", "at": [-16.62, 1.08, -14.21], "bearing": 201}, "range": 300, "note": "img2glb model on its parterre-basins.ts pedestal, facing out from the water (parterre-attach 2026-12-04)"},
-  {"id": "parterre-limier-terrassant-un-cerf", "name": "Versailles: Fontaine du Point du Jour: Limier terrassant un cerf", "asset": "limier-terrassant-un-cerf", "attach": {"to": "Versailles: Fontaine du Point du Jour", "at": [6.53, 1.23, 0.74], "bearing": 24}, "range": 300, "note": "img2glb model on its parterre-basins.ts pedestal, facing out from the water (parterre-attach 2026-12-04)"},
-  {"id": "parterre-tigre-terrassant-un-ours", "name": "Versailles: Fontaine du Point du Jour: Tigre terrassant un ours", "asset": "tigre-terrassant-un-ours", "attach": {"to": "Versailles: Fontaine du Point du Jour", "at": [3.43, 1.23, -5.6], "bearing": 294}, "range": 300, "note": "img2glb model on its parterre-basins.ts pedestal, facing out from the water (parterre-attach 2026-12-04)"},
-  {
-    "id": "genie-liberte",
-    "name": "Génie de la Liberté",
-    "model": "paris/genie-liberte.glb",
-    "front": "+x",
-    "height": 5.5,
-    "attach": {
-      "to": "Colonne de Juillet",
-      "at": [
-        0,
-        42.8,
-        0
-      ],
-      "bearing": 270
-    },
-    "range": 900,
-    "note": "On the lantern of the Colonne de Juillet"
-  },
-  {
-    "id": "cirque-horseman-left",
-    "name": "Cirque d'Hiver — left horseman",
-    "model": "paris/cirque-horseman-left.glb",
-    "front": "+x",
-    "height": 3.4,
-    "attach": {
-      "to": "Cirque d'Hiver",
-      "at": [
-        -9.6,
-        2.6,
-        -19.4
-      ],
-      "bearing": 180
-    },
-    "range": 260
-  },
-  {
-    "id": "cirque-horseman-right",
-    "name": "Cirque d'Hiver — right horseman",
-    "model": "paris/cirque-horseman-right.glb",
-    "front": "-x",
-    "height": 3.4,
-    "attach": {
-      "to": "Cirque d'Hiver",
-      "at": [
-        9.6,
-        2.6,
-        -19.4
-      ],
-      "bearing": 180
-    },
-    "range": 260,
-    "note": "A true mirror image of the left one (tools/glb/pack.ts mirror)"
-  },
-  {
-    "id": "marianne",
-    "name": "Marianne",
-    "model": "paris/marianne.glb",
-    "front": "+z",
-    "height": 9.5,
-    "attach": {
-      "to": "Monument à la République",
-      "at": [
-        0,
-        15.5,
-        0
-      ],
-      "bearing": 180
-    },
-    "range": 800
-  },
-  {
-    "id": "marianne-lion",
-    "name": "Lion of the Monument à la République",
-    "model": "paris/marianne-lion.glb",
-    "front": "+z",
-    "height": 3.0,
-    "attach": {
-      "to": "Monument à la République",
-      "at": [
-        0,
-        2.0,
-        -7.3
-      ],
-      "bearing": 180
-    },
-    "range": 300,
-    "note": "In profile beside the urn, its head turned to the front (the model's +z view)"
-  },
-  {
-    "id": "henri-iv",
-    "name": "Henri IV",
-    "model": "paris/henri-iv.glb",
-    "front": "-x",
-    "height": 4.6,
-    "lat": 48.857136,
-    "lon": 2.340968,
-    "bearing": 115,
-    "plinth": [
-      2.4,
-      5.0,
-      4.2
-    ],
-    "plinthColour": "#b3ada2",
-    "range": 320,
-    "note": "Pont Neuf, facing the Place Dauphine"
-  },
-  {
-    "id": "jeanne-darc-pyramides",
-    "name": "Jeanne d'Arc",
-    "model": "paris/jeanne-darc-pyramides.glb",
-    "front": "+z",
-    "height": 5.2,
-    "lat": 48.863879,
-    "lon": 2.332187,
-    "bearing": 205,
-    "plinth": [
-      2.2,
-      4.4,
-      4.2
-    ],
-    "plinthColour": "#c9c2b2",
-    "range": 350,
-    "note": "Place des Pyramides, facing the Tuileries"
-  },
-  {
-    "id": "clemenceau",
-    "name": "Georges Clemenceau",
-    "model": "paris/clemenceau.glb",
-    "front": "+z",
-    "height": 3.6,
-    "lat": 48.867089,
-    "lon": 2.314395,
-    "bearing": 295,
-    "plinth": [
-      3.0,
-      3.0,
-      2.6
-    ],
-    "plinthColour": "#8f8a80",
-    "range": 260
-  },
-  {
-    "id": "de-gaulle",
-    "name": "Charles de Gaulle",
-    "model": "paris/de-gaulle.glb",
-    "front": "+z",
-    "height": 3.7,
-    "lat": 48.867491,
-    "lon": 2.313601,
-    "bearing": 115,
-    "plinth": [
-      2.6,
-      2.6,
-      2.2
-    ],
-    "plinthColour": "#9a948a",
-    "range": 260,
-    "note": "Striding down the Champs-Élysées"
-  },
-  {
-    "id": "charlemagne",
-    "name": "Charlemagne et ses Leudes",
-    "model": "paris/charlemagne.glb",
-    "front": "+z",
-    "height": 6.8,
-    "lat": 48.85309,
-    "lon": 2.348222,
-    "bearing": 290,
-    "plinth": [
-      6.0,
-      6.0,
-      2.4
-    ],
-    "plinthColour": "#a8a295",
-    "range": 350
-  },
-  {
-    "id": "etienne-marcel",
-    "name": "Étienne Marcel",
-    "model": "paris/etienne-marcel.glb",
-    "front": "+x",
-    "height": 5.0,
-    "lat": 48.855673,
-    "lon": 2.35212,
-    "bearing": 200,
-    "plinth": [
-      2.6,
-      5.4,
-      4.2
-    ],
-    "plinthColour": "#b8b1a4",
-    "range": 300
-  },
-  {
-    "id": "danton",
-    "name": "Danton",
-    "model": "paris/danton.glb",
-    "front": "+z",
-    "height": 3.6,
-    "lat": 48.852265,
-    "lon": 2.339143,
-    "bearing": 0,
-    "plinth": [
-      4.6,
-      4.6,
-      4.0
-    ],
-    "plinthColour": "#bdb6a8",
-    "range": 280,
-    "note": "Carrefour de l'Odéon; OSM's 4 m plinth building replaced (paris.json)"
-  },
-  {
-    "id": "droits-group",
-    "name": "Monument des Droits de l'Homme: woman, man and child",
-    "attach": {
-      "to": "Monument des Droits de l'Homme",
-      "at": [
-        -4.2,
-        2.05,
-        -5.9
-      ],
-      "bearing": 180
-    },
-    "range": 220,
-    "note": "Theimer's bronze group on its verdigris drum. assetkit img2glb guided (Hunyuan 2.1) from one wide photograph (de.wikipedia 'Monuments de Droits d'Homme'); published in assetkit-models-paris",
-    "asset": "droits-group"
-  },
-  {
-    "id": "droits-toga",
-    "name": "Monument des Droits de l'Homme: the toga figure",
-    "attach": {
-      "to": "Monument des Droits de l'Homme",
-      "at": [
-        4.7,
-        2.05,
-        -3.9
-      ],
-      "bearing": 180
-    },
-    "range": 220,
-    "note": "Theimer's bronze man in a toga, on its verdigris drum. assetkit img2glb guided (Hunyuan 2.1) from one wide photograph (de.wikipedia 'Monuments de Droits d'Homme'); published in assetkit-models-paris",
-    "asset": "droits-toga"
-  },
-  {
-    "id": "louvois-group",
-    "name": "Fontaine Louvois: the four river goddesses and the top bowl",
-    "attach": {
-      "to": "Fontaine Louvois",
-      "at": [
-        0,
-        5.2,
-        0
-      ],
-      "bearing": 180
-    },
-    "range": 250,
-    "note": "Klagmann's Seine, Loire, Saône and Garonne back to back under the top bowl, on the upper pedestal. assetkit img2glb guided (Hunyuan 2.1) from a Commons photograph with the jets cropped out (CF7471 Paris 2e square Louvois fontaine Louvois rwk.jpg); published in assetkit-models-paris",
-    "asset": "louvois-group"
-  },
-  {
-    "id": "louvois-triton-1",
-    "name": "Fontaine Louvois: triton on a dolphin 1",
-    "attach": {
-      "to": "Fontaine Louvois",
-      "at": [
-        -1.25,
-        1.0,
-        -1.25
-      ],
-      "bearing": -135
-    },
-    "range": 120,
-    "note": "Klagmann's triton riding a dolphin at a corner of the lower pedestal (one model, four placements). assetkit img2glb guided (Hunyuan 2.1) from Commons 'Fontaine Louvois - Paris II (FR75) - 2024-12-08 - 3.jpg'; published in assetkit-models-paris",
-    "asset": "louvois-triton"
-  },
-  {
-    "id": "louvois-triton-2",
-    "name": "Fontaine Louvois: triton on a dolphin 2",
-    "attach": {
-      "to": "Fontaine Louvois",
-      "at": [
-        1.25,
-        1.0,
-        -1.25
-      ],
-      "bearing": 135
-    },
-    "range": 120,
-    "note": "Klagmann's triton riding a dolphin at a corner of the lower pedestal (one model, four placements). assetkit img2glb guided (Hunyuan 2.1) from Commons 'Fontaine Louvois - Paris II (FR75) - 2024-12-08 - 3.jpg'; published in assetkit-models-paris",
-    "asset": "louvois-triton"
-  },
-  {
-    "id": "louvois-triton-3",
-    "name": "Fontaine Louvois: triton on a dolphin 3",
-    "attach": {
-      "to": "Fontaine Louvois",
-      "at": [
-        1.25,
-        1.0,
-        1.25
-      ],
-      "bearing": 45
-    },
-    "range": 120,
-    "note": "Klagmann's triton riding a dolphin at a corner of the lower pedestal (one model, four placements). assetkit img2glb guided (Hunyuan 2.1) from Commons 'Fontaine Louvois - Paris II (FR75) - 2024-12-08 - 3.jpg'; published in assetkit-models-paris",
-    "asset": "louvois-triton"
-  },
-  {
-    "id": "louvois-triton-4",
-    "name": "Fontaine Louvois: triton on a dolphin 4",
-    "attach": {
-      "to": "Fontaine Louvois",
-      "at": [
-        -1.25,
-        1.0,
-        1.25
-      ],
-      "bearing": -45
-    },
-    "range": 120,
-    "note": "Klagmann's triton riding a dolphin at a corner of the lower pedestal (one model, four placements). assetkit img2glb guided (Hunyuan 2.1) from Commons 'Fontaine Louvois - Paris II (FR75) - 2024-12-08 - 3.jpg'; published in assetkit-models-paris",
-    "asset": "louvois-triton"
-  },
-  {
-    "id": "moliere-seated",
-    "name": "Fontaine Molière: Molière seated",
-    "attach": {
-      "to": "Fontaine Molière",
-      "at": [
-        0,
-        5.25,
-        1.9
-      ],
-      "bearing": 180
-    },
-    "range": 150,
-    "note": "Seurre's bronze Molière in the niche. assetkit img2glb guided (Hunyuan 2.1) from a Commons photograph (Fontaine Molière Paris 1er 005.jpg); published in assetkit-models-paris",
-    "asset": "moliere-seated"
-   },
-  {
-    "id": "moliere-muse-1",
-    "name": "Fontaine Molière: Muse, left",
-    "attach": {
-      "to": "Fontaine Molière",
-      "at": [
-        -2.5,
-        2.2,
-        -0.3
-      ],
-      "bearing": 180
-    },
-    "range": 150,
-    "note": "Pradier's Muse (La Comédie sérieuse, the left-hand one in photographs) on the platform; the same model stands each side. assetkit img2glb guided from a Commons photograph (Fontaine Molière Paris 1er 007.jpg); published in assetkit-models-paris",
-    "asset": "moliere-muse"
-  },
-  {
-    "id": "moliere-muse-2",
-    "name": "Fontaine Molière: Muse, right",
-    "attach": {
-      "to": "Fontaine Molière",
-      "at": [
-        2.5,
-        2.2,
-        -0.3
-      ],
-      "bearing": 180
-    },
-    "range": 150,
-    "note": "Pradier's Muse (La Comédie sérieuse, the left-hand one in photographs) on the platform; the same model stands each side. assetkit img2glb guided from a Commons photograph (Fontaine Molière Paris 1er 007.jpg); published in assetkit-models-paris",
-    "asset": "moliere-muse"
-  },
-  {
-    "id": "alfred-stevens-mascaron",
-    "name": "Fontaine Alfred-Stevens: mascaron",
-    "attach": { "to": "Fontaine Alfred-Stevens", "at": [0, 2.0, 0.65], "bearing": 180 },
-    "range": 120,
-    "note": "The carved mascaron with its console that spouts into the basin. assetkit img2glb guided from Commons P1150214 Paris IX fontaine Alfred-Stevens detail rwk.jpg; published in assetkit-models-paris",
-    "asset": "alfred-stevens-mascaron"
-  },
-  {
-    "id": "gaillon-dauphin",
-    "name": "Fontaine Gaillon: putto on a dolphin",
-    "attach": {
-      "to": "Fontaine Gaillon",
-      "at": [
-        0,
-        3.45,
-        -0.7
-      ],
-      "bearing": 180
-    },
-    "range": 150,
-    "note": "The putto with a trident astride a dolphin on the upper bowl. assetkit img2glb guided from Commons 'Fontaine Gaillon August 8, 2011.jpg'; published in assetkit-models-paris",
-    "asset": "gaillon-dauphin"
-  },
-  {
-    "id": "pastorale-group",
-    "name": "Fontaine Pastorale: shepherd",
-    "attach": { "to": "Fontaine Pastorale", "at": [-0.35, 1.55, 0.42], "bearing": 180 },
-    "range": 150,
-    "note": "The shepherd with his staff (the id says group; the single-image model kept only him). assetkit img2glb guided from Commons 'Fontaine Pastorale.jpg'",
-    "asset": "pastorale-group"
-  },
-  {
-    "id": "pastorale-sheep",
-    "name": "Fontaine Pastorale: sheep",
-    "attach": { "to": "Fontaine Pastorale", "at": [-0.95, 1.55, 0.42], "bearing": 180 },
-    "range": 150,
-    "note": "The grazing sheep at the shepherd's feet. assetkit img2glb guided from Commons 'Fontaine Pastorale.jpg'",
-    "asset": "pastorale-sheep"
-  },
-  {
-    "id": "pastorale-girl",
-    "name": "Fontaine Pastorale: girl",
-    "attach": { "to": "Fontaine Pastorale", "at": [0.9, 1.55, 0.42], "bearing": 180 },
-    "range": 150,
-    "note": "The standing girl facing the shepherd. assetkit img2glb guided from Commons 'Fontaine Pastorale.jpg'",
-    "asset": "pastorale-girl"
-  },
-  {
-    "id": "sainte-genevieve-lion-c",
-    "name": "Fontaine Sainte-Geneviève: lion mascaron (centre)",
-    "attach": { "to": "Fontaine Sainte-Geneviève", "at": [0, 0.86, 2.5], "bearing": 180 },
-    "range": 120,
-    "note": "Blue lion-head spout on the wall's inner face. assetkit img2glb guided from Commons 'Fontaine Sainte-Geneviève.jpg'; published in assetkit-models-paris",
-    "asset": "sainte-genevieve-lion"
-  },
-  {
-    "id": "sainte-genevieve-lion-e",
-    "name": "Fontaine Sainte-Geneviève: lion mascaron (east)",
-    "attach": { "to": "Fontaine Sainte-Geneviève", "at": [1.77, 0.86, 1.77], "bearing": 225 },
-    "range": 120,
-    "note": "Second lion-head spout, same model.",
-    "asset": "sainte-genevieve-lion"
-  },
-  {
-    "id": "sainte-genevieve-lion-w",
-    "name": "Fontaine Sainte-Geneviève: lion mascaron (west)",
-    "attach": { "to": "Fontaine Sainte-Geneviève", "at": [-1.77, 0.86, 1.77], "bearing": 135 },
-    "range": 120,
-    "note": "Third lion-head spout, same model.",
-    "asset": "sainte-genevieve-lion"
-  },
-  {
-    "id": "jdp-lions-west",
-    "clear": [[48.8436851, 2.3555129]],
-    "name": "Fontaine aux lions du Jardin des plantes: lion (west)",
-    "attach": { "to": "Fontaine aux lions du Jardin des plantes", "at": [-3.2, 4.0, 1.0], "bearing": 202 },
-    "range": 150,
-    "note": "Jacquemart's bronze lion on the wall's top corner. assetkit img2glb guided from Commons 'Bronze lions @ Henri Alfred Jacquemart' (30816406622); published in assetkit-models-paris",
-    "asset": "jdp-lion"
-  },
-  {
-    "id": "jdp-lions-east",
-    "name": "Fontaine aux lions du Jardin des plantes: lion (east)",
-    "attach": { "to": "Fontaine aux lions du Jardin des plantes", "at": [3.2, 4.0, 1.0], "bearing": 158 },
-    "range": 150,
-    "note": "Second lion, same model.",
-    "asset": "jdp-lion"
-  },
-  {
-    "id": "porte-doree-athena",
-    "name": "Fontaine de la Porte Dorée: Athena",
-    "attach": { "to": "Fontaine de la Porte Dorée", "at": [33.6, 7.76, 0], "bearing": 270 },
-    "range": 300,
-    "note": "Drivier's gilded bronze Athena (La France apportant la paix et la prospérité aux colonies, 1931), ~5 m with the spear, on the column at the cascade's high end, facing down the cascade. assetkit img2glb guided from Commons 'Athena porte dorée2.JPG' and 'Athena porte doree.jpg'; published in assetkit-models-paris. Not in the img2glb batch pool (checked)",
-    "asset": "porte-doree-athena"
-  },
-  {
-    "id": "reine-mascaron-e",
-    "name": "Fontaine de la Reine: mascaron (east corbel)",
-    "attach": {
-      "to": "Fontaine de la Reine",
-      "at": [
-        0.85,
-        3.3,
-        -1.07
-      ],
-      "bearing": 180
-    },
-    "range": 120,
-    "note": "Bearded mascaron corbel under the cornice, from one Commons photo (Paris - 142 rue Saint-Denis - decor fontaine de la reine), wall painted out; one model, placed twice. assetkit img2glb guided reine-mascaron",
-    "asset": "reine-mascaron"
-  },
-  {
-    "id": "reine-mascaron-w",
-    "name": "Fontaine de la Reine: mascaron (west corbel)",
-    "attach": {
-      "to": "Fontaine de la Reine",
-      "at": [
-        -0.85,
-        3.3,
-        -1.07
-      ],
-      "bearing": 180
-    },
-    "range": 120,
-    "note": "Twin of the east mascaron corbel (same model).",
-    "asset": "reine-mascaron"
-  },
-  {
-    "id": "vertbois-crown",
-    "name": "Fontaine du Vert Bois: crown cartouche",
-    "attach": {
-      "to": "Fontaine du Vert Bois",
-      "at": [
-        0,
-        6.25,
-        0.3
-      ],
-      "bearing": 180
-    },
-    "range": 150,
-    "note": "The shell-and-scrolls cartouche of the arms on the cornice block. assetkit img2glb guided from Commons 'Fontaine du Vertbois, Paris 3.jpg'; published in assetkit-models-paris",
-    "asset": "vertbois-crown"
-  },
-  {
-    "id": "vertbois-mascaron",
-    "name": "Fontaine du Vert Bois: bronze mascaron",
-    "attach": {
-      "to": "Fontaine du Vert Bois",
-      "at": [
-        0,
-        1.3,
-        0.1
-      ],
-      "bearing": 180
-    },
-    "range": 100,
-    "note": "The bronze mascaron spout low on the portal's plain face. assetkit img2glb guided (attempt 2) from Commons 'Detail of the fontaine du Vert Bois, Paris 19 November 2016.jpg'; published in assetkit-models-paris. A rough blob with its backing slab: set into the wall",
-    "asset": "vertbois-mascaron"
-  },
-  {
-    "id": "montreuil-mascaron",
-    "name": "Fontaine de la Petite-Halle: bronze mascaron",
-    "asset": "montreuil-mascaron",
-    "attach": {
-      "to": "Fontaine de la Petite-Halle",
-      "at": [
-        0,
-        1.95,
-        -1.44
-      ],
-      "bearing": 180
-    },
-    "range": 100,
-    "note": "The bearded bronze mascaron on the back of the niche. assetkit img2glb guided (hunyuan, attempt 1) from Commons 'Fontaine de Montreuil, mascaron.jpg', water jet painted out; published in assetkit-models-paris"
-  },
-  {
-    "id": "joyeuse-enfant",
-    "name": "Fontaine de Joyeuse: zinc child with jar",
-    "asset": "joyeuse-enfant",
-    "attach": {
-      "to": "Fontaine de Joyeuse",
-      "at": [
-        0,
-        2.35,
-        -0.02
-      ],
-      "bearing": 180
-    },
-    "range": 100,
-    "note": "Boitel's zinc child pouring a jar, on the tazza in the niche. assetkit img2glb guided (hunyuan, attempt 1) from Commons 'Fontaine de Joyeuse détail statue.jpg', the water jet painted out; published in assetkit-models-paris"
-  },
-  {
-    "id": "childebert-mascaron2",
-    "name": "Fontaine Childebert: bronze mascaron",
-    "asset": "childebert-mascaron2",
-    "attach": {
-      "to": "Fontaine Childebert",
-      "at": [
-        0,
-        2.05,
-        0.2
-      ],
-      "bearing": 180
-    },
-    "range": 100,
-    "note": "The bronze mascaron spout on the panel under the niche. assetkit img2glb guided --model trellis2 (attempt 2; attempt 1 was a flat slab) from Commons 'Fontaine Childebert Paris 5e (mascaron).jpg'; published in assetkit-models-paris. The chin is dark where the texture failed"
-  },
-  {
-    "id": "carmes-head",
-    "name": "Fontaine du Marché-aux-Carmes: two-faced herm head",
-    "attach": {
-      "to": "Fontaine du Marché-aux-Carmes",
-      "at": [
-        0,
-        3.05,
-        0
-      ],
-      "bearing": 180
-    },
-    "range": 150,
-    "note": "The herm head with fruit-basket crown on the pillar. assetkit img2glb guided from Commons 'Fontaine du Marché-aux-Carmes (face Commerce) Paris 6e.jpg' and 'Fontainecarmes.jpg'; published in assetkit-models-paris",
-    "asset": "carmes-head"
-   },
-  {
-    "id": "reservoir-vase",
-    "name": "Fontaine du Château d'eau de Montmartre: bronze vase",
-    "attach": {
-      "to": "Fontaine du Château d'eau de Montmartre",
-      "at": [
-        0,
-        3.02,
-        -5.55
-      ],
-      "bearing": 180
-    },
-    "range": 150,
-    "note": "The bronze vase with serpent handles on the niche ledge. assetkit img2glb guided (Hunyuan 2.1) from Commons 'Fontaine de l'Ancien Réservoir.jpg' cropped to the vase, the water jet painted out of the photo; published in assetkit-models-paris",
-    "asset": "reservoir-vase"
-  },
-  {
-    "id": "nubie-lion-1",
-    "name": "Fontaine aux Lions de Nubie: lion 1",
-    "attach": {
-      "to": "Fontaine aux Lions de Nubie",
-      "at": [
-        3.73,
-        4.4,
-        4.61
-      ],
-      "bearing": 7.0
-    },
-    "range": 220,
-    "note": "One of the eight reclining cast-iron lions, two on each pier (pose and count from Commons 'Fontaine Château Eau Pierre Simon Girard Paris 2/3'). assetkit img2glb guided (Hunyuan 2.1) from Paris 3; the cut-out carries a second lion's head behind the near one, hidden in a pair; published in assetkit-models-paris",
-    "asset": "nubie-lion"
-  },
-  {
-    "id": "nubie-lion-2",
-    "name": "Fontaine aux Lions de Nubie: lion 2",
-    "attach": {
-      "to": "Fontaine aux Lions de Nubie",
-      "at": [
-        4.61,
-        4.4,
-        3.73
-      ],
-      "bearing": 83.0
-    },
-    "range": 220,
-    "note": "One of the eight reclining cast-iron lions, two on each pier (pose and count from Commons 'Fontaine Château Eau Pierre Simon Girard Paris 2/3'). assetkit img2glb guided (Hunyuan 2.1) from Paris 3; the cut-out carries a second lion's head behind the near one, hidden in a pair; published in assetkit-models-paris",
-    "asset": "nubie-lion"
-  },
-  {
-    "id": "nubie-lion-3",
-    "name": "Fontaine aux Lions de Nubie: lion 3",
-    "attach": {
-      "to": "Fontaine aux Lions de Nubie",
-      "at": [
-        4.61,
-        4.4,
-        -3.73
-      ],
-      "bearing": 97.0
-    },
-    "range": 220,
-    "note": "One of the eight reclining cast-iron lions, two on each pier (pose and count from Commons 'Fontaine Château Eau Pierre Simon Girard Paris 2/3'). assetkit img2glb guided (Hunyuan 2.1) from Paris 3; the cut-out carries a second lion's head behind the near one, hidden in a pair; published in assetkit-models-paris",
-    "asset": "nubie-lion"
-  },
-  {
-    "id": "nubie-lion-4",
-    "name": "Fontaine aux Lions de Nubie: lion 4",
-    "attach": {
-      "to": "Fontaine aux Lions de Nubie",
-      "at": [
-        3.73,
-        4.4,
-        -4.61
-      ],
-      "bearing": 173.0
-    },
-    "range": 220,
-    "note": "One of the eight reclining cast-iron lions, two on each pier (pose and count from Commons 'Fontaine Château Eau Pierre Simon Girard Paris 2/3'). assetkit img2glb guided (Hunyuan 2.1) from Paris 3; the cut-out carries a second lion's head behind the near one, hidden in a pair; published in assetkit-models-paris",
-    "asset": "nubie-lion"
-  },
-  {
-    "id": "nubie-lion-5",
-    "name": "Fontaine aux Lions de Nubie: lion 5",
-    "attach": {
-      "to": "Fontaine aux Lions de Nubie",
-      "at": [
-        -3.73,
-        4.4,
-        -4.61
-      ],
-      "bearing": 187.0
-    },
-    "range": 220,
-    "note": "One of the eight reclining cast-iron lions, two on each pier (pose and count from Commons 'Fontaine Château Eau Pierre Simon Girard Paris 2/3'). assetkit img2glb guided (Hunyuan 2.1) from Paris 3; the cut-out carries a second lion's head behind the near one, hidden in a pair; published in assetkit-models-paris",
-    "asset": "nubie-lion"
-  },
-  {
-    "id": "nubie-lion-6",
-    "name": "Fontaine aux Lions de Nubie: lion 6",
-    "attach": {
-      "to": "Fontaine aux Lions de Nubie",
-      "at": [
-        -4.61,
-        4.4,
-        -3.73
-      ],
-      "bearing": 263.0
-    },
-    "range": 220,
-    "note": "One of the eight reclining cast-iron lions, two on each pier (pose and count from Commons 'Fontaine Château Eau Pierre Simon Girard Paris 2/3'). assetkit img2glb guided (Hunyuan 2.1) from Paris 3; the cut-out carries a second lion's head behind the near one, hidden in a pair; published in assetkit-models-paris",
-    "asset": "nubie-lion"
-  },
-  {
-    "id": "nubie-lion-7",
-    "name": "Fontaine aux Lions de Nubie: lion 7",
-    "attach": {
-      "to": "Fontaine aux Lions de Nubie",
-      "at": [
-        -4.61,
-        4.4,
-        3.73
-      ],
-      "bearing": 277.0
-    },
-    "range": 220,
-    "note": "One of the eight reclining cast-iron lions, two on each pier (pose and count from Commons 'Fontaine Château Eau Pierre Simon Girard Paris 2/3'). assetkit img2glb guided (Hunyuan 2.1) from Paris 3; the cut-out carries a second lion's head behind the near one, hidden in a pair; published in assetkit-models-paris",
-    "asset": "nubie-lion"
-  },
-  {
-    "id": "nubie-lion-8",
-    "name": "Fontaine aux Lions de Nubie: lion 8",
-    "attach": {
-      "to": "Fontaine aux Lions de Nubie",
-      "at": [
-        -3.73,
-        4.4,
-        4.61
-      ],
-      "bearing": 353.0
-    },
-    "range": 220,
-    "note": "One of the eight reclining cast-iron lions, two on each pier (pose and count from Commons 'Fontaine Château Eau Pierre Simon Girard Paris 2/3'). assetkit img2glb guided (Hunyuan 2.1) from Paris 3; the cut-out carries a second lion's head behind the near one, hidden in a pair; published in assetkit-models-paris",
-    "asset": "nubie-lion"
-  },
-  {
-    "id": "dejean-pelican",
-    "name": "Fontaine Dejean: pelican",
-    "attach": {
-      "to": "Fontaine Dejean",
-      "at": [
-        0,
-        4.08,
-        0
-      ],
-      "bearing": 180
-    },
-    "range": 150,
-    "note": "The pelican piercing its breast on the sphere that crowns the fountain (Malric). assetkit img2glb guided (Hunyuan 2.1) from Commons 'Fontaine Dejean Paris 3.jpg' and 'Fontaine Dejean.jpg'; the cut-out carries a little of the sphere at its foot; published in assetkit-models-paris",
-    "asset": "dejean-pelican"
-  },
-  {
-    "id": "francois-ier-fut",
-    "name": "Fontaine de la place François-Ier: shaft with masks and flared cup",
-    "asset": "francois-ier-fut",
-    "attach": { "to": "Fontaine de la place François-Ier", "at": [0, 1.98, 0], "bearing": 0 },
-    "range": 250,
-    "note": "Murguet's marble shaft with four paired female masks and swags under the flared openwork cup (1865). assetkit img2glb guided from Commons 'Fontaine de la Place François Ier Paris 8e haut'."
-  },
-  {
-    "id": "francois-ier-griffon-n",
-    "name": "Fontaine de la place François-Ier: winged griffin (north)",
-    "asset": "francois-ier-griffon",
-    "attach": { "to": "Fontaine de la place François-Ier", "at": [0, 0.9, 0.62], "bearing": 0 },
-    "range": 250,
-    "note": "One of four seated winged griffins round the drum; one model placed 4x. assetkit img2glb guided from Commons '... Paris 8e socle'."
-  },
-  {
-    "id": "francois-ier-griffon-e",
-    "name": "Fontaine de la place François-Ier: winged griffin (east)",
-    "asset": "francois-ier-griffon",
-    "attach": { "to": "Fontaine de la place François-Ier", "at": [0.62, 0.9, 0], "bearing": 90 },
-    "range": 250,
-    "note": "Second of four griffins (same model)."
-  },
-  {
-    "id": "francois-ier-griffon-s",
-    "name": "Fontaine de la place François-Ier: winged griffin (south)",
-    "asset": "francois-ier-griffon",
-    "attach": { "to": "Fontaine de la place François-Ier", "at": [0, 0.9, -0.62], "bearing": 180 },
-    "range": 250,
-    "note": "Third of four griffins (same model)."
-  },
-  {
-    "id": "francois-ier-griffon-w",
-    "name": "Fontaine de la place François-Ier: winged griffin (west)",
-    "asset": "francois-ier-griffon",
-    "attach": { "to": "Fontaine de la place François-Ier", "at": [-0.62, 0.9, 0], "bearing": 270 },
-    "range": 250,
-    "note": "Fourth of four griffins (same model)."
-  },
-  {
-    "id": "avril-fillette",
-    "name": "Fontaine de l'Avril: girl with flower hat",
-    "asset": "avril-fillette",
-    "attach": {
-      "to": "Fontaine de l'Avril",
-      "at": [
-        0,
-        3.91,
-        0
-      ],
-      "bearing": 180
-    },
-    "range": 250,
-    "note": "Pierre Roche's bronze girl on the pylon (1906). assetkit img2glb guided from Commons 'Paris 16e - Square Brignole-Galliera - Fontaine de l'Avril - Statue 01' (CC0). Facing bearing is a guess."
-  },
-  {
-    "id": "soufflot-triton",
-    "name": "Fontaine du Bassin Soufflot: triton and nereid",
-    "asset": "soufflot-triton",
-    "attach": {
-      "to": "Fontaine du Bassin Soufflot",
-      "at": [
-        0,
-        0.5,
-        0
-      ],
-      "bearing": 180
-    },
-    "range": 250,
-    "note": "Crauk's bronze group on its slab. assetkit img2glb guided from Commons 'Fontaine du bassin Soufflot Paris 6e' with the background painted out by hand"
-  },
-  {
-    "id": "ephresienne-figure",
-    "name": "Fontaine Ephrésienne: seated figure",
-    "asset": "ephresienne-figure",
-    "attach": {
-      "to": "Fontaine Ephrésienne",
-      "at": [
-        0,
-        3.6,
-        0
-      ],
-      "bearing": 180
-    },
-    "range": 250,
-    "note": "Jeanclos's seated bronze figure on top of the column. assetkit img2glb guided from the one Commons photo 'La fontaine Jeanclos, Paris, stalingrad'"
-  },
-  {
-    "id": "gavarni-statue",
-    "name": "Monument à Gavarni: the statue of Gavarni",
-    "attach": {
-      "to": "Monument à Gavarni",
-      "at": [
-        0,
-        6.6,
-        0
-      ],
-      "bearing": 180
-    },
-    "range": 250,
-    "note": "Denys Puech's half-length Gavarni reading. assetkit img2glb guided from the Commons photo 'Monument Gavarni 2021-06-27 - 5' with the sky painted out by hand (pale marble on pale sky had cut out as a bed); published in assetkit-models-paris. Includes a stub of the cornice it sits on",
-    "asset": "gavarni-statue"
-  },
-  {
-    "id": "miroir-sud",
-    "name": "Miroir d'eau: la Seine et ses affluents (south group)",
-    "attach": {
-      "to": "Miroir d'eau, la Seine et ses affluents",
-      "at": [
-        -0.3,
-        1.12,
-        -3.9
-      ],
-      "bearing": 0
-    },
-    "range": 250,
-    "note": "Raoul Larche's Seine reclining among putti and reeds, seated on the basin's south rim facing north. assetkit img2glb guided (Hunyuan 2.1) from Commons 'Paris 8e - Fontaine Miroir d'eau ... Groupe sud 01' cropped to the group; published in assetkit-models-paris. The putti are blobby; the model carries a slab base",
-    "asset": "miroir-sud"
-  },
-  {
-    "id": "soldatsnoirs-femme",
-    "name": "Monument aux soldats noirs morts pour la France: the woman in relief",
-    "attach": {
-      "to": "Monument aux soldats noirs morts pour la France",
-      "at": [
-        0.12,
-        1.95,
-        -0.14
-      ],
-      "bearing": 180
-    },
-    "range": 250,
-    "note": "The standing woman of the bas-relief (Biaggi). assetkit img2glb guided from Commons 'Aux soldats noirs morts pour la France.jpg', background painted out by hand (second attempt; the first, from the raw crop, lost the head); published in assetkit-models-paris. Half-relief with a thin stone backing.",
-    "asset": "soldatsnoirs-femme"
-  },
-  {
-    "id": "volontaires-groupe",
-    "name": "Monument aux Volontaires américains: the relief group",
-    "asset": "volontaires-groupe",
-    "attach": { "to": "Monument aux Volontaires américains", "at": [0, 1.08, -2.15], "bearing": 0 },
-    "range": 250,
-    "note": "The French and American soldiers clasping hands in front of the winged Victory, high relief on the front of the block (Boucher, 1923); made as a free-standing group set against the face. assetkit img2glb guided trellis2 (2nd attempt; the default model lost the centre figure) from two Commons photos ('Monument aux volontaire américains.jpg', '... juin 2014.jpeg'); the draped centre is rough. Published in assetkit-models-paris."
-  },
-  {
-    "id": "volontaires-soldat",
-    "name": "Monument aux Volontaires américains: the bronze soldier",
-    "asset": "volontaires-soldat",
-    "attach": { "to": "Monument aux Volontaires américains", "at": [0, 4.13, 0], "bearing": 0 },
-    "range": 250,
-    "note": "Jean Boucher's bronze American soldier, right arm raised with his cap, on the attic plinth of the monument (1923). assetkit img2glb guided from Commons 'Monument aux volontaires américains juin 2014.jpeg'; published in assetkit-models-paris. Height 2.4 m estimated (raised arm included)."
-  },
-  {
-    "id": "vel-dhiv-spitzer-groupe",
-    "name": "Monument de la rafle du Vél' d'Hiv' (Spitzer): the bronze group",
-    "attach": {
-      "to": "Monument de la rafle du Vél' d'Hiv' (Spitzer)",
-      "at": [
-        0,
-        2.26,
-        -0.05
-      ],
-      "bearing": 180
-    },
-    "range": 250,
-    "note": "Walter Spitzer's bronze group of deported civilians (1994): seated and kneeling adults and children. assetkit img2glb guided from Commons 'Monument des Martyrs Juifs du Veledrome d'Hiver.JPG' cropped to the group; published in assetkit-models-paris. Height 1.3 m scaled off the slab. The model carries a thin slab at its foot.",
-    "asset": "vel-dhiv-spitzer-groupe"
-  },
-  {
-    "id": "jeanne-augustin-equestre",
-    "clear": [[48.8753963, 2.3195072]],
-    "name": "Jeanne d'Arc équestre (place Saint-Augustin): horse and rider",
-    "attach": {
-      "to": "Jeanne d'Arc équestre (place Saint-Augustin)",
-      "at": [0, 3.5, 0],
-      "bearing": 90
-    },
-    "range": 250,
-    "note": "Paul Dubois's rearing-horse bronze (1896). assetkit img2glb guided from Commons 'Jeanne d'Arc Paris Paul Dubois.jpg'. Height 4.1 m (to the sword tip) estimated. at.y = pedestal top (G 0.5 + 3.0)",
-    "asset": "jeanne-augustin-equestre"
-  },
-  {
-    "id": "port-vendres-maillol-figure",
-    "name": "Monument aux morts de Port-Vendres: the reclining figure",
-    "attach": {
-      "to": "Monument aux morts de Port-Vendres (Maillol, Carrousel)",
-      "at": [0, 1.35, 0],
-      "bearing": 180
-    },
-    "range": 250,
-    "note": "Maillol's reclining woman (Tuileries cast). assetkit img2glb guided from Commons 'Monument aux morts de Port-Vendres by Aristide Maillol (Tuileries) 01/03'. Height 0.85 m estimated; at.y = block top (G 0.5 + 0.85)",
-    "asset": "monument-port-vendres-maillol-figure"
-  },
-  {
-    "id": "alphand-figure",
-    "name": "Monument à Adolphe Alphand: Alphand standing",
-    "attach": {
-      "to": "Monument à Adolphe Alphand (avenue Foch)",
-      "at": [0.08, 3.39, 0],
-      "bearing": 180
-    },
-    "range": 250,
-    "note": "Dalou's standing Alphand (1899), hat in hand. assetkit img2glb guided from Commons 'Monument Alphand (2).jpg' (cropped). Height 2.2 m estimated. at.y = G 0.5 + steps 0.34 + pedestal 2.55 (builder FIGURE_AT).",
-    "asset": "alphand-figure"
-  },
-  {
-    "id": "barye-theseus",
-    "name": "Monument à Barye: Theseus and the centaur Bienor",
-    "attach": { "to": "Monument à Barye", "at": [0, 5.35, 0], "bearing": 180 },
-    "range": 250,
-    "note": "Bernier's 1894 monument carries a cast of Barye's Theseus fighting the centaur Bienor (bronze, top of the pylon). assetkit img2glb guided from Commons 'Monument à Barye 2012.jpg'. Height 1.7 m estimated; at.y = G 0.5 + builder topY 4.85.",
-    "asset": "barye-theseus"
-  },
-  {
-    "id": "barye-seated",
-    "name": "Monument à Barye: seated allegory with child",
-    "attach": { "to": "Monument à Barye", "at": [2.2, 1.65, -1.125], "bearing": 180 },
-    "range": 250,
-    "note": "Stone seated figure with a child on the rock block at the right of the pylon. assetkit img2glb guided from Commons 'P1280342 Paris IV square Barye monument Barye rwk.jpg'. Height 1.5 m estimated; at = builder SEATED_AT.",
-    "asset": "barye-seated"
-  },
-  {
-    "id": "alphand-left",
-    "name": "Monument à Adolphe Alphand: the left group of collaborators",
-    "attach": {
-      "to": "Monument à Adolphe Alphand (avenue Foch)",
-      "at": [-0.95, 1.95, -0.05],
-      "bearing": 180
-    },
-    "range": 250,
-    "note": "Dalou's left-hand group (an engineer in a frock coat with a smaller figure beside him) leaning on the pedestal ledge. assetkit img2glb guided from a crop of Commons 'Monument Alphand (2).jpg'. Height 2.2 m estimated. at.y = G 0.5 + steps 0.34 + pedestal tier 0.95 (builder LEFT_AT).",
-    "asset": "alphand-left"
-  },
-  {
-    "id": "komitas-statue2",
-    "name": "Monument à Komitas: the bronze statue",
-    "attach": {
-      "to": "Monument à Komitas",
-      "at": [0, 2.2, 0],
-      "bearing": 180
-    },
-    "range": 250,
-    "note": "Erevantsi's Komitas (2003). assetkit img2glb guided trellis2 (2nd attempt; the first, default model, left a hole in the chest) from Commons 'Monument Komitas à Paris.jpg', background painted out by hand; published in assetkit-models-paris. Height 2.8 m estimated.",
-    "asset": "komitas-statue2"
-  },
-  {
-    "id": "jeanne-marcel-statue",
-    "name": "Jeanne d'Arc (boulevard Saint-Marcel): the standing bronze",
-    "attach": {
-      "to": "Jeanne d'Arc 1412-1431 (boulevard Saint-Marcel)",
-      "at": [0, 3.67, 0],
-      "bearing": 180
-    },
-    "range": 250,
-    "note": "Lebourg's standing Jeanne d'Arc (raised arm, shield). assetkit img2glb guided from Commons 'Statuaire de Jeanne dArc, Boulevard Saint-Marcel Paris 2008.jpg' (hand-polygon cut-out; the banner pole is not in the model). Height 2.2 m (to the raised hand) estimated. at.y = pedestal top (G 0.5 + 3.12)",
-    "asset": "jeanne-marcel-statue"
-  },
-  {
-    "id": "villemin-fontaine",
-    "name": "Fontaine du jardin Villemin: tritons, bowl and child",
-    "attach": {
-      "to": "Fontaine du jardin Villemin",
-      "at": [0, 1.12, 0],
-      "bearing": 180
-    },
-    "range": 250,
-    "note": "Martin's cast-iron group (1846): two tritons carrying a shell-edged bowl with a child and dolphins. assetkit img2glb guided from Commons 'Fontaine du jardin Villemin 03.jpg' cropped to the group. Height 1.4 m scaled off the photo against the plinth.",
-    "asset": "villemin-fontaine"
-  },
-  {
-    "id": "greard-buste",
-    "name": "Monument à Octave Gréard: the bust",
-    "attach": {
-      "to": "Monument à Octave Gréard",
-      "at": [0, 3.25, -0.05],
-      "bearing": 180
-    },
-    "range": 250,
-    "note": "Chaplain's marble bust of Octave Gréard (1909) in the arch opening. assetkit img2glb guided (default model) from Commons 'Fontaine Octave Gréard Paris 5e (buste).jpg', cropped to the bust; published in assetkit-models-paris. Height 0.75 m scaled off the arch.",
-    "asset": "greard-buste"
-  },
-  {
-    "id": "russe-soldat-cheval",
-    "name": "Monument du corps expéditionnaire russe: soldier and horse",
-    "attach": {
-      "to": "Monument du corps expéditionnaire russe",
-      "at": [
-        0,
-        1.72,
-        0
-      ],
-      "bearing": 180
-    },
-    "range": 250,
-    "note": "Sourovtsev's bronze Russian soldier with his horse (2011). assetkit img2glb guided from Commons 'Monument Corps expéditionnaire russe Paris 1.jpg'; published in assetkit-models-paris. Height 1.9 m (soldier's head) estimated.",
-    "asset": "russe-soldat-cheval"
-  },
-  {
-    "id": "pere-couple",
-    "name": "Monument aux morts du Père-Lachaise: the couple in the doorway",
-    "attach": {
-      "to": "Monument aux morts du Père-Lachaise",
-      "at": [0, 3.65, -0.45],
-      "bearing": 180
-    },
-    "range": 250,
-    "note": "Bartholome's man and woman entering the tomb (seen from behind). assetkit img2glb guided from Commons 'Père-Lachaise - Monument aux morts - après restauration 01.jpg', dark doorway painted out (second attempt; the first kept the black recess as a slab); the man's head is ragged. Height 2.0 m estimated.",
-    "asset": "pere-couple"
-  },
-  {
-    "id": "pere-gauche",
-    "name": "Monument aux morts du Père-Lachaise: the left group",
-    "attach": {
-      "to": "Monument aux morts du Père-Lachaise",
-      "at": [-2.6, 3.65, -1.0],
-      "bearing": 180
-    },
-    "range": 250,
-    "note": "The mourning group left of the door (half relief on a thin backing). assetkit img2glb guided from Commons 'Père-Lachaise - Monument aux morts - après restauration 04.jpg', wall painted out by a hand polygon. Height 2.1 m estimated.",
-    "asset": "pere-gauche"
-  },
-  {
-    "id": "pere-droite",
-    "name": "Monument aux morts du Père-Lachaise: the right group",
-    "attach": {
-      "to": "Monument aux morts du Père-Lachaise",
-      "at": [2.5, 3.65, -1.0],
-      "bearing": 180
-    },
-    "range": 250,
-    "note": "The group of the dead right of the door (half relief on a thin backing). assetkit img2glb guided from Commons 'Père-Lachaise - Monument aux morts - après restauration 01.jpg', wall painted out by a hand polygon. Height 1.9 m estimated.",
-    "asset": "pere-droite"
-  },
-  {
-    "id": "cirque-saisons",
-    "name": "Fontaine du Cirque: the four Seasons (children)",
-    "asset": "cirque-saisons",
-    "attach": {
-      "to": "Fontaine du Cirque",
-      "at": [
-        0,
-        2.87,
-        0
-      ],
-      "bearing": 180
-    },
-    "range": 250,
-    "note": "Barre's four cast-iron children (wheat, grapes, a cloak, two doves) back to back. assetkit img2glb guided from Commons 'Paris 8e Fontaine du Cirque 018' and 'Fontaine du Cirque Paris 8e 006' crops"
-  },
-  {
-    "id": "diane-diane",
-    "name": "Fontaine de Diane: Diane chasseresse",
-    "asset": "diane-diane",
-    "attach": {
-      "to": "Fontaine de Diane",
-      "at": [
-        0,
-        3.67,
-        0
-      ],
-      "bearing": 180
-    },
-    "range": 250,
-    "note": "Desprez's standing Diane on the reed tuft (1.8 m, by eye). assetkit img2glb guided (Hunyuan 2.1) from Commons 'Fontaine de Diane Paris 8e 001.jpg'; a small leaf spike on the shoulder survives the cut-out; published in assetkit-models-paris"
-  },
-  {
-    "id": "ambassadeurs-nymphe",
-    "name": "Fontaine des Ambassadeurs: nymphe",
-    "asset": "ambassadeurs-nymphe",
-    "attach": {
-      "to": "Fontaine des Ambassadeurs",
-      "at": [
-        0,
-        2.87,
-        0
-      ],
-      "bearing": 180
-    },
-    "range": 250,
-    "note": "Hittorff's bronze nymph on the reed crown (1.9 m, by eye). assetkit img2glb guided from Commons 'Fontaine des Ambassadeurs Paris 8e 003/001.jpg'."
-  },
-  {
-    "id": "arctriomphe-depart",
-    "name": "Arc de Triomphe: Le Départ des Volontaires",
-    "asset": "arctriomphe-depart",
-    "attach": {
-      "to": "Arc de Triomphe",
-      "at": [
-        14.85,
-        7.7,
-        -12.4
-      ],
-      "bearing": 158
-    },
-    "range": 700,
-    "note": "Rude's group on the Champs-Élysées face, north pier, on the builder's pedestal (y 7.7); 11.6 m high (Wikipedia). assetkit img2glb guided (Hunyuan 2.1) from Commons 'DetailArc2007.jpg', a three-quarter view (straight-on photos of the reliefs came out as flat cards); the model's back is turned 22° from its front, hence bearing 158, its back 1.3 m behind its origin."
-  },
-  {
-    "id": "arctriomphe-paix",
-    "name": "Arc de Triomphe: La Paix de 1815",
-    "asset": "arctriomphe-paix",
-    "attach": {
-      "to": "Arc de Triomphe",
-      "at": [
-        14.85,
-        7.7,
-        12.3
-      ],
-      "bearing": 11
-    },
-    "range": 700,
-    "note": "Etex's group on the Grande Armée face, north pier, on the builder's pedestal (y 7.7); 11.6 m high (Wikipedia). assetkit img2glb guided (Hunyuan 2.1) from Commons 'Arc Main Reliefs 2.jpg', a three-quarter view; its back turned 11° from its front, 1.2 m behind its origin."
-  },
-  {
-    "id": "arctriomphe-triomphe",
-    "name": "Arc de Triomphe: Le Triomphe de 1810",
-    "asset": "arctriomphe-triomphe",
-    "attach": {
-      "to": "Arc de Triomphe",
-      "at": [
-        -14.85,
-        7.7,
-        -12.2
-      ],
-      "bearing": 180
-    },
-    "range": 700,
-    "note": "Cortot's group on the Champs-Élysées face, south pier, on the builder's pedestal (y 7.7); 11.6 m high (Wikipedia). assetkit img2glb guided, TRELLIS 2 (three Hunyuan attempts gave flat cards or a blank slab) from Commons 'Arc de Triomphe img 2861.jpg', nearly straight on; 2.4 m deep, its back 1.1 m behind its origin."
-  },
-  {
-    "id": "arctriomphe-resistance",
-    "name": "Arc de Triomphe: La Résistance de 1814",
-    "asset": "arctriomphe-resistance",
-    "attach": {
-      "to": "Arc de Triomphe",
-      "at": [
-        -14.85,
-        7.7,
-        12.45
-      ],
-      "bearing": 20
-    },
-    "range": 700,
-    "note": "Etex's group on the Grande Armée face, south pier, on the builder's pedestal (y 7.7); 11.6 m high (Wikipedia). assetkit img2glb guided (Hunyuan 2.1) from Commons 'La Résistance de 1814 by Antoine Étex (10047435105).jpg', a three-quarter view, turned upright by hand (guided ignores EXIF) and cropped locally; its back turned 20° from its front, 1.4 m behind its origin."
-  },
-  {
-    "id": "carrousel-quadriga",
-    "name": "Arc de Triomphe du Carrousel: quadriga",
-    "asset": "carrousel-quadriga",
-    "attach": {
-      "to": "Arc de Triomphe du Carrousel",
-      "at": [
-        0,
-        17.5,
-        0
-      ],
-      "bearing": 0
-    },
-    "range": 450,
-    "note": "Bosio's four horses (1828), the chariot and Peace, on the builder's plinth (y 17.5), facing the Louvre (+z). 3.9 m high, by eye against the Victories and the plinth. assetkit img2glb guided (Hunyuan 2.1) from Commons 'Peace riding in a triumphal chariot Bosio Carrousel.jpg', cropped between the Victories"
-  },
-  {
-    "id": "carrousel-victoire-sud",
-    "name": "Arc de Triomphe du Carrousel: gilded Victory (sud)",
-    "asset": "carrousel-victoire",
-    "attach": {
-      "to": "Arc de Triomphe du Carrousel",
-      "at": [
-        3.55,
-        17.5,
-        0.6
-      ],
-      "bearing": 0
-    },
-    "range": 450,
-    "note": "One of Lemot's two gilded renommées (Peace and Victory, 1809) beside the quadriga; one model (the left one in the photo) stands for both. 2.9 m, by eye. assetkit img2glb guided from Commons 'Peace riding in a triumphal chariot Bosio Carrousel.jpg'"
-  },
-  {
-    "id": "carrousel-victoire-nord",
-    "name": "Arc de Triomphe du Carrousel: gilded Victory (nord)",
-    "asset": "carrousel-victoire",
-    "attach": {
-      "to": "Arc de Triomphe du Carrousel",
-      "at": [
-        -3.55,
-        17.5,
-        0.6
-      ],
-      "bearing": 0
-    },
-    "range": 450,
-    "note": "One of Lemot's two gilded renommées (Peace and Victory, 1809) beside the quadriga; one model (the left one in the photo) stands for both. 2.9 m, by eye. assetkit img2glb guided from Commons 'Peace riding in a triumphal chariot Bosio Carrousel.jpg'"
-  },
-  {
-    "id": "carrousel-cuirassier",
-    "name": "Arc de Triomphe du Carrousel: the cuirassier (Taunay)",
-    "asset": "carrousel-cuirassier",
-    "attach": {
-      "to": "Arc de Triomphe du Carrousel",
-      "at": [
-        7.85,
-        12.5,
-        4.2
-      ],
-      "bearing": 0
-    },
-    "range": 350,
-    "note": "On the entablature's break over its column, east (Louvre) face, in the order frwiki gives (left to right as seen from outside); 2.5 m, the builder's guess. assetkit img2glb guided from Commons 'Paris 1er - Arc de triomphe du Carrousel - Le cuirassier (Charles-Auguste Taunay) - Copie de 2024.jpg'"
-  },
-  {
-    "id": "carrousel-dragon",
-    "name": "Arc de Triomphe du Carrousel: the dragoon (Corbet)",
-    "asset": "carrousel-dragon",
-    "attach": {
-      "to": "Arc de Triomphe du Carrousel",
-      "at": [
-        3.3,
-        12.5,
-        4.2
-      ],
-      "bearing": 0
-    },
-    "range": 350,
-    "note": "On the entablature's break over its column, east (Louvre) face, in the order frwiki gives (left to right as seen from outside); 2.5 m, the builder's guess. assetkit img2glb guided from Commons 'Paris 1er - Arc de triomphe du Carrousel - Le dragon (Charles-Louis Corbet) - Copie de 2024.jpg'"
-  },
-  {
-    "id": "carrousel-chasseur",
-    "name": "Arc de Triomphe du Carrousel: the chasseur à cheval (Foucou)",
-    "asset": "carrousel-chasseur",
-    "attach": {
-      "to": "Arc de Triomphe du Carrousel",
-      "at": [
-        -3.3,
-        12.5,
-        4.2
-      ],
-      "bearing": 0
-    },
-    "range": 350,
-    "note": "On the entablature's break over its column, east (Louvre) face, in the order frwiki gives (left to right as seen from outside); 2.5 m, the builder's guess. assetkit img2glb guided from Commons 'Paris 1er - Arc de triomphe du Carrousel - Le chasseur à cheval (Jean-Joseph Foucou) - Copie de 2024.jpg'"
-  },
-  {
-    "id": "carrousel-carabinier-cheval",
-    "name": "Arc de Triomphe du Carrousel: the carabinier (Chinard)",
-    "asset": "carrousel-carabinier-cheval",
-    "attach": {
-      "to": "Arc de Triomphe du Carrousel",
-      "at": [
-        -7.85,
-        12.5,
-        4.2
-      ],
-      "bearing": 0
-    },
-    "range": 350,
-    "note": "On the entablature's break over its column, east (Louvre) face, in the order frwiki gives (left to right as seen from outside); 2.5 m, the builder's guess. assetkit img2glb guided from Commons 'Paris 1er - Arc de triomphe du Carrousel - Le carabinier (Joseph Chinard) - Copie de 2024.jpg'"
-  },
-  {
-    "id": "carrousel-grenadier",
-    "name": "Arc de Triomphe du Carrousel: the grenadier (Dardel)",
-    "asset": "carrousel-grenadier",
-    "attach": {
-      "to": "Arc de Triomphe du Carrousel",
-      "at": [
-        -7.85,
-        12.5,
-        -4.2
-      ],
-      "bearing": 180
-    },
-    "range": 350,
-    "note": "On the entablature's break over its column, west (Tuileries) face, in the order frwiki gives (left to right as seen from outside); 2.5 m, the builder's guess. assetkit img2glb guided from Commons 'Paris 1er - Arc de triomphe du Carrousel - Le grenadier (Robert-Guillaume Dardel) - Copie de 2024.jpg'"
-  },
-  {
-    "id": "carrousel-carabinier-infanterie",
-    "name": "Arc de Triomphe du Carrousel: the carabinier de ligne (Mouton)",
-    "asset": "carrousel-carabinier-infanterie",
-    "attach": {
-      "to": "Arc de Triomphe du Carrousel",
-      "at": [
-        -3.3,
-        12.5,
-        -4.2
-      ],
-      "bearing": 180
-    },
-    "range": 350,
-    "note": "On the entablature's break over its column, west (Tuileries) face, in the order frwiki gives (left to right as seen from outside); 2.5 m, the builder's guess. assetkit img2glb guided from Commons 'Paris 1er - Arc de triomphe du Carrousel - Le carabinier d'infanterie (Antoine Mouton) - Copie de 2024.jpg'"
-  },
-  {
-    "id": "carrousel-artilleur",
-    "name": "Arc de Triomphe du Carrousel: the gunner (Bridan)",
-    "asset": "carrousel-artilleur",
-    "attach": {
-      "to": "Arc de Triomphe du Carrousel",
-      "at": [
-        3.3,
-        12.5,
-        -4.2
-      ],
-      "bearing": 180
-    },
-    "range": 350,
-    "note": "On the entablature's break over its column, west (Tuileries) face, in the order frwiki gives (left to right as seen from outside); 2.5 m, the builder's guess. assetkit img2glb guided from Commons 'Paris 1er - Arc de triomphe du Carrousel - L'artilleur (Charles-Antoine Bridan) - Copie de 2024.jpg'"
-  },
-  {
-    "id": "carrousel-sapeur",
-    "name": "Arc de Triomphe du Carrousel: the sapper (Dumont)",
-    "asset": "carrousel-sapeur",
-    "attach": {
-      "to": "Arc de Triomphe du Carrousel",
-      "at": [
-        7.85,
-        12.5,
-        -4.2
-      ],
-      "bearing": 180
-    },
-    "range": 350,
-    "note": "On the entablature's break over its column, west (Tuileries) face, in the order frwiki gives (left to right as seen from outside); 2.5 m, the builder's guess. assetkit img2glb guided from Commons 'Paris 1er - Arc de triomphe du Carrousel - Le sapeur (Jacques-Edme Dumont) - Copie de 2024.jpg'"
-  },
-  {
-    "id": "trocadero-jeunesse",
-    "name": "Palais de Chaillot parvis: La Jeunesse (Descatoire)",
-    "asset": "trocadero-jeunesse",
-    "attach": {
-      "to": "Parvis du Trocadéro",
-      "at": [
-        -23.1,
-        2.5,
-        -16.3
-      ],
-      "bearing": 90
-    },
-    "range": 300,
-    "note": "Gilded bronze (1937) on the builder's pedestal, facing the axis; 3.0 m by eye. OSM's artwork node for Descatoire's La Jeunesse. assetkit img2glb guided from Commons 'Statue pigeon, real pigeon (30138611911).jpg' (the pigeon on her head is in the model)."
-  },
-  {
-    "id": "trocadero-flore",
-    "name": "Palais de Chaillot parvis: Flore (Gimond), stand-in",
-    "asset": "trocadero-nue",
-    "attach": {
-      "to": "Parvis du Trocadéro",
-      "at": [
-        -23.1,
-        2.5,
-        -5.53
-      ],
-      "bearing": 90
-    },
-    "range": 300,
-    "note": "Gilded bronze (1937) on the builder's pedestal, facing the axis; 3.0 m by eye. OSM: Gimond's Flore. No usable photo of it on Commons (French freedom of panorama); the nude with the fruit (trocadero-nue, identity unchecked) stands in."
-  },
-  {
-    "id": "trocadero-matin",
-    "name": "Palais de Chaillot parvis: Le Matin (Pryas), stand-in",
-    "asset": "trocadero-drapee",
-    "attach": {
-      "to": "Parvis du Trocadéro",
-      "at": [
-        -23.1,
-        2.5,
-        5.24
-      ],
-      "bearing": 90
-    },
-    "range": 300,
-    "note": "Gilded bronze (1937) on the builder's pedestal, facing the axis; 3.0 m by eye. OSM: Pryas's Le Matin. No usable photo; Desruelles's Les fruits (trocadero-drapee) stands in."
-  },
-  {
-    "id": "trocadero-campagne",
-    "name": "Palais de Chaillot parvis: La Campagne (Cornet), stand-in",
-    "asset": "trocadero-jeunesse",
-    "attach": {
-      "to": "Parvis du Trocadéro",
-      "at": [
-        -23.1,
-        2.5,
-        16.01
-      ],
-      "bearing": 90
-    },
-    "range": 300,
-    "note": "Gilded bronze (1937) on the builder's pedestal, facing the axis; 3.0 m by eye. OSM: Cornet's La Campagne. No usable photo; Descatoire's La Jeunesse stands in."
-  },
-  {
-    "id": "trocadero-oiseaux",
-    "name": "Palais de Chaillot parvis: Les Oiseaux (Brasseur), stand-in",
-    "asset": "trocadero-drapee",
-    "attach": {
-      "to": "Parvis du Trocadéro",
-      "at": [
-        23.1,
-        2.5,
-        -16.3
-      ],
-      "bearing": 270
-    },
-    "range": 300,
-    "note": "Gilded bronze (1937) on the builder's pedestal, facing the axis; 3.0 m by eye. OSM: Brasseur's Les Oiseaux. No usable photo; Desruelles's Les fruits stands in."
-  },
-  {
-    "id": "trocadero-jardins",
-    "name": "Palais de Chaillot parvis: Les Jardins (Couturier), stand-in",
-    "asset": "trocadero-jeunesse",
-    "attach": {
-      "to": "Parvis du Trocadéro",
-      "at": [
-        23.1,
-        2.5,
-        -5.53
-      ],
-      "bearing": 270
-    },
-    "range": 300,
-    "note": "Gilded bronze (1937) on the builder's pedestal, facing the axis; 3.0 m by eye. OSM: Couturier's Les Jardins. No usable photo; Descatoire's La Jeunesse stands in."
-  },
-  {
-    "id": "trocadero-printemps",
-    "name": "Palais de Chaillot parvis: Le Printemps (Niclausse), stand-in",
-    "asset": "trocadero-nue",
-    "attach": {
-      "to": "Parvis du Trocadéro",
-      "at": [
-        23.1,
-        2.5,
-        5.24
-      ],
-      "bearing": 270
-    },
-    "range": 300,
-    "note": "Gilded bronze (1937) on the builder's pedestal, facing the axis; 3.0 m by eye. OSM: Niclausse's Le Printemps. No usable photo; the nude with the fruit (trocadero-nue, identity unchecked) stands in."
-  },
-  {
-    "id": "trocadero-fruits",
-    "name": "Palais de Chaillot parvis: Les Fruits (Desruelles)",
-    "asset": "trocadero-drapee",
-    "attach": {
-      "to": "Parvis du Trocadéro",
-      "at": [
-        23.1,
-        2.5,
-        16.01
-      ],
-      "bearing": 270
-    },
-    "range": 300,
-    "note": "Gilded bronze (1937) on the builder's pedestal, facing the axis; 3.0 m by eye. OSM's artwork node for Desruelles's Les fruits. assetkit img2glb guided from Commons 'Palais de Chaillot-Sculpture exterieur-DSC 2346w.jpg' (its description names it)."
-  },
-  {
-    "id": "trocadero-taureau",
-    "name": "Jardins du Trocadéro: Taureau et daim (Jouve)",
-    "asset": "trocadero-taureau",
-    "lat": 48.8614443,
-    "lon": 2.2892128,
-    "bearing": 44,
-    "plinth": [
-      2.6,
-      2.6,
-      1.3
-    ],
-    "plinthColour": "#cfc6b4",
-    "range": 300,
-    "note": "Paul Jouve's gilded bronze (1937) at the head of the Fontaine de Varsovie, at OSM's artwork node; facing the fountain's axis (a guess: the photo sees it side on). 3.5 m and the round pedestal 1.3 m by eye. assetkit img2glb guided from Commons 'Taureau Daim Fontaines Trocadéro Paris 1.jpg'. Its pair, Guyot's Chevaux et chien (x +16.5 in the fountain's frame), has no usable photo."
-  },
-  {
-    "id": "trocadero-jeunesse-poisson",
-    "name": "Jardins du Trocadéro: La Jeunesse (Pierre Poisson)",
-    "asset": "trocadero-jeunesse-poisson",
-    "lat": 48.8610166,
-    "lon": 2.2906854,
-    "bearing": 110,
-    "range": 300,
-    "note": "The carved block at the river end of the Fontaine de Varsovie, east side, the pair of Drivier's La Joie de vivre (img2glb batch, west); at the point assetkit's subject gives (the mirror of La Joie de vivre across the axis). Its carved face toward the river (bearing 110 turns the model's 24° yaw onto 134); 2.4 m to match its pair, on the ground: a pedestal would turn with the bearing, 24° off the block. assetkit img2glb guided from Commons 'Sculpture de Pierre-Marie Poisson, Paris.jpg' (one face only, so a second copy, trocadero-jeunesse-poisson-dos, stands back to back with it, each 0.55 m off the block's middle). The batch model of it, la-jeunesse-poisson, was rejected in review."
-  },
-  {
-    "id": "trocadero-jeunesse-poisson-dos",
-    "name": "Jardins du Trocadéro: La Jeunesse (Pierre Poisson), garden face",
-    "asset": "trocadero-jeunesse-poisson",
-    "lat": 48.8610234,
-    "lon": 2.2906746,
-    "bearing": 290,
-    "range": 300,
-    "note": "The garden face of the block: the same model as trocadero-jeunesse-poisson turned round, back to back with it (the real block is carved on both long faces; the photo shows one)."
-  },
-  {
-    "id": "trocadero-hercule",
-    "name": "Palais de Chaillot: Hercule et le taureau de Crète (Pommier)",
-    "asset": "trocadero-hercule",
-    "lat": 48.8618269,
-    "lon": 2.2879801,
-    "bearing": 134,
-    "plinth": [
-      2.6,
-      2.6,
-      2.0
-    ],
-    "plinthColour": "#d8cfbd",
-    "range": 400,
-    "note": "Albert Pommier's bronze (1937) on the terrace below the Paris wing, the pair of Bouchard's Apollon (img2glb batch, apollon-musagete); at OSM's artwork node, facing the gardens; 5.2 m as Apollon, the stone pedestal 2 m by eye. assetkit img2glb guided from Commons 'Statue on Palais de Chaillot(01).JPG', cut out with a window mullion's ghost erased by hand (the straight crop fused a wall panel in; 'Hercule Palais Chaillot Paris 1.jpg' gave a flat card)."
-  },
-  {
-    "id": "theatre-marine-nymphe",
-    "name": "Fontaine du Théâtre-Français: Nymphe marine",
-    "asset": "theatre-marine-nymphe",
-    "attach": {
-      "to": "Fontaine du Théâtre-Français — Nymphe marine",
-      "at": [
-        0,
-        6.9,
-        0
-      ],
-      "bearing": 180
-    },
-    "range": 250,
-    "note": "Carrier-Belleuse's bronze nymph with an oar (2.3 m by eye) on the upper bowl's cap. assetkit img2glb guided from Commons 'Fontaine Nymphe Marine 2026-08-12 1 and 2' (the main photo is a back view)."
-  },
-  {
-    "id": "theatre-fluviale-nymphe",
-    "name": "Fontaine du Théâtre-Français: Nymphe fluviale",
-    "asset": "theatre-fluviale-nymphe",
-    "attach": {
-      "to": "Fontaine du Théâtre-Français — Nymphe fluviale",
-      "at": [
-        0,
-        6.9,
-        0
-      ],
-      "bearing": 180
-    },
-    "range": 250,
-    "note": "Moreau's winged bronze nymph with a reed (2.3 m by eye) on the upper bowl's cap. assetkit img2glb guided from Commons 'Fontaine Nymphe Fluviale Paris 5 and 2' (EXIF-upright crops)."
-  },
-  {
-    "id": "coq-fontaine",
-    "name": "Fontaine du Coq: cast-iron fountain",
-    "asset": "coq-fontaine",
-    "attach": {
-      "to": "Fontaine du Coq",
-      "at": [
-        0,
-        1.0,
-        0.62
-      ],
-      "bearing": 180
-    },
-    "range": 250,
-    "note": "The small cast-iron wall fountain (1.7 m by eye) in the stone niche. assetkit img2glb guided from Commons 'Fontaine du Coq.jpg' (one crop)."
-  },
-  {
-    "id": "tombe-monge-buste",
-    "name": "Mausolée de Gaspard Monge: buste",
-    "asset": "tombe-monge-buste",
-    "attach": {
-      "to": "Mausolée de Gaspard Monge",
-      "at": [
-        0,
-        4.15,
-        0
-      ],
-      "bearing": 180
-    },
-    "range": 250,
-    "note": "Marble bust of Monge (0.6 m with its block) on the aedicule's pedestal. assetkit img2glb guided from Commons 'Perelachaise-Monge-p1000360.jpg' (one crop, first attempt)."
-  },
-  {
-    "id": "dantan-pleureuse-g",
-    "name": "Monument funéraire de Dantan: pleureuse gauche",
-    "asset": "dantan-pleureuse-g",
-    "attach": {
-      "to": "Monument funéraire de Dantan (Père-Lachaise)",
-      "at": [
-        -0.78,
-        2.09,
-        -0.46
-      ],
-      "bearing": 180
-    },
-    "range": 250,
-    "note": "Veiled mourning woman, hands to her face, 1.6 m by eye. assetkit img2glb guided from Commons 'Dantan div. 4 Père-Lachaise (2).jpg' (one crop, first attempt)."
-  },
-  {
-    "id": "dantan-pleureuse-g-bis",
-    "name": "Monument funéraire de Dantan: pleureuse droite (même modèle)",
-    "asset": "dantan-pleureuse-g",
-    "attach": {
-      "to": "Monument funéraire de Dantan (Père-Lachaise)",
-      "at": [
-        0.78,
-        2.09,
-        -0.46
-      ],
-      "bearing": 180
-    },
-    "range": 250,
-    "note": "The right-hand mourner reuses the left one's model: two Modly attempts at the right figure (tree-occluded crop) failed."
-  },
-  {
-    "id": "baudelaire-poete",
-    "name": "Cénotaphe de Baudelaire: the poet and genie relief",
-    "asset": "baudelaire-poete",
-    "attach": {
-      "to": "Cénotaphe de Baudelaire",
-      "at": [0, 1.42, 0.9],
-      "bearing": 180
-    },
-    "range": 250,
-    "note": "Charmoy's high relief on the stele (poet, hands to chin, over the bat-winged genie). assetkit img2glb guided, 2nd attempt, from Commons 'Charles Baudelaire cénotaphe 2024.jpg' with the stele painted out by a hand polygon (the first, plain crop kept a slab of the stele and made two heads). Height 2.8 m estimated."
-  },
-  {
-    "id": "baudelaire-gisant",
-    "name": "Cénotaphe de Baudelaire: the recumbent wrapped figure",
-    "asset": "baudelaire-gisant",
-    "attach": {
-      "to": "Cénotaphe de Baudelaire",
-      "at": [0, 1.12, -0.1],
-      "bearing": 270
-    },
-    "range": 250,
-    "note": "The poet's wrapped recumbent figure on the slab, head toward the stele. assetkit img2glb guided, 2nd attempt, from Commons 'Baudelaire's grave 01.jpg' (the 1st, from the 2024 front photo, made a standing hooded man). Height 0.4 m estimated; bearing 270 is a guess to lay it along z."
-  },
-  {
-    "id": "arts-metiers-travail",
-    "name": "Fontaine des Arts-et-Métiers: le Travail (Gumery, north basin, west end)",
-    "asset": "arts-metiers-travail",
-    "attach": { "to": "Fontaine des Arts-et-Métiers", "at": [-1.45, 1.45, 13.85], "bearing": 335 },
-    "range": 250,
-    "note": "Seated bronze allegory on the plinth ledge. assetkit img2glb guided from Commons photos; published in assetkit-models-paris"
-  },
-  {
-    "id": "arts-metiers-agriculture",
-    "name": "Fontaine des Arts-et-Métiers: l'Agriculture (Gumery, north basin, east end)",
-    "asset": "arts-metiers-agriculture",
-    "attach": { "to": "Fontaine des Arts-et-Métiers", "at": [1.45, 1.45, 13.85], "bearing": 25 },
-    "range": 250,
-    "note": "Seated bronze allegory on the plinth ledge. assetkit img2glb guided from Commons photos; published in assetkit-models-paris"
-  },
-  {
-    "id": "arts-metiers-euterpe",
-    "name": "Fontaine des Arts-et-Métiers: Euterpe (Ottin, south basin, west end)",
-    "asset": "arts-metiers-euterpe",
-    "attach": { "to": "Fontaine des Arts-et-Métiers", "at": [-1.45, 1.45, -13.85], "bearing": 205 },
-    "range": 250,
-    "note": "Seated bronze allegory on the plinth ledge. assetkit img2glb guided from Commons photos; published in assetkit-models-paris"
-  },
-  {
-    "id": "arts-metiers-mercure",
-    "name": "Fontaine des Arts-et-Métiers: Mercure (Ottin, south basin, east end)",
-    "asset": "arts-metiers-travail",
-    "attach": { "to": "Fontaine des Arts-et-Métiers", "at": [1.45, 1.45, -13.85], "bearing": 155 },
-    "range": 250,
-    "note": "STAND-IN: Mercure (Ottin) wants his own Modly model, but three attempts from the only usable Commons photo failed (the cut-out kept the pedestal and falling water), so the seated male bronze of le Travail is reused here."
-  },
-  {
-    "id": "tolstoi-femme-enfant",
-    "name": "Fontaine du square Tolstoï: Femme et enfant (Cassou, 1934)",
-    "asset": "tolstoi-femme-enfant",
-    "attach": { "to": "Fontaine du square Tolstoï", "at": [0, 1.60, 0], "bearing": 180 },
-    "range": 200,
-    "note": "Cassou's marble woman with a child on her shoulder, on the top basin's pedestal. assetkit img2glb guided from Commons 'Fontaine du square Tolstoï, Paris 16e 3.jpg'; published in assetkit-models-paris"
-  },
-  {
-    "id": "monument-soldats-tchecoslovaques-groupe",
-    "name": "Monument aux soldats tchécoslovaques: bronze group",
-    "asset": "monument-soldats-tchecoslovaques-groupe",
-    "attach": { "to": "Monument aux soldats tchécoslovaques (Père-Lachaise)", "at": [0, 1.84, 0], "bearing": 0 },
-    "range": 200,
-    "note": "Bronze group (Marianne, dying soldier, widow, Czechoslovakia) on the granite slab; from a Commons panoramio photo via assetkit guided."
-  },
-  {
-    "id": "opex-soldats",
-    "name": "Monument OPEX: six soldiers carrying the coffin (Vigny, 2019)",
-    "asset": "opex-soldats",
-    "attach": { "to": "Monument aux morts pour la France en opérations extérieures", "at": [0, 0.95, 0], "bearing": 0 },
-    "range": 250,
-    "note": "The bronze group of six soldiers bearing an invisible coffin, on the plaza's middle. assetkit img2glb guided from Commons 'Monument aux morts pour la France en OPEX - Statue - Paris 15 - Aout 2022 - Djiril5c - 3.jpg'; published in assetkit-models-paris"
-  },
-  {
-    "id": "travailleurs-figure",
-    "name": "Monument aux travailleurs municipaux: veiled mourner",
-    "asset": "travailleurs-figure",
-    "attach": { "to": "Monument aux travailleurs municipaux (Père-Lachaise)", "at": [0, 1.25, -0.5], "bearing": 180 },
-    "range": 250,
-    "note": "The veiled seated woman with a palm against the pedestal front. assetkit img2glb guided from Commons 'Père-Lachaise - Monument aux travailleurs municipaux 10.jpg'; height 1.5 m by eye."
-  },
-  {
-    "id": "belfort-figure",
-    "name": "Monument aux défenseurs de Belfort: allegorical woman",
-    "asset": "belfort-figure",
-    "attach": { "to": "Monument aux défenseurs de Belfort 1870-1871 (Père-Lachaise)", "at": [0, 1.2, -0.34], "bearing": 180 },
-    "range": 250,
-    "note": "Bronze woman with a raised laurel branch on the front plinth. assetkit img2glb guided from Commons 'Père-Lachaise - Division 54 - Monument à la mémoire des défenseurs de Belfort 1870-71 01.jpg'; 1.8 m by eye."
-  },
-  {
-    "id": "belfort-buste",
-    "name": "Monument aux défenseurs de Belfort: officer bust",
-    "asset": "belfort-buste",
-    "attach": { "to": "Monument aux défenseurs de Belfort 1870-1871 (Père-Lachaise)", "at": [0, 3.3, 0], "bearing": 180 },
-    "range": 250,
-    "note": "Bronze bust of the officer on top of the pedestal, same photo; 0.75 m by eye."
-  },
-  {
-    "id": "legru-femme-gauche",
-    "name": "Legru-Lhenoret tomb: woman holding the chain (left)",
-    "asset": "legru-femme-gauche",
-    "attach": { "to": "Monument funéraire de Legru et Lhenoret (Père-Lachaise)", "at": [-0.98, 1.38, 0], "bearing": 180 },
-    "range": 250,
-    "note": "Seated bronze woman on the left drum reaching to the stele, chain in her hands. assetkit img2glb guided from Commons 'Père-Lachaise - Division 1 - Legru et Lhenoret 03.jpg'; height 1.25 m by eye."
-  },
-  {
-    "id": "legru-femme-droite",
-    "name": "Legru-Lhenoret tomb: woman reaching out (right)",
-    "asset": "legru-femme-droite",
-    "attach": { "to": "Monument funéraire de Legru et Lhenoret (Père-Lachaise)", "at": [0.98, 1.38, 0], "bearing": 180 },
-    "range": 250,
-    "note": "Seated bronze woman on the right drum, arm stretched to the stele. assetkit img2glb guided from Commons 'Père-Lachaise - Division 1 - Legru et Lhenoret 03.jpg'; height 1.25 m by eye."
-  },
-  {
-    "id": "coloniale-republique",
-    "name": "Expansion coloniale fragments: the two-women group with a basin",
-    "asset": "coloniale-republique",
-    "attach": { "to": "Monument à la Gloire de l'expansion coloniale française (fragments)", "at": [-4.9, 0.68, 3.3], "bearing": 200 },
-    "range": 250,
-    "note": "Weathered stone group (a seated woman by a basin, a standing woman before a broken stele), lying on the gravel. assetkit img2glb guided from Commons 'Fragments Monument Gloire Expansion Coloniale ... 2021-05-09 - 1.jpg' (left piece); 1.9 m by eye."
-  },
-  {
-    "id": "coloniale-couchee",
-    "name": "Expansion coloniale fragments: the reclining piece",
-    "asset": "coloniale-couchee",
-    "attach": { "to": "Monument à la Gloire de l'expansion coloniale française (fragments)", "at": [3.5, 0.6, -2.8], "bearing": 200 },
-    "range": 250,
-    "note": "The long reclining fragment (figure on a broken block) lying on the gravel. assetkit img2glb guided from Commons '... 2026-08-10 - 13.jpg'; 0.9 m high by eye."
-  },
-  {
-    "id": "coloniale-femme",
-    "name": "Expansion coloniale fragments: the seated draped woman",
-    "asset": "coloniale-femme",
-    "attach": { "to": "Monument à la Gloire de l'expansion coloniale française (fragments)", "at": [1.7, 0.62, 1.1], "bearing": 200 },
-    "range": 250,
-    "note": "Standing draped woman holding a cloth, from Commons '... 2026-08-10 - 3.jpg'; 2.2 m by eye."
-  },
-  {
-    "id": "coloniale-coq",
-    "name": "Expansion coloniale fragments: the cockerel and globe block",
-    "asset": "coloniale-coq",
-    "attach": { "to": "Monument à la Gloire de l'expansion coloniale française (fragments)", "at": [-1.6, 0.62, 4.4], "bearing": 200 },
-    "range": 250,
-    "note": "Gallic cockerel on a globe among trophies, on a tall block, from Commons '... 2026-08-10 - 5.jpg'; 2.0 m by eye."
-  },
-  {
-    "id": "delacroix-bust",
-    "name": "Monument à Eugène Delacroix: the bust",
-    "asset": "delacroix-bust",
-    "attach": { "to": "Monument à Eugène Delacroix (Jardin du Luxembourg)", "at": [0, 5.42, 0.65], "bearing": 180 },
-    "range": 250,
-    "note": "Dalou's bronze bust of Delacroix on the socle above the pedestal's cornice; img2glb guided from a Commons close-up; 0.8 m by eye."
-  },
-  {
-    "id": "delacroix-group",
-    "name": "Monument à Eugène Delacroix: Time, Glory and the Genius of the Arts",
-    "asset": "delacroix-group",
-    "attach": { "to": "Monument à Eugène Delacroix (Jardin du Luxembourg)", "at": [0, 1.82, 0.2], "bearing": 180 },
-    "range": 250,
-    "note": "Dalou's three bronze figures on the plinth at the pedestal's foot; img2glb guided from Commons photographs; 2.6 m by eye."
-  },
-  {
-    "id": "trevise-graces",
-    "name": "Fontaine de Trévise: the three women",
-    "asset": "trevise-graces",
-    "attach": { "to": "Fontaine de Trévise (cité de Trévise)", "at": [0, 2.93, 0], "bearing": 0 },
-    "range": 250,
-    "note": "Three draped women standing back to back on the die, holding the small upper bowl; assetkit img2glb guided from Commons 'Fontaine Trévise - Paris IX (FR75) - 2025-04-21 - 4 and 6.jpg'; 1.45 m by eye."
-  },
-  {
-    "id": "baleine-bleue-whale",
-    "name": "Fontaine de la Baleine Bleue: the whale",
-    "asset": "baleine-bleue-whale",
-    "attach": { "to": "Fontaine de la Baleine Bleue (square Saint-Eloi)", "at": [0, 0.76, 0], "bearing": 180 },
-    "range": 250,
-    "note": "The blue mosaic whale standing on its tail in the inner basin (1982); assetkit img2glb guided from Commons photo 33646041096; 3.6 m by eye. Bearing untuned."
-  },
-  {
-    "id": "henrion-bertier-mourner",
-    "name": "Monument du Général Henrion-Bertier: the mourning girl",
-    "asset": "henrion-bertier-mourner",
-    "attach": { "to": "Monument du Général Henrion-Bertier (cimetière ancien de Neuilly)", "at": [-0.55, 0.73, -0.05], "bearing": 0 },
-    "range": 250,
-    "note": "The stone girl leaning on the sarcophagus lid; assetkit img2glb guided from Commons 'Tombe Général Henrion-Berthier', 0.8 m"
-  },
-  {
-    "id": "henrion-bertier-bust",
-    "name": "Monument du Général Henrion-Bertier: the bust",
-    "asset": "henrion-bertier-bust",
-    "attach": { "to": "Monument du Général Henrion-Bertier (cimetière ancien de Neuilly)", "at": [0.4, 2.12, 0.3], "bearing": 0 },
-    "range": 250,
-    "note": "The general's bust on the pillar; assetkit img2glb guided from Commons 'Tombe Général Henrion-Berthier', 0.55 m"
-  }
+  {"id": "trocadero-apollon-musagete", "name": "Palais de Chaillot: Apollon musagète (Henri Bouchard)", "asset": "trocadero-apollon-musagete", "lat": 48.8624591, "lon": 2.2889143, "bearing": 118, "plinth": [4.5, 4.5, 2.0], "plinthColour": "#e6e2da", "range": 300, "note": "Bouchard's bronze (1937) before the Paris wing, at OSM's node/5310162931; facing away from the façade 9 m behind it. assetkit img2glb guided (trellis2) from the owner's photo, 2026-12-04; 5.2 m (Wikidata); the large white marble block is the plinth (size estimated from the photo). Replaces the img2glb apollon-musagete, made from a view of the whole palace."},
+  {"id": "parterre-la-dordogne", "name": "Versailles: Parterre d'Eau, bassin du Nord: La Dordogne", "asset": "parterre-dordogne", "attach": {"to": "Versailles: Parterre d'Eau, bassin du Nord", "at": [35.61, 4.46, -25.4], "bearing": 113}, "range": 300, "note": "own Modly model (guided, Commons La Dordogne, Statue de bronze dans les jardins de Versailles.jpg) on its parterre-basins.ts pedestal, facing out from the water (2026-12-04)", "shader": "bronze"},
+  {"id": "parterre-nymphe-et-amour-tenant-une-guirlande-de-fleurs", "name": "Versailles: Parterre d'Eau, bassin du Nord: Nymphe et Amour tenant une guirlande de fleurs", "asset": "nymphe-et-amour-tenant-une-guirlande-de-fleurs", "attach": {"to": "Versailles: Parterre d'Eau, bassin du Nord", "at": [-16.6, 3.71, -14.51], "bearing": 201}, "range": 300, "note": "img2glb model on its parterre-basins.ts pedestal, facing out from the water (parterre-attach 2026-12-04)", "shader": "bronze"},
+  {"id": "parterre-nymphe-et-enfant-a-la-conque", "name": "Versailles: Parterre d'Eau, bassin du Nord: Nymphe et enfant à la conque", "asset": "nymphe-et-enfant-a-la-conque", "attach": {"to": "Versailles: Parterre d'Eau, bassin du Nord", "at": [15.93, 4.51, 14.21], "bearing": 22}, "range": 300, "note": "img2glb model on its parterre-basins.ts pedestal, facing out from the water (parterre-attach 2026-12-04)", "shader": "bronze"},
+  {"id": "parterre-nymphe-et-zephyr", "name": "Versailles: Parterre d'Eau, bassin du Midi: Nymphe et Zéphyr", "asset": "nymphe-et-zephyr", "attach": {"to": "Versailles: Parterre d'Eau, bassin du Midi", "at": [-16.62, 4.48, -14.21], "bearing": 201}, "range": 300, "note": "img2glb model on its parterre-basins.ts pedestal, facing out from the water (parterre-attach 2026-12-04)", "shader": "bronze"},
+  {"id": "parterre-limier-terrassant-un-cerf", "name": "Versailles: Fontaine du Point du Jour: Limier terrassant un cerf", "asset": "limier-terrassant-un-cerf", "attach": {"to": "Versailles: Fontaine du Point du Jour", "at": [6.53, 1.94, 0.74], "bearing": 24}, "range": 300, "note": "img2glb model on its parterre-basins.ts pedestal, facing out from the water (parterre-attach 2026-12-04)", "shader": "bronze"},
+  {"id": "parterre-tigre-terrassant-un-ours", "name": "Versailles: Fontaine du Point du Jour: Tigre terrassant un ours", "asset": "tigre-terrassant-un-ours", "attach": {"to": "Versailles: Fontaine du Point du Jour", "at": [3.43, 1.94, -5.6], "bearing": 294}, "range": 300, "note": "img2glb model on its parterre-basins.ts pedestal, facing out from the water (parterre-attach 2026-12-04)", "shader": "bronze"},
+  {"id": "genie-liberte", "name": "Génie de la Liberté", "model": "paris/genie-liberte.glb", "front": "+x", "height": 5.5, "attach": {"to": "Colonne de Juillet", "at": [0, 42.8, 0], "bearing": 270}, "range": 900, "note": "On the lantern of the Colonne de Juillet"},
+  {"id": "cirque-horseman-left", "name": "Cirque d'Hiver — left horseman", "model": "paris/cirque-horseman-left.glb", "front": "+x", "height": 3.4, "attach": {"to": "Cirque d'Hiver", "at": [-9.6, 2.6, -19.4], "bearing": 180}, "range": 260},
+  {"id": "cirque-horseman-right", "name": "Cirque d'Hiver — right horseman", "model": "paris/cirque-horseman-right.glb", "front": "-x", "height": 3.4, "attach": {"to": "Cirque d'Hiver", "at": [9.6, 2.6, -19.4], "bearing": 180}, "range": 260, "note": "A true mirror image of the left one (tools/glb/pack.ts mirror)"},
+  {"id": "marianne", "name": "Marianne", "model": "paris/marianne.glb", "front": "+z", "height": 9.5, "attach": {"to": "Monument à la République", "at": [0, 15.5, 0], "bearing": 180}, "range": 800},
+  {"id": "marianne-lion", "name": "Lion of the Monument à la République", "model": "paris/marianne-lion.glb", "front": "+z", "height": 3.0, "attach": {"to": "Monument à la République", "at": [0, 2.0, -7.3], "bearing": 180}, "range": 300, "note": "In profile beside the urn, its head turned to the front (the model's +z view)"},
+  {"id": "henri-iv", "name": "Henri IV", "model": "paris/henri-iv.glb", "front": "-x", "height": 4.6, "lat": 48.857136, "lon": 2.340968, "bearing": 115, "plinth": [2.4, 5.0, 4.2], "plinthColour": "#b3ada2", "range": 320, "note": "Pont Neuf, facing the Place Dauphine"},
+  {"id": "jeanne-darc-pyramides", "name": "Jeanne d'Arc", "model": "paris/jeanne-darc-pyramides.glb", "front": "+z", "height": 5.2, "lat": 48.863879, "lon": 2.332187, "bearing": 205, "plinth": [2.2, 4.4, 4.2], "plinthColour": "#c9c2b2", "range": 350, "note": "Place des Pyramides, facing the Tuileries"},
+  {"id": "clemenceau", "name": "Georges Clemenceau", "model": "paris/clemenceau.glb", "front": "+z", "height": 3.6, "lat": 48.867089, "lon": 2.314395, "bearing": 295, "plinth": [3.0, 3.0, 2.6], "plinthColour": "#8f8a80", "range": 260},
+  {"id": "de-gaulle", "name": "Charles de Gaulle", "model": "paris/de-gaulle.glb", "front": "+z", "height": 3.7, "lat": 48.867491, "lon": 2.313601, "bearing": 115, "plinth": [2.6, 2.6, 2.2], "plinthColour": "#9a948a", "range": 260, "note": "Striding down the Champs-Élysées"},
+  {"id": "charlemagne", "name": "Charlemagne et ses Leudes", "model": "paris/charlemagne.glb", "front": "+z", "height": 6.8, "lat": 48.85309, "lon": 2.348222, "bearing": 290, "plinth": [6.0, 6.0, 2.4], "plinthColour": "#a8a295", "range": 350},
+  {"id": "etienne-marcel", "name": "Étienne Marcel", "model": "paris/etienne-marcel.glb", "front": "+x", "height": 5.0, "lat": 48.855673, "lon": 2.35212, "bearing": 200, "plinth": [2.6, 5.4, 4.2], "plinthColour": "#b8b1a4", "range": 300},
+  {"id": "danton", "name": "Danton", "model": "paris/danton.glb", "front": "+z", "height": 3.6, "lat": 48.852265, "lon": 2.339143, "bearing": 0, "plinth": [4.6, 4.6, 4.0], "plinthColour": "#bdb6a8", "range": 280, "note": "Carrefour de l'Odéon; OSM's 4 m plinth building replaced (paris.json)"},
+  {"id": "droits-group", "name": "Monument des Droits de l'Homme: woman, man and child", "attach": {"to": "Monument des Droits de l'Homme", "at": [-4.2, 2.05, -5.9], "bearing": 180}, "range": 220, "note": "Theimer's bronze group on its verdigris drum. assetkit img2glb guided (Hunyuan 2.1) from one wide photograph (de.wikipedia 'Monuments de Droits d'Homme'); published in assetkit-models-paris", "asset": "droits-group"},
+  {"id": "droits-toga", "name": "Monument des Droits de l'Homme: the toga figure", "attach": {"to": "Monument des Droits de l'Homme", "at": [4.7, 2.05, -3.9], "bearing": 180}, "range": 220, "note": "Theimer's bronze man in a toga, on its verdigris drum. assetkit img2glb guided (Hunyuan 2.1) from one wide photograph (de.wikipedia 'Monuments de Droits d'Homme'); published in assetkit-models-paris", "asset": "droits-toga"},
+  {"id": "louvois-group", "name": "Fontaine Louvois: the four river goddesses and the top bowl", "attach": {"to": "Fontaine Louvois", "at": [0, 5.2, 0], "bearing": 180}, "range": 250, "note": "Klagmann's Seine, Loire, Saône and Garonne back to back under the top bowl, on the upper pedestal. assetkit img2glb guided (Hunyuan 2.1) from a Commons photograph with the jets cropped out (CF7471 Paris 2e square Louvois fontaine Louvois rwk.jpg); published in assetkit-models-paris", "asset": "louvois-group"},
+  {"id": "louvois-triton-1", "name": "Fontaine Louvois: triton on a dolphin 1", "attach": {"to": "Fontaine Louvois", "at": [-1.25, 1.0, -1.25], "bearing": -135}, "range": 120, "note": "Klagmann's triton riding a dolphin at a corner of the lower pedestal (one model, four placements). assetkit img2glb guided (Hunyuan 2.1) from Commons 'Fontaine Louvois - Paris II (FR75) - 2024-12-08 - 3.jpg'; published in assetkit-models-paris", "asset": "louvois-triton"},
+  {"id": "louvois-triton-2", "name": "Fontaine Louvois: triton on a dolphin 2", "attach": {"to": "Fontaine Louvois", "at": [1.25, 1.0, -1.25], "bearing": 135}, "range": 120, "note": "Klagmann's triton riding a dolphin at a corner of the lower pedestal (one model, four placements). assetkit img2glb guided (Hunyuan 2.1) from Commons 'Fontaine Louvois - Paris II (FR75) - 2024-12-08 - 3.jpg'; published in assetkit-models-paris", "asset": "louvois-triton"},
+  {"id": "louvois-triton-3", "name": "Fontaine Louvois: triton on a dolphin 3", "attach": {"to": "Fontaine Louvois", "at": [1.25, 1.0, 1.25], "bearing": 45}, "range": 120, "note": "Klagmann's triton riding a dolphin at a corner of the lower pedestal (one model, four placements). assetkit img2glb guided (Hunyuan 2.1) from Commons 'Fontaine Louvois - Paris II (FR75) - 2024-12-08 - 3.jpg'; published in assetkit-models-paris", "asset": "louvois-triton"},
+  {"id": "louvois-triton-4", "name": "Fontaine Louvois: triton on a dolphin 4", "attach": {"to": "Fontaine Louvois", "at": [-1.25, 1.0, 1.25], "bearing": -45}, "range": 120, "note": "Klagmann's triton riding a dolphin at a corner of the lower pedestal (one model, four placements). assetkit img2glb guided (Hunyuan 2.1) from Commons 'Fontaine Louvois - Paris II (FR75) - 2024-12-08 - 3.jpg'; published in assetkit-models-paris", "asset": "louvois-triton"},
+  {"id": "moliere-seated", "name": "Fontaine Molière: Molière seated", "attach": {"to": "Fontaine Molière", "at": [0, 5.25, 1.9], "bearing": 180}, "range": 150, "note": "Seurre's bronze Molière in the niche. assetkit img2glb guided (Hunyuan 2.1) from a Commons photograph (Fontaine Molière Paris 1er 005.jpg); published in assetkit-models-paris", "asset": "moliere-seated"},
+  {"id": "moliere-muse-1", "name": "Fontaine Molière: Muse, left", "attach": {"to": "Fontaine Molière", "at": [-2.5, 2.2, -0.3], "bearing": 180}, "range": 150, "note": "Pradier's Muse (La Comédie sérieuse, the left-hand one in photographs) on the platform; the same model stands each side. assetkit img2glb guided from a Commons photograph (Fontaine Molière Paris 1er 007.jpg); published in assetkit-models-paris", "asset": "moliere-muse"},
+  {"id": "moliere-muse-2", "name": "Fontaine Molière: Muse, right", "attach": {"to": "Fontaine Molière", "at": [2.5, 2.2, -0.3], "bearing": 180}, "range": 150, "note": "Pradier's Muse (La Comédie sérieuse, the left-hand one in photographs) on the platform; the same model stands each side. assetkit img2glb guided from a Commons photograph (Fontaine Molière Paris 1er 007.jpg); published in assetkit-models-paris", "asset": "moliere-muse"},
+  {"id": "alfred-stevens-mascaron", "name": "Fontaine Alfred-Stevens: mascaron", "attach": {"to": "Fontaine Alfred-Stevens", "at": [0, 2.0, 0.65], "bearing": 180}, "range": 120, "note": "The carved mascaron with its console that spouts into the basin. assetkit img2glb guided from Commons P1150214 Paris IX fontaine Alfred-Stevens detail rwk.jpg; published in assetkit-models-paris", "asset": "alfred-stevens-mascaron"},
+  {"id": "gaillon-dauphin", "name": "Fontaine Gaillon: putto on a dolphin", "attach": {"to": "Fontaine Gaillon", "at": [0, 3.45, -0.7], "bearing": 180}, "range": 150, "note": "The putto with a trident astride a dolphin on the upper bowl. assetkit img2glb guided from Commons 'Fontaine Gaillon August 8, 2011.jpg'; published in assetkit-models-paris", "asset": "gaillon-dauphin"},
+  {"id": "pastorale-group", "name": "Fontaine Pastorale: shepherd", "attach": {"to": "Fontaine Pastorale", "at": [-0.35, 1.55, 0.42], "bearing": 180}, "range": 150, "note": "The shepherd with his staff (the id says group; the single-image model kept only him). assetkit img2glb guided from Commons 'Fontaine Pastorale.jpg'", "asset": "pastorale-group"},
+  {"id": "pastorale-sheep", "name": "Fontaine Pastorale: sheep", "attach": {"to": "Fontaine Pastorale", "at": [-0.95, 1.55, 0.42], "bearing": 180}, "range": 150, "note": "The grazing sheep at the shepherd's feet. assetkit img2glb guided from Commons 'Fontaine Pastorale.jpg'", "asset": "pastorale-sheep"},
+  {"id": "pastorale-girl", "name": "Fontaine Pastorale: girl", "attach": {"to": "Fontaine Pastorale", "at": [0.9, 1.55, 0.42], "bearing": 180}, "range": 150, "note": "The standing girl facing the shepherd. assetkit img2glb guided from Commons 'Fontaine Pastorale.jpg'", "asset": "pastorale-girl"},
+  {"id": "sainte-genevieve-lion-c", "name": "Fontaine Sainte-Geneviève: lion mascaron (centre)", "attach": {"to": "Fontaine Sainte-Geneviève", "at": [0, 0.86, 2.5], "bearing": 180}, "range": 120, "note": "Blue lion-head spout on the wall's inner face. assetkit img2glb guided from Commons 'Fontaine Sainte-Geneviève.jpg'; published in assetkit-models-paris", "asset": "sainte-genevieve-lion"},
+  {"id": "sainte-genevieve-lion-e", "name": "Fontaine Sainte-Geneviève: lion mascaron (east)", "attach": {"to": "Fontaine Sainte-Geneviève", "at": [1.77, 0.86, 1.77], "bearing": 225}, "range": 120, "note": "Second lion-head spout, same model.", "asset": "sainte-genevieve-lion"},
+  {"id": "sainte-genevieve-lion-w", "name": "Fontaine Sainte-Geneviève: lion mascaron (west)", "attach": {"to": "Fontaine Sainte-Geneviève", "at": [-1.77, 0.86, 1.77], "bearing": 135}, "range": 120, "note": "Third lion-head spout, same model.", "asset": "sainte-genevieve-lion"},
+  {"id": "jdp-lions-west", "clear": [[48.8436851, 2.3555129]], "name": "Fontaine aux lions du Jardin des plantes: lion (west)", "attach": {"to": "Fontaine aux lions du Jardin des plantes", "at": [-3.2, 4.0, 1.0], "bearing": 202}, "range": 150, "note": "Jacquemart's bronze lion on the wall's top corner. assetkit img2glb guided from Commons 'Bronze lions @ Henri Alfred Jacquemart' (30816406622); published in assetkit-models-paris", "asset": "jdp-lion"},
+  {"id": "jdp-lions-east", "name": "Fontaine aux lions du Jardin des plantes: lion (east)", "attach": {"to": "Fontaine aux lions du Jardin des plantes", "at": [3.2, 4.0, 1.0], "bearing": 158}, "range": 150, "note": "Second lion, same model.", "asset": "jdp-lion"},
+  {"id": "porte-doree-athena", "name": "Fontaine de la Porte Dorée: Athena", "attach": {"to": "Fontaine de la Porte Dorée", "at": [33.6, 7.76, 0], "bearing": 270}, "range": 300, "note": "Drivier's gilded bronze Athena (La France apportant la paix et la prospérité aux colonies, 1931), ~5 m with the spear, on the column at the cascade's high end, facing down the cascade. assetkit img2glb guided from Commons 'Athena porte dorée2.JPG' and 'Athena porte doree.jpg'; published in assetkit-models-paris. Not in the img2glb batch pool (checked)", "asset": "porte-doree-athena"},
+  {"id": "reine-mascaron-e", "name": "Fontaine de la Reine: mascaron (east corbel)", "attach": {"to": "Fontaine de la Reine", "at": [0.85, 3.3, -1.07], "bearing": 180}, "range": 120, "note": "Bearded mascaron corbel under the cornice, from one Commons photo (Paris - 142 rue Saint-Denis - decor fontaine de la reine), wall painted out; one model, placed twice. assetkit img2glb guided reine-mascaron", "asset": "reine-mascaron"},
+  {"id": "reine-mascaron-w", "name": "Fontaine de la Reine: mascaron (west corbel)", "attach": {"to": "Fontaine de la Reine", "at": [-0.85, 3.3, -1.07], "bearing": 180}, "range": 120, "note": "Twin of the east mascaron corbel (same model).", "asset": "reine-mascaron"},
+  {"id": "vertbois-crown", "name": "Fontaine du Vert Bois: crown cartouche", "attach": {"to": "Fontaine du Vert Bois", "at": [0, 6.25, 0.3], "bearing": 180}, "range": 150, "note": "The shell-and-scrolls cartouche of the arms on the cornice block. assetkit img2glb guided from Commons 'Fontaine du Vertbois, Paris 3.jpg'; published in assetkit-models-paris", "asset": "vertbois-crown"},
+  {"id": "vertbois-mascaron", "name": "Fontaine du Vert Bois: bronze mascaron", "attach": {"to": "Fontaine du Vert Bois", "at": [0, 1.3, 0.1], "bearing": 180}, "range": 100, "note": "The bronze mascaron spout low on the portal's plain face. assetkit img2glb guided (attempt 2) from Commons 'Detail of the fontaine du Vert Bois, Paris 19 November 2016.jpg'; published in assetkit-models-paris. A rough blob with its backing slab: set into the wall", "asset": "vertbois-mascaron"},
+  {"id": "montreuil-mascaron", "name": "Fontaine de la Petite-Halle: bronze mascaron", "asset": "montreuil-mascaron", "attach": {"to": "Fontaine de la Petite-Halle", "at": [0, 1.95, -1.44], "bearing": 180}, "range": 100, "note": "The bearded bronze mascaron on the back of the niche. assetkit img2glb guided (hunyuan, attempt 1) from Commons 'Fontaine de Montreuil, mascaron.jpg', water jet painted out; published in assetkit-models-paris"},
+  {"id": "joyeuse-enfant", "name": "Fontaine de Joyeuse: zinc child with jar", "asset": "joyeuse-enfant", "attach": {"to": "Fontaine de Joyeuse", "at": [0, 2.35, -0.02], "bearing": 180}, "range": 100, "note": "Boitel's zinc child pouring a jar, on the tazza in the niche. assetkit img2glb guided (hunyuan, attempt 1) from Commons 'Fontaine de Joyeuse détail statue.jpg', the water jet painted out; published in assetkit-models-paris"},
+  {"id": "childebert-mascaron2", "name": "Fontaine Childebert: bronze mascaron", "asset": "childebert-mascaron2", "attach": {"to": "Fontaine Childebert", "at": [0, 2.05, 0.2], "bearing": 180}, "range": 100, "note": "The bronze mascaron spout on the panel under the niche. assetkit img2glb guided --model trellis2 (attempt 2; attempt 1 was a flat slab) from Commons 'Fontaine Childebert Paris 5e (mascaron).jpg'; published in assetkit-models-paris. The chin is dark where the texture failed"},
+  {"id": "carmes-head", "name": "Fontaine du Marché-aux-Carmes: two-faced herm head", "attach": {"to": "Fontaine du Marché-aux-Carmes", "at": [0, 3.05, 0], "bearing": 180}, "range": 150, "note": "The herm head with fruit-basket crown on the pillar. assetkit img2glb guided from Commons 'Fontaine du Marché-aux-Carmes (face Commerce) Paris 6e.jpg' and 'Fontainecarmes.jpg'; published in assetkit-models-paris", "asset": "carmes-head"},
+  {"id": "reservoir-vase", "name": "Fontaine du Château d'eau de Montmartre: bronze vase", "attach": {"to": "Fontaine du Château d'eau de Montmartre", "at": [0, 3.02, -5.55], "bearing": 180}, "range": 150, "note": "The bronze vase with serpent handles on the niche ledge. assetkit img2glb guided (Hunyuan 2.1) from Commons 'Fontaine de l'Ancien Réservoir.jpg' cropped to the vase, the water jet painted out of the photo; published in assetkit-models-paris", "asset": "reservoir-vase"},
+  {"id": "nubie-lion-1", "name": "Fontaine aux Lions de Nubie: lion 1", "attach": {"to": "Fontaine aux Lions de Nubie", "at": [3.73, 4.4, 4.61], "bearing": 7.0}, "range": 220, "note": "One of the eight reclining cast-iron lions, two on each pier (pose and count from Commons 'Fontaine Château Eau Pierre Simon Girard Paris 2/3'). assetkit img2glb guided (Hunyuan 2.1) from Paris 3; the cut-out carries a second lion's head behind the near one, hidden in a pair; published in assetkit-models-paris", "asset": "nubie-lion"},
+  {"id": "nubie-lion-2", "name": "Fontaine aux Lions de Nubie: lion 2", "attach": {"to": "Fontaine aux Lions de Nubie", "at": [4.61, 4.4, 3.73], "bearing": 83.0}, "range": 220, "note": "One of the eight reclining cast-iron lions, two on each pier (pose and count from Commons 'Fontaine Château Eau Pierre Simon Girard Paris 2/3'). assetkit img2glb guided (Hunyuan 2.1) from Paris 3; the cut-out carries a second lion's head behind the near one, hidden in a pair; published in assetkit-models-paris", "asset": "nubie-lion"},
+  {"id": "nubie-lion-3", "name": "Fontaine aux Lions de Nubie: lion 3", "attach": {"to": "Fontaine aux Lions de Nubie", "at": [4.61, 4.4, -3.73], "bearing": 97.0}, "range": 220, "note": "One of the eight reclining cast-iron lions, two on each pier (pose and count from Commons 'Fontaine Château Eau Pierre Simon Girard Paris 2/3'). assetkit img2glb guided (Hunyuan 2.1) from Paris 3; the cut-out carries a second lion's head behind the near one, hidden in a pair; published in assetkit-models-paris", "asset": "nubie-lion"},
+  {"id": "nubie-lion-4", "name": "Fontaine aux Lions de Nubie: lion 4", "attach": {"to": "Fontaine aux Lions de Nubie", "at": [3.73, 4.4, -4.61], "bearing": 173.0}, "range": 220, "note": "One of the eight reclining cast-iron lions, two on each pier (pose and count from Commons 'Fontaine Château Eau Pierre Simon Girard Paris 2/3'). assetkit img2glb guided (Hunyuan 2.1) from Paris 3; the cut-out carries a second lion's head behind the near one, hidden in a pair; published in assetkit-models-paris", "asset": "nubie-lion"},
+  {"id": "nubie-lion-5", "name": "Fontaine aux Lions de Nubie: lion 5", "attach": {"to": "Fontaine aux Lions de Nubie", "at": [-3.73, 4.4, -4.61], "bearing": 187.0}, "range": 220, "note": "One of the eight reclining cast-iron lions, two on each pier (pose and count from Commons 'Fontaine Château Eau Pierre Simon Girard Paris 2/3'). assetkit img2glb guided (Hunyuan 2.1) from Paris 3; the cut-out carries a second lion's head behind the near one, hidden in a pair; published in assetkit-models-paris", "asset": "nubie-lion"},
+  {"id": "nubie-lion-6", "name": "Fontaine aux Lions de Nubie: lion 6", "attach": {"to": "Fontaine aux Lions de Nubie", "at": [-4.61, 4.4, -3.73], "bearing": 263.0}, "range": 220, "note": "One of the eight reclining cast-iron lions, two on each pier (pose and count from Commons 'Fontaine Château Eau Pierre Simon Girard Paris 2/3'). assetkit img2glb guided (Hunyuan 2.1) from Paris 3; the cut-out carries a second lion's head behind the near one, hidden in a pair; published in assetkit-models-paris", "asset": "nubie-lion"},
+  {"id": "nubie-lion-7", "name": "Fontaine aux Lions de Nubie: lion 7", "attach": {"to": "Fontaine aux Lions de Nubie", "at": [-4.61, 4.4, 3.73], "bearing": 277.0}, "range": 220, "note": "One of the eight reclining cast-iron lions, two on each pier (pose and count from Commons 'Fontaine Château Eau Pierre Simon Girard Paris 2/3'). assetkit img2glb guided (Hunyuan 2.1) from Paris 3; the cut-out carries a second lion's head behind the near one, hidden in a pair; published in assetkit-models-paris", "asset": "nubie-lion"},
+  {"id": "nubie-lion-8", "name": "Fontaine aux Lions de Nubie: lion 8", "attach": {"to": "Fontaine aux Lions de Nubie", "at": [-3.73, 4.4, 4.61], "bearing": 353.0}, "range": 220, "note": "One of the eight reclining cast-iron lions, two on each pier (pose and count from Commons 'Fontaine Château Eau Pierre Simon Girard Paris 2/3'). assetkit img2glb guided (Hunyuan 2.1) from Paris 3; the cut-out carries a second lion's head behind the near one, hidden in a pair; published in assetkit-models-paris", "asset": "nubie-lion"},
+  {"id": "dejean-pelican", "name": "Fontaine Dejean: pelican", "attach": {"to": "Fontaine Dejean", "at": [0, 4.08, 0], "bearing": 180}, "range": 150, "note": "The pelican piercing its breast on the sphere that crowns the fountain (Malric). assetkit img2glb guided (Hunyuan 2.1) from Commons 'Fontaine Dejean Paris 3.jpg' and 'Fontaine Dejean.jpg'; the cut-out carries a little of the sphere at its foot; published in assetkit-models-paris", "asset": "dejean-pelican"},
+  {"id": "francois-ier-fut", "name": "Fontaine de la place François-Ier: shaft with masks and flared cup", "asset": "francois-ier-fut", "attach": {"to": "Fontaine de la place François-Ier", "at": [0, 1.98, 0], "bearing": 0}, "range": 250, "note": "Murguet's marble shaft with four paired female masks and swags under the flared openwork cup (1865). assetkit img2glb guided from Commons 'Fontaine de la Place François Ier Paris 8e haut'."},
+  {"id": "francois-ier-griffon-n", "name": "Fontaine de la place François-Ier: winged griffin (north)", "asset": "francois-ier-griffon", "attach": {"to": "Fontaine de la place François-Ier", "at": [0, 0.9, 0.62], "bearing": 0}, "range": 250, "note": "One of four seated winged griffins round the drum; one model placed 4x. assetkit img2glb guided from Commons '... Paris 8e socle'."},
+  {"id": "francois-ier-griffon-e", "name": "Fontaine de la place François-Ier: winged griffin (east)", "asset": "francois-ier-griffon", "attach": {"to": "Fontaine de la place François-Ier", "at": [0.62, 0.9, 0], "bearing": 90}, "range": 250, "note": "Second of four griffins (same model)."},
+  {"id": "francois-ier-griffon-s", "name": "Fontaine de la place François-Ier: winged griffin (south)", "asset": "francois-ier-griffon", "attach": {"to": "Fontaine de la place François-Ier", "at": [0, 0.9, -0.62], "bearing": 180}, "range": 250, "note": "Third of four griffins (same model)."},
+  {"id": "francois-ier-griffon-w", "name": "Fontaine de la place François-Ier: winged griffin (west)", "asset": "francois-ier-griffon", "attach": {"to": "Fontaine de la place François-Ier", "at": [-0.62, 0.9, 0], "bearing": 270}, "range": 250, "note": "Fourth of four griffins (same model)."},
+  {"id": "avril-fillette", "name": "Fontaine de l'Avril: girl with flower hat", "asset": "avril-fillette", "attach": {"to": "Fontaine de l'Avril", "at": [0, 3.91, 0], "bearing": 180}, "range": 250, "note": "Pierre Roche's bronze girl on the pylon (1906). assetkit img2glb guided from Commons 'Paris 16e - Square Brignole-Galliera - Fontaine de l'Avril - Statue 01' (CC0). Facing bearing is a guess."},
+  {"id": "soufflot-triton", "name": "Fontaine du Bassin Soufflot: triton and nereid", "asset": "soufflot-triton", "attach": {"to": "Fontaine du Bassin Soufflot", "at": [0, 0.5, 0], "bearing": 180}, "range": 250, "note": "Crauk's bronze group on its slab. assetkit img2glb guided from Commons 'Fontaine du bassin Soufflot Paris 6e' with the background painted out by hand"},
+  {"id": "ephresienne-figure", "name": "Fontaine Ephrésienne: seated figure", "asset": "ephresienne-figure", "attach": {"to": "Fontaine Ephrésienne", "at": [0, 3.6, 0], "bearing": 180}, "range": 250, "note": "Jeanclos's seated bronze figure on top of the column. assetkit img2glb guided from the one Commons photo 'La fontaine Jeanclos, Paris, stalingrad'"},
+  {"id": "gavarni-statue", "name": "Monument à Gavarni: the statue of Gavarni", "attach": {"to": "Monument à Gavarni", "at": [0, 6.6, 0], "bearing": 180}, "range": 250, "note": "Denys Puech's half-length Gavarni reading. assetkit img2glb guided from the Commons photo 'Monument Gavarni 2021-06-27 - 5' with the sky painted out by hand (pale marble on pale sky had cut out as a bed); published in assetkit-models-paris. Includes a stub of the cornice it sits on", "asset": "gavarni-statue"},
+  {"id": "miroir-sud", "name": "Miroir d'eau: la Seine et ses affluents (south group)", "attach": {"to": "Miroir d'eau, la Seine et ses affluents", "at": [-0.3, 1.12, -3.9], "bearing": 0}, "range": 250, "note": "Raoul Larche's Seine reclining among putti and reeds, seated on the basin's south rim facing north. assetkit img2glb guided (Hunyuan 2.1) from Commons 'Paris 8e - Fontaine Miroir d'eau ... Groupe sud 01' cropped to the group; published in assetkit-models-paris. The putti are blobby; the model carries a slab base", "asset": "miroir-sud"},
+  {"id": "soldatsnoirs-femme", "name": "Monument aux soldats noirs morts pour la France: the woman in relief", "attach": {"to": "Monument aux soldats noirs morts pour la France", "at": [0.12, 1.95, -0.14], "bearing": 180}, "range": 250, "note": "The standing woman of the bas-relief (Biaggi). assetkit img2glb guided from Commons 'Aux soldats noirs morts pour la France.jpg', background painted out by hand (second attempt; the first, from the raw crop, lost the head); published in assetkit-models-paris. Half-relief with a thin stone backing.", "asset": "soldatsnoirs-femme"},
+  {"id": "volontaires-groupe", "name": "Monument aux Volontaires américains: the relief group", "asset": "volontaires-groupe", "attach": {"to": "Monument aux Volontaires américains", "at": [0, 1.08, -2.15], "bearing": 0}, "range": 250, "note": "The French and American soldiers clasping hands in front of the winged Victory, high relief on the front of the block (Boucher, 1923); made as a free-standing group set against the face. assetkit img2glb guided trellis2 (2nd attempt; the default model lost the centre figure) from two Commons photos ('Monument aux volontaire américains.jpg', '... juin 2014.jpeg'); the draped centre is rough. Published in assetkit-models-paris."},
+  {"id": "volontaires-soldat", "name": "Monument aux Volontaires américains: the bronze soldier", "asset": "volontaires-soldat", "attach": {"to": "Monument aux Volontaires américains", "at": [0, 4.13, 0], "bearing": 0}, "range": 250, "note": "Jean Boucher's bronze American soldier, right arm raised with his cap, on the attic plinth of the monument (1923). assetkit img2glb guided from Commons 'Monument aux volontaires américains juin 2014.jpeg'; published in assetkit-models-paris. Height 2.4 m estimated (raised arm included)."},
+  {"id": "vel-dhiv-spitzer-groupe", "name": "Monument de la rafle du Vél' d'Hiv' (Spitzer): the bronze group", "attach": {"to": "Monument de la rafle du Vél' d'Hiv' (Spitzer)", "at": [0, 2.26, -0.05], "bearing": 180}, "range": 250, "note": "Walter Spitzer's bronze group of deported civilians (1994): seated and kneeling adults and children. assetkit img2glb guided from Commons 'Monument des Martyrs Juifs du Veledrome d'Hiver.JPG' cropped to the group; published in assetkit-models-paris. Height 1.3 m scaled off the slab. The model carries a thin slab at its foot.", "asset": "vel-dhiv-spitzer-groupe"},
+  {"id": "jeanne-augustin-equestre", "clear": [[48.8753963, 2.3195072]], "name": "Jeanne d'Arc équestre (place Saint-Augustin): horse and rider", "attach": {"to": "Jeanne d'Arc équestre (place Saint-Augustin)", "at": [0, 3.5, 0], "bearing": 90}, "range": 250, "note": "Paul Dubois's rearing-horse bronze (1896). assetkit img2glb guided from Commons 'Jeanne d'Arc Paris Paul Dubois.jpg'. Height 4.1 m (to the sword tip) estimated. at.y = pedestal top (G 0.5 + 3.0)", "asset": "jeanne-augustin-equestre"},
+  {"id": "port-vendres-maillol-figure", "name": "Monument aux morts de Port-Vendres: the reclining figure", "attach": {"to": "Monument aux morts de Port-Vendres (Maillol, Carrousel)", "at": [0, 1.35, 0], "bearing": 180}, "range": 250, "note": "Maillol's reclining woman (Tuileries cast). assetkit img2glb guided from Commons 'Monument aux morts de Port-Vendres by Aristide Maillol (Tuileries) 01/03'. Height 0.85 m estimated; at.y = block top (G 0.5 + 0.85)", "asset": "monument-port-vendres-maillol-figure"},
+  {"id": "alphand-figure", "name": "Monument à Adolphe Alphand: Alphand standing", "attach": {"to": "Monument à Adolphe Alphand (avenue Foch)", "at": [0.08, 3.39, 0], "bearing": 180}, "range": 250, "note": "Dalou's standing Alphand (1899), hat in hand. assetkit img2glb guided from Commons 'Monument Alphand (2).jpg' (cropped). Height 2.2 m estimated. at.y = G 0.5 + steps 0.34 + pedestal 2.55 (builder FIGURE_AT).", "asset": "alphand-figure"},
+  {"id": "barye-theseus", "name": "Monument à Barye: Theseus and the centaur Bienor", "attach": {"to": "Monument à Barye", "at": [0, 5.35, 0], "bearing": 180}, "range": 250, "note": "Bernier's 1894 monument carries a cast of Barye's Theseus fighting the centaur Bienor (bronze, top of the pylon). assetkit img2glb guided from Commons 'Monument à Barye 2012.jpg'. Height 1.7 m estimated; at.y = G 0.5 + builder topY 4.85.", "asset": "barye-theseus"},
+  {"id": "barye-seated", "name": "Monument à Barye: seated allegory with child", "attach": {"to": "Monument à Barye", "at": [2.2, 1.65, -1.125], "bearing": 180}, "range": 250, "note": "Stone seated figure with a child on the rock block at the right of the pylon. assetkit img2glb guided from Commons 'P1280342 Paris IV square Barye monument Barye rwk.jpg'. Height 1.5 m estimated; at = builder SEATED_AT.", "asset": "barye-seated"},
+  {"id": "alphand-left", "name": "Monument à Adolphe Alphand: the left group of collaborators", "attach": {"to": "Monument à Adolphe Alphand (avenue Foch)", "at": [-0.95, 1.95, -0.05], "bearing": 180}, "range": 250, "note": "Dalou's left-hand group (an engineer in a frock coat with a smaller figure beside him) leaning on the pedestal ledge. assetkit img2glb guided from a crop of Commons 'Monument Alphand (2).jpg'. Height 2.2 m estimated. at.y = G 0.5 + steps 0.34 + pedestal tier 0.95 (builder LEFT_AT).", "asset": "alphand-left"},
+  {"id": "komitas-statue2", "name": "Monument à Komitas: the bronze statue", "attach": {"to": "Monument à Komitas", "at": [0, 2.2, 0], "bearing": 180}, "range": 250, "note": "Erevantsi's Komitas (2003). assetkit img2glb guided trellis2 (2nd attempt; the first, default model, left a hole in the chest) from Commons 'Monument Komitas à Paris.jpg', background painted out by hand; published in assetkit-models-paris. Height 2.8 m estimated.", "asset": "komitas-statue2"},
+  {"id": "jeanne-marcel-statue", "name": "Jeanne d'Arc (boulevard Saint-Marcel): the standing bronze", "attach": {"to": "Jeanne d'Arc 1412-1431 (boulevard Saint-Marcel)", "at": [0, 3.67, 0], "bearing": 180}, "range": 250, "note": "Lebourg's standing Jeanne d'Arc (raised arm, shield). assetkit img2glb guided from Commons 'Statuaire de Jeanne dArc, Boulevard Saint-Marcel Paris 2008.jpg' (hand-polygon cut-out; the banner pole is not in the model). Height 2.2 m (to the raised hand) estimated. at.y = pedestal top (G 0.5 + 3.12)", "asset": "jeanne-marcel-statue"},
+  {"id": "villemin-fontaine", "name": "Fontaine du jardin Villemin: tritons, bowl and child", "attach": {"to": "Fontaine du jardin Villemin", "at": [0, 1.12, 0], "bearing": 180}, "range": 250, "note": "Martin's cast-iron group (1846): two tritons carrying a shell-edged bowl with a child and dolphins. assetkit img2glb guided from Commons 'Fontaine du jardin Villemin 03.jpg' cropped to the group. Height 1.4 m scaled off the photo against the plinth.", "asset": "villemin-fontaine"},
+  {"id": "greard-buste", "name": "Monument à Octave Gréard: the bust", "attach": {"to": "Monument à Octave Gréard", "at": [0, 3.25, -0.05], "bearing": 180}, "range": 250, "note": "Chaplain's marble bust of Octave Gréard (1909) in the arch opening. assetkit img2glb guided (default model) from Commons 'Fontaine Octave Gréard Paris 5e (buste).jpg', cropped to the bust; published in assetkit-models-paris. Height 0.75 m scaled off the arch.", "asset": "greard-buste"},
+  {"id": "russe-soldat-cheval", "name": "Monument du corps expéditionnaire russe: soldier and horse", "attach": {"to": "Monument du corps expéditionnaire russe", "at": [0, 1.72, 0], "bearing": 180}, "range": 250, "note": "Sourovtsev's bronze Russian soldier with his horse (2011). assetkit img2glb guided from Commons 'Monument Corps expéditionnaire russe Paris 1.jpg'; published in assetkit-models-paris. Height 1.9 m (soldier's head) estimated.", "asset": "russe-soldat-cheval"},
+  {"id": "pere-couple", "name": "Monument aux morts du Père-Lachaise: the couple in the doorway", "attach": {"to": "Monument aux morts du Père-Lachaise", "at": [0, 3.65, -0.45], "bearing": 180}, "range": 250, "note": "Bartholome's man and woman entering the tomb (seen from behind). assetkit img2glb guided from Commons 'Père-Lachaise - Monument aux morts - après restauration 01.jpg', dark doorway painted out (second attempt; the first kept the black recess as a slab); the man's head is ragged. Height 2.0 m estimated.", "asset": "pere-couple"},
+  {"id": "pere-gauche", "name": "Monument aux morts du Père-Lachaise: the left group", "attach": {"to": "Monument aux morts du Père-Lachaise", "at": [-2.6, 3.65, -1.0], "bearing": 180}, "range": 250, "note": "The mourning group left of the door (half relief on a thin backing). assetkit img2glb guided from Commons 'Père-Lachaise - Monument aux morts - après restauration 04.jpg', wall painted out by a hand polygon. Height 2.1 m estimated.", "asset": "pere-gauche"},
+  {"id": "pere-droite", "name": "Monument aux morts du Père-Lachaise: the right group", "attach": {"to": "Monument aux morts du Père-Lachaise", "at": [2.5, 3.65, -1.0], "bearing": 180}, "range": 250, "note": "The group of the dead right of the door (half relief on a thin backing). assetkit img2glb guided from Commons 'Père-Lachaise - Monument aux morts - après restauration 01.jpg', wall painted out by a hand polygon. Height 1.9 m estimated.", "asset": "pere-droite"},
+  {"id": "cirque-saisons", "name": "Fontaine du Cirque: the four Seasons (children)", "asset": "cirque-saisons", "attach": {"to": "Fontaine du Cirque", "at": [0, 2.87, 0], "bearing": 180}, "range": 250, "note": "Barre's four cast-iron children (wheat, grapes, a cloak, two doves) back to back. assetkit img2glb guided from Commons 'Paris 8e Fontaine du Cirque 018' and 'Fontaine du Cirque Paris 8e 006' crops"},
+  {"id": "diane-diane", "name": "Fontaine de Diane: Diane chasseresse", "asset": "diane-diane", "attach": {"to": "Fontaine de Diane", "at": [0, 3.67, 0], "bearing": 180}, "range": 250, "note": "Desprez's standing Diane on the reed tuft (1.8 m, by eye). assetkit img2glb guided (Hunyuan 2.1) from Commons 'Fontaine de Diane Paris 8e 001.jpg'; a small leaf spike on the shoulder survives the cut-out; published in assetkit-models-paris"},
+  {"id": "ambassadeurs-nymphe", "name": "Fontaine des Ambassadeurs: nymphe", "asset": "ambassadeurs-nymphe", "attach": {"to": "Fontaine des Ambassadeurs", "at": [0, 2.87, 0], "bearing": 180}, "range": 250, "note": "Hittorff's bronze nymph on the reed crown (1.9 m, by eye). assetkit img2glb guided from Commons 'Fontaine des Ambassadeurs Paris 8e 003/001.jpg'."},
+  {"id": "arctriomphe-depart", "name": "Arc de Triomphe: Le Départ des Volontaires", "asset": "arctriomphe-depart", "attach": {"to": "Arc de Triomphe", "at": [14.85, 7.7, -12.4], "bearing": 158}, "range": 700, "note": "Rude's group on the Champs-Élysées face, north pier, on the builder's pedestal (y 7.7); 11.6 m high (Wikipedia). assetkit img2glb guided (Hunyuan 2.1) from Commons 'DetailArc2007.jpg', a three-quarter view (straight-on photos of the reliefs came out as flat cards); the model's back is turned 22° from its front, hence bearing 158, its back 1.3 m behind its origin."},
+  {"id": "arctriomphe-paix", "name": "Arc de Triomphe: La Paix de 1815", "asset": "arctriomphe-paix", "attach": {"to": "Arc de Triomphe", "at": [14.85, 7.7, 12.3], "bearing": 11}, "range": 700, "note": "Etex's group on the Grande Armée face, north pier, on the builder's pedestal (y 7.7); 11.6 m high (Wikipedia). assetkit img2glb guided (Hunyuan 2.1) from Commons 'Arc Main Reliefs 2.jpg', a three-quarter view; its back turned 11° from its front, 1.2 m behind its origin."},
+  {"id": "arctriomphe-triomphe", "name": "Arc de Triomphe: Le Triomphe de 1810", "asset": "arctriomphe-triomphe", "attach": {"to": "Arc de Triomphe", "at": [-14.85, 7.7, -12.2], "bearing": 180}, "range": 700, "note": "Cortot's group on the Champs-Élysées face, south pier, on the builder's pedestal (y 7.7); 11.6 m high (Wikipedia). assetkit img2glb guided, TRELLIS 2 (three Hunyuan attempts gave flat cards or a blank slab) from Commons 'Arc de Triomphe img 2861.jpg', nearly straight on; 2.4 m deep, its back 1.1 m behind its origin."},
+  {"id": "arctriomphe-resistance", "name": "Arc de Triomphe: La Résistance de 1814", "asset": "arctriomphe-resistance", "attach": {"to": "Arc de Triomphe", "at": [-14.85, 7.7, 12.45], "bearing": 20}, "range": 700, "note": "Etex's group on the Grande Armée face, south pier, on the builder's pedestal (y 7.7); 11.6 m high (Wikipedia). assetkit img2glb guided (Hunyuan 2.1) from Commons 'La Résistance de 1814 by Antoine Étex (10047435105).jpg', a three-quarter view, turned upright by hand (guided ignores EXIF) and cropped locally; its back turned 20° from its front, 1.4 m behind its origin."},
+  {"id": "carrousel-quadriga", "name": "Arc de Triomphe du Carrousel: quadriga", "asset": "carrousel-quadriga", "attach": {"to": "Arc de Triomphe du Carrousel", "at": [0, 17.5, 0], "bearing": 0}, "range": 450, "note": "Bosio's four horses (1828), the chariot and Peace, on the builder's plinth (y 17.5), facing the Louvre (+z). 3.9 m high, by eye against the Victories and the plinth. assetkit img2glb guided (Hunyuan 2.1) from Commons 'Peace riding in a triumphal chariot Bosio Carrousel.jpg', cropped between the Victories"},
+  {"id": "carrousel-victoire-sud", "name": "Arc de Triomphe du Carrousel: gilded Victory (sud)", "asset": "carrousel-victoire", "attach": {"to": "Arc de Triomphe du Carrousel", "at": [3.55, 17.5, 0.6], "bearing": 0}, "range": 450, "note": "One of Lemot's two gilded renommées (Peace and Victory, 1809) beside the quadriga; one model (the left one in the photo) stands for both. 2.9 m, by eye. assetkit img2glb guided from Commons 'Peace riding in a triumphal chariot Bosio Carrousel.jpg'"},
+  {"id": "carrousel-victoire-nord", "name": "Arc de Triomphe du Carrousel: gilded Victory (nord)", "asset": "carrousel-victoire", "attach": {"to": "Arc de Triomphe du Carrousel", "at": [-3.55, 17.5, 0.6], "bearing": 0}, "range": 450, "note": "One of Lemot's two gilded renommées (Peace and Victory, 1809) beside the quadriga; one model (the left one in the photo) stands for both. 2.9 m, by eye. assetkit img2glb guided from Commons 'Peace riding in a triumphal chariot Bosio Carrousel.jpg'"},
+  {"id": "carrousel-cuirassier", "name": "Arc de Triomphe du Carrousel: the cuirassier (Taunay)", "asset": "carrousel-cuirassier", "attach": {"to": "Arc de Triomphe du Carrousel", "at": [7.85, 12.5, 4.2], "bearing": 0}, "range": 350, "note": "On the entablature's break over its column, east (Louvre) face, in the order frwiki gives (left to right as seen from outside); 2.5 m, the builder's guess. assetkit img2glb guided from Commons 'Paris 1er - Arc de triomphe du Carrousel - Le cuirassier (Charles-Auguste Taunay) - Copie de 2024.jpg'"},
+  {"id": "carrousel-dragon", "name": "Arc de Triomphe du Carrousel: the dragoon (Corbet)", "asset": "carrousel-dragon", "attach": {"to": "Arc de Triomphe du Carrousel", "at": [3.3, 12.5, 4.2], "bearing": 0}, "range": 350, "note": "On the entablature's break over its column, east (Louvre) face, in the order frwiki gives (left to right as seen from outside); 2.5 m, the builder's guess. assetkit img2glb guided from Commons 'Paris 1er - Arc de triomphe du Carrousel - Le dragon (Charles-Louis Corbet) - Copie de 2024.jpg'"},
+  {"id": "carrousel-chasseur", "name": "Arc de Triomphe du Carrousel: the chasseur à cheval (Foucou)", "asset": "carrousel-chasseur", "attach": {"to": "Arc de Triomphe du Carrousel", "at": [-3.3, 12.5, 4.2], "bearing": 0}, "range": 350, "note": "On the entablature's break over its column, east (Louvre) face, in the order frwiki gives (left to right as seen from outside); 2.5 m, the builder's guess. assetkit img2glb guided from Commons 'Paris 1er - Arc de triomphe du Carrousel - Le chasseur à cheval (Jean-Joseph Foucou) - Copie de 2024.jpg'"},
+  {"id": "carrousel-carabinier-cheval", "name": "Arc de Triomphe du Carrousel: the carabinier (Chinard)", "asset": "carrousel-carabinier-cheval", "attach": {"to": "Arc de Triomphe du Carrousel", "at": [-7.85, 12.5, 4.2], "bearing": 0}, "range": 350, "note": "On the entablature's break over its column, east (Louvre) face, in the order frwiki gives (left to right as seen from outside); 2.5 m, the builder's guess. assetkit img2glb guided from Commons 'Paris 1er - Arc de triomphe du Carrousel - Le carabinier (Joseph Chinard) - Copie de 2024.jpg'"},
+  {"id": "carrousel-grenadier", "name": "Arc de Triomphe du Carrousel: the grenadier (Dardel)", "asset": "carrousel-grenadier", "attach": {"to": "Arc de Triomphe du Carrousel", "at": [-7.85, 12.5, -4.2], "bearing": 180}, "range": 350, "note": "On the entablature's break over its column, west (Tuileries) face, in the order frwiki gives (left to right as seen from outside); 2.5 m, the builder's guess. assetkit img2glb guided from Commons 'Paris 1er - Arc de triomphe du Carrousel - Le grenadier (Robert-Guillaume Dardel) - Copie de 2024.jpg'"},
+  {"id": "carrousel-carabinier-infanterie", "name": "Arc de Triomphe du Carrousel: the carabinier de ligne (Mouton)", "asset": "carrousel-carabinier-infanterie", "attach": {"to": "Arc de Triomphe du Carrousel", "at": [-3.3, 12.5, -4.2], "bearing": 180}, "range": 350, "note": "On the entablature's break over its column, west (Tuileries) face, in the order frwiki gives (left to right as seen from outside); 2.5 m, the builder's guess. assetkit img2glb guided from Commons 'Paris 1er - Arc de triomphe du Carrousel - Le carabinier d'infanterie (Antoine Mouton) - Copie de 2024.jpg'"},
+  {"id": "carrousel-artilleur", "name": "Arc de Triomphe du Carrousel: the gunner (Bridan)", "asset": "carrousel-artilleur", "attach": {"to": "Arc de Triomphe du Carrousel", "at": [3.3, 12.5, -4.2], "bearing": 180}, "range": 350, "note": "On the entablature's break over its column, west (Tuileries) face, in the order frwiki gives (left to right as seen from outside); 2.5 m, the builder's guess. assetkit img2glb guided from Commons 'Paris 1er - Arc de triomphe du Carrousel - L'artilleur (Charles-Antoine Bridan) - Copie de 2024.jpg'"},
+  {"id": "carrousel-sapeur", "name": "Arc de Triomphe du Carrousel: the sapper (Dumont)", "asset": "carrousel-sapeur", "attach": {"to": "Arc de Triomphe du Carrousel", "at": [7.85, 12.5, -4.2], "bearing": 180}, "range": 350, "note": "On the entablature's break over its column, west (Tuileries) face, in the order frwiki gives (left to right as seen from outside); 2.5 m, the builder's guess. assetkit img2glb guided from Commons 'Paris 1er - Arc de triomphe du Carrousel - Le sapeur (Jacques-Edme Dumont) - Copie de 2024.jpg'"},
+  {"id": "trocadero-jeunesse", "name": "Palais de Chaillot parvis: La Jeunesse (Descatoire)", "asset": "trocadero-jeunesse", "attach": {"to": "Parvis du Trocadéro", "at": [-23.1, 2.5, -16.3], "bearing": 90}, "range": 300, "note": "Gilded bronze (1937) on the builder's pedestal, facing the axis; 3.0 m by eye. OSM's artwork node for Descatoire's La Jeunesse. assetkit img2glb guided from Commons 'Statue pigeon, real pigeon (30138611911).jpg' (the pigeon on her head is in the model)."},
+  {"id": "trocadero-flore", "name": "Palais de Chaillot parvis: Flore (Gimond), stand-in", "asset": "trocadero-nue", "attach": {"to": "Parvis du Trocadéro", "at": [-23.1, 2.5, -5.53], "bearing": 90}, "range": 300, "note": "Gilded bronze (1937) on the builder's pedestal, facing the axis; 3.0 m by eye. OSM: Gimond's Flore. No usable photo of it on Commons (French freedom of panorama); the nude with the fruit (trocadero-nue, identity unchecked) stands in."},
+  {"id": "trocadero-matin", "name": "Palais de Chaillot parvis: Le Matin (Pryas), stand-in", "asset": "trocadero-drapee", "attach": {"to": "Parvis du Trocadéro", "at": [-23.1, 2.5, 5.24], "bearing": 90}, "range": 300, "note": "Gilded bronze (1937) on the builder's pedestal, facing the axis; 3.0 m by eye. OSM: Pryas's Le Matin. No usable photo; Desruelles's Les fruits (trocadero-drapee) stands in."},
+  {"id": "trocadero-campagne", "name": "Palais de Chaillot parvis: La Campagne (Cornet), stand-in", "asset": "trocadero-jeunesse", "attach": {"to": "Parvis du Trocadéro", "at": [-23.1, 2.5, 16.01], "bearing": 90}, "range": 300, "note": "Gilded bronze (1937) on the builder's pedestal, facing the axis; 3.0 m by eye. OSM: Cornet's La Campagne. No usable photo; Descatoire's La Jeunesse stands in."},
+  {"id": "trocadero-oiseaux", "name": "Palais de Chaillot parvis: Les Oiseaux (Brasseur), stand-in", "asset": "trocadero-drapee", "attach": {"to": "Parvis du Trocadéro", "at": [23.1, 2.5, -16.3], "bearing": 270}, "range": 300, "note": "Gilded bronze (1937) on the builder's pedestal, facing the axis; 3.0 m by eye. OSM: Brasseur's Les Oiseaux. No usable photo; Desruelles's Les fruits stands in."},
+  {"id": "trocadero-jardins", "name": "Palais de Chaillot parvis: Les Jardins (Couturier), stand-in", "asset": "trocadero-jeunesse", "attach": {"to": "Parvis du Trocadéro", "at": [23.1, 2.5, -5.53], "bearing": 270}, "range": 300, "note": "Gilded bronze (1937) on the builder's pedestal, facing the axis; 3.0 m by eye. OSM: Couturier's Les Jardins. No usable photo; Descatoire's La Jeunesse stands in."},
+  {"id": "trocadero-printemps", "name": "Palais de Chaillot parvis: Le Printemps (Niclausse), stand-in", "asset": "trocadero-nue", "attach": {"to": "Parvis du Trocadéro", "at": [23.1, 2.5, 5.24], "bearing": 270}, "range": 300, "note": "Gilded bronze (1937) on the builder's pedestal, facing the axis; 3.0 m by eye. OSM: Niclausse's Le Printemps. No usable photo; the nude with the fruit (trocadero-nue, identity unchecked) stands in."},
+  {"id": "trocadero-fruits", "name": "Palais de Chaillot parvis: Les Fruits (Desruelles)", "asset": "trocadero-drapee", "attach": {"to": "Parvis du Trocadéro", "at": [23.1, 2.5, 16.01], "bearing": 270}, "range": 300, "note": "Gilded bronze (1937) on the builder's pedestal, facing the axis; 3.0 m by eye. OSM's artwork node for Desruelles's Les fruits. assetkit img2glb guided from Commons 'Palais de Chaillot-Sculpture exterieur-DSC 2346w.jpg' (its description names it)."},
+  {"id": "trocadero-taureau", "name": "Jardins du Trocadéro: Taureau et daim (Jouve)", "asset": "trocadero-taureau", "lat": 48.8614443, "lon": 2.2892128, "bearing": 44, "plinth": [2.6, 2.6, 1.3], "plinthColour": "#cfc6b4", "range": 300, "note": "Paul Jouve's gilded bronze (1937) at the head of the Fontaine de Varsovie, at OSM's artwork node; facing the fountain's axis (a guess: the photo sees it side on). 3.5 m and the round pedestal 1.3 m by eye. assetkit img2glb guided from Commons 'Taureau Daim Fontaines Trocadéro Paris 1.jpg'. Its pair, Guyot's Chevaux et chien (x +16.5 in the fountain's frame), has no usable photo."},
+  {"id": "trocadero-jeunesse-poisson", "name": "Jardins du Trocadéro: La Jeunesse (Pierre Poisson)", "asset": "trocadero-jeunesse-poisson", "lat": 48.8610166, "lon": 2.2906854, "bearing": 110, "range": 300, "note": "The carved block at the river end of the Fontaine de Varsovie, east side, the pair of Drivier's La Joie de vivre (img2glb batch, west); at the point assetkit's subject gives (the mirror of La Joie de vivre across the axis). Its carved face toward the river (bearing 110 turns the model's 24° yaw onto 134); 2.4 m to match its pair, on the ground: a pedestal would turn with the bearing, 24° off the block. assetkit img2glb guided from Commons 'Sculpture de Pierre-Marie Poisson, Paris.jpg' (one face only, so a second copy, trocadero-jeunesse-poisson-dos, stands back to back with it, each 0.55 m off the block's middle). The batch model of it, la-jeunesse-poisson, was rejected in review."},
+  {"id": "trocadero-jeunesse-poisson-dos", "name": "Jardins du Trocadéro: La Jeunesse (Pierre Poisson), garden face", "asset": "trocadero-jeunesse-poisson", "lat": 48.8610234, "lon": 2.2906746, "bearing": 290, "range": 300, "note": "The garden face of the block: the same model as trocadero-jeunesse-poisson turned round, back to back with it (the real block is carved on both long faces; the photo shows one)."},
+  {"id": "trocadero-hercule", "name": "Palais de Chaillot: Hercule et le taureau de Crète (Pommier)", "asset": "trocadero-hercule", "lat": 48.8618269, "lon": 2.2879801, "bearing": 134, "plinth": [2.6, 2.6, 2.0], "plinthColour": "#d8cfbd", "range": 400, "note": "Albert Pommier's bronze (1937) on the terrace below the Paris wing, the pair of Bouchard's Apollon (img2glb batch, apollon-musagete); at OSM's artwork node, facing the gardens; 5.2 m as Apollon, the stone pedestal 2 m by eye. assetkit img2glb guided from Commons 'Statue on Palais de Chaillot(01).JPG', cut out with a window mullion's ghost erased by hand (the straight crop fused a wall panel in; 'Hercule Palais Chaillot Paris 1.jpg' gave a flat card)."},
+  {"id": "theatre-marine-nymphe", "name": "Fontaine du Théâtre-Français: Nymphe marine", "asset": "theatre-marine-nymphe", "attach": {"to": "Fontaine du Théâtre-Français — Nymphe marine", "at": [0, 6.9, 0], "bearing": 180}, "range": 250, "note": "Carrier-Belleuse's bronze nymph with an oar (2.3 m by eye) on the upper bowl's cap. assetkit img2glb guided from Commons 'Fontaine Nymphe Marine 2026-08-12 1 and 2' (the main photo is a back view)."},
+  {"id": "theatre-fluviale-nymphe", "name": "Fontaine du Théâtre-Français: Nymphe fluviale", "asset": "theatre-fluviale-nymphe", "attach": {"to": "Fontaine du Théâtre-Français — Nymphe fluviale", "at": [0, 6.9, 0], "bearing": 180}, "range": 250, "note": "Moreau's winged bronze nymph with a reed (2.3 m by eye) on the upper bowl's cap. assetkit img2glb guided from Commons 'Fontaine Nymphe Fluviale Paris 5 and 2' (EXIF-upright crops)."},
+  {"id": "coq-fontaine", "name": "Fontaine du Coq: cast-iron fountain", "asset": "coq-fontaine", "attach": {"to": "Fontaine du Coq", "at": [0, 1.0, 0.62], "bearing": 180}, "range": 250, "note": "The small cast-iron wall fountain (1.7 m by eye) in the stone niche. assetkit img2glb guided from Commons 'Fontaine du Coq.jpg' (one crop)."},
+  {"id": "tombe-monge-buste", "name": "Mausolée de Gaspard Monge: buste", "asset": "tombe-monge-buste", "attach": {"to": "Mausolée de Gaspard Monge", "at": [0, 4.15, 0], "bearing": 180}, "range": 250, "note": "Marble bust of Monge (0.6 m with its block) on the aedicule's pedestal. assetkit img2glb guided from Commons 'Perelachaise-Monge-p1000360.jpg' (one crop, first attempt)."},
+  {"id": "dantan-pleureuse-g", "name": "Monument funéraire de Dantan: pleureuse gauche", "asset": "dantan-pleureuse-g", "attach": {"to": "Monument funéraire de Dantan (Père-Lachaise)", "at": [-0.78, 2.09, -0.46], "bearing": 180}, "range": 250, "note": "Veiled mourning woman, hands to her face, 1.6 m by eye. assetkit img2glb guided from Commons 'Dantan div. 4 Père-Lachaise (2).jpg' (one crop, first attempt)."},
+  {"id": "dantan-pleureuse-g-bis", "name": "Monument funéraire de Dantan: pleureuse droite (même modèle)", "asset": "dantan-pleureuse-g", "attach": {"to": "Monument funéraire de Dantan (Père-Lachaise)", "at": [0.78, 2.09, -0.46], "bearing": 180}, "range": 250, "note": "The right-hand mourner reuses the left one's model: two Modly attempts at the right figure (tree-occluded crop) failed."},
+  {"id": "baudelaire-poete", "name": "Cénotaphe de Baudelaire: the poet and genie relief", "asset": "baudelaire-poete", "attach": {"to": "Cénotaphe de Baudelaire", "at": [0, 1.42, 0.9], "bearing": 180}, "range": 250, "note": "Charmoy's high relief on the stele (poet, hands to chin, over the bat-winged genie). assetkit img2glb guided, 2nd attempt, from Commons 'Charles Baudelaire cénotaphe 2024.jpg' with the stele painted out by a hand polygon (the first, plain crop kept a slab of the stele and made two heads). Height 2.8 m estimated."},
+  {"id": "baudelaire-gisant", "name": "Cénotaphe de Baudelaire: the recumbent wrapped figure", "asset": "baudelaire-gisant", "attach": {"to": "Cénotaphe de Baudelaire", "at": [0, 1.12, -0.1], "bearing": 270}, "range": 250, "note": "The poet's wrapped recumbent figure on the slab, head toward the stele. assetkit img2glb guided, 2nd attempt, from Commons 'Baudelaire's grave 01.jpg' (the 1st, from the 2024 front photo, made a standing hooded man). Height 0.4 m estimated; bearing 270 is a guess to lay it along z."},
+  {"id": "arts-metiers-travail", "name": "Fontaine des Arts-et-Métiers: le Travail (Gumery, north basin, west end)", "asset": "arts-metiers-travail", "attach": {"to": "Fontaine des Arts-et-Métiers", "at": [-1.45, 1.45, 13.85], "bearing": 335}, "range": 250, "note": "Seated bronze allegory on the plinth ledge. assetkit img2glb guided from Commons photos; published in assetkit-models-paris"},
+  {"id": "arts-metiers-agriculture", "name": "Fontaine des Arts-et-Métiers: l'Agriculture (Gumery, north basin, east end)", "asset": "arts-metiers-agriculture", "attach": {"to": "Fontaine des Arts-et-Métiers", "at": [1.45, 1.45, 13.85], "bearing": 25}, "range": 250, "note": "Seated bronze allegory on the plinth ledge. assetkit img2glb guided from Commons photos; published in assetkit-models-paris"},
+  {"id": "arts-metiers-euterpe", "name": "Fontaine des Arts-et-Métiers: Euterpe (Ottin, south basin, west end)", "asset": "arts-metiers-euterpe", "attach": {"to": "Fontaine des Arts-et-Métiers", "at": [-1.45, 1.45, -13.85], "bearing": 205}, "range": 250, "note": "Seated bronze allegory on the plinth ledge. assetkit img2glb guided from Commons photos; published in assetkit-models-paris"},
+  {"id": "arts-metiers-mercure", "name": "Fontaine des Arts-et-Métiers: Mercure (Ottin, south basin, east end)", "asset": "arts-metiers-travail", "attach": {"to": "Fontaine des Arts-et-Métiers", "at": [1.45, 1.45, -13.85], "bearing": 155}, "range": 250, "note": "STAND-IN: Mercure (Ottin) wants his own Modly model, but three attempts from the only usable Commons photo failed (the cut-out kept the pedestal and falling water), so the seated male bronze of le Travail is reused here."},
+  {"id": "tolstoi-femme-enfant", "name": "Fontaine du square Tolstoï: Femme et enfant (Cassou, 1934)", "asset": "tolstoi-femme-enfant", "attach": {"to": "Fontaine du square Tolstoï", "at": [0, 1.6, 0], "bearing": 180}, "range": 200, "note": "Cassou's marble woman with a child on her shoulder, on the top basin's pedestal. assetkit img2glb guided from Commons 'Fontaine du square Tolstoï, Paris 16e 3.jpg'; published in assetkit-models-paris"},
+  {"id": "monument-soldats-tchecoslovaques-groupe", "name": "Monument aux soldats tchécoslovaques: bronze group", "asset": "monument-soldats-tchecoslovaques-groupe", "attach": {"to": "Monument aux soldats tchécoslovaques (Père-Lachaise)", "at": [0, 1.84, 0], "bearing": 0}, "range": 200, "note": "Bronze group (Marianne, dying soldier, widow, Czechoslovakia) on the granite slab; from a Commons panoramio photo via assetkit guided."},
+  {"id": "opex-soldats", "name": "Monument OPEX: six soldiers carrying the coffin (Vigny, 2019)", "asset": "opex-soldats", "attach": {"to": "Monument aux morts pour la France en opérations extérieures", "at": [0, 0.95, 0], "bearing": 0}, "range": 250, "note": "The bronze group of six soldiers bearing an invisible coffin, on the plaza's middle. assetkit img2glb guided from Commons 'Monument aux morts pour la France en OPEX - Statue - Paris 15 - Aout 2022 - Djiril5c - 3.jpg'; published in assetkit-models-paris"},
+  {"id": "travailleurs-figure", "name": "Monument aux travailleurs municipaux: veiled mourner", "asset": "travailleurs-figure", "attach": {"to": "Monument aux travailleurs municipaux (Père-Lachaise)", "at": [0, 1.25, -0.5], "bearing": 180}, "range": 250, "note": "The veiled seated woman with a palm against the pedestal front. assetkit img2glb guided from Commons 'Père-Lachaise - Monument aux travailleurs municipaux 10.jpg'; height 1.5 m by eye."},
+  {"id": "belfort-figure", "name": "Monument aux défenseurs de Belfort: allegorical woman", "asset": "belfort-figure", "attach": {"to": "Monument aux défenseurs de Belfort 1870-1871 (Père-Lachaise)", "at": [0, 1.2, -0.34], "bearing": 180}, "range": 250, "note": "Bronze woman with a raised laurel branch on the front plinth. assetkit img2glb guided from Commons 'Père-Lachaise - Division 54 - Monument à la mémoire des défenseurs de Belfort 1870-71 01.jpg'; 1.8 m by eye."},
+  {"id": "belfort-buste", "name": "Monument aux défenseurs de Belfort: officer bust", "asset": "belfort-buste", "attach": {"to": "Monument aux défenseurs de Belfort 1870-1871 (Père-Lachaise)", "at": [0, 3.3, 0], "bearing": 180}, "range": 250, "note": "Bronze bust of the officer on top of the pedestal, same photo; 0.75 m by eye."},
+  {"id": "legru-femme-gauche", "name": "Legru-Lhenoret tomb: woman holding the chain (left)", "asset": "legru-femme-gauche", "attach": {"to": "Monument funéraire de Legru et Lhenoret (Père-Lachaise)", "at": [-0.98, 1.38, 0], "bearing": 180}, "range": 250, "note": "Seated bronze woman on the left drum reaching to the stele, chain in her hands. assetkit img2glb guided from Commons 'Père-Lachaise - Division 1 - Legru et Lhenoret 03.jpg'; height 1.25 m by eye."},
+  {"id": "legru-femme-droite", "name": "Legru-Lhenoret tomb: woman reaching out (right)", "asset": "legru-femme-droite", "attach": {"to": "Monument funéraire de Legru et Lhenoret (Père-Lachaise)", "at": [0.98, 1.38, 0], "bearing": 180}, "range": 250, "note": "Seated bronze woman on the right drum, arm stretched to the stele. assetkit img2glb guided from Commons 'Père-Lachaise - Division 1 - Legru et Lhenoret 03.jpg'; height 1.25 m by eye."},
+  {"id": "coloniale-republique", "name": "Expansion coloniale fragments: the two-women group with a basin", "asset": "coloniale-republique", "attach": {"to": "Monument à la Gloire de l'expansion coloniale française (fragments)", "at": [-4.9, 0.68, 3.3], "bearing": 200}, "range": 250, "note": "Weathered stone group (a seated woman by a basin, a standing woman before a broken stele), lying on the gravel. assetkit img2glb guided from Commons 'Fragments Monument Gloire Expansion Coloniale ... 2021-05-09 - 1.jpg' (left piece); 1.9 m by eye."},
+  {"id": "coloniale-couchee", "name": "Expansion coloniale fragments: the reclining piece", "asset": "coloniale-couchee", "attach": {"to": "Monument à la Gloire de l'expansion coloniale française (fragments)", "at": [3.5, 0.6, -2.8], "bearing": 200}, "range": 250, "note": "The long reclining fragment (figure on a broken block) lying on the gravel. assetkit img2glb guided from Commons '... 2026-08-10 - 13.jpg'; 0.9 m high by eye."},
+  {"id": "coloniale-femme", "name": "Expansion coloniale fragments: the seated draped woman", "asset": "coloniale-femme", "attach": {"to": "Monument à la Gloire de l'expansion coloniale française (fragments)", "at": [1.7, 0.62, 1.1], "bearing": 200}, "range": 250, "note": "Standing draped woman holding a cloth, from Commons '... 2026-08-10 - 3.jpg'; 2.2 m by eye."},
+  {"id": "coloniale-coq", "name": "Expansion coloniale fragments: the cockerel and globe block", "asset": "coloniale-coq", "attach": {"to": "Monument à la Gloire de l'expansion coloniale française (fragments)", "at": [-1.6, 0.62, 4.4], "bearing": 200}, "range": 250, "note": "Gallic cockerel on a globe among trophies, on a tall block, from Commons '... 2026-08-10 - 5.jpg'; 2.0 m by eye."},
+  {"id": "delacroix-bust", "name": "Monument à Eugène Delacroix: the bust", "asset": "delacroix-bust", "attach": {"to": "Monument à Eugène Delacroix (Jardin du Luxembourg)", "at": [0, 5.42, 0.65], "bearing": 180}, "range": 250, "note": "Dalou's bronze bust of Delacroix on the socle above the pedestal's cornice; img2glb guided from a Commons close-up; 0.8 m by eye."},
+  {"id": "delacroix-group", "name": "Monument à Eugène Delacroix: Time, Glory and the Genius of the Arts", "asset": "delacroix-group", "attach": {"to": "Monument à Eugène Delacroix (Jardin du Luxembourg)", "at": [0, 1.82, 0.2], "bearing": 180}, "range": 250, "note": "Dalou's three bronze figures on the plinth at the pedestal's foot; img2glb guided from Commons photographs; 2.6 m by eye."},
+  {"id": "trevise-graces", "name": "Fontaine de Trévise: the three women", "asset": "trevise-graces", "attach": {"to": "Fontaine de Trévise (cité de Trévise)", "at": [0, 2.93, 0], "bearing": 0}, "range": 250, "note": "Three draped women standing back to back on the die, holding the small upper bowl; assetkit img2glb guided from Commons 'Fontaine Trévise - Paris IX (FR75) - 2025-04-21 - 4 and 6.jpg'; 1.45 m by eye."},
+  {"id": "baleine-bleue-whale", "name": "Fontaine de la Baleine Bleue: the whale", "asset": "baleine-bleue-whale", "attach": {"to": "Fontaine de la Baleine Bleue (square Saint-Eloi)", "at": [0, 0.76, 0], "bearing": 180}, "range": 250, "note": "The blue mosaic whale standing on its tail in the inner basin (1982); assetkit img2glb guided from Commons photo 33646041096; 3.6 m by eye. Bearing untuned."},
+  {"id": "henrion-bertier-mourner", "name": "Monument du Général Henrion-Bertier: the mourning girl", "asset": "henrion-bertier-mourner", "attach": {"to": "Monument du Général Henrion-Bertier (cimetière ancien de Neuilly)", "at": [-0.55, 0.73, -0.05], "bearing": 0}, "range": 250, "note": "The stone girl leaning on the sarcophagus lid; assetkit img2glb guided from Commons 'Tombe Général Henrion-Berthier', 0.8 m"},
+  {"id": "henrion-bertier-bust", "name": "Monument du Général Henrion-Bertier: the bust", "asset": "henrion-bertier-bust", "attach": {"to": "Monument du Général Henrion-Bertier (cimetière ancien de Neuilly)", "at": [0.4, 2.12, 0.3], "bearing": 0}, "range": 250, "note": "The general's bust on the pillar; assetkit img2glb guided from Commons 'Tombe Général Henrion-Berthier', 0.55 m"},
+  {"id": "apollon-god", "name": "Bassin d'Apollon: Apollo", "asset": "versailles-apollon-god", "attach": {"to": "Versailles: Bassin d'Apollon", "at": [-3.5, 1.3, 0.0], "bearing": 90}, "range": 400, "note": "Apollo in his chariot, Tuby; guided from Commons 'Versailles Bassin du char d'Apollon.jpg' (Djampa, CC BY-SA 4.0), 3 m", "shader": "gilt"},
+  {"id": "apollon-horse-1", "name": "Bassin d'Apollon: horse 1", "asset": "versailles-apollon-horse", "attach": {"to": "Versailles: Bassin d'Apollon", "at": [1.5, 0.85, -3.0], "bearing": 100}, "range": 400, "note": "One of the four horses, same model placed four times; 2.5 m", "shader": "gilt"},
+  {"id": "apollon-horse-2", "name": "Bassin d'Apollon: horse 2", "asset": "versailles-apollon-horse", "attach": {"to": "Versailles: Bassin d'Apollon", "at": [1.5, 0.85, -1.0], "bearing": 92}, "range": 400, "note": "One of the four horses, same model placed four times; 2.5 m", "shader": "gilt"},
+  {"id": "apollon-horse-3", "name": "Bassin d'Apollon: horse 3", "asset": "versailles-apollon-horse", "attach": {"to": "Versailles: Bassin d'Apollon", "at": [1.5, 0.85, 1.0], "bearing": 88}, "range": 400, "note": "One of the four horses, same model placed four times; 2.5 m", "shader": "gilt"},
+  {"id": "apollon-horse-4", "name": "Bassin d'Apollon: horse 4", "asset": "versailles-apollon-horse", "attach": {"to": "Versailles: Bassin d'Apollon", "at": [1.5, 0.85, 3.0], "bearing": 80}, "range": 400, "note": "One of the four horses, same model placed four times; 2.5 m", "shader": "gilt"},
+  {"id": "apollon-triton-1", "name": "Bassin d'Apollon: triton 1", "asset": "versailles-apollon-triton", "attach": {"to": "Versailles: Bassin d'Apollon", "at": [4.5, 1.05, -4.5], "bearing": 150}, "range": 400, "note": "A triton blowing a conch, same model placed four times; 2 m", "shader": "gilt"},
+  {"id": "apollon-triton-2", "name": "Bassin d'Apollon: triton 2", "asset": "versailles-apollon-triton", "attach": {"to": "Versailles: Bassin d'Apollon", "at": [4.5, 1.05, 4.5], "bearing": 30}, "range": 400, "note": "A triton blowing a conch, same model placed four times; 2 m", "shader": "gilt"},
+  {"id": "apollon-triton-3", "name": "Bassin d'Apollon: triton 3", "asset": "versailles-apollon-triton", "attach": {"to": "Versailles: Bassin d'Apollon", "at": [-4.5, 1.05, -4.0], "bearing": 240}, "range": 400, "note": "A triton blowing a conch, same model placed four times; 2 m", "shader": "gilt"},
+  {"id": "apollon-triton-4", "name": "Bassin d'Apollon: triton 4", "asset": "versailles-apollon-triton", "attach": {"to": "Versailles: Bassin d'Apollon", "at": [-4.5, 1.05, 4.0], "bearing": 330}, "range": 400, "note": "A triton blowing a conch, same model placed four times; 2 m", "shader": "gilt"},
+  {"id": "latone-group", "name": "Bassin de Latone: Latona and her children", "asset": "latone-group", "attach": {"to": "Versailles: Bassin de Latone", "at": [0, 5.72, 0], "bearing": 90}, "range": 400, "note": "Marsy brothers (1670), Latona with young Apollo and Diana on the rock atop the tiers, 2.5 m; guided from Commons \"Versailles bassin de Latone 03.jpg\" (cropped, darkened 0.72x because the first, undarkened run painted near-black marble). y is from the host base (builder grade is ~1.66 m above it)", "shader": "marble"},
+  {"id": "bosquets-france-triomphante", "name": "Bassin de la France triomphante: France", "asset": "versailles-france-triomphante", "shader": "gilt", "attach": {"to": "Versailles: Bassin de la France triomphante", "at": [0, 1.1, 0], "bearing": 180}, "range": 350, "note": "France seated with spear over Spain and the Empire, gilded lead (Bosquet de l'Arc de Triomphe); guided from Commons Versailles (78) Parc du château Bosquet de l'Arc de Triomphe.jpg, France figure only (the flanking figures are not modelled), 2.4 m with spear, on the procedural rock plinth"},
+  {"id": "trianon-enfants-oiseaux", "name": "Trianon: Trois enfants (oiseaux)", "asset": "trianon-trois-enfants", "attach": {"to": "Fontaine des Trois enfants jouant avec des oiseaux (Petit Trianon)", "at": [0, 0.3, 0], "bearing": 0}, "range": 300, "note": "Rousseau's lead group of three children with birds; guided from Commons 'Petit Trianon - Groupe d'enfants d'un bassin du Jardin français (2).jpg', 1.2 m; one model for both Trois enfants fountains"},
+  {"id": "trianon-enfants-poissons", "name": "Trianon: Trois enfants (poissons)", "asset": "trianon-trois-enfants", "attach": {"to": "Fontaine des Trois enfants jouant avec des poissons (Petit Trianon)", "at": [0, 0.3, 0], "bearing": 120}, "range": 300, "note": "The same group model placed on the octagonal basin (the real one holds children with fish)"},
+  {"id": "saisons-bacchus", "name": "Bassin de Bacchus: Bacchus", "asset": "saisons-bacchus", "attach": {"to": "Versailles: Bassin de Bacchus (Automne)", "at": [0, 0.21, -1.0], "bearing": 180}, "range": 300, "note": "Bacchus (Autumn) by Marsy, gilded lead; guided from Commons Bassin de Bacchus 05, god only (cherubs/mound not modelled), 1.2 m", "shader": "gilt"},
+  {"id": "saisons-saturne", "name": "Bassin de Saturne: Saturne", "asset": "saisons-saturne", "attach": {"to": "Versailles: Bassin de Saturne (Hiver)", "at": [0, 0.21, -1.0], "bearing": 0}, "range": 300, "note": "Saturne (Winter) by Girardon, gilded lead; guided from Commons Bassin de Bacchus - P1620001 (misnamed, it is Saturne), god only, 1.3 m", "shader": "gilt"},
+  {"id": "latone-frog-0-0", "name": "Bassin de Latone: frog 0.0", "asset": "latone-frog", "attach": {"to": "Versailles: Bassin de Latone", "at": [0.0, 2.58, 9.35], "bearing": 180}, "range": 250, "note": "One of the gilded-lead frogs spouting inward from a tier lip, same model placed many times; guided from Commons 'Bassin de Latone - Versailles - P1180520.JPG', 0.7 m", "shader": "gilt"},
+  {"id": "latone-frog-0-1", "name": "Bassin de Latone: frog 0.1", "asset": "latone-frog", "attach": {"to": "Versailles: Bassin de Latone", "at": [6.61, 2.58, 6.61], "bearing": 225}, "range": 250, "note": "One of the gilded-lead frogs spouting inward from a tier lip, same model placed many times; guided from Commons 'Bassin de Latone - Versailles - P1180520.JPG', 0.7 m", "shader": "gilt"},
+  {"id": "latone-frog-0-2", "name": "Bassin de Latone: frog 0.2", "asset": "latone-frog", "attach": {"to": "Versailles: Bassin de Latone", "at": [9.35, 2.58, 0.0], "bearing": 270}, "range": 250, "note": "One of the gilded-lead frogs spouting inward from a tier lip, same model placed many times; guided from Commons 'Bassin de Latone - Versailles - P1180520.JPG', 0.7 m", "shader": "gilt"},
+  {"id": "latone-frog-0-3", "name": "Bassin de Latone: frog 0.3", "asset": "latone-frog", "attach": {"to": "Versailles: Bassin de Latone", "at": [6.61, 2.58, -6.61], "bearing": 315}, "range": 250, "note": "One of the gilded-lead frogs spouting inward from a tier lip, same model placed many times; guided from Commons 'Bassin de Latone - Versailles - P1180520.JPG', 0.7 m", "shader": "gilt"},
+  {"id": "latone-frog-0-4", "name": "Bassin de Latone: frog 0.4", "asset": "latone-frog", "attach": {"to": "Versailles: Bassin de Latone", "at": [0.0, 2.58, -9.35], "bearing": 0}, "range": 250, "note": "One of the gilded-lead frogs spouting inward from a tier lip, same model placed many times; guided from Commons 'Bassin de Latone - Versailles - P1180520.JPG', 0.7 m", "shader": "gilt"},
+  {"id": "latone-frog-0-5", "name": "Bassin de Latone: frog 0.5", "asset": "latone-frog", "attach": {"to": "Versailles: Bassin de Latone", "at": [-6.61, 2.58, -6.61], "bearing": 45}, "range": 250, "note": "One of the gilded-lead frogs spouting inward from a tier lip, same model placed many times; guided from Commons 'Bassin de Latone - Versailles - P1180520.JPG', 0.7 m", "shader": "gilt"},
+  {"id": "latone-frog-0-6", "name": "Bassin de Latone: frog 0.6", "asset": "latone-frog", "attach": {"to": "Versailles: Bassin de Latone", "at": [-9.35, 2.58, -0.0], "bearing": 90}, "range": 250, "note": "One of the gilded-lead frogs spouting inward from a tier lip, same model placed many times; guided from Commons 'Bassin de Latone - Versailles - P1180520.JPG', 0.7 m", "shader": "gilt"},
+  {"id": "latone-frog-0-7", "name": "Bassin de Latone: frog 0.7", "asset": "latone-frog", "attach": {"to": "Versailles: Bassin de Latone", "at": [-6.61, 2.58, 6.61], "bearing": 135}, "range": 250, "note": "One of the gilded-lead frogs spouting inward from a tier lip, same model placed many times; guided from Commons 'Bassin de Latone - Versailles - P1180520.JPG', 0.7 m", "shader": "gilt"},
+  {"id": "latone-frog-1-0", "name": "Bassin de Latone: frog 1.0", "asset": "latone-frog", "attach": {"to": "Versailles: Bassin de Latone", "at": [4.62, 3.43, 4.97], "bearing": 223}, "range": 250, "note": "One of the gilded-lead frogs spouting inward from a tier lip, same model placed many times; guided from Commons 'Bassin de Latone - Versailles - P1180520.JPG', 0.7 m", "shader": "gilt"},
+  {"id": "latone-frog-1-1", "name": "Bassin de Latone: frog 1.1", "asset": "latone-frog", "attach": {"to": "Versailles: Bassin de Latone", "at": [6.76, 3.43, -0.51], "bearing": 274}, "range": 250, "note": "One of the gilded-lead frogs spouting inward from a tier lip, same model placed many times; guided from Commons 'Bassin de Latone - Versailles - P1180520.JPG', 0.7 m", "shader": "gilt"},
+  {"id": "latone-frog-1-2", "name": "Bassin de Latone: frog 1.2", "asset": "latone-frog", "attach": {"to": "Versailles: Bassin de Latone", "at": [3.81, 3.43, -5.6], "bearing": 326}, "range": 250, "note": "One of the gilded-lead frogs spouting inward from a tier lip, same model placed many times; guided from Commons 'Bassin de Latone - Versailles - P1180520.JPG', 0.7 m", "shader": "gilt"},
+  {"id": "latone-frog-1-3", "name": "Bassin de Latone: frog 1.3", "asset": "latone-frog", "attach": {"to": "Versailles: Bassin de Latone", "at": [-2.0, 3.43, -6.48], "bearing": 17}, "range": 250, "note": "One of the gilded-lead frogs spouting inward from a tier lip, same model placed many times; guided from Commons 'Bassin de Latone - Versailles - P1180520.JPG', 0.7 m", "shader": "gilt"},
+  {"id": "latone-frog-1-4", "name": "Bassin de Latone: frog 1.4", "asset": "latone-frog", "attach": {"to": "Versailles: Bassin de Latone", "at": [-6.31, 3.43, -2.47], "bearing": 69}, "range": 250, "note": "One of the gilded-lead frogs spouting inward from a tier lip, same model placed many times; guided from Commons 'Bassin de Latone - Versailles - P1180520.JPG', 0.7 m", "shader": "gilt"},
+  {"id": "latone-frog-1-5", "name": "Bassin de Latone: frog 1.5", "asset": "latone-frog", "attach": {"to": "Versailles: Bassin de Latone", "at": [-5.87, 3.43, 3.39], "bearing": 120}, "range": 250, "note": "One of the gilded-lead frogs spouting inward from a tier lip, same model placed many times; guided from Commons 'Bassin de Latone - Versailles - P1180520.JPG', 0.7 m", "shader": "gilt"},
+  {"id": "latone-frog-1-6", "name": "Bassin de Latone: frog 1.6", "asset": "latone-frog", "attach": {"to": "Versailles: Bassin de Latone", "at": [-1.01, 3.43, 6.71], "bearing": 171}, "range": 250, "note": "One of the gilded-lead frogs spouting inward from a tier lip, same model placed many times; guided from Commons 'Bassin de Latone - Versailles - P1180520.JPG', 0.7 m", "shader": "gilt"},
+  {"id": "latone-frog-2-0", "name": "Bassin de Latone: frog 2.0", "asset": "latone-frog", "attach": {"to": "Versailles: Bassin de Latone", "at": [2.54, 4.23, 3.71], "bearing": 214}, "range": 250, "note": "One of the gilded-lead frogs spouting inward from a tier lip, same model placed many times; guided from Commons 'Bassin de Latone - Versailles - P1180520.JPG', 0.7 m", "shader": "gilt"},
+  {"id": "latone-frog-2-1", "name": "Bassin de Latone: frog 2.1", "asset": "latone-frog", "attach": {"to": "Versailles: Bassin de Latone", "at": [4.49, 4.23, -0.34], "bearing": 274}, "range": 250, "note": "One of the gilded-lead frogs spouting inward from a tier lip, same model placed many times; guided from Commons 'Bassin de Latone - Versailles - P1180520.JPG', 0.7 m", "shader": "gilt"},
+  {"id": "latone-frog-2-2", "name": "Bassin de Latone: frog 2.2", "asset": "latone-frog", "attach": {"to": "Versailles: Bassin de Latone", "at": [1.95, 4.23, -4.06], "bearing": 334}, "range": 250, "note": "One of the gilded-lead frogs spouting inward from a tier lip, same model placed many times; guided from Commons 'Bassin de Latone - Versailles - P1180520.JPG', 0.7 m", "shader": "gilt"},
+  {"id": "latone-frog-2-3", "name": "Bassin de Latone: frog 2.3", "asset": "latone-frog", "attach": {"to": "Versailles: Bassin de Latone", "at": [-2.54, 4.23, -3.71], "bearing": 34}, "range": 250, "note": "One of the gilded-lead frogs spouting inward from a tier lip, same model placed many times; guided from Commons 'Bassin de Latone - Versailles - P1180520.JPG', 0.7 m", "shader": "gilt"},
+  {"id": "latone-frog-2-4", "name": "Bassin de Latone: frog 2.4", "asset": "latone-frog", "attach": {"to": "Versailles: Bassin de Latone", "at": [-4.49, 4.23, 0.34], "bearing": 94}, "range": 250, "note": "One of the gilded-lead frogs spouting inward from a tier lip, same model placed many times; guided from Commons 'Bassin de Latone - Versailles - P1180520.JPG', 0.7 m", "shader": "gilt"},
+  {"id": "latone-frog-2-5", "name": "Bassin de Latone: frog 2.5", "asset": "latone-frog", "attach": {"to": "Versailles: Bassin de Latone", "at": [-1.95, 4.23, 4.06], "bearing": 154}, "range": 250, "note": "One of the gilded-lead frogs spouting inward from a tier lip, same model placed many times; guided from Commons 'Bassin de Latone - Versailles - P1180520.JPG', 0.7 m", "shader": "gilt"},
+  {"id": "latone-frog-3-0", "name": "Bassin de Latone: frog 3.0", "asset": "latone-frog", "attach": {"to": "Versailles: Bassin de Latone", "at": [2.72, 4.98, 0.12], "bearing": 268}, "range": 250, "note": "One of the gilded-lead frogs spouting inward from a tier lip, same model placed many times; guided from Commons 'Bassin de Latone - Versailles - P1180520.JPG', 0.7 m", "shader": "gilt"},
+  {"id": "latone-frog-3-1", "name": "Bassin de Latone: frog 3.1", "asset": "latone-frog", "attach": {"to": "Versailles: Bassin de Latone", "at": [0.95, 4.98, -2.55], "bearing": 340}, "range": 250, "note": "One of the gilded-lead frogs spouting inward from a tier lip, same model placed many times; guided from Commons 'Bassin de Latone - Versailles - P1180520.JPG', 0.7 m", "shader": "gilt"},
+  {"id": "latone-frog-3-2", "name": "Bassin de Latone: frog 3.2", "asset": "latone-frog", "attach": {"to": "Versailles: Bassin de Latone", "at": [-2.13, 4.98, -1.69], "bearing": 52}, "range": 250, "note": "One of the gilded-lead frogs spouting inward from a tier lip, same model placed many times; guided from Commons 'Bassin de Latone - Versailles - P1180520.JPG', 0.7 m", "shader": "gilt"},
+  {"id": "latone-frog-3-3", "name": "Bassin de Latone: frog 3.3", "asset": "latone-frog", "attach": {"to": "Versailles: Bassin de Latone", "at": [-2.27, 4.98, 1.5], "bearing": 124}, "range": 250, "note": "One of the gilded-lead frogs spouting inward from a tier lip, same model placed many times; guided from Commons 'Bassin de Latone - Versailles - P1180520.JPG', 0.7 m", "shader": "gilt"},
+  {"id": "latone-frog-3-4", "name": "Bassin de Latone: frog 3.4", "asset": "latone-frog", "attach": {"to": "Versailles: Bassin de Latone", "at": [0.73, 4.98, 2.62], "bearing": 196}, "range": 250, "note": "One of the gilded-lead frogs spouting inward from a tier lip, same model placed many times; guided from Commons 'Bassin de Latone - Versailles - P1180520.JPG', 0.7 m", "shader": "gilt"},
+  {"id": "latone-peasant-1", "name": "Bassin de Latone: peasant 1", "asset": "latone-peasant", "attach": {"to": "Versailles: Bassin de Latone", "at": [4.48, 2.58, 8.21], "bearing": 209}, "range": 250, "note": "A Lycian peasant half-turned into a frog, same model placed six times; guided from Commons 'Bassin de Latone - Versailles - P1180522.JPG', 1.2 m", "shader": "gilt"},
+  {"id": "latone-peasant-2", "name": "Bassin de Latone: peasant 2", "asset": "latone-peasant", "attach": {"to": "Versailles: Bassin de Latone", "at": [4.82, 2.58, -8.01], "bearing": 329}, "range": 250, "note": "A Lycian peasant half-turned into a frog, same model placed six times; guided from Commons 'Bassin de Latone - Versailles - P1180522.JPG', 1.2 m", "shader": "gilt"},
+  {"id": "latone-peasant-3", "name": "Bassin de Latone: peasant 3", "asset": "latone-peasant", "attach": {"to": "Versailles: Bassin de Latone", "at": [-9.29, 2.58, -1.05], "bearing": 84}, "range": 250, "note": "A Lycian peasant half-turned into a frog, same model placed six times; guided from Commons 'Bassin de Latone - Versailles - P1180522.JPG', 1.2 m", "shader": "gilt"},
+  {"id": "latone-peasant-4", "name": "Bassin de Latone: peasant 4", "asset": "latone-peasant", "attach": {"to": "Versailles: Bassin de Latone", "at": [6.78, 3.43, -0.2], "bearing": 272}, "range": 250, "note": "A Lycian peasant half-turned into a frog, same model placed six times; guided from Commons 'Bassin de Latone - Versailles - P1180522.JPG', 1.2 m", "shader": "gilt"},
+  {"id": "latone-peasant-5", "name": "Bassin de Latone: peasant 5", "asset": "latone-peasant", "attach": {"to": "Versailles: Bassin de Latone", "at": [-3.59, 3.43, -5.75], "bearing": 32}, "range": 250, "note": "A Lycian peasant half-turned into a frog, same model placed six times; guided from Commons 'Bassin de Latone - Versailles - P1180522.JPG', 1.2 m", "shader": "gilt"},
+  {"id": "latone-peasant-6", "name": "Bassin de Latone: peasant 6", "asset": "latone-peasant", "attach": {"to": "Versailles: Bassin de Latone", "at": [-3.73, 3.43, 5.66], "bearing": 147}, "range": 250, "note": "A Lycian peasant half-turned into a frog, same model placed six times; guided from Commons 'Bassin de Latone - Versailles - P1180522.JPG', 1.2 m", "shader": "gilt"},
+  {"id": "saisons-flore", "name": "Bassin de Flore: Flore", "asset": "saisons-flore", "attach": {"to": "Versailles: Bassin de Flore (Printemps)", "at": [0, 0.21, -1.0], "bearing": 180}, "range": 300, "note": "Flore (Spring) by Tuby, gilded lead; guided from Commons Parc de Versailles, Bassin de Flore, Tuby 07, god only, 1.1 m", "shader": "gilt"},
+  {"id": "trianon-buffet-neptune", "name": "Buffet d'eau: Neptune", "asset": "trianon-neptune", "shader": "gilt", "attach": {"to": "Buffet d'eau (Grand Trianon)", "at": [-1.4, 6.1, 3.7], "bearing": 180}, "range": 350, "note": "Neptune reclining on the left of the central pediment, gilded lead (Buffet d'eau, Grand Trianon); guided from Commons 'Buffet d'eau - Statues de Neptune et Amphitrite 01.jpg', 1.3 m"},
+  {"id": "trianon-buffet-amphitrite", "name": "Buffet d'eau: Amphitrite", "asset": "trianon-amphitrite", "shader": "gilt", "attach": {"to": "Buffet d'eau (Grand Trianon)", "at": [0.4, 6.1, 3.7], "bearing": 180}, "range": 350, "note": "Amphitrite seated on the right of the central pediment, gilded lead; same Commons photo as Neptune, 1.2 m"},
+  {"id": "trianon-pf-roof-1", "name": "Pavillon français: roof pair 1", "asset": "trianon-pf-ete", "shader": "marble", "attach": {"to": "Pavillon français (Petit Trianon)", "at": [-6.43, 8.15, -6.81], "bearing": 225}, "range": 300, "note": "Pair of putti (Allégorie de l'été) on a roofline plinth of Gabriel's pavilion; guided from Commons 'Pavillon français - Balustrade sud - Allégorie de l'été.jpg', 1.4 m; one model placed on the four corners"},
+  {"id": "trianon-pf-roof-2", "name": "Pavillon français: roof pair 2", "asset": "trianon-pf-terre", "shader": "marble", "attach": {"to": "Pavillon français (Petit Trianon)", "at": [6.8, 8.15, -6.4], "bearing": 135}, "range": 300, "note": "Pair of putti (Allégorie de la terre) on a roofline plinth of Gabriel's pavilion; guided from Commons 'Pavillon français - Balustrade sud - Allégorie de la terre.jpg', 1.4 m"},
+  {"id": "trianon-pf-roof-3", "name": "Pavillon français: roof pair 3", "asset": "trianon-pf-ete", "shader": "marble", "attach": {"to": "Pavillon français (Petit Trianon)", "at": [6.42, 8.15, 6.8], "bearing": 45}, "range": 300, "note": "Pair of putti (Allégorie de l'été) on a roofline plinth of Gabriel's pavilion; guided from Commons 'Pavillon français - Balustrade sud - Allégorie de l'été.jpg', 1.4 m; one model placed on the four corners"},
+  {"id": "trianon-pf-roof-4", "name": "Pavillon français: roof pair 4", "asset": "trianon-pf-terre", "shader": "marble", "attach": {"to": "Pavillon français (Petit Trianon)", "at": [-6.8, 8.15, 6.4], "bearing": 315}, "range": 300, "note": "Pair of putti (Allégorie de la terre) on a roofline plinth of Gabriel's pavilion; guided from Commons 'Pavillon français - Balustrade sud - Allégorie de la terre.jpg', 1.4 m"},
+  {"id": "parterre-lion-sanglier", "name": "Versailles: Fontaine du Soir: Lion terrassant un sanglier", "asset": "parterre-lion-boar", "attach": {"to": "Versailles: Fontaine du Soir", "at": [4.69, 1.75, -5.8], "bearing": 113}, "range": 300, "note": "img2glb model on its parterre-basins.ts pedestal, facing out from the water (parterre-models 2026-12-04)", "shader": "bronze"},
+  {"id": "parterre-lion-loup", "name": "Versailles: Fontaine du Soir: Lion terrassant un loup", "asset": "parterre-lion-wolf", "attach": {"to": "Versailles: Fontaine du Soir", "at": [5.52, 1.75, 0.38], "bearing": 292}, "range": 300, "note": "img2glb model on its parterre-basins.ts pedestal, facing out from the water (parterre-models 2026-12-04)", "shader": "bronze"},
+  {"id": "parterre-couronnes-e1", "name": "Versailles: Bassin des Couronnes (est): Triton tenant une couronne", "asset": "parterre-couronnes-triton", "attach": {"to": "Versailles: Bassin des Couronnes (est)", "at": [1.81, 0.49, 3.44], "bearing": 200}, "range": 300, "note": "img2glb triton (guided, Commons Le chateau de versailles le jardin 102.JPG) on a Couronnes plinth; y host-relative, sunk 15 cm for its spray slab (2026-12-04)", "shader": "bronze"},
+  {"id": "parterre-couronnes-e2", "name": "Versailles: Bassin des Couronnes (est): Sirène tenant une couronne", "asset": "parterre-couronnes-siren", "attach": {"to": "Versailles: Bassin des Couronnes (est)", "at": [1.98, 0.64, -3.42], "bearing": 80}, "range": 300, "note": "img2glb siren on a Couronnes plinth (parterre-models 2026-12-04); y host-relative, tuned by trial shots", "shader": "bronze"},
+  {"id": "parterre-couronnes-e3", "name": "Versailles: Bassin des Couronnes (est): Triton tenant une couronne", "asset": "parterre-couronnes-triton", "attach": {"to": "Versailles: Bassin des Couronnes (est)", "at": [-4.05, 0.49, -0.13], "bearing": 320}, "range": 300, "note": "img2glb triton (guided, Commons Le chateau de versailles le jardin 102.JPG) on a Couronnes plinth; y host-relative, sunk 15 cm for its spray slab (2026-12-04)", "shader": "bronze"},
+  {"id": "parterre-couronnes-w1", "name": "Versailles: Bassin des Couronnes (ouest): Sirène tenant une couronne", "asset": "parterre-couronnes-siren", "attach": {"to": "Versailles: Bassin des Couronnes (ouest)", "at": [1.9, 1.95, 3.38], "bearing": 240}, "range": 300, "note": "img2glb siren on a Couronnes plinth (parterre-models 2026-12-04); y host-relative, tuned by trial shots", "shader": "bronze"},
+  {"id": "parterre-couronnes-w2", "name": "Versailles: Bassin des Couronnes (ouest): Triton tenant une couronne", "asset": "parterre-couronnes-triton", "attach": {"to": "Versailles: Bassin des Couronnes (ouest)", "at": [2.05, 1.8, -3.27], "bearing": 120}, "range": 300, "note": "img2glb triton (guided, Commons Le chateau de versailles le jardin 102.JPG) on a Couronnes plinth; y host-relative, sunk 15 cm for its spray slab (2026-12-04)", "shader": "bronze"},
+  {"id": "parterre-couronnes-w3", "name": "Versailles: Bassin des Couronnes (ouest): Sirène tenant une couronne", "asset": "parterre-couronnes-siren", "attach": {"to": "Versailles: Bassin des Couronnes (ouest)", "at": [-3.79, 1.95, -0.08], "bearing": 360}, "range": 300, "note": "img2glb siren on a Couronnes plinth (parterre-models 2026-12-04); y host-relative, tuned by trial shots", "shader": "bronze"},
+  {"id": "parterre-river-rhone", "name": "Versailles: Parterre d'Eau, bassin du Midi: Le Rhône", "asset": "parterre-rhone-god", "attach": {"to": "Versailles: Parterre d'Eau, bassin du Midi", "at": [43.08, 4.43, -6.49], "bearing": 117}, "range": 300, "note": "img2glb model on its parterre-basins.ts pedestal, facing out from the water (parterre-models 2026-12-04)", "shader": "bronze"},
+  {"id": "parterre-river-seine", "name": "Versailles: Parterre d'Eau, bassin du Nord: La Seine", "asset": "parterre-seine", "attach": {"to": "Versailles: Parterre d'Eau, bassin du Nord", "at": [-34.37, 4.46, 25.61], "bearing": 30}, "range": 300, "note": "own Modly model (guided, Commons La Seine (24194801002).jpg) on its parterre-basins.ts pedestal, facing out from the water (2026-12-04)", "shader": "bronze"},
+  {"id": "parterre-river-loire", "name": "Versailles: Parterre d'Eau, bassin du Midi: La Loire", "asset": "parterre-loire", "attach": {"to": "Versailles: Parterre d'Eau, bassin du Midi", "at": [-34.18, 4.43, 25.62], "bearing": 15}, "range": 300, "note": "own Modly model (guided, Commons Palace of Versailles Water Garden (28080659800).jpg) on its parterre-basins.ts pedestal, facing out from the water (2026-12-04)", "shader": "bronze"},
+  {"id": "parterre-river-loiret", "name": "Versailles: Parterre d'Eau, bassin du Nord: Le Loiret", "asset": "parterre-loiret-nymph", "attach": {"to": "Versailles: Parterre d'Eau, bassin du Nord", "at": [-3.26, 4.46, 21.84], "bearing": 18}, "range": 300, "note": "img2glb model on its parterre-basins.ts pedestal, facing out from the water (parterre-models 2026-12-04)", "shader": "bronze"},
+  {"id": "parterre-river-saone", "name": "Versailles: Parterre d'Eau, bassin du Midi: La Saône", "asset": "parterre-saone", "attach": {"to": "Versailles: Parterre d'Eau, bassin du Midi", "at": [34.12, 4.43, -25.53], "bearing": 205}, "range": 300, "note": "own Modly model (guided, Commons Allégorie de La Saone - Parterre d Eau - Versailles - P1170935.jpg) on its parterre-basins.ts pedestal, facing out from the water (2026-12-04)", "shader": "bronze"},
+  {"id": "parterre-river-garonne", "name": "Versailles: Parterre d'Eau, bassin du Nord: La Garonne", "asset": "parterre-garonne", "attach": {"to": "Versailles: Parterre d'Eau, bassin du Nord", "at": [43.42, 4.46, -6.62], "bearing": 108}, "range": 300, "note": "own Modly model (guided, Commons photo Palace of Versailles Water Garden (28080659900)) on its parterre-basins.ts pedestal, facing out from the water (2026-12-04)", "shader": "bronze"},
+  {"id": "parterre-river-marne", "name": "Versailles: Parterre d'Eau, bassin du Nord: La Marne", "asset": "parterre-marne", "attach": {"to": "Versailles: Parterre d'Eau, bassin du Nord", "at": [-43.16, 4.46, 6.61], "bearing": 297}, "range": 300, "note": "own Modly model (guided, Commons Versailles 27.jpg by FrDr) on its parterre-basins.ts pedestal, facing out from the water (2026-12-04)", "shader": "bronze"},
+  {"id": "saisons-bacchus-cherub-1", "name": "Bassin de Bacchus: cherubs 1", "asset": "saisons-cherub", "attach": {"to": "Versailles: Bassin de Bacchus (Automne)", "at": [1.5, 0.21, -0.6000000000000001], "bearing": 200}, "range": 300, "note": "A pair of the gilded-lead cherubs (one model, placed six times over the Bacchus, Flore and Saturne basins); guided from Commons 'Le chateau de versailles le jardin 41.JPG' (Cérès basin), Hunyuan fused the two putti, 0.6 m", "shader": "gilt"},
+  {"id": "saisons-bacchus-cherub-2", "name": "Bassin de Bacchus: cherubs 2", "asset": "saisons-cherub", "attach": {"to": "Versailles: Bassin de Bacchus (Automne)", "at": [-1.5, 0.21, -0.6000000000000001], "bearing": 35}, "range": 300, "note": "A pair of the gilded-lead cherubs (one model, placed six times over the Bacchus, Flore and Saturne basins); guided from Commons 'Le chateau de versailles le jardin 41.JPG' (Cérès basin), Hunyuan fused the two putti, 0.6 m", "shader": "gilt"},
+  {"id": "saisons-flore-cherub-1", "name": "Bassin de Flore: cherubs 1", "asset": "saisons-cherub", "attach": {"to": "Versailles: Bassin de Flore (Printemps)", "at": [1.5, 0.21, -0.6000000000000001], "bearing": 260}, "range": 300, "note": "A pair of the gilded-lead cherubs (one model, placed six times over the Bacchus, Flore and Saturne basins); guided from Commons 'Le chateau de versailles le jardin 41.JPG' (Cérès basin), Hunyuan fused the two putti, 0.6 m", "shader": "gilt"},
+  {"id": "saisons-flore-cherub-2", "name": "Bassin de Flore: cherubs 2", "asset": "saisons-cherub", "attach": {"to": "Versailles: Bassin de Flore (Printemps)", "at": [-1.5, 0.21, -0.6000000000000001], "bearing": 95}, "range": 300, "note": "A pair of the gilded-lead cherubs (one model, placed six times over the Bacchus, Flore and Saturne basins); guided from Commons 'Le chateau de versailles le jardin 41.JPG' (Cérès basin), Hunyuan fused the two putti, 0.6 m", "shader": "gilt"},
+  {"id": "saisons-saturne-cherub-1", "name": "Bassin de Saturne: cherubs 1", "asset": "saisons-cherub", "attach": {"to": "Versailles: Bassin de Saturne (Hiver)", "at": [1.5, 0.21, -0.6000000000000001], "bearing": 200}, "range": 300, "note": "A pair of the gilded-lead cherubs (one model, placed six times over the Bacchus, Flore and Saturne basins); guided from Commons 'Le chateau de versailles le jardin 41.JPG' (Cérès basin), Hunyuan fused the two putti, 0.6 m", "shader": "gilt"},
+  {"id": "saisons-saturne-cherub-2", "name": "Bassin de Saturne: cherubs 2", "asset": "saisons-cherub", "attach": {"to": "Versailles: Bassin de Saturne (Hiver)", "at": [-1.5, 0.21, -0.6000000000000001], "bearing": 35}, "range": 300, "note": "A pair of the gilded-lead cherubs (one model, placed six times over the Bacchus, Flore and Saturne basins); guided from Commons 'Le chateau de versailles le jardin 41.JPG' (Cérès basin), Hunyuan fused the two putti, 0.6 m", "shader": "gilt"},
+  {"id": "na-marm-01", "name": "Allée d'Eau: Marmousets group 1", "asset": "na-marmousets", "attach": {"to": "Versailles: Allée d'Eau, les Marmousets", "at": [-22.14, 18.3, -67.42], "bearing": 17}, "range": 300, "note": "Bronze group of three children under a marble bowl (Allée d'Eau, 22 alike, same model placed 22 times, varied bearings); guided from Commons 'Allée d'Eau - Château de Versailles - P1050595-P1050597.jpg', 1.6 m"},
+  {"id": "na-marm-02", "name": "Allée d'Eau: Marmousets group 2", "asset": "na-marmousets", "attach": {"to": "Versailles: Allée d'Eau, les Marmousets", "at": [-32.42, 18.02, -63.25], "bearing": 100}, "range": 300, "note": "Bronze group of three children under a marble bowl (Allée d'Eau, 22 alike, same model placed 22 times, varied bearings); guided from Commons 'Allée d'Eau - Château de Versailles - P1050595-P1050597.jpg', 1.6 m"},
+  {"id": "na-marm-03", "name": "Allée d'Eau: Marmousets group 3", "asset": "na-marmousets", "attach": {"to": "Versailles: Allée d'Eau, les Marmousets", "at": [-15.04, 15.33, -49.9], "bearing": 183}, "range": 300, "note": "Bronze group of three children under a marble bowl (Allée d'Eau, 22 alike, same model placed 22 times, varied bearings); guided from Commons 'Allée d'Eau - Château de Versailles - P1050595-P1050597.jpg', 1.6 m"},
+  {"id": "na-marm-04", "name": "Allée d'Eau: Marmousets group 4", "asset": "na-marmousets", "attach": {"to": "Versailles: Allée d'Eau, les Marmousets", "at": [-25.33, 14.91, -45.74], "bearing": 266}, "range": 300, "note": "Bronze group of three children under a marble bowl (Allée d'Eau, 22 alike, same model placed 22 times, varied bearings); guided from Commons 'Allée d'Eau - Château de Versailles - P1050595-P1050597.jpg', 1.6 m"},
+  {"id": "na-marm-05", "name": "Allée d'Eau: Marmousets group 5", "asset": "na-marmousets", "attach": {"to": "Versailles: Allée d'Eau, les Marmousets", "at": [-7.94, 11.17, -32.39], "bearing": 349}, "range": 300, "note": "Bronze group of three children under a marble bowl (Allée d'Eau, 22 alike, same model placed 22 times, varied bearings); guided from Commons 'Allée d'Eau - Château de Versailles - P1050595-P1050597.jpg', 1.6 m"},
+  {"id": "na-marm-06", "name": "Allée d'Eau: Marmousets group 6", "asset": "na-marmousets", "attach": {"to": "Versailles: Allée d'Eau, les Marmousets", "at": [-18.23, 11.07, -28.22], "bearing": 72}, "range": 300, "note": "Bronze group of three children under a marble bowl (Allée d'Eau, 22 alike, same model placed 22 times, varied bearings); guided from Commons 'Allée d'Eau - Château de Versailles - P1050595-P1050597.jpg', 1.6 m"},
+  {"id": "na-marm-07", "name": "Allée d'Eau: Marmousets group 7", "asset": "na-marmousets", "attach": {"to": "Versailles: Allée d'Eau, les Marmousets", "at": [-0.85, 6.88, -14.87], "bearing": 155}, "range": 300, "note": "Bronze group of three children under a marble bowl (Allée d'Eau, 22 alike, same model placed 22 times, varied bearings); guided from Commons 'Allée d'Eau - Château de Versailles - P1050595-P1050597.jpg', 1.6 m"},
+  {"id": "na-marm-08", "name": "Allée d'Eau: Marmousets group 8", "asset": "na-marmousets", "attach": {"to": "Versailles: Allée d'Eau, les Marmousets", "at": [-11.23, 6.75, -10.67], "bearing": 238}, "range": 300, "note": "Bronze group of three children under a marble bowl (Allée d'Eau, 22 alike, same model placed 22 times, varied bearings); guided from Commons 'Allée d'Eau - Château de Versailles - P1050595-P1050597.jpg', 1.6 m"},
+  {"id": "na-marm-09", "name": "Allée d'Eau: Marmousets group 9", "asset": "na-marmousets", "attach": {"to": "Versailles: Allée d'Eau, les Marmousets", "at": [6.42, 4.0, 2.79], "bearing": 321}, "range": 300, "note": "Bronze group of three children under a marble bowl (Allée d'Eau, 22 alike, same model placed 22 times, varied bearings); guided from Commons 'Allée d'Eau - Château de Versailles - P1050595-P1050597.jpg', 1.6 m"},
+  {"id": "na-marm-10", "name": "Allée d'Eau: Marmousets group 10", "asset": "na-marmousets", "attach": {"to": "Versailles: Allée d'Eau, les Marmousets", "at": [-4.15, 4.08, 7.07], "bearing": 44}, "range": 300, "note": "Bronze group of three children under a marble bowl (Allée d'Eau, 22 alike, same model placed 22 times, varied bearings); guided from Commons 'Allée d'Eau - Château de Versailles - P1050595-P1050597.jpg', 1.6 m"},
+  {"id": "na-marm-11", "name": "Allée d'Eau: Marmousets group 11", "asset": "na-marmousets", "attach": {"to": "Versailles: Allée d'Eau, les Marmousets", "at": [13.52, 2.86, 20.31], "bearing": 127}, "range": 300, "note": "Bronze group of three children under a marble bowl (Allée d'Eau, 22 alike, same model placed 22 times, varied bearings); guided from Commons 'Allée d'Eau - Château de Versailles - P1050595-P1050597.jpg', 1.6 m"},
+  {"id": "na-marm-12", "name": "Allée d'Eau: Marmousets group 12", "asset": "na-marmousets", "attach": {"to": "Versailles: Allée d'Eau, les Marmousets", "at": [2.86, 2.75, 24.63], "bearing": 210}, "range": 300, "note": "Bronze group of three children under a marble bowl (Allée d'Eau, 22 alike, same model placed 22 times, varied bearings); guided from Commons 'Allée d'Eau - Château de Versailles - P1050595-P1050597.jpg', 1.6 m"},
+  {"id": "na-marm-13", "name": "Allée d'Eau: Marmousets group 13", "asset": "na-marmousets", "attach": {"to": "Versailles: Allée d'Eau, les Marmousets", "at": [20.57, 1.6, 37.74], "bearing": 293}, "range": 300, "note": "Bronze group of three children under a marble bowl (Allée d'Eau, 22 alike, same model placed 22 times, varied bearings); guided from Commons 'Allée d'Eau - Château de Versailles - P1050595-P1050597.jpg', 1.6 m"},
+  {"id": "na-marm-14", "name": "Allée d'Eau: Marmousets group 14", "asset": "na-marmousets", "attach": {"to": "Versailles: Allée d'Eau, les Marmousets", "at": [9.92, 1.73, 42.05], "bearing": 16}, "range": 300, "note": "Bronze group of three children under a marble bowl (Allée d'Eau, 22 alike, same model placed 22 times, varied bearings); guided from Commons 'Allée d'Eau - Château de Versailles - P1050595-P1050597.jpg', 1.6 m"},
+  {"id": "na-marm-15", "name": "Allée d'Eau: Marmousets group 15", "asset": "na-marmousets", "attach": {"to": "Versailles: Allée d'Eau, les Marmousets", "at": [29.83, 1.77, 35.82], "bearing": 99}, "range": 300, "note": "Bronze group of three children under a marble bowl (Allée d'Eau, 22 alike, same model placed 22 times, varied bearings); guided from Commons 'Allée d'Eau - Château de Versailles - P1050595-P1050597.jpg', 1.6 m"},
+  {"id": "na-marm-16", "name": "Allée d'Eau: Marmousets group 16", "asset": "na-marmousets", "attach": {"to": "Versailles: Allée d'Eau, les Marmousets", "at": [3.47, 1.79, 46.39], "bearing": 182}, "range": 300, "note": "Bronze group of three children under a marble bowl (Allée d'Eau, 22 alike, same model placed 22 times, varied bearings); guided from Commons 'Allée d'Eau - Château de Versailles - P1050595-P1050597.jpg', 1.6 m"},
+  {"id": "na-marm-17", "name": "Allée d'Eau: Marmousets group 17", "asset": "na-marmousets", "attach": {"to": "Versailles: Allée d'Eau, les Marmousets", "at": [37.86, 1.48, 42.06], "bearing": 265}, "range": 300, "note": "Bronze group of three children under a marble bowl (Allée d'Eau, 22 alike, same model placed 22 times, varied bearings); guided from Commons 'Allée d'Eau - Château de Versailles - P1050595-P1050597.jpg', 1.6 m"},
+  {"id": "na-marm-18", "name": "Allée d'Eau: Marmousets group 18", "asset": "na-marmousets", "attach": {"to": "Versailles: Allée d'Eau, les Marmousets", "at": [1.29, 1.49, 56.45], "bearing": 348}, "range": 300, "note": "Bronze group of three children under a marble bowl (Allée d'Eau, 22 alike, same model placed 22 times, varied bearings); guided from Commons 'Allée d'Eau - Château de Versailles - P1050595-P1050597.jpg', 1.6 m"},
+  {"id": "na-marm-19", "name": "Allée d'Eau: Marmousets group 19", "asset": "na-marmousets", "attach": {"to": "Versailles: Allée d'Eau, les Marmousets", "at": [51.26, 1.22, 49.04], "bearing": 71}, "range": 300, "note": "Bronze group of three children under a marble bowl (Allée d'Eau, 22 alike, same model placed 22 times, varied bearings); guided from Commons 'Allée d'Eau - Château de Versailles - P1050595-P1050597.jpg', 1.6 m"},
+  {"id": "na-marm-20", "name": "Allée d'Eau: Marmousets group 20", "asset": "na-marmousets", "attach": {"to": "Versailles: Allée d'Eau, les Marmousets", "at": [-4.83, 1.41, 71.44], "bearing": 154}, "range": 300, "note": "Bronze group of three children under a marble bowl (Allée d'Eau, 22 alike, same model placed 22 times, varied bearings); guided from Commons 'Allée d'Eau - Château de Versailles - P1050595-P1050597.jpg', 1.6 m"},
+  {"id": "na-marm-21", "name": "Allée d'Eau: Marmousets group 21", "asset": "na-marmousets", "attach": {"to": "Versailles: Allée d'Eau, les Marmousets", "at": [58.32, 1.21, 51.79], "bearing": 237}, "range": 300, "note": "Bronze group of three children under a marble bowl (Allée d'Eau, 22 alike, same model placed 22 times, varied bearings); guided from Commons 'Allée d'Eau - Château de Versailles - P1050595-P1050597.jpg', 1.6 m"},
+  {"id": "na-marm-22", "name": "Allée d'Eau: Marmousets group 22", "asset": "na-marmousets", "attach": {"to": "Versailles: Allée d'Eau, les Marmousets", "at": [-7.88, 1.34, 77.75], "bearing": 320}, "range": 300, "note": "Bronze group of three children under a marble bowl (Allée d'Eau, 22 alike, same model placed 22 times, varied bearings); guided from Commons 'Allée d'Eau - Château de Versailles - P1050595-P1050597.jpg', 1.6 m"},
+  {"id": "na-dragon", "name": "Bassin du Dragon: the dragon", "asset": "na-dragon", "attach": {"to": "Versailles: Bassin du Dragon", "at": [0, 0.8, 0], "bearing": 0}, "range": 400, "note": "Gilded-lead dragon (Marsy, 1667) rearing on its rock; guided from Commons 'Bassin du Dragon (2).jpg', 2.4 m", "shader": "gilt"},
+  {"id": "na-dauphin-1", "name": "Bassin du Dragon: cupid on a dolphin 1", "asset": "na-dauphin", "attach": {"to": "Versailles: Bassin du Dragon", "at": [6.01, 0.8, 6.01], "bearing": 135.0}, "range": 300, "note": "A cupid riding a dolphin, same model placed four times; guided from Commons 'Bassin du Dragon au chateau de Versailles le 25 septembre 2015 - 6.jpg', 1.5 m", "shader": "gilt"},
+  {"id": "na-dauphin-2", "name": "Bassin du Dragon: cupid on a dolphin 2", "asset": "na-dauphin", "attach": {"to": "Versailles: Bassin du Dragon", "at": [6.01, 0.8, -6.01], "bearing": 245.0}, "range": 300, "note": "A cupid riding a dolphin, same model placed four times; guided from Commons 'Bassin du Dragon au chateau de Versailles le 25 septembre 2015 - 6.jpg', 1.5 m", "shader": "gilt"},
+  {"id": "na-dauphin-3", "name": "Bassin du Dragon: cupid on a dolphin 3", "asset": "na-dauphin", "attach": {"to": "Versailles: Bassin du Dragon", "at": [-6.01, 0.8, -6.01], "bearing": 355.0}, "range": 300, "note": "A cupid riding a dolphin, same model placed four times; guided from Commons 'Bassin du Dragon au chateau de Versailles le 25 septembre 2015 - 6.jpg', 1.5 m", "shader": "gilt"},
+  {"id": "na-dauphin-4", "name": "Bassin du Dragon: cupid on a dolphin 4", "asset": "na-dauphin", "attach": {"to": "Versailles: Bassin du Dragon", "at": [-6.01, 0.8, 6.01], "bearing": 105.0}, "range": 300, "note": "A cupid riding a dolphin, same model placed four times; guided from Commons 'Bassin du Dragon au chateau de Versailles le 25 septembre 2015 - 6.jpg', 1.5 m", "shader": "gilt"},
+  {"id": "na-triton-1", "name": "Bassin de la Pyramide: triton 1", "asset": "na-triton2", "attach": {"to": "Versailles: Bassin de la Pyramide", "at": [1.84, 1.73, 1.84], "bearing": 45.0}, "range": 300, "note": "A triton blowing a conch under the lowest bowl, same model placed four times; guided from Commons 'Le chateau de versailles le jardin 24.jpg'", "shader": "gilt"},
+  {"id": "na-triton-2", "name": "Bassin de la Pyramide: triton 2", "asset": "na-triton2", "attach": {"to": "Versailles: Bassin de la Pyramide", "at": [1.84, 1.73, -1.84], "bearing": 135.0}, "range": 300, "note": "A triton blowing a conch under the lowest bowl, same model placed four times; guided from Commons 'Le chateau de versailles le jardin 24.jpg'", "shader": "gilt"},
+  {"id": "na-triton-3", "name": "Bassin de la Pyramide: triton 3", "asset": "na-triton2", "attach": {"to": "Versailles: Bassin de la Pyramide", "at": [-1.84, 1.73, -1.84], "bearing": 225.0}, "range": 300, "note": "A triton blowing a conch under the lowest bowl, same model placed four times; guided from Commons 'Le chateau de versailles le jardin 24.jpg'", "shader": "gilt"},
+  {"id": "na-triton-4", "name": "Bassin de la Pyramide: triton 4", "asset": "na-triton2", "attach": {"to": "Versailles: Bassin de la Pyramide", "at": [-1.84, 1.73, 1.84], "bearing": 315.0}, "range": 300, "note": "A triton blowing a conch under the lowest bowl, same model placed four times; guided from Commons 'Le chateau de versailles le jardin 24.jpg'", "shader": "gilt"},
+  {"id": "saisons-ceres", "name": "Bassin de Cérès: Cérès", "asset": "saisons-ceres", "attach": {"to": "Versailles: Bassin de Cérès (Été)", "at": [0, 0.21, -1.0], "bearing": 180}, "range": 300, "note": "Cérès (Summer) by Regnaudin, gilded lead; guided from Commons Parc de Versailles, Bassin de Cérès, Regnaudin (1672-79) 06, goddess only (Hunyuan), 1.7 m", "shader": "gilt"},
+  {"id": "saisons-ceres-cherub-1", "name": "Bassin de Cérès: cherubs 1", "asset": "saisons-cherub", "attach": {"to": "Versailles: Bassin de Cérès (Été)", "at": [1.5, 0.21, -0.6000000000000001], "bearing": 200}, "range": 300, "note": "A pair of the gilded-lead cherubs (one model, placed several times); guided from Commons 'Le chateau de versailles le jardin 41.JPG' (Cérès basin), 0.6 m", "shader": "gilt"},
+  {"id": "saisons-ceres-cherub-2", "name": "Bassin de Cérès: cherubs 2", "asset": "saisons-cherub", "attach": {"to": "Versailles: Bassin de Cérès (Été)", "at": [-1.5, 0.21, -0.6000000000000001], "bearing": 35}, "range": 300, "note": "A pair of the gilded-lead cherubs (one model, placed several times); guided from Commons 'Le chateau de versailles le jardin 41.JPG' (Cérès basin), 0.6 m", "shader": "gilt"},
+  {"id": "parterre-cygne", "name": "Versailles: Parterre d'Eau, bassin du Nord: Un Amour, deux enfants et un cygne", "asset": "parterre-cygne", "attach": {"to": "Versailles: Parterre d'Eau, bassin du Nord", "at": [-21.1, 4.51, 27.87], "bearing": 293}, "range": 300, "note": "own Modly model (guided, Commons Groupe au Cygne - Statues du Parterre d'Eau - Château de Versailles - P1050441-P1050444.jpg) on its parterre-basins.ts pedestal, facing out from the water (2026-12-04)", "shader": "bronze"},
+  {"id": "parterre-oiseau-assis", "name": "Versailles: Parterre d'Eau, bassin du Midi: Un Amour tenant un oiseau et deux enfants, dont un assis", "asset": "parterre-oiseau-assis", "attach": {"to": "Versailles: Parterre d'Eau, bassin du Midi", "at": [-34.23, 4.48, -5.88], "bearing": 290}, "range": 300, "note": "own Modly model (guided, Commons Groupe à la Figure Assise et à l'Oiseau - Statues du Parterre d'Eau - Château de Versailles - P1050496-P1050495.jpg) on its parterre-basins.ts pedestal, facing out from the water (2026-12-04)", "shader": "bronze"},
+  {"id": "parterre-nymphe-oiseaux", "name": "Versailles: Parterre d'Eau, bassin du Nord: Nymphe et enfant tenant des oiseaux", "asset": "parterre-nymphe-oiseaux", "attach": {"to": "Versailles: Parterre d'Eau, bassin du Nord", "at": [1.76, 4.51, -21.7], "bearing": 201}, "range": 300, "note": "own Modly model (guided, Commons Nymphe et Enfant aux Oiseaux - Statues du Parterre d'Eau - Château de Versailles - P1050510-P1050516.jpg) on its parterre-basins.ts pedestal, facing out from the water (2026-12-04)", "shader": "bronze", "height": 0.9},
+  {"id": "place-joffre-equestre", "name": "Place Joffre: Statue équestre du maréchal Joffre (Real del Sarte)", "asset": "joffre-equestre", "lat": 48.85291, "lon": 2.30284, "bearing": 315, "plinth": [2.4, 5.0, 3.6], "plinthColour": "#d6d1c4", "range": 300, "note": "Real del Sarte's bronze (1939, Q13499542) before the École Militaire, facing the Champ de Mars (NW). Not mapped as a statue in OSM (node 8666735106 is indoor=yes), so placed on that node. assetkit img2glb guided (Hunyuan default; a trellis2 try came out as shards) from Commons 'Statue équestre du maréchal Joffre 3460.jpg'; 3.4 m and the tall pale stone pedestal (3.6 m, 2.4 x 5.0) estimated by eye from the photos. Added 2026-12-05."},
+  {"id": "parterre-nymphe-trident", "name": "Versailles: Parterre d'Eau, bassin du Midi: Nymphe et enfant au trident", "asset": "parterre-nymphe-trident", "attach": {"to": "Versailles: Parterre d'Eau, bassin du Midi", "at": [-43.19, 4.48, 6.4], "bearing": 295}, "range": 300, "note": "own Modly model (guided, Commons Nymphe et Enfant tenant un Trident - Statues du Parterre d'Eau - Château de Versailles - P1050459-P1050464.jpg) on its parterre-basins.ts pedestal, facing out from the water (2026-12-04)", "shader": "bronze"},
+  {"id": "vp-flore-farnese", "name": "Versailles: Flore Farnèse (Jean Raon)", "asset": "flore-farnese-raon", "lat": 48.804221, "lon": 2.1098667, "bearing": 63, "height": 2.25, "plinth": [1.4, 1.4, 1.4], "plinthColour": "#d8d2c4", "shader": "marble", "lodRanges": [30, 150], "note": "OSM node/1385955521 (Versailles park, dropped by the bake's park strip); made for this node; Modly from photos of the Tuileries copy of the same antique (André); OSM height 3.65 m with pedestal; bearing faces the nearest path (2026-12-05)"},
+  {"id": "vp-faune-houzeau", "name": "Versailles: Faune (Jacques Houzeau)", "asset": "faune", "lat": 48.8066623, "lon": 2.1166648, "bearing": 292, "height": 2.85, "lodRanges": [30, 150], "note": "OSM node/1385957675 (Versailles park, dropped by the bake's park strip); term on its own socle (in the mesh); OSM height 2.85 m; the photo is Houzeau's Faune (the generated 'faune' row sits on Guidi's node 59 m away); bearing faces the nearest path (2026-12-05)"},
+  {"id": "vp-sphinx-amour-west", "name": "Versailles: Sphinx chevauché par un Amour (Houzeau, Lerambert)", "asset": "sphinx-chevauche-par-un-amour", "lat": 48.8041739, "lon": 2.1194715, "bearing": 205, "height": 1.06, "lodRanges": [30, 150], "note": "OSM node/5572028370 (Versailles park, dropped by the bake's park strip); pendant of the img2glb row 24 m east (same artists, same model, same height and bearing); slab base in the mesh; bearing faces the nearest path (2026-12-05)"},
+  {"id": "vp-apollon-belvedere-mazeline", "name": "Versailles: Apollon du Belvédère (Pierre Mazeline)", "asset": "apollon-du-belvedere", "lat": 48.8049489, "lon": 2.1159446, "bearing": 112, "height": 2.24, "plinth": [1.4, 1.4, 1.5], "plinthColour": "#d8d2c4", "shader": "marble", "lodRanges": [30, 150], "note": "OSM node/2040723418 (Versailles park, dropped by the bake's park strip); copy of the same antique as the model (Keller's bronze, photo of the Vatican original); 2.24 m as the original; faces down the path that ends at it; bearing faces the nearest path (2026-12-05)"},
+  {"id": "parterre-nymphe-jeune-triton", "name": "Versailles: Parterre d'Eau, bassin du Midi: Nymphe et jeune triton", "asset": "parterre-nymphe-jeune-triton", "attach": {"to": "Versailles: Parterre d'Eau, bassin du Midi", "at": [16.2, 4.48, 14.52], "bearing": 21}, "range": 300, "note": "own Modly model (guided, Commons Nymphe et Jeune Triton - Statues du Parterre d'Eau - Château de Versailles - P1050503-P1050508.jpg) on its parterre-basins.ts pedestal, facing out from the water (2026-12-04)", "shader": "bronze"},
+  {"id": "parterre-oiseau-debout", "name": "Versailles: Parterre d'Eau, bassin du Nord: Un Amour tenant un oiseau et deux enfants", "asset": "parterre-oiseau-debout", "attach": {"to": "Versailles: Parterre d'Eau, bassin du Nord", "at": [19.16, 4.51, -28.52], "bearing": 201}, "range": 300, "note": "own Modly model (guided, Commons Groupe à la Figure Debout Tenant un Oiseau - Statues du Parterre d'Eau - Château de Versailles - P1050412-P1050420.jpg) on its parterre-basins.ts pedestal, facing out from the water (2026-12-04)", "shader": "bronze"},
+  {"id": "bosquets-enfants-dores-recliner", "name": "Bassin des Enfants dorés: child lying on its back", "asset": "enfants-dores-recliner", "shader": "gilt", "attach": {"to": "Versailles: Bassin des Enfants dorés", "at": [0.2, 0.62, 4.1], "bearing": 90}, "range": 300, "note": "Jean Hardy's gilded lead children (1704): one of the two lying in the water at the ends of the rock island; guided from Flickr 52648243384 (Inge Knoff, CC BY-NC-SA 2.0); position and bearing guessed from that photo, y tuned to this bake", "height": 0.65},
+  {"id": "bosquets-enfants-dores-swimmer", "name": "Bassin des Enfants dorés: swimming child", "asset": "enfants-dores-swimmer", "shader": "gilt", "attach": {"to": "Versailles: Bassin des Enfants dorés", "at": [0.2, 0.62, -4.7], "bearing": 90}, "range": 300, "note": "The other child lying in the water, prone and reaching towards the island; guided from Flickr 52648243384 (Inge Knoff, CC BY-NC-SA 2.0); position and bearing guessed, y tuned to this bake", "height": 0.6},
+  {"id": "parterre-miroir", "name": "Versailles: Parterre d'Eau, bassin du Midi: Deux Amours et une fillette tenant un miroir", "asset": "parterre-miroir", "attach": {"to": "Versailles: Parterre d'Eau, bassin du Midi", "at": [34.24, 4.48, 6.13], "bearing": 108}, "range": 300, "note": "own Modly model (guided, Commons Groupe à la figure assise tenant un miroir - Statues du Parterre d'Eau - Château de Versailles - P1050398.jpg) on its parterre-basins.ts pedestal, facing out from the water (2026-12-04)", "shader": "bronze"},
+  {"id": "parterre-nymphe-amour", "name": "Versailles: Parterre d'Eau, bassin du Midi: Nymphe et Amour", "asset": "parterre-nymphe-amour", "attach": {"to": "Versailles: Parterre d'Eau, bassin du Midi", "at": [1.76, 4.48, -21.57], "bearing": 201}, "range": 300, "note": "own Modly model (guided, Commons Nymphe et Amour - Parterre d'Eau - Versailles - P1610910.jpg) on its parterre-basins.ts pedestal, facing out from the water (2026-12-04)", "shader": "bronze"},
+  {"id": "bosquets-enfants-dores-standing-1", "name": "Bassin des Enfants dorés: standing child", "asset": "enfants-dores-standing", "shader": "gilt", "attach": {"to": "Versailles: Bassin des Enfants dorés", "at": [0.25, 1.11, 0.1], "bearing": 90}, "range": 300, "note": "Jean Hardy's gilded lead children (1704) on the rock island; guided from Flickr 52648243384 (Inge Knoff, CC BY-NC-SA 2.0), the tallest standing child; places and bearings guessed from that photo, y tuned to this bake (rock top = host y + 1.25)", "height": 1.15},
+  {"id": "bosquets-enfants-dores-standing-2", "name": "Bassin des Enfants dorés: standing child", "asset": "enfants-dores-standing", "shader": "gilt", "attach": {"to": "Versailles: Bassin des Enfants dorés", "at": [0.25, 1.11, -0.75], "bearing": 240}, "range": 300, "note": "The same model again, turned (the real group has two standing children)", "height": 1.15},
+  {"id": "parterre-nymphe-carquois", "name": "Versailles: Parterre d'Eau, bassin du Midi: Nymphe et Amour tenant un carquois", "asset": "parterre-nymphe-carquois", "attach": {"to": "Versailles: Parterre d'Eau, bassin du Midi", "at": [-1.85, 4.48, 21.67], "bearing": 23}, "range": 300, "note": "own Modly model (guided, Commons Nymphe et Amour tenant un carquois - Parterre d'Eau - Versailles - P1170930.jpg) on its parterre-basins.ts pedestal, facing out from the water (2026-12-04)", "shader": "bronze"},
+  {"id": "parterre-flambeau", "name": "Versailles: Parterre d'Eau, bassin du Nord: Un Amour tenant un flambeau et deux enfants", "asset": "parterre-flambeau", "attach": {"to": "Versailles: Parterre d'Eau, bassin du Nord", "at": [-34.63, 4.51, -6.2], "bearing": 290}, "range": 300, "note": "own Modly model (guided, Commons parterre-flambeau) on its parterre-basins.ts pedestal, facing out from the water (2026-12-04)", "shader": "bronze"},
+  {"id": "bosquets-enfants-dores-seated-1", "name": "Bassin des Enfants dorés: seated child", "asset": "enfants-dores-seated", "shader": "gilt", "attach": {"to": "Versailles: Bassin des Enfants dorés", "at": [0.45, 1.04, 0.45], "bearing": 60}, "range": 300, "note": "Jean Hardy's gilded lead children (1704) on the rock island; guided from Flickr 52648243384 (Inge Knoff, CC BY-NC-SA 2.0), one seated child (cut-out cleaned by hand); the same model at four places, turned; places and bearings guessed, y tuned to this bake", "height": 0.9},
+  {"id": "bosquets-enfants-dores-seated-2", "name": "Bassin des Enfants dorés: seated child", "asset": "enfants-dores-seated", "shader": "gilt", "attach": {"to": "Versailles: Bassin des Enfants dorés", "at": [0.0, 1.04, -1.25], "bearing": 150}, "range": 300, "note": "The same seated child again, turned", "height": 0.9},
+  {"id": "bosquets-enfants-dores-seated-3", "name": "Bassin des Enfants dorés: seated child", "asset": "enfants-dores-seated", "shader": "gilt", "attach": {"to": "Versailles: Bassin des Enfants dorés", "at": [0.0, 1.04, 0.35], "bearing": 290}, "range": 300, "note": "The same seated child again, turned", "height": 0.9},
+  {"id": "bosquets-enfants-dores-seated-4", "name": "Bassin des Enfants dorés: seated child", "asset": "enfants-dores-seated", "shader": "gilt", "attach": {"to": "Versailles: Bassin des Enfants dorés", "at": [0.5, 1.1, -0.6], "bearing": 110}, "range": 300, "note": "The same seated child again, turned", "height": 0.9},
+  {"id": "parterre-conque", "name": "Versailles: Parterre d'Eau, bassin du Nord: Deux Amours et un enfant soufflant dans une conque", "asset": "parterre-conque", "attach": {"to": "Versailles: Parterre d'Eau, bassin du Nord", "at": [34.22, 4.51, 5.57], "bearing": 111}, "range": 300, "note": "own Modly model (guided, Commons Groupe à la Figure Soufflant dans une Conque - Statues du Parterre d'Eau - Château de Versailles - P1050476.jpg) on its parterre-basins.ts pedestal, facing out from the water (2026-12-04)", "shader": "bronze"},
+  {"id": "parterre-dauphins", "name": "Versailles: Parterre d'Eau, bassin du Midi: Deux Amours, un enfant et deux dauphins", "asset": "parterre-dauphins", "attach": {"to": "Versailles: Parterre d'Eau, bassin du Midi", "at": [19.05, 4.48, -28.51], "bearing": 202}, "range": 300, "note": "own Modly model (guided, Commons Groupe aux Dauphins - Statues du Parterre d'Eau - Château de Versailles - P1050362.jpg) on its parterre-basins.ts pedestal, facing out from the water (2026-12-04)", "shader": "bronze"}
 ]

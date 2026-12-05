@@ -63,6 +63,13 @@ import { PARIS_BATCH11 } from './paris/batch11/index.ts'
 import { PARIS_BATCH12 } from './paris/batch12/index.ts'
 import { PARIS_EXPO } from './paris/expo/index.ts'
 import { PARIS_ISSY } from './paris/issy/index.ts'
+import { PARIS_IVRY } from './paris/ivry/index.ts'
+import { PARIS_CHAMP } from './paris/champ/index.ts'
+import { PARIS_MONTSUD } from './paris/montsud/index.ts'
+import { PARIS_BELLEVILLE } from './paris/belleville/index.ts'
+import { PARIS_PLAISANCE } from './paris/plaisance/index.ts'
+import { PARIS_JDA } from './paris/jda/index.ts'
+import { PARIS_CURIAL } from './paris/curial/index.ts'
 import { PARIS_COMMERCIAL1 } from './paris/commercial1/index.ts'
 import { PARIS_CAROUSELS } from './paris/carousels.ts'
 import { PARIS_BATCH10 } from './paris/batch10/index.ts'
@@ -151,7 +158,7 @@ export const PROCEDURAL: Record<string, (out: MeshBuilder, fit: Fit, kit?: KitAr
   // the special-case fountains (render/landmarks/fountains/)
   ...FOUNTAIN_BUILDERS,
   // Paris's families (PARIS_PARITY.md): each its own folder and its own manifest file
-  ...PARIS_STATIONS, ...PARIS_PALACES, ...PARIS_MONUMENTS, ...PARIS_VENUES, ...PARIS_MUSEUMS, ...PARIS_RIVEGAUCHE, ...PARIS_MINOR, ...PARIS_BATCH1, ...PARIS_BUGS, ...PARIS_CITEU, ...PARIS_VINCENNES, ...PARIS_BATCH2, ...PARIS_BATCH3, ...PARIS_BATCH4, ...PARIS_BATCH5, ...PARIS_BATCH6, ...VERSAILLES_ROAD, ...PARIS_BATCH7, ...PARIS_CEINTURE, ...PARIS_DEFENSE2, ...PARIS_DEFENSE3, ...PARIS_BATCH8, ...PARIS_BATCH9, ...PARIS_BATCH10, ...PARIS_BATCH11, ...PARIS_BATCH12, ...PARIS_COMMERCIAL1, ...PARIS_EXPO, ...PARIS_ISSY, ...PARIS_CAROUSELS,
+  ...PARIS_STATIONS, ...PARIS_PALACES, ...PARIS_MONUMENTS, ...PARIS_VENUES, ...PARIS_MUSEUMS, ...PARIS_RIVEGAUCHE, ...PARIS_MINOR, ...PARIS_BATCH1, ...PARIS_BUGS, ...PARIS_CITEU, ...PARIS_VINCENNES, ...PARIS_BATCH2, ...PARIS_BATCH3, ...PARIS_BATCH4, ...PARIS_BATCH5, ...PARIS_BATCH6, ...VERSAILLES_ROAD, ...PARIS_BATCH7, ...PARIS_CEINTURE, ...PARIS_DEFENSE2, ...PARIS_DEFENSE3, ...PARIS_BATCH8, ...PARIS_BATCH9, ...PARIS_BATCH10, ...PARIS_BATCH11, ...PARIS_BATCH12, ...PARIS_COMMERCIAL1, ...PARIS_EXPO, ...PARIS_ISSY, ...PARIS_IVRY, ...PARIS_CHAMP, ...PARIS_MONTSUD, ...PARIS_BELLEVILLE, ...PARIS_PLAISANCE, ...PARIS_JDA, ...PARIS_CURIAL, ...PARIS_CAROUSELS,
   // (the exceptions, said by kind and date: paris/kit/)
   hotelGaillard, hotelBehague, hotelPotocki, hotelColbertTorcy, hotelRohan, hotelCastries, hotelLandolfoCarcano, hotelMercyArgenteau, hotelBrienne, hotelVendome, hotelGunsburg, hotelRoquelaure, hotelMiramion, hotelSaintFlorentin, parisCivic, parisRecipe,
   barriereEnfer, bnfEsplanade, ecoleDeDroit, fontaineGambetta, railPortal, roadPortal,

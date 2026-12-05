@@ -11,8 +11,9 @@ import { gareSaintLazare } from './saint-lazare.ts'
 import { gareDAusterlitz } from './austerlitz.ts'
 import { gareMontparnasse } from './montparnasse.ts'
 import { gareDeBercy } from './bercy.ts'
+import { gareAlmaRiver, gareAlmaStreet } from './alma.ts'
 
 export const PARIS_STATIONS: Record<string, (out: MeshBuilder, fit: Fit) => void> = {
   gareDuNord, gareDuNordShed, gareDeLyon, gareDeLest, gareSaintLazare, gareDAusterlitz,
-  gareMontparnasse, gareDeBercy,
+  gareMontparnasse, gareDeBercy, gareAlmaRiver, gareAlmaStreet,
 }

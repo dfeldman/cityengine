@@ -478,7 +478,7 @@
       "way/248975432"
     ],
     "name": "Front de Seine: Tour de Mars",
-    "procedural": "fdsBronze",
+    "procedural": "fdsCristal",
     "height": 98,
     "note": "batch3/towers.ts: which tower has which skin is from the aerial and memory. Street-view check listed.",
     "madeBy": "claude-opus-5-5"
@@ -510,7 +510,7 @@
       "way/934957823"
     ],
     "name": "Front de Seine: Tour Espace 2000",
-    "procedural": "fdsBronze",
+    "procedural": "fdsCristal",
     "height": 93,
     "note": "batch3/towers.ts: which tower has which skin is from the aerial and memory. Street-view check listed.",
     "madeBy": "claude-opus-5-5"

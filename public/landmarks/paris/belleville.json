@@ -1,0 +1,52 @@
+[
+  {
+    "osm": [
+      "way/328231236"
+    ],
+    "name": "Tower, Place Marcel Achard",
+    "procedural": "bellevilleTower",
+    "height": 57,
+    "note": "belleville/towers.ts: Rue de Belleville/Rébeval 1970s slab; OSM colour gainsboro; Commons 'Allée Pernette Guillet - Paris XIX (FR75) - 2021-07-25 - 1'",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/63224729"
+    ],
+    "name": "Slab, Place Marcel Achard",
+    "procedural": "bellevilleBeige",
+    "height": 40,
+    "note": "belleville/towers.ts: Rue de Belleville/Rébeval 1970s slab; OSM colour beige; Commons 'Allée Pernette Guillet - Paris XIX (FR75) - 2021-07-25 - 1'",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/63235965"
+    ],
+    "name": "Slab south, Place Marcel Achard",
+    "procedural": "bellevilleLace",
+    "height": 40,
+    "note": "belleville/towers.ts: Rue de Belleville/Rébeval 1970s slab; OSM colour oldlace; Commons 'Allée Pernette Guillet - Paris XIX (FR75) - 2021-07-25 - 1'",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/328240243"
+    ],
+    "name": "Slab, Place Henri Fiszbin",
+    "procedural": "bellevilleYellow",
+    "height": 40,
+    "note": "belleville/towers.ts: Rue de Belleville/Rébeval 1970s slab; OSM colour lightyellow; Commons 'Allée Pernette Guillet - Paris XIX (FR75) - 2021-07-25 - 1'",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/328240245"
+    ],
+    "name": "Slab east, Place Henri Fiszbin",
+    "procedural": "bellevilleGold",
+    "height": 40,
+    "note": "belleville/towers.ts: Rue de Belleville/Rébeval 1970s slab; OSM colour lightgoldenrodyellow; Commons 'Allée Pernette Guillet - Paris XIX (FR75) - 2021-07-25 - 1'",
+    "madeBy": "claude-opus-5-5"
+  }
+]

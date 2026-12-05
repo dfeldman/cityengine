@@ -91,9 +91,11 @@ import { BridgeDecks, placement, toWorld } from './city/bridge-decks.ts'
 import { Sky } from './render/sky.ts'
 import { Landmarks, landmarkManifest, packedIds, setKeepGeometry } from './render/landmarks.ts'
 import { Statues, statueManifest } from './render/statues.ts'
+import { Vases } from './render/vases.ts'
 import { Traffic, laneOf, onEdge, type Body, type RiderNow, type Vehicle } from './sim/traffic.ts'
 import { Signals } from './sim/signals.ts'
 import { RoadSigns } from './render/road-signs.ts'
+import { StreetMosaics, MOSAICS_OFF } from './render/street-mosaics.ts'
 import { SignalLamps } from './render/lamps.ts'
 import { ATE_LINES, PARIS_ATE_LINES, DEFAULTS as DELIVERY_DEFAULTS, Delivery, rate, type DeliveryEvent, type Job, type Source, type Stop } from './game/delivery.ts'
 import { DeliveryCard } from './ui/delivery-card.ts'
@@ -424,7 +426,17 @@ export async function game(canvas: HTMLCanvasElement, opts: {
    * would be the one clear patch in a fogged wood. `photo.ts` solves the identical problem the identical
    * way, and the walk is a few dozen materials.
    */
-  setInterval(() => { if (inPark) setRegionFog(scene, parkStyle.fogDensity) }, 2000)
+  /*
+   * The air from an observation top (owner, 2026-12-04: "greatly reduce fog when in observe mode on top of buildings,
+   * it's impossible to see anything until you turn it off"). The street's fog (~0.001–0.003/m) whites out a
+   * city seen from 200 m up within a kilometre; this one leaves ~11% haze at 1 km and ~30% at 3 km.
+   */
+  const OBSERVE_FOG = 0.00012
+  let observeAir = false
+  let farShown = false
+  /** whose air the shaders draw with now: the top's, the far city's, the park's, or the hour's own (null) */
+  const placeAir = (): number | null => observeAir ? OBSERVE_FOG : farShown ? FAR_FOG : inPark ? parkStyle.fogDensity : null
+  setInterval(() => { if (inPark && !observeAir) setRegionFog(scene, parkStyle.fogDensity) }, 2000)
   const prepare = tilePreparer(landmarkList, index, parkMap)
   /*
    * The ride graph first: it is global and baked (city/ridefile.ts) — the rider is steered through it, its
@@ -1024,7 +1036,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
       (x, z) => city.terrain.heightAt(x, z)).then((f) => {
       ;(window as unknown as { __farMass?: unknown }).__farMass = f
       // from high up the street's fog would wash the loaded city out whiter than the far blocks beyond it: thin it to theirs
-      if (f) f.onShow = (on) => setRegionFog(scene, on ? FAR_FOG : inPark ? parkStyle.fogDensity : null)
+      if (f) f.onShow = (on) => { farShown = on; setRegionFog(scene, placeAir()) }
       if (f) scene.onBeforeCameraRenderObservable.add((cam) => { if (cam === scene.activeCamera) f.update(cam, city.ringAt.x, city.ringAt.z, farMassForce) })
     })
   }
@@ -1101,6 +1113,11 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   /** a pooled statue is the real figure: no generic street figure within this many metres of it */
   const STATUE_FIGURE_CLEAR = 6
   for (const p of statues?.positions ?? []) city.noFigureNear(p.x, p.z, STATUE_FIGURE_CLEAR)
+  // Versailles's ornamental vases on their pedestals, from a static JSON (render/vases.ts; no rebake)
+  const vases = off.has('landmarks') ? null : await Vases.load(scene, new URL('./', document.baseURI).href, pkg.region, pkg.origin, city.terrain,
+    (index as { box?: { x0: number; x1: number; z0: number; z1: number } }).box)
+  ;(window as unknown as { __vases?: unknown }).__vases = vases
+  for (const p of vases?.positions ?? []) city.noFigureNear(p.x, p.z, 1.5)
   if (landmarks) {
     // a landmark that hand-builds a bridge or canopy suppresses the OSM way under it, the moment it is
     // placed and before any tile is handed over — see Landmarks.covers / City.coverRaised (BUGS.md #136)
@@ -1182,6 +1199,8 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   const roadSigns = off.has('roadsigns') || !region(pkg.region).roadSigns ? null : new RoadSigns(scene, region(pkg.region), city.terrain, graph,
     (id) => city.litDecided(id) ? signals.control(id) : null, (x, z) => parkMap.contains(x, z, TILE))
   if (roadSigns) { city.addLayer(roadSigns); (window as unknown as { __roadSigns: RoadSigns }).__roadSigns = roadSigns }
+  // tiled tricolore and cocarde inlays in the Paris pavement (render/street-mosaics.ts); ?mosaics=0 or ?without=mosaics for none
+  if (!off.has('mosaics') && !MOSAICS_OFF && region(pkg.region).roadSigns?.catalogue === 'fr') city.addLayer(new StreetMosaics(scene, city.terrain, pkg.origin))
   // how thick the traffic is, by zone (ZoneProps.traffic, a multiplier): Chinatown gridlocked, the Presidio quiet
   // (and how thick the CROWD is, ZoneProps.crowd, the same way: the parks full of walkers, the headlands empty)
   const zoneProp = (key: 'traffic' | 'crowd') => {
@@ -2786,7 +2805,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
     bugs.onSaved = (n, stored) => debug.toast(stored ? `bug report saved: ${n} in all (Menu → Bug reports)` : 'could not save the bug report: browser storage is full or off')
     bugs.onGo = (b) => { if (opts.goTo) { const why = opts.goTo(`${b.lat}, ${b.lon}`, true); if (why) debug.toast(why) } }
   }
-  const debug = new DebugPanel(toggleLook, () => {
+  const debug = new DebugPanel(toggleLook, (latLon = false) => {
     const at = frozen ? { x: orbit.look.x, z: orbit.look.z } : lastAt
     const ll = proj.toLatLon(at)
     const text = `${ll.lat.toFixed(6)}, ${ll.lon.toFixed(6)}`
@@ -2801,7 +2820,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
      * filed under, and what G or a paste takes back to the same view. The lat, lon is still in the toast.
      */
     const geo = geoHere()
-    void Promise.all([copyText(geo ?? text), nearestNames(at)]).then(([ok, names]) => {
+    void Promise.all([copyText(latLon ? text : geo ?? text), nearestNames(at)]).then(([ok, names]) => {
       debug.toast(`${ok ? 'copied' : 'could not copy'}  ${geo ? `${geo}  ·  ` : ''}${text}`
         + (facing ? `\nlooking at: ${facing.label}` : '')
         + (names.length ? `\nnearest: ${names.join(' · ')}` : '')
@@ -2874,6 +2893,8 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   }
   const comeDown = (): void => {
     observing = null
+    observeAir = false
+    setRegionFog(scene, placeAir())
     leaveTable()
     frozen = false
     orbit.active = false
@@ -2907,6 +2928,8 @@ export async function game(canvas: HTMLCanvasElement, opts: {
     }
     orbit.lift = topY - city.terrain.heightAt(o.x, o.z) - 1.5
     observing = o.name
+    // (the thin air of the top; not in the Camera Obscura or Three Gems, which look at near things)
+    if (!o.obscura && !o.skyspace) { observeAir = true; setRegionFog(scene, placeAir()) }
     debug.frozen(true)
     lookPad?.show(true)
     if (o.obscura) {
@@ -2942,7 +2965,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   /** once a frame, from the ride loop: the pill by a tall landmark */
   const observeTick = (at: { x: number; z: number }): void => {
     // (unpaused some other way — ⏸ on a phone, a jump on the map: the table and its turning go too)
-    if (observing && !frozen) { observing = null; leaveTable() }
+    if (observing && !frozen) { observing = null; observeAir = false; setRegionFog(scene, placeAir()); leaveTable() }
     // (not while riding a wheel or a balloon: the ride is its own view)
     const o = frozen || skystar?.aboard ? null : nearTop(at)
     const what = o?.obscura ? `look in ${o.name}` : o?.skyspace ? `sit in ${o.name}` : o?.aloft ? `observe from ${o.name}, aloft` : `observe from the top of ${o?.name}`
@@ -3709,7 +3732,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
       const nowInPark = parkMap.contains(centre.x, centre.z, TILE)
       if (nowInPark !== inPark) {
         inPark = nowInPark
-        setRegionFog(scene, inPark ? parkStyle.fogDensity : null)
+        setRegionFog(scene, placeAir())
       }
       let at = sm.point
       let heading = sm.heading
@@ -4164,6 +4187,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
       // hand, so Babylon has no automatic for it
       landmarks?.update(camera.position)
       statues?.update(camera.position)
+      vases?.update(camera.position)
       fountains?.update()
       tunnels.update(camera.position)
       updateEye(scene, camera.position)

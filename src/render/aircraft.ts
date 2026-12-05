@@ -73,6 +73,8 @@ const HELI_ROOF_CLEAR = 20
 /** rotor noise: heard within this of the camera (m), at most this loud (the sfx cues are ~0.1) */
 const ROTOR_HEAR = 800
 const ROTOR_VOL = 0.16
+/** off: the game is played over the rider's own music, no lone ambient sound (2026-11-30); flip when sound becomes an option */
+const ROTOR_SOUND = false
 
 // ---- flocks of geese and ducks: V-formations and loose strings crossing over now and then ----
 const FLOCK_GAP: [number, number] = [70, 150]
@@ -472,8 +474,8 @@ export class Aircraft {
       P.heli.flush(); P.rotor.flush()
 
       // the nearest one's rotor, louder as it comes, panned to its side
-      this.soundClock -= dt
-      if (this.soundClock <= 0) {
+      if (ROTOR_SOUND) this.soundClock -= dt
+      if (ROTOR_SOUND && this.soundClock <= 0) {
         this.soundClock = 0.1
         let best = Infinity, pan = 0
         const f = this.scene.activeCamera?.getDirection(Vector3.Forward())

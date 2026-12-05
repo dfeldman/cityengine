@@ -23,6 +23,7 @@
  *   --speed=<x>            game seconds per film second (1 = real time); default 1
  *   --fps=<n>              film frame rate; default 30
  *   --res=720|1080         default 1080
+ *   --portrait             9:16 (1080×1920 at --res=1080) for vertical video; tools/tour-movie/reel.ts --vertical cuts it
  *   --quality=high|medium|low      the game's Graphics → Quality (High is `tier=desktop`); default high
  *   --set=k=v,k=v          any other setting from src/ui/settings.ts (fog=false, time=dusk, weather=rain, litter=on …)
  *   --extra=&foo=1         raw URL parameters (?without=life, ?farmass …)
@@ -49,7 +50,7 @@
  */
 import { chromium, type CDPSession } from 'playwright'
 import { spawn } from 'node:child_process'
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { resolve, dirname } from 'node:path'
 import { CRR, DEFAULTS } from '../../src/sim/ride.ts'
 import { SF_TOURS } from '../../src/city/sf/tours.ts'
@@ -90,7 +91,12 @@ const ARRIVED_M = 25
 const speed = Math.max(0.05, num('speed', 1))
 const fps = Math.max(1, num('fps', 30))
 const resH = arg('res', '1080') === '720' ? 720 : 1080
-const W = resH === 720 ? 1280 : 1920, H = resH
+/** --portrait: a 9:16 window (1080×1920 / 720×1280) for Reels/TikTok; the game's FOV is vertical, so it frames like a centre crop */
+const PORTRAIT = flag('portrait')
+const LONG = resH === 720 ? 1280 : 1920
+const W = PORTRAIT ? resH : LONG, H = PORTRAIT ? LONG : resH
+/** portrait is taller than most screens, so its window is 1/DPR the size and draws at DPR× pixel density (game ?dpr=) */
+const DPR = PORTRAIT ? 2 : 1
 const TIERS: Record<string, string> = { high: 'desktop', medium: 'phone', low: 'ultra' }
 const quality = arg('quality', 'high')
 if (!TIERS[quality]) { console.log('--quality=high|medium|low'); process.exit(1) }
@@ -115,7 +121,7 @@ const substeps = Math.max(1, Math.ceil(perFrame / MAX_DT - 1e-9))
 const stepMs = (perFrame / substeps) * 1000
 
 const here = import.meta.dirname
-const out = resolve(arg('out', resolve(here, 'out', `${name}-${speed}x-${resH}p.mp4`)))
+const out = resolve(arg('out', resolve(here, 'out', `${name}-${speed}x-${resH}p${PORTRAIT ? '-portrait' : ''}.mp4`)))
 mkdirSync(dirname(out), { recursive: true })
 const framesDir = flag('keep-frames') ? `${out}.frames` : null
 if (framesDir) mkdirSync(framesDir, { recursive: true })
@@ -151,9 +157,9 @@ const write = (buf: Buffer): Promise<void> => new Promise((r) => { if (!ff.stdin
 const profile = resolve(here, '..', 'cache', 'tour-movie-profile')
 const browser = await chromium.launchPersistentContext(profile, {
   headless: false, ...(process.env.CHANNEL ? { channel: process.env.CHANNEL } : {}),
-  viewport: { width: W, height: H }, deviceScaleFactor: 1,
+  viewport: { width: W / DPR, height: H / DPR }, deviceScaleFactor: DPR,
   args: ['--use-gl=angle', '--use-angle=metal', '--ignore-gpu-blocklist', '--disable-background-timer-throttling',
-    '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', ...(process.env.CHFLAGS ?? '').split(' ').filter(Boolean), `--window-size=${W},${H + 100}`],
+    '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', ...(process.env.CHFLAGS ?? '').split(' ').filter(Boolean), `--window-size=${W / DPR},${H / DPR + 100}`],
 })
 const page = browser.pages()[0] ?? await browser.newPage()
 page.on('pageerror', (e) => console.error('  page threw:', e.message))
@@ -168,7 +174,9 @@ if (process.env.TRACE) {
 }
 page.on('requestfailed', (r) => { const h = new URL(r.url()).origin; if (!failedHosts.has(h)) { failedHosts.add(h); console.error(`  fetch failed: ${r.url().slice(0, 200)} (${r.failure()?.errorText}; further failures from ${h} not shown)`) } })
 await page.addInitScript(clockShim(settings))
-const url = `${BASE}/?city=${city}${tour ? `&tour=${tour.id}` : `&at=${atLL}`}&device=bike&tier=${TIERS[quality]}${arg('extra')}`
+/** the game page: dash.html since the landing page took index.html (2026-12-05), / before */
+const GAME_PAGE = existsSync(resolve(import.meta.dirname, '..', '..', 'dash.html')) ? 'dash.html' : ''
+const url = `${BASE}/${GAME_PAGE}?city=${city}${tour ? `&tour=${tour.id}` : `&at=${atLL}`}&device=bike&tier=${TIERS[quality]}${DPR > 1 ? `&dpr=${DPR}` : ''}${arg('extra')}`
 console.log(`opening ${url}`)
 await page.goto(url)
 /*
@@ -274,6 +282,6 @@ if (process.env.TRACE) console.log(`  TRACE still pending: ${[...pending.keys()]
 ff.stdin.end()
 const code = await ffDone
 await browser.close()
-writeFileSync(`${out}.json`, JSON.stringify({ tour: tour?.id ?? null, at: atLL || null, to: toLL || null, city, fps, speed, res: resH, quality, settings, ended, frames: rows }, null, 0))
+writeFileSync(`${out}.json`, JSON.stringify({ tour: tour?.id ?? null, at: atLL || null, to: toLL || null, city, fps, speed, res: resH, size: [W, H], quality, settings, ended, frames: rows }, null, 0))
 if (code !== 0) { console.error(ffErr.slice(-2000)); process.exit(1) }
 console.log(`${ended}. ${rows.length} frames (${(rows.length / fps).toFixed(1)} s of film) in ${((Date.now() - wall0) / 60000).toFixed(1)} min → ${out}`)

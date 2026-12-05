@@ -2,7 +2,7 @@ import type { MeshBuilder } from '../../../buildings.ts'
 import type { Rgb } from '../../../models.ts'
 import type { Fit } from '../../fit.ts'
 import { shade } from '../../kit.ts'
-import { extrude, fitted, palette, pavilionRoof, pts, range, slabOn, type Pal } from './common.ts'
+import { extrude, fitted, openingSpans, palette, passageVault, pavilionRoof, pts, range, slabOn, OPENING, type Opening, type Pal } from './common.ts'
 import { wallOn, type Wall } from './wall.ts'
 
 /** the design footprint: OSM relation 967665's box turned 18.5° to the Institut's axes (local −z faces bearing 18.5, the quai) */
@@ -27,6 +27,12 @@ const PAV_EAVES = 15.6 // the end pavilions, a storey higher than the wings
 const PAV_ROOF = 7.5 // and their steep square slate roofs
 /** the end pavilions on the quai (x0, x1, z0, z1): to the Rue de Seine (east in this frame, as OSM is mirrored into it) and the Monnaie */
 const PAVILIONS: [number, number, number, number][] = [[67.3, 87.2, -85.6, -64.3], [-42.8, -22.6, -85.0, -68.6]]
+/**
+ * The Passage de l'Institut (OSM way 920086123, tunnel=building_passage) through the west wing, from the Rue de Seine
+ * corner to the Place de l'Institut: its two OSM nodes on the outline, in this frame (fitted to the bake's footprint,
+ * 0.07 m mean error, 2026-12-04). Its 3 m footway and the city's arch for one (render/passages.ts `archSize`).
+ */
+const PASSAGES: Opening[] = [{ a: { x: 60.5, z: -61.2 }, b: { x: 54.0, z: -64.3 }, half: 1.5, top: 4.2 }]
 /** the chapel's front between the wings, which `institutDome` dresses */
 const CHAPEL = [8.0, 31.5]
 
@@ -47,7 +53,8 @@ export function institutWings(out: MeshBuilder, fit: Fit): void {
 
 function draw(out: MeshBuilder): void {
   const p = palette('#e2d8c3', '#4b5359')
-  extrude(out, PLAN, p, { eaves: EAVES, rise: RISE, bay: 3.6, win: 1.4, storeys: [{ y: 0, h: 3.0, sill: 1.0 }, { y: COURSE, h: 3.4, sill: 1.0 }, { y: 9.0, h: 1.6, sill: 0.4 }] })
+  extrude(out, PLAN, p, { eaves: EAVES, rise: RISE, bay: 3.6, win: 1.4, storeys: [{ y: 0, h: 3.0, sill: 1.0 }, { y: COURSE, h: 3.4, sill: 1.0 }, { y: 9.0, h: 1.6, sill: 0.4 }], openings: PASSAGES })
+  for (const op of PASSAGES) passageVault(out, op, p)
   hemicycle(out, p)
   for (const [x0, x1, z0, z1] of PAVILIONS) pavilion(out, p, x0, x1, z0, z1)
 }
@@ -83,6 +90,7 @@ function hemicycle(out: MeshBuilder, p: Pal): void {
   for (const run of frontRuns()) {
     // walls whose outward normal faces −z (the quai)
     const walls: Wall[] = []
+    const ends: [P2, P2][] = []
     for (let i = 0; i + 1 < run.length; i++) {
       let a = run[i]
       let b = run[i + 1]
@@ -90,10 +98,18 @@ function hemicycle(out: MeshBuilder, p: Pal): void {
       const o = w0.at(0, 1)
       if (o.z > a.z) { const t = a; a = b; b = t }
       walls.push(a === run[i] ? w0 : wallOn(out, a, b))
+      ends.push([a, b])
+    }
+    // where a passage comes through (its arch and surround are the extrusion's): no rustication or bay arch over it
+    const gaps = ends.map(([a, b]) => openingSpans(a, b, PASSAGES).map((s) => [s.u0 - OPENING.band, s.u1 + OPENING.band, s.top + OPENING.clear] as const))
+    const rects = (k: number, u0: number, u1: number, y: number, draw: (u0: number, u1: number) => void): void => {
+      let u = u0
+      for (const [g0, g1, top] of gaps[k]) if (y < top && g1 > u && g0 < u1) { if (g0 > u) draw(u, g0); u = Math.max(u, g1) }
+      if (u1 > u) draw(u, u1)
     }
     // the wall-wide courses: rustication, string course, cornice, balustrade
-    for (const w of walls) {
-      for (let y = 0.6; y < COURSE; y += 0.62) w.rect(0, w.L, y, y + 0.07, rust, 0.05)
+    for (const [k, w] of walls.entries()) {
+      for (let y = 0.6; y < COURSE; y += 0.62) rects(k, 0, w.L, y + 0.07, (u0, u1) => w.rect(u0, u1, y, y + 0.07, rust, 0.05))
       w.slab(0, w.L, COURSE, COURSE + 0.35, 0.22, p.trim)
       w.slab(0, w.L, EAVES - 0.7, EAVES, 0.5, p.trim)
       w.slab(0, w.L, EAVES, EAVES + 0.18, 0.12, p.trim)
@@ -125,8 +141,9 @@ function hemicycle(out: MeshBuilder, p: Pal): void {
     }
     for (let j = 0; j < n; j++) {
       const [w, u] = find((j + 0.5) * step)
-      // the ground floor's round-headed openings in the rustication
-      w.arch(u, 0.4, 1.7, 3.9, voidc, 0.08)
+      // the ground floor's round-headed openings in the rustication (not over a passage's own arch)
+      const k = walls.indexOf(w)
+      if (!gaps[k].some(([g0, g1]) => u + 0.85 > g0 && u - 0.85 < g1)) w.arch(u, 0.4, 1.7, 3.9, voidc, 0.08)
       // the piano nobile: a tall window, its frame and its cornice
       w.rect(u - 0.92, u + 0.92, COURSE + 0.95, COURSE + 4.65, p.trim, 0.08)
       w.rect(u - 0.72, u + 0.72, COURSE + 1.1, COURSE + 4.45, p.glass, 0.11)

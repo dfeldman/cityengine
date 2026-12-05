@@ -1597,7 +1597,13 @@ export function applyRoundabout(es: RideEdge[], o: Roundabout, ids: Ids, groundA
     // a cycle track named for its street stands for the street: `mergeParallel` can keep the track's kind for
     // the merged boulevard (Henri IV, Bourdon), and dropping it cut the boulevard off at the place
     const street = e.kind !== 'cycleway' || (e.name !== undefined && e.name !== o.name)
-    const joins = !e.foot && street && reaches
+    /*
+     * …but a foot BRIDGE is the way across the river, not a pavement (owner, 2026-12-04, the Pont d'Iéna at the Place de Varsovie:
+     * "the path is not visible and no turn is offered"): OSM draws the pedestrianised Iéna as foot service ways, and cut at the
+     * boundary with no spoke the whole bridge went as a stub. A named bridge way is spoked like a street.
+     */
+    const footBridge = e.foot && (e.bridge || /^(Pont|Passerelle)\b/.test(e.name ?? ''))
+    const joins = (!e.foot || footBridge) && street && reaches
     // untouched unless some vertex is inside or some segment dips through the circle between two outside ones
     const dips = (i: number): number[] => circleCuts(pts[i - 1], pts[i], c, o.R)
     let touches = pts.some(inside)

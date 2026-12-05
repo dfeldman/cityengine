@@ -29,6 +29,7 @@ import type { Engine } from '@babylonjs/core/Engines/engine'
 import { Vector3, Vector4 } from '@babylonjs/core/Maths/math.vector'
 import { Constants } from '@babylonjs/core/Engines/constants'
 import { Effect } from '@babylonjs/core/Materials/effect'
+import { bindCameraRelative } from './camera-relative.ts'
 import { ShaderMaterial } from '@babylonjs/core/Materials/shaderMaterial'
 import { Texture } from '@babylonjs/core/Materials/Textures/texture'
 import type { Scene } from '@babylonjs/core/scene'
@@ -46,6 +47,8 @@ attribute vec4 color;      // rgb = the building's palette tint, a = which page 
 attribute vec2 uv2;        // weathering: the building's foot height (mesh frame) and its seed, 0 seed = none (buildings.ts)
 uniform mat4 worldViewProjection;
 uniform mat4 world;
+uniform mat4 vpRel;
+uniform vec3 camPos;
 varying vec2 vUV;
 varying vec3 vNormal;
 varying vec3 vTint;
@@ -58,7 +61,8 @@ varying vec2 vFoot;        // height above the building's foot, its seed
 void main(void) {
   vec4 wp = world * vec4(position, 1.0);
   vFoot = vec2(position.y - uv2.x, uv2.y);
-  gl_Position = worldViewProjection * vec4(position, 1.0);
+  // camera-relative: render/camera-relative.ts (windows fought their walls 16 km out, on the road to Versailles)
+  gl_Position = vpRel * vec4(wp.xyz - camPos, 1.0);
   vUV = uv;
   vNormal = normalize(mat3(world) * normal);
   vTint = color.rgb;
@@ -1022,7 +1026,7 @@ export function facadeMaterial(scene: Scene, styleId: string, assetBase: string,
   const litterWalls = !variant && !styleId.endsWith('-far')
   const mat = new ShaderMaterial(name, scene, 'facade', {
     attributes: ['position', 'normal', 'uv', 'color', 'uv2'],
-    uniforms: ['world', 'worldViewProjection', 'sunDir', 'sunColour', 'skyColour', 'groundColour',
+    uniforms: ['world', 'worldViewProjection', 'vpRel', 'camPos', 'sunDir', 'sunColour', 'skyColour', 'groundColour',
       'fogColour', 'fogDensity', 'eye', 'zenith', 'horizon', 'night', 'flatGround', 'weathering', 'stoneKind', 'pageCourses', 'glassMix', 'glassCoat',
       ...LITTER_UNIFORMS],
     samplers: ['wallTex', 'atlasTex', ...litterSamplers(litterWalls, litterSite)],
@@ -1033,6 +1037,7 @@ export function facadeMaterial(scene: Scene, styleId: string, assetBase: string,
       ...litterDefines(litterSite, litterWalls)],
   })
   bindLitter(mat, scene, litterWalls, litterSite)
+  bindCameraRelative(mat, scene)
   const [kind, courses] = STONE_PAGES[wallPageOf(styleId).replace(/-far$/, '')] ?? [0, 0]
   mat.setFloat('stoneKind', kind)
   mat.setFloat('pageCourses', courses)

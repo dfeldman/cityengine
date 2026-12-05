@@ -1,11 +1,14 @@
 /**
  * Statues from real models (the user's own GLBs, `public/models/<region>/`, packed by tools/glb/pack.ts).
  *
- * A GLB holds its textures and a full-resolution mesh, so it costs real memory; the pool keeps AT MOST
- * `MAX_LOADED` in the scene (24 since 2026-10-26; it began at 3, user 2026-09-22), the nearest within
- * each one's range, loading one at a time and letting go of one only when it is well out of range or a
- * nearer one needs its place. The pedestals are procedural and there whenever the statue is near (PLINTH_RANGE) — cheap,
- * and a plinth without its statue for a moment reads as a plinth, not as a hole.
+ * A GLB holds its textures and a full-resolution mesh, so it costs real memory. Each distinct file (with its `shader`)
+ * is loaded ONCE into an AssetContainer, shared by every entry that uses it — Latona's 26 frogs are one frog — and each
+ * entry places its own copy (a clone: the geometry and materials are the container's). The pool keeps
+ * AT MOST `MAX_LOADED` distinct files in memory (24 since 2026-10-26; it began at 3, user 2026-09-22) and `MAX_PLACED`
+ * copies, the nearest within each one's range; files are loaded one at a time, copies of a loaded one are placed several a
+ * tick, and a copy goes only when it is well out of range or a nearer one needs its place (the file when its last copy
+ * goes). The pedestals are procedural and there whenever the statue is near (PLINTH_RANGE) — cheap, and a plinth without
+ * its statue for a moment reads as a plinth, not as a hole.
  *
  * Where a statue goes: its own lat/lon, standing on its pedestal and facing `bearing` (compass degrees); or
  * ATTACHED to a procedural landmark (`attach.to`), at a point in that landmark's own frame once it is placed —
@@ -18,12 +21,13 @@
  * model's own facts — real size, front axis, waterline — come from the index (assets.ts `modelInfo`), so the entry only
  * says where it goes. It has one file per LOD (`models/sf/<id>.lod<N>.glb`) and the pool loads the one its distance
  * asks for (`lodRanges`, with a margin so it doesn't flicker at the boundary), swapping without a gap. A ship `float`s:
- * its waterline on the sea. And while it is loaded, the procedural landmark it `replaces` (the cheap far stand-in, always
- * built) is hidden.
+ * its waterline on the sea (a float keeps its own private copy of its file: it is clipped as it is drawn). And while it is
+ * loaded, the procedural landmark it `replaces` (the cheap far stand-in, always built) is hidden.
  */
 import { Mesh } from '@babylonjs/core/Meshes/mesh'
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import { SceneLoader } from '@babylonjs/core/Loading/sceneLoader'
+import type { AssetContainer, InstantiatedEntries } from '@babylonjs/core/assetContainer'
 import '@babylonjs/loaders/glTF/2.0'
 // KTX2 textures (assetkit's image-to-GLB models) decode with the game's own transcoder, not Babylon's CDN
 import './ktx2.ts'
@@ -66,6 +70,9 @@ export interface StatueEntry {
   /** its pedestal: width across its face, depth, height (m); the statue stands on top */
   plinth?: [number, number, number]
   plinthColour?: string
+  /** draw it in one of SHADERS' materials instead of its own texture: `gilt` for Versailles' gilded lead, `marble` for a
+   *  white marble that Modly painted near-black from its photo (2026-12-04: Latona, the Saisons gods came back brown) */
+  shader?: string
   /** stands on a deck this many metres above sea level (the landmarks' `deckAbove`): a plaza on piles, which the ground
    *  under it — the flattened sea bed — knows nothing of (Gandhi on the Ferry Plaza deck, 2026-10-18) */
   deckAbove?: number
@@ -81,12 +88,20 @@ export interface StatueEntry {
   note?: string
 }
 
-/** (3 for the Paris statues, owner 2026-09-22; 4 since Hyde Street Pier's four ships stand within 200 m of each other,
+/** distinct model FILES in memory at once (each with its `shader`: one container each; a float's private copy counts as one).
+ *  (3 for the Paris statues, owner 2026-09-22; 4 since Hyde Street Pier's four ships stand within 200 m of each other,
  *  2026-10-18 — a ship's LOD 0 is ~1 MB of file and one 1024 px texture; 24 since the Japanese Tea Garden's twenty
  *  GLBs — its pagoda, gates, tea house, ten lanterns, the stone pagoda, the tsukubai, the cranes — stand within 100 m of
  *  each other and the four nearest were all lanterns, so the pagoda showed its stand-in "unless I get extremely close"
- *  (owner, 2026-10-26). A lantern's LOD 0 is ~250 kB; the ships keep their own short ranges.) */
-export const MAX_LOADED = 24
+ *  (owner, 2026-10-26). A lantern's LOD 0 is ~250 kB; the ships keep their own short ranges. 40 since the Parterre d'Eau
+ *  alone took 21 distinct ~0.5 MB guided files, 2026-12-05.) */
+export const MAX_LOADED = 40
+/** copies placed at once: a copy shares its file's geometry and materials, so it costs a node and a draw, not memory.
+ *  (Since 2026-12-04: Versailles' 26 Latona frogs, 22 marmousets… one per entry under MAX_LOADED crowded out the Parterre
+ *  d'Eau 120 m away.) */
+export const MAX_PLACED = 200
+/** copies of already-loaded files placed per 250 ms tick (a file load stays one at a time) */
+export const PLACE_PER_TICK = 8
 /** pedestals are drawn within this many metres (or the statue's own range, if longer): with the ~700 img2glb statues
  *  (public/landmarks/paris-statues-img2glb.json, 2026-11) a few hundred stone blocks across the city were draw calls
  *  from everywhere */
@@ -100,10 +115,27 @@ interface Slot {
   holder: TransformNode | null
   /** the LOD in `holder` (an asset's), or 0 */
   lod: number
+  /** (a float's private load) */
   loading: boolean
   failed: boolean
+  /** the shared model `holder` is a copy of (its key in Statues.models); null for a float's private copy */
+  key: string | null
+  /** that copy's nodes, as instantiateModelsToScene made them */
+  copy: InstantiatedEntries | null
+  /** the shared model it waits for (holding a reference on it, so it isn't let go before the copy is placed) */
+  pending: string | null
   /** its procedural pedestal, drawn only within PLINTH_RANGE */
   plinth?: Mesh
+}
+
+/** One model file, loaded once and shared by every slot that places a copy of it (or waits to). */
+interface Model {
+  key: string
+  container: AssetContainer | null
+  /** slots holding a copy or waiting on one */
+  refs: number
+  /** its bounding box at the identity, measured once on its first copy */
+  bounds?: { min: Vector3; max: Vector3 }
 }
 /**
  * An UNTEXTURED model's metal (assetkit `extra.model.material`, assetmgr's SHADER_PRESETS): most AI statues are bare
@@ -124,6 +156,8 @@ const SHADERS: Record<string, { colour: [number, number, number]; metallic: numb
   concrete: { colour: [0.5, 0.49, 0.46], metallic: 0, roughness: 0.95 },
   whitestone: { colour: [0.75, 0.73, 0.68], metallic: 0, roughness: 0.85 },
   silver: { colour: [0.7, 0.72, 0.74], metallic: 1, roughness: 0.3 },
+  // gilded lead in sun (Versailles' basins): warm gold, polished but not mirror-like, so the form still reads
+  gilt: { colour: [0.86, 0.64, 0.26], metallic: 0.85, roughness: 0.32 },
 }
 const shaderMats = new Map<string, PBRMetallicRoughnessMaterial>()
 function shaderMaterial(scene: Scene, name: string): PBRMetallicRoughnessMaterial {
@@ -169,7 +203,7 @@ export class Statues {
     this.terrain = terrain
     this.placed = placed
     const proj = new Projection(origin)
-    this.slots = entries.map((e) => ({ e, at: null, holder: null, lod: 0, loading: false, failed: false }))
+    this.slots = entries.map((e) => ({ e, at: null, holder: null, lod: 0, loading: false, failed: false, key: null, copy: null, pending: null }))
     this.extraClear = entries.flatMap((e) => (e.clear ?? []).map(([lat, lon]) => proj.toLocal({ lat, lon }))).map((p) => ({ x: p.x, z: p.z }))
     const mat = cartoonMaterial(scene, 'cartoonLandmark', false)
     for (const s of this.slots) {
@@ -210,14 +244,17 @@ export class Statues {
     }
   }
 
-  /** How many models are in the scene now (for the HUD and the tests of the cap). */
   /** world positions of the statues that have their own lat/lon, for the city to keep its generic street figures off */
   get positions(): { x: number; z: number }[] {
     return [...this.slots.filter((s) => s.at).map((s) => ({ x: s.at!.x, z: s.at!.z })), ...this.extraClear]
   }
+  /** How many copies are in the scene now (for the HUD and the tests of the cap). */
   get loaded(): number { return this.slots.filter((s) => s.holder).length }
 
-  /** Four times a second: resolve attachments, pick the nearest few, load one, let go of the far. */
+  /** distinct model files in memory (shared containers, loading or loaded, and the floats' private copies) */
+  get containers(): number { return this.models.size + this.slots.filter((s) => s.holder && !s.key).length }
+
+  /** Four times a second: resolve attachments, pick the nearest, place copies of what is loaded, load one file, let go of the far. */
   update(eye: Vector3): void {
     const now = performance.now()
     if (now - this.last < 250) return
@@ -241,12 +278,26 @@ export class Statues {
     const range = (s: Slot): number => s.e.lodRanges?.at(-1) ?? s.e.range ?? 300
     for (const s of this.slots) if (s.plinth) s.plinth.setEnabled(dist(s) < Math.max(PLINTH_RANGE, range(s)))
     const ranked = this.slots.filter((s) => s.at && !s.failed && dist(s) < range(s)).sort((a, b) => dist(a) - dist(b))
-    const wanted = new Set(ranked.slice(0, MAX_LOADED))
+    // the nearest, as far as the caps go: a slot whose file is already among them costs a copy, not another file
+    const wanted = new Set<Slot>()
+    const wantKey = new Map<Slot, string>()
+    const keys = new Set<string>()
+    for (const s of ranked) {
+      if (wanted.size >= MAX_PLACED) break
+      const k = this.keyFor(s, this.lodFor(s, dist(s)))
+      if (k === null || (!keys.has(k) && keys.size >= MAX_LOADED)) continue
+      keys.add(k)
+      wanted.add(s)
+      wantKey.set(s, k)
+    }
     // let go first: out of range (with a margin), or not among the nearest while one of those waits for room
+    const waiting = [...wanted].some((w) => !w.holder)
     for (const s of this.slots) {
+      // (a wait it no longer needs: its reference goes)
+      if (s.pending !== null && (!wanted.has(s) || wantKey.get(s) !== s.pending)) this.release(s, s.pending)
       if (!s.holder) continue
       const far = dist(s) > range(s) * (1 + LOD_HYSTERESIS)
-      const crowded = !wanted.has(s) && [...wanted].some((w) => !w.holder) && this.loaded >= MAX_LOADED
+      const crowded = !wanted.has(s) && waiting && (this.containers >= MAX_LOADED || this.loaded >= MAX_PLACED)
       if (far || crowded) this.unload(s)
     }
     // the procedural stand-ins: hidden while the model is in, shown again when it goes (re-applied every tick: the
@@ -257,12 +308,29 @@ export class Statues {
       const names = new Set([`landmark:${s.e.replaces}`, `landmark:shadow:${s.e.replaces}`, ...['pool', 'splash', 'flow'].map((k) => `water:${k}:${s.e.replaces}`)])
       for (const m of this.scene.meshes) if (names.has(m.name)) m.isVisible = !s.holder
     }
-    if (this.slots.some((s) => s.loading)) return
-    // a loaded asset whose distance now asks for another LOD: that file is loaded, then swapped in
-    const relod = ranked.find((s) => wanted.has(s) && s.holder && s.e.asset && this.lodFor(s, dist(s)) !== s.lod)
-    if (relod) { void this.load(relod, this.lodFor(relod, dist(relod))); return }
-    const next = ranked.find((s) => wanted.has(s) && !s.holder)
-    if (next && this.loaded < MAX_LOADED) void this.load(next, this.lodFor(next, dist(next)))
+    // copies of loaded files go in at once (a few a tick); a missing file is loaded, one at a time. A loaded asset whose
+    // distance now asks for another LOD waits on that file and is swapped when it is in.
+    let budget = PLACE_PER_TICK
+    for (const s of ranked) {
+      const k = wantKey.get(s)
+      if (k === undefined || s.e.float) continue
+      const lod = this.lodFor(s, dist(s))
+      if (s.holder && s.key === k) continue
+      let m = this.models.get(k)
+      if (!m) {
+        // (a LOD swap may go one over the cap for a moment: its old file goes when the new copy is in)
+        if (this.fileLoading || (this.containers >= MAX_LOADED && !s.holder)) continue
+        m = this.loadModel(s, k, lod)
+      }
+      if (s.pending !== k) { m.refs++; s.pending = k }
+      if (!m.container || budget <= 0) continue
+      budget--
+      this.place(s, m, lod)
+    }
+    // a float: its own private copy, as before (clipped at the waterline as it is drawn)
+    if (this.fileLoading) return
+    const float = ranked.find((s) => wanted.has(s) && s.e.float && (!s.holder || this.lodFor(s, dist(s)) !== s.lod))
+    if (float && (float.holder || this.containers < MAX_LOADED)) void this.loadFloat(float, this.lodFor(float, dist(float)))
   }
 
   /** the LOD an asset's distance asks for, sticking with the one it has inside the margin */
@@ -278,11 +346,118 @@ export class Statues {
     return want
   }
 
-  private async load(s: Slot, lod = 0): Promise<void> {
-    s.loading = true
+  private readonly models = new Map<string, Model>()
+  /** a file is on its way (shared or a float's): one at a time */
+  private fileLoading = false
+
+  /** the file a slot's LOD is, under `models/` (null, and the slot failed, for an asset the index doesn't have) */
+  private fileFor(s: Slot, lod: number): string | null {
+    if (!s.e.asset) return s.e.model ?? null
+    const info = modelInfo(s.e.asset)
+    if (!info) {
+      s.failed = true
+      console.warn(`statue ${s.e.name}: ${s.e.asset} is not in the asset bucket`)
+      return null
+    }
+    return `${info.region ?? 'sf'}/${s.e.asset}.lod${Math.min(lod, info.lods.length - 1)}.glb`
+  }
+
+  /** what a slot's copy is shared by: its file and its shader (a float shares nothing: its own key) */
+  private keyFor(s: Slot, lod: number): string | null {
+    const file = this.fileFor(s, lod)
+    if (file === null) return null
+    return s.e.float ? `float:${s.e.id}` : `${file}|${s.e.shader ?? ''}`
+  }
+
+  /** the metal a model is drawn in, if not its own texture: the entry's shader, or an untextured asset's own */
+  private metalFor(s: Slot): PBRMetallicRoughnessMaterial | null {
     const info = s.e.asset ? modelInfo(s.e.asset) : null
-    if (s.e.asset && !info) { s.failed = true; s.loading = false; console.warn(`statue ${s.e.name}: ${s.e.asset} is not in the asset bucket`); return }
-    const file = info ? `${info.region ?? 'sf'}/${s.e.asset}.lod${Math.min(lod, info.lods.length - 1)}.glb` : s.e.model!
+    return s.e.shader ? shaderMaterial(this.scene, s.e.shader) : info && info.material !== 'textured' ? shaderMaterial(this.scene, info.material) : null
+  }
+
+  /** Load one file into a shared container (its shader applied there, once). */
+  private loadModel(s: Slot, key: string, lod: number): Model {
+    const m: Model = { key, container: null, refs: 0 }
+    this.models.set(key, m)
+    this.fileLoading = true
+    const file = this.fileFor(s, lod)!
+    const metal = this.metalFor(s)
+    SceneLoader.LoadAssetContainerAsync(...assetRootAndFile(`${this.base}models/`, file), this.scene).then((c) => {
+      for (const mesh of c.meshes) {
+        // (a copy shares its source's material — which is why the shader is part of the key. The loader's own material
+        //  stays in the container and goes with it.)
+        mesh.renderingGroupId = 3
+        mesh.isPickable = false
+        if (metal && mesh.getTotalVertices() > 0) mesh.material = metal
+      }
+      if (this.models.get(key) !== m) { c.dispose(); return }
+      m.container = c
+      // (everyone who wanted it has gone while it loaded)
+      if (m.refs <= 0) this.dropModel(m)
+    }, (err: unknown) => {
+      console.warn(`statue ${s.e.name}: ${file} did not load`, err)
+      for (const t of this.slots) if (t.pending === key) { t.pending = null; t.failed = true }
+      if (this.models.get(key) === m) this.models.delete(key)
+    }).finally(() => { this.fileLoading = false })
+    return m
+  }
+
+  /** a slot's own copy of a loaded model, in its holder `statue:<id>`; a LOD swap's old copy goes once the new one is in */
+  private place(s: Slot, m: Model, lod: number): void {
+    const info = s.e.asset ? modelInfo(s.e.asset) : null
+    // (the nodes keep the file's own names: only the holder is `statue:…`, which tools count)
+    let copy: InstantiatedEntries | null = null
+    const holder = new TransformNode(`statue:${s.e.id}`, this.scene)
+    try {
+      // CLONES sharing the container's geometry and materials, not InstancedMeshes: an instance's source here never enters
+      // the scene, and Babylon (9.26) left the source's `_isActive` flag stale — every instance then deferred to a source
+      // that was never drawn, so no statue appeared at all (2026-12-04, France triomphante: node, bbox, material all fine)
+      copy = m.container!.instantiateModelsToScene((n) => n, false, { doNotInstantiate: true })
+      for (const r of copy.rootNodes) r.parent = holder
+      if (!m.bounds) {
+        const { min, max } = holder.getHierarchyBoundingVectors(true)
+        m.bounds = { min: min.clone(), max: max.clone() }
+      }
+      for (const c of holder.getChildMeshes()) { c.renderingGroupId = 3; c.isPickable = false }
+      this.position(s, holder, m.bounds.min, m.bounds.max, info)
+    } catch (err) {
+      // (this runs in the frame loop: a copy that can't be made fails its slot once, not every tick)
+      console.warn(`statue ${s.e.name}: no copy of ${m.key}`, err)
+      copy?.dispose()
+      holder.dispose(false, false)
+      s.failed = true
+      this.release(s, m.key)
+      return
+    }
+    // the reference it waited on is now its copy's
+    s.pending = null
+    if (s.holder) this.unload(s)
+    s.holder = holder
+    s.copy = copy
+    s.key = m.key
+    s.lod = lod
+  }
+
+  /** place, turn and scale a holder from its contents' bounds at the identity */
+  private position(s: Slot, holder: TransformNode, min: Vector3, max: Vector3, info: ReturnType<typeof modelInfo> | null): void {
+    const k = info ? { x: 0, y: 1, z: 2 }[info.scale.axis] : 1
+    const along = info ? [max.x - min.x, max.y - min.y, max.z - min.z][k] : max.y - min.y
+    // (an entry's own height wins over its asset's: a sizing guess found wrong in game, without republishing the model)
+    const scale = (s.e.height ?? info?.scale.metres ?? 3) / Math.max(0.01, along)
+    const at = s.at!
+    holder.scaling.setAll(scale)
+    holder.rotation.y = info ? at.rotation + rotationFor(info.front, 0) : at.rotation
+    // its foot on the ground (or plinth); a floating one with its waterline (`draft` up from its lowest point) on the sea
+    holder.position.set(at.x, at.y - min.y * scale - (s.e.float ? info?.draft ?? 0 : 0), at.z)
+  }
+
+  /** A float's own copy of its file (ImportMesh, not shared): it is clipped at the waterline as it is drawn. */
+  private async loadFloat(s: Slot, lod = 0): Promise<void> {
+    const file = this.fileFor(s, lod)
+    if (file === null) return
+    s.loading = true
+    this.fileLoading = true
+    const info = s.e.asset ? modelInfo(s.e.asset) : null
     try {
       const r = await SceneLoader.ImportMeshAsync('', ...assetRootAndFile(`${this.base}models/`, file), this.scene)
       const root = r.meshes.find((m) => m.name === '__root__') ?? r.meshes[0]
@@ -290,26 +465,18 @@ export class Statues {
       const holder = new TransformNode(`statue:${s.e.id}`, this.scene)
       root.parent = holder
       const { min, max } = root.getHierarchyBoundingVectors(true)
-      const k = info ? { x: 0, y: 1, z: 2 }[info.scale.axis] : 1
-      const along = info ? [max.x - min.x, max.y - min.y, max.z - min.z][k] : max.y - min.y
-      // (an entry's own height wins over its asset's: a sizing guess found wrong in game, without republishing the model)
-      const scale = (s.e.height ?? info?.scale.metres ?? 3) / Math.max(0.01, along)
-      const at = s.at!
-      holder.scaling.setAll(scale)
-      holder.rotation.y = info ? at.rotation + rotationFor(info.front, 0) : at.rotation
-      // its foot on the ground (or plinth); a floating one with its waterline (`draft` up from its lowest point) on the sea
-      holder.position.set(at.x, at.y - min.y * scale - (s.e.float ? info?.draft ?? 0 : 0), at.z)
-      // a floating one is CUT at the waterline as it is drawn: the sea is drawn in an earlier rendering group, whose depth
-      // is cleared before this one, so the hull under the water would otherwise be drawn over it (2026-10-18, the
-      // Balclutha's red bottom stood out of the bay). The model itself stays whole: it is a shared asset.
-      const cut = s.e.float ? new Plane(0, -1, 0, at.y) : null
+      this.position(s, holder, min, max, info)
+      // CUT at the waterline as it is drawn: the sea is drawn in an earlier rendering group, whose depth is cleared before
+      // this one, so the hull under the water would otherwise be drawn over it (2026-10-18, the Balclutha's red bottom
+      // stood out of the bay). The model itself stays whole.
+      const cut = new Plane(0, -1, 0, s.at!.y)
       // (an untextured one: its shared metal, in place of the loader's default grey)
-      const metal = info && info.material !== 'textured' ? shaderMaterial(this.scene, info.material) : null
+      const metal = this.metalFor(s)
       for (const m of r.meshes) {
         m.renderingGroupId = 3
         m.isPickable = false
         if (metal && m.getTotalVertices() > 0) { m.material?.dispose(); m.material = metal }
-        if (cut && m instanceof Mesh) {
+        if (m instanceof Mesh) {
           m.onBeforeRenderObservable.add(() => { this.scene.clipPlane = cut })
           m.onAfterRenderObservable.add(() => { this.scene.clipPlane = null })
         }
@@ -320,21 +487,48 @@ export class Statues {
       s.lod = lod
     } catch (err) {
       s.failed = true
-      console.warn(`statue ${s.e.name}: ${s.e.model} did not load`, err)
+      console.warn(`statue ${s.e.name}: ${file} did not load`, err)
     } finally {
       s.loading = false
+      this.fileLoading = false
     }
   }
 
+  /** a slot lets go of its reference on a shared model; the last one out disposes it (once loaded: else on arrival) */
+  private release(s: Slot, key: string): void {
+    if (s.pending === key) s.pending = null
+    const m = this.models.get(key)
+    if (!m) return
+    m.refs--
+    if (m.refs <= 0 && m.container) this.dropModel(m)
+  }
+
+  private dropModel(m: Model): void {
+    // (its geometry, materials and textures: the container's own; a shared metal is the scene's, never in the container)
+    m.container?.dispose()
+    if (this.models.get(m.key) === m) this.models.delete(m.key)
+  }
+
   private unload(s: Slot): void {
-    // meshes, their materials and textures: each model's are its own
+    if (!s.holder) return
+    if (s.key !== null) {
+      // a shared model's copy: only its own nodes go — never the container's materials, textures or geometry
+      s.copy?.dispose()
+      s.holder.dispose(false, false)
+      const key = s.key
+      s.holder = null
+      s.copy = null
+      s.key = null
+      this.release(s, key)
+      return
+    }
+    // a float's private copy: meshes, their materials and textures are its own
     // (a shared metal is not this model's to dispose: let go of it first)
-    for (const m of s.holder?.getChildMeshes() ?? []) if (m.material && [...shaderMats.values()].includes(m.material as PBRMetallicRoughnessMaterial)) m.material = null
-    s.holder?.dispose(false, true)
+    for (const m of s.holder.getChildMeshes()) if (m.material && [...shaderMats.values()].includes(m.material as PBRMetallicRoughnessMaterial)) m.material = null
+    s.holder.dispose(false, true)
     s.holder = null
   }
 }
-
 /** The statues for a city or its region: `landmarks/<name>-statues.json`, or none — and beside it, the generated
  *  `landmarks/<name>-statues-img2glb.json` (tools/img2glb-statues.ts: assetkit's photo-made statues, placed by script). */
 export async function statueManifest(base: string, city: string, region?: string): Promise<StatueEntry[]> {

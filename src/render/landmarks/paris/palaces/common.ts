@@ -378,6 +378,93 @@ const signedArea = (r: P2[]): number => {
 }
 
 /**
+ * A PASSAGE through a plan (OSM tunnel=building_passage): its centreline `a`→`b` from one face to the other, in the
+ * builder's frame, its half-width and the crown of its arch. The city's own passage vault is drawn only into generic
+ * buildings (render/passages.ts), so a landmark model the way runs through must open its walls and line the passage
+ * itself — or the ride goes through solid stone (owner, 2026-12-04, 48.857521, 2.336421: the Passage de l'Institut).
+ * The profile is the city's (render/passages.ts `archSize`): springing at 0.7 of the crown, a barrel over it.
+ */
+export interface Opening { a: P2; b: P2; half: number; top: number }
+
+/** tunables for the openings: stone surround width and proud, the clearance kept over the crown (windows, courses), the vault's colour */
+export const OPENING = { band: 0.4, proud: 0.08, clear: 0.4, spring: 0.7, vaultShade: 0.55 }
+
+/** Where the openings cross the wall a→b: each as its span along the wall (u from a, unclipped centre `uc` and half-span `hs`). */
+export function openingSpans(a: P2, b: P2, ops: Opening[]): { u0: number; u1: number; uc: number; hs: number; top: number }[] {
+  const L = Math.hypot(b.x - a.x, b.z - a.z)
+  if (L < 1e-6) return []
+  const tx = (b.x - a.x) / L, tz = (b.z - a.z) / L
+  const out: { u0: number; u1: number; uc: number; hs: number; top: number }[] = []
+  for (const op of ops) {
+    const len = Math.hypot(op.b.x - op.a.x, op.b.z - op.a.z)
+    const dx = (op.b.x - op.a.x) / len, dz = (op.b.z - op.a.z) / len
+    const den = dx * tz - dz * tx
+    if (Math.abs(den) < 0.2) continue // the way runs along this wall, not through it
+    // the passage line op.a + d·s + m·k meets the wall line a + t·u: u for the centre and each side
+    const hit = (k: number): { s: number; u: number } => {
+      const px = op.a.x - dz * k - a.x, pz = op.a.z + dx * k - a.z
+      return { s: (px * tz - pz * tx) / -den, u: (px * dz - pz * dx) / -den }
+    }
+    const c = hit(0)
+    if (c.s < -1 || c.s > len + 1) continue
+    const s0 = hit(-op.half).u, s1 = hit(op.half).u
+    const uc = (s0 + s1) / 2, hs = Math.abs(s1 - s0) / 2
+    if (c.u < -hs || c.u > L + hs) continue
+    const u0 = Math.max(0, uc - hs), u1 = Math.min(L, uc + hs)
+    if (u1 - u0 > 0.01) out.push({ u0, u1, uc, hs, top: op.top })
+  }
+  return out.sort((p, q) => p.u0 - q.u0)
+}
+
+/** A wall `L` long and `eaves` high with arched openings cut through it, a stone surround round each. */
+function archedWall(out: MeshBuilder, P: (u: number, y: number, d: number) => [number, number, number], n: [number, number, number],
+  L: number, eaves: number, spans: ReturnType<typeof openingSpans>, p: Pal): void {
+  const UVQ: [number, number][] = [[0, 0], [1, 0], [1, 1], [0, 1]]
+  const solid = (u0: number, u1: number, y0: number, d = 0, c = p.stone, y1 = eaves): void => {
+    if (u1 - u0 > 0.005) out.quad([P(u0, y0, d), P(u1, y0, d), P(u1, y1, d), P(u0, y1, d)], n, UVQ, c, FIXED)
+  }
+  let u = 0
+  for (const sp of spans) {
+    solid(u, sp.u0, 0)
+    const spring = sp.top * OPENING.spring
+    const yAt = (v: number): number => { const s = Math.min(1, Math.abs(v - sp.uc) / sp.hs); return spring + Math.sqrt(1 - s * s) * (sp.top - spring) }
+    const k = 12
+    for (let i = 0; i < k; i++) {
+      const v0 = sp.u0 + ((sp.u1 - sp.u0) * i) / k, v1 = sp.u0 + ((sp.u1 - sp.u0) * (i + 1)) / k
+      out.quad([P(v0, yAt(v0), 0), P(v1, yAt(v1), 0), P(v1, eaves, 0), P(v0, eaves, 0)], n, UVQ, p.stone, FIXED)
+      // the surround's arch band, just proud of the face
+      out.quad([P(v0, yAt(v0), OPENING.proud), P(v1, yAt(v1), OPENING.proud), P(v1, yAt(v1) + OPENING.band, OPENING.proud), P(v0, yAt(v0) + OPENING.band, OPENING.proud)], n, UVQ, p.trim, FIXED)
+    }
+    // the jambs, where the span's side lies on this wall
+    if (sp.uc - sp.hs >= 0) solid(Math.max(0, sp.uc - sp.hs - OPENING.band), sp.uc - sp.hs, 0, OPENING.proud, p.trim, spring)
+    if (sp.uc + sp.hs <= L) solid(sp.uc + sp.hs, Math.min(L, sp.uc + sp.hs + OPENING.band), 0, OPENING.proud, p.trim, spring)
+    u = sp.u1
+  }
+  solid(u, L, 0)
+}
+
+/** The lining of a passage between its two faces: side walls to the springing and a barrel over, facing in, in shadow. */
+export function passageVault(out: MeshBuilder, op: Opening, p: Pal): void {
+  const len = Math.hypot(op.b.x - op.a.x, op.b.z - op.a.z)
+  const dx = (op.b.x - op.a.x) / len, dz = (op.b.z - op.a.z) / len
+  const mx = -dz, mz = dx
+  const dark = shade(p.stone, OPENING.vaultShade)
+  const spring = op.top * OPENING.spring
+  const at = (s: number, o: number, y: number): [number, number, number] => [op.a.x + dx * s + mx * o, y, op.a.z + dz * s + mz * o]
+  const UVQ: [number, number][] = [[0, 0], [1, 0], [1, 1], [0, 1]]
+  // (carried 0.3 m past each end: OSM's nodes sit on the outline, and the walls there are cut obliquely)
+  const s0 = -0.3, s1 = len + 0.3
+  for (const side of [-1, 1]) out.quad([at(s0, side * op.half, 0), at(s1, side * op.half, 0), at(s1, side * op.half, spring), at(s0, side * op.half, spring)], [-mx * side, 0, -mz * side], UVQ, dark, FIXED)
+  const seg = 8
+  for (let i = 0; i < seg; i++) {
+    const a0 = Math.PI * (i / seg), a1 = Math.PI * ((i + 1) / seg)
+    const o0 = -Math.cos(a0) * op.half, o1 = -Math.cos(a1) * op.half
+    const y0 = spring + Math.sin(a0) * (op.top - spring), y1 = spring + Math.sin(a1) * (op.top - spring)
+    out.quad([at(s0, o0, y0), at(s0, o1, y1), at(s1, o1, y1), at(s1, o0, y0)], [0, -1, 0], UVQ, dark, FIXED)
+  }
+}
+
+/**
  * A plan EXTRUDED: an outline and its courtyards (OSM's, in the builder's frame), walls up to `eaves` with windows in
  * each storey along every wall of 3 m or more, a cornice, and a mansard — a steep skirt `inset` in and `rise` up from
  * every wall, slate leads over. For the irregular plans a set of rectangles cannot say (the Élysée's, a ministry's
@@ -385,7 +472,7 @@ const signedArea = (r: P2[]): number => {
  * the building whichever way OSM drew them.
  */
 export function extrude(out: MeshBuilder, rings: P2[][], p: Pal, o: { eaves: number; storeys: Storey[]; bay: number; win?: number;
-  rise?: number; inset?: number; frames?: boolean; dormers?: boolean }): void {
+  rise?: number; inset?: number; frames?: boolean; dormers?: boolean; openings?: Opening[] }): void {
   const fixed = rings.map((r, i) => ((signedArea(r) > 0) === (i === 0) ? r : [...r].reverse()))
   const rise = o.rise ?? 3.2
   const inset = o.inset ?? 1.3
@@ -397,7 +484,9 @@ export function extrude(out: MeshBuilder, rings: P2[][], p: Pal, o: { eaves: num
       const e = edgeAt(r, i)
       const P = (u: number, y: number, d: number): [number, number, number] => [e.a.x + e.tx * u + e.nx * d, y, e.a.z + e.tz * u + e.nz * d]
       const n: [number, number, number] = [e.nx, 0, e.nz]
-      out.quad([P(0, 0, 0), P(e.L, 0, 0), P(e.L, o.eaves, 0), P(0, o.eaves, 0)], n, [[0, 0], [1, 0], [1, 1], [0, 1]], p.stone, FIXED)
+      const spans = openingSpans(e.a, e.b, o.openings ?? [])
+      if (spans.length === 0) out.quad([P(0, 0, 0), P(e.L, 0, 0), P(e.L, o.eaves, 0), P(0, o.eaves, 0)], n, [[0, 0], [1, 0], [1, 1], [0, 1]], p.stone, FIXED)
+      else archedWall(out, P, n, e.L, o.eaves, spans, p)
       // the cornice, and the mansard's skirt from the wall's head to the offset line
       boxAlong(out, e.mid.x + e.nx * 0.15, o.eaves - 0.35, e.mid.z + e.nz * 0.15, e.L / 2 + 0.2, 0.35, 0.45, e.heading, p.trim)
       const ia = inner[k][i]
@@ -413,6 +502,7 @@ export function extrude(out: MeshBuilder, rings: P2[][], p: Pal, o: { eaves: num
         const u = 0.6 + step * (j + 0.5)
         for (const s of o.storeys) {
           const sill = s.y + (s.sill ?? 0.9)
+          if (spans.some((sp) => sill < sp.top + OPENING.clear && u + win / 2 + 0.2 > sp.u0 - OPENING.band && u - win / 2 - 0.2 < sp.u1 + OPENING.band)) continue
           if (o.frames !== false) q(u - win / 2 - 0.2, u + win / 2 + 0.2, sill - 0.18, sill + s.h + 0.16, 0.05, p.trim)
           q(u - win / 2, u + win / 2, sill, sill + s.h, 0.09, p.glass)
         }

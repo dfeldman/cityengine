@@ -210,6 +210,26 @@ function boxHedge(out: MeshBuilder, a: Point, b: Point, h: number, w: number, fo
   if (capA) hedgeCap(out, first, -ux, -uz, o.sky)
 }
 
+/**
+ * The clipped box hedge for a landmark builder (owner, 2026-12-04: Versailles' parterre edging "looks quite bad, use our new hedge
+ * rendering system"): a row along `line` (closed: a ring, every corner mitred), `h` tall and `w` wide, each vertex lifted by
+ * `ground(x, z)` — a landmark is not draped by the tile, so it gives the ground itself. Edges shorter than `minEdge` are merged on.
+ */
+export function clippedHedgeRow(out: MeshBuilder, line: Point[], h: number, w: number, closed: boolean, ground?: (x: number, z: number) => number, minEdge = 0.3): void {
+  const pts: Point[] = []
+  for (const p of line) if (!pts.length || Math.hypot(p.x - pts[pts.length - 1].x, p.z - pts[pts.length - 1].z) >= minEdge) pts.push(p)
+  if (closed && pts.length > 2 && Math.hypot(pts[0].x - pts[pts.length - 1].x, pts[0].z - pts[pts.length - 1].z) < minEdge) pts.pop()
+  const N = pts.length, E = closed ? N : N - 1
+  if (N < 2) return
+  const dir = (i: number): Point => { const a = pts[i % N], b = pts[(i + 1) % N], L = Math.hypot(b.x - a.x, b.z - a.z) || 1; return { x: (b.x - a.x) / L, z: (b.z - a.z) / L } }
+  const v0 = out.positions.length
+  for (let i = 0; i < E; i++) {
+    const prev = closed || i > 0 ? dir((i + N - 1) % N) : null, next = closed || i < E - 1 ? dir((i + 1) % N) : null
+    boxHedge(out, pts[i], pts[(i + 1) % N], h, w, HEDGE_FOOT, HEDGE, HEDGE_TOP, prev, next)
+  }
+  if (ground) for (let i = v0; i < out.positions.length; i += 3) out.positions[i + 1] += ground(out.positions[i], out.positions[i + 2])
+}
+
 /** a hedge's end: the profile closed along the ground, in quads from the foot up, facing (ux, uz) and leaned to the sky */
 function hedgeCap(out: MeshBuilder, r: { p: V[]; c: Rgb[] }, ux: number, uz: number, sky = HEDGE_SKY): void {
   const m = Math.hypot(1, sky), n: V = [ux / m, sky / m, uz / m]

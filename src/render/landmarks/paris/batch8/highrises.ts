@@ -59,3 +59,21 @@ export const brutGrey = make(brut('#c9c8c2', '#d9d8d2', '#30353a', 0.52, 3.0, '#
 export const brutBand = make(brut('#dedbd0', '#e9e6dc', '#2b3033', 0.44, 3.1, '#898780', 100))
 /** pale warm grey, deeper spandrels */
 export const brutWarm = make(brut('#d3cfc3', '#e0dcd0', '#363a3d', 0.58, 2.9, '#85827a', 95))
+
+/* ------------------------------------------------------------- Masséna / Place de Vénétie: the punched slabs */
+
+/** Photo-checked (2026-12-04, Commons "Tours - Porte de Choisy.JPG", "Paris-boulevard-massena.jpg"): the Masséna /
+ * Avenue de Choisy towers are uniform punched grids, one window per bay on every floor, no projecting floor slabs;
+ * white to grey-beige precast, flat roof with a small lift head. Bays kept ≥ 2.5 m so they don't shimmer. Tunables: */
+const MAS = { podium: 4.5, pitch: 2.7, solid: 0.32, floor: 2.85, depth: 0.28, glass: '#3b4044', plant: 2 }
+const massena = (wall: string, crown: string, height = 100): TowerSpec => ({
+  height, roof: hex('#87847c'),
+  base: { height: MAS.podium, face: { kind: 'blank', wall: hex('#8f8c84'), material: 'concrete' } },
+  tiers: [{ to: 1, face: { kind: 'punched', wall: hex(wall), glass: hex(MAS.glass), pitch: MAS.pitch, solid: MAS.solid, floor: MAS.floor, depth: MAS.depth, material: 'concrete' } }],
+  crown: { kind: 'parapet', height: 1.0, colour: hex(crown), material: 'concrete' },
+  penthouse: MAS.plant,
+})
+/** white precast grid (Ancône, the Masséna shaft by the Géant) */
+export const massenaWhite = make(massena('#d6d6d2', '#e2e2de'))
+/** grey-beige grid (the Porte de Choisy shafts) */
+export const massenaBeige = make(massena('#aaa69e', '#bab6ae'))

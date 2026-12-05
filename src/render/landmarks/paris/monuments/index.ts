@@ -115,6 +115,8 @@ import { monumentMissionMarchand } from './minor/monument-mission-marchand.ts'
 import { fontaineOctaveGreard } from './minor/fontaine-octave-greard.ts'
 import { fontaineJardinVillemin } from './minor/fontaine-jardin-villemin.ts'
 import { monumentMemorialAlgerie } from './minor/monument-memorial-algerie.ts'
+import { monument1870Fontenoy } from './minor/monument-1870-fontenoy.ts'
+import { busteLucienGuitry } from './minor/buste-lucien-guitry.ts'
 import { monumentCorpsExpeditionnaireRusse } from './minor/monument-corps-expeditionnaire-russe.ts'
 import { monumentMortsParisiensWw1 } from './minor/monument-morts-parisiens-ww1.ts'
 import { obelisquePyramideVincennes } from './minor/obelisque-pyramide-vincennes.ts'
@@ -269,6 +271,8 @@ export const PARIS_MONUMENTS: Record<string, (out: MeshBuilder, fit: Fit) => voi
   fontaineOctaveGreard,
   fontaineJardinVillemin,
   monumentMemorialAlgerie,
+  monument1870Fontenoy,
+  busteLucienGuitry,
   monumentCorpsExpeditionnaireRusse,
   monumentMortsParisiensWw1,
   obelisquePyramideVincennes,

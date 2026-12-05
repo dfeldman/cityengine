@@ -1,8 +1,8 @@
 # Paris statues made from photographs: credits
 
-Written by tools/img2glb-statues.ts; do not edit. The 410 statue models placed by public/landmarks/paris-statues-img2glb.json were made by assetkit tools/img2glb (Hunyuan3D / Trellis2 through Modly) from one photograph each, and carry that photograph's licence: a model made from a CC BY-SA photo is CC BY-SA, from a CC BY one CC BY, from a public-domain or CC0 one CC0. The same licence and attribution are on each model in the assetmgr index assetkit-models-paris.
+Written by tools/img2glb-statues.ts; do not edit. The 409 statue models placed by public/landmarks/paris-statues-img2glb.json were made by assetkit tools/img2glb (Hunyuan3D / Trellis2 through Modly) from one photograph each, and carry that photograph's licence: a model made from a CC BY-SA photo is CC BY-SA, from a CC BY one CC BY, from a public-domain or CC0 one CC0. The same licence and attribution are on each model in the assetmgr index assetkit-models-paris.
 
-CC-BY-SA-3.0 128 · CC-BY-SA-4.0 95 · CC-BY-2.0 91 · CC0-1.0 64 · CC-BY-SA-2.0 13 · CC-BY-2.5 7 · CC-BY-3.0 6 · CC-BY-4.0 2 · CC-BY-SA-2.5 2 · CC-BY-SA-2.0-FR 1 · CC-BY-2.0-FR 1
+CC-BY-SA-3.0 128 · CC-BY-SA-4.0 95 · CC-BY-2.0 90 · CC0-1.0 64 · CC-BY-SA-2.0 13 · CC-BY-2.5 7 · CC-BY-3.0 6 · CC-BY-4.0 2 · CC-BY-SA-2.5 2 · CC-BY-SA-2.0-FR 1 · CC-BY-2.0-FR 1
 
 | statue | licence | made from |
 |---|---|---|
@@ -25,7 +25,6 @@ CC-BY-SA-3.0 128 · CC-BY-SA-4.0 95 · CC-BY-2.0 91 · CC0-1.0 64 · CC-BY-SA-2.
 | Apollon | CC-BY-SA-4.0 | Made from "Apollo of the Belvedere.jpg" by Livioandronico2013 (https://commons.wikimedia.org/wiki/File:Apollo_of_the_Belvedere.jpg), CC BY-SA 4.0 |
 | Apollon | CC-BY-SA-4.0 | Made from "Apollo, 1st arrondissement of Paris.jpg" by Rupumped (https://commons.wikimedia.org/wiki/File:Apollo%2C_1st_arrondissement_of_Paris.jpg), CC BY-SA 4.0 |
 | Apollon du Belvédère | CC-BY-SA-4.0 | Made from "Apollo of the Belvedere.jpg" by Livioandronico2013 (https://commons.wikimedia.org/wiki/File:Apollo_of_the_Belvedere.jpg), CC BY-SA 4.0 |
-| Apollon Musagète | CC-BY-2.0 | Made from "Paris - Palais de Chaillot (27669221417).jpg" by Fred Romero from Paris, France (https://commons.wikimedia.org/wiki/File:Paris_-_Palais_de_Chaillot_%2827669221417%29.jpg), CC BY 2.0 |
 | Appolonius | CC-BY-SA-3.0 | Made from "Parc de Versailles, Rond-Point des Philosophes, Apollonius, Barthélemy de Mélo inv1850n°9449 01.jpg" by Coyau (https://commons.wikimedia.org/wiki/File:Parc_de_Versailles%2C_Rond-Point_des_Philosophes%2C_Apollonius%2C_Barth%C3%A9lemy_de_M%C3%A9lo_inv1850n%C2%B09449_01.jpg), CC BY-SA 3.0 |
 | Archidamas | CC-BY-SA-4.0 | Made from "Archidamas by Henri Lemaire, Luxembourg Gardens, Paris 17 November 2015.jpg" by Eutouring (https://commons.wikimedia.org/wiki/File:Archidamas_by_Henri_Lemaire%2C_Luxembourg_Gardens%2C_Paris_17_November_2015.jpg), CC BY-SA 4.0 |
 | Arion | CC-BY-SA-3.0 | Made from "Parc de Versailles, Bosquet des Dômes, Arion, Jean-Melchior Raon 01.jpg" by Coyau (https://commons.wikimedia.org/wiki/File:Parc_de_Versailles%2C_Bosquet_des_D%C3%B4mes%2C_Arion%2C_Jean-Melchior_Raon_01.jpg), CC BY-SA 3.0 |
@@ -423,6 +422,10 @@ Models made the same way from hand-cropped photographs (assetkit tools/img2glb/g
 
 | piece | licence | made from |
 |---|---|---|
+| Bassin des Enfants dorés: child lying on its back | CC-BY-NC-SA-2.0 | Made from "Les enfants dorés" by Inge Knoff (https://www.flickr.com/photos/kongniffe/52648243384/), CC BY-NC-SA 2.0 |
+| Bassin des Enfants dorés: seated child | CC-BY-NC-SA-2.0 | Made from "Les enfants dorés" by Inge Knoff (https://www.flickr.com/photos/kongniffe/52648243384/), CC BY-NC-SA 2.0 |
+| Bassin des Enfants dorés: standing child | CC-BY-NC-SA-2.0 | Made from "Les enfants dorés" by Inge Knoff (https://www.flickr.com/photos/kongniffe/52648243384/), CC BY-NC-SA 2.0 |
+| Bassin des Enfants dorés: swimming child | CC-BY-NC-SA-2.0 | Made from "Les enfants dorés" by Inge Knoff (https://www.flickr.com/photos/kongniffe/52648243384/), CC BY-NC-SA 2.0 |
 | Fontaine Alfred-Stevens: mascaron | CC-BY-3.0 | Made from "P1150214 Paris IX fontaine Alfred-Stevens detail rwk.jpg" by Mbzt (https://commons.wikimedia.org/wiki/File:P1150214_Paris_IX_fontaine_Alfred-Stevens_detail_rwk.jpg), CC BY 3.0 |
 | Monument Alphand: Alphand standing | CC-BY-SA-3.0 | Made from "Monument Alphand (2).jpg" by Remi Jouan (https://commons.wikimedia.org/wiki/File:Monument_Alphand_%282%29.jpg), CC BY-SA 3.0 |
 | Monument Alphand: left group | CC-BY-SA-3.0 | Made from "Monument Alphand (2).jpg" by Remi Jouan (https://commons.wikimedia.org/wiki/File:Monument_Alphand_%282%29.jpg), CC BY-SA 3.0 |
@@ -481,6 +484,9 @@ Models made the same way from hand-cropped photographs (assetkit tools/img2glb/g
 | Fontaine de Joyeuse: zinc child with jar | CC0-1.0 | Made from "Fontaine de Joyeuse détail statue.jpg" by Isidore-Romain Boitel (https://commons.wikimedia.org/wiki/File:Fontaine_de_Joyeuse_d%C3%A9tail_statue.jpg), Public domain |
 | Monument à Komitas: statue | CC-BY-SA-4.0 | Made from "Monument Komitas à Paris.jpg" by Enirack (https://commons.wikimedia.org/wiki/File:Monument_Komitas_%C3%A0_Paris.jpg), CC BY-SA 4.0 |
 | La Dordogne | CC-BY-SA-3.0 | Made from "Dordogne 2006.jpg" (https://commons.wikimedia.org/wiki/File:Dordogne_2006.jpg), CC BY-SA 3.0 |
+| Bassin de Latone: gilded frog | CC-BY-SA-3.0 | Made from "Bassin de Latone - Versailles - P1180520.JPG" by Yves Tennevin (https://commons.wikimedia.org/wiki/File:Bassin_de_Latone_-_Versailles_-_P1180520.JPG), CC BY-SA 3.0 |
+| Bassin de Latone: Latona and her children | CC-BY-SA-4.0 | Made from "latone-group" |
+| Bassin de Latone: peasant turning into a frog | CC-BY-SA-3.0 | Made from "Bassin de Latone - Versailles - P1180522.JPG" by Yves Tennevin (https://commons.wikimedia.org/wiki/File:Bassin_de_Latone_-_Versailles_-_P1180522.JPG), CC BY-SA 3.0 |
 | Legru-Lhenoret: femme tendant la main | CC-BY-SA-3.0 | Made from "Père-Lachaise - Division 1 - Legru et Lhenoret 03.jpg" by Pierre-Yves Beaudouin (https://commons.wikimedia.org/wiki/File:P%C3%A8re-Lachaise_-_Division_1_-_Legru_et_Lhenoret_03.jpg), CC BY-SA 3.0 |
 | Legru-Lhenoret: femme à la chaîne | CC-BY-SA-3.0 | Made from "Père-Lachaise - Division 1 - Legru et Lhenoret 03.jpg" by Pierre-Yves Beaudouin (https://commons.wikimedia.org/wiki/File:P%C3%A8re-Lachaise_-_Division_1_-_Legru_et_Lhenoret_03.jpg), CC BY-SA 3.0 |
 | Limier terrassant un cerf | CC-BY-SA-3.0 | Made from "Parc de Versailles, Fontaine du Point du Jour, Limier terrassant un cerf, Jacques Houzeau, 1687 01.jpg" by Coyau (https://commons.wikimedia.org/wiki/File:Parc_de_Versailles%2C_Fontaine_du_Point_du_Jour%2C_Limier_terrassant_un_cerf%2C_Jacques_Houzeau%2C_1687_01.jpg), CC BY-SA 3.0 |
@@ -492,11 +498,20 @@ Models made the same way from hand-cropped photographs (assetkit tools/img2glb/g
 | Fontaine de la Petite-Halle: bronze mascaron | CC-BY-SA-3.0 | Made from "Fontaine de Montreuil, mascaron.jpg" by Coyau (https://commons.wikimedia.org/wiki/File:Fontaine_de_Montreuil%2C_mascaron.jpg), CC BY-SA 3.0 |
 | Port-Vendres monument: reclining figure | CC-BY-SA-3.0 | Made from "Monument aux morts de Port-Vendres by Aristide Maillol (Tuileries) 01.jpg" by Coyau (https://commons.wikimedia.org/wiki/File:Monument_aux_morts_de_Port-Vendres_by_Aristide_Maillol_%28Tuileries%29_01.jpg), CC BY-SA 3.0 |
 | Monument aux soldats tchécoslovaques: bronze group | CC-BY-SA-3.0 | Made from "Monument Honoring Czech Volunteers Fighting in France - panoramio.jpg" by agracier - NO VIEWS (https://commons.wikimedia.org/wiki/File:Monument_Honoring_Czech_Volunteers_Fighting_in_France_-_panoramio.jpg), CC BY-SA 3.0 |
+| Bassin du Dragon cupid on dolphin | CC-BY-SA-3.0 | Made from "Bassin du Dragon au chateau de Versailles le 25 septembre 2015 - 6.jpg" by Lionel Allorge (https://commons.wikimedia.org/wiki/File:Bassin_du_Dragon_au_chateau_de_Versailles_le_25_septembre_2015_-_6.jpg), CC BY-SA 3.0 |
+| Bassin du Dragon dragon | CC-BY-SA-4.0 | Made from "na-dragon" |
+| Allée d'Eau Marmousets group | CC-BY-SA-3.0 | Made from "Allée d'Eau - Château de Versailles - P1050595-P1050597.jpg" by Yves Tennevin (https://commons.wikimedia.org/wiki/File:All%C3%A9e_d%27Eau_-_Ch%C3%A2teau_de_Versailles_-_P1050595-P1050597.jpg), CC BY-SA 3.0 |
+| Pyramide triton | CC-BY-SA-3.0 | Made from "Le chateau de versailles le jardin 24.jpg" by Gaudry daniel (https://commons.wikimedia.org/wiki/File:Le_chateau_de_versailles_le_jardin_24.jpg), CC BY-SA 3.0 |
 | Fontaine aux Lions de Nubie: cast-iron lion | CC-BY-SA-4.0 | Made from "Fontaine Château Eau Pierre Simon Girard Paris 3.jpg" by Chabe01 (https://commons.wikimedia.org/wiki/File:Fontaine_Ch%C3%A2teau_Eau_Pierre_Simon_Girard_Paris_3.jpg), CC BY-SA 4.0 |
 | Nymphe et Amour tenant une guirlande de fleurs | CC-BY-SA-4.0 | Made from "Nymphe et Amour tenant une guirlande de fleurs, Statue de bronze dans les jardins de Versailles.jpg" by Christian Perrier (https://commons.wikimedia.org/wiki/File:Nymphe_et_Amour_tenant_une_guirlande_de_fleurs%2C_Statue_de_bronze_dans_les_jardins_de_Versailles.jpg), CC BY-SA 4.0 |
 | Nymphe et enfant à la conque | CC-BY-SA-4.0 | Made from "Nymphe et Enfant à la Conque, Statue de bronze dans les jardins de Versailles.jpg" by Christian Perrier (https://commons.wikimedia.org/wiki/File:Nymphe_et_Enfant_%C3%A0_la_Conque%2C_Statue_de_bronze_dans_les_jardins_de_Versailles.jpg), CC BY-SA 4.0 |
 | Nymphe et Zéphyr | CC-BY-2.0 | Made from "Penone (Versailles) (9668794570).jpg" by Jean-Pierre Dalbéra from Paris, France (https://commons.wikimedia.org/wiki/File:Penone_%28Versailles%29_%289668794570%29.jpg), CC BY 2.0 |
 | OPEX memorial: six soldiers | CC-BY-SA-4.0 | Made from "Monument aux morts pour la France en OPEX - Statue - Paris 15 - Aout 2022 - Djiril5c - 3.jpg" by Djiril5c (https://commons.wikimedia.org/wiki/File:Monument_aux_morts_pour_la_France_en_OPEX_-_Statue_-_Paris_15_-_Aout_2022_-_Djiril5c_-_3.jpg), CC BY-SA 4.0 |
+| Sirène, Bassin des Couronnes | CC-BY-SA-4.0 | Made from "parterre-couronnes-siren" |
+| Lion terrassant un sanglier, Fontaine du Soir | CC-BY-SA-4.0 | Made from "parterre-lion-boar" |
+| Lion terrassant un loup, Fontaine du Soir | CC-BY-SA-4.0 | Made from "parterre-lion-wolf" |
+| Le Loiret, Parterre d'Eau | CC-BY-SA-4.0 | Made from "parterre-loiret-nymph" |
+| Le Rhône (Tuby), Parterre d'Eau | CC-BY-SA-4.0 | Made from "parterre-rhone-god" |
 | Fontaine Pastorale: girl | CC-BY-SA-3.0 | Made from "Fontaine Pastorale.jpg" by Moonik (https://commons.wikimedia.org/wiki/File:Fontaine_Pastorale.jpg), CC BY-SA 3.0 |
 | Fontaine Pastorale: shepherd, sheep and girl | CC-BY-SA-3.0 | Made from "Fontaine Pastorale.jpg" by Moonik (https://commons.wikimedia.org/wiki/File:Fontaine_Pastorale.jpg), CC BY-SA 3.0 |
 | Fontaine Pastorale: sheep | CC-BY-SA-3.0 | Made from "Fontaine Pastorale.jpg" by Moonik (https://commons.wikimedia.org/wiki/File:Fontaine_Pastorale.jpg), CC BY-SA 3.0 |
@@ -508,6 +523,11 @@ Models made the same way from hand-cropped photographs (assetkit tools/img2glb/g
 | Fontaine du Château d'eau de Montmartre: bronze vase | CC-BY-3.0 | Made from "Fontaine de l'Ancien Réservoir.jpg" by Moonik (https://commons.wikimedia.org/wiki/File:Fontaine_de_l'Ancien_R%C3%A9servoir.jpg), CC BY 3.0 |
 | Monument du corps expéditionnaire russe: soldier and horse | CC-BY-SA-4.0 | Made from "Monument Corps expéditionnaire russe Paris 1.jpg" by Chabe01 (https://commons.wikimedia.org/wiki/File:Monument_Corps_exp%C3%A9ditionnaire_russe_Paris_1.jpg), CC BY-SA 4.0 |
 | Fontaine Sainte-Geneviève: lion mascaron | CC-BY-SA-3.0 | Made from "Fontaine Sainte-Geneviève.jpg" by Moonik (https://commons.wikimedia.org/wiki/File:Fontaine_Sainte-Genevi%C3%A8ve.jpg), CC BY-SA 3.0 |
+| Bacchus (Autumn), Marsy | CC-BY-SA-3.0 | Made from "Parc de Versailles, Bassin de Bacchus, Balthazar et Gaspard Marsy, (1672–75) 05.jpg" by Coyau (https://commons.wikimedia.org/wiki/File:Parc_de_Versailles%2C_Bassin_de_Bacchus%2C_Balthazar_et_Gaspard_Marsy%2C_%281672%E2%80%9375%29_05.jpg), CC BY-SA 3.0 |
+| Ceres (Summer), Regnaudin | CC-BY-SA-3.0 | Made from "Parc de Versailles, Bassin de Cérès, Thomas Regnaudin, (1672–79) 06.jpg" by Coyau (https://commons.wikimedia.org/wiki/File:Parc_de_Versailles%2C_Bassin_de_C%C3%A9r%C3%A8s%2C_Thomas_Regnaudin%2C_%281672%E2%80%9379%29_06.jpg), CC BY-SA 3.0 |
+| Seasons cherub, gilded lead | CC-BY-SA-3.0 | Made from "Le chateau de versailles le jardin 41.JPG" by Gaudry daniel (https://commons.wikimedia.org/wiki/File:Le_chateau_de_versailles_le_jardin_41.JPG), CC BY-SA 3.0 |
+| Flore (Spring), Tuby | CC-BY-SA-3.0 | Made from "Parc de Versailles, Bassin de Flore, Jean-Baptiste Tuby (1672-79) 07.jpg" by Jean-Baptiste Tuby / After Charles Le Brun (https://commons.wikimedia.org/wiki/File:Parc_de_Versailles%2C_Bassin_de_Flore%2C_Jean-Baptiste_Tuby_%281672-79%29_07.jpg), CC BY-SA 3.0 |
+| Saturne (Winter), Girardon | CC-BY-SA-3.0 | Made from "Bassin de Bacchus - Versailles - P1620001.jpg" by Vincent Torri (https://commons.wikimedia.org/wiki/File:Bassin_de_Bacchus_-_Versailles_-_P1620001.jpg), CC BY-SA 3.0 |
 | Monument aux soldats noirs: the woman in relief | CC-BY-SA-3.0 | Made from "Aux soldats noirs morts pour la France.jpg" by Ambre Troizat (https://commons.wikimedia.org/wiki/File:Aux_soldats_noirs_morts_pour_la_France.jpg), CC BY-SA 3.0 |
 | Bassin Soufflot: triton and nereid | CC-BY-SA-3.0 | Made from "Fontaine du bassin Soufflot Paris 6e.jpg" by Moonik (https://commons.wikimedia.org/wiki/File:Fontaine_du_bassin_Soufflot_Paris_6e.jpg), CC BY-SA 3.0 |
 | Fontaine du Théâtre-Français: Nymphe fluviale | CC-BY-SA-4.0 | Made from "Fontaine Nymphe Fluviale Paris 5.jpg" by Chabe01 (https://commons.wikimedia.org/wiki/File:Fontaine_Nymphe_Fluviale_Paris_5.jpg), CC BY-SA 4.0 |
@@ -517,6 +537,11 @@ Models made the same way from hand-cropped photographs (assetkit tools/img2glb/g
 | Tombe de Gaspard Monge: buste | LicenseRef-CeCILL | Made from "Perelachaise-Monge-p1000360.jpg" by Henri-Joseph Ruxthiel (https://commons.wikimedia.org/wiki/File:Perelachaise-Monge-p1000360.jpg), CeCILL |
 | Monument aux travailleurs municipaux: veiled mourner | CC-BY-SA-4.0 | Made from "Père-Lachaise - Père-Lachaise - Monument aux travailleurs municipaux 10.jpg" by Pierre-Yves Beaudouin (https://commons.wikimedia.org/wiki/File:P%C3%A8re-Lachaise_-_P%C3%A8re-Lachaise_-_Monument_aux_travailleurs_municipaux_10.jpg), CC BY-SA 4.0 |
 | Fontaine de Trévise: the three women | CC-BY-SA-4.0 | Made from "trevise-graces" |
+| Buffet d'eau: Amphitrite | CC-BY-SA-4.0 | Made from "trianon-amphitrite" |
+| Buffet d'eau: Neptune | CC-BY-SA-4.0 | Made from "trianon-neptune" |
+| Pavillon francais: Ete pair | CC-BY-SA-4.0 | Made from "trianon-pf-ete" |
+| Pavillon francais: Terre pair | CC-BY-SA-4.0 | Made from "trianon-pf-terre" |
+| Trianon: Trois enfants (lead group) | CC-BY-SA-4.0 | Made from "trianon-trois-enfants" |
 | Palais de Chaillot parvis: draped woman, gilded bronze | CC0-1.0 | Made from "Palais de Chaillot-Sculpture exterieur-DSC 2346w.jpg" by Peter Haas (https://commons.wikimedia.org/wiki/File:Palais_de_Chaillot-Sculpture_exterieur-DSC_2346w.jpg), Public domain |
 | Palais de Chaillot: Hercule et le taureau de Crète (Pommier) | CC-BY-SA-4.0 | Made from "trocadero-hercule" |
 | Palais de Chaillot parvis: La Jeunesse (Descatoire), gilded bronze | CC-BY-SA-2.0 | Made from "Statue pigeon, real pigeon (30138611911).jpg" by James Petts from London, England (https://commons.wikimedia.org/wiki/File:Statue_pigeon%2C_real_pigeon_(30138611911).jpg), CC BY-SA 2.0 |
@@ -527,6 +552,7 @@ Models made the same way from hand-cropped photographs (assetkit tools/img2glb/g
 | Bassin d Apollon: Apollo in his chariot | CC-BY-SA-4.0 | Made from "Versailles Bassin du char d'Apollon.jpg" by Utilisateur:Djampa - User:Djampa (https://commons.wikimedia.org/wiki/File:Versailles_Bassin_du_char_d%27Apollon.jpg), CC BY-SA 4.0 |
 | Bassin d Apollon: horse | CC-BY-SA-4.0 | Made from "Versailles Bassin du char d'Apollon.jpg" by Utilisateur:Djampa - User:Djampa (https://commons.wikimedia.org/wiki/File:Versailles_Bassin_du_char_d%27Apollon.jpg), CC BY-SA 4.0 |
 | Bassin d Apollon: triton | CC-BY-SA-4.0 | Made from "Versailles Bassin du char d'Apollon.jpg" by Utilisateur:Djampa - User:Djampa (https://commons.wikimedia.org/wiki/File:Versailles_Bassin_du_char_d%27Apollon.jpg), CC BY-SA 4.0 |
+| France triomphante (Versailles) | CC-BY-SA-2.0 | Made from "Versailles (78) Parc du château Bosquet de l'Arc de Triomphe.jpg" by Russell Yarwood from Costa Mesa, United States (https://commons.wikimedia.org/wiki/File:Versailles_%2878%29_Parc_du_ch%C3%A2teau_Bosquet_de_l%27Arc_de_Triomphe.jpg), CC BY-SA 2.0 |
 | Fontaine du Vert Bois: crown cartouche | CC-BY-SA-3.0 | Made from "Fontaine du Vertbois, Paris 3.jpg" by Wikimedia Commons / Mu (https://commons.wikimedia.org/wiki/File:Fontaine_du_Vertbois%2C_Paris_3.jpg), CC BY-SA 3.0 |
 | Fontaine du Vert Bois: bronze mascaron | CC-BY-2.0 | Made from "Detail of the fontaine du Vert Bois, Paris 19 November 2016.jpg" by Guilhem Vellut from Paris, France (https://commons.wikimedia.org/wiki/File:Detail_of_the_fontaine_du_Vert_Bois%2C_Paris_19_November_2016.jpg), CC BY 2.0 |
 | Fontaine du jardin Villemin: tritons, vasque et enfant | CC-BY-SA-3.0 | Made from "Fontaine du jardin Villemin 03.jpg" by Coyau (https://commons.wikimedia.org/wiki/File:Fontaine_du_jardin_Villemin_03.jpg), CC BY-SA 3.0 |

@@ -951,8 +951,10 @@
     "lat": 48.8636002,
     "lon": 2.3370683,
     "rotateDeg": 0,
+    "drape": true,
     "stone": false,
-    "note": "Les Deux Plateaux: ~260 black-and-white striped octagonal columns on a grid across the Cour d'Honneur, stepping in height."
+    "madeBy": "claude-sonnet-5-5",
+    "note": "Les Deux Plateaux (Buren, 1986; fr Wikipedia): 13 x 20 = 260 truncated octagonal marble columns, 8.7 cm black/white stripes, 3.19 m grid, three heights 8.7-62 cm, three grille trenches with sunken columns. Drawn as a 16-gon with alternating black/white facets, 0.6 m across, on a raised asphalt slab (baked ground cannot be cut). GUESSED: trench lines, height pattern, 0.6 m width."
   },
   {
     "name": "Palais-Royal — galleries",
@@ -1498,6 +1500,30 @@
   },
   {
     "include": "paris/issy.json"
+  },
+  {
+    "include": "paris/ivry.json"
+  },
+  {
+    "include": "paris/fds2.json"
+  },
+  {
+    "include": "paris/champ.json"
+  },
+  {
+    "include": "paris/montsud.json"
+  },
+  {
+    "include": "paris/belleville.json"
+  },
+  {
+    "include": "paris/plaisance.json"
+  },
+  {
+    "include": "paris/jda.json"
+  },
+  {
+    "include": "paris/curial.json"
   },
   {
     "include": "paris/ceinture.json"

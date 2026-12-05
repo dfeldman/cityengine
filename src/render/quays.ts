@@ -108,6 +108,13 @@ const BERGE_BOXES = false
 const QW_THICK = WG_THICK
 const QW_DECK_TOE = WG_TOE
 const QW_CAP_UP = 0.08
+/**
+ * STRAY WALLS (owner, 2026-12-04: "stray quay walls … on level ground, near another (correct) quay wall", Île Saint-Louis):
+ * the bake ships some pieces (727 in paris-centre) whose top stands well above the ground on BOTH sides, which is level —
+ * a lower-quay line given the upper quay's top. A piece whose ground QW_STRAY_PROBE m out on each side differs by less than
+ * QW_STRAY_LEVEL and lies more than QW_STRAY_RISE below its top is not drawn.
+ */
+const QW_STRAY_PROBE = 3, QW_STRAY_LEVEL = 0.5, QW_STRAY_RISE = 2
 const QW_CAP_T = 0.3
 /** the cap out over the slope behind a wall to the baked `cap` width: off, the wall's own thickness only — the ground is the 1 m survey now and
  *  a flat slab metres wide at the wall's top stood through it in a sawtooth (owner, 2026-11-08: "just the wall … with low tesselation") */
@@ -505,6 +512,11 @@ function buildQuays(scene: Scene, edges: CityPackage['edges'], water: Water[], t
     const len = Math.hypot(w.bx - w.ax, w.bz - w.az)
     if (len < 0.2) continue
     const ux = (w.bx - w.ax) / len, uz = (w.bz - w.az) / len, nx = uz, nz = -ux
+    {
+      const cx = (w.ax + w.bx) / 2, cz = (w.az + w.bz) / 2
+      const h1 = terrain.rawHeightAt(cx + nx * QW_STRAY_PROBE, cz + nz * QW_STRAY_PROBE), h2 = terrain.rawHeightAt(cx - nx * QW_STRAY_PROBE, cz - nz * QW_STRAY_PROBE)
+      if (Math.abs(h1 - h2) < QW_STRAY_LEVEL && w.top - Math.max(h1, h2) > QW_STRAY_RISE) continue
+    }
     const [ea, eb, ta, tb] = walls.ends(w), half = (len + ea + eb) / 2
     const mx = (w.ax + w.bx) / 2 + ux * (eb - ea) / 2, mz = (w.az + w.bz) / 2 + uz * (eb - ea) / 2
     // the top along the piece: ta at a, tb at b (the box's middle is shifted by the run-ons); r its rise over the box's half-length

@@ -46,7 +46,12 @@ varying vec3 vTint;
 varying float vHalf;
 varying float vDepth;
 varying vec3 vWorld;
-
+#ifndef KERB
+#define KERB 0
+#endif
+#if KERB > 0
+varying float vKerb;
+#endif
 
 void main(void) {
   gl_Position = worldViewProjection * vec4(position, 1.0);
@@ -56,6 +61,11 @@ void main(void) {
   vTint = color.rgb;
   vHalf = color.a;
   vDepth = gl_Position.w;
+#if KERB > 0
+  // (a carriageway's green carries whether its edge here is a real kerb, render/city.ts kerbFlag: g = r none, r + 0.25 kerb)
+  vKerb = clamp((color.g - color.r) * 4.0, 0.0, 1.0);
+  vTint = vec3(color.r);
+#endif
 }
 `
 
@@ -265,18 +275,64 @@ const TRAIL_SURFACE = `
  */
 export const PV = {
   /** SF: the slab (m), a score line's width (m) and shade, an expansion joint every `exp` slabs, its width and shade */
-  slab: 1.52, joint: 0.03, jointShade: 0.56, exp: 4, expW: 0.045, expShade: 0.45,
+  slab: 1.52, joint: 0.014, jointShade: 0.8, exp: 4, expW: 0.025, expShade: 0.66,
   /** SF: per-slab tone swing, a slab's own mottle, the stains' scale (m), strength and colour */
-  tone: 0.14, mottle: 0.1, stain: 2.6, stainAmt: 0.55, stainShade: [0.8, 0.78, 0.74] as const,
-  /** SF: the kerb's top band (m) and its shade */
-  kerbW: 0.22, kerbShade: 0.84,
+  tone: 0.035, mottle: 0.07, stain: 2.6, stainAmt: 0.4, stainShade: [0.8, 0.78, 0.74] as const,
+  /** SF: the kerb top (m, drawn by the carriageway, KB below), the shadowed arris where it drops to the road (m, shade) */
+  kerbW: 0.16, arrisW: 0.035, arrisShade: 0.55,
   /** Paris: the asphalt's colour, how much of the page's grain and broad tone it keeps, the aggregate's chip (m) and swing */
-  trottoir: [0.205, 0.197, 0.185] as const, grain: 0.75, agg: 0.022, aggAmp: 0.22,
+  trottoir: [0.36, 0.35, 0.335] as const, grain: 0.75, agg: 0.022, aggAmp: 0.22,
   /** Paris: patches: a cell (m) along, the odds, the shades (darker newer / lighter older) */
   patch: 11, patchOdds: 0.35, patchDark: 0.86, patchLight: 1.12,
   /** Paris: the granite kerb: width (m), block length (m), colour */
   gkW: 0.3, gkLen: 1.0, granite: [0.62, 0.61, 0.59] as const,
 }
+/**
+ * A US KERB, shader only (owner, 2026-12-04: "could we add a kerb? As a shader only, not physical"): the carriageway's
+ * last metre beside a kerbed pavement (San Francisco only) is a pale concrete gutter pan with a dark strip at its edge,
+ * the kerb's face; the pavement's side has the kerb's smooth top (PV.kerbW). Now and then a stretch of kerb is painted
+ * the US colours (red no stopping, yellow loading, white passenger, green short stay, blue disabled), top and face alike.
+ */
+export const KB = {
+  /** the gutter pan's width (m), its concrete (of the page's grain), its joint line's shade */
+  gutterW: 0.45, gutter: [0.47, 0.46, 0.43] as const, gutterJoint: 0.7, gutterGrime: 0.35,
+  /** the kerb's face as seen on the road side: width (m) and shade (of the gutter's concrete); the kerb top's concrete */
+  faceW: 0.1, faceShade: 0.42, top: [0.68, 0.67, 0.64] as const,
+  /** painted kerb: a cell (m) along, the odds per colour (red, yellow, white, green, blue, in order), how much a painted
+   * stretch fills of its cell, the paints and how much the paint has worn */
+  paintCell: 9, paintOdds: [0.1, 0.05, 0.025, 0.025, 0.012] as const, paintFill: [0.35, 0.95] as const,
+  paints: [[0.62, 0.12, 0.1], [0.82, 0.64, 0.14], [0.86, 0.86, 0.83], [0.16, 0.46, 0.22], [0.13, 0.27, 0.62]] as const,
+  paintWear: 0.3,
+}
+/**
+ * PARIS'S KERB, the same way: a granite bordure (PV.gkW, gkLen, granite), its face, and the caniveau — two or three rows of
+ * granite setts along the gutter, darker where the water from the street-washing hoses runs.
+ */
+export const KP = {
+  /** the face's width (m) and shade (of the granite); the caniveau's width (m) */
+  faceW: 0.06, faceShade: 0.45, canW: 0.42,
+  /** a sett across (m) and along (m), its stone, its joints' shade, how much darker the wet line by the kerb runs */
+  settW: 0.14, settL: 0.2, sett: [0.44, 0.43, 0.41] as const, settJoint: 0.6, damp: 0.25,
+}
+/* the kerb paint at a point along a street's side: rgb, and a = 1 where it is painted (both kerb shaders read this) */
+const KERB_PAINT_GLSL = (() => {
+  let acc = 0
+  const picks = KB.paintOdds.map((o, i) => { acc += o; return `if (h < ${f(acc)}) c = ${v3(KB.paints[i] as unknown as [number, number, number])}; else ` }).join('')
+  return `
+vec4 kerbPaint(float along, float side) {
+  float cy = floor(along / ${f(KB.paintCell)});
+  float h = hashc(vec2(cy, 401.0 + side));
+  vec3 c = vec3(0.0);
+  ${picks}return vec4(0.0);
+  float la = along - cy * ${f(KB.paintCell)};
+  float len = mix(${f(KB.paintFill[0])}, ${f(KB.paintFill[1])}, fract(h * 37.3)) * ${f(KB.paintCell)};
+  float a0 = fract(h * 13.7) * (${f(KB.paintCell)} - len);
+  float fw = fwidth(along) + 0.01;
+  float on = smoothstep(a0 - fw, a0 + fw, la) * (1.0 - smoothstep(a0 + len - fw, a0 + len + fw, la));
+  return vec4(c * (1.0 - ${f(KB.paintWear)} * vnoise(vec2(along * 1.7, side * 9.0))), on);
+}`
+})()
+
 let PAVE_PARIS = false
 /** the city's pavement style, before the first material is made (render/city.ts) */
 export function setPavementStyle(paris: boolean): void { PAVE_PARIS = paris }
@@ -307,9 +363,7 @@ const PAVE_SURFACE = `
     pv *= mix(vec3(1.0), ${v3(PV.stainShade)}, st * ${f(PV.stainAmt)});
 #endif
     pv *= 1.0 - jt * ${f(1 - PV.jointShade)} - je * ${f(1 - PV.expShade)};
-    float kb = pk * (1.0 - smoothstep(${f(PV.kerbW)} - pfw.x, ${f(PV.kerbW)} + pfw.x, pc.x));
-    pv *= mix(1.0, ${f(PV.kerbShade)}, kb);
-    pv *= 1.0 - line(pc.x - ${f(PV.kerbW)}, ${f(PV.joint)}, pfw.x) * pk * ${f(1 - PV.jointShade)};
+    // (the kerb itself is the carriageway's, KERB below: drawn here it ran on through other streets' pavements)
 #else
     float pNear = 1.0 - smoothstep(0.15, 0.5, pFar / ${f(PV.gkLen)});
     float g = dot(base, vec3(0.333)) / max(dot(mean * vTint * 1.25, vec3(0.333)), 0.02);
@@ -333,16 +387,7 @@ const PAVE_SURFACE = `
       pv *= 1.0 - line(d, 0.04, fw) * 0.25;
     }
 #endif
-    // the granite kerb: 1 m blocks, each its own shade, a joint between, a dark line where it meets the asphalt
-    float kb = pk * (1.0 - smoothstep(${f(PV.gkW)} - pfw.x, ${f(PV.gkW)} + pfw.x, pc.x));
-    float bu = pc.y / ${f(PV.gkLen)};
-    vec3 gran = ${v3(PV.granite)} * (0.9 + 0.2 * hashc(vec2(floor(bu), 71.0 + step(0.0, across))) * pNear);
-#if ROAD_DETAIL > 1
-    gran *= 1.0 + (hashc(floor(vWorld.xz / 0.015)) - 0.5) * 0.3 * (1.0 - smoothstep(0.006, 0.018, pwf));
-#endif
-    gran *= 1.0 - line((fract(bu + 0.5) - 0.5) * ${f(PV.gkLen)}, 0.012, pfw.y) * 0.45;
-    pv = mix(pv, gran, kb);
-    pv *= 1.0 - line(pc.x - ${f(PV.gkW)}, 0.025, pfw.x) * pk * 0.45;
+    // (the granite kerb is the carriageway's now, KERB below)
 #endif
     base = mix(base, pv, pOn);
   }
@@ -363,6 +408,12 @@ precision highp float;
 #endif
 #ifndef TRAIL
 #define TRAIL 0
+#endif
+#ifndef KERB
+#define KERB 0
+#endif
+#if KERB > 0
+varying float vKerb;
 #endif
 varying vec2 vAcross;
 varying vec3 vNormal;
@@ -435,6 +486,9 @@ float line(float x, float width, float fw) {
   float w = max(fw, 0.002);
   return (1.0 - smoothstep(width * 0.5, width * 0.5 + w, abs(x))) * min(1.0, width / w);
 }
+#if KERB == 1
+${KERB_PAINT_GLSL}
+#endif
 #endif
 
 void main(void) {
@@ -560,6 +614,53 @@ ${TRAIL_SURFACE}
     base *= 1.0 + polish * ${f(RD.polish)} - oil * ${f(RD.oil)} - gutter * ${f(RD.grime)};
     // grit and leaf litter along the kerb
     base = mix(base, base * vec3(1.08, 1.0, 0.86), gutter * vnoise(vec2(along * 0.6, 3.0)));
+#if KERB > 0
+    {
+      /*
+       * THE KERB, on the carriageway's own edge (KB above): the carriageway is drawn over every pavement, so a kerb here
+       * can only lie where the road visibly ends, and city.ts turns it off (vKerb) where what lies beyond is another road.
+       */
+      float kOn = smoothstep(0.35, 0.65, vKerb);
+      float kd = vHalf - abs(across);
+      float kfw = fwidth(kd) + 0.002;
+      float kside = step(0.0, across);
+      float g = dot(base, vec3(0.333)) / max(dot(mean, vec3(0.333)), 0.02);
+      vec3 k = base;
+#if KERB == 1
+      float e1 = ${f(PV.kerbW)}, e2 = e1 + ${f(KB.faceW)}, e3 = e2 + ${f(KB.gutterW)};
+      vec3 pan = ${v3(KB.gutter)} * mix(1.0, g, 0.5) * (1.0 - ${f(KB.gutterGrime)} * smoothstep(0.35, 0.8, vnoise(vec2(along * 0.45, kd * 3.0 + 17.0))));
+      pan *= 1.0 - line(kd - e3, 0.02, kfw) * ${f(1 - KB.gutterJoint)};
+      k = mix(k, pan, 1.0 - smoothstep(e3 - kfw, e3 + kfw, kd));
+      vec4 kp = kerbPaint(along, kside);
+      vec3 face = mix(${v3(KB.gutter)}, kp.rgb, kp.a) * ${f(KB.faceShade)};
+      k = mix(k, face, 1.0 - smoothstep(e2 - kfw, e2 + kfw, kd));
+      vec3 top = mix(${v3(KB.top)} * mix(1.0, g, 0.4), kp.rgb, kp.a);
+      top *= 1.0 - smoothstep(e1 - ${f(PV.arrisW)} - kfw, e1, kd) * ${f(1 - PV.arrisShade)};
+      k = mix(k, top, 1.0 - smoothstep(e1 - kfw, e1 + kfw, kd));
+#else
+      // Paris: the granite bordure, its face, and the caniveau of granite setts the water runs down
+      float e1 = ${f(PV.gkW)}, e2 = e1 + ${f(KP.faceW)}, e3 = e2 + ${f(KP.canW)};
+      float cu = (kd - e2) / ${f(KP.settW)};
+      float row = floor(cu);
+      float cv = along / ${f(KP.settL)} + 0.5 * mod(row, 2.0);
+      vec3 sett = ${v3(KP.sett)} * mix(1.0, g, 0.35) * (0.85 + 0.3 * hashc(vec2(row, floor(cv)) + 91.0 * kside));
+      float sj = clamp(line((fract(cu) - 0.5) * ${f(KP.settW)}, 0.012, kfw) + line((fract(cv) - 0.5) * ${f(KP.settL)}, 0.012, fwidth(along)), 0.0, 1.0);
+      sett *= 1.0 - sj * ${f(1 - KP.settJoint)};
+      sett *= 1.0 - ${f(KP.damp)} * (1.0 - smoothstep(0.0, ${f(KP.canW * 0.6)}, kd - e2)) * (0.5 + 0.5 * vnoise(vec2(along * 0.3, kside * 7.0)));
+      k = mix(k, sett, 1.0 - smoothstep(e3 - kfw, e3 + kfw, kd));
+      k = mix(k, ${v3(PV.granite)} * ${f(KP.faceShade)}, 1.0 - smoothstep(e2 - kfw, e2 + kfw, kd));
+      float bu = along / ${f(PV.gkLen)};
+      vec3 gran = ${v3(PV.granite)} * (0.9 + 0.2 * hashc(vec2(floor(bu), 71.0 + kside)));
+#if ROAD_DETAIL > 1
+      gran *= 1.0 + (hashc(floor(vWorld.xz / 0.015)) - 0.5) * 0.3 * (1.0 - smoothstep(0.006, 0.018, length(fwidth(vWorld.xz))));
+#endif
+      gran *= 1.0 - line((fract(bu + 0.5) - 0.5) * ${f(PV.gkLen)}, 0.012, fwidth(along)) * 0.45;
+      gran *= 1.0 - smoothstep(e1 - 0.03 - kfw, e1, kd) * 0.35;
+      k = mix(k, gran, 1.0 - smoothstep(e1 - kfw, e1 + kfw, kd));
+#endif
+      base = mix(base, k, kOn);
+    }
+#endif
 #if ROAD_DETAIL > 1
     if (marked > 0.5) {
       float lc = abs(across);
@@ -816,7 +917,8 @@ export function roadMaterial(scene: Scene, surface: string, assetBase: string,
     defines: [`#define ROAD_DETAIL ${ROAD_DETAIL}`, `#define GRASS_DETAIL ${getGrassDetail()}`,
       `#define GRASS_GROUND ${surface === 'grass' && !variant && getGrassDetail() > 0 ? 1 : 0}`, ...trailDefines(look),
       ...litterDefines(ltSite),
-      `#define PAVE ${variant === 'layer:corridor' && ROAD_DETAIL > 0 ? (PAVE_PARIS ? 2 : 1) : 0}`],
+      `#define PAVE ${variant === 'layer:corridor' && ROAD_DETAIL > 0 ? (PAVE_PARIS ? 2 : 1) : 0}`,
+      `#define KERB ${variant === 'layer:carriage' && ROAD_DETAIL > 0 ? (PAVE_PARIS ? 2 : 1) : 0}`],
   })
   bindLitter(mat, scene, false, ltSite)
   // (only the base ground's own material: a road, a deck's sides and the painted layers are never cliffs)

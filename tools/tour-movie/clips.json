@@ -1,0 +1,252 @@
+{
+ "_": "Trailer clip candidates. tools/tour-movie/record-clips.py records each one missing from out/reel (16:9) and out/reel-portrait (9:16). dur = game seconds; set = settings; kmh = pace.",
+ "clips": [
+  {
+   "name": "wharf",
+   "city": "san-francisco",
+   "at": "37.8087,-122.4098",
+   "to": "37.8069,-122.4210",
+   "dur": 40,
+   "title": "Fisherman's Wharf"
+  },
+  {
+   "name": "eiffel4",
+   "city": "paris-centre",
+   "at": "48.8618,2.2968",
+   "to": "48.8589,2.2933",
+   "title": "Along the Seine to the Eiffel Tower"
+  },
+  {
+   "name": "california",
+   "city": "san-francisco",
+   "at": "37.7925,-122.4080",
+   "to": "37.7935,-122.3965",
+   "title": "Down California Street"
+  },
+  {
+   "name": "louvre3",
+   "city": "paris-centre",
+   "at": "48.8620,2.3318",
+   "to": "48.8606,2.3376",
+   "title": "The Louvre"
+  },
+  {
+   "name": "ggpark",
+   "city": "san-francisco",
+   "at": "37.7710,-122.4590",
+   "to": "37.7695,-122.4850",
+   "title": "Golden Gate Park"
+  },
+  {
+   "name": "bois",
+   "city": "paris-centre",
+   "at": "48.8660,2.2620",
+   "to": "48.8590,2.2580",
+   "title": "Bois de Boulogne"
+  },
+  {
+   "name": "hyde",
+   "city": "san-francisco",
+   "at": "37.8015,-122.4190",
+   "to": "37.8065,-122.4205",
+   "title": "Hyde Street"
+  },
+  {
+   "name": "embarcadero",
+   "city": "san-francisco",
+   "at": "37.7955,-122.3937",
+   "to": "37.8048,-122.4030",
+   "title": "The Embarcadero"
+  },
+  {
+   "name": "twinpeaks",
+   "city": "san-francisco",
+   "at": "37.7544,-122.4477",
+   "to": "37.7626,-122.4351",
+   "title": "Twin Peaks"
+  },
+  {
+   "name": "seinedusk",
+   "city": "paris-centre",
+   "at": "48.8560,2.3430",
+   "to": "48.8520,2.3540",
+   "set": "time=dusk",
+   "title": "The Seine at dusk"
+  },
+  {
+   "name": "zoo-vincennes",
+   "city": "paris-centre",
+   "at": "48.83193,2.41909",
+   "to": "48.83328,2.41840",
+   "title": "Parc zoologique de Paris",
+   "animals": "giraffes, flamingos",
+   "kmh": 12
+  },
+  {
+   "name": "menagerie",
+   "city": "paris-centre",
+   "at": "48.8438,2.3565",
+   "to": "48.8462,2.3625",
+   "title": "La Ménagerie, Jardin des Plantes",
+   "animals": "zoo"
+  },
+  {
+   "name": "bagatelle",
+   "city": "paris-centre",
+   "at": "48.8705,2.2460",
+   "to": "48.8728,2.2508",
+   "title": "Parc de Bagatelle",
+   "animals": "peacocks"
+  },
+  {
+   "name": "lac-swans",
+   "city": "paris-centre",
+   "at": "48.8655,2.2645",
+   "to": "48.8598,2.2618",
+   "title": "Lac Inférieur",
+   "animals": "swans"
+  },
+  {
+   "name": "versailles-road",
+   "city": "paris-centre",
+   "at": "48.8045,2.1420",
+   "to": "48.8040,2.1275",
+   "title": "The road to Versailles"
+  },
+  {
+   "name": "versailles-park",
+   "city": "paris-centre",
+   "at": "48.8059,2.1164",
+   "to": "48.8084,2.1101",
+   "title": "The Park of Versailles"
+  },
+  {
+   "name": "champs",
+   "city": "paris-centre",
+   "at": "48.8700,2.3070",
+   "to": "48.8738,2.2960",
+   "title": "The Champs-Élysées"
+  },
+  {
+   "name": "montmartre",
+   "city": "paris-centre",
+   "at": "48.8872,2.3350",
+   "to": "48.8872,2.3406",
+   "title": "Montmartre"
+  },
+  {
+   "name": "canal",
+   "city": "paris-centre",
+   "at": "48.8705,2.3648",
+   "to": "48.8823,2.3696",
+   "title": "Canal Saint-Martin"
+  },
+  {
+   "name": "notre-dame",
+   "city": "paris-centre",
+   "at": "48.8540,2.3440",
+   "to": "48.8530,2.3500",
+   "title": "Notre-Dame"
+  },
+  {
+   "name": "grande-arche",
+   "city": "paris-centre",
+   "at": "48.8890,2.2440",
+   "to": "48.8926,2.2360",
+   "title": "La Défense"
+  },
+  {
+   "name": "tuileries",
+   "city": "paris-centre",
+   "at": "48.8656,2.3212",
+   "to": "48.8635,2.3275",
+   "title": "Jardin des Tuileries"
+  },
+  {
+   "name": "coulee-verte",
+   "city": "paris-centre",
+   "at": "48.8486,2.3752",
+   "to": "48.8433,2.3840",
+   "title": "The Promenade Plantée"
+  },
+  {
+   "name": "ggbridge",
+   "city": "san-francisco",
+   "at": "37.8090,-122.4765",
+   "to": "37.8300,-122.4800",
+   "title": "The Golden Gate Bridge"
+  },
+  {
+   "name": "crissy",
+   "city": "san-francisco",
+   "at": "37.8045,-122.4570",
+   "to": "37.8077,-122.4750",
+   "title": "Crissy Field"
+  },
+  {
+   "name": "bison",
+   "city": "san-francisco",
+   "at": "37.7705,-122.4935",
+   "to": "37.7697,-122.5010",
+   "title": "The Bison Paddock",
+   "animals": "bison"
+  },
+  {
+   "name": "lombard",
+   "city": "san-francisco",
+   "at": "37.80210,-122.41960",
+   "to": "37.80225,-122.41790",
+   "kmh": 12,
+   "title": "Lombard Street"
+  },
+  {
+   "name": "alamo",
+   "city": "san-francisco",
+   "at": "37.7751,-122.4315",
+   "to": "37.7761,-122.4346",
+   "title": "Alamo Square"
+  },
+  {
+   "name": "baybridge",
+   "city": "san-francisco",
+   "at": "37.7974,-122.3787",
+   "to": "37.8100,-122.3640",
+   "title": "The Bay Bridge"
+  },
+  {
+   "name": "chinatown",
+   "city": "san-francisco",
+   "at": "37.7907,-122.4056",
+   "to": "37.7952,-122.4065",
+   "title": "Chinatown"
+  },
+  {
+   "name": "fine-arts",
+   "city": "san-francisco",
+   "at": "37.8030,-122.4460",
+   "to": "37.8029,-122.4500",
+   "title": "Palace of Fine Arts"
+  },
+  {
+   "name": "stow-lake",
+   "city": "san-francisco",
+   "at": "37.7707,-122.4675",
+   "to": "37.7712,-122.4770",
+   "title": "Stow Lake"
+  },
+  {
+   "name": "sausalito",
+   "city": "san-francisco",
+   "at": "37.8500,-122.4780",
+   "to": "37.8565,-122.4783",
+   "title": "Sausalito"
+  },
+  {
+   "name": "dolores",
+   "city": "san-francisco",
+   "at": "37.7620,-122.4269",
+   "to": "37.7580,-122.4269",
+   "title": "Dolores Park"
+  }
+ ]
+}
