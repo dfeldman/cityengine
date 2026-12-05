@@ -337,5 +337,48 @@
     2.3160667
    ]
   ]
+ },
+ "cavalier-arabe": {
+  "height": 4.5,
+  "plinth": [
+   4.0,
+   4.0,
+   3.5
+  ],
+  "plinthColour": "#c9c2b2",
+  "note": "Pont d'Iéna horseman group: 4.5 m on a 3.5 m stone pedestal (the sizing guess of 2.8 m on 1.2 m read as a generic figure; owner, 2026-12-04)"
+ },
+ "cavalier-gaulois": {
+  "height": 4.5,
+  "plinth": [
+   4.0,
+   4.0,
+   3.5
+  ],
+  "plinthColour": "#c9c2b2",
+  "note": "Pont d'Iéna horseman group: 4.5 m on a 3.5 m stone pedestal (the sizing guess of 2.8 m on 1.2 m read as a generic figure; owner, 2026-12-04)"
+ },
+ "cavalier-grec": {
+  "height": 4.5,
+  "plinth": [
+   4.0,
+   4.0,
+   3.5
+  ],
+  "plinthColour": "#c9c2b2",
+  "note": "Pont d'Iéna horseman group: 4.5 m on a 3.5 m stone pedestal (the sizing guess of 2.8 m on 1.2 m read as a generic figure; owner, 2026-12-04)"
+ },
+ "cavalier-romain": {
+  "height": 4.5,
+  "plinth": [
+   4.0,
+   4.0,
+   3.5
+  ],
+  "plinthColour": "#c9c2b2",
+  "note": "Pont d'Iéna horseman group: 4.5 m on a 3.5 m stone pedestal (the sizing guess of 2.8 m on 1.2 m read as a generic figure; owner, 2026-12-04)"
+ },
+ "apollon-musagete": {
+  "skip": "bad model: made from a view of the whole Palais de Chaillot, illegible in game (owner, 2026-12-04); the generic figure stands in"
  }
 }

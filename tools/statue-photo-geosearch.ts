@@ -33,7 +33,7 @@ const ANYWHERE_GEO_M = 1500
 /** single-word subjects the park repeats: these need the sculptor's name in the title too */
 /** a painting, a ceiling or a room of the palace, not a statue in the park */
 const PAINTING = /google art project|plafond|ceiling|salon|salle|galerie|gallery|nature morte|peinture|painting|tableau|concert|appartement|chambre|cabinet|atget|m[ée]dailler|tapisserie|tapestry/i
-const COMMON_SUBJECT = /^(les? |la |l )?(amours?|faune|bacchus|venus|apollon|flore|nymphes?|enfants?|vase|sphinx|hercule|lions?|mercure|diane|junon|jupiter|ceres|pomone|minerve|neptune|silene|antinous|flora|termes?|satyre)$/
+const COMMON_SUBJECT = /^(les? |la |l )?(amours?|faune|bacchus|venus|apollon|flore|nymphes?|enfants?|vase|sphinx|hercule|lions?|mercure|diane|junon|jupiter|ceres|pomone|minerve|neptune|silene|antinous|flora|termes?|satyre|hiver|printemps|ete|automne|abondance|europe|afrique|asie|amerique|claude)$/
 /** at most this many photos a work */
 const MAX_PICS = 4
 /** the shorter side, pixels, for a photo to be worth modelling from */
@@ -145,8 +145,8 @@ for (const slug of readdirSync(DIR).sort()) {
       && !PAINTING.test(p.title)
       // (outside Versailles a work has casts elsewhere: geotagged near it, or untagged with Paris in the title)
       && (/Versailles/.test(about) || p.d < ANYWHERE_GEO_M || (p.d === Infinity && /paris/.test(norm(p.title))))
-      && (words(name).length >= 2 || (surname.length > 2 ? norm(p.title).includes(surname)
-        : norm(name).length >= 6 && !COMMON_SUBJECT.test(norm(name)) && /versailles|\bmr \d/.test(norm(p.title)))))
+      && (words(name).length >= 2 || (surname.length > 2 && norm(p.title).includes(surname))
+        || (norm(name).length >= 6 && !COMMON_SUBJECT.test(norm(name)) && /versailles|\bmr \d/.test(norm(p.title)))))
     .slice(0, MAX_PICS) : []
   if (TEXT && !textPics.length) continue
   const pics = TEXT ? textPics : fromCat.length ? fromCat.filter((_, i) => i % step === 0).slice(0, MAX_PICS)

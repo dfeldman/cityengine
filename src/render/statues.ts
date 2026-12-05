@@ -48,7 +48,7 @@ export interface StatueEntry {
   asset?: string
   /** which of the model's axes it faces, as loaded (an `asset` has its own) */
   front?: '+z' | '-z' | '+x' | '-x'
-  /** the statue's own height in metres (its bounding box is scaled to it; an `asset` has its own scale) */
+  /** the statue's own height in metres (its bounding box is scaled to it; over an `asset`'s own scale when given) */
   height?: number
   /** an `asset`'s LOD n is loaded within lodRanges[n] metres; beyond the last, none (the `replaces` stand-in shows) */
   lodRanges?: number[]
@@ -292,7 +292,8 @@ export class Statues {
       const { min, max } = root.getHierarchyBoundingVectors(true)
       const k = info ? { x: 0, y: 1, z: 2 }[info.scale.axis] : 1
       const along = info ? [max.x - min.x, max.y - min.y, max.z - min.z][k] : max.y - min.y
-      const scale = (info ? info.scale.metres : s.e.height ?? 3) / Math.max(0.01, along)
+      // (an entry's own height wins over its asset's: a sizing guess found wrong in game, without republishing the model)
+      const scale = (s.e.height ?? info?.scale.metres ?? 3) / Math.max(0.01, along)
       const at = s.at!
       holder.scaling.setAll(scale)
       holder.rotation.y = info ? at.rotation + rotationFor(info.front, 0) : at.rotation

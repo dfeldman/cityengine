@@ -130,7 +130,9 @@ interface Override {
   photo?: 'back'
   lat?: number; lon?: number; plinth?: [number, number, number]; plinthColour?: string; note?: string
   /** more [lat, lon] points whose generic street figure gives way to this model: a duplicate OSM node of the same work */
-  clear?: [number, number][] }
+  clear?: [number, number][]
+  /** the statue's height (m), over the index's: a sizing guess found too small in game (the Pont d'Iéna cavaliers) */
+  height?: number }
 const overrides = existsSync(OVERRIDES) ? json<Record<string, Override>>(OVERRIDES) : {}
 
 interface StatueEntry { id: string; name: string; lat?: number; lon?: number; asset?: string; model?: string; attach?: { to: string } }
@@ -406,7 +408,7 @@ for (const c of candidates) {
     if (small) { skip(`a monument where the landmark "${small.l.name}" stands`); continue }
   }
   const s = sizes[id] ?? {}
-  const h = indexed.get(id)!.extra!.model!.scale!.metres
+  const h = o.height ?? indexed.get(id)!.extra!.model!.scale!.metres
   const ip = indexed.get(id)!.extra!.model!.plinth
   const plinth = o.plinth ?? (ip?.state === 'needed' && ip.size ? ip.size : undefined)
   const bb = s.geometry?.bbox
@@ -467,7 +469,7 @@ for (const c of candidates) {
   const lod0 = Math.round(Math.max(LOD0_MIN, LOD0_PER_M * h)), lod1 = Math.round(Math.min(LOD1_MAX, Math.max(LOD1_MIN, LOD1_PER_M * h)))
   const e: Out = {
     id, name, asset: id, lat: +ll.lat.toFixed(7), lon: +ll.lon.toFixed(7), bearing: Math.round(bearing), lodRanges: [lod0, lod1],
-    ...(raise ? { raise } : {}), ...(o.plinth ? { plinth: o.plinth } : {}), ...(o.plinthColour ? { plinthColour: o.plinthColour } : {}), ...(o.clear ? { clear: o.clear } : {}),
+    ...(raise ? { raise } : {}), ...(o.plinth ? { plinth: o.plinth } : {}), ...(o.plinthColour ? { plinthColour: o.plinthColour } : {}), ...(o.clear ? { clear: o.clear } : {}), ...(o.height ? { height: o.height } : {}),
     note: `img2glb ${b}; facing ${how}${notes.length ? `; ${notes.join('; ')}` : ''}${o.note ? `; ${o.note}` : ''}`,
   }
   // a procedural monument or hand statue it stands beside (the nonbuildings audit's 15 m check)

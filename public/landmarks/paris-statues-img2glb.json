@@ -251,19 +251,6 @@
   "note": "img2glb paris-006; facing away from the wall 0.6 m behind"
  },
  {
-  "id": "apollon-musagete",
-  "name": "Apollon Musagète",
-  "asset": "apollon-musagete",
-  "lat": 48.86246,
-  "lon": 2.28891,
-  "bearing": 274,
-  "lodRanges": [
-   52,
-   208
-  ],
-  "note": "img2glb paris-002; facing towards the camera of its photo (7 m)"
- },
- {
   "id": "appolonius",
   "name": "Appolonius",
   "asset": "appolonius",
@@ -771,14 +758,21 @@
   "id": "cavalier-arabe",
   "name": "Cavalier Arabe",
   "asset": "cavalier-arabe",
-  "lat": 48.8604411,
-  "lon": 2.2914707,
-  "bearing": 155,
+  "lat": 48.8604399,
+  "lon": 2.2914769,
+  "bearing": 159,
   "lodRanges": [
-   30,
-   112
+   45,
+   180
   ],
-  "note": "img2glb paris-002; facing towards the camera of its photo (5 m); moved 1.4 m off the service"
+  "plinth": [
+   4,
+   4,
+   3.5
+  ],
+  "plinthColour": "#c9c2b2",
+  "height": 4.5,
+  "note": "img2glb paris-002; facing towards the camera of its photo (5 m); moved 1.9 m off the service; moved 0.9 m off the tertiary (Avenue de New York); Pont d'Iéna horseman group: 4.5 m on a 3.5 m stone pedestal (the sizing guess of 2.8 m on 1.2 m read as a generic figure; owner, 2026-12-04)"
  },
  {
   "id": "cavalier-gaulois",
@@ -788,23 +782,37 @@
   "lon": 2.29301,
   "bearing": 224,
   "lodRanges": [
-   30,
-   104
+   45,
+   180
   ],
-  "note": "img2glb paris-004; facing towards the nearest footway, 4 m"
+  "plinth": [
+   4,
+   4,
+   3.5
+  ],
+  "plinthColour": "#c9c2b2",
+  "height": 4.5,
+  "note": "img2glb paris-004; facing towards the nearest footway, 4 m; CHECK: on or by the bridge footway (it stands on the ground under it); Pont d'Iéna horseman group: 4.5 m on a 3.5 m stone pedestal (the sizing guess of 2.8 m on 1.2 m read as a generic figure; owner, 2026-12-04)"
  },
  {
   "id": "cavalier-grec",
   "name": "Cavalier Grec",
   "asset": "cavalier-grec",
-  "lat": 48.8601815,
-  "lon": 2.2911295,
-  "bearing": 130,
+  "lat": 48.8601845,
+  "lon": 2.2911245,
+  "bearing": 47,
   "lodRanges": [
-   30,
-   112
+   45,
+   180
   ],
-  "note": "img2glb paris-002; facing towards the nearest service, 5 m; moved 3.4 m off the primary (Avenue de New York); moved 3.6 m off the service"
+  "plinth": [
+   4,
+   4,
+   3.5
+  ],
+  "plinthColour": "#c9c2b2",
+  "height": 4.5,
+  "note": "img2glb paris-002; facing towards the nearest footway, 5 m; moved 3.9 m off the primary (Avenue de New York); moved 4.6 m off the service; Pont d'Iéna horseman group: 4.5 m on a 3.5 m stone pedestal (the sizing guess of 2.8 m on 1.2 m read as a generic figure; owner, 2026-12-04)"
  },
  {
   "id": "cavalier-romain",
@@ -814,10 +822,17 @@
   "lon": 2.29265,
   "bearing": 46,
   "lodRanges": [
-   30,
-   112
+   45,
+   180
   ],
-  "note": "img2glb paris-004; facing towards the nearest footway, 4 m"
+  "plinth": [
+   4,
+   4,
+   3.5
+  ],
+  "plinthColour": "#c9c2b2",
+  "height": 4.5,
+  "note": "img2glb paris-004; facing towards the nearest footway, 4 m; CHECK: on or by the bridge footway (it stands on the ground under it); Pont d'Iéna horseman group: 4.5 m on a 3.5 m stone pedestal (the sizing guess of 2.8 m on 1.2 m read as a generic figure; owner, 2026-12-04)"
  },
  {
   "id": "ceres",
