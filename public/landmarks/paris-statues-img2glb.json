@@ -24,7 +24,17 @@
    30,
    90
   ],
-  "note": "img2glb paris-002; facing towards the nearest footway, 14 m; onto OSM node/2165181105 (8 m from the model's own point, whose generic figure stood beside it; 2026-12-04)"
+  "clear": [
+   [
+    48.8625793,
+    2.3289136
+   ],
+   [
+    48.8625186,
+    2.3288371
+   ]
+  ],
+  "note": "img2glb paris-002; facing towards the nearest footway, 14 m; onto OSM node/2165181105 (8 m from the model's own point, whose generic figure stood beside it; 2026-12-04); its duplicate OSM node(s) node/5341838120, node/2165181102 cleared of the generic figure (2026-12-04)"
  },
  {
   "id": "alexandre-dumas",
@@ -672,7 +682,17 @@
    30,
    92
   ],
-  "note": "img2glb paris-002; facing towards the nearest footway, 14 m; onto OSM node/2165181109 (7 m from the model's own point, whose generic figure stood beside it; 2026-12-04)"
+  "clear": [
+   [
+    48.8628098,
+    2.3299121
+   ],
+   [
+    48.8627885,
+    2.3300055
+   ]
+  ],
+  "note": "img2glb paris-002; facing towards the nearest footway, 14 m; onto OSM node/2165181109 (7 m from the model's own point, whose generic figure stood beside it; 2026-12-04); its duplicate OSM node(s) node/5341838723, node/830365844 cleared of the generic figure (2026-12-04)"
  },
  {
   "id": "calliope",
@@ -712,7 +732,13 @@
    30,
    90
   ],
-  "note": "img2glb paris-005; facing towards the camera of its photo (43 m); Rodin's free-standing crouching caryatid in the Musée Rodin garden, not a façade piece (2026-12-04)"
+  "clear": [
+   [
+    48.8551929,
+    2.315534
+   ]
+  ],
+  "note": "img2glb paris-005; facing towards the camera of its photo (43 m); Rodin's free-standing crouching caryatid in the Musée Rodin garden, not a façade piece (2026-12-04); its duplicate OSM node(s) node/13667364119 cleared of the generic figure (2026-12-04)"
  },
  {
   "id": "cariatide-a-la-pierre",
@@ -725,7 +751,13 @@
    30,
    90
   ],
-  "note": "img2glb paris-005; facing towards the camera of its photo (7 m); Rodin's free-standing crouching caryatid in the Musée Rodin garden, not a façade piece (2026-12-04)"
+  "clear": [
+   [
+    48.8551249,
+    2.3161051
+   ]
+  ],
+  "note": "img2glb paris-005; facing towards the camera of its photo (7 m); Rodin's free-standing crouching caryatid in the Musée Rodin garden, not a façade piece (2026-12-04); its duplicate OSM node(s) node/13667335742 cleared of the generic figure (2026-12-04)"
  },
  {
   "id": "casimir-perier",
@@ -2188,7 +2220,13 @@
    30,
    90
   ],
-  "note": "img2glb paris-008; facing towards the camera of its photo (158 m); onto OSM node/11150142449 (11 m from the model's own point, whose generic figure stood beside it; 2026-12-04)",
+  "clear": [
+   [
+    48.8058113,
+    2.1188514
+   ]
+  ],
+  "note": "img2glb paris-008; facing towards the camera of its photo (158 m); onto OSM node/11150142449 (11 m from the model's own point, whose generic figure stood beside it; 2026-12-04); its duplicate OSM node(s) node/1385956497 cleared of the generic figure (2026-12-04)",
   "beside": "Versailles: Fontaine du Soir"
  },
  {
@@ -2777,7 +2815,17 @@
    33,
    132
   ],
-  "note": "img2glb paris-003; facing towards the nearest footway, 14 m; onto OSM node/2165181103 (7 m from the model's own point, whose generic figure stood beside it; 2026-12-04)"
+  "clear": [
+   [
+    48.8626029,
+    2.3297582
+   ],
+   [
+    48.8625656,
+    2.3298422
+   ]
+  ],
+  "note": "img2glb paris-003; facing towards the nearest footway, 14 m; onto OSM node/2165181103 (7 m from the model's own point, whose generic figure stood beside it; 2026-12-04); its duplicate OSM node(s) node/5341838724, node/830365593 cleared of the generic figure (2026-12-04)"
  },
  {
   "id": "la-montagne",
@@ -3179,7 +3227,17 @@
    30,
    92
   ],
-  "note": "img2glb paris-010; facing towards the nearest footway, 13 m; onto OSM node/2165181100 (8 m from the model's own point, whose generic figure stood beside it; 2026-12-04)"
+  "clear": [
+   [
+    48.862496,
+    2.3291709
+   ],
+   [
+    48.8624187,
+    2.3291498
+   ]
+  ],
+  "note": "img2glb paris-010; facing towards the nearest footway, 13 m; onto OSM node/2165181100 (8 m from the model's own point, whose generic figure stood beside it; 2026-12-04); its duplicate OSM node(s) node/5341838726, node/2165181099 cleared of the generic figure (2026-12-04)"
  },
  {
   "id": "le-botteleur",
@@ -3205,7 +3263,17 @@
    43,
    172
   ],
-  "note": "img2glb paris-010; facing towards the nearest footway, 14 m; onto OSM node/830365915 (8 m from the model's own point, whose generic figure stood beside it; 2026-12-04)"
+  "clear": [
+   [
+    48.8632611,
+    2.3294131
+   ],
+   [
+    48.8633437,
+    2.3294402
+   ]
+  ],
+  "note": "img2glb paris-010; facing towards the nearest footway, 14 m; onto OSM node/830365915 (8 m from the model's own point, whose generic figure stood beside it; 2026-12-04); its duplicate OSM node(s) node/5341838118, node/830365705 cleared of the generic figure (2026-12-04)"
  },
  {
   "id": "le-charmeur-de-serpent",
@@ -3560,7 +3628,17 @@
    30,
    104
   ],
-  "note": "img2glb paris-011; facing towards the nearest footway (Allée Centrale), 15 m; onto OSM node/830365843 (7 m from the model's own point, whose generic figure stood beside it; 2026-12-04)"
+  "clear": [
+   [
+    48.8631562,
+    2.3288239
+   ],
+   [
+    48.8632007,
+    2.3288874
+   ]
+  ],
+  "note": "img2glb paris-011; facing towards the nearest footway (Allée Centrale), 15 m; onto OSM node/830365843 (7 m from the model's own point, whose generic figure stood beside it; 2026-12-04); its duplicate OSM node(s) node/5341817073, node/830365947 cleared of the generic figure (2026-12-04)"
  },
  {
   "id": "le-silence",
@@ -4064,7 +4142,17 @@
    30,
    91
   ],
-  "note": "img2glb paris-012; facing towards the nearest footway, 14 m; onto OSM node/2165181110 (7 m from the model's own point, whose generic figure stood beside it; 2026-12-04)"
+  "clear": [
+   [
+    48.8629492,
+    2.3286724
+   ],
+   [
+    48.8629677,
+    2.3285758
+   ]
+  ],
+  "note": "img2glb paris-012; facing towards the nearest footway, 14 m; onto OSM node/2165181110 (7 m from the model's own point, whose generic figure stood beside it; 2026-12-04); its duplicate OSM node(s) node/5341817074, node/2165181111 cleared of the generic figure (2026-12-04)"
  },
  {
   "id": "mediterranee",
@@ -4577,7 +4665,13 @@
    30,
    90
   ],
-  "note": "img2glb paris-013; facing towards the nearest footway, 7 m; onto OSM way/279114996 (8 m from the model's own point, whose generic figure stood beside it; 2026-12-04)"
+  "clear": [
+   [
+    48.8548619,
+    2.3164438
+   ]
+  ],
+  "note": "img2glb paris-013; facing towards the nearest footway, 7 m; onto OSM way/279114996 (8 m from the model's own point, whose generic figure stood beside it; 2026-12-04); its duplicate OSM node(s) node/2833641428 cleared of the generic figure (2026-12-04)"
  },
  {
   "id": "polypheme-surprenant-acis-et-galatee",
@@ -5187,7 +5281,13 @@
    30,
    90
   ],
-  "note": "img2glb paris-015; facing towards the camera of its photo (15 m); onto OSM node/1125739593 (14 m from the model's own point, whose generic figure stood beside it; 2026-12-04)"
+  "clear": [
+   [
+    48.8435447,
+    2.3635453
+   ]
+  ],
+  "note": "img2glb paris-015; facing towards the camera of its photo (15 m); onto OSM node/1125739593 (14 m from the model's own point, whose generic figure stood beside it; 2026-12-04); its duplicate OSM node(s) node/1125739697 cleared of the generic figure (2026-12-04)"
  },
  {
   "id": "strasbourg",
@@ -5266,7 +5366,17 @@
    30,
    90
   ],
-  "note": "img2glb paris-015; facing towards the camera of its photo (11 m); onto OSM node/2165181114 (8 m from the model's own point, whose generic figure stood beside it; 2026-12-04)"
+  "clear": [
+   [
+    48.8631763,
+    2.3296696
+   ],
+   [
+    48.8632467,
+    2.3297535
+   ]
+  ],
+  "note": "img2glb paris-015; facing towards the camera of its photo (11 m); onto OSM node/2165181114 (8 m from the model's own point, whose generic figure stood beside it; 2026-12-04); its duplicate OSM node(s) node/5341838721, node/2165181115 cleared of the generic figure (2026-12-04)"
  },
  {
   "id": "thomas-jefferson",

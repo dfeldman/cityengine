@@ -141,7 +141,7 @@ const insideBuilding = (x: number, z: number, self: string): string | null => {
 
 // ---- what the game has
 const lm = resolve(ROOT, 'public', 'landmarks')
-interface Statue { id: string; name: string; lat?: number; lon?: number; attach?: { to: string }; replaces?: string }
+interface Statue { id: string; name: string; lat?: number; lon?: number; attach?: { to: string }; replaces?: string; clear?: [number, number][] }
 const models: Statue[] = [...JSON.parse(readFileSync(resolve(lm, 'paris-statues.json'), 'utf8')), ...JSON.parse(readFileSync(resolve(lm, 'paris-statues-img2glb.json'), 'utf8'))]
 interface Entry { name: string; lat?: number; lon?: number; size?: number[]; osm?: string | string[]; procedural?: string; model?: string }
 const entries: Entry[] = []
@@ -183,7 +183,8 @@ for (const f of arts) {
   const area = reg ?? (lon < 2.255 && lat > 48.884 ? 'La Défense' : 'Paris')
   const name = t.name ?? t['subject:name'] ?? t.inscription?.slice(0, 50) ?? ''
   let cls = 'generic', why = ''
-  const near = models.find((m) => m.lat !== undefined && Math.hypot(X(m.lon!) - x, Z(m.lat) - z) < GLB_M)
+  const near = models.find((m) => (m.lat !== undefined && Math.hypot(X(m.lon!) - x, Z(m.lat) - z) < GLB_M)
+    || (m.clear ?? []).some(([la, lo]) => Math.hypot(X(lo) - x, Z(la) - z) < GLB_M))
   const nearish = models.find((m) => m.lat !== undefined && Math.hypot(X(m.lon!) - x, Z(m.lat) - z) < NEAR_M)
   const named = name ? models.find((m) => { const a = normal(m.name), b = normal(name); return (a === b || (a.length > 4 && b.length > 4 && (a.includes(b) || b.includes(a)))) && (m.lat !== undefined && Math.hypot(X(m.lon!) - x, Z(m.lat) - z) < GLB_NAME_M) }) : undefined
   // (the entry that claims this very way, else one whose name shares a word with the work's, else the nearest centre)

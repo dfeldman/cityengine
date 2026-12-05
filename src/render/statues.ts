@@ -76,6 +76,8 @@ export interface StatueEntry {
   attach?: { to: string; at: [number, number, number]; bearing: number; draped?: boolean }
   /** how far away it is loaded (m); a tall one is seen from further */
   range?: number
+  /** more [lat, lon] points whose generic street figure gives way to it: a duplicate OSM node of the same work */
+  clear?: [number, number][]
   note?: string
 }
 
@@ -152,6 +154,8 @@ export class Statues {
   private readonly scene: Scene
   private readonly base: string
   private readonly slots: Slot[]
+  /** a duplicate OSM node of a placed work: its generic figure gives way too (StatueEntry.clear) */
+  private readonly extraClear: { x: number; z: number }[]
   /** the procedural landmarks a model here stands in for (landmarks.ts keeps their shadows as named meshes, hidden below) */
   get replacedNames(): string[] { return this.slots.flatMap((s) => (s.e.replaces ? [s.e.replaces] : [])) }
   private readonly terrain: Terrain
@@ -166,6 +170,7 @@ export class Statues {
     this.placed = placed
     const proj = new Projection(origin)
     this.slots = entries.map((e) => ({ e, at: null, holder: null, lod: 0, loading: false, failed: false }))
+    this.extraClear = entries.flatMap((e) => (e.clear ?? []).map(([lat, lon]) => proj.toLocal({ lat, lon }))).map((p) => ({ x: p.x, z: p.z }))
     const mat = cartoonMaterial(scene, 'cartoonLandmark', false)
     for (const s of this.slots) {
       const e = s.e
@@ -207,7 +212,9 @@ export class Statues {
 
   /** How many models are in the scene now (for the HUD and the tests of the cap). */
   /** world positions of the statues that have their own lat/lon, for the city to keep its generic street figures off */
-  get positions(): { x: number; z: number }[] { return this.slots.filter((s) => s.at).map((s) => ({ x: s.at!.x, z: s.at!.z })) }
+  get positions(): { x: number; z: number }[] {
+    return [...this.slots.filter((s) => s.at).map((s) => ({ x: s.at!.x, z: s.at!.z })), ...this.extraClear]
+  }
   get loaded(): number { return this.slots.filter((s) => s.holder).length }
 
   /** Four times a second: resolve attachments, pick the nearest few, load one, let go of the far. */

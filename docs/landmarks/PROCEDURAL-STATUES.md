@@ -14,9 +14,9 @@ Classes:
 
 | Area | glb | doubled | generic | landmark | landmark-glb | roundabout | inside |
 |---|---|---|---|---|---|---|---|
-| Paris | 341 | 49 | 473 | 197 | 21 | 6 | 110 |
+| Paris | 361 | 29 | 473 | 197 | 21 | 6 | 110 |
 | La Défense | 0 | 0 | 6 | 25 | 0 | 1 | 2 |
-| Versailles | 57 | 14 | 137 | 18 | 28 | 0 | 3 |
+| Versailles | 58 | 13 | 137 | 18 | 28 | 0 | 3 |
 | Other regions | 2 | 0 | 75 | 3 | 5 | 0 | 0 |
 
 ## Paris: generic procedural figure (473)
@@ -497,32 +497,21 @@ Classes:
 | (unnamed) | bust |  | Paris | 48.86262, 2.30594 | node/13928462929 | Q643348 |
 | (unnamed) | bust | Denis Saula | Paris | 48.82784, 2.35224 | node/14029667808 |  |
 
-## Paris: generic figure beside a GLB (probably drawn twice) (49)
+## Paris: generic figure beside a GLB (probably drawn twice) (29)
 
 | Work | Kind | Sculptor | Where | lat, lon | OSM | Note |
 |---|---|---|---|---|---|---|
-| Alexandre Combattant | statue | Charles-Francois Leboeuf | Paris | 48.86258, 2.32891 | node/5341838120 | Q18147640; alexandre-combattant, 8 m off |
 | Buchenwald-Dora | statue |  | Paris | 48.86017, 2.39980 | node/13990513306 | auschwitz-birkenau, 13 m off |
-| Caïn venant de tuer son frère Abel | statue | Henri Vidal | Paris | 48.86281, 2.32991 | node/5341838723 | Q18147655; cain-venant-de-tuer-son-frere-abel, 7 m off |
-| Cariatide à l'urne | statue | Auguste Rodin | Paris | 48.85519, 2.31553 | node/13667364119 | cariatide-a-l-urne, 19 m off |
-| Cariatide à la pierre | statue | Auguste Rodin | Paris | 48.85512, 2.31611 | node/13667335742 | cariatide-a-la-pierre, 19 m off |
 | Daphné | statue | Nicolas Coustou | Paris | 48.86299, 2.32763 | node/5341809810 | Q18147632; apollon, 9 m off |
 | Flore | statue |  | Paris | 48.84654, 2.33783 | node/3099607379 | flore, 96 m off |
 | Génie au trident | statue | André Massoulle | Paris | 48.86313, 2.31379 | node/6064833264 | la-france-a-la-renaissance, 11 m off |
 | Hippomene | statue | Guillaume Coustou the Elder | Paris | 48.86359, 2.32807 | node/5341809805 | Q18147630; atalante, 8 m off |
 | Jeanne d'Albret | statue | Jean-Louis Brian | Paris | 48.84639, 2.33810 | node/3099199085 | Q18145893; clemence-isaure, 13 m off |
 | L'Enfant au crabe | statue | Léopold Morice | Paris | 48.86413, 2.31386 | node/6064833266 | la-renommee-des-arts, 14 m off |
-| La Misere | statue | Jean Baptiste Hugues | Paris | 48.86260, 2.32976 | node/5341838724 | Q18147670; la-misere, 7 m off |
 | La Renommée de l'agriculture | statue | Emmanuel Frémiet | Paris | 48.86423, 2.31326 | node/2387521928 | Q18168650; la-france-moderne, 9 m off |
-| Le Bon Samaritain | statue | Francois Sicard | Paris | 48.86250, 2.32917 | node/5341838726 | Q18147656; le-bon-samaritain, 8 m off |
-| Le Centaur Nessus Enlevant Dejanire | statue | Laurent-Honore Marqueste | Paris | 48.86326, 2.32941 | node/5341838118 | Q18147653; le-centaur-nessus-enlevant-dejanire, 8 m off |
-| Le Serment de Spartacus | statue | Louis Ernest Barrias | Paris | 48.86316, 2.32882 | node/5341817073 | Q18147644; le-serment-de-spartacus, 7 m off |
 | Les Lions | statue | Jean Baptiste Henraux | Paris | 48.84573, 2.33678 | node/2047063911 | Q18191173; les-lions, 50 m off |
-| Medee | statue | Jean Baptiste Gasq | Paris | 48.86295, 2.32867 | node/5341817074 | Q18147654; medee, 7 m off |
 | Montaigne assis | statue |  | Paris | 48.84993, 2.34400 | node/1904888793 | Q18180821; louve-romaine-allaitant-remus-et-romulus, 13 m off |
 | Stefan Zweig | statue |  | Paris | 48.84837, 2.33345 | node/3099604764 | Q18191193; l-effort, 10 m off |
-| Stégosaure | statue |  | Paris | 48.84354, 2.36355 | node/1125739697 | stegosaure, 15 m off |
-| Thesee Combattant le Minotaure | statue | Etienne Jules Ramey | Paris | 48.86318, 2.32967 | node/5341838721 | Q18147637; thesee-combattant-le-minotaure, 8 m off |
 | Athéna | sculpture | Philippe-Laurent Roland | Paris | 48.86223, 2.31905 | node/2387428446 | Q23640105; michel-de-l-hospital-le-conciliateur, 12 m off |
 | Bossuet | sculpture |  | Paris | 48.85089, 2.33327 | node/2757845104 | massillon, 6 m off |
 | buffet d'eau | sculpture | Félix Févola | Paris | 48.86417, 2.29715 | way/1214526919 | la-france, 8 m off |
@@ -536,19 +525,10 @@ Classes:
 | Le lion, gardien du Jardin des plantes | sculpture | Alfred Jacquemart | Paris | 48.84369, 2.35551 | node/1107054357 | Q61782608; le-festin-des-lions, 7 m off |
 | Les Amours | sculpture | Henri Désiré Gauquié | Paris | 48.86317, 2.31379 | node/11112345644 | la-renommee-au-combat, 11 m off |
 | Les Amours | sculpture | Henri Désiré Gauquié | Paris | 48.86419, 2.31391 | node/11255289456 | la-renommee-des-arts, 7 m off |
-| Pierre de Wissant | sculpture | Rodin | Paris | 48.85486, 2.31644 | node/2833641428 | pierre-de-wissant, 8 m off |
 | Pierre de Wissant | sculpture | Rodin | Paris | 48.85491, 2.31627 | node/6796052295 | pierre-de-wissant, 13 m off |
 | Poème mythique | sculpture | Jimenez Deridia | Paris | 48.88601, 2.29016 | node/13244746547 | Q23608189; jose-enrique-rodo, 13 m off |
 | Vertumne | sculpture | François Barois | Paris | 48.86414, 2.32453 | node/4086247185 | Q18147628; pomone, 9 m off |
 | Véturie | sculpture | Pierre Le Gros jr. | Paris | 48.86488, 2.32471 | node/2165181094 | Q18147627; ceres-ou-l-ete, 15 m off |
-| (unnamed) | sculpture |  | Paris | 48.86257, 2.32984 | node/830365593 | la-misere, 11 m off |
-| (unnamed) | sculpture |  | Paris | 48.86334, 2.32944 | node/830365705 | le-centaur-nessus-enlevant-dejanire, 11 m off |
-| (unnamed) | sculpture |  | Paris | 48.86279, 2.33001 | node/830365844 | cain-venant-de-tuer-son-frere-abel, 11 m off |
-| (unnamed) | sculpture |  | Paris | 48.86320, 2.32889 | node/830365947 | le-serment-de-spartacus, 11 m off |
-| (unnamed) | sculpture |  | Paris | 48.86242, 2.32915 | node/2165181099 | le-bon-samaritain, 11 m off |
-| (unnamed) | sculpture |  | Paris | 48.86252, 2.32884 | node/2165181102 | alexandre-combattant, 10 m off |
-| (unnamed) | sculpture |  | Paris | 48.86297, 2.32858 | node/2165181111 | medee, 11 m off |
-| (unnamed) | sculpture |  | Paris | 48.86325, 2.32975 | node/2165181115 | thesee-combattant-le-minotaure, 11 m off |
 | (unnamed) | sculpture |  | Paris | 48.86298, 2.31395 | node/11112345643 | la-france-a-la-renaissance, 12 m off |
 
 ## Paris: on a landmark builder's spot, no GLB (197)
@@ -1101,7 +1081,7 @@ Classes:
 | (unnamed) | sculpture |  | Parc de Versailles | 48.81482, 2.10775 | node/11151248189 |  |
 | (unnamed) | sculpture |  | Parc de Versailles | 48.81479, 2.10763 | node/11151248190 |  |
 
-## Versailles: generic figure beside a GLB (probably drawn twice) (14)
+## Versailles: generic figure beside a GLB (probably drawn twice) (13)
 
 | Work | Kind | Sculptor | Where | lat, lon | OSM | Note |
 |---|---|---|---|---|---|---|
@@ -1111,7 +1091,6 @@ Classes:
 | Bacchus | sculpture | Robert Le Lorrain | Parc de Versailles | 48.80682, 2.10970 | node/12604127527 | bacchus, 68 m off |
 | Ganymède et Zeus | sculpture |  | Parc de Versailles | 48.80669, 2.11702 | node/1385957733 | ceres, 15 m off |
 | Hercule Commode | sculpture | Coustou | Parc de Versailles | 48.80655, 2.11753 | node/1385957353 | hercule, 83 m off |
-| L'Air | sculpture | Le Hongre | Parc de Versailles | 48.80581, 2.11885 | node/1385956497 | l-air-hongre, 11 m off |
 | Le Midi ou Vénus | sculpture | Marsy | Parc de Versailles | 48.80592, 2.11907 | node/1385956591 | l-air-hongre, 11 m off |
 | Le Poéme pastoral | sculpture | Pierre Granier | Parc de Versailles | 48.80665, 2.11951 | node/1385957703 | appolonius, 15 m off |
 | Le Printemps | sculpture | Laurent Magnier | Parc de Versailles | 48.80469, 2.11833 | node/1385955852 | l-eau, 15 m off |
@@ -1148,30 +1127,30 @@ Classes:
 | Work | Kind | Sculptor | Where | lat, lon | OSM | Note |
 |---|---|---|---|---|---|---|
 | Apollon sur son char | statue | Jean-Baptiste Tuby | Parc de Versailles | 48.80735, 2.11070 | way/224643672 | Q1113875; Versailles: Bassin d'Apollon (versaillesBassinApollon); GLBs on it: apollon-god, apollon-horse-1, apollon-horse-2, apollon-horse-3, apollon-horse-4, apollon-triton-1, apollon-triton-2, apollon-triton-3, apollon-triton-4 |
-| Deux Amours et un enfant soufflant dans une conque | statue | Corneille Van Clève | Parc de Versailles | 48.80543, 2.11980 | node/2486144619 | Versailles: Parterre d'Eau, bassin du Nord (versaillesParterreNord); GLBs on it: parterre-la-dordogne, parterre-nymphe-et-amour-tenant-une-guirlande-de-fleurs, parterre-nymphe-et-enfant-a-la-conque |
-| Deux Amours et une fillette tenant un miroir | statue | Jean-Baptiste Poultier | Parc de Versailles | 48.80491, 2.11948 | node/6468279367 | Versailles: Parterre d'Eau, bassin du Midi (versaillesParterreMidi); GLBs on it: parterre-nymphe-et-zephyr |
-| Deux Amours, un enfant et deux dauphins | statue | François Lespingola;Michel Monier | Parc de Versailles | 48.80460, 2.11929 | node/6468279370 | Versailles: Parterre d'Eau, bassin du Midi (versaillesParterreMidi); GLBs on it: parterre-nymphe-et-zephyr |
-| La Dordogne | statue | Antoine Coysevox | Parc de Versailles | 48.80514, 2.11982 | node/1188901074 | Q208174; Versailles: Parterre d'Eau, bassin du Nord (versaillesParterreNord); GLBs on it: parterre-la-dordogne, parterre-nymphe-et-amour-tenant-une-guirlande-de-fleurs, parterre-nymphe-et-enfant-a-la-conque |
-| La Garonne | statue | Antoine Coysevox | Parc de Versailles | 48.80531, 2.11993 | node/1188900637 | Q5077; Versailles: Parterre d'Eau, bassin du Nord (versaillesParterreNord); GLBs on it: parterre-la-dordogne, parterre-nymphe-et-amour-tenant-une-guirlande-de-fleurs, parterre-nymphe-et-enfant-a-la-conque |
-| La Loire | statue | Thomas Regnaudin | Parc de Versailles | 48.80508, 2.11854 | node/6468279369 | Q1469; Versailles: Parterre d'Eau, bassin du Midi (versaillesParterreMidi); GLBs on it: parterre-nymphe-et-zephyr |
-| La Marne | statue | Étienne Le Hongre | Parc de Versailles | 48.80542, 2.11876 | node/1432532113 | Q41983; Versailles: Parterre d'Eau, bassin du Nord (versaillesParterreNord); GLBs on it: parterre-la-dordogne, parterre-nymphe-et-amour-tenant-une-guirlande-de-fleurs, parterre-nymphe-et-enfant-a-la-conque |
-| La Saône | statue | Jean-Baptiste Tuby | Parc de Versailles | 48.80462, 2.11950 | node/6468279375 | Q187834; Versailles: Parterre d'Eau, bassin du Midi (versaillesParterreMidi); GLBs on it: parterre-nymphe-et-zephyr |
-| La Seine | statue | Étienne Le Hongre | Parc de Versailles | 48.80559, 2.11886 | node/1432532115 | Q1471; Versailles: Parterre d'Eau, bassin du Nord (versaillesParterreNord); GLBs on it: parterre-la-dordogne, parterre-nymphe-et-amour-tenant-une-guirlande-de-fleurs, parterre-nymphe-et-enfant-a-la-conque |
-| Le Loiret | statue | Thomas Regnaudin | Parc de Versailles | 48.80556, 2.11930 | node/6468279368 | Q1245601; Versailles: Parterre d'Eau, bassin du Nord (versaillesParterreNord); GLBs on it: parterre-la-dordogne, parterre-nymphe-et-amour-tenant-une-guirlande-de-fleurs, parterre-nymphe-et-enfant-a-la-conque |
-| Le Rhône | statue | Jean-Baptiste Tuby | Parc de Versailles | 48.80480, 2.11960 | node/6468279374 | Q602; Versailles: Parterre d'Eau, bassin du Midi (versaillesParterreMidi); GLBs on it: parterre-nymphe-et-zephyr |
-| Nymphe et Amour | statue | Étienne Le Hongre | Parc de Versailles | 48.80466, 2.11905 | node/6468279372 | Versailles: Parterre d'Eau, bassin du Midi (versaillesParterreMidi); GLBs on it: parterre-nymphe-et-zephyr |
-| Nymphe et Amour tenant un carquois | statue | Jean Raon | Parc de Versailles | 48.80504, 2.11899 | node/6468279378 | Versailles: Parterre d'Eau, bassin du Midi (versaillesParterreMidi); GLBs on it: parterre-nymphe-et-zephyr |
-| Nymphe et Amour tenant une guirlande de fleurs | statue | Jean Raon | Parc de Versailles | 48.80524, 2.11912 | node/6468279377 | Versailles: Parterre d'Eau, bassin du Nord (versaillesParterreNord); GLBs on it: parterre-la-dordogne, parterre-nymphe-et-amour-tenant-une-guirlande-de-fleurs, parterre-nymphe-et-enfant-a-la-conque |
-| Nymphe et enfant à la conque | statue | Philippe Magnier | Parc de Versailles | 48.80549, 2.11956 | node/2486144620 | Versailles: Parterre d'Eau, bassin du Nord (versaillesParterreNord); GLBs on it: parterre-la-dordogne, parterre-nymphe-et-amour-tenant-une-guirlande-de-fleurs, parterre-nymphe-et-enfant-a-la-conque |
-| Nymphe et enfant au trident | statue | Philippe Magnier | Parc de Versailles | 48.80490, 2.11843 | node/2486144621 | Versailles: Parterre d'Eau, bassin du Midi (versaillesParterreMidi); GLBs on it: parterre-nymphe-et-zephyr |
-| Nymphe et enfant tenant des oiseaux | statue | Pierre Legros | Parc de Versailles | 48.80518, 2.11937 | node/2486144617 | Versailles: Parterre d'Eau, bassin du Nord (versaillesParterreNord); GLBs on it: parterre-la-dordogne, parterre-nymphe-et-amour-tenant-une-guirlande-de-fleurs, parterre-nymphe-et-enfant-a-la-conque |
-| Nymphe et jeune triton | statue | Pierre Legros | Parc de Versailles | 48.80498, 2.11924 | node/2486144616 | Versailles: Parterre d'Eau, bassin du Midi (versaillesParterreMidi); GLBs on it: parterre-nymphe-et-zephyr |
-| Nymphe et Zéphyr | statue | Étienne Le Hongre | Parc de Versailles | 48.80473, 2.11880 | node/6468279371 | Versailles: Parterre d'Eau, bassin du Midi (versaillesParterreMidi); GLBs on it: parterre-nymphe-et-zephyr |
-| Trois enfants tenant une guirlande | statue | Pierre Laviron;Pierre Legros | Parc de Versailles | 48.80511, 2.11875 | node/6468279376 | Versailles: Parterre d'Eau, bassin du Midi (versaillesParterreMidi); GLBs on it: parterre-nymphe-et-zephyr |
-| Un Amour tenant un flambeau et deux enfants | statue | Pierre Granier | Parc de Versailles | 48.80531, 2.11887 | node/2486144618 | Versailles: Parterre d'Eau, bassin du Nord (versaillesParterreNord); GLBs on it: parterre-la-dordogne, parterre-nymphe-et-amour-tenant-une-guirlande-de-fleurs, parterre-nymphe-et-enfant-a-la-conque |
-| Un Amour tenant un oiseau et deux enfants | statue | Jean Degoullons | Parc de Versailles | 48.80511, 2.11961 | node/2457051282 | Versailles: Parterre d'Eau, bassin du Nord (versaillesParterreNord); GLBs on it: parterre-la-dordogne, parterre-nymphe-et-amour-tenant-une-guirlande-de-fleurs, parterre-nymphe-et-enfant-a-la-conque |
-| Un Amour tenant un oiseau et deux enfants, dont un assis | statue | Simon Mazière | Parc de Versailles | 48.80479, 2.11856 | node/6468279373 | Versailles: Parterre d'Eau, bassin du Midi (versaillesParterreMidi); GLBs on it: parterre-nymphe-et-zephyr |
-| Un Amour, deux enfants et un cygne | statue | Jacques Buirette;François Lespingola | Parc de Versailles | 48.80562, 2.11907 | node/2486144622 | Versailles: Parterre d'Eau, bassin du Nord (versaillesParterreNord); GLBs on it: parterre-la-dordogne, parterre-nymphe-et-amour-tenant-une-guirlande-de-fleurs, parterre-nymphe-et-enfant-a-la-conque |
+| Deux Amours et un enfant soufflant dans une conque | statue | Corneille Van Clève | Parc de Versailles | 48.80543, 2.11980 | node/2486144619 | Versailles: Parterre d'Eau, bassin du Nord (versaillesParterreNord); GLBs on it: parterre-la-dordogne, parterre-nymphe-et-amour-tenant-une-guirlande-de-fleurs, parterre-nymphe-et-enfant-a-la-conque, parterre-river-seine, parterre-river-loiret, parterre-river-garonne, parterre-river-marne |
+| Deux Amours et une fillette tenant un miroir | statue | Jean-Baptiste Poultier | Parc de Versailles | 48.80491, 2.11948 | node/6468279367 | Versailles: Parterre d'Eau, bassin du Midi (versaillesParterreMidi); GLBs on it: parterre-nymphe-et-zephyr, parterre-river-rhone, parterre-river-loire, parterre-river-saone |
+| Deux Amours, un enfant et deux dauphins | statue | François Lespingola;Michel Monier | Parc de Versailles | 48.80460, 2.11929 | node/6468279370 | Versailles: Parterre d'Eau, bassin du Midi (versaillesParterreMidi); GLBs on it: parterre-nymphe-et-zephyr, parterre-river-rhone, parterre-river-loire, parterre-river-saone |
+| La Dordogne | statue | Antoine Coysevox | Parc de Versailles | 48.80514, 2.11982 | node/1188901074 | Q208174; Versailles: Parterre d'Eau, bassin du Nord (versaillesParterreNord); GLBs on it: parterre-la-dordogne, parterre-nymphe-et-amour-tenant-une-guirlande-de-fleurs, parterre-nymphe-et-enfant-a-la-conque, parterre-river-seine, parterre-river-loiret, parterre-river-garonne, parterre-river-marne |
+| La Garonne | statue | Antoine Coysevox | Parc de Versailles | 48.80531, 2.11993 | node/1188900637 | Q5077; Versailles: Parterre d'Eau, bassin du Nord (versaillesParterreNord); GLBs on it: parterre-la-dordogne, parterre-nymphe-et-amour-tenant-une-guirlande-de-fleurs, parterre-nymphe-et-enfant-a-la-conque, parterre-river-seine, parterre-river-loiret, parterre-river-garonne, parterre-river-marne |
+| La Loire | statue | Thomas Regnaudin | Parc de Versailles | 48.80508, 2.11854 | node/6468279369 | Q1469; Versailles: Parterre d'Eau, bassin du Midi (versaillesParterreMidi); GLBs on it: parterre-nymphe-et-zephyr, parterre-river-rhone, parterre-river-loire, parterre-river-saone |
+| La Marne | statue | Étienne Le Hongre | Parc de Versailles | 48.80542, 2.11876 | node/1432532113 | Q41983; Versailles: Parterre d'Eau, bassin du Nord (versaillesParterreNord); GLBs on it: parterre-la-dordogne, parterre-nymphe-et-amour-tenant-une-guirlande-de-fleurs, parterre-nymphe-et-enfant-a-la-conque, parterre-river-seine, parterre-river-loiret, parterre-river-garonne, parterre-river-marne |
+| La Saône | statue | Jean-Baptiste Tuby | Parc de Versailles | 48.80462, 2.11950 | node/6468279375 | Q187834; Versailles: Parterre d'Eau, bassin du Midi (versaillesParterreMidi); GLBs on it: parterre-nymphe-et-zephyr, parterre-river-rhone, parterre-river-loire, parterre-river-saone |
+| La Seine | statue | Étienne Le Hongre | Parc de Versailles | 48.80559, 2.11886 | node/1432532115 | Q1471; Versailles: Parterre d'Eau, bassin du Nord (versaillesParterreNord); GLBs on it: parterre-la-dordogne, parterre-nymphe-et-amour-tenant-une-guirlande-de-fleurs, parterre-nymphe-et-enfant-a-la-conque, parterre-river-seine, parterre-river-loiret, parterre-river-garonne, parterre-river-marne |
+| Le Loiret | statue | Thomas Regnaudin | Parc de Versailles | 48.80556, 2.11930 | node/6468279368 | Q1245601; Versailles: Parterre d'Eau, bassin du Nord (versaillesParterreNord); GLBs on it: parterre-la-dordogne, parterre-nymphe-et-amour-tenant-une-guirlande-de-fleurs, parterre-nymphe-et-enfant-a-la-conque, parterre-river-seine, parterre-river-loiret, parterre-river-garonne, parterre-river-marne |
+| Le Rhône | statue | Jean-Baptiste Tuby | Parc de Versailles | 48.80480, 2.11960 | node/6468279374 | Q602; Versailles: Parterre d'Eau, bassin du Midi (versaillesParterreMidi); GLBs on it: parterre-nymphe-et-zephyr, parterre-river-rhone, parterre-river-loire, parterre-river-saone |
+| Nymphe et Amour | statue | Étienne Le Hongre | Parc de Versailles | 48.80466, 2.11905 | node/6468279372 | Versailles: Parterre d'Eau, bassin du Midi (versaillesParterreMidi); GLBs on it: parterre-nymphe-et-zephyr, parterre-river-rhone, parterre-river-loire, parterre-river-saone |
+| Nymphe et Amour tenant un carquois | statue | Jean Raon | Parc de Versailles | 48.80504, 2.11899 | node/6468279378 | Versailles: Parterre d'Eau, bassin du Midi (versaillesParterreMidi); GLBs on it: parterre-nymphe-et-zephyr, parterre-river-rhone, parterre-river-loire, parterre-river-saone |
+| Nymphe et Amour tenant une guirlande de fleurs | statue | Jean Raon | Parc de Versailles | 48.80524, 2.11912 | node/6468279377 | Versailles: Parterre d'Eau, bassin du Nord (versaillesParterreNord); GLBs on it: parterre-la-dordogne, parterre-nymphe-et-amour-tenant-une-guirlande-de-fleurs, parterre-nymphe-et-enfant-a-la-conque, parterre-river-seine, parterre-river-loiret, parterre-river-garonne, parterre-river-marne |
+| Nymphe et enfant à la conque | statue | Philippe Magnier | Parc de Versailles | 48.80549, 2.11956 | node/2486144620 | Versailles: Parterre d'Eau, bassin du Nord (versaillesParterreNord); GLBs on it: parterre-la-dordogne, parterre-nymphe-et-amour-tenant-une-guirlande-de-fleurs, parterre-nymphe-et-enfant-a-la-conque, parterre-river-seine, parterre-river-loiret, parterre-river-garonne, parterre-river-marne |
+| Nymphe et enfant au trident | statue | Philippe Magnier | Parc de Versailles | 48.80490, 2.11843 | node/2486144621 | Versailles: Parterre d'Eau, bassin du Midi (versaillesParterreMidi); GLBs on it: parterre-nymphe-et-zephyr, parterre-river-rhone, parterre-river-loire, parterre-river-saone |
+| Nymphe et enfant tenant des oiseaux | statue | Pierre Legros | Parc de Versailles | 48.80518, 2.11937 | node/2486144617 | Versailles: Parterre d'Eau, bassin du Nord (versaillesParterreNord); GLBs on it: parterre-la-dordogne, parterre-nymphe-et-amour-tenant-une-guirlande-de-fleurs, parterre-nymphe-et-enfant-a-la-conque, parterre-river-seine, parterre-river-loiret, parterre-river-garonne, parterre-river-marne |
+| Nymphe et jeune triton | statue | Pierre Legros | Parc de Versailles | 48.80498, 2.11924 | node/2486144616 | Versailles: Parterre d'Eau, bassin du Midi (versaillesParterreMidi); GLBs on it: parterre-nymphe-et-zephyr, parterre-river-rhone, parterre-river-loire, parterre-river-saone |
+| Nymphe et Zéphyr | statue | Étienne Le Hongre | Parc de Versailles | 48.80473, 2.11880 | node/6468279371 | Versailles: Parterre d'Eau, bassin du Midi (versaillesParterreMidi); GLBs on it: parterre-nymphe-et-zephyr, parterre-river-rhone, parterre-river-loire, parterre-river-saone |
+| Trois enfants tenant une guirlande | statue | Pierre Laviron;Pierre Legros | Parc de Versailles | 48.80511, 2.11875 | node/6468279376 | Versailles: Parterre d'Eau, bassin du Midi (versaillesParterreMidi); GLBs on it: parterre-nymphe-et-zephyr, parterre-river-rhone, parterre-river-loire, parterre-river-saone |
+| Un Amour tenant un flambeau et deux enfants | statue | Pierre Granier | Parc de Versailles | 48.80531, 2.11887 | node/2486144618 | Versailles: Parterre d'Eau, bassin du Nord (versaillesParterreNord); GLBs on it: parterre-la-dordogne, parterre-nymphe-et-amour-tenant-une-guirlande-de-fleurs, parterre-nymphe-et-enfant-a-la-conque, parterre-river-seine, parterre-river-loiret, parterre-river-garonne, parterre-river-marne |
+| Un Amour tenant un oiseau et deux enfants | statue | Jean Degoullons | Parc de Versailles | 48.80511, 2.11961 | node/2457051282 | Versailles: Parterre d'Eau, bassin du Nord (versaillesParterreNord); GLBs on it: parterre-la-dordogne, parterre-nymphe-et-amour-tenant-une-guirlande-de-fleurs, parterre-nymphe-et-enfant-a-la-conque, parterre-river-seine, parterre-river-loiret, parterre-river-garonne, parterre-river-marne |
+| Un Amour tenant un oiseau et deux enfants, dont un assis | statue | Simon Mazière | Parc de Versailles | 48.80479, 2.11856 | node/6468279373 | Versailles: Parterre d'Eau, bassin du Midi (versaillesParterreMidi); GLBs on it: parterre-nymphe-et-zephyr, parterre-river-rhone, parterre-river-loire, parterre-river-saone |
+| Un Amour, deux enfants et un cygne | statue | Jacques Buirette;François Lespingola | Parc de Versailles | 48.80562, 2.11907 | node/2486144622 | Versailles: Parterre d'Eau, bassin du Nord (versaillesParterreNord); GLBs on it: parterre-la-dordogne, parterre-nymphe-et-amour-tenant-une-guirlande-de-fleurs, parterre-nymphe-et-enfant-a-la-conque, parterre-river-seine, parterre-river-loiret, parterre-river-garonne, parterre-river-marne |
 | Buffet d'eau | sculpture | Jules-Hardouin Mansart;Louis Garnier;Jean Hardy;Jean de Lapierre;Robert Le Lorrain;Jean-Louis Lemoyne;Simon Mazière;Corneille Van Clève | Parc de Versailles | 48.81693, 2.10188 | relation/9087524 | Buffet d'eau (Grand Trianon) (versaillesBuffetEau); GLBs on it: trianon-buffet-neptune, trianon-buffet-amphitrite |
 | Le Point du Jour | sculpture | Marsy | Parc de Versailles | 48.80476, 2.11821 | node/1385955875 | Versailles: Fontaine du Point du Jour (versaillesPointDuJour); GLBs on it: parterre-limier-terrassant-un-cerf, parterre-tigre-terrassant-un-ours |
 | (unnamed) | sculpture |  | Parc de Versailles | 48.80550, 2.11770 | node/11150142474 | Versailles: Bassin de Latone (bassinDeLatone); GLBs on it: latone-group, latone-frog-0-0, latone-frog-0-1, latone-frog-0-2, latone-frog-0-3, latone-frog-0-4, latone-frog-0-5, latone-frog-0-6, latone-frog-0-7, latone-frog-1-0, latone-frog-1-1, latone-frog-1-2, latone-frog-1-3, latone-frog-1-4, latone-frog-1-5, latone-frog-1-6, latone-frog-2-0, latone-frog-2-1, latone-frog-2-2, latone-frog-2-3, latone-frog-2-4, latone-frog-2-5, latone-frog-3-0, latone-frog-3-1, latone-frog-3-2, latone-frog-3-3, latone-frog-3-4, latone-peasant-1, latone-peasant-2, latone-peasant-3, latone-peasant-4, latone-peasant-5, latone-peasant-6 |

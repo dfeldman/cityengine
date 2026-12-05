@@ -128,7 +128,9 @@ interface Override {
   turn?: number
   /** the photo shows the statue's back: a bearing from a wall or street (which wants the front) turns 180 */
   photo?: 'back'
-  lat?: number; lon?: number; plinth?: [number, number, number]; plinthColour?: string; note?: string }
+  lat?: number; lon?: number; plinth?: [number, number, number]; plinthColour?: string; note?: string
+  /** more [lat, lon] points whose generic street figure gives way to this model: a duplicate OSM node of the same work */
+  clear?: [number, number][] }
 const overrides = existsSync(OVERRIDES) ? json<Record<string, Override>>(OVERRIDES) : {}
 
 interface StatueEntry { id: string; name: string; lat?: number; lon?: number; asset?: string; model?: string; attach?: { to: string } }
@@ -465,7 +467,7 @@ for (const c of candidates) {
   const lod0 = Math.round(Math.max(LOD0_MIN, LOD0_PER_M * h)), lod1 = Math.round(Math.min(LOD1_MAX, Math.max(LOD1_MIN, LOD1_PER_M * h)))
   const e: Out = {
     id, name, asset: id, lat: +ll.lat.toFixed(7), lon: +ll.lon.toFixed(7), bearing: Math.round(bearing), lodRanges: [lod0, lod1],
-    ...(raise ? { raise } : {}), ...(o.plinth ? { plinth: o.plinth } : {}), ...(o.plinthColour ? { plinthColour: o.plinthColour } : {}),
+    ...(raise ? { raise } : {}), ...(o.plinth ? { plinth: o.plinth } : {}), ...(o.plinthColour ? { plinthColour: o.plinthColour } : {}), ...(o.clear ? { clear: o.clear } : {}),
     note: `img2glb ${b}; facing ${how}${notes.length ? `; ${notes.join('; ')}` : ''}${o.note ? `; ${o.note}` : ''}`,
   }
   // a procedural monument or hand statue it stands beside (the nonbuildings audit's 15 m check)
