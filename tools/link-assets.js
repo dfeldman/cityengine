@@ -18,7 +18,8 @@ import { join, relative, resolve, sep } from 'node:path'
  * beside their pages, "not shipped, just for looking at"). Kept in the asset index so a checkout has them to look at;
  * left out of a build.
  */
-const NOT_SHIPPED = /^(facades|palms|roads)\/sheet\.png$/
+// facades/**/*.ktx2: local-only until imported into the bucket (render/facade-ktx2.ts FACADE_KTX2_DEFAULT is false)
+const NOT_SHIPPED = /^(?:(facades|palms|roads)\/sheet\.png|facades\/.*\.ktx2)$/
 /** served from the asset bucket in a build (src/assets.ts), so not copied */
 const FROM_BUCKET = new Set(['mh', 'env', 'trees', 'plants', 'sftrees', 'models'])
 const LIVE = JSON.parse(readFileSync(resolve('src', 'cities.json'), 'utf8')).map((c) => c.id)

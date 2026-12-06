@@ -74,7 +74,8 @@ let dir: 1 | -1 = 1
 let s = edge.length / 2
 let lat = Math.max(0.6, edge.width / 2 - 1.2)
 let speed = CRUISE
-let plan: { edgeId: number; dir: 1 | -1; turn: 'straight' | 'left' | 'right' } | null = null
+// cast, not annotated: only a closure assigns it, so TS would narrow it to null everywhere else
+let plan = null as { edgeId: number; dir: 1 | -1; turn: 'straight' | 'left' | 'right' } | null
 let weaveAt: number | null = null
 const stats = { hits: 0, valve: 0, valveMoving: 0, lastres: 0, held: 0, holds3: 0, standingN: 0, standingD: 0, km: 0, junctions: 0 }
 const passed = new Set<number>()

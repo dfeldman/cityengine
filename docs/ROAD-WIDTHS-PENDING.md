@@ -1,7 +1,14 @@
 # Pending: Paris main-road widths (code changed 2026-12-04, NOT YET BAKED)
 
-**Status: the code is in, no Paris city has been rebaked with it.** Until every Paris bake is redone, the game still
-rides the old, too-narrow widths. Delete this file once all Paris cities are rebaked and checked.
+**Status (2026-12-05): paris-centre, the live Paris city, is rebaked with it (bake 20261206T0044-0hw2) and uploaded.**
+The previous build is in `~/cityengine-bake-backups/paris-centre-20261205` (+ `-work`). The ten minis listed below were
+rebaked earlier; the other Paris minis still have the old widths. Delete this file once they are rebaked too.
+
+## paris-centre check (2026-12-05)
+Main-road edges at the 2.8 m floor: 1 333 → 18 and 2 295 → 17 in the two main classes. 10 320 edges got wider and 52
+narrower (fit between buildings or shared with a parallel road, by at most 5.4 m). The largest jumps are 2.8 → 13.4 m.
+Shots from above: Avenue Roger Salengro (D910, Chaville) has two lanes, a bus with room to pass, and pavements clear of
+the façades; the Montrouge junction near Rue Gabriel Péri looks right. Riding A892-3GGZ (to-do 4) is not yet done.
 
 ## The problem
 Owner, 2026-12-04, riding to Versailles (geocode `A892-3GGZ`, Avenue Roger Salengro / D910, Chaville): stuck behind
