@@ -40,9 +40,11 @@ for (const f of readdirSync('indexes').filter((n) => n.endsWith('.json'))) {
   }
 }
 const unmanaged = []
+// local-only files that ship anyway: the splash trailer (*.mp4 is gitignored; src/splash.ts falls back to its poster when absent)
+const LOCAL_SHIPPED = new Set(['trailer.mp4'])
 const managed = (abs) => {
   const rel = relative(pub, abs).split(sep).join('/')
-  if (lstatSync(abs).isDirectory() || tracked.has(rel) || indexed.has(rel) || rel.endsWith('.DS_Store')) return true
+  if (lstatSync(abs).isDirectory() || tracked.has(rel) || indexed.has(rel) || LOCAL_SHIPPED.has(rel) || rel.endsWith('.DS_Store')) return true
   unmanaged.push(rel)
   return false
 }
