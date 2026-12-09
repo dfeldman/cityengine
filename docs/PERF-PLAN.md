@@ -82,7 +82,11 @@ Measured for the owner's call (defaults unchanged; 2026-12-09):
 | Shadows only | `?tier=desktop&without=ao,bloom` | 30.6 → 20.9 fps, +350 draws (the geometry buffer re-renders the scene) |
 | AO only | `?tier=desktop&without=shadows,bloom` | 30.6 → 19.3 fps, +350 draws |
 
-Every effect is over the 2 fps line, so Phase 6 stays off by default; a cheap version of shadows/AO would have to limit the geometry buffer's render list to the nearest tiles.
+| Shadows, 110 m instead of 220 | `…&shadowz=110` | base 30.0 → 22.9 fps (draws barely fall: the extra ~345 are NEAR meshes) |
+| Shadows 110 m, geometry buffer at half resolution | `…&shadowz=110&gbufratio=0.5` | 30.0 → 24.5 fps |
+| AO, geometry buffer at half resolution | `?tier=desktop&without=shadows,bloom&gbufratio=0.5` | 30.0 → 23.6 fps |
+
+Every effect, even the cheapest variants, is over the 2 fps line, so Phase 6 stays off by default. The cost is the near scene drawn a second time into the geometry buffer (JS +~10 ms); a shadow under 2 fps would need a different technique (e.g. a shadow map read by the city's own shaders, no second scene pass).
 
 Next: SF's GPU (pixel-bound: half resolution takes ~15–18 ms off); the remaining ~100–150 ms frames are a landmark builder (`fitted`), mesh upload and a `streetPoint` search in game.ts.
 

@@ -49,7 +49,8 @@ export const FX = {
     biasMax: 0.6,
     normalOffset: 0.12,    // metres the lookup moves off the surface first
     edgeFade: 0.18,        // share of the extent over which the shadow fades out at the map's edge
-    maxZ: 220,             // metres from the camera: past this no shadow (fog has it)
+    // metres from the camera: past this no shadow (fog has it); `?shadowz=` overrides (Phase 6 trial, 2026-12-09)
+    maxZ: Number(new URLSearchParams(location.search).get('shadowz') ?? 220) || 220,
     tint: [0.62, 0.70, 0.88] as [number, number, number], // shade is lit by the sky: cooler, not just darker
     // meshes that move (they would leave a ghost where they were when the map was drawn), besides the ones caught by
     // their skeleton, baked animation, dynamic thin-instance buffer or a world matrix that changed between refreshes
@@ -178,7 +179,8 @@ export function postStack(scene: Scene, camera: Camera, choice: FxChoice, grade:
    */
   let gbuf: GeometryBufferRenderer | null = null
   if (wantDepth) {
-    const g = new GeometryBufferRenderer(scene, 1)
+    // (`?gbufratio=0.5`: the buffer at half resolution per axis — a cheaper sun shadow / AO, Phase 6 trial 2026-12-09)
+    const g = new GeometryBufferRenderer(scene, GBUF_RATIO)
     if (g.isSupported) {
       // (position and velocity are off by default: their setters would dispose and remake the render targets)
       // The CAMERA's custom targets, not the scene's: the scene's are drawn before the frame's active meshes are
@@ -257,6 +259,7 @@ const GBUF_GROUP_CLEARS = new URLSearchParams(location.search).get('gbufclear') 
  * Meshes whose bounds are not to be trusted (always active, thin instances) stay in. `?gbuffar=0` turns it off.
  */
 const GBUF_FAR = new URLSearchParams(location.search).get('gbuffar') !== '0'
+const GBUF_RATIO = Number(new URLSearchParams(location.search).get('gbufratio') ?? 1) || 1
 const GBUF_FAR_MARGIN = 10 // metres past maxZ
 function decalsOutOfDepth(g: GeometryBufferRenderer, camera: Camera): void {
   const rt = g.getGBuffer()
