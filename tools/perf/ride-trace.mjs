@@ -8,17 +8,23 @@ const require = createRequire(import.meta.url)
 const { chromium } = require('playwright')
 const arg = (n, f = '') => { const h = process.argv.slice(2).find((a) => a.startsWith(`--${n}=`)); return h ? h.slice(n.length + 3) : f }
 const SECS = Number(arg('secs', '40')), HITCH = Number(arg('hitch', '50'))
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=metal', '--ignore-gpu-blocklist', '--enable-precise-memory-info'] })
-const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 })
+// --headful: the owner's real Chrome in a window (vsync, the display's DPR) on the trainer's hands-off ride (mode=debug)
+const HEADFUL = process.argv.includes('--headful')
+const browser = HEADFUL
+  ? await chromium.launchPersistentContext('/private/tmp/claude-501/perf-chrome-profile', { channel: 'chrome', headless: false, viewport: null,
+    args: ['--ignore-gpu-blocklist', '--enable-precise-memory-info', '--window-size=1440,990', '--window-position=0,0', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'] })
+  : await chromium.launch({ args: ['--use-gl=angle', '--use-angle=metal', '--ignore-gpu-blocklist', '--enable-precise-memory-info'] })
+const page = HEADFUL ? browser.pages()[0] ?? await browser.newPage() : await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 })
 const errs = []
 page.on('pageerror', (e) => errs.push(String(e).slice(0, 160)))
-await page.goto(`${arg('url', 'http://localhost:5200')}/?city=${arg('city', 'paris-centre')}&at=${arg('at', '48.8606,2.3376')}${arg('q') ? '&' + arg('q') : ''}`)
+if (HEADFUL) await browser.addInitScript(() => { if (!sessionStorage.getItem('abCleared')) { sessionStorage.setItem('abCleared', '1'); for (const k of Object.keys(localStorage)) if (k.startsWith('cycledash.')) localStorage.removeItem(k) } })
+await page.goto(`${arg('url', 'http://localhost:5200')}/dash.html?city=${arg('city', 'paris-centre')}&at=${arg('at', '48.8606,2.3376')}${HEADFUL ? '&mode=debug' : ''}${arg('q') ? '&' + arg('q') : ''}`)
 await page.waitForFunction('window.gameReady === true', null, { timeout: 240_000 })
 await page.waitForTimeout(Number(arg('settle', '15000')))
-await page.mouse.click(720, 450).catch(() => {})
-for (let i = 0; i < Math.round(Number(arg('watts', '300')) / 60); i++) await page.keyboard.press('Shift+ArrowUp')
+if (!HEADFUL) { await page.mouse.click(720, 450).catch(() => {})
+for (let i = 0; i < Math.round(Number(arg('watts', '300')) / 60); i++) await page.keyboard.press('Shift+ArrowUp') }
 await page.waitForTimeout(3000)
-const cdp = await page.context().newCDPSession(page)
+const cdp = await (HEADFUL ? browser : page.context()).newCDPSession(page)
 const events = []
 cdp.on('Tracing.dataCollected', (d) => { for (const e of d.value) events.push(e) })
 const traceDone = new Promise((r) => cdp.once('Tracing.tracingComplete', r))
