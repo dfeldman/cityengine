@@ -65,6 +65,10 @@ Tried and rejected:
 
 Checks: production build (vite build, preview) Paris STEADY 29.7 fps, same as the dev server. Fringe merge seen at night (Paris, elevated) and on the phone tier at street level: no compile errors, differences only window flicker and moving people. Phase 3b's gain is within noise (far poses every 4th frame were checked only in a still): the first rollback candidate if traffic looks juddery.
 
+Looked at and not pursued:
+- Prebuilt pedestrian meshes (owner's loading idea): building the avatars and crowd variants is ~5% of the main thread in the first minute after load (quietBuild 3.6%, Avatar 2.7%, variant 1.7% inclusive, overlapping), ~3 s; city tiles are 18% and landmarks 8%. A generated asset would save at most that slice; not worth its weight yet.
+- SF's GPU: the context has MSAA on, but the scene renders into the post chain's 1-sample targets, so it only touches the final blit; grade and fxaa each measure as nothing. What remains is shading the geometry (hiding any one family drops 6–11 ms because what was behind it is then shaded instead). The levers left are visual: resolution (half: −15–18 ms) or cheaper far shading; or a Metal frame capture to find a specific shader.
+
 Measured for the owner's call:
 - Mid ring 7 instead of 5 (`?rings=1,7`, the farther water and buildings): Paris 29.5 → 26.9 fps, SF 26.9 → 25.3 fps (both orders); draws +85 / +125.
 
