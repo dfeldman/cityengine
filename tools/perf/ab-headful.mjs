@@ -188,6 +188,8 @@ for (const p of phases) {
   console.log(`${p.name.padEnd(24)} ${f1(fps)} ${f1(per((m) => q(m.iv, 0.5)))} ${f1(per((m) => q(m.iv, 0.95)))} ${f1(per((m) => q(m.iv, 0.99)))} ${f1(per((m) => q(m.loop, 0.5)))} ${f1(per((m) => q(m.gpu, 0.5)))} ${String(Math.round(per((m) => q(m.dc, 0.5)))).padStart(6)} ${String(Math.round(per((m) => q(m.am, 0.5)))).padStart(6)}`)
 }
 console.log(`foreground: ${front.n - (front.bad ?? 0)}/${front.n} measurements with the test window in front${front.bad ? ` (last problem: ${front.what})` : ''}`)
+// `--shot=out.png`: a screenshot of the page at the end (2026-12-09)
+if (arg('shot')) await page.screenshot({ path: arg('shot') })
 if (evalArg('evalend')) console.log('evalend:', JSON.stringify(await page.evaluate(`(() => { const s = window.__scene, e = s.getEngine(); return (${evalArg('evalend')}
 ) })()`)))
 if (errs.length) console.log('page errors:', [...new Set(errs)].slice(0, 5).join(' | '))
