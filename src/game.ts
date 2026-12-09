@@ -1914,26 +1914,54 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   }
   // the nearest point of a street the rider can ride (not a tunnel, not a raised deck) to any wall of a footprint:
   // how far a building is from the street, and where its "door" is for the beacon's marker on the street
+  /*
+   * The ridable segments in a STREET_CELL grid, rebuilt when the graph grows (2026-12-09: streetPoint walked every edge of the
+   * streamed graph for each building the delivery game weighed — one call a building, 50–75 ms frames). A segment is filed in
+   * every cell its box ± STREET_REACH touches, so a query reads exactly the segments the old 40 m box reject let through.
+   */
+  const STREET_CELL = 50, STREET_REACH = 40
+  type Seg = { ax: number; az: number; bx: number; bz: number }
+  let segGrid = new Map<number, Seg[]>(), segGridFor = -1
+  const segCell = (cx: number, cz: number): number => (cx + 32768) * 65536 + (cz + 32768)
+  const segsNear = (x0: number, x1: number, z0: number, z1: number): Seg[][] => {
+    if (segGridFor !== graph.edges.size) {
+      segGrid = new Map()
+      for (const e of graph.edges.values()) {
+        if (e.raised || e.tunnel) continue
+        const p = e.points
+        for (let k = 1; k < p.length; k++) {
+          const g: Seg = { ax: p[k - 1].x, az: p[k - 1].z, bx: p[k].x, bz: p[k].z }
+          for (let cx = Math.floor((Math.min(g.ax, g.bx) - STREET_REACH) / STREET_CELL); cx <= Math.floor((Math.max(g.ax, g.bx) + STREET_REACH) / STREET_CELL); cx++)
+            for (let cz = Math.floor((Math.min(g.az, g.bz) - STREET_REACH) / STREET_CELL); cz <= Math.floor((Math.max(g.az, g.bz) + STREET_REACH) / STREET_CELL); cz++) {
+              const c = segCell(cx, cz), l = segGrid.get(c)
+              if (l) l.push(g); else segGrid.set(c, [g])
+            }
+        }
+      }
+      segGridFor = graph.edges.size
+    }
+    const out: Seg[][] = []
+    for (let cx = Math.floor(x0 / STREET_CELL); cx <= Math.floor(x1 / STREET_CELL); cx++)
+      for (let cz = Math.floor(z0 / STREET_CELL); cz <= Math.floor(z1 / STREET_CELL); cz++) { const l = segGrid.get(segCell(cx, cz)); if (l) out.push(l) }
+    return out
+  }
+  // the nearest point of a street the rider can ride (not a tunnel, not a raised deck) to any wall of a footprint:
+  // how far a building is from the street, and where its "door" is for the beacon's marker on the street
   const streetPoint = (ring: number[]): { d: number; x: number; z: number } => {
     let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity
     for (let i = 0; i < ring.length; i += 2) { x0 = Math.min(x0, ring[i]); x1 = Math.max(x1, ring[i]); z0 = Math.min(z0, ring[i + 1]); z1 = Math.max(z1, ring[i + 1]) }
     const best = { d: Infinity, x: ring[0], z: ring[1] }
-    for (const e of graph.edges.values()) {
-      if (e.raised || e.tunnel) continue
-      const p = e.points
-      for (let k = 1; k < p.length; k++) {
-        const a = p[k - 1]
-        const b = p[k]
-        // a cheap reject: the segment is nowhere near the footprint's box
-        if (Math.min(a.x, b.x) > x1 + 40 || Math.max(a.x, b.x) < x0 - 40 || Math.min(a.z, b.z) > z1 + 40 || Math.max(a.z, b.z) < z0 - 40) continue
-        for (let i = 0; i < ring.length; i += 2) {
-          const dx = b.x - a.x
-          const dz = b.z - a.z
-          const l2 = dx * dx + dz * dz || 1e-9
-          const t = Math.max(0, Math.min(1, ((ring[i] - a.x) * dx + (ring[i + 1] - a.z) * dz) / l2))
-          const d = Math.hypot(a.x + dx * t - ring[i], a.z + dz * t - ring[i + 1])
-          if (d < best.d) { best.d = d; best.x = a.x + dx * t; best.z = a.z + dz * t }
-        }
+    const seen = new Set<Seg>()
+    for (const l of segsNear(x0, x1, z0, z1)) for (const g of l) {
+      if (seen.has(g)) continue
+      seen.add(g)
+      // a cheap reject: the segment is nowhere near the footprint's box
+      if (Math.min(g.ax, g.bx) > x1 + STREET_REACH || Math.max(g.ax, g.bx) < x0 - STREET_REACH || Math.min(g.az, g.bz) > z1 + STREET_REACH || Math.max(g.az, g.bz) < z0 - STREET_REACH) continue
+      const dx = g.bx - g.ax, dz = g.bz - g.az, l2 = dx * dx + dz * dz || 1e-9
+      for (let i = 0; i < ring.length; i += 2) {
+        const t = Math.max(0, Math.min(1, ((ring[i] - g.ax) * dx + (ring[i + 1] - g.az) * dz) / l2))
+        const d = Math.hypot(g.ax + dx * t - ring[i], g.az + dz * t - ring[i + 1])
+        if (d < best.d) { best.d = d; best.x = g.ax + dx * t; best.z = g.az + dz * t }
       }
     }
     return best
