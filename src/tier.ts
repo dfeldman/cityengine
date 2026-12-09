@@ -13,9 +13,11 @@ export type Tier = 'desktop' | 'phone' | 'ultra'
  * The pixel-ratio cap (perf audit, 2026-11-30): a MacBook's Retina 2x drew 2880x1800 with MSAA and the post chain at ~71 ms of
  * GPU a frame on an M4, ~22 ms at 1x. Owner, 2026-11-30: 1x by default — Auto included. HIGH_DPR (1.5) is no longer used by High:
  * 2026-12-08 it ran at 9 fps, so High is now the "effects on" preset at 1x (game.ts). `?dpr=2` (or any number) overrides both, for photographs and comparisons.
+ * Owner, 2026-12-09: 0.87x (a hardware scaling level of ~1.15, three quarters of the pixels): SF is GPU-bound and gained ~3 fps for a
+ * slightly softer picture. `?dpr=1` brings back full 1x.
  */
-export const DESKTOP_MAX_DPR = 1
-export const HIGH_DPR = 1
+export const DESKTOP_MAX_DPR = 0.87
+export const HIGH_DPR = 0.87
 
 export interface TierSettings {
   /** render/city.ts VIEW and MID: the built ring (full tiles out to VIEW + 2) and the massing ring, in tiles */
