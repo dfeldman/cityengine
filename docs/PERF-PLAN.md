@@ -58,6 +58,7 @@ STEADY fps, 5-minute headful rides, M4 Air, Auto. Paris at the Louvre start, SF 
 | Phase 5b: static meshes out of view skip Babylon's walk | 8a6a7c9f | Paris 27.3 → 28.9 fps, frames >100 ms 6.4 → ~2 a minute |
 | Fringe massing: one wall + one roof mesh per tile | a026bd3a | SF 25.3 → 26.9 fps (both orders), draws 1,230 → 810, JS −9 ms |
 | Phase 4b: quays, water caps, bridge structures in steps | 84d0ca22 | worst frame 281 → 156 ms, frames >100 ms 20 → 11 in 40 s, none >250 ms |
+| streetPoint segment grid (delivery game's building search) | f1a214f7 | worst frame 156 → 128 ms, frames >100 ms 11 → 7 in 40 s |
 | Now (both orders, 5-min rides) | — | Paris 29.1 / 29.8 fps, SF 27.0 / 26.8 fps; SF is GPU-bound (~42 ms; half resolution → ~27 ms) |
 
 Tried and rejected:
@@ -88,7 +89,7 @@ Measured for the owner's call (defaults unchanged; 2026-12-09):
 
 Every effect, even the cheapest variants, is over the 2 fps line, so Phase 6 stays off by default. The cost is the near scene drawn a second time into the geometry buffer (JS +~10 ms); a shadow under 2 fps would need a different technique (e.g. a shadow map read by the city's own shaders, no second scene pass).
 
-Next: SF's GPU (pixel-bound: half resolution takes ~15–18 ms off); the remaining ~100–150 ms frames are a landmark builder (`fitted`), mesh upload and a `streetPoint` search in game.ts.
+Next: SF's GPU (pixel-bound: half resolution takes ~15–18 ms off); the remaining ~100–130 ms frames are mesh upload (toVertexData/bufferData), tile build steps and pathmap buildSoft. static-cull.ts's own loop is ~2.5–3 ms a frame (memory hops over ~7k meshes; reading Babylon's fields directly or keeping the array's capacity did not help) — a side cache would need Babylon prototype hooks.
 
 ## Measuring: read this before any phase
 
