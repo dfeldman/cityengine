@@ -1420,6 +1420,8 @@ function distantGround(scene: Scene, terrain: Terrain, pkg: CityPackage, assets:
       markGroundStencil(mat)
       m.renderingGroupId = GROUP.base
       m.isPickable = false
+      // (static: frozen, so render/static-cull.ts can leave it out of Babylon's per-mesh walk when out of view, 2026-12-09)
+      m.freezeWorldMatrix()
     }
   }
   plog('distantGround cells', cells)
@@ -1859,6 +1861,7 @@ function groundOccluder(scene: Scene, pkg: CityPackage, drop = 0, fine?: Terrain
       // culled by the frustum now, chunk by chunk (it was one mesh, always drawn)
       // (without Babylon's cache of every vertex as a Vector3: 60k objects a fine chunk, three times over — BUGS.md #243)
       m.refreshBoundingInfo({ updatePositionsArray: false })
+      m.freezeWorldMatrix()  // (static-cull.ts, 2026-12-09)
       made.push(m)
     }
   }

@@ -4,6 +4,7 @@
  * Standalone the controls are the keyboard; on Dandyhorse the same `Controls` interface is backed by the
  * platform session and nothing else here changes. See INTEGRATION.md.
  */
+import { installStaticCull } from './render/static-cull.ts'
 import { setHandOrigin } from './city/hand-looks.ts'
 import { CourtPlayers } from './sim/players.ts'
 import { setSignPlates } from './render/sign-plates.ts'
@@ -518,6 +519,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   plog('engine', Math.round(performance.now() - __t0))
   const __t1 = performance.now()
   const scene = new Scene(engine)
+  installStaticCull(scene)
   // the Babylon lights, always (render/crowd-baked.ts, vegetation.ts): the rider's avatar is lit by them, and with
   // the crowd and the trees left out (iOS's ultra tier) nothing made any light — the rider rode as a black silhouette
   peopleLights(scene)
