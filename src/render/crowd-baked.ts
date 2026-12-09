@@ -9,7 +9,8 @@
  * and walked through exactly one stride by the kit's own animator. The skinning matrices of every frame of
  * that stride are written into a texture. After that a body never needs its skeleton again: the vertex
  * shader reads its bones for the current frame straight out of the texture, so each variant — body,
- * clothes, hair — is drawn as thin instances, one draw call per part for the whole crowd, and each instance
+ * clothes, hair — is drawn as thin instances, one draw call for the whole crowd (its parts and props merged into one
+ * mesh, `MERGE_PARTS`; it was one per part), and each instance
  * carries its own place in the cycle, its own pace and its own colours.
  *
  * Colours. The variants are built dressed in white, with neutral hair and a mid skin tone, and each
@@ -33,6 +34,12 @@ import { Matrix, Quaternion, Vector3 } from '@babylonjs/core/Maths/math.vector'
 import { Mesh } from '@babylonjs/core/Meshes/mesh'
 import type { PBRMaterial } from '@babylonjs/core/Materials/PBR/pbrMaterial'
 import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial'
+import { MaterialPluginBase } from '@babylonjs/core/Materials/materialPluginBase'
+import type { Material } from '@babylonjs/core/Materials/material'
+import type { MaterialDefines } from '@babylonjs/core/Materials/materialDefines'
+import type { BaseTexture } from '@babylonjs/core/Materials/Textures/baseTexture'
+import type { UniformBuffer } from '@babylonjs/core/Materials/uniformBuffer'
+import { VertexBuffer } from '@babylonjs/core/Buffers/buffer'
 import { HemisphericLight } from '@babylonjs/core/Lights/hemisphericLight'
 import { DirectionalLight } from '@babylonjs/core/Lights/directionalLight'
 import { Color3 } from '@babylonjs/core/Maths/math.color'
@@ -94,6 +101,42 @@ const CHAIR_HIP_BACK = 0.06
 /** wheelchair frames: black, silver, graphite, and now and then a colour */
 const CHAIR_FRAMES: [number, number, number][] = [[0.08, 0.08, 0.09], [0.08, 0.08, 0.09], [0.7, 0.71, 0.73], [0.7, 0.71, 0.73],
   [0.3, 0.31, 0.33], [0.1, 0.25, 0.6], [0.6, 0.08, 0.1], [0.35, 0.15, 0.5]]
+/*
+ * One mesh, one draw, per variant (2026-12-08, docs/PERF-PLAN.md phase 3; owner: "you can barely see their skin or
+ * faces anyway"). The game is CPU-bound on draw submission, and a variant was 7 thin-instanced parts (body, eyes, brows,
+ * hair, top, bottom, shoes) plus 2-4 prop meshes (bike, chair, pram, board): up to 146 crowd draws per pass. Merged, it
+ * is 18. Every part already shares the body's skeleton and bake texture; the rigid props ride the bake's identity
+ * matrix (the slot after the last bone). The part each vertex belongs to is in its colour's alpha, and each instance's
+ * skin/top/bottom/hair colours are packed one per float into its instance colour (frame colour in `crowdFrame`), so
+ * the shader picks the right one. No textures but the hair's, kept only for its cut-out (`MERGE_HAIR_CUT`).
+ * `MERGE_PARTS = false` puts back the old per-part path, for a same-session A/B.
+ */
+const MERGE_PARTS = true
+/** hair cut out by its own texture's alpha (and shaded by it); false: solid hair-coloured cards, no texture at all */
+const MERGE_HAIR_CUT = true
+/** the hair texture's alpha below this is cut away (the kit's own cut-off) */
+const MERGE_HAIR_ALPHA = 0.4
+/** the eyeballs kept as a flat dark part (free once merged; no hollow sockets close by); the brows are dropped */
+const MERGE_EYES = true
+const EYE_COLOUR: [number, number, number] = [0.12, 0.1, 0.09]
+/** shoes (and any other unnamed garment): one dark colour, everyone */
+const SHOE_COLOUR: [number, number, number] = [0.07, 0.065, 0.06]
+/** what replaces each untinted part's texture: the garments are authored white-to-grey; skin keeps the body's AO */
+const CLOTH_SHADE = 0.85
+const SKIN_SHADE = 1
+/** hair the texture can't shade (`MERGE_HAIR_CUT` false) */
+const HAIR_SHADE = 0.8
+/** both faces drawn and lit (hair cards, skirts seen from below); false: back faces culled */
+const MERGE_TWO_SIDED = true
+/** the baked variants' skeletons stop recomputing their bones every frame: nothing moves them after the bake */
+const FREEZE_SKELETONS = true
+/**
+ * The most walking/running bodies baked (the tier's `bodies`, 10 on desktop, is capped to this); each is one draw per
+ * pass once merged, and colours now carry most of the variety. Infinity: the tier decides.
+ */
+const BODY_CAP = Infinity
+/** the part ids written into the merged mesh's vertex colour alpha (the shader's `crowdPart`) */
+const P_SKIN = 0, P_TOP = 1, P_BOTTOM = 2, P_HAIR = 3, P_PLAIN = 4, P_FRAME = 5
 /** The skin tone the variants are built with; each walker's own is multiplied in relative to it. */
 export const BASE_SKIN = [0xdc / 255, 0x9c / 255, 0x70 / 255] as const
 
@@ -109,7 +152,9 @@ interface Variant {
    * them), then refilled in place each frame — not a new array and a new GPU buffer per mesh per frame, which on iOS
    * could leave a mesh drawn with another's buffers (life.ts `Pool`, 2026-10-14).
    */
-  buf?: { cap: number; matrices: Float32Array; settings: Float32Array; colours: Record<Part, Float32Array> }
+  buf?: { cap: number; matrices: Float32Array; settings: Float32Array; colours: Record<Part, Float32Array>; packed: Float32Array; frame: Float32Array }
+  /** one merged mesh (`MERGE_PARTS`): its instance colour is the four packed colours, `crowdFrame` the fifth */
+  packed?: boolean
   manager: BakedVertexAnimationManager
   /** the gait baked: walkers get walk variants, runners run variants, cyclists pedal on a kit bike */
   gait: 'walk' | 'run' | 'cycle' | 'chair' | 'pram' | 'skate'
@@ -133,6 +178,7 @@ export class BakedCrowd {
   }
 
   private async build(count: number): Promise<void> {
+    count = Math.min(count, BODY_CAP)
     // one at a time: the kit builds bodies on a worker, and eight at once would stall the ride
     // the cyclists go in third and fifth: a walker and a runner first, so the pavements fill before the road
     const plan: { i: number; cycle: boolean }[] = []
@@ -234,27 +280,26 @@ export class BakedCrowd {
     const lift = skate ? 0.155 : CHAIR.seatY + CHAIR_HIP_UP - hip.y
     const manager = new BakedVertexAnimationManager(this.scene)
     manager.texture = new VertexAnimationBaker(this.scene, body).textureFromBakedVertexData(data)
-    const parts = instancedParts(this.scene, meshes, spec, manager)
     // the chair, in the root's frame: built with feet on y = 0, then moved down by the body's lift
     const chair = skate ? null : buildWheelchair(this.scene, `crowdChair${index}`, hip.x, hip.z + CHAIR_HIP_BACK + CHAIR.seatD / 2 - 0.06,
       Number.isFinite(feetZ) ? feetZ - 0.1 : undefined)
     const board = skate ? buildSkateboard(this.scene, `crowdSkater${index}`) : null
     const props = chair ? [[chair.frame, 'frame'], [chair.dark, 'plain']] as const : board ? [[board.deck, 'frame'], [board.gear, 'plain']] as const : null
     if (!props) return null
-    for (const [mesh, part] of props) {
+    for (const [mesh] of props) {
       mesh.position.y = -lift
       mesh.bakeCurrentTransformIntoVertices()
-      mesh.thinInstanceRegisterAttribute('color', 4)
-      mesh.thinInstanceCount = 0
-      mesh.alwaysSelectAsActiveMesh = true
-      mesh.isPickable = false
-      mesh.renderingGroupId = 3
-      mesh.layerMask = 0x0fffffff | PEOPLE
-      parts.push({ mesh, part, near: Infinity })
     }
     peopleLights(this.scene)
     avatar.root.position.setAll(0)
     avatar.root.rotationQuaternion = Quaternion.Identity()
+    if (MERGE_PARTS) {
+      const mesh = mergedVariant(this.scene, `${skate ? 'crowdSkater' : 'crowdChair'}${index}.merged`, meshes, spec, manager, props.map(([m, part]) => ({ mesh: m, part })))
+      if (!mesh) return null
+      return { meshes: [{ mesh, part: 'skin', near: Infinity }], fps: FRAMES / loop, manager, gait: kind, pace: 1, lift, packed: true }
+    }
+    const parts = instancedParts(this.scene, meshes, spec, manager)
+    for (const [mesh, part] of props) parts.push({ mesh: instancedProp(mesh), part, near: Infinity })
     avatar.root.setEnabled(true)
     for (const { mesh } of parts) mesh.setEnabled(false)
     return { meshes: parts, fps: FRAMES / loop, manager, gait: kind, pace: 1, lift }
@@ -320,14 +365,15 @@ export class BakedCrowd {
     const manager = new BakedVertexAnimationManager(this.scene)
     manager.texture = baker.textureFromBakedVertexData(data)
 
-    const parts = instancedParts(this.scene, meshes, spec, manager)
     /*
      * The kit's own bike, fitted to this body so the feet meet the pedals, frozen with its cranks level and
      * merged by material into a few meshes, instanced with the rider. The legs pedal; the cranks do not turn
      * with them, which nobody sees at crowd distance. The frame takes the cyclist's colour.
      */
+    const props: { mesh: Mesh; part: 'frame' | 'plain' }[] = []
+    let bike: Bike | null = null
     if (cycle) {
-      const bike = new Bike(this.scene, avatar.animator.fit, { name: `crowdBike${index}`, color: '#ffffff', accent: '#e8e4da' })
+      bike = new Bike(this.scene, avatar.animator.fit, { name: `crowdBike${index}`, color: '#ffffff', accent: '#e8e4da' })
       bike.update(Math.PI / 2, 0)
       bike.root.computeWorldMatrix(true)
       const byMaterial = new Map<unknown, Mesh[]>()
@@ -338,22 +384,17 @@ export class BakedCrowd {
         byMaterial.set(m.material, list)
       }
       for (const [material, list] of byMaterial) {
-        const merged = Mesh.MergeMeshes(list, false, true)
+        // (merged one mesh, every bike mesh can go in as it is; the old path wants one mesh per material)
+        const merged = MERGE_PARTS ? null : Mesh.MergeMeshes(list, false, true)
+        const std = material as StandardMaterial
+        const part = std.name.endsWith('.frame') ? 'frame' : 'plain'
+        if (MERGE_PARTS) { for (const m of list) props.push({ mesh: m, part }); continue }
         if (!merged) continue
         merged.parent = null
-        merged.name = `crowdBike${index}.${parts.length}`
-        const std = material as StandardMaterial
-        const isFrame = std.name.endsWith('.frame')
+        merged.name = `crowdBike${index}.${props.length}`
         merged.material = std
-        merged.thinInstanceRegisterAttribute('color', 4)
-        merged.thinInstanceCount = 0
-        merged.alwaysSelectAsActiveMesh = true
-        merged.isPickable = false
-        merged.renderingGroupId = 3
-        merged.layerMask = 0x0fffffff | PEOPLE
-        parts.push({ mesh: merged, part: isFrame ? 'frame' : 'plain', near: Infinity })
+        props.push({ mesh: merged, part })
       }
-      bike.root.dispose()
     }
     if (hold) {
       const pr = buildPram(this.scene, `crowdPram${index}`, hold.handle.y + 0.155, hold.handle.z)
@@ -362,19 +403,26 @@ export class BakedCrowd {
         // built with the feet on y = 0; the body's root is 0.155 above its feet
         mesh.position.y = -0.155
         mesh.bakeCurrentTransformIntoVertices()
-        mesh.thinInstanceRegisterAttribute('color', 4)
-        mesh.thinInstanceCount = 0
-        mesh.alwaysSelectAsActiveMesh = true
-        mesh.isPickable = false
-        mesh.renderingGroupId = 3
-        mesh.layerMask = 0x0fffffff | PEOPLE
-        parts.push({ mesh, part, near: Infinity })
+        props.push({ mesh, part })
       }
     }
     peopleLights(this.scene)
     // the meshes stay parented to the kit's root, which stays at the origin; the instances place them
     avatar.root.position.setAll(0)
     avatar.root.rotationQuaternion = Quaternion.Identity()
+    if (MERGE_PARTS) {
+      // the bike keeps the name the tools look for (tools/look-cyclist.ts)
+      // (the bike's materials are shared among its meshes, so they are gathered before the meshes go)
+      const bikeMats = new Set(bike?.getMeshes().map((m) => m.material))
+      const mesh = mergedVariant(this.scene, cycle ? `crowdBike${index}.merged` : hold ? `crowdPram${index}.merged` : `crowd${index}.merged`, meshes, spec, manager, props)
+      bike?.root.dispose()
+      for (const m of bikeMats) m?.dispose()
+      if (!mesh) return null
+      return { meshes: [{ mesh, part: 'skin', near: Infinity }], fps: FRAMES / stride, manager, gait, pace, packed: true }
+    }
+    const parts = instancedParts(this.scene, meshes, spec, manager)
+    for (const { mesh, part } of props) parts.push({ mesh: instancedProp(mesh), part, near: Infinity })
+    bike?.root.dispose()
     avatar.root.setEnabled(true)
     for (const { mesh } of parts) mesh.setEnabled(false)
     return { meshes: parts, fps: FRAMES / stride, manager, gait, pace }
@@ -427,15 +475,16 @@ export class BakedCrowd {
         v.buf = { cap, matrices: new Float32Array(cap * 16), settings: new Float32Array(cap * 4), colours: {
           skin: new Float32Array(cap * 4), top: new Float32Array(cap * 4), bottom: new Float32Array(cap * 4),
           hair: new Float32Array(cap * 4), plain: new Float32Array(cap * 4).fill(1), frame: new Float32Array(cap * 4),
-        } }
+        }, packed: new Float32Array(cap * 4), frame: new Float32Array(cap) }
         for (const { mesh, part } of v.meshes) {
           mesh.thinInstanceSetBuffer('matrix', v.buf.matrices, 16, false)
           if (mesh.bakedVertexAnimationManager) mesh.thinInstanceSetBuffer('bakedVertexAnimationSettingsInstanced', v.buf.settings, 4, false)
-          mesh.thinInstanceSetBuffer('color', v.buf.colours[part], 4, false)
+          mesh.thinInstanceSetBuffer('color', v.packed ? v.buf.packed : v.buf.colours[part], 4, false)
+          if (v.packed) mesh.thinInstanceSetBuffer('crowdFrame', v.buf.frame, 1, false)
           mesh.thinInstanceCount = 0
         }
       }
-      const { matrices, settings, colours } = v.buf
+      const { matrices, settings, colours, packed, frame } = v.buf
       list.forEach(({ w, d }, i) => {
         // a walker's feet are 0.155 m under the kit's root; a bike's wheels stand on it
         const y = (w.y ?? (w.park ? (terrain?.rawHeightAt(w.at.x, w.at.z) ?? 0) : nearLevel(terrain?.heightAt(w.at.x, w.at.z) ?? 0, w.level))) + (v.lift ?? (v.gait === 'cycle' ? 0 : 0.155))
@@ -451,13 +500,22 @@ export class BakedCrowd {
         const offset = (w.id * 7.31) % FRAMES
         // (a chair's body sits still and breathes: its idle loop plays at its own pace)
         settings.set([0, FRAMES, offset, v.gait === 'chair' || v.gait === 'skate' ? v.fps : v.fps * (w.speed / v.pace)], i * 4)
+        // the bike's frame: the box renderer's colour for it, a darker take on the shirt
+        const tint = v.gait === 'chair' ? CHAIR_FRAMES : v.gait === 'pram' ? PRAM_COLOURS : v.gait === 'skate' ? DECK_COLOURS : null
+        const cf = tint ? tint[(w.id * 2654435761 >>> 0) % tint.length] : null
+        if (v.packed) {
+          // the merged mesh: the colours themselves, one per float (the shader picks by part); skin is the walker's own
+          packed[i * 4] = packRgb(w.skin[0], w.skin[1], w.skin[2])
+          packed[i * 4 + 1] = packRgb(w.shirt[0], w.shirt[1], w.shirt[2])
+          packed[i * 4 + 2] = packRgb(w.trousers[0], w.trousers[1], w.trousers[2])
+          packed[i * 4 + 3] = packRgb(w.hair[0], w.hair[1], w.hair[2])
+          frame[i] = cf ? packRgb(cf[0], cf[1], cf[2]) : packRgb(w.shirt[0] * 0.5 + 0.1, w.shirt[1] * 0.5 + 0.1, w.shirt[2] * 0.5 + 0.1)
+          return
+        }
         colours.skin.set([w.skin[0] / BASE_SKIN[0], w.skin[1] / BASE_SKIN[1], w.skin[2] / BASE_SKIN[2], 1], i * 4)
         colours.top.set([w.shirt[0], w.shirt[1], w.shirt[2], 1], i * 4)
         colours.bottom.set([w.trousers[0], w.trousers[1], w.trousers[2], 1], i * 4)
         colours.hair.set([w.hair[0], w.hair[1], w.hair[2], 1], i * 4)
-        // the bike's frame: the box renderer's colour for it, a darker take on the shirt
-        const tint = v.gait === 'chair' ? CHAIR_FRAMES : v.gait === 'pram' ? PRAM_COLOURS : v.gait === 'skate' ? DECK_COLOURS : null
-        const cf = tint ? tint[(w.id * 2654435761 >>> 0) % tint.length] : null
         colours.frame.set(cf ? [cf[0], cf[1], cf[2], 1] : [w.shirt[0] * 0.5 + 0.1, w.shirt[1] * 0.5 + 0.1, w.shirt[2] * 0.5 + 0.1, 1], i * 4)
       })
       for (const { mesh, near: range } of v.meshes) {
@@ -467,6 +525,7 @@ export class BakedCrowd {
         mesh.thinInstancePartialBufferUpdate('matrix', count, 0)
         if (mesh.bakedVertexAnimationManager) mesh.thinInstancePartialBufferUpdate('bakedVertexAnimationSettingsInstanced', count, 0)
         mesh.thinInstancePartialBufferUpdate('color', count, 0)
+        if (v.packed) mesh.thinInstancePartialBufferUpdate('crowdFrame', count, 0)
         mesh.setEnabled(true)
       }
     })
@@ -549,6 +608,260 @@ export function instancedParts(scene: Scene, meshes: Mesh[], spec: AvatarSpec, m
     parts.push({ mesh: m, part, near: n.endsWith('.eyes') || n.includes('.eyebrows.') ? NEAR : n.includes('.clothes.shoes') ? SHOES : Infinity })
   }
   return parts
+}
+
+/** a prop (bike, chair, pram, board) made ready to thin-instance beside the body's parts: the old path's per-mesh draw */
+function instancedProp(mesh: Mesh): Mesh {
+  mesh.thinInstanceRegisterAttribute('color', 4)
+  mesh.thinInstanceCount = 0
+  mesh.alwaysSelectAsActiveMesh = true
+  mesh.isPickable = false
+  mesh.renderingGroupId = 3
+  mesh.layerMask = 0x0fffffff | PEOPLE
+  return mesh
+}
+
+/** an 8-bit-per-channel colour in one float, r + 256 g + 65536 b: exact in a float32, unpacked by the crowd's shader */
+export function packRgb(r: number, g: number, b: number): number {
+  const q = (x: number): number => Math.round(Math.min(1, Math.max(0, x)) * 255)
+  return q(r) + 256 * q(g) + 65536 * q(b)
+}
+
+type Floats = Float32Array | number[]
+/** one part going into a merged variant: in the body's local frame; `bones` absent for a rigid prop */
+export interface MergeSource {
+  positions: Floats
+  normals: Floats
+  indices: ArrayLike<number>
+  bones?: { indices: Floats; weights: Floats }
+  /** a flat colour, or one rgba per vertex (the body's occlusion), times `shade` */
+  colour: readonly [number, number, number] | Floats
+  shade?: number
+  part: number
+  uvs?: Floats | null
+}
+
+/**
+ * Parts' geometry concatenated into one: positions, normals, four bone influences (a rigid prop's vertices take
+ * `identityBone` with weight 1, the bake's identity matrix), rgb base colour with the part id in alpha, and the
+ * hair's UVs (zero elsewhere). Pure, so it can be checked off-line.
+ */
+export function mergeCrowdGeometry(sources: MergeSource[], identityBone: number): {
+  positions: Float32Array; normals: Float32Array; colours: Float32Array; boneIndices: Float32Array; boneWeights: Float32Array
+  uvs: Float32Array; indices: Uint32Array
+} {
+  let nv = 0, ni = 0
+  for (const s of sources) { nv += s.positions.length / 3; ni += s.indices.length }
+  const positions = new Float32Array(nv * 3), normals = new Float32Array(nv * 3), colours = new Float32Array(nv * 4)
+  const boneIndices = new Float32Array(nv * 4), boneWeights = new Float32Array(nv * 4), uvs = new Float32Array(nv * 2)
+  const indices = new Uint32Array(ni)
+  let v0 = 0, i0 = 0
+  for (const s of sources) {
+    const n = s.positions.length / 3
+    positions.set(s.positions, v0 * 3)
+    if (s.normals.length === n * 3) normals.set(s.normals, v0 * 3)
+    if (s.bones) { boneIndices.set(s.bones.indices, v0 * 4); boneWeights.set(s.bones.weights, v0 * 4) }
+    if (s.uvs && s.uvs.length === n * 2) uvs.set(s.uvs, v0 * 2)
+    const k = s.shade ?? 1
+    const flat = s.colour.length === 3
+    for (let v = 0; v < n; v++) {
+      const o = (v0 + v) * 4
+      if (!s.bones) { boneIndices[o] = identityBone; boneWeights[o] = 1 }
+      const c = flat ? 0 : v * 4
+      colours[o] = s.colour[c] * k
+      colours[o + 1] = s.colour[c + 1] * k
+      colours[o + 2] = s.colour[c + 2] * k
+      colours[o + 3] = s.part
+    }
+    for (let i = 0; i < s.indices.length; i++) indices[i0 + i] = s.indices[i] + v0
+    v0 += n
+    i0 += s.indices.length
+  }
+  return { positions, normals, colours, boneIndices, boneWeights, uvs, indices }
+}
+
+/**
+ * The crowd's tint, on a plain StandardMaterial (so Babylon's fog and the PEOPLE lights are what they were): the vertex
+ * shader picks the instance's colour for the vertex's part out of its packed instance colour and writes it, times the
+ * part's baked base colour, into `vColor`, which the material already multiplies in. Hair is cut out by its texture.
+ */
+class CrowdTint extends MaterialPluginBase {
+  private readonly hair: BaseTexture | null
+  constructor(material: Material, hair: BaseTexture | null) {
+    super(material, 'CrowdTint', 210, { CROWD_HAIRCUT: false }, true, true)
+    this.hair = hair
+  }
+  override getClassName(): string { return 'CrowdTint' }
+  override prepareDefines(defines: MaterialDefines): void { defines['CROWD_HAIRCUT'] = !!this.hair }
+  override isReadyForSubMesh(): boolean { return !this.hair || this.hair.isReady() }
+  override getAttributes(attributes: string[]): void { attributes.push('crowdUV', 'crowdFrame') }
+  override getSamplers(samplers: string[]): void { if (this.hair) samplers.push('crowdHairSampler') }
+  override getActiveTextures(list: BaseTexture[]): void { if (this.hair) list.push(this.hair) }
+  override hasTexture(t: BaseTexture): boolean { return t === this.hair }
+  override bindForSubMesh(ub: UniformBuffer): void { if (this.hair) ub.setTexture('crowdHairSampler', this.hair) }
+  override getCustomCode(shaderType: string): { [pointName: string]: string } | null {
+    if (shaderType === 'vertex') {
+      return {
+        CUSTOM_VERTEX_DEFINITIONS: `
+attribute vec2 crowdUV;
+attribute float crowdFrame;
+varying vec2 vCrowdUV;
+varying float vCrowdPart;
+vec3 crowdUnpack(float p) { return vec3(mod(p, 256.0), mod(floor(p / 256.0), 256.0), floor(p / 65536.0)) / 255.0; }
+`,
+        CUSTOM_VERTEX_MAIN_END: `
+#if defined(VERTEXCOLOR) && defined(INSTANCESCOLOR) && defined(INSTANCES)
+float crowdPart = color.a;
+float crowdPacked = crowdPart < 0.5 ? instanceColor.x : crowdPart < 1.5 ? instanceColor.y : crowdPart < 2.5 ? instanceColor.z
+  : crowdPart < 3.5 ? instanceColor.w : crowdPart > 4.5 ? crowdFrame : 16777215.0;
+vColor = vec4(color.rgb * crowdUnpack(crowdPacked), 1.0);
+vCrowdPart = crowdPart;
+#else
+vCrowdPart = -1.0;
+#endif
+vCrowdUV = crowdUV;
+`,
+      }
+    }
+    if (shaderType === 'fragment') {
+      return {
+        CUSTOM_FRAGMENT_DEFINITIONS: `
+varying vec2 vCrowdUV;
+varying float vCrowdPart;
+#ifdef CROWD_HAIRCUT
+uniform sampler2D crowdHairSampler;
+#endif
+`,
+        CUSTOM_FRAGMENT_UPDATE_DIFFUSE: `
+#ifdef CROWD_HAIRCUT
+vec4 crowdHair = texture2D(crowdHairSampler, vCrowdUV);
+if (abs(vCrowdPart - ${P_HAIR.toFixed(1)}) < 0.5) {
+  if (crowdHair.a < ${MERGE_HAIR_ALPHA.toFixed(3)}) discard;
+  baseColor.rgb *= crowdHair.rgb;
+}
+#endif
+`,
+      }
+    }
+    return null
+  }
+}
+
+/**
+ * A baked variant's kit meshes and props as ONE thin-instanced mesh (`MERGE_PARTS`): the face's small parts dropped,
+ * the eyes and shoes flat dark, the textures gone but the hair's, the kit's meshes and the props disposed. Disabled
+ * until `update` gives it instances.
+ */
+export function mergedVariant(scene: Scene, name: string, meshes: Mesh[], spec: AvatarSpec, manager: BakedVertexAnimationManager,
+  props: { mesh: Mesh; part: 'frame' | 'plain' }[]): Mesh | null {
+  const body = meshes.find((m) => m.name.endsWith('.body')) ?? meshes[0]
+  const skeleton = body?.skeleton
+  if (!body || !skeleton) return null
+  const topId = spec.clothes[0]?.id
+  const bottomId = spec.clothes[1]?.id
+  const sources: MergeSource[] = []
+  let hair: BaseTexture | null = null
+  const f32 = (d: ArrayLike<number> | null): Float32Array | null => (d ? Float32Array.from(d) : null)
+  for (const m of meshes) {
+    const n = m.name
+    // (instancedParts says why the morph managers must be disposed, not dropped)
+    const mgr = m.morphTargetManager
+    m.morphTargetManager = null
+    mgr?.dispose()
+    const isHair = n.includes('.hair.')
+    const isEyes = n.endsWith('.eyes')
+    const part = n.endsWith('.body') ? P_SKIN
+      : isHair ? P_HAIR
+      : isEyes ? (MERGE_EYES ? P_PLAIN : -1)
+      : n.endsWith('.cornea') || n.includes('.eyebrows.') || n.includes('.eyelashes.') || n.includes('.tongue.') || n.includes('.teeth.') ? -1
+      : topId && n.endsWith(`.clothes.${topId}`) ? P_TOP
+      : bottomId && n.endsWith(`.clothes.${bottomId}`) ? P_BOTTOM
+      : P_PLAIN
+    const pos = f32(m.getVerticesData(VertexBuffer.PositionKind)), nor = f32(m.getVerticesData(VertexBuffer.NormalKind))
+    const bi = f32(m.getVerticesData(VertexBuffer.MatricesIndicesKind)), bw = f32(m.getVerticesData(VertexBuffer.MatricesWeightsKind))
+    const idx = m.getIndices()
+    const kit = m.material as PBRMaterial | null
+    if (part >= 0 && pos && nor && idx && bi && bw) {
+      const ao = part === P_SKIN ? f32(m.getVerticesData(VertexBuffer.ColorKind)) : null
+      const colour: MergeSource['colour'] = part === P_SKIN ? (ao && ao.length === (pos.length / 3) * 4 ? ao : [1, 1, 1])
+        : part === P_PLAIN ? (isEyes ? EYE_COLOUR : SHOE_COLOUR) : [1, 1, 1]
+      const shade = part === P_SKIN ? SKIN_SHADE : part === P_TOP || part === P_BOTTOM ? CLOTH_SHADE : part === P_HAIR ? (MERGE_HAIR_CUT ? 1 : HAIR_SHADE) : 1
+      const cut = isHair && MERGE_HAIR_CUT && kit?.albedoTexture ? kit.albedoTexture : null
+      if (cut) hair = cut
+      sources.push({ positions: pos, normals: nor, indices: idx, bones: { indices: bi, weights: bw }, colour, shade, part,
+        uvs: cut ? f32(m.getVerticesData(VertexBuffer.UVKind)) : null })
+    }
+    // the kit's proxies (clothes, hair, brows…) each loaded their own textures (avatarkit render/avatar.ts proxyMaterial);
+    // the body's and eyes' come from the kit's shared materials, so those are left alone, as instancedParts does
+    const proxy = n.includes('.clothes.') || isHair || n.includes('.eyebrows.') || n.includes('.eyelashes.') || n.includes('.teeth.') || n.includes('.tongue.')
+    if (kit && proxy) {
+      if (kit.albedoTexture && kit.albedoTexture !== hair) kit.albedoTexture.dispose()
+      kit.bumpTexture?.dispose()
+    }
+    kit?.dispose(false, false)
+    m.dispose(false, false)
+  }
+  for (const { mesh, part } of props) {
+    mesh.computeWorldMatrix(true)
+    const pos = f32(mesh.getVerticesData(VertexBuffer.PositionKind)), nor = f32(mesh.getVerticesData(VertexBuffer.NormalKind))
+    const idx = mesh.getIndices()
+    if (pos && nor && idx) {
+      const w = mesh.getWorldMatrix()
+      const p = new Vector3(), q = new Vector3()
+      for (let v = 0; v < pos.length; v += 3) {
+        Vector3.TransformCoordinatesFromFloatsToRef(pos[v], pos[v + 1], pos[v + 2], w, p)
+        Vector3.TransformNormalFromFloatsToRef(nor[v], nor[v + 1], nor[v + 2], w, q)
+        q.normalize()
+        pos[v] = p.x; pos[v + 1] = p.y; pos[v + 2] = p.z
+        nor[v] = q.x; nor[v + 1] = q.y; nor[v + 2] = q.z
+      }
+      // a prop's base colour is its material's (white for the tinted frame)
+      const c = (mesh.material as StandardMaterial | null)?.diffuseColor
+      sources.push({ positions: pos, normals: nor, indices: idx, colour: c ? [c.r, c.g, c.b] : [1, 1, 1], part: part === 'frame' ? P_FRAME : P_PLAIN })
+    }
+    const mat = mesh.material
+    mesh.dispose(false, false)
+    // (a bike's materials are shared among its meshes: the caller disposes those)
+    if (!mesh.name.startsWith('crowdBike')) mat?.dispose()
+  }
+  if (sources.length === 0) return null
+  const g = mergeCrowdGeometry(sources, skeleton.bones.length)
+  const mesh = new Mesh(name, scene)
+  mesh.setVerticesData(VertexBuffer.PositionKind, g.positions, false, 3)
+  mesh.setVerticesData(VertexBuffer.NormalKind, g.normals, false, 3)
+  mesh.setVerticesData(VertexBuffer.ColorKind, g.colours, false, 4)
+  mesh.setVerticesData(VertexBuffer.MatricesIndicesKind, g.boneIndices, false, 4)
+  mesh.setVerticesData(VertexBuffer.MatricesWeightsKind, g.boneWeights, false, 4)
+  mesh.setVerticesData('crowdUV', g.uvs, false, 2)
+  mesh.setIndices(g.indices, g.positions.length / 3)
+  // the part id rides in the colour's alpha: it is not transparency
+  mesh.hasVertexAlpha = false
+  mesh.skeleton = skeleton
+  mesh.numBoneInfluencers = 4
+  mesh.bakedVertexAnimationManager = manager
+  mesh.thinInstanceRegisterAttribute('bakedVertexAnimationSettingsInstanced', 4)
+  mesh.thinInstanceRegisterAttribute('color', 4)
+  mesh.thinInstanceRegisterAttribute('crowdFrame', 1)
+  mesh.thinInstanceCount = 0
+  mesh.alwaysSelectAsActiveMesh = true
+  mesh.isPickable = false
+  mesh.renderingGroupId = 3
+  mesh.layerMask = 0x0fffffff | PEOPLE
+  const mat = new StandardMaterial(`${name}.crowd`, scene)
+  mat.diffuseColor.set(1, 1, 1)
+  mat.specularColor.set(0.08, 0.08, 0.08)
+  mat.emissiveColor.set(0.08, 0.075, 0.07)   // a little lift, so the shaded side is not a silhouette
+  mat.backFaceCulling = !MERGE_TWO_SIDED
+  mat.twoSidedLighting = MERGE_TWO_SIDED
+  new CrowdTint(mat, hair)
+  mesh.material = mat
+  if (FREEZE_SKELETONS) {
+    // the bake holds every pose it needs and nothing moves these bones again: no recomputing them each frame
+    skeleton.getTransformMatrices(mesh)
+    skeleton.prepare = (): void => {}
+  }
+  mesh.setEnabled(false)
+  return mesh
 }
 
 /**
