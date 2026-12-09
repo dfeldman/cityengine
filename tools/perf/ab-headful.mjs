@@ -63,7 +63,8 @@ const info = await page.evaluate(() => {
 })
 console.log(`load ${loadS}s | ${JSON.stringify(info)} | ${url}`)
 const evalArg = (n) => arg(n + 'file') ? readFileSync(arg(n + 'file'), 'utf8') : arg(n)
-if (evalArg('eval')) console.log('eval:', JSON.stringify(await page.evaluate(`(() => { const s = window.__scene, e = s.getEngine(); return ${evalArg('eval')} })()`)))
+if (evalArg('eval')) console.log('eval:', JSON.stringify(await page.evaluate(`(() => { const s = window.__scene, e = s.getEngine(); return (${evalArg('eval')}
+) })()`)))
 // helpers + GPU timer installed once
 await page.evaluate(async () => {
   const s = window.__scene, e = s.getEngine()
@@ -107,6 +108,17 @@ if (Number(arg('cpuprof', '0')) > 0) {
     const k = `${cf.functionName || '(anon)'} ${(cf.url.split('/').pop() || '').replace(/\?.*/, '')}:${cf.lineNumber + 1}`; if (!seen.has(k)) { seen.add(k); incl.set(k, (incl.get(k) ?? 0) + d) } } })
   const top = (m, n) => [...m].sort((a, b) => b[1] - a[1]).slice(0, n).map(([k, v]) => `  ${(v / tot * 100).toFixed(1).padStart(5)}% ${k}`).join('\n')
   console.log(`CPU profile ${(tot / 1000).toFixed(1)} s\nself by file:\n${top(file, 15)}\nself by function:\n${top(self, 30)}\ninclusive:\n${top(incl, Number(arg('incl', '45')))}`)
+  // `--callers=_markAllSubMeshesAsDirty`: the call chains (4 frames above the first match) of the samples under that function
+  if (arg('callers')) {
+    const want = arg('callers'), chains = new Map()
+    const nm = (x) => { const cf = byId.get(x).callFrame; return `${cf.functionName || '(anon)'} ${(cf.url.split('/').pop() || '').replace(/\?.*/, '')}:${cf.lineNumber + 1}` }
+    pr.samples.forEach((id, i) => { const d = (dt[i + 1] ?? 0) / 1000; let x = id
+      while (x !== undefined && !nm(x).includes(want)) x = parent.get(x)
+      if (x === undefined) return
+      const up = []; for (let y = parent.get(x); y !== undefined && up.length < Number(arg('depth', '6')); y = parent.get(y)) up.push(nm(y))
+      const k = up.join(' < '); chains.set(k, (chains.get(k) ?? 0) + d) })
+    console.log(`callers of ${want}:\n${top(chains, 12)}`)
+  }
 }
 // `--heapprof=20`: allocation sampling for that many seconds: MB allocated per function and per file (what the GC has to clear)
 if (Number(arg('heapprof', '0')) > 0) {
@@ -176,6 +188,7 @@ for (const p of phases) {
   console.log(`${p.name.padEnd(24)} ${f1(fps)} ${f1(per((m) => q(m.iv, 0.5)))} ${f1(per((m) => q(m.iv, 0.95)))} ${f1(per((m) => q(m.iv, 0.99)))} ${f1(per((m) => q(m.loop, 0.5)))} ${f1(per((m) => q(m.gpu, 0.5)))} ${String(Math.round(per((m) => q(m.dc, 0.5)))).padStart(6)} ${String(Math.round(per((m) => q(m.am, 0.5)))).padStart(6)}`)
 }
 console.log(`foreground: ${front.n - (front.bad ?? 0)}/${front.n} measurements with the test window in front${front.bad ? ` (last problem: ${front.what})` : ''}`)
-if (evalArg('evalend')) console.log('evalend:', JSON.stringify(await page.evaluate(`(() => { const s = window.__scene, e = s.getEngine(); return ${evalArg('evalend')} })()`)))
+if (evalArg('evalend')) console.log('evalend:', JSON.stringify(await page.evaluate(`(() => { const s = window.__scene, e = s.getEngine(); return (${evalArg('evalend')}
+) })()`)))
 if (errs.length) console.log('page errors:', [...new Set(errs)].slice(0, 5).join(' | '))
 await ctx.close()
