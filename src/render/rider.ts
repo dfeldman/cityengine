@@ -14,7 +14,7 @@
  * The crank angle comes from the ride model rather than from a cadence invented here, which is what makes
  * coasting read: stop pedalling and the legs stop while the wheels keep turning.
  */
-import { Material, Matrix, Node, Plane, Quaternion, TransformNode, Vector3 } from '@babylonjs/core/Legacy/legacy'
+import { Material, Matrix, Mesh, Node, Plane, Quaternion, StandardMaterial, TransformNode, Vector3, VertexBuffer } from '@babylonjs/core/Legacy/legacy'
 import type { AbstractMesh, Scene } from '@babylonjs/core'
 import {
   Avatar,
@@ -38,6 +38,37 @@ import { initAssets } from '../assets.ts'
  * with a JSON parse error.
  */
 // (where the kit's assets come from, bucket or public/, is set up by initAssets: src/assets.ts)
+
+/**
+ * What the player costs to draw (2026-12-08 docs/PERF-PLAN.md phase 5). The camera is behind the rider nearly always,
+ * and the game is CPU-bound on draws and active meshes, so the rider is cut where nobody looks.
+ */
+export const RIDER_PERF = {
+  /** the kit's ~32 bike meshes merged into one per moving part (frame, steering, each wheel, crank; the pedals stay) */
+  mergeBike: true,
+  /**
+   * …and each part drawn with ONE vertex-coloured material instead of one draw per material (16 draws a pass → 7).
+   * Off: per-part specular is lost (the saddle and tyres would shine like the frame).
+   */
+  bikeOneMaterial: false,
+  bikeSpecular: 0.45,
+  bikeSpecularPower: 48,
+  /** the face parts (avatar mesh names `player.<part>…`) left out while the camera cannot see the face */
+  hideFace: true,
+  faceParts: ['eyes', 'cornea', 'eyebrows', 'eyelashes', 'teeth', 'tongue'],
+  /** the face is drawn when the camera's direction from the head, against the rider's forward, is above this (−1 is
+   *  straight behind, 0 beside): the chase camera sits near −0.9, a cable car's side camera near −0.75 */
+  faceShowDot: -0.35,
+  /** the head's height above the ground for that test, m */
+  faceY: 1.5,
+  /** keep blinking while the face is hidden (each blink re-dirties the body's morph targets) */
+  blinkUnseen: false,
+  /**
+   * The kit's expression morph targets: null follows the caller (tier.ts `expressions`, on for desktop). Off saves memory
+   * and build time but also drops the hand morphs, so the hands no longer close round the grips (seen in first person).
+   */
+  expressions: null as boolean | null,
+}
 
 export interface RiderOptions {
   preset?: Preset
@@ -101,7 +132,7 @@ export class Rider {
       this.eyeFromHead = new Vector3(x / n - h[0], y / n - h[1], z / n - h[2])
     }
     const avatar = new Avatar(this.scene, spec, {
-      geometry, quality, name: 'player', expressions: opts.expressions ?? true,
+      geometry, quality, name: 'player', expressions: RIDER_PERF.expressions ?? opts.expressions ?? true,
     })
     /**
      * Straight after the avatar is constructed, not after it is ready.
@@ -136,6 +167,10 @@ export class Rider {
       this.bike = new Bike(this.scene, avatar.animator.fit, {
         name: 'riderBike', color: opts.bikeColour ?? '#c8482f', accent: '#f6f3ea',
       })
+      // (merged while the bike is still unparented at the origin, every part at rest)
+      if (RIDER_PERF.mergeBike) {
+        try { mergeBike(this.bike) } catch (e) { console.warn('rider: bike merge', e) }
+      }
       this.bike.root.parent = this.body
     }
     avatar.setMotion(this.riding ? { mode: 'cycle', cadence: 0, speed: 0 } : { mode: 'idle', speed: 0 })
@@ -340,6 +375,31 @@ export class Rider {
         .multiply(Matrix.FromQuaternionToRef(part, new Matrix())).multiply(Matrix.Translation(H.x, H.y, H.z)))
     }
   }
+  /**
+   * The face parts out of every pass while the camera cannot see them: from behind (the chase camera) and in first person
+   * (the head is collapsed there anyway). Decided from where the camera is, so the frozen orbit, held shots, the high view
+   * and the cable car's side camera all get the face back without telling the rider (2026-12-08 PERF-PLAN phase 5).
+   */
+  private faceMeshes: AbstractMesh[] = []
+  private faceShown: boolean | null = null
+  private applyFace(at: { x: number; z: number }, heading: number, groundY: number): void {
+    let show = !RIDER_PERF.hideFace
+    const cam = this.scene.activeCamera
+    if (!show && !this.firstPerson) {
+      if (!cam) show = true
+      else {
+        const p = cam.globalPosition
+        const dx = p.x - at.x, dy = p.y - groundY - RIDER_PERF.faceY, dz = p.z - at.z
+        const len = Math.hypot(dx, dy, dz) || 1
+        show = (dx * Math.sin(heading) + dz * Math.cos(heading)) / len > RIDER_PERF.faceShowDot
+      }
+    }
+    if (show === this.faceShown) return
+    this.faceShown = show
+    for (const m of this.faceMeshes) m.setEnabled(show)
+    if (this.avatar) this.avatar.blinking = show || RIDER_PERF.blinkUnseen
+  }
+
   private applyHead(): void {
     const head = this.avatar?.nodes.get('head')
     if (head) head.scaling.setAll(this.firstPerson ? 1e-3 : 1)
@@ -475,7 +535,11 @@ export class Rider {
     if (this.meshes().length !== this.claimed) {
       this.claimed = this.meshes().length
       this.claimRenderingGroup()
+      const parts = new Set(RIDER_PERF.faceParts)
+      this.faceMeshes = avatar.getMeshes().filter((m) => parts.has(m.name.split('.')[1]))
+      this.faceShown = null
     }
+    this.applyFace(at, heading, groundY)
     this.drawLast()
 
     if (this.standing) {
@@ -499,6 +563,60 @@ export class Rider {
     // the gait. Calling the animator alone left the rider posed and perfectly still.
     avatar.update(dt)
     this.applyViewmodel()
+  }
+}
+
+/**
+ * The kit's bike as one mesh per part that moves on its own (2026-12-08 docs/PERF-PLAN.md phase 5): meshes are grouped
+ * by the node they hang from — the bike's root (frame, saddle, seatpost, ring, chain), `steer` (fork, stem, bar, grips),
+ * each wheel node (tyre, rim, hub, spokes), `crank` (axle, cranks); a pedal is alone on its counter-rotating node — and each
+ * group becomes one mesh under the same node, with one submesh per material (sorted, so `MergeMeshes` coalesces them).
+ * 32 meshes and 32 draws a pass become 7 meshes and 16 draws (7 and 7 with `bikeOneMaterial`). Call it before the
+ * bike's root is parented, while it is at the origin and nothing has turned yet.
+ */
+function mergeBike(bike: Bike): void {
+  const root = bike.root
+  const groups = new Map<TransformNode, Mesh[]>()
+  for (const m of bike.getMeshes()) {
+    const p = m.parent
+    if (!(p instanceof TransformNode) || m.getChildren().length || !m.material) continue
+    let g = groups.get(p)
+    if (!g) groups.set(p, (g = []))
+    g.push(m)
+  }
+  let one: StandardMaterial | null = null
+  if (RIDER_PERF.bikeOneMaterial) {
+    one = new StandardMaterial(`${root.name}.merged`, root.getScene())
+    one.specularColor.setAll(RIDER_PERF.bikeSpecular)
+    one.specularPower = RIDER_PERF.bikeSpecularPower
+  }
+  for (const [node, meshes] of groups) {
+    if (meshes.length < 2) continue
+    refreshDown(node)
+    for (const m of meshes) m.computeWorldMatrix(true)
+    let multi = false
+    if (one) {
+      for (const m of meshes) {
+        const c = (m.material as StandardMaterial).diffuseColor
+        const n = m.getTotalVertices()
+        const col = new Float32Array(n * 4)
+        for (let i = 0; i < n; i++) col.set([c.r, c.g, c.b, 1], i * 4)
+        m.setVerticesData(VertexBuffer.ColorKind, col, false)
+      }
+    } else {
+      meshes.sort((a, b) => a.material!.uniqueId - b.material!.uniqueId)
+      multi = new Set(meshes.map((m) => m.material)).size > 1
+    }
+    const mat = meshes[0].material
+    const merged = Mesh.MergeMeshes(meshes, true, true, undefined, false, multi)
+    if (!merged) { console.warn(`rider: bike merge refused for ${node.name}`); continue }
+    // MergeMeshes bakes each part's world matrix (the bike's own frame here): back into the node's, under the node
+    merged.bakeTransformIntoVertices(Matrix.Invert(node.getWorldMatrix()))
+    merged.parent = node
+    merged.refreshBoundingInfo()
+    merged.name = `${root.name}.merged.${node === root ? 'frame' : node.name.replace(`${root.name}.`, '')}`
+    if (one) merged.material = one
+    else if (!multi) merged.material = mat
   }
 }
 
