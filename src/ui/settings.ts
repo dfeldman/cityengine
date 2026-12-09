@@ -135,7 +135,7 @@ export const SETTING_DEFS: SettingDef[] = [
     label: { trees: 'Trees and plants', people: 'People on the pavements', cars: 'Traffic', details: 'Signs and street furniture' }[key],
     choices: [{ value: 'auto', label: 'Auto' }, { value: 'on', label: 'On' }, { value: 'off', label: 'Off' }] })),
   def({ key: 'quality', group: 'Graphics', label: 'Quality', applies: 'ride',
-    choices: [{ value: 'auto', label: 'Auto' }, { value: 'ultra', label: 'Low' }, { value: 'phone', label: 'Medium' }, { value: 'desktop', label: 'High' }] }),
+    choices: [{ value: 'auto', label: 'Auto' }, { value: 'ultra', label: 'Low' }, { value: 'phone', label: 'Medium' }, { value: 'desktop', label: 'High (effects on)' }] }),
   def({ key: 'time', group: 'Graphics', label: 'Time of day', applies: 'ride',
     choices: [{ value: 'auto', label: 'Auto' }, { value: 'dawn', label: 'Dawn' }, { value: 'day', label: 'Day' }, { value: 'dusk', label: 'Dusk' }, { value: 'night', label: 'Night' }] }),
   def({ key: 'weather', group: 'Graphics', label: 'Weather', applies: 'ride',

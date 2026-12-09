@@ -11,11 +11,11 @@
 export type Tier = 'desktop' | 'phone' | 'ultra'
 /**
  * The pixel-ratio cap (perf audit, 2026-11-30): a MacBook's Retina 2x drew 2880x1800 with MSAA and the post chain at ~71 ms of
- * GPU a frame on an M4, ~22 ms at 1x. Owner, 2026-11-30: 1x by default — Auto included — and HIGH_DPR only when High is chosen
- * by hand (settings Quality, or ?tier=desktop). `?dpr=2` (or any number) overrides both, for photographs and comparisons.
+ * GPU a frame on an M4, ~22 ms at 1x. Owner, 2026-11-30: 1x by default — Auto included. HIGH_DPR (1.5) is no longer used by High:
+ * 2026-12-08 it ran at 9 fps, so High is now the "effects on" preset at 1x (game.ts). `?dpr=2` (or any number) overrides both, for photographs and comparisons.
  */
 export const DESKTOP_MAX_DPR = 1
-export const HIGH_DPR = 1.5
+export const HIGH_DPR = 1
 
 export interface TierSettings {
   /** render/city.ts VIEW and MID: the built ring (full tiles out to VIEW + 2) and the massing ring, in tiles */
@@ -109,7 +109,13 @@ export const HEAP_PER_TILE_MB = 0.65
 export const GPU_PER_TILE_MB = 0.47
 
 export const TIERS: Record<Tier, TierSettings> = {
-  desktop: { view: 3, mid: 6, maxDpr: DESKTOP_MAX_DPR, ao: true, textScale: 1, textureCaps: [], textureMax: 0, bodies: 10, keepGeometry: true, recoverContext: true, memoryBudget: null, heapBudget: null, minMid: 6, without: [], groundStride: 1, buildMs: 7, heapBase: 386, expressions: true },
+  /*
+   * 2026-12-08 headful audit (docs/PERF-PLAN.md phase 1; owner: an M4 Air is the fastest machine anyone plays on, so no tier
+   * for hardware that does not exist): Auto went 13.8 -> 24.5 fps with rings 1,5 and no AO/shadows/bloom (`ao: false` gates all
+   * three, game.ts). They come back with Settings -> Graphics (each on) or the High quality choice. minMid 5 = mid, so the
+   * governor (which desktop does not run anyway) has no ring to shed. Was view 3, mid 6, ao true, minMid 6.
+   */
+  desktop: { view: 1, mid: 5, maxDpr: DESKTOP_MAX_DPR, ao: false, textScale: 1, textureCaps: [], textureMax: 0, bodies: 10, keepGeometry: true, recoverContext: true, memoryBudget: null, heapBudget: null, minMid: 5, without: [], groundStride: 1, buildMs: 7, heapBase: 386, expressions: true },
   /*
    * ULTRA (owner, 2026-10-01: "iOS Safari only supports up to 384 MB"): every iPhone and iPad. The city is the
    * streets, the buildings of the rider's own tile in full, simple massing two tiles out, the landmarks' skyline,

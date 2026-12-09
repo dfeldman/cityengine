@@ -303,7 +303,10 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   // `?keepgeo=0|1` overrides the tier, to measure what the CPU copies of the models' vertices cost
   { const k = new URLSearchParams(location.search).get('keepgeo'); setKeepGeometry(k === null ? tier.keepGeometry : k === '1') }
   // the costly finishing passes (render/post.ts) go where the AO goes; Menu → Settings → Graphics overrides below
-  if (!tier.ao) for (const n of ['ao', 'shadows', 'bloom']) off.add(n)
+  // 2026-12-08: High (quality 'desktop' chosen by hand) is the "effects on" preset: it keeps AO/shadows/bloom although the
+  // desktop tier now has them off for Auto; the per-feature settings below still win (Off stays off)
+  const effectsPreset = (new URLSearchParams(location.search).get('tier') ?? settings().quality) === 'desktop'
+  if (!tier.ao && !effectsPreset) for (const n of ['ao', 'shadows', 'bloom']) off.add(n)
   // `?with=grade,plants` puts back what the tier leaves out, to measure it on a device without a code change
   const back = new Set((new URLSearchParams(location.search).get('with') ?? '').split(',').filter(Boolean))
   for (const w of tier.without) if (!back.has(w)) off.add(w)
@@ -489,7 +492,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   const dprAsked = Number(new URLSearchParams(location.search).get('dpr')) || 0
   // (`?hcache=0`: the ground height cache off, city/terrain.ts — to compare against)
   { const hb = new URLSearchParams(location.search).get('hcache'); if (hb !== null) Terrain.cacheBits = Math.max(0, Math.min(22, Number(hb) || 0)) }
-  // (High chosen by hand, not by Auto, draws at HIGH_DPR: src/tier.ts)
+  // (High chosen by hand draws at HIGH_DPR, now 1 like Auto: src/tier.ts)
   const highChosen = (new URLSearchParams(location.search).get('tier') ?? settings().quality) === 'desktop'
   const maxDpr = dprAsked > 0 ? dprAsked : highChosen ? HIGH_DPR : tier.maxDpr
   const engine = new Engine(canvas, true, { antialias: true, limitDeviceRatio: maxDpr === Infinity ? undefined : maxDpr,
