@@ -30,7 +30,22 @@ const BUDGET_MS = 4         // layout work per frame
 const CLEAR = 0.9           // metres kept clear of a drive's or path's edge
 const EDGE = 1.5            // metres kept in from the outline (its wall)
 const SETTLE_MS = 60_000    // re-read the ground under the stones this long after building (fine terrain streams in)
+/** circles [lat, lon, radius m] kept free of generated plots: a lawn the cemetery keeps clear that OSM maps only as grass —
+ *  Montparnasse's rond-point island under the Génie du sommeil éternel (way/1197824757, r 11.5–12 m), 2026-12-09 */
+const KEEP_OFF: [number, number, number][] = [[48.8382112, 2.3261303, 12.5]]
 const PLATE = 0.13          // the gravel plate's height over the ground under its centre (the drawn grass stands a little proud)
+/*
+ * ROW ALLEYS (owner, 2026-12-05: "only some of Père-Lachaise is coded as a cemetery, a lot of it renders as an ordinary
+ * park"). OSM maps Père-Lachaise's alleys between tomb rows as hundreds of unnamed footways (488 inside its outline),
+ * three to ten metres apart. Cleared like a drive (its half-width, pavement and CLEAR either side) each ate four or five
+ * metres, so the rows square to the outline found no room between them and whole divisions came out as bare lawn. An
+ * alley (`row` in CemeteriesWorld.ways) is now kept only ROW_HALF clear, and the plots are laid ALONG it first, both
+ * sides, facing it, as the tombs really stand; the rows square to the outline fill what is left.
+ */
+const ROW_HALF = 0.45       // metres kept clear either side of an alley's line
+const ROW_FACE = 0.15       // between the alley's edge and the face of a plot fronting it
+const ROW_END = 0.6         // metres left free at each end of an alley segment (a junction)
+const OCC = 0.5             // the occupancy grid's cell, metres: plots from the alleys and the rows never overlap
 
 type RGB = [number, number, number]
 type Proto = 'chapel' | 'slab' | 'stele' | 'cross' | 'obelisk' | 'tablet' | 'statue' | 'railing' | 'latin'
@@ -69,6 +84,8 @@ interface Style {
   patch: number
   /** a gravel plate under each plot (Paris: the ground between graves is gravel and dust, not lawn), or none */
   ground?: RGB
+  /** the unnamed footways inside are alleys between tomb rows, fronted by plots (ROW ALLEYS); off for the headstone styles */
+  alleys?: boolean
   moods: [Mood, number][]
 }
 
@@ -78,7 +95,7 @@ const PARIS_LIME: [RGB, number][] = [[C.limestone, 3], [C.oldLime, 4], [C.soot, 
 export const STYLES: Record<string, Style> = {
   // Père-Lachaise, Montmartre, Passy: chapels and statues, mossy limestone, packed shoulder to shoulder
   'paris-old': {
-    across: 2.7, gap: [0.1, 0.4], pathEvery: 4, path: 1.2, along: 0, jitter: 0.12, turn: 0.04, empty: 0.03, patch: 13, ground: C.gravel,
+    across: 2.7, gap: [0.1, 0.4], pathEvery: 4, path: 1.2, along: 0, jitter: 0.12, turn: 0.04, empty: 0.03, patch: 13, ground: C.gravel, alleys: true,
     moods: [
       [{ w: { chapel: 6, family: 1, statue: 1 }, stone: PARIS_LIME }, 3],
       [{ w: { family: 3, cross: 2, overgrown: 2, obelisk: 1, statue: 1 }, stone: [...PARIS_LIME, ...PARIS_GRANITE] }, 3],
@@ -88,7 +105,7 @@ export const STYLES: Record<string, Style> = {
   },
   // Montparnasse and the other intra-muros ones: granite family slabs, chapels in runs, gridded
   'paris-classic': {
-    across: 2.8, gap: [0.2, 0.5], pathEvery: 3, path: 1.4, along: 0, jitter: 0.06, turn: 0.02, empty: 0.04, patch: 15, ground: C.gravel,
+    across: 2.8, gap: [0.2, 0.5], pathEvery: 3, path: 1.4, along: 0, jitter: 0.06, turn: 0.02, empty: 0.04, patch: 15, ground: C.gravel, alleys: true,
     moods: [
       [{ w: { family: 6, ledger: 2, cross: 1 }, stone: PARIS_GRANITE }, 4],
       [{ w: { chapel: 5, family: 2 }, stone: [[C.limestone, 3], [C.oldLime, 2], [C.greyGranite, 1]] }, 2],
@@ -97,7 +114,7 @@ export const STYLES: Record<string, Style> = {
   },
   // the communes' and the cimetières parisiens extra-muros: polished granite slabs on gravel, a chapel now and then
   'paris-suburban': {
-    across: 2.9, gap: [0.3, 0.6], pathEvery: 3, path: 1.6, along: 0, jitter: 0.04, turn: 0.015, empty: 0.06, patch: 18, ground: C.gravel,
+    across: 2.9, gap: [0.3, 0.6], pathEvery: 3, path: 1.6, along: 0, jitter: 0.04, turn: 0.015, empty: 0.06, patch: 18, ground: C.gravel, alleys: true,
     moods: [
       [{ w: { family: 8, ledger: 3, cross: 1, chapel: 0.25 }, stone: PARIS_GRANITE }, 5],
       [{ w: { family: 4, cross: 2, chapel: 0.6, obelisk: 0.3 }, stone: [[C.oldLime, 2], [C.greyGranite, 2], [C.black, 1]] }, 1.5],
@@ -315,7 +332,8 @@ export interface CemeterySpec { name: string; osm: string; style: string; ring: 
 export interface CemeteriesWorld {
   toLocal: (lat: number, lon: number) => { x: number; z: number }
   ground: (x: number, z: number) => number
-  ways: () => { points: { x: number; z: number }[]; half: number }[]
+  /** `row`: an alley between tomb rows (an unnamed footway), kept only ROW_HALF clear and fronted by plots */
+  ways: () => { points: { x: number; z: number }[]; half: number; row?: boolean }[]
   paved: () => { x: number; z: number }[][]
   version: () => number
 }
@@ -343,6 +361,7 @@ interface Placed { p: number; x: number; z: number; h: number; sx: number; sy: n
 class One {
   readonly ring: Pt[]
   readonly holes: Pt[][]
+  readonly keepOff: { x: number; z: number; r: number }[]
   readonly box: { x0: number; x1: number; z0: number; z1: number }
   private job: Generator<void, Placed[], void> | null = null
   placed: Placed[] = []
@@ -352,10 +371,13 @@ class One {
   settleUntil = 0
   lastGround = 0
   private groundSum = NaN
+  /** (debug, window.__cemeteries) the clearance segments [ax, az, bx, bz, half] the last layout kept plots off */
+  segs: number[][] = []
 
   constructor(readonly spec: CemeterySpec, private readonly world: CemeteriesWorld, private readonly scene: Scene) {
     this.ring = spec.ring.map(([la, lo]) => world.toLocal(la, lo))
     this.holes = (spec.holes ?? []).map((h) => h.map(([la, lo]) => world.toLocal(la, lo)))
+    this.keepOff = KEEP_OFF.map(([la, lo, r]) => ({ ...world.toLocal(la, lo), r }))
     let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity
     for (const p of this.ring) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); z0 = Math.min(z0, p.z); z1 = Math.max(z1, p.z) }
     this.box = { x0, x1, z0, z1 }
@@ -397,8 +419,9 @@ class One {
         const a = w.points[i - 1], b = w.points[i]
         if (Math.max(a.x, b.x) < x0 - 20 || Math.min(a.x, b.x) > x1 + 20 || Math.max(a.z, b.z) < z0 - 20 || Math.min(a.z, b.z) > z1 + 20) continue
         const k = segs.length
-        segs.push([a.x, a.z, b.x, b.z, w.half + CLEAR])
-        const pad = w.half + CLEAR
+        const row = !!(w.row && st.alleys)
+        const pad = row ? ROW_HALF : w.half + CLEAR
+        segs.push([a.x, a.z, b.x, b.z, pad, row ? 1 : 0])
         for (let gi = Math.floor((Math.min(a.x, b.x) - pad) / G); gi <= Math.floor((Math.max(a.x, b.x) + pad) / G); gi++) {
           for (let gj = Math.floor((Math.min(a.z, b.z) - pad) / G); gj <= Math.floor((Math.max(a.z, b.z) + pad) / G); gj++) {
             const kk = key(gi, gj)
@@ -408,10 +431,12 @@ class One {
         }
       }
     }
+    this.segs = segs
     const paved = this.world.paved().filter((r) => r.some((p) => p.x > x0 - 20 && p.x < x1 + 20 && p.z > z0 - 20 && p.z < z1 + 20))
     const clear = (x: number, z: number, rad: number): boolean => {
       if (!inside(this.ring, x, z)) return false
       for (const h of this.holes) if (inside(h, x, z)) return false
+      for (const k of this.keepOff) if (Math.hypot(x - k.x, z - k.z) < k.r + rad) return false
       const l = grid.get(key(Math.floor(x / G), Math.floor(z / G)))
       if (l) {
         for (const k of l) {
@@ -424,7 +449,72 @@ class One {
       for (const r of paved) if (inside(r, x, z)) return false
       return true
     }
-    // rows square to the outline's longest side
+    // the occupancy grid: a plot's footprint (w along, d across, about its centre, along (lx, lz)) must find it free
+    const occ = new Set<number>()
+    const okey = (i: number, j: number): number => i * 1000003 + j
+    const foot = (x: number, z: number, lx: number, lz: number, w: number, d: number, mark: boolean): boolean => {
+      const fx = -lz, fz = lx
+      for (let a = -w / 2 + OCC / 2; a < w / 2; a += OCC) {
+        for (let b = -d / 2 + OCC / 2; b < d / 2; b += OCC) {
+          const k = okey(Math.floor((x + lx * a + fx * b) / OCC), Math.floor((z + lz * a + fz * b) / OCC))
+          if (mark) occ.add(k); else if (occ.has(k)) return false
+        }
+      }
+      return true
+    }
+    const seed = Number(this.spec.osm.replace(/\D/g, '')) || 7
+    const out: Placed[] = []
+    const moodOf = new Map<number, Mood>()
+    const moodAt = (u: number, v: number): Mood => {
+      const pi = Math.floor(u / st.patch), pj = Math.floor(v / st.patch)
+      let mood = moodOf.get(pi * 7919 + pj)
+      if (!mood) { mood = pick(rng(Math.floor(hash(pi, pj, seed) * 1e9)), st.moods); moodOf.set(pi * 7919 + pj, mood) }
+      return mood
+    }
+    /** one plot at (x, z) facing (fx, fz), if its corners are clear and its footprint free; its parts and plate pushed */
+    const lay = (x: number, z: number, fx: number, fz: number, pl: { w: number; parts: Part[] }, plateW: number, plateD: number, plateOff: number): boolean => {
+      const lx = fz, lz = -fx   // its +x along the row (right-handed with the face)
+      const hu = pl.w / 2 * 0.6, hv = (st.across - 0.4) / 2 * 0.7
+      let ok = clear(x, z, 0)
+      for (const [a, b] of [[hu, hv], [-hu, hv], [hu, -hv], [-hu, -hv]]) if (ok) ok = clear(x + lx * a + fx * b, z + lz * a + fz * b, 0)
+      if (!ok || !foot(x, z, lx, lz, pl.w, st.across - 0.3, false)) return false
+      foot(x, z, lx, lz, pl.w, st.across - 0.3, true)
+      const h = Math.atan2(fx, fz)
+      if (st.ground) out.push({ p: PROTOS.indexOf('slab'), x: x + fx * plateOff, z: z + fz * plateOff, h, sx: plateW, sy: PLATE, sz: plateD, c: st.ground })
+      for (const p of pl.parts) out.push({ p: PROTOS.indexOf(p.p), x: x + lx * p.x + fx * p.z, z: z + lz * p.x + fz * p.z, h, sx: p.sx, sy: p.sy, sz: p.sz, c: p.c })
+      return true
+    }
+    // the alleys first: plots along both sides of each, facing it
+    const off = ROW_HALF + ROW_FACE + st.across / 2
+    let alleys = 0
+    for (let k = 0; k < segs.length; k++) {
+      const [ax, az, bx, bz, , row] = segs[k]
+      if (!row) continue
+      if (++alleys % 16 === 0) yield
+      const L = Math.hypot(bx - ax, bz - az)
+      if (L < 2 * ROW_END + 1) continue
+      const tx = (bx - ax) / L, tz = (bz - az) / L
+      for (const side of [1, -1]) {
+        const r = rng(seed * 131 + k * 2 + (side > 0 ? 0 : 1))
+        // the normal on this side, and the face looking back at the alley
+        const nx = -tz * side, nz = tx * side
+        let t = ROW_END + r() * 0.5
+        while (t < L - ROW_END) {
+          const mood = moodAt(ax + tx * t, az + tz * t)
+          const kind = pick(r, Object.entries(mood.w) as [PlotKind, number][])
+          const pl = plot(kind, st.across, r, () => pick(r, mood.stone))
+          const w = st.along || pl.w
+          if (t + w > L - ROW_END + 0.3) break
+          const tc = t + w / 2
+          t += w + (st.along ? 0 : range(r, st.gap[0], st.gap[1]))
+          if (r() < st.empty) continue
+          const x = ax + tx * tc + nx * off, z = az + tz * tc + nz * off
+          // the plate runs out under the alley to its middle, so the alley is gravel and not lawn
+          lay(x, z, -nx, -nz, pl, w + st.gap[1] + 0.1, st.across + 2 * (ROW_HALF + ROW_FACE), (ROW_HALF + ROW_FACE) / 2)
+        }
+      }
+    }
+    // then rows square to the outline's longest side, in what the alleys left
     let best = 0, ux = 1, uz = 0
     for (let i = 0; i < this.ring.length; i++) {
       const a = this.ring[i], b = this.ring[(i + 1) % this.ring.length]
@@ -437,9 +527,6 @@ class One {
       const u = (p.x - cx) * ux + (p.z - cz) * uz, v = (p.x - cx) * vx + (p.z - cz) * vz
       u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v)
     }
-    const seed = Number(this.spec.osm.replace(/\D/g, '')) || 7
-    const out: Placed[] = []
-    const moodOf = new Map<number, Mood>()
     let row = 0
     for (let v = v0 + EDGE + st.across / 2; v < v1 - EDGE; row++) {
       // a pair of rows back to back between paths: the first faces -v, the second +v
@@ -447,9 +534,7 @@ class One {
       const r = rng(seed * 31 + row)
       let u = u0 + EDGE + r() * 0.8
       while (u < u1 - EDGE) {
-        const pi = Math.floor(u / st.patch), pj = Math.floor(v / st.patch)
-        let mood = moodOf.get(pi * 7919 + pj)
-        if (!mood) { mood = pick(rng(Math.floor(hash(pi, pj, seed) * 1e9)), st.moods); moodOf.set(pi * 7919 + pj, mood) }
+        const mood = moodAt(cx + ux * u + vx * v, cz + uz * u + vz * v)
         const kind = pick(r, Object.entries(mood.w) as [PlotKind, number][])
         const pl = plot(kind, st.across, r, () => pick(r, mood.stone))
         const w = st.along || pl.w
@@ -458,23 +543,10 @@ class One {
         if (r() < st.empty) continue
         const vc = v + (r() - 0.5) * st.jitter
         const x = cx + ux * uc + vx * vc, z = cz + uz * uc + vz * vc
-        // the plot's footprint corners must all be clear (the head and foot too, so a chapel never straddles a path)
-        const hu = pl.w / 2 * 0.6, hv = (st.across - 0.4) / 2 * 0.7
-        let ok = clear(x, z, 0)
-        for (const [a, b] of [[hu, hv], [-hu, hv], [hu, -hv], [-hu, -hv]]) if (ok) ok = clear(x + ux * a + vx * b, z + uz * a + vz * b, 0)
-        if (!ok) continue
-        const turn = (r() - 0.5) * 2 * st.turn
-        // the plot's frame: +z (its face) toward the path at face·v
-        const fx = vx * face, fz = vz * face
-        const h = Math.atan2(fx, fz) + turn
-        const lx = ux * face, lz = uz * face   // its +x along the row (kept right-handed with the face)
-        if (st.ground) {
-          const gp = PROTOS.indexOf('slab'), gw = w + st.gap[1] + 0.1
-          out.push({ p: gp, x, z, h, sx: gw, sy: PLATE, sz: st.across + 0.15 + 2 * st.path, c: st.ground })
-        }
-        for (const p of pl.parts) {
-          out.push({ p: PROTOS.indexOf(p.p), x: x + lx * p.x + fx * p.z, z: z + lz * p.x + fz * p.z, h, sx: p.sx, sy: p.sy, sz: p.sz, c: p.c })
-        }
+        // the plot's footprint corners must all be clear (the head and foot too, so a chapel never straddles a path), its
+        // footprint free of the alleys' plots; its frame: +z (its face) toward the path at face·v
+        const h = Math.atan2(vx * face, vz * face) + (r() - 0.5) * 2 * st.turn
+        lay(x, z, Math.sin(h), Math.cos(h), pl, w + st.gap[1] + 0.1, st.across + 0.15 + 2 * st.path, 0)
         if (out.length % 256 === 0) yield
       }
       v += st.across + (st.pathEvery && row % st.pathEvery === st.pathEvery - 1 ? st.path : 0.15)
@@ -542,6 +614,9 @@ export class Cemeteries {
   constructor(scene: Scene, specs: CemeterySpec[], private readonly world: CemeteriesWorld) {
     this.all = specs.filter((s) => s.ring.length >= 4).map((s) => new One(s, world, scene))
   }
+
+  /** (debug) every cemetery's name, plot parts and clearance segments */
+  get debug(): { name: string; placed: number; segs: number[][] }[] { return this.all.map((c) => ({ name: c.spec.name, placed: c.placed.length, segs: c.segs })) }
 
   get count(): number { return this.all.reduce((n, c) => n + c.placed.length, 0) }
 

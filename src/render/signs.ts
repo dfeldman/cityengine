@@ -31,7 +31,9 @@ import { inventShopNames } from '../city/shopnames.ts'
 import { facesStreet, streetIndex, type StreetIndex } from '../city/frontage.ts'
 import { planFacade, type FacadePlan } from '../city/facade.ts'
 import type { Region } from '../city/region.ts'
-import { onSurface } from './city.ts'
+import { DRAWN_WALLS, onSurface } from './city.ts'
+import type { DrawnWall, WallObstacle } from './buildings.ts'
+import { bladeSlot, boardObstacle, boardSlot, nearestWall, wallFrame, type BoardSlot } from './sign-slots.ts'
 import { Carriageways } from '../city/carriageways.ts'
 import type { TileLayer } from './city.ts'
 import { TILE, tileKey, type Near } from '../city/tiles.ts'
@@ -400,6 +402,9 @@ export class Signs implements TileLayer {
   named = 0
   blank = 0
   projecting = 0
+  /** boards given up for want of a clear patch of fascia (sign-slots.ts), and shops on a building with no drawn walls */
+  noRoom = 0
+  unrecorded = 0
   /** where the first hanging sign is and which way it faces, for tools that photograph one */
   readonly probe: { x?: number; y?: number; z?: number; ax?: number; az?: number } = {}
 
@@ -418,7 +423,7 @@ export class Signs implements TileLayer {
   private readonly corners: TextAtlas | null
   private readonly words: TextAtlas
   private readonly plates: TextAtlas
-  private readonly counts = new Map<string, { count: number; plaques: number; named: number; blank: number; projecting: number }>()
+  private readonly counts = new Map<string, { count: number; plaques: number; named: number; blank: number; projecting: number; noRoom: number; unrecorded: number }>()
   /** where the wayfinding panels point (game.ts: Paris's Métro stations), local metres; empty, none are put up */
   destinations: { name: string; x: number; z: number }[] = []
   private way: TextAtlas | null = null
@@ -435,6 +440,7 @@ export class Signs implements TileLayer {
               noSign: Set<number> = new Set(), inPark: (x: number, z: number) => boolean = () => false,
               districtOf: (x: number, z: number) => 'zh' | null = () => null) {
     this.districtOf = districtOf
+    Object.assign(window as object, { __signsUnrecorded: UNRECORDED, __bladeDrops: BLADE_DROPS, __noRoom: NO_ROOM, __signSpots: SIGN_SPOTS, __drawnWalls: DRAWN_WALLS })
     this.inPark = inPark
     this.scene = scene
     this.reg = reg
@@ -463,7 +469,7 @@ export class Signs implements TileLayer {
     const reg = this.reg
     const terrain = this.terrain
     const meshes: Mesh[] = []
-    const c = { count: 0, plaques: 0, named: 0, blank: 0, projecting: 0 }
+    const c = { count: 0, plaques: 0, named: 0, blank: 0, projecting: 0, noRoom: 0, unrecorded: 0 }
     const index = buildingIndex(near.around.buildings)
     const js = (this.junctionsIn.get(k) ?? []).filter((j) => !this.inPark(j.at.x, j.at.z))
     if (this.corners && js.length > 0) {
@@ -516,12 +522,8 @@ export class Signs implements TileLayer {
       }
       return pl
     }
-    const fascia = (id: number): number => {
-      const g = planOf(id)?.storeys.find((st) => st.index === 0)
-      // (over the whole of the painted fascia, from 6 to 20% down the ground storey: at 0.85 under the top the board left the painted one's upper edge showing)
-      return g ? Math.max(2.8, g.y1 - 0.62) : 3.4
-    }
     const signed = new Set<number>()
+    const waitFor = new Set<number>()
     const hung: Hung[] = []
     const french = reg.roadPaint === 'paris'
     /*
@@ -529,31 +531,41 @@ export class Signs implements TileLayer {
      * has their nodes a metre apart). The later one moves along the wall until it clears the first, and goes without where the wall
      * has no room.
      */
-    const boards: Spot[] = []
-    const clearOf = (s: Spot): Spot | null => {
-      const hit = boards.find((o) => o.nx * s.nx + o.nz * s.nz > 0.9 && Math.abs((o.x - s.x) * s.nx + (o.z - s.z) * s.nz) < 1
-        && Math.abs((o.x - s.x) * -s.nz + (o.z - s.z) * s.nx) < (o.width + s.width) / 2 + SIGN_GAP)
-      if (!hit) return s
-      const along = (hit.x - s.x) * -s.nz + (hit.z - s.z) * s.nx
-      const need = (hit.width + s.width) / 2 + SIGN_GAP
-      for (const to of along >= 0 ? [along - need, along + need] : [along + need, along - need]) {
-        const moved = { ...s, x: s.x - s.nz * to, z: s.z + s.nx * to }
-        if (to >= -(s.back ?? 0) && to <= (s.ahead ?? 0) && !boards.some((o) => o !== hit && o.nx * s.nx + o.nz * s.nz > 0.9 && Math.hypot(o.x - moved.x, o.z - moved.z) < (o.width + s.width) / 2 + SIGN_GAP)) return moved
-      }
-      return null
+    /*
+     * …and on the wall as DRAWN (buildings.ts recordWalls → city.ts DRAWN_WALLS), clear of what it wears: sign-slots.ts. A
+     * building drawn by something else — a landmark, a suburban house — has no record and no board.
+     */
+    const onWall = new Map<DrawnWall, WallObstacle[]>()
+    const settle = (w: DrawnWall, t: number, width: number, building: number): { spot: Spot; slot: BoardSlot } | null => {
+      const extra = onWall.get(w) ?? []
+      const f = wallFrame(w)
+      // the pavement a metre out from the wall
+      const slot = boardSlot(w, t, width, extra, (u) => terrain.heightAt(w.ax + f.ux * u + f.nx, w.az + f.uz * u + f.nz))
+      if (!slot) { c.noRoom++; if (NO_ROOM.length < 500) NO_ROOM.push(Math.round(((w.groundTop ?? 0) - Math.max(w.base, terrain.heightAt(w.ax + f.ux * t + f.nx, w.az + f.uz * t + f.nz))) * 10) / 10); return null }
+      extra.push(boardObstacle(slot))
+      if (SIGN_SPOTS.length < 2000) { const f0 = wallFrame(w); SIGN_SPOTS.push({ x: w.ax + f0.ux * slot.t, z: w.az + f0.uz * slot.t, y: slot.y, clear: slot.y - 0.42 - terrain.heightAt(w.ax + f0.ux * slot.t + f0.nx, w.az + f0.uz * slot.t + f0.nz), nx: f0.nx, nz: f0.nz, kinds: [...new Set(w.obstacles.filter((o) => o.y1 > w.base + 1.5 && o.y0 < (w.groundTop ?? 0) + 3).map((o) => o.kind))] }) }
+      onWall.set(w, extra)
+      return { slot, spot: { x: w.ax + f.ux * slot.t, z: w.az + f.uz * slot.t, nx: f.nx, nz: f.nz, width: slot.width, building } }
     }
     chosen.forEach((poi) => {
-      const found = faceFor(poi, index)
-      const spot = found && clearOf(found)
-      if (!spot) return
-      boards.push(spot)
+      // the shop's own building, by its footprint as before; then that building's walls as drawn
+      const own = faceFor(poi, index)
+      if (!own) return
+      const ownWalls = DRAWN_WALLS.get(own.building)
+      const got0 = ownWalls && nearestWall(ownWalls, poi.x, poi.z)
+      if (!got0) { if (!ownWalls) { c.unrecorded++; if (UNRECORDED.length < 2000) UNRECORDED.push(own.building); waitFor.add(own.building) } return }
+      const near0 = { ...got0, id: own.building }
+      if (this.noSign.has(near0.id)) return
+      const at = settle(near0.w, near0.t, Math.min(3.2, near0.w.len * 0.8), near0.id)
+      if (!at) return
+      const { spot, slot } = at
       const look = french ? frenchSign(poi.name, poi.kind) : { key: poi.name, tint: BOARD[poi.kind], ink: 0 }
       const cell = this.shops.acquire(look.key, k)
       if (!cell) return
       signed.add(spot.building)
-      board(pages.on(cell.page), spot, look.tint, cell.u0, cell.v0, terrain.heightAt(spot.x, spot.z), fascia(spot.building), look.ink)
-      hung.push({ spot, name: poi.name, tint: look.tint, ink: look.ink, ground: terrain.heightAt(spot.x, spot.z),
-        fascia: fascia(spot.building), kind: poi.kind, real: true })
+      board(pages.on(cell.page), spot, look.tint, cell.u0, cell.v0, 0, slot.y, look.ink)
+      hung.push({ spot, wall: near0.w, slot, name: poi.name, tint: look.tint, ink: look.ink, ground: near0.w.base,
+        fascia: slot.y - near0.w.base, kind: poi.kind, real: true })
       placed++
     })
 
@@ -598,13 +610,18 @@ export class Signs implements TileLayer {
         list.push({ x: spot.x, z: spot.z })
         used.set(j, list)
         if (!mine) continue
+        // on the drawn wall nearest the frontage's middle, if that wall has shop windows to put a name over
+        const walls = DRAWN_WALLS.get(b.id)
+        const got = walls && nearestWall(walls.filter((w) => w.shops.length > 0), spot.x, spot.z, 3)
+        if (!got) { if (!walls) { c.unrecorded++; waitFor.add(b.id) } continue }
+        const at = settle(got.w, got.t, Math.min(3.2, got.w.len * 0.6), b.id)
+        if (!at) continue
         const look = french ? frenchSign(pickd.name, pickd.kind) : { key: pickd.name, tint: BOARD[pickd.kind], ink: 0 }
         const cell = this.shops.acquire(look.key, k)
         if (!cell) continue
-        board(pages.on(cell.page), spot, look.tint, cell.u0, cell.v0, terrain.heightAt(spot.x, spot.z),
-          fascia(b.id), look.ink)
-        hung.push({ spot, name: pickd.name, tint: look.tint, ink: look.ink, ground: terrain.heightAt(spot.x, spot.z),
-          fascia: fascia(b.id), kind: pickd.kind, real: false })
+        board(pages.on(cell.page), at.spot, look.tint, cell.u0, cell.v0, 0, at.slot.y, look.ink)
+        hung.push({ spot: at.spot, wall: got.w, slot: at.slot, name: pickd.name, tint: look.tint, ink: look.ink, ground: got.w.base,
+          fascia: at.slot.y - got.w.base, kind: pickd.kind, real: false })
         placed++
       }
     }
@@ -614,16 +631,26 @@ export class Signs implements TileLayer {
     meshes.push(...pr.meshes)
     c.projecting = pr.n
     this.counts.set(k, c)
-    this.count += c.count; this.plaques += c.plaques; this.named += c.named; this.blank += c.blank; this.projecting += c.projecting
+    if (waitFor.size) this.waiting.set(k, waitFor)
+    else this.waiting.delete(k)
+    this.count += c.count; this.plaques += c.plaques; this.named += c.named; this.blank += c.blank; this.projecting += c.projecting; this.noRoom += c.noRoom; this.unrecorded += c.unrecorded
     for (const m of meshes) m.alwaysSelectAsActiveMesh = false
     return meshes
   }
 
+  /** the buildings each tile's shops were in that had no drawn walls yet: when one is drawn, the tile's signs are built again */
+  private readonly waiting = new Map<string, Set<number>>()
+  stale(k: string): boolean {
+    const w = this.waiting.get(k)
+    return !!w && [...w].some((id) => DRAWN_WALLS.has(id))
+  }
+
   release(k: string): void {
+    this.waiting.delete(k)
     for (const a of [this.shops, this.corners, this.words, this.plates]) a?.release(k)
     const c = this.counts.get(k)
     if (!c) return
-    this.count -= c.count; this.plaques -= c.plaques; this.named -= c.named; this.blank -= c.blank; this.projecting -= c.projecting
+    this.count -= c.count; this.plaques -= c.plaques; this.named -= c.named; this.blank -= c.blank; this.projecting -= c.projecting; this.noRoom -= c.noRoom; this.unrecorded -= c.unrecorded
     this.counts.delete(k)
   }
 }
@@ -819,8 +846,20 @@ function plaques(scene: Scene, atlas: TextAtlas, owner: string, junctions: Signe
   return { meshes: out.meshes(scene, atlas, `plaques:${owner}`), placed }
 }
 
+/** debugging: the buildings shops were found in that had no drawn walls (window.__signsUnrecorded) */
+export const UNRECORDED: number[] = []
+/** debugging: blades given up for want of a clear place beside their board */
+export const BLADE_DROPS = { n: 0 }
+/** debugging: the ground storey's height over the pavement where a board found no room */
+export const NO_ROOM: number[] = []
+/** debugging: boards placed, with what their wall wears (window.__signSpots) */
+export const SIGN_SPOTS: { x: number; z: number; y: number; clear: number; nx: number; nz: number; kinds: string[] }[] = []
+
 interface Hung {
   spot: Spot
+  /** the drawn wall it is on and where (sign-slots.ts) */
+  wall: DrawnWall
+  slot: BoardSlot
   name: string
   tint: [number, number, number]
   /** the lettering ink code of the board (frenchSign's), 0 for the atlas's own */
@@ -892,10 +931,13 @@ function projectingSigns(scene: Scene, atlas: TextAtlas, owner: string, hung: Hu
                          probe: { x?: number; y?: number; z?: number; ax?: number; az?: number } = {},
                 onRoad: (x: number, z: number) => boolean = () => false): { meshes: Mesh[]; n: number } {
   const ranked = hung.map((h) => ({ h, r: bladeRank(h) })).filter((c) => c.r > 0).sort((a, b) => b.r - a.r)
-  const chosen: Hung[] = []
+  const chosen: (Hung & { at: NonNullable<ReturnType<typeof bladeSlot>> })[] = []
   for (const { h } of ranked) {
     if (chosen.some((c) => Math.hypot(c.spot.x - h.spot.x, c.spot.z - h.spot.z) < BLADE_GAP)) continue
-    chosen.push(h)
+    // beyond an end of the fascia board and above it, where the drawn wall has nothing in the way (sign-slots.ts)
+    const at = bladeSlot(h.wall, h.slot)
+    if (at) chosen.push({ ...h, at })
+    else BLADE_DROPS.n++
   }
   const special = (h: Hung): 'cross' | 'carotte' | null =>
     /^pharmacie\b/i.test(h.name) ? 'cross' : /\btabac\b/i.test(h.name) ? 'carotte' : null
@@ -919,11 +961,11 @@ function projectingSigns(scene: Scene, atlas: TextAtlas, owner: string, hung: Hu
     const s = h.spot
     const ax = -s.nz
     const az = s.nx
-    // just beyond the right-hand end of the fascia board, and above it
-    const along = s.width / 2 + 0.5
+    const at = h.at
+    const along = at.t - h.slot.t
     const bx = s.x + ax * along
     const bz = s.z + az * along
-    const y0 = h.ground + Math.max(3.3, h.fascia + 0.6)
+    const y0 = at.y0
     const p = (o: number, yy: number, a = 0): [number, number, number] =>
       [bx + s.nx * o + ax * a, yy, bz + s.nz * o + az * a]
     /** a panel in the wall's normal plane, from `o0` to `o1` out and `ya` to `yb` up, a face each way */
@@ -1360,8 +1402,6 @@ function pick(pois: PackedPoi[], capacity: number): PackedPoi[] {
 
 /** `back` and `ahead`: how far the board can slide along its wall from here, either way, and stay on it (direction (−nz, nx) is ahead) */
 interface Spot { x: number; z: number; nx: number; nz: number; width: number; building: number; back?: number; ahead?: number }
-/** the least bare wall between two signs on one wall */
-const SIGN_GAP = 0.3
 
 /**
  * A building's shopfront: its longest wall that faces a street across a pavement — close to a

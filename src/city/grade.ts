@@ -24,6 +24,9 @@ interface Seg {
   squareA?: boolean; squareB?: boolean
 }
 
+/** A carriageway covering a point sets its level over any nearer footway's (a footway lies on raw ground beside the street on a slope) */
+export const FOOT_YIELDS = true
+
 /** how far past a corridor a park's grass is still held under the street (m); a park triangle is up to 8 m */
 export const GRASS_MARGIN = 8
 /** how far under the street's level the grass is held inside its corridor (m) */
@@ -167,6 +170,9 @@ export class StreetGrade {
     let bestH = 0
     let bestCut = false
     let bd2 = Infinity
+    // a footway's own level (raw ground beside a carriageway, on a slope) is not the street's: a carriageway covering the
+    // point wins over any nearer footway (FOOT_YIELDS, Montmartre sidewalks 2–3 m below the road, 2026-12-06)
+    let roadH = 0, roadCut = false, roadD2 = Infinity
     for (const sg of list) {
       const dx = sg.bx - sg.ax
       const dz = sg.bz - sg.az
@@ -177,12 +183,18 @@ export class StreetGrade {
       const t = u < 0 ? 0 : u > 1 ? 1 : u
       const ex = x - sg.ax - dx * t, ez = z - sg.az - dz * t
       const d2 = ex * ex + ez * ez
-      if (d2 > sg.half * sg.half || d2 >= bd2) continue
+      if (d2 > sg.half * sg.half) continue
+      if (FOOT_YIELDS && sg.road > 0) {
+        if (d2 < roadD2) { roadD2 = d2; roadH = sg.ha + (sg.hb - sg.ha) * t; roadCut = sg.cut }
+        continue
+      }
+      if (d2 >= bd2) continue
       bd2 = d2
       bestH = sg.ha + (sg.hb - sg.ha) * t
       bestCut = sg.cut
     }
-    if (bd2 === Infinity) return null
+    if (roadD2 < Infinity) { bestH = roadH; bestCut = roadCut }
+    else if (bd2 === Infinity) return null
     this.hit.h = bestH; this.hit.cut = bestCut
     return this.hit
   }

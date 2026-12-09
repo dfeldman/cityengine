@@ -455,6 +455,13 @@ export const CITIES: CitySpec[] = [
     note: 'A test area (owner, 2026-12-04): stairs landward of the quay walls by the Pont Neuf, the Petit-Pont\'s stair, the Pont Saint-Louis.',
   },
   {
+    id: 'montmartre-mini', live: false, test: true, region: 'paris',
+    name: 'Montmartre test area (steep streets, sidewalks and stairs)',
+    centre: { lat: 48.8880, lon: 2.3430 }, radius: 380, wide: false, ground: 'grass', datum: 32.94,
+    styles: [{ id: 'haussmann', weight: 1 }],
+    note: 'A test area for the steep Montmartre hill: sidewalks below the road (48.889166, 2.342796), the stair and retaining wall at 48.888302, 2.343450, the steep stair at 48.887509, 2.344337.',
+  },
+  {
     id: 'tuileries-mini', live: false, test: true, region: 'paris',
     name: 'Tuileries test area (bike tunnel)',
     centre: { lat: 48.8613, lon: 2.3290 }, radius: 550, wide: false, ground: 'grass',

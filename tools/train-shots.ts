@@ -10,7 +10,7 @@ const city = arg('city', 'paris-centre')
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=metal', '--ignore-gpu-blocklist'] })
 const page = await browser.newPage({ viewport: VIEWPORT })
 page.on('pageerror', (e) => console.log('page error:', e.message.slice(0, 200)))
-await page.goto(`http://localhost:5200/?city=${city}&freeze=1${arg('time') ? `&time=${arg('time')}` : ''}`)
+await page.goto(`http://localhost:5200/dash.html?city=${city}&freeze=1${arg('time') ? `&time=${arg('time')}` : ''}`)
 await page.waitForFunction('window.gameReady === true && window.riderReady === true', null, { timeout: 180_000 })
 await page.addStyleTag({ content: 'body > *:not(canvas):not(#app), #minimap { visibility: hidden !important }' })
 // first to the métro viaduct (Line 6 by Dupleix), so its tiles and their rails come in

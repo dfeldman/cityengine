@@ -475,11 +475,41 @@
     "note": "Drawn wing by wing on OSM's outline and IGN's aerial (2026-10-30), in plan metres about this point: not fitted, and on its own datum, because the ground runs from -3 m in the Colonnade's moat to +2.4 in the Cour Carrée and an entry's base is otherwise the lowest of it. OSM's outline stays in the bake for the passages' vaults (TileData.claimedBuildings)."
   },
   {
+    "name": "Louvre moat: flagstones over the drainage grates",
+    "procedural": "louvreMoat",
+    "lat": 48.86084,
+    "lon": 2.33107,
+    "baseY": 1.4,
+    "stone": false,
+    "note": "The levelled moat (regions.json terrainTweaks, +1.4 m) paved with flagstones and drainage grates (owner, 2026-12-06: the cyclist must not fall in). Frame in louvre-moat.ts."
+  },
+  {
+    "name": "Louvre pyramid basins: seven low granite rims a few inches above the plaza, water inside (owner, 2026-12-07)",
+    "procedural": "louvrePyramidBasins",
+    "lat": 48.860963,
+    "lon": 2.335911,
+    "baseY": 0.95,
+    "stone": false,
+    "note": "The OSM fountain basins beside the pyramid, on beds levelled to the court (regions.json terrainTweaks, 0.95 m) with the baked water retyped to paving. Frame and kerb in louvre-basins.ts."
+  },
+  {
+    "name": "Cour Carrée fountain: the round basin, its broad low rim and the jets",
+    "procedural": "courCarreeFountain",
+    "lat": 48.860362,
+    "lon": 2.338532,
+    "baseY": 2.4,
+    "stone": false,
+    "note": "OSM's fountain ring (r ~9 m) given its rim and jets off Commons 'Louvre Cour Carree.jpg' (2026-12-07); the bed levelled to the court and the baked water retyped to paving (regions.json). Frame in cour-carree-fountain.ts."
+  },
+  {
     "name": "Pyramide inversée",
     "procedural": "louvreInverted",
     "lat": 48.8614474,
     "lon": 2.3341126,
-    "size": [23, 23],
+    "size": [
+      23,
+      23
+    ],
     "rotateDeg": 110,
     "baseY": 1.6,
     "stone": false,
@@ -496,6 +526,7 @@
     ],
     "lat": 48.861014,
     "lon": 2.335852,
+    "baseY": 0.95,
     "size": [
       36,
       36
@@ -651,12 +682,12 @@
     "lon": 2.3198951,
     "rotateDeg": 25.7,
     "size": [
-      5,
-      3
+      2.8,
+      3.9
     ],
     "stone": false,
     "madeBy": "claude-opus-5-5",
-    "note": "Coustou's horse and groom (copy) at the Champs-Élysées end, OSM way/553416270; a stand-in until its GLB."
+    "note": "Coustou's horse and groom (copy) at the Champs-Élysées end, OSM way/553416270: the pedestal (cadastre 3.8 × 2.7 m, its long side along the frame's z); the group is a GLB attached in paris-statues.json (msc-marly-nord)."
   },
   {
     "name": "Concorde: Chevaux de Marly, south",
@@ -665,12 +696,12 @@
     "lon": 2.3197107,
     "rotateDeg": 25.7,
     "size": [
-      5,
-      3
+      2.8,
+      3.9
     ],
     "stone": false,
     "madeBy": "claude-opus-5-5",
-    "note": "Coustou's horse and groom (copy), OSM way/553416271; a stand-in until its GLB."
+    "note": "Coustou's horse and groom (copy) at the Champs-Élysées end, OSM way/553416271: the pedestal (cadastre 3.8 × 2.7 m, its long side along the frame's z); the group is a GLB attached in paris-statues.json (msc-marly-sud)."
   },
   {
     "name": "Monument à la République",
@@ -686,6 +717,13 @@
       "way/62505817"
     ],
     "note": "Placeholder: OSM maps Danton's plinth as a 4 m building; the statue pool builds the pedestal."
+  },
+  {
+    "name": "Monument Mangin — OSM square",
+    "osm": [
+      "way/68893293"
+    ],
+    "note": "Placeholder: OSM maps the Mangin monument's 7 m paved square as building=yes, so the bake drew a small house; the statue pool builds the pedestal (pl-mangin, paris-statues.json)."
   },
   {
     "name": "Palais de Chaillot",
@@ -1135,7 +1173,10 @@
     "lat": 48.8377287,
     "lon": 2.3796483,
     "rotateDeg": 0,
-    "size": [42, 42],
+    "size": [
+      42,
+      42
+    ],
     "height": 5,
     "stone": false,
     "sign": false,
@@ -1424,6 +1465,9 @@
     "madeBy": "claude-sonnet-5-5"
   },
   {
+    "include": "paris/audit.json"
+  },
+  {
     "include": "paris/stations.json"
   },
   {
@@ -1515,6 +1559,9 @@
   },
   {
     "include": "paris/belleville.json"
+  },
+  {
+    "include": "paris/montmartre.json"
   },
   {
     "include": "paris/plaisance.json"

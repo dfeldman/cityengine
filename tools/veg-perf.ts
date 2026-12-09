@@ -33,7 +33,7 @@ page.on('pageerror', (e) => console.log('page error:', e.message.slice(0, 160)))
 
 const rows: Record<string, string | number>[] = []
 for (const q of queries) {
-  await page.goto(`http://localhost:${port}/?city=${city}&at=${at}&freeze=1&${q}`)
+  await page.goto(`http://localhost:${port}/dash.html?city=${city}&at=${at}&freeze=1&${q}`)
   await page.waitForFunction('window.gameReady === true', null, { timeout: 180_000 })
   await page.waitForFunction('window.treesReady === true', null, { timeout: 120_000 }).catch(() => {})
   await page.waitForTimeout(Number(arg('wait', '9000')))

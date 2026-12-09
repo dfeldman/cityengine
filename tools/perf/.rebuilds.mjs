@@ -4,7 +4,7 @@ const { chromium } = require('playwright')
 const off = process.argv[2] === 'off'
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=metal', '--ignore-gpu-blocklist'] })
 const p = await b.newPage({ viewport: { width: 960, height: 600 } })
-await p.goto(`http://localhost:5200/?city=paris-centre&at=48.8606,2.3376`)
+await p.goto(`http://localhost:5200/dash.html?city=paris-centre&at=48.8606,2.3376`)
 await p.waitForFunction('window.gameReady === true', null, { timeout: 240000 })
 if (off) await p.evaluate('window.__cityObj.holdTile = null')
 await p.evaluate(`{ const c = window.__cityObj, o = c.rebuild.bind(c); window.__rb = { job: 0, tile: 0, none: 0, q: 0 }

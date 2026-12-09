@@ -34,7 +34,7 @@ import './ktx2.ts'
 import type { Scene } from '@babylonjs/core/scene'
 import type { Vector3 } from '@babylonjs/core/Maths/math.vector'
 import { Plane } from '@babylonjs/core/Maths/math.plane'
-import { MeshBuilder } from './buildings.ts'
+import { MeshBuilder, capPolygonWithHoles } from './buildings.ts'
 import { cartoonMaterial } from './cartoon-material.ts'
 import { PBRMetallicRoughnessMaterial } from '@babylonjs/core/Materials/PBR/pbrMetallicRoughnessMaterial'
 import { Color3 } from '@babylonjs/core/Maths/math.color'
@@ -70,6 +70,21 @@ export interface StatueEntry {
   /** its pedestal: width across its face, depth, height (m); the statue stands on top */
   plinth?: [number, number, number]
   plinthColour?: string
+  /** a tall shaft under the pedestal (or the statue), in stages from the foot up: each `h` high, its plan `base`
+   *  [across, deep] tapering to `top`, with a prow (a pointed edge `prow` [at its foot, at its top] metres out of its
+   *  face, towards `bearing`) — Sainte Geneviève's pier cutwater and 15 m pylon on the Pont de la Tournelle, 2026-12-06.
+   *  Plinth colour. */
+  pylon?: PedestalStage[]
+  /** more pedestal pieces that are not stacked under the statue: each a stage (as `pylon`'s) with its foot at `at`
+   *  [across, up, forward] metres in the pedestal's frame (+z is `bearing`) — Churchill's sloping slab in front of his
+   *  feet, Sainte Geneviève's buttress arch, pillar and brackets (2026-12-09) */
+  parts?: (PedestalStage & { at: [number, number, number] })[]
+  /** a ring of bollards round the pedestal, on the ground: `across` [w, d] the ring's size, `n` [along w, along d]
+   *  posts on each side counting the corners, `size` [width, height]; `chain` the height of a dark bar strung
+   *  between them (Mangin's square, 2026-12-09) */
+  posts?: { across: [number, number]; n: [number, number]; size: [number, number]; colour?: string; chain?: number }
+  /** the pedestal's own compass bearing, when the figure on it is turned from its square (`bearing` turns both) */
+  pedestalBearing?: number
   /** draw it in one of SHADERS' materials instead of its own texture: `gilt` for Versailles' gilded lead, `marble` for a
    *  white marble that Modly painted near-black from its photo (2026-12-04: Latona, the Saisons gods came back brown) */
   shader?: string
@@ -79,6 +94,10 @@ export interface StatueEntry {
   /** stands this many metres over the ground: on top of the structure the city draws under it from OSM (a bridge pylon,
    *  a column — the Renommées on the Pont Alexandre III's 17 m pylons, tools/img2glb-statues.ts) */
   raise?: number
+  /** its foot at this world height (m), whatever the ground under it: on a bridge's pier or deck, which the terrain (the
+   *  river bed) knows nothing of — Bir-Hakeim's groups and reliefs, read off the structure's probe (render/bridge-structures.ts,
+   *  look-at --bridges). Tuned to the bake, like `attach.at`; over `deckAbove` and the terrain, under `raise` */
+  y?: number
   /** …or on a procedural landmark: at [x, y, z] in its frame (−z is its front), facing `bearing` in that frame */
   attach?: { to: string; at: [number, number, number]; bearing: number; draped?: boolean }
   /** how far away it is loaded (m); a tall one is seen from further */
@@ -86,6 +105,105 @@ export interface StatueEntry {
   /** more [lat, lon] points whose generic street figure gives way to it: a duplicate OSM node of the same work */
   clear?: [number, number][]
   note?: string
+}
+
+/** One piece of a procedural pedestal: `h` high, its plan `base` [across, deep] tapering to `top`. Optional:
+ *  `prow` (a pointed front edge, metres out of the face at [foot, top]; four-sided only); `sides` (a regular n-gon
+ *  with a flat to the front, [across, deep] measured across the flats: 8 for an octagonal die, 24+ for a round
+ *  drum); `tilt` [across, forward] (the top's +x / +z edge this much lower than the opposite one: a sloping slab);
+ *  `colour` (its own, else the plinth colour); `opening` [x0, x1, spring] (four-sided, untapered only: a round-headed
+ *  arch cut through it along z, from x0 to x1 across, its springing `spring` over the foot) — 2026-12-09 */
+export interface PedestalStage {
+  h: number; base: [number, number]; top: [number, number]
+  prow?: [number, number]; sides?: number; tilt?: [number, number]; colour?: string; opening?: [number, number, number]
+  /** four-sided: each corner cut back this fraction of the side (a chamfered square: Ney's octagon, 0.21) */
+  chamfer?: number
+}
+/** semicircle segments of a stage's `opening` */
+const ARCH_SEGMENTS = 10
+
+type Rgb3 = [number, number, number]
+/** Draw a pedestal stage with its foot at y0, centred at (ox, oz) in the pedestal's frame. */
+function pedestalStage(pb: MeshBuilder, g: PedestalStage, y0: number, ox: number, oz: number, stone: Rgb3, under = false): void {
+  const { h, base, top: tp, prow = [0, 0], tilt = [0, 0] } = g
+  const col = g.colour ? hex(g.colour) : stone
+  const P = (x: number, y: number, z: number): Rgb3 => [x + ox, y, z + oz]
+  if (g.opening) { archStage(pb, g, y0, P, col); return }
+  const n = g.sides && g.sides >= 3 ? Math.round(g.sides) : 0
+  const ring = ([w, d]: [number, number], k: number) => {
+    if (!n && g.chamfer) {
+      const cx = g.chamfer * w, cz = g.chamfer * d
+      return [{ x: -w / 2, z: -d / 2 + cz }, { x: -w / 2, z: d / 2 - cz }, { x: -w / 2 + cx, z: d / 2 }, { x: w / 2 - cx, z: d / 2 },
+        { x: w / 2, z: d / 2 - cz }, { x: w / 2, z: -d / 2 + cz }, { x: w / 2 - cx, z: -d / 2 }, { x: -w / 2 + cx, z: -d / 2 }]
+    }
+    if (!n) return [{ x: -w / 2, z: -d / 2 }, { x: -w / 2, z: d / 2 }, { x: 0, z: d / 2 + k }, { x: w / 2, z: d / 2 }, { x: w / 2, z: -d / 2 }]
+    // (φ from +z, increasing towards +x — the order of the four-sided ring; a flat centred on +z)
+    const c = 1 / Math.cos(Math.PI / n)
+    return Array.from({ length: n }, (_, i) => {
+      const f = -Math.PI + Math.PI / n + (2 * Math.PI * i) / n
+      return { x: (w / 2) * c * Math.sin(f), z: (d / 2) * c * Math.cos(f) }
+    })
+  }
+  const r0 = ring(base, prow[0]), r1 = ring(tp, prow[1]), m = r0.length
+  // (one held up off the ground — a bracket, a pillar on a deck — is seen from below: its underside)
+  if (under) for (let i = 0; i < m; i++) {
+    const j = (i + 1) % m
+    pb.quad([P(0, y0, 0), P(r0[i].x, y0, r0[i].z), P(r0[j].x, y0, r0[j].z), P(r0[j].x, y0, r0[j].z)], [0, -1, 0], [[0, 0], [1, 0], [1, 1], [0, 1]], shade(col, 0.8), 0)
+  }
+  // the top's height over a point: tilted down towards +x by tilt[0] and towards +z by tilt[1]
+  const yt = (q: { x: number; z: number }) => y0 + h - tilt[0] * (q.x / (tp[0] || 1) + 0.5) - tilt[1] * (q.z / (tp[1] || 1) + 0.5)
+  for (let i = 0; i < m; i++) {
+    const j = (i + 1) % m, dx = r0[j].x - r0[i].x, dz = r0[j].z - r0[i].z, l = Math.hypot(dx, dz) || 1
+    let nn: Rgb3 = [dz / l, 0, -dx / l]
+    if (nn[0] * (r0[i].x + r0[j].x) + nn[2] * (r0[i].z + r0[j].z) < 0) nn = [-nn[0], 0, -nn[2]] // (away from the axis)
+    pb.quad([P(r0[i].x, y0, r0[i].z), P(r0[j].x, y0, r0[j].z), P(r1[j].x, yt(r1[j]), r1[j].z), P(r1[i].x, yt(r1[i]), r1[i].z)],
+      nn, [[0, 0], [1, 0], [1, 1], [0, 1]], col, 0)
+  }
+  if (!tilt[0] && !tilt[1]) {
+    capPolygonWithHoles(pb, [[...r1].reverse().map((q) => ({ x: q.x + ox, z: q.z + oz }))], y0 + h, shade(col, 0.95), 0)
+    return
+  }
+  // a tilted top: a fan of the (convex) ring about its centre
+  const tn = [tilt[0] / (tp[0] || 1), 1, tilt[1] / (tp[1] || 1)], tl = Math.hypot(tn[0], tn[1], tn[2])
+  const nUp: Rgb3 = [tn[0] / tl, tn[1] / tl, tn[2] / tl]
+  const cx = r1.reduce((a, q) => a + q.x, 0) / m, cz = r1.reduce((a, q) => a + q.z, 0) / m
+  const cy = yt({ x: cx, z: cz })
+  for (let i = 0; i < m; i++) {
+    const j = (i + 1) % m
+    pb.quad([P(cx, cy, cz), P(r1[i].x, yt(r1[i]), r1[i].z), P(r1[j].x, yt(r1[j]), r1[j].z), P(r1[j].x, yt(r1[j]), r1[j].z)],
+      nUp, [[0, 0], [1, 0], [1, 1], [0, 1]], shade(col, 0.95), 0)
+  }
+}
+
+/** A box stage (its `base` plan, `tilt`ed top) with a round-headed arch through it along z, in vertical strips. */
+function archStage(pb: MeshBuilder, g: PedestalStage, y0: number, P: (x: number, y: number, z: number) => Rgb3, col: Rgb3): void {
+  const [w, d] = g.base, [a0, a1, spring] = g.opening!, tilt = g.tilt ?? [0, 0]
+  const x0 = Math.max(-w / 2, Math.min(a0, a1)), x1 = Math.min(w / 2, Math.max(a0, a1)), r = (x1 - x0) / 2, c = (x0 + x1) / 2
+  const top = (x: number) => y0 + g.h - tilt[0] * (x / w + 0.5) - tilt[1] / 2
+  const arc = (x: number) => y0 + spring + Math.sqrt(Math.max(0, r * r - (x - c) * (x - c)))
+  // strips: [xa, xb, bottom(x)]
+  const strips: [number, number, (x: number) => number][] = []
+  if (x0 > -w / 2) strips.push([-w / 2, x0, () => y0])
+  for (let i = 0; i < ARCH_SEGMENTS; i++) strips.push([x0 + (2 * r * i) / ARCH_SEGMENTS, x0 + (2 * r * (i + 1)) / ARCH_SEGMENTS, arc])
+  if (x1 < w / 2) strips.push([x1, w / 2, () => y0])
+  const uv: [number, number][] = [[0, 0], [1, 0], [1, 1], [0, 1]]
+  const zf = d / 2, zb = -d / 2
+  for (const [xa, xb, bot] of strips) {
+    const ba = bot(xa), bb = bot(xb), ta = top(xa), tb = top(xb)
+    pb.quad([P(xa, ba, zf), P(xb, bb, zf), P(xb, tb, zf), P(xa, ta, zf)], [0, 0, 1], uv, col, 0)
+    pb.quad([P(xa, ba, zb), P(xb, bb, zb), P(xb, tb, zb), P(xa, ta, zb)], [0, 0, -1], uv, col, 0)
+    pb.quad([P(xa, ta, zb), P(xb, tb, zb), P(xb, tb, zf), P(xa, ta, zf)], [0, 1, 0], uv, shade(col, 0.95), 0)
+    const s = (bb - ba) / (xb - xa || 1), sl = Math.hypot(s, 1)
+    if (bot !== arc) continue
+    pb.quad([P(xa, ba, zb), P(xb, bb, zb), P(xb, bb, zf), P(xa, ba, zf)], [s / sl, -1 / sl, 0], uv, shade(col, 0.85), 0)
+  }
+  // the ends, and the jambs of the opening up to its springing
+  pb.quad([P(-w / 2, y0, zb), P(-w / 2, y0, zf), P(-w / 2, top(-w / 2), zf), P(-w / 2, top(-w / 2), zb)], [-1, 0, 0], uv, col, 0)
+  pb.quad([P(w / 2, y0, zb), P(w / 2, y0, zf), P(w / 2, top(w / 2), zf), P(w / 2, top(w / 2), zb)], [1, 0, 0], uv, col, 0)
+  if (spring > 0) {
+    if (x0 > -w / 2) pb.quad([P(x0, y0, zb), P(x0, y0, zf), P(x0, y0 + spring, zf), P(x0, y0 + spring, zb)], [1, 0, 0], uv, col, 0)
+    if (x1 < w / 2) pb.quad([P(x1, y0, zb), P(x1, y0, zf), P(x1, y0 + spring, zf), P(x1, y0 + spring, zb)], [-1, 0, 0], uv, col, 0)
+  }
 }
 
 /** distinct model FILES in memory at once (each with its `shader`: one container each; a float's private copy counts as one).
@@ -210,7 +328,7 @@ export class Statues {
       const e = s.e
       if (e.lat === undefined || e.lon === undefined) continue
       const p = proj.toLocal({ lat: e.lat, lon: e.lon })
-      const ground = (seaLevel !== null && (e.float || e.deckAbove !== undefined) ? seaLevel + (e.deckAbove ?? 0) : terrain.heightAt(p.x, p.z)) + (e.raise ?? 0)
+      const ground = (e.y ?? (seaLevel !== null && (e.float || e.deckAbove !== undefined) ? seaLevel + (e.deckAbove ?? 0) : terrain.heightAt(p.x, p.z))) + (e.raise ?? 0)
       // its pedestal: the entry's, or (an img2glb model) the one its index says it needs — `img2glb sizes`, the owner's
       // review page: the index is the one source. (modelpack's [w, d, h] in the index is not read: SF's entries say theirs.)
       const ip = e.asset ? modelInfo(e.asset)?.plinth : undefined
@@ -219,22 +337,49 @@ export class Statues {
         e.plinth = ip.size
         e.plinthColour ??= ip.colour
       }
-      const top = e.plinth ? e.plinth[2] : 0
+      const py = (e.pylon ?? []).reduce((a, g) => a + g.h, 0)
+      const top = py + (e.plinth ? e.plinth[2] : 0)
       // (an asset's front is its index's, read when it loads: the rotation is finished then)
       s.at = { x: p.x, y: ground + top, z: p.z, rotation: e.front ? rotationFor(e.front, e.bearing ?? 0) : (((e.bearing ?? 0) * Math.PI) / 180) }
-      if (e.plinth) {
-        // the pedestal: a step, the die, a cornice — turned square to the statue
-        const [w, d, h] = e.plinth
+      if (e.plinth || e.pylon || e.parts || e.posts) {
+        // the pedestal: a step, the die, a cornice — turned square to the statue (local +z is `bearing`)
         const stone = hex(e.plinthColour ?? '#bdb6a8')
         const pb = new MeshBuilder()
-        block(pb, -w / 2 - 0.35, w / 2 + 0.35, -d / 2 - 0.35, d / 2 + 0.35, 0, Math.min(0.4, h * 0.15), shade(stone, 0.92))
-        block(pb, -w / 2, w / 2, -d / 2, d / 2, Math.min(0.4, h * 0.15), h - 0.35, stone)
-        block(pb, -w / 2 - 0.18, w / 2 + 0.18, -d / 2 - 0.18, d / 2 + 0.18, h - 0.35, h, shade(stone, 0.95))
+        let y0 = 0
+        for (const g of e.pylon ?? []) {
+          pedestalStage(pb, g, y0, 0, 0, stone)
+          y0 += g.h
+        }
+        for (const g of e.parts ?? []) pedestalStage(pb, g, g.at[1], g.at[0], g.at[2], stone, g.at[1] > 0.3)
+        if (e.posts) {
+          const { across: [pw, pd], n: [nx, nz], size: [ps, ph], chain } = e.posts
+          const pc = e.posts.colour ? hex(e.posts.colour) : shade(stone, 0.8), iron: Rgb3 = [0.12, 0.12, 0.13]
+          // round the ring: corner to corner, each side's posts evenly spaced
+          const pts: [number, number][] = []
+          const side = (ax: number, az: number, bx: number, bz: number, k: number) => {
+            for (let i = 0; i < Math.max(2, k) - 1; i++) { const t = i / (Math.max(2, k) - 1); pts.push([ax + (bx - ax) * t, az + (bz - az) * t]) }
+          }
+          side(-pw / 2, -pd / 2, -pw / 2, pd / 2, nz); side(-pw / 2, pd / 2, pw / 2, pd / 2, nx)
+          side(pw / 2, pd / 2, pw / 2, -pd / 2, nz); side(pw / 2, -pd / 2, -pw / 2, -pd / 2, nx)
+          pts.forEach(([x, z], i) => {
+            block(pb, x - ps / 2, x + ps / 2, z - ps / 2, z + ps / 2, 0, ph, pc)
+            if (!chain) return
+            const [x2, z2] = pts[(i + 1) % pts.length], t = 0.025
+            block(pb, Math.min(x, x2) - t, Math.max(x, x2) + t, Math.min(z, z2) - t, Math.max(z, z2) + t, chain - t, chain + t, iron)
+          })
+        }
+        if (e.plinth) {
+          const [w, d, h] = e.plinth
+          const b = py === 0 ? 0.35 : 0 // (on a pylon: no step out over its edge)
+          block(pb, -w / 2 - b, w / 2 + b, -d / 2 - b, d / 2 + b, py, py + Math.min(0.4, h * 0.15), shade(stone, 0.92))
+          block(pb, -w / 2, w / 2, -d / 2, d / 2, py + Math.min(0.4, h * 0.15), py + h - 0.35, stone)
+          block(pb, -w / 2 - 0.18, w / 2 + 0.18, -d / 2 - 0.18, d / 2 + 0.18, py + h - 0.35, py + h, shade(stone, 0.95))
+        }
         const m = new Mesh(`plinth:${e.id}`, scene)
         pb.toVertexData().applyToMesh(m)
         m.material = mat
         m.position.set(p.x, ground - 0.1, p.z)
-        m.rotation.y = (((e.bearing ?? 0) * Math.PI) / 180)
+        m.rotation.y = (((e.pedestalBearing ?? e.bearing ?? 0) * Math.PI) / 180)
         m.renderingGroupId = 3
         m.isPickable = false
         m.freezeWorldMatrix()

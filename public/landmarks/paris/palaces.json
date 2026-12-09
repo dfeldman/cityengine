@@ -18,7 +18,9 @@
   {
     "name": "Fontaine Médicis",
     "procedural": "medicisFountain",
-    "osm": ["way/59918188"],
+    "osm": [
+      "way/59918188"
+    ],
     "kind": "fountain",
     "lat": 48.848066,
     "lon": 2.338941,
@@ -236,16 +238,6 @@
     "height": 15,
     "sign": false,
     "note": "Standalone in the court between the two wings (OSM ways 79219351 and 79219308, which stay, dressed below): the peristyle of square columns standing free before both inner faces and across the head of the court, roofed back to the walls (the 26 column parts, ways 1214526961–986, and the portico roof, way 79219265, are claimed: the model draws every one of them), the portico on the Avenue du Président-Wilson slant, the terraces down toward the Seine (+z, bearing 162) with the pool. The builder draws in plain metres; `size` is only the world-square box inscribed in the court round this point (±10 m E–W, ±26 m N–S: the nonbuildings audit measures a standalone entry by its unrotated box, and the court runs 18° off the meridian). Its terraces read the ground (Fit.groundAt): the court falls toward the river."
-  },
-  {
-    "name": "Hôtel de Matignon",
-    "osm": [
-      "relation/1076880"
-    ],
-    "restyle": "classical",
-    "roof": "hipped",
-    "levels": 3,
-    "note": "The Prime Minister's hôtel on the Rue de Varenne, between its court and its garden: stone, slate."
   },
   {
     "name": "Ministère des Affaires étrangères — Quai d'Orsay",
@@ -1590,7 +1582,17 @@
   },
   {
     "name": "Temple de l'Amour",
-    "osm": ["way/637934836", "way/637934838", "way/637934840", "way/637934842", "way/637934846", "way/637934850", "way/637934853", "way/637934856", "way/637934859"],
+    "osm": [
+      "way/637934836",
+      "way/637934838",
+      "way/637934840",
+      "way/637934842",
+      "way/637934846",
+      "way/637934850",
+      "way/637934853",
+      "way/637934856",
+      "way/637934859"
+    ],
     "procedural": "versaillesTempleAmour",
     "lat": 48.816086,
     "lon": 2.112127,
@@ -1605,7 +1607,9 @@
   },
   {
     "name": "Belvédère (Petit Trianon)",
-    "osm": ["way/427280007"],
+    "osm": [
+      "way/427280007"
+    ],
     "procedural": "versaillesBelvedere",
     "lat": 48.816717,
     "lon": 2.108403,

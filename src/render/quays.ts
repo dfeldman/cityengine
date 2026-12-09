@@ -116,6 +116,9 @@ const QW_CAP_UP = 0.08
  */
 const QW_STRAY_PROBE = 3, QW_STRAY_LEVEL = 0.5, QW_STRAY_RISE = 2
 const QW_CAP_T = 0.3
+/** the cap stands QW_CAP_PROUD out of both faces and the wall box stops QW_CAP_SINK under the cap's top: flush, the cap's sides and top lay in
+ *  the wall's own faces and the 0.3 m strip along the landward side flickered (owner, 2026-12-07) */
+const QW_CAP_PROUD = 0.04, QW_CAP_SINK = 0.1
 /** the cap out over the slope behind a wall to the baked `cap` width: off, the wall's own thickness only — the ground is the 1 m survey now and
  *  a flat slab metres wide at the wall's top stood through it in a sawtooth (owner, 2026-11-08: "just the wall … with low tesselation") */
 const QW_CAP_WIDE = false
@@ -541,13 +544,14 @@ function* buildQuays(scene: Scene, edges: CityPackage['edges'], water: Water[], 
     // the face runs on under a bridge's mouth (the abutment stands on it); its cap, parapet, stairs and trees do not
     // (a deck zone's wall stands QW_DECK_TOE out on its low side too: the ground's last 1 m step is inside the stone, not a slope in front of it)
     const toe = w.parapet !== undefined ? QW_DECK_TOE : 0
-    boxAt(out, { x: mx + nx * (QW_THICK - toe) / 2, z: mz + nz * (QW_THICK - toe) / 2 }, w.low - 0.3, ux, uz, half, (QW_THICK + toe) / 2, top - w.low + 0.3, BERGE_WALL, ASHLAR, STONE_TOP, r)
+    const capped = !inMouth(mx, mz)
+    boxAt(out, { x: mx + nx * (QW_THICK - toe) / 2, z: mz + nz * (QW_THICK - toe) / 2 }, w.low - 0.3, ux, uz, half, (QW_THICK + toe) / 2, top - w.low + 0.3 - (capped ? QW_CAP_SINK : 0), BERGE_WALL, ASHLAR, STONE_TOP, r)
     // the cordon under the top, on the face's low side; and a river wall's water stain along its foot
     if (top - w.low > 1.5) boxAt(out, { x: mx - nx * (toe + QW_CORDON_OUT / 2), z: mz - nz * (toe + QW_CORDON_OUT / 2) }, top - QW_CORDON_H - 0.25, ux, uz, half, QW_CORDON_OUT / 2 + 0.02, QW_CORDON_H, CORDON, ASHLAR, STONE_TOP, r, true)
     if (wet(mx - nx * (toe + 1.5), mz - nz * (toe + 1.5))) boxAt(out, { x: mx - nx * (toe + 0.03), z: mz - nz * (toe + 0.03) }, w.low - 0.3, ux, uz, half, 0.03, QW_STAIN_H + 0.3, STAIN)
-    if (inMouth(mx, mz)) continue
+    if (!capped) continue
     const c = QW_CAP_WIDE ? Math.max(w.cap, QW_THICK) : QW_THICK
-    boxAt(out, { x: mx + nx * c / 2, z: mz + nz * c / 2 }, top - QW_CAP_T, ux, uz, half, c / 2, QW_CAP_T, PAVE, FIXED, PAVE, r, true)
+    boxAt(out, { x: mx + nx * c / 2, z: mz + nz * c / 2 }, top - QW_CAP_T, ux, uz, half, c / 2 + QW_CAP_PROUD, QW_CAP_T, PAVE, FIXED, PAVE, r, true)
     // a lower quay's wall (dry ground at its foot): now and then a flight of stairs down its face, and a tree out on the paving
     const shelf = !wet(mx - nx * QW_SHELF_PROBE, mz - nz * QW_SHELF_PROBE)
     // (a deck zone's wall has its parapet given, and no stairs or trees: the zone says what links its levels)

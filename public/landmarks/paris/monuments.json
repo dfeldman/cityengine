@@ -1172,9 +1172,9 @@
       24
     ],
     "height": 12.9,
-    "front": 23,
+    "front": 42,
     "sign": false,
-    "note": "French and Potter's bronze, dedicated 3 July 1900, the sword raised. OSM node 570349020, at the centre of the ring of 21 m the bake found, so the generic place monument gives way. Pedestal and pose from a 1913 autochrome on Commons; the bearing, up the Avenue d'Iéna, is read from the same picture's background and not confirmed."
+    "note": "French and Potter's bronze, dedicated 3 July 1900, the sword raised. OSM node 570349020, at the centre of the ring of 21 m the bake found, so the generic place monument gives way. Pedestal from a 1913 autochrome and the 2018-2023 Commons photographs; the horse and rider are the GLB wash-washington (paris-statues.json) attached on the pedestal. Front 42 (to ±10°), toward the corner between the Avenue d'Iéna and the Avenue Pierre-Ier-de-Serbie: from the Commons rear views (his back to the camera, that corner dead ahead), side views with the Musée Guimet (bearing 336) behind, and the 1913 autochrome toward the Rue Boissière (2026-12-09; was 23, read from a misplaced Guimet)."
   },
   {
     "name": "CNIT",
@@ -3862,5 +3862,21 @@
     "sign": false,
     "madeBy": "claude-sonnet-5-5",
     "note": "Philolaos, L'Oiseau mécanique (1972, OSM node 14108166301). PHOTO-CORRECTED 2026-11-24 (parisladefense.com, stainless steel): a cluster of six big tilted stainless cones/sails, 2.4-4.3 m, on a low planter, not a bird body."
+  },
+  {
+    "name": "L'Équilibre (André Hogommat)",
+    "procedural": "equilibreHogommat",
+    "kind": "sculpture",
+    "lat": 48.8969666,
+    "lon": 2.3098333,
+    "front": 284,
+    "size": [
+      3.4,
+      3.4
+    ],
+    "height": 4.9,
+    "sign": false,
+    "madeBy": "claude-opus-5-5",
+    "note": "André Hogommat's dancer welded from thin strips of weathered brown steel (owner, 2026-12-09; OSM says bronze) (2003, OSM node/8397836795, Clichy side of the Porte de Clichy, inside the paris-centre box) on a tall dark pedestal in a square planter. Procedural only (owner 2026-12-09: stylised modern works get a builder): monuments/minor/equilibre-hogommat.ts, figure as cages of thin strips round slim cores, its joints traced off ONE side-on Commons photo (L'Equilibre_-_Place_Jacques_Chirac,_Clichy.jpg, CC BY-SA 4.0). Figure 2.9 m on a 2.0 m pedestal from photo ratios (no lidar return). Front 284 is a guess from the photo's compass heading (14°) with the figure seen side-on facing image-left; check against a second photo."
   }
 ]

@@ -427,7 +427,10 @@ export const PARIS_ODDS = {
   stoneNoble: { classic: 0.08, noble: 0.15, late: 0, rich: 0.25 },
 }
 /** dimensions of those parts (m) */
-const PARIS_DIM = { pedRise: 0.42, pedOver: 0.2, pedSteps: 4, keyW: 0.22, keyH: 0.34, bandH: 0.16, bandD: 0.06, quoinW: 0.55, quoinH: 0.32, allegeH: 0.55 }
+const PARIS_DIM = { pedRise: 0.42, pedOver: 0.2, pedSteps: 4, keyW: 0.22, keyH: 0.34, bandH: 0.16, bandD: 0.06, quoinW: 0.55, quoinH: 0.32, allegeH: 0.55,
+  /** depths kept 3 cm+ apart where parts overlap, or they z-fight at a few hundred metres (owner, 2026-12-07): quoins over the bandeaux and
+   *  grooves, the French-window rail over the surround pilasters (0.06), the rustic grooves off the wall */
+  quoinD: 0.09, railD: 0.1, grooveD: 0.03 }
 
 export interface GroundMix {
   garages: number
@@ -1109,10 +1112,10 @@ export function planWall(plan: FacadePlan, wallLength: number, seed: number,
       const x0 = end === 'start' ? 0 : run[0][0]
       const x1 = end === 'start' ? run[run.length - 1][1] : wallLength
       const top = g.y1 - 0.1
-      features.push({ kind: 'panel', y0: top - 0.85, y1: top, depth: 0.12, x0, x1, colour: corner!.paint, flat: true })
-      features.push({ kind: 'panel', y0: top - 0.1, y1: top, depth: 0.14, x0, x1, colour: shadeHex(corner!.paint, 1.35), flat: true })
+      features.push({ kind: 'panel', y0: top - 0.85, y1: top - 0.02, depth: 0.12, x0, x1, colour: corner!.paint, flat: true })
+      features.push({ kind: 'panel', y0: top - 0.1, y1: top, depth: 0.16, x0, x1, colour: shadeHex(corner!.paint, 1.35), flat: true })
       const pier = end === 'start' ? x1 - 0.22 : x0
-      features.push({ kind: 'pilaster', y0: 0.05, y1: top, depth: 0.1, x0: pier, x1: pier + 0.22, colour: corner!.paint, flat: true })
+      features.push({ kind: 'pilaster', y0: 0.05, y1: top - 0.04, depth: 0.08, x0: pier, x1: pier + 0.22, colour: corner!.paint, flat: true })
     }
     const shopsAt = shopsAll.filter((r) => !isCorner(r))
     for (let i = 0; i < shopsAt.length;) {
@@ -1124,7 +1127,7 @@ export function planWall(plan: FacadePlan, wallLength: number, seed: number,
       if (sr() >= 0.25) continue
       const paint = SHOP[Math.floor(sr() * SHOP.length)]
       const top = g.y1 - 0.15
-      for (const x of [x0, x1 - 0.22]) features.push({ kind: 'pilaster', y0: 0.05, y1: top, depth: 0.1, x0: x, x1: x + 0.22, colour: paint, flat: true })
+      for (const x of [x0, x1 - 0.22]) features.push({ kind: 'pilaster', y0: 0.05, y1: top - 0.02, depth: 0.07, x0: x, x1: x + 0.22, colour: paint, flat: true })
       if (sr() < 0.04) {
         const w = (x1 - x0) / 3
         ;['#1d7a3a', '#f2f0ea', '#b8262c'].forEach((c, k) => features.push({ kind: 'panel', y0: top - 0.3, y1: top, depth: 0.11, x0: x0 + k * w, x1: x0 + (k + 1) * w, colour: c, flat: true }))
@@ -1138,8 +1141,8 @@ export function planWall(plan: FacadePlan, wallLength: number, seed: number,
     const door = plan.dress.paris.door, line = shadeHex(door, 0.55)
     // two leaves, a rail across them at a third, the meeting stile down the middle, in a stone frame
     features.push({ kind: 'panel', y0: 0.05, y1: dy1, depth: 0.04, x0: dx0, x1: dx1, colour: door, flat: true })
-    features.push({ kind: 'panel', y0: 0.05, y1: dy1, depth: 0.06, x0: mid - 0.03, x1: mid + 0.03, colour: line, flat: true })
-    features.push({ kind: 'panel', y0: dy1 * 0.36, y1: dy1 * 0.36 + 0.06, depth: 0.06, x0: dx0 + 0.08, x1: dx1 - 0.08, colour: line, flat: true })
+    features.push({ kind: 'panel', y0: 0.05, y1: dy1 - 0.02, depth: 0.075, x0: mid - 0.03, x1: mid + 0.03, colour: line, flat: true })
+    features.push({ kind: 'panel', y0: dy1 * 0.36, y1: dy1 * 0.36 + 0.06, depth: 0.105, x0: dx0 + 0.08, x1: dx1 - 0.08, colour: line, flat: true })
     for (const x of [dx0 - 0.16, dx1]) features.push({ kind: 'pilaster', y0: 0, y1: dy1 + 0.1, depth: 0.08, x0: x, x1: x + 0.16, colour: plan.palette.trim })
   }
   // a parking garage's spandrels: a solid band at every floor line, the open deck between
@@ -1161,7 +1164,7 @@ export function planWall(plan: FacadePlan, wallLength: number, seed: number,
       features.push({ kind: 'cornice', y0: 0.02, y1: top, depth: 0.05, x0, x1, colour: d!.garageTint! })
       for (let k = 1; k < 4; k++) {
         const y = (top * k) / 4
-        features.push({ kind: 'cornice', y0: y - 0.03, y1: y + 0.03, depth: 0.07, x0, x1, colour: '#8d8b86' })
+        features.push({ kind: 'cornice', y0: y - 0.03, y1: y + 0.03, depth: 0.09, x0, x1, colour: '#8d8b86' })
       }
     }
     for (let b = 0; b < bays; b++) {
@@ -1438,7 +1441,7 @@ function dressParis(plan: FacadePlan, p: ParisDress, features: Feature[], margin
       for (let b = 0; b < bays; b++) {
         if (p.railings === 'some' && (b + s.index) % 2 === 1) continue
         const x0 = margin + b * bayW + (bayW - winW) / 2
-        features.push({ kind: 'balcony', y0: s.y0 + 0.04, y1: s.y0 + 1.0, depth: 0.07, x0: x0 - 0.04, x1: x0 + winW + 0.04, colour: iron })
+        features.push({ kind: 'balcony', y0: s.y0 + 0.04, y1: s.y0 + 1.0, depth: PARIS_DIM.railD, x0: x0 - 0.04, x1: x0 + winW + 0.04, colour: iron })
       }
     }
     // a balcony across the middle bays (a third of the front, at least one bay)
@@ -1495,7 +1498,7 @@ function dressParis(plan: FacadePlan, p: ParisDress, features: Feature[], margin
         spans.push([x, margin * 2 + bays * bayW])
       }
       for (let y = s.y0 + 0.6; y < s.y1 - 0.2; y += 0.6) {
-        for (const [a, b] of spans) if (b - a > 0.15) features.push({ kind: 'cornice', y0: y, y1: y + 0.035, depth: 0.015, x0: a, x1: b, colour: groove })
+        for (const [a, b] of spans) if (b - a > 0.15) features.push({ kind: 'cornice', y0: y, y1: y + 0.035, depth: PARIS_DIM.grooveD, x0: a, x1: b, colour: groove })
       }
     }
   }
@@ -1545,7 +1548,7 @@ function dressParis(plan: FacadePlan, p: ParisDress, features: Feature[], margin
       }
       // the allège: a carved panel in the stone under the noble window, below the balcony line
       if (p.alleges && s.index === noble + 1 && !plan.hasBalconyAt(s.index) && !p.single.includes(s.index)) {
-        features.push({ kind: 'panel', y0: s.y0 - PARIS_DIM.allegeH - 0.05, y1: s.y0 - 0.05, depth: 0.04, x0: x0 + 0.05, x1: x0 + winW - 0.05, colour: trim })
+        features.push({ kind: 'panel', y0: s.y0 - PARIS_DIM.bandH - 0.02 - PARIS_DIM.allegeH, y1: s.y0 - PARIS_DIM.bandH - 0.02, depth: 0.04, x0: x0 + 0.05, x1: x0 + winW - 0.05, colour: trim })
       }
     }
   }
@@ -1555,7 +1558,7 @@ function dressParis(plan: FacadePlan, p: ParisDress, features: Feature[], margin
     let i = 0
     for (let y = y0; y + PARIS_DIM.quoinH <= y1; y += PARIS_DIM.quoinH + 0.04, i++) {
       const w = i % 2 ? PARIS_DIM.quoinW * 0.6 : PARIS_DIM.quoinW
-      for (const [a, c] of [[0, w], [wallLen - w, wallLen]]) features.push({ kind: 'pilaster', y0: y, y1: y + PARIS_DIM.quoinH, depth: 0.05, x0: a, x1: c, colour: trim })
+      for (const [a, c] of [[0, w], [wallLen - w, wallLen]]) features.push({ kind: 'pilaster', y0: y, y1: y + PARIS_DIM.quoinH, depth: PARIS_DIM.quoinD, x0: a, x1: c, colour: trim })
     }
   }
   // the small consoles under the main cornice, every metre (every 0.7 m doubled a front's triangles for a detail a rider
@@ -1687,8 +1690,8 @@ function dressPostwar(plan: FacadePlan, p: PostwarDress, d: Dress, features: Fea
         const reach = Math.max(0.6, Math.min(POSTWAR_DIM.canopyD, (street.pavement ?? 9) - 0.3))
         features.push({ kind: 'canopy', y0: g.y1 - 0.75, y1: g.y1 - 0.6, depth: reach, x0: x0 - 0.2, x1: x1 + 0.2, colour: p.door })
       }
-      features.push({ kind: 'pilaster', y0: 0, y1: g.y1 - 0.6, depth: 0.08, x0: x0 - 0.12, x1: x0 + 0.08, colour: wall === trim ? p.door : trim })
-      features.push({ kind: 'pilaster', y0: 0, y1: g.y1 - 0.6, depth: 0.08, x0: x1 - 0.08, x1: x1 + 0.12, colour: wall === trim ? p.door : trim })
+      features.push({ kind: 'pilaster', y0: 0, y1: g.y1 - 0.62, depth: 0.08, x0: x0 - 0.12, x1: x0 + 0.08, colour: wall === trim ? p.door : trim })
+      features.push({ kind: 'pilaster', y0: 0, y1: g.y1 - 0.62, depth: 0.08, x0: x1 - 0.08, x1: x1 + 0.12, colour: wall === trim ? p.door : trim })
     }
   }
 }

@@ -25,7 +25,7 @@ const proj = new Projection(origin)
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=metal', '--ignore-gpu-blocklist'] })
 const page = await browser.newPage({ viewport: VIEWPORT })
 const first = sites[0]
-await page.goto(`${process.env.SHOTS_BASE ?? 'http://localhost:5200'}/?city=${city}&at=${first.lat},${first.lon}&freeze=1&without=life&dev=1`)
+await page.goto(`${process.env.SHOTS_BASE ?? 'http://localhost:5200'}/dash.html?city=${city}&at=${first.lat},${first.lon}&freeze=1&without=life&dev=1`)
 await page.waitForFunction('window.riderReady === true || (!!window.__heightAt && !!window.__cityIdle && window.__cityIdle())', null, { timeout: 240_000 })
 await page.addStyleTag({ content: 'body * { visibility: hidden !important } canvas { visibility: visible !important }' })
 const index: string[] = []

@@ -976,9 +976,15 @@ const SKYLINE_PLACE_R = 800
 const SKYLINE_HAZE_MAX = 0.8
 /** how far below the ground at SKYLINE_PLACE_R the stand-in's foot is sunk */
 const SKYLINE_SINK = 3
+/** within this many metres of a landmark the stand-in gives way to the landmark's own model */
+const SKYLINE_SWAP = 1300
 
 /** A skyline landmark: its true position, and how much larger than true it is drawn (see skylineBoost). */
-interface SkyItem { name: string; mesh: Mesh; x: number; y: number; z: number; boost: number; haze: { fog: number }; hazeMax: number }
+interface SkyItem { name: string; mesh: Mesh; x: number; y: number; z: number; boost: number; haze: { fog: number }; hazeMax: number
+  /** the city has a near model of this name (a manifest entry): the stand-in never draws within SKYLINE_SWAP of it */
+  hasNear: boolean
+  /** the stand-in's own half-width from its point, metres (a bridge's half-length) */
+  reach: number }
 
 /**
  * Far landmarks are drawn larger than true, growing with distance: 1× inside 1.5 km, 1.8× by 5 km. At its true
@@ -1305,7 +1311,10 @@ export class Landmarks {
         if (near.rotateDeg !== undefined) m.rotation.y = (near.rotateDeg * Math.PI) / 180
       }
       // a long thing needs less of the distance boost a slender tower does (the Golden Gate is 2.7 km of it)
-      this.sky.push({ name: s.name, mesh: m, x: at.x, y: at.y, z: at.z, boost: s.boost ?? skylineBoost(d), haze: item, hazeMax: s.hazeMax ?? SKYLINE_HAZE_MAX })
+      const bb = m.getBoundingInfo().boundingBox
+      const reach = Math.hypot(Math.max(-bb.minimum.x, bb.maximum.x), Math.max(-bb.minimum.z, bb.maximum.z))
+      const hasNear = entries.some((e) => e.name === s.name)
+      this.sky.push({ name: s.name, mesh: m, x: at.x, y: at.y, z: at.z, boost: s.boost ?? skylineBoost(d), haze: item, hazeMax: s.hazeMax ?? SKYLINE_HAZE_MAX, hasNear, reach })
     }
     if (this.sky.length) scene.onBeforeCameraRenderObservable.add((cam) => this.placeSkyline(cam.parent ? cam.globalPosition : cam.position))  // (globalPosition lags a hand-set position by a frame)
   }
@@ -2031,8 +2040,15 @@ export class Landmarks {
        * (BUGS.md #211). Against the rectangle, a rider anywhere on the bridge is 0 m away and has the real
        * model; the stand-in comes back 1.3 km clear of the structure, where the swap cannot be seen.
        */
+      /*
+       * ...and within the same reach when that model is not placed YET (its tile queued, asleep, or still building):
+       * keyed only on the placed record, Notre-Dame's stand-in drew 120 m from the cathedral while the real one
+       * waited, shrunk to 80 m from the eye and painted over the city as two grey towers hanging in the air (owner,
+       * 2026-12-07). A stand-in with no near model at all (one outside the box) still draws.
+       */
       const real = this.placed.find((p) => p.name === s.name)
-      const near = real !== undefined && distanceToPlaced(real, eye.x, eye.z) < 1300
+      const near = real !== undefined ? distanceToPlaced(real, eye.x, eye.z) < SKYLINE_SWAP
+        : s.hasNear && Math.hypot(s.x - eye.x, s.z - eye.z) - s.reach < SKYLINE_SWAP
       s.mesh.setEnabled(!near)
       if (near) continue
       const dx = s.x - eye.x

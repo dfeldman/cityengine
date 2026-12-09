@@ -843,7 +843,7 @@ async function render(items: Item[]): Promise<void> {
     await page.addStyleTag({ content: 'body > *:not(canvas):not(#app):not(.sr-keep), #minimap { visibility: hidden !important }' })
     await page.waitForTimeout(1200)
   }
-  await page.goto(`${BASE}/?city=${city}&freeze=1&without=life`)
+  await page.goto(`${BASE}/dash.html?city=${city}&freeze=1&without=life`)
   await ready()
   const origin = await page.evaluate('window.__pkg.origin') as { lat: number; lon: number }
   const proj = new Projection(origin)
@@ -947,7 +947,7 @@ async function solo(items: Item[]): Promise<void> {
       // block-face building came out a slender tower and a flatiron came out a box — the standalone shot was
       // of a different building from the context shots, and it is the shot a hemmed-in row sends you to.
       const ring = g?.plan?.length ? g.plan.map(([x, z]) => ({ x, z })) : undefined
-      await page.goto(`${BASE}/?model=${i.builder}`)
+      await page.goto(`${BASE}/dash.html?model=${i.builder}`)
       await page.waitForFunction('window.modelReady === true', null, { timeout: 60_000 })
       // the showcase's own "loading…" label is not part of the model
       await page.addStyleTag({ content: 'body > *:not(canvas):not(#app) { visibility: hidden !important }' })
@@ -1126,7 +1126,7 @@ function linksFor(it, frame) {
   else out.push(['o', 'OSM', '', 'this row has no OSM id'])
   // the live app, put down at the building: src/main.ts reads ?at=<lat>,<lon> already
   if (it.lat !== undefined && it.lat !== null) {
-    out.push(['p', 'Ride here', (DATA.app || '') + '/?city=' + DATA.city + '&at=' + it.lat.toFixed(6) + ',' + it.lon.toFixed(6),
+    out.push(['p', 'Ride here', (DATA.app || '') + '/dash.html?city=' + DATA.city + '&at=' + it.lat.toFixed(6) + ',' + it.lon.toFixed(6),
       'the app, starting at this building'])
   } else out.push(['p', 'Ride here', '', 'no position on this row'])
   return out

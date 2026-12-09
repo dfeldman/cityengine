@@ -24,6 +24,30 @@ const RAIL: Rgb = [0.2, 0.22, 0.2]
 const TREAD = 0.32
 const RISER = 0.17
 
+/*
+ * STONE FLIGHTS AND THEIR COBBLED RAMPS (owner, 2026-12-07, round Sacré-Cœur: "old cobblestone streets which blend with walls,
+ * stairs, and even a steep cobblestone ramp with stairs embedded in it"). A flight OSM gives in stone (bake's `stoneSteps`) is
+ * laid in grey stone treads between pale ashlar cheeks; one in setts gets cobbled treads; `stepPitch` (the way's length over its
+ * step_count) spaces the treads as mapped, so Montmartre's long low flights come out as long treads on low risers instead of a
+ * uniform 32 cm concrete stair; `sideRamp` (ramp=yes, ramp:bicycle, ramp:stroller) lays a sloped cobbled strip down each side.
+ */
+export const STONE_STEPS = true
+/** stone treads, their darker nosing, setts treads, the ashlar cheek walls and their coping */
+// grey granite and weathered grey stone (owner, 2026-12-07: "they should be stone steps not white" — the pale ones read as the
+// Presidio's white flights)
+const STONE_TREAD: Rgb = [0.42, 0.41, 0.39], STONE_NOSE: Rgb = [0.33, 0.32, 0.31], SETTS_TREAD: Rgb = [0.38, 0.36, 0.33]
+const ASHLAR_CHEEK: Rgb = [0.52, 0.5, 0.46], ASHLAR_COPE: Rgb = [0.58, 0.56, 0.52]
+/** the most a tread is raised over its centre line's ground to clear the ground at its edges (a cross slope), m */
+const CROSS_LIFT_MAX = 0.9
+/** a stone flight's cheek rises to hold the ground this far outside it, by at most CHEEK_RETAIN_MAX over the tread (m) */
+const CHEEK_PROBE = 0.8, CHEEK_RETAIN_MAX = 2.5
+/** the tread pitch a step_count may give, and the riser it may make (m) */
+const PITCH_MIN = 0.26, PITCH_MAX = 2.4, RISER_MIN = 0.06, RISER_MAX = 0.2
+/** a side ramp's width: this share of the half-width, at most RAMP_MAX m */
+const RAMP_SHARE = 0.45, RAMP_MAX = 1.5
+/** OSM's tread (way length / step_count) at or past which a flight is a pas d'âne: cobbled treads, granite edges */
+const PAS_DANE_MIN = 0.7
+
 /**
  * `named` is the region's table of stairways built as LANDMARKS (render/landmarks/stairway.ts), keyed by the
  * OSM name on the way — San Francisco's is `landmarks/sf/stairways.ts`, passed in by `game.ts` so this shared
@@ -47,7 +71,7 @@ export const QUAY_STAIR_STYLE: StairwayStyle = {
 
 export function stairsLayer(scene: Scene, terrain: Terrain, named: Record<string, NamedStairway> = {}, drawnBy?: (x: number, z: number) => boolean,
                             painted: { x: number; z: number; radius: number }[] = []): TileLayer {
-  const concrete = surfaceTag('concrete')
+  const concrete = surfaceTag('concrete'), granite = surfaceTag('granite'), setts = surfaceTag('setts'), ashlar = surfaceTag('ashlar')
   return {
     name: 'stairs',
     range: 3,
@@ -161,14 +185,24 @@ export function stairsLayer(scene: Scene, terrain: Terrain, named: Record<string
          * half-width and a kerb outside each carriageway.
          */
         keepOffRoads(pts, roads, half)
-        // resample the polyline at the tread's pitch
+        // resample the polyline at the tread's pitch (the mapped step_count's, where OSM gives one)
+        const pitch = STONE_STEPS && e.stepPitch ? Math.max(PITCH_MIN, Math.min(PITCH_MAX, e.stepPitch)) : TREAD
+        const stone = STONE_STEPS && (!!e.stoneSteps || e.surface === 'cobblestone')
+        // a PAS D'ÂNE (Rue André Antoine, Tholozé, Mont-Cenis): long cobbled treads, each edged by a granite step
+        const cobbled = e.surface === 'cobblestone' || (STONE_STEPS && !!e.stepPitch && e.stepPitch >= PAS_DANE_MIN)
+        const treadRgb: Rgb = !stone && !cobbled ? CONCRETE : cobbled ? SETTS_TREAD : STONE_TREAD
+        const treadTag = !stone && !cobbled ? concrete : cobbled ? setts : granite
+        const noseRgb: Rgb = stone || cobbled ? STONE_NOSE : NOSING, noseTag = stone || cobbled ? granite : concrete
+        const cheekRgb: Rgb = stone ? ASHLAR_CHEEK : CONCRETE, copeRgb: Rgb = stone ? ASHLAR_COPE : NOSING, cheekTag = stone ? ashlar : concrete
+        const ramp = STONE_STEPS && !!e.sideRamp ? Math.min(RAMP_MAX, half * RAMP_SHARE) : 0
+        const th = half - ramp
         const at: { x: number; z: number; dx: number; dz: number }[] = []
         for (let i = 1; i < pts.length; i++) {
           const a = pts[i - 1]
           const b = pts[i]
           const L = Math.hypot(b.x - a.x, b.z - a.z)
           if (L < 0.05) continue
-          const n = Math.max(1, Math.round(L / TREAD))
+          const n = Math.max(1, Math.round(L / pitch))
           for (let k = 0; k < n; k++) at.push({ x: a.x + ((b.x - a.x) * k) / n, z: a.z + ((b.z - a.z) * k) / n, dx: (b.x - a.x) / L, dz: (b.z - a.z) / L })
         }
         const last = pts[pts.length - 1]
@@ -182,9 +216,17 @@ export function stairsLayer(scene: Scene, terrain: Terrain, named: Record<string
         const mid0 = at[Math.floor(at.length / 2)]
         const rainbow = painted.some((r) => Math.hypot(mid0.x - r.x, mid0.z - r.z) < r.radius)
         let riserNo = 0
-        const g = at.map((p) => (park ? terrain.rawHeightAt(p.x, p.z) : terrain.heightAt(p.x, p.z)))
+        const g0 = at.map((p) => (park ? terrain.rawHeightAt(p.x, p.z) : terrain.heightAt(p.x, p.z)))
+        // the ground at each edge: on a cross slope the high side's ground came up through the level treads (owner, 2026-12-07,
+        // Foyatier and Chevalier de la Barre: "a significant incursion of terrain into the stairs"), so a tread clears the higher edge
+        const edge = (s: number) => at.map((p) => (park ? terrain.rawHeightAt(p.x - p.dz * s * half, p.z + p.dx * s * half) : terrain.heightAt(p.x - p.dz * s * half, p.z + p.dx * s * half)))
+        const gL = edge(-1), gR = edge(1)
+        const g = park ? g0 : g0.map((h, i) => h + Math.min(CROSS_LIFT_MAX, Math.max(0, gL[i] - h, gR[i] - h)))
+        const gSide = (s: number, i: number) => Math.min(g0[i], s < 0 ? gL[i] : gR[i])
         const base = Math.min(g[0], g[g.length - 1])
-        const y = g.map((h) => base + Math.round((h - base) / RISER) * RISER + 0.15)
+        // the riser the mapped count makes (the flight's rise over its treads), else the standard one
+        const riser = pitch === TREAD ? RISER : Math.max(RISER_MIN, Math.min(RISER_MAX, Math.abs(g[g.length - 1] - g[0]) / Math.max(1, at.length - 1)))
+        const y = g.map((h) => base + Math.round((h - base) / riser) * riser + 0.15)
         for (let i = 0; i < at.length - 1; i++) {
           const p = at[i]
           const q = at[i + 1]
@@ -207,25 +249,35 @@ export function stairsLayer(scene: Scene, terrain: Terrain, named: Record<string
             continue
           }
           // the tread, level, from this point to the next
-          out.quad([P(p, -half, ya), P(p, half, ya), P(q, half, ya), P(q, -half, ya)], [0, 1, 0], [[0, 0], [1, 0], [1, 1], [0, 1]], rainbow ? PAINTED_TREAD : CONCRETE, concrete)
+          out.quad([P(p, -th, ya), P(p, th, ya), P(q, th, ya), P(q, -th, ya)], [0, 1, 0], [[0, 0], [1, 0], [1, 1], [0, 1]], rainbow ? PAINTED_TREAD : treadRgb, treadTag)
+          // the cobbled ramp each side, sloping with the ground from this point to the next
+          if (ramp > 0) for (const s of [-1, 1]) {
+            const ra = g[i] + 0.15, rb = g[i + 1] + 0.15, o0 = s * th, o1 = s * half
+            out.quad([P(p, o0, ra), P(p, o1, ra), P(q, o1, rb), P(q, o0, rb)], [0, 1, 0], [[0, 0], [1, 0], [1, 1], [0, 1]], SETTS_TREAD, setts)
+          }
           // the riser up to the next tread (or down from it), facing the lower side
           if (Math.abs(y[i + 1] - ya) > 0.01) {
             const lo = Math.min(ya, y[i + 1])
             const hi = Math.max(ya, y[i + 1])
             const f = y[i + 1] > ya ? -1 : 1
-            out.quad([P(q, -half, lo), P(q, half, lo), P(q, half, hi), P(q, -half, hi)], [p.dx * f, 0, p.dz * f], [[0, 0], [1, 0], [1, 1], [0, 1]],
-              rainbow ? RAINBOW[riserNo++ % RAINBOW.length] : NOSING, rainbow ? 0 : concrete)
+            out.quad([P(q, -th, lo), P(q, th, lo), P(q, th, hi), P(q, -th, hi)], [p.dx * f, 0, p.dz * f], [[0, 0], [1, 0], [1, 1], [0, 1]],
+              rainbow ? RAINBOW[riserNo++ % RAINBOW.length] : noseRgb, rainbow ? 0 : noseTag)
           }
           // the cheek walls, from the ground up past the tread, each side (a park's trail steps have none)
           for (const s of park ? [] : [-1, 1]) {
             const o = s * (half + 0.15)
-            const gl = Math.min(g[i], g[i + 1]) - 0.3
+            const gl = Math.min(gSide(s, i), gSide(s, i + 1)) - 0.3
+            // a stone flight's cheek holds back the ground beside it where that stands higher: Montmartre's stair streets run
+            // between garden walls, and a 35 cm cheek let the grass slope rise over it (2026-12-07)
+            const out0 = (r: { x: number; z: number }) => terrain.heightAt(r.x + nx * (o + s * CHEEK_PROBE), r.z + nz * (o + s * CHEEK_PROBE))
+            const tp = stone ? Math.max(ya + 0.35, Math.min(ya + CHEEK_RETAIN_MAX, out0(p) + 0.12)) : ya + 0.35
+            const tq = stone ? Math.max(top + 0.35, Math.min(top + CHEEK_RETAIN_MAX, out0(q) + 0.12)) : top + 0.35
             const wn: [number, number, number] = [nx * s, 0, nz * s]
-            out.quad([P(p, o, gl), P(q, o, gl), P(q, o, top + 0.35), P(p, o, ya + 0.35)], wn, [[0, 0], [1, 0], [1, 1], [0, 1]], CONCRETE, concrete)
-            out.quad([P(q, o - 0.3 * s, gl), P(p, o - 0.3 * s, gl), P(p, o - 0.3 * s, ya + 0.35), P(q, o - 0.3 * s, top + 0.35)],
-              [-wn[0], 0, -wn[2]], [[0, 0], [1, 0], [1, 1], [0, 1]], CONCRETE, concrete)
-            out.quad([P(p, o - 0.3 * s, ya + 0.35), P(p, o, ya + 0.35), P(q, o, top + 0.35), P(q, o - 0.3 * s, top + 0.35)], [0, 1, 0],
-              [[0, 0], [1, 0], [1, 1], [0, 1]], NOSING, concrete)
+            out.quad([P(p, o, gl), P(q, o, gl), P(q, o, tq), P(p, o, tp)], wn, [[0, 0], [1, 0], [1, 1], [0, 1]], cheekRgb, cheekTag)
+            out.quad([P(q, o - 0.3 * s, gl), P(p, o - 0.3 * s, gl), P(p, o - 0.3 * s, tp), P(q, o - 0.3 * s, tq)],
+              [-wn[0], 0, -wn[2]], [[0, 0], [1, 0], [1, 1], [0, 1]], cheekRgb, cheekTag)
+            out.quad([P(p, o - 0.3 * s, tp), P(p, o, tp), P(q, o, tq), P(q, o - 0.3 * s, tq)], [0, 1, 0],
+              [[0, 0], [1, 0], [1, 1], [0, 1]], copeRgb, cheekTag)
           }
         }
         // the handrails: a steel tube on posts, 0.9 m over the treads, down each side (not on a park's trail steps)

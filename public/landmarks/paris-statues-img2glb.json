@@ -2625,61 +2625,6 @@
   "beside": "Palais de Tokyo — the parvis"
  },
  {
-  "id": "la-france-a-la-renaissance",
-  "name": "La France à la Renaissance",
-  "asset": "la-france-a-la-renaissance",
-  "lat": 48.86303,
-  "lon": 2.31381,
-  "bearing": 262,
-  "lodRanges": [
-   30,
-   100
-  ],
-  "note": "img2glb paris-009; facing towards the camera of its photo (54 m)",
-  "beside": "La renommée au combat"
- },
- {
-  "id": "la-france-de-charlemagne",
-  "name": "La France de Charlemagne",
-  "asset": "la-france-de-charlemagne",
-  "lat": 48.8643,
-  "lon": 2.31394,
-  "bearing": 280,
-  "lodRanges": [
-   30,
-   90
-  ],
-  "note": "img2glb paris-009; facing towards the camera of its photo (21 m)",
-  "beside": "La renommée des arts"
- },
- {
-  "id": "la-france-moderne",
-  "name": "La France moderne",
-  "asset": "la-france-moderne",
-  "lat": 48.86431,
-  "lon": 2.31328,
-  "bearing": 174,
-  "lodRanges": [
-   30,
-   120
-  ],
-  "note": "img2glb paris-009; facing towards the nearest footway (Cours Albert-Iᵉʳ), 9 m, turned 180° (review)"
- },
- {
-  "id": "la-france-sous-louis-xiv",
-  "name": "La France sous Louis XIV",
-  "asset": "la-france-sous-louis-xiv",
-  "lat": 48.86302,
-  "lon": 2.31315,
-  "bearing": 176,
-  "lodRanges": [
-   30,
-   100
-  ],
-  "note": "img2glb paris-009; facing towards the camera of its photo (5 m)",
-  "beside": "La Renommée de la guerre"
- },
- {
   "id": "la-france-victorieuse",
   "name": "La France Victorieuse",
   "asset": "la-france-victorieuse",
@@ -2969,54 +2914,6 @@
   ],
   "note": "img2glb paris-003; facing towards the nearest footway, 10 m",
   "beside": "Berthe"
- },
- {
-  "id": "la-renommee-au-combat",
-  "name": "La renommée au combat",
-  "asset": "la-renommee-au-combat",
-  "lat": 48.86307,
-  "lon": 2.31381,
-  "bearing": 358,
-  "lodRanges": [
-   45,
-   180
-  ],
-  "raise": 17,
-  "height": 4.5,
-  "note": "img2glb paris-003; facing towards the nearest pedestrian (Promenade des Berges de la Seine — Port des Invalides), 6 m; on top of the 17 m structure way/64959941 under it; Pont Alexandre III gilded Renommée group: 4.5 m (the sizing guess of 2.8–3 m read small on its 17 m pylon; 2026-12-04)",
-  "beside": "La France à la Renaissance"
- },
- {
-  "id": "la-renommee-de-la-guerre",
-  "name": "La Renommée de la guerre",
-  "asset": "la-renommee-de-la-guerre",
-  "lat": 48.86306,
-  "lon": 2.31314,
-  "bearing": 358,
-  "lodRanges": [
-   45,
-   180
-  ],
-  "raise": 17,
-  "height": 4.5,
-  "note": "img2glb paris-003; facing towards the nearest pedestrian (Promenade des Berges de la Seine — Port des Invalides), 6 m; on top of the 17 m structure way/230227015 under it; Pont Alexandre III gilded Renommée group: 4.5 m (the sizing guess of 2.8–3 m read small on its 17 m pylon; 2026-12-04)",
-  "beside": "La France sous Louis XIV"
- },
- {
-  "id": "la-renommee-des-arts",
-  "name": "La renommée des arts",
-  "asset": "la-renommee-des-arts",
-  "lat": 48.86425,
-  "lon": 2.31393,
-  "bearing": 163,
-  "lodRanges": [
-   45,
-   180
-  ],
-  "raise": 17,
-  "height": 4.5,
-  "note": "img2glb paris-003; facing towards the nearest service (Port des Champs-Élysées), 5 m; on top of the 17 m structure way/230227014 under it; Pont Alexandre III gilded Renommée group: 4.5 m (the sizing guess of 2.8–3 m read small on its 17 m pylon; 2026-12-04)",
-  "beside": "La France de Charlemagne"
  },
  {
   "id": "la-renommee-du-roi",
@@ -4364,20 +4261,6 @@
    90
   ],
   "note": "img2glb paris-013; facing towards the camera of its photo (131 m)"
- },
- {
-  "id": "nereide",
-  "name": "Néréide",
-  "asset": "nereide",
-  "lat": 48.86312,
-  "lon": 2.31316,
-  "bearing": 137,
-  "lodRanges": [
-   30,
-   90
-  ],
-  "note": "img2glb paris-013; facing towards the camera of its photo (6 m)",
-  "beside": "La Renommée de la guerre"
  },
  {
   "id": "nicolas-de-condorcet",

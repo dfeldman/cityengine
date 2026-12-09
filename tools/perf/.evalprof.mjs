@@ -3,7 +3,7 @@ const { chromium } = createRequire(import.meta.url)('playwright')
 const root = process.argv[3] || '_evaluateActiveMeshes'
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=metal', '--ignore-gpu-blocklist'] })
 const p = await b.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 })
-await p.goto('http://localhost:5200/?city=paris-centre&at=48.8606,2.3376' + (process.argv[4] ? '&' + process.argv[4] : ''))
+await p.goto('http://localhost:5200/dash.html?city=paris-centre&at=48.8606,2.3376' + (process.argv[4] ? '&' + process.argv[4] : ''))
 await p.waitForFunction('window.gameReady === true', null, { timeout: 240000 })
 await p.waitForTimeout(Number(process.argv[2] || 90000))
 const c = await p.context().newCDPSession(p)

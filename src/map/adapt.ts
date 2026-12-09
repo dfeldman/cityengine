@@ -81,6 +81,9 @@ export function adaptTile(m: MapTile, idx: Pick<MapIndex, 'zFloor' | 'dict' | 't
       if (w.name !== undefined) e.name = dict.names[w.name]
       if (zs.some((z) => z !== 0)) e.heights = zs.map(H)
       if (w.service !== undefined) e.service = w.service
+      if (w.stepPitch !== undefined) e.stepPitch = w.stepPitch / 100
+      if (w.sideRamp) e.sideRamp = true
+      if (w.stoneSteps) e.stoneSteps = true
       if (f & SF.oneway) e.oneway = true
       if (w.layer !== undefined) e.layer = w.layer
       if (f & SF.bridge) e.bridge = true

@@ -164,6 +164,10 @@ interface Variant {
   lift?: number
 }
 
+/** a variant's bake: frames between yields to the renderer, and the longest wait for a frame (ms) */
+const VARIANT_BAKE_CHUNK = 12
+const VARIANT_YIELD_MS = 50
+
 export class BakedCrowd {
   private readonly scene: Scene
   private readonly variants: Variant[] = []
@@ -177,6 +181,22 @@ export class BakedCrowd {
   constructor(scene: Scene, count = 10) {
     this.scene = scene
     this.ready = this.build(count)
+  }
+
+  /*
+   * The rest of a frame before the next step of a variant's bake: a variant was one block of 30-60 ms of main thread (the body's build,
+   * the stride, the bake, the instanced parts, the bike), the biggest share of the first minute's hitches (the Louvre's profile,
+   * 2026-12-08). After the next frame drawn, or VARIANT_YIELD_MS if none is (the render loop not running yet must not hold `ready`).
+   */
+  private breathe(): Promise<void> {
+    // (under the loading screen nobody sees a frame, so only the other tasks get a turn: game.ts START_HOLD, 2026-12-09)
+    if (this.hurry()) return new Promise((done) => setTimeout(done, 0))
+    return new Promise((done) => {
+      let fin = false
+      const go = (): void => { if (!fin) { fin = true; clearTimeout(t); this.scene.onAfterRenderObservable.removeCallback(go); done() } }
+      const t = setTimeout(go, VARIANT_YIELD_MS)
+      this.scene.onAfterRenderObservable.addOnce(go)
+    })
   }
 
   private async build(count: number): Promise<void> {
@@ -322,9 +342,11 @@ export class BakedCrowd {
     await initAssets()
     const geometry = await sharedGeometry().request(spec, 'low')
     if (!geometry) return null
+    await this.breathe()
     const avatar = quietBuild(this.scene, () => new Avatar(this.scene, spec, { geometry, quality: 'low', name: `crowd${index}` }))
     avatar.root.setEnabled(false)
     await avatar.whenReady()
+    await this.breathe()
 
     /*
      * A cyclist's "stride" is one turn of the cranks, and the crank angle is set outright for every frame
@@ -353,7 +375,9 @@ export class BakedCrowd {
     const dt = stride / FRAMES
     const nodes = avatar.root.getChildTransformNodes(false)
     const hold = pram ? handleHold(avatar.root, nodes) : null
+    await this.breathe()
     for (let f = 0; f <= FRAMES; f++) {
+      if (f > 0 && f % VARIANT_BAKE_CHUNK === 0) await this.breathe()
       if (f > 0) { pose(f); avatar.update(dt) }
       avatar.root.computeWorldMatrix(true)
       for (const n of nodes) n.computeWorldMatrix(true)
@@ -363,10 +387,12 @@ export class BakedCrowd {
       data.set(skeleton.getTransformMatrices(body), f * floatsPerFrame)
     }
 
+    await this.breathe()
     const baker = new VertexAnimationBaker(this.scene, body)
     const manager = new BakedVertexAnimationManager(this.scene)
     manager.texture = baker.textureFromBakedVertexData(data)
 
+    await this.breathe()
     /*
      * The kit's own bike, fitted to this body so the feet meet the pedals, frozen with its cranks level and
      * merged by material into a few meshes, instanced with the rider. The legs pedal; the cranks do not turn
@@ -375,6 +401,7 @@ export class BakedCrowd {
     const props: { mesh: Mesh; part: 'frame' | 'plain' }[] = []
     let bike: Bike | null = null
     if (cycle) {
+      await this.breathe()
       bike = new Bike(this.scene, avatar.animator.fit, { name: `crowdBike${index}`, color: '#ffffff', accent: '#e8e4da' })
       bike.update(Math.PI / 2, 0)
       bike.root.computeWorldMatrix(true)

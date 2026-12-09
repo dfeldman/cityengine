@@ -8,7 +8,7 @@
  */
 import { buildGraph, lengthOf, type Edge } from './graph.ts'
 import { Projection } from './geo.ts'
-import { RIDE_OVERRIDES, type ClosedSpec, type WalkSpec } from './overrides.ts'
+import { RIDE_OVERRIDES, type ClosedSpec, type KeepOutSpec, type WalkSpec } from './overrides.ts'
 import { region as regionOf } from './region.ts'
 import { rideGraph, type RideEdge, type RideGraph, type RideMode } from './ridegraph.ts'
 import { isRaised, onSurface, unpackPoints, type CityPackage, type PackedEdge } from './package.ts'
@@ -45,7 +45,7 @@ export function rideFor(city: string, origin: CityPackage['origin'], edges: Edge
   const extra = found.filter((f) => !hand.some((h) => near(h, f) < h.R + f.r))
     .map((f) => ({ name: f.name ?? 'roundabout', lat: f.lat, lon: f.lon, r: f.r, R: f.R }))
   const closed = closedTest(proj, o?.closed ?? [])
-  const kept = closed ? edges.filter((e) => !closed(e)) : edges
+  const kept = keepOut(proj, o?.keepOut ?? [], closed ? edges.filter((e) => !closed(e)) : edges)
   const walks = handWalks(proj, o?.walks ?? [], kept, heightAt)
   return rideGraph(walks.length ? [...kept, ...walks] : kept, mode, {
     corridors: (o?.corridors ?? []).map((c) => ({ street: c.street, from: proj.toLocal(c.from), to: proj.toLocal(c.to), lane: c.lane })),
@@ -85,6 +85,65 @@ function closedTest(proj: Projection, specs: ClosedSpec[]): ((e: Edge) => boolea
     const n = e.points.filter(inside).length
     return n > e.points.length / 2 || inside(e.points[0]) || inside(e.points[e.points.length - 1])
   }
+}
+
+/** how far outside a keep-out box (overrides.ts `KeepOutSpec`) a way bent round it passes, m. Tunable. */
+const KEEP_OUT_CLEAR = 0.7
+/** …the step it is sampled at near the box, m */
+const KEEP_OUT_STEP = 0.5
+
+/**
+ * Every way that passes through a keep-out box bent round it: near the box it is sampled every KEEP_OUT_STEP, and a
+ * sample inside the box grown by KEEP_OUT_CLEAR is moved out to the nearest side. Heights follow the original line.
+ */
+function keepOut(proj: Projection, specs: KeepOutSpec[], edges: Edge[]): Edge[] {
+  if (!specs.length) return edges
+  const boxes = specs.map((c) => {
+    const p = proj.toLocal(c), t = (c.rotateDeg * Math.PI) / 180
+    // local +z along bearing rotateDeg, +x along bearing rotateDeg + 90 (x east, z north), as closedTest
+    return { x: p.x, z: p.z, zx: Math.sin(t), zz: Math.cos(t), xx: Math.cos(t), xz: -Math.sin(t), hx: c.hx + KEEP_OUT_CLEAR, hz: c.hz + KEEP_OUT_CLEAR }
+  })
+  type B = (typeof boxes)[number]
+  const local = (b: B, q: { x: number; z: number }): { u: number; v: number } => {
+    const dx = q.x - b.x, dz = q.z - b.z
+    return { u: dx * b.xx + dz * b.xz, v: dx * b.zx + dz * b.zz }
+  }
+  const near = (b: B, q: { x: number; z: number }, m: number): boolean => { const l = local(b, q); return Math.abs(l.u) < b.hx + m && Math.abs(l.v) < b.hz + m }
+  return edges.map((e) => {
+    const hit = boxes.filter((b) => e.points.some((q, i) => near(b, q, 4) || (i > 0 && near(b, { x: (q.x + e.points[i - 1].x) / 2, z: (q.z + e.points[i - 1].z) / 2 }, 4 + Math.hypot(q.x - e.points[i - 1].x, q.z - e.points[i - 1].z) / 2))))
+    if (!hit.length) return e
+    const hs = e.heights && e.heights.length === e.points.length ? e.heights : undefined
+    const pts: { x: number; z: number }[] = [e.points[0]]
+    const hts: number[] = hs ? [hs[0]] : []
+    let moved = false
+    for (let i = 1; i < e.points.length; i++) {
+      const a = e.points[i - 1], q = e.points[i], L = Math.hypot(q.x - a.x, q.z - a.z)
+      const close = hit.some((b) => near(b, a, L + 1) || near(b, q, L + 1))
+      const n = close ? Math.max(1, Math.ceil(L / KEEP_OUT_STEP)) : 1
+      for (let k = 1; k <= n; k++) {
+        const t = k / n
+        let p = { x: a.x + (q.x - a.x) * t, z: a.z + (q.z - a.z) * t }
+        let out = false
+        for (const b of hit) {
+          const l = local(b, p)
+          if (Math.abs(l.u) >= b.hx || Math.abs(l.v) >= b.hz) continue
+          // out to the nearest side
+          const du = b.hx - Math.abs(l.u), dv = b.hz - Math.abs(l.v)
+          const u = du < dv ? Math.sign(l.u || 1) * b.hx : l.u, v = du < dv ? l.v : Math.sign(l.v || 1) * b.hz
+          p = { x: b.x + u * b.xx + v * b.zx, z: b.z + u * b.xz + v * b.zz }
+          moved = true
+          out = true
+        }
+        // (only the moved samples and the way's own vertices are kept: classify's off-street test reads a path at its
+        //  quarter points BY INDEX, and a run of samples near one end moved those onto the street beside it)
+        if (!out && k < n) continue
+        pts.push(p)
+        if (hs) hts.push(hs[i - 1] + (hs[i] - hs[i - 1]) * t)
+      }
+    }
+    if (!moved) return e
+    return { ...e, points: pts, length: lengthOf(pts), ...(hs ? { heights: hts } : {}) }
+  })
 }
 
 /** a hand-laid walk's loose end joins the nearest way's end this near (m) */

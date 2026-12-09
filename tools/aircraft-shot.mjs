@@ -9,7 +9,7 @@ const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=metal', 
 const p = await (await b.newContext({ viewport: { width: +W, height: +H } })).newPage()
 const errs = []
 p.on('pageerror', (e) => errs.push('PAGEERR ' + String(e).slice(0, 300)))
-await p.goto(`http://localhost:5200/?city=${city}&dev=1&aircraft=3`)
+await p.goto(`http://localhost:5200/dash.html?city=${city}&dev=1&aircraft=3`)
 try {
   await p.waitForFunction('window.riderReady === true && !!window.__aircraft', null, { timeout: 180000 })
 } catch (e) { console.log('TIMEOUT', errs.slice(-4).join('\n')); await b.close(); process.exit(1) }

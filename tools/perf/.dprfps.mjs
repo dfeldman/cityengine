@@ -4,7 +4,7 @@ const { chromium } = createRequire(import.meta.url)('playwright')
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=metal', '--ignore-gpu-blocklist'] })
 for (const d of (process.argv[2] || '1,1.25,1.5,2').split(',')) {
   const p = await b.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 })
-  await p.goto(`http://localhost:5200/?city=paris-centre&at=48.8606,2.3376&dpr=${d}`)
+  await p.goto(`http://localhost:5200/dash.html?city=paris-centre&at=48.8606,2.3376&dpr=${d}`)
   await p.waitForFunction('window.gameReady === true', null, { timeout: 240000 })
   await p.waitForTimeout(120000)
   const r = await p.evaluate(`new Promise((done) => { const s = window.__scene, t = []; let last = performance.now()

@@ -185,7 +185,7 @@ export interface Region {
   terrainTweaks?: TerrainTweakSpec[]
   /** baked areas of kind `from` whose pieces centre inside `ring` ([lat, lon]) are drawn as `to` instead, as their tile loads:
    *  a mis-tagged OSM polygon fixed without a rebake (render/city.ts ingest) */
-  retypeAreas?: { name: string; from: string; to: 'park' | 'grass' | 'paved'; ring: [number, number][] }[]
+  retypeAreas?: { name: string; from: string; to: 'park' | 'grass' | 'paved'; ring: [number, number][]; /** a paved square's own colour in place of the city's (the Cour Napoléon's grey granite) */ tint?: [number, number, number] }[]
   stripedStreets?: { street: string; from: [number, number]; to: [number, number]; cobbles?: number }[]
   /**
    * Areas whose sidewalks are crowded with furniture (render/city.ts, owner 2026-10-17 of Fisherman's Wharf: "a LOT of

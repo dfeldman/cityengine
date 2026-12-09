@@ -148,7 +148,8 @@
   "skip": "a Fontaine Stravinsky piece: one photo of the whole fountain made the same model for all six, and the landmark \"Fontaine Stravinsky\" stands there"
  },
  "la-france-moderne": {
-  "turn": 180
+  "turn": 180,
+  "skip": "placed by hand in paris-statues.json as alex3-france-moderne, on the drawn Pont Alexandre III structure (its OSM node is 4–11 m off the drawn deck/pylon; 2026-12-09)"
  },
  "la-garonne": {
   "skip": "photo shows something else (sizes reader)"
@@ -383,14 +384,29 @@
  },
  "la-renommee-au-combat": {
   "height": 4.5,
-  "note": "Pont Alexandre III gilded Renommée group: 4.5 m (the sizing guess of 2.8–3 m read small on its 17 m pylon; 2026-12-04)"
+  "note": "Pont Alexandre III gilded Renommée group: 4.5 m (the sizing guess of 2.8–3 m read small on its 17 m pylon; 2026-12-04)",
+  "skip": "placed by hand in paris-statues.json as alex3-renommee-combat, on the drawn Pont Alexandre III structure (its OSM node is 4–11 m off the drawn deck/pylon; 2026-12-09)"
  },
  "la-renommee-de-la-guerre": {
   "height": 4.5,
-  "note": "Pont Alexandre III gilded Renommée group: 4.5 m (the sizing guess of 2.8–3 m read small on its 17 m pylon; 2026-12-04)"
+  "note": "Pont Alexandre III gilded Renommée group: 4.5 m (the sizing guess of 2.8–3 m read small on its 17 m pylon; 2026-12-04)",
+  "skip": "placed by hand in paris-statues.json as alex3-renommee-guerre, on the drawn Pont Alexandre III structure (its OSM node is 4–11 m off the drawn deck/pylon; 2026-12-09)"
  },
  "la-renommee-des-arts": {
   "height": 4.5,
-  "note": "Pont Alexandre III gilded Renommée group: 4.5 m (the sizing guess of 2.8–3 m read small on its 17 m pylon; 2026-12-04)"
+  "note": "Pont Alexandre III gilded Renommée group: 4.5 m (the sizing guess of 2.8–3 m read small on its 17 m pylon; 2026-12-04)",
+  "skip": "placed by hand in paris-statues.json as alex3-renommee-arts (and alex3-renommee-sciences), on the drawn Pont Alexandre III structure (its OSM node is 4–11 m off the drawn deck/pylon; 2026-12-09)"
+ },
+ "la-france-a-la-renaissance": {
+  "skip": "placed by hand in paris-statues.json as alex3-france-renaissance, on the drawn Pont Alexandre III structure (its OSM node is 4–11 m off the drawn deck/pylon; 2026-12-09)"
+ },
+ "la-france-sous-louis-xiv": {
+  "skip": "placed by hand in paris-statues.json as alex3-france-louis-xiv, on the drawn Pont Alexandre III structure (its OSM node is 4–11 m off the drawn deck/pylon; 2026-12-09)"
+ },
+ "la-france-de-charlemagne": {
+  "skip": "placed by hand in paris-statues.json as alex3-france-charlemagne, on the drawn Pont Alexandre III structure (its OSM node is 4–11 m off the drawn deck/pylon; 2026-12-09)"
+ },
+ "nereide": {
+  "skip": "placed by hand in paris-statues.json as alex3-nereide, on the drawn Pont Alexandre III structure (its OSM node is 4–11 m off the drawn deck/pylon; 2026-12-09)"
  }
 }

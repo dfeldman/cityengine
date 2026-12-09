@@ -211,6 +211,12 @@ export interface Way {
   /** a `trench` way's walls end this many dm from end a (negative: from end b); absent, it is walled all along */
   trenchTo?: number
   service?: string
+  /** steps: cm per step, the way's length over its OSM step_count (city/package.ts PackedEdge `stepPitch`) */
+  stepPitch?: number
+  /** steps: a cobbled ramp each side (PackedEdge `sideRamp`) */
+  sideRamp?: 1
+  /** steps laid in stone (PackedEdge `stoneSteps`) */
+  stoneSteps?: 1
   /** v2 junction node ids at the two ends, while refs are derived from them */
   a?: number
   b?: number

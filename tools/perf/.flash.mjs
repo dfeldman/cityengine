@@ -4,7 +4,7 @@ const { chromium } = require('playwright')
 const q = process.argv[2] || ''
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=metal', '--ignore-gpu-blocklist'] })
 const p = await b.newPage({ viewport: { width: 960, height: 600 } })
-await p.goto(`http://localhost:5200/?city=paris-centre&at=48.8606,2.3376${q}`)
+await p.goto(`http://localhost:5200/dash.html?city=paris-centre&at=48.8606,2.3376${q}`)
 await p.waitForFunction('window.gameReady === true', null, { timeout: 240000 })
 await p.mouse.click(480, 300).catch(() => {})
 for (let i = 0; i < 5; i++) await p.keyboard.press('Shift+ArrowUp')

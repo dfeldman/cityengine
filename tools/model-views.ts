@@ -17,7 +17,7 @@ const city = arg('city', 'paris-centre')
 const name = arg('name')
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=metal', '--ignore-gpu-blocklist'] })
 const page = await browser.newPage({ viewport: VIEWPORT })
-await page.goto(`http://localhost:${arg('port', '5200')}/?city=${city}&freeze=1&without=life`)
+await page.goto(`http://localhost:${arg('port', '5200')}/dash.html?city=${city}&freeze=1&without=life`)
 await page.waitForFunction('window.gameReady === true && window.riderReady === true', null, { timeout: 180_000 })
 const origin = await page.evaluate('window.__pkg.origin') as { lat: number; lon: number }
 // the landmark may be in a tile not yet in: look at it first

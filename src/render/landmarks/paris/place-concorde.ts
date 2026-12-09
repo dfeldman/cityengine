@@ -185,8 +185,26 @@ function city(out: MeshBuilder, x: number, z: number): void {
 
 /** the pedestals at the square's two ends (PLAN-PLACE-CONCORDE.md step 1): plan and height, metres */
 const GATE_PIER = { w: 2.4, d: 3.2, h: 4.6 }
-const MARLY_BASE = { w: 4.6, d: 2.6, h: 4.0 }
+/**
+ * A Marly pedestal, from Commons photos ('Avenue des Champs-Élysées 01.jpg', 'Paris 20080731 - Marly Horses…') and the cadastre's
+ * 3.8 × 2.7 m footprint (OSM way/553416270): about twice the 3.4 m group. Plan sizes are [x, z]; the long side runs along the
+ * frame's z (the horse's length, NNE–SSW across the avenue), the groom's face towards +x (the Concorde). Heights are tops (m) over
+ * the pavement, which is MARLY_SINK over the frame's y = 0 (the loader sinks a point entry half a metre: plaza-common.ts G).
+ */
+const MARLY_SINK = 0.5
+const MARLY = {
+  plinth: { size: [2.8, 3.9], top: 0.45 },  // the bottom course
+  block: { size: [2.6, 3.7], top: 1.7 },    // the lower block
+  step: { size: [2.45, 3.5], top: 1.95 },   // the set-back moulding
+  die: { size: [2.2, 3.2], top: 5.15 },     // the tall die with its sign
+  frieze: { size: [2.45, 3.45], top: 5.75 },// the carved frieze under the cornice
+  cornice: { size: [2.8, 3.8], top: 6.15 },
+  slab: { size: [2.3, 3.2], top: 6.6 },     // the stepped slab the group's rock stands on (attach y 7.1 = top + sink in paris-statues.json msc-marly-*)
+}
 const PIER_STONE: Rgb = [0.76, 0.73, 0.66]
+/** the Marly pedestals' stone: a pale grey limestone, a little warm (Commons 'Avenue des Champs-Élysées 01.jpg' reads
+ *  #a49e89 in flat light). PIER_STONE came out cream-yellow in sun (#faecad in a 2026-12-09 shot; the light warms it), so this one is set cool */
+const MARLY_STONE: Rgb = [0.6, 0.62, 0.67]
 
 /** a pedestal: a base course, the die, the cornice; returns its top */
 function pedestal(out: MeshBuilder, p: { w: number; d: number; h: number }): number {
@@ -205,7 +223,17 @@ export function concordeGatePier(out: MeshBuilder, _fit: Fit): void {
   horseman(out, 0, pedestal(out, GATE_PIER), 0, -Math.PI / 2, [0.84, 0.81, 0.74], 1, true)
 }
 
-/** A pedestal of Coustou's Chevaux de Marly at the Champs-Élysées end (OSM way/553416270, way/553416271; copies), its stand-in horse facing the square. */
+/**
+ * A pedestal of Coustou's Chevaux de Marly at the Champs-Élysées end (OSM way/553416270, way/553416271; copies). The groups
+ * themselves are GLBs in the statue pool (paris-statues.json msc-marly-nord / msc-marly-sud), attached on MARLY.slab's top.
+ */
 export function marlyPedestal(out: MeshBuilder, _fit: Fit): void {
-  horseman(out, 0, pedestal(out, MARLY_BASE), 0, Math.PI / 2, [0.84, 0.81, 0.74], 1.1, false)
+  let y = 0
+  const parts = [MARLY.plinth, MARLY.block, MARLY.step, MARLY.die, MARLY.frieze, MARLY.cornice, MARLY.slab]
+  const tone = [0.9, 0.97, 1.03, 1, 1.06, 1.06, 0.94]
+  parts.forEach((p, i) => {
+    const top = p.top + MARLY_SINK
+    box(out, 0, (y + top) / 2, 0, p.size[0] / 2, (top - y) / 2, p.size[1] / 2, shade(MARLY_STONE, tone[i]), FIXED)
+    y = top
+  })
 }

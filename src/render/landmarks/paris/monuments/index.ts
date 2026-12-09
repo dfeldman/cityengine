@@ -150,6 +150,7 @@ import { fontainePastorale } from './minor/fontaine-pastorale.ts'
 import { fontaineSquareTolstoi } from './minor/fontaine-square-tolstoi.ts'
 import { monumentOpex } from './minor/monument-opex.ts'
 import { danseFontaineEmergente } from './minor/danse-fontaine-emergente.ts'
+import { equilibreHogommat } from './minor/equilibre-hogommat.ts'
 import { fusillesCascade } from './minor/fusilles-cascade.ts'
 import { fontaineSaintSulpice } from './fontaine-saint-sulpice.ts'
 import { fontaineQuatreSaisons } from './fontaine-quatre-saisons.ts'
@@ -304,6 +305,7 @@ export const PARIS_MONUMENTS: Record<string, (out: MeshBuilder, fit: Fit) => voi
   fontaineMarcheCarmes,
   fontaineReservoirMontmartre,
   danseFontaineEmergente,
+  equilibreHogommat,
   fusillesCascade,
   fontaineSaintSulpice,
   droitsDeLHomme,

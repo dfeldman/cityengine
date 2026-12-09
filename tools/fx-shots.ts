@@ -12,7 +12,7 @@ import { chromium } from 'playwright'
 const arg = (n: string, f = ''): string => (process.argv.find((a) => a.startsWith(`--${n}=`)) ?? `=${f}`).split('=').slice(1).join('=')
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=metal', '--ignore-gpu-blocklist'] })
 const page = await browser.newPage({ viewport: VIEWPORT })
-await page.goto(`http://localhost:${arg('port', '5200')}/?city=${arg('city', 'paris-centre')}&at=${arg('at')}&freeze=1&dev=1&without=life${arg('without') ? ',' + arg('without') : ''}${arg('view') ? `&view=${arg('view')}` : ''}${arg('extra') ? `&${arg('extra')}` : ''}`)
+await page.goto(`http://localhost:${arg('port', '5200')}/dash.html?city=${arg('city', 'paris-centre')}&at=${arg('at')}&freeze=1&dev=1&without=life${arg('without') ? ',' + arg('without') : ''}${arg('view') ? `&view=${arg('view')}` : ''}${arg('extra') ? `&${arg('extra')}` : ''}`)
 await page.waitForFunction('window.gameReady === true && window.riderReady === true', null, { timeout: 180_000 })
 await page.waitForFunction('window.treesReady === true', null, { timeout: 120_000 }).catch(() => {})
 await page.addStyleTag({ content: 'body > *:not(canvas):not(#app), #minimap { visibility: hidden !important }' })

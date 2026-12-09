@@ -2,7 +2,7 @@ import { createRequire } from 'node:module'
 const { chromium } = createRequire(import.meta.url)('playwright')
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=metal', '--ignore-gpu-blocklist'] })
 const p = await b.newPage({ viewport: { width: 960, height: 600 } })
-await p.goto('http://localhost:5200/?city=paris-centre&at=48.8606,2.3376')
+await p.goto('http://localhost:5200/dash.html?city=paris-centre&at=48.8606,2.3376')
 await p.waitForFunction('window.gameReady === true', null, { timeout: 240000 })
 await p.waitForTimeout(Number(process.argv[2] || 60000))
 const r = await p.evaluate(`new Promise((done) => {

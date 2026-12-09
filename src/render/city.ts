@@ -44,7 +44,7 @@ import { Clocks } from './clocks.ts'
 import { GRASS_TYPE, grassCode, getGrassDetail } from './grass-glsl.ts'
 import { PLAZA_TYPE, plazaCode } from './plaza-glsl.ts'
 import { GardenTiles, GARDEN_TINT, insideRing as inGardenRing } from './garden.ts'
-import { MeshBuilder, buildBuilding, capPolygon, fronts, type StreetFacing, capPolygonWithHolesSteps, type Arch, type AtlasManifest, type Ring } from './buildings.ts'
+import { MeshBuilder, buildBuilding, capPolygon, fronts, recordWalls, type DrawnWall, type StreetFacing, type Arch, type AtlasManifest, type Ring, capPolygonWithHolesSteps } from './buildings.ts'
 import { archSize, passageArches } from './passages.ts'
 import { capUnderDecks } from './deck-cap.ts'
 import { LID_SLAB_T, LID_TOP_SINK, LID_TOP_GROUND, inOutline } from './bridge-structures.ts'
@@ -94,6 +94,9 @@ import { TILE, nearOf, tileKey, tileOf, tilesOfLine, type Near, type TileData, t
 import { layoutLot, type Stall } from '../city/parking.ts'
 
 /** A subsystem drawn per tile: `build` returns the tile's meshes (disposed with the tile). */
+/** every drawn building's walls, by building id, as buildings.ts recorded them (render/signs.ts places shop signs from them) */
+export const DRAWN_WALLS = new Map<number, DrawnWall[]>()
+
 export interface TileLayer {
   name: string
   build(near: Near, rect: { x0: number; z0: number; x1: number; z1: number }): Mesh[]
@@ -102,6 +105,8 @@ export interface TileLayer {
   buildSteps?(near: Near, rect: { x0: number; z0: number; x1: number; z1: number }): Generator<void, Mesh[], void>
   /** how far from the rider's tile it is built, in tiles (Chebyshev); every built tile when absent */
   range?: number
+  /** a built tile's layer is out of date and should be built again (signs: a shop's building was drawn after it, by a neighbour tile) */
+  stale?(key: string): boolean
   /** a tile's meshes were dropped: give back anything held for it (atlas cells) */
   release?(key: string): void
 }
@@ -630,6 +635,11 @@ function drapeRigid(out: MeshBuilder, terrain: Terrain): void {
   }
   for (let v = 0; v < own.length; v++) pos[v * 3 + 1] += Number.isNaN(own[v]) ? terrain.heightAt(pos[v * 3], pos[v * 3 + 2]) : own[v]
 }
+
+/** retaining walls (PackedWall railing 'retaining'): how far across the wall the two grounds are read (m), the parapet over the high
+ *  side, the wall's half-thickness, its buff rubble and pale coping (Montmartre's meulière, owner 2026-12-07) */
+const RETAIN_PROBE = 2.2, RETAIN_PARAPET = 0.9, RETAIN_HALF = 0.3
+const RETAIN_RUBBLE: [number, number, number] = [0.66, 0.6, 0.5], RETAIN_COPING: [number, number, number] = [0.8, 0.77, 0.7]
 
 /** A flat ribbon of the given width along a polyline: one street, one layer. */
 /**
@@ -2437,6 +2447,8 @@ export class City {
    * neighbours, and they are disposed with the tile — so a subsystem costs only where the rider is.
    */
   private readonly layers: TileLayer[] = []
+  /** the buildings whose walls each tile put in DRAWN_WALLS, to take out with it */
+  private readonly drawnIn = new Map<string, number[]>()
   /** where the layers' tile data comes from (the prepared city, cut into tiles) */
   source: TileSource | null = null
   private readonly nearCache = new Map<string, Near>()
@@ -2505,7 +2517,7 @@ export class City {
     if (pkg.origin) this.terrain.tweaks = prepareTweaks([...levelPlanTweaks(this.region.levelPlans), ...(this.region.terrainTweaks ?? [])], new Projection(pkg.origin), (x, z) => this.terrain.rawHeightAt(x, z))
     if (pkg.origin) {
       const proj = new Projection(pkg.origin)
-      this.retypes = (this.region.retypeAreas ?? []).map((r) => ({ from: r.from, to: r.to, ring: r.ring.flatMap(([lat, lon]) => { const q = proj.toLocal({ lat, lon }); return [q.x, q.z] }) }))
+      this.retypes = (this.region.retypeAreas ?? []).map((r) => ({ from: r.from, to: r.to, tint: r.tint, ring: r.ring.flatMap(([lat, lon]) => { const q = proj.toLocal({ lat, lon }); return [q.x, q.z] }) }))
     }
     // the ground at the quay walls read side by side (city/wall-ground.ts), after the tweaks have read it as shipped
     if (WG_ON && pkg.quayWalls?.length) this.terrain.walls = new WallGround(pkg.quayWalls)
@@ -2623,6 +2635,16 @@ export class City {
   private waterWalls: WallGround | null = null
   /** within a quay wall's reach (terrain.walls), in a street's cut, or where a street is levelled off the raw ground (a street's
    *  retaining wall stands at that corridor's edge): where a steep ground triangle stands in front of a wall face (WT_OCC_BANKS) */
+  /** a steep ground triangle at a street's edge with a retaining stone over it: the street's FILL side, raised WT_WALL_FACE_RAISE m or
+   *  more (the streets' pass builds stone only there, and not on a Paris bridge's outline). Not a cut's bank, nor a quay wall's ground:
+   *  nothing stands in front of those, and the ramp is all there is */
+  private underStone(v: [number, number, number][]): boolean {
+    const t = this.terrain
+    let raise = 0
+    for (const q of v) raise = Math.max(raise, t.heightAt(q[0], q[2]) - t.rawHeightAt(q[0], q[2]))
+    if (raise < WT_WALL_FACE_RAISE) return false
+    return !(this.region.viaduct === 'paris' && this.onOutline((v[0][0] + v[1][0] + v[2][0]) / 3, (v[0][2] + v[1][2] + v[2][2]) / 3))
+  }
   private nearWallOrCut(x: number, z: number): boolean {
     const t = this.terrain
     if (t.walls && t.walls.side(x, z, t.stepAt(x, z)) !== 0) return true
@@ -2638,7 +2660,7 @@ export class City {
   }
 
   /** regions.json `retypeAreas`, in local metres: set with the tweaks */
-  private retypes: { from: string; to: PackedArea['kind']; ring: number[] }[] = []
+  private retypes: { from: string; to: PackedArea['kind']; ring: number[]; tint?: [number, number, number] }[] = []
   /** LAMP_RULES with their boxes in local metres (render/lamp-rules.ts), made on first use */
   private lampRulesLocal: { rule: LampRule; x0: number; z0: number; x1: number; z1: number }[] | null = null
   /** the famous-lamp rule a street falls under, if any: its name, and its middle point inside the rule's box */
@@ -2665,7 +2687,7 @@ export class City {
         const p = unpackPoints(a.ring)
         let x = 0, z = 0
         for (const q of p) { x += q.x; z += q.z }
-        if (p.length && inRing(r.ring, x / p.length, z / p.length)) { a.kind = r.to; delete (a as { level?: number }).level }
+        if (p.length && inRing(r.ring, x / p.length, z / p.length)) { a.kind = r.to; delete (a as { level?: number }).level; if (r.tint) { (a as { tint?: [number, number, number] }).tint = r.tint; delete a.surface } }
       }
     }
     if (this.light.has(t.key)) {
@@ -3147,6 +3169,7 @@ export class City {
     this.tiles.delete(k)
     this.nearCache.delete(k)
     this.heads.delete(k)
+    this.dropDrawn(k)
     return true
   }
 
@@ -3205,10 +3228,10 @@ export class City {
    * the water with no sand near it is a wall.
    */
   private revetmentIn: Map<string, Point[][]> | null = null
-  private railingIn: Map<string, { pts: Point[]; wall: boolean }[]> | null = null
+  private railingIn: Map<string, { pts: Point[]; wall: boolean; retaining?: number }[]> | null = null
 
   /** the park railings and walls (PackedWall.railing) in a tile, each piece filed by the tile it starts in */
-  private railingsOf(k: string): { pts: Point[]; wall: boolean }[] {
+  private railingsOf(k: string): { pts: Point[]; wall: boolean; retaining?: number }[] {
     if (!this.railingIn) {
       this.railingIn = new Map()
       for (const w of this.pkg.walls ?? []) {
@@ -3217,7 +3240,7 @@ export class City {
         for (let i = 1; i < pts.length; i++) {
           const at = key(...tileOf(pts[i - 1].x, pts[i - 1].z))
           const list = this.railingIn.get(at) ?? []
-          list.push({ pts: [pts[i - 1], pts[i]], wall: w.railing === 'wall' })
+          list.push({ pts: [pts[i - 1], pts[i]], wall: w.railing === 'wall', ...(w.railing === 'retaining' ? { retaining: w.height ?? 0 } : {}) })
           this.railingIn.set(at, list)
         }
       }
@@ -3572,6 +3595,7 @@ export class City {
         this.tiles.delete(k)
         this.nearCache.delete(k)
         this.heads.delete(k)
+        this.dropDrawn(k)
       }
     }
     // the layers, each out to its own range
@@ -3595,6 +3619,11 @@ export class City {
             const ms = this.stepLayer(k, t, layer, layerSpent)
             if (ms) t.layers.set(layer.name, ms); else waiting++
           }
+        } else if (have && d <= range && layer.stale?.(k)) {
+          if (layerSpent()) { waiting++; continue }
+          for (const m of have) m.dispose()
+          layer.release?.(k)
+          t.layers.set(layer.name, this.buildLayer(k, layer))
         } else if (have && d > range + 1) {
           for (const m of have) m.dispose()
           t.layers.delete(layer.name)
@@ -3633,6 +3662,11 @@ export class City {
   /** nothing left to build round the last position given to `update` */
   idle = false
   private readonly layerByName = new Map<string, TileLayer>()
+
+  private dropDrawn(k: string): void {
+    for (const id of this.drawnIn.get(k) ?? []) DRAWN_WALLS.delete(id)
+    this.drawnIn.delete(k)
+  }
 
   private buildLayer(k: string, layer: TileLayer): Mesh[] {
     if (!this.source) return []
@@ -3971,9 +4005,10 @@ export class City {
           // (by most of its corners, not its first: a walk mapped as an area often starts at the gate, just outside, and stayed grey. Batch 7, 2026-10-31)
           && (() => { const r = unpackPoints(a.ring), ps = areasHere.filter((p) => p.kind === 'park').map((p) => unpackPoints(p.ring)); return r.filter((q) => ps.some((p) => inGardenRing(p, q.x, q.z))).length * 2 >= r.length })()
         // (a Paris square is grey-gold limestone and setts, not the sandy tan of a Californian plaza: the Concorde, the Vendôme and the parvis read as sand in patches, their outlines stepped by the pavements round them. Near a pavement's colour, the steps go; owner, "the Concorde's paving")
-        const tint = walkInGarden ? GARDEN_TINT.gravel : a.kind === 'paved' && !a.surface && !a.brick && this.pkg.region === 'paris' ? PARIS_SQUARE : a.surface ? SURFACE_ON_PAGE[a.surface] : a.kind === 'sand' ? SAND_ON_PAGE : a.brick && this.region.brickStreets ? this.region.brickStreets.colour : a.beds ? (a.moss ? MOSS : BEDS) : wet ? WET_ROCK : AREA_TINT[a.kind]
+        const tint = (a as { tint?: [number, number, number] }).tint ?? (walkInGarden ? GARDEN_TINT.gravel : a.kind === 'paved' && !a.surface && !a.brick && this.pkg.region === 'paris' ? PARIS_SQUARE : a.surface ? SURFACE_ON_PAGE[a.surface] : a.kind === 'sand' ? SAND_ON_PAGE : a.brick && this.region.brickStreets ? this.region.brickStreets.colour : a.beds ? (a.moss ? MOSS : BEDS) : wet ? WET_ROCK : AREA_TINT[a.kind])
         // (a paved square's paving, drawn by the ground shader: render/plaza-glsl.ts)
-        const pz = a.kind === 'paved' && !a.surface && !a.brick && !walkInGarden ? plazaType(this.pkg.region === 'paris', unpackPoints(a.ring)) : 0
+        // (a square given its own tint by regions.json retypeAreas is one stone throughout: slabs, not the small pieces' setts that came out brown)
+        const pz = a.kind === 'paved' && !a.surface && !a.brick && !walkInGarden ? ((a as { tint?: unknown }).tint && FACADE_DETAIL !== 0 ? PLAZA_TYPE.slabs : plazaType(this.pkg.region === 'paris', unpackPoints(a.ring))) : 0
         yield* capPolygonWithHolesSteps(into, [unpackPoints(a.ring), ...(a.holes ?? []).map(unpackPoints)],
           // (a Paris square's plain paving: the concrete page at 2.4 m read as tan planks across the Concorde and the parvis of Notre-Dame)
           0.02, tint, grassKind(a, tint) || (pz ? plazaCode(pz) : 0), a.kind === 'sand' || a.surface ? 1 : a.kind === 'paved' && this.pkg.region === 'paris' ? 24 : 2.4, a.kind === 'sand' ? Math.min(AREA_MAX_EDGE, SAND_MAX_EDGE) : AREA_MAX_EDGE)
@@ -4137,7 +4172,8 @@ export class City {
        * across the grass. Asphalt, dirt or gravel, no slop and no kerb: what the park's references show. Each surface
        * its own mesh in the corridor's group, so a drive that crosses a trail paints over it.
        */
-      else if (e.foot && e.kind !== 'steps') {
+      // (and not on a trail page either: a square's walk drawn as setts laid a tan band over the Cour Napoléon's grey granite, 2026-12-07)
+      else if (e.foot && e.kind !== 'steps' && !e.inSquare) {
         // (a Paris garden's walks are the pale raked stabilisé. The bake calls an untagged way asphalt, and nearly all of them are untagged)
         const stabilise = this.pkg.region === 'paris' && (e.kind === 'footway' || e.kind === 'path' || e.kind === 'pedestrian') && (e.surface === 'gravel' || e.surface === 'asphalt' || e.surface === 'concrete')
         const page = stabilise ? 'sand' : TRAIL_PAGE[e.surface] ?? 'asphalt'
@@ -4694,6 +4730,9 @@ export class City {
       // (the base ground's triangles at a wall or a drop again, depth only, WT_OCC_SINK under it, in the building group: the depth is
       //  cleared before that group, the coarse ground occluder sinks to the bottom of a drop, and a trench's far face drew over the near
       //  ground — owner, 2026-11-10, the Quai de Bercy underpass)
+      // (steep ground at a wall's face, not occluded above: its colour showed through the stone's face in a zigzag and flickered as the
+      //  depths tied, Sausalito 2026-12-06. Drawn no more; the stone is the face, and the depth copies stay)
+      const wallSteep = new Set<number>()
       if (marked?.length) {
         const occ = new MeshBuilder()
         let mi = 0
@@ -4707,7 +4746,7 @@ export class City {
           //  trench wall's face; as depth it hid the face and left the bare ramp — owner, 2026-11-10, 48.829999,2.386548)
           let steep = false
           for (let q = 0; q < 3 && !steep; q++) { const a0 = v[q], b0 = v[(q + 1) % 3], l = Math.hypot(a0[0] - b0[0], a0[2] - b0[2]) || 1e-6; if (Math.abs(a0[1] - b0[1]) > WT_OCC_GRADE * l) steep = true }
-          if (steep && (!WT_OCC_BANKS || v.some((q) => this.nearWallOrCut(q[0], q[2])) || this.nearWallOrCut((v[0][0] + v[1][0] + v[2][0]) / 3, (v[0][2] + v[1][2] + v[2][2]) / 3))) continue
+          if (steep && (!WT_OCC_BANKS || v.some((q) => this.nearWallOrCut(q[0], q[2])) || this.nearWallOrCut((v[0][0] + v[1][0] + v[2][0]) / 3, (v[0][2] + v[1][2] + v[2][2]) / 3))) { if (this.underStone(v)) wallSteep.add(t); continue }
           const b0 = occ.positions.length / 3
           for (const q of v) { occ.positions.push(q[0], Math.min(q[1], this.terrain.grassHeightAt(q[0], q[2]) - WT_OCC_SINK), q[2]); occ.normals.push(0, 1, 0); occ.uvs.push(0, 0); occ.colors.push(0.5, 0.5, 0.5, 0) }
           occ.indices.push(b0, b0 + 1, b0 + 2)
@@ -4723,6 +4762,12 @@ export class City {
         //  the trench road below the near quai drew over the ground strip in front of it, its dashes showing through — owner, 2026-11-10)
         for (const g of [GROUP.areas, GROUP.road]) { const c = om.clone(`ground:occluder:drop:${g}:${k}`); if (c) { c.renderingGroupId = g; c.isPickable = false; meshes.push(c) } }
         }
+      }
+      if (WT_WALL_FACE_HIDE && surface === this.pkg.ground && wallSteep.size) {
+        const I = out.indices.slice(), keep: number[] = []
+        for (let t = 0; t < I.length; t += 3) if (!wallSteep.has(t)) keep.push(I[t], I[t + 1], I[t + 2])
+        out.indices.length = 0
+        for (const i of keep) out.indices.push(i)
       }
       out.toVertexData().applyToMesh(m)
       m.material = surface === this.pkg.ground
@@ -5470,7 +5515,8 @@ export class City {
         const iron: [number, number, number] = [0.07, 0.08, 0.09]
         const gilt: [number, number, number] = [0.78, 0.62, 0.26]
         const stone: [number, number, number] = [0.7, 0.67, 0.6]
-        for (const { pts, wall } of list) {
+        const terrain = this.terrain
+        for (const { pts, wall, retaining } of list) {
           for (let i = 1; i < pts.length; i++) {
             const a = pts[i - 1], b = pts[i]
             const L = Math.hypot(b.x - a.x, b.z - a.z)
@@ -5482,6 +5528,24 @@ export class City {
             for (let p = 0; p < n; p++) {
               const mx = a.x + ux * step * (p + 0.5), mz = a.z + uz * step * (p + 0.5)
               if (crossed(a.x + ux * step * p, a.z + uz * step * p, a.x + ux * step * (p + 1), a.z + uz * step * (p + 1))) continue
+              /*
+               * A RETAINING WALL (bake: every Paris `barrier=retaining_wall`): a buff rubble face from below the low ground up to a
+               * parapet over the high, measured across the wall at this piece, and a coping — or, where the terrain shows no such
+               * drop, the wall's tagged height over the low side. Rigid on its anchor, so its top stays level.
+               */
+              if (retaining !== undefined) {
+                const nx = -uz, nz = ux, g0 = terrain.heightAt(mx, mz)
+                const ga = terrain.heightAt(mx + nx * RETAIN_PROBE, mz + nz * RETAIN_PROBE), gb = terrain.heightAt(mx - nx * RETAIN_PROBE, mz - nz * RETAIN_PROBE)
+                const lo = Math.min(ga, gb), drop = Math.abs(ga - gb)
+                const top = (retaining > 0 && drop < retaining * 0.5 ? lo + retaining : Math.max(ga, gb) + RETAIN_PARAPET) - g0
+                const bot = lo - g0 - 0.4
+                if (top - bot < 0.8) continue
+                placeModel(furniture, (o) => {
+                  box(o, 0, (top + bot) / 2, 0, RETAIN_HALF, (top - bot) / 2, step / 2 + 0.02, RETAIN_RUBBLE, surfaceTag('ashlar'))
+                  box(o, 0, top + 0.06, 0, RETAIN_HALF + 0.06, 0.06, step / 2 + 0.03, RETAIN_COPING, surfaceTag('ashlar'))
+                }, mx, 0, mz, heading)
+                continue
+              }
               placeModel(furniture, (o) => {
                 if (wall) { box(o, 0, 1.3, 0, 0.18, 1.3, step / 2 + 0.02, stone, 0); box(o, 0, 2.65, 0, 0.24, 0.06, step / 2 + 0.02, [0.63, 0.6, 0.54], 0); return }
                 box(o, 0, 0.25, 0, 0.16, 0.25, step / 2 + 0.02, stone, 0)                   // the plinth
@@ -6197,7 +6261,9 @@ export class City {
       const railRect = { x0: rtx * TILE, z0: rtz * TILE, x1: (rtx + 1) * TILE, z1: (rtz + 1) * TILE }
       // (a track inside a bridge's own outline rides that bridge's deck — the tram and the Petite Ceinture on Pont National: the bridge holds it up, and a viaduct's columns stood beside both quais under it)
       const parisViaduct = this.region.viaduct === 'paris' ? { stations: this.viaductStations, leaps: [...this.railLeaps.values(), ...[...this.outlines.values()].map((o) => o.ring)] } : undefined
-      for (const r of this.railsIn.get(k) ?? []) railDeck(decks, r, this.terrain, railColour, railRect, parisViaduct)
+      // (the métro's two tracks are two OSM ways 3.4 m apart: each draws its half of the one viaduct, given the other — render/bridges.ts metroViaduct)
+      const tileRails = this.railsIn.get(k) ?? []
+      for (const r of tileRails) railDeck(decks, r, this.terrain, railColour, railRect, parisViaduct && { ...parisViaduct, twins: tileRails })
       for (const [surface, out] of lidRoads) {
         if (out.triangles === 0) continue
         const m = new Mesh(`lidroad:${surface}:${k}`, this.scene)
@@ -6754,6 +6820,11 @@ export class City {
         for (let k = 0; k < n; k++) if (facesStreet(this.awningStreets, ...t(k), nx, nz)) return { rate: rate * 0.35, main: false, rise, pavement: pavement() }
         return null
       }
+      // (each wall as drawn, for the shop signs: signs.ts `slotFor`)
+      const drawn: DrawnWall[] = []
+      DRAWN_WALLS.set(b.id, drawn)
+      ;(this.drawnIn.get(k) ?? this.drawnIn.set(k, []).get(k)!).push(b.id)
+      recordWalls(drawn)
       buildBuilding(out, ring, plan, this.atlas, b.id, 0.16 + foot,
         // (a label's roof: a gable, a hip or a mansard is most of a small building's outline against the sky)
         // (a pitched roof the map calls flat has no height of its own: `||`, not `??` — the bake's 0 drew a mansard as nothing)
@@ -6762,6 +6833,7 @@ export class City {
         // (a label's dormers, or none where it saw none)
         look?.dormers !== undefined && this.region.roofscape ? { ...this.region.roofscape, dormers: look.dormers }
           : look?.dormers ? { chimneys: false, dormers: true } : this.region.roofscape, streetOf, this.off.has('courts') ? [] : (b.holes ?? []).map(unpackPoints), special?.part === 'canopy' ? () => [] : this.archesFor(b, ring, plan.height))
+      recordWalls(null)
       // a label's sign, read off the photograph, over the ground floor of its longest street wall (`?labels=1`)
       // a pump canopy's columns: a pair or a row down its long axis, from the ground to its underside
       if (special?.part === 'canopy' && minHeight && minHeight > 1.5) {
@@ -7107,6 +7179,11 @@ export const RIVER_CLAMP: number | null = 0.3
 /** a quay wall's reach for the water's cut is read as over ground shipped at WATER_WALL_STEP m at least (city/wall-ground.ts) */
 export const WATER_WALL_STEP = 4
 /** the base ground's refined triangles drawn again as depth only in the building group, this far under it (m) */
+/** the base ground's steep triangles under a street's retaining stone come out of the coloured ground: they stood ~0.2 m in front of the
+ *  stone's face and z-fought it in a sawtooth (Sausalito, 2026-12-06). A depth bias on the stone was tried and is not needed: on/off */
+export const WT_WALL_FACE_HIDE = true
+/** …only where the street stands this far over the raw ground (m): the streets' pass gives a side stone from a 0.6 m drop */
+export const WT_WALL_FACE_RAISE = 0.6
 export const WT_OCCLUDE = true, WT_OCC_SINK = 0.05, WT_OCC_GRADE = 1.0
 /**
  * A BARE BANK OCCLUDES (owner, 2026-11-16, Pont de Neuilly, La Défense: pavements, paving and a tunnel portal seen through the

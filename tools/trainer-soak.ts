@@ -21,7 +21,7 @@ const limit = Number(arg('limit', '20'))
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=metal', '--ignore-gpu-blocklist'] })
 const page = await browser.newPage({ viewport: { width: 960, height: 600 } })
 page.on('pageerror', (e) => console.log('pageerror', e.message.slice(0, 200)))
-await page.goto(`http://localhost:${arg('port', '5200')}/?city=${city}&mode=debug&at=${at}${arg('without') ? `&without=${arg('without')}` : ''}`)
+await page.goto(`http://localhost:${arg('port', '5200')}/dash.html?city=${city}&mode=debug&at=${at}${arg('without') ? `&without=${arg('without')}` : ''}`)
 await page.waitForFunction('window.gameReady === true && window.riderReady === true', null, { timeout: 180_000 })
 // (the welcome card, if any, goes the way a trainer rider's would: on its own, or not at all — so nothing is pressed)
 type Ride = { sim?: number; travelled?: number; limit?: string; surface?: string; foot?: boolean; grade?: number; junction?: number | null; hold: string; speed: number; x: number; z: number; lead: { gap: number; speed: number } | null; stalled: number; collisions?: number; lastHit?: unknown }

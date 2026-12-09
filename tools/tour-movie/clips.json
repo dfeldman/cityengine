@@ -80,7 +80,8 @@
    "to": "48.83328,2.41840",
    "title": "Parc zoologique de Paris",
    "animals": "giraffes, flamingos",
-   "kmh": 12
+   "kmh": 12,
+   "note": "giraffes small and far off"
   },
   {
    "name": "menagerie",
@@ -104,7 +105,8 @@
    "at": "48.8655,2.2645",
    "to": "48.8598,2.2618",
    "title": "Lac Inférieur",
-   "animals": "swans"
+   "animals": "swans",
+   "note": "lake hardly in view; same 2 s game freezes on every take (cut out)"
   },
   {
    "name": "versailles-road",
@@ -153,7 +155,8 @@
    "city": "paris-centre",
    "at": "48.8890,2.2440",
    "to": "48.8926,2.2360",
-   "title": "La Défense"
+   "title": "La Défense",
+   "note": "camera clips into a wall about 2/3 through"
   },
   {
    "name": "tuileries",
@@ -174,7 +177,8 @@
    "city": "san-francisco",
    "at": "37.8090,-122.4765",
    "to": "37.8300,-122.4800",
-   "title": "The Golden Gate Bridge"
+   "title": "The Golden Gate Bridge",
+   "note": "towers render as dark blocks"
   },
   {
    "name": "crissy",
@@ -189,7 +193,8 @@
    "at": "37.7705,-122.4935",
    "to": "37.7697,-122.5010",
    "title": "The Bison Paddock",
-   "animals": "bison"
+   "animals": "bison",
+   "note": "bison not visible in the sheet frames"
   },
   {
    "name": "lombard",
@@ -204,7 +209,8 @@
    "city": "san-francisco",
    "at": "37.7751,-122.4315",
    "to": "37.7761,-122.4346",
-   "title": "Alamo Square"
+   "title": "Alamo Square",
+   "note": "camera clips into a bus about 2/3 through"
   },
   {
    "name": "baybridge",

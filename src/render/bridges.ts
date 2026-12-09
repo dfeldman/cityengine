@@ -414,9 +414,9 @@ export function deck(out: MeshBuilder, e: PackedEdge, terrain: Terrain, walk = e
 }
 
 /** An upright box rotated to `heading`, from y0 to y1, half-extents hx (along heading) and hz (across). */
-function pier(out: MeshBuilder, x: number, z: number, y0: number, y1: number, hx: number, hz: number, heading: number): void {
+function pier(out: MeshBuilder, x: number, z: number, y0: number, y1: number, hx: number, hz: number, heading: number, tint: Rgb = UNDER): void {
   const tmp = new MeshBuilder()
-  box(tmp, 0, (y0 + y1) / 2, 0, hx, (y1 - y0) / 2, hz, UNDER, FIXED)
+  box(tmp, 0, (y0 + y1) / 2, 0, hx, (y1 - y0) / 2, hz, tint, FIXED)
   const c = Math.cos(heading)
   const s = Math.sin(heading)
   const base = out.positions.length / 3
@@ -441,12 +441,18 @@ function pier(out: MeshBuilder, x: number, z: number, y0: number, y1: number, hx
  */
 export function railDeck(out: MeshBuilder, r: PackedRail, terrain: Terrain, colour: Rgb,
                          rect?: { x0: number; z0: number; x1: number; z1: number },
-                         paris?: { stations: { x: number; z: number }[]; leaps?: { x: number; z: number }[][] }): void {
+                         paris?: { stations: { x: number; z: number }[]; leaps?: { x: number; z: number }[][]; twins?: PackedRail[] }): void {
   const pts = unpackPoints(r.points)
   if (pts.length < 2 || !r.heights) return
   const f = frames(pts, r.heights)
   // (a station's platforms and canopy are the métro's: a main line's deck passing within 40 m of one is not at it)
-  if (paris) { parisViaduct(out, f, terrain, colour, rect, r.kind === 'subway' ? paris.stations : [], paris.leaps); return }
+  // (the métro's own viaducts — Lines 2 and 6 — are their own design: docs/landmarks/MODEL-METRO-VIADUCTS.md; a main line's keeps the plain one)
+  if (paris && r.kind === 'subway') {
+    const twins = (paris.twins ?? []).filter((t) => t !== r && t.id !== r.id && t.kind === 'subway' && t.bridge && t.heights && t.points.length >= 4)
+    metroViaduct(out, r.id, f, terrain, rect, paris.stations, paris.leaps ?? [], twins.map((t) => ({ id: t.id, f: frames(unpackPoints(t.points), t.heights!) })))
+    return
+  }
+  if (paris) { parisViaduct(out, f, terrain, colour, rect, [], paris.leaps); return }
   const half = 2.2
   const mine = (x: number, z: number): boolean => !rect || (x >= rect.x0 && x < rect.x1 && z >= rect.z0 && z < rect.z1)
   // the runs of consecutive segments in the rect
@@ -837,6 +843,239 @@ function parisViaduct(out: MeshBuilder, f: Frame[], terrain: Terrain, iron: Rgb,
         const y0 = 4.7 + Math.sin(Math.PI * t0) * 1.2
         const y1 = 4.7 + Math.sin(Math.PI * t1) * 1.2
         out.quad([P(a, o0, y0), P(a, o1, y1), P(b, o1, y1), P(b, o0, y0)], [0, 1, 0], [[0, 0], [1, 0], [1, 1], [0, 1]], glass, FIXED)
+      }
+    }
+  }
+}
+
+/**
+ * The Paris Métro's own viaducts (docs/landmarks/MODEL-METRO-VIADUCTS.md): Line 6 over the Boulevards de Grenelle,
+ * Garibaldi, Vincent-Auriol and Saint-Jacques, Line 2 over La Chapelle and La Villette (Formigé, 1900–03). One deck
+ * about 8 m wide carrying both tracks, on a plate girder each side with an iron lattice railing above it; under each
+ * girder a fluted cast-iron Doric column at every bent, a cross girder between the pair, and now and then a masonry
+ * pier. OSM draws each track as its own way, 3.4 m apart: each draws the half of the structure on its outer side,
+ * given its twin (a lone track draws both sides), and the bents follow the twin with the lower id so the columns pair.
+ * Tunables in METRO.
+ */
+const METRO = {
+  /** a parallel track this far off (m) is the other half of the same viaduct */
+  twinMin: 2.0, twinMax: 6.0,
+  /** track centre to the girder's centre line, outer side (deck ≈ 3.4 + 2 × 2.25 ≈ 8 m) */
+  outer: 2.25,
+  span: 20,
+  /** girder plate below rail top, lattice railing above it, panel length of the lattice */
+  girderDepth: 1.05, rail: 1.15, panel: 1.25, girderT: 0.25,
+  /** a masonry pier instead of the columns every n-th bent (0 = none); stations get one at each end anyway */
+  pierEvery: 6, pierLen: 1.7,
+  /** the column: plinth, fluted shaft (sides), Doric capital and abacus (m) */
+  colR: 0.3, colTopR: 0.26, colSides: 16, plinthH: 0.9, plinthHalf: 0.45, capH: 0.35, capR: 0.44, abacusHalf: 0.5,
+  /** Line 2's viaduct is north of this z (m); Line 6 (and anything else) south */
+  line2Z: 1500,
+  station: { half: 36, platform: 2.9, wallIron: 1.1, wallTop: 3.4, roof: 4.6, roofRise: 1.3 },
+}
+/** colours: Line 6's girders a light grey with pale columns; Line 2's a grey-green throughout (Commons photos, 2022) */
+const METRO_LOOK: Record<'l2' | 'l6', { iron: Rgb; col: Rgb; stone: Rgb }> = {
+  l6: { iron: [0.5, 0.52, 0.52], col: [0.74, 0.74, 0.71], stone: [0.74, 0.7, 0.62] },
+  l2: { iron: [0.4, 0.46, 0.44], col: [0.36, 0.41, 0.39], stone: [0.72, 0.68, 0.6] },
+}
+
+/** the signed sideways offset (along fr's normal) to the nearest twin within range, or null */
+function twinOffset(fr: { x: number; z: number; nx: number; nz: number }, twins: { f: Frame[] }[]): number | null {
+  let best: number | null = null
+  for (const t of twins) {
+    for (let i = 1; i < t.f.length; i++) {
+      const a = t.f[i - 1], b = t.f[i]
+      const dx = b.x - a.x, dz = b.z - a.z
+      const L2 = dx * dx + dz * dz || 1
+      const u = Math.max(0, Math.min(1, ((fr.x - a.x) * dx + (fr.z - a.z) * dz) / L2))
+      const px = a.x + dx * u - fr.x, pz = a.z + dz * u - fr.z
+      const d = Math.hypot(px, pz)
+      if (d < METRO.twinMin || d > METRO.twinMax) continue
+      const o = px * fr.nx + pz * fr.nz
+      if (best === null || Math.abs(o) < Math.abs(best)) best = o
+    }
+  }
+  return best
+}
+
+function metroViaduct(out: MeshBuilder, id: number, f: Frame[], terrain: Terrain,
+                      rect: { x0: number; z0: number; x1: number; z1: number } | undefined, stations: { x: number; z: number }[],
+                      leaps: { x: number; z: number }[][], twins: { id: number; f: Frame[] }[]): void {
+  const M = METRO
+  const mine = (x: number, z: number): boolean => !rect || (x >= rect.x0 && x < rect.x1 && z >= rect.z0 && z < rect.z1)
+  const total = f[f.length - 1].s
+  if (total < 1) return
+  const look = METRO_LOOK[f[0].z > M.line2Z ? 'l2' : 'l6']
+  const { iron, col, stone } = look
+  const light: Rgb = [iron[0] * 1.2, iron[1] * 1.2, iron[2] * 1.2]
+  const dark: Rgb = [iron[0] * 0.7, iron[1] * 0.7, iron[2] * 0.7]
+  const at = (s: number): Frame => frameAt(f, s)
+  // the nearest point of this track to (x, z): its distance along, and how far off
+  const nearestS = (q: { x: number; z: number }): { s: number; d: number } => {
+    let bs = 0, bd = Infinity
+    for (let i = 1; i < f.length; i++) {
+      const a = f[i - 1], b = f[i]
+      const dx = b.x - a.x, dz = b.z - a.z
+      const L2 = dx * dx + dz * dz || 1
+      const u = Math.max(0, Math.min(1, ((q.x - a.x) * dx + (q.z - a.z) * dz) / L2))
+      const d = Math.hypot(a.x + dx * u - q.x, a.z + dz * u - q.z)
+      if (d < bd) { bd = d; bs = a.s + (b.s - a.s) * u }
+    }
+    return { s: bs, d: bd }
+  }
+  const P = (fr: Frame, o: number, dy: number): [number, number, number] => [fr.x + fr.nx * o, fr.y + dy, fr.z + fr.nz * o]
+  const UV: [number, number][] = [[0, 0], [1, 0], [1, 1], [0, 1]]
+  // a quad facing `side` across the track (−1/+1), wound to face it
+  const across = (a: Frame, b: Frame, o: number, y0a: number, y0b: number, y1a: number, y1b: number, side: number, c: Rgb): void => {
+    const q: [number, number, number][] = [P(a, o, y0a), P(b, o, y0b), P(b, o, y1b), P(a, o, y1a)]
+    if (side < 0) q.reverse()
+    out.quad(q, [a.nx * side, 0, a.nz * side], UV, c, FIXED)
+  }
+  // the sides this track draws: its outer side only when a twin is beside it, and the deck to halfway across
+  const sides = (fr: Frame): { inner: number; outs: number[] } => {
+    const d = twinOffset(fr, twins)
+    if (d === null) return { inner: 0, outs: [-1, 1] }
+    return { inner: d / 2, outs: [d > 0 ? -1 : 1] }
+  }
+  // ---- the deck, girders and lattice railings, a metre at a time
+  for (let s = 0; s < total - 1e-6; s += 1) {
+    const s1 = Math.min(total, s + 1)
+    const a = at(s), b = at(s1)
+    if (!mine((a.x + b.x) / 2, (a.z + b.z) / 2)) continue
+    const { inner, outs } = sides(a)
+    for (const g of [-0.72, 0.72]) out.quad([P(a, g - 0.05, 0.16), P(a, g + 0.05, 0.16), P(b, g + 0.05, 0.16), P(b, g - 0.05, 0.16)], [0, 1, 0], UV, [0.62, 0.63, 0.64], FIXED)
+    for (const side of outs) {
+      const o = side * M.outer
+      // the deck from the middle (or the far girder) to this girder: ballast-dark top, iron soffit under it
+      const lo = outs.length === 2 ? Math.min(o, 0) : Math.min(inner, o)
+      const hi = outs.length === 2 ? Math.max(o, 0) : Math.max(inner, o)
+      out.quad([P(a, lo, 0), P(a, hi, 0), P(b, hi, 0), P(b, lo, 0)], [0, 1, 0], UV, [0.33, 0.32, 0.3], FIXED)
+      out.quad([P(a, hi, -M.girderDepth * 0.6), P(a, lo, -M.girderDepth * 0.6), P(b, lo, -M.girderDepth * 0.6), P(b, hi, -M.girderDepth * 0.6)], [0, -1, 0], UV, dark, FIXED)
+      // the plate girder: its outer face, inner face, bottom flange and top
+      const t = M.girderT / 2
+      across(a, b, o + side * t, -M.girderDepth, -M.girderDepth, 0.25, 0.25, side, iron)
+      across(a, b, o - side * t, -M.girderDepth, -M.girderDepth, 0.25, 0.25, -side, dark)
+      out.quad([P(a, o + t, -M.girderDepth), P(a, o - t, -M.girderDepth), P(b, o - t, -M.girderDepth), P(b, o + t, -M.girderDepth)], [0, -1, 0], UV, dark, FIXED)
+      out.quad([P(a, o - t, 0.25), P(a, o + t, 0.25), P(b, o + t, 0.25), P(b, o - t, 0.25)], [0, 1, 0], UV, light, FIXED)
+      // the lattice railing on it: a handrail, and the diagonals (each a thin plate seen from both sides)
+      across(a, b, o, M.rail - 0.08, M.rail - 0.08, M.rail, M.rail, side, light)
+      across(a, b, o, M.rail - 0.08, M.rail - 0.08, M.rail, M.rail, -side, light)
+    }
+  }
+  // the lattice's diagonals, one panel at a time, crossing (an X per panel)
+  for (let s = 0; s + M.panel <= total; s += M.panel) {
+    const a = at(s), b = at(s + M.panel)
+    if (!mine((a.x + b.x) / 2, (a.z + b.z) / 2)) continue
+    const { outs } = sides(a)
+    for (const side of outs) {
+      const o = side * M.outer
+      const w = 0.05
+      for (const up of [true, false]) {
+        const y0 = up ? 0.25 : M.rail - 0.08
+        const y1 = up ? M.rail - 0.08 : 0.25
+        const A0 = P(a, o, y0), B1 = P(b, o, y1)
+        const ex = (b.x - a.x) / M.panel * w, ez = (b.z - a.z) / M.panel * w
+        const q: [number, number, number][] = [[A0[0] - ex, A0[1], A0[2] - ez], [A0[0] + ex, A0[1], A0[2] + ez], [B1[0] + ex, B1[1], B1[2] + ez], [B1[0] - ex, B1[1], B1[2] - ez]]
+        out.quad(q, [a.nx * side, 0, a.nz * side], UV, iron, FIXED)
+        out.quad([...q].reverse(), [-a.nx * side, 0, -a.nz * side], UV, iron, FIXED)
+      }
+    }
+  }
+  // ---- the bents: on its own 20 m grid where it leads (no twin, or the twin's id is higher), else on the twin's grid
+  const bents: { s: number; k: number }[] = []
+  const leadsAt = (fr: Frame): boolean => !twins.some((t) => t.id < id && twinOffset(fr, [t]) !== null)
+  let k0 = 0
+  for (let s = M.span / 2; s < total - 2; s += M.span, k0++) if (leadsAt(at(s))) bents.push({ s, k: k0 })
+  for (const t of twins) {
+    if (t.id > id) continue
+    const tt = t.f[t.f.length - 1].s
+    let k = 0
+    for (let s = M.span / 2; s < tt - 2; s += M.span, k++) {
+      const q = frameAt(t.f, s)
+      if (rect && (q.x < rect.x0 - 10 || q.x > rect.x1 + 10 || q.z < rect.z0 - 10 || q.z > rect.z1 + 10)) continue
+      const { s: best, d: bd } = nearestS(q)
+      if (bd >= M.twinMin && bd <= M.twinMax && best > 0.5 && best < total - 0.5) bents.push({ s: best, k })
+    }
+  }
+  // the stations: where along this track each is (within 40 m), for their end piers and their halls
+  const halls: number[] = []
+  for (const st of stations) {
+    const best = nearestS(st)
+    if (best.d <= 40) halls.push(best.s)
+  }
+  for (const { s, k } of bents) {
+    const fr = at(s)
+    if (!mine(fr.x, fr.z)) continue
+    if (leaps.some((r) => inOutline(r, fr.x, fr.z, 2))) continue
+    const { inner, outs } = sides(fr)
+    const heading = Math.atan2(fr.nx, fr.nz)
+    const atHallEnd = halls.some((h) => Math.abs(Math.abs(s - h) - M.station.half) < M.span / 2)
+    const masonry = atHallEnd || (M.pierEvery > 0 && k % M.pierEvery === M.pierEvery - 1)
+    for (const side of outs) {
+      const o = side * M.outer
+      const lo = outs.length === 2 ? -M.outer - 0.5 : Math.min(inner, o + side * 0.5)
+      const hi = outs.length === 2 ? M.outer + 0.5 : Math.max(inner, o + side * 0.5)
+      const span = outs.length === 2 ? 1 : 0
+      const mid = (lo + hi) / 2
+      const cx = fr.x + fr.nx * mid, cz = fr.z + fr.nz * mid
+      const half = (hi - lo) / 2
+      if (span && side > 0) continue
+      const g = terrain.heightAt(fr.x + fr.nx * o, fr.z + fr.nz * o)
+      if (fr.y - g < 2.5) continue
+      if (masonry) {
+        // a masonry pier: dressed stone the deck's width, a plinth course and a cornice under the girders
+        pier(out, cx, cz, g - 0.3, fr.y - M.girderDepth - 0.25, M.pierLen / 2, half, heading, stone)
+        pier(out, cx, cz, g - 0.3, g + 0.8, M.pierLen / 2 + 0.15, half + 0.15, heading, [stone[0] * 0.85, stone[1] * 0.85, stone[2] * 0.85])
+        pier(out, cx, cz, fr.y - M.girderDepth - 0.4, fr.y - M.girderDepth, M.pierLen / 2 + 0.2, half + 0.2, heading, stone)
+        continue
+      }
+      // the cross girder between the pair of columns
+      pier(out, cx, cz, fr.y - M.girderDepth - 0.55, fr.y - M.girderDepth + 0.05, 0.3, half, heading, dark)
+      // the column(s): plinth, fluted shaft, Doric capital, abacus
+      for (const sd of span ? [-1, 1] : [side]) {
+        const px = fr.x + fr.nx * sd * M.outer, pz = fr.z + fr.nz * sd * M.outer
+        const gy = terrain.heightAt(px, pz)
+        const top = fr.y - M.girderDepth - 0.55
+        if (top - gy < 2) continue
+        box(out, px, gy - 0.2 + (M.plinthH + 0.2) / 2, pz, M.plinthHalf, (M.plinthH + 0.2) / 2, M.plinthHalf, col, FIXED)
+        prism(out, px, pz, gy + M.plinthH, top - M.capH - 0.12, M.colR, M.colSides, col, FIXED, M.colTopR, false)
+        prism(out, px, pz, top - M.capH - 0.12, top - 0.12, M.colTopR, M.colSides, col, FIXED, M.capR)
+        box(out, px, top - 0.06, pz, M.abacusHalf, 0.06, M.abacusHalf, col, FIXED)
+      }
+    }
+  }
+  // ---- the stations: a platform outside each track, glazed side walls on an iron dado, and a glass roof across
+  const S = M.station
+  const glass: Rgb = [0.55, 0.66, 0.7]
+  for (const h of halls) {
+    for (let s = Math.max(0, h - S.half); s < Math.min(total, h + S.half) - 1e-6; s += 2) {
+      const s1 = Math.min(total, s + 2)
+      const a = at(s), b = at(s1)
+      if (!mine((a.x + b.x) / 2, (a.z + b.z) / 2)) continue
+      const { inner, outs } = sides(a)
+      for (const side of outs) {
+        const o0 = side * (M.outer - 0.6), o1 = side * (M.outer - 0.6 + S.platform)
+        const lo = Math.min(o0, o1), hi = Math.max(o0, o1)
+        out.quad([P(a, lo, 0.9), P(a, hi, 0.9), P(b, hi, 0.9), P(b, lo, 0.9)], [0, 1, 0], UV, [0.62, 0.6, 0.56], FIXED)
+        across(a, b, o1, -M.girderDepth, -M.girderDepth, 0.9 + S.wallIron, 0.9 + S.wallIron, side, iron)
+        across(a, b, o1, 0.9 + S.wallIron, 0.9 + S.wallIron, S.wallTop, S.wallTop, side, glass)
+        across(a, b, o1 - side * 0.05, 0.9, 0.9, S.wallTop, S.wallTop, -side, glass)
+        if (Math.round(s) % 6 === 0) {
+          const c = P(a, o1, 0.9)
+          box(out, c[0], (0.9 + S.roof) / 2 + a.y, c[2], 0.08, (S.roof - 0.9) / 2, 0.08, iron, FIXED)
+        }
+        // the roof: a shallow barrel from this wall to the middle (or across, for a lone track)
+        const mid = outs.length === 2 ? 0 : inner
+        const seg = 4
+        for (let i = 0; i < seg; i++) {
+          const u0 = i / seg, u1 = (i + 1) / seg
+          const x0 = o1 + (mid - o1) * u0, x1 = o1 + (mid - o1) * u1
+          const y0 = S.roof + Math.sin(Math.PI / 2 * u0) * S.roofRise
+          const y1 = S.roof + Math.sin(Math.PI / 2 * u1) * S.roofRise
+          const q: [number, number, number][] = [P(a, x0, y0), P(b, x0, y0), P(b, x1, y1), P(a, x1, y1)]
+          if (side < 0) q.reverse()
+          out.quad(q, [0, 1, 0], UV, glass, FIXED)
+        }
       }
     }
   }

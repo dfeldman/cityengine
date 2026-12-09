@@ -21,6 +21,8 @@ const GLASS: Rgb = [0.42, 0.52, 0.56], GLASS_IN: Rgb = [0.22, 0.27, 0.28], RIB: 
 
 // plinth height, vault crown height, loft rings, profile exponent (lower = fuller shoulders), crown fraction, rib width
 const GS_PLINTH = 0.4, GS_CROWN = 17, GS_RINGS = 10, GS_POW = 2.6, GS_TOP_F = 0.05, GS_RIB = 0.14, GS_STEP = 3.5, GS_BAND_K = 1, GS_BAND = 0.6
+// z-fight gaps (m): the inner glass face sits this far inside the outer (landmarks draw both sides); struts and band lift off the skin
+const GS_IN_GAP = 0.12, GS_RIB_LIFT = 0.1, GS_BAND_LIFT = 0.18
 
 type P = { x: number; z: number }
 type V = [number, number, number]
@@ -48,10 +50,12 @@ export function grandeSerre(out: MeshBuilder, fit: Fit): void {
       const A = at(a, k), B = at(b, k), B2 = at(b, k + 1), A2 = at(a, k + 1)
       const up = (k + 0.5) / GS_RINGS * 3
       quadN(out, [A, B, B2, A2], [ox, up, oz], GLASS, GLASS_TAG)
-      quadN(out, [A2, B2, B, A], [-ox, -up, -oz], GLASS_IN)
+      const L = Math.hypot(ox, oz) || 1
+      const sink = (v: V): V => [v[0] - ox / L * GS_IN_GAP, v[1] - GS_IN_GAP * 0.5, v[2] - oz / L * GS_IN_GAP]
+      quadN(out, [sink(A2), sink(B2), sink(B), sink(A)], [-ox, -up, -oz], GLASS_IN)
       // steel: the diamond lattice, a strut across each cell both ways, and the white band low on the skin
-      const L = Math.hypot(ox, oz) || 1, e = 0.05
-      const lift = (v: V): V => [v[0] + ox / L * e, v[1] + e, v[2] + oz / L * e]
+      const liftBy = (v: V, e: number): V => [v[0] + ox / L * e, v[1] + e, v[2] + oz / L * e]
+      const lift = (v: V): V => liftBy(v, GS_RIB_LIFT)
       const strut = (p: V, q: V): void => {
         const dx = q[0] - p[0], dy = q[1] - p[1], dz = q[2] - p[2]
         // across the strut, in the skin: (strut) × (outward)
@@ -60,7 +64,7 @@ export function grandeSerre(out: MeshBuilder, fit: Fit): void {
         quadN(out, [[p[0] - wx, p[1] - wy, p[2] - wz], [p[0] + wx, p[1] + wy, p[2] + wz], [q[0] + wx, q[1] + wy, q[2] + wz], [q[0] - wx, q[1] - wy, q[2] - wz]], [ox, up, oz], RIB)
       }
       strut(lift(A), lift(B2)); strut(lift(B), lift(A2))
-      if (k === GS_BAND_K) { const a0 = lift(A), b0 = lift(B); quadN(out, [a0, b0, [b0[0], b0[1] + GS_BAND, b0[2]], [a0[0], a0[1] + GS_BAND, a0[2]]], [ox, up, oz], BAND) }
+      if (k === GS_BAND_K) { const a0 = liftBy(A, GS_BAND_LIFT), b0 = liftBy(B, GS_BAND_LIFT); quadN(out, [a0, b0, [b0[0], b0[1] + GS_BAND, b0[2]], [a0[0], a0[1] + GS_BAND, a0[2]]], [ox, up, oz], BAND) }
     }
     const T = at(a, GS_RINGS), U = at(b, GS_RINGS), y = lv[GS_RINGS].y
     quadN(out, [T, U, [c.x, y + 0.4, c.z], [c.x, y + 0.4, c.z]], [0, 1, 0], GLASS)          // crown cap

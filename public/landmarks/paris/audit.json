@@ -1,0 +1,911 @@
+[
+  {
+    "osm": [
+      "way/79084623"
+    ],
+    "name": "Cité-refuge de l'Armée du Salut (Le Corbusier)",
+    "procedural": "citeRefugeArmeeDuSalut",
+    "front": 160,
+    "exactFront": true,
+    "height": 28,
+    "sign": false,
+    "madeBy": "claude-sonnet-5-5",
+    "note": "audit/refuge.ts: Le Corbusier 1933. 65 m white concrete slab of 8 storeys on the OSM outline, south face = brise-soleil grid (slabs and fins) before dark glass with red/yellow/blue panel bands, roof rooms on the east half, low street wing, tall cube and glazed-ribbon drum entrance pavilion and a footbridge. Read from Commons photos (Rue du Chevaleret view, 3-D print of the model). Heights (28 m) guessed from 8 storeys; colour band floors, wing/cube/drum plan and bridge position estimated."
+  },
+  {
+    "osm": [
+      "way/14334969"
+    ],
+    "name": "Mairie du 15e Arrondissement",
+    "procedural": "mairie15e",
+    "front": 66,
+    "exactFront": true,
+    "height": 37,
+    "sign": false,
+    "madeBy": "claude-sonnet-5-5",
+    "note": "audit/mairie-15e.ts: Salleron 1876 town hall. Cream stone front (63 m on the OSM outline), arcaded ground storey, two floors of tall windows, slate hipped mansard with dormers, forward central pavilion with three arches, balcony, clock and pediment, steep slate pyramid with lantern campanile. Commons photo of the Place Adolphe-Chérioux front. Heights estimated; the wings behind are plain walls under a hipped slate roof."
+  },
+  {
+    "name": "Rond-Point des Champs-Élysées: bassin 1",
+    "procedural": "rondPointFountain",
+    "kind": "fountain",
+    "osm": [
+      "way/67027580"
+    ],
+    "lat": 48.86929,
+    "lon": 2.309884,
+    "rotateDeg": 0,
+    "size": [
+      9.4,
+      9.4
+    ],
+    "height": 5,
+    "sign": false,
+    "madeBy": "claude-sonnet-5-5",
+    "note": "audit/champs-fountains.ts: one of the six round basins of the Rond-Point (OSM way 67027580, ring radius 4.4-4.9 m measured, wall 0.4 m from the tag): stone wall and coping, water, a tall central jet in rings of lower ones. Jet pattern guessed."
+  },
+  {
+    "name": "Rond-Point des Champs-Élysées: bassin 2",
+    "procedural": "rondPointFountain",
+    "kind": "fountain",
+    "osm": [
+      "way/67027581"
+    ],
+    "lat": 48.868666,
+    "lon": 2.310365,
+    "rotateDeg": 0,
+    "size": [
+      9.4,
+      9.4
+    ],
+    "height": 5,
+    "sign": false,
+    "madeBy": "claude-sonnet-5-5",
+    "note": "audit/champs-fountains.ts: one of the six round basins of the Rond-Point (OSM way 67027581, ring radius 4.4-4.9 m measured, wall 0.4 m from the tag): stone wall and coping, water, a tall central jet in rings of lower ones. Jet pattern guessed."
+  },
+  {
+    "name": "Rond-Point des Champs-Élysées: bassin 3",
+    "procedural": "rondPointFountain",
+    "kind": "fountain",
+    "osm": [
+      "way/67027582"
+    ],
+    "lat": 48.868904,
+    "lon": 2.309615,
+    "rotateDeg": 0,
+    "size": [
+      9.4,
+      9.4
+    ],
+    "height": 5,
+    "sign": false,
+    "madeBy": "claude-sonnet-5-5",
+    "note": "audit/champs-fountains.ts: one of the six round basins of the Rond-Point (OSM way 67027582, ring radius 4.4-4.9 m measured, wall 0.4 m from the tag): stone wall and coping, water, a tall central jet in rings of lower ones. Jet pattern guessed."
+  },
+  {
+    "name": "Rond-Point des Champs-Élysées: bassin 4",
+    "procedural": "rondPointFountain",
+    "kind": "fountain",
+    "osm": [
+      "way/67027584"
+    ],
+    "lat": 48.869053,
+    "lon": 2.31063,
+    "rotateDeg": 0,
+    "size": [
+      9.4,
+      9.4
+    ],
+    "height": 5,
+    "sign": false,
+    "madeBy": "claude-sonnet-5-5",
+    "note": "audit/champs-fountains.ts: one of the six round basins of the Rond-Point (OSM way 67027584, ring radius 4.4-4.9 m measured, wall 0.4 m from the tag): stone wall and coping, water, a tall central jet in rings of lower ones. Jet pattern guessed."
+  },
+  {
+    "name": "Rond-Point des Champs-Élysées: bassin 5",
+    "procedural": "rondPointFountain",
+    "kind": "fountain",
+    "osm": [
+      "way/67027586"
+    ],
+    "lat": 48.868681,
+    "lon": 2.309914,
+    "rotateDeg": 0,
+    "size": [
+      9.4,
+      9.4
+    ],
+    "height": 5,
+    "sign": false,
+    "madeBy": "claude-sonnet-5-5",
+    "note": "audit/champs-fountains.ts: one of the six round basins of the Rond-Point (OSM way 67027586, ring radius 4.4-4.9 m measured, wall 0.4 m from the tag): stone wall and coping, water, a tall central jet in rings of lower ones. Jet pattern guessed."
+  },
+  {
+    "name": "Rond-Point des Champs-Élysées: bassin 6",
+    "procedural": "rondPointFountain",
+    "kind": "fountain",
+    "osm": [
+      "way/67027587"
+    ],
+    "lat": 48.869276,
+    "lon": 2.310335,
+    "rotateDeg": 0,
+    "size": [
+      9.4,
+      9.4
+    ],
+    "height": 5,
+    "sign": false,
+    "madeBy": "claude-sonnet-5-5",
+    "note": "audit/champs-fountains.ts: one of the six round basins of the Rond-Point (OSM way 67027587, ring radius 4.4-4.9 m measured, wall 0.4 m from the tag): stone wall and coping, water, a tall central jet in rings of lower ones. Jet pattern guessed."
+  },
+  {
+    "name": "Carré Marigny: marché aux timbres",
+    "procedural": "carreMarignyTimbres",
+    "kind": "garden",
+    "lat": 48.86911,
+    "lon": 2.3136,
+    "rotateDeg": 0,
+    "size": [
+      34,
+      14
+    ],
+    "height": 3,
+    "sign": false,
+    "madeBy": "claude-sonnet-5-5",
+    "note": "audit/champs-fountains.ts: the stamp market of the Carré Marigny as two rows of trestle tables with parasols on a gravel strip. Position, orientation, count and layout are guessed (the OSM garden 'Carré Marigny' is the whole 260 m block of gardens, no market polygon)."
+  },
+  {
+    "name": "Église Saint-Philippe-du-Roule",
+    "procedural": "saintPhilippeDuRoule",
+    "osm": [
+      "way/68831257"
+    ],
+    "front": 245,
+    "height": 23,
+    "sign": false,
+    "note": "audit/saint-philippe-du-roule.ts: Chalgrin 1774-84 basilica; four-column Doric portico with pediment, ashlar aisles with round-headed windows, clerestory nave under a long slate gable, semicircular apse. Plan from the OSM outline (axis 65 deg), heights from the old 22 m entry; portico and bays drawn from memory of Chalgrin's plan.",
+    "madeBy": "claude-sonnet-5-5"
+  },
+  {
+    "name": "Basilique Notre-Dame-des-Victoires",
+    "procedural": "notreDameDesVictoires",
+    "osm": [
+      "way/54661742"
+    ],
+    "front": 255.5,
+    "height": 29,
+    "sign": false,
+    "note": "audit/notre-dame-des-victoires.ts: Le Muet 1629-66. Outline (24 x 58 m, axis 75.5 deg) and heights (nave ridge 28, transept 26, chapels 14.5-17, choir fleche 33) from OSM and the IGN lidar MNS; two-order facade, scrolled buttresses, pinnacles, red doors from Commons photos (Basilique Notre Dame des Victoires.jpg, Paris 2 Notre Dame des Victoires S 85). Window bays and the facade's order heights estimated.",
+    "madeBy": "claude-sonnet-5-5"
+  },
+  {
+    "name": "Église Saint-Eugène-Sainte-Cécile",
+    "procedural": "saintEugeneSainteCecile",
+    "osm": [
+      "way/50371917"
+    ],
+    "front": 85.2,
+    "height": 26,
+    "sign": false,
+    "note": "audit/saint-eugene-sainte-cecile.ts: Boileau 1854-56, cast-iron frame in cream stone. Outline (25 x 48 m, axis 265 deg), nave ridge 25.5 m and aisle cross-gable ridges 15.6 m from OSM and the IGN lidar MNS; steep gabled front with rose window, pointed portal and pinnacles, one transverse gable per aisle bay, from Commons photos (P1030987 ... rwk.JPG, Außenansicht.jpg). Bay count and annex heights estimated.",
+    "madeBy": "claude-sonnet-5-5"
+  },
+  {
+    "name": "Église Notre-Dame-de-Bonne-Nouvelle",
+    "procedural": "notreDameDeBonneNouvelle",
+    "osm": [
+      "way/55178129"
+    ],
+    "front": 87,
+    "height": 20,
+    "sign": false,
+    "note": "audit/notre-dame-de-bonne-nouvelle.ts: Godde 1823-30. Outline (29 x 38 m, axis 267 deg, east annexes) and heights (nave ridge 19.6 m, aisles 11 m, belfry about 27 m at the south-west corner on rue de la Lune) from OSM and the IGN lidar MNS; Doric portico, rusticated base and arched windows from Commons photos (Église Notre Dame Bonne Nouvelle - 2024-12-07 - 1, vue générale). Column count and window bays estimated; belfry detail guessed.",
+    "madeBy": "claude-sonnet-5-5"
+  },
+  {
+    "name": "Église Saint-Pierre de Chaillot",
+    "procedural": "saintPierreDeChaillot",
+    "osm": [
+      "way/79276832"
+    ],
+    "front": 0,
+    "height": 44,
+    "sign": false,
+    "note": "audit/saint-pierre-de-chaillot.ts: Émile Bois 1932-38. OSM's outline takes in the presbytery and courts; only the church is drawn, placed from the IGN lidar MNS: Greek-cross plan (arms ridge 26.5 m on a 18.5 m skirt), central drum and dome (44 m), square bell tower (46 m to a 51 m cap; lidar, not the 65 m of the brief) on the south-east corner. Photos (Commons Seine view, Panoramax) give the tower's massing and arched belfry; the arms' windows and gables are guessed, the cross axis (10 deg) read off the lidar.",
+    "madeBy": "claude-sonnet-5-5"
+  },
+  {
+    "osm": [
+      "way/83653081"
+    ],
+    "name": "Tour Horizons",
+    "procedural": "tourHorizons",
+    "height": 88,
+    "noShops": true,
+    "note": "audit/towers.ts: Jean Nouvel 2011, Boulogne-Billancourt. Plan and heights from the IGN lidar MNS (88 m rotated-rectangle tower in a 27 m U-shaped base on the OSM outline). Red/orange stacked tone bands are from the brief, NOT a photo; windows are plain dark ribbons.",
+    "madeBy": "claude-sonnet-5-5"
+  },
+  {
+    "osm": [
+      "relation/1260941"
+    ],
+    "name": "Hôtel Méridien Étoile",
+    "procedural": "hotelMeridienEtoile",
+    "height": 33,
+    "noShops": true,
+    "note": "audit/towers.ts: 81 bd Gouvion-Saint-Cyr. OSM relation outline and courtyard; lidar MNS: 26 m curved wing, 33 m west slab (11 levels). Pale precast with dark ribbon windows is a guess, not a photo.",
+    "madeBy": "claude-sonnet-5-5"
+  },
+  {
+    "osm": [
+      "way/67028579"
+    ],
+    "name": "Pavillon Gabriel",
+    "procedural": "pavillonGabriel",
+    "front": 206,
+    "height": 13,
+    "noShops": true,
+    "sign": false,
+    "note": "audit/champs-pavilions.ts: ground storey on the OSM outline, 8.8 m core and 10.8 m pedimented centre from the IGN lidar MNS (8-11 m); white, glass veranda on the west half of the avenue front from the IGN ortho and Commons photos. Window rhythm and porch guessed.",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/67028565"
+    ],
+    "name": "Théâtre de la Concorde",
+    "procedural": "theatreConcorde",
+    "front": 206,
+    "height": 11,
+    "noShops": true,
+    "sign": false,
+    "note": "audit/champs-pavilions.ts: ex Théâtre des Ambassadeurs / Espace Pierre Cardin. Lidar MNS: 10 m hall, 6-7 m garden side; square-pier portico to the Avenue Gabriel (+z) from a Commons photo. Replaces the parisCivic box. Pier count and canopy guessed.",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/108191689"
+    ],
+    "name": "Pavillon Ledoyen",
+    "procedural": "pavillonLedoyen",
+    "front": 26,
+    "height": 13,
+    "noShops": true,
+    "sign": false,
+    "note": "audit/champs-pavilions.ts: lidar MNS 10 m core in a U of 4 m verandas; pale yellow with white pilasters, balustrade and low slate roof from Commons photos. Core position read off a rotated lidar grid (a few metres uncertain).",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/67028566"
+    ],
+    "name": "Pavillon Laurent",
+    "procedural": "pavillonLaurent",
+    "front": 206,
+    "height": 12,
+    "noShops": true,
+    "sign": false,
+    "note": "audit/champs-pavilions.ts: Restaurant Laurent (Hittorff 1842). Lidar MNS 9-11 m core, 4 m round ends; pale yellow, pediments and LAURENT frieze to the Avenue Gabriel from Commons photos. Round ends as glass verandas guessed.",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/67028576"
+    ],
+    "name": "Pavillon Élysée Lenôtre",
+    "procedural": "pavillonLenotre",
+    "front": 206,
+    "height": 16,
+    "noShops": true,
+    "sign": false,
+    "note": "audit/champs-pavilions.ts: Pavillon de l'Élysée (1898). Lidar MNS 11 m core, 4 m round west end; cream Belle Époque stone, arched windows, glass veranda, urns and the domed turret from Commons photos. Turret position guessed (the lidar's 17-19 m patch is tree canopy per the ortho).",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/83913793"
+    ],
+    "name": "Grande Galerie de l'Évolution",
+    "procedural": "grandeGalerieEvolution",
+    "front": 70,
+    "height": 32,
+    "noShops": true,
+    "sign": false,
+    "note": "audit/evolution.ts: Jules André's gallery (1889) on the OSM outline (91 m garden front, tapered 56-75 m deep). IGN lidar MNS: eaves ~21 m, mansard top 27-28 m, glass ridge ~31 m, domes ~29 m. Cream stone front: rusticated ground storey, tall arched first-floor windows between pilasters, cornice, grey mansard, domed end pavilions with great arched windows and steps, pedimented centre with medallion, glass-and-iron nave roof - read from Commons photos. Bay rhythm, pavilion widths and window shapes estimated.",
+    "madeBy": "claude-sonnet-5-5"
+  },
+  {
+    "osm": [
+      "way/78407170"
+    ],
+    "name": "Galerie des Gobelins (Manufacture des Gobelins, front building)",
+    "procedural": "galerieGobelins",
+    "front": 65,
+    "height": 26,
+    "noShops": true,
+    "sign": false,
+    "note": "audit/gobelins.ts: Formigé's 1912-14 front building on the avenue des Gobelins. IGN lidar MNS: eaves ~15 m, roof ridge 17-19 m, dome ~24 m. Stone ground storey with arched windows, red-brick first floor with stone pilasters and medallions, cornice, slate hip, central avant-corps with a great arched window between columns, attic and a shallow blue-grey dome - from Commons photos (2026-04 front view). The OSM outline is a staggered parallelogram, so the builder draws a rectangle in its box; bay count and pavilion width estimated.",
+    "madeBy": "claude-sonnet-5-5"
+  },
+  {
+    "osm": [
+      "relation/2154052"
+    ],
+    "name": "Manufacture des Gobelins (ateliers)",
+    "restyle": "classical",
+    "roof": "hipped",
+    "levels": 3,
+    "eaves": 9.5,
+    "roofHeight": 3,
+    "roofColour": "#4e555d",
+    "note": "The historic workshop ranges round the Manufacture's courts (OSM multipolygon 117 x 117 m, no tags): classical stone dress, 3 storeys under slate, eaves 9.5 m + 3 m roof from the IGN MNS (9-13 m ranges, 6-8 m infill); generic, not photographed building by building.",
+    "madeBy": "claude-sonnet-5-5"
+  },
+  {
+    "osm": [
+      "way/63212738"
+    ],
+    "name": "Halle Secrétan",
+    "procedural": "hallSecretan",
+    "height": 17.5,
+    "noShops": true,
+    "sign": false,
+    "note": "audit/iron-halls.ts (ironHall): Baltard-school market hall, 33 av. Secrétan, 19e, 1868 (OSM way 63212738, 49 x 37 m). IGN MNS: eaves 9 m, clerestory foot 11.5, clerestory top 14.5, ridge 17.5. Round-arched glazed bays between iron posts, brick plinth, zinc hipped roof; colours from the Commons photo 'Paris 19e Halle Secrétan 290'. Brick/stone diaper panels not drawn.",
+    "madeBy": "claude-sonnet-5-5"
+  },
+  {
+    "osm": [
+      "way/63201016"
+    ],
+    "name": "Marché Saint-Quentin",
+    "procedural": "hallSaintQuentin",
+    "height": 12.3,
+    "noShops": true,
+    "sign": false,
+    "note": "audit/iron-halls.ts (ironHall): 1866 iron-and-glass market hall, 85bis bd de Magenta, 10e (OSM way 63201016, building:retail, 2451 m2). IGN MNS: eaves 9-10 m, ridge ~12 m. Dark-green cast-iron frame, brick-and-stone plinth, arched glazed gable ends (which two walls carry them is a guess from the plan). Colours from Commons 'Paris 10e Marché Saint-Quentin 396'.",
+    "madeBy": "claude-sonnet-5-5"
+  },
+  {
+    "osm": [
+      "way/63202939"
+    ],
+    "name": "Marché Saint-Martin",
+    "procedural": "hallSaintMartin",
+    "height": 8.8,
+    "noShops": true,
+    "sign": false,
+    "note": "audit/iron-halls.ts (ironHall): 1883 covered market, 31 rue du Château-d'Eau, 10e (OSM way 63202939). A hall in a courtyard: IGN MNS roof ~8 m among 15-21 m blocks, so seen only from above and through the stone portal on the street front (placed on the wall nearest the street, guessed). Hall details guessed from the sister halls; the portal from a Commons photo.",
+    "madeBy": "claude-sonnet-5-5"
+  },
+  {
+    "name": "Le Grand Hôtel (InterContinental) and the Café de la Paix",
+    "procedural": "grandHotel",
+    "osm": ["relation/1085372", "way/607300506"],
+    "lat": 48.8708,
+    "lon": 2.33071,
+    "rotateDeg": 0,
+    "size": [125, 120],
+    "height": 28,
+    "stone": false,
+    "shadow": false,
+    "noShops": true,
+    "sign": false,
+    "note": "audit/grand-hotel.ts: the OSM outline (relation 1085372, four courts) in metres from the lat/lon. IGN lidar MNS: cornice 23-24 m, zinc mansard deck 27-28 m, courts open, no raised corner pavilions. Commons 'Grand Hôtel & Café de la Paix 1' and 'Paris 75009 Place de l'Opéra no 005 Café de la Paix': glazed ground floor and arched entresol, gold-named balconies at 9 and 20 m, three storeys between pilasters, attic, mansard with dormers, the café's green awnings on the Place front and the boulevard's east end. Guessed: bay width, dormers, plain court walls, the café's reach.",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "name": "Hôtel de Soubise — the mass round the court",
+    "procedural": "hotelSoubise",
+    "osm": [
+      "relation/3371164",
+      "way/1206655659",
+      "way/1206655664",
+      "way/1206655665",
+      "way/1207280734"
+    ],
+    "lat": 48.86036,
+    "lon": 2.35759,
+    "rotateDeg": 0,
+    "size": [
+      120,
+      130
+    ],
+    "height": 21,
+    "stone": false,
+    "shadow": false,
+    "sign": false,
+    "madeBy": "claude-sonnet-5-5",
+    "note": "audit/soubise.ts: the OSM outline (relation 3371164, simplified to 0.9 m) as stone walls in window bays with a slate roof round the court, and the corps de logis behind the court's head side (14.5 m deep) a taller mansard block with chimneys; plan frame, metres from the lat/lon. The court (soubiseCourt, an `on` entry) stays. Heights from IGN lidar (head ridge 20-23 m, wings 13-17 m). Photos: Commons Hotel de Soubise cour d'honneur 1, Courtyard Hôtel de Soubise 2017. Guessed: bays, no dormers."
+  },
+  {
+    "name": "Hôtel de Matignon",
+    "procedural": "hotelMatignon",
+    "osm": [
+      "relation/1076880"
+    ],
+    "lat": 48.85446,
+    "lon": 2.32068,
+    "rotateDeg": 0,
+    "size": [
+      100,
+      100
+    ],
+    "height": 18,
+    "stone": false,
+    "shadow": false,
+    "sign": false,
+    "madeBy": "claude-sonnet-5-5",
+    "note": "audit/matignon.ts: the OSM outline (relation 1076880, three holes, simplified) as wings round the cour d'honneur, the porte-cochère in the rue de Varenne front (rusticated piers, arch, pediment), and the corps de logis between court and garden with a pedimented avant-corps, balcony, perron and balustraded attic on both fronts. Plan frame from the lat/lon. Lidar is garden trees, so heights are from photos (Commons Hôtel de Matignon 2017, 20140920 Matignon 19). Guessed: bays, wing height, gate rustication."
+  },
+  {
+    "name": "Hôtel de la Païva",
+    "procedural": "hotelPaiva",
+    "osm": ["relation/1086118"],
+    "lat": 48.869135,
+    "lon": 2.307515,
+    "rotateDeg": 0,
+    "size": [50, 70],
+    "height": 21,
+    "stone": false,
+    "shadow": false,
+    "sign": false,
+    "madeBy": "claude-opus-5-5",
+    "note": "audit/hotels-2.ts: the OSM outline (relation 1086118, 25 av. des Champs-Élysées) cut in three by the IGN lidar MNS, the avenue on its NNE edge: the 9 m forecourt on the avenue (lidar 3 m) with paving, an iron railing and stone gate piers; the house behind it (28 m deep, cornice 13.6 m, mansard deck 19.6 m; lidar 19-21) with the five-bay Renaissance-revival front (rusticated arched ground storey, three-bay avant-corps with a balustraded balcony, paired arched windows in the end bays, pilasters, balustrade, pedimented and oeil-de-boeuf dormers, end chimneys); the dependencies round the back court at 9.4-11 m (lidar 9-12). Photos: Commons Paris - Hôtel de la Païva - 20 June 2015, 25 avenue des Champs-Elysées Paris. Guessed: the storey heights inside the lidar envelope, the side and back windows, the dormer detail. relation/1099685 (same name) is the other Hôtel de la Païva, place Saint-Georges, left generic."
+  },
+  {
+    "name": "Hôtel Lambert",
+    "procedural": "hotelLambert",
+    "osm": ["relation/554060"],
+    "lat": 48.85096,
+    "lon": 2.359629,
+    "rotateDeg": 0,
+    "size": [70, 70],
+    "height": 22,
+    "stone": false,
+    "shadow": false,
+    "sign": false,
+    "madeBy": "claude-opus-5-5",
+    "note": "audit/hotels-2.ts: the OSM outline (relation 554060, simplified 0.8 m) up to the garden front as the house round the court (cornice 14.2 m, hipped slate roof to ~20 m; lidar 17-22) with a rusticated carriage gate on the rue Saint-Louis-en-l'Île; the Galerie d'Hercule wing as a clean rectangle (cornice 14 m, mansard to 20.4 m; lidar 18-21) with tall windows, pilasters, a balustrade with statue stand-ins on its garden front (the north face is a party wall, plain), chimneys, and its half-round bow (flat roof at 14 m behind a statued balustrade, balconies; lidar 13-15); the terrace garden 3 m up (lidar) with retaining walls and railing on the street and quai d'Anjou sides. Photos: Commons Hôtel Lambert-2018, Quai Anjou - Paris IV 2026-06-28 - 1. Guessed: bays, statue count, the bow's radius (half the wing's width), the garden's south edge."
+  },
+  {
+    "name": "Canal Saint-Martin: Passerelle Jane Birkin bridge",
+    "procedural": "canalPasserelleBirkin",
+    "kind": "bridge",
+    "lat": 48.8698031,
+    "lon": 2.3665077,
+    "front": 153.4,
+    "size": [
+      32.2,
+      3.6
+    ],
+    "height": 8,
+    "coversRaised": true,
+    "sign": false,
+    "shadow": false,
+    "madeBy": "claude-opus-5-5",
+    "note": "audit/canal-saint-martin.ts: the iron footbridge over the Canal Saint-Martin, placed between the feet of its two flights as OSM maps them (local (2516.5, 1027.3) to (2545.3, 1041.7)): two curved dark-green plate girders, the humped deck, a straight flight at each end (stone on the quay), candelabra at the feet, crossed-diagonal railings (Commons: 'Passerelle Alibert, Canal Saint-Martin, Paris 13 August 2016 001.jpg', 'Paris 10e Canal Saint-Martin Passerelle Arletty 690.jpg'). Crown 4.4 m over the quay and the 6.5 m flights read off the photos, not measured. coversRaised: it is the footway's own deck."
+  },
+  {
+    "name": "Canal Saint-Martin: Passerelle Maria Schneider bridge",
+    "procedural": "canalPasserelleSchneider",
+    "kind": "bridge",
+    "lat": 48.8708332,
+    "lon": 2.3657128,
+    "front": 152.3,
+    "size": [
+      31.6,
+      3.6
+    ],
+    "height": 8,
+    "coversRaised": true,
+    "sign": false,
+    "shadow": false,
+    "madeBy": "claude-opus-5-5",
+    "note": "audit/canal-saint-martin.ts: the iron footbridge over the Canal Saint-Martin, placed between the feet of its two flights as OSM maps them (local (2458.6, 1141.7) to (2486.6, 1156.4)): two curved dark-green plate girders, the humped deck, a straight flight at each end (stone on the quay), candelabra at the feet, crossed-diagonal railings (Commons: 'Passerelle Alibert, Canal Saint-Martin, Paris 13 August 2016 001.jpg', 'Paris 10e Canal Saint-Martin Passerelle Arletty 690.jpg'). Crown 4.4 m over the quay and the 6.5 m flights read off the photos, not measured. coversRaised: it is the footway's own deck."
+  },
+  {
+    "name": "Canal Saint-Martin: Passerelle Emmanuelle Riva bridge",
+    "procedural": "canalPasserelleRiva",
+    "kind": "bridge",
+    "lat": 48.8717783,
+    "lon": 2.3649732,
+    "front": 154.5,
+    "size": [
+      32.2,
+      3.6
+    ],
+    "height": 8,
+    "coversRaised": true,
+    "sign": false,
+    "shadow": false,
+    "madeBy": "claude-opus-5-5",
+    "note": "audit/canal-saint-martin.ts: the iron footbridge over the Canal Saint-Martin, placed between the feet of its two flights as OSM maps them (local (2403.8, 1247.2) to (2432.9, 1261.1)): two curved dark-green plate girders, the humped deck, a straight flight at each end (stone on the quay), candelabra at the feet, crossed-diagonal railings (Commons: 'Passerelle Alibert, Canal Saint-Martin, Paris 13 August 2016 001.jpg', 'Paris 10e Canal Saint-Martin Passerelle Arletty 690.jpg'). Crown 4.4 m over the quay and the 6.5 m flights read off the photos, not measured. coversRaised: it is the footway's own deck."
+  },
+  {
+    "name": "Canal Saint-Martin: Passerelle Arletty bridge",
+    "procedural": "canalPasserelleArletty",
+    "kind": "bridge",
+    "lat": 48.8731817,
+    "lon": 2.3638797,
+    "front": 153.9,
+    "size": [
+      30.9,
+      3.6
+    ],
+    "height": 8,
+    "coversRaised": true,
+    "sign": false,
+    "shadow": false,
+    "madeBy": "claude-opus-5-5",
+    "note": "audit/canal-saint-martin.ts: the iron footbridge over the Canal Saint-Martin, placed between the feet of its two flights as OSM maps them (local (2324.3, 1403.4) to (2352.0, 1417.0)): two curved dark-green plate girders, the humped deck, a straight flight at each end (stone on the quay), candelabra at the feet, crossed-diagonal railings (Commons: 'Passerelle Alibert, Canal Saint-Martin, Paris 13 August 2016 001.jpg', 'Paris 10e Canal Saint-Martin Passerelle Arletty 690.jpg'). Crown 4.4 m over the quay and the 6.5 m flights read off the photos, not measured. coversRaised: it is the footway's own deck."
+  },
+  {
+    "name": "Canal Saint-Martin: Passerelle Michèle Morgan bridge",
+    "procedural": "canalPasserelleMorgan",
+    "kind": "bridge",
+    "lat": 48.8739245,
+    "lon": 2.3633009,
+    "front": 152.5,
+    "size": [
+      22.1,
+      3.6
+    ],
+    "height": 8,
+    "coversRaised": true,
+    "sign": false,
+    "shadow": false,
+    "madeBy": "claude-opus-5-5",
+    "note": "audit/canal-saint-martin.ts: the iron footbridge over the Canal Saint-Martin, placed between the feet of its two flights as OSM maps them (local (2285.9, 1487.7) to (2305.5, 1497.9)): two curved dark-green plate girders, the humped deck, a straight flight at each end (stone on the quay), candelabra at the feet, crossed-diagonal railings (Commons: 'Passerelle Alibert, Canal Saint-Martin, Paris 13 August 2016 001.jpg', 'Paris 10e Canal Saint-Martin Passerelle Arletty 690.jpg'). Crown 4.4 m over the quay and the 6.5 m flights read off the photos, not measured. coversRaised: it is the footway's own deck."
+  },
+  {
+    "name": "Canal Saint-Martin: Passerelle des Écluses de la Villette bridge",
+    "procedural": "canalPasserelleVillette",
+    "kind": "bridge",
+    "lat": 48.8836547,
+    "lon": 2.3709185,
+    "front": 208.8,
+    "size": [
+      25.3,
+      3.6
+    ],
+    "height": 8,
+    "coversRaised": true,
+    "sign": false,
+    "shadow": false,
+    "madeBy": "claude-opus-5-5",
+    "note": "audit/canal-saint-martin.ts: the iron footbridge over the Canal Saint-Martin, placed between the feet of its two flights as OSM maps them (local (2843.3, 2580.9) to (2865.5, 2568.7)): two curved dark-green plate girders, the humped deck, a straight flight at each end (stone on the quay), candelabra at the feet, crossed-diagonal railings (Commons: 'Passerelle Alibert, Canal Saint-Martin, Paris 13 August 2016 001.jpg', 'Paris 10e Canal Saint-Martin Passerelle Arletty 690.jpg'). Crown 4.4 m over the quay and the 6.5 m flights read off the photos, not measured. coversRaised: it is the footway's own deck."
+  },
+  {
+    "name": "Canal Saint-Martin: Marais quay walls and lock gates",
+    "procedural": "canalQuaysMarais",
+    "kind": "plaza",
+    "lat": 48.8714712,
+    "lon": 2.3652683,
+    "size": [
+      2,
+      2
+    ],
+    "height": 4,
+    "sign": false,
+    "shadow": false,
+    "madeBy": "claude-opus-5-5",
+    "note": "audit/canal-saint-martin.ts canalQuays: stone quay walls on the OSM water outlines of the Bassin des Marais and the Temple double lock (n°7, 8) (canal-saint-martin-reaches.ts), from under the baked water level up to the quay, mitre gates with walkway and railing where two outlines meet (lock heads), green railings round the chambers (Commons 'Canal Saint-Martin, écluse du Temple, vers l'amont.jpg'). The beds are sunk a metre under the baked water by regions.json terrainTweaks. The water stays at the bake's levels, so it lies ~3 m under the quays, not the real ~0.8 m (needs a rebake to fix). Placed by point on the water; geometry from world x,z."
+  },
+  {
+    "name": "Canal Saint-Martin: Récollets quay walls and lock gates",
+    "procedural": "canalQuaysRecollets",
+    "kind": "plaza",
+    "lat": 48.8756978,
+    "lon": 2.3640412,
+    "size": [
+      2,
+      2
+    ],
+    "height": 4,
+    "sign": false,
+    "shadow": false,
+    "madeBy": "claude-opus-5-5",
+    "note": "audit/canal-saint-martin.ts canalQuays: stone quay walls on the OSM water outlines of the Bassin des Récollets and the Récollets double lock (n°5, 6) (canal-saint-martin-reaches.ts), from under the baked water level up to the quay, mitre gates with walkway and railing where two outlines meet (lock heads), green railings round the chambers (Commons 'Canal Saint-Martin, écluse du Temple, vers l'amont.jpg'). The beds are sunk a metre under the baked water by regions.json terrainTweaks. The water stays at the bake's levels, so it lies ~3 m under the quays, not the real ~0.8 m (needs a rebake to fix). Placed by point on the water; geometry from world x,z."
+  },
+  {
+    "name": "Canal Saint-Martin: Combat quay walls and lock gates",
+    "procedural": "canalQuaysCombat",
+    "kind": "plaza",
+    "lat": 48.8790252,
+    "lon": 2.3669045,
+    "size": [
+      2,
+      2
+    ],
+    "height": 4,
+    "sign": false,
+    "shadow": false,
+    "madeBy": "claude-opus-5-5",
+    "note": "audit/canal-saint-martin.ts canalQuays: stone quay walls on the OSM water outlines of the Bassin du Combat (canal-saint-martin-reaches.ts), from under the baked water level up to the quay, mitre gates with walkway and railing where two outlines meet (lock heads), green railings round the chambers (Commons 'Canal Saint-Martin, écluse du Temple, vers l'amont.jpg'). The beds are sunk a metre under the baked water by regions.json terrainTweaks. The water stays at the bake's levels, so it lies ~3 m under the quays, not the real ~0.8 m (needs a rebake to fix). Placed by point on the water; geometry from world x,z."
+  },
+  {
+    "name": "Église Saint-Nicolas-du-Chardonnet",
+    "procedural": "saintNicolasDuChardonnet",
+    "osm": [
+      "way/43877261"
+    ],
+    "front": 0,
+    "height": 26,
+    "sign": false,
+    "note": "audit/churches-c.ts: 17th-c. cross church. Plan and heights from the IGN lidar MNS read in the nave's own frame (axis 24 deg off north, front at the SSW end on rue des Bernardins): nave ridge 25.5 m, transept 25.5, choir 22, aisles ~9.5, apse ~10.5, square belfry tower 25 m (pyramid to ~33) beside the left aisle. Facade is a two-order stand-in from three Commons photos (columns, pilasters, raised gable); window counts and ornament guessed.",
+    "madeBy": "claude-sonnet-5-5"
+  },
+  {
+    "name": "Collège des Bernardins",
+    "procedural": "collegeDesBernardins",
+    "osm": [
+      "way/26584053"
+    ],
+    "front": 0,
+    "height": 22,
+    "sign": false,
+    "note": "audit/bernardins.ts: 13th-14th c. Cistercian college, 17-bay nave. Plan from the OSM ring; heights from the IGN lidar MNS in the nave's frame (axis 32.7 deg east of north): walls ~12 m, tile ridge 21.5 m, north block ridge ~19 m, stair tower on the west court side ~17 m. Colour/openings from Commons and Panoramax (pale limestone, buttresses, pointed ground-floor windows, small upper windows, brown tile roof with dormers from the IGN ortho, south-gable rose from the 19th-c. survey plate). Window/dormer counts guessed.",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "name": "Église Saint-Médard",
+    "procedural": "saintMedard",
+    "osm": [
+      "way/24406636"
+    ],
+    "front": 0,
+    "height": 21,
+    "sign": false,
+    "note": "audit/churches-c.ts: Gothic parish church, nave axis 5 deg off west (front/tower at the west end toward rue Mouffetard). Lidar MNS: nave ridge 21 m, eaves 14.5, aisles ~9-11, choir ridge 16.5 with a polygonal apse, small stone belfry ~20 m with a spire to ~30. Lancet windows and buttresses guessed from period photos (Commons, Mediatheque du patrimoine).",
+    "madeBy": "claude-sonnet-5-5"
+  },
+  {
+    "name": "Église Saint-Pierre du Gros Caillou",
+    "procedural": "saintPierreDuGrosCaillou",
+    "osm": [
+      "way/69072238"
+    ],
+    "front": 0,
+    "height": 20,
+    "sign": false,
+    "note": "audit/churches-c.ts: Godde 1822-30. Lidar MNS: slate nave 22 m wide, eave 12.8, ridge 19.5, front toward rue Saint-Dominique (south) behind a deep Tuscan portico (4 columns across, ~13 m pediment), square clock-belfry 23.5 m behind it with a low pyramid roof, low chevet 10.5 m, presbytery tail drawn as a plain 12.5 m block. Column count/depth from 3 Commons photos.",
+    "madeBy": "claude-sonnet-5-5"
+  },
+  {
+    "name": "Basilique Sainte-Jeanne-d'Arc",
+    "procedural": "basiliqueSainteJeanneDArc",
+    "osm": [
+      "way/112358505"
+    ],
+    "front": 0,
+    "height": 29,
+    "sign": false,
+    "note": "audit/churches-d.ts: unfinished 1930s basilica, rue Marx-Dormoy. Lidar MNS: flat concrete nave 15.8 m, taller crossing mass 21.8 m with a rounded/octagonal crown to 28.6 m, front block 16.8-19.6 m with canted flank towers (4 Commons photos: grey ashlar, pointed portal, slit-window grid). Colours and window counts guessed.",
+    "madeBy": "claude-sonnet-5-5"
+  },
+  {
+    "name": "Église Notre-Dame d'Auteuil",
+    "procedural": "notreDameDAuteuil",
+    "osm": [
+      "way/85615121"
+    ],
+    "front": 0,
+    "height": 56,
+    "sign": false,
+    "note": "audit/churches-d.ts: Vaudremer 1877-92, cream limestone neo-Romanesque. Lidar MNS: nave ridge ~25 m, aisles 12-16 m, transept at the middle, tower of ~8.5 m plan over a gabled porch at the south-east front. The thin spire is invisible to the lidar: height 56 m (brief) and the scaled ogival shape from Commons photos.",
+    "madeBy": "claude-sonnet-5-5"
+  },
+  {
+    "name": "Église Sainte-Odile",
+    "procedural": "saintOdile",
+    "osm": [
+      "way/84324632"
+    ],
+    "front": 0,
+    "height": 72,
+    "sign": false,
+    "note": "audit/churches-d.ts: Jacques Barge 1935-46, pink-brick. Lidar MNS: nave walls ~16.5 m under three green domes (drum 20.6, crown ~26 m), low choir/apse annexes, round tapering tower (r 4.9 to 3.6) at the front-left corner to 72 m (blue, over 45 m in the MNS). Inside the paris-centre detail box. Window group and relief details guessed from Commons photos.",
+    "madeBy": "claude-sonnet-5-5"
+  },
+  {
+    "name": "Chapelle Notre-Dame-de-Compassion",
+    "procedural": "chapelleNotreDameDeCompassion",
+    "osm": [
+      "way/48433146"
+    ],
+    "front": 0,
+    "height": 13,
+    "sign": false,
+    "note": "audit/churches-d.ts: Lefranc/Fontaine 1843 votive chapel at Porte Maillot. Greek cross from the OSM plan, arms ~19 m long, lidar heights 7.5-10 m; the front arm (portal and steps) faces south-south-west. Great archivolt and flanking half-round bays from 6 Commons photos.",
+    "madeBy": "claude-sonnet-5-5"
+  },
+  {
+    "name": "Église Saint-Pierre de Montrouge",
+    "procedural": "saintPierreDeMontrouge",
+    "osm": [
+      "way/16929093"
+    ],
+    "front": 0,
+    "height": 58,
+    "sign": false,
+    "note": "audit/churches-e.ts: Vaudremer 1864-72 neo-Romanesque, buff stone with red-brick bands. Lidar MNS: nave ridge 23.6 m, aisles ~11-14, crossing block 31-32, transept arms 23 m, tower 9.5 m square over the porch, spire apex ~56-58 m (Commons photos: round-arched portal under a gable, red cornice bands). Window counts, belfry details and spire profile guessed.",
+    "madeBy": "claude-sonnet-5-5"
+  },
+  {
+    "name": "Église Saint-Germain-de-Charonne",
+    "procedural": "saintGermainDeCharonne",
+    "osm": [
+      "way/70147142",
+      "way/868237761"
+    ],
+    "front": 0,
+    "height": 24,
+    "sign": false,
+    "note": "audit/churches-e.ts: medieval village church on its terrace. Tiled steep nave, south aisle, a 13th-c. tower with a four-sided red tile hip and a classical red-door portal on steps (Commons photos). Plan from OSM; heights from lidar (relative to a sloping terrace) and photos; the tower position is read from the orthophoto.",
+    "madeBy": "claude-sonnet-5-5"
+  },
+  {
+    "name": "Église Sainte-Anne de la Butte-aux-Cailles",
+    "procedural": "saintAnneButteAuxCailles",
+    "osm": [
+      "way/78470232"
+    ],
+    "front": 0,
+    "height": 50,
+    "sign": false,
+    "note": "audit/churches-e.ts: Romano-Byzantine, Paul Pinsard / Lahalle 1894-1912. Lidar MNS (frame -62 deg): nave ridge 29 m, aisles 16.5, chapels 11, transept 25-28, crossing dome to ~45 m, twin towers 7 m square at ±9 m to ~50 m, porch ~12 m. Commons photos: cream stone, arcaded porch with gabled portal, rose window, scaled lead caps. Ornament and window counts guessed.",
+    "madeBy": "claude-sonnet-5-5"
+  },
+  {
+    "name": "Église Sainte-Marguerite",
+    "procedural": "saintMarguerite",
+    "osm": [
+      "way/115804138"
+    ],
+    "front": 0,
+    "height": 33,
+    "sign": false,
+    "note": "audit/churches-e.ts: low Faubourg church (white walls, Greek pediment front at the west), the presbytery block behind (lidar 19-22 m), wings, and the slate clock tower with an open cupola (lidar ~30-33 m). Plan from OSM (which includes the presbytery); the nave/aisle split and window rhythm guessed from Commons photos.",
+    "madeBy": "claude-sonnet-5-5"
+  },
+  {
+    "name": "Église du Saint-Esprit (avenue Daumesnil)",
+    "procedural": "saintEspritDaumesnil",
+    "osm": ["way/130906379", "way/228429036"],
+    "front": 0,
+    "height": 62,
+    "sign": false,
+    "note": "audit/saint-esprit.ts: Paul Tournon 1928-35, red-pink brick over concrete. Lidar MNS (nave frame 36 deg): shallow dome crown 37 m springing ~27-29 m at r 13 m, crossing block 27 m, narthex 20-25 m, aisles/choir 14-17 m, tower body ~42 m with stages to a ~60 m spire point (tower turned ~55 deg on the avenue). Commons photos: verdigris dome, brick tower with tall slots and setbacks, arched glazed portal. Window counts, the link block and the cross height guessed.",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "name": "Basilique Notre-Dame de Boulogne",
+    "procedural": "basiliqueNotreDameDeBoulogne",
+    "osm": [
+      "way/64304966"
+    ],
+    "front": 0,
+    "height": 44,
+    "sign": false,
+    "madeBy": "claude-sonnet-5-5",
+    "note": "audit/boulogne.ts: the Gothic church (the audit's Art Deco dome note is wrong; Commons photos show a cream-limestone Gothic church). Lidar MNS (frame E/N from the footprint centre): cross plan, nave ridge 20.4 / eave ~12.5, transept ridge 20.8, one slate roof over nave and choir, low sacristy annex; the slender crossing spire (octagonal drum, top ~44 m) is NOT in the lidar and its height is a guess from photos. Window counts, buttress pitch and the portal positions are guessed."
+  },
+  {
+    "name": "Hôtel de ville de Boulogne-Billancourt",
+    "procedural": "hotelDeVilleBoulogne",
+    "osm": [
+      "way/63996758",
+      "way/302590070",
+      "way/302590073",
+      "way/302590074",
+      "way/302590075",
+      "way/302590076"
+    ],
+    "front": 0,
+    "height": 26,
+    "sign": false,
+    "madeBy": "claude-sonnet-5-5",
+    "note": "audit/boulogne.ts: Tony Garnier 1934. OSM outline extruded to 21 m (lidar plateau), a 14.6 m wide NE bar to 25.5 m (lidar), six rows of tall windows, a half-round canopy and tall glazed hall bay on the west-end face (entrance position guessed from the orthophoto; the Commons photos show the canopy, steps and glazed bay). The lidar shows no belfry tower."
+  },
+  {
+    "name": "Immeuble Molitor",
+    "procedural": "immeubleMolitor",
+    "osm": [
+      "way/67503044"
+    ],
+    "front": 0,
+    "height": 31,
+    "sign": false,
+    "madeBy": "claude-sonnet-5-5",
+    "note": "audit/boulogne.ts: Le Corbusier / Jeanneret 1931-34, 24 rue Nungesser-et-Coli. Lidar roof 25-26 m, studio ~28 m. One Commons photo of the front: full-height steel-and-glass curtain wall with glass-block edges, ground floor on white pilotis, black-railed balconies. Bay count, balcony floors and the studio's size and vault are guessed."
+  },
+  {
+    "name": "Square du Vert-Galant",
+    "procedural": "squareVertGalant",
+    "kind": "garden",
+    "lat": 48.857398,
+    "lon": 2.340194,
+    "rotateDeg": 0,
+    "size": [
+      96,
+      60
+    ],
+    "height": 15,
+    "shadow": false,
+    "sign": false,
+    "madeBy": "claude-sonnet-5-5",
+    "note": "audit/landscape.ts: the willow-shaded tip of the Cité below the Pont Neuf. Outline from OSM way/53570787 (hard-coded in world metres, placed by fit.toLocal), the stone embankment and low iron rail from Commons 'Square du Vert-Galant, Paris February 2019', lawn skin, 15 chestnut/plane trees and the weeping willow at the point, benches. The terre-plein with Henri IV and its two stairs stay in bugs.json (terrePlein). Tree positions, heights and bench count guessed."
+  },
+  {
+    "name": "Bibliothèque François-Mitterrand: esplanade and sunken pine garden",
+    "procedural": "bnfEsplanadeDeck",
+    "kind": "garden",
+    "osm": [
+      "way/73247228"
+    ],
+    "lat": 48.83362,
+    "lon": 2.37572,
+    "size": [
+      330,
+      170
+    ],
+    "front": 50,
+    "height": 22,
+    "shadow": false,
+    "sign": false,
+    "madeBy": "claude-sonnet-5-5",
+    "note": "audit/landscape.ts (replaces extras.ts bnfEsplanade, same place: 48.8336 N, the 13e; the audit's 'lat 48.883' was a misreading): the plank deck round an opening cut from the garden's OSM outline (way/23823660), the glass cloister walls with a steel-mesh screen (surface NET) and rail, the forest floor and a jittered grid of Scots pines with oaks and birches (Commons 'Rendez-vous aux jardins 2013 (7)'). Tree count, heights and the opening's margin guessed; the four towers are bnfTower in museums.json."
+  },
+  {
+    "name": "Clos Montmartre vineyard",
+    "procedural": "closMontmartre",
+    "lat": 48.888274,
+    "lon": 2.340194,
+    "size": [
+      60,
+      50
+    ],
+    "front": 0,
+    "height": 3.5,
+    "kind": "plaza",
+    "shadow": false,
+    "sign": false,
+    "madeBy": "claude-sonnet-5-5",
+    "note": "audit/montmartre-sites.ts: OSM way 77784652's outline (world frame, carried in by fit.toLocal), vine rows along the slope's contours (from fit.groundAt), rubble terrace walls, green mesh fence on a kerb, the vignerons' hut (position guessed). Commons 'Vignoble de Montmartre', 'Montmartre vineyard 2012-10-09 n1'."
+  },
+  {
+    "name": "Musée de Montmartre and Jardins Renoir",
+    "procedural": "museeDeMontmartre",
+    "osm": [
+      "way/77725895",
+      "way/1420956591",
+      "way/1420956592"
+    ],
+    "height": 10.4,
+    "madeBy": "claude-sonnet-5-5",
+    "note": "audit/montmartre-sites.ts: the cream house under a slate hip roof on its OSM footprint (heights guessed), and the Renoir garden polygon (way 1410394316) drawn from the same model: lawn, gravel, pergola arches, hedges, trees, lamp, bench, rubble east wall. Commons 'Musée de Montmartre, September 2012 01', 'Jardins Renoir 805'."
+  },
+  {
+    "name": "Le Bateau-Lavoir",
+    "procedural": "bateauLavoir",
+    "osm": [
+      "way/77916062"
+    ],
+    "height": 11,
+    "madeBy": "claude-sonnet-5-5",
+    "note": "audit/montmartre-sites.ts: plain cream block on the OSM outline, the black timber shopfront with gold board and door 11 bis on the square side, the Wallace fountain (position guessed) and two lamps on Place Emile-Goudeau. Commons 'Bateau-Lavoir, Paris 21 May 2015'."
+  },
+  {
+    "name": "Place Dauphine: the two pavilions on the Pont Neuf side",
+    "restyle": "vosges",
+    "osm": [
+      "way/53569974",
+      "way/53569975",
+      "way/53569999",
+      "relation/536999"
+    ],
+    "madeBy": "claude-sonnet-5-5",
+    "note": "The 1607 brick-and-stone pavilions that flank the entrance of the Place Dauphine (heritage PA00085870/72/73/74), red brick panels in pale stone quoins under a slate mansard, shops in the arcaded ground floor (Commons 'Pavillons Place Pont Neuf - Paris I (FR75) - 2021-09-18 - 1'). The rest of the Place's houses are mostly rebuilt in plaster and stone (Commons 'Paris Place Dauphine'), so only these four ways take the Place des Vosges style (restyle 'vosges'); levels from OSM."
+  }
+]

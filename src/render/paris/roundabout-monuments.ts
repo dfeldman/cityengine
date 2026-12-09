@@ -72,8 +72,12 @@ function monument(out: MeshBuilder, x: number, y: number, z: number, r: number, 
 /*
  * Roundabouts that are open ground and must stay so, in the city's metres: the ring of paths in the middle of the Champ de Mars, whose gilded
  * column (kind 0, from the hash) stood dead on the axis of every view of the Eiffel Tower from the École Militaire (top-25 audit, 2026-10-30).
+ * Also the islands whose real statue is in public/landmarks/paris-statues.json, standing off the ring's centre, so the
+ * statue's own `clear` does not reach this mesh: Place du Maréchal-Juin, 17e (ring centre 48.884946, 2.297324; Albert
+ * Besnard's bust, rond-besnard, 24 m off it; 2026-12-09); Place d'Italie (ring centre 48.831436, 2.355545; the Monument au
+ * Maréchal Juin, rond-juin, 31 m off it in the central garden; 2026-12-09). Metres from paris-centre's origin (Palais-Royal).
  */
-const OPEN: [number, number][] = [[-2496, -492]]
+const OPEN: [number, number][] = [[-2496, -492], [-2539.5, 2721.3], [1724.4, -3235.4]]
 
 export function roundaboutMonuments(scene: Scene, rings: { x: number; z: number; r: number }[], groundAt: (x: number, z: number) => number,
   taken: (x: number, z: number, r: number) => boolean): Mesh | null {

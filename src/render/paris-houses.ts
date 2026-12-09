@@ -36,6 +36,8 @@ export const HOUSES = {
   bay: 2.7, margin: 0.8,
   /** window: width, upper-storey height, ground-storey height, ground sill */
   win: { w: 0.95, h: 1.55, hGround: 1.45, sill: 0.95, frame: 0.07, shutterW: 0.44 },
+  /** how far each facade layer stands off the wall: a step under ~3 cm z-fights at a few hundred metres (owner, 2026-12-07) */
+  relief: { plinth: 0.03, frame: 0.04, glass: 0.07, bar: 0.1, transom: 0.105, shutter: 0.12, doorFrame: 0.04, door: 0.075, doorGlass: 0.11, garage: 0.06 },
   /** share of houses with shutters, percent */
   shutters: 80,
   door: { w: 1.0, h: 2.15, porchShare: 55 },
@@ -254,7 +256,7 @@ export function drawHouse(out: MeshBuilder, b: PackedBuilding, others: Other[], 
     const h = H
     w.rect(out, 0, w.L, y0 - 0.4, y0 + h, 0, wallC, tag)
     if (party[i]) return
-    if (b.wall !== 'stone') w.rect(out, 0, w.L, y0 - 0.4, y0 + HOUSES.plinth, 0.012, PLINTH, surfaceTag('ashlar'))
+    if (b.wall !== 'stone') w.rect(out, 0, w.L, y0 - 0.4, y0 + HOUSES.plinth, HOUSES.relief.plinth, PLINTH, surfaceTag('ashlar'))
     if (w.L < 1.9) return
     const nb = Math.max(1, Math.floor((w.L - 2 * HOUSES.margin) / HOUSES.bay))
     const pitch = (w.L - 2 * HOUSES.margin) / nb
@@ -265,7 +267,7 @@ export function drawHouse(out: MeshBuilder, b: PackedBuilding, others: Other[], 
         const ground = s === 0
         if (ground && isDoor) { doorAndPorch(out, w, c, y0, doorC, r, !row); continue }
         if (ground && i === front && garageDoor && k === (nb > 1 ? (Math.min(doorBay, nb - 1) === 0 ? 1 : 0) : -1)) {
-          w.rect(out, c - 1.2, c + 1.2, y0, y0 + 2.1, 0.03, pick(r, DOOR), surfaceTag('planks'))
+          w.rect(out, c - 1.2, c + 1.2, y0, y0 + 2.1, HOUSES.relief.garage, pick(r, DOOR), surfaceTag('planks'))
           continue
         }
         // a side wall's ground floor is blind more often than the front's
@@ -336,8 +338,8 @@ export function drawHouse(out: MeshBuilder, b: PackedBuilding, others: Other[], 
         const yt = yb + dh
         const sBack = frontV * hv * (1 - (yt - ye) / rh)
         out.quad([P3(u - dw, sF, yb - 0.1), P3(u + dw, sF, yb - 0.1), P3(u + dw, sF, yt), P3(u - dw, sF, yt)], [fw.nx, 0, fw.nz], UV, wallC, tag)
-        out.quad([P3(u - dw * 0.62, sF + frontV * 0.02, yb + 0.2), P3(u + dw * 0.62, sF + frontV * 0.02, yb + 0.2), P3(u + dw * 0.62, sF + frontV * 0.02, yt - 0.2),
-          P3(u - dw * 0.62, sF + frontV * 0.02, yt - 0.2)], [fw.nx, 0, fw.nz], UV, GLASS, surfaceTag('glass'))
+        out.quad([P3(u - dw * 0.62, sF + frontV * HOUSES.relief.glass, yb + 0.2), P3(u + dw * 0.62, sF + frontV * HOUSES.relief.glass, yb + 0.2), P3(u + dw * 0.62, sF + frontV * HOUSES.relief.glass, yt - 0.2),
+          P3(u - dw * 0.62, sF + frontV * HOUSES.relief.glass, yt - 0.2)], [fw.nx, 0, fw.nz], UV, GLASS, surfaceTag('glass'))
         for (const sg of [-1, 1]) {
           out.quad([P3(u + sg * dw, sF, yb - 0.1), P3(u + sg * dw, sBack, yt), P3(u + sg * dw, sBack, yt), P3(u + sg * dw, sF, yt)], N3(sg, 0, 0), UV, wallC, tag)
         }
@@ -468,29 +470,29 @@ export function drawHouse(out: MeshBuilder, b: PackedBuilding, others: Other[], 
 }
 
 function windowAt(out: MeshBuilder, w: Wall, c: number, yBase: number, sh: number, ground: boolean, _wall: Rgb, trim: Rgb, shutters: boolean, shutterC: Rgb): void {
-  const { win } = HOUSES
+  const { win, relief: rl } = HOUSES
   const h = ground ? win.hGround : win.h
   const sill = yBase + (ground ? win.sill : sh * 0.18)
   const hw = win.w / 2
-  w.rect(out, c - hw - win.frame, c + hw + win.frame, sill - win.frame, sill + h + win.frame, 0.015, trim)
-  w.rect(out, c - hw, c + hw, sill, sill + h, 0.03, GLASS, surfaceTag('glass'))
-  w.rect(out, c - 0.02, c + 0.02, sill, sill + h, 0.04, trim)
-  w.rect(out, c - hw - 0.03, c + hw + 0.03, sill + h * 0.5 - 0.02, sill + h * 0.5 + 0.02, 0.04, trim)
+  w.rect(out, c - hw - win.frame, c + hw + win.frame, sill - win.frame, sill + h + win.frame, rl.frame, trim)
+  w.rect(out, c - hw, c + hw, sill, sill + h, rl.glass, GLASS, surfaceTag('glass'))
+  w.rect(out, c - 0.02, c + 0.02, sill, sill + h, rl.bar, trim)
+  w.rect(out, c - hw - 0.03, c + hw + 0.03, sill + h * 0.5 - 0.02, sill + h * 0.5 + 0.02, rl.transom, trim)
   // the sill, a little proud
   out.quad([w.at(c - hw - 0.1, sill - 0.04, 0.12), w.at(c + hw + 0.1, sill - 0.04, 0.12), w.at(c + hw + 0.1, sill - 0.04, 0.0), w.at(c - hw - 0.1, sill - 0.04, 0.0)], [0, -1, 0], UV, trim, 0)
   if (shutters) {
     const sw = win.shutterW
-    w.rect(out, c - hw - 0.04 - sw, c - hw - 0.04, sill - 0.02, sill + h + 0.02, 0.045, shutterC, surfaceTag('planks'))
-    w.rect(out, c + hw + 0.04, c + hw + 0.04 + sw, sill - 0.02, sill + h + 0.02, 0.045, shutterC, surfaceTag('planks'))
+    w.rect(out, c - hw - 0.04 - sw, c - hw - 0.04, sill - 0.02, sill + h + 0.02, rl.shutter, shutterC, surfaceTag('planks'))
+    w.rect(out, c + hw + 0.04, c + hw + 0.04 + sw, sill - 0.02, sill + h + 0.02, rl.shutter, shutterC, surfaceTag('planks'))
   }
 }
 
 function doorAndPorch(out: MeshBuilder, w: Wall, c: number, y0: number, doorC: Rgb, r: () => number, porchOk: boolean): void {
-  const { door } = HOUSES
+  const { door, relief: rl } = HOUSES
   const hw = door.w / 2
-  w.rect(out, c - hw - 0.08, c + hw + 0.08, y0, y0 + door.h + 0.08, 0.015, [0.95, 0.93, 0.88])
-  w.rect(out, c - hw, c + hw, y0 + 0.02, y0 + door.h, 0.035, doorC, surfaceTag('planks'))
-  w.rect(out, c - hw * 0.6, c + hw * 0.6, y0 + door.h * 0.62, y0 + door.h * 0.92, 0.045, GLASS, surfaceTag('glass'))
+  w.rect(out, c - hw - 0.08, c + hw + 0.08, y0, y0 + door.h + 0.08, rl.doorFrame, [0.95, 0.93, 0.88])
+  w.rect(out, c - hw, c + hw, y0 + 0.02, y0 + door.h, rl.door, doorC, surfaceTag('planks'))
+  w.rect(out, c - hw * 0.6, c + hw * 0.6, y0 + door.h * 0.62, y0 + door.h * 0.92, rl.doorGlass, GLASS, surfaceTag('glass'))
   // two steps up to it
   box(out, w, c - hw - 0.3, c + hw + 0.3, 0, 0.45, y0 - 0.3, y0 + 0.08, [0.66, 0.64, 0.6], surfaceTag('concrete'))
   if (porchOk && r() * 100 < door.porchShare) {

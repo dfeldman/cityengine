@@ -2,7 +2,7 @@ import { chromium } from 'playwright'
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=metal', '--ignore-gpu-blocklist'] })
 for (const at of process.argv.slice(2)) {
 const p = await b.newPage({ viewport: { width: 700, height: 400 } })
-await p.goto(`http://localhost:5200/?city=paris-centre&at=${at}&freeze=1&without=life&litter=2`)
+await p.goto(`http://localhost:5200/dash.html?city=paris-centre&at=${at}&freeze=1&without=life&litter=2`)
 await p.waitForFunction('window.gameReady === true && window.treesReady === true', null, { timeout: 180000 })
 await p.waitForTimeout(4000)
 console.log(JSON.stringify(await p.evaluate(async () => {

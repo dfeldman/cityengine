@@ -241,7 +241,9 @@ vec3 surfaceLook(vec3 c, vec3 n, float sid) {
     // 22 SETTS: granite cobbles, the château terraces of Saint-Cloud (owner, 2026-11-04: "everything in the allées area
     // seems to be cobblestone"). Stones SETT_W x SETT_D in staggered courses, each its own tone of the colour given, a
     // dark sandy joint between, the tops domed a little. Past 30-90 m the joints go and only the mean is left.
-    const float SETT_W = 0.2, SETT_D = 0.14;
+    // 15 cm square, the size the road's cobblestone page paints (tools/roadgen/paint.py), so a cobbled stair ramp and the
+    // cobbled street it leaves read as one paving (2026-12-07, Montmartre)
+    const float SETT_W = 0.15, SETT_D = 0.15;
     vec2 q = vec2(p.x / SETT_W, p.y / SETT_D);
     q.x += 0.5 * mod(floor(q.y), 2.0);
     vec2 cell = floor(q);

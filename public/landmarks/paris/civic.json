@@ -18,23 +18,6 @@
  },
  {
   "osm": [
-   "way/14334969"
-  ],
-  "name": "Mairie du 15e Arrondissement",
-  "procedural": "parisCivic",
-  "kit": {
-   "kind": "mairie",
-   "p": 3,
-   "word": "MAIRIE DU 15E ARRONDISSEMENT",
-   "seed": 3768
-  },
-  "height": 19,
-  "front": 66,
-  "sign": false,
-  "note": "Written by tools/paris-civic.ts: mairie, APUR period 3."
- },
- {
-  "osm": [
    "way/14349317"
   ],
   "name": "Église Saint-Lambert de Vaugirard",
@@ -114,22 +97,6 @@
   "front": 63,
   "sign": false,
   "note": "Written by tools/paris-civic.ts: ministere, APUR period 10."
- },
- {
-  "osm": [
-   "way/16929093"
-  ],
-  "name": "Église Saint-Pierre de Montrouge",
-  "procedural": "parisCivic",
-  "kit": {
-   "kind": "eglise",
-   "p": 3,
-   "seed": 4912
-  },
-  "height": 21.2,
-  "front": 97,
-  "sign": false,
-  "note": "Written by tools/paris-civic.ts: eglise, APUR period 3."
  },
  {
   "osm": [
@@ -299,22 +266,6 @@
  },
  {
   "osm": [
-   "way/24406636"
-  ],
-  "name": "Église Saint-Médard",
-  "procedural": "parisCivic",
-  "kit": {
-   "kind": "eglise",
-   "p": 8,
-   "seed": 2705
-  },
-  "height": 6.1,
-  "front": 64,
-  "sign": false,
-  "note": "Written by tools/paris-civic.ts: eglise, APUR period 8."
- },
- {
-  "osm": [
    "way/25964224"
   ],
   "name": "Tribunal Judiciaire de Nanterre",
@@ -467,7 +418,8 @@
  },
  {
   "osm": [
-   "way/36054971"
+   "way/36054971",
+   "way/443068812"
   ],
   "name": "Clinique de la Défense",
   "procedural": "parisCivic",
@@ -481,22 +433,6 @@
   "front": -130,
   "sign": false,
   "note": "Written by tools/paris-civic.ts: hopital, APUR period 99."
- },
- {
-  "osm": [
-   "way/36855293"
-  ],
-  "name": "Église Notre-Dame de Clignancourt",
-  "procedural": "parisCivic",
-  "kit": {
-   "kind": "eglise",
-   "p": 3,
-   "seed": 5058
-  },
-  "height": 18.2,
-  "front": 66,
-  "sign": false,
-  "note": "Written by tools/paris-civic.ts: eglise, APUR period 3."
  },
  {
   "osm": [
@@ -1401,22 +1337,6 @@
  },
  {
   "osm": [
-   "way/43877261"
-  ],
-  "name": "Église Saint-Nicolas du Chardonnet",
-  "procedural": "parisCivic",
-  "kit": {
-   "kind": "eglise",
-   "p": 1,
-   "seed": 6034
-  },
-  "height": 20.8,
-  "front": -153,
-  "sign": false,
-  "note": "Written by tools/paris-civic.ts: eglise, APUR period 1."
- },
- {
-  "osm": [
    "way/46601812"
   ],
   "name": "Crèche Municipale de la Pointe d'Ivry",
@@ -1480,23 +1400,6 @@
   "front": -65,
   "sign": false,
   "note": "Written by tools/paris-civic.ts: hotel, APUR period 1."
- },
- {
-  "osm": [
-   "way/48433146"
-  ],
-  "name": "Chapelle de la compassion",
-  "procedural": "parisCivic",
-  "kit": {
-   "kind": "eglise",
-   "p": 99,
-   "word": "chapelle",
-   "seed": 4258
-  },
-  "height": 6.5,
-  "front": -139,
-  "sign": false,
-  "note": "Written by tools/paris-civic.ts: eglise, APUR period 99."
  },
  {
   "osm": [
@@ -1616,23 +1519,6 @@
  },
  {
   "osm": [
-   "way/49071402"
-  ],
-  "name": "ecole 49071402",
-  "procedural": "parisCivic",
-  "kit": {
-   "kind": "ecole",
-   "p": 5,
-   "word": "ÉCOLE",
-   "seed": 4242
-  },
-  "height": 15.1,
-  "front": 178,
-  "sign": false,
-  "note": "Written by tools/paris-civic.ts: ecole, APUR period 5."
- },
- {
-  "osm": [
    "way/49071483"
   ],
   "name": "ecole 49071483",
@@ -1733,22 +1619,6 @@
   "front": 123,
   "sign": false,
   "note": "Written by tools/paris-civic.ts: ecole, APUR period 7."
- },
- {
-  "osm": [
-   "way/50371917"
-  ],
-  "name": "Église Saint-Eugène Sainte-Cécile",
-  "procedural": "parisCivic",
-  "kit": {
-   "kind": "eglise",
-   "p": 3,
-   "seed": 8267
-  },
-  "height": 17.8,
-  "front": -85,
-  "sign": false,
-  "note": "Written by tools/paris-civic.ts: eglise, APUR period 3."
  },
  {
   "osm": [
@@ -2217,7 +2087,8 @@
  },
  {
   "osm": [
-   "way/53669404"
+   "way/53669404",
+   "way/1487620743"
   ],
   "name": "Lycée Professionnel Pierre Lescot",
   "procedural": "parisCivic",
@@ -3042,22 +2913,6 @@
  },
  {
   "osm": [
-   "way/54661742"
-  ],
-  "name": "Basilique Notre-Dame-des-Victoires",
-  "procedural": "parisCivic",
-  "kit": {
-   "kind": "eglise",
-   "p": 1,
-   "seed": 9702
-  },
-  "height": 22.4,
-  "front": -76,
-  "sign": false,
-  "note": "Written by tools/paris-civic.ts: eglise, APUR period 1."
- },
- {
-  "osm": [
    "way/54730662"
   ],
   "name": "Théâtre Daunou",
@@ -3347,22 +3202,6 @@
  },
  {
   "osm": [
-   "way/55178129"
-  ],
-  "name": "Église Notre-Dame-de-Bonne-Nouvelle",
-  "procedural": "parisCivic",
-  "kit": {
-   "kind": "eglise",
-   "p": 2,
-   "seed": 7493
-  },
-  "height": 16.5,
-  "front": -87,
-  "sign": false,
-  "note": "Written by tools/paris-civic.ts: eglise, APUR period 2."
- },
- {
-  "osm": [
    "way/55178169"
   ],
   "name": "Hôtel de Noisy",
@@ -3390,22 +3229,6 @@
   },
   "height": 17.5,
   "front": 29,
-  "sign": false,
-  "note": "Written by tools/paris-civic.ts: hotel, APUR period 1."
- },
- {
-  "osm": [
-   "relation/554060"
-  ],
-  "name": "Hôtel Lambert",
-  "procedural": "parisCivic",
-  "kit": {
-   "kind": "hotel",
-   "p": 1,
-   "seed": 1118
-  },
-  "height": 18.5,
-  "front": -151,
   "sign": false,
   "note": "Written by tools/paris-civic.ts: hotel, APUR period 1."
  },
@@ -4249,7 +4072,8 @@
  },
  {
   "osm": [
-   "way/56040600"
+   "way/56040600",
+   "way/1208830641"
   ],
   "name": "Hôtel de Lamoignon",
   "procedural": "parisCivic",
@@ -7733,23 +7557,6 @@
  },
  {
   "osm": [
-   "way/63202939"
-  ],
-  "name": "Marché Couvert Saint-Martin",
-  "procedural": "parisCivic",
-  "kit": {
-   "kind": "equipement",
-   "p": 9,
-   "word": "MARCHÉ COUVERT SAINT-MARTIN",
-   "seed": 4038
-  },
-  "height": 7.8,
-  "front": -65,
-  "sign": false,
-  "note": "Written by tools/paris-civic.ts: equipement, APUR period 9."
- },
- {
-  "osm": [
    "way/63202974"
   ],
   "name": "hopital 63202974",
@@ -10035,7 +9842,8 @@
  },
  {
   "osm": [
-   "way/63640091"
+   "way/63640091",
+   "way/1484747137"
   ],
   "name": "ecole 63640091",
   "procedural": "parisCivic",
@@ -11666,22 +11474,6 @@
  },
  {
   "osm": [
-   "way/64304966"
-  ],
-  "name": "Basilique Notre-Dame de Boulogne",
-  "procedural": "parisCivic",
-  "kit": {
-   "kind": "eglise",
-   "p": 99,
-   "seed": 9035
-  },
-  "height": 20,
-  "front": 174,
-  "sign": false,
-  "note": "Written by tools/paris-civic.ts: eglise, APUR period 99."
- },
- {
-  "osm": [
    "way/64306083"
   ],
   "name": "Centre de Formation des Apprentis",
@@ -12673,23 +12465,6 @@
   "front": 58,
   "sign": false,
   "note": "Written by tools/paris-civic.ts: hotel, APUR period 1."
- },
- {
-  "osm": [
-   "way/67028565"
-  ],
-  "name": "Théâtre de la Concorde",
-  "procedural": "parisCivic",
-  "kit": {
-   "kind": "salle",
-   "p": 3,
-   "word": "THÉÂTRE DE LA CONCORDE",
-   "seed": 32
-  },
-  "height": 9.2,
-  "front": 26,
-  "sign": false,
-  "note": "Written by tools/paris-civic.ts: salle, APUR period 3."
  },
  {
   "osm": [
@@ -14209,22 +13984,6 @@
  },
  {
   "osm": [
-   "way/68831257"
-  ],
-  "name": "Église Saint-Philippe du Roule",
-  "procedural": "parisCivic",
-  "kit": {
-   "kind": "eglise",
-   "p": 1,
-   "seed": 7584
-  },
-  "height": 22,
-  "front": -62,
-  "sign": false,
-  "note": "Written by tools/paris-civic.ts: eglise, APUR period 1."
- },
- {
-  "osm": [
    "way/68831265"
   ],
   "name": "Chapelle Baltard",
@@ -14988,22 +14747,6 @@
  },
  {
   "osm": [
-   "way/69072238"
-  ],
-  "name": "Église Saint-Pierre du Gros Caillou",
-  "procedural": "parisCivic",
-  "kit": {
-   "kind": "eglise",
-   "p": 5,
-   "seed": 9213
-  },
-  "height": 14.4,
-  "front": -109,
-  "sign": false,
-  "note": "Written by tools/paris-civic.ts: eglise, APUR period 5."
- },
- {
-  "osm": [
    "way/69072349"
   ],
   "name": "Lycée général privé La Rochefoucauld",
@@ -15103,7 +14846,8 @@
  },
  {
   "osm": [
-   "way/69221075"
+   "way/69221075",
+   "way/217860713"
   ],
   "name": "Mairie du 9e",
   "procedural": "parisCivic",
@@ -15402,22 +15146,6 @@
  },
  {
   "osm": [
-   "relation/1086118"
-  ],
-  "name": "Hôtel de la Païva",
-  "procedural": "parisCivic",
-  "kit": {
-   "kind": "hotel",
-   "p": 3,
-   "seed": 8096
-  },
-  "height": 19.4,
-  "front": 26,
-  "sign": false,
-  "note": "Written by tools/paris-civic.ts: hotel, APUR period 3."
- },
- {
-  "osm": [
    "relation/1086153"
   ],
   "name": "Hôtel Lalique",
@@ -15585,7 +15313,8 @@
  },
  {
   "osm": [
-   "way/69418204"
+   "way/69418204",
+   "way/1448049764"
   ],
   "name": "ecole 69418204",
   "procedural": "parisCivic",
@@ -16372,7 +16101,8 @@
  },
  {
   "osm": [
-   "way/70000651"
+   "way/70000651",
+   "way/1433615546"
   ],
   "name": "ecole 70000651",
   "procedural": "parisCivic",
@@ -17266,23 +16996,6 @@
  },
  {
   "osm": [
-   "way/70147142",
-   "way/868237761"
-  ],
-  "name": "Église Saint-Germain-de-Charonne",
-  "procedural": "parisCivic",
-  "kit": {
-   "kind": "eglise",
-   "p": 1,
-   "seed": 7033
-  },
-  "height": 12.8,
-  "front": 162,
-  "sign": false,
-  "note": "Written by tools/paris-civic.ts: eglise, APUR period 1."
- },
- {
-  "osm": [
    "way/70147160"
   ],
   "name": "hopital 70147160",
@@ -17481,23 +17194,6 @@
   "front": 62,
   "sign": false,
   "note": "Written by tools/paris-civic.ts: equipement, APUR period 6."
- },
- {
-  "osm": [
-   "way/70148655"
-  ],
-  "name": "Chapelle de l'Est",
-  "procedural": "parisCivic",
-  "kit": {
-   "kind": "eglise",
-   "p": 2,
-   "word": "chapelle",
-   "seed": 8546
-  },
-  "height": 13.1,
-  "front": -116,
-  "sign": false,
-  "note": "Written by tools/paris-civic.ts: eglise, APUR period 2."
  },
  {
   "osm": [
@@ -22285,7 +21981,8 @@
  },
  {
   "osm": [
-   "way/78149048"
+   "way/78149048",
+   "way/1353717618"
   ],
   "name": "equipement 78149048",
   "procedural": "parisCivic",
@@ -22950,22 +22647,6 @@
   "front": 92,
   "sign": false,
   "note": "Written by tools/paris-civic.ts: ecole, APUR period 3."
- },
- {
-  "osm": [
-   "way/78470232"
-  ],
-  "name": "Église Sainte-Anne de la Butte-aux-Cailles",
-  "procedural": "parisCivic",
-  "kit": {
-   "kind": "eglise",
-   "p": 3,
-   "seed": 2668
-  },
-  "height": 26.9,
-  "front": -30,
-  "sign": false,
-  "note": "Written by tools/paris-civic.ts: eglise, APUR period 3."
  },
  {
   "osm": [
@@ -23663,7 +23344,9 @@
  },
  {
   "osm": [
-   "way/78535700"
+   "way/78535700",
+   "way/790297249",
+   "way/790297250"
   ],
   "name": "Rééducation Neurologique et Cliniques Médicales",
   "procedural": "parisCivic",
@@ -23732,7 +23415,8 @@
  },
  {
   "osm": [
-   "way/78535915"
+   "way/78535915",
+   "way/790297248"
   ],
   "name": "Charcot",
   "procedural": "parisCivic",
@@ -24573,23 +24257,6 @@
   "front": 41,
   "sign": false,
   "note": "Written by tools/paris-civic.ts: ecole, APUR period 10."
- },
- {
-  "osm": [
-   "way/79084623"
-  ],
-  "name": "Cité-refuge de l'Armée du Salut",
-  "procedural": "parisCivic",
-  "kit": {
-   "kind": "hopital",
-   "p": 5,
-   "word": "CITÉ-REFUGE DE L'ARMÉE DU SALUT",
-   "seed": 8706
-  },
-  "height": 12.2,
-  "front": -163,
-  "sign": false,
-  "note": "Written by tools/paris-civic.ts: hopital, APUR period 5."
  },
  {
   "osm": [
@@ -26194,7 +25861,8 @@
  },
  {
   "osm": [
-   "way/79626732"
+   "way/79626732",
+   "way/548212212"
   ],
   "name": "Pavillon Magnan",
   "procedural": "parisCivic",
@@ -27997,13 +27665,41 @@
    "p": 3,
    "seed": 2560,
    "spec": {
-    "nave": {"bays": 5, "storeys": 1, "roof": "gable", "pitch": "moderate"},
+    "nave": {
+     "bays": 5,
+     "storeys": 1,
+     "roof": "gable",
+     "pitch": "moderate"
+    },
     "aisles": null,
-    "transept": {"ends": "projecting"},
-    "chancel": {"kind": "square"},
-    "tower": {"at": "crossing", "stages": 1, "plan": "square", "top": "pyramid"},
-    "front": {"kind": "pediment", "portal": "single", "window": "oculus", "steps": 3},
-    "walls": {"material": "limestone", "openings": "round", "buttresses": "plain", "colour": [0.9, 0.84, 0.66]}
+    "transept": {
+     "ends": "projecting"
+    },
+    "chancel": {
+     "kind": "square"
+    },
+    "tower": {
+     "at": "crossing",
+     "stages": 1,
+     "plan": "square",
+     "top": "pyramid"
+    },
+    "front": {
+     "kind": "pediment",
+     "portal": "single",
+     "window": "oculus",
+     "steps": 3
+    },
+    "walls": {
+     "material": "limestone",
+     "openings": "round",
+     "buttresses": "plain",
+     "colour": [
+      0.9,
+      0.84,
+      0.66
+     ]
+    }
    }
   },
   "height": 15.3,
@@ -28887,7 +28583,8 @@
  },
  {
   "osm": [
-   "way/82322935"
+   "way/82322935",
+   "way/243932494"
   ],
   "name": "Église Saints-Pierre-et-Paul",
   "procedural": "parisCivic",
@@ -30048,7 +29745,8 @@
  },
  {
   "osm": [
-   "way/83237621"
+   "way/83237621",
+   "way/364229995"
   ],
   "name": "Beffroi",
   "procedural": "parisCivic",
@@ -31374,22 +31072,6 @@
  },
  {
   "osm": [
-   "way/84324632"
-  ],
-  "name": "Église Sainte-Odile",
-  "procedural": "parisCivic",
-  "kit": {
-   "kind": "eglise",
-   "p": 5,
-   "seed": 2917
-  },
-  "height": 22.3,
-  "front": -141,
-  "sign": false,
-  "note": "Written by tools/paris-civic.ts: eglise, APUR period 5."
- },
- {
-  "osm": [
    "way/84324974"
   ],
   "name": "Église Saint-Charles-de-Monceau",
@@ -31802,22 +31484,6 @@
   "front": -82,
   "sign": false,
   "note": "Written by tools/paris-civic.ts: ecole, APUR period 6."
- },
- {
-  "osm": [
-   "way/85615121"
-  ],
-  "name": "Église Notre-Dame d'Auteuil",
-  "procedural": "parisCivic",
-  "kit": {
-   "kind": "eglise",
-   "p": 3,
-   "seed": 6889
-  },
-  "height": 22.1,
-  "front": -147,
-  "sign": false,
-  "note": "Written by tools/paris-civic.ts: eglise, APUR period 3."
  },
  {
   "osm": [
@@ -33519,22 +33185,6 @@
  },
  {
   "osm": [
-   "way/112358505"
-  ],
-  "name": "Basilique Sainte-Jeanne-d’Arc",
-  "procedural": "parisCivic",
-  "kit": {
-   "kind": "eglise",
-   "p": 99,
-   "seed": 2687
-  },
-  "height": 5.7,
-  "front": 82,
-  "sign": false,
-  "note": "Written by tools/paris-civic.ts: eglise, APUR period 99."
- },
- {
-  "osm": [
    "way/112461792"
   ],
   "name": "Chapelle Notre-Dame-du-Saint-Sacrement",
@@ -33668,22 +33318,6 @@
   "front": 30,
   "sign": false,
   "note": "Written by tools/paris-civic.ts: hopital, APUR period 99."
- },
- {
-  "osm": [
-   "way/115804138"
-  ],
-  "name": "Église Sainte-Marguerite",
-  "procedural": "parisCivic",
-  "kit": {
-   "kind": "eglise",
-   "p": 1,
-   "seed": 7635
-  },
-  "height": 12.2,
-  "front": 71,
-  "sign": false,
-  "note": "Written by tools/paris-civic.ts: eglise, APUR period 1."
  },
  {
   "osm": [
@@ -33971,22 +33605,6 @@
   "front": 6,
   "sign": false,
   "note": "Written by tools/paris-civic.ts: tribunal, APUR period 1."
- },
- {
-  "osm": [
-   "way/130906379"
-  ],
-  "name": "Église du Saint-Esprit",
-  "procedural": "parisCivic",
-  "kit": {
-   "kind": "eglise",
-   "p": 5,
-   "seed": 781
-  },
-  "height": 23.9,
-  "front": -126,
-  "sign": false,
-  "note": "Written by tools/paris-civic.ts: eglise, APUR period 5."
  },
  {
   "osm": [
@@ -36950,7 +36568,9 @@
  },
  {
   "osm": [
-   "way/259196394"
+   "way/259196394",
+   "way/8563779",
+   "way/8563779"
   ],
   "name": "fac 259196394",
   "procedural": "parisCivic",
@@ -42398,7 +42018,8 @@
  },
  {
   "osm": [
-   "way/1334548573"
+   "way/1334548573",
+   "way/1476626498"
   ],
   "name": "ESIEA - Bâtiment Ivry",
   "procedural": "parisCivic",

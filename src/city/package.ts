@@ -96,6 +96,12 @@ export interface PackedEdge {
   passage?: boolean
   /** a way the bake lifted onto a bridge's deck (tools/bridges.ts): drawn as a structure, like the bridge */
   ramp?: true
+  /** steps: metres per step, the way's length over its OSM `step_count` (render/stairs.ts) — Montmartre's long low flights, owner 2026-12-07 */
+  stepPitch?: number
+  /** steps: OSM `ramp=yes` (or ramp:bicycle/ramp:stroller): a sloped cobbled strip laid down each side of the treads */
+  sideRamp?: true
+  /** steps laid in stone (surface paving_stones / sett / cobblestone / stone): stone treads and ashlar cheeks, not concrete */
+  stoneSteps?: true
   /** a bike ramp the region declared beside a bridgehead's stairs (city/bike-ramps.ts), not OSM: re-laid by every bake and `--rides` */
   bikeRamp?: true
   /** never on the BIKE ride graph (tools/deck-zones.ts, the Seine band: motorway/trunk ways and their links, road tunnels) */
@@ -378,8 +384,11 @@ export interface PackedWall {
   points: number[]
   /** a seawall as such, as opposed to any retaining wall (a terraced garden's is one too) */
   sea?: true
-  /** a park's enclosure, not a retaining wall at all (Paris's parks close at night): iron bars, or a stone wall */
-  railing?: 'bars' | 'wall'
+  /** a park's enclosure, not a retaining wall at all (Paris's parks close at night): iron bars, or a stone wall — or 'retaining',
+   *  a Paris retaining wall drawn as a stone face from the low ground to the high (render/city.ts; Montmartre, owner 2026-12-07) */
+  railing?: 'bars' | 'wall' | 'retaining'
+  /** a retaining wall's OSM height (m), where tagged */
+  height?: number
 }
 
 /** A railway, for the trains that run on it. Straight through; trains do not steer. */

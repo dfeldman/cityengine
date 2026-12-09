@@ -49,7 +49,7 @@ def record(c, fmt):
         sys.exit('dev server on :5200 is down: start it (npm run dev) and rerun; finished clips are kept')
     print(f"== {c['name']} {fmt}", flush=True)
     r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
-    tail = [l for l in (r.stdout + r.stderr).splitlines() if any(k in l for k in ('duration reached', 'arrived', 'stuck', 'Error', 'threw', 'route'))]
+    tail = [l for l in (r.stdout + r.stderr).splitlines() if any(k in l for k in ('duration reached', 'arrived', 'STALLED', 'FROZEN', 'Error', 'threw', 'route'))]
     print('   ' + '\n   '.join(tail[-4:]), flush=True)
     if out.exists():
         FAILS = 0; return out
@@ -101,10 +101,37 @@ def sheet(fmt, files):
     print(f'sheet: {out} (rows: {", ".join(r.stem for r in rows)})')
 
 
+def index(chosen):
+    """out/clips.html: one row per clip, both formats' sheet rows, click to play"""
+    rows = []
+    for c in clips:
+        cells = []
+        for fmt in ('landscape', 'portrait'):
+            f = chosen.get((c['name'], fmt))
+            img = DIRS[fmt] / '.sheet' / f"{c['name']}.jpg"
+            if f and img.exists():
+                rel = lambda q: q.relative_to(HERE / 'out').as_posix()
+                cells.append(f'<a href="{rel(f)}" title="play {fmt}"><img src="{rel(img)}"></a>')
+            else:
+                cells.append('<span class="miss">—</span>')
+        note = f"<div class=n>{c['note']}</div>" if c.get('note') else ''
+        rows.append(f"<tr><td><b>{c['name']}</b><br>{c['title']}<br><small>{c['city']}{' · ' + c['animals'] if c.get('animals') else ''}</small>{note}</td><td>{cells[0]}</td><td>{cells[1]}</td></tr>")
+    html = f"""<!DOCTYPE html><meta charset=utf-8><title>Trailer clips</title>
+<style>body{{font:14px system-ui;background:#15181c;color:#ddd;margin:20px}} td{{vertical-align:top;padding:6px;border-bottom:1px solid #333}}
+td:first-child{{width:220px}} img{{height:110px;display:block}} .n{{color:#ffcc33;margin-top:6px}} .miss{{color:#666}}</style>
+<h1>Trailer clips</h1><p>Click a strip to play the clip. Left: 16:9 (out/reel), right: 9:16 (out/reel-portrait).</p>
+<table>{''.join(rows)}</table>"""
+    (HERE / 'out' / 'clips.html').write_text(html)
+    print(f"index: {HERE / 'out' / 'clips.html'}")
+
+
+chosen = {}
 for fmt in formats:
     files = []
     for c in clips:
         f = record(c, fmt)
-        if f: files.append((c['name'], unfreeze(f)))
+        if f:
+            u = unfreeze(f); files.append((c['name'], u)); chosen[(c['name'], fmt)] = u
     sheet(fmt, files)
+index(chosen)
 print('ALL DONE')

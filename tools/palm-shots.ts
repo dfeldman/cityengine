@@ -23,7 +23,7 @@ const shots: [string, number, [number, number, number, number, number?, number?]
 let loaded = -1
 for (const [name, lod, v] of shots) {
   if (loaded !== lod) {
-    await page.goto(`http://localhost:5200/?palms=1&lod=${lod}`)
+    await page.goto(`http://localhost:5200/dash.html?palms=1&lod=${lod}`)
     await page.waitForFunction('window.palmsReady === true', null, { timeout: 60_000 })
     loaded = lod
   }

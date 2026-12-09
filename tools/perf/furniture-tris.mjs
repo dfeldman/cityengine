@@ -3,7 +3,7 @@ import { chromium } from 'playwright'
 const [city = 'paris-centre', at = '48.86795,2.33350'] = process.argv.slice(2)
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=metal', '--ignore-gpu-blocklist'] })
 const page = await browser.newPage({ viewport: { width: 700, height: 400 } })
-await page.goto(`http://localhost:5200/?city=${city}&at=${at}&freeze=1&without=life&time=${process.env.TIME ?? 'day'}`)
+await page.goto(`http://localhost:5200/dash.html?city=${city}&at=${at}&freeze=1&without=life&time=${process.env.TIME ?? 'day'}`)
 await page.waitForFunction('window.gameReady === true && window.riderReady === true', null, { timeout: 180_000 })
 await page.waitForTimeout(Number(process.env.WAIT ?? 40000))
 const r = await page.evaluate(() => {

@@ -12156,6 +12156,1476 @@
           "path": "models/common/fawn.glb"
         }
       }
+    },
+    {
+      "id": "facades-atlas-ktx2",
+      "name": "atlas",
+      "folder": "cityengine/facades",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "cityengine/tools/facadegen/ktx2.py"
+      },
+      "assetKeywords": [
+        "facade texture atlas (KTX2)",
+        "atlas"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-ea8b641430-facade-texture-atlas-ktx2.ktx2",
+          "hash": "ea8b6414302e2f1536d47c03d13974664209e8a44c49560ef5595e3311781736",
+          "size": 3174581,
+          "fileFormat": "ktx2",
+          "extension": "ktx2",
+          "isProd": true,
+          "localPath": "public/facades/atlas.ktx2"
+        }
+      ],
+      "extra": {
+        "streetrunner": {
+          "path": "facades/atlas.ktx2"
+        }
+      }
+    },
+    {
+      "id": "facades-walls-bauhaus-far-ktx2",
+      "name": "bauhaus far",
+      "folder": "cityengine/facades/walls",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "cityengine/tools/facadegen/ktx2.py"
+      },
+      "assetKeywords": [
+        "facade wall texture (KTX2)",
+        "bauhaus far"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-98c6bf7d9b-facade-wall-texture-ktx2-bauhaus-far.ktx2",
+          "hash": "98c6bf7d9ba485bbedb0c474411c678ea8cabc2946772fb992ab6a4c88e9a98f",
+          "size": 22038,
+          "fileFormat": "ktx2",
+          "extension": "ktx2",
+          "isProd": true,
+          "localPath": "public/facades/walls/bauhaus-far.ktx2"
+        }
+      ],
+      "extra": {
+        "streetrunner": {
+          "path": "facades/walls/bauhaus-far.ktx2"
+        }
+      }
+    },
+    {
+      "id": "facades-walls-bauhaus-ktx2",
+      "name": "bauhaus",
+      "folder": "cityengine/facades/walls",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "cityengine/tools/facadegen/ktx2.py"
+      },
+      "assetKeywords": [
+        "facade wall texture (KTX2)",
+        "bauhaus"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-4e430fe95e-facade-wall-texture-ktx2-bauhaus.ktx2",
+          "hash": "4e430fe95e9a0afdb2b4f3508f4835251d556981b89ca43bbc9ba3f2577e1206",
+          "size": 138511,
+          "fileFormat": "ktx2",
+          "extension": "ktx2",
+          "isProd": true,
+          "localPath": "public/facades/walls/bauhaus.ktx2"
+        }
+      ],
+      "extra": {
+        "streetrunner": {
+          "path": "facades/walls/bauhaus.ktx2"
+        }
+      }
+    },
+    {
+      "id": "facades-walls-brick-far-ktx2",
+      "name": "brick far",
+      "folder": "cityengine/facades/walls",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "cityengine/tools/facadegen/ktx2.py"
+      },
+      "assetKeywords": [
+        "facade wall texture (KTX2)",
+        "brick far"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-b2b3845b24-facade-wall-texture-ktx2-brick-far.ktx2",
+          "hash": "b2b3845b2467aa2e84e39e8b98e88fd6bb9b6ac32358993bee194bedb559c45a",
+          "size": 28892,
+          "fileFormat": "ktx2",
+          "extension": "ktx2",
+          "isProd": true,
+          "localPath": "public/facades/walls/brick-far.ktx2"
+        }
+      ],
+      "extra": {
+        "streetrunner": {
+          "path": "facades/walls/brick-far.ktx2"
+        }
+      }
+    },
+    {
+      "id": "facades-walls-brick-ktx2",
+      "name": "brick",
+      "folder": "cityengine/facades/walls",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "cityengine/tools/facadegen/ktx2.py"
+      },
+      "assetKeywords": [
+        "facade wall texture (KTX2)",
+        "brick"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-e712f49a60-facade-wall-texture-ktx2-brick.ktx2",
+          "hash": "e712f49a60d378514fcd9e992cbd8574c6963f298db2e4afc1295beb6bea2572",
+          "size": 167923,
+          "fileFormat": "ktx2",
+          "extension": "ktx2",
+          "isProd": true,
+          "localPath": "public/facades/walls/brick.ktx2"
+        }
+      ],
+      "extra": {
+        "streetrunner": {
+          "path": "facades/walls/brick.ktx2"
+        }
+      }
+    },
+    {
+      "id": "facades-walls-brownstone-far-ktx2",
+      "name": "brownstone far",
+      "folder": "cityengine/facades/walls",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "cityengine/tools/facadegen/ktx2.py"
+      },
+      "assetKeywords": [
+        "facade wall texture (KTX2)",
+        "brownstone far"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-856b4ec8e6-facade-wall-texture-ktx2-brownstone-far.ktx2",
+          "hash": "856b4ec8e6ec70d2a2a4b53b21c8a3aa958259e27b6bf06bd8b5919a3b709a97",
+          "size": 28448,
+          "fileFormat": "ktx2",
+          "extension": "ktx2",
+          "isProd": true,
+          "localPath": "public/facades/walls/brownstone-far.ktx2"
+        }
+      ],
+      "extra": {
+        "streetrunner": {
+          "path": "facades/walls/brownstone-far.ktx2"
+        }
+      }
+    },
+    {
+      "id": "facades-walls-brownstone-ktx2",
+      "name": "brownstone",
+      "folder": "cityengine/facades/walls",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "cityengine/tools/facadegen/ktx2.py"
+      },
+      "assetKeywords": [
+        "facade wall texture (KTX2)",
+        "brownstone"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-807a5cf1e4-facade-wall-texture-ktx2-brownstone.ktx2",
+          "hash": "807a5cf1e4edbc8bb99ea8beefae54ee3ceaea4ae9e9d5d8782284ee03f3d932",
+          "size": 206452,
+          "fileFormat": "ktx2",
+          "extension": "ktx2",
+          "isProd": true,
+          "localPath": "public/facades/walls/brownstone.ktx2"
+        }
+      ],
+      "extra": {
+        "streetrunner": {
+          "path": "facades/walls/brownstone.ktx2"
+        }
+      }
+    },
+    {
+      "id": "facades-walls-brutalist-far-ktx2",
+      "name": "brutalist far",
+      "folder": "cityengine/facades/walls",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "cityengine/tools/facadegen/ktx2.py"
+      },
+      "assetKeywords": [
+        "facade wall texture (KTX2)",
+        "brutalist far"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-7ed7bf5b5d-facade-wall-texture-ktx2-brutalist-far.ktx2",
+          "hash": "7ed7bf5b5d3f5b8181ee3b884e59c6e60f4b104088cfbe27b1d98c8ebf4272c9",
+          "size": 27329,
+          "fileFormat": "ktx2",
+          "extension": "ktx2",
+          "isProd": true,
+          "localPath": "public/facades/walls/brutalist-far.ktx2"
+        }
+      ],
+      "extra": {
+        "streetrunner": {
+          "path": "facades/walls/brutalist-far.ktx2"
+        }
+      }
+    },
+    {
+      "id": "facades-walls-brutalist-ktx2",
+      "name": "brutalist",
+      "folder": "cityengine/facades/walls",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "cityengine/tools/facadegen/ktx2.py"
+      },
+      "assetKeywords": [
+        "facade wall texture (KTX2)",
+        "brutalist"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-6076ec028b-facade-wall-texture-ktx2-brutalist.ktx2",
+          "hash": "6076ec028b653f7ab8c2cb0ff8c9b10471052617f484f2a6d0f2ae2c10b8a387",
+          "size": 181691,
+          "fileFormat": "ktx2",
+          "extension": "ktx2",
+          "isProd": true,
+          "localPath": "public/facades/walls/brutalist.ktx2"
+        }
+      ],
+      "extra": {
+        "streetrunner": {
+          "path": "facades/walls/brutalist.ktx2"
+        }
+      }
+    },
+    {
+      "id": "facades-walls-capecod-far-ktx2",
+      "name": "capecod far",
+      "folder": "cityengine/facades/walls",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "cityengine/tools/facadegen/ktx2.py"
+      },
+      "assetKeywords": [
+        "facade wall texture (KTX2)",
+        "capecod far"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-9736fab4a0-facade-wall-texture-ktx2-capecod-far.ktx2",
+          "hash": "9736fab4a0b10909c38d40f95d62e1fac33ca74875d7243fc59cd7dd7286da59",
+          "size": 27196,
+          "fileFormat": "ktx2",
+          "extension": "ktx2",
+          "isProd": true,
+          "localPath": "public/facades/walls/capecod-far.ktx2"
+        }
+      ],
+      "extra": {
+        "streetrunner": {
+          "path": "facades/walls/capecod-far.ktx2"
+        }
+      }
+    },
+    {
+      "id": "facades-walls-capecod-ktx2",
+      "name": "capecod",
+      "folder": "cityengine/facades/walls",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "cityengine/tools/facadegen/ktx2.py"
+      },
+      "assetKeywords": [
+        "facade wall texture (KTX2)",
+        "capecod"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-59bd8901dc-facade-wall-texture-ktx2-capecod.ktx2",
+          "hash": "59bd8901dca4794e898590d78e21bbaeb9258fedd56c6f2834a2dd46c738c343",
+          "size": 152989,
+          "fileFormat": "ktx2",
+          "extension": "ktx2",
+          "isProd": true,
+          "localPath": "public/facades/walls/capecod.ktx2"
+        }
+      ],
+      "extra": {
+        "streetrunner": {
+          "path": "facades/walls/capecod.ktx2"
+        }
+      }
+    },
+    {
+      "id": "facades-walls-chicago-far-ktx2",
+      "name": "chicago far",
+      "folder": "cityengine/facades/walls",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "cityengine/tools/facadegen/ktx2.py"
+      },
+      "assetKeywords": [
+        "facade wall texture (KTX2)",
+        "chicago far"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-4aef171691-facade-wall-texture-ktx2-chicago-far.ktx2",
+          "hash": "4aef1716916bcf81bed97b0f4868a661235d16569109a12ed08243b0270d5963",
+          "size": 21255,
+          "fileFormat": "ktx2",
+          "extension": "ktx2",
+          "isProd": true,
+          "localPath": "public/facades/walls/chicago-far.ktx2"
+        }
+      ],
+      "extra": {
+        "streetrunner": {
+          "path": "facades/walls/chicago-far.ktx2"
+        }
+      }
+    },
+    {
+      "id": "facades-walls-chicago-ktx2",
+      "name": "chicago",
+      "folder": "cityengine/facades/walls",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "cityengine/tools/facadegen/ktx2.py"
+      },
+      "assetKeywords": [
+        "facade wall texture (KTX2)",
+        "chicago"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-8404d61cc6-facade-wall-texture-ktx2-chicago.ktx2",
+          "hash": "8404d61cc6d28a8608f7ff54a6bdaeccb91ee5232cda1617165bd4c4bc7513a4",
+          "size": 149462,
+          "fileFormat": "ktx2",
+          "extension": "ktx2",
+          "isProd": true,
+          "localPath": "public/facades/walls/chicago.ktx2"
+        }
+      ],
+      "extra": {
+        "streetrunner": {
+          "path": "facades/walls/chicago.ktx2"
+        }
+      }
+    },
+    {
+      "id": "facades-walls-chinatown-far-ktx2",
+      "name": "chinatown far",
+      "folder": "cityengine/facades/walls",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "cityengine/tools/facadegen/ktx2.py"
+      },
+      "assetKeywords": [
+        "facade wall texture (KTX2)",
+        "chinatown far"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-76ed879ab7-facade-wall-texture-ktx2-chinatown-far.ktx2",
+          "hash": "76ed879ab71048bef7bb619934e13c7ebddbf7d79690a63126805d864593f430",
+          "size": 28055,
+          "fileFormat": "ktx2",
+          "extension": "ktx2",
+          "isProd": true,
+          "localPath": "public/facades/walls/chinatown-far.ktx2"
+        }
+      ],
+      "extra": {
+        "streetrunner": {
+          "path": "facades/walls/chinatown-far.ktx2"
+        }
+      }
+    },
+    {
+      "id": "facades-walls-chinatown-ktx2",
+      "name": "chinatown",
+      "folder": "cityengine/facades/walls",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "cityengine/tools/facadegen/ktx2.py"
+      },
+      "assetKeywords": [
+        "facade wall texture (KTX2)",
+        "chinatown"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-45074af7f2-facade-wall-texture-ktx2-chinatown.ktx2",
+          "hash": "45074af7f2fae4039cf0ac34cb8ca003df3aad3c0b9e4edb9225a241435812d8",
+          "size": 167908,
+          "fileFormat": "ktx2",
+          "extension": "ktx2",
+          "isProd": true,
+          "localPath": "public/facades/walls/chinatown.ktx2"
+        }
+      ],
+      "extra": {
+        "streetrunner": {
+          "path": "facades/walls/chinatown.ktx2"
+        }
+      }
+    },
+    {
+      "id": "facades-walls-classical-far-ktx2",
+      "name": "classical far",
+      "folder": "cityengine/facades/walls",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "cityengine/tools/facadegen/ktx2.py"
+      },
+      "assetKeywords": [
+        "facade wall texture (KTX2)",
+        "classical far"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-fc6c2e5e3f-facade-wall-texture-ktx2-classical-far.ktx2",
+          "hash": "fc6c2e5e3f116d6cb99c33584d8a224a04e49a135f5373914382004e9a826402",
+          "size": 30659,
+          "fileFormat": "ktx2",
+          "extension": "ktx2",
+          "isProd": true,
+          "localPath": "public/facades/walls/classical-far.ktx2"
+        }
+      ],
+      "extra": {
+        "streetrunner": {
+          "path": "facades/walls/classical-far.ktx2"
+        }
+      }
+    },
+    {
+      "id": "facades-walls-classical-ktx2",
+      "name": "classical",
+      "folder": "cityengine/facades/walls",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "cityengine/tools/facadegen/ktx2.py"
+      },
+      "assetKeywords": [
+        "facade wall texture (KTX2)",
+        "classical"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-60da429796-facade-wall-texture-ktx2-classical.ktx2",
+          "hash": "60da429796b26557e492019b963b3613ccf421795ba847d645968fca4b83989a",
+          "size": 149046,
+          "fileFormat": "ktx2",
+          "extension": "ktx2",
+          "isProd": true,
+          "localPath": "public/facades/walls/classical.ktx2"
+        }
+      ],
+      "extra": {
+        "streetrunner": {
+          "path": "facades/walls/classical.ktx2"
+        }
+      }
+    },
+    {
+      "id": "facades-walls-edwardian-far-ktx2",
+      "name": "edwardian far",
+      "folder": "cityengine/facades/walls",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "cityengine/tools/facadegen/ktx2.py"
+      },
+      "assetKeywords": [
+        "facade wall texture (KTX2)",
+        "edwardian far"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-076b156fab-facade-wall-texture-ktx2-edwardian-far.ktx2",
+          "hash": "076b156fabbcaceb220a21b5e38f7e8a7e42d1e3fb4ff7bf39cdbedf16c11b58",
+          "size": 28774,
+          "fileFormat": "ktx2",
+          "extension": "ktx2",
+          "isProd": true,
+          "localPath": "public/facades/walls/edwardian-far.ktx2"
+        }
+      ],
+      "extra": {
+        "streetrunner": {
+          "path": "facades/walls/edwardian-far.ktx2"
+        }
+      }
+    },
+    {
+      "id": "facades-walls-edwardian-ktx2",
+      "name": "edwardian",
+      "folder": "cityengine/facades/walls",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "cityengine/tools/facadegen/ktx2.py"
+      },
+      "assetKeywords": [
+        "facade wall texture (KTX2)",
+        "edwardian"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-797421b7b1-facade-wall-texture-ktx2-edwardian.ktx2",
+          "hash": "797421b7b119da48cfb8560e499a5fbeea4057a0bdfd0d0a87e7ece76b8952a7",
+          "size": 115524,
+          "fileFormat": "ktx2",
+          "extension": "ktx2",
+          "isProd": true,
+          "localPath": "public/facades/walls/edwardian.ktx2"
+        }
+      ],
+      "extra": {
+        "streetrunner": {
+          "path": "facades/walls/edwardian.ktx2"
+        }
+      }
+    },
+    {
+      "id": "facades-walls-haussmann-far-ktx2",
+      "name": "haussmann far",
+      "folder": "cityengine/facades/walls",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "cityengine/tools/facadegen/ktx2.py"
+      },
+      "assetKeywords": [
+        "facade wall texture (KTX2)",
+        "haussmann far"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-6fa6edaff0-facade-wall-texture-ktx2-haussmann-far.ktx2",
+          "hash": "6fa6edaff0fa9caf09bb676543f450e58abb5395624763daee1c089108db4153",
+          "size": 26171,
+          "fileFormat": "ktx2",
+          "extension": "ktx2",
+          "isProd": true,
+          "localPath": "public/facades/walls/haussmann-far.ktx2"
+        }
+      ],
+      "extra": {
+        "streetrunner": {
+          "path": "facades/walls/haussmann-far.ktx2"
+        }
+      }
+    },
+    {
+      "id": "facades-walls-haussmann-ktx2",
+      "name": "haussmann",
+      "folder": "cityengine/facades/walls",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "cityengine/tools/facadegen/ktx2.py"
+      },
+      "assetKeywords": [
+        "facade wall texture (KTX2)",
+        "haussmann"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-f36c435160-facade-wall-texture-ktx2-haussmann.ktx2",
+          "hash": "f36c4351602f81e3365616d33476744c1febbca219dce2945a501d5ab4f94d75",
+          "size": 144038,
+          "fileFormat": "ktx2",
+          "extension": "ktx2",
+          "isProd": true,
+          "localPath": "public/facades/walls/haussmann.ktx2"
+        }
+      ],
+      "extra": {
+        "streetrunner": {
+          "path": "facades/walls/haussmann.ktx2"
+        }
+      }
+    },
+    {
+      "id": "facades-walls-marais-far-ktx2",
+      "name": "marais far",
+      "folder": "cityengine/facades/walls",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "cityengine/tools/facadegen/ktx2.py"
+      },
+      "assetKeywords": [
+        "facade wall texture (KTX2)",
+        "marais far"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-e32d9b048e-facade-wall-texture-ktx2-marais-far.ktx2",
+          "hash": "e32d9b048ee2206181ebed117660d5925c90446057cf458aad6308c9731824b2",
+          "size": 22641,
+          "fileFormat": "ktx2",
+          "extension": "ktx2",
+          "isProd": true,
+          "localPath": "public/facades/walls/marais-far.ktx2"
+        }
+      ],
+      "extra": {
+        "streetrunner": {
+          "path": "facades/walls/marais-far.ktx2"
+        }
+      }
+    },
+    {
+      "id": "facades-walls-marais-ktx2",
+      "name": "marais",
+      "folder": "cityengine/facades/walls",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "cityengine/tools/facadegen/ktx2.py"
+      },
+      "assetKeywords": [
+        "facade wall texture (KTX2)",
+        "marais"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-114400fb9e-facade-wall-texture-ktx2-marais.ktx2",
+          "hash": "114400fb9ee5794a71a66e20ceccadca41a7decc01ad0649a99ee13d5972c796",
+          "size": 189226,
+          "fileFormat": "ktx2",
+          "extension": "ktx2",
+          "isProd": true,
+          "localPath": "public/facades/walls/marais.ktx2"
+        }
+      ],
+      "extra": {
+        "streetrunner": {
+          "path": "facades/walls/marais.ktx2"
+        }
+      }
+    },
+    {
+      "id": "facades-walls-opera-far-ktx2",
+      "name": "opera far",
+      "folder": "cityengine/facades/walls",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "cityengine/tools/facadegen/ktx2.py"
+      },
+      "assetKeywords": [
+        "facade wall texture (KTX2)",
+        "opera far"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-2a5a5f8d6d-facade-wall-texture-ktx2-opera-far.ktx2",
+          "hash": "2a5a5f8d6dbe93996ce7f191cb222731f6e4f8cefe8150fc25ffba79861f20aa",
+          "size": 11737,
+          "fileFormat": "ktx2",
+          "extension": "ktx2",
+          "isProd": true,
+          "localPath": "public/facades/walls/opera-far.ktx2"
+        }
+      ],
+      "extra": {
+        "streetrunner": {
+          "path": "facades/walls/opera-far.ktx2"
+        }
+      }
+    },
+    {
+      "id": "facades-walls-opera-ktx2",
+      "name": "opera",
+      "folder": "cityengine/facades/walls",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "cityengine/tools/facadegen/ktx2.py"
+      },
+      "assetKeywords": [
+        "facade wall texture (KTX2)",
+        "opera"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-21ed4d63dd-facade-wall-texture-ktx2-opera.ktx2",
+          "hash": "21ed4d63dd5ecfa1fe0e6d26c6a5a037d2bba2a6cacfa0c1288d12973efbd599",
+          "size": 102922,
+          "fileFormat": "ktx2",
+          "extension": "ktx2",
+          "isProd": true,
+          "localPath": "public/facades/walls/opera.ktx2"
+        }
+      ],
+      "extra": {
+        "streetrunner": {
+          "path": "facades/walls/opera.ktx2"
+        }
+      }
+    },
+    {
+      "id": "facades-walls-operaglass-far-ktx2",
+      "name": "operaGlass far",
+      "folder": "cityengine/facades/walls",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "cityengine/tools/facadegen/ktx2.py"
+      },
+      "assetKeywords": [
+        "facade wall texture (KTX2)",
+        "operaGlass far"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-bbdb23e14b-facade-wall-texture-ktx2-operaglass-far.ktx2",
+          "hash": "bbdb23e14b9ccc6c57e6acd8587d238c88fd023efceea7495d0d0563644c4fee",
+          "size": 3034,
+          "fileFormat": "ktx2",
+          "extension": "ktx2",
+          "isProd": true,
+          "localPath": "public/facades/walls/operaGlass-far.ktx2"
+        }
+      ],
+      "extra": {
+        "streetrunner": {
+          "path": "facades/walls/operaGlass-far.ktx2"
+        }
+      }
+    },
+    {
+      "id": "facades-walls-operaglass-ktx2",
+      "name": "operaGlass",
+      "folder": "cityengine/facades/walls",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "cityengine/tools/facadegen/ktx2.py"
+      },
+      "assetKeywords": [
+        "facade wall texture (KTX2)",
+        "operaGlass"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-a43be387e3-facade-wall-texture-ktx2-operaglass.ktx2",
+          "hash": "a43be387e375e5a6b0eff33859e757b7619a44f62a737ea9b259e1a9e83706a5",
+          "size": 118529,
+          "fileFormat": "ktx2",
+          "extension": "ktx2",
+          "isProd": true,
+          "localPath": "public/facades/walls/operaGlass.ktx2"
+        }
+      ],
+      "extra": {
+        "streetrunner": {
+          "path": "facades/walls/operaGlass.ktx2"
+        }
+      }
+    },
+    {
+      "id": "facades-walls-presidio-far-ktx2",
+      "name": "presidio far",
+      "folder": "cityengine/facades/walls",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "cityengine/tools/facadegen/ktx2.py"
+      },
+      "assetKeywords": [
+        "facade wall texture (KTX2)",
+        "presidio far"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-a79bb963ee-facade-wall-texture-ktx2-presidio-far.ktx2",
+          "hash": "a79bb963ee24350c2ec84fc1904e54b7c38a6e1913e3616625e50c7a2c8ee872",
+          "size": 16316,
+          "fileFormat": "ktx2",
+          "extension": "ktx2",
+          "isProd": true,
+          "localPath": "public/facades/walls/presidio-far.ktx2"
+        }
+      ],
+      "extra": {
+        "streetrunner": {
+          "path": "facades/walls/presidio-far.ktx2"
+        }
+      }
+    },
+    {
+      "id": "facades-walls-presidio-ktx2",
+      "name": "presidio",
+      "folder": "cityengine/facades/walls",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "cityengine/tools/facadegen/ktx2.py"
+      },
+      "assetKeywords": [
+        "facade wall texture (KTX2)",
+        "presidio"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-5ec44f1e6e-facade-wall-texture-ktx2-presidio.ktx2",
+          "hash": "5ec44f1e6e164d6f483d2d4503cc51098f6a12d42702d3ff5490f6138516156f",
+          "size": 53679,
+          "fileFormat": "ktx2",
+          "extension": "ktx2",
+          "isProd": true,
+          "localPath": "public/facades/walls/presidio.ktx2"
+        }
+      ],
+      "extra": {
+        "streetrunner": {
+          "path": "facades/walls/presidio.ktx2"
+        }
+      }
+    },
+    {
+      "id": "facades-walls-presidiobrick-far-ktx2",
+      "name": "presidioBrick far",
+      "folder": "cityengine/facades/walls",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "cityengine/tools/facadegen/ktx2.py"
+      },
+      "assetKeywords": [
+        "facade wall texture (KTX2)",
+        "presidioBrick far"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-6e65af1a43-facade-wall-texture-ktx2-presidiobrick-far.ktx2",
+          "hash": "6e65af1a43cdd8a736d3e30aff22b3591265a5e99439f5c21f3b2a9884b50b03",
+          "size": 42895,
+          "fileFormat": "ktx2",
+          "extension": "ktx2",
+          "isProd": true,
+          "localPath": "public/facades/walls/presidioBrick-far.ktx2"
+        }
+      ],
+      "extra": {
+        "streetrunner": {
+          "path": "facades/walls/presidioBrick-far.ktx2"
+        }
+      }
+    },
+    {
+      "id": "facades-walls-presidiobrick-ktx2",
+      "name": "presidioBrick",
+      "folder": "cityengine/facades/walls",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "cityengine/tools/facadegen/ktx2.py"
+      },
+      "assetKeywords": [
+        "facade wall texture (KTX2)",
+        "presidioBrick"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-b7ccca01ad-facade-wall-texture-ktx2-presidiobrick.ktx2",
+          "hash": "b7ccca01adbb9887d0983d29a25d1639c0739f88049b6bc46649deb45f73ffd3",
+          "size": 166078,
+          "fileFormat": "ktx2",
+          "extension": "ktx2",
+          "isProd": true,
+          "localPath": "public/facades/walls/presidioBrick.ktx2"
+        }
+      ],
+      "extra": {
+        "streetrunner": {
+          "path": "facades/walls/presidioBrick.ktx2"
+        }
+      }
+    },
+    {
+      "id": "facades-walls-presidiostucco-far-ktx2",
+      "name": "presidioStucco far",
+      "folder": "cityengine/facades/walls",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "cityengine/tools/facadegen/ktx2.py"
+      },
+      "assetKeywords": [
+        "facade wall texture (KTX2)",
+        "presidioStucco far"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-ac92b33db5-facade-wall-texture-ktx2-presidiostucco-far.ktx2",
+          "hash": "ac92b33db5ed910690726dc22408e74a69534412631c1739d7f9e8c68cc66880",
+          "size": 15569,
+          "fileFormat": "ktx2",
+          "extension": "ktx2",
+          "isProd": true,
+          "localPath": "public/facades/walls/presidioStucco-far.ktx2"
+        }
+      ],
+      "extra": {
+        "streetrunner": {
+          "path": "facades/walls/presidioStucco-far.ktx2"
+        }
+      }
+    },
+    {
+      "id": "facades-walls-presidiostucco-ktx2",
+      "name": "presidioStucco",
+      "folder": "cityengine/facades/walls",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "cityengine/tools/facadegen/ktx2.py"
+      },
+      "assetKeywords": [
+        "facade wall texture (KTX2)",
+        "presidioStucco"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-099254cf0f-facade-wall-texture-ktx2-presidiostucco.ktx2",
+          "hash": "099254cf0fdb7d8596e3f86f1e6320b59583dd21c9a96a11e844ed51f098dbb4",
+          "size": 47636,
+          "fileFormat": "ktx2",
+          "extension": "ktx2",
+          "isProd": true,
+          "localPath": "public/facades/walls/presidioStucco.ktx2"
+        }
+      ],
+      "extra": {
+        "streetrunner": {
+          "path": "facades/walls/presidioStucco.ktx2"
+        }
+      }
+    },
+    {
+      "id": "facades-walls-sfapartment-far-ktx2",
+      "name": "sfapartment far",
+      "folder": "cityengine/facades/walls",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "cityengine/tools/facadegen/ktx2.py"
+      },
+      "assetKeywords": [
+        "facade wall texture (KTX2)",
+        "sfapartment far"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-c471387b0e-facade-wall-texture-ktx2-sfapartment-far.ktx2",
+          "hash": "c471387b0e006025f0ebcf462fc08f9d1886877213f1ffa6bd67cc5892e9b4a8",
+          "size": 27323,
+          "fileFormat": "ktx2",
+          "extension": "ktx2",
+          "isProd": true,
+          "localPath": "public/facades/walls/sfapartment-far.ktx2"
+        }
+      ],
+      "extra": {
+        "streetrunner": {
+          "path": "facades/walls/sfapartment-far.ktx2"
+        }
+      }
+    },
+    {
+      "id": "facades-walls-sfapartment-ktx2",
+      "name": "sfapartment",
+      "folder": "cityengine/facades/walls",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "cityengine/tools/facadegen/ktx2.py"
+      },
+      "assetKeywords": [
+        "facade wall texture (KTX2)",
+        "sfapartment"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-e2d0dd1d50-facade-wall-texture-ktx2-sfapartment.ktx2",
+          "hash": "e2d0dd1d50972f19a44f46bc18446805c659d01580023be706f0b8d973c3b386",
+          "size": 183763,
+          "fileFormat": "ktx2",
+          "extension": "ktx2",
+          "isProd": true,
+          "localPath": "public/facades/walls/sfapartment.ktx2"
+        }
+      ],
+      "extra": {
+        "streetrunner": {
+          "path": "facades/walls/sfapartment.ktx2"
+        }
+      }
+    },
+    {
+      "id": "facades-walls-skyscraper-far-ktx2",
+      "name": "skyscraper far",
+      "folder": "cityengine/facades/walls",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "cityengine/tools/facadegen/ktx2.py"
+      },
+      "assetKeywords": [
+        "facade wall texture (KTX2)",
+        "skyscraper far"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-55f2a85190-facade-wall-texture-ktx2-skyscraper-far.ktx2",
+          "hash": "55f2a8519039643a4309165c220dc9fe2991878d7de307aa8353fe4620e28d68",
+          "size": 4900,
+          "fileFormat": "ktx2",
+          "extension": "ktx2",
+          "isProd": true,
+          "localPath": "public/facades/walls/skyscraper-far.ktx2"
+        }
+      ],
+      "extra": {
+        "streetrunner": {
+          "path": "facades/walls/skyscraper-far.ktx2"
+        }
+      }
+    },
+    {
+      "id": "facades-walls-skyscraper-ktx2",
+      "name": "skyscraper",
+      "folder": "cityengine/facades/walls",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "cityengine/tools/facadegen/ktx2.py"
+      },
+      "assetKeywords": [
+        "facade wall texture (KTX2)",
+        "skyscraper"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-ec63411962-facade-wall-texture-ktx2-skyscraper.ktx2",
+          "hash": "ec634119628d937aba0bd21d43c0e4e44c342614dcc1b9dc28f47f31928904c3",
+          "size": 133838,
+          "fileFormat": "ktx2",
+          "extension": "ktx2",
+          "isProd": true,
+          "localPath": "public/facades/walls/skyscraper.ktx2"
+        }
+      ],
+      "extra": {
+        "streetrunner": {
+          "path": "facades/walls/skyscraper.ktx2"
+        }
+      }
+    },
+    {
+      "id": "facades-walls-stucco-far-ktx2",
+      "name": "stucco far",
+      "folder": "cityengine/facades/walls",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "cityengine/tools/facadegen/ktx2.py"
+      },
+      "assetKeywords": [
+        "facade wall texture (KTX2)",
+        "stucco far"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-1f47d51647-facade-wall-texture-ktx2-stucco-far.ktx2",
+          "hash": "1f47d5164795278954cf12bce5cd2fbb659ce260c18be93b1ef8bd98c59bc342",
+          "size": 29626,
+          "fileFormat": "ktx2",
+          "extension": "ktx2",
+          "isProd": true,
+          "localPath": "public/facades/walls/stucco-far.ktx2"
+        }
+      ],
+      "extra": {
+        "streetrunner": {
+          "path": "facades/walls/stucco-far.ktx2"
+        }
+      }
+    },
+    {
+      "id": "facades-walls-stucco-ktx2",
+      "name": "stucco",
+      "folder": "cityengine/facades/walls",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "cityengine/tools/facadegen/ktx2.py"
+      },
+      "assetKeywords": [
+        "facade wall texture (KTX2)",
+        "stucco"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-77b7482bbf-facade-wall-texture-ktx2-stucco.ktx2",
+          "hash": "77b7482bbf6cf321a516d83346b97d7d2a336476a1f845335e4af3905835d8a2",
+          "size": 133420,
+          "fileFormat": "ktx2",
+          "extension": "ktx2",
+          "isProd": true,
+          "localPath": "public/facades/walls/stucco.ktx2"
+        }
+      ],
+      "extra": {
+        "streetrunner": {
+          "path": "facades/walls/stucco.ktx2"
+        }
+      }
+    },
+    {
+      "id": "facades-walls-tenement-far-ktx2",
+      "name": "tenement far",
+      "folder": "cityengine/facades/walls",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "cityengine/tools/facadegen/ktx2.py"
+      },
+      "assetKeywords": [
+        "facade wall texture (KTX2)",
+        "tenement far"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-069c6000c5-facade-wall-texture-ktx2-tenement-far.ktx2",
+          "hash": "069c6000c51408605edf150eb8787fcb15e78e288142e28d1b8dc46d6a9eb409",
+          "size": 28251,
+          "fileFormat": "ktx2",
+          "extension": "ktx2",
+          "isProd": true,
+          "localPath": "public/facades/walls/tenement-far.ktx2"
+        }
+      ],
+      "extra": {
+        "streetrunner": {
+          "path": "facades/walls/tenement-far.ktx2"
+        }
+      }
+    },
+    {
+      "id": "facades-walls-tenement-ktx2",
+      "name": "tenement",
+      "folder": "cityengine/facades/walls",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "cityengine/tools/facadegen/ktx2.py"
+      },
+      "assetKeywords": [
+        "facade wall texture (KTX2)",
+        "tenement"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-144214f518-facade-wall-texture-ktx2-tenement.ktx2",
+          "hash": "144214f5189aa1a8d765f1de6425e3d8e347697ed1f218b5d2e292406a52605b",
+          "size": 113719,
+          "fileFormat": "ktx2",
+          "extension": "ktx2",
+          "isProd": true,
+          "localPath": "public/facades/walls/tenement.ktx2"
+        }
+      ],
+      "extra": {
+        "streetrunner": {
+          "path": "facades/walls/tenement.ktx2"
+        }
+      }
+    },
+    {
+      "id": "facades-walls-towerblock-far-ktx2",
+      "name": "towerblock far",
+      "folder": "cityengine/facades/walls",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "cityengine/tools/facadegen/ktx2.py"
+      },
+      "assetKeywords": [
+        "facade wall texture (KTX2)",
+        "towerblock far"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-10bd10078b-facade-wall-texture-ktx2-towerblock-far.ktx2",
+          "hash": "10bd10078b985818287ddc50be592edda29ff75f119bf85f41b1c2b70dd7e57b",
+          "size": 30302,
+          "fileFormat": "ktx2",
+          "extension": "ktx2",
+          "isProd": true,
+          "localPath": "public/facades/walls/towerblock-far.ktx2"
+        }
+      ],
+      "extra": {
+        "streetrunner": {
+          "path": "facades/walls/towerblock-far.ktx2"
+        }
+      }
+    },
+    {
+      "id": "facades-walls-towerblock-ktx2",
+      "name": "towerblock",
+      "folder": "cityengine/facades/walls",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "cityengine/tools/facadegen/ktx2.py"
+      },
+      "assetKeywords": [
+        "facade wall texture (KTX2)",
+        "towerblock"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-13e57d7259-facade-wall-texture-ktx2-towerblock.ktx2",
+          "hash": "13e57d7259f248e521010552e016ab970890659b48f08045012b68ea670c59c0",
+          "size": 151745,
+          "fileFormat": "ktx2",
+          "extension": "ktx2",
+          "isProd": true,
+          "localPath": "public/facades/walls/towerblock.ktx2"
+        }
+      ],
+      "extra": {
+        "streetrunner": {
+          "path": "facades/walls/towerblock.ktx2"
+        }
+      }
+    },
+    {
+      "id": "facades-walls-victorian-far-ktx2",
+      "name": "victorian far",
+      "folder": "cityengine/facades/walls",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "cityengine/tools/facadegen/ktx2.py"
+      },
+      "assetKeywords": [
+        "facade wall texture (KTX2)",
+        "victorian far"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-e2dca0df15-facade-wall-texture-ktx2-victorian-far.ktx2",
+          "hash": "e2dca0df151ff3cfa3e948a16fb9c1ef321c4f2ba71e4e8d5b28300e3e18d5ed",
+          "size": 28167,
+          "fileFormat": "ktx2",
+          "extension": "ktx2",
+          "isProd": true,
+          "localPath": "public/facades/walls/victorian-far.ktx2"
+        }
+      ],
+      "extra": {
+        "streetrunner": {
+          "path": "facades/walls/victorian-far.ktx2"
+        }
+      }
+    },
+    {
+      "id": "facades-walls-victorian-ktx2",
+      "name": "victorian",
+      "folder": "cityengine/facades/walls",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "cityengine/tools/facadegen/ktx2.py"
+      },
+      "assetKeywords": [
+        "facade wall texture (KTX2)",
+        "victorian"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-ac447df01e-facade-wall-texture-ktx2-victorian.ktx2",
+          "hash": "ac447df01ed7eb8adf2340834db0530a2fc60860d10a71760c4b6e5c7e52c3bf",
+          "size": 115462,
+          "fileFormat": "ktx2",
+          "extension": "ktx2",
+          "isProd": true,
+          "localPath": "public/facades/walls/victorian.ktx2"
+        }
+      ],
+      "extra": {
+        "streetrunner": {
+          "path": "facades/walls/victorian.ktx2"
+        }
+      }
+    },
+    {
+      "id": "facades-walls-vosges-far-ktx2",
+      "name": "vosges far",
+      "folder": "cityengine/facades/walls",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "cityengine/tools/facadegen/ktx2.py"
+      },
+      "assetKeywords": [
+        "facade wall texture (KTX2)",
+        "vosges far"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-1a736f3a72-facade-wall-texture-ktx2-vosges-far.ktx2",
+          "hash": "1a736f3a7206bced92ce35c46f2c814505e90789216c6359faf0a26bbe14fd60",
+          "size": 10600,
+          "fileFormat": "ktx2",
+          "extension": "ktx2",
+          "isProd": true,
+          "localPath": "public/facades/walls/vosges-far.ktx2"
+        }
+      ],
+      "extra": {
+        "streetrunner": {
+          "path": "facades/walls/vosges-far.ktx2"
+        }
+      }
+    },
+    {
+      "id": "facades-walls-vosges-ktx2",
+      "name": "vosges",
+      "folder": "cityengine/facades/walls",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "cityengine/tools/facadegen/ktx2.py"
+      },
+      "assetKeywords": [
+        "facade wall texture (KTX2)",
+        "vosges"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-a517275308-facade-wall-texture-ktx2-vosges.ktx2",
+          "hash": "a517275308694c205cfb15a7332882f1016d2d21477f095e5e642c4885b335a3",
+          "size": 166974,
+          "fileFormat": "ktx2",
+          "extension": "ktx2",
+          "isProd": true,
+          "localPath": "public/facades/walls/vosges.ktx2"
+        }
+      ],
+      "extra": {
+        "streetrunner": {
+          "path": "facades/walls/vosges.ktx2"
+        }
+      }
+    },
+    {
+      "id": "facades-walls-wharf-far-ktx2",
+      "name": "wharf far",
+      "folder": "cityengine/facades/walls",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "cityengine/tools/facadegen/ktx2.py"
+      },
+      "assetKeywords": [
+        "facade wall texture (KTX2)",
+        "wharf far"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-f66943ade7-facade-wall-texture-ktx2-wharf-far.ktx2",
+          "hash": "f66943ade7badcbe47d4b022661f4e1f52f3dee88ad6ee46a47913a5f482b80e",
+          "size": 29002,
+          "fileFormat": "ktx2",
+          "extension": "ktx2",
+          "isProd": true,
+          "localPath": "public/facades/walls/wharf-far.ktx2"
+        }
+      ],
+      "extra": {
+        "streetrunner": {
+          "path": "facades/walls/wharf-far.ktx2"
+        }
+      }
+    },
+    {
+      "id": "facades-walls-wharf-ktx2",
+      "name": "wharf",
+      "folder": "cityengine/facades/walls",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "cityengine/tools/facadegen/ktx2.py"
+      },
+      "assetKeywords": [
+        "facade wall texture (KTX2)",
+        "wharf"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-241092fe51-facade-wall-texture-ktx2-wharf.ktx2",
+          "hash": "241092fe51feef8d311f5d5b2d41af1acdadea16280de926c94527773ebdd125",
+          "size": 134160,
+          "fileFormat": "ktx2",
+          "extension": "ktx2",
+          "isProd": true,
+          "localPath": "public/facades/walls/wharf.ktx2"
+        }
+      ],
+      "extra": {
+        "streetrunner": {
+          "path": "facades/walls/wharf.ktx2"
+        }
+      }
     }
   ]
 }

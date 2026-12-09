@@ -20,8 +20,14 @@ export interface ClosedSpec { name: string; lat: number; lon: number; rotateDeg:
  */
 export interface WalkSpec { name: string; lat: number; lon: number; rotateDeg: number; paths: [number, number][][]; snap?: number }
 
+/**
+ * A box the ride keeps out of (a statue's pylon on a bridge's pavement): any way through it is bent round it, KEEP_OUT_CLEAR
+ * m clear (ridefile.ts `keepOut`). Centre, `rotateDeg` (bearing of local +z) and half-sizes as a `ClosedSpec`'s.
+ */
+export interface KeepOutSpec { name: string; lat: number; lon: number; rotateDeg: number; hx: number; hz: number }
+
 /** by city id, else by region: Paris's places are Paris's whichever box they are in */
-export const RIDE_OVERRIDES: Record<string, { roundabouts: RoundaboutSpec[]; corridors?: CorridorSpec[]; closed?: ClosedSpec[]; walks?: WalkSpec[] }> = {
+export const RIDE_OVERRIDES: Record<string, { roundabouts: RoundaboutSpec[]; corridors?: CorridorSpec[]; closed?: ClosedSpec[]; walks?: WalkSpec[]; keepOut?: KeepOutSpec[] }> = {
   'san-francisco': {
     roundabouts: [],
     corridors: [
@@ -50,12 +56,28 @@ export const RIDE_OVERRIDES: Record<string, { roundabouts: RoundaboutSpec[]; cor
       { name: 'Carrefour du Pont de Sully', lat: 48.849354, lon: 2.356970, r: 16, R: 48 },
       // the Place Vendôme is pedestrian in the middle, and its way ran straight through the column (BUGS.md #20)
       { name: 'Place Vendôme', lat: 48.867492, lon: 2.329414, r: 9, R: 26 },
+      // the Place des Pyramides: Frémiet's Jeanne d'Arc stands on her island in the middle, and the way ran through her
+      // plinth (paris-statues.json, 5 m square); the ring stays short of the Rue de Rivoli (owner, 2026-12-08)
+      { name: 'Place des Pyramides', lat: 48.863879, lon: 2.332187, r: 6, R: 18 },
     ],
     closed: [
       // the Hôtel des Invalides (public/landmarks/paris/palaces.json, palaces/invalides.ts): OSM's arcade walks round
       // the cour d'honneur and the Corridors de Valenciennes, Metz and Nîmes are inside its ranges, which the model
       // draws solid — the ride went through the walls and along the Dôme (owner, 2026-11-20)
       { name: 'Hôtel des Invalides', lat: 48.855967, lon: 2.312616, rotateDeg: 184, hx: 136.8, hz: 128.2 },
+      // the Salle Richelieu (palaces/palais-royal.ts `salleRichelieu`, x −71.8…−28.4, z −44.6…5.1 in the Palais-Royal's
+      // frame): OSM's Galerie du Théâtre Français runs 1.7 m inside its fronts, which the model draws solid to the line —
+      // the ride went 20 m through the Comédie-Française (owner, 2026-12-08). The pavements outside it are kept.
+      // the Grands Guichets du Louvre: OSM's footway from the Carrousel (way 205473) enters the Grande Galerie between two
+      // arches and runs 8 m along inside its front to the Pavillon de La Trémoille's passage (202486); the model has no
+      // corridor there, only piers (palaces: louvre-palace.ts `guichets`). The road through the arches is ridden instead.
+      { name: 'Guichets du Carrousel', lat: 48.860465, lon: 2.333243, rotateDeg: 19.6, hx: 5.5, hz: 2.2 },
+      { name: 'Salle Richelieu', lat: 48.863537, lon: 2.336113, rotateDeg: 19.5, hx: 21.7, hz: 24.85 },
+    ],
+    keepOut: [
+      // the Pont du Carrousel's pylons (paris-statues.json `carr-*`, 4.4 m square, turned 20.5°): the right bank's west
+      // pavement swings round the corner to the quay and cut through L'Abondance's (owner, 2026-12-08)
+      { name: "Pont du Carrousel: L'Abondance", lat: 48.8599294, lon: 2.3329848, rotateDeg: 20.5, hx: 2.2, hz: 2.2 },
     ],
     walks: [
       // …and the ride into its cour d'honneur, through the gate cut under the frontispiece (palaces/invalides.ts

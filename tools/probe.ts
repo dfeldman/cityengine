@@ -13,7 +13,7 @@ const BASE = process.env.BASE ?? 'http://localhost:5200'
 
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=metal', '--ignore-gpu-blocklist'] })
 const page = await browser.newPage({ viewport: { width: 1200, height: 700 } })
-await page.goto(`${BASE}/?city=${arg('city', 'paris-marais')}&start=${arg('edge')}&freeze=1`)
+await page.goto(`${BASE}/dash.html?city=${arg('city', 'paris-marais')}&start=${arg('edge')}&freeze=1`)
 await page.waitForFunction('window.gameReady === true', null, { timeout: 60_000 })
 await page.waitForTimeout(3000)
 const out = await page.evaluate(() => {

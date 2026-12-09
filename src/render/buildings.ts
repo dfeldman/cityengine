@@ -296,7 +296,52 @@ function wall(
     else if (f.kind === 'gable') gable(out, f, at, nx, nz, len, rgb(plan.palette.trim), depth)
     else feature(out, f, a, b, ux, uz, nx, nz, len, baseY, plan)
   }
-  if (street && arches.length === 0) awnings(out, w.cells, plan, seed, at, ux, uz, nx, nz, street)
+  const runs = street && arches.length === 0 ? awnings(out, w.cells, plan, seed, at, ux, uz, nx, nz, street) : []
+  if (wallSink) recordWall(wallSink, a, b, len, baseY, plan, w.cells, w.features, runs, arches)
+}
+
+/*
+ * WHAT A WALL WEARS, as drawn — for the shop signs (signs.ts), which have to find a free patch of the ground storey's fascia.
+ * They used to plan the building again themselves, from fewer inputs than the builder had (no label style, no mansard storey,
+ * no deck cap, the terrain at the sign rather than the building's foot), so a board or blade landed on a balcony, a cornice, an
+ * awning or a canopy almost every time (owner, 2026-12-06). City sets `wallSink` while it draws a building; every wall reports.
+ */
+/** something proud of a wall: along it t0–t1 (m from its start), y0–y1 absolute, out to `d` m from the wall plane */
+export interface WallObstacle { t0: number; t1: number; y0: number; y1: number; d: number; kind: string }
+export interface DrawnWall {
+  ax: number; az: number; bx: number; bz: number; len: number
+  /** the wall's foot, absolute */
+  base: number
+  /** the ground storey's top, absolute; null where this wall's lowest storey is not a ground floor at street level */
+  groundTop: number | null
+  /** the wall's top (its eaves), absolute */
+  top: number
+  /** the shopfront bays along the ground storey, [t0, t1] */
+  shops: [number, number][]
+  obstacles: WallObstacle[]
+}
+let wallSink: DrawnWall[] | null = null
+/** how far over the ground storey's top a sign can reach (a hanging blade): obstacles above it are not recorded */
+const SIGN_REACH = 2.5
+/** City: collect the walls of the building it is about to draw into `into`, or stop (null) */
+export function recordWalls(into: DrawnWall[] | null): void { wallSink = into }
+function recordWall(sink: DrawnWall[], a: { x: number; z: number }, b: { x: number; z: number }, len: number, baseY: number,
+                    plan: FacadePlan, cells: Cell[], features: Feature[], runs: AwningRun[], arches: Arch[]): void {
+  const g = plan.storeys[0]
+  const ground = g && g.kind === 'ground' && g.y0 < 0.5
+  // (only what a sign can meet: nothing above the ground storey's top + SIGN_REACH, and nothing on a wall with no street-level ground storey)
+  const groundTop = ground ? baseY + g.y1 : null
+  if (groundTop === null) { sink.push({ ax: a.x, az: a.z, bx: b.x, bz: b.z, len, base: baseY, groundTop, top: baseY + plan.height, shops: [], obstacles: [] }); return }
+  const obstacles: WallObstacle[] = []
+  for (const f of features) {
+    if (f.depth <= 0 || baseY + f.y0 > groundTop + SIGN_REACH) continue
+    // a whole-wall band runs past both ends (feature()'s mitre)
+    obstacles.push({ t0: f.x0 ?? -f.depth, t1: f.x1 ?? len + f.depth, y0: baseY + f.y0, y1: baseY + f.y1, d: f.depth, kind: f.kind })
+  }
+  for (const r of runs) obstacles.push({ t0: r.x0, t1: r.x1, y0: baseY + r.top - r.drop - r.valance, y1: baseY + r.top, d: r.depth, kind: 'awning' })
+  for (const h of arches) obstacles.push({ t0: h.t - h.half, t1: h.t + h.half, y0: baseY, y1: baseY + h.top, d: 9, kind: 'arch' })
+  const shops = cells.filter((c) => c.y0 <= 0.5 && /\/(shopfront|glazed|recessed)$/.test(c.element)).map((c) => [c.x0, c.x1] as [number, number])
+  sink.push({ ax: a.x, az: a.z, bx: b.x, bz: b.z, len, base: baseY, groundTop, top: baseY + plan.height, shops, obstacles })
 }
 
 /**
@@ -346,7 +391,7 @@ function bay(out: MeshBuilder, f: Feature, at: (t: number, y: number) => [number
   cap(f.y1, true)
   cap(f.y0, false)
   // a band of trim between storeys on the bay's front
-  out.quad([p(x0 + d, f.y1 - 0.25, d + 0.02), p(x1 - d, f.y1 - 0.25, d + 0.02), p(x1 - d, f.y1, d + 0.02), p(x0 + d, f.y1, d + 0.02)],
+  out.quad([p(x0 + d, f.y1 - 0.25, d + 0.04), p(x1 - d, f.y1 - 0.25, d + 0.04), p(x1 - d, f.y1, d + 0.04), p(x0 + d, f.y1, d + 0.04)],
     [nx, 0, nz], [[0, 0], [0.3, 0], [0.3, 0.1], [0, 0.1]], trim, KIND_WALL)
 }
 
@@ -429,7 +474,7 @@ function gable(out: MeshBuilder, f: Feature, at: (t: number, y: number) => [numb
   out.quad([off(at(0, f.y0), 0.02), off(at(len, f.y0), 0.02), off(apex, 0.02), off(apex, 0.02)], [nx, 0, nz], flat, tint, KIND_WALL)
   // the raking cornices along its two top edges
   for (const [a0, a1] of [[at(-0.15, f.y0 - 0.05), apex], [apex, at(len + 0.15, f.y0 - 0.05)]] as const) {
-    out.quad([off(a0, 0.03), off(a1, 0.03), off([a1[0], a1[1] + 0.22, a1[2]], 0.03), off([a0[0], a0[1] + 0.22, a0[2]], 0.03)],
+    out.quad([off(a0, 0.06), off(a1, 0.06), off([a1[0], a1[1] + 0.22, a1[2]], 0.06), off([a0[0], a0[1] + 0.22, a0[2]], 0.06)],
       [nx, 0, nz], flat, trim, KIND_WALL)
   }
   /*
@@ -494,11 +539,13 @@ const TRICOLOUR: [number, number, number][] = [[0.16, 0.25, 0.58], [0.93, 0.92, 
  * where the shop's name hangs (signs.ts puts it at max(2.8, ground top − 0.85)), and never lower at the
  * front than head height.
  */
+interface AwningRun { x0: number; x1: number; top: number; drop: number; valance: number; depth: number }
 function awnings(out: MeshBuilder, cells: Cell[], plan: FacadePlan, seed: number,
                  at: (t: number, y: number) => [number, number, number],
-                 ux: number, uz: number, nx: number, nz: number, street: StreetFacing): void {
+                 ux: number, uz: number, nx: number, nz: number, street: StreetFacing): AwningRun[] {
+  const drawn: AwningRun[] = []
   const ground = plan.storeys.find((s) => s.index === 0)
-  if (!ground || street.rate <= 0 || street.alley) return
+  if (!ground || street.rate <= 0 || street.alley) return drawn
   const fascia = Math.max(2.8, ground.y1 - 0.85)
   // no higher than 3.1 m at the wall, however tall the shop: the chase camera rides at 3.5 m and passed
   // under the cloth of a tall ground floor's blind (BUGS.md #16)
@@ -536,6 +583,7 @@ function awnings(out: MeshBuilder, cells: Cell[], plan: FacadePlan, seed: number
     const tricolour = plan.style === 'haussmann' && r() < 0.07
     const x0 = run[0].x0 + 0.08
     const x1 = run[run.length - 1].x1 - 0.08
+    drawn.push({ x0, x1, top, drop, valance, depth })
     const n = tricolour ? 3 : stripes ? Math.max(3, Math.round((x1 - x0) / 0.32)) : 1
     for (let k = 0; k < n; k++) {
       const a0 = x0 + ((x1 - x0) * k) / n
@@ -564,6 +612,7 @@ function awnings(out: MeshBuilder, cells: Cell[], plan: FacadePlan, seed: number
     out.quad([fr, wr, off(wr, 0, 0), fr], [ux, 0, uz], FLAT, tint, KIND_WALL)
     out.quad([fr, fr, off(wr, 0, 0), wr], [ux, 0, uz], FLAT, tint, KIND_WALL)
   }
+  return drawn
 }
 
 /**
@@ -915,11 +964,15 @@ function buildBuildingRaw(
     for (let k = i0; k < out.indices.length; k += 3) { const t = out.indices[k]; out.indices[k] = out.indices[k + 1]; out.indices[k + 1] = t }
   }
   // the court walls: a clockwise ring's outward normal (uz, −ux) points into the court
+  // (a court's walls carry no shop sign: not recorded)
+  const sink = wallSink
+  wallSink = null
   holes.forEach((h, k) => {
     for (let i = 0; i < h.length; i++) {
       wall(out, h[i], h[(i + 1) % h.length], plan, atlas, seed ^ ((k + 7) * 0x85ebca6b) ^ (i * 0x9e3779b1), baseY, null)
     }
   })
+  wallSink = sink
   const eaves = baseY + plan.height
   // no mansard on a single storey: on a 4 m pavilion by the Châtelet it did not form, and its dormers stood
   // in the air over a flat top (BUGS.md #25) — a low building keeps a flat roof and no lucarnes

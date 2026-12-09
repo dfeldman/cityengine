@@ -55,16 +55,16 @@ async function main(): Promise<void> {
     if (isSpot) {
       const [, city, edge] = style.split(':')
       // frozen: the same frame every time, so two shots differ only by what changed
-      url = `${BASE}/?city=${city}&start=${edge}&freeze=1${without ? `&without=${without}` : ''}${arg('query') ? `&${arg('query')}` : ''}`
+      url = `${BASE}/dash.html?city=${city}&start=${edge}&freeze=1${without ? `&without=${without}` : ''}${arg('query') ? `&${arg('query')}` : ''}`
         + (arg('view') ? `&view=${arg('view')}` : '') + (arg('time') ? `&time=${arg('time')}` : '')
         + (arg('weather') ? `&weather=${arg('weather')}` : '') + (arg('q') ? `&q=${arg('q')}` : '')
         + (arg('advance') ? `&advance=${arg('advance')}` : '') + (arg('turn') ? `&turn=${arg('turn')}` : '')
     } else if (isCity) {
-      url = `${BASE}/?city=${style.slice(5)}${without ? `&without=${without}` : ''}`
+      url = `${BASE}/dash.html?city=${style.slice(5)}${without ? `&without=${without}` : ''}`
         + (arg('view') ? `&view=${arg('view')}` : '') + (arg('time') ? `&time=${arg('time')}` : '')
         + (arg('weather') ? `&weather=${arg('weather')}` : '') + (arg('q') ? `&q=${arg('q')}` : '')
     } else {
-      url = `${BASE}/?showcase=1${style ? `&style=${style}` : ''}${arg('query') ? `&${arg('query')}` : ''}`
+      url = `${BASE}/dash.html?showcase=1${style ? `&style=${style}` : ''}${arg('query') ? `&${arg('query')}` : ''}`
     }
     await page.goto(url, { waitUntil: 'domcontentloaded' })
     await page.waitForFunction(

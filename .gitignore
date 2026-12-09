@@ -94,3 +94,8 @@ tools/tour-movie/out/
 *.mov
 *.webm
 *.mkv
+
+# local research downloads (CityGML, 4 GB) and profiling scratch
+/research/
+*.cpuprofile
+/.claude-*.jpg

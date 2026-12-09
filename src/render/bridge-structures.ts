@@ -38,6 +38,14 @@ type V3 = [number, number, number]
 const FIXED = 0
 const EMIT = 0.5
 const UV: [number, number][] = [[0, 0], [1, 0], [1, 1], [0, 1]]
+/**
+ * THE PONT ALEXANDRE III'S SCULPTURE IS GLBs (public/landmarks/paris-statues.json `alex3-*`, placed in this structure's frame,
+ * 2026-12-09): the gilded Renommées on the pylon caps, the France figures at the pylons' feet, the Récipon nymphs at the crown
+ * (style.nymphs, now off) and the Amours lamps and génies on the parapet near each end. So the pylons draw no gilded group nor
+ * foot figure, and no parapet lamp stands within PYLON_END_LAMPS_OFF m of an end of a bridge with pylons.
+ */
+const PYLON_GROUPS = false
+const PYLON_END_LAMPS_OFF = 17
 
 export interface StructureStyle {
   /** stone arches; cast-iron arch ribs with open spandrels; a steel girder with no arch */
@@ -75,6 +83,15 @@ export interface StructureStyle {
   timber?: boolean
   /** Bir-Hakeim: the métro's viaduct carried on a colonnade of iron posts down the middle of the road deck */
   metroDeck?: { height: number; width: number }
+  /** Bir-Hakeim: the viaduct's masonry arch over the Île aux Cygnes (the dry stretch between the two wet ones), in place
+   *  of the iron posts there: METRO_ARCH's sizes, `shift` m along the outline from that stretch's middle */
+  metroArch?: { shift: number }
+  /** every stretch over water in this many arches, in proportion, and every dry one in a single arch (Bir-Hakeim's 30, 54,
+   *  30 m over each arm: two river piers to each, where Gustave Michel's groups hang); over `spans`/`arches`/`span` */
+  wetSpans?: number[]
+  /** its whole width (m), centred on the outline's axis, where its ways cover only part of it: the Pont au Double's 20 m
+   *  pedestrian square carries one 6 m walkway and a sidewalk, and the structure stood 12 m wide with the river showing beside it */
+  width?: number
   /** the arches' lengths in proportion, where they differ (the Pont Mirabeau's 32, 93, 32) */
   spans?: number[]
   /** a girder's river piers, as shares of its length; by `span` when absent, none when neither (the Alma's one, off centre) */
@@ -106,8 +123,12 @@ export const PARIS_BRIDGES: Record<string, StructureStyle> = {
   'Pont Neuf': { kind: 'stone', span: 16, rise: 0.8, shape: 'round', cutwater: 'pointed', parapet: 'stone', lamps: 'candelabra', bastions: true, mascarons: true },
   'Pont Royal': { kind: 'stone', arches: 5, rise: 0.75, shape: 'round', cutwater: 'pointed', parapet: 'stone', lamps: 'lantern' },
   'Pont de la Concorde': { kind: 'stone', arches: 5, rise: 0.5, shape: 'segment', cutwater: 'round', parapet: 'balustrade', lamps: 'candelabra' },
-  'Pont Alexandre III': { kind: 'iron', arches: 1, rise: 0.2, shape: 'segment', parapet: 'balustrade', lamps: 'candelabra', ribs: 9, iron: [0.42, 0.47, 0.44], gilt: true, pylons: { height: 17, width: 4.2 }, nymphs: true },
-  'Pont des Invalides': { kind: 'stone', arches: 4, rise: 0.55, shape: 'segment', cutwater: 'round', parapet: 'stone', lamps: 'lantern' },
+  'Pont Alexandre III': { kind: 'iron', arches: 1, rise: 0.2, shape: 'segment', parapet: 'balustrade', lamps: 'candelabra', ribs: 9, iron: [0.42, 0.47, 0.44], gilt: true, pylons: { height: 17, width: 4.2 } }, // (nymphs: GLBs, PYLON_GROUPS)
+  // (four river arches on three piers, the middle one new in 1854 and carrying Vilain's and Diebolt's Victories (paris-statues.json inv-*): without
+  //  wetSpans the 4 arches were shared with the quais' and the river got 3, with no central pier, 2026-12-06; the outer arches short, so with the
+  //  quais' arch beside them the outer piers stand ~32 m either side of the middle (the real ones ~38 m, spans not sourced) and out of the boats' lanes, 14-30 m off the
+  //  river's centre line in render/river-traffic.ts: at [1,1,1,1] they stood in the péniches' and hotel boats')
+  'Pont des Invalides': { kind: 'stone', arches: 4, rise: 0.55, shape: 'segment', cutwater: 'round', parapet: 'stone', lamps: 'lantern', wetSpans: [1, 1.8, 1.8, 1] },
   "Pont de l'Alma": { kind: 'girder', pierAt: [0.72], depth: 2.2, parapet: 'iron', lamps: 'modern', iron: [0.33, 0.35, 0.36], figures: true },
   "Pont d'Iéna": { kind: 'stone', arches: 5, rise: 0.5, shape: 'segment', cutwater: 'round', parapet: 'stone', lamps: 'lantern', horsemen: true },
   // (the bridges left to the default of stone arches, 2026-10-30, the Seine audit: owner, "We should audit every seine bridge too"; each from its own page on
@@ -148,7 +169,10 @@ export const PARIS_BRIDGES: Record<string, StructureStyle> = {
   'Passerelle Sud': { kind: 'girder', span: 45, depth: 1.4, parapet: 'iron', lamps: 'none', iron: [0.62, 0.64, 0.64] },
   'Passerelle Nord': { kind: 'girder', span: 45, depth: 1.4, parapet: 'iron', lamps: 'none', iron: [0.62, 0.64, 0.64] },
   "Passerelle de l'Avre": { kind: 'iron', span: 45, rise: 0.16, shape: 'segment', cutwater: 'round', parapet: 'iron', lamps: 'none', ribs: 2, iron: [0.3, 0.33, 0.31] },
-  'Pont de Bir-Hakeim': { kind: 'iron', span: 50, rise: 0.25, shape: 'segment', parapet: 'iron', lamps: 'lantern', ribs: 6, cutwater: 'round', metroDeck: { height: 7.5, width: 7.5 } },
+  'Pont de Bir-Hakeim': { kind: 'iron', span: 50, rise: 0.25, shape: 'segment', parapet: 'iron', lamps: 'lantern', ribs: 6, cutwater: 'round', metroDeck: { height: 7.5, width: 7.5 },
+    // (2026-12-06, en/fr.wikipedia: two structures meeting on the island, each a central arch and two half-arches, 30-54-30 m over
+    //  the Grand Bras and 24-42-24 over the Petit Bras: the span-50 rule gave one river pier in all, and Michel's 4 + 4 groups need four)
+    wetSpans: [30, 54, 30], metroArch: { shift: 0 } },
   'Pont du Carrousel': { kind: 'stone', arches: 3, rise: 0.45, shape: 'segment', cutwater: 'round', parapet: 'iron', lamps: 'modern' },
   'Passerelle Léopold-Sédar-Senghor': { kind: 'iron', arches: 1, rise: 0.18, shape: 'segment', parapet: 'iron', lamps: 'none', ribs: 2, iron: [0.45, 0.43, 0.4], timber: true },
   // (owner, 2026-11-03, off Street View: a wooden deck, no lamps, and its railings thick with padlocks the length of it)
@@ -158,7 +182,7 @@ export const PARIS_BRIDGES: Record<string, StructureStyle> = {
   'Pont au Change': { kind: 'stone', arches: 3, rise: 0.65, shape: 'segment', cutwater: 'round', parapet: 'stone', lamps: 'lantern', medallions: true },
   'Pont Saint-Michel': { kind: 'stone', arches: 3, rise: 0.65, shape: 'segment', cutwater: 'round', parapet: 'stone', lamps: 'lantern', medallions: true },
   'Petit-Pont - Cardinal Lustiger': { kind: 'stone', arches: 1, rise: 0.6, shape: 'segment', parapet: 'stone', lamps: 'lantern' },
-  'Pont au Double': { kind: 'iron', arches: 1, rise: 0.3, shape: 'segment', parapet: 'iron', lamps: 'lantern', ribs: 5 },
+  'Pont au Double': { kind: 'iron', arches: 1, rise: 0.3, shape: 'segment', parapet: 'iron', lamps: 'lantern', ribs: 5, width: 20 },
   "Pont d'Arcole": { kind: 'iron', arches: 1, rise: 0.18, shape: 'segment', parapet: 'iron', lamps: 'lantern', ribs: 6 },
   'Pont Louis-Philippe': { kind: 'stone', arches: 3, rise: 0.55, shape: 'round', cutwater: 'pointed', parapet: 'stone', lamps: 'lantern' },
   'Pont Marie': { kind: 'stone', arches: 5, rise: 0.85, shape: 'round', cutwater: 'pointed', parapet: 'stone', lamps: 'lantern', niches: true },
@@ -168,12 +192,39 @@ export const PARIS_BRIDGES: Record<string, StructureStyle> = {
   'Pont de Sully': { kind: 'iron', span: 45, rise: 0.25, shape: 'segment', cutwater: 'round', parapet: 'iron', lamps: 'lantern', ribs: 6 },
   "Pont d'Austerlitz": { kind: 'stone', arches: 5, rise: 0.5, shape: 'segment', cutwater: 'round', parapet: 'stone', lamps: 'candelabra' },
   'Pont Morland': { kind: 'stone', arches: 1, rise: 0.6, shape: 'segment', parapet: 'stone', lamps: 'lantern' },
+  // (the Canal Saint-Martin's road bridges, 2026-12-07, audit: they drew as stone arcades. Two swing bridges, the rue Dieu's (Bernadette Lafont)
+  //  and the Grange-aux-Belles' (Hélène Duc), low painted steel decks on a pivot (Commons 'Canal Saint-Martin, Pont tournant de la rue Dieu, Paris.jpg',
+  //  'Pont tournant de la Grange-aux-Belles, Canal Saint-Martin, Paris September 2010.jpg'), and two fixed steel beams; colours off the photos)
+  'Pont Bernadette Lafont': { kind: 'girder', depth: 1.1, parapet: 'iron', lamps: 'none', iron: [0.16, 0.3, 0.24] },
+  'Pont Hélène Duc': { kind: 'girder', depth: 1.1, parapet: 'iron', lamps: 'none', iron: [0.2, 0.36, 0.5] },
+  'Pont Maria Casarès': { kind: 'girder', depth: 1.0, parapet: 'iron', lamps: 'none', iron: [0.16, 0.3, 0.24] },
+  'Pont Maria Pacôme': { kind: 'girder', depth: 1.0, parapet: 'iron', lamps: 'none', iron: [0.16, 0.3, 0.24] },
 }
 
 /** a pier on the quay wall where a bridge leaves the water (m), and the clearance an arch over dry quais springs at above the highest (m) */
 const BANK_PIER = 2.5, DRY_CLEAR = 2.6
 /** …the bank pier's land face stands this far out in the river from its edge, so the lower quai's path runs under the arch, not into its foot (owner, 2026-11-08, Pont National) */
 const BANK_PIER_OUT = 5
+/**
+ * Bir-Hakeim's masonry arch over the Île aux Cygnes (Formigé, 1905; Commons photos, sizes read against the people and the
+ * métro deck): a stone block the width of the viaduct, its round arch through it ACROSS the bridge (faces upstream and
+ * downstream, with Coutan's and Injalbert's reliefs in the spandrels: statue pool), and a low passage along the axis for the
+ * promenade under the viaduct. Heights over the road deck (m).
+ */
+const METRO_ARCH = {
+  /** its length along the bridge */
+  length: 15,
+  /** the arch's clear span (along the bridge) and the height it springs at; a semicircle on top */
+  span: 6.2, spring: 3.8,
+  /** the passage along the axis through its feet: width and height */
+  passW: 4.4, passH: 3.4,
+  /** the attic over the métro deck (the VIADUC DE PASSY frieze) and its cornice */
+  attic: 2.2, atticT: 0.5, cornice: 0.35,
+  /** the cartouche on each face's attic, over the arch: width, height */
+  crest: [3, 1.8] as [number, number],
+  /** the voussoirs: a paler ring this deep round the arch, standing proud */
+  ring: 0.9, proud: 0.12,
+}
 /** an at-grade way crossing under the structure with this much headroom under its deck opens an arch over it (m), padded this far past its kerb (m);
  *  a dry arch over one springs this far over it, a flat soffit where the deck allows no more (m) */
 const BR_WAY_CLEAR = 2.2, BR_WAY_PAD = 0.5, BR_WAY_HEAD = 2.4
@@ -210,6 +261,8 @@ export const BRIDGE_Z_OFFSET = 1, BRIDGE_Z_UNITS = 4
  *  given). At [0.5, 0.49, 0.46] it showed as pale wedges on the road where the ways' surfaces stop short of the structure's end — the
  *  Pont Marie's and the Pont de Sully's (2026-11-16) */
 export const DECK_TOP: Rgb = [0.33, 0.33, 0.31]
+/** a way more than this far under a bin's median height (m) is left out of the deck top's level: a bad bake height, not a lower carriageway */
+export const DECK_LOW_TOL = 1.2
 /** a styled bridge's whole outline capped under its deck top (m under it): on/off */
 export const OUTLINE_CAP = false, OUTLINE_CAP_DOWN = 0.04
 
@@ -524,6 +577,7 @@ function buildStructure(out: MeshBuilder, b: PackedBridge, ring: P[], edges: Pac
   // every height seen in each bin: the deck is their MEDIAN, not their max — one stray way tagged a bridge at
   // 2.8 m over the Pont Alexandre III's −1 m roadway hung the iron soffit over the rider's head
   const samples: number[][] = Array.from({ length: nb0 }, () => [])
+  const seen: Set<PackedEdge>[] = []
   const olo: number[] = new Array(nb0).fill(Infinity)
   const ohi: number[] = new Array(nb0).fill(-Infinity)
   let any = false
@@ -561,7 +615,8 @@ function buildStructure(out: MeshBuilder, b: PackedBridge, ring: P[], edges: Pac
         const h = e.heights[i - 1] + (e.heights[i] - e.heights[i - 1]) * t
         const bi = Math.max(0, Math.min(nb0 - 1, Math.round(s)))
         if (!road || !e.foot) {
-          samples[bi].push(h)
+          // (one sample per way per bin: a way crossing a bin twice outvoted the other, and the median fell to a sunken sidewalk's)
+          if (!(seen[bi] ??= new Set()).has(e)) { seen[bi].add(e); samples[bi].push(h) }
           lowBins[bi] = Math.min(lowBins[bi], h)
         }
         if (!own) continue
@@ -574,6 +629,9 @@ function buildStructure(out: MeshBuilder, b: PackedBridge, ring: P[], edges: Pac
   }
   if (!any) return
   samples.forEach((v, i) => { if (v.length) { v.sort((a, b) => a - b); bins[i] = v[Math.floor(v.length / 2)] } })
+  // (the deck's top lies under the lowest way only among those near the median: the Pont au Double's west sidewalk, OSM way 1192139681,
+  //  baked at ~0 m beside a 2.3 m walkway, sank the paving 2 m and left two pits along the walkway — owner, 2026-12-07, MY37-QZAV)
+  samples.forEach((v, i) => { if (v.length) lowBins[i] = Math.min(...v.filter((h) => h >= bins[i]! - DECK_LOW_TOL)) })
   /*
    * The structure is as long and as wide as the raised ways on it, not the outline's rectangle: OSM draws
    * some outlines round a bridge's approaches and pylons too (the Pont Alexandre III's is 61 m wide), and the
@@ -585,8 +643,10 @@ function buildStructure(out: MeshBuilder, b: PackedBridge, ring: P[], edges: Pac
   if (kl - kf < 8) return
   const halves = have.map((i) => (ohi[i] - olo[i]) / 2).sort((a, b) => a - b)
   const mids = have.map((i) => (ohi[i] + olo[i]) / 2).sort((a, b) => a - b)
-  const half = halves[Math.floor(halves.length / 2)]
-  const mid = Math.max(-hw, Math.min(hw, mids[Math.floor(mids.length / 2)]))
+  // (a bridge whose ways cover only part of it, `width`: centred on its outline's axis, that wide)
+  const fullW = styleFor(b, styles)?.width
+  const half = fullW ? fullW / 2 - 0.35 : halves[Math.floor(halves.length / 2)]
+  const mid = fullW ? 0 : Math.max(-hw, Math.min(hw, mids[Math.floor(mids.length / 2)]))
   O = { x: O.x + ux * kf + -uz * mid, z: O.z + uz * kf + ux * mid }
   L = kl - kf
   hw = Math.min(hw + 0.5, half + 0.35)
@@ -682,7 +742,8 @@ function buildStructure(out: MeshBuilder, b: PackedBridge, ring: P[], edges: Pac
     let given = 0
     spans.forEach((q, k) => {
       const len = q.b - q.a
-      const m = k === spans.length - 1 ? Math.max(1, want - given) : Math.max(1, Math.round((want * len) / total))
+      const ws = style.wetSpans
+      const m = ws ? (q.wet ? ws.length : 1) : k === spans.length - 1 ? Math.max(1, want - given) : Math.max(1, Math.round((want * len) / total))
       given += m
       const pierW = m > 1 ? Math.max(1.8, Math.min(6, (len / m) * (style.pier ?? 0.14))) : 0
       const span = (len - (m - 1) * pierW) / m
@@ -698,7 +759,7 @@ function buildStructure(out: MeshBuilder, b: PackedBridge, ring: P[], edges: Pac
       for (let s = q.a; s <= q.b; s += 1) { const h = wayAt(s); if (h !== null) wayHigh = Math.max(wayHigh, h) }
       if (!q.wet && wayHigh > -Infinity) spring = Math.max(spring, Math.min(deckLow - 0.75, wayHigh + BR_WAY_HEAD))
       // (each arch its share of the clear length, where they are not all alike)
-      const shares = style.spans?.length === m ? style.spans : null
+      const shares = ws && q.wet ? ws : style.spans?.length === m ? style.spans : null
       const sum = shares ? shares.reduce((t, v) => t + v, 0) : m
       let a = q.a
       for (let i = 0; i < m; i++) {
@@ -1109,6 +1170,7 @@ function buildStructure(out: MeshBuilder, b: PackedBridge, ring: P[], edges: Pac
       for (let j = 1; j <= k; j++) spots.add(sorted[i - 1] + (gap * j) / (k + 1))
     }
     for (const s of spots) {
+      if (style.pylons && (s < PYLON_END_LAMPS_OFF || s > L - PYLON_END_LAMPS_OFF)) continue
       for (const side of [-1, 1]) {
         const off = side * (hw - (para === 'iron' ? 0.35 : 0.18))
         lampAt(out, W(s, off), top(s) + (para === 'iron' ? 0 : 1.02), lamp, iron)
@@ -1121,7 +1183,66 @@ function buildStructure(out: MeshBuilder, b: PackedBridge, ring: P[], edges: Pac
   if (style.metroDeck) {
     const { height, width } = style.metroDeck
     const hwm = width / 2
+    // the masonry arch over the island: centred on the dry stretch between two wet ones, no iron posts within it
+    let archC: number | null = null
+    if (style.metroArch) {
+      const isle = spans.find((q, k) => !q.wet && spans[k - 1]?.wet && spans[k + 1]?.wet)
+      if (isle) archC = (isle.a + isle.b) / 2 + style.metroArch.shift
+    }
+    if (archC !== null) {
+      const A = METRO_ARCH
+      const c = archC, h2 = A.length / 2, r = A.span / 2
+      let yb = Infinity
+      for (let s = c - h2; s <= c + h2; s += 0.5) yb = Math.min(yb, top(s))
+      yb -= 0.1
+      const yd = Math.max(...[c - h2, c, c + h2].map(top)) + height       // the métro deck's underside
+      const yt = yd + A.attic
+      const st = lighter(stone, 1.04)
+      const archY = (s: number): number => yb + A.spring + Math.sqrt(Math.max(0, r * r - (s - c) * (s - c)))
+      if (probing) dbg[`${b.name ?? b.id}`] = { ...(dbg[`${b.name ?? b.id}`] as object), metroArch: { c: +c.toFixed(1), yb: +yb.toFixed(2), yd: +yd.toFixed(2) } }
+      // the faces, upstream and downstream: in strips, the arch cut out of them; the voussoir ring proud round it
+      const dsA = 0.25
+      for (const side of [-1, 1]) {
+        const o = side * hwm
+        for (let s = c - h2; s < c + h2 - 1e-6; s += dsA) {
+          const s1 = Math.min(c + h2, s + dsA)
+          const m = (s + s1) / 2
+          const y0 = Math.abs(m - c) < r ? archY(m) : yb
+          quad([at(s, o, y0), at(s1, o, y0), at(s1, o, yd), at(s, o, yd)], n0(side), st)
+          if (Math.abs(m - c) < r + A.ring) {
+            const rr = (ss: number): number => Math.min(yd - A.cornice, yb + A.spring + Math.sqrt(Math.max(0, (r + A.ring) ** 2 - (ss - c) ** 2)))
+            const lo0 = Math.abs(s - c) < r ? archY(s) : yb + A.spring, lo1 = Math.abs(s1 - c) < r ? archY(s1) : yb + A.spring
+            quad([at(s, o + side * A.proud, lo0), at(s1, o + side * A.proud, lo1), at(s1, o + side * A.proud, rr(s1)), at(s, o + side * A.proud, rr(s))], n0(side), lighter(stone, 1.1))
+          }
+        }
+        // the cornice under the attic, standing proud, and the cartouche over the arch
+        // (the attic is a parapet on each face, the track between them clear)
+        blockAt(out, W(c, side * (hwm - A.atticT / 2 + A.proud)), yd, yt, h2, A.atticT / 2, ux, uz, st)   // (proud of the métro deck's iron side)
+        blockAt(out, W(c, o), yd - A.cornice, yd, h2 + 0.3, 0.3, ux, uz, lighter(stone, 0.95))
+        blockAt(out, W(c, o), yt - A.cornice, yt, h2 + 0.3, 0.3, ux, uz, lighter(stone, 0.95))
+        blockAt(out, W(c, side * (hwm - A.atticT / 2 + A.proud)), yt, yt + A.crest[1], A.crest[0] / 2, A.atticT / 2, ux, uz, st)
+      }
+      // the arch's soffit, across the block
+      for (let s = c - r; s < c + r - 1e-6; s += dsA) {
+        const s1 = Math.min(c + r, s + dsA)
+        quad([at(s, -hwm, archY(s)), at(s1, -hwm, archY(s1)), at(s1, hwm, archY(s1)), at(s, hwm, archY(s))], [0, -1, 0], lighter(stone, 0.7))
+      }
+      // its four feet, the promenade's passage between them, and the block's ends and top
+      for (const dir of [-1, 1]) {
+        const sIn = c + dir * r, sOut = c + dir * h2
+        const sm = (sIn + sOut) / 2, ha = Math.abs(sOut - sIn) / 2
+        for (const side of [-1, 1]) {
+          const oc = side * (A.passW / 2 + hwm) / 2, hc = (hwm - A.passW / 2) / 2
+          blockAt(out, W(sm, oc), yb, yb + A.spring, ha, hc, ux, uz, st)
+        }
+        // over the passage: its ceiling, and the end face above it
+        quad([at(sIn, -A.passW / 2, yb + A.passH), at(sIn, A.passW / 2, yb + A.passH), at(sOut, A.passW / 2, yb + A.passH), at(sOut, -A.passW / 2, yb + A.passH)], [0, -1, 0], lighter(stone, 0.7))
+        quad([at(sOut, -hwm, yb + A.spring), at(sOut, hwm, yb + A.spring), at(sOut, hwm, yd), at(sOut, -hwm, yd)], [ux * dir, 0, uz * dir], st)
+        quad([at(sOut, -A.passW / 2, yb + A.passH), at(sOut, A.passW / 2, yb + A.passH), at(sOut, A.passW / 2, yb + A.spring), at(sOut, -A.passW / 2, yb + A.spring)], [ux * dir, 0, uz * dir], st)
+      }
+    }
     for (let s = 2; s <= L - 2 + 1e-6; s += 4) {
+      if (archC !== null && Math.abs(s - archC) < METRO_ARCH.length / 2 + 0.5) continue
       for (const side of [-1, 1]) {
         const c = W(s, side * (hwm - 0.4))
         blockAt(out, c, top(s), top(s) + height, 0.18, 0.18, ux, uz, iron)
@@ -1159,6 +1280,7 @@ function buildStructure(out: MeshBuilder, b: PackedBridge, ring: P[], edges: Pac
         blockAt(out, c, g, g + 1.6, width / 2 + 0.3, width / 2 + 0.3, ux, uz, lighter(stone, 0.95))
         blockAt(out, c, g + 1.6, g + height - 1.2, width / 2, width / 2, ux, uz, stone)
         blockAt(out, c, g + height - 1.2, g + height - 0.6, width / 2 + 0.25, width / 2 + 0.25, ux, uz, lighter(stone, 1.05))
+        if (!PYLON_GROUPS) continue // (the GLBs: see PYLON_GROUPS)
         // the gilded group: a Renommée astride a rearing winged horse, facing out along the bridge
         const gy = g + height - 0.6
         const out2 = s < L / 2 ? -1 : 1

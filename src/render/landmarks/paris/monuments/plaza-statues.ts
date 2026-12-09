@@ -3,7 +3,7 @@ import { type Rgb } from '../../../models.ts'
 import { beam, block, hex, lathe, shade } from '../../kit.ts'
 import type { Fit } from '../../fit.ts'
 import { fitted } from '../palaces/common.ts'
-import { figure, FIXED, UV } from './common.ts'
+import { FIXED, UV } from './common.ts'
 import { blob, G, seated, set } from './plaza-common.ts'
 
 /*
@@ -84,14 +84,20 @@ function liberty(q: MeshBuilder): void {
  * 14 m (Wikipedia fr: cast metal and stone). The round pedestal of OSM's way 68247750 (7.3 m) in three drums — the base with the
  * eagle, the shaft with its bas-reliefs and inscription, the cornice — from a Commons photograph; and on it the bronze group: the
  * Marshal with his sabre, his arm out across the crowned City of Paris, who holds up a staff with the eagle; behind them the dying
- * student on the barrel of a cannon. Which way the group looks was not established: the −z front is set up the Avenue de
- * Clichy, by guess.
+ * student on the barrel of a cannon. The group is a GLB (paris-statues.json msc-moncey); it faces bearing ~20° (NNE), from the GPS
+ * of Commons' frontal photos (2026-01-20, taken 25–34 m away at bearings 13–29°).
  */
 const MON_STONE: Rgb = hex('#b6b1a4')
 const MON_PALE: Rgb = hex('#c7c2b4')
-const MON_BRONZE: Rgb = hex('#33382f')
+/** the pedestal's height over the pavement scaled up from its drawn 6.75 m to 8.5 m: with the 5.5 m GLB group that makes the 14 m
+ *  of Wikipedia fr, and the group 0.65 of the pedestal, as in Commons' frontal 'Monument Maréchal Moncey - Paris XVIII (FR75) -
+ *  2026-01-20 - 1.jpg' (2026-12-09). The GLB's attach y (paris-statues.json msc-moncey) is G + 6.75 × MON_STRETCH. */
+const MON_STRETCH = 8.5 / 6.75
 export function monumentMoncey(out: MeshBuilder, fit: Fit): void {
-  fitted(out, fit, 3.65, 3.65, (q) => moncey(q))
+  fitted(out, fit, 3.65, 3.65, (q) => {
+    moncey(q)
+    for (let i = 1; i < q.positions.length; i += 3) if (q.positions[i] > G) q.positions[i] = G + (q.positions[i] - G) * MON_STRETCH
+  })
 }
 
 function moncey(q: MeshBuilder): void {
@@ -114,39 +120,7 @@ function moncey(q: MeshBuilder): void {
     q.quad([P(-0.75, G + 2.95, 0.06), P(0.75, G + 2.95, 0.06), P(0.75, G + 5.0, 0.06), P(-0.75, G + 5.0, 0.06)], [sx, 0, cz], UV, shade(MON_STONE, 0.92), FIXED)
   }
   lathe(q, 0, 0, [[2.3, G + 2.7], [2.2, G + 2.8], [2.2, G + 5.25], [2.42, G + 5.55], [2.62, G + 5.75], [2.62, G + 5.98], [2.2, G + 6.2], [1.95, G + 6.75]], 24, MON_STONE)
-  // the bronze, a little over 40% of the 14 m
-  set(q, 0, G + 6.75, 0, 0, 1.2, monceyGroup)
-}
-
-function monceyGroup(q: MeshBuilder): void {
-  const y = 0
-  // the bronze: the mound of cannon and rubble and the green dish it lies on
-  lathe(q, 0, 0, [[1.95, y], [1.75, y + 0.25], [1.5, y + 0.34]], 16, hex('#5f7767'))
-  blob(q, 0, y + 0.55, 0.1, 1.45, 0.42, 1.3, MON_BRONZE, 8, 3)
-  beam(q, [-1.15, y + 1.05, 1.35], [1.45, y + 1.2, 0.85], 0.2, MON_BRONZE)     // the cannon's barrel
-  // the student, sprawled on it
-  figure(q, 0.75, y + 1.05, 1.15, 1.25, MON_BRONZE)
-  // the City of Paris, crowned, and the staff with its eagle
-  lathe(q, 0, 0.32, [[0.72, y + 0.65], [0.58, y + 2.0], [0.5, y + 3.0], [0.36, y + 3.45], [0.13, y + 3.55]], 10, MON_BRONZE)
-  blob(q, 0, y + 3.72, 0.3, 0.21, 0.26, 0.22, MON_BRONZE, 6, 4)
-  lathe(q, 0, 0.3, [[0.17, y + 3.85], [0.23, y + 4.05]], 8, MON_BRONZE)
-  beam(q, [0.38, y + 3.4, 0.25], [0.55, y + 4.25, 0.24], 0.1, MON_BRONZE)
-  beam(q, [0.55, y + 3.3, 0.24], [0.55, y + 5.05, 0.24], 0.05, MON_BRONZE)
-  blob(q, 0.55, y + 5.2, 0.24, 0.2, 0.14, 0.09, MON_BRONZE, 6, 3)
-  beam(q, [0.56, y + 5.3, 0.24], [0.9, y + 5.5, 0.24], 0.08, MON_BRONZE, 0.03)
-  beam(q, [0.54, y + 5.3, 0.24], [0.2, y + 5.5, 0.24], 0.08, MON_BRONZE, 0.03)
-  // the banner folded down from the staff
-  q.quad([[0.55, y + 4.85, 0.24], [0.15, y + 4.2, 0.33], [0.2, y + 3.0, 0.42], [0.55, y + 3.2, 0.3]], [0, 0, -1], UV, MON_BRONZE, FIXED)
-  q.quad([[0.55, y + 4.85, 0.24], [0.15, y + 4.2, 0.33], [0.2, y + 3.0, 0.42], [0.55, y + 3.2, 0.3]], [0, 0, 1], UV, MON_BRONZE, FIXED)
-  // the Marshal: legs, greatcoat, head, the arm across her, the sabre down at his side
-  const mx = -0.55
-  const mz = -0.48
-  for (const s of [-1, 1]) beam(q, [mx + s * 0.2, y + 0.75, mz + (s < 0 ? -0.2 : 0.1)], [mx + s * 0.16, y + 1.85, mz], 0.17, MON_BRONZE)
-  lathe(q, mx, mz, [[0.42, y + 1.6], [0.36, y + 2.5], [0.42, y + 2.95], [0.14, y + 3.08]], 9, MON_BRONZE)
-  blob(q, mx, y + 3.23, mz, 0.17, 0.2, 0.19, MON_BRONZE, 6, 4)
-  beam(q, [mx + 0.34, y + 2.85, mz], [mx + 1.45, y + 2.72, mz + 0.05], 0.09, MON_BRONZE)
-  beam(q, [mx - 0.36, y + 2.75, mz], [mx - 0.58, y + 1.85, mz - 0.1], 0.1, MON_BRONZE)
-  beam(q, [mx - 0.58, y + 1.85, mz - 0.1], [mx - 0.72, y + 0.85, mz - 0.5], 0.035, MON_BRONZE, 0.06)
+  // the bronze group (a little over 40% of the 14 m) is a GLB in the statue pool on this top, G + 6.75: paris-statues.json msc-moncey
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -213,14 +187,18 @@ function pasteur(q: MeshBuilder): void {
 // ---------------------------------------------------------------------------------------------------------------
 /**
  * WASHINGTON ON THE PLACE D'IÉNA (Daniel Chester French the rider, Edward Potter the horse; dedicated 3 July 1900, the gift of the
- * women of the United States): bronze, his sword thrown up over his head, his hat in the other hand, on a high square stone
- * pedestal with a cornice in a shallow round bowl, from a 1913 autochrome on Commons (Statue équestre de George Washington
- * place d'Iéna - A13856S.jpg, with WASHINGTON on the pedestal). The autochrome looks at his face with domes beyond, which fits the
- * Musée Guimet at the south-west; so his −z front looks up the Avenue d'Iéna at bearing 23. Not otherwise checked. OSM has only a
- * node (570349020), at the centre of the ring.
+ * women of the United States): the high square stone pedestal with its cornice in a shallow round bowl, from a 1913 autochrome on
+ * Commons (Statue équestre de George Washington place d'Iéna - A13856S.jpg, with WASHINGTON on the pedestal) and the 2018–2023
+ * Commons photographs. The bronze, his sword thrown up over his head, is a GLB (paris-statues.json `wash-washington`, attached
+ * on WA_TOP, the top of the bronze slab here). His −z front: the rear views (Commons "… Paris 16e 5-1/5-2.jpg") look past his
+ * back at the rounded corner between the Avenue d'Iéna (24°) and the Avenue Pierre-Ier-de-Serbie (52°), the side views with the
+ * Musée Guimet (OSM, bearing 336 from here) behind him show the horse heading right, and the 1913 autochrome toward the Rue
+ * Boissière the same: the manifest's front 42, to ±10°. OSM has only a node (570349020), at the centre of the ring.
  */
 const WA_STONE: Rgb = hex('#c9c3b3')
 const WA_BRONZE: Rgb = hex('#3f4a3f')
+/** the top of the bronze slab the horse stands on, over the builder's base: the GLB's attach.at y is read in game (host.y) */
+export const WA_TOP = G + 5.15
 export function washingtonIena(out: MeshBuilder, fit: Fit): void {
   fitted(out, fit, 12, 12, (q) => washington(q))
 }
@@ -232,34 +210,5 @@ function washington(q: MeshBuilder): void {
   block(q, -1.5, 1.5, -2.8, 2.8, G + 0.42, G + 4.4, WA_STONE)
   block(q, -1.75, 1.75, -3.05, 3.05, G + 4.4, G + 4.75, shade(WA_STONE, 1.06))
   block(q, -1.9, 1.9, -3.2, 3.2, G + 4.75, G + 5.0, WA_STONE)
-  block(q, -1.2, 1.2, -2.5, 2.5, G + 5.0, G + 5.15, WA_BRONZE)
-  const y = G + 5.15
-  const c = WA_BRONZE
-  // the horse, its head toward −z, one foreleg lifted: barrel, chest, quarters, the arched neck and the head
-  blob(q, 0, y + 2.45, 0, 0.72, 0.82, 1.5, c, 8, 5)
-  blob(q, 0, y + 2.6, -1.05, 0.68, 0.88, 0.72, c, 8, 4)
-  blob(q, 0, y + 2.55, 1.1, 0.74, 0.85, 0.78, c, 8, 4)
-  blob(q, 0, y + 3.45, -1.55, 0.3, 0.72, 0.5, c, 7, 4)
-  blob(q, 0, y + 4.1, -1.85, 0.23, 0.55, 0.36, c, 7, 4)
-  blob(q, 0, y + 4.35, -2.3, 0.19, 0.24, 0.55, c, 6, 4)
-  for (const s of [-1, 1]) {
-    beam(q, [s * 0.38, y + 1.95, 1.35], [s * 0.42, y + 1.05, 1.65], 0.2, c)     // the hind legs
-    beam(q, [s * 0.42, y + 1.05, 1.65], [s * 0.38, y, 1.45], 0.13, c)
-  }
-  beam(q, [0.42, y + 2.0, -1.2], [0.42, y, -1.25], 0.17, c)                      // the standing foreleg
-  beam(q, [-0.42, y + 2.1, -1.25], [-0.45, y + 1.5, -1.95], 0.17, c)             // and the lifted one
-  beam(q, [-0.45, y + 1.5, -1.95], [-0.42, y + 0.95, -1.65], 0.12, c)
-  beam(q, [0, y + 2.9, 1.8], [0, y + 1.0, 2.25], 0.12, c, 0.2)                   // the tail
-  // the rider: thighs down the flanks, the coat, the head and his hat in the left hand, the sword up over him in the right
-  for (const s of [-1, 1]) {
-    beam(q, [s * 0.5, y + 3.3, -0.05], [s * 0.82, y + 2.25, -0.3], 0.2, c)
-    beam(q, [s * 0.82, y + 2.25, -0.3], [s * 0.78, y + 1.45, 0.05], 0.13, c)
-  }
-  lathe(q, 0, 0.05, [[0.68, y + 3.1], [0.52, y + 3.7], [0.5, y + 4.35], [0.2, y + 4.6]], 9, c)
-  blob(q, 0, y + 4.82, 0.02, 0.21, 0.26, 0.23, c, 6, 4)
-  beam(q, [-0.5, y + 4.3, 0.05], [-0.78, y + 5.0, -0.1], 0.13, c)
-  beam(q, [-0.78, y + 5.0, -0.1], [-0.82, y + 5.75, -0.25], 0.1, c)
-  beam(q, [-0.82, y + 5.75, -0.25], [-0.84, y + 7.1, -0.35], 0.035, c, 0.06)     // the sword
-  beam(q, [0.5, y + 4.25, 0.05], [0.8, y + 3.75, -0.35], 0.12, c)
-  blob(q, 0.92, y + 3.78, -0.5, 0.38, 0.1, 0.25, c, 6, 3)                        // the hat
+  block(q, -1.2, 1.2, -2.5, 2.5, G + 5.0, WA_TOP, WA_BRONZE)
 }

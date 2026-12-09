@@ -82,7 +82,7 @@ const done = new Map<string, number>()
 for (const name of ALL) {
   if (only && !name.includes(only)) continue
   try {
-    await page.goto(`${BASE}/?model=${name}`)
+    await page.goto(`${BASE}/dash.html?model=${name}`)
     await page.waitForFunction('window.modelReady === true', null, { timeout: 30_000 })
     // the demos ignore the fit and draw at their own fixed size; rebuild anyway to get the bounds back
     const b = await page.evaluate('window.__rebuild({ hx: 4.5, hz: 3, height: 7 })') as { min: number[]; max: number[]; triangles: number }

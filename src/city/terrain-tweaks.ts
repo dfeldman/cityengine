@@ -25,6 +25,9 @@ export interface TerrainTweakSpec {
   fade?: number
   /** level: rings inside it left as they are (a basin's bed inside a levelled terrace: the Parterre d'Eau, 2026-12-05) */
   holes?: [number, number][][]
+  /** level: a plane, not a shelf — `y` at `from`, `y1` at `to`, straight between along that line and held past its ends (a long
+   *  garden that falls gently, the Tuileries toward the Concorde, 2026-12-08) */
+  slope?: { from: [number, number]; to: [number, number]; y1: number }
 }
 
 /** The runtime ground of regions.json `levelPlans` (tools/level-plans.ts): each surface with `ground` a `level` tweak at its y,
@@ -44,6 +47,8 @@ export interface TerrainTweak {
   x0: number; x1: number; z0: number; z1: number
   y: number
   fade: number
+  /** a sloped level: local start, direction over length², and the rise to its end */
+  slope?: { x: number; z: number; dx: number; dz: number; l2: number; rise: number }
 }
 
 function distToRing(r: number[], x: number, z: number): number {
@@ -77,7 +82,13 @@ export function prepareTweaks(specs: TerrainTweakSpec[] | undefined, proj: Proje
     const fade = s.kind === 'level' ? s.fade ?? 8 : 0
     const y = s.y ?? ground(cx / n, cz / n) - (s.depth ?? 0)
     const holes = (s.holes ?? []).map((h) => h.flatMap(([lat, lon]) => { const q = proj.toLocal({ lat, lon }); return [q.x, q.z] }))
-    return { name: s.name, kind: s.kind, ring, holes, x0: x0 - fade, x1: x1 + fade, z0: z0 - fade, z1: z1 + fade, y, fade }
+    let slope: TerrainTweak['slope']
+    if (s.kind === 'level' && s.slope) {
+      const a = proj.toLocal({ lat: s.slope.from[0], lon: s.slope.from[1] }), b = proj.toLocal({ lat: s.slope.to[0], lon: s.slope.to[1] })
+      const dx = b.x - a.x, dz = b.z - a.z
+      slope = { x: a.x, z: a.z, dx, dz, l2: dx * dx + dz * dz || 1, rise: s.slope.y1 - y }
+    }
+    return { name: s.name, kind: s.kind, ring, holes, x0: x0 - fade, x1: x1 + fade, z0: z0 - fade, z1: z1 + fade, y, fade, slope }
   })
 }
 
@@ -97,7 +108,9 @@ export function applyTweaks(tweaks: TerrainTweak[], dm: Int16Array, cols: number
           if (t.holes?.some((h) => inRing(h, x, z))) continue
           const k = inRing(t.ring, x, z) ? 1 : t.fade > 0 ? 1 - distToRing(t.ring, x, z) / t.fade : 0
           if (k <= 0) continue
-          dm[i] = Math.round(dm[i] + (v - dm[i]) * k)
+          const sl = t.slope
+          const vv = sl ? Math.round((t.y + sl.rise * Math.max(0, Math.min(1, ((x - sl.x) * sl.dx + (z - sl.z) * sl.dz) / sl.l2))) * 10) : v
+          dm[i] = Math.round(dm[i] + (vv - dm[i]) * k)
         }
         n++
       }

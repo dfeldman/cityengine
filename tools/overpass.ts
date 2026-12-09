@@ -305,7 +305,7 @@ export function fencesQuery(b: Bbox): string {
   const box = `${b.south},${b.west},${b.north},${b.east}`
   return `[out:json][timeout:180];
 (
-  way["barrier"~"^(fence|wall)$"](${box});
+  way["barrier"~"^(fence|wall|retaining_wall)$"](${box});
 );
 out geom qt;`
 }

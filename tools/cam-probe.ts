@@ -11,7 +11,7 @@ const seconds = Number(arg('seconds', '60'))
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=metal', '--ignore-gpu-blocklist'] })
 const page = await browser.newPage({ viewport: { width: 900, height: 520 } })
 page.on('console', (m) => { if (m.type() === 'error') console.log('  page error:', m.text().slice(0, 160)) })
-await page.goto(`http://localhost:${arg('port', '5200')}/?city=${arg('city', 'san-francisco')}&at=${arg('at')}&without=life`)
+await page.goto(`http://localhost:${arg('port', '5200')}/dash.html?city=${arg('city', 'san-francisco')}&at=${arg('at')}&without=life`)
 await page.waitForFunction('window.gameReady === true && window.riderReady === true', null, { timeout: 240_000 })
 await page.waitForTimeout(2000)
 if (process.argv.includes('--back')) { await page.keyboard.press('KeyU'); await page.waitForTimeout(500) }

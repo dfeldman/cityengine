@@ -7,7 +7,7 @@ const { origin } = JSON.parse(readFileSync(`public/cities/${city}/v3/index.json`
 const P = new Projection(origin)
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=metal', '--ignore-gpu-blocklist'] })
 const page = await browser.newPage({ viewport: { width: 1600, height: 900 } })
-await page.goto(`http://localhost:5200/?city=${city}&at=${(la0 + la1) / 2},${lons[0]}&freeze=1&dev=1`)
+await page.goto(`http://localhost:5200/dash.html?city=${city}&at=${(la0 + la1) / 2},${lons[0]}&freeze=1&dev=1`)
 await page.waitForFunction('window.riderReady === true', null, { timeout: 180_000 })
 await page.waitForFunction('window.__cityIdle && window.__cityIdle()', null, { timeout: 90_000 }).catch(() => {})
 for (const lon of lons) {

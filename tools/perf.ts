@@ -13,7 +13,7 @@ const arg = (n: string, f = ''): string => {
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=metal', '--ignore-gpu-blocklist', '--disable-gpu-vsync', '--disable-frame-rate-limit'] })
 const page = await browser.newPage({ viewport: { width: 1600, height: 900 }, deviceScaleFactor: 2 })
 const where = arg('at') ? `at=${arg('at')}` : `start=${arg('edge')}`
-await page.goto(`http://localhost:5200/?city=${arg('city', 'paris-marais')}&${where}&freeze=1${arg('view') ? `&view=${arg('view')}` : ''}&${arg('q')}`)
+await page.goto(`http://localhost:5200/dash.html?city=${arg('city', 'paris-marais')}&${where}&freeze=1${arg('view') ? `&view=${arg('view')}` : ''}&${arg('q')}`)
 await page.waitForFunction('window.gameReady === true', null, { timeout: 60_000 })
 await page.waitForFunction('window.crowdReady === true || window.riderReady === true', null, { timeout: 90_000 }).catch(() => {})
 await page.waitForTimeout(Number(arg('wait', '6000')))   // bodies and trees arrive asynchronously

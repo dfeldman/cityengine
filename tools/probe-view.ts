@@ -17,7 +17,7 @@ if (!v) { console.log('no such view'); process.exit(1) }
 const pts = (arg('at') || '700,400;300,400;1100,400;700,650;700,150').split(';').map((p) => p.split(',').map(Number))
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=metal', '--ignore-gpu-blocklist'] })
 const page = await browser.newPage({ viewport: { width: 1400, height: 800 } })
-await page.goto(`http://localhost:${arg('port', '5200')}/?city=${city}&freeze=1&without=life&pick=1`)
+await page.goto(`http://localhost:${arg('port', '5200')}/dash.html?city=${city}&freeze=1&without=life&pick=1`)
 await page.waitForFunction('window.gameReady === true && window.riderReady === true', null, { timeout: 180_000 })
 await page.evaluate(`window.__view(${JSON.stringify(v.from)}, ${JSON.stringify(v.to)})`)
 await page.waitForTimeout(500)

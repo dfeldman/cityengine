@@ -86,6 +86,13 @@ export class Ids {
 }
 
 const layerOf = (e: Edge): number => e.layer ?? 0
+/**
+ * A passage under a building (an arch, a guichet) is its own layer to the junction clusters: a node at an arch's
+ * mouth is never moved into a cluster's centre, which pulled the way through the Louvre's Grands Guichets onto a
+ * straight diagonal through the pier between two gates (owner, 2026-12-08: "at least two places go through buildings").
+ */
+const PASSAGE_LAYER = 1000
+const clusterLayerOf = (e: Edge): number => (e.passage ? PASSAGE_LAYER : 0) + layerOf(e)
 
 /** Rule 1: which ways this rider is steered along at all. Tunnels never — nobody can see them. */
 const k0 = (e: Edge): string => e.kind ?? 'residential'
@@ -522,7 +529,7 @@ export function collapseClusters(edges: RideEdge[], ids = new Ids(), wide = fals
     for (const [n, p] of [[e.a, e.points[0]], [e.b, e.points[e.points.length - 1]]] as const) {
       let s = layers.get(n)
       if (!s) layers.set(n, (s = new Set()))
-      s.add(layerOf(e))
+      s.add(clusterLayerOf(e))
       at.set(n, p)
     }
   }
@@ -535,7 +542,7 @@ export function collapseClusters(edges: RideEdge[], ids = new Ids(), wide = fals
   for (const e of edges) {
     if (e.a === e.b || e.length >= clusterEdge) continue
     if ((deg.get(e.a) ?? 0) < 3 || (deg.get(e.b) ?? 0) < 3) continue
-    if (!sameLayer(e.a, layerOf(e)) || !sameLayer(e.b, layerOf(e))) continue
+    if (!sameLayer(e.a, clusterLayerOf(e)) || !sameLayer(e.b, clusterLayerOf(e))) continue
     uf.union(e.a, e.b)
     joined.add(e.a)
     joined.add(e.b)

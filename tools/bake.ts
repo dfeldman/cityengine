@@ -306,6 +306,13 @@ const SURFACES: Record<string, PackedEdge['surface']> = {
 }
 
 /** Street classes whose `paving_stones` is Paris pavés (bake's edge surface): every carriageway and pedestrian street, not footways or paths. */
+// Streets the owner named as cobbled, by city: the Montmartre hill round Sacré-Cœur (owner, 2026-12-07). Keyed by city id, so the
+// same name elsewhere in Paris keeps its OSM surface.
+/** natural=water ways a landmark draws itself, draped (Square Louise-Michel's basin: sacre-coeur-terraces.ts) */
+const LANDMARK_WATER = new Set<number>([570241111])
+const COBBLED_STREETS: Record<string, string[]> = {
+  'montmartre-mini': ['Rue du Chevalier de la Barre', 'Rue de la Bonne'],
+}
 const PAVE_STREETS = new Set(['pedestrian', 'living_street', 'residential', 'unclassified', 'tertiary', 'secondary', 'primary', 'service',
   'tertiary_link', 'secondary_link', 'primary_link'])
 
@@ -319,12 +326,16 @@ function surfaceOf(tags: Record<string, string>): PackedEdge['surface'] {
   return 'asphalt'
 }
 
+const STREET_STAIR_W = 6.5
 function widthOf(tags: Record<string, string>): number {
   const w = parseFloat(tags.width ?? '')
   if (Number.isFinite(w) && w > 0.5 && w < 40) return w
   // a flight of steps IN a sidewalk (OSM steps=sidewalk: Lombard's crooked block, Kearny, Filbert) is a sidewalk's width,
   // not the 3 m of a free-standing stairway (owner, 2026-10-16: Lombard's stairs "much narrower than in our model")
   if (tags.highway === 'steps' && tags.steps === 'sidewalk') return 1.5
+  // a Paris STREET that is a flight of steps (Montmartre: Rue Foyatier, Maurice Utrillo, Chevalier de la Barre) runs wall to
+  // wall, not the 3 m of a park stair: a narrow flight sat in a grass trough (2026-12-07)
+  if (tags.highway === 'steps' && /^Rue\b/.test(tags.name ?? '')) return STREET_STAIR_W
   // an ALLEY is one lane between walls, whatever class OSM gives it (Montclair Terrace, above Lombard's crooked block: a
   // residential street's 9 m and pavements made an 8 m corridor that levelled the Lombard beds and stairs 4 m up, 2026-10-16)
   if (tags.service === 'alley') return 4
@@ -901,13 +912,21 @@ async function bake(spec: CitySpec): Promise<void> {
           const walk = foot || freeway ? 0 : kerbToKerb ? pavementForNA(corridor) : separate ? 0.6 : main !== null ? pavementFor(main) : pavementFor(corridor)
           edges.push({
             id: edgeId++, a: w.nodes[startIdx], b: w.nodes[i],
+            // (a stairway's own count, ramp and stone: render/stairs.ts lays Montmartre's long low stone flights and their
+            //  cobbled side ramps from them — owner, 2026-12-07, Sacré-Cœur's stairs drawn as uniform grey concrete)
+            ...(w.tags.highway === 'steps' ? {
+              // (the pitch, not the count: a way is split into edges at its junctions, and each piece keeps the way's spacing)
+              stepPitch: Number(w.tags.step_count) > 0 ? +(w.geometry.map((g) => proj.toLocal(g)).reduce((L, q, k, a) => k ? L + Math.hypot(q.x - a[k - 1].x, q.z - a[k - 1].z) : 0, 0) / Number(w.tags.step_count)).toFixed(3) : undefined,
+              sideRamp: [w.tags.ramp, w.tags['ramp:bicycle'], w.tags['ramp:stroller']].includes('yes') ? true as const : undefined,
+              stoneSteps: /^(paving_stones|sett|cobblestone|unhewn_cobblestone|stone|granite)$/.test(w.tags.surface ?? '') ? true as const : undefined,
+            } : {}),
             // (Paris's lower quays, the "Port de …" roads along the Seine, are cobbled whatever OSM says — owner, 2026-10-30,
             //  at the Port de Javel: "this road is actually cobblestone which may not be reflected in OSM")
             // (and a Paris STREET OSM gives as paving_stones — Montorgueil, Vendôme, the Marais's pedestrian lanes — is laid in
             //  pavés, not the concrete the generic table gives it, which a carriageway then drew as asphalt; owner, 2026-11-06.
             //  Footways keep concrete: there it is the pavement's slabs.)
-            points: packPoints(pts), surface: streetRegion.roadPaint === 'paris' && ((w.tags.highway === 'service' && /^Port (de|du|des|d') /.test(w.tags.name ?? '') && /^(|paving_stones|concrete|sett|cobblestone)$/.test(w.tags.surface ?? '')) ||
-              (w.tags.surface === 'paving_stones' && PAVE_STREETS.has(w.tags.highway))) ? 'cobblestone' : surfaceOf(w.tags),
+            points: packPoints(pts), surface: ((COBBLED_STREETS[spec.id] ?? []).includes(w.tags.name ?? '') || (streetRegion.roadPaint === 'paris' && ((w.tags.highway === 'service' && /^Port (de|du|des|d') /.test(w.tags.name ?? '') && /^(|paving_stones|concrete|sett|cobblestone)$/.test(w.tags.surface ?? '')) ||
+              (w.tags.surface === 'paving_stones' && PAVE_STREETS.has(w.tags.highway))))) ? 'cobblestone' : surfaceOf(w.tags),
             // the carriageway is the corridor less its two pavements, never narrower than a single lane —
             // or, where the region measures kerb to kerb, the width itself
             width: main ?? (foot || kerbToKerb || separate || freeway ? corridor : Math.max(2.8, corridor - 2 * walk)),
@@ -1350,6 +1369,8 @@ async function bake(spec: CitySpec): Promise<void> {
   }
   for (const w of areaWays) {
     // (a pitch the region says is gone — `courtSports` 'none' — leaves no patch of turf either)
+    // water a landmark lays on the ground itself: OSM's flat sheet would flood across the slope it sits on
+    if (LANDMARK_WATER.has(w.id)) continue
     const kind = streetRegion.courtSports?.[String(w.id)] === 'none' ? null : areaKind(w)
     if (!kind || !w.geometry || w.geometry.length < 4) continue
     const ring = w.geometry.slice(0, -1).map((g) => proj.toLocal(g))
@@ -5624,17 +5645,25 @@ async function bake(spec: CitySpec): Promise<void> {
         }
         return false
       }
-      let kept = 0
+      let kept = 0, retaining = 0
       for (const w of fences?.ways ?? []) {
         if (!w.geometry || w.geometry.length < 2) continue
         const pts = w.geometry.map((g) => proj.toLocal(g))
+        // RETAINING WALLS, every one (owner, 2026-12-07, Montmartre: the 6 m walls under Sacré-Cœur's terrace were not drawn at all,
+        //  and the hill's streets blend into walls and stairs): a stone face from the low ground to the high, render/city.ts
+        if (w.tags?.barrier === 'retaining_wall') {
+          const h = parseFloat(w.tags.height ?? '')
+          walls.push({ id: w.id, points: packPoints(pts), railing: 'retaining', ...(h > 0 && h < 40 ? { height: h } : {}) })
+          retaining++
+          continue
+        }
         // (most of it along the edge, not a garden fence that merely starts there)
         const along = pts.filter((q) => nearEdge(q.x, q.z)).length
         if (along < Math.max(2, pts.length * 0.6)) continue
         walls.push({ id: w.id, points: packPoints(pts), railing: w.tags?.barrier === 'wall' ? 'wall' : 'bars' })
         kept++
       }
-      console.log(`  ${kept} park railings and walls (of ${fences?.ways.length ?? 0} fences and walls)`)
+      console.log(`  ${kept} park railings and walls, ${retaining} retaining walls (of ${fences?.ways.length ?? 0} fences and walls)`)
     }
     pkg.walls = walls
     console.log(`  ${walls.length} retaining/sea walls`)

@@ -1472,10 +1472,12 @@ export async function game(canvas: HTMLCanvasElement, opts: {
       cemeteries = new Cemeteries(scene, specs, {
         toLocal: (lat, lon) => pr.toLocal({ lat, lon }),
         ground: (x, z) => city.terrain.heightAt(x, z),
-        ways: () => [...graph.edges.values()].map((e) => ({ points: e.points, half: e.width / 2 + (e.foot ? 0 : Math.max(0, e.walk ?? 0)) })),
+        // (an unnamed footway is an alley between tomb rows: Père-Lachaise maps hundreds of them)
+        ways: () => [...graph.edges.values()].map((e) => ({ points: e.points, half: e.width / 2 + (e.foot ? 0 : Math.max(0, e.walk ?? 0)), row: e.kind === 'footway' && !e.name && !e.crossing })),
         paved: () => pkg.areas.filter((a) => a.kind === 'paved').map((a) => unpackPoints(a.ring)),
         version: () => graph.edges.size,
       })
+      ;(window as unknown as { __cemeteries?: unknown }).__cemeteries = cemeteries
     })
   }
   let lightClock = 0

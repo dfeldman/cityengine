@@ -4,7 +4,7 @@ const at = process.argv[2] || '48.8606,2.3376', city = process.argv[3] || 'paris
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=metal', '--ignore-gpu-blocklist'] })
 for (const q of (process.argv[4] || 'gbufclear=1&gbuffar=0,gbufclear=0').split(',')) {
   const p = await b.newPage({ viewport: { width: 960, height: 600 } })
-  await p.goto(`http://localhost:5200/?city=${city}&at=${at}&${q}`)
+  await p.goto(`http://localhost:5200/dash.html?city=${city}&at=${at}&${q}`)
   await p.waitForFunction('window.gameReady === true', null, { timeout: 240000 })
   await p.waitForTimeout(45000)
   const r = await p.evaluate(`new Promise((done) => {

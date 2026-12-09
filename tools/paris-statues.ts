@@ -281,7 +281,60 @@ const promptOf = (w: Work, about: string): string => {
   return `${what}, ${w.name}${w.artist ? ` by ${w.artist}` : ''}, in ${townOf(w)}${about ? ` (${about})` : ''}.${w.note ? ` ${w.note}` : ''}${w.material ? ` Material: ${w.material}.` : ''} Follow the reference photographs for the pose, the proportions and the surface. A single solid object, the sculpture only, without the surroundings, people, or street behind it; keep its pedestal only if the photographs show it as part of the work.`
 }
 
+/** --more=<file of folder names>: more photographs for folders whose every photo the owner rejected on the img2glb
+ *  review page (2026-12-05: 122 of them). Takes the whole Commons category and a wider geotagged search, leaves out
+ *  every title the folder's about.md already lists, and adds up to MORE_PER_FOLDER, numbered on from the last. */
+const MORE_PER_FOLDER = 8
+const MORE_CATEGORY_LIMIT = '200'
+const MORE_NEAR_M = 300
+async function morePhotos(listFile: string): Promise<void> {
+  const want = new Set(readFileSync(listFile, 'utf8').split(/\s+/).filter(Boolean))
+  let added = 0, none = 0
+  for (const w of photoQueue) {
+    const slug = slugFor(w)
+    if (!want.has(slug)) continue
+    want.delete(slug)
+    const dir = resolve(OUT, slug), aboutPath = resolve(dir, 'about.md')
+    if (!existsSync(aboutPath)) { console.log(`  ${slug}: no folder`); continue }
+    const about = readFileSync(aboutPath, 'utf8')
+    const have = new Set([...about.matchAll(/`: "([^"]+)" \(Wikimedia Commons\)/g)].map((m) => m[1]))
+    let category = w.commons.startsWith('Category:') ? w.commons.slice(9) : ''
+    const cands: Pic[] = []
+    if (w.wikidata) {
+      const d = await wikidata(w.wikidata.split(';')[0])
+      if (!category) category = d.category
+      if (d.image) cands.push(...await commons({ titles: `File:${d.image}` }))
+    }
+    if (category) cands.push(...await commons({ generator: 'categorymembers', gcmtitle: `Category:${category}`, gcmtype: 'file', gcmlimit: MORE_CATEGORY_LIMIT }))
+    const near = await commons({ generator: 'search', gsrnamespace: '6', gsrlimit: '50',
+      gsrsearch: `"${w.name.replace(/\s*\([^)]*\)/g, '').trim()}" ${townOf(w)}` })
+    cands.push(...near.filter((p) => p.lat !== undefined && Math.hypot(X(p.lon!) - X(w.lon), Z(p.lat!) - Z(w.lat)) < MORE_NEAR_M))
+    const seen = new Set<string>(have)
+    const ok = cands.filter((p) => !NOT_THE_WORK.test(p.title) && !seen.has(p.title) && !!seen.add(p.title))
+    const step = Math.max(1, Math.floor(ok.length / MORE_PER_FOLDER))
+    const pics = ok.filter((_, i) => i % step === 0).slice(0, MORE_PER_FOLDER)
+    if (!pics.length) { none++; console.log(`  ${slug}: nothing new on Commons (${have.size} listed)`); continue }
+    let k = Math.max(0, ...readdirSync(dir).map((f) => Number(f.match(/^(\d+)\./)?.[1] ?? 0)))
+    const lines: string[] = []
+    for (const p of pics) {
+      const file = `${++k}.${/png/i.test(p.url) ? 'png' : 'jpg'}`
+      const r = await fetchWait(p.url)
+      if (!r.ok) { k--; continue }
+      writeFileSync(resolve(dir, file), Buffer.from(await r.arrayBuffer()))
+      lines.push(`  - \`${file}\`: "${p.title}" (Wikimedia Commons), ${p.licence}${p.author ? `, ${p.author}` : ''}`)
+    }
+    // the new photos go on the end of the Images list, so the credits stay with their files
+    const at = about.indexOf('\n\n**Model prompt:**')
+    writeFileSync(aboutPath, at >= 0 ? about.slice(0, at) + '\n' + lines.join('\n') + about.slice(at) : about + lines.join('\n') + '\n')
+    added += lines.length
+    console.log(`${String(lines.length).padStart(2)} more  ${slug}`)
+  }
+  for (const s of want) console.log(`  ${s}: not in the photo queue`)
+  console.log(`more photos: ${added} added; ${none} folder(s) with nothing new`)
+}
+
 async function main(): Promise<void> {
+  if (arg('more')) return morePhotos(arg('more')!)
   const N = Number(arg('photos') ?? 0)
   const found = new Map<string, { n: number; from: string }>()
   if (N > 0) console.log(`photo queue: ${todo.length} Paris A–C, ${handRows.filter((w) => w.town !== 'Versailles').length} hand-written Paris, `

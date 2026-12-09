@@ -3,7 +3,7 @@ import { chromium } from 'playwright'
 const [city, out, w = 200, h = 120] = process.argv.slice(2)
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=metal', '--ignore-gpu-blocklist'] })
 const p = await b.newPage({ viewport: { width: +w, height: +h } })
-await p.goto(`http://localhost:5200/?city=${city}&dev=1`)
+await p.goto(`http://localhost:5200/dash.html?city=${city}&dev=1`)
 await p.waitForFunction('window.riderReady === true', null, { timeout: 150000 }).catch(() => {})
 for (let i = 0; i < 40; i++) { await p.waitForTimeout(8000); const v = await p.evaluate(() => window.__buskers?.()?.variants.length ?? 0); if (v >= 7) break }
 await p.waitForTimeout(3000)

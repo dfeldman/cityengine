@@ -15,12 +15,39 @@ const BRONZE: Rgb = [0.28, 0.34, 0.29]
 
 // ---------------------------------------------------------------------------------------------------------------
 /**
+ * Which procedural stand-ins the Triumph still draws (true) — false where a guided Modly GLB (public/landmarks/
+ * paris-statues.json, the nation-* entries attached to "Le Triomphe de la République") stands in its place. The
+ * basin, the pedestal and the bronze rock the group stands on are always drawn.
+ */
+const REPUBLIQUE_STANDIN = { chariot: true, globe: false, marianne: false, lions: false, figures: false }
+/**
+ * The top of the stone plinth, where the bronze rock starts (the attach entries' y are measured from the host's y, so
+ * moving this moves every nation-* at.y by the same amount). Was 4.9 on a tall square pedestal; IGN's lidar and today's
+ * photos show a low round plinth in the basin, about 1 m above the ground, which sits ~0.6 m above host.y (2026-12-06).
+ */
+const REPUBLIQUE_ROCK_Y = 1.6
+/** The round basin (kerb radius and top, water level) and the stepped round plinth in it (step and plinth radii, step top). */
+const REPUBLIQUE_BASIN = { r: 7.5, kerbTop: 1.0, kerbW: 0.5, water: 0.75, stepR: 4.8, stepTop: 0.95, plinthR: 4.3 }
+/** The bronze rock under the group (local x, z extents; 0.8 m thick): the lions' forepaws reach the pedestal's west edge. */
+const REPUBLIQUE_ROCK = { x: 2.8, z0: -3.35, z1: 3.1, h: 0.8 }
+/**
+ * The chariot (procedural: no clean photo of it): its body's half-width, z extent and height over the rock, and the
+ * wheels' z and radius. It stands right behind the lions' hind quarters, under Marianne's globe.
+ */
+const REPUBLIQUE_CHARIOT = { x: 1.0, z0: -0.25, z1: 2.2, h: 2.3, wheelZ: 1.0, wheelR: 0.8 }
+/** Marianne's globe on the chariot: its z, radius and height (Marianne's GLB stands on its top: rock + chariot + h). */
+const REPUBLIQUE_GLOBE = { z: 1.0, r: 0.75, h: 1.3 }
+/** The rock, chariot and globe's bronze: browner than BRONZE, to sit with the GLBs' shared "bronze" shader (src/render/statues.ts). */
+const REPUBLIQUE_BRONZE: Rgb = [0.24, 0.19, 0.14]
+
+/**
  * LE TRIOMPHE DE LA RÉPUBLIQUE (Jules Dalou, 1879–99), the bronze group in the middle of the Place de la Nation:
  * Marianne standing on a globe in a chariot drawn by two lions, the Genius of Liberty with his torch leading them,
  * Labour (a smith with his hammer) and Justice pushing the wheels, Peace scattering flowers behind; on its stone
  * pedestal in a round basin. OSM way 114877477 (the pedestal, 5.8 m square; 15 m) marks it; the basin and the group
  * are drawn round it. Local −z faces west, down the Faubourg Saint-Antoine toward the Bastille, where the procession
- * goes.
+ * goes. The figures, the lions and Marianne are guided Modly GLBs (the nation-* entries in public/landmarks/
+ * paris-statues.json, 2026-12-06); the builder draws the basin, the pedestal, the bronze rock, the chariot and the globe.
  */
 export function triompheRepublique(out: MeshBuilder, fit: Fit): void {
   fitted(out, fit, 10, 10, (q) => republique(q))
@@ -29,33 +56,41 @@ export function triompheRepublique(out: MeshBuilder, fit: Fit): void {
 function republique(out: MeshBuilder): void {
   const stone = hex('#d6cdbb')
   const water: Rgb = [0.3, 0.42, 0.46]
-  // the basin: its kerb and water, and the stepped pedestal in it
-  const n = 32
-  for (let i = 0; i < n; i++) {
-    const a = (i / n) * Math.PI * 2
-    box(out, Math.sin(a) * 9.6, 0.35, Math.cos(a) * 9.6, 1.0, 0.35, 0.3, stone, FIXED)
+  // the basin: its kerb and water, and the low stepped round plinth in it
+  const B = REPUBLIQUE_BASIN
+  const n = 40
+  lathe(out, 0, 0, [[B.r, B.water - 0.1], [B.r, B.kerbTop], [B.r + B.kerbW, B.kerbTop], [B.r + B.kerbW, 0]], n, stone)   // the kerb, one smooth ring
+  prism(out, 0, 0, 0.0, B.water, B.r, n, water, FIXED)
+  prism(out, 0, 0, 0, B.stepTop, B.stepR, n, shade(stone, 0.95), FIXED)
+  prism(out, 0, 0, B.stepTop, REPUBLIQUE_ROCK_Y, B.plinthR, n, stone, FIXED)
+  // the bronze mascarons spouting into the basin, one on each quarter of the plinth
+  for (const [x, z] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) box(out, x * B.stepR, B.water + 0.25, z * B.stepR, 0.35, 0.3, 0.35, BRONZE, FIXED)
+  // the group, on its rock (kept): the chariot, the globe, Marianne
+  const y = REPUBLIQUE_ROCK_Y
+  const R = REPUBLIQUE_ROCK
+  const C0 = REPUBLIQUE_CHARIOT
+  block(out, -R.x, R.x, R.z0, R.z1, y, y + R.h, REPUBLIQUE_BRONZE)
+  if (REPUBLIQUE_STANDIN.chariot) {
+    const C = C0
+    block(out, -C.x, C.x, C.z0, C.z1, y + R.h, y + R.h + C.h, REPUBLIQUE_BRONZE)                // the chariot's body
+    for (const s of [-1, 1]) beam(out, [s * C.x, y + R.h + C.wheelR, C.wheelZ], [s * (C.x + 0.25), y + R.h + C.wheelR, C.wheelZ], C.wheelR, REPUBLIQUE_BRONZE)   // its wheels, axles across
   }
-  prism(out, 0, 0, 0.0, 0.25, 9.4, 32, water, FIXED)
-  block(out, -3.6, 3.6, -3.6, 3.6, 0, 0.9, shade(stone, 0.95))
-  block(out, -2.9, 2.9, -2.9, 2.9, 0.9, 4.6, stone)
-  block(out, -3.15, 3.15, -3.15, 3.15, 4.3, 4.9, shade(stone, 1.05))
-  // the bronze mascarons spouting into the basin, one on each face
-  for (const [x, z] of [[0, -3.0], [0, 3.0], [-3.0, 0], [3.0, 0]]) box(out, x, 1.6, z, 0.45, 0.45, 0.45, BRONZE, FIXED)
-  // the group, on its rock: the chariot, the globe, Marianne
-  const y = 4.9
-  block(out, -2.6, 2.6, -2.8, 2.8, y, y + 0.8, BRONZE)
-  block(out, -1.3, 1.3, -1.2, 1.6, y + 0.8, y + 2.4, BRONZE)                       // the chariot's body
-  for (const s of [-1, 1]) prism(out, s * 1.45, 0.6, y + 0.8, y + 2.6, 0.95, 10, BRONZE, FIXED)   // its wheels, edge-on
-  lathe(out, 0, 0.2, [[0.05, y + 2.4], [1.0, y + 2.75], [1.25, y + 3.4], [1.0, y + 4.05], [0.05, y + 4.4]], 12, BRONZE)   // the globe
-  figure(out, 0, y + 4.3, 0.2, 4.2, BRONZE)                                         // Marianne
-  beam(out, [0.3, y + 7.4, 0.2], [0.7, y + 8.2, -0.2], 0.09, BRONZE)                // her arm stretched over the crowd
-  // the two lions drawing it, ahead (−z)
-  for (const s of [-1, 1]) lion(out, s * 0.85, y + 0.8, -2.0, Math.PI, 0.2, BRONZE)
-  // Liberty with the torch leading them, Labour and Justice at the wheels, Peace behind
-  figure(out, 0, y + 0.8, -3.2, 2.6, BRONZE)
-  beam(out, [0.2, y + 2.9, -3.2], [0.3, y + 3.9, -3.5], 0.07, BRONZE)
-  for (const s of [-1, 1]) figure(out, s * 2.3, y + 0.8, 0.5, 2.5, BRONZE)
-  figure(out, 0, y + 0.8, 2.4, 2.4, BRONZE)
+  // the globe on the chariot (procedural, under the Marianne GLB)
+  const G = REPUBLIQUE_GLOBE
+  if (REPUBLIQUE_STANDIN.globe) lathe(out, 0, G.z, [[0.05, y + R.h + C0.h], [G.r * 0.8, y + R.h + C0.h + 0.18 * G.h], [G.r, y + R.h + C0.h + 0.5 * G.h], [G.r * 0.8, y + R.h + C0.h + 0.82 * G.h], [0.05, y + R.h + C0.h + G.h]], 12, REPUBLIQUE_BRONZE)
+  if (REPUBLIQUE_STANDIN.marianne) {
+    figure(out, 0, y + 4.3, 0.2, 4.2, REPUBLIQUE_BRONZE)                                         // Marianne
+    beam(out, [0.3, y + 7.4, 0.2], [0.7, y + 8.2, -0.2], 0.09, REPUBLIQUE_BRONZE)                // her arm stretched over the crowd
+  }
+  // the two lions drawing it, ahead (−z), and Liberty with the torch riding the south (+x) one
+  if (REPUBLIQUE_STANDIN.lions) for (const s of [-1, 1]) lion(out, s * 0.85, y + 0.8, -2.0, Math.PI, 0.2, REPUBLIQUE_BRONZE)
+  if (REPUBLIQUE_STANDIN.figures) {
+    figure(out, 0, y + 0.8, -3.2, 2.6, REPUBLIQUE_BRONZE)
+    beam(out, [0.2, y + 2.9, -3.2], [0.3, y + 3.9, -3.5], 0.07, REPUBLIQUE_BRONZE)
+    // Labour and Justice at the wheels, Peace behind
+    for (const s of [-1, 1]) figure(out, s * 2.3, y + 0.8, 0.5, 2.5, REPUBLIQUE_BRONZE)
+    figure(out, 0, y + 0.8, 2.4, 2.4, REPUBLIQUE_BRONZE)
+  }
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -93,11 +128,10 @@ function troneColumn(out: MeshBuilder): void {
   block(out, -2.4, 2.4, -2.4, 2.4, 7.8, 8.3, trim)
   classicalColumn(out, 0, 0, 8.3, 24.6, 1.55, stone, { order: 'doric', tier: 'mid' })
   for (let y = 9.6; y < 23; y += 2.4) block(out, -1.75, 1.75, -1.75, 1.75, y, y + 0.9, trim)
-  // the drum on the abacus, and the king standing on it
+  // the drum on the abacus; the king standing on it (3.8 m, facing east down the Cours de Vincennes) is a GLB in the statue
+  // pool at y 26.6: paris-statues.json msc-trone-st-louis / msc-trone-philippe-auguste
   prism(out, 0, 0, 24.6, 26.2, 1.4, 16, stone, FIXED)
   prism(out, 0, 0, 26.2, 26.6, 1.6, 16, trim, FIXED)
-  figure(out, 0, 26.6, 0, 3.6, BRONZE)
-  beam(out, [0.25, 29.0, 0], [0.35, 30.4, -0.3], 0.06, BRONZE)                       // the sceptre
 }
 
 function rotate(out: MeshBuilder, part: MeshBuilder, angle: number): void {

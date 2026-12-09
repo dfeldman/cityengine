@@ -66,6 +66,9 @@ const num = (n: string, f: number): number => { const v = Number(arg(n, String(f
 const MAX_DT = 0.1
 /** game seconds with under STALL_M metres covered before the ride is called stuck (the film is kept) */
 const STALL_S = 45
+/** output frames in a row with the game clock not moving before the run gives up: the game held and never let go
+ *  (2026-12-05: a clip at Notre-Dame froze and filmed for 23 hours). Shorter holds recover; tools/tour-movie/record-clips.py cuts them out */
+const FROZEN_FILM_S = 180
 const STALL_M = 5
 /** how often (game seconds) the pace is nudged and a progress line printed */
 const PACE_EVERY = 1
@@ -252,6 +255,7 @@ let p = await probe()
 const s0 = p.s
 let lastPace = p.s, lastLog = p.s, stallAt = p.s, stallM = p.m
 let ended = ''
+let clockF = 0, clockS = p.s
 const wall0 = Date.now()
 console.log(`pace ${watts} W (target ${kmh} km/h)${skip ? `; skipping ${skip} s` : ''}`)
 for (let f = 0, filmed = 0; ; f++) {
@@ -272,6 +276,8 @@ for (let f = 0, filmed = 0; ; f++) {
     console.log(`  game ${Math.round(p.s - s0)} s · ${(p.m / 1000).toFixed(2)} km · ${p.v.toFixed(0)} km/h · stop ${p.tour.next ?? '-'}/${p.tour.of ?? '-'} · ${filmed} frames · ${(f / Math.max(1, wall)).toFixed(1)} frames/s real`)
   }
   if (p.m - stallM > STALL_M) { stallM = p.m; stallAt = p.s }
+  if (p.s !== clockS) { clockS = p.s; clockF = f }
+  if (f - clockF > FROZEN_FILM_S * fps) { ended = `FROZEN at ${p.ll} (game clock still for ${FROZEN_FILM_S} s of film)`; break }
   if (p.tour.ended) { ended = 'tour finished'; break }
   if (!tour && p.left !== null && p.left < ARRIVED_M) { ended = 'arrived'; break }
   if (p.s - stallAt > STALL_S) { ended = `STALLED at ${p.ll} (no ground covered for ${STALL_S} s)`; break }

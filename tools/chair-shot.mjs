@@ -13,7 +13,7 @@ const p = await (await b.newContext({ viewport: { width: +W, height: +H } })).ne
 const errs = []
 p.on('console', (m) => { if (m.type() === 'error' || /chair/i.test(m.text())) errs.push(m.text().slice(0, 200)) })
 p.on('pageerror', (e) => errs.push('PAGEERR ' + String(e).slice(0, 300)))
-await p.goto(`http://localhost:5200/?city=${city}&dev=1&${Q}=1`)
+await p.goto(`http://localhost:5200/dash.html?city=${city}&dev=1&${Q}=1`)
 try {
   await p.waitForFunction('window.crowdReady === true', null, { timeout: 400000 })
   await p.waitForFunction(`(window.__scene?.meshes ?? []).some((m) => m.name.startsWith("${MESH}"))`, null, { timeout: 120000 })
