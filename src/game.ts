@@ -87,6 +87,16 @@ import { SF_BRIDGE_DECKS, BAY_CROSSINGS, GONDOLA_NAME, GONDOLA_TRACK, LIFT_NAME 
 /** seconds a ride in one of Salesforce Park's lifts takes */
 /** how long a frame spends placing queued landmarks (render/landmarks.ts `drain`; at least one a frame) */
 const LANDMARK_PLACE_MS = 4
+/*
+ * THE LOADING SCREEN WAITS FOR START-UP'S WORK (owner, 2026-12-09: "the first 60 seconds after load being very slow creates a
+ * perception of slower speed"). It used to go after four seconds at most, and the next ~45 s ran at 11–19 fps while the landmarks
+ * were placed (~12 ms a frame), the pedestrian groups built (~4 ms) and, in Paris, the near tiles (~10 ms). Now it stays until the
+ * tiles in hand are built and none are on their way, no landmark is queued and every group of people is built — START_STEADY_FRAMES
+ * frames running — or START_HOLD_MS at most; under it the rider is held and the landmarks and tile builds get bigger slices, since
+ * nobody is watching the frame rate. `?starthold=0` brings back the old four seconds.
+ */
+const START_HOLD = new URLSearchParams(location.search).get('starthold') !== '0'
+const START_HOLD_MS = 30_000, START_STEADY_FRAMES = 20, START_PLACE_MS = 25, START_BUILD_X = 3
 const LIFT_SECONDS = 6
 import { BridgeDecks, placement, toWorld } from './city/bridge-decks.ts'
 import { Sky } from './render/sky.ts'
@@ -298,7 +308,9 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   const rings = new URLSearchParams(location.search).get('rings')?.split(',').map(Number)
   setRings(rings?.[0] ?? tier.view, rings?.[1] ?? tier.mid)
   // An allocation rate, not a performance knob — see tier.ts `buildMs`.
-  setBuildBudget(Number(new URLSearchParams(location.search).get('buildms')) || tier.buildMs)
+  const buildMs = Number(new URLSearchParams(location.search).get('buildms')) || tier.buildMs
+  // (bigger under the loading screen: START_HOLD above; back to buildMs when it goes)
+  setBuildBudget(START_HOLD && !opts.freeze ? buildMs * START_BUILD_X : buildMs)
   setTextScale(tier.textScale)
   setGroundStride(tier.groundStride)
   // `?keepgeo=0|1` overrides the tier, to measure what the CPU copies of the models' vertices cost
@@ -347,6 +359,8 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   }
   ;(window as unknown as { __marks?: unknown }).__marks = marks
   let firstFrameAt = 0
+  /** frames in a row with start-up's work all done (START_HOLD) */
+  let startSteady = 0
   const [src, atlas] = await Promise.all([
     // the index now, the tiles as the rider needs them (city/tilestore.ts, map/store.ts: the shipped bake, v3)
     openCity(document.baseURI, opts.city),
@@ -1722,10 +1736,13 @@ export async function game(canvas: HTMLCanvasElement, opts: {
     }
     return new Rides(all)
   })() : null
+  /** every group of people built (the street crowd and those chained after it): the loading screen waits for it (START_HOLD) */
+  let peopleDone = off.has('life')
   void (rider?.ready ?? Promise.resolve()).then(() => {
     ;(window as unknown as { riderReady?: boolean }).riderReady = true
     if (off.has('life')) return
     const c = new BakedCrowd(scene, opts.bodies ?? tier.bodies)
+    c.hurry = () => START_HOLD && loading !== null
     /*
      * The cable cars' passengers (render/cable-riders.ts), built after the street crowd: one body at a time.
      *
@@ -1736,7 +1753,9 @@ export async function game(canvas: HTMLCanvasElement, opts: {
      */
     if (!off.has('crowd') && !off.has('cableriders')) void c.ready.then(() => { cableRiders = new CableRiders(scene) })
     void c.ready.then(() => cafeDiners?.start()).then(() => marketPeople?.start()).then(() => entertainers?.start()).then(() => buskers?.start())
+      .finally(() => { peopleDone = true; mark('people') })
     void c.ready.then(() => {
+      mark('crowd')
       strangers = c
       // some strangers walk a dog on a lead (render/dog-walks.ts, dogkit dogs; who has one: sim/crowd.ts `dogShare`)
       if (!off.has('crowd') && !off.has('dogs')) {
@@ -3647,10 +3666,12 @@ export async function game(canvas: HTMLCanvasElement, opts: {
       const pausedNow = controls.paused() ? 'paused' : frozen ? 'frozen' : menuHeld ? 'menu' : ''
       if (pausedNow !== pausedWas) { telemetryEvent(pausedNow ? 'pause' : 'unpause', { why: pausedNow || pausedWas }); pausedWas = pausedNow }
       const hold = frozen || menuHeld || jumpWait() || controls.paused() || riding || !!rider?.tumbling || stillInWay(lastRider, now) || welcomeOpen() || tourPicking
+        // (under the loading screen, which now stays up to START_HOLD_MS: nobody rides off unseen)
+        || (START_HOLD && loading !== null)
         // (waiting at the gondola's station: the cabin is boarded, the track is not ridden; and in a lift)
         || (!riding && nav.edge.name === GONDOLA_NAME)
         || (!riding && nav.edge.name === LIFT_NAME && liftUsed !== nav.position.edgeId)
-      if (hold) holdWhy = frozen ? 'frozen' : menuHeld ? 'menu' : landing ? 'landing' : controls.paused() ? 'paused' : riding ? 'riding' : rider?.tumbling ? 'tumbling'
+      if (hold) holdWhy = START_HOLD && loading !== null ? 'loading' : frozen ? 'frozen' : menuHeld ? 'menu' : landing ? 'landing' : controls.paused() ? 'paused' : riding ? 'riding' : rider?.tumbling ? 'tumbling'
         : welcomeOpen() ? 'welcome' : nav.edge.name === GONDOLA_NAME ? 'gondola' : nav.edge.name === LIFT_NAME ? 'lift' : 'in the way'
       else holdWhy = ''
       // the watts the rider gets: what was measured (or typed), less what an empty energy bar will not pay for
@@ -4256,13 +4277,22 @@ export async function game(canvas: HTMLCanvasElement, opts: {
       // nothing above runs while paused
       minimap.draw(lastAt, camHeading, null)
     }
-    landmarks?.drain(LANDMARK_PLACE_MS)
+    landmarks?.drain(START_HOLD && loading ? START_PLACE_MS : LANDMARK_PLACE_MS)
     scene.render()
     // the first frame builds every tile in view at once: its cost is the stutter a new area would bring
     if (marks.firstFrame === undefined) { mark('firstFrame'); firstFrameAt = performance.now() }
-    // the loading screen stays until the streets round the rider are built, or four seconds at most
-    if (loading && marks.firstFrame !== undefined && (city.idle || performance.now() - firstFrameAt > 4000)) {
+    // the loading screen stays until start-up's work is done (START_HOLD), or until the streets round the rider are built
+    // (`?starthold=0`); START_HOLD_MS or four seconds at most
+    if (loading && START_HOLD) startSteady = city.idle && !landmarks?.queued && peopleDone && inflight === 0 && waiting.length === 0 ? startSteady + 1 : 0
+    if (loading && marks.firstFrame !== undefined && ((START_HOLD ? startSteady >= START_STEADY_FRAMES : city.idle)
+        || performance.now() - firstFrameAt > (START_HOLD ? START_HOLD_MS : 4000))) {
       mark('streets')
+      if (START_HOLD) setBuildBudget(buildMs)
+      // (what the loading screen waited for, and when it went: tools/perf/probes/after-load.js)
+      const held = { ms: Math.round(performance.now() - firstFrameAt), done: startSteady >= START_STEADY_FRAMES,
+        idle: city.idle, landmarks: landmarks?.queued ?? 0, people: peopleDone, tiles: inflight + waiting.length }
+      ;(window as unknown as Record<string, unknown>).__startHold = held
+      plog('start hold', JSON.stringify(held))
       loading?.hide()
       loading = null
       // the load did not crash (ui/crashguard.ts); and if the last one did, say what was turned down

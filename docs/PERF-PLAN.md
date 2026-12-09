@@ -61,6 +61,7 @@ STEADY fps, 5-minute headful rides, M4 Air, Auto. Paris at the Louvre start, SF 
 | streetPoint segment grid (delivery game's building search) | f1a214f7 | worst frame 156 → 128 ms, frames >100 ms 11 → 7 in 40 s |
 | Render scale 0.87× by default (owner, 2026-12-09; `?dpr=1` for 1×) | (this commit) | SF steady 26.9 → 27.5 fps (both orders): GPU 41 → 34 ms, but the frame is now held by loop JS (26–34 ms), so most of the GPU saving does not show |
 | Traffic junction rules read per-frame indexes (boxed cars, cars by end node) instead of every car | (this commit) | SF steady 27.9 → 28.4 fps, loop JS 25.8 → 23.9 ms (both orders); same car motion to 6 decimals over 12k grid frames. SF is GPU-bound again (~35 ms) |
+| Loading screen holds until start-up's work is done (owner, 2026-12-09; `?starthold=0` for the old 4 s) | (this commit) | screen ~22–24 s longer; the minute after it: SF 15.1 → 25.0 fps, frames >100 ms ~100 → ~6; Paris 20.5 → 24.5 fps, ~57 → ~13 (probes/after-load.js, hold/old/old/hold) |
 | Now (both orders, 5-min rides) | — | Paris 29.1 / 29.8 fps, SF 27.0 / 26.8 fps; SF is GPU-bound (~42 ms; half resolution → ~27 ms) |
 
 Tried and rejected:

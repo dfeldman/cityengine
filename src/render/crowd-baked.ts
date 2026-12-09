@@ -171,6 +171,8 @@ export class BakedCrowd {
   readonly drawn = new Set<number>()
   private time = 0
   ready: Promise<void>
+  /** build without waiting for a drawn frame between steps (game.ts sets it: true while the loading screen is up) */
+  hurry: () => boolean = () => false
 
   constructor(scene: Scene, count = 10) {
     this.scene = scene
