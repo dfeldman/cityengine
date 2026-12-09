@@ -16,7 +16,8 @@ import { Mesh } from '@babylonjs/core/Meshes/mesh'
 import type { Scene } from '@babylonjs/core/scene'
 import { MeshBuilder } from './buildings.ts'
 import { buildRoof } from './roofs.ts'
-import { facadeMaterial, KIND_WALL } from './facade-material.ts'
+import { facadeMaterial, facadePagesMaterial, pageLayer, KIND_WALL, PAGE_STRIDE } from './facade-material.ts'
+import type { Material } from '@babylonjs/core/Materials/material'
 import { paletteFor, style as styleOf, STYLES, type Palette } from '../city/facade.ts'
 import { unpackPoints, onSurface, steeperThanWall, type PackedBuilding, type PackedEdge, type PackedFringe } from '../city/package.ts'
 import { cartoonMaterial } from './cartoon-material.ts'
@@ -27,6 +28,15 @@ import type { Terrain } from '../city/terrain.ts'
 /** the far page is one bay by one storey */
 const BAY = 3
 const STOREY = 3.3
+
+/**
+ * ONE WALL MESH AND ONE ROOF MESH A TILE, not one of each per style (2026-12-09, perf: SF had 1,622 fringe meshes, 541
+ * drawn a frame). Every style's page is a layer of one texture array (facade-material.ts `facadePagesMaterial`) and
+ * each vertex names its layer (alpha = layer * PAGE_STRIDE + kind), so a tile's walls are one draw and its roofs another. Off with `?fringemerge=0`, and
+ * off by itself on WebGL1; a style with no layer is drawn the per-style way, as before.
+ */
+const FRINGE_MERGE = true
+const MERGE = FRINGE_MERGE && new URLSearchParams(globalThis.location?.search ?? '').get('fringemerge') !== '0'
 
 const rgb = (h: string): [number, number, number] =>
   [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255]
@@ -50,6 +60,11 @@ export function fringeLayer(scene: Scene, reg: Region, terrain: Terrain, assets:
 /** Plain massing — walls in the style's far page, roofs in its own — for buildings seen from afar. */
 export function massing(scene: Scene, list: PackedFringe[], reg: Region, terrain: Terrain, assets: string, tag: string): Mesh[] {
   if (list.length === 0) return []
+  // the merged pair: every style with a layer, the layer where the kind would be
+  const farMat = MERGE ? facadePagesMaterial(scene, 'far', assets) : null
+  const roofMat = MERGE ? facadePagesMaterial(scene, 'roof', assets) : null
+  const walls = new MeshBuilder()
+  const roofsAll = new MeshBuilder()
   const byStyle = new Map<string, MeshBuilder>()
   // roofs apart, in the style's ordinary material: sampled from the far page, a mansard grew windows
   const roofs = new Map<string, MeshBuilder>()
@@ -74,8 +89,9 @@ export function massing(scene: Scene, list: PackedFringe[], reg: Region, terrain
     const top = foot + f.height
     // a part standing on another (a city building's upper storeys): its walls start at its own floor
     foot += (f as { minHeight?: number }).minHeight ?? 0
-    const out = byStyle.get(f.style) ?? new MeshBuilder()
-    byStyle.set(f.style, out)
+    const wallLayer = farMat ? pageLayer('far', f.style) : -1
+    const out = wallLayer >= 0 ? walls : byStyle.get(f.style) ?? new MeshBuilder()
+    if (wallLayer < 0) byStyle.set(f.style, out)
     // the walls: anticlockwise ring, outward normal (uz, −ux); uv in bays and storeys, image v downward
     let run = 0
     for (let i = 0; i < ring.length; i++) {
@@ -89,23 +105,29 @@ export function massing(scene: Scene, list: PackedFringe[], reg: Region, terrain
       const u1 = u0 + len / BAY
       const v = f.height / STOREY
       out.quad([[a.x, foot, a.z], [b.x, foot, b.z], [b.x, top, b.z], [a.x, top, a.z]], [uz, 0, -ux],
-        [[u0, v], [u1, v], [u1, 0], [u0, 0]], tint, KIND_WALL)
+        [[u0, v], [u1, v], [u1, 0], [u0, 0]], tint, wallLayer >= 0 ? wallLayer * PAGE_STRIDE + KIND_WALL : KIND_WALL)
       run += len
     }
-    const roof = roofs.get(f.style) ?? new MeshBuilder()
-    roofs.set(f.style, roof)
+    const roofLayer = roofMat ? pageLayer('roof', f.style) : -1
+    const roof = roofLayer >= 0 ? roofsAll : roofs.get(f.style) ?? new MeshBuilder()
+    if (roofLayer < 0) roofs.set(f.style, roof)
+    const c0 = roof.colors.length
     buildRoof(roof, ring, { shape: f.roof, y: top, height: f.roofHeight, colour: f.roofColour })
+    // (buildRoof tags its roof kind, 3..6, in the alpha: the layer goes above it)
+    if (roofLayer >= 0) for (let i = c0 + 3; i < roof.colors.length; i += 4) roof.colors[i] += roofLayer * PAGE_STRIDE
   }
   const done: Mesh[] = []
-  const meshes: [string, MeshBuilder, string][] = [
-    ...[...byStyle].map(([st, out]): [string, MeshBuilder, string] => [`fringe:${st}:${tag}`, out, `${st}-far`]),
-    ...[...roofs].map(([st, out]): [string, MeshBuilder, string] => [`fringe-roof:${st}:${tag}`, out, st]),
+  const meshes: [string, MeshBuilder, () => Material][] = [
+    ...[...byStyle].map(([st, out]): [string, MeshBuilder, () => Material] => [`fringe:${st}:${tag}`, out, () => facadeMaterial(scene, `${st}-far`, assets)]),
+    ...[...roofs].map(([st, out]): [string, MeshBuilder, () => Material] => [`fringe-roof:${st}:${tag}`, out, () => facadeMaterial(scene, st, assets)]),
   ]
-  for (const [name, out, page] of meshes) {
+  if (farMat) meshes.push([`fringe:all:${tag}`, walls, () => farMat])
+  if (roofMat) meshes.push([`fringe-roof:all:${tag}`, roofsAll, () => roofMat])
+  for (const [name, out, material] of meshes) {
     if (out.triangles === 0) continue
     const m = new Mesh(name, scene)
     out.toVertexData().applyToMesh(m)
-    m.material = facadeMaterial(scene, page, assets)
+    m.material = material()
     m.renderingGroupId = 3
     const pick = new URLSearchParams(globalThis.location?.search ?? '').get('pick') === '1'
     m.isPickable = pick

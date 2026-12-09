@@ -32,8 +32,9 @@ import { Effect } from '@babylonjs/core/Materials/effect'
 import { bindCameraRelative } from './camera-relative.ts'
 import { ShaderMaterial } from '@babylonjs/core/Materials/shaderMaterial'
 import { Texture } from '@babylonjs/core/Materials/Textures/texture'
+import { RawTexture2DArray } from '@babylonjs/core/Materials/Textures/rawTexture2DArray'
 import type { Scene } from '@babylonjs/core/scene'
-import { wallPageOf } from '../city/facade.ts'
+import { STYLES, wallPageOf } from '../city/facade.ts'
 import { GRASS_GLSL, GRASS_CODE_BASE, GRASS_CODE_STEP, getGrassDetail } from './grass-glsl.ts'
 import { PLAZA_GLSL, PLAZA_CODE_BASE, PLAZA_CODE_STEP } from './plaza-glsl.ts'
 import { LITTER_GLSL, LITTER_UNIFORMS, SITE, bindLitter, litterDefines, litterSamplers } from './litter-glsl.ts'
@@ -56,6 +57,11 @@ varying float vKind;
 varying float vDepth;
 varying vec3 vWorld;
 varying vec2 vFoot;        // height above the building's foot, its seed
+#if PAGE_ARRAY > 0
+// (2026-12-09) a page set's glass looks, by layer: the layer rides in color.a, PAGE_STRIDE a step (facadePagesMaterial)
+uniform vec4 glassMixes[PAGE_LAYERS];
+varying vec4 vGlassMix;
+#endif
 
 
 void main(void) {
@@ -69,6 +75,9 @@ void main(void) {
   vKind = color.a;
   vWorld = wp.xyz;
   vDepth = gl_Position.w;
+#if PAGE_ARRAY > 0
+  vGlassMix = glassMixes[int(clamp(floor((color.a + 0.0001) / PAGE_STRIDE), 0.0, float(PAGE_LAYERS - 1)))];
+#endif
 }
 `
 
@@ -97,7 +106,13 @@ uniform float flatGround;  // 1 for the ground variant: parks and pavements, dra
 uniform float weathering;  // 0..1, Menu → Settings → Graphics → Weathering
 uniform float stoneKind;   // what the style's wall is, for FACADE_DETAIL: 0 other, 1 dressed stone, 2 render (STONE_PAGES)
 uniform float pageCourses; // stone courses in one wall page, 0 = none painted
+#if PAGE_ARRAY > 0
+precision highp sampler2DArray;
+uniform sampler2DArray pageTex;  // (2026-12-09) every page of a set, a layer each (facadePagesMaterial)
+varying vec4 vGlassMix;
+#else
 uniform vec4 glassMix;     // per style (GLASS_LOOKS): odds a pane has sheers, drapes drawn back, a blind, and how bright an empty room reads
+#endif
 uniform float glassCoat;   // per style: odds a building with no glass tint of its own gets coated (tinted, reflective) glass
 varying vec2 vFoot;
 
@@ -437,14 +452,24 @@ void main(void) {
   // above the eye becomes a green ceiling.
   if (flatGround > 0.5 && underside(vWorld, eye)) discard;
   // vKind: 0 = the seamless wall page (uv in metres, wrapped), 1 = the element atlas (uv already a cell)
+#if PAGE_ARRAY > 0
+  // a page set: the alpha is layer * PAGE_STRIDE + kind, and every kind samples the page (massing: walls 0, roofs 3..6)
+  float pageL = floor((vKind + 0.0001) / PAGE_STRIDE);
+  float kindV = vKind - pageL * PAGE_STRIDE;
+  vec4 w = texture(pageTex, vec3(vUV, pageL));
+  vec4 a = w;
+  vec4 glassMix = vGlassMix;
+#else
+  float kindV = vKind;
   vec4 w = texture2D(wallTex, vUV);
   vec4 a = texture2D(atlasTex, vUV);
+#endif
   // the kind is the alpha's integer part; its fraction carries a glass tint (buildings.ts glassCode, GLASS_SCALE 8192)
-  float kindRaw = floor(vKind + 0.0001);
+  float kindRaw = floor(kindV + 0.0001);
   // 3..6 = a ROOF surface drawn procedurally (roofs.ts ROOF_KIND_*): zinc, slate, tile, flat. It samples the wall page like kind 0.
   float roofK = kindRaw > 2.5 ? kindRaw - 2.0 : 0.0;
   float kindInt = kindRaw > 2.5 ? 0.0 : kindRaw;
-  float gcode = floor((vKind - kindInt) * 8192.0 + 0.5) - 1.0;
+  float gcode = floor((kindV - kindInt) * 8192.0 + 0.5) - 1.0;
   vec3 glassTint = gcode < 0.0 ? vec3(1.0)
     : vec3(floor(gcode / 256.0), mod(floor(gcode / 16.0), 16.0), mod(gcode, 16.0)) / 15.0;
   vec4 albedo = mix(w, a, step(0.5, kindInt));
@@ -476,7 +501,11 @@ void main(void) {
   float hx = dFdx(vFoot.x), hy = dFdy(vFoot.x);
   float dvdh = (dFdx(vUV.y) * hx + dFdy(vUV.y) * hy) / (hx * hx + hy * hy + 1e-8);
   vec2 ruv = vUV + vec2(0.0, clamp(dvdh * F_RELIEF_M, -0.01, 0.01));
+#if PAGE_ARRAY > 0
+  vec4 above = texture(pageTex, vec3(ruv, pageL));
+#else
   vec4 above = mix(texture2D(wallTex, ruv), texture2D(atlasTex, ruv), step(0.5, kindInt));
+#endif
 #endif
 #if FACADE_DETAIL > 0
   // The window this pixel is in, for its dressing: where in the pane (wf, 0..1), and one random per window. An
@@ -511,7 +540,11 @@ void main(void) {
     vec2 roff = vec2(dot(dT, paneU) / (dot(paneU, paneU) + 1e-6), dot(dT, pV) / (dot(pV, pV) + 1e-6));
     vec2 cc = (floor(gcell) + 0.5) / G_ATLAS;
     vec2 ruv2 = clamp(vUV + roff, cc - 0.5 * G_ART / G_ATLAS, cc + 0.5 * G_ART / G_ATLAS);
+#if PAGE_ARRAY > 0
+    vec4 a2 = a;   // (no atlas bound: a sampler2D on the array's unit would fail the draw)
+#else
     vec4 a2 = texture2D(atlasTex, kindInt > 0.5 && kindInt < 1.5 ? ruv2 : vUV);
+#endif
     bool g0 = a.a > 0.004 && a.a < 0.035, g2 = a2.a > 0.004 && a2.a < 0.035;
     if (kindInt > 0.5 && kindInt < 1.5 && g0) albedo = g2 ? a2 : vec4(a2.rgb * W_REVEAL_SHADE, max(a2.a, 0.5));
   }
@@ -1034,7 +1067,7 @@ export function facadeMaterial(scene: Scene, styleId: string, assetBase: string,
       `#define GRASS_AREAS ${variant === 'ground' && getGrassDetail() > 0 ? 1 : 0}`,
       // paved squares (render/plaza-glsl.ts): the ground variant, with facade detail on
       `#define PLAZA_AREAS ${variant === 'ground' && FACADE_DETAIL > 0 ? 1 : 0}`,
-      ...litterDefines(litterSite, litterWalls)],
+      ...litterDefines(litterSite, litterWalls), '#define PAGE_ARRAY 0'],
   })
   bindLitter(mat, scene, litterWalls, litterSite)
   bindCameraRelative(mat, scene)
@@ -1073,6 +1106,144 @@ export function facadeMaterial(scene: Scene, styleId: string, assetBase: string,
    * drawn in, and then the whole city goes wrong at once.
    */
   mat.depthFunction = Constants.LEQUAL
+  return mat
+}
+
+/**
+ * ONE MATERIAL FOR EVERY STYLE'S PAGE (2026-12-09, perf). The massing beyond the full ring (render/fringe.ts) drew a
+ * wall mesh and a roof mesh per style per tile — 541 draws a frame in SF, most of the city's — only because each style
+ * binds its own page. Here every page of a set is a layer of one texture array, and a vertex names its layer in the
+ * colour's alpha, layer * PAGE_STRIDE + kind (massing is walls of kind 0 and roofs of 3..6, no glass codes). The per-style uniforms that
+ * matter without a foot channel (glassMix) go by layer; stoneKind, pageCourses, glassCoat and the wall litter all
+ * need a foot (uv2) massing never has, so they are off here as they were in effect there.
+ *
+ * The pages are read back from the PNGs (`readPixels`: the same bytes; a canvas would premultiply, and glass is alpha
+ * 1..9 with colour under alpha 0; a KTX2 page is block-compressed and cannot be read back, so the array always takes
+ * the PNG, which is also what the per-style path loads while FACADE_KTX2_DEFAULT is off), so the look is the same texel for texel —
+ * the roofs' 512 pages come in box-halved, which is their mip 1 (a roof is 2.4 m a page, never near enough for mip 0).
+ * The material is not ready, so draws nothing, until the array is built. WebGL2 only: null on WebGL1.
+ */
+export type PageSet = 'far' | 'roof'
+/** a vertex's alpha in a page set: layer * PAGE_STRIDE + kind (kinds 0..6) */
+export const PAGE_STRIDE = 8
+/** texels a side for each set's layers (the far pages are 256, the wall pages 512) */
+const PAGE_PX: Record<PageSet, number> = { far: 256, roof: 256 }
+const PAGE_SUFFIX: Record<PageSet, string> = { far: '-far', roof: '' }
+/** ms to wait for the pages before building the array with what came (a page that never loads is left flat grey) */
+const PAGE_WAIT_MS = 20000
+const pageMaps = new Map<PageSet, Map<string, number>>()
+
+/** the set's pages, each its layer: every style's page, borrowed art once */
+function pageLayers(set: PageSet): Map<string, number> {
+  let m = pageMaps.get(set)
+  if (!m) {
+    m = new Map()
+    for (const st of STYLES) {
+      const page = wallPageOf(`${st.id}${PAGE_SUFFIX[set]}`)
+      if (!m.has(page)) m.set(page, m.size)
+    }
+    pageMaps.set(set, m)
+  }
+  return m
+}
+
+/** a style's layer in the set, or −1 when it has none (draw it the per-style way) */
+export function pageLayer(set: PageSet, styleId: string): number {
+  return pageLayers(set).get(wallPageOf(`${styleId}${PAGE_SUFFIX[set]}`)) ?? -1
+}
+
+/** box-resample an RGBA page (w × h) into layer `layer` of a px × px array; an exact halving is the GPU's own mip */
+function resampleInto(dst: Uint8Array, layer: number, px: number, src: ArrayBufferView, w: number, h: number): void {
+  const s = new Uint8Array(src.buffer, src.byteOffset, src.byteLength)
+  if (s.length < w * h * 4) return
+  const base = layer * px * px * 4
+  for (let y = 0; y < px; y++) {
+    const y0 = Math.floor(y * h / px), y1 = Math.max(y0 + 1, Math.floor((y + 1) * h / px))
+    for (let x = 0; x < px; x++) {
+      const x0 = Math.floor(x * w / px), x1 = Math.max(x0 + 1, Math.floor((x + 1) * w / px))
+      const n = (y1 - y0) * (x1 - x0)
+      for (let c = 0; c < 4; c++) {
+        let sum = 0
+        for (let yy = y0; yy < y1; yy++) for (let xx = x0; xx < x1; xx++) sum += s[(yy * w + xx) * 4 + c]
+        dst[base + (y * px + x) * 4 + c] = Math.round(sum / n)
+      }
+    }
+  }
+}
+
+export function facadePagesMaterial(scene: Scene, set: PageSet, assetBase: string): ShaderMaterial | null {
+  const engine = scene.getEngine() as unknown as { webGLVersion?: number }
+  if ((engine.webGLVersion ?? 1) < 2) return null
+  const name = `facade:pages-${set}`
+  const existing = scene.materials.find((m) => m.name === name)
+  if (existing) return existing as ShaderMaterial
+  if (!registered) {
+    Effect.ShadersStore['facadeVertexShader'] = VERTEX
+    Effect.ShadersStore['facadeFragmentShader'] = FRAGMENT
+    registered = true
+  }
+  const pages = [...pageLayers(set).keys()]
+  const mat = new ShaderMaterial(name, scene, 'facade', {
+    attributes: ['position', 'normal', 'uv', 'color', 'uv2'],
+    uniforms: ['world', 'worldViewProjection', 'vpRel', 'camPos', 'sunDir', 'sunColour', 'skyColour', 'groundColour',
+      'fogColour', 'fogDensity', 'eye', 'zenith', 'horizon', 'night', 'flatGround', 'weathering', 'stoneKind', 'pageCourses', 'glassMixes', 'glassCoat',
+      ...LITTER_UNIFORMS],
+    samplers: ['pageTex', ...litterSamplers(false, SITE.none)],
+    defines: [`#define FACADE_DETAIL ${FACADE_DETAIL}`, `#define GRASS_DETAIL ${getGrassDetail()}`, '#define GRASS_AREAS 0', '#define PLAZA_AREAS 0',
+      ...litterDefines(SITE.none, false), '#define PAGE_ARRAY 1', `#define PAGE_LAYERS ${pages.length}`,
+      `#define PAGE_STRIDE ${PAGE_STRIDE.toFixed(1)}`],
+  })
+  bindLitter(mat, scene, false, SITE.none)
+  bindCameraRelative(mat, scene)
+  mat.setFloat('stoneKind', 0)
+  mat.setFloat('pageCourses', 0)
+  mat.setFloat('glassCoat', 0)
+  mat.setArray4('glassMixes', pages.flatMap((p) => (GLASS_LOOKS[p.replace(/-far$/, '')] ?? GLASS_DEFAULT).slice(0, 4)))
+  applyLook(mat, DAYLIGHT)
+  mat.setFloat('flatGround', 0)
+  mat.setVector3('eye', new Vector3(0, 1e5, 0))
+  mat.backFaceCulling = true
+  mat.depthFunction = Constants.LEQUAL
+
+  // nothing drawn until the array is there
+  let loaded = false
+  const isReady = mat.isReady.bind(mat)
+  // (the base first, so the shader compiles while the pages load)
+  mat.isReady = ((...a: Parameters<typeof isReady>) => isReady(...a) && loaded) as typeof mat.isReady
+  const px = PAGE_PX[set]
+  // flat pale grey, mask 1, for a page that does not arrive
+  const data = new Uint8Array(px * px * 4 * pages.length).fill(204)
+  for (let i = 3; i < data.length; i += 4) data[i] = 255
+  const textures: Texture[] = []
+  let left = pages.length
+  let got = 0
+  const finish = (): void => {
+    if (loaded || scene.isDisposed) return
+    if (got < pages.length) console.warn(`facade pages (${set}): ${pages.length - got} of ${pages.length} pages missing, left flat grey`)
+    try {
+      const tex = anisotropic(new RawTexture2DArray(data, px, px, pages.length, Constants.TEXTUREFORMAT_RGBA, scene, true, false,
+        Texture.TRILINEAR_SAMPLINGMODE))
+      tex.wrapU = Texture.WRAP_ADDRESSMODE
+      tex.wrapV = Texture.WRAP_ADDRESSMODE
+      mat.setTexture('pageTex', tex)
+    } catch (e) {
+      console.warn(`facade pages (${set}): no texture array`, e)
+    }
+    loaded = true
+    for (const t of textures) t.dispose()
+  }
+  const done = (): void => { if (--left === 0) finish() }
+  setTimeout(finish, PAGE_WAIT_MS)
+  pages.forEach((page, layer) => {
+    // the per-style material's own arguments, so with PNG pages this is the same (cached) texture
+    const t: Texture = new Texture(`${assetBase}walls/${page}.png`, scene, false, false, Texture.TRILINEAR_SAMPLINGMODE, () => {
+      const size = t.getSize()
+      const read = t.readPixels()
+      if (!read) { done(); return }
+      read.then((pix) => { resampleInto(data, layer, px, pix, size.width, size.height); got++ }).catch(() => {}).finally(done)
+    }, () => done())
+    textures.push(t)
+  })
   return mat
 }
 
