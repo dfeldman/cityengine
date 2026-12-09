@@ -28,10 +28,10 @@ import type { Vehicle } from '../sim/traffic.ts'
 import { TWO_SIZE, TWO_WHEELS, type TwoWheel } from '../sim/two-wheelers.ts'
 
 // ---- tunables ----
-/** two-wheelers further than this from the camera are not drawn (people are small; the traffic ends ~230 m out) */
-const RANGE = 200
-/** kit bodies per pose: each is ~5 draw calls */
-const VARIANTS: Record<Pose, number> = { stand: 2, seat: 2, moto: 2 }
+/** two-wheelers further than this from the camera are not drawn (people are small; the traffic ends ~230 m out). 2026-12-08 (docs/PERF-PLAN.md phase 3): 200 → 120 */
+const RANGE = 120
+/** kit bodies per pose: each is ~5 draw calls. 2026-12-08 (phase 3): 2 → 1, the riders' own colours still vary per vehicle */
+const VARIANTS: Record<Pose, number> = { stand: 1, seat: 1, moto: 1 }
 const FRAMES = 16
 /** lean into a turn: roll = LEAN · speed · turn rate / g, at most LEAN_MAX */
 const LEAN = 0.7

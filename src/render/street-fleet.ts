@@ -9,6 +9,7 @@
  *
  * Trains, streetcars and cable cars are not carkit's: render/life.ts and rolling-stock.ts still draw those.
  */
+import { Matrix, Quaternion, Vector3 } from '@babylonjs/core/Maths/math.vector'
 import type { Scene } from '@babylonjs/core/scene'
 import { Fleet, randomSpec, slopePose, steerForCurvature, type Archetype, type Car, type CarSpec, type Livery } from 'carkit'
 import { DAYLIGHT, NIGHT } from './facade-material.ts'
@@ -82,8 +83,39 @@ const hash = (n: number): number => {
   return (h ^ (h >>> 16)) >>> 0
 }
 
+// ---- far cars (2026-12-08, docs/PERF-PLAN.md phase 3) ----
+/*
+ * Every carkit shape with a car in it is a draw call per pass (its meshes are always active), and with four seeds per
+ * archetype, the liveries, the buses and the parked cars that was ~40–80 draws. Beyond FAR_M from the camera a car is
+ * hidden in carkit (`Car.visible`, so its shape and wheels drop out once no near car shares it) and drawn instead as
+ * render/life.ts's one-mesh stand-in, a saloon or a box scaled to the car and painted its colour: two draws for every
+ * far car in the city. From a bike at 70 m the difference is a few pixels.
+ */
+/** metres from the camera beyond which a car is a stand-in; Infinity puts carkit everywhere, as before. `?carfar=N` overrides */
+const FAR_M = 70
+/** …after dark: the stand-ins have no lamps, and headlamps are what is seen of a car at night */
+const FAR_M_NIGHT = 140
+/** metres either side of FAR_M before a car changes over, so one on the line does not flicker */
+const FAR_HYST = 8
+/** a far car's full ground pose (carkit `place`: ~10 ground samples, closures) every this many frames, staggered by id; between, it slides along its last pitch */
+const FAR_POSE_EVERY = 4
+/** taller than this (m) and the stand-in is the box (life.ts's bus model), not the saloon */
+const BOX_HEIGHT = 1.95
+/** the stand-ins' own size, width, height, length (render/models.ts `car` and `bus`), to scale each to its car */
+const STAND_CAR: [number, number, number] = [1.72, 1.24, 4.2]
+const STAND_BOX: [number, number, number] = [2.56, 3.12, 11.2]
+/** beyond this from the camera no blob shadow is laid under a moving car (or a parked one: life.ts) */
+export const BLOB_M = 150
+
+/** life.ts draws a far car: `m` its stand-in's matrix, `box` the bus box (else the saloon), `paint` its colour; false when its pool is full */
+export type FarDraw = (m: Matrix, box: boolean, paint: readonly number[]) => boolean
+
+interface Parked { car: Car; far: boolean; box: boolean; m: Matrix | null }
+
 interface Track {
   car: Car; x: number; z: number; heading: number; y?: number; grade: number; seen: number
+  /** drawn as a stand-in (`FAR_M`), and the frame its ground pose was last worked out (−1: never) */
+  far: boolean; placed: number
   /** where it is DRAWN while turning round (see `update`): eased toward the sim's pose, null when they agree */
   shown?: { x: number; z: number; heading: number } | null
 }
@@ -108,8 +140,24 @@ export class StreetFleet {
   /** the kick scooters, vespas and motorcycles among the traffic (`Vehicle.ride`): drawn there, not by carkit */
   readonly two: TwoWheelers
   private readonly rides: Vehicle[] = []
+  private readonly scene: Scene
+  /** `?carfar=N`: FAR_M (and FAR_M_NIGHT) for this run */
+  private readonly farOverride: number | null
+  /** the probes' view of what the cars draw this frame (globalThis.__fleetDraws): shapes with a car in view, near and far cars */
+  readonly draws = { shapes: 0, near: 0, far: 0, parkedNear: 0, parkedFar: 0 }
+  private readonly shapesSeen = new Set<string>()
+  // scratch (no allocation per car per frame)
+  private readonly sm = new Matrix()
+  private readonly sq = new Quaternion()
+  private readonly ss = new Vector3()
+  private readonly sp = new Vector3()
+  private readonly sat = { x: 0, z: 0 }
 
   constructor(scene: Scene, kit?: CarKit) {
+    this.scene = scene
+    const q = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('carfar') : null
+    this.farOverride = q !== null && Number.isFinite(Number(q)) ? Number(q) : null
+    ;(globalThis as unknown as { __fleetDraws?: unknown }).__fleetDraws = this.draws
     this.two = new TwoWheelers(scene)
     this.kit = kit ?? { mix: MIX }
     // the buildings' group (the groups after 0 clear depth, and the streets bury anything left in 0); no shadows
@@ -166,18 +214,27 @@ export class StreetFleet {
    * one, `long` by `wide`, for something `tall`.
    */
   update(dt: number, vehicles: readonly Vehicle[], groundAt: (x: number, z: number) => number,
-         shadow: (at: { x: number; z: number }, heading: number, long: number, wide: number, tall: number) => void): void {
+         shadow: (at: { x: number; z: number }, heading: number, long: number, wide: number, tall: number) => void,
+         far?: FarDraw): void {
     this.look()
     this.frame++
-    Object.assign(this.worst, { excess: 0, n: 0 })
+    this.worst.excess = 0
+    this.worst.n = 0
     ;(globalThis as unknown as { __fleetWorst?: unknown }).__fleetWorst = this.worst
     const headlights = NIGHT > 0.3
+    // far cars as stand-ins only when there is someone to draw them and a camera to measure from
+    const cam = far ? this.scene.activeCamera?.globalPosition : undefined
+    const farM = cam ? (this.farOverride ?? (headlights ? FAR_M_NIGHT : FAR_M)) : Infinity
+    const D = this.draws
+    D.near = 0; D.far = 0; D.parkedNear = 0; D.parkedFar = 0
+    this.shapesSeen.clear()
     this.rides.length = 0
     for (const v of vehicles) {
       if (v.ride) { this.rides.push(v); continue }
       let t = this.tracks.get(v.id)
       if (!t) {
-        t = { car: this.spawn(v), x: v.at.x, z: v.at.z, heading: v.heading, y: v.y, grade: 0, seen: 0 }
+        const d0 = cam ? Math.hypot(v.at.x - cam.x, v.at.z - cam.z) : 0
+        t = { car: this.spawn(v), x: v.at.x, z: v.at.z, heading: v.heading, y: v.y, grade: 0, seen: 0, far: d0 > farM, placed: -1 }
         this.tracks.set(v.id, t)
       }
       t.seen = this.frame
@@ -187,9 +244,9 @@ export class StreetFleet {
         let dh = v.heading - (t.shown?.heading ?? t.heading)
         while (dh > Math.PI) dh -= Math.PI * 2
         while (dh < -Math.PI) dh += Math.PI * 2
-        const from = t.shown ?? { x: t.x, z: t.z, heading: t.heading }
-        const jump = Math.hypot(v.at.x - from.x, v.at.z - from.z)
-        if (!t.shown && v.speed < 1.5 && (Math.abs(dh) > 0.6 || jump > 1.5)) t.shown = { ...from }
+        const fx = t.shown ? t.shown.x : t.x, fz = t.shown ? t.shown.z : t.z
+        const jump = Math.hypot(v.at.x - fx, v.at.z - fz)
+        if (!t.shown && v.speed < 1.5 && (Math.abs(dh) > 0.6 || jump > 1.5)) t.shown = { x: t.x, z: t.z, heading: t.heading }
         if (t.shown) {
           const step = Math.max(-TURN_RATE * dt, Math.min(TURN_RATE * dt, dh))
           t.shown.heading += step
@@ -199,19 +256,33 @@ export class StreetFleet {
           if (Math.abs(dh - step) < 0.02 && jump * (1 - k) < 0.05) t.shown = null
         }
       }
-      const pose = t.shown ?? { x: v.at.x, z: v.at.z, heading: v.heading }
+      const pose = t.shown ?? v.at
+      const poseHeading = t.shown ? t.shown.heading : v.heading
       // the footprint drawn, for the traffic sim's boxes (collisions, being held behind it): sim/traffic.ts `size`
       v.size ??= { len: car.spec.length, wid: car.spec.width }
       const ds = Math.hypot(v.at.x - t.x, v.at.z - t.z)
+      // near or far (`FAR_M`), with hysteresis
+      const dc = cam ? Math.hypot(pose.x - cam.x, pose.z - cam.z) : 0
+      t.far = t.far ? dc > farM - FAR_HYST : dc > farM + FAR_HYST
+      car.visible = !t.far
+      // a far car's ground pose only now and then: between, it slides along its last pitch
+      if (t.far && t.placed >= 0 && (this.frame + v.id) % FAR_POSE_EVERY !== 0) {
+        if (v.y !== undefined) car.y = v.y
+        else car.y -= Math.tan(car.pitch) * ((pose.x - car.x) * Math.sin(car.yaw) + (pose.z - car.z) * Math.cos(car.yaw))
+        car.x = pose.x; car.z = pose.z; car.yaw = poseHeading
+      } else {
+      // (the smoother eases over the frames since this car's last pose: one near, FAR_POSE_EVERY far)
+      const dtp = t.placed >= 0 ? dt * Math.min(30, this.frame - t.placed) : dt
+      t.placed = this.frame
       if (v.y !== undefined) {
         /*
          * On a raised edge (a bridge deck, a ramp) the ground under the car is not what it drives on: `place`
          * would sample the terrain metres below the deck. The deck's own grade instead, from the heights the
          * sim gives it frame to frame, smoothed.
          */
-        if (t.y !== undefined && ds > 0.05) t.grade += (Math.max(-0.2, Math.min(0.2, (v.y - t.y) / ds)) - t.grade) * Math.min(1, dt * 4)
-        car.setPose(slopePose(pose.x, v.y, pose.z, pose.heading, t.grade))
-        car.drops = car.layout.wheels.map(() => 0)
+        if (t.y !== undefined && ds > 0.05) t.grade += (Math.max(-0.2, Math.min(0.2, (v.y - t.y) / ds)) - t.grade) * Math.min(1, dtp * 4)
+        car.setPose(slopePose(pose.x, v.y, pose.z, poseHeading, t.grade))
+        car.drops.fill(0)
       } else {
         // (on the ground, but never off the street's own level: city/terrain.ts `nearLevel`)
         /*
@@ -221,7 +292,7 @@ export class StreetFleet {
          * into the hill. Each wheel reads the ground on the car's own centreline, abreast of it, and keeps at most
          * `ROLL` of the real difference across.
          */
-        const fx = Math.sin(pose.heading), fz = Math.cos(pose.heading)
+        const fx = Math.sin(poseHeading), fz = Math.cos(poseHeading)
         const cx = pose.x, cz = pose.z
         /*
          * …and on the STREET'S OWN PROFILE (owner, 2026-10-02: on Crossover Drive's ramp "the cars all go partially
@@ -262,22 +333,26 @@ export class StreetFleet {
           if (Math.abs(here - mid) > 1.5) return mid
           return mid + Math.max(-ROLL, Math.min(ROLL, here - mid))
         }
-        car.place(pose.x, pose.z, pose.heading, ground, dt)
-        if (v.slope !== undefined) {
+        car.place(pose.x, pose.z, poseHeading, ground, dtp)
+        if (v.slope !== undefined && !t.far) {
           const excess = Math.abs(Math.abs(car.pitch) - Math.abs(Math.atan(v.slope)))   // (magnitudes: `slope` runs along the edge, not always the heading)
           this.worst.n++
-          if (excess > this.worst.excess) Object.assign(this.worst, { excess, x: pose.x, z: pose.z, slope: v.slope, pitch: -car.pitch })
+          if (excess > this.worst.excess) {
+            const w = this.worst
+            w.excess = excess; w.x = pose.x; w.z = pose.z; w.slope = v.slope; w.pitch = -car.pitch
+          }
         }
         t.grade = 0
       }
+      }
       // the front wheels follow the path's curvature (only seen, so the frame-to-frame estimate will do)
-      if (ds > 0.05) {
+      if (!t.far && ds > 0.05) {
         let dh = v.heading - t.heading
         while (dh > Math.PI) dh -= Math.PI * 2
         while (dh < -Math.PI) dh += Math.PI * 2
         car.steer += (steerForCurvature(car.layout, dh / ds) - car.steer) * Math.min(1, dt * 6)
       }
-      car.drive(v.speed * dt)
+      if (!t.far) car.drive(v.speed * dt)
       car.lights.brake = v.waiting
       car.lights.headlights = headlights
       // indicating through the junction, and while held at its line for the turn it will take
@@ -287,8 +362,23 @@ export class StreetFleet {
       t.z = v.at.z
       t.heading = v.heading
       t.y = v.y
-      shadow({ x: pose.x, z: pose.z }, pose.heading, car.spec.length, car.spec.width, car.spec.height)
+      // (a full stand-in pool: carkit draws it after all, rather than nobody)
+      if (t.far && far!(this.standIn(car, this.sm), car.spec.height > BOX_HEIGHT, car.paint)) D.far++
+      else { car.visible = true; this.shapesSeen.add(car.shape); D.near++ }
+      if (dc < BLOB_M) {
+        this.sat.x = pose.x; this.sat.z = pose.z
+        shadow(this.sat, poseHeading, car.spec.length, car.spec.width, car.spec.height)
+      }
     }
+    // the parked cars, near or far (placed once: a far one's stand-in matrix is kept)
+    for (const p of this.parked.values()) {
+      const dc = cam ? Math.hypot(p.car.x - cam.x, p.car.z - cam.z) : 0
+      p.far = p.far ? dc > farM - FAR_HYST : dc > farM + FAR_HYST
+      p.car.visible = !p.far
+      if (p.far && far!(p.m ??= this.standIn(p.car, new Matrix()), p.box, p.car.paint)) D.parkedFar++
+      else { p.car.visible = true; this.shapesSeen.add(p.car.shape); D.parkedNear++ }
+    }
+    D.shapes = this.shapesSeen.size
     // gone from the traffic (despawned, or hidden in a tunnel): gone from the street
     for (const [id, t] of this.tracks) {
       if (t.seen === this.frame) continue
@@ -299,12 +389,23 @@ export class StreetFleet {
     this.two.update(dt, this.rides, groundAt, shadow)
   }
 
+  /** a far car's stand-in: the saloon or the box (`BOX_HEIGHT`) scaled to the car, on its pose, centred on its body */
+  private standIn(car: Car, out: Matrix): Matrix {
+    const [w, h, l] = car.spec.height > BOX_HEIGHT ? STAND_BOX : STAND_CAR
+    this.ss.set(car.spec.width / w, car.spec.height / h, car.spec.length / l)
+    Quaternion.RotationYawPitchRollToRef(car.yaw, car.pitch, car.roll, this.sq)
+    // (carkit's origin is between the axles, not the body's middle)
+    const mid = (car.layout.max[2] + car.layout.min[2]) / 2
+    this.sp.set(car.x + Math.sin(car.yaw) * mid, car.y, car.z + Math.cos(car.yaw) * mid)
+    return Matrix.ComposeToRef(this.ss, this.sq, this.sp, out)
+  }
+
   /**
    * PARKED CARS in the car parks near the rider (city/parking.ts; owner, 2026-10-17: "the cars do not need to ever
    * move"): added from the same shapes as the traffic when a stall comes within range, placed once on the ground,
    * never driven, removed when it goes out of range. Keyed by where they stand.
    */
-  private readonly parked = new Map<string, Car>()
+  private readonly parked = new Map<string, Parked>()
   park(stalls: readonly { x: number; z: number; heading: number; id: number; ux?: number; uz?: number; y?: number; grade?: number }[],
        groundAt: (x: number, z: number) => number): void {
     const want = new Set<string>()
@@ -325,9 +426,9 @@ export class StreetFleet {
       // (a kerb bay's car on its street's profile, not the raw ground: city/parking.ts Stall.y)
       const sy = s.y, sg = s.grade ?? 0, ux = s.ux ?? 0, uz = s.uz ?? 0
       car.place(s.x, s.z, s.heading, sy !== undefined ? (x, z) => sy + sg * ((x - s.x) * ux + (z - s.z) * uz) : groundAt)
-      this.parked.set(k, car)
+      this.parked.set(k, { car, far: false, box: car.spec.height > BOX_HEIGHT, m: null })
     }
-    for (const [k, car] of this.parked) {
+    for (const [k, { car }] of this.parked) {
       if (want.has(k)) continue
       this.fleet.remove(car)
       this.parked.delete(k)
