@@ -63,6 +63,8 @@ STEADY fps, 5-minute headful rides, M4 Air, Auto. Paris at the Louvre start, SF 
 Tried and rejected:
 - Rider skin without subsurface scattering and without the pre-pass (SF, both orders): −2 to −5 fps although JS fell ~7 ms. Kept on.
 
+Checks: production build (vite build, preview) Paris STEADY 29.7 fps, same as the dev server. Fringe merge seen at night (Paris, elevated) and on the phone tier at street level: no compile errors, differences only window flicker and moving people. Phase 3b's gain is within noise (far poses every 4th frame were checked only in a still): the first rollback candidate if traffic looks juddery.
+
 Measured for the owner's call:
 - Mid ring 7 instead of 5 (`?rings=1,7`, the farther water and buildings): Paris 29.5 → 26.9 fps, SF 26.9 → 25.3 fps (both orders); draws +85 / +125.
 
