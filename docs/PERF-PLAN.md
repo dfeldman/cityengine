@@ -43,6 +43,27 @@ The table shows four things:
 - Forcing the skin's subsurface scattering off gained nothing at Auto. The pre-pass renderer stayed enabled anyway, cause not confirmed: the AO here uses a GeometryBufferRenderer, not the pre-pass (src/render/post.ts header). So the pre-pass's own cost is still unmeasured.
 - The rider is 43 meshes: 11 skinned PBR parts (body with 22 morphs, face, hair, clothes) and about 30 bike parts with StandardMaterial. Each is drawn in several passes.
 
+## Progress (2026-12-09)
+
+STEADY fps, 5-minute headful rides, M4 Air, Auto. Paris at the Louvre start, SF at 37.7946,-122.3999.
+
+| Step | Commit | Result |
+|---|---|---|
+| Phase 1: default tier | b05a8e98 | Paris 13.8 → ~24 fps, frames >100 ms 64 → 27 a minute; SF 18.7 |
+| Phase 2: performers' ground check | a4f4a5f0 | freezes gone |
+| Phase 3a: one merged mesh per crowd variant | ac2d78be | −70 draws, fps within noise |
+| Phase 5: rider bike merged, face hidden | d388fcd9 | rider meshes 43 → 18 |
+| Phase 3b: far traffic stand-ins | fa6047df | neutral to +0.6 fps (both orders), −30 draws |
+| Phase 4: landmarks and tile passes in steps | 69afa6e4 | worst frame 455 → 281 ms, p99 124 → 108 ms; landmark load time kept (~25 s) |
+| Phase 5b: static meshes out of view skip Babylon's walk | 8a6a7c9f | Paris 27.3 → 28.9 fps, frames >100 ms 6.4 → ~2 a minute |
+| Fringe massing: one wall + one roof mesh per tile | (next) | SF 25.3 → 26.9 fps (both orders), draws 1,230 → 810, JS −9 ms |
+| SF with everything | — | 18.7 → ~25 fps; GPU-bound (~44 ms); half resolution → GPU 27 ms |
+
+Tried and rejected:
+- Rider skin without subsurface scattering and without the pre-pass (SF, both orders): −2 to −5 fps although JS fell ~7 ms. Kept on.
+
+Next: buildQuays (170 ms, the worst frame left); SF's GPU (pixel-bound: half resolution takes ~18 ms off).
+
 ## Measuring: read this before any phase
 
 - **Harness.**
@@ -64,6 +85,9 @@ The table shows four things:
   - The owner runs `caffeinate -disu`; a CPU low-power state spoiled one sweep.
   - Keep the test window frontmost: each log ends with `foreground: N/N`, and N/N must match.
   - Steady state takes 2–3 minutes, so judge by the STEADY columns.
+- **Ride order matters (2026-12-09).** In a sweep, whichever configuration rides SECOND ran ~4 fps faster, either way round. Always ride A,B then B,A and average; a single A-then-B comparison is not evidence.
+- **Runtime phases that recompile materials lie.** Toggling the pre-pass or a material define recompiles every shader, and a 1.5 s warm-up does not cover it; compare such changes with a load-time flag over 5-minute rides.
+- **Agents' typechecks load the machine.** Measure only while no subagent is compiling (check `uptime`).
 - **Noise.** fps repeats within about ±0.7 across runs. Stutter counts do not: 62–98 a minute on identical baselines. Claim a stutter win only if it is large, or if it holds across repeated runs.
 - **Don't edit `src/` during a run.** The Vite dev server reloads the page. Other sessions also edit this checkout.
 - **Dev server.** All numbers are from the Vite dev server (:5200), not a production build. Check one key result against `vite preview` before closing a phase.
