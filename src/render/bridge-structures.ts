@@ -267,7 +267,35 @@ function railArch(out: MeshBuilder, ring: P[], rails: PackedRail[], wetAt: (x: n
   }
 }
 
-interface Water { ring: P[]; holes: P[][]; x0: number; x1: number; z0: number; z1: number; level: number }
+interface Water { ring: P[]; holes: P[][]; x0: number; x1: number; z0: number; z1: number; level: number; wet: (x: number, z: number) => boolean }
+
+/** the z height of one band of `ringBands`' edge index (m) */
+const WET_BAND = 8
+/**
+ * `inside` for one ring, from its edges binned by z band (as render/quays.ts `ringTest`): the Seine's outline has thousands of points
+ * and `wetAt`, asked along every bridge, was ~32 ms of one frame (2026-12-09). Exactly `inside`'s answer: an edge can only flip the
+ * count when z lies in its z range, and every edge is in each band its range touches.
+ */
+function ringBands(ring: P[]): (x: number, z: number) => boolean {
+  let z0 = Infinity, z1 = -Infinity
+  for (const q of ring) { z0 = Math.min(z0, q.z); z1 = Math.max(z1, q.z) }
+  const nb = Math.max(1, Math.ceil((z1 - z0) / WET_BAND) + 1), bands: number[][] = Array.from({ length: nb }, () => [])
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const lo = Math.floor((Math.min(ring[i].z, ring[j].z) - z0) / WET_BAND), hi = Math.floor((Math.max(ring[i].z, ring[j].z) - z0) / WET_BAND)
+    for (let b = lo; b <= hi; b++) bands[b].push(i, j)
+  }
+  return (x, z) => {
+    const b = Math.floor((z - z0) / WET_BAND)
+    if (!(b >= 0 && b < nb)) return false
+    const E = bands[b]
+    let o = false
+    for (let k = 0; k < E.length; k += 2) {
+      const ri = ring[E[k]], rj = ring[E[k + 1]]
+      if ((ri.z > z) !== (rj.z > z) && x < ((rj.x - ri.x) * (z - ri.z)) / (rj.z - ri.z) + ri.x) o = !o
+    }
+    return o
+  }
+}
 
 function inside(r: P[], x: number, z: number): boolean {
   let o = false
@@ -286,21 +314,29 @@ export function bridgeStructuresLayer(scene: Scene, pkg: Pick<CityPackage, 'area
     const ring = unpackPoints(a.ring)
     let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity
     for (const q of ring) { x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); z0 = Math.min(z0, q.z); z1 = Math.max(z1, q.z) }
-    return { ring, holes: (a.holes ?? []).map(unpackPoints), x0, x1, z0, z1, level: levels[k] }
+    const holes = (a.holes ?? []).map(unpackPoints), inRing = ringBands(ring), inHole = holes.map(ringBands)
+    return { ring, holes, x0, x1, z0, z1, level: levels[k], wet: (x: number, z: number) => inRing(x, z) && !inHole.some((h) => h(x, z)) }
   })
   const wetAt = (x: number, z: number): number | null => {
     let lv: number | null = null
     for (const w of water) {
       if (x < w.x0 || x > w.x1 || z < w.z0 || z > w.z1) continue
-      if (inside(w.ring, x, z) && !w.holes.some((h) => inside(h, x, z))) lv = lv === null ? w.level : Math.min(lv, w.level)
+      if (w.wet(x, z)) lv = lv === null ? w.level : Math.min(lv, w.level)
     }
     return lv
   }
   return {
     name: 'bridge-structures',
     build(near, rect) {
+      const g = this.buildSteps!(near, rect)
+      for (;;) { const r = g.next(); if (r.done) return r.value }
+    },
+    // (in steps, a pause after each structure drawn: TileLayer.buildSteps, 2026-12-09)
+    *buildSteps(near, rect) {
       const out = new MeshBuilder()
+      let drawn = 0
       for (const b of near.tile.bridges ?? []) {
+        if (out.triangles > drawn) { drawn = out.triangles; yield }
         // a bridge a landmark hand-models is drawn once, by the landmark (City.coverRaised, BUGS.md #136)
         if (covered?.(b.id)) continue
         const ring = unpackPoints(b.ring)
@@ -328,6 +364,7 @@ export function bridgeStructuresLayer(scene: Scene, pkg: Pick<CityPackage, 'area
         buildStructure(out, b, ring, near.around.edges, terrain, wetAt, styles, overWater)
       }
       if (out.triangles === 0) return []
+      yield
       const m = new Mesh(`bridges:${near.key}`, scene)
       out.toVertexData().applyToMesh(m)
       const mat = cartoonMaterial(scene, 'cartoonBridge', false)

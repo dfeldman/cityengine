@@ -44,7 +44,7 @@ import { Clocks } from './clocks.ts'
 import { GRASS_TYPE, grassCode, getGrassDetail } from './grass-glsl.ts'
 import { PLAZA_TYPE, plazaCode } from './plaza-glsl.ts'
 import { GardenTiles, GARDEN_TINT, insideRing as inGardenRing } from './garden.ts'
-import { MeshBuilder, buildBuilding, capPolygon, fronts, type StreetFacing, capPolygonWithHoles, type Arch, type AtlasManifest, type Ring } from './buildings.ts'
+import { MeshBuilder, buildBuilding, capPolygon, fronts, type StreetFacing, capPolygonWithHolesSteps, type Arch, type AtlasManifest, type Ring } from './buildings.ts'
 import { archSize, passageArches } from './passages.ts'
 import { capUnderDecks } from './deck-cap.ts'
 import { LID_SLAB_T, LID_TOP_SINK, LID_TOP_GROUND, inOutline } from './bridge-structures.ts'
@@ -97,6 +97,9 @@ import { layoutLot, type Stall } from '../city/parking.ts'
 export interface TileLayer {
   name: string
   build(near: Near, rect: { x0: number; z0: number; x1: number; z1: number }): Mesh[]
+  /** `build` in steps, each `yield` a pause: the city carries it on across frames within the layers' slice (2026-12-09). The same
+   *  meshes as `build`, made only after the last pause (a half-built one is dropped with `return`, nothing to dispose) */
+  buildSteps?(near: Near, rect: { x0: number; z0: number; x1: number; z1: number }): Generator<void, Mesh[], void>
   /** how far from the rider's tile it is built, in tiles (Chebyshev); every built tile when absent */
   range?: number
   /** a tile's meshes were dropped: give back anything held for it (atlas cells) */
@@ -3573,6 +3576,11 @@ export class City {
     }
     // the layers, each out to its own range
     const built = [...this.tiles.keys()].sort((a, b) => dist(a) - dist(b))
+    // (a layer built in steps whose tile was dropped or rebuilt, or that is out of its range or turned off, is dropped half done)
+    for (const [id, lj] of this.layerJobs) {
+      const range = lj.layer.range ?? VIEW
+      if (this.tiles.get(lj.k) !== lj.tile || dist(lj.k) > range + 1 || this.off.has(lj.layer.name)) { lj.gen.return([]); this.layerJobs.delete(id) }
+    }
     for (const layer of this.layers) {
       if (this.off.has(layer.name)) continue
       const range = layer.range ?? VIEW
@@ -3582,7 +3590,11 @@ export class City {
         const have = t.layers.get(layer.name)
         if (!have && d <= range) {
           if (layerSpent()) { waiting++; continue }
-          t.layers.set(layer.name, this.buildLayer(k, layer))
+          if (!layer.buildSteps) t.layers.set(layer.name, this.buildLayer(k, layer))
+          else {
+            const ms = this.stepLayer(k, t, layer, layerSpent)
+            if (ms) t.layers.set(layer.name, ms); else waiting++
+          }
         } else if (have && d > range + 1) {
           for (const m of have) m.dispose()
           t.layers.delete(layer.name)
@@ -3628,12 +3640,43 @@ export class City {
     if (!near) return []
     this.nearCache.set(k, near)
     const [tx, tz] = k.split(',').map(Number)
-    const meshes = layer.build(near, { x0: tx * TILE, z0: tz * TILE, x1: (tx + 1) * TILE, z1: (tz + 1) * TILE })
+    return this.layerMeshes(layer.build(near, { x0: tx * TILE, z0: tz * TILE, x1: (tx + 1) * TILE, z1: (tz + 1) * TILE }))
+  }
+
+  private layerMeshes(meshes: Mesh[]): Mesh[] {
     for (const m of meshes) {
       m.isPickable = this.pickable
       if (!this.pickable) m.geometry?.clearCachedData()
     }
     return meshes
+  }
+
+  /** layers being built in steps (`TileLayer.buildSteps`), by tile and layer, with the tile record they are for (2026-12-09) */
+  private readonly layerJobs = new Map<string, { k: string; tile: unknown; layer: TileLayer; gen: Generator<void, Mesh[], void> }>()
+
+  /** carry a layer's step build for a tile on until it is done (its meshes) or `spent` (null) */
+  private stepLayer(k: string, tile: unknown, layer: TileLayer, spent: () => boolean): Mesh[] | null {
+    const id = `${k}|${layer.name}`
+    let lj = this.layerJobs.get(id)
+    if (!lj) {
+      if (!this.source) return []
+      const near = this.nearCache.get(k) ?? nearOf(this.source, k)
+      if (!near) return []
+      this.nearCache.set(k, near)
+      const [tx, tz] = k.split(',').map(Number)
+      lj = { k, tile, layer, gen: layer.buildSteps!(near, { x0: tx * TILE, z0: tz * TILE, x1: (tx + 1) * TILE, z1: (tz + 1) * TILE }) }
+      this.layerJobs.set(id, lj)
+    }
+    for (;;) {
+      const s0 = performance.now()
+      const r = lj.gen.next()
+      // (the longest stretch between two pauses, as the tile jobs' `buildStats.slow`)
+      const ds = performance.now() - s0
+      if (ds > this.buildStats.step) { this.buildStats.step = ds; this.buildStats.stepAt = `layer ${layer.name}` }
+      if (ds > 30) { const at = `layer ${layer.name}`; this.buildStats.slow[at] = (this.buildStats.slow[at] ?? 0) + 1 }
+      if (r.done) { this.layerJobs.delete(id); return this.layerMeshes(r.value) }
+      if (spent()) return null
+    }
   }
 
   /**
@@ -3878,7 +3921,7 @@ export class City {
          * river cut into many tiles is the same height in all of them.
          */
         const i0 = water.indices.length
-        capPolygonWithHoles(water, [unpackPoints(a.ring), ...(a.holes ?? []).map(unpackPoints)],
+        yield* capPolygonWithHolesSteps(water, [unpackPoints(a.ring), ...(a.holes ?? []).map(unpackPoints)],
           0.03 + (a.level ?? 0) + (a.river ? RIVER_LIFT : 0), [0, 0, 0], 0, 2.4, isShoreTile ? WATER_SHORE_MAX_EDGE : undefined)
         if (isShoreTile) yield* dropDryWaterSteps(water, i0, 0.03 + (a.level ?? 0) + (a.river ? RIVER_LIFT : 0), (x, z) => this.terrain.heightAt(x, z), this.waterWalls ? (x, z) => this.waterWalls!.signed(x, z, Math.max(WATER_WALL_STEP, this.terrain.stepAt(x, z))) : undefined)
       }
@@ -3931,7 +3974,7 @@ export class City {
         const tint = walkInGarden ? GARDEN_TINT.gravel : a.kind === 'paved' && !a.surface && !a.brick && this.pkg.region === 'paris' ? PARIS_SQUARE : a.surface ? SURFACE_ON_PAGE[a.surface] : a.kind === 'sand' ? SAND_ON_PAGE : a.brick && this.region.brickStreets ? this.region.brickStreets.colour : a.beds ? (a.moss ? MOSS : BEDS) : wet ? WET_ROCK : AREA_TINT[a.kind]
         // (a paved square's paving, drawn by the ground shader: render/plaza-glsl.ts)
         const pz = a.kind === 'paved' && !a.surface && !a.brick && !walkInGarden ? plazaType(this.pkg.region === 'paris', unpackPoints(a.ring)) : 0
-        capPolygonWithHoles(into, [unpackPoints(a.ring), ...(a.holes ?? []).map(unpackPoints)],
+        yield* capPolygonWithHolesSteps(into, [unpackPoints(a.ring), ...(a.holes ?? []).map(unpackPoints)],
           // (a Paris square's plain paving: the concrete page at 2.4 m read as tan planks across the Concorde and the parvis of Notre-Dame)
           0.02, tint, grassKind(a, tint) || (pz ? plazaCode(pz) : 0), a.kind === 'sand' || a.surface ? 1 : a.kind === 'paved' && this.pkg.region === 'paris' ? 24 : 2.4, a.kind === 'sand' ? Math.min(AREA_MAX_EDGE, SAND_MAX_EDGE) : AREA_MAX_EDGE)
         if (pz) layPlazaUvs(into, base, unpackPoints(a.ring))
@@ -3970,7 +4013,7 @@ export class City {
       const bx0 = ktx * TILE, bz0 = ktz * TILE
       for (const f of this.gardenTiles()?.flatsIn(ktx, ktz) ?? []) {
         const piece = clipToBox(f.ring, bx0, bz0, bx0 + TILE, bz0 + TILE)
-        if (piece.length >= 3) capPolygonWithHoles(areas, [piece], f.kind === 'gravel' ? 0.03 : f.kind === 'lawn' ? 0.045 : 0.06, GARDEN_TINT[f.kind], f.kind === 'lawn' && getGrassDetail() > 0 ? grassCode(GRASS_TYPE.manicured) : 0, 30, AREA_MAX_EDGE)
+        if (piece.length >= 3) yield* capPolygonWithHolesSteps(areas, [piece], f.kind === 'gravel' ? 0.03 : f.kind === 'lawn' ? 0.045 : 0.06, GARDEN_TINT[f.kind], f.kind === 'lawn' && getGrassDetail() > 0 ? grassCode(GRASS_TYPE.manicured) : 0, 30, AREA_MAX_EDGE)
       }
     }
     // the paving landmarks asked for (`paveGround`), clipped to this tile, over every area
@@ -3982,7 +4025,7 @@ export class City {
       const piece = clipToBox(g.ring, bx0, bz0, bx0 + TILE, bz0 + TILE)
       if (piece.length < 3) continue
       const pb = areas.positions.length / 3, pz = plazaType(this.pkg.region === 'paris', g.ring)
-      capPolygonWithHoles(areas, [piece], 0.035, AREA_TINT.paved, pz ? plazaCode(pz) : 0, 2.4, AREA_MAX_EDGE)
+      yield* capPolygonWithHolesSteps(areas, [piece], 0.035, AREA_TINT.paved, pz ? plazaCode(pz) : 0, 2.4, AREA_MAX_EDGE)
       if (pz) layPlazaUvs(areas, pb, g.ring)
     }
     /*

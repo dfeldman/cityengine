@@ -708,39 +708,65 @@ export function capPolygonWithHoles(out: MeshBuilder, rings: { x: number; z: num
  */
 function subdivideLastTriangles(out: MeshBuilder, indexStart: number, y: number, tint: [number, number, number],
                                 kind: number, uvScale: number, maxEdge: number): void {
+  const g = subdivideLastTrianglesSteps(out, indexStart, y, tint, kind, uvScale, maxEdge)
+  while (!g.next().done) { /* to the end */ }
+}
+
+/** triangles `subdivideLastTrianglesSteps` lays down between pauses: a Seine tile's water and fine areas split in one step were
+ *  25–50 ms of a frame (2026-12-09) */
+const SUBDIVIDE_CAP_SLICE = 512
+
+/** `subdivideLastTriangles` in steps (a tile is built across frames): the same triangles in the same order, a stack in place of the
+ *  recursion (the second half pushed first, so the first is split and laid first, as the recursion did) */
+export function* subdivideLastTrianglesSteps(out: MeshBuilder, indexStart: number, y: number, tint: [number, number, number],
+                                             kind: number, uvScale: number, maxEdge: number): Generator<void, void, void> {
+  type Q = { x: number; z: number }
   const oldIndices = out.indices.splice(indexStart, out.indices.length - indexStart)
-  const get = (i: number): { x: number; z: number } => ({ x: out.positions[i * 3], z: out.positions[i * 3 + 2] })
-  const bisect = (a: { x: number; z: number }, b: { x: number; z: number }, c: { x: number; z: number },
-                  depth: number): { x: number; z: number }[][] => {
-    const dAB = Math.hypot(a.x - b.x, a.z - b.z)
-    const dBC = Math.hypot(b.x - c.x, b.z - c.z)
-    const dCA = Math.hypot(c.x - a.x, c.z - a.z)
-    const m = Math.max(dAB, dBC, dCA)
-    if (m <= maxEdge || depth > 12) return [[a, b, c]]
-    if (m === dAB) {
-      const mid = { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 }
-      return [...bisect(a, mid, c, depth + 1), ...bisect(mid, b, c, depth + 1)]
-    }
-    if (m === dBC) {
-      const mid = { x: (b.x + c.x) / 2, z: (b.z + c.z) / 2 }
-      return [...bisect(b, mid, a, depth + 1), ...bisect(mid, c, a, depth + 1)]
-    }
-    const mid = { x: (c.x + a.x) / 2, z: (c.z + a.z) / 2 }
-    return [...bisect(c, mid, b, depth + 1), ...bisect(mid, a, b, depth + 1)]
-  }
+  const get = (i: number): Q => ({ x: out.positions[i * 3], z: out.positions[i * 3 + 2] })
+  const stack: [Q, Q, Q, number][] = []
+  let n = 0
   for (let i = 0; i < oldIndices.length; i += 3) {
-    const a = get(oldIndices[i]), b = get(oldIndices[i + 1]), c = get(oldIndices[i + 2])
-    for (const [p0, p1, p2] of bisect(a, b, c, 0)) {
-      const nbase = out.positions.length / 3
-      for (const p of [p0, p1, p2]) {
-        out.positions.push(p.x, y, p.z)
-        out.normals.push(0, 1, 0)
-        out.uvs.push(p.x / uvScale, p.z / uvScale)
-        out.colors.push(tint[0], tint[1], tint[2], kind)
+    stack.push([get(oldIndices[i]), get(oldIndices[i + 1]), get(oldIndices[i + 2]), 0])
+    while (stack.length) {
+      const [a, b, c, depth] = stack.pop()!
+      const dAB = Math.hypot(a.x - b.x, a.z - b.z)
+      const dBC = Math.hypot(b.x - c.x, b.z - c.z)
+      const dCA = Math.hypot(c.x - a.x, c.z - a.z)
+      const m = Math.max(dAB, dBC, dCA)
+      if (m <= maxEdge || depth > 12) {
+        const nbase = out.positions.length / 3
+        for (const p of [a, b, c]) {
+          out.positions.push(p.x, y, p.z)
+          out.normals.push(0, 1, 0)
+          out.uvs.push(p.x / uvScale, p.z / uvScale)
+          out.colors.push(tint[0], tint[1], tint[2], kind)
+        }
+        out.indices.push(nbase, nbase + 1, nbase + 2)
+        if (++n % SUBDIVIDE_CAP_SLICE === 0) yield
+        continue
       }
-      out.indices.push(nbase, nbase + 1, nbase + 2)
+      if (m === dAB) {
+        const mid = { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 }
+        stack.push([mid, b, c, depth + 1], [a, mid, c, depth + 1])
+      } else if (m === dBC) {
+        const mid = { x: (b.x + c.x) / 2, z: (b.z + c.z) / 2 }
+        stack.push([mid, c, a, depth + 1], [b, mid, a, depth + 1])
+      } else {
+        const mid = { x: (c.x + a.x) / 2, z: (c.z + a.z) / 2 }
+        stack.push([mid, a, b, depth + 1], [c, mid, b, depth + 1])
+      }
     }
   }
+}
+
+/** `capPolygonWithHoles` with its `maxEdge` split done in steps (`subdivideLastTrianglesSteps`): the same triangles */
+export function* capPolygonWithHolesSteps(out: MeshBuilder, rings: { x: number; z: number }[][], y: number,
+                                          tint: [number, number, number], kind: number,
+                                          uvScale = WALL_PAGE_METRES, maxEdge?: number): Generator<void, void, void> {
+  if (rings.length === 0 || rings[0].length < 3) return
+  const i0 = out.indices.length
+  capPolygonWithHoles(out, rings, y, tint, kind, uvScale)
+  if (maxEdge) yield* subdivideLastTrianglesSteps(out, i0, y, tint, kind, uvScale, maxEdge)
 }
 
 /**

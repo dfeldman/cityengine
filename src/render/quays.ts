@@ -127,6 +127,12 @@ const QW_OVERLAP = 0.02
 const QW_MITRE = true, QW_MITRE_MAX = 2
 /** a piece's top slopes from end to end, meeting its neighbours' (owner, 2026-11-10: the wall down a tunnel mouth went up in steps); not across a step over QW_SLOPE_MAX m */
 const QW_SLOPE = true, QW_SLOPE_MAX = 1.5
+/*
+ * A tile's quays are built in steps (TileLayer.buildSteps): pauses between this many in-window quay steps (pass 1, the river and wall
+ * search), drawn steps, shipped walls, beach steps, and bank segments of this tile (skipped ones: QUAY_SKIP_SLICE). One Seine tile's
+ * quays were 140–170 ms of a single frame, the worst hitch left while riding (2026-12-09)
+ */
+const QUAY_PASS1_SLICE = 4, QUAY_DRAW_SLICE = 16, QUAY_WALL_SLICE = 4, QUAY_PLAGE_SLICE = 16, QUAY_RING_SLICE = 8, QUAY_SKIP_SLICE = 2000
 /** each piece's run-on past its a and b ends: QW_OVERLAP, and the mitre where another piece meets it end to end */
 function wallJoints(ws: QuayWall[]): Map<QuayWall, [number, number, number, number]> {
   const key = (x: number, z: number): string => `${Math.round(x * 5)},${Math.round(z * 5)}`
@@ -285,8 +291,12 @@ export function quaysLayer(scene: Scene, pkg: Pick<CityPackage, 'areas' | 'water
   return {
     name: 'quays',
     build(near, rect) {
+      const g = this.buildSteps!(near, rect)
+      for (;;) { const r = g.next(); if (r.done) return r.value }
+    },
+    *buildSteps(near, rect) {
       const trees: Planting[] = []
-      const m = buildQuays(scene, near.tile.edges, water, terrain, drop, rect, `quays:${near.key}`, near.around.edges, lq, trees, walls)
+      const m = yield* buildQuays(scene, near.tile.edges, water, terrain, drop, rect, `quays:${near.key}`, near.around.edges, lq, trees, walls)
       if (plant) plant(`quays:${near.key}`, trees); else pending.set(near.key, trees)
       return m ? [m] : []
     },
@@ -311,10 +321,13 @@ function prepareWater(pkg: Pick<CityPackage, 'areas' | 'water'>, terrain: Terrai
   })
 }
 
-function buildQuays(scene: Scene, edges: CityPackage['edges'], water: Water[], terrain: Terrain, drop: number,
+function* buildQuays(scene: Scene, edges: CityPackage['edges'], water: Water[], terrain: Terrain, drop: number,
   rect: { x0: number; z0: number; x1: number; z1: number }, name: string, around: CityPackage['edges'] = edges, lq: Set<string> | null = null, trees: Planting[] = [],
-  walls: WallIndex | null = null): Mesh | null {
+  walls: WallIndex | null = null): Generator<void, Mesh | null, void> {
   if (water.length === 0) return null
+  // (work since the last pause, counted in each loop's own slices: `pause(n)` is true when a step's worth is done)
+  let work = 0
+  const pause = (n: number): boolean => { work += 1 / n; if (work < 1) return false; work = 0; return true }
   /*
    * A bridge's mouth is open (the Seine audit, 2026-10-30). The parapet is laid along the quay's river side and knows nothing of what leaves it: at every bridge head on a
    * quay it ran on across the roadway, a metre of stone and on the booksellers' quays a row of green boxes across the Pont Royal's mouth and the Pont Saint-Michel's.
@@ -368,6 +381,7 @@ function buildQuays(scene: Scene, edges: CityPackage['edges'], water: Water[], t
           steps.push({ mx, mz, ux, uz, l, run, side: 0, edge: Infinity, top: -1, foot: -1, drop: 0, berge: false })
           continue
         }
+        if (pause(QUAY_PASS1_SLICE)) yield
         // which side is the river, and where its edge is: stepping out from the pavement up to 40 m each
         // way, the first point in water. The parapet stands a metre short of it — on the bank, which on the
         // Quai des Célestins is past a strip of lawn, not at the kerb
@@ -434,6 +448,7 @@ function buildQuays(scene: Scene, edges: CityPackage['edges'], water: Water[], t
       // another tile's piece: counted along the quay (the booksellers' rhythm), not drawn here
       if (!mine(mx, mz)) continue
       if (side === 0) continue
+      if (pause(QUAY_DRAW_SLICE)) yield
       let off = Math.max(d, edge - 1)
       // a lower quay between the street and the water: the slope becomes a wall under a paved cap
       const at = (o: number): number => terrain.heightAt(mx - uz * side * o, mz + ux * side * o)
@@ -509,6 +524,7 @@ function buildQuays(scene: Scene, edges: CityPackage['edges'], water: Water[], t
     return false
   })
   if (walls) for (const w of walls.inRect(rect)) {
+    if (pause(QUAY_WALL_SLICE)) yield
     const len = Math.hypot(w.bx - w.ax, w.bz - w.az)
     if (len < 0.2) continue
     const ux = (w.bx - w.ax) / len, uz = (w.bz - w.az) / len, nx = uz, nz = -ux
@@ -581,7 +597,9 @@ function buildQuays(scene: Scene, edges: CityPackage['edges'], water: Water[], t
         const l = Math.min(2, seg - s)
         const mx = a.x + ux * (s + l / 2), mz = a.z + uz * (s + l / 2)
         run += l
-        if (mx < PLAGES_X0 || mx > PLAGES_X1 || !mine(mx, mz) || inMouth(mx, mz)) continue
+        if (mx < PLAGES_X0 || mx > PLAGES_X1 || !mine(mx, mz)) continue
+        if (pause(QUAY_PLAGE_SLICE)) yield
+        if (inMouth(mx, mz)) continue
         let side = 0, edge = Infinity
         for (const sd of [-1, 1]) for (let o = e.width / 2; o <= 15; o += 0.5) {
           if (wet(mx - uz * sd * o, mz + ux * sd * o)) { if (o < edge) { edge = o; side = sd } break }
@@ -630,7 +648,8 @@ function buildQuays(scene: Scene, edges: CityPackage['edges'], water: Water[], t
         for (let k = 0; k < n; k++) {
           const p0 = { x: a.x + ((b.x - a.x) * k) / n, z: a.z + ((b.z - a.z) * k) / n }
           const p1 = { x: a.x + ((b.x - a.x) * (k + 1)) / n, z: a.z + ((b.z - a.z) * (k + 1)) / n }
-          if (!mine((p0.x + p1.x) / 2, (p0.z + p1.z) / 2)) continue
+          if (!mine((p0.x + p1.x) / 2, (p0.z + p1.z) / 2)) { if (pause(QUAY_SKIP_SLICE)) yield; continue }
+          if (pause(QUAY_RING_SLICE)) yield
           // not along a line between two bodies of water (the Seine is mapped as several polygons): water on
           // both sides is no bank, and each body drew its own wall there, z-fighting in the river (BUGS.md #36)
           {
@@ -671,6 +690,7 @@ function buildQuays(scene: Scene, edges: CityPackage['edges'], water: Water[], t
       }
     }
   }
+  yield
   const extra: Mesh[] = []
   if (seam.triangles > 0) {
     const sm = new Mesh(`${name}:seam`, scene)
