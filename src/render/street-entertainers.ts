@@ -69,9 +69,26 @@ const CLEAR_H = 0.35
 /** acts further than this from the eye are not drawn; re-picked when the eye has moved REPICK m */
 const RANGE = 140
 const REPICK = 15
-/** how long a spot's clear-ground verdict holds, and how many spots may be rayed in one frame (9 scene picks each) */
-const CLEAR_TTL_MS = 8000
-const CLEARS_PER_FRAME = 2
+/**
+ * (2026-12-08, docs/PERF-PLAN.md phase 2: a spot check was 9 scene picks over all ~8 500 meshes, ~240 ms each near the Louvre,
+ *  and the 8 s expiry re-ran them all the time.) A spot's verdict now holds until something near it changes: a mesh appears
+ *  (once it has vertices and is switched on) or goes over it, or its tile or a neighbour builds or releases. At most
+ *  CLEARS_PER_FRAME spots are checked a frame, and none is started once CLEAR_BUDGET_MS have gone this frame.
+ */
+const CLEARS_PER_FRAME = 4
+const CLEAR_BUDGET_MS = 2
+/** a tile's build or release re-checks the spots within this of its rect (m: a neighbour's width, city/tiles.ts TILE) */
+const TILE_PAD = 200
+/** a new mesh waiting for vertices and to be switched on (a tile's meshes stay hidden until its build ends) is given up after this many frames */
+const NEW_MESH_WAIT = 1800
+/** the backstop for changes no event reports (a mesh switched on later, something moving through at check time): the in-range
+ *  spot with the oldest verdict is re-checked every REVERIFY_MS */
+const REVERIFY_MS = 20000
+/** a mesh of more triangles than this is rayed through a world x/z grid of its triangles (the Louvre's 103k, pathsoft),
+ *  built once, GRID_SLICE triangles at a time within the frame's budget; a triangle over more than GRID_WIDE cells is tested on every ray */
+const GRID_MIN_TRIS = 1500
+const GRID_SLICE = 8192
+const GRID_WIDE = 64
 
 // ---- tunables: look ----
 /** frames baked per act (the busier the motion in its loop, the more) */
@@ -204,6 +221,162 @@ interface Variant {
   matrices: Float32Array; settings: Float32Array; colours: Record<Part, Float32Array>; used: number
   /** bone points at frame 0, in the body's own frame (feet on the ground, after `lift`) */
   head: Vector3; handR: Vector3; handL: Vector3; hub: Vector3; hips: Vector3
+}
+
+/** Babylon's Ray epsilon (Ray.intersectsTriangle's barycentric slack) */
+const RAY_EPS = 0.001
+/** the act's reach round its centre (m): its probe circle */
+const reachOf = (act: Act): number => act === 'unicycle' ? UNI_R + 0.6 : act === 'slackline' ? SLACK_LEN / 2 + 1 : 1.4
+/** meshes of the acts' own */
+const ours = (m: AbstractMesh): boolean => m.name.startsWith('ent.') || m.name.startsWith('entertainer.')
+/** meshes whose coming and going re-checks nothing (still rayed): the route overlays (render/pathmap.ts), redrawn round the
+ *  rider as they ride, ribbons a few cm over the ground (2026-12-08, docs/PERF-PLAN.md phase 2) */
+const QUIET = /^(pathsoft|gpsroute|pathmap)$/
+
+/**
+ * A big mesh's triangles in world space, binned on an x/z grid, for the clear-ground check's vertical rays: the same hits as
+ * Ray.intersectsTriangle against the mesh (two-sided, the same barycentric slack, a triangle edge-on to the ray a miss), without
+ * walking all of its triangles per ray. Built in slices (`step`) so no frame pays for the whole mesh.
+ */
+class TriGrid {
+  readonly geom: unknown
+  readonly ni: number
+  flag: number
+  /** the world matrix it was built for */
+  readonly world: number[]
+  ready = false
+  private readonly mesh: Mesh
+  private readonly idx: ArrayLike<number>
+  private src: ArrayLike<number>
+  private readonly tris: number[] = []
+  private pos!: Float32Array
+  private x0 = 0; private z0 = 0; private cs = 1; private nx = 1; private nz = 1
+  private start!: Int32Array
+  private fill!: Int32Array
+  private items!: Int32Array
+  private readonly wide: number[] = []
+  private phase = 0
+  private cursor = 0
+  private minX = Infinity; private minZ = Infinity; private maxX = -Infinity; private maxZ = -Infinity
+
+  constructor(mesh: Mesh, src: ArrayLike<number>, idx: ArrayLike<number>) {
+    this.mesh = mesh
+    this.geom = mesh.geometry
+    this.ni = idx.length
+    const wm = mesh.getWorldMatrix()
+    this.flag = wm.updateFlag
+    this.world = Array.from(wm.m)
+    this.src = src
+    this.idx = idx
+    for (const sm of mesh.subMeshes) for (let i = sm.indexStart; i + 2 < sm.indexStart + sm.indexCount; i += 3) this.tris.push(i)
+  }
+
+  /** a triangle's cells (i0, j0, i1, j1), padded by the triangle test's slack */
+  private cells(t: number, out: number[]): void {
+    const p = this.pos, a = this.idx[t] * 3, b = this.idx[t + 1] * 3, c = this.idx[t + 2] * 3
+    let x0 = Math.min(p[a], p[b], p[c]), x1 = Math.max(p[a], p[b], p[c])
+    let z0 = Math.min(p[a + 2], p[b + 2], p[c + 2]), z1 = Math.max(p[a + 2], p[b + 2], p[c + 2])
+    const pad = 2 * RAY_EPS * Math.max(x1 - x0, z1 - z0) + 1e-3
+    x0 -= pad; x1 += pad; z0 -= pad; z1 += pad
+    const cl = (v: number, n: number): number => Math.min(n - 1, Math.max(0, Math.floor(v)))
+    out[0] = cl((x0 - this.x0) / this.cs, this.nx); out[1] = cl((z0 - this.z0) / this.cs, this.nz)
+    out[2] = cl((x1 - this.x0) / this.cs, this.nx); out[3] = cl((z1 - this.z0) / this.cs, this.nz)
+  }
+
+  /** still the mesh it was built from: the same geometry, indices and world matrix */
+  fits(): boolean {
+    const m = this.mesh
+    if (m.geometry !== this.geom || m.getTotalIndices() !== this.ni) return false
+    const wm = m.getWorldMatrix()
+    if (wm.updateFlag === this.flag) return true
+    for (let k = 0; k < 16; k++) if (wm.m[k] !== this.world[k]) return false
+    this.flag = wm.updateFlag
+    return true
+  }
+
+  /** build on until `deadline` (at least one slice); true once ready */
+  step(deadline: number): boolean {
+    const r = [0, 0, 0, 0]
+    do {
+      if (this.phase === 0) {
+        // the vertices to world space (Vector3.TransformCoordinates)
+        const m = this.world, s = this.src, nv = Math.floor(s.length / 3)
+        this.pos ??= new Float32Array(nv * 3)
+        const end = Math.min(nv, this.cursor + GRID_SLICE)
+        for (let v = this.cursor; v < end; v++) {
+          const x = s[v * 3], y = s[v * 3 + 1], z = s[v * 3 + 2]
+          const w = x * m[3] + y * m[7] + z * m[11] + m[15] || 1
+          const wx = (x * m[0] + y * m[4] + z * m[8] + m[12]) / w, wz = (x * m[2] + y * m[6] + z * m[10] + m[14]) / w
+          this.pos[v * 3] = wx; this.pos[v * 3 + 1] = (x * m[1] + y * m[5] + z * m[9] + m[13]) / w; this.pos[v * 3 + 2] = wz
+          if (wx < this.minX) this.minX = wx; if (wx > this.maxX) this.maxX = wx
+          if (wz < this.minZ) this.minZ = wz; if (wz > this.maxZ) this.maxZ = wz
+        }
+        this.cursor = end
+        if (end >= nv) {
+          // about two triangles a cell, at most 512 a side
+          const w = Math.max(this.maxX - this.minX, 0.01), d = Math.max(this.maxZ - this.minZ, 0.01)
+          this.cs = Math.max(0.25, Math.sqrt((w * d) / Math.max(1, this.tris.length / 2)), w / 512, d / 512)
+          this.x0 = this.minX; this.z0 = this.minZ
+          this.nx = Math.max(1, Math.ceil(w / this.cs)); this.nz = Math.max(1, Math.ceil(d / this.cs))
+          this.start = new Int32Array(this.nx * this.nz + 1)
+          this.phase = 1; this.cursor = 0; this.src = []
+        }
+      } else if (this.phase === 1) {
+        // count each cell's triangles
+        const end = Math.min(this.tris.length, this.cursor + GRID_SLICE)
+        for (let k = this.cursor; k < end; k++) {
+          this.cells(this.tris[k], r)
+          if ((r[2] - r[0] + 1) * (r[3] - r[1] + 1) > GRID_WIDE) continue
+          for (let j = r[1]; j <= r[3]; j++) for (let i = r[0]; i <= r[2]; i++) this.start[j * this.nx + i + 1]++
+        }
+        this.cursor = end
+        if (end >= this.tris.length) {
+          for (let c = 1; c < this.start.length; c++) this.start[c] += this.start[c - 1]
+          this.items = new Int32Array(this.start[this.start.length - 1])
+          this.fill = this.start.slice(0, -1)
+          this.phase = 2; this.cursor = 0
+        }
+      } else {
+        const end = Math.min(this.tris.length, this.cursor + GRID_SLICE)
+        for (let k = this.cursor; k < end; k++) {
+          const t = this.tris[k]
+          this.cells(t, r)
+          if ((r[2] - r[0] + 1) * (r[3] - r[1] + 1) > GRID_WIDE) { this.wide.push(t); continue }
+          for (let j = r[1]; j <= r[3]; j++) for (let i = r[0]; i <= r[2]; i++) this.items[this.fill[j * this.nx + i]++] = t
+        }
+        this.cursor = end
+        if (end >= this.tris.length) { this.ready = true; this.fill = new Int32Array(0); return true }
+      }
+    } while (performance.now() < deadline)
+    return false
+  }
+
+  /** the highest hit of a downward ray at (x, z) between yBot and yTop, or -Infinity */
+  top(x: number, z: number, yTop: number, yBot: number): number {
+    let best = -Infinity
+    const p = this.pos, I = this.idx
+    const test = (t: number): void => {
+      const a = I[t] * 3, b = I[t + 1] * 3, c = I[t + 2] * 3
+      const ax = p[a], az = p[a + 2]
+      const e1x = p[b] - ax, e1z = p[b + 2] - az, e2x = p[c] - ax, e2z = p[c + 2] - az
+      const det = e1x * e2z - e2x * e1z
+      if (det === 0) return
+      const tx = x - ax, tz = z - az
+      const bv = (tx * e2z - e2x * tz) / det
+      if (bv < -RAY_EPS || bv > 1 + RAY_EPS) return
+      const bw = (e1x * tz - tx * e1z) / det
+      if (bw < -RAY_EPS || bv + bw > 1 + RAY_EPS) return
+      const y = p[a + 1] + bv * (p[b + 1] - p[a + 1]) + bw * (p[c + 1] - p[a + 1])
+      if (y <= yTop && y >= yBot && y > best) best = y
+    }
+    // (clamped like the binning: a point just off the grid meets its edge cells' triangles)
+    const i = Math.min(this.nx - 1, Math.max(0, Math.floor((x - this.x0) / this.cs)))
+    const j = Math.min(this.nz - 1, Math.max(0, Math.floor((z - this.z0) / this.cs)))
+    const cell = j * this.nx + i
+    for (let k = this.start[cell]; k < this.start[cell + 1]; k++) test(this.items[k])
+    for (const t of this.wide) test(t)
+    return best
+  }
 }
 
 /** A thin-instanced prop in the cartoon material (two-wheelers' Pool). */
@@ -480,10 +653,27 @@ export class StreetEntertainers {
   private props: Record<PropName, Pool> | null = null
   private frame: Pool | null = null
   private near: Spot[] = []
-  /** spots found blocked by something standing there (re-checked on each re-pick: landmarks stream in late) */
+  /** spots found blocked by something standing there (the last verdict, kept while a re-check waits) */
   private readonly blocked = new WeakMap<Spot, boolean>()
-  /** when each spot was last rayed (performance.now()) */
+  /** when each spot was last rayed (performance.now()); deleted when something near it changes */
   private readonly checkedAt = new WeakMap<Spot, number>()
+  /** each built tile's rect (its release re-checks round it) */
+  private readonly rects = new Map<string, { x0: number; z0: number; x1: number; z1: number }>()
+  /** meshes added, waiting for vertices and to be switched on (the frame each came) */
+  private readonly added: { m: AbstractMesh; frame: number }[] = []
+  /** world x/z boxes (x0, z0, x1, z1) where something changed since the last frame */
+  private readonly changed: number[] = []
+  /** big meshes' triangle grids (false: not one to grid — rayed by Babylon) */
+  private readonly grids = new WeakMap<AbstractMesh, TriGrid | false>()
+  /** …and the index count a mesh had when found not one to grid */
+  private readonly gridNi = new WeakMap<AbstractMesh, number>()
+  private readonly ray = new Ray(new Vector3(), new Vector3(0, -1, 0), 60)
+  private readonly local = Ray.Zero()
+  private readonly inv = new Matrix()
+  private frameNo = 0
+  private reverifyAt = 0
+  /** for `__entertainers().checks`: spot checks done, their ms, the worst frame's ms, the grids' build ms, and how many were built */
+  private readonly checks = { n: 0, ms: 0, worstFrame: 0, gridMs: 0, grids: 0, pending: 0 }
   private at: { x: number; z: number } | null = null
   private dirty = false
   private time = 0
@@ -495,6 +685,15 @@ export class StreetEntertainers {
     this.region = region
     const proj = origin ? new Projection(origin) : null
     this.hot = proj ? (HOTSPOTS[region] ?? []).map((h) => ({ ...proj.toLocal({ lat: h.lat, lon: h.lon }), name: h.name, acts: h.acts, r: h.r ?? 30, way: h.way })) : []
+    // a mesh appearing is looked at once it has vertices and is switched on (its bounds valid then); one going re-checks where it was
+    scene.onNewMeshAddedObservable.add((m) => { if (!ours(m) && !QUIET.test(m.name)) this.added.push({ m, frame: this.frameNo }) })
+    scene.onMeshRemovedObservable.add((m) => {
+      if (ours(m) || QUIET.test(m.name) || m.hasThinInstances) return
+      try {
+        const b = m.getBoundingInfo().boundingBox
+        this.changed.push(b.minimumWorld.x, b.minimumWorld.z, b.maximumWorld.x, b.maximumWorld.z)
+      } catch { /* no bounds: nothing to re-check */ }
+    })
   }
 
   /** Bake the bodies (after the crowd and the diners: one body at a time). */
@@ -631,35 +830,87 @@ export class StreetEntertainers {
         }
         if (spots.length) { this.byTile.set(near.key, spots); this.dirty = true }
         else if (this.byTile.delete(near.key)) this.dirty = true
+        // its neighbours' spots are re-checked (what overhangs from this tile)
+        this.rects.set(near.key, { x0: rect.x0, z0: rect.z0, x1: rect.x1, z1: rect.z1 })
+        this.changed.push(rect.x0 - TILE_PAD, rect.z0 - TILE_PAD, rect.x1 + TILE_PAD, rect.z1 + TILE_PAD)
         return []
       },
-      release: (key) => { if (this.byTile.delete(key)) this.dirty = true },
+      release: (key) => {
+        if (this.byTile.delete(key)) this.dirty = true
+        const r = this.rects.get(key)
+        if (r) { this.rects.delete(key); this.changed.push(r.x0 - TILE_PAD, r.z0 - TILE_PAD, r.x1 + TILE_PAD, r.z1 + TILE_PAD) }
+      },
     }
   }
 
   /** For `window.__entertainers`: placed acts by kind, drawn, the nearest, the hotspots' own. */
-  stats(): { placed: Record<string, number>; variants: string[]; drawn: number; nearest: Spot[]; shown: Spot[]; hot: Spot[]; why: Record<string, number>; hotAt: unknown[] } {
+  stats(): { placed: Record<string, number>; variants: string[]; drawn: number; nearest: Spot[]; shown: Spot[]; hot: Spot[]; why: Record<string, number>; hotAt: unknown[]; checks: StreetEntertainers['checks'] } {
     const placed: Record<string, number> = {}
     for (const s of this.byTile.values()) for (const p of s) placed[p.act] = (placed[p.act] ?? 0) + 1
     const at = this.at ?? { x: 0, z: 0 }
     const all = [...this.byTile.values()].flat().sort((a, b) => Math.hypot(a.x - at.x, a.z - at.z) - Math.hypot(b.x - at.x, b.z - at.z))
-    return { placed, variants: [...this.variants.keys()], drawn: this.near.length, nearest: all.slice(0, 16), shown: this.near.slice(0, 24), hot: all.filter((s) => s.at), why: WHY, hotAt: this.hot.map((h) => [h.name, Math.round(h.x), Math.round(h.z)]) }
+    return { placed, variants: [...this.variants.keys()], drawn: this.near.length, nearest: all.slice(0, 16), shown: this.near.slice(0, 24), hot: all.filter((s) => s.at), why: WHY, hotAt: this.hot.map((h) => [h.name, Math.round(h.x), Math.round(h.z)]), checks: this.checks }
   }
 
-  /** Nothing standing on the act's ground: downward rays at its centre and round its reach, against the scene's own meshes. */
-  private clear(s: Spot): boolean {
-    const reach = s.act === 'unicycle' ? UNI_R + 0.6 : s.act === 'slackline' ? SLACK_LEN / 2 + 1 : 1.4
+  /**
+   * Nothing standing on the act's ground: downward rays at its centre and round its reach, against the scene's own meshes.
+   * (2026-12-08, docs/PERF-PLAN.md phase 2: the same hits as nine scene.pickWithRay, cheaper — the meshes whose world box
+   *  meets the act's disc are found once, each ray tests only those, and a big mesh goes through its TriGrid.)
+   * null: a big mesh's grid is still building within the frame's budget; ask again next frame.
+   */
+  private clear(s: Spot, deadline: number): boolean | null {
+    const reach = reachOf(s.act)
     const pts: [number, number][] = [[0, 0]]
     for (let i = 0; i < 8; i++) pts.push([Math.sin((i / 8) * TAU) * reach, Math.cos((i / 8) * TAU) * reach])
-    const pred = (m: AbstractMesh): boolean => m.isEnabled() && m.isVisible && !m.name.startsWith('ent.') && !m.name.startsWith('entertainer.') && !(m as Mesh).hasThinInstances && m.getTotalVertices() > 0
-    const ray = new Ray(new Vector3(), new Vector3(0, -1, 0), 60)
+    const grounds = pts.map(([dx, dz]) => this.terrain.heightAt(s.x + dx, s.z + dz))
+    const gLo = Math.min(...grounds), gHi = Math.max(...grounds)
+    const pred = (m: AbstractMesh): boolean => m.isEnabled() && m.isVisible && !ours(m) && !(m as Mesh).hasThinInstances && m.getTotalVertices() > 0
+    // the candidates: a world box over the act's disc that reaches above the lowest probe's cut (ground - 3: a lower top
+    // counts as nothing met) and starts below the highest ray's origin (ground + 30); the box test first, it is the cheap one
+    const x0 = s.x - reach, x1 = s.x + reach, z0 = s.z - reach, z1 = s.z + reach
+    const cands: AbstractMesh[] = []
+    for (const m of this.scene.meshes) {
+      const b = m.getBoundingInfo().boundingBox, lo = b.minimumWorld, hi = b.maximumWorld
+      if (hi.x < x0 || lo.x > x1 || hi.z < z0 || lo.z > z1 || hi.y <= gLo - 3 || lo.y > gHi + 30) continue
+      if (pred(m)) cands.push(m)
+    }
+    const grids = cands.map((m) => this.gridOf(m))
+    for (const g of grids) {
+      if (!g || g.ready) continue
+      const t = performance.now()
+      const done = g.step(deadline)
+      this.checks.gridMs += performance.now() - t
+      if (!done) { this.checks.pending++; return null }
+      this.checks.grids++
+    }
+    const { ray, local, inv } = this
     // what stands at each probe: the top of whatever the ray meets (no mesh met: unknown — under a bridge deck or a model's
     // plate the terrain is not what is drawn there)
-    const tops = pts.map(([dx, dz]) => {
-      const x = s.x + dx, z = s.z + dz, ground = this.terrain.heightAt(x, z)
-      ray.origin.set(x, ground + 30, z)
-      const hit = this.scene.pickWithRay(ray, pred, false)
-      return hit?.hit && hit.pickedPoint && hit.pickedPoint.y > ground - 3 ? hit.pickedPoint.y : NaN
+    const tops = pts.map(([dx, dz], k) => {
+      const x = s.x + dx, z = s.z + dz, ground = grounds[k], oy = ground + 30
+      ray.origin.set(x, oy, z)
+      // the nearest hit (pickWithRay's choice): the topmost, as the ray points down
+      let best = Infinity, y = NaN
+      for (let c = 0; c < cands.length; c++) {
+        const m = cands[c], b = m.getBoundingInfo().boundingBox, lo = b.minimumWorld, hi = b.maximumWorld
+        if (x < lo.x - 1e-4 || x > hi.x + 1e-4 || z < lo.z - 1e-4 || z > hi.z + 1e-4 || hi.y <= ground - 3 || lo.y > oy) continue
+        // as pickWithRay does it: the ray into the mesh's own space
+        const w = m.computeWorldMatrix()
+        w.invertToRef(inv)
+        Ray.TransformToRef(ray, inv, local)
+        const g = grids[c]
+        if (g) {
+          // (the bounds test intersects() makes first: a ray just off a mesh's edge misses even within a triangle's slack)
+          const bi = m.getBoundingInfo()
+          if (!local.intersectsSphere(bi.boundingSphere, 0) || !local.intersectsBox(bi.boundingBox, 0)) continue
+          const t = g.top(x, z, oy, oy - ray.length)
+          if (t > -Infinity && oy - t < best) { best = oy - t; y = t }
+        } else {
+          const hit = m.intersects(local, false, undefined, false, w)
+          if (hit.hit && hit.distance < best) { best = hit.distance; y = hit.pickedPoint ? hit.pickedPoint.y : NaN }
+        }
+      }
+      return y > ground - 3 ? y : NaN
     })
     // the act stands on what is at its centre (a monument's own parvis, a bridge deck); nothing round it may stick up
     // over that (a step down is fine)
@@ -671,6 +922,47 @@ export class StreetEntertainers {
     s.tops = tops.map((t) => Number.isNaN(t) ? '-' : Math.round((t - floor) * 10) / 10).join(' ') + ` floor ${floor.toFixed(1)} terrain ${this.terrain.heightAt(s.x, s.z).toFixed(1)}`
     this.blocked.set(s, !ok)
     return ok
+  }
+
+  /** A big mesh's triangle grid, (re)made when its geometry or place changed; null: rayed by Babylon (small, skinned, morphed, not triangles, no CPU copy). */
+  private gridOf(m: AbstractMesh): TriGrid | null {
+    const had = this.grids.get(m)
+    if (had && had.fits()) return had
+    if (had === false && this.gridNi.get(m) === m.getTotalIndices()) return null
+    let g: TriGrid | false = false
+    if (m instanceof Mesh && m.getTotalIndices() / 3 > GRID_MIN_TRIS && !m.skeleton && !m.morphTargetManager
+      && m.subMeshes?.length && m.subMeshes.every((sm) => sm.getMaterial()?.fillMode === 0)) {
+      const pos = m.getVerticesData('position'), idx = m.getIndices()
+      if (pos && idx && idx.length) g = new TriGrid(m, pos, idx)
+    }
+    this.grids.set(m, g)
+    this.gridNi.set(m, m.getTotalIndices())
+    return g || null
+  }
+
+  /** Something near a held verdict changed: meshes added (once drawable) or gone, tiles built or released. */
+  private noteChanges(): void {
+    for (let i = this.added.length - 1; i >= 0; i--) {
+      const { m, frame } = this.added[i]
+      let done = m.isDisposed() || m.hasThinInstances || this.frameNo - frame > NEW_MESH_WAIT
+      if (!done && this.frameNo > frame && m.getTotalVertices() > 0 && m.isVisible && m.isEnabled()) {
+        m.computeWorldMatrix()
+        const b = m.getBoundingInfo().boundingBox
+        this.changed.push(b.minimumWorld.x, b.minimumWorld.z, b.maximumWorld.x, b.maximumWorld.z)
+        done = true
+      }
+      if (done) { this.added[i] = this.added[this.added.length - 1]; this.added.pop() }
+    }
+    const c = this.changed
+    if (!c.length) return
+    for (const spots of this.byTile.values()) for (const s of spots) {
+      if (!this.checkedAt.has(s)) continue
+      const r = reachOf(s.act)
+      for (let k = 0; k < c.length; k += 4) {
+        if (s.x + r >= c[k] && s.x - r <= c[k + 2] && s.z + r >= c[k + 1] && s.z - r <= c[k + 3]) { this.checkedAt.delete(s); this.dirty = true; break }
+      }
+    }
+    c.length = 0
   }
 
   /** The ground near an act: the terrain where it is close to the act's own floor (a slope), else that floor (a bridge deck, a model's plate). */
@@ -695,25 +987,49 @@ export class StreetEntertainers {
   update(dt: number, eye: { x: number; z: number }): void {
     this.time += dt
     for (const v of this.variants.values()) v.manager.time = this.time
+    this.frameNo++
+    this.noteChanges()
     if (!this.variants.size || !this.props) return
     if (!this.at || Math.hypot(eye.x - this.at.x, eye.z - this.at.z) > REPICK) { this.at = { x: eye.x, z: eye.z }; this.dirty = true }
+    const now = performance.now()
+    // the backstop: the in-range spot with the oldest verdict is re-checked now and then
+    if (now >= this.reverifyAt) {
+      this.reverifyAt = now + REVERIFY_MS
+      let old: Spot | null = null, oldAt = Infinity
+      for (const spots of this.byTile.values()) for (const s of spots) {
+        const when = this.checkedAt.get(s)
+        if (when !== undefined && when < oldAt && Math.hypot(s.x - this.at.x, s.z - this.at.z) < RANGE) { old = s; oldAt = when }
+      }
+      if (old) { this.checkedAt.delete(old); this.dirty = true }
+    }
     if (this.dirty) {
       this.dirty = false
       this.near = []
-      // (perf audit, 2026-11-30: every spot in range re-rayed on every tile build was 19% of the riding main thread. A verdict
-      //  now holds for CLEAR_TTL_MS — long enough to stop the churn, short enough for a landmark streaming in late to count —
-      //  and at most CLEARS_PER_FRAME spots are rayed a frame; the rest wait, with their last verdict if they have one)
-      const now = performance.now()
-      let budget = CLEARS_PER_FRAME
+      // (2026-12-08, docs/PERF-PLAN.md phase 2: a verdict holds until noteChanges drops it; at most CLEARS_PER_FRAME spots are
+      //  rayed a frame and none started after CLEAR_BUDGET_MS; the rest wait, with their last verdict if they have one)
+      const deadline = now + CLEAR_BUDGET_MS
+      let left = CLEARS_PER_FRAME, spent = 0
       for (const spots of this.byTile.values()) for (const s of spots) {
         if (Math.hypot(s.x - this.at.x, s.z - this.at.z) >= RANGE) continue
-        const was = this.blocked.get(s), when = this.checkedAt.get(s) ?? -Infinity
+        const was = this.blocked.get(s)
         let ok: boolean
-        if (was !== undefined && now - when < CLEAR_TTL_MS) ok = !was
-        else if (budget > 0) { budget--; ok = this.clear(s); this.checkedAt.set(s, now) }
-        else { this.dirty = true; if (was === undefined) continue; ok = !was }
+        if (was !== undefined && this.checkedAt.has(s)) ok = !was
+        else {
+          let v: boolean | null = null
+          const t0 = performance.now()
+          if (left > 0 && t0 < deadline) {
+            v = this.clear(s, deadline)
+            const t1 = performance.now()
+            spent += t1 - t0
+            if (v !== null) { left--; this.checks.n++; this.checkedAt.set(s, t1) }
+          }
+          if (v !== null) ok = v
+          else { this.dirty = true; if (was === undefined) continue; ok = !was }
+        }
         if (ok) this.near.push(s)
       }
+      this.checks.ms += spent
+      this.checks.worstFrame = Math.max(this.checks.worstFrame, spent)
     }
     for (const v of this.variants.values()) v.used = 0
     const P = this.props
