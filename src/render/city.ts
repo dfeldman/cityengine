@@ -183,6 +183,9 @@ const AREA_FINE_BELOW = 2, AREA_FINE_EDGE = 1.5
 
 /** how many of a builder's own triangles `subdivideSteps` splits between pauses (a tile is built across frames) */
 const SUBDIVIDE_SLICE = 64
+/** vertices of the base ground's cliff grade (four heights each), or triangles of its drop occluder, between pauses of a tile build:
+ *  each pass ran whole in one step, 100–300 ms of a frame on the Seine band (2026-12-09) */
+const GROUND_PASS_SLICE = 256
 
 /**
  * Split every triangle of `out` whose longest edge exceeds `maxEdge` (longest-edge bisection), every attribute interpolated: a
@@ -3874,7 +3877,7 @@ export class City {
         const i0 = water.indices.length
         capPolygonWithHoles(water, [unpackPoints(a.ring), ...(a.holes ?? []).map(unpackPoints)],
           0.03 + (a.level ?? 0) + (a.river ? RIVER_LIFT : 0), [0, 0, 0], 0, 2.4, isShoreTile ? WATER_SHORE_MAX_EDGE : undefined)
-        if (isShoreTile) dropDryWater(water, i0, 0.03 + (a.level ?? 0) + (a.river ? RIVER_LIFT : 0), (x, z) => this.terrain.heightAt(x, z), this.waterWalls ? (x, z) => this.waterWalls!.signed(x, z, Math.max(WATER_WALL_STEP, this.terrain.stepAt(x, z))) : undefined)
+        if (isShoreTile) yield* dropDryWaterSteps(water, i0, 0.03 + (a.level ?? 0) + (a.river ? RIVER_LIFT : 0), (x, z) => this.terrain.heightAt(x, z), this.waterWalls ? (x, z) => this.waterWalls!.signed(x, z, Math.max(WATER_WALL_STEP, this.terrain.stepAt(x, z))) : undefined)
       }
       else {
         /*
@@ -4636,6 +4639,7 @@ export class City {
       if (surface === this.pkg.ground && CLIFF_SURFACES.has(surface) && this.region.viaduct === 'paris') {
         const P = out.positions, C = out.colors, d = CLIFF_GRADE_RUN, t = this.terrain
         for (let v = 0; v * 3 < P.length; v++) {
+          if (v % GROUND_PASS_SLICE === GROUND_PASS_SLICE - 1) yield
           const x = P[v * 3], z = P[v * 3 + 2]
           const gx = (t.heightAt(x + d, z) - t.heightAt(x - d, z)) / (2 * d), gz = (t.heightAt(x, z + d) - t.heightAt(x, z - d)) / (2 * d)
           C[v * 4 + 3] = -1 - Math.max(0, Math.min(1, (Math.hypot(gx, gz) - CLIFF_GRADE_FROM) / (CLIFF_GRADE_TO - CLIFF_GRADE_FROM)))
@@ -4646,7 +4650,9 @@ export class City {
       //  ground — owner, 2026-11-10, the Quai de Bercy underpass)
       if (marked?.length) {
         const occ = new MeshBuilder()
+        let mi = 0
         for (const t of marked) {
+          if (++mi % GROUND_PASS_SLICE === 0) yield
           // (no higher than the grass ground there, less the sink: the base ground stands at a street's level across its corridor, and at
           //  the corridor's edge on a hill — a "drop" — its copy stood up to 2.5 m over the trails and parks draped on the grass, which
           //  it hid in the areas' group: the paths over Twin Peaks broken by grass, owner, 2026-11-27, 37.7544,−122.4477)
@@ -7133,6 +7139,13 @@ export const WALL_FOOT_PAVE = 2.5
  * the quay stops there; elsewhere, ground no more than WATER_DRY_RISE over `y`.
  */
 export function dropDryWater(out: MeshBuilder, i0: number, y: number, heightAt: (x: number, z: number) => number, wallSide?: (x: number, z: number) => number | null): void {
+  const g = dropDryWaterSteps(out, i0, y, heightAt, wallSide)
+  while (!g.next().done) { /* to the end */ }
+}
+/** triangles `dropDryWaterSteps` looks at between pauses: a Seine tile's shore cut was one step of ~200 ms (2026-12-09) */
+const WATER_CLIP_SLICE = 64
+/** `dropDryWater` in steps, the same triangles in the same order (a stack in place of the recursion) */
+export function* dropDryWaterSteps(out: MeshBuilder, i0: number, y: number, heightAt: (x: number, z: number) => number, wallSide?: (x: number, z: number) => number | null): Generator<void, void, void> {
   const P = out.positions, tris = out.indices.splice(i0)
   // f < 0 wet, > 0 dry, near-linear across the shore so its zero can be found along an edge
   const f = (x: number, z: number): number => {
@@ -7161,6 +7174,7 @@ export function dropDryWater(out: MeshBuilder, i0: number, y: number, heightAt: 
     }
     for (let i = 1; i + 1 < poly.length; i++) out.indices.push(poly[0], poly[i], poly[i + 1])
   }
+  const stack: number[] = []
   const walk = (a: number, b: number, c: number, depth: number): void => {
     const ax = P[3 * a], az = P[3 * a + 2], bx = P[3 * b], bz = P[3 * b + 2], cx = P[3 * c], cz = P[3 * c + 2]
     const long = Math.max(Math.hypot(bx - ax, bz - az), Math.hypot(cx - bx, cz - bz), Math.hypot(ax - cx, az - cz))
@@ -7176,7 +7190,16 @@ export function dropDryWater(out: MeshBuilder, i0: number, y: number, heightAt: 
     if (!dry) { out.indices.push(a, b, c); return }
     if (!wet && long <= 4 * WATER_CLIP_EDGE) return
     const ab = vert((ax + bx) / 2, (az + bz) / 2), bc = vert((bx + cx) / 2, (bz + cz) / 2), ca = vert((cx + ax) / 2, (cz + az) / 2)
-    walk(a, ab, ca, depth + 1); walk(ab, b, bc, depth + 1); walk(ca, bc, c, depth + 1); walk(ab, bc, ca, depth + 1)
+    // (pushed last first, so they are walked first to last, as the recursion did)
+    stack.push(ab, bc, ca, depth + 1, ca, bc, c, depth + 1, ab, b, bc, depth + 1, a, ab, ca, depth + 1)
   }
-  for (let t = 0; t < tris.length; t += 3) walk(tris[t], tris[t + 1], tris[t + 2], 0)
+  let n = 0
+  for (let t = 0; t < tris.length; t += 3) {
+    stack.push(tris[t], tris[t + 1], tris[t + 2], 0)
+    while (stack.length) {
+      const depth = stack.pop()!, c = stack.pop()!, b = stack.pop()!, a = stack.pop()!
+      walk(a, b, c, depth)
+      if (++n % WATER_CLIP_SLICE === 0) yield
+    }
+  }
 }

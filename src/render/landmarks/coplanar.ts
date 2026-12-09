@@ -15,8 +15,21 @@ import type { MeshBuilder } from '../buildings.ts'
 
 const GAP = 0.015
 const EPS = 0.01
+/** triangles `dropCoincidentFacesSteps` files or tests between pauses: render/landmarks.ts places a model across frames (2026-12-09) */
+export const COPLANAR_SLICE = 2048
 
+/** dropCoincidentFacesSteps run through at once */
 export function dropCoincidentFaces(mb: MeshBuilder): number {
+  const g = dropCoincidentFacesSteps(mb)
+  for (;;) { const r = g.next(); if (r.done) return r.value }
+}
+
+/**
+ * The same in steps, pausing every COPLANAR_SLICE triangles; nothing else touches `mb` between them, so what is dropped is unchanged.
+ * (each triangle's plane, corners, box and area in flat typed arrays, not an object with three tuples and a key array: a big model's
+ *  100k triangles were ~1M small objects and a collector pause in the frame it was placed, 2026-12-09)
+ */
+export function* dropCoincidentFacesSteps(mb: MeshBuilder): Generator<void, number, void> {
   const p = mb.positions
   const idx = mb.indices
   const n = idx.length / 3
@@ -27,9 +40,14 @@ export function dropCoincidentFaces(mb: MeshBuilder): number {
     // (30 bits: a small integer, not a boxed double)
     return ((x * 73856093) ^ (y * 19349663) ^ (z * 83492791)) & 0x3fffffff
   }
-  type T = { i: number; down: boolean; up: boolean; keys: [number, number, number]; d: number; uv: [number, number][]; x0: number; x1: number; y0: number; y1: number; area: number }
-  const buckets = new Map<number, T[]>()
+  // (FL: DOWN faces down, UP faces up, from the declared normal; KEY: the corners' vkeys; UV: the corners in the plane; BOX: x0 x1 y0 y1)
+  const DOWN = 1, UP = 2
+  const FL = new Uint8Array(n), KEY = new Int32Array(n * 3), D = new Float64Array(n), UV = new Float64Array(n * 6)
+  const BOX = new Float64Array(n * 4), AREA = new Float64Array(n)
+  const buckets = new Map<number, number[]>()
+  let work = 0
   for (let t = 0; t < n; t++) {
+    if (++work % COPLANAR_SLICE === 0) yield
     const a = idx[t * 3] * 3, b = idx[t * 3 + 1] * 3, c = idx[t * 3 + 2] * 3
     const ux = p[b] - p[a], uy = p[b + 1] - p[a + 1], uz = p[b + 2] - p[a + 2]
     const vx = p[c] - p[a], vy = p[c + 1] - p[a + 1], vz = p[c + 2] - p[a + 2]
@@ -39,7 +57,7 @@ export function dropCoincidentFaces(mb: MeshBuilder): number {
     nx /= L; ny /= L; nz /= L
     // (which way it FACES from the declared normal: quad()'s winding does not follow it)
     const dny = mb.normals[idx[t * 3] * 3 + 1]
-    const down = dny < -0.9 && Math.abs(ny) > 0.9, up = dny > 0.9 && Math.abs(ny) > 0.9
+    FL[t] = (dny < -0.9 && Math.abs(ny) > 0.9 ? DOWN : 0) | (dny > 0.9 && Math.abs(ny) > 0.9 ? UP : 0)
     if (nx < -1e-6 || (Math.abs(nx) < 1e-6 && (ny < -1e-6 || (Math.abs(ny) < 1e-6 && nz < 0)))) { nx = -nx; ny = -ny; nz = -nz }
     const d = nx * p[a] + ny * p[a + 1] + nz * p[a + 2]
     // (the helper axis as scalars: y when the face looks along x, else x)
@@ -47,24 +65,29 @@ export function dropCoincidentFaces(mb: MeshBuilder): number {
     let ex = ay * nz, ey = -ax0 * nz, ez = ax0 * ny - ay * nx
     const EL = Math.hypot(ex, ey, ez); ex /= EL; ey /= EL; ez /= EL
     const fx = ny * ez - nz * ey, fy = nz * ex - nx * ez, fz = nx * ey - ny * ex
-    const uv: [number, number][] = [[p[a] * ex + p[a + 1] * ey + p[a + 2] * ez, p[a] * fx + p[a + 1] * fy + p[a + 2] * fz],
-      [p[b] * ex + p[b + 1] * ey + p[b + 2] * ez, p[b] * fx + p[b + 1] * fy + p[b + 2] * fz],
-      [p[c] * ex + p[c + 1] * ey + p[c + 2] * ez, p[c] * fx + p[c + 1] * fy + p[c + 2] * fz]]
+    const o = t * 6
+    UV[o] = p[a] * ex + p[a + 1] * ey + p[a + 2] * ez; UV[o + 1] = p[a] * fx + p[a + 1] * fy + p[a + 2] * fz
+    UV[o + 2] = p[b] * ex + p[b + 1] * ey + p[b + 2] * ez; UV[o + 3] = p[b] * fx + p[b + 1] * fy + p[b + 2] * fz
+    UV[o + 4] = p[c] * ex + p[c + 1] * ey + p[c + 2] * ez; UV[o + 5] = p[c] * fx + p[c + 1] * fy + p[c + 2] * fz
     const nk = ((Math.round(nx * 200) + 400) * 1000003 + (Math.round(ny * 200) + 400) * 1009 + (Math.round(nz * 200) + 400)) * 100003
-    const tri: T = { i: t, down, up, keys: [vkey(a), vkey(b), vkey(c)], d, uv,
-      x0: Math.min(uv[0][0], uv[1][0], uv[2][0]), x1: Math.max(uv[0][0], uv[1][0], uv[2][0]),
-      y0: Math.min(uv[0][1], uv[1][1], uv[2][1]), y1: Math.max(uv[0][1], uv[1][1], uv[2][1]), area: L / 2 }
+    KEY[t * 3] = vkey(a); KEY[t * 3 + 1] = vkey(b); KEY[t * 3 + 2] = vkey(c)
+    D[t] = d
+    BOX[t * 4] = Math.min(UV[o], UV[o + 2], UV[o + 4]); BOX[t * 4 + 1] = Math.max(UV[o], UV[o + 2], UV[o + 4])
+    BOX[t * 4 + 2] = Math.min(UV[o + 1], UV[o + 3], UV[o + 5]); BOX[t * 4 + 3] = Math.max(UV[o + 1], UV[o + 3], UV[o + 5])
+    AREA[t] = L / 2
     const key = nk + Math.round(d / (2 * GAP))
     let list = buckets.get(key)
     if (!list) { list = []; buckets.set(key, list) }
-    list.push(tri)
+    list.push(t)
   }
-  const inside = (qx: number, qy: number, tri: [number, number][]): boolean => {
+  const inside = (qx: number, qy: number, tri: number): boolean => {
     let sign = 0
+    const o = tri * 6
     for (let k = 0; k < 3; k++) {
-      const a = tri[k], b = tri[k === 2 ? 0 : k + 1]
-      const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1
-      const dist = ((b[0] - a[0]) * (qy - a[1]) - (b[1] - a[1]) * (qx - a[0])) / len
+      const ia = o + k * 2, ib = o + (k === 2 ? 0 : k + 1) * 2
+      const a0 = UV[ia], a1 = UV[ia + 1], b0 = UV[ib], b1 = UV[ib + 1]
+      const len = Math.hypot(b0 - a0, b1 - a1) || 1
+      const dist = ((b0 - a0) * (qy - a1) - (b1 - a1) * (qx - a0)) / len
       if (dist <= EPS && dist >= -EPS) continue
       const s = dist > 0 ? 1 : -1
       if (sign === 0) sign = s
@@ -72,73 +95,91 @@ export function dropCoincidentFaces(mb: MeshBuilder): number {
     }
     return true
   }
-  const drop = new Set<number>()
+  const drop = new Uint8Array(n)
+  let dropped = 0
   const CELL = 4
   const samples = new Float64Array(14)
+  // (the triangles near the one tested, each once: stamped with its index + 1, not a Set cleared per triangle)
+  const seen = new Int32Array(n)
+  const near: number[] = []
+  const cover: number[] = []
   for (const list of buckets.values()) {
     if (list.length < 2) continue
     // a grid over the plane, each triangle filed in every cell its box reaches
-    const grid = new Map<number, T[]>()
-    const cells = (t: T, f: (k: number) => void): void => {
-      const i0 = Math.floor((t.x0 - EPS) / CELL), i1 = Math.floor((t.x1 + EPS) / CELL)
-      const j0 = Math.floor((t.y0 - EPS) / CELL), j1 = Math.floor((t.y1 + EPS) / CELL)
-      // (15 bits each: a small-integer key, where `i * 1000003 + j` boxed a double on every lookup)
-      for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) f(((i & 0x7fff) << 15) | (j & 0x7fff))
+    // (15 bits each: a small-integer key, where `i * 1000003 + j` boxed a double on every lookup)
+    const grid = new Map<number, number[]>()
+    for (const t of list) {
+      if (++work % COPLANAR_SLICE === 0) yield
+      const i0 = Math.floor((BOX[t * 4] - EPS) / CELL), i1 = Math.floor((BOX[t * 4 + 1] + EPS) / CELL)
+      const j0 = Math.floor((BOX[t * 4 + 2] - EPS) / CELL), j1 = Math.floor((BOX[t * 4 + 3] + EPS) / CELL)
+      for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
+        const k = ((i & 0x7fff) << 15) | (j & 0x7fff)
+        let c = grid.get(k)
+        if (!c) { c = []; grid.set(k, c) }
+        c.push(t)
+      }
     }
-    const file = (t: T) => (k: number): void => { let c = grid.get(k); if (!c) { c = []; grid.set(k, c) } c.push(t) }
-    for (const t of list) cells(t, file(t))
-    // (one set, one list and one collector for every triangle, cleared each time, not three new ones per triangle)
-    const near = new Set<T>()
-    const cover: T[] = []
-    let self: T | null = null
-    const gather = (k: number): void => { const c = grid.get(k); if (c) for (const B of c) if (B !== self) near.add(B) }
     for (const S of list) {
-      near.clear()
-      self = S
-      cells(S, gather)
-      if (!near.size) continue
-      const q0 = S.uv[0], q1 = S.uv[1], q2 = S.uv[2]
-      samples[0] = q0[0]; samples[1] = q0[1]; samples[2] = q1[0]; samples[3] = q1[1]; samples[4] = q2[0]; samples[5] = q2[1]
-      samples[6] = (q0[0] + q1[0]) / 2; samples[7] = (q0[1] + q1[1]) / 2; samples[8] = (q1[0] + q2[0]) / 2; samples[9] = (q1[1] + q2[1]) / 2
-      samples[10] = (q2[0] + q0[0]) / 2; samples[11] = (q2[1] + q0[1]) / 2; samples[12] = (q0[0] + q1[0] + q2[0]) / 3; samples[13] = (q0[1] + q1[1] + q2[1]) / 3
+      if (++work % COPLANAR_SLICE === 0) yield
+      near.length = 0
+      const sx0 = BOX[S * 4], sx1 = BOX[S * 4 + 1], sy0 = BOX[S * 4 + 2], sy1 = BOX[S * 4 + 3]
+      const i0 = Math.floor((sx0 - EPS) / CELL), i1 = Math.floor((sx1 + EPS) / CELL)
+      const j0 = Math.floor((sy0 - EPS) / CELL), j1 = Math.floor((sy1 + EPS) / CELL)
+      for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
+        const c = grid.get(((i & 0x7fff) << 15) | (j & 0x7fff))
+        if (c) for (const B of c) if (B !== S && seen[B] !== S + 1) { seen[B] = S + 1; near.push(B) }
+      }
+      if (!near.length) continue
+      const so = S * 6
+      const q00 = UV[so], q01 = UV[so + 1], q10 = UV[so + 2], q11 = UV[so + 3], q20 = UV[so + 4], q21 = UV[so + 5]
+      samples[0] = q00; samples[1] = q01; samples[2] = q10; samples[3] = q11; samples[4] = q20; samples[5] = q21
+      samples[6] = (q00 + q10) / 2; samples[7] = (q01 + q11) / 2; samples[8] = (q10 + q20) / 2; samples[9] = (q11 + q21) / 2
+      samples[10] = (q20 + q00) / 2; samples[11] = (q21 + q01) / 2; samples[12] = (q00 + q10 + q20) / 3; samples[13] = (q01 + q11 + q21) / 3
       cover.length = 0
       let floorOn = false
+      const sDown = (FL[S] & DOWN) !== 0, sd = D[S], sa = AREA[S]
+      const sk0v = KEY[S * 3], sk1v = KEY[S * 3 + 1], sk2v = KEY[S * 3 + 2]
       for (const B of near) {
-        if (drop.has(B.i) || Math.abs(B.d - S.d) > GAP) continue
-        if (B.x0 > S.x1 + EPS || B.x1 < S.x0 - EPS || B.y0 > S.y1 + EPS || B.y1 < S.y0 - EPS) continue
-        if (S.down && B.up && !floorOn) {
-          for (let k = 0; k < 14 && !floorOn; k += 2) if (inside(samples[k], samples[k + 1], B.uv)) floorOn = true
+        if (drop[B] || Math.abs(D[B] - sd) > GAP) continue
+        if (BOX[B * 4] > sx1 + EPS || BOX[B * 4 + 1] < sx0 - EPS || BOX[B * 4 + 2] > sy1 + EPS || BOX[B * 4 + 3] < sy0 - EPS) continue
+        if (sDown && (FL[B] & UP) && !floorOn) {
+          for (let k = 0; k < 14 && !floorOn; k += 2) if (inside(samples[k], samples[k + 1], B)) floorOn = true
         }
-        if (B.area < S.area || (B.area === S.area && B.i > S.i)) continue
+        if (AREA[B] < sa || (AREA[B] === sa && B > S)) continue
+        const b0 = KEY[B * 3], b1 = KEY[B * 3 + 1], b2 = KEY[B * 3 + 2]
         let shared = 0, sk0 = -1, sk1 = -1
-        for (let k = 0; k < 3; k++) if (B.keys.includes(S.keys[k])) { shared++; if (sk0 < 0) sk0 = k; else sk1 = k }
+        for (let k = 0; k < 3; k++) {
+          const sk = k === 0 ? sk0v : k === 1 ? sk1v : sk2v
+          if (sk === b0 || sk === b1 || sk === b2) { shared++; if (sk0 < 0) sk0 = k; else sk1 = k }
+        }
         if (shared === 2) {
           // an edge-sharing neighbour — the other half of the same quad — only touches, unless the two third corners
           // lie on the SAME side of that edge (a band drawn twice from the same end: Macy's)
-          const e0 = S.uv[sk0], e1 = S.uv[sk1]
-          const side = (q: [number, number]): number => (e1[0] - e0[0]) * (q[1] - e0[1]) - (e1[1] - e0[1]) * (q[0] - e0[0])
-          const sThird = S.uv[3 - sk0 - sk1]
-          let bThird: [number, number] | null = null
-          for (let k = 0; k < 3; k++) if (B.keys[k] !== S.keys[sk0] && B.keys[k] !== S.keys[sk1]) bThird = B.uv[k]
-          if (!bThird || side(sThird) * side(bThird) <= 0) continue
+          const e00 = UV[so + sk0 * 2], e01 = UV[so + sk0 * 2 + 1], e10 = UV[so + sk1 * 2], e11 = UV[so + sk1 * 2 + 1]
+          const side = (q0: number, q1: number): number => (e10 - e00) * (q1 - e01) - (e11 - e01) * (q0 - e00)
+          const st = so + (3 - sk0 - sk1) * 2
+          const ka = KEY[S * 3 + sk0], kb = KEY[S * 3 + sk1]
+          let bt = -1
+          for (let k = 0; k < 3; k++) if (KEY[B * 3 + k] !== ka && KEY[B * 3 + k] !== kb) bt = B * 6 + k * 2
+          if (bt < 0 || side(UV[st], UV[st + 1]) * side(UV[bt], UV[bt + 1]) <= 0) continue
         }
         cover.push(B)
       }
       let covered = cover.length > 0
       for (let k = 0; k < 14 && covered; k += 2) {
         let any = false
-        for (const B of cover) if (inside(samples[k], samples[k + 1], B.uv)) { any = true; break }
+        for (const B of cover) if (inside(samples[k], samples[k + 1], B)) { any = true; break }
         if (!any) covered = false
       }
-      if (covered || floorOn) drop.add(S.i)
+      if (covered || floorOn) { drop[S] = 1; dropped++ }
     }
   }
-  if (drop.size === 0) return 0
+  if (dropped === 0) return 0
   const kept: number[] = []
-  for (let t = 0; t < n; t++) if (!drop.has(t)) kept.push(idx[t * 3], idx[t * 3 + 1], idx[t * 3 + 2])
+  for (let t = 0; t < n; t++) if (!drop[t]) kept.push(idx[t * 3], idx[t * 3 + 1], idx[t * 3 + 2])
   idx.length = 0
   for (const k of kept) idx.push(k)
-  return drop.size
+  return dropped
 }
 
 /**

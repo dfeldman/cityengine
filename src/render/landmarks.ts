@@ -21,7 +21,7 @@
 import { cutDeckWays, type DeckWay } from './landmarks/paris/defense3/passages.ts'
 import type { TreeForm } from '../city/tree-forms.ts'
 import type { KitArgs } from './landmarks/paris/kit/recipes.ts'
-import { dropCoincidentFaces, subdivideLong } from './landmarks/coplanar.ts'
+import { dropCoincidentFacesSteps, subdivideLong } from './landmarks/coplanar.ts'
 /** time spent in `dropCoincidentFaces`, for probes (`window.__coplanarMs`) */
 export let coplanarMs = 0
 export const slowCoplanar: [string, number, number][] = []
@@ -38,7 +38,7 @@ import { DAYLIGHT } from './facade-material.ts'
 import { fogIsOff } from './photo.ts'
 import { hull, penumbra, SHADOW_Y, shadowHull, shadowMaterial, shadowOffset, softHull, softShadowMaterial } from './shadows.ts'
 /** a landmark's shadow from its own vertices over this height (m), from at most this many of them */
-const LM_SHADOW_MIN_H = 1.5, LM_SHADOW_PTS = 6000
+const LM_SHADOW_MIN_H = 1.5, LM_SHADOW_PTS = 6000, LM_SHADOW_GROUND_CELL = 2
 /*
  * A SHADOW PER PART (2026-11-16, the plazas' third survey: the Place de la Concorde's one hull spanned the obelisk, both fountains and
  * every lamp, a dark polygon across the place; the Colonne Vendôme's filled the wedge from its pedestal to Napoleon). Every part of a
@@ -107,50 +107,110 @@ function unionArea(rings: { x: number; z: number }[][]): number {
     for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i].z > z) !== (r[j].z > z) && x < ((r[j].x - r[i].x) * (z - r[i].z)) / (r[j].z - r[i].z) + r[i].x) ins = !ins
     return ins
   }
+  // (the cells hit in a dense grid over all the boxes where it is small enough, not a Set of strings, 2026-12-09)
+  let gx0 = Infinity, gx1 = -Infinity, gz0 = Infinity, gz1 = -Infinity
+  for (const b of boxes) { gx0 = Math.min(gx0, Math.floor(b.x0 / c)); gx1 = Math.max(gx1, Math.floor(b.x1 / c)); gz0 = Math.min(gz0, Math.floor(b.z0 / c)); gz1 = Math.max(gz1, Math.floor(b.z1 / c)) }
+  const gw = gx1 - gx0 + 1, cells = gw * (gz1 - gz0 + 1)
+  const dense = cells > 0 && cells <= LM_SHADOW_GRID_MAX ? new Uint8Array(cells) : null
+  let hits = 0
   rings.forEach((r, k) => {
     const b = boxes[k]
     for (let gx = Math.floor(b.x0 / c); gx <= Math.floor(b.x1 / c); gx++) for (let gz = Math.floor(b.z0 / c); gz <= Math.floor(b.z1 / c); gz++) {
+      if (dense) {
+        const i = (gz - gz0) * gw + (gx - gx0)
+        if (!dense[i] && inside(r, (gx + 0.5) * c, (gz + 0.5) * c)) { dense[i] = 1; hits++ }
+        continue
+      }
       const key = `${gx},${gz}`
-      if (!hit.has(key) && inside(r, (gx + 0.5) * c, (gz + 0.5) * c)) hit.add(key)
+      if (!hit.has(key) && inside(r, (gx + 0.5) * c, (gz + 0.5) * c)) { hit.add(key); hits++ }
     }
   })
-  return hit.size * c * c
+  return hits * c * c
 }
 /** what the last model's shadow came to (dev: window.__lmShadow by name) */
 const lastShadowInfo = { chunks: 0, whole: false }
-function modelShadowHulls(mb: MeshBuilder, scale: number, cosR: number, sinR: number, ox: number, oz: number,
-                          off: { x: number; z: number }, baseY: number, groundAt: (x: number, z: number) => number): { x: number; z: number }[][] {
+/** vertices or triangles `modelShadowHullsSteps` looks at between pauses: a model is placed across frames (2026-12-09) */
+const LM_SHADOW_SLICE = 8192
+/** queued models past which `drain` gets LM_BACKLOG_X times its slice (2026-12-09) */
+const LM_BACKLOG = 20, LM_BACKLOG_X = 3
+/** the ground under a model is read into a dense grid of LM_SHADOW_GROUND_CELL cells up to this many, a Map past it */
+const LM_SHADOW_GRID_MAX = 1 << 22
+function* modelShadowHullsSteps(mb: MeshBuilder, scale: number, cosR: number, sinR: number, ox: number, oz: number,
+                                off: { x: number; z: number }, baseY: number, groundAt: (x: number, z: number) => number): Generator<void, { x: number; z: number }[][], void> {
   const P = mb.positions, n = P.length / 3, I = mb.indices
-  const wx = (i: number): number => ox + (P[i * 3] * cosR + P[i * 3 + 2] * sinR) * scale
-  const wz = (i: number): number => oz + (-P[i * 3] * sinR + P[i * 3 + 2] * cosR) * scale
+  // (in steps, and in typed arrays — the world positions once, a dense ground grid, an open-addressed corner table — 2026-12-09: the
+  //  Louvre's 230k vertices were 127 ms of a 469 ms frame and much of its garbage; the hulls are the same)
+  const WX = new Float64Array(n), WZ = new Float64Array(n)
+  let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity
+  for (let i = 0; i < n; i++) {
+    if (i % LM_SHADOW_SLICE === LM_SHADOW_SLICE - 1) yield
+    const x = ox + (P[i * 3] * cosR + P[i * 3 + 2] * sinR) * scale, z = oz + (-P[i * 3] * sinR + P[i * 3 + 2] * cosR) * scale
+    WX[i] = x; WZ[i] = z
+    if (x < x0) x0 = x; if (x > x1) x1 = x; if (z < z0) z0 = z; if (z > z1) z1 = z
+  }
   // (each vertex's height over the ground under it, not over the model's base: on a hill — Lombard Street's beds, SF — the downhill
   //  parts stood 20 m "high" over the base and cast long dark shadows across the street)
   lastShadowInfo.whole = false; lastShadowInfo.chunks = 0
   const hs = new Float32Array(n)
-  for (let i = 0; i < n; i++) hs[i] = Math.max(0, baseY + P[i * 3 + 1] * scale - groundAt(wx(i), wz(i)))
+  // (the ground read once per LM_SHADOW_GROUND_CELL, not once per vertex: the Louvre's 230k vertices made this the biggest part of its
+  //  placement, 2026-12-08, and the ground under a building moves far less than a shadow's length in a couple of metres)
+  const G = LM_SHADOW_GROUND_CELL
+  const gx0 = Math.round(x0 / G), gz0 = Math.round(z0 / G), gw = Math.round(x1 / G) - gx0 + 1, gh = Math.round(z1 / G) - gz0 + 1
+  const grid = n > 0 && gw * gh <= LM_SHADOW_GRID_MAX ? new Float64Array(gw * gh).fill(NaN) : null
+  const gc = grid ? null : new Map<number, number>()
+  for (let i = 0; i < n; i++) {
+    if (i % LM_SHADOW_SLICE === LM_SHADOW_SLICE - 1) yield
+    const rx = Math.round(WX[i] / G), rz = Math.round(WZ[i] / G)
+    let g: number
+    if (grid) {
+      const k = (rz - gz0) * gw + (rx - gx0)
+      g = grid[k]
+      if (g !== g) { g = groundAt(rx * G, rz * G); grid[k] = g }
+    } else {
+      const k = rx * 65536 + rz
+      const c = gc!.get(k)
+      if (c === undefined) { g = groundAt(rx * G, rz * G); gc!.set(k, g) } else g = c
+    }
+    hs[i] = Math.max(0, baseY + P[i * 3 + 1] * scale - g)
+  }
   const high = (i: number): boolean => hs[i] >= LM_SHADOW_MIN_H
-  const slid = (i: number): { x: number; z: number } => { const h = hs[i] * 0.85; return { x: wx(i) + off.x * h, z: wz(i) + off.z * h } }
+  const SX = new Float64Array(n), SZ = new Float64Array(n)
+  for (let i = 0; i < n; i++) { const h = hs[i] * 0.85; SX[i] = WX[i] + off.x * h; SZ[i] = WZ[i] + off.z * h }
   const whole = (): { x: number; z: number }[][] => {
     lastShadowInfo.whole = true
     const pts: { x: number; z: number }[] = [], stride = Math.max(1, Math.floor(n / LM_SHADOW_PTS))
-    for (let i = 0; i < n; i += stride) if (high(i)) pts.push({ x: wx(i), z: wz(i) }, slid(i))
+    for (let i = 0; i < n; i += stride) if (high(i)) pts.push({ x: WX[i], z: WZ[i] }, { x: SX[i], z: SZ[i] })
     return pts.length >= 6 ? [shadowHull(pts, 0, off)] : []
   }
   if (!LM_SHADOW_PARTS || n > LM_SHADOW_MAX_VERTS) return whole()
-  const up = new Int32Array(n).map((_, i) => i)
+  const up = new Int32Array(n)
+  for (let i = 0; i < n; i++) up[i] = i
   const find = (i: number): number => { while (up[i] !== i) { up[i] = up[up[i]]; i = up[i] } return i }
   const join = (a: number, b: number): void => { const ra = find(a), rb = find(b); if (ra !== rb) up[ra] = rb }
   for (let t = 0; t < I.length; t += 3) {
+    if (t % (LM_SHADOW_SLICE * 3) === 0 && t > 0) yield
     let first = -1
     for (let k = 0; k < 3; k++) { const v = I[t + k]; if (!high(v)) continue; if (first < 0) first = v; else join(first, v) }
   }
   // (and vertices at the same corner whatever triangle they belong to: a builder's boxes share no indices)
-  const byPos = new Map<string, number>()
+  // (by the corner's centimetres in an open-addressed table of typed arrays, not a Map of 51-bit doubles or strings, 2026-12-09)
+  let nh = 0
+  for (let i = 0; i < n; i++) if (high(i)) nh++
+  let cap = 16
+  while (cap < nh * 2) cap *= 2
+  const KX = new Int32Array(cap), KY = new Int32Array(cap), KZ = new Int32Array(cap), KV = new Int32Array(cap).fill(-1)
   for (let i = 0; i < n; i++) {
+    if (i % LM_SHADOW_SLICE === LM_SHADOW_SLICE - 1) yield
     if (!high(i)) continue
-    const key = `${Math.round(P[i * 3] * 100)},${Math.round(P[i * 3 + 1] * 100)},${Math.round(P[i * 3 + 2] * 100)}`
-    const o = byPos.get(key)
-    if (o === undefined) byPos.set(key, i); else join(o, i)
+    const xi = Math.round(P[i * 3] * 100), yi = Math.round(P[i * 3 + 1] * 100), zi = Math.round(P[i * 3 + 2] * 100)
+    const hh = Math.imul(xi, 73856093) ^ Math.imul(yi, 19349663) ^ Math.imul(zi, 83492791)
+    let s = (hh ^ (hh >>> 15)) & (cap - 1)
+    for (;;) {
+      const o = KV[s]
+      if (o < 0) { KX[s] = xi; KY[s] = yi; KZ[s] = zi; KV[s] = i; break }
+      if (KX[s] === xi && KY[s] === yi && KZ[s] === zi) { join(o, i); break }
+      s = (s + 1) & (cap - 1)
+    }
   }
   // (each part cut into LM_SHADOW_CHUNK m chunks by where its triangles stand: a non-convex part — the Concorde's balustrades round
   //  its moats, an L or a ring — cast its convex hull across the whole place as one dark band)
@@ -158,29 +218,43 @@ function modelShadowHulls(mb: MeshBuilder, scale: number, cosR: number, sinR: nu
   //  bounded by its area; past it again, one hull of everything)
   // (perf audit, 2026-11-30: each vertex once per part, not once per triangle it is in — about six times — and the hull taken straight,
   //  not through shadowHull's slide of 0 m, which doubled every point again; the hull of the same points without the repeats is the same)
-  const WX = new Float64Array(n), WZ = new Float64Array(n), SX = new Float64Array(n), SZ = new Float64Array(n)
-  for (let i = 0; i < n; i++) { WX[i] = wx(i); WZ[i] = wz(i); const h = hs[i] * 0.85; SX[i] = WX[i] + off.x * h; SZ[i] = WZ[i] + off.z * h }
-  const chunkFast = (byPart: boolean): Map<string, { x: number; z: number }[]> | null => {
-    const parts = new Map<string, { x: number; z: number }[]>(), ids = new Map<string, number>(), lastIn = new Int32Array(n).fill(-1)
+  const lastIn = new Int32Array(n)
+  function* chunkSteps(byPart: boolean): Generator<void, Map<number, { x: number; z: number }[]> | null, void> {
+    const parts = new Map<number, { x: number; z: number }[]>(), ids = new Map<number, number>()
+    lastIn.fill(-1)
+    // (the last triangle's chunk: its neighbours are mostly in the same one, and a Map lookup of a double per triangle was the cost)
+    let lastKey = NaN, pts: { x: number; z: number }[] = [], id = -1
+    const add = (q: number): void => { if (lastIn[q] === id) return; lastIn[q] = id; pts.push({ x: WX[q], z: WZ[q] }, { x: SX[q], z: SZ[q] }) }
     for (let t = 0; t < I.length; t += 3) {
+      if (t % (LM_SHADOW_SLICE * 3) === 0 && t > 0) yield
       const v0 = I[t], v1 = I[t + 1], v2 = I[t + 2], h = high(v0) ? v0 : high(v1) ? v1 : high(v2) ? v2 : -1
       if (h < 0) continue
       const gx = Math.floor((WX[v0] + WX[v1] + WX[v2]) / 3 / LM_SHADOW_CHUNK), gz = Math.floor((WZ[v0] + WZ[v1] + WZ[v2]) / 3 / LM_SHADOW_CHUNK)
-      const key = byPart ? `${find(h)},${gx},${gz}` : `${gx},${gz}`
-      let pts = parts.get(key)
-      if (!pts) { if (parts.size >= LM_SHADOW_MAX_PARTS) return null; parts.set(key, (pts = [])); ids.set(key, ids.size) }
-      const id = ids.get(key)!
-      for (const q of [v0, v1, v2]) { if (lastIn[q] === id) continue; lastIn[q] = id; pts.push({ x: WX[q], z: WZ[q] }, { x: SX[q], z: SZ[q] }) }
+      // (a number: the part's root under 2^21 vertices, the chunk's cell in 16 bits each way)
+      const key = (byPart ? find(h) * 4294967296 : 0) + ((gx + 32768) & 0xffff) * 65536 + ((gz + 32768) & 0xffff)
+      if (key !== lastKey) {
+        const got = parts.get(key)
+        if (got) { pts = got; id = ids.get(key)! }
+        else { if (parts.size >= LM_SHADOW_MAX_PARTS) return null; pts = []; parts.set(key, pts); id = ids.size; ids.set(key, id) }
+        lastKey = key
+      }
+      add(v0); add(v1); add(v2)
     }
     return parts
   }
-  const parts = chunkFast(true) ?? chunkFast(false)
+  const parts = (yield* chunkSteps(true)) ?? (yield* chunkSteps(false))
   if (!parts) return whole()
   lastShadowInfo.chunks = parts.size
   const out: { x: number; z: number }[][] = []
-  for (const pts of parts.values()) { const h = hull(pts); if (h.length >= 3) out.push(h) }
+  let done = 0
+  for (const pts of parts.values()) {
+    const h = hull(pts)
+    if (h.length >= 3) out.push(h)
+    if ((done += pts.length) >= LM_SHADOW_SLICE * 2) { done = 0; yield }
+  }
   return out
 }
+
 import { offsetRing } from './landmarks/parts.ts'
 import { PROCEDURAL, type Fit } from './landmarks/procedural.ts'
 import { TILE, type TileData } from '../city/tiles.ts'
@@ -204,6 +278,8 @@ export function setKeepGeometry(keep: boolean): void { KEEP_GEOMETRY = keep }
 const LM_SHADOW_MERGE = typeof location === 'undefined' || !/[?&]lmshadowmerge=0/.test(location.search)
 interface ShadowPart { pos: number[]; col: number[]; idx: number[] }
 interface ShadowPiece { name: string; hard: ShadowPart | null; soft: ShadowPart | null }
+/** a model being placed (Landmarks `placeSteps`): what it has made so far, and the tile its shadow merges into */
+interface Placing { e: LandmarkEntry; home: string; gen: Generator<void, void, void>; got: NonNullable<Landmarks['placing']>; shadowHome: string | null }
 const shadowPart = (mb: MeshBuilder): ShadowPart | null => (mb.triangles > 0 ? { pos: mb.positions, col: mb.colors, idx: mb.indices } : null)
 function shadowVertexData(parts: ShadowPart[]): VertexData {
   let nv = 0, ni = 0
@@ -1234,6 +1310,21 @@ export class Landmarks {
     if (this.sky.length) scene.onBeforeCameraRenderObservable.add((cam) => this.placeSkyline(cam.parent ? cam.globalPosition : cam.position))  // (globalPosition lags a hand-set position by a frame)
   }
 
+  // (what `addTile` asks of every pending entry for every tile, worked out once: the ids' strings split and the point projected per
+  //  entry per tile were ~20 ms of a tile's arrival, 2026-12-09)
+  private readonly idsFor = new Map<LandmarkEntry, number[]>()
+  private readyIds(e: LandmarkEntry): number[] {
+    let ids = this.idsFor.get(e)
+    if (!ids) { ids = e.on ? packedIds({ name: e.name, osm: e.on }) : packedIds(e); this.idsFor.set(e, ids) }
+    return ids
+  }
+  private readonly tileFor = new Map<LandmarkEntry, [number, number]>()
+  private pointTile(e: LandmarkEntry): [number, number] {
+    let at = this.tileFor.get(e)
+    if (!at) { const p = this.proj.toLocal({ lat: e.lat!, lon: e.lon! }); at = [Math.floor(p.x / TILE), Math.floor(p.z / TILE)]; this.tileFor.set(e, at) }
+    return at
+  }
+
   /** A tile's data arrived: place every landmark that was waiting for it. */
   addTile(t: TileData): void {
     this.seenTiles.add(t.key)
@@ -1253,7 +1344,7 @@ export class Landmarks {
     }
     const [tx, tz] = t.key.split(',').map(Number)
     this.pending = this.pending.filter((e) => {
-      const ids = e.on ? packedIds({ name: e.name, osm: e.on }) : packedIds(e)
+      const ids = this.readyIds(e)
       /*
        * An entry at its own point waits for the tile the point is in (the Colonne de Juillet: its ids are
        * the base parts it replaces, and the first is not a building at all — waiting for it, it was never
@@ -1262,8 +1353,8 @@ export class Landmarks {
        */
       const ready = e.lat !== undefined && e.lon !== undefined
         ? (() => {
-          const p = this.proj.toLocal({ lat: e.lat!, lon: e.lon! })
-          return Math.floor(p.x / TILE) === tx && Math.floor(p.z / TILE) === tz
+          const at = this.pointTile(e)
+          return at[0] === tx && at[1] === tz
         })()
         /*
          * An entry that names an outline the bake replaced with its parts waits for the PARTS — all of them
@@ -1345,6 +1436,12 @@ export class Landmarks {
 
   /** A tile's raw data was dropped: its models go, to be placed again when it comes back. */
   dropTile(key: string): void {
+    // (the model in hand, if it is this tile's: finished first, then dropped with the rest — rare, and its `first` work is then done)
+    const f = this.inHand
+    if (f && f.home === key) {
+      this.inHand = null
+      while (!this.stepPlace(f)) { /* to the end */ }
+    }
     // (still queued: back to sleep with the tile, placed when it returns)
     const waiting: LandmarkEntry[] = []
     for (let i = this.queue.length - 1; i >= 0; i--) if (this.queue[i].home === key) { waiting.unshift(this.queue[i].e); this.queue.splice(i, 1) }
@@ -1372,15 +1469,29 @@ export class Landmarks {
    */
   defer = false
   private readonly queue: { e: LandmarkEntry; home: string }[] = []
-  get queued(): number { return this.queue.length }
-  /** place queued landmarks for up to `ms` (at least one) */
+  get queued(): number { return this.queue.length + (this.inHand ? 1 : 0) }
+  /*
+   * ONE MODEL ACROSS FRAMES TOO (2026-12-09): the Louvre's fitting, coplanar pass and shadow hulls were one 470 ms frame. The model in
+   * hand (`placeSteps`) is carried on from frame to frame; `drain` stops between its steps once `ms` is spent (always one step a frame).
+   */
+  private inHand: Placing | null = null
+  /** place queued landmarks for up to `ms` (at least one step) */
   drain(ms: number): void {
     const t0 = performance.now()
-    while (this.queue.length) {
-      const q = this.queue.shift()!
-      this.placeNow(q.e, q.home)
-      if (this.shadowDirty.has(q.home) && !this.queue.some((r) => r.home === q.home)) this.flushShadows(q.home)
-      if (performance.now() - t0 >= ms) break
+    // a backlog (a city loading, a jump) gets a bigger slice: one whole model a frame drained 200 models in ~20 s, 4 ms of steps in ~45
+    if (this.queue.length > LM_BACKLOG) ms *= LM_BACKLOG_X
+    for (;;) {
+      if (!this.inHand) {
+        const q = this.queue.shift()
+        if (!q) return
+        this.inHand = this.beginPlace(q.e, q.home)
+      }
+      const f = this.inHand
+      // (let go of on a throw too: `stepPlace` has filed it, and a dead generator stepped again would file it twice)
+      let done = true
+      try { done = this.stepPlace(f) } finally { if (done) this.inHand = null }
+      if (done && this.shadowDirty.has(f.home) && !this.queue.some((r) => r.home === f.home)) this.flushShadows(f.home)
+      if (performance.now() - t0 >= ms) return
     }
   }
 
@@ -1391,23 +1502,37 @@ export class Landmarks {
   }
 
   private placeNow(e: LandmarkEntry, home: string): void {
-    const first = !this.told.has(e)
-    this.told.add(e)
-    this.placing = { meshes: [], rec: null }
-    this.placingHome = e.procedural ? home : null
-    try { this.placeOnce(e, first) } finally {
-      const got = this.placing
-      this.placing = null
-      this.placingHome = null
-      if (e.procedural && got.meshes.length > 0) {
-        const list = this.live.get(home) ?? []
-        list.push({ e, ...got })
-        this.live.set(home, list)
-      }
-    }
+    const f = this.beginPlace(e, home)
+    while (!this.stepPlace(f)) { /* to the end */ }
   }
 
-  private placeOnce(e: LandmarkEntry, first: boolean): void {
+  private beginPlace(e: LandmarkEntry, home: string): Placing {
+    const first = !this.told.has(e)
+    this.told.add(e)
+    return { e, home, gen: this.placeSteps(e, first), got: { meshes: [], rec: null }, shadowHome: e.procedural ? home : null }
+  }
+
+  /** one step of a placement (`placing`/`placingHome` are its own while it runs); true when it is over, and then it is filed */
+  private stepPlace(f: Placing): boolean {
+    const was = this.placing, wasHome = this.placingHome
+    this.placing = f.got
+    this.placingHome = f.shadowHome
+    let done = true
+    try { done = !!f.gen.next().done } finally {
+      this.placing = was
+      this.placingHome = wasHome
+      if (done && f.e.procedural && f.got.meshes.length > 0) {
+        const list = this.live.get(f.home) ?? []
+        list.push({ e: f.e, ...f.got })
+        this.live.set(f.home, list)
+      }
+    }
+    return done
+  }
+
+  /** placing a model, pausing (a `yield`) where `drain` may stop for the frame: after the builder, in the coplanar pass, before the
+   *  shadow and in it (2026-12-09: one model was a frame of 470 ms). Nothing it has made is shown or kept until it gets there. */
+  private *placeSteps(e: LandmarkEntry, first: boolean): Generator<void, void, void> {
     const onId = e.on ? packedIds({ name: e.name, osm: e.on })[0] : undefined
     // of those that have arrived, the biggest footprint: the outline where there is one, else the largest part
     const arrived = packedIds(e).map((id) => this.byId.get(id)).filter((b): b is PackedBuilding => !!b)
@@ -1625,10 +1750,13 @@ export class Landmarks {
       }
       // faces lying inside larger coplanar ones — a box's floor on the deck under it, two abutting boxes' touching
       // faces, a band drawn twice — fight, drawn double-sided as landmarks are: dropped (landmarks/coplanar.ts)
-      const tc = performance.now()
-      dropCoincidentFaces(mb)
-      coplanarMs += performance.now() - tc
-      if (performance.now() - tc > 40) slowCoplanar.push([e.name, Math.round(performance.now() - tc), mb.triangles])
+      // (in steps, timed only while it runs: the frames between are not its)
+      yield
+      const cg = dropCoincidentFacesSteps(mb)
+      let cms = 0
+      for (;;) { const tc = performance.now(), r = cg.next(); cms += performance.now() - tc; if (r.done) break; yield }
+      coplanarMs += cms
+      if (cms > 40) slowCoplanar.push([e.name, Math.round(cms), mb.triangles])
       /*
        * DRAPED (`"drape": true`): every vertex lifted by the ground under it, relative to the placement's y — for a model
        * that follows a slope rather than standing on one level: Lombard Street's hedges down the 27% crooked block.
@@ -1733,6 +1861,8 @@ export class Landmarks {
        * rectangle draped from the sea bed up onto the headlands at either end, reaching y -12.8 m — above
        * the deck the rider is on. A bridge over water casts its shadow on the water, which we do not draw.
        */
+      // (the shadow a frame or more after the model, when placed across frames)
+      yield
       const shadows = new MeshBuilder()
       const skirts = new MeshBuilder()
       // …and nor does one standing on piles over the water (`deckAbove`): its shadow draped on the sea bed showed
@@ -1753,7 +1883,7 @@ export class Landmarks {
          */
         const off = shadowOffset(DAYLIGHT.sun)
         const area = (r: { x: number; z: number }[]): number => { let a = 0; for (let i = 0; i < r.length; i++) { const p = r[i], q = r[(i + 1) % r.length]; a += p.x * q.z - q.x * p.z } return Math.abs(a / 2) }
-        const fromFoot = shadowHull(under, mh * 0.85, off), fromModel = modelShadowHulls(mb, scale, cosR, sinR, cx + ox, cz + oz, off, y, (qx, qz) => this.terrain.heightAt(qx, qz))
+        const fromFoot = shadowHull(under, mh * 0.85, off), fromModel = yield* modelShadowHullsSteps(mb, scale, cosR, sinR, cx + ox, cz + oz, off, y, (qx, qz) => this.terrain.heightAt(qx, qz))
         if (typeof location !== 'undefined' && location.search.includes('dev=1')) ((globalThis as unknown as { __lmShadow?: Record<string, unknown> }).__lmShadow ??= {})[e.name] = { ...lastShadowInfo, hulls: fromModel.length, rings: fromModel, foot: fromFoot, union: unionArea(fromModel), footArea: area(fromFoot) }
         // (whether to use it is decided on the area its hulls cover together, on a grid: summed, their overlaps lost the Colonne Vendôme
         //  to its footprint; as the hull of all of them, the Concorde's lamps and fountains 128 m apart lost to the place's footprint,
