@@ -56,13 +56,17 @@ STEADY fps, 5-minute headful rides, M4 Air, Auto. Paris at the Louvre start, SF 
 | Phase 3b: far traffic stand-ins | fa6047df | neutral to +0.6 fps (both orders), −30 draws |
 | Phase 4: landmarks and tile passes in steps | 69afa6e4 | worst frame 455 → 281 ms, p99 124 → 108 ms; landmark load time kept (~25 s) |
 | Phase 5b: static meshes out of view skip Babylon's walk | 8a6a7c9f | Paris 27.3 → 28.9 fps, frames >100 ms 6.4 → ~2 a minute |
-| Fringe massing: one wall + one roof mesh per tile | (next) | SF 25.3 → 26.9 fps (both orders), draws 1,230 → 810, JS −9 ms |
-| SF with everything | — | 18.7 → ~25 fps; GPU-bound (~44 ms); half resolution → GPU 27 ms |
+| Fringe massing: one wall + one roof mesh per tile | a026bd3a | SF 25.3 → 26.9 fps (both orders), draws 1,230 → 810, JS −9 ms |
+| Phase 4b: quays, water caps, bridge structures in steps | 84d0ca22 | worst frame 281 → 156 ms, frames >100 ms 20 → 11 in 40 s, none >250 ms |
+| Now (both orders, 5-min rides) | — | Paris 29.1 / 29.8 fps, SF 27.0 / 26.8 fps; SF is GPU-bound (~42 ms; half resolution → ~27 ms) |
 
 Tried and rejected:
 - Rider skin without subsurface scattering and without the pre-pass (SF, both orders): −2 to −5 fps although JS fell ~7 ms. Kept on.
 
-Next: buildQuays (170 ms, the worst frame left); SF's GPU (pixel-bound: half resolution takes ~18 ms off).
+Measured for the owner's call:
+- Mid ring 7 instead of 5 (`?rings=1,7`, the farther water and buildings): Paris 29.5 → 26.9 fps, SF 26.9 → 25.3 fps (both orders); draws +85 / +125.
+
+Next: SF's GPU (pixel-bound: half resolution takes ~15–18 ms off); the remaining ~100–150 ms frames are a landmark builder (`fitted`), mesh upload and a `streetPoint` search in game.ts.
 
 ## Measuring: read this before any phase
 
