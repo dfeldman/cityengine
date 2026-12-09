@@ -60,6 +60,7 @@ STEADY fps, 5-minute headful rides, M4 Air, Auto. Paris at the Louvre start, SF 
 | Phase 4b: quays, water caps, bridge structures in steps | 84d0ca22 | worst frame 281 → 156 ms, frames >100 ms 20 → 11 in 40 s, none >250 ms |
 | streetPoint segment grid (delivery game's building search) | f1a214f7 | worst frame 156 → 128 ms, frames >100 ms 11 → 7 in 40 s |
 | Render scale 0.87× by default (owner, 2026-12-09; `?dpr=1` for 1×) | (this commit) | SF steady 26.9 → 27.5 fps (both orders): GPU 41 → 34 ms, but the frame is now held by loop JS (26–34 ms), so most of the GPU saving does not show |
+| Traffic junction rules read per-frame indexes (boxed cars, cars by end node) instead of every car | (this commit) | SF steady 27.9 → 28.4 fps, loop JS 25.8 → 23.9 ms (both orders); same car motion to 6 decimals over 12k grid frames. SF is GPU-bound again (~35 ms) |
 | Now (both orders, 5-min rides) | — | Paris 29.1 / 29.8 fps, SF 27.0 / 26.8 fps; SF is GPU-bound (~42 ms; half resolution → ~27 ms) |
 
 Tried and rejected:

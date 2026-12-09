@@ -108,6 +108,16 @@ if (Number(arg('cpuprof', '0')) > 0) {
     const k = `${cf.functionName || '(anon)'} ${(cf.url.split('/').pop() || '').replace(/\?.*/, '')}:${cf.lineNumber + 1}`; if (!seen.has(k)) { seen.add(k); incl.set(k, (incl.get(k) ?? 0) + d) } } })
   const top = (m, n) => [...m].sort((a, b) => b[1] - a[1]).slice(0, n).map(([k, v]) => `  ${(v / tot * 100).toFixed(1).padStart(5)}% ${k}`).join('\n')
   console.log(`CPU profile ${(tot / 1000).toFixed(1)} s\nself by file:\n${top(file, 15)}\nself by function:\n${top(self, 30)}\ninclusive:\n${top(incl, Number(arg('incl', '45')))}`)
+  // `--lines=drive,mayEnter`: per source line inside those functions (self samples, from V8's positionTicks), % of all samples
+  if (arg('lines')) {
+    const want = arg('lines').split(','), nsamp = pr.samples.length, lines = new Map()
+    for (const n of pr.nodes) {
+      const cf = n.callFrame
+      if (!want.includes(cf.functionName) || !n.positionTicks) continue
+      for (const t of n.positionTicks) { const k = `${cf.functionName} ${(cf.url.split('/').pop() || '').replace(/\?.*/, '')}:${t.line}`; lines.set(k, (lines.get(k) ?? 0) + t.ticks) }
+    }
+    console.log(`lines of ${want.join(',')}:\n` + [...lines].sort((a, b) => b[1] - a[1]).slice(0, Number(arg('nlines', '25'))).map(([k, v]) => `  ${(v / nsamp * 100).toFixed(2).padStart(6)}% ${k}`).join('\n'))
+  }
   // `--callers=_markAllSubMeshesAsDirty`: the call chains (4 frames above the first match) of the samples under that function
   if (arg('callers')) {
     const want = arg('callers'), chains = new Map()
