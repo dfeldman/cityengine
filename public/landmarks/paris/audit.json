@@ -907,5 +907,17 @@
     ],
     "madeBy": "claude-sonnet-5-5",
     "note": "The 1607 brick-and-stone pavilions that flank the entrance of the Place Dauphine (heritage PA00085870/72/73/74), red brick panels in pale stone quoins under a slate mansard, shops in the arcaded ground floor (Commons 'Pavillons Place Pont Neuf - Paris I (FR75) - 2021-09-18 - 1'). The rest of the Place's houses are mostly rebuilt in plaster and stone (Commons 'Paris Place Dauphine'), so only these four ways take the Place des Vosges style (restyle 'vosges'); levels from OSM."
+  },
+  {
+    "osm": [
+      "way/54046934"
+    ],
+    "name": "Ministère de la Culture (rue des Bons-Enfants)",
+    "procedural": "ministereCulture",
+    "height": 29.2,
+    "front": 105,
+    "sign": false,
+    "madeBy": "claude-opus-5-5",
+    "note": "audit/ministere-culture.ts: the 1919 stone block re-fronted by Francis Soler (2004) with a stainless-steel résille. facade() on the OSM outline in limestone (shopfront ground, six storeys, attic, slate mansard); the résille is one NET quad per ~2.7 m panel per storey 1-6 on the outline's hull edges, 0.75 m out, its branching pattern cut in the shader (cartoon-material.ts LACE). Owner's photo and report 2026-12-09; was the civic kit's brick 'ministere' period-5 block (civic.json)."
   }
 ]

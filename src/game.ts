@@ -49,6 +49,7 @@ import { postersLayer } from './render/posters.ts'
 import { Fountains, fountainManifest, wallaceLayer } from './render/fountains.ts'
 import { bridgeStructuresLayer, PARIS_BRIDGES, STEEL_OVER_WATER } from './render/bridge-structures.ts'
 import { passagesLayer } from './render/passages.ts'
+import { arcadesLayer } from './render/arcades.ts'
 import { parisHousesLayer } from './render/paris-houses.ts'
 import { boatsLayer, type LocalHandBoat } from './render/boats.ts'
 import { RiverTraffic, riverLine } from './render/river-traffic.ts'
@@ -961,6 +962,8 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   mark('quays')
   // the arches and covered ways that take streets through buildings (render/passages.ts)
   city.addLayer(passagesLayer(scene, city.terrain, pkg.region === 'paris'))
+  // the stone galleries under the Rue de Rivoli's raised strips: piers, arches, balcony, hanging lanterns (render/arcades.ts)
+  if (pkg.region === 'paris') city.addLayer(arcadesLayer(scene, city.terrain, pkg.region))
   // the suburban single-family houses of the Paris city (render/paris-houses.ts)
   if (pkg.region === 'paris') city.addLayer(parisHousesLayer(scene, city.terrain))
   // the buildings people steer by, marked by their kind: flags on the civic ones, towers on the churches (BUGS.md #41)

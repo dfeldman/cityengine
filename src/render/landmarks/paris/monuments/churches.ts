@@ -262,6 +262,11 @@ function rochFrontZ(out: MeshBuilder): void {
  */
 const GX = 39.15
 const GZ = 20.3
+/** Where the straight body ends and the apse begins, and how far the apse reaches past it: OSM's chevet is a flat
+ * polygon from x ≈ 26 to the outline's end at 39.1, 20 m to a side, so the round chevet is squashed along x to fit
+ * (2026-12-09: drawn round, r 20.3 from x 30, it stood 11–17 m out on the Rue de l'Arbre-Sec and the ride ran through it). */
+const SGA_APSE_X = 26
+const SGA_APSE_DEPTH = 12.6
 export function saintGermainAuxerrois(out: MeshBuilder, fit: Fit): void {
   fitted(out, fit, GX, GZ, (q) => auxerrois(q))
 }
@@ -269,31 +274,41 @@ export function saintGermainAuxerrois(out: MeshBuilder, fit: Fit): void {
 function auxerrois(out: MeshBuilder): void {
   const p = church('#a59c89', '#3f4649')
   // the body: chapels, aisles, the high nave and choir, the apse
-  block(out, -33, 30, -20.3, 20.3, 0, 11, p.stone)
-  roof(out, -33, 30, -20.6, 20.6, 11, 2.5, 1, 4, p.slate)
-  block(out, -33, 30, -7.5, 7.5, 11, 21, p.stone)
-  roof(out, -33.2, 30, -7.9, 7.9, 21, 9, 0.01, 7.9, p.slate)
+  const AX = SGA_APSE_X
+  block(out, -33, AX, -20.3, 20.3, 0, 11, p.stone)
+  roof(out, -33, AX, -20.6, 20.6, 11, 2.5, 1, 4, p.slate)
+  block(out, -33, AX, -7.5, 7.5, 11, 21, p.stone)
+  roof(out, -33.2, AX, -7.9, 7.9, 21, 9, 0.01, 7.9, p.slate)
   // the windows, one to a bay, and at each division a flyer from a pier on the aisles to the nave's wall (gothic.ts)
   for (const [sd, f] of [[-1, '-z'], [1, '+z']] as const) {
     const nave = faceFrame(out, f, sd * 7.5)
     const aisle = faceFrame(out, f, sd * 20.3)
-    for (let x = -28; x < 28; x += 5.6) {
+    for (let x = -28; x < AX - 2.5; x += 5.6) {
       traceryWindow(nave, x, 12.8, 3, 7.2, { stone: p.stone, glass: p.glass, head: 'pointed', lights: 2, far: true })
       traceryWindow(aisle, x, 2.2, 3.4, 7.6, { stone: p.trim, glass: p.glass, head: 'pointed', lights: 3 })
       const xd = x + 2.8
-      if (xd > 27) continue
+      if (xd > AX - 3) continue
       const py = sd * 13.5
       block(out, xd - 0.5, xd + 0.5, py - 0.6, py + 0.6, 11, 17.5, p.stone)
       stackedPinnacle(out, xd, py, 17.5, 5, 0.75, p.trim)
       flyingButtress(out, [xd, 17.2, py - sd * 0.6], [xd, 20.4, sd * 7.55], 0.55, shade(p.stone, 0.97), { drop: 2.8 })
     }
-    gothicBalustrade(aisle, -33, 30, 11, 0.9, { stone: p.trim, d: 0.3, pitch: 1.2 })
+    gothicBalustrade(aisle, -33, AX, 11, 0.9, { stone: p.trim, d: 0.3, pitch: 1.2 })
   }
   // the apse at +x (Batch 5, 2026-10-31: flat walls until now), its chapels' ring and the high choir, drawn long along z and turned to the frame
+  const v0 = out.positions.length
   turned(out, (q) => {
-    chevet(q, 0, 30, 20.3, 0, 11, 13.6, p.stone, p.slate, p.glass, { n: 11, win: { y0: 2.2, h: 7.6, lights: 3 }, lean: true, butt: 0.9 })
-    chevet(q, 0, 30, 7.5, 11, 21, 30, p.stone, p.slate, p.glass, { n: 7, win: { y0: 12.8, h: 7.2, lights: 2 }, rad: { out: 6, y0: 11, y1: 17.5, to: 20.4 } })
+    chevet(q, 0, AX, 20.3, 0, 11, 13.6, p.stone, p.slate, p.glass, { n: 11, win: { y0: 2.2, h: 7.6, lights: 3 }, lean: true, butt: 0.9 })
+    chevet(q, 0, AX, 7.5, 11, 21, 30, p.stone, p.slate, p.glass, { n: 7, win: { y0: 12.8, h: 7.2, lights: 2 }, rad: { out: 6, y0: 11, y1: 17.5, to: 20.4 } })
   })
+  // squash it along x into OSM's flat chevet (normals by the inverse scale)
+  const sx = SGA_APSE_DEPTH / 20.3
+  for (let i = v0; i < out.positions.length; i += 3) {
+    out.positions[i] = AX + (out.positions[i] - AX) * sx
+    const nx = out.normals[i] / sx, ny = out.normals[i + 1], nz = out.normals[i + 2]
+    const l = Math.hypot(nx, ny, nz) || 1
+    out.normals[i] = nx / l; out.normals[i + 1] = ny / l; out.normals[i + 2] = nz / l
+  }
   // the Romanesque tower by the south transept, its pyramid roof; twin round-headed openings in its belfry stage
   block(out, 4, 10, 7.5, 13.5, 11, 32, p.stone)
   for (const { fr, m, u0, u1 } of boxFaces(out, 4, 10, 7.5, 13.5, ['+z', '-x', '+x'])) {

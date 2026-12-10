@@ -31,11 +31,32 @@ type P = [number, number]
  * edges cross each wing. The ground is +1 m round the palace, +2.4 in the Cour Carrée and −3 in the Colonnade's moat, so everything stands
  * from y = −5 and the entry gives its own `baseY`.
  */
-const STONE: Rgb = hex('#c4baa4')
-const TRIM: Rgb = shade(STONE, 1.07)
-const BAND: Rgb = shade(STONE, 0.9)
-const DEEP: Rgb = shade(STONE, 0.62)
-const COURT: Rgb = shade(STONE, 0.96)
+/**
+ * The palette (owner, 2026-12-09: "nowhere near distinctive enough in colour and shading"; it was a grey #c4baa4 that read as the
+ * city's generic block). The Louvre's limestone is a warm honey cream, warmer and lighter than the Haussmann fronts round it, its
+ * cornices and string courses brighter still, its recesses deep. Tunable.
+ */
+const STONE: Rgb = hex('#d9c49c')
+const TRIM: Rgb = hex('#f0e2c2') // cornices, string courses, surrounds, pediments: the bright lines
+const BAND: Rgb = shade(STONE, 0.86)
+const DEEP: Rgb = shade(STONE, 0.4) // recesses, the dark of a balustrade, reveals
+const COURT: Rgb = shade(STONE, 0.95)
+/** banded rustication (Lefuel's Rivoli front, the pavilions' ground storeys): a rough band every course, a shadowed channel under it. Tunable. */
+const RUST_COURSE = 0.62 // course height, m
+const RUST_BAND_H = 0.26 // the rough (vermiculated) band's height, m
+const RUST_D = 0.04 // the band's stand-off from the wall, m
+const RUST_CHAN_H = 0.07 // the channel's height, under the band, m
+const RUST: Rgb = shade(STONE, 0.76) // the rough band
+const JOINT: Rgb = shade(STONE, 0.5) // the channels, and the joints of the plainer rustication
+/** window reveals: a dark rim round the glass, the shadow of a deep reveal the face does not model. Tunable. */
+const WIN_REVEAL = 0.16 // m beyond the glass
+const ARCH_REVEAL = 0.18 // the same for the arched ground-floor windows, m (0: none)
+/** carved panels between the upper windows (the photographs: a moulded frame, a sunk field, a carved boss). Tunable. */
+const PANEL_FIELD: Rgb = shade(STONE, 0.74)
+const PANEL_BOSS: Rgb = shade(STONE, 1.05)
+const PANEL_W = 1.3 // m
+/** faces that would lie in one plane are kept this far apart, so neither flickers through the other (owner, 2026-12-09). Tunable. */
+const ZF = 0.03
 const GLASS: Rgb = [0.16, 0.18, 0.2]
 const PANE: Rgb = [0.27, 0.3, 0.33]
 /** Window joinery (the photographs: pale painted casements of small panes). Tunable. */
@@ -58,10 +79,11 @@ const CHIM_GAP = 17 // spacing along the wing, m
 const CHIM_W = 1.1 // along the wing, m
 const CHIM_D = 2.6 // across the wing, m
 const CHIM_H = 3.4 // above the ridge, m
-const SLATE: Rgb = hex('#353b42') // (the photographs' blue-grey slate: #50575e read near white on a sunlit slope)
+const SLATE: Rgb = hex('#2b323b') // (the photographs' blue-grey slate: #50575e read near white on a sunlit slope)
 const LEAD: Rgb = hex('#696e72')
 const ROSE: Rgb = hex('#b08f84')
 const DARK: Rgb = hex('#3a3d3c')
+const GILT: Rgb = hex('#c09a48') // the gilded lead of the pavilions' crowns
 const GLAZED: Rgb = hex('#86aaa2')
 const plain = surfaceTag('stucco')
 const LOW = -5
@@ -156,6 +178,7 @@ export function cornice(q: MeshBuilder, x0: number, x1: number, y0: number, y1: 
 /** A window: a surround, a pane, its glazing bars. */
 export function win(q: MeshBuilder, x: number, y: number, w: number, h: number, bars = true): void {
   rectOn(q, '-z', 0, x - w / 2 - 0.28, x + w / 2 + 0.28, y - 0.25, y + h + 0.25, TRIM, 0.04)
+  if (WIN_REVEAL > 0) rectOn(q, '-z', 0, x - w / 2 - WIN_REVEAL, x + w / 2 + WIN_REVEAL, y - WIN_REVEAL * 0.5, y + h + WIN_REVEAL, DEEP, 0.055)
   rectOn(q, '-z', 0, x - w / 2, x + w / 2, y, y + h, GLASS, 0.07)
   if (bars) {
     // the painted casement (photographs: pale grey-white wood, French windows of small panes): the frame round the opening,
@@ -209,8 +232,37 @@ function dormer(q: MeshBuilder, x: number, y: number, z: number, w = 1.5, h = 2.
 }
 
 interface Gate { x: number; w: number; crown: number }
+/** The spans of a course from y to y1 that run clear of the arches cut through the wall (a line across an opening: owner, 2026-10-31). */
+function clearRuns(L: number, holes: Gate[], y: number, y1: number): [number, number][] {
+  const halfAt = (h: Gate, yy: number): number => {
+    const r = h.w / 2, spring = h.crown - r
+    return yy > h.crown ? 0 : yy <= spring ? r : Math.sqrt(Math.max(0, r * r - (yy - spring) * (yy - spring)))
+  }
+  const cuts = holes.map((h) => [h.x - Math.max(halfAt(h, y), halfAt(h, y1)) - 0.12, h.x + Math.max(halfAt(h, y), halfAt(h, y1)) + 0.12] as [number, number]).filter((c) => c[1] - c[0] > 0.3).sort((a, b) => a[0] - b[0])
+  const out: [number, number][] = []
+  let at = 0
+  for (const [a, b] of cuts) { if (a > at + 0.05) out.push([at, a]); at = Math.max(at, b) }
+  if (at < L - 0.05) out.push([at, L])
+  return out
+}
+/** Banded rustication from y0 to y1 on a face 0..L: each course a rough band with its shadowed channel under it, stopped at the arches. */
+function rusticate(q: MeshBuilder, L: number, y0: number, y1: number, holes: Gate[]): void {
+  for (let y = y0 + RUST_COURSE - RUST_BAND_H; y + RUST_BAND_H < y1; y += RUST_COURSE) {
+    for (const [a, b] of clearRuns(L, holes, y - RUST_CHAN_H, y + RUST_BAND_H)) {
+      rectOn(q, '-z', 0, a, b, y, y + RUST_BAND_H, RUST, RUST_D)
+      rectOn(q, '-z', 0, a, b, y - RUST_CHAN_H, y, JOINT, RUST_D * 0.5)
+    }
+  }
+}
+/** A carved panel on a pier: the moulded frame, the sunk field, the boss in the middle (a lozenge). */
+function panel(q: MeshBuilder, x: number, y0: number, y1: number, w = PANEL_W): void {
+  rectOn(q, '-z', 0, x - w / 2, x + w / 2, y0, y1, TRIM, 0.04)
+  rectOn(q, '-z', 0, x - w / 2 + 0.14, x + w / 2 - 0.14, y0 + 0.14, y1 - 0.14, PANEL_FIELD, 0.06)
+  const ym = (y0 + y1) / 2, r = Math.min(w * 0.3, (y1 - y0) * 0.22)
+  q.quad([[x, ym - r * 1.3, -0.08], [x + r, ym, -0.08], [x, ym + r * 1.3, -0.08], [x - r, ym, -0.08]], [0, 0, -1], UV, PANEL_BOSS, FIXED)
+}
 /** The ground storey up to `top`: a wall from LOW with every arch in it, the decorative ones `depth` deep to a dark back, the gates open through it. */
-function ground(q: MeshBuilder, L: number, top: number, gates: Gate[], D: number, blind: { x: number; w: number; crown: number; depth: number }[] = [], c: Rgb = STONE): void {
+function ground(q: MeshBuilder, L: number, top: number, gates: Gate[], D: number, blind: { x: number; w: number; crown: number; depth: number }[] = [], c: Rgb = STONE, rust?: [number, number]): void {
   const all = [...gates.map((g) => ({ ...g, depth: D / 2, open: true })), ...blind.filter((b) => !gates.some((g) => Math.abs(g.x - b.x) < g.w / 2 + b.w / 2 + 0.6)).map((b) => ({ ...b, open: false }))]
   all.sort((a, b) => a.x - b.x)
   let x = 0
@@ -221,7 +273,7 @@ function ground(q: MeshBuilder, L: number, top: number, gates: Gate[], D: number
     x = end
   })
   if (x < L) q.quad([[x, LOW, 0], [L, LOW, 0], [L, top, 0], [x, top, 0]], [0, 0, -1], UV, c, FIXED)
-  if (!all.length) return
+  if (rust) rusticate(q, L, rust[0], rust[1], all)
 }
 
 type Face = (q: MeshBuilder, L: number, g: Gate[], D: number) => void
@@ -262,6 +314,7 @@ function napoleon(statues: boolean): Face {
         const xp = x + bay / 2
         if (i % 3 === 2) fin(q, xp - 1, xp + 1, 10.4, 19.4, 0.3, BAND)
         else if (statues) {
+          panel(q, xp, 14.8, 18.9)
           block(q, xp - 0.45, xp + 0.45, -0.95, 0, 10.4, 11, TRIM); fig(q, xp, 11, -0.55, 3.2, TRIM)
           for (const s of [-COL_SPREAD, COL_SPREAD]) classicalColumn(q, xp + s, -COL_OUT, LOW, COL_TOP, COL_R, shade(STONE, 1.08), { order: 'corinthian', tier: 'mid', tag: plain, trim: TRIM })
         }
@@ -278,11 +331,15 @@ const rivoli: Face = (q, L, g, D) => {
   const n = Math.max(1, Math.round(L / 5.6))
   const bay = L / n
   const blind: { x: number; w: number; crown: number; depth: number }[] = []
-  ground(q, L, 20, g, D, blind)
+  ground(q, L, 20, g, D, blind, STONE, [0.3, 7.1])
   for (let i = 0; i < n; i++) {
     const x = (i + 0.5) * bay
     if (g.some((h) => Math.abs(h.x - x) < h.w / 2 + 1.6)) { win(q, x, 14.8, 1.9, 3.1); continue }
+    if (ARCH_REVEAL > 0) archOn(q, '-z', 0, x, 1.4 - ARCH_REVEAL * 0.5, 2.5 + 2 * ARCH_REVEAL, 5.2 + ARCH_REVEAL * 1.5, DEEP, 0.055)
     archOn(q, '-z', 0, x, 1.4, 2.5, 5.2, GLASS)
+    // the carved panels on the pier to the right, both storeys (not behind a pilaster, nor beside a gate)
+    const xp = x + bay / 2
+    if (i < n - 1 && (i + 1) % 3 !== 0 && !g.some((h) => Math.abs(h.x - xp) < h.w / 2 + 2.4)) { panel(q, xp, 8.6, 12.6); panel(q, xp, 14.9, 17.7) }
     win(q, x, 8.4, 2, 4.6, false)
     if (i % 2) pedimentOn(q, '-z', 0, x - 1.5, x + 1.5, 13.1, 0.8, 0.25, TRIM)
     win(q, x, 14.8, 1.9, 3.1, false)
@@ -323,10 +380,11 @@ const seine: Face = (q, L, g, D) => {
     if (at < L) out.push([at, L])
     return out
   }
-  for (let y = 2; y < 8.4; y += 1) for (const [a, b] of runs(y, y + 0.09)) rectOn(q, '-z', 0, a, b, y, y + 0.09, BAND, 0.025)
+  for (let y = 2; y < 8.4; y += 1) for (const [a, b] of runs(y, y + 0.09)) rectOn(q, '-z', 0, a, b, y, y + 0.09, JOINT, 0.025)
   for (let i = 0; i < n; i++) {
     const x = (i + 0.5) * b
     const hit = g.some((h) => Math.abs(h.x - x) < h.w / 2 + 2)
+    if (!hit && ARCH_REVEAL > 0) archOn(q, '-z', 0, x, 1.5 - ARCH_REVEAL * 0.5, 2.6 + 2 * ARCH_REVEAL, 4.4 + ARCH_REVEAL * 1.5, DEEP, 0.055)
     if (!hit) archOn(q, '-z', 0, x, 1.5, 2.6, 4.4, GLASS)
     if (!hit) rectOn(q, '-z', 0, x - 0.9, x + 0.9, 6.2, 8, GLASS, 0.06)
     if (!g.some((h) => Math.abs(h.x - x) < h.w / 2 + 1.2 && h.crown > 10)) win(q, x, 10.2, 2.4, 6)
@@ -438,7 +496,7 @@ const perrault: Face = (q, L, g, D) => {
   const FW = 14
   ground(q, L, 27, g, D, [])
   // the ground storey's rustication: shadowed joints every 0.7 m, and its cornice
-  for (let y = 0.7; y < 9; y += 0.7) rectOn(q, '-z', 0, 0, L, y, y + 0.07, shade(STONE, 0.8), 0.02)
+  for (let y = 0.7; y < 9; y += 0.7) rectOn(q, '-z', 0, 0, L, y, y + 0.07, JOINT, 0.02)
   cornice(q, 0, L, 9, 10, 0.55, TRIM)
   fin(q, 0, L, 10, 10.6, 0.12, TRIM)
   for (let i = 0; i < n; i++) {
@@ -475,7 +533,8 @@ const perrault: Face = (q, L, g, D) => {
   // ---- the frontispiece
   const P = 1.3
   block(q, m - FW, m + FW, -P, 0, 10.6, 25, COURT)
-  q.quad([[m - FW, 10.6, -P], [m + FW, 10.6, -P], [m + FW, 10.6, 0], [m - FW, 10.6, 0]], [0, -1, 0], UV, BAND, FIXED)
+  // (its soffit a hair under the block's own bottom and the column plinths': in their plane it flickered through them, owner 2026-12-09 at 48.861108, 2.338977)
+  q.quad([[m - FW, 10.6 - ZF, -P], [m + FW, 10.6 - ZF, -P], [m + FW, 10.6 - ZF, 0], [m - FW, 10.6 - ZF, 0]], [0, -1, 0], UV, BAND, FIXED)
   const F = new MeshBuilder()
   // (drawn on the frontispiece's face, then pushed out to it)
   archOn(F, '-z', 0, m, 11.4, 4.2, 9.6, GLASS, 0.06)
@@ -486,7 +545,7 @@ const perrault: Face = (q, L, g, D) => {
   }
   shift(q, F, -P)
   for (const s of [-12.6, -11, -3.8, -2.2, 2.2, 3.8, 11, 12.6]) classicalColumn(q, m + s, -P - 0.5, 10.6, 24, 0.55, shade(STONE, 1.08), { order: 'corinthian', tier: 'mid', tag: plain, trim: TRIM })
-  block(q, m - FW - 0.6, m + FW + 0.6, -P - 1.2, 0, 24, 25.8, TRIM)
+  block(q, m - FW - 0.6, m + FW + 0.6, -P - 1.2, 0, 24, 25.8 + ZF, TRIM)
   // the pediment: the tympanum, its relief, the raking cornices
   const Y = 25.8, H = 4.6, z = -P - 1.2
   q.quad([[m - FW - 0.6, Y, z], [m + FW + 0.6, Y, z], [m, Y + H, z], [m, Y + H, z]], [0, 0, -1], UV, TRIM, FIXED)
@@ -533,7 +592,7 @@ const colonnade: Face = (q, L, g, D) => {
       }
     }
     q.quad([[a, Y0 + 0.02, -0.6], [b, Y0 + 0.02, -0.6], [b, Y0 + 0.02, REC], [a, Y0 + 0.02, REC]], [0, 1, 0], UV, BAND, FIXED)
-    q.quad([[a, CAP, -0.6], [b, CAP, -0.6], [b, CAP, REC], [a, CAP, REC]], [0, -1, 0], UV, shade(STONE, 0.72), FIXED)
+    q.quad([[a, CAP - ZF, -0.6], [b, CAP - ZF, -0.6], [b, CAP - ZF, REC], [a, CAP - ZF, REC]], [0, -1, 0], UV, shade(STONE, 0.72), FIXED)
   }
   // the entablature and the balustrade, the length of it
   block(q, 0, L, -0.65, REC + 1, CAP, CAP + 3, TRIM)
@@ -566,7 +625,7 @@ const colonnade: Face = (q, L, g, D) => {
 }
 
 /** A wing: its two faces (walk A→B: `right`, then `left` coming back), its ends, its roof. */
-interface WingOpts { right: Face; left: Face; eaves: number; roof?: number; set?: number; flat?: boolean; gates?: Gate[]; dormers?: number; ends?: boolean; roofY?: number }
+interface WingOpts { right: Face; left: Face; eaves: number; roof?: number; set?: number; flat?: boolean; gates?: Gate[]; dormers?: number; ends?: boolean; roofY?: number; endIn?: number }
 function wing(out: MeshBuilder, A: P, B: P, D: number, o: WingOpts): void {
   const L = Math.hypot(B[0] - A[0], B[1] - A[1])
   const ex = (B[0] - A[0]) / L, ez = (B[1] - A[1]) / L
@@ -595,9 +654,12 @@ function wing(out: MeshBuilder, A: P, B: P, D: number, o: WingOpts): void {
   if (topR < rise - 0.02) q.quad([[0, topR, -hi], [L, topR, -hi], [L, rise, -hi], [0, rise, -hi]], [0, 0, -1], UV, STONE, FIXED)
   if (topL < rise - 0.02) q.quad([[L, topL, hi], [0, topL, hi], [0, rise, hi], [L, rise, hi]], [0, 0, 1], UV, STONE, FIXED)
   // the ends (x along the wing, z = 0 its axis)
+  // (`endIn` sets them back, for a wing whose end lies in the plane of its neighbour's face: the Colonnade's ends were the Cour
+  //  Carrée's outer fronts, and flickered through their pilasters and strings)
   if (o.ends) {
-    q.quad([[0, LOW, -h], [0, LOW, h], [0, o.eaves, h], [0, o.eaves, -h]], [-1, 0, 0], UV, STONE, FIXED)
-    q.quad([[L, LOW, h], [L, LOW, -h], [L, o.eaves, -h], [L, o.eaves, h]], [1, 0, 0], UV, STONE, FIXED)
+    const e0 = o.endIn ?? 0, e1 = L - e0
+    q.quad([[e0, LOW, -h], [e0, LOW, h], [e0, o.eaves, h], [e0, o.eaves, -h]], [-1, 0, 0], UV, STONE, FIXED)
+    q.quad([[e1, LOW, h], [e1, LOW, -h], [e1, o.eaves, -h], [e1, o.eaves, h]], [1, 0, 0], UV, STONE, FIXED)
   }
   const ry = o.roofY ?? o.eaves
   if (o.flat) {
@@ -608,7 +670,7 @@ function wing(out: MeshBuilder, A: P, B: P, D: number, o: WingOpts): void {
     const R = o.roof ?? 7
     const set = o.set ?? 3.6
     roof(q, 0, L, -h - 0.1, h + 0.1, ry, R, 0.01, set + 0.1, SLATE)
-    q.quad([[0, ry + R, -h + set], [L, ry + R, -h + set], [L, ry + R, h - set], [0, ry + R, h - set]], [0, 1, 0], UV, shade(LEAD, 0.9), FIXED)
+    q.quad([[0, ry + R + ZF, -h + set], [L, ry + R + ZF, -h + set], [L, ry + R + ZF, h - set], [0, ry + R + ZF, h - set]], [0, 1, 0], UV, shade(LEAD, 0.9), FIXED)
     if (o.dormers) {
       const n = Math.max(1, Math.round(L / o.dormers))
       for (let i = 0; i < n; i++) {
@@ -685,8 +747,8 @@ function grandFront(p: MeshBuilder, name: string, hw: number, gates: number[], c
     // the windows of the first floor and their rusticated flank
     win(q, s * 5.6, 13.2, 2.1, 5)
     win(q, s * 12, 13.2, 2.1, 4.4)
-    pedimentOn(q, '-z', 0, s * 12 - 1.8, s * 12 + 1.8, 18, 0.9, 0.3, TRIM)
-    fin(q, s * hw - s * 1.2 - 1.2, s * hw - s * 1.2 + 1.2, 11.6, 23.4, 0.3, BAND)
+    pedimentOn(q, '-z', 0, s * 12 - 1.8, s * 12 + 1.8, 18, 0.9, 0.3 + 2 * ZF, TRIM) // (clear of the flank's fin at 0.3 and its grooves at 0.33)
+    fin(q, s * hw - s * 1.2 - 1.2 + (s < 0 ? ZF : 0), s * hw - s * 1.2 + 1.2 - (s > 0 ? ZF : 0), 11.6, 23.4, 0.3, BAND) // (its outer end off the cornice's)
     for (let y = 12.5; y < 23; y += 0.75) rectOn(q, '-z', 0, s * hw - s * 1.2 - 1.2, s * hw - s * 1.2 + 1.2, y, y + 0.1, DEEP, 0.33)
     // the second floor's small windows, with their carved panels
     for (const x of [5.6, 12]) { win(q, s * x, 20.5, 1.6, 2, false); rectOn(q, '-z', 0, s * x + 1.15, s * x + 2.2, 20.4, 22.6, TRIM, 0.08) }
@@ -764,14 +826,14 @@ function grand(out: MeshBuilder, P0: P, f: P, o: PavOpts): void {
   const T = 1.2
   q.quad([[-10, 24.4, d - T], [-10, 24.4, T], [-10, 31.8, T], [-10, 31.8, d - T]], [-1, 0, 0], UV, STONE, FIXED)
   q.quad([[10, 24.4, T], [10, 24.4, d - T], [10, 31.8, d - T], [10, 31.8, T]], [1, 0, 0], UV, STONE, FIXED)
-  block(q, -hw, hw, 0, d, 24.2, 24.4, LEAD)
+  block(q, -hw + ZF, hw - ZF, ZF, d - ZF, 24.2, 24.4, LEAD)
   const cz = d / 2
   squareDome(q, 0, cz, 31.8, 9.8, DOME_H, SLATE, 8, d / 2 - T - 0.3)
   // the crown
   const top = 31.8 + DOME_H - 0.5
-  block(q, -2.8, 2.8, cz - 1.8, cz + 1.8, top, top + 0.7, DARK)
-  for (const s of [-1, 1]) prism(q, s * 2.8, cz, top + 0.1, top + 1.7, 0.6, 5, DARK, FIXED, 0.2)
-  prism(q, 0, cz, top + 0.7, top + 2.5, 0.8, 6, DARK, FIXED, 0.35)
+  block(q, -2.8, 2.8, cz - 1.8, cz + 1.8, top, top + 0.7, GILT)
+  for (const s of [-1, 1]) prism(q, s * 2.8, cz, top + 0.1, top + 1.7, 0.6, 5, GILT, FIXED, 0.2)
+  prism(q, 0, cz, top + 0.7, top + 2.5, 0.8, 6, GILT, FIXED, 0.35)
   // the chimneys either side of the dome, as stone blocks
   for (const s of [-1, 1]) {
     const ch = 31.8 + DOME_H * 0.75
@@ -800,7 +862,7 @@ function roofPav(out: MeshBuilder, P0: P, f: P, o: { hw: number; d: number; eave
   const q = new MeshBuilder()
   const { hw, d, eaves, rise } = o
   const side = (p: MeshBuilder, W: number): void => {
-    ground(p, 2 * W, eaves, [], 8)
+    ground(p, 2 * W, eaves, [], 8, [], STONE, [0.6, 8.2])
     const n = Math.max(2, Math.round((2 * W) / 6.2))
     const b = (2 * W) / n
     const tiers = eaves > 27 ? [[2, 6, true], [10.2, 6.4, false], [18.4, 4.8, false]] as const : [[2, 5, true], [10, 6, false]] as const
@@ -812,8 +874,8 @@ function roofPav(out: MeshBuilder, P0: P, f: P, o: { hw: number; d: number; eave
       }
       pedimentOn(p, '-z', 0, x - 1.7, x + 1.7, 16.9, 0.9, 0.28, TRIM)
     }
-    fin(p, 0, 1.3, 1, eaves - 1.4, 0.3, BAND)
-    fin(p, 2 * W - 1.3, 2 * W, 1, eaves - 1.4, 0.3, BAND)
+    fin(p, ZF, 1.3, 1, eaves - 1.4, 0.3, BAND)
+    fin(p, 2 * W - 1.3, 2 * W - ZF, 1, eaves - 1.4, 0.3, BAND)
     cornice(p, 0, 2 * W, 8.2, 8.9, 0.45, TRIM)
     cornice(p, 0, 2 * W, eaves - 1.4, eaves, 0.9, TRIM)
   }
@@ -855,7 +917,7 @@ export function louvrePalace(out: MeshBuilder): void {
   wing(out, [73.5, -103], [108.5, 1.5], 19, { left: nap, right: ccW, eaves: 24, roof: 9, set: 4, dormers: 13, gates: [{ x: 56.5, w: 5, crown: 8.6 }] })
   wing(out, [107, 15], [255, -36], 25, { right: ccN, left: perrault, eaves: 27, flat: true, roofY: 27, ends: true, gates: [{ x: 76.2, w: 5, crown: 8.6 }] })
   wing(out, [57.7, -113.5], [213.7, -167.5], 33, { right: perrault, left: ccS, eaves: 27, flat: true, roofY: 27, ends: true, gates: [{ x: 82.2, w: 5, crown: 8.6 }] })
-  wing(out, [194.8, -178.4], [251.8, -13.4], 28, { right: colonnade, left: ccE, eaves: 28, flat: true, roofY: 28, ends: true, gates: [{ x: 87, w: 5, crown: 8 }] })
+  wing(out, [194.8, -178.4], [251.8, -13.4], 28, { right: colonnade, left: ccE, eaves: 28, flat: true, roofY: 28, ends: true, endIn: 0.25, gates: [{ x: 87, w: 5, crown: 8 }] })
 
   // ---- the Cour Napoléon: the Richelieu and Denon ranges, their flanks
   wing(out, [-95.7, 96.4], [60.3, 34.4], 18, { right: nap, left: inner, eaves: 20.5, roof: 8, set: 3.6, dormers: 13.6, gates: [{ x: 79.9, w: 4.4, crown: 8.8 }, { x: RICHELIEU_PASSAGE_S, w: 4.4, crown: 8.8 }, { x: 92.9, w: 4.4, crown: 8.8 }] })

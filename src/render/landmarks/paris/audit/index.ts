@@ -34,12 +34,14 @@ import { basiliqueNotreDameDeBoulogne, hotelDeVilleBoulogne, immeubleMolitor } f
 import { grandHotel } from './grand-hotel.ts'
 import { saintEspritDaumesnil } from './saint-esprit.ts'
 import { collegeDesBernardins } from './bernardins.ts'
+import { ministereCulture } from './ministere-culture.ts'
 
 export const PARIS_AUDIT: Record<string, (out: MeshBuilder, fit: Fit) => void> = {
   basiliqueNotreDameDeBoulogne, hotelDeVilleBoulogne, immeubleMolitor,
   grandHotel,
   saintEspritDaumesnil,
   collegeDesBernardins,
+  ministereCulture,
   saintPierreDeMontrouge, saintGermainDeCharonne, saintAnneButteAuxCailles, saintMarguerite,
   saintPhilippeDuRoule,
   notreDameDesVictoires,

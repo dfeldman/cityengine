@@ -582,6 +582,39 @@ vec3 marineLook(vec3 c, vec3 n, float h) {
 }
 float bayer2(vec2 a) { a = floor(a); return fract(dot(a, vec2(0.5, a.y * 0.75))); }
 float bayer4(vec2 a) { return bayer2(0.5 * a) * 0.25 + bayer2(a); }
+// LACE, a NET quad whose uv.x is in [-2, -1]: Soler's stainless résille on the Ministère de la Culture (2004,
+// landmarks/paris/audit/ministere-culture.ts). One quad is one panel, uv (-2..-1, v..v+1), floor(uv.y) its variant. A
+// crackle of branching lines (the cell edges of a jittered grid, gapped in blotches so branches end) inside a panel frame;
+// what is not steel is discarded. A line thinner than a pixel is widened to one and thinned by the dither instead, so the
+// panel keeps its mean cover far off rather than sparkling.
+#define LACE_PW 2.7
+#define LACE_PH 3.6
+#define LACE_CELL 0.62
+#define LACE_LINE 0.1
+#define LACE_FRAME 0.11
+#define LACE_GAP 0.38
+float laceKeep(vec2 uv) {
+  vec2 m = vec2(uv.x + 2.0, fract(uv.y)) * vec2(LACE_PW, LACE_PH);
+  float seed = floor(uv.y) * 7.31 + 1.7;
+  vec2 q = m / LACE_CELL * vec2(1.0, 0.8);
+  vec2 cell = floor(q);
+  float best = 9.0, second = 9.0;
+  for (float dx = -1.0; dx < 1.5; dx += 1.0) {
+    for (float dz = -1.0; dz < 1.5; dz += 1.0) {
+      vec2 o = cell + vec2(dx, dz);
+      vec2 at = o + 0.1 + 0.8 * vec2(hash2(o + seed), hash2(o + seed + 17.0));
+      float d = length(q - at);
+      if (d < best) { second = best; best = d; } else if (d < second) { second = d; }
+    }
+  }
+  float dl = 0.5 * (second - best) * LACE_CELL;
+  float df = min(min(m.x, LACE_PW - m.x), min(m.y, LACE_PH - m.y));
+  float px = 0.75 * max(fwidth(m.x), fwidth(m.y));
+  float wl = 0.5 * LACE_LINE, wf = 0.5 * LACE_FRAME;
+  float el = max(wl, px), ef = max(wf, px);
+  float gap = step(LACE_GAP, vnoise(m * 0.9 + seed));
+  return max(gap * step(dl, el) * wl / el, step(df, ef) * wf / ef);
+}
 void main(void) {
   vec3 n = normalize(vNormal);
   /*
@@ -590,8 +623,12 @@ void main(void) {
    * close up, so the share kept rises at grazing angles, as a real net greys over where you see it slantwise.
    */
   if (vSurface > 22.5 && vSurface < 23.5) {
-    float edgeOn = 1.0 - abs(dot(n, vView));
-    if (bayer4(gl_FragCoord.xy) > mix(0.3, 0.8, edgeOn * edgeOn)) discard;
+    if (vUV.x < -0.5) {
+      if (bayer4(gl_FragCoord.xy) >= laceKeep(vUV)) discard;
+    } else {
+      float edgeOn = 1.0 - abs(dot(n, vView));
+      if (bayer4(gl_FragCoord.xy) > mix(0.3, 0.8, edgeOn * edgeOn)) discard;
+    }
   }
   float sunDot = dot(n, -normalize(sunDir));
   float sun = max(sunDot, 0.0);

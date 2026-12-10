@@ -2582,22 +2582,6 @@
  },
  {
   "osm": [
-   "way/54046934"
-  ],
-  "name": "Ministère de la Culture et de la Communication",
-  "procedural": "parisCivic",
-  "kit": {
-   "kind": "ministere",
-   "p": 5,
-   "seed": 3247
-  },
-  "height": 29.2,
-  "front": 105,
-  "sign": false,
-  "note": "Written by tools/paris-civic.ts: ministere, APUR period 5."
- },
- {
-  "osm": [
    "way/54047170"
   ],
   "name": "Église Notre-Dame des Pauvres",

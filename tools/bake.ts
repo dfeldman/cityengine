@@ -160,6 +160,7 @@ import { classifierFor } from '../src/city/building-types.ts'
 import { districtOf } from '../src/city/sf/btype.ts'
 import { buildSigns } from './signs.ts'
 import { insetNested } from '../src/city/nesting.ts'
+import { cutArcadeStrips } from '../src/city/arcade-cut.ts'
 import { GroundModel } from '../src/map/ground.ts'
 import { writeV3 } from './v3-writer.ts'
 import { HUGE_AREA_SPAN, tooBigForAnArea } from '../src/city/park-planting.ts'
@@ -5289,6 +5290,15 @@ async function bake(spec: CitySpec): Promise<void> {
       if (!held) { delete R.b.minHeight; grounded++ }
     }
     if (grounded) console.log(`  raised buildings with nothing under them, grounded: ${grounded}`)
+  }
+  /*
+   * ARCADE CUT-BACK (owner, 2026-12-09, Rue de Rivoli): a block mapped whole from the ground AND with its raised gallery strip
+   * over the street face has the strip's footprint cut out of the outline, so the gallery is open ground under the strip and
+   * render/arcades.ts stands the strip on its arcade (city/arcade-cut.ts: the rule and its thresholds). ARCADE_CUT=0 off.
+   */
+  if (spec.region === 'paris' && process.env.ARCADE_CUT !== '0') {
+    const ac = cutArcadeStrips(buildings, kept)
+    console.log(`  arcade cut-back: ${ac.cut} gallery strips cut out of ${ac.hosts} outlines (skipped ${JSON.stringify(ac.skipped)})`)
   }
   /*
    * SURVEY PINS (2026-11-07, Pont National's right bank: Quai de Bercy dives under the bridgehead in three 40 m layer -1 tunnels, the

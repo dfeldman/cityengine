@@ -74,14 +74,20 @@ function closedTest(proj: Projection, specs: ClosedSpec[]): ((e: Edge) => boolea
   const boxes = specs.map((c) => {
     const p = proj.toLocal(c), t = (c.rotateDeg * Math.PI) / 180
     // local +z along bearing rotateDeg, +x along bearing rotateDeg + 90 (x east, z north)
-    return { x: p.x, z: p.z, zx: Math.sin(t), zz: Math.cos(t), xx: Math.cos(t), xz: -Math.sin(t), hx: c.hx, hz: c.hz }
+    return { x: p.x, z: p.z, zx: Math.sin(t), zz: Math.cos(t), xx: Math.cos(t), xz: -Math.sin(t), hx: c.hx, hz: c.hz, names: c.names ? new Set(c.names) : null }
   })
-  const inside = (q: { x: number; z: number }): boolean => boxes.some((b) => {
+  const inBox = (b: (typeof boxes)[number], q: { x: number; z: number }): boolean => {
     const dx = q.x - b.x, dz = q.z - b.z
     return Math.abs(dx * b.xx + dz * b.xz) < b.hx && Math.abs(dx * b.zx + dz * b.zz) < b.hz
-  })
+  }
+  const solid = boxes.filter((b) => !b.names)
+  const named = boxes.filter((b) => b.names)
+  const inside = (q: { x: number; z: number }): boolean => solid.some((b) => inBox(b, q))
   return (e) => {
     if (e.id < 0 || !CLOSED_KINDS.has(e.kind ?? '')) return false
+    // a box with `names` closes only the walks it names, wherever one touches it (no end rule: the walks it does not name stay)
+    if (e.name && named.some((b) => b.names!.has(e.name!) && e.points.some((q) => inBox(b, q)))) return true
+    if (!solid.length) return false
     const n = e.points.filter(inside).length
     return n > e.points.length / 2 || inside(e.points[0]) || inside(e.points[e.points.length - 1])
   }
@@ -149,7 +155,8 @@ function keepOut(proj: Projection, specs: KeepOutSpec[], edges: Edge[]): Edge[] 
 /** a hand-laid walk's loose end joins the nearest way's end this near (m) */
 const WALK_SNAP = 12
 
-/** overrides.ts `WalkSpec`s as map edges: ids and nodes from −800 000 000 down, clear of the garden walks' */
+/** overrides.ts `WalkSpec`s as map edges: ids and nodes from −800 000 000 down, clear of the garden walks'. `trail`, so the bike
+ * graph keeps one however short or near a street (`classify`): it was laid by hand to be ridden. */
 function handWalks(proj: Projection, specs: WalkSpec[], edges: Edge[], heightAt: (x: number, z: number) => number): Edge[] {
   if (!specs.length) return []
   const ends: { n: number; p: { x: number; z: number } }[] = []
@@ -178,7 +185,7 @@ function handWalks(proj: Projection, specs: WalkSpec[], edges: Edge[], heightAt:
       if (Math.hypot(a.p.x - pts[0].x, a.p.z - pts[0].z) > 0.01) pts.unshift(a.p)
       if (Math.hypot(b.p.x - pts[pts.length - 1].x, b.p.z - pts[pts.length - 1].z) > 0.01) pts.push(b.p)
       out.push({ id: next--, a: a.n, b: b.n, points: pts, length: lengthOf(pts), surface: 'gravel', width: 3, walk: 0, name: w.name,
-        foot: true, kind: 'footway', heights: pts.map((q) => Math.round(heightAt(q.x, q.z) * 100) / 100) })
+        foot: true, kind: 'footway', trail: true, heights: pts.map((q) => Math.round(heightAt(q.x, q.z) * 100) / 100) })
     }
   }
   return out
