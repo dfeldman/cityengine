@@ -1887,6 +1887,58 @@
   },
   {
     "osm": [
+      "way/64658247",
+      "way/64658259"
+    ],
+    "name": "Sciences Po (27 rue Saint-Guillaume)",
+    "procedural": "sciencesPoGuillaume",
+    "lat": 48.85401,
+    "lon": 2.328586,
+    "rotateDeg": 0,
+    "size": [
+      110,
+      90
+    ],
+    "height": 23,
+    "stone": false,
+    "madeBy": "claude-opus-5-5",
+    "note": "Sciences Po's main building, 27 rue Saint-Guillaume: the street front with three round-arched portals behind black scroll grilles, 'SciencesPo' on the centre transom, iron balconies, flags and a slate mansard; two glass-roofed light courts; the tall west wing and the arcaded gallery on the garden; the garden wing (way/64658259). Frame turned 48.7 degrees. docs/landmarks/MODEL-SCIENCES-PO.md",
+    "shadow": false,
+    "sign": false
+  },
+  {
+    "osm": [
+      "relation/1002118",
+      "way/148485099",
+      "way/338610244",
+      "way/338610246",
+      "way/338610248",
+      "way/338610249",
+      "way/338610250",
+      "way/338613289",
+      "way/338613290",
+      "way/338613291",
+      "way/338613292",
+      "way/338613293"
+    ],
+    "name": "Sciences Po (1 Saint-Thomas)",
+    "procedural": "sciencesPoSaintThomas",
+    "lat": 48.856141,
+    "lon": 2.32845,
+    "rotateDeg": 0,
+    "size": [
+      120,
+      125
+    ],
+    "height": 20,
+    "stone": false,
+    "madeBy": "claude-opus-5-5",
+    "note": "Sciences Po's 1 Saint-Thomas campus, the former Dominican novitiate and Hotel de l'Artillerie (reopened 2022): the pavilion on place Saint-Thomas-d'Aquin with its arched door, lettering, quoins and curved pediment; the mansard wings; the cloister arcade of the Cour Sebastopol and its parterre; the big court with the dug-out garden's skylights and planted strips and the Pavillon de l'Innovation. Frame turned 56.5 degrees. docs/landmarks/MODEL-SCIENCES-PO.md",
+    "shadow": false,
+    "sign": false
+  },
+  {
+    "osm": [
       "relation/975976"
     ],
     "name": "Hôtel de Vendôme (École des Mines)",
