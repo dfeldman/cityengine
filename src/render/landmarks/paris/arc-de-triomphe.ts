@@ -734,54 +734,139 @@ function terrace(out: MeshBuilder): void {
   }
 }
 
-/** Under the vault: the slab of the Unknown Soldier, its flame in a bronze rose, the low chain round them. Standing at grade. */
+/**
+ * Under the vault: the tomb of the Unknown Soldier, off the owner's two photographs (2026-12-10). A grey granite slab nearly flush
+ * with the floor in a brass border, its inscription in six lines and the dates; at its head (+z, the Grande Armée side) the bronze
+ * rose on its square plate, a sunburst round a dark bowl the flame rises out of; the square dark-bronze posts and their heavy
+ * chain down both sides and across the head, the foot left open with its bronze plaque; wreaths of poppies against the posts.
+ */
+const TOMB = {
+  slab: { hx: 1.1, z0: -2.4, z1: 1.55, y: 0.07 }, border: 0.12,
+  plate: { hx: 0.85, z0: 1.6, z1: 3.15 }, rose: { z: 2.38, r: 0.62, ribs: 28, bowl: 0.24 },
+  post: { r: 0.17, h: 0.55, cap: 0.08, x: 1.8, zs: [-2.75, -1.1, 0.55, 2.2], head: [0.62, 3.45] as [number, number] },
+  chain: { y: 0.42, sag: 0.17, links: 7, r: 0.035 },
+}
+/** The inscription's lines, by width in metres, from the head down: ICI / REPOSE / UN SOLDAT / FRANÇAIS / MORT / POUR LA PATRIE, the dates. */
+const EPITAPH: [number, number][] = [[1.0, 0.33], [0.78, 0.72], [0.56, 1.25], [0.34, 1.15], [0.12, 0.55], [-0.1, 1.45], [-0.85, 1.2]]
+
 function tomb(out: MeshBuilder, g: number): void {
-  const granite = hex('#7f7a72')
-  const bronze: Rgb = [0.33, 0.27, 0.17]
-  block(out, -1.1, 1.1, -2.1, 2.1, g, g + 0.14, granite)
-  block(out, -0.75, 0.75, -1.75, 1.2, g + 0.14, g + 0.17, shade(granite, 1.15))
-  // the flame's rose, at the head of the slab, toward the Champs-Élysées' side
-  prism(out, 0, 1.6, g + 0.14, g + 0.3, 0.42, 10, bronze, surfaceTag('metal'), 0.34)
-  for (let i = 0; i < 3; i++) {
-    const a = (i / 3) * Math.PI * 2 + 0.4
-    prism(out, Math.cos(a) * 0.1, 1.6 + Math.sin(a) * 0.1, g + 0.28, g + 0.28 + 0.75 + i * 0.12, 0.13, 5, i ? [1, 0.55, 0.12] : [1, 0.78, 0.25], EMIT, 0.01)
+  const granite = hex('#8f8c85')
+  const brass: Rgb = [0.62, 0.45, 0.24]
+  const bronze: Rgb = [0.5, 0.35, 0.18]
+  const darkBronze: Rgb = [0.17, 0.18, 0.16]
+  const metal = surfaceTag('metal')
+  const { slab, border, plate, rose, post, chain } = TOMB
+  const top = g + slab.y
+  // the slab in its brass border, and the bronze plate the rose stands on
+  block(out, -slab.hx - border, slab.hx + border, slab.z0 - border, slab.z1 + border, g, top - 0.03, brass)
+  block(out, -slab.hx, slab.hx, slab.z0, slab.z1, g, top, granite)
+  block(out, -plate.hx, plate.hx, plate.z0, plate.z1, g, top - 0.015, shade(bronze, 1.15))
+  // the inscription, letter by letter as dark strokes, read from the foot
+  const ink = shade(granite, 0.45)
+  for (const [z, w] of EPITAPH) {
+    const lh = z < -0.5 ? 0.17 : 0.13, n = Math.max(2, Math.round(w / 0.12))
+    for (let i = 0; i < n; i++) {
+      const x0 = -w / 2 + (i * w) / n + 0.022, x1 = -w / 2 + ((i + 1) * w) / n - 0.022
+      out.quad([[x0, top + 0.015, z - lh / 2], [x1, top + 0.015, z - lh / 2], [x1, top + 0.015, z + lh / 2], [x0, top + 0.015, z + lh / 2]], [0, 1, 0], UV, ink, surfaceTag('granite'))
+    }
   }
-  // the low bronze posts and their chain, round the slab
-  const iron: Rgb = [0.15, 0.15, 0.14]
-  const c: [number, number][] = [[-1.9, -2.9], [1.9, -2.9], [1.9, 2.9], [-1.9, 2.9]]
-  for (let i = 0; i < 4; i++) {
-    const a = c[i], b = c[(i + 1) % 4]
-    prism(out, a[0], a[1], g, g + 0.55, 0.06, 5, iron, surfaceTag('metal'), 0.05)
-    strut(out, [a[0], g + 0.5, a[1]], [(a[0] + b[0]) / 2, g + 0.35, (a[1] + b[1]) / 2], 0.03, 0.03, iron, surfaceTag('metal'), false)
-    strut(out, [(a[0] + b[0]) / 2, g + 0.35, (a[1] + b[1]) / 2], [b[0], g + 0.5, b[1]], 0.03, 0.03, iron, surfaceTag('metal'), false)
+  // the rose: a low bronze drum, its sunburst of ribs, the dark bowl
+  prism(out, 0, rose.z, g, top + 0.07, rose.r, 32, bronze, metal, rose.r * 0.95)
+  for (let i = 0; i < rose.ribs; i++) {
+    const a = (i / rose.ribs) * Math.PI * 2
+    strut(out, [Math.cos(a) * (rose.bowl + 0.04), top + 0.075, rose.z + Math.sin(a) * (rose.bowl + 0.04)], [Math.cos(a) * rose.r * 0.92, top + 0.07, rose.z + Math.sin(a) * rose.r * 0.92], 0.012, 0.012, shade(bronze, 1.3), metal, false)
+  }
+  prism(out, 0, rose.z, top + 0.07, top + 0.13, rose.bowl, 20, shade(bronze, 0.7), metal, rose.bowl * 0.92)
+  prism(out, 0, rose.z, top + 0.13, top + 0.132, rose.bowl * 0.8, 20, [0.05, 0.04, 0.03], metal)
+  // the flame out of the bowl: an orange sheath, a pale core
+  const fy = top + 0.13
+  for (let i = 0; i < FLAME.tongues; i++) {
+    const a = (i / FLAME.tongues) * Math.PI * 2 + 0.4
+    const h = FLAME.h * (0.55 + 0.45 * Math.abs(Math.sin(i * 2.3 + 1)))
+    prism(out, Math.cos(a) * FLAME.spread, rose.z + Math.sin(a) * FLAME.spread, fy, fy + h, FLAME.r, 5, [1, 0.62, 0.18], EMIT, 0.005)
+  }
+  prism(out, 0, rose.z, fy, fy + FLAME.core, FLAME.coreR, 6, [1, 0.93, 0.62], EMIT, 0.008)
+  // the plaque at the foot, its bronze half-round
+  prism(out, 0, slab.z0 - 0.75, g, g + 0.02, 0.55, 16, bronze, metal)
+  // the posts and their chain: down each side, then in to the two posts across the head
+  const posts: [number, number][][] = [-1, 1].map((sx) => [...post.zs.map((z): [number, number] => [sx * post.x, z]), [sx * post.head[0], post.head[1]]])
+  const postAt = ([x, z]: [number, number]): void => {
+    prism(out, x, z, g, g + post.h, post.r, 4, darkBronze, metal, post.r, false, Math.PI / 4)
+    prism(out, x, z, g + post.h, g + post.h + post.cap, post.r, 4, darkBronze, metal, 0.02, true, Math.PI / 4)
+  }
+  const hang = (a: [number, number], b: [number, number]): void => {
+    let prev: [number, number, number] = [a[0], g + chain.y, a[1]]
+    for (let i = 1; i <= chain.links; i++) {
+      const t = i / chain.links, sag = chain.sag * (1 - (2 * t - 1) ** 2)
+      const p: [number, number, number] = [a[0] + (b[0] - a[0]) * t, g + chain.y - sag, a[1] + (b[1] - a[1]) * t]
+      strut(out, prev, p, chain.r, chain.r, darkBronze, metal, false)
+      prev = p
+    }
+  }
+  for (const side of posts) {
+    side.forEach(postAt)
+    for (let i = 1; i < side.length; i++) hang(side[i - 1], side[i])
+  }
+  hang(posts[0][posts[0].length - 1], posts[1][posts[1].length - 1])
+  // the wreaths against the posts: rings of poppies on straw, and sprays of white, pink and blue among leaves
+  const poppy: Rgb = [0.78, 0.06, 0.05], straw: Rgb = [0.6, 0.52, 0.25], leaf: Rgb = [0.18, 0.32, 0.14], flat = surfaceTag('stucco')
+  for (const sx of [-1, 1]) {
+    for (const z of [-2.1, 0.05]) {
+      const x = sx * (post.x + 0.4)
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2, cx = x + Math.cos(a) * 0.27, cz = z + Math.sin(a) * 0.27
+        prism(out, cx, cz, g, g + 0.07, 0.1, 5, straw, flat, 0.09)
+        prism(out, cx, cz, g + 0.07, g + 0.14, 0.09, 5, i % 4 ? poppy : shade(poppy, 0.6), flat, 0.05)
+      }
+    }
+    for (const [z, c] of [[-1.45, [0.93, 0.91, 0.86]], [1.3, [0.88, 0.5, 0.62]], [2.85, [0.25, 0.4, 0.82]]] as [number, Rgb][]) {
+      const x = sx * (post.x - 0.32)
+      prism(out, x, z, g, g + 0.09, 0.26, 7, leaf, flat, 0.22)
+      for (let i = 0; i < 5; i++) {
+        const a = i * 1.26, cx = x + Math.cos(a) * 0.12, cz = z + Math.sin(a) * 0.12
+        prism(out, cx, cz, g + 0.08, g + 0.16 + (i % 2) * 0.03, 0.07, 5, c, flat, 0.03)
+      }
+    }
   }
 }
+
+/** The bollard ring's shape: granite posts with a rounded head, heavy black chain hung in a catenary between them. */
+const RING = { r: 56, n: 64, postH: 0.72, postR: 0.17, headR: 0.12, chainY: 0.6, sag: 0.24, links: 8, chainR: 0.034 }
+/** The Unknown Soldier's flame: tongues, their height, radius and how far they stand off the rose's centre. */
+const FLAME = { tongues: 5, h: 0.3, r: 0.055, spread: 0.06, core: 0.55, coreR: 0.08 }
 
 /** The ring of stone bollards and sagging chains on the place, and the inner ring of dark posts. Each on the ground under it. */
 function rings(out: MeshBuilder, fit: Fit, g: number): void {
   const at = (x: number, z: number): number => fit.groundAt?.(x, z) ?? g
-  const pale = hex('#d9d3c6')
-  const iron: Rgb = [0.13, 0.14, 0.14]
-  const R = 56
-  const n = 64
+  const granite = hex('#a7a299')
+  const iron: Rgb = [0.07, 0.07, 0.075]
+  const metal = surfaceTag('metal')
+  const { r: R, n } = RING
   const P = (k: number): [number, number] => [Math.cos((k / n) * Math.PI * 2) * R, Math.sin((k / n) * Math.PI * 2) * R]
   for (let k = 0; k < n; k++) {
     const [x, z] = P(k)
     const [x1, z1] = P(k + 1)
     const y = at(x, z), y1 = at(x1, z1)
-    prism(out, x, z, y - 0.1, y + 0.85, 0.2, 5, pale, 0, 0.16, false)
-    prism(out, x, z, y + 0.85, y + 1.0, 0.16, 5, iron, surfaceTag('metal'), 0.02, false)
-    // the chain, in two links of sag
-    const mx = (x + x1) / 2, mz = (z + z1) / 2
-    const my = (y + y1) / 2 + 0.42
-    strut(out, [x, y + 0.75, z], [mx, my, mz], 0.04, 0.04, iron, surfaceTag('metal'), false)
-    strut(out, [mx, my, mz], [x1, y1 + 0.75, z1], 0.04, 0.04, iron, surfaceTag('metal'), false)
+    // the post, a little tapered, and its rounded head
+    prism(out, x, z, y - 0.1, y + RING.postH, RING.postR, 8, granite, 0, RING.postR * 0.85, false)
+    prism(out, x, z, y + RING.postH, y + RING.postH + 0.07, RING.postR * 0.85, 8, granite, 0, RING.headR, false)
+    prism(out, x, z, y + RING.postH + 0.07, y + RING.postH + 0.12, RING.headR, 8, granite, 0, 0.03)
+    // the chain, hung in a catenary of short links from post to post
+    let prev: [number, number, number] = [x, y + RING.chainY, z]
+    for (let i = 1; i <= RING.links; i++) {
+      const t = i / RING.links
+      const sag = RING.sag * (1 - (2 * t - 1) ** 2)
+      const p: [number, number, number] = [x + (x1 - x) * t, y + (y1 - y) * t + RING.chainY - sag, z + (z1 - z) * t]
+      strut(out, prev, p, RING.chainR, RING.chainR, iron, metal, false)
+      prev = p
+    }
   }
   const m = 56
   for (let k = 0; k < m; k++) {
     const x = Math.cos((k / m) * Math.PI * 2) * 39, z = Math.sin((k / m) * Math.PI * 2) * 39
     const y = at(x, z)
-    prism(out, x, z, y - 0.1, y + 0.7, 0.07, 5, iron, surfaceTag('metal'), 0.06, false)
+    prism(out, x, z, y - 0.1, y + 0.7, 0.07, 6, iron, metal, 0.06, false)
+    prism(out, x, z, y + 0.7, y + 0.76, 0.06, 6, iron, metal, 0.02)
   }
 }
 
@@ -791,8 +876,8 @@ function place(out: MeshBuilder, fit: Fit, g: number): void {
   // (the Étoile's terre-plein is setts and grey flags; the flags drawn as 'concrete' lit to a cream disc round the arch, 2026-11-16)
   const flags: Rgb = hex('#7d766b')
   const setts: Rgb = hex('#625a54')
-  const n = 40
-  const radii: [number, Rgb][] = [[13, flags], [26, flags], [39, flags], [47.5, setts], [56.2, setts]]
+  const n = 96
+  const radii: [number, Rgb][] = [[4, flags], [8, flags], [11, flags], [13, flags], [16, flags], [19.5, flags], [22.5, flags], [26, flags], [32, flags], [39, flags], [47.5, setts], [56.2, setts]]
   for (let j = 0; j < radii.length; j++) {
     const r1 = radii[j][0], r0 = j ? radii[j - 1][0] : 0
     const c = radii[j][1]
@@ -800,6 +885,9 @@ function place(out: MeshBuilder, fit: Fit, g: number): void {
       const a0 = (i / n) * Math.PI * 2, a1 = ((i + 1) / n) * Math.PI * 2
       const P = (r: number, a: number): V => { const x = Math.cos(a) * r, z = Math.sin(a) * r; return [x, at(x, z), z] }
       const tag = surfaceTag('granite')
+      // (none under the arch itself: the passage has its own pavement and the tomb, which a disc at ground + 0.1 buried)
+      const inside = (r: number, a: number): boolean => Math.abs(Math.cos(a) * r) < HX && Math.abs(Math.sin(a) * r) < HZ
+      if (inside(r0, a0) && inside(r1, a0) && inside(r1, a1) && inside(r0, a1)) continue
       out.quad([P(r0, a0), P(r1, a0), P(r1, a1), P(r0, a1)], [0, 1, 0], UV, c, tag)
     }
   }
@@ -825,14 +913,15 @@ export function arcDeTriomphe(out: MeshBuilder, fit: Fit): void {
   // the solid over the vault and under the corona, closing the top of everything
   block(out, -HX, HX, -HZ, HZ, PIER, TOP - 1.9, shade(STONE, 0.9))
   terrace(out)
-  // the pavement through the passage, a hand above the ground the model is sunk in, and the tomb on it
+  // the pavement through the passage, a hand above the ground the model is sunk in (and never under the plaza at its mouths), the tomb on it
   const floor: Rgb = hex('#6f6d67')
-  out.quad([[-GW, g + 0.06, -HZ], [GW, g + 0.06, -HZ], [GW, g + 0.06, HZ], [-GW, g + 0.06, HZ]], [0, 1, 0], UV, floor, surfaceTag('granite'))
+  const fy = Math.max(g + 0.06, ...[[0, -HZ - 1], [0, HZ + 1], [-HX - 1, 0], [HX + 1, 0]].map(([x, z]) => (fit.groundAt?.(x, z) ?? g) + 0.11))
+  out.quad([[-GW, fy, -HZ], [GW, fy, -HZ], [GW, fy, HZ], [-GW, fy, HZ]], [0, 1, 0], UV, floor, surfaceTag('granite'))
   for (const s of [-1, 1]) {
     const x0 = s > 0 ? GW : -HX, x1 = s > 0 ? HX : -GW
-    out.quad([[x0, g + 0.06, -TW], [x1, g + 0.06, -TW], [x1, g + 0.06, TW], [x0, g + 0.06, TW]], [0, 1, 0], UV, floor, surfaceTag('granite'))
+    out.quad([[x0, fy, -TW], [x1, fy, -TW], [x1, fy, TW], [x0, fy, TW]], [0, 1, 0], UV, floor, surfaceTag('granite'))
   }
-  tomb(out, g + 0.06)
+  tomb(out, fy)
   rings(out, fit, g)
   place(out, fit, g)
 }

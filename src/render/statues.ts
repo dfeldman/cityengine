@@ -35,7 +35,10 @@ import type { Scene } from '@babylonjs/core/scene'
 import type { Vector3 } from '@babylonjs/core/Maths/math.vector'
 import { Plane } from '@babylonjs/core/Maths/math.plane'
 import { MeshBuilder, capPolygonWithHoles } from './buildings.ts'
-import { cartoonMaterial } from './cartoon-material.ts'
+import { cartoonMaterial, surfaceTag } from './cartoon-material.ts'
+import { VertexBuffer } from '@babylonjs/core/Buffers/buffer'
+import type { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh'
+import type { Material } from '@babylonjs/core/Materials/material'
 import { PBRMetallicRoughnessMaterial } from '@babylonjs/core/Materials/PBR/pbrMetallicRoughnessMaterial'
 import { Color3 } from '@babylonjs/core/Maths/math.color'
 import { block, hex, shade } from './landmarks/kit.ts'
@@ -277,6 +280,25 @@ const SHADERS: Record<string, { colour: [number, number, number]; metallic: numb
   // gilded lead in sun (Versailles' basins): warm gold, polished but not mirror-like, so the form still reads
   gilt: { colour: [0.86, 0.64, 0.26], metallic: 0.85, roughness: 0.32 },
 }
+/**
+ * Shaders drawn in the LANDMARK material itself (cartoon-material.ts, as stucco) rather than PBR: a sculpture cut in the same stone
+ * as the building it is set in must shade like that building, and PBR under the foliage lights keeps a face in shadow at twice the
+ * brightness the cartoon shading gives the wall round it (owner, 2026-12-10: the Arc de Triomphe's groups "in pure white against
+ * the gray arch"). The colour is painted into the model's vertices.
+ */
+const CARTOON_SHADERS: Record<string, [number, number, number]> = {
+  // the Arc de Triomphe's STONE (#e4dccb) a shade down, as its own reliefs come out
+  limestone: [0.84, 0.81, 0.75],
+}
+/** Paint a loaded mesh for the landmark material: its colour and the stucco tag in the vertex colours, a uv if it has none. */
+function paintCartoon(mesh: AbstractMesh, rgb: [number, number, number]): void {
+  const n = mesh.getTotalVertices()
+  if (!(mesh instanceof Mesh) || n <= 0) return
+  const c = new Float32Array(n * 4)
+  for (let i = 0; i < n; i++) c.set([rgb[0], rgb[1], rgb[2], surfaceTag('stucco')], i * 4)
+  mesh.setVerticesData(VertexBuffer.ColorKind, c, false, 4)
+  if (!mesh.isVerticesDataPresent(VertexBuffer.UVKind)) mesh.setVerticesData(VertexBuffer.UVKind, new Float32Array(n * 2), false, 2)
+}
 const shaderMats = new Map<string, PBRMetallicRoughnessMaterial>()
 function shaderMaterial(scene: Scene, name: string): PBRMetallicRoughnessMaterial {
   const key = name in SHADERS ? name : 'bronze'
@@ -515,7 +537,8 @@ export class Statues {
   }
 
   /** the metal a model is drawn in, if not its own texture: the entry's shader, or an untextured asset's own */
-  private metalFor(s: Slot): PBRMetallicRoughnessMaterial | null {
+  private metalFor(s: Slot): Material | null {
+    if (s.e.shader && s.e.shader in CARTOON_SHADERS) return cartoonMaterial(this.scene, 'cartoonLandmark', false)
     const info = s.e.asset ? modelInfo(s.e.asset) : null
     return s.e.shader ? shaderMaterial(this.scene, s.e.shader) : info && info.material !== 'textured' ? shaderMaterial(this.scene, info.material) : null
   }
@@ -533,7 +556,10 @@ export class Statues {
         //  stays in the container and goes with it.)
         mesh.renderingGroupId = 3
         mesh.isPickable = false
-        if (metal && mesh.getTotalVertices() > 0) mesh.material = metal
+        if (metal && mesh.getTotalVertices() > 0) {
+          if (s.e.shader && s.e.shader in CARTOON_SHADERS) paintCartoon(mesh, CARTOON_SHADERS[s.e.shader])
+          mesh.material = metal
+        }
       }
       if (this.models.get(key) !== m) { c.dispose(); return }
       m.container = c
@@ -620,7 +646,11 @@ export class Statues {
       for (const m of r.meshes) {
         m.renderingGroupId = 3
         m.isPickable = false
-        if (metal && m.getTotalVertices() > 0) { m.material?.dispose(); m.material = metal }
+        if (metal && m.getTotalVertices() > 0) {
+          m.material?.dispose()
+          if (s.e.shader && s.e.shader in CARTOON_SHADERS) paintCartoon(m, CARTOON_SHADERS[s.e.shader])
+          m.material = metal
+        }
         if (m instanceof Mesh) {
           m.onBeforeRenderObservable.add(() => { this.scene.clipPlane = cut })
           m.onAfterRenderObservable.add(() => { this.scene.clipPlane = null })
@@ -669,7 +699,7 @@ export class Statues {
     }
     // a float's private copy: meshes, their materials and textures are its own
     // (a shared metal is not this model's to dispose: let go of it first)
-    for (const m of s.holder.getChildMeshes()) if (m.material && [...shaderMats.values()].includes(m.material as PBRMetallicRoughnessMaterial)) m.material = null
+    for (const m of s.holder.getChildMeshes()) if (m.material && ([...shaderMats.values()].includes(m.material as PBRMetallicRoughnessMaterial) || m.material.name === 'cartoonLandmark')) m.material = null
     s.holder.dispose(false, true)
     s.holder = null
   }

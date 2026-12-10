@@ -571,6 +571,15 @@ const LAMP_SINK = new WeakMap<MeshBuilder, LampLight[]>()
 const WILD_PLACED: number[][] = []
 /** the station panels placed (render/station-panels.ts), [x, z, heading], for shots */
 const STATION_PANELS: number[][] = []
+/**
+ * A METRO ENTRANCE ON ITS OWN STAIR (owner, 2026-12-10, the Étoile, 48.874563, 2.295882: two entrances turned along the street
+ * stood across the stairwell OSM maps as a ring of retaining walls). Where OSM's `highway=steps` passes within this many metres of the
+ * node, the entrance is set on the stair's nearest flight, turned down it, its open end at the end nearer the node (the top, where
+ * mappers put the entrance); a second node on the same flight is the same opening and is not drawn twice. 0: off.
+ */
+const METRO_STAIR_SNAP = 6
+/** …and only onto a flight about the length of a station stair (m): a long public staircase passing by is not the entrance's. */
+const METRO_STAIR_LEN: [number, number] = [2.5, 12]
 if (typeof window !== 'undefined') (window as unknown as Record<string, unknown>).__stationPanels = STATION_PANELS
 if (typeof window !== 'undefined') (window as unknown as Record<string, unknown>).__wildPlaced = WILD_PLACED
 /** lamps placed after dark, by model, for tools/perf/lamp-count.mjs */
@@ -6325,6 +6334,7 @@ export class City {
     const boards: { x: number; z: number }[] = []
     const standRows: { kind: string; x: number; z: number }[] = []
     const tramShelters: { x: number; z: number }[] = []
+    const metroStairs = new Set<string>()
     let metroRings: { x: number; z: number }[][] | null = null
     const blockRings = (): { x: number; z: number }[][] => metroRings ??= (() => {
       const rs: { x: number; z: number }[][] = []
@@ -6570,7 +6580,16 @@ export class City {
        * Montgomery: "metro station partially in road"). Moved away from the nearest carriageway until its whole outline
        * (its long side along the street, `heading`) is clear of every one.
        */
-      if (f.kind === 'metro') {
+      // (Paris's open stairs only: a BART or Muni headhouse is a building of its own, placed by the clearances below)
+      let stair = f.kind === 'metro' && pf.metro === 'guimard' ? this.metroStair(f.x, f.z) : null
+      if (stair && blockRings().some((r) => insideRing(r, stair!.x, stair!.z))) stair = null
+      if (stair) {
+        if (metroStairs.has(stair.key)) continue
+        metroStairs.add(stair.key)
+        px = stair.x
+        pz = stair.z
+        turn = stair.heading - heading
+      } else if (f.kind === 'metro') {
         const along = { x: Math.sin(heading), z: Math.cos(heading) }
         const across = { x: Math.cos(heading), z: -Math.sin(heading) }
         const corners = (cx: number, cz: number): { x: number; z: number }[] => [-1, 1].flatMap((a) => [-1, 1].map((c) =>
@@ -6613,7 +6632,9 @@ export class City {
       // and beside a Paris entrance, its totem: the yellow M in its ring on a post, what a rider sees from down the street
       // (not beside one of Guimard's own, which carries its METROPOLITAIN board instead)
       if (f.kind === 'metro' && pf.metro === 'guimard' && !this.guimardAt?.(f.x, f.z)) {
-        const tx = px + Math.sin(heading) * 2.5, tz = pz + Math.cos(heading) * 2.5
+        // (beyond the closed end of one set on its stair, clear of the stairwell's walls)
+        const th = stair ? heading + turn + Math.PI : heading, tr = stair ? 3.4 : 2.5
+        const tx = px + Math.sin(th) * tr, tz = pz + Math.cos(th) * tr
         if (!pointKerb.inside(tx, tz, 0.3)) placeModel(furniture, metroTotem, tx, 0.15, tz, heading + Math.PI / 2)
       }
     }
@@ -7037,6 +7058,49 @@ export class City {
 
   /** the bearing of the nearest carriageway — or, with `pedestrian`, of a pedestrian street too (a dock or
    * stand in one follows it, not the road crossing its end: BUGS.md #17, Rue Tiron) */
+  /** The OSM stair flight a metro entrance at (x, z) opens onto (METRO_STAIR_SNAP): its middle, the heading down it, and a key for it. */
+  private metroStair(x: number, z: number): { x: number; z: number; heading: number; key: string } | null {
+    if (!(METRO_STAIR_SNAP > 0)) return null
+    const [tx, tz] = tileOf(x, z)
+    // only where OSM maps the stairwell itself, as retaining walls: there the street-turned entrance cuts through them (most
+    // entrances have a steps way too, and stand well enough at their node — 962 of paris-centre's 1 113 would have moved)
+    const R = METRO_STAIR_SNAP + 4
+    let well = false
+    for (let dx = -1; dx <= 1 && !well; dx++) {
+      for (let dz = -1; dz <= 1 && !well; dz++) {
+        for (const w of this.railingsOf(key(tx + dx, tz + dz))) {
+          if (w.retaining === undefined) continue
+          const [a, b] = w.pts, sx = b.x - a.x, sz = b.z - a.z
+          const t = Math.max(0, Math.min(1, ((x - a.x) * sx + (z - a.z) * sz) / (sx * sx + sz * sz || 1)))
+          if (Math.hypot(a.x + sx * t - x, a.z + sz * t - z) < R) { well = true; break }
+        }
+      }
+    }
+    if (!well) return null
+    let best: { x: number; z: number; heading: number; key: string } | null = null
+    let bd = METRO_STAIR_SNAP
+    for (let dx = -1; dx <= 1; dx++) {
+      for (let dz = -1; dz <= 1; dz++) {
+        for (const e of this.edgesIn.get(key(tx + dx, tz + dz)) ?? []) {
+          if (e.kind !== 'steps') continue
+          for (let i = 2; i < e.points.length; i += 2) {
+            const ax = e.points[i - 2], az = e.points[i - 1], bx = e.points[i], bz = e.points[i + 1]
+            const sx = bx - ax, sz = bz - az, l2 = sx * sx + sz * sz
+            if (l2 < METRO_STAIR_LEN[0] ** 2 || l2 > METRO_STAIR_LEN[1] ** 2) continue
+            const t = Math.max(0, Math.min(1, ((x - ax) * sx + (z - az) * sz) / l2))
+            const d = Math.hypot(ax + sx * t - x, az + sz * t - z)
+            if (d >= bd) continue
+            bd = d
+            // local +z, the open end, toward the end nearer the node
+            const toA = Math.hypot(ax - x, az - z) < Math.hypot(bx - x, bz - z)
+            best = { x: (ax + bx) / 2, z: (az + bz) / 2, heading: toA ? Math.atan2(-sx, -sz) : Math.atan2(sx, sz), key: `${ax},${az},${bx},${bz}` }
+          }
+        }
+      }
+    }
+    return best
+  }
+
   streetBearing(x: number, z: number, pedestrian = false): number {
     const [tx, tz] = tileOf(x, z)
     let best = Infinity

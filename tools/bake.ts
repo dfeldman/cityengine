@@ -498,6 +498,9 @@ function bandOn(spec: CitySpec): boolean {
  */
 const SURVEY_MISTAKES: { lat: number; lon: number; r: number; why: string }[] = [
   { lat: 48.841329, lon: 2.273955, r: 20, why: 'the Ballon de Paris on its pad, Parc André-Citroën (owner, 2026-11-18)' },
+  // (the terre-plein is flat; the lidar read a 5 m pit on its north-west and a 1 m hump round the arch's feet off the vents and
+  //  roofs of the visitor centre and the metro under it — owner, 2026-12-10. r to just inside the roundabout's inner kerb)
+  { lat: 48.873792, lon: 2.295028, r: 58, why: "the Étoile's terre-plein round the Arc de Triomphe (owner, 2026-12-10)" },
 ]
 
 async function bake(spec: CitySpec): Promise<void> {
@@ -5907,7 +5910,7 @@ async function bake(spec: CitySpec): Promise<void> {
    * 1 m detail over it (the Garigliano deck zone's MNT, then the multi-level pass) read the balloon back in. Inside a mistake's ring the
    * detail answers the fine grid.
    */
-  if (quayDetail && SURVEY_MISTAKES.length) {
+  if (SURVEY_MISTAKES.length) {
     // (the level: the median of the ground on a rim just outside the ring — the multi-level pass relaid the fine posts from the detail
     //  too, so the grid inside is no longer the flattened one)
     const ms = SURVEY_MISTAKES.map((m) => {
@@ -5923,8 +5926,11 @@ async function bake(spec: CitySpec): Promise<void> {
         }
       }
     }
-    const atM = quayDetail.at
-    quayDetail.at = (x, z) => { const m = ms.find((q) => Math.hypot(x - q.x, z - q.z) < q.r); return m ? m.y : atM(x, z) }
+    // (a city with no quay band has no detail to answer: the fine grid alone carries the level — the Étoile's mini, 2026-12-10)
+    if (quayDetail) {
+      const atM = quayDetail.at
+      quayDetail.at = (x, z) => { const m = ms.find((q) => Math.hypot(x - q.x, z - q.z) < q.r); return m ? m.y : atM(x, z) }
+    }
     shipped = new GroundModel({
       coarse: { x0: tx0, z0: tz0, step: STEP, cols, rows, h: ground },
       fine: { x0: fx0, z0: fz0, step: FINE_STEP, cols: fcols, rows: frows, h: fineGround },
