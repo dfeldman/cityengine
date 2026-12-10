@@ -988,12 +988,14 @@ function buildBuildingRaw(
     colour: roofSpec?.colour ?? ((low || (roofSpec?.shape ?? 'flat') === 'flat') && plan.style === 'stucco'
       ? [0.5, 0.49, 0.47] as [number, number, number] : rgb(plan.palette.roof)),
   }
-  if (holes.length > 0) buildRoofAroundCourts(out, ring, holes, spec)
-  else buildRoof(out, ring, spec)
+  const reached = holes.length > 0 ? buildRoofAroundCourts(out, ring, holes, spec) : buildRoof(out, ring, spec)
+  // a pitched roof whose insets folded on an awkward outline is drawn flat (roofs.ts) — and the roofscape must know, or its
+  // lucarnes stand in the air over the flat top (owner, 2026-12-09, rue Saint-Marc: "they float above the flat roof")
+  const drawn = reached <= spec.y + 0.01 ? { ...spec, shape: 'flat' as const, height: 0 } : spec
   // a modern building carries no chimney pots, whatever the city's roofs do
   const modern = plan.style === 'opera' || plan.style === 'operaGlass' || plan.style === 'skyscraper'
   if (roofscape && !modern && (roofscape.chimneys || roofscape.dormers || roofscape.waterTanks)) {
-    addRoofscape(out, ring, spec, roofscape, {
+    addRoofscape(out, ring, drawn, roofscape, {
       wall: rgb(plan.palette.wall), bayWidth: plan.bayWidth, seed, levels: plan.levels,
       dormerUV: uvFor(atlas, `${artOf(plan.style)}/dormer`, 0) ?? uvFor(atlas, `${artOf(plan.style)}/window`, 0),
     })
