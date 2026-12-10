@@ -639,6 +639,9 @@ function drapeRigid(out: MeshBuilder, terrain: Terrain): void {
 /** retaining walls (PackedWall railing 'retaining'): how far across the wall the two grounds are read (m), the parapet over the high
  *  side, the wall's half-thickness, its buff rubble and pale coping (Montmartre's meulière, owner 2026-12-07) */
 const RETAIN_PROBE = 2.2, RETAIN_PARAPET = 0.9, RETAIN_HALF = 0.3
+/** a retaining wall's piece this near a bake quay wall (m) is that quay wall, drawn already (render/quays.ts); 0 draws it anyway. Paris:
+ *  23 of 108 km lie within 2 m of one and barely more within 5 m, the rest (Montmartre, gardens) far off */
+const RETAIN_QUAY_SKIP = 3
 const RETAIN_RUBBLE: [number, number, number] = [0.66, 0.6, 0.5], RETAIN_COPING: [number, number, number] = [0.8, 0.77, 0.7]
 
 /** A flat ribbon of the given width along a polyline: one street, one layer. */
@@ -2645,6 +2648,23 @@ export class City {
     if (raise < WT_WALL_FACE_RAISE) return false
     return !(this.region.viaduct === 'paris' && this.onOutline((v[0][0] + v[1][0] + v[2][0]) / 3, (v[0][2] + v[1][2] + v[2][2]) / 3))
   }
+  /** the bake's quay walls, filed by the tile their middle is in */
+  private quayWallsByTile(): Map<string, NonNullable<CityPackage['quayWalls']>> {
+    if (!this.wallsByTile) {
+      this.wallsByTile = new Map()
+      for (const w of this.pkg.quayWalls ?? []) { const key = tileKey(Math.floor((w.ax + w.bx) / 2 / TILE), Math.floor((w.az + w.bz) / 2 / TILE)); (this.wallsByTile.get(key) ?? this.wallsByTile.set(key, []).get(key)!).push(w) }
+    }
+    return this.wallsByTile
+  }
+  /** a bake quay wall passes within `r` m of x,z (r well under a tile) */
+  private nearQuayWall(x: number, z: number, r: number): boolean {
+    const by = this.quayWallsByTile(), tx = Math.floor(x / TILE), tz = Math.floor(z / TILE)
+    for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) for (const w of by.get(tileKey(tx + i, tz + j)) ?? []) {
+      const dx = w.bx - w.ax, dz = w.bz - w.az, l = dx * dx + dz * dz || 1e-9, t = Math.max(0, Math.min(1, ((x - w.ax) * dx + (z - w.az) * dz) / l))
+      if (Math.hypot(w.ax + dx * t - x, w.az + dz * t - z) < r) return true
+    }
+    return false
+  }
   private nearWallOrCut(x: number, z: number): boolean {
     const t = this.terrain
     if (t.walls && t.walls.side(x, z, t.stepAt(x, z)) !== 0) return true
@@ -4473,11 +4493,7 @@ export class City {
     // left of a → b, tools/deck-zones.ts), in the pavement layer — on a river wall it lies under the water.
     yield 'quay walls'
     if (WALL_FOOT_PAVE > 0 && this.pkg.quayWalls?.length) {
-      if (!this.wallsByTile) {
-        this.wallsByTile = new Map()
-        for (const w of this.pkg.quayWalls) { const key = tileKey(Math.floor((w.ax + w.bx) / 2 / TILE), Math.floor((w.az + w.bz) / 2 / TILE)); (this.wallsByTile.get(key) ?? this.wallsByTile.set(key, []).get(key)!).push(w) }
-      }
-      for (const w of this.wallsByTile.get(k) ?? []) {
+      for (const w of this.quayWallsByTile().get(k) ?? []) {
         const dx = w.bx - w.ax, dz = w.bz - w.az, L = Math.hypot(dx, dz)
         if (L < 0.2 || w.top - w.low < 1) continue
         const nx = -dz / L * WALL_FOOT_PAVE / 2, nz = dx / L * WALL_FOOT_PAVE / 2
@@ -5534,6 +5550,10 @@ export class City {
                * drop, the wall's tagged height over the low side. Rigid on its anchor, so its top stays level.
                */
               if (retaining !== undefined) {
+                // (not where the bake already stands a quay wall: along the Seine OSM's retaining walls ARE the quay walls, and this second
+                //  wall, drawn as furniture in the buildings' group after the depth clear, painted its buried face over the quai paths —
+                //  owner, 2026-12-10, Quai François-Mitterrand 48.858943,2.339622 and Pont Royal 48.860599,2.330737)
+                if (RETAIN_QUAY_SKIP > 0 && this.nearQuayWall(mx, mz, RETAIN_QUAY_SKIP)) continue
                 const nx = -uz, nz = ux, g0 = terrain.heightAt(mx, mz)
                 const ga = terrain.heightAt(mx + nx * RETAIN_PROBE, mz + nz * RETAIN_PROBE), gb = terrain.heightAt(mx - nx * RETAIN_PROBE, mz - nz * RETAIN_PROBE)
                 const lo = Math.min(ga, gb), drop = Math.abs(ga - gb)

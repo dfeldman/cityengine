@@ -33,6 +33,9 @@ import { cartoonMaterial } from './cartoon-material.ts'
 import { unpackPoints, type PackedEdge } from '../city/package.ts'
 import type { Terrain } from '../city/terrain.ts'
 
+/** the eye is in no bore when it stands this far (m) over the highest ground within TUN_GROUND_RING m of it (contains); ring 0: off */
+const TUN_GROUND_RING = 4, TUN_ABOVE_GROUND = 0.3
+
 type P = { x: number; z: number }
 /** the buildings' group (render/city.ts GROUP.building), which the tube, its portals and the ground's occluders share */
 const OCCLUDED_GROUP = 3
@@ -275,7 +278,17 @@ export class Tunnels {
     const n = nearest(t.line, t.cum, c)
     if (n.along <= 1.5 || n.along >= t.cum[t.cum.length - 1] - 1.5 || n.off > t.section.half) return false
     const y = interp(t.cum, t.ys, n.along)
-    return c.y > y - 1 && c.y < y + t.section.crown - 0.3
+    if (!(c.y > y - 1 && c.y < y + t.section.crown - 0.3)) return false
+    // (and not over the ground: a shallow bore's section can stand taller than the cover over it — the Tunnel des Tuileries' crown
+    //  is 6 m over a road at 0 under a quai at 2.5 — and a rider on that quai counted as in the bore, which switched every ground
+    //  occluder off and let the bridge and the river paint through the paths: owner, 2026-12-10, Pont Royal 48.860599,2.330737.
+    //  The highest ground in a ring round the eye, so a hollow in the elevation data over a tube still counts as inside.)
+    if (TUN_GROUND_RING > 0) {
+      let g = this.terrain.heightAt(c.x, c.z)
+      for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; g = Math.max(g, this.terrain.heightAt(c.x + Math.cos(a) * TUN_GROUND_RING, c.z + Math.sin(a) * TUN_GROUND_RING)) }
+      if (c.y > g + TUN_ABOVE_GROUND) return false
+    }
+    return true
   }
 
   private rebuild(): void {
