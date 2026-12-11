@@ -187,8 +187,9 @@ export function rotated(out: MeshBuilder, part: MeshBuilder, angle: number): voi
     const nz = part.normals[i + 2]
     out.normals.push(nx * c + nz * s, part.normals[i + 1], -nx * s + nz * c)
   }
-  out.uvs.push(...part.uvs)
-  out.colors.push(...part.colors)
+  // (loops, not push(...spread): a big part — a station's sheds — overflows the call stack)
+  for (const v of part.uvs) out.uvs.push(v)
+  for (const v of part.colors) out.colors.push(v)
   for (const idx of part.indices) out.indices.push(base + idx)
 }
 
