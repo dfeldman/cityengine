@@ -283,3 +283,21 @@ noisy by ±250 MB, so these are pointers, not numbers): `life,carkit,crowd` −3
 - Next measurements: Chrome's native heap profiler (`--memlog`) for stacks behind partition_alloc; Safari's Web Inspector memory
   timeline on a real iPhone (the only true iOS number); and a one-tile prototype of geometry baked server-side (GLB or a raw
   vertex format uploaded straight to GPU buffers) to see how much of the native and churn cost goes with it.
+
+## Chromium A/B by allocator (forced GC, steadier than WebKit; renderer MB)
+
+| switched off | partition_alloc | webgl | v8 | malloc |
+|---|---|---|---|---|
+| (baseline) | 430 | 258 | 253 | 110 |
+| life, carkit, crowd | 344 | 229 | 219 | 104 |
+| landmarks | 413 | 177 | 232 | 106 |
+| fringe | 431 | 253 | 252 | 118 |
+| buildings | 433 | 254 | 251 | 120 |
+| ~35 subsystems (everything optional) | 295 | 112 | 188 | 91 |
+| … and the rider | 235 | 109 | 171 | 82 |
+
+So the floor — terrain, tiles, the street graph, the engine and the code — is ~600 MB of the renderer's ~1.1 GB, and most of the
+native partition_alloc (~250 MB at the floor) is not any one feature. Heap snapshot of the production page after GC: 416 MB
+JS-visible, of which ArrayBuffer data 159 MB, the bundles' source text 40 MB (game chunk 10 MB, buildings 7 MB, plus a 22 MB
+`__vite__mapDeps` group), compiled code 34 MB, ride-graph columns 13 MB. The ~250–300 MB of native objects at the floor needs
+Chrome's native heap profiler (`--memlog`, unsymbolised in Playwright's build) or Safari's Web Inspector on a device to name.
