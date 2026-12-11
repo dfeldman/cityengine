@@ -96,6 +96,8 @@ import { layoutLot, type Stall } from '../city/parking.ts'
 /** A subsystem drawn per tile: `build` returns the tile's meshes (disposed with the tile). */
 /** every drawn building's walls, by building id, as buildings.ts recorded them (render/signs.ts places shop signs from them) */
 export const DRAWN_WALLS = new Map<number, DrawnWall[]>()
+/** the street corridors leave the terrain's grade with the last tile that carries them (City.fileTileGrade) */
+export const GRADE_FORGETS = true
 
 export interface TileLayer {
   name: string
@@ -2596,6 +2598,37 @@ export class City {
    */
   private readonly grade = new StreetGrade()
   private fileGrade(e: PackedEdge): void { if (this.grade.add(e)) this.terrain.invalidateHeights() }
+  /**
+   * The corridors forget with the tiles (GRADE_FORGETS, docs/MAP-MEMORY.md): each street counts the ingested tiles that
+   * carry it, and leaves the grade when `forget` drops the last. A tile is forgotten two rings past anything that reads
+   * one, and its fine ground goes at the same time, so nothing still standing reads a corridor taken out.
+   */
+  private readonly gradeIn = new Map<string, number[]>()
+  private readonly gradeRefs = new Map<number, number>()
+  private fileTileGrade(t: TileData): void {
+    const ids: number[] = []
+    for (const e of t.edges) {
+      if (!onSurface(e) || this.onModelLevel(e)) continue
+      this.fileGrade(e)
+      if (!GRADE_FORGETS) continue
+      ids.push(e.id)
+      this.gradeRefs.set(e.id, (this.gradeRefs.get(e.id) ?? 0) + 1)
+    }
+    if (GRADE_FORGETS) this.gradeIn.set(t.key, ids)
+  }
+  private forgetTileGrade(k: string): void {
+    const ids = this.gradeIn.get(k)
+    if (!ids) return
+    this.gradeIn.delete(k)
+    let gone = false
+    for (const id of ids) {
+      const n = (this.gradeRefs.get(id) ?? 1) - 1
+      if (n > 0) { this.gradeRefs.set(id, n); continue }
+      this.gradeRefs.delete(id)
+      if (this.grade.remove(id)) gone = true
+    }
+    if (gone) this.terrain.invalidateHeights()
+  }
   /** Dry land at (x, z)? Only when its tile is in and has no water piece there — an unloaded tile is not known dry. */
   dryAt(x: number, z: number): boolean {
     const here = this.areasIn.get(key(...tileOf(x, z)))
@@ -2691,6 +2724,7 @@ export class City {
     this.areasIn.delete(k)
     this.courtsIn.delete(k)
     this.stallCache.delete(k)
+    this.forgetTileGrade(k)
     this.light.add(k)
   }
 
@@ -2732,6 +2766,7 @@ export class City {
       this.buildingsIn.set(t.key, t.buildings)
       this.areasIn.set(t.key, t.areas.map((a) => ({ ...a, level: a.level })))
       if (t.courts && t.courts.length > 0) this.courtsIn.set(t.key, t.courts)
+      this.fileTileGrade(t)
       return
     }
     if (this.ingested.has(t.key)) return
@@ -2750,7 +2785,7 @@ export class City {
       this.terrain.addTile(tx, tz, t.terrain)
     }
     // (not a walk on a model's paved level: the ground is sunk under the model there, and benched up to the walk it stood as a lawn over the paving)
-    for (const e of t.edges) if (onSurface(e) && !this.onModelLevel(e)) this.fileGrade(e)
+    this.fileTileGrade(t)
     for (const b of t.bridges ?? []) {
       if (this.outlines.has(b.id)) continue
       const ring = unpackPoints(b.ring)

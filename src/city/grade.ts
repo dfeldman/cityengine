@@ -36,7 +36,7 @@ export const GRASS_SLOPE = 0.5
 
 /** File a segment in every 10 m cell within `reach` of it: the cells its box covers, less those whose nearest point is farther (a
  *  diagonal street's box is mostly cells it never reaches) */
-function file(cells: Map<number, Seg[]>, sg: Seg, reach: number): void {
+function file(cells: Map<number, Seg[]>, sg: Seg, reach: number, out = false): void {
   const x0 = Math.floor((Math.min(sg.ax, sg.bx) - reach) / 10)
   const x1 = Math.floor((Math.max(sg.ax, sg.bx) + reach) / 10)
   const z0 = Math.floor((Math.min(sg.az, sg.bz) - reach) / 10)
@@ -49,7 +49,9 @@ function file(cells: Map<number, Seg[]>, sg: Seg, reach: number): void {
     if (ex * ex + ez * ez > far) continue
     const k = cellKey(gx, gz)
     const list = cells.get(k)
-    if (list) list.push(sg)
+    // (`out`: take it out of the same cells again — `StreetGrade.remove`)
+    if (out) { const i = list ? list.indexOf(sg) : -1; if (i >= 0) { list!.splice(i, 1); if (!list!.length) cells.delete(k) } }
+    else if (list) list.push(sg)
     else cells.set(k, [sg])
   }
 }
@@ -61,15 +63,17 @@ export class StreetGrade {
   /** …and filed only as far as its corridor (`at`, `cutAt`, `deckAt`): the wide cells carry GRASS_MARGIN more, which `nearest` scanned
    *  for nothing — a third of a Seine-band tile's build (2026-11-16) */
   private readonly tight = new Map<number, Seg[]>()
-  private readonly seen = new Set<number>()
+  /** each filed street's segments, by id: what `remove` takes out again (and the idempotence of `add`) */
+  private readonly segsOf = new Map<number, Seg[]>()
   /** how many ramp edges end at each point: where ramps chain, the corridor stays round (no notch in the fill) */
   private readonly rampEnds = new Map<string, number>()
 
   /** File a street (idempotent by id). Bridges, tunnels and streets without heights have no corridor. */
   /** true when the street was filed (the levels changed: Terrain's height cache is forgotten) */
   add(e: Pick<PackedEdge, 'id' | 'points' | 'heights' | 'bridge' | 'tunnel' | 'foot' | 'width' | 'walk' | 'cut' | 'ramp'>): boolean {
-    if (this.seen.has(e.id) || !e.heights || e.bridge || e.tunnel) return false
-    this.seen.add(e.id)
+    if (this.segsOf.has(e.id) || !e.heights || e.bridge || e.tunnel) return false
+    const segs: Seg[] = []
+    this.segsOf.set(e.id, segs)
     this.lastX = NaN
     const half = (e.foot ? e.width / 2 : e.width / 2 + Math.max(e.walk, 0.6)) + 0.3
     for (let i = 2; i < e.points.length; i += 2) {
@@ -85,6 +89,29 @@ export class StreetGrade {
       if (e.ramp && i === e.points.length - 2) this.rampEnds.set(endKey(sg.bx, sg.bz), (this.rampEnds.get(endKey(sg.bx, sg.bz)) ?? 0) + 1)
       file(this.cells, sg, half + GRASS_MARGIN)
       file(this.tight, sg, half)
+      segs.push(sg)
+    }
+    return true
+  }
+
+  /**
+   * Take a street out again (City.forget, once no ingested tile carries it): the corridors were kept for every
+   * street ever loaded, so jumping round Paris grew the cells by ~20 MB (docs/MAP-MEMORY.md). True when it was filed.
+   */
+  remove(id: number): boolean {
+    const segs = this.segsOf.get(id)
+    if (!segs) return false
+    this.segsOf.delete(id)
+    this.lastX = NaN
+    for (const sg of segs) {
+      file(this.cells, sg, sg.half + GRASS_MARGIN, true)
+      file(this.tight, sg, sg.half, true)
+      for (const [on, x, z] of [[sg.squareA, sg.ax, sg.az], [sg.squareB, sg.bx, sg.bz]] as const) {
+        if (!on) continue
+        const k = endKey(x, z), n = (this.rampEnds.get(k) ?? 0) - 1
+        if (n > 0) this.rampEnds.set(k, n)
+        else this.rampEnds.delete(k)
+      }
     }
     return true
   }
