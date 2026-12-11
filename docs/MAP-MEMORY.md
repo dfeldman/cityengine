@@ -205,10 +205,10 @@ retained figure is 217), and the slow growth listed below.
   to wait until no kept tile's junction reads them.
 - **ride graph `nodes[].edges` arrays**: 5.5 MB in 40k small JS arrays — one more CSR column in ridebin.ts.
 - **Boxed scalars**: `_Vector3` x/y/z ~10 MB as HeapNumbers, FlatEdge scalars ~3.5 MB.
-- **Two WallGround instances** over the same quay walls (terrain at its reach, `waterWalls` at WATER_WALL_LAND): 5.5 MB each;
-  one index at the larger reach could answer both.
+- **Two WallGround instances** over the same quay walls: they now share their 3.1 MB of pieces (56ad55db); each keeps its own
+  cells (2.4 MB each), since one index at the water's 30 m reach would slow the terrain's hot lookup.
 - **CPU vertex copies**: riverboats, crowd templates (1cae8c3f) and carkit cars (2a1c005f) now drop theirs on phones:
-  at load SF 60 → 23 MB, Paris 57 → 36 MB. Left: zoo animals (~6 MB, skinned), `midroads` (~3 MB; the busker/entertainer probes ray any visible mesh,
+  at load SF 60 → 23 MB, Paris 57 → 36 MB; the zoo herds too (2eba7c3f, ~6 MB where a zoo is loaded). Left: `midroads` (~3 MB; the busker/entertainer probes ray any visible mesh,
   so dropping it could move where they stand), `pathsoft` (the entertainers ray it), tunnel meshes (tried and left out).
 - **GPU side**, which the JS heap does not show: vertex buffers ~193 MB and textures ~167 MB in the production build at
   load. On iOS these count against the same tab limit; this is now the larger half, and SF's footprint is mostly here.
