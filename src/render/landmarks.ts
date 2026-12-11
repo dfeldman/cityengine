@@ -1981,7 +1981,10 @@ export class Landmarks {
         // signgen writes the lettering facing +z with its front face at z = 0, which is this file's
         // convention too, so the heading is the only turn it needs
         m.position.set(p.x, p.y, p.z)
-        m.rotation.y = p.heading
+        // the glTF loader leaves a rotationQuaternion, which wins over `rotation` — without clearing it every
+        // extruded sign faced +z whatever its heading (Ghirardelli's heading is 0, so it never showed)
+        m.rotationQuaternion = null
+        m.rotation.set(0, p.heading, 0)
         m.renderingGroupId = 3
         m.isPickable = false
         // gated at the SIGN, not the host's origin: on a 438 m terminal the gondola's board is 150 m from it
