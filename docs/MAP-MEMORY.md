@@ -241,7 +241,7 @@ not smaller retained data. Largest sources:
 | 147 | `modelShadowHullsSteps` render/landmarks.ts:140 |
 | 137 | `into` landmarks/paris/louvre-palace.ts:150 |
 | 132 | `heightAt` city/terrain.ts:167 |
-| 128 | ride graph `get points` city/ridebin.ts:131 — the lazy points re-made during load. Not the cache size: CACHE 16384 gave 120 MB and +12 MB retained, so it stays 4096; the load reads most edges once (a sweep somewhere still reads `points` instead of the columns) |
+| 128 | ride graph `get points` city/ridebin.ts:131 — the lazy points re-made during load. Not the cache size: CACHE 16384 gave 120 MB and +12 MB retained, so it stays 4096; the load reads most edges once (the sweep is game.ts after `loadRide`: every foot edge with heights goes through `onLevels(modelLevel, e.points, e.heights)` — it reads all their points, and `e.heights = …` PINS each one it changes. Fix: give each ModelWalkSpec a world-space bounding circle (`at` projected, radius over its levels' corners) and skip edges whose column points (ridebin `rideColumns`) miss every circle; that should also take most of model-walks.ts's 250 MB) |
 
 Each is most likely `{x, z}` objects or small arrays made per vertex or per sample; scratch objects or flat arrays in the top five
 would roughly halve the churn.
