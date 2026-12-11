@@ -193,8 +193,14 @@ Before is 12aa2e54, the commit before this work; after is 492efa8d plus whatever
 | GPU vertex buffers / CPU vertex copies | 193 / 64 MB | 193 / 57 MB | 157 / 62 MB | 155 / 60 MB |
 | textures (estimate) | ~167 MB | ~166 MB | ~451 MB | ~345 MB (timing; nothing here changed textures) |
 
-The JS heap is no longer the problem in Paris. What is left on iOS is the GPU side (vertex buffers + textures: ~360 MB in
-Paris, ~500 MB in SF), the load-time PEAK (634 MB of live heap before a GC, which a phone may not survive even though the
+**Correction (later the same night):** the texture rows above count every Babylon `Texture` object, and materials that share one
+GPU texture (the facade atlas ×9, the rock maps ×14–17) were counted again each time. Counted once per GPU texture
+(heap-compare.mjs now does), textures are **~99 MB in Paris and ~117 MB in SF**. The largest single ones in SF: the US road-sign
+atlas and carkit's lettering page, 2048² each (21 MB apiece; at 1024² they would be 5 MB), and twelve 256²×24 facade page arrays
+(16 MB).
+
+The JS heap is no longer the problem in Paris. What is left on iOS is the GPU side (vertex buffers + textures: ~290 MB in
+Paris, ~270 MB in SF), the load-time PEAK (634 MB of live heap before a GC, which a phone may not survive even though the
 retained figure is 217), and the slow growth listed below.
 
 ## Still growing, and still large (heap snapshot diff j0 → j1, `tools/.snapchain.mjs` with `SEL=array MINB=0`)

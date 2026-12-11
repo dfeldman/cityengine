@@ -37,7 +37,7 @@ const gpu = await page.evaluate(`(() => {
     verts += g.getTotalVertices()
   }
   let tex = 0, nt = 0
-  for (const t of s.textures) { const it = t.getInternalTexture && t.getInternalTexture(); if (!it) continue; nt++; tex += it.width * it.height * Math.max(1, it.depth || 1) * (it.is6Sides ? 6 : 1) * 4 * (it.generateMipMaps ? 1.33 : 1) }
+  const texSeen = new Set(); for (const t of s.textures) { const it = t.getInternalTexture && t.getInternalTexture(); if (!it || texSeen.has(it)) continue; texSeen.add(it); nt++; tex += it.width * it.height * Math.max(1, it.depth || 1) * (it.is6Sides ? 6 : 1) * 4 * (it.generateMipMaps ? 1.33 : 1) }
   return { geometries: s.geometries.length, meshes: s.meshes.length, vbMB: vb / 1048576, cpuMB: cpu / 1048576, ibMB: ib / 1048576, verts, texMB: tex / 1048576, textures: nt }
 })()`)
 if (gpu) console.log(`geometries ${gpu.geometries}, meshes ${gpu.meshes}, verts ${(gpu.verts / 1e6).toFixed(1)}M; GPU vertex ${Math.round(gpu.vbMB)} MB, CPU vertex copies ${Math.round(gpu.cpuMB)} MB, indices ${Math.round(gpu.ibMB)} MB, textures ${gpu.textures} ~${Math.round(gpu.texMB)} MB`)
