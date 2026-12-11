@@ -182,7 +182,7 @@ import { Navigator, pointAlong } from './sim/navigate.ts'
 import { Transit, type Placer, type TransitKind, type VehicleView } from './sim/transit.ts'
 import { Ride, cornerRadius } from './sim/ride.ts'
 import { addEdges, departureBearing, exits, resolve, type CityGraph, type Edge } from './city/graph.ts'
-import { modelLevelAt, onLevels } from './city/model-walks.ts'
+import { modelLevelAt, onLevels, modelWalkCircles } from './city/model-walks.ts'
 import { locate, rideExits, type RideGraph } from './city/ridegraph.ts'
 import { isTunnel, nearestOnGraph, planRoute, tourEdgeCost, type Route } from './sim/route.ts'
 import { SCENIC } from './city/scenic.ts'
@@ -468,7 +468,17 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   const rides: RideGraph = baked
   // (its walks on a model's own paved levels on those levels, as the tiles' are: city/model-walks.ts)
   const modelLevel = index.origin ? modelLevelAt(region(index.region).modelWalks, new Projection(index.origin)) : null
-  if (modelLevel) for (const e of rides.edges.values()) if (e.foot && e.heights) { const r = onLevels(modelLevel, e.points, e.heights); if (r) { e.heights = r.heights; e.onModel = true } }
+  // (only the ways with a point inside a model's circle: reading every foot way's points made ~128 MB of garbage at load and pinned them)
+  if (modelLevel) {
+    const circles = modelWalkCircles(region(index.region).modelWalks, new Projection(index.origin!)), c = rideColumns(rides)
+    for (let i = 0; i < c.ids.length; i++) {
+      let near = false
+      for (let p = c.pOff[i]; p < c.pOff[i + 1] && !near; p++) for (const k of circles) if (Math.hypot(c.px[p] - k.x, c.pz[p] - k.z) <= k.r) { near = true; break }
+      if (!near) continue
+      const e = rides.edges.get(c.ids[i])
+      if (e?.foot && e.heights) { const r = onLevels(modelLevel, e.points, e.heights); if (r) { e.heights = r.heights; e.onModel = true } }
+    }
+  }
   mark('rideGraph')
 
   /*
