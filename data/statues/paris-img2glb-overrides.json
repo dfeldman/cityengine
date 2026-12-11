@@ -1,4 +1,7 @@
 {
+ "monument-a-debussy": {
+  "skip": "drawn as a landmark: monuments/minor/monument-debussy.ts with Modly debussy-violinist and debussy-lyre (owner, 2026-12-11: the old model was an unintelligible twist)"
+ },
  "fontaine-des-fleuves": {
   "skip": "drawn already: place-concorde.ts builds both Concorde fountains (des Fleuves and des Mers)"
  },

@@ -2433,6 +2433,26 @@
     "note": "Stone curb round OSM's way/5013340 water (centred on its bbox; the spike in the mapped ring is kept), on the Ile royale beside the Tapis vert; no structure on the lawn itself. Vases skipped. Curb size guessed; the bake draws the water."
   },
   {
+    "name": "Monument à Claude Debussy",
+    "procedural": "monumentDebussy",
+    "kind": "monument",
+    "osm": [
+      "way/81130655"
+    ],
+    "lat": 48.8671563,
+    "lon": 2.2704547,
+    "front": 120,
+    "size": [
+      9.92,
+      1.72
+    ],
+    "height": 7.6,
+    "sign": false,
+    "stone": false,
+    "madeBy": "claude-opus-5-5",
+    "note": "Jan and Joël Martel's portico (1932, Q23593768) at the head of the Jardin Claude-Debussy's pool, on OSM way/81130655 (the cadastre's 9.9 x 1.7 m block, claimed; −z faces the pool, bearing 120). Heights scaled by eye against that width off Commons 'Fontaine Debussy dans le jardin Debussy (Paris).jpg' (pool side) and the owner's photo of the garden side (2026-12-11). Both reliefs, the inscriptions and the stave are procedural; the two figures are Modly debussy-violinist and debussy-lyre (paris-statues.json). Replaces the img2glb statue monument-a-debussy. monuments/minor/monument-debussy.ts."
+  },
+  {
     "name": "Monument à Komitas",
     "procedural": "monumentKomitas",
     "kind": "monument",

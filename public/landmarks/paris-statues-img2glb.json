@@ -4106,19 +4106,6 @@
   "note": "img2glb paris-012; facing towards the nearest footway, 28 m"
  },
  {
-  "id": "monument-a-debussy",
-  "name": "Monument à Debussy",
-  "asset": "monument-a-debussy",
-  "lat": 48.8672,
-  "lon": 2.2705,
-  "bearing": 30,
-  "lodRanges": [
-   30,
-   90
-  ],
-  "note": "img2glb paris-012; facing towards the nearest footway, 4 m"
- },
- {
   "id": "monument-a-emile-levassor",
   "name": "Monument à Émile Levassor",
   "asset": "monument-a-emile-levassor",

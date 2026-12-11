@@ -87,6 +87,7 @@ import { pavillonReunion } from './minor/pavillon-reunion.ts'
 import { pavillonPetiteMairie } from './minor/pavillon-petite-mairie.ts'
 import { monumentExpansionColoniale } from './minor/monument-expansion-coloniale.ts'
 import { monumentKomitas } from './minor/monument-komitas.ts'
+import { monumentDebussy } from './minor/monument-debussy.ts'
 import { versaillesBassinBacchus, versaillesBassinCeres, versaillesBassinFlore, versaillesBassinSaturne } from '../versailles/minor/bassins-saisons.ts'
 import { versaillesTheatreEau, versaillesEnfantsDores, versaillesTroisFontaines, versaillesBassinDomes, versaillesObeliscBasin, versaillesBassinDauphin, versaillesBassinFranceTriomphante } from '../versailles/minor/bosquets.ts'
 import { versaillesBassinApollon, versaillesBassinMiroir } from '../versailles/minor/bassin-apollon.ts'
@@ -230,6 +231,7 @@ export const PARIS_MONUMENTS: Record<string, (out: MeshBuilder, fit: Fit) => voi
   pavillonPetiteMairie,
   monumentExpansionColoniale,
   monumentKomitas,
+  monumentDebussy,
   versaillesBassinBacchus,
   versaillesBassinCeres,
   versaillesBassinFlore,
