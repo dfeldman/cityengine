@@ -222,3 +222,26 @@ retained figure is 217), and the slow growth listed below.
 - **GPU side**, which the JS heap does not show: vertex buffers ~193 MB and textures ~167 MB in the production build at
   load. On iOS these count against the same tab limit; this is now the larger half, and SF's footprint is mostly here.
 - Dev-only: ~41 MB of `source_mapping_url` strings and ~110 MB of external script source; a production build has neither.
+
+## The load PEAK: what churns (tools/.load-garbage.mjs, Paris ultra, dev server, 2026-12-11)
+
+Sampling heap profile with collected objects kept, page open → first frame: **~7.9 GB allocated**, almost all of it garbage. The
+peak (550–630 MB live before a GC) is this churn outrunning the collector, so the fix is fewer temporary objects in the hot loops,
+not smaller retained data. Largest sources:
+
+| MB | where |
+|---|---|
+| 609 | `quad` render/buildings.ts:73 |
+| 500 | `wetAt` render/city.ts:1133 (+195 `wetLat` :1192) |
+| 451 | `build` render/city.ts:1233 |
+| 327 | `planRoute` sim/route.ts:125 |
+| 284 | `dropCoincidentFacesSteps` render/landmarks/coplanar.ts:11 |
+| 467 | render/shadows.ts:371–373 (`cross`, `half`, the anon above them) |
+| 250 | city/model-walks.ts:8 |
+| 147 | `modelShadowHullsSteps` render/landmarks.ts:140 |
+| 137 | `into` landmarks/paris/louvre-palace.ts:150 |
+| 132 | `heightAt` city/terrain.ts:167 |
+| 128 | ride graph `get points` city/ridebin.ts:131 — the lazy points re-made during load: CACHE (4096) may be too small for the load's sweep |
+
+Each is most likely `{x, z}` objects or small arrays made per vertex or per sample; scratch objects or flat arrays in the top five
+would roughly halve the churn.
