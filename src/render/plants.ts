@@ -9,6 +9,7 @@
  * beds — a clump of one kind of flower, as a gardener plants them. Instanced per model for the whole city,
  * like the trees, and only in the tiles round the rider (they are small: past 250 m they are not seen).
  */
+import { keepGeometry } from './keep-geometry.ts'
 import { Matrix, Quaternion, Vector3 } from '@babylonjs/core/Maths/math.vector'
 import { Mesh } from '@babylonjs/core/Meshes/mesh'
 import { ImportMeshAsync } from '@babylonjs/core/Loading/sceneLoader'
@@ -380,7 +381,7 @@ export class Plants {
     held.release(this.scene)
     // (the CPU copy of the vertices dropped once uploaded, as the trees': thin instances need the bounding box, nothing reads the
     //  vertices again, and a library file stays for the session — render/vegetation.ts TREE_DROP_CPU, docs/MAP-MEMORY.md)
-    for (const m of parts) m.geometry?.clearCachedData()
+    if (!keepGeometry()) for (const m of parts) m.geometry?.clearCachedData()
     return parts
   }
 

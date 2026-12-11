@@ -18,6 +18,7 @@
  * toward the camera along its true direction and scaled by the same factor — so its bearing and angular size
  * are exactly right from wherever the rider is, and it never slides along the horizon as they ride.
  */
+import { keepGeometry } from './keep-geometry.ts'
 import { cutDeckWays, type DeckWay } from './landmarks/paris/defense3/passages.ts'
 import type { TreeForm } from '../city/tree-forms.ts'
 import type { KitArgs } from './landmarks/paris/kit/recipes.ts'
@@ -262,13 +263,7 @@ import { GROUND_STENCIL, MID } from './city.ts'
 import { Constants } from '@babylonjs/core/Engines/constants'
 import { RenderingGroup } from '@babylonjs/core/Rendering/renderingGroup'
 
-/**
- * Whether a placed model keeps a CPU copy of its vertices once they are on the GPU (src/tier.ts, BUGS.md #242).
- * Only picking reads them — `__pick` and the probes in tools/ — so a phone, where the landmarks' copies were ~70 MB
- * of the JS heap, drops them; the desktop keeps them for the probes.
- */
-let KEEP_GEOMETRY = true
-export function setKeepGeometry(keep: boolean): void { KEEP_GEOMETRY = keep }
+export { setKeepGeometry } from './keep-geometry.ts'
 /*
  * ONE SHADOW MESH PER TILE (perf audit, 2026-11-30): each procedural landmark drew its shadow and its penumbra skirt as two meshes of
  * its own — ~190 of the Louvre view's 1360 draws, most a few hundred indices. A tile's landmarks are placed and dropped together, so
@@ -297,7 +292,7 @@ function shadowVertexData(parts: ShadowPart[]): VertexData {
 }
 
 const shed = (m: Mesh): void => {
-  if (KEEP_GEOMETRY) return
+  if (keepGeometry()) return
   m.refreshBoundingInfo({ updatePositionsArray: false })
   m.geometry?.clearCachedData()
 }

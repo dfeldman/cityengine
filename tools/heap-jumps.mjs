@@ -13,6 +13,10 @@ const PLACES = {
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=metal', '--ignore-gpu-blocklist', '--js-flags=--expose-gc'] })
 const page = await browser.newPage({ viewport: { width: 390, height: 844 } })
 const cdp = await page.context().newCDPSession(page)
+// (errors are counted: a pruned edge something still holds shows as an exception, not as a heap number)
+const errors = []
+page.on('pageerror', (e) => errors.push(String(e).slice(0, 200)))
+page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text().slice(0, 200)) })
 await page.goto(`http://localhost:${arg('port', '5200')}/dash.html?city=${city}&tier=ultra${arg('q') ? '&' + arg('q') : ''}`)
 await page.waitForFunction('window.__marks && window.__marks.firstFrame !== undefined', null, { timeout: 400_000 })
 const measure = async (label) => {
@@ -30,4 +34,6 @@ for (let h = 0; h < hops; h++) {
   await page.waitForTimeout(20000)
   await measure(`at ${lat},${lon}`)
 }
+console.log(`errors: ${errors.length}`)
+for (const e of [...new Set(errors)].slice(0, 8)) console.log('  ' + e)
 await browser.close()

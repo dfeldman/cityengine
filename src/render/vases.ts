@@ -14,6 +14,7 @@
  * In the city: merged into one mesh per CELL and level of detail, shown by distance (Vases.update).
  * Frame: x east, z north, y up; profiles are in shares of the vase's height.
  */
+import { keepGeometry } from './keep-geometry.ts'
 import { Mesh } from '@babylonjs/core/Meshes/mesh'
 import type { Scene } from '@babylonjs/core/scene'
 import type { Vector3 } from '@babylonjs/core/Maths/math.vector'
@@ -331,7 +332,7 @@ export class Vases {
       m.freezeWorldMatrix()
       m.setEnabled(false)
       // (built once and never read back: the CPU copy of its vertices dropped once uploaded — 7 MB over Paris, docs/MAP-MEMORY.md)
-      m.geometry?.clearCachedData()
+      if (!keepGeometry()) m.geometry?.clearCachedData()
       return m
     }
     for (const [key, gr] of groups) {

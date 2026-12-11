@@ -18,6 +18,7 @@
  *   2. **Parks, gardens, grass and wood** — scattered inside the mapped polygons.
  *   3. **Wide streets**, evenly along the pavement, because a boulevard is tree-lined and OSM rarely says so.
  */
+import { keepGeometry } from './keep-geometry.ts'
 import { Matrix, Quaternion, Vector3 } from '@babylonjs/core/Maths/math.vector'
 import { Mesh } from '@babylonjs/core/Meshes/mesh'
 import { Color3 } from '@babylonjs/core/Maths/math.color'
@@ -443,7 +444,7 @@ export class Vegetation {
        * arrays nothing reads again — the parts are drawn by thin instances, which need the bounding box, not the vertices. The
        * crown (the one reader, `crownOf`) is measured first; `clearCachedData` keeps the index count for drawing.
        */
-      if (TREE_DROP_CPU) {
+      if (TREE_DROP_CPU && !keepGeometry()) {
         crownOf(model)
         for (const m of new Set([...parts, ...far, ...farther])) m.geometry?.clearCachedData()
       }
