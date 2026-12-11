@@ -9,6 +9,8 @@
  *
  * Trains, streetcars and cable cars are not carkit's: render/life.ts and rolling-stock.ts still draw those.
  */
+import { keepGeometry } from './keep-geometry.ts'
+import type { Mesh } from '@babylonjs/core/Meshes/mesh'
 import { Matrix, Quaternion, Vector3 } from '@babylonjs/core/Maths/math.vector'
 import type { Scene } from '@babylonjs/core/scene'
 import { Fleet, randomSpec, slopePose, steerForCurvature, type Archetype, type Car, type CarSpec, type Livery } from 'carkit'
@@ -163,10 +165,19 @@ export class StreetFleet {
     // the buildings' group (the groups after 0 clear depth, and the streets bury anything left in 0); no shadows
     // of carkit's own: Life lays its sun-stretched blob under every vehicle, sized from the car
     // the lettering (POLICE, a baker's name, the taxi sign) in the street signs' face (render/signs.ts plaques)
+    // (each car shape carkit builds keeps no CPU copy of its vertices where no lost context is restored: thin instances,
+    //  always drawn, never read back — ~10 MB over a city's mix, docs/MAP-MEMORY.md; collected here, dropped after `add`)
+    if (!keepGeometry()) scene.onNewMeshAddedObservable.add((m) => { if (m.name.startsWith('carkit.')) this.fresh.push(m as Mesh) })
     this.fleet = new Fleet(scene, { shadows: false, renderingGroupId: 3,
       font: (px) => `700 ${px}px ui-sans-serif, Helvetica, Arial, sans-serif` })
+    this.dropCopies()
     this.look()
   }
+
+  /** carkit meshes made since the last `dropCopies` */
+  private readonly fresh: Mesh[] = []
+  private dropCopies(): void { for (const m of this.fresh) m.geometry?.clearCachedData(); this.fresh.length = 0 }
+  private add(spec: CarSpec): Car { const car = this.fleet.add(spec); this.dropCopies(); return car }
 
   /** Street Runner's sky, as carkit reads it (called when the hour changes; cheap, so also on every frame's check) */
   private look(): void {
@@ -188,7 +199,7 @@ export class StreetFleet {
     const seed = 1 + (h % SEEDS)
     if (v.kind === 'bus') {
       // Muni's livery, silver-grey with its two red bands (carkit `transit`), not the sim's random colour; or the region's
-      return this.fleet.add(this.kit.bus ? this.kit.bus(seed) : randomSpec('bus', seed, 'transit'))
+      return this.add(this.kit.bus ? this.kit.bus(seed) : randomSpec('bus', seed, 'transit'))
     }
     // the sim says which cars are taxis (it lets them onto car-free Market Street): those are drawn as taxis, and no
     // other car is
@@ -200,7 +211,7 @@ export class StreetFleet {
     for (const m of mix) { x -= m[1]; if (x < 0) { pick = m; break } }
     const spec = randomSpec(pick[0], seed, pick[2])
     const dress = this.kit.dress ?? SF_DRESS
-    const car = this.fleet.add(pick[2] !== 'none' ? dress(spec, pick[2], h) : spec)
+    const car = this.add(pick[2] !== 'none' ? dress(spec, pick[2], h) : spec)
     // a plain car keeps the colour the traffic sim gave it; a livery is its own
     if (pick[2] === 'none') car.paint = [...v.colour]
     if (/police|ambulance|fire/.test(pick[2])) car.lights.beacon = (h >>> 20) % 3 === 0
@@ -420,7 +431,7 @@ export class StreetFleet {
       let x = (h >>> 8) % total
       let pick = mix[0]
       for (const m of mix) { x -= m[1]; if (x < 0) { pick = m; break } }
-      const car = this.fleet.add(randomSpec(pick[0], 1 + (h % SEEDS), 'none'))
+      const car = this.add(randomSpec(pick[0], 1 + (h % SEEDS), 'none'))
       // (a convertible keeps its loud colour)
       if (!PARKED_ONLY.has(pick[0])) car.paint = [...PARKED_PAINT[(h >>> 4) % PARKED_PAINT.length]]
       // (a kerb bay's car on its street's profile, not the raw ground: city/parking.ts Stall.y)
