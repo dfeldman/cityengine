@@ -166,3 +166,29 @@ production build has not.
 | **the map graph forgets**: each edge counts the kept full tiles that file it; orphans pruned on drop, never one a car or walker is on | game.ts `fileTileEdges` / `pruneMapGraph`, traffic/crowd `edgesInUse` | the leak: 8 jumps took the graph from 2.7k to 27.5k edges and the heap +100 MB |
 
 After the first five rows (before the graph pruning): retained heap **415 → ~267 MB** on load.
+| CPU vertex copies of the tree/plant library models and the vases dropped once uploaded (`clearCachedData`; thin instances only need the bounding box) | render/vegetation.ts `TREE_DROP_CPU`, plants.ts, vases.ts | 45 MB after four jumps (404 `LOD#_primitive` meshes); trees verified on desktop tier: 4,984 instances in the Luxembourg, drawn |
+| **the street grade forgets**: StreetGrade's corridors leave with the last ingested tile that carries the street; a light tile coming back refiles them | city/grade.ts `remove`, render/city.ts `fileTileGrade` / `forgetTileGrade`, `GRADE_FORGETS` | ~20 MB over ten jumps; A→B→A round trip gives identical heights at 6000 points (tools/.grade-roundtrip.mjs) |
+
+Ten hops round Paris (dev server, retained MB after each hop):
+
+| | start | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| before the grade forgets | 284 | 287 | 299 | 312 | 342 | 339 | 343 | 348 | 359 | 381 | 376 |
+| after | 272 | 285 | 292 | 302 | 328 | 322 | 322 | 326 | 331 | 355 | 343 |
+
+Before round 2 the same run went past 500 MB and kept climbing (the map graph alone reached 27.5k edges).
+
+## Still growing, and still large (heap snapshot diff j0 → j1, `tools/.snapchain.mjs` with `SEL=array MINB=0`)
+
+- **City keeps every street it ever ingested** — `forget` drops buildings, areas, courts and stalls, but not `edgesIn`, `nodes`
+  (junction `arms`, ~2 MB at 22k nodes), `edgeSeen`, `raisedIds`, `outlines`, `waterBands`. The same ref-count-by-tile pattern as
+  the grade and the map graph would bound them; `edgesIn`/`nodes` feed junction cut-backs across tile borders, so the release has
+  to wait until no kept tile's junction reads them.
+- **ride graph `nodes[].edges` arrays**: 5.5 MB in 40k small JS arrays — one more CSR column in ridebin.ts.
+- **Boxed scalars**: `_Vector3` x/y/z ~10 MB as HeapNumbers, FlatEdge scalars ~3.5 MB.
+- **Two WallGround instances** over the same quay walls (terrain at its reach, `waterWalls` at WATER_WALL_LAND): 5.5 MB each;
+  one index at the larger reach could answer both.
+- **Zoo animals** (`instantiateModelsToScene`, skinned) still hold ~6 MB of CPU vertex data; vehicles and crowd templates more.
+- **GPU side**, which the JS heap does not show: vertex buffers ~193 MB and textures ~167 MB in the production build at
+  load. On iOS these count against the same tab limit; this is now the larger half, and SF's footprint is mostly here.
+- Dev-only: ~41 MB of `source_mapping_url` strings and ~110 MB of external script source; a production build has neither.
