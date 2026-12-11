@@ -18,6 +18,7 @@
  * Loaded only when the rider comes within `LOAD` of a paddock, drawn and moved only within `DRAW`. Each animal is
  * its own copy of the model (AssetContainer.instantiateModelsToScene): a herd is a handful, not a crowd.
  */
+import { keepGeometry } from './keep-geometry.ts'
 import { SceneLoader } from '@babylonjs/core/Loading/sceneLoader'
 import type { AssetContainer } from '@babylonjs/core/assetContainer'
 import type { AnimationGroup } from '@babylonjs/core/Animations/animationGroup'
@@ -567,6 +568,9 @@ export class Zoo {
     let p = this.containers.get(species)
     if (!p) {
       p = SceneLoader.LoadAssetContainerAsync(...assetRootAndFile(this.base, SPECIES[species].file), this.scene)
+      // (the herd's copies share the container's geometry, which nothing reads back once uploaded — skinning is in the shader:
+      //  no CPU copy where no lost context is restored, ~6 MB in Paris, docs/MAP-MEMORY.md)
+      if (!keepGeometry()) p = p.then((c) => { for (const g of c.geometries) g.clearCachedData(); return c })
       this.containers.set(species, p)
     }
     return p
