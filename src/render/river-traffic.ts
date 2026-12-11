@@ -8,6 +8,7 @@
  *
  * Each boat is its own mesh, moved every frame — a dozen of them, so a matrix each is nothing.
  */
+import { keepGeometry } from './keep-geometry.ts'
 import { Mesh } from '@babylonjs/core/Meshes/mesh'
 import type { Scene } from '@babylonjs/core/scene'
 import { MeshBuilder } from './buildings.ts'
@@ -128,6 +129,8 @@ export class RiverTraffic {
       wm.renderingGroupId = 3
       wm.isPickable = false
       wm.parent = mesh
+      // (built once and never read back: the CPU copy dropped once uploaded where no lost context is restored — docs/MAP-MEMORY.md)
+      if (!keepGeometry()) { mesh.geometry?.clearCachedData(); wm.geometry?.clearCachedData() }
       this.boats.push({ mesh, kind: kind.name, x: 0, z: 0, heading: 0, s: ((i + 0.5) / n) * length, dir: i % 2 ? 1 : -1,
         speed: kind.speed, lane: kind.lane, half: L, phase: i * 1.7, hideEnds: kind.hideEnds ?? 0 })
     }

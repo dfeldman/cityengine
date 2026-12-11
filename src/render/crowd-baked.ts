@@ -18,6 +18,7 @@
  * walker has always had. The kit's garments are authored white or grey precisely so they can take a
  * colour, so a multiply is what the kit itself does.
  */
+import { keepGeometry } from './keep-geometry.ts'
 import { quietBuild, sharedGeometry } from './avatar-geometry.ts'
 import {
   Avatar,
@@ -890,6 +891,8 @@ export function mergedVariant(scene: Scene, name: string, meshes: Mesh[], spec: 
     skeleton.prepare = (): void => {}
   }
   mesh.setEnabled(false)
+  // (built once and never read back: the CPU copy dropped once uploaded where no lost context is restored — docs/MAP-MEMORY.md)
+  if (!keepGeometry()) mesh.geometry?.clearCachedData()
   return mesh
 }
 
