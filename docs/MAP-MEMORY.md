@@ -207,7 +207,9 @@ retained figure is 217), and the slow growth listed below.
 - **Boxed scalars**: `_Vector3` x/y/z ~10 MB as HeapNumbers, FlatEdge scalars ~3.5 MB.
 - **Two WallGround instances** over the same quay walls (terrain at its reach, `waterWalls` at WATER_WALL_LAND): 5.5 MB each;
   one index at the larger reach could answer both.
-- **Zoo animals** (`instantiateModelsToScene`, skinned) still hold ~6 MB of CPU vertex data; vehicles and crowd templates more.
+- **CPU vertex copies**: riverboats and the crowd templates now drop theirs on phones (1cae8c3f; SF 60 → 39 MB). Left:
+  carkit cars (~10 MB), zoo animals (~6 MB, skinned), `midroads` (~3 MB; the busker/entertainer probes ray any visible mesh,
+  so dropping it could move where they stand), `pathsoft` (the entertainers ray it), tunnel meshes (tried and left out).
 - **GPU side**, which the JS heap does not show: vertex buffers ~193 MB and textures ~167 MB in the production build at
   load. On iOS these count against the same tab limit; this is now the larger half, and SF's footprint is mostly here.
 - Dev-only: ~41 MB of `source_mapping_url` strings and ~110 MB of external script source; a production build has neither.
