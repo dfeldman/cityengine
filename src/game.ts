@@ -120,6 +120,7 @@ import { DogWalks } from './render/dog-walks.ts'
 import { HERDS, Zoo } from './render/zoo.ts'
 import { Birds } from './render/birds.ts'
 import { Aircraft } from './render/aircraft.ts'
+import { EiffelNight } from './render/paris/eiffel-night.ts'
 import { Critters } from './render/critters.ts'
 import { waterLookup } from './render/watermask.ts'
 import { CableRiders } from './render/cable-riders.ts'
@@ -1095,6 +1096,8 @@ export async function game(canvas: HTMLCanvasElement, opts: {
     city.addLayer(metroSignsLayer(scene, city.terrain, (x, z) => city.streetBearing(x, z), city.guimardAt ?? (() => true), (x, z) => city.metroSpot.get(`${x},${z}`) ?? null))
   }
   const sky = off.has('sky') ? null : new Sky(scene)
+  // the Eiffel Tower's beacon and its sparkle, after dark (render/paris/eiffel-night.ts)
+  const eiffelNight = pkg.region === 'paris' && !off.has('eiffelnight') ? EiffelNight.create(scene, pkg.origin, (x, z) => city.terrain.heightAt(x, z)) : null
   // airliners, helicopters, San Francisco's float planes and hot-air balloons (render/aircraft.ts); `?aircraft=N` busier
   const aircraft = off.has('aircraft') || off.has('life') ? null : new Aircraft(scene, pkg.region ?? '', pkg.origin,
     (x, z) => city.waterLevelAt(x, z) ?? city.terrain.heightAt(x, z), Number(new URLSearchParams(location.search).get('aircraft') ?? 1) || 1,
@@ -4154,6 +4157,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
       }
       sky?.update(dt, at)
       aircraft?.update(dt, at)
+      eiffelNight?.update(dt)
       beachCrowd?.update(dt)
       // the raised decks (docs/SKYPARKS.md), drained before both layers update: a deck arrives when its
       // landmark's tile streams in, so a one-time hookup at startup would miss every one of them. Trees and
