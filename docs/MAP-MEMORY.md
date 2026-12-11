@@ -196,8 +196,9 @@ Before is 12aa2e54, the commit before this work; after is 492efa8d plus whatever
 **Correction (later the same night):** the texture rows above count every Babylon `Texture` object, and materials that share one
 GPU texture (the facade atlas ×9, the rock maps ×14–17) were counted again each time. Counted once per GPU texture
 (heap-compare.mjs now does), textures are **~99 MB in Paris and ~117 MB in SF**. The largest single ones in SF: the US road-sign
-atlas and carkit's lettering page, 2048² each (21 MB apiece; at 1024² they would be 5 MB), and twelve 256²×24 facade page arrays
-(16 MB). The road-sign atlas is now 1024² on the memory-lean tiers (4c112dff). carkit's lettering page is the next one: its
+atlas and carkit's lettering page, 2048² each (21 MB apiece; at 1024² they would be 5 MB), and the two 256²×24 facade page arrays,
+`pages-far` and `pages-roof` (~8 MB each; PAGE_PX in facade-material.ts — 128 on phones would quarter them, but changes how
+distant buildings look, so it wants the owner's eye). Flags are 720×375 on phones (82e578fb). The road-sign atlas is now 1024² on the memory-lean tiers (4c112dff). carkit's lettering page is the next one: its
 size is `LETTER_CELL` in carkit's src/render/letters.ts (assetkit repo), not exported, so halving it (512×56 cells on a 1024² page,
 same 36 labels) is a change to carkit — an option on `Fleet`, say.
 
