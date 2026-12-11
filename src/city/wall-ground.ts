@@ -38,6 +38,22 @@ const WG_CELL = 8, WG_CELL_REACH = 1
  */
 const PF = 6 // per piece: ax, az, ux, uz, len, toe
 
+/** the pieces of a set of walls (PF numbers each), made once per walls array: the terrain's index and the water's (render/city.ts
+ *  `waterWalls`, a longer land reach) are built over the same `pkg.quayWalls`, and each held the same 3 MB of pieces in Paris */
+const PIECES = new WeakMap<readonly QuayWall[], Float64Array>()
+function piecesOf(walls: readonly QuayWall[]): Float64Array {
+  let P = PIECES.get(walls)
+  if (P) return P
+  const out: number[] = []
+  for (const w of walls) {
+    const len = Math.hypot(w.bx - w.ax, w.bz - w.az)
+    if (len < 0.2) continue
+    out.push(w.ax, w.az, (w.bx - w.ax) / len, (w.bz - w.az) / len, len, w.parapet !== undefined ? WG_TOE : 0)
+  }
+  PIECES.set(walls, P = new Float64Array(out))
+  return P
+}
+
 export class WallGround {
   readonly count: number
   /** the pieces, PF numbers each */
@@ -55,14 +71,8 @@ export class WallGround {
   constructor(walls: readonly QuayWall[], readonly land = 0) {
     const reach = WG_TOE + WG_CLEAR + WG_MAX_STEP * WG_CLEAR_CELLS + land
     const C = this.cell = Math.max(WG_CELL, reach / WG_CELL_REACH)
-    const P: number[] = []
-    for (const w of walls) {
-      const len = Math.hypot(w.bx - w.ax, w.bz - w.az)
-      if (len < 0.2) continue
-      P.push(w.ax, w.az, (w.bx - w.ax) / len, (w.bz - w.az) / len, len, w.parapet !== undefined ? WG_TOE : 0)
-    }
-    this.P = new Float64Array(P)
-    const n = this.count = P.length / PF
+    this.P = piecesOf(walls)
+    const n = this.count = this.P.length / PF
     /*
      * Only the cells the reach can touch, not the whole box round it: `find` accepts a point within `reach` of the line and WG_END
      * past its ends, and every point of a cell is within half its diagonal of the centre — a cell whose centre is further is never asked.
