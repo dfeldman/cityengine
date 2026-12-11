@@ -6,6 +6,7 @@
  * civic flags are public-domain designs, so nothing is fetched — once, into one atlas: the Stars and Stripes, the
  * California bear flag, San Francisco's phoenix, the rainbow, and the countries OSM names.
  */
+import { keepGeometry } from './keep-geometry.ts'
 import { Mesh } from '@babylonjs/core/Meshes/mesh'
 import type { Scene } from '@babylonjs/core/scene'
 import { DynamicTexture } from '@babylonjs/core/Materials/Textures/dynamicTexture'
@@ -35,6 +36,8 @@ const COLS = 6
 const ROWS = 5
 const W = 240
 const H = 150
+/** the atlas's scale on the memory-lean tiers */
+export const FLAG_LEAN_SCALE = 0.5
 
 type Ctx = CanvasRenderingContext2D
 const stripes = (c: Ctx, x: number, y: number, colours: string[], vertical: boolean): void => {
@@ -187,8 +190,12 @@ function draw(c: Ctx, kind: string, x: number, y: number): void {
 let atlas: StandardMaterial | null = null
 function flagMaterial(scene: Scene): StandardMaterial {
   if (atlas) return atlas
-  const tex = new DynamicTexture('flags', { width: COLS * W, height: ROWS * H }, scene, true)
+  // (at FLAG_LEAN_SCALE on the memory-lean tiers — those that drop CPU copies, render/keep-geometry.ts: 5.5 → 1.4 MB; the cells
+  //  are drawn in full-size units and scaled, and the UVs are fractions, so nothing else changes — docs/MAP-MEMORY.md)
+  const sc = keepGeometry() ? 1 : FLAG_LEAN_SCALE
+  const tex = new DynamicTexture('flags', { width: Math.round(COLS * W * sc), height: Math.round(ROWS * H * sc) }, scene, true)
   const ctx = tex.getContext() as unknown as Ctx
+  ctx.scale(sc, sc)
   KINDS.forEach((k, i) => draw(ctx, k, (i % COLS) * W, Math.floor(i / COLS) * H))
   tex.update(true)
   const mat = new StandardMaterial('flags', scene)
