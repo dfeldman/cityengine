@@ -245,3 +245,41 @@ not smaller retained data. Largest sources:
 
 Each is most likely `{x, z}` objects or small arrays made per vertex or per sample; scratch objects or flat arrays in the top five
 would roughly halve the churn.
+
+# Round 3: the whole process, not the JS heap (2026-12-11)
+
+The JS heap was the wrong yardstick. iOS kills a tab on the web process's **physical footprint**, so this round measures that
+(`footprint -p`, tools/.footprint.mjs) in WebKit 26.6 (Playwright's build of Safari's engine) and Chromium, production build,
+Paris, tier ultra, 390x844.
+
+| | web / renderer process | GPU process |
+|---|---|---|
+| WebKit, at first frame | 1.4–2.0 GB (peak up to 2.1 GB) | |
+| WebKit, settled (+15–75 s) | 1.3–1.4 GB | 650–690 MB |
+| WebKit, after simulated memory pressure (`notifyutil -p org.WebKit.lowMemory`) | **~1.2 GB** | |
+| Chromium, settled | 1.25 GB (peak 1.45 GB) | ~600 MB |
+
+The retained JS heap (217 MB after rounds 1–2) is a minority of that.
+
+**WebKit web process by category** (dev server, settled): WebKit malloc (libpas: JSC objects and WebCore) **999 MB**, JS VM
+Gigacage (typed-array and butterfly storage) 268 MB, JIT code 40 MB, graphics 23 MB.
+
+**Chromium by allocator** (memory-infra dump after a forced GC, tools/.memdump.mjs):
+- renderer: partition_alloc 420–477 MB (of which ArrayBuffer partition only 21 MB: the rest is native objects, owner unknown
+  yet), webgl context 257 MB, v8 252 MB, malloc 119 MB, canvas 22 MB, cc 30 MB;
+- GPU process: ANGLE (the Metal buffers and textures) 487 MB, ioaccelerator 577 MB.
+
+**What switching subsystems off does in WebKit** (`?without=`, one run each, dev server — WebKit's GC timing makes single runs
+noisy by ±250 MB, so these are pointers, not numbers): `life,carkit,crowd` −390 MB web / −177 MB GPU; `landmarks` −256 / −122;
+`fringe` −170 / −40; buildings, trees+plants, roads each under the noise.
+
+## What this means
+
+- The memory iOS counts is ~3–5× the JS heap, in both engines. The JS work in rounds 1–2 was real but was working on the
+  smaller part.
+- The biggest unexplained piece is native: ~1 GB of WebKit malloc, ~400 MB of Chrome partition_alloc objects. Candidates: the
+  WebGL implementation's own copies (Chrome's renderer reports 257 MB for the context), decoded images, canvas backing stores,
+  and allocator high-water marks left by the ~7.9 GB of load churn (libpas and PartitionAlloc keep pages after a peak).
+- Next measurements: Chrome's native heap profiler (`--memlog`) for stacks behind partition_alloc; Safari's Web Inspector memory
+  timeline on a real iPhone (the only true iOS number); and a one-tile prototype of geometry baked server-side (GLB or a raw
+  vertex format uploaded straight to GPU buffers) to see how much of the native and churn cost goes with it.
