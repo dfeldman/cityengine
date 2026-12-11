@@ -20,6 +20,7 @@
  *
  * One mesh a tile, one material, built within `range` tiles of the rider.
  */
+import { keepGeometry } from './keep-geometry.ts'
 import { Constants } from '@babylonjs/core/Engines/constants'
 import { DynamicTexture } from '@babylonjs/core/Materials/Textures/dynamicTexture'
 import { Effect } from '@babylonjs/core/Materials/effect'
@@ -105,6 +106,9 @@ let registered = false
 
 type UV = { u0: number; v0: number; u1: number; v1: number }
 
+/** an atlas cell's pixels (one face), and on the memory-lean tiers */
+export const SIGN_CELL = 256, SIGN_CELL_LEAN = 128
+
 /** Every face of a catalogue, its plain back, and the post's colour, painted once into one texture. */
 class FaceAtlas {
   readonly mat: ShaderMaterial
@@ -117,7 +121,9 @@ class FaceAtlas {
       Effect.ShadersStore['roadSignFragmentShader'] = FRAGMENT
       registered = true
     }
-    const CELL = 256
+    // (half the cell on the memory-lean tiers — those that drop CPU copies, render/keep-geometry.ts: the US catalogue's atlas
+    //  2048² → 1024², 21 → 5 MB of GPU memory; a sign is a few dozen pixels on a phone — docs/MAP-MEMORY.md)
+    const CELL = keepGeometry() ? SIGN_CELL : SIGN_CELL_LEAN
     const n = cat.faces.length * 2 + 1
     const cols = Math.ceil(Math.sqrt(n))
     const size = Math.min(4096, 2 ** Math.ceil(Math.log2(cols * CELL)))
