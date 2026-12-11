@@ -62,6 +62,10 @@ const FREEWAY = new Set(['motorway', 'motorway_link'])
  * so calling them rideable for a bike would be a guess this data does not support; a bike is still steered
  * down `cycleway`/`pedestrian`/`service` as before.
  */
+/** Freeways tagged as trunk roads, by name (their named ramps too): never on either ride graph (`classify`). Its unnamed
+ *  `trunk_link` slip roads, cut off from it, are stubs, and `pruneStubs` takes them. */
+const NO_RIDE_TRUNK = /^(trunk|motorway)(_link)?$/
+const NO_RIDE_NAMES = /\bBoulevard Périphérique\b/
 const RUN_EXTRA = new Set(['footway', 'path', 'steps', 'track', 'bridleway'])
 const NOT_A_STREET = new Set(['parking_aisle', 'driveway', 'drive-through', 'emergency_access'])
 
@@ -170,6 +174,9 @@ export function classify(edges: Edge[], mode: RideMode): RideEdge[] {
       // the Seine band's highway-type ways (tools/deck-zones.ts `noBike`): a bike never rides them, ridden or not
       if (mode === 'bike' && e.noBike) return false
       const k = e.kind ?? 'residential'
+      // a city freeway OSM tags `trunk` (+ `bicycle=no`): nobody rides or runs it, and most of its tunnels are not
+      // drawn, so the route along it soon dead-ended (owner, 2026-12-11)
+      if (NO_RIDE_TRUNK.test(k) && e.name && NO_RIDE_NAMES.test(e.name)) return false
       if (k === 'service' && e.service && NOT_A_STREET.has(e.service)) return false
       // an unnamed service road on a bridge is a garage's own ramp or a loading bridge — San Francisco's beside the
       // Stockton Tunnel's south portal climbs from the Sutter-Stockton garage to Bush Street. Nothing to ride to
