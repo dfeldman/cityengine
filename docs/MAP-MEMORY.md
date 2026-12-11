@@ -178,6 +178,25 @@ Ten hops round Paris (dev server, retained MB after each hop):
 
 Before round 2 the same run went past 500 MB and kept climbing (the map graph alone reached 27.5k edges).
 
+## Production build, before and after (2026-12-10)
+
+`vite build`, served by `vite preview`; Chromium at 390x844, tier ultra, forced GC (tools/heap-compare.mjs, tools/heap-jumps.mjs).
+Before is 12aa2e54, the commit before this work; after is 492efa8d plus whatever other sessions had in the working copy.
+
+| | Paris before | Paris after | SF before | SF after |
+|---|---|---|---|---|
+| retained JS heap at load | 360 MB | **217 MB** | 164 MB | 153 MB |
+| peak live heap during load (garbage included) | 816 MB | 634 MB | 308 MB | 318 MB |
+| after the jump run (Paris 10 hops, SF 8) | 472 MB | **290 MB** | 280 MB | 232 MB |
+| renderer process RSS at load | 1507 MB | 1202 MB | 1343 MB | 1119 MB |
+| first frame | 35 s | 15 s | 8 s | 9 s |
+| GPU vertex buffers / CPU vertex copies | 193 / 64 MB | 193 / 57 MB | 157 / 62 MB | 155 / 60 MB |
+| textures (estimate) | ~167 MB | ~166 MB | ~451 MB | ~345 MB (timing; nothing here changed textures) |
+
+The JS heap is no longer the problem in Paris. What is left on iOS is the GPU side (vertex buffers + textures: ~360 MB in
+Paris, ~500 MB in SF), the load-time PEAK (634 MB of live heap before a GC, which a phone may not survive even though the
+retained figure is 217), and the slow growth listed below.
+
 ## Still growing, and still large (heap snapshot diff j0 → j1, `tools/.snapchain.mjs` with `SEL=array MINB=0`)
 
 - **City keeps every street it ever ingested** — `forget` drops buildings, areas, courts and stalls, but not `edgesIn`, `nodes`
