@@ -1,0 +1,168 @@
+# Map memory research — round 1 findings (2026-12-10)
+
+(The round-1 scripts named below — measure.ts, ridebin-test.ts, ride-heap.ts — live in `research/tile-memory/`, which is git-ignored and local to the machine; the production code is `src/city/ridebin.ts`, and the browser tools are `tools/heap-compare.mjs` and `tools/heap-jumps.mjs`.)
+
+Goal: get under iOS's ~384–400 MB tab limit by making map data cheaper to decode and hold, ideally with a
+two-part format (typed-array binary + JSON sidecar for flexible fields) so the game can stay on the web.
+
+Measured in Node (V8) with `--expose-gc`, retained = heap after a forced double GC. Absolute numbers will
+differ on JSC, but proportions hold. Scripts: `research/tile-memory/measure.ts` (index, ride, tile ring).
+
+```
+node --expose-gc node_modules/vite-node/vite-node.mjs research/tile-memory/measure.ts paris-centre 63
+```
+
+## Headline: the tiles are not where the map's heap goes
+
+| | file | retained heap | load time |
+|---|---|---|---|
+| paris-centre **ride-bike.json** → `unpackRide` | 27.0 MB | **94.6 MB** (peak ~140 MB while loading: text + parsed + graph) | 380 ms |
+| paris-centre index.json (parsed, `legacy` = 8.6 MB of it) | 10.4 MB | 19.9 MB | 60 ms |
+| paris-centre 63 tiles round the densest tile, `MapTile` | 3.4 MB | 5.4 MB | 22 ms parse |
+| same 63 tiles, adapted `TileData` | — | 5.5 MB | 33 ms |
+| san-francisco ride-bike.json → graph | 6.5 MB | 21.6 MB | 100 ms |
+| san-francisco 63 tiles, `TileData` | 3.7 MB | 6.2 MB | 33 ms |
+
+A phone's ring of tiles costs about **6 MB** as parsed JSON plus adapted objects. Even a perfect flat format
+saves at most that. Per-tile decoding is quick (≈0.5 ms a tile) and its garbage is short-lived.
+
+The **Paris ride graph is 95 MB retained**, about 130 bytes per point, for 729k points on 60k edges. It is the
+largest single map allocation, and it is global, so it is held for the whole ride. `ride-run.json` (treadmill)
+is twice the size again (55 MB of text).
+
+### What the 95 MB is (strip-and-remeasure; overlapping, so the pieces sum to more than the total)
+
+| piece | MB | flat equivalent |
+|---|---|---|
+| `points: {x,z}[]` (729k small objects) | 58.8 | Float32 x,z = 5.8 MB |
+| edge objects + nodes + graph maps | 37.7 | SoA columns: a few MB |
+| `over: {id,reversed,length}[]` (105k) | 14.8 | Int32 + Float32 = 0.9 MB |
+| `heights: number[]` | 8.3 | Float32 = 2.9 MB |
+| `name` strings | 1.5 | dictionary index |
+
+A flat ride graph should be around **10–15 MB**, which saves roughly **80 MB retained**. It also removes the
+~45 MB load-time spike of text plus parsed JSON, because an `ArrayBuffer` arrives with no parse step.
+
+## What this does not cover yet
+
+- **Downstream of `adaptTile`:** `prepare`, `conformTile`, `city.ingest`, and the map graph built per tile by
+  `mapEdges`/`addEdges`. The meshes (CPU vertex copies plus GPU buffers) are what IOS_MEMORY.md found to dominate SF's
+  footprint, and no file format touches them.
+- **JSC numbers.** Validate with the IOS_MEMORY.md method: a production build, Chromium at 390x844, forced GC,
+  and Paris as well as SF.
+
+## Consequence for the format design
+
+1. **Ride graph first.** Binary columns plus a JSON sidecar:
+   - `ride-bike.bin` holds the typed arrays: point x/z/h as Float32, per-edge offsets, a, b, width, walk,
+     length, kind/surface codes, flags bitfield, `over` as Int32 id and Float32 length.
+   - `ride-bike.json` holds dictionaries (names, kinds) and the rare or open-ended fields (`service`, `lane`,
+     `ease`, anything added later), keyed by edge index.
+   - Consumers: `RideGraph` is used in 6 files, but its edges flow into `city/graph.ts` (12 importers) and
+     `e.points` is read in hundreds of places. The cheap migration is to keep the `Edge` API and make
+     `points`/`over` lazy getters over the flat arrays, materialized on demand and dropped behind a small LRU
+     (the navigator touches only edges near the rider). Rewriting the call sites comes later, if ever.
+2. **Index `legacy` next** (water, landmarks, walls: 8.6 MB JSON → ~17 MB heap). Water rings and wall polylines
+   go to Float32.
+3. **Tiles last.** Small win. Nodes, `terrain` and ring coordinates can become typed arrays, but `applyPatches`
+   works on `MapTile` JSON by ref, so ways and refs must stay patchable.
+
+---
+
+# Round 1 prototype: flat ride graph (2026-12-10)
+
+Code: `research/tile-memory/ridebin.ts` (encoder and decoder) and `ridebin-test.ts` (round trip, equivalence and heap).
+Converted files go to `research/tile-memory/out/<city>/` (git-ignored). The shipped `public/cities` files are untouched.
+
+```
+node --expose-gc node_modules/vite-node/vite-node.mjs research/tile-memory/ridebin-test.ts paris-centre bike
+```
+
+## Format
+
+- **`ride-<mode>.bin`** is a set of 8-aligned typed-array columns, viewed straight onto the fetched `ArrayBuffer`
+  with no copy and no parse:
+  - points: `pOff` u32[E+1], `px`/`pz`/`ph` f32
+  - `over`: `oOff` u32[E+1], `oId` f64, `oRev` u8, `oLen` f32
+  - booleans: `flags` (true) and `noflags` (explicitly false) as u32 bitfields
+  - common numbers as i32/f64 columns
+  - common strings as u16 dictionary columns
+- **`ride-<mode>.side.json`** holds the column table, the dictionaries, and `extra[edgeIndex]` for rare or
+  non-scalar fields (`layer`, `service`, `ease`, `lane`, …).
+- **No hard-coded schema.** The encoder files each field by what it holds, so a field the bake adds tomorrow
+  lands in `extra` on its own and gets a column once it is common. Tunables at the top: `COLUMN_SHARE`,
+  `DICT_MAX`, `CACHE`.
+- **Decoded edges keep the existing `RideEdge` API.** Scalars are own properties. But `{...e}`, `Object.keys`,
+  `JSON.stringify` and `postMessage` DROP `points`/`heights`/`over`, which are prototype getters. The `...e` sites in
+  `city/ridegraph.ts` (198, 295, 363, 510, 704) mostly pass points explicitly, but 510 and 704 need checking if they
+  run on the decoded graph at runtime. No in-place writes to edge points or heights were found in `src`. `points`/`heights`/`over` are getters that materialize on first read and are dropped again behind a
+  4096-edge LRU. Assigning one pins it, so game.ts's rewrite of heights on model levels still works.
+
+## Results (Node/V8, forced GC; one path per process, holding only the decoded graph: `ride-heap.ts <city> old|new`)
+
+| | JSON + `unpackRide` | bin + sidecar | saved |
+|---|---|---|---|
+| paris-centre file | 27.0 MB (8.2 gz) | 13.2 MB (6.7 gz) + 0.3 MB | |
+| paris-centre retained | **121.1 MB** | **45.7 MB** (13.2 of it is the bin) | **−75 MB** |
+| paris-centre load peak (sampled) | +163 MB | +68 MB | −95 MB |
+| paris-centre load time | 3035 ms | 1318 ms | |
+| san-francisco retained | 27.7 MB | 9.1 MB | −19 MB |
+| san-francisco load peak (sampled) | +30 MB | +28 MB | |
+| san-francisco load time | 1028 ms | 232 ms | |
+
+(The machine was busy, so read the times as relative. The peaks are sampled at only two points, so the true JSON peak is
+higher still. JSC will differ in absolute terms.)
+
+**What this does not do:** it is not an SF fix (−19 MB against a footprint that is mostly meshes and GPU buffers).
+Nothing is wired into the game yet. Everything downstream of `adaptTile` is still unmeasured.
+
+Equivalence: every edge field, node and adjacency matches `unpackRide`. All 59,920 Paris edges and all 11,737 SF
+edges pass, with coordinates matching to float32 (under 1 mm).
+
+## What must change in the game to bank this
+
+1. **`minimap.setRide([...].map(e => e.points))` (game.ts ~2270)** holds every point as an object, which alone
+   undoes the saving. The minimap should take the flat `px`/`pz`/`pOff` columns and draw from them.
+2. **Graph consumers beyond game.ts are not audited.** The graph goes on as a `CityGraph` to routing, traffic and
+   signs (`g.edges.get(id).points`). `CACHE = 4096` and "the navigator touches only edges near the rider" are
+   ASSUMPTIONS. Round 2: put a materialization counter on `Store` and ride with it, and assert equivalence again
+   after eviction. Note that `e.heights = undefined` does not stick (the getter re-materializes).
+3. **One-off whole-graph sweeps** (`nearestStart`, `nameAt`, `startPoint`, the `rideable`/`streets` sets, the
+   model-levels pass at line 470) still work, but each one runs every edge through the LRU (~0.2–0.9 s on this
+   machine). Give them flat helpers (a nearest point, over ids) that read the columns directly.
+4. **`loadRide`** fetches `.bin` + `.side.json` and falls back to the JSON while old bakes exist. The bake writes both
+   files (tools/bake-files.ts).
+5. **Ride on a real phone** with the IOS_MEMORY.md method (production build, 390x844, forced GC), in Paris and SF.
+
+## Further savings, if needed
+
+- Nodes are 13 MB for 38k entries (a Map + `{id, at, edges[]}`), and could be columns behind the same kind of
+  facade.
+- Scalar getters on edges instead of own fields would save about 5 MB more, but spread would then lose those
+  fields, so every `...e` would have to be audited first.
+- `ride-run.json` (55 MB text, treadmill) is untested; the same encoder should apply unchanged.
+- Next targets in order: index `legacy` (~17 MB heap in Paris), then the mesh/GPU side, which is where SF's
+  footprint mostly is (IOS_MEMORY.md).
+
+---
+
+# Round 2: wired in, and the next leaks (2026-12-10)
+
+Measured in the browser with **`tools/heap-compare.mjs`**: Chromium at 390x844, `tier=ultra`, forced GC; it reports retained
+JS heap, renderer/GPU RSS, GPU buffers and textures, and top allocators. Also **`tools/heap-jumps.mjs`**, which jumps round the
+city and reports heap and map-graph size after each hop. Dev-server numbers include ~41 MB of inline source maps, which a
+production build has not.
+
+| change | where | saved (Paris, ultra) |
+|---|---|---|
+| ride graph as columns (`.bin` + `.side.json`, all 30 cities converted; the bake writes them) | city/ridebin.ts, tilestore.ts `loadRide`, tools/ride-bin.ts, bake.ts | retained heap 415 → 355 MB; renderer RSS ~1.78 → ~1.2 GB |
+| whole-graph sweeps read columns (start point, nearest named street, rideable set, minimap's whole-city lines) | game.ts, ui/minimap.ts | without this the minimap alone held every point again |
+| `nearestOnGraph` on the columns with a 100 m grid (500/500 agree with the sweep; 1.9 ms vs 127 ms a call) | sim/route.ts, ridebin.ts `rideGrid` | first frame 30 s → 19 s (the lazy points had thrashed the LRU) |
+| `WallGround` flat (Float64 pieces, int hash of cells, Uint32 runs; only cells in reach; cell grows with reach) | city/wall-ground.ts | 140 → 12 MB for the two instances (Node); 0 differences in 200k reads |
+| `wallJoints` → one Float64Array | render/quays.ts | ~12 MB |
+| `wetMemo` blockwise instead of two whole-grid Float32Arrays | render/city.ts | ~7 MB |
+| water rings' cell classes 2 bits a cell | render/watermask.ts | ~7.5 MB of 10 |
+| facade page sets drop their 6 MB staging array once uploaded | render/facade-material.ts | 12 MB (two sets) |
+| **the map graph forgets**: each edge counts the kept full tiles that file it; orphans pruned on drop, never one a car or walker is on | game.ts `fileTileEdges` / `pruneMapGraph`, traffic/crowd `edgesInUse` | the leak: 8 jumps took the graph from 2.7k to 27.5k edges and the heap +100 MB |
+
+After the first five rows (before the graph pruning): retained heap **415 → ~267 MB** on load.

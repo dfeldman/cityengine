@@ -378,6 +378,9 @@ export class Plants {
     // (one bark and one leaf for the whole library, not one per file: render/shared-materials.ts)
     shareMaterials(this.scene, parts)
     held.release(this.scene)
+    // (the CPU copy of the vertices dropped once uploaded, as the trees': thin instances need the bounding box, nothing reads the
+    //  vertices again, and a library file stays for the session — render/vegetation.ts TREE_DROP_CPU, docs/MAP-MEMORY.md)
+    for (const m of parts) m.geometry?.clearCachedData()
     return parts
   }
 

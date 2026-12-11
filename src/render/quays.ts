@@ -137,18 +137,19 @@ const QW_SLOPE = true, QW_SLOPE_MAX = 1.5
  */
 const QUAY_PASS1_SLICE = 4, QUAY_DRAW_SLICE = 16, QUAY_WALL_SLICE = 4, QUAY_PLAGE_SLICE = 16, QUAY_RING_SLICE = 8, QUAY_SKIP_SLICE = 2000
 /** each piece's run-on past its a and b ends: QW_OVERLAP, and the mitre where another piece meets it end to end */
-function wallJoints(ws: QuayWall[]): Map<QuayWall, [number, number, number, number]> {
+/** piece i's run-on past a and b and its top at a and b are out[4i .. 4i+3] (flat: 67k little arrays in a Map were 12 MB of Paris's heap) */
+function wallJoints(ws: QuayWall[]): Float64Array {
   const key = (x: number, z: number): string => `${Math.round(x * 5)},${Math.round(z * 5)}`
   const at = new Map<string, QuayWall[]>()
   for (const w of ws) for (const k of [key(w.ax, w.az), key(w.bx, w.bz)]) { const l = at.get(k); if (l) l.push(w); else at.set(k, [w]) }
-  const out = new Map<QuayWall, [number, number, number, number]>()
+  const out = new Float64Array(ws.length * 4)
   // the top at an end: the mean of this piece's and the one meeting it there (within QW_SLOPE_MAX), so a run's top is a line, not stairs
   const topAt = (w: QuayWall, x: number, z: number): number => {
     if (!QW_SLOPE) return w.top
     const o = (at.get(key(x, z)) ?? []).filter((v) => v !== w && Math.abs(v.top - w.top) <= QW_SLOPE_MAX)
     return o.length ? (w.top + o.reduce((t, v) => t + v.top, 0) / o.length) / 2 : w.top
   }
-  for (const w of ws) {
+  ws.forEach((w, i) => {
     const len = Math.hypot(w.bx - w.ax, w.bz - w.az) || 1, ux = (w.bx - w.ax) / len, uz = (w.bz - w.az) / len
     const thick = QW_THICK + (w.parapet !== undefined ? QW_DECK_TOE : 0)
     const ext = (x: number, z: number): number => {
@@ -161,8 +162,11 @@ function wallJoints(ws: QuayWall[]): Map<QuayWall, [number, number, number, numb
       }
       return QW_OVERLAP + best
     }
-    out.set(w, [...(QW_MITRE ? [ext(w.ax, w.az), ext(w.bx, w.bz)] : [QW_OVERLAP, QW_OVERLAP]), topAt(w, w.ax, w.az), topAt(w, w.bx, w.bz)] as [number, number, number, number])
-  }
+    out[4 * i] = QW_MITRE ? ext(w.ax, w.az) : QW_OVERLAP
+    out[4 * i + 1] = QW_MITRE ? ext(w.bx, w.bz) : QW_OVERLAP
+    out[4 * i + 2] = topAt(w, w.ax, w.az)
+    out[4 * i + 3] = topAt(w, w.bx, w.bz)
+  })
   return out
 }
 const QW_PARAPET_IN = 0.3
@@ -204,7 +208,7 @@ function wallIndex(ws: QuayWall[]): WallIndex {
       }
   }
   return {
-    ends: (w) => joints.get(w) ?? [QW_OVERLAP, QW_OVERLAP, w.top, w.top],
+    ends: (w) => { const i = order.get(w); return i === undefined ? [QW_OVERLAP, QW_OVERLAP, w.top, w.top] : [joints[4 * i], joints[4 * i + 1], joints[4 * i + 2], joints[4 * i + 3]] },
     near(x, z, dx, dz) {
       for (const w of m.get(`${Math.floor(x / C)},${Math.floor(z / C)}`) ?? []) {
         const vx = w.bx - w.ax, vz = w.bz - w.az, L2 = vx * vx + vz * vz || 1, L = Math.sqrt(L2)

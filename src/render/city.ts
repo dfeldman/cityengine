@@ -1655,10 +1655,16 @@ function groundOccluder(scene: Scene, pkg: CityPackage, drop = 0, fine?: Terrain
    * neighbours' corners too, and every chunk rebuild — one per tile arriving — asked them all again; the water never
    * moves. NaN = not asked yet, -Infinity = dry. `half` = the cell's centre.
    */
-  const wetMemo = [new Float32Array(t.cols * t.rows).fill(NaN), new Float32Array(t.cols * t.rows).fill(NaN)]
+  // (in WET_BLOCK² blocks made on first ask, not two whole-grid arrays: only the lattice the rebuilds reach is ever asked, and the
+  //  whole grid was 7.4 MB of Paris's heap — docs/MAP-MEMORY.md)
+  const WET_BLOCK = 64
+  const wetBlocks = new Map<number, Float32Array>()
   const bankMemo = new Map<number, Float32Array>()
   const wetLat = (c: number, r: number, half: 0 | 1): number | null => {
-    const m = wetMemo[half], k = r * t.cols + c
+    const bk = (Math.floor(r / WET_BLOCK) * 4096 + Math.floor(c / WET_BLOCK)) * 2 + half
+    let m = wetBlocks.get(bk)
+    if (!m) wetBlocks.set(bk, m = new Float32Array(WET_BLOCK * WET_BLOCK).fill(NaN))
+    const k = (r % WET_BLOCK) * WET_BLOCK + (c % WET_BLOCK)
     let v = m[k]
     if (Number.isNaN(v)) {
       const w = wetAt(t.x0 + (c + half * 0.5) * t.step, t.z0 + (r + half * 0.5) * t.step)

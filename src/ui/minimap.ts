@@ -12,6 +12,7 @@
  * A 2D canvas rather than a second Babylon view: a top-down render of the city would cost a whole extra pass
  * of the scene for something that is thirty lines of `moveTo`/`lineTo`.
  */
+import type { RideColumns } from '../city/ridebin.ts'
 import type { CityGraph } from '../city/graph.ts'
 import type { Point } from '../city/geo.ts'
 
@@ -101,8 +102,9 @@ export class Minimap {
   private panZ = 0
   private zoom = 760
   /** the whole ride graph, to draw the city beyond the streamed streets when zoomed out */
-  private rideLines: Point[][] = []
-  setRide(lines: Point[][]): void { this.rideLines = lines }
+  /** the whole ride graph's lines, as flat columns (city/ridebin.ts): 729k points as objects were ~60 MB in Paris */
+  private rideLines: RideColumns | null = null
+  setRide(lines: RideColumns): void { this.rideLines = lines }
   /**
    * The baked box (BUGS.md #163). The map used to show no boundary at all, so the edge of what had streamed
    * read as the edge of the world and the owner could not tell whether the Chase Center was even in the city.
@@ -268,16 +270,18 @@ export class Minimap {
      * all, since this layer only came in past 900). The streamed edges below add the footways and the names.
      */
     const baseWidth = Math.max(1.2, Math.min(4, 9 * scale))
-    if (this.large && this.rideLines.length) {
+    const rl = this.rideLines
+    if (this.large && rl && rl.ids.length) {
       ctx.strokeStyle = 'rgba(236,234,228,0.85)'
       ctx.lineWidth = baseWidth
       ctx.lineCap = 'round'
       ctx.lineJoin = 'round'
       ctx.beginPath()
-      for (const line of this.rideLines) {
-        const p0 = line[0]
-        if (Math.abs(p0.x - at.x) > this.zoom * 1.5 + 400 || Math.abs(p0.z - at.z) > this.zoom * 1.5 + 400) continue
-        line.forEach((p, i) => (i === 0 ? ctx.moveTo(...px(p)) : ctx.lineTo(...px(p))))
+      const q = { x: 0, z: 0 }
+      for (let ei = 0; ei < rl.ids.length; ei++) {
+        const p0 = rl.pOff[ei], p1 = rl.pOff[ei + 1]
+        if (p1 <= p0 || Math.abs(rl.px[p0] - at.x) > this.zoom * 1.5 + 400 || Math.abs(rl.pz[p0] - at.z) > this.zoom * 1.5 + 400) continue
+        for (let p = p0; p < p1; p++) { q.x = rl.px[p]; q.z = rl.pz[p]; if (p === p0) ctx.moveTo(...px(q)); else ctx.lineTo(...px(q)) }
       }
       ctx.stroke()
     }
@@ -346,7 +350,7 @@ export class Minimap {
       // the streets the rider can take stand out; the rest of the map is there for orientation. On the large map
       // the rideable ones are already drawn, whole-city, above — drawing them again here made the core heavy
       const rideable = this.ride ? this.ride.has(id) : !e.foot
-      if (!(this.large && rideable && this.rideLines.length)) {
+      if (!(this.large && rideable && this.rideLines?.ids.length)) {
         // wider streets are drawn heavier on the minimap, which is what makes it readable at a glance
         ctx.lineWidth = this.large ? Math.max(1, baseWidth * 0.6) : Math.max(1, Math.min(5, e.width * 0.42 * scale * 3))
         ctx.strokeStyle = rideable ? 'rgba(236,234,228,0.9)' : e.foot ? 'rgba(150,150,160,0.4)' : 'rgba(170,170,176,0.55)'

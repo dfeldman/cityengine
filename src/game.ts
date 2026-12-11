@@ -193,6 +193,7 @@ import { unpackPoints, wholeWater, type CityPackage, type PackedArea, type Packe
 import { loadRide, openCity } from './city/tilestore.ts'
 import { PlantZones } from './city/zone-planting.ts'
 import { mapEdges } from './city/ridefile.ts'
+import { rideColumns, rideEdgeOver, rideOverIds } from './city/ridebin.ts'
 import type { AtlasManifest } from './render/buildings.ts'
 import { SpeedLines, fovFor } from './ui/speedlines.ts'
 import * as sfx from './ui/sfx.ts'
@@ -683,6 +684,56 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   /** told of every tile whose raw data is dropped (`wantTiles`): the landmarks release theirs */
   const anyDrop: ((key: string) => void)[] = []
   /*
+   * THE MAP GRAPH FORGETS TOO (docs/MAP-MEMORY.md, 2026-12-10). Every full tile's streets went into `graph` and nothing ever took
+   * them out, so the graph held every street the session had passed: eight jumps round Paris took it from 2.7k edges to 27.5k and
+   * the heap up ~100 MB, on a phone whose tab dies at ~384 MB, in a game that must run for hours unattended. Each edge now counts
+   * the kept full tiles that file it (an edge is filed whole in every tile it crosses); when the last of them is dropped it is an
+   * orphan, and `pruneMapGraph` takes orphans out — never one a car or a walker is on, which waits for the next drop.
+   */
+  const tileEdgeIds = new Map<string, number[]>()
+  const edgeRefs = new Map<number, number>()
+  const orphanEdges = new Set<number>()
+  const fileTileEdges = (k: string, edges: readonly { id: number }[]): void => {
+    if (tileEdgeIds.has(k)) return
+    const ids = edges.map((e) => e.id)
+    tileEdgeIds.set(k, ids)
+    for (const id of ids) { edgeRefs.set(id, (edgeRefs.get(id) ?? 0) + 1); orphanEdges.delete(id) }
+  }
+  const unfileTileEdges = (k: string): void => {
+    const ids = tileEdgeIds.get(k)
+    if (!ids) return
+    tileEdgeIds.delete(k)
+    for (const id of ids) {
+      const n = (edgeRefs.get(id) ?? 1) - 1
+      if (n > 0) edgeRefs.set(id, n)
+      else { edgeRefs.delete(id); orphanEdges.add(id) }
+    }
+  }
+  /** who is standing on which street (set once the traffic and the crowd exist) */
+  const edgesInUse: ((out: Set<number>) => void)[] = []
+  let mapEdgesPruned = 0
+  const pruneMapGraph = (): void => {
+    if (!orphanEdges.size) return
+    const busy = new Set<number>()
+    for (const f of edgesInUse) f(busy)
+    for (const id of orphanEdges) {
+      if (busy.has(id)) continue
+      orphanEdges.delete(id)
+      const e = graph.edges.get(id)
+      if (!e) continue
+      graph.edges.delete(id)
+      mapEdgesPruned++
+      for (const nid of [e.a, e.b]) {
+        const n = graph.nodes.get(nid)
+        if (!n) continue
+        const i = n.edges.indexOf(id)
+        if (i >= 0) n.edges.splice(i, 1)
+        if (!n.edges.length) graph.nodes.delete(nid)
+      }
+    }
+  }
+  ;(window as unknown as { __mapPrune?: () => unknown }).__mapPrune = () => ({ edges: graph.edges.size, orphans: orphanEdges.size, pruned: mapEdgesPruned, tiles: tileEdgeIds.size })
+  /*
    * The tile's own ground, for EVERY tile fetched — mid ring as well as full (BUGS.md #206k).
    *
    * `bringNow` returns before `city.ingest` for a mid tile, so registering the block there would have left
@@ -797,6 +848,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
     const fresh = mapEdges(ready.edges.filter((e) => !graph.edges.has(e.id)), city.terrain)
     const t4 = performance.now()
     addEdges(graph, fresh)
+    fileTileEdges(k, ready.edges)
     const t5 = performance.now()
     bringStats.count++
     bringStats.loadMs += t1 - t0
@@ -873,9 +925,11 @@ export async function game(canvas: HTMLCanvasElement, opts: {
         city.forget(k)
         const [dx, dz] = k.split(',').map(Number)
         city.terrain.dropTile(dx, dz)
+        unfileTileEdges(k)
         for (const f of anyDrop) f(k)
       }
     }
+    pruneMapGraph()
     return Promise.all(jobs.map(([k, full]) => bring(k, full))).then(() => undefined)
   }
   const first = startPoint(rides, index, opts)
@@ -1352,6 +1406,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   // a few kick scooters, vespas and motorcycles among the cars (sim/two-wheelers.ts); more vespas in France
   const twoWheelers = off.has('twowheelers') ? SHARES_NONE : region(pkg.region).roadSigns?.catalogue === 'fr' ? SHARES_PARIS : SHARES_SF
   const traffic = new Traffic(graph, trafficLevel, { signals, zoneFactor, carFree, closed, edgeFactor, twoWheelers })
+  edgesInUse.push((out) => traffic.edgesInUse(out))
   const courtPlayers = new CourtPlayers()
   // the never-stuck squeeze THROUGH a standing car: only on a trainer, which cannot back up (sim/traffic.ts `squeeze`)
   // …and in the trainer modes (slow input: a rider who may have no controls at all, owner 2026-10-03) the squeeze comes
@@ -1575,6 +1630,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   //  as anywhere else)
   if (pkg.region === 'paris') { crowd.cycling = 1.6; crowd.density = 2 }
   mark('crowd')
+  edgesInUse.push((out) => crowd.edgesInUse(out))
   crowd.setWater(wholeWater(pkg).map((a) => ({ ring: unpackPoints(a.ring), holes: (a.holes ?? []).map(unpackPoints) })))
   /*
    * The pools follow the density asked for (see `numArg` above), with the shipped defaults when nothing is.
@@ -1841,17 +1897,18 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   function nearestStart(ll: { lat: number; lon: number }): ReturnType<typeof locate> {
     const p = new Projection(pkg.origin).toLocal(ll)
     let onRide: { id: number; s: number; d: number } | null = null
-    for (const e of rides.edges.values()) {
+    // (from the columns, not `e.points`: a sweep of every edge's points would rebuild them all — city/ridebin.ts)
+    const rc = rideColumns(rides)
+    for (let ei = 0; ei < rc.ids.length; ei++) {
       let run = 0
-      for (let i = 1; i < e.points.length; i++) {
-        const a = e.points[i - 1]
-        const b = e.points[i]
-        const dx = b.x - a.x
-        const dz = b.z - a.z
+      for (let i = rc.pOff[ei] + 1; i < rc.pOff[ei + 1]; i++) {
+        const ax = rc.px[i - 1], az = rc.pz[i - 1]
+        const dx = rc.px[i] - ax
+        const dz = rc.pz[i] - az
         const len = Math.hypot(dx, dz) || 1e-6
-        const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.z - a.z) * dz) / (len * len)))
-        const d = Math.hypot(p.x - a.x - dx * t, p.z - a.z - dz * t)
-        if (!onRide || d < onRide.d) onRide = { id: e.id, s: run + len * t, d }
+        const t = Math.max(0, Math.min(1, ((p.x - ax) * dx + (p.z - az) * dz) / (len * len)))
+        const d = Math.hypot(p.x - ax - dx * t, p.z - az - dz * t)
+        if (!onRide || d < onRide.d) onRide = { id: rc.ids[ei], s: run + len * t, d }
         run += len
       }
     }
@@ -2028,10 +2085,12 @@ export async function game(canvas: HTMLCanvasElement, opts: {
     nameAt: (x, z) => {
       // the nearest named street on the ride graph (a far drop-off, before its tiles are in to find a crossing)
       let best: { name: string; d: number } | null = null
-      for (const e of rides.edges.values()) {
-        if (!e.name) continue
-        const d = Math.hypot(e.points[0].x - x, e.points[0].z - z)
-        if (d < 250 && (!best || d < best.d)) best = { name: e.name, d }
+      const rc = rideColumns(rides)
+      for (let ei = 0; ei < rc.ids.length; ei++) {
+        const d = Math.hypot(rc.px[rc.pOff[ei]] - x, rc.pz[rc.pOff[ei]] - z)
+        if (d >= 250 || (best && d >= best.d)) continue
+        const name = rides.edges.get(rc.ids[ei])?.name
+        if (name) best = { name, d }
       }
       return best ? `${best.name}` : null
     },
@@ -2263,11 +2322,11 @@ export async function game(canvas: HTMLCanvasElement, opts: {
     nav.requestEdge(edgeId)
     ownChoiceAt = nav.next()?.nodeId ?? null
   }
-  const rideable = new Set([...rides.edges.values()].flatMap((e) => e.over.map((o) => o.id)))
+  const rideable = rideOverIds(rides)
   const minimap = new Minimap(document.getElementById('minimap') as HTMLCanvasElement, graph, {}, rideable)
   onTile((a) => minimap.addEdges(a.edges))
   // the whole city for the zoomed-out large map, and a click on it goes there (user: jump anywhere, for debugging)
-  minimap.setRide([...rides.edges.values()].map((e) => e.points))
+  minimap.setRide(rideColumns(rides))
   // the baked box, so the map shows where the world actually ends (BUGS.md #163)
   minimap.box = index.box ?? null
   minimap.detail = index.detail ?? null
@@ -4561,6 +4620,8 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   w.__placed = () => landmarks?.placed ?? []
   // the ride graph, for probes (tools/: which ways are rideable where, and at what heights)
   w.__rides = rides
+  // the map graph the tiles feed (for the memory tools: tools/heap-jumps.mjs)
+  ;(w as unknown as { __mapGraph?: unknown }).__mapGraph = graph
   w.__landmarks = landmarks
   w.__boats = () => [...(river?.positions() ?? []), ...bay.flatMap((b) => b.positions())]
   w.__trains = () => life.trainInfo()
@@ -4593,7 +4654,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
 
   // on Dandyhorse: the session starts ticking now the rider is on the street (src/platform.ts)
   if (opts.platform) {
-    const streets = new Set([...rides.edges.values()].flatMap((e) => e.over.map((o) => o.id))).size
+    const streets = rideOverIds(rides).size
     opts.platform.attach({
       city: opts.city,
       streets,
@@ -4662,10 +4723,10 @@ const SHOWCASE_START: Record<string, { lat: number; lon: number; heading: number
 function startPoint(rides: RideGraph, index: CityIndex, opts: { at?: { lat: number; lon: number }; startEdge?: number }): { x: number; z: number } {
   if (opts.at) return new Projection(index.origin).toLocal(opts.at)
   const onRide = (id: number): { x: number; z: number } | null => {
-    for (const e of rides.edges.values()) {
-      if (e.over.some((o) => o.id === id)) return e.points[Math.floor(e.points.length / 2)]
-    }
-    return null
+    const ei = rideEdgeOver(rides, id)
+    if (ei < 0) return null
+    const c = rideColumns(rides), p = c.pOff[ei] + Math.floor((c.pOff[ei + 1] - c.pOff[ei]) / 2)
+    return { x: c.px[p], z: c.pz[p] }
   }
   return (opts.startEdge !== undefined ? onRide(opts.startEdge) : null) ?? onRide(index.start.edgeId)
     ?? rides.edges.values().next().value!.points[0]

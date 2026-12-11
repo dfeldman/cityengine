@@ -1212,13 +1212,15 @@ export function facadePagesMaterial(scene: Scene, set: PageSet, assetBase: strin
   mat.isReady = ((...a: Parameters<typeof isReady>) => isReady(...a) && loaded) as typeof mat.isReady
   const px = PAGE_PX[set]
   // flat pale grey, mask 1, for a page that does not arrive
-  const data = new Uint8Array(px * px * 4 * pages.length).fill(204)
+  // (let, and dropped once uploaded: the closure kept 6 MB a page set alive for the session — docs/MAP-MEMORY.md; Babylon keeps its own
+  //  copy only where it restores lost contexts)
+  let data: Uint8Array | null = new Uint8Array(px * px * 4 * pages.length).fill(204)
   for (let i = 3; i < data.length; i += 4) data[i] = 255
   const textures: Texture[] = []
   let left = pages.length
   let got = 0
   const finish = (): void => {
-    if (loaded || scene.isDisposed) return
+    if (loaded || scene.isDisposed || !data) return
     if (got < pages.length) console.warn(`facade pages (${set}): ${pages.length - got} of ${pages.length} pages missing, left flat grey`)
     try {
       const tex = anisotropic(new RawTexture2DArray(data, px, px, pages.length, Constants.TEXTUREFORMAT_RGBA, scene, true, false,
@@ -1230,6 +1232,7 @@ export function facadePagesMaterial(scene: Scene, set: PageSet, assetBase: strin
       console.warn(`facade pages (${set}): no texture array`, e)
     }
     loaded = true
+    data = null
     for (const t of textures) t.dispose()
   }
   const done = (): void => { if (--left === 0) finish() }
@@ -1240,7 +1243,7 @@ export function facadePagesMaterial(scene: Scene, set: PageSet, assetBase: strin
       const size = t.getSize()
       const read = t.readPixels()
       if (!read) { done(); return }
-      read.then((pix) => { resampleInto(data, layer, px, pix, size.width, size.height); got++ }).catch(() => {}).finally(done)
+      read.then((pix) => { if (data) { resampleInto(data, layer, px, pix, size.width, size.height); got++ } }).catch(() => {}).finally(done)
     }, () => done())
     textures.push(t)
   })

@@ -282,6 +282,8 @@ export class Traffic {
   /** may this vehicle drive this street at all (a private car on a car-free one may not) */
   private mayUse(v: { kind: VehicleKind; taxi?: boolean }, e: Edge): boolean { return !this.closed(e) && (v.kind === 'bus' || !!v.taxi || !this.carFree(e)) }
   private readonly vehicles: Vehicle[] = []
+  /** the streets a vehicle is on now, added to `out` (game.ts prunes the map graph's far edges, and never one in use) */
+  edgesInUse(out: Set<number>): void { for (const v of this.vehicles) { out.add(v.edgeId); if (v.next) out.add(v.next.edgeId) } }
   /** the `edge:dir` whose straight run ahead is known to be long enough for a bus (`busRun`) */
   private readonly busRuns = new Map<string, number>()
   /** how many vehicles each street should carry, once it has been seen */

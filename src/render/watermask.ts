@@ -33,7 +33,8 @@ interface RingIndex {
   z0: number
   h: number
   rows: Int32Array[]
-  /** the cell grid (see `cellOf`): origin, cell size, columns, rows, and each cell's class (0 unknown, 1 in, 2 out, 3 an edge crosses it) */
+  /** the cell grid (see `cellOf`): origin, cell size, columns, rows, and each cell's class (0 unknown, 1 in, 2 out, 3 an edge crosses it),
+   *  two bits a cell, four cells a byte (a byte a cell was ~10 MB over Paris's water — docs/MAP-MEMORY.md) */
   cx0: number
   cz0: number
   cs: number
@@ -83,12 +84,12 @@ function indexRing(ring: Point[]): RingIndex {
   for (const p of ring) { if (p.x < x0) x0 = p.x; if (p.x > x1) x1 = p.x }
   const cs = Math.max(CELL, Math.sqrt(((x1 - x0) * span) / MAX_CELLS))
   const cw = Math.max(1, Math.floor((x1 - x0) / cs) + 1), ch = Math.max(1, Math.floor(span / cs) + 1)
-  const cls = new Uint8Array(cw * ch)
+  const cls = new Uint8Array((cw * ch + 3) >> 2)
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
     const a = ring[i], b = ring[j]
     const i0 = Math.floor((Math.min(a.x, b.x) - x0) / cs), i1 = Math.floor((Math.max(a.x, b.x) - x0) / cs)
     const j0 = Math.floor((Math.min(a.z, b.z) - z0) / cs), j1 = Math.floor((Math.max(a.z, b.z) - z0) / cs)
-    for (let r = j0; r <= j1; r++) for (let c = i0; c <= i1; c++) cls[r * cw + c] = 3
+    for (let r = j0; r <= j1; r++) for (let c = i0; c <= i1; c++) { const k = r * cw + c; cls[k >> 2] |= 3 << ((k & 3) * 2) }
   }
   return { ring, z0, h, rows, cx0: x0, cz0: z0, cs, cw, ch, cls }
 }
@@ -98,9 +99,9 @@ function insideFast(ix: RingIndex, x: number, z: number): boolean {
   const c = Math.floor((x - ix.cx0) / ix.cs), r = Math.floor((z - ix.cz0) / ix.cs)
   if (c < 0 || r < 0 || c >= ix.cw || r >= ix.ch) return false
   const k = r * ix.cw + c
-  let v = ix.cls[k]
+  let v = (ix.cls[k >> 2] >> ((k & 3) * 2)) & 3
   if (v === 3) return insideIndexed(ix, x, z)
-  if (v === 0) v = ix.cls[k] = insideIndexed(ix, ix.cx0 + (c + 0.5) * ix.cs, ix.cz0 + (r + 0.5) * ix.cs) ? 1 : 2
+  if (v === 0) { v = insideIndexed(ix, ix.cx0 + (c + 0.5) * ix.cs, ix.cz0 + (r + 0.5) * ix.cs) ? 1 : 2; ix.cls[k >> 2] |= v << ((k & 3) * 2) }
   return v === 1
 }
 

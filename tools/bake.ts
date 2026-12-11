@@ -51,7 +51,7 @@ const COVERED_PASSAGE = /^(yes|building_passage|arcade|building_arcade|colonnade
  * the same every session, which is what makes two rides down the same street comparable.
  */
 import { openElevatedWalks } from './elevated-walks.ts'
-import { SHIPPED, assertFresh, decksUndoFile, isBaked, newBakeId, packageFile, recordBake, shippedDir, workDir } from './bake-files.ts'
+import { SHIPPED, assertFresh, decksUndoFile, isBaked, newBakeId, packageFile, recordBake, shippedDir, workDir, writeRideBin } from './bake-files.ts'
 import { applyStreetPaint, applyStreetWidths, markBrickSquares } from './street-paint.ts'
 import { Carriageways } from '../src/city/carriageways.ts'
 import { StreetGrade } from '../src/city/grade.ts'
@@ -7268,7 +7268,7 @@ async function writeTiles(pkg: CityPackage, riverDrop: number, bake: string, shi
  */
 async function dropOldLayout(id: string): Promise<void> {
   const { rm } = await import('node:fs/promises')
-  const old = [resolve(OUT, `${id}.json`), ...['tiles', 'index.json', 'terrain.bin', 'ride-bike.json', 'ride-run.json', 'decks-undo.json', 'river.json'].map((f) => resolve(OUT, id, f))]
+  const old = [resolve(OUT, `${id}.json`), ...['tiles', 'index.json', 'terrain.bin', 'ride-bike.json', 'ride-run.json', 'ride-bike.bin', 'ride-run.bin', 'ride-bike.side.json', 'ride-run.side.json', 'decks-undo.json', 'river.json'].map((f) => resolve(OUT, id, f))]
   for (const f of old) await rm(f, { recursive: true, force: true })
 }
 
@@ -7289,9 +7289,12 @@ async function writeRides(pkg: CityPackage): Promise<void> {
   for (const mode of ['bike', 'run'] as const) {
     const g = rideFor(pkg.id, pkg.origin, edges, mode, (x, z) => terrain.heightAt(x, z), pkg.region,
       pkg.buildings.filter((b) => (b.minHeight ?? 0) < 2).map((b) => b.ring), pkg.roundabouts)
-    const text = JSON.stringify(packRide(g, mode))
+    const packed = packRide(g, mode)
+    const text = JSON.stringify(packed)
     await mkdir(shippedDir(pkg.id), { recursive: true })
     await writeFile(resolve(shippedDir(pkg.id), `ride-${mode}.json`), text)
+    // and as columns, which is what the game reads (city/ridebin.ts); the JSON is the fallback and the tools' copy
+    writeRideBin(shippedDir(pkg.id), mode, packed)
     console.log(`  → public/cities/${pkg.id}/v3/ride-${mode}.json  ${g.edges.size} edges, ${Math.round(text.length / 1024)} kB`)
   }
 }

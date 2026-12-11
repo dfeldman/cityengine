@@ -330,6 +330,8 @@ export class Vases {
       m.isPickable = false
       m.freezeWorldMatrix()
       m.setEnabled(false)
+      // (built once and never read back: the CPU copy of its vertices dropped once uploaded — 7 MB over Paris, docs/MAP-MEMORY.md)
+      m.geometry?.clearCachedData()
       return m
     }
     for (const [key, gr] of groups) {

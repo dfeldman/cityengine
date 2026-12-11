@@ -8,6 +8,7 @@
  */
 import type { CityIndex, TileData } from './tiles.ts'
 import { unpackRide, type RideFile } from './ridefile.ts'
+import { decodeRide, type RideSide } from './ridebin.ts'
 import type { RideGraph, RideMode } from './ridegraph.ts'
 import { openV3 } from '../map/store.ts'
 
@@ -53,8 +54,21 @@ export async function readTerrainBin(base: string, index: Pick<CityIndex, 'terra
 
 /** The baked ride graph for this device, or null when the city has none (baked before ride files). */
 export async function loadRide(base: string, id: string, mode: RideMode, stamp: string): Promise<RideGraph | null> {
+  /*
+   * The columns first (city/ridebin.ts): Paris's bike graph is 121 MB of heap read from the JSON and ~46 MB from the
+   * columns, and the JSON's parse alone peaked ~100 MB higher — on a phone that dies at ~384 MB. The JSON stays as
+   * the fallback for a bake from before the columns (and `?ridejson` forces it, to compare).
+   */
+  const url = (f: string): string => new URL(`cities/${id}/v3/${f}?b=${stamp}`, new URL('./', base)).href
+  if (!/[?&]ridejson\b/.test(globalThis.location?.search ?? '')) {
+    const [bin, side] = await Promise.all([
+      fetch(url(`ride-${mode}.bin`)).then((r) => (r.ok && !(r.headers.get('content-type') ?? '').includes('html') ? r.arrayBuffer() : null)).catch(() => null),
+      fetch(url(`ride-${mode}.side.json`)).then((r) => (r.ok && (r.headers.get('content-type') ?? '').includes('json') ? r.json() as Promise<RideSide> : null)).catch(() => null),
+    ])
+    if (bin && side && side.v === 1) return decodeRide(bin, side)
+  }
   // (in the bake's v3/ folder, stamped with its bake like the tiles: map/store.ts `bakeStamp`)
-  const r = await fetch(new URL(`cities/${id}/v3/ride-${mode}.json?b=${stamp}`, new URL('./', base)).href).catch(() => null)
+  const r = await fetch(url(`ride-${mode}.json`)).catch(() => null)
   if (!r || !r.ok || !(r.headers.get('content-type') ?? '').includes('json')) return null
   return unpackRide(await r.json() as RideFile)
 }
