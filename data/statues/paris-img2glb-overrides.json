@@ -411,5 +411,13 @@
  },
  "nereide": {
   "skip": "placed by hand in paris-statues.json as alex3-nereide, on the drawn Pont Alexandre III structure (its OSM node is 4–11 m off the drawn deck/pylon; 2026-12-09)"
+ },
+ "ceres": {
+  "keep": true,
+  "note": "Versailles: 14 m from vp-faune-houzeau, a different statue; DOUBLE_M dropped it on distance alone (2026-12-13)"
+ },
+ "diogene": {
+  "keep": true,
+  "note": "Versailles: 12 m from vp-faune-houzeau, a different statue; DOUBLE_M dropped it on distance alone (2026-12-13)"
  }
 }
