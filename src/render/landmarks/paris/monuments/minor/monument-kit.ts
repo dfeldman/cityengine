@@ -373,3 +373,57 @@ export function stadiumPlan(cx: number, cz: number, hl: number, hw: number, n = 
   }
   return o
 }
+
+/** A smooth ellipsoid about `c` with semi-axes `r` = [rx, ry, rz], tipped `pitchDeg` about z (lifting its x axis toward +y), then turned `yawDeg` about y (0 = rx along +x, 90 = along +z), `tag` its surface tag: the swelling forms of a modern bronze (Moore, Volti, Miró). */
+export function blob(out: MeshBuilder, c: V3, r: V3, col: Rgb, o: { yawDeg?: number; pitchDeg?: number; tag?: number; rings?: number; segs?: number } = {}): void {
+  const rings = o.rings ?? 10, segs = o.segs ?? 16, tag = o.tag ?? FIXED
+  const yw = ((o.yawDeg ?? 0) * Math.PI) / 180, pt = ((o.pitchDeg ?? 0) * Math.PI) / 180
+  const rot = (v: V3): V3 => {
+    // pitch about z (lifts the x axis toward +y), then yaw about y
+    const x1 = v[0] * Math.cos(pt) - v[1] * Math.sin(pt), y1 = v[0] * Math.sin(pt) + v[1] * Math.cos(pt)
+    return [x1 * Math.cos(yw) - v[2] * Math.sin(yw), y1, x1 * Math.sin(yw) + v[2] * Math.cos(yw)]
+  }
+  const at = (i: number, j: number): { p: V3; n: V3 } => {
+    const t = (i / rings) * Math.PI, a = (j / segs) * Math.PI * 2
+    const u: V3 = [Math.sin(t) * Math.cos(a), Math.cos(t), Math.sin(t) * Math.sin(a)]
+    const p = rot([u[0] * r[0], u[1] * r[1], u[2] * r[2]])
+    const n = rot([u[0] / r[0], u[1] / r[1], u[2] / r[2]])
+    const l = Math.hypot(n[0], n[1], n[2]) || 1
+    return { p: [c[0] + p[0], c[1] + p[1], c[2] + p[2]], n: [n[0] / l, n[1] / l, n[2] / l] }
+  }
+  for (let i = 0; i < rings; i++) {
+    for (let j = 0; j < segs; j++) {
+      const a = at(i, j), b = at(i + 1, j), d = at(i + 1, j + 1), e = at(i, j + 1)
+      const m: V3 = [a.n[0] + b.n[0] + d.n[0] + e.n[0], a.n[1] + b.n[1] + d.n[1] + e.n[1], a.n[2] + b.n[2] + d.n[2] + e.n[2]]
+      const ml = Math.hypot(m[0], m[1], m[2]) || 1
+      out.quad([a.p, e.p, d.p, b.p], [m[0] / ml, m[1] / ml, m[2] / ml], UV, col, tag)
+    }
+  }
+}
+
+/** A branching bronze limb: `sweptTube` along a gently bent line from `a` toward `b`, radius r0 at a tapering to r1, `bend` metres of sideways sag at mid-length along `side` (unit). Returns the end point. Trees cast in bronze (Penone). */
+export function limb(out: MeshBuilder, a: V3, b: V3, r0: number, r1: number, col: Rgb, bend = 0, side: V3 = [0, 1, 0], n = 6): V3 {
+  const path: V3[] = []
+  for (let i = 0; i <= n; i++) {
+    const t = i / n, s = Math.sin(t * Math.PI) * bend
+    path.push([a[0] + (b[0] - a[0]) * t + side[0] * s, a[1] + (b[1] - a[1]) * t + side[1] * s, a[2] + (b[2] - a[2]) * t + side[2] * s])
+  }
+  sweptTube(out, path, { r: (t) => r0 + (r1 - r0) * t, sides: r0 > 0.25 ? 10 : 6, c: col })
+  return b
+}
+
+/** A flat tapering steel plate (a Calder stabile leg or wing), foot centre `a` (width w0) to top centre `b` (width w1), spread along unit `s`, `t` half-thick, both faces and both edges drawn with `tag`. */
+export function taperedPlate(q: MeshBuilder, a: V3, b: V3, s: V3, w0: number, w1: number, t: number, c: Rgb, tag: number): void {
+  const d: V3 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]]
+  let n: V3 = [d[1] * s[2] - d[2] * s[1], d[2] * s[0] - d[0] * s[2], d[0] * s[1] - d[1] * s[0]]
+  const l = Math.hypot(n[0], n[1], n[2]) || 1
+  n = [n[0] / l, n[1] / l, n[2] / l]
+  const P = (p: V3, w: number, k: number, side: number): V3 => [p[0] + s[0] * w * k + n[0] * t * side, p[1] + s[1] * w * k + n[1] * t * side, p[2] + s[2] * w * k + n[2] * t * side]
+  for (const side of [-1, 1]) {
+    const nn: V3 = [n[0] * side, n[1] * side, n[2] * side]
+    q.quad([P(a, w0 / 2, -1, side), P(a, w0 / 2, 1, side), P(b, w1 / 2, 1, side), P(b, w1 / 2, -1, side)], nn, UV, c, tag)
+  }
+  for (const k of [-1, 1]) {
+    q.quad([P(a, w0 / 2, k, -1), P(a, w0 / 2, k, 1), P(b, w1 / 2, k, 1), P(b, w1 / 2, k, -1)], [s[0] * k, s[1] * k, s[2] * k], UV, c, tag)
+  }
+}
