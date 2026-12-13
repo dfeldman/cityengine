@@ -132,7 +132,11 @@ interface Override {
   /** more [lat, lon] points whose generic street figure gives way to this model: a duplicate OSM node of the same work */
   clear?: [number, number][]
   /** the statue's height (m), over the index's: a sizing guess found too small in game (the Pont d'Iéna cavaliers) */
-  height?: number }
+  height?: number
+  /** one of statues.ts SHADERS over the model's own texture: `marble` for white marble the photo left grey (the Tuileries' Grand Carré) */
+  shader?: string
+  /** the far LOD's range (m), over the height rule: a group seen across an open garden (the Grand Carré, 2026-12-09) */
+  lod1?: number }
 const overrides = existsSync(OVERRIDES) ? json<Record<string, Override>>(OVERRIDES) : {}
 
 interface StatueEntry { id: string; name: string; lat?: number; lon?: number; asset?: string; model?: string; attach?: { to: string } }
@@ -386,7 +390,7 @@ function guidedCredits(): string {
 }
 
 // ---- place each
-interface Out { id: string; name: string; asset: string; lat: number; lon: number; bearing: number; raise?: number; lodRanges: number[]; beside?: string; plinth?: [number, number, number]; plinthColour?: string; note: string }
+interface Out { id: string; name: string; asset: string; lat: number; lon: number; bearing: number; raise?: number; lodRanges: number[]; beside?: string; shader?: string; plinth?: [number, number, number]; plinthColour?: string; note: string }
 const out: Out[] = []
 const sheet: Record<string, unknown> = {}
 for (const c of candidates) {
@@ -466,10 +470,10 @@ for (const c of candidates) {
   if (o.turn) { bearing += o.turn; how += `, turned ${o.turn}° (review)` }
   bearing = ((bearing % 360) + 360) % 360
   const ll = proj.toLatLon(p)
-  const lod0 = Math.round(Math.max(LOD0_MIN, LOD0_PER_M * h)), lod1 = Math.round(Math.min(LOD1_MAX, Math.max(LOD1_MIN, LOD1_PER_M * h)))
+  const lod0 = Math.round(Math.max(LOD0_MIN, LOD0_PER_M * h)), lod1 = Math.round(Math.max(o.lod1 ?? 0, Math.min(LOD1_MAX, Math.max(LOD1_MIN, LOD1_PER_M * h))))
   const e: Out = {
     id, name, asset: id, lat: +ll.lat.toFixed(7), lon: +ll.lon.toFixed(7), bearing: Math.round(bearing), lodRanges: [lod0, lod1],
-    ...(raise ? { raise } : {}), ...(o.plinth ? { plinth: o.plinth } : {}), ...(o.plinthColour ? { plinthColour: o.plinthColour } : {}), ...(o.clear ? { clear: o.clear } : {}), ...(o.height ? { height: o.height } : {}),
+    ...(raise ? { raise } : {}), ...(o.plinth ? { plinth: o.plinth } : {}), ...(o.plinthColour ? { plinthColour: o.plinthColour } : {}), ...(o.clear ? { clear: o.clear } : {}), ...(o.height ? { height: o.height } : {}), ...(o.shader ? { shader: o.shader } : {}),
     note: `img2glb ${b}; facing ${how}${notes.length ? `; ${notes.join('; ')}` : ''}${o.note ? `; ${o.note}` : ''}`,
   }
   // a procedural monument or hand statue it stands beside (the nonbuildings audit's 15 m check)

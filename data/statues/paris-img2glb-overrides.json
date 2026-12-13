@@ -412,6 +412,125 @@
  "nereide": {
   "skip": "placed by hand in paris-statues.json as alex3-nereide, on the drawn Pont Alexandre III structure (its OSM node is 4–11 m off the drawn deck/pylon; 2026-12-09)"
  },
+ "alexandre-combattant": {
+  "height": 2.0,
+  "plinth": [
+   2.4,
+   1.4,
+   1.6
+  ],
+  "shader": "marble",
+  "lod1": 250,
+  "plinthColour": "#cfc8b8",
+  "note": "Grand Carré of the Tuileries (2026-12-09): white marble on a tall stone pedestal as in its photos, seen across the open garden"
+ },
+ "cain-venant-de-tuer-son-frere-abel": {
+  "height": 3.3,
+  "shader": "marble",
+  "lod1": 250,
+  "note": "Grand Carré of the Tuileries (2026-12-09): white marble on a tall stone pedestal as in its photos, seen across the open garden (its own pedestal is in the model)"
+ },
+ "cassandre-se-met-sous-la-protection-de-pallas": {
+  "height": 3.9,
+  "shader": "marble",
+  "lod1": 250,
+  "note": "Grand Carré of the Tuileries (2026-12-09): white marble on a tall stone pedestal as in its photos, seen across the open garden (its own pedestal is in the model)"
+ },
+ "cincinnatus": {
+  "height": 3.9,
+  "shader": "marble",
+  "lod1": 250,
+  "note": "Grand Carré of the Tuileries (2026-12-09): white marble on a tall stone pedestal as in its photos, seen across the open garden (its own pedestal is in the model)"
+ },
+ "la-comedie": {
+  "height": 2.3,
+  "plinth": [
+   1.3,
+   1.1,
+   1.8
+  ],
+  "shader": "marble",
+  "lod1": 250,
+  "plinthColour": "#cfc8b8",
+  "note": "Grand Carré of the Tuileries (2026-12-09): white marble on a tall stone pedestal as in its photos, seen across the open garden"
+ },
+ "la-misere": {
+  "height": 2.2,
+  "plinth": [
+   1.4,
+   1.2,
+   1.7
+  ],
+  "shader": "marble",
+  "lod1": 250,
+  "plinthColour": "#cfc8b8",
+  "note": "Grand Carré of the Tuileries (2026-12-09): white marble on a tall stone pedestal as in its photos, seen across the open garden"
+ },
+ "le-bon-samaritain": {
+  "height": 2.3,
+  "plinth": [
+   2.2,
+   1.6,
+   1.7
+  ],
+  "shader": "marble",
+  "lod1": 250,
+  "plinthColour": "#cfc8b8",
+  "note": "Grand Carré of the Tuileries (2026-12-09): white marble on a tall stone pedestal as in its photos, seen across the open garden"
+ },
+ "le-centaur-nessus-enlevant-dejanire": {
+  "shader": "marble",
+  "lod1": 250,
+  "note": "Grand Carré of the Tuileries (2026-12-09): white marble on a tall stone pedestal as in its photos, seen across the open garden (its own pedestal is in the model)"
+ },
+ "le-serment-de-spartacus": {
+  "height": 2.6,
+  "plinth": [
+   1.5,
+   1.2,
+   1.7
+  ],
+  "shader": "marble",
+  "lod1": 250,
+  "plinthColour": "#cfc8b8",
+  "note": "Grand Carré of the Tuileries (2026-12-09): white marble on a tall stone pedestal as in its photos, seen across the open garden"
+ },
+ "medee": {
+  "height": 2.28,
+  "plinth": [
+   1.3,
+   1.1,
+   1.7
+  ],
+  "shader": "marble",
+  "lod1": 250,
+  "plinthColour": "#cfc8b8",
+  "note": "Grand Carré of the Tuileries (2026-12-09): white marble on a tall stone pedestal as in its photos, seen across the open garden"
+ },
+ "pericles-distribuant-les-couronnes-aux-artistes": {
+  "height": 2.37,
+  "plinth": [
+   1.1,
+   1.0,
+   1.8
+  ],
+  "shader": "marble",
+  "lod1": 250,
+  "plinthColour": "#cfc8b8",
+  "note": "Grand Carré of the Tuileries (2026-12-09): white marble on a tall stone pedestal as in its photos, seen across the open garden"
+ },
+ "thesee-combattant-le-minotaure": {
+  "height": 2.08,
+  "plinth": [
+   2.6,
+   1.6,
+   1.7
+  ],
+  "shader": "marble",
+  "lod1": 250,
+  "plinthColour": "#cfc8b8",
+  "note": "Grand Carré of the Tuileries (2026-12-09): white marble on a tall stone pedestal as in its photos, seen across the open garden"
+ },
  "ceres": {
   "keep": true,
   "note": "Versailles: 14 m from vp-faune-houzeau, a different statue; DOUBLE_M dropped it on distance alone (2026-12-13)"
