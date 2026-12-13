@@ -302,5 +302,62 @@
     "noShops": true,
     "note": "commercial1/franceTelevisions.ts: Jean-Paul Viguier 1998 HQ on the OSM ring, west wing 27 m and east wing 32 m (lidar step), ribbon green-grey glazing between white spandrel bands, white fins, dark glazed ground storey, thin white roof canopy; from the Commons photo",
     "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/83235547",
+      "way/83237475",
+      "way/83234962"
+    ],
+    "name": "STMicroelectronics, Montrouge",
+    "procedural": "stMicroMontrouge",
+    "height": 33,
+    "noShops": true,
+    "note": "commercial1/stMicroMontrouge.ts: 29 bd Romain-Rolland, Montrouge, the backdrop of the Leclerc monument at the Porte d'Orléans; three office ways (8/9/9 levels, heights by levels, no lidar), blue ribbon glazing with dark spandrels, east block greener, aluminium parapet, white STMicroelectronics sign high on the middle block's north face; from the owner's two photos (2026-12-12)",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/68754083"
+    ],
+    "name": "Porte d'Orléans curved slab",
+    "procedural": "orleansCurvedSlab",
+    "height": 39,
+    "noShops": true,
+    "note": "commercial1/orleansCurvedSlab.ts: 1960s 12-level apartment slab on the avenue du Général-Leclerc at the Porte d'Orléans; lidar MNS roof 36 m with a 33 m strip along the avenue (attic set back), cream body, continuous white-fronted balconies on the bending avenue face, punched windows on the court, shops below; from Panoramax (2026-12-12)",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/68754132"
+    ],
+    "name": "Porte d'Orléans slab head and podium",
+    "procedural": "orleansSlabHead",
+    "height": 39,
+    "noShops": true,
+    "note": "commercial1/orleansSlabHead.ts: the cadastre ring (14 levels) split by the lidar MNS: west end = the curved slab's north head (36 m, 39 m lift room, same skin), long arm = one-storey podium with planted roof (4.6 m), east end = head of the 26 m beige slab with balconies on its street face; Panoramax + IGN ortho (2026-12-12)",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/68754143"
+    ],
+    "name": "Porte d'Orléans boulevard slab",
+    "procedural": "orleansJourdanSlab",
+    "height": 39,
+    "noShops": true,
+    "note": "commercial1/orleansJourdanSlab.ts: 13-level apartment slab south of the Porte d'Orléans; lidar MNS: a 10 m strip on the ring's south edge at 36 m (38 m lift rooms), the rest a one-storey podium; beige body, French windows, dark shop storey, attic drawn back; Panoramax (2026-12-12)",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/779004544"
+    ],
+    "name": "Piscine Thérèse et Jeanne Brulé",
+    "procedural": "piscineBrule",
+    "height": 11,
+    "noShops": true,
+    "note": "commercial1/piscineBrule.ts: the 2020 pool (ex Piscine Élisabeth); lidar MNS hall 7.6–8 m, rooflight ridge ~10.5 m, 4 m entrance wing north; white glazed base, pale green glass panel band, white coping, planted roof with solar rows (IGN ortho); Panoramax (2026-12-12)",
+    "madeBy": "claude-opus-5-5"
   }
 ]
