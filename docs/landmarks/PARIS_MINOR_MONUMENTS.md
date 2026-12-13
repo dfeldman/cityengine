@@ -471,3 +471,34 @@ Arc de Triomphe du Carrousel (as Arc de Triomphe du Carrousel), Barrière du Tr�
 - Champs-Élysées garden pavilions (Pavillon Gabriel, Théâtre de la Concorde ex Espace Cardin, Pavillon Ledoyen, Pavillon Laurent, Pavillon Élysée Lenôtre): modelled (audit/champs-pavilions.ts, audit.json; civic.json "Théâtre de la Concorde" parisCivic removed; Modly pieces: none). Théâtre Marigny: already modelled as batch6/fronts.ts `marigny`
 - Le Grand Hôtel (InterContinental) and the Café de la Paix: modelled (audit/grand-hotel.ts grandHotel, audit.json; no superseded generic entry; Modly pieces: none)
 - Église du Saint-Esprit (avenue Daumesnil): modelled (audit/saint-esprit.ts saintEspritDaumesnil, audit.json; generic parisCivic removed from civic.json; Modly pieces: none)
+- La Bicyclette ensevelie (Q3206679): modelled (minor/monument-bicyclette-ensevelie.ts bicycletteSelle/Pedale/Guidon/Roue, monuments.json "La Bicyclette ensevelie: la selle/la pédale/le guidon/la roue"; Modly pieces: none)
+- Les Fourmis (Peter Kogler, Q23638012): skipped: an orange lit graphic lining the underside of the Périphérique at Porte de Pantin (P18 photo), a surface not an object
+- La Forêt de Candélabres (Q23638031): modelled (minor/monument-foret-candelabres.ts foretCandelabres, monuments.json "La Forêt de Candélabres"; Modly pieces: none)
+- Le Balcon rouge (Inges Idee, Q23638028): skipped: no photo on Commons or Wikidata, Panoramax from avenue Jean-Jaurès shows none; the node lies in a private residential garden behind the housing block
+- Twisted Lamppost Star (Q3542568): modelled (minor/monument-twisted-lamppost-star.ts twistedLamppostStar, monuments.json "Twisted Lamppost Star"; Modly pieces: none)
+- Lavoisier (Zadkine, OSM node/6766093127): skipped: 1.5 m piece in the private (access=private) lawn court of the Maison de la Chimie, behind its buildings; not seen from the street
+- Le Bel Costumé (Dubuffet): modelled (minor/sculpture-bel-costume.ts sculptureBelCostume, monuments.json; Modly pieces: none). OSM's second node n5341890380 is not this work
+- L'Échiquier, grand (Richier): modelled (minor/sculpture-echiquier-richier.ts sculptureEchiquierRichier, monuments.json; Modly pieces: none)
+- La Grande Musicienne (Laurens): modelled (GLB only, paris-statues.json; Modly pieces: musicienne-laurens)
+- Le Centaure (César): modelled (GLB only, paris-statues.json; Modly pieces: centaure-cesar; GLB not yet seen in a city shot)
+- Vénus des Arts (Arman): modelled as a procedural stand-in after 3 failed Modly attempts (minor/sculpture-venus-des-arts.ts sculptureVenusDesArts, monuments.json; Modly pieces: none)
+- Le Poète (Zadkine, Luxembourg): modelled (GLB only, paris-statues.json; Modly pieces: poete-zadkine)
+- Le Prométhée (Zadkine): modelled (GLB only, paris-statues.json; Modly pieces: promethee-zadkine)
+- La Naissance des formes and Le Retour du fils prodigue (Zadkine): modelled as procedural massings, no CC photo for Modly (minor/sculpture-zadkine-groups.ts sculptureNaissanceFormes / sculptureFilsProdigue, monuments.json; Modly pieces: none)
+- Les Champs, Les Vignes, La Rivière, La Mer (Boris Lejeune 1988-90, promenade Pereire, Q23608140/Q23608168/Q23608158/Q23608150): skipped: no photograph anywhere reachable (no P18, nothing on Commons but a portrait, Panoramax street views from the boulevard see only the railing and hedges), no OSM nodes (only the fifth, Les Arbres, at 48.88275, 2.29308); fr.wikipedia says only "bronze landscapes", too little to model; Wikidata positions are coarse
+- L'Arbre des voyelles (Penone, Q2859769): modelled (minor/sculpture-arbre-des-voyelles.ts sculptureArbreDesVoyelles, monuments.json "L'Arbre des voyelles (Penone, Tuileries)"; Modly pieces: none)
+- Idee di pietra (Penone, n11102224211): modelled (minor/sculpture-idee-di-pietra.ts sculptureIdeeDiPietra, monuments.json "Idee di pietra (Penone, jardin Nelson-Mandela)"; Modly pieces: none; form after the Kassel cast, guessed)
+- L'Oiseau lunaire (Miró, Q23459543): modelled (minor/sculpture-oiseau-lunaire.ts sculptureOiseauLunaire, monuments.json "L'Oiseau lunaire (Miró, square Blomet)"; Modly pieces: none)
+- Horizontal (Calder, Q3140573): modelled (minor/sculpture-horizontal-calder.ts sculptureHorizontalCalder, monuments.json "Horizontal (Calder, piazza Beaubourg)"; Modly pieces: none; form from memory, no photo reachable)
+- Vent des batailles (Féraud, n12025332853): modelled (minor/monument-vent-des-batailles.ts monumentVentDesBatailles, monuments.json "Vent des batailles (Féraud, place du Général-Kœnig)"; Modly pieces: none)
+- Figure couchée (Henry Moore, Q3422002): modelled (minor/sculpture-figure-couchee-moore.ts sculptureFigureCoucheeMoore, monuments.json "Figure couchée (Henry Moore, Tuileries)"; Modly pieces: none)
+- Les Cinq Ailes (Calder, n6349478305): skipped: no photo found (Commons searches empty, statues_to_model folder has none, Panoramax none near); the batch5/parks.ts 'plates' stand-in stays
+- Harmonie (Volti, Q3127515): skipped: no photo found (no P18, no frwiki page image, Commons search empty, Panoramax none near); frwiki says a bronze reclining woman (1952), so a figurative work for guided once a photo turns up
+- Monument à Lamarck (Fagel, Q18177095): modelled (minor/monument-lamarck.ts monumentLamarck, monuments.json "Monument à Lamarck (Fagel)"; claims way/83976069; Modly pieces: lamarck-fagel-statue, published)
+- Monument Maréchal Leclerc, Boulogne (n3574923487): modelled (minor/monument-leclerc-boulogne.ts monumentLeclercBoulogne, monuments.json "Monument Maréchal Leclerc (Boulogne)"; a stele with a medallion read off one blurred Panoramax frame; Modly pieces: none)
+- Le Grand Assistant (Max Ernst, Q3223171): modelled (minor/monument-grand-assistant.ts monumentGrandAssistant, monuments.json "Le Grand Assistant (Max Ernst)"; slate pillar procedural; Modly pieces: grand-assistant-ernst, published)
+- Statue du général Leclerc, Porte d'Orléans (Q23448415): modelled (minor/monument-leclerc-orleans.ts monumentLeclercOrleans, monuments.json "Monument au maréchal Leclerc (Porte d'Orléans)"; claims way/162670438; rebuilt from the owner's photos: stairs, Koufra slab, esplanade, platform, pedestal, 20 m flagpoles; Modly pieces: leclerc-orleans-statue-b, published)
+- Les Enfants du monde (Khimoune, Q3232366): modelled (no builder; paris-statues.json enfants-du-monde-01…21 on OSM's 21 nodes in Parc de Bercy; Modly pieces: enfants-du-monde-mexicain, enfants-du-monde-chevelure (trellis2), enfants-du-monde-canadien, repeated in turn)
+- Obélisque d'Aguesseau: modelled (minor/obelisque-aguesseau.ts, monuments.json; Modly pieces: none)
+- Colonne Daubenton: modelled (minor/colonne-daubenton.ts, monuments.json; Modly pieces: none)
+- Physichromie double face (Cruz-Diez): modelled (minor/monument-physichromie-cruz-diez.ts, monuments.json "Physichromie double face (Cruz-Diez)"; Modly pieces: none)

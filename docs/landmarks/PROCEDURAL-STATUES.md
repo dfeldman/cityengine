@@ -1,6 +1,6 @@
 # Statues still drawn procedurally (Paris, La Défense, Versailles)
 
-Written by tools/procedural-statues.ts, 2026-12-05, from the local OSM pbf with the bake's own statue filter (tools/bake.ts parisStreetKind: artwork_type or memorial = statue|bust|sculpture, not indoor, no level, not on a wall), inside the paris-centre detail box and its detail regions. A work OSM tags otherwise is not drawn as a figure and is not in the OSM tables; the hand-built builders are listed separately at the end.
+Written by tools/procedural-statues.ts, 2026-12-13, from the local OSM pbf with the bake's own statue filter (tools/bake.ts parisStreetKind: artwork_type or memorial = statue|bust|sculpture, not indoor, no level, not on a wall), inside the paris-centre detail box and its detail regions. A work OSM tags otherwise is not drawn as a figure and is not in the OSM tables; the hand-built builders are listed separately at the end.
 
 Classes:
 
@@ -14,20 +14,18 @@ Classes:
 
 | Area | glb | doubled | generic | landmark | landmark-glb | roundabout | inside |
 |---|---|---|---|---|---|---|---|
-| Paris | 343 | 31 | 489 | 197 | 21 | 6 | 110 |
+| Paris | 435 | 22 | 412 | 201 | 23 | 1 | 103 |
 | La Défense | 0 | 0 | 6 | 25 | 0 | 1 | 2 |
-| Versailles | 55 | 15 | 136 | 18 | 30 | 0 | 3 |
-| Other regions | 2 | 0 | 75 | 3 | 5 | 0 | 0 |
+| Versailles | 105 | 21 | 88 | 11 | 29 | 0 | 3 |
+| Other regions | 3 | 0 | 74 | 3 | 5 | 0 | 0 |
 
-## Paris: generic procedural figure (489)
+## Paris: generic procedural figure (412)
 
 | Work | Kind | Sculptor | Where | lat, lon | OSM | Note |
 |---|---|---|---|---|---|---|
 | À la mémoire de Théophile Alexandre Steinlen | statue |  | Paris | 48.88908, 2.33811 | node/8092261891 | Q706041 |
-| Albert Ier de Belgique | statue | Armand Martial | Paris | 48.86461, 2.31828 | way/92316083 | Q18168592 |
 | Alice Guy | statue |  | Paris | 48.89679, 2.35900 | node/13634815501 |  |
 | Ambroise Thomas | statue | Alexandre Falguière | Paris | 48.87933, 2.30982 | way/68335779 | Q297717 |
-| Antoine Parmentier | statue |  | Paris | 48.88445, 2.26941 | node/7636832977 |  |
 | Athlète | statue | Gaston Cadenat | Paris | 48.87862, 2.24532 | node/13286855204 |  |
 | Auguste Bartholdi | statue |  | Paris | 48.83724, 2.32999 | node/7835202686 |  |
 | Aux travailleurs Chinois pendant la Première Guerre Mondiale | statue |  | Paris | 48.84532, 2.37248 | node/12383005498 |  |
@@ -48,7 +46,6 @@ Classes:
 | Flore | statue |  | Paris | 48.84872, 2.33601 | node/3099607894 |  |
 | Flore Farnèse | statue | Antoine André | Paris | 48.86223, 2.32760 | node/2165181098 | Q18147625 |
 | Force et Tendresse | statue | Eugene Dodeigne | Paris | 48.86339, 2.33146 | node/5341852786 | Q3076887 |
-| François Arago | statue |  | Paris | 48.83448, 2.33652 | way/79611253 | Q3139724 |
 | Frédéric Chopin | statue | Jacques Froment-Meurice | Paris | 48.87945, 2.30609 | node/11144474532 | Q1268 |
 | Général Dumas | statue |  | Paris | 48.88271, 2.31083 | way/115131625 | Q137274559 |
 | Général Leclerc | statue |  | Paris | 48.82483, 2.27359 | node/10135382902 |  |
@@ -57,40 +54,26 @@ Classes:
 | Hercule Farnese | statue | Giovanni Comino | Paris | 48.86309, 2.32823 | node/5341812795 | Q18147624 |
 | Hommage à Arago | statue | Jan Dibbets | Paris | 48.84556, 2.33648 | node/9587569634 | Q3139724 |
 | Homme couché nu | statue | Lucien Gibert | Paris | 48.89477, 2.33462 | node/12498025907 |  |
-| J. H. Mansart | statue |  | Paris | 48.85444, 2.31186 | node/12110427101 |  |
-| Jean Baptiste Carpeaux | statue |  | Paris | 48.89179, 2.33142 | node/4905532822 |  |
 | Jeanne Barret | statue |  | Paris | 48.89552, 2.35955 | node/13634748102 |  |
 | L'Enfance de Bacchus | statue | Pierre Traverse | Paris | 48.88257, 2.39740 | node/11282877585 |  |
-| L’Enfant au poisson | statue | André Massoulle | Paris | 48.86414, 2.31332 | node/6064833263 |  |
 | L'Espérance | statue | Carlo Sarrabezolles | Paris | 48.83708, 2.27335 | node/5200180273 | Q23459497 |
-| L'Oiseau Lunaire | statue | Joan Miró | Paris | 48.84189, 2.30558 | way/80236949 | Q23459543 |
 | La Danse Triomphale | statue | Carlo Sarrabezolles | Paris | 48.86232, 2.29203 | node/7133659723 | Q82308941 |
-| La France Renaissante | statue | Holger Wenderkinch | Paris | 48.85576, 2.28784 | node/3610838785 | Q3209234 |
 | La Montmartoise | statue | Théophile Camel | Paris | 48.89177, 2.33207 | node/4905532704 |  |
 | Lapin Violet | statue |  | Paris | 48.87098, 2.22649 | node/5805248208 |  |
 | Le Gouffre | statue | Sylvain Kinsburger | Paris | 48.88009, 2.38200 | node/5153411225 |  |
 | Le monument a été élevé par l’Aéroclub de France p | statue |  | Paris | 48.85680, 2.22003 | node/1370423879 | Q100323376 |
-| Le Poète | statue | Ossip Zadkine | Paris | 48.84539, 2.33419 | node/3099199079 | Q18191166 |
-| Léon Blum | statue |  | Paris | 48.85830, 2.37984 | node/12782550250 | Q23646418 |
 | Les Trois Grâces | statue | Mme Baumel-Schwenck | Paris | 48.84855, 2.33504 | node/3099606924 | Q18191170 |
 | Louise Michel | statue |  | Paris | 48.89611, 2.35906 | node/13634815401 |  |
 | Luís de Camões | statue | Clara Menerès | Paris | 48.85940, 2.28706 | node/3066566738 | Q23593212 |
-| Lyon | statue |  | Paris | 48.86444, 2.32166 | way/54191271 | Q23641882 |
 | Maréchal de Lattre de Tassigny | statue | Philippe Kaeppelin | Paris | 48.82383, 2.27263 | node/4962441445 |  |
-| Maréchal Gallieni | statue | Jean Boucher | Paris | 48.85370, 2.31177 | way/103344097 | Q23639907 |
-| Maréchal Hubert Lyautey | statue | Francois Cogne | Paris | 48.85377, 2.30981 | node/3723996979 | Q23640042 |
 | Mihai Eminescu | statue |  | Paris | 48.84925, 2.34676 | way/182697262 | Q18180812 |
 | Molière - Jean-Baptiste Poquelin | statue |  | Paris | 48.86554, 2.33667 | node/1492900647 |  |
 | Mongolian | statue | Shen HongBiao | Paris | 48.84458, 2.34292 | node/5200152120 |  |
 | Monument à Alexandre Ier de Yougoslavie et Pierre Ier de Serbie | statue |  | Paris | 48.86346, 2.26813 | way/573363031 | Q18168591 |
 | Monument à l'Amiral de Grasse | statue |  | Paris | 48.85987, 2.28782 | node/10081457485 |  |
-| Monument à Watteau | statue | Henri-Désiré Gauquié | Paris | 48.84518, 2.33425 | node/3099606112 | Q18191183 |
-| Monument au Pape Jean-Paul II | statue | Zurab Tsereteli | Paris | 48.85248, 2.34960 | node/4631150053 | Q989 |
 | Monument du Corps expéditionnaire russe | statue |  | Paris | 48.86443, 2.31073 | node/8815952820 | Q18168657 |
 | Mort de Laïs | statue | Roland Mathieu-Meusnier | Paris | 48.86196, 2.32903 | node/5341863353 | Q18147641 |
 | Notre-Dame de Paris | statue |  | Paris | 48.85327, 2.34789 | node/11111197772 | Q7934019 |
-| Nymphes de la Neva avec les armes de la Russie | statue | Georges Récipon | Paris | 48.86367, 2.31382 | node/6064833267 |  |
-| Nymphes de la Seine avec les armes de Paris | statue | Georges Récipon | Paris | 48.86367, 2.31327 | node/6064833268 |  |
 | Oranienburg-Sachsenhausen | statue |  | Paris | 48.86025, 2.39975 | node/13990513305 |  |
 | Parole portée à la mémoire des victimes du terrorisme | statue | Nicolas Alquin | Paris | 48.85455, 2.31030 | node/11586617363 |  |
 | Paulette Nardal | statue |  | Paris | 48.89604, 2.35950 | node/13634748101 |  |
@@ -99,44 +82,28 @@ Classes:
 | René Goscinny | statue |  | Paris | 48.85694, 2.27493 | node/6622448988 | Q129078375 |
 | Saint-Denis | statue |  | Paris | 48.88820, 2.33720 | node/4379056702 | Q23637014 |
 | Saint-François-Régis Clet | statue |  | Paris | 48.84788, 2.32208 | node/10147417423 | Q1448655 |
-| Sainte Geneviève | statue | Paul Landowski | Paris | 48.85024, 2.35534 | node/4629141584 | Q18180825 |
 | Salon | statue | Alison Saar | Paris | 48.86548, 2.31855 | node/13124751946 |  |
 | Sépulture anticipée de Violaine VANOYEKE | statue |  | Paris | 48.86088, 2.39346 | node/13811442601 |  |
-| Simón Bolívar | statue |  | Paris | 48.86452, 2.31421 | way/952499300 | Q3497628 |
 | Simone de Beauvoir | statue |  | Paris | 48.89668, 2.35946 | node/13634739602 |  |
 | Simone Veil | statue |  | Paris | 48.89676, 2.35900 | node/13634801103 |  |
-| Sir Winston Churchill | statue | Jean Cardot | Paris | 48.86528, 2.31400 | way/77441386 | Q23641896 |
-| Statue de Bernard Palissy | statue | Louis-Ernest Barrias | Paris | 48.82875, 2.22335 | node/2579101643 |  |
-| Statue de Dalida | statue |  | Paris | 48.88855, 2.33807 | node/5133346044 | Q539171 |
-| Statue de Georges Bernanos | statue | William Chattaway | Paris | 48.84058, 2.33730 | node/4687566189 |  |
 | Statue de l’étalon Amiral | statue |  | Paris | 48.86792, 2.26189 | node/6381380585 |  |
 | Statue de la Liberté | statue | Auguste Bartholdi | Paris | 48.84638, 2.33315 | node/2549604493 |  |
-| Statue de Léon Gambetta | statue | Aubé | Paris | 48.86594, 2.39993 | node/2517453242 | Q3497585 |
 | Statue de Maryse Bastié | statue |  | Paris | 48.83729, 2.27209 | node/3507316664 | Q23459507 |
 | Statue de Saint-Louis | statue |  | Paris | 48.84922, 2.34132 | node/676907609 |  |
-| Statue de Valentin Haüy | statue | Jacques Joseph Émile Badiou de la Tronchère | Paris | 48.84742, 2.31577 | way/1351508557 | Q23640066 |
 | Statue du Chevalier Bayard | statue |  | Paris | 48.84543, 2.32769 | node/3294534610 |  |
-| Venus | statue |  | Paris | 48.84694, 2.33643 | node/3099206305 | Q18191201 |
-| Vénus au Dauphin | statue |  | Paris | 48.84683, 2.33606 | node/3099608130 | Q18191200 |
 | Vierge | statue |  | Paris | 48.85181, 2.32346 | node/13520014478 |  |
 | Vierge à l'enfant | statue |  | Paris | 48.84929, 2.33098 | node/785653586 |  |
-| Vulcain | statue | Charles Antoine Bridan | Paris | 48.84678, 2.33832 | node/3099188150 | Q18191202 |
 | Zeus | statue | Atelier blam | Paris | 48.86584, 2.35551 | node/1202444861 |  |
-| 1897 PONT ALEXANDRE III 1900 | sculpture |  | Paris | 48.86321, 2.31376 | node/11112345645 |  |
 | 1SQMH | sculpture | Didier Fiuza Faustino | Paris | 48.82131, 2.36899 | node/3800734930 | Q2813480 |
 | 2 CV Citroën | sculpture |  | Paris | 48.84037, 2.27561 | node/10832163981 |  |
 | Agrippine d'après l'antique | sculpture | Robert Doisy | Paris | 48.86401, 2.32407 | node/4086247183 | Q18147660 |
-| Alexandre Brongniart | sculpture |  | Paris | 48.84233, 2.35661 | node/1125740122 |  |
 | Alliance 2020 | sculpture | Victoire d'Harcourt | Paris | 48.84594, 2.31463 | node/11198072370 |  |
 | Angel Bear | sculpture | Richard Texier | Paris | 48.88003, 2.35482 | node/4825695214 | Q24798244 |
 | Antoine de Saint-Exupéry | sculpture | Madeleine Tézenas Du Montcel | Paris | 48.85757, 2.31109 | node/11233623926 |  |
-| Aphrodite | sculpture | Rodin | Paris | 48.85513, 2.31522 | way/278489392 |  |
 | Aux Évadés | sculpture |  | Paris | 48.86386, 2.27705 | node/1449497785 |  |
 | Aux oubliées et oubliés ! | sculpture | Jean-Luc Verna | Paris | 48.85075, 2.36828 | node/12843775407 | Q134499285 |
 | Aux victimes des Révolutions | sculpture | Paul Moreau-Vauthier | Paris | 48.86357, 2.39115 | node/1688357881 |  |
 | Baby Bear | sculpture | Bordalo II | Paris | 48.82825, 2.37798 | node/12861557458 |  |
-| Balzac | sculpture | Rodin | Paris | 48.85542, 2.31532 | node/2833186300 |  |
-| Baron Haussmann | sculpture | François Cogné | Paris | 48.87532, 2.31641 | node/825260268 |  |
 | Belt II | sculpture | Kyubei Kiyomizu | Paris | 48.84859, 2.35959 | node/5549948705 | Q2895130 |
 | Chat | sculpture |  | Paris | 48.87483, 2.36069 | node/13274492570 |  |
 | Cheval cabré | sculpture | Camilo Otero | Paris | 48.84189, 2.34809 | node/4691939008 | Q18168586 |
@@ -157,89 +124,57 @@ Classes:
 | Éléphant | sculpture | Emmanuel Fleury | Paris | 48.88723, 2.26003 | node/11200325999 |  |
 | En attendant le mo(nu)ment | sculpture | Société Réaliste | Paris | 48.87415, 2.37329 | node/6535610385 |  |
 | Entourage à écusson Guimard | sculpture | Hector Guimard | Paris | 48.83087, 2.35482 | node/5313588576 | Q16828178 |
-| Figure Couchee | sculpture | Henry Moore | Paris | 48.86378, 2.32359 | way/92316097 | Q3422002 |
 | Fontaine Bela Bartok | sculpture | Jean-Yves Lechevallier | Paris | 48.85134, 2.28521 | way/242954694 | Q17347027 |
 | Fontaine, Place des Grès | sculpture | Daniel Milhaud | Paris | 48.85897, 2.40594 | node/1151571164 |  |
 | Francisco de Paula Santander | sculpture |  | Paris | 48.86287, 2.26765 | node/1825830263 |  |
 | Fresque de Gischia | sculpture | Léon Gischia | Paris | 48.84651, 2.35508 | node/6552657917 |  |
 | From Boullée to Eternity | sculpture | Dan Graham | Paris | 48.83267, 2.28765 | node/2456767492 | Q3088245 |
-| Geoffroy Saint-Hilaire | sculpture |  | Paris | 48.84221, 2.35669 | node/1125739686 |  |
-| Georges Cuvier | sculpture |  | Paris | 48.84217, 2.35671 | node/1125739969 |  |
 | Grand Labour | sculpture | Didier Marcel | Paris | 48.82352, 2.23301 | node/13633041562 |  |
 | Granit | sculpture | Ruggero Pazzi | Paris | 48.84720, 2.36122 | node/11813823751 |  |
-| Guy de la Brosse | sculpture |  | Paris | 48.84204, 2.35678 | node/1125740442 |  |
-| Guy-Crescent Fagon | sculpture |  | Paris | 48.84208, 2.35676 | node/1125739636 |  |
 | Harmonie | sculpture | Volti | Paris | 48.86547, 2.35663 | node/1202451049 | Q3127515 |
-| Hommage à Cézanne | sculpture | Aristide Maillol | Paris | 48.86280, 2.33142 | node/11111297483 |  |
 | Hommage à Paul Celan | sculpture | Alexander Polzin | Paris | 48.86157, 2.35459 | node/5486097645 |  |
 | Hommage au Capitaine Dreyfus | sculpture |  | Paris | 48.86113, 2.35543 | node/11139538126 |  |
 | Homme au Bras levé | sculpture | Olivier Brice | Paris | 48.86815, 2.34850 | node/1754652815 |  |
 | Homo consummator deperditus | sculpture | Ngoc Duong Varoqui | Paris | 48.84176, 2.34035 | way/1119539480 |  |
 | Horizons suspendus | sculpture | Dominique Labauvie | Paris | 48.88555, 2.37266 | node/2534652214 | Q3140571 |
 | Hydrorrhage | sculpture | Jean-Robert Ipoustéguy | Paris | 48.84817, 2.35994 | node/11813823747 |  |
-| Idee di pietra | sculpture | Giuseppe Penone | Paris | 48.86298, 2.34223 | node/11102224211 |  |
 | Jacques Offenbach | sculpture |  | Paris | 48.88976, 2.32897 | node/6019004746 |  |
 | L'âne | sculpture |  | Paris | 48.83121, 2.30089 | node/9534706111 | Q3205083 |
 | L'Apinaute | sculpture | Matali Crasset | Paris | 48.89499, 2.38931 | node/13624946514 | Q138601361 |
 | L'arbre De La Paix | sculpture | Hedva Ser | Paris | 48.86394, 2.27644 | node/12644373850 |  |
 | L'arbre des frères Martel | sculpture |  | Paris | 48.83595, 2.23964 | node/9604265416 |  |
-| L'Arbre des voyelles | sculpture | Giuseppe Penone | Paris | 48.86294, 2.32611 | way/96156151 | Q2859769 |
 | L'Arbre Neuronal | sculpture | Marc Vellay | Paris | 48.85414, 2.32526 | node/13758998803 |  |
 | L'arche de la fraternité | sculpture | Georges Rousse | Paris | 48.82377, 2.36205 | node/7647521691 |  |
-| L'Echiquier, Grand | sculpture | Germaine Richier | Paris | 48.86338, 2.32650 | way/69289032 | Q3205132 |
-| L'Echiquier, Grand | sculpture | Germaine Richier | Paris | 48.86338, 2.32648 | way/69289032 | Q3205132 |
 | L'Échiquier, grand | sculpture | Germaine Richier | Paris | 48.86392, 2.32712 | node/13607744842 |  |
-| L'Équilibre | sculpture | André Hogommat | Paris | 48.89697, 2.30983 | node/8397836795 |  |
 | L'homme aux semelles devant | sculpture | Jean-Robert Ipoustéguy | Paris | 48.84675, 2.36217 | node/2366444199 | Q3203611 |
 | L'oiseau | sculpture | Niki de Saint Phalle | Paris | 48.83917, 2.32908 | node/12741105490 |  |
-| L'ombre | sculpture | Rodin | Paris | 48.85399, 2.31568 | way/278789664 |  |
 | La Fontaine aux Cygnes | sculpture | Marcel Loyau | Paris | 48.84340, 2.24615 | node/1178996346 |  |
 | La Foule | sculpture | Raymond Mason | Paris | 48.86180, 2.32850 | node/4487801090 | Q3209192 |
 | La Grande Fenêtre | sculpture | Agustin Càrdenas | Paris | 48.84804, 2.36046 | node/11813823750 | Q3209497 |
-| La Grande Musicienne | sculpture | Henri Laurens | Paris | 48.86391, 2.32481 | node/5342394895 | Q3209529 |
 | La Jeune Vendangeuse | sculpture | Pierre Vigoureux | Paris | 48.86388, 2.29773 | way/1214526927 |  |
-| La Naissance des formes | sculpture | Ossip Zadkine | Paris | 48.83946, 2.33001 | way/169987897 | Q23448433 |
-| La Nuit | sculpture |  | Paris | 48.84395, 2.33700 | way/63745607 | Q18199068 |
-| La Science | sculpture | Eugène Guillaume | Paris | 48.84225, 2.35666 | node/1125739569 |  |
-| La Seine | sculpture | Louis Petitot | Paris | 48.85887, 2.33239 | node/4839163375 | Q589000 |
 | La tête de l'homme oiseau | sculpture |  | Paris | 48.85817, 2.36192 | node/11846412282 |  |
 | La Tour d'exercice | sculpture | Wang Du | Paris | 48.88435, 2.28910 | node/1015358604 | Q3213193 |
-| La Victoire du droit | sculpture | Antoine Bourdelle | Paris | 48.84316, 2.31807 | node/13108749160 |  |
 | La Victoire ou l'Hommage à l'abolition de l'esclavage | sculpture | Yvan Maston | Paris | 48.87606, 2.36094 | node/13235344531 |  |
-| La Ville de Paris | sculpture | Louis Petitot | Paris | 48.85876, 2.33284 | node/4839163372 | Q589000 |
-| Lamarck | sculpture |  | Paris | 48.84229, 2.35664 | node/1125739759 |  |
 | Lavoisier | sculpture | Zadkine | Paris | 48.86051, 2.31683 | node/6766093127 |  |
 | Le Baiser | sculpture | Constantin Brâncuși | Paris | 48.83923, 2.32767 | node/9582816262 | Q3220192 |
 | Le beau rêveur | sculpture | Arne Quinze | Paris | 48.83008, 2.29198 | node/10302250559 |  |
-| Le Bel costumé | sculpture | Jean Dubuffet | Paris | 48.86556, 2.32357 | node/2165181090 | Q3220400 |
 | Le Bel Costumé | sculpture | Jean Dubuffet | Paris | 48.86428, 2.32609 | node/5341890380 | Q3220400 |
 | Le Cèdre d'or | sculpture | Dominique Bailly | Paris | 48.82750, 2.25893 | node/10911747809 |  |
-| Le Centaure | sculpture | César | Paris | 48.85192, 2.32957 | node/866466828 | Q2377453 |
 | Le Chat | sculpture |  | Paris | 48.84679, 2.40854 | node/2785107129 |  |
 | Le cri, l'écrit | sculpture | Fabrice Hyber | Paris | 48.84624, 2.33903 | node/3099606111 | Q3221933 |
 | Le Grand Signe | sculpture | Marta Colvin | Paris | 48.84799, 2.36017 | node/11813823748 |  |
 | Le Passe-Muraille | sculpture | Jean Marais | Paris | 48.88754, 2.33807 | node/4379056701 | Q23637009 |
-| Le Prométhée | sculpture | Zadkine | Paris | 48.85422, 2.33339 | node/5710574856 |  |
-| Le Repos du Soir | sculpture |  | Paris | 48.82938, 2.27943 | node/11087149714 |  |
-| Le retour du fils prodigue | sculpture | Ossip Zadkine | Paris | 48.83210, 2.35547 | node/8930105478 | Q23385498 |
-| Les Amours | sculpture | Henri Désiré Gauquié | Paris | 48.86416, 2.31329 | node/11255289457 |  |
 | Les Arbres | sculpture | Boris LE JEUNE | Paris | 48.88275, 2.29308 | node/13800780422 | Q23608105 |
 | Les cinq ailes | sculpture | Alexander Calder | Paris | 48.84717, 2.35887 | node/6349478305 |  |
 | Les Mangoustes de Beauvais | sculpture | Stefan Rinck | Paris | 48.85418, 2.32511 | node/13758986074 |  |
 | Les Trois Ombres | sculpture | Rodin | Paris | 48.85551, 2.31637 | way/278789668 |  |
-| Lion | sculpture | Giuseppe Franchi | Paris | 48.86618, 2.32333 | node/5342147477 |  |
-| Lucien Guitry | sculpture |  | Paris | 48.85757, 2.29871 | way/69034522 |  |
 | Melmoth | sculpture | Reinhoud d'Haese | Paris | 48.84833, 2.35959 | node/11813823745 |  |
 | Mon Fils Marin | sculpture | Chana ORLOFF | Paris | 48.82753, 2.33225 | node/12072313744 |  |
-| Monument à Frantz Reichel | sculpture | Tony Garnier & Alexandre Maspoli | Paris | 48.84503, 2.25527 | node/7043885624 |  |
 | Monument à Henri Sellier | sculpture |  | Paris | 48.87100, 2.22562 | node/5419164009 |  |
 | Monument à la Mission Flatters | sculpture |  | Paris | 48.82261, 2.33769 | way/79805328 | Q23418752 |
 | Mosaïque et bassin d'André Baudoin | sculpture | André Baudoin | Paris | 48.84764, 2.35699 | node/6552432280 |  |
 | Neptune II | sculpture | François Stahly | Paris | 48.84801, 2.36032 | node/11813823749 | Q3338299 |
-| ONU Corée | sculpture | Roger Kressmann | Paris | 48.85394, 2.35662 | node/4523602718 |  |
 | Open Book | sculpture | Diane Maclean | Paris | 48.89340, 2.31202 | node/10303261914 |  |
-| Pelletier et Caventou | sculpture |  | Paris | 48.84405, 2.33918 | way/182697269 |  |
-| Pierre Puvis de Chavannes | sculpture |  | Paris | 48.85018, 2.34416 | node/9426205208 |  |
 | Poisson-sirène | sculpture |  | Paris | 48.83790, 2.32676 | node/11117157072 |  |
 | Pour la Chimère | sculpture | Paul Landowski | Paris | 48.84774, 2.24094 | node/1232263944 |  |
 | Promesse de Bonheur | sculpture | Maria Papa Rostkowska | Paris | 48.86205, 2.31821 | node/6057089888 |  |
@@ -253,36 +188,26 @@ Classes:
 | Speakers' Corner | sculpture |  | Paris | 48.85940, 2.35062 | node/11168091667 |  |
 | Statue de femme nue debout | sculpture |  | Paris | 48.82881, 2.27647 | node/5375202485 |  |
 | Statue de Larrey | sculpture |  | Paris | 48.84094, 2.34148 | way/210308182 |  |
-| Statue du Maréchal Ney | sculpture | François Rude | Paris | 48.84004, 2.33634 | way/63844704 | Q22924605 |
-| Statue les Naufrages | sculpture |  | Paris | 48.82213, 2.33963 | node/10864611805 | Q23418743 |
 | Stèle | sculpture | Liuba Kirova | Paris | 48.84822, 2.35967 | node/5548107517 | Q3501400 |
 | Structure architecturale | sculpture | Francesco Marino Di Teana | Paris | 48.84752, 2.36094 | node/13794275949 |  |
 | The Welcoming Hands | sculpture | Louise Bourgeois | Paris | 48.86530, 2.32295 | node/4086219315 | Q3523338 |
 | Tot’Aime, Monuments aux Vivants | sculpture | Jean-Charles de Castelbajac | Paris | 48.82431, 2.23128 | node/13602674510 |  |
 | Turenne enfant | sculpture | Lucien-Benoit Hercule | Paris | 48.86246, 2.36449 | node/428151169 |  |
-| Vénus des Arts | sculpture | Arman | Paris | 48.85531, 2.33702 | node/4546850480 | Q3564171 |
 | Vision du Poète | sculpture | Georges Bareau | Paris | 48.86173, 2.26805 | node/1752811315 | Q23593295 |
 | A Benjamin Godard | bust | Jean-Baptiste Champeil | Paris | 48.86498, 2.27513 | node/6137041421 | Q817524 |
 | Buste d'Honoré de Balzac | bust |  | Paris | 48.86278, 2.39312 | node/11443337306 |  |
-| Buste de Carlo Goldoni | bust |  | Paris | 48.85252, 2.35085 | node/4631205166 |  |
 | Buste du Général de Gaulle | bust |  | Paris | 48.82360, 2.39664 | node/4663069213 |  |
 | Charles Gounod | bust |  | Paris | 48.84334, 2.21990 | node/12812458578 | Q180278 |
 | Charles Gounod | bust | Antonin Mercié | Paris | 48.87902, 2.30969 | way/68335800 | Q180278 |
-| Chateaubriand | bust | Gambier | Paris | 48.85256, 2.32404 | node/10903313541 |  |
 | D. Tagore | bust |  | Paris | 48.82058, 2.36057 | node/12923949941 |  |
 | Dora Maar | bust | Picasso | Paris | 48.85429, 2.33389 | node/1506812726 |  |
-| Édouard Pailleron | bust | Léopold Bernstamm | Paris | 48.87932, 2.31170 | node/4861495923 | Q2427436 |
 | Elie Wiesel | bust | Denis Chetboune | Paris | 48.86405, 2.36111 | node/11011417765 | Q18391 |
 | Émile Verhaeren | bust |  | Paris | 48.85165, 2.34573 | node/7130414162 | Q193680 |
 | Grand Commandement Blanc | bust |  | Paris | 48.86425, 2.32239 | node/5342242205 | Q3113567 |
-| Gustave Flaubert | bust | Jean-Baptiste Clesinger | Paris | 48.84613, 2.33928 | way/62874967 | Q18191142 |
 | Hommage à Gaston Monnerville Homme d'état né en Gu | bust |  | Paris | 48.84420, 2.33702 | node/7608924633 |  |
 | Jean Moulin | bust |  | Paris | 48.82340, 2.24981 | node/2523782453 | Q632 |
 | Monument commémoratif à Paul Huet | bust |  | Paris | 48.83904, 2.22127 | node/5741426787 | Q1354027 |
-| Raoul Follereau | bust |  | Paris | 48.87634, 2.36400 | node/5519226589 |  |
 | Ronsard | bust |  | Paris | 48.84903, 2.34635 | node/3370212881 |  |
-| Sergent Jules Bobillot | bust | Georges Saupique | Paris | 48.82771, 2.35254 | node/10919548030 |  |
-| St-Exupery | bust | Consuelo de Saint Exupery | Paris | 48.85074, 2.31267 | node/9791175805 |  |
 | Statue Léon Dierx | bust |  | Paris | 48.88731, 2.31655 | node/7778236536 |  |
 | Tarass Chevtchenko | bust |  | Paris | 48.85470, 2.33082 | node/9743275919 |  |
 | (unnamed) | statue |  | Paris | 48.84643, 2.32051 | node/801199891 |  |
@@ -323,7 +248,6 @@ Classes:
 | (unnamed) | statue |  | Paris | 48.84538, 2.25989 | node/12234019911 |  |
 | (unnamed) | statue |  | Paris | 48.86802, 2.31677 | node/12281784023 |  |
 | (unnamed) | statue |  | Paris | 48.82848, 2.34015 | node/12547517080 | Q18168587 |
-| (unnamed) | statue |  | Paris | 48.87540, 2.31951 | node/12729264496 |  |
 | (unnamed) | statue |  | Paris | 48.85097, 2.37177 | node/12757729321 |  |
 | (unnamed) | statue |  | Paris | 48.88138, 2.28332 | node/12765578488 |  |
 | (unnamed) | statue |  | Paris | 48.86619, 2.26240 | node/12798296320 |  |
@@ -340,7 +264,6 @@ Classes:
 | (unnamed) | statue |  | Paris | 48.84532, 2.39568 | node/13933772168 |  |
 | (unnamed) | statue |  | Paris | 48.85816, 2.27088 | node/14119228470 |  |
 | (unnamed) | statue |  | Paris | 48.83662, 2.29060 | node/14119514484 |  |
-| (unnamed) | statue |  | Paris | 48.85037, 2.31260 | way/68893293 | Q23640019 |
 | (unnamed) | statue | Antoine Vaudoyer | Paris | 48.83664, 2.23401 | way/73019550 |  |
 | (unnamed) | statue | Antoine Vaudoyer | Paris | 48.83673, 2.23400 | way/73019761 |  |
 | (unnamed) | statue |  | Paris | 48.82093, 2.33822 | way/993266454 |  |
@@ -513,50 +436,38 @@ Classes:
 | (unnamed) | bust |  | Paris | 48.86262, 2.30594 | node/13928462929 | Q643348 |
 | (unnamed) | bust | Denis Saula | Paris | 48.82784, 2.35224 | node/14029667808 |  |
 
-## Paris: generic figure beside a GLB (probably drawn twice) (31)
+## Paris: generic figure beside a GLB (probably drawn twice) (22)
 
 | Work | Kind | Sculptor | Where | lat, lon | OSM | Note |
 |---|---|---|---|---|---|---|
 | Buchenwald-Dora | statue |  | Paris | 48.86017, 2.39980 | node/13990513306 | auschwitz-birkenau, 13 m off |
 | Daphné | statue | Nicolas Coustou | Paris | 48.86299, 2.32763 | node/5341809810 | Q18147632; apollon, 9 m off |
 | Flore | statue |  | Paris | 48.84654, 2.33783 | node/3099607379 | flore, 96 m off |
-| Génie au trident | statue | André Massoulle | Paris | 48.86313, 2.31379 | node/6064833264 | la-france-a-la-renaissance, 11 m off |
 | Hippomene | statue | Guillaume Coustou the Elder | Paris | 48.86359, 2.32807 | node/5341809805 | Q18147630; atalante, 8 m off |
 | Jeanne d'Albret | statue | Jean-Louis Brian | Paris | 48.84639, 2.33810 | node/3099199085 | Q18145893; clemence-isaure, 13 m off |
-| L'Enfant au crabe | statue | Léopold Morice | Paris | 48.86413, 2.31386 | node/6064833266 | la-renommee-des-arts, 14 m off |
-| La Renommée de l'agriculture | statue | Emmanuel Frémiet | Paris | 48.86423, 2.31326 | node/2387521928 | Q18168650; la-france-moderne, 9 m off |
 | Les Lions | statue | Jean Baptiste Henraux | Paris | 48.84573, 2.33678 | node/2047063911 | Q18191173; les-lions, 50 m off |
 | Montaigne assis | statue |  | Paris | 48.84993, 2.34400 | node/1904888793 | Q18180821; louve-romaine-allaitant-remus-et-romulus, 13 m off |
 | Stefan Zweig | statue |  | Paris | 48.84837, 2.33345 | node/3099604764 | Q18191193; l-effort, 10 m off |
+| Alexandre Brongniart | sculpture |  | Paris | 48.84233, 2.35661 | node/1125740122 | geoffroy-saint-hilaire, 15 m off |
 | Athéna | sculpture | Philippe-Laurent Roland | Paris | 48.86223, 2.31905 | node/2387428446 | Q23640105; michel-de-l-hospital-le-conciliateur, 12 m off |
 | Bossuet | sculpture |  | Paris | 48.85089, 2.33327 | node/2757845104 | massillon, 6 m off |
 | buffet d'eau | sculpture | Félix Févola | Paris | 48.86417, 2.29715 | way/1214526919 | la-france, 8 m off |
-| Buffon | sculpture |  | Paris | 48.84213, 2.35673 | node/1125740351 | buffon, 89 m off |
 | Cheval du Monument au général Alvear | sculpture | Antoine Bourdelle | Paris | 48.84305, 2.31864 | node/7973345012 | le-fruit, 11 m off |
+| Guy de la Brosse | sculpture |  | Paris | 48.84204, 2.35678 | node/1125740442 | georges-cuvier, 15 m off |
+| Guy-Crescent Fagon | sculpture |  | Paris | 48.84208, 2.35676 | node/1125739636 | geoffroy-saint-hilaire, 15 m off |
 | Henri-François d'Aguesseau - L'unificateur | sculpture | Jean-Joseph Foucou | Paris | 48.86248, 2.31863 | node/2387435776 | Q23639970; jean-baptiste-colbert-l-organisateur, 10 m off |
-| L’enfant au crabe | sculpture | Lépold Morice | Paris | 48.86419, 2.31328 | node/11255289458 | la-france-moderne, 13 m off |
-| L'hiver | sculpture | Jean Raon | Paris | 48.86464, 2.32479 | node/4086247186 | ceres-ou-l-ete, 13 m off |
-| L'Homme | sculpture | Pierre Traverse | Paris | 48.86156, 2.28912 | node/2680395469 | trocadero-taureau, 15 m off |
 | La Femme maure | sculpture | Anna Quinquaud | Paris | 48.86414, 2.29704 | way/1214526926 | la-france, 13 m off |
-| Le lion, gardien du Jardin des plantes | sculpture | Alfred Jacquemart | Paris | 48.84369, 2.35551 | node/1107054357 | Q61782608; le-festin-des-lions, 7 m off |
-| Les Amours | sculpture | Henri Désiré Gauquié | Paris | 48.86317, 2.31379 | node/11112345644 | la-renommee-au-combat, 11 m off |
-| Les Amours | sculpture | Henri Désiré Gauquié | Paris | 48.86419, 2.31391 | node/11255289456 | la-france-de-charlemagne, 13 m off |
+| Lamarck | sculpture |  | Paris | 48.84229, 2.35664 | node/1125739759 | geoffroy-saint-hilaire, 9 m off |
 | Pierre de Wissant | sculpture | Rodin | Paris | 48.85491, 2.31627 | node/6796052295 | pierre-de-wissant, 13 m off |
 | Poème mythique | sculpture | Jimenez Deridia | Paris | 48.88601, 2.29016 | node/13244746547 | Q23608189; jose-enrique-rodo, 13 m off |
-| Vertumne | sculpture | François Barois | Paris | 48.86414, 2.32453 | node/4086247185 | Q18147628; pomone, 9 m off |
-| Véturie | sculpture | Pierre Le Gros jr. | Paris | 48.86488, 2.32471 | node/2165181094 | Q18147627; ceres-ou-l-ete, 15 m off |
 | (unnamed) | sculpture |  | Paris | 48.84342, 2.36363 | node/1125739593 | stegosaure, 14 m off |
-| (unnamed) | sculpture |  | Paris | 48.86298, 2.31395 | node/11112345643 | la-france-a-la-renaissance, 12 m off |
-| (unnamed) | sculpture |  | Paris | 48.86438, 2.31408 | node/11112603688 | la-france-de-charlemagne, 13 m off |
+| (unnamed) | sculpture |  | Paris | 48.86438, 2.31408 | node/11112603688 | alex3-renommee-arts, 14 m off |
 
-## Paris: on a landmark builder's spot, no GLB (197)
+## Paris: on a landmark builder's spot, no GLB (201)
 
 | Work | Kind | Sculptor | Where | lat, lon | OSM | Note |
 |---|---|---|---|---|---|---|
 | Carolina | statue | Marcello Tommasi | Paris | 48.85701, 2.33667 | node/5355026411 | Q2939929; Institut de France (institutWings) |
-| Champollion | statue |  | Paris | 48.84893, 2.34545 | node/4547721846 | Collège de France (collegeDeFrance) |
-| Chevaux de Marly | statue | Guillaume Coustou | Paris | 48.86603, 2.31989 | way/553416270 | Q2963060; Concorde: Chevaux de Marly, north (marlyPedestal) |
-| Chevaux de Marly | statue | Guillaume Coustou | Paris | 48.86578, 2.31971 | way/553416271 | Q2963060; Concorde: Chevaux de Marly, south (marlyPedestal) |
 | Claude Bernard | statue |  | Paris | 48.84921, 2.34561 | node/3370212880 | Q208230; Collège de France (collegeDeFrance) |
 | Couple de lutteurs corps à corps (série Nouba) | statue | Ousman Sow | Paris | 48.86314, 2.33810 | node/9188677171 | Palais du Louvre (louvrePalace) |
 | Daubenton | statue |  | Paris | 48.87889, 2.26394 | node/1000196804 | Jardin d’Acclimatation: la Grande Volière (acclimVoliere) |
@@ -570,6 +481,7 @@ Classes:
 | Jean-Rodolphe Perronet | statue |  | Paris | 48.88729, 2.25513 | node/8640934930 | Courbevoie: Jean-Rodolphe Perronet (perronetStatue) |
 | L'Equité | statue | Jean-Louis Jaley | Paris | 48.85615, 2.34331 | node/2556891778 | Palais de Justice — the Harlay front (palaisJusticeHarlay) |
 | L'Instant Rond | statue | Patrice Tabart | Paris | 48.85740, 2.36078 | node/11194580268 | Hôtel d’Albret (parisCivic) |
+| L'Oiseau Lunaire | statue | Joan Miró | Paris | 48.84189, 2.30558 | way/80236949 | Q23459543; L'Oiseau lunaire (Miró, square Blomet) (sculptureOiseauLunaire) |
 | La Campagne | statue | Paul Cornet | Paris | 48.86242, 2.28847 | node/5718823307 | Palais de Chaillot (palaisChaillot) |
 | La Force | statue | Jean-Louis Jaley | Paris | 48.85620, 2.34335 | node/2556891807 | Palais de Justice — the Harlay front (palaisJusticeHarlay) |
 | La Jeunesse | statue | Alexandre Descatoire | Paris | 48.86262, 2.28816 | node/5718823304 | Palais de Chaillot (palaisChaillot) |
@@ -579,7 +491,6 @@ Classes:
 | Le Châtiment | statue | François Jouffroy | Paris | 48.85634, 2.34347 | node/2556891885 | Palais de Justice — the Harlay front (palaisJusticeHarlay) |
 | Le Matin | statue | Pryas | Paris | 48.86248, 2.28837 | node/5718823306 | Palais de Chaillot (palaisChaillot) |
 | Le Printemps | statue | Paul Niclausse | Paris | 48.86218, 2.28793 | node/5718823309 | Palais de Chaillot (palaisChaillot) |
-| Le Triomphe de la République | statue | Aimé-Jules Dalou | Paris | 48.84839, 2.39592 | way/114877477 | Q3227834; Le Triomphe de la République (triompheRepublique) |
 | Les fruits | statue | Félix Desruelles | Paris | 48.86212, 2.28804 | node/5718823310 | Palais de Chaillot (palaisChaillot) |
 | Les jardins | statue | Robert Couturier | Paris | 48.86225, 2.28783 | node/5718823311 | Palais de Chaillot (palaisChaillot) |
 | Les oiseaux | statue | Louis Brasseur | Paris | 48.86232, 2.28772 | node/5718823308 | Palais de Chaillot (palaisChaillot) |
@@ -589,57 +500,64 @@ Classes:
 | Lion | statue | Isidore Bonheur | Paris | 48.85638, 2.34338 | node/13038980893 | Palais de Justice — the Harlay front (palaisJusticeHarlay) |
 | Louis XIII | statue | Charles Dupaty | Paris | 48.85563, 2.36554 | way/948652816 | Q3497619; Square Louis-XIII (vosgesGarden) |
 | Monument de l’amiral Gaspard de Coligny | statue | Gustave Crauk | Paris | 48.86145, 2.33975 | node/5687347684 | Palais du Louvre (louvrePalace) |
-| Monument du Maréchal Moncey | statue |  | Paris | 48.88352, 2.32743 | way/68247750 | Q23637013; Monument du Maréchal Moncey (monumentMoncey) |
 | Ours brun | statue | Georges Lucien Guyot | Paris | 48.84491, 2.35979 | node/3663080442 | Jardin des Plantes: the perspective (jardinPerspective) |
 | Pouce | statue | Cesar | Paris | 48.82526, 2.23171 | node/6456309528 | Q56717881; La Seine Musicale (seineMusicale) |
 | Statue d'Urbain Le Verrier | statue |  | Paris | 48.83682, 2.33653 | way/79611353 | Q23448474; Observatoire de Paris (observatoire) |
 | Statue de Bernard Palissy | statue | Louis Barrias;Thiébaut | Paris | 48.85370, 2.33463 | node/9860140282 | Église Saint-Germain-des-Prés (saintGermainDesPres) |
-| Statue de George Washington | statue | Daniel Chester French | Paris | 48.86474, 2.29391 | node/570349020 | Q3497629; George Washington — Place d'Iéna (washingtonIena) |
+| Statue de Dalida | statue |  | Paris | 48.88855, 2.33807 | node/5133346044 | Q539171; Statue de Dalida (dalidaBust) |
 | Statue de la Liberté | statue | Auguste Bartholdi | Paris | 48.85002, 2.27970 | node/465294103 | Q1454363; Statue de la Liberté — Île aux Cygnes (statueLiberte) |
 | Statue Equestre du Maréchal Ferdinand Foch | statue | Robert Wlérick et Raymond Martin | Paris | 48.86288, 2.28731 | way/79866636 | Q15726575; Foch — Place du Trocadéro (fochTrocadero) |
-| Vénus genitrix | statue | Charles Dupaty | Paris | 48.84225, 2.35863 | node/6516371978 | Q18177096; Jardin des Plantes: the perspective (jardinPerspective) |
 | Cariatides | sculpture | Jean Louis Brian | Paris | 48.86022, 2.33650 | node/11263923672 | Palais du Louvre (louvrePalace) |
 | Cariatides | sculpture | Jean Louis Brian | Paris | 48.86020, 2.33659 | node/11263923673 | Palais du Louvre (louvrePalace) |
 | Chevaux et Chien | sculpture | Georges Guyot | Paris | 48.86165, 2.28953 | node/2680395487 | Q18168647; Palais de Chaillot (palaisChaillot) |
 | Chronos 10 | sculpture | Nicolas Schöffer | Paris | 48.84715, 2.36171 | node/5548108421 | Q2967310; Chronos 10 (chronos10) |
 | Colonnes de Buren | sculpture | Daniel Buren | Paris | 48.86358, 2.33696 | way/244102108 | Q3232046; Colonnes de Buren (burenColumns) |
 | Fers | sculpture | Driss Sans-Arcidet | Paris | 48.88283, 2.31059 | node/7952476083 | Q3069759; Fers (fers) |
+| Figure Couchee | sculpture | Henry Moore | Paris | 48.86378, 2.32359 | way/92316097 | Q3422002; Figure couchée (Henry Moore, Tuileries) (sculptureFigureCoucheeMoore) |
 | Flamme de la Liberté | sculpture | Auguste Bartholdi | Paris | 48.86419, 2.30088 | way/92316094 | Q3036228; Flamme de la Liberté (flammeLiberte) |
 | Flore | sculpture | Louis-Aimé Lejeune | Paris | 48.86171, 2.28870 | node/5310162927 | Palais de Chaillot (palaisChaillot) |
 | Gay-Lussac | sculpture |  | Paris | 48.84245, 2.35654 | node/1125739693 | Jardin des Plantes: the Grandes Serres (grandesSerres) |
 | Hautes Herbes | sculpture | Béatrice Guichard | Paris | 48.85991, 2.34057 | node/8458628895 | Q3128616; Hautes Herbes (hautesHerbes) |
 | Hommage à Charlie Parker | sculpture | Alain Kirili | Paris | 48.82878, 2.37884 | node/2378280508 | Q3139725; Hommage à Charlie Parker (charlieParker) |
 | Hommage à Saint-John Perse | sculpture | Patrice Alexandre | Paris | 48.84353, 2.35675 | node/6516452098 | Q18177090; Jardin des Plantes: the Grandes Serres (grandesSerres) |
+| Idee di pietra | sculpture | Giuseppe Penone | Paris | 48.86298, 2.34223 | node/11102224211 | Idee di pietra (Penone, jardin Nelson-Mandela) (sculptureIdeeDiPietra) |
 | Interpénétration des deux espaces | sculpture | Guy de Rougemont | Paris | 48.84822, 2.35948 | node/11813823746 | Q3153574; Interpénétration des deux espaces (rougemontEspaces) |
 | Jussieu | sculpture |  | Paris | 48.84237, 2.35659 | node/1125740071 | Jardin des Plantes: the Grandes Serres (grandesSerres) |
-| L'Abondance | sculpture | Louis Petitot | Paris | 48.85993, 2.33298 | node/4839163374 | Q589000; Palais du Louvre (louvrePalace) |
 | L'apporteur de l'espoir | sculpture | Denis Monfleur | Paris | 48.84266, 2.36654 | node/7911947885 | Gare d'Austerlitz (gareDAusterlitz) |
+| L'Arbre des voyelles | sculpture | Giuseppe Penone | Paris | 48.86294, 2.32611 | way/96156151 | Q2859769; L'Arbre des voyelles (Penone, Tuileries) (sculptureArbreDesVoyelles) |
 | L'Arc | sculpture | Urs Fischer | Paris | 48.83446, 2.37031 | node/9507816975 | L'Arc (Urs Fischer, parvis Alan-Turing) (sculptureLArc) |
 | L'Arche | sculpture | Pierre Tual | Paris | 48.86520, 2.34400 | node/4905280031 | Q3202261; Poste centrale du Louvre (posteLouvre) |
 | L'Art | sculpture | Auguste Ottin | Paris | 48.86024, 2.33643 | node/11263923670 | Palais du Louvre (louvrePalace) |
-| L'Industrie | sculpture | Louis Petitot | Paris | 48.85982, 2.33346 | node/4839163373 | Q589000; Palais du Louvre (louvrePalace) |
+| L'Echiquier, Grand | sculpture | Germaine Richier | Paris | 48.86338, 2.32650 | way/69289032 | Q3205132; L'Échiquier, grand (Germaine Richier), Tuileries (sculptureEchiquierRichier) |
+| L'Echiquier, Grand | sculpture | Germaine Richier | Paris | 48.86338, 2.32648 | way/69289032 | Q3205132; L'Échiquier, grand (Germaine Richier), Tuileries (sculptureEchiquierRichier) |
+| L'Équilibre | sculpture | André Hogommat | Paris | 48.89697, 2.30983 | node/8397836795 | L'Équilibre (André Hogommat) (equilibreHogommat) |
+| L'Homme | sculpture | Pierre Traverse | Paris | 48.86156, 2.28912 | node/2680395469 | Palais de Chaillot (palaisChaillot) |
 | La Défense du Foyer | sculpture | Émile Boisseau | Paris | 48.85729, 2.31460 | node/9791175814 | Q23639918; Square d'Ajaccio: La Défense du foyer (ajaccioGroup) |
 | La Femme | sculpture | Daniel Bacqué | Paris | 48.86171, 2.28935 | node/2680395492 | Palais de Chaillot (palaisChaillot) |
+| La Naissance des formes | sculpture | Ossip Zadkine | Paris | 48.83946, 2.33001 | way/169987897 | Q23448433; La Naissance des formes (Ossip Zadkine), boulevard Edgar-Quinet (sculptureNaissanceFormes) |
 | La Sculpture et la Peinture | sculpture | Jean Louis Brian | Paris | 48.86021, 2.33654 | node/11263923671 | Palais du Louvre (louvrePalace) |
 | La sphère des droits de l'homme | sculpture | Walter De Maria | Paris | 48.86148, 2.31854 | way/664165869 | Q23640124; Palais Bourbon — ranges and cour d'honneur (bourbonCourts) |
+| Le Bel costumé | sculpture | Jean Dubuffet | Paris | 48.86556, 2.32357 | node/2165181090 | Q3220400; Le Bel Costumé (Jean Dubuffet), Tuileries (sculptureBelCostume) |
 | Le Globe symbolique | sculpture |  | Paris | 48.84937, 2.30483 | node/4680186199 | Q3223122; Le Globe symbolique (globeSymbolique) |
 | Le Kiosque des Noctambules - Bouche de Métro | sculpture |  | Paris | 48.86313, 2.33606 | way/1279485597 | Q3223836; Le Kiosque des Noctambules (bouche de métro Palais-Royal) (kiosqueNoctambules) |
 | Le Lion de Belfort | sculpture | Auguste Bartholdi | Paris | 48.83434, 2.33248 | way/79629168 | Q3241785; Le Lion de Belfort (lionDeBelfort) |
+| Le retour du fils prodigue | sculpture | Ossip Zadkine | Paris | 48.83210, 2.35547 | node/8930105478 | Q23385498; Le Retour du fils prodigue (Ossip Zadkine), place d'Italie (sculptureFilsProdigue) |
 | Le Travail manuel | sculpture | Auguste Ottin | Paris | 48.86019, 2.33666 | node/11263923669 | Palais du Louvre (louvrePalace) |
 | Les vautours | sculpture | Louis de Monard | Paris | 48.88789, 2.31582 | node/7810946181 | Q3236018; Square des Batignolles: the pond’s rock and Vautours (batignollesRocks) |
+| Lucien Guitry | sculpture |  | Paris | 48.85757, 2.29871 | way/69034522 | Buste de Lucien Guitry (busteLucienGuitry) |
 | Madame Boucicaut et Madame de Hirsch | sculpture | Paul Moreau | Paris | 48.85152, 2.32637 | node/2824347401 | Q23640079; Square Boucicaut: the monument (boucicautMonument) |
 | Mind Accumulation | sculpture | Micha Laury | Paris | 48.84710, 2.36149 | node/5548108422 | Q3314761; Mind Accumulation (mindAccumulation) |
 | Molosse | sculpture | André Abbal | Paris | 48.83334, 2.35126 | node/14029449792 | Mobilier National — Perret (mobilierNational) |
 | Monochrome for Paris | sculpture | Nancy Rubins | Paris | 48.82972, 2.38187 | node/8319722248 | Q15726556; Halle aux Farines (halleAuxFarines) |
 | Montesquieu | sculpture |  | Paris | 48.86170, 2.31786 | way/644565245 | Palais Bourbon — ranges and cour d'honneur (bourbonCourts) |
 | Monument des Martyrs de la Résistance | sculpture |  | Paris | 48.88354, 2.23313 | node/2155909506 | Puteaux: Monument des Martyrs de la Résistance (martyrsResistance) |
-| Parmentier | sculpture |  | Paris | 48.84289, 2.33610 | node/11128844988 | Faculté de Pharmacie de Paris (facultePharmacie) |
 | Pasteur | sculpture |  | Paris | 48.84727, 2.31162 | way/238841686 | Q23639908; Monument à Pasteur (monumentPasteur) |
 | Pomone | sculpture | Robert Wlérick | Paris | 48.86199, 2.28911 | node/5310162926 | Q23593489; Palais de Chaillot (palaisChaillot) |
 | Quelque chose de... | sculpture | Bertrand Lavier | Paris | 48.83989, 2.37890 | node/9088729008 | Q108537261; Ministère de l'Économie et des Finances (Bercy) (bercyMinistry) |
 | René-Just Haüy | sculpture |  | Paris | 48.84242, 2.35656 | node/1125740465 | Jardin des Plantes: the Grandes Serres (grandesSerres) |
 | Théodore Monod | sculpture |  | Paris | 48.84331, 2.35624 | node/1125740266 | Jardin des Plantes: the Grandes Serres (grandesSerres) |
 | Tierra de México en tierra de Francia | sculpture | Águeda Lozano | Paris | 48.86549, 2.28331 | node/10771834138 | Q23593554; Tierra de México en tierra de Francia (tierraDeMexico) |
+| Vénus des Arts | sculpture | Arman | Paris | 48.85531, 2.33702 | node/4546850480 | Q3564171; Vénus des Arts (Arman), rue Jacques-Callot (sculptureVenusDesArts) |
 | Vertebrata | sculpture | Quentin Garel | Paris | 48.84272, 2.35849 | node/6516420010 | Jardin des Plantes: the perspective (jardinPerspective) |
 | Alphonse de Lamartine | bust |  | Paris | 48.84184, 2.34448 | node/1750393708 | École normale supérieure: the Rue d'Ulm |
 | André Marie Ampère | bust |  | Paris | 48.84213, 2.34475 | node/1750393712 | École normale supérieure: the Rue d'Ulm |
@@ -751,14 +669,16 @@ Classes:
 | (unnamed) | bust |  | Paris | 48.88169, 2.35869 | node/11787222807 | Hôpital Fernand-Widal |
 | (unnamed) | bust |  | Paris | 48.84857, 2.34563 | node/11957192019 | Collège de France (collegeDeFrance) |
 
-## Paris: on a landmark builder's spot, with a GLB (21)
+## Paris: on a landmark builder's spot, with a GLB (23)
 
 | Work | Kind | Sculptor | Where | lat, lon | OSM | Note |
 |---|---|---|---|---|---|---|
 | Fontaine Louvois | statue | Louis Visconti | Paris | 48.86797, 2.33760 | node/2130849733 | Q3076038; Fontaine Louvois (fontaineLouvois); GLBs on it: louvois-group, louvois-triton-1, louvois-triton-2, louvois-triton-3, louvois-triton-4 |
 | L'Agriculture et l'Industrie | statue | Charles Gumery | Paris | 48.86728, 2.35389 | node/2392409661 | Fontaine des Arts-et-Métiers (fontaineArtsMetiers); GLBs on it: arts-metiers-travail, arts-metiers-agriculture, arts-metiers-euterpe, arts-metiers-mercure |
-| Mercure et la Musique | statue | Auguste Ottin | Paris | 48.86705, 2.35375 | node/2392409647 | Fontaine des Arts-et-Métiers (fontaineArtsMetiers); GLBs on it: arts-metiers-travail, arts-metiers-agriculture, arts-metiers-euterpe, arts-metiers-mercure |
+| Le Triomphe de la République | statue | Aimé-Jules Dalou | Paris | 48.84839, 2.39592 | way/114877477 | Q3227834; Le Triomphe de la République (triompheRepublique); GLBs on it: nation-liberty, nation-marianne, nation-labour, nation-justice, nation-lion, nation-peace, nation-globe |
 | Monument à la République | statue | Léopold Morice | Paris | 48.86750, 2.36382 | way/227150549 | Q15057808; Monument à la République (monumentRepublique); GLBs on it: marianne, marianne-lion |
+| Monument du Maréchal Moncey | statue |  | Paris | 48.88352, 2.32743 | way/68247750 | Q23637013; Monument du Maréchal Moncey (monumentMoncey); GLBs on it: msc-moncey |
+| Statue de George Washington | statue | Daniel Chester French | Paris | 48.86474, 2.29391 | node/570349020 | Q3497629; George Washington — Place d'Iéna (washingtonIena); GLBs on it: wash-washington |
 | Statue équestre de Jeanne D'Arc | statue |  | Paris | 48.87545, 2.31945 | way/67501479 | Q3497614; Jeanne d'Arc équestre (place Saint-Augustin) (monumentJeanneArcSaintAugustin); GLBs on it: jeanne-augustin-equestre |
 | Baleine Bleue | sculpture |  | Paris | 48.84472, 2.38751 | node/1091707505 | Q23321581; Fontaine de la Baleine Bleue (square Saint-Eloi) (fontaineBaleineBleue); GLBs on it: baleine-bleue-whale |
 | Cénotaphe de Charles Baudelaire | sculpture |  | Paris | 48.83742, 2.32850 | node/5351430694 | Cénotaphe de Baudelaire (tombeCenotapheBaudelaire); GLBs on it: baudelaire-poete, baudelaire-gisant |
@@ -777,18 +697,13 @@ Classes:
 | (unnamed) | sculpture |  | Paris | 48.88961, 2.39230 | node/11208996906 | Fontaine aux Lions de Nubie (fontaineLionsNubie); GLBs on it: nubie-lion-1, nubie-lion-2, nubie-lion-3, nubie-lion-4, nubie-lion-5, nubie-lion-6, nubie-lion-7, nubie-lion-8 |
 | (unnamed) | sculpture |  | Paris | 48.88961, 2.39227 | node/11208996907 | Fontaine aux Lions de Nubie (fontaineLionsNubie); GLBs on it: nubie-lion-1, nubie-lion-2, nubie-lion-3, nubie-lion-4, nubie-lion-5, nubie-lion-6, nubie-lion-7, nubie-lion-8 |
 
-## Paris: replaced by a roundabout monument (6)
+## Paris: replaced by a roundabout monument (1)
 
 | Work | Kind | Sculptor | Where | lat, lon | OSM | Note |
 |---|---|---|---|---|---|---|
-| La Moisson | statue |  | Paris | 48.88203, 2.39306 | node/3007509895 | Q23638034 |
-| Léon Serpollet | statue | Jean Boucher | Paris | 48.87796, 2.28808 | node/4352845169 | Q28559 |
-| Monument au Maréchal Juin | statue | André Greck | Paris | 48.83118, 2.35574 | node/4718119342 | Q23383642 |
-| Souvenir | sculpture |  | Paris | 48.83821, 2.32613 | node/10086459948 |  |
 | Statue équestre de Louis XIV | sculpture | François-Joseph Bosio | Paris | 48.86575, 2.34116 | way/368793311 | Q3497623 |
-| (unnamed) | statue |  | Paris | 48.88482, 2.29759 | node/11880019597 | Q424348 |
 
-## Paris: inside a building (indoor) (110)
+## Paris: inside a building (indoor) (103)
 
 | Work | Kind | Sculptor | Where | lat, lon | OSM | Note |
 |---|---|---|---|---|---|---|
@@ -810,13 +725,6 @@ Classes:
 | Le prophète | statue | Léopold Kretz | Paris | 48.83960, 2.32656 | node/11117108501 | Leopold Kretz |
 | Le Suffrage Universel | statue | Raymond Gaispard | Paris | 48.86164, 2.31864 | node/6061322148 | Palais Bourbon |
 | Le Triomphe de 1810 | statue | Jean-Pierre Cortot | Paris | 48.87360, 2.29511 | node/3462009692 | Arc de Triomphe |
-| Les enfants du monde | statue | Rachid Khimoune | Paris | 48.83597, 2.37977 | node/5238608968 | Q3232366; Paris Bercy Seine |
-| Les enfants du monde | statue | Rachid Khimoune | Paris | 48.83589, 2.37984 | node/9238331709 | Q3232366; Paris Bercy Seine |
-| Les enfants du monde | statue | Rachid Khimoune | Paris | 48.83583, 2.37995 | node/9238331711 | Q3232366; Paris Bercy Seine |
-| Les enfants du monde | statue | Rachid Khimoune | Paris | 48.83570, 2.38012 | node/9238331715 | Q3232366; Paris Bercy Seine |
-| Les enfants du monde | statue | Rachid Khimoune | Paris | 48.83624, 2.37943 | node/9238354918 | Q3232366; Paris Bercy Seine |
-| Les enfants du monde | statue | Rachid Khimoune | Paris | 48.83633, 2.37929 | node/9238354921 | Q3232366; Paris Bercy Seine |
-| Les enfants du monde | statue | Rachid Khimoune | Paris | 48.83651, 2.37908 | node/9238354926 | Q3232366; Paris Bercy Seine |
 | Philippe Auguste | statue | Augustin Dumont | Paris | 48.84798, 2.39843 | node/13943940791 | Barrière du Trône - Philippe Auguste |
 | Saint Antoine de Padoue | statue |  | Paris | 48.85123, 2.33536 | node/9732455410 | Église Saint-Sulpice |
 | Saint Benoît | statue | Séraphin Denécheau | Paris | 48.84661, 2.34837 | node/12768487692 | Église Saint-Étienne-du-Mont |
@@ -957,91 +865,53 @@ Classes:
 | Serpent | sculpture | Laurence Rieti | La Défense | 48.88930, 2.22838 | node/2347599757 | Parking Serpent |
 | (unnamed) | statue |  | La Défense | 48.88494, 2.22975 | node/13106116793 | yes |
 
-## Versailles: generic procedural figure (136)
+## Versailles: generic procedural figure (88)
 
 | Work | Kind | Sculptor | Where | lat, lon | OSM | Note |
 |---|---|---|---|---|---|---|
-| Achille à Scyros | statue | Vigier | Parc de Versailles | 48.80681, 2.11200 | node/1385957819 |  |
-| Amazone | statue | Buirette | Parc de Versailles | 48.80672, 2.11236 | node/1385957749 |  |
-| Apollon à la Lyre | statue |  | Parc de Versailles | 48.80826, 2.11024 | node/5158712524 |  |
-| Artemise | statue | Armand Lefebvre;Desjardins | Parc de Versailles | 48.80714, 2.11221 | node/1385957999 |  |
 | Cérès Mattei, dite aussi Faustine | statue | François Lespingola | Parc de Versailles | 48.80939, 2.12172 | node/12847273676 |  |
 | Cléopâtre Mourant | statue | Jean-Baptiste Goy | Parc de Versailles | 48.80853, 2.10932 | node/5158726721 |  |
-| Cyparisse | statue | Flamen | Parc de Versailles | 48.80704, 2.11256 | node/1385957965 |  |
-| Faune au Chevreau | statue |  | Parc de Versailles | 48.80634, 2.11377 | node/1385957215 |  |
 | Ferdinand de Lesseps | statue |  | Versailles-Montreuil, by the forest | 48.80731, 2.14722 | node/9833696185 |  |
-| Flore Farnèse | statue | Jean Raon | Parc de Versailles | 48.80422, 2.10987 | node/1385955521 | Q18147625 |
 | Gladiateur combattant | statue | Nicolas Coustou | Parc de Versailles | 48.80315, 2.11685 | node/1385954928 |  |
 | Hercule et Télèphe | statue |  | Parc de Versailles | 48.80667, 2.11397 | node/1385957717 |  |
-| Ino et Mélicerte | statue | Pierre Granier | Parc de Versailles | 48.80693, 2.11139 | node/1385957902 | Q209644;Q738007 |
 | Junon | statue |  | Parc de Versailles | 48.80644, 2.11486 | node/1385957295 |  |
 | Junon Cesi, dite aussi Bérénice | statue | François Lespingola | Parc de Versailles | 48.80888, 2.12369 | node/12847273675 |  |
-| L'Amérique | statue | Gilles Guérin | Parc de Versailles | 48.80674, 2.12029 | node/1385957751 |  |
-| L'été | statue | Hutinot | Parc de Versailles | 48.80667, 2.12052 | node/1385957721 |  |
-| L'hiver | statue | François Girardon | Parc de Versailles | 48.80661, 2.12074 | node/1385957677 |  |
 | La Fidélité | statue | Armand Lefebvre | Parc de Versailles | 48.80600, 2.11506 | node/1385956926 |  |
 | La Fourberie | statue | Le Conte | Parc de Versailles | 48.80633, 2.11524 | node/1385957203 |  |
-| Laocoon | statue |  | Parc de Versailles | 48.81633, 2.10520 | node/3660683598 |  |
-| Lazare Hoche | statue |  | Versailles, the old town | 48.80606, 2.12785 | way/48854324 | Q367042 |
-| Le Point du Jour | statue | Legros | Parc de Versailles | 48.80733, 2.11341 | node/1385958089 | Q18822308 |
-| Leucothée | statue | Rayol | Parc de Versailles | 48.80733, 2.11351 | node/1385958086 |  |
 | Louis Pasteur | statue |  | Route to Versailles | 48.83090, 2.17742 | node/1786694885 |  |
 | Molière | statue | Xavier Veilhan | Versailles, the old town | 48.80009, 2.12800 | node/9789880345 |  |
-| Personnage romain | statue |  | Parc de Versailles | 48.80841, 2.10970 | node/5158726621 |  |
-| Silène portant Bacchus | statue |  | Parc de Versailles | 48.80797, 2.11144 | node/1385958956 | Q464091 |
 | Silène portant Bacchus | statue | Simon Mazière | Parc de Versailles | 48.80466, 2.11698 | node/4267057848 | Q464091 |
 | Statue de Jean-Baptiste de la Quintinie | statue |  | Versailles, the old town | 48.79909, 2.12137 | node/366702541 |  |
-| statue de l'Abbé de l'Epée | statue |  | Versailles, the old town | 48.79863, 2.12400 | node/2456601097 |  |
 | Statue de Le Nôtre | statue |  | Route to Versailles | 48.80548, 2.14118 | way/127612020 |  |
 | Vénus Médicis | statue |  | Parc de Versailles | 48.80677, 2.11359 | node/1385957790 |  |
-| Vénus Richelieu | statue | Pierre Legros | Parc de Versailles | 48.80611, 2.11466 | node/1385956979 |  |
-| Achéloüs | sculpture | Simon Mazière | Parc de Versailles | 48.80547, 2.11594 | node/1385956126 |  |
+| Adrastée | sculpture |  | Parc de Versailles | 48.80692, 2.11590 | node/1386900288 |  |
 | Afonso Henrique Le Conquérent | sculpture | Jano Aão Gutileiro | Versailles, the old town | 48.80082, 2.12985 | node/3825613302 |  |
-| ANCHIMOLE, DIT AUSSI MORPHÉE | sculpture | Nicolas Poussin | Parc de Versailles | 48.80555, 2.11480 | node/11150667053 |  |
 | Antinoüs | sculpture | Pierre Le Gros | Parc de Versailles | 48.80474, 2.11671 | node/1385955866 |  |
 | Antinoüs | sculpture | Pierre Le Gros | Parc de Versailles | 48.80606, 2.11862 | node/1385956945 |  |
 | Antinoüs du Belvédère | sculpture |  | Parc de Versailles | 48.80554, 2.11159 | node/1385956150 |  |
-| Apollon du Belvédère | sculpture | Pierre Mazeline | Parc de Versailles | 48.80495, 2.11594 | node/2040723418 |  |
 | Aruncus | sculpture |  | Parc de Versailles | 48.80503, 2.11422 | node/12604031678 |  |
-| BACCHANTE, DITE AUSSI POMONE | sculpture | Pierre Laviron | Parc de Versailles | 48.80559, 2.11495 | node/11150667054 |  |
 | Bacchus | sculpture | Granier | Parc de Versailles | 48.80642, 2.11805 | node/2334432681 |  |
 | Bacchus | sculpture | Louis-Aimé Lejeune | Parc de Versailles | 48.80819, 2.11054 | node/5158712523 |  |
-| Castor et Pollux | sculpture | Antoine Coysevox | Parc de Versailles | 48.80557, 2.11594 | node/1385956159 |  |
-| Circlè | sculpture | Laurent Magnier | Parc de Versailles | 48.80499, 2.11576 | node/11150667048 |  |
 | Empereur romain | sculpture |  | Parc de Versailles | 48.80812, 2.11086 | node/10151369327 |  |
 | Faune à la Flûte | sculpture | Simon Hurtrelle | Parc de Versailles | 48.80634, 2.11830 | node/2334432669 |  |
-| Faustine | sculpture | Regnaudin | Parc de Versailles | 48.80649, 2.11778 | node/1385957323 |  |
 | Femme à l’enfant | sculpture |  | Parc de Versailles | 48.80697, 2.10909 | node/12604127529 |  |
 | Feu | sculpture | Nicolas Dossier | Parc de Versailles | 48.80467, 2.11778 | node/4267057849 |  |
 | Génie conduisant un dragon marin | sculpture | Edmé Bouchardon | Parc de Versailles | 48.80830, 2.12341 | node/6283632485 |  |
 | Génocide de Arméniens de 1915 | sculpture |  | Versailles, the old town | 48.80086, 2.12954 | node/3825613305 |  |
 | Hercule | sculpture | René Grégoire | Parc de Versailles | 48.80704, 2.10878 | node/12604127530 |  |
-| Hercule au serpent | sculpture | Poussin | Parc de Versailles | 48.80523, 2.11490 | node/9827823217 |  |
 | Hercule Mazarin | sculpture |  | Parc de Versailles | 48.80690, 2.10938 | node/12604127528 |  |
-| HERCULE, DIT AUSSI VERTUMNE | sculpture | Nicolas Poussin | Parc de Versailles | 48.80549, 2.11501 | node/11150667055 |  |
 | Junon | sculpture |  | Parc de Versailles | 48.80711, 2.10849 | node/12604127531 |  |
 | L'abondance | sculpture |  | Parc de Versailles | 48.80712, 2.11604 | node/1386900305 |  |
 | L’Hiver | sculpture | Jean-Baptiste Théodon | Parc de Versailles | 48.80577, 2.11468 | node/12604031677 |  |
-| La Clarté | sculpture | Lazzaro Baldi | Parc de Versailles | 48.80833, 2.10994 | node/5829770985 |  |
-| La Nuit | sculpture | Jean Raon | Parc de Versailles | 48.80636, 2.11933 | node/1385957225 |  |
-| Le colérique | sculpture |  | Parc de Versailles | 48.80684, 2.12108 | node/1385957840 | Q387112 |
 | Le Couple | sculpture | Jano Ayrel | Versailles, the old town | 48.80089, 2.12974 | node/3825613306 |  |
-| Le Gladiateur mourant Ludovisi | sculpture | Monier | Parc de Versailles | 48.80507, 2.11600 | node/1385955995 |  |
-| Le Poème Lyrique | sculpture | Tuby | Parc de Versailles | 48.80476, 2.11804 | node/1385955876 |  |
 | Méléagre | sculpture |  | Parc de Versailles | 48.80568, 2.11188 | node/1385956384 |  |
 | Mercure | sculpture | Mélo | Parc de Versailles | 48.80481, 2.11645 | node/1385955899 |  |
 | Mercure | sculpture |  | Parc de Versailles | 48.80911, 2.11701 | node/1410096037 |  |
-| Mercure | sculpture | Corneille Van Clève | Parc de Versailles | 48.80512, 2.11573 | node/10948895425 | Q1150 |
-| Minerve | sculpture | Guidi | Parc de Versailles | 48.80528, 2.11489 | node/6943751406 |  |
-| Pandore | sculpture | Pierre Legros | Parc de Versailles | 48.80530, 2.11584 | node/1385956100 |  |
-| Personnage romain | sculpture |  | Parc de Versailles | 48.80676, 2.11000 | node/12604127526 |  |
-| Platon | sculpture | Joseph Rayol | Parc de Versailles | 48.80503, 2.11567 | node/11150667047 |  |
+| Pan | sculpture | Domenico Guidi | Parc de Versailles | 48.80695, 2.11597 | node/12598283732 |  |
 | Podalire | sculpture |  | Parc de Versailles | 48.80740, 2.11568 | node/12604000123 |  |
-| Pomone | sculpture | Nicolas Poussin | Parc de Versailles | 48.80545, 2.11487 | node/11150667052 |  |
 | Taridate | sculpture | Antoine André | Parc de Versailles | 48.80464, 2.11752 | node/4267057847 |  |
 | Tigrane | sculpture | Mathieu Lespagnandelle | Parc de Versailles | 48.80620, 2.11847 | node/1385957013 |  |
 | Uranie | sculpture | Martin Cartier | Parc de Versailles | 48.80488, 2.11620 | node/1385955934 |  |
-| Uranie | sculpture |  | Parc de Versailles | 48.80662, 2.11727 | node/1385957680 |  |
 | Vénus Callipyge | sculpture | Jean-Jacques Clérion | Parc de Versailles | 48.80461, 2.11725 | node/4267057846 |  |
 | Agrippine | bust |  | Parc de Versailles | 48.81698, 2.10462 | node/6920526585 |  |
 | Alexandre le Grand | bust |  | Parc de Versailles | 48.80569, 2.11147 | node/1385956399 |  |
@@ -1050,34 +920,25 @@ Classes:
 | Apollon | bust |  | Parc de Versailles | 48.80575, 2.11141 | node/1385956447 |  |
 | Caracalla | bust |  | Parc de Versailles | 48.81696, 2.10452 | node/6920526587 |  |
 | Claude | bust |  | Parc de Versailles | 48.81684, 2.10488 | node/6920526592 |  |
-| Cléopatre/Lucrèce | bust |  | Parc de Versailles | 48.81683, 2.10418 | node/6920515043 |  |
 | Démostène | bust |  | Parc de Versailles | 48.81693, 2.10483 | node/6920526589 |  |
 | Didon | bust |  | Parc de Versailles | 48.81651, 2.10485 | node/6920515037 |  |
 | Esculape | bust |  | Parc de Versailles | 48.81644, 2.10483 | node/6920515034 |  |
 | Faune | bust |  | Parc de Versailles | 48.81932, 2.11230 | node/7107780600 |  |
 | Femme romaine | bust |  | Parc de Versailles | 48.81661, 2.10487 | node/6920515039 |  |
 | Femme Romaine | bust |  | Parc de Versailles | 48.81645, 2.10482 | node/6920515035 |  |
-| Femme Romaine | bust |  | Parc de Versailles | 48.81675, 2.10403 | node/6920515047 |  |
 | Femme, dite à tort l'Europe | bust |  | Parc de Versailles | 48.81694, 2.10448 | node/6920526588 |  |
-| Hadrien | bust |  | Parc de Versailles | 48.81680, 2.10412 | node/6920515044 |  |
 | Hadrien, dit à tort Antonin le Pieux | bust |  | Parc de Versailles | 48.80586, 2.11164 | node/1385956535 |  |
 | Hannibal, dit à tort Octavien | bust |  | Parc de Versailles | 48.80553, 2.11199 | node/1385956148 |  |
-| Jeune Romain | bust |  | Parc de Versailles | 48.81676, 2.10405 | node/6920515046 |  |
 | L'Afrique | bust |  | Parc de Versailles | 48.81697, 2.10457 | node/6920526586 |  |
 | L'Afrique | bust |  | Parc de Versailles | 48.81680, 2.10488 | node/6920526593 |  |
-| L'Amérique | bust |  | Parc de Versailles | 48.81677, 2.10409 | node/6920515045 |  |
 | L'Asie | bust |  | Parc de Versailles | 48.81690, 2.10485 | node/6920526590 |  |
 | L'Europe | bust |  | Parc de Versailles | 48.81647, 2.10483 | node/6920515036 |  |
 | Marc Aurèle | bust |  | Parc de Versailles | 48.80536, 2.11182 | node/1385956106 |  |
 | Mithridate | bust |  | Parc de Versailles | 48.81656, 2.10486 | node/6920515038 |  |
-| Néron jeune, dit à tort Géta | bust |  | Parc de Versailles | 48.81687, 2.10428 | node/6920515041 |  |
 | Personnage antique, dit à tort Hannibal | bust |  | Parc de Versailles | 48.80547, 2.11205 | node/1385956127 |  |
 | Personnage romain, dit à tort Septime Sévère | bust |  | Parc de Versailles | 48.80580, 2.11171 | node/1385956491 |  |
 | Scipion | bust |  | Parc de Versailles | 48.81698, 2.10467 | node/6920515084 |  |
 | Ulysse | bust | Philippe_Magnier | Parc de Versailles | 48.80695, 2.11986 | node/1388348794 | Q3441667 |
-| Vertumne | bust | Étienne Le Hongre | Parc de Versailles | 48.80786, 2.11147 | node/2334433158 | Q374311 |
-| Vitellius | bust |  | Parc de Versailles | 48.81685, 2.10423 | node/6920515042 |  |
-| Vitellius | bust |  | Parc de Versailles | 48.81687, 2.10487 | node/6920526591 |  |
 | (unnamed) | statue |  | Parc de Versailles | 48.80501, 2.11696 | node/1385955973 |  |
 | (unnamed) | statue |  | Parc de Versailles | 48.80506, 2.11731 | node/1385955989 |  |
 | (unnamed) | statue |  | Parc de Versailles | 48.80601, 2.11789 | node/1385956922 |  |
@@ -1094,85 +955,82 @@ Classes:
 | (unnamed) | sculpture |  | Parc de Versailles | 48.80927, 2.11592 | node/1410096116 |  |
 | (unnamed) | sculpture |  | Parc de Versailles | 48.80929, 2.11334 | node/1410096125 |  |
 | (unnamed) | sculpture |  | Parc de Versailles | 48.80956, 2.11411 | node/1410096174 |  |
-| (unnamed) | sculpture |  | Parc de Versailles | 48.80531, 2.11495 | node/11150667051 |  |
 | (unnamed) | sculpture |  | Parc de Versailles | 48.81482, 2.10775 | node/11151248189 |  |
 | (unnamed) | sculpture |  | Parc de Versailles | 48.81479, 2.10763 | node/11151248190 |  |
 
-## Versailles: generic figure beside a GLB (probably drawn twice) (15)
+## Versailles: generic figure beside a GLB (probably drawn twice) (21)
 
 | Work | Kind | Sculptor | Where | lat, lon | OSM | Note |
 |---|---|---|---|---|---|---|
-| Acis | statue | Jean-Baptiste Tuby | Parc de Versailles | 48.80744, 2.11322 | node/1385958180 | Q419156; l-aurore-magnier, 8 m off |
 | Le Mélancolique | statue | Michel de la Perdrix | Parc de Versailles | 48.80587, 2.11873 | node/1385956538 | l-air-hongre, 12 m off |
-| Limier terrassant un cerf | statue | Jacques Houzeau | Parc de Versailles | 48.80467, 2.11827 | node/10948560263 | l-eau, 11 m off |
-| Sphinx chevauché par un Amour | statue | Jacques Houzeau;Louis Lerambert | Parc de Versailles | 48.80417, 2.11947 | node/5572028370 | sphinx-chevauche-par-un-amour, 24 m off |
+| Le Point du Jour | statue | Legros | Parc de Versailles | 48.80733, 2.11341 | node/1385958089 | Q18822308; leucothee, 8 m off |
+| Silène portant Bacchus | statue |  | Parc de Versailles | 48.80797, 2.11144 | node/1385958956 | Q464091; vertumne-hongre, 12 m off |
+| Sphinx chevauché par un Amour | statue | Jacques Houzeau;Louis Lerambert | Parc de Versailles | 48.80409, 2.11977 | node/5572028365 | vp-sphinx-amour-west, 24 m off |
+| ANCHIMOLE, DIT AUSSI MORPHÉE | sculpture | Nicolas Poussin | Parc de Versailles | 48.80555, 2.11480 | node/11150667053 | bacchante-dite-aussi-pomone, 12 m off |
 | Bacchus | sculpture | Robert Le Lorrain | Parc de Versailles | 48.80682, 2.10970 | node/12604127527 | bacchus, 68 m off |
-| Ganymède et Zeus | sculpture |  | Parc de Versailles | 48.80669, 2.11702 | node/1385957733 | ceres, 15 m off |
-| Hercule Commode | sculpture | Coustou | Parc de Versailles | 48.80655, 2.11753 | node/1385957353 | hercule, 83 m off |
-| Le Poéme pastoral | sculpture | Pierre Granier | Parc de Versailles | 48.80665, 2.11951 | node/1385957703 | appolonius, 15 m off |
-| Le Printemps | sculpture | Laurent Magnier | Parc de Versailles | 48.80469, 2.11833 | node/1385955852 | l-eau, 15 m off |
+| Circlè | sculpture | Laurent Magnier | Parc de Versailles | 48.80499, 2.11576 | node/11150667048 | vp-apollon-belvedere-mazeline, 14 m off |
+| Faune | sculpture | Domenico Guidi | Parc de Versailles | 48.80687, 2.11592 | node/12598283731 | vp-faune-houzeau, 59 m off |
+| Ganymède et Zeus | sculpture |  | Parc de Versailles | 48.80669, 2.11702 | node/1385957733 | nymphe-a-la-coquille-borghese, 15 m off |
+| HERCULE, DIT AUSSI VERTUMNE | sculpture | Nicolas Poussin | Parc de Versailles | 48.80549, 2.11501 | node/11150667055 | bacchante-dite-aussi-pomone, 12 m off |
+| Le Gladiateur mourant Ludovisi | sculpture | Monier | Parc de Versailles | 48.80507, 2.11600 | node/1385955995 | vp-apollon-belvedere-mazeline, 14 m off |
+| Le Point du Jour | sculpture | Marsy | Parc de Versailles | 48.80476, 2.11821 | node/1385955875 | le-poeme-lyrique, 12 m off |
 | Le Soir | sculpture | Desjardins | Parc de Versailles | 48.80580, 2.11899 | node/6289228617 | l-air-hongre, 11 m off |
-| Pan | sculpture | Domenico Guidi | Parc de Versailles | 48.80695, 2.11597 | node/12598283732 | faune, 9 m off |
+| Mercure | sculpture | Corneille Van Clève | Parc de Versailles | 48.80512, 2.11573 | node/10948895425 | Q1150; platon, 12 m off |
 | Bacchus | bust | Jean Degoullons;Jean Raon | Parc de Versailles | 48.80666, 2.11090 | node/1385957712 | Q645312; bacchus, 29 m off |
-| Faune | bust | Jacques Houzeau | Parc de Versailles | 48.80666, 2.11666 | node/1385957675 | faune, 59 m off |
+| Cérès | bust | Jean-Baptiste Poultier | Parc de Versailles | 48.80673, 2.11683 | node/6920741881 | Q32102; vp-faune-houzeau, 15 m off |
+| Diogène | bust | Matthieu Lespagnandelle | Parc de Versailles | 48.80676, 2.11673 | node/1385957815 | Q59180; vp-faune-houzeau, 12 m off |
 | Isocrate | bust | Pierre Granier | Parc de Versailles | 48.80687, 2.11946 | node/1385957869 | Q3441667; appolonius, 10 m off |
+| Vitellius | bust |  | Parc de Versailles | 48.81687, 2.10487 | node/6920526591 | vitellius, 47 m off |
 | (unnamed) | sculpture |  | Parc de Versailles | 48.80585, 2.11899 | node/11150142449 | l-air-hongre, 11 m off |
+| (unnamed) | sculpture |  | Parc de Versailles | 48.80531, 2.11495 | node/11150667051 | hercule-au-serpent, 10 m off |
 
-## Versailles: on a landmark builder's spot, no GLB (18)
+## Versailles: on a landmark builder's spot, no GLB (11)
 
 | Work | Kind | Sculptor | Where | lat, lon | OSM | Note |
 |---|---|---|---|---|---|---|
-| Bacchus au repos | statue | Jean-Balthazar Keller | Parc de Versailles | 48.80524, 2.12047 | node/6283591538 | Q645312; Château de Versailles (versaillesChateau) |
 | Le Rémouleur | statue | François Girardon | Parc de Versailles | 48.80557, 2.12068 | node/6289228618 | Q4990607; Château de Versailles (versaillesChateau) |
-| Poème satyrique | statue | Buyster | Parc de Versailles | 48.80643, 2.12144 | node/1385957288 | Château de Versailles (versaillesChateau) |
 | Silène portant Bacchus | statue | Jean-Balthazar Keller | Parc de Versailles | 48.80443, 2.11998 | node/6283591539 | Q464091; Château de Versailles (versaillesChateau) |
-| Vénus accroupie | statue | Antoine Coysevox | Parc de Versailles | 48.80565, 2.12039 | node/6289228619 | Q18782752; Château de Versailles (versaillesChateau) |
-| Amours | sculpture | François Girardon | Parc de Versailles | 48.81649, 2.10154 | node/4265105178 | Bassin de la Petite Gerbe (rebord) (versaillesRimPetiteGerbe) |
-| Amours | sculpture | François Girardon | Parc de Versailles | 48.81623, 2.10028 | node/4265122871 | Bassin du Plat-Fond (rebord) (versaillesRimPlatFond) |
 | Dragon | sculpture | Jean Hardy | Parc de Versailles | 48.81608, 2.10034 | node/4265122873 | Bassin du Plat-Fond (rebord) (versaillesRimPlatFond) |
 | Dragon | sculpture | Jean Hardy | Parc de Versailles | 48.81628, 2.10050 | node/4265122874 | Bassin du Plat-Fond (rebord) (versaillesRimPlatFond) |
 | Grotte | sculpture |  | Parc de Versailles | 48.80664, 2.11853 | way/224643670 | Versailles: the grotto of the Bains d'Apollon (versaillesBainsApollon) |
-| La Paix | sculpture | Jean-Baptiste Tuby | Versailles, the old town | 48.80441, 2.12235 | node/6283507605 | Château de Versailles (versaillesChateau) |
 | Marsyas et Olympe | sculpture | Jean-Baptiste Goy | Parc de Versailles | 48.80423, 2.11669 | node/1385955522 | Versailles: the Bosquet de la Salle de Bal (versaillesSalleDeBal) |
 | Neptune et Amphitrite | sculpture | Lambert-Sigisbert Adam & Nicolas Sébastien Adam | Parc de Versailles | 48.80856, 2.12235 | node/12618409699 | Versailles: the Bassin de Neptune (versaillesNeptune) |
 | Océan | sculpture | Jean-Baptiste Lemoyne | Parc de Versailles | 48.80864, 2.12153 | node/12618409698 | Versailles: the Bassin de Neptune (versaillesNeptune) |
-| Protée | sculpture | Edmé Bouchardon | Parc de Versailles | 48.80824, 2.12301 | node/12618409700 | Versailles: the Bassin de Neptune (versaillesNeptune) |
 | (unnamed) | sculpture |  | Parc de Versailles | 48.80534, 2.11674 | node/6289228620 | Versailles: Bassin des Lézards (south) (bassinDesLezards) |
 | (unnamed) | sculpture |  | Parc de Versailles | 48.81613, 2.10080 | node/11150960118 | Bassin du Plat-Fond (rebord) (versaillesRimPlatFond) |
 | (unnamed) | sculpture |  | Parc de Versailles | 48.81598, 2.10067 | node/11150960119 | Bassin du Plat-Fond (rebord) (versaillesRimPlatFond) |
 
-## Versailles: on a landmark builder's spot, with a GLB (30)
+## Versailles: on a landmark builder's spot, with a GLB (29)
 
 | Work | Kind | Sculptor | Where | lat, lon | OSM | Note |
 |---|---|---|---|---|---|---|
 | Apollon sur son char | statue | Jean-Baptiste Tuby | Parc de Versailles | 48.80735, 2.11070 | way/224643672 | Q1113875; Versailles: Bassin d'Apollon (versaillesBassinApollon); GLBs on it: apollon-god, apollon-horse-1, apollon-horse-2, apollon-horse-3, apollon-horse-4, apollon-triton-1, apollon-triton-2, apollon-triton-3, apollon-triton-4 |
-| Deux Amours et un enfant soufflant dans une conque | statue | Corneille Van Clève | Parc de Versailles | 48.80543, 2.11980 | node/2486144619 | Versailles: Parterre d'Eau, bassin du Nord (versaillesParterreNord); GLBs on it: parterre-la-dordogne, parterre-nymphe-et-amour-tenant-une-guirlande-de-fleurs, parterre-nymphe-et-enfant-a-la-conque, parterre-river-seine, parterre-river-loiret, parterre-river-garonne, parterre-river-marne |
-| Deux Amours et une fillette tenant un miroir | statue | Jean-Baptiste Poultier | Parc de Versailles | 48.80491, 2.11948 | node/6468279367 | Versailles: Parterre d'Eau, bassin du Midi (versaillesParterreMidi); GLBs on it: parterre-nymphe-et-zephyr, parterre-river-rhone, parterre-river-loire, parterre-river-saone |
-| Deux Amours, un enfant et deux dauphins | statue | François Lespingola;Michel Monier | Parc de Versailles | 48.80460, 2.11929 | node/6468279370 | Versailles: Parterre d'Eau, bassin du Midi (versaillesParterreMidi); GLBs on it: parterre-nymphe-et-zephyr, parterre-river-rhone, parterre-river-loire, parterre-river-saone |
-| La Dordogne | statue | Antoine Coysevox | Parc de Versailles | 48.80514, 2.11982 | node/1188901074 | Q208174; Versailles: Parterre d'Eau, bassin du Nord (versaillesParterreNord); GLBs on it: parterre-la-dordogne, parterre-nymphe-et-amour-tenant-une-guirlande-de-fleurs, parterre-nymphe-et-enfant-a-la-conque, parterre-river-seine, parterre-river-loiret, parterre-river-garonne, parterre-river-marne |
-| La Garonne | statue | Antoine Coysevox | Parc de Versailles | 48.80531, 2.11993 | node/1188900637 | Q5077; Versailles: Parterre d'Eau, bassin du Nord (versaillesParterreNord); GLBs on it: parterre-la-dordogne, parterre-nymphe-et-amour-tenant-une-guirlande-de-fleurs, parterre-nymphe-et-enfant-a-la-conque, parterre-river-seine, parterre-river-loiret, parterre-river-garonne, parterre-river-marne |
-| La Loire | statue | Thomas Regnaudin | Parc de Versailles | 48.80508, 2.11854 | node/6468279369 | Q1469; Versailles: Parterre d'Eau, bassin du Midi (versaillesParterreMidi); GLBs on it: parterre-nymphe-et-zephyr, parterre-river-rhone, parterre-river-loire, parterre-river-saone |
-| La Marne | statue | Étienne Le Hongre | Parc de Versailles | 48.80542, 2.11876 | node/1432532113 | Q41983; Versailles: Parterre d'Eau, bassin du Nord (versaillesParterreNord); GLBs on it: parterre-la-dordogne, parterre-nymphe-et-amour-tenant-une-guirlande-de-fleurs, parterre-nymphe-et-enfant-a-la-conque, parterre-river-seine, parterre-river-loiret, parterre-river-garonne, parterre-river-marne |
-| La Saône | statue | Jean-Baptiste Tuby | Parc de Versailles | 48.80462, 2.11950 | node/6468279375 | Q187834; Versailles: Parterre d'Eau, bassin du Midi (versaillesParterreMidi); GLBs on it: parterre-nymphe-et-zephyr, parterre-river-rhone, parterre-river-loire, parterre-river-saone |
-| La Seine | statue | Étienne Le Hongre | Parc de Versailles | 48.80559, 2.11886 | node/1432532115 | Q1471; Versailles: Parterre d'Eau, bassin du Nord (versaillesParterreNord); GLBs on it: parterre-la-dordogne, parterre-nymphe-et-amour-tenant-une-guirlande-de-fleurs, parterre-nymphe-et-enfant-a-la-conque, parterre-river-seine, parterre-river-loiret, parterre-river-garonne, parterre-river-marne |
-| Le Loiret | statue | Thomas Regnaudin | Parc de Versailles | 48.80556, 2.11930 | node/6468279368 | Q1245601; Versailles: Parterre d'Eau, bassin du Nord (versaillesParterreNord); GLBs on it: parterre-la-dordogne, parterre-nymphe-et-amour-tenant-une-guirlande-de-fleurs, parterre-nymphe-et-enfant-a-la-conque, parterre-river-seine, parterre-river-loiret, parterre-river-garonne, parterre-river-marne |
-| Le Rhône | statue | Jean-Baptiste Tuby | Parc de Versailles | 48.80480, 2.11960 | node/6468279374 | Q602; Versailles: Parterre d'Eau, bassin du Midi (versaillesParterreMidi); GLBs on it: parterre-nymphe-et-zephyr, parterre-river-rhone, parterre-river-loire, parterre-river-saone |
-| Nymphe et Amour | statue | Étienne Le Hongre | Parc de Versailles | 48.80466, 2.11905 | node/6468279372 | Versailles: Parterre d'Eau, bassin du Midi (versaillesParterreMidi); GLBs on it: parterre-nymphe-et-zephyr, parterre-river-rhone, parterre-river-loire, parterre-river-saone |
-| Nymphe et Amour tenant un carquois | statue | Jean Raon | Parc de Versailles | 48.80504, 2.11899 | node/6468279378 | Versailles: Parterre d'Eau, bassin du Midi (versaillesParterreMidi); GLBs on it: parterre-nymphe-et-zephyr, parterre-river-rhone, parterre-river-loire, parterre-river-saone |
-| Nymphe et Amour tenant une guirlande de fleurs | statue | Jean Raon | Parc de Versailles | 48.80524, 2.11912 | node/6468279377 | Versailles: Parterre d'Eau, bassin du Nord (versaillesParterreNord); GLBs on it: parterre-la-dordogne, parterre-nymphe-et-amour-tenant-une-guirlande-de-fleurs, parterre-nymphe-et-enfant-a-la-conque, parterre-river-seine, parterre-river-loiret, parterre-river-garonne, parterre-river-marne |
-| Nymphe et enfant à la conque | statue | Philippe Magnier | Parc de Versailles | 48.80549, 2.11956 | node/2486144620 | Versailles: Parterre d'Eau, bassin du Nord (versaillesParterreNord); GLBs on it: parterre-la-dordogne, parterre-nymphe-et-amour-tenant-une-guirlande-de-fleurs, parterre-nymphe-et-enfant-a-la-conque, parterre-river-seine, parterre-river-loiret, parterre-river-garonne, parterre-river-marne |
-| Nymphe et enfant au trident | statue | Philippe Magnier | Parc de Versailles | 48.80490, 2.11843 | node/2486144621 | Versailles: Parterre d'Eau, bassin du Midi (versaillesParterreMidi); GLBs on it: parterre-nymphe-et-zephyr, parterre-river-rhone, parterre-river-loire, parterre-river-saone |
-| Nymphe et enfant tenant des oiseaux | statue | Pierre Legros | Parc de Versailles | 48.80518, 2.11937 | node/2486144617 | Versailles: Parterre d'Eau, bassin du Nord (versaillesParterreNord); GLBs on it: parterre-la-dordogne, parterre-nymphe-et-amour-tenant-une-guirlande-de-fleurs, parterre-nymphe-et-enfant-a-la-conque, parterre-river-seine, parterre-river-loiret, parterre-river-garonne, parterre-river-marne |
-| Nymphe et jeune triton | statue | Pierre Legros | Parc de Versailles | 48.80498, 2.11924 | node/2486144616 | Versailles: Parterre d'Eau, bassin du Midi (versaillesParterreMidi); GLBs on it: parterre-nymphe-et-zephyr, parterre-river-rhone, parterre-river-loire, parterre-river-saone |
-| Nymphe et Zéphyr | statue | Étienne Le Hongre | Parc de Versailles | 48.80473, 2.11880 | node/6468279371 | Versailles: Parterre d'Eau, bassin du Midi (versaillesParterreMidi); GLBs on it: parterre-nymphe-et-zephyr, parterre-river-rhone, parterre-river-loire, parterre-river-saone |
-| Trois enfants tenant une guirlande | statue | Pierre Laviron;Pierre Legros | Parc de Versailles | 48.80511, 2.11875 | node/6468279376 | Versailles: Parterre d'Eau, bassin du Midi (versaillesParterreMidi); GLBs on it: parterre-nymphe-et-zephyr, parterre-river-rhone, parterre-river-loire, parterre-river-saone |
-| Un Amour tenant un flambeau et deux enfants | statue | Pierre Granier | Parc de Versailles | 48.80531, 2.11887 | node/2486144618 | Versailles: Parterre d'Eau, bassin du Nord (versaillesParterreNord); GLBs on it: parterre-la-dordogne, parterre-nymphe-et-amour-tenant-une-guirlande-de-fleurs, parterre-nymphe-et-enfant-a-la-conque, parterre-river-seine, parterre-river-loiret, parterre-river-garonne, parterre-river-marne |
-| Un Amour tenant un oiseau et deux enfants | statue | Jean Degoullons | Parc de Versailles | 48.80511, 2.11961 | node/2457051282 | Versailles: Parterre d'Eau, bassin du Nord (versaillesParterreNord); GLBs on it: parterre-la-dordogne, parterre-nymphe-et-amour-tenant-une-guirlande-de-fleurs, parterre-nymphe-et-enfant-a-la-conque, parterre-river-seine, parterre-river-loiret, parterre-river-garonne, parterre-river-marne |
-| Un Amour tenant un oiseau et deux enfants, dont un assis | statue | Simon Mazière | Parc de Versailles | 48.80479, 2.11856 | node/6468279373 | Versailles: Parterre d'Eau, bassin du Midi (versaillesParterreMidi); GLBs on it: parterre-nymphe-et-zephyr, parterre-river-rhone, parterre-river-loire, parterre-river-saone |
-| Un Amour, deux enfants et un cygne | statue | Jacques Buirette;François Lespingola | Parc de Versailles | 48.80562, 2.11907 | node/2486144622 | Versailles: Parterre d'Eau, bassin du Nord (versaillesParterreNord); GLBs on it: parterre-la-dordogne, parterre-nymphe-et-amour-tenant-une-guirlande-de-fleurs, parterre-nymphe-et-enfant-a-la-conque, parterre-river-seine, parterre-river-loiret, parterre-river-garonne, parterre-river-marne |
+| Deux Amours et un enfant soufflant dans une conque | statue | Corneille Van Clève | Parc de Versailles | 48.80543, 2.11980 | node/2486144619 | Versailles: Parterre d'Eau, bassin du Nord (versaillesParterreNord); GLBs on it: parterre-la-dordogne, parterre-nymphe-et-amour-tenant-une-guirlande-de-fleurs, parterre-nymphe-et-enfant-a-la-conque, parterre-river-seine, parterre-river-loiret, parterre-river-garonne, parterre-river-marne, parterre-cygne, parterre-nymphe-oiseaux, parterre-oiseau-debout, parterre-flambeau, parterre-conque |
+| Deux Amours et une fillette tenant un miroir | statue | Jean-Baptiste Poultier | Parc de Versailles | 48.80491, 2.11948 | node/6468279367 | Versailles: Parterre d'Eau, bassin du Midi (versaillesParterreMidi); GLBs on it: parterre-nymphe-et-zephyr, parterre-river-rhone, parterre-river-loire, parterre-river-saone, parterre-oiseau-assis, parterre-nymphe-trident, parterre-nymphe-jeune-triton, parterre-miroir, parterre-nymphe-amour, parterre-nymphe-carquois, parterre-dauphins |
+| Deux Amours, un enfant et deux dauphins | statue | François Lespingola;Michel Monier | Parc de Versailles | 48.80460, 2.11929 | node/6468279370 | Versailles: Parterre d'Eau, bassin du Midi (versaillesParterreMidi); GLBs on it: parterre-nymphe-et-zephyr, parterre-river-rhone, parterre-river-loire, parterre-river-saone, parterre-oiseau-assis, parterre-nymphe-trident, parterre-nymphe-jeune-triton, parterre-miroir, parterre-nymphe-amour, parterre-nymphe-carquois, parterre-dauphins |
+| La Dordogne | statue | Antoine Coysevox | Parc de Versailles | 48.80514, 2.11982 | node/1188901074 | Q208174; Versailles: Parterre d'Eau, bassin du Nord (versaillesParterreNord); GLBs on it: parterre-la-dordogne, parterre-nymphe-et-amour-tenant-une-guirlande-de-fleurs, parterre-nymphe-et-enfant-a-la-conque, parterre-river-seine, parterre-river-loiret, parterre-river-garonne, parterre-river-marne, parterre-cygne, parterre-nymphe-oiseaux, parterre-oiseau-debout, parterre-flambeau, parterre-conque |
+| La Garonne | statue | Antoine Coysevox | Parc de Versailles | 48.80531, 2.11993 | node/1188900637 | Q5077; Versailles: Parterre d'Eau, bassin du Nord (versaillesParterreNord); GLBs on it: parterre-la-dordogne, parterre-nymphe-et-amour-tenant-une-guirlande-de-fleurs, parterre-nymphe-et-enfant-a-la-conque, parterre-river-seine, parterre-river-loiret, parterre-river-garonne, parterre-river-marne, parterre-cygne, parterre-nymphe-oiseaux, parterre-oiseau-debout, parterre-flambeau, parterre-conque |
+| La Loire | statue | Thomas Regnaudin | Parc de Versailles | 48.80508, 2.11854 | node/6468279369 | Q1469; Versailles: Parterre d'Eau, bassin du Midi (versaillesParterreMidi); GLBs on it: parterre-nymphe-et-zephyr, parterre-river-rhone, parterre-river-loire, parterre-river-saone, parterre-oiseau-assis, parterre-nymphe-trident, parterre-nymphe-jeune-triton, parterre-miroir, parterre-nymphe-amour, parterre-nymphe-carquois, parterre-dauphins |
+| La Marne | statue | Étienne Le Hongre | Parc de Versailles | 48.80542, 2.11876 | node/1432532113 | Q41983; Versailles: Parterre d'Eau, bassin du Nord (versaillesParterreNord); GLBs on it: parterre-la-dordogne, parterre-nymphe-et-amour-tenant-une-guirlande-de-fleurs, parterre-nymphe-et-enfant-a-la-conque, parterre-river-seine, parterre-river-loiret, parterre-river-garonne, parterre-river-marne, parterre-cygne, parterre-nymphe-oiseaux, parterre-oiseau-debout, parterre-flambeau, parterre-conque |
+| La Saône | statue | Jean-Baptiste Tuby | Parc de Versailles | 48.80462, 2.11950 | node/6468279375 | Q187834; Versailles: Parterre d'Eau, bassin du Midi (versaillesParterreMidi); GLBs on it: parterre-nymphe-et-zephyr, parterre-river-rhone, parterre-river-loire, parterre-river-saone, parterre-oiseau-assis, parterre-nymphe-trident, parterre-nymphe-jeune-triton, parterre-miroir, parterre-nymphe-amour, parterre-nymphe-carquois, parterre-dauphins |
+| La Seine | statue | Étienne Le Hongre | Parc de Versailles | 48.80559, 2.11886 | node/1432532115 | Q1471; Versailles: Parterre d'Eau, bassin du Nord (versaillesParterreNord); GLBs on it: parterre-la-dordogne, parterre-nymphe-et-amour-tenant-une-guirlande-de-fleurs, parterre-nymphe-et-enfant-a-la-conque, parterre-river-seine, parterre-river-loiret, parterre-river-garonne, parterre-river-marne, parterre-cygne, parterre-nymphe-oiseaux, parterre-oiseau-debout, parterre-flambeau, parterre-conque |
+| Le Loiret | statue | Thomas Regnaudin | Parc de Versailles | 48.80556, 2.11930 | node/6468279368 | Q1245601; Versailles: Parterre d'Eau, bassin du Nord (versaillesParterreNord); GLBs on it: parterre-la-dordogne, parterre-nymphe-et-amour-tenant-une-guirlande-de-fleurs, parterre-nymphe-et-enfant-a-la-conque, parterre-river-seine, parterre-river-loiret, parterre-river-garonne, parterre-river-marne, parterre-cygne, parterre-nymphe-oiseaux, parterre-oiseau-debout, parterre-flambeau, parterre-conque |
+| Le Rhône | statue | Jean-Baptiste Tuby | Parc de Versailles | 48.80480, 2.11960 | node/6468279374 | Q602; Versailles: Parterre d'Eau, bassin du Midi (versaillesParterreMidi); GLBs on it: parterre-nymphe-et-zephyr, parterre-river-rhone, parterre-river-loire, parterre-river-saone, parterre-oiseau-assis, parterre-nymphe-trident, parterre-nymphe-jeune-triton, parterre-miroir, parterre-nymphe-amour, parterre-nymphe-carquois, parterre-dauphins |
+| Nymphe et Amour | statue | Étienne Le Hongre | Parc de Versailles | 48.80466, 2.11905 | node/6468279372 | Versailles: Parterre d'Eau, bassin du Midi (versaillesParterreMidi); GLBs on it: parterre-nymphe-et-zephyr, parterre-river-rhone, parterre-river-loire, parterre-river-saone, parterre-oiseau-assis, parterre-nymphe-trident, parterre-nymphe-jeune-triton, parterre-miroir, parterre-nymphe-amour, parterre-nymphe-carquois, parterre-dauphins |
+| Nymphe et Amour tenant un carquois | statue | Jean Raon | Parc de Versailles | 48.80504, 2.11899 | node/6468279378 | Versailles: Parterre d'Eau, bassin du Midi (versaillesParterreMidi); GLBs on it: parterre-nymphe-et-zephyr, parterre-river-rhone, parterre-river-loire, parterre-river-saone, parterre-oiseau-assis, parterre-nymphe-trident, parterre-nymphe-jeune-triton, parterre-miroir, parterre-nymphe-amour, parterre-nymphe-carquois, parterre-dauphins |
+| Nymphe et Amour tenant une guirlande de fleurs | statue | Jean Raon | Parc de Versailles | 48.80524, 2.11912 | node/6468279377 | Versailles: Parterre d'Eau, bassin du Nord (versaillesParterreNord); GLBs on it: parterre-la-dordogne, parterre-nymphe-et-amour-tenant-une-guirlande-de-fleurs, parterre-nymphe-et-enfant-a-la-conque, parterre-river-seine, parterre-river-loiret, parterre-river-garonne, parterre-river-marne, parterre-cygne, parterre-nymphe-oiseaux, parterre-oiseau-debout, parterre-flambeau, parterre-conque |
+| Nymphe et enfant à la conque | statue | Philippe Magnier | Parc de Versailles | 48.80549, 2.11956 | node/2486144620 | Versailles: Parterre d'Eau, bassin du Nord (versaillesParterreNord); GLBs on it: parterre-la-dordogne, parterre-nymphe-et-amour-tenant-une-guirlande-de-fleurs, parterre-nymphe-et-enfant-a-la-conque, parterre-river-seine, parterre-river-loiret, parterre-river-garonne, parterre-river-marne, parterre-cygne, parterre-nymphe-oiseaux, parterre-oiseau-debout, parterre-flambeau, parterre-conque |
+| Nymphe et enfant au trident | statue | Philippe Magnier | Parc de Versailles | 48.80490, 2.11843 | node/2486144621 | Versailles: Parterre d'Eau, bassin du Midi (versaillesParterreMidi); GLBs on it: parterre-nymphe-et-zephyr, parterre-river-rhone, parterre-river-loire, parterre-river-saone, parterre-oiseau-assis, parterre-nymphe-trident, parterre-nymphe-jeune-triton, parterre-miroir, parterre-nymphe-amour, parterre-nymphe-carquois, parterre-dauphins |
+| Nymphe et enfant tenant des oiseaux | statue | Pierre Legros | Parc de Versailles | 48.80518, 2.11937 | node/2486144617 | Versailles: Parterre d'Eau, bassin du Nord (versaillesParterreNord); GLBs on it: parterre-la-dordogne, parterre-nymphe-et-amour-tenant-une-guirlande-de-fleurs, parterre-nymphe-et-enfant-a-la-conque, parterre-river-seine, parterre-river-loiret, parterre-river-garonne, parterre-river-marne, parterre-cygne, parterre-nymphe-oiseaux, parterre-oiseau-debout, parterre-flambeau, parterre-conque |
+| Nymphe et jeune triton | statue | Pierre Legros | Parc de Versailles | 48.80498, 2.11924 | node/2486144616 | Versailles: Parterre d'Eau, bassin du Midi (versaillesParterreMidi); GLBs on it: parterre-nymphe-et-zephyr, parterre-river-rhone, parterre-river-loire, parterre-river-saone, parterre-oiseau-assis, parterre-nymphe-trident, parterre-nymphe-jeune-triton, parterre-miroir, parterre-nymphe-amour, parterre-nymphe-carquois, parterre-dauphins |
+| Nymphe et Zéphyr | statue | Étienne Le Hongre | Parc de Versailles | 48.80473, 2.11880 | node/6468279371 | Versailles: Parterre d'Eau, bassin du Midi (versaillesParterreMidi); GLBs on it: parterre-nymphe-et-zephyr, parterre-river-rhone, parterre-river-loire, parterre-river-saone, parterre-oiseau-assis, parterre-nymphe-trident, parterre-nymphe-jeune-triton, parterre-miroir, parterre-nymphe-amour, parterre-nymphe-carquois, parterre-dauphins |
+| Trois enfants tenant une guirlande | statue | Pierre Laviron;Pierre Legros | Parc de Versailles | 48.80511, 2.11875 | node/6468279376 | Versailles: Parterre d'Eau, bassin du Midi (versaillesParterreMidi); GLBs on it: parterre-nymphe-et-zephyr, parterre-river-rhone, parterre-river-loire, parterre-river-saone, parterre-oiseau-assis, parterre-nymphe-trident, parterre-nymphe-jeune-triton, parterre-miroir, parterre-nymphe-amour, parterre-nymphe-carquois, parterre-dauphins |
+| Un Amour tenant un flambeau et deux enfants | statue | Pierre Granier | Parc de Versailles | 48.80531, 2.11887 | node/2486144618 | Versailles: Parterre d'Eau, bassin du Nord (versaillesParterreNord); GLBs on it: parterre-la-dordogne, parterre-nymphe-et-amour-tenant-une-guirlande-de-fleurs, parterre-nymphe-et-enfant-a-la-conque, parterre-river-seine, parterre-river-loiret, parterre-river-garonne, parterre-river-marne, parterre-cygne, parterre-nymphe-oiseaux, parterre-oiseau-debout, parterre-flambeau, parterre-conque |
+| Un Amour tenant un oiseau et deux enfants | statue | Jean Degoullons | Parc de Versailles | 48.80511, 2.11961 | node/2457051282 | Versailles: Parterre d'Eau, bassin du Nord (versaillesParterreNord); GLBs on it: parterre-la-dordogne, parterre-nymphe-et-amour-tenant-une-guirlande-de-fleurs, parterre-nymphe-et-enfant-a-la-conque, parterre-river-seine, parterre-river-loiret, parterre-river-garonne, parterre-river-marne, parterre-cygne, parterre-nymphe-oiseaux, parterre-oiseau-debout, parterre-flambeau, parterre-conque |
+| Un Amour tenant un oiseau et deux enfants, dont un assis | statue | Simon Mazière | Parc de Versailles | 48.80479, 2.11856 | node/6468279373 | Versailles: Parterre d'Eau, bassin du Midi (versaillesParterreMidi); GLBs on it: parterre-nymphe-et-zephyr, parterre-river-rhone, parterre-river-loire, parterre-river-saone, parterre-oiseau-assis, parterre-nymphe-trident, parterre-nymphe-jeune-triton, parterre-miroir, parterre-nymphe-amour, parterre-nymphe-carquois, parterre-dauphins |
+| Un Amour, deux enfants et un cygne | statue | Jacques Buirette;François Lespingola | Parc de Versailles | 48.80562, 2.11907 | node/2486144622 | Versailles: Parterre d'Eau, bassin du Nord (versaillesParterreNord); GLBs on it: parterre-la-dordogne, parterre-nymphe-et-amour-tenant-une-guirlande-de-fleurs, parterre-nymphe-et-enfant-a-la-conque, parterre-river-seine, parterre-river-loiret, parterre-river-garonne, parterre-river-marne, parterre-cygne, parterre-nymphe-oiseaux, parterre-oiseau-debout, parterre-flambeau, parterre-conque |
 | Buffet d'eau | sculpture | Jules-Hardouin Mansart;Louis Garnier;Jean Hardy;Jean de Lapierre;Robert Le Lorrain;Jean-Louis Lemoyne;Simon Mazière;Corneille Van Clève | Parc de Versailles | 48.81693, 2.10188 | relation/9087524 | Buffet d'eau (Grand Trianon) (versaillesBuffetEau); GLBs on it: trianon-buffet-neptune, trianon-buffet-amphitrite |
 | Le Midi ou Vénus | sculpture | Marsy | Parc de Versailles | 48.80592, 2.11907 | node/1385956591 | Versailles: Fontaine du Soir (versaillesFontaineDuSoir); GLBs on it: parterre-lion-sanglier, parterre-lion-loup |
-| Le Point du Jour | sculpture | Marsy | Parc de Versailles | 48.80476, 2.11821 | node/1385955875 | Versailles: Fontaine du Point du Jour (versaillesPointDuJour); GLBs on it: parterre-limier-terrassant-un-cerf, parterre-tigre-terrassant-un-ours |
 | (unnamed) | sculpture |  | Parc de Versailles | 48.80590, 2.11901 | node/11150142450 | Versailles: Fontaine du Soir (versaillesFontaineDuSoir); GLBs on it: parterre-lion-sanglier, parterre-lion-loup |
 | (unnamed) | sculpture |  | Parc de Versailles | 48.80550, 2.11770 | node/11150142474 | Versailles: Bassin de Latone (bassinDeLatone); GLBs on it: latone-group, latone-frog-0-0, latone-frog-0-1, latone-frog-0-2, latone-frog-0-3, latone-frog-0-4, latone-frog-0-5, latone-frog-0-6, latone-frog-0-7, latone-frog-1-0, latone-frog-1-1, latone-frog-1-2, latone-frog-1-3, latone-frog-1-4, latone-frog-1-5, latone-frog-1-6, latone-frog-2-0, latone-frog-2-1, latone-frog-2-2, latone-frog-2-3, latone-frog-2-4, latone-frog-2-5, latone-frog-3-0, latone-frog-3-1, latone-frog-3-2, latone-frog-3-3, latone-frog-3-4, latone-peasant-1, latone-peasant-2, latone-peasant-3, latone-peasant-4, latone-peasant-5, latone-peasant-6 |
 
@@ -1184,7 +1042,7 @@ Classes:
 | Les Chevaux du soleil | sculpture | Gilles Guérin | Parc de Versailles | 48.80659, 2.11846 | node/5743357125 | Grotte |
 | Les Chevaux du soleil | sculpture | Gaspard et Balthazar Marsy | Parc de Versailles | 48.80666, 2.11869 | node/5743357126 | Grotte |
 
-## Other regions: generic procedural figure (75)
+## Other regions: generic procedural figure (74)
 
 | Work | Kind | Sculptor | Where | lat, lon | OSM | Note |
 |---|---|---|---|---|---|---|
@@ -1231,7 +1089,6 @@ Classes:
 | Ligne Volume | sculpture | Yaacov Agam | Bois de Vincennes | 48.83847, 2.44308 | node/3925536327 | Q23313249 |
 | Totem | sculpture |  | Bois de Vincennes | 48.83347, 2.46074 | node/9144673951 |  |
 | Wingfly | sculpture | Claude Viseux | Cité Internationale Universitaire | 48.81962, 2.33319 | node/7264803002 |  |
-| Albert-Ernest Carrier-Belleuse | bust |  | The N10's squares | 48.82484, 2.21654 | node/11152771614 |  |
 | Charles de Gaulle | bust |  | The old N10: Sèvres, Chaville, Viroflay | 48.82408, 2.21262 | node/8443392051 |  |
 | Charles V | bust |  | Château de Vincennes | 48.84557, 2.43780 | node/8379029120 |  |
 | Marianne | bust |  | The N10's squares | 48.81046, 2.18723 | node/10676888234 |  |
@@ -1282,18 +1139,20 @@ Classes:
 | (unnamed) | statue |  | Bois de Vincennes | 48.83475, 2.46873 | node/9592931084 | Monument à la Gloire de l'expansion coloniale française (fragments) (monumentExpansionColoniale); GLBs on it: coloniale-republique, coloniale-couchee, coloniale-femme, coloniale-coq |
 | (unnamed) | statue |  | Bois de Vincennes | 48.83474, 2.46869 | node/9592962449 | Monument à la Gloire de l'expansion coloniale française (fragments) (monumentExpansionColoniale); GLBs on it: coloniale-republique, coloniale-couchee, coloniale-femme, coloniale-coq |
 
-## Hand-built statue builders (33; 20 with no GLB)
+## Hand-built statue builders (37; 22 with no GLB)
 
 Landmark entries whose builder tools/nonbuildings.ts calls a statue, or whose name says statue / bust / equestrian / monument à…, found from the manifests rather than OSM. 'none' = the figure is procedural.
 
 | Entry | Builder | lat, lon | GLB on it |
 |---|---|---|---|
+| Buste de Lucien Guitry | busteLucienGuitry | 48.85757, 2.29871 | none |
 | Foch — Place du Trocadéro | fochTrocadero | 48.86290, 2.28740 | none |
 | Le Lion de Belfort | lionDeBelfort | 48.83433, 2.33247 | none |
 | Louis XIV — Place des Victoires | louisXIV | 48.86565, 2.34124 | none |
 | Monument à Pasteur | monumentPasteur | 48.84727, 2.31162 | none |
 | Monument aux combattants de la campagne de Tunisie | monumentCampagneTunisie | 48.86250, 2.30450 | none |
 | Monument aux fusillés de la Cascade | fusillesCascade | 48.86175, 2.24430 | none |
+| Monument aux morts de la guerre de 1870 (place de Fontenoy) | monument1870Fontenoy | 48.85084, 2.30606 | none |
 | Monument aux morts parisiens de la Première Guerre mondiale | monumentMortsParisiensWw1 | 48.86133, 2.38849 | none |
 | Monument aux morts pour la France en Afrique du Nord (Père-Lachaise) | monumentMortsAfriqueDuNord | 48.86281, 2.39761 | none |
 | Monument aux soldats morts pendant le siège de Paris 1870-1871 (Père-Lachaise) | monumentSiegeParis1870 | 48.86339, 2.39082 | none |
@@ -1302,13 +1161,14 @@ Landmark entries whose builder tools/nonbuildings.ts calls a statue, or whose na
 | Monument aux victimes non reconnues de l'incendie du Bazar de la Charité | monumentBazarCharite | 48.86098, 2.39676 | none |
 | Monument de l'Assistance publique (Père-Lachaise) | monumentAssistancePublique | 48.85984, 2.39060 | none |
 | Monument de Solidarność (esplanade des Invalides) | monumentSolidarnosc | 48.85887, 2.31446 | none |
-| Monument du Maréchal Moncey | monumentMoncey | 48.88352, 2.32743 | none |
 | Parc Georges-Brassens: the bull on the east | brassensBullEast | 48.83258, 2.30082 | none |
 | Parc Georges-Brassens: the bull on the west | brassensBullWest | 48.83266, 2.30059 | none |
 | Saint-Cloud: l'Allée des Statues | cloudStatues | 48.83747, 2.21319 | none |
 | Square d'Ajaccio: La Défense du foyer | ajaccioGroup | 48.85730, 2.31460 | none |
+| Statue de Dalida | dalidaBust | 48.88855, 2.33807 | none |
 | Statue de la Liberté — Île aux Cygnes | statueLiberte | 48.85002, 2.27970 | none |
 | Jeanne d'Arc équestre (place Saint-Augustin) | monumentJeanneArcSaintAugustin | 48.87545, 2.31945 | jeanne-augustin-equestre |
+| Monument au maréchal Leclerc (Porte d'Orléans) | monumentLeclercOrleans | 48.82121, 2.32503 | leclerc-orleans-statue-b |
 | Monument aux défenseurs de Belfort 1870-1871 (Père-Lachaise) | monumentDefenseursBelfort | 48.86182, 2.39229 | belfort-figure, belfort-buste |
 | Monument aux morts de Port-Vendres (Maillol, Carrousel) | monumentPortVendresMaillol | 48.86181, 2.33072 | port-vendres-maillol-figure |
 | Monument aux morts du Père-Lachaise | monumentMortsPereLachaise | 48.86090, 2.39189 | pere-couple, pere-gauche, pere-droite |
@@ -1320,15 +1180,55 @@ Landmark entries whose builder tools/nonbuildings.ts calls a statue, or whose na
 | Monument de la rafle du Vél' d'Hiv' (Spitzer) | monumentVelDHiv | 48.85358, 2.28718 | vel-dhiv-spitzer-groupe |
 | Monument du corps expéditionnaire russe | monumentCorpsExpeditionnaireRusse | 48.86440, 2.31080 | russe-soldat-cheval |
 | Monument du Général Henrion-Bertier (cimetière ancien de Neuilly) | monumentHenrionBertier | 48.88110, 2.26522 | henrion-bertier-mourner, henrion-bertier-bust |
+| Monument du Maréchal Moncey | monumentMoncey | 48.88352, 2.32743 | msc-moncey |
 | Square d'Ajaccio: Gouraud | ajaccioBust | 48.85780, 2.31478 | buste-general-henri-gouraud |
 
-## Models with a position that matched no OSM figure (49)
+## Models with a position that matched no OSM figure (91)
 
 Usually a work OSM tags otherwise (fountain, monument, untagged) — fine. Listed so a misplaced model or a missed doubled figure can be spotted.
 
 | Model | Name | lat, lon | nearest generic figure |
 |---|---|---|---|
+| enfants-du-monde-02 | Les Enfants du monde (Khimoune): child 2 | 48.83651, 2.37908 |  |
+| enfants-du-monde-03 | Les Enfants du monde (Khimoune): child 3 | 48.83647, 2.37912 |  |
+| enfants-du-monde-04 | Les Enfants du monde (Khimoune): child 4 | 48.83643, 2.37915 |  |
+| enfants-du-monde-05 | Les Enfants du monde (Khimoune): child 5 | 48.83640, 2.37920 |  |
+| enfants-du-monde-07 | Les Enfants du monde (Khimoune): child 7 | 48.83633, 2.37929 |  |
+| enfants-du-monde-08 | Les Enfants du monde (Khimoune): child 8 | 48.83630, 2.37932 |  |
+| enfants-du-monde-10 | Les Enfants du monde (Khimoune): child 10 | 48.83624, 2.37943 |  |
+| enfants-du-monde-13 | Les Enfants du monde (Khimoune): child 13 | 48.83589, 2.37984 |  |
+| enfants-du-monde-15 | Les Enfants du monde (Khimoune): child 15 | 48.83583, 2.37995 |  |
+| enfants-du-monde-16 | Les Enfants du monde (Khimoune): child 16 | 48.83579, 2.37998 |  |
+| enfants-du-monde-17 | Les Enfants du monde (Khimoune): child 17 | 48.83575, 2.38001 |  |
+| enfants-du-monde-19 | Les Enfants du monde (Khimoune): child 19 | 48.83570, 2.38012 |  |
+| enfants-du-monde-20 | Les Enfants du monde (Khimoune): child 20 | 48.83566, 2.38015 |  |
+| enfants-du-monde-21 | Les Enfants du monde (Khimoune): child 21 | 48.83562, 2.38018 |  |
 | trocadero-jeunesse-poisson-dos | Jardins du Trocadéro: La Jeunesse (Pierre Poisson), garden face | 48.86102, 2.29067 |  |
+| place-joffre-equestre | Place Joffre: Statue équestre du maréchal Joffre (Real del Sarte) | 48.85291, 2.30284 |  |
+| bh-forgerons-1d | Pont de Bir-Hakeim: Les Forgerons-riveteurs (Gustave Michel), pier 1 downstream | 48.85618, 2.28687 |  |
+| bh-nautes-1u | Pont de Bir-Hakeim: Les Nautes (Gustave Michel), pier 1 upstream | 48.85632, 2.28719 |  |
+| bh-nautes-2d | Pont de Bir-Hakeim: Les Nautes (Gustave Michel), pier 2 downstream | 48.85588, 2.28717 |  |
+| bh-forgerons-2u | Pont de Bir-Hakeim: Les Forgerons-riveteurs (Gustave Michel), pier 2 upstream | 48.85602, 2.28748 |  |
+| bh-forgerons-3d | Pont de Bir-Hakeim: Les Forgerons-riveteurs (Gustave Michel), pier 3 downstream | 48.85528, 2.28777 |  |
+| bh-nautes-3u | Pont de Bir-Hakeim: Les Nautes (Gustave Michel), pier 3 upstream | 48.85541, 2.28808 |  |
+| bh-nautes-4d | Pont de Bir-Hakeim: Les Nautes (Gustave Michel), pier 4 downstream | 48.85505, 2.28800 |  |
+| bh-forgerons-4u | Pont de Bir-Hakeim: Les Forgerons-riveteurs (Gustave Michel), pier 4 upstream | 48.85518, 2.28831 |  |
+| bh-electricite | Pont de Bir-Hakeim, viaduct arch: L'Électricité (Jean-Antoine Injalbert), downstream face | 48.85565, 2.28756 |  |
+| bh-commerce | Pont de Bir-Hakeim, viaduct arch: Le Commerce (Jean-Antoine Injalbert), downstream face | 48.85557, 2.28764 |  |
+| bh-coutan-right | Pont de Bir-Hakeim, viaduct arch: Jules Coutan relief, upstream face, right as you face it | 48.85569, 2.28765 |  |
+| inv-victoire-maritime | Pont des Invalides: La Victoire maritime (Georges Diebolt, 1854-56), central pier, upstream | 48.86361, 2.31052 |  |
+| inv-victoire-terrestre | Pont des Invalides: La Victoire terrestre (Victor Vilain, 1854-56), central pier, downstream | 48.86361, 2.31024 |  |
+| inv-messager | Le Messager (Ossip Zadkine, 1937; bronze cast), port du Gros-Caillou at the Pont des Invalides | 48.86283, 2.30991 |  |
+| msc-messager | Le Messager (Ossip Zadkine, 1937), Quai d'Orsay by the Pont des Invalides | 48.86283, 2.30991 |  |
+| pl-gallieni | Maréchal Gallieni (Jean Boucher, 1926), Place Vauban | 48.85370, 2.31177 |  |
+| pl-lyautey-wall | Monument Lyautey: the inscribed wall (À tous ceux, civils et militaires, qui sont morts outre-mer pour la France) | 48.85381, 2.30978 |  |
+| alex3-france-renaissance | Pont Alexandre III: La France de la Renaissance (Jules Coutan), at the foot of its pylon | 48.86295, 2.31374 |  |
+| alex3-france-louis-xiv | Pont Alexandre III: La France de Louis XIV (Laurent Marqueste), at the foot of its pylon | 48.86298, 2.31322 |  |
+| alex3-france-charlemagne | Pont Alexandre III: La France de Charlemagne (Alfred Lenoir), at the foot of its pylon | 48.86436, 2.31390 |  |
+| alex3-genie-trident | Pont Alexandre III: Génie au trident (Enfant au poisson), André Massoulle (1900), on its pedestal at the left-bank upstream end | 48.86306, 2.31373 |  |
+| alex3-genie-nw | Pont Alexandre III: Enfant au poisson (the Génie au trident composition), André Massoulle (1900), on its pedestal at the right-bank downstream end | 48.86428, 2.31339 |  |
+| alex3-nereide | Pont Alexandre III: Néréide, André Massoulle (1900), on its pedestal at the left-bank downstream end | 48.86308, 2.31325 |  |
+| alex3-lion-dalou-sw | Pont Alexandre III: Lion guidé par un enfant (Jules Dalou, 1900), left-bank downstream corner | 48.86295, 2.31300 |  |
 | alphonse-daudet | Alphonse Daudet | 48.86807, 2.31617 | (unnamed) node/12281784023, 44 m |
 | bassin-de-l-encelade | Bassin de l'Encelade | 48.80820, 2.11258 |  |
 | casimir-perier | Casimir Périer | 48.86003, 2.39363 | (unnamed) node/11218161916, 51 m |
@@ -1349,31 +1249,34 @@ Usually a work OSM tags otherwise (fountain, monument, untagged) — fine. Liste
 | juan-montalvo | Juan Montalvo | 48.88611, 2.29000 |  |
 | justo-sierra | Justo Sierra | 48.88606, 2.29026 |  |
 | l-amerique-du-sud | L'Amérique du Sud | 48.86005, 2.32493 |  |
+| l-asie | L'Asie | 48.86002, 2.32503 |  |
 | l-enfance-de-bacchus-perraud | L'enfance de Bacchus | 48.86556, 2.29616 |  |
 | l-europe | L'Europe | 48.86001, 2.32507 |  |
 | l-oceanie | L'Océanie | 48.86006, 2.32489 |  |
+| l-ombre-488640-23228 | L'Ombre | 48.86401, 2.32278 | Grand Commandement Blanc node/5342242205, 40 m |
 | la-douleur | La Douleur | 48.86142, 2.33185 |  |
 | la-force-488595-23266 | La Force | 48.85950, 2.32660 |  |
 | la-grande-ombre-l-ombre | La Grande Ombre (L'Ombre) | 48.86401, 2.32278 | Grand Commandement Blanc node/5342242205, 40 m |
 | la-mort-allouard | La Mort | 48.85097, 2.34009 | (unnamed) node/4225805594, 34 m |
 | la-navigation | La Navigation | 48.84680, 2.27490 |  |
 | la-reconciliation | La Réconciliation | 48.87460, 2.35840 |  |
-| la-renommee-de-la-guerre | La Renommée de la guerre | 48.86306, 2.31314 | 1897 PONT ALEXANDRE III 1900 node/11112345645, 48 m |
 | la-ville-de-paris-injalbert | La Ville de Paris | 48.84700, 2.27510 |  |
 | le-charmeur-de-serpent-bourgeois | Le Charmeur de serpent | 48.84534, 2.35911 |  |
 | le-chasseur-de-crocodiles | Le chasseur de crocodiles | 48.84388, 2.35966 |  |
 | le-commerce | Le Commerce | 48.84630, 2.27610 |  |
 | le-guet | Le Guet | 48.82930, 2.34090 |  |
 | lion-couche | Lion couché | 48.82940, 2.34060 |  |
+| meditation-avec-bras | Meditation Avec Bras | 48.86397, 2.32281 | Grand Commandement Blanc node/5342242205, 44 m |
 | monument-a-charles-garnier | monument à Charles Garnier | 48.87186, 2.33099 |  |
-| monument-a-debussy | Monument à Debussy | 48.86720, 2.27050 |  |
 | monument-aux-fusilles-de-la-cascade-du-bois-de-boulogne | Monument aux fusillés de la cascade du bois de Boulogne | 48.86170, 2.24470 |  |
 | otarie | Otarie | 48.82930, 2.34050 |  |
 | pomone-drapee | Pomone drapée | 48.86133, 2.33179 |  |
 | ricardo-palma | Ricardo Palma | 48.88614, 2.29020 |  |
 | ruben-dario | Rubén Darío | 48.88614, 2.29004 |  |
 | samuel-champlain | Samuel Champlain | 48.86503, 2.31057 |  |
+| statue-d-alphonse-juin-courbevoie | Statue d'Alphonse Juin, Courbevoie | 48.89531, 2.25703 |  |
 | statue-de-jean-jaures-courbevoie | Statue de Jean Jaurès, Courbevoie | 48.89531, 2.25703 |  |
+| statue-de-la-madone | statue de la Madone | 48.89318, 2.36134 |  |
 | statue-equestre-de-jeanne-d-arc-lefebvre | statue équestre de Jeanne d'Arc | 48.88630, 2.34318 |  |
 | statue-equestre-de-louis-ix | statue équestre de Louis IX | 48.88630, 2.34300 |  |
 | tigre-et-enfant | Tigre et Enfant | 48.82880, 2.34030 | (unnamed) node/12547517080, 37 m |
