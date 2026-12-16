@@ -23,10 +23,17 @@
 #include "landmarks/paris_fetes.hpp"
 #include "landmarks/paris_batch10_towers.hpp"
 #include "landmarks/paris_areva.hpp"
+#include "landmarks/paris_batch5_parks.hpp"
+#include "landmarks/sf_recipe_rows.hpp"
+#include "landmarks/sf_facade_rows.hpp"
 #include "landmarks/paris_trianon.hpp"
 #include "landmarks/paris_audit_evolution.hpp"
 #include "landmarks/paris_versailles_road.hpp"
 #include "landmarks/paris_templeTeoChew.hpp"
+#include "landmarks/paris_templeAmour.hpp"
+#include "landmarks/paris_centreEuropeenJudaisme.hpp"
+#include "landmarks/paris_centreCulturelMusulman.hpp"
+#include "landmarks/paris_synagogueLevallois.hpp"
 #include "landmarks/paris_audit_ministere_culture.hpp"
 #include "landmarks/paris_pagodeAsiatiqueRouge.hpp"
 #include "landmarks/paris_audit_landscape.hpp"
@@ -547,6 +554,22 @@ static void build(const std::string& name, MeshBuilder& m, const Json& fit) {
   else if (name == "institutWings") institutWings(m, f);
   else if (name == "grandeArche") grandeArche(m, f);
   else if (name == "areva") areva(m, f);
+  else if (name == "tinoSculptures") batch5_parks::tinoSculptures(m, f);
+  else if (name == "tinoStar") batch5_parks::tinoStar(m, f);
+  else if (name == "tinoBay") batch5_parks::tinoBay(m, f);
+  else if (name == "arsenalBoatsNorth") batch5_parks::arsenalBoatsNorth(m, f);
+  else if (name == "arsenalBoatsSouth") batch5_parks::arsenalBoatsSouth(m, f);
+  else if (name == "ajaccioStele") batch5_parks::ajaccioStele(m, f);
+  else if (name == "ajaccioGroup") batch5_parks::ajaccioGroup(m, f);
+  else if (name == "ajaccioBust") batch5_parks::ajaccioBust(m, f);
+  else if (name == "boucicautKiosk") batch5_parks::boucicautKiosk(m, f);
+  else if (name == "boucicautMonument") batch5_parks::boucicautMonument(m, f);
+  else if (name == "fontaineVierge") batch5_parks::fontaineVierge(m, f);
+  else if (name == "vivianiStones") batch5_parks::vivianiStones(m, f);
+  else if (name == "robinierCrutch") batch5_parks::robinierCrutch(m, f);
+  else if (name == "vivianiFontaine") batch5_parks::vivianiFontaine(m, f);
+  else if (name == "anneFrankPergola") batch5_parks::anneFrankPergola(m, f);
+  else if (name == "cainLapidaire") batch5_parks::cainLapidaire(m, f);
   else if (name == "versaillesPetitTrianon") versaillesPetitTrianon(m, f);
   else if (name == "hameauMaisonReine") hameauMaisonReine(m, f);
   else if (name == "hameauBillard") hameauBillard(m, f);
@@ -570,6 +593,10 @@ static void build(const std::string& name, MeshBuilder& m, const Json& fit) {
   else if (name == "cloudRond") cloudRond(m, f);
   else if (name == "cloudReservoir") cloudReservoir(m, f);
   else if (name == "templeTeoChew") templeTeoChew(m, f);
+  else if (name == "templeAmour") templeAmour(m, f);
+  else if (name == "centreEuropeenJudaisme") centreEuropeenJudaisme(m, f);
+  else if (name == "centreCulturelMusulman") centreCulturelMusulman(m, f);
+  else if (name == "synagogueLevallois") synagogueLevallois(m, f);
   else if (name == "ministereCulture") audit_ministere_culture::ministereCulture(m, f);
   else if (name == "pagodeAsiatiqueRouge") pagodeAsiatiqueRouge(m, f);
   else if (name == "bnfEsplanadeDeck") audit_landscape::bnfEsplanadeDeck(m, f);
@@ -830,6 +857,8 @@ static void build(const std::string& name, MeshBuilder& m, const Json& fit) {
     sp.crown = c;
     tower(m, f, sp);
   }
+  else if (sf_recipe_rows::has(name)) sf_recipe_rows::build(name, m, f);  // generated: port/tools/gen-recipe-rows.ts
+  else if (sf_facade_rows::has(name)) sf_facade_rows::build(name, m, f);  // generated: port/tools/gen-facade-rows.ts
   else { std::printf("unknown landmark %s\n", name.c_str()); std::exit(2); }
 }
 

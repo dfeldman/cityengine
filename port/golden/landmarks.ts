@@ -172,6 +172,10 @@ import { bnfEsplanadeDeck, squareVertGalant } from '../../src/render/landmarks/p
 import { pagodeAsiatiqueRouge } from '../../src/render/landmarks/paris/worship.ts'
 import { ministereCulture } from '../../src/render/landmarks/paris/audit/ministere-culture.ts'
 import { templeTeoChew } from '../../src/render/landmarks/paris/worship.ts'
+import { templeAmour } from '../../src/render/landmarks/paris/worship.ts'
+import { centreEuropeenJudaisme } from '../../src/render/landmarks/paris/worship.ts'
+import { centreCulturelMusulman } from '../../src/render/landmarks/paris/worship.ts'
+import { synagogueLevallois } from '../../src/render/landmarks/paris/worship.ts'
 import { cloudReservoir } from '../../src/render/landmarks/paris/versailles/road.ts'
 import { cloudRond } from '../../src/render/landmarks/paris/versailles/road.ts'
 import { breteuil } from '../../src/render/landmarks/paris/versailles/road.ts'
@@ -182,6 +186,11 @@ import { VERSAILLES_ROAD } from '../../src/render/landmarks/paris/versailles/roa
 import { grandeGalerieEvolution } from '../../src/render/landmarks/paris/audit/evolution.ts'
 import { versaillesPetitTrianon } from '../../src/render/landmarks/paris/versailles/trianon.ts'
 import { TRIANON_BUILDERS } from '../../src/render/landmarks/paris/versailles/trianon.ts'
+import { anneFrankPergola, cainLapidaire, robinierCrutch, vivianiFontaine, vivianiStones } from '../../src/render/landmarks/paris/batch5/parks.ts'
+import { SF_BUILDERS } from '../../src/render/landmarks/sf/index.ts'
+import { boucicautKiosk, boucicautMonument, fontaineVierge } from '../../src/render/landmarks/paris/batch5/parks.ts'
+import { ajaccioBust, ajaccioGroup, ajaccioStele, arsenalBoatsNorth, arsenalBoatsSouth } from '../../src/render/landmarks/paris/batch5/parks.ts'
+import { tinoBay, tinoSculptures, tinoStar } from '../../src/render/landmarks/paris/batch5/parks.ts'
 
 const arg = (k: string, d: string): string => process.argv.find((a) => a.startsWith(k + '='))?.slice(k.length + 1) ?? d
 const OUT = arg('out', 'port/golden/out/landmarks.jsonl'), RAND = +arg('rand', '40')
@@ -765,6 +774,10 @@ lm('bnfEsplanadeDeck', bnfEsplanadeDeck, { hx: 60, hz: 50, height: 20, ring: rr(
 lm('pagodeAsiatiqueRouge', pagodeAsiatiqueRouge, { hx: 5, hz: 5, height: 8.5, ring: rr(5, 5) })
 lm('ministereCulture', ministereCulture, { hx: 20, hz: 12, height: 29, ring: [{ x: -20, z: -10 }, { x: 20, z: -10 }, { x: 20, z: 0 }, { x: 8, z: 0 }, { x: 8, z: 12 }, { x: -20, z: 12 }] })
 lm('templeTeoChew', templeTeoChew, { hx: 4.5, hz: 6, height: 8, ring: rr(4.5, 6) })
+lm('templeAmour', templeAmour, { hx: 6, hz: 6, height: 12.5, ring: rr(6, 6) })
+lm('centreEuropeenJudaisme', centreEuropeenJudaisme, { hx: 10, hz: 12, height: 14.5, ring: rr(10, 12) })
+lm('centreCulturelMusulman', centreCulturelMusulman, { hx: 9, hz: 9, height: 13.4, ring: rr(9, 9) })
+lm('synagogueLevallois', synagogueLevallois, { hx: 12, hz: 10, height: 25, ring: rr(12, 10) })
 lm('cloudReservoir', cloudReservoir, { hx: 22, hz: 22, height: 12, ring: rr(22, 22) })
 lm('cloudRond', cloudRond, { hx: 22, hz: 22, height: 12, ring: rr(22, 22) })
 lm('breteuil', breteuil, { hx: 22, hz: 22, height: 12, ring: rr(22, 22) })
@@ -787,6 +800,22 @@ lm('hameauColombier', TRIANON_BUILDERS.hameauColombier, { hx: 22, hz: 22, height
 lm('hameauGarde', TRIANON_BUILDERS.hameauGarde, { hx: 22, hz: 22, height: 12, ring: rr(22, 22) })
 lm('hameauFerme', TRIANON_BUILDERS.hameauFerme, { hx: 22, hz: 22, height: 12, ring: rr(22, 22) })
 lm('hameauMarlborough', TRIANON_BUILDERS.hameauMarlborough, { hx: 22, hz: 22, height: 12, ring: rr(22, 22) })
+lm('cainLapidaire', cainLapidaire, { hx: 14, hz: 9, height: 12, grade: 1.5 })
+lm('anneFrankPergola', anneFrankPergola, { hx: 14, hz: 9, height: 12, grade: 1.5 })
+lm('vivianiFontaine', vivianiFontaine, { hx: 14, hz: 9, height: 12, grade: 1.5 })
+lm('robinierCrutch', robinierCrutch, { hx: 14, hz: 9, height: 12, grade: 1.5 })
+lm('vivianiStones', vivianiStones, { hx: 14, hz: 9, height: 12, grade: 1.5 })
+lm('fontaineVierge', fontaineVierge, { hx: 14, hz: 9, height: 12, grade: 1.5 })
+lm('boucicautMonument', boucicautMonument, { hx: 14, hz: 9, height: 12, grade: 1.5 })
+lm('boucicautKiosk', boucicautKiosk, { hx: 14, hz: 9, height: 12, grade: 1.5 })
+lm('ajaccioBust', ajaccioBust, { hx: 14, hz: 9, height: 12, grade: 1.5 })
+lm('ajaccioGroup', ajaccioGroup, { hx: 14, hz: 9, height: 12, grade: 1.5 })
+lm('ajaccioStele', ajaccioStele, { hx: 14, hz: 9, height: 12, grade: 1.5 })
+lm('arsenalBoatsSouth', arsenalBoatsSouth, { hx: 14, hz: 9, height: 12, grade: 1.5 })
+lm('arsenalBoatsNorth', arsenalBoatsNorth, { hx: 14, hz: 9, height: 12, grade: 1.5 })
+lm('tinoBay', tinoBay, { hx: 14, hz: 9, height: 12, grade: 1.5 })
+lm('tinoStar', tinoStar, { hx: 14, hz: 9, height: 12, grade: 1.5 })
+lm('tinoSculptures', tinoSculptures, { hx: 14, hz: 9, height: 12, grade: 1.5 })
 // ---- parisCivic (recipes.ts) and what it stands on: civic, hotel, facade, church, tower ----
 const rectRing = (hx: number, hz: number) => [{ x: -hx, z: -hz }, { x: hx, z: -hz }, { x: hx, z: hz }, { x: -hx, z: hz }]
 const cv = (kit: any, hx: number, hz: number, height: number, extra: any = {}): void =>
@@ -833,6 +862,14 @@ const TSPEC: any = { height: 60, base: { height: 5, face: { kind: 'punched', wal
   cornices: [{ at: 0.3, depth: 0.5 }], crown: { kind: 'sawtooth', height: 2, pitch: 3, colour: [0.4, 0.4, 0.42] }, penthouse: 2 }
 lm('towerSpec', (m, f) => towerFn(m, f, TSPEC), { hx: 14, hz: 10, height: 60, ring: rectRing(14, 10) })
 lm('towerSpec', (m, f) => towerFn(m, f, { ...TSPEC, crown: { kind: 'balustrade', height: 1, pier: true, colour: [0.7, 0.7, 0.7] }, penthouse: 0 }), { hx: 14, hz: 10, height: 60, ring: Lring.map((p) => ({ x: p.x, z: p.z })) })
+
+// ---- SF recipe rows (agent recipes): every key whose builder is fromRecipe(...), listed by port/tools/gen-recipe-rows.ts
+for (const r of (JSON.parse(readFileSync('port/golden/sf-recipe-rows.json', 'utf8')) as { rows: { key: string; height: boolean }[] }).rows) {
+  lm(r.key, SF_BUILDERS[r.key], { hx: 12, hz: 9, height: 30, ring: rr(12, 9) })
+  if (!r.height) lm(r.key, SF_BUILDERS[r.key], { hx: 8, hz: 14, height: 0 })
+}
+// ---- SF facade rows (agent recipes): keys whose builder is exactly facade(out, fit, spec), listed by port/tools/gen-facade-rows.ts
+{ const FR = JSON.parse(readFileSync('port/golden/sf-facade-rows.json', 'utf8')) as { fits: any[]; rows: { key: string }[] }; for (const r of FR.rows) for (const fit of FR.fits) lm(r.key, SF_BUILDERS[r.key], fit) }
 
 // ---- placement: entry + footprint -> Placement; MIRROR of placeSteps (landmarks.ts:1572-1672) ----
 const terrain = (x: number, z: number): number => 4 + 0.03 * x - 0.02 * z + 1.5 * Math.sin(x * 0.05) + 0.8 * Math.cos(z * 0.07)

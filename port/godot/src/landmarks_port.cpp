@@ -32,10 +32,17 @@
 #include "landmarks/paris_institut_wings.hpp"
 #include "landmarks/paris_grande_arche.hpp"
 #include "landmarks/paris_areva.hpp"
+#include "landmarks/paris_batch5_parks.hpp"
+#include "landmarks/sf_recipe_rows.hpp"
+#include "landmarks/sf_facade_rows.hpp"
 #include "landmarks/paris_trianon.hpp"
 #include "landmarks/paris_audit_evolution.hpp"
 #include "landmarks/paris_versailles_road.hpp"
 #include "landmarks/paris_templeTeoChew.hpp"
+#include "landmarks/paris_templeAmour.hpp"
+#include "landmarks/paris_centreEuropeenJudaisme.hpp"
+#include "landmarks/paris_centreCulturelMusulman.hpp"
+#include "landmarks/paris_synagogueLevallois.hpp"
 #include "landmarks/paris_audit_ministere_culture.hpp"
 #include "landmarks/paris_pagodeAsiatiqueRouge.hpp"
 #include "landmarks/paris_audit_landscape.hpp"
@@ -250,6 +257,22 @@ static const std::unordered_map<std::string, BuildFn>& table() {
     {"institutWings", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::institutWings(mb, p.built); }},
     {"grandeArche", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::grandeArche(mb, p.built); }},
     {"areva", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::areva(mb, p.built); }},
+    {"tinoSculptures", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::batch5_parks::tinoSculptures(mb, p.built); }},
+    {"tinoStar", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::batch5_parks::tinoStar(mb, p.built); }},
+    {"tinoBay", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::batch5_parks::tinoBay(mb, p.built); }},
+    {"arsenalBoatsNorth", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::batch5_parks::arsenalBoatsNorth(mb, p.built); }},
+    {"arsenalBoatsSouth", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::batch5_parks::arsenalBoatsSouth(mb, p.built); }},
+    {"ajaccioStele", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::batch5_parks::ajaccioStele(mb, p.built); }},
+    {"ajaccioGroup", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::batch5_parks::ajaccioGroup(mb, p.built); }},
+    {"ajaccioBust", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::batch5_parks::ajaccioBust(mb, p.built); }},
+    {"boucicautKiosk", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::batch5_parks::boucicautKiosk(mb, p.built); }},
+    {"boucicautMonument", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::batch5_parks::boucicautMonument(mb, p.built); }},
+    {"fontaineVierge", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::batch5_parks::fontaineVierge(mb, p.built); }},
+    {"vivianiStones", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::batch5_parks::vivianiStones(mb, p.built); }},
+    {"robinierCrutch", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::batch5_parks::robinierCrutch(mb, p.built); }},
+    {"vivianiFontaine", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::batch5_parks::vivianiFontaine(mb, p.built); }},
+    {"anneFrankPergola", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::batch5_parks::anneFrankPergola(mb, p.built); }},
+    {"cainLapidaire", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::batch5_parks::cainLapidaire(mb, p.built); }},
     {"versaillesPetitTrianon", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::versaillesPetitTrianon(mb, p.built); }},
     {"hameauMaisonReine", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::hameauMaisonReine(mb, p.built); }},
     {"hameauBillard", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::hameauBillard(mb, p.built); }},
@@ -273,6 +296,10 @@ static const std::unordered_map<std::string, BuildFn>& table() {
     {"cloudRond", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::cloudRond(mb, p.built); }},
     {"cloudReservoir", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::cloudReservoir(mb, p.built); }},
     {"templeTeoChew", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::templeTeoChew(mb, p.built); }},
+    {"templeAmour", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::templeAmour(mb, p.built); }},
+    {"centreEuropeenJudaisme", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::centreEuropeenJudaisme(mb, p.built); }},
+    {"centreCulturelMusulman", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::centreCulturelMusulman(mb, p.built); }},
+    {"synagogueLevallois", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::synagogueLevallois(mb, p.built); }},
     {"ministereCulture", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::audit_ministere_culture::ministereCulture(mb, p.built); }},
     {"pagodeAsiatiqueRouge", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::pagodeAsiatiqueRouge(mb, p.built); }},
     {"bnfEsplanadeDeck", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::audit_landscape::bnfEsplanadeDeck(mb, p.built); }},
@@ -517,14 +544,17 @@ static const std::unordered_map<std::string, BuildFn>& table() {
   };
   return T;
 }
-bool isPorted(const std::string& name) { return table().count(name) != 0; }
+bool isPorted(const std::string& name) { return table().count(name) != 0 || geo::sf_recipe_rows::has(name) || geo::sf_facade_rows::has(name); }  // + SF recipe and facade rows (generated)
 
 bool build(const Input& in, const HeightAt& h, Output& out) {
   const geo::Placement p = place(in, h);
   geo::MeshBuilder mb;
   const auto it = table().find(in.proc);
-  if (it == table().end()) return false;
-  if (it->second) it->second(mb, p, in);
+  if (it == table().end()) {
+    try { if (!geo::sf_recipe_rows::build(in.proc, mb, p.built) && !geo::sf_facade_rows::build(in.proc, mb, p.built)) return false; }
+    catch (const std::exception&) { return false; }  // SF recipe/facade rows (port/tools/gen-*-rows.ts); a thrown build draws nothing, as the TS loader catches it
+  }
+  else if (it->second) it->second(mb, p, in);
   else if (in.proc == "parisCivic") {
     const auto t0 = std::chrono::steady_clock::now();
     try {
