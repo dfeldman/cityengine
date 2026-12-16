@@ -32,6 +32,21 @@
 #include "landmarks/paris_institut_wings.hpp"
 #include "landmarks/paris_grande_arche.hpp"
 #include "landmarks/paris_areva.hpp"
+#include "landmarks/paris_batch6_arenes_wall.hpp"
+#include "landmarks/paris_batch6_cite.hpp"
+#include "landmarks/paris_memorial_lechevallier.hpp"
+#include "landmarks/paris_memorial_jaures.hpp"
+#include "landmarks/paris_batch3_malls.hpp"
+#include "landmarks/paris_memorial_gaulle_courbevoie.hpp"
+#include "landmarks/paris_memorial_martyrs.hpp"
+#include "landmarks/paris_memorial_gaulle_puteaux.hpp"
+#include "landmarks/paris_templeSaintPaulMontmartre.hpp"
+#include "landmarks/paris_batch7_institutes.hpp"
+#include "landmarks/paris_memorial_chaise.hpp"
+#include "landmarks/paris_memorial_totem.hpp"
+#include "landmarks/paris_templePlaisance.hpp"
+#include "landmarks/paris_templePetiteEtoile.hpp"
+#include "landmarks/paris_versailles_colonnade.hpp"
 #include "landmarks/paris_the_link.hpp"
 #include "landmarks/paris_trinity.hpp"
 #include "landmarks/paris_templeNeuilly.hpp"
@@ -203,6 +218,26 @@ static const std::unordered_map<std::string, BuildFn>& table() {
     {"institutWings", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::institutWings(mb, p.built); }},
     {"grandeArche", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::grandeArche(mb, p.built); }},
     {"areva", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::areva(mb, p.built); }},
+    {"arenesWestWall", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::batch6_arenes_wall::arenesWestWall(mb, p.built); }},
+    {"citeMusique", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::batch6_cite::citeMusique(mb, p.built); }},
+    {"lechevallierBust", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::lechevallierBust(mb, p.built); }},
+    {"jauresPuteaux", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::jauresPuteaux(mb, p.built); }},
+    {"beaugrenellePont", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::batch3_malls::beaugrenellePont(mb, p.built); }},
+    {"beaugrenelleMagnetic", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::batch3_malls::beaugrenelleMagnetic(mb, p.built); }},
+    {"beaugrenelleLinois", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::batch3_malls::beaugrenelleLinois(mb, p.built); }},
+    {"grandEcran", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::batch3_malls::grandEcran(mb, p.built); }},
+    {"gaulleCourbevoie", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::gaulleCourbevoie(mb, p.built); }},
+    {"martyrsResistance", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::martyrsResistance(mb, p.built); }},
+    {"gaullePuteaux", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::gaullePuteaux(mb, p.built); }},
+    {"templeSaintPaulMontmartre", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::templeSaintPaulMontmartre(mb, p.built); }},
+    {"ircamTower", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::batch7_institutes::ircamTower(mb, p.built); }},
+    {"institutOceano", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::batch7_institutes::institutOceano(mb, p.built); }},
+    {"institutArt", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::batch7_institutes::institutArt(mb, p.built); }},
+    {"chaiseRouge", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::chaiseRouge(mb, p.built); }},
+    {"totemCastelbajac", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::totemCastelbajac(mb, p.built); }},
+    {"templePlaisance", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::templePlaisance(mb, p.built); }},
+    {"templePetiteEtoile", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::templePetiteEtoile(mb, p.built); }},
+    {"versaillesColonnade", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::versaillesColonnade(mb, p.built); }},
     {"theLink", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::theLink(mb, p.built); }},
     {"trinity", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::trinity(mb, p.built); }},
     {"templeNeuilly", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::templeNeuilly(mb, p.built); }},
