@@ -1,6 +1,7 @@
 // treekit/species.hpp — tools/treekit/genkit.py (species loading, --set overrides, library jitter fold-in, build of one tree into LODs)
 // plus tools/sftrees/gen.py load_species (tt:/ttc: prefixes, compact, set). Pure JSON manipulation; no Blender.
 #pragma once
+#include "../datafs.hpp"
 #include <fstream>
 #include <map>
 #include <sstream>
@@ -18,11 +19,9 @@ struct SpeciesRoots {
 };
 
 inline std::string readFile(const std::string& path) {
-  std::ifstream f(path, std::ios::binary);
-  if (!f) throw std::runtime_error("cannot open " + path);
-  std::stringstream ss;
-  ss << f.rdbuf();
-  return ss.str();
+  std::string s;
+  if (!geo::datafs::read(path, s)) throw std::runtime_error("cannot open " + path);  // (pack or loose file)
+  return s;
 }
 
 inline void _deep_update(Json& dst, const Json& src) {  // genkit.py:168

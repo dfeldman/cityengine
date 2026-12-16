@@ -33,8 +33,19 @@ var rn := 0
 var ride_traffic := -1
 var ride_crowd := -1
 var wall0 := 0.0
+var packs := ""          # --packs=a.zip:b.zip (ASSETS.md): mounted in order, the last on top
+var packs_only := false
+var pack_index := "http://127.0.0.1:8765/index.json"  # --pack-index=URL (the R2 index once published)
+var download_ids: Array = []                          # --download=paris-basic,sf-basic: fetch these (and what they require), then quit  # --packs-only: no loose repo files, only mounted packs
+
 func _ready() -> void:
-	for a in OS.get_cmdline_user_args():
+	# iOS passes no command line: GP_ARGS (simctl launch: SIMCTL_CHILD_GP_ARGS) carries the same flags; on a phone with
+	# none at all, the hands-off ride starts
+	var args := Array(OS.get_cmdline_user_args())
+	var env_args := OS.get_environment("GP_ARGS")
+	if env_args != "": args.append_array(Array(env_args.split(" ", false)))
+	if args.is_empty() and OS.has_feature("ios"): ride_mode = true
+	for a in args:
 		if a == "--smoke": smoke = true
 		elif a.begins_with("--shot="): shot = a.substr(7)
 		elif a.begins_with("--city="): port.city = a.substr(7)
@@ -61,6 +72,19 @@ func _ready() -> void:
 		elif a.begins_with("--crowd="): ride_crowd = int(a.substr(8))
 		elif a.begins_with("--cam="): cam_arg = a.substr(6)
 		elif a.begins_with("--fov="): fov = float(a.substr(6))
+		elif a.begins_with("--packs="): packs = a.substr(8)
+		elif a == "--packs-only": packs_only = true
+		elif a.begins_with("--pack-index="): pack_index = a.substr(13)
+		elif a.begins_with("--download="): download_ids = Array(a.substr(11).split(",", false))
+	if not download_ids.is_empty():  # (ASSETS.md) fetch the packs, then quit: 0 when they are installed and verified
+		var dl: Node = load("res://packs.gd").new()
+		add_child(dl)
+		dl.finished.connect(func(ok: bool, msg: String) -> void:
+			print("PACKS ", "OK " if ok else "FAILED ", msg, " installed=", dl.installed())
+			get_tree().quit(0 if ok else 1))
+		dl.download(pack_index, download_ids)
+		return
+	_mount_packs()
 	if ride_mode:
 		_start_ride()
 		return
@@ -187,3 +211,30 @@ func _process(_dt: float) -> void:
 			get_viewport().get_texture().get_image().save_png(shot)
 			print("CITYPORT shot ", shot)
 			get_tree().quit()
+
+# Data packs (port/ASSETS.md). The game builds paths as repo_root + "/public/..."; pack entries are those paths made
+# relative to the root. On a phone the root is virtual and every pack in user://packs is mounted (shared first, then
+# each city's basic, then its advanced: a pack's `requires` come before it).
+func _mount_packs() -> void:
+	var phone := OS.has_feature("mobile")
+	if phone and not OS.get_cmdline_user_args().has("--repo") and port.repo_root.begins_with("/Users/"):
+		port.repo_root = "/packroot"
+	DataPacks.set_root(port.repo_root)
+	var list: Array = []
+	if packs != "":
+		list = Array(packs.split(":", false))
+	elif phone:
+		var dir := ProjectSettings.globalize_path("user://packs")
+		for f in DirAccess.get_files_at(dir):
+			if f.ends_with(".zip"): list.append(dir + "/" + f)
+		list.sort_custom(func(x, y): return _pack_rank(x) < _pack_rank(y))
+	for z in list:
+		var id := DataPacks.mount(z)
+		print("PACK mounted ", id if id != "" else "(failed) " + z)
+	if packs_only or phone:
+		DataPacks.set_disk_fallback(false)
+
+func _pack_rank(zip: String) -> int:
+	var m: Variant = JSON.parse_string(DataPacks.manifest_of(zip))
+	var kind: String = m.get("kind", "") if m is Dictionary else ""
+	return 0 if kind == "shared" else 1 if kind == "basic" else 2

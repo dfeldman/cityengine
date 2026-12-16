@@ -25,6 +25,7 @@
 #include <string>
 #include <thread>
 #include <vector>
+#include "datafs_godot.h"
 #include "quality.h"
 #include "tex_compress.h"
 #include "../../geo/shop_interiors.hpp"
@@ -95,7 +96,7 @@ struct ShopInteriorsPort {
         if (c.is_valid() && !c->is_empty()) { out.push_back(c); cached++; continue; }
       }
       if (sheet.is_null()) {
-        sheet = Image::load_from_file(String(path.c_str()));
+        sheet = gp::dfImage(path);  // (pack or loose file)
         if (sheet.is_null() || sheet->is_empty()) { UtilityFunctions::printerr(String("shop interiors: sheet failed to load; plain rooms")); done = true; return; }
         if (sheet->get_format() != Image::FORMAT_RGBA8) sheet->convert(Image::FORMAT_RGBA8);
       }

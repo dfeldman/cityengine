@@ -75,3 +75,15 @@ Port the landmark builders listed under ROWS from TS (src/render/landmarks/**) t
 - the check.sh ok count;
 - the scons result;
 - the smoke line.
+
+**Running beside other agents (up to 3 at once, 2026-12-16)**
+- Port only the source files assigned to you. Others own the rest.
+- Shared files (port/golden/landmarks.ts, port/tests/landmarks_test.cpp, port/godot/src/landmarks_port.cpp,
+  landmarks-claims.tsv, LANDMARKS-*.md, SCOPE.md) take only small Edits. Re-read before each one, because another agent
+  may have just changed it.
+- Put each builder in its own new .hpp. Add its #include, test dispatch line and Godot table row only after
+  `clang++ -std=c++17 -fsyntax-only -Iport/geo <your.hpp>` passes. A broken include stops every agent's build.
+- Hold the lock /tmp/gp-build.lock for every golden regeneration, landmarks_test build and run, check.sh run and scons
+  build. They share outputs: port/golden/out/landmarks.jsonl and port/build/.
+- A failure in another agent's builder is not yours to fix. Note it in your report.
+- Godot smoke for Paris uses louvre-mini or cite-mini, never full paris-centre (memory).

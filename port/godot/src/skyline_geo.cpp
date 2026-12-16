@@ -1,3 +1,4 @@
+#include "datafs.hpp"
 #include "skyline_geo.h"
 #include <fstream>
 #include <sstream>
@@ -5,10 +6,7 @@
 
 namespace sky {
 static bool slurp(const std::string& path, std::string& s) {
-  std::ifstream f(path, std::ios::binary);
-  if (!f) return false;
-  std::ostringstream ss; ss << f.rdbuf(); s = ss.str();
-  return true;
+  return geo::datafs::read(path, s);  // (pack or loose file)
 }
 bool buildFar(const std::string& root, double minH, std::vector<Item>& out) {
   const char* names[5] = {"oakland", "emeryville", "berkeley", "burlingame", "port-cranes"};

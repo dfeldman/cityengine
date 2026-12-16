@@ -3,6 +3,7 @@
 // every three deliveries). `// game.ts:N` tags. The hands-off rider's whole route is this: mode 'trainer' (modes.ts, platform => autoAccept 12 s), auto routing (`?route=auto`).
 // Not ported: cards, banners, the beacon, minimap pins, sfx, telemetry, the energy bar, `rate`, localStorage (delivered starts at 0), the pass (E: nobody presses it).
 #pragma once
+#include "../datafs.hpp"
 #include <cmath>
 #include <fstream>
 #include <map>
@@ -69,10 +70,9 @@ inline std::vector<Source> kitchensFor(const std::string& root, const std::strin
   std::vector<Source> out;
   const std::string dir = region == "san-francisco" ? "sf" : region == "paris" ? "paris" : "";
   if (dir.empty()) return out;
-  std::ifstream in(root + "/src/city/" + dir + "/restaurants.json", std::ios::binary);
-  if (!in) return out;
-  std::stringstream ss; ss << in.rdbuf();
-  const Json j = Json::parse(ss.str());
+  std::string text;
+  if (!geo::datafs::read(root + "/src/city/" + dir + "/restaurants.json", text)) return out;
+  const Json j = Json::parse(text);
   for (const Json& k : j["restaurants"].a) {
     Source s;
     s.id = k["id"].s; s.name = k["name"].s; s.kind = k["kind"].s; s.blurb = k["blurb"].s;

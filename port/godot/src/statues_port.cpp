@@ -1,4 +1,5 @@
 // statues_port.cpp — see statues_port.h. Counterparts: render/statues.ts (Statues), render/vases.ts (Vases), render/paris/roundabout-monuments.ts; geo/statues.hpp, geo/vases.hpp.
+#include "datafs_godot.h"
 #include "ground_port.h"  // first: the geo headers behind it (see layers_port.cpp)
 #include "statues_port.h"
 #include "quality.h"
@@ -293,7 +294,9 @@ void StatuePool::_load(int jobId) {
   { std::lock_guard<std::mutex> g(m.mu); if (jobId >= 0 && (size_t)jobId < m.jobs.size()) job = m.jobs[(size_t)jobId].get(); }
   if (!job) return;
   Ref<GLTFDocument> doc; doc.instantiate(); Ref<GLTFState> st; st.instantiate();
-  const Error er = doc->append_from_file(String(job->path.c_str()), st, 0);
+  bool have = false; const PackedByteArray glb = gp::dfBytes(job->path, &have);  // (pack or loose file)
+  const String base = String(job->path.substr(0, job->path.find_last_of('/') + 1).c_str());
+  const Error er = have ? doc->append_from_buffer(glb, base, st, 0) : ERR_FILE_NOT_FOUND;
   if (er == OK) {
     Node* n = doc->generate_scene(st);
     Node3D* root = Object::cast_to<Node3D>(n);
@@ -444,7 +447,7 @@ void StatuePool::tick(double dt, double x, double z) {
       std::string metal;
       if (!e.shader.empty()) metal = e.shader;
       else if (!e.asset.empty()) { const auto mi = S.models.find(e.asset); if (mi != S.models.end() && mi->second.material != "textured") metal = mi->second.material; }
-      if (!std::ifstream(path).good()) { s.failed = true; continue; }  // (an asset that is not on this disk: its pedestal stands bare)
+      if (!geo::datafs::exists(path)) { s.failed = true; continue; }  // (an asset that is not on this disk: its pedestal stands bare)
       std::lock_guard<std::mutex> g(m.mu);
       m.jobs.push_back(std::unique_ptr<Impl::Job>(new Impl::Job()));
       Impl::Job& j = *m.jobs.back(); j.key = k; j.path = path; j.metal = metal;

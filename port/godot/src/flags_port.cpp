@@ -1,4 +1,5 @@
 // flags_port.cpp — see flags_port.h. Counterpart: render/flags.ts flagsLayer.build + flagPoles (geo/flags.hpp).
+#include "datafs.hpp"
 #include "ground_port.h"  // first: the geo headers behind it (see layers_port.cpp)
 #include "flags_port.h"
 #include "quality.h"
@@ -39,7 +40,7 @@ void FlagsBuilder::init(const geo::CityData& cd, geo::City& city) {
   std::vector<geo::flags::FlagPole> poles;
   for (const std::string& n : {cd.city, cd.city + "-placed"}) {
     const std::string f = cd.root + "/public/flags/" + n + ".json";
-    if (!std::ifstream(f)) continue;
+    if (!geo::datafs::exists(f)) continue;
     try {
       const std::string text = geo::cityReadFile(f);
       const size_t k = text.find_first_not_of(" \t\r\n");

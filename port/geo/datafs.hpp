@@ -1,0 +1,248 @@
+#pragma once
+// Data packs (port/ASSETS.md): read game data from mounted zip packs, with the loose repo as the development fallback.
+//
+// A path is asked for as the game builds it today, `root + "/public/cities/x/v3/1_2.json"`, or as a repo-relative
+// path. The mounted packs are searched newest first (advanced over basic over shared), then the loose file on disk.
+// Header-only, no Godot types: the plain-clang++ tests and the tile worker threads use it. Reads use pread on a file
+// descriptor per pack, never a shared seek position, so any thread may read.
+// GP_FILELOG=1 prints each path once, with where it came from: `GP_FILE <rel> <pack id|disk|missing> <bytes>`.
+#include <zlib.h>
+#undef FAR  // (zconf.h defines FAR empty; geo uses FAR as a name: street_extras.hpp)
+#include <fcntl.h>
+#include <unistd.h>
+
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <fstream>
+#include <memory>
+#include <mutex>
+#include <set>
+#include <shared_mutex>
+#include <sstream>
+#include <string>
+#include <unordered_map>
+#include <vector>
+
+namespace geo {
+namespace datafs {
+
+struct Entry {
+  uint16_t method = 0;  // 0 stored, 8 deflated
+  uint32_t crc = 0, csize = 0, usize = 0, local = 0;
+};
+
+/** One opened zip: its central directory and an open descriptor. No zip64 (ASSETS.md): packs stay under 4 GB. */
+class Pack {
+ public:
+  std::string id, path, manifest;  // id from manifest.json when present, else the file name
+  std::unordered_map<std::string, Entry> entries;
+
+  ~Pack() { if (fd >= 0) ::close(fd); }
+
+  /** Open and index `path`. Returns false (with `err`) for a missing, truncated or zip64 file. */
+  bool open(const std::string& p, std::string& err) {
+    path = p;
+    fd = ::open(p.c_str(), O_RDONLY);
+    if (fd < 0) { err = "cannot open " + p; return false; }
+    const off_t size = ::lseek(fd, 0, SEEK_END);
+    if (size < 22) { err = "too small " + p; return false; }
+    // end of central directory: the last 22 bytes, or earlier when a comment follows (max 65535)
+    const off_t back = size < 22 + 65535 ? size : 22 + 65535;
+    std::vector<unsigned char> tail((size_t)back);
+    if (!readAt(tail.data(), tail.size(), size - back)) { err = "read failed " + p; return false; }
+    long eocd = -1;
+    for (long i = (long)tail.size() - 22; i >= 0; i--)
+      if (u32(&tail[(size_t)i]) == 0x06054b50) { eocd = i; break; }
+    if (eocd < 0) { err = "no end of central directory " + p; return false; }
+    const unsigned char* e = &tail[(size_t)eocd];
+    const uint32_t count = u16(e + 10), cdSize = u32(e + 12), cdOff = u32(e + 16);
+    if (count == 0xFFFF || cdOff == 0xFFFFFFFFu) { err = "zip64 not supported " + p; return false; }
+    std::vector<unsigned char> cd(cdSize);
+    if (!readAt(cd.data(), cd.size(), cdOff)) { err = "central directory read failed " + p; return false; }
+    size_t at = 0;
+    for (uint32_t k = 0; k < count; k++) {
+      if (at + 46 > cd.size() || u32(&cd[at]) != 0x02014b50) { err = "bad central directory " + p; return false; }
+      const unsigned char* h = &cd[at];
+      Entry en; en.method = u16(h + 10); en.crc = u32(h + 16); en.csize = u32(h + 20); en.usize = u32(h + 24);
+      en.local = u32(h + 42);
+      const size_t nl = u16(h + 28), xl = u16(h + 30), cl = u16(h + 32);
+      if (at + 46 + nl > cd.size()) { err = "bad name " + p; return false; }
+      std::string name((const char*)h + 46, nl);
+      if (en.method != 0 && en.method != 8) { err = "unsupported method in " + p + ": " + name; return false; }
+      if (!name.empty() && name.back() != '/') entries.emplace(std::move(name), en);
+      at += 46 + nl + xl + cl;
+    }
+    const size_t slash = p.find_last_of('/');
+    id = p.substr(slash == std::string::npos ? 0 : slash + 1);
+    if (id.size() > 4 && id.compare(id.size() - 4, 4, ".zip") == 0) id.resize(id.size() - 4);
+    if (read("manifest.json", manifest)) {  // "id": "..." without a JSON parse (datafs stays dependency-free)
+      const size_t q = manifest.find("\"id\"");
+      if (q != std::string::npos) {
+        const size_t a = manifest.find('"', manifest.find(':', q) + 1), b = manifest.find('"', a + 1);
+        if (a != std::string::npos && b != std::string::npos) id = manifest.substr(a + 1, b - a - 1);
+      }
+    }
+    return true;
+  }
+
+  bool has(const std::string& name) const { return entries.count(name) != 0; }
+
+  /** The bytes of `name`, inflated and CRC-checked. False when absent or corrupt. */
+  bool read(const std::string& name, std::string& out) const {
+    auto it = entries.find(name);
+    if (it == entries.end()) return false;
+    const Entry& en = it->second;
+    unsigned char lh[30];
+    if (!readAt(lh, 30, en.local) || u32(lh) != 0x04034b50) return false;
+    const off_t data = (off_t)en.local + 30 + u16(lh + 26) + u16(lh + 28);
+    std::string comp(en.csize, '\0');
+    if (en.csize && !readAt(&comp[0], en.csize, data)) return false;
+    if (en.method == 0) out = std::move(comp);
+    else {
+      out.assign(en.usize, '\0');
+      z_stream z; std::memset(&z, 0, sizeof z);
+      if (inflateInit2(&z, -MAX_WBITS) != Z_OK) return false;
+      z.next_in = (Bytef*)comp.data(); z.avail_in = en.csize;
+      z.next_out = (Bytef*)&out[0]; z.avail_out = en.usize;
+      const int r = inflate(&z, Z_FINISH);
+      inflateEnd(&z);
+      if (r != Z_STREAM_END || z.total_out != en.usize) return false;
+    }
+    return (uint32_t)crc32(0, (const Bytef*)out.data(), (uInt)out.size()) == en.crc;
+  }
+
+ private:
+  int fd = -1;
+  static uint16_t u16(const unsigned char* p) { return (uint16_t)(p[0] | p[1] << 8); }
+  static uint32_t u32(const unsigned char* p) { return (uint32_t)p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24; }
+  bool readAt(void* buf, size_t n, off_t off) const {
+    size_t done = 0;
+    while (done < n) {
+      const ssize_t r = ::pread(fd, (char*)buf + done, n - done, off + (off_t)done);
+      if (r <= 0) return false;
+      done += (size_t)r;
+    }
+    return true;
+  }
+};
+
+/** The mount table and the repo root. One per process. */
+struct State {
+  std::shared_mutex mu;
+  std::vector<std::shared_ptr<Pack>> packs;  // newest first
+  std::string root;                          // the loose-file fallback ("" = none)
+  bool diskFallback = true;
+  // Data outside the repo (the avatar and asset kits) as pack entries: absolute prefix -> pack key prefix. The defaults
+  // match the kit roots the port hard-codes (avatarkit/assets.hpp, veg_port.h, statues_port.cpp); ASSETS.md.
+  std::vector<std::pair<std::string, std::string>> aliases = {
+    {std::getenv("ASSETKIT_DIR") && *std::getenv("ASSETKIT_DIR") ? std::getenv("ASSETKIT_DIR") : "/Users/dfeldman/assetkit", "kits/assetkit"},
+    {"/Users/dfeldman/avatarkit", "kits/avatarkit"},
+  };
+  std::mutex logMu;
+  std::set<std::string> logged;
+  bool log = std::getenv("GP_FILELOG") != nullptr;
+};
+inline State& state() { static State* s = new State(); return *s; }  // (never destroyed: no teardown-order trouble)
+
+/** The repo root the game's absolute paths start with; also the loose-file fallback. */
+inline void setRoot(const std::string& r) {
+  State& s = state(); std::unique_lock<std::shared_mutex> l(s.mu);
+  s.root = r; while (!s.root.empty() && s.root.back() == '/') s.root.pop_back();
+}
+inline std::string root() { State& s = state(); std::shared_lock<std::shared_mutex> l(s.mu); return s.root; }
+/** Off: only mounted packs are read (the pack-only proof runs, and a shipped app). */
+inline void setDiskFallback(bool on) { State& s = state(); std::unique_lock<std::shared_mutex> l(s.mu); s.diskFallback = on; }
+
+/** Mount a pack above those already mounted. Returns the pack id, or "" with `err` set. */
+inline std::string mount(const std::string& zipPath, std::string& err) {
+  auto p = std::make_shared<Pack>();
+  if (!p->open(zipPath, err)) return "";
+  State& s = state(); std::unique_lock<std::shared_mutex> l(s.mu);
+  s.packs.insert(s.packs.begin(), p);
+  return p->id;
+}
+inline void unmountAll() { State& s = state(); std::unique_lock<std::shared_mutex> l(s.mu); s.packs.clear(); }
+inline std::vector<std::string> mounted() {
+  State& s = state(); std::shared_lock<std::shared_mutex> l(s.mu);
+  std::vector<std::string> v; for (auto& p : s.packs) v.push_back(p->id); return v;
+}
+
+/** "a/b/../c" -> "a/c", "a/./b" -> "a/b" (the kits build paths like assetkit/public/../tools/...). */
+inline std::string normalize(const std::string& path) {
+  if (path.find("/.") == std::string::npos) return path;
+  std::vector<std::string> parts; std::string cur;
+  for (size_t i = 0; i <= path.size(); i++) {
+    if (i == path.size() || path[i] == '/') {
+      if (cur == "..") { if (!parts.empty() && parts.back() != "") parts.pop_back(); }
+      else if (cur != "." && !(cur.empty() && !parts.empty())) parts.push_back(cur);
+      cur.clear();
+    } else cur += path[i];
+  }
+  std::string out;
+  for (size_t i = 0; i < parts.size(); i++) out += (i ? "/" : "") + parts[i];
+  return out.empty() && !path.empty() && path[0] == '/' ? "/" : out;
+}
+
+/** The repo-relative form of a path: strips `root + "/"` and any leading "./" or "/". */
+inline std::string relative(const std::string& path0, const std::string& r) {
+  std::string p = normalize(path0);
+  if (!r.empty() && p.size() > r.size() && p.compare(0, r.size(), r) == 0 && p[r.size()] == '/') p = p.substr(r.size() + 1);
+  while (p.compare(0, 2, "./") == 0) p = p.substr(2);
+  while (!p.empty() && p[0] == '/') p = p.substr(1);
+  return p;
+}
+
+inline void logOnce(State& s, const std::string& rel, const char* from, size_t n) {
+  if (!s.log) return;
+  std::lock_guard<std::mutex> l(s.logMu);
+  if (s.logged.insert(rel).second) std::fprintf(stderr, "GP_FILE %s %s %zu\n", rel.c_str(), from, n);
+}
+
+/** The pack key of `path` in `rel`; true when it is absolute and neither under the root nor under a kit alias.
+ *  For a kit path, `kitDisk` is its loose-file location. */
+inline bool outsideKey(const State& s, const std::string& path, std::string& rel, std::string& kitDisk) {
+  const std::string n = normalize(path);
+  for (const auto& a : s.aliases)
+    if (n.size() > a.first.size() && n.compare(0, a.first.size(), a.first) == 0 && n[a.first.size()] == '/') {
+      rel = a.second + n.substr(a.first.size()); kitDisk = n; return false;
+    }
+  const bool outside = !n.empty() && n[0] == '/' && (s.root.empty() || n.compare(0, s.root.size() + 1, s.root + "/") != 0);
+  rel = outside ? n : relative(n, s.root);
+  return outside;
+}
+
+/** Read `path` (absolute under the root, or repo-relative) into `out`: packs first, then the loose file. */
+inline bool read(const std::string& path, std::string& out) {
+  State& s = state();
+  std::shared_lock<std::shared_mutex> l(s.mu);
+  std::string rel, kitDisk;
+  const bool absOutside = outsideKey(s, path, rel, kitDisk);
+  if (!absOutside)
+    for (auto& p : s.packs)
+      if (p->has(rel)) { const bool ok = p->read(rel, out); logOnce(s, rel, ok ? p->id.c_str() : "corrupt", ok ? out.size() : 0); return ok; }
+  if (!s.diskFallback && !absOutside) { logOnce(s, rel, "missing", 0); return false; }
+  const std::string disk = absOutside ? path : !kitDisk.empty() ? kitDisk : (s.root.empty() ? rel : s.root + "/" + rel);
+  std::ifstream f(disk, std::ios::binary);
+  if (!f) { logOnce(s, rel, "missing", 0); return false; }
+  std::stringstream ss; ss << f.rdbuf(); out = ss.str();
+  logOnce(s, rel, absOutside ? "outside" : "disk", out.size());
+  return true;
+}
+
+/** True when `path` can be read (a pack entry or a loose file). */
+inline bool exists(const std::string& path) {
+  if (path.empty()) return false;
+  State& s = state();
+  std::shared_lock<std::shared_mutex> l(s.mu);
+  std::string rel, kitDisk;
+  const bool outside = outsideKey(s, path, rel, kitDisk);
+  if (!outside) for (auto& p : s.packs) if (p->has(rel)) return true;
+  if (!s.diskFallback && !outside) return false;
+  std::ifstream f(outside ? path : !kitDisk.empty() ? kitDisk : (s.root.empty() ? rel : s.root + "/" + rel));
+  return (bool)f;
+}
+
+}  // namespace datafs
+}  // namespace geo

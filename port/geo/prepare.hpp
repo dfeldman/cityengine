@@ -3,6 +3,7 @@
 // city/park-area.ts (parkMask, parkEdge, parkTile, gardenWalks, squareWalks). Line-by-line; `// file.ts:line` tags are against the TS.
 // ParkMap (the rider's "am I in the park" registry) is not geometry and is not ported.
 #pragma once
+#include "datafs.hpp"
 #include <cstring>
 #include <algorithm>
 #include <memory>
@@ -36,10 +37,8 @@ inline void expandManifestIncludes(const std::string& dir, const Json& list, std
     todo.push_back({i, inc->s});
   }
   for (auto& t : todo) {
-    std::ifstream f(dir + "/" + t.second, std::ios::binary);
-    if (!f) continue;
-    std::stringstream ss; ss << f.rdbuf();
-    const std::string text = ss.str();
+    std::string text;
+    if (!datafs::read(dir + "/" + t.second, text)) continue;  // (a pack entry or the loose file: ASSETS.md)
     size_t p = text.find_first_not_of(" \t\r\n\xEF\xBB\xBF");
     if (p == std::string::npos || text[p] != '[') continue;
     const Json got = Json::parse(text);
@@ -49,10 +48,8 @@ inline void expandManifestIncludes(const std::string& dir, const Json& list, std
 }
 inline std::vector<Json> landmarkManifest(const std::string& landmarksDir, const std::string& city, const std::string& region) {
   for (const std::string& name : region.empty() ? std::vector<std::string>{city} : std::vector<std::string>{city, region}) {
-    std::ifstream f(landmarksDir + "/" + name + ".json", std::ios::binary);
-    if (!f) continue;
-    std::stringstream ss; ss << f.rdbuf();
-    const std::string text = ss.str();
+    std::string text;
+    if (!datafs::read(landmarksDir + "/" + name + ".json", text)) continue;
     size_t p = text.find_first_not_of(" \t\r\n\xEF\xBB\xBF");
     if (p == std::string::npos || text[p] != '[') continue;
     std::set<std::string> seen;

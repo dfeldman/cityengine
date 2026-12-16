@@ -1,4 +1,5 @@
 // crowd_port.cpp — see crowd_port.h. Mirrors src/render/crowd-baked.ts; `// crowd-baked.ts:N` tags the TS line each block follows.
+#include "datafs_godot.h"
 #include "crowd_port.h"
 #include "quality.h"
 #include "look_port.h"
@@ -288,7 +289,7 @@ struct CrowdFleet::Impl {
     auto it = hairTex.find(path);
     if (it != hairTex.end()) return it->second;
     Ref<Texture2D> t;
-    Ref<Image> img = Image::load_from_file(String(path.c_str()));
+    Ref<Image> img = gp::dfImage(path);  // (pack or loose file)
     if (img.is_valid() && !img->is_empty()) { img->convert(Image::FORMAT_RGBA8); img->generate_mipmaps(); t = ImageTexture::create_from_image(img); }
     else UtilityFunctions::printerr(String("CrowdFleet: hair texture not read: ") + path.c_str());
     hairTex[path] = t;

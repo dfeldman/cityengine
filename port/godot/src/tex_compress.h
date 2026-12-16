@@ -18,6 +18,8 @@
 #pragma once
 #include <godot_cpp/classes/image.hpp>
 #include <godot_cpp/classes/project_settings.hpp>
+#include "datafs_godot.h"
+#include <godot_cpp/classes/os.hpp>
 #include "quality.h"
 #include <algorithm>
 #include <atomic>
@@ -61,6 +63,9 @@ inline std::string cacheDir() {
     std::string res = ProjectSettings::get_singleton()->globalize_path("res://").utf8().get_data();
     while (res.size() > 1 && res.back() == '/') res.pop_back();
     dir = res + "/../build/texcache";
+    // an exported app: res:// is read-only (and inside the bundle), so the cache goes to the app's user folder
+    if (OS::get_singleton()->has_feature("mobile"))
+      dir = std::string(ProjectSettings::get_singleton()->globalize_path("user://texcache").utf8().get_data());
   });
   return dir;
 }
@@ -130,7 +135,7 @@ inline Ref<Image> load(const std::string& path, bool flipY = false) {
     Ref<Image> c = readCache(file);
     if (c.is_valid() && !c->is_empty()) { st.hits++; st.packedBytes += (long)c->get_data_size(); st.loadMs += nowMs() - t0; return c; }
   }
-  Ref<Image> im = Image::load_from_file(String(path.c_str()));
+  Ref<Image> im = gp::dfImage(path);  // (pack or loose file)
   if (im.is_null() || im->is_empty()) return Ref<Image>();
   if (flipY) im->flip_y();
   while (skip > 0 && std::min(im->get_width(), im->get_height()) / 2 >= 256) { im->resize(im->get_width() / 2, im->get_height() / 2, Image::INTERPOLATE_LANCZOS); skip--; }
@@ -142,7 +147,7 @@ inline Ref<Image> load(const std::string& path, bool flipY = false) {
     const Error er = fmt == ETC2 ? im->compress(Image::COMPRESS_ETC2, Image::COMPRESS_SOURCE_GENERIC)
                                  : im->compress(Image::COMPRESS_ASTC, Image::COMPRESS_SOURCE_GENERIC, fmt == ASTC8 ? Image::ASTC_FORMAT_8x8 : Image::ASTC_FORMAT_4x4);
     if (er == OK && im->is_compressed()) { st.encoded++; st.encodeMs += nowMs() - e0; writeCache(file, im); }
-    else { im = Image::load_from_file(String(path.c_str())); if (flipY) im->flip_y(); im->generate_mipmaps(); }  // encoder refused: stay raw
+    else { im = gp::dfImage(path); if (flipY) im->flip_y(); im->generate_mipmaps(); }  // encoder refused: stay raw
     st.packedBytes += (long)im->get_data_size();
   } else st.packedBytes += (long)im->get_data_size();
   st.loadMs += nowMs() - t0;

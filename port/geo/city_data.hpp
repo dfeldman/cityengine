@@ -3,6 +3,7 @@
 // Shared by CityPort (port/godot) and port/tests/city_buildings_test.cpp. Not a port of one TS function: it is the nearest faithful
 // equivalent of what City.ingest() leaves on `this` once every tile of the area is in (see the TODOs).
 #pragma once
+#include "datafs.hpp"
 #include <atomic>
 #include <chrono>
 #include <exception>
@@ -38,7 +39,7 @@ namespace geo {
 // gzipped cuts paris-centre from 553 MB to ~127 MB (IOS.md); the plain files stay the default. Returns false when
 // neither exists.
 inline bool readTileText(const std::string& p, std::string& out) {
-  { std::ifstream f(p, std::ios::binary); if (f) { std::stringstream ss; ss << f.rdbuf(); out = ss.str(); return true; } }
+  if (datafs::read(p, out)) return true;  // a pack entry, or the loose file (ASSETS.md)
   gzFile g = gzopen((p + ".gz").c_str(), "rb");
   if (!g) return false;
   out.clear(); char buf[1 << 16]; int n;
@@ -49,10 +50,9 @@ inline bool readTileText(const std::string& p, std::string& out) {
 }
 
 inline std::string cityReadFile(const std::string& p) {
-  std::ifstream f(p, std::ios::binary);
-  if (!f) throw std::runtime_error("cannot open " + p);
-  std::stringstream ss; ss << f.rdbuf();
-  return ss.str();
+  std::string s;
+  if (!datafs::read(p, s)) throw std::runtime_error("cannot open " + p);  // a pack entry, or the loose file (ASSETS.md)
+  return s;
 }
 
 // city.ts:351 `key = tileKey`: `${tx},${tz}`

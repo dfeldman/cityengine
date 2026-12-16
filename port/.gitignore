@@ -8,3 +8,5 @@ godot/src/*.os
 godot/bin/*.framework/
 godot/bin/*.dylib
 godot/*.png
+godot/bin/*.xcframework/
+!godot/app_icon_1024.png

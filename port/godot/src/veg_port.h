@@ -9,6 +9,7 @@
 // Tree GLBs are read from the asset kit (NOT copied into the repo): <kit>/trees (+ <repo>/public/<flora.library>), <kit>/plants; palms are procedural (public/palms/*.png).
 // Tunables: environment variables (VEG_*), listed in Cfg.
 #pragma once
+#include "datafs_godot.h"
 #include "tex_compress.h"
 #include <algorithm>
 #include <atomic>
@@ -94,10 +95,7 @@ struct Stats {
 
 // ---- GLB reader ---------------------------------------------------------------------------------------------------------------------
 inline bool readBin(const std::string& p, std::string& out) {
-  std::ifstream f(p, std::ios::binary);
-  if (!f) return false;
-  std::ostringstream ss; ss << f.rdbuf(); out = ss.str();
-  return true;
+  return geo::datafs::read(p, out);  // (pack or loose file)
 }
 inline int compSize(int ct) { switch (ct) { case 5120: case 5121: return 1; case 5122: case 5123: return 2; default: return 4; } }
 inline double readComp(const unsigned char* p, int ct, bool norm) {

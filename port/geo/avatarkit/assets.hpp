@@ -3,6 +3,7 @@
 // AK_MHBASE are read from disk (override with setAssetRoot / setMhBase; the TS reads them over fetch or node fs the same way).
 // Loading is lazy (the TS preloads, then builds synchronously): a proxy or target is read on first use and cached.
 #pragma once
+#include "../datafs.hpp"
 #include <algorithm>
 #include <cstdint>
 #include <cstdio>
@@ -27,13 +28,8 @@ inline void setAssetRoot(const std::string& r) { assetRootRef() = r.empty() || r
 inline void setMhBase(const std::string& p) { mhBaseRef() = p; }
 
 inline std::string akReadFile(const std::string& path) {
-  FILE* f = std::fopen(path.c_str(), "rb");
-  if (!f) throw std::runtime_error("avatarkit: cannot read " + path);
   std::string s;
-  char buf[1 << 16];
-  size_t n;
-  while ((n = std::fread(buf, 1, sizeof buf, f)) > 0) s.append(buf, n);
-  std::fclose(f);
+  if (!geo::datafs::read(path, s)) throw std::runtime_error("avatarkit: cannot read " + path);  // (pack or loose file)
   return s;
 }
 

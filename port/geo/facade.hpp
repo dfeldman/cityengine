@@ -3,6 +3,7 @@
 // numbers; the JS semantics that matter (ToInt32, Math.round, Math.imul, ?? / || truthiness, stable sort) are reproduced.
 // Compile with -ffp-contract=off.
 #pragma once
+#include "datafs.hpp"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -214,10 +215,9 @@ inline std::vector<Palette> palettesFromJson(const Json& j) { std::vector<Palett
 
 /** load styles.json (the `styles` array) */
 inline void loadStyles(const std::string& path) {
-  std::ifstream f(path);
-  if (!f) throw std::runtime_error("cannot open " + path);
-  std::stringstream ss; ss << f.rdbuf();
-  Json root = Json::parse(ss.str());
+  std::string text;
+  if (!datafs::read(path, text)) throw std::runtime_error("cannot open " + path);
+  Json root = Json::parse(text);
   STYLES.clear(); BY_ID.clear();
   for (auto& j : root["styles"].a) {
     Style s;

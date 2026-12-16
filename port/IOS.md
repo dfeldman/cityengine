@@ -48,3 +48,26 @@ godot-cpp for iOS is already built (`~/godot-tools/ios-cpp.log`, 2026-12-10).
 4. **Export:** run `Godot --headless --path port/godot --export-release iOS`, then open the
    Xcode project, pick the device and run it. Measure with `GP_PROFILE=1` on the device.
    Use the `--quality=mobile` defaults (`src/quality.h`).
+
+## Simulator attempt (2026-12-16)
+
+- The xcframework `godot/bin/libcityport.ios.xcframework` holds a device slice (arm64) and a fat simulator slice
+  (arm64 + x86_64). Build it with `xcodebuild -create-xcframework` from the copies built as described above
+  (`ios_simulator=yes arch=arm64|x86_64`, combined with `lipo -create`).
+- Export works: `Godot --headless --path godot --export-release iOS ../build/ios/cityport.xcodeproj`.
+  It needed three project settings:
+  - ETC2/ASTC import on;
+  - `accessibility/general/accessibility_support=2`;
+  - a 1024 icon, `godot/app_icon_1024.png`.
+- **Blocker:** the official 4.8 templates' simulator engine (`libgodot.a`) is **x86_64 only**, and AccessKit has no
+  x86_64 simulator slice. An AccessKit stub plus `-arch x86_64` builds and installs, but under Rosetta the app hangs
+  before its first instruction: process state U, and even `simctl terminate` hangs.
+- **Next step:** build Godot 4.8's iOS template from source with `ios_simulator=yes arch=arm64`.
+  That is a long full-core compile.
+- **Root cause, found later the same day:** an unsigned device build (`-sdk iphoneos`, `CODE_SIGNING_ALLOWED=NO`) fails
+  to link on 5 iOS 26 SDK symbols: `CADynamicRange{Automatic,ConstrainedHigh,High,Standard}` and `MTLTensorDomain`.
+  The Godot 4.8 templates were built with Xcode 26, but this Mac's Xcode has the iOS 18.5 SDK.
+  **Update Xcode to 26 first.** After that, retry the device build, then the simulator: check whether the newer
+  template's simulator slice is still x86_64-only.
+- `SIMCTL_CHILD_GP_ARGS="--city=cite-mini --quality=mobile"` passes flags, because main.gd reads `GP_ARGS`.
+  With no flags on iOS, the hands-off ride starts.

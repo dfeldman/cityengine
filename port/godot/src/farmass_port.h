@@ -21,6 +21,7 @@
 #include <godot_cpp/variant/packed_int32_array.hpp>
 #include <godot_cpp/variant/packed_vector3_array.hpp>
 #include <godot_cpp/variant/utility_functions.hpp>
+#include "datafs.hpp"
 #include "look_port.h"
 
 namespace gp {
@@ -42,12 +43,10 @@ struct FarMassPort {
   /** `parent`: the RidePort (carries the z flip). false: no file / not FMS3 (the layer is optional) */
   bool load(const std::string& path, double tile_, Node3D* parent) {
     tile = tile_;
-    FILE* f = std::fopen(path.c_str(), "rb");
-    if (!f) return false;
-    std::fseek(f, 0, SEEK_END); const long n = std::ftell(f); std::fseek(f, 0, SEEK_SET);
-    std::vector<uint8_t> b((size_t)n);
-    if (std::fread(b.data(), 1, (size_t)n, f) != (size_t)n) { std::fclose(f); return false; }
-    std::fclose(f);
+    std::string raw;
+    if (!geo::datafs::read(path, raw)) return false;  // (pack or loose file)
+    const long n = (long)raw.size();
+    std::vector<uint8_t> b(raw.begin(), raw.end());
     if (n < 12 || std::memcmp(b.data(), "FMS3", 4) != 0) { UtilityFunctions::printerr("farmass.bin: not format FMS3 (re-run tools/far-massing.ts)"); return false; }
     Ref<Shader> sh; sh.instantiate();
     sh->set_code("shader_type spatial;\nrender_mode unshaded, cull_disabled, depth_draw_opaque, fog_disabled;\n#include \"res://shaders/port/far-massing.gdshaderinc\"\n");
