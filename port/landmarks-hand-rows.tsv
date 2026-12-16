@@ -1,0 +1,793 @@
+key	file	fn	why_not_generated
+ggpRoseGarden	../flower-gardens.ts	gardenBuilder	0 tower() calls
+ggpTulipGarden	../flower-gardens.ts	gardenBuilder	0 tower() calls
+batteryBoutelle	?	?	0 tower() calls
+batteryCranston	?	?	0 tower() calls
+powellStreetCanopy	?	?	0 tower() calls
+unionSquareHeadhouse	?	?	0 tower() calls
+kit_church_baroque	church.ts	church	0 tower() calls
+kit_church_basilica	church.ts	church	0 tower() calls
+kit_church_brick	church.ts	church	0 tower() calls
+kit_church_churchTower	church.ts	churchTower	0 tower() calls
+kit_church_churchTower_lantern	church.ts	churchTower	0 tower() calls
+kit_church_churchTower_parapet	church.ts	churchTower	0 tower() calls
+kit_church_gothic	church.ts	church	0 tower() calls
+kit_church_hall	church.ts	church	0 tower() calls
+kit_church_mission	church.ts	church	0 tower() calls
+kit_classicalColumn_corinthian	column.ts	classicalColumn	0 tower() calls
+kit_classicalColumn_doric	column.ts	classicalColumn	0 tower() calls
+kit_classicalColumn_ionic	column.ts	classicalColumn	0 tower() calls
+kit_classicalColumn_tuscan	column.ts	classicalColumn	0 tower() calls
+academyOfArtLiberalArts_332374374	facade.ts	bankTemple	draws more than its tower()
+b4_bank_32947510	facade.ts	facade	2 tower() calls
+b5_civic_32863779	facade.ts	facade	draws more than its tower()
+cliffHouse_168942988	facade.ts	facade	draws more than its tower()
+e13_federalReserveBank_32612362	facade.ts	facade	draws more than its tower()
+e13_parkTowerTransbay_611390934	facade.ts	facade	draws more than its tower()
+e14_mixedUseTower_1249412094	facade.ts	facade	draws more than its tower()
+e14_residentialTower_320721969	facade.ts	facade	draws more than its tower()
+e14_ribbonTower_260318176	facade.ts	facade	draws more than its tower()
+kit_church_before_ssp	facade.ts	facade	tower() gets a changed fit
+kit_church_before_stmarys	facade.ts	facade	tower() gets a changed fit
+kit_church_pagodaRoof	facade.ts	facade	tower() gets a changed fit
+kit_facade_aedicules	facade.ts	facade	tower() gets a changed fit
+kit_facade_arcaded	facade.ts	facade	tower() gets a changed fit
+kit_facade_corner	facade.ts	facade	tower() gets a changed fit
+kit_facade_framed	facade.ts	facade	tower() gets a changed fit
+kit_facade_giant_order	facade.ts	facade	tower() gets a changed fit
+kit_facade_in_antis	facade.ts	facade	tower() gets a changed fit
+kit_facade_pilastered	facade.ts	facade	tower() gets a changed fit
+kit_facade_plain	facade.ts	facade	tower() gets a changed fit
+kit_facade_quoins	facade.ts	facade	tower() gets a changed fit
+kit_facade_stoop	facade.ts	facade	tower() gets a changed fit
+kit_facade_temple	facade.ts	facade	tower() gets a changed fit
+rinconAnnex	facade.ts	facade	draws more than its tower()
+savingsUnionBank_32946683	facade.ts	bankTemple	draws more than its tower()
+strandTheatre	facade.ts	facade	draws more than its tower()
+kit_beam	kit.ts	beam	0 tower() calls
+kit_column	kit.ts	column	0 tower() calls
+kit_courtFacade	kit.ts	courtFacade	0 tower() calls
+kit_dome	kit.ts	block	0 tower() calls
+agricultureBuilding	sf/ag-building.ts	agricultureBuilding	tower() gets a changed fit
+alcatrazLighthouse	sf/alcatraz.ts	alcatrazLighthouse	0 tower() calls
+alcatrazWaterTower	sf/alcatraz.ts	alcatrazWaterTower	0 tower() calls
+aquaticBleachers	sf/aquatic-bleachers.ts	aquaticBleachers	0 tower() calls
+e12_argenta_940206084	sf/argenta.ts	e12_argenta_940206084	0 tower() calls
+bankOfCalifornia	sf/bank-of-california.ts	bankOfCalifornia	0 tower() calls
+bartPlaza16thNE	sf/bart-plazas.ts	bartPlazaLong	0 tower() calls
+bartPlaza16thSW	sf/bart-plazas.ts	bartPlazaLong	0 tower() calls
+bartPlaza24thNE	sf/bart-plazas.ts	bartPlazaLong	0 tower() calls
+bartPlaza24thSW	sf/bart-plazas.ts	bartPlazaRound	0 tower() calls
+alcatrazSmokestack	sf/batch-1006.ts	alcatrazSmokestack	0 tower() calls
+angelLight	sf/batch-1006.ts	angelLight	0 tower() calls
+bayModel	sf/batch-1006.ts	bayModel	0 tower() calls
+beachChalet1006	sf/batch-1006.ts	beachChalet1006	0 tower() calls
+beachTownhouse_287283834	sf/batch-1006.ts	(computed)	0 tower() calls
+beachTownhouse_287283842	sf/batch-1006.ts	(computed)	0 tower() calls
+beachTownhouse_287283843	sf/batch-1006.ts	(computed)	0 tower() calls
+beachTownhouse_287283844	sf/batch-1006.ts	(computed)	0 tower() calls
+beachTownhouse_287283846	sf/batch-1006.ts	(computed)	0 tower() calls
+beachTownhouse_287283848	sf/batch-1006.ts	(computed)	0 tower() calls
+beachTownhouse_287283851	sf/batch-1006.ts	(computed)	0 tower() calls
+beachTownhouse_287283852	sf/batch-1006.ts	(computed)	0 tower() calls
+beachTownhouse_287283853	sf/batch-1006.ts	(computed)	0 tower() calls
+beachTownhouse_287283856	sf/batch-1006.ts	(computed)	0 tower() calls
+beachTownhouse_287283857	sf/batch-1006.ts	(computed)	0 tower() calls
+beachTownhouse_287283858	sf/batch-1006.ts	(computed)	0 tower() calls
+beachTownhouse_287283860	sf/batch-1006.ts	(computed)	0 tower() calls
+beachTownhouse_287283861	sf/batch-1006.ts	(computed)	0 tower() calls
+beachTownhouse_287283862	sf/batch-1006.ts	(computed)	0 tower() calls
+beachTownhouse_287283863	sf/batch-1006.ts	(computed)	0 tower() calls
+beachTownhouse_287283865	sf/batch-1006.ts	(computed)	0 tower() calls
+beachTownhouse_287283866	sf/batch-1006.ts	(computed)	0 tower() calls
+beachTownhouse_287283867	sf/batch-1006.ts	(computed)	0 tower() calls
+beachTownhouse_287283868	sf/batch-1006.ts	(computed)	0 tower() calls
+beachTownhouse_287283869	sf/batch-1006.ts	(computed)	0 tower() calls
+beachTownhouse_287283871	sf/batch-1006.ts	(computed)	0 tower() calls
+beachTownhouse_287283874	sf/batch-1006.ts	(computed)	0 tower() calls
+beachTownhouse_287283875	sf/batch-1006.ts	(computed)	0 tower() calls
+beachTownhouse_287283876	sf/batch-1006.ts	(computed)	0 tower() calls
+beachTownhouse_287283877	sf/batch-1006.ts	(computed)	0 tower() calls
+brickParkRestaurant	sf/batch-1006.ts	brickParkRestaurant	0 tower() calls
+detentionBarracks	sf/batch-1006.ts	detentionBarracks	0 tower() calls
+fortMasonBlock	sf/batch-1006.ts	fortMasonBlock	tower() gets a changed fit
+fortMasonChapel	sf/batch-1006.ts	fortMasonChapel	0 tower() calls
+fortMasonGate	sf/batch-1006.ts	fortMasonGate	0 tower() calls
+generalsResidence	sf/batch-1006.ts	generalsResidence	0 tower() calls
+harneyScience	sf/batch-1006.ts	harneyScience	tower() gets a changed fit
+haskellHouse	sf/batch-1006.ts	haskellHouse	0 tower() calls
+kalmanovitzHall	sf/batch-1006.ts	kalmanovitzHall	tower() gets a changed fit
+kendrickHall	sf/batch-1006.ts	kendrickHall	tower() gets a changed fit
+oneFrontPavilion	sf/batch-1006.ts	oneFrontPavilion	tower() gets a changed fit
+pierBarrelHouse	sf/batch-1006.ts	pierRestaurant	0 tower() calls
+presidioChapel	sf/batch-1006.ts	presidioChapel	0 tower() calls
+spreckelsGreenhouse	sf/batch-1006.ts	spreckelsGreenhouse	0 tower() calls
+spreckelsMansion	sf/batch-1006.ts	spreckelsMansion	tower() gets a changed fit
+steppedCondo	sf/batch-1006.ts	steppedCondo	0 tower() calls
+tajMahalHouseboat	sf/batch-1006.ts	tajMahalHouseboat	0 tower() calls
+usfGym	sf/batch-1006.ts	usfGym	0 tower() calls
+windArrows	sf/batch-1006.ts	windArrows	0 tower() calls
+pier7Promenade	sf/batches/s1.ts	pier7Promenade	0 tower() calls
+s1_presidio_theatre_32650566	sf/batches/s1.ts	s1_presidio_theatre_32650566	0 tower() calls
+s1_sutro_baths_32776564	sf/batches/s1.ts	s1_sutro_baths_32776564	0 tower() calls
+transbayBusRampBridge	sf/bus-ramp-bridge.ts	transbayBusRampBridge	0 tower() calls
+californiaAcademyOfSciences	sf/cal-academy.ts	calAcademy	draws more than its tower()
+dragonGate	sf/chinatown-gate.ts	dragonGate	0 tower() calls
+hydeApproach	sf/chinatown-gate.ts	hydeApproach	0 tower() calls
+hydeTurnaround	sf/chinatown-gate.ts	hydeTurnaround	0 tower() calls
+churchForFellowshipOfAllPeople	sf/churches-2.ts	churchForFellowshipOfAllPeople	0 tower() calls
+stMaryTheVirginEpiscopalChurch	sf/churches-2.ts	stMaryTheVirginEpiscopalChurch	0 tower() calls
+saintJosephsArtsSociety	sf/churches-3.ts	saintJosephsArtsSociety	0 tower() calls
+saintJohnsPresbyterian	sf/churches-4.ts	saintJohnsPresbyterian	0 tower() calls
+starOfTheSea	sf/churches-4.ts	starOfTheSea	0 tower() calls
+way223211125Church	sf/churches-4.ts	way223211125Church	0 tower() calls
+way260152155Church	sf/churches-4.ts	way260152155Church	0 tower() calls
+way277035386Church	sf/churches-4.ts	way277035386Church	0 tower() calls
+way286297924Church	sf/churches-4.ts	way286297924Church	0 tower() calls
+alTawheedMosque	sf/churches-5.ts	alTawheedMosque	tower() gets a changed fit
+calvaryPresbyterianChurch	sf/churches-5.ts	calvaryPresbyterianChurch	0 tower() calls
+christEpiscopalChurch	sf/churches-5.ts	christEpiscopalChurch	0 tower() calls
+firstChurchOfChristScientist	sf/churches-5.ts	firstChurchOfChristScientist	0 tower() calls
+fullGospelSanFranciscoChurch	sf/churches-5.ts	fullGospelSanFranciscoChurch	0 tower() calls
+hamiltonMemorialChurchOfGodInChrist	sf/churches-5.ts	hamiltonMemorialChurchOfGodInChrist	0 tower() calls
+jonesMemorialUnitedMethodistChurch	sf/churches-5.ts	jonesMemorialUnitedMethodistChurch	0 tower() calls
+koreanMethodistChurch	sf/churches-5.ts	koreanMethodistChurch	0 tower() calls
+loveChapelChurchOfGodInChrist	sf/churches-5.ts	loveChapelChurchOfGodInChrist	0 tower() calls
+missionaryTemple	sf/churches-5.ts	missionaryTemple	0 tower() calls
+seventhDayAdventistJapaneseChurch	sf/churches-5.ts	seventhDayAdventistJapaneseChurch	0 tower() calls
+sinaiMemorialChapel	sf/churches-5.ts	sinaiMemorialChapel	tower() gets a changed fit
+sotoZenMissionSokoji	sf/churches-5.ts	sotoZenMissionSokoji	tower() gets a changed fit
+thirdBaptistChurch	sf/churches-5.ts	thirdBaptistChurch	0 tower() calls
+unity	sf/churches-5.ts	unity	0 tower() calls
+californiaHighwayPatrol	sf/civic-6.ts	californiaHighwayPatrol	tower() gets a changed fit
+crissyFieldCenter	sf/civic-6.ts	crissyFieldCenter	tower() gets a changed fit
+flexdrive	sf/civic-6.ts	flexdrive	tower() gets a changed fit
+multiServiceCenterSouth	sf/civic-6.ts	multiServiceCenterSouth	tower() gets a changed fit
+northernPoliceStation	sf/civic-6.ts	northernPoliceStation	tower() gets a changed fit
+pacificHeightsSchool	sf/civic-6.ts	pacificHeightsSchool	tower() gets a changed fit
+sanFranciscoFireStation1	sf/civic-6.ts	sanFranciscoFireStation1	tower() gets a changed fit
+tenderloinRecreationCenter	sf/civic-6.ts	tenderloinRecreationCenter	tower() gets a changed fit
+townSchoolForBoys	sf/civic-6.ts	townSchoolForBoys	tower() gets a changed fit
+unitedPlayaz	sf/civic-6.ts	unitedPlayaz	tower() gets a changed fit
+westernAdditionBranchLibrary	sf/civic-6.ts	westernAdditionBranchLibrary	tower() gets a changed fit
+civicCenterPlaza	sf/civic-plaza.ts	civicCenterPlaza	0 tower() calls
+billGrahamAuditorium	sf/civic/auditorium-symphony.ts	billGrahamAuditorium	0 tower() calls
+daviesSymphonyHall	sf/civic/auditorium-symphony.ts	daviesSymphonyHall	0 tower() calls
+asianArtMuseum	sf/civic/libraries.ts	asianArtMuseum	0 tower() calls
+mainLibrary	sf/civic/libraries.ts	mainLibrary	0 tower() calls
+dolbyBuilding	sf/civic/market-deco.ts	dolbyBuilding	0 tower() calls
+furnitureMart	sf/civic/market-deco.ts	furnitureMart	0 tower() calls
+missionSubstation	sf/civic/market-deco.ts	missionSubstation	0 tower() calls
+mcallisterTower	sf/civic/mcallister.ts	near	0 tower() calls
+mcallisterWing	sf/civic/mcallister.ts	partOf	0 tower() calls
+nemaTower	sf/civic/nema.ts	nemaNorth	0 tower() calls
+properHotel	sf/civic/nema.ts	properHotel	0 tower() calls
+californiaHall	sf/civic/palazzos.ts	californiaHall	0 tower() calls
+newConservatoryTheatre	sf/civic/palazzos.ts	newConservatoryTheatre	0 tower() calls
+tharpSchool	sf/civic/palazzos.ts	tharpSchool	0 tower() calls
+earlWarrenBuilding	sf/civic/state.ts	earlWarrenBuilding	0 tower() calls
+hiramJohnsonBuilding	sf/civic/state.ts	hiramJohnsonBuilding	Cannot read properties of undefined (reading 'L')
+sfCivicCenterCourthouse_108389188	sf/civic/state.ts	sfCivicCenterCourthouse_108389188	0 tower() calls
+sfpucHq	sf/civic/state.ts	sfpucHq	0 tower() calls
+stateOfCaliforniaBuilding	sf/civic/state.ts	stateOfCaliforniaBuilding	0 tower() calls
+civicBuilding35176281	sf/civic/van-ness.ts	grove101	0 tower() calls
+foxPlaza	sf/civic/van-ness.ts	foxPlaza	0 tower() calls
+nourseTheater	sf/civic/van-ness.ts	nourse	0 tower() calls
+orpheumTheatre	sf/civic/van-ness.ts	orpheum	0 tower() calls
+sfusdAdministration	sf/civic/van-ness.ts	sfusd	0 tower() calls
+b4_ballet_256720199	sf/civic/venues.ts	sfBallet	0 tower() calls
+bowesCenter	sf/civic/venues.ts	bowesCenter	0 tower() calls
+phillipBurtonFederal	sf/civic/venues.ts	phillipBurtonFederal	0 tower() calls
+sfConservatory	sf/civic/venues.ts	sfConservatory	0 tower() calls
+sfjazzCenter	sf/civic/venues.ts	sfjazzCenter	0 tower() calls
+countyJailTwo	sf/county-jail.ts	countyJailTwo	0 tower() calls
+dahliaDell	sf/dahlia-dell.ts	dahliaDell	0 tower() calls
+pomodoroSphere	sf/de-young-garden.ts	pomodoroSphere	0 tower() calls
+threeGems	sf/de-young-garden.ts	threeGems	0 tower() calls
+glassAtrium_1340831358	sf/districts/atria.ts	glassAtrium	0 tower() calls
+kit_church_ssp	sf/districts/churches-1.ts	saintsPeterAndPaul	0 tower() calls
+kit_church_stmarys	sf/districts/churches-1.ts	oldSaintMarysCathedral	0 tower() calls
+oldSaintMarysCathedral	sf/districts/churches-1.ts	oldSaintMarysCathedral	0 tower() calls
+saintPatrickChurch	sf/districts/churches-1.ts	saintPatrickChurch	0 tower() calls
+saintsPeterAndPaul	sf/districts/churches-1.ts	saintsPeterAndPaul	0 tower() calls
+bushPlazaPavilion	sf/districts/market-east.ts	bushPlazaPavilion	0 tower() calls
+crownZellerbach	sf/districts/market-east.ts	crownZellerbach	0 tower() calls
+heinemanBuilding	sf/districts/market-east.ts	heinemanBuilding	0 tower() calls
+hyattRegency	sf/districts/market-east.ts	hyattRegency	0 tower() calls
+oneMaritimePlaza	sf/districts/market-east.ts	oneMaritimePlaza	draws more than its tower()
+oneSansomeHall	sf/districts/market-east.ts	oneSansomeHall	0 tower() calls
+plazaKiosk	sf/districts/market-east.ts	plazaKiosk	0 tower() calls
+southernPacificBuilding	sf/districts/market-east.ts	southernPacificBuilding	draws more than its tower()
+chaseCenter	sf/districts/venues.ts	chaseCenter	0 tower() calls
+oraclePark	sf/districts/venues.ts	oraclePark	0 tower() calls
+dogpatchCopperBoxes	sf/dogpatch-corner.ts	dogpatch	tower() gets a changed fit
+dogpatchCopperColumns	sf/dogpatch-corner.ts	dogpatch	tower() gets a changed fit
+dogpatchGrey	sf/dogpatch-corner.ts	dogpatch	tower() gets a changed fit
+parkingGarage	sf/dogpatch-corner.ts	parkingGarage	tower() gets a changed fit
+ec4Podium	sf/ec4-podium.ts	ec4Podium	0 tower() calls
+bocceLanes	sf/embarcadero-plaza.ts	bocceLanes	0 tower() calls
+berkeleyDowntown	sf/far-clusters.ts	berkeleyDowntown	0 tower() calls
+burlingameShore	sf/far-clusters.ts	burlingameShore	0 tower() calls
+emeryvilleTowers	sf/far-clusters.ts	emeryvilleTowers	0 tower() calls
+oaklandDowntown	sf/far-clusters.ts	oaklandDowntown	0 tower() calls
+portOfOaklandCranes	sf/far-clusters.ts	portOfOaklandCranes	0 tower() calls
+federalBuilding	sf/federal-building.ts	federalBuilding	0 tower() calls
+fireboatStation	sf/fireboat-station.ts	fireboatStation	0 tower() calls
+oneHundredFirstPlaza	sf/first-plaza.ts	oneHundredFirstPlaza	tower() gets a changed fit
+oneHundredFirstPodium	sf/first-plaza.ts	oneHundredFirstPodium	tower() gets a changed fit
+fiveFiveFiveCalifornia	sf/five-five-five-california.ts	fiveFiveFiveCalifornia	0 tower() calls
+concreteFootbridge	sf/footbridges.ts	concreteFootbridge	0 tower() calls
+fortPoint	sf/fort-point.ts	fortPoint	0 tower() calls
+foundrySquareI	sf/foundry.ts	foundry	tower() gets a changed fit
+foundrySquareII	sf/foundry.ts	foundry	tower() gets a changed fit
+foundrySquareIII	sf/foundry.ts	foundry	tower() gets a changed fit
+foundrySquareIV	sf/foundry.ts	foundry	tower() gets a changed fit
+fremont181	sf/fremont181.ts	fremont181	tower() gets a changed fit
+garfieldMonument	sf/garfield.ts	garfieldMonument	0 tower() calls
+ggCommonsGateway	sf/gg-commons.ts	ggCommonsGateway	0 tower() calls
+ggCommonsHouse	sf/gg-commons.ts	ggCommonsHouse	draws more than its tower()
+ggCommonsPodiumDrumm	sf/gg-commons.ts	ggCommonsPodiumDrumm	tower() gets a changed fit
+ggCommonsPodiumFront	sf/gg-commons.ts	ggCommonsPodiumFront	tower() gets a changed fit
+anglersLodge	sf/ggp-buildings.ts	anglersLodge	0 tower() calls
+countyFairBuilding	sf/ggp-buildings.ts	countyFairBuilding	0 tower() calls
+kahveKiosk	sf/ggp-buildings.ts	kahveKiosk	0 tower() calls
+pioneerLogCabin	sf/ggp-buildings.ts	pioneerLogCabin	0 tower() calls
+goldenGateBridge	sf/golden-gate.ts	goldenGateBridge	0 tower() calls
+hallidiePlaza	sf/hallidie-plaza.ts	hallidiePlaza	0 tower() calls
+hydeStreetPier	sf/hyde-pier.ts	hydeStreetPier	0 tower() calls
+ica_345_montgomery	sf/ica-montgomery.ts	ica_345_montgomery	0 tower() calls
+kezarField	sf/kezar.ts	kezarField	0 tower() calls
+kezarNorthStand	sf/kezar.ts	kezarStands	0 tower() calls
+kezarSouthStand	sf/kezar.ts	kezarStands	0 tower() calls
+centralAdventist	sf/kit-churches.ts	centralAdventist	0 tower() calls
+fifthChurchOfChristScientist	sf/kit-churches.ts	fifthChurchOfChristScientist	0 tower() calls
+guadalupeChurch	sf/kit-churches.ts	guadalupeChurch	0 tower() calls
+nineteenthAvenueBaptist	sf/kit-churches.ts	nineteenthAvenueBaptist	0 tower() calls
+oldSacredHeart	sf/kit-churches.ts	oldSacredHeart	0 tower() calls
+parkPresidioMethodist	sf/kit-churches.ts	parkPresidioMethodist	0 tower() calls
+saintAgnes	sf/kit-churches.ts	saintAgnes	0 tower() calls
+saintBrigid	sf/kit-churches.ts	saintBrigid	0 tower() calls
+saintDominics	sf/kit-churches.ts	saintDominics	0 tower() calls
+saintFrancisLutheran	sf/kit-churches.ts	saintFrancisLutheran	0 tower() calls
+saintJames	sf/kit-churches.ts	saintJames	0 tower() calls
+saintMarksLutheran	sf/kit-churches.ts	saintMarksLutheran	0 tower() calls
+saintMonicas	sf/kit-churches.ts	saintMonicas	0 tower() calls
+shaarZahav	sf/kit-churches.ts	shaarZahav	0 tower() calls
+shrineOfSaintFrancis	sf/kit-churches.ts	shrineOfSaintFrancis	0 tower() calls
+southVanNessBrickChurch	sf/kit-churches.ts	southVanNessBrickChurch	0 tower() calls
+stJohnsPresbyterian	sf/kit-churches.ts	stJohnsPresbyterian	0 tower() calls
+swedenborgianChurch	sf/kit-churches.ts	swedenborgianChurch	0 tower() calls
+legionFountain	sf/legion.ts	legionFountain	0 tower() calls
+legionPyramid	sf/legion.ts	legionPyramid	0 tower() calls
+lombardGardens	sf/lombard.ts	lombardGardens	0 tower() calls
+lyonStreetSteps	sf/lyon-steps.ts	lyonStreetSteps	0 tower() calls
+theMargot	sf/margot.ts	theMargot	0 tower() calls
+marinaLibrary	sf/marina-library.ts	marinaLibrary	0 tower() calls
+marina	sf/marina.ts	marina	0 tower() calls
+mooringField	sf/marina.ts	mooringField	0 tower() calls
+plazaDeck	sf/marina.ts	plazaDeck	0 tower() calls
+firstNationalBankNorCal	sf/market-fidi.ts	firstNationalBankNorCal	draws more than its tower()
+jackson368BrownBrick	sf/market-fidi.ts	jackson368BrownBrick	draws more than its tower()
+market1000	sf/market-fidi.ts	market1000	draws more than its tower()
+market1017	sf/market-fidi.ts	market1017	draws more than its tower()
+market1201	sf/market-fidi.ts	market1201	draws more than its tower()
+unionTrustBank	sf/market-fidi.ts	unionTrustBank	draws more than its tower()
+marriottMarquis_missionAt4th	sf/marquis.ts	marriottMarquis_missionAt4th	0 tower() calls
+metreon_135_fourth	sf/metreon.ts	metreon_135_fourth	0 tower() calls
+millwrightCottage	sf/millwright.ts	millwrightCottage	0 tower() calls
+admissionDayColumn	sf/minor/admission-day.ts	admissionDayColumn	0 tower() calls
+bolivarPedestal	sf/minor/bolivar.ts	bolivarPedestal	0 tower() calls
+volunteersPedestal	sf/minor/california-volunteers.ts	volunteersPedestal	0 tower() calls
+diSuveroSeaChange	sf/minor/di-suvero-sea-change.ts	diSuveroSeaChange	0 tower() calls
+eliassonSeeingSpheres	sf/minor/eliasson-seeing-spheres.ts	eliassonSeeingSpheres	0 tower() calls
+burnsPedestal	sf/minor/ggp-pedestals.ts	burnsPedestal	0 tower() calls
+emmetPedestal	sf/minor/ggp-pedestals.ts	emmetPedestal	0 tower() calls
+mckinnonPedestal	sf/minor/ggp-pedestals.ts	mckinnonPedestal	0 tower() calls
+goetheSchillerPedestal	sf/minor/goethe-schiller.ts	goetheSchillerPedestal	0 tower() calls
+halleckPedestal	sf/minor/halleck.ts	halleckPedestal	0 tower() calls
+holocaustMemorial	sf/minor/holocaust-memorial.ts	holocaustMemorial	0 tower() calls
+elCidPedestal	sf/minor/legion-equestrians.ts	elCidPedestal	0 tower() calls
+jeanneDarcPedestal	sf/minor/legion-equestrians.ts	jeanneDarcPedestal	0 tower() calls
+pioneerMonumentPedestal	sf/minor/pioneer-monument.ts	pioneerMonumentPedestal	0 tower() calls
+prayerbookCross	sf/minor/prayerbook-cross.ts	prayerbookCross	0 tower() calls
+rickeyDoubleL	sf/minor/rickey.ts	rickeyDoubleL	0 tower() calls
+rickeyTwoOpenRectangles	sf/minor/rickey.ts	rickeyTwoOpenRectangles	0 tower() calls
+serraBallast	sf/minor/serra-ballast.ts	serraBallast	0 tower() calls
+columbusPedestal	sf/minor/sf-figure-pedestals.ts	columbusPedestal	0 tower() calls
+doughboyRock	sf/minor/sf-figure-pedestals.ts	doughboyRock	0 tower() calls
+mariniPedestal	sf/minor/sf-figure-pedestals.ts	mariniPedestal	0 tower() calls
+mcallisterPedestal	sf/minor/sf-figure-pedestals.ts	mcallisterPedestal	0 tower() calls
+hearstFountain	sf/minor/sf-gap-pieces.ts	hearstFountain	0 tower() calls
+pinkTriangleMemorial	sf/minor/sf-gap-pieces.ts	pinkTriangleMemorial	0 tower() calls
+amundsenStele	sf/minor/sf-memorials.ts	amundsenStele	0 tower() calls
+circleOfFriends	sf/minor/sf-memorials.ts	circleOfFriends	0 tower() calls
+koreanWarMemorial	sf/minor/sf-memorials.ts	koreanWarMemorial	0 tower() calls
+mexicoLibertyBell	sf/minor/sf-memorials.ts	mexicoLibertyBell	0 tower() calls
+ussSanFranciscoMemorial	sf/minor/sf-memorials.ts	ussSanFranciscoMemorial	0 tower() calls
+veteransMemorial	sf/minor/sf-memorials.ts	veteransMemorial	0 tower() calls
+vigilanteBell	sf/minor/sf-memorials.ts	vigilanteBell	0 tower() calls
+westCoastMemorial	sf/minor/sf-memorials.ts	westCoastMemorial	0 tower() calls
+diSuveroPaxJerusalemme	sf/minor/sf-modern-pieces.ts	diSuveroPaxJerusalemme	0 tower() calls
+goldsworthyDrawnStone	sf/minor/sf-modern-pieces.ts	goldsworthyDrawnStone	0 tower() calls
+goldsworthyWoodLine	sf/minor/sf-modern-pieces.ts	goldsworthyWoodLine	0 tower() calls
+hepworthPiercedMonolith	sf/minor/sf-modern-pieces.ts	hepworthPiercedMonolith	0 tower() calls
+pepperIronColumns	sf/minor/sf-modern-pieces.ts	pepperIronColumns	0 tower() calls
+stahlyFourSeasons	sf/minor/sf-modern-pieces.ts	stahlyFourSeasons	0 tower() calls
+zhanWangArtificialRock	sf/minor/sf-modern-pieces.ts	zhanWangArtificialRock	0 tower() calls
+sugimotoPointOfInfinity	sf/minor/sugimoto-point-of-infinity.ts	sugimotoPointOfInfinity	0 tower() calls
+loveBlocks	sf/misfit-toys.ts	loveBlocks	0 tower() calls
+wheresTheBall	sf/misfit-toys.ts	wheresTheBall	0 tower() calls
+fiveFiveFiveMission	sf/mission-towers.ts	fiveFiveFiveMission	tower() gets a changed fit
+fiveThreeFiveMission	sf/mission-towers.ts	fiveThreeFiveMission	0 tower() calls
+emptyPedestal	sf/monuments.ts	emptyPedestal	0 tower() calls
+figureOnPedestal	sf/monuments.ts	figureOnPedestal	0 tower() calls
+goetheSchiller	sf/monuments.ts	goetheSchiller	0 tower() calls
+mckinleyMonument	sf/monuments.ts	mckinleyMonument	0 tower() calls
+pioneerMonument	sf/monuments.ts	pioneerMonument	0 tower() calls
+municipalPier	sf/muni-pier.ts	municipalPier	0 tower() calls
+balmyAlley	sf/mural-alleys.ts	balmyAlley	0 tower() calls
+clarionAlley	sf/mural-alleys.ts	clarionAlley	0 tower() calls
+paintedLady710	sf/painted-ladies.ts	lady	0 tower() calls
+paintedLady712	sf/painted-ladies.ts	lady	0 tower() calls
+paintedLady714	sf/painted-ladies.ts	lady	0 tower() calls
+paintedLady716	sf/painted-ladies.ts	lady	0 tower() calls
+paintedLady718	sf/painted-ladies.ts	lady	0 tower() calls
+paintedLady720	sf/painted-ladies.ts	lady	0 tower() calls
+paintedLady722	sf/painted-ladies.ts	lady	0 tower() calls
+bernalLabyrinth	sf/park-sights.ts	bernalLabyrinth	0 tower() calls
+bisonPaddock	sf/park-sights.ts	bisonPaddock	0 tower() calls
+graceLabyrinth	sf/park-sights.ts	graceLabyrinth	0 tower() calls
+hiddenGardenSteps	sf/park-sights.ts	hiddenGardenSteps	0 tower() calls
+landsEndLabyrinth	sf/park-sights.ts	landsEndLabyrinth	0 tower() calls
+portalsOfThePast	sf/park-sights.ts	portalsOfThePast	0 tower() calls
+sutroParapet	sf/park-sights.ts	sutroParapet	0 tower() calls
+tiledSteps	sf/park-sights.ts	tiledSteps	0 tower() calls
+waveOrgan	sf/park-sights.ts	waveOrgan	0 tower() calls
+parkTowerTransbay	sf/park-tower.ts	parkTowerTransbay	0 tower() calls
+peacePagoda	sf/peace-pagoda.ts	peacePagoda	0 tower() calls
+pier27Plaza	sf/pier27.ts	pier27Plaza	0 tower() calls
+fishAlleyShed	sf/pier39.ts	fishAlleyShed	tower() gets a changed fit
+mirrorMazeSign	sf/pier39.ts	mirrorMazeSign	0 tower() calls
+pier39Shop	sf/pier39.ts	pier39Shop	tower() gets a changed fit
+pier39StreetBridge	sf/pier39.ts	pier39StreetBridge	0 tower() calls
+fortMasonPier1	sf/piers.ts	preset	0 tower() calls
+fortMasonPier2	sf/piers.ts	preset	0 tower() calls
+fortMasonPier3	sf/piers.ts	preset	0 tower() calls
+pier1	sf/piers.ts	preset	0 tower() calls
+pier15	sf/piers.ts	pier	0 tower() calls
+pier17	sf/piers.ts	preset	0 tower() calls
+pier19	sf/piers.ts	preset	0 tower() calls
+pier23	sf/piers.ts	preset	0 tower() calls
+pier24	sf/piers.ts	preset	0 tower() calls
+pier26	sf/piers.ts	preset	0 tower() calls
+pier28	sf/piers.ts	preset	0 tower() calls
+pier29	sf/piers.ts	preset	0 tower() calls
+pier3	sf/piers.ts	preset	0 tower() calls
+pier31	sf/piers.ts	preset	0 tower() calls
+pier33	sf/piers.ts	preset	0 tower() calls
+pier35	sf/piers.ts	preset	0 tower() calls
+pier38	sf/piers.ts	preset	0 tower() calls
+pier40	sf/piers.ts	preset	0 tower() calls
+pier45	sf/piers.ts	preset	0 tower() calls
+pier48	sf/piers.ts	preset	0 tower() calls
+pier5	sf/piers.ts	preset	0 tower() calls
+pier9	sf/piers.ts	preset	0 tower() calls
+pitStopToilet	sf/pitstop.ts	pitStopToilet	0 tower() calls
+pointBonitaBridge	sf/point-bonita.ts	pointBonitaBridge	0 tower() calls
+pointBonitaLighthouse	sf/point-bonita.ts	pointBonitaLighthouse	0 tower() calls
+rampPortal	sf/portals.ts	rampPortal	0 tower() calls
+tunnelPortal	sf/portals.ts	tunnelPortal	0 tower() calls
+empressOfChina	sf/portsmouth.ts	empressOfChina	0 tower() calls
+portsmouthSquareDeck	sf/portsmouth.ts	portsmouthSquareDeck	0 tower() calls
+cableCarBarn	sf/prominent.ts	cableCarBarn	tower() gets a changed fit
+cruiseTerminal27	sf/prominent.ts	cruiseTerminal27	tower() gets a changed fit
+folsom230	sf/prominent.ts	folsom230	tower() gets a changed fit
+gearyTower	sf/prominent.ts	gearyTower	tower() gets a changed fit
+holidayInnPodium	sf/prominent.ts	holidayInnPodium	tower() gets a changed fit
+holidayInnTower	sf/prominent.ts	holidayInnTower	tower() gets a changed fit
+isleHouse	sf/prominent.ts	isleHouse	tower() gets a changed fit
+jfkTowers	sf/prominent.ts	jfkTowers	tower() gets a changed fit
+montgomeryGlassCube	sf/prominent.ts	montgomeryGlassCube	tower() gets a changed fit
+oneMissionBay	sf/prominent.ts	oneMissionBay	tower() gets a changed fit
+pofaHall	sf/prominent.ts	pofaHall	tower() gets a changed fit
+somaGrand	sf/prominent.ts	somaGrand	tower() gets a changed fit
+stRegisTower	sf/prominent.ts	stRegisTower	tower() gets a changed fit
+symphonyTowers	sf/prominent.ts	symphonyTowers	tower() gets a changed fit
+warmingHut	sf/prominent.ts	warmingHut	tower() gets a changed fit
+e9_AlvinzaHayward_400Montgomery	sf/recipes.ts	fromRecipe	draws more than its tower()
+fourThirtyCalifornia	sf/recipes.ts	fromRecipe	tower() gets a changed fit
+goldenGateValleyLibrary	sf/recipes.ts	fromRecipe	draws more than its tower()
+hobartBuilding	sf/recipes.ts	fromRecipe	2 tower() calls
+saintMarysChineseMission	sf/recipes.ts	fromRecipe	draws more than its tower()
+hiltonUnionSquare	sf/ring-tower.ts	preset	0 tower() calls
+millenniumTower	sf/ring-tower.ts	preset	0 tower() calls
+mosconeWest	sf/ring-tower.ts	preset	0 tower() calls
+parc55	sf/ring-tower.ts	preset	0 tower() calls
+seaStacks	sf/rocks.ts	seaStacks	0 tower() calls
+sausalitoHouseboatDocks	sf/sausalito-docks.ts	sausalitoHouseboatDocks	0 tower() calls
+waltDisneyFamilyMuseum	sf/scratch-2.ts	waltDisneyFamilyMuseum	draws more than its tower()
+clementinaCurvedTurret	sf/scratch-3.ts	clementinaCurvedTurret	0 tower() calls
+clementinaScallopedTower	sf/scratch-3.ts	clementinaScallopedTower	0 tower() calls
+uberHqCorner	sf/scratch-3.ts	uberHqCorner	0 tower() calls
+uberHqWing	sf/scratch-3.ts	uberHqWing	0 tower() calls
+seaLionFloats	sf/sea-lions.ts	seaLionFloats	0 tower() calls
+sewardSlides	sf/seward-slides.ts	sewardSlides	0 tower() calls
+fieldStation	sf/sheds.ts	fieldStation	0 tower() calls
+hangar640	sf/sheds.ts	hangar640	0 tower() calls
+konkoChurch	sf/sheds.ts	konkoChurch	0 tower() calls
+shellBuildingTower	sf/shell-building.ts	shellBuildingTower	draws more than its tower()
+shellBuildingWing	sf/shell-building.ts	shellBuildingWing	spec depends on the fit at .height
+alma	sf/ships.ts	alma	0 tower() calls
+balclutha	sf/ships.ts	balclutha	0 tower() calls
+caThayer	sf/ships.ts	caThayer	0 tower() calls
+eureka	sf/ships.ts	eureka	0 tower() calls
+hercules	sf/ships.ts	hercules	0 tower() calls
+jeremiahOBrien	sf/ships.ts	jeremiahOBrien	0 tower() calls
+santaRosa	sf/ships.ts	santaRosa	0 tower() calls
+sfBelle	sf/ships.ts	sfBelle	0 tower() calls
+bankOfItaly	sf/showpieces/bank-of-italy.ts	bankOfItaly	0 tower() calls
+usCustomHouse_32859013	sf/showpieces/custom-house.ts	customHouse	0 tower() calls
+embarcaderoCenter	sf/showpieces/embarcadero-center.ts	embarcaderoCenter	0 tower() calls
+graceCathedral	sf/showpieces/grace-cathedral.ts	graceCathedral	0 tower() calls
+haasLilienthalHouse	sf/showpieces/haas-lilienthal.ts	haas	0 tower() calls
+hunterDulinBuilding	sf/showpieces/hunter-dulin.ts	hunterDulinBuilding	0 tower() calls
+missionDolores	sf/showpieces/mission-dolores.ts	missionDolores	0 tower() calls
+oneOhOneCalifornia	sf/showpieces/one-oh-one-california.ts	oneOhOneCalifornia	0 tower() calls
+phelanBuilding	sf/showpieces/phelan-building.ts	phelanBuilding	0 tower() calls
+ashburyTank	sf/speaker-towers.ts	waterTank	0 tower() calls
+jonesStreetTank	sf/speaker-towers.ts	waterTank	0 tower() calls
+potreroStack	sf/speaker-towers.ts	potreroStack	0 tower() calls
+speakerTowerEast	sf/speaker-towers.ts	speakerTower	0 tower() calls
+speakerTowerWest	sf/speaker-towers.ts	speakerTower	0 tower() calls
+stMarysCathedral	sf/st-marys.ts	stMarysCathedral	0 tower() calls
+e12_stevensonPlace_149840694	sf/stevenson-place.ts	e12_stevensonPlace_149840694	draws more than its tower()
+goldenGateCarousel	sf/strawberry-hill.ts	goldenGateCarousel	0 tower() calls
+goldenGatePavilion	sf/strawberry-hill.ts	goldenGatePavilion	0 tower() calls
+huntingtonFalls	sf/strawberry-hill.ts	huntingtonFalls	0 tower() calls
+musicConcourse	sf/strawberry-hill.ts	musicConcourse	0 tower() calls
+tideGaugeHouse	sf/strawberry-hill.ts	tideGaugeHouse	0 tower() calls
+sutroBunker	sf/sutro-base.ts	sutroBunker	spec depends on the fit at .tiers[0].to
+sutroTower	sf/sutro-tower.ts	sutroTower	0 tower() calls
+tiburonDepot	sf/tiburon-depot.ts	tiburonDepot	0 tower() calls
+tiBuildingOne	sf/treasure-island.ts	tiBuildingOne	0 tower() calls
+tiHangar	sf/treasure-island.ts	tiHangar	0 tower() calls
+weillNeurosciences	sf/weill.ts	weillNeurosciences	0 tower() calls
+ghirardelliSign	sf/wharf.ts	ghirardelliSign	0 tower() calls
+wiggleSharrows	sf/wiggle.ts	wiggleSharrows	0 tower() calls
+womensBuilding	sf/womens-building.ts	womensBuilding	tower() gets a changed fit
+limePointLight	sf/ybi-light.ts	limePointLight	0 tower() calls
+pointDiabloLight	sf/ybi-light.ts	pointDiabloLight	0 tower() calls
+ybiFogSignal	sf/ybi-light.ts	ybiFogSignal	0 tower() calls
+ybiLightTower	sf/ybi-light.ts	ybiLightTower	0 tower() calls
+mlkWaterfall	sf/yerba-buena.ts	mlkWaterfall	0 tower() calls
+mosconeNorth	sf/yerba-buena.ts	mosconeNorth	0 tower() calls
+mosconeOpenBridge	sf/yerba-buena.ts	mosconeOpenBridge	0 tower() calls
+mosconeSkybridge	sf/yerba-buena.ts	mosconeSkybridge	0 tower() calls
+mosconeSouthDeck	sf/yerba-buena.ts	mosconeSouthDeck	0 tower() calls
+yerbaBuenaGardens	sf/yerba-buena.ts	yerbaBuenaGardens	0 tower() calls
+b11_mileRocksLighthouse_847856761	tower.ts	towerRing	0 tower() calls
+b11_nobHillTheatre_256733821	tower.ts	towerRing	draws more than its tower()
+b11_powerhouse_27996721	tower.ts	towerRing	draws more than its tower()
+b3_substation_192883977	tower.ts	tower	tower() gets a changed fit
+b4_residential_172886856	tower.ts	tower	tower() gets a changed fit
+batteryChamberlin	tower.ts	towerRing	0 tower() calls
+batteryCrosby	tower.ts	towerRing	0 tower() calls
+batteryGodfrey	tower.ts	towerRing	0 tower() calls
+bimbos365Club	tower.ts	towerRing	draws more than its tower()
+buchanan745	tower.ts	tower	draws more than its tower()
+buddhistChurchOfSanFrancisco	tower.ts	tower	draws more than its tower()
+ccsfChinatownNorthBeach	tower.ts	tower	spec depends on the fit at .base.height
+ccsfCivicCenter	tower.ts	towerRing	0 tower() calls
+clockTowerBuilding	tower.ts	towerRing	draws more than its tower()
+clubFugazi	tower.ts	tower	draws more than its tower()
+columbarium_273493901	tower.ts	tower	draws more than its tower()
+contemporaryJewishMuseum	tower.ts	tower	draws more than its tower()
+e13_federalBuilding_32863953	tower.ts	towerRing	0 tower() calls
+e13_hiltonFinancialDistrict_260922316	tower.ts	towerRing	0 tower() calls
+e13_usAppraisersBuilding_32965865	tower.ts	towerRing	draws more than its tower()
+e5_pacificExchange_301_Pine	tower.ts	tower	draws more than its tower()
+e6_pacificExchange_301_Pine	tower.ts	tower	draws more than its tower()
+e7_leidesdorffPlace_340Pine	tower.ts	towerRing	draws more than its tower()
+e7_pacificExchange_301Pine	tower.ts	towerRing	draws more than its tower()
+e9_300Montgomery	tower.ts	tower	draws more than its tower()
+e9_350Sansome	tower.ts	tower	draws more than its tower()
+e9_550California	tower.ts	tower	draws more than its tower()
+e9_ATT_430Bush	tower.ts	tower	draws more than its tower()
+e9_CurbExchange_350Bush	tower.ts	tower	draws more than its tower()
+e9_ExchangeBlock_369Pine	tower.ts	tower	draws more than its tower()
+e9_ICA_345Montgomery	tower.ts	tower	draws more than its tower()
+e9_LeidesdorffPlace_340Pine	tower.ts	tower	draws more than its tower()
+e9_PacificExchange_301Pine	tower.ts	tower	draws more than its tower()
+e9_WellsFargo	tower.ts	tower	draws more than its tower()
+eightyEightKearny	tower.ts	tower	draws more than its tower()
+emporiumWestfield	tower.ts	tower	draws more than its tower()
+esplanadeMainStage	tower.ts	towerRing	0 tower() calls
+ghirardelliClockTower	tower.ts	towerRing	draws more than its tower()
+gladTidingsChurch	tower.ts	tower	draws more than its tower()
+greatStarTheater	tower.ts	tower	draws more than its tower()
+hamiltonSquareBaptistChurch	tower.ts	tower	2 tower() calls
+holyTrinityOrthodoxCathedral	tower.ts	tower	draws more than its tower()
+humboldtBankBuilding	tower.ts	tower	draws more than its tower()
+kit_arcade_vs_colonnade	tower.ts	towerRing	0 tower() calls
+kit_church_apse	tower.ts	faceBand	0 tower() calls
+kit_church_bellNiche	tower.ts	faceBand	0 tower() calls
+kit_church_buttress	tower.ts	faceBand	0 tower() calls
+kit_church_crossFinial	tower.ts	faceBand	0 tower() calls
+kit_church_curvedGable	tower.ts	faceBand	0 tower() calls
+kit_church_flyingButtress	tower.ts	faceBand	0 tower() calls
+kit_church_gableEnd	tower.ts	faceBand	0 tower() calls
+kit_church_gableRoof	tower.ts	faceBand	0 tower() calls
+kit_church_gableRoof_hip	tower.ts	faceBand	0 tower() calls
+kit_church_lancet	tower.ts	faceBand	0 tower() calls
+kit_church_lancetRow	tower.ts	faceBand	0 tower() calls
+kit_church_portal	tower.ts	faceBand	0 tower() calls
+kit_church_roseWindow	tower.ts	faceBand	0 tower() calls
+kit_church_spire	tower.ts	faceBand	0 tower() calls
+kit_deckCut	tower.ts	towerRing	0 tower() calls
+kit_deckCut_vault	tower.ts	towerRing	0 tower() calls
+kit_esplanade	tower.ts	towerRing	0 tower() calls
+kit_railing	tower.ts	towerRing	0 tower() calls
+kit_rake	tower.ts	towerRing	0 tower() calls
+kit_rake_batter	tower.ts	towerRing	0 tower() calls
+kit_roundRing	tower.ts	faceBand	0 tower() calls
+kit_stair	tower.ts	towerRing	0 tower() calls
+kit_stair_splay	tower.ts	towerRing	0 tower() calls
+kit_stair_under	tower.ts	towerRing	0 tower() calls
+kit_terrace	tower.ts	towerRing	0 tower() calls
+kit_vault	tower.ts	towerRing	0 tower() calls
+kit_vault_along	tower.ts	towerRing	0 tower() calls
+kit_vault_solid	tower.ts	towerRing	0 tower() calls
+kit_yb_theatre_steps	tower.ts	towerRing	0 tower() calls
+kit_ybca_galleries	tower.ts	towerRing	0 tower() calls
+kit_ybca_theatre	tower.ts	towerRing	0 tower() calls
+market1145	tower.ts	towerRing	tower() gets a changed fit
+market1455	tower.ts	towerRing	tower() gets a changed fit
+mountZionBaptistChurch	tower.ts	tower	draws more than its tower()
+nemaPodium	tower.ts	towerRing	0 tower() calls
+oneMontgomeryStreet	tower.ts	tower	draws more than its tower()
+operaPlazaCourtyard	tower.ts	faceBand	0 tower() calls
+presidioOfficersClub	tower.ts	towerRing	draws more than its tower()
+randallMuseum_705309578	tower.ts	towerRing	tower() gets a changed fit
+spreckelsTempleOfMusic	tower.ts	towerRing	0 tower() calls
+stJohnColtraneChurch	tower.ts	towerRing	draws more than its tower()
+theIndependent	tower.ts	tower	draws more than its tower()
+transbayTransitionStructure	tower.ts	tower	tower() gets a changed fit
+ukrainianOrthodoxStMichael	tower.ts	tower	draws more than its tower()
+ussPampanito	tower.ts	towerRing	0 tower() calls
+warfieldAuditorium	tower.ts	towerRing	0 tower() calls
+irisVincennesNorth	../flower-gardens.ts	gardenBuilder	0 tower() calls
+irisVincennesSouth	../flower-gardens.ts	gardenBuilder	0 tower() calls
+roseraieBercy	../flower-gardens.ts	gardenBuilder	0 tower() calls
+roseraieBrassens	../flower-gardens.ts	gardenBuilder	0 tower() calls
+roseraieMontsouris	../flower-gardens.ts	gardenBuilder	0 tower() calls
+roseraiePuteaux	../flower-gardens.ts	gardenBuilder	0 tower() calls
+roseraieSuresnes	../flower-gardens.ts	gardenBuilder	0 tower() calls
+couleeViaduct1	?	?	0 tower() calls
+couleeViaduct2	?	?	0 tower() calls
+couleeViaduct3	?	?	0 tower() calls
+couleeViaduct4	?	?	0 tower() calls
+couleeViaduct5	?	?	0 tower() calls
+couleeViaduct6	?	?	0 tower() calls
+couleeViaduct7	?	?	0 tower() calls
+couleeViaduct8	?	?	0 tower() calls
+fontaineAlfredStevens	fountains/fontaine-alfred-stevens.ts	fontaineAlfredStevens	0 tower() calls
+unescoPatios	paris/batch2/unesco-patios.ts	unescoPatios	0 tower() calls
+galeriesHomme	paris/batch3/grands.ts	galeriesHomme	0 tower() calls
+galeriesMaison	paris/batch3/grands.ts	galeriesMaison	0 tower() calls
+printempsMain	paris/batch3/grands.ts	printempsMain	0 tower() calls
+printempsNorth	paris/batch3/grands.ts	printempsNorth	0 tower() calls
+printempsWest	paris/batch3/grands.ts	printempsWest	0 tower() calls
+samaritaine	paris/batch3/grands.ts	samaritaine	tower() gets a changed fit
+samaritaineRivoli	paris/batch3/grands.ts	samaritaineRivoli	0 tower() calls
+bercy2	paris/batch3/malls.ts	bercy2	0 tower() calls
+bagatelleRocher	paris/batch6/parks.ts	bagatelleRocher	0 tower() calls
+billancourtParasols	paris/batch6/parks.ts	billancourtParasols	0 tower() calls
+brassensAmphi	paris/batch6/parks.ts	brassensAmphi	0 tower() calls
+brassensHalls	paris/batch6/parks.ts	brassensHalls	0 tower() calls
+closHut	paris/batch6/parks.ts	closHut	0 tower() calls
+cloudBasins	paris/batch6/parks.ts	cloudBasins	0 tower() calls
+cloudCascade	paris/batch6/parks.ts	cloudCascade	0 tower() calls
+cloudGrandJet	paris/batch6/parks.ts	cloudGrandJet	0 tower() calls
+kahnSerre	paris/batch6/parks.ts	kahnSerre	0 tower() calls
+kahnVillage	paris/batch6/parks.ts	kahnVillage	0 tower() calls
+charlieParker	paris/bugs/artworks.ts	charlieParker	0 tower() calls
+chronos10	paris/bugs/artworks.ts	chronos10	0 tower() calls
+globeSymbolique	paris/bugs/artworks.ts	globeSymbolique	0 tower() calls
+mindAccumulation	paris/bugs/artworks.ts	mindAccumulation	0 tower() calls
+rougemontEspaces	paris/bugs/artworks.ts	rougemontEspaces	0 tower() calls
+spheradesEast	paris/bugs/artworks.ts	spheradesEast	0 tower() calls
+spheradesWest	paris/bugs/artworks.ts	spheradesWest	0 tower() calls
+tierraDeMexico	paris/bugs/artworks.ts	tierraDeMexico	0 tower() calls
+tunisieBooks	paris/bugs/artworks.ts	tunisieBooks	0 tower() calls
+vasque	paris/bugs/artworks.ts	vasque	0 tower() calls
+immeubleFulton	paris/bugs/fulton.ts	immeubleFulton	0 tower() calls
+stravinskySquare	paris/bugs/stravinsky-square.ts	stravinskySquare	0 tower() calls
+burenColumns	paris/buren-columns.ts	burenColumns	0 tower() calls
+carnavaletCourt	paris/carnavalet-court.ts	carnavaletCourt	0 tower() calls
+ceintureStation	paris/ceinture/stations.ts	ceintureStation	0 tower() calls
+ceintureStationBrick	paris/ceinture/stations.ts	ceintureStationBrick	0 tower() calls
+ceintureStationPlain	paris/ceinture/stations.ts	ceintureStationPlain	0 tower() calls
+chapellePereLachaise	paris/chapelle-pere-lachaise.ts	chapellePereLachaise	0 tower() calls
+mausoleePereLachaise	paris/chapelle-pere-lachaise.ts	mausoleePereLachaise	0 tower() calls
+tombeThiers	paris/chapelle-pere-lachaise.ts	tombeThiers	0 tower() calls
+cirqueHiver	paris/cirque-hiver.ts	cirqueHiver	0 tower() calls
+fondationVictorLyon	paris/citeu/fondation-victor-lyon.ts	fondationVictorLyon	0 tower() calls
+maisonAgroParisTech	paris/citeu/maison-agroparistech.ts	maisonAgroParisTech	0 tower() calls
+maisonArtsMetiers	paris/citeu/maison-arts-metiers.ts	maisonArtsMetiers	0 tower() calls
+maisonArtsMetiersNouvelle	paris/citeu/maison-arts-metiers.ts	maisonArtsMetiersNouvelle	0 tower() calls
+maisonCoree	paris/citeu/maison-coree.ts	maisonCoree	0 tower() calls
+maisonIleDeFrance	paris/citeu/maison-ile-de-france.ts	maisonIleDeFrance	0 tower() calls
+maisonIndustriesAgricoles	paris/citeu/maison-industries-agricoles.ts	maisonIndustriesAgricoles	0 tower() calls
+maisonTunisie	paris/citeu/maison-tunisie.ts	maisonTunisie	0 tower() calls
+pavillonAdministratif	paris/citeu/pavillon-administratif.ts	pavillonAdministratif	0 tower() calls
+cercleNationalArmees	paris/commercial1/cercleNationalArmees.ts	cercleNationalArmees	0 tower() calls
+creditLyonnais	paris/commercial1/creditLyonnais.ts	creditLyonnais	0 tower() calls
+creditMutuelBerthier	paris/commercial1/creditMutuelBerthier.ts	creditMutuelBerthier	0 tower() calls
+felixPotin	paris/commercial1/felixPotin.ts	felixPotin	0 tower() calls
+franceTelevisions	paris/commercial1/franceTelevisions.ts	franceTelevisions	0 tower() calls
+hennebique	paris/commercial1/hennebique.ts	hennebique	0 tower() calls
+homeHamonicMasson	paris/commercial1/homeHamonicMasson.ts	homeHamonicMasson	0 tower() calls
+hotelFauchon	paris/commercial1/hotelFauchon.ts	hotelFauchon	0 tower() calls
+hyattEtoile	paris/commercial1/hyattEtoile.ts	hyattEtoile	0 tower() calls
+keiko	paris/commercial1/keiko.ts	keiko	0 tower() calls
+lePigalle	paris/commercial1/lePigalle.ts	lePigalle	0 tower() calls
+lesueurOperaBlock	paris/commercial1/lesueurOperaBlock.ts	lesueurOperaBlock	0 tower() calls
+liszt3	paris/commercial1/liszt3.ts	liszt3	0 tower() calls
+liszt7	paris/commercial1/liszt7.ts	liszt7	0 tower() calls
+lumiereBercy	paris/commercial1/lumiereBercy.ts	lumiereBercy	0 tower() calls
+malesherbes5	paris/commercial1/malesherbes5.ts	malesherbes5	0 tower() calls
+orangeBridge	paris/commercial1/orangeBridge.ts	orangeBridge	0 tower() calls
+palaisBerlitz	paris/commercial1/palaisBerlitz.ts	palaisBerlitz	0 tower() calls
+paquebot	paris/commercial1/paquebot.ts	paquebot	0 tower() calls
+passyKennedy	paris/commercial1/passyKennedy.ts	passyKennedy	0 tower() calls
+plazaAthenee	paris/commercial1/plazaAthenee.ts	plazaAthenee	0 tower() calls
+stHonore352	paris/commercial1/stHonore352.ts	stHonore352	0 tower() calls
+stHonore368	paris/commercial1/stHonore368.ts	stHonore368	0 tower() calls
+stMicroMontrouge	paris/commercial1/stMicroMontrouge.ts	stMicroMontrouge	0 tower() calls
+tourDGA	paris/commercial1/tourDGA.ts	tourDGA	0 tower() calls
+tourLaSabliere	paris/commercial1/tourLaSabliere.ts	tourLaSabliere	0 tower() calls
+weworkFrance	paris/commercial1/weworkFrance.ts	weworkFrance	0 tower() calls
+courCarreeFountain	paris/cour-carree-fountain.ts	courCarreeFountain	0 tower() calls
+curialTower	paris/curial/towers.ts	curialTower	spec depends on the fit at .tiers
+debussyBlob	paris/debussy/blocks.ts	debussyBlob	0 tower() calls
+montherlantGym	paris/debussy/blocks.ts	montherlantGym	0 tower() calls
+ariane	paris/defense-famous/ariane.ts	ariane	0 tower() calls
+cbx	paris/defense-famous/cbx.ts	cbx	0 tower() calls
+cnitVault	paris/defense-famous/cnitVault.ts	cnitVault	0 tower() calls
+egee	paris/defense-famous/egee.ts	egee	0 tower() calls
+eqho	paris/defense-famous/eqho.ts	eqho	0 tower() calls
+hopen	paris/defense-famous/hopen.ts	hopen	0 tower() calls
+bassinTakis	paris/defense-famous/parvis.ts	bassinTakis	0 tower() calls
+fontaineAgam	paris/defense-famous/parvis.ts	fontaineAgam	0 tower() calls
+parvisPaving	paris/defense-famous/parvis.ts	parvisPaving	0 tower() calls
+parvisSlab	paris/defense-famous/parvis.ts	parvisSlab	0 tower() calls
+legende	paris/defense-famous/pb6.ts	legende	0 tower() calls
+alicante	paris/defense-famous/societeGeneraleTwins.ts	alicante	0 tower() calls
+chassagne	paris/defense-famous/societeGeneraleTwins.ts	chassagne	0 tower() calls
+ecoleMilitairePortico	paris/ecole-militaire.ts	ecoleMilitairePortico	0 tower() calls
+fochTrocadero	paris/equestrian.ts	fochTrocadero	0 tower() calls
+louisXIV	paris/equestrian.ts	louisXIV	0 tower() calls
+fountainExpo	paris/expo/fountainExpo.ts	fountainExpo	0 tower() calls
+flammeLiberte	paris/fountains.ts	flammeLiberte	0 tower() calls
+fontaineInnocents	paris/fountains.ts	fontaineInnocents	0 tower() calls
+fontaineSaintMichel	paris/fountains.ts	fontaineSaintMichel	0 tower() calls
+gabrielPalaces	paris/gabriel-palaces.ts	gabrielPalaces	0 tower() calls
+hotelBehague	paris/hotel-behague.ts	hotelBehague	0 tower() calls
+hotelBrienne	paris/hotel-brienne.ts	hotelBrienne	0 tower() calls
+hotelCastries	paris/hotel-castries.ts	hotelCastries	0 tower() calls
+hotelColbertTorcy	paris/hotel-colbert-torcy.ts	hotelColbertTorcy	0 tower() calls
+hotelDeSens	paris/hotel-de-sens.ts	hotelDeSens	0 tower() calls
+hotelGaillard	paris/hotel-gaillard.ts	hotelGaillard	0 tower() calls
+hotelGunsburg	paris/hotel-gunsburg.ts	hotelGunsburg	0 tower() calls
+hotelLandolfoCarcano	paris/hotel-landolfo-carcano.ts	hotelLandolfoCarcano	0 tower() calls
+hotelMercyArgenteau	paris/hotel-mercy-argenteau.ts	hotelMercyArgenteau	0 tower() calls
+hotelMiramion	paris/hotel-miramion.ts	hotelMiramion	0 tower() calls
+hotelPotocki	paris/hotel-potocki.ts	hotelPotocki	0 tower() calls
+hotelRohan	paris/hotel-rohan.ts	hotelRohan	0 tower() calls
+hotelRoquelaure	paris/hotel-roquelaure.ts	hotelRoquelaure	0 tower() calls
+hotelSaintFlorentin	paris/hotel-saint-florentin.ts	hotelSaintFlorentin	0 tower() calls
+hotelVendome	paris/hotel-vendome.ts	hotelVendome	0 tower() calls
+aquaOffice	paris/issy/aquaOffice.ts	aquaOffice	0 tower() calls
+aquaboulevard	paris/issy/aquaboulevard.ts	aquaboulevard	0 tower() calls
+boatWings	paris/issy/boatWings.ts	boatWings	0 tower() calls
+capgemini	paris/issy/capgemini.ts	capgemini	0 tower() calls
+cirqueBormann	paris/issy/cirqueBormann.ts	cirqueBormann	0 tower() calls
+dgac	paris/issy/dgac.ts	dgac	0 tower() calls
+heliport	paris/issy/heliport.ts	heliport	0 tower() calls
+laBarge	paris/issy/laBarge.ts	laBarge	0 tower() calls
+leLarge	paris/issy/leLarge.ts	leLarge	0 tower() calls
+leLargeMain	paris/issy/leLarge.ts	leLargeMain	0 tower() calls
+mirrorPrism	paris/issy/mirrorPrism.ts	mirrorPrism	0 tower() calls
+ivryEtoile	paris/ivry/etoiles.ts	ivryEtoile	0 tower() calls
+ivryJeanneHachette	paris/ivry/etoiles.ts	ivryJeanneHachette	0 tower() calls
+tribunal	paris/kit/recipes.ts	grand	0 tower() calls
+leBisEnsci	paris/le-bis-ensci.ts	leBisEnsci	0 tower() calls
+louvrePyramidBasins	paris/louvre-basins.ts	louvrePyramidBasins	0 tower() calls
+louvreInverted	paris/louvre-inverted.ts	louvreInverted	0 tower() calls
+louvreMoat	paris/louvre-moat.ts	louvreMoat	0 tower() calls
+maisonLoo	paris/maison-loo.ts	maisonLoo	0 tower() calls
+auteuilGrounds	paris/minor/auteuil.ts	auteuilGrounds	0 tower() calls
+hallePajol	paris/minor/halle-pajol.ts	hallePajol	0 tower() calls
+nanterreUniversite	paris/minor/stations.ts	nanterreUniversite	0 tower() calls
+pontCardinet	paris/minor/stations.ts	pontCardinet	0 tower() calls
+artDecoApartments78006277	paris/montmartre/apartments-78006277.ts	artDecoApartments78006277	tower() gets a changed fit
+curvedTerraces	paris/montmartre/curved-terraces.ts	curvedTerraces	0 tower() calls
+dalidaBust	paris/montmartre/dalida-bust.ts	dalidaBust	0 tower() calls
+maisonRose	paris/montmartre/maison-rose.ts	maisonRose	0 tower() calls
+placeDuTertre	paris/montmartre/place-du-tertre.ts	placeDuTertre	0 tower() calls
+amundiVaugirard	paris/montsud/atlantique.ts	amundiVaugirard	tower() gets a changed fit
+atlantiqueTwinEast	paris/montsud/atlantique.ts	atlantiqueTwinEast	0 tower() calls
+atlantiqueTwinWest	paris/montsud/atlantique.ts	atlantiqueTwinWest	0 tower() calls
+bofillCatalogne	paris/montsud/atlantique.ts	bofillCatalogne	0 tower() calls
+bofillCatalogneGlazed	paris/montsud/atlantique.ts	bofillCatalogneGlazed	0 tower() calls
+bofillCatalogneSouth	paris/montsud/atlantique.ts	bofillCatalogneSouth	0 tower() calls
+mercureDrum	paris/montsud/atlantique.ts	mercureDrum	0 tower() calls
+sncfCampus	paris/montsud/atlantique.ts	sncfCampus	0 tower() calls
+sncfCampusCourt	paris/montsud/atlantique.ts	sncfCampusCourt	0 tower() calls
+monumentRepublique	paris/monument-republique.ts	monumentRepublique	0 tower() calls
+arenesLutece	paris/monuments/arenes-lutece.ts	arenesLutece	0 tower() calls
+chapelleExpiatoire	paris/monuments/chapelle-expiatoire.ts	chapelleExpiatoire	0 tower() calls
+fontaineStravinsky	paris/monuments/fontaine-stravinsky.ts	fontaineStravinsky	0 tower() calls
+fontaineVarsovie	paris/monuments/fontaine-varsovie.ts	fontaineVarsovie	0 tower() calls
+memorialDeportation	paris/monuments/memorial-deportation.ts	memorialDeportation	0 tower() calls
+memorialShoah	paris/monuments/memorial-shoah.ts	memorialShoah	0 tower() calls
+fusillesCascade	paris/monuments/minor/fusilles-cascade.ts	fusillesCascade	0 tower() calls
+monumentLeclercOrleans	paris/monuments/minor/monument-leclerc-orleans.ts	monumentLeclercOrleans	0 tower() calls
+pavillonPetiteMairie	paris/monuments/minor/pavillon-petite-mairie.ts	pavillonPetiteMairie	0 tower() calls
+pavillonReunion	paris/monuments/minor/pavillon-reunion.ts	pavillonReunion	0 tower() calls
+montparnasseFull	paris/monuments/modern.ts	montparnasseFull	0 tower() calls
+grandeMosquee	paris/monuments/mosquee.ts	grandeMosquee	0 tower() calls
+notreDameDeLorette	paris/monuments/notre-dame-de-lorette.ts	notreDameDeLorette	0 tower() calls
+sacreCoeurTerraces	paris/monuments/sacre-coeur-terraces.ts	sacreCoeurTerraces	0 tower() calls
+saintAlexandreNevsky	paris/monuments/saint-alexandre-nevsky.ts	saintAlexandreNevsky	0 tower() calls
+sainteTrinite	paris/monuments/sainte-trinite.ts	sainteTrinite	0 tower() calls
+lionDeBelfort	paris/monuments/statues.ts	lionDeBelfort	0 tower() calls
+triompheRepublique	paris/monuments/statues.ts	triompheRepublique	0 tower() calls
+troneColumnPhilippeAuguste	paris/monuments/statues.ts	troneColumnPhilippeAuguste	0 tower() calls
+troneColumnSaintLouis	paris/monuments/statues.ts	troneColumnSaintLouis	0 tower() calls
+valDeGrace	paris/monuments/val-de-grace.ts	valDeGrace	0 tower() calls
+chapelleSorbonne	paris/museums/chapelle-sorbonne.ts	chapelleSorbonne	0 tower() calls
+citeDesSciences	paris/museums/cite-des-sciences.ts	citeDesSciences	0 tower() calls
+clunyThermes	paris/museums/cluny-thermes.ts	clunyThermes	0 tower() calls
+collegeDeFrance	paris/museums/college-de-france.ts	collegeDeFrance	0 tower() calls
+geode	paris/museums/geode.ts	geode	0 tower() calls
+guimetRotunda	paris/museums/guimet-rotunda.ts	guimetRotunda	0 tower() calls
+jacquemartAndre	paris/museums/jacquemart-andre.ts	jacquemartAndre	0 tower() calls
+mairie1er	paris/museums/mairie-1er.ts	mairie1er	0 tower() calls
+mairie6e	paris/museums/mairie-6e.ts	mairie6e	0 tower() calls
+jeuDePaume	paris/museums/orangerie.ts	jeuDePaume	0 tower() calls
+orangerie	paris/museums/orangerie.ts	orangerie	0 tower() calls
+pavillonArsenal	paris/museums/pavillon-arsenal.ts	pavillonArsenal	0 tower() calls
+philharmonie	paris/museums/philharmonie.ts	philharmonie	0 tower() calls
+piscineJosephineBaker	paris/museums/piscine-josephine-baker.ts	piscineJosephineBaker	0 tower() calls
+rotondeVillette	paris/museums/rotonde-villette.ts	rotondeVillette	0 tower() calls
+sainteGenevieve	paris/museums/sainte-genevieve.ts	sainteGenevieve	0 tower() calls
+salpetriere	paris/museums/salpetriere.ts	salpetriere	0 tower() calls
+tourZamansky	paris/museums/tour-zamansky.ts	tourZamansky	0 tower() calls
+flandreModern	paris/orgues-de-flandre.ts	flandreModern	0 tower() calls
+flandreSlab	paris/orgues-de-flandre.ts	flandreSlab	0 tower() calls
+orguesDeFlandre	paris/orgues-de-flandre.ts	orguesDeFlandre	0 tower() calls
+palaisJusticeHarlay	paris/palais-justice.ts	palaisJusticeHarlay	0 tower() calls
+palaisJusticeMai	paris/palais-justice.ts	palaisJusticeMai	0 tower() calls
+concordeGatePier	paris/place-concorde.ts	concordeGatePier	0 tower() calls
+marlyPedestal	paris/place-concorde.ts	marlyPedestal	0 tower() calls
+placeConcorde	paris/place-concorde.ts	placeConcorde	0 tower() calls
+templeBoulogne	paris/protestant.ts	templeBoulogne	0 tower() calls
+parisRecipe	paris/recipe/tower.ts	parisRecipe	spec depends on the fit at .height
+saintDenysPortico	paris/saint-denys-portico.ts	saintDenysPortico	0 tower() calls
+saintLouisSpire	paris/saint-louis-spire.ts	saintLouisSpire	0 tower() calls
+saintMerri	paris/saint-merri.ts	saintMerri	0 tower() calls
+halleSaintPierre	paris/schools/halle-saint-pierre.ts	halleSaintPierre	0 tower() calls
+soubiseCourt	paris/soubise-court.ts	soubiseCourt	0 tower() calls
+gareAlmaRiver	paris/stations/alma.ts	gareAlmaRiver	0 tower() calls
+gareAlmaStreet	paris/stations/alma.ts	gareAlmaStreet	0 tower() calls
+sullyCourt	paris/sully-court.ts	sullyCourt	0 tower() calls
+synagogueBoulogne	paris/synagogue-boulogne.ts	synagogueBoulogne	0 tower() calls
+synagogueGuimard	paris/synagogue-guimard.ts	synagogueGuimard	0 tower() calls
+synagogueTournelles	paris/synagogue-tournelles.ts	synagogueTournelles	0 tower() calls
+templeMarais	paris/temple-marais.ts	templeMarais	0 tower() calls
+trocaderoParvis	paris/trocadero-parvis.ts	trocaderoParvis	0 tower() calls
+enclosSaintLazare	paris/venues/enclos-saint-lazare.ts	enclosSaintLazare	0 tower() calls
+cloudStatues	paris/versailles/road.ts	cloudStatues	0 tower() calls
+enceinteVincennes	paris/vincennes/enceinte.ts	enceinteVincennes	0 tower() calls
+vosgesGarden	paris/vosges-garden.ts	vosgesGarden	0 tower() calls

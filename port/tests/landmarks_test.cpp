@@ -23,9 +23,23 @@
 #include "landmarks/paris_fetes.hpp"
 #include "landmarks/paris_batch10_towers.hpp"
 #include "landmarks/paris_areva.hpp"
+#include "landmarks/paris_le_pacifique.hpp"
+#include "landmarks/paris_tour_idemia.hpp"
+#include "landmarks/paris_tour_pascal_b.hpp"
+#include "landmarks/paris_tour_pascal_a.hpp"
+#include "landmarks/paris_hotel_renaissance.hpp"
+#include "landmarks/paris_residence_vision80.hpp"
+#include "landmarks/paris_tour_enedis.hpp"
+#include "landmarks/paris_residence_marechal_leclerc.hpp"
+#include "landmarks/paris_residence_les_dauphins.hpp"
+#include "landmarks/paris_kupka_c.hpp"
+#include "landmarks/paris_kupka_ab.hpp"
+#include "landmarks/paris_defense_plaza.hpp"
 #include "landmarks/paris_batch5_parks.hpp"
 #include "landmarks/sf_recipe_rows.hpp"
 #include "landmarks/sf_facade_rows.hpp"
+#include "landmarks/sf_tower_rows.hpp"
+#include "landmarks/paris_tower_rows.hpp"
 #include "landmarks/paris_trianon.hpp"
 #include "landmarks/paris_audit_evolution.hpp"
 #include "landmarks/paris_versailles_road.hpp"
@@ -34,6 +48,9 @@
 #include "landmarks/paris_centreEuropeenJudaisme.hpp"
 #include "landmarks/paris_centreCulturelMusulman.hpp"
 #include "landmarks/paris_synagogueLevallois.hpp"
+#include "landmarks/paris_bourbonGate.hpp"
+#include "landmarks/paris_synagogueNazareth.hpp"
+#include "landmarks/paris_hotelGrandOrient.hpp"
 #include "landmarks/paris_audit_ministere_culture.hpp"
 #include "landmarks/paris_pagodeAsiatiqueRouge.hpp"
 #include "landmarks/paris_audit_landscape.hpp"
@@ -554,6 +571,18 @@ static void build(const std::string& name, MeshBuilder& m, const Json& fit) {
   else if (name == "institutWings") institutWings(m, f);
   else if (name == "grandeArche") grandeArche(m, f);
   else if (name == "areva") areva(m, f);
+  else if (name == "lePacifique") lePacifique(m, f);
+  else if (name == "tourIdemia") tourIdemia(m, f);
+  else if (name == "tourPascalB") tourPascalB(m, f);
+  else if (name == "tourPascalA") tourPascalA(m, f);
+  else if (name == "hotelRenaissance") hotelRenaissance(m, f);
+  else if (name == "residenceVision80") residenceVision80(m, f);
+  else if (name == "tourEnedis") tourEnedis(m, f);
+  else if (name == "residenceMarechalLeclerc") residenceMarechalLeclerc(m, f);
+  else if (name == "residenceLesDauphins") residenceLesDauphins(m, f);
+  else if (name == "kupkaC") kupkaC(m, f);
+  else if (name == "kupkaAB") kupkaAB(m, f);
+  else if (name == "defensePlaza") defensePlaza(m, f);
   else if (name == "tinoSculptures") batch5_parks::tinoSculptures(m, f);
   else if (name == "tinoStar") batch5_parks::tinoStar(m, f);
   else if (name == "tinoBay") batch5_parks::tinoBay(m, f);
@@ -597,6 +626,9 @@ static void build(const std::string& name, MeshBuilder& m, const Json& fit) {
   else if (name == "centreEuropeenJudaisme") centreEuropeenJudaisme(m, f);
   else if (name == "centreCulturelMusulman") centreCulturelMusulman(m, f);
   else if (name == "synagogueLevallois") synagogueLevallois(m, f);
+  else if (name == "bourbonGate") bourbonGate(m, f);
+  else if (name == "synagogueNazareth") synagogueNazareth(m, f);
+  else if (name == "hotelGrandOrient") hotelGrandOrient(m, f);
   else if (name == "ministereCulture") audit_ministere_culture::ministereCulture(m, f);
   else if (name == "pagodeAsiatiqueRouge") pagodeAsiatiqueRouge(m, f);
   else if (name == "bnfEsplanadeDeck") audit_landscape::bnfEsplanadeDeck(m, f);
@@ -859,6 +891,8 @@ static void build(const std::string& name, MeshBuilder& m, const Json& fit) {
   }
   else if (sf_recipe_rows::has(name)) sf_recipe_rows::build(name, m, f);  // generated: port/tools/gen-recipe-rows.ts
   else if (sf_facade_rows::has(name)) sf_facade_rows::build(name, m, f);  // generated: port/tools/gen-facade-rows.ts
+  else if (sf_tower_rows::has(name)) sf_tower_rows::build(name, m, f);  // generated: port/tools/gen-tower-rows.ts
+  else if (paris_tower_rows::has(name)) paris_tower_rows::build(name, m, f);  // generated: CITY=paris port/tools/gen-tower-rows.ts
   else { std::printf("unknown landmark %s\n", name.c_str()); std::exit(2); }
 }
 
