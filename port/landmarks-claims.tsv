@@ -39,3 +39,92 @@ paris/batch3/grands.ts	agent-haiku-b2	2026-12-14	done	galeriesLafayette, paris_g
 paris/arc-de-triomphe.ts	agent-haiku-b4	2026-12-15	done	arcDeTriomphe, paris_arc_de_triomphe.hpp (Modly groups skipped as in TS; Relief/figure from paris_minor_sculpt.hpp)
 paris/louvre-palace.ts	agent-haiku-b3	2026-12-15	done
 paris/palais-chaillot.ts	agent-haiku-b3	2026-12-15	done
+paris/worship.ts	lmA	2026-12-16	claimed	64-row batch (ready rows)
+paris/protestant.ts	lmA	2026-12-16	claimed	64-row batch (ready rows)
+paris/batch3/towers.ts	lmB	2026-12-16	claimed	batch-ready rows (lmB)
+paris/batch8/highrises.ts	lmB	2026-12-16	claimed	batch-ready rows (lmB)
+paris/batch9/photo-towers.ts	lmB	2026-12-16	claimed	batch-ready rows (lmB)
+paris/batch10/fetes.ts	lmB	2026-12-16	claimed	batch-ready rows (lmB)
+paris/batch10/towers.ts	lmB	2026-12-16	claimed	batch-ready rows (lmB)
+paris/batch3/parks.ts	lmB	2026-12-16	claimed	batch-ready rows (lmB)
+paris/batch9/towers.ts	lmB	2026-12-16	claimed	batch-ready rows (lmB)
+paris/audit/champs-pavilions.ts	lmB	2026-12-16	claimed	batch-ready rows (lmB)
+paris/audit/evolution.ts	lmB	2026-12-16	claimed	batch-ready rows (lmB)
+paris/audit/iron-halls.ts	lmB	2026-12-16	claimed	batch-ready rows (lmB)
+paris/audit/landscape.ts	lmB	2026-12-16	claimed	batch-ready rows (lmB)
+paris/audit/ministere-culture.ts	lmB	2026-12-16	claimed	batch-ready rows (lmB)
+paris/audit/refuge.ts	lmB	2026-12-16	claimed	batch-ready rows (lmB)
+paris/audit/towers.ts	lmB	2026-12-16	claimed	batch-ready rows (lmB)
+paris/batch1/cartier.ts	lmB	2026-12-16	claimed	batch-ready rows (lmB)
+paris/batch1/hospitals.ts	lmB	2026-12-16	claimed	batch-ready rows (lmB)
+paris/batch1/parks.ts	lmB	2026-12-16	claimed	batch-ready rows (lmB)
+paris/batch11/buildings.ts	lmB	2026-12-16	claimed	batch-ready rows (lmB)
+paris/batch12/buildings.ts	lmB	2026-12-16	claimed	batch-ready rows (lmB)
+paris/batch2/unesco-enclosure.ts	lmB	2026-12-16	claimed	batch-ready rows (lmB)
+paris/batch3/malls.ts	lmB	2026-12-16	claimed	batch-ready rows (lmB)
+paris/batch6/arenes-wall.ts	lmB	2026-12-16	claimed	batch-ready rows (lmB)
+paris/batch6/cite.ts	lmB	2026-12-16	claimed	batch-ready rows (lmB)
+paris/batch6/fronts.ts	lmB	2026-12-16	claimed	batch-ready rows (lmB)
+paris/batch6/passages.ts	lmB	2026-12-16	claimed	batch-ready rows (lmB)
+paris/batch7/defense.ts	lmB	2026-12-16	claimed	batch-ready rows (lmB)
+paris/batch7/institutes.ts	lmB	2026-12-16	claimed	batch-ready rows (lmB)
+paris/defense-famous/works/figurativeEast.ts	lmC	2026-12-16	claimed	Haiku lmC batch: defense-famous/bugs/versailles ready rows
+paris/versailles/trianon.ts	lmC	2026-12-16	claimed	Haiku lmC batch: defense-famous/bugs/versailles ready rows
+paris/defense-famous/works/abstractEast.ts	lmC	2026-12-16	claimed	Haiku lmC batch: defense-famous/bugs/versailles ready rows
+paris/defense-famous/works/memorials.ts	lmC	2026-12-16	claimed	Haiku lmC batch: defense-famous/bugs/versailles ready rows
+paris/bugs/artworks.ts	lmC	2026-12-16	claimed	Haiku lmC batch: defense-famous/bugs/versailles ready rows
+paris/defense-famous/works/abstractWest.ts	lmC	2026-12-16	claimed	Haiku lmC batch: defense-famous/bugs/versailles ready rows
+paris/versailles/minor/parterre-basins.ts	lmC	2026-12-16	claimed	Haiku lmC batch: defense-famous/bugs/versailles ready rows
+paris/defense-famous/parvis.ts	lmC	2026-12-16	claimed	Haiku lmC batch: defense-famous/bugs/versailles ready rows
+paris/versailles/minor/fontaines-saint-louis.ts	lmC	2026-12-16	claimed	Haiku lmC batch: defense-famous/bugs/versailles ready rows
+paris/defense-famous/societeGeneraleTwins.ts	lmC	2026-12-16	claimed	Haiku lmC batch: defense-famous/bugs/versailles ready rows
+paris/defense-famous/trinity.ts	lmC	2026-12-16	claimed	Haiku lmC batch: defense-famous/bugs/versailles ready rows
+paris/defense-famous/tourD2.ts	lmC	2026-12-16	claimed	Haiku lmC batch: defense-famous/bugs/versailles ready rows
+paris/defense-famous/tourFirst.ts	lmC	2026-12-16	claimed	Haiku lmC batch: defense-famous/bugs/versailles ready rows
+paris/defense-famous/majunga.ts	lmC	2026-12-16	claimed	Haiku lmC batch: defense-famous/bugs/versailles ready rows
+paris/defense-famous/theLink.ts	lmC	2026-12-16	claimed	Haiku lmC batch: defense-famous/bugs/versailles ready rows
+paris/defense-famous/areva.ts	lmC	2026-12-16	claimed	Haiku lmC batch: defense-famous/bugs/versailles ready rows
+paris/bugs/stravinsky-square.ts	lmC	2026-12-16	claimed	Haiku lmC batch: defense-famous/bugs/versailles ready rows
+paris/versailles/neptune.ts	lmC	2026-12-16	claimed	Haiku lmC batch: defense-famous/bugs/versailles ready rows
+paris/defense-famous/tourCoupole.ts	lmC	2026-12-16	claimed	Haiku lmC batch: defense-famous/bugs/versailles ready rows
+paris/defense-famous/cb21.ts	lmC	2026-12-16	claimed	Haiku lmC batch: defense-famous/bugs/versailles ready rows
+paris/versailles/colonnade.ts	lmC	2026-12-16	claimed	Haiku lmC batch: defense-famous/bugs/versailles ready rows
+paris/bugs/austerlitz-cap.ts	lmC	2026-12-16	claimed	Haiku lmC batch: defense-famous/bugs/versailles ready rows
+paris/defense-famous/cnitVault.ts	lmC	2026-12-16	claimed	Haiku lmC batch: defense-famous/bugs/versailles ready rows
+paris/defense-famous/hekla.ts	lmC	2026-12-16	claimed	Haiku lmC batch: defense-famous/bugs/versailles ready rows
+paris/defense-famous/carpeDiem.ts	lmC	2026-12-16	claimed	Haiku lmC batch: defense-famous/bugs/versailles ready rows
+paris/versailles/avray-eglise.ts	lmC	2026-12-16	claimed	Haiku lmC batch: defense-famous/bugs/versailles ready rows
+paris/defense-famous/granite.ts	lmC	2026-12-16	claimed	Haiku lmC batch: defense-famous/bugs/versailles ready rows
+paris/defense-famous/tourAlto.ts	lmC	2026-12-16	claimed	Haiku lmC batch: defense-famous/bugs/versailles ready rows
+paris/defense-famous/saintGobain.ts	lmC	2026-12-16	claimed	Haiku lmC batch: defense-famous/bugs/versailles ready rows
+paris/defense-famous/cbx.ts	lmC	2026-12-16	claimed	Haiku lmC batch: defense-famous/bugs/versailles ready rows
+paris/defense-famous/pb6.ts	lmC	2026-12-16	claimed	Haiku lmC batch: defense-famous/bugs/versailles ready rows
+paris/bugs/terre-plein.ts	lmC	2026-12-16	claimed	Haiku lmC batch: defense-famous/bugs/versailles ready rows
+paris/defense-famous/engieT1.ts	lmC	2026-12-16	claimed	Haiku lmC batch: defense-famous/bugs/versailles ready rows
+paris/bugs/fulton.ts	lmC	2026-12-16	claimed	Haiku lmC batch: defense-famous/bugs/versailles ready rows
+paris/defense-famous/coeurDefense.ts	lmC	2026-12-16	claimed	Haiku lmC batch: defense-famous/bugs/versailles ready rows
+paris/bugs/vendome.ts	lmC	2026-12-16	claimed	Haiku lmC batch: defense-famous/bugs/versailles ready rows
+paris/defense-famous/areva.ts	lmC	2026-12-16	done	areva, paris_areva.hpp (tower grammar; fins base, punched tiers, mast crown)
+paris/bugs/terre-plein.ts	lmC	2026-12-16	done	terrePlein, paris_terre_plein.hpp (whole file)
+paris/bugs/austerlitz-cap.ts	lmC	2026-12-16	done	austerlitzCap, paris_austerlitz_cap.hpp (whole file)
+paris/defense-famous/tourD2.ts	lmC	2026-12-16	done	tourD2, paris_tour_d2.hpp (loft + diagrid, jsnum/js_trig helpers)
+paris/batch8/highrises.ts	lmB	2026-12-16	escalate	highriseFins: fins face tint 0.745 vs 0.733 in tower.hpp fins path after 3 cycles; left out of test and Godot
+paris/versailles/avray-eglise.ts	lmC2	2026-12-16	done	ported batch 1
+paris/defense-famous/cb21.ts	lmC2	2026-12-16	done	ported batch 1
+paris/defense-famous/engieT1.ts	lmC2	2026-12-16	done	ported batch 1
+paris/defense-famous/coeurDefense.ts	lmC2	2026-12-16	done	ported batch 1
+paris/versailles/trianon.ts	lmC2	2026-12-16	done	ported batch 1 (versaillesGrandTrianon only; petit trianon and hameau still open)
+paris/batch3/towers.ts	lmB	2026-12-16	done	14 rows: orguesBloc tourTotem superItalie fdsRibbed fdsBanded fdsBalcon fdsBronze fdsCristal olympiadesBar tripode maineMontparnasse fdsChimney fdsHachette fdsParisien (paris_batch3_towers.hpp)
+paris/batch8/highrises.ts	lmB	2026-12-16	done	12 rows: brut x4, highrise x5 (not Fins), massena x2 (paris_batch8_highrises.hpp); highriseFins escalated
+paris/batch9/towers.ts	lmB2	2026-12-16	done	7 rows: pullmanMontparnasse superChapelle tourAlbert tourMercuriales tourItalie37 tourVandrezanne tourSequana (paris_batch9_towers.hpp)
+paris/batch9/photo-towers.ts	lmB2	2026-12-16	done	4 rows: superMontparnasse hautMesnil tourMirabeau tourMattei (paris_batch9_photo_towers.hpp; sign() no-op)
+paris/batch10/towers.ts	lmB2	2026-12-16	done	5 rows: tourVandrezanne2 tourQuaiSeine tourBlanqui tourBred marriottRiveGauche (paris_batch10_towers.hpp; tourBoisLePretre ported, not a row)
+paris/batch10/fetes.ts	lmB2	2026-12-16	done	9 rows: tourFetes fetesNord fetesOuest fetesCream15-19 fetesGrey (paris_fetes.hpp)
+paris/batch11/buildings.ts	lmB2	2026-12-16	done	10 rows: mouchotte gareMontparnasseSlab montsudVaugirardSlab chateauEauMontmartre usineElevatrice archivesParis fondationEtatsUnis heronBuilding woodUp boisLePretre (paris_batch11_buildings.hpp)
+paris/batch12/buildings.ts	lmB2	2026-12-16	done	3 rows: perretFranklin palatino malakoffSlab (paris_batch12_buildings.hpp; maisonCambodge not a row, not ported)
+paris/protestant.ts	lmA4	2026-12-16	done	templeBelleville, templeBatignolles ported (golden 0 failed, smoke PASS)
+paris/batch1/parks.ts	lmB3	2026-12-16	done	21 rows: acclimKiosk bercyRails brassensBelfry brassensBullEast brassensBullWest buttesGrotto citroenBallon citroenJets gloriette mireDuSud monceauArcade monceauBridge monceauGateVelasquez/Ruysdael/VanDyck/Courcelles monceauPyramid montsourisCascade ranelaghKiosk ranelaghManege villetteDragon (paris_batch1_parks.hpp; sign/water side channels no-op or omitted)
+paris/defense-famous/tourFirst.ts	lmC3	2026-12-16	done	tourFirst, paris_tour_first.hpp (enframe + tower faceBand)
+paris/defense-famous/tourAlto.ts	lmC3	2026-12-16	done	tourAlto, paris_tour_alto.hpp (skin, walls, capPolygon)
+paris/defense-famous/tourCoupole.ts	lmC3	2026-12-16	done	tourCoupole, paris_tour_coupole.hpp (lobes, enframe walls)
+paris/defense-famous/carpeDiem.ts	lmC3	2026-12-16	done	carpeDiem, paris_carpe_diem.hpp (faces, strips, crown)

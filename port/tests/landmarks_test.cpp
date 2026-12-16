@@ -14,6 +14,36 @@
 #include "landmarks/paris_colonne_vendome.hpp"
 #include "landmarks/paris_tour_saint_jacques.hpp"
 #include "landmarks/paris_flamel_house.hpp"
+#include "landmarks/paris_batch8_highrises.hpp"
+#include "landmarks/paris_batch3_towers.hpp"
+#include "landmarks/paris_batch12_buildings.hpp"
+#include "landmarks/paris_batch11_buildings.hpp"
+#include "landmarks/paris_batch9_photo_towers.hpp"
+#include "landmarks/paris_batch9_towers.hpp"
+#include "landmarks/paris_fetes.hpp"
+#include "landmarks/paris_batch10_towers.hpp"
+#include "landmarks/paris_areva.hpp"
+#include "landmarks/paris_carpe_diem.hpp"
+#include "landmarks/paris_batch1_parks.hpp"
+#include "landmarks/paris_tour_coupole.hpp"
+#include "landmarks/paris_tour_alto.hpp"
+#include "landmarks/paris_templeBatignolles.hpp"
+#include "landmarks/paris_templeBelleville.hpp"
+#include "landmarks/paris_batch1_parks.hpp"
+#include "landmarks/paris_tour_first.hpp"
+#include "landmarks/paris_temple_annonciation.hpp"
+#include "landmarks/paris_temple_pentemont.hpp"
+#include "landmarks/paris_temple_redemption.hpp"
+#include "landmarks/paris_temple_saint_esprit.hpp"
+#include "landmarks/paris_temple_etoile.hpp"
+#include "landmarks/paris_trianon.hpp"
+#include "landmarks/paris_coeur_defense.hpp"
+#include "landmarks/paris_engie_t1.hpp"
+#include "landmarks/paris_cb21.hpp"
+#include "landmarks/paris_avray_eglise.hpp"
+#include "landmarks/paris_tour_d2.hpp"
+#include "landmarks/paris_austerlitz_cap.hpp"
+#include "landmarks/paris_terre_plein.hpp"
 #include "landmarks/paris_louvre_pyramid.hpp"
 #include "landmarks/paris_louvre_palace.hpp"
 #include "landmarks/paris_palais_chaillot.hpp"
@@ -32,6 +62,13 @@
 #include "landmarks/paris_institut_wings.hpp"
 #include "landmarks/paris_grande_arche.hpp"
 #include "landmarks/paris_saint_sulpice.hpp"
+#include "landmarks/paris_oratoire_du_louvre.hpp"
+#include "landmarks/paris_eglise_americaine.hpp"
+#include "landmarks/paris_baptiste_lille.hpp"
+#include "landmarks/paris_christuskirche.hpp"
+#include "landmarks/paris_eglise_bethanie.hpp"
+#include "landmarks/paris_eglise_ascension.hpp"
+#include "landmarks/paris_eglise_adventiste_bineau.hpp"
 #include "landmarks/paris_conciergerie.hpp"
 #include "landmarks/paris_bourse_commerce.hpp"
 #include "landmarks/paris_luxembourg.hpp"
@@ -407,6 +444,32 @@ static void build(const std::string& name, MeshBuilder& m, const Json& fit) {
   else if (name == "goldenHydrant") goldenHydrant(m, f);
   else if (name == "colonneVendome") colonneVendome(m);
   else if (name == "tourSaintJacques") tourSaintJacques(m);
+  else if (name == "orguesBloc") batch3_towers::orguesBloc(m, f);
+  else if (name == "tourTotem") batch3_towers::tourTotem(m, f);
+  else if (name == "superItalie") batch3_towers::superItalie(m, f);
+  else if (name == "fdsRibbed") batch3_towers::fdsRibbed(m, f);
+  else if (name == "fdsBanded") batch3_towers::fdsBanded(m, f);
+  else if (name == "fdsBalcon") batch3_towers::fdsBalcon(m, f);
+  else if (name == "fdsBronze") batch3_towers::fdsBronze(m, f);
+  else if (name == "fdsCristal") batch3_towers::fdsCristal(m, f);
+  else if (name == "olympiadesBar") batch3_towers::olympiadesBar(m, f);
+  else if (name == "tripode") batch3_towers::tripode(m, f);
+  else if (name == "maineMontparnasse") batch3_towers::maineMontparnasse(m, f);
+  else if (name == "fdsChimney") batch3_towers::fdsChimney(m, f);
+  else if (name == "fdsHachette") batch3_towers::fdsHachette(m, f);
+  else if (name == "fdsParisien") batch3_towers::fdsParisien(m, f);
+  else if (name == "brutBand") geo::batch8_highrises::brutBand(m, f);
+  else if (name == "brutGrey") geo::batch8_highrises::brutGrey(m, f);
+  else if (name == "brutWarm") geo::batch8_highrises::brutWarm(m, f);
+  else if (name == "brutWhite") geo::batch8_highrises::brutWhite(m, f);
+  else if (name == "highriseBands") geo::batch8_highrises::highriseBands(m, f);
+  else if (name == "highriseCream") geo::batch8_highrises::highriseCream(m, f);
+  else if (name == "highriseGrey") geo::batch8_highrises::highriseGrey(m, f);
+  else if (name == "highriseGrid") geo::batch8_highrises::highriseGrid(m, f);
+  else if (name == "highriseSand") geo::batch8_highrises::highriseSand(m, f);
+  else if (name == "highriseWhite") geo::batch8_highrises::highriseWhite(m, f);
+  else if (name == "massenaBeige") geo::batch8_highrises::massenaBeige(m, f);
+  else if (name == "massenaWhite") geo::batch8_highrises::massenaWhite(m, f);
   else if (name == "flamelHouse") flamelHouse(m, f);
   else if (name == "louvrePyramid") louvrePyramid(m);
   else if (name == "louvrePalace") louvre::louvrePalace(m);
@@ -424,7 +487,93 @@ static void build(const std::string& name, MeshBuilder& m, const Json& fit) {
   else if (name == "sainteChapelle") sainteChapelle(m, f);
   else if (name == "institutWings") institutWings(m, f);
   else if (name == "grandeArche") grandeArche(m, f);
+  else if (name == "areva") areva(m, f);
+  else if (name == "carpeDiem") carpeDiem(m, f);
+  else if (name == "villetteDragon") batch1_parks::villetteDragon(m, f);
+  else if (name == "ranelaghManege") batch1_parks::ranelaghManege(m, f);
+  else if (name == "ranelaghKiosk") batch1_parks::ranelaghKiosk(m, f);
+  else if (name == "montsourisCascade") batch1_parks::montsourisCascade(m, f);
+  else if (name == "mireDuSud") batch1_parks::mireDuSud(m, f);
+  else if (name == "gloriette") batch1_parks::gloriette(m, f);
+  else if (name == "citroenJets") batch1_parks::citroenJets(m, f);
+  else if (name == "citroenBallon") batch1_parks::citroenBallon(m, f);
+  else if (name == "buttesGrotto") batch1_parks::buttesGrotto(m, f);
+  else if (name == "brassensBullWest") batch1_parks::bull(m, f);
+  else if (name == "brassensBullEast") batch1_parks::bull(m, f);
+  else if (name == "brassensBelfry") batch1_parks::brassensBelfry(m, f);
+  else if (name == "bercyRails") batch1_parks::bercyRails(m, f);
+  else if (name == "acclimKiosk") batch1_parks::ranelaghKiosk(m, f);
+  else if (name == "tourCoupole") tourCoupole(m, f);
+  else if (name == "tourAlto") tourAlto(m, f);
+  else if (name == "templeBatignolles") templeBatignolles(m, f);
+  else if (name == "templeBelleville") templeBelleville(m, f);
+  else if (name == "monceauGateCourcelles") batch1_parks::parkGate(m, f);
+  else if (name == "monceauGateVanDyck") batch1_parks::parkGate(m, f);
+  else if (name == "monceauGateRuysdael") batch1_parks::parkGate(m, f);
+  else if (name == "monceauGateVelasquez") batch1_parks::parkGate(m, f);
+  else if (name == "monceauBridge") batch1_parks::monceauBridge(m, f);
+  else if (name == "monceauArcade") batch1_parks::monceauArcade(m, f);
+  else if (name == "monceauPyramid") batch1_parks::monceauPyramid(m, f);
+  else if (name == "tourFirst") tourFirst(m, f);
+  else if (name == "malakoffSlab") batch12_buildings::malakoffSlab(m, f);
+  else if (name == "palatino") batch12_buildings::palatino(m, f);
+  else if (name == "perretFranklin") batch12_buildings::perretFranklin(m, f);
+  else if (name == "boisLePretre") batch11_buildings::boisLePretre(m, f);
+  else if (name == "woodUp") batch11_buildings::woodUp(m, f);
+  else if (name == "heronBuilding") batch11_buildings::heronBuilding(m, f);
+  else if (name == "fondationEtatsUnis") batch11_buildings::fondationEtatsUnis(m, f);
+  else if (name == "archivesParis") batch11_buildings::archivesParis(m, f);
+  else if (name == "usineElevatrice") batch11_buildings::usineElevatrice(m, f);
+  else if (name == "chateauEauMontmartre") batch11_buildings::chateauEauMontmartre(m, f);
+  else if (name == "montsudVaugirardSlab") batch11_buildings::vaugirardSlab(m, f);
+  else if (name == "gareMontparnasseSlab") batch11_buildings::gareMontparnasseSlab(m, f);
+  else if (name == "mouchotte") batch11_buildings::mouchotte(m, f);
+  else if (name == "tourMattei") batch9_photo_towers::tourMattei(m, f);
+  else if (name == "tourMirabeau") batch9_photo_towers::tourMirabeau(m, f);
+  else if (name == "hautMesnil") batch9_photo_towers::hautMesnil(m, f);
+  else if (name == "superMontparnasse") batch9_photo_towers::superMontparnasse(m, f);
+  else if (name == "tourSequana") batch9_towers::tourSequana(m, f);
+  else if (name == "tourVandrezanne") batch9_towers::tourVandrezanne(m, f);
+  else if (name == "tourItalie37") batch9_towers::tourItalie37(m, f);
+  else if (name == "tourMercuriales") batch9_towers::tourMercuriales(m, f);
+  else if (name == "tourAlbert") batch9_towers::tourAlbert(m, f);
+  else if (name == "superChapelle") batch9_towers::superChapelle(m, f);
+  else if (name == "pullmanMontparnasse") batch9_towers::pullmanMontparnasse(m, f);
+  else if (name == "templeAnnonciation") templeAnnonciation(m, f);
+  else if (name == "templePentemont") templePentemont(m, f);
+  else if (name == "templeRedemption") templeRedemption(m, f);
+  else if (name == "templeSaintEsprit") templeSaintEsprit(m, f);
+  else if (name == "templeEtoile") templeEtoile(m, f);
+  else if (name == "fetesGrey") fetes::fetesGrey(m, f);
+  else if (name == "fetesCream19") fetes::fetesCream19(m, f);
+  else if (name == "fetesCream18") fetes::fetesCream18(m, f);
+  else if (name == "fetesCream17") fetes::fetesCream17(m, f);
+  else if (name == "fetesCream16") fetes::fetesCream16(m, f);
+  else if (name == "fetesCream15") fetes::fetesCream15(m, f);
+  else if (name == "fetesOuest") fetes::fetesOuest(m, f);
+  else if (name == "fetesNord") fetes::fetesNord(m, f);
+  else if (name == "tourFetes") fetes::tourFetes(m, f);
+  else if (name == "tourVandrezanne2") batch10_towers::tourVandrezanne2(m, f);
+  else if (name == "tourQuaiSeine") batch10_towers::tourQuaiSeine(m, f);
+  else if (name == "tourBred") batch10_towers::tourBred(m, f);
+  else if (name == "tourBlanqui") batch10_towers::tourBlanqui(m, f);
+  else if (name == "marriottRiveGauche") batch10_towers::marriottRiveGauche(m, f);
+  else if (name == "versaillesGrandTrianon") versaillesGrandTrianon(m, f);
+  else if (name == "coeurDefense") coeurDefense(m, f);
+  else if (name == "engieT1") engieT1(m, f);
+  else if (name == "cb21") cb21(m, f);
+  else if (name == "avrayEglise") avrayEglise(m, f);
+  else if (name == "tourD2") tourD2(m, f);
+  else if (name == "austerlitzCap") austerlitzCap(m, f);
+  else if (name == "terrePlein") terrePlein(m, f);
   else if (name == "saintSulpice") saintSulpice(m, f);
+  else if (name == "oratoireDuLouvre") oratoireDuLouvre(m, f);
+  else if (name == "egliseAmericaine") egliseAmericaine(m, f);
+  else if (name == "baptisteLille") baptisteLille(m, f);
+  else if (name == "christuskirche") christuskirche(m, f);
+  else if (name == "egliseBethanie") egliseBethanie(m, f);
+  else if (name == "egliseAscension") egliseAscension(m, f);
+  else if (name == "egliseAdventisteBineau") egliseAdventisteBineau(m, f);
   else if (name == "galeriesLafayette") galeriesLafayette(m, f);
   else if (name == "bourseCommerce") bourseCommerce(m, f);
   else if (name == "luxembourgPalace") luxembourgPalace(m, f);

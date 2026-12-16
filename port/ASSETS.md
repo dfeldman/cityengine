@@ -106,7 +106,7 @@ Done:
 
   | Pack | Files | Zip |
   |---|---|---|
-  | shared | 308 | 61 MB |
+  | shared | 1,187 (the whole plant catalogue) | 118 MB |
   | paris-basic | 12,846 | 151 MB |
   | sf-basic | 9,359 | 58 MB |
   | sf-advanced | 37 | 31 MB |
@@ -129,5 +129,7 @@ Done:
 To do:
 - Paris advanced: decide whether to ship one statue LOD only.
 - Downloader (Godot HTTPRequest, index -> .part -> sha256 -> rename), tested against a local server.
-- The 90 s rides may not reach every file a long ride reads, so run a long soak with GP_FILELOG and `--packs-only` to
-  catch the rest.
+- 10-minute pack-only rides (Paris mobile 2.9 km, SF desktop 2.2 km) both pass.
+  - The SF ride needed 4 plant models the short rides never read, so `pack-lists.py` now ships the whole plant
+    catalogue.
+  - The only misses left are optional landmark JSONs that do not exist on disk either.

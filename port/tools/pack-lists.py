@@ -99,6 +99,15 @@ def main():
         lists[f'{city}-advanced'] = adv - basic
     # shop interiors live in the advanced packs, not shared, even when a ride logged them
     shared -= walk('public/shop-interiors')
+    # whole catalogues a ride picks from at random: a short ride reads only some (the 10-minute SF ride found 4 more)
+    for cat in ('plants',):
+        idx = 'kits/assetkit/public/' + cat + '/index.json'
+        if idx in shared:
+            import re
+            for f in set(re.findall(r'[\w./-]+\.glb', open(bp.source(idx)).read())):
+                rel = 'kits/assetkit/public/' + cat + '/' + f
+                if os.path.isfile(bp.source(rel)):
+                    shared.add(rel)
     lists['shared'] = shared
     for k in lists:
         if k != 'shared':

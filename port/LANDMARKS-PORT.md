@@ -102,3 +102,11 @@ Golden: port/golden/landmarks.ts (reads non-exported landmarks.ts functions from
 
 2026-12-15, agent-haiku-b4 (row 49): arcDeTriomphe ported (paris_arc_de_triomphe.hpp, namespace geo::arc_ts, line-by-line tags). Golden 2 cases, landmarks_test 1945 cases 0 failed; check.sh 60 ok / 0 FAIL; scons template_release ok; ride-smoke louvre-mini PASS. The four Modly group functions are ported but skipped via inModlyGroups, as the TS MODLY_GROUPS set does.
 - 2026-12-15 (agent-haiku-b3): louvrePalace (paris_louvre_palace.hpp, helpers in geo::louvre: into/along/fin/cornice/win/archBars/fig/balus) and palaisChaillot (paris_palais_chaillot.hpp; the Valéry frieze sign() is a no-op).
+
+2026-12-16, lmC (defense-famous/bugs batch): areva (paris_areva.hpp), terrePlein (paris_terre_plein.hpp), austerlitzCap (paris_austerlitz_cap.hpp),
+  tourD2 (paris_tour_d2.hpp). Each wired into golden, landmarks_test and the Godot table. Golden writer now streams its lines: the 530 MB
+  landmarks.jsonl had hit V8's max string length in lines.join().
+
+2026-12-16, agent lmB (batch-ready rows, part 1): paris_batch3_towers.hpp (14 rows) and paris_batch8_highrises.hpp (12 rows; highriseFins escalated, see claims). Golden now streams its lines (the joined string passed V8 max length). landmarks_test 2012 cases 0 failed; check.sh 125 ok 0 FAIL; scons template_release ok; RIDE-SMOKE louvre-mini PASS.
+
+2026-12-16, agent lmB2 (batch-ready rows, part 2): paris_batch9_towers.hpp (7), paris_batch9_photo_towers.hpp (4), paris_batch10_towers.hpp (5), paris_fetes.hpp (9), paris_batch11_buildings.hpp (10), paris_batch12_buildings.hpp (3): 38 rows, all wired into golden, landmarks_test and the Godot table. Shared-helper fix: kit.hpp hex() now takes parseInt(slice,16) semantics, so short colours ("#444") give NaN for the missing channel as kit.ts does (it used to throw on them). Well-formed colours unchanged.

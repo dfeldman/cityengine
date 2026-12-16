@@ -15,7 +15,7 @@
  *   { k:'landmark', name, fit, mesh }                  a whole builder
  *   { k:'place', name, in, entry, out, probes, mesh, world }   entry + footprint -> Placement, a built model, its world vertices
  */
-import { readFileSync, mkdirSync, writeFileSync } from 'node:fs'
+import { readFileSync, mkdirSync, writeFileSync, openSync, writeSync, closeSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { transformSync } from 'esbuild'
 import { MeshBuilder } from '../../src/render/buildings.ts'
@@ -30,6 +30,8 @@ import { goldenHydrant } from '../../src/render/landmarks/sf/golden-hydrant.ts'
 import { colonneVendome } from '../../src/render/landmarks/paris/colonne-vendome.ts'
 import { tourSaintJacques } from '../../src/render/landmarks/paris/tour-saint-jacques.ts'
 import { flamelHouse } from '../../src/render/landmarks/paris/flamel-house.ts'
+import { brutBand, brutGrey, brutWarm, brutWhite, highriseBands, highriseCream, highriseFins, highriseGrey, highriseGrid, highriseSand, highriseWhite, massenaBeige, massenaWhite } from '../../src/render/landmarks/paris/batch8/highrises.ts'
+import { orguesBloc, tourTotem, superItalie, fdsRibbed, fdsBanded, fdsBalcon, fdsBronze, fdsCristal, olympiadesBar, tripode, maineMontparnasse, fdsChimney, fdsHachette, fdsParisien } from '../../src/render/landmarks/paris/batch3/towers.ts'
 import { louvrePyramid } from '../../src/render/landmarks/paris/louvre-pyramid.ts'
 import { louvrePalace } from '../../src/render/landmarks/paris/louvre-palace.ts'
 import { palaisChaillot } from '../../src/render/landmarks/paris/palais-chaillot.ts'
@@ -55,6 +57,7 @@ import { conciergerie } from '../../src/render/landmarks/paris/conciergerie.ts'
 import { bourseCommerce } from '../../src/render/landmarks/paris/museums/bourse-commerce.ts'
 import { luxembourgPalace } from '../../src/render/landmarks/paris/palaces/luxembourg.ts'
 import { pantheonFull } from '../../src/render/landmarks/paris/monuments/pantheon.ts'
+import { areva } from '../../src/render/landmarks/paris/defense-famous/areva.ts'
 import { petitPalais } from '../../src/render/landmarks/paris/petit-palais.ts'
 import { carrouselArch, porteSaintDenis, porteSaintMartin } from '../../src/render/landmarks/paris/monuments/gates.ts'
 import { grandPalais } from '../../src/render/landmarks/paris/grand-palais.ts'
@@ -84,6 +87,34 @@ import { bayBridge, bayBridgeNear } from '../../src/render/landmarks/sf/bay-brid
 import * as gt from '../../src/render/landmarks/paris/monuments/gothic.ts'
 import { pal as churchPal } from '../../src/render/landmarks/paris/monuments/churches.ts'
 import { saintEustache } from '../../src/render/landmarks/paris/monuments/saint-eustache.ts'
+import { oratoireDuLouvre, egliseAmericaine, baptisteLille, christuskirche, egliseBethanie, egliseAscension, egliseAdventisteBineau } from '../../src/render/landmarks/paris/protestant.ts'
+import { terrePlein } from '../../src/render/landmarks/paris/bugs/terre-plein.ts'
+import { austerlitzCap } from '../../src/render/landmarks/paris/bugs/austerlitz-cap.ts'
+import { tourD2 } from '../../src/render/landmarks/paris/defense-famous/tourD2.ts'
+import { avrayEglise } from '../../src/render/landmarks/paris/versailles/avray-eglise.ts'
+import { cb21 } from '../../src/render/landmarks/paris/defense-famous/cb21.ts'
+import { engieT1 } from '../../src/render/landmarks/paris/defense-famous/engieT1.ts'
+import { coeurDefense } from '../../src/render/landmarks/paris/defense-famous/coeurDefense.ts'
+import { versaillesGrandTrianon } from '../../src/render/landmarks/paris/versailles/trianon.ts'
+import { marriottRiveGauche, tourBlanqui, tourBred, tourQuaiSeine, tourVandrezanne2 } from '../../src/render/landmarks/paris/batch10/towers.ts'
+import { tourFetes, fetesNord, fetesOuest, fetesCream15, fetesCream16, fetesCream17, fetesCream18, fetesCream19, fetesGrey } from '../../src/render/landmarks/paris/batch10/fetes.ts'
+import { templeEtoile } from '../../src/render/landmarks/paris/protestant.ts'
+import { templeSaintEsprit } from '../../src/render/landmarks/paris/protestant.ts'
+import { templeRedemption } from '../../src/render/landmarks/paris/protestant.ts'
+import { templePentemont } from '../../src/render/landmarks/paris/protestant.ts'
+import { templeAnnonciation } from '../../src/render/landmarks/paris/protestant.ts'
+import { pullmanMontparnasse, superChapelle, tourAlbert, tourMercuriales, tourItalie37, tourVandrezanne, tourSequana } from '../../src/render/landmarks/paris/batch9/towers.ts'
+import { superMontparnasse, hautMesnil, tourMirabeau, tourMattei } from '../../src/render/landmarks/paris/batch9/photo-towers.ts'
+import { mouchotte, gareMontparnasseSlab, vaugirardSlab, chateauEauMontmartre, usineElevatrice, archivesParis, fondationEtatsUnis, heronBuilding, woodUp, boisLePretre } from '../../src/render/landmarks/paris/batch11/buildings.ts'
+import { perretFranklin, palatino, malakoffSlab } from '../../src/render/landmarks/paris/batch12/buildings.ts'
+import { tourFirst } from '../../src/render/landmarks/paris/defense-famous/tourFirst.ts'
+import { PARK_GATES, monceauArcade, monceauBridge, monceauPyramid } from '../../src/render/landmarks/paris/batch1/parks.ts'
+import { templeBelleville } from '../../src/render/landmarks/paris/protestant.ts'
+import { templeBatignolles } from '../../src/render/landmarks/paris/protestant.ts'
+import { tourAlto } from '../../src/render/landmarks/paris/defense-famous/tourAlto.ts'
+import { tourCoupole } from '../../src/render/landmarks/paris/defense-famous/tourCoupole.ts'
+import { BRASSENS_BULLS, bercyRails, brassensBelfry, buttesGrotto, citroenBallon, citroenJets, gloriette, mireDuSud, montsourisCascade, ranelaghKiosk, ranelaghManege, villetteDragon } from '../../src/render/landmarks/paris/batch1/parks.ts'
+import { carpeDiem } from '../../src/render/landmarks/paris/defense-famous/carpeDiem.ts'
 
 const arg = (k: string, d: string): string => process.argv.find((a) => a.startsWith(k + '='))?.slice(k.length + 1) ?? d
 const OUT = arg('out', 'port/golden/out/landmarks.jsonl'), RAND = +arg('rand', '40')
@@ -324,6 +355,46 @@ lm('goldenHydrant', goldenHydrant, { hx: 1, hz: 1, height: 1 })
 lm('colonneVendome', colonneVendome)
 lm('tourSaintJacques', tourSaintJacques)
 for (const fit of [{ hx: 7, hz: 5, height: 20 }, { hx: 4.2, hz: 3.1, height: 16 }, { hx: 12, hz: 9, height: 22 }]) lm('flamelHouse', flamelHouse, fit)
+lm('brutBand', brutBand, {hx: 14, hz: 10, height: 100})
+lm('brutBand', brutBand, {hx: 9, hz: 9, height: 70})
+lm('brutGrey', brutGrey, {hx: 14, hz: 10, height: 100})
+lm('brutGrey', brutGrey, {hx: 9, hz: 9, height: 70})
+lm('brutWarm', brutWarm, {hx: 14, hz: 10, height: 100})
+lm('brutWarm', brutWarm, {hx: 9, hz: 9, height: 70})
+lm('brutWhite', brutWhite, {hx: 14, hz: 10, height: 100})
+lm('brutWhite', brutWhite, {hx: 9, hz: 9, height: 70})
+lm('highriseBands', highriseBands, {hx: 14, hz: 10, height: 100})
+lm('highriseBands', highriseBands, {hx: 9, hz: 9, height: 70})
+lm('highriseCream', highriseCream, {hx: 14, hz: 10, height: 100})
+lm('highriseCream', highriseCream, {hx: 9, hz: 9, height: 70})
+lm('highriseGrey', highriseGrey, {hx: 14, hz: 10, height: 100})
+lm('highriseGrey', highriseGrey, {hx: 9, hz: 9, height: 70})
+lm('highriseGrid', highriseGrid, {hx: 14, hz: 10, height: 100})
+lm('highriseGrid', highriseGrid, {hx: 9, hz: 9, height: 70})
+lm('highriseSand', highriseSand, {hx: 14, hz: 10, height: 100})
+lm('highriseSand', highriseSand, {hx: 9, hz: 9, height: 70})
+lm('highriseWhite', highriseWhite, {hx: 14, hz: 10, height: 100})
+lm('highriseWhite', highriseWhite, {hx: 9, hz: 9, height: 70})
+lm('massenaBeige', massenaBeige, {hx: 14, hz: 10, height: 100})
+lm('massenaBeige', massenaBeige, {hx: 9, hz: 9, height: 70})
+lm('massenaWhite', massenaWhite, {hx: 14, hz: 10, height: 100})
+lm('massenaWhite', massenaWhite, {hx: 9, hz: 9, height: 70})
+lm('orguesBloc', orguesBloc, {hx: 14, hz: 11, height: 70})
+lm('orguesBloc', orguesBloc, {hx: 22, hz: 9, height: 100})
+lm('tourTotem', tourTotem, {hx: 14, hz: 14, height: 90})
+lm('superItalie', superItalie, {hx: 12, hz: 12, height: 112})
+lm('fdsRibbed', fdsRibbed, {hx: 20, hz: 14, height: 98})
+lm('fdsBanded', fdsBanded, {hx: 20, hz: 14, height: 98})
+lm('fdsBanded', fdsBanded, {hx: 10, hz: 8, height: 60})
+lm('fdsBalcon', fdsBalcon, {hx: 20, hz: 14, height: 98})
+lm('fdsBronze', fdsBronze, {hx: 20, hz: 14, height: 98})
+lm('fdsCristal', fdsCristal, {hx: 20, hz: 14, height: 98})
+lm('olympiadesBar', olympiadesBar, {hx: 30, hz: 8, height: 52})
+lm('tripode', tripode, {hx: 18, hz: 18, height: 60})
+lm('maineMontparnasse', maineMontparnasse, {hx: 30, hz: 14, height: 24})
+lm('fdsChimney', fdsChimney, {hx: 4, hz: 4, height: 130})
+lm('fdsHachette', fdsHachette, {hx: 25, hz: 10, height: 44})
+lm('fdsParisien', fdsParisien, {hx: 16, hz: 12, height: 56})
 lm('louvrePyramid', louvrePyramid)
 lm('louvrePalace', louvrePalace)
 lm('palaisChaillot', palaisChaillot)
@@ -345,7 +416,15 @@ const rr = (hx: number, hz: number) => [{ x: -hx, z: -hz }, { x: hx, z: -hz }, {
 const F3 = (hx: number, hz: number, height = 30) => [{ hx, hz, height }, { hx: hx * 0.6, hz: hz * 1.3, height }, { hx: hx * 1.2, hz: hz * 0.8, height, ring: rr(hx * 1.2, hz * 0.8) }]
 for (const fit of F3(87.2, 85.6)) lm('institutWings', institutWings, fit)
 for (const fit of F3(53.4, 56.1)) lm('grandeArche', grandeArche, fit)
+for (const fit of F3(20, 20, 178)) lm('areva', areva, fit)
 for (const fit of F3(28.9, 61.2)) lm('saintSulpice', saintSulpice, fit)
+for (const fit of F3(15.6, 22.4)) lm('oratoireDuLouvre', oratoireDuLouvre, fit)
+for (const fit of F3(13.2, 19.5)) lm('egliseAmericaine', egliseAmericaine, fit)
+for (const fit of F3(14.1, 19.1)) lm('baptisteLille', baptisteLille, fit)
+for (const fit of F3(19.4, 9.5)) lm('christuskirche', christuskirche, fit)
+for (const fit of F3(12.1, 12.6)) lm('egliseBethanie', egliseBethanie, fit)
+for (const fit of F3(11.1, 14.5)) lm('egliseAscension', egliseAscension, fit)
+for (const fit of F3(16.3, 14.0)) lm('egliseAdventisteBineau', egliseAdventisteBineau, fit)
 for (const fit of F3(64.9, 59.8)) lm('galeriesLafayette', galeriesLafayette, fit)
 lm('conciergerie', conciergerie)
 for (const fit of F3(35, 35)) lm('bourseCommerce', bourseCommerce, fit)
@@ -445,6 +524,91 @@ lm('bayBridge', bayBridge, { hx: 20, hz: 20, height: 100 })
 lm('bayBridgeNear', bayBridgeNear, { hx: 20, hz: 20, height: 100 })
 data('goldenGateDeckY', { zs: [-1700, -900, -640, -300, 0, 400, 640, 700, 1100, 1300] }, [-1700, -900, -640, -300, 0, 400, 640, 700, 1100, 1300].map(goldenGateDeckY))
 
+lm('terrePlein', terrePlein, { hx: 12, hz: 9, height: 30 })
+lm('austerlitzCap', austerlitzCap, { hx: 20, hz: 20, height: 30 })
+lm('tourD2', tourD2, { hx: 20, hz: 20, height: 171, ring: rr(20, 20) })
+lm('avrayEglise', avrayEglise, { hx: 14, hz: 8, height: 12 })
+lm('cb21', cb21, { hx: 20, hz: 20, height: 179, ring: rr(20, 20) })
+lm('engieT1', engieT1, { hx: 30, hz: 30, height: 167 })
+lm('coeurDefense', coeurDefense, { hx: 60, hz: 40, height: 149 })
+lm('versaillesGrandTrianon', versaillesGrandTrianon, { hx: 40, hz: 25, height: 12, ring: rr(40, 25) })
+lm('marriottRiveGauche', marriottRiveGauche, {hx: 12, hz: 12, height: 54})
+lm('tourBlanqui', tourBlanqui, {hx: 12, hz: 12, height: 66})
+lm('tourBred', tourBred, {hx: 12, hz: 12, height: 63})
+lm('tourQuaiSeine', tourQuaiSeine, {hx: 12, hz: 12, height: 93})
+lm('tourVandrezanne2', tourVandrezanne2, {hx: 12, hz: 12, height: 91})
+lm('tourVandrezanne2', tourVandrezanne2, {hx: 9, hz: 9, height: 70})
+lm('tourFetes', tourFetes, {hx: 14, hz: 14, height: 80})
+lm('fetesNord', fetesNord, {hx: 14, hz: 14, height: 58})
+lm('fetesOuest', fetesOuest, {hx: 14, hz: 14, height: 47})
+lm('fetesCream15', fetesCream15, {hx: 14, hz: 14, height: 46})
+lm('fetesCream16', fetesCream16, {hx: 14, hz: 14, height: 49})
+lm('fetesCream17', fetesCream17, {hx: 14, hz: 14, height: 52})
+lm('fetesCream17', fetesCream17, {hx: 9, hz: 9, height: 52})
+lm('fetesCream18', fetesCream18, {hx: 14, hz: 14, height: 55})
+lm('fetesCream19', fetesCream19, {hx: 14, hz: 14, height: 58})
+lm('fetesCream19', fetesCream19, {hx: 9, hz: 9, height: 58})
+lm('fetesGrey', fetesGrey, {hx: 14, hz: 14, height: 55})
+lm('templeEtoile', templeEtoile, F3(21.4, 23.3))
+lm('templeSaintEsprit', templeSaintEsprit, F3(17.4, 17.8))
+lm('templeRedemption', templeRedemption, F3(18.9, 14.1))
+lm('templePentemont', templePentemont, F3(17.2, 19.5))
+lm('templeAnnonciation', templeAnnonciation, F3(19.5, 16.9))
+lm('pullmanMontparnasse', pullmanMontparnasse, {hx: 14, hz: 14, height: 116})
+lm('superChapelle', superChapelle, {hx: 12, hz: 12, height: 78})
+lm('tourAlbert', tourAlbert, {hx: 12, hz: 12, height: 66})
+lm('tourMercuriales', tourMercuriales, {hx: 12, hz: 12, height: 122})
+lm('tourMercuriales', tourMercuriales, {hx: 9, hz: 9, height: 100})
+lm('tourItalie37', tourItalie37, {hx: 14, hz: 14, height: 104})
+lm('tourVandrezanne', tourVandrezanne, {hx: 12, hz: 12, height: 92})
+lm('tourVandrezanne', tourVandrezanne, {hx: 9, hz: 9, height: 70})
+lm('tourSequana', tourSequana, {hx: 14, hz: 14, height: 100})
+lm('superMontparnasse', superMontparnasse, {hx: 16, hz: 12, height: 88})
+lm('hautMesnil', hautMesnil, {hx: 14, hz: 10, height: 58})
+lm('hautMesnil', hautMesnil, {hx: 12, hz: 12, height: 58})
+lm('hautMesnil', hautMesnil, {hx: 10, hz: 10, height: 50})
+lm('tourMirabeau', tourMirabeau, {hx: 12, hz: 12, height: 74})
+lm('tourMattei', tourMattei, {hx: 12, hz: 12, height: 59})
+lm('mouchotte', mouchotte, {hx: 14, hz: 10, height: 49})
+lm('gareMontparnasseSlab', gareMontparnasseSlab, {hx: 14, hz: 10, height: 78})
+lm('montsudVaugirardSlab', vaugirardSlab, {hx: 14, hz: 10, height: 56})
+lm('chateauEauMontmartre', chateauEauMontmartre, {hx: 6.5, hz: 6.5, height: 52})
+lm('usineElevatrice', usineElevatrice, {hx: 12, hz: 8, height: 13})
+lm('archivesParis', archivesParis, {hx: 12, hz: 12, height: 29})
+lm('fondationEtatsUnis', fondationEtatsUnis, {hx: 14, hz: 10, height: 19})
+lm('heronBuilding', heronBuilding, {hx: 12, hz: 12, height: 68})
+lm('woodUp', woodUp, {hx: 12, hz: 12, height: 50})
+lm('boisLePretre', boisLePretre, {hx: 12, hz: 12, height: 51})
+lm('perretFranklin', perretFranklin, {hx: 12, hz: 14, height: 30})
+lm('palatino', palatino, {hx: 14, hz: 12, height: 60})
+lm('malakoffSlab', malakoffSlab, {hx: 16, hz: 6, height: 75})
+lm('tourFirst', tourFirst, { hx: 40, hz: 42, height: 259, ring: rr(40, 42) })
+lm('monceauPyramid', monceauPyramid, {hx: 4, hz: 4, height: 8})
+lm('monceauArcade', monceauArcade, {hx: 5, hz: 1.5, height: 9})
+lm('monceauBridge', monceauBridge, {hx: 8, hz: 2, height: 3})
+lm('monceauGateVelasquez', PARK_GATES.monceauGateVelasquez, {hx: 16, hz: 5, height: 7})
+lm('monceauGateRuysdael', PARK_GATES.monceauGateRuysdael, {hx: 16, hz: 5, height: 7})
+lm('monceauGateVanDyck', PARK_GATES.monceauGateVanDyck, {hx: 16, hz: 5, height: 7})
+lm('monceauGateCourcelles', PARK_GATES.monceauGateCourcelles, {hx: 16, hz: 5, height: 7})
+lm('templeBelleville', templeBelleville, F3(18.5, 16.7))
+lm('templeBatignolles', templeBatignolles, F3(19.3, 19.7))
+lm('tourAlto', tourAlto, { hx: 25, hz: 25, height: 154, ring: rr(25, 25) })
+lm('tourCoupole', tourCoupole, { hx: 30, hz: 50, height: 179 })
+lm('acclimKiosk', ranelaghKiosk, {hx: 5, hz: 5, height: 7})
+lm('bercyRails', bercyRails, {hx: 60, hz: 60, height: 1})
+lm('brassensBelfry', brassensBelfry, {hx: 10, hz: 7, height: 24})
+lm('brassensBullEast', BRASSENS_BULLS.brassensBullEast, {hx: 2, hz: 1.5, height: 3})
+lm('brassensBullWest', BRASSENS_BULLS.brassensBullWest, {hx: 2, hz: 1.5, height: 3})
+lm('buttesGrotto', buttesGrotto, {hx: 13, hz: 7, height: 15})
+lm('citroenBallon', citroenBallon, {hx: 11, hz: 11, height: 1})
+lm('citroenJets', citroenJets, {hx: 24, hz: 15, height: 3})
+lm('gloriette', gloriette, {hx: 3, hz: 3, height: 8})
+lm('mireDuSud', mireDuSud, {hx: 1, hz: 1, height: 5})
+lm('montsourisCascade', montsourisCascade, {hx: 7, hz: 4, height: 5})
+lm('ranelaghKiosk', ranelaghKiosk, {hx: 5, hz: 5, height: 7})
+lm('ranelaghManege', ranelaghManege, {hx: 4, hz: 4, height: 5})
+lm('villetteDragon', villetteDragon, {hx: 33, hz: 6, height: 18})
+lm('carpeDiem', carpeDiem, { hx: 30, hz: 35, height: 166, ring: rr(30, 35) })
 // ---- parisCivic (recipes.ts) and what it stands on: civic, hotel, facade, church, tower ----
 const rectRing = (hx: number, hz: number) => [{ x: -hx, z: -hz }, { x: hx, z: -hz }, { x: hx, z: hz }, { x: -hx, z: hz }]
 const cv = (kit: any, hx: number, hz: number, height: number, extra: any = {}): void =>
@@ -576,5 +740,8 @@ for (const c of CASES) {
   })
 }
 mkdirSync(dirname(OUT), { recursive: true })
-writeFileSync(OUT, lines.join('\n') + '\n')
+// streamed line by line: the joined string passes V8's max length (~512 MB) once the golden is this big
+const fd = openSync(OUT, 'w')
+for (const l of lines) writeSync(fd, l + '\n')
+closeSync(fd)
 console.log(`${lines.length} lines → ${OUT}`)

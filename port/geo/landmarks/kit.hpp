@@ -2,6 +2,7 @@
 // pediment, dome, pinnacle, turret, rotated, fourSides, beam, placed, courtFacade, courtWalls. Line-by-line; `// kit.ts:N`.
 // (re-exports box/disc/prism from models.hpp and classicalColumn/lathe/tierFor from column.hpp, as kit.ts does)
 #pragma once
+#include <cmath>
 #include <functional>
 #include <string>
 #include "column.hpp"
@@ -16,7 +17,17 @@ enum class CourtWall { far, near, side };
 inline Rgb hex(const std::string& h) {
   std::string s;
   for (char ch : h) if (ch != '#') s += ch;  // replace('#','') removes the first '#'; same for a well-formed colour
-  auto byte = [&](size_t at) { return (double)std::stoi(s.substr(at, 2), nullptr, 16) / 255; };
+  // kit.ts hex: parseInt(slice, 16) / 255 per channel, so a short colour ('#444') gives NaN for the missing channel, as in JS
+  auto parse = [](const std::string& t) {
+    double v = 0; bool any = false;
+    for (char c : t) {
+      int d;
+      if (c >= '0' && c <= '9') d = c - '0'; else if (c >= 'a' && c <= 'f') d = c - 'a' + 10; else if (c >= 'A' && c <= 'F') d = c - 'A' + 10; else break;
+      v = v * 16 + d; any = true;
+    }
+    return any ? v : NAN;
+  };
+  auto byte = [&](size_t at) { return parse(at < s.size() ? s.substr(at, 2) : std::string()) / 255; };
   return {byte(0), byte(2), byte(4)};
 }
 // kit.ts:27
