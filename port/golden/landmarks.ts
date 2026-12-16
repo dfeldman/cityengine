@@ -169,6 +169,19 @@ import { hallSaintMartin, hallSaintQuentin, hallSecretan } from '../../src/rende
 import { egliseSaintPierre } from '../../src/render/landmarks/paris/protestant.ts'
 import { pavillonGabriel, pavillonLaurent, pavillonLedoyen, pavillonLenotre, theatreConcorde } from '../../src/render/landmarks/paris/audit/champs-pavilions.ts'
 import { bnfEsplanadeDeck, squareVertGalant } from '../../src/render/landmarks/paris/audit/landscape.ts'
+import { pagodeAsiatiqueRouge } from '../../src/render/landmarks/paris/worship.ts'
+import { ministereCulture } from '../../src/render/landmarks/paris/audit/ministere-culture.ts'
+import { templeTeoChew } from '../../src/render/landmarks/paris/worship.ts'
+import { cloudReservoir } from '../../src/render/landmarks/paris/versailles/road.ts'
+import { cloudRond } from '../../src/render/landmarks/paris/versailles/road.ts'
+import { breteuil } from '../../src/render/landmarks/paris/versailles/road.ts'
+import { cloudFronton } from '../../src/render/landmarks/paris/versailles/road.ts'
+import { cloudGate } from '../../src/render/landmarks/paris/versailles/road.ts'
+import { avrayFontaine } from '../../src/render/landmarks/paris/versailles/road.ts'
+import { VERSAILLES_ROAD } from '../../src/render/landmarks/paris/versailles/road.ts'
+import { grandeGalerieEvolution } from '../../src/render/landmarks/paris/audit/evolution.ts'
+import { versaillesPetitTrianon } from '../../src/render/landmarks/paris/versailles/trianon.ts'
+import { TRIANON_BUILDERS } from '../../src/render/landmarks/paris/versailles/trianon.ts'
 
 const arg = (k: string, d: string): string => process.argv.find((a) => a.startsWith(k + '='))?.slice(k.length + 1) ?? d
 const OUT = arg('out', 'port/golden/out/landmarks.jsonl'), RAND = +arg('rand', '40')
@@ -749,6 +762,31 @@ lm('pavillonLaurent', pavillonLaurent, { hx: 12, hz: 14, height: 9.6, ring: rr(1
 lm('pavillonLenotre', pavillonLenotre, { hx: 13, hz: 12, height: 11, ring: rr(13, 12) })
 lm('squareVertGalant', squareVertGalant, { hx: 30, hz: 20, height: 3, ring: rr(30, 20) })
 lm('bnfEsplanadeDeck', bnfEsplanadeDeck, { hx: 60, hz: 50, height: 20, ring: rr(60, 50) })
+lm('pagodeAsiatiqueRouge', pagodeAsiatiqueRouge, { hx: 5, hz: 5, height: 8.5, ring: rr(5, 5) })
+lm('ministereCulture', ministereCulture, { hx: 20, hz: 12, height: 29, ring: [{ x: -20, z: -10 }, { x: 20, z: -10 }, { x: 20, z: 0 }, { x: 8, z: 0 }, { x: 8, z: 12 }, { x: -20, z: 12 }] })
+lm('templeTeoChew', templeTeoChew, { hx: 4.5, hz: 6, height: 8, ring: rr(4.5, 6) })
+lm('cloudReservoir', cloudReservoir, { hx: 22, hz: 22, height: 12, ring: rr(22, 22) })
+lm('cloudRond', cloudRond, { hx: 22, hz: 22, height: 12, ring: rr(22, 22) })
+lm('breteuil', breteuil, { hx: 22, hz: 22, height: 12, ring: rr(22, 22) })
+lm('cloudFronton', cloudFronton, { hx: 22, hz: 22, height: 12, ring: rr(22, 22) })
+lm('cloudGate', cloudGate, { hx: 22, hz: 22, height: 12, ring: rr(22, 22) })
+lm('avrayFontaine', avrayFontaine, { hx: 22, hz: 22, height: 12, ring: rr(22, 22) })
+lm('sevresMusee', VERSAILLES_ROAD.sevresMusee, { hx: 22, hz: 22, height: 12, ring: rr(22, 22) })
+lm('sevresMairie', VERSAILLES_ROAD.sevresMairie, { hx: 22, hz: 22, height: 12, ring: rr(22, 22) })
+lm('chavilleMairie', VERSAILLES_ROAD.chavilleMairie, { hx: 22, hz: 22, height: 12, ring: rr(22, 22) })
+lm('avrayMairie', VERSAILLES_ROAD.avrayMairie, { hx: 22, hz: 22, height: 12, ring: rr(22, 22) })
+lm('grandeGalerieEvolution', grandeGalerieEvolution, { hx: 45, hz: 29, height: 30, ring: [{ x: -45, z: -30 }, { x: 45, z: -28 }, { x: 45, z: 28 }, { x: -45, z: 30 }] })
+lm('versaillesPetitTrianon', versaillesPetitTrianon, { hx: 22, hz: 22, height: 12, ring: rr(22, 22) })
+lm('hameauMaisonReine', TRIANON_BUILDERS.hameauMaisonReine, { hx: 22, hz: 22, height: 12, ring: rr(22, 22) })
+lm('hameauBillard', TRIANON_BUILDERS.hameauBillard, { hx: 22, hz: 22, height: 12, ring: rr(22, 22) })
+lm('hameauMoulin', TRIANON_BUILDERS.hameauMoulin, { hx: 22, hz: 22, height: 12, ring: rr(22, 22) })
+lm('hameauRechauffoir', TRIANON_BUILDERS.hameauRechauffoir, { hx: 22, hz: 22, height: 12, ring: rr(22, 22) })
+lm('hameauBoudoir', TRIANON_BUILDERS.hameauBoudoir, { hx: 22, hz: 22, height: 12, ring: rr(22, 22) })
+lm('hameauLaiterie', TRIANON_BUILDERS.hameauLaiterie, { hx: 22, hz: 22, height: 12, ring: rr(22, 22) })
+lm('hameauColombier', TRIANON_BUILDERS.hameauColombier, { hx: 22, hz: 22, height: 12, ring: rr(22, 22) })
+lm('hameauGarde', TRIANON_BUILDERS.hameauGarde, { hx: 22, hz: 22, height: 12, ring: rr(22, 22) })
+lm('hameauFerme', TRIANON_BUILDERS.hameauFerme, { hx: 22, hz: 22, height: 12, ring: rr(22, 22) })
+lm('hameauMarlborough', TRIANON_BUILDERS.hameauMarlborough, { hx: 22, hz: 22, height: 12, ring: rr(22, 22) })
 // ---- parisCivic (recipes.ts) and what it stands on: civic, hotel, facade, church, tower ----
 const rectRing = (hx: number, hz: number) => [{ x: -hx, z: -hz }, { x: hx, z: -hz }, { x: hx, z: hz }, { x: -hx, z: hz }]
 const cv = (kit: any, hx: number, hz: number, height: number, extra: any = {}): void =>

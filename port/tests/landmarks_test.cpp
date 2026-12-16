@@ -23,6 +23,12 @@
 #include "landmarks/paris_fetes.hpp"
 #include "landmarks/paris_batch10_towers.hpp"
 #include "landmarks/paris_areva.hpp"
+#include "landmarks/paris_trianon.hpp"
+#include "landmarks/paris_audit_evolution.hpp"
+#include "landmarks/paris_versailles_road.hpp"
+#include "landmarks/paris_templeTeoChew.hpp"
+#include "landmarks/paris_audit_ministere_culture.hpp"
+#include "landmarks/paris_pagodeAsiatiqueRouge.hpp"
 #include "landmarks/paris_audit_landscape.hpp"
 #include "landmarks/paris_audit_champs_pavilions.hpp"
 #include "landmarks/paris_egliseSaintPierre.hpp"
@@ -90,7 +96,6 @@
 #include "landmarks/paris_temple_redemption.hpp"
 #include "landmarks/paris_temple_saint_esprit.hpp"
 #include "landmarks/paris_temple_etoile.hpp"
-#include "landmarks/paris_trianon.hpp"
 #include "landmarks/paris_coeur_defense.hpp"
 #include "landmarks/paris_engie_t1.hpp"
 #include "landmarks/paris_cb21.hpp"
@@ -542,6 +547,31 @@ static void build(const std::string& name, MeshBuilder& m, const Json& fit) {
   else if (name == "institutWings") institutWings(m, f);
   else if (name == "grandeArche") grandeArche(m, f);
   else if (name == "areva") areva(m, f);
+  else if (name == "versaillesPetitTrianon") versaillesPetitTrianon(m, f);
+  else if (name == "hameauMaisonReine") hameauMaisonReine(m, f);
+  else if (name == "hameauBillard") hameauBillard(m, f);
+  else if (name == "hameauMoulin") hameauMoulin(m, f);
+  else if (name == "hameauRechauffoir") hameauRechauffoir(m, f);
+  else if (name == "hameauBoudoir") hameauBoudoir(m, f);
+  else if (name == "hameauLaiterie") hameauLaiterie(m, f);
+  else if (name == "hameauColombier") hameauColombier(m, f);
+  else if (name == "hameauGarde") hameauGarde(m, f);
+  else if (name == "hameauFerme") hameauFerme(m, f);
+  else if (name == "hameauMarlborough") hameauMarlborough(m, f);
+  else if (name == "grandeGalerieEvolution") audit_evolution::grandeGalerieEvolution(m, f);
+  else if (name == "avrayFontaine") avrayFontaine(m, f);
+  else if (name == "cloudGate") cloudGate(m, f);
+  else if (name == "cloudFronton") cloudFronton(m, f);
+  else if (name == "breteuil") breteuil(m, f);
+  else if (name == "sevresMusee") sevresMusee(m, f);
+  else if (name == "sevresMairie") sevresMairie(m, f);
+  else if (name == "chavilleMairie") chavilleMairie(m, f);
+  else if (name == "avrayMairie") avrayMairie(m, f);
+  else if (name == "cloudRond") cloudRond(m, f);
+  else if (name == "cloudReservoir") cloudReservoir(m, f);
+  else if (name == "templeTeoChew") templeTeoChew(m, f);
+  else if (name == "ministereCulture") audit_ministere_culture::ministereCulture(m, f);
+  else if (name == "pagodeAsiatiqueRouge") pagodeAsiatiqueRouge(m, f);
   else if (name == "bnfEsplanadeDeck") audit_landscape::bnfEsplanadeDeck(m, f);
   else if (name == "squareVertGalant") audit_landscape::squareVertGalant(m, f);
   else if (name == "pavillonLenotre") audit_champs_pavilions::pavillonLenotre(m, f);

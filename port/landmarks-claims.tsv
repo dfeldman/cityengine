@@ -196,3 +196,12 @@ paris/audit/iron-halls.ts	lmB8	2026-12-16	done	hallSecretan, hallSaintQuentin, h
 paris/audit/champs-pavilions.ts	lmB8	2026-12-16	done	pavillonGabriel, theatreConcorde, pavillonLedoyen, pavillonLaurent, pavillonLenotre, paris_audit_champs_pavilions.hpp (golden 0 failed)
 paris/protestant.ts	lmA9	2026-12-16	done	egliseSaintPierre, paris_egliseSaintPierre.hpp (golden 0 failed, F3(12.1, 9.3))
 paris/audit/landscape.ts	lmB8	2026-12-16	done	squareVertGalant, bnfEsplanadeDeck, paris_audit_landscape.hpp (golden 0 failed)
+paris/worship.ts	lmA10	2026-12-16	done	pagodeAsiatiqueRouge, paris_pagodeAsiatiqueRouge.hpp (golden 0 failed, F(5,5,8.5))
+paris/worship.ts	lmA10	2026-12-16	done	templeTeoChew, paris_templeTeoChew.hpp (golden 0 failed, rect fit hx4.5 hz6 h8)
+paris/versailles/road.ts	lmC9	2026-12-16	escalate	cloudStatues: tp::topiaryCone lives in garden_plant.hpp, which pulls street_extras.hpp; its geo::ClockOpts clashes with landmarks/parts.hpp ClockOpts (needs a shared rename). Not in paris_versailles_road.hpp
+paris/versailles/road.ts	lmC9	2026-12-16	done	cloudReservoir, cloudRond, breteuil, cloudFronton, cloudGate, avrayFontaine, paris_versailles_road.hpp (golden 0 failed)
+paris/versailles/road.ts	lmC9	2026-12-16	done	sevresMusee, sevresMairie, chavilleMairie, avrayMairie (civicOf split per building; paris_versailles_road.hpp; golden 0 failed)
+paris/versailles/trianon.ts	lmC9	2026-12-16	done	versaillesPetitTrianon, paris_trianon.hpp (golden 0 failed)
+paris/versailles/trianon.ts	lmC9	2026-12-16	done	hameauMaisonReine, hameauBillard, hameauMoulin, hameauRechauffoir, hameauBoudoir, hameauLaiterie, hameauColombier, hameauGarde, hameauFerme, hameauMarlborough, paris_trianon.hpp (golden 0 failed)
+paris/audit/ministere-culture.ts	lmB9	2026-12-16	done	ministereCulture (paris_audit_ministere_culture.hpp), wired; golden 0 failed
+paris/audit/evolution.ts	lmB9	2026-12-16	done	grandeGalerieEvolution (paris_audit_evolution.hpp), wired; test 2336 cases 0 failed

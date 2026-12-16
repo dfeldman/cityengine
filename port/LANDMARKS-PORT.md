@@ -119,3 +119,7 @@ Golden: port/golden/landmarks.ts (reads non-exported landmarks.ts functions from
 - paris/audit/iron-halls.ts: hallSecretan, hallSaintQuentin, hallSaintMartin (paris_audit_iron_halls.hpp).
 - paris/audit/champs-pavilions.ts: pavillonGabriel, theatreConcorde, pavillonLedoyen, pavillonLaurent, pavillonLenotre (paris_audit_champs_pavilions.hpp).
 - paris/audit/landscape.ts: squareVertGalant, bnfEsplanadeDeck (paris_audit_landscape.hpp).
+
+## Ported here (lmC9, 2026-12-16)
+- paris/versailles/road.ts: cloudReservoir, cloudRond, breteuil, cloudFronton, cloudGate, avrayFontaine, and the civic buildings sevresMusee, sevresMairie, chavilleMairie, avrayMairie in port/geo/landmarks/paris_versailles_road.hpp. cloudStatues is escalated: tp::topiaryCone (garden_plant.hpp) cannot be included alongside landmarks/parts.hpp, since geo::ClockOpts is defined in both street_extras.hpp and parts.hpp.
+- paris/versailles/trianon.ts: versaillesPetitTrianon and the ten hameau cottages added to port/geo/landmarks/paris_trianon.hpp.
