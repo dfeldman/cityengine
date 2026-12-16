@@ -123,3 +123,6 @@ Golden: port/golden/landmarks.ts (reads non-exported landmarks.ts functions from
 ## Ported here (lmC9, 2026-12-16)
 - paris/versailles/road.ts: cloudReservoir, cloudRond, breteuil, cloudFronton, cloudGate, avrayFontaine, and the civic buildings sevresMusee, sevresMairie, chavilleMairie, avrayMairie in port/geo/landmarks/paris_versailles_road.hpp. cloudStatues is escalated: tp::topiaryCone (garden_plant.hpp) cannot be included alongside landmarks/parts.hpp, since geo::ClockOpts is defined in both street_extras.hpp and parts.hpp.
 - paris/versailles/trianon.ts: versaillesPetitTrianon and the ten hameau cottages added to port/geo/landmarks/paris_trianon.hpp.
+
+## Ported here (sfP1, 2026-12-16)
+- sf/piers.ts: geo/landmarks/sf_piers.hpp — pier() bulkhead+shed, 21 presets and pier15 (sf_piers_ts::has/build). sign/signText are documented no-ops. Wired in golden (SF_BUILDERS loop), landmarks_test.cpp and godot/src/landmarks_port.cpp.

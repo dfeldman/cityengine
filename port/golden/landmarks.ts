@@ -207,6 +207,15 @@ import { tourPascalA } from '../../src/render/landmarks/paris/defense2/tourPasca
 import { tourPascalB } from '../../src/render/landmarks/paris/defense2/tourPascalB.ts'
 import { tourIdemia } from '../../src/render/landmarks/paris/defense2/tourIdemia.ts'
 import { lePacifique } from '../../src/render/landmarks/paris/defense2/lePacifique.ts'
+import { tokyoParvis } from '../../src/render/landmarks/paris/palaces/tokyo.ts'
+import { residenceLouisPouey } from '../../src/render/landmarks/paris/defense2/residenceLouisPouey.ts'
+import { apollonia } from '../../src/render/landmarks/paris/defense2/apollonia.ts'
+import { leColisee } from '../../src/render/landmarks/paris/defense2/leColisee.ts'
+import { drouot } from '../../src/render/landmarks/paris/palaces/drouot.ts'
+import { quartierAudranA } from '../../src/render/landmarks/paris/defense2/quartierAudranA.ts'
+import { quartierAudranB } from '../../src/render/landmarks/paris/defense2/quartierAudranB.ts'
+import { espace21 } from '../../src/render/landmarks/paris/defense2/espace21.ts'
+import { brongniart } from '../../src/render/landmarks/paris/palaces/brongniart.ts'
 
 const arg = (k: string, d: string): string => process.argv.find((a) => a.startsWith(k + '='))?.slice(k.length + 1) ?? d
 const OUT = arg('out', 'port/golden/out/landmarks.jsonl'), RAND = +arg('rand', '40')
@@ -847,6 +856,15 @@ lm('tourPascalA', tourPascalA, { hx: 20, hz: 20, height: 60 })
 lm('tourPascalB', tourPascalB, { hx: 20, hz: 20, height: 88.1 })
 lm('tourIdemia', tourIdemia, { hx: 20, hz: 20, height: 45.6 })
 lm('lePacifique', lePacifique, { hx: 20, hz: 20, height: 44 })
+lm('tokyoParvis', tokyoParvis, { hx: 30, hz: 40, height: 20, ring: rr(30, 40) })
+lm('residenceLouisPouey', residenceLouisPouey, { hx: 20, hz: 20, height: 42.6 })
+lm('apollonia', apollonia, { hx: 20, hz: 20, height: 40 })
+lm('leColisee', leColisee, { hx: 20, hz: 20, height: 40 })
+lm('drouot', drouot, { hx: 35, hz: 28.8, height: 24, ring: rr(35, 28.8) })
+lm('quartierAudranA', quartierAudranA, { hx: 20, hz: 20, height: 44.4 })
+lm('quartierAudranB', quartierAudranB, { hx: 20, hz: 20, height: 44.5 })
+lm('espace21', espace21, { hx: 20, hz: 20, height: 40 })
+lm('brongniart', brongniart, { hx: 35.7, hz: 39.6, height: 20, ring: rr(35.7, 39.6) })
 // ---- parisCivic (recipes.ts) and what it stands on: civic, hotel, facade, church, tower ----
 const rectRing = (hx: number, hz: number) => [{ x: -hx, z: -hz }, { x: hx, z: -hz }, { x: hx, z: hz }, { x: -hx, z: hz }]
 const cv = (kit: any, hx: number, hz: number, height: number, extra: any = {}): void =>
@@ -903,6 +921,8 @@ for (const r of (JSON.parse(readFileSync('port/golden/sf-recipe-rows.json', 'utf
 { const FR = JSON.parse(readFileSync('port/golden/sf-facade-rows.json', 'utf8')) as { fits: any[]; rows: { key: string }[] }; for (const r of FR.rows) for (const fit of FR.fits) lm(r.key, SF_BUILDERS[r.key], fit) }
 // ---- SF tower rows (agent recipes): keys whose builder is exactly tower(out, fit, spec), listed by port/tools/gen-tower-rows.ts
 { const TR = JSON.parse(readFileSync('port/golden/sf-tower-rows.json', 'utf8')) as { fits: any[]; rows: { key: string }[] }; for (const r of TR.rows) for (const fit of TR.fits) lm(r.key, SF_BUILDERS[r.key], fit) }
+// ---- SF piers (piers.ts): the shared pier() builder's 22 keys, ported in geo/landmarks/sf_piers.hpp
+{ const PIER_KEYS = ['pier1', 'pier3', 'pier5', 'pier9', 'pier15', 'pier17', 'pier19', 'pier23', 'pier24', 'pier26', 'pier28', 'pier29', 'pier31', 'pier33', 'pier35', 'pier38', 'pier40', 'pier45', 'pier48', 'fortMasonPier1', 'fortMasonPier2', 'fortMasonPier3']; const PIER_FITS = [{ hx: 12, hz: 9, height: 30, ring: rr(12, 9) }, { hx: 8, hz: 14, height: 0 }, { hx: 40, hz: 14, height: 14 }]; for (const k of PIER_KEYS) for (const fit of PIER_FITS) lm(k, SF_BUILDERS[k], fit) }
 { const PR = JSON.parse(readFileSync('port/golden/paris-tower-rows.json', 'utf8')) as { fits: any[]; rows: { key: string }[] }; for (const r of PR.rows) for (const fit of PR.fits) lm(r.key, PROCEDURAL[r.key] as any, fit) }  // Paris tower rows (CITY=paris gen-tower-rows.ts)
 
 // ---- placement: entry + footprint -> Placement; MIRROR of placeSteps (landmarks.ts:1572-1672) ----

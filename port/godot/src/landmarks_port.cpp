@@ -32,6 +32,15 @@
 #include "landmarks/paris_institut_wings.hpp"
 #include "landmarks/paris_grande_arche.hpp"
 #include "landmarks/paris_areva.hpp"
+#include "landmarks/paris_brongniart.hpp"
+#include "landmarks/paris_espace21.hpp"
+#include "landmarks/paris_quartier_audran_b.hpp"
+#include "landmarks/paris_quartier_audran_a.hpp"
+#include "landmarks/paris_drouot.hpp"
+#include "landmarks/paris_le_colisee.hpp"
+#include "landmarks/paris_apollonia.hpp"
+#include "landmarks/paris_residence_louis_pouey.hpp"
+#include "landmarks/paris_tokyoParvis.hpp"
 #include "landmarks/paris_le_pacifique.hpp"
 #include "landmarks/paris_tour_idemia.hpp"
 #include "landmarks/paris_tour_pascal_b.hpp"
@@ -48,6 +57,7 @@
 #include "landmarks/sf_recipe_rows.hpp"
 #include "landmarks/sf_facade_rows.hpp"
 #include "landmarks/sf_tower_rows.hpp"
+#include "landmarks/sf_piers.hpp"
 #include "landmarks/paris_tower_rows.hpp"
 #include "landmarks/paris_trianon.hpp"
 #include "landmarks/paris_audit_evolution.hpp"
@@ -274,6 +284,15 @@ static const std::unordered_map<std::string, BuildFn>& table() {
     {"institutWings", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::institutWings(mb, p.built); }},
     {"grandeArche", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::grandeArche(mb, p.built); }},
     {"areva", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::areva(mb, p.built); }},
+    {"brongniart", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::brongniart(mb, p.built); }},
+    {"espace21", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::espace21(mb, p.built); }},
+    {"quartierAudranB", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::quartierAudranB(mb, p.built); }},
+    {"quartierAudranA", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::quartierAudranA(mb, p.built); }},
+    {"drouot", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::drouot(mb, p.built); }},
+    {"leColisee", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::leColisee(mb, p.built); }},
+    {"apollonia", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::apollonia(mb, p.built); }},
+    {"residenceLouisPouey", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::residenceLouisPouey(mb, p.built); }},
+    {"tokyoParvis", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::tokyoParvis(mb, p.built); }},
     {"lePacifique", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::lePacifique(mb, p.built); }},
     {"tourIdemia", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::tourIdemia(mb, p.built); }},
     {"tourPascalB", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::tourPascalB(mb, p.built); }},
@@ -576,14 +595,14 @@ static const std::unordered_map<std::string, BuildFn>& table() {
   };
   return T;
 }
-bool isPorted(const std::string& name) { return table().count(name) != 0 || geo::sf_recipe_rows::has(name) || geo::sf_facade_rows::has(name) || geo::sf_tower_rows::has(name) || geo::paris_tower_rows::has(name); }  // + SF recipe and facade rows (generated)
+bool isPorted(const std::string& name) { return table().count(name) != 0 || geo::sf_recipe_rows::has(name) || geo::sf_facade_rows::has(name) || geo::sf_tower_rows::has(name) || geo::sf_piers_ts::has(name) || geo::paris_tower_rows::has(name); }  // + SF recipe and facade rows (generated)
 
 bool build(const Input& in, const HeightAt& h, Output& out) {
   const geo::Placement p = place(in, h);
   geo::MeshBuilder mb;
   const auto it = table().find(in.proc);
   if (it == table().end()) {
-    try { if (!geo::sf_recipe_rows::build(in.proc, mb, p.built) && !geo::sf_facade_rows::build(in.proc, mb, p.built) && !geo::sf_tower_rows::build(in.proc, mb, p.built) && !geo::paris_tower_rows::build(in.proc, mb, p.built)) return false; }
+    try { if (!geo::sf_recipe_rows::build(in.proc, mb, p.built) && !geo::sf_facade_rows::build(in.proc, mb, p.built) && !geo::sf_tower_rows::build(in.proc, mb, p.built) && !geo::sf_piers_ts::build(in.proc, mb, p.built) && !geo::paris_tower_rows::build(in.proc, mb, p.built)) return false; }
     catch (const std::exception&) { return false; }  // SF recipe/facade rows (port/tools/gen-*-rows.ts); a thrown build draws nothing, as the TS loader catches it
   }
   else if (it->second) it->second(mb, p, in);

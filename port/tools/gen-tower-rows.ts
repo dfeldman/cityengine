@@ -35,7 +35,8 @@ Object.defineProperty(TW, 'tower', {
 // Paris keys, leaving out the files other agents port by hand.
 const CITY = process.env.CITY === 'paris' ? 'paris' : 'sf'
 const SF_BUILDERS: Record<string, any> = CITY === 'sf' ? (await import('../../src/render/landmarks/sf/index.ts')).SF_BUILDERS : (await import('../../src/render/landmarks/procedural.ts')).PROCEDURAL
-const EXCLUDE = /^paris\/(defense2\/|worship\.ts|palaces\/)/
+// files another agent is porting by hand: GEN_EXCLUDE='regex' (none by default)
+const EXCLUDE = new RegExp(process.env.GEN_EXCLUDE || '^$(?!)')
 const C = CITY === 'sf' ? { ns: 'sf', file: 'sf' } : { ns: 'paris', file: 'paris' }
 
 const rr = (hx: number, hz: number) => [{ x: -hx, z: -hz }, { x: hx, z: -hz }, { x: hx, z: hz }, { x: -hx, z: hz }]
