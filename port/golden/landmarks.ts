@@ -140,8 +140,19 @@ import { gaulleCourbevoie } from '../../src/render/landmarks/paris/defense-famou
 import { beaugrenelleLinois, beaugrenelleMagnetic, beaugrenellePont, bercy2, grandEcran } from '../../src/render/landmarks/paris/batch3/malls.ts'
 import { jauresPuteaux } from '../../src/render/landmarks/paris/defense-famous/works/memorials.ts'
 import { lechevallierBust } from '../../src/render/landmarks/paris/defense-famous/works/memorials.ts'
+import { versaillesNeptune } from '../../src/render/landmarks/paris/versailles/neptune.ts'
+import { versaillesFontaineSaintLouis } from '../../src/render/landmarks/paris/versailles/minor/fontaines-saint-louis.ts'
+import { versaillesFontaineQuatrePaves } from '../../src/render/landmarks/paris/versailles/minor/fontaines-saint-louis.ts'
+import { oiseauJaz } from '../../src/render/landmarks/paris/defense-famous/works/memorials.ts'
+import { perronetStatue } from '../../src/render/landmarks/paris/defense-famous/works/memorials.ts'
+import { perspectiveKaravan } from '../../src/render/landmarks/paris/defense-famous/works/memorials.ts'
 import { citeMusique } from '../../src/render/landmarks/paris/batch6/cite.ts'
 import { arenesWestWall } from '../../src/render/landmarks/paris/batch6/arenes-wall.ts'
+import { galerieVivienne, passageJouffroy, passagePanoramas } from '../../src/render/landmarks/paris/batch6/passages.ts'
+import { templeRencontre } from '../../src/render/landmarks/paris/protestant.ts'
+import { egliseBillettes } from '../../src/render/landmarks/paris/protestant.ts'
+import { casinoParis, conseilDoor, gymnase, marigny, mogador, quaiOrsay, sallePleyel, trianonRochechouart, varietes } from '../../src/render/landmarks/paris/batch6/fronts.ts'
+import { egliseBonSecours } from '../../src/render/landmarks/paris/protestant.ts'
 
 const arg = (k: string, d: string): string => process.argv.find((a) => a.startsWith(k + '='))?.slice(k.length + 1) ?? d
 const OUT = arg('out', 'port/golden/out/landmarks.jsonl'), RAND = +arg('rand', '40')
@@ -674,8 +685,29 @@ for (const fit of [{ hx: 8, hz: 8, height: 6 }, { hx: 14, hz: 9, height: 12, gra
 for (const fit of [{ hx: 8, hz: 8, height: 6 }, { hx: 14, hz: 9, height: 12, grade: 1.5 }]) lm('beaugrenellePont', beaugrenellePont, fit)
 lm('jauresPuteaux', jauresPuteaux, { hx: 2, hz: 2, height: 4, ring: rr(2, 2) })
 lm('lechevallierBust', lechevallierBust, { hx: 1, hz: 1, height: 2, ring: rr(1, 1) })
+lm('versaillesNeptune', versaillesNeptune, { hx: 40, hz: 20, height: 4, ring: rr(40, 20) })
+lm('versaillesFontaineSaintLouis', versaillesFontaineSaintLouis, { hx: 4.3, hz: 4.25, height: 6.1, ring: rr(4.3, 4.25) })
+lm('versaillesFontaineQuatrePaves', versaillesFontaineQuatrePaves, { hx: 4.3, hz: 4.25, height: 6.1, ring: rr(4.3, 4.25) })
+lm('oiseauJaz', oiseauJaz, { hx: 2, hz: 2, height: 4, ring: rr(2, 2) })
+lm('perronetStatue', perronetStatue, { hx: 2, hz: 2, height: 4, ring: rr(2, 2) })
+lm('perspectiveKaravan', perspectiveKaravan, { hx: 2, hz: 2, height: 4, ring: rr(2, 2) })
 for (const fit of [{ hx: 8, hz: 8, height: 6 }, { hx: 14, hz: 9, height: 12, grade: 1.5 }]) lm('citeMusique', citeMusique, fit)
 for (const fit of [{ hx: 8, hz: 8, height: 6 }, { hx: 14, hz: 9, height: 12, grade: 1.5 }]) lm('arenesWestWall', arenesWestWall, fit)
+lm('galerieVivienne', galerieVivienne, { hx: 4, hz: 9, height: 12, grade: 0.5 })
+lm('passageJouffroy', passageJouffroy, { hx: 4, hz: 9, height: 12, grade: 0.5 })
+lm('passagePanoramas', passagePanoramas, { hx: 4, hz: 9, height: 12, grade: 0.5 })
+lm('templeRencontre', templeRencontre, F3(8.6, 13.7))
+lm('egliseBillettes', egliseBillettes, F3(14.1, 11.8))
+lm('quaiOrsay', quaiOrsay, { hx: 38.8, hz: 19.4, height: 18 })
+lm('conseilDoor', conseilDoor, { hx: 4, hz: 6, height: 8 })
+lm('sallePleyel', sallePleyel, { hx: 23, hz: 41.4, height: 30 })
+lm('casinoParis', casinoParis, { hx: 10, hz: 12, height: 18 })
+lm('mogador', mogador, { hx: 12, hz: 12, height: 24 })
+lm('trianonRochechouart', trianonRochechouart, { hx: 12.6, hz: 12, height: 20 })
+lm('gymnase', gymnase, { hx: 11, hz: 12, height: 19 })
+lm('varietes', varietes, { hx: 10, hz: 12, height: 15 })
+lm('marigny', marigny, { hx: 10, hz: 10, height: 15 })
+lm('egliseBonSecours', egliseBonSecours, F3(17.0, 8.5))
 // ---- parisCivic (recipes.ts) and what it stands on: civic, hotel, facade, church, tower ----
 const rectRing = (hx: number, hz: number) => [{ x: -hx, z: -hz }, { x: hx, z: -hz }, { x: hx, z: hz }, { x: -hx, z: hz }]
 const cv = (kit: any, hx: number, hz: number, height: number, extra: any = {}): void =>

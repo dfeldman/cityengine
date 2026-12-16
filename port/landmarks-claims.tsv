@@ -156,3 +156,14 @@ paris/batch3/malls.ts	lmB5	2026-12-16	done	grandEcran, beaugrenelleLinois, beaug
 paris/batch6/cite.ts	lmB5	2026-12-16	done	citeMusique (paris_batch6_cite.hpp, geo::batch6_cite; golden 0 failed)
 paris/batch6/arenes-wall.ts	lmB5	2026-12-16	done	arenesWestWall (paris_batch6_arenes_wall.hpp, geo::batch6_arenes_wall; golden 0 failed)
 paris/batch3/malls.ts	lmB5	2026-12-16	escalate	bercy2 (paris_batch3_malls.hpp, not wired): vertex 12579 off by 0.03 after 1 cycle, cause not found
+paris/defense-famous/works/memorials.ts	lmC6	2026-12-16	done	perspectiveKaravan, paris_memorial_karavan.hpp (golden 0 failed)
+paris/defense-famous/works/memorials.ts	lmC6	2026-12-16	done	perronetStatue, paris_memorial_perronet.hpp (golden 0 failed)
+paris/defense-famous/works/memorials.ts	lmC6	2026-12-16	done	oiseauJaz, paris_memorial_jaz.hpp (golden 0 failed)
+paris/batch6/passages.ts	lmB6	2026-12-16	done	passagePanoramas, passageJouffroy, galerieVivienne ported (paris_batch6_passages.hpp), wired; landmarks_test 0 failed
+paris/protestant.ts	lmA7	2026-12-16	done	templeRencontre, paris_templeRencontre.hpp (golden 0 failed, F3(8.6, 13.7))
+paris/versailles/minor/fontaines-saint-louis.ts	lmC6	2026-12-16	done	versaillesFontaineQuatrePaves, paris_versailles_fontaine_quatre_paves.hpp (shared paris_versailles_fontaines_common.hpp; golden 0 failed)
+paris/versailles/minor/fontaines-saint-louis.ts	lmC6	2026-12-16	done	versaillesFontaineSaintLouis, paris_versailles_fontaine_saint_louis.hpp (golden 0 failed)
+paris/protestant.ts	lmA7	2026-12-16	done	egliseBillettes, paris_egliseBillettes.hpp (golden 0 failed, F3(14.1, 11.8))
+paris/batch6/fronts.ts	lmB6	2026-12-16	done	quaiOrsay, conseilDoor, sallePleyel, casinoParis, mogador, trianonRochechouart, gymnase, varietes, marigny ported (paris_batch6_fronts.hpp), wired; landmarks_test 0 failed
+paris/versailles/neptune.ts	lmC6	2026-12-16	done	versaillesNeptune, paris_versailles_neptune.hpp (kit lathe = column_ts; water side channel no-op; golden 0 failed)
+paris/protestant.ts	lmA7	2026-12-16	done	egliseBonSecours, paris_egliseBonSecours.hpp (golden 0 failed, F3(17.0, 8.5))

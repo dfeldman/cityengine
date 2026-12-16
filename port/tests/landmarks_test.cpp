@@ -23,10 +23,21 @@
 #include "landmarks/paris_fetes.hpp"
 #include "landmarks/paris_batch10_towers.hpp"
 #include "landmarks/paris_areva.hpp"
+#include "landmarks/paris_egliseBonSecours.hpp"
+#include "landmarks/paris_batch6_fronts.hpp"
+#include "landmarks/paris_egliseBillettes.hpp"
+#include "landmarks/paris_templeRencontre.hpp"
+#include "landmarks/paris_batch6_passages.hpp"
 #include "landmarks/paris_batch6_arenes_wall.hpp"
 #include "landmarks/paris_batch6_cite.hpp"
 #include "landmarks/paris_memorial_lechevallier.hpp"
 #include "landmarks/paris_memorial_jaures.hpp"
+#include "landmarks/paris_versailles_neptune.hpp"
+#include "landmarks/paris_versailles_fontaine_saint_louis.hpp"
+#include "landmarks/paris_versailles_fontaine_quatre_paves.hpp"
+#include "landmarks/paris_memorial_jaz.hpp"
+#include "landmarks/paris_memorial_perronet.hpp"
+#include "landmarks/paris_memorial_karavan.hpp"
 #include "landmarks/paris_batch3_malls.hpp"
 #include "landmarks/paris_memorial_gaulle_courbevoie.hpp"
 #include "landmarks/paris_memorial_martyrs.hpp"
@@ -515,10 +526,31 @@ static void build(const std::string& name, MeshBuilder& m, const Json& fit) {
   else if (name == "institutWings") institutWings(m, f);
   else if (name == "grandeArche") grandeArche(m, f);
   else if (name == "areva") areva(m, f);
+  else if (name == "egliseBonSecours") egliseBonSecours(m, f);
+  else if (name == "marigny") batch6_fronts::marigny(m, f);
+  else if (name == "varietes") batch6_fronts::varietes(m, f);
+  else if (name == "gymnase") batch6_fronts::gymnase(m, f);
+  else if (name == "trianonRochechouart") batch6_fronts::trianonRochechouart(m, f);
+  else if (name == "mogador") batch6_fronts::mogador(m, f);
+  else if (name == "casinoParis") batch6_fronts::casinoParis(m, f);
+  else if (name == "sallePleyel") batch6_fronts::sallePleyel(m, f);
+  else if (name == "conseilDoor") batch6_fronts::conseilDoor(m, f);
+  else if (name == "quaiOrsay") batch6_fronts::quaiOrsay(m, f);
+  else if (name == "egliseBillettes") egliseBillettes(m, f);
+  else if (name == "templeRencontre") templeRencontre(m, f);
+  else if (name == "passagePanoramas") batch6_passages::passagePanoramas(m, f);
+  else if (name == "passageJouffroy") batch6_passages::passageJouffroy(m, f);
+  else if (name == "galerieVivienne") batch6_passages::galerieVivienne(m, f);
   else if (name == "arenesWestWall") batch6_arenes_wall::arenesWestWall(m, f);
   else if (name == "citeMusique") batch6_cite::citeMusique(m, f);
   else if (name == "lechevallierBust") lechevallierBust(m, f);
   else if (name == "jauresPuteaux") jauresPuteaux(m, f);
+  else if (name == "versaillesNeptune") versaillesNeptune(m, f);
+  else if (name == "versaillesFontaineSaintLouis") versaillesFontaineSaintLouis(m, f);
+  else if (name == "versaillesFontaineQuatrePaves") versaillesFontaineQuatrePaves(m, f);
+  else if (name == "oiseauJaz") oiseauJaz(m, f);
+  else if (name == "perronetStatue") perronetStatue(m, f);
+  else if (name == "perspectiveKaravan") perspectiveKaravan(m, f);
   else if (name == "beaugrenellePont") batch3_malls::beaugrenellePont(m, f);
   else if (name == "beaugrenelleMagnetic") batch3_malls::beaugrenelleMagnetic(m, f);
   else if (name == "beaugrenelleLinois") batch3_malls::beaugrenelleLinois(m, f);
