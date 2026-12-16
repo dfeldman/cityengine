@@ -177,3 +177,22 @@ paris/audit/towers.ts	lmB7	2026-12-16	done	tourHorizons, hotelMeridienEtoile (pa
 paris/defense-famous/works/abstractWest.ts	lmC7	2026-12-16	done	signauxLumineux, slatSerra, burenCarrefour, burenRonde, utsurohiMiyawaki, cheminees, voitureLampadaireBufalino (paris_defense_abstract_west.hpp); golden 0 failed in scratch build
 paris/defense-famous/works/abstractEast.ts	lmC7	2026-12-16	done	pointCroissance, defonce, venetLignes, sculpteurDeNuages, tracesDeNosPeres, afterOlympia, cubeSphereGold, bc1Jakober, bancPublic, nympheasPhilolaos, oiseauMecanique (paris_defense_abstract_east.hpp); golden 0 failed in scratch build
 paris/audit/refuge.ts	lmB7	2026-12-16	done	cciteRefugeArmeeDuSalut (paris_audit_refuge.hpp, frame fit via rot/cx/cz), wired; test 0 failed
+paris/protestant.ts	lmA9	2026-12-16	done	egliseSaintMarcel, paris_egliseSaintMarcel.hpp (golden 0 failed, F3(13.2, 10.0))
+paris/defense-famous/works/figurativeEast.ts	lmC8	2026-12-16	done	defenseToscano, paris_defense_figurative_east.hpp (golden 0 failed)
+paris/defense-famous/works/figurativeEast.ts	lmC8	2026-12-16	done	defenseMiro, paris_defense_figurative_east.hpp (golden 0 failed)
+paris/defense-famous/works/figurativeEast.ts	lmC8	2026-12-16	done	defensePouvreau, paris_defense_figurative_east.hpp (golden 0 failed)
+paris/defense-famous/works/figurativeEast.ts	lmC8	2026-12-16	done	defenseLieuxDuCorps, paris_defense_figurative_east.hpp (golden 0 failed)
+paris/defense-famous/works/figurativeEast.ts	lmC8	2026-12-16	done	defenseHercules, paris_defense_figurative_east.hpp (golden 0 failed)
+paris/defense-famous/works/figurativeEast.ts	lmC8	2026-12-16	done	defenseDameLune, paris_defense_figurative_east.hpp (golden 0 failed)
+paris/defense-famous/works/figurativeEast.ts	lmC8	2026-12-16	done	defenseTerreDerbre, paris_defense_figurative_east.hpp (golden 0 failed)
+paris/defense-famous/works/figurativeEast.ts	lmC8	2026-12-16	done	defenseGrenouille, paris_defense_figurative_east.hpp (golden 0 failed)
+paris/defense-famous/works/figurativeEast.ts	lmC8	2026-12-16	done	defenseOphelie, paris_defense_figurative_east.hpp (golden 0 failed)
+paris/defense-famous/works/figurativeEast.ts	lmC8	2026-12-16	done	defenseDanse, paris_defense_figurative_east.hpp (golden 0 failed)
+paris/defense-famous/works/figurativeEast.ts	lmC8	2026-12-16	done	defenseSomnambule, paris_defense_figurative_east.hpp (golden 0 failed)
+paris/defense-famous/works/figurativeEast.ts	lmC8	2026-12-16	done	defenseHommesCite, paris_defense_figurative_east.hpp (golden 0 failed)
+paris/defense-famous/works/figurativeEast.ts	lmC8	2026-12-16	done	defenseCorolles, paris_defense_figurative_east.hpp (golden 0 failed)
+paris/defense-famous/works/figurativeEast.ts	lmC8	2026-12-16	done	defenseDialogue, paris_defense_figurative_east.hpp (golden 0 failed)
+paris/audit/iron-halls.ts	lmB8	2026-12-16	done	hallSecretan, hallSaintQuentin, hallSaintMartin, paris_audit_iron_halls.hpp (golden 0 failed)
+paris/audit/champs-pavilions.ts	lmB8	2026-12-16	done	pavillonGabriel, theatreConcorde, pavillonLedoyen, pavillonLaurent, pavillonLenotre, paris_audit_champs_pavilions.hpp (golden 0 failed)
+paris/protestant.ts	lmA9	2026-12-16	done	egliseSaintPierre, paris_egliseSaintPierre.hpp (golden 0 failed, F3(12.1, 9.3))
+paris/audit/landscape.ts	lmB8	2026-12-16	done	squareVertGalant, bnfEsplanadeDeck, paris_audit_landscape.hpp (golden 0 failed)

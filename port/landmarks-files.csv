@@ -14,7 +14,7 @@ paris/audit/bernardins.ts,132,1,1,blocked,,paris/catholic/common.ts
 paris/audit/boulogne.ts,260,3,3,blocked,,paris/catholic/common.ts
 paris/audit/canal-saint-martin.ts,316,9,9,blocked,,paris/audit/canal-saint-martin-reaches.ts
 paris/audit/champs-fountains.ts,94,2,7,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/audit/champs-pavilions.ts,304,5,5,ready,lmB:claimed,
+paris/audit/champs-pavilions.ts,304,5,5,V,lmB8:done,
 paris/audit/churches-c.ts,239,3,3,blocked,,paris/catholic/common.ts
 paris/audit/churches-d.ts,324,4,4,blocked,,paris/catholic/common.ts
 paris/audit/churches-e.ts,384,4,4,blocked,,paris/catholic/common.ts
@@ -22,8 +22,8 @@ paris/audit/evolution.ts,298,1,1,ready,lmB:claimed,
 paris/audit/gobelins.ts,95,1,1,blocked,,paris/audit/evolution.ts
 paris/audit/grand-hotel.ts,152,1,1,blocked,,paris/audit/hotel-kit.ts
 paris/audit/hotels-2.ts,292,2,2,blocked,,paris/audit/hotel-kit.ts
-paris/audit/iron-halls.ts,168,3,3,ready,lmB:claimed,
-paris/audit/landscape.ts,252,2,2,ready,lmB:claimed,
+paris/audit/iron-halls.ts,168,3,3,V,lmB8:done,
+paris/audit/landscape.ts,252,2,2,V,lmB8:done,
 paris/audit/mairie-15e.ts,130,1,1,blocked,,paris/audit/evolution.ts
 paris/audit/matignon.ts,116,1,1,blocked,,paris/audit/hotel-kit.ts
 paris/audit/ministere-culture.ts,143,1,1,ready,lmB:claimed,
@@ -228,7 +228,7 @@ paris/defense-famous/tourFirst.ts,89,1,1,V,lmC3:done,
 paris/defense-famous/trinity.ts,148,1,1,V,lmC4:done,
 paris/defense-famous/works/abstractEast.ts,293,11,11,V,lmC7:done,
 paris/defense-famous/works/abstractWest.ts,255,7,7,V,lmC7:done,
-paris/defense-famous/works/figurativeEast.ts,293,14,14,ready,lmC:claimed,
+paris/defense-famous/works/figurativeEast.ts,293,14,14,V,lmC8:done,
 paris/defense-famous/works/figurativeWest.ts,229,11,10,blocked,,paris/monuments/minor/monument-kit.ts
 paris/defense-famous/works/memorials.ts,189,10,10,V,lmC6:done,
 paris/defense2/apollonia.ts,21,1,1,ready,,
@@ -666,7 +666,7 @@ paris/place-vendome.ts,420,1,1,blocked,,paris/place-vendome-plan.ts
 paris/place-vosges.ts,339,1,1,blocked,,paris/place-vosges-plan.ts
 paris/plaisance/towers.ts,36,2,9,ready,,
 paris/pompidou.ts,114,1,1,V,,
-paris/protestant.ts,3637,29,29,ready,lmA8:done,
+paris/protestant.ts,3637,29,29,ready,lmA9:done,
 paris/recipe/tower.ts,59,1,4,ready,,
 paris/rivegauche/cinematheque.ts,243,1,1,blocked,,paris/rivegauche/common.ts paris/museums/modern.ts
 paris/rivegauche/duo.ts,111,1,1,blocked,,paris/rivegauche/common.ts paris/museums/modern.ts

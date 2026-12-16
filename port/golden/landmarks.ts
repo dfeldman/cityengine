@@ -145,6 +145,7 @@ import { versaillesFontaineSaintLouis } from '../../src/render/landmarks/paris/v
 import { versaillesParterreMidi, versaillesParterreNord, versaillesPointDuJour, versaillesFontaineDuSoir, versaillesCouronnes, versaillesCouronnesOuest } from '../../src/render/landmarks/paris/versailles/minor/parterre-basins.ts'
 import { signauxLumineux, slatSerra, burenCarrefour, burenRonde, utsurohiMiyawaki, cheminees, voitureLampadaireBufalino } from '../../src/render/landmarks/paris/defense-famous/works/abstractWest.ts'
 import { pointCroissance, defonce, venetLignes, sculpteurDeNuages, tracesDeNosPeres, afterOlympia, cubeSphereGold, bc1Jakober, bancPublic, nympheasPhilolaos, oiseauMecanique } from '../../src/render/landmarks/paris/defense-famous/works/abstractEast.ts'
+import { defenseToscano, defenseMiro, defensePouvreau, defenseLieuxDuCorps, defenseHercules, defenseDameLune, defenseTerreDerbre, defenseGrenouille, defenseOphelie, defenseDanse, defenseSomnambule, defenseHommesCite, defenseCorolles, defenseDialogue } from '../../src/render/landmarks/paris/defense-famous/works/figurativeEast.ts'
 import { versaillesFontaineQuatrePaves } from '../../src/render/landmarks/paris/versailles/minor/fontaines-saint-louis.ts'
 import { oiseauJaz } from '../../src/render/landmarks/paris/defense-famous/works/memorials.ts'
 import { perronetStatue } from '../../src/render/landmarks/paris/defense-famous/works/memorials.ts'
@@ -163,6 +164,11 @@ import { unescoEnclosure } from '../../src/render/landmarks/paris/batch2/unesco-
 import { egliseTrinite } from '../../src/render/landmarks/paris/protestant.ts'
 import { hotelMeridienEtoile, tourHorizons } from '../../src/render/landmarks/paris/audit/towers.ts'
 import { citeRefugeArmeeDuSalut } from '../../src/render/landmarks/paris/audit/refuge.ts'
+import { egliseSaintMarcel } from '../../src/render/landmarks/paris/protestant.ts'
+import { hallSaintMartin, hallSaintQuentin, hallSecretan } from '../../src/render/landmarks/paris/audit/iron-halls.ts'
+import { egliseSaintPierre } from '../../src/render/landmarks/paris/protestant.ts'
+import { pavillonGabriel, pavillonLaurent, pavillonLedoyen, pavillonLenotre, theatreConcorde } from '../../src/render/landmarks/paris/audit/champs-pavilions.ts'
+import { bnfEsplanadeDeck, squareVertGalant } from '../../src/render/landmarks/paris/audit/landscape.ts'
 
 const arg = (k: string, d: string): string => process.argv.find((a) => a.startsWith(k + '='))?.slice(k.length + 1) ?? d
 const OUT = arg('out', 'port/golden/out/landmarks.jsonl'), RAND = +arg('rand', '40')
@@ -699,6 +705,7 @@ lm('versaillesNeptune', versaillesNeptune, { hx: 40, hz: 20, height: 4, ring: rr
 lm('versaillesFontaineSaintLouis', versaillesFontaineSaintLouis, { hx: 4.3, hz: 4.25, height: 6.1, ring: rr(4.3, 4.25) })
 for (const fit of F3(45, 28, 2)) for (const [n, fn] of [['versaillesParterreMidi', versaillesParterreMidi], ['versaillesParterreNord', versaillesParterreNord], ['versaillesPointDuJour', versaillesPointDuJour], ['versaillesFontaineDuSoir', versaillesFontaineDuSoir], ['versaillesCouronnes', versaillesCouronnes], ['versaillesCouronnesOuest', versaillesCouronnesOuest]] as const) lm(n, fn, fit)
 for (const fit of F3(25, 25, 10)) for (const [n, fn] of [['signauxLumineux', signauxLumineux], ['slatSerra', slatSerra], ['burenCarrefour', burenCarrefour], ['burenRonde', burenRonde], ['utsurohiMiyawaki', utsurohiMiyawaki], ['cheminees', cheminees], ['voitureLampadaireBufalino', voitureLampadaireBufalino], ['pointCroissance', pointCroissance], ['defonce', defonce], ['venetLignes', venetLignes], ['sculpteurDeNuages', sculpteurDeNuages], ['tracesDeNosPeres', tracesDeNosPeres], ['afterOlympia', afterOlympia], ['cubeSphereGold', cubeSphereGold], ['bc1Jakober', bc1Jakober], ['bancPublic', bancPublic], ['nympheasPhilolaos', nympheasPhilolaos], ['oiseauMecanique', oiseauMecanique]] as const) lm(n, fn, fit)
+for (const fit of F3(25, 25, 10)) for (const [n, fn] of [['defenseToscano', defenseToscano], ['defenseMiro', defenseMiro], ['defensePouvreau', defensePouvreau], ['defenseLieuxDuCorps', defenseLieuxDuCorps], ['defenseHercules', defenseHercules], ['defenseDameLune', defenseDameLune], ['defenseTerreDerbre', defenseTerreDerbre], ['defenseGrenouille', defenseGrenouille], ['defenseOphelie', defenseOphelie], ['defenseDanse', defenseDanse], ['defenseSomnambule', defenseSomnambule], ['defenseHommesCite', defenseHommesCite], ['defenseCorolles', defenseCorolles], ['defenseDialogue', defenseDialogue]] as const) lm(n, fn, fit)
 lm('versaillesFontaineQuatrePaves', versaillesFontaineQuatrePaves, { hx: 4.3, hz: 4.25, height: 6.1, ring: rr(4.3, 4.25) })
 lm('oiseauJaz', oiseauJaz, { hx: 2, hz: 2, height: 4, ring: rr(2, 2) })
 lm('perronetStatue', perronetStatue, { hx: 2, hz: 2, height: 4, ring: rr(2, 2) })
@@ -730,6 +737,18 @@ lm('egliseTrinite', egliseTrinite, F3(9.38, 12.53))
 lm('tourHorizons', tourHorizons, { hx: 30, hz: 30, height: 88, ring: rr(30, 30) })
 lm('hotelMeridienEtoile', hotelMeridienEtoile, { hx: 60, hz: 60, height: 33, ring: rr(60, 60) })
 lm('citeRefugeArmeeDuSalut', citeRefugeArmeeDuSalut, frameFit({ hx: 40, hz: 20, height: 12, rot: 0.6, cx: 3290, cz: -3750 }))
+lm('egliseSaintMarcel', egliseSaintMarcel, F3(13.2, 10.0))
+lm('hallSecretan', hallSecretan, { hx: 25, hz: 19, height: 17.5, ring: rr(25, 19) })
+lm('hallSaintQuentin', hallSaintQuentin, { hx: 22, hz: 16, height: 12.3, ring: rr(22, 16) })
+lm('hallSaintMartin', hallSaintMartin, { hx: 14, hz: 12, height: 8.8, ring: rr(14, 12) })
+lm('egliseSaintPierre', egliseSaintPierre, F3(12.1, 9.3))
+lm('pavillonGabriel', pavillonGabriel, { hx: 32, hz: 12, height: 9, ring: rr(32, 12) })
+lm('theatreConcorde', theatreConcorde, { hx: 40, hz: 15, height: 10, ring: rr(40, 15) })
+lm('pavillonLedoyen', pavillonLedoyen, { hx: 15, hz: 15, height: 10.2, ring: rr(15, 15) })
+lm('pavillonLaurent', pavillonLaurent, { hx: 12, hz: 14, height: 9.6, ring: rr(12, 14) })
+lm('pavillonLenotre', pavillonLenotre, { hx: 13, hz: 12, height: 11, ring: rr(13, 12) })
+lm('squareVertGalant', squareVertGalant, { hx: 30, hz: 20, height: 3, ring: rr(30, 20) })
+lm('bnfEsplanadeDeck', bnfEsplanadeDeck, { hx: 60, hz: 50, height: 20, ring: rr(60, 50) })
 // ---- parisCivic (recipes.ts) and what it stands on: civic, hotel, facade, church, tower ----
 const rectRing = (hx: number, hz: number) => [{ x: -hx, z: -hz }, { x: hx, z: -hz }, { x: hx, z: hz }, { x: -hx, z: hz }]
 const cv = (kit: any, hx: number, hz: number, height: number, extra: any = {}): void =>

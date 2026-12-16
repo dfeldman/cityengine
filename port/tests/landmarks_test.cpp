@@ -23,6 +23,11 @@
 #include "landmarks/paris_fetes.hpp"
 #include "landmarks/paris_batch10_towers.hpp"
 #include "landmarks/paris_areva.hpp"
+#include "landmarks/paris_audit_landscape.hpp"
+#include "landmarks/paris_audit_champs_pavilions.hpp"
+#include "landmarks/paris_egliseSaintPierre.hpp"
+#include "landmarks/paris_audit_iron_halls.hpp"
+#include "landmarks/paris_egliseSaintMarcel.hpp"
 #include "landmarks/paris_audit_refuge.hpp"
 #include "landmarks/paris_audit_towers.hpp"
 #include "landmarks/paris_egliseTrinite.hpp"
@@ -44,6 +49,7 @@
 #include "landmarks/paris_versailles_parterre_basins.hpp"
 #include "landmarks/paris_defense_abstract_west.hpp"
 #include "landmarks/paris_defense_abstract_east.hpp"
+#include "landmarks/paris_defense_figurative_east.hpp"
 #include "landmarks/paris_versailles_fontaine_quatre_paves.hpp"
 #include "landmarks/paris_memorial_jaz.hpp"
 #include "landmarks/paris_memorial_perronet.hpp"
@@ -536,6 +542,18 @@ static void build(const std::string& name, MeshBuilder& m, const Json& fit) {
   else if (name == "institutWings") institutWings(m, f);
   else if (name == "grandeArche") grandeArche(m, f);
   else if (name == "areva") areva(m, f);
+  else if (name == "bnfEsplanadeDeck") audit_landscape::bnfEsplanadeDeck(m, f);
+  else if (name == "squareVertGalant") audit_landscape::squareVertGalant(m, f);
+  else if (name == "pavillonLenotre") audit_champs_pavilions::pavillonLenotre(m, f);
+  else if (name == "pavillonLaurent") audit_champs_pavilions::pavillonLaurent(m, f);
+  else if (name == "pavillonLedoyen") audit_champs_pavilions::pavillonLedoyen(m, f);
+  else if (name == "theatreConcorde") audit_champs_pavilions::theatreConcorde(m, f);
+  else if (name == "pavillonGabriel") audit_champs_pavilions::pavillonGabriel(m, f);
+  else if (name == "egliseSaintPierre") egliseSaintPierre(m, f);
+  else if (name == "hallSaintMartin") audit_iron_halls::hallSaintMartin(m, f);
+  else if (name == "hallSaintQuentin") audit_iron_halls::hallSaintQuentin(m, f);
+  else if (name == "hallSecretan") audit_iron_halls::hallSecretan(m, f);
+  else if (name == "egliseSaintMarcel") egliseSaintMarcel(m, f);
   else if (name == "citeRefugeArmeeDuSalut") audit_refuge::citeRefugeArmeeDuSalut(m, f);
   else if (name == "hotelMeridienEtoile") audit_towers::hotelMeridienEtoile(m, f);
   else if (name == "tourHorizons") audit_towers::tourHorizons(m, f);
@@ -582,6 +600,20 @@ static void build(const std::string& name, MeshBuilder& m, const Json& fit) {
   else if (name == "voitureLampadaireBufalino") voitureLampadaireBufalino(m, f);
   else if (name == "pointCroissance") pointCroissance(m, f);
   else if (name == "defonce") defonce(m, f);
+  else if (name == "defenseToscano") defenseToscano(m, f);
+  else if (name == "defenseMiro") defenseMiro(m, f);
+  else if (name == "defensePouvreau") defensePouvreau(m, f);
+  else if (name == "defenseLieuxDuCorps") defenseLieuxDuCorps(m, f);
+  else if (name == "defenseHercules") defenseHercules(m, f);
+  else if (name == "defenseDameLune") defenseDameLune(m, f);
+  else if (name == "defenseTerreDerbre") defenseTerreDerbre(m, f);
+  else if (name == "defenseGrenouille") defenseGrenouille(m, f);
+  else if (name == "defenseOphelie") defenseOphelie(m, f);
+  else if (name == "defenseDanse") defenseDanse(m, f);
+  else if (name == "defenseSomnambule") defenseSomnambule(m, f);
+  else if (name == "defenseHommesCite") defenseHommesCite(m, f);
+  else if (name == "defenseCorolles") defenseCorolles(m, f);
+  else if (name == "defenseDialogue") defenseDialogue(m, f);
   else if (name == "venetLignes") venetLignes(m, f);
   else if (name == "sculpteurDeNuages") sculpteurDeNuages(m, f);
   else if (name == "tracesDeNosPeres") tracesDeNosPeres(m, f);

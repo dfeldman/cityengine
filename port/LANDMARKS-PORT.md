@@ -114,3 +114,8 @@ Golden: port/golden/landmarks.ts (reads non-exported landmarks.ts functions from
 ## Ported here (lmB7, 2026-12-16)
 - defense.ts: defenseGreen, tourTriangle, tourCoupoleFar (paris_batch7_defense.hpp); unesco-enclosure.ts: unescoEnclosure (paris_batch2_unesco_enclosure.hpp); audit/towers.ts: tourHorizons, hotelMeridienEtoile (paris_audit_towers.hpp); audit/refuge.ts: citeRefugeArmeeDuSalut (paris_audit_refuge.hpp).
 - tests/landmarks_test.cpp build() now uses frameFit for every landmark fit, so fits with rot/cx/cz get toLocal.
+
+## Ported here (lmB8, 2026-12-16)
+- paris/audit/iron-halls.ts: hallSecretan, hallSaintQuentin, hallSaintMartin (paris_audit_iron_halls.hpp).
+- paris/audit/champs-pavilions.ts: pavillonGabriel, theatreConcorde, pavillonLedoyen, pavillonLaurent, pavillonLenotre (paris_audit_champs_pavilions.hpp).
+- paris/audit/landscape.ts: squareVertGalant, bnfEsplanadeDeck (paris_audit_landscape.hpp).

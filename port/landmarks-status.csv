@@ -175,11 +175,11 @@ canalQuaysMarais,paris,1,blocked,paris/audit/canal-saint-martin.ts,canalQuaysMar
 canalQuaysRecollets,paris,1,blocked,paris/audit/canal-saint-martin.ts,canalQuaysRecollets,316,paris/audit/canal-saint-martin-reaches.ts#CANAL_REACHES
 carreMarignyTimbres,paris,1,blocked,paris/audit/champs-fountains.ts,carreMarignyTimbres,94,paris/monuments/plaza-common.ts#G paris/monuments/plaza-common.ts#spout paris/monuments/minor/monument-kit.ts#roundBasin
 rondPointFountain,paris,6,blocked,paris/audit/champs-fountains.ts,rondPointFountain,94,paris/monuments/plaza-common.ts#G paris/monuments/plaza-common.ts#spout paris/monuments/minor/monument-kit.ts#roundBasin
-pavillonGabriel,paris,1,ready,paris/audit/champs-pavilions.ts,pavillonGabriel,304,
-pavillonLaurent,paris,1,ready,paris/audit/champs-pavilions.ts,pavillonLaurent,304,
-pavillonLedoyen,paris,1,ready,paris/audit/champs-pavilions.ts,pavillonLedoyen,304,
-pavillonLenotre,paris,1,ready,paris/audit/champs-pavilions.ts,pavillonLenotre,304,
-theatreConcorde,paris,1,ready,paris/audit/champs-pavilions.ts,theatreConcorde,304,
+pavillonGabriel,paris,1,V,paris/audit/champs-pavilions.ts,pavillonGabriel,304,
+pavillonLaurent,paris,1,V,paris/audit/champs-pavilions.ts,pavillonLaurent,304,
+pavillonLedoyen,paris,1,V,paris/audit/champs-pavilions.ts,pavillonLedoyen,304,
+pavillonLenotre,paris,1,V,paris/audit/champs-pavilions.ts,pavillonLenotre,304,
+theatreConcorde,paris,1,V,paris/audit/champs-pavilions.ts,theatreConcorde,304,
 saintMedard,paris,1,blocked,paris/audit/churches-c.ts,saintMedard,239,paris/catholic/common.ts#churchKit
 saintNicolasDuChardonnet,paris,1,blocked,paris/audit/churches-c.ts,saintNicolasDuChardonnet,239,paris/catholic/common.ts#churchKit
 saintPierreDuGrosCaillou,paris,1,blocked,paris/audit/churches-c.ts,saintPierreDuGrosCaillou,239,paris/catholic/common.ts#churchKit
@@ -196,11 +196,11 @@ galerieGobelins,paris,1,blocked,paris/audit/gobelins.ts,galerieGobelins,95,paris
 grandHotel,paris,1,blocked,paris/audit/grand-hotel.ts,grandHotel,152,paris/audit/hotel-kit.ts#archWin paris/audit/hotel-kit.ts#at paris/audit/hotel-kit.ts#ccw paris/audit/hotel-kit.ts#chimney paris/audit/hotel-kit.ts#faceOf paris/audit/hotel-kit.ts#ledge paris/audit/hotel-kit.ts#obox paris/audit/hotel-kit.ts#rect paris/audit/hotel-kit.ts#sqWin paris/audit/hotel-kit.ts#STONE_D paris/audit/hotel-kit.ts#STONE_L paris/audit/hotel-kit.ts#GLASS paris/audit/hotel-kit.ts#IRON paris/audit/hotel-kit.ts#toPts
 hotelLambert,paris,1,blocked,paris/audit/hotels-2.ts,hotelLambert,292,paris/audit/hotel-kit.ts#arch paris/audit/hotel-kit.ts#archWin paris/audit/hotel-kit.ts#ccw paris/audit/hotel-kit.ts#chimney paris/audit/hotel-kit.ts#faceOf paris/audit/hotel-kit.ts#gable paris/audit/hotel-kit.ts#ledge paris/audit/hotel-kit.ts#lifted paris/audit/hotel-kit.ts#mass paris/audit/hotel-kit.ts#obox paris/audit/hotel-kit.ts#rect paris/audit/hotel-kit.ts#ringMass paris/audit/hotel-kit.ts#sqWin paris/audit/hotel-kit.ts#storeyRows paris/audit/hotel-kit.ts#toPts paris/audit/hotel-kit.ts#windowFace paris/audit/hotel-kit.ts#GLASS paris/audit/hotel-kit.ts#IRON paris/audit/hotel-kit.ts#SLATE paris/audit/hotel-kit.ts#STONE paris/audit/hotel-kit.ts#STONE_D paris/audit/hotel-kit.ts#STONE_L
 hotelPaiva,paris,1,blocked,paris/audit/hotels-2.ts,hotelPaiva,292,paris/audit/hotel-kit.ts#arch paris/audit/hotel-kit.ts#archWin paris/audit/hotel-kit.ts#ccw paris/audit/hotel-kit.ts#chimney paris/audit/hotel-kit.ts#faceOf paris/audit/hotel-kit.ts#gable paris/audit/hotel-kit.ts#ledge paris/audit/hotel-kit.ts#lifted paris/audit/hotel-kit.ts#mass paris/audit/hotel-kit.ts#obox paris/audit/hotel-kit.ts#rect paris/audit/hotel-kit.ts#ringMass paris/audit/hotel-kit.ts#sqWin paris/audit/hotel-kit.ts#storeyRows paris/audit/hotel-kit.ts#toPts paris/audit/hotel-kit.ts#windowFace paris/audit/hotel-kit.ts#GLASS paris/audit/hotel-kit.ts#IRON paris/audit/hotel-kit.ts#SLATE paris/audit/hotel-kit.ts#STONE paris/audit/hotel-kit.ts#STONE_D paris/audit/hotel-kit.ts#STONE_L
-hallSaintMartin,paris,1,ready,paris/audit/iron-halls.ts,hallSaintMartin,168,
-hallSaintQuentin,paris,1,ready,paris/audit/iron-halls.ts,hallSaintQuentin,168,
-hallSecretan,paris,1,ready,paris/audit/iron-halls.ts,hallSecretan,168,
-bnfEsplanadeDeck,paris,1,ready,paris/audit/landscape.ts,bnfEsplanadeDeck,252,
-squareVertGalant,paris,1,ready,paris/audit/landscape.ts,squareVertGalant,252,
+hallSaintMartin,paris,1,V,paris/audit/iron-halls.ts,hallSaintMartin,168,
+hallSaintQuentin,paris,1,V,paris/audit/iron-halls.ts,hallSaintQuentin,168,
+hallSecretan,paris,1,V,paris/audit/iron-halls.ts,hallSecretan,168,
+bnfEsplanadeDeck,paris,1,V,paris/audit/landscape.ts,bnfEsplanadeDeck,252,
+squareVertGalant,paris,1,V,paris/audit/landscape.ts,squareVertGalant,252,
 mairie15e,paris,1,blocked,paris/audit/mairie-15e.ts,mairie15e,130,paris/audit/evolution.ts#band3 paris/audit/evolution.ts#cap paris/audit/evolution.ts#inset
 hotelMatignon,paris,1,blocked,paris/audit/matignon.ts,hotelMatignon,116,paris/audit/hotel-kit.ts#at paris/audit/hotel-kit.ts#arch paris/audit/hotel-kit.ts#ccw paris/audit/hotel-kit.ts#chimney paris/audit/hotel-kit.ts#faceOf paris/audit/hotel-kit.ts#gable paris/audit/hotel-kit.ts#ledge paris/audit/hotel-kit.ts#lifted paris/audit/hotel-kit.ts#mass paris/audit/hotel-kit.ts#obox paris/audit/hotel-kit.ts#rect paris/audit/hotel-kit.ts#ringMass paris/audit/hotel-kit.ts#sqWin paris/audit/hotel-kit.ts#storeyRows paris/audit/hotel-kit.ts#windowFace paris/audit/hotel-kit.ts#GLASS paris/audit/hotel-kit.ts#IRON paris/audit/hotel-kit.ts#STONE_D paris/audit/hotel-kit.ts#STONE_L
 ministereCulture,paris,1,ready,paris/audit/ministere-culture.ts,ministereCulture,143,
@@ -625,20 +625,20 @@ signauxLumineux,paris,1,V,paris/defense-famous/works/abstractWest.ts,signauxLumi
 slatSerra,paris,1,V,paris/defense-famous/works/abstractWest.ts,slatSerra,255,
 utsurohiMiyawaki,paris,1,V,paris/defense-famous/works/abstractWest.ts,utsurohiMiyawaki,255,
 voitureLampadaireBufalino,paris,1,V,paris/defense-famous/works/abstractWest.ts,voitureLampadaireBufalino,255,
-defenseCorolles,paris,1,ready,paris/defense-famous/works/figurativeEast.ts,defenseCorolles,293,
-defenseDameLune,paris,1,ready,paris/defense-famous/works/figurativeEast.ts,defenseDameLune,293,
-defenseDanse,paris,1,ready,paris/defense-famous/works/figurativeEast.ts,defenseDanse,293,
-defenseDialogue,paris,1,ready,paris/defense-famous/works/figurativeEast.ts,defenseDialogue,293,
-defenseGrenouille,paris,1,ready,paris/defense-famous/works/figurativeEast.ts,defenseGrenouille,293,
-defenseHercules,paris,1,ready,paris/defense-famous/works/figurativeEast.ts,defenseHercules,293,
-defenseHommesCite,paris,1,ready,paris/defense-famous/works/figurativeEast.ts,defenseHommesCite,293,
-defenseLieuxDuCorps,paris,1,ready,paris/defense-famous/works/figurativeEast.ts,defenseLieuxDuCorps,293,
-defenseMiro,paris,1,ready,paris/defense-famous/works/figurativeEast.ts,defenseMiro,293,
-defenseOphelie,paris,1,ready,paris/defense-famous/works/figurativeEast.ts,defenseOphelie,293,
-defensePouvreau,paris,1,ready,paris/defense-famous/works/figurativeEast.ts,defensePouvreau,293,
-defenseSomnambule,paris,1,ready,paris/defense-famous/works/figurativeEast.ts,defenseSomnambule,293,
-defenseTerreDerbre,paris,1,ready,paris/defense-famous/works/figurativeEast.ts,defenseTerreDerbre,293,
-defenseToscano,paris,1,ready,paris/defense-famous/works/figurativeEast.ts,defenseToscano,293,
+defenseCorolles,paris,1,V,paris/defense-famous/works/figurativeEast.ts,defenseCorolles,293,
+defenseDameLune,paris,1,V,paris/defense-famous/works/figurativeEast.ts,defenseDameLune,293,
+defenseDanse,paris,1,V,paris/defense-famous/works/figurativeEast.ts,defenseDanse,293,
+defenseDialogue,paris,1,V,paris/defense-famous/works/figurativeEast.ts,defenseDialogue,293,
+defenseGrenouille,paris,1,V,paris/defense-famous/works/figurativeEast.ts,defenseGrenouille,293,
+defenseHercules,paris,1,V,paris/defense-famous/works/figurativeEast.ts,defenseHercules,293,
+defenseHommesCite,paris,1,V,paris/defense-famous/works/figurativeEast.ts,defenseHommesCite,293,
+defenseLieuxDuCorps,paris,1,V,paris/defense-famous/works/figurativeEast.ts,defenseLieuxDuCorps,293,
+defenseMiro,paris,1,V,paris/defense-famous/works/figurativeEast.ts,defenseMiro,293,
+defenseOphelie,paris,1,V,paris/defense-famous/works/figurativeEast.ts,defenseOphelie,293,
+defensePouvreau,paris,1,V,paris/defense-famous/works/figurativeEast.ts,defensePouvreau,293,
+defenseSomnambule,paris,1,V,paris/defense-famous/works/figurativeEast.ts,defenseSomnambule,293,
+defenseTerreDerbre,paris,1,V,paris/defense-famous/works/figurativeEast.ts,defenseTerreDerbre,293,
+defenseToscano,paris,1,V,paris/defense-famous/works/figurativeEast.ts,defenseToscano,293,
 defenseBeauTemps,paris,1,blocked,paris/defense-famous/works/figurativeWest.ts,defenseBeauTemps,229,paris/monuments/minor/monument-kit.ts#sweptTube
 defenseBronzeVoyageur,-,0,blocked,paris/defense-famous/works/figurativeWest.ts,defenseBronzeVoyageur,229,paris/monuments/minor/monument-kit.ts#sweptTube
 defenseColosse,paris,1,blocked,paris/defense-famous/works/figurativeWest.ts,defenseColosse,229,paris/monuments/minor/monument-kit.ts#sweptTube
@@ -2126,8 +2126,8 @@ egliseBethanie,paris,1,V,paris/protestant.ts,egliseBethanie,3637,
 egliseBillettes,paris,1,V,paris/protestant.ts,egliseBillettes,3637,
 egliseBonSecours,paris,1,V,paris/protestant.ts,egliseBonSecours,3637,
 egliseDanoise,paris,1,V,paris/protestant.ts,egliseDanoise,3637,
-egliseSaintMarcel,paris,1,ready,paris/protestant.ts,egliseSaintMarcel,3637,
-egliseSaintPierre,paris,1,ready,paris/protestant.ts,egliseSaintPierre,3637,
+egliseSaintMarcel,paris,1,V,paris/protestant.ts,egliseSaintMarcel,3637,
+egliseSaintPierre,paris,1,V,paris/protestant.ts,egliseSaintPierre,3637,
 egliseSuedoise,paris,1,V,paris/protestant.ts,egliseSuedoise,3637,
 egliseTrinite,paris,1,V,paris/protestant.ts,egliseTrinite,3637,
 oratoireDuLouvre,paris,1,V,paris/protestant.ts,oratoireDuLouvre,3637,

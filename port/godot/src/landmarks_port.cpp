@@ -32,6 +32,11 @@
 #include "landmarks/paris_institut_wings.hpp"
 #include "landmarks/paris_grande_arche.hpp"
 #include "landmarks/paris_areva.hpp"
+#include "landmarks/paris_audit_landscape.hpp"
+#include "landmarks/paris_audit_champs_pavilions.hpp"
+#include "landmarks/paris_egliseSaintPierre.hpp"
+#include "landmarks/paris_audit_iron_halls.hpp"
+#include "landmarks/paris_egliseSaintMarcel.hpp"
 #include "landmarks/paris_audit_refuge.hpp"
 #include "landmarks/paris_audit_towers.hpp"
 #include "landmarks/paris_egliseTrinite.hpp"
@@ -53,6 +58,7 @@
 #include "landmarks/paris_versailles_parterre_basins.hpp"
 #include "landmarks/paris_defense_abstract_west.hpp"
 #include "landmarks/paris_defense_abstract_east.hpp"
+#include "landmarks/paris_defense_figurative_east.hpp"
 #include "landmarks/paris_versailles_fontaine_quatre_paves.hpp"
 #include "landmarks/paris_memorial_jaz.hpp"
 #include "landmarks/paris_memorial_perronet.hpp"
@@ -239,6 +245,18 @@ static const std::unordered_map<std::string, BuildFn>& table() {
     {"institutWings", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::institutWings(mb, p.built); }},
     {"grandeArche", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::grandeArche(mb, p.built); }},
     {"areva", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::areva(mb, p.built); }},
+    {"bnfEsplanadeDeck", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::audit_landscape::bnfEsplanadeDeck(mb, p.built); }},
+    {"squareVertGalant", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::audit_landscape::squareVertGalant(mb, p.built); }},
+    {"pavillonLenotre", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::audit_champs_pavilions::pavillonLenotre(mb, p.built); }},
+    {"pavillonLaurent", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::audit_champs_pavilions::pavillonLaurent(mb, p.built); }},
+    {"pavillonLedoyen", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::audit_champs_pavilions::pavillonLedoyen(mb, p.built); }},
+    {"theatreConcorde", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::audit_champs_pavilions::theatreConcorde(mb, p.built); }},
+    {"pavillonGabriel", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::audit_champs_pavilions::pavillonGabriel(mb, p.built); }},
+    {"egliseSaintPierre", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::egliseSaintPierre(mb, p.built); }},
+    {"hallSaintMartin", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::audit_iron_halls::hallSaintMartin(mb, p.built); }},
+    {"hallSaintQuentin", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::audit_iron_halls::hallSaintQuentin(mb, p.built); }},
+    {"hallSecretan", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::audit_iron_halls::hallSecretan(mb, p.built); }},
+    {"egliseSaintMarcel", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::egliseSaintMarcel(mb, p.built); }},
     {"citeRefugeArmeeDuSalut", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::audit_refuge::citeRefugeArmeeDuSalut(mb, p.built); }},
     {"hotelMeridienEtoile", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::audit_towers::hotelMeridienEtoile(mb, p.built); }},
     {"tourHorizons", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::audit_towers::tourHorizons(mb, p.built); }},
@@ -285,6 +303,20 @@ static const std::unordered_map<std::string, BuildFn>& table() {
     {"voitureLampadaireBufalino", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::voitureLampadaireBufalino(mb, p.built); }},
     {"pointCroissance", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::pointCroissance(mb, p.built); }},
     {"defonce", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::defonce(mb, p.built); }},
+    {"defenseToscano", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::defenseToscano(mb, p.built); }},
+    {"defenseMiro", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::defenseMiro(mb, p.built); }},
+    {"defensePouvreau", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::defensePouvreau(mb, p.built); }},
+    {"defenseLieuxDuCorps", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::defenseLieuxDuCorps(mb, p.built); }},
+    {"defenseHercules", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::defenseHercules(mb, p.built); }},
+    {"defenseDameLune", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::defenseDameLune(mb, p.built); }},
+    {"defenseTerreDerbre", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::defenseTerreDerbre(mb, p.built); }},
+    {"defenseGrenouille", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::defenseGrenouille(mb, p.built); }},
+    {"defenseOphelie", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::defenseOphelie(mb, p.built); }},
+    {"defenseDanse", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::defenseDanse(mb, p.built); }},
+    {"defenseSomnambule", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::defenseSomnambule(mb, p.built); }},
+    {"defenseHommesCite", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::defenseHommesCite(mb, p.built); }},
+    {"defenseCorolles", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::defenseCorolles(mb, p.built); }},
+    {"defenseDialogue", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::defenseDialogue(mb, p.built); }},
     {"venetLignes", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::venetLignes(mb, p.built); }},
     {"sculpteurDeNuages", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::sculpteurDeNuages(mb, p.built); }},
     {"tracesDeNosPeres", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::tracesDeNosPeres(mb, p.built); }},
