@@ -1,0 +1,538 @@
+// crowd_port.cpp — see crowd_port.h. Mirrors src/render/crowd-baked.ts; `// crowd-baked.ts:N` tags the TS line each block follows.
+#include "crowd_port.h"
+#include "quality.h"
+#include "look_port.h"
+#include <godot_cpp/classes/importer_mesh.hpp>
+
+#include <algorithm>
+#include <chrono>
+#include <cmath>
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <map>
+#include <atomic>
+#include <deque>
+#include <mutex>
+#include <thread>
+#include <string>
+#include <vector>
+
+#include <godot_cpp/classes/array_mesh.hpp>
+#include <godot_cpp/classes/geometry_instance3d.hpp>
+#include <godot_cpp/classes/image.hpp>
+#include <godot_cpp/classes/image_texture.hpp>
+#include <godot_cpp/classes/mesh.hpp>
+#include <godot_cpp/classes/multi_mesh.hpp>
+#include <godot_cpp/classes/multi_mesh_instance3d.hpp>
+#include <godot_cpp/classes/shader.hpp>
+#include <godot_cpp/classes/mesh_instance3d.hpp>
+#include <godot_cpp/classes/node3d.hpp>
+#include <godot_cpp/classes/shader_material.hpp>
+#include <godot_cpp/classes/standard_material3d.hpp>
+#include <godot_cpp/variant/color.hpp>
+#include <godot_cpp/variant/packed_color_array.hpp>
+#include <godot_cpp/variant/transform3d.hpp>
+#include <godot_cpp/classes/texture2d.hpp>
+#include <godot_cpp/core/class_db.hpp>
+#include <godot_cpp/variant/packed_byte_array.hpp>
+#include <godot_cpp/variant/packed_float32_array.hpp>
+#include <godot_cpp/variant/packed_int32_array.hpp>
+#include <godot_cpp/variant/packed_vector2_array.hpp>
+#include <godot_cpp/variant/packed_vector3_array.hpp>
+#include <godot_cpp/variant/utility_functions.hpp>
+
+#include "crowd_bake.h"
+#include "avatarkit/crowd_baked.hpp"
+
+using namespace godot;
+
+namespace cityport {
+namespace {
+
+// ---- tunables (crowd-baked.ts) ------------------------------------------------------------------------------------------------
+constexpr double BAKE_SPEED = 1.35;       // :60 the pace the walk stride is baked at (the gaits' paces are crowd_bake / crowdPace)
+constexpr int FRAMES = 32;                // :62 frames in one baked stride (the texture has FRAMES + 1 rows)
+// :64 RANGE (how far away strangers are drawn at all) and :65 GROW (they grow in over the last stretch): parity 115 / 15, see quality.h
+constexpr int BODIES = 10;                // tier.ts:120 desktop `bodies` (BODY_CAP = Infinity: the tier decides)
+constexpr int CYCLISTS_AFTER[] = {1, 3};  // :228 the plan puts a cyclist after body 1 and body 3 (index 100 + i)
+constexpr double MERGE_HAIR_ALPHA = 0.4;  // :119
+constexpr bool MERGE_TWO_SIDED = true;    // :131
+constexpr double WALKER_LIFT = 0.155;     // :520 a walker's feet are 0.155 under the kit's root
+constexpr double CYCLE_LIFT = 0;          // :520 a bike's wheels stand on the root
+constexpr bool SWAP_WINDING = false;      // TS-frame data under the root flip keeps its builder winding (city_port.cpp toArrayMesh); flip here if the bodies show inside out
+constexpr double RIDER_SEED = 20261213;   // game.ts:1801 the TS picks Math.random(): a fixed one here
+constexpr double RIDER_SCALE = 1.0;
+constexpr float BIKE_ROUGHNESS = 0.45f, BIKE_SPECULAR = 0.5f;   // rider.ts bikeSpecular 0.45 / power 48 as a PBR guess
+constexpr int STRIDE = 20;                // floats per instance: transform 12, colour 4, custom 4
+constexpr int CAP0 = 128;
+const char* STAT_ENV = "GP_CROWDBOXES";   // =1: box placeholders only
+
+// CrowdTint (crowd-baked.ts:718) + Babylon's bakedVertexAnimation include, as one Godot spatial shader.
+// Mesh: UV = crowdUV (the hair cut's uv), CUSTOM0 = vertex colour (rgb) + part id (a), CUSTOM1 = bone indices, CUSTOM2 = bone weights.
+// Instance: INSTANCE_CUSTOM = the packed skin / top / bottom / hair colours, COLOR = (frame offset, frames per second at this pace, crank phase or -1, 1).
+const char* SHADER = R"(shader_type spatial;
+#define NIGHTCUT 0.9   // tunable: share of the emissive lift removed at full night
+render_mode cull_disabled, depth_draw_opaque;
+uniform sampler2D bake : filter_nearest, repeat_disable;
+uniform sampler2D hair_tex : filter_linear_mipmap, repeat_enable;
+uniform float crowd_time = 0.0;          // BakedVertexAnimationManager.time
+uniform float total_frames = 33.0;       // settings.y - settings.x + 1 (from 0 to FRAMES)
+uniform float haircut = 0.0;             // CROWD_HAIRCUT
+uniform float hair_alpha = 0.4;          // MERGE_HAIR_ALPHA
+uniform vec3 lift = vec3(0.08, 0.075, 0.07);   // mat.emissiveColor
+uniform float two_sided = 1.0;
+uniform float night = 0.0;               // the day's lift is display-space grey: at night it is the whole look (pale, glowing), so it fades out
+varying vec3 vCol;
+varying vec2 vUV;
+varying flat float vPart;
+vec3 crowdUnpack(float p) { return vec3(mod(p, 256.0), mod(floor(p / 256.0), 256.0), floor(p / 65536.0)) / 255.0; }
+mat4 readVAT(float bone, float frame) {   // readMatrixFromRawSamplerVAT
+  int o = int(bone + 0.5) * 4;
+  int f = int(frame);
+  return mat4(texelFetch(bake, ivec2(o, f), 0), texelFetch(bake, ivec2(o + 1, f), 0), texelFetch(bake, ivec2(o + 2, f), 0), texelFetch(bake, ivec2(o + 3, f), 0));
+}
+void vertex() {
+  // bakedVertexAnimation.js: frame from the manager's time, this instance's offset and speed
+  float offsetFrame = COLOR.r, speed = COLOR.g;
+  float time = crowd_time * speed / total_frames;
+  float corr = time < 1.0 ? 0.0 : 1.0;
+  float num = total_frames - corr;
+  float fr = fract(time) * num;
+  fr = mod(fr + offsetFrame, num);
+  fr = floor(fr) + corr;
+  if (COLOR.b >= 0.0) fr = floor(COLOR.b * 32.0);   // the rider: the crank angle picks the frame
+  vec4 B = CUSTOM1, W = CUSTOM2;
+  mat4 M = readVAT(B.x, fr) * W.x;
+  if (W.y > 0.0) M += readVAT(B.y, fr) * W.y;
+  if (W.z > 0.0) M += readVAT(B.z, fr) * W.z;
+  if (W.w > 0.0) M += readVAT(B.w, fr) * W.w;
+  VERTEX = (M * vec4(VERTEX, 1.0)).xyz;
+  NORMAL = normalize(mat3(M) * NORMAL);
+  // CrowdTint CUSTOM_VERTEX_MAIN_END: the instance's colour for this vertex's part
+  float part = CUSTOM0.a;
+  float packed = part < 0.5 ? INSTANCE_CUSTOM.x : part < 1.5 ? INSTANCE_CUSTOM.y : part < 2.5 ? INSTANCE_CUSTOM.z : part < 3.5 ? INSTANCE_CUSTOM.w : 16777215.0;
+  vCol = CUSTOM0.rgb * crowdUnpack(packed);
+  if (part > 4.5) vCol = CUSTOM0.rgb * (crowdUnpack(INSTANCE_CUSTOM.y) * 0.5 + 0.1);   // crowd-baked.ts:541 a cyclist's frame: the box renderer's colour, a darker take on the shirt
+  vPart = part;
+  vUV = UV;
+}
+void fragment() {
+  vec3 albedo = vCol;
+  if (haircut > 0.5 && abs(vPart - 3.0) < 0.5) {
+    vec4 h = texture(hair_tex, vec2(vUV.x, 1.0 - vUV.y));
+    if (h.a < hair_alpha) discard;
+    albedo *= h.rgb;
+  }
+  // the kit's colours are display (sRGB) values: Godot's ALBEDO is linear (bjs-common.gdshaderinc bjs_lin), else the crowd reads pale
+  vec3 a = clamp(albedo, 0.0, 1.0);
+  vec3 lin = a * (a * (a * 0.305306011 + 0.682171111) + 0.012522878);
+  ALBEDO = lin;
+  ROUGHNESS = 0.85;
+  SPECULAR = 0.1;
+  // the lift is a display-space grey added to the colour: in linear terms the difference it makes to this colour
+  vec3 b = clamp(a + lift, 0.0, 1.0);
+  EMISSION = (b * (b * (b * 0.305306011 + 0.682171111) + 0.012522878) - lin) * (1.0 - NIGHTCUT * night);
+})";
+
+double nowMs() { return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
+double hexByte(const std::string& h, size_t o) { return (double)std::strtol(h.substr(o, 2).c_str(), nullptr, 16) / 255.0; }
+// crowd-baked.ts:655 packRgb of a "#rrggbb" (sim/crowd.ts:189 rgb(hex))
+float packHex(const std::string& h) {
+  auto q = [](double x) { return std::round(std::min(1.0, std::max(0.0, x)) * 255.0); };
+  if (h.size() < 7) return 16777215.f;
+  return (float)(q(hexByte(h, 1)) + 256 * q(hexByte(h, 3)) + 65536 * q(hexByte(h, 5)));
+}
+
+enum { G_WALK = 0, G_RUN = 1, G_CYCLE = 2 };
+
+}  // namespace
+
+namespace {
+// ---- the café diners (cafe-diners.ts) --------------------------------------------------------------------------------------------
+constexpr double DINER_REPICK = 20;    // cafe-diners.ts:40 REPICK: the set is re-picked when the eye has moved this far
+constexpr double SEAT_BACK = -0.38;    // :45 the body's root from the chair's foot point: back along the chair's facing, and up
+constexpr double SEAT_UP = -0.03;
+// :50 the diners' colours (Paris dresses dark)
+const double SKINS[6][3] = {{0.96, 0.8, 0.69}, {0.92, 0.72, 0.58}, {0.82, 0.6, 0.45}, {0.66, 0.45, 0.32}, {0.48, 0.32, 0.22}, {0.36, 0.23, 0.16}};
+const double HAIRS[6][3] = {{0.1, 0.08, 0.07}, {0.24, 0.16, 0.1}, {0.45, 0.32, 0.2}, {0.75, 0.6, 0.38}, {0.55, 0.25, 0.12}, {0.6, 0.6, 0.6}};
+const double TOPS[9][3] = {{0.12, 0.14, 0.22}, {0.1, 0.1, 0.11}, {0.62, 0.48, 0.32}, {0.45, 0.45, 0.47}, {0.92, 0.91, 0.88}, {0.55, 0.14, 0.14}, {0.2, 0.32, 0.5}, {0.3, 0.36, 0.26}, {0.78, 0.6, 0.5}};
+const double BOTTOMS[5][3] = {{0.16, 0.2, 0.32}, {0.1, 0.1, 0.12}, {0.5, 0.45, 0.38}, {0.28, 0.28, 0.3}, {0.2, 0.26, 0.42}};
+double dhash(double a, double b, double k) { const double v = std::sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return v - std::floor(v); }
+float packRgbF(const double* c) {
+  auto q = [](double x) { return std::round(std::min(1.0, std::max(0.0, x)) * 255.0); };
+  return (float)(q(c[0]) + 256 * q(c[1]) + 65536 * q(c[2]));
+}
+template <size_t N> const double* pickC(const double (&list)[N][3], double h) { return list[(size_t)std::floor(h * (double)N) % N]; }
+
+}  // namespace
+
+struct CrowdFleet::Impl {
+  struct Variant {
+    int index = 0, gait = G_WALK;
+    double fps = 0, pace = BAKE_SPEED;
+    Ref<ArrayMesh> mesh;
+    Ref<ShaderMaterial> mat;
+    Ref<MultiMesh> mm;
+    MultiMeshInstance3D* node = nullptr;
+    PackedFloat32Array buf;
+    int cap = 0, n = 0, over = 0;
+    long tris = 0;
+    double lift = 0;   // a seated diner: the root's height over the seat so the bake's lowest point is the seat (cafe-diners.ts lift)
+  };
+  Node3D* parent = nullptr;
+  Node3D* riderNode = nullptr;
+  bool paris = false, boxes = false;
+  Ref<Shader> shader;
+  std::map<std::string, Ref<Texture2D>> hairTex;
+  Ref<Texture2D> white;
+  std::vector<Variant> variants;          // crowd-baked.ts:166 `variants`, in the order built
+  std::vector<std::pair<int, bool>> plan; // bodies to build: (index, cycle), in the TS plan's order
+  size_t planAt = 0;
+  bool riderTried = false;
+  // the bakes (pure C++, no Godot types) run on one worker thread, rider first then the plan; begin() adopts one finished body a frame on the main thread
+  struct Done { bool rider = false, diner = false; CrowdBody b; };
+  int dinerBodies = 0;
+  std::vector<Variant> dvars;             // cafe-diners.ts `variants`: the seated bodies (their own list: begin() zeroes the street crowd's each frame, the diners refill only when the seats or the eye change)
+  std::map<long, std::vector<gp::DinerSeat>> seatsByTile;
+  bool dDirty = false; bool dHaveAt = false; double dAtX = 0, dAtZ = 0; int dPlaced = 0, dDrawn = 0;
+  std::mutex mu; std::deque<Done> done; std::thread worker; std::atomic<bool> stop{false}; size_t workerSent = 0;
+  void startWorker() {
+    const bool wantRider = riderNode != nullptr;
+    const std::vector<std::pair<int, bool>> pl = plan;
+    const int nd = dinerBodies;
+    worker = std::thread([this, wantRider, pl, nd]() {
+      if (wantRider && !stop.load()) { Done d; d.rider = true; d.b = bakeRiderBody(RIDER_SEED); std::lock_guard<std::mutex> g(mu); done.push_back(std::move(d)); }
+      for (const auto& [i, cyc] : pl) {
+        if (stop.load()) return;
+        Done d; d.b = bakeCrowdBody(i, cyc);
+        std::lock_guard<std::mutex> g(mu); done.push_back(std::move(d));
+      }
+      for (int i = 0; i < nd; i++) {   // cafe-diners.ts:76 build(): after the street crowd has built its own, one body at a time
+        if (stop.load()) return;
+        Done d; d.diner = true; d.b = bakeDinerBody(i);
+        std::lock_guard<std::mutex> g(mu); done.push_back(std::move(d));
+      }
+    });
+  }
+  Variant rv;                             // the rider's body
+  bool riderOk = false;
+  double time = 0, dt = 0, rx = 0, rz = 0, buildMs = 0;
+  // the rider's bike (rider.ts: bike.update(crank, speed * dt) + bike.steer(steer)): Node3D per moving part, bike_model from crowd_bake
+  struct KitBike { bool ok = false; Node3D* n[7] = {}; BikeModel model; double wheelAngle = 0; } bk;
+  void buildBike(const BikeModel& bm) {
+    bk.model = bm;
+    Node3D* root = memnew(Node3D); root->set_name("kitBike"); riderNode->add_child(root);
+    bk.n[0] = root;
+    static const char* NAMES[7] = {"root", "steer", "rearWheel", "frontWheel", "crank", "pedalL", "pedalR"};
+    for (int i = 1; i < 7; i++) {
+      bk.n[i] = memnew(Node3D); bk.n[i]->set_name(NAMES[i]);
+      bk.n[bm.parent[i]]->add_child(bk.n[i]);
+      bk.n[i]->set_position(Vector3(bm.pos[i][0], bm.pos[i][1], bm.pos[i][2]));
+    }
+    Ref<StandardMaterial3D> mat; mat.instantiate();
+    mat->set_flag(BaseMaterial3D::FLAG_ALBEDO_FROM_VERTEX_COLOR, true);
+    mat->set_flag(BaseMaterial3D::FLAG_SRGB_VERTEX_COLOR, true);   // the kit's colours are display (sRGB) values
+    mat->set_cull_mode(BaseMaterial3D::CULL_DISABLED);   // the rider's parent is a handedness flip (city_port.cpp), as for the body
+    mat->set_roughness(BIKE_ROUGHNESS); mat->set_metallic(0.f); mat->set_specular(BIKE_SPECULAR);
+    for (const BikePart& p : bm.parts) {
+      const int64_t nv = (int64_t)p.positions.size() / 3;
+      PackedVector3Array P, N; PackedColorArray C; PackedInt32Array I;
+      P.resize(nv); N.resize(nv); C.resize(nv); I.resize((int64_t)p.indices.size());
+      for (int64_t i = 0; i < nv; i++) {
+        P.set(i, Vector3(p.positions[i * 3], p.positions[i * 3 + 1], p.positions[i * 3 + 2]));
+        N.set(i, Vector3(p.normals[i * 3], p.normals[i * 3 + 1], p.normals[i * 3 + 2]));
+        C.set(i, Color(p.colours[i * 4], p.colours[i * 4 + 1], p.colours[i * 4 + 2], 1.f));
+      }
+      int32_t* ix = I.ptrw();
+      for (size_t t = 0; t < p.indices.size(); t++) ix[t] = (int32_t)p.indices[t];
+      Array arr; arr.resize(Mesh::ARRAY_MAX);
+      arr[Mesh::ARRAY_VERTEX] = P; arr[Mesh::ARRAY_NORMAL] = N; arr[Mesh::ARRAY_COLOR] = C; arr[Mesh::ARRAY_INDEX] = I;
+      Ref<ArrayMesh> am; am.instantiate();
+      am->add_surface_from_arrays(Mesh::PRIMITIVE_TRIANGLES, arr);
+      am->surface_set_material(0, mat);
+      MeshInstance3D* mi = memnew(MeshInstance3D); mi->set_mesh(am);
+      mi->set_cast_shadows_setting(GeometryInstance3D::SHADOW_CASTING_SETTING_ON);
+      bk.n[p.node]->add_child(mi);
+    }
+    bk.ok = true;
+  }
+  // bike.ts:157 update(crank, distance) and :171 steer(angle), on the nodes
+  void animateBike(double crank, double distance, double steer) {
+    const BikeModel& bm = bk.model;
+    bk.wheelAngle = std::fmod(bk.wheelAngle + distance / bm.wheelRadius, 2 * 3.14159265358979323846);
+    const Vector3 X(1, 0, 0), pivot(bm.steerPivot[0], bm.steerPivot[1], bm.steerPivot[2]);
+    Vector3 axis(bm.steerAxis[0], bm.steerAxis[1], bm.steerAxis[2]); axis.normalize();
+    const Basis sb(axis, (float)steer);
+    bk.n[1]->set_transform(Transform3D(sb, pivot - sb.xform(pivot)));   // about the head tube's own axis, through its top
+    const Basis wb(X, (float)bk.wheelAngle);
+    bk.n[2]->set_basis(wb); bk.n[3]->set_basis(wb);
+    bk.n[4]->set_basis(Basis(X, (float)crank));
+    const Basis pb(X, (float)-crank);
+    bk.n[5]->set_basis(pb); bk.n[6]->set_basis(pb);
+  }
+  int drawn = 0, drawnMax = 0;
+  long trisAll = 0;
+  void updateDiners();
+
+  Ref<Texture2D> bakeTexture(const CrowdBody& b) {   // BakedVertexAnimationManager.texture: RGBA32F, 88 x 33
+    const int w = (int)(b.bake.size() / (FRAMES + 1) / 4), h = FRAMES + 1;
+    PackedByteArray bytes; bytes.resize((int64_t)b.bake.size() * 4);
+    std::memcpy(bytes.ptrw(), b.bake.data(), b.bake.size() * 4);
+    Ref<Image> img = Image::create_from_data(w, h, false, Image::FORMAT_RGBAF, bytes);
+    return ImageTexture::create_from_image(img);
+  }
+  Ref<Texture2D> hairTexture(const std::string& path) {
+    if (path.empty()) return Ref<Texture2D>();
+    auto it = hairTex.find(path);
+    if (it != hairTex.end()) return it->second;
+    Ref<Texture2D> t;
+    Ref<Image> img = Image::load_from_file(String(path.c_str()));
+    if (img.is_valid() && !img->is_empty()) { img->convert(Image::FORMAT_RGBA8); img->generate_mipmaps(); t = ImageTexture::create_from_image(img); }
+    else UtilityFunctions::printerr(String("CrowdFleet: hair texture not read: ") + path.c_str());
+    hairTex[path] = t;
+    return t;
+  }
+  // one body into a Variant: the ArrayMesh, the bake texture, the material, the MultiMesh (cap instances)
+  bool adopt(Variant& v, const CrowdBody& b, int cap, Node3D* where) {
+    const int64_t n = (int64_t)b.positions.size() / 3;
+    PackedVector3Array P, N; PackedVector2Array U; PackedFloat32Array C0, C1, C2; PackedInt32Array I;
+    P.resize(n); N.resize(n); U.resize(n); C0.resize(n * 4); C1.resize(n * 4); C2.resize(n * 4); I.resize((int64_t)b.indices.size());
+    for (int64_t i = 0; i < n; i++) {
+      P.set(i, Vector3(b.positions[i * 3], b.positions[i * 3 + 1], b.positions[i * 3 + 2]));
+      N.set(i, Vector3(b.normals[i * 3], b.normals[i * 3 + 1], b.normals[i * 3 + 2]));
+      U.set(i, Vector2(b.uvs[i * 2], b.uvs[i * 2 + 1]));
+    }
+    std::memcpy(C0.ptrw(), b.colours.data(), (size_t)n * 16);
+    std::memcpy(C1.ptrw(), b.boneIndices.data(), (size_t)n * 16);
+    std::memcpy(C2.ptrw(), b.boneWeights.data(), (size_t)n * 16);
+    int32_t* ix = I.ptrw();
+    for (size_t t = 0; t + 2 < b.indices.size(); t += 3) {
+      ix[t] = (int32_t)b.indices[t];
+      ix[t + 1] = (int32_t)b.indices[SWAP_WINDING ? t + 2 : t + 1];
+      ix[t + 2] = (int32_t)b.indices[SWAP_WINDING ? t + 1 : t + 2];
+    }
+    Array arr; arr.resize(Mesh::ARRAY_MAX);
+    arr[Mesh::ARRAY_VERTEX] = P; arr[Mesh::ARRAY_NORMAL] = N; arr[Mesh::ARRAY_TEX_UV] = U;
+    arr[Mesh::ARRAY_CUSTOM0] = C0; arr[Mesh::ARRAY_CUSTOM1] = C1; arr[Mesh::ARRAY_CUSTOM2] = C2; arr[Mesh::ARRAY_INDEX] = I;
+    const uint64_t f = Mesh::ARRAY_CUSTOM_RGBA_FLOAT;
+    const uint64_t flags = (f << Mesh::ARRAY_FORMAT_CUSTOM0_SHIFT) | (f << Mesh::ARRAY_FORMAT_CUSTOM1_SHIFT) | (f << Mesh::ARRAY_FORMAT_CUSTOM2_SHIFT);
+    v.mesh.instantiate();
+    if (gq::cfg().crowdLod && I.size() / 3 >= 600) {   // mobile: simplified index buffers share the vertices (the bake texture still reads bone ids per vertex)
+      Ref<ImporterMesh> im; im.instantiate();
+      im->add_surface(Mesh::PRIMITIVE_TRIANGLES, arr, Array(), Dictionary(), Ref<Material>(), "", flags);
+      im->generate_lods(60, 25, Array());
+      Ref<ArrayMesh> lm = im->get_mesh();
+      if (lm.is_valid() && lm->get_surface_count() > 0) v.mesh = lm; else v.mesh->add_surface_from_arrays(Mesh::PRIMITIVE_TRIANGLES, arr, Array(), Dictionary(), flags);
+    } else
+    v.mesh->add_surface_from_arrays(Mesh::PRIMITIVE_TRIANGLES, arr, Array(), Dictionary(), flags);
+    v.mat.instantiate();
+    v.mat->set_shader(shader);
+    v.mat->set_shader_parameter("bake", bakeTexture(b));
+    Ref<Texture2D> ht = hairTexture(b.hairTexture);
+    v.mat->set_shader_parameter("hair_tex", ht.is_valid() ? ht : white);
+    v.mat->set_shader_parameter("haircut", ht.is_valid() ? 1.0f : 0.0f);
+    v.mat->set_shader_parameter("night", (float)lk::state().NIGHT);
+    v.mat->set_shader_parameter("hair_alpha", (float)MERGE_HAIR_ALPHA);
+    v.mat->set_shader_parameter("total_frames", (float)(FRAMES + 1));
+    v.mesh->surface_set_material(0, v.mat);
+    v.index = b.index; v.gait = b.gait; v.fps = b.fps; v.pace = b.pace; v.tris = (long)b.indices.size() / 3;
+    v.cap = cap; v.n = 0;
+    v.mm.instantiate();
+    v.mm->set_transform_format(MultiMesh::TRANSFORM_3D); v.mm->set_use_colors(true); v.mm->set_use_custom_data(true);
+    v.mm->set_mesh(v.mesh); v.mm->set_instance_count(cap); v.mm->set_visible_instance_count(0);
+    v.mm->set_custom_aabb(AABB(Vector3(-20000, -500, -20000), Vector3(40000, 2000, 40000)));
+    v.buf.resize((int64_t)cap * STRIDE);
+    v.node = memnew(MultiMeshInstance3D); v.node->set_name(String("crowd") + String::num_int64(b.index)); v.node->set_multimesh(v.mm);
+    v.node->set_cast_shadows_setting(GeometryInstance3D::SHADOW_CASTING_SETTING_OFF);
+    where->add_child(v.node);
+    return true;
+  }
+  void tick(Variant& v) { v.mat->set_shader_parameter("crowd_time", (float)time); }
+  void put(Variant& v, int i, const Basis& b, double s, const Vector3& at, float c0, float c1, float c2, float c3, float o0, float o1, float o2) {
+    const Vector3 a = b.get_column(0) * (float)s, u = b.get_column(1) * (float)s, w = b.get_column(2) * (float)s;
+    float* d = v.buf.ptrw() + (int64_t)i * STRIDE;
+    d[0] = a.x; d[1] = u.x; d[2] = w.x; d[3] = at.x;
+    d[4] = a.y; d[5] = u.y; d[6] = w.y; d[7] = at.y;
+    d[8] = a.z; d[9] = u.z; d[10] = w.z; d[11] = at.z;
+    d[12] = o0; d[13] = o1; d[14] = o2; d[15] = 1.f;
+    d[16] = c0; d[17] = c1; d[18] = c2; d[19] = c3;
+  }
+  // crowd-baked.ts:488 variantFor: a body of the walker's gait, picked by a hash of its id
+  int variantFor(const geo::sim::Walker& w) const {
+    const int want = w.kind == geo::sim::WalkerKind::Cycle ? G_CYCLE : w.kind == geo::sim::WalkerKind::Run ? G_RUN : G_WALK;
+    int pool[64]; int np = 0;
+    for (size_t i = 0; i < variants.size() && np < 64; i++) if (variants[i].gait == want) pool[np++] = (int)i;
+    if (np == 0) return want == G_WALK && !variants.empty() ? 0 : -1;   // :493 no variant of that gait yet: a walker falls back to any body, a runner to the box
+    uint32_t h = ((uint32_t)w.id ^ 0x85ebca6bu) * 0xc2b2ae35u;
+    h = h ^ (h >> 16);
+    return pool[h % (uint32_t)np];
+  }
+};
+
+CrowdFleet::CrowdFleet(Node3D* parent, bool paris, Node3D* riderNode, int dinerBodies) : I(new Impl) {
+  I->parent = parent; I->paris = paris; I->riderNode = riderNode; I->dinerBodies = dinerBodies;
+  const char* e = std::getenv(STAT_ENV);
+  I->boxes = e && *e && std::string(e) != "0";
+  I->shader.instantiate(); I->shader->set_code(SHADER);
+  Ref<Image> wi = Image::create(1, 1, false, Image::FORMAT_RGBA8); wi->fill(Color(1, 1, 1, 1));
+  I->white = ImageTexture::create_from_image(wi);
+  crowdWardrobe(paris ? "paris" : "san-francisco");   // crowd-baked.ts:1104 wardrobeFor(pkg.region), game.ts:1650
+  // crowd-baked.ts:211 the plan: bodies 0..BODIES-1, with a cyclist after 1 and 3
+  for (int i = 0; i < BODIES; i++) {
+    I->plan.push_back({i, false});
+    for (int c : CYCLISTS_AFTER) if (i == c) I->plan.push_back({i, true});
+  }
+  if (!I->boxes) I->startWorker();
+}
+CrowdFleet::~CrowdFleet() { I->stop = true; if (I->worker.joinable()) I->worker.join(); }
+
+void CrowdFleet::begin(double dt, double rx, double rz) {
+  Impl& m = *I;
+  m.time += dt; m.dt = dt; m.rx = rx; m.rz = rz; m.drawn = 0;
+  if (m.boxes) return;
+  const double t0 = nowMs();
+  Impl::Done d; bool have = false;
+  { std::lock_guard<std::mutex> g(m.mu); if (!m.done.empty()) { d = std::move(m.done.front()); m.done.pop_front(); have = true; } }
+  if (have && d.rider) {   // game.ts:1801 the rider's own body first
+    CrowdBody& b = d.b;
+    if (b.ok && m.adopt(m.rv, b, 1, m.riderNode)) {
+      m.riderOk = true;
+      if (m.riderNode->get_child_count() > 1) { Node3D* cap = Object::cast_to<Node3D>(m.riderNode->get_child(1)); if (cap) cap->set_visible(false); }   // the capsule stand-in
+      const float skin = packHex(b.skinHex), top = packHex(b.topHex), bot = packHex(b.bottomHex), hair = packHex(b.hairHex);
+      m.put(m.rv, 0, Basis(), RIDER_SCALE, Vector3(0, (float)CYCLE_LIFT, 0), skin, top, bot, hair, 0, (float)b.fps, 0);
+      m.trisAll += m.rv.tris;
+      if (b.bike.ok && !std::getenv("GP_NOKITBIKE")) {   // rider.ts:167 the kit's bike under the body; the orange box (child 0) goes
+        m.buildBike(b.bike);
+        if (m.riderNode->get_child_count() > 0) { Node3D* box = Object::cast_to<Node3D>(m.riderNode->get_child(0)); if (box) box->set_visible(false); }
+        for (const BikePart& p : b.bike.parts) m.trisAll += (long)p.indices.size() / 3;
+      }
+    } else UtilityFunctions::printerr("CrowdFleet: the rider's body did not build");
+  } else if (have && d.diner) {   // cafe-diners.ts:84 a seated body
+    CrowdBody& b = d.b;
+    if (b.ok) {
+      Impl::Variant v;
+      if (m.adopt(v, b, 16, m.parent)) { v.lift = -b.lowestY; m.trisAll += v.tris; m.dvars.push_back(std::move(v)); m.dDirty = true; }
+      if (std::getenv("GP_CROWDLOG")) UtilityFunctions::print(String("diner body ") + String::num_int64(b.index) + " " + String::num_int64((int64_t)b.positions.size() / 3) + " verts lowest " + String::num(b.lowestY) + " fps " + String::num(b.fps));
+    } else UtilityFunctions::printerr(String("CrowdFleet: diner body ") + String::num_int64(b.index) + " did not build");
+  } else if (have) {   // one variant a frame
+    CrowdBody& b = d.b;
+    if (b.ok) {
+      Impl::Variant v;
+      if (m.adopt(v, b, CAP0, m.parent)) { m.trisAll += v.tris; m.variants.push_back(std::move(v)); }
+      if (std::getenv("GP_CROWDLOG")) UtilityFunctions::print(String("crowd body ") + String::num_int64(b.index) + " gait " + String::num_int64(b.gait) + " " + String::num_int64((int64_t)b.positions.size() / 3) + " verts " + b.clothes.c_str() + " lowest " + String::num(b.lowestY) + " stride " + String::num(b.stride) + " adopt_ms " + String::num(nowMs() - t0));
+    } else UtilityFunctions::printerr(String("CrowdFleet: body ") + String::num_int64(b.index) + " did not build");
+  }
+  m.buildMs += nowMs() - t0;
+  for (auto& v : m.variants) { v.n = 0; m.tick(v); }
+  for (auto& v : m.dvars) m.tick(v);   // cafe-diners.ts update: `manager.time = this.time`
+  if (m.riderOk) m.tick(m.rv);
+}
+
+bool CrowdFleet::draw(const geo::sim::Walker& w, double groundY) {
+  Impl& m = *I;
+  using geo::sim::WalkerKind;
+  if (m.boxes || w.chair || w.pram || w.skate) return false;
+  const double d = std::hypot(w.at.x - m.rx, w.at.z - m.rz);
+  const double RANGE = gq::cfg().crowdRange, GROW = gq::cfg().crowdGrow;
+  if (d > RANGE) return false;                     // :510
+  const int vi = m.variantFor(w);
+  if (vi < 0) return false;
+  Impl::Variant& v = m.variants[(size_t)vi];
+  if (v.n >= v.cap) { v.over++; m.drawn++; return true; }   // grown at end(): this frame's extras are not drawn (not boxed either)
+  // :520 the root's height; :528 grow in over the last stretch; the walker's own height varies the body a little around life size
+  const double y = groundY + (v.gait == G_CYCLE ? CYCLE_LIFT : WALKER_LIFT);
+  const double grow = std::min(1.0, std::max(0.0, (RANGE - d) / GROW));
+  const double s = (0.94 + (w.height - 0.9) * 0.5) * grow;
+  const Basis b = Basis(Vector3(0, 1, 0), (float)w.heading);   // Quaternion.RotationYawPitchRoll(heading, 0, 0)
+  // :533 offset = (id * 7.31) % FRAMES; speed = fps * (walker speed / pace): crowdInstanceSettings
+  const auto st = geo::avatarkit::crowdInstanceSettings((double)w.id, v.fps, w.speed, v.pace);
+  m.put(v, v.n, b, s, Vector3((float)w.at.x, (float)y, (float)w.at.z), packHex(w.look.skin), packHex(w.look.top), packHex(w.look.bottom), packHex(w.look.hair), st[2], st[3], -1.f);
+  v.n++; m.drawn++;
+  return true;
+}
+
+void CrowdFleet::rider(double crank, double speed, bool coasting, double steer) {
+  Impl& m = *I;
+  if (!m.riderOk) return;
+  (void)speed; (void)coasting;
+  float* d = m.rv.buf.ptrw();
+  double ph = std::fmod(crank / (2 * 3.14159265358979323846), 1.0); if (ph < 0) ph += 1;
+  d[12] = 0; d[13] = (float)m.rv.fps; d[14] = (float)ph;
+  if (m.bk.ok) m.animateBike(crank, speed * m.dt, steer);   // rider.ts:554 the wheels turn with the distance rolled, the cranks with the legs' angle
+}
+
+void CrowdFleet::setDinerSeats(long key, const std::vector<gp::DinerSeat>& seats) {
+  Impl& m = *I;
+  if (!seats.empty()) m.seatsByTile[key] = seats;
+  else if (!m.seatsByTile.erase(key)) return;
+  m.dDirty = true;
+}
+void CrowdFleet::dropDinerSeats(long key) { if (I->seatsByTile.erase(key)) I->dDirty = true; }
+int CrowdFleet::dinersPlaced() const { int n = 0; for (const auto& kv : I->seatsByTile) n += (int)kv.second.size(); return n; }
+int CrowdFleet::dinersDrawn() const { return I->dDrawn; }
+int CrowdFleet::dinerVariants() const { return (int)I->dvars.size(); }
+
+// cafe-diners.ts:176 update: the instance buffers, when the seats changed or the eye moved on
+void CrowdFleet::Impl::updateDiners() {
+  if (dvars.empty()) return;
+  if (!dHaveAt || std::hypot(rx - dAtX, rz - dAtZ) > DINER_REPICK) { dAtX = rx; dAtZ = rz; dHaveAt = true; dDirty = true; }
+  if (!dDirty) return;
+  dDirty = false;
+  const double range = gq::cfg().cafeDinerRange;
+  struct Near { const gp::DinerSeat* s; double d; };
+  std::vector<Near> near;
+  for (const auto& kv : seatsByTile) for (const gp::DinerSeat& s : kv.second) { const double d = std::hypot(s.x - dAtX, s.z - dAtZ); if (d < range) near.push_back({&s, d}); }
+  const size_t cap = (size_t)std::max(0, gq::cfg().cafeDinerMax);
+  if (near.size() > cap) { std::nth_element(near.begin(), near.begin() + (long)cap, near.end(), [](const Near& a, const Near& b) { return a.d < b.d; }); near.resize(cap); }
+  dDrawn = (int)near.size();
+  const size_t nv = dvars.size();
+  std::vector<std::vector<const gp::DinerSeat*>> groups(nv);
+  for (const Near& n : near) groups[(size_t)std::floor(dhash(n.s->x, n.s->z, 1) * (double)nv) % nv].push_back(n.s);
+  for (size_t vi = 0; vi < nv; vi++) {
+    Variant& v = dvars[vi];
+    const auto& list = groups[vi];
+    int c = v.cap; while (c < (int)list.size()) c *= 2;
+    if (c != v.cap) { v.cap = c; v.mm->set_instance_count(c); v.buf.resize((int64_t)c * STRIDE); }
+    v.n = 0;
+    for (const gp::DinerSeat* sp : list) {
+      const gp::DinerSeat& s = *sp;
+      const double bx = s.x - std::sin(s.yaw) * SEAT_BACK, bz = s.z - std::cos(s.yaw) * SEAT_BACK;
+      const double* skin = pickC(SKINS, dhash(s.x, s.z, 3)); const double* top = pickC(TOPS, dhash(s.x, s.z, 4));
+      const double* bot = pickC(BOTTOMS, dhash(s.x, s.z, 5)); const double* hair = pickC(HAIRS, dhash(s.x, s.z, 6));
+      put(v, v.n, Basis(Vector3(0, 1, 0), (float)s.yaw), 1.0, Vector3((float)bx, (float)(s.y + v.lift + SEAT_UP), (float)bz), packRgbF(skin), packRgbF(top), packRgbF(bot), packRgbF(hair),
+          (float)(dhash(s.x, s.z, 2) * FRAMES), (float)v.fps, -1.f);
+      v.n++;
+    }
+    v.mm->set_buffer(v.buf);
+    v.mm->set_visible_instance_count(v.n);
+  }
+}
+
+void CrowdFleet::end() {
+  Impl& m = *I;
+  m.updateDiners();
+  m.drawnMax = std::max(m.drawnMax, m.drawn);
+  for (auto& v : m.variants) {
+    if (v.over > 0) {   // :549 the buffers grow to the next power of two when the crowd outgrows them
+      int cap = v.cap; while (cap < v.n + v.over) cap *= 2;
+      v.cap = cap; v.mm->set_instance_count(cap); v.buf.resize((int64_t)cap * STRIDE); v.over = 0;
+      v.mm->set_visible_instance_count(0);
+      continue;
+    }
+    v.mm->set_buffer(v.buf);
+    v.mm->set_visible_instance_count(v.n);
+  }
+  if (m.riderOk) { m.rv.mm->set_buffer(m.rv.buf); m.rv.mm->set_visible_instance_count(1); }
+}
+
+bool CrowdFleet::riderReady() const { return I->riderOk; }
+int CrowdFleet::built() const { return (int)I->variants.size(); }
+int CrowdFleet::planned() const { return (int)I->plan.size(); }
+int CrowdFleet::drawnNow() const { return I->drawn; }
+int CrowdFleet::drawnMax() const { return I->drawnMax; }
+double CrowdFleet::bakeMs() const { return I->buildMs; }
+long CrowdFleet::tris() const { return I->trisAll; }
+
+}  // namespace cityport

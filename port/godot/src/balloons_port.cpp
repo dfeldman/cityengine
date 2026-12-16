@@ -1,0 +1,83 @@
+// balloons_port.cpp — see balloons_port.h. Counterpart: render/paris/balloons.ts Balloon (constructor, update) over geo/balloons.hpp (balloons_geo.cpp).
+#include "ground_port.h"  // first: the geo headers behind it (see layers_port.cpp)
+#include "balloons_port.h"
+#include "balloons_geo.h"
+#include "quality.h"
+
+#include <cstdlib>
+#include <godot_cpp/classes/mesh_instance3d.hpp>
+#include <godot_cpp/classes/node3d.hpp>
+#include <godot_cpp/variant/basis.hpp>
+#include <godot_cpp/variant/transform3d.hpp>
+
+namespace cityport {
+using namespace godot;
+namespace {
+bool envOn(const char* n) { const char* v = std::getenv(n); return v && *v && std::string(v) != "0"; }
+Transform3D xf(const double* m) {  // Babylon row-major (row vectors): the images of the axes are the rows; Godot's Basis takes them as columns
+  return Transform3D(Basis(Vector3((real_t)m[0], (real_t)m[1], (real_t)m[2]), Vector3((real_t)m[4], (real_t)m[5], (real_t)m[6]), Vector3((real_t)m[8], (real_t)m[9], (real_t)m[10])), Vector3((real_t)m[12], (real_t)m[13], (real_t)m[14]));
+}
+}
+
+struct BalloonPort::Impl {
+  struct B { int which = 0; std::string id; double x = 0, z = 0; std::string tileKey; std::unique_ptr<bln::Sim> sim; Node3D* root = nullptr; MeshInstance3D *flt = nullptr, *cab = nullptr; bool shown = false; };
+  Node3D* parent = nullptr; gp::GroundMats* mats = nullptr; geo::CityData* cd = nullptr;
+  bool on = false, log = false, force = false; double TILE = 200, clock = 0; long tris = 0;
+  std::vector<B> bs;
+
+  MeshInstance3D* addPart(Node3D* to, const std::string& name, const bln::Mesh& m) {
+    geo::MeshBuilder mb; mb.positions = m.positions; mb.normals = m.normals; mb.uvs = m.uvs; mb.colors = m.colors; mb.indices = m.indices;
+    gp::Part pt; pt.name = name; pt.mat = "cartoonStatic"; pt.tag = "solid"; pt.pri = 0;  // balloons.ts:104 cartoonMaterial(scene), group 3
+    pt.d = gp::pack(mb, true); pt.mesh = gp::toMesh(pt.d, false); pt.d = gp::PackedMesh();
+    tris += (long)m.indices.size() / 3;
+    Node3D* nd = gp::makeNode(pt, mats->get(pt), String(name.c_str()));
+    to->add_child(nd);
+    return Object::cast_to<MeshInstance3D>(nd);
+  }
+  void build(B& b) {
+    const double ground = cd->heightAt(b.x, b.z);
+    b.sim.reset(new bln::Sim(b.which, b.x, b.z, ground));
+    b.sim->update(clock);  // the cycle has been running since the ride began (the TS updates every frame; here only when built)
+    b.root = memnew(Node3D); b.root->set_name(String(("balloon:" + b.id).c_str())); parent->add_child(b.root);
+    bln::Mesh fm, cm; bln::floatMesh(b.which, fm); bln::cableMesh(cm);
+    b.flt = addPart(b.root, b.id + ":float", fm); b.cab = addPart(b.root, b.id + ":cable", cm);
+    b.shown = true;
+    if (log) std::fprintf(stderr, "[balloons] %s built at (%.1f, %.1f) ground %.1f: %ld triangles so far\n", b.id.c_str(), b.x, b.z, ground, tris);
+  }
+};
+
+BalloonPort::BalloonPort(Node3D* parent, gp::GroundMats* mats, geo::CityData& cd) : I(new Impl()) {
+  Impl& m = *I; m.parent = parent; m.mats = mats; m.cd = &cd; m.TILE = cd.TILE; m.log = envOn("GP_BALLOONLOG"); m.force = envOn("GP_BALLOONFORCE");
+  m.on = gq::cfg().balloons && !envOn("GP_NOBALLOONS") && !envOn("GP_NOEXTRAS");
+  if (!m.on || cd.regionId != "paris") return;  // game.ts:1821 Paris only
+  const geo::Projection pr({cd.index["origin"]["lat"].n, cd.index["origin"]["lon"].n});
+  for (int w = 0; w < 2; w++) {
+    Impl::B b; b.which = w; double lat, lon; bln::where(w, b.id, lat, lon);
+    const auto p = pr.toLocal({lat, lon}); b.x = p.x; b.z = p.z;
+    b.tileKey = geo::tileKeyStr(std::floor(p.x / m.TILE), std::floor(p.z / m.TILE));
+    m.bs.push_back(std::move(b));
+  }
+}
+BalloonPort::~BalloonPort() {}
+int BalloonPort::count() const { return I ? (int)I->bs.size() : 0; }
+int BalloonPort::built() const { int n = 0; if (I) for (const auto& b : I->bs) n += b.sim ? 1 : 0; return n; }
+long BalloonPort::triangles() const { return I ? I->tris : 0; }
+double BalloonPort::height(int i) const { return I && i >= 0 && i < (int)I->bs.size() && I->bs[(size_t)i].sim ? I->bs[(size_t)i].sim->height() : 0; }
+
+void BalloonPort::update(double dt, double x, double z) {
+  Impl& m = *I;
+  if (!m.on) return;
+  m.clock += std::min(dt, 0.25);
+  const double range = gq::cfg().balloonRange;
+  for (Impl::B& b : m.bs) {
+    const bool near = m.force || std::hypot(x - b.x, z - b.z) < range;
+    if (!b.sim) {
+      if (!near || (!m.force && !m.cd->has(b.tileKey))) continue;  // (its own tile must be loaded: the ground under it is its foot)
+      m.build(b);
+    } else b.sim->update(std::min(dt, 0.25));
+    if (near != b.shown) { b.root->set_visible(near); b.shown = near; }
+    if (!near) continue;
+    b.flt->set_transform(xf(b.sim->fm())); b.cab->set_transform(xf(b.sim->cm()));
+  }
+}
+}  // namespace cityport

@@ -1,0 +1,47 @@
+#!/bin/bash
+# Rebuild every port test from scratch and run it; fail on any compile error,
+# any nonzero mismatch line, or any "0/0" (a comparison that compared nothing).
+# Run from the repo root:  bash port/tools/check.sh [-j N]
+set -u
+cd "$(dirname "$0")/../.."
+J=${J:-4}
+CXX="clang++ -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests -Iport/godot/src"
+mkdir -p port/build
+# test name | args (one run per line); env prefix allowed
+RUNS=(
+  "caps_test|" "tiles_test|" "facade_test|" "roofs_test|" "terrain_test|" "grade_test|"
+  "rec_building_test|" "rec_callsite_test|" "callsite_extra_test|" "rec_city_helpers_test|"
+  "city_buildings_test|" "city_state_test|cite-mini" "city_state_test|sf-mini"
+  "city_ground_test|cite-mini" "city_roads_test|cite-mini" "city_roads_test|maillot-mini"
+  "PREPARE=1 city_roads_test|tuileries-mini" "city_bridges_test|cite-mini"
+  "city_furniture_test|cite-mini" "city_street_test|cite-mini" "city_street_test|sf-mini"
+  "models_test|" "landmarks_test|" "ride_graph_test|cite-mini" "ride_run_test|" "ride_run_test|bir-hakeim-mini" "model_walks_test|bir-hakeim-mini" "model_walks_test|paris-centre"
+  "overrides_test|louvre-mini" "overrides_test|tuileries-mini" "overrides_test|seine-centre-mini" "overrides_test|sf-mini" "overrides_test|paris-centre"
+  "sim_traffic_test|" "sim_traffic_test|sf-mini 1" "sim_transit_test|sf-mini 1" "sim_transit_test|seguin-mini 1" "sim_transit_test|debussy-mini 1" "veg_test|cite-mini" "veg_palms_test|" "treekit_test|detail" "quays_test|cite-mini" "bridge_structures_test|cite-mini" "stairs_test|montmartre-mini" "stairs_test|san-francisco" "game_loop_test|" "game_loop_test|bir-hakeim-mini" "tunnels_test|neuilly-mini" "tunnels_test|san-francisco sf" "covers_test|neuilly-mini" "covers_test|louvre-mini" "covers_test|bir-hakeim-mini" "covers_test|sf-mini" "grass_test|cite-mini" "delivery_test|cite-mini" "delivery_test|sf-mini" "carkit_test|" "daylight_test|" "shadows_test|" "lampglow_test|cite-mini" "lampglow_test|sf-mini" "distant_tile_test|louvre-mini" "distant_tile_test|sf-mini" "distant_tile_test|cite-mini"
+  "avatarkit_test|" "avatarkit_anim_test|" "avatarkit_bike_test|" "trig_test|" "extras_test|" "roses_test|" "garden_roses_test|" "trains_test|" "quickmarks_test|" "clocks_test|" "guimard_sites_test|paris-centre" "guimard_sites_test|cite-mini" "two_wheelers_test|" "boats_test|seine-centre-mini" "boats_test|cite-mini" "boats_test|san-francisco" "traffic_test|" "arcades_test|louvre-mini" "arcades_test|paris-centre" "road_signs_test|cite-mini" "road_signs_test|sf-mini" "road_signs_test|paris-centre" "vases_test|" "statues_test|cite-mini" "statues_test|paris-centre" "statues_test|san-francisco" "flags_test|paris-centre" "flags_test|san-francisco" "flags_test|fontenoy-mini paris-centre-placed" "terraces_test|cite-mini" "terraces_test|paris-centre" "signs_test|cite-mini" "signs_test|paris-centre" "signs_test|sf-mini" "signs_test|san-francisco" "paris_houses_test|versailles-mini" "paris_houses_test|sevres-mini" "paris_houses_test|paris-centre" "cemeteries_test|montmartre-mini" "cemeteries_test|paris-centre" "cemeteries_test|san-francisco" "overhead_test|sf-mini" "overhead_test|porte-versailles-mini" "overhead_test|san-francisco" "overhead_test|paris-centre" "fringe_test|cite-mini" "fringe_test|paris-centre" "fringe_test|san-francisco"
+  "aircraft_test|" "birds_test|" "far_clusters_test|" "golf_test|" "balloons_test|"
+  "ferris_test|" "building_ivy_test|paris-centre" "building_ivy_test|sf-mini" "street_mosaics_test|paris-centre" "street_mosaics_test|cite-mini" "shop_interiors_test|cite-mini" "shop_interiors_test|paris-centre" "stairway_test|"
+)
+fail=0
+[ -f port/build/trig.bin ] || node port/golden/trig.mjs >/dev/null 2>&1  # trig_test input (1M Math.sin/cos samples)
+built=()
+for r in "${RUNS[@]}"; do
+  t=${r%%|*}; t=${t##* }
+  [[ " ${built[*]-} " == *" $t "* ]] && continue
+  built+=("$t")
+  [ -f "port/tests/$t.cpp" ] || { echo "MISSING port/tests/$t.cpp"; fail=1; continue; }
+  rm -f "port/build/$t"
+  ( $CXX "port/tests/$t.cpp" -lz -o "port/build/$t" 2> "port/build/$t.err" || echo "COMPILE FAIL $t" ) &
+  while [ "$(jobs -rp | wc -l)" -ge "$J" ]; do sleep 0.2; done
+done
+wait
+for r in "${RUNS[@]}"; do
+  pre=${r%%|*}; args=${r#*|}; t=${pre##* }; env=""
+  [ "$pre" != "$t" ] && env=${pre% *}
+  if [ ! -x "port/build/$t" ]; then echo "FAIL  $t: did not compile ($(head -1 port/build/$t.err))"; fail=1; continue; fi
+  out=$(env $env "port/build/$t" $args 2>&1); rc=$?
+  bad=$(echo "$out" | grep -E " 0/0 |[1-9][0-9]* (failed|failures|mismatch)|FAIL" | grep -vE " 0 (failed|failures|mismatch)" | head -3)
+  if [ $rc -ne 0 ] || [ -n "$bad" ]; then echo "FAIL  $env $t $args (rc=$rc)"; echo "$bad" | sed 's/^/      /'; fail=1
+  else echo "ok    $env $t $args: $(echo "$out" | tail -1 | cut -c1-90)"; fi
+done
+exit $fail

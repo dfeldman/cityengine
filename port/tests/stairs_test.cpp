@@ -1,0 +1,17 @@
+// J10 layer test: render/stairs.ts (stairs.hpp) against golden/out/layers-stairs-<city>.jsonl
+//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests port/tests/stairs_test.cpp -o port/build/stairs_test
+#include "stairs.hpp"
+#include "landmarks/sf_lyon_steps.hpp"
+#include "compare.hpp"
+#include "layers_test.hpp"
+
+using namespace geo;
+
+int main(int argc, char** argv) {
+  std::unique_ptr<stairs::StairsLayer> layer;
+  auto build = [&](lt::Bake& B, const Near& near, const Rect& rect, const std::string&) {
+    if (!layer) { layer.reset(new stairs::StairsLayer()); layer->terrain = B.c->terrain.get(); layer->special = lyon::specialStairway; if (B.c->regionId != "paris") layer->named = {"Lyon Street"}; }
+    return layer->build(near, rect);
+  };
+  return lt::run(argc, argv, "stairs", build);
+}

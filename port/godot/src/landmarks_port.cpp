@@ -1,0 +1,218 @@
+#include <unordered_map>
+#include "landmarks_port.h"
+#include "landmarks/paris_colonne_vendome.hpp"
+#include "landmarks/paris_flamel_house.hpp"
+#include "landmarks/paris_tour_saint_jacques.hpp"
+#include "landmarks/placement.hpp"
+#include "landmarks/sf_lyon_steps.hpp"
+#include "landmarks/sf_coit_tower.hpp"
+#include "landmarks/sf_golden_hydrant.hpp"
+#include "landmarks/paris_louvre_pyramid.hpp"
+#include "landmarks/paris_louvre_palace.hpp"
+#include "landmarks/paris_palais_chaillot.hpp"
+#include "landmarks/paris_colonne_de_juillet.hpp"
+#include "landmarks/paris_institut_dome.hpp"
+#include "landmarks/sf_salesforce_tower.hpp"
+#include "landmarks/sf_transamerica.hpp"
+#include "landmarks/paris_pompidou.hpp"
+#include "landmarks/paris_hotel_de_ville.hpp"
+#include "landmarks/paris_temple_front.hpp"
+#include "landmarks/sf_ferry_building.hpp"
+#include "landmarks/paris_eiffel_tower_full.hpp"
+#include "landmarks/sf_sutro_tower.hpp"
+#include "landmarks/paris_sainte_chapelle.hpp"
+#include "landmarks/paris_institut_wings.hpp"
+#include "landmarks/paris_grande_arche.hpp"
+#include "landmarks/paris_saint_sulpice.hpp"
+#include "landmarks/paris_conciergerie.hpp"
+#include "landmarks/paris_bourse_commerce.hpp"
+#include "landmarks/paris_luxembourg.hpp"
+#include "landmarks/paris_pantheon.hpp"
+#include "landmarks/paris_petit_palais.hpp"
+#include "landmarks/paris_gates.hpp"
+#include "landmarks/paris_grand_palais.hpp"
+#include "landmarks/paris_invalides_dome.hpp"
+#include "landmarks/paris_musee_orsay.hpp"
+#include "landmarks/paris_invalides.hpp"
+#include "landmarks/sf_palace_of_fine_arts.hpp"
+#include "landmarks/sf_city_hall.hpp"
+#include "landmarks/sf_de_young.hpp"
+#include "landmarks/sf_columbus_tower.hpp"
+#include "landmarks/paris_sacre_coeur.hpp"
+#include "landmarks/sf_conservatory_glasshouse.hpp"
+#include "landmarks/sf_legion_of_honor.hpp"
+#include "landmarks/sf_alcatraz.hpp"
+#include "landmarks/paris_notre_dame_full.hpp"
+#include "landmarks/paris_palais_garnier.hpp"
+#include "landmarks/paris_arc_de_triomphe.hpp"
+#include "landmarks/sf_civic_center.hpp"
+#include "landmarks/paris_kit_recipes.hpp"
+#include "landmarks/paris_moulin_rouge.hpp"
+#include "landmarks/paris_opera_bastille.hpp"
+#include "landmarks/sf_golden_gate.hpp"
+#include "landmarks/sf_bay_bridge.hpp"
+#include "landmarks/paris_saint_eustache.hpp"
+#include "landmarks/paris_galeries_lafayette.hpp"
+#include <atomic>
+#include <chrono>
+#include <cstdio>
+
+namespace lmk {
+static geo::Ring ringOf(const std::vector<double>& f) { geo::Ring r; for (size_t i = 0; i + 1 < f.size(); i += 2) r.push_back({f[i], f[i + 1]}); return r; }
+static geo::Placement place(const Input& i, const HeightAt& h) {
+  geo::EntryPlace E;
+  if (i.hasFront) E.front = i.front;
+  E.exactFront = i.exactFront;
+  if (i.hasRotate) E.rotateDeg = i.rotateDeg;
+  if (i.hasSize) E.size = std::array<double, 2>{i.sx, i.sz};
+  if (i.hasHeight) E.height = i.height;
+  E.offset = {i.offset[0], i.offset[1], i.offset[2]};
+  E.scale = i.scale;
+  if (i.hasInset) E.inset = i.inset;
+  if (i.hasBaseY) E.baseY = i.baseY;
+  E.bare = i.bare;
+  geo::PlaceInput I;
+  if (i.hasRing) I.ring = ringOf(i.ring);
+  I.buildingHeight = i.buildingHeight;
+  if (!i.holes.empty()) { std::vector<geo::Ring> hs; for (const auto& f : i.holes) hs.push_back(ringOf(f)); I.holes = hs; }
+  I.pointX = i.pointX; I.pointZ = i.pointZ; I.atPoint = i.atPoint;
+  return geo::placeLandmark(E, I, h);
+}
+bool owner(const Input& in, const HeightAt& h, double& cx, double& cz) {
+  const geo::Placement p = place(in, h);
+  cx = p.cx + p.ox; cz = p.cz + p.oz;
+  return true;
+}
+void stairway(const std::string& name, const std::vector<double>& line, double width, StairOut& out) {
+  geo::MeshBuilder mb;
+  geo::lyon::specialStairway(mb, name, line, width);
+  out.positions = std::move(mb.positions); out.normals = std::move(mb.normals); out.uvs = std::move(mb.uvs); out.colors = std::move(mb.colors); out.indices = std::move(mb.indices);
+}
+bool host(const Input& in, const HeightAt& h, double& x, double& y, double& z, double& rotation) {
+  const geo::Placement p = place(in, h);
+  x = p.cx + p.ox; z = p.cz + p.oz; y = p.y; rotation = p.rotation;
+  return true;
+}
+// parisCivic cost: how many were built and the time they took (printed once at exit, to stderr)
+static std::atomic<long> g_civicBuilt{0}, g_civicFailed{0}, g_civicNs{0};
+static struct CivicStats {
+  ~CivicStats() {
+    const long n = g_civicBuilt.load();
+    if (n > 0 || g_civicFailed.load() > 0)
+      std::fprintf(stderr, "[parisCivic] built %ld, failed %ld, %.3f ms/entry (%.1f ms total)\n", n, g_civicFailed.load(), n ? g_civicNs.load() / 1e6 / n : 0.0, g_civicNs.load() / 1e6);
+  }
+} g_civicStats;
+// one table: the dispatch AND the ported-name list (ground_port.h isPortedLandmark asks it), so the two cannot drift
+using BuildFn = void (*)(geo::MeshBuilder& mb, const geo::Placement& p, const Input& in);
+static const std::unordered_map<std::string, BuildFn>& table() {
+  static const std::unordered_map<std::string, BuildFn> T = {
+    {"colonneVendome", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::colonneVendome(mb); }},
+    {"tourSaintJacques", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::tourSaintJacques(mb); }},
+    {"flamelHouse", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::flamelHouse(mb, p.built); }},
+    {"coitTower", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::coitTower(mb, &p.built); }},
+    {"goldenHydrant", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::goldenHydrant(mb, p.built); }},
+    {"louvrePyramid", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::louvrePyramid(mb); }},
+    {"louvrePalace", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::louvre::louvrePalace(mb); }},
+    {"palaisChaillot", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::palais_chaillot::palaisChaillot(mb); }},
+    {"colonneDeJuillet", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::colonneDeJuillet(mb); }},
+    {"institutDome", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::institutDome(mb); }},
+    {"salesforceTower", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::salesforceTower(mb, p.built); }},
+    {"transamericaPyramid", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::transamericaPyramid(mb, p.built); }},
+    {"pompidou", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::pompidou(mb, p.built); }},
+    {"hotelDeVille", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::hotelDeVille(mb, p.built); }},
+    {"madeleine", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::madeleine(mb, p.built); }},
+    {"ferryBuilding", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::ferryBuilding(mb, p.built); }},
+    {"eiffelTowerFull", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::eiffelTowerFull(mb); }},
+    {"sutroTowerNear", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::sutroTowerNear(mb, &p.built); }},
+    {"sainteChapelle", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::sainteChapelle(mb, p.built); }},
+    {"institutWings", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::institutWings(mb, p.built); }},
+    {"grandeArche", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::grandeArche(mb, p.built); }},
+    {"saintSulpice", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::saintSulpice(mb, p.built); }},
+    {"galeriesLafayette", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::galeriesLafayette(mb, p.built); }},
+    {"bourseCommerce", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::bourseCommerce(mb, p.built); }},
+    {"luxembourgPalace", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::luxembourgPalace(mb, p.built); }},
+    {"pantheonFull", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::pantheonFull(mb, p.built); }},
+    {"palaceOfFineArts_3301_lyon", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::palaceOfFineArts_3301_lyon(mb, p.built); }},
+    {"cityHall", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::cityHall(mb, p.built); }},
+    {"deYoungMuseum", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::deYoungMuseum(mb, p.built); }},
+    {"columbusTower_916_kearny", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::columbusTower_916_kearny(mb, p.built); }},
+    {"sacreCoeurFull", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::sacreCoeurFull(mb, p.built); }},
+    {"conservatoryGlasshouse", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::conservatoryGlasshouse(mb, p.built); }},
+    {"legionOfHonor", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::legionOfHonor(mb, p.built); }},
+    {"alcatrazCellhouse", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::alcatrazCellhouse(mb, p.built); }},
+    {"missionDoloresBasilica", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::missionDoloresBasilica(mb, p.built); }},
+    {"notreDameFull", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::notreDameFull(mb, p.built); }},
+    {"palaisGarnier", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::palaisGarnier(mb, p.built); }},
+    {"arcDeTriomphe", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::arcDeTriomphe(mb, p.built); }},
+    {"petitPalais", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::petitPalais(mb, p.built); }},
+    {"carrouselArch", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::carrouselArch(mb, p.built); }},
+    {"porteSaintDenis", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::porteSaintDenis(mb, p.built); }},
+    {"porteSaintMartin", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::porteSaintMartin(mb, p.built); }},
+    {"grandPalais", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::grandPalais(mb, p.built); }},
+    {"museeOrsay", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::museeOrsay(mb, p.built); }},
+    {"invalides", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::invalides(mb, p.built); }},
+    {"conciergerie", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::conciergerie(mb); }},
+    {"invalidesDome", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::invalidesDome(mb); }},
+    {"moulinRouge", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::moulinRouge(mb, p.built); }},
+    {"operaBastille", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::operaBastille(mb, p.built); }},
+    {"goldenGateBridgeNear", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::goldenGateBridgeNear(mb, p.built); }},
+    {"bayBridgeNear", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::bayBridgeNear(mb, p.built); }},
+    {"bayBridge", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::bayBridge(mb, p.built); }},
+    {"saintEustache", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::saintEustache(mb, p.built); }},
+    {"parisCivic", nullptr},  // special-cased in build(): kit args, timing
+  };
+  return T;
+}
+bool isPorted(const std::string& name) { return table().count(name) != 0; }
+
+bool build(const Input& in, const HeightAt& h, Output& out) {
+  const geo::Placement p = place(in, h);
+  geo::MeshBuilder mb;
+  const auto it = table().find(in.proc);
+  if (it == table().end()) return false;
+  if (it->second) it->second(mb, p, in);
+  else if (in.proc == "parisCivic") {
+    const auto t0 = std::chrono::steady_clock::now();
+    try {
+      if (!in.kitJson.empty()) { const geo::KitArgs ka = geo::kitArgsFromJson(geo::Json::parse(in.kitJson)); geo::parisCivic(mb, p.built, &ka); }
+      else geo::parisCivic(mb, p.built);  // facade() throws on an empty storey count: that entry draws nothing, as the TS's thrown build is caught by the loader
+    } catch (const std::exception&) { g_civicFailed++; return false; }
+    const long nb = ++g_civicBuilt;
+    g_civicNs += std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now() - t0).count();
+    if (nb % 100 == 0 || nb <= 2) std::fprintf(stderr, "[parisCivic] built %ld, failed %ld, %.3f ms/entry\n", nb, g_civicFailed.load(), g_civicNs.load() / 1e6 / nb);
+  }
+  else return false;
+  const double cr = std::cos(p.rotation), sr = std::sin(p.rotation);
+  out.positions = mb.positions; out.normals = mb.normals; out.uvs = mb.uvs; out.colors = mb.colors; out.indices = mb.indices;
+  for (size_t i = 0; i + 2 < mb.positions.size(); i += 3) {
+    const geo::V3 w = geo::worldPosition(p, mb.positions[i], mb.positions[i + 1], mb.positions[i + 2]);
+    out.positions[i] = w[0]; out.positions[i + 1] = w[1]; out.positions[i + 2] = w[2];
+    const double nx = mb.normals[i], nz = mb.normals[i + 2];
+    out.normals[i] = nx * cr + nz * sr; out.normals[i + 2] = -nx * sr + nz * cr;
+  }
+  for (const geo::ClockReq& k : mb.clocks) {  // landmarks.ts:1854: the hands are parented to the placed model (its turn, its scale)
+    const geo::V3 w = geo::worldPosition(p, k.x, k.y, k.z);
+    out.clocks.insert(out.clocks.end(), {w[0], w[1], w[2], k.nx * cr + k.nz * sr, -k.nx * sr + k.nz * cr, k.r * p.scale, k.hasHands ? 1.0 : 0.0, k.hands[0], k.hands[1], k.hands[2]});
+  }
+  out.cx = p.cx + p.ox; out.cz = p.cz + p.oz;
+  out.y = p.y; out.rotation = p.rotation;
+  if (in.keepLocal) out.local = mb.positions;
+  for (size_t i = 1; i < mb.positions.size(); i += 3) out.modelH = std::max(out.modelH, mb.positions[i]);  // landmarks.ts:1018 modelHeight
+  for (const geo::P2& q : p.under) { out.under.push_back(q.x); out.under.push_back(q.z); }
+  if (!mb.positions.empty()) {  // landmarks.ts:1836-1848 (local box of the written vertices; cosR / sinR are the placement's turn)
+    double lx0 = INFINITY, lx1 = -INFINITY, lz0 = INFINITY, lz1 = -INFINITY, ly0 = INFINITY, ly1 = -INFINITY;
+    for (size_t i = 0; i + 2 < mb.positions.size(); i += 3) {
+      lx0 = std::min(lx0, mb.positions[i]); lx1 = std::max(lx1, mb.positions[i]);
+      ly0 = std::min(ly0, mb.positions[i + 1]); ly1 = std::max(ly1, mb.positions[i + 1]);
+      lz0 = std::min(lz0, mb.positions[i + 2]); lz1 = std::max(lz1, mb.positions[i + 2]);
+    }
+    const double box[4][2] = {{lx0, lz0}, {lx1, lz0}, {lx1, lz1}, {lx0, lz1}};
+    for (int k = 0; k < 4; k++) {
+      out.cover[k * 2] = p.cx + p.ox + (box[k][0] * cr + box[k][1] * sr) * p.scale;
+      out.cover[k * 2 + 1] = p.cz + p.oz + (-box[k][0] * sr + box[k][1] * cr) * p.scale;
+    }
+    out.coverY0 = p.y + ly0 * p.scale; out.coverY1 = p.y + ly1 * p.scale; out.hasCover = true;
+  }
+  return !mb.indices.empty();
+}
+}  // namespace lmk

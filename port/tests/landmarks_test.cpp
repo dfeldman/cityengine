@@ -1,0 +1,569 @@
+// Compares geo:: landmark kit, columns, ring helpers, fit/placement math and five builders with port/golden/landmarks.ts.
+//   clang++ -std=c++17 -O2 -ffp-contract=off -Iport/geo -Iport/tests port/tests/landmarks_test.cpp -o port/build/landmarks_test && port/build/landmarks_test [golden.jsonl]
+// Streams compared in order, floats within EPS (1e-9), indices exact. Prints the first FAIL_SHOW mismatches, a per-kind tally
+// and `N cases, F failed`; exit 1 on failure.
+#include <cstdio>
+#include <fstream>
+#include <map>
+#include "compare.hpp"
+#include "landmarks/kit.hpp"
+#include "landmarks/parts.hpp"
+#include "landmarks/placement.hpp"
+#include "landmarks/sf_coit_tower.hpp"
+#include "landmarks/sf_golden_hydrant.hpp"
+#include "landmarks/paris_colonne_vendome.hpp"
+#include "landmarks/paris_tour_saint_jacques.hpp"
+#include "landmarks/paris_flamel_house.hpp"
+#include "landmarks/paris_louvre_pyramid.hpp"
+#include "landmarks/paris_louvre_palace.hpp"
+#include "landmarks/paris_palais_chaillot.hpp"
+#include "landmarks/paris_colonne_de_juillet.hpp"
+#include "landmarks/paris_institut_dome.hpp"
+#include "landmarks/sf_salesforce_tower.hpp"
+#include "landmarks/sf_transamerica.hpp"
+#include "landmarks/paris_pompidou.hpp"
+#include "landmarks/paris_hotel_de_ville.hpp"
+#include "landmarks/paris_temple_front.hpp"
+#include "landmarks/sf_ferry_building.hpp"
+#include "landmarks/paris_eiffel_tower_full.hpp"
+#include "landmarks/sf_sutro_tower.hpp"
+#include "landmarks/paris_sainte_chapelle.hpp"
+#include "landmarks/paris_galeries_lafayette.hpp"
+#include "landmarks/paris_institut_wings.hpp"
+#include "landmarks/paris_grande_arche.hpp"
+#include "landmarks/paris_saint_sulpice.hpp"
+#include "landmarks/paris_conciergerie.hpp"
+#include "landmarks/paris_bourse_commerce.hpp"
+#include "landmarks/paris_luxembourg.hpp"
+#include "landmarks/paris_pantheon.hpp"
+#include "landmarks/paris_petit_palais.hpp"
+#include "landmarks/paris_gates.hpp"
+#include "landmarks/paris_grand_palais.hpp"
+#include "landmarks/paris_invalides_dome.hpp"
+#include "landmarks/paris_musee_orsay.hpp"
+#include "landmarks/paris_invalides.hpp"
+#include "landmarks/sf_palace_of_fine_arts.hpp"
+#include "landmarks/sf_city_hall.hpp"
+#include "landmarks/sf_de_young.hpp"
+#include "landmarks/sf_columbus_tower.hpp"
+#include "landmarks/paris_sacre_coeur.hpp"
+#include "landmarks/sf_conservatory_glasshouse.hpp"
+#include "landmarks/sf_legion_of_honor.hpp"
+#include "landmarks/sf_alcatraz.hpp"
+#include "landmarks/sf_civic_center.hpp"
+#include "landmarks/paris_notre_dame_full.hpp"
+#include "landmarks/paris_palais_garnier.hpp"
+#include "landmarks/paris_arc_de_triomphe.hpp"
+#include "landmarks/paris_kit_recipes.hpp"
+#include "landmarks/paris_palaces_showfront.hpp"
+#include "landmarks/paris_museums_enframe.hpp"
+#include "landmarks/paris_moulin_rouge.hpp"
+#include "landmarks/paris_opera_bastille.hpp"
+#include "landmarks/sf_golden_gate.hpp"
+#include "landmarks/sf_bay_bridge.hpp"
+#include "landmarks/paris_saint_eustache.hpp"
+#include "js_tan.hpp"
+
+using namespace geo;
+static const double EPS = 1e-9;
+static const int FAIL_SHOW = 12;
+static int shown = 0;
+
+static std::string fmt(double v) { char b[64]; std::snprintf(b, sizeof b, "%.17g", v); return b; }
+static double nv(const Json& j) { return j.type == Json::Num ? j.n : (j.type == Json::Bool ? (double)j.b : std::nan("")); }
+static bool nul(const Json& j) { return j.isNull() || (j.type == Json::Obj && j.has("__u")); }
+static Rgb C(const Json& j) { return {nv(j[0]), nv(j[1]), nv(j[2])}; }
+static V3 V(const Json& j) { return {nv(j[0]), nv(j[1]), nv(j[2])}; }
+static Ring toRing(const Json& j) { Ring r; for (size_t i = 0; i < j.size(); i++) r.push_back({nv(j[i]["x"]), nv(j[i]["z"])}); return r; }
+static Json jRing(const Ring& r) { Json a = Json::array(); for (auto& p : r) { Json o = Json::object(); o.set("x", p.x); o.set("z", p.z); a.push(o); } return a; }
+static Json jP(const P2& p) { Json o = Json::object(); o.set("x", p.x); o.set("z", p.z); return o; }
+static Json jV(const V3& v) { Json a = Json::array(); for (double d : v) a.push(d); return a; }
+static Face faceOf(const std::string& s) { return s == "-z" ? Face::mz : s == "+z" ? Face::pz : s == "-x" ? Face::mx : Face::px; }
+static double opt(const Json& a, size_t i, double d) { return i < a.size() && !nul(a[i]) ? nv(a[i]) : d; }
+
+static std::string cmpStream(const char* what, const Json& e, const std::vector<double>& a) {
+  if (e.size() != a.size()) return std::string(what) + " count: want " + std::to_string(e.size()) + " got " + std::to_string(a.size());
+  for (size_t i = 0; i < a.size(); i++) {
+    const double w = nv(e[i]);
+    if (!(std::isnan(w) ? !std::isfinite(a[i]) : numEq(w, a[i], EPS))) return std::string(what) + "[" + std::to_string(i) + "]: want " + fmt(w) + " got " + fmt(a[i]);
+  }
+  return "";
+}
+static std::string cmpMesh(const Json& m, const MeshBuilder& mb) {
+  std::string d;
+  if (!(d = cmpStream("P", m["P"], mb.positions)).empty()) return d;
+  if (!(d = cmpStream("N", m["N"], mb.normals)).empty()) return d;
+  if (!(d = cmpStream("U", m["U"], mb.uvs)).empty()) return d;
+  if (!(d = cmpStream("C", m["C"], mb.colors)).empty()) return d;
+  if (m["I"].size() != mb.indices.size()) return "I count: want " + std::to_string(m["I"].size()) + " got " + std::to_string(mb.indices.size());
+  for (size_t i = 0; i < mb.indices.size(); i++) if (m["I"][i].num(-1) != (double)mb.indices[i]) return "I[" + std::to_string(i) + "]: want " + fmt(m["I"][i].num(-1)) + " got " + std::to_string(mb.indices[i]);
+  return "";
+}
+
+static MeshBuilder samplePart(int k) {
+  MeshBuilder m;
+  block(m, -2, 2, -1, 0, 0, 3 + k, {0.7, 0.6, 0.5});
+  pane(m, Face::mz, -1, 0.5, 1, 1.2 + k, 1.5, {0.2, 0.2, 0.25});
+  prism(m, 1, 1, 0, 2, 0.5, 6 + k, {0.4, 0.5, 0.6}, 0, 0.3);
+  if (k) pediment(m, -2, 2, -1.2, 3 + k, 1.2, 0.6, {0.8, 0.8, 0.7});
+  return m;
+}
+static Fit toFit(const Json& j) {
+  Fit f; f.hx = nv(j["hx"]); f.hz = nv(j["hz"]); f.height = nv(j["height"]);
+  if (j.has("ring") && !nul(j["ring"])) f.ring = toRing(j["ring"]);
+  if (j.has("holes") && !nul(j["holes"])) { std::vector<Ring> hs; for (size_t i = 0; i < j["holes"].size(); i++) hs.push_back(toRing(j["holes"][i])); f.holes = hs; }
+  if (j.has("grade") && !nul(j["grade"])) f.grade = nv(j["grade"]);
+  return f;
+}
+static ColumnOpts toOpts(const Json& j) {
+  ColumnOpts o;
+  if (j.type != Json::Obj) return o;
+  if (j.has("order")) { const auto& s = j["order"].s; o.order = s == "tuscan" ? ColumnOrder::tuscan : s == "doric" ? ColumnOrder::doric : s == "ionic" ? ColumnOrder::ionic : ColumnOrder::corinthian; }
+  if (j.has("tier")) { const auto& s = j["tier"].s; o.tier = s == "near" ? ColumnTier::near : s == "mid" ? ColumnTier::mid : ColumnTier::far; }
+  if (j.has("tag")) o.tag = nv(j["tag"]);
+  if (j.has("heading")) o.heading = nv(j["heading"]);
+  if (j.has("flutes")) o.flutes = j["flutes"].b;
+  if (j.has("trim")) o.trim = C(j["trim"]);
+  return o;
+}
+
+// ---- escalations (agent-sonnet-esc): showfront letters, enframe tools, models boxSubdivided/slopedSlab ----
+static palaces::LetterOpts toLO(const Json& j) {
+  palaces::LetterOpts o{nv(j["h"]), C(j["c"])};
+  if (j.has("wide") && !nul(j["wide"])) o.wide = nv(j["wide"]);
+  if (j.has("th") && !nul(j["th"])) o.th = nv(j["th"]);
+  if (j.has("gap") && !nul(j["gap"])) o.gap = nv(j["gap"]);
+  if (j.has("tag") && !nul(j["tag"])) o.tag = nv(j["tag"]);
+  if (j.has("d") && !nul(j["d"])) o.d = nv(j["d"]);
+  o.both = j.has("both") && j["both"].b;
+  return o;
+}
+static std::vector<enframe::EN> toEN(const Json& j) { std::vector<enframe::EN> r; for (size_t i = 0; i < j.size(); i++) r.push_back({nv(j[i][0]), nv(j[i][1])}); return r; }
+static Json jEN(const enframe::EN& e) { Json a = Json::array(); a.push(e[0]); a.push(e[1]); return a; }
+static Json jENs(const std::vector<enframe::EN>& r) { Json a = Json::array(); for (auto& e : r) a.push(jEN(e)); return a; }
+// the fit of a frame case: the footprint, the ground, and (with `rot`) a toLocal turning a world point about (cx, cz) as placeSteps does
+static Fit frameFit(const Json& f) {
+  Fit r = toFit(f);
+  if (f.has("rot")) {
+    const double rot = nv(f["rot"]), cx = nv(f["cx"]), cz = nv(f["cz"]);
+    r.toLocal = [=](double wx, double wz) -> P2 { const double dx = wx - cx, dz = wz - cz; return {dx * jsCos(rot) - dz * jsSin(rot), dx * jsSin(rot) + dz * jsCos(rot)}; };
+  }
+  return r;
+}
+// the same drawing program as toolsDemo in golden/landmarks.ts
+static void toolsDemo(enframe::Tools T) {
+  using enframe::EN;
+  const std::vector<EN> sq = {{0, 0}, {6, 0}, {6, 4}, {0, 4}};
+  const std::vector<EN> sqCW(sq.rbegin(), sq.rend());
+  const std::vector<EN> Lp = {{0, 0}, {8, 0}, {8, 3}, {3, 3}, {3, 7}, {0, 7}};
+  const Rgb side = {0.8, 0.7, 0.6}, top = {0.5, 0.5, 0.52};
+  T.poly({{0, 0, 0}, {4, 0, 0}, {4, 0, 3}, {0, 0, 3}}, {0.5, 0.4, 0.3}, {0, -1, 0});
+  T.poly({{0, 0, 0}, {4, 0, 0}, {5, 0, 2}, {2, 0, 4}, {-1, 0, 2}}, {0.3, 0.4, 0.5}, {0, 1, 0});
+  T.poly({{0, 0, 0}, {1, 0, 0}}, {0.3, 0.4, 0.5}, {0, 1, 0});
+  T.mottled({{{0, 0, 0}, {7, 0, 0}, {7, 0, 5}, {0, 0, 5}}}, {0.6, 0.6, 0.55}, {0, -1, 0});
+  T.mottled({{{0, 0, 0}, {7, 2, 0}, {7, 2, 5}, {0, 0, 5}}}, {0.6, 0.6, 0.55}, {0, -1, 0}, 1.6, 0.06);
+  T.cap(Lp, 5, {0.5, 0.5, 0.5});
+  T.wall({0, 0}, {6, 0}, 0, 4, {0.7, 0.7, 0.7});
+  T.wall({0, 0}, {6, 3}, 1, [](double e, double n) { return 4 + 0.1 * e + 0.05 * n; }, {0.7, 0.6, 0.5}, 2, 0.04);
+  T.wall({0, 0}, {0.01, 0}, 0, 4, {0.7, 0.7, 0.7});
+  T.prism(sq, 0, 5, side);
+  T.prism(sqCW, 1, 6, side, std::nullopt);
+  T.prism(Lp, 0, 4, side, top, 3, 0.02);
+  T.prism(sq, 0, [](double e, double) { return 5 + 0.2 * e; }, side, top);
+  T.prism(sq, [](double e, double) { return 0.1 * e; }, 7, side, top, 2);
+  T.beam({0, 0, 0}, {0, 0, 5}, 0.3, {0.4, 0.4, 0.4});
+  T.beam({0, 0, 0}, {4, 3, 2}, 0.2, {0.4, 0.4, 0.4}, 0.4);
+  T.beam({1, 1, 1}, {1, 1, 1.0005}, 0.2, {0.4, 0.4, 0.4});
+  T.band({{0, 0}, {10, 0}}, {{0, 3}, {10, 3}}, 0, 5, side, top);
+  T.band({{10, 3}, {0, 3}}, {{10, 0}, {0, 0}}, 1, 4, side, top, 2.5, 0.05);
+  T.band({{0, 0}, {5, -1}, {10, 0}}, {{0, 4}, {5, 3}, {10, 4}}, 0, 6, side, top, 3, 0.02);
+}
+
+static void runPrim(const std::string& name, const Json& a, MeshBuilder& m) {
+  auto n = [&](size_t i) { return nv(a[i]); };
+  if (name == "box") box(m, n(0), n(1), n(2), n(3), n(4), n(5), C(a[6]), opt(a, 7, BODY));
+  else if (name == "prism") prism(m, n(0), n(1), n(2), n(3), n(4), (int)n(5), C(a[6]), opt(a, 7, FIXED), opt(a, 8, -1), nul(a[9]) ? true : a[9].b, opt(a, 10, 0));
+  else if (name == "disc") disc(m, n(0), n(1), n(2), n(3), C(a[4]), opt(a, 5, FIXED), (int)opt(a, 6, 10));
+  else if (name == "block") block(m, n(0), n(1), n(2), n(3), n(4), n(5), C(a[6]));
+  else if (name == "roof") roof(m, n(0), n(1), n(2), n(3), n(4), n(5), n(6), n(7), C(a[8]));
+  else if (name == "pane") pane(m, faceOf(a[0].s), n(1), n(2), n(3), n(4), n(5), C(a[6]), opt(a, 7, 0.05));
+  else if (name == "windows") { Rgb fr; const bool has = a.size() > 9 && !nul(a[9]); if (has) fr = C(a[9]); windows(m, faceOf(a[0].s), n(1), n(2), n(3), n(4), n(5), n(6), n(7), C(a[8]), has ? &fr : nullptr); }
+  else if (name == "archedPane") archedPane(m, n(0), n(1), n(2), n(3), n(4), C(a[5]));
+  else if (name == "pointedPane") pointedPane(m, n(0), n(1), n(2), n(3), n(4), C(a[5]));
+  else if (name == "pediment") pediment(m, n(0), n(1), n(2), n(3), n(4), n(5), C(a[6]));
+  else if (name == "dome") { Rgb rb; const bool has = a.size() > 7 && !nul(a[7]); if (has) rb = C(a[7]); dome(m, n(0), n(1), n(2), n(3), n(4), C(a[5]), (int)opt(a, 6, 16), has ? &rb : nullptr); }
+  else if (name == "pinnacle") pinnacle(m, n(0), n(1), n(2), n(3), n(4), C(a[5]));
+  else if (name == "turret") turret(m, n(0), n(1), n(2), n(3), n(4), n(5), C(a[6]), C(a[7]));
+  else if (name == "column" || name == "classicalColumn") {
+    const ColumnOpts o = a.size() > 6 ? toOpts(a[6]) : ColumnOpts{};
+    if (name == "column") column(m, n(0), n(1), n(2), n(3), n(4), C(a[5]), o); else classicalColumn(m, n(0), n(1), n(2), n(3), n(4), C(a[5]), o);
+  } else if (name == "lathe") {
+    Profile p; for (size_t i = 0; i < a[2].size(); i++) p.push_back({nv(a[2][i][0]), nv(a[2][i][1])});
+    column_ts::lathe(m, n(0), n(1), p, (int)n(3), C(a[4]), opt(a, 5, FIXED), opt(a, 6, 0));
+  } else if (name == "beam") beam(m, V(a[0]), V(a[1]), n(2), C(a[3]), a.size() > 4 && !nul(a[4]) ? n(4) : NAN);
+  else if (name == "boxAlong") boxAlong(m, n(0), n(1), n(2), n(3), n(4), n(5), n(6), C(a[7]), opt(a, 8, 0));
+  else if (name == "courtFacade") {
+    const Json& o = a[2];
+    CourtFacadeOpts c; c.stone = C(o["stone"]); c.trim = C(o["trim"]); c.dark = C(o["dark"]);
+    c.reliefs = o.has("reliefs") && o["reliefs"].b; c.lucarnes = o.has("lucarnes") && o["lucarnes"].b; c.passage = o.has("passage") && o["passage"].b;
+    if (o.has("ground")) c.ground = nv(o["ground"]);
+    courtFacade(m, n(0), n(1), c);
+  } else if (name == "rotated") rotated(m, samplePart((int)n(0)), n(1));
+  else if (name == "fourSides") fourSides(m, samplePart((int)n(0)));
+  else if (name == "placed") placed(m, samplePart((int)n(0)), n(1), n(2), n(3));
+  else if (name == "courtWalls") {
+    courtWalls(m, toFit(a[0]), [](MeshBuilder& q, double len, CourtWall which) {
+      CourtFacadeOpts c; c.stone = {0.8, 0.75, 0.65}; c.trim = {0.9, 0.88, 0.8}; c.dark = {0.1, 0.1, 0.12};
+      c.reliefs = which == CourtWall::far; c.lucarnes = which != CourtWall::side; c.passage = which == CourtWall::near;
+      courtFacade(q, len, 10 + (which == CourtWall::far ? 2 : which == CourtWall::near ? 0 : 1), c);
+    });
+  }
+  else if (name == "roseWindow") {
+    const Json& o = a[5]; gothic::Rose r; r.stone = C(o["stone"]); r.glass = C(o["glass"]);
+    if (o.has("spokes")) r.spokes = (int)nv(o["spokes"]);
+    if (o.has("d")) r.d = nv(o["d"]);
+    if (o.has("panel")) r.panel = nv(o["panel"]);
+    if (o.has("far")) r.far = o["far"].b;
+    gothic::roseWindow(gothic::faceFrame(m, faceOf(a[0].s), n(1)), n(2), n(3), n(4), r);
+  } else if (name == "gothicBalustrade") {
+    const Json& o = a[6]; gothic::BalustradeOpts b; b.stone = C(o["stone"]);
+    if (o.has("d")) b.d = nv(o["d"]);
+    if (o.has("pitch")) b.pitch = nv(o["pitch"]);
+    if (o.has("every")) b.every = nv(o["every"]);
+    gothic::gothicBalustrade(gothic::faceFrame(m, faceOf(a[0].s), n(1)), n(2), n(3), n(4), n(5), b);
+  } else if (name == "gothicPinnacle") gothic::pinnacle(m, n(0), n(1), n(2), n(3), n(4), C(a[5]), (int)n(6));
+  else if (name == "flyingButtress") {
+    const Json& o = a[4]; gothic::FlyerOpts fo;
+    if (o.has("k")) fo.k = (int)nv(o["k"]);
+    if (o.has("drop")) fo.drop = nv(o["drop"]);
+    if (o.has("thin")) fo.thin = nv(o["thin"]);
+    gothic::flyingButtress(m, V(a[0]), V(a[1]), n(2), C(a[3]), fo);
+  } else if (name == "gothicPortal") {
+    const Json& o = a[6]; gothic::PortalOpts po; po.stone = C(o["stone"]); po.dark = C(o["dark"]); po.door = C(o["door"]);
+    if (o.has("depth")) po.depth = nv(o["depth"]);
+    if (o.has("orders")) po.orders = (int)nv(o["orders"]);
+    if (o.has("head")) po.head = o["head"].s == "pointed" ? gothic::Head::pointed : gothic::Head::round;
+    gothic::gothicPortal(gothic::faceFrame(m, faceOf(a[0].s), n(1)), n(2), n(3), n(4), n(5), po);
+  } else if (name == "cappedTurret") monuments::cappedTurret(m, n(0), n(1), n(2), n(3), n(4), C(a[5]), C(a[6]), a.size() > 7 ? (int)n(7) : 8);
+  else if (name == "boxSubdivided") boxSubdivided(m, n(0), n(1), n(2), n(3), n(4), n(5), C(a[6]), opt(a, 7, BODY), opt(a, 8, 20));
+  else if (name == "slopedSlab") {
+    const double p0 = n(4), p1 = n(5), p2 = n(6);
+    slopedSlab(m, n(0), n(1), n(2), n(3), [=](double z) { return p0 + p1 * z + p2 * z * z; }, n(7), C(a[8]), opt(a, 9, BODY), opt(a, 10, 20), opt(a, 11, 20));
+  }
+  else if (name == "lettersOn") palaces::lettersOn(m, faceOf(a[0].s), n(1), n(2), n(3), a[4].s, toLO(a[5]));
+  else if (name == "lettersRound") palaces::lettersRound(m, n(0), n(1), n(2), n(3), n(4), n(5), a[6].s, toLO(a[7]));
+  else if (name == "lettersAlong") palaces::lettersAlong(m, {nv(a[0]["x"]), nv(a[0]["z"])}, {nv(a[1]["x"]), nv(a[1]["z"])}, n(2), n(3), a[4].s, toLO(a[5]));
+  else if (name == "bandRound") {
+    palaces::BandOpts o;
+    if (a.size() > 9 && !nul(a[9])) {
+      const Json& j = a[9];
+      if (j.has("segs")) o.segs = nv(j["segs"]);
+      if (j.has("tag")) o.tag = nv(j["tag"]);
+      if (j.has("flare")) o.flare = nv(j["flare"]);
+    }
+    palaces::bandRound(m, n(0), n(1), n(2), n(3), n(4), n(5), n(6), n(7), C(a[8]), o);
+  }
+  else if (name == "capRound") palaces::capRound(m, n(0), n(1), n(2), n(3), n(4), n(5), n(6), C(a[7]), a.size() > 8 && !nul(a[8]) ? a[8].b : true, opt(a, 9, 10));
+  else if (name == "litOn") palaces::litOn(m, faceOf(a[0].s), n(1), n(2), n(3), n(4), n(5), C(a[6]), opt(a, 7, 0.08));
+  else if (name == "discFront") palaces::discFront(m, n(0), n(1), n(2), n(3), C(a[4]), opt(a, 5, FIXED), opt(a, 6, 14));
+  else if (name == "enframeTools") {
+    const Fit f = frameFit(a[1]);
+    const bool isEN = a.size() > 2 && !nul(a[2]);
+    toolsDemo(enframe::tools(m, isEN ? enframe::registerRingEN(toEN(a[0]), f) : enframe::registerRing(toEN(a[0]), f)));
+  }
+  else { std::printf("unknown prim %s\n", name.c_str()); std::exit(2); }
+}
+
+static Json jFit(const FitResult& f) {
+  Json o = Json::object();
+  o.set("hx", f.fit.hx); o.set("hz", f.fit.hz); o.set("height", f.fit.height); o.set("cx", f.cx); o.set("cz", f.cz); o.set("rotation", f.rotation);
+  return o;
+}
+static Json jBox(const FitBox& f) { Json o = Json::object(); o.set("cx", f.cx); o.set("cz", f.cz); o.set("rotation", f.rotation); o.set("hx", f.hx); o.set("hz", f.hz); return o; }
+static std::vector<PartLike> toParts(const Json& j) {
+  std::vector<PartLike> ps;
+  for (size_t i = 0; i < j.size(); i++) {
+    PartLike p;
+    for (size_t k = 0; k < j[i]["ring"].size(); k++) p.ring.push_back(nv(j[i]["ring"][k]));
+    if (j[i].has("height")) p.height = nv(j[i]["height"]);
+    if (j[i].has("minHeight")) p.minHeight = nv(j[i]["minHeight"]);
+    ps.push_back(p);
+  }
+  return ps;
+}
+
+static Json runData(const std::string& name, const Json& a) {
+  if (name == "edgeAt") {
+    const EdgeAt e = edgeAt(toRing(a["ring"]), (int)nv(a["i"]));
+    Json o = Json::object();
+    o.set("a", jP(e.a)); o.set("b", jP(e.b)); o.set("tx", e.tx); o.set("tz", e.tz); o.set("nx", e.nx); o.set("nz", e.nz); o.set("L", e.L); o.set("heading", e.heading); o.set("mid", jP(e.mid));
+    return o;
+  }
+  if (name == "longestEdge") return Json(longestEdge(toRing(a["ring"])));
+  if (name == "roundRing") return jRing(roundRing(toRing(a["ring"]), nv(a["r"]), (int)nv(a["n"])));
+  if (name == "offsetRing") return jRing(offsetRing(toRing(a["ring"]), nv(a["d"])));
+  if (name == "setbackTiers") {
+    std::vector<SetbackTier> tiers;
+    for (size_t i = 0; i < a["tiers"].size(); i++) tiers.push_back({nv(a["tiers"][i]["height"]), a["tiers"][i].has("inset") ? nv(a["tiers"][i]["inset"]) : 0});
+    Json calls = Json::array();
+    const SetbackResult r = setbackTiers(toRing(a["ring"]), nv(a["y0"]), tiers, [&](const Ring& rg, double y0, double y1, int i) {
+      Json c = Json::object(); c.set("ring", jRing(rg)); c.set("y0", y0); c.set("y1", y1); c.set("i", i); calls.push(c);
+    });
+    Json o = Json::object(); o.set("ring", jRing(r.ring)); o.set("y", r.y); o.set("calls", calls);
+    return o;
+  }
+  if (name == "fitTo") return jFit(fitTo(toRing(a["ring"]), nv(a["height"])));
+  if (name == "fitMinArea") return jFit(fitMinArea(toRing(a["ring"]), nv(a["height"])));
+  if (name == "fitAlong") return jFit(fitAlong(toRing(a["ring"]), nv(a["dir"]), nv(a["height"])));
+  if (name == "fitFront") return jBox(fitFront(toRing(a["ring"]), nv(a["bearing"])));
+  if (name == "fitSnug") return jBox(fitSnug(toRing(a["ring"]), nv(a["bearing"])));
+  if (name == "fitAt") return jBox(fitAt(toRing(a["ring"]), nv(a["bearing"])));
+  if (name == "convexHull") return jRing(landmarks_ts::convexHull(toRing(a["pts"])));
+  if (name == "rectRing") return jRing(rectRing(nv(a["cx"]), nv(a["cz"]), nv(a["hx"]), nv(a["hz"]), nv(a["rotation"])));
+  if (name == "inFrame") return jRing(inFrame(toRing(a["ring"]), nv(a["cx"]), nv(a["cz"]), nv(a["rotation"])));
+  if (name == "pointInRing") return Json(pointInRing(nv(a["x"]), nv(a["z"]), toRing(a["ring"])));
+  if (name == "distanceToRing") return Json(distanceToRing(nv(a["x"]), nv(a["z"]), toRing(a["ring"])));
+  if (name == "shrink") return jRing(shrinkRing(toRing(a["ring"])));
+  if (name == "inward") return jRing(inwardRing(toRing(a["ring"]), nv(a["d"])));
+  if (name == "partsUnion") {
+    const auto u = partsUnion(toParts(a["parts"]));
+    if (!u) return Json();
+    Json o = Json::object(); o.set("hull", jRing(u->hull)); o.set("height", u->height);
+    return o;
+  }
+  if (name == "groundedParts") {
+    Json r = Json::array();
+    for (const PartLike& p : groundedParts(toParts(a["parts"]))) r.push(Json("1:" + std::to_string(p.ring.size())));
+    return r;
+  }
+  if (name == "stream") {
+    Json r = Json::array();
+    for (size_t i = 0; i < a.size(); i++) { Stream st = stream(nv(a[i])); Json row = Json::array(); for (int k = 0; k < 8; k++) row.push(Json(st())); r.push(row); }
+    return r;
+  }
+  if (name == "pickStyle") {
+    Json r = Json::array();
+    for (const char* wall : {"stone", "brickStone", "brick", "render", "concrete", "glass"})
+      for (const char* windows : {"dressed", "segmental", "wide", "horizontal", "balanced", "arched", "continuous", "vertical"})
+        for (int sd = 1; sd <= 12; sd++) {
+          CivicSpec cs; cs.wall = wall; cs.windows = windows; cs.roof = sd % 3 ? "slate" : "mansard"; cs.centre = sd % 4 ? "pediment" : "door"; cs.seed = sd;
+          const civic_ts::Style st = pickStyle(cs);
+          Json o = Json::object();
+          o.set("ground", st.ground); o.set("cornice", st.cornice); o.set("quoins", st.quoins); o.set("attic", st.attic); o.set("edge", st.edge);
+          o.set("windows", st.windows ? Json(*st.windows) : Json()); o.set("hue", st.hue); o.set("canopy", st.canopy);
+          o.set("sides", st.sides ? Json(*st.sides) : Json()); o.set("accent", st.accent); o.set("clock", st.clock);
+          r.push(o);
+        }
+    return r;
+  }
+  if (name == "hex") { Json r = Json::array(); for (size_t i = 0; i < a.size(); i++) r.push(jV(hex(a[i].s))); return r; }
+  if (name == "shade") return jV(shade(C(a[0]), nv(a[1])));
+  if (name == "tierFor") { Json r = Json::array(); for (size_t i = 0; i < a.size(); i++) { const ColumnTier t = tierFor(nv(a[i])); r.push(Json(t == ColumnTier::near ? "near" : t == ColumnTier::mid ? "mid" : "far")); } return r; }
+  if (name == "surfaceTag") { Json r = Json::array(); for (size_t i = 0; i < a.size(); i++) r.push(Json(surfaceTag(a[i].s))); return r; }
+  if (name == "frame") {
+    const Fit f = frameFit(a["fit"]);
+    const enframe::Frame F = a["en"].num(0) != 0 ? enframe::registerRingEN(toEN(a["ring"]), f) : enframe::registerRing(toEN(a["ring"]), f);
+    Json o = Json::object(), p = Json::array(), nn = Json::array(), xz = Json::array();
+    o.set("y0", F.y0);
+    for (const auto& q : std::vector<V3>{{0, 0, 0}, {3, -2, 5}, {-6, 4, 1.5}}) p.push(jV(F.p(q[0], q[1], q[2])));
+    for (const auto& v : std::vector<V3>{{1, 0, 0}, {0, 1, 0}, {0.3, -0.4, 0.5}}) nn.push(jV(F.n(v)));
+    for (const auto& q : std::vector<enframe::EN>{{0, 0}, {7, -3}}) xz.push(jP(F.xz(q[0], q[1])));
+    o.set("p", p); o.set("n", nn); o.set("xz", xz);
+    return o;
+  }
+  if (name == "hull") return jENs(enframe::hull(toEN(a["pts"])));
+  if (name == "ccwEN") return jENs(enframe::ccwEN(toEN(a["r"])));
+  if (name == "arc") return jENs(enframe::arc({nv(a["c"][0]), nv(a["c"][1])}, nv(a["r"]), nv(a["b0"]), nv(a["b1"]), nv(a["n"])));
+  if (name == "offsetPath") return jENs(enframe::offsetPath(toEN(a["path"]), nv(a["d"])));
+  if (name == "hash") { Json r = Json::array(); for (size_t i = 0; i < a["xs"].size(); i++) r.push(Json(enframe::hash(nv(a["xs"][i][0]), nv(a["xs"][i][1])))); return r; }
+  if (name == "mixTone") { Json o = Json::object(); o.set("mix", jV(enframe::mix(C(a["a"]), C(a["b"]), nv(a["t"])))); o.set("tone", jV(enframe::tone(C(a["a"]), 1.7))); return o; }
+  if (name == "lettersWidth") {
+    Json r = Json::array();
+    for (size_t i = 0; i < a["texts"].size(); i++) {
+      Json row = Json::array();
+      palaces::LetterOpts o1{1.55, {0, 0, 0}}; o1.wide = 0.27; o1.gap = 0.14;
+      palaces::LetterOpts o2{1, {0, 0, 0}};
+      row.push(Json(palaces::lettersWidth(a["texts"][i].s, o1))); row.push(Json(palaces::lettersWidth(a["texts"][i].s, o2)));
+      r.push(row);
+    }
+    return r;
+  }
+  if (name == "onRound") { Json r = Json::array(); for (size_t i = 0; i < a["a"].size(); i++) { const auto e = palaces::onRound(1, 2, 4.45, 2.6, nv(a["a"][i])); r.push(jEN({e[0], e[1]})); } return r; }
+  if (name == "pal") {
+    const palaces::Pal p = a.has("slate") ? monuments::pal(a["stone"].s, a["slate"].s) : monuments::pal(a["stone"].s);
+    Json r = Json::array();
+    for (const Rgb* c : {&p.stone, &p.trim, &p.deep, &p.glass, &p.slate, &p.lead, &p.gold, &p.dark, &p.bronze}) r.push(jV(*c));
+    return r;
+  }
+  if (name == "jsTan") { Json r = Json::array(); for (size_t i = 0; i < a["xs"].size(); i++) r.push(Json(jsTan(nv(a["xs"][i])))); return r; }
+  if (name == "goldenGateDeckY") { Json r = Json::array(); for (size_t i = 0; i < a["zs"].size(); i++) r.push(Json(sf_bridges::goldenGateDeckY(nv(a["zs"][i])))); return r; }
+  std::printf("unknown data %s\n", name.c_str()); std::exit(2);
+}
+
+static void build(const std::string& name, MeshBuilder& m, const Json& fit) {
+  const bool has = !nul(fit);
+  const Fit f = has ? toFit(fit) : Fit{};
+  if (name == "coitTower") coitTower(m, has ? &f : nullptr);
+  else if (name == "goldenHydrant") goldenHydrant(m, f);
+  else if (name == "colonneVendome") colonneVendome(m);
+  else if (name == "tourSaintJacques") tourSaintJacques(m);
+  else if (name == "flamelHouse") flamelHouse(m, f);
+  else if (name == "louvrePyramid") louvrePyramid(m);
+  else if (name == "louvrePalace") louvre::louvrePalace(m);
+  else if (name == "palaisChaillot") palais_chaillot::palaisChaillot(m);
+  else if (name == "colonneDeJuillet") colonneDeJuillet(m);
+  else if (name == "institutDome") institutDome(m);
+  else if (name == "salesforceTower") salesforceTower(m, f);
+  else if (name == "transamericaPyramid") transamericaPyramid(m, f);
+  else if (name == "pompidou") pompidou(m, f);
+  else if (name == "hotelDeVille") hotelDeVille(m, f);
+  else if (name == "madeleine") madeleine(m, f);
+  else if (name == "ferryBuilding") ferryBuilding(m, f);
+  else if (name == "eiffelTowerFull") eiffelTowerFull(m);
+  else if (name == "sutroTowerNear") sutroTowerNear(m, has ? &f : nullptr);
+  else if (name == "sainteChapelle") sainteChapelle(m, f);
+  else if (name == "institutWings") institutWings(m, f);
+  else if (name == "grandeArche") grandeArche(m, f);
+  else if (name == "saintSulpice") saintSulpice(m, f);
+  else if (name == "galeriesLafayette") galeriesLafayette(m, f);
+  else if (name == "bourseCommerce") bourseCommerce(m, f);
+  else if (name == "luxembourgPalace") luxembourgPalace(m, f);
+  else if (name == "pantheonFull") pantheonFull(m, f);
+  else if (name == "petitPalais") petitPalais(m, f);
+  else if (name == "carrouselArch") carrouselArch(m, f);
+  else if (name == "porteSaintDenis") porteSaintDenis(m, f);
+  else if (name == "porteSaintMartin") porteSaintMartin(m, f);
+  else if (name == "grandPalais") grandPalais(m, f);
+  else if (name == "museeOrsay") museeOrsay(m, f);
+  else if (name == "invalides") invalides(m, f);
+  else if (name == "palaceOfFineArts_3301_lyon") palaceOfFineArts_3301_lyon(m, f);
+  else if (name == "cityHall") cityHall(m, f);
+  else if (name == "deYoungMuseum") deYoungMuseum(m, f);
+  else if (name == "columbusTower_916_kearny") columbusTower_916_kearny(m, f);
+  else if (name == "sacreCoeurFull") sacreCoeurFull(m, f);
+  else if (name == "conservatoryGlasshouse") conservatoryGlasshouse(m, f);
+  else if (name == "legionOfHonor") legionOfHonor(m, f);
+  else if (name == "alcatrazCellhouse") alcatrazCellhouse(m, f);
+  else if (name == "missionDoloresBasilica") missionDoloresBasilica(m, f);
+  else if (name == "notreDameFull") notreDameFull(m, f);
+  else if (name == "palaisGarnier") palaisGarnier(m, f);
+  else if (name == "arcDeTriomphe") arcDeTriomphe(m, f);
+  else if (name == "moulinRouge") moulinRouge(m, f);
+  else if (name == "operaBastille") operaBastille(m, f);
+  else if (name == "goldenGateBridgeNear") goldenGateBridgeNear(m, f);
+  else if (name == "saintEustache") saintEustache(m, f);
+  else if (name == "bayBridge") bayBridge(m, f);
+  else if (name == "bayBridgeNear") bayBridgeNear(m, f);
+  else if (name == "conciergerie") conciergerie(m);
+  else if (name == "invalidesDome") invalidesDome(m);
+  else if (name == "parisCivic") {
+    if (fit["kit"].type == Json::Obj) { const KitArgs ka = kitArgsFromJson(fit["kit"]); parisCivic(m, f, &ka); } else parisCivic(m, f);
+  } else if (name == "towerSpec") {
+    auto face = [](FaceKind k, Rgb wall) { TowerFace t; t.kind = k; t.wall = wall; return t; };
+    TowerSpec sp; sp.height = 60;
+    BaseSpec b; b.height = 5; b.face = face(FaceKind::punched, {0.7, 0.65, 0.6}); b.face.glass = Rgb{0.2, 0.22, 0.26}; b.face.floor = 4.5; b.face.pitch = 3; b.face.solid = 0.5;
+    b.canopy = BaseSpec::Canopy{1.5, {0.2, 0.2, 0.22}};
+    sp.base = b;
+    Tier t1; t1.to = 0.5; t1.face = face(FaceKind::xbrace, {0.5, 0.5, 0.55}); t1.face.glass = Rgb{0.2, 0.25, 0.3}; t1.face.floor = 3.6; t1.face.brace = 4;
+    TierCornice tc; tc.depth = 0.6; tc.height = 0.5; t1.cornice = tc;
+    Tier t2; t2.to = 1; t2.inset = 3; t2.face = face(FaceKind::fins, {0.8, 0.8, 0.78}); t2.face.glass = Rgb{0.2, 0.25, 0.3}; t2.face.floor = 3.6; t2.face.pitch = 2.5;
+    t2.face.solid = 0.4; t2.face.depth = 0.4; t2.face.continuous = true;
+    sp.tiers = {t1, t2};
+    CornicePlace cp; cp.at = 0.3; cp.depth = 0.5; sp.cornices = {cp};
+    Crown c;
+    if (f.ring && f.ring->size() == 4) { c.kind = "sawtooth"; c.height = 2; c.pitch = 3; c.colour = Rgb{0.4, 0.4, 0.42}; sp.penthouse = 2; }
+    else { c.kind = "balustrade"; c.height = 1; c.pier = true; c.colour = Rgb{0.7, 0.7, 0.7}; sp.penthouse = 0; }
+    sp.crown = c;
+    tower(m, f, sp);
+  }
+  else { std::printf("unknown landmark %s\n", name.c_str()); std::exit(2); }
+}
+
+static double terrain(double x, double z) { return 4 + 0.03 * x - 0.02 * z + 1.5 * std::sin(x * 0.05) + 0.8 * std::cos(z * 0.07); }
+
+static Json jStrip(const Fit& f) {
+  Json o = Json::object();
+  o.set("hx", f.hx); o.set("hz", f.hz); o.set("height", f.height);
+  o.set("ring", f.ring ? jRing(*f.ring) : Json());
+  if (f.holes) { Json h = Json::array(); for (auto& r : *f.holes) h.push(jRing(r)); o.set("holes", h); } else o.set("holes", Json());
+  o.set("grade", f.grade ? Json(*f.grade) : Json());
+  o.set("baseY", f.baseY ? Json(*f.baseY) : Json());
+  if (f.bare) { Json b = Json::array(); for (auto& p : *f.bare) b.push(jP(p)); o.set("bare", b); } else o.set("bare", Json());
+  return o;
+}
+static std::vector<double> worldOf(const Placement& p, const MeshBuilder& mb) {
+  std::vector<double> w;
+  for (size_t i = 0; i < mb.positions.size(); i += 3) { const V3 q = worldPosition(p, mb.positions[i], mb.positions[i + 1], mb.positions[i + 2]); w.insert(w.end(), q.begin(), q.end()); }
+  return w;
+}
+static std::string runPlace(const Json& c) {
+  const Json &e = c["entry"], &in = c["in"];
+  EntryPlace E;
+  if (e.has("front")) E.front = nv(e["front"]);
+  E.exactFront = e.has("exactFront") && e["exactFront"].b;
+  if (e.has("rotateDeg")) E.rotateDeg = nv(e["rotateDeg"]);
+  if (e.has("size")) E.size = std::array<double, 2>{nv(e["size"][0]), nv(e["size"][1])};
+  if (e.has("height")) E.height = nv(e["height"]);
+  if (e.has("offset")) E.offset = V(e["offset"]);
+  if (e.has("scale")) E.scale = nv(e["scale"]);
+  if (e.has("inset")) E.inset = nv(e["inset"]);
+  if (e.has("baseY")) E.baseY = nv(e["baseY"]);
+  if (e.has("bare")) for (size_t i = 0; i < e["bare"].size(); i++) E.bare.push_back(nv(e["bare"][i]));
+  PlaceInput I;
+  if (in.has("ring")) I.ring = toRing(in["ring"]);
+  I.isUnion = in.has("isUnion") && in["isUnion"].b;
+  if (in.has("buildingHeight")) I.buildingHeight = nv(in["buildingHeight"]);
+  if (in.has("holes")) { std::vector<Ring> hs; for (size_t i = 0; i < in["holes"].size(); i++) hs.push_back(toRing(in["holes"][i])); I.holes = hs; }
+  if (in.has("pointX")) I.pointX = nv(in["pointX"]);
+  if (in.has("pointZ")) I.pointZ = nv(in["pointZ"]);
+  I.atPoint = in.has("atPoint") && in["atPoint"].b;
+  const Placement p = placeLandmark(E, I, terrain);
+  const Json& o = c["out"];
+  Json got = Json::object();
+  got.set("cx", p.cx); got.set("cz", p.cz); got.set("rotation", p.rotation); got.set("y", p.y);
+  got.set("fit", jStrip(p.fit)); got.set("built", jStrip(p.built)); got.set("under", jRing(p.under));
+  std::string d = jsonDiff(o, got, EPS, "out");
+  if (!d.empty()) return d;
+  const double pr[4][2] = {{0, 0}, {3, -2}, {-5.5, 4}, {12, 12}};
+  for (int k = 0; k < 4; k++) {
+    Json pj = Json::object();
+    pj.set("groundAt", p.fit.groundAt(pr[k][0], pr[k][1]));
+    const P2 l = p.fit.toLocal(pr[k][0] + p.cx + p.ox, pr[k][1] + p.cz + p.oz);
+    pj.set("toLocal", jP(l));
+    d = jsonDiff(c["probes"][k], pj, EPS, "probes[" + std::to_string(k) + "]");
+    if (!d.empty()) return d;
+  }
+  MeshBuilder m; flamelHouse(m, p.built);
+  if (!(d = cmpMesh(c["mesh"], m)).empty()) return "flamel mesh " + d;
+  if (!(d = cmpStream("world", c["world"], worldOf(p, m))).empty()) return d;
+  if (!numEq(c["height"].num(), modelHeight(m), EPS)) return "modelHeight";
+  MeshBuilder mc; coitTower(mc, &p.built);
+  if (!(d = cmpMesh(c["meshCoit"], mc)).empty()) return "coit mesh " + d;
+  if (!(d = cmpStream("worldCoit", c["worldCoit"], worldOf(p, mc))).empty()) return d;
+  return "";
+}
+
+int main(int argc, char** argv) {
+  std::ifstream f(argc > 1 ? argv[1] : "port/golden/out/landmarks.jsonl");
+  if (!f) { std::fprintf(stderr, "no golden file\n"); return 2; }
+  std::string line;
+  std::map<std::string, std::pair<int, int>> tally;  // kind -> (cases, failed)
+  int cases = 0, failed = 0;
+  size_t verts = 0;
+  while (std::getline(f, line)) {
+    if (line.empty()) continue;
+    const Json j = Json::parse(line);
+    const std::string k = j["k"].s;
+    std::string err;
+    std::string label = j.has("name") ? j["name"].s : k;
+    if (k == "prim") { MeshBuilder m; runPrim(j["name"].s, j["args"], m); err = cmpMesh(j["mesh"], m); verts += m.vertexCount(); }
+    else if (k == "data") err = jsonDiff(j["result"], runData(j["name"].s, j["args"]), EPS, "result");
+    else if (k == "landmark") { MeshBuilder m; build(j["name"].s, m, j["fit"]); err = cmpMesh(j["mesh"], m); verts += m.vertexCount(); }
+    else if (k == "place") err = runPlace(j);
+    cases++; tally[k].first++;
+    if (!err.empty()) { failed++; tally[k].second++; if (shown++ < FAIL_SHOW) std::printf("FAIL %s %s: %s\n", k.c_str(), label.c_str(), err.c_str()); }
+  }
+  for (auto& t : tally) std::printf("  %-9s %5d cases, %d failed\n", t.first.c_str(), t.second.first, t.second.second);
+  std::printf("%d cases, %d failed (%zu mesh vertices compared)\n", cases, failed, verts);
+  return failed ? 1 : 0;
+}

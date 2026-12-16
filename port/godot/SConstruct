@@ -1,0 +1,17 @@
+#!/usr/bin/env python
+# cityport GDExtension. godot-cpp at $GODOT_CPP (default ~/godot-tools/godot-cpp). Build: scons -j4 platform=macos target=template_release
+# geo is compiled with -ffp-contract=off: the port's bit-exact goldens depend on it.
+import os
+cpp = os.environ.get("GODOT_CPP", os.path.expanduser("~/godot-tools/godot-cpp"))
+env = SConscript(os.path.join(cpp, "SConstruct"))
+env.Append(CPPPATH=["src/", "../geo/"], CXXFLAGS=["-O2", "-ffp-contract=off", "-std=c++17", "-fexceptions"])  # geo throws (json parse, unknown style): after godot-cpp's -fno-exceptions
+if os.environ.get("GP_LINKMAP"):  # (test: memtrace.h symbolising) the linker's symbol map of the stripped library
+    env.Append(LINKFLAGS=["-Wl,-map," + os.environ["GP_LINKMAP"]])
+sources = Glob("src/*.cpp")
+plat = env["platform"]
+env.Append(LIBS=["z"])  # zlib (system on macOS / iOS): gzipped tiles, geo/city_data.hpp readTileText
+if plat == "macos":
+    lib = env.SharedLibrary("bin/libcityport.{}.{}.framework/libcityport.{}.{}".format(plat, env["target"], plat, env["target"]), source=sources)
+else:
+    lib = env.SharedLibrary("bin/libcityport{}{}".format(env["suffix"], env["SHLIBSUFFIX"]), source=sources)
+Default(lib)

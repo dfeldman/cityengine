@@ -1,0 +1,9 @@
+[configuration]
+entry_symbol = "cityport_init"
+compatibility_minimum = "4.5"
+
+[libraries]
+macos.release = "res://bin/libcityport.macos.template_release.framework"
+macos.debug = "res://bin/libcityport.macos.template_release.framework"
+ios.release = "res://bin/libcityport.ios.template_release.arm64.dylib"
+ios.debug = "res://bin/libcityport.ios.template_release.arm64.dylib"

@@ -1,0 +1,620 @@
+// Port of src/sim/crowd.ts (pedestrians, runners, street cyclists, groups, dogs/chairs/prams/skaters flags; the sidestep rules; the rider-yield).
+// Line-by-line, names as in the TS. Namespace geo::sim. Not ported: setWater (rivers under footways: `water` stays empty, so `bridge`/`wet` are false),
+// and the Babylon-side look (avatar colours are kept as the hex `look`; the float rgb arrays are derivable).
+#pragma once
+#include <chrono>
+#include "common.hpp"
+#include "traffic.hpp"
+
+namespace geo {
+namespace sim {
+
+enum class WalkerKind { Walk, Run, Cycle };
+struct Look { std::string skin, hair, top, bottom; };
+struct Dog { double seed = 0; int side = 1; double across = 0; };
+struct Walker {
+  int id = 0;
+  Id edgeId = 0;
+  double s = 0;
+  int dir = 1, side = 1;
+  double speed = 0, height = 0, phase = 0;
+  Look look;
+  Point at;
+  double heading = 0;
+  std::optional<double> y, level;
+  bool park = false;
+  WalkerKind kind = WalkerKind::Walk;
+  std::optional<int> leader;
+  double back = 0, across = 0, dodge = 0;
+  std::optional<double> offNow, nx, nz;
+  bool yielding = false;
+  std::optional<double> yieldSide, verge, keepNow, formNow;
+  std::optional<Dog> dog;
+  Point dogAt;
+  double dogLead = 0;
+  bool chair = false, pram = false, skate = false;
+};
+
+struct CrowdConfig { double perKm = 0, range = 0; };
+inline CrowdConfig CROWD_none{0, 0}, CROWD_some{26, 150}, CROWD_busy{58, 165}, CROWD_crowded{95, 260};
+
+constexpr double STEPS_SPEED = 0.4, SPAWN_BEYOND = 120;
+constexpr double STRAIGHT_ON = (35 * JS_PI) / 180, MAX_TURN = (150 * JS_PI) / 180;
+constexpr double GROUPS_PER_PERSON = 0.36, DOG_GAP = 0.7, DOG_MIN_GAP = 0.45, DOG_FRONT = 0.9, CHAIR_SHARE = 0.004, SMALL_GROUPS_PER_PERSON = 0.25;
+constexpr double PRAM_SHARE = 0.01, PRAM_GROUPS_PER_PERSON = 0.32, SKATE_OF_RUNNERS = 0.08;
+constexpr double CHAIR_PACE[2] = {0.9, 1.25}, SKATE_PACE[2] = {2.8, 4.2};
+constexpr double CYCLE_KERB_GAP = 2.5, CYCLE_LANE_MIN = 0.4, CYCLE_KERB_DRIFT = 0.1, CYCLE_CAR_GAP = 1.2, CYCLE_CAR_LOOK = 12, CYCLE_CAR_SIDE = 0.4, CYCLE_CAR_EASE = 0.8;
+
+inline const std::vector<std::string> SKIN = {"#ffe3d3", "#fdd3bb", "#f3c3a2", "#e9b08b", "#dc9c70", "#c98657", "#b06f43", "#935933", "#784528", "#5e341e", "#472616"};
+inline const std::vector<std::string> HAIR = {"#16110e", "#2e1f17", "#4b3122", "#704628", "#94421f", "#d8a346", "#ecd394", "#8e8b88", "#e9e7e4"};
+inline const std::vector<std::string> TOPS = {"#1c2541", "#101114", "#2b2d31", "#4a4e57", "#8a8f98", "#f2f0ea", "#e8e0cf", "#c8a97e", "#a47148",
+  "#5b5f3a", "#6b2737", "#7a1f2b", "#3e5c76", "#6f8faf", "#b9c7d6", "#d9c3a5", "#3b3a36", "#556b2f", "#1f6bff", "#e03131", "#ffd42a", "#12a874", "#e5157f", "#f59e0b", "#22c7ee", "#7c3aed"};
+inline const std::vector<std::string> BOTTOMS = {"#111111", "#1f2937", "#263066", "#0d1233", "#3b4a63", "#5a6f8f", "#6b7280", "#c8b596", "#8b5a2b", "#4b4f3a", "#2e2a26", "#d0d4e0"};
+inline const std::vector<std::string> PARIS_TOPS = {"#1c2541", "#1c2541", "#101114", "#101114", "#2b2d31", "#4a4e57", "#8a8f98", "#f2f0ea", "#e8e0cf",
+  "#c8a97e", "#c8a97e", "#a47148", "#d9c3a5", "#6b2737", "#7a1f2b", "#243b2f", "#3e5c76", "#3b3a36", "#e03131", "#1f6bff"};
+inline const std::vector<std::string> PARIS_BOTTOMS = {"#111111", "#111111", "#1f2937", "#263066", "#0d1233", "#3b4a63", "#2e2a26", "#4a4e57", "#c8b596"};
+inline const std::vector<std::string> SPORT_TOPS = {"#1f6bff", "#22c7ee", "#e03131", "#e5157f", "#ffd42a", "#12a874", "#ffffff", "#111111"};
+inline const std::vector<std::string> SPORT_BOTTOMS = {"#111111", "#1f2937", "#263066"};
+
+// the module-level state of crowd.ts (tops/bottoms/dogShare/…); crowdLook() sets it like the TS
+struct CrowdGlobals {
+  const std::vector<std::string>* tops = &TOPS;
+  const std::vector<std::string>* bottoms = &BOTTOMS;
+  double dogShare = 0.08, chairShare = CHAIR_SHARE, pramShare = PRAM_SHARE, skateShare = SKATE_OF_RUNNERS;
+  int nextWalkerId = 1;
+};
+
+// Edge.park: set on the MAP graph (game/map_graph.hpp), never on the ride graph (ridebin.ts), where it is false
+inline bool parkOf(const RideEdge& e) { return e.park; }
+
+inline bool bikeWay(const RideEdge& e) {  // crowd.ts:216
+  if (e.crossing) return false;
+  if (!e.foot) return e.width >= 2.8;
+  return (e.kind == "path" || e.kind == "track" || e.kind == "cycleway" || e.kind == "bridleway") && e.width >= 2;
+}
+
+// crowd.ts:183 a little darker or lighter, per person
+inline std::string jitter(Rng& r, const std::string& hex) {
+  const double k = 0.84 + r() * 0.3;
+  auto c = [&](int i) {
+    const double v = jsMax(0, jsMin(255, jsRound((double)std::strtol(hex.substr(i, 2).c_str(), nullptr, 16) * k)));
+    char b[8]; std::snprintf(b, sizeof b, "%02x", (int)v);
+    return std::string(b);
+  };
+  return "#" + c(1) + c(3) + c(5);
+}
+inline const std::string& pick(Rng& r, const std::vector<std::string>& a) { return a[(size_t)std::floor(r() * (double)a.size())]; }
+
+inline double distanceToLine(const std::vector<Point>& points, Point p) {  // crowd.ts:949
+  double best = INFINITY;
+  for (size_t i = 1; i < points.size(); i++) {
+    const Point a = points[i - 1], q = points[i];
+    const double dx = q.x - a.x, dz = q.z - a.z;
+    const double l2 = jsOr1(dx * dx + dz * dz);
+    const double t = jsMax(0, jsMin(1, ((p.x - a.x) * dx + (p.z - a.z) * dz) / l2));
+    best = jsMin(best, jsHypot({p.x - a.x - dx * t, p.z - a.z - dz * t}));
+  }
+  return best;
+}
+struct Nearest { double d = INFINITY, ux = 1, uz = 0; };
+inline Nearest nearest(const std::vector<Point>& points, Point p) {  // crowd.ts:978
+  Nearest best;
+  for (size_t i = 1; i < points.size(); i++) {
+    const Point a = points[i - 1], q = points[i];
+    const double dx = q.x - a.x, dz = q.z - a.z;
+    const double l2 = jsOr1(dx * dx + dz * dz);
+    const double t = jsMax(0, jsMin(1, ((p.x - a.x) * dx + (p.z - a.z) * dz) / l2));
+    const double d = jsHypot({p.x - a.x - dx * t, p.z - a.z - dz * t});
+    if (d < best.d) { const double l = std::sqrt(l2); best = {d, dx / l, dz / l}; }
+  }
+  return best;
+}
+
+class Crowd {
+ public:
+  double cycling = 1, density = 1;
+  double profPop = 0, profNear = 0, profMove = 0; int profFresh = 0;  // GP_PROFILE: last update's spawn pass: ms, edges examined that were not populated
+  CrowdGlobals G;
+
+  Crowd(const RideGraph& graph, CrowdConfig cfg, std::function<double(Point)> zoneFactor = [](Point) { return 1.0; }) : g(graph), cfg(cfg), zoneFactor(std::move(zoneFactor)) {}
+
+  const std::vector<std::unique_ptr<Walker>>& all() const { return walkers; }
+  /** the map graph is about to tombstone these edges (game/map_graph.hpp MapGraphFiler::prune): the grid lets go of them first */
+  void forgetEdges(const std::unordered_set<Id>& ids) {
+    for (auto it = roadGrid.begin(); it != roadGrid.end();) {
+      auto& l = it->second;
+      l.erase(std::remove_if(l.begin(), l.end(), [&](const RideEdge* r) { return ids.count(r->id) > 0; }), l.end());
+      if (l.empty()) it = roadGrid.erase(it); else ++it;
+    }
+    for (Id id : ids) { walkableCache.erase(id); medianCache.erase(id); profPts.erase(id); }
+  }
+  /** the streets a walker is on now, added to `out` (crowd.ts:238 edgesInUse) */
+  void edgesInUse(std::unordered_set<Id>& out) const { for (const auto& w : walkers) out.insert(w->edgeId); }
+  /** build the road grid now (a loader thread can) instead of inside the first update */
+  void warm() { roads(); }
+
+  // crowd.ts:315
+  bool walkable(const RideEdge& e) {
+    roads();
+    auto it = walkableCache.find(e.id);
+    if (it != walkableCache.end()) return it->second;
+    bool v = !e.crossing && !(e.foot && wet(e)) && (e.foot
+      ? !(e.length < 15 && touchesRoad(e.a, e.id) && touchesRoad(e.b, e.id)) && !overRoad(e)
+      : e.walk >= 1.2);
+    walkableCache[e.id] = v;
+    return v;
+  }
+
+  // crowd.ts:531
+  std::vector<CycleBody> cycleBodies() {
+    std::vector<CycleBody> out;
+    for (auto& wp : walkers) {
+      const Walker& w = *wp;
+      if (w.kind != WalkerKind::Cycle) continue;
+      const RideEdge* e = g.findEdge(w.edgeId);
+      if (e) { auto gl = goals.find(w.id); out.push_back({w.edgeId, w.s, w.dir, gl != goals.end() ? gl->second.speed : w.speed, cycleLane(*e)}); }
+    }
+    return out;
+  }
+
+  // crowd.ts:546
+  void update(double dt, Point rider, const std::vector<const RideEdge*>& edgesNear, const std::vector<CarFootprint>& vehicles = {}) {
+    if (cfg.perKm == 0) return;
+    const auto pt0 = std::chrono::steady_clock::now();
+    profFresh = 0;
+    for (const RideEdge* ep : edgesNear) {
+      const RideEdge& e = *ep;
+      if (populated.count(e.id)) continue;
+      profFresh++;
+      // (the range test first: an edge out of range ends as it began, neither populated nor counted, whether or not it is walkable, and walkable() is the costly
+      //  part: a tile crossing used to run it on ~450 edges at once, a 55 ms frame)
+      const Point mid = e.points[(size_t)std::floor((double)e.points.size() / 2)];
+      if (distance(mid, rider) > cfg.range && !(e.foot && bridge(e))) continue;
+      const bool onFoot = walkable(e);
+      if (!onFoot && !bikeWay(e)) continue;
+      populated.insert(e.id);
+      if (e.foot && bridge(e)) continue;
+
+      Rng r((double)(toInt32((double)e.id) ^ (int32_t)0x51ed270b ^ imul((double)(++generation), (double)0x9e3779b9)), 0x2545f491u);
+      const double want = (e.length / 1000) * cfg.perKm * zoneFactor(mid) * (parkOf(e) ? 1 : density);
+      int n = (int)std::floor(want);
+      if (r() < want - n) n++;
+      for (int i = 0; i < n; i++) {
+        const int dir = r() < 0.5 ? 1 : -1;
+        double s0 = r() * e.length;
+        if (!first) {
+          int tries = 0;
+          while (tries < 8 && distance(pointAlong(e.points, s0), rider) < SPAWN_BEYOND) { s0 = r() * e.length; tries++; }
+          if (tries == 8) continue;
+        }
+        int side = r() < 0.75 ? dir : -dir;
+        const double roll = r();
+        const bool road = !e.foot && e.width >= 2.8 && !e.crossing;
+        const int med = median(e);
+        if (med == 3 && roll >= 0.15) continue;
+        if (med & (side > 0 ? 1 : 2)) side = -side;
+        Walker base;
+        base.edgeId = e.id; base.s = s0; base.dir = dir;
+        const double cyc = (road ? (zoneFactor(mid) >= 3 ? 0.15 : 0.25) : bikeWay(e) ? 0.15 : 0) * cycling;
+        if (roll < cyc) {
+          auto w = std::make_unique<Walker>(base);
+          w->id = G.nextWalkerId++; w->side = -dir; w->kind = WalkerKind::Cycle; w->speed = 4 + r() * 2.5;
+          w->height = 0.95 + r() * 0.15; w->phase = r() * JS_PI * 2; w->look = dressed(r, true);
+          walkers.push_back(std::move(w));
+          continue;
+        }
+        if (!onFoot) continue;
+        const bool trail = e.foot || zoneFactor(mid) > 1.2;
+        const bool festival = zoneFactor(mid) >= 3;
+        if (roll < cyc + (festival ? 0.02 : trail ? 0.35 : 0.14)) {
+          const double skateDraw = (double)(toUint32((double)imul((double)(G.nextWalkerId ^ 0x1b873593), (double)0xcc9e2d51)) % 100000) / 100000;
+          const bool skate = e.kind != "steps" && skateDraw < G.skateShare;
+          auto w = std::make_unique<Walker>(base);
+          w->id = G.nextWalkerId++; w->side = side; w->kind = WalkerKind::Run; w->speed = trail ? 3.2 + r() * 1.4 : 2.6 + r() * 0.9;
+          w->height = 0.95 + r() * 0.15; w->phase = r() * JS_PI * 2; w->look = dressed(r, !skate);
+          if (skate) { w->skate = true; w->speed = SKATE_PACE[0] + std::fmod(skateDraw * 7919, 1.0) * (SKATE_PACE[1] - SKATE_PACE[0]); }
+          walkers.push_back(std::move(w));
+          continue;
+        }
+        const double gg = r();
+        const int size = gg < 0.25 ? 1 : gg < 0.7 ? 2 : gg < 0.9 ? 3 : 4;
+        double pace = 1.0 + r() * 0.4;
+        const double chairDraw = (double)(toUint32((double)imul((double)(G.nextWalkerId ^ 0x27d4eb2f), (double)0x165667b1)) % 100000) / 100000;
+        const bool chair = size <= 2 && e.kind != "steps" && chairDraw < jsMin(1, G.chairShare / SMALL_GROUPS_PER_PERSON);
+        const double pramDraw = (double)(toUint32((double)imul((double)(G.nextWalkerId ^ 0x7feb352d), (double)0x846ca68b)) % 100000) / 100000;
+        const bool pram = !chair && size <= 3 && e.kind != "steps" && pramDraw < jsMin(1, G.pramShare / PRAM_GROUPS_PER_PERSON);
+        if (chair) pace = CHAIR_PACE[0] + std::fmod(chairDraw * 7919, 1.0) * (CHAIR_PACE[1] - CHAIR_PACE[0]);
+        const bool abreast = e.foot ? e.width >= 2.2 : e.walk >= 2.2;
+        const int leader = G.nextWalkerId;
+        for (int k = 0; k < size; k++) {
+          const bool child = size >= 3 && k == size - 1;
+          auto w = std::make_unique<Walker>(base);
+          w->id = G.nextWalkerId++; w->side = side; w->kind = WalkerKind::Walk; w->speed = pace;
+          w->height = child ? 0.62 + r() * 0.1 : 0.9 + r() * 0.22;
+          w->phase = r() * JS_PI * 2;
+          w->look = dressed(r);
+          if (k > 0) w->leader = leader;
+          w->back = abreast ? (r() - 0.5) * 0.3 : k * (chair ? 1.3 : 0.9);
+          w->across = abreast ? (k - (size - 1) / 2.0) * (chair ? 0.8 : 0.62) : 0;
+          if (chair && k == 0) w->chair = true;
+          if (pram && k == 0) w->pram = true;
+          walkers.push_back(std::move(w));
+        }
+        if (!chair && !pram && r() < jsMin(1, G.dogShare / GROUPS_PER_PERSON)) {
+          const double seed = std::floor(r() * 1e6);
+          const int dside = abreast && size > 1 ? 1 : r() < 0.5 ? 1 : -1;
+          Walker& lead = *walkers[walkers.size() - size];
+          lead.dog = Dog{seed, dside, lead.across - dside * DOG_GAP};
+        }
+      }
+    }
+
+    const auto pt1 = std::chrono::steady_clock::now();
+    profPop = std::chrono::duration<double, std::milli>(pt1 - pt0).count();
+    // ---- who is near whom
+    std::unordered_map<int, Walker*> byId;
+    for (auto& w : walkers) byId[w->id] = w.get();
+    auto follows = [&](const Walker& w) { return w.leader && byId.count(*w.leader); };
+    std::unordered_map<int64_t, std::vector<Walker*>> lanes;
+    for (auto& w : walkers) {
+      if (follows(*w)) continue;
+      lanes[w->edgeId * 3 + (w->kind == WalkerKind::Cycle ? 2 : w->side > 0 ? 1 : 0)].push_back(w.get());
+    }
+    std::unordered_map<int, double> width;
+    for (auto& w : walkers) {
+      const int lid = follows(*w) ? *w->leader : w->id;
+      auto it = width.find(lid);
+      const double prev = it == width.end() ? 0.3 : it->second;
+      width[lid] = jsMax(jsMax(prev, std::fabs(w->across) + (w->chair || w->pram ? 0.4 : 0.3)), w->dog ? std::fabs(w->dog->across) + 0.35 : 0);
+    }
+    auto widthOf = [&](int id) { auto it = width.find(id); return it == width.end() ? 0.3 : it->second; };
+    for (auto& kv : lanes) {
+      auto& list = kv.second;
+      if (list.size() < 2) { for (Walker* w : list) goals[w->id] = {0, w->speed}; continue; }
+      for (Walker* w : list) {
+        double dodge = 0, speed = w->speed;
+        const double hw = widthOf(w->id);
+        for (Walker* o : list) {
+          if (o == w) continue;
+          const double gap = (o->s - w->s) * w->dir;
+          if (gap <= 0 || gap > 5) continue;
+          const double room = hw + widthOf(o->id) + 0.25;
+          const double across = std::fabs(o->dodge - w->dodge);
+          if (o->dir != w->dir) dodge = -w->dir * room * 0.55;
+          else if (w->speed > o->speed + 0.1) {
+            if (gap < 2.5 && across < room) speed = jsMin(speed, o->speed);
+            dodge = w->dir * room * 0.6;
+          }
+        }
+        goals[w->id] = {dodge, speed};
+      }
+    }
+
+    if (!vehicles.empty()) {
+      std::unordered_map<Id, std::vector<const CarFootprint*>> byEdge;
+      for (const CarFootprint& c : vehicles) byEdge[c.edgeId].push_back(&c);
+      for (auto& wp : walkers) {
+        Walker& w = *wp;
+        if (w.kind != WalkerKind::Cycle || follows(w)) continue;
+        auto cars = byEdge.find(w.edgeId);
+        const RideEdge* e = g.findEdge(w.edgeId);
+        if (cars == byEdge.end() || !e) continue;
+        const double lat = cycleLane(*e);
+        auto gi = goals.find(w.id);
+        Goal goal = gi != goals.end() ? gi->second : Goal{0, w.speed};
+        for (const CarFootprint* c : cars->second) {
+          if (c->dir != w.dir || std::fabs(c->lane - lat) > c->halfWid + CYCLE_HALF_WID + CYCLE_CAR_SIDE) continue;
+          const double centre = (c->s - w.s) * w.dir;
+          const double clear = centre - c->halfLen - CYCLE_HALF_LEN;
+          if (centre <= 0 || clear > CYCLE_CAR_LOOK) continue;
+          goal.speed = clear <= CYCLE_CAR_GAP ? jsMin(goal.speed, clear < 0 ? 0 : jsMax(0, c->speed - 0.5))
+            : jsMin(goal.speed, c->speed + (clear - CYCLE_CAR_GAP) * CYCLE_CAR_EASE);
+        }
+        goals[w.id] = goal;
+      }
+    }
+
+    if (hasLastRider) {
+      const double mx = rider.x - lastRider.x, mz = rider.z - lastRider.z;
+      const double m = jsHypot({mx, mz});
+      if (m > 0.02) { riderDir = Point{mx / m, mz / m}; hasRiderDir = true; }
+    }
+    lastRider = {rider.x, rider.z}; hasLastRider = true;
+    for (auto& wp : walkers) {
+      Walker& w = *wp;
+      const bool was = w.yielding;
+      w.yielding = false;
+      if (!hasRiderDir || w.kind == WalkerKind::Cycle || !w.nx || follows(w)) { w.yieldSide.reset(); continue; }
+      const Point u = riderDir;
+      const double rx = w.at.x - rider.x, rz = w.at.z - rider.z;
+      const double ahead = rx * u.x + rz * u.z;
+      const double lat = rx * -u.z + rz * u.x;
+      const bool enter = ahead >= -1.5 && ahead <= 14 && std::fabs(lat) <= 1.6;
+      const bool stay = was && ahead >= -3 && ahead <= 16 && std::fabs(lat) <= 3.5;
+      if (!enter && !stay) { w.yieldSide.reset(); continue; }
+      const RideEdge* e = g.findEdge(w.edgeId);
+      if (!e) continue;
+      const double away = w.yieldSide ? *w.yieldSide : (rx * *w.nx + rz * *w.nz >= 0 ? 1 : -1);
+      w.yieldSide = away;
+      const double halfWalk = e->foot ? jsMax(0.3, e->width / 2 - 0.3) : jsMax(0.2, e->walk / 2 - 0.25);
+      const double target = away * (halfWalk + 0.7);
+      auto gi = goals.find(w.id);
+      Goal goal = gi != goals.end() ? gi->second : Goal{0, w.speed};
+      goal.dodge = target - w.across * w.dir;
+      const bool clear = std::fabs(lat + away * std::fabs(target - (w.dodge + w.across * w.dir))) > 1.1;
+      if (!clear && ahead < 6) goal.speed = 0;
+      goals[w.id] = goal;
+      w.yielding = true;
+    }
+
+    const auto pt2 = std::chrono::steady_clock::now();
+    profNear = std::chrono::duration<double, std::milli>(pt2 - pt1).count();
+    std::vector<Id> gone;  // Set of ids; insertion order irrelevant (only deletes)
+    for (int i = (int)walkers.size() - 1; i >= 0; i--) {
+      Walker& w = *walkers[i];
+      const RideEdge* ep = g.findEdge(w.edgeId);
+      if (!ep) { walkers.erase(walkers.begin() + i); continue; }
+      const RideEdge& e = *ep;
+      Walker* lead = nullptr;
+      if (w.leader) { auto it = byId.find(*w.leader); if (it != byId.end()) lead = it->second; }
+      if (lead) {
+        const RideEdge* le = g.findEdge(lead->edgeId);
+        if (!le) { walkers.erase(walkers.begin() + i); continue; }
+        w.edgeId = lead->edgeId;
+        w.dir = lead->dir;
+        w.side = lead->side;
+        w.s = jsMax(0, jsMin(le->length, lead->s - lead->dir * w.back));
+        w.dodge = lead->dodge;
+        w.yielding = lead->yielding;
+        auto lg = goals.find(lead->id);
+        w.phase += dt * (lg != goals.end() ? lg->second.speed : lead->speed) * 4.4;
+      } else {
+        auto gi = goals.find(w.id);
+        const Goal goal = gi != goals.end() ? gi->second : Goal{0, w.speed};
+        const double rate = w.yielding ? 2.2 : 0.8;
+        w.dodge += jsMax(-dt * rate, jsMin(dt * rate, goal.dodge - w.dodge));
+        const double onSteps = e.kind == "steps" ? STEPS_SPEED : 1;
+        w.s += w.dir * goal.speed * onSteps * dt;
+        w.phase += dt * goal.speed * (e.kind == "steps" ? STEPS_SPEED : 1) * (w.kind == WalkerKind::Run ? 3.2 : w.kind == WalkerKind::Cycle ? 1.6 : 4.4);
+        if (w.s < 0 || w.s > e.length) carryOn(w, e);
+      }
+      const RideEdge& eNow = g.edge(w.edgeId);
+      const Point p = pointAlong(eNow.points, w.s);
+      const double s0 = jsMax(0, jsMin(eNow.length - 1.2, w.s - 0.6));
+      const Point a = pointAlong(eNow.points, s0);
+      const Point b = pointAlong(eNow.points, jsMin(eNow.length, s0 + 1.2));
+      double dx = b.x - a.x, dz = b.z - a.z;
+      const double len = jsOr1(jsHypot({dx, dz}));
+      dx /= len; dz /= len;
+      w.heading = w.dir > 0 ? std::atan2(dx, dz) : std::atan2(-dx, -dz);
+      const double lane = w.kind == WalkerKind::Cycle ? cycleLane(eNow)
+        : eNow.foot ? 0
+        : bridge(eNow) ? jsMax(0.6, eNow.width / 2 - 0.5) : eNow.width / 2 + eNow.walk * 0.5;
+      const double vergeGoal = w.yielding ? 0.7 : 0;
+      const double v0 = w.verge ? *w.verge : 0;
+      w.verge = v0 + jsMax(-dt * 1.2, jsMin(dt * 1.2, vergeGoal - v0));
+      const double halfWalk = (w.kind == WalkerKind::Cycle ? 0.4 : eNow.foot ? jsMax(0.3, eNow.width / 2 - 0.3) : jsMax(0.2, eNow.walk / 2 - 0.25)) + *w.verge;
+      const double keepGoal = eNow.foot && w.kind != WalkerKind::Cycle && !w.yielding ? w.side * jsMax(0, eNow.width / 2 - 0.3) * 0.55 : 0;
+      w.keepNow = !w.keepNow ? keepGoal : *w.keepNow + jsMax(-dt * 1.2, jsMin(dt * 1.2, keepGoal - *w.keepNow));
+      const double keep = *w.keepNow;
+      const double formGoal = w.across * w.dir;
+      w.formNow = !w.formNow ? formGoal : *w.formNow + jsMax(-dt * 1.2, jsMin(dt * 1.2, formGoal - *w.formNow));
+      double offGoal = jsMax(-halfWalk, jsMin(halfWalk, keep + w.dodge + *w.formNow));
+      if (w.kind == WalkerKind::Cycle && !eNow.foot && !parkOf(eNow) && offGoal * w.side > CYCLE_KERB_DRIFT) offGoal = CYCLE_KERB_DRIFT * w.side;
+      const double off = !w.offNow || dt <= 0 ? offGoal : *w.offNow + jsMax(-2.95 * dt, jsMin(2.95 * dt, offGoal - *w.offNow));
+      w.offNow = off;
+      const double l = lane * w.side + off;
+      w.at = {p.x - dz * l, p.z + dx * l};
+      if (w.dog) {
+        const double dogOff = jsMax(-halfWalk, jsMin(halfWalk, off + (w.dog->across - w.across) * w.dir));
+        const double ld = lane * w.side + dogOff;
+        const bool front = std::fabs(dogOff - off) < DOG_MIN_GAP;
+        w.dogAt = front ? w.at : Point{p.x - dz * ld, p.z + dx * ld};
+        w.dogLead = front ? DOG_FRONT : 0;
+      }
+      w.nx = -dz;
+      w.nz = dx;
+      w.y = eNow.raised || eNow.onModel ? std::optional<double>(profile(eNow, w.s).y + (eNow.foot ? 0.05 : 0.15)) : std::nullopt;
+      w.level = eNow.hasHeights && !eNow.heights.empty() ? std::optional<double>(profile(eNow, w.s).y) : std::nullopt;
+      w.park = parkOf(eNow);
+
+      const Point mid = eNow.points[(size_t)std::floor((double)eNow.points.size() / 2)];
+      if (distance(mid, rider) > cfg.range * 1.4) {
+        walkers.erase(walkers.begin() + i);
+        gone.push_back(eNow.id);
+      }
+    }
+    for (Id id : gone) populated.erase(id);
+    profMove = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - pt2).count();
+    first = false;
+  }
+
+ private:
+  struct Goal { double dodge = 0, speed = 0; };
+  const RideGraph& g;
+  CrowdConfig cfg;
+  std::function<double(Point)> zoneFactor;
+  std::vector<std::unique_ptr<Walker>> walkers;
+  std::unordered_set<Id> populated;
+  std::unordered_map<int, Goal> goals;
+  Point lastRider, riderDir;
+  bool hasLastRider = false, hasRiderDir = false;
+  int generation = 0;
+  bool first = true;
+  std::unordered_map<Id, bool> walkableCache;
+  std::unordered_map<Id, int> medianCache;
+  std::unordered_map<int64_t, std::vector<const RideEdge*>> roadGrid;
+  size_t gridded = 0;  // how many of the graph's edges `roadGrid` has seen (crowd.ts:372)
+  static constexpr double REGRID_REACH = 2;  // crowd.ts:964
+  std::unordered_map<Id, std::vector<ProfPt>> profPts;
+
+  ProfileOut profile(const RideEdge& e, double s) {
+    auto it = profPts.find(e.id);
+    if (it == profPts.end()) { std::vector<ProfPt> p; for (const Point& q : e.points) p.push_back({q.x, q.z}); it = profPts.emplace(e.id, std::move(p)).first; }
+    return profileAt(it->second, e.hasHeights ? &e.heights : nullptr, s);
+  }
+  static int64_t cell(double cx, double cz) { return ((int64_t)cx << 32) ^ ((int64_t)cz & 0xffffffffLL); }
+  bool bridge(const RideEdge&) const { return false; }  // needs setWater (not ported)
+  bool wet(const RideEdge&) const { return false; }
+
+  Look dressed(Rng& r, bool sport = false) {  // crowd.ts:943
+    Look l;
+    l.skin = pick(r, SKIN);
+    l.hair = pick(r, HAIR);
+    l.top = jitter(r, pick(r, sport ? SPORT_TOPS : *G.tops));
+    l.bottom = jitter(r, pick(r, sport ? SPORT_BOTTOMS : *G.bottoms));
+    return l;
+  }
+
+  double cycleLane(const RideEdge& e) const {  // crowd.ts:542
+    return e.foot || parkOf(e) ? jsMax(0.7, e.width / 2 - 0.9) : jsMax(CYCLE_LANE_MIN, e.width / 2 - CYCLE_KERB_GAP);
+  }
+
+  // crowd.ts:382 roads(): the road grid brought up to date with the graph, which GROWS tile by tile (game.ts addEdges). Edges are only ever appended
+  // (graph.hpp: a deque; a pruned one is a tombstone left in place), so the new ones are the last; and what was worked out against the old grid is worked out
+  // again, but only near the cells new roads went into (crowd.ts:406 REGRID_REACH)
+  void roads() {
+    if (g.edgeList.size() == gridded && g.refilled.empty()) return;
+    std::unordered_set<int64_t> fresh;
+    std::vector<size_t> todo(g.refilled.begin(), g.refilled.end());  // pruned slots a new edge took (map_graph.hpp), then the appended ones
+    g.refilled.clear();
+    for (size_t i = gridded; i < g.edgeList.size(); i++) todo.push_back(i);
+    for (size_t i : todo) {
+      const RideEdge& r = g.edgeList[i];
+      if (r.points.empty()) continue;  // a tombstone
+      // a new footway's own ends may meet an old road (`touchesRoad`), so its cells count too
+      for (const Point& p : r.points) fresh.insert(cell(std::floor(p.x / 50), std::floor(p.z / 50)));
+      if (r.foot) continue;
+      std::unordered_set<int64_t> seen;
+      for (double s = 0; s <= r.length; s += 25) {
+        const Point p = pointAlong(r.points, s);
+        const int64_t k = cell(std::floor(p.x / 50), std::floor(p.z / 50));
+        fresh.insert(k);
+        if (!seen.insert(k).second) continue;
+        roadGrid[k].push_back(&r);
+      }
+    }
+    gridded = g.edgeList.size();
+    auto nearCells = [&](const std::vector<Point>& pts) {  // crowd.ts:968
+      double x0 = INFINITY, x1 = -INFINITY, z0 = INFINITY, z1 = -INFINITY;
+      for (const Point& p : pts) { x0 = std::min(x0, p.x); x1 = std::max(x1, p.x); z0 = std::min(z0, p.z); z1 = std::max(z1, p.z); }
+      const double cx0 = std::floor(x0 / 50) - REGRID_REACH, cx1 = std::floor(x1 / 50) + REGRID_REACH, cz0 = std::floor(z0 / 50) - REGRID_REACH, cz1 = std::floor(z1 / 50) + REGRID_REACH;
+      for (double cx = cx0; cx <= cx1; cx++) for (double cz = cz0; cz <= cz1; cz++) if (fresh.count(cell(cx, cz))) return true;
+      return false;
+    };
+    for (auto it = walkableCache.begin(); it != walkableCache.end();) { const RideEdge* e = g.findEdge(it->first); if (!e || nearCells(e->points)) it = walkableCache.erase(it); else ++it; }
+    for (auto it = medianCache.begin(); it != medianCache.end();) { const RideEdge* e = g.findEdge(it->first); if (!e || nearCells(e->points)) it = medianCache.erase(it); else ++it; }
+  }
+  const std::vector<const RideEdge*>& gridAt(double cx, double cz) const {
+    static const std::vector<const RideEdge*> none;
+    auto it = roadGrid.find(cell(cx, cz));
+    return it == roadGrid.end() ? none : it->second;
+  }
+
+  int median(const RideEdge& e) {  // crowd.ts:336
+    roads();
+    auto it = medianCache.find(e.id);
+    if (it != medianCache.end()) return it->second;
+    int v = 0;
+    if (!e.foot) {
+      const auto& p = e.points;
+      const Point a = pointAlong(p, jsMax(0, e.length / 2 - 2)), b = pointAlong(p, jsMin(e.length, e.length / 2 + 2));
+      const double dx = b.x - a.x, dz = b.z - a.z, l = jsOr1(jsHypot({dx, dz}));
+      const double ux = dx / l, uz = dz / l, nx = -uz, nz = ux;
+      const Point m = pointAlong(p, e.length / 2);
+      for (int side : {1, -1}) {
+        const double reach = e.width / 2 + e.walk + 2.5;
+        const Point q{m.x + nx * side * reach, m.z + nz * side * reach};
+        const double cx = std::floor(q.x / 50), cz = std::floor(q.z / 50);
+        bool hit = false;
+        for (int ox = -1; ox <= 1 && !hit; ox++) for (int oz = -1; oz <= 1 && !hit; oz++) {
+          for (const RideEdge* r : gridAt(cx + ox, cz + oz)) {
+            if (r->id == e.id || r->width < 2.8) continue;
+            const Nearest n = nearest(r->points, q);
+            if (std::fabs(n.ux * ux + n.uz * uz) < 0.85) continue;
+            if (n.d < r->width / 2 + 3) { hit = true; break; }
+          }
+        }
+        if (hit) v |= side > 0 ? 1 : 2;
+      }
+    }
+    medianCache[e.id] = v;
+    return v;
+  }
+
+  bool overRoad(const RideEdge& e) {  // crowd.ts:428
+    const double step = jsMax(1, e.length / 8);
+    for (double s = 0; s <= e.length; s += step) {
+      const Point p = pointAlong(e.points, s);
+      const double cx = std::floor(p.x / 50), cz = std::floor(p.z / 50);
+      for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++)
+        for (const RideEdge* r : gridAt(cx + dx, cz + dz)) if (distanceToLine(r->points, p) < r->width / 2 - 0.3) return true;
+    }
+    double run = 0;
+    for (double s = 0; s <= e.length; s += 2) {
+      const Point p = pointAlong(e.points, s);
+      const Point p0 = pointAlong(e.points, jsMax(0, s - 1)), p1 = pointAlong(e.points, jsMin(e.length, s + 1));
+      const double fx = p1.x - p0.x, fz = p1.z - p0.z, fl = jsOr1(jsHypot({fx, fz}));
+      const double cx = std::floor(p.x / 50), cz = std::floor(p.z / 50);
+      bool along = false;
+      for (int dx = -1; dx <= 1 && !along; dx++) for (int dz = -1; dz <= 1 && !along; dz++) {
+        for (const RideEdge* r : gridAt(cx + dx, cz + dz)) {
+          if (r->width < 2.8) continue;
+          const Nearest n = nearest(r->points, p);
+          if (n.d < r->width / 2 + e.width / 2 && std::fabs(fx * n.ux + fz * n.uz) / fl > 0.87) { along = true; break; }
+        }
+      }
+      run = along ? run + 2 : 0;
+      if (run >= 12) return true;
+    }
+    return false;
+  }
+
+  bool touchesRoad(Id nodeId, Id except) const {  // crowd.ts:466
+    const Node* n = g.findNode(nodeId);
+    if (!n) return false;
+    for (Id id : n->edges) if (id != except && !g.edge(id).foot) return true;
+    return false;
+  }
+
+  void carryOn(Walker& w, const RideEdge& e) {  // crowd.ts:478
+    const bool atB = w.s > e.length;
+    const double over = atB ? w.s - e.length : -w.s;
+    const Id node = atB ? e.b : e.a;
+    std::vector<Exit> xs;
+    for (const Exit& x : ride::exits(g, node, e.id)) {
+      const RideEdge& ne = g.edge(x.edgeId);
+      if (w.kind == WalkerKind::Cycle) { if (bikeWay(ne)) xs.push_back(x); continue; }
+      if (!walkable(ne)) continue;
+      if ((w.chair || w.pram || w.skate) && ne.kind == "steps") continue;
+      const int side = w.side * w.dir * (ne.a == node ? 1 : -1);
+      if (median(ne) & (side > 0 ? 1 : 2)) continue;
+      xs.push_back(x);
+    }
+    const Exit* next = !xs.empty() && std::fabs(xs[0].angle) < STRAIGHT_ON ? &xs[0] : nullptr;
+    if (!next) {
+      std::vector<const Exit*> turns;
+      for (const Exit& x : xs) if (std::fabs(x.angle) < MAX_TURN) turns.push_back(&x);
+      if (!turns.empty()) {
+        const bool left = ((imul((double)w.id, (double)0x9e3779b1) ^ toInt32((double)node)) & 1) == 0;
+        for (const Exit* x : turns) if ((x->angle < 0) == left) { next = x; break; }
+        if (!next) next = turns[0];
+      }
+    }
+    if (!next) {
+      w.dir = -w.dir;
+      w.s = jsMax(0, jsMin(e.length, w.s));
+      return;
+    }
+    const RideEdge& ne = g.edge(next->edgeId);
+    const int dir = ne.a == node ? 1 : -1;
+    w.side = w.side * w.dir * dir;
+    w.dir = dir;
+    w.edgeId = ne.id;
+    w.s = dir > 0 ? jsMin(ne.length, over) : jsMax(0, ne.length - over);
+    populated.insert(ne.id);
+  }
+};
+
+}  // namespace sim
+}  // namespace geo

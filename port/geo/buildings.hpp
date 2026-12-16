@@ -1,0 +1,970 @@
+// geo/buildings.hpp — line-by-line port of the rest of src/render/buildings.ts (the MeshBuilder + caps live in mesh_builder.hpp):
+// wall, features, awnings, shop doors, buildBuilding. `// buildings.ts:<line>` marks where each piece starts in the TS. Doubles
+// everywhere JS uses numbers; ToInt32 for every bitwise op; Math.round = jsRound; Math.hypot = jsHypot. Compile with -ffp-contract=off.
+#pragma once
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <cstdint>
+#include <functional>
+#include <limits>
+#include <map>
+#include <optional>
+#include <set>
+#include <string>
+#include <unordered_map>
+#include <utility>
+#include <vector>
+
+#include "facade.hpp"
+#include "json.hpp"
+#include "jsnum.hpp"
+#include "mesh_builder.hpp"
+#include "roofs.hpp"
+
+namespace geo {
+
+// ---- constants from facade-material.ts:862-865 ------------------------------------------------------------------------
+/** How a vertex says which page it wants; written into the alpha of the colour attribute. */
+constexpr double KIND_WALL = 0;
+constexpr double KIND_ATLAS = 1;
+/** a wrought-iron rail, its openwork cut in the shader */
+constexpr double KIND_RAIL = 2;
+
+// buildings.ts:28 a deep (>=1 m) concrete balcony slab's thickness, m: thin ones read as a line across the front
+constexpr double BALCONY_SLAB_DEEP = 0.28;
+
+using Q4 = std::array<V3, 4>;
+using UV4 = std::array<V2, 4>;
+/** `at(t, y)`: a point on the wall, t metres along it, y up from the base */
+using AtFn = std::function<V3(double, double)>;
+
+// buildings.ts:39
+struct AtlasUV { double u0 = 0, v0 = 0, u1 = 0, v1 = 0; };
+struct AtlasManifest {
+  std::map<std::string, std::vector<AtlasUV>> elements;
+  static AtlasManifest fromJson(const Json& j) {
+    AtlasManifest m;
+    const Json& e = j["elements"];
+    for (auto& kv : e.o) {
+      std::vector<AtlasUV>& v = m.elements[kv.first];
+      for (auto& u : kv.second.a) v.push_back({u["u0"].num(), u["v0"].num(), u["u1"].num(), u["v1"].num()});
+    }
+    return m;
+  }
+};
+
+// buildings.ts:162 the weathering channel's "not a building": far below any foot, so the shader leaves the pixel as it was
+constexpr double NO_FOOT = -10000;
+inline void padFoot(MeshBuilder& out, size_t vertices) {
+  while (out.uvs2.size() < vertices * 2) { out.uvs2.push_back(NO_FOOT); out.uvs2.push_back(0); }
+}
+
+// debugging aid (not in the TS): when set, every wall / feature / roof call records (vertexCount, label)
+inline std::vector<std::pair<size_t, std::string>>* traceSink = nullptr;
+inline void traceMark(const MeshBuilder& out, const std::string& s) { if (traceSink) traceSink->emplace_back(out.vertexCount(), s); }
+
+// buildings.ts:167
+inline V3 rgb(const std::string& hex) {
+  std::string h = hex;
+  const size_t p = h.find('#');
+  if (p != std::string::npos) h.erase(p, 1);
+  auto sl = [&](size_t a, size_t b) { return a >= h.size() ? std::string() : h.substr(a, b - a); };
+  return {jsParseIntHex(sl(0, 2)) / 255, jsParseIntHex(sl(2, 4)) / 255, jsParseIntHex(sl(4, 6)) / 255};
+}
+
+// buildings.ts:176 Pick which painting of an element this cell gets. The grammar hands over a 0-1 `variant`.
+inline std::optional<AtlasUV> uvFor(const AtlasManifest& atlas, const std::string& element, double variant) {
+  auto it = atlas.elements.find(element);
+  if (it == atlas.elements.end() || it->second.empty()) return std::nullopt;
+  const auto& set = it->second;
+  return set[(size_t)jsMin((double)set.size() - 1, std::floor(variant * (double)set.size()))];
+}
+
+// buildings.ts:183 How far the ring runs inward from the middle of edge i, along its inward normal (to the first other edge hit).
+inline double depthBehind(const Ring& ring, size_t i) {
+  const P2& a = ring[i];
+  const P2& b = ring[(i + 1) % ring.size()];
+  const double L = jsOr1(jsHypot({b.x - a.x, b.z - a.z}));
+  const double mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2, dx = -(b.z - a.z) / L, dz = (b.x - a.x) / L;  // inward, CCW ring
+  double best = INFINITY;
+  for (size_t j = 0; j < ring.size(); j++) {
+    if (j == i) continue;
+    const P2& p = ring[j];
+    const P2& q = ring[(j + 1) % ring.size()];
+    const double ex = q.x - p.x, ez = q.z - p.z, den = dx * ez - dz * ex;
+    if (std::fabs(den) < 1e-9) continue;
+    const double t = ((p.x - mx) * ez - (p.z - mz) * ex) / den, u = ((p.x - mx) * dz - (p.z - mz) * dx) / den;
+    if (t > 0.05 && u >= 0 && u <= 1) best = jsMin(best, t);
+  }
+  return best;
+}
+
+// ---- types the wall code needs (declared further down in the TS, hoisted there) ------------------------------------------
+// buildings.ts:549 A passage through a wall: centre along the wall, half-width, crown height.
+struct Arch { double t = 0, half = 0, top = 0; };
+
+// buildings.ts:551 What a street-facing wall is on
+struct StreetFacing {
+  double rate = 0;
+  bool main = false;
+  /** how far the pavement in front of this wall is above the building's base (a hillside's uphill side) */
+  std::optional<double> rise;
+  /** wall to kerb (m): an awning stops short of it */
+  std::optional<double> pavement;  // number | null | undefined
+  bool alley = false;
+  /** this wall carries part of the block's corner shop */
+  std::optional<CornerShop> corner;
+};
+
+// buildings.ts:579
+struct AwningRun { double x0, x1, top, drop, valance, depth; };
+
+// buildings.ts:312 something proud of a wall: along it t0-t1 (m from its start), y0-y1 absolute, out to `d` m from the wall plane
+struct WallObstacle { double t0, t1, y0, y1, d; std::string kind; };
+// buildings.ts:313
+struct DrawnWall {
+  double ax = 0, az = 0, bx = 0, bz = 0, len = 0;
+  double base = 0;                  // the wall's foot, absolute
+  std::optional<double> groundTop;  // the ground storey's top, absolute; null where no street-level ground storey
+  double top = 0;                   // the wall's top (its eaves), absolute
+  std::vector<std::array<double, 2>> shops;  // the shopfront bays along the ground storey, [t0, t1]
+  std::vector<WallObstacle> obstacles;
+};
+// buildings.ts:325
+inline std::vector<DrawnWall>* wallSink = nullptr;
+
+// buildings.ts:333 BURIED STOREYS
+constexpr double BURY_TOL = 0.35;      // a cell whose foot is more than this under the ground in front of it is drawn as plain wall
+constexpr double BURY_OUT = 0.8;       // how far out from the wall the ground is read (m): clear of the building's own flattening
+constexpr double BURY_STEP = 1.5;      // samples along a cell, at least two
+// buildings.ts:338
+inline std::function<double(double, double)> wallGround;  // empty = none
+// buildings.ts:340 City: the terrain, while it draws its buildings; empty for none (the showcase, landmarks)
+inline void setWallGround(std::function<double(double, double)> fn) { wallGround = std::move(fn); }
+
+// buildings.ts:341
+inline std::vector<Cell> burySunk(const std::vector<Cell>& cells, const P2& a, double ux, double uz, double nx, double nz, double baseY,
+                                  const std::function<double(double, double)>& ground) {
+  std::map<double, double> memo;
+  auto grade = [&](double t) {
+    const double k = jsRound(t * 4);
+    auto it = memo.find(k);
+    if (it == memo.end()) it = memo.emplace(k, ground(a.x + ux * t + nx * BURY_OUT, a.z + uz * t + nz * BURY_OUT) - baseY).first;
+    return it->second;
+  };
+  bool any = false;
+  std::vector<Cell> out;
+  out.reserve(cells.size());
+  for (const Cell& c : cells) {
+    if (c.y0 > 20) { out.push_back(c); continue; }
+    const double n = jsMax(2, std::ceil((c.x1 - c.x0) / BURY_STEP) + 1);
+    double top = -INFINITY;
+    for (double i = 0; i < n; i++) top = jsMax(top, grade(c.x0 + (c.x1 - c.x0) * i / (n - 1)));
+    if (c.y0 >= top - BURY_TOL) { out.push_back(c); continue; }
+    any = true;
+    Cell d = c;
+    d.element = "buried";
+    out.push_back(d);
+  }
+  return any ? out : cells;
+}
+
+// buildings.ts:362 how far over the ground storey's top a sign can reach (a hanging blade): obstacles above it are not recorded
+constexpr double SIGN_REACH = 2.5;
+// buildings.ts:364 City: collect the walls of the building it is about to draw into `into`, or stop (nullptr)
+inline void recordWalls(std::vector<DrawnWall>* into) { wallSink = into; }
+
+/** `/\/(shopfront|glazed|recessed)$/.test(el)` */
+inline bool endsShopGlazedRecessed(const std::string& el) {
+  for (const char* s : {"/shopfront", "/glazed", "/recessed"}) {
+    const std::string t = s;
+    if (el.size() >= t.size() && el.compare(el.size() - t.size(), t.size(), t) == 0) return true;
+  }
+  return false;
+}
+
+// buildings.ts:365
+inline void recordWall(std::vector<DrawnWall>& sink, const P2& a, const P2& b, double len, double baseY, const FacadePlan& plan,
+                       const std::vector<Cell>& cells, const std::vector<Feature>& features, const std::vector<AwningRun>& runs,
+                       const std::vector<Arch>& arches) {
+  const Storey* g = plan.storeys.empty() ? nullptr : &plan.storeys[0];
+  const bool ground = g && g->kind == "ground" && g->y0 < 0.5;
+  // (only what a sign can meet: nothing above the ground storey's top + SIGN_REACH, and nothing on a wall with no street-level ground storey)
+  if (!ground) {
+    DrawnWall w; w.ax = a.x; w.az = a.z; w.bx = b.x; w.bz = b.z; w.len = len; w.base = baseY; w.groundTop = std::nullopt; w.top = baseY + plan.height;
+    sink.push_back(w);
+    return;
+  }
+  const double groundTop = baseY + g->y1;
+  std::vector<WallObstacle> obstacles;
+  for (const Feature& f : features) {
+    if (f.depth <= 0 || baseY + f.y0 > groundTop + SIGN_REACH) continue;
+    // a whole-wall band runs past both ends (feature()'s mitre)
+    obstacles.push_back({f.x0 ? *f.x0 : -f.depth, f.x1 ? *f.x1 : len + f.depth, baseY + f.y0, baseY + f.y1, f.depth, f.kind});
+  }
+  for (const AwningRun& r : runs) obstacles.push_back({r.x0, r.x1, baseY + r.top - r.drop - r.valance, baseY + r.top, r.depth, "awning"});
+  for (const Arch& h : arches) obstacles.push_back({h.t - h.half, h.t + h.half, baseY, baseY + h.top, 9, "arch"});
+  std::vector<std::array<double, 2>> shops;
+  for (const Cell& c : cells) if (c.y0 <= 0.5 && endsShopGlazedRecessed(c.element)) shops.push_back({c.x0, c.x1});
+  DrawnWall w; w.ax = a.x; w.az = a.z; w.bx = b.x; w.bz = b.z; w.len = len; w.base = baseY; w.groundTop = groundTop; w.top = baseY + plan.height;
+  w.shops = shops; w.obstacles = obstacles;
+  sink.push_back(std::move(w));
+}
+
+inline V3 shadeRgb(const V3& c, double k);  // buildings.ts:1182 (defined below)
+
+// buildings.ts:389 A bay window: three small walls standing out from the facade, each with a window from the style's own cells, and a cap.
+inline void bay(MeshBuilder& out, const Feature& f, const AtFn& at, double ux, double uz, double nx, double nz, const FacadePlan& plan,
+                const AtlasManifest& atlas, double seed, V3 tint) {
+  const double x0 = *f.x0;
+  const double x1 = *f.x1;
+  const double d = f.depth;
+  auto p = [&](double t, double y, double off) -> V3 {
+    const V3 q = at(t, y);
+    return {q[0] + nx * off, q[1], q[2] + nz * off};
+  };
+  const auto uv = uvFor(atlas, artOf(plan.style) + "/window", std::fmod((double)(toUint32(seed) >> 3), 97) / 97);
+  // (a label's bays may be painted apart from the wall: red bays on a cream block)
+  if (truthy(f.body)) tint = rgb(*f.body);
+  // [t0, off0, t1, off1]: three faces at 45 deg (angled), a box (square), or a curve in six (rounded)
+  std::vector<std::array<double, 4>> faces;
+  if (f.shape && *f.shape == "square") {
+    faces = {{x0, 0, x0, d}, {x0, d, x1, d}, {x1, d, x1, 0}};
+  } else if (f.shape && *f.shape == "rounded") {
+    for (int i = 0; i < 6; i++) {
+      const double a0 = M_PI * (i / 6.0), a1 = M_PI * ((i + 1) / 6.0);
+      const double c = (x0 + x1) / 2, r = (x1 - x0) / 2;
+      faces.push_back({c - std::cos(a0) * r, std::sin(a0) * d, c - std::cos(a1) * r, std::sin(a1) * d});
+    }
+  } else {
+    faces = {{x0, 0, x0 + d, d}, {x0 + d, d, x1 - d, d}, {x1 - d, d, x1, 0}};
+  }
+  const V3 trim = rgb(plan.palette.trim);
+  for (const auto& fc : faces) {
+    const double t0 = fc[0], o0 = fc[1], t1 = fc[2], o1 = fc[3];
+    // outward normal of this face: its direction along the wall turned outward
+    const double ex = ux * (t1 - t0) + nx * (o1 - o0);
+    const double ez = uz * (t1 - t0) + nz * (o1 - o0);
+    const double el = jsOr1(jsHypot({ex, ez}));
+    const V3 n{ez / el, 0, -ex / el};
+    const Q4 quad{p(t0, f.y0, o0), p(t1, f.y0, o1), p(t1, f.y1, o1), p(t0, f.y1, o0)};
+    if (uv) out.quad(quad, n, {{{uv->u0, uv->v1}, {uv->u1, uv->v1}, {uv->u1, uv->v0}, {uv->u0, uv->v0}}}, tint, KIND_ATLAS);
+    else out.quad(quad, n, {{{0, 0}, {1, 0}, {1, 1}, {0, 1}}}, tint, KIND_WALL);
+  }
+  // the cap over it and the soffit under it, in the trim colour
+  auto cap = [&](double y, bool up) {
+    Q4 pts{p(x0 - 0.05, y, 0), p(x0 + d, y, d + 0.08), p(x1 - d, y, d + 0.08), p(x1 + 0.05, y, 0)};
+    if (!up) std::reverse(pts.begin(), pts.end());
+    out.quad(pts, {0, up ? 1.0 : -1.0, 0}, {{{0, 0}, {0.3, 0}, {0.3, 0.1}, {0, 0.1}}}, trim, KIND_WALL);
+  };
+  cap(f.y1, true);
+  cap(f.y0, false);
+  // a band of trim between storeys on the bay's front
+  out.quad({p(x0 + d, f.y1 - 0.25, d + 0.04), p(x1 - d, f.y1 - 0.25, d + 0.04), p(x1 - d, f.y1, d + 0.04), p(x0 + d, f.y1, d + 0.04)},
+           {nx, 0, nz}, {{{0, 0}, {0.3, 0}, {0.3, 0.1}, {0, 0.1}}}, trim, KIND_WALL);
+}
+
+// buildings.ts:439 A Queen Anne's corner turret: an octagon standing half out of the wall from the first floor up, under a steep eight-sided cap.
+inline void turret(MeshBuilder& out, const Feature& f, const AtFn& at, double ux, double uz, double nx, double nz, const FacadePlan& plan,
+                   const AtlasManifest& atlas, double seed, const V3& tint) {
+  const double r = (*f.x1 - *f.x0) / 2;
+  const double c = (*f.x0 + *f.x1) / 2;
+  const double out0 = f.depth - r;
+  auto p = [&](double a, double y, double rr) -> V3 {
+    const V3 q = at(c + std::cos(a) * rr, y);
+    const double o = out0 + std::sin(a) * rr;
+    return {q[0] + nx * o, q[1], q[2] + nz * o};
+  };
+  const auto uv = uvFor(atlas, artOf(plan.style) + "/window", std::fmod((double)(toUint32(seed) >> 5), 89) / 89);
+  const V3 roof = rgb(plan.palette.roof);
+  const V3 trim = rgb(plan.palette.trim);
+  const V3 apex = [&]() -> V3 { const V3 q = at(c, f.y1 + r * 2.4); return {q[0] + nx * out0, q[1], q[2] + nz * out0}; }();
+  for (int i = 0; i < 8; i++) {
+    const double a0 = (M_PI * 2 * i) / 8 + M_PI / 8, a1 = (M_PI * 2 * (i + 1)) / 8 + M_PI / 8;
+    const double m = (a0 + a1) / 2;
+    // the outward normal, in world terms: along the wall by cos, out of it by sin
+    const V3 n{ux * std::cos(m) + nx * std::sin(m), 0, uz * std::cos(m) + nz * std::sin(m)};
+    // (wound as the bay's faces are, left to right seen from outside: the angle runs the other way along the wall)
+    const Q4 quad{p(a1, f.y0, r), p(a0, f.y0, r), p(a0, f.y1, r), p(a1, f.y1, r)};
+    if (uv) out.quad(quad, n, {{{uv->u0, uv->v1}, {uv->u1, uv->v1}, {uv->u1, uv->v0}, {uv->u0, uv->v0}}}, tint, KIND_ATLAS);
+    else out.quad(quad, n, {{{0, 0}, {1, 0}, {1, 1}, {0, 1}}}, tint, KIND_WALL);
+    // a band of trim at its top, and the cap: eight steep triangles to a point
+    out.quad({p(a1, f.y1 - 0.3, r + 0.06), p(a0, f.y1 - 0.3, r + 0.06), p(a0, f.y1, r + 0.06), p(a1, f.y1, r + 0.06)}, n,
+             {{{0, 0}, {0.3, 0}, {0.3, 0.1}, {0, 0.1}}}, trim, KIND_WALL);
+    out.quad({p(a1, f.y1, r + 0.15), p(a0, f.y1, r + 0.15), apex, apex}, {n[0], 0.5, n[2]}, {{{0, 0}, {0.3, 0}, {0.3, 0.1}, {0, 0.1}}}, roof, KIND_WALL);
+  }
+}
+
+// buildings.ts:471 A fire escape storey: an iron platform, its railing, and a stair up to the platform above.
+inline void fireEscape(MeshBuilder& out, const Feature& f, const AtFn& at, double nx, double nz) {
+  const V3 iron{0.12, 0.12, 0.13};
+  const double x0 = *f.x0;
+  const double x1 = *f.x1;
+  const double d = f.depth;
+  auto p = [&](double t, double y, double off) -> V3 {
+    const V3 q = at(t, y);
+    return {q[0] + nx * off, q[1], q[2] + nz * off};
+  };
+  const double y = f.y0 + 0.05;
+  const UV4 flat{{{0, 0}, {0.1, 0}, {0.1, 0.1}, {0, 0.1}}};
+  // the platform, top and underside
+  out.quad({p(x0, y, d), p(x1, y, d), p(x1, y, 0), p(x0, y, 0)}, {0, 1, 0}, flat, iron, KIND_WALL);  // (.reverse() of [p(x0,y,0), p(x1,y,0), p(x1,y,d), p(x0,y,d)])
+  out.quad({p(x0, y - 0.06, 0), p(x1, y - 0.06, 0), p(x1, y - 0.06, d), p(x0, y - 0.06, d)}, {0, -1, 0}, flat, iron, KIND_WALL);
+  // the railing: a top rail and a bottom rail on three sides, and uprights
+  for (const double ry : {0.95, 0.45}) {
+    out.quad({p(x0, y + ry, d), p(x1, y + ry, d), p(x1, y + ry + 0.05, d), p(x0, y + ry + 0.05, d)}, {nx, 0, nz}, flat, iron, KIND_WALL);
+    for (const double t : {x0, x1}) {
+      out.quad({p(t, y + ry, 0), p(t, y + ry, d), p(t, y + ry + 0.05, d), p(t, y + ry + 0.05, 0)}, {0, 0, 0}, flat, iron, KIND_WALL);
+    }
+  }
+  for (double t = x0; t <= x1 + 0.01; t += 0.5) {
+    out.quad({p(t - 0.02, y, d), p(t + 0.02, y, d), p(t + 0.02, y + 1.0, d), p(t - 0.02, y + 1.0, d)}, {nx, 0, nz}, flat, iron, KIND_WALL);
+  }
+  // the stair: a diagonal strip from this platform's left end to the next one's right end
+  const double h = f.y1 - f.y0;
+  const double s0 = x0 + 0.2;
+  const double s1 = x1 - 0.2;
+  const double o = d * 0.55;
+  out.quad({p(s0, y, o - 0.3), p(s0, y, o + 0.3), p(s1, y + h, o + 0.3), p(s1, y + h, o - 0.3)}, {0, 1, 0}, flat, iron, KIND_WALL);
+}
+
+// buildings.ts:505 A gable on the street wall: a triangle above the cornice, in the wall colour, edged in the trim; and the roof behind it.
+inline void gable(MeshBuilder& out, const Feature& f, const AtFn& at, double nx, double nz, double len, const V3& trim, double depth = INFINITY) {
+  auto off = [&](const V3& q, double o) -> V3 { return {q[0] + nx * o, q[1], q[2] + nz * o}; };
+  const V3 apex = at(len / 2, f.y1);
+  const V3 tint = rgb(f.colour);
+  const UV4 flat{{{0, 0}, {0.4, 0}, {0.4, 0.2}, {0, 0.2}}};
+  out.quad({off(at(0, f.y0), 0.02), off(at(len, f.y0), 0.02), off(apex, 0.02), off(apex, 0.02)}, {nx, 0, nz}, flat, tint, KIND_WALL);
+  // the raking cornices along its two top edges
+  const std::array<std::array<V3, 2>, 2> rakes{{{at(-0.15, f.y0 - 0.05), apex}, {apex, at(len + 0.15, f.y0 - 0.05)}}};
+  for (const auto& rk : rakes) {
+    const V3& a0 = rk[0];
+    const V3& a1 = rk[1];
+    out.quad({off(a0, 0.06), off(a1, 0.06), off({a1[0], a1[1] + 0.22, a1[2]}, 0.06), off({a0[0], a0[1] + 0.22, a0[2]}, 0.06)}, {nx, 0, nz}, flat, trim, KIND_WALL);
+  }
+  // …and the ROOF behind it: two shingled slopes run back from its raking edges along a ridge, and a second gable closes them at the back.
+  // …and never past the back of the building: on a short lot it ran out over the neighbour, a roof in mid-air
+  const double deep = jsMin(jsMax(3, jsMin(7, len)), jsMax(1, depth - 0.3));
+  auto back = [&](const V3& q) -> V3 { return {q[0] - nx * deep, q[1], q[2] - nz * deep}; };
+  const V3 l0 = at(-0.1, f.y0 - 0.05);
+  const V3 r0 = at(len + 0.1, f.y0 - 0.05);
+  const V3 top{apex[0], apex[1] + 0.12, apex[2]};
+  const V3 roof{0.3, 0.29, 0.3};
+  // each slope's normal: up and out to its side
+  const double across[3] = {r0[0] - l0[0], 0, r0[2] - l0[2]};
+  const double al = jsOr1(jsHypot({across[0], across[2]}));
+  const double rise = jsMax(0.1, f.y1 - f.y0);
+  const double run = len / 2;
+  const double k = 1 / jsHypot({rise, run});
+  auto sideN = [&](double s) -> V3 { return {(-across[0] / al) * s * rise * k, run * k, (-across[2] / al) * s * rise * k}; };
+  out.quad({l0, top, back(top), back(l0)}, sideN(1), flat, roof, KIND_WALL);
+  out.quad({top, r0, back(r0), back(top)}, sideN(-1), flat, roof, KIND_WALL);
+  out.quad({back(at(0, f.y0)), back(at(len, f.y0)), back(apex), back(apex)}, {-nx, 0, -nz}, flat, tint, KIND_WALL);
+}
+
+// buildings.ts:564
+inline const std::vector<V3> AWNING_COLOURS{{0.62, 0.14, 0.12}, {0.14, 0.34, 0.22}, {0.13, 0.19, 0.36}, {0.52, 0.1, 0.16}, {0.66, 0.48, 0.16}};
+inline const V3 CREAM{0.92, 0.89, 0.8};
+inline const std::vector<V3> TRICOLOUR{{0.16, 0.25, 0.58}, {0.93, 0.92, 0.9}, {0.78, 0.14, 0.17}};
+
+// buildings.ts:585 SHOP DOORS: along each run of street-level shopfront cells, one door every DOOR_EVERY metres (at least one a run, DOOR_RATE of the time)
+constexpr double DOOR_EVERY = 5, DOOR_RATE = 0.85, DOOR_W = 0.95, DOOR_H = 2.25, DOOR_OUT = 0.03, DOOR_FRAME = 0.07;
+inline const std::vector<V3> DOOR_COLOURS{{0.08, 0.08, 0.09}, {0.1, 0.22, 0.16}, {0.35, 0.1, 0.09}, {0.32, 0.22, 0.13}, {0.1, 0.14, 0.26}, {0.55, 0.55, 0.53}};
+inline const V3 DOOR_GLASS{0.1, 0.12, 0.14};
+// buildings.ts:588
+inline void shopDoors(MeshBuilder& out, const std::vector<Cell>& cells, double seed, const AtFn& at, double nx, double nz) {
+  std::vector<Cell> shop;
+  for (const Cell& c : cells) if (c.y0 <= 0.5 && c.y1 - c.y0 > DOOR_H + 0.2 && endsShopGlazedRecessed(c.element)) shop.push_back(c);
+  std::stable_sort(shop.begin(), shop.end(), [](const Cell& a, const Cell& b) { return a.x0 - b.x0 < 0; });
+  std::vector<std::vector<Cell>> runs;
+  for (const Cell& c : shop) {
+    if (!runs.empty() && c.x0 - runs.back().back().x1 < 0.1) runs.back().push_back(c);
+    else runs.push_back({c});
+  }
+  Rng r = rng(jsXor(seed, 0x5d00a));
+  const UV4 FLAT{{{0.02, 0.02}, {0.03, 0.02}, {0.03, 0.03}, {0.02, 0.03}}};
+  auto face = [&](double t0, double t1, double y0, double y1, double d, const V3& c) {
+    auto o = [&](const V3& p) -> V3 { return {p[0] + nx * d, p[1], p[2] + nz * d}; };
+    out.quad({o(at(t0, y0)), o(at(t1, y0)), o(at(t1, y1)), o(at(t0, y1))}, {nx, 0, nz}, FLAT, c, KIND_WALL);
+  };
+  for (const auto& run : runs) {
+    const double len = run.back().x1 - run[0].x0;
+    const double n = jsMax(1, jsRound(len / DOOR_EVERY));
+    for (double k = 0; k < n; k++) {
+      if (r() > DOOR_RATE) continue;
+      // a cell in this stretch of the run, the door at its left or right edge
+      const double want = run[0].x0 + (k + 0.5) * len / n;
+      const Cell* c = &run[0];
+      for (size_t q = 1; q < run.size(); q++) {
+        const Cell& x = run[q];
+        if (std::fabs((x.x0 + x.x1) / 2 - want) < std::fabs((c->x0 + c->x1) / 2 - want)) c = &x;
+      }
+      if (c->x1 - c->x0 < DOOR_W + 0.3) continue;
+      const double t0 = r() < 0.5 ? c->x0 + 0.12 : c->x1 - 0.12 - DOOR_W, t1 = t0 + DOOR_W;
+      const double y0 = c->y0 + 0.02, top = y0 + DOOR_H;
+      const V3 col = DOOR_COLOURS[(size_t)std::floor(r() * (double)DOOR_COLOURS.size())];
+      const bool glass = r() < 0.75;
+      // the frame (sides and head), then the leaf: a kick panel, the glass or a solid panel, a rail, a push bar
+      face(t0 - DOOR_FRAME, t0, y0, top + DOOR_FRAME, DOOR_OUT, col);
+      face(t1, t1 + DOOR_FRAME, y0, top + DOOR_FRAME, DOOR_OUT, col);
+      face(t0, t1, top, top + DOOR_FRAME, DOOR_OUT, col);
+      face(t0, t1, y0, y0 + 0.4, DOOR_OUT * 0.6, col);
+      face(t0, t0 + 0.09, y0 + 0.4, top, DOOR_OUT * 0.6, col);
+      face(t1 - 0.09, t1, y0 + 0.4, top, DOOR_OUT * 0.6, col);
+      face(t0 + 0.09, t1 - 0.09, top - 0.12, top, DOOR_OUT * 0.6, col);
+      face(t0 + 0.09, t1 - 0.09, y0 + 0.4, top - 0.12, DOOR_OUT * 0.4, glass ? DOOR_GLASS : shadeRgb(col, 0.85));
+      face(t0 + 0.15, t1 - 0.15, y0 + 1.0, y0 + 1.05, DOOR_OUT * 1.6, {0.6, 0.6, 0.58});
+    }
+  }
+}
+
+// buildings.ts:629 Canvas awnings over the shopfronts of a street-facing wall: a sloping cloth, a valance, the two triangular cheeks.
+inline std::vector<AwningRun> awnings(MeshBuilder& out, const std::vector<Cell>& cells, const FacadePlan& plan, double seed, const AtFn& at,
+                                      double ux, double uz, double nx, double nz, const StreetFacing& street) {
+  std::vector<AwningRun> drawn;
+  const Storey* ground = nullptr;
+  for (const Storey& s : plan.storeys) if (s.index == 0) { ground = &s; break; }
+  if (!ground || street.rate <= 0 || street.alley) return drawn;
+  const double fascia = jsMax(2.8, ground->y1 - 0.85);
+  // no higher than 3.1 m at the wall, however tall the shop (BUGS.md #16) — but a Paris shop's ground floor is tall: over the window, under the board
+  const double top = (plan.dress && plan.dress->paris) ? fascia - 0.47 : jsMin(fascia - 0.47, 3.1);
+  const double valance = 0.25;
+  auto off = [&](const V3& p, double d, double dy) -> V3 { return {p[0] + nx * d, p[1] + dy, p[2] + nz * d}; };
+  // a patch of the wall page small enough to read as flat canvas, not as the stone's joints
+  const UV4 FLAT{{{0.02, 0.02}, {0.03, 0.02}, {0.03, 0.03}, {0.02, 0.03}}};
+  std::vector<Cell> shops;
+  for (const Cell& c : cells) {
+    const std::string suf = "/shopfront";
+    if (c.element.size() >= suf.size() && c.element.compare(c.element.size() - suf.size(), suf.size(), suf) == 0 && c.y0 <= 0.5) shops.push_back(c);
+  }
+  std::stable_sort(shops.begin(), shops.end(), [](const Cell& p, const Cell& q) { return p.x0 - q.x0 < 0; });
+  Rng r = rng(jsXor(seed, 0x0a3b1e5));
+  for (size_t i = 0; i < shops.size();) {
+    // a run of adjacent shop bays
+    size_t j = i + 1;
+    const double want = 1 + std::floor(r() * 3);
+    while (j < shops.size() && (double)(j - i) < want && std::fabs(shops[j].x0 - shops[j - 1].x1) < 0.3) j++;
+    const std::vector<Cell> run(shops.begin() + i, shops.begin() + j);
+    i = j;
+    if (r() >= street.rate) continue;
+    double depth = street.main ? 1.5 + r() * 0.7 : 0.9 + r() * 0.3;
+    if (street.pavement) depth = jsMin(depth, jsMax(0.6, *street.pavement - 0.3));
+    // on a slope the uphill walls' shopfronts are partly buried; an awning there would lie on the pavement
+    const double room = top - valance - 2.3 - jsMax(0, street.rise ? *street.rise : 0);
+    if (room < 0.15) continue;
+    const double drop = jsMin(depth * 0.36, room);
+    if (drop < depth * 0.2) depth = drop / 0.2;
+    const double pick = r();
+    V3 tint;
+    if (pick < 0.25) tint = rgb(plan.palette.accent);
+    else tint = AWNING_COLOURS[(size_t)std::floor(r() * (double)AWNING_COLOURS.size())];
+    const bool stripes = street.main && r() < 0.5;
+    // (a Paris shop's now and then in the tricolour's three stripes, blue, white, red)
+    const bool tricolour = plan.style == "haussmann" && r() < 0.07;
+    const double x0 = run[0].x0 + 0.08;
+    const double x1 = run.back().x1 - 0.08;
+    drawn.push_back({x0, x1, top, drop, valance, depth});
+    const double n = tricolour ? 3 : stripes ? jsMax(3, jsRound((x1 - x0) / 0.32)) : 1;
+    for (double k = 0; k < n; k++) {
+      const double a0 = x0 + ((x1 - x0) * k) / n;
+      const double a1 = x0 + ((x1 - x0) * (k + 1)) / n;
+      const V3 c = tricolour ? TRICOLOUR[(size_t)jsMin(2, std::floor((k / n) * 3))] : (stripes && std::fmod(k, 2) == 1) ? CREAM : tint;
+      const V3 wl = at(a0, top);
+      const V3 wr = at(a1, top);
+      const V3 fl = off(wl, depth, -drop);
+      const V3 fr = off(wr, depth, -drop);
+      // the cloth, both faces, so it reads from the pavement below and the street beyond
+      out.quad({fl, fr, wr, wl}, {nx * 0.36, 0.93, nz * 0.36}, FLAT, c, KIND_WALL);
+      out.quad({wl, wr, fr, fl}, {0, -1, 0}, FLAT, {c[0] * 0.6, c[1] * 0.6, c[2] * 0.6}, KIND_WALL);
+      // the valance
+      const V3 vl = off(fl, 0, -valance);
+      const V3 vr = off(fr, 0, -valance);
+      out.quad({vl, vr, fr, fl}, {nx, 0, nz}, FLAT, c, KIND_WALL);
+      out.quad({fl, fr, vr, vl}, {-nx, 0, -nz}, FLAT, c, KIND_WALL);
+    }
+    // the cheeks, as degenerate quads (a triangle each), both faces
+    const V3 wl = at(x0, top);
+    const V3 wr = at(x1, top);
+    const V3 fl = off(wl, depth, -drop);
+    const V3 fr = off(wr, depth, -drop);
+    out.quad({wl, fl, fl, off(wl, 0, 0)}, {-ux, 0, -uz}, FLAT, tint, KIND_WALL);
+    out.quad({wl, off(wl, 0, 0), fl, fl}, {-ux, 0, -uz}, FLAT, tint, KIND_WALL);
+    out.quad({fr, wr, off(wr, 0, 0), fr}, {ux, 0, uz}, FLAT, tint, KIND_WALL);
+    out.quad({fr, fr, off(wr, 0, 0), wr}, {ux, 0, uz}, FLAT, tint, KIND_WALL);
+  }
+  return drawn;
+}
+
+// buildings.ts:709 The things that stick out. Each is a small box: a face proud of the wall, a soffit underneath, and a top the sun lands on.
+inline void feature(MeshBuilder& out, const Feature& f, const P2& a, const P2& /*_b*/, double ux, double uz, double nx, double nz, double len,
+                    double baseY, const FacadePlan& plan) {
+  // A band that runs the whole wall is extended past both ends by its own depth, so it MITRES at the corner.
+  const bool full = !f.x0 && !f.x1;
+  const double x0 = full ? -f.depth : (f.x0 ? *f.x0 : 0);
+  const double x1 = full ? len + f.depth : (f.x1 ? *f.x1 : len);
+  if (x1 - x0 < 0.05) return;
+  const double d = f.depth;
+  const V3 tint = rgb(f.colour);
+  const double s = WALL_PAGE_METRES;
+  const bool flat = f.flat.value_or(false);
+  // (a flat-painted feature reads one small patch of the page, too small to show the stone's joints — as the awnings do)
+  const UV4 FLAT_UV{{{0.02, 0.02}, {0.03, 0.02}, {0.03, 0.03}, {0.02, 0.03}}};
+  const UV4 uvq = flat ? FLAT_UV : UV4{{{0, 0}, {(x1 - x0) / s, 0}, {(x1 - x0) / s, d / s}, {0, d / s}}};
+
+  auto at = [&](double t, double y, double o) -> V3 { return {a.x + ux * t + nx * o, baseY + y, a.z + uz * t + nz * o}; };
+
+  if (f.kind == "balcony") {
+    // A balcony is a THIN slab you stand on plus an openwork rail to lean over — not a solid metre of wall.
+    const double slabTop = f.y0 + (f.depth >= 1 ? BALCONY_SLAB_DEEP : 0.14);
+    const double railTop = f.y0 + 0.95;
+    const V3 railTint = tint;
+    // the slab is STONE, the facade's trim — in the rail's dark iron it was a black band seen from any angle
+    const V3 slab = rgb(plan.palette.trim);
+    // the slab: edge, top, soffit
+    out.quad({at(x0, f.y0, d), at(x1, f.y0, d), at(x1, slabTop, d), at(x0, slabTop, d)}, {nx, 0, nz}, uvq, slab, KIND_WALL);
+    out.quad({at(x0, slabTop, 0), at(x1, slabTop, 0), at(x1, slabTop, d), at(x0, slabTop, d)}, {0, 1, 0}, uvq, slab, KIND_WALL);
+    out.quad({at(x0, f.y0, d), at(x1, f.y0, d), at(x1, f.y0, 0), at(x0, f.y0, 0)}, {0, -1, 0}, uvq, shadeRgb(slab, 0.8), KIND_WALL);
+    // the rail, set at the slab's outer edge, with a lighter cap along the top
+    const bool glass = f.glass.value_or(false);
+    out.quad({at(x0, slabTop, d), at(x1, slabTop, d), at(x1, railTop, d), at(x0, railTop, d)}, {nx, 0, nz},
+             glass ? FLAT_UV : UV4{{{x0, 0}, {x1, 0}, {x1, 1}, {x0, 1}}}, railTint, glass ? KIND_WALL : KIND_RAIL);
+    out.quad({at(x0, railTop, d - 0.05), at(x1, railTop, d - 0.05), at(x1, railTop, d), at(x0, railTop, d)}, {0, 1, 0}, uvq,
+             rgb(plan.palette.trim), KIND_WALL);
+    return;
+  }
+
+  // Everything else is a band proud of the wall: a face, a top the sun lands on, and a soffit in shadow.
+  out.quad({at(x0, f.y0, d), at(x1, f.y0, d), at(x1, f.y1, d), at(x0, f.y1, d)}, {nx, 0, nz},
+           flat ? FLAT_UV : UV4{{{0, 0}, {(x1 - x0) / s, 0}, {(x1 - x0) / s, (f.y1 - f.y0) / s}, {0, (f.y1 - f.y0) / s}}}, tint, KIND_WALL);
+  out.quad({at(x0, f.y1, 0), at(x1, f.y1, 0), at(x1, f.y1, d), at(x0, f.y1, d)}, {0, 1, 0}, uvq, tint, KIND_WALL);
+  out.quad({at(x0, f.y0, d), at(x1, f.y0, d), at(x1, f.y0, 0), at(x0, f.y0, 0)}, {0, -1, 0}, uvq, shadeRgb(tint, f.kind == "canopy" ? 0.7 : 1), KIND_WALL);
+  // A dressed building's parts that stand free (dressWall): a pier, a bracket or a canopy is seen from along the street, so it has ends;
+  // a raised parapet or a name panel stands above the roof and is seen from behind, so it has a back.
+  const double ys = (f.y1 - f.y0) / s;
+  if (!full && (f.kind == "pilaster" || f.kind == "bracket" || f.kind == "canopy" || f.kind == "panel")) {
+    out.quad({at(x0, f.y0, 0), at(x0, f.y0, d), at(x0, f.y1, d), at(x0, f.y1, 0)}, {-ux, 0, -uz}, {{{0, 0}, {d / s, 0}, {d / s, ys}, {0, ys}}}, tint, KIND_WALL);
+    out.quad({at(x1, f.y0, d), at(x1, f.y0, 0), at(x1, f.y1, 0), at(x1, f.y1, d)}, {ux, 0, uz}, {{{0, 0}, {d / s, 0}, {d / s, ys}, {0, ys}}}, tint, KIND_WALL);
+  }
+  const double roofline = plan.height + 0.3;
+  if ((f.kind == "parapet" || f.kind == "panel") && f.y1 > roofline) {
+    const double hy = (f.y1 - plan.height) / s;
+    out.quad({at(x1, plan.height, 0), at(x0, plan.height, 0), at(x0, f.y1, 0), at(x1, f.y1, 0)}, {-nx, 0, -nz},
+             {{{0, 0}, {(x1 - x0) / s, 0}, {(x1 - x0) / s, hy}, {0, hy}}}, shadeRgb(tint, 0.85), KIND_WALL);
+  }
+}
+
+// buildings.ts:200 Build one wall of a building, from corner `a` to corner `b`, at the plan's storey heights.
+struct WallRole { bool front = false, face = false; };
+inline void wall(MeshBuilder& out, const P2& a, const P2& b, const FacadePlan& plan, const AtlasManifest& atlas, double seed, double baseY,
+                 const std::optional<StreetFacing>& street = std::nullopt,
+                 /** where a passage goes through this wall: its centre `t` along it, half-width, and the arch's height */
+                 const std::vector<Arch>& arches = {},
+                 /** how far the building runs back behind this wall's middle (a front gable's roof may not run further) */
+                 double depth = INFINITY,
+                 /** which of the building's features this wall carries (facade.ts planWall `role`; `fronts` below) */
+                 WallRole role = WallRole{}) {
+  const double dx = b.x - a.x;
+  const double dz = b.z - a.z;
+  const double len = jsHypot({dx, dz});
+  if (len < 0.4) return;
+  const double ux = dx / len;
+  const double uz = dz / len;
+  // Outward normal for a counter-clockwise ring in a right-handed y-up frame.
+  const double nx = uz;
+  const double nz = -ux;
+
+  traceMark(out, "wall");
+  Street st;
+  if (street) { st.pavement = street->pavement; st.main = street->main; st.alley = street->alley; st.corner = street->corner; }
+  Role prole; prole.front = role.front; prole.face = role.face;
+  WallPlan w = planWall(plan, len, seed, street ? &st : nullptr, prole);
+  if (wallGround) w.cells = burySunk(w.cells, a, ux, uz, nx, nz, baseY, wallGround);
+  const V3 tint = rgb(plan.palette.wall);
+  // the ground storey's own paint, where the palette gives one: its cells are the ones drawn with the style's own ground element
+  const V3 groundTint = truthy(plan.palette.ground) ? rgb(*plan.palette.ground) : tint;
+  const std::set<std::string> groundEls{groundArtOf(plan.style) + "/" + plan.ground, artOf(plan.style) + "/carriage"};
+  // (…and a label's ground bays, each borrowed from whichever style has the painting: facade.ts Dress.ground)
+  const bool borrowed = plan.dress && plan.dress->ground;
+  auto tintOf = [&](const std::string& el) -> V3 {
+    if (groundEls.count(el)) return groundTint;
+    if (borrowed) {  // /\/(garage|shopfront|stoop|recessed|arcade)$/.test(el)
+      for (const char* sfx : {"/garage", "/shopfront", "/stoop", "/recessed", "/arcade"}) {
+        const std::string t = sfx;
+        if (el.size() >= t.size() && el.compare(el.size() - t.size(), t.size(), t) == 0) return groundTint;
+      }
+    }
+    return tint;
+  };
+  const AtFn at = [&](double t, double y) -> V3 { return {a.x + ux * t, baseY + y, a.z + uz * t}; };
+
+  // the cells an arch passes through are left out: the opening is a real hole, and what is left of those cells round the arch is filled with plain wall below
+  auto cut = [&](const Cell& c) -> int {
+    for (size_t i = 0; i < arches.size(); i++) {
+      const Arch& h = arches[i];
+      if (c.x1 > h.t - h.half && c.x0 < h.t + h.half && c.y0 < h.top) return (int)i;
+    }
+    return -1;
+  };
+  struct Hole { int arch; double x0, x1, y1; };
+  std::vector<Hole> holes;  // a Map<Arch, …>: insertion order
+  for (const Cell& c : w.cells) {
+    const int h = cut(c);
+    if (h >= 0) {
+      Hole* got = nullptr;
+      for (Hole& g : holes) if (g.arch == h) { got = &g; break; }
+      if (!got) { holes.push_back({h, INFINITY, -INFINITY, 0}); got = &holes.back(); }
+      got->x0 = jsMin(got->x0, c.x0);
+      got->x1 = jsMax(got->x1, c.x1);
+      got->y1 = jsMax(got->y1, c.y1);
+      continue;
+    }
+    const auto uv = uvFor(atlas, c.element, c.variant);
+    if (uv) {
+      out.quad({at(c.x0, c.y0), at(c.x1, c.y0), at(c.x1, c.y1), at(c.x0, c.y1)}, {nx, 0, nz},
+               {{{uv->u0, uv->v1}, {uv->u1, uv->v1}, {uv->u1, uv->v0}, {uv->u0, uv->v0}}}, truthy(c.tint) ? rgb(*c.tint) : tintOf(c.element), KIND_ATLAS);
+    } else {
+      // No painting for this element: fall back to the seamless wall page, in metres so it tiles honestly.
+      const double s = WALL_PAGE_METRES;
+      out.quad({at(c.x0, c.y0), at(c.x1, c.y0), at(c.x1, c.y1), at(c.x0, c.y1)}, {nx, 0, nz},
+               {{{c.x0 / s, c.y1 / s}, {c.x1 / s, c.y1 / s}, {c.x1 / s, c.y0 / s}, {c.x0 / s, c.y0 / s}}}, truthy(c.tint) ? rgb(*c.tint) : tintOf(c.element), KIND_WALL);
+    }
+  }
+
+  // the wall round each arch: plain wall page from the hole's edges in to the arch's curve
+  const double s0 = WALL_PAGE_METRES;
+  auto wq = [&](const std::array<V2, 4>& p) {
+    out.quad({at(p[0][0], p[0][1]), at(p[1][0], p[1][1]), at(p[2][0], p[2][1]), at(p[3][0], p[3][1])}, {nx, 0, nz},
+             {{{p[0][0] / s0, p[0][1] / s0}, {p[1][0] / s0, p[1][1] / s0}, {p[2][0] / s0, p[2][1] / s0}, {p[3][0] / s0, p[3][1] / s0}}}, tint, KIND_WALL);
+  };
+  for (const Hole& hr : holes) {
+    const Arch& h = arches[(size_t)hr.arch];
+    const Hole& r = hr;
+    const double l = h.t - h.half;
+    const double rr = h.t + h.half;
+    const double spring = h.top * 0.7;
+    if (l > r.x0) wq({{{r.x0, 0}, {l, 0}, {l, r.y1}, {r.x0, r.y1}}});
+    if (r.x1 > rr) wq({{{rr, 0}, {r.x1, 0}, {r.x1, r.y1}, {rr, r.y1}}});
+    const int seg = 10;
+    for (int i = 0; i < seg; i++) {
+      const double a0 = M_PI * ((double)i / seg);
+      const double a1 = M_PI * ((double)(i + 1) / seg);
+      const V2 p0{h.t - std::cos(a0) * h.half, spring + std::sin(a0) * h.top * 0.3};
+      const V2 p1{h.t - std::cos(a1) * h.half, spring + std::sin(a1) * h.top * 0.3};
+      wq({{p0, p1, {p1[0], r.y1}, {p0[0], r.y1}}});
+    }
+  }
+
+  for (const Feature& f : w.features) {
+    // nothing that sticks out may cross the opening (a sill, a string course low enough to cut it)
+    bool skip = false;
+    for (const Arch& h : arches) if (f.y0 < h.top && (f.x1 ? *f.x1 : len) > h.t - h.half && (f.x0 ? *f.x0 : 0) < h.t + h.half) { skip = true; break; }
+    if (skip) continue;
+    traceMark(out, "feature:" + f.kind);
+    if (f.kind == "bay") bay(out, f, at, ux, uz, nx, nz, plan, atlas, seed, tint);
+    else if (f.kind == "turret") turret(out, f, at, ux, uz, nx, nz, plan, atlas, seed, tint);
+    else if (f.kind == "fireEscape") fireEscape(out, f, at, nx, nz);
+    else if (f.kind == "gable") gable(out, f, at, nx, nz, len, rgb(plan.palette.trim), depth);
+    else feature(out, f, a, b, ux, uz, nx, nz, len, baseY, plan);
+  }
+  traceMark(out, "awnings");
+  std::vector<AwningRun> runs;
+  if (street && arches.empty()) runs = awnings(out, w.cells, plan, seed, at, ux, uz, nx, nz, *street);
+  traceMark(out, "shopDoors");
+  if (street && !street->alley && arches.empty()) shopDoors(out, w.cells, seed, at, nx, nz);
+  if (wallSink) recordWall(*wallSink, a, b, len, baseY, plan, w.cells, w.features, runs, arches);
+}
+
+// buildings.ts:956 A glass tint as a fraction under 0.5 added to every vertex alpha (the page kind, an integer): 4 bits a channel,
+// code + 1 over GLASS_SCALE, so 0 means none. facade-material.ts decodes it; tune GLASS_SCALE in both together.
+constexpr double GLASS_SCALE = 8192;
+inline double glassCode(const std::string& hex0) {
+  std::string hex = hex0;
+  const size_t p = hex.find('#');
+  if (p != std::string::npos) hex.erase(p, 1);
+  const double v = jsParseIntHex(hex);
+  const int32_t vi = toInt32(v);
+  const int32_t r = (vi >> 20) & 15, g = (vi >> 12) & 15, b = (vi >> 4) & 15;
+  return (double)((((r << 8) | (g << 4)) | b)) + 1;
+}
+
+// buildings.ts:964 the deepest a wall's depth behind it is told to the shader as (uv2.y's integer part, facade-material vRoomD)
+constexpr double ROOM_WIDTH_MAX = 60;
+
+// buildings.ts:1115
+inline const std::vector<std::string> CORNER_PAINT{"#1f2a44", "#22272b", "#5a1f22", "#24382d", "#2e3f52", "#6b2232", "#141516", "#3d2f24"};
+using Streets = std::vector<std::optional<StreetFacing>>;
+// buildings.ts:1116 A Paris building's corner shop, if it has one: where two street walls meet at a real angle, or a short cut corner
+// (a pan coupe, under 8 m) joins them, six buildings in ten give the corner to one shop (facade.ts CornerShop).
+inline Streets cornerShops(const Ring& ring, const Streets& streets, const FacadePlan& plan, double seed) {
+  if (!(plan.dress && plan.dress->paris) || plan.storeys.empty() || plan.storeys[0].kind != "ground") return streets;
+  const long n = (long)ring.size();
+  Rng r = rng(jsXor(seed, 0xc0e4));
+  if (r() >= 0.6) return streets;
+  auto on = [&](long i) -> bool { const auto& s = streets[(size_t)(((i % n) + n) % n)]; return s.has_value() && !s->alley; };
+  struct Dir { double x, z, L; };
+  auto dir = [&](long i) -> Dir {
+    const P2& a = ring[(size_t)(((i % n) + n) % n)];
+    const P2& b = ring[(size_t)((((i + 1) % n) + n) % n)];
+    const double L = jsOr1(jsHypot({b.x - a.x, b.z - a.z}));
+    return {(b.x - a.x) / L, (b.z - a.z) / L, L};
+  };
+  const std::string paint = CORNER_PAINT[(size_t)std::floor(r() * (double)CORNER_PAINT.size())];
+  const double variant = r();
+  auto mark = [&](long i, bool atStart, bool atEnd, Streets& out) {
+    const size_t k = (size_t)(((i % n) + n) % n);
+    StreetFacing s = *out[k];
+    CornerShop cs; cs.atStart = atStart; cs.atEnd = atEnd; cs.paint = paint; cs.variant = variant;
+    s.corner = cs;
+    out[k] = s;
+  };
+  for (long i = 0; i < n; i++) {
+    const Dir a = dir(i), b = dir(i + 1), c = dir(i + 2);
+    // the cut corner: a short street wall between two street walls that turn through a real angle
+    if (on(i) && on(i + 1) && on(i + 2) && b.L < 8 && a.L >= 4 && c.L >= 4 && a.x * c.x + a.z * c.z < 0.5) {
+      Streets out = streets;
+      mark(i, false, true, out); mark(i + 1, true, true, out); mark(i + 2, true, false, out);
+      return out;
+    }
+    // the plain corner
+    if (on(i) && on(i + 1) && a.L >= 4 && b.L >= 4 && a.x * b.x + a.z * b.z < 0.5) {
+      Streets out = streets;
+      mark(i, false, true, out); mark(i + 1, true, false, out);
+      return out;
+    }
+  }
+  return streets;
+}
+
+// buildings.ts:1158 Which walls carry a building's front (facade.ts planWall `role`). The narrow front — a Victorian's bay window and gable —
+// is ONE wall: the longest street wall short enough to be a lot's front (<= 9.5 m), preferring a main street on a corner lot. The walls a
+// street sees carry what an apartment block shows the street, its fire escape and bay stacks.
+inline std::vector<WallRole> fronts(const Ring& ring, const Streets& streets) {
+  auto len = [&](size_t i) { return jsHypot({ring[(i + 1) % ring.size()].x - ring[i].x, ring[(i + 1) % ring.size()].z - ring[i].z}); };
+  std::vector<size_t> idx;
+  for (size_t i = 0; i < ring.size(); i++) idx.push_back(i);
+  // xs.reduce((a, b) => ((streets[b]?.main ? 1 : 0) - (streets[a]?.main ? 1 : 0) || len(b) - len(a)) > 0 ? b : a)
+  auto best = [&](const std::vector<size_t>& xs) -> long {
+    if (xs.empty()) return -1;
+    size_t acc = xs[0];
+    for (size_t q = 1; q < xs.size(); q++) {
+      const size_t b = xs[q];
+      const double m = (streets[b] && streets[b]->main ? 1 : 0) - (streets[acc] && streets[acc]->main ? 1 : 0);
+      const double v = jsTruthy(m) ? m : len(b) - len(acc);
+      if (v > 0) acc = b;
+    }
+    return (long)acc;
+  };
+  bool anyStreet = false;
+  for (const auto& s : streets) if (s) anyStreet = true;
+  std::vector<size_t> narrow, narrowStreet;
+  for (size_t i : idx) if (len(i) <= 9.5 && len(i) >= 3) { narrow.push_back(i); if (streets[i]) narrowStreet.push_back(i); }
+  const long front = anyStreet ? best(narrowStreet) : best(narrow);
+  const long longest = best(idx);
+  std::vector<WallRole> out;
+  for (size_t i : idx) out.push_back({(long)i == front, anyStreet ? streets[i].has_value() : (long)i == longest});
+  return out;
+}
+
+// buildings.ts:1171 A rectangular footprint, which is what the showcase uses and what most of OSM looks like anyway.
+inline Ring rectangle(double width, double depth, double cx = 0, double cz = 0) {
+  const double w = width / 2;
+  const double d = depth / 2;
+  return {{cx - w, cz - d}, {cx + w, cz - d}, {cx + w, cz + d}, {cx - w, cz + d}};
+}
+
+// buildings.ts:1182
+inline V3 shadeRgb(const V3& c, double k) { return {c[0] * k, c[1] * k, c[2] * k}; }
+
+// buildings.ts:1185 a flat roof at `y`, where a set-back storey would not fit
+inline void buildRoofOnly(MeshBuilder& out, const Ring& ring, const FacadePlan& plan, double y) {
+  RoofSpec s; s.shape = "flat"; s.y = y; s.height = 0; s.colour = rgb(plan.palette.roof);
+  buildRoof(out, ring, s);
+}
+
+// ---- buildBuildingRaw ---------------------------------------------------------------------------------------------------
+/** buildBuildingRaw's `roofSpec?`: what the bake says; each field may be missing */
+struct RoofIn {
+  std::optional<std::string> shape;
+  std::optional<double> height;
+  std::optional<double> direction;
+  std::optional<V3> colour;
+  std::optional<bool> walled;
+};
+using FacesStreetFn = std::function<std::optional<StreetFacing>(int)>;  // empty function = undefined
+using ArchesFn = std::function<std::vector<Arch>(int)>;
+
+// buildings.ts:999
+inline void buildBuildingRaw(MeshBuilder& out, const Ring& ring, const FacadePlan& plan, const AtlasManifest& atlas, double seed, double baseY = 0,
+                             const std::optional<RoofIn>& roofSpec = std::nullopt,
+                             /** what the region puts on its roofs — chimneys, dormers (roofs.ts `addRoofscape`) */
+                             const Roofscape* roofscape = nullptr,
+                             /** whether wall i (ring[i] -> ring[i+1]) faces a street, and what kind; the shop awnings go only there */
+                             const FacesStreetFn& facesStreet = FacesStreetFn(),
+                             /** courtyards: clockwise inner rings, whose walls face into the court (PackedBuilding.holes) */
+                             const std::vector<Ring>& holes = {},
+                             /** the arches cut through each outer wall i by passages (render/passages.ts `passageArches`) */
+                             const ArchesFn& arches = ArchesFn()) {
+  // a Paris post-war block's set-back top storeys (facade.ts PostwarDress): the body to the terrace, its rail a raised parapet,
+  // then each storey on a ring stepped further in, plain all round
+  const std::optional<PostwarDress> pw = plan.dress ? plan.dress->postwar : std::nullopt;
+  // a set-back ground storey (PostwarDress.inset): the shops on a ring stepped in, the piers out to the old line, and the storeys above on the full ring over a soffit
+  if (pw && pw->inset.value_or(false) && holes.empty() && plan.storeys.size() >= 3 && plan.storeys[0].kind == "ground") {
+    const Storey g = plan.storeys[0];
+    const Ring inner = roofs::insetRing(ring, POSTWAR_DIM.insetD);
+    if (inner.size() >= 3 && insetValid(ring, inner)) {
+      FacadePlan ground = plan;
+      ground.storeys = {g}; ground.height = g.y1; ground.levels = 1;
+      ground.dress->parapet = 0;
+      ground.dress->postwar = *pw;
+      ground.dress->postwar->attic = 0; ground.dress->postwar->balconies = "none"; ground.dress->postwar->tower = false;
+      ground.dress->postwar->coping = false; ground.dress->postwar->frame = false;
+      buildBuildingRaw(out, inner, ground, atlas, seed, baseY, std::nullopt, nullptr, facesStreet, {}, arches);
+      FacadePlan upper = plan;
+      upper.storeys.clear();
+      for (size_t q = 1; q < plan.storeys.size(); q++) { Storey s = plan.storeys[q]; s.y0 = s.y0 - g.y1; s.y1 = s.y1 - g.y1; upper.storeys.push_back(s); }
+      upper.height = plan.height - g.y1; upper.levels = (double)plan.storeys.size() - 1;
+      upper.dress->postwar = *pw; upper.dress->postwar->inset = false;
+      buildBuildingRaw(out, ring, upper, atlas, seed, baseY + g.y1, roofSpec, roofscape, facesStreet, {}, arches);
+      // the soffit over the recess, facing down
+      const size_t base = out.vertexCount(), i0 = out.indices.size();
+      capPolygonWithHoles(out, {ring}, baseY + g.y1, shadeRgb(rgb(plan.palette.wall), POSTWAR_DIM.soffitShade), KIND_WALL);
+      for (size_t v = base; v < out.vertexCount(); v++) out.normals[v * 3 + 1] = -1;
+      for (size_t k = i0; k < out.indices.size(); k += 3) std::swap(out.indices[k], out.indices[k + 1]);
+      return;
+    }
+  }
+  if (pw && pw->attic > 0 && holes.empty() && (double)plan.storeys.size() > pw->attic + 2) {
+    const size_t n = plan.storeys.size() - (size_t)pw->attic;
+    const double bodyH = plan.storeys[n - 1].y1;
+    FacadePlan body = plan;
+    body.storeys.assign(plan.storeys.begin(), plan.storeys.begin() + n); body.height = bodyH; body.levels = (double)n;
+    body.dress->parapet = 0.95;
+    body.dress->postwar = *pw; body.dress->postwar->attic = 0;
+    buildBuildingRaw(out, ring, body, atlas, seed, baseY, std::nullopt, nullptr, facesStreet, {}, arches);
+    Ring inner = ring;
+    for (double k = 0; k < pw->attic; k++) {
+      const Ring next = roofs::insetRing(inner, pw->atticStep);
+      if (next.size() < 3 || !insetValid(inner, next)) return buildRoofOnly(out, inner, plan, baseY + plan.storeys[(size_t)((double)n + k - 1)].y1);
+      inner = next;
+      const Storey s = plan.storeys[(size_t)((double)n + k)];
+      const bool last = k == pw->attic - 1;
+      const double y0 = s.y0;
+      FacadePlan storey = plan;
+      Storey ns = s; ns.y0 = 0; ns.y1 = s.y1 - y0; ns.kind = "top"; ns.index = 0;
+      storey.storeys = {ns}; storey.height = s.y1 - y0; storey.levels = 1;
+      storey.dress->parapet = last ? 0 : 0.95;
+      storey.dress->postwar = *pw; storey.dress->postwar->attic = 0; storey.dress->postwar->balconies = "none"; storey.dress->postwar->frame = false;
+      buildBuildingRaw(out, inner, storey, atlas, jsXor(seed, (k + 1) * 0x51ed27), baseY + y0, last ? roofSpec : std::nullopt);
+    }
+    return;
+  }
+  Streets streets0;
+  for (size_t i = 0; i < ring.size(); i++) {
+    std::optional<StreetFacing> s;
+    if (facesStreet) s = facesStreet((int)i);
+    streets0.push_back(s);
+  }
+  const Streets streets = cornerShops(ring, streets0, plan, seed);
+  const std::vector<WallRole> roles = fronts(ring, streets);
+  for (size_t i = 0; i < ring.size(); i++) {
+    std::vector<Arch> as;
+    if (arches) as = arches((int)i);
+    wall(out, ring[i], ring[(i + 1) % ring.size()], plan, atlas, jsXor(seed, (double)i * (double)0x9e3779b1u), baseY, streets[i], as, depthBehind(ring, i), roles[i]);
+  }
+  traceMark(out, "soffit/courts/roof");
+  // a part that starts above the street (OSM min_height: a cantilever, an overhang) has an underside: the soffit, facing down (PARIS_BUGS #307)
+  const double y0 = plan.storeys.empty() ? 0 : plan.storeys[0].y0;
+  if (y0 > 0.5) {
+    const size_t b0 = out.vertexCount(), i0 = out.indices.size();
+    std::vector<Ring> rings{ring};
+    for (const Ring& h : holes) rings.push_back(h);
+    capPolygonWithHoles(out, rings, baseY + y0, shadeRgb(rgb(plan.palette.wall), 0.75), KIND_WALL);
+    for (size_t v = b0; v < out.vertexCount(); v++) out.normals[v * 3 + 1] = -1;
+    for (size_t k = i0; k < out.indices.size(); k += 3) std::swap(out.indices[k], out.indices[k + 1]);
+  }
+  // the court walls: a clockwise ring's outward normal (uz, -ux) points into the court (a court's walls carry no shop sign: not recorded)
+  std::vector<DrawnWall>* const sink = wallSink;
+  wallSink = nullptr;
+  for (size_t k = 0; k < holes.size(); k++) {
+    const Ring& h = holes[k];
+    for (size_t i = 0; i < h.size(); i++) {
+      wall(out, h[i], h[(i + 1) % h.size()], plan, atlas, jsXor(jsXor(seed, ((double)k + 7) * (double)0x85ebca6bu), (double)i * (double)0x9e3779b1u), baseY, std::nullopt);
+    }
+  }
+  wallSink = sink;
+  const double eaves = baseY + plan.height;
+  // no mansard on a single storey (BUGS.md #25) — a low building keeps a flat roof and no lucarnes
+  const bool low = plan.height < 7 && roofSpec && roofSpec->shape && *roofSpec->shape == "mansard";
+  RoofSpec spec;
+  const std::string shapeIn = roofSpec && roofSpec->shape ? *roofSpec->shape : "flat";
+  spec.shape = low ? "flat" : shapeIn;
+  spec.y = eaves;
+  spec.height = low ? 0 : (roofSpec && roofSpec->height ? *roofSpec->height : 0);
+  if (roofSpec) spec.direction = roofSpec->direction;
+  spec.walled = roofSpec && roofSpec->walled.value_or(false);
+  // (a FLAT stucco roof is tar and gravel: the palette's roof is the colour of its tiles, and on a flat top it painted the Sunset and the Marina as acres of orange slabs)
+  if (roofSpec && roofSpec->colour) spec.colour = *roofSpec->colour;
+  else spec.colour = ((low || shapeIn == "flat") && plan.style == "stucco") ? V3{0.5, 0.49, 0.47} : rgb(plan.palette.roof);
+  const double reached = !holes.empty() ? buildRoofAroundCourts(out, ring, holes, spec) : buildRoof(out, ring, spec);
+  // a pitched roof whose insets folded on an awkward outline is drawn flat (roofs.ts) — and the roofscape must know, or its lucarnes stand in the air
+  RoofSpec drawn = spec;
+  if (reached <= spec.y + 0.01) { drawn.shape = "flat"; drawn.height = 0; }
+  // a modern building carries no chimney pots, whatever the city's roofs do
+  const bool modern = plan.style == "opera" || plan.style == "operaGlass" || plan.style == "skyscraper";
+  if (roofscape && !modern && (roofscape->chimneys || roofscape->dormers || roofscape->waterTanks)) {
+    RoofscapeContext ctx;
+    ctx.wall = rgb(plan.palette.wall);
+    ctx.bayWidth = plan.bayWidth;
+    ctx.seed = seed;
+    ctx.levels = plan.levels;
+    const auto d0 = uvFor(atlas, artOf(plan.style) + "/dormer", 0);
+    const auto d1 = d0 ? d0 : uvFor(atlas, artOf(plan.style) + "/window", 0);
+    if (d1) ctx.dormerUV = DormerUV{d1->u0, d1->v0, d1->u1, d1->v1};
+    addRoofscape(out, ring, drawn, *roofscape, ctx);
+  }
+}
+
+// buildings.ts:967 One building: every wall of the ring, plus its roof. Adds the weathering channel (uvs2) and the glass tint.
+inline void buildBuilding(MeshBuilder& out, const Ring& ring, const FacadePlan& plan, const AtlasManifest& atlas, double seed, double baseY = 0,
+                          const std::optional<RoofIn>& roofSpec = std::nullopt, const Roofscape* roofscape = nullptr,
+                          const FacesStreetFn& facesStreet = FacesStreetFn(), const std::vector<Ring>& holes = {},
+                          const ArchesFn& arches = ArchesFn()) {
+  const size_t c0 = out.colors.size();
+  const size_t v0 = out.vertexCount();
+  buildBuildingRaw(out, ring, plan, atlas, seed, baseY, roofSpec, roofscape, facesStreet, holes, arches);
+  // the weathering channel: this building's foot and seed on every vertex it just added
+  padFoot(out, v0);
+  const double foot = baseY;  // a[5] ?? 0
+  const double sd = 0.001 + 0.998 * (double)(uint32_t)imul((double)toInt32(seed), 2654435761.0) / 4294967296.0;  // (0 means none: a mesh without the channel reads 0)
+  // …and in seed's integer part, how deep the building runs behind this vertex's wall (+1; 0 = a roof or not known)
+  const auto& P = out.positions;
+  const auto& N = out.normals;
+  std::unordered_map<std::string, double> memo;
+  const size_t nv = out.positions.size() / 3;
+  for (size_t v = v0; v < nv; v++) {
+    const double nx = N[v * 3], ny = N[v * 3 + 1], nz = N[v * 3 + 2];
+    double dq = 0;
+    if (std::fabs(ny) < 0.4 && ring.size() > 2) {
+      const double h = jsHypot({nx, nz}), ux = nx / h, uz = nz / h, d0 = P[v * 3] * ux + P[v * 3 + 2] * uz;
+      const std::string key = jsNumberToString(jsRound(ux * 50)) + "," + jsNumberToString(jsRound(uz * 50)) + "," + jsNumberToString(jsRound(d0));
+      auto it = memo.find(key);
+      double deep;
+      if (it == memo.end()) {
+        deep = 0;
+        for (const P2& r : ring) deep = jsMax(deep, std::fabs(d0 - (r.x * ux + r.z * uz)));  // (either side: the footprint lies behind its wall)
+        memo.emplace(key, deep);
+      } else deep = it->second;
+      dq = 1 + jsMin(std::floor(deep), ROOM_WIDTH_MAX);
+    }
+    out.uvs2.push_back(foot);
+    out.uvs2.push_back(sd + dq);
+  }
+  const std::optional<std::string> hex = (plan.dress && plan.dress->glassTint) ? plan.dress->glassTint : plan.glassTint;
+  if (!truthy(hex)) return;
+  const double f = glassCode(*hex) / GLASS_SCALE;
+  auto& c = out.colors;
+  for (size_t i = c0 + 3; i < c.size(); i += 4) c[i] = std::floor(c[i] + 1e-6) + f;
+}
+
+}  // namespace geo

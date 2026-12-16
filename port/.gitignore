@@ -1,0 +1,10 @@
+# generated reference data and build output (multi-GB)
+golden/out/
+build/
+# Godot / scons build output and test screenshots
+godot/.godot/
+godot/.sconsign.dblite
+godot/src/*.os
+godot/bin/*.framework/
+godot/bin/*.dylib
+godot/*.png

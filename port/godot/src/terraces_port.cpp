@@ -1,0 +1,67 @@
+// terraces_port.cpp — see terraces_port.h. Counterpart: render/terraces.ts terracesLayer.build (geo/terraces.hpp).
+#include "ground_port.h"  // first: the geo headers behind it (see layers_port.cpp)
+#include "terraces_port.h"
+#include "quality.h"
+#include "../../geo/terraces.hpp"
+
+#include <cstdlib>
+#include <set>
+
+namespace gp {
+using namespace godot;
+
+namespace {
+bool envOn(const char* n) { const char* v = std::getenv(n); return v && *v && std::string(v) != "0"; }
+}
+
+struct TerracesBuilder::Impl {
+  const geo::CityData* cd = nullptr; geo::City* city = nullptr; double TILE = 200; bool on = true, diners = true, debug = false;
+  std::atomic<long> nTiles{0}, nTerraces{0}, nSeats{0}, nTris{0};
+  const geo::TileData* tileAt(const std::string& k) const { return cd->tileAt(k); }
+};
+
+TerracesBuilder::TerracesBuilder() {}
+TerracesBuilder::~TerracesBuilder() {}
+bool TerracesBuilder::wantsDiners() const { return I && I->on && I->diners; }
+long TerracesBuilder::builtTerraces() const { return I ? I->nTerraces.load() : 0; }
+long TerracesBuilder::builtSeats() const { return I ? I->nSeats.load() : 0; }
+
+void TerracesBuilder::init(const geo::CityData& cd, geo::City& city) {
+  I.reset(new Impl()); Impl& m = *I;
+  m.cd = &cd; m.city = &city; m.TILE = cd.TILE; m.debug = envOn("GP_DEBUG");
+  m.on = gq::cfg().terraces && !envOn("GP_NOTERRACES") && !envOn("GP_NOEXTRAS");
+  const geo::Json& f = city.region["furniture"];  // game.ts:1013 region(pkg.region).furniture.terraces
+  if (m.on && !(f.type == geo::Json::Obj && f["terraces"].type == geo::Json::Bool && f["terraces"].b)) m.on = false;
+  m.diners = gq::cfg().cafeDiners && !envOn("GP_NODINERS");  // game.ts:1009 off 'diners'
+}
+
+void TerracesBuilder::tile(const std::string& key, int tx, int tz, TileGround& out) {
+  if (!I || !I->on) return;
+  Impl& m = *I;
+  const geo::TileData* own = m.tileAt(key);
+  if (!own) return;
+  bool food = false;
+  for (const geo::PackedPoi& p : own->pois) if (p.kind == "food") { food = true; break; }
+  if (!food) return;
+  // tiles.ts:356 nearOf over the loaded tiles (a tile that was not loaded is just absent)
+  std::vector<const geo::PackedBuilding*> buildings; std::vector<const geo::PackedEdge*> edges; std::set<double> seen;
+  for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) {
+    const geo::TileData* t = m.tileAt(geo::tileKeyStr(tx + dx, tz + dz));
+    if (!t) continue;
+    for (const geo::PackedEdge& e : t->edges) if (!seen.count(e.id)) { seen.insert(e.id); edges.push_back(&e); }
+    for (const geo::PackedBuilding& b : t->buildings) buildings.push_back(&b);
+  }
+  geo::Terrain& terrain = *m.city->terrain;
+  const auto hAt = [&terrain](double x, double z) { return terrain.heightAt(x, z); };
+  const auto ground = [&terrain](double x, double z) { return terrain.heightAt(x, z) + 0.15; };  // terraces.ts:276 the kerb height: the fallback of groundSampler
+  geo::terraces::Result r = geo::terraces::buildTerraces(buildings, edges, own->pois, hAt, ground, m.diners);
+  if (r.n == 0 || r.mesh.indices.empty()) return;
+  Part p; p.name = "terraces:" + key; p.mat = "cartoonStatic"; p.tag = "solid"; p.pri = 0;  // terraces.ts:290 renderingGroupId 3, cartoonMaterial 'cartoonTerrace' (the static, non-stone one)
+  p.d = pack(r.mesh, true);
+  out.parts.push_back(std::move(p));
+  for (const auto& s : r.seats) out.seats.push_back({s.x, s.y, s.z, s.yaw});
+  m.nTiles++; m.nTerraces += r.n; m.nSeats += (long)r.seats.size(); m.nTris += (long)r.mesh.indices.size() / 3;
+  if (m.debug || envOn("GP_TERDEBUG"))
+    std::fprintf(stderr, "[terraces] %s: %d terraces %zu seats %ld tris (total %ld terraces, %ld seats, %ld tiles)\n", key.c_str(), r.n, r.seats.size(), (long)r.mesh.indices.size() / 3, m.nTerraces.load(), m.nSeats.load(), m.nTiles.load());
+}
+}  // namespace gp

@@ -1,0 +1,909 @@
+// ground_port.h — the ground sections of City.buildSteps (port/geo/city_roads.hpp buildTile: areas, water, roads, markings, walks) plus the ported landmarks,
+// shared by CityPort and RidePort. Header-only (inline), so each .cpp is self-contained.
+//   worker thread:  GroundBuilder::init(cityData)  once, then tile(key, out)  per tile -> TileGround (packed arrays, one merged mesh per material)
+//   main thread:    GroundMats::addImages(out.images); GroundMats::get(part) -> ShaderMaterial; GroundMats::frame(camera in the TS frame)
+// Frame: meshes stay in the TS frame, the owning node carries F = diag(1,1,-1) (port/shaders/README.md).
+// Emulating Babylon's rendering groups (depth cleared between groups, painted layers do not write depth): every painted layer is lifted a few cm
+// (LIFT_*), drawn with depth_draw_never and a render_priority in ground order; the base ground and the pavements write depth. The depth-only
+// "occluder" copies exist only to undo that clear, so they are dropped here.
+// TODO(city.ts): grass base uses the plain road shader (GRASS_GROUND wrapper needs the grass-mask machinery); shop interiors/litter are off (tier).
+#pragma once
+#include "look_port.h"
+#include "../../geo/prepare.hpp"  // lm::packedIds
+#include "../../geo/clocks.hpp"  // clocks.ts: the street clocks' hands
+#include "tex_compress.h"
+#include <algorithm>
+#include <atomic>
+#include <chrono>
+#include <functional>
+#include <map>
+#include <memory>
+#include <set>
+#include <string>
+#include <vector>
+#include <unordered_map>
+#include <unordered_set>
+
+#include <godot_cpp/classes/array_mesh.hpp>
+#include <godot_cpp/classes/image.hpp>
+#include <godot_cpp/classes/importer_mesh.hpp>
+#include <godot_cpp/classes/multi_mesh.hpp>
+#include <godot_cpp/classes/multi_mesh_instance3d.hpp>
+#include <godot_cpp/classes/mesh_instance3d.hpp>
+#include <godot_cpp/classes/image_texture.hpp>
+#include <godot_cpp/classes/shader.hpp>
+#include <godot_cpp/classes/shader_material.hpp>
+#include <godot_cpp/variant/packed_color_array.hpp>
+#include <godot_cpp/variant/utility_functions.hpp>
+
+#include "city_data.hpp"
+#include "covers.hpp"
+#include "tile_full.hpp"
+#include "square_benches.hpp"
+#include "landmarks_port.h"
+#include "layers_port.h"
+#include "extras_port.h"
+#include "arcades_port.h"
+#include "houses_port.h"
+#include "flags_port.h"
+#include "mosaics_port.h"
+#include "statues_port.h"
+#include "boats_port.h"
+#include "road_signs_port.h"
+#include "terraces_port.h"
+#include "cemeteries_port.h"
+#include "signs_port.h"
+#include "quickmarks_port.h"
+#include "lamp_port.h"
+#include "ground_distant.h"
+#include "lm_shadows.hpp"
+#include "quality.h"
+
+namespace gp {
+using namespace godot;
+
+// tunables (metres): the painted layers' lift over the base ground, standing in for Babylon's per-group depth clear
+constexpr double LIFT_AREAS = 0.02, LIFT_ROAD = 0.04, LIFT_MARKINGS = 0.10;
+constexpr int PRI_SHADOW_LM = -4, PRI_SHADOW_SOFT_LM = -3;  // = shadows_port.h PRI_SHADOW / PRI_SHADOW_SOFT
+inline bool sp_lm_enabled() { const char* e = std::getenv("GP_NOBAKEDSHADOWS"); return !(e && *e && std::string(e) != "0"); }
+constexpr int PRI_BASE = -10, PRI_AREAS = -9, PRI_ROAD = -8, PRI_MARK = -7, PRI_WALK = -6, PRI_WATER = -5;
+
+struct PackedMesh {
+  PackedVector3Array P, N; PackedVector2Array U, U2; PackedFloat32Array C; PackedColorArray Col; PackedInt32Array I;
+  bool hasU2 = false, hasCol = false;
+};
+// `withColor`: also the plain COLOR channel (cartoon shaders read COLOR; facade/road read CUSTOM0 = float RGBA)
+inline PackedMesh pack(const geo::MeshBuilder& m, bool withColor) {
+  PackedMesh d;
+  const int64_t n = (int64_t)m.vertexCount();
+  d.P.resize(n); d.N.resize(n); d.U.resize(n); d.C.resize(n * 4); d.I.resize((int64_t)m.indices.size());
+  d.hasU2 = m.uvs2.size() == (size_t)n * 2; d.hasCol = withColor;
+  if (d.hasU2) d.U2.resize(n);
+  if (withColor) d.Col.resize(n);
+  Vector3* p = d.P.ptrw(); Vector3* nn = d.N.ptrw(); Vector2* u = d.U.ptrw(); float* c = d.C.ptrw();
+  for (int64_t i = 0; i < n; i++) {
+    p[i] = Vector3((float)m.positions[i * 3], (float)m.positions[i * 3 + 1], (float)m.positions[i * 3 + 2]);
+    // (a mesh without normals, the lamp glow, gets zeros)
+    nn[i] = m.normals.size() == m.positions.size() ? Vector3((float)m.normals[i * 3], (float)m.normals[i * 3 + 1], (float)m.normals[i * 3 + 2]) : Vector3();
+    u[i] = Vector2((float)m.uvs[i * 2], (float)m.uvs[i * 2 + 1]);
+    for (int k = 0; k < 4; k++) c[i * 4 + k] = (float)m.colors[i * 4 + k];
+  }
+  if (withColor) { Color* col = d.Col.ptrw(); for (int64_t i = 0; i < n; i++) col[i] = Color(c[i * 4], c[i * 4 + 1], c[i * 4 + 2], c[i * 4 + 3]); }
+  if (d.hasU2) { Vector2* u2 = d.U2.ptrw(); for (int64_t i = 0; i < n; i++) u2[i] = Vector2((float)m.uvs2[i * 2], (float)m.uvs2[i * 2 + 1]); }
+  int32_t* ix = d.I.ptrw();
+  for (size_t i = 0; i < m.indices.size(); i++) ix[i] = (int32_t)m.indices[i];
+  return d;
+}
+// Mesh LODs (task: mobile ground cost). Godot picks a surface LOD from the on-screen size of the mesh AABB against Viewport.mesh_lod_threshold; the LOD
+// index buffers share LOD0's vertices, so the cost is index memory only. generate_lods() is meshoptimizer's simplifier (normal-aware), run on the worker.
+struct LodCfg {
+  bool on = false;
+  int64_t minTris = 4000;            // meshes smaller than this keep one LOD
+  float mergeAngle = 60, splitAngle = 25;  // degrees, ImporterMesh::generate_lods
+  std::atomic<int64_t> meshes{0}, tris0{0}, trisLast{0}, ms{0};  // stats: LOD0 and coarsest-LOD triangles of the meshes that got LODs; wall ms spent
+};
+inline LodCfg lodCfg;
+inline Ref<ArrayMesh> toMesh(const PackedMesh& d, bool lod = false) {
+  Array arr; arr.resize(Mesh::ARRAY_MAX);
+  arr[Mesh::ARRAY_VERTEX] = d.P; arr[Mesh::ARRAY_NORMAL] = d.N; arr[Mesh::ARRAY_TEX_UV] = d.U;
+  if (d.hasU2) arr[Mesh::ARRAY_TEX_UV2] = d.U2;
+  if (d.hasCol) arr[Mesh::ARRAY_COLOR] = d.Col;
+  arr[Mesh::ARRAY_CUSTOM0] = d.C; arr[Mesh::ARRAY_INDEX] = d.I;
+  const uint64_t flags = (uint64_t)Mesh::ARRAY_CUSTOM_RGBA_FLOAT << Mesh::ARRAY_FORMAT_CUSTOM0_SHIFT;
+  if (lod && lodCfg.on && d.I.size() / 3 >= lodCfg.minTris) {
+    const auto t0 = std::chrono::steady_clock::now();
+    Ref<ImporterMesh> im; im.instantiate();
+    im->add_surface(Mesh::PRIMITIVE_TRIANGLES, arr, Array(), Dictionary(), Ref<Material>(), "", flags);
+    im->generate_lods(lodCfg.mergeAngle, lodCfg.splitAngle, Array());
+    Ref<ArrayMesh> lm = im->get_mesh();
+    const int nl = im->get_surface_lod_count(0);
+    lodCfg.meshes++; lodCfg.tris0 += d.I.size() / 3;
+    lodCfg.trisLast += nl > 0 ? im->get_surface_lod_indices(0, nl - 1).size() / 3 : d.I.size() / 3;
+    lodCfg.ms += (int64_t)std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count();
+    if (lm.is_valid()) return lm;
+  }
+  Ref<ArrayMesh> am; am.instantiate();
+  am->add_surface_from_arrays(Mesh::PRIMITIVE_TRIANGLES, arr, Array(), Dictionary(), flags);
+  return am;
+}
+
+inline String bbox(const geo::MeshBuilder& b) {
+  double x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, z0 = 1e9, z1 = -1e9;
+  for (size_t i = 0; i + 2 < b.positions.size(); i += 3) { x0 = std::min(x0, b.positions[i]); x1 = std::max(x1, b.positions[i]); y0 = std::min(y0, b.positions[i + 1]); y1 = std::max(y1, b.positions[i + 1]); z0 = std::min(z0, b.positions[i + 2]); z1 = std::max(z1, b.positions[i + 2]); }
+  return String::num(x0, 0) + " " + String::num(x1, 0) + " y " + String::num(y0, 1) + " " + String::num(y1, 1) + " z " + String::num(z0, 0) + " " + String::num(z1, 0);
+}
+// `tag` separates the materials one TS material name stands for here (the same cartoonStatic is a painted layer for markings, opaque for furniture).
+// `mm` set: `mesh` is one shared model drawn `ninst` times (MultiMeshInstance3D); `nt` is then the model's triangles, nt * ninst the drawn ones.
+struct Part { std::string name, mat, tag; int pri = 0; int special = 0; std::string key; std::shared_ptr<LayersShared> sh; PackedMesh d; Ref<ArrayMesh> mesh; Ref<MultiMesh> mm; int64_t nv = 0, nt = 0, ninst = 0; };
+struct TileGround {
+  std::vector<Part> parts;
+  std::vector<std::pair<std::string, Ref<Image>>> images;  // textures the parts need that no earlier tile brought: "roads/<s>.png", "walls/<p>.png", "rocks"
+  long ms = 0, landmarks = 0, nParts = 0, clockHands = 0;  // clockHands: the tile's street clocks
+  std::vector<DinerSeat> seats;  // terraces.ts / cafe-diners.ts: the tile's taken chairs; the ride hands them to the CrowdFleet's diners while the tile stands
+  std::vector<double> lit;  // the tile's lit junctions (city.lit / litDecided): the sims' signals read them on the main thread
+  std::string error;
+};
+
+
+// ---- instancing of repeated named models (BUILDSTEPS-MAP.md section 8) -----------------------------------------------------------------
+// placeModel pushes every placement into geo::INSTANCES[&furniture] as {Model*, x, y, z, heading, first vertex, vertex count, has affiches} (native-only
+// side table, next to RIGID). A model placed >= minInst times in a tile becomes one MultiMesh: the template is the model's own memoised mesh
+// (geo::MODEL_MEMO), each instance is Basis(Y, heading) at (x, lift, z); the lift is the terrain drape (drapeRigid) read off the placement's first vertex.
+// Every placement is still checked against the merged mesh (positions within INST_TOL, colours equal): a mismatch leaves it in the merged mesh.
+// Models carrying affiches, and per-call closures (placeClosure erases their memo entry), are never instanced.
+struct InstCfg { bool on = true; int minInst = 6; double tol = 1e-3; };
+inline InstCfg instCfg;
+struct InstGroup { geo::MeshBuilder tpl; std::vector<Transform3D> xf; };
+/** takes the tile's furniture builder (mutated: the instanced placements are removed, vertices compacted) and its instance table */
+inline std::vector<InstGroup> splitInstances(geo::MeshBuilder& m, const std::vector<geo::InstRec>& table) {
+  std::vector<InstGroup> out;
+  const size_t nvTot = m.positions.size() / 3, nTri = m.indices.size() / 3;
+  struct Ent { size_t base, nv; int32_t tris = 0; bool ok = true, taken = false; };
+  std::vector<Ent> E; E.reserve(table.size());
+  std::map<const geo::Model*, std::vector<size_t>> groups;
+  for (size_t i = 0; i < table.size(); i++) {
+    const geo::InstRec& r = table[i];
+    Ent e; e.base = r.base; e.nv = r.nv;
+    if (e.base + e.nv > nvTot || r.affiches || !geo::MODEL_MEMO.count(r.model)) e.ok = false;
+    E.push_back(e);
+    if (e.ok) groups[r.model].push_back(i);
+  }
+  std::vector<int32_t> ent(nvTot, -1);  // vertex -> entry
+  for (size_t i = 0; i < E.size(); i++) if (E[i].ok) for (size_t v = E[i].base; v < E[i].base + E[i].nv; v++) ent[v] = (int32_t)i;
+  // triangles of each entry: a placement's indices are one run, written in order; a triangle that straddles two entries disqualifies both
+  std::vector<int32_t> triEnt(nTri, -1);
+  for (size_t t = 0; t < nTri; t++) {
+    const int32_t a = ent[m.indices[t * 3]];
+    if (a < 0 || a != ent[m.indices[t * 3 + 1]] || a != ent[m.indices[t * 3 + 2]]) { for (int q = 0; q < 3; q++) { const int32_t b = ent[m.indices[t * 3 + q]]; if (b >= 0) E[(size_t)b].ok = false; } continue; }
+    triEnt[t] = a; E[(size_t)a].tris++;
+  }
+  for (auto& kv : groups) {
+    const geo::MeshBuilder& tmp = geo::MODEL_MEMO.at(kv.first);
+    InstGroup g; g.tpl = tmp;
+    const size_t nv = tmp.positions.size() / 3, ntri = tmp.indices.size() / 3;
+    std::vector<size_t> mine;
+    for (size_t ei : kv.second) {
+      Ent& e = E[ei]; const geo::InstRec& r = table[ei];
+      if (!e.ok || e.nv != nv || (size_t)e.tris != ntri) continue;
+      const double c = std::cos(r.heading), sn = std::sin(r.heading), dy = m.positions[e.base * 3 + 1] - tmp.positions[1];
+      bool good = true;
+      for (size_t v = 0; v < nv && good; v++) {  // p' = (x, dy, z) + R(heading) * tpl
+        const double tx = tmp.positions[v * 3], ty = tmp.positions[v * 3 + 1], tz = tmp.positions[v * 3 + 2];
+        const size_t w = e.base + v;
+        if (std::fabs(r.x + tx * c + tz * sn - m.positions[w * 3]) > instCfg.tol || std::fabs(ty + dy - m.positions[w * 3 + 1]) > instCfg.tol || std::fabs(r.z - tx * sn + tz * c - m.positions[w * 3 + 2]) > instCfg.tol) good = false;
+        for (int q = 0; q < 4 && good; q++) if (m.colors[w * 4 + (size_t)q] != tmp.colors[v * 4 + (size_t)q]) good = false;
+      }
+      if (!good) continue;
+      e.taken = true; mine.push_back(ei);
+      g.xf.push_back(Transform3D(Basis(Vector3(0, 1, 0), (float)r.heading), Vector3((float)r.x, (float)dy, (float)r.z)));
+    }
+    if ((int)g.xf.size() >= instCfg.minInst) out.push_back(std::move(g));
+    else for (size_t ei : mine) E[ei].taken = false;
+  }
+  if (out.empty()) return out;
+  // the rest: every triangle not in a taken placement, vertices compacted
+  std::vector<int64_t> remap(nvTot, -1);
+  geo::MeshBuilder rest;
+  for (size_t t = 0; t < nTri; t++) {
+    const int32_t a = triEnt[t];
+    if (a >= 0 && E[(size_t)a].taken) continue;
+    for (int q = 0; q < 3; q++) {
+      const uint32_t v = m.indices[t * 3 + q];
+      if (remap[v] < 0) {
+        remap[v] = (int64_t)(rest.positions.size() / 3);
+        rest.positions.insert(rest.positions.end(), {m.positions[v * 3], m.positions[v * 3 + 1], m.positions[v * 3 + 2]});
+        rest.normals.insert(rest.normals.end(), {m.normals[v * 3], m.normals[v * 3 + 1], m.normals[v * 3 + 2]});
+        rest.uvs.insert(rest.uvs.end(), {m.uvs[v * 2], m.uvs[v * 2 + 1]});
+        rest.colors.insert(rest.colors.end(), {m.colors[v * 4], m.colors[v * 4 + 1], m.colors[v * 4 + 2], m.colors[v * 4 + 3]});
+        if (m.uvs2.size() == nvTot * 2) rest.uvs2.insert(rest.uvs2.end(), {m.uvs2[v * 2], m.uvs2[v * 2 + 1]});
+      }
+      rest.indices.push_back((uint32_t)remap[v]);
+    }
+  }
+  m = std::move(rest);
+  return out;
+}
+
+// ---- classification of a buildTile mesh (the TS material name) ------------------------------------------------------------------
+struct Kind { bool skip = false, layer = false; double lift = 0; int pri = 0; std::string tag; };
+inline bool startsWith(const std::string& s, const char* p) { return s.rfind(p, 0) == 0; }
+inline bool endsWith(const std::string& s, const std::string& e) { return s.size() >= e.size() && s.compare(s.size() - e.size(), e.size(), e) == 0; }
+// tunables: the flat carriageways (city.ts walk group, drawn over everything) sit a little above the draped roads
+constexpr double LIFT_FLATROAD = 0.07, LIFT_COURTS = 0.05;
+inline Kind classify(const std::string& name, const std::string& mat) {
+  Kind k;
+  if (mat == "occluder") { k.skip = true; return k; }
+  if (mat == "water") { k.layer = true; k.pri = PRI_WATER; return k; }
+  if (mat == "mosaics") return k;  // street-mosaics.ts: the pavement tiles (mosaics_port.cpp)
+  if (mat == "flags") return k;  // flags.ts: the cloth (flags_port.cpp)
+  if (startsWith(mat, "roadSign:")) return k;  // road-signs.ts: opaque plates and posts (alpha-tested atlas)
+  if (startsWith(mat, "shopSign:")) return k;  // signs.ts: boards, blades, plaques and plates, lettered (signs_port.cpp)
+  if (mat == "lampGlow") { k.tag = "glow"; return k; }  // lamp-glow.ts: additive pools + halos after dark (lamp_port.h)
+  if (mat == "cartoonStatic") {
+    if (startsWith(name, "markings:")) { k.layer = true; k.lift = LIFT_MARKINGS; k.pri = PRI_MARK; return k; }
+    if (startsWith(name, "courts:")) { k.layer = true; k.lift = LIFT_COURTS; k.pri = PRI_ROAD; k.tag = "court"; return k; }  // the flat sports surface: paint
+    k.tag = "solid"; return k;  // street:k furniture, courtsUp: ordinary opaque geometry
+  }
+  if (mat == "cartoonBoat" || mat == "cartoonInst") { k.tag = "solid"; return k; }  // cartoonInst: cemeteries.ts thin-instanced stones (INSTANCE_CUSTOM = colour)  // boats.ts / river-traffic.ts: cartoonMaterial('cartoonBoat'), the marine look
+  if (mat == "cartoonDeck" || mat == "cartoonLandmark" || mat == "courtGlass" || mat == "cartoonQuay" || mat == "cartoonBridge" || mat == "cartoonTunnelFace" || mat == "tunnelUnlit") return k;
+  if (mat == "facade:brutalist:ground") { k.layer = true; k.lift = LIFT_AREAS; k.pri = PRI_AREAS; return k; }
+  if (mat == "facade:brutalist:pavement") { k.pri = PRI_WALK; return k; }
+  if (startsWith(mat, "road:")) {
+    if (startsWith(name, "flatroad:")) { k.lift = LIFT_FLATROAD; k.pri = PRI_ROAD; k.tag = "flat"; return k; }  // writes depth: may stand proud of the ground
+    if (startsWith(name, "lidroad:")) { k.pri = PRI_ROAD; k.tag = "lid"; return k; }                          // a road on a lid / deck: at its own height
+    if (mat.find(":layer:carriage") != std::string::npos) { k.layer = true; k.lift = LIFT_ROAD; k.pri = PRI_ROAD; return k; }
+    if (mat.find(":layer:") != std::string::npos) { k.layer = true; k.lift = LIFT_AREAS; k.pri = PRI_AREAS; return k; }  // corridor, trail, beach, square-*
+    k.pri = PRI_BASE; return k;  // the base ground (and lid tops)
+  }
+  k.skip = true;
+  return k;
+}
+// the surface page a road material names: "road:<surface>[:variant]"
+inline std::string roadSurface(const std::string& mat) {
+  const size_t a = 5, b = mat.find(':', a);
+  return mat.substr(a, b == std::string::npos ? std::string::npos : b - a);
+}
+
+inline void append(geo::MeshBuilder& d, const geo::MeshBuilder& s, double dy) {
+  const uint32_t base = (uint32_t)d.vertexCount();
+  const size_t nv = s.vertexCount();
+  const bool u2 = !s.uvs2.empty() || !d.uvs2.empty();
+  if (u2) { d.uvs2.resize(base * 2, 0.0); }
+  d.positions.insert(d.positions.end(), s.positions.begin(), s.positions.end());
+  if (dy != 0) for (size_t i = 0; i < nv; i++) d.positions[(base + i) * 3 + 1] += dy;
+  d.normals.insert(d.normals.end(), s.normals.begin(), s.normals.end());
+  d.uvs.insert(d.uvs.end(), s.uvs.begin(), s.uvs.end());
+  d.colors.insert(d.colors.end(), s.colors.begin(), s.colors.end());
+  if (u2) { if (s.uvs2.size() == nv * 2) d.uvs2.insert(d.uvs2.end(), s.uvs2.begin(), s.uvs2.end()); else d.uvs2.resize((base + nv) * 2, 0.0); }
+  for (uint32_t i : s.indices) d.indices.push_back(i + base);
+}
+
+// ---- landmarks --------------------------------------------------------------------------------------------------------------------
+struct LM {
+  std::string name; bool stone = true; lmk::Input in; bool resolved = false; bool coversRaised = false;
+  int tx = 0, tz = 0;  // owning tile
+  bool placed = false;
+};
+
+inline bool isPortedLandmark(const std::string& p) { return lmk::isPorted(p); }  // landmarks_port.cpp dispatch table
+
+struct GroundBuilder {
+  std::unique_ptr<geo::City> city;
+  std::string root;
+  bool paris = false;
+  double TILE = 200;
+  std::set<std::string> sent;
+  std::vector<LM> lms;
+  std::unique_ptr<geo::covers::Covers> covers;  // city.ts coverRaised & co (covers.hpp): the footprints the ported landmarks draw their own raised structure over
+  bool landmarksOn = true;
+  /** BuildingsEnv::coversBuilding (city.ts:3161): a building:part stack / tall building inside a landmark's cover; null-safe before init */
+  std::function<bool(const geo::PackedBuilding&)> coversBuildingFn() { return [this](const geo::PackedBuilding& b) { return covers && covers->coversBuilding(b); }; }
+  LayerBuilder layers;  // J10 layers (quays, bridge structures, stairs), tunnels, the grass mask: layers_port.cpp
+  ExtrasBuilder extras;  // cliffs.ts rock, fountains.ts, water.ts: extras_port.cpp
+  BoatsBuilder boats;      // boats.ts: the moored boats of each water tile: boats_port.cpp
+  ArcadesBuilder arcades;  // arcades.ts: the Rue de Rivoli galleries: arcades_port.cpp
+  HousesBuilder houses;  // paris-houses.ts: the suburban `parishouse` houses (BuildingsEnv::housesLayer = houses.on() leaves them out of the building loop): houses_port.cpp
+  StatuesBuilder statues;  // statues.ts pedestals + roundabout-monuments.ts per tile (the GLB figures and the vases are the StatuePool's): statues_port.cpp
+  RoadSignsBuilder roadSigns;  // road-signs.ts: stop / one-way / hill / dead-end / midblock plates on posts: road_signs_port.cpp
+  CemeteriesBuilder cemeteries;  // cemeteries.ts: gravestone fields and tombs inside the cemetery outlines, thin-instanced per tile: cemeteries_port.cpp
+  OverheadBuilder overhead;      // overhead.ts: contact wire and poles over electric tram track: cemeteries_port.cpp
+  TerracesBuilder terraces;  // terraces.ts: café tables and chairs (+ the diners' seats): terraces_port.cpp
+  SignsBuilder signs;  // signs.ts: shop fascias, hanging blades, corner plaques / street blades, landmark plates: signs_port.cpp
+  std::atomic<long> ivyTris{0}, ivyTiles{0};  // the ivy parts built so far (the smoke line)
+  geo::MeshBuilder pendingIvy;  // building-ivy.ts: the tile's ivy, built by the buildings loop (city_buildings.hpp env.ivyOut) just before tile() on the same worker; tile() turns it into the part "ivy:<key>"
+  MosaicsBuilder mosaicsB;  // street-mosaics.ts: the tiled tricolore / cocarde inlays in the Paris pavement: mosaics_port.cpp
+  FlagsBuilder flagsB;  // flags.ts: the poles' flags (the city's flagpoles JSON): flags_port.cpp
+  QuickMarksBuilder quick;  // quickmarks.ts flags and bell towers, metrosigns.ts panels: quickmarks_port.cpp
+
+  void init(const geo::CityData& cd, const std::string& root_) {
+    root = root_; TILE = cd.TILE;
+    if (std::getenv("GP_NOINST")) instCfg.on = false;
+    if (const char* mi = std::getenv("GP_MININST")) instCfg.minInst = std::max(2, std::atoi(mi));
+    try { geo::loadSquareBenches(geo::cityReadFile(root + "/src/render/paris/square-benches.json")); } catch (const std::exception& e) { UtilityFunctions::printerr(String("square benches: ") + e.what()); }
+    const std::string dir = root + "/public/cities/" + cd.city + "/v3/";
+    city.reset(new geo::City(cd.index, cd.regions, dir));
+    paris = city->region["roadPaint"].type == geo::Json::Str && city->region["roadPaint"].s == "paris";
+    // the City starts empty: the tiles stream in through addTile (game.ts:864 city.ingest as each full tile arrives)
+    covers.reset(new geo::covers::Covers(city.get()));  // game.ts:1227 landmarks.onCover = city.coverRaised; the City's hooks read it (empty = no landmark covers)
+    { geo::covers::Covers* cv = covers.get();
+      city->inCover = [cv](double x, double z) { return cv->inCover(x, z); };
+      city->outsideCovers = [cv](const geo::PackedEdge& e) { return cv->outsideCovers(e); };
+      city->coverEdges = [cv](const std::string& k) { cv->coverEdges(k); };
+      city->coversOutline = [cv](double id) { return cv->coversOutline(id); }; }
+    { geo::ProfTimer pl("layers.init"); try { layers.init(cd, *city, root_); } catch (const std::exception& e) { UtilityFunctions::printerr(String("layers: ") + e.what()); } }
+    try { extras.init(cd, *city, root_); } catch (const std::exception& e) { UtilityFunctions::printerr(String("extras: ") + e.what()); }
+    try { boats.init(cd, *city); } catch (const std::exception& e) { UtilityFunctions::printerr(String("boats: ") + e.what()); }
+    try { arcades.init(cd, *city); } catch (const std::exception& e) { UtilityFunctions::printerr(String("arcades: ") + e.what()); }
+    try { houses.init(cd, *city); } catch (const std::exception& e) { UtilityFunctions::printerr(String("houses: ") + e.what()); }
+    try { statues.init(cd, *city, root_); } catch (const std::exception& e) { UtilityFunctions::printerr(String("statues: ") + e.what()); }
+    try { roadSigns.init(cd, *city); } catch (const std::exception& e) { UtilityFunctions::printerr(String("roadsigns: ") + e.what()); }
+    try { cemeteries.init(cd, *city, root_); } catch (const std::exception& e) { UtilityFunctions::printerr(String("cemeteries: ") + e.what()); }
+    try { overhead.init(cd, *city); } catch (const std::exception& e) { UtilityFunctions::printerr(String("overhead: ") + e.what()); }
+    try { terraces.init(cd, *city); } catch (const std::exception& e) { UtilityFunctions::printerr(String("terraces: ") + e.what()); }
+    try { signs.init(cd, *city, root_); } catch (const std::exception& e) { UtilityFunctions::printerr(String("signs: ") + e.what()); }
+    try { quick.init(cd, *city); } catch (const std::exception& e) { UtilityFunctions::printerr(String("quickmarks: ") + e.what()); }
+    try { mosaicsB.init(cd, *city); } catch (const std::exception& e) { UtilityFunctions::printerr(String("mosaics: ") + e.what()); }
+    try { flagsB.init(cd, *city); } catch (const std::exception& e) { UtilityFunctions::printerr(String("flags: ") + e.what()); }
+    if (landmarksOn) { try { loadLandmarks(cd); } catch (const std::exception& e) { UtilityFunctions::printerr(String("landmarks: ") + e.what()); } }
+  }
+
+  /** a tile's data arrived (worker; game.ts:837 anyTile -> landmarks.addTile(raw), then :864 city.ingest, :1765 tunnels.add): the landmarks waiting for it are placed,
+   *  the City takes it in. Returns the keys of tiles whose drawing changed (a landmark that now stands there, a cover over it, new tunnel pieces): the caller rebuilds
+   *  any of them already built. `exists`: the tile is in the city at all. */
+  std::vector<std::string> addTile(const geo::TileData& t, const std::function<bool(int, int)>& exists) {
+    std::vector<std::string> re;
+    if (landmarksOn) { try { lmAddTile(t, exists, re); } catch (const std::exception& e) { UtilityFunctions::printerr(String("landmarks: ") + e.what()); } }
+    geo::TileData td = t;  // City.ingest mutates its tile (retypes, rail decks)
+    city->ingest(td);
+    auto ch = layers.addTile(t);
+    re.insert(re.end(), ch.begin(), ch.end());
+    return re;
+  }
+  /** every tile of `cd` at once, in index order (CityPort: a fixed block of the city, as the goldens ingest it) */
+  void ingestAll(const geo::CityData& cd) {
+    geo::ProfTimer pIng("ground City ingest");
+    const auto exists = [&cd](int x, int z) { return cd.has(geo::tileKeyStr(x, z)); };
+    for (const geo::Json& t : cd.index["tiles"].a) if (const geo::TileData* td = cd.tileAt(geo::tileKeyStr(t["tx"].n, t["ty"].n))) addTile(*td, exists);
+    settle();
+  }
+  /** game.ts:943 city.forget(k) + :945 city.terrain.dropTile: its buildings, areas and grade claims go; its streets stay unless city->streetsForget (forgetDeep) */
+  void forget(const std::string& k) {
+    if (city->streetsForget) city->forgetDeep(k); else city->forget(k);
+    const auto [tx, tz] = geo::keyTile(k);
+    city->terrain->dropTile(tx, tz);
+  }
+  /** after a batch of tiles: the street grade's cell lists compact again (a later ingest thaws them) */
+  void settle() { city->grade.freeze(); }
+
+  // ---- manifest: public/landmarks/<region>.json (+ includes), the entries of the ported builders; each resolved to a footprint as its tiles arrive
+  // (landmarks.ts:1333 addTile: `wanted` ids, `byId`, `pending`). An entry fitted to buildings waits until the tiles round the first tile that brought one of its
+  // buildings are all in (so a building spread over tiles is whole), then takes the biggest footprint that has arrived; one with a point and no building that came
+  // takes its point once the tiles round the point are in.
+  struct Pending { geo::Json e; std::vector<double> ids; bool cand = false; int cx = 0, cz = 0; bool hasPoint = false; int px = 0, pz = 0; };
+  std::vector<Pending> pendingLm;
+  std::unordered_set<double> wantedIds;
+  std::unordered_map<double, std::vector<geo::PackedBuilding>> byIdIndex;  // copies: a tile's data may be forgotten before its landmark builds
+  std::set<std::pair<int, int>> seenTiles;
+  long lmResolved = 0, lmCivic = 0;
+  void loadLandmarks(const geo::CityData& cd) {
+    std::vector<geo::Json> wantedEntries;
+    std::function<void(const std::string&, int)> rd = [&](const std::string& rel, int depth) {
+      if (depth > 3) return;
+      geo::Json a;
+      try { a = geo::Json::parse(geo::cityReadFile(root + "/public/landmarks/" + rel)); } catch (...) { return; }
+      if (a.type != geo::Json::Arr) return;
+      for (const geo::Json& e : a.a) {
+        if (e.has("include")) { rd(e["include"].s, depth + 1); continue; }
+        if (!e.has("procedural") || !isPortedLandmark(e["procedural"].s)) continue;
+        wantedEntries.push_back(e);
+      }
+    };
+    rd(cd.regionId + ".json", 0);
+    if (cd.proj) proj = *cd.proj;
+    for (geo::Json& e : wantedEntries) {
+      Pending q; q.ids = geo::lm::packedIds(e);
+      if (!e.has("osm")) q.ids.clear();
+      for (double v : q.ids) wantedIds.insert(v);
+      if (e.has("lat") && e.has("lon") && proj) {
+        const geo::Point p = proj->toLocal({e["lat"].n, e["lon"].n});
+        q.hasPoint = true; q.px = (int)std::floor(p.x / TILE); q.pz = (int)std::floor(p.z / TILE);
+      }
+      q.e = std::move(e);
+      pendingLm.push_back(std::move(q));
+    }
+    std::fprintf(stderr, "[landmarks] %zu entries wait for their tiles\n", pendingLm.size());
+  }
+  std::optional<geo::Projection> proj;
+  std::vector<std::string> coverTiles;  // set by resolve(): the tiles a new landmark cover lies over
+  bool roundIn(int x, int z, const std::function<bool(int, int)>& exists) const {
+    for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) if (!seenTiles.count({x + dx, z + dz}) && exists(x + dx, z + dz)) return false;
+    return true;
+  }
+  void lmAddTile(const geo::TileData& t, const std::function<bool(int, int)>& exists, std::vector<std::string>& re) {
+    const auto [txd, tzd] = geo::keyTile(t.key);
+    const int tx = (int)txd, tz = (int)tzd;
+    const bool fresh = seenTiles.insert({tx, tz}).second;
+    std::vector<double> arrived;
+    // only the buildings some landmark is fitted to (landmarks.ts:1339); the tiles are prepared, which moves the landmarks' own buildings to claimedBuildings
+    // (prepare.ts:219), so both lists are read (the TS reads the raw tile: game.ts:1234 landmarks.addTile(raw))
+    if (fresh) for (const auto* list : {&t.buildings, &t.claimedBuildings}) for (const geo::PackedBuilding& b : *list) if (wantedIds.count(b.id)) { byIdIndex[b.id].push_back(b); arrived.push_back(b.id); }
+    if (pendingLm.empty()) return;
+    std::unordered_set<double> got(arrived.begin(), arrived.end());
+    std::vector<Pending> keep;
+    for (Pending& q : pendingLm) {
+      if (!q.cand) for (double id : q.ids) if (got.count(id)) { q.cand = true; q.cx = tx; q.cz = tz; break; }
+      const bool ready = (q.cand && roundIn(q.cx, q.cz, exists)) || (q.hasPoint && roundIn(q.px, q.pz, exists));
+      if (!ready) { keep.push_back(std::move(q)); continue; }
+      const size_t n0 = lms.size();
+      resolve(q.e);
+      if (lms.size() > n0) {
+        LM& m = lms.back();
+        lmResolved++; lmCivic += m.in.proc == "parisCivic";
+        try {  // the owning tile: where the placement puts the model (rebuilt if it was built before this landmark came)
+          const auto hAt = [this](double x, double z) { return city->terrain->heightAt(x, z); };
+          double ocx = 0, ocz = 0; lmk::owner(m.in, hAt, ocx, ocz);
+          m.tx = (int)std::floor(ocx / TILE); m.tz = (int)std::floor(ocz / TILE); m.placed = true;
+          { double hx, hy, hz, hr; if (lmk::host(m.in, hAt, hx, hy, hz, hr)) statues.host(m.name, hx, hy, hz, hr); }  // landmarks.ts:1858 the placed list: statues attached to it find it
+          re.push_back(geo::tileKeyStr(m.tx, m.tz));
+        } catch (...) {}
+      }
+    }
+    const bool placedSome = keep.size() != pendingLm.size();
+    pendingLm = std::move(keep);
+    if (placedSome) {  // the buildings only placed entries wanted are let go (byId stays the size of what is still waited for)
+      wantedIds.clear();
+      for (const Pending& q : pendingLm) for (double v : q.ids) wantedIds.insert(v);
+      for (auto it = byIdIndex.begin(); it != byIdIndex.end();) { if (wantedIds.count(it->first)) ++it; else it = byIdIndex.erase(it); }
+    }
+    re.insert(re.end(), coverTiles.begin(), coverTiles.end()); coverTiles.clear();
+  }
+  static double ringArea(const std::vector<geo::XZ>& r) { double a = 0; for (size_t i = 0; i < r.size(); i++) { const auto& p = r[i]; const auto& q = r[(i + 1) % r.size()]; a += p.x * q.z - q.x * p.z; } return std::fabs(a) / 2; }
+  static std::vector<geo::XZ> xzOf(const geo::Flat& f) { std::vector<geo::XZ> o; for (size_t i = 0; i + 1 < f.size(); i += 2) o.push_back({f[i], f[i + 1]}); return o; }
+  void resolve(const geo::Json& j) {
+    LM m; m.name = j["name"].s; lmk::Input& I = m.in; I.proc = j["procedural"].s;
+    if (j.has("stone") && j["stone"].type == geo::Json::Bool) m.stone = j["stone"].b;
+    if (j.has("front") && j["front"].type == geo::Json::Num) { I.hasFront = true; I.front = j["front"].n; }  // 'street' (the frontage lookup) is not ported: fitted to the footprint instead
+    if (j.has("exactFront") && j["exactFront"].b) I.exactFront = true;
+    if (j.has("rotateDeg")) { I.hasRotate = true; I.rotateDeg = j["rotateDeg"].n; }
+    if (j.has("size")) { I.hasSize = true; I.sx = j["size"][0].n; I.sz = j["size"][1].n; }
+    if (j.has("height")) { I.hasHeight = true; I.height = j["height"].n; }
+    if (j.has("offset")) for (int q = 0; q < 3; q++) I.offset[q] = j["offset"][q].n;
+    if (j.has("scale")) I.scale = j["scale"].n;
+    if (j.has("inset")) { I.hasInset = true; I.inset = j["inset"].n; }
+    if (j.has("baseY")) { I.hasBaseY = true; I.baseY = j["baseY"].n; }
+    if (j.has("shadow") && j["shadow"].type == geo::Json::Bool && !j["shadow"].b) I.noShadow = true;  // landmarks.ts:1879 e.shadow !== false
+    if (j.has("deckAbove")) I.hasDeckAbove = true;
+    if (j.has("bare")) for (const geo::Json& b : j["bare"].a) I.bare.push_back(b.n);
+    if (j.has("kit") && j["kit"].type == geo::Json::Obj) I.kitJson = j["kit"].dump();  // parisCivic's kind/p/seed/spec
+    const bool atPoint = j.has("lat") && j.has("lon") && j.has("size");
+    // a building of the entry's ways: the biggest footprint that arrived (landmarks.ts:1541 packedIds / byId)
+    const geo::PackedBuilding* best = nullptr; double bestA = -1;
+    if (j.has("osm")) {
+      // landmarks.ts:501 packedIds (relation/N -> N*2+1). The TS fits to the RAW tile (game.ts:1234 landmarks.addTile(raw)); here
+      // the tiles are prepared, which moves the landmarks' own buildings to claimedBuildings (prepare.ts:219), so search both
+      std::set<double> ids;
+      for (double v : geo::lm::packedIds(j)) ids.insert(v);
+      for (double id : ids) {
+        const auto it = byIdIndex.find(id);
+        if (it == byIdIndex.end()) continue;
+        for (const geo::PackedBuilding& b : it->second) { const double a = ringArea(xzOf(b.ring)); if (a > bestA) { bestA = a; best = &b; } }
+      }
+    }
+    if (best && !atPoint) {
+      I.hasRing = true; I.ring = best->ring; I.buildingHeight = best->height ? *best->height : 30;
+      for (const geo::Flat& h : best->holes) I.holes.push_back(h);
+    } else if (j.has("lat") && j.has("lon") && proj) {
+      const geo::Point p = proj->toLocal({j["lat"].n, j["lon"].n});
+      I.pointX = p.x; I.pointZ = p.z; I.atPoint = atPoint;
+    } else return;  // nothing to stand on
+    m.resolved = true;
+    // landmarks.ts:1666 publishCover: an entry that draws its own raised structure claims the ways / outlines / building:part stacks under it BEFORE any tile is handed over
+    if (j.has("coversRaised") && j["coversRaised"].b && covers) {
+      m.coversRaised = true;
+      lmk::Output o;
+      if (lmk::build(m.in, [this](double x, double z) { return city->terrain->heightAt(x, z); }, o) && o.hasCover) {
+        std::vector<geo::XZ> ring; for (int k = 0; k < 4; k++) ring.push_back({o.cover[k * 2], o.cover[k * 2 + 1]});
+        covers->coverRaised(ring, o.coverY0, o.coverY1);
+        double x0 = INFINITY, x1 = -INFINITY, z0 = INFINITY, z1 = -INFINITY;
+        for (const geo::XZ& q : ring) { x0 = std::min(x0, q.x); x1 = std::max(x1, q.x); z0 = std::min(z0, q.z); z1 = std::max(z1, q.z); }
+        for (int x = (int)std::floor(x0 / TILE); x <= (int)std::floor(x1 / TILE); x++) for (int z = (int)std::floor(z0 / TILE); z <= (int)std::floor(z1 / TILE); z++) coverTiles.push_back(geo::tileKeyStr(x, z));  // drawn differently now
+      }
+    }
+    lms.push_back(std::move(m));
+  }
+
+  bool buildLandmark(LM& m, geo::MeshBuilder& out, geo::MeshBuilder* shHard = nullptr, geo::MeshBuilder* shSoft = nullptr, std::vector<double>* clocks = nullptr) {
+    const auto hAt = [this](double x, double z) { return city->terrain->heightAt(x, z); };
+    lmk::Output o;
+    m.in.keepLocal = shHard && shSoft;
+    if (!lmk::build(m.in, hAt, o)) return false;
+    // landmarks.ts:1879 its baked shadow: from the footprint it STANDS ON and the height it reaches, so a model with its own datum (baseY), on piles over the water
+    // (deckAbove), under 6 m, or that says `shadow: false`, gets none
+    if (shHard && shSoft && gq::cfg().lmShadow && !std::getenv("GP_NOLMSHADOW") && !m.in.hasBaseY && !m.in.hasDeckAbove && !m.in.noShadow && o.modelH >= 6) {
+      const auto& sun = lk::state().d.sun;
+      const geo::shadows::XZv off = geo::shadows::shadowOffset(sun.x, sun.y, sun.z);  // landmarks.ts:1887 shadowOffset(DAYLIGHT.sun)
+      std::vector<geo::shadows::XZv> under;
+      for (size_t i = 0; i + 1 < o.under.size(); i += 2) under.push_back({o.under[i], o.under[i + 1]});
+      geo::lmshadow::Info inf;
+      geo::lmshadow::landmarkShadow(*shHard, *shSoft, under, o.modelH, o.positions, o.indices, off, hAt, gq::cfg().lmShadowMaxParts, &inf, &o.local);
+      if (std::getenv("GP_DEBUG")) UtilityFunctions::print(String("LMSHADOWINFO ") + String(m.name.c_str()) + " hulls=" + String::num_int64((int64_t)inf.hulls) + " whole=" + String::num_int64(inf.whole) + " model=" + String::num_int64(inf.usedModel) + " off=" + String::num(off.x) + "," + String::num(off.z) + " sun.y=" + String::num(sun.y) + " at=" + String::num(o.cx) + "," + String::num(o.cz) + " h=" + String::num(o.modelH));
+      for (geo::MeshBuilder* b : {shHard, shSoft}) {
+        if (b->indices.empty()) continue;
+        geo::lmshadow::bisectLong(*b, geo::lmshadow::LM_SHADOW_EDGE);  // landmarks.ts:1904, 1906: split to 3 m, then draped
+        auto d = city->terrain->drapeSteps(b->positions); while (d.step()) {}
+      }
+    }
+    out.positions = std::move(o.positions); out.normals = std::move(o.normals); out.uvs = std::move(o.uvs); out.colors = std::move(o.colors); out.indices = std::move(o.indices);
+    if (clocks) *clocks = std::move(o.clocks);
+    return true;
+  }
+
+  Ref<Image> loadImage(const std::string& rel, bool flipY) {
+    return tc::load(root + rel, flipY);
+  }
+  void need(TileGround& out, const std::string& key, const std::string& rel, bool flipY = false) {
+    if (sent.count(key)) return;
+    sent.insert(key);
+    Ref<Image> im = loadImage(rel, flipY);
+    if (im.is_valid()) out.images.push_back({key, im});
+  }
+
+  /** tileKey "tx,tz" must be an ingested tile with its 3x3 neighbours (the caller ingests everything) */
+  void tile(const std::string& key, int tx, int tz, TileGround& out) {
+    const auto t0 = std::chrono::steady_clock::now();
+    try {
+      // buildSteps in order, furniture (S10-S17, one merged `street:k` mesh) included: geo::buildTileFull
+      std::vector<InstGroup> insts;
+      geo::FurnitureOut F;
+      geo::INSTANCES.erase(&F.furniture);  // a stale table from an earlier tile that had this builder's address
+      std::string furnErr;
+      geo::LAMP_NIGHT = lamps::wanted();  // facade-material.ts NIGHT as lamp-glow.ts reads it (0: day, or GP_NOLAMPS=1)
+      geo::TileBuild T = geo::buildTileFull(*city, key, F, &furnErr);
+      for (double id : city->lightsIn(key)) out.lit.push_back(id);
+      // clocks.ts Clocks.raise (city.ts:6806): each street clock's two hands, baked at their dial on the same ground; clock-hands-port.gdshaderinc turns them with the time
+      if (!F.furniture.clocks.empty() && gq::cfg().clockHands != 0 && !std::getenv("GP_NOCLOCKS")) {
+        if (std::getenv("GP_CLOCKLOG")) std::fprintf(stderr, "GP_CLOCK %s n=%zu first=%.1f,%.1f,%.1f n=%.2f,%.2f\n", key.c_str(), F.furniture.clocks.size(), F.furniture.clocks[0].x, F.furniture.clocks[0].y, F.furniture.clocks[0].z, F.furniture.clocks[0].nx, F.furniture.clocks[0].nz);  // (test aid: where to aim a shot)
+        geo::MeshBuilder hb;
+        geo::Terrain& tr = *city->terrain;
+        geo::clocks::raise(F.furniture.clocks, hb, [&tr](double x, double z) { return tr.heightAt(x, z); });
+        if (!hb.indices.empty()) { Part cp; cp.name = "clockhands:" + key; cp.mat = "clockHands"; cp.tag = city->region["timeZone"].type == geo::Json::Str ? city->region["timeZone"].s : std::string(); cp.d = pack(hb, false); out.parts.push_back(std::move(cp)); out.clockHands += (long)F.furniture.clocks.size(); std::fprintf(stderr, "[clocks] %s: %d street clock dial(s), hands baked\n", key.c_str(), (int)F.furniture.clocks.size()); }
+      }
+      if (!furnErr.empty()) out.error += " furniture " + key + ": " + furnErr;
+      else if (instCfg.on) for (geo::TileMesh& m : T.meshes) if (m.name == "street:" + key) {
+        auto r = geo::INSTANCES.find(&F.furniture);
+        if (r != geo::INSTANCES.end() && !r->second.empty()) insts = splitInstances(m.b, r->second);
+      }
+      geo::RIGID.erase(&F.furniture); geo::INSTANCES.erase(&F.furniture);
+      // merge per material, in the order the TS pushed them (the painted layers rely on draw order)
+      struct Acc { std::string name; Kind kind; geo::MeshBuilder b; };
+      std::map<std::string, Acc> acc; std::vector<std::string> order;
+      for (const geo::TileMesh& m : T.meshes) {
+        const Kind k = classify(m.name, m.mat);
+        if (k.skip || m.b.indices.empty()) continue;
+        const std::string akey = m.mat + "|" + k.tag;
+        auto it = acc.find(akey);
+        if (it == acc.end()) { it = acc.emplace(akey, Acc{m.name, k, {}}).first; order.push_back(akey); }
+        append(it->second.b, m.b, k.lift);
+      }
+      for (const std::string& akey : order) {
+        Acc& a = acc[akey];
+        const std::string mat = akey.substr(0, akey.find('|'));
+        Part p; p.name = a.name; p.mat = mat; p.tag = a.kind.tag; p.pri = a.kind.pri;
+        p.d = pack(a.b, startsWith(mat, "cartoon") || mat == "courtGlass");
+        if (std::getenv("GP_DEBUG")) UtilityFunctions::print(String("GP ") + String(key.c_str()) + " " + String(mat.c_str()) + " tris=" + String::num_int64((int64_t)a.b.indices.size() / 3) + (mat == "cartoonDeck" ? String(" box ") + bbox(a.b) : String()));
+        out.parts.push_back(std::move(p));
+        if (startsWith(mat, "road:")) need(out, "roads/" + roadSurface(mat), "/public/roads/" + roadSurface(mat) + ".png");
+        else if (startsWith(mat, "facade:")) need(out, "walls/" + geo::wallPageOf("brutalist"), "/public/facades/walls/" + geo::wallPageOf("brutalist") + ".png");
+        if (startsWith(mat, "cartoon")) need(out, "rock", "/public/rocks/textures/rock_grey_diff.jpg", true);
+      }
+      // city.ts:2596 distantGround: the coarse ground under the tile's own (fills the holes the wall-face hiding leaves; ground_distant.h)
+      if (distantWanted()) {
+        std::vector<const geo::MeshBuilder*> drawn;  // (the ground the tile draws: the backing goes under all of it)
+        for (const geo::TileMesh& gm : T.meshes) if (!gm.b.indices.empty() && (startsWith(gm.mat, "road:") || startsWith(gm.mat, "facade:brutalist:")) && !classify(gm.name, gm.mat).skip) drawn.push_back(&gm.b);
+        geo::MeshBuilder db = distantTile(*city, tx, tz, TILE, &drawn);
+        if (!db.indices.empty()) { Part p; p.name = "ground:distant:" + key; p.mat = "road:grass"; p.pri = PRI_DISTANT; p.d = pack(db, false); out.parts.push_back(std::move(p)); need(out, "roads/grass", "/public/roads/grass.png"); }
+      }
+      int gi = 0;
+      for (InstGroup& g : insts) {
+        Part p; p.name = "street_inst:" + key + ":" + std::to_string(gi++); p.mat = "cartoonStatic"; p.tag = "solid"; p.pri = 0;
+        p.nv = (int64_t)g.tpl.vertexCount(); p.nt = (int64_t)g.tpl.indices.size() / 3; p.ninst = (int64_t)g.xf.size();
+        if (std::getenv("GP_DEBUG")) UtilityFunctions::print(String("GPI ") + String(key.c_str()) + " nv=" + String::num_int64(p.nv) + " tris=" + String::num_int64(p.nt) + " n=" + String::num_int64(p.ninst));
+        p.mesh = toMesh(pack(g.tpl, true), false);
+        p.mm.instantiate(); p.mm->set_transform_format(MultiMesh::TRANSFORM_3D); p.mm->set_mesh(p.mesh); p.mm->set_instance_count((int32_t)g.xf.size());
+        for (size_t i = 0; i < g.xf.size(); i++) p.mm->set_instance_transform((int32_t)i, g.xf[i]);
+        out.parts.push_back(std::move(p));
+        need(out, "rock", "/public/rocks/textures/rock_grey_diff.jpg", true);
+      }
+    } catch (const std::exception& e) { out.error = std::string("tile ") + key + ": " + e.what(); }
+    // the landmarks that stand in this tile
+    for (LM& m : lms) {
+      if (!m.resolved) continue;
+      try {
+        if (!m.placed) {  // the owning tile: where the placement puts the model
+          const auto hAt = [this](double x, double z) { return city->terrain->heightAt(x, z); };
+          double ocx = 0, ocz = 0; lmk::owner(m.in, hAt, ocx, ocz);
+          m.tx = (int)std::floor(ocx / TILE); m.tz = (int)std::floor(ocz / TILE); m.placed = true;
+          { double hx, hy, hz, hr; if (lmk::host(m.in, hAt, hx, hy, hz, hr)) statues.host(m.name, hx, hy, hz, hr); }
+        }
+      } catch (const std::exception& e) { out.error += std::string(" landmark ") + m.name + ": " + e.what(); m.resolved = false; continue; }
+      if (m.tx != tx || m.tz != tz) continue;
+      try {
+        geo::MeshBuilder mb, lmHard, lmSoft;
+        std::vector<double> lmClocks;
+        if (!buildLandmark(m, mb, &lmHard, &lmSoft, &lmClocks) || mb.indices.empty()) continue;
+        // landmarks.ts:1903 a tile's landmarks' shadows are one hard and one soft mesh per home tile (here: the owning tile's parts)
+        if (!sp_lm_enabled()) { lmHard = geo::MeshBuilder(); lmSoft = geo::MeshBuilder(); }
+        for (int s2 = 0; s2 < 2; s2++) {
+          geo::MeshBuilder& sb = s2 ? lmSoft : lmHard;
+          if (sb.indices.empty()) continue;
+          Part sp; sp.name = std::string(s2 ? "landmark:shadow:soft:" : "landmark:shadow:") + m.name; sp.mat = s2 ? "shadowSoft" : "shadow"; sp.pri = s2 ? PRI_SHADOW_SOFT_LM : PRI_SHADOW_LM;
+          sp.d = pack(sb, true); sp.nv = sp.d.P.size(); sp.nt = sp.d.I.size() / 3; sp.mesh = toMesh(sp.d, false); sp.d = PackedMesh();
+          if (std::getenv("GP_DEBUG")) UtilityFunctions::print(String("LMSHADOW ") + String(m.name.c_str()) + " " + String(sp.mat.c_str()) + " tris=" + String::num_int64(sp.nt));
+          out.parts.push_back(std::move(sp));
+        }
+        Part p; p.name = "landmark_" + m.name; p.mat = m.stone ? "cartoonLandmark" : "cartoonLandmarkPlain"; p.pri = 0;
+        p.d = pack(mb, true);
+        out.parts.push_back(std::move(p)); out.landmarks++;
+        need(out, "rock", "/public/rocks/textures/rock_grey_diff.jpg", true);
+        // landmarks.ts:1854 clocks.ts Clocks.raise: the hands of the model's clock dials (clockFace), the same part and material as a street clock's (clock-hands-port turns them with the time)
+        if (!lmClocks.empty() && gq::cfg().clockHands != 0 && !std::getenv("GP_NOCLOCKS")) {
+          std::vector<geo::ClockReq> reqs;
+          for (size_t i = 0; i + 9 < lmClocks.size(); i += 10) { geo::ClockReq k; k.x = lmClocks[i]; k.y = lmClocks[i + 1]; k.z = lmClocks[i + 2]; k.nx = lmClocks[i + 3]; k.nz = lmClocks[i + 4]; k.r = lmClocks[i + 5]; k.hasHands = lmClocks[i + 6] != 0; k.hands = {lmClocks[i + 7], lmClocks[i + 8], lmClocks[i + 9]}; reqs.push_back(k); }
+          geo::MeshBuilder hb; geo::clocks::raise(reqs, hb, [](double, double) { return 0.0; });  // (placed in world coordinates already: no ground to add)
+          if (!hb.indices.empty()) {
+            Part cp; cp.name = "clockhands:lm:" + m.name; cp.mat = "clockHands"; cp.tag = city->region["timeZone"].type == geo::Json::Str ? city->region["timeZone"].s : std::string(); cp.d = pack(hb, false); out.parts.push_back(std::move(cp)); out.clockHands += (long)reqs.size();
+            std::fprintf(stderr, "[clocks] landmark %s: %d dial(s), hands baked\n", m.name.c_str(), (int)reqs.size());
+          }
+        }
+      } catch (const std::exception& e) { out.error += std::string(" landmark ") + m.name + ": " + e.what(); }
+    }
+    // GP_LAYERMS=1: one LAYERMS line per tile with each layer's share of the build (ms), for profiling the worker
+    static const bool lmsOn = std::getenv("GP_LAYERMS") != nullptr;
+    std::string lms; auto lt = t0;
+    auto LMS = [&](const char* n) { if (!lmsOn) return; auto t = std::chrono::steady_clock::now(); char b[48]; std::snprintf(b, sizeof b, " %s=%.1f", n, std::chrono::duration<double, std::milli>(t - lt).count()); lms += b; lt = t; };
+    LMS("base");
+    try { layers.tile(key, tx, tz, out); } catch (const std::exception& e) { out.error += std::string(" layers ") + key + ": " + e.what(); }
+    LMS("layers");
+    try { extras.tile(key, tx, tz, out); } catch (const std::exception& e) { out.error += std::string(" extras ") + key + ": " + e.what(); }
+    LMS("extras");
+    try { boats.tile(key, tx, tz, out); } catch (const std::exception& e) { out.error += std::string(" boats ") + key + ": " + e.what(); }
+    LMS("boats");
+    try { arcades.tile(key, tx, tz, out); } catch (const std::exception& e) { out.error += std::string(" arcades ") + key + ": " + e.what(); }
+    LMS("arcades");
+    try { houses.tile(key, tx, tz, out); } catch (const std::exception& e) { out.error += std::string(" houses ") + key + ": " + e.what(); }
+    LMS("houses");
+    try { statues.tile(key, tx, tz, out); } catch (const std::exception& e) { out.error += std::string(" statues ") + key + ": " + e.what(); }
+    LMS("statues");
+    try { const size_t n0 = out.parts.size(); roadSigns.tile(key, tx, tz, out); if (out.parts.size() > n0) need(out, roadSigns.atlasKey(), roadSigns.atlasPath()); } catch (const std::exception& e) { out.error += std::string(" roadsigns ") + key + ": " + e.what(); }
+    LMS("roadsigns");
+    try { cemeteries.tile(key, tx, tz, out); } catch (const std::exception& e) { out.error += std::string(" cemeteries ") + key + ": " + e.what(); }
+    LMS("cemeteries");
+    try { overhead.tile(key, tx, tz, out); } catch (const std::exception& e) { out.error += std::string(" overhead ") + key + ": " + e.what(); }
+    LMS("overhead");
+    try { terraces.tile(key, tx, tz, out); } catch (const std::exception& e) { out.error += std::string(" terraces ") + key + ": " + e.what(); }
+    LMS("terraces");
+    try { const size_t n0 = out.parts.size(); signs.tile(key, tx, tz, out); if (out.parts.size() > n0) need(out, SignsBuilder::atlasKey(), SignsBuilder::atlasPath()); } catch (const std::exception& e) { out.error += std::string(" signs ") + key + ": " + e.what(); }
+    LMS("signs");
+    try { const size_t n0 = out.parts.size(); quick.tile(key, out); for (size_t i = n0; i < out.parts.size(); i++) if (out.parts[i].mat == "metroSign") { need(out, "metrosign", "/port/assets/metrosign.png", true); break; } } catch (const std::exception& e) { out.error += std::string(" quickmarks ") + key + ": " + e.what(); }
+    LMS("quickmarks");
+    try { const size_t n0 = out.parts.size(); flagsB.tile(key, tx, tz, out); if (out.parts.size() > n0) need(out, FlagsBuilder::atlasKey(), FlagsBuilder::atlasPath(), true); } catch (const std::exception& e) { out.error += std::string(" flags ") + key + ": " + e.what(); }
+    LMS("flags");
+    if (!pendingIvy.indices.empty()) {  // city.ts:7043 `ivy:${k}`: cartoonMaterial('cartoonStatic', false), group building (the foliage surface in the vertex alpha)
+      Part p; p.name = "ivy:" + key; p.mat = "cartoonStatic"; p.tag = "solid"; p.pri = 0; p.d = pack(pendingIvy, true);
+      out.parts.push_back(std::move(p)); ivyTris += (long)pendingIvy.indices.size() / 3; ivyTiles++;
+      pendingIvy = geo::MeshBuilder();
+    }
+    try { const size_t n0 = out.parts.size(); mosaicsB.tile(key, tx, tz, out);  /* (the atlas is loaded as painted: the TS uvs measure v from the canvas top, tested by pixel counts) */ if (out.parts.size() > n0) need(out, MosaicsBuilder::atlasKey(), MosaicsBuilder::atlasPath(), false); } catch (const std::exception& e) { out.error += std::string(" mosaics ") + key + ": " + e.what(); }
+    LMS("mosaics");
+    for (const Part& p : out.parts) if (startsWith(p.mat, "cartoon")) { need(out, "rock", "/public/rocks/textures/rock_grey_diff.jpg", true); break; }
+    // the ArrayMesh is made here on the worker (the packed arrays are converted to the GPU vertex format at this call: ~100 ms for a dense tile)
+    for (Part& p : out.parts) { if (p.special == 2 || p.mesh.is_valid()) continue; p.nv = p.d.P.size(); p.nt = p.d.I.size() / 3; p.mesh = toMesh(p.d, true); p.d = PackedMesh(); }
+    LMS("toMesh");
+    if (lmsOn) std::fprintf(stderr, "LAYERMS %s%s\n", key.c_str(), lms.c_str());
+    out.nParts = (long)out.parts.size();
+    out.ms = (long)std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count();
+  }
+};
+
+// ---- main thread: materials -----------------------------------------------------------------------------------------------------------
+struct GroundMats {
+  bool paris = false;
+  int64_t clockLast = -1000000;
+  std::map<std::string, Ref<ShaderMaterial>> mats;
+  std::map<std::string, Ref<Shader>> shaders;
+  std::map<std::string, Ref<ImageTexture>> tex;
+  Ref<ImageTexture> atlas;
+  std::shared_ptr<LayersShared> L;  // set by the first layers part seen (get): frame() then runs the tunnels and the near grass
+
+  void addImages(const std::vector<std::pair<std::string, Ref<Image>>>& v) {
+    for (const auto& kv : v) if (kv.second.is_valid()) tex[kv.first] = ImageTexture::create_from_image(kv.second);
+  }
+  Ref<Shader> shaderFor(const std::string& inc, const std::string& defs, bool layer, bool blend, bool cullBack) {
+    const std::string key = inc + "|" + defs + (layer ? "L" : "O") + (blend ? "B" : "") + (cullBack ? "C" : "");
+    auto it = shaders.find(key);
+    if (it != shaders.end()) return it->second;
+    Ref<Shader> s; s.instantiate();
+    const std::string code = std::string("shader_type spatial;\nrender_mode unshaded, ") + (blend ? "blend_mix, " : "") + (cullBack ? "cull_back" : "cull_disabled") +
+      ", depth_draw_" + (layer ? "never" : "opaque") + ", fog_disabled;\n" + defs + "#include \"res://shaders/port/" + inc + ".gdshaderinc\"\n";
+    s->set_code(String(code.c_str()));
+    shaders[key] = s;
+    return s;
+  }
+  /** a shader whose render_mode is given whole (the generated wrappers' lines, port/shaders/*.gdshader) */
+  Ref<Shader> shaderRaw(const std::string& inc, const std::string& mode) {
+    const std::string key = "raw:" + inc + "|" + mode;
+    auto it = shaders.find(key);
+    if (it != shaders.end()) return it->second;
+    Ref<Shader> s; s.instantiate();
+    s->set_code(String(("shader_type spatial;\nrender_mode " + mode + ";\n#include \"res://shaders/port/" + inc + ".gdshaderinc\"\n").c_str()));
+    shaders[key] = s;
+    return s;
+  }
+  static void look(const Ref<ShaderMaterial>& m) {  // DAYLIGHT (the TS frame), as city_port.cpp applyLook
+    lk::apply(m);
+    m->set_shader_parameter("eye", Vector3(0, 1e5f, 0));
+    m->set_shader_parameter("camPos", Vector3(0, 1e5f, 0));
+  }
+  Ref<Texture2D> texOf(const std::string& k) { auto it = tex.find(k); return it == tex.end() ? Ref<Texture2D>() : Ref<Texture2D>(it->second); }
+
+  // road-material.ts:944 roadMaterial(surface, variant) defines + uniforms (Mobile tier: ROAD_DETAIL 1)
+  static std::string trailDefs(const std::string& s) {
+    if (s == "asphalt") return "#define TRAIL 1\n#define TR_RAG 0.07\n#define TR_WORN 1.0\n#define TR_SMOOTH 0.0\n#define TR_PEBBLES 0.0\n#define TR_PEBBLE 0.05\n#define TR_LEAVES 0.05\n#define TR_RILLS 0.0\n#define TR_SHEEN 0.6\n";
+    if (s == "dirt") return "#define TRAIL 2\n#define TR_RAG 0.36\n#define TR_WORN 0.86\n#define TR_SMOOTH 0.55\n#define TR_PEBBLES 0.12\n#define TR_PEBBLE 0.06\n#define TR_LEAVES 0.16\n#define TR_RILLS 0.35\n#define TR_SHEEN 0.06\n";
+    if (s == "gravel") return "#define TRAIL 3\n#define TR_RAG 0.26\n#define TR_WORN 1.08\n#define TR_SMOOTH 0.45\n#define TR_PEBBLES 0.5\n#define TR_PEBBLE 0.045\n#define TR_LEAVES 0.08\n#define TR_RILLS 0.15\n#define TR_SHEEN 0.05\n";
+    if (s == "sand") return "#define TRAIL 4\n#define TR_RAG 0.1\n#define TR_WORN 0.93\n#define TR_SMOOTH 0.5\n#define TR_PEBBLES 0.28\n#define TR_PEBBLE 0.035\n#define TR_LEAVES 0.06\n#define TR_RILLS 0.4\n#define TR_SHEEN 0.1\n";
+    return "";
+  }
+
+  Ref<ShaderMaterial> get(const Part& p) {
+    if (p.special) { if (p.sh && !L) L = p.sh; if (p.special == 2) return Ref<ShaderMaterial>(); }
+    const std::string ckey = p.mat + "|" + p.tag;
+    auto it = mats.find(ckey);
+    if (it != mats.end()) return it->second;
+    const Kind k = classify(p.name, p.mat);
+    Ref<ShaderMaterial> m; m.instantiate();
+    if (startsWith(p.mat, "road:")) {
+      const std::string surface = roadSurface(p.mat);
+      const size_t c = p.mat.find(':', 5);
+      const std::string variant = c == std::string::npos ? "" : p.mat.substr(c + 1);
+      std::string defs;
+      const bool carriage = variant == "layer:carriage", trail = variant == "layer:trail";
+      const bool look_ = trail && !trailDefs(surface).empty();
+      if (trail) defs += trailDefs(surface);
+      if (variant == "layer:corridor") defs += paris ? "#define PAVE 2\n" : "#define PAVE 1\n";
+      if (carriage) defs += paris ? "#define KERB 2\n" : "#define KERB 1\n";
+      if (surface == "cobblestone" && (variant.empty() || carriage)) defs += "#define COBBLE 1\n";
+      m->set_shader(shaderFor("road-material", defs, k.layer, false, false));
+      m->set_shader_parameter("surfaceTex", texOf("roads/" + surface));
+      m->set_shader_parameter("pageMetres", 6.0f);
+      const bool marked = (surface == "asphalt" || surface == "concrete") && !look_;
+      m->set_shader_parameter("marked", marked ? 1.0f : 0.0f);
+      m->set_shader_parameter("lanes", (carriage || (variant.empty() && marked)) ? 1.0f : 0.0f);
+      m->set_shader_parameter("cliff", ((surface == "grass" || surface == "dirt" || surface == "sand") && variant.empty()) ? 1.0f : 0.0f);
+      m->set_shader_parameter("wetness", 0.0f);
+      look(m);
+    } else if (startsWith(p.mat, "facade:")) {
+      const bool ground = p.mat == "facade:brutalist:ground";
+      m->set_shader(shaderFor("facade-material", ground ? "#define GRASS_AREAS 1\n#define PLAZA_AREAS 1\n#define LITTER_SITE -1\n" : "#define LITTER_SITE 2\n", k.layer, false, false));
+      m->set_shader_parameter("wallTex", texOf("walls/" + geo::wallPageOf("brutalist")));
+      if (atlas.is_valid()) m->set_shader_parameter("atlasTex", atlas);
+      m->set_shader_parameter("stoneKind", 0.0f); m->set_shader_parameter("pageCourses", 0.0f);
+      m->set_shader_parameter("glassMix", Vector4(0.1f, 0.05f, 0.35f, 0.1f)); m->set_shader_parameter("glassCoat", 0.3f);  // GLASS_LOOKS.brutalist
+      m->set_shader_parameter("flatGround", ground ? 1.0f : 0.0f);
+      m->set_shader_parameter("weathering", 1.0f);
+      look(m);
+    } else if (p.mat == "water") {
+      m->set_shader(shaderFor("water-material", "", true, true, false));
+      m->set_shader_parameter("deep", Vector3(0.07f, 0.11f, 0.12f));
+      m->set_shader_parameter("time", 0.0f);
+      look(m);
+    } else if (p.mat == "rockFace") {  // cliffs.ts: rock-material.ts (triplanar photographed rock; plain COLOR = the builder's tint)
+      m->set_shader(shaderFor("rock-material", "", false, false, true));
+      m->set_shader_parameter("greyTex", texOf("rockGrey")); m->set_shader_parameter("crackedTex", texOf("rockCracked")); m->set_shader_parameter("darkTex", texOf("rockDark"));
+      look(m);
+    } else if (p.mat == "fountain") {  // fountains.ts: kind / shimmer in CUSTOM0; the TS hard-codes its fog (fountains.ts:75)
+      m->set_shader(shaderRaw("fountains", "unshaded, blend_mix, cull_disabled, depth_draw_never, fog_disabled"));
+      m->set_shader_parameter("fogColour", Vector3(0.78f, 0.83f, 0.88f)); m->set_shader_parameter("fogDensity", 0.0009f); m->set_shader_parameter("time", 0.0f);
+    } else if (p.mat == "waterFlow" || p.mat == "waterPool" || p.mat == "waterSplash") {  // water.ts: the pool writes depth (things stand in it), the moving water does not
+      const bool pool = p.mat == "waterPool";
+      m->set_shader(shaderRaw(p.mat == "waterFlow" ? "water-flow" : pool ? "water-pool" : "water-splash", std::string("unshaded, blend_mix, cull_disabled, depth_draw_") + (pool ? "always" : "never") + ", fog_disabled"));
+      look(m);
+      m->set_shader_parameter("skyTop", lk::v3(lk::state().d.zenith)); m->set_shader_parameter("skyLow", lk::v3(lk::state().d.horizon));
+      m->set_shader_parameter("light", 1.0f); m->set_shader_parameter("time", 0.0f); m->set_shader_parameter("cameraPosition", Vector3(0, 1e5f, 0));
+    } else if (p.mat == "mosaics") {  // street-mosaics.ts mosaicTile: the atlas, unlit, alpha-cut, both faces, nudged toward the eye (shaders/street-mosaics.gdshaderinc BJS_ZBIAS)
+      m->set_shader(shaderRaw("street-mosaics", "unshaded, cull_disabled, depth_draw_opaque, fog_disabled"));
+      m->set_shader_parameter("tiles", texOf(MosaicsBuilder::atlasKey()));
+      look(m);
+    } else if (p.mat == "flags") {  // flags.ts flagMaterial: the atlas, unlit, both faces; a gust sway in the vertex shader (shaders/flags-port.gdshaderinc, flags_port.cpp)
+      m->set_shader(shaderRaw("flags-port", "unshaded, cull_disabled, depth_draw_opaque, fog_disabled"));
+      m->set_shader_parameter("atlas", texOf(FlagsBuilder::atlasKey()));
+      look(m);
+    } else if (p.mat == "clockHands") {  // clocks.ts Clocks.update: the hands turn about their dial's axis (shaders/clock-hands-port.gdshaderinc); frame() sets the angles
+      m->set_shader(shaderRaw("clock-hands-port", "unshaded, cull_disabled, depth_draw_opaque, fog_disabled"));
+      look(m);
+    } else if (p.mat == "metroSign") {  // metrosigns.ts signMaterial: the lettered pill (port/tools/metrosign-atlas.mjs), unlit, both faces (shaders/metrosign-port.gdshaderinc)
+      m->set_shader(shaderRaw("metrosign-port", "unshaded, cull_disabled, depth_draw_opaque, fog_disabled"));
+      m->set_shader_parameter("sign", texOf("metrosign"));
+      look(m);
+    } else if (startsWith(p.mat, "roadSign:")) {  // road-signs.ts: the catalogue's face atlas, alpha-tested, shaded by facing (shaders/road-signs.gdshader)
+      m->set_shader(shaderRaw("road-signs", "unshaded, cull_back, depth_draw_opaque, fog_disabled"));
+      m->set_shader_parameter("faces", texOf(p.mat));
+      look(m);
+    } else if (startsWith(p.mat, "shopSign:")) {  // signs.ts: the board's tint and the lettering's ink (shaders/port/signs-port.gdshaderinc; signs_port.cpp)
+      const bool cull = p.mat.back() == 'c';
+      m->set_shader(shaderRaw("signs-port", std::string("unshaded, ") + (cull ? "cull_back" : "cull_disabled") + ", depth_draw_opaque, fog_disabled"));
+      m->set_shader_parameter("glyphs", texOf(SignsBuilder::atlasKey()));
+      float ir = 1, ig = 1, ib = 1; std::sscanf(p.mat.c_str() + 9, "%f,%f,%f", &ir, &ig, &ib);
+      m->set_shader_parameter("ink", Vector3(ir, ig, ib));
+      m->set_shader_parameter("range", (float)gq::cfg().signRange);
+      look(m);
+    } else if (p.mat == "courtGlass") {  // city.ts:172 courtGlassMaterial: white vertex colours at alpha 0.32, double sided (daytime: unshaded)
+      Ref<Shader> sh; sh.instantiate();
+      sh->set_code("shader_type spatial;\nrender_mode unshaded, blend_mix, cull_disabled, depth_draw_never, fog_disabled;\nvoid fragment() { ALBEDO = COLOR.rgb; ALPHA = 0.32; }\n");
+      m->set_shader(sh);
+    } else if (p.mat == "tunnelUnlit") {  // render/tunnels.ts:561 the tunnel's own lamplight: the baked vertex colours, as written (display space)
+      Ref<Shader> sh; sh.instantiate();
+      sh->set_code("shader_type spatial;\nrender_mode unshaded, cull_back, fog_disabled;\nvoid fragment() { vec3 c = clamp(COLOR.rgb, 0.0, 1.0); ALBEDO = c * (c * (c * 0.305306011 + 0.682171111) + 0.012522878); }\n");
+      m->set_shader(sh);
+    } else if (p.mat == "lampGlow") {  // render/lamp-glow.ts material(): additive, no depth write
+      lamps::material(m);
+    } else if (p.mat == "cartoonInst") {  // cemeteries.ts: cartoonMaterial (instanced): INSTANCE_CUSTOM is instColor (recolour where the vertex alpha is 1)
+      m->set_shader(shaderFor("cartoon-material", "", false, false, true));
+      m->set_shader_parameter("stone", 0.0f); m->set_shader_parameter("flood", 0.0f); m->set_shader_parameter("marine", 0.0f);
+      m->set_shader_parameter("rockTex", texOf("rock"));
+      look(m);
+    } else {  // cartoonStatic / cartoonDeck / cartoonLandmark / cartoonLandmarkPlain / cartoonBridge / cartoonQuay / cartoonTunnelFace
+      const bool lm = p.mat == "cartoonLandmark" || p.mat == "cartoonLandmarkPlain" || p.mat == "cartoonBridge";
+      m->set_shader(shaderFor("cartoon-material-static", "", k.layer, false, p.mat != "cartoonDeck"));  // the decks are double sided (city.ts:6396)
+      m->set_shader_parameter("stone", (p.mat == "cartoonLandmark" || p.mat == "cartoonBridge") ? 1.0f : 0.0f);
+      m->set_shader_parameter("flood", lm ? 1.0f : 0.0f);
+      m->set_shader_parameter("marine", p.mat == "cartoonBoat" ? 1.0f : 0.0f);
+      m->set_shader_parameter("rockTex", texOf("rock"));
+      look(m);
+    }
+    m->set_render_priority(p.pri);
+    mats[ckey] = m;
+    return m;
+  }
+  /** per frame: the camera in the TS frame (z negated) and the clock */
+  void frame(const Vector3& ts, double seconds) {
+    const auto pf0 = std::chrono::steady_clock::now();
+    if (L) layersFrame(*L, ts, seconds);
+    const auto pf1 = std::chrono::steady_clock::now();
+    struct PfEnd { std::chrono::steady_clock::time_point a, b; size_t n; ~PfEnd() { if (!geo::profOn()) return; const auto c = std::chrono::steady_clock::now(); const double t = std::chrono::duration<double, std::milli>(c - a).count(); if (t > 5) std::fprintf(stderr, "GP_PROFILE gmats layersFrame=%.1f mats=%.1f (%zu)\n", std::chrono::duration<double, std::milli>(b - a).count(), std::chrono::duration<double, std::milli>(c - b).count(), n); } } pfEnd{pf0, pf1, mats.size()};
+    for (auto& kv : mats) {
+      kv.second->set_shader_parameter("camPos", ts); kv.second->set_shader_parameter("eye", ts);
+      if (startsWith(kv.first, "clockHands|")) {  // clocks.ts update(): once a second, in the region's own time zone (the part's tag)
+        using namespace std::chrono;
+        const int64_t ms = duration_cast<milliseconds>(system_clock::now().time_since_epoch()).count();
+        if (ms - clockLast >= 1000) { clockLast = ms; const geo::clocks::Angles a = geo::clocks::handAngles(geo::clocks::clockTime(ms, kv.first.substr(11))); kv.second->set_shader_parameter("angles", Vector2((float)a.hour, (float)a.minute)); }
+      } else if (kv.first == "water|") kv.second->set_shader_parameter("time", (float)seconds);
+      else if (startsWith(kv.first, "fountain|")) kv.second->set_shader_parameter("time", (float)std::fmod(seconds, 3600.0));  // (the TS clock is performance.now() / 1000)
+      else if (startsWith(kv.first, "water") ) {  // water.ts material(): time and light per frame; the pool's Fresnel needs the camera
+        kv.second->set_shader_parameter("time", (float)std::fmod(seconds, 3600.0));
+        kv.second->set_shader_parameter("light", (float)(1 - 0.7 * lk::state().NIGHT));
+        kv.second->set_shader_parameter("cameraPosition", ts);
+      }
+    }
+  }
+};
+
+/** the node that draws a part: a MeshInstance3D, or a MultiMeshInstance3D for an instanced model */
+inline Node3D* makeNode(const Part& pt, const Ref<ShaderMaterial>& mat, const String& name) {
+  if (pt.special == 2) return layersNode(pt, name);  // the grass mask's holder: no mesh, ties the tile's raster to the tile's lifetime
+  if (pt.mm.is_valid()) {
+    MultiMeshInstance3D* mi = memnew(MultiMeshInstance3D);
+    mi->set_name(name); mi->set_multimesh(pt.mm); mi->set_material_override(mat);
+    if (pt.mat == "cartoonInst" && gq::cfg().cemeteryRange > 0) mi->set_visibility_range_end((float)gq::cfg().cemeteryRange);  // cemeteries.ts: NEAR/FAR streaming, here a range
+    return mi;
+  }
+  pt.mesh->surface_set_material(0, mat);
+  MeshInstance3D* mi = memnew(MeshInstance3D);
+  mi->set_name(name); mi->set_mesh(pt.mesh);
+  if (startsWith(pt.name, "ivy:") && gq::cfg().ivyRange > 0) mi->set_visibility_range_end((float)gq::cfg().ivyRange);  // building-ivy.ts: mobile draws the ivy of the walls near only
+  if (pt.mat == "shadow" || pt.mat == "shadowSoft" || pt.mat == "shadowLeaf") { mi->add_to_group("gp_tun_hide"); if (layersCameraInside()) mi->set_visible(false); }  // tunnels.ts:265: no ground shadow decals while inside a bore
+  if (pt.special == 1) layersRegister(pt, mi);  // a tunnel mesh: the visibility state machine toggles it
+  return mi;
+}
+
+}  // namespace gp

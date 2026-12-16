@@ -1,0 +1,138 @@
+// geo::MeshBuilder — src/render/buildings.ts MeshBuilder (geometry streams only) and its caps:
+// capPolygon, capPolygonWithHoles, subdivideLastTriangles, pushUpward. Line-by-line port; doubles throughout,
+// as JS numbers are (narrowed to float only at upload, as toVertexData does). docs/NATIVE-PORT-PLAN.md workstream A.
+#pragma once
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <cstdint>
+#include <vector>
+#include "earcut.hpp"
+#include "jsnum.hpp"
+
+namespace geo {
+
+struct P2 { double x, z; };
+using Ring = std::vector<P2>;
+using V3 = std::array<double, 3>;
+using V2 = std::array<double, 2>;
+
+constexpr double WALL_PAGE_METRES = 2.4;
+
+/** buildings.ts MeshBuilder.clocks entry: a dial's centre, its outward normal (x, z), its radius and its hands' colour (render/clocks.ts raises hands over it) */
+struct ClockReq { double x = 0, y = 0, z = 0, nx = 0, nz = 0, r = 0; bool hasHands = false; std::array<double, 3> hands{0.08, 0.08, 0.08}; };
+
+struct MeshBuilder {
+  std::vector<double> positions, normals, uvs, colors;
+  std::vector<ClockReq> clocks;  // parts.ts clockFace's hands request (render/clocks.ts); not geometry, not merged by append
+  /** the weathering channel (buildings.ts:99 uvs2): per vertex the building's foot and seed; written by buildBuilding, padded with NO_FOOT */
+  std::vector<double> uvs2;
+  std::vector<uint32_t> indices;
+
+  size_t vertexCount() const { return positions.size() / 3; }
+
+  // One quad, wound so its face points along n. uv is the four corners, bl, br, tr, tl.
+  void quad(const std::array<V3, 4>& p, const V3& n, const std::array<V2, 4>& uv, const V3& tint, double kind) {
+    const uint32_t base = (uint32_t)vertexCount();
+    for (int i = 0; i < 4; i++) {
+      positions.insert(positions.end(), {p[i][0], p[i][1], p[i][2]});
+      normals.insert(normals.end(), {n[0], n[1], n[2]});
+      uvs.insert(uvs.end(), {uv[i][0], uv[i][1]});
+      colors.insert(colors.end(), {tint[0], tint[1], tint[2], kind});
+    }
+    const double ax = p[1][0] - p[0][0], ay = p[1][1] - p[0][1], az = p[1][2] - p[0][2];
+    const double bx = p[2][0] - p[0][0], by = p[2][1] - p[0][1], bz = p[2][2] - p[0][2];
+    const double facing = (ay * bz - az * by) * n[0] + (az * bx - ax * bz) * n[1] + (ax * by - ay * bx) * n[2];
+    if (facing > 0) indices.insert(indices.end(), {base, base + 2, base + 1, base, base + 3, base + 2});
+    else indices.insert(indices.end(), {base, base + 1, base + 2, base, base + 2, base + 3});
+  }
+
+  void capVertex(double x, double y, double z, double uvScale, const V3& tint, double kind) {
+    positions.insert(positions.end(), {x, y, z});
+    normals.insert(normals.end(), {0, 1, 0});
+    uvs.insert(uvs.end(), {x / uvScale, z / uvScale});
+    colors.insert(colors.end(), {tint[0], tint[1], tint[2], kind});
+  }
+};
+
+// Each triangle wound to face UP, from its own corners (the y of (b − a) × (c − a); negative is drawn).
+inline void pushUpward(MeshBuilder& out, uint32_t base, const std::vector<uint32_t>& tris, const std::vector<P2>& pts) {
+  for (size_t i = 0; i + 2 < tris.size(); i += 3) {
+    const P2 &a = pts[tris[i]], &b = pts[tris[i + 1]], &c = pts[tris[i + 2]];
+    const double ny = (b.z - a.z) * (c.x - a.x) - (b.x - a.x) * (c.z - a.z);
+    if (ny <= 0) out.indices.insert(out.indices.end(), {base + tris[i], base + tris[i + 1], base + tris[i + 2]});
+    else out.indices.insert(out.indices.end(), {base + tris[i], base + tris[i + 2], base + tris[i + 1]});
+  }
+}
+
+// Longest-edge bisection of every triangle from indexStart on (subdivideLastTrianglesSteps, run to the end).
+inline void subdivideLastTriangles(MeshBuilder& out, size_t indexStart, double y, const V3& tint, double kind,
+                                   double uvScale, double maxEdge) {
+  std::vector<uint32_t> old(out.indices.begin() + indexStart, out.indices.end());
+  out.indices.resize(indexStart);
+  auto get = [&](uint32_t i) { return P2{out.positions[i * 3], out.positions[i * 3 + 2]}; };
+  struct T { P2 a, b, c; int depth; };
+  std::vector<T> stack;
+  for (size_t i = 0; i + 2 < old.size(); i += 3) {
+    stack.push_back({get(old[i]), get(old[i + 1]), get(old[i + 2]), 0});
+    while (!stack.empty()) {
+      const T t = stack.back();
+      stack.pop_back();
+      const P2 &a = t.a, &b = t.b, &c = t.c;
+      const double dAB = jsHypot({a.x - b.x, a.z - b.z});
+      const double dBC = jsHypot({b.x - c.x, b.z - c.z});
+      const double dCA = jsHypot({c.x - a.x, c.z - a.z});
+      const double m = std::max({dAB, dBC, dCA});
+      if (m <= maxEdge || t.depth > 12) {
+        const uint32_t nbase = (uint32_t)out.vertexCount();
+        for (const P2* p : {&a, &b, &c}) out.capVertex(p->x, y, p->z, uvScale, tint, kind);
+        out.indices.insert(out.indices.end(), {nbase, nbase + 1, nbase + 2});
+        continue;
+      }
+      if (m == dAB) {
+        const P2 mid{(a.x + b.x) / 2, (a.z + b.z) / 2};
+        stack.push_back({mid, b, c, t.depth + 1});
+        stack.push_back({a, mid, c, t.depth + 1});
+      } else if (m == dBC) {
+        const P2 mid{(b.x + c.x) / 2, (b.z + c.z) / 2};
+        stack.push_back({mid, c, a, t.depth + 1});
+        stack.push_back({b, mid, a, t.depth + 1});
+      } else {
+        const P2 mid{(c.x + a.x) / 2, (c.z + a.z) / 2};
+        stack.push_back({mid, a, b, t.depth + 1});
+        stack.push_back({c, mid, b, t.depth + 1});
+      }
+    }
+  }
+}
+
+inline void capPolygonWithHoles(MeshBuilder& out, const std::vector<Ring>& rings, double y, const V3& tint, double kind,
+                                double uvScale = WALL_PAGE_METRES, double maxEdge = 0) {
+  if (rings.empty() || rings[0].size() < 3) return;
+  std::vector<double> flat;
+  std::vector<uint32_t> holes;
+  std::vector<P2> all;
+  for (size_t r = 0; r < rings.size(); r++) {
+    if (r > 0) holes.push_back((uint32_t)all.size());
+    for (const P2& p : rings[r]) { flat.push_back(p.x); flat.push_back(p.z); all.push_back(p); }
+  }
+  const auto tris = earcut(flat, holes);
+  const uint32_t base = (uint32_t)out.vertexCount();
+  for (const P2& p : all) out.capVertex(p.x, y, p.z, uvScale, tint, kind);
+  const size_t indexStart = out.indices.size();
+  pushUpward(out, base, tris, all);
+  if (maxEdge > 0) subdivideLastTriangles(out, indexStart, y, tint, kind, uvScale, maxEdge);
+}
+
+inline void capPolygon(MeshBuilder& out, const Ring& ring, double y, const V3& tint, double kind,
+                       double uvScale = WALL_PAGE_METRES) {
+  if (ring.size() < 3) return;
+  std::vector<double> flat;
+  for (const P2& p : ring) { flat.push_back(p.x); flat.push_back(p.z); }
+  const auto tris = earcut(flat, {});
+  const uint32_t base = (uint32_t)out.vertexCount();
+  for (const P2& p : ring) out.capVertex(p.x, y, p.z, uvScale, tint, kind);
+  pushUpward(out, base, tris, ring);
+}
+
+}  // namespace geo

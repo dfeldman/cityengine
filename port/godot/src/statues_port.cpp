@@ -1,0 +1,488 @@
+// statues_port.cpp — see statues_port.h. Counterparts: render/statues.ts (Statues), render/vases.ts (Vases), render/paris/roundabout-monuments.ts; geo/statues.hpp, geo/vases.hpp.
+#include "ground_port.h"  // first: the geo headers behind it (see layers_port.cpp)
+#include "statues_port.h"
+#include "quality.h"
+#include "../../geo/statues.hpp"
+#include "../../geo/vases.hpp"
+#include "../../geo/ride/overrides.hpp"
+
+#include <godot_cpp/classes/gltf_document.hpp>
+#include <godot_cpp/classes/gltf_state.hpp>
+#include <godot_cpp/classes/standard_material3d.hpp>
+#include <godot_cpp/classes/worker_thread_pool.hpp>
+#include <godot_cpp/classes/mesh.hpp>
+#include <godot_cpp/core/class_db.hpp>
+
+#include <chrono>
+#include <cstdlib>
+#include <deque>
+#include <fstream>
+#include <mutex>
+
+namespace gp {
+using namespace godot;
+namespace gs = geo::statues;
+
+namespace {
+bool envOn(const char* n) { const char* v = std::getenv(n); return v && *v && std::string(v) != "0"; }
+std::string readAll(const std::string& p) { try { return geo::cityReadFile(p); } catch (...) { return ""; } }
+double nowMs() { return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
+std::string kitRoot() { const char* k = std::getenv("ASSETKIT_DIR"); return k && *k ? k : "/Users/dfeldman/assetkit"; }
+}
+
+/** what the builder works out once and the pool shares (read-only after init) */
+struct StatuesShared {
+  bool on = false, vasesOn = false;
+  std::string repo, kit;
+  gs::ModelIndex models;
+  std::vector<gs::Entry> entries;
+  std::vector<std::optional<gs::Placement>> at;   // an entry with its own lat/lon (statues.ts:362 `s.at`); the attached ones have none
+  std::vector<double> ground;
+  // per tile: the entries with a pedestal, the roundabout monuments (centre x, z, ground y, ring r, kind)
+  std::map<std::pair<int, int>, std::vector<size_t>> pedestalTiles;
+  struct RB { double x, z, y, r; int kind; };
+  std::map<std::pair<int, int>, std::vector<RB>> rbTiles;
+  // vases (Versailles): the entries inside the city's box, and the terrain under each (sampled at init: the terrain's cache is not thread-safe)
+  std::vector<geo::vases::Entry> vaseEntries;
+  geo::LatLon origin{0, 0};
+  std::optional<geo::vases::Box> box;
+  std::map<std::pair<double, double>, double> vaseHeights;
+  // statues.ts:430 attached statues: by host landmark name -> entry indices; a placed host fills `attPending`, the pool moves it into `at` (main thread)
+  geo::Terrain* terrain = nullptr;
+  std::map<std::string, std::vector<size_t>> byHost;
+  std::mutex attMu; std::map<size_t, gs::Placement> attPending; std::atomic<long> nAttached{0}, nAttachedPlaced{0};
+};
+
+// ---------------------------------------------------------------------------------------------------------------------------------------------------
+struct StatuesBuilder::Impl {
+  const geo::CityData* cd = nullptr; geo::City* city = nullptr; double TILE = 200; bool on = false, debug = false;
+  std::shared_ptr<StatuesShared> sh;
+  std::atomic<long> nPed{0}, nMon{0}, nTris{0};
+};
+
+StatuesBuilder::StatuesBuilder() {}
+StatuesBuilder::~StatuesBuilder() {}
+std::shared_ptr<StatuesShared> StatuesBuilder::shared() const { return I && I->on ? I->sh : nullptr; }
+long StatuesBuilder::pedestals() const { return I ? I->nPed.load() : 0; }
+long StatuesBuilder::monuments() const { return I ? I->nMon.load() : 0; }
+long StatuesBuilder::entries() const { return I && I->sh ? (long)I->sh->entries.size() : 0; }
+long StatuesBuilder::placed() const { long n = 0; if (I && I->sh) for (const auto& a : I->sh->at) n += a.has_value(); return n; }
+long StatuesBuilder::attached() const { return I && I->sh ? I->sh->nAttached.load() : 0; }
+long StatuesBuilder::attachedPlaced() const { if (!I || !I->sh) return 0; std::lock_guard<std::mutex> g(I->sh->attMu); return I->sh->nAttachedPlaced.load() + (long)I->sh->attPending.size(); }  // (placed by the pool + resolved and waiting for its next tick)
+void StatuesBuilder::host(const std::string& name, double x, double y, double z, double rotation) {
+  if (!I || !I->on || !I->sh) return;
+  StatuesShared& S = *I->sh;
+  const auto it = S.byHost.find(name);
+  if (it == S.byHost.end()) return;
+  gs::Host h; h.x = x; h.z = z; h.rotation = rotation; h.y = y;
+  const auto hAt = [&S](double px, double pz) { return S.terrain->heightAt(px, pz); };
+  std::lock_guard<std::mutex> g(S.attMu);
+  for (size_t i : it->second) { S.attPending[i] = gs::attachPlace(S.entries[i], h, hAt); }  // statues.ts:430-443
+}
+
+void StatuesBuilder::init(const geo::CityData& cd, geo::City& city, const std::string& root) {
+  I.reset(new Impl()); Impl& m = *I;
+  m.cd = &cd; m.city = &city; m.TILE = cd.TILE; m.debug = envOn("GP_DEBUG");
+  m.on = gq::cfg().statues && !envOn("GP_NOSTATUES");
+  if (!m.on) return;
+  m.sh.reset(new StatuesShared()); StatuesShared& S = *m.sh;
+  S.repo = root; S.kit = kitRoot(); S.on = true;
+  const geo::Projection proj(geo::LatLon{cd.index["origin"]["lat"].n, cd.index["origin"]["lon"].n});
+  S.origin = {cd.index["origin"]["lat"].n, cd.index["origin"]["lon"].n};
+  std::optional<double> sea; if (cd.index["datumMsl"].type == geo::Json::Num) sea = -cd.index["datumMsl"].n;  // adapt.ts:32 sea = -datumMsl
+  for (const char* r : {"sf", "paris"}) {
+    const std::string t = readAll(root + "/port/assets/statue-models-" + r + ".json");
+    if (!t.empty()) { try { gs::readModelIndex(geo::Json::parse(t), S.models); } catch (const std::exception& e) { std::fprintf(stderr, "[statues] model index %s: %s\n", r, e.what()); } }
+  }
+  // statues.ts:699 statueManifest: <city>-statues.json, else <region>-statues.json, each with its -img2glb.json after it
+  auto readList = [&](const std::string& f, std::vector<gs::Entry>& out) {
+    const std::string t = readAll(root + "/public/landmarks/" + f);
+    const size_t p = t.find_first_not_of(" \t\r\n");
+    if (p == std::string::npos || t[p] != '[') return false;
+    try { for (const geo::Json& j : geo::Json::parse(t).a) out.push_back(gs::parseEntry(j)); } catch (const std::exception& e) { std::fprintf(stderr, "[statues] %s: %s\n", f.c_str(), e.what()); return false; }
+    return true;
+  };
+  for (const std::string& name : {cd.city, cd.regionId}) {
+    std::vector<gs::Entry> own;
+    if (readList(name + "-statues.json", own)) { S.entries = std::move(own); readList(name + "-statues-img2glb.json", S.entries); break; }
+  }
+  auto& cl = geo::j6(city).figureFree;
+  S.at.assign(S.entries.size(), std::nullopt); S.ground.assign(S.entries.size(), 0);
+  geo::Terrain& terrain = *cd.terrain;
+  S.terrain = &terrain;
+  for (size_t i = 0; i < S.entries.size(); i++) if (S.entries[i].attach && !(S.entries[i].lat && S.entries[i].lon)) { S.byHost[S.entries[i].attach->to].push_back(i); S.nAttached++; }
+  const auto hAt = [&terrain](double x, double z) { return terrain.heightAt(x, z); };
+  for (size_t i = 0; i < S.entries.size(); i++) {
+    gs::Entry& e = S.entries[i];
+    for (const auto& c : e.clear) { const geo::Point p = proj.toLocal({c.first, c.second}); geo::FigureFree f; f.x = p.x; f.z = p.z; f.r = 6; cl.push_back(f); }  // game.ts:1218 STATUE_FIGURE_CLEAR
+    if (!e.lat || !e.lon) continue;
+    const geo::Point p = proj.toLocal({*e.lat, *e.lon});
+    gs::applyIndexPlinth(e, S.models);
+    S.at[i] = gs::place(e, p.x, p.z, hAt, sea);
+    S.ground[i] = gs::groundOf(e, p.x, p.z, hAt, sea);
+    { geo::FigureFree f; f.x = p.x; f.z = p.z; f.r = 6; cl.push_back(f); }
+    if (gs::hasPedestal(e)) S.pedestalTiles[{(int)std::floor(p.x / m.TILE), (int)std::floor(p.z / m.TILE)}].push_back(i);
+  }
+  // roundabout-monuments.ts: Paris only (game.ts:1050), one in the middle of each ring the bake found unless a landmark or a hand-made place is there
+  if (cd.regionId == "paris" && cd.index["legacy"]["roundabouts"].type == geo::Json::Arr) {
+    std::vector<geo::LatLon> pts; std::set<std::string> seen;
+    geo::statues::collectLandmarkPoints([&](const std::string& f) { return readAll(root + "/public/landmarks/" + f); }, "paris.json", pts, seen);
+    // (the city's own manifest, when it has one: landmarkManifest tries <city>.json first)
+    if (readAll(root + "/public/landmarks/" + cd.city + ".json").size() > 2) { std::set<std::string> s2; geo::statues::collectLandmarkPoints([&](const std::string& f) { return readAll(root + "/public/landmarks/" + f); }, cd.city + ".json", pts, s2); }
+    std::vector<geo::Point> placed; for (const geo::LatLon& l : pts) placed.push_back(proj.toLocal(l));
+    std::vector<std::pair<geo::Point, double>> hand;
+    for (const auto& h : geo::ride::handRoundabouts()) hand.push_back({proj.toLocal({h.lat, h.lon}), h.R});
+    const auto taken = [&](double x, double z, double r) {
+      for (const geo::Point& p : placed) if (std::hypot(p.x - x, p.z - z) < r) return true;
+      for (const auto& h : hand) if (std::hypot(h.first.x - x, h.first.z - z) < h.second) return true;
+      return false;
+    };
+    for (const geo::Json& r : cd.index["legacy"]["roundabouts"].a) {
+      const geo::Point p = proj.toLocal({r["lat"].n, r["lon"].n});
+      const int kind = gs::rb::kindOf({p.x, p.z, r["r"].n}, taken);
+      if (kind < 0) continue;
+      S.rbTiles[{(int)std::floor(p.x / m.TILE), (int)std::floor(p.z / m.TILE)}].push_back({p.x, p.z, hAt(p.x, p.z), r["r"].n, kind});
+    }
+  }
+  // vases.ts:Vases.load: the Paris region's versailles-vases.json, inside the city's box
+  S.vasesOn = gq::cfg().vases && cd.regionId == "paris";
+  if (S.vasesOn) {
+    const std::string t = readAll(root + "/public/landmarks/versailles-vases.json");
+    const size_t p0 = t.find_first_not_of(" \t\r\n");
+    if (p0 != std::string::npos && t[p0] == '[') {
+      try { S.vaseEntries = geo::vases::parseEntries(geo::Json::parse(t)); } catch (...) {}
+      if (cd.index["box"].type == geo::Json::Obj) S.box = geo::vases::Box{cd.index["box"]["x0"].n, cd.index["box"]["x1"].n, cd.index["box"]["z0"].n, cd.index["box"]["z1"].n};
+      for (const auto& q : geo::vases::samplePoints(S.vaseEntries, S.origin, S.box)) S.vaseHeights[q] = hAt(q.first, q.second);
+      // (the figure clearance round each vase: game.ts:1223 noFigureNear(…, 1.5))
+      const auto pts = geo::vases::samplePoints(S.vaseEntries, S.origin, S.box);
+      for (size_t i = 0; i < pts.size(); i += 5) { geo::FigureFree f; f.x = pts[i].first; f.z = pts[i].second; f.r = 1.5; cl.push_back(f); }
+      if (pts.empty()) S.vasesOn = false;
+    } else S.vasesOn = false;
+  }
+  std::fprintf(stderr, "[statues] %zu entries, %ld with their own place, %zu pedestal tiles, %zu roundabout tiles, %zu vases, %zu model facts\n", S.entries.size(), placed(), S.pedestalTiles.size(), S.rbTiles.size(), S.vaseEntries.size(), S.models.size());
+}
+
+static void append(geo::MeshBuilder& d, const geo::MeshBuilder& s) {
+  const uint32_t base = (uint32_t)d.vertexCount();
+  d.positions.insert(d.positions.end(), s.positions.begin(), s.positions.end()); d.normals.insert(d.normals.end(), s.normals.begin(), s.normals.end());
+  d.uvs.insert(d.uvs.end(), s.uvs.begin(), s.uvs.end()); d.colors.insert(d.colors.end(), s.colors.begin(), s.colors.end());
+  for (uint32_t i : s.indices) d.indices.push_back(i + base);
+}
+
+void StatuesBuilder::tile(const std::string& key, int tx, int tz, TileGround& out) {
+  if (!I || !I->on || !I->sh) return;
+  Impl& m = *I; const StatuesShared& S = *m.sh;
+  const auto pt = S.pedestalTiles.find({tx, tz});
+  if (pt != S.pedestalTiles.end()) {
+    geo::MeshBuilder all;
+    for (size_t i : pt->second) {
+      const gs::Entry& e = S.entries[i];
+      geo::MeshBuilder pb = gs::buildPlinth(e);
+      const geo::Point p = {S.at[i]->x, S.at[i]->z};
+      const gs::PlinthPose pp = gs::plinthPose(e, p.x, p.z, S.ground[i]);
+      gs::bakePose(pb, pp.x, pp.y, pp.z, pp.rotY);  // statues.ts:410 the pedestal mesh's position and yaw, baked into the tile's part
+      append(all, pb); m.nPed++;
+    }
+    if (!all.indices.empty()) {
+      Part p; p.name = "statues:" + key; p.mat = "cartoonLandmark"; p.pri = 0;  // statues.ts:417 renderingGroupId 3, cartoonMaterial 'cartoonLandmark'
+      p.d = pack(all, true); out.parts.push_back(std::move(p)); m.nTris += (long)all.indices.size() / 3;
+    }
+  }
+  const auto rt = S.rbTiles.find({tx, tz});
+  if (rt != S.rbTiles.end()) {
+    geo::MeshBuilder all;
+    for (const auto& r : rt->second) { gs::rb::monument(all, r.x, r.y, r.z, r.r, r.kind); m.nMon++; }
+    if (!all.indices.empty()) {
+      Part p; p.name = "roundabout_monuments:" + key; p.mat = "cartoonLandmark"; p.pri = 0;
+      p.d = pack(all, true); out.parts.push_back(std::move(p)); m.nTris += (long)all.indices.size() / 3;
+    }
+  }
+  if (m.debug && (pt != S.pedestalTiles.end() || rt != S.rbTiles.end())) std::fprintf(stderr, "[statues] %s: %zu pedestals %zu monuments\n", key.c_str(), pt != S.pedestalTiles.end() ? pt->second.size() : 0, rt != S.rbTiles.end() ? rt->second.size() : 0);
+}
+}  // namespace gp
+
+// ---------------------------------------------------------------------------------------------------------------------------------------------------
+namespace godot {
+namespace gs = geo::statues;
+using gp::StatuesShared;
+static bool envOn_(const char* n) { const char* v = std::getenv(n); return v && *v && std::string(v) != "0"; }
+static double nowMs() { return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
+
+struct StatuePool::Impl {
+  std::shared_ptr<StatuesShared> sh; gp::GroundMats* mats = nullptr;
+  bool on = false;
+  double acc = 0, tickMax = 0, adoptMax = 0; long loads = 0; int copiesMaxV = 0, filesMaxV = 0;
+  std::string assetLog;
+  std::set<std::string> logged;
+  // one slot per entry that has a place
+  struct Slot { Node3D* holder = nullptr; int lod = 0; bool failed = false; std::string key, pending; };
+  std::vector<Slot> slots;
+  struct Model { Node3D* proto = nullptr; bool loading = false; int refs = 0; geo::V3 mn{0, 0, 0}, mx{0, 0, 0}; };
+  std::map<std::string, Model> models;
+  // the loading tasks: a job's fields are the task's until `done`
+  struct Job { std::string key, path, metal; Node3D* root = nullptr; geo::V3 mn{0, 0, 0}, mx{0, 0, 0}; bool ok = false; std::atomic<bool> done{false}; int64_t task = -1; };
+  std::mutex mu; std::deque<std::unique_ptr<Job>> jobs;
+  int inflight = 0;
+  // vases
+  struct VCell { double cx, cz; MeshInstance3D* near = nullptr; MeshInstance3D* far = nullptr; int state = -1; };
+  std::vector<std::pair<Ref<ArrayMesh>, Ref<ArrayMesh>>> vmesh;
+  std::vector<VCell> vcells; geo::vases::CellsOut vout; std::atomic<bool> vdone{false}; std::atomic<bool> vstart{false}; size_t vnext = 0; int64_t vtask = -1;
+  double vlx = 1e18, vlz = 1e18;
+  int vShown = 0; double vNearest = 1e18;
+  Node3D* vroot = nullptr;
+
+  int copiesNow() const { int n = 0; for (const auto& s : slots) n += s.holder != nullptr; return n; }
+};
+
+StatuePool::StatuePool() : I(new Impl()) {}
+// the glTF extension (KHR_mesh_quantization) lives from the first pool until the module's terminator (register_types.cpp term):
+// a function-level static Ref was destroyed at library unload, after Godot's own teardown -> segfault on every exit
+static Ref<StatueGltfExt>* gExt = nullptr;
+void statueGltfExtRegister() {
+  if (gExt) return;
+  gExt = new Ref<StatueGltfExt>(); gExt->instantiate();
+  GLTFDocument::register_gltf_document_extension(*gExt, false);
+}
+void statueGltfExtRelease() {
+  if (!gExt) return;
+  GLTFDocument::unregister_gltf_document_extension(*gExt);
+  delete gExt; gExt = nullptr;
+}
+
+StatuePool::~StatuePool() {
+  if (!I) return;
+  WorkerThreadPool* wp = WorkerThreadPool::get_singleton();
+  { std::lock_guard<std::mutex> g(I->mu); for (auto& j : I->jobs) if (j->task >= 0 && wp) wp->wait_for_task_completion(j->task); }
+  if (I->vtask >= 0 && wp) wp->wait_for_task_completion(I->vtask);
+  for (auto& j : I->jobs) if (j->root) memdelete(j->root);
+  for (auto& kv : I->models) if (kv.second.proto) memdelete(kv.second.proto);
+}
+
+void StatuePool::_bind_methods() {
+  ClassDB::bind_method(D_METHOD("_load", "job"), &StatuePool::_load);
+  ClassDB::bind_method(D_METHOD("_vases"), &StatuePool::_vases);
+}
+
+void StatuePool::setup(std::shared_ptr<StatuesShared> sh, gp::GroundMats* mats) {
+  Impl& m = *I; m.sh = sh; m.mats = mats; m.on = sh && sh->on;
+  if (!m.on) return;
+  statueGltfExtRegister();
+  if (const char* l = std::getenv("GP_STATUE_ASSETLOG")) m.assetLog = l;
+  m.slots.resize(sh->entries.size());
+  if (sh->vasesOn && !sh->vaseEntries.empty()) {
+    m.vroot = memnew(Node3D); m.vroot->set_name("vases"); add_child(m.vroot);
+    m.vtask = WorkerThreadPool::get_singleton()->add_task(Callable(this, "_vases"), false, "vases");
+  }
+}
+
+/** statues.ts:455 the vases' cells, built off the main thread: the vases.ts constructor over the terrain heights sampled at init */
+void StatuePool::_vases() {
+  Impl& m = *I; const StatuesShared& S = *m.sh;
+  const auto h = [&S](double x, double z) { const auto it = S.vaseHeights.find({x, z}); return it == S.vaseHeights.end() ? 0.0 : it->second; };
+  m.vout = geo::vases::buildCells(S.vaseEntries, S.origin, h, S.box);
+  for (geo::vases::Cell& c : m.vout.cells) {  // (the upload too: a cell's vases are tens of thousands of triangles)
+    m.vmesh.push_back({gp::toMesh(gp::pack(c.near, true), false), gp::toMesh(gp::pack(c.far, true), false)});
+    c.near = geo::MeshBuilder(); c.far = geo::MeshBuilder();
+  }
+  m.vdone = true;
+}
+
+/** a model file read by GLTFDocument (a worker task): its scene, its bounds in the loader's own frame (Babylon's: glTF's x mirrored) */
+void StatuePool::_load(int jobId) {
+  Impl& m = *I; Impl::Job* job = nullptr;
+  { std::lock_guard<std::mutex> g(m.mu); if (jobId >= 0 && (size_t)jobId < m.jobs.size()) job = m.jobs[(size_t)jobId].get(); }
+  if (!job) return;
+  Ref<GLTFDocument> doc; doc.instantiate(); Ref<GLTFState> st; st.instantiate();
+  const Error er = doc->append_from_file(String(job->path.c_str()), st, 0);
+  if (er == OK) {
+    Node* n = doc->generate_scene(st);
+    Node3D* root = Object::cast_to<Node3D>(n);
+    if (root) {
+      // an untextured model's metal (statues.ts:262 SHADERS) or the landmark stone (CARTOON_SHADERS, as a flat albedo here)
+      Ref<StandardMaterial3D> metal;
+      if (!job->metal.empty()) {
+        metal.instantiate();
+        if (const geo::Rgb* c = gs::cartoonShader(job->metal)) { metal->set_albedo(Color((float)(*c)[0], (float)(*c)[1], (float)(*c)[2])); metal->set_roughness(0.9f); metal->set_metallic(0.f); }
+        else { const gs::Shader* s = gs::shaderFor(job->metal); metal->set_albedo(Color((float)s->r, (float)s->g, (float)s->b)); metal->set_metallic((float)s->metallic); metal->set_roughness((float)s->roughness); }
+      }
+      bool any = false; Vector3 lo, hi;
+      std::function<void(Node*, const Transform3D&)> walk = [&](Node* nd, const Transform3D& parent) {
+        Transform3D xf = parent;
+        if (Node3D* n3 = Object::cast_to<Node3D>(nd)) xf = parent * n3->get_transform();
+        if (MeshInstance3D* mi = Object::cast_to<MeshInstance3D>(nd)) {
+          if (metal.is_valid()) mi->set_material_override(metal);
+          if (mi->get_mesh().is_valid()) {
+            const AABB b = mi->get_mesh()->get_aabb();
+            for (int k = 0; k < 8; k++) {
+              const Vector3 c = xf.xform(b.position + Vector3(b.size.x * (k & 1), b.size.y * ((k >> 1) & 1), b.size.z * ((k >> 2) & 1)));
+              if (!any) { lo = hi = c; any = true; } else { lo = lo.min(c); hi = hi.max(c); }
+            }
+          }
+        }
+        for (int i = 0; i < nd->get_child_count(); i++) walk(nd->get_child(i), xf);
+      };
+      walk(root, Transform3D());
+      if (any) {
+        job->root = root; job->ok = true;
+        job->mn = {-hi.x, lo.y, lo.z}; job->mx = {-lo.x, hi.y, hi.z};  // Babylon's loader gives (−x, y, z)
+      } else memdelete(root);
+    } else if (n) memdelete(n);
+  }
+  if (!job->ok && envOn_("GP_DEBUG")) std::fprintf(stderr, "[statues] %s did not load (error %d)\n", job->path.c_str(), (int)er);
+  job->done = true;
+}
+
+static double slotRange(const gs::Entry& e) { return std::min(gs::rangeOf(e), gq::cfg().statueRange); }
+
+void StatuePool::tick(double dt, double x, double z) {
+  Impl& m = *I; if (!m.on) return;
+  { static const char* eye = std::getenv("GP_STATUE_EYE"); double ex, ez; if (eye && std::sscanf(eye, "%lf,%lf", &ex, &ez) == 2) { x = ex; z = ez; } }  // (test: the pool sees the rider here, whatever the ride does)
+  const double t0 = nowMs();
+  // vases: a cell adopted a tick; near / far / hidden by the eye's distance to the cell's nearest edge (vases.ts update)
+  if (m.sh->vasesOn && m.vdone.load()) {
+    if (m.vcells.empty() && !m.vout.cells.empty()) { for (const auto& c : m.vout.cells) m.vcells.push_back({c.cx, c.cz}); }
+    if (m.vnext < m.vout.cells.size()) {  // a mesh node a tick (near, then far)
+      geo::vases::Cell& c = m.vout.cells[m.vnext]; Impl::VCell& vc = m.vcells[m.vnext];
+      const int far = vc.near ? 1 : 0;
+      gp::Part pt; pt.name = std::string(far ? "vases-far:" : "vases:") + c.key; pt.mat = "cartoonLandmark"; pt.pri = 0;
+      pt.mesh = far ? m.vmesh[m.vnext].second : m.vmesh[m.vnext].first;
+      Node3D* nd = gp::makeNode(pt, m.mats->get(pt), String(pt.name.c_str()));
+      nd->set_visible(false); m.vroot->add_child(nd);
+      (far ? vc.far : vc.near) = Object::cast_to<MeshInstance3D>(nd);
+      if (far) { m.vnext++; }
+      m.vlx = 1e18;
+    }
+    if (std::hypot(x - m.vlx, z - m.vlz) >= 4 && !m.vcells.empty()) {
+      m.vlx = x; m.vlz = z; m.vShown = 0; m.vNearest = 1e18;
+      const double half = geo::vases::VASE.CELL / 2;
+      for (Impl::VCell& c : m.vcells) {
+        if (!c.near || !c.far) continue;
+        const double d = std::hypot(std::max(0.0, std::fabs(x - c.cx) - half), std::max(0.0, std::fabs(z - c.cz) - half));
+        c.near->set_visible(d < geo::vases::VASE.NEAR); c.far->set_visible(d >= geo::vases::VASE.NEAR && d < geo::vases::VASE.FAR);
+        m.vShown += (d < geo::vases::VASE.FAR); m.vNearest = std::min(m.vNearest, d);
+      }
+      if (envOn_("GP_DEBUG")) std::fprintf(stderr, "[vases] eye %.0f,%.0f: %d cells shown, nearest %.0f m\n", x, z, m.vShown, m.vNearest);
+    }
+  }
+  const double tVases = nowMs() - t0;
+  // adopt the files that came in
+  {
+    std::lock_guard<std::mutex> g(m.mu);
+    for (auto& jp : m.jobs) {
+      Impl::Job& j = *jp;
+      if (!j.done.load() || j.key.empty()) continue;
+      Impl::Model& md = m.models[j.key];
+      md.loading = false; m.inflight--;
+      if (j.ok) { md.proto = j.root; md.mn = j.mn; md.mx = j.mx; m.loads++; if (!m.assetLog.empty() && m.logged.insert(j.path).second) { std::ofstream o(m.assetLog, std::ios::app); o << j.path << "\n"; } }
+      else { for (auto& s : m.slots) if (s.pending == j.key) { s.pending.clear(); s.failed = true; } m.models.erase(j.key); }
+      j.root = nullptr; j.key.clear();
+      if (j.task >= 0) { WorkerThreadPool::get_singleton()->wait_for_task_completion(j.task); j.task = -1; }
+    }
+  }
+  m.acc += dt;
+  if (m.acc < 0.25) { m.tickMax = std::max(m.tickMax, nowMs() - t0); return; }
+  m.acc = 0;
+  StatuesShared& S = *m.sh;
+  { std::lock_guard<std::mutex> g(S.attMu); for (auto& kv : S.attPending) { if (!S.at[kv.first]) S.nAttachedPlaced++; S.at[kv.first] = kv.second; } S.attPending.clear(); }  // statues.ts:430 resolve the attachments (hosts placed since the last tick)
+  const gq::Cfg& q = gq::cfg();
+  auto dist = [&](size_t i) { return S.at[i] ? std::hypot(S.at[i]->x - x, S.at[i]->z - z) : 1e18; };
+  // statues.ts:468 ranked: the nearest within range; wanted: as far as the caps go (a slot whose file is among them costs a copy, not another file)
+  std::vector<size_t> ranked;
+  for (size_t i = 0; i < S.entries.size(); i++) {
+    if (!S.at[i] || m.slots[i].failed || (S.entries[i].asset.empty() && S.entries[i].model.empty())) continue;
+    if (dist(i) < slotRange(S.entries[i])) ranked.push_back(i);
+  }
+  std::sort(ranked.begin(), ranked.end(), [&](size_t a, size_t b) { return dist(a) < dist(b); });
+  auto lodOf = [&](size_t i) { return std::max(gs::lodFor(S.entries[i], dist(i), m.slots[i].holder ? m.slots[i].lod : -1), S.entries[i].asset.empty() ? 0 : q.statueLodMin); };
+  std::set<size_t> wanted; std::map<size_t, std::string> wantKey; std::set<std::string> keys;
+  for (size_t i : ranked) {
+    if ((int)wanted.size() >= q.statueMaxPlaced) break;
+    const std::string k = gs::keyFor(S.entries[i], lodOf(i), S.models);
+    if (k.empty()) { if (!S.entries[i].asset.empty()) m.slots[i].failed = true; continue; }
+    if (!keys.count(k) && (int)keys.size() >= q.statueMaxLoaded) continue;
+    keys.insert(k); wanted.insert(i); wantKey[i] = k;
+  }
+  auto release = [&](Impl::Slot& s, const std::string& key) {
+    if (s.pending == key) s.pending.clear();
+    auto it = m.models.find(key); if (it == m.models.end()) return;
+    if (--it->second.refs <= 0 && it->second.proto && !it->second.loading) { memdelete(it->second.proto); m.models.erase(it); }
+  };
+  auto unload = [&](Impl::Slot& s) {
+    if (!s.holder) return;
+    s.holder->queue_free(); s.holder = nullptr;
+    const std::string k = s.key; s.key.clear(); release(s, k);
+  };
+  int placedNow = 0;
+  for (size_t i = 0; i < m.slots.size(); i++) {
+    Impl::Slot& s = m.slots[i];
+    if (!s.pending.empty() && (!wanted.count(i) || wantKey[i] != s.pending)) release(s, s.pending);
+    if (!s.holder) continue;
+    const bool farAway = dist(i) > slotRange(S.entries[i]) * (1 + gs::LOD_HYSTERESIS);
+    const bool waiting = std::any_of(wanted.begin(), wanted.end(), [&](size_t w) { return !m.slots[w].holder; });
+    const bool crowded = !wanted.count(i) && waiting && ((int)m.models.size() >= q.statueMaxLoaded || m.copiesNow() >= q.statueMaxPlaced);
+    if (farAway || crowded) unload(s);
+  }
+  // copies of loaded files go in (a few a tick); a missing file is read, one at a time
+  int budget = gs::PLACE_PER_TICK;
+  for (size_t i : ranked) {
+    const auto wk = wantKey.find(i); if (wk == wantKey.end()) continue;
+    Impl::Slot& s = m.slots[i]; const gs::Entry& e = S.entries[i]; const std::string& k = wk->second; const int lod = lodOf(i);
+    if (s.holder && s.key == k) continue;
+    auto it = m.models.find(k);
+    if (it == m.models.end()) {
+      if (m.inflight >= 2) continue;
+      if (!(s.holder) && (int)m.models.size() >= q.statueMaxLoaded) continue;
+      // the file: the asset's LOD under the kit, or a hand-made GLB under public/models
+      std::string path;
+      if (e.asset.empty()) path = S.repo + "/public/models/" + e.model;
+      else {
+        const auto mi = S.models.find(e.asset);
+        if (mi == S.models.end() || mi->second.path.empty()) { s.failed = true; continue; }
+        path = S.kit + "/" + mi->second.path;
+        const size_t at = path.find("{lod}"); path.replace(at, 5, std::to_string(std::min(lod, mi->second.lods - 1)));
+      }
+      std::string metal;
+      if (!e.shader.empty()) metal = e.shader;
+      else if (!e.asset.empty()) { const auto mi = S.models.find(e.asset); if (mi != S.models.end() && mi->second.material != "textured") metal = mi->second.material; }
+      if (!std::ifstream(path).good()) { s.failed = true; continue; }  // (an asset that is not on this disk: its pedestal stands bare)
+      std::lock_guard<std::mutex> g(m.mu);
+      m.jobs.push_back(std::unique_ptr<Impl::Job>(new Impl::Job()));
+      Impl::Job& j = *m.jobs.back(); j.key = k; j.path = path; j.metal = metal;
+      it = m.models.emplace(k, Impl::Model()).first; it->second.loading = true; m.inflight++;
+      j.task = WorkerThreadPool::get_singleton()->add_task(Callable(this, "_load").bind((int)m.jobs.size() - 1), false, "statue");
+    }
+    Impl::Model& md = it->second;
+    if (s.pending != k) { md.refs++; s.pending = k; }
+    if (!md.proto || budget <= 0) continue;
+    budget--;
+    // statues.ts:603 place(): a copy sharing the file's meshes and materials, in a holder in the TS frame; the loader's mirror (x) is the inner node's
+    const gs::ModelInfo* info = nullptr; if (!e.asset.empty()) { const auto mi = S.models.find(e.asset); if (mi != S.models.end()) info = &mi->second; }
+    const gs::Pose po = gs::position(e, *S.at[i], info, md.mn, md.mx);
+    Node3D* holder = memnew(Node3D); holder->set_name(String(("statue:" + e.id).c_str()));
+    Node3D* flip = memnew(Node3D); flip->set_scale(Vector3(-1, 1, 1)); holder->add_child(flip);
+    Node* copy = md.proto->duplicate();
+    flip->add_child(copy);
+    holder->set_transform(Transform3D(Basis::from_euler(Vector3(0, (real_t)po.rotY, 0)).scaled(Vector3((real_t)po.scale, (real_t)po.scale, (real_t)po.scale)), Vector3((real_t)po.x, (real_t)po.y, (real_t)po.z)));
+    add_child(holder);
+    s.pending.clear();
+    if (s.holder) { const std::string old = s.key; s.holder->queue_free(); s.holder = nullptr; s.key.clear(); release(s, old); }
+    s.holder = holder; s.key = k; s.lod = lod;
+  }
+  for (const auto& s : m.slots) placedNow += s.holder != nullptr;
+  m.copiesMaxV = std::max(m.copiesMaxV, placedNow);
+  m.filesMaxV = std::max(m.filesMaxV, (int)m.models.size());
+  const double ms = nowMs() - t0; if (ms > 5 && envOn_("GP_DEBUG")) std::fprintf(stderr, "[statues] slow tick %.1f ms (vases %.1f, rest %.1f)\n", ms, tVases, ms - tVases);
+  m.tickMax = std::max(m.tickMax, ms); m.adoptMax = std::max(m.adoptMax, ms);
+}
+
+int StatuePool::copies() const { int n = 0; if (I) for (const auto& s : I->slots) n += s.holder != nullptr; return n; }
+int StatuePool::copiesMax() const { return I ? I->copiesMaxV : 0; }
+int StatuePool::files() const { return I ? (int)I->models.size() : 0; }
+int StatuePool::filesMax() const { return I ? I->filesMaxV : 0; }
+int StatuePool::failed() const { int n = 0; if (I) for (const auto& s : I->slots) n += s.failed; return n; }
+long StatuePool::loads() const { return I ? I->loads : 0; }
+int StatuePool::vaseCount() const { return I && I->sh && I->vdone.load() ? (int)I->vout.positions.size() : 0; }
+int StatuePool::vaseCellsShown() const { return I ? I->vShown : 0; }
+double StatuePool::tickMsMax() const { return I ? I->tickMax : 0; }
+double StatuePool::adoptMsMax() const { return I ? I->adoptMax : 0; }
+}  // namespace godot

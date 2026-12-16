@@ -1,0 +1,80 @@
+// RidePort — the playable hands-off ride over port/geo: the ported ride graph + Navigator + Ride + RiderFrame (port/geo/ride/frame.hpp, the game.ts rider loop
+// and chase camera), a GPS driver that always has somewhere to go (the exercise-bike case: no input, ever), and city tiles streamed around the rider.
+// Counterpart in the TS: game.ts (frame loop) + render/city.ts (VIEW ring: built within VIEW tiles, dropped beyond VIEW + 1).
+//
+// Threads: the rider (main thread) and the tile builder (one worker) each own a CityData, so Terrain's / StreetGrade's mutable height caches are never
+// shared. The worker turns a tile into packed arrays (no RenderingServer calls); the main thread makes the ArrayMeshes, a few ms per frame at most.
+#pragma once
+#include <atomic>
+#include <memory>
+#include <string>
+#include <godot_cpp/classes/node3d.hpp>
+#include <godot_cpp/variant/dictionary.hpp>
+
+namespace godot {
+class RidePort : public Node3D {
+  GDCLASS(RidePort, Node3D)
+ public:
+  struct Impl;
+  RidePort();
+  ~RidePort();
+  void set_repo_root(const String& v) { repo_root = v; }
+  String get_repo_root() const { return repo_root; }
+  void set_city(const String& v) { city = v; }
+  String get_city() const { return city; }
+  void set_view_ring(int v) { view_ring = v; }
+  int get_view_ring() const { return view_ring; }
+  void set_power(double v) { power = v; }
+  double get_power() const { return power; }
+  void set_fixed_dt(double v) { fixed_dt = v; }
+  double get_fixed_dt() const { return fixed_dt; }
+  void set_paused(bool v) { paused = v; }
+  bool get_paused() const { return paused; }
+  void set_seed(int v) { seed = v; }
+  int get_seed() const { return seed; }
+  void set_lod(bool v) { lod = v; }
+  bool get_lod() const { return lod; }
+  void set_lod_threshold(double v) { lod_threshold = v; }
+  double get_lod_threshold() const { return lod_threshold; }
+  void set_lod_min_tris(int v) { lod_min_tris = v; }
+  int get_lod_min_tris() const { return lod_min_tris; }
+  void set_traffic_level(int v) { traffic_level = v; }
+  int get_traffic_level() const { return traffic_level; }
+  void set_crowd_level(int v) { crowd_level = v; }
+  int get_crowd_level() const { return crowd_level; }
+  void set_simple_ground(bool v) { simple_ground = v; }
+  bool get_simple_ground() const { return simple_ground; }
+  /** loads the city + ride graph and starts the tile worker; `ready` is emitted on the main thread when the rider is on the road */
+  void start();
+  bool is_ready() const { return ready; }
+  bool has_failed() const { return failed; }   // the start failed (unknown city, unreadable data): main.gd quits with code 1
+  bool failed = false;
+  double get_sim_time() const;
+  /** nothing left to build or adopt inside the view ring */
+  bool streaming_idle() const;
+  Dictionary get_stats() const;
+  void _process(double dt) override;
+  void _job();
+
+ protected:
+  static void _bind_methods();
+
+ private:
+  String repo_root = "/Users/dfeldman/cityengine", city = "cite-mini";
+  int view_ring = 3;        // render/city.ts:163 VIEW
+  double power = 180;       // controls.ts LocalControls `watts` (the default with no input)
+  double fixed_dt = 0;      // > 0: one sim step of this length per frame (tests); 0: real time in steps of SIM_DT
+  bool paused = false;
+  int seed = 1;
+  bool lod = true;           // generate mesh LODs on the worker (gp::lodCfg) and set Viewport.mesh_lod_threshold
+  double lod_threshold = 4;  // pixels of simplification error tolerated (Godot's default is 1)
+  int lod_min_tris = 4000;
+  int traffic_level = 3;    // 0 none, 1 some, 2 busy, 3 dense (game.ts:1321: dense with cars on)
+  int crowd_level = 1;      // 0 none, 1 some (game.ts:1644: the ride's level, 'some' by default), 2 busy, 3 crowded
+  bool ready = false;
+  bool simple_ground = false;  // fallback: the plain per-tile grid instead of the ported ground sections
+  std::atomic<bool> loaded{false};
+  int64_t task = -1;
+  std::unique_ptr<Impl> I;
+};
+}  // namespace godot

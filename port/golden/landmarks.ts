@@ -1,0 +1,580 @@
+/**
+ * GOLDEN: the landmark system's geometry core — render/landmarks/{kit,column,parts(ring helpers),fit}.ts, models.ts box/prism/disc,
+ * the fit/placement math of render/landmarks.ts, and five whole builders (docs/NATIVE-PORT-PLAN.md workstream A).
+ *
+ *   npx vite-node port/golden/landmarks.ts -- [out=port/golden/out/landmarks.jsonl] [rand=40]
+ *
+ * The non-exported functions of landmarks.ts (fitAt, fitTo, fitMinArea, fitAlong, inFrame, rectRing, modelHeight, pointInRing,
+ * distanceToRing and the placeSteps closures `inward`/`shrink`) are read OUT OF THE SOURCE TEXT and evaluated (esbuild strips the
+ * types), so the golden runs the real code without touching src/. The ~40 lines of placeSteps glue that turn an entry into a
+ * placement are mirrored here (marked MIRROR) because they live inside a generator on `this`.
+ *
+ * One JSON object per line:
+ *   { k:'prim',  name, args, mesh:{P,N,U,C,I} }       a kit/model/column call into a fresh MeshBuilder
+ *   { k:'data',  name, args, result }                  a pure function's return value
+ *   { k:'landmark', name, fit, mesh }                  a whole builder
+ *   { k:'place', name, in, entry, out, probes, mesh, world }   entry + footprint -> Placement, a built model, its world vertices
+ */
+import { readFileSync, mkdirSync, writeFileSync } from 'node:fs'
+import { dirname } from 'node:path'
+import { transformSync } from 'esbuild'
+import { MeshBuilder } from '../../src/render/buildings.ts'
+import { box, boxSubdivided, disc, prism, slopedSlab } from '../../src/render/models.ts'
+import * as kit from '../../src/render/landmarks/kit.ts'
+import { classicalColumn, lathe as colLathe, tierFor } from '../../src/render/landmarks/column.ts'
+import { edgeAt, longestEdge, roundRing, boxAlong, offsetRing, setbackTiers } from '../../src/render/landmarks/parts.ts'
+import { unpackPoints } from '../../src/city/package.ts'
+import { surfaceTag } from '../../src/render/cartoon-material.ts'
+import { coitTower } from '../../src/render/landmarks/sf/coit-tower.ts'
+import { goldenHydrant } from '../../src/render/landmarks/sf/golden-hydrant.ts'
+import { colonneVendome } from '../../src/render/landmarks/paris/colonne-vendome.ts'
+import { tourSaintJacques } from '../../src/render/landmarks/paris/tour-saint-jacques.ts'
+import { flamelHouse } from '../../src/render/landmarks/paris/flamel-house.ts'
+import { louvrePyramid } from '../../src/render/landmarks/paris/louvre-pyramid.ts'
+import { louvrePalace } from '../../src/render/landmarks/paris/louvre-palace.ts'
+import { palaisChaillot } from '../../src/render/landmarks/paris/palais-chaillot.ts'
+import { colonneDeJuillet } from '../../src/render/landmarks/paris/colonne-de-juillet.ts'
+import { institutDome } from '../../src/render/landmarks/paris/institut-dome.ts'
+import { salesforceTower } from '../../src/render/landmarks/sf/salesforce-tower.ts'
+import { transamericaPyramid } from '../../src/render/landmarks/sf/transamerica.ts'
+import { pompidou } from '../../src/render/landmarks/paris/pompidou.ts'
+import { hotelDeVille } from '../../src/render/landmarks/paris/hotel-de-ville.ts'
+import { parisCivic } from '../../src/render/landmarks/paris/kit/recipes.ts'
+import { stream, pickStyle } from '../../src/render/landmarks/paris/kit/civic.ts'
+import { tower as towerFn } from '../../src/render/landmarks/tower.ts'
+import { madeleine } from '../../src/render/landmarks/paris/temple-front.ts'
+import { ferryBuilding } from '../../src/render/landmarks/sf/ferry-building.ts'
+import { eiffelTowerFull } from '../../src/render/landmarks/paris/eiffel-tower-full.ts'
+import { sutroTowerNear } from '../../src/render/landmarks/sf/sutro-tower.ts'
+import { sainteChapelle } from '../../src/render/landmarks/paris/sainte-chapelle.ts'
+import { institutWings } from '../../src/render/landmarks/paris/palaces/institut-wings.ts'
+import { grandeArche } from '../../src/render/landmarks/paris/defense-famous/grandeArche.ts'
+import { saintSulpice } from '../../src/render/landmarks/paris/monuments/saint-sulpice.ts'
+import { galeriesLafayette } from '../../src/render/landmarks/paris/batch3/grands.ts'
+import { conciergerie } from '../../src/render/landmarks/paris/conciergerie.ts'
+import { bourseCommerce } from '../../src/render/landmarks/paris/museums/bourse-commerce.ts'
+import { luxembourgPalace } from '../../src/render/landmarks/paris/palaces/luxembourg.ts'
+import { pantheonFull } from '../../src/render/landmarks/paris/monuments/pantheon.ts'
+import { petitPalais } from '../../src/render/landmarks/paris/petit-palais.ts'
+import { carrouselArch, porteSaintDenis, porteSaintMartin } from '../../src/render/landmarks/paris/monuments/gates.ts'
+import { grandPalais } from '../../src/render/landmarks/paris/grand-palais.ts'
+import { invalidesDome } from '../../src/render/landmarks/paris/invalides-dome.ts'
+import { museeOrsay } from '../../src/render/landmarks/paris/musee-orsay.ts'
+import { invalides } from '../../src/render/landmarks/paris/palaces/invalides.ts'
+import { palaceOfFineArts_3301_lyon } from '../../src/render/landmarks/sf/palace-of-fine-arts.ts'
+import { cityHall } from '../../src/render/landmarks/sf/city-hall.ts'
+import { deYoungMuseum } from '../../src/render/landmarks/sf/de-young.ts'
+import { columbusTower_916_kearny } from '../../src/render/landmarks/sf/columbus-tower.ts'
+import { sacreCoeurFull } from '../../src/render/landmarks/paris/monuments/sacre-coeur.ts'
+import { conservatoryGlasshouse } from '../../src/render/landmarks/sf/ggp-buildings.ts'
+import { legionOfHonor } from '../../src/render/landmarks/sf/legion.ts'
+import { alcatrazCellhouse } from '../../src/render/landmarks/sf/alcatraz.ts'
+import { missionDoloresBasilica } from '../../src/render/landmarks/sf/civic-center.ts'
+import { notreDameFull } from '../../src/render/landmarks/paris/notre-dame-full.ts'
+import { palaisGarnier } from '../../src/render/landmarks/paris/palais-garnier.ts'
+import { arcDeTriomphe } from '../../src/render/landmarks/paris/arc-de-triomphe.ts'
+// escalations (agent-sonnet-esc): the show kit, the east/north frame, three builders on them, the Golden Gate's profile
+import * as sf from '../../src/render/landmarks/paris/palaces/showfront.ts'
+import * as en from '../../src/render/landmarks/paris/museums/enframe.ts'
+import { moulinRouge } from '../../src/render/landmarks/paris/palaces/moulin-rouge.ts'
+import { goldenGateDeckY } from '../../src/city/sf/bridges.ts'
+import { operaBastille } from '../../src/render/landmarks/paris/museums/opera-bastille.ts'
+import { goldenGateBridgeNear } from '../../src/render/landmarks/sf/golden-gate.ts'
+import { bayBridge, bayBridgeNear } from '../../src/render/landmarks/sf/bay-bridge.ts'
+import * as gt from '../../src/render/landmarks/paris/monuments/gothic.ts'
+import { pal as churchPal } from '../../src/render/landmarks/paris/monuments/churches.ts'
+import { saintEustache } from '../../src/render/landmarks/paris/monuments/saint-eustache.ts'
+
+const arg = (k: string, d: string): string => process.argv.find((a) => a.startsWith(k + '='))?.slice(k.length + 1) ?? d
+const OUT = arg('out', 'port/golden/out/landmarks.jsonl'), RAND = +arg('rand', '40')
+const lines: string[] = []
+const mesh = (m: MeshBuilder) => ({ P: m.positions, N: m.normals, U: m.uvs, C: m.colors, I: m.indices })
+const emit = (o: unknown): void => { lines.push(JSON.stringify(o)) }
+
+// ---- deterministic randomness (mulberry32) ----
+let seed = 0x1badf00d
+const rnd = (): number => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296 }
+const R = (a: number, b: number): number => a + (b - a) * rnd()
+const pick = <T,>(xs: T[]): T => xs[Math.floor(rnd() * xs.length)]
+const col = (): number[] => [R(0, 1), R(0, 1), R(0, 1)]
+
+// ---- the real non-exported functions of landmarks.ts, from source text ----
+const src = readFileSync('src/render/landmarks.ts', 'utf8').split('\n')
+const grab = (startRe: RegExp, endLine: string): string => {
+  const s = src.findIndex((l) => startRe.test(l))
+  if (s < 0) throw new Error('not found ' + startRe)
+  let e = s
+  while (src[e] !== endLine) e++
+  return src.slice(s, e + 1).join('\n').replace(/^export /, '')
+}
+const FN = ['inFrame', 'pointInRing', 'distanceToRing', 'fitFront', 'fitSnug', 'fitAt', 'fitTo', 'fitMinArea', 'fitAlong', 'groundedParts', 'convexHull', 'partsUnion', 'rectRing', 'modelHeight']
+const code = [
+  ...FN.map((n) => grab(new RegExp(`^(export )?function ${n}\\(`), '}')),
+  grab(/^ {6}const inward = /, '      }'),
+  grab(/^ {6}const shrink = /, '      }'),
+].join('\n')
+const js = transformSync(code, { loader: 'ts' }).code
+const L = new Function('offsetRing', 'unpackPoints', js + `\nreturn { ${[...FN, 'inward', 'shrink'].join(', ')} }`)(offsetRing, unpackPoints) as Record<string, (...a: any[]) => any>
+
+// ---- a sample part for rotated / fourSides / placed ----
+const samplePart = (k: number): MeshBuilder => {
+  const m = new MeshBuilder()
+  kit.block(m, -2, 2, -1, 0, 0, 3 + k, [0.7, 0.6, 0.5])
+  kit.pane(m, '-z', -1, 0.5, 1, 1.2 + k, 1.5, [0.2, 0.2, 0.25])
+  prism(m, 1, 1, 0, 2, 0.5, 6 + k, [0.4, 0.5, 0.6], 0, 0.3)
+  if (k) kit.pediment(m, -2, 2, -1.2, 3 + k, 1.2, 0.6, [0.8, 0.8, 0.7])
+  return m
+}
+
+// ---- prim cases: name -> runner over positional args (null = undefined) ----
+type A = any[]
+const U = (a: A): A => a.map((x) => (x === null ? undefined : x))
+const PRIMS: Record<string, (m: MeshBuilder, a: A) => void> = {
+  box: (m, a) => box(m, ...(a as [number, number, number, number, number, number, any, number?])),
+  prism: (m, a) => (prism as any)(m, ...U(a)),
+  disc: (m, a) => (disc as any)(m, ...U(a)),
+  block: (m, a) => (kit.block as any)(m, ...a),
+  roof: (m, a) => (kit.roof as any)(m, ...a),
+  pane: (m, a) => (kit.pane as any)(m, ...U(a)),
+  windows: (m, a) => (kit.windows as any)(m, ...U(a)),
+  archedPane: (m, a) => (kit.archedPane as any)(m, ...a),
+  pointedPane: (m, a) => (kit.pointedPane as any)(m, ...a),
+  pediment: (m, a) => (kit.pediment as any)(m, ...a),
+  dome: (m, a) => (kit.dome as any)(m, ...U(a)),
+  pinnacle: (m, a) => (kit.pinnacle as any)(m, ...a),
+  turret: (m, a) => (kit.turret as any)(m, ...a),
+  column: (m, a) => (kit.column as any)(m, ...U(a)),
+  classicalColumn: (m, a) => (classicalColumn as any)(m, ...U(a)),
+  lathe: (m, a) => (colLathe as any)(m, ...U(a)),
+  beam: (m, a) => (kit.beam as any)(m, ...U(a)),
+  boxAlong: (m, a) => (boxAlong as any)(m, ...U(a)),
+  courtFacade: (m, a) => (kit.courtFacade as any)(m, ...a),
+  rotated: (m, a) => kit.rotated(m, samplePart(a[0]), a[1]),
+  fourSides: (m, a) => kit.fourSides(m, samplePart(a[0])),
+  placed: (m, a) => kit.placed(m, samplePart(a[0]), a[1], a[2], a[3]),
+  // the facade callback is fixed: which wall decides the dressing (the C++ test carries the same lambda)
+  courtWalls: (m, a) => kit.courtWalls(m, a[0], (q, len, which) =>
+    kit.courtFacade(q, len, 10 + (which === 'far' ? 2 : which === 'near' ? 0 : 1),
+      { stone: [0.8, 0.75, 0.65], trim: [0.9, 0.88, 0.8], dark: [0.1, 0.1, 0.12], reliefs: which === 'far', lucarnes: which !== 'side', passage: which === 'near' })),
+}
+// ---- escalation helpers: models.ts boxSubdivided + slopedSlab, showfront.ts letters/bands, enframe.ts tools (the C++ test carries the same toolsDemo) ----
+export const toolsDemo = (T: en.Tools): void => {
+  const sq: en.P2[] = [[0, 0], [6, 0], [6, 4], [0, 4]]
+  const sqCW: en.P2[] = [...sq].reverse()
+  const Lp: en.P2[] = [[0, 0], [8, 0], [8, 3], [3, 3], [3, 7], [0, 7]]
+  const side: [number, number, number] = [0.8, 0.7, 0.6], top: [number, number, number] = [0.5, 0.5, 0.52]
+  T.poly([[0, 0, 0], [4, 0, 0], [4, 0, 3], [0, 0, 3]], [0.5, 0.4, 0.3], [0, -1, 0])
+  T.poly([[0, 0, 0], [4, 0, 0], [5, 0, 2], [2, 0, 4], [-1, 0, 2]], [0.3, 0.4, 0.5], [0, 1, 0])
+  T.poly([[0, 0, 0], [1, 0, 0]], [0.3, 0.4, 0.5], [0, 1, 0])
+  T.mottled([[0, 0, 0], [7, 0, 0], [7, 0, 5], [0, 0, 5]], [0.6, 0.6, 0.55], [0, -1, 0])
+  T.mottled([[0, 0, 0], [7, 2, 0], [7, 2, 5], [0, 0, 5]], [0.6, 0.6, 0.55], [0, -1, 0], 1.6, 0.06)
+  T.cap(Lp, 5, [0.5, 0.5, 0.5])
+  T.wall([0, 0], [6, 0], 0, 4, [0.7, 0.7, 0.7])
+  T.wall([0, 0], [6, 3], 1, (e, n) => 4 + 0.1 * e + 0.05 * n, [0.7, 0.6, 0.5], 2, 0.04)
+  T.wall([0, 0], [0.01, 0], 0, 4, [0.7, 0.7, 0.7])
+  T.prism(sq, 0, 5, side)
+  T.prism(sqCW, 1, 6, side, null)
+  T.prism(Lp, 0, 4, side, top, 3, 0.02)
+  T.prism(sq, 0, (e, n) => 5 + 0.2 * e, side, top)
+  T.prism(sq, (e) => 0.1 * e, 7, side, top, 2)
+  T.beam([0, 0, 0], [0, 0, 5], 0.3, [0.4, 0.4, 0.4])
+  T.beam([0, 0, 0], [4, 3, 2], 0.2, [0.4, 0.4, 0.4], 0.4)
+  T.beam([1, 1, 1], [1, 1, 1.0005], 0.2, [0.4, 0.4, 0.4])
+  T.band([[0, 0], [10, 0]], [[0, 3], [10, 3]], 0, 5, side, top)
+  T.band([[10, 3], [0, 3]], [[10, 0], [0, 0]], 1, 4, side, top, 2.5, 0.05)
+  T.band([[0, 0], [5, -1], [10, 0]], [[0, 4], [5, 3], [10, 4]], 0, 6, side, top, 3, 0.02)
+}
+Object.assign(PRIMS, {
+  boxSubdivided: (m: MeshBuilder, a: A) => (boxSubdivided as any)(m, ...U(a)),
+  slopedSlab: (m: MeshBuilder, a: A) => (slopedSlab as any)(m, a[0], a[1], a[2], a[3], (z: number) => a[4] + a[5] * z + a[6] * z * z, ...U(a.slice(7))),
+  lettersOn: (m: MeshBuilder, a: A) => sf.lettersOn(m, a[0], a[1], a[2], a[3], a[4], a[5]),
+  lettersRound: (m: MeshBuilder, a: A) => sf.lettersRound(m, a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7]),
+  lettersAlong: (m: MeshBuilder, a: A) => sf.lettersAlong(m, a[0], a[1], a[2], a[3], a[4], a[5]),
+  bandRound: (m: MeshBuilder, a: A) => sf.bandRound(m, a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9] ?? undefined),
+  capRound: (m: MeshBuilder, a: A) => (sf.capRound as any)(m, ...U(a)),
+  litOn: (m: MeshBuilder, a: A) => (sf.litOn as any)(m, ...U(a)),
+  discFront: (m: MeshBuilder, a: A) => (sf.discFront as any)(m, ...U(a)),
+  // args: [ring (east/north), fit {hx, hz, height, ring?, grade?}, EN?]: registerRing (or registerRingEN with a toLocal turn) then toolsDemo
+  enframeTools: (m: MeshBuilder, a: A) => toolsDemo(en.tools(m, a[2] ? en.registerRingEN(a[0], frameFit(a[1])) : en.registerRing(a[0], frameFit(a[1])))),
+})
+// fit.toLocal for the frame cases: a world point (x, z) turned by `rot` about (cx, cz), as placeSteps does
+const frameFit = (f: any): any => (f.rot === undefined ? f : { ...f, toLocal: (wx: number, wz: number) => { const dx = wx - f.cx, dz = wz - f.cz; return { x: dx * Math.cos(f.rot) - dz * Math.sin(f.rot), z: dx * Math.sin(f.rot) + dz * Math.cos(f.rot) } } })
+// gothic.ts helpers: a face frame (face, plane) on the mesh, then the helper (agent-sonnet-esc2)
+Object.assign(PRIMS, {
+  roseWindow: (m: MeshBuilder, a: A) => gt.roseWindow(gt.faceFrame(m, a[0], a[1]), a[2], a[3], a[4], a[5]),
+  gothicBalustrade: (m: MeshBuilder, a: A) => gt.gothicBalustrade(gt.faceFrame(m, a[0], a[1]), a[2], a[3], a[4], a[5], a[6]),
+  gothicPinnacle: (m: MeshBuilder, a: A) => gt.pinnacle(m, a[0], a[1], a[2], a[3], a[4], a[5], a[6]),
+  flyingButtress: (m: MeshBuilder, a: A) => gt.flyingButtress(m, a[0], a[1], a[2], a[3], a[4]),
+  gothicPortal: (m: MeshBuilder, a: A) => gt.gothicPortal(gt.faceFrame(m, a[0], a[1]), a[2], a[3], a[4], a[5], a[6]),
+  cappedTurret: (m: MeshBuilder, a: A) => (gt.cappedTurret as any)(m, ...U(a)),
+})
+const prim = (name: string, args: A): void => {
+  const m = new MeshBuilder()
+  PRIMS[name](m, args)
+  emit({ k: 'prim', name, args, mesh: mesh(m) })
+}
+const FACES = ['-z', '+z', '-x', '+x']
+const ORDERS = [undefined, 'tuscan', 'doric', 'ionic', 'corinthian']
+const TIERS = [undefined, 'near', 'mid', 'far']
+
+for (let i = 0; i < RAND; i++) {
+  prim('box', [R(-5, 5), R(0, 9), R(-5, 5), R(0.1, 3), R(0.1, 3), R(0.1, 3), col(), pick([0, 1, 0.5, 0.125])])
+  prim('prism', [R(-5, 5), R(-5, 5), R(0, 3), R(3, 9), R(0.2, 3), pick([3, 4, 5, 8, 12, 16]), col(), pick([null, 0, 0.109375]), pick([null, 0.02, 0.5, 2]), pick([null, true, false]), pick([null, 0, Math.PI / 4, 0.3])])
+  prim('disc', [R(-5, 5), R(0, 5), R(-5, 5), R(0.1, 2), col(), pick([null, 0, 0.5]), pick([null, 6, 12, 7])])
+  prim('block', [R(-9, 0), R(0, 9), R(-9, 0), R(0, 9), R(0, 2), R(3, 20), col()])
+  prim('roof', [R(-9, -1), R(1, 9), R(-9, -1), R(1, 9), R(5, 15), R(1, 8), pick([0, 2, 4.5]), pick([0, 1, 3]), col()])
+  prim('pane', [pick(FACES), R(-5, 5), R(-4, 4), R(0, 5), R(0.4, 3), R(0.5, 4), col(), pick([null, 0.02, 0.2])])
+  prim('windows', [pick(FACES), R(-5, 5), R(-6, -1), R(1, 8), R(0, 4), R(0.6, 1.5), R(1, 2.5), R(1.5, 3.5), col(), pick([null, col()])])
+  prim('archedPane', [R(-5, 5), R(-3, 3), R(0, 3), R(1, 3), R(2, 6), col()])
+  prim('pointedPane', [R(-5, 5), R(-3, 3), R(0, 3), R(1, 3), R(3, 9), col()])
+  prim('pediment', [R(-6, -1), R(1, 6), R(-3, 3), R(5, 12), R(0.5, 3), R(0.2, 2), col()])
+  prim('dome', [R(-3, 3), R(-3, 3), R(5, 15), R(2, 9), R(1, 8), col(), pick([null, 8, 12, 16]), pick([null, col()])])
+  prim('pinnacle', [R(-3, 3), R(-3, 3), R(5, 15), R(2, 9), R(0.3, 1.5), col()])
+  prim('turret', [R(-3, 3), R(-3, 3), R(5, 9), R(10, 16), R(0.8, 2.5), R(1, 5), col(), col()])
+  prim('beam', [[R(-5, 5), R(0, 9), R(-5, 5)], [R(-5, 5), R(0, 9), R(-5, 5)], R(0.05, 0.6), col(), pick([null, 0.03, 0.4])])
+  prim('boxAlong', [R(-5, 5), R(0, 9), R(-5, 5), R(0.2, 4), R(0.2, 4), R(0.2, 4), R(-3.2, 3.2), col(), pick([null, 0.5])])
+  prim('lathe', [R(-3, 3), R(-3, 3), [[R(0.3, 2), 0], [R(0.3, 2), R(0.5, 2)], [R(0.1, 2), R(2, 5)]], pick([3, 6, 12]), col(), pick([null, 0, 0.5]), pick([null, 0.07, 0.2])])
+  const co = { order: pick(ORDERS), tier: pick(TIERS), tag: pick([undefined, 0, 0.125]), heading: pick([undefined, 0, 0.7, -2]), flutes: pick([undefined, true, false]), trim: pick([undefined, col()]) }
+  const ca = [R(-5, 5), R(-5, 5), R(0, 2), R(0, 2) + pick([1, 3, 5, 8, 11, 14, 20]), R(0.15, 1.2), col(), co]
+  prim('classicalColumn', ca)
+  prim('column', [...ca.slice(0, 6), pick([undefined, co])])
+}
+// explicit coverage of every order x tier x height class
+for (const order of ORDERS) for (const tier of TIERS) for (const h of [2, 5, 8, 14]) for (const flutes of [false, true])
+  prim('classicalColumn', [1, -2, 0.5, 0.5 + h, 0.6, [0.8, 0.78, 0.7], { order, tier, flutes, heading: 0.4, trim: [0.9, 0.88, 0.8] }])
+prim('classicalColumn', [0, 0, 0, 0.1, 0.5, [0.8, 0.8, 0.8], {}])
+for (const [a, b, rv] of [[[0, 0, 0], [0, 5, 0], undefined], [[0, 0, 0], [0, 0.00001, 0], undefined], [[1, 1, 1], [1, 1, 5], 0.2], [[0, 0, 0], [3, 4, 0], 0.5], [[0, 0, 0], [0.0005, 3, 0], undefined]] as any[])
+  prim('beam', [a, b, 0.2, [0.5, 0.5, 0.5], rv ?? null])
+for (const k of [0, 1]) { prim('rotated', [k, 0.7]); prim('rotated', [k, -2.5]); prim('fourSides', [k]); prim('placed', [k, 1.1, 5, -3]); prim('placed', [k, 0, 0, 0]) }
+for (const o of [{}, { reliefs: true }, { lucarnes: true }, { passage: true }, { reliefs: true, lucarnes: true, passage: true, ground: 1.2 }])
+  for (const [len, eaves] of [[12, 14], [30, 18], [4, 10], [22.7, 16]]) prim('courtFacade', [len, eaves, { stone: [0.8, 0.75, 0.65], trim: [0.9, 0.88, 0.8], dark: [0.1, 0.1, 0.12], ...o }])
+const ringBox = [{ x: -8, z: -5 }, { x: 8, z: -5 }, { x: 8, z: 5 }, { x: -8, z: 5 }]
+const ringBent = [{ x: -9, z: -6 }, { x: 4, z: -7 }, { x: 4.2, z: -6.99 }, { x: 4.9, z: -6.9 }, { x: 9, z: -2 }, { x: 8, z: 7 }, { x: -2, z: 8 }, { x: -9.5, z: 3 }]
+prim('courtWalls', [{ hx: 8, hz: 6, height: 20 }])
+prim('courtWalls', [{ hx: 8, hz: 6, height: 20, ring: ringBox }])
+prim('courtWalls', [{ hx: 9, hz: 8, height: 20, ring: ringBent }])
+prim('courtWalls', [{ hx: 9, hz: 8, height: 20, ring: ringBent.slice(0, 2) }])
+
+// ---- data: pure functions of rings and numbers ----
+const data = (name: string, args: unknown, result: unknown): void => emit({ k: 'data', name, args, result })
+const ring20 = Array.from({ length: 20 }, (_, i) => ({ x: 5 * Math.cos((i / 20) * Math.PI * 2), z: 3 * Math.sin((i / 20) * Math.PI * 2) }))
+const rot = (r: { x: number; z: number }[], a: number, cx: number, cz: number) => r.map((p) => ({ x: cx + p.x * Math.cos(a) - p.z * Math.sin(a), z: cz + p.x * Math.sin(a) + p.z * Math.cos(a) }))
+const lShape = [{ x: 0, z: 0 }, { x: 20, z: 0 }, { x: 20, z: 8 }, { x: 8, z: 8 }, { x: 8, z: 20 }, { x: 0, z: 20 }]
+const RINGS: Record<string, { x: number; z: number }[]> = {
+  box: ringBox, bent: ringBent, round: ring20, L: lShape, boxRot: rot(ringBox, 0.6, 300, -120), LRot: rot(lShape, -1.1, -50, 40), cw: [...rot(ringBox, 0.3, 10, 10)].reverse(),
+  tri: [{ x: 0, z: 0 }, { x: 14, z: 3 }, { x: 5, z: 11 }], sliver: [{ x: 0, z: 0 }, { x: 30, z: 0 }, { x: 30, z: 0.0001 }, { x: 0, z: 0.5 }],
+}
+for (const [rn, ring] of Object.entries(RINGS)) {
+  for (let i = 0; i < ring.length; i++) data('edgeAt', { ring, i }, (({ a, b, tx, tz, nx, nz, L: l, heading, mid }) => ({ a, b, tx, tz, nx, nz, L: l, heading, mid }))(edgeAt(ring, i)))
+  data('edgeAt', { ring, i: ring.length + 1 }, edgeAt(ring, ring.length + 1))
+  data('longestEdge', { ring }, longestEdge(ring))
+  for (const [r, n] of [[1, 4], [3, 2], [50, 3], [0.5, 1]]) data('roundRing', { ring, r, n }, roundRing(ring, r, n))
+  for (const d of [-2, -0.3, 0.7, 5]) data('offsetRing', { ring, d }, offsetRing(ring, d))
+  data('setbackTiers', { ring, y0: 3, tiers: [{ height: 10, inset: 0 }, { height: 8, inset: 1.5 }, { height: 4, inset: 2 }, { height: 2 }] }, (() => {
+    const calls: unknown[] = []
+    const r = setbackTiers(ring, 3, [{ height: 10, inset: 0 }, { height: 8, inset: 1.5 }, { height: 4, inset: 2 }, { height: 2 }], (rg, y0, y1, i) => calls.push({ ring: rg, y0, y1, i }))
+    return { ring: r.ring, y: r.y, calls }
+  })())
+  // landmarks.ts fit math
+  for (const h of [12, 40]) {
+    for (const f of [L.fitTo(ring, h), L.fitMinArea(ring, h)]) void f
+    const ft = L.fitTo(ring, h), fm = L.fitMinArea(ring, h)
+    data('fitTo', { ring, height: h }, { hx: ft.fit.hx, hz: ft.fit.hz, height: ft.fit.height, cx: ft.cx, cz: ft.cz, rotation: ft.rotation })
+    data('fitMinArea', { ring, height: h }, { hx: fm.fit.hx, hz: fm.fit.hz, height: fm.fit.height, cx: fm.cx, cz: fm.cz, rotation: fm.rotation })
+    for (const dir of [0, 0.5, -2.2, 3]) { const fa = L.fitAlong(ring, dir, h); data('fitAlong', { ring, dir, height: h }, { hx: fa.fit.hx, hz: fa.fit.hz, height: fa.fit.height, cx: fa.cx, cz: fa.cz, rotation: fa.rotation }) }
+  }
+  for (const bearing of [0, 37, 90, 181.5, 270, 359]) {
+    data('fitFront', { ring, bearing }, L.fitFront(ring, bearing))
+    data('fitSnug', { ring, bearing }, L.fitSnug(ring, bearing))
+    data('fitAt', { ring, bearing }, L.fitAt(ring, bearing))
+  }
+  data('convexHull', { pts: ring }, L.convexHull(ring))
+  data('rectRing', { cx: 3, cz: -4, hx: 5, hz: 2, rotation: 0.9 + rn.length }, L.rectRing(3, -4, 5, 2, 0.9 + rn.length))
+  data('inFrame', { ring, cx: 3, cz: -4, rotation: 0.7 }, L.inFrame(ring, 3, -4, 0.7))
+  for (const [x, z] of [[1, 1], [7, 7], [-20, 0], [10, 2], [4, 4]]) {
+    data('pointInRing', { ring, x, z }, L.pointInRing(x, z, ring))
+    data('distanceToRing', { ring, x, z }, L.distanceToRing(x, z, ring))
+  }
+  data('shrink', { ring }, L.shrink(ring))
+  for (const d of [0.12, 0.4, 3]) data('inward', { ring, d }, L.inward(ring, d))
+}
+// parts union
+const mkPart = (r: { x: number; z: number }[], height?: number, minHeight?: number) => ({ id: 1, ring: r.flatMap((p) => [p.x, p.z]), height, minHeight })
+for (const parts of [[], [mkPart(ringBox, 30, 0)], [mkPart(ringBox, 30, 0), mkPart(rot(ringBox, 0.5, 20, 6), 55, 1), mkPart(lShape, 80, 5)], [mkPart(lShape, 12, 3), mkPart(ringBox, undefined, 4)], [mkPart(tri(), 9)]] as any[]) {
+  const u = L.partsUnion(parts)
+  data('partsUnion', { parts }, u)
+  data('groundedParts', { parts }, L.groundedParts(parts).map((p: any) => p.id + ':' + p.ring.length))
+}
+function tri() { return [{ x: 0, z: 0 }, { x: 5, z: 0 }, { x: 0, z: 5 }] }
+data('hex', ['#aaa18e', '#000000', '#ffffff', 'a3967d'], ['#aaa18e', '#000000', '#ffffff', 'a3967d'].map((h) => kit.hex(h)))
+data('shade', [[0.3, 0.5, 0.7], 1.06], kit.shade([0.3, 0.5, 0.7], 1.06))
+data('tierFor', [1, 5.99, 6, 11.99, 12, 40], [1, 5.99, 6, 11.99, 12, 40].map(tierFor))
+data('surfaceTag', ['ashlar', 'metal', 'hide'], ['ashlar', 'metal', 'hide'].map((s) => surfaceTag(s as any)))
+
+// ---- whole builders ----
+const lm = (name: string, fn: (m: MeshBuilder, fit?: any) => void, fit?: any): void => {
+  const m = new MeshBuilder()
+  fn(m, fit)
+  emit({ k: 'landmark', name, fit: fit ?? null, mesh: mesh(m) })
+}
+lm('coitTower', coitTower)
+lm('coitTower', coitTower, { hx: 13, hz: 11, height: 64 })
+lm('coitTower', coitTower, { hx: 30, hz: 4, height: 64 })
+lm('goldenHydrant', goldenHydrant, { hx: 1, hz: 1, height: 1 })
+lm('colonneVendome', colonneVendome)
+lm('tourSaintJacques', tourSaintJacques)
+for (const fit of [{ hx: 7, hz: 5, height: 20 }, { hx: 4.2, hz: 3.1, height: 16 }, { hx: 12, hz: 9, height: 22 }]) lm('flamelHouse', flamelHouse, fit)
+lm('louvrePyramid', louvrePyramid)
+lm('louvrePalace', louvrePalace)
+lm('palaisChaillot', palaisChaillot)
+lm('colonneDeJuillet', colonneDeJuillet)
+lm('institutDome', institutDome)
+for (const fit of [{ hx: 25, hz: 22, height: 326 }, { hx: 12, hz: 40, height: 300 }, { hx: 40, hz: 40, height: 326 }]) lm('salesforceTower', salesforceTower, fit)
+for (const fit of [{ hx: 27, hz: 26, height: 260 }, { hx: 15, hz: 40, height: 260 }]) lm('transamericaPyramid', transamericaPyramid, fit)
+for (const fit of [{ hx: 83, hz: 30, height: 60 }, { hx: 50, hz: 22, height: 30 }]) lm('pompidou', pompidou, fit)
+for (const fit of [{ hx: 60, hz: 40, height: 40 }, { hx: 75, hz: 50, height: 40 }]) lm('hotelDeVille', hotelDeVille, fit)
+for (const fit of [{ hx: 21, hz: 50, height: 30 }, { hx: 10, hz: 30, height: 30 }, { hx: 30, hz: 70, height: 30 }]) lm('madeleine', madeleine, fit)
+for (const fit of [{ hx: 100, hz: 24, height: 30 }, { hx: 60, hz: 10, height: 30 }, { hx: 130, hz: 40, height: 30 }]) lm('ferryBuilding', ferryBuilding, fit)
+lm('eiffelTowerFull', eiffelTowerFull)
+lm('sutroTowerNear', sutroTowerNear)
+lm('sutroTowerNear', sutroTowerNear, { hx: 20, hz: 20, height: 298 })
+for (const fit of [{ hx: 8, hz: 18, height: 30 }, { hx: 6, hz: 12, height: 30 }, { hx: 12, hz: 25, height: 30 }]) lm('sainteChapelle', sainteChapelle, fit)
+
+// ---- rows 18-30 (agent-lm18): palaces, monuments, museums, gates
+const rr = (hx: number, hz: number) => [{ x: -hx, z: -hz }, { x: hx, z: -hz }, { x: hx, z: hz }, { x: -hx, z: hz }]
+const F3 = (hx: number, hz: number, height = 30) => [{ hx, hz, height }, { hx: hx * 0.6, hz: hz * 1.3, height }, { hx: hx * 1.2, hz: hz * 0.8, height, ring: rr(hx * 1.2, hz * 0.8) }]
+for (const fit of F3(87.2, 85.6)) lm('institutWings', institutWings, fit)
+for (const fit of F3(53.4, 56.1)) lm('grandeArche', grandeArche, fit)
+for (const fit of F3(28.9, 61.2)) lm('saintSulpice', saintSulpice, fit)
+for (const fit of F3(64.9, 59.8)) lm('galeriesLafayette', galeriesLafayette, fit)
+lm('conciergerie', conciergerie)
+for (const fit of F3(35, 35)) lm('bourseCommerce', bourseCommerce, fit)
+for (const fit of F3(59.3, 74.9)) lm('luxembourgPalace', luxembourgPalace, fit)
+for (const fit of F3(42.5, 56.1)) lm('pantheonFull', pantheonFull, fit)
+lm('petitPalais', petitPalais, { hx: 65, hz: 45, height: 20 })
+for (const fit of F3(9.2, 5.15, 18)) lm('carrouselArch', carrouselArch, fit)
+for (const fit of F3(11.9, 3.6, 24)) lm('porteSaintDenis', porteSaintDenis, fit)
+for (const fit of F3(9, 2.4, 18)) lm('porteSaintMartin', porteSaintMartin, fit)
+for (const fit of [{ hx: 60, hz: 40, height: 30 }, { hx: 95, hz: 60, height: 30 }, { hx: 110, hz: 90, height: 30 }]) lm('grandPalais', grandPalais, fit)
+lm('invalidesDome', invalidesDome)
+for (const fit of F3(94.15, 38.85)) lm('museeOrsay', museeOrsay, fit)
+for (const fit of F3(136.8, 128.2)) lm('invalides', invalides, fit)
+
+// ---- rows 31-40 (agent-haiku31): sf palace of fine arts, and the rest as they land
+for (const fit of [{ hx: 12, hz: 8, height: 18, ring: rr(12, 8) }, { hx: 30, hz: 14, height: 32, ring: rr(30, 14) }, { hx: 7, hz: 9, height: 11, ring: [{ x: -7, z: -9 }, { x: 7, z: -7 }, { x: 6, z: 9 }, { x: -6.5, z: 8 }] }]) lm('palaceOfFineArts_3301_lyon', palaceOfFineArts_3301_lyon, fit)
+for (const fit of [{ hx: 58, hz: 40, height: 100 }, { hx: 50, hz: 36, height: 90 }, { hx: 66, hz: 48, height: 110 }]) lm('cityHall', cityHall, fit)
+for (const fit of [{ hx: 60, hz: 40, height: 13 }, { hx: 40, hz: 30, height: 13 }, { hx: 80, hz: 50, height: 13 }]) lm('deYoungMuseum', deYoungMuseum, fit)
+for (const fit of (() => { const c = (hx: number, hz: number, rr: number, steps: number) => { const r: any[] = [{ x: -hx, z: -hz }, { x: hx, z: -hz }]; for (let k = 0; k <= steps; k++) { const a = (k / steps) * Math.PI / 2; r.push({ x: hx - rr + Math.cos(a) * rr, z: hz - rr + Math.sin(a) * rr }) } r.push({ x: -hx, z: hz }); return r }; return [{ hx: 12, hz: 9, height: 40 }, { hx: 12, hz: 9, height: 40, ring: c(12, 9, 6, 10) }, { hx: 14, hz: 10, height: 50, ring: c(14, 10, 8, 12) }] })()) lm('columbusTower_916_kearny', columbusTower_916_kearny, fit)
+for (const fit of F3(25.2, 48.1)) lm('sacreCoeurFull', sacreCoeurFull, fit)
+for (const fit of [{ hx: 40, hz: 22, height: 20 }, { hx: 20, hz: 14, height: 12 }, { hx: 30, hz: 18, height: 16 }]) lm('conservatoryGlasshouse', conservatoryGlasshouse, fit)
+for (const fit of [{ hx: 30, hz: 47, height: 14 }, { hx: 20, hz: 30, height: 10 }, { hx: 40, hz: 60, height: 20 }]) lm('legionOfHonor', legionOfHonor, fit)
+for (const fit of [{ hx: 30, hz: 20, height: 14 }, { hx: 6, hz: 4, height: 14 }, { hx: 50, hz: 12, height: 14 }]) lm('alcatrazCellhouse', alcatrazCellhouse, fit)
+for (const fit of [{ hx: 14, hz: 10, height: 14 }, { hx: 6, hz: 5, height: 14 }, { hx: 25, hz: 18, height: 14 }]) lm('missionDoloresBasilica', missionDoloresBasilica, fit)
+for (const fit of [{ hx: 64, hz: 24, height: 70 }, { hx: 30, hz: 60, height: 70 }, { hx: 15, hz: 40, height: 60 }]) lm('notreDameFull', notreDameFull, fit)
+for (const fit of [{ hx: 30, hz: 66.5, height: 50 }, { hx: 20, hz: 40, height: 40 }, { hx: 35, hz: 70, height: 50 }]) lm('palaisGarnier', palaisGarnier, fit)
+// arc-de-triomphe (agent-haiku-b4)
+for (const fit of [{ hx: 22.41, hz: 11.1, height: 49.54 }, { hx: 30, hz: 20, height: 50 }]) lm('arcDeTriomphe', arcDeTriomphe, fit)
+
+// ---- escalations: showfront / enframe / models helpers, then moulinRouge, operaBastille, goldenGateBridgeNear (agent-sonnet-esc) ----
+for (let i = 0; i < 12; i++) {
+  prim('boxSubdivided', [R(-5, 5), R(0, 9), R(-5, 5), R(0.1, 40), R(0.1, 2), R(0.1, 60), col(), pick([null, 0, 1]), pick([null, 4, 16, 50])])
+  prim('slopedSlab', [pick([0, 2.5]), R(2, 14), R(-80, 0), R(1, 120), R(40, 70), R(-0.03, 0.03), R(-1e-5, 1e-5), R(0.3, 1), col(), pick([null, 0]), pick([null, 4, 16]), pick([null, 8, 20, 61])])
+}
+const LO = { h: 1.2, c: [0.9, 0.2, 0.2] }
+for (const f of FACES) {
+  prim('lettersOn', [f, 3, 1.5, 0.5, 'MOULIN ROUGE', { ...LO, both: f === '+x' }])
+  prim('lettersOn', [f, -2, -4, 2, "BAL-8 '7.", { h: 0.8, c: [1, 1, 1], wide: 0.4, th: 0.1, gap: 0.2, tag: 0.5, d: 0.02, both: true }])
+  prim('litOn', [f, 3, -2, 5, 1, 1.4, [1, 0.9, 0.5], pick([null, 0.03])])
+}
+for (const text of ['ABCDEFGHIJKLM', 'NOPQRSTUVWXYZ', '0123456789', 'Q W-X', 'LA FEERIE', 'e!'])
+  prim('lettersOn', ['-z', 0, 0, 0, text, { h: 1.5, c: [0.5, 0.4, 0.3], wide: pick([0.35, 0.62, 1]), th: pick([0.1, 0.2]) }])
+for (const [rx, rz, at] of [[4.45, 2.6, 0], [4.45, 2.6, 1.2], [1.28, 1.28, -1.2], [10, 3, 3.1], [6, 6, -3.14]])
+  prim('lettersRound', [1.5, -2, rx, rz, at, 3, 'MOULIN ROUGE', { h: 1.55, c: [0.6, 0.1, 0.1], wide: 0.27, th: 0.12, gap: 0.14, tag: 0.5, d: 0.1, both: at === 0 }])
+prim('lettersAlong', [{ x: 0, z: 0 }, { x: 10, z: 4 }, 3, 2, 'BILLETTERIE', { h: 0.36, c: [1, 1, 1] }])
+prim('lettersAlong', [{ x: 5, z: -3 }, { x: -9, z: 2 }, 1, 0.5, 'RUE DE LYON', { h: 1, c: [0.2, 0.2, 0.2], wide: 0.5, both: true }])
+for (const o of [undefined, { segs: 14 }, { segs: 1, tag: 0.5 }, { segs: 5, flare: 0.4 }])
+  prim('bandRound', [12.5, -41, 4.45, 2.6, -Math.PI / 2, Math.PI / 2, 4.85, 7.2, [0.8, 0.78, 0.7], o ?? null])
+prim('capRound', [12.5, -41, 4.52, 2.67, -Math.PI / 2, Math.PI / 2, 4.75, [0.3, 0.3, 0.3], false, 14])
+prim('capRound', [12.5, -41, 4.52, 2.67, -1, 2, 7.2, [0.6, 0.1, 0.1]])
+prim('discFront', [0.6, 15.1, -38.4, 0.85, [0.5, 0.1, 0.1]])
+prim('discFront', [0.6, 15.1, -38.5, 0.46, [0.5, 0.1, 0.1], 0.5, 9])
+// the frame cases: registered onto no ring, a turned rectangle, and a mirrored+turned copy of an L
+const ENL: en.P2[] = [[0, 0], [30, 0], [30, 12], [12, 12], [12, 40], [0, 40]]
+const turn = (r: en.P2[], k: number, mirror: number, dx: number, dz: number) => r.map(([e, n]) => ({ x: Math.cos(k) * e - Math.sin(k) * mirror * n + dx, z: Math.sin(k) * e + Math.cos(k) * mirror * n + dz }))
+const FRAME_FITS: any[] = [{ hx: 20, hz: 10, height: 30 }, { hx: 20, hz: 10, height: 30, grade: 2.5, ring: turn(ENL, 0.9, 1, 300, -120) }, { hx: 20, hz: 10, height: 30, grade: -1, ring: turn(ENL, -2.4, -1, -40, 77) },
+  { hx: 20, hz: 10, height: 30, ring: turn(ENL, 3.0, 1, 5, 5), rot: 0.4, cx: 8, cz: -3 }, { hx: 20, hz: 10, height: 30, grade: 1.5, rot: -1.1, cx: 2, cz: 9 }]
+for (const f of FRAME_FITS) {
+  prim('enframeTools', [ENL, f])
+  prim('enframeTools', [ENL, f, 1])
+  const fr = en.registerRing(ENL, frameFit(f)), frEN = en.registerRingEN(ENL, frameFit(f))
+  const probe = (F: en.Frame) => ({ y0: F.y0, p: [[0, 0, 0], [3, -2, 5], [-6, 4, 1.5]].map((q) => F.p(q[0], q[1], q[2])), n: [[1, 0, 0], [0, 1, 0], [0.3, -0.4, 0.5]].map((v) => F.n(v as any)), xz: [[0, 0], [7, -3]].map((q) => F.xz(q[0], q[1])) })
+  data('frame', { ring: ENL, fit: f, en: 0 }, probe(fr))
+  data('frame', { ring: ENL, fit: f, en: 1 }, probe(frEN))
+}
+const HP: en.P2[][] = [[[0, 0], [4, 0], [4, 4], [0, 4], [2, 2], [4, 0]], [[3, 1], [1, 5], [-2, 2], [0, 0], [2, 2], [5, 5], [1, 1]], [[0, 0], [1, 1]], [[0, 0], [2, 0], [4, 0], [6, 0], [3, 3]]]
+for (const pts of HP) data('hull', { pts }, en.hull(pts))
+for (const r of [ENL, [...ENL].reverse(), [[0, 0], [1, 0], [1, 1]]] as en.P2[][]) data('ccwEN', { r }, en.ccwEN(r))
+for (const [c, r, b0, b1, n] of [[[3, 4], 10, 0, 90, 4], [[-16.2, 62.1], 41.1, 269, 356, 29], [[0, 0], 5, 356, 397, 8]] as any[]) data('arc', { c, r, b0, b1, n }, en.arc(c, r, b0, b1, n))
+for (const d of [-3, 0.5, 2]) for (const path of [[[0, 0], [10, 0]], [[0, 0], [5, 5], [10, 0], [14, 6]], [[3, 3], [3, 3], [8, 1]]] as en.P2[][]) data('offsetPath', { path, d }, en.offsetPath(path, d))
+data('hash', { xs: [[0, 0], [1, 2], [3.1, 7.7], [-4, 0.5], [100.25, -33]] }, [[0, 0], [1, 2], [3.1, 7.7], [-4, 0.5], [100.25, -33]].map(([a, b]) => en.hash(a, b)))
+data('mixTone', { a: [0.1, 0.5, 0.9], b: [0.9, 0.5, 0.1], t: 0.3 }, { mix: en.mix([0.1, 0.5, 0.9], [0.9, 0.5, 0.1], 0.3), tone: en.tone([0.1, 0.5, 0.9], 1.7) })
+data('lettersWidth', { texts: ['MOULIN ROUGE', 'I.I', "BAL-'", ''] }, ['MOULIN ROUGE', 'I.I', "BAL-'", ''].map((t) => [sf.lettersWidth(t, { h: 1.55, c: [0, 0, 0], wide: 0.27, gap: 0.14 }), sf.lettersWidth(t, { h: 1, c: [0, 0, 0] })]))
+data('onRound', { a: [0, 0.7, -2.5] }, [0, 0.7, -2.5].map((a) => sf.onRound(1, 2, 4.45, 2.6, a)))
+data('jsTan', { xs: [-3, -1.5, -0.7, -0.2, 0, 1e-9, 0.1, 0.6, 0.68, 0.7853981633974483, 1, 1.5, 2.5, 3.14, 10, 100.5] }, [-3, -1.5, -0.7, -0.2, 0, 1e-9, 0.1, 0.6, 0.68, 0.7853981633974483, 1, 1.5, 2.5, 3.14, 10, 100.5].map(Math.tan))
+// builders
+for (const fit of F3(39.25, 42.3, 25)) lm('moulinRouge', moulinRouge, fit)
+const rrAt = (hx: number, hz: number, k: number, dx: number, dz: number) => rr(hx, hz).map((p) => ({ x: Math.cos(k) * p.x - Math.sin(k) * p.z + dx, z: Math.sin(k) * p.x + Math.cos(k) * p.z + dz }))
+for (const fit of [{ hx: 60, hz: 120, height: 40 }, { hx: 70, hz: 110, height: 40, grade: 2, ring: rrAt(70, 110, 0.7, 300, -90) }, { hx: 90, hz: 70, height: 45, grade: 0.5, ring: turn(ENL.map(([e, n]) => [e * 3, n * 3] as en.P2), 2.2, -1, 50, 20) }]) lm('operaBastille', operaBastille, fit)
+lm('goldenGateBridgeNear', goldenGateBridgeNear, { hx: 20, hz: 20, height: 100 })
+// ---- saintEustache and the gothic.ts / churches.ts helpers it stands on (agent-sonnet-esc2) ----
+const OP = <T,>(v: T, p = 0.5): T | undefined => (rnd() < p ? v : undefined)
+for (let i = 0; i < 6; i++) {
+  prim('roseWindow', [pick(FACES), R(-3, 3), R(-4, 4), R(5, 15), R(0.8, 5), { stone: col(), glass: col(), spokes: OP(pick([6, 8, 12, 14])), d: OP(R(0.1, 0.5)), panel: OP(R(1, 6)), far: OP(pick([true, false])) }])
+  prim('gothicBalustrade', [pick(FACES), R(-3, 3), R(-8, 0), R(1, 12), R(0, 20), R(0.6, 1.5), { stone: col(), d: OP(R(0.2, 0.6)), pitch: OP(pick([0.62, 0.8, 1.3])), every: OP(pick([3, 5, 6])) }])
+  prim('gothicPinnacle', [R(-5, 5), R(-5, 5), R(0, 30), R(2, 9), R(0.3, 1.2), col(), pick([1, 2, 3])])
+  prim('flyingButtress', [[R(-5, 5), R(20, 30), R(-20, 20)], [R(-5, 5), R(24, 34), R(-20, 20)], R(0.3, 0.8), col(), { k: OP(pick([2, 4, 6])), drop: OP(R(1, 4)), thin: OP(R(0.2, 0.9)) }])
+  prim('gothicPortal', [pick(FACES), R(-3, 3), R(-4, 4), R(0, 1), R(3, 9), R(7, 12), { stone: col(), dark: col(), door: col(), depth: OP(R(0.3, 1.5)), orders: OP(pick([1, 2, 3, 4])), head: OP(pick(['round', 'pointed'])) }])
+  prim('cappedTurret', [R(-5, 5), R(-5, 5), R(20, 30), R(32, 40), R(0.8, 1.6), col(), col(), pick([6, 8, 12])])
+}
+prim('flyingButtress', [[0, 10, 0], [0, 12, 0], 0.5, [0.5, 0.5, 0.5], {}])
+prim('cappedTurret', [1, 2, 28.4, 36.4, 1.28, [0.8, 0.75, 0.7], [0.3, 0.3, 0.3]])
+data('pal', { stone: '#d3c9b4' }, ((P) => [P.stone, P.trim, P.deep, P.glass, P.slate, P.lead, P.gold, P.dark, P.bronze])(churchPal('#d3c9b4')))
+data('pal', { stone: '#a39a88', slate: '#3d4549' }, ((P) => [P.stone, P.trim, P.deep, P.glass, P.slate, P.lead, P.gold, P.dark, P.bronze])(churchPal('#a39a88', '#3d4549')))
+for (const fit of [{ hx: 24.7, hz: 54.3, height: 45 }, { hx: 20, hz: 60, height: 45 }]) lm('saintEustache', saintEustache, fit)
+lm('bayBridge', bayBridge, { hx: 20, hz: 20, height: 100 })
+lm('bayBridgeNear', bayBridgeNear, { hx: 20, hz: 20, height: 100 })
+data('goldenGateDeckY', { zs: [-1700, -900, -640, -300, 0, 400, 640, 700, 1100, 1300] }, [-1700, -900, -640, -300, 0, 400, 640, 700, 1100, 1300].map(goldenGateDeckY))
+
+// ---- parisCivic (recipes.ts) and what it stands on: civic, hotel, facade, church, tower ----
+const rectRing = (hx: number, hz: number) => [{ x: -hx, z: -hz }, { x: hx, z: -hz }, { x: hx, z: hz }, { x: -hx, z: hz }]
+const cv = (kit: any, hx: number, hz: number, height: number, extra: any = {}): void =>
+  lm('parisCivic', (m, f) => parisCivic(m, f, f.kit), { hx, hz, height, ring: rectRing(hx, hz), kit, ...extra })
+const KINDS_ALL = ['ecole', 'lycee', 'fac', 'hopital', 'hospice', 'mairie', 'ministere', 'hotel', 'bibliotheque', 'caserne', 'poste', 'police', 'tribunal', 'salle', 'equipement', 'square', 'pediment']
+data('stream', [1, 7, 12345, 99991, 0, 2.5], [1, 7, 12345, 99991, 0, 2.5].map((sd) => { const r = stream(sd); return [r(), r(), r(), r(), r(), r(), r(), r()] }))
+data('pickStyle', [], (() => { const o: any[] = []; for (const wall of ['stone', 'brickStone', 'brick', 'render', 'concrete', 'glass'])
+  for (const windows of ['dressed', 'segmental', 'wide', 'horizontal', 'balanced', 'arched', 'continuous', 'vertical']) for (const sd of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])
+    o.push(pickStyle({ wall, windows, roof: sd % 3 ? 'slate' : 'mansard', centre: sd % 4 ? 'pediment' : 'door', seed: sd } as any)); return o })())
+KINDS_ALL.forEach((kind, i) => cv({ kind, p: 3, seed: i + 1 }, 18 + (i % 5) * 3, 11 + (i % 3) * 3, 14 + (i % 4) * 4))
+for (const p of [1, 2, 4, 5, 6, 7, 8, 99, 10]) for (const kind of ['ecole', 'mairie', 'fac', 'hopital']) cv({ kind, p, seed: p * 3 + kind.length }, 22, 13, 20)
+for (const [sd, hx, hz] of [[0, 20, 12], [1, 14, 9], [2, 30, 18], [3, 9, 22], [4, 25, 25], [5, 40, 15], [6, 17, 8]]) cv({ kind: 'ecole', p: sd % 2 ? 3 : 6, seed: sd }, hx, hz, 17)
+cv({ kind: 'mairie', p: 2, word: 'MAIRIE DU 5E', seed: 9 }, 24, 14, 22)
+cv({ kind: 'mairie', p: 6, word: 'Mairie', seed: 4 }, 24, 14, 22)
+cv({ kind: 'ecole', p: 3, seed: 3, style: { ground: 'arcade', quoins: true, windows: null, sides: 'small', hue: 1, accent: 2 } }, 20, 12, 18)
+cv({ kind: 'fac', p: 7, seed: 5, style: { canopy: true, clock: true, edge: 'balustrade', cornice: 'dentil' } }, 20, 12, 18)
+cv(undefined as any, 12, 9, 12)
+cv({ kind: 'nonsense', p: 3, seed: 2 }, 12, 9, 12)
+const Lring = [{ x: -14, z: -9 }, { x: 14, z: -9 }, { x: 14, z: 0 }, { x: 4, z: 0 }, { x: 4, z: 11 }, { x: -14, z: 11 }]
+for (const [kind, p] of [['ecole', 3], ['hopital', 5], ['ministere', 2], ['police', 6], ['hotel', 3]] as const) cv({ kind, p, seed: 7 }, 14, 11, 18, { ring: Lring })
+cv({ kind: 'ecole', p: 3, seed: 2 }, 15, 10, 16, { grade: 2.6 })
+// églises: faiths, sizes, dates, seed branches
+for (const faith of ['temple', 'synagogue', 'mosque', 'chapelle']) for (const p of [3, 7]) cv({ kind: 'eglise', p, word: faith, seed: 1 }, 9, 12, 14)
+for (const p of [1, 2, 3, 4, 5, 6, 9]) for (const [sd, hx, hz] of [[0, 10, 24], [1, 8, 12], [2, 12, 28], [5, 14, 30], [3, 7, 10], [10, 15, 35]]) cv({ kind: 'eglise', p, seed: sd }, hx, hz, 20)
+cv({ kind: 'eglise', p: 3, seed: 5, noTower: true }, 14, 30, 22)
+cv({ kind: 'eglise', p: 4, seed: 2, width: 10 }, 18, 30, 22)
+cv({ kind: 'eglise', p: 2, seed: 1 }, 12, 26, 22, { grade: 3.4 })
+cv({ kind: 'eglise', p: 3, seed: 1, spec: { tower: null, aisles: null, nave: { bays: 5, storeys: 2, roof: 'hip', pitch: 'low' }, crossingDome: { drum: 4, r: 0.6 }, front: { kind: 'baroque', portal: 'porch', window: 'medallion', steps: 3 }, walls: { material: 'limestone', openings: 'tracery', buttresses: 'flying' } } }, 12, 28, 24)
+cv({ kind: 'eglise', p: 4, seed: 2, spec: { tower: { at: 'detached', stages: 4, plan: 'octagon', top: 'lantern' }, transept: { ends: 'projecting' }, aisles: { roof: 'flat' }, front: { kind: 'mission', portal: 'recessed', window: 'rose', steps: 2 }, walls: { material: 'stucco', openings: 'round', buttresses: 'stepped', masonrySpires: true } } }, 13, 28, 20)
+cv({ kind: 'eglise', p: 5, seed: 0, spec: { tower: { at: 'crossing', stages: 3, plan: 'square', top: 'dome' }, chancel: { kind: 'square' }, front: { kind: 'pediment', portal: 'triple', window: 'wheel', steps: 1 } } }, 14, 30, 20)
+// hôtels: court, mouth, plain front, lean retry
+const holeA = [{ x: -6, z: -5 }, { x: 6, z: -5 }, { x: 6, z: 5 }, { x: -6, z: 5 }]
+for (const sd of [1, 2, 3, 4, 6, 8]) cv({ kind: 'hotel', p: 3, seed: sd }, 18, 15, 16, { holes: [holeA] })
+cv({ kind: 'hotel', p: 3, seed: 5 }, 18, 15, 16, { holes: [holeA], grade: 1.2 })
+const Uring = [{ x: -12, z: -10 }, { x: 12, z: -10 }, { x: 12, z: 10 }, { x: 5, z: 10 }, { x: 5, z: 0 }, { x: -5, z: 0 }, { x: -5, z: 10 }, { x: -12, z: 10 }]
+for (const sd of [1, 2, 3]) cv({ kind: 'hotel', p: 3, seed: sd }, 12, 10, 16, { ring: Uring })
+for (const sd of [1, 2, 3, 4, 5, 6]) cv({ kind: 'hotel', p: 3, seed: sd }, 11, 8 + sd, 15)
+cv({ kind: 'hotel', p: 3, seed: 7 }, 60, 40, 18)
+cv({ kind: 'hotel', p: 3, seed: 8 }, 70, 50, 18, { holes: [[{ x: -30, z: -20 }, { x: 30, z: -20 }, { x: 30, z: 20 }, { x: -30, z: 20 }]] })
+// tower() with a hard-coded spec (mirrored in the C++ test as 'towerSpec')
+const TSPEC: any = { height: 60, base: { height: 5, face: { kind: 'punched', wall: [0.7, 0.65, 0.6], glass: [0.2, 0.22, 0.26], floor: 4.5, pitch: 3, solid: 0.5 }, canopy: { depth: 1.5, colour: [0.2, 0.2, 0.22] } },
+  tiers: [{ to: 0.5, face: { kind: 'xbrace', wall: [0.5, 0.5, 0.55], glass: [0.2, 0.25, 0.3], floor: 3.6, brace: 4 }, cornice: { depth: 0.6, height: 0.5 } },
+    { to: 1, inset: 3, face: { kind: 'fins', wall: [0.8, 0.8, 0.78], glass: [0.2, 0.25, 0.3], floor: 3.6, pitch: 2.5, solid: 0.4, depth: 0.4, continuous: true } }],
+  cornices: [{ at: 0.3, depth: 0.5 }], crown: { kind: 'sawtooth', height: 2, pitch: 3, colour: [0.4, 0.4, 0.42] }, penthouse: 2 }
+lm('towerSpec', (m, f) => towerFn(m, f, TSPEC), { hx: 14, hz: 10, height: 60, ring: rectRing(14, 10) })
+lm('towerSpec', (m, f) => towerFn(m, f, { ...TSPEC, crown: { kind: 'balustrade', height: 1, pier: true, colour: [0.7, 0.7, 0.7] }, penthouse: 0 }), { hx: 14, hz: 10, height: 60, ring: Lring.map((p) => ({ x: p.x, z: p.z })) })
+
+// ---- placement: entry + footprint -> Placement; MIRROR of placeSteps (landmarks.ts:1572-1672) ----
+const terrain = (x: number, z: number): number => 4 + 0.03 * x - 0.02 * z + 1.5 * Math.sin(x * 0.05) + 0.8 * Math.cos(z * 0.07)
+interface Entry { front?: number; exactFront?: boolean; rotateDeg?: number; size?: [number, number]; height?: number; offset?: number[]; scale?: number; inset?: number; baseY?: number; bare?: number[] }
+interface PIn { ring?: { x: number; z: number }[]; isUnion?: boolean; buildingHeight?: number; holes?: { x: number; z: number }[][]; pointX?: number; pointZ?: number; atPoint?: boolean }
+function place(e: Entry, inp: PIn) {
+  const height = e.height ?? inp.buildingHeight ?? 30
+  let cx = 0, cz = 0
+  let rotation = ((e.rotateDeg ?? 0) * Math.PI) / 180
+  let fit: any = { hx: (e.size?.[0] ?? 20) / 2, hz: (e.size?.[1] ?? 20) / 2, height }
+  let ring: { x: number; z: number }[] | null = null
+  if (inp.ring && !inp.atPoint) {
+    ring = inp.ring
+    if (typeof e.front === 'number') {
+      const f = e.exactFront ? L.fitFront(ring, e.front) : L.fitSnug(ring, e.front)
+      cx = f.cx; cz = f.cz; rotation = f.rotation
+      fit = { hx: f.hx, hz: f.hz, height, ring: L.inFrame(ring, f.cx, f.cz, rotation) }
+    } else {
+      const f = inp.isUnion ? L.fitMinArea(ring, height) : L.fitTo(ring, height)
+      cx = f.cx; cz = f.cz; fit = f.fit
+      if (e.rotateDeg === undefined) rotation = f.rotation
+      fit.ring = L.inFrame(ring, f.cx, f.cz, rotation)
+    }
+  } else {
+    cx = inp.pointX ?? 0; cz = inp.pointZ ?? 0
+    if (typeof e.front === 'number') rotation = ((e.front + 180) * Math.PI) / 180
+  }
+  if (inp.holes?.length && !inp.isUnion) fit.holes = inp.holes.map((h) => L.inFrame(h, cx, cz, rotation))
+  const [ox, oy, oz] = e.offset ?? [0, 0, 0]
+  const under = ring ?? L.rectRing(cx, cz, fit.hx, fit.hz, rotation)
+  const y = e.baseY !== undefined ? e.baseY + oy : Math.min(...under.map((q: any) => terrain(q.x, q.z)), terrain(cx, cz)) - 0.5 + oy
+  fit.grade = terrain(cx - fit.hz * Math.sin(rotation), cz - fit.hz * Math.cos(rotation)) - y
+  fit.groundAt = (lx: number, lz: number): number => terrain(cx + lx * Math.cos(rotation) + lz * Math.sin(rotation), cz - lx * Math.sin(rotation) + lz * Math.cos(rotation)) - y
+  fit.baseY = y
+  fit.toLocal = (wx: number, wz: number) => { const dx = wx - cx - ox, dz = wz - cz - oz; return { x: dx * Math.cos(rotation) - dz * Math.sin(rotation), z: dx * Math.sin(rotation) + dz * Math.cos(rotation) } }
+  if (e.bare?.length) fit.bare = e.bare.map((b) => {
+    const wx = Math.sin((b * Math.PI) / 180), wz = Math.cos((b * Math.PI) / 180)
+    return { x: wx * Math.cos(rotation) - wz * Math.sin(rotation), z: wx * Math.sin(rotation) + wz * Math.cos(rotation) }
+  })
+  const built = e.inset === 0 ? fit : e.inset ? { ...fit, hx: fit.hx - e.inset, hz: fit.hz - e.inset, ring: fit.ring ? L.inward(fit.ring, e.inset) : undefined }
+    : ring && !inp.atPoint && fit.ring ? { ...fit, hx: fit.hx - 0.05, hz: fit.hz - 0.05, ring: L.shrink(fit.ring) } : fit
+  return { cx, cz, rotation, y, ox, oy, oz, scale: e.scale ?? 1, fit, built, under }
+}
+const strip = (f: any) => ({ hx: f.hx, hz: f.hz, height: f.height, ring: f.ring ?? null, holes: f.holes ?? null, grade: f.grade ?? null, baseY: f.baseY ?? null, bare: f.bare ?? null })
+const PROBES: [number, number][] = [[0, 0], [3, -2], [-5.5, 4], [12, 12]]
+const CASES: { name: string; e: Entry; i: PIn }[] = [
+  { name: 'front-box', e: { front: 180 }, i: { ring: RINGS.boxRot, buildingHeight: 22 } },
+  { name: 'front-snug-L', e: { front: 95 }, i: { ring: RINGS.LRot, buildingHeight: 35 } },
+  { name: 'front-exact-L', e: { front: 95, exactFront: true, height: 18 }, i: { ring: RINGS.LRot, buildingHeight: 35 } },
+  { name: 'round-snug', e: { front: 270 }, i: { ring: RINGS.round, buildingHeight: 15 } },
+  { name: 'fitTo-bent', e: {}, i: { ring: RINGS.bent, buildingHeight: 25 } },
+  { name: 'fitTo-rotateDeg', e: { rotateDeg: 33 }, i: { ring: RINGS.boxRot } },
+  { name: 'union', e: {}, i: { ring: RINGS.LRot, isUnion: true, buildingHeight: 80 } },
+  { name: 'holes', e: { front: 0, height: 20 }, i: { ring: RINGS.boxRot, holes: [rot([{ x: -1, z: -1 }, { x: 1, z: -1 }, { x: 1, z: 1 }, { x: -1, z: 1 }], 0.3, 300, -120)], buildingHeight: 30 } },
+  { name: 'inset', e: { front: 180, inset: 0.4 }, i: { ring: RINGS.box, buildingHeight: 22 } },
+  { name: 'inset-L', e: { front: 90, inset: 0.12 }, i: { ring: RINGS.LRot, buildingHeight: 22 } },
+  { name: 'inset0', e: { front: 180, inset: 0 }, i: { ring: RINGS.box, buildingHeight: 22 } },
+  { name: 'point', e: { front: 45, size: [18, 11], height: 26, offset: [2, 1.5, -3], scale: 1.25 }, i: { pointX: 100, pointZ: -60, atPoint: true } },
+  { name: 'point-nofront', e: { size: [8, 6], rotateDeg: 15, baseY: 7, bare: [0, 90, 200] }, i: { pointX: -30, pointZ: 44, atPoint: true } },
+  { name: 'ring-and-size', e: { front: 200, size: [30, 10], baseY: 2.5, offset: [0, 4, 0] }, i: { ring: RINGS.cw, pointX: 5, pointZ: 5, atPoint: true } },
+  { name: 'cw-tri-bare', e: { bare: [0, 45, 135, 300], scale: 0.9 }, i: { ring: RINGS.tri, buildingHeight: 12 } },
+]
+for (const c of CASES) {
+  const p = place(c.e, c.i)
+  const m = new MeshBuilder()
+  flamelHouse(m, p.built)                                   // a builder that reads built.hx/hz
+  const mc = new MeshBuilder()
+  coitTower(mc, p.built)
+  const worldOf = (mb: MeshBuilder): number[] => {
+    const w: number[] = []
+    const cr = Math.cos(p.rotation), sr = Math.sin(p.rotation), sc = p.scale
+    for (let i = 0; i < mb.positions.length; i += 3) {
+      const px = mb.positions[i], pz = mb.positions[i + 2]
+      w.push(p.cx + p.ox + (px * cr + pz * sr) * sc, p.y + mb.positions[i + 1] * sc, p.cz + p.oz + (-px * sr + pz * cr) * sc)
+    }
+    return w
+  }
+  emit({
+    k: 'place', name: c.name, entry: c.e, in: c.i,
+    out: { cx: p.cx, cz: p.cz, rotation: p.rotation, y: p.y, fit: strip(p.fit), built: strip(p.built), under: p.under },
+    probes: PROBES.map(([x, z]) => ({ groundAt: p.fit.groundAt(x, z), toLocal: p.fit.toLocal(x + p.cx + p.ox, z + p.cz + p.oz) })),
+    mesh: mesh(m), world: worldOf(m), meshCoit: mesh(mc), worldCoit: worldOf(mc), height: L.modelHeight(m),
+  })
+}
+mkdirSync(dirname(OUT), { recursive: true })
+writeFileSync(OUT, lines.join('\n') + '\n')
+console.log(`${lines.length} lines → ${OUT}`)

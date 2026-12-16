@@ -1,0 +1,252 @@
+// signs_port.cpp — see signs_port.h. Counterparts: render/signs.ts Signs.build (geo/signs.hpp), game.ts:1250-1273 its wiring, the lettering geo/sign_letters.hpp.
+#include "ground_port.h"  // first: the geo headers behind it (see layers_port.cpp)
+#include "signs_port.h"
+#include "quality.h"
+#include "../../geo/signs.hpp"
+#include "../../geo/sign_letters.hpp"
+#include "../../geo/prepare.hpp"
+#include "../../geo/ride/graph.hpp"
+#include "../../geo/shop_interiors.hpp"
+
+#include <cstdio>
+#include <cstdlib>
+#include <deque>
+#include <mutex>
+#include <set>
+
+namespace gp {
+using namespace godot;
+namespace sg = geo::signs;
+
+namespace {
+bool envOn(const char* n) { const char* v = std::getenv(n); return v && *v && std::string(v) != "0"; }
+/** how many built tiles' drawn walls are kept (a tile's signs read its own buildings' walls and its neighbours') */
+constexpr size_t WALL_TILES = 160;
+/** the lettering's lift off its board along the board's normal (m): over the board in depth, under anything a metre off */
+constexpr double LETTER_LIFT = 0.006;
+std::string fmtInk(const sg::Tint& t, bool cull) {
+  char b[96]; std::snprintf(b, sizeof b, "shopSign:%.4f,%.4f,%.4f:%c", t[0], t[1], t[2], cull ? 'c' : 'n');
+  return b;
+}
+}  // namespace
+
+struct SignsBuilder::Impl {
+  const geo::CityData* cd = nullptr; geo::City* city = nullptr; double TILE = 200; bool on = false, debug = false, letters = true;
+  std::string cityId;
+  sg::RegionSigns reg;
+  std::unique_ptr<sg::Signs> signs;
+  geo::letters::Glyphs glyphs;
+  std::vector<sg::Destination> destinations;
+  std::vector<std::vector<geo::XZ>> districts;
+  geo::ParkStyle parkStyle;
+  std::mutex parkMu; std::map<std::string, geo::park::Mask> parkMasks;
+  std::mutex mu;  // the walls, the Signs object
+  std::atomic<geo::shop_interiors::Registry*> shop{nullptr};  // signs.ts:633 the shops behind the signs (shop_interiors_port.h)
+  std::map<double, std::vector<geo::DrawnWall>> walls;
+  std::map<std::string, std::vector<double>> wallsOfTile;
+  std::deque<std::string> wallOrder;
+  std::atomic<long> nTiles{0}, nBoards{0}, nBlades{0}, nCorners{0}, nPlates{0}, nLetters{0}, nTris{0}, nUnrecorded{0}, nNoRoom{0};
+  const geo::TileData* tileAt(const std::string& k) const { return cd->tileAt(k); }
+  /** game.ts:1267 parkMap.contains(x, z, TILE) (as road_signs_port.cpp) */
+  bool inPark(double x, double z) {
+    const std::string k = geo::tileKeyStr(std::floor(x / TILE), std::floor(z / TILE));
+    geo::park::Mask m;
+    { std::lock_guard<std::mutex> g(parkMu);
+      auto it = parkMasks.find(k);
+      if (it == parkMasks.end()) {
+        const geo::TileData* t = tileAt(k);
+        it = parkMasks.emplace(k, t ? geo::park::parkMask(t->areas, parkStyle.minPieceM2, t->buildings.size()) : geo::park::Mask()).first;
+      }
+      m = it->second; }
+    return m ? m(x, z) : false;
+  }
+  bool inChinatown(double x, double z) const {
+    for (const auto& r : districts) {
+      bool c = false;
+      for (size_t i = 0, j = r.size() - 1; i < r.size(); j = i++) if ((r[i].z > z) != (r[j].z > z) && x < ((r[j].x - r[i].x) * (z - r[i].z)) / (r[j].z - r[i].z) + r[i].x) c = !c;
+      if (c) return true;
+    }
+    return false;
+  }
+  void makeSigns(const std::vector<sg::SignedJunction>& junctions) {
+    signs.reset(new sg::Signs(cityId, reg, junctions, {}, [this](double x, double z) { return inPark(x, z); }, [this](double x, double z) { return inChinatown(x, z); }, TILE));
+    signs->destinations = destinations;
+  }
+};
+
+SignsBuilder::SignsBuilder() {}
+SignsBuilder::~SignsBuilder() {}
+bool SignsBuilder::on() const { return I && I->on; }
+void SignsBuilder::setShopRegistry(geo::shop_interiors::Registry* r) { if (I) I->shop = r; }
+long SignsBuilder::builtSigns() const { return I ? I->nBoards.load() : 0; }
+
+void SignsBuilder::init(const geo::CityData& cd, geo::City& city, const std::string& root) {
+  I.reset(new Impl()); Impl& m = *I;
+  m.cd = &cd; m.city = &city; m.TILE = cd.TILE; m.debug = envOn("GP_DEBUG") || envOn("GP_SIGNDEBUG");
+  if (!gq::cfg().shopSigns || envOn("GP_NOSIGNS")) return;  // game.ts:1266 off 'signs'
+  m.letters = gq::cfg().signLetters != 0;
+  m.cityId = cd.index["id"].type == geo::Json::Str ? cd.index["id"].s : cd.city;
+  m.reg = sg::regionSigns(cd.regions, cd.regionId);
+  m.parkStyle = geo::parkStyleOf(cd.regions, cd.regionId);
+  try {
+    const geo::Json g = geo::Json::parse(geo::cityReadFile(root + "/port/assets/signs/glyphs.json"));
+    m.glyphs = geo::letters::Glyphs::fromJson(g);
+    // game.ts:1270 Paris's wayfinding boards name its stations (stations.ts, carried in the glyph file)
+    if (cd.regionId == "paris" && cd.proj)
+      for (const geo::Json& s : g["stations"].a) { const geo::Point p = cd.proj->toLocal({s["lat"].n, s["lon"].n}); m.destinations.push_back({s["name"].s, p.x, p.z}); }
+  } catch (const std::exception& e) { UtilityFunctions::printerr(String("signs glyphs: ") + e.what()); m.letters = false; }
+  // game.ts:1260 Chinatown's rings (region shopDistricts), projected
+  const geo::Json* own = cd.regions.find(cd.regionId);
+  const geo::Json* sd = own ? own->find("shopDistricts") : nullptr;
+  if (!sd || sd->type != geo::Json::Arr) { const geo::Json* base = cd.regions.find("default"); sd = base ? base->find("shopDistricts") : nullptr; }
+  if (sd && sd->type == geo::Json::Arr && cd.proj)
+    for (const geo::Json& d : sd->a) {
+      if (d["lang"].type != geo::Json::Str || d["lang"].s != "zh") continue;
+      std::vector<geo::XZ> ring;
+      for (const geo::Json& ll : d["ring"].a) { const geo::Point p = cd.proj->toLocal({ll.a[0].n, ll.a[1].n}); ring.push_back({p.x, p.z}); }
+      m.districts.push_back(std::move(ring));
+    }
+  m.makeSigns({});
+  m.on = true;
+}
+
+void SignsBuilder::setJunctions(const geo::ride::RideGraph& rides) {
+  if (!I || !I->on) return;
+  std::vector<sg::SignedJunction> junctions;
+  for (const geo::ride::Node& node : rides.nodeList) {
+    if (!rides.findNode(node.id) || node.edges.empty()) continue;
+    bool two = false;
+    for (geo::ride::Id arr : node.edges) if (geo::ride::rideExits(rides, node.id, arr).size() >= 2) { two = true; break; }
+    if (!two) continue;
+    sg::SignedJunction j; j.at = {node.at.x, node.at.z};
+    for (geo::ride::Id eid : node.edges) {
+      const geo::ride::RideEdge* e = rides.findEdge(eid);
+      if (!e || e->name.empty()) continue;
+      j.arms.push_back({e->name, geo::ride::departureBearing(rides, e->id, node.id), e->width, e->walk});
+    }
+    if (!j.arms.empty()) junctions.push_back(std::move(j));
+  }
+  std::lock_guard<std::mutex> g(I->mu);
+  I->makeSigns(junctions);
+  if (I->debug) std::fprintf(stderr, "[signs] %zu junctions\n", junctions.size());
+}
+
+void SignsBuilder::addWalls(const std::string& key, std::map<double, std::vector<geo::DrawnWall>>&& drawn) {
+  if (!I || !I->on) return;
+  Impl& m = *I;
+  std::lock_guard<std::mutex> g(m.mu);
+  auto old = m.wallsOfTile.find(key);
+  if (old == m.wallsOfTile.end()) m.wallOrder.push_back(key);
+  std::vector<double>& ids = m.wallsOfTile[key];
+  ids.clear();
+  for (auto& kv : drawn) { ids.push_back(kv.first); m.walls[kv.first] = std::move(kv.second); }
+  while (m.wallOrder.size() > WALL_TILES) {  // city.ts:3766 the walls go with their tile
+    const std::string k = m.wallOrder.front(); m.wallOrder.pop_front();
+    for (double id : m.wallsOfTile[k]) m.walls.erase(id);
+    m.wallsOfTile.erase(k);
+  }
+}
+
+void SignsBuilder::tile(const std::string& key, int tx, int tz, TileGround& out) {
+  if (!I || !I->on) return;
+  Impl& m = *I;
+  const geo::TileData* own = m.tileAt(key);
+  if (!own) return;
+  // tiles.ts:356 nearOf over the loaded tiles: the 3x3's edges (each id once) and buildings
+  sg::TileIn tin; tin.key = key; tin.pois = &own->pois; tin.landmarks = &own->landmarks;
+  std::set<double> seen;
+  for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) {
+    const geo::TileData* t = m.tileAt(geo::tileKeyStr(tx + dx, tz + dz));
+    if (!t) continue;
+    for (const geo::PackedEdge& e : t->edges) if (seen.insert(e.id).second) tin.edges.push_back(&e);
+    for (const geo::PackedBuilding& b : t->buildings) tin.buildings.push_back(&b);
+  }
+  geo::Terrain& terrain = *m.city->terrain;
+  const sg::HeightAt hAt = [&terrain](double x, double z) { return terrain.heightAt(x, z); };
+  std::lock_guard<std::mutex> g(m.mu);
+  const sg::WallsOf wallsOf = [&m](double id) -> const std::vector<geo::DrawnWall>* { auto it = m.walls.find(id); return it == m.walls.end() ? nullptr : &it->second; };
+  sg::Atlases A(m.reg);
+  const sg::Result r = m.signs->build(A, tin, tx * m.TILE, tz * m.TILE, (tx + 1) * m.TILE, (tz + 1) * m.TILE, hAt, wallsOf);
+  // signs.ts:631 the shop behind each sign shows its trade (shop-interiors.ts registerShopFront; hung's `real` ones carry the OSM tag in the TS, which the packed POI here has none of)
+  if (geo::shop_interiors::Registry* sr = m.shop.load()) {
+    sr->dropShopFronts(key);
+    for (const sg::Hung& h : r.hung) sr->registerShopFront(key, h.spot.x, h.spot.z, h.name, std::max(2.0, std::min(4.0, h.wall->len * 0.5)), h.spot.nx, h.spot.nz, "");
+    sr->shopFrontsChanged();
+  }
+  if (r.meshes.empty()) return;
+  // one builder per look (ink, culling); every text quad's board goes plain and its lettering is laid over it
+  std::vector<std::pair<std::string, geo::MeshBuilder>> looks;
+  auto lookOf = [&](const std::string& mat) -> geo::MeshBuilder& {
+    for (auto& l : looks) if (l.first == mat) return l.second;
+    looks.push_back({mat, geo::MeshBuilder()});
+    return looks.back().second;
+  };
+  const geo::letters::Glyphs& G = m.glyphs;
+  const geo::V2 blankUV{G.blank[0] / G.W, G.blank[1] / G.H};
+  long letterQuads = 0;
+  std::vector<geo::letters::GQuad> gq;
+  for (const sg::SignMesh& sm : r.meshes) {
+    const sg::TextAtlas& at = *sm.atlas;
+    geo::MeshBuilder& o = lookOf(fmtInk(at.ink, at.cull));
+    const geo::MeshBuilder& src = sm.mesh;
+    const size_t nq = src.vertexCount() / 4;
+    for (size_t q = 0; q < nq; q++) {
+      const size_t v = q * 4;
+      std::array<geo::V3, 4> P; std::array<geo::V2, 4> Q;
+      for (int i = 0; i < 4; i++) { P[i] = {src.positions[(v + i) * 3], src.positions[(v + i) * 3 + 1], src.positions[(v + i) * 3 + 2]}; Q[i] = {src.uvs[(v + i) * 2], src.uvs[(v + i) * 2 + 1]}; }
+      const geo::V3 n{src.normals[v * 3], src.normals[v * 3 + 1], src.normals[v * 3 + 2]};
+      const geo::V3 tint{src.colors[v * 4], src.colors[v * 4 + 1], src.colors[v * 4 + 2]};
+      const double kind = src.colors[v * 4 + 3];
+      // the board itself, plain (the glyph page's black block: the tint shows); then its text, if its cell holds one
+      const size_t b0 = o.vertexCount();
+      o.quad(P, n, {blankUV, blankUV, blankUV, blankUV}, tint, kind);
+      // (the source's own winding, which a degenerate quad — the carotte's — decides by its first triangle as the TS did)
+      for (size_t k = 0; k < 6; k++) o.indices[o.indices.size() - 6 + k] = (uint32_t)b0 + (src.indices[q * 6 + k] - (uint32_t)v);
+      if (!m.letters) continue;
+      const double uc = (Q[0][0] + Q[1][0] + Q[2][0] + Q[3][0]) / 4, vc = (Q[0][1] + Q[1][1] + Q[2][1] + Q[3][1]) / 4;
+      const std::string text = at.textAt(sm.page, uc, vc);
+      if (text.empty()) continue;
+      gq.clear();
+      geo::letters::letter(G, at.draw, text, gq);
+      if (gq.empty()) continue;
+      // cell pixels -> page UV -> this quad's (s, t) along P0->P1 and P0->P3 (every sign quad is a parallelogram with its cell's corners)
+      const double cx0 = std::floor(uc * at.pageW / at.cellW) * at.cellW, cy0 = std::floor(vc * at.pageH / at.cellH) * at.cellH;
+      const double a = Q[1][0] - Q[0][0], b = Q[3][0] - Q[0][0], c = Q[1][1] - Q[0][1], d = Q[3][1] - Q[0][1];
+      const double det = a * d - b * c;
+      if (std::fabs(det) < 1e-12) continue;
+      auto world = [&](const std::array<double, 2>& px) {
+        const double du = (cx0 + px[0]) / at.pageW - Q[0][0], dv = (cy0 + px[1]) / at.pageH - Q[0][1];
+        const double s = (d * du - b * dv) / det, t = (-c * du + a * dv) / det;
+        geo::V3 w;
+        for (int k = 0; k < 3; k++) w[k] = P[0][k] + s * (P[1][k] - P[0][k]) + t * (P[3][k] - P[0][k]) + n[k] * LETTER_LIFT;
+        return w;
+      };
+      for (const geo::letters::GQuad& gl : gq) {
+        o.quad({world(gl.p[0]), world(gl.p[1]), world(gl.p[2]), world(gl.p[3])}, n, {geo::V2{gl.uv[0][0], gl.uv[0][1]}, geo::V2{gl.uv[1][0], gl.uv[1][1]},
+               geo::V2{gl.uv[2][0], gl.uv[2][1]}, geo::V2{gl.uv[3][0], gl.uv[3][1]}}, tint, kind);
+        letterQuads++;
+      }
+    }
+  }
+  long tris = 0;
+  for (auto& l : looks) {
+    geo::MeshBuilder& mb = l.second;
+    if (mb.indices.empty()) continue;
+    mb.uvs2.assign(mb.vertexCount() * 2, 0.0);  // the tile, for the shader's range cut
+    for (size_t i = 0; i < mb.vertexCount(); i++) { mb.uvs2[i * 2] = tx; mb.uvs2[i * 2 + 1] = tz; }
+    Part p; p.name = "signs:" + key; p.mat = l.first; p.pri = 0;  // signs.ts renderingGroupId 3
+    p.d = pack(mb, false);
+    p.nv = p.d.P.size(); p.nt = p.d.I.size() / 3;
+    p.mesh = toMesh(p.d, false);  // (no LODs: a simplifier would eat the lettering)
+    p.d = PackedMesh();
+    tris += (long)mb.indices.size() / 3;
+    out.parts.push_back(std::move(p));
+  }
+  m.nTiles++; m.nBoards += r.c.count; m.nBlades += r.c.projecting; m.nCorners += r.c.plaques; m.nPlates += r.c.named; m.nLetters += letterQuads; m.nTris += tris;
+  m.nUnrecorded += r.c.unrecorded; m.nNoRoom += r.c.noRoom;
+  if (m.debug)
+    std::fprintf(stderr, "[signs] %s: %d boards %d blades %d corner %d plates %ld letters %ld tris (total %ld boards %ld blades %ld corner %ld plates, %ld unrecorded %ld noRoom, %ld tiles)\n",
+                 key.c_str(), r.c.count, r.c.projecting, r.c.plaques, r.c.named, letterQuads, tris, m.nBoards.load(), m.nBlades.load(), m.nCorners.load(), m.nPlates.load(),
+                 m.nUnrecorded.load(), m.nNoRoom.load(), m.nTiles.load());
+}
+}  // namespace gp

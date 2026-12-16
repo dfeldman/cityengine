@@ -1,0 +1,198 @@
+// Quality profiles: one struct of parity defaults (the desktop game, exactly as before) plus a mobile override table.
+//
+//   gq::cfg()          the active profile, built once. Mobile when `--quality=mobile` is on the command line, when GP_QUALITY=mobile,
+//                      or when OS.get_name() is "iOS" or "Android"; `--quality=desktop` forces parity.
+//   --q.<name>=<v>     per-run override of any field below (tuning without a rebuild), e.g. --q.crowdRange=80 --q.viewRing=2
+//
+// Parity defaults live in the Cfg member initialisers; mobile() is the only place the mobile numbers are written.
+#pragma once
+#include <godot_cpp/classes/os.hpp>
+#include <godot_cpp/variant/packed_string_array.hpp>
+#include <godot_cpp/variant/string.hpp>
+#include <cstdlib>
+#include <cstring>
+#include <map>
+#include <string>
+
+namespace gq {
+using namespace godot;
+
+struct Cfg {
+  bool mobile = false;
+  const char* name = "desktop";
+  // 1. textures (tex_compress.h): the top mip is dropped (image resized to w>>texSkip) and the block size coarsened per class; 0 = as before
+  int texSkipAtlas = 0, texSkipWalls = 0, texSkipRoads = 0, texSkipFoliage = 0;
+  bool texWallsAstc8 = false, texRoadsAstc8 = false;  // ASTC 8x8 (2 bit/px) instead of 4x4 for those classes
+  // 2. draw distance / LOD
+  double crowdRange = 115;      // crowd_port.cpp RANGE: strangers beyond this are not drawn (they grow in over the last crowdGrow)
+  double crowdGrow = 15;
+  double parkedRange = 90;      // cars_port.cpp: parked cars within this of the camera are drawn (the TS draws stand-ins past FAR_M; the port draws nothing past this)
+  double carFar = 70;           // cars_port.cpp FAR_M: beyond this the caller draws a box stand-in
+  double carFarNight = 140;     // street-fleet.ts:99 FAR_M_NIGHT: after dark (NIGHT > 0.3) the stand-ins have no lamps, so carkit reaches this far (mobile: shorter)
+  int carLetters = 1;           // carkit render/letters.ts: the cars' lettering (TAXI, POLICE, a baker's name) on an atlas page; 0 = none (a discard in the car fragment shader costs a tiler its early-z)
+  int carLights = 1;            // street-fleet.ts:235 headlamps and tail lamps lit from NIGHT > 0.3 (0 = off)
+  int viewRing = 3;             // ride_port tile load radius (render/city.ts VIEW)
+  int viewKeep = 1;             // tiles stay built to viewRing + viewKeep before they are dropped (hysteresis; render/city.ts VIEW + 1)
+  double lodThreshold = 4;      // Viewport.mesh_lod_threshold: pixels of simplification error tolerated
+  double fogMul = 1.0;          // multiplies the scene's fog density (shorter range hides the cut)
+  // 3. mesh complexity
+  int wheelSides = 14;          // carkit WHEEL_SIDES
+  bool crowdLod = false;        // simplified index buffers on the crowd body meshes (picked by Godot per instance size)
+  int tramCap = 160;            // trams_port.cpp: car instances (streetcars, cable cars, light rail, and the main line / metro cars when tramMainLine) drawn at once
+  double tramRange = 420;       // life.ts:743 the trains within this of the focus get cars (and are obstacles to the traffic); mobile shortens it
+  int tramMainLine = 1;         // draw the main line's and the metro viaduct's trains too (the sim runs either way); 0 = street cars only
+  double crowdVisEnd = 0;       // GeometryInstance3D.visibility_range_end for the crowd and car MultiMeshes; 0 = off
+  // 4. rendering
+  double scale3d = 1.0;         // Viewport.scaling_3d_scale
+  int msaa = 0;                 // Viewport.msaa_3d: 0 off
+  // 5. extras (extras_port.cpp, farmass_port.cpp): water / rock / far massing / fountains
+  int cliffs = 1;               // cliffs.ts rock in the SF cliff zones (Lands End, Sutro Baths): tris measured in the cliff zones only (see the report), nothing elsewhere
+  double cliffBlockShare = 0.8; // cliffs.ts BLOCK_SHARE: the share of crag-block candidates placed (mobile halves the crags)
+  int fountains = 1;            // fountains.ts manifest (Paris: Trocadero, Versailles basins ...) and water.ts features
+  int quickmarks = 1;           // quickmarks.ts: civic/school/museum flags, church bell towers, hotel flags (both profiles; 0 = none)
+  int metroSigns = 1;           // metrosigns.ts: the Guimard "METROPOLITAIN" panels (both profiles; 0 = none)
+  int guimardSites = 1;         // guimard-sites.ts: only the 86 listed Paris entrances are Guimard's, the rest the plain parisEntrance (game.ts:643; GP_NOGUIMARDSITES=1 = every entrance Guimard's, as before)
+  int clockHands = 1;           // clocks.ts: the street clocks' hour and minute hands, turned to the city's time zone once a second (clocks_port.cpp; GP_NOCLOCKS=1 kills them)
+  int scooters = 1;             // two-wheelers.ts: the procedural scooter / vespa / motorcycle meshes in place of the box stand-in (twowheelers_port.cpp; GP_NOSCOOTERS=1 kills them)
+  bool parisHouses = true;      // paris-houses.ts: the suburban `parishouse` houses drawn by their own layer (houses_port.cpp; off = the generic building loop draws them); GP_NOHOUSES=1 kills it
+  bool arcades = true;          // arcades.ts: the stone galleries under the Rue de Rivoli's raised strips (piers, arches, balcony, lanterns; arcades_port.cpp); both profiles
+  bool boats = true;            // boats.ts: the moored boats of each water tile (boats_port.cpp); both profiles. GP_NOBOATS=1 kills boats and river traffic
+  bool riverTraffic = true;     // river-traffic.ts: the boats going to and fro along the Seine / the Bay (boats_port.cpp BoatFleet)
+  int boatCap = 40;             // most moving boats built per fleet (mobile may lower it; the Seine has about 10, the Bay about 90)
+  double boatRange = 1600;      // river-traffic.ts: a boat beyond this many metres of the rider is not drawn (mobile may lower it)
+  bool roadSigns = true;       // road-signs.ts: stop / one-way / hill / dead-end / midblock plates on posts (road_signs_port.cpp); both profiles
+  bool ferris = true;           // sf/ferris.ts: the SkyStar wheel at the Wharf and La Grande Roue de Paris at the Concorde, turning (ferris_port.cpp); GP_NOFERRIS=1 kills it
+  double ferrisRange = 4000;    // metres: the wheel is built / drawn only within this of the rider (a wheel is seen from far; mobile 1200)
+  bool farClusters = true;      // sf/far-clusters.ts: Oakland / Emeryville / Berkeley / Burlingame skyline stand-ins + the Port of Oakland's cranes seen from San Francisco (skyline_port.h); GP_NOFARCLUSTERS=1 kills it
+  double farClusterMinH = 0;    // metres: the stand-ins' buildings under this are left out (far_clusters.hpp minH; mobile 60: only the towers)
+  bool balloons = true;         // paris/balloons.ts: the Ballon de Paris and the Vasque rising on their cables (balloons_port.h); GP_NOBALLOONS=1 kills it
+  double balloonRange = 3000;   // metres: a balloon is built / moved only within this of the rider (mobile 1200)
+  bool ivy = true;              // building-ivy.ts: ivy over chosen walls of generic buildings (city_buildings.hpp, ground_port.h part "ivy:<tile>"); GP_NOIVY=1 kills it
+  double ivyRange = 0;           // metres: visibility_range_end on the ivy meshes; 0 = always drawn. mobile 140
+  bool mosaics = true;          // street-mosaics.ts: tiled tricolore / cocarde inlays in the Paris pavement (mosaics_port.cpp, Paris only); GP_NOMOSAICS=1 kills them
+  double mosaicLift = 0.1;      // street-mosaics.ts MOSAICS.lift: a piece's height over the ground, metres (Godot has no polygon offset: BJS_ZBIAS in the shader does the rest)
+  double mosaicSquare = 1.0;    // street-mosaics.ts ?mosaics=N: a multiplier on the share of paved squares that take a piece (street-mosaics.ts: 0 is read as 1)
+  bool flags = true;            // flags.ts: OSM's flagpoles, the poles' flags and Pier 39's streamers (flags_port.cpp); both profiles. GP_NOFLAGS=1 kills them
+  int flagSegs = 8;             // flags.ts N: cloth segments of a flag (streamers 3/2 as many); flags.ts's own 8, mobile 4
+  double flagWind = 1.0;        // the gust sway on the cloth, a multiplier on flags_port.cpp's metres (0 = the TS's still cloth)
+  bool cemeteries = true;       // cemeteries.ts: gravestone fields, tombs and alleys inside the cemetery outlines (cemeteries_port.cpp); both profiles. GP_NOCEMETERIES=1 kills them
+  double cemeteryRange = 0;     // metres: GeometryInstance3D.visibility_range_end on the cemetery MultiMeshes (a tile's stones vanish beyond it); 0 = always drawn. mobile 140
+  bool overhead = true;         // overhead.ts: the contact wire and bracket poles over electric tram track (cemeteries_port.cpp OverheadBuilder); both profiles. GP_NOOVERHEAD=1 kills it
+  bool fringe = true;           // fringe.ts: the far buildings the bake packs beyond the box (`lod: far`) as plain massing (ride_port.cpp, geo/fringe.hpp); GP_NOFRINGE=1 kills it
+  bool terraces = true;         // terraces.ts: café tables, chairs, pots and boards in front of every Paris café (terraces_port.cpp); both profiles
+  bool shopInteriors = true;    // shop-interiors.ts: the traced room behind each ground-floor shop window (the facade shader's SHOP_IM; shop_interiors_port.h); GP_NOINTERIORS=1 kills it. mobile off (a 50-layer array, a list scan per window pixel)
+  bool shopSigns = true;        // signs.ts: shop fascias, blades, corner plaques / street blades, landmark plates (signs_port.cpp); both profiles
+  double signRange = 2;         // signs.ts:399 range: tiles from the camera's tile that show their signs (the shader hides the rest)
+  int signLetters = 1;          // 0 = boards without lettering (glyph quads off)
+  bool cafeDiners = true;       // cafe-diners.ts: bodies in the terraces' taken chairs (crowd_port.cpp; needs terraces)
+  int cafeDinerBodies = 5;      // cafe-diners.ts VARIANTS: seated bodies baked (each a full kit body)
+  int cafeDinerMax = 100000;    // most diners drawn at once, nearest first (the TS draws every one within cafeDinerRange)
+  double cafeDinerRange = 140;  // cafe-diners.ts RANGE: diners further than this from the eye are not drawn
+  bool wallace = true;          // fountains.ts:263 wallaceLayer: the trickle from each Wallace drinking fountain (both profiles; off = no trickle)
+  // 6. baked shade (shadows_port.*, shadows.ts / vegetation.ts castShadows / landmarks.ts LM_SHADOW_*): the tree leaf shade, the landmarks' model hulls
+  int blobs = 1;                // life.ts:483 the moving things' blob shadows (walkers, vehicles, the rider)
+  double blobRange = 150;       // street-fleet.ts:110 BLOB_M: no blob under a moving thing past this from the camera (mobile: nearer)
+  int leafShade = 1;            // vegetation.ts:735 a dappled ellipse under every tree (0 = none)
+  double leafNear = 45, leafFar = 110;  // shadows.ts:476 LEAF_TUNE near / far: sunflecks fully drawn inside leafNear, a plain lighter ellipse past leafFar (mobile: the fleck noise only close)
+  int lmShadow = 1;             // landmarks.ts:1880 the landmarks' shadow hulls (0 = none)
+  int lmShadowMaxParts = 500;   // landmarks.ts:51 LM_SHADOW_MAX_PARTS: past this many chunks a model casts one hull (0 = always one hull of the whole model)
+  int farMass = 0;              // far-massing.ts: 0 off (game.ts:1136 Auto = High tier only; the port is the Medium tier), 1 load + show above SHOW_AGL (30 m), 2 also at street level (?farmass)
+  // 7. statues.ts / vases.ts / roundabout-monuments.ts (statues_port.cpp): pedestals + monuments are per-tile parts; the GLB figures stream in by distance
+  bool statues = true;          // statues.ts: the pedestals, the photo-made GLB statues on them, the Paris roundabout monuments (both profiles; GP_NOSTATUES=1 kills all three)
+  bool vases = true;            // vases.ts: Versailles's ornamental vases (a static JSON; both profiles; GP_NOSTATUES=1 kills them too)
+  double statueRange = 1e9;     // metres: a GLB statue loads within min(its own range, this) of the rider (the TS: its lodRanges.back() / range / 300); mobile 70
+  int statueMaxLoaded = 40;     // statues.ts MAX_LOADED: distinct model files in memory at once (mobile 10)
+  int statueMaxPlaced = 200;    // statues.ts MAX_PLACED: copies in the scene at once (mobile 40)
+  int statueLodMin = 0;         // the least detailed-LOD index an asset may use: 1 = never the 10 k triangle / 1024 px file (mobile)
+  // 8. sky life (sky_life_port.cpp): aircraft.ts (jets, helicopters, float planes, light planes, the airship, hot-air balloons, flocks, soaring birds) and birds.ts (scenery ground birds, birdkit)
+  bool aircraft = true;         // aircraft.ts; GP_NOAIRCRAFT=1 kills it (GP_SKYBUSY=N is ?aircraft=N, a busier sky)
+  double aircraftScale = 1.0;   // × the TS's per-pool instance caps (mobile 0.5: fewer airliners / flocks at once)
+  bool birds = true;            // birds.ts + birdkit; GP_NOBIRDS=1 kills it (GP_BIRDSDENSE=1 is ?birds=1: a flock in every square)
+  int birdCap = 100000;         // most scenery birds drawn at once, nearest flocks first (mobile 40)
+  double birdDraw = 95;         // birds.ts DRAW: birds further than this from the rider are not drawn (they grow in over the last 12 m); mobile 55
+};
+
+inline Cfg mobile() {
+  Cfg c;
+  c.mobile = true; c.name = "mobile";
+  c.signRange = 1;  // mobile: the signs of the camera's tile and its 8 neighbours only
+  c.texSkipAtlas = 1; c.texSkipWalls = 1; c.texSkipRoads = 1; c.texSkipFoliage = 1;
+  c.texWallsAstc8 = true; c.texRoadsAstc8 = true;
+  c.crowdRange = 60; c.crowdGrow = 10;
+  c.carFar = 40; c.parkedRange = 45;
+  c.carFarNight = 80;           // the port's own lever (tier.ts has none): the desktop's doubling of FAR_M after dark, on the mobile 40
+  // carLetters stays 1: tier.ts gates no car lettering (its `without` names signs/signplates, the game's text atlas, not carkit's own page); --q.carLetters=0 drops the 16 MB page and the letter discard (early-z on a tiler: unmeasured)
+  c.viewRing = 1;
+  c.viewKeep = 0;               // memory: a tile past the load ring goes at once (9 tiles resident, not 25)
+  c.lodThreshold = 12;
+  c.fogMul = 2.0;
+  c.wheelSides = 8;
+  c.crowdLod = true;
+  c.tramCap = 48; c.tramRange = 220; c.tramMainLine = 0;  // a Citadis is 4 cars, an LRV 2: ~10 trains' worth; the street cars are the ones the rider meets
+  c.scale3d = 0.8;
+  c.msaa = 0;
+  c.shopInteriors = false;
+  c.cliffBlockShare = 0.4;      // half the crags (10 tris each): the rock cells stay
+  c.blobRange = 70;
+  c.leafNear = 14; c.leafFar = 40;  // the fleck noise is the costly fragment work: close only, a plain ellipse beyond
+  c.leafShade = 0; c.lmShadow = 0;  // game.ts:329 tier.ao false (phone, Auto) adds 'shadows' to off: city.ts:7019 lays no baked shade; the blobs (life.ts) stay, nearer
+  c.lmShadowMaxParts = 120;     // fewer, coarser hulls: a model of many small parts casts one hull
+  c.cafeDinerBodies = 3; c.cafeDinerMax = 60; c.cafeDinerRange = 70;  // a phone: the bodies are 5 variants of ~1.3 k triangles; the nearest few dozen only
+  c.farMass = 0;                // 12.8 MB / ~0.5 M triangles for Paris: never on a phone (game.ts:1136 farCity auto = desktop only)
+  c.farClusterMinH = 60; c.balloonRange = 1200;  // a phone: only the towers of the bay's skyline stand-ins; the balloons only when near
+  c.ferrisRange = 1200; c.ivyRange = 140;  // a phone: the wheel only when it is near the rider's end of town; ivy only on the walls close by
+  c.flagSegs = 4;               // a phone: half the cloth segments of every flag (a flag is 4 quads of 2 triangles, a streamer 6)
+  c.cemeteryRange = 140;        // a phone: the stones of a cemetery tile only within this of the camera (a Montmartre tile is ~5 k parts)
+  c.statueRange = 70; c.statueMaxLoaded = 10; c.statueMaxPlaced = 40; c.statueLodMin = 1;  // a phone: only the few statues within a short ride of the rider, in the 5 k triangle / 512 px LOD
+  c.aircraftScale = 0.5; c.birdCap = 40; c.birdDraw = 55;  // a phone: half the sky's craft, a few dozen scenery birds, drawn near
+  return c;
+}
+
+inline bool setField(Cfg& c, const std::string& k, double v) {
+  if (k == "texSkipAtlas") c.texSkipAtlas = (int)v; else if (k == "texSkipWalls") c.texSkipWalls = (int)v;
+  else if (k == "texSkipRoads") c.texSkipRoads = (int)v; else if (k == "texSkipFoliage") c.texSkipFoliage = (int)v;
+  else if (k == "texWallsAstc8") c.texWallsAstc8 = v != 0; else if (k == "texRoadsAstc8") c.texRoadsAstc8 = v != 0;
+  else if (k == "crowdRange") c.crowdRange = v; else if (k == "crowdGrow") c.crowdGrow = v; else if (k == "carFar") c.carFar = v; else if (k == "parkedRange") c.parkedRange = v;
+  else if (k == "carFarNight") c.carFarNight = v; else if (k == "carLetters") c.carLetters = (int)v; else if (k == "carLights") c.carLights = (int)v;
+  else if (k == "viewRing") c.viewRing = (int)v; else if (k == "viewKeep") c.viewKeep = (int)v; else if (k == "lodThreshold") c.lodThreshold = v; else if (k == "fogMul") c.fogMul = v;
+  else if (k == "wheelSides") c.wheelSides = (int)v; else if (k == "crowdLod") c.crowdLod = v != 0; else if (k == "crowdVisEnd") c.crowdVisEnd = v;
+  else if (k == "tramCap") c.tramCap = (int)v; else if (k == "tramRange") c.tramRange = v; else if (k == "tramMainLine") c.tramMainLine = (int)v;
+  else if (k == "scale3d") c.scale3d = v; else if (k == "msaa") c.msaa = (int)v;
+  else if (k == "blobs") c.blobs = (int)v; else if (k == "blobRange") c.blobRange = v;
+  else if (k == "leafShade") c.leafShade = (int)v; else if (k == "leafNear") c.leafNear = v; else if (k == "leafFar") c.leafFar = v;
+  else if (k == "lmShadow") c.lmShadow = (int)v; else if (k == "lmShadowMaxParts") c.lmShadowMaxParts = (int)v;
+  else if (k == "cliffs") c.cliffs = (int)v; else if (k == "cliffBlockShare") c.cliffBlockShare = v; else if (k == "fountains") c.fountains = (int)v; else if (k == "wallace") c.wallace = v != 0; else if (k == "arcades") c.arcades = v != 0; else if (k == "parisHouses") c.parisHouses = v != 0; else if (k == "boats") c.boats = v != 0; else if (k == "riverTraffic") c.riverTraffic = v != 0; else if (k == "boatCap") c.boatCap = (int)v; else if (k == "boatRange") c.boatRange = v; else if (k == "roadSigns") c.roadSigns = v != 0; else if (k == "terraces") c.terraces = v != 0; else if (k == "shopSigns") c.shopSigns = v != 0; else if (k == "signRange") c.signRange = v; else if (k == "signLetters") c.signLetters = (int)v; else if (k == "cafeDiners") c.cafeDiners = v != 0; else if (k == "cafeDinerBodies") c.cafeDinerBodies = (int)v; else if (k == "cafeDinerMax") c.cafeDinerMax = (int)v; else if (k == "cafeDinerRange") c.cafeDinerRange = v; else if (k == "farMass") c.farMass = (int)v;
+  else if (k == "cemeteries") c.cemeteries = v != 0; else if (k == "cemeteryRange") c.cemeteryRange = v; else if (k == "overhead") c.overhead = v != 0; else if (k == "fringe") c.fringe = v != 0;
+  else if (k == "farClusters") c.farClusters = v != 0; else if (k == "farClusterMinH") c.farClusterMinH = v; else if (k == "balloons") c.balloons = v != 0; else if (k == "balloonRange") c.balloonRange = v; else if (k == "ferris") c.ferris = v != 0; else if (k == "ferrisRange") c.ferrisRange = v; else if (k == "ivy") c.ivy = v != 0; else if (k == "ivyRange") c.ivyRange = v;
+  else if (k == "mosaicLift") c.mosaicLift = v;
+  else if (k == "shopInteriors") c.shopInteriors = v != 0;
+  else if (k == "mosaics") c.mosaics = v != 0; else if (k == "mosaicSquare") c.mosaicSquare = v;
+  else if (k == "flags") c.flags = v != 0; else if (k == "flagSegs") c.flagSegs = (int)v; else if (k == "flagWind") c.flagWind = v; else if (k == "statues") c.statues = v != 0; else if (k == "vases") c.vases = v != 0; else if (k == "statueRange") c.statueRange = v; else if (k == "statueMaxLoaded") c.statueMaxLoaded = (int)v; else if (k == "statueMaxPlaced") c.statueMaxPlaced = (int)v; else if (k == "statueLodMin") c.statueLodMin = (int)v;
+  else if (k == "aircraft") c.aircraft = v != 0; else if (k == "aircraftScale") c.aircraftScale = v; else if (k == "birds") c.birds = v != 0; else if (k == "birdCap") c.birdCap = (int)v; else if (k == "birdDraw") c.birdDraw = v;
+  else return false;
+  return true;
+}
+
+inline Cfg build() {
+  bool wantMobile = false, forceDesktop = false;
+  const String os = OS::get_singleton()->get_name();
+  if (os == "iOS" || os == "Android") wantMobile = true;
+  if (const char* e = std::getenv("GP_QUALITY")) { if (!std::strcmp(e, "mobile")) wantMobile = true; else if (!std::strcmp(e, "desktop")) forceDesktop = true; }
+  std::map<std::string, double> over;
+  PackedStringArray args = OS::get_singleton()->get_cmdline_user_args();
+  const PackedStringArray more = OS::get_singleton()->get_cmdline_args();
+  args.append_array(more);
+  for (int i = 0; i < args.size(); i++) {
+    const std::string a = args[i].utf8().get_data();
+    if (a == "--quality=mobile") { wantMobile = true; forceDesktop = false; }
+    else if (a == "--quality=desktop") { forceDesktop = true; wantMobile = false; }
+    else if (a.rfind("--q.", 0) == 0) { const size_t eq = a.find('='); if (eq != std::string::npos) over[a.substr(4, eq - 4)] = std::atof(a.c_str() + eq + 1); }
+  }
+  Cfg c = (wantMobile && !forceDesktop) ? mobile() : Cfg();
+  for (auto& [k, v] : over) setField(c, k, v);
+  return c;
+}
+
+/** the active profile, built on first use (call from the main thread first: OS singleton) */
+inline Cfg& cfg() { static Cfg c = build(); return c; }
+}  // namespace gq

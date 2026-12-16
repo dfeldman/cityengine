@@ -1,0 +1,75 @@
+// The per-tile coarse ground backing (port/godot/src/ground_distant.h) against the ported whole-city distantGround + sinkDistantUnder (city.ts:1358/1323):
+// every post of every tile's backing must be at the whole-city backing's height (less the port's own sink), and the tiles together must cover every
+// cell of the bake's tile rectangle (a hole in the real ground, the Tuileries tunnel mouth in louvre-mini, shows this backing instead of the sky).
+//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests -Iport/godot/src port/tests/distant_tile_test.cpp -o port/build/distant_tile_test && port/build/distant_tile_test louvre-mini
+#include "compare.hpp"
+#include "city_roads.hpp"
+#include "layers_test.hpp"
+#include "../godot/src/ground_distant.h"
+
+using namespace geo;
+
+int main(int argc, char** argv) {
+  const std::string city = argc > 1 ? argv[1] : "louvre-mini";
+  lt::Bake B(city);
+  City& c = *B.c;
+  if (c.pt.heights.empty()) { std::printf("no coarse grid in %s\n", city.c_str()); return 2; }
+  std::optional<PackedTerrain> pt = c.pt;
+  if (!distantGround(*c.terrain, pt, std::nullopt)) { std::printf("distantGround: nothing\n"); return 2; }
+  std::vector<PackedEdge> all;
+  for (const std::string& k : B.order) if (const auto* es = c.edgesIn.find(k)) all.insert(all.end(), es->begin(), es->end());
+  sinkDistantUnder(all);
+  const PackedTerrain& t = distantChunks->t;
+  // (c, r) -> the whole-city backing's height
+  std::map<std::pair<long, long>, double> want;
+  for (auto& kv : distantChunks->chunks) {
+    const DistantChunk& ch = kv.second;
+    for (size_t k = 0; k < ch.id.size(); k++) if (ch.id[k] >= 0) want[{(long)(ch.c0 + (double)(k % (size_t)ch.W)), (long)(ch.r0 + std::floor((double)k / ch.W))}] = ch.pos[(size_t)ch.id[k] * 3 + 1];
+  }
+  long checks = 0, bad = 0, cells = 0;
+  size_t sunk = 0;
+  for (const std::string& k : B.order) {
+    const size_t cm = k.find(',');
+    const int tx = std::atoi(k.c_str()), tz = std::atoi(k.c_str() + cm + 1);
+    const MeshBuilder m = gp::distantTile(c, tx, tz, B.TILE);  // (the TS backing + the port's sink; the lowering under the drawn ground is checked below)
+    cells += (long)m.indices.size() / 6;
+    for (size_t v = 0; v < m.vertexCount(); v++) {
+      const long pc = std::lround((m.positions[v * 3] - t.x0) / t.step), pr = std::lround((m.positions[v * 3 + 2] - t.z0) / t.step);
+      const auto it = want.find({pc, pr});
+      checks++;
+      const double got = m.positions[v * 3 + 1] + gp::DISTANT_PORT_SINK;
+      if (it == want.end() || std::fabs(got - it->second) > 1e-3) { bad++; if (bad < 8) std::printf("  MISMATCH tile %s post %ld,%ld got %.4f want %.4f\n", k.c_str(), pc, pr, got, it == want.end() ? -999.0 : it->second); }
+      if (it != want.end() && got < (double)t.heights[(size_t)(pr * (long)t.cols + pc)] - 0.2) sunk++;
+    }
+  }
+  // the port's backing (lowered under the ground the tile draws) must never stand over that ground: every vertex of every road: / facade:brutalist: mesh lies at
+  // least the port's sink above the backing triangle under it (the TS draws the backing in a group of its own; here one depth buffer)
+  long gv = 0, over = 0; double worst = 0;
+  for (const std::string& k : B.order) {
+    const size_t cm = k.find(',');
+    const int tx = std::atoi(k.c_str()), tz = std::atoi(k.c_str() + cm + 1);
+    c.off = {};
+    TileBuild T = buildTile(c, k);
+    std::vector<const MeshBuilder*> drawn;
+    for (const TileMesh& tm : T.meshes) if (!tm.b.indices.empty() && (tm.mat.rfind("road:", 0) == 0 || tm.mat.rfind("facade:brutalist:", 0) == 0)) drawn.push_back(&tm.b);
+    const MeshBuilder m = gp::distantTile(c, tx, tz, B.TILE, &drawn);
+    std::map<std::pair<long, long>, double> post;
+    for (size_t v = 0; v < m.vertexCount(); v++) post[{std::lround((m.positions[v * 3] - t.x0) / t.step), std::lround((m.positions[v * 3 + 2] - t.z0) / t.step)}] = m.positions[v * 3 + 1];
+    for (const MeshBuilder* mb : drawn) for (size_t v = 0; v < mb->vertexCount(); v++) {
+      const double x = mb->positions[v * 3], yv = mb->positions[v * 3 + 1], z = mb->positions[v * 3 + 2];
+      const double fc = (x - t.x0) / t.step, fr = (z - t.z0) / t.step;
+      const long pc = (long)std::floor(fc), pr = (long)std::floor(fr);
+      const double u = fc - pc, w = fr - pr;
+      const auto P = [&](long a, long b) { const auto it = post.find({a, b}); return it == post.end() ? NAN : it->second; };
+      const double ya = P(pc, pr), yb = P(pc + 1, pr), ycc = P(pc + 1, pr + 1), yd = P(pc, pr + 1);
+      const double yBack = u >= w ? ya + u * (yb - ya) + w * (ycc - yb) : ya + u * (ycc - yd) + w * (yd - ya);
+      if (yBack != yBack) continue;  // (a vertex outside the tile's own cells: its neighbour's backing covers it)
+      gv++;
+      if (yBack > yv - 0.05) { over++; worst = std::max(worst, yBack - yv); if (over < 6) std::printf("  POKE tile %s at %.1f,%.1f ground %.2f backing %.2f\n", k.c_str(), x, z, yv, yBack); }
+    }
+  }
+  std::printf("distant_tile %s: %ld ground vertices checked against the port backing, %ld within 5 cm of it or under it (worst %.2f m)\n", city.c_str(), gv, over, worst);
+  bad += over;
+  std::printf("distant_tile %s: %ld/%ld posts match the whole-city backing, %ld cells in %zu tiles (%zu posts under a cut) %ld mismatch\n", city.c_str(), checks - bad, checks, cells, B.order.size(), sunk, bad);
+  return bad == 0 && checks > 0 && cells > 0 ? 0 : 1;
+}

@@ -1,0 +1,120 @@
+#include "sky_port.h"
+#include "quality.h"
+#include <cstdlib>
+#include <godot_cpp/classes/box_mesh.hpp>
+#include <godot_cpp/classes/camera3d.hpp>
+#include <godot_cpp/classes/os.hpp>
+#include <godot_cpp/classes/resource_loader.hpp>
+#include <godot_cpp/classes/shader.hpp>
+#include <godot_cpp/classes/viewport.hpp>
+#include <godot_cpp/classes/world_environment.hpp>
+#include <godot_cpp/classes/rendering_server.hpp>
+#include <godot_cpp/variant/utility_functions.hpp>
+#include "look_port.h"
+
+using namespace godot;
+using namespace geo::daylight;
+
+namespace {
+// ---- tunables (the Godot-lit things only: cars, people, GLB trees; every ported shader lights itself) ----
+constexpr float AMBIENT_SKY_MIX = 0.70f;      // ambient = mix(groundColour, skyColour, this): the hemispheric light the TS shaders average to
+constexpr float AMBIENT_ENERGY = 1.0f;
+constexpr float SUN_ENERGY = 1.0f;            // x the largest component of sunColour (the colour is normalised into 0..1)
+// Sun shadow map (a Godot-side addition: web Medium has NONE, its shadows are baked multiply polygons, shadows.ts). Mobile-sized.
+constexpr int   SHADOW_SPLITS = 2;            // PSSM 2 splits
+constexpr float SHADOW_MAX_DIST = 140.0f;     // m: the street the rider is in
+constexpr float SHADOW_SPLIT1 = 0.30f;
+constexpr float SHADOW_BIAS = 0.05f, SHADOW_NORMAL_BIAS = 1.2f, SHADOW_BLUR = 1.0f;
+constexpr int   SHADOW_ATLAS = 2048;
+bool envOn(const char* k, bool dflt) {
+  String v = OS::get_singleton()->get_environment(k);
+  if (v.is_empty()) return dflt;
+  return !(v == "0" || v == "false");
+}
+TimeOfDay hourOf(const String& s) { return s == "dawn" ? TimeOfDay::dawn : s == "dusk" ? TimeOfDay::dusk : s == "night" ? TimeOfDay::night : TimeOfDay::day; }
+Weather weatherOf(const String& s) { return s == "overcast" ? Weather::overcast : s == "rain" ? Weather::rain : Weather::clear; }
+Color toColor(const V3& v) { return Color((float)v.x, (float)v.y, (float)v.z); }  // display-space; Godot linearises light/env colours itself
+}  // namespace
+
+void SkyPort::_bind_methods() {
+  ClassDB::bind_method(D_METHOD("set_city", "v"), &SkyPort::set_city);
+  ClassDB::bind_method(D_METHOD("get_city"), &SkyPort::get_city);
+  ClassDB::bind_method(D_METHOD("build"), &SkyPort::build);
+  ClassDB::bind_method(D_METHOD("get_shadows"), &SkyPort::get_shadows);
+  ADD_PROPERTY(PropertyInfo(Variant::STRING, "city"), "set_city", "get_city");
+}
+
+void SkyPort::build() {
+  if (built) return;
+  built = true;
+  const String hour = OS::get_singleton()->get_environment("GP_TIME"), wx = OS::get_singleton()->get_environment("GP_WEATHER");
+  lk::state() = ride(std::string(city.utf8().get_data()), hourOf(hour), weatherOf(wx), envOn("GP_FOG", true));
+  const State& s = lk::state();
+  const Dome d = geo::daylight::dome(s);
+
+  // the dome: a box centred on the camera (sky.ts SKY_RADIUS), the sky shader pins it to the far plane. `flip` is the TS frame's one z flip (bjs-common.gdshaderinc).
+  flip = memnew(Node3D); flip->set_name("skyflip"); flip->set_scale(Vector3(1, 1, -1)); add_child(flip);
+  domeNode = memnew(MeshInstance3D); domeNode->set_name("dome");
+  Ref<BoxMesh> bm; bm.instantiate(); bm->set_size(Vector3(1, 1, 1));
+  domeNode->set_mesh(bm);
+  domeNode->set_scale(Vector3(1, 1, 1) * (float)SKY_RADIUS);
+  domeNode->set_custom_aabb(AABB(Vector3(-1, -1, -1) * 1e4f, Vector3(2, 2, 2) * 1e4f));
+  domeNode->set_cast_shadows_setting(GeometryInstance3D::SHADOW_CASTING_SETTING_OFF);
+  mat.instantiate();
+  mat->set_shader(ResourceLoader::get_singleton()->load("res://shaders/port/sky.gdshader"));
+  mat->set_shader_parameter("zenith", lk::v3(d.zenith));
+  mat->set_shader_parameter("horizon", lk::v3(d.horizon));
+  mat->set_shader_parameter("sunDir", lk::v3(d.sunDir));
+  mat->set_shader_parameter("sunColour", lk::v3(d.sunColour));
+  mat->set_shader_parameter("night", (float)d.night);
+  mat->set_shader_parameter("time", 0.0f);
+  mat->set_shader_parameter("cover", (float)d.cover);
+  mat->set_shader_parameter("shade", lk::v3(d.shade));
+  domeNode->set_surface_override_material(0, mat);
+  flip->add_child(domeNode);
+  if (envOn("GP_NOSKY", false)) domeNode->set_visible(false);  // A/B for the dome's GPU cost
+
+  // the sun: TS direction (z north-positive) -> Godot (z negated); a light shines down its own -Z
+  sun = memnew(DirectionalLight3D); sun->set_name("Sun");
+  const Vector3 dir((float)s.d.sun.x, (float)s.d.sun.y, -(float)s.d.sun.z);
+  sun->set_basis(Basis::looking_at(dir.normalized(), Vector3(0, 1, 0)));
+  const float mx = (float)std::fmax(s.d.sunColour.x, std::fmax(s.d.sunColour.y, s.d.sunColour.z));
+  sun->set_color(Color((float)s.d.sunColour.x / mx, (float)s.d.sunColour.y / mx, (float)s.d.sunColour.z / mx));
+  sun->set_param(Light3D::PARAM_ENERGY, SUN_ENERGY * mx);
+  shadows_on = envOn("GP_SHADOWS", false) && !envOn("GP_NOSHADOWS", false);
+  if (shadows_on) {
+    sun->set_shadow(true);
+    sun->set_shadow_mode(DirectionalLight3D::SHADOW_PARALLEL_2_SPLITS);
+    sun->set_param(Light3D::PARAM_SHADOW_MAX_DISTANCE, SHADOW_MAX_DIST);
+    sun->set_param(Light3D::PARAM_SHADOW_SPLIT_1_OFFSET, SHADOW_SPLIT1);
+    sun->set_param(Light3D::PARAM_SHADOW_BIAS, SHADOW_BIAS);
+    sun->set_param(Light3D::PARAM_SHADOW_NORMAL_BIAS, SHADOW_NORMAL_BIAS);
+    sun->set_param(Light3D::PARAM_SHADOW_BLUR, SHADOW_BLUR);
+    RenderingServer::get_singleton()->directional_shadow_atlas_set_size(SHADOW_ATLAS, true);
+  }
+  add_child(sun);
+
+  // ambient + fog + clear colour (scene.clearColor = fogColour, game.ts:603; scene.fogDensity = DAYLIGHT.fogDensity * PBR_FOG, :613 -- for Godot-lit meshes)
+  Ref<Environment> env; env.instantiate();
+  env->set_background(Environment::BG_COLOR);
+  env->set_bg_color(toColor(s.d.fogColour));
+  env->set_ambient_source(Environment::AMBIENT_SOURCE_COLOR);  // not SKY: it made the walls black (main.tscn history)
+  const V3 g = s.d.groundColour, k = s.d.skyColour;
+  env->set_ambient_light_color(Color((float)(g.x + (k.x - g.x) * AMBIENT_SKY_MIX), (float)(g.y + (k.y - g.y) * AMBIENT_SKY_MIX), (float)(g.z + (k.z - g.z) * AMBIENT_SKY_MIX)));
+  env->set_ambient_light_energy(AMBIENT_ENERGY);
+  env->set_fog_enabled(s.d.fogDensity > 0);
+  env->set_fog_light_color(toColor(s.d.fogColour));
+  env->set_fog_density((float)(pbrFogDensity(s) * gq::cfg().fogMul));
+  env->set_fog_sun_scatter(0.0f);
+  WorldEnvironment* we = memnew(WorldEnvironment); we->set_name("WorldEnvironment"); we->set_environment(env); add_child(we);
+  UtilityFunctions::print("SKY city=", city, " hour=", hour.is_empty() ? String("day") : hour, " weather=", wx.is_empty() ? String("clear") : wx, " sun=(", s.d.sun.x, ",", s.d.sun.y, ",", s.d.sun.z, ") fog=", s.d.fogDensity, " cover=", d.cover, " shadows=", shadows_on);
+}
+
+void SkyPort::_process(double delta) {
+  if (!built) return;
+  t += delta;
+  mat->set_shader_parameter("time", (float)t);  // sky.ts:323 domeMat time = the real seconds since the sky was made
+  Viewport* vp = get_viewport();
+  Camera3D* cam = vp ? vp->get_camera_3d() : nullptr;
+  if (cam) flip->set_global_position(cam->get_global_position());  // infiniteDistance: the dome rides with the camera
+}

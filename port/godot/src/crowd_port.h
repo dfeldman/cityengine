@@ -1,0 +1,48 @@
+// CrowdFleet — real avatarkit bodies for the pedestrians (replaces the person boxes of ride_port.cpp drawSims) and, when it works out, the rider's body.
+// Counterpart in the TS: render/crowd-baked.ts (BakedCrowd) — baked vertex animation: a handful of low-quality kit bodies, one stride each baked into a bone-matrix
+// texture, one merged mesh + one MultiMesh per variant, per-instance colours / phase / pace, and the vertex shader that skins from the texture (CrowdTint +
+// Babylon's bakedVertexAnimation include). The avatarkit half (specs, bake, merge) is crowd_bake.cpp (no Godot types: avatarkit's Vector3 clashes with godot::Vector3).
+// The rider's bike (crowd_bake.cpp BikeModel) is the kit's own, one Node3D per moving part; crowd cyclists are baked with their bike merged in. Skipped: prams / skaters / wheelchairs (boxes), the per-part NEAR / SHOES ranges (the
+// merged path draws every part out to RANGE), the PEOPLE light layer (the scene's own light), peopleLights.
+#pragma once
+#include <memory>
+#include <godot_cpp/classes/node3d.hpp>
+#include "sim/crowd.hpp"
+#include "terraces_port.h"
+
+namespace cityport {
+
+class CrowdFleet {
+ public:
+  struct Impl;
+  // `riderNode`: the placeholder rider (its child 1 is the capsule body, hidden once the real body is ready); null = no rider body
+  // `dinerBodies`: the café diners (cafe-diners.ts): that many seated bodies are baked after the street crowd (0 = none); seats come from the terraces (setDinerSeats)
+  CrowdFleet(godot::Node3D* parent, bool paris, godot::Node3D* riderNode = nullptr, int dinerBodies = 0);
+  ~CrowdFleet();
+  // one frame: dt accumulates the baked-animation clock (crowd-baked.ts update `time += dt`); `rx, rz` = the rider (TS frame) the draw range is measured from.
+  // Builds the next variant of the plan, one per call (the TS yields a frame between steps).
+  void begin(double dt, double rx, double rz);
+  // true: drawn here (the caller skips its box). false: out of range, no body of that gait yet, or a kind not drawn here (cyclists, chairs, prams, skaters)
+  bool draw(const geo::sim::Walker& w, double groundY);
+  void end();
+  // the rider's body (game.ts rider avatar): crank 0..2pi picks the baked pedalling frame; `speed` m/s
+  void rider(double crank, double speed, bool coasting, double steer = 0);
+  bool riderReady() const;
+  // cafe-diners.ts setTile / dropTile: a tile's taken chairs (TS frame) while the tile stands; the diners within quality.h cafeDinerRange of the eye are drawn, re-picked as the eye moves
+  void setDinerSeats(long tileKey, const std::vector<gp::DinerSeat>& seats);
+  void dropDinerSeats(long tileKey);
+  int dinersPlaced() const;
+  int dinersDrawn() const;
+  int dinerVariants() const;
+  // stats
+  int built() const;        // variants built so far
+  int planned() const;
+  int drawnNow() const;
+  int drawnMax() const;
+  double bakeMs() const;    // total main-thread ms spent building variants
+  long tris() const;        // triangles of every built variant (one each)
+ private:
+  std::unique_ptr<Impl> I;
+};
+
+}  // namespace cityport

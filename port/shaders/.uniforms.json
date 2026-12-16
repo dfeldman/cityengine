@@ -1,0 +1,1437 @@
+{
+ "facade": {
+  "ts": "facade-material.ts",
+  "out": "facade-material",
+  "uniforms": [
+   [
+    "worldViewProjection",
+    "mat4"
+   ],
+   [
+    "world",
+    "mat4"
+   ],
+   [
+    "vpRel",
+    "mat4"
+   ],
+   [
+    "camPos",
+    "vec3"
+   ],
+   [
+    "glassMixes",
+    "vec4"
+   ],
+   [
+    "wallTex",
+    "sampler2D"
+   ],
+   [
+    "atlasTex",
+    "sampler2D"
+   ],
+   [
+    "sunDir",
+    "vec3"
+   ],
+   [
+    "sunColour",
+    "vec3"
+   ],
+   [
+    "skyColour",
+    "vec3"
+   ],
+   [
+    "groundColour",
+    "vec3"
+   ],
+   [
+    "fogColour",
+    "vec3"
+   ],
+   [
+    "fogDensity",
+    "float"
+   ],
+   [
+    "eye",
+    "vec3"
+   ],
+   [
+    "zenith",
+    "vec3"
+   ],
+   [
+    "horizon",
+    "vec3"
+   ],
+   [
+    "night",
+    "float"
+   ],
+   [
+    "flatGround",
+    "float"
+   ],
+   [
+    "weathering",
+    "float"
+   ],
+   [
+    "stoneKind",
+    "float"
+   ],
+   [
+    "pageCourses",
+    "float"
+   ],
+   [
+    "pageTex",
+    "sampler2DArray"
+   ],
+   [
+    "glassMix",
+    "vec4"
+   ],
+   [
+    "glassCoat",
+    "float"
+   ],
+   [
+    "grassTime",
+    "float"
+   ],
+   [
+    "ltZone",
+    "vec4"
+   ],
+   [
+    "ltAmt",
+    "vec4"
+   ],
+   [
+    "ltBase",
+    "vec4"
+   ],
+   [
+    "tagTex",
+    "sampler2D"
+   ],
+   [
+    "leafTex",
+    "sampler2D"
+   ],
+   [
+    "shopTex",
+    "sampler2DArray"
+   ],
+   [
+    "shopFronts",
+    "vec4"
+   ],
+   [
+    "shopMix",
+    "float"
+   ],
+   [
+    "shopTradeN",
+    "float"
+   ],
+   [
+    "shopHome0",
+    "float"
+   ],
+   [
+    "shopOffice",
+    "float"
+   ],
+   [
+    "shopHall0",
+    "float"
+   ]
+  ],
+  "variants": [
+   "",
+   "ground",
+   "pavement",
+   "pages",
+   "high",
+   "ground-high"
+  ]
+ },
+ "road": {
+  "ts": "road-material.ts",
+  "out": "road-material",
+  "uniforms": [
+   [
+    "worldViewProjection",
+    "mat4"
+   ],
+   [
+    "world",
+    "mat4"
+   ],
+   [
+    "surfaceTex",
+    "sampler2D"
+   ],
+   [
+    "cliff",
+    "float"
+   ],
+   [
+    "sunDir",
+    "vec3"
+   ],
+   [
+    "sunColour",
+    "vec3"
+   ],
+   [
+    "skyColour",
+    "vec3"
+   ],
+   [
+    "groundColour",
+    "vec3"
+   ],
+   [
+    "fogColour",
+    "vec3"
+   ],
+   [
+    "fogDensity",
+    "float"
+   ],
+   [
+    "pageMetres",
+    "float"
+   ],
+   [
+    "marked",
+    "float"
+   ],
+   [
+    "lanes",
+    "float"
+   ],
+   [
+    "night",
+    "float"
+   ],
+   [
+    "wetness",
+    "float"
+   ],
+   [
+    "zenith",
+    "vec3"
+   ],
+   [
+    "horizon",
+    "vec3"
+   ],
+   [
+    "eye",
+    "vec3"
+   ],
+   [
+    "grassTime",
+    "float"
+   ],
+   [
+    "ltZone",
+    "vec4"
+   ],
+   [
+    "ltAmt",
+    "vec4"
+   ],
+   [
+    "ltBase",
+    "vec4"
+   ],
+   [
+    "tagTex",
+    "sampler2D"
+   ],
+   [
+    "leafTex",
+    "sampler2D"
+   ]
+  ],
+  "variants": [
+   "",
+   "grass",
+   "corridor",
+   "carriage",
+   "cobblestone",
+   "corridor-paris",
+   "carriage-paris",
+   "trail-asphalt",
+   "trail-dirt",
+   "trail-gravel",
+   "trail-sand",
+   "high",
+   "high-trail"
+  ]
+ },
+ "grass-near-shell": {
+  "ts": "grass-near.ts",
+  "out": "grass-near-shell",
+  "uniforms": [
+   [
+    "uSky",
+    "vec3"
+   ],
+   [
+    "uSunCol",
+    "vec3"
+   ],
+   [
+    "uSunDir",
+    "vec3"
+   ],
+   [
+    "uFog",
+    "vec3"
+   ],
+   [
+    "uFogD",
+    "float"
+   ],
+   [
+    "uExpo",
+    "float"
+   ],
+   [
+    "uCam",
+    "vec3"
+   ],
+   [
+    "uMaskO",
+    "vec3"
+   ],
+   [
+    "uMask",
+    "sampler2D"
+   ],
+   [
+    "uBaseY",
+    "float"
+   ],
+   [
+    "uHeight",
+    "sampler2D"
+   ],
+   [
+    "viewProjection",
+    "mat4"
+   ],
+   [
+    "uShell",
+    "vec4"
+   ],
+   [
+    "uShH",
+    "vec4"
+   ],
+   [
+    "uShCell",
+    "vec4"
+   ],
+   [
+    "uStraw",
+    "vec4"
+   ]
+  ],
+  "variants": [
+   ""
+  ]
+ },
+ "grass-near-card": {
+  "ts": "grass-near.ts",
+  "out": "grass-near-card",
+  "uniforms": [
+   [
+    "uSky",
+    "vec3"
+   ],
+   [
+    "uSunCol",
+    "vec3"
+   ],
+   [
+    "uSunDir",
+    "vec3"
+   ],
+   [
+    "uFog",
+    "vec3"
+   ],
+   [
+    "uFogD",
+    "float"
+   ],
+   [
+    "uExpo",
+    "float"
+   ],
+   [
+    "uCam",
+    "vec3"
+   ],
+   [
+    "uMaskO",
+    "vec3"
+   ],
+   [
+    "uMask",
+    "sampler2D"
+   ],
+   [
+    "uBaseY",
+    "float"
+   ],
+   [
+    "uHeight",
+    "sampler2D"
+   ],
+   [
+    "viewProjection",
+    "mat4"
+   ],
+   [
+    "uLayer",
+    "vec4"
+   ],
+   [
+    "uCH",
+    "vec4"
+   ],
+   [
+    "uCW",
+    "vec4"
+   ],
+   [
+    "uCWind",
+    "vec4"
+   ],
+   [
+    "uCStraw",
+    "vec4"
+   ],
+   [
+    "uK0",
+    "vec4"
+   ],
+   [
+    "uK1",
+    "vec4"
+   ],
+   [
+    "uK2",
+    "vec4"
+   ],
+   [
+    "uInOut",
+    "vec2"
+   ],
+   [
+    "uTime",
+    "float"
+   ],
+   [
+    "uTex",
+    "sampler2D"
+   ]
+  ],
+  "variants": [
+   ""
+  ]
+ },
+ "cartoon": {
+  "ts": "cartoon-material.ts",
+  "out": "cartoon-material",
+  "uniforms": [
+   [
+    "viewProjection",
+    "mat4"
+   ],
+   [
+    "vpRel",
+    "mat4"
+   ],
+   [
+    "camPos",
+    "vec3"
+   ],
+   [
+    "eye",
+    "vec3"
+   ],
+   [
+    "sunDir",
+    "vec3"
+   ],
+   [
+    "sunColour",
+    "vec3"
+   ],
+   [
+    "skyColour",
+    "vec3"
+   ],
+   [
+    "groundColour",
+    "vec3"
+   ],
+   [
+    "fogColour",
+    "vec3"
+   ],
+   [
+    "fogDensity",
+    "float"
+   ],
+   [
+    "night",
+    "float"
+   ],
+   [
+    "stone",
+    "float"
+   ],
+   [
+    "flood",
+    "float"
+   ],
+   [
+    "marine",
+    "float"
+   ],
+   [
+    "rockTex",
+    "sampler2D"
+   ]
+  ],
+  "variants": [
+   "",
+   "high"
+  ]
+ },
+ "cartoon-static": {
+  "ts": "cartoon-material.ts",
+  "out": "cartoon-material-static",
+  "uniforms": [
+   [
+    "world",
+    "mat4"
+   ],
+   [
+    "viewProjection",
+    "mat4"
+   ],
+   [
+    "vpRel",
+    "mat4"
+   ],
+   [
+    "camPos",
+    "vec3"
+   ],
+   [
+    "eye",
+    "vec3"
+   ],
+   [
+    "sunDir",
+    "vec3"
+   ],
+   [
+    "sunColour",
+    "vec3"
+   ],
+   [
+    "skyColour",
+    "vec3"
+   ],
+   [
+    "groundColour",
+    "vec3"
+   ],
+   [
+    "fogColour",
+    "vec3"
+   ],
+   [
+    "fogDensity",
+    "float"
+   ],
+   [
+    "night",
+    "float"
+   ],
+   [
+    "stone",
+    "float"
+   ],
+   [
+    "flood",
+    "float"
+   ],
+   [
+    "marine",
+    "float"
+   ],
+   [
+    "rockTex",
+    "sampler2D"
+   ]
+  ],
+  "variants": [
+   "",
+   "high"
+  ]
+ },
+ "water": {
+  "ts": "water-material.ts",
+  "out": "water-material",
+  "uniforms": [
+   [
+    "worldViewProjection",
+    "mat4"
+   ],
+   [
+    "world",
+    "mat4"
+   ],
+   [
+    "sunDir",
+    "vec3"
+   ],
+   [
+    "sunColour",
+    "vec3"
+   ],
+   [
+    "skyColour",
+    "vec3"
+   ],
+   [
+    "groundColour",
+    "vec3"
+   ],
+   [
+    "fogColour",
+    "vec3"
+   ],
+   [
+    "zenith",
+    "vec3"
+   ],
+   [
+    "horizon",
+    "vec3"
+   ],
+   [
+    "fogDensity",
+    "float"
+   ],
+   [
+    "time",
+    "float"
+   ],
+   [
+    "eye",
+    "vec3"
+   ],
+   [
+    "deep",
+    "vec3"
+   ]
+  ],
+  "variants": [
+   ""
+  ]
+ },
+ "sky": {
+  "ts": "sky.ts",
+  "out": "sky",
+  "uniforms": [
+   [
+    "worldViewProjection",
+    "mat4"
+   ],
+   [
+    "zenith",
+    "vec3"
+   ],
+   [
+    "horizon",
+    "vec3"
+   ],
+   [
+    "sunDir",
+    "vec3"
+   ],
+   [
+    "sunColour",
+    "vec3"
+   ],
+   [
+    "night",
+    "float"
+   ],
+   [
+    "time",
+    "float"
+   ],
+   [
+    "cover",
+    "float"
+   ],
+   [
+    "shade",
+    "vec3"
+   ]
+  ],
+  "variants": [
+   ""
+  ]
+ },
+ "shadow": {
+  "ts": "shadows.ts",
+  "out": "shadows",
+  "uniforms": [
+   [
+    "worldViewProjection",
+    "mat4"
+   ],
+   [
+    "fogDensity",
+    "float"
+   ],
+   [
+    "shade",
+    "vec3"
+   ]
+  ],
+  "variants": [
+   ""
+  ]
+ },
+ "shadow-soft": {
+  "ts": "shadows.ts",
+  "out": "shadows-soft",
+  "uniforms": [
+   [
+    "worldViewProjection",
+    "mat4"
+   ],
+   [
+    "fogDensity",
+    "float"
+   ],
+   [
+    "shade",
+    "vec3"
+   ]
+  ],
+  "variants": [
+   ""
+  ]
+ },
+ "shadow-leaf": {
+  "ts": "shadows.ts",
+  "out": "shadows-leaf",
+  "uniforms": [
+   [
+    "world",
+    "mat4"
+   ],
+   [
+    "worldViewProjection",
+    "mat4"
+   ],
+   [
+    "fogDensity",
+    "float"
+   ],
+   [
+    "shade",
+    "vec3"
+   ],
+   [
+    "leafA",
+    "vec4"
+   ],
+   [
+    "leafB",
+    "vec4"
+   ],
+   [
+    "time",
+    "float"
+   ]
+  ],
+  "variants": [
+   ""
+  ]
+ },
+ "shadow-blob": {
+  "ts": "shadows.ts",
+  "out": "shadows-blob",
+  "uniforms": [
+   [
+    "viewProjection",
+    "mat4"
+   ],
+   [
+    "fogDensity",
+    "float"
+   ],
+   [
+    "shade",
+    "vec3"
+   ]
+  ],
+  "variants": [
+   ""
+  ]
+ },
+ "water-flow": {
+  "ts": "water.ts",
+  "out": "water-flow",
+  "uniforms": [
+   [
+    "world",
+    "mat4"
+   ],
+   [
+    "viewProjection",
+    "mat4"
+   ],
+   [
+    "time",
+    "float"
+   ],
+   [
+    "light",
+    "float"
+   ],
+   [
+    "fogColour",
+    "vec3"
+   ],
+   [
+    "fogDensity",
+    "float"
+   ]
+  ],
+  "variants": [
+   ""
+  ]
+ },
+ "water-pool": {
+  "ts": "water.ts",
+  "out": "water-pool",
+  "uniforms": [
+   [
+    "world",
+    "mat4"
+   ],
+   [
+    "viewProjection",
+    "mat4"
+   ],
+   [
+    "time",
+    "float"
+   ],
+   [
+    "light",
+    "float"
+   ],
+   [
+    "fogColour",
+    "vec3"
+   ],
+   [
+    "fogDensity",
+    "float"
+   ],
+   [
+    "cameraPosition",
+    "vec3"
+   ],
+   [
+    "sunDir",
+    "vec3"
+   ],
+   [
+    "skyTop",
+    "vec3"
+   ],
+   [
+    "skyLow",
+    "vec3"
+   ]
+  ],
+  "variants": [
+   ""
+  ]
+ },
+ "water-splash": {
+  "ts": "water.ts",
+  "out": "water-splash",
+  "uniforms": [
+   [
+    "world",
+    "mat4"
+   ],
+   [
+    "viewProjection",
+    "mat4"
+   ],
+   [
+    "time",
+    "float"
+   ],
+   [
+    "light",
+    "float"
+   ],
+   [
+    "fogColour",
+    "vec3"
+   ],
+   [
+    "fogDensity",
+    "float"
+   ]
+  ],
+  "variants": [
+   ""
+  ]
+ },
+ "rock": {
+  "ts": "rock-material.ts",
+  "out": "rock-material",
+  "uniforms": [
+   [
+    "world",
+    "mat4"
+   ],
+   [
+    "viewProjection",
+    "mat4"
+   ],
+   [
+    "greyTex",
+    "sampler2D"
+   ],
+   [
+    "crackedTex",
+    "sampler2D"
+   ],
+   [
+    "darkTex",
+    "sampler2D"
+   ],
+   [
+    "sunDir",
+    "vec3"
+   ],
+   [
+    "sunColour",
+    "vec3"
+   ],
+   [
+    "skyColour",
+    "vec3"
+   ],
+   [
+    "groundColour",
+    "vec3"
+   ],
+   [
+    "fogColour",
+    "vec3"
+   ],
+   [
+    "fogDensity",
+    "float"
+   ]
+  ],
+  "variants": [
+   ""
+  ]
+ },
+ "far-massing": {
+  "ts": "far-massing.ts",
+  "out": "far-massing",
+  "uniforms": [
+   [
+    "viewProjection",
+    "mat4"
+   ],
+   [
+    "eye",
+    "vec3"
+   ],
+   [
+    "zenith",
+    "vec3"
+   ],
+   [
+    "horizon",
+    "vec3"
+   ],
+   [
+    "sunDir",
+    "vec3"
+   ],
+   [
+    "sunColour",
+    "vec3"
+   ],
+   [
+    "skyColour",
+    "vec3"
+   ],
+   [
+    "fogColour",
+    "vec3"
+   ],
+   [
+    "fogDensity",
+    "float"
+   ],
+   [
+    "hazeMax",
+    "float"
+   ],
+   [
+    "debug",
+    "float"
+   ],
+   [
+    "ringCentre",
+    "vec2"
+   ],
+   [
+    "ringHalf",
+    "float"
+   ],
+   [
+    "tile",
+    "float"
+   ]
+  ],
+  "variants": [
+   ""
+  ]
+ },
+ "fountains": {
+  "ts": "fountains.ts",
+  "out": "fountains",
+  "uniforms": [
+   [
+    "worldViewProjection",
+    "mat4"
+   ],
+   [
+    "time",
+    "float"
+   ],
+   [
+    "fogColour",
+    "vec3"
+   ],
+   [
+    "fogDensity",
+    "float"
+   ]
+  ],
+  "variants": [
+   ""
+  ]
+ },
+ "signs": {
+  "ts": "signs.ts",
+  "out": "signs",
+  "uniforms": [
+   [
+    "worldViewProjection",
+    "mat4"
+   ],
+   [
+    "signs",
+    "sampler2D"
+   ],
+   [
+    "fogColour",
+    "vec3"
+   ],
+   [
+    "fogDensity",
+    "float"
+   ],
+   [
+    "ink",
+    "vec3"
+   ],
+   [
+    "night",
+    "float"
+   ]
+  ],
+  "variants": [
+   "",
+   "twosided"
+  ]
+ },
+ "sign-plates": {
+  "ts": "sign-plates.ts",
+  "out": "sign-plates",
+  "uniforms": [
+   [
+    "world",
+    "mat4"
+   ],
+   [
+    "viewProjection",
+    "mat4"
+   ],
+   [
+    "plate",
+    "sampler2D"
+   ],
+   [
+    "glow",
+    "sampler2D"
+   ],
+   [
+    "sunDir",
+    "vec3"
+   ],
+   [
+    "sunColour",
+    "vec3"
+   ],
+   [
+    "skyColour",
+    "vec3"
+   ],
+   [
+    "groundColour",
+    "vec3"
+   ],
+   [
+    "fogColour",
+    "vec3"
+   ],
+   [
+    "fogDensity",
+    "float"
+   ],
+   [
+    "night",
+    "float"
+   ],
+   [
+    "hasGlow",
+    "float"
+   ]
+  ],
+  "variants": [
+   "",
+   "twosided"
+  ]
+ },
+ "road-signs": {
+  "ts": "road-signs.ts",
+  "out": "road-signs",
+  "uniforms": [
+   [
+    "worldViewProjection",
+    "mat4"
+   ],
+   [
+    "faces",
+    "sampler2D"
+   ],
+   [
+    "fogColour",
+    "vec3"
+   ],
+   [
+    "fogDensity",
+    "float"
+   ],
+   [
+    "night",
+    "float"
+   ]
+  ],
+  "variants": [
+   ""
+  ]
+ },
+ "street-mosaics": {
+  "ts": "street-mosaics.ts",
+  "out": "street-mosaics",
+  "uniforms": [
+   [
+    "worldViewProjection",
+    "mat4"
+   ],
+   [
+    "tiles",
+    "sampler2D"
+   ],
+   [
+    "fogColour",
+    "vec3"
+   ],
+   [
+    "fogDensity",
+    "float"
+   ],
+   [
+    "night",
+    "float"
+   ]
+  ],
+  "variants": [
+   ""
+  ]
+ },
+ "beach-surf": {
+  "ts": "beach-surf.ts",
+  "out": "beach-surf",
+  "uniforms": [
+   [
+    "worldViewProjection",
+    "mat4"
+   ],
+   [
+    "time",
+    "float"
+   ],
+   [
+    "light",
+    "float"
+   ],
+   [
+    "fogColour",
+    "vec3"
+   ],
+   [
+    "fogDensity",
+    "float"
+   ]
+  ],
+  "variants": [
+   ""
+  ]
+ },
+ "rock-spray": {
+  "ts": "beach-surf.ts",
+  "out": "rock-spray",
+  "uniforms": [
+   [
+    "worldViewProjection",
+    "mat4"
+   ],
+   [
+    "time",
+    "float"
+   ],
+   [
+    "light",
+    "float"
+   ],
+   [
+    "fogColour",
+    "vec3"
+   ],
+   [
+    "fogDensity",
+    "float"
+   ]
+  ],
+  "variants": [
+   ""
+  ]
+ },
+ "rain": {
+  "ts": "rain.ts",
+  "out": "rain",
+  "uniforms": [
+   [
+    "worldViewProjection",
+    "mat4"
+   ],
+   [
+    "time",
+    "float"
+   ],
+   [
+    "height",
+    "float"
+   ],
+   [
+    "fall",
+    "float"
+   ],
+   [
+    "tint",
+    "vec3"
+   ]
+  ],
+  "variants": [
+   ""
+  ]
+ },
+ "eiffel-beam": {
+  "ts": "paris/eiffel-night.ts",
+  "out": "eiffel-beam",
+  "uniforms": [
+   [
+    "world",
+    "mat4"
+   ],
+   [
+    "viewProjection",
+    "mat4"
+   ],
+   [
+    "eye",
+    "vec3"
+   ],
+   [
+    "colour",
+    "vec3"
+   ],
+   [
+    "gain",
+    "float"
+   ],
+   [
+    "clip",
+    "vec2"
+   ]
+  ],
+  "variants": [
+   ""
+  ]
+ },
+ "eiffel-dot": {
+  "ts": "paris/eiffel-night.ts",
+  "out": "eiffel-dot",
+  "uniforms": [
+   [
+    "world",
+    "mat4"
+   ],
+   [
+    "viewProjection",
+    "mat4"
+   ],
+   [
+    "projection",
+    "mat4"
+   ],
+   [
+    "screen",
+    "vec2"
+   ],
+   [
+    "time",
+    "float"
+   ],
+   [
+    "minPx",
+    "float"
+   ],
+   [
+    "dimFar",
+    "float"
+   ],
+   [
+    "colour",
+    "vec3"
+   ],
+   [
+    "gain",
+    "float"
+   ]
+  ],
+  "variants": [
+   ""
+  ]
+ },
+ "pathmap": {
+  "ts": "pathmap.ts",
+  "out": "pathmap",
+  "uniforms": [
+   [
+    "worldViewProjection",
+    "mat4"
+   ]
+  ],
+  "variants": [
+   ""
+  ]
+ },
+ "pathsoft": {
+  "ts": "pathmap.ts",
+  "out": "pathsoft",
+  "uniforms": [
+   [
+    "worldViewProjection",
+    "mat4"
+   ],
+   [
+    "alpha",
+    "float"
+   ]
+  ],
+  "variants": [
+   ""
+  ]
+ },
+ "lamp-glow": {
+  "ts": "lamp-glow.ts",
+  "out": "lamp-glow",
+  "uniforms": [
+   [
+    "world",
+    "mat4"
+   ],
+   [
+    "view",
+    "mat4"
+   ],
+   [
+    "viewProjection",
+    "mat4"
+   ],
+   [
+    "night",
+    "float"
+   ],
+   [
+    "fogDensity",
+    "float"
+   ]
+  ],
+  "variants": [
+   ""
+  ]
+ }
+}

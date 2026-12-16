@@ -1,0 +1,41 @@
+# file (relative to src/render/landmarks)	owner	date	state(wip|done|skip)	note
+paris/kit/recipes.ts	agent-civic	2026-12-13	done
+paris/kit/civic.ts	agent-civic	2026-12-13	done
+paris/kit/hotel.ts	agent-civic	2026-12-13	done
+paris/palaces/common.ts	agent-lm18	2026-12-13	done
+paris/palaces/wall.ts	agent-lm18	2026-12-13	done
+paris/palaces/institut-wings.ts	agent-lm18	2026-12-13	done
+paris/palaces/invalides.ts	agent-lm18	2026-12-13	done
+paris/palaces/luxembourg.ts	agent-lm18	2026-12-13	done
+paris/monuments/common.ts	agent-lm18	2026-12-13	done
+paris/monuments/saint-sulpice.ts	agent-lm18	2026-12-13	done
+paris/monuments/pantheon.ts	agent-lm18	2026-12-13	done
+paris/monuments/gates.ts	agent-lm18	2026-12-13	done
+paris/museums/bourse-commerce.ts	agent-lm18	2026-12-13	done
+paris/petit-palais.ts	agent-lm18	2026-12-13	done
+paris/grand-palais.ts	agent-lm18	2026-12-13	done
+paris/invalides-dome.ts	agent-lm18	2026-12-13	done
+paris/musee-orsay.ts	agent-lm18	2026-12-13	done
+paris/conciergerie.ts	agent-lm18	2026-12-13	done
+paris/defense-famous/grandeArche.ts	agent-lm18	2026-12-13	done
+paris/minor/sculpt.ts	agent-lm18	2026-12-13	done
+paris/museums/opera-bastille.ts	agent-sonnet-esc	2026-12-14	done	operaBastille, paris_opera_bastille.hpp (on paris_museums_enframe.hpp, whole enframe.ts)
+paris/palaces/moulin-rouge.ts	agent-sonnet-esc	2026-12-14	done	moulinRouge, paris_moulin_rouge.hpp (on paris_palaces_showfront.hpp, whole showfront.ts)
+sf/palace-of-fine-arts.ts	agent-haiku31	2026-12-14	done	palaceOfFineArts_3301_lyon, sf_palace_of_fine_arts.hpp
+sf/city-hall.ts	agent-haiku31	2026-12-14	done	cityHall, sf_city_hall.hpp
+sf/legion.ts	agent-haiku31	2026-12-14	done	legionOfHonor only (legionPyramid, legionFountain still open), sf_legion_of_honor.hpp
+sf/ggp-buildings.ts	agent-haiku31	2026-12-14	done	conservatoryGlasshouse only (other ggp builders open), sf_conservatory_glasshouse.hpp
+paris/monuments/sacre-coeur.ts	agent-haiku31	2026-12-14	done	sacreCoeurFull, paris_sacre_coeur.hpp
+sf/golden-gate.ts	agent-sonnet-esc	2026-12-14	done	goldenGateBridgeNear + goldenGateBridge, sf_golden_gate.hpp (data: sf_bridges.hpp); hydrant/insetRing collisions fixed
+sf/de-young.ts	agent-haiku31	2026-12-14	done	deYoungMuseum, sf_de_young.hpp (+ sf_de_young_rings.hpp, generated data); deYoungHedges open
+sf/columbus-tower.ts	agent-haiku31	2026-12-14	done	columbusTower_916_kearny, sf_columbus_tower.hpp (faceOn added to parts.hpp)
+sf/alcatraz.ts	agent-haiku41	2026-12-14	done	alcatrazCellhouse (cellhouse only), sf_alcatraz.hpp
+sf/civic-center.ts	agent-haiku41	2026-12-14	done	missionDoloresBasilica, sf_civic_center.hpp (saintNicholasCathedral not ported)
+paris/notre-dame-full.ts	agent-haiku41	2026-12-14	done	notreDameFull, paris_notre_dame_full.hpp
+paris/palais-garnier.ts	agent-haiku41	2026-12-14	done	palaisGarnier, paris_palais_garnier.hpp (frieze words: sign() no-op)
+paris/monuments/saint-eustache.ts	agent-sonnet-esc2	2026-12-15	done	saintEustache, paris_saint_eustache.hpp; gothic.hpp += roseWindow, gothicBalustrade, pinnacle, flyingButtress, gothicPortal; paris_monuments_churches.hpp (pal, cappedTurret)
+sf/bay-bridge.ts	agent-sonnet-esc2	2026-12-15	done	bayBridge + bayBridgeNear (sf_bay_bridge.hpp); lathe clash fixed: column.hpp lathe now column_ts::lathe
+paris/batch3/grands.ts	agent-haiku-b2	2026-12-14	done	galeriesLafayette, paris_galeries_lafayette.hpp (cupola, storeBody local helpers in grands_ts; sign() omitted)
+paris/arc-de-triomphe.ts	agent-haiku-b4	2026-12-15	done	arcDeTriomphe, paris_arc_de_triomphe.hpp (Modly groups skipped as in TS; Relief/figure from paris_minor_sculpt.hpp)
+paris/louvre-palace.ts	agent-haiku-b3	2026-12-15	done
+paris/palais-chaillot.ts	agent-haiku-b3	2026-12-15	done
