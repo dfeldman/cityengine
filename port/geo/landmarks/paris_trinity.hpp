@@ -133,7 +133,7 @@ inline void trinity(MeshBuilder& out, const Fit& fit) {
   }
 
   // trinity.ts:93 the blocks: banded glass, a white storey band every floor, terrace notches with glass rails on the corners
-  for (const Block& b : BLOCKS) {
+  for (const trinity_ts::Block& b : BLOCKS) {
     const double top = b.top - TR_LIDAR_DALLE;  // above the dalle
     const double y1 = deckTop + top;  // trinity.ts:95
     prismK(out, F, b.plan, deckTop, y1, glass, GLASS, hex(TR_ROOF));  // trinity.ts:96

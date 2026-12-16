@@ -30,16 +30,16 @@ paris/audit/ministere-culture.ts,143,1,1,ready,lmB:claimed,
 paris/audit/montmartre-sites.ts,278,3,3,blocked,,paris/batch2/tag.ts
 paris/audit/notre-dame-de-bonne-nouvelle.ts,120,1,1,blocked,,paris/catholic/common.ts
 paris/audit/notre-dame-des-victoires.ts,133,1,2,blocked,,paris/catholic/common.ts
-paris/audit/refuge.ts,127,1,1,ready,lmB:claimed,
+paris/audit/refuge.ts,127,1,1,V,lmB7:done,
 paris/audit/saint-esprit.ts,137,1,1,blocked,,paris/catholic/common.ts
 paris/audit/saint-eugene-sainte-cecile.ts,106,1,1,blocked,,paris/catholic/common.ts
 paris/audit/saint-philippe-du-roule.ts,130,1,1,blocked,,paris/catholic/common.ts
 paris/audit/saint-pierre-de-chaillot.ts,96,1,1,blocked,,paris/catholic/common.ts
 paris/audit/soubise.ts,48,1,1,blocked,,paris/audit/hotel-kit.ts
-paris/audit/towers.ts,87,2,2,ready,lmB:claimed,
-paris/batch1/cartier.ts,68,1,1,ready,lmB:claimed,
-paris/batch1/hospitals.ts,100,3,3,ready,lmB:claimed,
-paris/batch1/parks.ts,470,21,21,ready,lmB:claimed,
+paris/audit/towers.ts,87,2,2,V,lmB7:done,
+paris/batch1/cartier.ts,68,1,1,V,agent-lmB4:done,
+paris/batch1/hospitals.ts,100,3,3,V,agent-lmB4:done,
+paris/batch1/parks.ts,470,21,21,V,lmB3:done,
 paris/batch10/fetes.ts,51,9,11,V,lmB2:done,
 paris/batch10/towers.ts,63,5,6,V,lmB2:done,
 paris/batch11/buildings.ts,135,10,10,V,lmB2:done,
@@ -50,31 +50,31 @@ paris/batch12/lavirotte.ts,134,2,2,blocked,,parts.ts paris/batch12/guimard.ts
 paris/batch12/malletstevens.ts,112,5,5,blocked,,paris/batch12/guimard.ts
 paris/batch2/cite.ts,113,2,2,blocked,,paris/batch2/tag.ts
 paris/batch2/fronts.ts,103,6,6,blocked,,paris/batch2/tag.ts
-paris/batch2/parks.ts,493,9,9,blocked,,paris/batch2/tag.ts paris/batch1/parks.ts
-paris/batch2/unesco-enclosure.ts,100,1,1,ready,lmB:claimed,
+paris/batch2/parks.ts,493,9,9,blocked,,paris/batch2/tag.ts
+paris/batch2/unesco-enclosure.ts,100,1,1,V,lmB7:done,
 paris/batch2/unesco-jardin.ts,198,1,1,blocked,,../../city/paris/unesco-garden-layout.ts
 paris/batch2/unesco-patios.ts,96,1,1,ready,,
 paris/batch2/unesco.ts,318,1,1,blocked,,paris/batch2/tag.ts
 paris/batch3/grands.ts,442,8,8,ready,agent-haiku-b2:done,
-paris/batch3/malls.ts,232,5,5,ready,lmB:claimed,
+paris/batch3/malls.ts,232,5,5,ready,lmB5:escalate,
 paris/batch3/olympiades.ts,227,4,9,blocked,,paris/batch3/olympiades-plan.ts
-paris/batch3/parks.ts,209,7,8,ready,lmB:claimed,
+paris/batch3/parks.ts,209,7,8,V,agent-lmB4:done,
 paris/batch3/towers.ts,245,14,31,V,lmB:done,
-paris/batch4/bois.ts,284,8,8,blocked,,paris/batch2/tag.ts paris/batch3/parks.ts paris/vincennes/grand-rocher.ts
+paris/batch4/bois.ts,284,8,8,blocked,,paris/batch2/tag.ts paris/vincennes/grand-rocher.ts
 paris/batch4/cluny.ts,150,1,1,blocked,,paris/batch2/tag.ts paris/batch4/hotels.ts
 paris/batch4/hotels.ts,273,9,9,blocked,,paris/batch2/tag.ts paris/batch4/rings.ts
 paris/batch4/saint-martin.ts,109,1,1,blocked,,paris/batch2/tag.ts
 paris/batch4/tokyo-wings.ts,100,2,2,blocked,,paris/batch2/tag.ts paris/batch4/rings.ts
 paris/batch5/churches.ts,132,2,2,blocked,,paris/monuments/gothic.ts
-paris/batch5/parks.ts,479,16,19,blocked,,paris/batch3/parks.ts
-paris/batch6/arenes-wall.ts,103,1,1,ready,lmB:claimed,
-paris/batch6/cite.ts,74,1,1,ready,lmB:claimed,
-paris/batch6/fronts.ts,316,9,9,ready,lmB:claimed,
-paris/batch6/parks.ts,353,10,10,blocked,,paris/batch3/parks.ts
-paris/batch6/passages.ts,110,3,3,ready,lmB:claimed,
-paris/batch6/roseraie.ts,112,1,1,blocked,,paris/batch3/parks.ts ../roses.ts
-paris/batch7/defense.ts,412,3,1,ready,lmB:claimed,
-paris/batch7/institutes.ts,61,3,3,ready,lmB:claimed,
+paris/batch5/parks.ts,479,16,19,ready,,
+paris/batch6/arenes-wall.ts,103,1,1,V,lmB5:done,
+paris/batch6/cite.ts,74,1,1,V,lmB5:done,
+paris/batch6/fronts.ts,316,9,9,V,lmB6:done,
+paris/batch6/parks.ts,353,10,10,ready,,
+paris/batch6/passages.ts,110,3,3,V,lmB6:done,
+paris/batch6/roseraie.ts,112,1,1,blocked,,../roses.ts
+paris/batch7/defense.ts,412,3,1,V,lmB7:done,
+paris/batch7/institutes.ts,61,3,3,V,lmB5:done,
 paris/batch8/highrises.ts,80,13,25,ready,lmB:done,
 paris/batch9/photo-towers.ts,201,4,6,V,lmB2:done,
 paris/batch9/towers.ts,90,7,9,V,lmB2:done,
@@ -200,7 +200,7 @@ paris/curial/towers.ts,41,1,20,ready,,
 paris/debussy/blocks.ts,424,2,5,ready,,
 paris/defense-famous/areva.ts,42,1,1,V,lmC:done,
 paris/defense-famous/ariane.ts,59,1,1,ready,,
-paris/defense-famous/carpeDiem.ts,154,1,1,ready,lmC:claimed,
+paris/defense-famous/carpeDiem.ts,154,1,1,V,lmC3:done,
 paris/defense-famous/cb21.ts,94,1,1,V,lmC2:done,
 paris/defense-famous/cbx.ts,167,1,1,ready,lmC:claimed,
 paris/defense-famous/ciel.ts,39,1,1,blocked,,paris/defense-famous/cbx.ts
@@ -208,29 +208,29 @@ paris/defense-famous/cnitVault.ts,167,1,1,ready,lmC:claimed,
 paris/defense-famous/coeurDefense.ts,93,1,1,V,lmC2:done,
 paris/defense-famous/egee.ts,56,1,1,ready,,
 paris/defense-famous/engieT1.ts,102,1,1,V,lmC2:done,
-paris/defense-famous/eqho.ts,84,1,1,blocked,,paris/defense-famous/tourAlto.ts
+paris/defense-famous/eqho.ts,84,1,1,ready,,
 paris/defense-famous/europlaza.ts,48,1,1,blocked,,paris/defense-famous/cbx.ts
 paris/defense-famous/grandeArche.ts,98,1,1,V,agent-lm18:done,
-paris/defense-famous/granite.ts,125,1,1,ready,lmC:claimed,
-paris/defense-famous/hekla.ts,127,1,1,ready,lmC:claimed,
-paris/defense-famous/hopen.ts,111,1,1,blocked,,paris/defense-famous/tourAlto.ts
-paris/defense-famous/majunga.ts,118,1,1,ready,lmC:claimed,
+paris/defense-famous/granite.ts,125,1,1,V,lmC4:done,
+paris/defense-famous/hekla.ts,127,1,1,V,lmC4:done,
+paris/defense-famous/hopen.ts,111,1,1,ready,,
+paris/defense-famous/majunga.ts,118,1,1,V,lmC4:done,
 paris/defense-famous/parvis.ts,275,4,4,ready,lmC:claimed,
 paris/defense-famous/pb6.ts,104,1,1,ready,lmC:claimed,
 paris/defense-famous/quatreTemps.ts,106,1,1,blocked,,paris/defense3/passages.ts
-paris/defense-famous/saintGobain.ts,140,1,1,ready,lmC:claimed,
+paris/defense-famous/saintGobain.ts,140,1,1,V,lmC4:done,
 paris/defense-famous/societeGeneraleTwins.ts,138,2,2,ready,lmC:claimed,
-paris/defense-famous/theLink.ts,91,1,1,ready,lmC:claimed,
-paris/defense-famous/tourAlto.ts,99,1,1,ready,lmC:claimed,
-paris/defense-famous/tourCoupole.ts,102,1,1,ready,lmC:claimed,
+paris/defense-famous/theLink.ts,91,1,1,V,lmC4:done,
+paris/defense-famous/tourAlto.ts,99,1,1,V,lmC3:done,
+paris/defense-famous/tourCoupole.ts,102,1,1,V,lmC3:done,
 paris/defense-famous/tourD2.ts,96,1,1,V,lmC:done,
-paris/defense-famous/tourFirst.ts,89,1,1,ready,lmC:claimed,
-paris/defense-famous/trinity.ts,148,1,1,ready,lmC:claimed,
-paris/defense-famous/works/abstractEast.ts,293,11,11,ready,lmC:claimed,
-paris/defense-famous/works/abstractWest.ts,255,7,7,ready,lmC:claimed,
+paris/defense-famous/tourFirst.ts,89,1,1,V,lmC3:done,
+paris/defense-famous/trinity.ts,148,1,1,V,lmC4:done,
+paris/defense-famous/works/abstractEast.ts,293,11,11,V,lmC7:done,
+paris/defense-famous/works/abstractWest.ts,255,7,7,V,lmC7:done,
 paris/defense-famous/works/figurativeEast.ts,293,14,14,ready,lmC:claimed,
 paris/defense-famous/works/figurativeWest.ts,229,11,10,blocked,,paris/monuments/minor/monument-kit.ts
-paris/defense-famous/works/memorials.ts,189,10,10,ready,lmC:claimed,
+paris/defense-famous/works/memorials.ts,189,10,10,V,lmC6:done,
 paris/defense2/apollonia.ts,21,1,1,ready,,
 paris/defense2/archipel.ts,68,2,4,ready,,
 paris/defense2/campusea.ts,24,1,1,ready,,
@@ -666,7 +666,7 @@ paris/place-vendome.ts,420,1,1,blocked,,paris/place-vendome-plan.ts
 paris/place-vosges.ts,339,1,1,blocked,,paris/place-vosges-plan.ts
 paris/plaisance/towers.ts,36,2,9,ready,,
 paris/pompidou.ts,114,1,1,V,,
-paris/protestant.ts,3637,29,29,ready,lmA:claimed,
+paris/protestant.ts,3637,29,29,ready,lmA8:done,
 paris/recipe/tower.ts,59,1,4,ready,,
 paris/rivegauche/cinematheque.ts,243,1,1,blocked,,paris/rivegauche/common.ts paris/museums/modern.ts
 paris/rivegauche/duo.ts,111,1,1,blocked,,paris/rivegauche/common.ts paris/museums/modern.ts
@@ -734,22 +734,22 @@ paris/venues/villette.ts,353,26,26,blocked,,paris/venues/bowl.ts
 paris/versailles/avray-eglise.ts,50,1,1,V,lmC2:done,
 paris/versailles/cent-marches.ts,151,2,2,blocked,,paris/batch2/tag.ts
 paris/versailles/chateau.ts,172,1,1,blocked,,paris/versailles/plan.ts
-paris/versailles/colonnade.ts,93,1,1,ready,lmC:claimed,
+paris/versailles/colonnade.ts,93,1,1,V,lmC5:done,
 paris/versailles/communs.ts,221,18,18,blocked,,paris/versailles/dependances-plan.ts paris/versailles/orangerie-data.ts
-paris/versailles/garden-structures.ts,235,3,3,blocked,,paris/batch2/tag.ts paris/batch3/parks.ts
+paris/versailles/garden-structures.ts,235,3,3,blocked,,paris/batch2/tag.ts
 paris/versailles/minor/bassin-apollon.ts,159,2,2,blocked,,paris/versailles/minor/gilt-kit.ts
 paris/versailles/minor/bassin-latone.ts,140,2,3,blocked,,paris/monuments/plaza-common.ts paris/versailles/minor/gilt-kit.ts paris/monuments/minor/monument-kit.ts
 paris/versailles/minor/bassins-saisons.ts,108,4,4,blocked,,paris/versailles/minor/gilt-kit.ts
 paris/versailles/minor/bosquets.ts,242,7,7,blocked,,paris/versailles/minor/gilt-kit.ts
-paris/versailles/minor/fontaines-saint-louis.ts,145,2,2,ready,lmC:claimed,
+paris/versailles/minor/fontaines-saint-louis.ts,145,2,2,V,lmC6:done,
 paris/versailles/minor/north-axis.ts,186,4,4,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/versailles/minor/parterre-basins.ts,248,6,6,ready,lmC:claimed,
+paris/versailles/minor/parterre-basins.ts,248,6,6,V,lmC7:done,
 paris/versailles/minor/trianon-garden.ts,300,11,11,blocked,,paris/monuments/minor/monument-kit.ts paris/versailles/minor/trianon-garden-data.ts
-paris/versailles/neptune.ts,181,1,1,ready,lmC:claimed,
+paris/versailles/neptune.ts,181,1,1,V,lmC6:done,
 paris/versailles/orangerie-parterre.ts,136,1,1,blocked,,../garden.ts paris/versailles/orangerie-data.ts
 paris/versailles/road.ts,265,11,11,ready,,
-paris/versailles/salle-de-bal.ts,143,1,1,blocked,,paris/batch2/tag.ts paris/batch3/parks.ts
-paris/versailles/trianon-follies.ts,258,3,3,blocked,,paris/batch2/tag.ts paris/batch3/parks.ts
+paris/versailles/salle-de-bal.ts,143,1,1,blocked,,paris/batch2/tag.ts
+paris/versailles/trianon-follies.ts,258,3,3,blocked,,paris/batch2/tag.ts
 paris/versailles/trianon.ts,111,12,14,ready,lmC2:done,
 paris/vincennes/agronomie.ts,118,3,3,blocked,,paris/venues/bowl.ts
 paris/vincennes/chapelle.ts,132,1,1,blocked,,paris/venues/bowl.ts

@@ -167,3 +167,13 @@ paris/protestant.ts	lmA7	2026-12-16	done	egliseBillettes, paris_egliseBillettes.
 paris/batch6/fronts.ts	lmB6	2026-12-16	done	quaiOrsay, conseilDoor, sallePleyel, casinoParis, mogador, trianonRochechouart, gymnase, varietes, marigny ported (paris_batch6_fronts.hpp), wired; landmarks_test 0 failed
 paris/versailles/neptune.ts	lmC6	2026-12-16	done	versaillesNeptune, paris_versailles_neptune.hpp (kit lathe = column_ts; water side channel no-op; golden 0 failed)
 paris/protestant.ts	lmA7	2026-12-16	done	egliseBonSecours, paris_egliseBonSecours.hpp (golden 0 failed, F3(17.0, 8.5))
+paris/protestant.ts	lmA8	2026-12-16	done	egliseDanoise
+paris/batch7/defense.ts	lmB7	2026-12-16	done	defenseGreen, tourTriangle, tourCoupoleFar (paris_batch7_defense.hpp), wired; golden 0 failed
+paris/protestant.ts	lmA8	2026-12-16	done	egliseSuedoise, paris_egliseSuedoise.hpp (golden 0 failed, F3(13.45, 13.1))
+paris/versailles/minor/parterre-basins.ts	lmC7	2026-12-16	done	versaillesParterreMidi, versaillesParterreNord, versaillesPointDuJour, versaillesFontaineDuSoir, versaillesCouronnes, versaillesCouronnesOuest ported (paris_versailles_parterre_basins.hpp, column_ts::lathe, capPolygonWithHoles); golden 0 failed
+paris/batch2/unesco-enclosure.ts	lmB7	2026-12-16	done	unescoEnclosure (paris_batch2_unesco_enclosure.hpp), wired; golden 0 failed
+paris/protestant.ts	lmA8	2026-12-16	done	egliseTrinite, paris_egliseTrinite.hpp (golden 0 failed, F3(9.38, 12.53))
+paris/audit/towers.ts	lmB7	2026-12-16	done	tourHorizons, hotelMeridienEtoile (paris_audit_towers.hpp), wired; golden 0 failed
+paris/defense-famous/works/abstractWest.ts	lmC7	2026-12-16	done	signauxLumineux, slatSerra, burenCarrefour, burenRonde, utsurohiMiyawaki, cheminees, voitureLampadaireBufalino (paris_defense_abstract_west.hpp); golden 0 failed in scratch build
+paris/defense-famous/works/abstractEast.ts	lmC7	2026-12-16	done	pointCroissance, defonce, venetLignes, sculpteurDeNuages, tracesDeNosPeres, afterOlympia, cubeSphereGold, bc1Jakober, bancPublic, nympheasPhilolaos, oiseauMecanique (paris_defense_abstract_east.hpp); golden 0 failed in scratch build
+paris/audit/refuge.ts	lmB7	2026-12-16	done	cciteRefugeArmeeDuSalut (paris_audit_refuge.hpp, frame fit via rot/cx/cz), wired; test 0 failed

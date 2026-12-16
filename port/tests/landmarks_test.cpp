@@ -23,6 +23,13 @@
 #include "landmarks/paris_fetes.hpp"
 #include "landmarks/paris_batch10_towers.hpp"
 #include "landmarks/paris_areva.hpp"
+#include "landmarks/paris_audit_refuge.hpp"
+#include "landmarks/paris_audit_towers.hpp"
+#include "landmarks/paris_egliseTrinite.hpp"
+#include "landmarks/paris_batch2_unesco_enclosure.hpp"
+#include "landmarks/paris_egliseSuedoise.hpp"
+#include "landmarks/paris_batch7_defense.hpp"
+#include "landmarks/paris_egliseDanoise.hpp"
 #include "landmarks/paris_egliseBonSecours.hpp"
 #include "landmarks/paris_batch6_fronts.hpp"
 #include "landmarks/paris_egliseBillettes.hpp"
@@ -34,6 +41,9 @@
 #include "landmarks/paris_memorial_jaures.hpp"
 #include "landmarks/paris_versailles_neptune.hpp"
 #include "landmarks/paris_versailles_fontaine_saint_louis.hpp"
+#include "landmarks/paris_versailles_parterre_basins.hpp"
+#include "landmarks/paris_defense_abstract_west.hpp"
+#include "landmarks/paris_defense_abstract_east.hpp"
 #include "landmarks/paris_versailles_fontaine_quatre_paves.hpp"
 #include "landmarks/paris_memorial_jaz.hpp"
 #include "landmarks/paris_memorial_perronet.hpp"
@@ -477,7 +487,7 @@ static Json runData(const std::string& name, const Json& a) {
 
 static void build(const std::string& name, MeshBuilder& m, const Json& fit) {
   const bool has = !nul(fit);
-  const Fit f = has ? toFit(fit) : Fit{};
+  const Fit f = has ? frameFit(fit) : Fit{};  // frameFit = toFit, plus the toLocal of a frame fit (rot, cx, cz)
   if (name == "coitTower") coitTower(m, has ? &f : nullptr);
   else if (name == "goldenHydrant") goldenHydrant(m, f);
   else if (name == "colonneVendome") colonneVendome(m);
@@ -526,6 +536,16 @@ static void build(const std::string& name, MeshBuilder& m, const Json& fit) {
   else if (name == "institutWings") institutWings(m, f);
   else if (name == "grandeArche") grandeArche(m, f);
   else if (name == "areva") areva(m, f);
+  else if (name == "citeRefugeArmeeDuSalut") audit_refuge::citeRefugeArmeeDuSalut(m, f);
+  else if (name == "hotelMeridienEtoile") audit_towers::hotelMeridienEtoile(m, f);
+  else if (name == "tourHorizons") audit_towers::tourHorizons(m, f);
+  else if (name == "egliseTrinite") egliseTrinite(m, f);
+  else if (name == "unescoEnclosure") batch2_unesco_enclosure::unescoEnclosure(m, f);
+  else if (name == "egliseSuedoise") egliseSuedoise(m, f);
+  else if (name == "tourCoupoleFar") batch7_defense::tourCoupoleFar(m, f);
+  else if (name == "tourTriangle") batch7_defense::tourTriangle(m, f);
+  else if (name == "defenseGreen") batch7_defense::defenseGreen(m, f);
+  else if (name == "egliseDanoise") egliseDanoise(m, f);
   else if (name == "egliseBonSecours") egliseBonSecours(m, f);
   else if (name == "marigny") batch6_fronts::marigny(m, f);
   else if (name == "varietes") batch6_fronts::varietes(m, f);
@@ -547,6 +567,30 @@ static void build(const std::string& name, MeshBuilder& m, const Json& fit) {
   else if (name == "jauresPuteaux") jauresPuteaux(m, f);
   else if (name == "versaillesNeptune") versaillesNeptune(m, f);
   else if (name == "versaillesFontaineSaintLouis") versaillesFontaineSaintLouis(m, f);
+  else if (name == "versaillesParterreMidi") versaillesParterreMidi(m, f);
+  else if (name == "versaillesParterreNord") versaillesParterreNord(m, f);
+  else if (name == "versaillesPointDuJour") versaillesPointDuJour(m, f);
+  else if (name == "versaillesFontaineDuSoir") versaillesFontaineDuSoir(m, f);
+  else if (name == "versaillesCouronnes") versaillesCouronnes(m, f);
+  else if (name == "versaillesCouronnesOuest") versaillesCouronnesOuest(m, f);
+  else if (name == "signauxLumineux") signauxLumineux(m, f);
+  else if (name == "slatSerra") slatSerra(m, f);
+  else if (name == "burenCarrefour") burenCarrefour(m, f);
+  else if (name == "burenRonde") burenRonde(m, f);
+  else if (name == "utsurohiMiyawaki") utsurohiMiyawaki(m, f);
+  else if (name == "cheminees") cheminees(m, f);
+  else if (name == "voitureLampadaireBufalino") voitureLampadaireBufalino(m, f);
+  else if (name == "pointCroissance") pointCroissance(m, f);
+  else if (name == "defonce") defonce(m, f);
+  else if (name == "venetLignes") venetLignes(m, f);
+  else if (name == "sculpteurDeNuages") sculpteurDeNuages(m, f);
+  else if (name == "tracesDeNosPeres") tracesDeNosPeres(m, f);
+  else if (name == "afterOlympia") afterOlympia(m, f);
+  else if (name == "cubeSphereGold") cubeSphereGold(m, f);
+  else if (name == "bc1Jakober") bc1Jakober(m, f);
+  else if (name == "bancPublic") bancPublic(m, f);
+  else if (name == "nympheasPhilolaos") nympheasPhilolaos(m, f);
+  else if (name == "oiseauMecanique") oiseauMecanique(m, f);
   else if (name == "versaillesFontaineQuatrePaves") versaillesFontaineQuatrePaves(m, f);
   else if (name == "oiseauJaz") oiseauJaz(m, f);
   else if (name == "perronetStatue") perronetStatue(m, f);

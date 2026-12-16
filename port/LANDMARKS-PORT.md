@@ -110,3 +110,7 @@ Golden: port/golden/landmarks.ts (reads non-exported landmarks.ts functions from
 2026-12-16, agent lmB (batch-ready rows, part 1): paris_batch3_towers.hpp (14 rows) and paris_batch8_highrises.hpp (12 rows; highriseFins escalated, see claims). Golden now streams its lines (the joined string passed V8 max length). landmarks_test 2012 cases 0 failed; check.sh 125 ok 0 FAIL; scons template_release ok; RIDE-SMOKE louvre-mini PASS.
 
 2026-12-16, agent lmB2 (batch-ready rows, part 2): paris_batch9_towers.hpp (7), paris_batch9_photo_towers.hpp (4), paris_batch10_towers.hpp (5), paris_fetes.hpp (9), paris_batch11_buildings.hpp (10), paris_batch12_buildings.hpp (3): 38 rows, all wired into golden, landmarks_test and the Godot table. Shared-helper fix: kit.hpp hex() now takes parseInt(slice,16) semantics, so short colours ("#444") give NaN for the missing channel as kit.ts does (it used to throw on them). Well-formed colours unchanged.
+
+## Ported here (lmB7, 2026-12-16)
+- defense.ts: defenseGreen, tourTriangle, tourCoupoleFar (paris_batch7_defense.hpp); unesco-enclosure.ts: unescoEnclosure (paris_batch2_unesco_enclosure.hpp); audit/towers.ts: tourHorizons, hotelMeridienEtoile (paris_audit_towers.hpp); audit/refuge.ts: citeRefugeArmeeDuSalut (paris_audit_refuge.hpp).
+- tests/landmarks_test.cpp build() now uses frameFit for every landmark fit, so fits with rot/cx/cz get toLocal.
