@@ -32,6 +32,18 @@
 #include "landmarks/paris_institut_wings.hpp"
 #include "landmarks/paris_grande_arche.hpp"
 #include "landmarks/paris_areva.hpp"
+#include "landmarks/paris_the_link.hpp"
+#include "landmarks/paris_trinity.hpp"
+#include "landmarks/paris_templeNeuilly.hpp"
+#include "landmarks/paris_templeFoyerAme.hpp"
+#include "landmarks/paris_templeLuxembourg.hpp"
+#include "landmarks/paris_batch1_cartier.hpp"
+#include "landmarks/paris_batch1_hospitals.hpp"
+#include "landmarks/paris_saint_gobain.hpp"
+#include "landmarks/paris_majunga.hpp"
+#include "landmarks/paris_batch3_parks.hpp"
+#include "landmarks/paris_hekla.hpp"
+#include "landmarks/paris_granite.hpp"
 #include "landmarks/paris_carpe_diem.hpp"
 #include "landmarks/paris_batch1_parks.hpp"
 #include "landmarks/paris_tour_coupole.hpp"
@@ -191,6 +203,26 @@ static const std::unordered_map<std::string, BuildFn>& table() {
     {"institutWings", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::institutWings(mb, p.built); }},
     {"grandeArche", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::grandeArche(mb, p.built); }},
     {"areva", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::areva(mb, p.built); }},
+    {"theLink", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::theLink(mb, p.built); }},
+    {"trinity", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::trinity(mb, p.built); }},
+    {"templeNeuilly", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::templeNeuilly(mb, p.built); }},
+    {"templeFoyerAme", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::templeFoyerAme(mb, p.built); }},
+    {"templeLuxembourg", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::templeLuxembourg(mb, p.built); }},
+    {"fondationCartier", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::batch1_cartier::fondationCartier(mb, p.built); }},
+    {"ensErnests", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::batch1_hospitals::ensErnests(mb, p.built); }},
+    {"hegpGlass", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::batch1_hospitals::hegpGlass(mb, p.built); }},
+    {"lariboisiereGallery", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::batch1_hospitals::lariboisiereGallery(mb, p.built); }},
+    {"saintGobain", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::saintGobain(mb, p.built); }},
+    {"majunga", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::majunga(mb, p.built); }},
+    {"templeRocher", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::batch3_parks::templeRocher(mb, p.built); }},
+    {"templeKiosk", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::batch3_parks::templeKiosk(mb, p.built); }},
+    {"rochersDansLeCiel", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::batch3_parks::rochersDansLeCiel(mb, p.built); }},
+    {"legallObelisk", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::batch3_parks::legallObelisk(mb, p.built); }},
+    {"lambertJet", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::batch3_parks::lambertJet(mb, p.built); }},
+    {"eoleCourts", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::batch3_parks::eoleCourts(mb, p.built); }},
+    {"chapeauEve", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::batch3_parks::chapeauEve(mb, p.built); }},
+    {"hekla", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::hekla(mb, p.built); }},
+    {"granite", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::granite(mb, p.built); }},
     {"carpeDiem", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::carpeDiem(mb, p.built); }},
     {"villetteDragon", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::batch1_parks::villetteDragon(mb, p.built); }},
     {"ranelaghManege", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::batch1_parks::ranelaghManege(mb, p.built); }},

@@ -23,6 +23,18 @@
 #include "landmarks/paris_fetes.hpp"
 #include "landmarks/paris_batch10_towers.hpp"
 #include "landmarks/paris_areva.hpp"
+#include "landmarks/paris_the_link.hpp"
+#include "landmarks/paris_trinity.hpp"
+#include "landmarks/paris_templeNeuilly.hpp"
+#include "landmarks/paris_templeFoyerAme.hpp"
+#include "landmarks/paris_templeLuxembourg.hpp"
+#include "landmarks/paris_batch1_cartier.hpp"
+#include "landmarks/paris_batch1_hospitals.hpp"
+#include "landmarks/paris_saint_gobain.hpp"
+#include "landmarks/paris_majunga.hpp"
+#include "landmarks/paris_batch3_parks.hpp"
+#include "landmarks/paris_hekla.hpp"
+#include "landmarks/paris_granite.hpp"
 #include "landmarks/paris_carpe_diem.hpp"
 #include "landmarks/paris_batch1_parks.hpp"
 #include "landmarks/paris_tour_coupole.hpp"
@@ -488,6 +500,26 @@ static void build(const std::string& name, MeshBuilder& m, const Json& fit) {
   else if (name == "institutWings") institutWings(m, f);
   else if (name == "grandeArche") grandeArche(m, f);
   else if (name == "areva") areva(m, f);
+  else if (name == "theLink") theLink(m, f);
+  else if (name == "trinity") trinity(m, f);
+  else if (name == "templeNeuilly") templeNeuilly(m, f);
+  else if (name == "templeFoyerAme") templeFoyerAme(m, f);
+  else if (name == "templeLuxembourg") templeLuxembourg(m, f);
+  else if (name == "fondationCartier") batch1_cartier::fondationCartier(m, f);
+  else if (name == "lariboisiereGallery") batch1_hospitals::lariboisiereGallery(m, f);
+  else if (name == "hegpGlass") batch1_hospitals::hegpGlass(m, f);
+  else if (name == "ensErnests") batch1_hospitals::ensErnests(m, f);
+  else if (name == "saintGobain") saintGobain(m, f);
+  else if (name == "majunga") majunga(m, f);
+  else if (name == "chapeauEve") batch3_parks::chapeauEve(m, f);
+  else if (name == "eoleCourts") batch3_parks::eoleCourts(m, f);
+  else if (name == "lambertJet") batch3_parks::lambertJet(m, f);
+  else if (name == "legallObelisk") batch3_parks::legallObelisk(m, f);
+  else if (name == "rochersDansLeCiel") batch3_parks::rochersDansLeCiel(m, f);
+  else if (name == "templeKiosk") batch3_parks::templeKiosk(m, f);
+  else if (name == "templeRocher") batch3_parks::templeRocher(m, f);
+  else if (name == "hekla") hekla(m, f);
+  else if (name == "granite") granite(m, f);
   else if (name == "carpeDiem") carpeDiem(m, f);
   else if (name == "villetteDragon") batch1_parks::villetteDragon(m, f);
   else if (name == "ranelaghManege") batch1_parks::ranelaghManege(m, f);
