@@ -11,6 +11,27 @@ import { hotelVendome } from '../../src/render/landmarks/paris/hotel-vendome.ts'
 import { hotelBrienne } from '../../src/render/landmarks/paris/hotel-brienne.ts'
 import { hotelMiramion } from '../../src/render/landmarks/paris/hotel-miramion.ts'
 import { soubiseCourt } from '../../src/render/landmarks/paris/soubise-court.ts'
+import { hotelColbertTorcy } from '../../src/render/landmarks/paris/hotel-colbert-torcy.ts'
+import { hotelGunsburg } from '../../src/render/landmarks/paris/hotel-gunsburg.ts'
+import { hotelPotocki } from '../../src/render/landmarks/paris/hotel-potocki.ts'
+import { hotelSaintFlorentin } from '../../src/render/landmarks/paris/hotel-saint-florentin.ts'
+import { hotelGaillard } from '../../src/render/landmarks/paris/hotel-gaillard.ts'
+import { hotelCastries } from '../../src/render/landmarks/paris/hotel-castries.ts'
+import { hotelLandolfoCarcano } from '../../src/render/landmarks/paris/hotel-landolfo-carcano.ts'
+import { hotelRohan } from '../../src/render/landmarks/paris/hotel-rohan.ts'
+import { hotelMercyArgenteau } from '../../src/render/landmarks/paris/hotel-mercy-argenteau.ts'
+import { vosgesGarden } from '../../src/render/landmarks/paris/vosges-garden.ts'
+import { synagogueGuimard } from '../../src/render/landmarks/paris/synagogue-guimard.ts'
+import { synagogueBoulogne } from '../../src/render/landmarks/paris/synagogue-boulogne.ts'
+import { leMonde } from '../../src/render/landmarks/paris/rivegauche/le-monde.ts'
+import { hallePajol } from '../../src/render/landmarks/paris/minor/halle-pajol.ts'
+import { maisonRose } from '../../src/render/landmarks/paris/montmartre/maison-rose.ts'
+import { placeDuTertre } from '../../src/render/landmarks/paris/montmartre/place-du-tertre.ts'
+import { curvedTerraces } from '../../src/render/landmarks/paris/montmartre/curved-terraces.ts'
+import { cinematheque } from '../../src/render/landmarks/paris/rivegauche/cinematheque.ts'
+import { grandeRotonde } from '../../src/render/landmarks/paris/rivegauche/rotonde.ts'
+import { placeVosges } from '../../src/render/landmarks/paris/place-vosges.ts'
+import { placeVendome } from '../../src/render/landmarks/paris/place-vendome.ts'
 //@@IMPORTS
 
 type Entry = [string, (m: any, fit?: any) => void, any[]]
@@ -26,6 +47,24 @@ export function lt29(h: H): Entry[] {
     ['hotelVendome', hotelVendome, NOFIT], ['hotelBrienne', hotelBrienne, NOFIT],
     ['hotelMiramion', hotelMiramion, NOFIT],
     ['soubiseCourt', soubiseCourt, [{ hx: 30, hz: 40, height: 20 }, { hx: 12, hz: 25, height: 20 }, h.frameFit({ hx: 24, hz: 31, height: 20, gk: [0.3, 0.01, 0.02] })]],
+    ['hotelColbertTorcy', hotelColbertTorcy, NOFIT],
+    ['hotelGunsburg', hotelGunsburg, NOFIT],
+    ['hotelPotocki', hotelPotocki, NOFIT],
+    ['hotelSaintFlorentin', hotelSaintFlorentin, NOFIT],
+    ['hotelGaillard', hotelGaillard, NOFIT],
+    ['hotelCastries', hotelCastries, NOFIT],
+    ['hotelLandolfoCarcano', hotelLandolfoCarcano, NOFIT],
+    ['hotelRohan', hotelRohan, NOFIT],
+    ['hotelMercyArgenteau', hotelMercyArgenteau, NOFIT],
+    ['vosgesGarden', vosgesGarden, NOFIT],
+    ['synagogueGuimard', synagogueGuimard, mk(7, 8, 21)],
+    ['synagogueBoulogne', synagogueBoulogne, mk(9, 16, 14)],
+    ['leMonde', leMonde, mk(69.8, 23.2, 30)],
+    ['hallePajol', hallePajol, mk(20.55, 70.3, 15)], ['maisonRose', maisonRose, NOFIT],
+    ['placeDuTertre', placeDuTertre, mk(30, 30, 5)],
+    ['curvedTerraces', curvedTerraces, [...mk(38, 14, 28), { hx: 38, hz: 14, height: 28, ring: [...Array.from({ length: 9 }, (_, i) => ({ x: Math.cos(Math.PI * (1 - i / 8)) * 38, z: -14 + Math.sin(Math.PI * (i / 8)) * -4 })), { x: 38, z: 14 }, { x: -38, z: 14 }] }]],
+    ['cinematheque', cinematheque, mk(28.4, 35.9, 33)], ['grandeRotonde', grandeRotonde, mk(17.05, 16.4, 26)],
+    ['placeVosges', placeVosges, NOFIT], ['placeVendome', placeVendome, NOFIT],
 //@@ENTRIES
   ]
 }

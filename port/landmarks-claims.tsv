@@ -972,8 +972,8 @@ paris/schools/sciences-po.ts	lmT25	2026-12-17	claim	paris_lmt25_scpo.hpp
 sf/wharf-carnival.ts:pier39Footbridge	lmT23	2026-12-17	done	sf_lmt23_wharf.hpp (footbridge + 3 marinas + crabBoat; sfW20 had escalated them)
 sf/civic/van-ness.ts	lmPC	2026-12-17	partial	sfusdAdministration+civicBuilding35176281 V (sf_van_ness.hpp, helpers ported); foxPlaza, nourseTheater, orpheumTheatre left (no polygon-clipping needed)
 paris/versailles/communs.ts#versaillesOrangerie	lmPC	2026-12-17	done	paris_versailles_orangerie.hpp via lmpc.hpp
-sf/ybca.ts	lmT27	2026-12-17	wip	ybcaGalleries_24563073+ybcaTheatre_24563077
-sf/ms-gardens.ts	lmT27	2026-12-17	wip	msGardens
+sf/ybca.ts	lmT27	2026-12-17	done	ybcaGalleries_24563073+ybcaTheatre_24563077
+sf/ms-gardens.ts	lmT27	2026-12-17	done	msGardens
 sf/showpieces/mission-dolores.ts	lmSPb	2026-12-17	claim	showpieces b
 sf/showpieces/custom-house.ts	lmSPb	2026-12-17	claim	showpieces b
 sf/showpieces/holy-virgin.ts	lmSPb	2026-12-17	claim	showpieces b
@@ -984,17 +984,12 @@ sf/showpieces/cathedral-apartments.ts	lmSPb	2026-12-17	claim	showpieces b
 sf/showpieces/haas-lilienthal.ts	lmSPb	2026-12-17	claim	showpieces b
 sf/showpieces/aronson.ts	lmSPb	2026-12-17	claim	showpieces b
 sf/showpieces/california-465.ts	lmSPb	2026-12-17	claim	showpieces b
-sf/showpieces/sherith-israel.ts	lmSPa	2026-12-17	claim	showpieces A
-sf/showpieces/fairmont.ts	lmSPa	2026-12-17	claim	showpieces A
 sf/showpieces/palace-hotel.ts	lmSPa	2026-12-17	claim	showpieces A
-sf/showpieces/ninth-circuit.ts	lmSPa	2026-12-17	claim	showpieces A
 sf/showpieces/bank-of-italy.ts	lmSPa	2026-12-17	claim	showpieces A
 sf/showpieces/bethlehem-steel.ts	lmSPa	2026-12-17	claim	showpieces A
-sf/showpieces/grace-cathedral.ts	lmSPa	2026-12-17	claim	showpieces A
 sf/showpieces/embarcadero-center.ts	lmSPa	2026-12-17	claim	showpieces A
 sf/showpieces/one-oh-one-california.ts	lmSPa	2026-12-17	claim	showpieces A
 sf/showpieces/new-montgomery-140.ts	lmSPa	2026-12-17	claim	showpieces A
-sf/showpieces/mark-hopkins.ts	lmSPa	2026-12-17	claim	showpieces A
 paris/schools/sciences-po.ts	lmT25	2026-12-17	done	verified 149-case scratch golden (paris_lmt25.hpp)
 paris/museums/fondation-louis-vuitton.ts	lmT28	2026-12-17	claim	big venues (paris_lmt28.hpp)
 paris/museums/institut-monde-arabe.ts	lmT28	2026-12-17	claim	big venues (paris_lmt28.hpp)
@@ -1008,4 +1003,59 @@ paris/venues/vallerey.ts	lmT28	2026-12-17	claim	big venues (paris_lmt28.hpp)
 paris/venues/molitor.ts	lmT28	2026-12-17	claim	big venues (paris_lmt28.hpp)
 paris/venues/coubertin.ts	lmT28	2026-12-17	claim	big venues (paris_lmt28.hpp)
 sf/civic/van-ness.ts	lmT26	2026-12-17	done	foxPlaza, nourseTheater, orpheumTheatre V (sf_lmt26.hpp via lmpc.hpp; 30 golden cases)
-fountains/canyoneaustrate.ts	lmT26	2026-12-17	escalate	not a polygon-clipping gap: needs LIDAR 64x64 int grid + terraced.ts library (298 lines) + earcut (ported); see report
+fountains/canyoneaustrate.ts	lmT30	2026-12-17	claim	terraced.ts + LIDAR table generated (port/tools/gen-lmt30-data.ts); out.water side channel no-op
+paris/museums/fondation-louis-vuitton.ts	lmT28	2026-12-17	done	verified 35-case scratch golden (paris_lmt28.hpp)
+paris/museums/institut-monde-arabe.ts	lmT28	2026-12-17	done	verified 35-case scratch golden (paris_lmt28.hpp)
+paris/museums/quai-branly.ts	lmT28	2026-12-17	done	verified 35-case scratch golden (paris_lmt28.hpp)
+paris/venues/seine-musicale.ts	lmT28	2026-12-17	done	verified 35-case scratch golden (paris_lmt28.hpp)
+paris/venues/palais-congres.ts	lmT28	2026-12-17	done	verified 35-case scratch golden (paris_lmt28.hpp)
+paris/museums/cite-de-la-mode.ts	lmT28	2026-12-17	done	verified 35-case scratch golden (paris_lmt28.hpp)
+paris/venues/plenitude-arena.ts	lmT28	2026-12-17	done	verified 35-case scratch golden (paris_lmt28.hpp)
+paris/venues/dome-paris.ts	lmT28	2026-12-17	done	verified 35-case scratch golden (paris_lmt28.hpp)
+paris/venues/vallerey.ts	lmT28	2026-12-17	done	verified 35-case scratch golden (paris_lmt28.hpp)
+paris/venues/molitor.ts	lmT28	2026-12-17	done	verified 35-case scratch golden (paris_lmt28.hpp)
+paris/venues/coubertin.ts	lmT28	2026-12-17	done	verified 35-case scratch golden (paris_lmt28.hpp)
+sf/showpieces/mission-dolores.ts	lmSPb	2026-12-17	done	showpieces b
+sf/showpieces/custom-house.ts	lmSPb	2026-12-17	done	showpieces b
+sf/showpieces/holy-virgin.ts	lmSPb	2026-12-17	done	showpieces b
+sf/showpieces/hunter-dulin.ts	lmSPb	2026-12-17	done	showpieces b
+sf/showpieces/mills.ts	lmSPb	2026-12-17	done	showpieces b
+sf/showpieces/de-young-building.ts	lmSPb	2026-12-17	done	showpieces b
+sf/showpieces/cathedral-apartments.ts	lmSPb	2026-12-17	done	showpieces b
+sf/showpieces/aronson.ts	lmSPb	2026-12-17	done	showpieces b
+sf/showpieces/california-465.ts	lmSPb	2026-12-17	done	showpieces b
+sf/showpieces/haas-lilienthal.ts	lmSPb	2026-12-17	unclaim	not started (budget)
+sf/showpieces/haas-lilienthal.ts	lmT32	2026-12-17	claim	haasLilienthalHouse (sf_spc_haas.hpp via sf_showpieces_c.hpp)
+paris/protestant.ts#templeBoulogne	lmT32	2026-12-17	claim	templeBoulogne (paris_lmt32_temple_*.hpp via paris_lmt32.hpp)
+paris/museums/mairie-11e,mairie-12e,mairie-13e,mairie-18e,mairie-19e,mairie-20e	lmT29	2026-12-17	done	paris_lmt29_mairies.hpp via paris_lmt29.hpp; LMONLY golden 0 failed (3 fits each)
+paris/hotel-behague,hotel-roquelaure,hotel-vendome,hotel-brienne,hotel-miramion	lmT29	2026-12-17	done	paris_lmt29_{behague,roquelaure,vendome,brienne,miramion}.hpp over paris_lmt29_hk.hpp; LMONLY golden 0 failed
+paris/soubise-court.ts	lmT29	2026-12-17	done	soubiseCourt, paris_lmt29_soubise_court.hpp; LMONLY golden 0 failed
+paris/hotel-colbert-torcy.ts	lmT33	2026-12-17	claim	continuing lmT29 tail
+paris/hotel-gunsburg.ts	lmT33	2026-12-17	claim	continuing lmT29 tail
+paris/hotel-potocki.ts	lmT33	2026-12-17	claim	continuing lmT29 tail
+paris/hotel-saint-florentin.ts	lmT33	2026-12-17	claim	continuing lmT29 tail
+paris/hotel-gaillard.ts	lmT33	2026-12-17	claim	continuing lmT29 tail
+paris/hotel-castries.ts	lmT33	2026-12-17	claim	continuing lmT29 tail
+paris/hotel-landolfo-carcano.ts	lmT33	2026-12-17	claim	continuing lmT29 tail
+paris/hotel-rohan.ts	lmT33	2026-12-17	claim	continuing lmT29 tail
+paris/hotel-mercy-argenteau.ts	lmT33	2026-12-17	claim	continuing lmT29 tail
+paris/vosges-garden.ts	lmT33	2026-12-17	claim	continuing lmT29 tail
+paris/synagogue-guimard.ts	lmT33	2026-12-17	claim	continuing lmT29 tail
+paris/synagogue-boulogne.ts	lmT33	2026-12-17	claim	continuing lmT29 tail
+paris/rivegauche/le-monde.ts	lmT33	2026-12-17	claim	continuing lmT29 tail
+paris/rivegauche/cinematheque.ts	lmT33	2026-12-17	claim	continuing lmT29 tail
+paris/minor/halle-pajol.ts	lmT33	2026-12-17	claim	continuing lmT29 tail
+paris/montmartre/maison-rose.ts	lmT33	2026-12-17	claim	continuing lmT29 tail
+paris/montmartre/place-du-tertre.ts	lmT33	2026-12-17	claim	continuing lmT29 tail
+paris/montmartre/curved-terraces.ts	lmT33	2026-12-17	claim	continuing lmT29 tail
+paris/place-vosges.ts	lmT33	2026-12-17	claim	continuing lmT29 tail
+paris/place-vendome.ts	lmT33	2026-12-17	claim	continuing lmT29 tail
+paris/venues/cent-quatre.ts	lmT30	2026-12-17	claim	
+paris/venues/halles-garden.ts	lmT30	2026-12-17	claim	
+paris/museums/hexagone-balard.ts	lmT30	2026-12-17	claim	
+paris/venues/charlety.ts	lmT30	2026-12-17	claim	
+sf/showpieces/mark-hopkins.ts	lmF1	2026-12-17	claim	intercontinentalMarkHopkins (sf_spa_mark_hopkins.hpp via sf_showpieces_a.hpp)
+sf/showpieces/ninth-circuit.ts	lmF1	2026-12-17	claim	ninthCircuitCourthouse_19306325 (sf_spa_ninth_circuit.hpp via sf_showpieces_a.hpp)
+sf/showpieces/fairmont.ts	lmF1	2026-12-17	claim	fairmontHotel (sf_spa_fairmont.hpp via sf_showpieces_a.hpp)
+sf/showpieces/sherith-israel.ts	lmF1	2026-12-17	claim	sherithIsrael (sf_spa_sherith.hpp via sf_showpieces_a.hpp)
+sf/showpieces/grace-cathedral.ts	lmF1	2026-12-17	claim	graceCathedral (sf_spa_grace.hpp via sf_showpieces_a.hpp)

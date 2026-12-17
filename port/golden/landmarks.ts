@@ -1803,7 +1803,21 @@ for (const [n, fn, fits] of LMPC) for (const f of fits) lm(n, fn, f)
 // lmSPb: SF showpieces (port/golden/showpieces_b.ts, dispatch port/geo/landmarks/sf_showpieces_b.hpp); real OSM fits first
 import { spb } from './showpieces_b.ts'
 for (const [k, f, fits] of spb({ L, frameFit, rrAt })) for (const fit of fits) lm(k, f, fit)
+// lmT32: SF showpieces (port/golden/showpieces_c.ts, dispatch port/geo/landmarks/sf_showpieces_c.hpp); real OSM fits first
+import { spc as L32_spc } from './showpieces_c.ts'
+for (const [k, f, fits] of L32_spc({ L, frameFit, rrAt })) for (const fit of fits) lm(k, f, fit)
+// lmT32: Paris long tail (port/golden/lmt32.ts, port/geo/landmarks/paris_lmt32.hpp)
+import { lt32 as L32_lt32 } from './lmt32.ts'
+for (const [k, f, fits] of L32_lt32({ frameFit, rr, rrAt })) for (const fit of fits) lm(k, f as any, fit)
 
 // lmT29: Paris long tail (port/golden/lmt29.ts, port/geo/landmarks/paris_lmt29.hpp)
 import { lt29 as L29_lt29 } from './lmt29.ts'
 for (const [k, f, fits] of L29_lt29({ frameFit, rr, rrAt })) for (const fit of fits) lm(k, f as any, fit)
+
+// lmT31: Paris churches and monuments (port/golden/lmt31.ts, port/geo/landmarks/paris_lmt31.hpp)
+import { lt31 as L31_lt31 } from './lmt31.ts'
+for (const [k, f, fits] of L31_lt31({ frameFit, rr, rrAt })) for (const fit of fits) lm(k, f as any, fit)
+
+// lmT30: Paris long tail (port/golden/lmt30.ts, port/geo/landmarks/paris_lmt30.hpp)
+import { lt30 as L30_lt30 } from './lmt30.ts'
+for (const [k, f, fits] of L30_lt30({ frameFit, rr, rrAt })) for (const fit of fits) lm(k, f as any, fit)

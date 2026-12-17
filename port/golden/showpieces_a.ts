@@ -4,6 +4,16 @@
 // at its real height, turned and run backwards, plus the bare rectangle and a graded frame fit.
 import { EMBARCADERO_CENTER } from '../../src/render/landmarks/sf/showpieces/embarcadero-center.ts'
 import { BANK_OF_ITALY } from '../../src/render/landmarks/sf/showpieces/bank-of-italy.ts'
+import { NEW_MONTGOMERY_140 } from '../../src/render/landmarks/sf/showpieces/new-montgomery-140.ts'
+import { BETHLEHEM_STEEL } from '../../src/render/landmarks/sf/showpieces/bethlehem-steel.ts'
+import { ONE_OH_ONE_CALIFORNIA } from '../../src/render/landmarks/sf/showpieces/one-oh-one-california.ts'
+import { PALACE_HOTEL } from '../../src/render/landmarks/sf/showpieces/palace-hotel.ts'
+// lmF1: the rest of lmSPa's showpieces
+import { MARK_HOPKINS } from '../../src/render/landmarks/sf/showpieces/mark-hopkins.ts'
+import { NINTH_CIRCUIT } from '../../src/render/landmarks/sf/showpieces/ninth-circuit.ts'
+import { FAIRMONT } from '../../src/render/landmarks/sf/showpieces/fairmont.ts'
+import { SHERITH_ISRAEL } from '../../src/render/landmarks/sf/showpieces/sherith-israel.ts'
+import { GRACE_CATHEDRAL } from '../../src/render/landmarks/sf/showpieces/grace-cathedral.ts'
 
 type R = { x: number; z: number }[]
 type Real = { hx: number; hz: number; ring: R; holes?: R[] }
@@ -36,5 +46,16 @@ export function spa(frameFit: (f: any) => any): Entry[] {
   // lmSPa:keys (one add per ported key, added with its dispatch)
   add('embarcaderoCenter', EMBARCADERO_CENTER.embarcaderoCenter, [...fitsOf('ec1', 173, frameFit), ...fitsOf('ecw', 123, frameFit), { hx: 30, hz: 14, height: 130 }])
   add('bankOfItaly', BANK_OF_ITALY.bankOfItaly, fitsOf('boi', 35, frameFit))
+  add('oneFortyNewMontgomery', NEW_MONTGOMERY_140.oneFortyNewMontgomery, fitsOf('nm140', 133, frameFit))
+  add('b4_industrial_257338315', BETHLEHEM_STEEL.b4_industrial_257338315, fitsOf('beth', 19, frameFit))
+  add('oneOhOneCalifornia', ONE_OH_ONE_CALIFORNIA.oneOhOneCalifornia, fitsOf('c101', 183, frameFit))
+  add('palaceHotel', PALACE_HOTEL.palaceHotel, fitsOf('palace', 37, frameFit))
+  // lmF1: fitsOf plus a small turned and moved rectangle (the rrAt fit of showpieces_b.ts)
+  const small = (h: number): any => ({ hx: 9, hz: 7, height: h * 0.7, ring: turn([{ x: -9, z: -7 }, { x: 9, z: -7 }, { x: 9, z: 7 }, { x: -9, z: 7 }], 0.4, false).map((p) => ({ x: p.x + 1, z: p.z - 1 })) })
+  add('intercontinentalMarkHopkins', MARK_HOPKINS.intercontinentalMarkHopkins, [...fitsOf('hopkins', 79, frameFit), small(79)])
+  add('ninthCircuitCourthouse_19306325', NINTH_CIRCUIT.ninthCircuitCourthouse_19306325, [...fitsOf('ninth', 29, frameFit), small(29)])
+  add('fairmontHotel', FAIRMONT.fairmontHotel, [...fitsOf('fairmont', 37, frameFit), small(37)])
+  add('sherithIsrael', SHERITH_ISRAEL.sherithIsrael, [...fitsOf('sherith', 26, frameFit), small(26)])
+  add('graceCathedral', GRACE_CATHEDRAL.graceCathedral, [...fitsOf('grace', 75, frameFit), small(75)])
   return E
 }
