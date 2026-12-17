@@ -29,6 +29,16 @@ inline const std::unordered_map<std::string, Fn>& tbl() {
     {"saintPierreMontmartre", &geo::saintPierreMontmartre},
     {"moulinGalette", &geo::moulinGalette},
     {"moulinRadet", &geo::moulinRadet},
+    {"saintSeverin", &geo::saintSeverin},
+    {"sainteClotilde", &geo::sainteClotilde},
+    {"synagogueVictoire", &geo::synagogueVictoire},
+    {"saintAugustin", &geo::saintAugustin},
+    {"saintEtienneDuMont", &geo::saintEtienneDuMont},
+    {"saintGervais", &geo::saintGervais},
+    {"saintPaul", &geo::saintPaul},
+    {"saintJulienPauvre", &geo::saintJulienPauvre},
+    {"americanCathedral", &geo::americanCathedral},
+    // saintVincentDePaul (paris_saint_vincent_de_paul.hpp) is not listed: the key is SF kit-churches' too (sf_kit_churches.hpp)
   };
   return T;
 }

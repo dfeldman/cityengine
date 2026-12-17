@@ -27,7 +27,7 @@ inline const std::unordered_map<std::string, Fn>& tbl() {
     {"barriereEnfer", &geo::barriereEnfer}, {"railPortal", &geo::railPortal}, {"roadPortal", &geo::roadPortal},
     {"fontaineGambetta", &geo::fontaineGambetta}, {"ecoleDeDroit", &geo::ecoleDeDroit},
     {"villaAllatini", &geo::villaAllatini}, {"villaDreyfus", &geo::villaDreyfus}, {"hotelMartel", &geo::hotelMartel}, {"villaReifenberg", &geo::villaReifenberg},
-    {"hotelMalletStevens", &geo::hotelMalletStevens}, {"olympiadesTower", &geo::olympiadesTower},
+    {"hotelMalletStevens", &geo::hotelMalletStevens}, {"olympiadesDalle", &geo::olympiadesDalle}, {"olympiadesTower", &geo::olympiadesTower},
     {"olympiadesPale", &geo::olympiadesPale}, {"olympiadesRust", &geo::olympiadesRust},
     {"mk2Bibliotheque", &geo::mk2Bibliotheque}, {"lesFrigos", &geo::lesFrigos}, {"halleAuxFarines", &geo::halleAuxFarines}, {"ugcBercy", &geo::ugcBercy},
     {"bercyVillageNorth", &geo::bercyVillageNorth}, {"bercyVillageSouth", &geo::bercyVillageSouth},

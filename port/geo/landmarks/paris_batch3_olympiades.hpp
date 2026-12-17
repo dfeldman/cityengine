@@ -18,7 +18,28 @@ namespace olympiades_ts {
 using namespace olympiades_plan_ts;
 using R = std::vector<std::array<double, 2>>;
 // olympiades.ts:18
-inline double hash(double a, double b) { const double v = jsSin(a * 12.9898 + b * 78.233) * 43758.5453; return v - std::floor(v); }
+// Math.sin for |x| >= 2^20*pi/2 (hash() of an OSM id): V8's fdlibm reduces with __kernel_rem_pio2, and std::sin differs by an ulp, which the
+// hash's 43758 gain and the tree positions' second hash amplify to 1e-4. Here the reduction is Cody-Waite with 16-bit pieces of pi/2 (exact
+// products, n < 2^40), then fdlibm's own kernels, so the result matches V8 bit for bit bar a tie in n. Positive x only (hash args are).
+inline double jsSinHuge(double x) {
+  static const double P[8] = {1.570770263671875, 2.6063062250614166e-05, 6.076561476220377e-11, 5.390219520728934e-15, 8.333679235349243e-20, 6.368190097923349e-25, 1.2706515401089227e-29, 4.3358109130080075e-35};
+  const double fn = std::floor(x * 6.36619772367581382433e-01 + 0.5);
+  double t = x;
+  for (int k = 0; k < 3; k++) t = t - fn * P[k];
+  double lo = 0;
+  for (int k = 7; k >= 3; k--) lo = lo - fn * P[k];
+  const double y0 = t + lo;
+  const double y1 = (t - y0) + lo;
+  const int n = (int)std::fmod(fn, 4.0);
+  switch (n & 3) {
+    case 0: return fdlibm::kSin(y0, y1, 1);
+    case 1: return fdlibm::kCos(y0, y1);
+    case 2: return -fdlibm::kSin(y0, y1, 1);
+    default: return -fdlibm::kCos(y0, y1);
+  }
+}
+inline double sinJs(double x) { return x >= 1.6e6 ? jsSinHuge(x) : jsSin(x); }
+inline double hash(double a, double b) { const double v = sinJs(a * 12.9898 + b * 78.233) * 43758.5453; return v - std::floor(v); }
 // olympiades.ts:19
 inline Ring ringOf(const R& r) { Ring o; for (const auto& p : r) o.push_back({p[0], p[1]}); return o; }
 // olympiades.ts:20

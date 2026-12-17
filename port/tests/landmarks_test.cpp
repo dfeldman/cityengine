@@ -18,7 +18,16 @@
 #include "landmarks/paris_batch3_towers.hpp"
 #include "landmarks/paris_lmq21.hpp"
 #include "landmarks/paris_lma22.hpp"
+#include "landmarks/paris_lmg22.hpp"
+#include "landmarks/sf_lmt2.hpp"
+#include "landmarks/sf_lmt9.hpp"
+#include "landmarks/sf_lmt1.hpp"
+#include "landmarks/sf_lmt10.hpp"
 #include "landmarks/paris_lmr21.hpp"
+#include "landmarks/paris_lmt7.hpp"
+#include "landmarks/paris_lmt4.hpp"
+#include "landmarks/paris_lmt3.hpp"
+#include "landmarks/paris_lmt6.hpp"
 #include "landmarks/paris_batch12_buildings.hpp"
 #include "landmarks/paris_batch11_buildings.hpp"
 #include "landmarks/paris_batch9_photo_towers.hpp"
@@ -184,6 +193,7 @@
 #include "landmarks/sf_classical_column.hpp"
 #include "landmarks/sf_flower_gardens.hpp"
 #include "landmarks/sf_b6.hpp"
+#include "landmarks/sf_lmt5.hpp"
 #include "landmarks/sf_s21.hpp"
 #include "landmarks/paris_tower_rows.hpp"
 #include "landmarks/paris_d3_rows.hpp"
@@ -1317,8 +1327,18 @@ static void build(const std::string& name, MeshBuilder& m, const Json& fit) {
   else if (sf_tower_rows::has(name)) sf_tower_rows::build(name, m, f);  // generated: port/tools/gen-tower-rows.ts
   else if (paris_tower_rows::has(name)) paris_tower_rows::build(name, m, f);  // generated: CITY=paris port/tools/gen-tower-rows.ts
   else if (lma22::has(name)) lma22::build(name, m, f);  // lmA22: paris_lma22.hpp
+  else if (lmg22::has(name)) lmg22::build(name, m, f);  // lmG22: paris_lmg22.hpp
   else if (lmq21::has(name)) lmq21::build(name, m, f);  // lmQ21: paris_lmq21.hpp
   else if (lmr21::has(name)) lmr21::build(name, m, f);  // lmR21: paris_lmr21.hpp
+  else if (lmt7::has(name)) lmt7::build(name, m, f);  // lmT7: paris_lmt7.hpp
+  else if (lmt4::has(name)) lmt4::build(name, m, f);  // lmT4: paris_lmt4.hpp
+  else if (lmt3_dispatch::has(name)) lmt3_dispatch::build(name, m, f);  // lmT3: paris_lmt3.hpp
+  else if (lmt6_dispatch::has(name)) lmt6_dispatch::build(name, m, f);  // lmT6: paris_lmt6.hpp
+  else if (lmt2_dispatch::has(name)) lmt2_dispatch::build(name, m, f);  // lmT2: sf_lmt2.hpp
+  else if (lmt9_dispatch::has(name)) lmt9_dispatch::build(name, m, f);  // lmT9: sf_lmt9.hpp
+  else if (lmt1::has(name)) lmt1::build(name, m, f);  // lmT1: sf_lmt1.hpp
+  else if (lmt10_dispatch::has(name)) lmt10_dispatch::build(name, m, f);  // lmT10: sf_lmt10.hpp
+  else if (lmt5::has(name)) lmt5::build(name, m, f);  // lmT5: sf_lmt5.hpp
   else if (paris_d3_rows::has(name)) paris_d3_rows::build(name, m, f);  // generated: port/tools/gen-d3-rows.ts
   else { std::printf("unknown landmark %s\n", name.c_str()); std::exit(2); }
 }

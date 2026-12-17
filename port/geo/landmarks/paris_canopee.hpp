@@ -401,7 +401,7 @@ inline void canopee(MeshBuilder& out, const Fit& fit) {
   const double sx = fit.hx > 0 ? fit.hx / HX : 1;
   const double sz = fit.hz > 0 ? fit.hz / HZ : 1;
   // canopee.ts:109 the ground under a point of the design, over the loader's seat; flat where the loader did not say
-  const Ground seat = [&](double x, double z) -> double { return fit.groundAt ? fit.groundAt(x * sx, z * sz) : 0; };
+  const canopee_ts::Ground seat = [&](double x, double z) -> double { return fit.groundAt ? fit.groundAt(x * sx, z * sz) : 0; };
   const double grade = streetGrade(seat);
   palaces::fitted(out, fit, HX, HZ, [&](MeshBuilder& q) {
     draw(q, [&](double x, double z) -> double { return seat(x, z) - grade; });

@@ -537,10 +537,10 @@ paris/audit/churches-d.ts	lmA22	2026-12-17	done	verified 0 failures (LMONLY)
 paris/audit/churches-e.ts	lmA22	2026-12-17	done	verified 0 failures (LMONLY)
 paris/audit/boulogne.ts	lmA22	2026-12-17	done	verified 0 failures (LMONLY)
 paris/audit/montmartre-sites.ts	lmA22	2026-12-17	done	verified 0 failures (LMONLY)
-paris/monuments/churches.ts	lmG22	2026-12-17	claim	porting with gothic.ts rest (paris_gothic.hpp)
+paris/monuments/churches.ts	lmG22	2026-12-17	done	laTrinite saintRoch saintGermainAuxerrois saintGermainDesPres (paris_monuments_churches_builders.hpp; gothic.ts rest in paris_gothic.hpp); LMONLY 0 failed
 paris/monuments/statues.ts	lmA22	2026-12-17	done	verified 0 failures (LMONLY)
 paris/monuments/plaza-statues.ts	lmA22	2026-12-17	done	verified 0 failures (LMONLY)
-paris/monuments/montmartre.ts	lmG22	2026-12-17	claim	porting with gothic.ts rest (paris_gothic.hpp)
+paris/monuments/montmartre.ts	lmG22	2026-12-17	done	saintPierreMontmartre moulinGalette moulinRadet (paris_monuments_montmartre.hpp); LMONLY 0 failed
 paris/monuments/la-defense.ts	lmA22	2026-12-17	done	verified 0 failures (LMONLY)
 paris/monuments/minor/monument-bicyclette-ensevelie.ts	lmA22	2026-12-17	done	verified 0 failures (LMONLY)
 paris/batch4/hotels.ts	lmM20	2026-12-17	done	9 builders -> paris_batch4_hotels.hpp; scratch golden 0 failed
@@ -559,12 +559,143 @@ sf/wharf-carnival.ts:pier39Footbridge	sfW20	2026-12-17	escalate	PIER39_BRIDGE_PA
 sf/wharf-carnival.ts:wharfMarinaPier39	sfW20	2026-12-17	escalate	marina boat + WHARF_DOCKS unported
 sf/wharf-carnival.ts:wharfMarinaWest	sfW20	2026-12-17	escalate	marina boat + WHARF_DOCKS unported
 sf/wharf-carnival.ts:wharfLagoon	sfW20	2026-12-17	escalate	marina boat + WHARF_DOCKS unported
-paris/monuments/saint-severin.ts	lmG22	2026-12-17	claim	gothic.ts users
-paris/monuments/saint-vincent-de-paul.ts	lmG22	2026-12-17	claim	gothic.ts users
-paris/monuments/sainte-clotilde.ts	lmG22	2026-12-17	claim	gothic.ts users
-paris/monuments/synagogue-victoire.ts	lmG22	2026-12-17	claim	gothic.ts users
-paris/monuments/saint-augustin.ts	lmG22	2026-12-17	claim	gothic.ts users
-paris/monuments/saint-etienne-du-mont.ts	lmG22	2026-12-17	claim	gothic.ts users
-paris/saint-gervais.ts	lmG22	2026-12-17	claim	gothic.ts users
-paris/saint-paul.ts	lmG22	2026-12-17	claim	gothic.ts users
-paris/batch5/churches.ts	lmG22	2026-12-17	claim	gothic.ts users
+paris/monuments/saint-severin.ts	lmG22	2026-12-17	done	verified 0 failures (LMONLY), dispatched via paris_lmg22.hpp
+paris/monuments/saint-vincent-de-paul.ts	lmG22	2026-12-17	done	saintVincentDePaul ported+verified (paris_saint_vincent_de_paul.hpp) but NOT dispatched: key collides with SF kit-churches saintVincentDePaul
+paris/monuments/sainte-clotilde.ts	lmG22	2026-12-17	done	verified 0 failures (LMONLY), dispatched via paris_lmg22.hpp
+paris/monuments/synagogue-victoire.ts	lmG22	2026-12-17	done	verified 0 failures (LMONLY), dispatched via paris_lmg22.hpp
+paris/monuments/saint-augustin.ts	lmG22	2026-12-17	done	verified 0 failures (LMONLY), dispatched via paris_lmg22.hpp
+paris/monuments/saint-etienne-du-mont.ts	lmG22	2026-12-17	done	verified 0 failures (LMONLY), dispatched via paris_lmg22.hpp
+paris/saint-gervais.ts	lmG22	2026-12-17	done	verified 0 failures (LMONLY), dispatched via paris_lmg22.hpp
+paris/saint-paul.ts	lmG22	2026-12-17	done	verified 0 failures (LMONLY), dispatched via paris_lmg22.hpp
+paris/batch5/churches.ts	lmG22	2026-12-17	done	verified 0 failures (LMONLY), dispatched via paris_lmg22.hpp
+paris/venues/racecourses.ts	lmR21	2026-12-17	done	ported via paris_lmr21.hpp; landmarks_test 0 failed for these keys
+paris/venues/parks.ts	lmR21	2026-12-17	done	ported via paris_lmr21.hpp; landmarks_test 0 failed for these keys
+paris/venues/roland-garros.ts	lmR21	2026-12-17	done	ported via paris_lmr21.hpp; landmarks_test 0 failed for these keys
+paris/rivegauche/rive-gauche.ts	lmR21	2026-12-17	done	ported via paris_lmr21.hpp; landmarks_test 0 failed for these keys
+paris/rivegauche/zoo.ts	lmR21	2026-12-17	done	ported via paris_lmr21.hpp; landmarks_test 0 failed for these keys
+paris/batch12/malletstevens.ts	lmR21	2026-12-17	done	ported via paris_lmr21.hpp; landmarks_test 0 failed for these keys
+paris/batch3/olympiades.ts	lmR21	2026-12-17	done	ported via paris_lmr21.hpp; landmarks_test 0 failed for these keys
+paris/extras.ts	lmR21	2026-12-17	done	ported via paris_lmr21.hpp; landmarks_test 0 failed for these keys
+paris/versailles/minor/bassins-saisons.ts	lmT3	2026-12-17	done
+paris/versailles/minor/bassin-apollon.ts	lmT3	2026-12-17	done
+paris/versailles/cent-marches.ts	lmT3	2026-12-17	done
+paris/versailles/garden-structures.ts	lmT3	2026-12-17	done
+paris/versailles/trianon-follies.ts	lmT3	2026-12-17	done
+paris/versailles/minor/north-axis.ts	lmT3	2026-12-17	done
+paris/versailles/minor/bassin-latone.ts	lmT3	2026-12-17	done
+paris/versailles/salle-de-bal.ts	lmT3	2026-12-17	done
+paris/versailles/chateau.ts	lmT3	2026-12-17	done
+paris/vincennes/hippodrome.ts	lmT3	2026-12-17	done
+paris/vincennes/floral.ts	lmT3	2026-12-17	done
+paris/monuments/minor/monument-kit.ts	lmT4	2026-12-17	claim	shared kit -> paris_lmt4_kit.hpp (geo::mk_ts): reuse it
+paris/monuments/minor/fontaine-baleine-bleue.ts	lmT4	2026-12-17	claim	paris_lmt4_a.hpp
+paris/monuments/minor/fontaine-diane.ts	lmT4	2026-12-17	claim	paris_lmt4_a.hpp
+paris/monuments/minor/colonne-daubenton.ts	lmT4	2026-12-17	claim	paris_lmt4_a.hpp
+paris/monuments/minor/fontaine-embacle.ts	lmT4	2026-12-17	claim	paris_lmt4_a.hpp
+paris/monuments/minor/danse-fontaine-emergente.ts	lmT4	2026-12-17	claim	paris_lmt4_a.hpp
+paris/monuments/minor/droits-de-l-homme.ts	lmT4	2026-12-17	claim	paris_lmt4_a.hpp
+paris/monuments/minor/fontaine-arts-metiers.ts	lmT4	2026-12-17	claim	paris_lmt4_a.hpp
+paris/monuments/minor/fontaine-louvois.ts	lmT4	2026-12-17	claim	paris_lmt4_a.hpp
+paris/carousels.ts	lmT4	2026-12-17	claim	paris_lmt4_carousels.hpp (rotors no-op)
+paris/vincennes/enceinte.ts	lmT3	2026-12-17	done
+paris/vincennes/agronomie.ts	lmT3	2026-12-17	done
+paris/vincennes/grand-rocher.ts	lmT7	2026-12-17	done	verified exact; lmt7 dispatch
+paris/vincennes/chapelle.ts	lmT3	2026-12-17	done
+sf/districts/churches-1.ts	lmT2	2026-12-17	done	sf_churches_misc.hpp via sf_lmt2.hpp; landmarks_test 0 failed for these keys
+sf/churches-2.ts	lmT2	2026-12-17	done	sf_churches_misc.hpp via sf_lmt2.hpp; landmarks_test 0 failed for these keys
+sf/churches-3.ts	lmT2	2026-12-17	done	sf_churches_misc.hpp via sf_lmt2.hpp; landmarks_test 0 failed for these keys
+sf/churches-4.ts	lmT2	2026-12-17	done	sf_churches_misc.hpp via sf_lmt2.hpp; landmarks_test 0 failed for these keys
+sf/libraries.ts	lmT2	2026-12-17	done	sf_lmt2_venues.hpp via sf_lmt2.hpp; landmarks_test 0 failed for these keys
+sf/castro-theatre.ts	lmT2	2026-12-17	done	sf_lmt2_venues.hpp via sf_lmt2.hpp; landmarks_test 0 failed for these keys
+sf/chinatown-gate.ts	lmT2	2026-12-17	done	sf_lmt2_venues.hpp via sf_lmt2.hpp; landmarks_test 0 failed for these keys
+sf/pickwick.ts	lmT2	2026-12-17	done	sf_lmt2_venues.hpp (bladeSign ported in sf_lmt2_common.hpp); landmarks_test 0 failed for these keys
+sf/civic/nema.ts	lmT2	2026-12-17	done	sf_lmt2_nema.hpp via sf_lmt2.hpp; landmarks_test 0 failed for these keys
+sf/civic/palazzos.ts	lmT2	2026-12-17	done	sf_lmt2_palazzos.hpp via sf_lmt2.hpp; landmarks_test 0 failed
+sf/civic/mcallister.ts	lmT2	2026-12-17	done	sf_lmt2_mcallister.hpp via sf_lmt2.hpp; landmarks_test 0 failed
+paris/vincennes/donjon.ts	lmT3	2026-12-17	done
+paris/vincennes/pavillons.ts	lmT3	2026-12-17	done
+paris/monuments/minor/fontaine-baleine-bleue.ts	lmT4	2026-12-17	done	paris_lmt4_a.hpp; scratch golden 5 fits 0 failed
+paris/monuments/minor/fontaine-diane.ts	lmT4	2026-12-17	done	paris_lmt4_a.hpp; scratch golden 5 fits 0 failed
+paris/monuments/minor/colonne-daubenton.ts	lmT4	2026-12-17	done	paris_lmt4_a.hpp; scratch golden 5 fits 0 failed
+paris/monuments/minor/fontaine-embacle.ts	lmT4	2026-12-17	done	paris_lmt4_a.hpp; scratch golden 5 fits 0 failed
+paris/monuments/minor/danse-fontaine-emergente.ts	lmT4	2026-12-17	done	paris_lmt4_a.hpp; scratch golden 5 fits 0 failed
+paris/monuments/minor/droits-de-l-homme.ts	lmT4	2026-12-17	done	paris_lmt4_a.hpp; scratch golden 5 fits 0 failed
+paris/monuments/minor/fontaine-arts-metiers.ts	lmT4	2026-12-17	done	paris_lmt4_a.hpp; scratch golden 5 fits 0 failed
+paris/monuments/minor/fontaine-louvois.ts	lmT4	2026-12-17	done	paris_lmt4_a.hpp; scratch golden 5 fits 0 failed
+paris/monuments/minor/fontaine-ambassadeurs.ts	lmT4	2026-12-17	done	paris_lmt4_b.hpp; scratch golden 0 failed
+paris/monuments/minor/fontaine-avril.ts	lmT4	2026-12-17	done	paris_lmt4_b.hpp; scratch golden 0 failed
+paris/monuments/minor/fontaine-baque-issy.ts	lmT4	2026-12-17	done	paris_lmt4_b.hpp; scratch golden 0 failed
+paris/monuments/minor/fontaine-bassin-soufflot.ts	lmT4	2026-12-17	done	paris_lmt4_b.hpp; scratch golden 0 failed
+paris/monuments/minor/fontaine-bassins-palais.ts	lmT4	2026-12-17	done	paris_lmt4_b.hpp; scratch golden 0 failed
+paris/monuments/minor/fontaine-childebert.ts	lmT4	2026-12-17	done	paris_lmt4_b.hpp; scratch golden 0 failed
+paris/monuments/minor/fontaine-cirque.ts	lmT4	2026-12-17	done	paris_lmt4_b.hpp; scratch golden 0 failed
+paris/monuments/minor/fontaine-ephresienne.ts	lmT4	2026-12-17	done	paris_lmt4_c.hpp; 0 failed
+paris/monuments/minor/fontaine-gaillon.ts	lmT4	2026-12-17	done	paris_lmt4_c.hpp; 0 failed
+paris/monuments/minor/fontaine-grille-coq.ts	lmT4	2026-12-17	done	paris_lmt4_c.hpp; 0 failed
+paris/carousels.ts	lmT4	2026-12-17	done	parisManege, acclimCarrousel; paris_lmt4_carousels.hpp; 0 failed
+paris/monuments/minor/fontaine-eugene-delacroix.ts	lmT4	2026-12-17	claim	paris_lmt4_d.hpp
+paris/monuments/minor/fontaine-marche-carmes.ts	lmT4	2026-12-17	claim	paris_lmt4_d.hpp
+paris/monuments/minor/fontaine-miroir-eau.ts	lmT4	2026-12-17	claim	paris_lmt4_d.hpp
+paris/monuments/minor/fontaine-pastorale.ts	lmT4	2026-12-17	claim	paris_lmt4_d.hpp
+paris/monuments/minor/fontaine-place-francois-ier.ts	lmT4	2026-12-17	claim	paris_lmt4_d.hpp
+sf/strawberry-hill.ts	lmT5	2026-12-17	claim	sf_lmt5_strawberry-hill.hpp
+sf/fountains.ts	lmT5	2026-12-17	claim	sf_lmt5_fountains.hpp
+sf/gg-commons.ts	lmT5	2026-12-17	claim	sf_lmt5_gg-commons.hpp
+sf/pier39-fronts.ts	lmT5	2026-12-17	claim	sf_lmt5_pier39-fronts.hpp
+sf/thirty-otis.ts	lmT5	2026-12-17	claim	sf_lmt5_thirty-otis.hpp
+sf/ybi-light.ts	lmT5	2026-12-17	claim	sf_lmt5_ybi-light.hpp
+sf/marina.ts	lmT5	2026-12-17	claim	sf_lmt5_marina.hpp
+sf/monuments.ts	lmT5	2026-12-17	claim	sf_lmt5_monuments.hpp
+sf/sheds.ts	lmT5	2026-12-17	claim	sf_lmt5_sheds.hpp
+sf/recipes.ts	lmT5	2026-12-17	claim	sf_lmt5_recipes.hpp
+sf/art-institute.ts	lmT5	2026-12-17	claim	sf_lmt5_art-institute.hpp
+sf/ccsf-mission.ts	lmT5	2026-12-17	claim	sf_lmt5_ccsf-mission.hpp
+paris/monuments/minor/fontaine-eugene-delacroix.ts	lmT4	2026-12-17	done	paris_lmt4_d.hpp; 5 fits 0 failed
+paris/monuments/minor/fontaine-marche-carmes.ts	lmT4	2026-12-17	done	paris_lmt4_d.hpp; 5 fits 0 failed
+paris/monuments/minor/fontaine-miroir-eau.ts	lmT4	2026-12-17	done	paris_lmt4_d.hpp; 5 fits 0 failed
+paris/monuments/minor/fontaine-pastorale.ts	lmT4	2026-12-17	done	paris_lmt4_d.hpp; 5 fits 0 failed
+paris/monuments/minor/fontaine-place-francois-ier.ts	lmT4	2026-12-17	done	paris_lmt4_d.hpp; 5 fits 0 failed
+paris/monuments/minor/fontaine-polypores.ts	lmT4	2026-12-17	done	paris_lmt4_e.hpp; 5 fits 0 failed
+paris/monuments/minor/fontaine-puits-butte-aux-cailles.ts	lmT4	2026-12-17	done	paris_lmt4_e.hpp; 5 fits 0 failed
+paris/monuments/minor/fontaine-saussure.ts	lmT4	2026-12-17	done	paris_lmt4_e.hpp; 5 fits 0 failed
+paris/monuments/minor/fontaine-square-lamartine.ts	lmT4	2026-12-17	done	paris_lmt4_e.hpp; 5 fits 0 failed
+paris/monuments/minor/fontaine-square-tolstoi.ts	lmT4	2026-12-17	done	paris_lmt4_e.hpp; 5 fits 0 failed
+paris/monuments/minor/fontaine-lions-nubie.ts	lmT4	2026-12-17	done	paris_lmt4_e.hpp; 5 fits 0 failed
+paris/monuments/minor/fontaine-dejean.ts	lmT4	2026-12-17	done	paris_lmt4_f.hpp; 5 fits 0 failed
+paris/monuments/minor/fontaine-gavarni.ts	lmT4	2026-12-17	done	paris_lmt4_f.hpp; 5 fits 0 failed
+paris/monuments/minor/fontaine-grenelle.ts	lmT4	2026-12-17	done	paris_lmt4_f.hpp; 5 fits 0 failed
+paris/monuments/minor/monument-kit.ts	lmT4	2026-12-17	done	paris_lmt4_kit.hpp geo::mk_ts: all exports (wallRun plaque pavedPatch kerbedBed steppedBase roundBasin obelisk batteredTower firePot drumPedestal fountainBowl jetRing sweptTube hoop finPlate hittorffFountain tiltedSlab stadiumPlan blob limb taperedPlate) + plaza-common basin/circle/octagon/falls/spout
+paris/vincennes/zoo.ts	lmT7	2026-12-17	done	verified exact (serre, voliere, belvedere)
+paris/versailles/orangerie-parterre.ts	lmT7	2026-12-17	wip	ported (garden_hedge.hpp clippedHedgeRow), unverified
+paris/citeu	lmT7	2026-12-17	claim	
+sf/districts/bank-temples.ts	lmT1	2026-12-17	done	ported via sf_lmt1.hpp (all keys; landmarks_test 0 failed)
+sf/oddities.ts	lmT1	2026-12-17	done	partial: tower()+extras keys ported via sf_lmt1.hpp
+sf/embarcadero-south.ts	lmT1	2026-12-17	done	partial: tower()+extras keys ported via sf_lmt1.hpp
+sf/districts/rebuild-e15.ts	lmT1	2026-12-17	done	partial: tower()+extras keys ported via sf_lmt1.hpp
+sf/experiments/e14.ts	lmT1	2026-12-17	done	partial: tower()+extras keys ported via sf_lmt1.hpp
+sf/experiments/e9.ts	lmT1	2026-12-17	done	partial: tower()+extras keys ported via sf_lmt1.hpp
+sf/batches/b11.ts	lmT1	2026-12-17	done	partial: tower()+extras keys ported via sf_lmt1.hpp
+sf/batches/b3.ts	lmT1	2026-12-17	done	partial: tower()+extras keys ported via sf_lmt1.hpp
+sf/batches/b4.ts	lmT1	2026-12-17	done	partial: tower()+extras keys ported via sf_lmt1.hpp
+sf/districts/batteries.ts	lmT1	2026-12-17	done	partial: tower()+extras keys ported via sf_lmt1.hpp
+sf/districts/manual-1.ts	lmT1	2026-12-17	done	partial: tower()+extras keys ported via sf_lmt1.hpp
+sf/districts/model-opus.ts	lmT1	2026-12-17	done	partial: tower()+extras keys ported via sf_lmt1.hpp
+sf/districts/tierA-1.ts	lmT1	2026-12-17	done	partial: tower()+extras keys ported via sf_lmt1.hpp
+sf/districts/tierA-2.ts	lmT1	2026-12-17	done	partial: tower()+extras keys ported via sf_lmt1.hpp
+sf/districts/tierA-3.ts	lmT1	2026-12-17	done	partial: tower()+extras keys ported via sf_lmt1.hpp
+sf/districts/tierA-4.ts	lmT1	2026-12-17	done	partial: tower()+extras keys ported via sf_lmt1.hpp
+sf/districts/market-mid.ts	lmT1	2026-12-17	done	partial: tower()+extras keys ported via sf_lmt1.hpp
+sf/districts/market-west.ts	lmT1	2026-12-17	done	partial: tower()+extras keys ported via sf_lmt1.hpp
+sf/districts/fidi-3.ts	lmT1	2026-12-17	done	partial: tower()+extras keys ported via sf_lmt1.hpp
+sf/districts/civic-1.ts	lmT1	2026-12-17	done	partial: tower()+extras keys ported via sf_lmt1.hpp
+sf/districts/model-2.ts	lmT1	2026-12-17	done	partial: tower()+extras keys ported via sf_lmt1.hpp
+sf/districts/parks.ts	lmT1	2026-12-17	done	partial: tower()+extras keys ported via sf_lmt1.hpp
+sf/civic/market-deco.ts	lmT2	2026-12-17	done	sf_lmt2_market_deco.hpp via sf_lmt2.hpp; landmarks_test 0 failed for these keys
+sf/civic/sixth-street.ts	lmT9	2026-12-17	wip	sf_lmt9_*.hpp via sf_lmt9.hpp; awaiting landmarks_test
+sf/civic/un-plaza.ts	lmT9	2026-12-17	wip	sf_lmt9_*.hpp via sf_lmt9.hpp; awaiting landmarks_test
+sf/civic/war-memorial.ts	lmT9	2026-12-17	wip	sf_lmt9_*.hpp via sf_lmt9.hpp; awaiting landmarks_test
+sf/civic/venues.ts	lmT9	2026-12-17	wip	sf_lmt9_*.hpp via sf_lmt9.hpp; awaiting landmarks_test
+sf/civic/state.ts	lmT9	2026-12-17	wip	sf_lmt9_*.hpp via sf_lmt9.hpp; awaiting landmarks_test
+sf/civic/auditorium-symphony.ts	lmT9	2026-12-17	wip	sf_lmt9_*.hpp via sf_lmt9.hpp; awaiting landmarks_test
+sf/civic/libraries.ts	lmT9	2026-12-17	wip	sf_lmt9_*.hpp via sf_lmt9.hpp; awaiting landmarks_test
+sf/districts/market-west.ts	lmT9	2026-12-17	done	simplifyRing only: lmt9::simplifyRing in sf_lmt9_common.hpp

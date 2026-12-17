@@ -320,10 +320,13 @@ import { louxor } from '../../src/render/landmarks/paris/palaces/louxor.ts'
 
 const arg = (k: string, d: string): string => process.argv.find((a) => a.startsWith(k + '='))?.slice(k.length + 1) ?? d
 const OUT = arg('out', 'port/golden/out/landmarks.jsonl'), RAND = +arg('rand', '40')
-const lines: string[] = []
+// streamed as emitted: holding every line in memory runs V8 out of heap once the golden passes ~2 GB
+mkdirSync(dirname(OUT), { recursive: true })
+const fd = openSync(OUT, 'w')
+let nLines = 0
 const mesh = (m: MeshBuilder) => ({ P: m.positions, N: m.normals, U: m.uvs, C: m.colors, I: m.indices })
 const ONLY = process.env.LMONLY ? new Set(process.env.LMONLY.split(',')) : null  // LMONLY=key,key: scratch golden of just those names
-const emit = (o: unknown): void => { if (ONLY && !ONLY.has((o as any).name)) return; lines.push(JSON.stringify(o)) }
+const emit = (o: unknown): void => { if (ONLY && !ONLY.has((o as any).name)) return; writeSync(fd, JSON.stringify(o) + '\n'); nLines++ }
 
 // ---- deterministic randomness (mulberry32) ----
 let seed = 0x1badf00d
@@ -1302,9 +1305,6 @@ for (const c of CASES) {
     mesh: mesh(m), world: worldOf(m), meshCoit: mesh(mc), worldCoit: worldOf(mc), height: L.modelHeight(m),
   })
 }
-mkdirSync(dirname(OUT), { recursive: true })
-// streamed line by line: the joined string passes V8's max length (~512 MB) once the golden is this big
-const fd = openSync(OUT, 'w')
 // villette.ts: folies + Grande Halle (lmW20)
 for (const [k, fn] of Object.entries(FOLIES)) { lm(k, fn, { hx: 6, hz: 6, height: 11.5 }); if (k === 'folieL5' || k === 'folieN6' || k === 'folieP8') lm(k, fn, { hx: 8, hz: 8, height: 11.5, grade: 1.2 }) }
 lm('grandeHalle', grandeHalle, { hx: 43, hz: 120, height: 19 })
@@ -1397,7 +1397,7 @@ import { sibylleTemple, chateauBagatelle, rotondeChartres, citroenGreenhouse } f
 import { rgChatrier, rgLenglen, rgSimonneMathieu, rgCourts } from '../../src/render/landmarks/paris/venues/roland-garros.ts'
 import { barriereEnfer, railPortal, roadPortal, fontaineGambetta, ecoleDeDroit } from '../../src/render/landmarks/paris/extras.ts'
 import { villaAllatini, villaDreyfus, hotelMartel, villaReifenberg, hotelMalletStevens } from '../../src/render/landmarks/paris/batch12/malletstevens.ts'
-import { olympiadesTower, olympiadesPale, olympiadesRust } from '../../src/render/landmarks/paris/batch3/olympiades.ts'
+import { olympiadesDalle, olympiadesTower, olympiadesPale, olympiadesRust } from '../../src/render/landmarks/paris/batch3/olympiades.ts'
 import { mk2Bibliotheque, lesFrigos, halleAuxFarines, ugcBercy, bercyVillageNorth, bercyVillageSouth } from '../../src/render/landmarks/paris/rivegauche/rive-gauche.ts'
 import { fauverie, singerie, reptiles, vivarium, menagerieHouse } from '../../src/render/landmarks/paris/rivegauche/zoo.ts'
 const R21GK = [[2.4, 0.02, -0.01], [0, 0, -0.4], [0, 0, -0.5], [0, 0, -1.5], [3, 0.1, 0.2]]
@@ -1406,7 +1406,7 @@ for (const [k, f, hx, hz, h] of [['longchampGrandstand', longchampGrandstand, 76
   ['rgChatrier', rgChatrier, 55, 55, 35], ['rgLenglen', rgLenglen, 40.6, 38.8, 25], ['rgSimonneMathieu', rgSimonneMathieu, 40.8, 33, 12], ['rgCourts', rgCourts, 30, 30, 6],
   ['barriereEnfer', barriereEnfer, 12, 12, 13], ['fontaineGambetta', fontaineGambetta, 10, 10, 5], ['ecoleDeDroit', ecoleDeDroit, 40.7, 26.9, 20],
   ['villaAllatini', villaAllatini, 8, 10, 10], ['villaDreyfus', villaDreyfus, 7, 12, 7], ['hotelMartel', hotelMartel, 6, 9, 10], ['villaReifenberg', villaReifenberg, 9, 11, 12], ['hotelMalletStevens', hotelMalletStevens, 8, 8, 13],
-  ['olympiadesTower', olympiadesTower, 18, 18, 104], ['olympiadesPale', olympiadesPale, 18, 18, 104], ['olympiadesRust', olympiadesRust, 18, 18, 104],
+  ['olympiadesDalle', olympiadesDalle, 137, 160, 8], ['olympiadesTower', olympiadesTower, 18, 18, 104], ['olympiadesPale', olympiadesPale, 18, 18, 104], ['olympiadesRust', olympiadesRust, 18, 18, 104],
   ['mk2Bibliotheque', mk2Bibliotheque, 17.05, 49.7, 15], ['lesFrigos', lesFrigos, 29.1, 42.9, 25], ['halleAuxFarines', halleAuxFarines, 78.3, 16.2, 25], ['ugcBercy', ugcBercy, 35.4, 24.4, 24],
   ['bercyVillageNorth', bercyVillageNorth, 108.3, 17.1, 10], ['bercyVillageSouth', bercyVillageSouth, 98, 22.4, 10],
   ['fauverie', fauverie, 20.2, 24.6, 12], ['singerie', singerie, 14.4, 14.5, 11], ['reptiles', reptiles, 21.85, 18.9, 12], ['vivarium', vivarium, 13.8, 13.3, 8],
@@ -1437,9 +1437,267 @@ import { saintEtienneDuMont as g22f } from '../../src/render/landmarks/paris/mon
 import { saintGervais as g22g } from '../../src/render/landmarks/paris/saint-gervais.ts'
 import { saintPaul as g22h } from '../../src/render/landmarks/paris/saint-paul.ts'
 import { saintJulienPauvre as g22i, americanCathedral as g22j } from '../../src/render/landmarks/paris/batch5/churches.ts'
-for (const [k, f, hx, hz, h] of [['saintSeverin', g22a, 19.45, 26.45, 45], ['saintVincentDePaul', g22b, 18.1, 47.1, 45], ['sainteClotilde', g22c, 19.25, 46.7, 66], ['synagogueVictoire', g22d, 21.4, 30.75, 36], ['saintAugustin', g22e, 19.4, 47.55, 85], ['saintEtienneDuMont', g22f, 17.35, 38, 52], ['saintGervais', g22g, 17, 40, 40], ['saintPaul', g22h, 18, 45, 55], ['saintJulienPauvre', g22i, 8.6, 14.2, 18], ['americanCathedral', g22j, 21.5, 24.1, 85]] as const) {
+for (const [k, f, hx, hz, h] of [['saintSeverin', g22a, 19.45, 26.45, 45], /* saintVincentDePaul (Paris) left out: key collides with the SF kit-churches builder, owner to decide */ ['sainteClotilde', g22c, 19.25, 46.7, 66], ['synagogueVictoire', g22d, 21.4, 30.75, 36], ['saintAugustin', g22e, 19.4, 47.55, 85], ['saintEtienneDuMont', g22f, 17.35, 38, 52], ['saintGervais', g22g, 17, 40, 40], ['saintPaul', g22h, 18, 45, 55], ['saintJulienPauvre', g22i, 8.6, 14.2, 18], ['americanCathedral', g22j, 21.5, 24.1, 85]] as const) {
   for (const fit of F3(hx, hz, h)) lm(k, f as any, fit)
 }
-for (const l of lines) writeSync(fd, l + '\n')
+// lmT3: Versailles minor/garden, Vincennes, Cite U (paris_lmt3.hpp)
+import { versaillesBassinBacchus, versaillesBassinCeres, versaillesBassinFlore, versaillesBassinSaturne } from '../../src/render/landmarks/paris/versailles/minor/bassins-saisons.ts'
+import { versaillesBassinApollon, versaillesBassinMiroir } from '../../src/render/landmarks/paris/versailles/minor/bassin-apollon.ts'
+import { versaillesCentMarches, versaillesCentMarchesEst } from '../../src/render/landmarks/paris/versailles/cent-marches.ts'
+const T3GK = [[2.4, 0.02, -0.01], [0, 0, -0.4], [1.5, -0.05, 0.03]]
+for (const [k, f, hx, hz, h] of [['versaillesBassinBacchus', versaillesBassinBacchus, 10, 10, 3], ['versaillesBassinCeres', versaillesBassinCeres, 10, 10, 3], ['versaillesBassinFlore', versaillesBassinFlore, 8, 8, 3], ['versaillesBassinSaturne', versaillesBassinSaturne, 8, 8, 3],
+  ['versaillesBassinApollon', versaillesBassinApollon, 40, 56, 5], ['versaillesBassinMiroir', versaillesBassinMiroir, 38, 44, 5],
+  ['versaillesCentMarches', versaillesCentMarches, 28, 12, 13], ['versaillesCentMarchesEst', versaillesCentMarchesEst, 28, 12, 13]] as const) {
+  for (const fit of F3(hx, hz, h)) lm(k, f as any, fit)
+  lm(k, f as any, { hx, hz, height: h, grade: 1.7 })
+  for (const gk of T3GK) lm(k, f as any, frameFit({ hx, hz, height: h, grade: 1.7, gk }))
+}
+// lmT2: SF churches (churches-1..4), libraries, castro-theatre, chinatown-gate, pickwick (port/geo/landmarks/sf_lmt2.hpp)
+{ const T2_KEYS = ['churchForFellowshipOfAllPeople', 'saintsPeterAndPaul', 'oldSaintMarysCathedral', 'saintPatrickChurch', 'stMaryTheVirginEpiscopalChurch', 'saintJosephsArtsSociety', 'saintJohnsPresbyterian', 'starOfTheSea', 'way223211125Church', 'way277035386Church', 'way286297924Church', 'way260152155Church',
+    'potreroBranchLibrary', 'missionBranchLibrary', 'noeValleyBranchLibrary', 'parkBranchLibrary', 'sunsetBranchLibrary', 'castroTheatre', 'vogueTheatre', 'curranTheatre', 'dragonGate', 'hydeTurnaround', 'hydeApproach', 'pickwickHotel', 'pickwickCourt', 'japantownYagura', 'nemaTower', 'nemaPodium', 'properHotel']
+  for (const k of T2_KEYS) for (const fit of [{ hx: 10, hz: 17, height: 16 }, { hx: 12, hz: 9, height: 30, ring: rr(12, 9) }, { hx: 8, hz: 14, height: 0 }, { hx: 14, hz: 10, height: 40, ring: rrAt(14, 10, 0.4, 2, -1) }, frameFit({ hx: 10, hz: 17, height: 22, grade: 1.7, gk: [0.5, 0.01, 0.02] }), { hx: 14, hz: 12, height: 106, ring: rrAt(14, 12, 0.3, 1, 2) }, { hx: 22, hz: 10, height: 73, ring: rrAt(22, 10, -0.2, 0, 1) }, { hx: 22, hz: 10, height: 0, ring: rr(22, 10) }, { hx: 20, hz: 12, height: 30, ring: [{ x: -20, z: -12 }, { x: 20, z: -12 }, { x: 20, z: 12 }, { x: -6, z: 12 }, { x: -20, z: 4 }] }]) lm(k, SF_BUILDERS[k], fit) }
+import { versaillesBainsApollon, versaillesEnceladeTreillage, versaillesLanterne } from '../../src/render/landmarks/paris/versailles/garden-structures.ts'
+import { versaillesBelvedere, versaillesGrotteTrianon, versaillesTempleAmour } from '../../src/render/landmarks/paris/versailles/trianon-follies.ts'
+import { versaillesPyramide, versaillesNymphes, versaillesAlleeEau, versaillesDragon } from '../../src/render/landmarks/paris/versailles/minor/north-axis.ts'
+import { bassinDeLatone, bassinDesLezards } from '../../src/render/landmarks/paris/versailles/minor/bassin-latone.ts'
+import { versaillesSalleDeBal } from '../../src/render/landmarks/paris/versailles/salle-de-bal.ts'
+const t3oct = (r: number, k = 0) => Array.from({ length: 8 }, (_, i) => ({ x: Math.cos(i * Math.PI / 4 + k) * r, z: Math.sin(i * Math.PI / 4 + k) * r }))
+const t3circ = (r: number, n = 32) => Array.from({ length: n }, (_, i) => ({ x: Math.cos(i / n * Math.PI * 2) * r * (1 + 0.04 * Math.sin(i * 3)), z: Math.sin(i / n * Math.PI * 2) * r }))
+const T3U = [{ x: -27.3, z: -17.6 }, { x: -19.8, z: -19.1 }, { x: -12.7, z: 12.3 }, { x: 17.7, z: 4.8 }, { x: 10.5, z: -26.5 }, { x: 18.1, z: -28.4 }, { x: 25.6, z: 3.1 }, { x: 21.5, z: 3.8 }]
+for (const [k, f, hx, hz, h] of [['versaillesBainsApollon', versaillesBainsApollon, 18, 15, 14], ['versaillesTempleAmour', versaillesTempleAmour, 8, 8, 12], ['versaillesBelvedere', versaillesBelvedere, 6, 6, 9], ['versaillesGrotteTrianon', versaillesGrotteTrianon, 10, 7, 8],
+  ['versaillesPyramide', versaillesPyramide, 10, 10, 4], ['versaillesNymphes', versaillesNymphes, 8, 8, 4], ['versaillesAlleeEau', versaillesAlleeEau, 75, 40, 2], ['versaillesDragon', versaillesDragon, 20, 20, 3]] as const) {
+  for (const fit of F3(hx, hz, h)) lm(k, f as any, fit)
+  lm(k, f as any, { hx, hz, height: h, grade: 1.7 })
+  for (const gk of T3GK) lm(k, f as any, frameFit({ hx, hz, height: h, grade: 1.7, gk }))
+}
+lm('versaillesEnceladeTreillage', versaillesEnceladeTreillage as any, { hx: 27, hz: 27, height: 6, grade: 1.2, ring: t3oct(27, 0.3), holes: [t3oct(22, 0.3)] })
+lm('versaillesEnceladeTreillage', versaillesEnceladeTreillage as any, { hx: 27, hz: 27, height: 6, grade: 0.5, ring: t3oct(26) })
+lm('versaillesEnceladeTreillage', versaillesEnceladeTreillage as any, { hx: 25, hz: 22, height: 6 })
+lm('versaillesLanterne', versaillesLanterne as any, { hx: 27, hz: 28, height: 10, grade: 1, ring: T3U })
+lm('versaillesLanterne', versaillesLanterne as any, { hx: 27, hz: 28, height: 10 })
+lm('versaillesLanterne', versaillesLanterne as any, { hx: 15, hz: 12, height: 10, ring: rr(15, 12), holes: [rr(5, 4)] })
+for (const [k, f, r0] of [['bassinDeLatone', bassinDeLatone, 17], ['bassinDesLezards', bassinDesLezards, 7.2]] as const) {
+  lm(k, f as any, { hx: r0, hz: r0, height: 5, grade: 1.1, ring: t3circ(r0) })
+  lm(k, f as any, { hx: r0, hz: r0, height: 5, grade: 0.4 })
+  lm(k, f as any, { hx: r0, hz: r0, height: 5, ring: rrAt(r0, r0 * 0.8, 0.3, 1, 0) })
+}
+lm('versaillesSalleDeBal', versaillesSalleDeBal as any, { hx: 29.5, hz: 23.5, height: 8, grade: 1.3, ring: Array.from({ length: 40 }, (_, k) => ({ x: Math.cos(k / 40 * Math.PI * 2) * 29.5, z: Math.sin(k / 40 * Math.PI * 2) * 23.5 })) })
+lm('versaillesSalleDeBal', versaillesSalleDeBal as any, { hx: 29.5, hz: 23.5, height: 8 })
+lm('versaillesSalleDeBal', versaillesSalleDeBal as any, { hx: 30, hz: 24, height: 8, grade: 0.6, ring: rrAt(30, 24, 0.1, 0.5, -0.5) })
+import { versaillesChateau } from '../../src/render/landmarks/paris/versailles/chateau.ts'
+import { hippodromeVincennes } from '../../src/render/landmarks/paris/vincennes/hippodrome.ts'
+import { pavillonFloral, espaceDelta } from '../../src/render/landmarks/paris/vincennes/floral.ts'
+import { enceinteVincennes } from '../../src/render/landmarks/paris/vincennes/enceinte.ts'
+import { porteChinoise, templeIndochinois, pavillonIndochine } from '../../src/render/landmarks/paris/vincennes/agronomie.ts'
+for (const [k, f, hx, hz, h] of [['versaillesChateau', versaillesChateau, 211.5, 74.7, 33], ['hippodromeVincennes', hippodromeVincennes, 90, 25, 28], ['enceinteVincennes', enceinteVincennes, 90, 165, 40],
+  ['porteChinoise', porteChinoise, 5, 2, 8], ['templeIndochinois', templeIndochinois, 6, 6, 7], ['pavillonIndochine', pavillonIndochine, 22, 7, 12]] as const) {
+  for (const fit of F3(hx, hz, h)) lm(k, f as any, fit)
+  lm(k, f as any, { hx, hz, height: h, grade: 1.7 })
+  for (const gk of T3GK) lm(k, f as any, frameFit({ hx, hz, height: h, grade: 1.7, gk }))
+}
+for (const [k, f] of [['pavillonFloral', pavillonFloral], ['espaceDelta', espaceDelta]] as const) {
+  lm(k, f as any, { hx: 12, hz: 10, height: 8 })
+  lm(k, f as any, { hx: 12, hz: 10, height: 8, ring: t3oct(11, 0.2), grade: 1 })
+  lm(k, f as any, { hx: 14, hz: 9, height: 8, ring: rrAt(14, 9, 0.5, 2, 1) })
+  lm(k, f as any, { hx: 9, hz: 9, height: 8, ring: t3circ(9, 12) })
+}
+{ const T2P_KEYS = ['newConservatoryTheatre', 'californiaHall', 'tharpSchool']
+  const NOTCH = [{ x: -20, z: -17 }, { x: 20, z: -17 }, { x: 20, z: 17 }, { x: 4, z: 17 }, { x: 4, z: 8 }, { x: -20, z: 8 }]
+  for (const k of T2P_KEYS) for (const fit of [{ hx: 10, hz: 17, height: 16 }, { hx: 20, hz: 17, height: 36, ring: rr(20, 17) }, { hx: 8, hz: 14, height: 0 }, { hx: 20, hz: 17, height: 36, ring: NOTCH }, { hx: 24, hz: 12, height: 30, ring: rrAt(24, 12, 0.4, 2, -1) }, frameFit({ hx: 20, hz: 17, height: 30, ring: rr(20, 17), grade: 1.7, gk: [0.5, 0.01, 0.02] })]) lm(k, SF_BUILDERS[k], fit) }
+// lmT2: mcallister (the ring is the real tower/wing outline, moved and turned so locate() finds it)
+{ const MC = { tower: [[208.6, -1.7], [209.6, -8.1], [212.3, -24.3], [234.4, -20.8], [230.8, 2.0], [214.8, -0.6]], north: [[214.8, -0.6], [212.1, 18.1], [227.9, 20.6], [230.8, 2.0]], base: [[212.1, 18.1], [186.6, 14.1], [190.6, -11.3], [209.6, -8.1], [208.6, -1.7], [214.8, -0.6]], south: [[209.6, -8.1], [212.3, -24.3], [193.1, -27.3], [190.6, -11.3]] } as Record<string, number[][]>
+  const mv = (pts: number[][], th: number, mirror: boolean) => pts.map(([x, z]) => { const zz = mirror ? -z : z; const cx = 210, cz = -8; const dx = x - cx, dz = zz - cz; return { x: 5 + dx * Math.cos(th) - dz * Math.sin(th), z: 7 + dx * Math.sin(th) + dz * Math.cos(th) } })
+  for (const [part, k, th, mirror] of [['tower', 'mcallisterTower', 0, false], ['tower', 'mcallisterTower', 0.7, true], ['north', 'mcallisterWing', 0.3, false], ['south', 'mcallisterWing', 2.1, false], ['base', 'mcallisterWing', 0, true]] as const) {
+    lm(k, SF_BUILDERS[k], { hx: 20, hz: 20, height: part === 'tower' ? 114 : 56, ring: mv(MC[part], th, mirror) })
+  }
+  lm('mcallisterTower', SF_BUILDERS.mcallisterTower, { hx: 20, hz: 20, height: 100, ring: rr(14, 12) }); lm('mcallisterWing', SF_BUILDERS.mcallisterWing, { hx: 20, hz: 12, height: 0, ring: rr(20, 12) }); lm('mcallisterWing', SF_BUILDERS.mcallisterWing, { hx: 8, hz: 14, height: 40 }) }
+// lmT1: SF tower()/facade()/bankTemple() builders that draw more (port/geo/landmarks/sf_lmt1.hpp)
+{ const T1_KEYS = ['academyOfArtLiberalArts_332374374', 'b4_bank_32947510', 'b5_civic_32863779', 'savingsUnionBank_32946683', 'cliffHouse_168942988', 'e14_ribbonTower_260318176', 'rinconAnnex', 'strandTheatre', 'b11_mileRocksLighthouse_847856761', 'b11_nobHillTheatre_256733821', 'b11_powerhouse_27996721', 'b3_substation_192883977', 'b4_residential_172886856', 'bimbos365Club', 'buchanan745', 'esplanadeMainStage', 'buddhistChurchOfSanFrancisco', 'ccsfChinatownNorthBeach', 'ccsfCivicCenter', 'clockTowerBuilding', 'clubFugazi', 'columbarium_273493901', 'contemporaryJewishMuseum', 'e9_ATT_430Bush', 'e9_WellsFargo', 'eightyEightKearny', 'emporiumWestfield', 'ghirardelliClockTower', 'gladTidingsChurch', 'greatStarTheater', 'hamiltonSquareBaptistChurch', 'holyTrinityOrthodoxCathedral', 'humboldtBankBuilding', 'mountZionBaptistChurch', 'oneMontgomeryStreet', 'operaPlazaCourtyard', 'presidioOfficersClub', 'randallMuseum_705309578', 'spreckelsTempleOfMusic', 'stJohnColtraneChurch', 'theIndependent', 'transbayTransitionStructure', 'ukrainianOrthodoxStMichael', 'ussPampanito', 'batteryChamberlin', 'batteryCrosby', 'batteryGodfrey']
+  for (const k of T1_KEYS) for (const fit of [{ hx: 10, hz: 17, height: 16 }, { hx: 12, hz: 9, height: 30, ring: rr(12, 9) }, { hx: 8, hz: 14, height: 0 }, { hx: 14, hz: 10, height: 40, ring: rrAt(14, 10, 0.4, 2, -1) }, frameFit({ hx: 10, hz: 17, height: 22, grade: 1.7, gk: [0.5, 0.01, 0.02] }), { hx: 14, hz: 12, height: 106, ring: rrAt(14, 12, 0.3, 1, 2) }, { hx: 22, hz: 10, height: 73, ring: rrAt(22, 10, -0.2, 0, 1) }, { hx: 22, hz: 10, height: 0, ring: rr(22, 10) }, { hx: 20, hz: 12, height: 30, ring: [{ x: -20, z: -12 }, { x: 20, z: -12 }, { x: 20, z: 12 }, { x: -6, z: 12 }, { x: -20, z: 4 }] }]) lm(k, SF_BUILDERS[k], fit) }
+// lmT3 (2): Vincennes chapelle, donjon, pavillons, pagode, kagyuDzong
+import { chapelleVincennes } from '../../src/render/landmarks/paris/vincennes/chapelle.ts'
+import { donjonVincennes } from '../../src/render/landmarks/paris/vincennes/donjon.ts'
+import { pavillonsVincennes } from '../../src/render/landmarks/paris/vincennes/pavillons.ts'
+import { kagyuDzong, pagodeVincennes } from '../../src/render/landmarks/paris/vincennes/pagode.ts'
+for (const [k, f, hx, hz, h] of [['chapelleVincennes', chapelleVincennes, 20, 10, 40], ['donjonVincennes', donjonVincennes, 30, 25, 52], ['pavillonsVincennes', pavillonsVincennes, 90, 50, 29],
+  ['pagodeVincennes', pagodeVincennes, 14, 14, 22], ['kagyuDzong', kagyuDzong, 8, 6, 11]] as const) {
+  lm(k, f as any, { hx, hz, height: h })
+  lm(k, f as any, { hx, hz, height: h, grade: 1.7 })
+  for (const gk of T3GK) lm(k, f as any, frameFit({ hx, hz, height: h, grade: 1.7, gk }))
+}
+// lmT7: grandRocher (paris_vincennes_grand_rocher.hpp)
+import { grandRocher } from '../../src/render/landmarks/paris/vincennes/grand-rocher.ts'
+for (const fit of [{ hx: 40, hz: 45, height: 64 }, { hx: 40, hz: 45, height: 64, ring: rr(40, 45) }, { hx: 50, hz: 40, height: 60, ring: rrAt(50, 40, 0.5, 3, -2), grade: 1.2 }]) lm('grandRocher', grandRocher as any, fit)
+lm('grandRocher', grandRocher as any, frameFit({ hx: 40, hz: 45, height: 64, grade: 1.7, gk: T3GK[0] }))
+import { grandeSerre, grandeVoliere, belvedere } from '../../src/render/landmarks/paris/vincennes/zoo.ts'
+for (const [k, f, hx, hz, h] of [['grandeSerre', grandeSerre, 30, 12, 17], ['grandeVoliere', grandeVoliere, 30, 30, 15], ['belvedere', belvedere, 25, 25, 14]] as const) {
+  for (const fit of F3(hx, hz, h)) lm(k, f as any, fit)
+  lm(k, f as any, { hx, hz, height: h, grade: 1.7 })
+  lm(k, f as any, { hx, hz, height: h, ring: rrAt(hx, hz, 0.4, 3, -2), grade: 1.2 })
+  for (const gk of T3GK) lm(k, f as any, frameFit({ hx, hz, height: h, grade: 1.7, gk }))
+  lm(k, f as any, frameFit({ hx, hz, height: h, grade: 1.7, gk: T3GK[2], ring: rrAt(hx, hz, 0.4, 3, -2), cx: 5, cz: -3, rot: 0.5 }))
+}
+import { versaillesOrangerieParterre } from '../../src/render/landmarks/paris/versailles/orangerie-parterre.ts'
+{ const [k, f, hx, hz, h] = ['versaillesOrangerieParterre', versaillesOrangerieParterre, 90, 80, 4] as const
+  for (const fit of F3(hx, hz, h)) lm(k, f as any, fit)
+  lm(k, f as any, { hx, hz, height: h, grade: 1.7 })
+  lm(k, f as any, { hx, hz, height: h, ring: rrAt(hx, hz, 0.4, 3, -2), grade: 1.2 })
+  for (const gk of T3GK) lm(k, f as any, frameFit({ hx, hz, height: h, grade: 1.7, gk }))
+}
+// lmT7: Cite U (paris_citeu_*.hpp)
+import * as CU from '../../src/render/landmarks/paris/citeu/index.ts'
+const CU_NOTCH = [{ x: -20, z: -17 }, { x: 20, z: -17 }, { x: 20, z: 17 }, { x: 4, z: 17 }, { x: 4, z: 8 }, { x: -20, z: 8 }]
+const CU_FITS = (hx: number, hz: number, h: number): any[] => [{ hx, hz, height: h }, { hx, hz, height: h, grade: 1.7 }, { hx: hx * 0.8, hz: hz * 1.2, height: h, ring: rr(hx * 0.8, hz * 1.2), grade: 0.5 },
+  { hx, hz, height: h, ring: rrAt(hx, hz, 0.4, 3, -2), grade: 1.2 }, { hx: 20, hz: 17, height: h, ring: CU_NOTCH, grade: 1 }, frameFit({ hx, hz, height: h, grade: 1.7, gk: T3GK[2] })]
+const CITEU_KEYS7 = ['fondationDeutschMeurthe', 'fondationEmileLouise', 'pavillonPasteur', 'pavillonCurie', 'pavillonGreard', 'pavillonLiard', 'maisonTunisie', 'pavillonBourguiba', 'fondationMonaco', 'citeUEntrance', 'pavillonAppell',
+  'collegeEspagne', 'fondationArgentine', 'fondationAvicenne', 'fondationDanoise', 'fondationHellenique', 'fondationVictorLyon', 'maisonEgypte', 'maisonCanada', 'maisonMaroc', 'maisonNorvege', 'maisonMexique', 'maisonHeine', 'maisonItalie', 'maisonCambodge', 'maisonCoree', 'maisonSuede', 'maisonPortugal', 'maisonJapon']
+for (const k of CITEU_KEYS7) for (const fit of CU_FITS(14, 10, 20)) lm(k, (CU as any).PARIS_CITEU[k], fit)
+// lmT11: remaining Cite U houses (paris_citeu_h..r.hpp)
+const CITEU_KEYS11 = ['maisonAgroParisTech', 'maisonIndustriesAgricoles', 'maisonArtsMetiers', 'maisonArtsMetiersNouvelle', 'maisonInde', 'maisonLiban', 'maisonArmeniens',
+  'maisonInternationale', 'maisonIleDeFrance', 'maisonProvincesFrance', 'pavillonAdministratif', 'collegeFrancoBritannique', 'fondationBiermansLapotre']
+const CU_U = [{ x: -30, z: -10 }, { x: -12, z: -10 }, { x: -12, z: -2 }, { x: 12, z: -2 }, { x: 12, z: -10 }, { x: 30, z: -10 }, { x: 30, z: 10 }, { x: -30, z: 10 }]
+for (const k of CITEU_KEYS11) {
+  for (const fit of CU_FITS(14, 10, 20)) lm(k, (CU as any).PARIS_CITEU[k], fit)
+  lm(k, (CU as any).PARIS_CITEU[k], { hx: 30, hz: 10, height: 20, ring: CU_U, grade: 0.8 })
+  lm(k, (CU as any).PARIS_CITEU[k], { hx: 40, hz: 18, height: 25, ring: rr(40, 18), grade: 0 })
+}
+// lmT2: market-deco (furnitureMart, dolbyBuilding, missionSubstation)
+{ const WIDE = [{ x: -35, z: -15 }, { x: 35, z: -15 }, { x: 35, z: 15 }, { x: -35, z: 15 }]
+  const DSTEP = [{ x: -30, z: -20 }, { x: 30, z: -20 }, { x: 30, z: 20 }, { x: 8, z: 20 }, { x: 8, z: 4 }, { x: -30, z: 4 }]
+  for (const [k, fits] of [['furnitureMart', [{ hx: 35, hz: 15, height: 41, ring: WIDE }, { hx: 22, hz: 14, height: 0, ring: rr(22, 14) }, { hx: 40, hz: 12, height: 38, ring: rrAt(40, 12, 0.5, 3, 1) }, { hx: 20, hz: 15, height: 41, ring: DSTEP.map((p) => ({ x: p.x * 0.7, z: p.z * 0.8 })) }]],
+    ['dolbyBuilding', [{ hx: 30, hz: 20, height: 80, ring: rr(30, 20) }, { hx: 30, hz: 20, height: 80, ring: DSTEP }, { hx: 30, hz: 20, height: 0, ring: rrAt(30, 20, 0.6, 1, 2) }, { hx: 30, hz: 20, height: 75, ring: DSTEP.map((p) => ({ x: p.x * 0.6, z: p.z * 0.7 })) }]],
+    ['missionSubstation', [{ hx: 20, hz: 12, height: 34, ring: rr(20, 12) }, { hx: 25, hz: 14, height: 0, ring: rrAt(25, 14, 0.3, 2, -1) }, { hx: 30, hz: 20, height: 30, ring: DSTEP }, { hx: 10, hz: 8, height: 0 }]]] as [string, any[]][]) for (const fit of fits) lm(k, SF_BUILDERS[k], fit) }
+// lmT10: long-tail SF (sf_lmt10.hpp); keys live in port/golden/lmt10.ts
+import { LT10_KEYS, ODD10 } from './lmt10.ts'
+{
+  const circ10 = (r: number, n = 24) => Array.from({ length: n }, (_, i) => ({ x: Math.cos(i / n * Math.PI * 2) * r * (1 + 0.03 * Math.sin(i * 3)), z: Math.sin(i / n * Math.PI * 2) * r }))
+  const T10FITS: any[] = [{ hx: 10, hz: 17, height: 16 }, { hx: 12, hz: 9, height: 30, ring: rr(12, 9) }, { hx: 8, hz: 14, height: 0 },
+    { hx: 14, hz: 10, height: 40, ring: rrAt(14, 10, 0.4, 2, -1) }, frameFit({ hx: 10, hz: 17, height: 22, grade: 1.7, gk: [0.5, 0.01, 0.02] }),
+    { hx: 22, hz: 10, height: 0, ring: rr(22, 10) }, { hx: 30, hz: 20, height: 55, ring: rrAt(30, 20, -0.6, 10, 5), grade: 1.2 },
+    { hx: 20, hz: 20, height: 52, ring: circ10(20, 24) }, { hx: 26, hz: 12, height: 48, ring: [{ x: -26, z: -12 }, { x: 10, z: -12 }, { x: 22, z: -8 }, { x: 26, z: 0 }, { x: 22, z: 8 }, { x: 10, z: 12 }, { x: -26, z: 12 }, { x: -19, z: 8 }] }]
+  for (const k of LT10_KEYS) for (const [i, fit] of T10FITS.entries()) { if (ODD10.has(k) && i >= 7) continue; lm(k, SF_BUILDERS[k], fit) }
+}
+// lmT6: long-tail Paris (paris_lmt6.hpp); the rows live in port/golden/lmt6.ts
+import { LT6 } from './lmt6.ts'
+{
+  const rrot = (hx: number, hz: number, k: number, dx: number, dz: number) => rrAt(hx, hz, k, dx, dz)
+  const circ = (r: number, n = 24) => Array.from({ length: n }, (_, i) => ({ x: Math.cos(i / n * Math.PI * 2) * r * (1 + 0.03 * Math.sin(i * 3)), z: Math.sin(i / n * Math.PI * 2) * r }))
+  const T6FITS: any[] = [{ hx: 10, hz: 17, height: 16 }, { hx: 12, hz: 9, height: 30, ring: rr(12, 9) }, { hx: 8, hz: 14, height: 0 },
+    { hx: 14, hz: 10, height: 40, ring: rrot(14, 10, 0.4, 2, -1) }, frameFit({ hx: 10, hz: 17, height: 22, grade: 1.7, gk: [0.5, 0.01, 0.02] }),
+    { hx: 22, hz: 10, height: 0, ring: rr(22, 10) }, { hx: 15, hz: 15, height: 20, ring: circ(15) }, { hx: 30, hz: 20, height: 30, ring: rrot(30, 20, -0.6, 10, 5), grade: 1.2 }]
+  for (const k of Object.keys(LT6)) for (const fit of T6FITS) lm(k, LT6[k], fit)
+}
+// lmT4: minor fountains/monuments + carousels (paris_lmt4.hpp)
+import { fontaineBaleineBleue } from '../../src/render/landmarks/paris/monuments/minor/fontaine-baleine-bleue.ts'
+import { fontaineDiane } from '../../src/render/landmarks/paris/monuments/minor/fontaine-diane.ts'
+import { colonneDaubenton } from '../../src/render/landmarks/paris/monuments/minor/colonne-daubenton.ts'
+import { fontaineEmbacle } from '../../src/render/landmarks/paris/monuments/minor/fontaine-embacle.ts'
+import { danseFontaineEmergente } from '../../src/render/landmarks/paris/monuments/minor/danse-fontaine-emergente.ts'
+import { droitsDeLHomme } from '../../src/render/landmarks/paris/monuments/minor/droits-de-l-homme.ts'
+import { fontaineArtsMetiers } from '../../src/render/landmarks/paris/monuments/minor/fontaine-arts-metiers.ts'
+import { fontaineLouvois } from '../../src/render/landmarks/paris/monuments/minor/fontaine-louvois.ts'
+import { fontaineAmbassadeurs } from '../../src/render/landmarks/paris/monuments/minor/fontaine-ambassadeurs.ts'
+import { fontaineAvril } from '../../src/render/landmarks/paris/monuments/minor/fontaine-avril.ts'
+import { fontaineBaqueIssy } from '../../src/render/landmarks/paris/monuments/minor/fontaine-baque-issy.ts'
+import { fontaineBassinSoufflot } from '../../src/render/landmarks/paris/monuments/minor/fontaine-bassin-soufflot.ts'
+import { bassinRondPalais, bassinOvalePalais } from '../../src/render/landmarks/paris/monuments/minor/fontaine-bassins-palais.ts'
+import { fontaineChildebert } from '../../src/render/landmarks/paris/monuments/minor/fontaine-childebert.ts'
+import { fontaineCirque } from '../../src/render/landmarks/paris/monuments/minor/fontaine-cirque.ts'
+import { fontaineEphresienne } from '../../src/render/landmarks/paris/monuments/minor/fontaine-ephresienne.ts'
+import { fontaineGaillon } from '../../src/render/landmarks/paris/monuments/minor/fontaine-gaillon.ts'
+import { fontaineGrilleCoq } from '../../src/render/landmarks/paris/monuments/minor/fontaine-grille-coq.ts'
+import { fontaineEugeneDelacroix } from '../../src/render/landmarks/paris/monuments/minor/fontaine-eugene-delacroix.ts'
+import { fontaineMarcheCarmes } from '../../src/render/landmarks/paris/monuments/minor/fontaine-marche-carmes.ts'
+import { fontaineMiroirEau } from '../../src/render/landmarks/paris/monuments/minor/fontaine-miroir-eau.ts'
+import { fontainePastorale } from '../../src/render/landmarks/paris/monuments/minor/fontaine-pastorale.ts'
+import { fontainePlaceFrancoisIer } from '../../src/render/landmarks/paris/monuments/minor/fontaine-place-francois-ier.ts'
+import { fontainePolypores } from '../../src/render/landmarks/paris/monuments/minor/fontaine-polypores.ts'
+import { fontainePuitsButteAuxCailles } from '../../src/render/landmarks/paris/monuments/minor/fontaine-puits-butte-aux-cailles.ts'
+import { fontaineSaussure } from '../../src/render/landmarks/paris/monuments/minor/fontaine-saussure.ts'
+import { fontaineSquareLamartine } from '../../src/render/landmarks/paris/monuments/minor/fontaine-square-lamartine.ts'
+import { fontaineSquareTolstoi } from '../../src/render/landmarks/paris/monuments/minor/fontaine-square-tolstoi.ts'
+import { fontaineLionsNubie } from '../../src/render/landmarks/paris/monuments/minor/fontaine-lions-nubie.ts'
+import { fontaineDejean } from '../../src/render/landmarks/paris/monuments/minor/fontaine-dejean.ts'
+import { fontaineGavarni } from '../../src/render/landmarks/paris/monuments/minor/fontaine-gavarni.ts'
+import { fontaineGrenelle } from '../../src/render/landmarks/paris/monuments/minor/fontaine-grenelle.ts'
+import { parisManege } from '../../src/render/landmarks/paris/carousels.ts'
+const T4L = (hx: number, hz: number, height: number) => [{ hx, hz, height }, { hx: hx * 0.6, hz: hz * 1.3, height }, { hx: hx * 1.2, hz: hz * 0.8, height, ring: rr(hx * 1.2, hz * 0.8) }, { hx, hz, height, grade: 1.7 }, { hx: hx * 1.1, hz: hz * 0.9, height, grade: 0.4, ring: rrAt(hx, hz, 0.4, 2, -1) }]
+for (const [k, f, hx, hz, h] of [['fontaineBaleineBleue', fontaineBaleineBleue, 5.95, 5.45, 2],
+  ['fontaineDiane', fontaineDiane, 3.2, 3.2, 4],
+  ['colonneDaubenton', colonneDaubenton, 1.2, 1.6, 6],
+  ['fontaineEmbacle', fontaineEmbacle, 3.6, 2.4, 2],
+  ['danseFontaineEmergente', danseFontaineEmergente, 15.8, 3.4, 3],
+  ['droitsDeLHomme', droitsDeLHomme, 7.5, 7.5, 20],
+  ['fontaineArtsMetiers', fontaineArtsMetiers, 11.5, 18, 4],
+  ['fontaineLouvois', fontaineLouvois, 7.1, 7.1, 8],
+  ['fontaineAmbassadeurs', fontaineAmbassadeurs, 3.2, 3.2, 3],
+  ['fontaineAvril', fontaineAvril, 4.7, 4.7, 3],
+  ['fontaineBaqueIssy', fontaineBaqueIssy, 4.2, 4.2, 4],
+  ['fontaineBassinSoufflot', fontaineBassinSoufflot, 7.3, 7.3, 2],
+  ['bassinRondPalais', bassinRondPalais, 4, 4, 3],
+  ['bassinOvalePalais', bassinOvalePalais, 5.5, 4, 3],
+  ['fontaineChildebert', fontaineChildebert, 1.4, 1.5, 4],
+  ['fontaineCirque', fontaineCirque, 4.4, 4.4, 5],
+  ['fontaineEphresienne', fontaineEphresienne, 1.8, 1.8, 5],
+  ['fontaineGaillon', fontaineGaillon, 3, 2.25, 8],
+  ['fontaineGrilleCoq', fontaineGrilleCoq, 3.2, 3.2, 3],
+  ['fontaineEugeneDelacroix', fontaineEugeneDelacroix, 4.9, 2.6, 3],
+  ['fontaineMarcheCarmes', fontaineMarcheCarmes, 1.5, 1.5, 3],
+  ['fontaineMiroirEau', fontaineMiroirEau, 5.8, 5, 2],
+  ['fontainePastorale', fontainePastorale, 1.9, 1.4, 4],
+  ['fontainePlaceFrancoisIer', fontainePlaceFrancoisIer, 3, 3, 4],
+  ['fontainePolypores', fontainePolypores, 5.6, 5.6, 5],
+  ['fontainePuitsButteAuxCailles', fontainePuitsButteAuxCailles, 1.6, 1.2, 2],
+  ['fontaineSaussure', fontaineSaussure, 8, 8, 2],
+  ['fontaineSquareLamartine', fontaineSquareLamartine, 2.4, 1.8, 3],
+  ['fontaineSquareTolstoi', fontaineSquareTolstoi, 3.5, 3.03, 2],
+  ['fontaineLionsNubie', fontaineLionsNubie, 13, 13, 6],
+  ['fontaineDejean', fontaineDejean, 1.6, 1.6, 4],
+  ['fontaineGavarni', fontaineGavarni, 3.6, 3.6, 7],
+  ['fontaineGrenelle', fontaineGrenelle, 1.7, 1.7, 5],
+  ['parisManege', parisManege, 6, 6, 8],
+  ['acclimCarrousel', parisManege, 5, 5, 8]] as const) for (const fit of T4L(hx, hz, h)) lm(k, f as any, fit)
+// lmT8: long-tail minor monuments/equestrian/stations (port/golden/lmt8.ts, port/geo/landmarks/paris_lmt8.hpp); LT8 rows: [fn, hx, hz, height]
+import { LT8 } from './lmt8.ts'
+for (const k of Object.keys(LT8)) { const [f, hx, hz, h] = LT8[k]; for (const fit of T4L(hx, hz, h)) lm(k, f as any, fit) }
+// lmT5: SF long-tail builders (strawberry-hill, fountains, gg-commons, pier39-fronts, thirty-otis, ybi-light, marina, monuments, sheds, art-institute, ccsf-mission; port/geo/landmarks/sf_lmt5.hpp)
+{ const T5_KEYS = ['huntingtonFalls', 'goldenGatePavilion', 'goldenGateCarousel', 'tideGaugeHouse', 'yodaFountain', 'sanFranciscoMint', 'leviPlazaFountain', 'auroraFountain', 'ggCommonsHouse', 'ggCommonsGateway', 'ggCommonsPodiumDrumm', 'ggCommonsPodiumFront', 'fogHarborFront', 'playersBubbaFront', 'seaLionSign', 'seaLionViewing', 'thirtyOtis', 'bayViewTower', 'yerbaBuenaLofts', 'eightOctavia', 'ybiLightTower', 'ybiFogSignal', 'limePointLight', 'pointDiabloLight', 'marina', 'mooringField', 'plazaDeck', 'pioneerMonument', 'mckinleyMonument', 'goetheSchiller', 'figureOnPedestal', 'emptyPedestal', 'hangar640', 'fieldStation', 'konkoChurch', 'sfaiMain', 'sfaiAddition', 'ccsfMissionBartlett', 'ccsfMissionValencia', 'countyJailTwo', 'pitStopToilet', 'weillNeurosciences', 'marinaLibrary', 'concreteFootbridge', 'pointBonitaLighthouse', 'pointBonitaBridge', 'newMissionTheater', 'wiggleSharrows', 'balmyAlley', 'clarionAlley', 'masonicTemple', 'seaStacks', 'ghirardelliSign', 'fireboatStation', 'fortPoint', 'bankOfCalifornia', 'tunnelPortal', 'rampPortal', 'tiburonDepot', 'transbayBusRampBridge', 'hydeStreetPier', 'bocceLanes', 'sausalitoHouseboatDocks']
+  const T5_L = [{ x: -10, z: -8 }, { x: 10, z: -8 }, { x: 10, z: 2 }, { x: 0, z: 2 }, { x: 0, z: 8 }, { x: -10, z: 8 }]
+  for (const k of T5_KEYS) for (const fit of [{ hx: 10, hz: 17, height: 16 }, { hx: 12, hz: 9, height: 30, ring: rr(12, 9) }, { hx: 8, hz: 14, height: 0 }, { hx: 14, hz: 10, height: 45, ring: rrAt(14, 10, 0.4, 2, -1) }, frameFit({ hx: 10, hz: 17, height: 22, grade: 1.7, gk: [0.5, 0.01, 0.02] }), { hx: 10, hz: 8, height: 12, ring: T5_L, grade: 0.8 }, { hx: 40, hz: 36, height: 8, grade: 1.2 }]) lm(k, SF_BUILDERS[k], fit) }
+// lmT9: SF civic (sixth-street, un-plaza, war-memorial, venues, state, auditorium-symphony, civic libraries) (port/geo/landmarks/sf_lmt9.hpp)
+import { SIXTH_STREET } from '../../src/render/landmarks/sf/civic/sixth-street.ts'
+import { UN_PLAZA } from '../../src/render/landmarks/sf/civic/un-plaza.ts'
+import { WAR_MEMORIAL } from '../../src/render/landmarks/sf/civic/war-memorial.ts'
+import { CIVIC_VENUES } from '../../src/render/landmarks/sf/civic/venues.ts'
+import { STATE_BUILDINGS } from '../../src/render/landmarks/sf/civic/state.ts'
+import { AUDITORIUM_SYMPHONY } from '../../src/render/landmarks/sf/civic/auditorium-symphony.ts'
+import { CIVIC_LIBRARIES } from '../../src/render/landmarks/sf/civic/libraries.ts'
+{
+  const T9: Record<string, any> = { ...SIXTH_STREET, ...UN_PLAZA, ...WAR_MEMORIAL, ...CIVIC_VENUES, ...STATE_BUILDINGS, ...AUDITORIUM_SYMPHONY, ...CIVIC_LIBRARIES }
+  const T9_NOTCH = Array.from({ length: 40 }, (_, i) => i < 10 ? { x: -30 + i * 6, z: -14 + (i % 2) * 0.3 } : i < 20 ? { x: 30 + (i % 2) * 0.25, z: -14 + (i - 10) * 2.8 } : i < 30 ? { x: 30 - (i - 20) * 6, z: 14 - (i % 2) * 0.3 } : { x: -30 - (i % 2) * 0.25, z: 14 - (i - 30) * 2.8 })
+  const T9_UN = [{ x: -20, z: -12 }, { x: 20, z: -12 }, { x: 22.5, z: -10 }, { x: 24, z: -7 }, { x: 24.5, z: -3 }, { x: 24.5, z: 12 }, { x: -24.5, z: 12 }, { x: -24.5, z: -3 }, { x: -24, z: -7 }, { x: -22.5, z: -10 }]
+  const T9_GAR = [{ x: -30, z: -12 }, { x: 30, z: -12 }, { x: 30, z: 8 }, { x: 25, z: 12 }, { x: -30, z: 12 }]
+  const T9_ODD = [{ x: -20, z: -10.5 }, { x: 16.7, z: -10.5 }, { x: 20, z: -10.5 }, { x: 20, z: 10.5 }, { x: -20, z: 10.5 }]
+  const T9_WAR = [{ x: -35, z: -40 }, { x: 35, z: -40 }, { x: 35, z: -20 }, { x: 25, z: -20 }, { x: 25, z: 40 }, { x: -25, z: 40 }, { x: -25, z: -20 }, { x: -35, z: -20 }]
+  const T9_L = [{ x: -10, z: -8 }, { x: 10, z: -8 }, { x: 10, z: 2 }, { x: 0, z: 2 }, { x: 0, z: 8 }, { x: -10, z: 8 }]
+  const T9_FITS: any[] = [{ hx: 10, hz: 17, height: 16 }, { hx: 12, hz: 9, height: 30, ring: rr(12, 9) }, { hx: 8, hz: 14, height: 0 }, { hx: 14, hz: 10, height: 40, ring: rrAt(14, 10, 0.4, 2, -1) },
+    frameFit({ hx: 10, hz: 17, height: 22, grade: 1.7, gk: [0.5, 0.01, 0.02] }), { hx: 30, hz: 14, height: 30, ring: T9_NOTCH }, { hx: 24.5, hz: 12, height: 40, grade: 1.2, ring: T9_UN },
+    frameFit({ hx: 24.5, hz: 12, height: 40, grade: 1.2, ring: T9_UN, gk: [0.8, 0.02, -0.01] }), { hx: 30, hz: 12, height: 24, ring: T9_GAR }, { hx: 20, hz: 10.5, height: 26, ring: T9_ODD },
+    { hx: 35, hz: 40, height: 44, ring: T9_WAR }, frameFit({ hx: 35, hz: 40, height: 30, ring: rr(35, 40), gk: [0.3, 0.01, 0.015] }), { hx: 10, hz: 8, height: 20, ring: T9_L }, { hx: 20, hz: 12, height: 30, ring: rrAt(20, 12, 0.5, 1, 2) }]
+  const T9_AUD: any[] = [{ x: -30, z: -14 }, { x: -26, z: -14 }, { x: -26, z: -18 }, { x: -14, z: -18 }, { x: -14, z: -14 }, { x: 14, z: -14 }, { x: 14, z: -18 }, { x: 26, z: -18 }, { x: 26, z: -14 }, { x: 30, z: -14 }, { x: 30, z: 20 }, { x: -30, z: 20 }]
+  const T9_ARC: any[] = []
+  for (let i = 0; i <= 10; i++) { const th = -Math.PI / 2 - 1.1 + i * 0.22; T9_ARC.push({ x: 40 * Math.cos(th), z: 40 + 40 * Math.sin(th) }) }
+  const T9_DAV = [...T9_ARC, { x: T9_ARC[10].x, z: 90 }, { x: T9_ARC[0].x, z: 90 }]
+  const T9_AAM = [{ x: -48, z: -50 }, { x: -18.1, z: -50 }, { x: 48, z: -50 }, { x: 48, z: 30 }, { x: 60, z: 30 }, { x: 60, z: 55 }, { x: -48, z: 55 }]
+  const T9_ML = [{ x: -48, z: -50 }, { x: -17.6, z: -50 }, { x: 48, z: -50 }, { x: 48, z: 60 }, { x: -48, z: 60 }]
+  const T9_BIG: any[] = [{ hx: 30, hz: 24, height: 30, ring: rr(30, 24) }, frameFit({ hx: 30, hz: 24, height: 36, grade: 1.5, ring: rr(30, 24), gk: [0.4, 0.01, -0.02] }), { hx: 35, hz: 40, height: 40, ring: T9_WAR }, { hx: 30, hz: 20, height: 30 }]
+  const T9_SPEC: Record<string, any[]> = {
+    billGrahamAuditorium: [{ hx: 30, hz: 20, height: 37, ring: T9_AUD }, { hx: 30, hz: 20, height: 0, ring: T9_AUD }],
+    daviesSymphonyHall: [{ hx: 40, hz: 45, height: 30, ring: T9_DAV }, { hx: 30, hz: 20, height: 28 }],
+    asianArtMuseum: [{ hx: 60, hz: 55, height: 26, ring: T9_AAM }, { hx: 48, hz: 50, height: 26, ring: T9_ML }],
+    mainLibrary: [{ hx: 48, hz: 55, height: 39, ring: T9_ML }, { hx: 60, hz: 55, height: 39, ring: T9_AAM }],
+  }
+  for (const k of Object.keys(T9)) for (const fit of [...(T9_SPEC[k] ?? []), ...(T9_SPEC[k] ? [] : [...T9_FITS, ...T9_BIG])]) { try { lm(k, T9[k], fit) } catch (e) { /* degenerate fit: skip */ } }
+}
 closeSync(fd)
-console.log(`${lines.length} lines → ${OUT}`)
+console.log(`${nLines} lines → ${OUT}`)

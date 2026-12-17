@@ -11,13 +11,13 @@ fountains/fontaine-alfred-stevens.ts,216,1,2,ready,,
 kit.ts,355,5,1,ready,gen-tower:done,
 paris/arc-de-triomphe.ts,928,1,1,V,agent-haiku-b4:done,
 paris/audit/bernardins.ts,132,1,1,blocked,,paris/catholic/common.ts
-paris/audit/boulogne.ts,260,3,3,blocked,,paris/catholic/common.ts
-paris/audit/canal-saint-martin.ts,316,9,9,blocked,,paris/audit/canal-saint-martin-reaches.ts
-paris/audit/champs-fountains.ts,94,2,7,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
+paris/audit/boulogne.ts,260,3,3,blocked,lmA22:done,paris/catholic/common.ts
+paris/audit/canal-saint-martin.ts,316,9,9,V,lmM20:done,paris/audit/canal-saint-martin-reaches.ts
+paris/audit/champs-fountains.ts,94,2,7,ready,,
 paris/audit/champs-pavilions.ts,304,5,5,V,lmB8:done,
-paris/audit/churches-c.ts,239,3,3,blocked,,paris/catholic/common.ts
-paris/audit/churches-d.ts,324,4,4,blocked,,paris/catholic/common.ts
-paris/audit/churches-e.ts,384,4,4,blocked,,paris/catholic/common.ts
+paris/audit/churches-c.ts,239,3,3,blocked,lmA22:done,paris/catholic/common.ts
+paris/audit/churches-d.ts,324,4,4,blocked,lmA22:done,paris/catholic/common.ts
+paris/audit/churches-e.ts,384,4,4,blocked,lmA22:done,paris/catholic/common.ts
 paris/audit/evolution.ts,298,1,1,V,lmB9:done,
 paris/audit/gobelins.ts,95,1,1,blocked,,paris/audit/evolution.ts
 paris/audit/grand-hotel.ts,152,1,1,blocked,,paris/audit/hotel-kit.ts
@@ -27,7 +27,7 @@ paris/audit/landscape.ts,252,2,2,V,lmB8:done,
 paris/audit/mairie-15e.ts,130,1,1,ready,,
 paris/audit/matignon.ts,116,1,1,blocked,,paris/audit/hotel-kit.ts
 paris/audit/ministere-culture.ts,143,1,1,V,lmB9:done,
-paris/audit/montmartre-sites.ts,278,3,3,blocked,,paris/batch2/tag.ts
+paris/audit/montmartre-sites.ts,278,3,3,ready,lmA22:done,
 paris/audit/notre-dame-de-bonne-nouvelle.ts,120,1,1,blocked,,paris/catholic/common.ts
 paris/audit/notre-dame-des-victoires.ts,133,1,2,blocked,,paris/catholic/common.ts
 paris/audit/refuge.ts,127,1,1,V,lmB7:done,
@@ -44,33 +44,33 @@ paris/batch10/fetes.ts,51,9,11,V,lmB2:done,
 paris/batch10/towers.ts,63,5,6,V,lmB2:done,
 paris/batch11/buildings.ts,135,10,10,V,lmB2:done,
 paris/batch12/buildings.ts,290,3,3,V,lmB2:done,
-paris/batch12/decorated.ts,111,2,2,blocked,,paris/batch12/guimard.ts
+paris/batch12/decorated.ts,111,2,2,ready,,
 paris/batch12/guimard.ts,150,2,2,ready,,
-paris/batch12/lavirotte.ts,134,2,2,blocked,,paris/batch12/guimard.ts
-paris/batch12/malletstevens.ts,112,5,5,blocked,,paris/batch12/guimard.ts
-paris/batch2/cite.ts,113,2,2,blocked,,paris/batch2/tag.ts
-paris/batch2/fronts.ts,103,6,6,blocked,,paris/batch2/tag.ts
-paris/batch2/parks.ts,493,9,9,blocked,,paris/batch2/tag.ts
+paris/batch12/lavirotte.ts,134,2,2,ready,,
+paris/batch12/malletstevens.ts,112,5,5,ready,lmR21:done,
+paris/batch2/cite.ts,113,2,2,ready,,
+paris/batch2/fronts.ts,103,6,6,ready,lmQ21:done,
+paris/batch2/parks.ts,493,9,9,V,lmV20:claim,
 paris/batch2/unesco-enclosure.ts,100,1,1,V,lmB7:done,
 paris/batch2/unesco-jardin.ts,198,1,1,blocked,,../../city/paris/unesco-garden-layout.ts
 paris/batch2/unesco-patios.ts,96,1,1,ready,,
-paris/batch2/unesco.ts,318,1,1,blocked,,paris/batch2/tag.ts
-paris/batch3/grands.ts,442,8,8,ready,agent-haiku-b2:done,
+paris/batch2/unesco.ts,318,1,1,ready,,
+paris/batch3/grands.ts,442,8,8,ready,lmQ21:done,
 paris/batch3/malls.ts,232,5,5,ready,lmB5:escalate,
-paris/batch3/olympiades.ts,227,4,9,blocked,,paris/batch3/olympiades-plan.ts
+paris/batch3/olympiades.ts,227,4,9,ready,lmR21:done,
 paris/batch3/parks.ts,209,7,8,V,agent-lmB4:done,
 paris/batch3/towers.ts,245,14,31,V,lmB:done,
-paris/batch4/bois.ts,284,8,8,blocked,,paris/batch2/tag.ts paris/vincennes/grand-rocher.ts
-paris/batch4/cluny.ts,150,1,1,blocked,,paris/batch2/tag.ts paris/batch4/hotels.ts
-paris/batch4/hotels.ts,273,9,9,blocked,,paris/batch2/tag.ts paris/batch4/rings.ts
-paris/batch4/saint-martin.ts,109,1,1,blocked,,paris/batch2/tag.ts
-paris/batch4/tokyo-wings.ts,100,2,2,blocked,,paris/batch2/tag.ts paris/batch4/rings.ts
-paris/batch5/churches.ts,132,2,2,blocked,,paris/monuments/gothic.ts
+paris/batch4/bois.ts,284,8,8,ready,lmQ21:done,
+paris/batch4/cluny.ts,150,1,1,ready,,
+paris/batch4/hotels.ts,273,9,9,V,lmM20:done,
+paris/batch4/saint-martin.ts,109,1,1,ready,,
+paris/batch4/tokyo-wings.ts,100,2,2,blocked,,paris/batch4/rings.ts
+paris/batch5/churches.ts,132,2,2,ready,lmG22:done,
 paris/batch5/parks.ts,479,16,19,V,lmB10:done,
 paris/batch6/arenes-wall.ts,103,1,1,V,lmB5:done,
 paris/batch6/cite.ts,74,1,1,V,lmB5:done,
 paris/batch6/fronts.ts,316,9,9,V,lmB6:done,
-paris/batch6/parks.ts,353,10,10,ready,,
+paris/batch6/parks.ts,353,10,10,V,lmV20:claim,
 paris/batch6/passages.ts,110,3,3,V,lmB6:done,
 paris/batch6/roseraie.ts,112,1,1,blocked,,../roses.ts
 paris/batch7/defense.ts,412,3,1,V,lmB7:done,
@@ -84,7 +84,7 @@ paris/bois-gates/bagatelle.ts,69,1,2,blocked,,paris/bois-gates/common.ts
 paris/bois-gates/edicule.ts,102,1,1,blocked,,paris/bois-gates/common.ts
 paris/bois-gates/grille-coq.ts,91,1,1,blocked,,paris/bois-gates/common.ts
 paris/bois-gates/pavillon.ts,68,1,1,blocked,,paris/bois-gates/common.ts
-paris/bugs/artworks.ts,433,10,10,ready,lmC:claimed,
+paris/bugs/artworks.ts,433,10,10,V,lmM20:done,
 paris/bugs/austerlitz-cap.ts,74,1,1,V,lmC:done,
 paris/bugs/fulton.ts,107,1,1,ready,lmC:claimed,
 paris/bugs/stravinsky-square.ts,208,1,1,ready,lmC:claimed,
@@ -92,8 +92,8 @@ paris/bugs/terre-plein.ts,48,1,1,V,lmC:done,
 paris/bugs/vendome.ts,160,1,0,ready,lmC:claimed,
 paris/buren-columns.ts,78,1,1,ready,,
 paris/carnavalet-court.ts,63,1,1,ready,,
-paris/carousels.ts,158,2,43,blocked,,sf/wharf-carnival.ts
-paris/carrousel-montmartre.ts,101,1,1,blocked,,sf/wharf-carnival.ts
+paris/carousels.ts,158,2,43,ready,lmT4:done,
+paris/carrousel-montmartre.ts,101,1,1,ready,,
 paris/catholic/chapelle-de-conflans.ts,124,1,1,blocked,,paris/catholic/common.ts
 paris/catholic/chapelle-saint-sauveur.ts,113,1,1,blocked,,paris/catholic/common.ts
 paris/catholic/chapelle-sainte-jeanne-d-arc.ts,147,1,1,blocked,,paris/catholic/common.ts
@@ -122,45 +122,45 @@ paris/ceinture/stations.ts,115,3,4,ready,,
 paris/champ/towers.ts,20,1,4,ready,recipes:done,
 paris/chapelle-pere-lachaise.ts,269,3,17,ready,,
 paris/cirque-hiver.ts,45,1,1,ready,,
-paris/citeu/college-espagne.ts,102,1,1,blocked,,paris/batch2/tag.ts
-paris/citeu/college-franco-britannique.ts,123,1,1,blocked,,paris/batch2/tag.ts
-paris/citeu/entrance.ts,132,2,2,blocked,,paris/batch2/tag.ts paris/citeu/fondation-deutsch.ts
-paris/citeu/fondation-argentine.ts,84,1,1,blocked,,paris/batch2/tag.ts
-paris/citeu/fondation-avicenne.ts,111,1,1,blocked,,paris/batch2/tag.ts
-paris/citeu/fondation-biermans-lapotre.ts,189,1,1,blocked,,paris/batch2/tag.ts
-paris/citeu/fondation-danoise.ts,111,1,1,blocked,,paris/batch2/tag.ts
-paris/citeu/fondation-deutsch.ts,164,2,2,blocked,,paris/batch2/tag.ts
-paris/citeu/fondation-hellenique.ts,103,1,1,blocked,,paris/batch2/tag.ts
-paris/citeu/fondation-monaco.ts,86,1,1,blocked,,paris/citeu/maison-tunisie.ts
+paris/citeu/college-espagne.ts,102,1,1,ready,,
+paris/citeu/college-franco-britannique.ts,123,1,1,ready,,
+paris/citeu/entrance.ts,132,2,2,ready,,
+paris/citeu/fondation-argentine.ts,84,1,1,ready,,
+paris/citeu/fondation-avicenne.ts,111,1,1,ready,,
+paris/citeu/fondation-biermans-lapotre.ts,189,1,1,ready,,
+paris/citeu/fondation-danoise.ts,111,1,1,ready,,
+paris/citeu/fondation-deutsch.ts,164,2,2,ready,,
+paris/citeu/fondation-hellenique.ts,103,1,1,ready,,
+paris/citeu/fondation-monaco.ts,86,1,1,ready,,
 paris/citeu/fondation-victor-lyon.ts,110,1,1,ready,,
 paris/citeu/maison-agroparistech.ts,142,1,1,ready,,
-paris/citeu/maison-armeniens.ts,121,1,1,blocked,,paris/batch2/tag.ts
+paris/citeu/maison-armeniens.ts,121,1,1,ready,,
 paris/citeu/maison-arts-metiers.ts,122,2,2,ready,,
-paris/citeu/maison-cambodge.ts,123,1,1,blocked,,paris/batch2/tag.ts
-paris/citeu/maison-canada.ts,93,1,1,blocked,,paris/batch2/tag.ts
+paris/citeu/maison-cambodge.ts,123,1,1,ready,,
+paris/citeu/maison-canada.ts,93,1,1,ready,,
 paris/citeu/maison-coree.ts,121,1,1,ready,,
-paris/citeu/maison-egypte.ts,67,1,1,blocked,,paris/batch2/tag.ts
-paris/citeu/maison-heine.ts,104,1,1,blocked,,paris/batch2/tag.ts
+paris/citeu/maison-egypte.ts,67,1,1,ready,,
+paris/citeu/maison-heine.ts,104,1,1,ready,,
 paris/citeu/maison-ile-de-france.ts,110,1,1,ready,,
-paris/citeu/maison-inde.ts,126,1,1,blocked,,paris/batch2/tag.ts
+paris/citeu/maison-inde.ts,126,1,1,ready,,
 paris/citeu/maison-industries-agricoles.ts,88,1,1,ready,,
-paris/citeu/maison-internationale.ts,116,1,1,blocked,,paris/batch2/tag.ts
-paris/citeu/maison-italie.ts,102,1,1,blocked,,paris/batch2/tag.ts
-paris/citeu/maison-japon.ts,109,1,1,blocked,,paris/batch2/tag.ts
-paris/citeu/maison-liban.ts,116,1,1,blocked,,paris/batch2/tag.ts
-paris/citeu/maison-maroc.ts,88,1,1,blocked,,paris/batch2/tag.ts
-paris/citeu/maison-mexique.ts,91,1,1,blocked,,paris/batch2/tag.ts
-paris/citeu/maison-norvege.ts,82,1,1,blocked,,paris/batch2/tag.ts
-paris/citeu/maison-portugal.ts,103,1,1,blocked,,paris/batch2/tag.ts
-paris/citeu/maison-provinces-france.ts,161,1,1,blocked,,paris/batch2/tag.ts
-paris/citeu/maison-suede.ts,101,1,1,blocked,,paris/batch2/tag.ts
+paris/citeu/maison-internationale.ts,116,1,1,ready,,
+paris/citeu/maison-italie.ts,102,1,1,ready,,
+paris/citeu/maison-japon.ts,109,1,1,ready,,
+paris/citeu/maison-liban.ts,116,1,1,ready,,
+paris/citeu/maison-maroc.ts,88,1,1,ready,,
+paris/citeu/maison-mexique.ts,91,1,1,ready,,
+paris/citeu/maison-norvege.ts,82,1,1,ready,,
+paris/citeu/maison-portugal.ts,103,1,1,ready,,
+paris/citeu/maison-provinces-france.ts,161,1,1,ready,,
+paris/citeu/maison-suede.ts,101,1,1,ready,,
 paris/citeu/maison-tunisie.ts,94,1,1,ready,,
 paris/citeu/pavillon-administratif.ts,169,1,1,ready,,
-paris/citeu/pavillon-bourguiba.ts,43,1,1,blocked,,paris/citeu/maison-tunisie.ts
-paris/citeu/pavillon-curie.ts,48,1,1,blocked,,paris/batch2/tag.ts paris/citeu/fondation-deutsch.ts
-paris/citeu/pavillon-greard.ts,63,1,1,blocked,,paris/batch2/tag.ts paris/citeu/fondation-deutsch.ts
-paris/citeu/pavillon-liard.ts,68,1,1,blocked,,paris/batch2/tag.ts paris/citeu/fondation-deutsch.ts
-paris/citeu/pavillon-pasteur.ts,40,1,1,blocked,,paris/batch2/tag.ts paris/citeu/fondation-deutsch.ts
+paris/citeu/pavillon-bourguiba.ts,43,1,1,ready,,
+paris/citeu/pavillon-curie.ts,48,1,1,ready,,
+paris/citeu/pavillon-greard.ts,63,1,1,ready,,
+paris/citeu/pavillon-liard.ts,68,1,1,ready,,
+paris/citeu/pavillon-pasteur.ts,40,1,1,ready,,
 paris/colonne-de-juillet.ts,55,1,1,V,,
 paris/colonne-vendome.ts,62,1,1,V,,
 paris/commercial1/cercleNationalArmees.ts,214,1,1,V,lmC16:done,
@@ -229,7 +229,7 @@ paris/defense-famous/trinity.ts,148,1,1,V,lmC4:done,
 paris/defense-famous/works/abstractEast.ts,293,11,11,V,lmC7:done,
 paris/defense-famous/works/abstractWest.ts,255,7,7,V,lmC7:done,
 paris/defense-famous/works/figurativeEast.ts,293,14,14,V,lmC8:done,
-paris/defense-famous/works/figurativeWest.ts,229,11,10,blocked,,paris/monuments/minor/monument-kit.ts
+paris/defense-famous/works/figurativeWest.ts,229,11,10,ready,lmQ21:done,
 paris/defense-famous/works/memorials.ts,189,10,10,V,lmC6:done,
 paris/defense2/apollonia.ts,21,1,1,V,lmC11:done,
 paris/defense2/archipel.ts,68,2,4,ready,gen-tower:done,
@@ -325,7 +325,7 @@ paris/expo/pavilion4.ts,13,1,1,blocked,,paris/expo/hall.ts
 paris/expo/pavilion5.ts,25,1,1,blocked,,paris/expo/hall.ts
 paris/expo/pavilion6.ts,13,1,1,blocked,,paris/expo/hall.ts
 paris/expo/pavilion7.ts,24,1,1,blocked,,paris/expo/hall.ts
-paris/extras.ts,247,6,531,blocked,,paris/venues/bowl.ts paris/museums/mairie-5e.ts
+paris/extras.ts,247,6,531,ready,lmR21:done,
 paris/flamel-house.ts,53,1,1,V,,
 paris/fountains.ts,234,3,3,ready,,
 paris/gabriel-palaces.ts,200,1,1,ready,,
@@ -370,7 +370,7 @@ paris/louvre-pyramid.ts,73,1,1,V,,
 paris/maison-loo.ts,127,1,1,ready,,
 paris/minor/auteuil.ts,169,1,1,ready,,
 paris/minor/halle-pajol.ts,123,1,1,ready,,
-paris/minor/quarter.ts,356,8,8,blocked,,paris/museums/modern.ts
+paris/minor/quarter.ts,356,8,8,ready,lmQ21:done,
 paris/minor/stations.ts,301,2,2,ready,,
 paris/montmartre/apartments-68925699.ts,37,1,1,ready,recipes:done,
 paris/montmartre/apartments-77725812.ts,38,1,1,ready,recipes:done,
@@ -381,178 +381,178 @@ paris/montmartre/dalida-bust.ts,63,1,1,ready,,
 paris/montmartre/maison-rose.ts,102,1,1,ready,,
 paris/montmartre/place-du-tertre.ts,158,1,1,ready,,
 paris/montparnasse.ts,14,1,0,ready,,
-paris/montsud/atlantique.ts,412,9,9,ready,,
+paris/montsud/atlantique.ts,412,9,9,V,lmM20:done,
 paris/montsud/montsud-buildings.ts,31,2,2,ready,recipes:done,
 paris/monument-republique.ts,54,1,1,ready,,
 paris/monuments/arenes-lutece.ts,174,1,1,ready,,
 paris/monuments/chapelle-expiatoire.ts,83,1,1,ready,,
-paris/monuments/chapelle-salpetriere.ts,172,1,1,blocked,,paris/monuments/churches.ts
-paris/monuments/churches.ts,478,4,4,blocked,,paris/monuments/gothic.ts
-paris/monuments/fers.ts,120,1,1,blocked,,paris/monuments/plaza-common.ts
+paris/monuments/chapelle-salpetriere.ts,172,1,1,ready,,
+paris/monuments/churches.ts,478,4,4,ready,lmG22:done,
+paris/monuments/fers.ts,120,1,1,ready,,
 paris/monuments/fontaine-chateau-eau.ts,71,1,1,blocked,,paris/monuments/plaza-common.ts
-paris/monuments/fontaine-palmier.ts,123,1,1,blocked,,paris/monuments/plaza-common.ts
-paris/monuments/fontaine-quatre-saisons.ts,184,1,1,blocked,,paris/monuments/plaza-common.ts
+paris/monuments/fontaine-palmier.ts,123,1,1,ready,,
+paris/monuments/fontaine-quatre-saisons.ts,184,1,1,ready,,
 paris/monuments/fontaine-saint-sulpice.ts,106,1,1,blocked,,paris/monuments/plaza-common.ts
 paris/monuments/fontaine-stravinsky.ts,297,1,1,ready,,
 paris/monuments/fontaine-varsovie.ts,112,1,1,ready,,
 paris/monuments/gates.ts,216,3,3,V,agent-lm18:done,
-paris/monuments/hautes-herbes.ts,111,1,1,blocked,,paris/monuments/plaza-common.ts
-paris/monuments/la-defense.ts,403,3,3,blocked,,paris/monuments/plaza-common.ts
+paris/monuments/hautes-herbes.ts,111,1,1,ready,,
+paris/monuments/la-defense.ts,403,3,3,ready,lmA22:done,
 paris/monuments/memorial-deportation.ts,92,1,1,ready,,
 paris/monuments/memorial-shoah.ts,71,1,1,ready,,
-paris/monuments/minor/arc-deplace.ts,44,1,1,blocked,,paris/monuments/plaza-common.ts
-paris/monuments/minor/buste-lucien-guitry.ts,44,1,1,blocked,,paris/monuments/plaza-common.ts
-paris/monuments/minor/colonne-daubenton.ts,44,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/danse-fontaine-emergente.ts,83,1,1,blocked,,paris/monuments/minor/monument-kit.ts paris/monuments/plaza-common.ts
-paris/monuments/minor/droits-de-l-homme.ts,105,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/equilibre-hogommat.ts,136,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/fontaine-ambassadeurs.ts,76,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/fontaine-arts-metiers.ts,88,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/fontaine-avril.ts,55,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/fontaine-baleine-bleue.ts,35,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/fontaine-baque-issy.ts,82,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/fontaine-bassin-soufflot.ts,49,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/fontaine-bassins-palais.ts,93,2,6,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/fontaine-childebert.ts,94,1,1,blocked,,paris/monuments/plaza-common.ts
-paris/monuments/minor/fontaine-cirque.ts,81,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/fontaine-dejean.ts,109,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/fontaine-diane.ts,40,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/fontaine-du-coq.ts,116,1,1,blocked,,paris/monuments/plaza-common.ts
-paris/monuments/minor/fontaine-embacle.ts,52,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/fontaine-ephresienne.ts,57,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/fontaine-eugene-delacroix.ts,95,1,1,blocked,,paris/monuments/plaza-common.ts
-paris/monuments/minor/fontaine-gaillon.ts,129,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/fontaine-gavarni.ts,124,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/fontaine-grenelle.ts,134,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/fontaine-grille-coq.ts,39,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/fontaine-jardin-villemin.ts,55,1,1,blocked,,paris/monuments/plaza-common.ts
-paris/monuments/minor/fontaine-jarente.ts,125,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/fontaine-joyeuse.ts,165,1,1,blocked,,paris/monuments/plaza-common.ts
-paris/monuments/minor/fontaine-labyrinthe.ts,70,1,1,blocked,,paris/monuments/plaza-common.ts
-paris/monuments/minor/fontaine-lions-jardin-plantes.ts,134,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/fontaine-lions-nubie.ts,93,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/fontaine-louvois.ts,79,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/fontaine-marche-carmes.ts,69,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/fontaine-miroir-eau.ts,56,1,1,blocked,,paris/monuments/plaza-common.ts
-paris/monuments/minor/fontaine-moliere.ts,119,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/fontaine-octave-greard.ts,126,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/fontaine-paix.ts,103,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/fontaine-paradis.ts,84,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/fontaine-pastorale.ts,78,1,1,blocked,,paris/monuments/plaza-common.ts
-paris/monuments/minor/fontaine-petite-halle.ts,157,1,1,blocked,,paris/monuments/plaza-common.ts
-paris/monuments/minor/fontaine-place-francois-ier.ts,82,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/fontaine-polypores.ts,84,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/fontaine-porte-doree.ts,116,1,1,blocked,,paris/monuments/plaza-common.ts
-paris/monuments/minor/fontaine-pre-saint-gervais.ts,87,1,1,blocked,,paris/monuments/plaza-common.ts
-paris/monuments/minor/fontaine-puits-butte-aux-cailles.ts,65,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/fontaine-reine.ts,105,1,1,blocked,,paris/monuments/plaza-common.ts
-paris/monuments/minor/fontaine-reservoir-montmartre.ts,124,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/fontaine-roseaux-argent.ts,104,1,1,blocked,,paris/monuments/plaza-common.ts
-paris/monuments/minor/fontaine-sainte-genevieve.ts,118,1,1,blocked,,paris/monuments/plaza-common.ts
-paris/monuments/minor/fontaine-saussure.ts,60,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/fontaine-square-lamartine.ts,54,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/fontaine-square-tolstoi.ts,47,1,1,blocked,,paris/monuments/plaza-common.ts
-paris/monuments/minor/fontaine-theatre-francais.ts,84,2,2,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/fontaine-trevise.ts,82,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/fontaine-vert-bois.ts,112,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
+paris/monuments/minor/arc-deplace.ts,44,1,1,ready,,
+paris/monuments/minor/buste-lucien-guitry.ts,44,1,1,ready,,
+paris/monuments/minor/colonne-daubenton.ts,44,1,1,ready,lmT4:done,
+paris/monuments/minor/danse-fontaine-emergente.ts,83,1,1,ready,lmT4:done,
+paris/monuments/minor/droits-de-l-homme.ts,105,1,1,ready,lmT4:done,
+paris/monuments/minor/equilibre-hogommat.ts,136,1,1,ready,,
+paris/monuments/minor/fontaine-ambassadeurs.ts,76,1,1,ready,lmT4:done,
+paris/monuments/minor/fontaine-arts-metiers.ts,88,1,1,ready,lmT4:done,
+paris/monuments/minor/fontaine-avril.ts,55,1,1,ready,lmT4:done,
+paris/monuments/minor/fontaine-baleine-bleue.ts,35,1,1,ready,lmT4:done,
+paris/monuments/minor/fontaine-baque-issy.ts,82,1,1,ready,lmT4:done,
+paris/monuments/minor/fontaine-bassin-soufflot.ts,49,1,1,ready,lmT4:done,
+paris/monuments/minor/fontaine-bassins-palais.ts,93,2,6,ready,lmT4:done,
+paris/monuments/minor/fontaine-childebert.ts,94,1,1,ready,lmT4:done,
+paris/monuments/minor/fontaine-cirque.ts,81,1,1,ready,lmT4:done,
+paris/monuments/minor/fontaine-dejean.ts,109,1,1,ready,lmT4:done,
+paris/monuments/minor/fontaine-diane.ts,40,1,1,ready,lmT4:done,
+paris/monuments/minor/fontaine-du-coq.ts,116,1,1,ready,,
+paris/monuments/minor/fontaine-embacle.ts,52,1,1,ready,lmT4:done,
+paris/monuments/minor/fontaine-ephresienne.ts,57,1,1,ready,lmT4:done,
+paris/monuments/minor/fontaine-eugene-delacroix.ts,95,1,1,ready,lmT4:done,
+paris/monuments/minor/fontaine-gaillon.ts,129,1,1,ready,lmT4:done,
+paris/monuments/minor/fontaine-gavarni.ts,124,1,1,ready,lmT4:done,
+paris/monuments/minor/fontaine-grenelle.ts,134,1,1,ready,lmT4:done,
+paris/monuments/minor/fontaine-grille-coq.ts,39,1,1,ready,lmT4:done,
+paris/monuments/minor/fontaine-jardin-villemin.ts,55,1,1,ready,,
+paris/monuments/minor/fontaine-jarente.ts,125,1,1,ready,,
+paris/monuments/minor/fontaine-joyeuse.ts,165,1,1,ready,,
+paris/monuments/minor/fontaine-labyrinthe.ts,70,1,1,ready,,
+paris/monuments/minor/fontaine-lions-jardin-plantes.ts,134,1,1,ready,,
+paris/monuments/minor/fontaine-lions-nubie.ts,93,1,1,ready,lmT4:done,
+paris/monuments/minor/fontaine-louvois.ts,79,1,1,ready,lmT4:done,
+paris/monuments/minor/fontaine-marche-carmes.ts,69,1,1,ready,lmT4:done,
+paris/monuments/minor/fontaine-miroir-eau.ts,56,1,1,ready,lmT4:done,
+paris/monuments/minor/fontaine-moliere.ts,119,1,1,ready,,
+paris/monuments/minor/fontaine-octave-greard.ts,126,1,1,ready,,
+paris/monuments/minor/fontaine-paix.ts,103,1,1,ready,,
+paris/monuments/minor/fontaine-paradis.ts,84,1,1,ready,,
+paris/monuments/minor/fontaine-pastorale.ts,78,1,1,ready,lmT4:done,
+paris/monuments/minor/fontaine-petite-halle.ts,157,1,1,ready,,
+paris/monuments/minor/fontaine-place-francois-ier.ts,82,1,1,ready,lmT4:done,
+paris/monuments/minor/fontaine-polypores.ts,84,1,1,ready,lmT4:done,
+paris/monuments/minor/fontaine-porte-doree.ts,116,1,1,ready,,
+paris/monuments/minor/fontaine-pre-saint-gervais.ts,87,1,1,ready,,
+paris/monuments/minor/fontaine-puits-butte-aux-cailles.ts,65,1,1,ready,lmT4:done,
+paris/monuments/minor/fontaine-reine.ts,105,1,1,ready,,
+paris/monuments/minor/fontaine-reservoir-montmartre.ts,124,1,1,ready,,
+paris/monuments/minor/fontaine-roseaux-argent.ts,104,1,1,ready,,
+paris/monuments/minor/fontaine-sainte-genevieve.ts,118,1,1,ready,,
+paris/monuments/minor/fontaine-saussure.ts,60,1,1,ready,lmT4:done,
+paris/monuments/minor/fontaine-square-lamartine.ts,54,1,1,ready,lmT4:done,
+paris/monuments/minor/fontaine-square-tolstoi.ts,47,1,1,ready,lmT4:done,
+paris/monuments/minor/fontaine-theatre-francais.ts,84,2,2,ready,,
+paris/monuments/minor/fontaine-trevise.ts,82,1,1,ready,,
+paris/monuments/minor/fontaine-vert-bois.ts,112,1,1,ready,,
 paris/monuments/minor/fusilles-cascade.ts,91,1,1,ready,,
-paris/monuments/minor/kiosque-noctambules.ts,100,1,1,blocked,,paris/monuments/plaza-common.ts
-paris/monuments/minor/memorial-af447.ts,52,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/memorial-charm-el-cheikh.ts,69,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/memorial-vel-d-hiv.ts,197,2,2,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/monument-1870-fontenoy.ts,44,1,1,blocked,,paris/monuments/plaza-common.ts
-paris/monuments/minor/monument-alphand.ts,117,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/monument-assistance-publique.ts,82,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/monument-bancs-pyramide-noire.ts,39,1,1,blocked,,paris/monuments/plaza-common.ts
-paris/monuments/minor/monument-barye.ts,78,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/monument-bazar-charite.ts,58,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/monument-bicyclette-ensevelie.ts,191,4,4,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/monument-campagne-tunisie.ts,77,1,1,blocked,,paris/monuments/plaza-common.ts
-paris/monuments/minor/monument-corps-expeditionnaire-russe.ts,43,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/monument-debussy.ts,170,1,1,blocked,,paris/monuments/plaza-common.ts
-paris/monuments/minor/monument-defenseurs-belfort.ts,89,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/monument-expansion-coloniale.ts,41,1,1,blocked,,paris/monuments/plaza-common.ts
-paris/monuments/minor/monument-foret-candelabres.ts,83,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/monument-grand-assistant.ts,45,1,1,blocked,,paris/monuments/plaza-common.ts
-paris/monuments/minor/monument-henrion-bertier.ts,66,1,1,blocked,,paris/monuments/plaza-common.ts
-paris/monuments/minor/monument-jeanne-arc-saint-augustin.ts,59,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/monument-jeanne-arc-saint-marcel.ts,66,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/monument-jeunes-resistants.ts,48,1,1,blocked,,paris/monuments/plaza-common.ts
-paris/monuments/minor/monument-komitas.ts,40,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/monument-lamarck.ts,65,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/monument-leclerc-boulogne.ts,51,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
+paris/monuments/minor/kiosque-noctambules.ts,100,1,1,ready,,
+paris/monuments/minor/memorial-af447.ts,52,1,1,ready,,
+paris/monuments/minor/memorial-charm-el-cheikh.ts,69,1,1,ready,,
+paris/monuments/minor/memorial-vel-d-hiv.ts,197,2,2,ready,,
+paris/monuments/minor/monument-1870-fontenoy.ts,44,1,1,ready,,
+paris/monuments/minor/monument-alphand.ts,117,1,1,ready,,
+paris/monuments/minor/monument-assistance-publique.ts,82,1,1,ready,,
+paris/monuments/minor/monument-bancs-pyramide-noire.ts,39,1,1,ready,,
+paris/monuments/minor/monument-barye.ts,78,1,1,ready,,
+paris/monuments/minor/monument-bazar-charite.ts,58,1,1,ready,,
+paris/monuments/minor/monument-bicyclette-ensevelie.ts,191,4,4,ready,lmA22:done,
+paris/monuments/minor/monument-campagne-tunisie.ts,77,1,1,ready,,
+paris/monuments/minor/monument-corps-expeditionnaire-russe.ts,43,1,1,ready,,
+paris/monuments/minor/monument-debussy.ts,170,1,1,ready,,
+paris/monuments/minor/monument-defenseurs-belfort.ts,89,1,1,ready,,
+paris/monuments/minor/monument-expansion-coloniale.ts,41,1,1,ready,,
+paris/monuments/minor/monument-foret-candelabres.ts,83,1,1,ready,,
+paris/monuments/minor/monument-grand-assistant.ts,45,1,1,ready,,
+paris/monuments/minor/monument-henrion-bertier.ts,66,1,1,ready,,
+paris/monuments/minor/monument-jeanne-arc-saint-augustin.ts,59,1,1,ready,,
+paris/monuments/minor/monument-jeanne-arc-saint-marcel.ts,66,1,1,ready,,
+paris/monuments/minor/monument-jeunes-resistants.ts,48,1,1,ready,,
+paris/monuments/minor/monument-komitas.ts,40,1,1,ready,,
+paris/monuments/minor/monument-lamarck.ts,65,1,1,ready,,
+paris/monuments/minor/monument-leclerc-boulogne.ts,51,1,1,ready,,
 paris/monuments/minor/monument-leclerc-orleans.ts,134,1,1,ready,,
-paris/monuments/minor/monument-memorial-algerie.ts,59,1,1,blocked,,paris/monuments/plaza-common.ts
-paris/monuments/minor/monument-mission-marchand.ts,88,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/monument-morts-afrique-du-nord.ts,74,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/monument-morts-parisiens-ww1.ts,73,1,1,blocked,,paris/monuments/plaza-common.ts
-paris/monuments/minor/monument-morts-pere-lachaise.ts,97,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/monument-opex.ts,86,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/monument-physichromie-cruz-diez.ts,73,1,1,blocked,,paris/monuments/plaza-common.ts
-paris/monuments/minor/monument-port-vendres-maillol.ts,33,1,1,blocked,,paris/monuments/plaza-common.ts
-paris/monuments/minor/monument-siege-paris-1870.ts,80,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/monument-soldats-noirs.ts,67,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/monument-soldats-tchecoslovaques.ts,54,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/monument-solidarnosc.ts,56,1,1,blocked,,paris/monuments/plaza-common.ts
-paris/monuments/minor/monument-travailleurs-municipaux.ts,84,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/monument-twisted-lamppost-star.ts,62,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/monument-vent-des-batailles.ts,96,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/monument-victimes-juin.ts,84,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/monument-victimes-opera-comique.ts,46,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/monument-volontaires-americains.ts,71,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/mur-des-federes.ts,66,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/obelisque-aguesseau.ts,68,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/obelisque-pyramide-vincennes.ts,72,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
+paris/monuments/minor/monument-memorial-algerie.ts,59,1,1,ready,,
+paris/monuments/minor/monument-mission-marchand.ts,88,1,1,ready,,
+paris/monuments/minor/monument-morts-afrique-du-nord.ts,74,1,1,ready,,
+paris/monuments/minor/monument-morts-parisiens-ww1.ts,73,1,1,ready,,
+paris/monuments/minor/monument-morts-pere-lachaise.ts,97,1,1,ready,,
+paris/monuments/minor/monument-opex.ts,86,1,1,ready,,
+paris/monuments/minor/monument-physichromie-cruz-diez.ts,73,1,1,ready,,
+paris/monuments/minor/monument-port-vendres-maillol.ts,33,1,1,ready,,
+paris/monuments/minor/monument-siege-paris-1870.ts,80,1,1,ready,,
+paris/monuments/minor/monument-soldats-noirs.ts,67,1,1,ready,,
+paris/monuments/minor/monument-soldats-tchecoslovaques.ts,54,1,1,ready,,
+paris/monuments/minor/monument-solidarnosc.ts,56,1,1,ready,,
+paris/monuments/minor/monument-travailleurs-municipaux.ts,84,1,1,ready,,
+paris/monuments/minor/monument-twisted-lamppost-star.ts,62,1,1,ready,,
+paris/monuments/minor/monument-vent-des-batailles.ts,96,1,1,ready,,
+paris/monuments/minor/monument-victimes-juin.ts,84,1,1,ready,,
+paris/monuments/minor/monument-victimes-opera-comique.ts,46,1,1,ready,,
+paris/monuments/minor/monument-volontaires-americains.ts,71,1,1,ready,,
+paris/monuments/minor/mur-des-federes.ts,66,1,1,ready,,
+paris/monuments/minor/obelisque-aguesseau.ts,68,1,1,ready,,
+paris/monuments/minor/obelisque-pyramide-vincennes.ts,72,1,1,ready,,
 paris/monuments/minor/pavillon-petite-mairie.ts,88,1,1,ready,,
 paris/monuments/minor/pavillon-reunion.ts,74,1,1,ready,,
-paris/monuments/minor/regard-maussins.ts,85,1,1,blocked,,paris/monuments/plaza-common.ts
-paris/monuments/minor/sculpture-arbre-des-voyelles.ts,73,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/sculpture-bel-costume.ts,126,1,1,blocked,,paris/monuments/plaza-common.ts
-paris/monuments/minor/sculpture-echiquier-richier.ts,92,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/sculpture-figure-couchee-moore.ts,57,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/sculpture-horizontal-calder.ts,66,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/sculpture-idee-di-pietra.ts,70,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/sculpture-l-arc.ts,49,1,1,blocked,,paris/monuments/plaza-common.ts sf/embarcadero-plaza.ts
-paris/monuments/minor/sculpture-oiseau-lunaire.ts,62,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/sculpture-venus-des-arts.ts,64,1,1,blocked,,paris/monuments/plaza-common.ts
-paris/monuments/minor/sculpture-zadkine-groups.ts,114,2,2,blocked,,paris/monuments/plaza-common.ts
-paris/monuments/minor/stele-genocide-tutsi.ts,56,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/tombe-abbe-delille.ts,70,1,1,blocked,,paris/monuments/plaza-common.ts
-paris/monuments/minor/tombe-cenotaphe-baudelaire.ts,56,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/tombe-dantan.ts,112,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/tombe-dragon.ts,73,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
-paris/monuments/minor/tombe-gaspard-monge.ts,146,1,1,blocked,,paris/monuments/plaza-common.ts
-paris/monuments/minor/tombe-heloise-abelard.ts,202,1,1,blocked,,paris/monuments/plaza-common.ts
-paris/monuments/minor/tombe-la-fontaine-moliere.ts,80,1,1,blocked,,paris/monuments/plaza-common.ts
-paris/monuments/minor/tombe-legru-lhenoret.ts,70,1,1,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
+paris/monuments/minor/regard-maussins.ts,85,1,1,ready,,
+paris/monuments/minor/sculpture-arbre-des-voyelles.ts,73,1,1,ready,,
+paris/monuments/minor/sculpture-bel-costume.ts,126,1,1,ready,,
+paris/monuments/minor/sculpture-echiquier-richier.ts,92,1,1,ready,,
+paris/monuments/minor/sculpture-figure-couchee-moore.ts,57,1,1,ready,,
+paris/monuments/minor/sculpture-horizontal-calder.ts,66,1,1,ready,,
+paris/monuments/minor/sculpture-idee-di-pietra.ts,70,1,1,ready,,
+paris/monuments/minor/sculpture-l-arc.ts,49,1,1,ready,,
+paris/monuments/minor/sculpture-oiseau-lunaire.ts,62,1,1,ready,,
+paris/monuments/minor/sculpture-venus-des-arts.ts,64,1,1,ready,,
+paris/monuments/minor/sculpture-zadkine-groups.ts,114,2,2,ready,,
+paris/monuments/minor/stele-genocide-tutsi.ts,56,1,1,ready,,
+paris/monuments/minor/tombe-abbe-delille.ts,70,1,1,ready,,
+paris/monuments/minor/tombe-cenotaphe-baudelaire.ts,56,1,1,ready,,
+paris/monuments/minor/tombe-dantan.ts,112,1,1,ready,,
+paris/monuments/minor/tombe-dragon.ts,73,1,1,ready,,
+paris/monuments/minor/tombe-gaspard-monge.ts,146,1,1,ready,,
+paris/monuments/minor/tombe-heloise-abelard.ts,202,1,1,ready,,
+paris/monuments/minor/tombe-la-fontaine-moliere.ts,80,1,1,ready,,
+paris/monuments/minor/tombe-legru-lhenoret.ts,70,1,1,ready,,
 paris/monuments/modern.ts,170,1,1,ready,,
-paris/monuments/montmartre.ts,174,3,3,blocked,,paris/monuments/churches.ts
+paris/monuments/montmartre.ts,174,3,3,ready,lmG22:done,
 paris/monuments/mosquee.ts,204,1,1,ready,,
 paris/monuments/notre-dame-de-lorette.ts,106,1,1,ready,,
 paris/monuments/pantheon.ts,203,1,1,V,agent-lm18:done,
-paris/monuments/plaza-statues.ts,215,4,4,blocked,,paris/monuments/plaza-common.ts
+paris/monuments/plaza-statues.ts,215,4,4,ready,lmA22:done,
 paris/monuments/sacre-coeur-terraces.ts,153,1,1,ready,,
 paris/monuments/sacre-coeur.ts,323,1,1,V,agent-haiku31:done,
 paris/monuments/saint-alexandre-nevsky.ts,245,1,1,ready,,
-paris/monuments/saint-ambroise.ts,120,1,1,blocked,,paris/monuments/churches.ts
-paris/monuments/saint-augustin.ts,150,1,1,blocked,,paris/monuments/gothic.ts
-paris/monuments/saint-etienne-du-mont.ts,150,1,1,blocked,,paris/monuments/gothic.ts
+paris/monuments/saint-ambroise.ts,120,1,1,ready,,
+paris/monuments/saint-augustin.ts,150,1,1,ready,lmG22:done,
+paris/monuments/saint-etienne-du-mont.ts,150,1,1,ready,lmG22:done,
 paris/monuments/saint-eustache.ts,410,1,1,V,agent-sonnet-esc2:done,
-paris/monuments/saint-francois-xavier.ts,107,1,1,blocked,,paris/monuments/churches.ts
-paris/monuments/saint-jean-montmartre.ts,202,1,1,blocked,,paris/monuments/churches.ts
-paris/monuments/saint-laurent.ts,110,1,1,blocked,,paris/monuments/churches.ts
-paris/monuments/saint-nicolas-des-champs.ts,122,1,1,blocked,,paris/monuments/churches.ts
-paris/monuments/saint-severin.ts,118,1,1,blocked,,paris/monuments/gothic.ts
+paris/monuments/saint-francois-xavier.ts,107,1,1,ready,,
+paris/monuments/saint-jean-montmartre.ts,202,1,1,ready,,
+paris/monuments/saint-laurent.ts,110,1,1,ready,,
+paris/monuments/saint-nicolas-des-champs.ts,122,1,1,ready,,
+paris/monuments/saint-severin.ts,118,1,1,ready,lmG22:done,
 paris/monuments/saint-sulpice.ts,153,1,1,V,agent-lm18:done,
-paris/monuments/saint-vincent-de-paul.ts,98,1,2,blocked,,paris/monuments/gothic.ts
-paris/monuments/sainte-clotilde.ts,126,1,1,blocked,,paris/monuments/gothic.ts
+paris/monuments/saint-vincent-de-paul.ts,98,1,2,ready,lmG22:done,
+paris/monuments/sainte-clotilde.ts,126,1,1,ready,lmG22:done,
 paris/monuments/sainte-trinite.ts,95,1,1,ready,,
-paris/monuments/statues.ts,211,4,4,ready,,
-paris/monuments/synagogue-victoire.ts,105,1,1,blocked,,paris/monuments/gothic.ts
-paris/monuments/tour-jean-sans-peur.ts,75,1,1,blocked,,paris/monuments/churches.ts
+paris/monuments/statues.ts,211,4,4,ready,lmA22:done,
+paris/monuments/synagogue-victoire.ts,105,1,1,ready,lmG22:done,
+paris/monuments/tour-jean-sans-peur.ts,75,1,1,ready,,
 paris/monuments/val-de-grace.ts,143,1,1,ready,,
 paris/musee-orsay.ts,240,1,1,V,agent-lm18:done,
-paris/museums/beaux-arts.ts,89,1,1,blocked,,paris/museums/civic.ts
+paris/museums/beaux-arts.ts,89,1,1,ready,,
 paris/museums/bnf-richelieu.ts,145,1,1,blocked,,paris/museums/civic.ts paris/museums/modern.ts
 paris/museums/bnf-tower.ts,71,1,4,blocked,,paris/museums/shapes.ts
 paris/museums/bourse-commerce.ts,189,1,1,V,agent-lm18:done,
@@ -563,8 +563,8 @@ paris/museums/cluny-thermes.ts,78,1,1,ready,,
 paris/museums/college-de-france.ts,83,1,1,ready,,
 paris/museums/credit-municipal.ts,80,1,1,blocked,,paris/museums/civic.ts
 paris/museums/ensam.ts,149,1,1,blocked,,paris/museums/civic.ts paris/museums/modern.ts
-paris/museums/faculte-medecine.ts,119,1,1,blocked,,paris/museums/civic.ts paris/museums/modern.ts
-paris/museums/faculte-pharmacie.ts,124,1,1,blocked,,paris/museums/civic.ts paris/museums/modern.ts
+paris/museums/faculte-medecine.ts,119,1,1,blocked,,paris/museums/modern.ts
+paris/museums/faculte-pharmacie.ts,124,1,1,blocked,,paris/museums/modern.ts
 paris/museums/fondation-louis-vuitton.ts,114,1,1,blocked,,paris/museums/shapes.ts
 paris/museums/geode.ts,52,1,1,ready,,
 paris/museums/guimet-rotunda.ts,44,1,1,ready,,
@@ -573,7 +573,7 @@ paris/museums/hopital-saint-louis.ts,126,1,1,blocked,,paris/museums/civic.ts
 paris/museums/hotel-dieu.ts,116,1,1,blocked,,paris/museums/civic.ts
 paris/museums/institut-monde-arabe.ts,215,1,1,blocked,,paris/museums/shapes.ts
 paris/museums/jacquemart-andre.ts,94,1,1,ready,,
-paris/museums/mairie-10e.ts,154,1,1,blocked,,paris/museums/civic.ts
+paris/museums/mairie-10e.ts,154,1,1,ready,,
 paris/museums/mairie-11e.ts,128,1,1,blocked,,paris/museums/civic.ts
 paris/museums/mairie-12e.ts,133,1,1,blocked,,paris/museums/civic.ts
 paris/museums/mairie-13e.ts,136,1,1,blocked,,paris/museums/civic.ts
@@ -581,7 +581,7 @@ paris/museums/mairie-18e.ts,154,1,1,blocked,,paris/museums/civic.ts
 paris/museums/mairie-19e.ts,148,1,1,blocked,,paris/museums/civic.ts
 paris/museums/mairie-1er.ts,138,1,1,ready,,
 paris/museums/mairie-20e.ts,118,1,1,blocked,,paris/museums/civic.ts
-paris/museums/mairie-5e.ts,62,1,1,blocked,,paris/museums/civic.ts
+paris/museums/mairie-5e.ts,62,1,1,ready,,
 paris/museums/mairie-6e.ts,126,1,1,ready,,
 paris/museums/mobilier-national.ts,103,1,1,blocked,,paris/museums/modern.ts
 paris/museums/opera-bastille.ts,337,1,1,V,agent-sonnet-esc:done,
@@ -592,11 +592,11 @@ paris/museums/philharmonie.ts,579,1,1,ready,,
 paris/museums/piscine-josephine-baker.ts,90,1,1,ready,,
 paris/museums/prefecture-police.ts,107,1,1,blocked,,paris/museums/civic.ts
 paris/museums/quai-branly.ts,236,1,1,blocked,,paris/museums/shapes.ts
-paris/museums/reservoir-montsouris.ts,118,1,1,blocked,,paris/museums/modern.ts
+paris/museums/reservoir-montsouris.ts,118,1,1,ready,,
 paris/museums/rotonde-villette.ts,113,1,1,ready,,
 paris/museums/sainte-genevieve.ts,141,1,1,ready,,
 paris/museums/salpetriere.ts,91,1,1,ready,,
-paris/museums/sorbonne.ts,151,1,1,blocked,,paris/museums/civic.ts
+paris/museums/sorbonne.ts,151,1,1,ready,,
 paris/museums/tour-zamansky.ts,65,1,1,ready,,
 paris/museums/val-de-grace-hopital.ts,76,1,1,blocked,,paris/museums/modern.ts
 paris/museums/zenith.ts,86,1,1,blocked,,paris/museums/shapes.ts
@@ -668,19 +668,19 @@ paris/plaisance/towers.ts,36,2,9,ready,recipes:done,
 paris/pompidou.ts,114,1,1,V,,
 paris/protestant.ts,3637,29,29,ready,lmA9:done,
 paris/recipe/tower.ts,59,1,4,ready,,
-paris/rivegauche/cinematheque.ts,243,1,1,blocked,,paris/rivegauche/common.ts paris/museums/modern.ts
-paris/rivegauche/duo.ts,111,1,1,blocked,,paris/rivegauche/common.ts paris/museums/modern.ts
-paris/rivegauche/jardin.ts,172,2,2,blocked,,paris/rivegauche/common.ts paris/museums/modern.ts paris/rivegauche/jardin-layout.ts
-paris/rivegauche/le-monde.ts,86,1,1,blocked,,paris/rivegauche/common.ts paris/museums/modern.ts
-paris/rivegauche/rive-gauche.ts,377,6,6,blocked,,paris/museums/modern.ts paris/rivegauche/common.ts
-paris/rivegauche/rotonde.ts,172,1,1,blocked,,paris/rivegauche/common.ts paris/museums/modern.ts
-paris/rivegauche/zoo.ts,271,5,20,blocked,,paris/rivegauche/common.ts paris/museums/modern.ts
+paris/rivegauche/cinematheque.ts,243,1,1,ready,,
+paris/rivegauche/duo.ts,111,1,1,ready,,
+paris/rivegauche/jardin.ts,172,2,2,blocked,,paris/rivegauche/common.ts paris/rivegauche/jardin-layout.ts
+paris/rivegauche/le-monde.ts,86,1,1,ready,,
+paris/rivegauche/rive-gauche.ts,377,6,6,ready,lmR21:done,
+paris/rivegauche/rotonde.ts,172,1,1,ready,,
+paris/rivegauche/zoo.ts,271,5,20,ready,lmR21:done,
 paris/sacre-coeur.ts,21,1,0,ready,,
 paris/saint-denys-portico.ts,24,1,1,ready,,
-paris/saint-gervais.ts,103,1,1,blocked,,paris/monuments/gothic.ts
+paris/saint-gervais.ts,103,1,1,ready,lmG22:done,
 paris/saint-louis-spire.ts,59,1,1,ready,,
 paris/saint-merri.ts,114,1,1,ready,,
-paris/saint-paul.ts,110,1,1,blocked,,paris/monuments/gothic.ts
+paris/saint-paul.ts,110,1,1,ready,lmG22:done,
 paris/sainte-chapelle.ts,173,1,1,V,,
 paris/schools/gustave-rouanet.ts,37,1,1,ready,recipes:done,
 paris/schools/halle-saint-pierre.ts,234,1,1,ready,,
@@ -707,70 +707,70 @@ paris/temple-front.ts,143,2,2,blocked,,paris/ecole-militaire.ts
 paris/temple-marais.ts,48,1,1,ready,,
 paris/tour-saint-jacques.ts,82,1,1,V,,
 paris/trocadero-parvis.ts,176,1,1,ready,,
-paris/venues/acclimatation.ts,62,1,1,blocked,,paris/venues/bowl.ts
-paris/venues/accor-arena.ts,169,1,1,blocked,,paris/venues/bowl.ts
-paris/venues/buttes-bridges.ts,144,2,2,blocked,,paris/venues/bowl.ts
-paris/venues/carpentier.ts,88,1,1,blocked,,paris/venues/bowl.ts paris/venues/shell.ts
-paris/venues/cent-quatre.ts,331,1,1,blocked,,paris/venues/bowl.ts paris/venues/shell.ts
+paris/venues/acclimatation.ts,62,1,1,ready,,
+paris/venues/accor-arena.ts,169,1,1,ready,,
+paris/venues/buttes-bridges.ts,144,2,2,ready,,
+paris/venues/carpentier.ts,88,1,1,blocked,,paris/venues/shell.ts
+paris/venues/cent-quatre.ts,331,1,1,blocked,,paris/venues/shell.ts
 paris/venues/charlety.ts,155,1,1,blocked,,paris/venues/bowl.ts paris/venues/shell.ts
-paris/venues/coubertin.ts,113,1,1,blocked,,paris/venues/bowl.ts paris/venues/shell.ts
-paris/venues/dome-paris.ts,129,1,1,blocked,,paris/museums/shapes.ts paris/venues/bowl.ts paris/venues/shell.ts
-paris/venues/ebs.ts,61,1,1,blocked,,paris/venues/bowl.ts paris/venues/shell.ts
+paris/venues/coubertin.ts,113,1,1,blocked,,paris/venues/shell.ts
+paris/venues/dome-paris.ts,129,1,1,blocked,,paris/museums/shapes.ts paris/venues/shell.ts
+paris/venues/ebs.ts,61,1,1,blocked,,paris/venues/shell.ts
 paris/venues/enclos-saint-lazare.ts,64,1,1,ready,,
-paris/venues/gardens.ts,468,9,9,blocked,,paris/venues/bowl.ts
+paris/venues/gardens.ts,468,9,9,ready,lmM20:done,
 paris/venues/halles-garden.ts,138,1,1,blocked,,paris/venues/halles-garden-layout.ts
-paris/venues/jean-bouin.ts,126,1,1,blocked,,paris/venues/bowl.ts
-paris/venues/molitor.ts,143,1,1,blocked,,paris/museums/shapes.ts paris/venues/bowl.ts paris/venues/shell.ts
-paris/venues/palais-congres.ts,175,1,1,blocked,,paris/museums/shapes.ts paris/venues/bowl.ts paris/venues/shell.ts
+paris/venues/jean-bouin.ts,126,1,1,ready,,
+paris/venues/molitor.ts,143,1,1,blocked,,paris/museums/shapes.ts paris/venues/shell.ts
+paris/venues/palais-congres.ts,175,1,1,blocked,,paris/museums/shapes.ts paris/venues/shell.ts
 paris/venues/parc-des-princes.ts,135,1,1,blocked,,paris/venues/bowl.ts
-paris/venues/parks.ts,231,5,5,blocked,,paris/venues/bowl.ts
-paris/venues/plenitude-arena.ts,135,1,1,blocked,,paris/museums/shapes.ts paris/venues/bowl.ts paris/venues/shell.ts
-paris/venues/racecourses.ts,150,5,5,blocked,,paris/venues/bowl.ts
-paris/venues/roland-garros.ts,369,4,4,blocked,,paris/venues/bowl.ts
-paris/venues/seine-musicale.ts,175,1,1,blocked,,paris/museums/shapes.ts paris/venues/bowl.ts paris/venues/shell.ts
-paris/venues/serres.ts,209,1,1,blocked,,paris/venues/bowl.ts
-paris/venues/vallerey.ts,129,1,1,blocked,,paris/venues/bowl.ts paris/venues/shell.ts
-paris/venues/villette.ts,353,26,26,blocked,,paris/venues/bowl.ts
+paris/venues/parks.ts,231,5,5,ready,lmR21:done,
+paris/venues/plenitude-arena.ts,135,1,1,blocked,,paris/museums/shapes.ts paris/venues/shell.ts
+paris/venues/racecourses.ts,150,5,5,ready,lmR21:done,
+paris/venues/roland-garros.ts,369,4,4,ready,lmR21:done,
+paris/venues/seine-musicale.ts,175,1,1,blocked,,paris/museums/shapes.ts paris/venues/shell.ts
+paris/venues/serres.ts,209,1,1,ready,,
+paris/venues/vallerey.ts,129,1,1,blocked,,paris/venues/shell.ts
+paris/venues/villette.ts,353,26,26,ready,lmW20:done,
 paris/versailles/avray-eglise.ts,50,1,1,V,lmC2:done,
-paris/versailles/cent-marches.ts,151,2,2,blocked,,paris/batch2/tag.ts
-paris/versailles/chateau.ts,172,1,1,blocked,,paris/versailles/plan.ts
+paris/versailles/cent-marches.ts,151,2,2,ready,lmT3:done,
+paris/versailles/chateau.ts,172,1,1,ready,lmT3:done,
 paris/versailles/colonnade.ts,93,1,1,V,lmC5:done,
-paris/versailles/communs.ts,221,18,18,blocked,,paris/versailles/dependances-plan.ts paris/versailles/orangerie-data.ts
-paris/versailles/garden-structures.ts,235,3,3,blocked,,paris/batch2/tag.ts
-paris/versailles/minor/bassin-apollon.ts,159,2,2,blocked,,paris/versailles/minor/gilt-kit.ts
-paris/versailles/minor/bassin-latone.ts,140,2,3,blocked,,paris/monuments/plaza-common.ts paris/versailles/minor/gilt-kit.ts paris/monuments/minor/monument-kit.ts
-paris/versailles/minor/bassins-saisons.ts,108,4,4,blocked,,paris/versailles/minor/gilt-kit.ts
-paris/versailles/minor/bosquets.ts,242,7,7,blocked,,paris/versailles/minor/gilt-kit.ts
+paris/versailles/communs.ts,221,18,18,blocked,lmV20:claim,paris/versailles/orangerie-data.ts
+paris/versailles/garden-structures.ts,235,3,3,ready,lmT3:done,
+paris/versailles/minor/bassin-apollon.ts,159,2,2,ready,lmT3:done,
+paris/versailles/minor/bassin-latone.ts,140,2,3,ready,lmT3:done,
+paris/versailles/minor/bassins-saisons.ts,108,4,4,ready,lmT3:done,
+paris/versailles/minor/bosquets.ts,242,7,7,V,lmV20:claim,
 paris/versailles/minor/fontaines-saint-louis.ts,145,2,2,V,lmC6:done,
-paris/versailles/minor/north-axis.ts,186,4,4,blocked,,paris/monuments/plaza-common.ts paris/monuments/minor/monument-kit.ts
+paris/versailles/minor/north-axis.ts,186,4,4,ready,lmT3:done,
 paris/versailles/minor/parterre-basins.ts,248,6,6,V,lmC7:done,
-paris/versailles/minor/trianon-garden.ts,300,11,11,blocked,,paris/monuments/minor/monument-kit.ts paris/versailles/minor/trianon-garden-data.ts
+paris/versailles/minor/trianon-garden.ts,300,11,11,V,lmV20:claim,
 paris/versailles/neptune.ts,181,1,1,V,lmC6:done,
-paris/versailles/orangerie-parterre.ts,136,1,1,blocked,,../garden.ts paris/versailles/orangerie-data.ts
+paris/versailles/orangerie-parterre.ts,136,1,1,ready,lmT7:claim,
 paris/versailles/road.ts,265,11,11,ready,lmC9:done,
-paris/versailles/salle-de-bal.ts,143,1,1,blocked,,paris/batch2/tag.ts
-paris/versailles/trianon-follies.ts,258,3,3,blocked,,paris/batch2/tag.ts
+paris/versailles/salle-de-bal.ts,143,1,1,ready,lmT3:done,
+paris/versailles/trianon-follies.ts,258,3,3,ready,lmT3:done,
 paris/versailles/trianon.ts,111,12,14,V,lmC9:done,
-paris/vincennes/agronomie.ts,118,3,3,blocked,,paris/venues/bowl.ts
-paris/vincennes/chapelle.ts,132,1,1,blocked,,paris/venues/bowl.ts
-paris/vincennes/donjon.ts,162,1,1,blocked,,paris/venues/bowl.ts
-paris/vincennes/enceinte.ts,100,1,1,ready,,
-paris/vincennes/floral.ts,76,2,7,blocked,,paris/venues/bowl.ts
-paris/vincennes/grand-rocher.ts,118,1,1,blocked,,paris/venues/bowl.ts
-paris/vincennes/hippodrome.ts,65,1,1,blocked,,paris/venues/bowl.ts
-paris/vincennes/pagode.ts,240,2,2,blocked,,paris/venues/bowl.ts
-paris/vincennes/pavillons.ts,166,1,1,blocked,,paris/venues/bowl.ts
-paris/vincennes/zoo.ts,265,3,3,blocked,,paris/venues/bowl.ts paris/vincennes/grand-rocher.ts
+paris/vincennes/agronomie.ts,118,3,3,ready,lmT3:done,
+paris/vincennes/chapelle.ts,132,1,1,ready,lmT3:done,
+paris/vincennes/donjon.ts,162,1,1,ready,lmT3:done,
+paris/vincennes/enceinte.ts,100,1,1,ready,lmT3:done,
+paris/vincennes/floral.ts,76,2,7,ready,lmT3:done,
+paris/vincennes/grand-rocher.ts,118,1,1,ready,lmT7:claim,
+paris/vincennes/hippodrome.ts,65,1,1,ready,lmT3:done,
+paris/vincennes/pagode.ts,240,2,2,ready,,
+paris/vincennes/pavillons.ts,166,1,1,ready,lmT3:done,
+paris/vincennes/zoo.ts,265,3,3,ready,lmT7:claim,
 paris/vosges-garden.ts,85,1,1,ready,,
-paris/wall-fountain.ts,144,1,17,blocked,,paris/monuments/plaza-common.ts
-paris/worship.ts,4228,35,35,ready,lmA21:claim,
+paris/wall-fountain.ts,144,1,17,ready,,
+paris/worship.ts,4228,35,35,V,lmW21:done,
 parts.ts,1629,9,7,blocked,,signage.ts
 sf/ag-building.ts,51,1,1,ready,sfB3:done,
 sf/alcatraz.ts,95,3,3,ready,agent-haiku41:done,
 sf/aquatic-bleachers.ts,101,1,1,ready,,
 sf/argenta.ts,204,1,1,ready,,
-sf/art-institute.ts,158,2,2,ready,,
-sf/art.ts,509,21,21,blocked,sfB6:claim,sf/yerba-buena.ts
+sf/art-institute.ts,158,2,2,ready,lmT5:claim,
+sf/art.ts,509,21,21,ready,sfS21:done,
 sf/bank-of-california.ts,74,1,1,ready,,
 sf/bart-plazas.ts,87,4,4,ready,sfF2:done,
 sf/batch-1006.ts,918,49,59,ready,sfB3:done,
@@ -778,13 +778,13 @@ sf/batches/s1.ts,264,3,3,ready,,
 sf/bay-bridge.ts,380,2,1,V,agent-sonnet-esc2:done,
 sf/bus-ramp-bridge.ts,81,1,1,ready,,
 sf/cal-academy.ts,121,1,1,ready,sfB4:done,
-sf/carmelite.ts,124,1,1,blocked,,sf/ec4-podium.ts
-sf/castro-theatre.ts,125,3,3,ready,,
-sf/ccsf-mission.ts,110,2,2,ready,,
-sf/chinatown-gate.ts,130,3,3,ready,,
-sf/churches-2.ts,230,2,2,ready,,
-sf/churches-3.ts,77,1,1,ready,,
-sf/churches-4.ts,153,6,6,ready,,
+sf/carmelite.ts,124,1,1,ready,,
+sf/castro-theatre.ts,125,3,3,ready,lmT2:done,
+sf/ccsf-mission.ts,110,2,2,ready,lmT5:claim,
+sf/chinatown-gate.ts,130,3,3,ready,lmT2:done,
+sf/churches-2.ts,230,2,2,ready,lmT2:done,
+sf/churches-3.ts,77,1,1,ready,lmT2:done,
+sf/churches-4.ts,153,6,6,ready,lmT2:done,
 sf/churches-5.ts,331,15,15,ready,sfB3:done,
 sf/city-hall.ts,280,1,1,V,agent-haiku31:done,
 sf/civic-6.ts,163,11,11,ready,sfB3:done,
@@ -792,17 +792,17 @@ sf/civic-center.ts,95,2,2,ready,agent-haiku41:done,
 sf/civic-plaza.ts,96,1,1,ready,,
 sf/civic/auditorium-symphony.ts,678,2,2,ready,,
 sf/civic/libraries.ts,764,2,2,ready,,
-sf/civic/market-deco.ts,572,3,3,ready,,
-sf/civic/mcallister.ts,561,2,4,ready,,
-sf/civic/nema.ts,403,2,3,ready,,
-sf/civic/palazzos.ts,605,3,3,ready,,
-sf/civic/sixth-street.ts,570,3,3,blocked,,sf/districts/market-west.ts
+sf/civic/market-deco.ts,572,3,3,ready,lmT2:done,
+sf/civic/mcallister.ts,561,2,4,ready,lmT2:done,
+sf/civic/nema.ts,403,2,3,ready,lmT2:done,
+sf/civic/palazzos.ts,605,3,3,ready,lmT2:done,
+sf/civic/sixth-street.ts,570,3,3,ready,,
 sf/civic/state.ts,803,5,5,ready,,
-sf/civic/un-plaza.ts,517,3,3,blocked,,sf/districts/market-west.ts
+sf/civic/un-plaza.ts,517,3,3,ready,,
 sf/civic/van-ness.ts,1115,5,5,ready,,
 sf/civic/venues.ts,597,5,5,ready,,
-sf/civic/war-memorial.ts,476,2,2,blocked,,sf/districts/market-west.ts
-sf/clarke-mansion.ts,356,1,1,blocked,,parts.ts
+sf/civic/war-memorial.ts,476,2,2,ready,,
+sf/clarke-mansion.ts,356,1,1,ready,,
 sf/coit-tower.ts,104,1,1,V,,
 sf/columbus-tower.ts,372,1,1,V,agent-haiku31:done,
 sf/county-jail.ts,30,1,1,ready,,
@@ -810,28 +810,28 @@ sf/dahlia-dell.ts,75,1,1,ready,,
 sf/de-young-garden.ts,213,2,2,ready,,
 sf/de-young.ts,294,2,2,blocked,agent-haiku31:done,sf/de-young-rings.ts
 sf/districts/atria.ts,62,1,1,ready,,
-sf/districts/batteries.ts,583,1,10,blocked,,parts.ts
-sf/districts/churches-1.ts,114,5,3,ready,,
-sf/districts/market-east.ts,1167,25,25,ready,recipes:done,
-sf/districts/market-mid.ts,604,13,13,ready,recipes:done,
-sf/districts/market-west.ts,792,8,9,ready,sfB7:claim,
+sf/districts/batteries.ts,583,1,10,ready,lmT1:done,
+sf/districts/churches-1.ts,114,5,3,ready,lmT2:done,
+sf/districts/market-east.ts,1167,25,25,ready,sfP20:done,
+sf/districts/market-mid.ts,604,13,13,ready,lmT1:done,
+sf/districts/market-west.ts,792,8,9,ready,lmT1:done,
 sf/districts/model-3.ts,70,1,1,ready,recipes:done,
-sf/districts/model-opus.ts,79,1,1,blocked,recipes:done,parts.ts
+sf/districts/model-opus.ts,79,1,1,ready,lmT1:done,
 sf/districts/model-tall.ts,305,5,5,ready,recipes:done,
-sf/districts/notable.ts,10092,75,92,blocked,sfB7:claim,parts.ts ../../city/sf/bridges.ts sf/ec4-podium.ts
-sf/districts/parks.ts,257,2,2,ready,,
-sf/districts/rebuild-e15.ts,97,1,1,blocked,,parts.ts
-sf/districts/tierA-1.ts,99,1,1,ready,recipes:done,
+sf/districts/notable.ts,10092,75,92,blocked,sfB7:claim,../../city/sf/bridges.ts sf/ec4-podium.ts
+sf/districts/parks.ts,257,2,2,ready,lmT1:done,
+sf/districts/rebuild-e15.ts,97,1,1,ready,lmT1:done,
+sf/districts/tierA-1.ts,99,1,1,ready,lmT1:done,
 sf/districts/tierA-5.ts,49,2,2,ready,recipes:done,
 sf/districts/tierA-6.ts,91,2,2,ready,sfB7:claim,
 sf/districts/transbay.ts,548,1,1,blocked,,../../city/sf/bridges.ts
-sf/districts/union-square.ts,1815,32,32,ready,sfB5:done,
+sf/districts/union-square.ts,1815,32,32,ready,sfP20:done,
 sf/districts/venues.ts,552,2,2,ready,,
 sf/dogpatch-corner.ts,79,4,5,ready,sfB4:done,
 sf/downtown-t4.ts,2249,142,142,ready,sfB5:done,
 sf/ec4-podium.ts,213,1,1,ready,,
 sf/embarcadero-plaza.ts,82,1,1,ready,,
-sf/embarcadero-south.ts,216,7,8,blocked,sfB5:done,sf/embarcadero-plaza.ts
+sf/embarcadero-south.ts,216,7,8,ready,lmT1:done,
 sf/embarcadero.ts,359,2,2,blocked,,parts.ts ../../city/sf/bridges.ts
 sf/experiments/kit-demo.ts,1190,53,0,blocked,sfF1:done,parts.ts sf/districts/churches-1.ts
 sf/far-clusters.ts,200,5,0,ready,,
@@ -839,22 +839,22 @@ sf/federal-building.ts,234,1,1,ready,,
 sf/ferry-building.ts,152,1,1,V,,
 sf/ferry-gates.ts,178,2,2,blocked,,../../city/sf/bridges.ts
 sf/fireboat-station.ts,73,1,1,ready,,
-sf/first-harrison.ts,229,6,6,blocked,,sf/ec4-podium.ts
+sf/first-harrison.ts,229,6,6,ready,sfS21:done,
 sf/first-plaza.ts,82,2,2,ready,sfB3:done,
 sf/five-five-five-california.ts,210,1,1,ready,,
 sf/footbridges.ts,57,1,1,ready,,
 sf/fort-point.ts,73,1,1,ready,,
 sf/foundry.ts,50,4,4,ready,sfB3:done,
-sf/fountains.ts,203,4,4,ready,,
+sf/fountains.ts,203,4,4,ready,lmT5:claim,
 sf/fremont181.ts,88,1,1,ready,sfB3:done,
 sf/galileo.ts,137,1,1,blocked,,sf/ec4-podium.ts
 sf/garfield.ts,146,1,1,ready,,
-sf/gg-commons.ts,166,4,22,ready,,
+sf/gg-commons.ts,166,4,22,ready,lmT5:claim,
 sf/ggp-buildings.ts,293,5,5,ready,agent-haiku31:done,
 sf/golden-gate.ts,315,2,1,ready,agent-sonnet-esc:done,
 sf/golden-hydrant.ts,69,1,1,V,,
 sf/hallidie-plaza.ts,374,1,1,ready,,
-sf/harrison-waterfront.ts,143,6,6,blocked,sfB5:done,sf/ec4-podium.ts
+sf/harrison-waterfront.ts,143,6,6,ready,sfB5:done,
 sf/hospitals.ts,196,11,13,ready,sfB5:done,
 sf/hua-zang-si.ts,115,1,1,blocked,,sf/macang.ts
 sf/hyde-pier.ts,82,1,1,ready,,
@@ -862,14 +862,14 @@ sf/ica-montgomery.ts,245,1,1,ready,,
 sf/kezar.ts,120,4,4,ready,recipes:done,
 sf/kit-churches.ts,290,18,18,ready,sfB3:done,
 sf/legion.ts,266,3,3,ready,agent-haiku31:done,
-sf/libraries.ts,94,5,5,ready,,
+sf/libraries.ts,94,5,5,ready,lmT2:done,
 sf/lombard.ts,221,1,1,ready,,
 sf/lone-mountain.ts,137,2,2,ready,,
 sf/lyon-steps.ts,247,1,0,ready,,
 sf/macang.ts,169,2,2,ready,,
 sf/margot.ts,232,1,1,ready,,
 sf/marina-library.ts,56,1,1,ready,,
-sf/marina.ts,132,3,12,ready,,
+sf/marina.ts,132,3,12,ready,lmT5:claim,
 sf/market-fidi.ts,4380,311,312,ready,sfB4:done,
 sf/market-upper.ts,159,7,7,ready,sfB5:done,
 sf/marquis.ts,136,1,1,ready,,
@@ -885,7 +885,7 @@ sf/minor/ggp-pedestals.ts,88,3,3,ready,sfB7:claim,
 sf/minor/goethe-schiller.ts,60,1,1,ready,,
 sf/minor/halleck.ts,51,1,1,ready,,
 sf/minor/holocaust-memorial.ts,63,1,1,ready,,
-sf/minor/huntington-park.ts,74,2,2,blocked,,paris/monuments/minor/monument-kit.ts
+sf/minor/huntington-park.ts,74,2,2,ready,,
 sf/minor/legion-equestrians.ts,76,2,2,ready,sfB7:claim,
 sf/minor/pioneer-monument.ts,93,1,1,ready,,
 sf/minor/prayerbook-cross.ts,76,1,1,ready,,
@@ -893,32 +893,32 @@ sf/minor/rickey.ts,60,2,2,ready,,
 sf/minor/serra-ballast.ts,46,1,1,ready,,
 sf/minor/sf-figure-pedestals.ts,152,4,4,ready,sfB7:claim,
 sf/minor/sf-gap-pieces.ts,95,2,2,ready,,
-sf/minor/sf-memorials.ts,167,8,8,ready,,
-sf/minor/sf-modern-pieces.ts,166,7,7,ready,,
+sf/minor/sf-memorials.ts,167,8,8,ready,sfS21:done,
+sf/minor/sf-modern-pieces.ts,166,7,7,ready,sfS21:done,
 sf/minor/sugimoto-point-of-infinity.ts,43,1,1,ready,,
 sf/misfit-toys.ts,196,2,2,ready,,
 sf/mission-bay.ts,1104,32,54,ready,sfB7:claim,
 sf/mission-tenth.ts,204,1,1,blocked,,sf/margot.ts
 sf/mission-towers.ts,64,2,2,ready,sfB3:done,
-sf/monuments.ts,107,5,5,ready,,
-sf/moscone-south.ts,463,2,2,blocked,,sf/yerba-buena.ts
-sf/ms-edges.ts,367,4,4,blocked,,parts.ts sf/moscone-south.ts
-sf/ms-gardens.ts,753,1,1,blocked,,parts.ts sf/moscone-south.ts
-sf/ms-west.ts,663,3,3,blocked,,parts.ts sf/moscone-south.ts
+sf/monuments.ts,107,5,5,ready,lmT5:claim,
+sf/moscone-south.ts,463,2,2,ready,,
+sf/ms-edges.ts,367,4,4,ready,,
+sf/ms-gardens.ts,753,1,1,ready,,
+sf/ms-west.ts,663,3,3,ready,,
 sf/muni-pier.ts,101,1,1,ready,,
 sf/mural-alleys.ts,62,2,2,ready,,
 sf/new-mission.ts,61,1,1,ready,,
-sf/oddities.ts,390,3,3,ready,recipes:done,
+sf/oddities.ts,390,3,3,ready,lmT1:done,
 sf/painted-ladies.ts,118,7,7,ready,sfF1:done,
 sf/palace-of-fine-arts.ts,327,1,1,V,agent-haiku31:done,
 sf/park-buildings.ts,90,2,2,ready,,
-sf/park-sights.ts,345,9,9,ready,,
+sf/park-sights.ts,345,9,9,ready,sfS21:done,
 sf/park-tower.ts,111,1,1,ready,,
 sf/peace-pagoda.ts,210,1,1,ready,,
-sf/pickwick.ts,76,3,3,blocked,,parts.ts
+sf/pickwick.ts,76,3,3,ready,lmT2:done,
 sf/pier27.ts,203,1,1,ready,,
-sf/pier39-fronts.ts,421,4,4,blocked,,sf/wharf-carnival.ts
-sf/pier39-style.ts,1396,23,23,blocked,,sf/wharf-carnival.ts ../../city/sf/pier39-route.ts
+sf/pier39-fronts.ts,421,4,4,ready,lmT5:claim,
+sf/pier39-style.ts,1396,23,23,ready,sfP21:done,
 sf/pier39.ts,208,4,12,ready,sfB4:done,
 sf/piers.ts,215,22,18,ready,sfP1:done,
 sf/pitstop.ts,53,1,21,ready,,
@@ -926,7 +926,7 @@ sf/point-bonita.ts,57,2,2,ready,,
 sf/portals.ts,76,2,5,ready,,
 sf/portsmouth.ts,431,2,2,ready,,
 sf/prominent.ts,226,15,15,ready,sfB3:done,
-sf/recipes.ts,220,241,191,ready,,
+sf/recipes.ts,220,241,191,ready,lmT5:claim,
 sf/ring-tower.ts,207,4,4,ready,sfF2:done,
 sf/rocks.ts,68,1,3,ready,,
 sf/salesforce-tower.ts,85,1,1,V,,
@@ -938,38 +938,38 @@ sf/scratch-3.ts,239,4,4,ready,,
 sf/sea-lions.ts,251,1,1,ready,,
 sf/seward-slides.ts,97,1,1,ready,,
 sf/sfmoma.ts,322,1,1,ready,,
-sf/sheds.ts,68,3,3,ready,,
+sf/sheds.ts,68,3,3,ready,lmT5:claim,
 sf/shell-building.ts,75,2,2,ready,sfB4:done,
-sf/ships.ts,232,8,8,ready,,
-sf/showpieces/aronson.ts,338,1,1,blocked,,sf/districts/market-west.ts
+sf/ships.ts,232,8,8,ready,sfS21:done,
+sf/showpieces/aronson.ts,338,1,1,ready,,
 sf/showpieces/bank-of-italy.ts,342,1,1,ready,,
-sf/showpieces/bethlehem-steel.ts,370,1,1,blocked,,sf/districts/market-west.ts
-sf/showpieces/california-465.ts,416,1,1,blocked,,sf/districts/market-west.ts
-sf/showpieces/cathedral-apartments.ts,505,1,1,blocked,,sf/districts/market-west.ts
+sf/showpieces/bethlehem-steel.ts,370,1,1,ready,,
+sf/showpieces/california-465.ts,416,1,1,ready,,
+sf/showpieces/cathedral-apartments.ts,505,1,1,ready,,
 sf/showpieces/custom-house.ts,450,1,1,ready,,
-sf/showpieces/de-young-building.ts,343,1,1,blocked,,sf/districts/market-west.ts
+sf/showpieces/de-young-building.ts,343,1,1,ready,,
 sf/showpieces/embarcadero-center.ts,302,1,5,ready,,
-sf/showpieces/fairmont.ts,570,1,1,blocked,,sf/districts/market-west.ts
+sf/showpieces/fairmont.ts,570,1,1,ready,,
 sf/showpieces/grace-cathedral.ts,846,1,1,ready,,
 sf/showpieces/haas-lilienthal.ts,470,1,1,ready,,
-sf/showpieces/holy-virgin.ts,439,1,1,blocked,,sf/districts/market-west.ts
+sf/showpieces/holy-virgin.ts,439,1,1,ready,,
 sf/showpieces/hunter-dulin.ts,477,1,1,ready,,
 sf/showpieces/mark-hopkins.ts,517,1,1,ready,,
-sf/showpieces/mills.ts,472,2,2,blocked,,sf/districts/market-west.ts
+sf/showpieces/mills.ts,472,2,2,ready,,
 sf/showpieces/mission-dolores.ts,429,1,1,ready,,
-sf/showpieces/new-montgomery-140.ts,355,1,1,blocked,,sf/districts/market-west.ts
-sf/showpieces/ninth-circuit.ts,542,1,1,blocked,,sf/districts/market-west.ts
+sf/showpieces/new-montgomery-140.ts,355,1,1,ready,,
+sf/showpieces/ninth-circuit.ts,542,1,1,ready,,
 sf/showpieces/one-oh-one-california.ts,416,1,1,ready,,
-sf/showpieces/palace-hotel.ts,447,1,1,blocked,,sf/districts/market-west.ts
+sf/showpieces/palace-hotel.ts,447,1,1,ready,,
 sf/showpieces/phelan-building.ts,469,1,1,ready,,
-sf/showpieces/russ-building.ts,396,1,1,blocked,,sf/districts/market-west.ts
-sf/showpieces/sherith-israel.ts,629,1,1,blocked,,sf/districts/market-west.ts
+sf/showpieces/russ-building.ts,396,1,1,ready,,
+sf/showpieces/sherith-israel.ts,629,1,1,ready,,
 sf/speaker-towers.ts,64,5,5,ready,sfF2:done,
 sf/st-anne.ts,374,1,1,ready,,
 sf/st-ignatius.ts,175,1,1,blocked,,sf/macang.ts
 sf/st-marys.ts,107,1,1,ready,,
 sf/stevenson-place.ts,152,1,0,ready,sfB4:done,
-sf/strawberry-hill.ts,373,5,5,ready,,
+sf/strawberry-hill.ts,373,5,5,ready,lmT5:claim,
 sf/sutro-base.ts,51,2,21,ready,recipes:done,
 sf/sutro-tower.ts,167,2,1,ready,,
 sf/tea-garden-landscape.ts,421,1,1,blocked,,sf/tea-garden-layout.ts
@@ -978,19 +978,19 @@ sf/tea-garden-pagoda.ts,244,1,1,blocked,,sf/tea-garden-kit.ts
 sf/tea-garden-south-gate.ts,201,1,1,blocked,,sf/tea-garden-kit.ts
 sf/tea-garden-temple-gate.ts,224,1,1,blocked,,sf/tea-garden-kit.ts
 sf/tea-garden.ts,182,3,4,blocked,,sf/tea-garden-landscape.ts sf/tea-garden-pagoda.ts sf/tea-garden-main-gate.ts sf/tea-garden-temple-gate.ts sf/tea-garden-south-gate.ts
-sf/thirty-otis.ts,150,4,4,ready,,
+sf/thirty-otis.ts,150,4,4,ready,lmT5:claim,
 sf/tiburon-depot.ts,79,1,1,ready,,
 sf/transamerica.ts,92,1,1,V,,
 sf/treasure-island.ts,161,2,3,ready,,
-sf/waterfront-2.ts,114,1,1,blocked,,sf/wharf-carnival.ts
+sf/waterfront-2.ts,114,1,1,ready,,
 sf/weill.ts,54,1,1,ready,,
-sf/wharf-carnival.ts,814,12,14,blocked,,sf/marina.ts sf/wharf-docks.ts ../../city/sf/bridges.ts
-sf/wharf-landside.ts,1984,20,20,blocked,,sf/wharf-carnival.ts sf/wharf-shops.ts sf/wharf-loud.ts
-sf/wharf-shops.ts,2414,34,34,blocked,,sf/wharf-carnival.ts sf/wharf-loud.ts
+sf/wharf-carnival.ts,814,12,14,blocked,sfW20:done,sf/wharf-docks.ts ../../city/sf/bridges.ts
+sf/wharf-landside.ts,1984,20,20,ready,sfW20:done,
+sf/wharf-shops.ts,2414,34,34,ready,sfW20:done,
 sf/wharf.ts,61,1,1,ready,,
 sf/wiggle.ts,61,1,1,ready,,
 sf/womens-building.ts,90,1,1,ready,sfB4:done,
-sf/ybca.ts,1270,2,2,blocked,,parts.ts sf/yerba-buena.ts
-sf/ybi-light.ts,126,4,4,ready,,
-sf/yerba-buena.ts,1127,6,6,ready,,
+sf/ybca.ts,1270,2,2,blocked,,parts.ts
+sf/ybi-light.ts,126,4,4,ready,lmT5:claim,
+sf/yerba-buena.ts,1127,6,6,ready,sfS21:done,
 tower.ts,691,110,46,ready,,
