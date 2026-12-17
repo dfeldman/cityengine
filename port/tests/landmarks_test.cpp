@@ -23,6 +23,24 @@
 #include "landmarks/paris_fetes.hpp"
 #include "landmarks/paris_batch10_towers.hpp"
 #include "landmarks/paris_areva.hpp"
+#include "landmarks/paris_opera_comique.hpp"
+#include "landmarks/paris_cigale.hpp"
+#include "landmarks/paris_olympia.hpp"
+#include "landmarks/paris_tour_eria.hpp"
+#include "landmarks/paris_la_pacific.hpp"
+#include "landmarks/paris_observatoire.hpp"
+#include "landmarks/paris_egalite.hpp"
+#include "landmarks/paris_tour_franklin.hpp"
+#include "landmarks/paris_tour_emblem.hpp"
+#include "landmarks/paris_observatoire_fountain.hpp"
+#include "landmarks/paris_lapin_agile.hpp"
+#include "landmarks/paris_tour_basalte.hpp"
+#include "landmarks/paris_societe_generale.hpp"
+#include "landmarks/paris_les_gemeaux.hpp"
+#include "landmarks/paris_legion_honneur.hpp"
+#include "landmarks/paris_campusea.hpp"
+#include "landmarks/paris_tour_voltaire.hpp"
+#include "landmarks/paris_tour_sequoia.hpp"
 #include "landmarks/paris_brongniart.hpp"
 #include "landmarks/paris_espace21.hpp"
 #include "landmarks/paris_quartier_audran_b.hpp"
@@ -53,6 +71,7 @@
 #include "landmarks/sf_facade_rows.hpp"
 #include "landmarks/sf_tower_rows.hpp"
 #include "landmarks/sf_piers.hpp"
+#include "landmarks/sf_batch_1006.hpp"
 #include "landmarks/sf_painted_ladies.hpp"
 #include "landmarks/sf_church.hpp"
 #include "landmarks/sf_ring_tower.hpp"
@@ -592,6 +611,24 @@ static void build(const std::string& name, MeshBuilder& m, const Json& fit) {
   else if (name == "institutWings") institutWings(m, f);
   else if (name == "grandeArche") grandeArche(m, f);
   else if (name == "areva") areva(m, f);
+  else if (name == "operaComique") operaComique(m, f);
+  else if (name == "cigale") cigale(m, f);
+  else if (name == "olympia") olympia(m, f);
+  else if (name == "tourEria") tourEria(m, f);
+  else if (name == "laPacific") laPacific(m, f);
+  else if (name == "observatoire") observatoire(m, f);
+  else if (name == "egalite") egalite(m, f);
+  else if (name == "tourFranklin") tourFranklin(m, f);
+  else if (name == "tourEmblem") tourEmblem(m, f);
+  else if (name == "observatoireFountain") observatoireFountain(m, f);
+  else if (name == "lapinAgile") lapinAgile(m, f);
+  else if (name == "tourBasalte") tourBasalte(m, f);
+  else if (name == "societeGenerale") societeGenerale(m, f);
+  else if (name == "lesGemeaux") lesGemeaux(m, f);
+  else if (name == "legionHonneur") legionHonneur(m, f);
+  else if (name == "campusea") campusea(m, f);
+  else if (name == "tourVoltaire") tourVoltaire(m, f);
+  else if (name == "tourSequoia") tourSequoia(m, f);
   else if (name == "brongniart") brongniart(m, f);
   else if (name == "espace21") espace21(m, f);
   else if (name == "quartierAudranB") quartierAudranB(m, f);
@@ -926,6 +963,7 @@ static void build(const std::string& name, MeshBuilder& m, const Json& fit) {
   else if (sf_recipe_rows::has(name)) sf_recipe_rows::build(name, m, f);  // generated: port/tools/gen-recipe-rows.ts
   else if (sf_facade_rows::has(name)) sf_facade_rows::build(name, m, f);  // generated: port/tools/gen-facade-rows.ts
   else if (sf_piers_ts::has(name)) sf_piers_ts::build(name, m, f);  // piers.ts
+  else if (sf_batch_1006::has(name)) sf_batch_1006::build(name, m, f);  // batch-1006.ts (owner list 2026-10-06)
   else if (sf_painted_ladies_ts::has(name)) sf_painted_ladies_ts::build(name, m, f);  // painted-ladies.ts
   else if (sf_church_ts::has(name)) sf_church_ts::build(name, m, f);  // kit-demo.ts church rows
   else if (sf_ring_tower_ts::has(name)) sf_ring_tower_ts::build(name, m, f);  // ring-tower.ts

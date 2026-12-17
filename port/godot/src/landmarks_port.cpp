@@ -32,6 +32,24 @@
 #include "landmarks/paris_institut_wings.hpp"
 #include "landmarks/paris_grande_arche.hpp"
 #include "landmarks/paris_areva.hpp"
+#include "landmarks/paris_opera_comique.hpp"
+#include "landmarks/paris_cigale.hpp"
+#include "landmarks/paris_olympia.hpp"
+#include "landmarks/paris_tour_eria.hpp"
+#include "landmarks/paris_la_pacific.hpp"
+#include "landmarks/paris_observatoire.hpp"
+#include "landmarks/paris_egalite.hpp"
+#include "landmarks/paris_tour_franklin.hpp"
+#include "landmarks/paris_tour_emblem.hpp"
+#include "landmarks/paris_observatoire_fountain.hpp"
+#include "landmarks/paris_lapin_agile.hpp"
+#include "landmarks/paris_tour_basalte.hpp"
+#include "landmarks/paris_societe_generale.hpp"
+#include "landmarks/paris_les_gemeaux.hpp"
+#include "landmarks/paris_legion_honneur.hpp"
+#include "landmarks/paris_campusea.hpp"
+#include "landmarks/paris_tour_voltaire.hpp"
+#include "landmarks/paris_tour_sequoia.hpp"
 #include "landmarks/paris_brongniart.hpp"
 #include "landmarks/paris_espace21.hpp"
 #include "landmarks/paris_quartier_audran_b.hpp"
@@ -62,6 +80,7 @@
 #include "landmarks/sf_facade_rows.hpp"
 #include "landmarks/sf_tower_rows.hpp"
 #include "landmarks/sf_piers.hpp"
+#include "landmarks/sf_batch_1006.hpp"
 #include "landmarks/sf_painted_ladies.hpp"
 #include "landmarks/sf_church.hpp"
 #include "landmarks/sf_ring_tower.hpp"
@@ -295,6 +314,24 @@ static const std::unordered_map<std::string, BuildFn>& table() {
     {"institutWings", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::institutWings(mb, p.built); }},
     {"grandeArche", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::grandeArche(mb, p.built); }},
     {"areva", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::areva(mb, p.built); }},
+    {"operaComique", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::operaComique(mb, p.built); }},
+    {"cigale", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::cigale(mb, p.built); }},
+    {"olympia", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::olympia(mb, p.built); }},
+    {"tourEria", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::tourEria(mb, p.built); }},
+    {"laPacific", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::laPacific(mb, p.built); }},
+    {"observatoire", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::observatoire(mb, p.built); }},
+    {"egalite", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::egalite(mb, p.built); }},
+    {"tourFranklin", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::tourFranklin(mb, p.built); }},
+    {"tourEmblem", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::tourEmblem(mb, p.built); }},
+    {"observatoireFountain", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::observatoireFountain(mb, p.built); }},
+    {"lapinAgile", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::lapinAgile(mb, p.built); }},
+    {"tourBasalte", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::tourBasalte(mb, p.built); }},
+    {"societeGenerale", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::societeGenerale(mb, p.built); }},
+    {"lesGemeaux", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::lesGemeaux(mb, p.built); }},
+    {"legionHonneur", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::legionHonneur(mb, p.built); }},
+    {"campusea", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::campusea(mb, p.built); }},
+    {"tourVoltaire", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::tourVoltaire(mb, p.built); }},
+    {"tourSequoia", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::tourSequoia(mb, p.built); }},
     {"brongniart", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::brongniart(mb, p.built); }},
     {"espace21", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::espace21(mb, p.built); }},
     {"quartierAudranB", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::quartierAudranB(mb, p.built); }},
@@ -610,14 +647,14 @@ static const std::unordered_map<std::string, BuildFn>& table() {
   };
   return T;
 }
-bool isPorted(const std::string& name) { return table().count(name) != 0 || geo::sf_recipe_rows::has(name) || geo::sf_facade_rows::has(name) || geo::sf_tower_rows::has(name) || geo::sf_piers_ts::has(name) || geo::sf_painted_ladies_ts::has(name) || geo::sf_church_ts::has(name) || geo::sf_ring_tower_ts::has(name) || geo::sf_speaker_towers_ts::has(name) || geo::sf_bart_plazas_ts::has(name) || geo::sf_classical_column_ts::has(name) || geo::sf_flower_gardens_ts::has(name) || geo::paris_tower_rows::has(name); }  // + SF recipe and facade rows (generated)
+bool isPorted(const std::string& name) { return table().count(name) != 0 || geo::sf_recipe_rows::has(name) || geo::sf_facade_rows::has(name) || geo::sf_tower_rows::has(name) || geo::sf_piers_ts::has(name) || geo::sf_batch_1006::has(name) || geo::sf_painted_ladies_ts::has(name) || geo::sf_church_ts::has(name) || geo::sf_ring_tower_ts::has(name) || geo::sf_speaker_towers_ts::has(name) || geo::sf_bart_plazas_ts::has(name) || geo::sf_classical_column_ts::has(name) || geo::sf_flower_gardens_ts::has(name) || geo::paris_tower_rows::has(name); }  // + SF recipe and facade rows (generated)
 
 bool build(const Input& in, const HeightAt& h, Output& out) {
   const geo::Placement p = place(in, h);
   geo::MeshBuilder mb;
   const auto it = table().find(in.proc);
   if (it == table().end()) {
-    try { if (!geo::sf_recipe_rows::build(in.proc, mb, p.built) && !geo::sf_facade_rows::build(in.proc, mb, p.built) && !geo::sf_tower_rows::build(in.proc, mb, p.built) && !geo::sf_piers_ts::build(in.proc, mb, p.built) && !geo::sf_painted_ladies_ts::build(in.proc, mb, p.built) && !geo::sf_church_ts::build(in.proc, mb, p.built) && !geo::sf_ring_tower_ts::build(in.proc, mb, p.built) && !geo::sf_speaker_towers_ts::build(in.proc, mb, p.built) && !geo::sf_bart_plazas_ts::build(in.proc, mb, p.built) && !geo::sf_classical_column_ts::build(in.proc, mb, p.built) && !geo::sf_flower_gardens_ts::build(in.proc, mb, p.built) && !geo::paris_tower_rows::build(in.proc, mb, p.built)) return false; }
+    try { if (!geo::sf_recipe_rows::build(in.proc, mb, p.built) && !geo::sf_facade_rows::build(in.proc, mb, p.built) && !geo::sf_tower_rows::build(in.proc, mb, p.built) && !geo::sf_piers_ts::build(in.proc, mb, p.built) && !geo::sf_batch_1006::build(in.proc, mb, p.built) && !geo::sf_painted_ladies_ts::build(in.proc, mb, p.built) && !geo::sf_church_ts::build(in.proc, mb, p.built) && !geo::sf_ring_tower_ts::build(in.proc, mb, p.built) && !geo::sf_speaker_towers_ts::build(in.proc, mb, p.built) && !geo::sf_bart_plazas_ts::build(in.proc, mb, p.built) && !geo::sf_classical_column_ts::build(in.proc, mb, p.built) && !geo::sf_flower_gardens_ts::build(in.proc, mb, p.built) && !geo::paris_tower_rows::build(in.proc, mb, p.built)) return false; }
     catch (const std::exception&) { return false; }  // SF recipe/facade rows (port/tools/gen-*-rows.ts); a thrown build draws nothing, as the TS loader catches it
   }
   else if (it->second) it->second(mb, p, in);

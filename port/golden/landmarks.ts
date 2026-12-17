@@ -221,6 +221,24 @@ import { quartierAudranA } from '../../src/render/landmarks/paris/defense2/quart
 import { quartierAudranB } from '../../src/render/landmarks/paris/defense2/quartierAudranB.ts'
 import { espace21 } from '../../src/render/landmarks/paris/defense2/espace21.ts'
 import { brongniart } from '../../src/render/landmarks/paris/palaces/brongniart.ts'
+import { tourSequoia } from '../../src/render/landmarks/paris/defense2/tourSequoia.ts'
+import { tourVoltaire } from '../../src/render/landmarks/paris/defense2/tourVoltaire.ts'
+import { campusea } from '../../src/render/landmarks/paris/defense2/campusea.ts'
+import { legionHonneur } from '../../src/render/landmarks/paris/palaces/legion-honneur.ts'
+import { lesGemeaux } from '../../src/render/landmarks/paris/defense2/lesGemeaux.ts'
+import { societeGenerale } from '../../src/render/landmarks/paris/defense2/societeGenerale.ts'
+import { tourBasalte } from '../../src/render/landmarks/paris/defense2/tourBasalte.ts'
+import { lapinAgile } from '../../src/render/landmarks/paris/palaces/lapin-agile.ts'
+import { observatoireFountain } from '../../src/render/landmarks/paris/palaces/observatoire-fountain.ts'
+import { tourEmblem } from '../../src/render/landmarks/paris/defense2/tourEmblem.ts'
+import { tourFranklin } from '../../src/render/landmarks/paris/defense2/tourFranklin.ts'
+import { egalite } from '../../src/render/landmarks/paris/defense2/egalite.ts'
+import { observatoire } from '../../src/render/landmarks/paris/palaces/observatoire.ts'
+import { laPacific } from '../../src/render/landmarks/paris/defense2/laPacific.ts'
+import { tourEria } from '../../src/render/landmarks/paris/defense2/tourEria.ts'
+import { olympia } from '../../src/render/landmarks/paris/palaces/olympia.ts'
+import { cigale } from '../../src/render/landmarks/paris/palaces/cigale.ts'
+import { operaComique } from '../../src/render/landmarks/paris/palaces/opera-comique.ts'
 
 const arg = (k: string, d: string): string => process.argv.find((a) => a.startsWith(k + '='))?.slice(k.length + 1) ?? d
 const OUT = arg('out', 'port/golden/out/landmarks.jsonl'), RAND = +arg('rand', '40')
@@ -874,6 +892,24 @@ lm('quartierAudranA', quartierAudranA, { hx: 20, hz: 20, height: 44.4 })
 lm('quartierAudranB', quartierAudranB, { hx: 20, hz: 20, height: 44.5 })
 lm('espace21', espace21, { hx: 20, hz: 20, height: 40 })
 lm('brongniart', brongniart, { hx: 35.7, hz: 39.6, height: 20, ring: rr(35.7, 39.6) })
+lm('tourSequoia', tourSequoia, { hx: 20, hz: 20, height: 119 })
+lm('tourVoltaire', tourVoltaire, { hx: 20, hz: 20, height: 84 })
+lm('campusea', campusea, { hx: 20, hz: 20, height: 62.9 })
+lm('legionHonneur', legionHonneur, { hx: 35.1, hz: 42, height: 14.3, ring: rr(35.1, 42) })
+lm('lesGemeaux', lesGemeaux, { hx: 20, hz: 20, height: 63.7 })
+lm('societeGenerale', societeGenerale, { hx: 20, hz: 20, height: 42.8 })
+lm('tourBasalte', tourBasalte, { hx: 20, hz: 20, height: 52 })
+lm('lapinAgile', lapinAgile, { hx: 4.2, hz: 6.7, height: 7.1, ring: rr(4.2, 6.7) })
+lm('observatoireFountain', observatoireFountain, { hx: 12, hz: 12, height: 11.7, ring: rr(12, 12) })
+lm('tourEmblem', tourEmblem, { hx: 20, hz: 20, height: 97.6 })
+lm('tourFranklin', tourFranklin, { hx: 20, hz: 20, height: 115 })
+lm('egalite', egalite, { hx: 20, hz: 20, height: 51.4, ring: rr(20, 20) })
+lm('observatoire', observatoire, { hx: 47.7, hz: 23.1, height: 30, ring: rr(47.7, 23.1) })
+lm('laPacific', laPacific, { hx: 20, hz: 20, height: 90.6, ring: rr(20, 20) })
+lm('tourEria', tourEria, { hx: 20, hz: 20, height: 55 })
+lm('olympia', olympia, { hx: 4.5, hz: 6.2, height: 23.4, ring: rr(4.5, 6.2) })
+lm('cigale', cigale, { hx: 21.05, hz: 22.6, height: 25.5, ring: rr(21.05, 22.6) })
+lm('operaComique', operaComique, { hx: 15.2, hz: 28.5, height: 29.2, ring: rr(15.2, 28.5) })
 // ---- parisCivic (recipes.ts) and what it stands on: civic, hotel, facade, church, tower ----
 const rectRing = (hx: number, hz: number) => [{ x: -hx, z: -hz }, { x: hx, z: -hz }, { x: hx, z: hz }, { x: -hx, z: hz }]
 const cv = (kit: any, hx: number, hz: number, height: number, extra: any = {}): void =>
@@ -932,6 +968,8 @@ for (const r of (JSON.parse(readFileSync('port/golden/sf-recipe-rows.json', 'utf
 { const TR = JSON.parse(readFileSync('port/golden/sf-tower-rows.json', 'utf8')) as { fits: any[]; rows: { key: string }[] }; for (const r of TR.rows) for (const fit of TR.fits) lm(r.key, SF_BUILDERS[r.key], fit) }
 // ---- SF piers (piers.ts): the shared pier() builder's 22 keys, ported in geo/landmarks/sf_piers.hpp
 { const PIER_KEYS = ['pier1', 'pier3', 'pier5', 'pier9', 'pier15', 'pier17', 'pier19', 'pier23', 'pier24', 'pier26', 'pier28', 'pier29', 'pier31', 'pier33', 'pier35', 'pier38', 'pier40', 'pier45', 'pier48', 'fortMasonPier1', 'fortMasonPier2', 'fortMasonPier3']; const PIER_FITS = [{ hx: 12, hz: 9, height: 30, ring: rr(12, 9) }, { hx: 8, hz: 14, height: 0 }, { hx: 40, hz: 14, height: 14 }]; for (const k of PIER_KEYS) for (const fit of PIER_FITS) lm(k, SF_BUILDERS[k], fit) }
+// ---- SF batch-1006 (batch-1006.ts, owner list 2026-10-06): ported in geo/landmarks/sf_batch_1006.hpp
+{ const B1006_KEYS = ['windArrows', 'fortMasonGate', 'alcatrazSmokestack', 'angelLight', 'detentionBarracks', 'brickParkRestaurant', 'pierBarrelHouse', 'haskellHouse', 'generalsResidence']; for (const k of B1006_KEYS) for (const fit of [{ hx: 12, hz: 9, height: 30, ring: rr(12, 9) }, { hx: 8, hz: 14, height: 0 }, { hx: 40, hz: 14, height: 14 }]) lm(k, SF_BUILDERS[k], fit) }
 // ---- SF painted ladies (painted-ladies.ts) and church rows (kit-demo.ts): ported in geo/landmarks/sf_painted_ladies.hpp, sf_church.hpp
 { const LADY_FITS = [{ hx: 4.5, hz: 9, height: 12 }, { hx: 3, hz: 7, height: 10 }]; for (const k of ['paintedLady710', 'paintedLady712', 'paintedLady714', 'paintedLady716', 'paintedLady718', 'paintedLady720', 'paintedLady722']) for (const fit of LADY_FITS) lm(k, SF_BUILDERS[k], fit) }
 { const CHURCH_FIT = { hx: 10, hz: 17, height: 16 }; for (const k of ['kit_church_churchTower', 'kit_church_churchTower_parapet', 'kit_church_churchTower_lantern', 'kit_church_gothic', 'kit_church_brick', 'kit_church_baroque', 'kit_church_mission', 'kit_church_basilica', 'kit_church_hall']) lm(k, SF_BUILDERS[k], CHURCH_FIT) }
