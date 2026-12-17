@@ -23,6 +23,14 @@
 #include "paris_lmf4_r.hpp"
 #include "paris_lmf4_s.hpp"
 #include "paris_lmf4_t.hpp"
+#include "paris_lmf7_a.hpp"
+#include "paris_lmf7_b.hpp"
+#include "paris_lmf7_c.hpp"
+#include "paris_lmf7_d.hpp"
+#include "paris_lmf7_e.hpp"
+#include "paris_lmf7_f.hpp"
+#include "paris_lmf7_g.hpp"
+#include "paris_batch3_malls.hpp"
 //@@INCLUDES
 
 namespace geo {
@@ -53,6 +61,14 @@ inline const std::unordered_map<std::string, Fn>& tbl() {
     {"hopitalSaintLouis", &geo::lmf4::hsl_ts::hopitalSaintLouis},
     {"sacreCoeurTerraces", &geo::lmf4::sctr_ts::sacreCoeurTerraces},
     {"auteuilGrounds", &geo::lmf4::auteuil_ts::auteuilGrounds},
+    {"arenesLutece", &geo::lmf4::arenes_ts::arenesLutece},
+    {"valDeGrace", &geo::lmf4::vdgc_ts::valDeGrace},
+    {"montparnasseFull", &geo::lmf4::montpfull_ts::montparnasseFull},
+    {"gabrielPalaces", &geo::lmf4::gabriel_ts::gabrielPalaces},
+    {"trocaderoParvis", &geo::lmf4::trocparvis_ts::trocaderoParvis},
+    {"grandesSerres", &geo::lmf4::serres_ts::grandesSerres},
+    {"grandeMosquee", &geo::lmf4::mosquee_ts::grandeMosquee},
+    {"bercy2", &geo::batch3_malls::bercy2},
 //@@ROWS
   };
   return T;

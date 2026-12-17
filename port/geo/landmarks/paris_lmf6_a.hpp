@@ -229,7 +229,9 @@ constexpr double TW_U0 = -24.8; constexpr double TW_HALF = 2.15; constexpr doubl
 constexpr double APSE_N = 6; constexpr double APSE_R = 7.85; constexpr double CONE_H = 5.4;
 constexpr double LOW_U1 = 24.4; constexpr double LOW_HALF = 9.1; constexpr double LOW_H = 4.6;
 const char* const STONE = "#94856a"; const char* const TRIM = "#ab9c7e"; const char* const ROOF = "#4c5260"; const char* const GLASS = "#2e3648"; const char* const DOOR = "#7a4a2a"; const char* const DARK = "#27282c";
-const std::vector<EN> RING = {{-7.7, 7.7}, {-7.5, -12.1}, {-7.4, -20.8}, {-1.8, -20.8}, {-1.8, -24.8}, {2.5, -24.8}, {2.5, -23.2}, {3.8, -23.2}, {4.7, -22.4}, {4.7, -20.9}, {8.2, -20.9}, {7.9, 12.3}, {8.7, 12.4}, {8.7, 18.8}, {9.2, 18.8}, {9.2, 24.0}, {3.8, 23.9}, {3.8, 24.8}, {-3.8, 24.7}, {-3.8, 23.8}, {-9.2, 23.8}, {-9.1, 18.7}, {-8.9, 11.7}, {-7.7, 11.7}};
+const std::vector<EN> RING0 = {{-7.7, 7.7}, {-7.5, -12.1}, {-7.4, -20.8}, {-1.8, -20.8}, {-1.8, -24.8}, {2.5, -24.8}, {2.5, -23.2}, {3.8, -23.2}, {4.7, -22.4}, {4.7, -20.9}, {8.2, -20.9}, {7.9, 12.3}, {8.7, 12.4}, {8.7, 18.8}, {9.2, 18.8}, {9.2, 24.0}, {3.8, 23.9}, {3.8, 24.8}, {-3.8, 24.7}, {-3.8, 23.8}, {-9.2, 23.8}, {-9.1, 18.7}, {-8.9, 11.7}, {-7.7, 11.7}};
+inline std::vector<EN> makeRing() { std::vector<EN> r; for (const EN& q : RING0) r.push_back({q[0] + 0.2, q[1] - 0.1}); return r; }
+const std::vector<EN> RING = makeRing();
 }  // namespace jeannedarc_ts
 
 // chapelle-sainte-jeanne-d-arc.ts:32

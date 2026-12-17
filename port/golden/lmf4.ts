@@ -21,6 +21,14 @@ import { fers } from '../../src/render/landmarks/paris/monuments/fers.ts'
 import { hopitalSaintLouis } from '../../src/render/landmarks/paris/museums/hopital-saint-louis.ts'
 import { sacreCoeurTerraces } from '../../src/render/landmarks/paris/monuments/sacre-coeur-terraces.ts'
 import { auteuilGrounds } from '../../src/render/landmarks/paris/minor/auteuil.ts'
+import { arenesLutece } from '../../src/render/landmarks/paris/monuments/arenes-lutece.ts'
+import { valDeGrace } from '../../src/render/landmarks/paris/monuments/val-de-grace.ts'
+import { montparnasseFull } from '../../src/render/landmarks/paris/monuments/modern.ts'
+import { gabrielPalaces } from '../../src/render/landmarks/paris/gabriel-palaces.ts'
+import { trocaderoParvis } from '../../src/render/landmarks/paris/trocadero-parvis.ts'
+import { grandesSerres } from '../../src/render/landmarks/paris/venues/serres.ts'
+import { grandeMosquee } from '../../src/render/landmarks/paris/monuments/mosquee.ts'
+import { bercy2 } from '../../src/render/landmarks/paris/batch3/malls.ts'
 //@@IMPORTS
 
 type Entry = [string, (m: any, fit?: any) => void, any[]]
@@ -52,6 +60,14 @@ export function lf4(h: H): Entry[] {
     ['hopitalSaintLouis', hopitalSaintLouis, mk(60.35, 64.4, 24)],
     ['sacreCoeurTerraces', sacreCoeurTerraces, mk(40, 50, 8)],
     ['auteuilGrounds', auteuilGrounds, mk(100, 120, 3)],
+    ['arenesLutece', arenesLutece, NOFIT],
+    ['valDeGrace', valDeGrace, mk(29.7, 36.7, 60)],
+    ['montparnasseFull', montparnasseFull, mk(19.6, 31, 210)],
+    ['gabrielPalaces', gabrielPalaces, NOFIT],
+    ['trocaderoParvis', trocaderoParvis, NOFIT],
+    ['grandesSerres', grandesSerres, mk(60, 15, 20)],
+    ['grandeMosquee', grandeMosquee, mk(63.95, 52.25, 20)],
+    ['bercy2', bercy2, mk(94.1, 111.3, 25)],
 //@@ENTRIES
   ]
 }

@@ -112,7 +112,7 @@ inline void bercy2(MeshBuilder& out, const Fit& fit) {
     const Rgb G = hex("#465a64"), W = hex("#c5c9c8");
     for (int i = 0; i + 1 < (int)B.size(); i++) {
       const P2 a = B[i], b = B[i + 1];
-      const double nx = (b.z - a.z), nz = -(b.x - a.x), l = jsHypot({nx, nz}) || 1;
+      const double nx = (b.z - a.z), nz = -(b.x - a.x), l = jsOr1(jsHypot({nx, nz}));
       const V3 n = {nx / l, 0, nz / l};
       q.quad({{{a.x, 0, a.z}, {b.x, 0, b.z}, {b.x, EAVE, b.z}, {a.x, EAVE, a.z}}}, n, UV, i % 3 != 0 ? G : shade(G, 1.2), 0);
       q.quad({{{a.x + n[0] * 0.3, EAVE - 0.4, a.z + n[2] * 0.3}, {b.x + n[0] * 0.3, EAVE - 0.4, b.z + n[2] * 0.3}, {b.x + n[0] * 0.3, EAVE + 0.2, b.z + n[2] * 0.3}, {a.x + n[0] * 0.3, EAVE + 0.2, a.z + n[2] * 0.3}}}, n, UV, W, 0);

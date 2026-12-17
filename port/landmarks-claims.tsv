@@ -1102,3 +1102,42 @@ paris/venues/jean-bouin.ts	lmF4	2026-12-17	claimed	lmF4 long tail (paris_lmf4_*.
 paris/rivegauche/duo.ts	lmF4	2026-12-17	claimed	lmF4 long tail (paris_lmf4_*.hpp, dispatch paris_lmf4.hpp)
 paris/ecole-militaire.ts	lmF4	2026-12-17	claimed	lmF4 long tail (paris_lmf4_*.hpp, dispatch paris_lmf4.hpp)
 paris/temple-front.ts	lmF4	2026-12-17	claimed	lmF4 long tail (paris_lmf4_*.hpp, dispatch paris_lmf4.hpp)
+paris/catholic/{chapelle-de-conflans,chapelle-saint-sauveur,immaculee-conception-boulogne,maison-ephrem}.ts	lmF6	2026-12-17	done	paris_lmf6_a.hpp via paris_lmf6.hpp; LMONLY 0 failed (arche not yet run)
+sf/*(11 keys)	lmF5	2026-12-17	done	goldenGateValleyLibrary landsEndLookout_250216260 lottasFountain powellTurntable mu_208345091 mu_208795260 mu_219072560 mu_240219341 nationalMaritimeMuseum notreDameDesVictoires saintMarysChineseMission operaPlazaBlock operaPlazaTower via sf_lmf5.hpp (LMONLY 0 failed)
+paris/wall-fountain.ts	lmF5	2026-12-17	done	wallFountain via paris_lmf5_wall_fountain.hpp (kit kind/p; LMONLY 0 failed)
+paris/recipe/tower.ts	lmF8	2026-12-17	done	parisRecipe via paris_lmf8.hpp (kit JSON: fit.kit in test, kitJson in Godot)
+paris/versailles/road.ts	lmF8	2026-12-17	done	cloudStatues via paris_lmf8.hpp (lmC9 escalation resolved: topiary_cone.hpp)
+paris/venues/accor-arena.ts	lmF4	2026-12-17	done	lmF4 long tail (paris_lmf4_*.hpp, dispatch paris_lmf4.hpp); golden verified
+paris/museums/val-de-grace-hopital.ts	lmF4	2026-12-17	done	lmF4 long tail (paris_lmf4_*.hpp, dispatch paris_lmf4.hpp); golden verified
+paris/museums/hotel-dieu.ts	lmF4	2026-12-17	done	lmF4 long tail (paris_lmf4_*.hpp, dispatch paris_lmf4.hpp); golden verified
+paris/museums/hopital-saint-louis.ts	lmF4	2026-12-17	done	lmF4 long tail (paris_lmf4_*.hpp, dispatch paris_lmf4.hpp); golden verified
+paris/museums/prefecture-police.ts	lmF4	2026-12-17	done	lmF4 long tail (paris_lmf4_*.hpp, dispatch paris_lmf4.hpp); golden verified
+paris/museums/bnf-richelieu.ts	lmF4	2026-12-17	done	lmF4 long tail (paris_lmf4_*.hpp, dispatch paris_lmf4.hpp); golden verified
+paris/monuments/fers.ts	lmF4	2026-12-17	done	lmF4 long tail (paris_lmf4_*.hpp, dispatch paris_lmf4.hpp); golden verified
+paris/museums/faculte-medecine.ts	lmF4	2026-12-17	done	lmF4 long tail (paris_lmf4_*.hpp, dispatch paris_lmf4.hpp); golden verified
+paris/museums/faculte-pharmacie.ts	lmF4	2026-12-17	done	lmF4 long tail (paris_lmf4_*.hpp, dispatch paris_lmf4.hpp); golden verified
+paris/museums/ensam.ts	lmF4	2026-12-17	done	lmF4 long tail (paris_lmf4_*.hpp, dispatch paris_lmf4.hpp); golden verified
+paris/museums/mobilier-national.ts	lmF4	2026-12-17	done	lmF4 long tail (paris_lmf4_*.hpp, dispatch paris_lmf4.hpp); golden verified
+paris/monuments/sacre-coeur-terraces.ts	lmF4	2026-12-17	done	lmF4 long tail (paris_lmf4_*.hpp, dispatch paris_lmf4.hpp); golden verified
+paris/minor/auteuil.ts	lmF4	2026-12-17	done	lmF4 long tail (paris_lmf4_*.hpp, dispatch paris_lmf4.hpp); golden verified
+paris/monuments/hautes-herbes.ts	lmF4	2026-12-17	done	lmF4 long tail (paris_lmf4_*.hpp, dispatch paris_lmf4.hpp); golden verified
+paris/montmartre/apartments-78006277.ts	lmF4	2026-12-17	done	lmF4 long tail (paris_lmf4_*.hpp, dispatch paris_lmf4.hpp); golden verified
+paris/bugs/fulton.ts	lmF4	2026-12-17	done	lmF4 long tail (paris_lmf4_*.hpp, dispatch paris_lmf4.hpp); golden verified
+paris/bugs/stravinsky-square.ts	lmF4	2026-12-17	done	lmF4 long tail (paris_lmf4_*.hpp, dispatch paris_lmf4.hpp); golden verified
+paris/venues/parc-des-princes.ts	lmF4	2026-12-17	done	lmF4 long tail (paris_lmf4_*.hpp, dispatch paris_lmf4.hpp); golden verified
+paris/venues/jean-bouin.ts	lmF4	2026-12-17	done	lmF4 long tail (paris_lmf4_*.hpp, dispatch paris_lmf4.hpp); golden verified
+paris/rivegauche/duo.ts	lmF4	2026-12-17	done	lmF4 long tail (paris_lmf4_*.hpp, dispatch paris_lmf4.hpp); golden verified
+paris/ecole-militaire.ts	lmF4	2026-12-17	done	lmF4 long tail (paris_lmf4_*.hpp, dispatch paris_lmf4.hpp); golden verified
+paris/temple-front.ts	lmF4	2026-12-17	done	lmF4 long tail (paris_lmf4_*.hpp, dispatch paris_lmf4.hpp); golden verified
+paris/monuments/arenes-lutece.ts	lmF7	2026-12-17	done	arenesLutece, paris_lmf7_a.hpp; LMONLY golden 0 failed, Godot include list compiles
+paris/monuments/val-de-grace.ts	lmF7	2026-12-17	done	valDeGrace, paris_lmf7_b.hpp; LMONLY golden 0 failed, Godot include list compiles
+paris/monuments/modern.ts	lmF7	2026-12-17	done	montparnasseFull, paris_lmf7_c.hpp (Grande Arche was paris_grande_arche.hpp); LMONLY golden 0 failed, Godot include list compiles
+paris/gabriel-palaces.ts	lmF7	2026-12-17	done	gabrielPalaces, paris_lmf7_d.hpp; LMONLY golden 0 failed, Godot include list compiles
+paris/trocadero-parvis.ts	lmF7	2026-12-17	done	trocaderoParvis, paris_lmf7_e.hpp; LMONLY golden 0 failed, Godot include list compiles
+paris/venues/serres.ts	lmF7	2026-12-17	done	grandesSerres, paris_lmf7_f.hpp; LMONLY golden 0 failed, Godot include list compiles
+paris/monuments/mosquee.ts	lmF7	2026-12-17	done	grandeMosquee, paris_lmf7_g.hpp; LMONLY golden 0 failed, Godot include list compiles
+paris/batch3/malls.ts	lmF7	2026-12-17	done	bercy2 fixed (jsHypot(..) || 1 was a bool in C++: now jsOr1) and wired via paris_lmf4.hpp; LMONLY golden 0 failed, Godot include list compiles
+paris/catholic/chapelle-sainte-jeanne-d-arc.ts	lmF9	2026-12-17	done	paris_lmf6_a.hpp (ring .map offset fixed); LMONLY 0 failed
+paris/catholic/notre-dame-arche-alliance.ts	lmF9	2026-12-17	done	paris_lmf6_a.hpp; LMONLY 0 failed
+paris/catholic/{notre-dame-clignancourt,notre-dame-de-l-assomption,notre-dame-de-la-croix,notre-dame-de-la-gare,notre-dame-des-champs,notre-dame-du-travail,saint-jacques-haut-pas,saint-joseph-des-nations}.ts	lmF9	2026-12-17	done	paris_lmf6_b.hpp via paris_lmf6.hpp; LMONLY 0 failed
+paris/monuments/{notre-dame-de-lorette,saint-alexandre-nevsky,saint-ambroise,saint-francois-xavier,saint-jean-montmartre,saint-laurent,saint-nicolas-des-champs,chapelle-salpetriere}.ts + paris/saint-merri.ts	lmF11	2026-12-17	done	paris_lmf11_{a,b,c}.hpp, dispatch paris_lmf11.hpp; LMONLY 28 cases 0 failed

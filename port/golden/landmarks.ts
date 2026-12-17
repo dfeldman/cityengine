@@ -322,6 +322,8 @@ const arg = (k: string, d: string): string => process.argv.find((a) => a.startsW
 const OUT = arg('out', 'port/golden/out/landmarks.jsonl'), RAND = +arg('rand', '40')
 // streamed as emitted: holding every line in memory runs V8 out of heap once the golden passes ~2 GB
 mkdirSync(dirname(OUT), { recursive: true })
+// a scratch golden must not overwrite the shared one (agents did, twice, by passing the path positionally); checked before the open, which truncates
+if (process.env.LMONLY && OUT === 'port/golden/out/landmarks.jsonl') { console.error('LMONLY set: pass out=<scratch path>, the shared golden is not overwritten by a partial run'); process.exit(2) }
 const fd = openSync(OUT, 'w')
 let nLines = 0
 // closed on exit, so blocks appended at the end of this file still write (do not add a closeSync below)
@@ -1840,3 +1842,11 @@ import { LF5, LF5_WF } from './lmf5.ts'
 import { lf6 as LF6_lf6 } from './lmf6.ts'
 for (const [k, f, fits] of LF6_lf6({ frameFit, rr, rrAt })) for (const fit of fits) lm(k, f as any, fit)
 for (const [k, f, fits] of LF5_WF) for (const fit of fits) lm(k, f as any, fit)
+
+// lmF11: nine Paris churches (port/golden/lmf11.ts, port/geo/landmarks/paris_lmf11.hpp)
+import { lf11 as LF11_lf11 } from './lmf11.ts'
+for (const [k, f, fits] of LF11_lf11({ frameFit, rr, rrAt })) for (const fit of fits) lm(k, f as any, fit)
+
+// lmF8: parisRecipe, cloudStatues (port/golden/lmf8.ts, port/geo/landmarks/paris_lmf8.hpp)
+import { LF8 as LF8_run } from './lmf8.ts'
+LF8_run(lm as any, frameFit, rr)
