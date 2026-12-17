@@ -65,12 +65,39 @@ def walk(rel_dir):
     return out
 
 
+STATUE_ENTRIES = {'paris-centre': ('paris-statues.json', 'paris-statues-img2glb.json', 'versailles-vases.json'),
+                  'san-francisco': ('san-francisco-statues.json', 'san-francisco-statues-img2glb.json')}
+
+
+def placed_assets(city):
+    """Statue assets a placement in the city's own box uses (statues_port.cpp reads these entry files): only these
+    ship, not every model in the manifest (owner, 2026-12-16: "only if they're really used")."""
+    bb = bp.city_bbox(city)
+    out = set()
+    for f in STATUE_ENTRIES[city]:
+        p = os.path.join(REPO, 'public/landmarks', f)
+        if not os.path.exists(p):
+            continue
+        j = json.load(open(p))
+        ents = j if isinstance(j, list) else next((v for v in j.values() if isinstance(v, list)), [])
+        for e in ents:
+            if not e.get('asset'):
+                continue
+            # (an attached statue stands on a landmark, so it has no place of its own: always used)
+            if 'lat' in e and bb and not (bb['lat0'] <= e['lat'] <= bb['lat1'] and bb['lon0'] <= e['lon'] <= bb['lon1']):
+                continue
+            out.add(e['asset'])
+    return out
+
+
 def statue_models(city):
     p = os.path.join(REPO, STATUES[city])
     if not os.path.exists(p):
         return set()
-    out = set()
-    for m in json.load(open(p)).get('models', {}).values():
+    out, used = set(), placed_assets(city)
+    for key, m in json.load(open(p)).get('models', {}).items():
+        if key not in used:
+            continue
         path, lods = m.get('path', ''), int(m.get('lods', 1) or 1)
         if not path:
             continue

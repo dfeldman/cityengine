@@ -110,7 +110,7 @@ Done:
   | paris-basic | 12,846 | 151 MB |
   | sf-basic | 9,359 | 58 MB |
   | sf-advanced | 37 | 31 MB |
-  | paris-advanced | 1,935 (all statue LODs) | about 1.3 GB, not built yet |
+  | paris-advanced | 1,439 (statue models, both LODs) | 1.0 GB |
 
 - **Proof:** with `--repo` pointing at an empty folder and `--packs-only`, rides pass for paris shared+basic,
   sf shared+basic, and sf shared+basic+advanced.
@@ -127,7 +127,12 @@ Done:
     - a tampered sha256 fails, keeps the installed pack and leaves no .part.
 
 To do:
-- Paris advanced: decide whether to ship one statue LOD only.
+- **Paris advanced:** the owner (2026-12-16) said 1.3 GB is fine, but only for statues that are really used.
+  - `pack-lists.py` ships a statue model only if a placement uses it: an entry in the city's
+    `*-statues.json`/`-img2glb.json`/vases inside the city's box, or a statue attached to a landmark (no lat/lon of
+    its own).
+  - Result: 1.0 GB (1,439 files), down from 1.3 GB (966 models, every one in the manifest).
+  - Proof: a pack-only ride started by the Louvre loads 23 statue models, 0 failed, the same as from loose files.
 - Downloader (Godot HTTPRequest, index -> .part -> sha256 -> rename), tested against a local server.
 - 10-minute pack-only rides (Paris mobile 2.9 km, SF desktop 2.2 km) both pass.
   - The SF ride needed 4 plant models the short rides never read, so `pack-lists.py` now ships the whole plant
