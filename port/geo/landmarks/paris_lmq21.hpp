@@ -8,6 +8,7 @@
 #include "paris_batch2_fronts.hpp"
 #include "paris_batch4_bois.hpp"
 #include "paris_minor_quarter.hpp"
+#include "paris_defense_figurative_west.hpp"
 
 namespace geo {
 namespace lmq21 {
@@ -24,6 +25,9 @@ inline const std::unordered_map<std::string, Fn>& tbl() {
     {"daumesnilTemple", &geo::daumesnilTemple}, {"tourAuxFigures", &geo::tourAuxFigures}, {"rothschildChateau", &geo::rothschildChateau}, {"rothschildRocks", &geo::rothschildRocks},
     {"ceinturePavilion", &geo::ceinturePavilion}, {"extensionDrums", &geo::extensionDrums}, {"bergeresCupolas", &geo::bergeresCupolas}, {"tourBoucry", &geo::tourBoucry},
     {"aubervilliersWarehouse", &geo::aubervilliersWarehouse}, {"aubervilliersShed", &geo::aubervilliersShed}, {"puteauxCemetery", &geo::puteauxCemetery}, {"valDeGraceCloitre", &geo::valDeGraceCloitre},
+    {"defenseTindaro", &geo::defenseTindaro}, {"defenseIkaria", &geo::defenseIkaria}, {"defenseColosse", &geo::defenseColosse}, {"defenseQuatreTetes", &geo::defenseQuatreTetes},
+    {"defenseTelephone", &geo::defenseTelephone}, {"defenseConnaissance", &geo::defenseConnaissance}, {"defenseBronzeVoyageur", &geo::defenseBronzeVoyageur},
+    {"defenseBeauTemps", &geo::defenseBeauTemps}, {"defenseEnvol", &geo::defenseEnvol}, {"defensePoire", &geo::defensePoire}, {"defenseSerpent", &geo::defenseSerpent},
   };
   return T;
 }

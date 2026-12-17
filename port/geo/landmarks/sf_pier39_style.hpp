@@ -1,4 +1,4 @@
-// landmarks/sf/pier39-style.ts — only pier39FlyerKiosk (:1218) is ported; the 17 style buildings and 3 gallery models are escalated (see
+// landmarks/sf/pier39-style.ts — pier39FlyerKiosk (:1218) here; the 17 style buildings and 3 gallery models in sf_pier39_style_parts.hpp (sfP21; was escalated, see
 // landmarks-claims.tsv). sign() is a documented no-op (signage.hpp). Line-by-line; `// pier39-style.ts:N`. (agent sfP20)
 #pragma once
 #include <algorithm>
@@ -6,6 +6,7 @@
 #include <string>
 #include "kit.hpp"
 #include "signage.hpp"
+#include "sf_pier39_style_parts.hpp"
 #include "../jsnum.hpp"
 #include "../js_trig.hpp"
 
@@ -36,10 +37,10 @@ inline void pier39FlyerKiosk(MeshBuilder& out, const Fit& fit) {
   // sign() 'THE FLYER' and 'TICKETS': documented no-ops (signage.hpp)
 }
 
-inline bool has(const std::string& key) { return key == "pier39FlyerKiosk"; }
+inline bool has(const std::string& key) { return key == "pier39FlyerKiosk" || partsHas(key); }
 inline bool build(const std::string& key, MeshBuilder& out, const Fit& fit) {
   if (key == "pier39FlyerKiosk") pier39FlyerKiosk(out, fit);
-  else return false;
+  else if (!partsBuild(key, out, fit)) return false;
   return true;
 }
 

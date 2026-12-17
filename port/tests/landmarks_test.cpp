@@ -17,6 +17,8 @@
 #include "landmarks/paris_batch8_highrises.hpp"
 #include "landmarks/paris_batch3_towers.hpp"
 #include "landmarks/paris_lmq21.hpp"
+#include "landmarks/paris_lma22.hpp"
+#include "landmarks/paris_lmr21.hpp"
 #include "landmarks/paris_batch12_buildings.hpp"
 #include "landmarks/paris_batch11_buildings.hpp"
 #include "landmarks/paris_batch9_photo_towers.hpp"
@@ -158,6 +160,7 @@
 #include "landmarks/sf_pier39.hpp"
 #include "landmarks/sf_wharf_shops.hpp"
 #include "landmarks/sf_wharf_carnival.hpp"
+#include "landmarks/sf_wharf_landside.hpp"
 #include "landmarks/sf_small_b4.hpp"
 #include "landmarks/sf_towers_extra.hpp"
 #include "landmarks/sf_foundry_ag.hpp"
@@ -181,6 +184,7 @@
 #include "landmarks/sf_classical_column.hpp"
 #include "landmarks/sf_flower_gardens.hpp"
 #include "landmarks/sf_b6.hpp"
+#include "landmarks/sf_s21.hpp"
 #include "landmarks/paris_tower_rows.hpp"
 #include "landmarks/paris_d3_rows.hpp"
 #include "landmarks/paris_trianon.hpp"
@@ -1285,6 +1289,7 @@ static void build(const std::string& name, MeshBuilder& m, const Json& fit) {
   else if (sf_pier39_ts::has(name)) sf_pier39_ts::build(name, m, f);
   else if (sf_wharf_shops_ts::has(name)) sf_wharf_shops_ts::build(name, m, f);  // wharf-shops.ts (sfW20)
   else if (sf_wharf_carnival_ts::has(name)) sf_wharf_carnival_ts::build(name, m, f);  // wharf-carnival.ts (sfW20)
+  else if (sf_wharf_landside_ts::has(name)) sf_wharf_landside_ts::build(name, m, f);  // wharf-landside.ts (sfW20)
   else if (sf_small_b4_ts::has(name)) sf_small_b4_ts::build(name, m, f);
   else if (sf_towers_extra_ts::has(name)) sf_towers_extra_ts::build(name, m, f);
   else if (sf_foundry_ag_ts::has(name)) sf_foundry_ag_ts::build(name, m, f);
@@ -1307,10 +1312,13 @@ static void build(const std::string& name, MeshBuilder& m, const Json& fit) {
   else if (sf_bart_plazas_ts::has(name)) sf_bart_plazas_ts::build(name, m, f);  // bart-plazas.ts
   else if (sf_classical_column_ts::has(name)) sf_classical_column_ts::build(name, m, f);  // kit-demo.ts classicalColumn rows
   else if (sf_b6_ts::has(name)) sf_b6_ts::build(name, m, f);  // sfB6 families (sf_b6.hpp)
+  else if (sf_s21::has(name)) sf_s21::build(name, m, f);  // sfS21: art/park-sights/memorials/modern-pieces (sf_s21.hpp)
   else if (sf_flower_gardens_ts::has(name)) sf_flower_gardens_ts::build(name, m, f);  // flower-gardens.ts gardenBuilder rows
   else if (sf_tower_rows::has(name)) sf_tower_rows::build(name, m, f);  // generated: port/tools/gen-tower-rows.ts
   else if (paris_tower_rows::has(name)) paris_tower_rows::build(name, m, f);  // generated: CITY=paris port/tools/gen-tower-rows.ts
+  else if (lma22::has(name)) lma22::build(name, m, f);  // lmA22: paris_lma22.hpp
   else if (lmq21::has(name)) lmq21::build(name, m, f);  // lmQ21: paris_lmq21.hpp
+  else if (lmr21::has(name)) lmr21::build(name, m, f);  // lmR21: paris_lmr21.hpp
   else if (paris_d3_rows::has(name)) paris_d3_rows::build(name, m, f);  // generated: port/tools/gen-d3-rows.ts
   else { std::printf("unknown landmark %s\n", name.c_str()); std::exit(2); }
 }

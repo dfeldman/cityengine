@@ -499,13 +499,13 @@ paris/montsud/atlantique.ts	lmM20	2026-12-17	claim
 paris/audit/canal-saint-martin.ts	lmM20	2026-12-17	claim	
 paris/venues/gardens.ts	lmM20	2026-12-17	claim	
 paris/bugs/artworks.ts	lmM20	2026-12-17	claim	
-sf/wharf-carnival.ts	sfW20	2026-12-17	claim	wharf header(s)
-sf/wharf-loud.ts	sfW20	2026-12-17	claim	wharf header(s)
-sf/wharf-shops.ts	sfW20	2026-12-17	claim	wharf header(s)
-sf/wharf-landside.ts	sfW20	2026-12-17	claim	wharf header(s)
-sf/pier39-style.ts	sfP20	2026-12-17	escalate	only pier39FlyerKiosk ported (sf_pier39_style.hpp); 17 pier39A..Q + 3 Galleries need drawBuilding (275 lines) + ~600 lines local helpers + P39_EDGES/GALLERY/ROUTE tables: too large for this run
-sf/districts/union-square.ts	sfP20	2026-12-17	claim	21 unported
-sf/districts/market-east.ts	sfP20	2026-12-17	claim	8 unported
+sf/wharf-carnival.ts	sfW20	2026-12-17	done	8 of 12 (sfCarousel39 static only; rotors not in static mesh)
+sf/wharf-loud.ts	sfW20	2026-12-17	done	helpers only, in sf_wharf_kit.hpp
+sf/wharf-shops.ts	sfW20	2026-12-17	done	34 of 34
+sf/wharf-landside.ts	sfW20	2026-12-17	done	20 of 20
+sf/pier39-style.ts	sfP21	2026-12-17	done	all 23 keys: pier39A..Q, AtmBooth, FogHarbor, Galleries South/Middle/North in sf_pier39_style_parts.hpp (+ generated sf_pier39_style_data.hpp, port/tools/gen-pier39-style-data.ts); FlyerKiosk sfP20; signs no-ops; Fit.bare ported but not in golden
+sf/districts/union-square.ts	sfP20	2026-12-17	done	21 builders -> sf_union_square.hpp; landmarks_test 0 failed
+sf/districts/market-east.ts	sfP20	2026-12-17	done	9 builders -> sf_market_east.hpp; landmarks_test 0 failed
 paris/defense-famous/works/figurativeWest.ts	lmQ21	2026-12-17	claim	
 paris/batch4/bois.ts	lmQ21	2026-12-17	claim	
 paris/minor/quarter.ts	lmQ21	2026-12-17	claim	
@@ -515,3 +515,56 @@ paris/batch3/grands.ts	lmQ21	2026-12-17	done	7 builders -> paris_grands.hpp via 
 paris/batch2/fronts.ts	lmQ21	2026-12-17	done	6 builders -> paris_batch2_fronts.hpp via paris_lmq21.hpp; scratch golden 0 failed
 paris/batch4/bois.ts	lmQ21	2026-12-17	done	8 builders -> paris_batch4_bois.hpp via paris_lmq21.hpp (water side channel no-op; grandRocher re-export not ported)
 paris/minor/quarter.ts	lmQ21	2026-12-17	done	8 builders -> paris_minor_quarter.hpp (+ paris_museums_modern.hpp wound/hull) via paris_lmq21.hpp
+sf/art.ts	sfS21	2026-12-17	claim	
+sf/park-sights.ts	sfS21	2026-12-17	claim	
+sf/minor/sf-memorials.ts	sfS21	2026-12-17	claim	
+sf/minor/sf-modern-pieces.ts	sfS21	2026-12-17	claim	
+sf/ships.ts	sfS21	2026-12-17	claim	
+sf/yerba-buena.ts	sfS21	2026-12-17	claim	
+sf/first-harrison.ts	sfS21	2026-12-17	claim	
+paris/worship.ts	lmW21	2026-12-17	done	templeAntoiniste(17,19) egliseSaintSerge synagogueMjlf LesPortesDeLaPaix Rashi MichkenotYaacov egliseArmenienneIssy SaintNicolasBoulogne SaintSeraphinSarov chapelleHumanite synagogueCopernic theatreTourEiffel cremationPereLachaise -> paris_worship_{i..o}.hpp (golden 0 failed, 5 fits each)
+paris/venues/racecourses.ts	lmR21	2026-12-17	claim	
+paris/venues/parks.ts	lmR21	2026-12-17	claim	
+paris/venues/roland-garros.ts	lmR21	2026-12-17	claim	
+paris/rivegauche/rive-gauche.ts	lmR21	2026-12-17	claim	
+paris/rivegauche/zoo.ts	lmR21	2026-12-17	claim	
+paris/batch12/malletstevens.ts	lmR21	2026-12-17	claim	
+paris/batch3/olympiades.ts	lmR21	2026-12-17	claim	
+paris/extras.ts	lmR21	2026-12-17	claim	
+paris/defense-famous/works/figurativeWest.ts	lmQ21	2026-12-17	done	11 builders -> paris_defense_figurative_west.hpp via paris_lmq21.hpp (sweptTube copied into figwest_ts)
+paris/audit/churches-c.ts	lmA22	2026-12-17	done	verified 0 failures (LMONLY)
+paris/audit/churches-d.ts	lmA22	2026-12-17	done	verified 0 failures (LMONLY)
+paris/audit/churches-e.ts	lmA22	2026-12-17	done	verified 0 failures (LMONLY)
+paris/audit/boulogne.ts	lmA22	2026-12-17	done	verified 0 failures (LMONLY)
+paris/audit/montmartre-sites.ts	lmA22	2026-12-17	done	verified 0 failures (LMONLY)
+paris/monuments/churches.ts	lmG22	2026-12-17	claim	porting with gothic.ts rest (paris_gothic.hpp)
+paris/monuments/statues.ts	lmA22	2026-12-17	done	verified 0 failures (LMONLY)
+paris/monuments/plaza-statues.ts	lmA22	2026-12-17	done	verified 0 failures (LMONLY)
+paris/monuments/montmartre.ts	lmG22	2026-12-17	claim	porting with gothic.ts rest (paris_gothic.hpp)
+paris/monuments/la-defense.ts	lmA22	2026-12-17	done	verified 0 failures (LMONLY)
+paris/monuments/minor/monument-bicyclette-ensevelie.ts	lmA22	2026-12-17	done	verified 0 failures (LMONLY)
+paris/batch4/hotels.ts	lmM20	2026-12-17	done	9 builders -> paris_batch4_hotels.hpp; scratch golden 0 failed
+paris/montsud/atlantique.ts	lmM20	2026-12-17	done	9 builders -> paris_montsud_atlantique.hpp; 0 failed
+paris/audit/canal-saint-martin.ts	lmM20	2026-12-17	done	9 builders -> paris_canal_saint_martin.hpp; 0 failed
+paris/venues/gardens.ts	lmM20	2026-12-17	done	6 builders -> paris_venues_gardens.hpp; 0 failed
+paris/bugs/artworks.ts	lmM20	2026-12-17	done	11 builders -> paris_bugs_artworks.hpp; 0 failed (scratch golden 93 cases)
+sf/art.ts	sfS21	2026-12-17	done	sf_s21.hpp; scratch golden 3 fits/key 0 failed (53 keys total)
+sf/park-sights.ts	sfS21	2026-12-17	done	sf_s21.hpp; scratch golden 3 fits/key 0 failed (53 keys total)
+sf/minor/sf-memorials.ts	sfS21	2026-12-17	done	sf_s21.hpp; scratch golden 3 fits/key 0 failed (53 keys total)
+sf/minor/sf-modern-pieces.ts	sfS21	2026-12-17	done	sf_s21.hpp; scratch golden 3 fits/key 0 failed (53 keys total)
+sf/ships.ts	sfS21	2026-12-17	done	sf_s21.hpp; scratch golden 3 fits/key 0 failed (53 keys total)
+sf/yerba-buena.ts	sfS21	2026-12-17	done	sf_s21.hpp; scratch golden 3 fits/key 0 failed (53 keys total)
+sf/first-harrison.ts	sfS21	2026-12-17	done	sf_s21.hpp; scratch golden 3 fits/key 0 failed (53 keys total)
+sf/wharf-carnival.ts:pier39Footbridge	sfW20	2026-12-17	escalate	PIER39_BRIDGE_PATH/pier39BridgeY unported
+sf/wharf-carnival.ts:wharfMarinaPier39	sfW20	2026-12-17	escalate	marina boat + WHARF_DOCKS unported
+sf/wharf-carnival.ts:wharfMarinaWest	sfW20	2026-12-17	escalate	marina boat + WHARF_DOCKS unported
+sf/wharf-carnival.ts:wharfLagoon	sfW20	2026-12-17	escalate	marina boat + WHARF_DOCKS unported
+paris/monuments/saint-severin.ts	lmG22	2026-12-17	claim	gothic.ts users
+paris/monuments/saint-vincent-de-paul.ts	lmG22	2026-12-17	claim	gothic.ts users
+paris/monuments/sainte-clotilde.ts	lmG22	2026-12-17	claim	gothic.ts users
+paris/monuments/synagogue-victoire.ts	lmG22	2026-12-17	claim	gothic.ts users
+paris/monuments/saint-augustin.ts	lmG22	2026-12-17	claim	gothic.ts users
+paris/monuments/saint-etienne-du-mont.ts	lmG22	2026-12-17	claim	gothic.ts users
+paris/saint-gervais.ts	lmG22	2026-12-17	claim	gothic.ts users
+paris/saint-paul.ts	lmG22	2026-12-17	claim	gothic.ts users
+paris/batch5/churches.ts	lmG22	2026-12-17	claim	gothic.ts users
