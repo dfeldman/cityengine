@@ -192,6 +192,7 @@ import { TRIANON_BUILDERS } from '../../src/render/landmarks/paris/versailles/tr
 import { anneFrankPergola, cainLapidaire, robinierCrutch, vivianiFontaine, vivianiStones } from '../../src/render/landmarks/paris/batch5/parks.ts'
 import { SF_BUILDERS } from '../../src/render/landmarks/sf/index.ts'
 import { PROCEDURAL } from '../../src/render/landmarks/procedural.ts'
+import { PARIS_FLOWER_GARDENS } from '../../src/render/landmarks/paris/batch6/flower-gardens.ts'
 import { boucicautKiosk, boucicautMonument, fontaineVierge } from '../../src/render/landmarks/paris/batch5/parks.ts'
 import { ajaccioBust, ajaccioGroup, ajaccioStele, arsenalBoatsNorth, arsenalBoatsSouth } from '../../src/render/landmarks/paris/batch5/parks.ts'
 import { tinoBay, tinoSculptures, tinoStar } from '../../src/render/landmarks/paris/batch5/parks.ts'
@@ -208,6 +209,10 @@ import { tourPascalB } from '../../src/render/landmarks/paris/defense2/tourPasca
 import { tourIdemia } from '../../src/render/landmarks/paris/defense2/tourIdemia.ts'
 import { lePacifique } from '../../src/render/landmarks/paris/defense2/lePacifique.ts'
 import { tokyoParvis } from '../../src/render/landmarks/paris/palaces/tokyo.ts'
+import { odeon } from '../../src/render/landmarks/paris/palaces/odeon.ts'
+import { marcheSaintGermain } from '../../src/render/landmarks/paris/palaces/marche-saint-germain.ts'
+import { iena } from '../../src/render/landmarks/paris/palaces/iena.ts'
+import { hotelBeauvau } from '../../src/render/landmarks/paris/palaces/hotel-beauvau.ts'
 import { residenceLouisPouey } from '../../src/render/landmarks/paris/defense2/residenceLouisPouey.ts'
 import { apollonia } from '../../src/render/landmarks/paris/defense2/apollonia.ts'
 import { leColisee } from '../../src/render/landmarks/paris/defense2/leColisee.ts'
@@ -857,6 +862,10 @@ lm('tourPascalB', tourPascalB, { hx: 20, hz: 20, height: 88.1 })
 lm('tourIdemia', tourIdemia, { hx: 20, hz: 20, height: 45.6 })
 lm('lePacifique', lePacifique, { hx: 20, hz: 20, height: 44 })
 lm('tokyoParvis', tokyoParvis, { hx: 30, hz: 40, height: 20, ring: rr(30, 40) })
+lm('odeon', odeon, { hx: 18.4, hz: 29.9, height: 28, ring: rr(18.4, 29.9) })
+lm('marcheSaintGermain', marcheSaintGermain, { hx: 46.2, hz: 37.9, height: 16, ring: rr(46.2, 37.9) })
+lm('iena', iena, { hx: 42.2, hz: 56.8, height: 22, ring: rr(42.2, 56.8) })
+lm('hotelBeauvau', hotelBeauvau, { hx: 21.8, hz: 6.9, height: 21, ring: rr(21.8, 6.9) })
 lm('residenceLouisPouey', residenceLouisPouey, { hx: 20, hz: 20, height: 42.6 })
 lm('apollonia', apollonia, { hx: 20, hz: 20, height: 40 })
 lm('leColisee', leColisee, { hx: 20, hz: 20, height: 40 })
@@ -923,6 +932,19 @@ for (const r of (JSON.parse(readFileSync('port/golden/sf-recipe-rows.json', 'utf
 { const TR = JSON.parse(readFileSync('port/golden/sf-tower-rows.json', 'utf8')) as { fits: any[]; rows: { key: string }[] }; for (const r of TR.rows) for (const fit of TR.fits) lm(r.key, SF_BUILDERS[r.key], fit) }
 // ---- SF piers (piers.ts): the shared pier() builder's 22 keys, ported in geo/landmarks/sf_piers.hpp
 { const PIER_KEYS = ['pier1', 'pier3', 'pier5', 'pier9', 'pier15', 'pier17', 'pier19', 'pier23', 'pier24', 'pier26', 'pier28', 'pier29', 'pier31', 'pier33', 'pier35', 'pier38', 'pier40', 'pier45', 'pier48', 'fortMasonPier1', 'fortMasonPier2', 'fortMasonPier3']; const PIER_FITS = [{ hx: 12, hz: 9, height: 30, ring: rr(12, 9) }, { hx: 8, hz: 14, height: 0 }, { hx: 40, hz: 14, height: 14 }]; for (const k of PIER_KEYS) for (const fit of PIER_FITS) lm(k, SF_BUILDERS[k], fit) }
+// ---- SF painted ladies (painted-ladies.ts) and church rows (kit-demo.ts): ported in geo/landmarks/sf_painted_ladies.hpp, sf_church.hpp
+{ const LADY_FITS = [{ hx: 4.5, hz: 9, height: 12 }, { hx: 3, hz: 7, height: 10 }]; for (const k of ['paintedLady710', 'paintedLady712', 'paintedLady714', 'paintedLady716', 'paintedLady718', 'paintedLady720', 'paintedLady722']) for (const fit of LADY_FITS) lm(k, SF_BUILDERS[k], fit) }
+{ const CHURCH_FIT = { hx: 10, hz: 17, height: 16 }; for (const k of ['kit_church_churchTower', 'kit_church_churchTower_parapet', 'kit_church_churchTower_lantern', 'kit_church_gothic', 'kit_church_brick', 'kit_church_baroque', 'kit_church_mission', 'kit_church_basilica', 'kit_church_hall']) lm(k, SF_BUILDERS[k], CHURCH_FIT) }
+// ---- SF ring towers (ring-tower.ts): the shared ringTower() builder's 4 presets, ported in geo/landmarks/sf_ring_tower.hpp
+{ const RT_KEYS = ['hiltonUnionSquare', 'parc55', 'millenniumTower', 'mosconeWest']; const RT_FITS = [{ hx: 12, hz: 9, height: 30, ring: rr(12, 9) }, { hx: 8, hz: 14, height: 0 }, { hx: 40, hz: 14, height: 14 }]; for (const k of RT_KEYS) for (const fit of RT_FITS) lm(k, SF_BUILDERS[k], fit) }
+// ---- SF speaker towers (speaker-towers.ts): the shared builders' 5 keys, ported in geo/landmarks/sf_speaker_towers.hpp
+{ const ST_KEYS = ['speakerTowerEast', 'speakerTowerWest', 'potreroStack', 'ashburyTank', 'jonesStreetTank']; const ST_FITS = [{ hx: 12, hz: 9, height: 30, ring: rr(12, 9) }, { hx: 8, hz: 14, height: 0 }, { hx: 40, hz: 14, height: 14 }]; for (const k of ST_KEYS) for (const fit of ST_FITS) lm(k, SF_BUILDERS[k], fit) }
+// ---- SF BART plazas (bart-plazas.ts): the shared bartPlazaRound/bartPlazaLong builders' 4 keys, ported in geo/landmarks/sf_bart_plazas.hpp
+{ const BP_KEYS = ['bartPlaza24thSW', 'bartPlaza24thNE', 'bartPlaza16thNE', 'bartPlaza16thSW']; const BP_FITS = [{ hx: 12, hz: 9, height: 30, ring: rr(12, 9) }, { hx: 8, hz: 14, height: 0 }, { hx: 40, hz: 14, height: 14 }]; for (const k of BP_KEYS) for (const fit of BP_FITS) lm(k, SF_BUILDERS[k], fit) }
+// ---- kit-demo classicalColumn rows (kit_classicalColumn_*): column.ts classicalColumn, ported in geo/landmarks/sf_classical_column.hpp
+{ const CC_KEYS = ['kit_classicalColumn_tuscan', 'kit_classicalColumn_doric', 'kit_classicalColumn_ionic', 'kit_classicalColumn_corinthian']; for (const k of CC_KEYS) for (const fit of [{ hx: 10, hz: 17, height: 16 }, { hx: 8, hz: 14, height: 0 }]) lm(k, SF_BUILDERS[k], fit) }
+// ---- flower gardens (flower-gardens.ts gardenBuilder rows): SF keys via SF_BUILDERS, Paris batch6 keys via PARIS_FLOWER_GARDENS; ported in geo/landmarks/sf_flower_gardens.hpp
+{ const FG_FITS = [{ hx: 12, hz: 9, height: 30, ring: rr(12, 9) }, { hx: 8, hz: 14, height: 0 }, { hx: 40, hz: 14, height: 14 }]; for (const k of ['ggpRoseGarden', 'ggpTulipGarden']) for (const fit of FG_FITS) lm(k, SF_BUILDERS[k], fit); for (const k of ['roseraieBercy', 'roseraieBrassens', 'roseraieMontsouris', 'roseraiePuteaux', 'roseraieSuresnes', 'irisVincennesNorth', 'irisVincennesSouth']) for (const fit of FG_FITS) lm(k, PARIS_FLOWER_GARDENS[k], fit) }
 { const PR = JSON.parse(readFileSync('port/golden/paris-tower-rows.json', 'utf8')) as { fits: any[]; rows: { key: string }[] }; for (const r of PR.rows) for (const fit of PR.fits) lm(r.key, PROCEDURAL[r.key] as any, fit) }  // Paris tower rows (CITY=paris gen-tower-rows.ts)
 
 // ---- placement: entry + footprint -> Placement; MIRROR of placeSteps (landmarks.ts:1572-1672) ----

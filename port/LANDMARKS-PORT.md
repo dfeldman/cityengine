@@ -126,3 +126,12 @@ Golden: port/golden/landmarks.ts (reads non-exported landmarks.ts functions from
 
 ## Ported here (sfP1, 2026-12-16)
 - sf/piers.ts: geo/landmarks/sf_piers.hpp — pier() bulkhead+shed, 21 presets and pier15 (sf_piers_ts::has/build). sign/signText are documented no-ops. Wired in golden (SF_BUILDERS loop), landmarks_test.cpp and godot/src/landmarks_port.cpp.
+
+## Ported here (sfF1, 2026-12-16)
+- sf/painted-ladies.ts: geo/landmarks/sf_painted_ladies.hpp — lady() shared builder, 7 paintedLady presets (sf_painted_ladies_ts::has/build).
+- sf/experiments/kit-demo.ts church rows: geo/landmarks/sf_church.hpp — 9 presets over the already-ported church.hpp church()/churchTower() (sf_church_ts::has/build); rows ignore the fit and use the fixed CHURCH footprint, as the TS does.
+- Wired in golden (new blocks after the SF piers loop), landmarks_test.cpp and landmarks_port.cpp (isPorted + build chain). landmarks_test: 3735 cases, 0 failed.
+
+## Ported here (lmA14, 2026-12-16)
+- paris/palaces: odeon (paris_odeon.hpp), marcheSaintGermain (paris_marche_saint_germain.hpp), iena (paris_iena.hpp), hotelBeauvau (paris_hotel_beauvau.hpp). Each wired into golden, landmarks_test and the Godot table; golden 3800 cases, 0 failed.
+- check.sh 126 ok / 0 FAIL; scons template_release ok; ride-smoke louvre-mini PASS.

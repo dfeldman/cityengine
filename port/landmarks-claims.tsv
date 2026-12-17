@@ -341,3 +341,14 @@ paris/defense2/tourOpus12.ts	gen-tower	2026-12-16	done	tourOpus12 (gen-tower-row
 paris/defense2/tourPb5.ts	gen-tower	2026-12-16	done	tourPb5 (gen-tower-rows.ts, paris_tower_rows.hpp)
 paris/defense2/tourPrisma.ts	gen-tower	2026-12-16	done	tourPrisma (gen-tower-rows.ts, paris_tower_rows.hpp)
 paris/defense2/tourW.ts	gen-tower	2026-12-16	done	tourW (gen-tower-rows.ts, paris_tower_rows.hpp)
+paris/palaces/odeon.ts	lmA14	2026-12-16	done	odeon, paris_odeon.hpp (golden 0 failed)
+sf/painted-ladies.ts	sfF1	2026-12-16	done	paintedLady710..722 (7 rows, lady builder, sf_painted_ladies.hpp; golden 0 failed)
+sf/experiments/kit-demo.ts	sfF1	2026-12-16	done	kit_church_gothic/brick/baroque/mission/basilica/hall/churchTower/_parapet/_lantern (9 rows, sf_church.hpp over church.hpp; golden 0 failed)
+paris/palaces/marche-saint-germain.ts	lmA14	2026-12-16	done	marcheSaintGermain, paris_marche_saint_germain.hpp (golden 0 failed)
+sf/ring-tower.ts	sfF2	2026-12-16	done	sf_ring_tower.hpp: ringTower + 4 presets (hiltonUnionSquare, parc55, millenniumTower, mosconeWest); golden 0 failed
+sf/speaker-towers.ts	sfF2	2026-12-16	done	sf_speaker_towers.hpp: speakerTower, potreroStack, waterTank; 5 keys (speakerTowerEast/West, potreroStack, ashburyTank, jonesStreetTank)
+sf/bart-plazas.ts	sfF2	2026-12-16	done	sf_bart_plazas.hpp: bartPlazaRound + bartPlazaLong; 4 keys (bartPlaza24thSW, 24thNE, 16thNE, 16thSW)
+experiments/kit-demo.ts	sfF2	2026-12-16	done	sf_classical_column.hpp: kit_classicalColumn_{tuscan,doric,ionic,corinthian} rows over column.hpp classicalColumn
+flower-gardens.ts	sfF2	2026-12-16	done	sf_flower_gardens.hpp: 9 gardenBuilder rows (SF ggpRoseGarden, ggpTulipGarden; Paris batch6 x7) over rose::gardenBuilder; rows generated from TS literals
+paris/palaces/iena.ts	lmA14	2026-12-16	done	iena, paris_iena.hpp (golden 0 failed)
+paris/palaces/hotel-beauvau.ts	lmA14	2026-12-16	done	hotelBeauvau, paris_hotel_beauvau.hpp (golden 0 failed)

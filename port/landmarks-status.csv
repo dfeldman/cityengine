@@ -191,8 +191,8 @@ saintAnneButteAuxCailles,paris,1,blocked,paris/audit/churches-e.ts,saintAnneButt
 saintGermainDeCharonne,paris,1,blocked,paris/audit/churches-e.ts,saintGermainDeCharonne,384,paris/catholic/common.ts#churchKit
 saintMarguerite,paris,1,blocked,paris/audit/churches-e.ts,saintMarguerite,384,paris/catholic/common.ts#churchKit
 saintPierreDeMontrouge,paris,1,blocked,paris/audit/churches-e.ts,saintPierreDeMontrouge,384,paris/catholic/common.ts#churchKit
-grandeGalerieEvolution,paris,1,ready,paris/audit/evolution.ts,grandeGalerieEvolution,298,
-galerieGobelins,paris,1,blocked,paris/audit/gobelins.ts,galerieGobelins,95,paris/audit/evolution.ts#arched paris/audit/evolution.ts#band paris/audit/evolution.ts#head paris/audit/evolution.ts#panel paris/audit/evolution.ts#pil paris/audit/evolution.ts#STUCCO paris/audit/evolution.ts#METAL paris/audit/evolution.ts#GLASSY
+grandeGalerieEvolution,paris,1,V,paris/audit/evolution.ts,grandeGalerieEvolution,298,
+galerieGobelins,paris,1,blocked,paris/audit/gobelins.ts,galerieGobelins,95,paris/audit/evolution.ts#GLASSY
 grandHotel,paris,1,blocked,paris/audit/grand-hotel.ts,grandHotel,152,paris/audit/hotel-kit.ts#archWin paris/audit/hotel-kit.ts#at paris/audit/hotel-kit.ts#ccw paris/audit/hotel-kit.ts#chimney paris/audit/hotel-kit.ts#faceOf paris/audit/hotel-kit.ts#ledge paris/audit/hotel-kit.ts#obox paris/audit/hotel-kit.ts#rect paris/audit/hotel-kit.ts#sqWin paris/audit/hotel-kit.ts#STONE_D paris/audit/hotel-kit.ts#STONE_L paris/audit/hotel-kit.ts#GLASS paris/audit/hotel-kit.ts#IRON paris/audit/hotel-kit.ts#toPts
 hotelLambert,paris,1,blocked,paris/audit/hotels-2.ts,hotelLambert,292,paris/audit/hotel-kit.ts#arch paris/audit/hotel-kit.ts#archWin paris/audit/hotel-kit.ts#ccw paris/audit/hotel-kit.ts#chimney paris/audit/hotel-kit.ts#faceOf paris/audit/hotel-kit.ts#gable paris/audit/hotel-kit.ts#ledge paris/audit/hotel-kit.ts#lifted paris/audit/hotel-kit.ts#mass paris/audit/hotel-kit.ts#obox paris/audit/hotel-kit.ts#rect paris/audit/hotel-kit.ts#ringMass paris/audit/hotel-kit.ts#sqWin paris/audit/hotel-kit.ts#storeyRows paris/audit/hotel-kit.ts#toPts paris/audit/hotel-kit.ts#windowFace paris/audit/hotel-kit.ts#GLASS paris/audit/hotel-kit.ts#IRON paris/audit/hotel-kit.ts#SLATE paris/audit/hotel-kit.ts#STONE paris/audit/hotel-kit.ts#STONE_D paris/audit/hotel-kit.ts#STONE_L
 hotelPaiva,paris,1,blocked,paris/audit/hotels-2.ts,hotelPaiva,292,paris/audit/hotel-kit.ts#arch paris/audit/hotel-kit.ts#archWin paris/audit/hotel-kit.ts#ccw paris/audit/hotel-kit.ts#chimney paris/audit/hotel-kit.ts#faceOf paris/audit/hotel-kit.ts#gable paris/audit/hotel-kit.ts#ledge paris/audit/hotel-kit.ts#lifted paris/audit/hotel-kit.ts#mass paris/audit/hotel-kit.ts#obox paris/audit/hotel-kit.ts#rect paris/audit/hotel-kit.ts#ringMass paris/audit/hotel-kit.ts#sqWin paris/audit/hotel-kit.ts#storeyRows paris/audit/hotel-kit.ts#toPts paris/audit/hotel-kit.ts#windowFace paris/audit/hotel-kit.ts#GLASS paris/audit/hotel-kit.ts#IRON paris/audit/hotel-kit.ts#SLATE paris/audit/hotel-kit.ts#STONE paris/audit/hotel-kit.ts#STONE_D paris/audit/hotel-kit.ts#STONE_L
@@ -201,9 +201,9 @@ hallSaintQuentin,paris,1,V,paris/audit/iron-halls.ts,hallSaintQuentin,168,
 hallSecretan,paris,1,V,paris/audit/iron-halls.ts,hallSecretan,168,
 bnfEsplanadeDeck,paris,1,V,paris/audit/landscape.ts,bnfEsplanadeDeck,252,
 squareVertGalant,paris,1,V,paris/audit/landscape.ts,squareVertGalant,252,
-mairie15e,paris,1,blocked,paris/audit/mairie-15e.ts,mairie15e,130,paris/audit/evolution.ts#band3 paris/audit/evolution.ts#cap paris/audit/evolution.ts#inset
+mairie15e,paris,1,ready,paris/audit/mairie-15e.ts,mairie15e,130,
 hotelMatignon,paris,1,blocked,paris/audit/matignon.ts,hotelMatignon,116,paris/audit/hotel-kit.ts#at paris/audit/hotel-kit.ts#arch paris/audit/hotel-kit.ts#ccw paris/audit/hotel-kit.ts#chimney paris/audit/hotel-kit.ts#faceOf paris/audit/hotel-kit.ts#gable paris/audit/hotel-kit.ts#ledge paris/audit/hotel-kit.ts#lifted paris/audit/hotel-kit.ts#mass paris/audit/hotel-kit.ts#obox paris/audit/hotel-kit.ts#rect paris/audit/hotel-kit.ts#ringMass paris/audit/hotel-kit.ts#sqWin paris/audit/hotel-kit.ts#storeyRows paris/audit/hotel-kit.ts#windowFace paris/audit/hotel-kit.ts#GLASS paris/audit/hotel-kit.ts#IRON paris/audit/hotel-kit.ts#STONE_D paris/audit/hotel-kit.ts#STONE_L
-ministereCulture,paris,1,ready,paris/audit/ministere-culture.ts,ministereCulture,143,
+ministereCulture,paris,1,V,paris/audit/ministere-culture.ts,ministereCulture,143,
 bateauLavoir,paris,1,blocked,paris/audit/montmartre-sites.ts,bateauLavoir,278,paris/batch2/tag.ts#block
 closMontmartre,paris,1,blocked,paris/audit/montmartre-sites.ts,closMontmartre,278,paris/batch2/tag.ts#block
 museeDeMontmartre,paris,1,blocked,paris/audit/montmartre-sites.ts,museeDeMontmartre,278,paris/batch2/tag.ts#block
@@ -362,22 +362,22 @@ palaisTokyoEast,paris,1,blocked,paris/batch4/tokyo-wings.ts,palaisTokyoEast,100,
 palaisTokyoWest,paris,1,blocked,paris/batch4/tokyo-wings.ts,palaisTokyoWest,100,paris/batch2/tag.ts#block paris/batch4/rings.ts#MAM paris/batch4/rings.ts#TOKYO
 americanCathedral,paris,1,blocked,paris/batch5/churches.ts,americanCathedral,132,paris/monuments/gothic.ts#boxFaces paris/monuments/gothic.ts#engaged paris/monuments/gothic.ts#flank paris/monuments/gothic.ts#louvred
 saintJulienPauvre,paris,1,blocked,paris/batch5/churches.ts,saintJulienPauvre,132,paris/monuments/gothic.ts#boxFaces paris/monuments/gothic.ts#engaged paris/monuments/gothic.ts#flank paris/monuments/gothic.ts#louvred
-ajaccioBust,paris,1,ready,paris/batch5/parks.ts,ajaccioBust,479,
-ajaccioGroup,paris,1,ready,paris/batch5/parks.ts,ajaccioGroup,479,
-ajaccioStele,paris,1,ready,paris/batch5/parks.ts,ajaccioStele,479,
-anneFrankPergola,paris,1,ready,paris/batch5/parks.ts,anneFrankPergola,479,
-arsenalBoatsNorth,paris,1,ready,paris/batch5/parks.ts,arsenalBoatsNorth,479,
-arsenalBoatsSouth,paris,1,ready,paris/batch5/parks.ts,arsenalBoatsSouth,479,
-boucicautKiosk,paris,1,ready,paris/batch5/parks.ts,boucicautKiosk,479,
-boucicautMonument,paris,1,ready,paris/batch5/parks.ts,boucicautMonument,479,
-cainLapidaire,paris,1,ready,paris/batch5/parks.ts,cainLapidaire,479,
-fontaineVierge,paris,1,ready,paris/batch5/parks.ts,fontaineVierge,479,
-robinierCrutch,paris,1,ready,paris/batch5/parks.ts,robinierCrutch,479,
-tinoBay,paris,4,ready,paris/batch5/parks.ts,tinoBay,479,
-tinoSculptures,paris,1,ready,paris/batch5/parks.ts,tinoSculptures,479,
-tinoStar,paris,1,ready,paris/batch5/parks.ts,tinoStar,479,
-vivianiFontaine,paris,1,ready,paris/batch5/parks.ts,vivianiFontaine,479,
-vivianiStones,paris,1,ready,paris/batch5/parks.ts,vivianiStones,479,
+ajaccioBust,paris,1,V,paris/batch5/parks.ts,ajaccioBust,479,
+ajaccioGroup,paris,1,V,paris/batch5/parks.ts,ajaccioGroup,479,
+ajaccioStele,paris,1,V,paris/batch5/parks.ts,ajaccioStele,479,
+anneFrankPergola,paris,1,V,paris/batch5/parks.ts,anneFrankPergola,479,
+arsenalBoatsNorth,paris,1,V,paris/batch5/parks.ts,arsenalBoatsNorth,479,
+arsenalBoatsSouth,paris,1,V,paris/batch5/parks.ts,arsenalBoatsSouth,479,
+boucicautKiosk,paris,1,V,paris/batch5/parks.ts,boucicautKiosk,479,
+boucicautMonument,paris,1,V,paris/batch5/parks.ts,boucicautMonument,479,
+cainLapidaire,paris,1,V,paris/batch5/parks.ts,cainLapidaire,479,
+fontaineVierge,paris,1,V,paris/batch5/parks.ts,fontaineVierge,479,
+robinierCrutch,paris,1,V,paris/batch5/parks.ts,robinierCrutch,479,
+tinoBay,paris,4,V,paris/batch5/parks.ts,tinoBay,479,
+tinoSculptures,paris,1,V,paris/batch5/parks.ts,tinoSculptures,479,
+tinoStar,paris,1,V,paris/batch5/parks.ts,tinoStar,479,
+vivianiFontaine,paris,1,V,paris/batch5/parks.ts,vivianiFontaine,479,
+vivianiStones,paris,1,V,paris/batch5/parks.ts,vivianiStones,479,
 arenesWestWall,paris,1,V,paris/batch6/arenes-wall.ts,arenesWestWall,103,
 citeMusique,paris,1,V,paris/batch6/cite.ts,citeMusique,74,
 casinoParis,paris,1,V,paris/batch6/fronts.ts,casinoParis,316,
@@ -660,7 +660,7 @@ oiseauJaz,paris,1,V,paris/defense-famous/works/memorials.ts,oiseauJaz,189,
 perronetStatue,paris,1,V,paris/defense-famous/works/memorials.ts,perronetStatue,189,
 perspectiveKaravan,paris,1,V,paris/defense-famous/works/memorials.ts,perspectiveKaravan,189,
 totemCastelbajac,paris,1,V,paris/defense-famous/works/memorials.ts,totemCastelbajac,189,
-apollonia,paris,1,ready,paris/defense2/apollonia.ts,apollonia,21,
+apollonia,paris,1,V,paris/defense2/apollonia.ts,apollonia,21,
 archipel,paris,1,ready,paris/defense2/archipel.ts,archipel,68,
 archipelLow,paris,3,ready,paris/defense2/archipel.ts,archipelLow,68,
 campusea,paris,1,ready,paris/defense2/campusea.ts,campusea,24,
@@ -670,21 +670,21 @@ damiersBretagne,paris,1,blocked,paris/defense2/damiersBretagne.ts,damiersBretagn
 damiersChampagne,paris,1,blocked,paris/defense2/damiersChampagne.ts,damiersChampagne,25,paris/defense2/damiers-kit.ts#stack
 damiersDauphine,paris,1,blocked,paris/defense2/damiersDauphine.ts,damiersDauphine,25,paris/defense2/damiers-kit.ts#stack
 defense2000,paris,1,ready,paris/defense2/defense2000.ts,defense2000,23,
-defensePlaza,paris,1,ready,paris/defense2/defensePlaza.ts,defensePlaza,20,
+defensePlaza,paris,1,V,paris/defense2/defensePlaza.ts,defensePlaza,20,
 egalite,paris,1,ready,paris/defense2/egalite.ts,egalite,55,
-espace21,paris,1,ready,paris/defense2/espace21.ts,espace21,22,
+espace21,paris,1,V,paris/defense2/espace21.ts,espace21,22,
 exaltis,paris,1,ready,paris/defense2/exaltis.ts,exaltis,24,
 fraternite,paris,1,blocked,paris/defense2/fraternite.ts,fraternite,21,paris/defense2/egalite.ts#steppedParts paris/defense2/egalite.ts#KALISZ
 hotelPullman,paris,1,ready,paris/defense2/hotelPullman.ts,hotelPullman,22,
-hotelRenaissance,paris,1,ready,paris/defense2/hotelRenaissance.ts,hotelRenaissance,21,
-kupkaAB,paris,1,ready,paris/defense2/kupkaAB.ts,kupkaAB,20,
-kupkaC,paris,1,ready,paris/defense2/kupkaC.ts,kupkaC,20,
+hotelRenaissance,paris,1,V,paris/defense2/hotelRenaissance.ts,hotelRenaissance,21,
+kupkaAB,paris,1,V,paris/defense2/kupkaAB.ts,kupkaAB,20,
+kupkaC,paris,1,V,paris/defense2/kupkaC.ts,kupkaC,20,
 laChancellerie,paris,1,blocked,paris/defense2/laChancellerie.ts,laChancellerie,22,paris/defense2/egalite.ts#steppedParts
 laLutece,paris,1,ready,paris/defense2/laLutece.ts,laLutece,22,
 laPacific,paris,1,ready,paris/defense2/laPacific.ts,laPacific,57,
 leBelier,paris,1,ready,paris/defense2/leBelier.ts,leBelier,22,
-leColisee,paris,1,ready,paris/defense2/leColisee.ts,leColisee,21,
-lePacifique,paris,1,ready,paris/defense2/lePacifique.ts,lePacifique,21,
+leColisee,paris,1,V,paris/defense2/leColisee.ts,leColisee,21,
+lePacifique,paris,1,V,paris/defense2/lePacifique.ts,lePacifique,21,
 lesGemeaux,paris,1,ready,paris/defense2/lesGemeaux.ts,lesGemeaux,24,
 lesMiroirs,paris,1,ready,paris/defense2/lesMiroirs.ts,lesMiroirs,25,
 liberte,paris,1,ready,paris/defense2/liberte.ts,liberte,22,
@@ -692,17 +692,17 @@ manhattanSquare,paris,1,ready,paris/defense2/manhattanSquare.ts,manhattanSquare,
 meliaParis,paris,1,ready,paris/defense2/meliaParis.ts,meliaParis,22,
 nestParis,paris,1,ready,paris/defense2/nestParis.ts,nestParis,23,
 nuagesTower,paris,13,ready,paris/defense2/nuages-kit.ts,nuagesTower,69,
-quartierAudranA,paris,1,ready,paris/defense2/quartierAudranA.ts,quartierAudranA,21,
-quartierAudranB,paris,1,ready,paris/defense2/quartierAudranB.ts,quartierAudranB,21,
+quartierAudranA,paris,1,V,paris/defense2/quartierAudranA.ts,quartierAudranA,21,
+quartierAudranB,paris,1,V,paris/defense2/quartierAudranB.ts,quartierAudranB,21,
 residenceAtlantique,paris,1,ready,paris/defense2/residenceAtlantique.ts,residenceAtlantique,25,
 residenceDuParc,paris,1,ready,paris/defense2/residenceDuParc.ts,residenceDuParc,28,
 residenceLaSirene,paris,1,blocked,paris/defense2/residenceLaSirene.ts,residenceLaSirene,27,paris/defense2/egalite.ts#steppedParts
-residenceLesDauphins,paris,1,ready,paris/defense2/residenceLesDauphins.ts,residenceLesDauphins,20,
-residenceLouisPouey,paris,1,ready,paris/defense2/residenceLouisPouey.ts,residenceLouisPouey,20,
-residenceMarechalLeclerc,paris,1,ready,paris/defense2/residenceMarechalLeclerc.ts,residenceMarechalLeclerc,20,
+residenceLesDauphins,paris,1,V,paris/defense2/residenceLesDauphins.ts,residenceLesDauphins,20,
+residenceLouisPouey,paris,1,V,paris/defense2/residenceLouisPouey.ts,residenceLouisPouey,20,
+residenceMarechalLeclerc,paris,1,V,paris/defense2/residenceMarechalLeclerc.ts,residenceMarechalLeclerc,20,
 residenceMinerve,paris,1,blocked,paris/defense2/residenceMinerve.ts,residenceMinerve,28,paris/defense2/egalite.ts#steppedParts
 residenceModigliani,paris,1,ready,paris/defense2/residenceModigliani.ts,residenceModigliani,25,
-residenceVision80,paris,1,ready,paris/defense2/residenceVision80.ts,residenceVision80,21,
+residenceVision80,paris,1,V,paris/defense2/residenceVision80.ts,residenceVision80,21,
 societeGenerale,paris,1,ready,paris/defense2/societeGenerale.ts,societeGenerale,25,
 tourAllianzOne,paris,1,ready,paris/defense2/tourAllianzOne.ts,tourAllianzOne,26,
 tourAtlantique,paris,1,ready,paris/defense2/tourAtlantique.ts,tourAtlantique,23,
@@ -710,14 +710,14 @@ tourAurore,paris,1,ready,paris/defense2/tourAurore.ts,tourAurore,23,
 tourBasalte,paris,1,ready,paris/defense2/tourBasalte.ts,tourBasalte,33,
 tourCgi,paris,1,ready,paris/defense2/tourCgi.ts,tourCgi,23,
 tourEmblem,paris,1,ready,paris/defense2/tourEmblem.ts,tourEmblem,33,
-tourEnedis,paris,1,ready,paris/defense2/tourEnedis.ts,tourEnedis,20,
+tourEnedis,paris,1,V,paris/defense2/tourEnedis.ts,tourEnedis,20,
 tourEria,paris,1,ready,paris/defense2/tourEria.ts,tourEria,77,
 tourEurope,paris,1,ready,paris/defense2/tourEurope.ts,tourEurope,23,
 tourEve,paris,1,ready,paris/defense2/tourEve.ts,tourEve,22,
 tourFrance,paris,1,ready,paris/defense2/tourFrance.ts,tourFrance,23,
 tourFranklin,paris,1,ready,paris/defense2/tourFranklin.ts,tourFranklin,47,
 tourGambetta,paris,1,ready,paris/defense2/tourGambetta.ts,tourGambetta,26,
-tourIdemia,paris,1,ready,paris/defense2/tourIdemia.ts,tourIdemia,21,
+tourIdemia,paris,1,V,paris/defense2/tourIdemia.ts,tourIdemia,21,
 tourInitiale,paris,1,ready,paris/defense2/tourInitiale.ts,tourInitiale,25,
 tourManhattan,paris,1,ready,paris/defense2/tourManhattan.ts,tourManhattan,23,
 tourMichelet,paris,1,ready,paris/defense2/tourMichelet.ts,tourMichelet,25,
@@ -726,8 +726,8 @@ tourNuages1,paris,1,blocked,paris/defense2/tourNuages1.ts,tourNuages1,13,paris/d
 tourNuages2,paris,1,blocked,paris/defense2/tourNuages2.ts,tourNuages2,13,paris/defense2/nuages-kit.ts#nuages
 tourNuages3,paris,1,blocked,paris/defense2/tourNuages3.ts,tourNuages3,13,paris/defense2/nuages-kit.ts#nuages
 tourOpus12,paris,1,ready,paris/defense2/tourOpus12.ts,tourOpus12,22,
-tourPascalA,paris,1,ready,paris/defense2/tourPascalA.ts,tourPascalA,21,
-tourPascalB,paris,1,ready,paris/defense2/tourPascalB.ts,tourPascalB,21,
+tourPascalA,paris,1,V,paris/defense2/tourPascalA.ts,tourPascalA,21,
+tourPascalB,paris,1,V,paris/defense2/tourPascalB.ts,tourPascalB,21,
 tourPb5,paris,1,ready,paris/defense2/tourPb5.ts,tourPb5,23,
 tourPrisma,paris,1,ready,paris/defense2/tourPrisma.ts,tourPrisma,23,
 tourSequoia,paris,1,ready,paris/defense2/tourSequoia.ts,tourSequoia,23,
@@ -2045,9 +2045,9 @@ bercyMinistry,paris,1,ready,paris/palaces/bercy.ts,bercyMinistry,224,
 bhv,paris,1,ready,paris/palaces/bhv.ts,bhv,145,
 bonMarche,paris,1,ready,paris/palaces/bon-marche.ts,bonMarche,221,
 bourbonCourts,paris,1,ready,paris/palaces/bourbon-courts.ts,bourbonCourts,334,
-bourbonGate,paris,1,ready,paris/palaces/bourbon-gate.ts,bourbonGate,68,
+bourbonGate,paris,1,V,paris/palaces/bourbon-gate.ts,bourbonGate,68,
 bourseTravail,paris,1,ready,paris/palaces/bourse-travail.ts,bourseTravail,125,
-brongniart,paris,1,ready,paris/palaces/brongniart.ts,brongniart,81,
+brongniart,paris,1,V,paris/palaces/brongniart.ts,brongniart,81,
 bouillonChartier,paris,1,blocked,paris/palaces/cafes.ts,bouillonChartier,189,paris/kit/cafe.ts#cafeFront
 cafeDeFlore,paris,1,blocked,paris/palaces/cafes.ts,cafeDeFlore,189,paris/kit/cafe.ts#cafeFront
 fouquets,paris,1,blocked,paris/palaces/cafes.ts,fouquets,189,paris/kit/cafe.ts#cafeFront
@@ -2065,7 +2065,7 @@ theatreDeLaVille,paris,1,ready,paris/palaces/chatelet.ts,theatreDeLaVille,119,
 cigale,paris,1,ready,paris/palaces/cigale.ts,cigale,116,
 courComptes,paris,1,ready,paris/palaces/cour-comptes.ts,courComptes,140,
 decouverte,paris,1,ready,paris/palaces/decouverte.ts,decouverte,152,
-drouot,paris,1,ready,paris/palaces/drouot.ts,drouot,79,
+drouot,paris,1,V,paris/palaces/drouot.ts,drouot,79,
 elysee,paris,1,ready,paris/palaces/elysee.ts,elysee,130,
 foliesBergere,paris,1,ready,paris/palaces/folies-bergere.ts,foliesBergere,147,
 galliera,paris,1,ready,paris/palaces/galliera.ts,galliera,238,
@@ -2073,11 +2073,11 @@ gallieraSquare,paris,1,ready,paris/palaces/galliera.ts,gallieraSquare,238,
 grandRex,paris,1,ready,paris/palaces/grand-rex.ts,grandRex,229,
 grandsMoulins,paris,1,ready,paris/palaces/grands-moulins.ts,grandsMoulins,125,
 halleFreyssinet,paris,1,ready,paris/palaces/halle-freyssinet.ts,halleFreyssinet,156,
-hotelBeauvau,paris,1,ready,paris/palaces/hotel-beauvau.ts,hotelBeauvau,91,
+hotelBeauvau,paris,1,V,paris/palaces/hotel-beauvau.ts,hotelBeauvau,91,
 hotelMonnaie,paris,1,ready,paris/palaces/hotel-monnaie.ts,hotelMonnaie,119,
 hotelSale,paris,1,ready,paris/palaces/hotel-sale.ts,hotelSale,165,
 hotelToulouse,paris,1,ready,paris/palaces/hotel-toulouse.ts,hotelToulouse,168,
-iena,paris,1,ready,paris/palaces/iena.ts,iena,89,
+iena,paris,1,V,paris/palaces/iena.ts,iena,89,
 institutWings,paris,1,V,paris/palaces/institut-wings.ts,institutWings,170,
 invalides,paris,1,V,paris/palaces/invalides.ts,invalides,265,
 lapinAgile,paris,1,ready,paris/palaces/lapin-agile.ts,lapinAgile,109,
@@ -2088,12 +2088,12 @@ luxembourgMuseum,paris,1,ready,paris/palaces/luxembourg-museum.ts,luxembourgMuse
 luxembourgOrangerie,paris,1,ready,paris/palaces/luxembourg-museum.ts,luxembourgOrangerie,202,
 luxembourgPalace,paris,1,V,paris/palaces/luxembourg.ts,luxembourgPalace,193,
 maisonRadio,paris,1,ready,paris/palaces/maison-radio.ts,maisonRadio,190,
-marcheSaintGermain,paris,1,ready,paris/palaces/marche-saint-germain.ts,marcheSaintGermain,88,
+marcheSaintGermain,paris,1,V,paris/palaces/marche-saint-germain.ts,marcheSaintGermain,88,
 medicisFountain,paris,1,ready,paris/palaces/medicis-fountain.ts,medicisFountain,172,
 moulinRouge,paris,1,V,paris/palaces/moulin-rouge.ts,moulinRouge,288,
 observatoireFountain,paris,1,ready,paris/palaces/observatoire-fountain.ts,observatoireFountain,110,
 observatoire,paris,1,ready,paris/palaces/observatoire.ts,observatoire,112,
-odeon,paris,1,ready,paris/palaces/odeon.ts,odeon,82,
+odeon,paris,1,V,paris/palaces/odeon.ts,odeon,82,
 olympia,paris,1,ready,paris/palaces/olympia.ts,olympia,115,
 operaComique,paris,1,ready,paris/palaces/opera-comique.ts,operaComique,118,
 palaisFemme,paris,1,ready,paris/palaces/palais-femme.ts,palaisFemme,175,
@@ -2101,7 +2101,7 @@ palaisRoyal,paris,1,ready,paris/palaces/palais-royal.ts,palaisRoyal,292,
 porteDoree,paris,1,ready,paris/palaces/porte-doree.ts,porteDoree,166,
 posteLouvre,paris,1,ready,paris/palaces/poste-louvre.ts,posteLouvre,135,
 rochechouart,paris,1,ready,paris/palaces/rochechouart.ts,rochechouart,119,
-tokyoParvis,paris,1,ready,paris/palaces/tokyo.ts,tokyoParvis,69,
+tokyoParvis,paris,1,V,paris/palaces/tokyo.ts,tokyoParvis,69,
 tribunalCommerce,paris,1,ready,paris/palaces/tribunal-commerce.ts,tribunalCommerce,125,
 palaisChaillot,paris,1,V,paris/palais-chaillot.ts,palaisChaillot,180,
 palaisGarnier,paris,1,V,paris/palais-garnier.ts,palaisGarnier,441,
@@ -2335,33 +2335,33 @@ versaillesRimPlatFond,paris,1,blocked,paris/versailles/minor/trianon-garden.ts,v
 versaillesRimTrefle,paris,1,blocked,paris/versailles/minor/trianon-garden.ts,versaillesRimTrefle,300,paris/monuments/minor/monument-kit.ts#sweptTube paris/versailles/minor/trianon-garden-data.ts#TRIANON_RINGS
 versaillesNeptune,paris,1,V,paris/versailles/neptune.ts,versaillesNeptune,181,
 versaillesOrangerieParterre,paris,1,blocked,paris/versailles/orangerie-parterre.ts,versaillesOrangerieParterre,136,../garden.ts#clippedHedgeRow paris/versailles/orangerie-data.ts#CENT_FLIGHTS paris/versailles/orangerie-data.ts#PARTERRE_BASIN paris/versailles/orangerie-data.ts#PARTERRE_BEDS paris/versailles/orangerie-data.ts#PARTERRE_RING
-avrayFontaine,paris,1,ready,paris/versailles/road.ts,avrayFontaine,265,
-avrayMairie,paris,1,ready,paris/versailles/road.ts,civicOf,265,
-breteuil,paris,1,ready,paris/versailles/road.ts,breteuil,265,
-chavilleMairie,paris,1,ready,paris/versailles/road.ts,civicOf,265,
-cloudFronton,paris,1,ready,paris/versailles/road.ts,cloudFronton,265,
-cloudGate,paris,1,ready,paris/versailles/road.ts,cloudGate,265,
-cloudReservoir,paris,1,ready,paris/versailles/road.ts,cloudReservoir,265,
-cloudRond,paris,1,ready,paris/versailles/road.ts,cloudRond,265,
+avrayFontaine,paris,1,V,paris/versailles/road.ts,avrayFontaine,265,
+avrayMairie,paris,1,V,paris/versailles/road.ts,civicOf,265,
+breteuil,paris,1,V,paris/versailles/road.ts,breteuil,265,
+chavilleMairie,paris,1,V,paris/versailles/road.ts,civicOf,265,
+cloudFronton,paris,1,V,paris/versailles/road.ts,cloudFronton,265,
+cloudGate,paris,1,V,paris/versailles/road.ts,cloudGate,265,
+cloudReservoir,paris,1,V,paris/versailles/road.ts,cloudReservoir,265,
+cloudRond,paris,1,V,paris/versailles/road.ts,cloudRond,265,
 cloudStatues,paris,1,ready,paris/versailles/road.ts,cloudStatues,265,
-sevresMairie,paris,1,ready,paris/versailles/road.ts,civicOf,265,
-sevresMusee,paris,1,ready,paris/versailles/road.ts,civicOf,265,
+sevresMairie,paris,1,V,paris/versailles/road.ts,civicOf,265,
+sevresMusee,paris,1,V,paris/versailles/road.ts,civicOf,265,
 versaillesSalleDeBal,paris,1,blocked,paris/versailles/salle-de-bal.ts,versaillesSalleDeBal,143,paris/batch2/tag.ts#block
 versaillesBelvedere,paris,1,blocked,paris/versailles/trianon-follies.ts,versaillesBelvedere,258,paris/batch2/tag.ts#block
 versaillesGrotteTrianon,paris,1,blocked,paris/versailles/trianon-follies.ts,versaillesGrotteTrianon,258,paris/batch2/tag.ts#block
 versaillesTempleAmour,paris,1,blocked,paris/versailles/trianon-follies.ts,versaillesTempleAmour,258,paris/batch2/tag.ts#block
-hameauBillard,paris,1,ready,paris/versailles/trianon.ts,(computed),111,
-hameauBoudoir,paris,1,ready,paris/versailles/trianon.ts,(computed),111,
-hameauColombier,paris,1,ready,paris/versailles/trianon.ts,(computed),111,
-hameauFerme,paris,2,ready,paris/versailles/trianon.ts,(computed),111,
-hameauGarde,paris,1,ready,paris/versailles/trianon.ts,(computed),111,
-hameauLaiterie,paris,1,ready,paris/versailles/trianon.ts,(computed),111,
-hameauMaisonReine,paris,1,ready,paris/versailles/trianon.ts,(computed),111,
-hameauMarlborough,paris,1,ready,paris/versailles/trianon.ts,(computed),111,
-hameauMoulin,paris,1,ready,paris/versailles/trianon.ts,(computed),111,
-hameauRechauffoir,paris,1,ready,paris/versailles/trianon.ts,(computed),111,
+hameauBillard,paris,1,V,paris/versailles/trianon.ts,(computed),111,
+hameauBoudoir,paris,1,V,paris/versailles/trianon.ts,(computed),111,
+hameauColombier,paris,1,V,paris/versailles/trianon.ts,(computed),111,
+hameauFerme,paris,2,V,paris/versailles/trianon.ts,(computed),111,
+hameauGarde,paris,1,V,paris/versailles/trianon.ts,(computed),111,
+hameauLaiterie,paris,1,V,paris/versailles/trianon.ts,(computed),111,
+hameauMaisonReine,paris,1,V,paris/versailles/trianon.ts,(computed),111,
+hameauMarlborough,paris,1,V,paris/versailles/trianon.ts,(computed),111,
+hameauMoulin,paris,1,V,paris/versailles/trianon.ts,(computed),111,
+hameauRechauffoir,paris,1,V,paris/versailles/trianon.ts,(computed),111,
 versaillesGrandTrianon,paris,2,V,paris/versailles/trianon.ts,versaillesGrandTrianon,111,
-versaillesPetitTrianon,paris,1,ready,paris/versailles/trianon.ts,versaillesPetitTrianon,111,
+versaillesPetitTrianon,paris,1,V,paris/versailles/trianon.ts,versaillesPetitTrianon,111,
 pavillonIndochine,paris,1,blocked,paris/vincennes/agronomie.ts,pavillonIndochine,118,paris/venues/bowl.ts#quadN
 porteChinoise,paris,1,blocked,paris/vincennes/agronomie.ts,porteChinoise,118,paris/venues/bowl.ts#quadN
 templeIndochinois,paris,1,blocked,paris/vincennes/agronomie.ts,templeIndochinois,118,paris/venues/bowl.ts#quadN
@@ -2382,8 +2382,8 @@ vosgesGarden,paris,1,ready,paris/vosges-garden.ts,vosgesGarden,85,
 wallFountain,paris,17,blocked,paris/wall-fountain.ts,wallFountain,144,paris/monuments/plaza-common.ts#blob
 cathedraleArmenienne,paris,1,ready,paris/worship.ts,cathedraleArmenienne,4228,
 cathedraleSaintEtienne,paris,1,ready,paris/worship.ts,cathedraleSaintEtienne,4228,
-centreCulturelMusulman,paris,1,ready,paris/worship.ts,centreCulturelMusulman,4228,
-centreEuropeenJudaisme,paris,1,ready,paris/worship.ts,centreEuropeenJudaisme,4228,
+centreCulturelMusulman,paris,1,V,paris/worship.ts,centreCulturelMusulman,4228,
+centreEuropeenJudaisme,paris,1,V,paris/worship.ts,centreEuropeenJudaisme,4228,
 chapelleHumanite,paris,1,ready,paris/worship.ts,chapelleHumanite,4228,
 cremationPereLachaise,paris,1,ready,paris/worship.ts,cremationPereLachaise,4228,
 egliseArmenienneIssy,paris,1,ready,paris/worship.ts,egliseArmenienneIssy,4228,
@@ -2392,28 +2392,28 @@ egliseSaintSeraphinSarov,paris,1,ready,paris/worship.ts,egliseSaintSeraphinSarov
 egliseSaintSerge,paris,1,ready,paris/worship.ts,egliseSaintSerge,4228,
 eglisesSaintsArchanges,paris,1,ready,paris/worship.ts,eglisesSaintsArchanges,4228,
 eglisesSaintSava,paris,1,ready,paris/worship.ts,eglisesSaintSava,4228,
-hotelGrandOrient,paris,1,ready,paris/worship.ts,hotelGrandOrient,4228,
+hotelGrandOrient,paris,1,V,paris/worship.ts,hotelGrandOrient,4228,
 immeubleTheosophique,paris,1,ready,paris/worship.ts,immeubleTheosophique,4228,
-pagodeAsiatiqueRouge,paris,1,ready,paris/worship.ts,pagodeAsiatiqueRouge,4228,
+pagodeAsiatiqueRouge,paris,1,V,paris/worship.ts,pagodeAsiatiqueRouge,4228,
 synagogueBelleville,paris,1,ready,paris/worship.ts,synagogueBelleville,4228,
 synagogueBuffault,paris,1,ready,paris/worship.ts,synagogueBuffault,4228,
 synagogueChasseloup,paris,1,ready,paris/worship.ts,synagogueChasseloup,4228,
 synagogueCopernic,paris,1,ready,paris/worship.ts,synagogueCopernic,4228,
 synagogueLesPortesDeLaPaix,paris,1,ready,paris/worship.ts,synagogueLesPortesDeLaPaix,4228,
-synagogueLevallois,paris,1,ready,paris/worship.ts,synagogueLevallois,4228,
+synagogueLevallois,paris,1,V,paris/worship.ts,synagogueLevallois,4228,
 synagogueMichkenot,paris,1,ready,paris/worship.ts,synagogueMichkenot,4228,
 synagogueMichkenotYaacov,paris,1,ready,paris/worship.ts,synagogueMichkenotYaacov,4228,
 synagogueMjlf,paris,1,ready,paris/worship.ts,synagogueMjlf,4228,
-synagogueNazareth,paris,1,ready,paris/worship.ts,synagogueNazareth,4228,
+synagogueNazareth,paris,1,V,paris/worship.ts,synagogueNazareth,4228,
 synagogueNeuilly,paris,1,ready,paris/worship.ts,synagogueNeuilly,4228,
 synagogueRashi,paris,1,ready,paris/worship.ts,synagogueRashi,4228,
 synagogueSainteIsaure,paris,1,ready,paris/worship.ts,synagogueSainteIsaure,4228,
 templeAmitie,paris,1,ready,paris/worship.ts,templeAmitie,4228,
-templeAmour,paris,1,ready,paris/worship.ts,templeAmour,4228,
+templeAmour,paris,1,V,paris/worship.ts,templeAmour,4228,
 templeAntoiniste,paris,1,ready,paris/worship.ts,templeAntoiniste,4228,
 templeAntoiniste17,paris,1,ready,paris/worship.ts,templeAntoiniste17,4228,
 templeAntoiniste19,paris,1,ready,paris/worship.ts,templeAntoiniste19,4228,
-templeTeoChew,paris,1,ready,paris/worship.ts,templeTeoChew,4228,
+templeTeoChew,paris,1,V,paris/worship.ts,templeTeoChew,4228,
 theatreTourEiffel,paris,1,ready,paris/worship.ts,theatreTourEiffel,4228,
 kit_arc_esplanade,-,0,blocked,parts.ts,arcStair,1629,signage.ts#FACES
 kit_deckCut_rooflight,-,0,blocked,parts.ts,notch,1629,signage.ts#FACES
@@ -2653,21 +2653,21 @@ mutualSavingsBank,sf,1,ready,sf/districts/market-mid.ts,spec,604,
 oneMontgomeryTower,sf,1,ready,sf/districts/market-mid.ts,spec,604,
 onePostStreet,sf,1,ready,sf/districts/market-mid.ts,spec,604,
 pacificBuilding,sf,1,ready,sf/districts/market-mid.ts,spec,604,
-goldenGateTheatre,sf,1,blocked,sf/districts/market-west.ts,specPlus,792,sf/recipes.ts#fromRecipe
-greenGlassTower,sf,2,blocked,sf/districts/market-west.ts,spec,792,sf/recipes.ts#fromRecipe
-hiberniaBank,sf,1,blocked,sf/districts/market-west.ts,specPlus,792,sf/recipes.ts#fromRecipe
-hotelWhitcomb,sf,1,blocked,sf/districts/market-west.ts,specPlus,792,sf/recipes.ts#fromRecipe
-market1455Podium,sf,1,blocked,sf/districts/market-west.ts,spec,792,sf/recipes.ts#fromRecipe
-oneSouthVanNess,sf,1,blocked,sf/districts/market-west.ts,spec,792,sf/recipes.ts#fromRecipe
-vanNess100,sf,1,blocked,sf/districts/market-west.ts,specPlus,792,sf/recipes.ts#fromRecipe
-warfieldBuilding,sf,1,blocked,sf/districts/market-west.ts,specPlus,792,sf/recipes.ts#fromRecipe
-theCanyon,sf,1,blocked,sf/districts/model-3.ts,spec,70,sf/recipes.ts#fromRecipe
-interContinentalSF,sf,1,blocked,sf/districts/model-opus.ts,spec,79,sf/recipes.ts#fromRecipe parts.ts#edgeFacing parts.ts#spireOn
-hiltonFinancialDistrict,sf,1,blocked,sf/districts/model-tall.ts,(computed),305,sf/recipes.ts#fromRecipe
-mira,sf,1,blocked,sf/districts/model-tall.ts,mira,305,sf/recipes.ts#fromRecipe
-miraPodium,sf,1,blocked,sf/districts/model-tall.ts,spec,305,sf/recipes.ts#fromRecipe
-oneOhOneSecond,sf,1,blocked,sf/districts/model-tall.ts,oneOhOneSecond,305,sf/recipes.ts#fromRecipe
-oneOhOneSecondAtrium,sf,1,blocked,sf/districts/model-tall.ts,oneOhOneSecondAtrium,305,sf/recipes.ts#fromRecipe
+goldenGateTheatre,sf,1,ready,sf/districts/market-west.ts,specPlus,792,
+greenGlassTower,sf,2,ready,sf/districts/market-west.ts,spec,792,
+hiberniaBank,sf,1,ready,sf/districts/market-west.ts,specPlus,792,
+hotelWhitcomb,sf,1,ready,sf/districts/market-west.ts,specPlus,792,
+market1455Podium,sf,1,ready,sf/districts/market-west.ts,spec,792,
+oneSouthVanNess,sf,1,ready,sf/districts/market-west.ts,spec,792,
+vanNess100,sf,1,ready,sf/districts/market-west.ts,specPlus,792,
+warfieldBuilding,sf,1,ready,sf/districts/market-west.ts,specPlus,792,
+theCanyon,sf,1,ready,sf/districts/model-3.ts,spec,70,
+interContinentalSF,sf,1,blocked,sf/districts/model-opus.ts,spec,79,parts.ts#edgeFacing parts.ts#spireOn
+hiltonFinancialDistrict,sf,1,ready,sf/districts/model-tall.ts,(computed),305,
+mira,sf,1,ready,sf/districts/model-tall.ts,mira,305,
+miraPodium,sf,1,ready,sf/districts/model-tall.ts,spec,305,
+oneOhOneSecond,sf,1,ready,sf/districts/model-tall.ts,oneOhOneSecond,305,
+oneOhOneSecondAtrium,sf,1,ready,sf/districts/model-tall.ts,oneOhOneSecondAtrium,305,
 abnerPhelpsHouse_1111_Oak,sf,1,blocked,sf/districts/notable.ts,abnerPhelpsHouse_1111_Oak,10092,parts.ts#marquee parts.ts#bladeSign ../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#inset sf/ec4-podium.ts#walls sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers sf/ec4-podium.ts#onEdge
 alcatrazBuilding64,sf,1,blocked,sf/districts/notable.ts,alcatrazBuilding64,10092,parts.ts#marquee parts.ts#bladeSign ../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#inset sf/ec4-podium.ts#walls sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers sf/ec4-podium.ts#onEdge
 alcatrazDockTower,sf,1,blocked,sf/districts/notable.ts,alcatrazDockTower,10092,parts.ts#marquee parts.ts#bladeSign ../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#inset sf/ec4-podium.ts#walls sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers sf/ec4-podium.ts#onEdge
@@ -2746,11 +2746,11 @@ zyngaHQ_650_Townsend,sf,1,blocked,sf/districts/notable.ts,zyngaHQ_650_Townsend,1
 dutchWindmill,sf,1,blocked,sf/districts/parks.ts,smockTower,257,parts.ts#edgeFacing sf/cal-academy.ts#calAcademy
 murphyWindmill,sf,1,blocked,sf/districts/parks.ts,smockTower,257,parts.ts#edgeFacing sf/cal-academy.ts#calAcademy
 fifteenHundredMissionRebuilt,sf,1,blocked,sf/districts/rebuild-e15.ts,spec,97,parts.ts#marquee parts.ts#bladeSign parts.ts#edgeFacing
-sf4thKingStreetStation,sf,1,blocked,sf/districts/tierA-1.ts,spec,99,sf/recipes.ts#fromRecipe
-fireStation16,sf,1,blocked,sf/districts/tierA-5.ts,fireStation,49,sf/recipes.ts#fromRecipe
-fireStation3,sf,1,blocked,sf/districts/tierA-5.ts,fireStation,49,sf/recipes.ts#fromRecipe
-fontanaEast,sf,1,blocked,sf/districts/tierA-6.ts,fontanaTower,91,sf/recipes.ts#fromRecipe
-fontanaWest,sf,1,blocked,sf/districts/tierA-6.ts,fontanaTower,91,sf/recipes.ts#fromRecipe
+sf4thKingStreetStation,sf,1,ready,sf/districts/tierA-1.ts,spec,99,
+fireStation16,sf,1,ready,sf/districts/tierA-5.ts,fireStation,49,
+fireStation3,sf,1,ready,sf/districts/tierA-5.ts,fireStation,49,
+fontanaEast,sf,1,ready,sf/districts/tierA-6.ts,fontanaTower,91,
+fontanaWest,sf,1,ready,sf/districts/tierA-6.ts,fontanaTower,91,
 salesforceTransitCenter,sf,1,blocked,sf/districts/transbay.ts,transitCenter,548,../../city/sf/bridges.ts#GONDOLA_TRACK ../../city/sf/bridges.ts#SALESFORCE_LIFTS
 appleUnionSquare,sf,1,blocked,sf/districts/union-square.ts,appleUnionSquare,1815,parts.ts#edgeFacing
 beaconGrand,sf,1,blocked,sf/districts/union-square.ts,beaconGrand,1815,parts.ts#edgeFacing
@@ -3092,8 +3092,8 @@ parkBranchLibrary,sf,1,blocked,sf/libraries.ts,carnegieBranch,94,parts.ts#edgeFa
 potreroBranchLibrary,sf,1,blocked,sf/libraries.ts,potreroBranchLibrary,94,parts.ts#edgeFacing
 sunsetBranchLibrary,sf,1,blocked,sf/libraries.ts,carnegieBranch,94,parts.ts#edgeFacing
 lombardGardens,sf,1,ready,sf/lombard.ts,lombardGardens,221,
-loneMountainGate,sf,1,blocked,sf/lone-mountain.ts,loneMountainGate,137,sf/recipes.ts#fromRecipe
-loneMountainMain,sf,1,blocked,sf/lone-mountain.ts,loneMountainMain,137,sf/recipes.ts#fromRecipe
+loneMountainGate,sf,1,ready,sf/lone-mountain.ts,loneMountainGate,137,
+loneMountainMain,sf,1,ready,sf/lone-mountain.ts,loneMountainMain,137,
 lyonStreetSteps,-,0,ready,sf/lyon-steps.ts,lyonStreetSteps,247,
 macangArtGallery,sf,1,blocked,sf/macang.ts,macangArtGallery,169,parts.ts#edgeFacing
 macangMonasteryFront,sf,1,blocked,sf/macang.ts,macangMonasteryFront,169,parts.ts#edgeFacing
@@ -3522,9 +3522,9 @@ municipalPier,sf,1,ready,sf/muni-pier.ts,municipalPier,101,
 balmyAlley,sf,1,ready,sf/mural-alleys.ts,balmyAlley,62,
 clarionAlley,sf,1,ready,sf/mural-alleys.ts,clarionAlley,62,
 newMissionTheater,sf,1,blocked,sf/new-mission.ts,newMissionTheater,61,parts.ts#marquee
-cameraObscura_168942987,sf,1,blocked,sf/oddities.ts,(computed),390,parts.ts#edgeFacing sf/recipes.ts#fromRecipe
-feusierOctagonHouse_256993234,sf,1,blocked,sf/oddities.ts,octagonRing,390,parts.ts#edgeFacing sf/recipes.ts#fromRecipe
-octagonHouse_243512313,sf,1,blocked,sf/oddities.ts,octagonRing,390,parts.ts#edgeFacing sf/recipes.ts#fromRecipe
+cameraObscura_168942987,sf,1,blocked,sf/oddities.ts,(computed),390,parts.ts#edgeFacing
+feusierOctagonHouse_256993234,sf,1,blocked,sf/oddities.ts,octagonRing,390,parts.ts#edgeFacing
+octagonHouse_243512313,sf,1,blocked,sf/oddities.ts,octagonRing,390,parts.ts#edgeFacing
 paintedLady710,sf,1,ready,sf/painted-ladies.ts,lady,118,
 paintedLady712,sf,1,ready,sf/painted-ladies.ts,lady,118,
 paintedLady714,sf,1,ready,sf/painted-ladies.ts,lady,118,
