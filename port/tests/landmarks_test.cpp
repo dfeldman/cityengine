@@ -23,9 +23,17 @@
 #include "landmarks/paris_fetes.hpp"
 #include "landmarks/paris_batch10_towers.hpp"
 #include "landmarks/paris_areva.hpp"
+#include "landmarks/paris_rochechouart.hpp"
+#include "landmarks/paris_hyattEtoile.hpp"
+#include "landmarks/paris_creditMutuelBerthier.hpp"
+#include "landmarks/paris_weworkFrance.hpp"
+#include "landmarks/paris_keiko.hpp"
+#include "landmarks/paris_nuages_kit.hpp"
 #include "landmarks/paris_opera_comique.hpp"
 #include "landmarks/paris_cigale.hpp"
 #include "landmarks/paris_olympia.hpp"
+#include "landmarks/paris_chatelet.hpp"
+#include "landmarks/paris_hotel_monnaie.hpp"
 #include "landmarks/paris_tour_eria.hpp"
 #include "landmarks/paris_la_pacific.hpp"
 #include "landmarks/paris_observatoire.hpp"
@@ -611,9 +619,18 @@ static void build(const std::string& name, MeshBuilder& m, const Json& fit) {
   else if (name == "institutWings") institutWings(m, f);
   else if (name == "grandeArche") grandeArche(m, f);
   else if (name == "areva") areva(m, f);
+  else if (name == "rochechouart") rochechouart(m, f);
+  else if (name == "hyattEtoile") hyattEtoile(m, f);
+  else if (name == "creditMutuelBerthier") creditMutuelBerthier(m, f);
+  else if (name == "weworkFrance") weworkFrance(m, f);
+  else if (name == "keiko") keiko(m, f);
+  else if (name == "nuagesTower") nuagesTower(m, f);
   else if (name == "operaComique") operaComique(m, f);
   else if (name == "cigale") cigale(m, f);
   else if (name == "olympia") olympia(m, f);
+  else if (name == "chateletTheatre") chateletTheatre(m, f);
+  else if (name == "theatreDeLaVille") theatreDeLaVille(m, f);
+  else if (name == "hotelMonnaie") hotelMonnaie(m, f);
   else if (name == "tourEria") tourEria(m, f);
   else if (name == "laPacific") laPacific(m, f);
   else if (name == "observatoire") observatoire(m, f);

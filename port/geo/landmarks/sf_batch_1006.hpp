@@ -4,12 +4,14 @@
 // rotors windArrows pushes (its vanes turn in their own animated mesh, so the static mesh keeps only the pivots).
 #pragma once
 #include <cmath>
+#include <cstdint>
 #include <optional>
 #include <string>
 #include <vector>
 #include "kit.hpp"
 #include "models.hpp"
 #include "fit.hpp"
+#include "tower.hpp"
 #include "../js_trig.hpp"
 #include "../jsnum.hpp"
 
@@ -266,8 +268,439 @@ inline void pierRestaurant(MeshBuilder& out, const Fit& fit, const std::string& 
 // :874 (pierBarrelHouse) the BARREL HOUSE on its pier
 inline void pierBarrelHouse(MeshBuilder& out, const Fit& fit) { pierRestaurant(out, fit, "BARREL HOUSE", Rgb{0.58, 0.46, 0.36}); }
 
+// :730 beachTownhouse — one seeded beach townhouse (BEACH_TOWNHOUSES, 26 keys, one per seed id).
+inline double beachH(double seed, double k) {  // :731 h(k)
+  const double v = jsSin(seed * 12.9898 + k * 78.233) * 43758.5453;
+  return v - std::floor(v);
+}
+inline const int64_t BEACH_IDS[26] = {287283877, 287283863, 287283846, 287283848, 287283852, 287283853, 287283851, 287283857, 287283861,
+                                      287283843, 287283856, 287283862, 287283834, 287283858, 287283844, 287283867, 287283868, 287283869,
+                                      287283871, 287283842, 287283860, 287283866, 287283874, 287283865, 287283876, 287283875};
+inline void beachTownhouse(MeshBuilder& out, const Fit& fit, double seed) {
+  const Rgb BODIES[6] = {{0.66, 0.73, 0.8}, {0.74, 0.68, 0.8}, {0.7, 0.78, 0.68}, {0.9, 0.86, 0.74}, {0.82, 0.76, 0.7}, {0.62, 0.7, 0.72}};  // :732
+  const auto h = [seed](double k) { return beachH(seed, k); };  // :735
+  const Rgb& body = BODIES[(int)std::floor(h(1) * 6)];  // :736
+  const double clap = surfaceTag("clapboard");  // :737
+  const double hx = jsMax(3.5, jsMin(fit.hx, 5)), hz = fit.hz;  // :738
+  const double H = 10.5;  // :739
+  box(out, 0, H / 2, 0, hx, H / 2, hz, body, clap);  // :740
+  // the roof: a gable to the street, or a flat roof with a parapet
+  const bool gable = h(2) < 0.6;  // :742
+  if (gable) {  // :743
+    const double R = 3.2;  // :744
+    for (double s : {-1.0, 1.0}) {  // :745
+      if (s > 0) out.quad({V3{0, H + R, -hz}, V3{0, H + R, hz + 0.3}, V3{hx + 0.3, H, hz + 0.3}, V3{hx + 0.3, H, -hz}}, V3{s * R, hx, 0}, UVQ, Rgb{0.4, 0.4, 0.42}, 0);  // :746
+      else out.quad({V3{-hx - 0.3, H, -hz}, V3{-hx - 0.3, H, hz + 0.3}, V3{0, H + R, hz + 0.3}, V3{0, H + R, -hz}}, V3{s * R, hx, 0}, UVQ, Rgb{0.4, 0.4, 0.42}, 0);  // :746
+    }
+    out.quad({V3{-hx, H, hz + 0.2}, V3{hx, H, hz + 0.2}, V3{0, H + R - 0.1, hz + 0.2}, V3{0, H + R - 0.1, hz + 0.2}}, V3{0, 0, 1}, UVQ, body, clap);  // :747
+  } else {
+    box(out, 0, H + 0.4, hz - 0.1, hx + 0.1, 0.4, 0.15, WHITE, 0);  // :749
+  }
+  // the bay over the garage: gabled or bowed, its windows many-paned
+  const double bw = hx * 0.75;  // :752
+  if (h(3) < 0.5) {  // :753
+    prism(out, 0, hz, 3.0, H - 0.2, bw, 12, body, clap);  // :754
+    for (double y : {4.6, 7.8}) prism(out, 0, hz, y - 1.0, y + 1.0, bw + 0.03, 12, GLASS, surfaceTag("glass"));  // :755
+  } else {
+    box(out, 0, (3.0 + H) / 2, hz + 0.7, bw, (H - 3.0) / 2, 0.7, body, clap);  // :757
+    for (double y : {4.6, 7.8}) {  // :758
+      box(out, 0, y, hz + 1.42, bw * 0.8, 1.0, 0.03, GLASS, surfaceTag("glass"));  // :759
+      for (int k = -3; k <= 3; k++) box(out, k * bw * 0.8 / 3.5, y, hz + 1.45, 0.02, 1.0, 0.02, WHITE, 0);  // :760
+      box(out, 0, y, hz + 1.45, bw * 0.8, 0.02, 0.02, WHITE, 0);  // :761
+    }
+    sf_batch_1006_ts::ridgeX(out, -bw, bw, hz, hz + 1.4, H - 0.2, 0.01, Rgb{0.4, 0.4, 0.42}, 0, false, 0.1);  // :762
+  }
+  // the garage, the door beside it up a few steps, white trim
+  box(out, -hx * 0.15, 1.2, hz + 0.03, hx * 0.6, 1.2, 0.03, Rgb{0.92, 0.92, 0.9}, 0);  // :766
+  for (int k = 0; k < 4; k++) box(out, -hx * 0.15, 0.3 + k * 0.6, hz + 0.06, hx * 0.6, 0.02, 0.02, Rgb{0.75, 0.75, 0.73}, 0);  // :767
+  box(out, hx * 0.72, 1.6, hz + 0.03, 0.5, 1.1, 0.03, Rgb{0.3, 0.25, 0.22}, 0);  // :768
+  for (double s : {-1.0, 1.0}) box(out, s * (hx - 0.06), H / 2, hz + 0.05, 0.1, H / 2, 0.06, WHITE, 0);  // :769
+  // the chimney on the party wall
+  box(out, hx - 0.5, H + (gable ? 2.6 : 1.3), -hz * 0.3, 0.35, 1.3, 0.45, Rgb{0.6, 0.35, 0.28}, surfaceTag("brick"));  // :772
+}
+
+// :805 BEACH_TOWNHOUSES: true for the 26 seeded keys beachTownhouse_<id>; the id is the seed.
+inline bool beachKey(const std::string& key, int64_t& id) {
+  for (int64_t b : BEACH_IDS) if (key == "beachTownhouse_" + std::to_string(b)) { id = b; return true; }
+  return false;
+}
+
+// :594 harneyScience — HARNEY SCIENCE, USF: a stucco tower of fin-punched storeys, a scalloped parapet, two stair towers at the ends.
+inline void harneyScience(MeshBuilder& out, const Fit& fit) {
+  const Rgb CRM{0.89, 0.83, 0.68};  // :596
+  const double H = jsMax(16, jsMin(22, fit.height != 0 && !std::isnan(fit.height) ? fit.height : 18));  // :597
+  TowerFace fins;  // :598
+  fins.kind = FaceKind::fins; fins.wall = CRM; fins.glass = GLASS; fins.floor = 3.8; fins.pitch = 1.6; fins.solid = 0.45; fins.depth = 0.35; fins.material = "stucco";
+  Tier t1;  // :599
+  t1.to = 1; t1.face = fins;
+  Crown cr;  // :601
+  cr.kind = "parapet"; cr.height = 0.9; cr.colour = CRM; cr.material = "stucco";
+  TowerSpec spec;  // :599
+  spec.height = H; spec.tiers = {t1}; spec.crown = cr;
+  tower(out, fit, spec);  // :598
+  // :603 the scallops along the parapet, front and back
+  for (double s : {-1.0, 1.0}) for (double x = -fit.hx + 0.8; x < fit.hx - 0.7; x += 1.6) {  // :604
+    for (int k = 0; k < 3; k++) { const double t = (k + 0.5) / 3; box(out, x + 0.8 * (1 - std::sqrt(1 - t * t)) * 0, H - 0.6 + t * 0.4, s * (fit.hz + 0.2), 0.75 * std::sqrt(1 - t * t), 0.07, 0.05, Rgb{0.8, 0.74, 0.6}, 0); }  // :605
+  }
+  // :607 the stair towers at the ends, a little taller, their grilles
+  for (double s : {-1.0, 1.0}) {  // :608
+    const double x = s * (fit.hx + 2.2);  // :609
+    box(out, x, (H + 2) / 2, fit.hz * 0.4, 2.2, (H + 2) / 2, 2.4, CRM, surfaceTag("stucco"));  // :610
+    for (double f = 1; f < H / 3.8; f++) box(out, x, f * 3.8 - 0.6, fit.hz * 0.4 + 2.42, 1.4, 1.0, 0.03, Rgb{0.78, 0.72, 0.58}, 0);  // :611
+  }
+}
+
+// :620 kalmanovitzHall — KALMANOVITZ HALL, 2081 Fulton: a long white three-storey block on a retaining wall, blind end pavilions, a pedimented centre bay.
+inline void kalmanovitzHall(MeshBuilder& out, const Fit& fit) {
+  const Rgb WH{0.94, 0.92, 0.86};  // :622
+  const double H = 15;  // :622
+  TowerFace pun;  // :624
+  pun.kind = FaceKind::punched; pun.wall = WH; pun.glass = GLASS; pun.floor = 4.6; pun.pitch = 1.5; pun.solid = 0.35; pun.head = "architrave"; pun.material = "stucco";
+  Tier t1;  // :625
+  t1.to = 1; t1.face = pun;
+  CornicePlace cp;  // :626
+  cp.at = H - 0.9; cp.depth = 0.6; cp.height = 0.5; cp.colour = WH;
+  Crown cr;  // :627
+  cr.kind = "parapet"; cr.height = 1.0; cr.colour = WH; cr.material = "stucco";
+  TowerSpec spec;  // :623
+  spec.height = H; spec.tiers = {t1}; spec.cornices = {cp}; spec.crown = cr;
+  tower(out, fit, spec);  // :623
+  const double f = fit.hz;  // :628
+  // :629 the end pavilions, standing proud and a little higher, blind
+  for (double s : {-1.0, 1.0}) box(out, s * (fit.hx - 4), (H + 1.5) / 2, f + 0.3, 4, (H + 1.5) / 2, 0.4, WH, surfaceTag("stucco"));  // :630
+  // :631 the centre bay over the cornice, the cartouche, the pedimented door
+  box(out, 0, (H + 2.6) / 2, f + 0.35, 3.2, (H + 2.6) / 2, 0.45, WH, surfaceTag("stucco"));  // :632
+  box(out, 0, H + 2.2, f + 0.85, 0.7, 0.45, 0.08, Rgb{0.85, 0.8, 0.66}, 0);  // :633
+  box(out, 0, 1.7, f + 0.82, 1.1, 1.7, 0.04, Rgb{0.35, 0.25, 0.18}, 0);  // :634
+  for (int k = 0; k < 4; k++) box(out, 0, 3.6 + k * 0.2, f + 0.85, 1.6 - k * 0.38, 0.1, 0.1, WH, 0);  // :635
+  // :636 the retaining wall along the street, in front
+  box(out, 0, -0.2, f + 5, fit.hx + 2, 1.8, 0.4, Rgb{0.9, 0.88, 0.82}, surfaceTag("concrete"));  // :637
+}
+
+// :647 kendrickHall — KENDRICK HALL, USF School of Law: a white block with ribbon windows, a red-granite portico of square piers under a flat canopy, a curved glass lobby, brick steps.
+inline void kendrickHall(MeshBuilder& out, const Fit& fit) {
+  const Rgb WH{0.9, 0.89, 0.85}, GRAN{0.48, 0.3, 0.27}, BRICK{0.66, 0.36, 0.26};  // :650
+  const double H = 13;  // :651
+  TowerFace bnd;  // :652
+  bnd.kind = FaceKind::bands; bnd.wall = WH; bnd.glass = GLASS; bnd.floor = 4.2; bnd.solid = 0.45; bnd.material = "concrete";
+  Tier t1;  // :653
+  t1.to = 1; t1.face = bnd;
+  Crown cr;  // :655
+  cr.kind = "parapet"; cr.height = 0.6; cr.colour = WH; cr.material = "concrete";
+  TowerSpec spec;  // :652
+  spec.height = H; spec.tiers = {t1}; spec.crown = cr;
+  tower(out, fit, spec);  // :652
+  const double f = fit.hz, W = jsMin(fit.hx * 0.6, 11);  // :658
+  // :659 the curved glass lobby
+  prism(out, 0, f, 0, 8, W * 0.55, 18, Rgb{0.3, 0.36, 0.4}, surfaceTag("glass"));  // :660
+  // :661 the granite piers and the canopy
+  for (int k = 0; k < 5; k++) box(out, -W + (k / 4.0) * 2 * W, 6.6, f + 5, 0.55, 6.6, 0.55, GRAN, surfaceTag("granite"));  // :662
+  box(out, 0, 13.6, f + 3, W + 0.8, 0.8, 3.4, Rgb{0.88, 0.86, 0.82}, surfaceTag("concrete"));  // :663
+  // the KENDRICK HALL lettering is a sign(): signage.hpp documents it as a no-op here
+  // :666 the brick steps, the full width
+  for (int k = 0; k < 6; k++) box(out, 0, 0.09 + k * 0.17, f + 8 - k * 0.4, W + 2, 0.09 + k * 0.17, 0.2 + k * 0.2, BRICK, surfaceTag("brick"));  // :667
+}
+
+// :777 steppedCondo — the STEPPED CONDOMINIUMS, 1224-1361 Great Highway: cream stucco storeys terraced back from the sea, balcony rails, sun-room bays.
+inline void steppedCondo(MeshBuilder& out, const Fit& fit) {
+  const double st = surfaceTag("stucco");  // :778
+  const Rgb CRM{0.92, 0.88, 0.8};  // :779
+  const double hx = fit.hx, hz = fit.hz;  // :780
+  const double F = 2.9;  // :781
+  const int N = 4;  // :781
+  for (int k = 0; k < N; k++) {  // :782
+    // each storey set back from the one below on the sea side (+z)
+    const double front = hz - k * (hz * 0.35);  // :784
+    const double d = (front + hz) / 2;  // :785
+    box(out, 0, (k + 0.5) * F, front - d, hx, F / 2, d, CRM, st);  // :786
+    // the balcony rail along the step
+    box(out, 0, (k + 1) * F + 0.5, front - 0.1, hx, 0.05, 0.05, WHITE, 0);  // :788
+    for (double x = -hx; x <= hx; x += 0.3) box(out, x, (k + 1) * F + 0.25, front - 0.1, 0.015, 0.25, 0.015, WHITE, 0);  // :789
+    // windows along the storey's face
+    box(out, 0, (k + 0.5) * F, front + 0.02, hx - 0.8, 0.8, 0.02, GLASS, surfaceTag("glass"));  // :791
+    // a sun-room bay every so often: a glazed box with a curved glass roof
+    for (double x = -hx + 3; x < hx - 2; x += 7) {  // :793
+      box(out, x, (k + 0.5) * F, front + 0.7, 1.4, F / 2 - 0.1, 0.7, Rgb{0.55, 0.65, 0.7}, surfaceTag("glass"));  // :794
+      prism(out, x, front + 0.7, (k + 1) * F - 0.1, (k + 1) * F + 0.35, 1.4, 8, Rgb{0.6, 0.72, 0.76}, surfaceTag("glass"), 0.4);  // :795
+    }
+  }
+  // the chimneys with their red caps
+  for (double x = -hx + 2; x < hx; x += 9) {  // :799
+    box(out, x, N * F + 0.9, -hz * 0.6, 0.6, 1.2, 0.6, CRM, st);  // :800
+    box(out, x, N * F + 2.2, -hz * 0.6, 0.75, 0.12, 0.75, Rgb{0.72, 0.25, 0.18}, 0);  // :801
+  }
+}
+
+// :431 spreckelsGreenhouse — the glass conservatory of the Spreckels mansion: a stone sill wall, glass walls with bars, a barrel-glass roof and a half-drum end.
+inline void spreckelsGreenhouse(MeshBuilder& out, const Fit& fit) {
+  const double L = jsMax(5, fit.hx - 0.3), W = jsMax(2.5, jsMin(fit.hz - 0.3, 5));  // :432
+  const Rgb GL{0.62, 0.74, 0.76}, BAR{0.95, 0.95, 0.93};  // :433
+  const double gt = surfaceTag("glass");  // :434
+  // the stone sill wall
+  box(out, 0, 0.35, 0, L, 0.35, W, Rgb{0.86, 0.84, 0.8}, surfaceTag("ashlar"));  // :436
+  // the glass walls, with bars every 0.9 m
+  const double E = 2.6;  // :438
+  for (double s : {-1.0, 1.0}) {  // :439
+    box(out, 0, 0.7 + E / 2, s * W, L, E / 2, 0.02, GL, gt);  // :440
+    for (double x = -L; x <= L + 0.01; x += 0.9) box(out, x, 0.7 + E / 2, s * (W + 0.02), 0.03, E / 2, 0.03, BAR, 0);  // :441
+  }
+  box(out, -L, 0.7 + E / 2, 0, 0.02, E / 2, W, GL, gt);  // :442
+  // the barrel roof: glass panels round a half circle, bars along it
+  const int N = 10;  // :444
+  for (int k = 0; k < N; k++) {  // :445
+    const double a0 = ((double)k / N) * M_PI, a1 = ((double)(k + 1) / N) * M_PI;  // :446
+    const auto p = [&](double a, double x) { return V3{x, 0.7 + E + jsSin(a) * W * 0.65, jsCos(a) * W}; };  // :447
+    const double am = (a0 + a1) / 2;  // :448
+    out.quad({p(a0, -L), p(a1, -L), p(a1, L), p(a0, L)}, V3{0, jsSin(am), jsCos(am)}, UVQ, GL, gt);  // :449
+    for (double x = -L; x <= L + 0.01; x += 1.8) box(out, x, 0.7 + E + jsSin(a0) * W * 0.65, jsCos(a0) * W, 0.03, 0.03, 0.03, BAR, 0);  // :450
+  }
+  // the rounded end: a half drum of glass and its dome
+  prism(out, L, 0, 0.7, 0.7 + E, W, 16, GL, gt);  // :453
+  prism(out, L, 0, 0.7 + E, 0.7 + E + W * 0.6, W, 16, GL, gt, 0.25);  // :454
+  prism(out, L, 0, 0, 0.7, W + 0.05, 16, Rgb{0.86, 0.84, 0.8}, surfaceTag("ashlar"));  // :455
+}
+
+// :63 xToZ — turn the vertices from v0 a quarter turn about y (x to z); the signs it would turn are a documented no-op (signage.hpp).
+inline void xToZ(MeshBuilder& out, size_t v0) {
+  auto& P = out.positions;  // :64
+  auto& N = out.normals;  // :64
+  for (size_t i = v0; i < P.size(); i += 3) {  // :65
+    const double x = P[i], z = P[i + 2]; P[i] = -z; P[i + 2] = x;  // :66
+    const double nx = N[i], nz = N[i + 2]; N[i] = -nz; N[i + 2] = nx;  // :67
+  }
+}
+
+// :98 presidioChapel — the Presidio chapel: a white clapboard nave under a red shingle gable roof, a square belfry with a spire, a porch with four posts.
+inline void presidioChapel(MeshBuilder& out, const Fit& fit) {
+  const double clap = surfaceTag("clapboard"), shingle = surfaceTag("tile");  // :100
+  const size_t v0 = out.positions.size();  // :101
+  // (drawn along x, the door at +x, then turned so the door faces the manifest's front: the nave runs back along z)
+  const double L = jsMax(9, fit.hz), W = jsMin(jsMax(4.5, fit.hx), 6.5);  // :103
+  const double E = 4.6, R = W * 0.75;  // :104
+  // the nave, its front at +x
+  box(out, 0, E / 2, 0, L, E / 2, W, WHITE, clap);  // :106
+  sf_batch_1006_ts::ridgeX(out, -L, L, -W, W, E, R, RED_SHINGLE, shingle);  // :107
+  for (double s : {-1.0, 1.0}) sf_batch_1006_ts::gableX(out, s * L, -W, W, E, R, WHITE, clap, (int)s);  // :108
+  for (double s : {-1.0, 1.0}) sf_batch_1006_ts::windowsZ(out, s * W, s, -L + 1.5, L - 2.5, 5, 1.0, 3.7, 0.7, GLASS, WHITE);  // :109
+  // the brick chimney at the back
+  box(out, -L + 1.2, E + R * 0.6, W * 0.45, 0.35, R * 0.6 + 0.6, 0.35, Rgb{0.55, 0.28, 0.22}, surfaceTag("brick"));  // :111
+  // the belfry over the front gable: a square tower, louvred openings, the flared eave and the spire
+  const double bx = L - 1.6, B = 1.5, by = E + R * 0.5;  // :113
+  box(out, bx, by + 1.6, 0, B, 1.6 + R * 0.5, B, WHITE, clap);  // :114
+  for (const auto& nn : {std::pair<double, double>{1, 0}, {-1, 0}, {0, 1}, {0, -1}})  // :115
+    box(out, bx + nn.first * (B + 0.02), by + 2.4, nn.second * (B + 0.02), nn.first ? 0.02 : 0.55, 0.8, nn.second ? 0.02 : 0.55, Rgb{0.25, 0.22, 0.2}, 0);
+  prism(out, bx, 0, by + 3.2, by + 3.6, B * 1.75, 4, RED_SHINGLE, shingle, B * 1.25);  // :116
+  prism(out, bx, 0, by + 3.6, by + 11, B * 1.25, 4, RED_SHINGLE, shingle, 0.05);  // :117
+  box(out, bx, by + 11.4, 0, 0.04, 0.5, 0.04, Rgb{0.3, 0.3, 0.3}, 0);  // :118
+  box(out, bx, by + 11.6, 0, 0.04, 0.04, 0.25, Rgb{0.3, 0.3, 0.3}, 0);  // :119
+  // the door and its porch: a small gable on four posts
+  box(out, L + 0.03, 1.2, 0, 0.03, 1.2, 0.8, Rgb{0.35, 0.18, 0.12}, 0);  // :121
+  for (const auto& pp : {std::pair<double, double>{L + 2.4, -1.4}, {L + 2.4, 1.4}, {L + 0.3, -1.4}, {L + 0.3, 1.4}})  // :122
+    box(out, pp.first, 1.35, pp.second, 0.09, 1.35, 0.09, WHITE, 0);
+  sf_batch_1006_ts::ridgeX(out, L, L + 2.5, -1.6, 1.6, 2.7, 1.1, RED_SHINGLE, shingle, false, 0.15);  // :123
+  sf_batch_1006_ts::gableX(out, L + 2.5, -1.6, 1.6, 2.7, 1.1, WHITE, clap, 1);  // :124
+  box(out, L + 1.3, 0.12, 0, 1.4, 0.12, 1.7, Rgb{0.66, 0.65, 0.62}, surfaceTag("concrete"));  // :125
+  xToZ(out, v0);  // :126
+}
+
+// :465 beachChalet — the 1925 Beach Chalet: a two-storey cream stucco block under a red tile hipped roof, a band of red-framed windows, a colonnade of paired round columns.
+inline void beachChalet(MeshBuilder& out, const Fit& fit) {
+  const double st = surfaceTag("stucco");  // :466
+  const double L = jsMax(14, fit.hx), W = jsMax(7, fit.hz);  // :467
+  const Rgb CRM{0.92, 0.88, 0.78}, FR{0.48, 0.14, 0.1};  // :468
+  const double G = 4.6, U = 4.2;  // :469
+  // the ground storey set back behind the colonnade on the front (+z) and the sea side, the upper storey over all
+  box(out, 0, G / 2, -1.5, L, G / 2, W - 1.5, CRM, st);  // :471
+  box(out, 0, G + U / 2, 0, L, U / 2, W, CRM, st);  // :472
+  box(out, 0, G + 0.15, 0, L + 0.2, 0.15, W + 0.2, CRM, st);  // :473
+  sf_batch_1006_ts::ridgeX(out, -L, L, -W, W, G + U, 3.2, TILE_RED, surfaceTag("tile"), true, 0.9);  // :474
+  // the upstairs band of windows, all round: small panes in red frames
+  for (double s : {-1.0, 1.0}) {  // :476
+    box(out, 0, G + U / 2 + 0.1, s * (W + 0.03), L - 0.8, 1.3, 0.03, GLASS, surfaceTag("glass"));  // :477
+    for (double x = -L + 0.8; x <= L - 0.79; x += 0.75) box(out, x, G + U / 2 + 0.1, s * (W + 0.06), 0.05, 1.3, 0.03, FR, 0);  // :478
+    for (double y : {G + U / 2 - 1.2, G + U / 2 + 0.1, G + U / 2 + 1.4}) box(out, 0, y, s * (W + 0.06), L - 0.8, 0.05, 0.03, FR, 0);  // :479
+  }
+  for (double s : {-1.0, 1.0}) {  // :481
+    box(out, s * (L + 0.03), G + U / 2 + 0.1, 0, 0.03, 1.3, W - 0.8, GLASS, surfaceTag("glass"));  // :482
+    for (double z = -W + 0.8; z <= W - 0.79; z += 0.75) box(out, s * (L + 0.06), G + U / 2 + 0.1, z, 0.03, 1.3, 0.05, FR, 0);  // :483
+  }
+  // the colonnade along the front: paired round columns, and the arched doorways in the wall behind
+  for (double x = -L + 1.5; x <= L - 1.4; x += 4) {  // :486
+    for (double dx : {-0.35, 0.35}) prism(out, x + dx, W - 0.4, 0, G, 0.24, 10, CRM, st, 0.22);  // :487
+  }
+  for (double x = -L + 3.5; x <= L - 3.4; x += 4) {  // :489
+    box(out, x, 1.5, W - 3 + 0.03, 0.85, 1.5, 0.03, Rgb{0.3, 0.2, 0.14}, 0);  // :490
+    for (int k = 0; k < 4; k++) { const double t = (k + 0.5) / 4; box(out, x, 3 + t * 0.85, W - 3 + 0.03, 0.85 * std::sqrt(1 - t * t), 0.11, 0.03, Rgb{0.3, 0.2, 0.14}, 0); }  // :491
+  }
+  // the BEACH CHALET lettering is a sign(): signage.hpp documents it as a no-op here  // :493
+}
+
+// :673 usfGym — the War Memorial Gym at the Sobrato Center, USF: a pale stucco hall with a folded-panel front, a thin oversailing roof, a zig-zag canopy over the doors, a cream end block.
+inline void usfGym(MeshBuilder& out, const Fit& fit) {
+  const double hx = fit.hx, hz = fit.hz;  // :674
+  const Rgb CRM{0.9, 0.86, 0.74}, PANEL{0.78, 0.8, 0.8}, FRAME{0.6, 0.66, 0.72};  // :675
+  const double H = jsMax(12, jsMin(18, fit.height != 0 && !std::isnan(fit.height) ? fit.height : 15));  // :676
+  box(out, 0, H / 2, 0, hx, H / 2, hz, CRM, surfaceTag("stucco"));  // :677
+  // the folded panel wall on the front: panels angled alternately
+  const int n = (int)jsMax(4, jsRound(hx / 3));  // :679
+  for (int k = 0; k < n; k++) {  // :680
+    const double x0 = -hx + 4 + ((double)k / n) * (2 * hx - 6), x1 = -hx + 4 + ((double)(k + 1) / n) * (2 * hx - 6);  // :681
+    const double out1 = k % 2 ? 0.6 : 0.1, out2 = k % 2 ? 0.1 : 0.6;  // :682
+    out.quad({V3{x0, 4.5, hz + out1}, V3{x1, 4.5, hz + out2}, V3{x1, H - 0.5, hz + out2}, V3{x0, H - 0.5, hz + out1}}, V3{0, 0, 1}, UVQ, PANEL, 0);  // :683
+    box(out, x0, (H + 4) / 2, hz + out1 + 0.03, 0.05, (H - 4.5) / 2, 0.05, FRAME, 0);  // :684
+    for (double y : {7.0, 9.5, 12.0}) if (y < H - 1) box(out, (x0 + x1) / 2, y, hz + 0.4, (x1 - x0) / 2, 0.04, 0.05, FRAME, 0);  // :685
+  }
+  // the thin roof on its beams
+  box(out, 0, H + 0.1, 0.5, hx + 0.5, 0.12, hz + 1.2, Rgb{0.85, 0.85, 0.83}, 0);  // :688
+  for (double x = -hx + 1; x < hx; x += 2.2) box(out, x, H - 0.2, hz + 0.9, 0.08, 0.18, 0.5, Rgb{0.8, 0.74, 0.6}, 0);  // :689
+  // the zig-zag canopy over the doors
+  for (int k = 0; k < n; k++) {  // :691
+    const double x0 = -hx + 4 + ((double)k / n) * (2 * hx - 6), x1 = -hx + 4 + ((double)(k + 1) / n) * (2 * hx - 6), xm = (x0 + x1) / 2;  // :692
+    out.quad({V3{x0, 4.6, hz}, V3{xm, 4.0, hz}, V3{xm, 4.0, hz + 2.2}, V3{x0, 4.6, hz + 2.2}}, V3{0, 1, 0}, UVQ, Rgb{0.88, 0.88, 0.86}, 0);  // :693
+    out.quad({V3{xm, 4.0, hz}, V3{x1, 4.6, hz}, V3{x1, 4.6, hz + 2.2}, V3{xm, 4.0, hz + 2.2}}, V3{0, 1, 0}, UVQ, Rgb{0.88, 0.88, 0.86}, 0);  // :694
+  }
+  box(out, 0, 1.9, hz + 0.03, hx - 4, 1.9, 0.03, Rgb{0.15, 0.15, 0.16}, 0);  // :696
+  // the end block and its lettering
+  box(out, -hx + 2, (H - 2) / 2, hz + 0.4, 2.2, (H - 2) / 2, 0.4, CRM, surfaceTag("stucco"));  // :698
+  // the UNIVERSITY OF SAN FRANCISCO and SOBRATO CENTER lettering are sign() calls: signage.hpp documents them as no-ops here  // :699
+  // the planted terrace in front, its wall to the street
+  box(out, 2, 0.75, hz + 4.5, hx - 2, 0.75, 2.2, CRM, surfaceTag("stucco"));  // :702
+  for (int k = 0; k < 8; k++) box(out, -hx + 4 + k * 0.05, 0.1 + k * 0.1, hz + 6.4 - k * 0.3, 1.6, 0.1 + k * 0.1, 0.16, Rgb{0.7, 0.68, 0.65}, surfaceTag("concrete"));  // :703
+}
+
+// :286 fortMasonBlock — a Fort Mason block: a punched stucco box under a hipped red tile roof, roof vents along the ridge, a red fire stair down the +x end.
+inline void fortMasonBlock(MeshBuilder& out, const Fit& fit) {
+  const double H = jsMax(8, jsMin(14, fit.height > 0 ? fit.height - 3 : 11));  // :288
+  const Rgb RED_FRAME{0.5, 0.14, 0.1};  // :289
+  TowerFace pun;  // :291
+  pun.kind = FaceKind::punched; pun.wall = Rgb{0.9, 0.87, 0.78}; pun.glass = RED_FRAME; pun.floor = 3.6; pun.pitch = 3.2; pun.solid = 0.62; pun.material = "stucco";
+  Tier t1;  // :291
+  t1.to = 1; t1.face = pun;
+  Crown cr;  // :293
+  cr.kind = "hip"; cr.height = jsMin(4.5, fit.hz * 0.45); cr.inset = -0.6; cr.colour = TILE_RED; cr.material = "tile";
+  TowerSpec spec;  // :290
+  spec.height = H; spec.tiers = {t1}; spec.crown = cr;
+  tower(out, fit, spec);  // :290
+  // the roof vents along the ridge: small gabled boxes
+  const int n = (int)jsMax(1, std::floor(fit.hx / 14));  // :297
+  for (int k = 0; k < n; k++) {  // :298
+    const double x = -fit.hx + ((k + 0.5) / n) * 2 * fit.hx;  // :299
+    box(out, x, H + jsMin(4.5, fit.hz * 0.45) * 0.75, 0, 1.0, 0.7, 1.0, Rgb{0.9, 0.87, 0.78}, surfaceTag("stucco"));  // :300
+    sf_batch_1006_ts::ridgeX(out, x - 1, x + 1, -1, 1, H + jsMin(4.5, fit.hz * 0.45) * 0.75 + 0.7, 0.6, TILE_RED, surfaceTag("tile"), false, 0.15);  // :301
+  }
+  // a red fire stair down the +x end wall: landings at each floor and flights between
+  const Rgb FIRE{0.65, 0.12, 0.1};  // :305
+  for (int f = 1; f * 3.6 < H; f++) {  // :307
+    const double y = f * 3.6;  // :308
+    box(out, fit.hx + 0.7, y, fit.hz * 0.4, 0.7, 0.05, 1.4, FIRE, surfaceTag("metal"));  // :309
+    box(out, fit.hx + 1.38, y + 0.5, fit.hz * 0.4, 0.02, 0.5, 1.4, FIRE, surfaceTag("metal"));  // :310
+    // the flight up from the landing below
+    const int steps = 8;  // :312
+    for (int k = 0; k < steps; k++) {  // :313
+      const double t = (double)k / steps;  // :314
+      box(out, fit.hx + 0.7, y - 3.6 + 3.6 * t, fit.hz * 0.4 + (f % 2 ? -1 : 1) * (1.4 - 2.8 * t), 0.6, 0.03, 0.17, FIRE, surfaceTag("metal"));  // :315
+    }
+  }
+}
+
+// :503 bayModel — the Bay Model visitor centre, Sausalito: a long low warehouse of barrel vaults side by side, each ending on the water in a semicircular arch.
+inline void bayModel(MeshBuilder& out, const Fit& fit) {
+  const double L = jsMax(30, fit.hx), W = jsMax(15, fit.hz);  // :504
+  const Rgb WALL{0.84, 0.72, 0.62}, ROOF{0.7, 0.68, 0.64}, SHADE{0.25, 0.22, 0.2};  // :505
+  const double st = surfaceTag("stucco"), conc = surfaceTag("concrete");  // :506
+  const double E = 6;  // :507 the walls' height, where each vault springs
+  const int n = (int)jsMax(3, jsRound((2 * L) / 22));  // :508
+  const double r = L / n;  // :509 each vault's radius (its span is 2r)
+  box(out, 0, E / 2, 0, L, E / 2, W, WALL, st);  // :510
+  for (int k = 0; k < n; k++) {  // :511
+    const double cx = -L + r + k * 2 * r;  // :512
+    // the vault, running back from the water (along z), as a half cylinder of panels
+    const int N = 12;  // :514
+    for (int i = 0; i < N; i++) {  // :515
+      const double a0 = ((double)i / N) * M_PI, a1 = ((double)(i + 1) / N) * M_PI;  // :516
+      const auto P = [&](double a, double z) { return V3{cx + jsCos(a) * r, E + jsSin(a) * r * 0.55, z}; };  // :517
+      const double am = (a0 + a1) / 2;  // :518
+      out.quad({P(a0, -W), P(a1, -W), P(a1, W), P(a0, W)}, V3{jsCos(am), jsSin(am), 0}, UVQ, ROOF, conc);  // :519
+      // the arch's face on the water front and the back: the lunette, shadowed (a deep porch / tall window)
+      for (double s : {-1.0, 1.0}) {  // :521
+        if (s > 0) out.quad({V3{cx, E, W}, P(a0, W), P(a1, W), V3{cx, E, W}}, V3{0, 0, s}, UVQ, SHADE, 0);  // :522
+        else out.quad({V3{cx, E, -W}, P(a1, -W), P(a0, -W), V3{cx, E, -W}}, V3{0, 0, s}, UVQ, WALL, 0);  // :522
+      }
+      // the arch's rim, a thick band
+      box(out, cx + jsCos(am) * r, E + jsSin(am) * r * 0.55, W + 0.15, 0.25 + std::fabs(jsSin(am)) * 0.2, 0.25 + std::fabs(jsCos(am)) * 0.3, 0.2, WALL, st);  // :525
+    }
+    // the porch under each arch: a dark recess with a pale wall and a round window in it
+    box(out, cx, E / 2, W - 1.2, r * 0.7, E / 2 - 0.2, 0.05, Rgb{0.78, 0.66, 0.56}, st);  // :528
+    box(out, cx - r * 0.3, 3.2, W - 1.1, 0.5, 0.5, 0.03, SHADE, 0);  // :529
+  }
+  // the piers between the arches' feet, standing proud on the water front
+  for (int k = 0; k <= n; k++) box(out, -L + k * 2 * r, E / 2, W + 0.2, 0.9, E / 2, 0.4, WALL, st);  // :533
+}
+
+// :547 tajArch — one arch on the houseboat front (the TS arch closure): a sill panel, courses closing to a point, a keystone.
+inline void tajArch(MeshBuilder& out, double x, double w, double y0, double h, double hz, const Rgb& SH, const Rgb& W) {
+  box(out, x, y0 + h * 0.35, hz + 0.02, w, h * 0.35, 0.03, SH, 0);  // :548
+  // the pointed head: courses closing to a point
+  for (int k = 0; k < 7; k++) {  // :550
+    const double t = (k + 0.5) / 7;  // :551
+    box(out, x, y0 + h * 0.7 + t * h * 0.3, hz + 0.02, w * std::pow(1 - t, 0.8), h * 0.3 / 14, 0.03, SH, 0);  // :552
+  }
+  box(out, x, y0 + h + 0.15, hz + 0.05, 0.12, 0.12, 0.04, W, 0);  // :554
+}
+
+// :542 tajMahalHouseboat — a white Mughal pavilion on a float at Sausalito: a cusped-arch front, corner pinnacles, two chhatris with onion domes, a jali rail.
+inline void tajMahalHouseboat(MeshBuilder& out, const Fit& /*fit*/) {
+  const Rgb W{0.95, 0.96, 0.95}, SH{0.78, 0.82, 0.8}, DARK{0.55, 0.6, 0.58};  // :543
+  const double st = surfaceTag("stucco");  // :544
+  const double hx = 6, hz = 5, H = 6.4;  // :545
+  // the float
+  box(out, 0, -0.1, 0, hx + 0.4, 0.45, hz + 0.4, Rgb{0.3, 0.3, 0.32}, 0);  // :547
+  box(out, 0, H / 2 + 0.35, 0, hx, H / 2, hz, W, st);  // :548
+  box(out, 0, H + 0.45, 0, hx + 0.15, 0.12, hz + 0.15, W, st);  // :549
+  // the front: the big cusped arch, the relief panel over it, side arches
+  tajArch(out, 0, 1.6, 0.6, 4.4, hz, SH, W);  // :562
+  for (int k = 0; k < 8; k++) box(out, -1.6 + k * 0.46, 5.75, hz + 0.04, 0.12, 0.12, 0.02, DARK, 0);  // :563
+  for (double s : {-1.0, 1.0}) { tajArch(out, s * 3.8, 0.9, 0.6, 2.8, hz, SH, W); tajArch(out, s * 3.8, 0.9, 3.7, 1.9, hz, SH, W); }  // :564
+  for (double s : {-1.0, 1.0}) box(out, s * 2.3, H / 2 + 0.35, hz + 0.08, 0.12, H / 2, 0.08, W, st);  // :565
+  // the corner pinnacles
+  for (double sx : {-1.0, 1.0}) for (double sz : {-1.0, 1.0}) {  // :567
+    prism(out, sx * (hx + 0.1), sz * (hz + 0.1), 0.35, H + 1.4, 0.16, 8, W, st, 0.13);  // :568
+    prism(out, sx * (hx + 0.1), sz * (hz + 0.1), H + 1.4, H + 1.8, 0.16, 8, W, st, 0.02);  // :569
+  }
+  // the two chhatris on the roof: four posts and a cusped arcade, a wide eave, a drum, the onion dome and finial
+  for (double s : {-1.0, 1.0}) {  // :572
+    const double cx = s * 3.6, y0 = H + 0.55, C = 1.6;  // :573
+    for (double ax : {-1.0, 1.0}) for (double az : {-1.0, 1.0}) box(out, cx + ax * C, y0 + 1.1, az * C, 0.12, 1.1, 0.12, W, st);  // :574
+    const std::pair<double, double> nxz[4] = {{0, 1}, {0, -1}, {1, 0}, {-1, 0}};  // :575
+    for (const auto& nn : nxz) box(out, cx + nn.first * C, y0 + 2.0, nn.second * C, nn.second ? C : 0.06, 0.18, nn.first ? C : 0.06, W, st);  // :575
+    box(out, cx, y0 + 2.3, 0, C + 0.5, 0.08, C + 0.5, W, st);  // :576
+    prism(out, cx, 0, y0 + 2.38, y0 + 2.8, 1.25, 16, W, st);  // :577
+    // the onion: swelling out and drawing in to a point
+    const std::pair<double, double> prof[7] = {{0, 1.25}, {0.35, 1.5}, {0.75, 1.45}, {1.1, 1.1}, {1.4, 0.6}, {1.65, 0.2}, {1.8, 0.02}};  // :579
+    for (int k = 0; k + 1 < 7; k++) prism(out, cx, 0, y0 + 2.8 + prof[k].first, y0 + 2.8 + prof[k + 1].first, prof[k].second, 16, W, st, prof[k + 1].second);  // :580
+    box(out, cx, y0 + 4.75, 0, 0.04, 0.2, 0.04, W, 0);  // :581
+  }
+  prism(out, 0, 0, H + 0.55, H + 6.5, 0.05, 6, W, surfaceTag("metal"), 0.03);  // :583
+  // the jali rail along the deck at the front
+  for (double x = -hx; x <= hx; x += 0.25) box(out, x, 0.75, hz + 0.35, 0.02, 0.4, 0.02, W, 0);  // :585
+  box(out, 0, 1.15, hz + 0.35, hx, 0.04, 0.04, W, 0);  // :586
+}
+
 // Builds one batch-1006 landmark by its key (batch-1006.ts SF_BUILDERS); false when the key is not ported here.
 inline bool build(const std::string& key, MeshBuilder& out, const Fit& fit) {
+  if (key == "tajMahalHouseboat") { tajMahalHouseboat(out, fit); return true; }
+  if (key == "bayModel") { bayModel(out, fit); return true; }
+  if (key == "fortMasonBlock") { fortMasonBlock(out, fit); return true; }
+  if (key == "usfGym") { usfGym(out, fit); return true; }
+  if (key == "beachChalet1006") { beachChalet(out, fit); return true; }
+  if (key == "presidioChapel") { presidioChapel(out, fit); return true; }
+  if (key == "spreckelsGreenhouse") { spreckelsGreenhouse(out, fit); return true; }
+  if (key == "steppedCondo") { steppedCondo(out, fit); return true; }
+  if (key == "kalmanovitzHall") { kalmanovitzHall(out, fit); return true; }
+  if (key == "kendrickHall") { kendrickHall(out, fit); return true; }
+  int64_t bid = 0;
+  if (beachKey(key, bid)) { beachTownhouse(out, fit, (double)bid); return true; }
+  if (key == "harneyScience") { harneyScience(out, fit); return true; }
   if (key == "windArrows") { windArrows(out, fit); return true; }
   if (key == "fortMasonGate") { fortMasonGate(out, fit); return true; }
   if (key == "alcatrazSmokestack") { alcatrazSmokestack(out, fit); return true; }
@@ -282,7 +715,9 @@ inline bool build(const std::string& key, MeshBuilder& out, const Fit& fit) {
 
 // True for the keys this header builds.
 inline bool has(const std::string& key) {
-  for (const char* k : {"windArrows", "fortMasonGate", "alcatrazSmokestack", "angelLight", "detentionBarracks", "brickParkRestaurant", "pierBarrelHouse", "haskellHouse", "generalsResidence"}) if (key == k) return true;
+  int64_t id = 0;
+  if (beachKey(key, id)) return true;
+  for (const char* k : {"tajMahalHouseboat", "bayModel", "fortMasonBlock", "usfGym", "beachChalet1006", "presidioChapel", "spreckelsGreenhouse", "steppedCondo", "harneyScience", "kalmanovitzHall", "kendrickHall", "windArrows", "fortMasonGate", "alcatrazSmokestack", "angelLight", "detentionBarracks", "brickParkRestaurant", "pierBarrelHouse", "haskellHouse", "generalsResidence"}) if (key == k) return true;
   return false;
 }
 

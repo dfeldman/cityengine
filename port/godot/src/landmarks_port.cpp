@@ -32,9 +32,17 @@
 #include "landmarks/paris_institut_wings.hpp"
 #include "landmarks/paris_grande_arche.hpp"
 #include "landmarks/paris_areva.hpp"
+#include "landmarks/paris_rochechouart.hpp"
+#include "landmarks/paris_hyattEtoile.hpp"
+#include "landmarks/paris_creditMutuelBerthier.hpp"
+#include "landmarks/paris_weworkFrance.hpp"
+#include "landmarks/paris_keiko.hpp"
+#include "landmarks/paris_nuages_kit.hpp"
 #include "landmarks/paris_opera_comique.hpp"
 #include "landmarks/paris_cigale.hpp"
 #include "landmarks/paris_olympia.hpp"
+#include "landmarks/paris_chatelet.hpp"
+#include "landmarks/paris_hotel_monnaie.hpp"
 #include "landmarks/paris_tour_eria.hpp"
 #include "landmarks/paris_la_pacific.hpp"
 #include "landmarks/paris_observatoire.hpp"
@@ -314,9 +322,18 @@ static const std::unordered_map<std::string, BuildFn>& table() {
     {"institutWings", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::institutWings(mb, p.built); }},
     {"grandeArche", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::grandeArche(mb, p.built); }},
     {"areva", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::areva(mb, p.built); }},
+    {"rochechouart", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::rochechouart(mb, p.built); }},
+    {"hyattEtoile", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::hyattEtoile(mb, p.built); }},
+    {"creditMutuelBerthier", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::creditMutuelBerthier(mb, p.built); }},
+    {"weworkFrance", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::weworkFrance(mb, p.built); }},
+    {"keiko", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::keiko(mb, p.built); }},
+    {"nuagesTower", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::nuagesTower(mb, p.built); }},
     {"operaComique", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::operaComique(mb, p.built); }},
     {"cigale", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::cigale(mb, p.built); }},
     {"olympia", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::olympia(mb, p.built); }},
+    {"chateletTheatre", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::chateletTheatre(mb, p.built); }},
+    {"theatreDeLaVille", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::theatreDeLaVille(mb, p.built); }},
+    {"hotelMonnaie", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::hotelMonnaie(mb, p.built); }},
     {"tourEria", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::tourEria(mb, p.built); }},
     {"laPacific", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::laPacific(mb, p.built); }},
     {"observatoire", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::observatoire(mb, p.built); }},

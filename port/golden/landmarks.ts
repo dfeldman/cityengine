@@ -237,8 +237,16 @@ import { observatoire } from '../../src/render/landmarks/paris/palaces/observato
 import { laPacific } from '../../src/render/landmarks/paris/defense2/laPacific.ts'
 import { tourEria } from '../../src/render/landmarks/paris/defense2/tourEria.ts'
 import { olympia } from '../../src/render/landmarks/paris/palaces/olympia.ts'
+import { chateletTheatre, theatreDeLaVille } from '../../src/render/landmarks/paris/palaces/chatelet.ts'
+import { hotelMonnaie } from '../../src/render/landmarks/paris/palaces/hotel-monnaie.ts'
 import { cigale } from '../../src/render/landmarks/paris/palaces/cigale.ts'
 import { operaComique } from '../../src/render/landmarks/paris/palaces/opera-comique.ts'
+import { nuagesTower } from '../../src/render/landmarks/paris/defense2/nuages-kit.ts'
+import { keiko } from '../../src/render/landmarks/paris/commercial1/keiko.ts'
+import { weworkFrance } from '../../src/render/landmarks/paris/commercial1/weworkFrance.ts'
+import { creditMutuelBerthier } from '../../src/render/landmarks/paris/commercial1/creditMutuelBerthier.ts'
+import { hyattEtoile } from '../../src/render/landmarks/paris/commercial1/hyattEtoile.ts'
+import { rochechouart } from '../../src/render/landmarks/paris/palaces/rochechouart.ts'
 
 const arg = (k: string, d: string): string => process.argv.find((a) => a.startsWith(k + '='))?.slice(k.length + 1) ?? d
 const OUT = arg('out', 'port/golden/out/landmarks.jsonl'), RAND = +arg('rand', '40')
@@ -910,6 +918,15 @@ lm('tourEria', tourEria, { hx: 20, hz: 20, height: 55 })
 lm('olympia', olympia, { hx: 4.5, hz: 6.2, height: 23.4, ring: rr(4.5, 6.2) })
 lm('cigale', cigale, { hx: 21.05, hz: 22.6, height: 25.5, ring: rr(21.05, 22.6) })
 lm('operaComique', operaComique, { hx: 15.2, hz: 28.5, height: 29.2, ring: rr(15.2, 28.5) })
+lm('nuagesTower', nuagesTower, { hx: 20, hz: 20, height: 54, ring: rr(20, 20) })
+lm('chateletTheatre', chateletTheatre, { hx: 23.1, hz: 45.75, height: 30.2, ring: rr(23.1, 45.75) })
+lm('theatreDeLaVille', theatreDeLaVille, { hx: 23.0, hz: 24.1, height: 30.2, ring: rr(23.0, 24.1) })
+lm('hotelMonnaie', hotelMonnaie, { hx: 58.5, hz: 20, height: 24, ring: rr(58.5, 20) })
+lm('keiko', keiko, { hx: 40, hz: 40, height: 69 })
+lm('weworkFrance', weworkFrance, { hx: 40, hz: 40, height: 34 })
+lm('creditMutuelBerthier', creditMutuelBerthier, { hx: 40, hz: 40, height: 34 })
+lm('hyattEtoile', hyattEtoile, { hx: 20, hz: 20, height: 130, ring: rr(20, 20) })
+lm('rochechouart', rochechouart, { hx: 33.75, hz: 41.45, height: 22, ring: rr(33.75, 41.45) })
 // ---- parisCivic (recipes.ts) and what it stands on: civic, hotel, facade, church, tower ----
 const rectRing = (hx: number, hz: number) => [{ x: -hx, z: -hz }, { x: hx, z: -hz }, { x: hx, z: hz }, { x: -hx, z: hz }]
 const cv = (kit: any, hx: number, hz: number, height: number, extra: any = {}): void =>
@@ -969,7 +986,7 @@ for (const r of (JSON.parse(readFileSync('port/golden/sf-recipe-rows.json', 'utf
 // ---- SF piers (piers.ts): the shared pier() builder's 22 keys, ported in geo/landmarks/sf_piers.hpp
 { const PIER_KEYS = ['pier1', 'pier3', 'pier5', 'pier9', 'pier15', 'pier17', 'pier19', 'pier23', 'pier24', 'pier26', 'pier28', 'pier29', 'pier31', 'pier33', 'pier35', 'pier38', 'pier40', 'pier45', 'pier48', 'fortMasonPier1', 'fortMasonPier2', 'fortMasonPier3']; const PIER_FITS = [{ hx: 12, hz: 9, height: 30, ring: rr(12, 9) }, { hx: 8, hz: 14, height: 0 }, { hx: 40, hz: 14, height: 14 }]; for (const k of PIER_KEYS) for (const fit of PIER_FITS) lm(k, SF_BUILDERS[k], fit) }
 // ---- SF batch-1006 (batch-1006.ts, owner list 2026-10-06): ported in geo/landmarks/sf_batch_1006.hpp
-{ const B1006_KEYS = ['windArrows', 'fortMasonGate', 'alcatrazSmokestack', 'angelLight', 'detentionBarracks', 'brickParkRestaurant', 'pierBarrelHouse', 'haskellHouse', 'generalsResidence']; for (const k of B1006_KEYS) for (const fit of [{ hx: 12, hz: 9, height: 30, ring: rr(12, 9) }, { hx: 8, hz: 14, height: 0 }, { hx: 40, hz: 14, height: 14 }]) lm(k, SF_BUILDERS[k], fit) }
+{ const B1006_KEYS = ['windArrows', 'fortMasonGate', 'alcatrazSmokestack', 'angelLight', 'detentionBarracks', 'brickParkRestaurant', 'pierBarrelHouse', 'haskellHouse', 'generalsResidence', 'beachTownhouse_287283877', 'beachTownhouse_287283863', 'beachTownhouse_287283846', 'beachTownhouse_287283848', 'beachTownhouse_287283852', 'beachTownhouse_287283853', 'beachTownhouse_287283851', 'beachTownhouse_287283857', 'beachTownhouse_287283861', 'beachTownhouse_287283843', 'beachTownhouse_287283856', 'beachTownhouse_287283862', 'beachTownhouse_287283834', 'beachTownhouse_287283858', 'beachTownhouse_287283844', 'beachTownhouse_287283867', 'beachTownhouse_287283868', 'beachTownhouse_287283869', 'beachTownhouse_287283871', 'beachTownhouse_287283842', 'beachTownhouse_287283860', 'beachTownhouse_287283866', 'beachTownhouse_287283874', 'beachTownhouse_287283865', 'beachTownhouse_287283876', 'beachTownhouse_287283875', 'harneyScience', 'kalmanovitzHall', 'kendrickHall', 'steppedCondo', 'spreckelsGreenhouse', 'presidioChapel', 'beachChalet1006', 'usfGym', 'fortMasonBlock', 'bayModel', 'tajMahalHouseboat']; for (const k of B1006_KEYS) for (const fit of [{ hx: 12, hz: 9, height: 30, ring: rr(12, 9) }, { hx: 8, hz: 14, height: 0 }, { hx: 40, hz: 14, height: 14 }]) lm(k, SF_BUILDERS[k], fit) }
 // ---- SF painted ladies (painted-ladies.ts) and church rows (kit-demo.ts): ported in geo/landmarks/sf_painted_ladies.hpp, sf_church.hpp
 { const LADY_FITS = [{ hx: 4.5, hz: 9, height: 12 }, { hx: 3, hz: 7, height: 10 }]; for (const k of ['paintedLady710', 'paintedLady712', 'paintedLady714', 'paintedLady716', 'paintedLady718', 'paintedLady720', 'paintedLady722']) for (const fit of LADY_FITS) lm(k, SF_BUILDERS[k], fit) }
 { const CHURCH_FIT = { hx: 10, hz: 17, height: 16 }; for (const k of ['kit_church_churchTower', 'kit_church_churchTower_parapet', 'kit_church_churchTower_lantern', 'kit_church_gothic', 'kit_church_brick', 'kit_church_baroque', 'kit_church_mission', 'kit_church_basilica', 'kit_church_hall']) lm(k, SF_BUILDERS[k], CHURCH_FIT) }
