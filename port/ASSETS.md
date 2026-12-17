@@ -127,6 +127,11 @@ Done:
     - a tampered sha256 fails, keeps the installed pack and leaves no .part.
 
 To do:
+- **Statue manifests (2026-12-16 audit):** `statue_models()` reads every manifest, as `statues_port.cpp` and TS `modelInfo` do;
+  the guided `sf-*` models sit in the Paris manifest, so SF had been dropping 33 placed models. A placed key in no
+  manifest stops the build. Paris: 966 models, 718 placed and shipped, 248 never placed (145 isolated img2glb
+  outputs, 47 near-duplicates, 11 outside the box, versioned guided retries). SF: 109 placed, 51 have files, 58
+  have no model yet (`path: null`, procedural stand-in). Report: scratchpad statue-unused-report.md.
 - **Paris advanced:** the owner (2026-12-16) said 1.3 GB is fine, but only for statues that are really used.
   - `pack-lists.py` ships a statue model only if a placement uses it: an entry in the city's
     `*-statues.json`/`-img2glb.json`/vases inside the city's box, or a statue attached to a landmark (no lat/lon of

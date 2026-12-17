@@ -91,11 +91,17 @@ def placed_assets(city):
 
 
 def statue_models(city):
-    p = os.path.join(REPO, STATUES[city])
-    if not os.path.exists(p):
-        return set()
+    # every manifest, as statues_port.cpp and TS modelInfo read them: guided sf-* models sit in the Paris manifest
+    models = {}
+    for rel in STATUES.values():
+        p = os.path.join(REPO, rel)
+        if os.path.exists(p):
+            models.update(json.load(open(p)).get('models', {}))
     out, used = set(), placed_assets(city)
-    for key, m in json.load(open(p)).get('models', {}).items():
+    missing = sorted(used - models.keys())
+    if missing:
+        raise SystemExit(f'{city}: placed statue assets in no manifest: {missing[:10]}')
+    for key, m in models.items():
         if key not in used:
             continue
         path, lods = m.get('path', ''), int(m.get('lods', 1) or 1)
