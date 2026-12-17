@@ -367,6 +367,8 @@
 #include "landmarks/paris_lmt14.hpp"
 #include "landmarks/paris_lmt15.hpp"
 #include "landmarks/sf_lmt17.hpp"
+#include "landmarks/sf_lmf5.hpp"  // lmF5
+#include "landmarks/paris_lmf5_wall_fountain.hpp"  // lmF5
 #include "landmarks/paris_lmt18.hpp"
 #include "landmarks/paris_lmt19.hpp"
 #include "landmarks/paris_lmt25.hpp"
@@ -375,6 +377,8 @@
 #include "landmarks/paris_lmt29.hpp"
 #include "landmarks/paris_lmt30.hpp"
 #include "landmarks/paris_lmt31.hpp"
+#include "landmarks/paris_lmf4.hpp"
+#include "landmarks/paris_lmf6.hpp"
 #include "js_tan.hpp"
 
 using namespace geo;
@@ -1408,11 +1412,15 @@ static void build(const std::string& name, MeshBuilder& m, const Json& fit) {
   else if (lmt14_dispatch::has(name)) lmt14_dispatch::build(name, m, f);  // lmT14: paris_lmt14.hpp
   else if (lmt15::has(name)) lmt15::build(name, m, f);  // lmT15: paris_lmt15.hpp
   else if (sf_lmt17::has(name)) sf_lmt17::build(name, m, f);  // lmT17: sf_lmt17.hpp
+  else if (lmf5::has(name)) lmf5::build(name, m, f);  // lmF5: sf_lmf5.hpp
+  else if (name == "wallFountain") { const Json& k = fit["kit"]; const bool ob = k.type == Json::Obj; lmf5_wf::wallFountain(m, f, ob && k.has("kind") && k["kind"].type == Json::Str ? k["kind"].s : std::string("niche"), ob && k.has("p") && k["p"].type == Json::Num ? k["p"].n : 1.0); }  // lmF5: paris_lmf5_wall_fountain.hpp
   else if (lmt18::has(name)) lmt18::build(name, m, f);  // lmT18: paris_lmt18.hpp
   else if (geo::lmt25::has(name)) geo::lmt25::build(name, m, f);  // lmT25 Paris (paris_lmt25.hpp)
   else if (geo::lmt27::has(name)) geo::lmt27::build(name, m, f);  // lmT27 SF (sf_lmt27.hpp)
   else if (geo::lmt30::has(name)) geo::lmt30::build(name, m, f);  // lmT30 Paris long tail (paris_lmt30.hpp)
   else if (geo::lmt29::has(name)) geo::lmt29::build(name, m, f);  // lmT29 Paris long tail (paris_lmt29.hpp)
+  else if (geo::lmf4::has(name)) geo::lmf4::build(name, m, f);  // lmF4 (paris_lmf4.hpp)
+  else if (geo::lmf6::has(name)) geo::lmf6::build(name, m, f);  // lmF6 (paris_lmf6.hpp)
   else if (geo::lmt31::has(name)) geo::lmt31::build(name, m, f);  // lmT31 Paris churches and monuments (paris_lmt31.hpp)
   else if (geo::lmt28::has(name)) geo::lmt28::build(name, m, f);  // lmT28 Paris big venues (paris_lmt28.hpp)
   else if (lmt19::has(name)) lmt19::build(name, m, f);  // lmT19: paris_lmt19.hpp

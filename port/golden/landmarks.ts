@@ -1821,3 +1821,22 @@ for (const [k, f, fits] of L31_lt31({ frameFit, rr, rrAt })) for (const fit of f
 // lmT30: Paris long tail (port/golden/lmt30.ts, port/geo/landmarks/paris_lmt30.hpp)
 import { lt30 as L30_lt30 } from './lmt30.ts'
 for (const [k, f, fits] of L30_lt30({ frameFit, rr, rrAt })) for (const fit of fits) lm(k, f as any, fit)
+
+// lmF4: Paris long tail (port/golden/lmf4.ts, port/geo/landmarks/paris_lmf4.hpp)
+import { lf4 as LF4_lf4 } from './lmf4.ts'
+for (const [k, f, fits] of LF4_lf4({ frameFit, rr, rrAt })) for (const fit of fits) lm(k, f as any, fit)
+
+// lmF5: the last SF builders with no port (port/golden/lmf5.ts, port/geo/landmarks/sf_lmf5.hpp)
+import { LF5, LF5_WF } from './lmf5.ts'
+{
+  const F5FITS: any[] = [{ hx: 10, hz: 17, height: 16 }, { hx: 12, hz: 9, height: 30, ring: rr(12, 9) }, { hx: 8, hz: 14, height: 0 },
+    { hx: 14, hz: 10, height: 40, ring: rrAt(14, 10, 0.4, 2, -1) }, frameFit({ hx: 10, hz: 17, height: 22, grade: 1.7, gk: [0.5, 0.01, 0.02] }),
+    { hx: 22, hz: 10, height: 0, ring: rr(22, 10) }, { hx: 6, hz: 6, height: 10 }, { hx: 40, hz: 36, height: 28, ring: rr(40, 36), grade: 0.8 },
+    frameFit({ hx: 30, hz: 30, height: 12, grade: 0.5, gk: [-3, 0.03, 0.04] })]
+  for (const k of Object.keys(LF5)) for (const fit of F5FITS) lm(k, LF5[k] as any, fit)
+}
+
+// lmF6: Paris churches, fountains (port/golden/lmf6.ts, port/geo/landmarks/paris_lmf6.hpp)
+import { lf6 as LF6_lf6 } from './lmf6.ts'
+for (const [k, f, fits] of LF6_lf6({ frameFit, rr, rrAt })) for (const fit of fits) lm(k, f as any, fit)
+for (const [k, f, fits] of LF5_WF) for (const fit of fits) lm(k, f as any, fit)

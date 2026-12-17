@@ -16,7 +16,7 @@ export function lt30(h: H): Entry[] {
   const pt = (w: number, d: number, height: number): any[] => [{ hx: w / 2, hz: d / 2, height },
     h.frameFit({ hx: w / 2, hz: d / 2, height, grade: 0.6, gk: [0.4, 0.01, -0.02] }), { hx: w / 4, hz: d * 0.8, height }]
   return [
-    // off until the port matches (see paris_lmt30.hpp): ['centQuatre', centQuatre, [CENTQUATRE, h.frameFit({ ...CENTQUATRE, grade: 0.5, gk: [0.3, 0.01, 0.02] }), { hx: 140, hz: 12, height: 24 }]],
+    ['centQuatre', centQuatre, [CENTQUATRE, h.frameFit({ ...CENTQUATRE, grade: 0.5, gk: [0.3, 0.01, 0.02] }), { hx: 140, hz: 12, height: 24 }]],
     ['hallesGarden', hallesGarden, [...pt(320, 260, 2), h.frameFit({ hx: 160, hz: 130, height: 2, gk: [0.2, 0.004, -0.003] })]],
     ['hexagoneBalard', hexagoneBalard, pt(271.9, 169.4, 44)],
     ['stadeCharlety', stadeCharlety, [...pt(220, 184, 31), { hx: 150, hz: 100, height: 31 }]],
