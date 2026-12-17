@@ -34,6 +34,7 @@
 #include "landmarks/paris_medicis_fountain.hpp"
 #include "landmarks/paris_palais_femme.hpp"
 #include "landmarks/paris_bataclan.hpp"
+#include "landmarks/paris_palaces_cafes.hpp"
 #include "landmarks/paris_maison_radio.hpp"
 #include "landmarks/paris_luxembourg_museum.hpp"
 #include "landmarks/paris_louxor.hpp"
@@ -43,6 +44,11 @@
 #include "landmarks/paris_felixPotin.hpp"
 #include "landmarks/paris_stHonore368.hpp"
 #include "landmarks/paris_stHonore352.hpp"
+#include "landmarks/paris_palaisBerlitz.hpp"
+#include "landmarks/paris_hennebique.hpp"
+#include "landmarks/paris_cercleNationalArmees.hpp"
+#include "landmarks/paris_liszt3.hpp"
+#include "landmarks/paris_creditLyonnais.hpp"
 #include "landmarks/paris_liszt7.hpp"
 #include "landmarks/paris_paquebot.hpp"
 #include "landmarks/paris_homeHamonicMasson.hpp"
@@ -129,6 +135,13 @@
 #include "landmarks/sf_towers_extra.hpp"
 #include "landmarks/sf_foundry_ag.hpp"
 #include "landmarks/sf_prominent.hpp"
+#include "landmarks/sf_harrison_wf_rows.hpp"
+#include "landmarks/sf_market_upper_rows.hpp"
+#include "landmarks/sf_market_west_rows.hpp"
+#include "landmarks/sf_embarcadero_south_rows.hpp"
+#include "landmarks/sf_hospitals_rows.hpp"
+#include "landmarks/sf_union_square_rows.hpp"
+#include "landmarks/sf_downtown_t4.hpp"
 #include "landmarks/sf_churches_5.hpp"
 #include "landmarks/sf_civic_6.hpp"
 #include "landmarks/sf_kit_churches.hpp"
@@ -680,6 +693,15 @@ static void build(const std::string& name, MeshBuilder& m, const Json& fit) {
   else if (name == "medicisFountain") medicisFountain(m, f);
   else if (name == "palaisFemme") palaisFemme(m, f);
   else if (name == "bataclan") bataclan(m, f);
+  else if (name == "cafeDeFlore") cafeDeFlore(m, f);
+  else if (name == "lesDeuxMagots") lesDeuxMagots(m, f);
+  else if (name == "fouquets") fouquets(m, f);
+  else if (name == "laCoupole") laCoupole(m, f);
+  else if (name == "leDome") leDome(m, f);
+  else if (name == "laRotonde") laRotonde(m, f);
+  else if (name == "maxims") maxims(m, f);
+  else if (name == "bouillonChartier") bouillonChartier(m, f);
+  else if (name == "laduree") laduree(m, f);
   else if (name == "maisonRadio") maisonRadio(m, f);
   else if (name == "luxembourgMuseum") luxembourgMuseum(m, f);
   else if (name == "luxembourgOrangerie") luxembourgOrangerie(m, f);
@@ -690,6 +712,11 @@ static void build(const std::string& name, MeshBuilder& m, const Json& fit) {
   else if (name == "felixPotin") felixPotin(m, f);
   else if (name == "stHonore368") stHonore368(m, f);
   else if (name == "stHonore352") stHonore352(m, f);
+  else if (name == "palaisBerlitz") palaisBerlitz(m, f);
+  else if (name == "hennebique") hennebique(m, f);
+  else if (name == "cercleNationalArmees") cercleNationalArmees(m, f);
+  else if (name == "liszt3") liszt3(m, f);
+  else if (name == "creditLyonnais") creditLyonnais(m, f);
   else if (name == "liszt7") liszt7(m, f);
   else if (name == "paquebot") paquebot(m, f);
   else if (name == "homeHamonicMasson") homeHamonicMasson(m, f);
@@ -1081,6 +1108,13 @@ static void build(const std::string& name, MeshBuilder& m, const Json& fit) {
   else if (sf_towers_extra_ts::has(name)) sf_towers_extra_ts::build(name, m, f);
   else if (sf_foundry_ag_ts::has(name)) sf_foundry_ag_ts::build(name, m, f);
   else if (sf_prominent_ts::has(name)) sf_prominent_ts::build(name, m, f);
+  else if (sf_harrison_wf_rows_ts::has(name)) sf_harrison_wf_rows_ts::build(name, m, f);  // harrison-waterfront.ts
+  else if (sf_market_upper_rows_ts::has(name)) sf_market_upper_rows_ts::build(name, m, f);  // market-upper.ts
+  else if (sf_market_west_rows_ts::has(name)) sf_market_west_rows_ts::build(name, m, f);  // districts/market-west.ts
+  else if (sf_embarcadero_south_rows_ts::has(name)) sf_embarcadero_south_rows_ts::build(name, m, f);  // embarcadero-south.ts
+  else if (sf_hospitals_rows_ts::has(name)) sf_hospitals_rows_ts::build(name, m, f);  // hospitals.ts
+  else if (sf_union_square_rows_ts::has(name)) sf_union_square_rows_ts::build(name, m, f);  // districts/union-square.ts
+  else if (sf_downtown_t4_ts::has(name)) sf_downtown_t4_ts::build(name, m, f);  // downtown-t4.ts
   else if (sf_churches_5_ts::has(name)) sf_churches_5_ts::build(name, m, f);
   else if (sf_civic_6_ts::has(name)) sf_civic_6_ts::build(name, m, f);
   else if (sf_kit_churches_ts::has(name)) sf_kit_churches_ts::build(name, m, f);  // kit-demo.ts church rows

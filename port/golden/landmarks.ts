@@ -269,6 +269,11 @@ import { homeHamonicMasson } from '../../src/render/landmarks/paris/commercial1/
 import { paquebot } from '../../src/render/landmarks/paris/commercial1/paquebot.ts'
 import { liszt7 } from '../../src/render/landmarks/paris/commercial1/liszt7.ts'
 import { stHonore352 } from '../../src/render/landmarks/paris/commercial1/stHonore352.ts'
+import { palaisBerlitz } from '../../src/render/landmarks/paris/commercial1/palaisBerlitz.ts'
+import { hennebique } from '../../src/render/landmarks/paris/commercial1/hennebique.ts'
+import { cercleNationalArmees } from '../../src/render/landmarks/paris/commercial1/cercleNationalArmees.ts'
+import { liszt3 } from '../../src/render/landmarks/paris/commercial1/liszt3.ts'
+import { creditLyonnais } from '../../src/render/landmarks/paris/commercial1/creditLyonnais.ts'
 import { stHonore368 } from '../../src/render/landmarks/paris/commercial1/stHonore368.ts'
 import { felixPotin } from '../../src/render/landmarks/paris/commercial1/felixPotin.ts'
 import { hotelFauchon } from '../../src/render/landmarks/paris/commercial1/hotelFauchon.ts'
@@ -285,6 +290,7 @@ import { lutetia } from '../../src/render/landmarks/paris/palaces/lutetia.ts'
 import { medicisFountain } from '../../src/render/landmarks/paris/palaces/medicis-fountain.ts'
 import { palaisFemme } from '../../src/render/landmarks/paris/palaces/palais-femme.ts'
 import { bataclan } from '../../src/render/landmarks/paris/palaces/bataclan.ts'
+import { cafeDeFlore, lesDeuxMagots, fouquets, laCoupole, leDome, laRotonde, maxims, bouillonChartier, laduree } from '../../src/render/landmarks/paris/palaces/cafes.ts'
 import { maisonRadio } from '../../src/render/landmarks/paris/palaces/maison-radio.ts'
 import { luxembourgMuseum, luxembourgOrangerie } from '../../src/render/landmarks/paris/palaces/luxembourg-museum.ts'
 import { louxor } from '../../src/render/landmarks/paris/palaces/louxor.ts'
@@ -990,6 +996,11 @@ lm('homeHamonicMasson', homeHamonicMasson, { hx: 31, hz: 35, height: 51, ring: t
 lm('paquebot', paquebot, { hx: 40, hz: 10, height: 24, ring: turn([[-40,-10],[30,-10],[40,-2],[40,10],[-30,10]], 0.2, 1, 6, -3) })
 lm('liszt7', liszt7, { hx: 20, hz: 14, height: 26, ring: turn([[-20,-14],[20,-14],[20,4],[12,14],[-20,14]], 0.25, 1, 9, 5) })
 lm('stHonore352', stHonore352, { hx: 8, hz: 14, height: 19, ring: turn([[-8,-14],[8,-14],[8,14],[-8,14]], 0.35, 1, 6, 7) })
+lm('palaisBerlitz', palaisBerlitz, { hx: 25, hz: 20, height: 34, ring: turn([[-25,-16],[-21,-20],[21,-20],[25,-16],[25,16],[21,20],[-21,20],[-25,16]], 0.45, 1, -4, 9) })
+lm('hennebique', hennebique, { hx: 16, hz: 12, height: 28, ring: turn([[-14,-10],[12,-10],[16,-6],[16,-2],[-14,12]], 0.15, 1, 5, -2) })
+lm('cercleNationalArmees', cercleNationalArmees, { hx: 27, hz: 12, height: 31, ring: turn([[-20,-12],[20,-12],[20,-7],[21.81,-6.76],[23.5,-6.06],[24.95,-4.95],[26.06,-3.5],[26.76,-1.81],[27,0],[26.76,1.81],[26.06,3.5],[24.95,4.95],[23.5,6.06],[21.81,6.76],[20,7],[20,12],[-20,12]], 0.2, 1, 3, -4) })
+lm('liszt3', liszt3, { hx: 10, hz: 8, height: 21, ring: turn([[-10,-8],[4,-8],[10,-3],[10,8],[-10,8]], 0.1, 1, 2, 3) })
+lm('creditLyonnais', creditLyonnais, { hx: 40, hz: 25, height: 36, ring: turn([[-40,-25],[0,-25.5],[40,-25],[40,25],[-40,25]], 0.1, 1, -6, 4) })
 lm('stHonore368', stHonore368, { hx: 9, hz: 14, height: 15, ring: turn([[-9,-14],[9,-14],[9,14],[-9,14]], 0.6, 1, -5, 3) })
 lm('felixPotin', felixPotin, { hx: 20, hz: 14, height: 30, ring: turn([[-20,-14],[20,-14],[20,2],[8,14],[-20,14]], 0.2, 1, 7, -6) })
 lm('hotelFauchon', hotelFauchon, { hx: 20, hz: 14, height: 21, ring: turn([[-20,-14],[20,-14],[20,6],[8,14],[-20,14]], 0.4, 1, 10, 6) })
@@ -1006,6 +1017,15 @@ lm('lutetia', lutetia, { hx: 48.5, hz: 24.75, height: 34, ring: rr(48.5, 24.75) 
 lm('medicisFountain', medicisFountain, { hx: 7, hz: 30, height: 12, ring: rr(7, 30) })
 lm('palaisFemme', palaisFemme, { hx: 36.95, hz: 26.6, height: 27, ring: rr(36.95, 26.6) })
 lm('bataclan', bataclan, { hx: 22.15, hz: 23.1, height: 30, ring: rr(22.15, 23.1) })
+lm('cafeDeFlore', cafeDeFlore, { hx: 7.75, hz: 4.9, height: 27, ring: rr(7.75, 4.9) })
+lm('lesDeuxMagots', lesDeuxMagots, { hx: 12.45, hz: 17.75, height: 29, ring: rr(12.45, 17.75) })
+lm('fouquets', fouquets, { hx: 18.8, hz: 17, height: 28, ring: rr(18.8, 17) })
+lm('laCoupole', laCoupole, { hx: 24, hz: 14, height: 30, ring: rr(24, 14) })
+lm('leDome', leDome, { hx: 15, hz: 12, height: 32, ring: rr(15, 12) })
+lm('laRotonde', laRotonde, { hx: 15, hz: 12, height: 30, ring: rr(15, 12) })
+lm('maxims', maxims, { hx: 8, hz: 6, height: 29, ring: rr(8, 6) })
+lm('bouillonChartier', bouillonChartier, { hx: 5.5, hz: 6, height: 25, ring: rr(5.5, 6) })
+lm('laduree', laduree, { hx: 5.6, hz: 6, height: 26, ring: rr(5.6, 6) })
 lm('maisonRadio', maisonRadio, { hx: 76.35, hz: 80.75, height: 68, ring: rr(76.35, 80.75) })
 lm('luxembourgMuseum', luxembourgMuseum, { hx: 9.7, hz: 21.5, height: 20, ring: rr(9.7, 21.5) })
 lm('luxembourgOrangerie', luxembourgOrangerie, { hx: 36.7, hz: 7.75, height: 12, ring: rr(36.7, 7.75) })
@@ -1081,6 +1101,20 @@ for (const r of (JSON.parse(readFileSync('port/golden/sf-recipe-rows.json', 'utf
 { const C5_KEYS = ['thirdBaptistChurch', 'unity', 'christEpiscopalChurch', 'jonesMemorialUnitedMethodistChurch', 'fullGospelSanFranciscoChurch', 'missionaryTemple', 'sinaiMemorialChapel', 'loveChapelChurchOfGodInChrist', 'alTawheedMosque', 'koreanMethodistChurch', 'calvaryPresbyterianChurch', 'seventhDayAdventistJapaneseChurch', 'hamiltonMemorialChurchOfGodInChrist', 'sotoZenMissionSokoji']; for (const k of C5_KEYS) for (const fit of [{ hx: 10, hz: 17, height: 16 }, { hx: 12, hz: 9, height: 30, ring: rr(12, 9) }, { hx: 8, hz: 14, height: 0 }]) lm(k, SF_BUILDERS[k], fit) }
 // ---- SF prominent rows (prominent.ts): the plain tower() rows, ported in geo/landmarks/sf_prominent.hpp (the ones with extra code follow in the same header)
 { const PR_KEYS = ['montgomeryGlassCube', 'gearyTower', 'pofaHall', 'cruiseTerminal27', 'cableCarBarn', 'warmingHut', 'stRegisTower', 'holidayInnTower', 'holidayInnPodium', 'somaGrand', 'isleHouse', 'oneMissionBay', 'symphonyTowers', 'jfkTowers', 'folsom230']; for (const k of PR_KEYS) for (const fit of [{ hx: 12, hz: 9, height: 30, ring: rr(12, 9) }, { hx: 8, hz: 14, height: 0 }, { hx: 40, hz: 14, height: 14 }]) lm(k, SF_BUILDERS[k], fit) }
+// ---- SF harrison-waterfront.ts rows (harrison-waterfront.ts): ported in geo/landmarks/sf_harrison_wf_rows.hpp
+{ const HARRIS_KEYS = ['main365', 'mainBrickWarehouse']; const SB_L = [{ x: -10, z: -8 }, { x: 10, z: -8 }, { x: 10, z: 2 }, { x: 0, z: 2 }, { x: 0, z: 8 }, { x: -10, z: 8 }]; for (const k of HARRIS_KEYS) for (const fit of [{ hx: 12, hz: 9, height: 30, ring: rr(12, 9) }, { hx: 8, hz: 14, height: 0 }, { hx: 40, hz: 14, height: 14 }, { hx: 10, hz: 8, height: 110, ring: SB_L }]) lm(k, SF_BUILDERS[k], fit) }
+// ---- SF market-upper.ts rows (market-upper.ts): ported in geo/landmarks/sf_market_upper_rows.hpp
+{ const MARKET_KEYS = ['mu_208345267', 'mu_252220171', 'mu_115433821']; const SB_L = [{ x: -10, z: -8 }, { x: 10, z: -8 }, { x: 10, z: 2 }, { x: 0, z: 2 }, { x: 0, z: 8 }, { x: -10, z: 8 }]; for (const k of MARKET_KEYS) for (const fit of [{ hx: 12, hz: 9, height: 30, ring: rr(12, 9) }, { hx: 8, hz: 14, height: 0 }, { hx: 40, hz: 14, height: 14 }, { hx: 10, hz: 8, height: 110, ring: SB_L }]) lm(k, SF_BUILDERS[k], fit) }
+// ---- SF districts/market-west.ts rows (districts/market-west.ts): ported in geo/landmarks/sf_market_west_rows.hpp
+{ const MARKET_KEYS = ['oneSouthVanNess', 'market1455Podium', 'greenGlassTower']; const SB_L = [{ x: -10, z: -8 }, { x: 10, z: -8 }, { x: 10, z: 2 }, { x: 0, z: 2 }, { x: 0, z: 8 }, { x: -10, z: 8 }]; for (const k of MARKET_KEYS) for (const fit of [{ hx: 12, hz: 9, height: 30, ring: rr(12, 9) }, { hx: 8, hz: 14, height: 0 }, { hx: 40, hz: 14, height: 14 }, { hx: 10, hz: 8, height: 110, ring: SB_L }]) lm(k, SF_BUILDERS[k], fit) }
+// ---- SF embarcadero-south.ts rows (embarcadero-south.ts): ported in geo/landmarks/sf_embarcadero_south_rows.hpp
+{ const EMBARC_KEYS = ['infinityTower', 'twoOOneSpear', 'hillsPlazaTower', 'baysidePlaza']; const SB_L = [{ x: -10, z: -8 }, { x: 10, z: -8 }, { x: 10, z: 2 }, { x: 0, z: 2 }, { x: 0, z: 8 }, { x: -10, z: 8 }]; for (const k of EMBARC_KEYS) for (const fit of [{ hx: 12, hz: 9, height: 30, ring: rr(12, 9) }, { hx: 8, hz: 14, height: 0 }, { hx: 40, hz: 14, height: 14 }, { hx: 10, hz: 8, height: 110, ring: SB_L }]) lm(k, SF_BUILDERS[k], fit) }
+// ---- SF hospitals.ts rows (hospitals.ts): ported in geo/landmarks/sf_hospitals_rows.hpp
+{ const HOSPIT_KEYS = ['daviesWard', 'sfghWard10', 'sfghWard20', 'sfghWard30', 'sfghWard40', 'sfghWard50', 'sfghBuilding1', 'sfghBuilding80']; const SB_L = [{ x: -10, z: -8 }, { x: 10, z: -8 }, { x: 10, z: 2 }, { x: 0, z: 2 }, { x: 0, z: 8 }, { x: -10, z: 8 }]; for (const k of HOSPIT_KEYS) for (const fit of [{ hx: 12, hz: 9, height: 30, ring: rr(12, 9) }, { hx: 8, hz: 14, height: 0 }, { hx: 40, hz: 14, height: 14 }, { hx: 10, hz: 8, height: 110, ring: SB_L }]) lm(k, SF_BUILDERS[k], fit) }
+// ---- SF districts/union-square.ts rows (districts/union-square.ts): ported in geo/landmarks/sf_union_square_rows.hpp
+{ const UNION__KEYS = ['hotelNikko', 'kensingtonPark', 'medicoDental', 'donatello', 'hotelG', 'nativeSons', 'elkanGunst', 'sutterStocktonGarage', 'camptonPlace', 'marinesMemorial', 'iMagninGrant']; const SB_L = [{ x: -10, z: -8 }, { x: 10, z: -8 }, { x: 10, z: 2 }, { x: 0, z: 2 }, { x: 0, z: 8 }, { x: -10, z: 8 }]; for (const k of UNION__KEYS) for (const fit of [{ hx: 12, hz: 9, height: 30, ring: rr(12, 9) }, { hx: 8, hz: 14, height: 0 }, { hx: 40, hz: 14, height: 14 }, { hx: 10, hz: 8, height: 110, ring: SB_L }]) lm(k, SF_BUILDERS[k], fit) }
+// ---- SF downtown-t4 rows (downtown-t4.ts): ported in geo/landmarks/sf_downtown_t4.hpp
+{ const DOWNTO_KEYS = ['t4b1_156123224', 't4b2_192328858', 't4b4_71504442', 't4b5_35176131', 't4b7_80296753', 't4b9_93817371', 't4b10_1258806534', 't4b12_35111958', 't4b13_80296729', 't4b14_333827281', 't4b17_148551352', 't4b19_35115837', 't4b19_397182870', 't4b20_32864968', 't4b21_25759090', 't4b22_256477871', 't4b23_288716386', 't4b24_112774492', 't4b25_192307107', 't4b27_617990577', 't4b28_148551351', 't4b28_148551346', 't4b29_112758588', 't4b30_1487160484', 't4b30_12734194', 't4b31Howard120', 't4b32Mosso', 't4b33Courtyard761', 't4b33Post747', 't4b33Alcazar', 't4b34SaintFrancisTower', 't4b35Harrison1', 't4b36_35174714', 't4b36_173237459', 't4b37_474341709', 't4b37_135174116', 't4b38_256720468', 't4b39_79377152', 't4b39_79377194', 't4b40_112864753', 't4b41_149757921', 't4b42_113347426', 't4b42_113347425', 't4b43_32947670', 't4b44_260140485', 't4b44_1258857968', 't4b46_3492934', 't4b47_132125160', 't4b48_15336268', 't4b49_71739089', 't4b50_33571523', 't4b51_93817363', 't4b52_243356609', 't4b53_173886663', 't4b54_123646088', 't4b55_33617520', 't4b55_941560578', 't4b55_147689078', 't4b56_35536720', 't4b57_80296763', 't4b58_260155572', 't4b59_288648571', 't4b60_260142631', 't4b61_32947055', 't4b63_25759093', 't4b64_939460954', 't4b65_1389915136', 't4b66_114709400', 't4b67_35024381', 't4b68_19306631', 't4b69_288532297', 't4b71_56723860', 't4b72_288647982', 't4b73_421816058', 't4b74_256499427', 't4b75_147508936', 't4b76_256072725', 't4b77_135174117', 't4b78_288487237', 't4b79_93817372', 't4b80_256047252', 't4b81_172250614', 't4b82_151980105', 't4b83_135174114', 't4b84_1059931715', 't4b85_346093777', 't4b86_260155577', 't4b87_112927453', 't4b88_192883910', 't4b89_259925713', 't4b90_114709401', 't4b91_35024386', 't4b92_79377213', 't4b93_159280391', 't4b94_129176911', 't4b94_148547440', 't4b96_149930902', 't4b97_80296754', 't4b98_112774496', 't4b100_260517113', 't4b101_260519112', 't4b102_112775864', 't4b102_113103851', 't4b103_260323193', 't4b104_403167643', 't4b105_35176282', 't4b106_147689076', 't4b107_260126021', 't4b108_35536855', 't4b109_113103848', 't4b111_24335195', 't4b112_179746912', 't4b113_288481830', 't4b114_172111600', 't4b115_197354892', 't4b116_1258513962', 't4b117_206621049', 't4b118_129176905', 't4b119_131297949', 't4b120_80296706', 't4b121_112927451', 't4b122_113103850', 't4b123_114709398', 't4b124_151979683', 't4b125_35024322', 't4b126_35536670', 't4b127_259974367', 't4b128_258127164', 't4b129_79377160', 't4b130_48995284', 't4b131_256733832', 't4b132_32947691', 't4b133_129176908', 't4b134_112759870', 't4b134_112758589', 't4b135_260517123', 't4b137_104627922', 't4b138_165846556', 't4b139_259990935', 't4b140_260129390']; const SB_L = [{ x: -10, z: -8 }, { x: 10, z: -8 }, { x: 10, z: 2 }, { x: 0, z: 2 }, { x: 0, z: 8 }, { x: -10, z: 8 }]; for (const k of DOWNTO_KEYS) for (const fit of [{ hx: 12, hz: 9, height: 30, ring: rr(12, 9) }, { hx: 8, hz: 14, height: 0 }, { hx: 40, hz: 14, height: 14 }, { hx: 10, hz: 8, height: 110, ring: SB_L }]) lm(k, SF_BUILDERS[k], fit) }
 // ---- SF Foundry Square and Agriculture Building (foundry.ts, ag-building.ts): ported in geo/landmarks/sf_foundry_ag.hpp
 { const FA_KEYS = ['foundrySquareI', 'foundrySquareII', 'foundrySquareIII', 'foundrySquareIV', 'agricultureBuilding']; for (const k of FA_KEYS) for (const fit of [{ hx: 12, hz: 9, height: 30, ring: rr(12, 9) }, { hx: 8, hz: 14, height: 0 }, { hx: 40, hz: 14, height: 14 }]) lm(k, SF_BUILDERS[k], fit) }
 // ---- SF towers with extras (fremont181.ts, mission-towers.ts, first-plaza.ts): ported in geo/landmarks/sf_towers_extra.hpp
