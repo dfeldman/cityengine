@@ -16,6 +16,7 @@
 #include "landmarks/paris_flamel_house.hpp"
 #include "landmarks/paris_batch8_highrises.hpp"
 #include "landmarks/paris_batch3_towers.hpp"
+#include "landmarks/paris_lmq21.hpp"
 #include "landmarks/paris_batch12_buildings.hpp"
 #include "landmarks/paris_batch11_buildings.hpp"
 #include "landmarks/paris_batch9_photo_towers.hpp"
@@ -41,6 +42,21 @@
 #include "landmarks/paris_alma.hpp"
 #include "landmarks/paris_canopee.hpp"
 #include "landmarks/paris_templeAmitie.hpp"
+#include "landmarks/paris_villette.hpp"
+#include "landmarks/paris_worship_a.hpp"
+#include "landmarks/paris_worship_c.hpp"
+#include "landmarks/paris_worship_d.hpp"
+#include "landmarks/paris_worship_f.hpp"
+#include "landmarks/paris_worship_b.hpp"
+#include "landmarks/paris_worship_g.hpp"
+#include "landmarks/paris_worship_h.hpp"
+#include "landmarks/paris_worship_i.hpp"
+#include "landmarks/paris_worship_j.hpp"
+#include "landmarks/paris_worship_k.hpp"
+#include "landmarks/paris_worship_l.hpp"
+#include "landmarks/paris_worship_m.hpp"
+#include "landmarks/paris_worship_n.hpp"
+#include "landmarks/paris_worship_o.hpp"
 #include "landmarks/paris_immeubleTheosophique.hpp"
 #include "landmarks/paris_palais_royal.hpp"
 #include "landmarks/paris_bourbon_courts.hpp"
@@ -140,6 +156,8 @@
 #include "landmarks/sf_church.hpp"
 #include "landmarks/sf_market_fidi_rest.hpp"
 #include "landmarks/sf_pier39.hpp"
+#include "landmarks/sf_wharf_shops.hpp"
+#include "landmarks/sf_wharf_carnival.hpp"
 #include "landmarks/sf_small_b4.hpp"
 #include "landmarks/sf_towers_extra.hpp"
 #include "landmarks/sf_foundry_ag.hpp"
@@ -150,6 +168,9 @@
 #include "landmarks/sf_embarcadero_south_rows.hpp"
 #include "landmarks/sf_hospitals_rows.hpp"
 #include "landmarks/sf_union_square_rows.hpp"
+#include "landmarks/sf_union_square.hpp"
+#include "landmarks/sf_market_east.hpp"
+#include "landmarks/sf_pier39_style.hpp"
 #include "landmarks/sf_downtown_t4.hpp"
 #include "landmarks/sf_churches_5.hpp"
 #include "landmarks/sf_civic_6.hpp"
@@ -189,6 +210,11 @@
 #include "landmarks/paris_egliseDanoise.hpp"
 #include "landmarks/paris_egliseBonSecours.hpp"
 #include "landmarks/paris_batch6_fronts.hpp"
+#include "landmarks/paris_batch4_hotels.hpp"
+#include "landmarks/paris_montsud_atlantique.hpp"
+#include "landmarks/paris_canal_saint_martin.hpp"
+#include "landmarks/paris_venues_gardens.hpp"
+#include "landmarks/paris_bugs_artworks.hpp"
 #include "landmarks/paris_egliseBillettes.hpp"
 #include "landmarks/paris_templeRencontre.hpp"
 #include "landmarks/paris_batch6_passages.hpp"
@@ -199,6 +225,11 @@
 #include "landmarks/paris_versailles_neptune.hpp"
 #include "landmarks/paris_versailles_fontaine_saint_louis.hpp"
 #include "landmarks/paris_versailles_parterre_basins.hpp"
+#include "landmarks/paris_versailles_communs.hpp"
+#include "landmarks/paris_versailles_trianon_garden.hpp"
+#include "landmarks/paris_versailles_bosquets.hpp"
+#include "landmarks/paris_batch6_parks.hpp"
+#include "landmarks/paris_batch2_parks.hpp"
 #include "landmarks/paris_defense_abstract_west.hpp"
 #include "landmarks/paris_defense_abstract_east.hpp"
 #include "landmarks/paris_defense_figurative_east.hpp"
@@ -390,6 +421,8 @@ static Fit frameFit(const Json& f) {
     const double rot = nv(f["rot"]), cx = nv(f["cx"]), cz = nv(f["cz"]);
     r.toLocal = [=](double wx, double wz) -> P2 { const double dx = wx - cx, dz = wz - cz; return {dx * jsCos(rot) - dz * jsSin(rot), dx * jsSin(rot) + dz * jsCos(rot)}; };
   }
+  if (f.has("gk") && !nul(f["gk"])) { const double g0 = nv(f["gk"][0]), g1 = nv(f["gk"][1]), g2 = nv(f["gk"][2]); r.groundAt = [=](double x, double z) { return g0 + g1 * x + g2 * z; }; }
+  if (f.has("baseY") && !nul(f["baseY"])) r.baseY = nv(f["baseY"]);
   return r;
 }
 // the same drawing program as toolsDemo in golden/landmarks.ts
@@ -720,6 +753,32 @@ static void build(const std::string& name, MeshBuilder& m, const Json& fit) {
   else if (name == "palaisAlma") palaisAlma(m, f);
   else if (name == "russianCentreBlock") russianCentreBlock(m, f);
   else if (name == "canopee") canopee(m, f);
+  else if (name == "cathedraleSaintEtienne") cathedraleSaintEtienne(m, f);
+  else if (name == "synagogueBuffault") synagogueBuffault(m, f);
+  else if (name == "synagogueSainteIsaure") synagogueSainteIsaure(m, f);
+  else if (name == "synagogueMichkenot") synagogueMichkenot(m, f);
+  else if (name == "synagogueBelleville") synagogueBelleville(m, f);
+  else if (name == "synagogueNeuilly") synagogueNeuilly(m, f);
+  else if (name == "eglisesSaintsArchanges") eglisesSaintsArchanges(m, f);
+  else if (name == "synagogueChasseloup") synagogueChasseloup(m, f);
+  else if (name == "cathedraleArmenienne") cathedraleArmenienne(m, f);
+  else if (name == "templeAntoiniste") templeAntoiniste(m, f);
+  else if (name == "templeAntoiniste17") templeAntoiniste17(m, f);
+  else if (name == "templeAntoiniste19") templeAntoiniste19(m, f);
+  else if (name == "egliseSaintSerge") egliseSaintSerge(m, f);
+  else if (name == "synagogueMjlf") synagogueMjlf(m, f);
+  else if (name == "synagogueLesPortesDeLaPaix") synagogueLesPortesDeLaPaix(m, f);
+  else if (name == "synagogueRashi") synagogueRashi(m, f);
+  else if (name == "synagogueMichkenotYaacov") synagogueMichkenotYaacov(m, f);
+  else if (name == "egliseArmenienneIssy") egliseArmenienneIssy(m, f);
+  else if (name == "egliseSaintNicolasBoulogne") egliseSaintNicolasBoulogne(m, f);
+  else if (name == "egliseSaintSeraphinSarov") egliseSaintSeraphinSarov(m, f);
+  else if (name == "chapelleHumanite") chapelleHumanite(m, f);
+  else if (name == "synagogueCopernic") synagogueCopernic(m, f);
+  else if (name == "theatreTourEiffel") theatreTourEiffel(m, f);
+  else if (name == "cremationPereLachaise") cremationPereLachaise(m, f);
+  else if (name == "eglisesSaintSava") eglisesSaintSava(m, f);
+  else if (villette_has(name)) villette_build(name, m, f);  // villette.ts (lmW20)
   else if (name == "templeAmitie") templeAmitie(m, f);
   else if (name == "immeubleTheosophique") immeubleTheosophique(m, f);
   else if (name == "palaisRoyal") palaisRoyal(m, f);
@@ -892,6 +951,50 @@ static void build(const std::string& name, MeshBuilder& m, const Json& fit) {
   else if (name == "sallePleyel") batch6_fronts::sallePleyel(m, f);
   else if (name == "conseilDoor") batch6_fronts::conseilDoor(m, f);
   else if (name == "quaiOrsay") batch6_fronts::quaiOrsay(m, f);
+  else if (name == "museeCernuschi") batch4_hotels::museeCernuschi(m, f);
+  else if (name == "museeCamondo") batch4_hotels::museeCamondo(m, f);
+  else if (name == "hotelBiron") batch4_hotels::hotelBiron(m, f);
+  else if (name == "maisonBalzac") batch4_hotels::maisonBalzac(m, f);
+  else if (name == "vieRomantique") batch4_hotels::vieRomantique(m, f);
+  else if (name == "museeMoreau") batch4_hotels::museeMoreau(m, f);
+  else if (name == "museeBourdelle") batch4_hotels::museeBourdelle(m, f);
+  else if (name == "museeZadkine") batch4_hotels::museeZadkine(m, f);
+  else if (name == "maisonLaRoche") batch4_hotels::maisonLaRoche(m, f);
+  else if (name == "atlantiqueTwinEast") montsud_atlantique::atlantiqueTwinEast(m, f);
+  else if (name == "atlantiqueTwinWest") montsud_atlantique::atlantiqueTwinWest(m, f);
+  else if (name == "sncfCampus") montsud_atlantique::sncfCampus(m, f);
+  else if (name == "sncfCampusCourt") montsud_atlantique::sncfCampusCourt(m, f);
+  else if (name == "mercureDrum") montsud_atlantique::mercureDrum(m, f);
+  else if (name == "amundiVaugirard") montsud_atlantique::amundiVaugirard(m, f);
+  else if (name == "bofillCatalogne") montsud_atlantique::bofillCatalogne(m, f);
+  else if (name == "bofillCatalogneSouth") montsud_atlantique::bofillCatalogneSouth(m, f);
+  else if (name == "bofillCatalogneGlazed") montsud_atlantique::bofillCatalogneGlazed(m, f);
+  else if (name == "canalPasserelleBirkin") canal_saint_martin::canalPasserelleBirkin(m, f);
+  else if (name == "canalPasserelleSchneider") canal_saint_martin::canalPasserelleSchneider(m, f);
+  else if (name == "canalPasserelleRiva") canal_saint_martin::canalPasserelleRiva(m, f);
+  else if (name == "canalPasserelleArletty") canal_saint_martin::canalPasserelleArletty(m, f);
+  else if (name == "canalPasserelleMorgan") canal_saint_martin::canalPasserelleMorgan(m, f);
+  else if (name == "canalPasserelleVillette") canal_saint_martin::canalPasserelleVillette(m, f);
+  else if (name == "canalQuaysMarais") canal_saint_martin::canalQuaysMarais(m, f);
+  else if (name == "canalQuaysRecollets") canal_saint_martin::canalQuaysRecollets(m, f);
+  else if (name == "canalQuaysCombat") canal_saint_martin::canalQuaysCombat(m, f);
+  else if (name == "luxembourgBassin") venues_gardens::luxembourgBassin(m, f);
+  else if (name == "luxembourgKiosque") venues_gardens::luxembourgKiosque(m, f);
+  else if (name == "tuileriesBassinRond") venues_gardens::tuileriesBassinRond(m, f);
+  else if (name == "tuileriesOctogone") venues_gardens::tuileriesOctogone(m, f);
+  else if (name == "tuileriesKiosk") venues_gardens::tuileriesKiosk(m, f);
+  else if (name == "naumachie") venues_gardens::naumachie(m, f);
+  else if (name == "charlieParker") bugs_artworks::charlieParker(m, f);
+  else if (name == "vasque") bugs_artworks::vasque(m, f);
+  else if (name == "tunisieBooks") bugs_artworks::tunisieBooks(m, f);
+  else if (name == "chronos10") bugs_artworks::chronos10(m, f);
+  else if (name == "mindAccumulation") bugs_artworks::mindAccumulation(m, f);
+  else if (name == "tierraDeMexico") bugs_artworks::tierraDeMexico(m, f);
+  else if (name == "rougemontEspaces") bugs_artworks::rougemontEspaces(m, f);
+  else if (name == "globeSymbolique") bugs_artworks::globeSymbolique(m, f);
+  else if (name == "spheradesWest") bugs_artworks::spheradesWest(m, f);
+  else if (name == "spheradesEast") bugs_artworks::spheradesEast(m, f);
+  else if (name == "vasqueFloat") bugs_artworks::vasqueFloat(m);
   else if (name == "egliseBillettes") egliseBillettes(m, f);
   else if (name == "templeRencontre") templeRencontre(m, f);
   else if (name == "passagePanoramas") batch6_passages::passagePanoramas(m, f);
@@ -905,6 +1008,60 @@ static void build(const std::string& name, MeshBuilder& m, const Json& fit) {
   else if (name == "versaillesFontaineSaintLouis") versaillesFontaineSaintLouis(m, f);
   else if (name == "versaillesParterreMidi") versaillesParterreMidi(m, f);
   else if (name == "versaillesParterreNord") versaillesParterreNord(m, f);
+  else if (name == "versaillesTheatreEau") versaillesTheatreEau(m, f);
+  else if (name == "versaillesEnfantsDores") versaillesEnfantsDores(m, f);
+  else if (name == "versaillesTroisFontaines") versaillesTroisFontaines(m, f);
+  else if (name == "versaillesBassinDomes") versaillesBassinDomes(m, f);
+  else if (name == "versaillesObeliscBasin") versaillesObeliscBasin(m, f);
+  else if (name == "versaillesBassinDauphin") versaillesBassinDauphin(m, f);
+  else if (name == "versaillesBassinFranceTriomphante") versaillesBassinFranceTriomphante(m, f);
+  else if (name == "versaillesRimPlatFond") versaillesRimPlatFond(m, f);
+  else if (name == "versaillesRimFerACheval") versaillesRimFerACheval(m, f);
+  else if (name == "versaillesRimTrefle") versaillesRimTrefle(m, f);
+  else if (name == "versaillesRimPetiteGerbe") versaillesRimPetiteGerbe(m, f);
+  else if (name == "versaillesRimLaocoon") versaillesRimLaocoon(m, f);
+  else if (name == "versaillesFontaineEnfantsOiseaux") versaillesFontaineEnfantsOiseaux(m, f);
+  else if (name == "versaillesFontaineEnfantsPoissons") versaillesFontaineEnfantsPoissons(m, f);
+  else if (name == "versaillesFontaineAmour") versaillesFontaineAmour(m, f);
+  else if (name == "versaillesPavillonFrancais") versaillesPavillonFrancais(m, f);
+  else if (name == "versaillesPavillonFrais") versaillesPavillonFrais(m, f);
+  else if (name == "versaillesBuffetEau") versaillesBuffetEau(m, f);
+  else if (name == "versaillesGrandeEcurie") versaillesGrandeEcurie(m, f);
+  else if (name == "versaillesPetiteEcurie") versaillesPetiteEcurie(m, f);
+  else if (name == "versaillesEcuriesReine") versaillesEcuriesReine(m, f);
+  else if (name == "versaillesRecollets") versaillesRecollets(m, f);
+  else if (name == "versaillesGrandCommunPlan") versaillesGrandCommunPlan(m, f);
+  else if (name == "versaillesChancellerie") versaillesChancellerie(m, f);
+  else if (name == "versaillesGuerreMarine") versaillesGuerreMarine(m, f);
+  else if (name == "versaillesAffairesEtrangeres") versaillesAffairesEtrangeres(m, f);
+  else if (name == "versaillesChefferieGenie") versaillesChefferieGenie(m, f);
+  else if (name == "versaillesJeuDePaume") versaillesJeuDePaume(m, f);
+  else if (name == "versaillesHotelDeVille") versaillesHotelDeVille(m, f);
+  else if (name == "versaillesMinistres") versaillesMinistres(m, f);
+  else if (name == "versaillesGrandCommun") versaillesGrandCommun(m, f);
+  else if (name == "versaillesReservoirs") versaillesReservoirs(m, f);
+  else if (name == "versaillesMontansier") versaillesMontansier(m, f);
+  else if (name == "versaillesSaintLouis") versaillesSaintLouis(m, f);
+  else if (name == "versaillesNotreDame") versaillesNotreDame(m, f);
+  else if (name == "brassensHalls") brassensHalls(m, f);
+  else if (name == "closHut") closHut(m, f);
+  else if (name == "brassensAmphi") brassensAmphi(m, f);
+  else if (name == "bagatelleRocher") bagatelleRocher(m, f);
+  else if (name == "kahnVillage") kahnVillage(m, f);
+  else if (name == "kahnSerre") kahnSerre(m, f);
+  else if (name == "billancourtParasols") billancourtParasols(m, f);
+  else if (name == "cloudCascade") cloudCascade(m, f);
+  else if (name == "cloudBasins") cloudBasins(m, f);
+  else if (name == "cloudGrandJet") cloudGrandJet(m, f);
+  else if (name == "bellevilleCascade") bellevilleCascade(m, f);
+  else if (name == "bellevilleBelvedere") bellevilleBelvedere(m, f);
+  else if (name == "bellevilleVines") bellevilleVines(m, f);
+  else if (name == "batignollesRocks") batignollesRocks(m, f);
+  else if (name == "batignollesKiosk") batignollesKiosk(m, f);
+  else if (name == "serresAuteuil") serresAuteuil(m, f);
+  else if (name == "acclimVoliere") acclimVoliere(m, f);
+  else if (name == "acclimSeoul") acclimSeoul(m, f);
+  else if (name == "acclimRocher") acclimRocher(m, f);
   else if (name == "versaillesPointDuJour") versaillesPointDuJour(m, f);
   else if (name == "versaillesFontaineDuSoir") versaillesFontaineDuSoir(m, f);
   else if (name == "versaillesCouronnes") versaillesCouronnes(m, f);
@@ -1126,6 +1283,8 @@ static void build(const std::string& name, MeshBuilder& m, const Json& fit) {
   else if (sf_church_ts::has(name)) sf_church_ts::build(name, m, f);
   else if (sf_market_fidi_rest_ts::has(name)) sf_market_fidi_rest_ts::build(name, m, f);
   else if (sf_pier39_ts::has(name)) sf_pier39_ts::build(name, m, f);
+  else if (sf_wharf_shops_ts::has(name)) sf_wharf_shops_ts::build(name, m, f);  // wharf-shops.ts (sfW20)
+  else if (sf_wharf_carnival_ts::has(name)) sf_wharf_carnival_ts::build(name, m, f);  // wharf-carnival.ts (sfW20)
   else if (sf_small_b4_ts::has(name)) sf_small_b4_ts::build(name, m, f);
   else if (sf_towers_extra_ts::has(name)) sf_towers_extra_ts::build(name, m, f);
   else if (sf_foundry_ag_ts::has(name)) sf_foundry_ag_ts::build(name, m, f);
@@ -1136,6 +1295,9 @@ static void build(const std::string& name, MeshBuilder& m, const Json& fit) {
   else if (sf_embarcadero_south_rows_ts::has(name)) sf_embarcadero_south_rows_ts::build(name, m, f);  // embarcadero-south.ts
   else if (sf_hospitals_rows_ts::has(name)) sf_hospitals_rows_ts::build(name, m, f);  // hospitals.ts
   else if (sf_union_square_rows_ts::has(name)) sf_union_square_rows_ts::build(name, m, f);  // districts/union-square.ts
+  else if (sf_union_square_ts::has(name)) sf_union_square_ts::build(name, m, f);  // districts/union-square.ts custom builders (sfP20)
+  else if (sf_market_east_ts::has(name)) sf_market_east_ts::build(name, m, f);  // districts/market-east.ts custom builders (sfP20)
+  else if (sf_pier39_style_ts::has(name)) sf_pier39_style_ts::build(name, m, f);  // pier39-style.ts FlyerKiosk (sfP20)
   else if (sf_downtown_t4_ts::has(name)) sf_downtown_t4_ts::build(name, m, f);  // downtown-t4.ts
   else if (sf_churches_5_ts::has(name)) sf_churches_5_ts::build(name, m, f);
   else if (sf_civic_6_ts::has(name)) sf_civic_6_ts::build(name, m, f);
@@ -1148,6 +1310,7 @@ static void build(const std::string& name, MeshBuilder& m, const Json& fit) {
   else if (sf_flower_gardens_ts::has(name)) sf_flower_gardens_ts::build(name, m, f);  // flower-gardens.ts gardenBuilder rows
   else if (sf_tower_rows::has(name)) sf_tower_rows::build(name, m, f);  // generated: port/tools/gen-tower-rows.ts
   else if (paris_tower_rows::has(name)) paris_tower_rows::build(name, m, f);  // generated: CITY=paris port/tools/gen-tower-rows.ts
+  else if (lmq21::has(name)) lmq21::build(name, m, f);  // lmQ21: paris_lmq21.hpp
   else if (paris_d3_rows::has(name)) paris_d3_rows::build(name, m, f);  // generated: port/tools/gen-d3-rows.ts
   else { std::printf("unknown landmark %s\n", name.c_str()); std::exit(2); }
 }

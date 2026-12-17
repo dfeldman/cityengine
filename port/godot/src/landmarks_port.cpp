@@ -4,6 +4,7 @@
 #include "landmarks/paris_flamel_house.hpp"
 #include "landmarks/paris_batch8_highrises.hpp"
 #include "landmarks/paris_batch3_towers.hpp"
+#include "landmarks/paris_lmq21.hpp"
 #include "landmarks/paris_batch12_buildings.hpp"
 #include "landmarks/paris_batch11_buildings.hpp"
 #include "landmarks/paris_batch9_photo_towers.hpp"
@@ -50,6 +51,19 @@
 #include "landmarks/paris_alma.hpp"
 #include "landmarks/paris_canopee.hpp"
 #include "landmarks/paris_templeAmitie.hpp"
+#include "landmarks/paris_villette.hpp"
+#include "landmarks/paris_worship_a.hpp"
+#include "landmarks/paris_worship_b.hpp"
+#include "landmarks/paris_worship_c.hpp"
+#include "landmarks/paris_worship_d.hpp"
+#include "landmarks/paris_worship_h.hpp"
+#include "landmarks/paris_worship_i.hpp"
+#include "landmarks/paris_worship_j.hpp"
+#include "landmarks/paris_worship_k.hpp"
+#include "landmarks/paris_worship_l.hpp"
+#include "landmarks/paris_worship_m.hpp"
+#include "landmarks/paris_worship_n.hpp"
+#include "landmarks/paris_worship_o.hpp"
 #include "landmarks/paris_immeubleTheosophique.hpp"
 #include "landmarks/paris_palais_royal.hpp"
 #include "landmarks/paris_bourbon_courts.hpp"
@@ -149,6 +163,8 @@
 #include "landmarks/sf_church.hpp"
 #include "landmarks/sf_market_fidi_rest.hpp"
 #include "landmarks/sf_pier39.hpp"
+#include "landmarks/sf_wharf_shops.hpp"
+#include "landmarks/sf_wharf_carnival.hpp"
 #include "landmarks/sf_small_b4.hpp"
 #include "landmarks/sf_towers_extra.hpp"
 #include "landmarks/sf_foundry_ag.hpp"
@@ -198,6 +214,11 @@
 #include "landmarks/paris_egliseDanoise.hpp"
 #include "landmarks/paris_egliseBonSecours.hpp"
 #include "landmarks/paris_batch6_fronts.hpp"
+#include "landmarks/paris_batch4_hotels.hpp"
+#include "landmarks/paris_montsud_atlantique.hpp"
+#include "landmarks/paris_canal_saint_martin.hpp"
+#include "landmarks/paris_venues_gardens.hpp"
+#include "landmarks/paris_bugs_artworks.hpp"
 #include "landmarks/paris_egliseBillettes.hpp"
 #include "landmarks/paris_templeRencontre.hpp"
 #include "landmarks/paris_batch6_passages.hpp"
@@ -208,6 +229,11 @@
 #include "landmarks/paris_versailles_neptune.hpp"
 #include "landmarks/paris_versailles_fontaine_saint_louis.hpp"
 #include "landmarks/paris_versailles_parterre_basins.hpp"
+#include "landmarks/paris_versailles_communs.hpp"
+#include "landmarks/paris_versailles_trianon_garden.hpp"
+#include "landmarks/paris_versailles_bosquets.hpp"
+#include "landmarks/paris_batch6_parks.hpp"
+#include "landmarks/paris_batch2_parks.hpp"
 #include "landmarks/paris_defense_abstract_west.hpp"
 #include "landmarks/paris_defense_abstract_east.hpp"
 #include "landmarks/paris_defense_figurative_east.hpp"
@@ -423,6 +449,31 @@ static const std::unordered_map<std::string, BuildFn>& table() {
     {"palaisAlma", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::palaisAlma(mb, p.built); }},
     {"russianCentreBlock", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::russianCentreBlock(mb, p.built); }},
     {"canopee", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::canopee(mb, p.built); }},
+    {"cathedraleSaintEtienne", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::cathedraleSaintEtienne(mb, p.built); }},
+    {"synagogueBuffault", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::synagogueBuffault(mb, p.built); }},
+    {"synagogueSainteIsaure", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::synagogueSainteIsaure(mb, p.built); }},
+    {"synagogueMichkenot", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::synagogueMichkenot(mb, p.built); }},
+    {"synagogueBelleville", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::synagogueBelleville(mb, p.built); }},
+    {"synagogueNeuilly", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::synagogueNeuilly(mb, p.built); }},
+    {"eglisesSaintsArchanges", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::eglisesSaintsArchanges(mb, p.built); }},
+    {"synagogueChasseloup", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::synagogueChasseloup(mb, p.built); }},
+    {"eglisesSaintSava", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::eglisesSaintSava(mb, p.built); }},
+    {"cathedraleArmenienne", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::cathedraleArmenienne(mb, p.built); }},
+    {"templeAntoiniste", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::templeAntoiniste(mb, p.built); }},
+    {"templeAntoiniste17", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::templeAntoiniste17(mb, p.built); }},
+    {"templeAntoiniste19", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::templeAntoiniste19(mb, p.built); }},
+    {"egliseSaintSerge", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::egliseSaintSerge(mb, p.built); }},
+    {"synagogueMjlf", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::synagogueMjlf(mb, p.built); }},
+    {"synagogueLesPortesDeLaPaix", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::synagogueLesPortesDeLaPaix(mb, p.built); }},
+    {"synagogueRashi", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::synagogueRashi(mb, p.built); }},
+    {"synagogueMichkenotYaacov", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::synagogueMichkenotYaacov(mb, p.built); }},
+    {"egliseArmenienneIssy", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::egliseArmenienneIssy(mb, p.built); }},
+    {"egliseSaintNicolasBoulogne", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::egliseSaintNicolasBoulogne(mb, p.built); }},
+    {"egliseSaintSeraphinSarov", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::egliseSaintSeraphinSarov(mb, p.built); }},
+    {"chapelleHumanite", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::chapelleHumanite(mb, p.built); }},
+    {"synagogueCopernic", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::synagogueCopernic(mb, p.built); }},
+    {"theatreTourEiffel", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::theatreTourEiffel(mb, p.built); }},
+    {"cremationPereLachaise", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::cremationPereLachaise(mb, p.built); }},
     {"templeAmitie", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::templeAmitie(mb, p.built); }},
     {"immeubleTheosophique", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::immeubleTheosophique(mb, p.built); }},
     {"palaisRoyal", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::palaisRoyal(mb, p.built); }},
@@ -595,6 +646,49 @@ static const std::unordered_map<std::string, BuildFn>& table() {
     {"sallePleyel", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::batch6_fronts::sallePleyel(mb, p.built); }},
     {"conseilDoor", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::batch6_fronts::conseilDoor(mb, p.built); }},
     {"quaiOrsay", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::batch6_fronts::quaiOrsay(mb, p.built); }},
+    {"museeCernuschi", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::batch4_hotels::museeCernuschi(mb, p.built); }},
+    {"museeCamondo", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::batch4_hotels::museeCamondo(mb, p.built); }},
+    {"hotelBiron", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::batch4_hotels::hotelBiron(mb, p.built); }},
+    {"maisonBalzac", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::batch4_hotels::maisonBalzac(mb, p.built); }},
+    {"vieRomantique", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::batch4_hotels::vieRomantique(mb, p.built); }},
+    {"museeMoreau", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::batch4_hotels::museeMoreau(mb, p.built); }},
+    {"museeBourdelle", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::batch4_hotels::museeBourdelle(mb, p.built); }},
+    {"museeZadkine", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::batch4_hotels::museeZadkine(mb, p.built); }},
+    {"maisonLaRoche", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::batch4_hotels::maisonLaRoche(mb, p.built); }},
+    {"atlantiqueTwinEast", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::montsud_atlantique::atlantiqueTwinEast(mb, p.built); }},
+    {"atlantiqueTwinWest", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::montsud_atlantique::atlantiqueTwinWest(mb, p.built); }},
+    {"sncfCampus", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::montsud_atlantique::sncfCampus(mb, p.built); }},
+    {"sncfCampusCourt", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::montsud_atlantique::sncfCampusCourt(mb, p.built); }},
+    {"mercureDrum", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::montsud_atlantique::mercureDrum(mb, p.built); }},
+    {"amundiVaugirard", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::montsud_atlantique::amundiVaugirard(mb, p.built); }},
+    {"bofillCatalogne", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::montsud_atlantique::bofillCatalogne(mb, p.built); }},
+    {"bofillCatalogneSouth", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::montsud_atlantique::bofillCatalogneSouth(mb, p.built); }},
+    {"bofillCatalogneGlazed", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::montsud_atlantique::bofillCatalogneGlazed(mb, p.built); }},
+    {"canalPasserelleBirkin", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::canal_saint_martin::canalPasserelleBirkin(mb, p.built); }},
+    {"canalPasserelleSchneider", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::canal_saint_martin::canalPasserelleSchneider(mb, p.built); }},
+    {"canalPasserelleRiva", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::canal_saint_martin::canalPasserelleRiva(mb, p.built); }},
+    {"canalPasserelleArletty", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::canal_saint_martin::canalPasserelleArletty(mb, p.built); }},
+    {"canalPasserelleMorgan", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::canal_saint_martin::canalPasserelleMorgan(mb, p.built); }},
+    {"canalPasserelleVillette", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::canal_saint_martin::canalPasserelleVillette(mb, p.built); }},
+    {"canalQuaysMarais", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::canal_saint_martin::canalQuaysMarais(mb, p.built); }},
+    {"canalQuaysRecollets", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::canal_saint_martin::canalQuaysRecollets(mb, p.built); }},
+    {"canalQuaysCombat", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::canal_saint_martin::canalQuaysCombat(mb, p.built); }},
+    {"luxembourgBassin", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::venues_gardens::luxembourgBassin(mb, p.built); }},
+    {"luxembourgKiosque", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::venues_gardens::luxembourgKiosque(mb, p.built); }},
+    {"tuileriesBassinRond", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::venues_gardens::tuileriesBassinRond(mb, p.built); }},
+    {"tuileriesOctogone", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::venues_gardens::tuileriesOctogone(mb, p.built); }},
+    {"tuileriesKiosk", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::venues_gardens::tuileriesKiosk(mb, p.built); }},
+    {"naumachie", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::venues_gardens::naumachie(mb, p.built); }},
+    {"charlieParker", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::bugs_artworks::charlieParker(mb, p.built); }},
+    {"vasque", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::bugs_artworks::vasque(mb, p.built); }},
+    {"tunisieBooks", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::bugs_artworks::tunisieBooks(mb, p.built); }},
+    {"chronos10", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::bugs_artworks::chronos10(mb, p.built); }},
+    {"mindAccumulation", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::bugs_artworks::mindAccumulation(mb, p.built); }},
+    {"tierraDeMexico", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::bugs_artworks::tierraDeMexico(mb, p.built); }},
+    {"rougemontEspaces", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::bugs_artworks::rougemontEspaces(mb, p.built); }},
+    {"globeSymbolique", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::bugs_artworks::globeSymbolique(mb, p.built); }},
+    {"spheradesWest", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::bugs_artworks::spheradesWest(mb, p.built); }},
+    {"spheradesEast", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::bugs_artworks::spheradesEast(mb, p.built); }},
     {"egliseBillettes", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::egliseBillettes(mb, p.built); }},
     {"templeRencontre", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::templeRencontre(mb, p.built); }},
     {"passagePanoramas", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::batch6_passages::passagePanoramas(mb, p.built); }},
@@ -608,6 +702,60 @@ static const std::unordered_map<std::string, BuildFn>& table() {
     {"versaillesFontaineSaintLouis", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::versaillesFontaineSaintLouis(mb, p.built); }},
     {"versaillesParterreMidi", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::versaillesParterreMidi(mb, p.built); }},
     {"versaillesParterreNord", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::versaillesParterreNord(mb, p.built); }},
+    {"versaillesTheatreEau", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::versaillesTheatreEau(mb, p.built); }},
+    {"versaillesEnfantsDores", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::versaillesEnfantsDores(mb, p.built); }},
+    {"versaillesTroisFontaines", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::versaillesTroisFontaines(mb, p.built); }},
+    {"versaillesBassinDomes", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::versaillesBassinDomes(mb, p.built); }},
+    {"versaillesObeliscBasin", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::versaillesObeliscBasin(mb, p.built); }},
+    {"versaillesBassinDauphin", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::versaillesBassinDauphin(mb, p.built); }},
+    {"versaillesBassinFranceTriomphante", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::versaillesBassinFranceTriomphante(mb, p.built); }},
+    {"versaillesRimPlatFond", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::versaillesRimPlatFond(mb, p.built); }},
+    {"versaillesRimFerACheval", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::versaillesRimFerACheval(mb, p.built); }},
+    {"versaillesRimTrefle", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::versaillesRimTrefle(mb, p.built); }},
+    {"versaillesRimPetiteGerbe", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::versaillesRimPetiteGerbe(mb, p.built); }},
+    {"versaillesRimLaocoon", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::versaillesRimLaocoon(mb, p.built); }},
+    {"versaillesFontaineEnfantsOiseaux", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::versaillesFontaineEnfantsOiseaux(mb, p.built); }},
+    {"versaillesFontaineEnfantsPoissons", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::versaillesFontaineEnfantsPoissons(mb, p.built); }},
+    {"versaillesFontaineAmour", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::versaillesFontaineAmour(mb, p.built); }},
+    {"versaillesPavillonFrancais", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::versaillesPavillonFrancais(mb, p.built); }},
+    {"versaillesPavillonFrais", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::versaillesPavillonFrais(mb, p.built); }},
+    {"versaillesBuffetEau", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::versaillesBuffetEau(mb, p.built); }},
+    {"versaillesGrandeEcurie", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::versaillesGrandeEcurie(mb, p.built); }},
+    {"versaillesPetiteEcurie", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::versaillesPetiteEcurie(mb, p.built); }},
+    {"versaillesEcuriesReine", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::versaillesEcuriesReine(mb, p.built); }},
+    {"versaillesRecollets", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::versaillesRecollets(mb, p.built); }},
+    {"versaillesGrandCommunPlan", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::versaillesGrandCommunPlan(mb, p.built); }},
+    {"versaillesChancellerie", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::versaillesChancellerie(mb, p.built); }},
+    {"versaillesGuerreMarine", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::versaillesGuerreMarine(mb, p.built); }},
+    {"versaillesAffairesEtrangeres", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::versaillesAffairesEtrangeres(mb, p.built); }},
+    {"versaillesChefferieGenie", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::versaillesChefferieGenie(mb, p.built); }},
+    {"versaillesJeuDePaume", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::versaillesJeuDePaume(mb, p.built); }},
+    {"versaillesHotelDeVille", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::versaillesHotelDeVille(mb, p.built); }},
+    {"versaillesMinistres", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::versaillesMinistres(mb, p.built); }},
+    {"versaillesGrandCommun", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::versaillesGrandCommun(mb, p.built); }},
+    {"versaillesReservoirs", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::versaillesReservoirs(mb, p.built); }},
+    {"versaillesMontansier", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::versaillesMontansier(mb, p.built); }},
+    {"versaillesSaintLouis", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::versaillesSaintLouis(mb, p.built); }},
+    {"versaillesNotreDame", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::versaillesNotreDame(mb, p.built); }},
+    {"brassensHalls", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::brassensHalls(mb, p.built); }},
+    {"closHut", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::closHut(mb, p.built); }},
+    {"brassensAmphi", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::brassensAmphi(mb, p.built); }},
+    {"bagatelleRocher", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::bagatelleRocher(mb, p.built); }},
+    {"kahnVillage", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::kahnVillage(mb, p.built); }},
+    {"kahnSerre", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::kahnSerre(mb, p.built); }},
+    {"billancourtParasols", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::billancourtParasols(mb, p.built); }},
+    {"cloudCascade", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::cloudCascade(mb, p.built); }},
+    {"cloudBasins", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::cloudBasins(mb, p.built); }},
+    {"cloudGrandJet", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::cloudGrandJet(mb, p.built); }},
+    {"bellevilleCascade", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::bellevilleCascade(mb, p.built); }},
+    {"bellevilleBelvedere", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::bellevilleBelvedere(mb, p.built); }},
+    {"bellevilleVines", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::bellevilleVines(mb, p.built); }},
+    {"batignollesRocks", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::batignollesRocks(mb, p.built); }},
+    {"batignollesKiosk", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::batignollesKiosk(mb, p.built); }},
+    {"serresAuteuil", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::serresAuteuil(mb, p.built); }},
+    {"acclimVoliere", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::acclimVoliere(mb, p.built); }},
+    {"acclimSeoul", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::acclimSeoul(mb, p.built); }},
+    {"acclimRocher", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::acclimRocher(mb, p.built); }},
     {"versaillesPointDuJour", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::versaillesPointDuJour(mb, p.built); }},
     {"versaillesFontaineDuSoir", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::versaillesFontaineDuSoir(mb, p.built); }},
     {"versaillesCouronnes", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::versaillesCouronnes(mb, p.built); }},
@@ -805,14 +953,14 @@ static const std::unordered_map<std::string, BuildFn>& table() {
   };
   return T;
 }
-bool isPorted(const std::string& name) { return table().count(name) != 0 || geo::sf_recipe_rows::has(name) || geo::sf_facade_rows::has(name) || geo::sf_tower_rows::has(name) || geo::sf_piers_ts::has(name) || geo::sf_batch_1006::has(name) || geo::sf_painted_ladies_ts::has(name) || geo::sf_church_ts::has(name) || geo::sf_market_fidi_rest_ts::has(name) || geo::sf_pier39_ts::has(name) || geo::sf_small_b4_ts::has(name) || geo::sf_towers_extra_ts::has(name) || geo::sf_foundry_ag_ts::has(name) || geo::sf_prominent_ts::has(name) || geo::sf_harrison_wf_rows_ts::has(name) || geo::sf_market_upper_rows_ts::has(name) || geo::sf_market_west_rows_ts::has(name) || geo::sf_embarcadero_south_rows_ts::has(name) || geo::sf_hospitals_rows_ts::has(name) || geo::sf_union_square_rows_ts::has(name) || geo::sf_downtown_t4_ts::has(name) || geo::sf_churches_5_ts::has(name) || geo::sf_civic_6_ts::has(name) || geo::sf_kit_churches_ts::has(name) || geo::sf_ring_tower_ts::has(name) || geo::sf_speaker_towers_ts::has(name) || geo::sf_bart_plazas_ts::has(name) || geo::sf_classical_column_ts::has(name) || geo::sf_b6_ts::has(name) || geo::sf_flower_gardens_ts::has(name) || geo::paris_tower_rows::has(name) || geo::paris_d3_rows::has(name); }  // + SF recipe and facade rows (generated)
+bool isPorted(const std::string& name) { return table().count(name) != 0 || geo::villette_has(name) || geo::sf_recipe_rows::has(name) || geo::sf_facade_rows::has(name) || geo::sf_tower_rows::has(name) || geo::lmq21::has(name) || geo::sf_piers_ts::has(name) || geo::sf_batch_1006::has(name) || geo::sf_painted_ladies_ts::has(name) || geo::sf_church_ts::has(name) || geo::sf_market_fidi_rest_ts::has(name) || geo::sf_pier39_ts::has(name) || geo::sf_wharf_shops_ts::has(name) || geo::sf_wharf_carnival_ts::has(name) || geo::sf_small_b4_ts::has(name) || geo::sf_towers_extra_ts::has(name) || geo::sf_foundry_ag_ts::has(name) || geo::sf_prominent_ts::has(name) || geo::sf_harrison_wf_rows_ts::has(name) || geo::sf_market_upper_rows_ts::has(name) || geo::sf_market_west_rows_ts::has(name) || geo::sf_embarcadero_south_rows_ts::has(name) || geo::sf_hospitals_rows_ts::has(name) || geo::sf_union_square_rows_ts::has(name) || geo::sf_downtown_t4_ts::has(name) || geo::sf_churches_5_ts::has(name) || geo::sf_civic_6_ts::has(name) || geo::sf_kit_churches_ts::has(name) || geo::sf_ring_tower_ts::has(name) || geo::sf_speaker_towers_ts::has(name) || geo::sf_bart_plazas_ts::has(name) || geo::sf_classical_column_ts::has(name) || geo::sf_b6_ts::has(name) || geo::sf_flower_gardens_ts::has(name) || geo::paris_tower_rows::has(name) || geo::paris_d3_rows::has(name); }  // + SF recipe and facade rows (generated)
 
 bool build(const Input& in, const HeightAt& h, Output& out) {
   const geo::Placement p = place(in, h);
   geo::MeshBuilder mb;
   const auto it = table().find(in.proc);
   if (it == table().end()) {
-    try { if (!geo::sf_recipe_rows::build(in.proc, mb, p.built) && !geo::sf_facade_rows::build(in.proc, mb, p.built) && !geo::sf_tower_rows::build(in.proc, mb, p.built) && !geo::sf_piers_ts::build(in.proc, mb, p.built) && !geo::sf_batch_1006::build(in.proc, mb, p.built) && !geo::sf_painted_ladies_ts::build(in.proc, mb, p.built) && !geo::sf_church_ts::build(in.proc, mb, p.built) && !geo::sf_market_fidi_rest_ts::build(in.proc, mb, p.built) && !geo::sf_pier39_ts::build(in.proc, mb, p.built) && !geo::sf_small_b4_ts::build(in.proc, mb, p.built) && !geo::sf_towers_extra_ts::build(in.proc, mb, p.built) && !geo::sf_foundry_ag_ts::build(in.proc, mb, p.built) && !geo::sf_prominent_ts::build(in.proc, mb, p.built) && !geo::sf_harrison_wf_rows_ts::build(in.proc, mb, p.built) && !geo::sf_market_upper_rows_ts::build(in.proc, mb, p.built) && !geo::sf_market_west_rows_ts::build(in.proc, mb, p.built) && !geo::sf_embarcadero_south_rows_ts::build(in.proc, mb, p.built) && !geo::sf_hospitals_rows_ts::build(in.proc, mb, p.built) && !geo::sf_union_square_rows_ts::build(in.proc, mb, p.built) && !geo::sf_downtown_t4_ts::build(in.proc, mb, p.built) && !geo::sf_churches_5_ts::build(in.proc, mb, p.built) && !geo::sf_civic_6_ts::build(in.proc, mb, p.built) && !geo::sf_kit_churches_ts::build(in.proc, mb, p.built) && !geo::sf_ring_tower_ts::build(in.proc, mb, p.built) && !geo::sf_speaker_towers_ts::build(in.proc, mb, p.built) && !geo::sf_bart_plazas_ts::build(in.proc, mb, p.built) && !geo::sf_classical_column_ts::build(in.proc, mb, p.built) && !geo::sf_b6_ts::build(in.proc, mb, p.built) && !geo::sf_flower_gardens_ts::build(in.proc, mb, p.built) && !geo::paris_tower_rows::build(in.proc, mb, p.built) && !geo::paris_d3_rows::build(in.proc, mb, p.built)) return false; }
+    try { if (!geo::villette_build(in.proc, mb, p.built) && !geo::sf_recipe_rows::build(in.proc, mb, p.built) && !geo::sf_facade_rows::build(in.proc, mb, p.built) && !geo::sf_tower_rows::build(in.proc, mb, p.built) && !geo::lmq21::build(in.proc, mb, p.built) && !geo::sf_piers_ts::build(in.proc, mb, p.built) && !geo::sf_batch_1006::build(in.proc, mb, p.built) && !geo::sf_painted_ladies_ts::build(in.proc, mb, p.built) && !geo::sf_church_ts::build(in.proc, mb, p.built) && !geo::sf_market_fidi_rest_ts::build(in.proc, mb, p.built) && !geo::sf_pier39_ts::build(in.proc, mb, p.built) && !geo::sf_wharf_shops_ts::build(in.proc, mb, p.built) && !geo::sf_wharf_carnival_ts::build(in.proc, mb, p.built) && !geo::sf_small_b4_ts::build(in.proc, mb, p.built) && !geo::sf_towers_extra_ts::build(in.proc, mb, p.built) && !geo::sf_foundry_ag_ts::build(in.proc, mb, p.built) && !geo::sf_prominent_ts::build(in.proc, mb, p.built) && !geo::sf_harrison_wf_rows_ts::build(in.proc, mb, p.built) && !geo::sf_market_upper_rows_ts::build(in.proc, mb, p.built) && !geo::sf_market_west_rows_ts::build(in.proc, mb, p.built) && !geo::sf_embarcadero_south_rows_ts::build(in.proc, mb, p.built) && !geo::sf_hospitals_rows_ts::build(in.proc, mb, p.built) && !geo::sf_union_square_rows_ts::build(in.proc, mb, p.built) && !geo::sf_downtown_t4_ts::build(in.proc, mb, p.built) && !geo::sf_churches_5_ts::build(in.proc, mb, p.built) && !geo::sf_civic_6_ts::build(in.proc, mb, p.built) && !geo::sf_kit_churches_ts::build(in.proc, mb, p.built) && !geo::sf_ring_tower_ts::build(in.proc, mb, p.built) && !geo::sf_speaker_towers_ts::build(in.proc, mb, p.built) && !geo::sf_bart_plazas_ts::build(in.proc, mb, p.built) && !geo::sf_classical_column_ts::build(in.proc, mb, p.built) && !geo::sf_b6_ts::build(in.proc, mb, p.built) && !geo::sf_flower_gardens_ts::build(in.proc, mb, p.built) && !geo::paris_tower_rows::build(in.proc, mb, p.built) && !geo::paris_d3_rows::build(in.proc, mb, p.built)) return false; }
     catch (const std::exception&) { return false; }  // SF recipe/facade rows (port/tools/gen-*-rows.ts); a thrown build draws nothing, as the TS loader catches it
   }
   else if (it->second) it->second(mb, p, in);

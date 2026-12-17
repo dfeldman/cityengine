@@ -475,3 +475,43 @@ paris/defense3/small2.ts	lmP1	2026-12-16	claim	pass-through d3 rows (gen-d3-rows
 paris/defense3/tierc.ts	lmP1	2026-12-16	claim	pass-through d3 rows (gen-d3-rows.ts, paris_d3_rows.hpp)
 paris/defense3/kit.ts	lmP1	2026-12-16	claim	paris_d3.hpp / paris_d3_rows.hpp
 paris/defense3/passages.ts	lmP1	2026-12-16	claim	paris_d3.hpp
+sf/minor/ggp-pedestals.ts	sfB7	2026-12-16	claim	pedestals
+sf/minor/sf-figure-pedestals.ts	sfB7	2026-12-16	claim	pedestals
+sf/minor/legion-equestrians.ts	sfB7	2026-12-16	claim	pedestals
+sf/districts/market-west.ts	sfB7	2026-12-16	claim	warfieldBuilding warfieldAuditorium goldenGateTheatre hiberniaBank hotelWhitcomb vanNess100 market1455 market1145 -> sf_market_west_extra.hpp (ccsfCivicCenter left)
+sf/districts/notable.ts	sfB7	2026-12-16	claim	pagodaCorner x3, officersQuarters x2, ruinShell x2 -> sf_notable_a.hpp (rest of notable left)
+sf/districts/tierA-6.ts	sfB7	2026-12-16	claim	fontanaEast fontanaWest -> sf_small_b7.hpp
+sf/mission-bay.ts	sfB7	2026-12-16	claim	30 of 32 (all but ccaExpanded ccaMain) -> sf_small_b7.hpp sf_mission_bay_{a..e}.hpp
+paris/palaces/alma.ts	lmA21	2026-12-16	claim	UNVERIFIED: paris_alma.hpp written+wired (syntax ok), landmarks_test not run (build lock stale)
+paris/palaces/canopee.ts	lmA21	2026-12-16	claim	UNVERIFIED: paris_canopee.hpp written+wired (syntax ok), test not run
+paris/worship.ts	lmA21	2026-12-16	claim	UNVERIFIED: templeAmitie, immeubleTheosophique written+wired (syntax ok), test not run
+paris/worship.ts	lmW20	2026-12-17	claim	remaining builders (not templeAmitie/immeubleTheosophique/ones already ported)
+paris/venues/villette.ts	lmW20	2026-12-17	claim	folies + grandeHalle
+paris/versailles/communs.ts	lmV20	2026-12-17	claim	17 builders (Orangerie needs polygon-clipping difference: escalate)
+paris/versailles/minor/trianon-garden.ts	lmV20	2026-12-17	claim	11 builders
+paris/versailles/minor/bosquets.ts	lmV20	2026-12-17	claim	7 builders
+paris/batch6/parks.ts	lmV20	2026-12-17	claim	10 builders -> paris_batch6_parks.hpp
+paris/batch2/parks.ts	lmV20	2026-12-17	claim	9 builders -> paris_batch2_parks.hpp; couleeViaduct1..8 NOT ported (placed/arcade/decks)
+paris/venues/villette.ts	lmW20	2026-12-17	done	24 folies + grandeHalle -> paris_villette.hpp; landmarks_test 0 failed (scratch golden)
+paris/worship.ts	lmW20	2026-12-17	done-partial	10 of ~24 remaining: cathedraleSaintEtienne synagogueBuffault synagogueSainteIsaure synagogueMichkenot synagogueBelleville synagogueNeuilly eglisesSaintsArchanges synagogueChasseloup eglisesSaintSava cathedraleArmenienne -> paris_worship_{a..h}.hpp; not started: templeAntoiniste* egliseSaintSerge synagogueMjlf synagogueLesPortesDeLaPaix synagogueRashi synagogueMichkenotYaacov egliseArmenienneIssy egliseSaintNicolasBoulogne egliseSaintSeraphinSarov chapelleHumanite synagogueCopernic cremationPereLachaise theatreTourEiffel
+paris/batch4/hotels.ts	lmM20	2026-12-17	claim	
+paris/montsud/atlantique.ts	lmM20	2026-12-17	claim	
+paris/audit/canal-saint-martin.ts	lmM20	2026-12-17	claim	
+paris/venues/gardens.ts	lmM20	2026-12-17	claim	
+paris/bugs/artworks.ts	lmM20	2026-12-17	claim	
+sf/wharf-carnival.ts	sfW20	2026-12-17	claim	wharf header(s)
+sf/wharf-loud.ts	sfW20	2026-12-17	claim	wharf header(s)
+sf/wharf-shops.ts	sfW20	2026-12-17	claim	wharf header(s)
+sf/wharf-landside.ts	sfW20	2026-12-17	claim	wharf header(s)
+sf/pier39-style.ts	sfP20	2026-12-17	escalate	only pier39FlyerKiosk ported (sf_pier39_style.hpp); 17 pier39A..Q + 3 Galleries need drawBuilding (275 lines) + ~600 lines local helpers + P39_EDGES/GALLERY/ROUTE tables: too large for this run
+sf/districts/union-square.ts	sfP20	2026-12-17	claim	21 unported
+sf/districts/market-east.ts	sfP20	2026-12-17	claim	8 unported
+paris/defense-famous/works/figurativeWest.ts	lmQ21	2026-12-17	claim	
+paris/batch4/bois.ts	lmQ21	2026-12-17	claim	
+paris/minor/quarter.ts	lmQ21	2026-12-17	claim	
+paris/batch3/grands.ts	lmQ21	2026-12-17	claim	
+paris/batch2/fronts.ts	lmQ21	2026-12-17	claim	
+paris/batch3/grands.ts	lmQ21	2026-12-17	done	7 builders -> paris_grands.hpp via paris_lmq21.hpp; scratch golden 21 cases 0 failed
+paris/batch2/fronts.ts	lmQ21	2026-12-17	done	6 builders -> paris_batch2_fronts.hpp via paris_lmq21.hpp; scratch golden 0 failed
+paris/batch4/bois.ts	lmQ21	2026-12-17	done	8 builders -> paris_batch4_bois.hpp via paris_lmq21.hpp (water side channel no-op; grandRocher re-export not ported)
+paris/minor/quarter.ts	lmQ21	2026-12-17	done	8 builders -> paris_minor_quarter.hpp (+ paris_museums_modern.hpp wound/hull) via paris_lmq21.hpp

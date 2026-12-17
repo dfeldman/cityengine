@@ -87,3 +87,7 @@ Port the landmark builders listed under ROWS from TS (src/render/landmarks/**) t
   build. They share outputs: port/golden/out/landmarks.jsonl and port/build/.
 - A failure in another agent's builder is not yours to fix. Note it in your report.
 - Godot smoke for Paris uses louvre-mini or cite-mini, never full paris-centre (memory).
+- Run every command that takes the lock with run_in_background, the mkdir, the work and the rmdir all in that one
+  command. A foreground command the harness kills while it holds the lock leaves the lock stale and stops every agent.
+- Remove the lock only from inside the same command that created it. Never delete anything under port/build/.
+- If the lock looks stale (no build running for 15+ minutes), stop and report it; do not remove it yourself.

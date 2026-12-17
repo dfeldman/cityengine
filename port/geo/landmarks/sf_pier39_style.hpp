@@ -1,0 +1,47 @@
+// landmarks/sf/pier39-style.ts — only pier39FlyerKiosk (:1218) is ported; the 17 style buildings and 3 gallery models are escalated (see
+// landmarks-claims.tsv). sign() is a documented no-op (signage.hpp). Line-by-line; `// pier39-style.ts:N`. (agent sfP20)
+#pragma once
+#include <algorithm>
+#include <cmath>
+#include <string>
+#include "kit.hpp"
+#include "signage.hpp"
+#include "../jsnum.hpp"
+#include "../js_trig.hpp"
+
+namespace geo {
+namespace sf_pier39_style_ts {
+
+// pier39-style.ts:1218
+inline void pier39FlyerKiosk(MeshBuilder& out, const Fit& fit) {
+  const double WT = surfaceTag("clapboard"), GT = surfaceTag("glass"), MT = surfaceTag("metal");  // :43
+  const Rgb WHITE{0.93, 0.92, 0.88}, GLASS{0.24, 0.27, 0.29};                                     // :51,:57
+  const double hx = jsMin(fit.hx, 2.2), hz = jsMin(fit.hz, 1.6), H = 2.9;
+  const double g = jsMax(0, fit.grade ? *fit.grade : 0);
+  box(out, 0, g + H / 2, 0, hx, H / 2, hz, {0.15, 0.42, 0.85}, WT);
+  for (double x = -hx + 0.35; x < hx; x += 0.45) box(out, x, g + H / 2, -hz - 0.02, 0.03, H / 2, 0.02, {0.12, 0.34, 0.7}, WT);
+  for (int s : {-1, 1}) for (double z = -hz + 0.35; z < hz; z += 0.45) box(out, s * (hx + 0.02), g + H / 2, z, 0.02, H / 2, 0.03, {0.12, 0.34, 0.7}, WT);
+  const int n = 8;
+  for (int k = 0; k < n; k++) {
+    const double a0 = (M_PI * k) / n, a1 = (M_PI * (k + 1)) / n;
+    auto P = [&](double a, double z) -> V3 { return {jsCos(a) * (hx + 0.25), g + H + jsSin(a) * 0.8, z}; };
+    out.quad({P(a0, -hz - 0.35), P(a1, -hz - 0.35), P(a1, hz + 0.35), P(a0, hz + 0.35)}, {jsCos((a0 + a1) / 2), jsSin((a0 + a1) / 2), 0}, UVQ, Rgb{0.12, 0.3, 0.66}, MT);
+    for (double z : {-hz - 0.35, hz + 0.35}) out.quad({V3{0, g + H, z}, P(a0, z), P(a1, z), P(a1, z)}, {0, 0, jsSign(z)}, UVQ, WHITE, WT);
+  }
+  for (double x : {-hx / 2, hx / 2}) {
+    box(out, x, g + 1.55, -hz - 0.03, 0.55, 0.45, 0.02, GLASS, GT);
+    box(out, x, g + 1.05, -hz - 0.2, 0.65, 0.04, 0.2, WHITE, WT);
+  }
+  for (int s : {-1, 1}) box(out, s * (hx + 0.04), g + 1.6, 0, 0.02, 0.6, 0.6, {0.95, 0.85, 0.3}, WT);
+  // sign() 'THE FLYER' and 'TICKETS': documented no-ops (signage.hpp)
+}
+
+inline bool has(const std::string& key) { return key == "pier39FlyerKiosk"; }
+inline bool build(const std::string& key, MeshBuilder& out, const Fit& fit) {
+  if (key == "pier39FlyerKiosk") pier39FlyerKiosk(out, fit);
+  else return false;
+  return true;
+}
+
+}  // namespace sf_pier39_style_ts
+}  // namespace geo
