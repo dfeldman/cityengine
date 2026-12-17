@@ -63,8 +63,8 @@ inline bool build(const std::string& key, MeshBuilder& out, const Fit& fit) {
     church(out, fit, s); }
     return true;
   }
-  if (key == "saintVincentDePaul") {
-  // kit-churches.ts:67 saintVincentDePaul
+  if (key == "stVincentDePaulSanFrancisco") {
+  // kit-churches.ts:67 stVincentDePaulSanFrancisco
   { ChurchSpec s;
     s.nave = Nave{5, 2, "gable", "moderate"};  // :69
     s.aisles = std::nullopt;
@@ -275,7 +275,7 @@ inline bool build(const std::string& key, MeshBuilder& out, const Fit& fit) {
 }
 
 inline bool has(const std::string& key) {
-  static const char* const KEYS[] = {"shrineOfSaintFrancis", "guadalupeChurch", "saintDominics", "saintBrigid", "saintVincentDePaul", "saintMarksLutheran", "firstChurchOfChristScientist", "saintAgnes", "saintFrancisLutheran", "swedenborgianChurch", "centralAdventist", "fifthChurchOfChristScientist", "oldSacredHeart", "saintJames", "southVanNessBrickChurch", "saintMonicas", "stJohnsPresbyterian", "parkPresidioMethodist", "shaarZahav", "nineteenthAvenueBaptist"};
+  static const char* const KEYS[] = {"shrineOfSaintFrancis", "guadalupeChurch", "saintDominics", "saintBrigid", "stVincentDePaulSanFrancisco", "saintMarksLutheran", "firstChurchOfChristScientist", "saintAgnes", "saintFrancisLutheran", "swedenborgianChurch", "centralAdventist", "fifthChurchOfChristScientist", "oldSacredHeart", "saintJames", "southVanNessBrickChurch", "saintMonicas", "stJohnsPresbyterian", "parkPresidioMethodist", "shaarZahav", "nineteenthAvenueBaptist"};
   for (const char* k : KEYS) if (key == k) return true;
   return false;
 }

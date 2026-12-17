@@ -1,5 +1,5 @@
 // lmT10: sf/ms-edges.ts (msThirdStreetEsplanade, msFolsomMonumentalStair, veranda, mosconeBallroom). Line-by-line; `// ms-edges.ts:N` tags.
-// out.decks pushes (planted-bed / terrace water-flow side channel) are documented no-ops. LEVELS / UNDERCROFT_H come from moscone-south.ts (DECK_H = 4).
+// out.decks pushes go to MeshBuilder::decks. LEVELS / UNDERCROFT_H come from moscone-south.ts (DECK_H = 4).
 #pragma once
 #include <algorithm>
 #include <cmath>
@@ -87,6 +87,7 @@ inline void msThirdStreetEsplanade(MeshBuilder& out, const Fit&) {
       {centre.x + jsCos(a0) * bedR1, centre.z + jsSin(a0) * bedR1},
     };
     capPolygon(out, ring, LEVELS.wall + 0.35, PLANT_BED, CONC());
+    { DeckReq d; d.ring = ring; d.y = LEVELS.wall + 0.35; out.decks.push_back(d); }  // ms-edges.ts:176
   }
   const double canopyR = radius - 1.5;
   const double colR = radius - 0.4;
@@ -160,6 +161,7 @@ inline void msFolsomMonumentalStair(MeshBuilder& out, const Fit&) {
         {p.x - e.tx * bayLen / 2 - e.nx * 0.5, p.z - e.tz * bayLen / 2 - e.nz * 0.5},
       };
       capPolygon(out, tierRing, y, {0.24, 0.3, 0.2}, CONC());
+      { DeckReq d; d.ring = tierRing; d.y = y; out.decks.push_back(d); }  // ms-edges.ts:272
     }
   }
   sf_pier39_ts::RailOpts rp; rp.kind = "posts";

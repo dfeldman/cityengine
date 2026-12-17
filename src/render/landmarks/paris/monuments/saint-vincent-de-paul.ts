@@ -21,7 +21,7 @@ import { chevet, classicalDoor, faceFrame, flank, louvred, pedimentFront, pilast
 const HX = 18.1
 const HZ = 47.1
 
-export function saintVincentDePaul(out: MeshBuilder, fit: Fit): void {
+export function stVincentDePaulParis(out: MeshBuilder, fit: Fit): void {
   graded(out, fit, HX, HZ, (q) => svdp(q))
 }
 

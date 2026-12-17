@@ -1,7 +1,7 @@
 // landmarks/parts.ts — PARTIAL port: the ring helpers and box the ported landmarks and the placement need.
 // Ported: edgeAt :35, longestEdge :53, roundRing :64, boxAlong :383, offsetRing :699, setbackTiers :729, clockFace :1597,
 // 2026-12-13 (parisCivic): colonnade :260, friezeFor :311, entablature :326, dentilCourse :373, arcade :402, quoins :474, cupola :486,
-// stair :1048 + slopedRail :1198 (the `decks` side channel of a planted tread is not modelled).
+// stair :1048 + slopedRail :1198 (a planted tread's deck goes to MeshBuilder::decks).
 // NOT ported (TODO): sign/signText/bulbText/marquee/bladeSign (signage.ts is Babylon-textured), spireOn, stripRoof, faceOn, notch,
 // vault, rake, deckCut, railing, arcStair, ramp, gunPit.
 #pragma once
@@ -409,7 +409,7 @@ struct StairOpts {
 };
 
 // parts.ts:1048 — A STEPPED FLIGHT BETWEEN TWO LEVELS, drawn as ONE SOLID (see the TS comment for the derivation of every size).
-// The `decks` side channel (a planted tread deeper than 1.2 m) is not modelled.
+// A planted tread deeper than 1.2 m is recorded in out.decks (parts.ts:1135).
 inline StairResult stair(MeshBuilder& out, const P2& a, const P2& b, double y0, double y1, const StairOpts& opts = {}) {
   const std::string& pre = opts.preset;
   const double riser = jsMax(0.04, opts.riser ? *opts.riser : (pre == "esplanade" ? 0.2 : pre == "terrace" ? 0.45 : 0.15));
@@ -467,6 +467,10 @@ inline StairResult stair(MeshBuilder& out, const P2& a, const P2& b, double y0, 
     const double vN = vA + dir * nose;
     out.quad({{P(uL(f0), vA, yt), P(uR(f0), vA, yt), P(uR(f0), vN, yt), P(uL(f0), vN, yt)}}, {0, 1, 0}, UVQ, colour, tag);
     out.quad({{P(uL(f0), vN, yt), P(uR(f0), vN, yt), P(uR(f1), vB, yt), P(uL(f1), vB, yt)}}, {0, 1, 0}, UVQ, tc, ttag);
+    if (treadKind == "planted" && td > 1.2) {  // parts.ts:1135 a tread deep enough to be a planter is a DECK (MeshBuilder::decks)
+      const std::array<V3, 4> q = {P(uL(f0), vA, yt), P(uR(f0), vA, yt), P(uR(f1), vB, yt), P(uL(f1), vB, yt)};
+      DeckReq d; for (const V3& pp : q) d.ring.push_back({pp[0], pp[2]}); d.y = yt; out.decks.push_back(d);
+    }
     for (double sgn : {-1.0, 1.0}) {
       const double ua = sgn < 0 ? uL(f0) : uR(f0);
       const double ub = sgn < 0 ? uL(f1) : uR(f1);

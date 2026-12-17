@@ -112,7 +112,7 @@ inline void svdp(MeshBuilder& out) {
 }  // namespace saint_vincent_de_paul_ts
 
 // saint-vincent-de-paul.ts:21
-inline void saintVincentDePaul(MeshBuilder& out, const Fit& fit) {
+inline void stVincentDePaulParis(MeshBuilder& out, const Fit& fit) {
   monuments::graded(out, fit, saint_vincent_de_paul_ts::HX, saint_vincent_de_paul_ts::HZ, [](MeshBuilder& q) { saint_vincent_de_paul_ts::svdp(q); });
 }
 

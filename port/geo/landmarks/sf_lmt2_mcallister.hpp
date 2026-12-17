@@ -53,7 +53,7 @@ inline double area2(const Ring& r) {
   return s;
 }
 inline Ring ccw(const Ring& r) {
-  if (area2(r) >= 0) return r;
+  if ((area2)(r) >= 0) return r;
   Ring o = r;
   std::reverse(o.begin(), o.end());
   return o;

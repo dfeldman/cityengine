@@ -680,7 +680,7 @@
   },
   {
     "name": "Église Saint-Vincent-de-Paul",
-    "procedural": "saintVincentDePaul",
+    "procedural": "stVincentDePaulParis",
     "osm": [
       "way/63197162"
     ],

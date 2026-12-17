@@ -31,6 +31,7 @@ struct Pt {
 
 namespace batch1_hospitals {
 using namespace batch1_hospitals_ts;
+using batch1_hospitals_ts::Pt;  // hides any geo::Pt (roofs.hpp etc.) included earlier
 
 // hospitals.ts:17 — lariboisiereGallery: the arcade round three sides of the cour d'honneur, a terrace on it with its balustrade
 inline void lariboisiereGallery(MeshBuilder& out, const Fit& fit) {

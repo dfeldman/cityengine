@@ -24,7 +24,7 @@ import { saintSeverin } from './saint-severin.ts'
 import { grandeMosquee } from './mosquee.ts'
 import { moulinGalette, moulinRadet, saintPierreMontmartre } from './montmartre.ts'
 import { valDeGrace } from './val-de-grace.ts'
-import { saintVincentDePaul } from './saint-vincent-de-paul.ts'
+import { stVincentDePaulParis } from './saint-vincent-de-paul.ts'
 import { saintFrancoisXavier } from './saint-francois-xavier.ts'
 import { chapelleExpiatoire } from './chapelle-expiatoire.ts'
 import { synagogueVictoire } from './synagogue-victoire.ts'
@@ -368,7 +368,7 @@ export const PARIS_MONUMENTS: Record<string, (out: MeshBuilder, fit: Fit) => voi
   saintRoch,
   saintSeverin,
   saintSulpice,
-  saintVincentDePaul,
+  stVincentDePaulParis,
   hautesHerbes,
   statueLiberte,
   synagogueVictoire,

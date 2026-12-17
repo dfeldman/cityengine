@@ -64,7 +64,7 @@ export function saintBrigid(out: MeshBuilder, fit: Fit): void {
 
 /** Saint Vincent de Paul (1916), Green at Steiner: red brick below, cream above, a great arched window with a roundel
  *  in the gable, a tall corner tower under a broad bracketed cap. */
-export function saintVincentDePaul(out: MeshBuilder, fit: Fit): void {
+export function stVincentDePaulSanFrancisco(out: MeshBuilder, fit: Fit): void {
   church(out, fit, {
     nave: { bays: 5, storeys: 2, roof: 'gable', pitch: 'moderate' },
     aisles: null,
@@ -286,4 +286,4 @@ export function nineteenthAvenueBaptist(out: MeshBuilder, fit: Fit): void {
   })
 }
 
-export const KIT_CHURCHES: Record<string, (out: MeshBuilder, fit: Fit) => void> = { saintJames, stJohnsPresbyterian, southVanNessBrickChurch, saintMonicas, parkPresidioMethodist, shaarZahav, nineteenthAvenueBaptist, oldSacredHeart, fifthChurchOfChristScientist, shrineOfSaintFrancis, guadalupeChurch, saintDominics, saintBrigid, saintVincentDePaul, saintMarksLutheran, firstChurchOfChristScientist, saintAgnes, saintFrancisLutheran, presidioChapel, swedenborgianChurch, centralAdventist }
+export const KIT_CHURCHES: Record<string, (out: MeshBuilder, fit: Fit) => void> = { saintJames, stJohnsPresbyterian, southVanNessBrickChurch, saintMonicas, parkPresidioMethodist, shaarZahav, nineteenthAvenueBaptist, oldSacredHeart, fifthChurchOfChristScientist, shrineOfSaintFrancis, guadalupeChurch, saintDominics, saintBrigid, stVincentDePaulSanFrancisco, saintMarksLutheran, firstChurchOfChristScientist, saintAgnes, saintFrancisLutheran, presidioChapel, swedenborgianChurch, centralAdventist }

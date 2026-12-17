@@ -28,6 +28,9 @@ import { chapellePereLachaise, tombeThiers, mausoleePereLachaise } from '../../s
 import { rondPointFountain, carreMarignyTimbres } from '../../src/render/landmarks/paris/audit/champs-fountains.ts'
 import { palaisJusticeMai, palaisJusticeHarlay } from '../../src/render/landmarks/paris/palais-justice.ts'
 
+import { fondationSuisse, maisonBresil } from '../../src/render/landmarks/paris/batch2/cite.ts'
+import { saintMartinChevet } from '../../src/render/landmarks/paris/batch4/saint-martin.ts'
+
 export const LT6: Record<string, (m: any, fit?: any) => void> = {
   laBarge, dgac, aquaOffice, capgemini, mirrorPrism, boatWings, leLarge, leLargeMain, cirqueBormann, heliport, aquaboulevard,
   guimetRotunda, geode, citeDesSciences, tourZamansky, beauxArts, mairie5e, collegeDeFrance, clunyThermes,
@@ -36,5 +39,5 @@ export const LT6: Record<string, (m: any, fit?: any) => void> = {
   orguesDeFlandre, flandreSlab, flandreModern,
   chapellePereLachaise, tombeThiers, mausoleePereLachaise,
   rondPointFountain, carreMarignyTimbres,
-  palaisJusticeMai, palaisJusticeHarlay,
+  palaisJusticeMai, palaisJusticeHarlay, fondationSuisse, maisonBresil, saintMartinChevet,
 }

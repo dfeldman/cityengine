@@ -1,7 +1,7 @@
 // landmarks/sf/batch-1006.ts — THE OWNER'S 2026-10-06 LIST: small buildings in the Presidio, at Fort Mason and by the beach.
 // One header for the 49 builders of that file. Line-by-line; `// batch-1006.ts:N` tags. Helpers that the TS keeps file-local
-// live in geo::sf_batch_1006_ts. Side channels the C++ MeshBuilder lacks are documented no-ops: sign() (signage.hpp) and the
-// rotors windArrows pushes (its vanes turn in their own animated mesh, so the static mesh keeps only the pivots).
+// live in geo::sf_batch_1006_ts. Side channels the C++ MeshBuilder lacks are documented no-ops: sign() (signage.hpp).
+// windArrows' vanes go to MeshBuilder::rotors (each turns in its own mesh).
 #pragma once
 #include <cmath>
 #include <cstdint>
@@ -81,7 +81,7 @@ using sf_batch_1006_ts::WHITE;
 using sf_batch_1006_ts::CREAM;
 using sf_batch_1006_ts::RED_SHINGLE;
 
-// :348 windArrows — a tall white fluted pole, with a column of pivots up one side. The vanes are animated rotors (see top).
+// :348 windArrows — a tall white fluted pole, with a column of pivots up one side. The vanes are rotors (MeshBuilder::rotors).
 inline void windArrows(MeshBuilder& out, const Fit& /*fit*/) {
   const Rgb POLE{0.93, 0.93, 0.92};  // :349
   const double H = 12;  // :350
@@ -91,8 +91,18 @@ inline void windArrows(MeshBuilder& out, const Fit& /*fit*/) {
   const int N = 22;  // :354
   for (int k = 0; k < N; k++) {  // :355
     const double y = 3.2 + ((double)k / (N - 1)) * (H - 2.8);  // :356
-    // :359 the vane is an out.rotors entry in TS (turns on its own pivot): not in the static mesh.
-    box(out, 0.17, y, 0, 0.04, 0.05, 0.04, Rgb{0.6, 0.6, 0.6}, 0);  // :364
+    Rotor rot; MeshBuilder& vane = *rot.mb;  // :358 the vane on its rod, drawn about the pivot, turning about the vertical
+    const double L = 0.9;  // :359
+    box(vane, L / 2, 0.25, 0, L / 2, 0.012, 0.012, Rgb{0.35, 0.36, 0.38}, 0);  // :360
+    const Rgb red = k % 5 == 2 || k % 7 == 4 ? Rgb{0.3, 0.12, 0.14} : Rgb{0.88, 0.32, 0.2};  // :361
+    vane.quad({V3{L - 0.02, 0.25, 0}, V3{L + 0.32, 0.25, 0}, V3{L + 0.32, 0.25, 0}, V3{L + 0.05, 0.38, 0}}, V3{0, 0, 1}, UVQ, red, 0);  // :362
+    vane.quad({V3{L - 0.02, 0.25, 0}, V3{L + 0.05, 0.12, 0}, V3{L + 0.32, 0.25, 0}, V3{L + 0.32, 0.25, 0}}, V3{0, 0, 1}, UVQ, red, 0);  // :363
+    vane.quad({V3{L + 0.32, 0.25, 0}, V3{L - 0.02, 0.25, 0}, V3{L + 0.05, 0.38, 0}, V3{L + 0.05, 0.38, 0}}, V3{0, 0, -1}, UVQ, red, 0);  // :364
+    vane.quad({V3{L + 0.32, 0.25, 0}, V3{L + 0.05, 0.12, 0}, V3{L - 0.02, 0.25, 0}, V3{L - 0.02, 0.25, 0}}, V3{0, 0, -1}, UVQ, red, 0);  // :365
+    box(out, 0.17, y, 0, 0.04, 0.05, 0.04, Rgb{0.6, 0.6, 0.6}, 0);  // :366
+    rot.x = 0.2; rot.y = y; rot.z = 0; rot.nx = 0; rot.ny = 1; rot.nz = 0;  // :367
+    rot.rpm = (k % 2 ? 1 : -1) * (0.8 + std::fmod(k * 0.37, 1.0) * 1.6);
+    out.rotors.push_back(rot);
   }
 }
 

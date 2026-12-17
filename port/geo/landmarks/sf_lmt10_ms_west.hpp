@@ -1,5 +1,5 @@
 // lmT10: sf/ms-west.ts (childrensCreativityMuseum, leRoyKingCarousel, southOfMarketChildCare). Line-by-line; `// ms-west.ts:N` tags.
-// out.decks pushes (planted island) are documented no-ops.
+// out.decks pushes go to MeshBuilder::decks.
 #pragma once
 #include <algorithm>
 #include <cmath>
@@ -273,6 +273,7 @@ inline void childrensCreativityMuseum(MeshBuilder& out, const Fit& fit) {
     const Ring island = circle({pc.x - f.e.tx * plazaR * 0.55 - f.e.nx * plazaR * 0.5, pc.z - f.e.tz * plazaR * 0.55 - f.e.nz * plazaR * 0.5}, 2.8, 14);
     boxAlong(out, island[0].x, PLAZA + 0.2, island[0].z, 0.01, 0.2, 0.01, 0, PALE_STONE, CONC());
     capPolygon(out, island, PLAZA + 0.45, {0.45, 0.48, 0.34}, 0, 2);
+    { DeckReq d; d.ring = island; d.y = PLAZA + 0.45; out.decks.push_back(d); }  // ms-west.ts:383
   }
   {
     const double th = jsAtan2(cone.z - pc.z, cone.x - pc.x) / (M_PI * 2);

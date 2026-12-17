@@ -60,7 +60,7 @@ inline void legionOfHonor(MeshBuilder& out, const Fit& _fit) {
     return _fit.groundAt ? _fit.groundAt(x, z) : 0;
   };
 
-  // legion.ts:69-73 THE COURT, paved. The draped `grounds` side channel is a documented no-op (signage.hpp).
+  out.grounds.push_back({{-cx, zP}, {cx, zP}, {cx, zF}, {-cx, zF}});  // legion.ts:73 THE COURT, paved: handed to the city as draped ground (MeshBuilder::grounds)
   // legion.ts:76-80 the Thinker's plinth (the statue is for the GLB pipeline)
   const double gT = _fit.groundAt ? _fit.groundAt(0, zF - 9) : 0;
   box(out, 0, gT + 0.75, zF - 9, 0.65, 1.25, 0.8, STONE, stone);
@@ -189,7 +189,8 @@ inline void legionOfHonor(MeshBuilder& out, const Fit& _fit) {
   cu.lantern = true;
   cupola(out, P2{0, zm - 4}, H + 2, 7, cu);
 
-  // legion.ts:153-165 the walk out of the arch towards the fountain, between white railings (the walk's `grounds` is a no-op)
+  // legion.ts:153-165 the walk out of the arch towards the fountain, between white railings
+  out.grounds.push_back({{-4, D}, {4, D}, {4, D + 26}, {-4, D + 26}});  // legion.ts:154
   for (double s : {-1.0, 1.0}) {
     // (on the ground: the walk falls ~1 m from the arch to the drive, and level rails floated over it)
     for (int k = 0; k < 10; k++) {

@@ -32,7 +32,7 @@ inline double area2(const Ring& r) {  // :54
 // :61
 inline Ring walls(const Fit& fit, double bend = 0.05) {
   Ring r = towerRing(fit);
-  if (area2(r) < 0) std::reverse(r.begin(), r.end());
+  if ((area2)(r) < 0) std::reverse(r.begin(), r.end());
   const int n0 = 3;
   for (int pass = 0; pass < n0; pass++) {
     Ring keep;
@@ -56,7 +56,7 @@ inline Ring walls(const Fit& fit, double bend = 0.05) {
 // :84
 inline Ring rawRing(const Fit& fit) {
   Ring r = (fit.ring && fit.ring->size() >= 3) ? *fit.ring : towerRing(fit);
-  if (area2(r) < 0) std::reverse(r.begin(), r.end());
+  if ((area2)(r) < 0) std::reverse(r.begin(), r.end());
   return r;
 }
 
@@ -390,7 +390,7 @@ inline void sfCivicCenterCourthouse_108389188(MeshBuilder& out, const Fit& fit) 
   const P2 inner{poly0[0].x + (poly0[3].x - ch.b.x), poly0[0].z + (poly0[3].z - ch.b.z)};
   const P2 inner2{poly0[3].x - (ch.a.x - poly0[0].x), poly0[3].z - (ch.a.z - poly0[0].z)};
   Ring poly{poly0[0], ch.a, ch.b, poly0[3], {(inner.x + inner2.x) / 2, (inner.z + inner2.z) / 2}};
-  if (area2(poly) < 0) std::reverse(poly.begin(), poly.end());
+  if ((area2)(poly) < 0) std::reverse(poly.begin(), poly.end());
   const Ring pav = offsetRing(poly, 0.7);
   const double PH = Ytop + 0.4;
   faceBand(out, pav, 0, Ybase, gface(FaceKind::blank, CT_BASE));
@@ -590,7 +590,7 @@ inline void hiramJohnsonBuilding(MeshBuilder& out, const Fit& fit) {
   faceBand(out, ring, H + 0.6, H + 1.5, tface(FaceKind::blank, HJ_WALL, "concrete"));
   capPolygon(out, ring, H + 1.5, Rgb{0.6, 0.6, 0.6}, TConc());
   const Ring core = offsetRing(ring0, -10);
-  if (std::fabs(area2(core)) > 100 && area2(core) > 0) {
+  if (std::fabs((area2)(core)) > 100 && (area2)(core) > 0) {
     double cx = 0, cz = 0;
     for (const P2& p : core) { cx += p.x; cz += p.z; }
     cx /= core.size(); cz /= core.size();

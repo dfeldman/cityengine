@@ -1,5 +1,5 @@
 // landmarks/sf/fremont181.ts, mission-towers.ts, first-plaza.ts — SF towers that add hand-drawn parts to (or build without) the tower() kit.
-// Line-by-line; `// <file>.ts:N` tags. out.decks.push (the roof garden) is a documented no-op side channel.
+// Line-by-line; `// <file>.ts:N` tags. out.decks.push (the roof garden) goes to MeshBuilder::decks.
 #pragma once
 #include <cmath>
 #include <optional>
@@ -148,7 +148,7 @@ inline void oneHundredFirstPlaza(MeshBuilder& out, const Fit& fit) {
   }
 }
 
-// first-plaza.ts:53 oneHundredFirstPodium — the glass podium with its colonnade (the roof garden is a decks side channel: no-op)
+// first-plaza.ts:53 oneHundredFirstPodium — the glass podium with its colonnade (the roof garden goes to MeshBuilder::decks)
 inline void oneHundredFirstPodium(MeshBuilder& out, const Fit& fit) {
   using namespace fp;
   const double P = 13;  // :54
@@ -169,7 +169,7 @@ inline void oneHundredFirstPodium(MeshBuilder& out, const Fit& fit) {
       boxAlong(out, e.a.x + e.tx * e.L * t + e.nx * 0.5, P / 2, e.a.z + e.tz * e.L * t + e.nz * 0.5, 0.6, P / 2, 0.6, e.heading, Rgb{0.86, 0.80, 0.74}, stone);  // :69
     }
   }
-  // the roof garden (out.decks.push) is a side channel the C++ MeshBuilder lacks: a documented no-op  // :73
+  { DeckReq d; d.ring = ring; d.y = P + 0.05; d.hasKeepOff = true; d.keepOff = 1.5; d.hasTrees = true; d.trees = false; out.decks.push_back(d); }  // first-plaza.ts:79 the roof garden (MeshBuilder::decks)
 }
 
 inline bool build(const std::string& key, MeshBuilder& out, const Fit& fit) {

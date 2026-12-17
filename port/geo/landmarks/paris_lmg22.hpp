@@ -38,7 +38,7 @@ inline const std::unordered_map<std::string, Fn>& tbl() {
     {"saintPaul", &geo::saintPaul},
     {"saintJulienPauvre", &geo::saintJulienPauvre},
     {"americanCathedral", &geo::americanCathedral},
-    // saintVincentDePaul (paris_saint_vincent_de_paul.hpp) is not listed: the key is SF kit-churches' too (sf_kit_churches.hpp)
+    {"stVincentDePaulParis", &geo::stVincentDePaulParis},  // renamed from saintVincentDePaul (SF had the same key)
   };
   return T;
 }

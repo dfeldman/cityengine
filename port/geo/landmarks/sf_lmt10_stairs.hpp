@@ -1,4 +1,4 @@
-// lmT10: parts.ts arcStair :1338, ramp :1486 (not in parts.hpp). The `decks` side channel of a planted tread is not modelled.
+// lmT10: parts.ts arcStair :1338, ramp :1486 (not in parts.hpp). A planted tread's deck goes to MeshBuilder::decks.
 #pragma once
 #include <algorithm>
 #include <cmath>
@@ -73,6 +73,12 @@ inline StairResult arcStair(MeshBuilder& out, const P2& centre, double radius, d
       const double f = -dir * sgnR;
       out.quad({{P(i, vA, yb), P(i + 1, vA, yb), P(i + 1, vA, yt), P(i, vA, yt)}}, {mx * f, 0, mz * f}, UVQ, colour, tag);
       out.quad({{P(i, vA, yt), P(i + 1, vA, yt), P(i + 1, vB, yt), P(i, vB, yt)}}, {0, 1, 0}, UVQ, tc, ttag);
+    }
+    if (treadKind == "planted" && td > 1.2) {  // parts.ts:1403 the planted tread's deck (MeshBuilder::decks)
+      DeckReq d;
+      for (int i = 0; i <= seg; i++) { const V3 p = P(i, vA, yt); d.ring.push_back({p[0], p[2]}); }
+      for (int i = seg; i >= 0; i--) { const V3 p = P(i, vB, yt); d.ring.push_back({p[0], p[2]}); }
+      d.y = yt; out.decks.push_back(d);
     }
     if (!whole) {
       const double ends[2][2] = {{0, -1}, {seg, 1}};

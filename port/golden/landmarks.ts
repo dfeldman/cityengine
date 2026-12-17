@@ -324,7 +324,15 @@ const OUT = arg('out', 'port/golden/out/landmarks.jsonl'), RAND = +arg('rand', '
 mkdirSync(dirname(OUT), { recursive: true })
 const fd = openSync(OUT, 'w')
 let nLines = 0
-const mesh = (m: MeshBuilder) => ({ P: m.positions, N: m.normals, U: m.uvs, C: m.colors, I: m.indices })
+// closed on exit, so blocks appended at the end of this file still write (do not add a closeSync below)
+process.on('exit', () => { closeSync(fd); console.log(`${nLines} lines → ${OUT}`) })
+// R (rotors, each with its own sub-mesh), GR (grounds), DK (decks): only when non-empty, so every other record stays byte-identical
+const mesh = (m: MeshBuilder): Record<string, unknown> => ({
+  P: m.positions, N: m.normals, U: m.uvs, C: m.colors, I: m.indices,
+  ...(m.rotors.length ? { R: m.rotors.map((r) => ({ x: r.x, y: r.y, z: r.z, nx: r.nx, ny: r.ny ?? 0, nz: r.nz, rpm: r.rpm, mesh: mesh(r.mb) })) } : {}),
+  ...(m.grounds.length ? { GR: m.grounds } : {}),
+  ...(m.decks.length ? { DK: m.decks } : {}),
+})
 const ONLY = process.env.LMONLY ? new Set(process.env.LMONLY.split(',')) : null  // LMONLY=key,key: scratch golden of just those names
 const emit = (o: unknown): void => { if (ONLY && !ONLY.has((o as any).name)) return; writeSync(fd, JSON.stringify(o) + '\n'); nLines++ }
 
@@ -1142,7 +1150,7 @@ for (const r of (JSON.parse(readFileSync('port/golden/sf-recipe-rows.json', 'utf
 { const LADY_FITS = [{ hx: 4.5, hz: 9, height: 12 }, { hx: 3, hz: 7, height: 10 }]; for (const k of ['paintedLady710', 'paintedLady712', 'paintedLady714', 'paintedLady716', 'paintedLady718', 'paintedLady720', 'paintedLady722']) for (const fit of LADY_FITS) lm(k, SF_BUILDERS[k], fit) }
 { const CHURCH_FIT = { hx: 10, hz: 17, height: 16 }; for (const k of ['kit_church_churchTower', 'kit_church_churchTower_parapet', 'kit_church_churchTower_lantern', 'kit_church_gothic', 'kit_church_brick', 'kit_church_baroque', 'kit_church_mission', 'kit_church_basilica', 'kit_church_hall']) lm(k, SF_BUILDERS[k], CHURCH_FIT) }
 // ---- SF kit-churches rows (kit-churches.ts): church() specs, ported in geo/landmarks/sf_kit_churches.hpp
-{ const KC_KEYS = ['shrineOfSaintFrancis', 'guadalupeChurch', 'saintDominics', 'saintBrigid', 'saintVincentDePaul', 'saintMarksLutheran', 'firstChurchOfChristScientist', 'saintAgnes', 'saintFrancisLutheran', 'swedenborgianChurch', 'centralAdventist', 'fifthChurchOfChristScientist', 'oldSacredHeart', 'saintJames', 'southVanNessBrickChurch', 'saintMonicas', 'stJohnsPresbyterian', 'parkPresidioMethodist', 'shaarZahav', 'nineteenthAvenueBaptist']; for (const k of KC_KEYS) for (const fit of [{ hx: 10, hz: 17, height: 16 }, { hx: 12, hz: 9, height: 30, ring: rr(12, 9) }]) lm(k, SF_BUILDERS[k], fit) }
+{ const KC_KEYS = ['shrineOfSaintFrancis', 'guadalupeChurch', 'saintDominics', 'saintBrigid', 'stVincentDePaulSanFrancisco', 'saintMarksLutheran', 'firstChurchOfChristScientist', 'saintAgnes', 'saintFrancisLutheran', 'swedenborgianChurch', 'centralAdventist', 'fifthChurchOfChristScientist', 'oldSacredHeart', 'saintJames', 'southVanNessBrickChurch', 'saintMonicas', 'stJohnsPresbyterian', 'parkPresidioMethodist', 'shaarZahav', 'nineteenthAvenueBaptist']; for (const k of KC_KEYS) for (const fit of [{ hx: 10, hz: 17, height: 16 }, { hx: 12, hz: 9, height: 30, ring: rr(12, 9) }]) lm(k, SF_BUILDERS[k], fit) }
 // ---- SF civic-6 rows (civic-6.ts): tower-kit specs, ported in geo/landmarks/sf_civic_6.hpp
 { const C6_KEYS = ['flexdrive', 'multiServiceCenterSouth', 'tenderloinRecreationCenter', 'northernPoliceStation', 'californiaHighwayPatrol', 'crissyFieldCenter', 'westernAdditionBranchLibrary', 'pacificHeightsSchool', 'unitedPlayaz', 'sanFranciscoFireStation1', 'townSchoolForBoys']; for (const k of C6_KEYS) for (const fit of [{ hx: 12, hz: 9, height: 30, ring: rr(12, 9) }, { hx: 8, hz: 14, height: 0 }, { hx: 40, hz: 14, height: 14 }]) lm(k, SF_BUILDERS[k], fit) }
 // ---- SF churches-5 rows (churches-5.ts): church()/tower() specs, ported in geo/landmarks/sf_churches_5.hpp (firstChurchOfChristScientist is KIT_CHURCHES')
@@ -1429,7 +1437,7 @@ for (const [k, f, hx, hz, h] of [['laTrinite', mch.laTrinite, 17.35, 46, 65], ['
 }
 // lmG22: the other gothic.ts users (paris_saint_severin/vincent_de_paul/sainte_clotilde/synagogue_victoire/saint_augustin/saint_etienne_du_mont/saint_gervais/saint_paul/batch5_churches.hpp)
 import { saintSeverin as g22a } from '../../src/render/landmarks/paris/monuments/saint-severin.ts'
-import { saintVincentDePaul as g22b } from '../../src/render/landmarks/paris/monuments/saint-vincent-de-paul.ts'
+import { stVincentDePaulParis as g22b } from '../../src/render/landmarks/paris/monuments/saint-vincent-de-paul.ts'
 import { sainteClotilde as g22c } from '../../src/render/landmarks/paris/monuments/sainte-clotilde.ts'
 import { synagogueVictoire as g22d } from '../../src/render/landmarks/paris/monuments/synagogue-victoire.ts'
 import { saintAugustin as g22e } from '../../src/render/landmarks/paris/monuments/saint-augustin.ts'
@@ -1437,7 +1445,7 @@ import { saintEtienneDuMont as g22f } from '../../src/render/landmarks/paris/mon
 import { saintGervais as g22g } from '../../src/render/landmarks/paris/saint-gervais.ts'
 import { saintPaul as g22h } from '../../src/render/landmarks/paris/saint-paul.ts'
 import { saintJulienPauvre as g22i, americanCathedral as g22j } from '../../src/render/landmarks/paris/batch5/churches.ts'
-for (const [k, f, hx, hz, h] of [['saintSeverin', g22a, 19.45, 26.45, 45], /* saintVincentDePaul (Paris) left out: key collides with the SF kit-churches builder, owner to decide */ ['sainteClotilde', g22c, 19.25, 46.7, 66], ['synagogueVictoire', g22d, 21.4, 30.75, 36], ['saintAugustin', g22e, 19.4, 47.55, 85], ['saintEtienneDuMont', g22f, 17.35, 38, 52], ['saintGervais', g22g, 17, 40, 40], ['saintPaul', g22h, 18, 45, 55], ['saintJulienPauvre', g22i, 8.6, 14.2, 18], ['americanCathedral', g22j, 21.5, 24.1, 85]] as const) {
+for (const [k, f, hx, hz, h] of [['saintSeverin', g22a, 19.45, 26.45, 45], ['stVincentDePaulParis', g22b, 18.1, 47.1, 45], ['sainteClotilde', g22c, 19.25, 46.7, 66], ['synagogueVictoire', g22d, 21.4, 30.75, 36], ['saintAugustin', g22e, 19.4, 47.55, 85], ['saintEtienneDuMont', g22f, 17.35, 38, 52], ['saintGervais', g22g, 17, 40, 40], ['saintPaul', g22h, 18, 45, 55], ['saintJulienPauvre', g22i, 8.6, 14.2, 18], ['americanCathedral', g22j, 21.5, 24.1, 85]] as const) {
   for (const fit of F3(hx, hz, h)) lm(k, f as any, fit)
 }
 // lmT3: Versailles minor/garden, Vincennes, Cite U (paris_lmt3.hpp)
@@ -1660,44 +1668,69 @@ for (const [k, f, hx, hz, h] of [['fontaineBaleineBleue', fontaineBaleineBleue, 
 // lmT8: long-tail minor monuments/equestrian/stations (port/golden/lmt8.ts, port/geo/landmarks/paris_lmt8.hpp); LT8 rows: [fn, hx, hz, height]
 import { LT8 } from './lmt8.ts'
 for (const k of Object.keys(LT8)) { const [f, hx, hz, h] = LT8[k]; for (const fit of T4L(hx, hz, h)) lm(k, f as any, fit) }
+// lmT12: more long-tail Paris builders (port/golden/lmt12.ts, port/geo/landmarks/paris_lmt12.hpp)
+import { LT12 } from './lmt12.ts'
+for (const k of Object.keys(LT12)) { const [f, hx, hz, h] = LT12[k]; for (const fit of [...T4L(hx, hz, h), ...(k === 'murDesFederes' ? [frameFit({ hx, hz, height: h, gk: [0.6, 0.01, -0.02] }), frameFit({ hx: hx * 0.8, hz, height: h, gk: [-0.4, 0.02, 0.03] })] : [])]) lm(k, f as any, fit) }
+// lmT12b: more long-tail Paris builders (port/golden/lmt12b.ts, port/geo/landmarks/paris_lmt12b.hpp)
+import { LT12B, LT12B_D3 } from './lmt12b.ts'
+for (const k of Object.keys(LT12B)) { const [f, hx, hz, h] = LT12B[k]; for (const fit of T4L(hx, hz, h)) lm(k, f as any, fit) }
+{ const DR = JSON.parse(readFileSync('port/golden/paris-d3-rows.json', 'utf8')) as { fits: any[] }; for (const k of LT12B_D3) for (const fit of DR.fits) lm(k, PROCEDURAL[k] as any, fit) }
 // lmT5: SF long-tail builders (strawberry-hill, fountains, gg-commons, pier39-fronts, thirty-otis, ybi-light, marina, monuments, sheds, art-institute, ccsf-mission; port/geo/landmarks/sf_lmt5.hpp)
 { const T5_KEYS = ['huntingtonFalls', 'goldenGatePavilion', 'goldenGateCarousel', 'tideGaugeHouse', 'yodaFountain', 'sanFranciscoMint', 'leviPlazaFountain', 'auroraFountain', 'ggCommonsHouse', 'ggCommonsGateway', 'ggCommonsPodiumDrumm', 'ggCommonsPodiumFront', 'fogHarborFront', 'playersBubbaFront', 'seaLionSign', 'seaLionViewing', 'thirtyOtis', 'bayViewTower', 'yerbaBuenaLofts', 'eightOctavia', 'ybiLightTower', 'ybiFogSignal', 'limePointLight', 'pointDiabloLight', 'marina', 'mooringField', 'plazaDeck', 'pioneerMonument', 'mckinleyMonument', 'goetheSchiller', 'figureOnPedestal', 'emptyPedestal', 'hangar640', 'fieldStation', 'konkoChurch', 'sfaiMain', 'sfaiAddition', 'ccsfMissionBartlett', 'ccsfMissionValencia', 'countyJailTwo', 'pitStopToilet', 'weillNeurosciences', 'marinaLibrary', 'concreteFootbridge', 'pointBonitaLighthouse', 'pointBonitaBridge', 'newMissionTheater', 'wiggleSharrows', 'balmyAlley', 'clarionAlley', 'masonicTemple', 'seaStacks', 'ghirardelliSign', 'fireboatStation', 'fortPoint', 'bankOfCalifornia', 'tunnelPortal', 'rampPortal', 'tiburonDepot', 'transbayBusRampBridge', 'hydeStreetPier', 'bocceLanes', 'sausalitoHouseboatDocks']
   const T5_L = [{ x: -10, z: -8 }, { x: 10, z: -8 }, { x: 10, z: 2 }, { x: 0, z: 2 }, { x: 0, z: 8 }, { x: -10, z: 8 }]
   for (const k of T5_KEYS) for (const fit of [{ hx: 10, hz: 17, height: 16 }, { hx: 12, hz: 9, height: 30, ring: rr(12, 9) }, { hx: 8, hz: 14, height: 0 }, { hx: 14, hz: 10, height: 45, ring: rrAt(14, 10, 0.4, 2, -1) }, frameFit({ hx: 10, hz: 17, height: 22, grade: 1.7, gk: [0.5, 0.01, 0.02] }), { hx: 10, hz: 8, height: 12, ring: T5_L, grade: 0.8 }, { hx: 40, hz: 36, height: 8, grade: 1.2 }]) lm(k, SF_BUILDERS[k], fit) }
-// lmT9: SF civic (sixth-street, un-plaza, war-memorial, venues, state, auditorium-symphony, civic libraries) (port/geo/landmarks/sf_lmt9.hpp)
-import { SIXTH_STREET } from '../../src/render/landmarks/sf/civic/sixth-street.ts'
-import { UN_PLAZA } from '../../src/render/landmarks/sf/civic/un-plaza.ts'
-import { WAR_MEMORIAL } from '../../src/render/landmarks/sf/civic/war-memorial.ts'
-import { CIVIC_VENUES } from '../../src/render/landmarks/sf/civic/venues.ts'
-import { STATE_BUILDINGS } from '../../src/render/landmarks/sf/civic/state.ts'
-import { AUDITORIUM_SYMPHONY } from '../../src/render/landmarks/sf/civic/auditorium-symphony.ts'
-import { CIVIC_LIBRARIES } from '../../src/render/landmarks/sf/civic/libraries.ts'
+// lmT5b: more SF long-tail builders (sutro-base, seward-slides ...; port/geo/landmarks/sf_lmt5_*.hpp), same fits as above
+{ const T5B_KEYS = ['sutroBunker', 'sutroBunkerPanels', 'sewardSlides', 'mclarenLodge', 'stowLakeBoathouse', 'alcatrazLighthouse', 'alcatrazWaterTower', 'aquaticBleachers', 'missionHighSchool', 'notreDameSchool', 'millwrightCottage', 'stMarysCathedral', 'municipalPier', 'macangMonasteryFront', 'macangArtGallery', 'huaZangSi', 'kezarNorthStand', 'kezarSouthStand', 'kezarField', 'loneMountainMain', 'loneMountainGate', 'garfieldMonument', 'marriottMarquis_missionAt4th', 'carmeliteMonastery', 'galileoHigh']
+  const T5_L = [{ x: -10, z: -8 }, { x: 10, z: -8 }, { x: 10, z: 2 }, { x: 0, z: 2 }, { x: 0, z: 8 }, { x: -10, z: 8 }]
+  for (const k of T5B_KEYS) for (const fit of [{ hx: 10, hz: 17, height: 16 }, { hx: 12, hz: 9, height: 30, ring: rr(12, 9) }, { hx: 8, hz: 14, height: 0 }, { hx: 14, hz: 10, height: 45, ring: rrAt(14, 10, 0.4, 2, -1) }, frameFit({ hx: 10, hz: 17, height: 22, grade: 1.7, gk: [0.5, 0.01, 0.02] }), { hx: 10, hz: 8, height: 12, ring: T5_L, grade: 0.8 }, { hx: 40, hz: 36, height: 8, grade: 1.2 }]) lm(k, SF_BUILDERS[k], fit) }// lmT15: the Paris termini and minor stations (port/golden/lmt15.ts, port/geo/landmarks/paris_lmt15.hpp)
+import { LT15 } from './lmt15.ts'
 {
-  const T9: Record<string, any> = { ...SIXTH_STREET, ...UN_PLAZA, ...WAR_MEMORIAL, ...CIVIC_VENUES, ...STATE_BUILDINGS, ...AUDITORIUM_SYMPHONY, ...CIVIC_LIBRARIES }
-  const T9_NOTCH = Array.from({ length: 40 }, (_, i) => i < 10 ? { x: -30 + i * 6, z: -14 + (i % 2) * 0.3 } : i < 20 ? { x: 30 + (i % 2) * 0.25, z: -14 + (i - 10) * 2.8 } : i < 30 ? { x: 30 - (i - 20) * 6, z: 14 - (i % 2) * 0.3 } : { x: -30 - (i % 2) * 0.25, z: 14 - (i - 30) * 2.8 })
-  const T9_UN = [{ x: -20, z: -12 }, { x: 20, z: -12 }, { x: 22.5, z: -10 }, { x: 24, z: -7 }, { x: 24.5, z: -3 }, { x: 24.5, z: 12 }, { x: -24.5, z: 12 }, { x: -24.5, z: -3 }, { x: -24, z: -7 }, { x: -22.5, z: -10 }]
-  const T9_GAR = [{ x: -30, z: -12 }, { x: 30, z: -12 }, { x: 30, z: 8 }, { x: 25, z: 12 }, { x: -30, z: 12 }]
-  const T9_ODD = [{ x: -20, z: -10.5 }, { x: 16.7, z: -10.5 }, { x: 20, z: -10.5 }, { x: 20, z: 10.5 }, { x: -20, z: 10.5 }]
-  const T9_WAR = [{ x: -35, z: -40 }, { x: 35, z: -40 }, { x: 35, z: -20 }, { x: 25, z: -20 }, { x: 25, z: 40 }, { x: -25, z: 40 }, { x: -25, z: -20 }, { x: -35, z: -20 }]
-  const T9_L = [{ x: -10, z: -8 }, { x: 10, z: -8 }, { x: 10, z: 2 }, { x: 0, z: 2 }, { x: 0, z: 8 }, { x: -10, z: 8 }]
-  const T9_FITS: any[] = [{ hx: 10, hz: 17, height: 16 }, { hx: 12, hz: 9, height: 30, ring: rr(12, 9) }, { hx: 8, hz: 14, height: 0 }, { hx: 14, hz: 10, height: 40, ring: rrAt(14, 10, 0.4, 2, -1) },
-    frameFit({ hx: 10, hz: 17, height: 22, grade: 1.7, gk: [0.5, 0.01, 0.02] }), { hx: 30, hz: 14, height: 30, ring: T9_NOTCH }, { hx: 24.5, hz: 12, height: 40, grade: 1.2, ring: T9_UN },
-    frameFit({ hx: 24.5, hz: 12, height: 40, grade: 1.2, ring: T9_UN, gk: [0.8, 0.02, -0.01] }), { hx: 30, hz: 12, height: 24, ring: T9_GAR }, { hx: 20, hz: 10.5, height: 26, ring: T9_ODD },
-    { hx: 35, hz: 40, height: 44, ring: T9_WAR }, frameFit({ hx: 35, hz: 40, height: 30, ring: rr(35, 40), gk: [0.3, 0.01, 0.015] }), { hx: 10, hz: 8, height: 20, ring: T9_L }, { hx: 20, hz: 12, height: 30, ring: rrAt(20, 12, 0.5, 1, 2) }]
-  const T9_AUD: any[] = [{ x: -30, z: -14 }, { x: -26, z: -14 }, { x: -26, z: -18 }, { x: -14, z: -18 }, { x: -14, z: -14 }, { x: 14, z: -14 }, { x: 14, z: -18 }, { x: 26, z: -18 }, { x: 26, z: -14 }, { x: 30, z: -14 }, { x: 30, z: 20 }, { x: -30, z: 20 }]
-  const T9_ARC: any[] = []
-  for (let i = 0; i <= 10; i++) { const th = -Math.PI / 2 - 1.1 + i * 0.22; T9_ARC.push({ x: 40 * Math.cos(th), z: 40 + 40 * Math.sin(th) }) }
-  const T9_DAV = [...T9_ARC, { x: T9_ARC[10].x, z: 90 }, { x: T9_ARC[0].x, z: 90 }]
-  const T9_AAM = [{ x: -48, z: -50 }, { x: -18.1, z: -50 }, { x: 48, z: -50 }, { x: 48, z: 30 }, { x: 60, z: 30 }, { x: 60, z: 55 }, { x: -48, z: 55 }]
-  const T9_ML = [{ x: -48, z: -50 }, { x: -17.6, z: -50 }, { x: 48, z: -50 }, { x: 48, z: 60 }, { x: -48, z: 60 }]
-  const T9_BIG: any[] = [{ hx: 30, hz: 24, height: 30, ring: rr(30, 24) }, frameFit({ hx: 30, hz: 24, height: 36, grade: 1.5, ring: rr(30, 24), gk: [0.4, 0.01, -0.02] }), { hx: 35, hz: 40, height: 40, ring: T9_WAR }, { hx: 30, hz: 20, height: 30 }]
-  const T9_SPEC: Record<string, any[]> = {
-    billGrahamAuditorium: [{ hx: 30, hz: 20, height: 37, ring: T9_AUD }, { hx: 30, hz: 20, height: 0, ring: T9_AUD }],
-    daviesSymphonyHall: [{ hx: 40, hz: 45, height: 30, ring: T9_DAV }, { hx: 30, hz: 20, height: 28 }],
-    asianArtMuseum: [{ hx: 60, hz: 55, height: 26, ring: T9_AAM }, { hx: 48, hz: 50, height: 26, ring: T9_ML }],
-    mainLibrary: [{ hx: 48, hz: 55, height: 39, ring: T9_ML }, { hx: 60, hz: 55, height: 39, ring: T9_AAM }],
+  const NORD_U = [{ x: -95, z: -20 }, { x: 95, z: -20 }, { x: 95, z: 30 }, { x: 60, z: 30 }, { x: 60, z: 0 }, { x: -60, z: 0 }, { x: -60, z: 30 }, { x: -95, z: 30 }]
+  const NORD_SET = [{ x: -95, z: -20 }, { x: 62, z: -20 }, { x: 62, z: -14 }, { x: 95, z: -14 }, { x: 95, z: 30 }, { x: -95, z: 30 }]
+  const T15: Record<string, any[]> = {
+    one: [{ hx: 70, hz: 90, height: 30 }],
+    nord: [{ hx: 95, hz: 30, height: 30, ring: NORD_U }, { hx: 90, hz: 25, height: 30 }, { hx: 20, hz: 10, height: 20 }, { hx: 95, hz: 30, height: 30, ring: NORD_SET }],
+    ground: [{ hx: 30, hz: 30, height: 12 }, { hx: 30, hz: 30, height: 12, grade: 1.7 }, frameFit({ hx: 30, hz: 30, height: 12, grade: 0.5, gk: [0.5, 0.02, 0.05] }),
+      frameFit({ hx: 30, hz: 30, height: 12, grade: 0.5, gk: [-3, 0.03, 0.04] })],
   }
-  for (const k of Object.keys(T9)) for (const fit of [...(T9_SPEC[k] ?? []), ...(T9_SPEC[k] ? [] : [...T9_FITS, ...T9_BIG])]) { try { lm(k, T9[k], fit) } catch (e) { /* degenerate fit: skip */ } }
+  for (const k of Object.keys(LT15)) { const [f, set] = LT15[k]; for (const fit of T15[set]) lm(k, f as any, fit) }
 }
-closeSync(fd)
-console.log(`${nLines} lines → ${OUT}`)
+// lmT17: SF long tail (port/golden/lmt17.ts, port/geo/landmarks/sf_lmt17.hpp)
+import { LT17 } from './lmt17.ts'
+{
+  const T17FITS: any[] = [{ hx: 10, hz: 17, height: 16 }, { hx: 12, hz: 9, height: 30, ring: rr(12, 9) }, { hx: 8, hz: 14, height: 0 },
+    { hx: 14, hz: 10, height: 40, ring: rrAt(14, 10, 0.4, 2, -1) }, frameFit({ hx: 10, hz: 17, height: 22, grade: 1.7, gk: [0.5, 0.01, 0.02] }),
+    { hx: 22, hz: 10, height: 0, ring: rr(22, 10) }, { hx: 6, hz: 6, height: 10 }, { hx: 40, hz: 36, height: 28, grade: 0.8 },
+    frameFit({ hx: 30, hz: 30, height: 12, grade: 0.5, gk: [-3, 0.03, 0.04] })]
+  for (const k of Object.keys(LT17)) for (const fit of T17FITS) lm(k, LT17[k] as any, fit)
+}
+// lmSC: the SF park windmills (sf/districts/parks.ts): their sails are a rotor (port/geo/landmarks/sf_lmsc_windmills.hpp)
+import { PARKS as SC_PARKS } from '../../src/render/landmarks/sf/districts/parks.ts'
+for (const k of ['dutchWindmill', 'murphyWindmill']) {
+  for (const fit of [{ hx: 6, hz: 6, height: 20 }, { hx: 7, hz: 5, height: 24, ring: rr(7, 5) }, frameFit({ hx: 6.5, hz: 6.5, height: 22, grade: 1.7, gk: [0.5, 0.01, 0.02] })]) lm(k, SC_PARKS[k], fit)
+}
+// lmT13: SF notable.ts builders (port/geo/landmarks/sf_lmt13.hpp); keys live in port/golden/lmt13.ts
+import { LT13_KEYS } from './lmt13.ts'
+{
+  const T13FITS: any[] = [{ hx: 10, hz: 17, height: 16 }, { hx: 12, hz: 9, height: 30, ring: rr(12, 9) }, { hx: 8, hz: 14, height: 0 },
+    { hx: 14, hz: 10, height: 40, ring: rrAt(14, 10, 0.4, 2, -1) }, frameFit({ hx: 10, hz: 17, height: 22, grade: 1.7, gk: [0.5, 0.01, 0.02] }),
+    { hx: 22, hz: 10, height: 0, ring: rr(22, 10) }, { hx: 30, hz: 20, height: 55, ring: rrAt(30, 20, -0.6, 10, 5), grade: 1.2 },
+    { hx: 6, hz: 6, height: 10 }, { hx: 40, hz: 36, height: 28, grade: 0.8 }]
+  for (const k of LT13_KEYS) for (const fit of T13FITS) lm(k, SF_BUILDERS[k], fit)
+}
+// lmT18: Paris long-tail builders (port/golden/lmt18.ts, port/geo/landmarks/paris_lmt18.hpp)
+import { LT18 } from './lmt18.ts'
+for (const k of Object.keys(LT18)) {
+  const [f, set] = LT18[k]
+  const fits: any[] = set === 'F3' ? F3(30, 25, 25) : set.startsWith('T4L:') ? (T4L as any)(...set.slice(4).split(',').map(Number)) : []
+  for (const fit of fits) lm(k, f as any, fit)
+}
+// lmT16: SF long-tail builders sf/ a..l (port/golden/lmt16.ts, port/geo/landmarks/sf_lmt16.hpp)
+import { LT16_KEYS } from './lmt16.ts'
+{
+  const T16FITS: any[] = [{ hx: 10, hz: 17, height: 16 }, { hx: 12, hz: 9, height: 30, ring: rr(12, 9) }, { hx: 8, hz: 14, height: 0 },
+    { hx: 14, hz: 10, height: 40, ring: rrAt(14, 10, 0.4, 2, -1) }, frameFit({ hx: 10, hz: 17, height: 22, grade: 1.7, gk: [0.5, 0.01, 0.02] }),
+    { hx: 22, hz: 10, height: 0, ring: rr(22, 10) }, { hx: 30, hz: 20, height: 55, ring: rrAt(30, 20, -0.6, 10, 5), grade: 1.2 },
+    { hx: 6, hz: 6, height: 10 }, { hx: 40, hz: 36, height: 28, grade: 0.8 }]
+  for (const k of LT16_KEYS) for (const fit of T16FITS) lm(k, PROCEDURAL[k] as any, fit)
+}

@@ -167,11 +167,11 @@ inline void asianArtMuseum(MeshBuilder& out, const Fit& fit) {
   const Frame F = frameFor(fit, 29.9);
   MeshBuilder q;
   const double zF = F.zF;
-  const std::vector<Rect> all = strips(F.ring);
+  std::vector<Rect> all = strips(F.ring);
   const double zBack = zF + 69.7;
+  // TS: main shares its Rect objects with `all`, so clipping z1 below also clips them before `rear` is filtered
   std::vector<Rect> main;
-  for (const Rect& r : all) if (r.z0 < zBack - 1) main.push_back(r);
-  for (Rect& r : main) r.z1 = jsMin(r.z1, zBack);
+  for (Rect& r : all) if (r.z0 < zBack - 1) { r.z1 = jsMin(r.z1, zBack); main.push_back(r); }
   std::vector<Rect> rear;
   for (const Rect& r : all) if (r.z1 > zBack + 1) { Rect c = r; c.z0 = jsMax(r.z0, zBack); rear.push_back(c); }
   const Rect front = main[0];

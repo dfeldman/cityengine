@@ -1,5 +1,5 @@
 // landmarks/paris/palaces/canopee.ts — canopee (La Canopee, the roof over the Forum des Halles). Line-by-line; `// canopee.ts:N`.
-// `out.grounds.push` (the draped paving under the roof) is a side channel the C++ MeshBuilder lacks: a documented no-op.
+// `out.grounds.push` (the draped paving under the roof) goes to MeshBuilder::grounds.
 #pragma once
 #include <algorithm>
 #include <array>
@@ -407,7 +407,7 @@ inline void canopee(MeshBuilder& out, const Fit& fit) {
     draw(q, [&](double x, double z) -> double { return seat(x, z) - grade; });
     for (size_t i = 1; i < q.positions.size(); i += 3) q.positions[i] += grade;
   });
-  // canopee.ts:118 the paving under the rest of the roof (out.grounds.push, draped by the city's ground pass): a documented no-op here
+  { std::vector<P2> g; for (const P2& p : OUTLINE) g.push_back({p.x * sx, p.z * sz}); out.grounds.push_back(g); }  // canopee.ts:138 the paving under the rest of the roof (MeshBuilder::grounds, draped by the city's ground pass)
 }
 
 }  // namespace geo

@@ -22,10 +22,14 @@
 #include "landmarks/sf_lmt2.hpp"
 #include "landmarks/sf_lmt9.hpp"
 #include "landmarks/sf_lmt1.hpp"
+#include "landmarks/sf_lmsc_windmills.hpp"
 #include "landmarks/sf_lmt10.hpp"
 #include "landmarks/paris_lmr21.hpp"
 #include "landmarks/paris_lmt7.hpp"
 #include "landmarks/paris_lmt4.hpp"
+#include "landmarks/paris_lmt8.hpp"
+#include "landmarks/paris_lmt12.hpp"
+#include "landmarks/paris_lmt12b.hpp"
 #include "landmarks/paris_lmt3.hpp"
 #include "landmarks/paris_lmt6.hpp"
 #include "landmarks/paris_batch12_buildings.hpp"
@@ -193,6 +197,8 @@
 #include "landmarks/sf_classical_column.hpp"
 #include "landmarks/sf_flower_gardens.hpp"
 #include "landmarks/sf_b6.hpp"
+#include "landmarks/sf_lmt13.hpp"
+#include "landmarks/sf_lmt16.hpp"
 #include "landmarks/sf_lmt5.hpp"
 #include "landmarks/sf_s21.hpp"
 #include "landmarks/paris_tower_rows.hpp"
@@ -349,6 +355,10 @@
 #include "landmarks/sf_golden_gate.hpp"
 #include "landmarks/sf_bay_bridge.hpp"
 #include "landmarks/paris_saint_eustache.hpp"
+#include "landmarks/paris_lmt14.hpp"
+#include "landmarks/paris_lmt15.hpp"
+#include "landmarks/sf_lmt17.hpp"
+#include "landmarks/paris_lmt18.hpp"
 #include "js_tan.hpp"
 
 using namespace geo;
@@ -376,6 +386,38 @@ static std::string cmpStream(const char* what, const Json& e, const std::vector<
   }
   return "";
 }
+static std::string cmpMesh(const Json& m, const MeshBuilder& mb);
+// the side channels the golden writes only when non-empty (landmarks.ts mesh()): R rotors (each with its own sub-mesh), GR grounds, DK decks
+static std::string cmpRing(const char* what, const Json& e, const std::vector<P2>& a) {
+  if (e.size() != a.size()) return std::string(what) + " ring count: want " + std::to_string(e.size()) + " got " + std::to_string(a.size());
+  for (size_t i = 0; i < a.size(); i++) if (!numEq(nv(e[i]["x"]), a[i].x, EPS) || !numEq(nv(e[i]["z"]), a[i].z, EPS)) return std::string(what) + " ring[" + std::to_string(i) + "]: want " + fmt(nv(e[i]["x"])) + "," + fmt(nv(e[i]["z"])) + " got " + fmt(a[i].x) + "," + fmt(a[i].z);
+  return "";
+}
+static std::string cmpSide(const Json& m, const MeshBuilder& mb) {
+  std::string d;
+  const size_t nR = m.has("R") ? m["R"].size() : 0, nG = m.has("GR") ? m["GR"].size() : 0, nD = m.has("DK") ? m["DK"].size() : 0;
+  if (nR != mb.rotors.size()) return "R count: want " + std::to_string(nR) + " got " + std::to_string(mb.rotors.size());
+  for (size_t k = 0; k < nR; k++) {
+    const Json& r = m["R"][k]; const Rotor& q = mb.rotors[k];
+    const double got[7] = {q.x, q.y, q.z, q.nx, q.ny, q.nz, q.rpm}; const char* nm[7] = {"x", "y", "z", "nx", "ny", "nz", "rpm"};
+    for (int i = 0; i < 7; i++) if (!numEq(nv(r[nm[i]]), got[i], EPS)) return "R[" + std::to_string(k) + "]." + nm[i] + ": want " + fmt(nv(r[nm[i]])) + " got " + fmt(got[i]);
+    if (!(d = cmpMesh(r["mesh"], *q.mb)).empty()) return "R[" + std::to_string(k) + "] mesh " + d;
+  }
+  if (nG != mb.grounds.size()) return "GR count: want " + std::to_string(nG) + " got " + std::to_string(mb.grounds.size());
+  for (size_t k = 0; k < nG; k++) if (!(d = cmpRing("GR", m["GR"][k], mb.grounds[k])).empty()) return "GR[" + std::to_string(k) + "] " + d;
+  if (nD != mb.decks.size()) return "DK count: want " + std::to_string(nD) + " got " + std::to_string(mb.decks.size());
+  for (size_t k = 0; k < nD; k++) {
+    const Json& e = m["DK"][k]; const DeckReq& q = mb.decks[k]; const std::string at = "DK[" + std::to_string(k) + "]";
+    if (!(d = cmpRing("DK", e["ring"], q.ring)).empty()) return at + " " + d;
+    if (!numEq(nv(e["y"]), q.y, EPS)) return at + ".y: want " + fmt(nv(e["y"])) + " got " + fmt(q.y);
+    if (e.has("keepOff") != q.hasKeepOff || (q.hasKeepOff && !numEq(nv(e["keepOff"]), q.keepOff, EPS))) return at + ".keepOff";
+    if (e.has("trees") != q.hasTrees || (q.hasTrees && nv(e["trees"]) != (double)q.trees)) return at + ".trees";
+    if (e.has("shrubs") != q.hasShrubs || (q.hasShrubs && nv(e["shrubs"]) != (double)q.shrubs)) return at + ".shrubs";
+    if (e.has("spacing") != q.hasSpacing || (q.hasSpacing && !numEq(nv(e["spacing"]), q.spacing, EPS))) return at + ".spacing";
+    if (e.has("form") != q.hasForm || (q.hasForm && (e["form"]["form"].s != q.form || !numEq(nv(e["form"]["h"][0]), q.formH[0], EPS) || !numEq(nv(e["form"]["h"][1]), q.formH[1], EPS)))) return at + ".form";
+  }
+  return "";
+}
 static std::string cmpMesh(const Json& m, const MeshBuilder& mb) {
   std::string d;
   if (!(d = cmpStream("P", m["P"], mb.positions)).empty()) return d;
@@ -384,7 +426,7 @@ static std::string cmpMesh(const Json& m, const MeshBuilder& mb) {
   if (!(d = cmpStream("C", m["C"], mb.colors)).empty()) return d;
   if (m["I"].size() != mb.indices.size()) return "I count: want " + std::to_string(m["I"].size()) + " got " + std::to_string(mb.indices.size());
   for (size_t i = 0; i < mb.indices.size(); i++) if (m["I"][i].num(-1) != (double)mb.indices[i]) return "I[" + std::to_string(i) + "]: want " + fmt(m["I"][i].num(-1)) + " got " + std::to_string(mb.indices[i]);
-  return "";
+  return cmpSide(m, mb);
 }
 
 static MeshBuilder samplePart(int k) {
@@ -1322,6 +1364,8 @@ static void build(const std::string& name, MeshBuilder& m, const Json& fit) {
   else if (sf_bart_plazas_ts::has(name)) sf_bart_plazas_ts::build(name, m, f);  // bart-plazas.ts
   else if (sf_classical_column_ts::has(name)) sf_classical_column_ts::build(name, m, f);  // kit-demo.ts classicalColumn rows
   else if (sf_b6_ts::has(name)) sf_b6_ts::build(name, m, f);  // sfB6 families (sf_b6.hpp)
+  else if (geo::lmt16_dispatch::has(name)) geo::lmt16_dispatch::build(name, m, f);  // lmT16 SF long tail (sf_lmt16.hpp)
+  else if (geo::lmt13::has(name)) geo::lmt13::build(name, m, f);  // lmT13 notable.ts (sf_lmt13.hpp)
   else if (sf_s21::has(name)) sf_s21::build(name, m, f);  // sfS21: art/park-sights/memorials/modern-pieces (sf_s21.hpp)
   else if (sf_flower_gardens_ts::has(name)) sf_flower_gardens_ts::build(name, m, f);  // flower-gardens.ts gardenBuilder rows
   else if (sf_tower_rows::has(name)) sf_tower_rows::build(name, m, f);  // generated: port/tools/gen-tower-rows.ts
@@ -1331,12 +1375,20 @@ static void build(const std::string& name, MeshBuilder& m, const Json& fit) {
   else if (lmq21::has(name)) lmq21::build(name, m, f);  // lmQ21: paris_lmq21.hpp
   else if (lmr21::has(name)) lmr21::build(name, m, f);  // lmR21: paris_lmr21.hpp
   else if (lmt7::has(name)) lmt7::build(name, m, f);  // lmT7: paris_lmt7.hpp
+  else if (lmt8::has(name)) lmt8::build(name, m, f);  // lmT8: paris_lmt8.hpp
+  else if (lmt12::has(name)) lmt12::build(name, m, f);  // lmT12: paris_lmt12.hpp
+  else if (lmt12b::has(name)) lmt12b::build(name, m, f);  // lmT12b: paris_lmt12b.hpp
   else if (lmt4::has(name)) lmt4::build(name, m, f);  // lmT4: paris_lmt4.hpp
   else if (lmt3_dispatch::has(name)) lmt3_dispatch::build(name, m, f);  // lmT3: paris_lmt3.hpp
+  else if (lmt14_dispatch::has(name)) lmt14_dispatch::build(name, m, f);  // lmT14: paris_lmt14.hpp
+  else if (lmt15::has(name)) lmt15::build(name, m, f);  // lmT15: paris_lmt15.hpp
+  else if (sf_lmt17::has(name)) sf_lmt17::build(name, m, f);  // lmT17: sf_lmt17.hpp
+  else if (lmt18::has(name)) lmt18::build(name, m, f);  // lmT18: paris_lmt18.hpp
   else if (lmt6_dispatch::has(name)) lmt6_dispatch::build(name, m, f);  // lmT6: paris_lmt6.hpp
   else if (lmt2_dispatch::has(name)) lmt2_dispatch::build(name, m, f);  // lmT2: sf_lmt2.hpp
   else if (lmt9_dispatch::has(name)) lmt9_dispatch::build(name, m, f);  // lmT9: sf_lmt9.hpp
   else if (lmt1::has(name)) lmt1::build(name, m, f);  // lmT1: sf_lmt1.hpp
+  else if (lmsc_windmills::has(name)) lmsc_windmills::build(name, m, f);  // lmSC: sf_lmsc_windmills.hpp
   else if (lmt10_dispatch::has(name)) lmt10_dispatch::build(name, m, f);  // lmT10: sf_lmt10.hpp
   else if (lmt5::has(name)) lmt5::build(name, m, f);  // lmT5: sf_lmt5.hpp
   else if (paris_d3_rows::has(name)) paris_d3_rows::build(name, m, f);  // generated: port/tools/gen-d3-rows.ts

@@ -1,7 +1,7 @@
 // landmarks/sf/wharf-carnival.ts — Fisherman's Wharf carnival builders. Line-by-line; `// wharf-carnival.ts:N` tags.
 // sign() is a documented no-op (signage.hpp), dropped. Not ported (blockers): pier39Footbridge (PIER39_BRIDGE_PATH, pier39BridgeY),
-// wharfMarinaPier39/West/Lagoon -> wharfLagoon (marina boat, WHARF_DOCKS). sfCarousel39's turning part is an out.rotors entry in TS
-// (its own animated mesh, so the static mesh keeps only the standing parts), as sf_batch_1006's windArrows.
+// wharfMarinaPier39/West/Lagoon -> wharfLagoon (marina boat, WHARF_DOCKS). sfCarousel39's turning part goes to
+// MeshBuilder::rotors (its own mesh, spun by the renderer), as sf_batch_1006's windArrows.
 #pragma once
 #include <algorithm>
 #include <array>
@@ -157,7 +157,7 @@ inline void pier39Gate(MeshBuilder& out, const Fit&) {
   box(out, 0, TOP + 1.05, 0, 4.75, 0.82, 0.16, BLUE, MT);  // :273
 }
 
-// wharf-carnival.ts:305 The SAN FRANCISCO CAROUSEL at the end of Pier 39 (standing parts; the turning deck/horses are an out.rotors mesh, not in the static mesh)
+// wharf-carnival.ts:305 The SAN FRANCISCO CAROUSEL at the end of Pier 39 (the turning decks and horses go to MeshBuilder::rotors)
 inline void sfCarousel39(MeshBuilder& out, const Fit& fit) {
   const double R = jsMax(4.5, jsMin(fit.hx, fit.hz)) - 0.2;  // :306
   const Rgb BLUE{0.2, 0.42, 0.78}, WHITE{0.96, 0.95, 0.92}, GOLD{0.88, 0.7, 0.28}, RED{0.82, 0.14, 0.16};  // :307
@@ -200,7 +200,30 @@ inline void sfCarousel39(MeshBuilder& out, const Fit& fit) {
   lozenge(out, {0, TOP + 3.75, 0}, {1, 0, 0}, {0, 0, 1}, {0, 1, 0}, 0.32, 0.32, 0.3, RED, MT, 12);  // :351
   out.quad({{{0, TOP + 5.15, 0}, {1.1, TOP + 4.95, 0.1}, {1.1, TOP + 4.95, 0.1}, {0, TOP + 4.7, 0}}}, {0, 0, 1}, UVQ, RED, WT);  // :352
   out.quad({{{0, TOP + 5.15, 0}, {0, TOP + 4.7, 0}, {1.1, TOP + 4.95, 0.1}, {1.1, TOP + 4.95, 0.1}}}, {0, 0, -1}, UVQ, WHITE, WT);  // :353
-  // :359-381 the turning decks, horses and centre column go to `turn`, an out.rotors mesh: not in the static mesh
+  // :358 what turns: both decks, the horses on their brass poles (two rings below, one above), the mirrored centre column
+  Rotor rot; MeshBuilder& turn = *rot.mb;
+  const Rgb BRASS{0.86, 0.72, 0.36};  // :308
+  prism(turn, 0, 0, 0.35, 0.55, R, 32, DECK, WT);  // :359
+  prism(turn, 0, 0, UP - 0.75, UP - 0.6, R - 0.2, 32, DECK, WT);  // :360
+  prism(turn, 0, 0, 0.55, TOP - 0.3, 1.2, 12, CREAM, WT);  // :361
+  for (const double y : {1.6, UP + 1.6}) prism(turn, 0, 0, y, y + 1.0, 1.24, 12, Rgb{0.75, 0.82, 0.88}, surfaceTag("glass"));  // :362
+  const Rgb coats[5] = {{0.95, 0.94, 0.9}, {0.55, 0.36, 0.22}, {0.25, 0.2, 0.18}, {0.92, 0.82, 0.62}, {0.7, 0.7, 0.72}};  // :363
+  const Rgb saddles[5] = {RED, BLUE, {0.2, 0.55, 0.35}, GOLD, {0.6, 0.2, 0.55}};  // :364
+  int n = 0;
+  const double rings[3][3] = {{R - 0.8, 14, 0.55}, {R - 2.1, 10, 0.55}, {R - 1.0, 12, UP - 0.6}};  // :366
+  for (const auto& rg : rings) {
+    const double rr = rg[0], cnt = rg[1], floor = rg[2];
+    for (int k = 0; k < cnt; k++) {  // :367
+      const double a = ((k + (floor > 1 ? 0.5 : rr < R - 1.5 ? 0.25 : 0)) / cnt) * M_PI * 2;  // :368
+      const double x = jsSin(a) * rr, z = jsCos(a) * rr;  // :369
+      const double bob = 0.25 * jsSin(k * 1.9 + rr);  // :371
+      tube(turn, {x, floor, z}, {x, floor + 3.1, z}, 0.035, 6, BRASS, MT);  // :372
+      horse(turn, x, floor + 0.35 + bob, z, jsAtan2(-jsSin(a), jsCos(a)), coats[n % 5], saddles[n % 5], WT);  // :374
+      n++;
+    }
+  }
+  rot.x = 0; rot.y = 0; rot.z = 0; rot.nx = 0; rot.ny = 1; rot.nz = 0; rot.rpm = 3;  // :379
+  out.rotors.push_back(rot);
 }
 
 // wharf-carnival.ts:385 The STAGE on the Pier 39 carousel plaza, and the booths round it

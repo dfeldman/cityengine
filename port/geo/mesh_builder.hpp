@@ -6,6 +6,8 @@
 #include <array>
 #include <cmath>
 #include <cstdint>
+#include <memory>
+#include <string>
 #include <vector>
 #include "earcut.hpp"
 #include "jsnum.hpp"
@@ -22,9 +24,21 @@ constexpr double WALL_PAGE_METRES = 2.4;
 /** buildings.ts MeshBuilder.clocks entry: a dial's centre, its outward normal (x, z), its radius and its hands' colour (render/clocks.ts raises hands over it) */
 struct ClockReq { double x = 0, y = 0, z = 0, nx = 0, nz = 0, r = 0; bool hasHands = false; std::array<double, 3> hands{0.08, 0.08, 0.08}; };
 
+/** buildings.ts:98 MeshBuilder.decks entry: a raised deck the model plants (render/plants.ts), in its own frame; the optional fields as the TS leaves them undefined */
+struct DeckReq {
+  std::vector<P2> ring; double y = 0;
+  bool hasKeepOff = false, hasTrees = false, hasShrubs = false, hasSpacing = false, hasForm = false;
+  double keepOff = 0, spacing = 0; bool trees = true, shrubs = true;
+  std::string form; double formH[2] = {0, 0};  // `form`: { form: TreeForm, h: [lo, hi] }
+};
+struct Rotor;  // buildings.ts:80 a turning part (render/rotors.ts); defined after MeshBuilder, which it holds
+
 struct MeshBuilder {
   std::vector<double> positions, normals, uvs, colors;
   std::vector<ClockReq> clocks;  // parts.ts clockFace's hands request (render/clocks.ts); not geometry, not merged by append
+  std::vector<Rotor> rotors;  // buildings.ts:80 the parts that TURN (render/rotors.ts): each its own builder about its hub; not geometry
+  std::vector<std::vector<P2>> grounds;  // buildings.ts:97 ground paved at street level (render/city.ts paveGround), the model's frame; not geometry
+  std::vector<DeckReq> decks;  // buildings.ts:98 raised decks the city plants (render/plants.ts); not geometry
   /** the weathering channel (buildings.ts:99 uvs2): per vertex the building's foot and seed; written by buildBuilding, padded with NO_FOOT */
   std::vector<double> uvs2;
   std::vector<uint32_t> indices;
@@ -54,6 +68,9 @@ struct MeshBuilder {
     colors.insert(colors.end(), {tint[0], tint[1], tint[2], kind});
   }
 };
+
+/** buildings.ts:80 { x, y, z, nx, ny?, nz, mb, rpm }: drawn about its hub at the origin, placed at (x, y, z), spun about (nx, ny, nz) at rpm turns a minute */
+struct Rotor { double x = 0, y = 0, z = 0, nx = 0, ny = 0, nz = 0; std::shared_ptr<MeshBuilder> mb = std::make_shared<MeshBuilder>(); double rpm = 0; };
 
 // Each triangle wound to face UP, from its own corners (the y of (b − a) × (c − a); negative is drawn).
 inline void pushUpward(MeshBuilder& out, uint32_t base, const std::vector<uint32_t>& tris, const std::vector<P2>& pts) {

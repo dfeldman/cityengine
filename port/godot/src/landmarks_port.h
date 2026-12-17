@@ -26,6 +26,10 @@ struct Output {
   std::vector<double> under, local; double modelH = 0, y = 0, rotation = 0;  // rotation: the placement's turn about y (landmarks.ts:1858 rec.rotation)  // local: the builder's own positions (landmarks.ts:140 modelShadowHullsSteps reads these), only with Input::keepLocal
   /** landmarks.ts:1854 the model's clock dials (parts.ts clockFace requests) placed like its vertices: 10 numbers each (x, y, z, nx, nz, r, hasHands, hands r g b), the city frame */
   std::vector<double> clocks;
+  /** landmarks.ts:1855 rotors.ts Rotors.raise: each turning part, its own mesh in its own frame (hub at the origin), the hub placed like a vertex
+   *  (`pivot`, the city frame), the placement's turn and scale, the axis in the model's frame and turns a minute; `k` its index (the TS phase) */
+  struct Rotor { std::vector<double> positions, normals, uvs, colors; std::vector<uint32_t> indices; double pivot[3] = {0, 0, 0}, rotation = 0, scale = 1, axis[3] = {0, 1, 0}, rpm = 0; int k = 0; };
+  std::vector<Rotor> rotors;
   bool hasCover = false; double cover[8] = {0, 0, 0, 0, 0, 0, 0, 0}, coverY0 = 0, coverY1 = 0;
 };
 /** stairs.ts:167 a named landmark stairway (SF_STAIRWAYS by `name`) or, name '', a quay stair, built whole: `line` = x,z,y triples (the way's polyline with the ride profile's heights), `width` the way's own */

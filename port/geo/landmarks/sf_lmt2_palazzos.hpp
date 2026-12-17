@@ -41,14 +41,14 @@ inline Ring rawRing(const Fit& fit) {
   Ring r;
   if (fit.ring && fit.ring->size() >= 3) r = *fit.ring;
   else r = {{-fit.hx, -fit.hz}, {fit.hx, -fit.hz}, {fit.hx, fit.hz}, {-fit.hx, fit.hz}};
-  if (area2(r) >= 0) return r;
+  if ((area2)(r) >= 0) return r;
   std::reverse(r.begin(), r.end());
   return r;
 }
 // palazzos.ts:56
 inline Ring wallRing(const Ring& raw) {
   Ring r = simplifyRing(raw, 1.5, 0.06);
-  if (area2(r) >= 0) return r;
+  if ((area2)(r) >= 0) return r;
   std::reverse(r.begin(), r.end());
   return r;
 }

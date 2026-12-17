@@ -53,6 +53,7 @@ struct Cfg {
   int metroSigns = 1;           // metrosigns.ts: the Guimard "METROPOLITAIN" panels (both profiles; 0 = none)
   int guimardSites = 1;         // guimard-sites.ts: only the 86 listed Paris entrances are Guimard's, the rest the plain parisEntrance (game.ts:643; GP_NOGUIMARDSITES=1 = every entrance Guimard's, as before)
   int clockHands = 1;           // clocks.ts: the street clocks' hour and minute hands, turned to the city's time zone once a second (clocks_port.cpp; GP_NOCLOCKS=1 kills them)
+  int rotors = 1;               // rotors.ts: a landmark's turning parts (carousels, windmill sails, vanes) as their own spinning nodes (rotors_port.h; GP_NOROTORS=1 kills them)
   int scooters = 1;             // two-wheelers.ts: the procedural scooter / vespa / motorcycle meshes in place of the box stand-in (twowheelers_port.cpp; GP_NOSCOOTERS=1 kills them)
   bool parisHouses = true;      // paris-houses.ts: the suburban `parishouse` houses drawn by their own layer (houses_port.cpp; off = the generic building loop draws them); GP_NOHOUSES=1 kills it
   bool arcades = true;          // arcades.ts: the stone galleries under the Rue de Rivoli's raised strips (piers, arches, balcony, lanterns; arcades_port.cpp); both profiles

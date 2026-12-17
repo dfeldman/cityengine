@@ -1973,7 +1973,7 @@ saintLaurent,paris,1,ready,paris/monuments/saint-laurent.ts,saintLaurent,110,
 saintNicolasDesChamps,paris,1,ready,paris/monuments/saint-nicolas-des-champs.ts,saintNicolasDesChamps,122,
 saintSeverin,paris,1,ready,paris/monuments/saint-severin.ts,saintSeverin,118,
 saintSulpice,paris,1,V,paris/monuments/saint-sulpice.ts,saintSulpice,153,
-saintVincentDePaul,paris+sf,2,ready,paris/monuments/saint-vincent-de-paul.ts,saintVincentDePaul,98,
+stVincentDePaulParis,paris,1,ready,paris/monuments/saint-vincent-de-paul.ts,stVincentDePaulParis,98,
 sainteClotilde,paris,1,ready,paris/monuments/sainte-clotilde.ts,sainteClotilde,126,
 sainteTrinite,paris,1,ready,paris/monuments/sainte-trinite.ts,sainteTrinite,95,
 lionDeBelfort,paris,1,ready,paris/monuments/statues.ts,lionDeBelfort,211,
@@ -1985,7 +1985,7 @@ jeanSansPeur,paris,1,ready,paris/monuments/tour-jean-sans-peur.ts,jeanSansPeur,7
 valDeGrace,paris,1,ready,paris/monuments/val-de-grace.ts,valDeGrace,143,
 museeOrsay,paris,1,V,paris/musee-orsay.ts,museeOrsay,240,
 beauxArts,paris,1,ready,paris/museums/beaux-arts.ts,beauxArts,89,
-bnfRichelieu,paris,1,blocked,paris/museums/bnf-richelieu.ts,bnfRichelieu,145,paris/museums/civic.ts#stack paris/museums/modern.ts#railX
+bnfRichelieu,paris,1,blocked,paris/museums/bnf-richelieu.ts,bnfRichelieu,145,paris/museums/modern.ts#railX
 bnfTower,paris,4,blocked,paris/museums/bnf-tower.ts,bnfTower,71,paris/museums/shapes.ts#ccw paris/museums/shapes.ts#jitter paris/museums/shapes.ts#slab
 bourseCommerce,paris,1,V,paris/museums/bourse-commerce.ts,bourseCommerce,189,
 chapelleSorbonne,paris,1,ready,paris/museums/chapelle-sorbonne.ts,chapelleSorbonne,211,
@@ -1993,26 +1993,26 @@ citeDeLaMode,paris,1,blocked,paris/museums/cite-de-la-mode.ts,citeDeLaMode,106,p
 citeDesSciences,paris,1,ready,paris/museums/cite-des-sciences.ts,citeDesSciences,65,
 clunyThermes,paris,1,ready,paris/museums/cluny-thermes.ts,clunyThermes,78,
 collegeDeFrance,paris,1,ready,paris/museums/college-de-france.ts,collegeDeFrance,83,
-creditMunicipal,paris,1,blocked,paris/museums/credit-municipal.ts,creditMunicipal,80,paris/museums/civic.ts#stack
-ensam,paris,1,blocked,paris/museums/ensam.ts,ensam,149,paris/museums/civic.ts#stack paris/museums/modern.ts#railX
+creditMunicipal,paris,1,ready,paris/museums/credit-municipal.ts,creditMunicipal,80,
+ensam,paris,1,blocked,paris/museums/ensam.ts,ensam,149,paris/museums/modern.ts#railX
 faculteMedecine,paris,1,blocked,paris/museums/faculte-medecine.ts,faculteMedecine,119,paris/museums/modern.ts#railX
 facultePharmacie,paris,1,blocked,paris/museums/faculte-pharmacie.ts,facultePharmacie,124,paris/museums/modern.ts#railX
 fondationLouisVuitton,paris,1,blocked,paris/museums/fondation-louis-vuitton.ts,fondationLouisVuitton,114,paris/museums/shapes.ts#ellipse paris/museums/shapes.ts#plan paris/museums/shapes.ts#rounded paris/museums/shapes.ts#sheet paris/museums/shapes.ts#slab
 geode,paris,1,ready,paris/museums/geode.ts,geode,52,
 guimetRotunda,paris,1,ready,paris/museums/guimet-rotunda.ts,guimetRotunda,44,
 hexagoneBalard,paris,1,blocked,paris/museums/hexagone-balard.ts,hexagoneBalard,140,paris/museums/modern.ts#piers
-hopitalSaintLouis,paris,1,blocked,paris/museums/hopital-saint-louis.ts,hopitalSaintLouis,126,paris/museums/civic.ts#stack
+hopitalSaintLouis,paris,1,ready,paris/museums/hopital-saint-louis.ts,hopitalSaintLouis,126,
 hotelDieu,paris,1,blocked,paris/museums/hotel-dieu.ts,hotelDieu,116,paris/museums/civic.ts#archesRound
 institutMondeArabe,paris,1,blocked,paris/museums/institut-monde-arabe.ts,institutMondeArabe,215,paris/museums/shapes.ts#ccw paris/museums/shapes.ts#jitter paris/museums/shapes.ts#plan paris/museums/shapes.ts#sheet paris/museums/shapes.ts#slab
 jacquemartAndre,paris,1,ready,paris/museums/jacquemart-andre.ts,jacquemartAndre,94,
 mairie10e,paris,1,ready,paris/museums/mairie-10e.ts,mairie10e,154,
-mairie11e,paris,1,blocked,paris/museums/mairie-11e.ts,mairie11e,128,paris/museums/civic.ts#stack
-mairie12e,paris,1,blocked,paris/museums/mairie-12e.ts,mairie12e,133,paris/museums/civic.ts#stack
-mairie13e,paris,1,blocked,paris/museums/mairie-13e.ts,mairie13e,136,paris/museums/civic.ts#stack
-mairie18e,paris,1,blocked,paris/museums/mairie-18e.ts,mairie18e,154,paris/museums/civic.ts#stack
-mairie19e,paris,1,blocked,paris/museums/mairie-19e.ts,mairie19e,148,paris/museums/civic.ts#stack
+mairie11e,paris,1,ready,paris/museums/mairie-11e.ts,mairie11e,128,
+mairie12e,paris,1,ready,paris/museums/mairie-12e.ts,mairie12e,133,
+mairie13e,paris,1,ready,paris/museums/mairie-13e.ts,mairie13e,136,
+mairie18e,paris,1,ready,paris/museums/mairie-18e.ts,mairie18e,154,
+mairie19e,paris,1,ready,paris/museums/mairie-19e.ts,mairie19e,148,
 mairie1er,paris,1,ready,paris/museums/mairie-1er.ts,mairie1er,138,
-mairie20e,paris,1,blocked,paris/museums/mairie-20e.ts,mairie20e,118,paris/museums/civic.ts#stack
+mairie20e,paris,1,ready,paris/museums/mairie-20e.ts,mairie20e,118,
 mairie5e,paris,1,ready,paris/museums/mairie-5e.ts,mairie5e,62,
 mairie6e,paris,1,ready,paris/museums/mairie-6e.ts,mairie6e,126,
 mobilierNational,paris,1,blocked,paris/museums/mobilier-national.ts,mobilierNational,103,paris/museums/modern.ts#archBand paris/museums/modern.ts#piers paris/museums/modern.ts#railX
@@ -2182,14 +2182,14 @@ villaJunot,paris,1,ready,paris/schools/villa-junot.ts,villaJunot,38,
 soubiseCourt,paris,1,ready,paris/soubise-court.ts,soubiseCourt,85,
 gareAlmaRiver,paris,1,ready,paris/stations/alma.ts,gareAlmaRiver,137,
 gareAlmaStreet,paris,1,ready,paris/stations/alma.ts,gareAlmaStreet,137,
-gareDAusterlitz,paris,1,blocked,paris/stations/austerlitz.ts,gareDAusterlitz,97,paris/stations/front.ts#archBand paris/stations/front.ts#clipBox paris/stations/front.ts#engraved paris/stations/front.ts#frontOr paris/stations/front.ts#range paris/stations/front.ts#statue paris/stations/gare-de-lyon.ts#mansard paris/stations/shed.ts#trainShed paris/stations/data.ts#AUSTERLITZ_PARTS paris/stations/data.ts#AUSTERLITZ_SHED
-gareDeBercy,paris,1,blocked,paris/stations/bercy.ts,gareDeBercy,66,paris/stations/front.ts#clipBox paris/stations/front.ts#frontOr paris/stations/shed.ts#platforms paris/stations/data.ts#BERCY_PARTS paris/stations/data.ts#BERCY_SHED
-gareDeLest,paris,1,blocked,paris/stations/gare-de-lest.ts,gareDeLest,112,paris/stations/front.ts#archBand paris/stations/front.ts#clipBox paris/stations/front.ts#engraved paris/stations/front.ts#frontOr paris/stations/front.ts#glazedArch paris/stations/front.ts#range paris/stations/front.ts#statue paris/stations/gare-de-lyon.ts#mansard paris/stations/shed.ts#canopies paris/stations/shed.ts#trainShed paris/stations/data.ts#EST_PARTS paris/stations/data.ts#EST_SHED
-gareDeLyon,paris,1,blocked,paris/stations/gare-de-lyon.ts,gareDeLyon,219,paris/stations/front.ts#archBand paris/stations/front.ts#engraved paris/stations/front.ts#frontAt paris/stations/front.ts#frustum paris/stations/front.ts#statue paris/stations/shed.ts#trainShed paris/stations/data.ts#LYON_PARTS paris/stations/data.ts#LYON_SHED
-gareDuNord,paris,1,blocked,paris/stations/gare-du-nord.ts,gareDuNord,179,paris/stations/front.ts#archBand paris/stations/front.ts#body paris/stations/front.ts#colonnade paris/stations/front.ts#engraved paris/stations/front.ts#frontAt paris/stations/front.ts#glazedArch paris/stations/front.ts#pilaster paris/stations/front.ts#ringOf paris/stations/front.ts#statue paris/stations/shed.ts#trainShed paris/stations/data.ts#NORD_SHED
-gareDuNordShed,paris,1,blocked,paris/stations/gare-du-nord.ts,gareDuNordShed,179,paris/stations/front.ts#archBand paris/stations/front.ts#body paris/stations/front.ts#colonnade paris/stations/front.ts#engraved paris/stations/front.ts#frontAt paris/stations/front.ts#glazedArch paris/stations/front.ts#pilaster paris/stations/front.ts#ringOf paris/stations/front.ts#statue paris/stations/shed.ts#trainShed paris/stations/data.ts#NORD_SHED
-gareMontparnasse,paris,1,blocked,paris/stations/montparnasse.ts,gareMontparnasse,109,paris/stations/front.ts#frontOr paris/stations/shed.ts#platforms paris/stations/data.ts#MONTPARNASSE_PARTS paris/stations/data.ts#MONTPARNASSE_SHED paris/batch2/atlantique.ts#jardinAtlantiqueTop
-gareSaintLazare,paris,1,blocked,paris/stations/saint-lazare.ts,gareSaintLazare,131,paris/stations/front.ts#clipBox paris/stations/front.ts#engraved paris/stations/front.ts#frontOr paris/stations/front.ts#frustum paris/stations/front.ts#range paris/stations/gare-de-lyon.ts#mansard paris/stations/shed.ts#trainShed paris/stations/data.ts#LAZARE_PARTS paris/stations/data.ts#LAZARE_SHED
+gareDAusterlitz,paris,1,ready,paris/stations/austerlitz.ts,gareDAusterlitz,97,
+gareDeBercy,paris,1,ready,paris/stations/bercy.ts,gareDeBercy,66,
+gareDeLest,paris,1,ready,paris/stations/gare-de-lest.ts,gareDeLest,112,
+gareDeLyon,paris,1,ready,paris/stations/gare-de-lyon.ts,gareDeLyon,219,
+gareDuNord,paris,1,ready,paris/stations/gare-du-nord.ts,gareDuNord,179,
+gareDuNordShed,paris,1,ready,paris/stations/gare-du-nord.ts,gareDuNordShed,179,
+gareMontparnasse,paris,1,ready,paris/stations/montparnasse.ts,gareMontparnasse,109,
+gareSaintLazare,paris,1,ready,paris/stations/saint-lazare.ts,gareSaintLazare,131,
 sullyCourt,paris,1,ready,paris/sully-court.ts,sullyCourt,22,
 synagogueAbravanel,-,0,ready,paris/synagogue-abravanel.ts,synagogueAbravanel,121,
 synagogueBoulogne,paris,1,ready,paris/synagogue-boulogne.ts,synagogueBoulogne,122,
@@ -2668,81 +2668,81 @@ mira,sf,1,ready,sf/districts/model-tall.ts,mira,305,
 miraPodium,sf,1,ready,sf/districts/model-tall.ts,spec,305,
 oneOhOneSecond,sf,1,ready,sf/districts/model-tall.ts,oneOhOneSecond,305,
 oneOhOneSecondAtrium,sf,1,ready,sf/districts/model-tall.ts,oneOhOneSecondAtrium,305,
-abnerPhelpsHouse_1111_Oak,sf,1,blocked,sf/districts/notable.ts,abnerPhelpsHouse_1111_Oak,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-alcatrazBuilding64,sf,1,blocked,sf/districts/notable.ts,alcatrazBuilding64,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-alcatrazDockTower,sf,1,blocked,sf/districts/notable.ts,alcatrazDockTower,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-alcatrazOfficersClubRuin,sf,1,blocked,sf/districts/notable.ts,ruinShell,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-alcatrazWardensHouseRuin,sf,1,blocked,sf/districts/notable.ts,ruinShell,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-alhambraTheatre_2330_Polk,sf,1,blocked,sf/districts/notable.ts,alhambraTheatre_2330_Polk,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-apartments_2400_Pacific,sf,1,blocked,sf/districts/notable.ts,apartments_2400_Pacific,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-apartments_4th_Harrison,sf,1,blocked,sf/districts/notable.ts,apartments_4th_Harrison,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-archCrownOffice_King_149167950,sf,1,blocked,sf/districts/notable.ts,archCrownOffice_King_149167950,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-audiffredBuilding_100_Embarcadero,sf,1,blocked,sf/districts/notable.ts,audiffredBuilding_100_Embarcadero,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-batteryMarcusMiller,sf,1,blocked,sf/districts/notable.ts,batteryMarcusMiller,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-bohemianClub_624_Taylor,sf,1,blocked,sf/districts/notable.ts,bohemianClub_624_Taylor,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-brannanApartments_200_Brannan,sf,1,blocked,sf/districts/notable.ts,brannanApartments_200_Brannan,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-cathedralPlaza_Geary,sf,1,blocked,sf/districts/notable.ts,cathedralPlaza_Geary,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-chinaBasinLanding_185_Berry,sf,2,blocked,sf/districts/notable.ts,chinaBasinLanding_185_Berry,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-chinatownYWCA_965_Clay,sf,1,blocked,sf/districts/notable.ts,chinatownYWCA_965_Clay,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-chineseHospitalSign,sf,1,blocked,sf/districts/notable.ts,chineseHospitalSign,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-coastGuardStation_CrissyField,sf,1,blocked,sf/districts/notable.ts,coastGuardStation_CrissyField,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-decoBlock_1015_VanNess,sf,1,blocked,sf/districts/notable.ts,decoBlock_1015_VanNess,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-doelgerBuilding_320_Judah,sf,1,blocked,sf/districts/notable.ts,doelgerBuilding_320_Judah,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-ecPodium_Davis,sf,2,blocked,sf/districts/notable.ts,ecPodium_Davis,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-engineCo2_460_Bush,sf,1,blocked,sf/districts/notable.ts,engineCo2_460_Bush,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-flineShelter,sf,10,blocked,sf/districts/notable.ts,flineShelter,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-fourthChurchScientist_300_Funston,sf,1,blocked,sf/districts/notable.ts,fourthChurchScientist_300_Funston,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-franklinSchool_1430_Scott,sf,1,blocked,sf/districts/notable.ts,franklinSchool_1430_Scott,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-fugaziBank_4_Columbus,sf,1,blocked,sf/districts/notable.ts,fugaziBank_4_Columbus,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-gapHQ_2_Folsom,sf,1,blocked,sf/districts/notable.ts,gapHQ_2_Folsom,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-gguLaw_536_Mission,sf,1,blocked,sf/districts/notable.ts,gguLaw_536_Mission,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-grantSacramentoCorner,sf,1,blocked,sf/districts/notable.ts,grantSacramentoCorner,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-hammettPlace_20,sf,1,blocked,sf/districts/notable.ts,hammettPlace_20,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-hillsBrosRoofSign,sf,1,blocked,sf/districts/notable.ts,hillsBrosRoofSign,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-hotelKabuki_1625_Post,sf,1,blocked,sf/districts/notable.ts,hotelKabuki_1625_Post,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-hotelMetropolis_2_Turk,sf,1,blocked,sf/districts/notable.ts,hotelMetropolis_2_Turk,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-hotelVia_138_King,sf,1,blocked,sf/districts/notable.ts,hotelVia_138_King,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-irvingScottSchool_1060_Tennessee,sf,1,blocked,sf/districts/notable.ts,irvingScottSchool_1060_Tennessee,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-juliusCastle_1541_Montgomery,sf,1,blocked,sf/districts/notable.ts,juliusCastle_1541_Montgomery,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-kearnyTopPlanters,sf,1,blocked,sf/districts/notable.ts,kearnyTopPlanters,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-kongChowTemple_855_Stockton,sf,1,blocked,sf/districts/notable.ts,kongChowTemple_855_Stockton,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-lightHouse_651_Dolores,sf,1,blocked,sf/districts/notable.ts,lightHouse_651_Dolores,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-mallochBuilding_1360_Montgomery,sf,1,blocked,sf/districts/notable.ts,mallochBuilding_1360_Montgomery,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-markerHotel_501_Geary,sf,1,blocked,sf/districts/notable.ts,markerHotel_501_Geary,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-marltonManor_Jones_Eddy,sf,1,blocked,sf/districts/notable.ts,marltonManor_Jones_Eddy,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-metroTheatre_2055_Union,sf,1,blocked,sf/districts/notable.ts,metroTheatre_2055_Union,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-oceanClimateCenter_CrissyField,sf,1,blocked,sf/districts/notable.ts,oceanClimateCenter_CrissyField,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-office_2_Bryant,sf,1,blocked,sf/districts/notable.ts,office_2_Bryant,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-office_235_Second,sf,1,blocked,sf/districts/notable.ts,office_235_Second,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-officersQuarters,sf,7,blocked,sf/districts/notable.ts,officersQuarters,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-officersQuartersNimitz,sf,1,blocked,sf/districts/notable.ts,officersQuarters,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-olympicClub_524_Post,sf,1,blocked,sf/districts/notable.ts,olympicClub_524_Post,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-pacificExchange_301_Pine,sf,1,blocked,sf/districts/notable.ts,pacificExchange_301_Pine,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-paigeMotorCar_1699_VanNess,sf,1,blocked,sf/districts/notable.ts,paigeMotorCar_1699_VanNess,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-pier43FerryArch,sf,1,blocked,sf/districts/notable.ts,pier43FerryArch,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-planningBuilding_1650_Mission,sf,1,blocked,sf/districts/notable.ts,planningBuilding_1650_Mission,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-rialtoBuilding_116_NewMontgomery,sf,1,blocked,sf/districts/notable.ts,rialtoBuilding_116_NewMontgomery,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-ritzCarlton_600_Stockton,sf,1,blocked,sf/districts/notable.ts,ritzCarlton_600_Stockton,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-singChong_Grant_California,sf,1,blocked,sf/districts/notable.ts,singChong_Grant_California,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-singFat_Grant_California,sf,1,blocked,sf/districts/notable.ts,singFat_Grant_California,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-sixCompanies_843_Stockton,sf,1,blocked,sf/districts/notable.ts,sixCompanies_843_Stockton,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-stJohnEvangelist_15th,sf,1,blocked,sf/districts/notable.ts,stJohnEvangelist_15th,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-stJosephsHospital_355_BuenaVista,sf,1,blocked,sf/districts/notable.ts,stJosephsHospital_355_BuenaVista,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-stripeHQ_510_Townsend,sf,1,blocked,sf/districts/notable.ts,stripeHQ_510_Townsend,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-swedishAmericanHall_2174_Market,sf,1,blocked,sf/districts/notable.ts,swedishAmericanHall_2174_Market,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-telephoneExchange_743_Washington,sf,1,blocked,sf/districts/notable.ts,telephoneExchange_743_Washington,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-templeEmanuEl,sf,1,blocked,sf/districts/notable.ts,templeEmanuEl,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-theChateau_2701_VanNess,sf,1,blocked,sf/districts/notable.ts,theChateau_2701_VanNess,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-thePacific_2121_Webster,sf,1,blocked,sf/districts/notable.ts,thePacific_2121_Webster,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-torpedoAssembly_YBI,sf,1,blocked,sf/districts/notable.ts,torpedoAssembly_YBI,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-uberHQ1_1455_3rd,sf,1,blocked,sf/districts/notable.ts,uberHQ1_1455_3rd,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-uberHQ2_1515_3rd,sf,1,blocked,sf/districts/notable.ts,uberHQ2_1515_3rd,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-victoriaTheatre_2961_16th,sf,1,blocked,sf/districts/notable.ts,victoriaTheatre_2961_16th,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-websterBridge_Geary,sf,1,blocked,sf/districts/notable.ts,websterBridge_Geary,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-whittierMansion_2090_Jackson,sf,1,blocked,sf/districts/notable.ts,whittierMansion_2090_Jackson,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-ywcaResidence_940_Powell,sf,1,blocked,sf/districts/notable.ts,ywcaResidence_940_Powell,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-zincApartments_8th_Brannan,sf,1,blocked,sf/districts/notable.ts,zincApartments_8th_Brannan,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
-zyngaHQ_650_Townsend,sf,1,blocked,sf/districts/notable.ts,zyngaHQ_650_Townsend,10092,../../city/sf/bridges.ts#CATHEDRAL_PLAZA_RING ../../city/sf/bridges.ts#CATHEDRAL_HOLE sf/ec4-podium.ts#soffit sf/ec4-podium.ts#piers
+abnerPhelpsHouse_1111_Oak,sf,1,blocked,sf/districts/notable.ts,abnerPhelpsHouse_1111_Oak,10092,sf/ec4-podium.ts#piers
+alcatrazBuilding64,sf,1,blocked,sf/districts/notable.ts,alcatrazBuilding64,10092,sf/ec4-podium.ts#piers
+alcatrazDockTower,sf,1,blocked,sf/districts/notable.ts,alcatrazDockTower,10092,sf/ec4-podium.ts#piers
+alcatrazOfficersClubRuin,sf,1,blocked,sf/districts/notable.ts,ruinShell,10092,sf/ec4-podium.ts#piers
+alcatrazWardensHouseRuin,sf,1,blocked,sf/districts/notable.ts,ruinShell,10092,sf/ec4-podium.ts#piers
+alhambraTheatre_2330_Polk,sf,1,blocked,sf/districts/notable.ts,alhambraTheatre_2330_Polk,10092,sf/ec4-podium.ts#piers
+apartments_2400_Pacific,sf,1,blocked,sf/districts/notable.ts,apartments_2400_Pacific,10092,sf/ec4-podium.ts#piers
+apartments_4th_Harrison,sf,1,blocked,sf/districts/notable.ts,apartments_4th_Harrison,10092,sf/ec4-podium.ts#piers
+archCrownOffice_King_149167950,sf,1,blocked,sf/districts/notable.ts,archCrownOffice_King_149167950,10092,sf/ec4-podium.ts#piers
+audiffredBuilding_100_Embarcadero,sf,1,blocked,sf/districts/notable.ts,audiffredBuilding_100_Embarcadero,10092,sf/ec4-podium.ts#piers
+batteryMarcusMiller,sf,1,blocked,sf/districts/notable.ts,batteryMarcusMiller,10092,sf/ec4-podium.ts#piers
+bohemianClub_624_Taylor,sf,1,blocked,sf/districts/notable.ts,bohemianClub_624_Taylor,10092,sf/ec4-podium.ts#piers
+brannanApartments_200_Brannan,sf,1,blocked,sf/districts/notable.ts,brannanApartments_200_Brannan,10092,sf/ec4-podium.ts#piers
+cathedralPlaza_Geary,sf,1,blocked,sf/districts/notable.ts,cathedralPlaza_Geary,10092,sf/ec4-podium.ts#piers
+chinaBasinLanding_185_Berry,sf,2,blocked,sf/districts/notable.ts,chinaBasinLanding_185_Berry,10092,sf/ec4-podium.ts#piers
+chinatownYWCA_965_Clay,sf,1,blocked,sf/districts/notable.ts,chinatownYWCA_965_Clay,10092,sf/ec4-podium.ts#piers
+chineseHospitalSign,sf,1,blocked,sf/districts/notable.ts,chineseHospitalSign,10092,sf/ec4-podium.ts#piers
+coastGuardStation_CrissyField,sf,1,blocked,sf/districts/notable.ts,coastGuardStation_CrissyField,10092,sf/ec4-podium.ts#piers
+decoBlock_1015_VanNess,sf,1,blocked,sf/districts/notable.ts,decoBlock_1015_VanNess,10092,sf/ec4-podium.ts#piers
+doelgerBuilding_320_Judah,sf,1,blocked,sf/districts/notable.ts,doelgerBuilding_320_Judah,10092,sf/ec4-podium.ts#piers
+ecPodium_Davis,sf,2,blocked,sf/districts/notable.ts,ecPodium_Davis,10092,sf/ec4-podium.ts#piers
+engineCo2_460_Bush,sf,1,blocked,sf/districts/notable.ts,engineCo2_460_Bush,10092,sf/ec4-podium.ts#piers
+flineShelter,sf,10,blocked,sf/districts/notable.ts,flineShelter,10092,sf/ec4-podium.ts#piers
+fourthChurchScientist_300_Funston,sf,1,blocked,sf/districts/notable.ts,fourthChurchScientist_300_Funston,10092,sf/ec4-podium.ts#piers
+franklinSchool_1430_Scott,sf,1,blocked,sf/districts/notable.ts,franklinSchool_1430_Scott,10092,sf/ec4-podium.ts#piers
+fugaziBank_4_Columbus,sf,1,blocked,sf/districts/notable.ts,fugaziBank_4_Columbus,10092,sf/ec4-podium.ts#piers
+gapHQ_2_Folsom,sf,1,blocked,sf/districts/notable.ts,gapHQ_2_Folsom,10092,sf/ec4-podium.ts#piers
+gguLaw_536_Mission,sf,1,blocked,sf/districts/notable.ts,gguLaw_536_Mission,10092,sf/ec4-podium.ts#piers
+grantSacramentoCorner,sf,1,blocked,sf/districts/notable.ts,grantSacramentoCorner,10092,sf/ec4-podium.ts#piers
+hammettPlace_20,sf,1,blocked,sf/districts/notable.ts,hammettPlace_20,10092,sf/ec4-podium.ts#piers
+hillsBrosRoofSign,sf,1,blocked,sf/districts/notable.ts,hillsBrosRoofSign,10092,sf/ec4-podium.ts#piers
+hotelKabuki_1625_Post,sf,1,blocked,sf/districts/notable.ts,hotelKabuki_1625_Post,10092,sf/ec4-podium.ts#piers
+hotelMetropolis_2_Turk,sf,1,blocked,sf/districts/notable.ts,hotelMetropolis_2_Turk,10092,sf/ec4-podium.ts#piers
+hotelVia_138_King,sf,1,blocked,sf/districts/notable.ts,hotelVia_138_King,10092,sf/ec4-podium.ts#piers
+irvingScottSchool_1060_Tennessee,sf,1,blocked,sf/districts/notable.ts,irvingScottSchool_1060_Tennessee,10092,sf/ec4-podium.ts#piers
+juliusCastle_1541_Montgomery,sf,1,blocked,sf/districts/notable.ts,juliusCastle_1541_Montgomery,10092,sf/ec4-podium.ts#piers
+kearnyTopPlanters,sf,1,blocked,sf/districts/notable.ts,kearnyTopPlanters,10092,sf/ec4-podium.ts#piers
+kongChowTemple_855_Stockton,sf,1,blocked,sf/districts/notable.ts,kongChowTemple_855_Stockton,10092,sf/ec4-podium.ts#piers
+lightHouse_651_Dolores,sf,1,blocked,sf/districts/notable.ts,lightHouse_651_Dolores,10092,sf/ec4-podium.ts#piers
+mallochBuilding_1360_Montgomery,sf,1,blocked,sf/districts/notable.ts,mallochBuilding_1360_Montgomery,10092,sf/ec4-podium.ts#piers
+markerHotel_501_Geary,sf,1,blocked,sf/districts/notable.ts,markerHotel_501_Geary,10092,sf/ec4-podium.ts#piers
+marltonManor_Jones_Eddy,sf,1,blocked,sf/districts/notable.ts,marltonManor_Jones_Eddy,10092,sf/ec4-podium.ts#piers
+metroTheatre_2055_Union,sf,1,blocked,sf/districts/notable.ts,metroTheatre_2055_Union,10092,sf/ec4-podium.ts#piers
+oceanClimateCenter_CrissyField,sf,1,blocked,sf/districts/notable.ts,oceanClimateCenter_CrissyField,10092,sf/ec4-podium.ts#piers
+office_2_Bryant,sf,1,blocked,sf/districts/notable.ts,office_2_Bryant,10092,sf/ec4-podium.ts#piers
+office_235_Second,sf,1,blocked,sf/districts/notable.ts,office_235_Second,10092,sf/ec4-podium.ts#piers
+officersQuarters,sf,7,blocked,sf/districts/notable.ts,officersQuarters,10092,sf/ec4-podium.ts#piers
+officersQuartersNimitz,sf,1,blocked,sf/districts/notable.ts,officersQuarters,10092,sf/ec4-podium.ts#piers
+olympicClub_524_Post,sf,1,blocked,sf/districts/notable.ts,olympicClub_524_Post,10092,sf/ec4-podium.ts#piers
+pacificExchange_301_Pine,sf,1,blocked,sf/districts/notable.ts,pacificExchange_301_Pine,10092,sf/ec4-podium.ts#piers
+paigeMotorCar_1699_VanNess,sf,1,blocked,sf/districts/notable.ts,paigeMotorCar_1699_VanNess,10092,sf/ec4-podium.ts#piers
+pier43FerryArch,sf,1,blocked,sf/districts/notable.ts,pier43FerryArch,10092,sf/ec4-podium.ts#piers
+planningBuilding_1650_Mission,sf,1,blocked,sf/districts/notable.ts,planningBuilding_1650_Mission,10092,sf/ec4-podium.ts#piers
+rialtoBuilding_116_NewMontgomery,sf,1,blocked,sf/districts/notable.ts,rialtoBuilding_116_NewMontgomery,10092,sf/ec4-podium.ts#piers
+ritzCarlton_600_Stockton,sf,1,blocked,sf/districts/notable.ts,ritzCarlton_600_Stockton,10092,sf/ec4-podium.ts#piers
+singChong_Grant_California,sf,1,blocked,sf/districts/notable.ts,singChong_Grant_California,10092,sf/ec4-podium.ts#piers
+singFat_Grant_California,sf,1,blocked,sf/districts/notable.ts,singFat_Grant_California,10092,sf/ec4-podium.ts#piers
+sixCompanies_843_Stockton,sf,1,blocked,sf/districts/notable.ts,sixCompanies_843_Stockton,10092,sf/ec4-podium.ts#piers
+stJohnEvangelist_15th,sf,1,blocked,sf/districts/notable.ts,stJohnEvangelist_15th,10092,sf/ec4-podium.ts#piers
+stJosephsHospital_355_BuenaVista,sf,1,blocked,sf/districts/notable.ts,stJosephsHospital_355_BuenaVista,10092,sf/ec4-podium.ts#piers
+stripeHQ_510_Townsend,sf,1,blocked,sf/districts/notable.ts,stripeHQ_510_Townsend,10092,sf/ec4-podium.ts#piers
+swedishAmericanHall_2174_Market,sf,1,blocked,sf/districts/notable.ts,swedishAmericanHall_2174_Market,10092,sf/ec4-podium.ts#piers
+telephoneExchange_743_Washington,sf,1,blocked,sf/districts/notable.ts,telephoneExchange_743_Washington,10092,sf/ec4-podium.ts#piers
+templeEmanuEl,sf,1,blocked,sf/districts/notable.ts,templeEmanuEl,10092,sf/ec4-podium.ts#piers
+theChateau_2701_VanNess,sf,1,blocked,sf/districts/notable.ts,theChateau_2701_VanNess,10092,sf/ec4-podium.ts#piers
+thePacific_2121_Webster,sf,1,blocked,sf/districts/notable.ts,thePacific_2121_Webster,10092,sf/ec4-podium.ts#piers
+torpedoAssembly_YBI,sf,1,blocked,sf/districts/notable.ts,torpedoAssembly_YBI,10092,sf/ec4-podium.ts#piers
+uberHQ1_1455_3rd,sf,1,blocked,sf/districts/notable.ts,uberHQ1_1455_3rd,10092,sf/ec4-podium.ts#piers
+uberHQ2_1515_3rd,sf,1,blocked,sf/districts/notable.ts,uberHQ2_1515_3rd,10092,sf/ec4-podium.ts#piers
+victoriaTheatre_2961_16th,sf,1,blocked,sf/districts/notable.ts,victoriaTheatre_2961_16th,10092,sf/ec4-podium.ts#piers
+websterBridge_Geary,sf,1,blocked,sf/districts/notable.ts,websterBridge_Geary,10092,sf/ec4-podium.ts#piers
+whittierMansion_2090_Jackson,sf,1,blocked,sf/districts/notable.ts,whittierMansion_2090_Jackson,10092,sf/ec4-podium.ts#piers
+ywcaResidence_940_Powell,sf,1,blocked,sf/districts/notable.ts,ywcaResidence_940_Powell,10092,sf/ec4-podium.ts#piers
+zincApartments_8th_Brannan,sf,1,blocked,sf/districts/notable.ts,zincApartments_8th_Brannan,10092,sf/ec4-podium.ts#piers
+zyngaHQ_650_Townsend,sf,1,blocked,sf/districts/notable.ts,zyngaHQ_650_Townsend,10092,sf/ec4-podium.ts#piers
 dutchWindmill,sf,1,ready,sf/districts/parks.ts,smockTower,257,
 murphyWindmill,sf,1,ready,sf/districts/parks.ts,smockTower,257,
 fifteenHundredMissionRebuilt,sf,1,ready,sf/districts/rebuild-e15.ts,spec,97,
@@ -2943,59 +2943,59 @@ towersAtRincon,sf,1,ready,sf/embarcadero-south.ts,towersAtRincon,216,
 twoOOneSpear,sf,1,ready,sf/embarcadero-south.ts,twoOOneSpear,216,
 embarcaderoPodium,sf,1,blocked,sf/embarcadero.ts,embarcaderoPodium,359,parts.ts#deckCut ../../city/sf/bridges.ts#EMBARCADERO_PODIUM_DECKS ../../city/sf/bridges.ts#EC_PODIUM_Y
 oneMaritimeGrassCourt,sf,1,blocked,sf/embarcadero.ts,oneMaritimeGrassCourt,359,parts.ts#deckCut ../../city/sf/bridges.ts#EMBARCADERO_PODIUM_DECKS ../../city/sf/bridges.ts#EC_PODIUM_Y
-kit_arcade,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#rake parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_arcade_naive,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#rake parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_arcade_piers,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#rake parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_archedPane,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#rake parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_bladeSign,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#rake parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_bulbText,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#rake parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_colonnade,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#rake parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_colonnade_naive,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#rake parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_crown_balustrade,-,0,blocked,sf/experiments/kit-demo.ts,crownedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#rake parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_crown_dome,-,0,blocked,sf/experiments/kit-demo.ts,crownedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#rake parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_crown_hip,-,0,blocked,sf/experiments/kit-demo.ts,crownedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#rake parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_crown_lantern,-,0,blocked,sf/experiments/kit-demo.ts,crownedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#rake parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_crown_mansard,-,0,blocked,sf/experiments/kit-demo.ts,crownedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#rake parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_crown_mast,-,0,blocked,sf/experiments/kit-demo.ts,crownedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#rake parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_crown_parapet,-,0,blocked,sf/experiments/kit-demo.ts,crownedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#rake parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_crown_pyramid,-,0,blocked,sf/experiments/kit-demo.ts,crownedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#rake parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_crown_sawtooth,-,0,blocked,sf/experiments/kit-demo.ts,crownedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#rake parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_crown_sliced,-,0,blocked,sf/experiments/kit-demo.ts,crownedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#rake parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_crown_spire,-,0,blocked,sf/experiments/kit-demo.ts,crownedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#rake parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_crown_spires,-,0,blocked,sf/experiments/kit-demo.ts,crownedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#rake parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_crown_stepped,-,0,blocked,sf/experiments/kit-demo.ts,crownedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#rake parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_cupola,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#rake parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_face_bands,-,0,blocked,sf/experiments/kit-demo.ts,facedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#rake parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_face_bays,-,0,blocked,sf/experiments/kit-demo.ts,facedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#rake parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_face_blank,-,0,blocked,sf/experiments/kit-demo.ts,facedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#rake parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_face_curtain,-,0,blocked,sf/experiments/kit-demo.ts,facedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#rake parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_face_fins,-,0,blocked,sf/experiments/kit-demo.ts,facedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#rake parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_face_punched,-,0,blocked,sf/experiments/kit-demo.ts,facedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#rake parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_face_punched_arched,-,0,blocked,sf/experiments/kit-demo.ts,facedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#rake parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_face_xbrace,-,0,blocked,sf/experiments/kit-demo.ts,facedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#rake parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_faceOn,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#rake parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_marquee,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#rake parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_pane,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#rake parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_panelOn,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#rake parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_pediment,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#rake parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_pinnacle,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#rake parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_pointedPane,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#rake parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_quoins,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#rake parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_ramp,-,0,blocked,sf/experiments/kit-demo.ts,(computed),1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#rake parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_sign_engraved,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#rake parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_sign_flat,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#rake parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_sign_halo,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#rake parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_sign_panel,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#rake parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_sign_roman,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#rake parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_sign_script,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#rake parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_sign_slab,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#rake parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_sign_vertical,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#rake parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_signText,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#rake parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_signText_lit,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#rake parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_spireOn,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#rake parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_stripRoof,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#rake parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_turret,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#rake parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_windows,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#rake parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_arcade,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_arcade_naive,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_arcade_piers,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_archedPane,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_bladeSign,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_bulbText,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_colonnade,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_colonnade_naive,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_crown_balustrade,-,0,blocked,sf/experiments/kit-demo.ts,crownedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_crown_dome,-,0,blocked,sf/experiments/kit-demo.ts,crownedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_crown_hip,-,0,blocked,sf/experiments/kit-demo.ts,crownedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_crown_lantern,-,0,blocked,sf/experiments/kit-demo.ts,crownedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_crown_mansard,-,0,blocked,sf/experiments/kit-demo.ts,crownedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_crown_mast,-,0,blocked,sf/experiments/kit-demo.ts,crownedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_crown_parapet,-,0,blocked,sf/experiments/kit-demo.ts,crownedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_crown_pyramid,-,0,blocked,sf/experiments/kit-demo.ts,crownedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_crown_sawtooth,-,0,blocked,sf/experiments/kit-demo.ts,crownedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_crown_sliced,-,0,blocked,sf/experiments/kit-demo.ts,crownedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_crown_spire,-,0,blocked,sf/experiments/kit-demo.ts,crownedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_crown_spires,-,0,blocked,sf/experiments/kit-demo.ts,crownedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_crown_stepped,-,0,blocked,sf/experiments/kit-demo.ts,crownedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_cupola,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_face_bands,-,0,blocked,sf/experiments/kit-demo.ts,facedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_face_bays,-,0,blocked,sf/experiments/kit-demo.ts,facedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_face_blank,-,0,blocked,sf/experiments/kit-demo.ts,facedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_face_curtain,-,0,blocked,sf/experiments/kit-demo.ts,facedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_face_fins,-,0,blocked,sf/experiments/kit-demo.ts,facedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_face_punched,-,0,blocked,sf/experiments/kit-demo.ts,facedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_face_punched_arched,-,0,blocked,sf/experiments/kit-demo.ts,facedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_face_xbrace,-,0,blocked,sf/experiments/kit-demo.ts,facedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_faceOn,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_marquee,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_pane,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_panelOn,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_pediment,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_pinnacle,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_pointedPane,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_quoins,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_ramp,-,0,blocked,sf/experiments/kit-demo.ts,(computed),1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_sign_engraved,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_sign_flat,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_sign_halo,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_sign_panel,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_sign_roman,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_sign_script,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_sign_slab,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_sign_vertical,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_signText,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_signText_lit,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_spireOn,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_stripRoof,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_turret,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_windows,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
 berkeleyDowntown,-,0,ready,sf/far-clusters.ts,berkeleyDowntown,200,
 burlingameShore,-,0,ready,sf/far-clusters.ts,burlingameShore,200,
 emeryvilleTowers,-,0,ready,sf/far-clusters.ts,emeryvilleTowers,200,
@@ -3026,7 +3026,7 @@ leviPlazaFountain,sf,1,ready,sf/fountains.ts,leviPlazaFountain,203,
 sanFranciscoMint,sf,1,ready,sf/fountains.ts,sanFranciscoMint,203,
 yodaFountain,sf,1,ready,sf/fountains.ts,yodaFountain,203,
 fremont181,sf,1,ready,sf/fremont181.ts,fremont181,88,
-galileoHigh,sf,1,blocked,sf/galileo.ts,galileoHigh,137,sf/ec4-podium.ts#soffit
+galileoHigh,sf,1,ready,sf/galileo.ts,galileoHigh,137,
 garfieldMonument,sf,1,ready,sf/garfield.ts,garfieldMonument,146,
 ggCommonsGateway,sf,1,ready,sf/gg-commons.ts,ggCommonsGateway,166,
 ggCommonsHouse,sf,19,ready,sf/gg-commons.ts,ggCommonsHouse,166,
@@ -3058,7 +3058,7 @@ sfghWard30,sf,1,ready,sf/hospitals.ts,sfghBrick,196,
 sfghWard40,sf,1,ready,sf/hospitals.ts,sfghBrick,196,
 sfghWard50,sf,1,ready,sf/hospitals.ts,sfghBrick,196,
 zuckerbergSFGH,sf,1,ready,sf/hospitals.ts,zuckerbergSFGH,196,
-huaZangSi,sf,1,blocked,sf/hua-zang-si.ts,huaZangSi,115,sf/macang.ts#frontFrame
+huaZangSi,sf,1,ready,sf/hua-zang-si.ts,huaZangSi,115,
 hydeStreetPier,sf,1,ready,sf/hyde-pier.ts,hydeStreetPier,82,
 ica_345_montgomery,sf,1,ready,sf/ica-montgomery.ts,ica_345_montgomery,245,
 kezarField,sf,1,ready,sf/kezar.ts,kezarField,120,
@@ -3082,6 +3082,7 @@ shaarZahav,sf,1,ready,sf/kit-churches.ts,shaarZahav,290,
 shrineOfSaintFrancis,sf,1,ready,sf/kit-churches.ts,shrineOfSaintFrancis,290,
 southVanNessBrickChurch,sf,1,ready,sf/kit-churches.ts,southVanNessBrickChurch,290,
 stJohnsPresbyterian,sf,1,ready,sf/kit-churches.ts,stJohnsPresbyterian,290,
+stVincentDePaulSanFrancisco,sf,1,ready,sf/kit-churches.ts,stVincentDePaulSanFrancisco,290,
 swedenborgianChurch,sf,1,ready,sf/kit-churches.ts,swedenborgianChurch,290,
 legionFountain,sf,1,ready,sf/legion.ts,legionFountain,266,
 legionOfHonor,sf,1,V,sf/legion.ts,legionOfHonor,266,
@@ -3929,7 +3930,7 @@ potreroStack,sf,1,ready,sf/speaker-towers.ts,potreroStack,64,
 speakerTowerEast,sf,1,ready,sf/speaker-towers.ts,speakerTower,64,
 speakerTowerWest,sf,1,ready,sf/speaker-towers.ts,speakerTower,64,
 stAnneOfTheSunset_850_Judah,sf,1,ready,sf/st-anne.ts,stAnneOfTheSunset_850_Judah,374,
-saintIgnatiusChurch,sf,1,blocked,sf/st-ignatius.ts,saintIgnatiusChurch,175,sf/macang.ts#frontFrame
+saintIgnatiusChurch,sf,1,ready,sf/st-ignatius.ts,saintIgnatiusChurch,175,
 stMarysCathedral,sf,1,ready,sf/st-marys.ts,stMarysCathedral,107,
 e12_stevensonPlace_149840694,-,0,ready,sf/stevenson-place.ts,e12_stevensonPlace_149840694,152,
 goldenGateCarousel,sf,1,ready,sf/strawberry-hill.ts,goldenGateCarousel,373,

@@ -58,6 +58,7 @@
 #include "ground_distant.h"
 #include "lm_shadows.hpp"
 #include "quality.h"
+#include "rotors_port.h"
 
 namespace gp {
 using namespace godot;
@@ -134,7 +135,9 @@ inline String bbox(const geo::MeshBuilder& b) {
 }
 // `tag` separates the materials one TS material name stands for here (the same cartoonStatic is a painted layer for markings, opaque for furniture).
 // `mm` set: `mesh` is one shared model drawn `ninst` times (MultiMeshInstance3D); `nt` is then the model's triangles, nt * ninst the drawn ones.
-struct Part { std::string name, mat, tag; int pri = 0; int special = 0; std::string key; std::shared_ptr<LayersShared> sh; PackedMesh d; Ref<ArrayMesh> mesh; Ref<MultiMesh> mm; int64_t nv = 0, nt = 0, ninst = 0; };
+struct Part { std::string name, mat, tag; int pri = 0; int special = 0; std::string key; std::shared_ptr<LayersShared> sh; PackedMesh d; Ref<ArrayMesh> mesh; Ref<MultiMesh> mm; int64_t nv = 0, nt = 0, ninst = 0;
+  std::vector<double> rotor;  // a landmark's turning part (rotors_port.h RotorSpin::setup): pivot xyz, turn, scale, axis xyz, rate, phase; empty for everything else
+};
 struct TileGround {
   std::vector<Part> parts;
   std::vector<std::pair<std::string, Ref<Image>>> images;  // textures the parts need that no earlier tile brought: "roads/<s>.png", "walls/<p>.png", "rocks"
@@ -512,7 +515,7 @@ struct GroundBuilder {
     lms.push_back(std::move(m));
   }
 
-  bool buildLandmark(LM& m, geo::MeshBuilder& out, geo::MeshBuilder* shHard = nullptr, geo::MeshBuilder* shSoft = nullptr, std::vector<double>* clocks = nullptr) {
+  bool buildLandmark(LM& m, geo::MeshBuilder& out, geo::MeshBuilder* shHard = nullptr, geo::MeshBuilder* shSoft = nullptr, std::vector<double>* clocks = nullptr, std::vector<lmk::Output::Rotor>* rotors = nullptr) {
     const auto hAt = [this](double x, double z) { return city->terrain->heightAt(x, z); };
     lmk::Output o;
     m.in.keepLocal = shHard && shSoft;
@@ -535,6 +538,7 @@ struct GroundBuilder {
     }
     out.positions = std::move(o.positions); out.normals = std::move(o.normals); out.uvs = std::move(o.uvs); out.colors = std::move(o.colors); out.indices = std::move(o.indices);
     if (clocks) *clocks = std::move(o.clocks);
+    if (rotors) *rotors = std::move(o.rotors);
     return true;
   }
 
@@ -630,7 +634,8 @@ struct GroundBuilder {
       try {
         geo::MeshBuilder mb, lmHard, lmSoft;
         std::vector<double> lmClocks;
-        if (!buildLandmark(m, mb, &lmHard, &lmSoft, &lmClocks) || mb.indices.empty()) continue;
+        std::vector<lmk::Output::Rotor> lmRotors;
+        if (!buildLandmark(m, mb, &lmHard, &lmSoft, &lmClocks, &lmRotors) || mb.indices.empty()) continue;
         // landmarks.ts:1903 a tile's landmarks' shadows are one hard and one soft mesh per home tile (here: the owning tile's parts)
         if (!sp_lm_enabled()) { lmHard = geo::MeshBuilder(); lmSoft = geo::MeshBuilder(); }
         for (int s2 = 0; s2 < 2; s2++) {
@@ -643,7 +648,17 @@ struct GroundBuilder {
         }
         Part p; p.name = "landmark_" + m.name; p.mat = m.stone ? "cartoonLandmark" : "cartoonLandmarkPlain"; p.pri = 0;
         p.d = pack(mb, true);
+        const std::string lmMat = p.mat;
         out.parts.push_back(std::move(p)); out.landmarks++;
+        // landmarks.ts:1855 rotors.ts Rotors.raise: each turning part its own node in the model's material, spun about its hub (RotorSpin)
+        if (gq::cfg().rotors != 0 && !std::getenv("GP_NOROTORS")) for (const lmk::Output::Rotor& r : lmRotors) {
+          geo::MeshBuilder rb; rb.positions = r.positions; rb.normals = r.normals; rb.uvs = r.uvs; rb.colors = r.colors; rb.indices = r.indices;
+          Part rp; rp.name = "rotor:" + m.name + ":" + std::to_string(r.k); rp.mat = lmMat; rp.pri = 0; rp.d = pack(rb, true);
+          const double TAU = 2 * 3.141592653589793;
+          rp.rotor = {r.pivot[0], r.pivot[1], r.pivot[2], r.rotation, r.scale, r.axis[0], r.axis[1], r.axis[2], (r.rpm / 60) * 3.141592653589793 * 2, std::fmod(r.k * 1.3 + (double)m.name.size(), TAU)};
+          out.parts.push_back(std::move(rp));
+          if (std::getenv("GP_ROTORLOG")) std::fprintf(stderr, "[rotors] %s:%d at %.1f,%.1f,%.1f rpm %.2f\n", m.name.c_str(), r.k, r.pivot[0], r.pivot[1], r.pivot[2], r.rpm);
+        }
         need(out, "rock", "/public/rocks/textures/rock_grey_diff.jpg", true);
         // landmarks.ts:1854 clocks.ts Clocks.raise: the hands of the model's clock dials (clockFace), the same part and material as a street clock's (clock-hands-port turns them with the time)
         if (!lmClocks.empty() && gq::cfg().clockHands != 0 && !std::getenv("GP_NOCLOCKS")) {
@@ -898,6 +913,7 @@ inline Node3D* makeNode(const Part& pt, const Ref<ShaderMaterial>& mat, const St
     return mi;
   }
   pt.mesh->surface_set_material(0, mat);
+  if (!pt.rotor.empty()) { RotorSpin* rs = memnew(RotorSpin); rs->set_name(name); rs->set_mesh(pt.mesh); rs->setup(pt.rotor); return rs; }  // rotors.ts: a landmark's turning part
   MeshInstance3D* mi = memnew(MeshInstance3D);
   mi->set_name(name); mi->set_mesh(pt.mesh);
   if (startsWith(pt.name, "ivy:") && gq::cfg().ivyRange > 0) mi->set_visibility_range_end((float)gq::cfg().ivyRange);  // building-ivy.ts: mobile draws the ivy of the walls near only
