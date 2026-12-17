@@ -149,9 +149,9 @@ Golden: port/golden/landmarks.ts (reads non-exported landmarks.ts functions from
 - Godot: lmk::Output::rotors -> ground_port.h makes one Part per rotor (same landmark material) -> makeNode builds a RotorSpin
   (rotors_port.h/.cpp), posed each frame from the monotonic clock (angle wrapped in double, never accumulated). quality.h `rotors`, GP_NOROTORS,
   GP_ROTORLOG.
-- TODO grounds (Godot): landmarks.ts:1828 turns each ring into world metres (same turn/scale as the mesh) and calls `onGround`, which game.ts:1230
-  wires to city.paveGround (draped paving over the tile's grass, city.ts:3053/4153) plus clearing trees/plants there. Needs lmk::Output to carry
-  the world rings and the tile ground pass (ground_port.h) to drape a paving layer and clear vegetation in them.
-- TODO decks (Godot): landmarks.ts:1813 turns each deck into world metres (y = placement y + d.y * scale, spacing * scale) into Landmarks.decks;
-  game.ts:4183 hands them to plants.ts/vegetation.ts to lattice-plant trees (keepOff, trees, spacing, form) and shrubs on the raised deck. Needs the
-  vegetation port to accept raised planting areas at a given height.
+- grounds/decks in Godot (lmGD, 2026-12-17): lmk::Output carries world `grounds` (x,z rings) and `decks` (landmarks.ts:1813/1828 transform; spacing * scale,
+  keepOff unscaled, bed = keepOff given). ground_port.h tile(): decks -> TileGround::decks -> VegShared::tile plants them in the same job (trees: new
+  geo/veg/park_planting.hpp deckPlantings/deckRow, golden port/golden/deck-plantings.ts + tests/deck_plantings_test.cpp, 7 cases exact; shrubs:
+  plantTile / bedPlanting at the deck's y, key deck:N, never cleared). Grounds, once per landmark (LM::grounded): City::pavedGrounds (city_ground.hpp
+  drapes them), VegShared::clear (trees + plants), and every tile the ring's box reaches is rebuilt (GroundShared::groundRe, drained by ride_port).
+  CityPort (--shot) clears but does not rebuild. Not done: deck trees' leaf shade (vegetation.ts castShadows at y). GP_NODECKS, GP_NOGROUNDS, GP_GROUNDLOG.

@@ -5,6 +5,7 @@
 #include <unordered_map>
 #include "paris_versailles_orangerie.hpp"
 #include "sf_van_ness.hpp"
+#include "sf_lmt26.hpp"
 
 namespace geo {
 namespace lmpc {
@@ -14,6 +15,7 @@ inline const std::unordered_map<std::string, Fn>& tbl() {
   static const std::unordered_map<std::string, Fn> T = {
     {"versaillesOrangerie", &geo::versaillesOrangerie},
     {"sfusdAdministration", &geo::van_ness_ts::sfusd}, {"civicBuilding35176281", &geo::van_ness_ts::grove101},
+    {"foxPlaza", &geo::lmt26_ts::foxPlaza}, {"nourseTheater", &geo::lmt26_ts::nourse}, {"orpheumTheatre", &geo::lmt26_ts::orpheum},
   };
   return T;
 }

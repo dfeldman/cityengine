@@ -11,6 +11,7 @@
 namespace geo {
 namespace lmt23_tea_landscape_ts {
 using namespace lmt23_tea_layout_ts;
+using lmt23_tea_layout_ts::Pt;  // hides geo::Pt from headers included earlier (Godot include order)
 
 using LP = std::array<double, 2>;
 inline const double MIDX = -5110, MIDZ = -2530;  // :44

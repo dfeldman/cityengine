@@ -858,7 +858,7 @@ sf/clarke-mansion.ts	lmT16	2026-12-17	done
 sf/dahlia-dell.ts	lmT16	2026-12-17	done	
 sf/de-young-garden.ts	lmT16	2026-12-17	done	
 sf/districts/stations.ts	lmT16	2026-12-17	done	
-sf/districts/transbay.ts	lmT22	2026-12-17	claim	salesforceTransitCenter
+sf/districts/transbay.ts	lmT22	2026-12-17	done	salesforceTransitCenter (sf_lmt22_transbay.hpp; grounds+decks real, signs no-op)
 sf/ec4-podium.ts	lmT16	2026-12-17	done	
 sf/embarcadero.ts	lmT16	2026-12-17	done	
 sf/federal-building.ts	lmT16	2026-12-17	done	
@@ -954,18 +954,58 @@ paris/curial/towers.ts	lmT19	2026-12-17	claim	paris_lmt19_small*.hpp
 sf/civic/van-ness.ts	lmPC	2026-12-17	claim	polygon_clipping.hpp + lmpc.hpp
 paris/versailles/communs.ts#versaillesOrangerie	lmPC	2026-12-17	claim	Orangerie only (polygon-clipping difference), lmpc.hpp
 sf/sfmoma.ts	lmT21	2026-12-17	claim	sf_lmt21_sfmoma.hpp
-sf/showpieces/russ-building.ts	lmT22	2026-12-17	claim	russBuilding
+sf/showpieces/russ-building.ts	lmT22	2026-12-17	done	russBuilding (sf_lmt22_russ.hpp)
 paris/defense2/archipel.ts	lmT19	2026-12-17	claim	paris_lmt19_archipel.hpp
-sf/showpieces/phelan-building.ts	lmT22	2026-12-17	claim	phelanBuilding
+sf/showpieces/phelan-building.ts	lmT22	2026-12-17	done	phelanBuilding (sf_lmt22_phelan.hpp)
 paris/monuments/memorial-shoah.ts	lmT19	2026-12-17	claim	paris_lmt19_shoah.hpp
-sf/tea-garden.ts	lmT23	2026-12-17	claim	sf_lmt23_*.hpp
-sf/tea-garden-pagoda.ts	lmT23	2026-12-17	claim	sf_lmt23_*.hpp
-sf/tea-garden-main-gate.ts	lmT23	2026-12-17	claim	sf_lmt23_*.hpp
-sf/tea-garden-temple-gate.ts	lmT23	2026-12-17	claim	sf_lmt23_*.hpp
-sf/tea-garden-south-gate.ts	lmT23	2026-12-17	claim	sf_lmt23_*.hpp
-sf/tea-garden-landscape.ts	lmT23	2026-12-17	claim	sf_lmt23_*.hpp
+sf/tea-garden.ts	lmT23	2026-12-17	done	sf_lmt23_*.hpp
+sf/tea-garden-pagoda.ts	lmT23	2026-12-17	done	sf_lmt23_*.hpp
+sf/tea-garden-main-gate.ts	lmT23	2026-12-17	done	sf_lmt23_*.hpp
+sf/tea-garden-temple-gate.ts	lmT23	2026-12-17	done	sf_lmt23_*.hpp
+sf/tea-garden-south-gate.ts	lmT23	2026-12-17	done	sf_lmt23_*.hpp
+sf/tea-garden-landscape.ts	lmT23	2026-12-17	done	sf_lmt23_*.hpp
 sf/districts/notable.ts#lmT20	lmT20	2026-12-17	partial	ported+verified (22-case scratch golden clean): pier43FerryArch, thePacific_2121_Webster, chinaBasinLanding_185_Berry, zyngaHQ_650_Townsend (sf_notable_i.hpp via sf_lmt20.hpp). Left: templeEmanuEl, ritzCarlton_600_Stockton, mallochBuilding_1360_Montgomery, fugaziBank_4_Columbus, whittierMansion_2090_Jackson, zincApartments_8th_Brannan, brannanApartments_200_Brannan, apartments_2400_Pacific, gapHQ_2_Folsom
-sf/oddities.ts	lmT23	2026-12-17	claim	sf_lmt23_oddities.hpp (3 keys only)
-sf/mission-bay.ts	lmT23	2026-12-17	claim	sf_lmt23_cca.hpp (ccaMain ccaExpanded only; sfB7 has the rest)
-sf/moscone-south.ts	lmT23	2026-12-17	claim	sf_lmt23_moscone.hpp
+sf/oddities.ts	lmT23	2026-12-17	done	sf_lmt23_oddities.hpp (3 keys only)
+sf/mission-bay.ts	lmT23	2026-12-17	done	sf_lmt23_cca.hpp (ccaMain ccaExpanded only; sfB7 has the rest)
+sf/moscone-south.ts	lmT23	2026-12-17	done	sf_lmt23_moscone.hpp
 paris/schools/sciences-po.ts	lmT25	2026-12-17	claim	paris_lmt25_scpo.hpp
+sf/wharf-carnival.ts:pier39Footbridge	lmT23	2026-12-17	done	sf_lmt23_wharf.hpp (footbridge + 3 marinas + crabBoat; sfW20 had escalated them)
+sf/civic/van-ness.ts	lmPC	2026-12-17	partial	sfusdAdministration+civicBuilding35176281 V (sf_van_ness.hpp, helpers ported); foxPlaza, nourseTheater, orpheumTheatre left (no polygon-clipping needed)
+paris/versailles/communs.ts#versaillesOrangerie	lmPC	2026-12-17	done	paris_versailles_orangerie.hpp via lmpc.hpp
+sf/ybca.ts	lmT27	2026-12-17	wip	ybcaGalleries_24563073+ybcaTheatre_24563077
+sf/ms-gardens.ts	lmT27	2026-12-17	wip	msGardens
+sf/showpieces/mission-dolores.ts	lmSPb	2026-12-17	claim	showpieces b
+sf/showpieces/custom-house.ts	lmSPb	2026-12-17	claim	showpieces b
+sf/showpieces/holy-virgin.ts	lmSPb	2026-12-17	claim	showpieces b
+sf/showpieces/hunter-dulin.ts	lmSPb	2026-12-17	claim	showpieces b
+sf/showpieces/mills.ts	lmSPb	2026-12-17	claim	showpieces b
+sf/showpieces/de-young-building.ts	lmSPb	2026-12-17	claim	showpieces b
+sf/showpieces/cathedral-apartments.ts	lmSPb	2026-12-17	claim	showpieces b
+sf/showpieces/haas-lilienthal.ts	lmSPb	2026-12-17	claim	showpieces b
+sf/showpieces/aronson.ts	lmSPb	2026-12-17	claim	showpieces b
+sf/showpieces/california-465.ts	lmSPb	2026-12-17	claim	showpieces b
+sf/showpieces/sherith-israel.ts	lmSPa	2026-12-17	claim	showpieces A
+sf/showpieces/fairmont.ts	lmSPa	2026-12-17	claim	showpieces A
+sf/showpieces/palace-hotel.ts	lmSPa	2026-12-17	claim	showpieces A
+sf/showpieces/ninth-circuit.ts	lmSPa	2026-12-17	claim	showpieces A
+sf/showpieces/bank-of-italy.ts	lmSPa	2026-12-17	claim	showpieces A
+sf/showpieces/bethlehem-steel.ts	lmSPa	2026-12-17	claim	showpieces A
+sf/showpieces/grace-cathedral.ts	lmSPa	2026-12-17	claim	showpieces A
+sf/showpieces/embarcadero-center.ts	lmSPa	2026-12-17	claim	showpieces A
+sf/showpieces/one-oh-one-california.ts	lmSPa	2026-12-17	claim	showpieces A
+sf/showpieces/new-montgomery-140.ts	lmSPa	2026-12-17	claim	showpieces A
+sf/showpieces/mark-hopkins.ts	lmSPa	2026-12-17	claim	showpieces A
+paris/schools/sciences-po.ts	lmT25	2026-12-17	done	verified 149-case scratch golden (paris_lmt25.hpp)
+paris/museums/fondation-louis-vuitton.ts	lmT28	2026-12-17	claim	big venues (paris_lmt28.hpp)
+paris/museums/institut-monde-arabe.ts	lmT28	2026-12-17	claim	big venues (paris_lmt28.hpp)
+paris/museums/quai-branly.ts	lmT28	2026-12-17	claim	big venues (paris_lmt28.hpp)
+paris/venues/seine-musicale.ts	lmT28	2026-12-17	claim	big venues (paris_lmt28.hpp)
+paris/venues/palais-congres.ts	lmT28	2026-12-17	claim	big venues (paris_lmt28.hpp)
+paris/museums/cite-de-la-mode.ts	lmT28	2026-12-17	claim	big venues (paris_lmt28.hpp)
+paris/venues/plenitude-arena.ts	lmT28	2026-12-17	claim	big venues (paris_lmt28.hpp)
+paris/venues/dome-paris.ts	lmT28	2026-12-17	claim	big venues (paris_lmt28.hpp)
+paris/venues/vallerey.ts	lmT28	2026-12-17	claim	big venues (paris_lmt28.hpp)
+paris/venues/molitor.ts	lmT28	2026-12-17	claim	big venues (paris_lmt28.hpp)
+paris/venues/coubertin.ts	lmT28	2026-12-17	claim	big venues (paris_lmt28.hpp)
+sf/civic/van-ness.ts	lmT26	2026-12-17	done	foxPlaza, nourseTheater, orpheumTheatre V (sf_lmt26.hpp via lmpc.hpp; 30 golden cases)
+fountains/canyoneaustrate.ts	lmT26	2026-12-17	escalate	not a polygon-clipping gap: needs LIDAR 64x64 int grid + terraced.ts library (298 lines) + earcut (ported); see report

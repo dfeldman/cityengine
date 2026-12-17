@@ -2810,11 +2810,11 @@ inline void apartments_2400_Pacific(MeshBuilder& out, const Fit& fit) {
   std::set<int> skipV;
   for (const ApInfo& e : info) {
     if (!isFront(e) || e.l < 2.0 || e.l > 3.6) continue;
-    const int pIdx = (e.i + n - 1) % n, qIdx = (e.i + 1) % n;
+    const int pIdx = (e.i + n - 1) % n, qIdx = (e.i + 1) % n, qEnd = (e.i + 2) % n;
     const ApInfo& p = info[pIdx]; const ApInfo& q = info[qIdx];
     const double o1 = (e.a.x - p.a.x) * e.nx + (e.a.z - p.a.z) * e.nz, o2 = (q.b.x - e.b.x) * e.nx + (q.b.z - e.b.z) * e.nz;
     if (p.l < 1 && q.l < 1 && o1 > 0.3 && o2 < -0.3) {
-      bays.push_back({e.i, pIdx, qIdx, e.a, e.b, jsHypot2((e.a.x + e.b.x) / 2 - C.x, (e.a.z + e.b.z) / 2 - C.z) < 4.5});
+      bays.push_back({e.i, pIdx, qEnd, e.a, e.b, jsHypot2((e.a.x + e.b.x) / 2 - C.x, (e.a.z + e.b.z) / 2 - C.z) < 4.5});
       skipV.insert(e.i); skipV.insert((e.i + 1) % n);
     }
   }

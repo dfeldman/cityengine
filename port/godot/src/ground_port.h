@@ -643,6 +643,7 @@ struct GroundBuilder {
         lmk::Output lmSide;
         if (!buildLandmark(m, mb, &lmHard, &lmSoft, &lmClocks, &lmRotors, &lmSide) || mb.indices.empty()) continue;
         // landmarks.ts:1813 its raised decks, planted by this job's vegetation pass (game.ts:4183 trees/plants.addDeck)
+        const size_t nDeck0 = lmSide.decks.size();
         if (!std::getenv("GP_NODECKS")) for (lmk::Output::Deck& d : lmSide.decks) out.decks.push_back(std::move(d));
         // landmarks.ts:1828 onGround -> game.ts:1230 city.paveGround (city_ground.hpp drapes City::pavedGrounds) + trees/plants clear; every tile it reaches,
         // this one included (its areas were built above), is built again (city.ts:3058 rebuild)
@@ -657,7 +658,7 @@ struct GroundBuilder {
             out.groundRings.push_back(std::move(g));
           }
         }
-        if (std::getenv("GP_GROUNDLOG")) for (const lmk::Output::Deck& d : out.decks) std::fprintf(stderr, "[decks] %s: %zu-point ring at y %.1f first %.1f,%.1f trees %d shrubs %d spacing %.1f\n", m.name.c_str(), d.ring.size() / 2, d.y, d.ring[0], d.ring[1], (int)d.trees, (int)d.shrubs, d.spacing);
+        if (std::getenv("GP_GROUNDLOG")) for (size_t di = out.decks.size() - std::min(out.decks.size(), nDeck0); di < out.decks.size(); di++) for (const lmk::Output::Deck& d : {out.decks[di]}) std::fprintf(stderr, "[decks] %s: %zu-point ring at y %.1f first %.1f,%.1f trees %d shrubs %d spacing %.1f\n", m.name.c_str(), d.ring.size() / 2, d.y, d.ring[0], d.ring[1], (int)d.trees, (int)d.shrubs, d.spacing);
         // landmarks.ts:1903 a tile's landmarks' shadows are one hard and one soft mesh per home tile (here: the owning tile's parts)
         if (!sp_lm_enabled()) { lmHard = geo::MeshBuilder(); lmSoft = geo::MeshBuilder(); }
         for (int s2 = 0; s2 < 2; s2++) {

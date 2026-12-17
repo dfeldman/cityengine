@@ -12,6 +12,7 @@
 #include "sf_lmt23_oddities.hpp"
 #include "sf_lmt23_cca.hpp"
 #include "sf_lmt23_moscone.hpp"
+#include "sf_lmt23_wharf.hpp"
 
 namespace geo {
 namespace lmt23 {
@@ -34,6 +35,10 @@ inline const std::unordered_map<std::string, Fn>& tbl() {
     {"ccaExpanded", &lmt23_cca_ts::ccaExpanded},
     {"mosconeHallHoward", &lmt23_moscone_ts::mosconeHallHoward},
     {"yerbaBuenaIceRink", &lmt23_moscone_ts::yerbaBuenaIceRink},
+    {"pier39Footbridge", &lmt23_wharf_ts::pier39Footbridge},
+    {"wharfMarinaPier39", &lmt23_wharf_ts::wharfMarinaPier39},
+    {"wharfMarinaWest", &lmt23_wharf_ts::wharfMarinaWest},
+    {"wharfLagoon", &lmt23_wharf_ts::wharfLagoon},
   };
   return T;
 }

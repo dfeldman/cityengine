@@ -1719,6 +1719,15 @@ import { LT13_KEYS } from './lmt13.ts'
     { hx: 6, hz: 6, height: 10 }, { hx: 40, hz: 36, height: 28, grade: 0.8 }]
   for (const k of LT13_KEYS) for (const fit of T13FITS) lm(k, SF_BUILDERS[k], fit)
 }
+// lmT27: SF long tail (port/golden/lmt27.ts, port/geo/landmarks/sf_lmt27.hpp)
+import { LT27, LT27_L, LT27_DUMB } from './lmt27.ts'
+{
+  const rot = (ring: any[], k: number) => ring.map((p) => ({ x: Math.cos(k) * p.x - Math.sin(k) * p.z, z: Math.sin(k) * p.x + Math.cos(k) * p.z }))
+  const T27FITS: any[] = [{ hx: 10, hz: 17, height: 16 }, { hx: 12, hz: 9, height: 30, ring: rr(12, 9) }, { hx: 14, hz: 10, height: 40, ring: rrAt(14, 10, 0.4, 2, -1) },
+    frameFit({ hx: 10, hz: 17, height: 22, grade: 1.7, gk: [0.5, 0.01, 0.02] }), { hx: 30, hz: 20, height: 14, ring: LT27_L }, { hx: 30, hz: 20, height: 20, ring: rot(LT27_L, 1.1), grade: 0.5 },
+    { hx: 34, hz: 16, height: 36, ring: LT27_DUMB }, { hx: 34, hz: 16, height: 36, ring: rot(LT27_DUMB, 2.3), grade: 0.8 }, { hx: 34, hz: 16, height: 36, ring: rot(LT27_DUMB, -0.5).map((p: any) => ({ x: p.x, z: -p.z })).reverse() }]
+  for (const k of Object.keys(LT27)) for (const fit of T27FITS) lm(k, LT27[k] as any, fit)
+}
 // lmT23: SF long tail (port/golden/lmt23.ts, port/geo/landmarks/sf_lmt23.hpp)
 import { LT23 } from './lmt23.ts'
 {
@@ -1778,6 +1787,23 @@ import { LT22_KEYS, LT22_RING_KEYS } from './lmt22.ts'
     { hx: 40, hz: 36, height: 120, ring: rrAt(40, 36, -0.6, 10, 5), grade: 0.8 }]
   for (const k of LT22_RING_KEYS) for (const fit of T22RFITS) lm(k, PROCEDURAL[k] as any, fit)
 }
+// lmSPa: SF showpieces (port/golden/showpieces_a.ts, port/geo/landmarks/sf_showpieces_a.hpp), real OSM outlines
+import { spa } from './showpieces_a.ts'
+for (const [k, f, fits] of spa(frameFit)) for (const fit of fits) lm(k, f as any, fit)
 // lmT25: Paris long tail (port/golden/lmt25.ts, port/geo/landmarks/paris_lmt25.hpp)
 import { lt25 } from './lmt25.ts'
-for (const [k, f, fits] of lt25({ frameFit })) for (const fit of fits) lm(k, f as any, fit)
+for (const [k, f, fits] of lt25({ frameFit, rr, rrAt })) for (const fit of fits) lm(k, f as any, fit)
+// lmT28: Paris big venues (port/golden/lmt28.ts, port/geo/landmarks/paris_lmt28.hpp)
+import { lt28 } from './lmt28.ts'
+for (const [k, f, fits] of lt28({ frameFit })) for (const fit of fits) lm(k, f as any, fit)
+
+// lmPC: builders over port/geo/polygon_clipping.hpp (port/golden/lmpc.ts)
+import { LMPC } from './lmpc.ts'
+for (const [n, fn, fits] of LMPC) for (const f of fits) lm(n, fn, f)
+// lmSPb: SF showpieces (port/golden/showpieces_b.ts, dispatch port/geo/landmarks/sf_showpieces_b.hpp); real OSM fits first
+import { spb } from './showpieces_b.ts'
+for (const [k, f, fits] of spb({ L, frameFit, rrAt })) for (const fit of fits) lm(k, f, fit)
+
+// lmT29: Paris long tail (port/golden/lmt29.ts, port/geo/landmarks/paris_lmt29.hpp)
+import { lt29 as L29_lt29 } from './lmt29.ts'
+for (const [k, f, fits] of L29_lt29({ frameFit, rr, rrAt })) for (const fit of fits) lm(k, f as any, fit)
