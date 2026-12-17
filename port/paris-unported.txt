@@ -1,0 +1,542 @@
+# Paris/La Defense builder keys with no port (not in table() nor any ::has); PLACED = referenced as "procedural" in public/landmarks/paris*.json, paris/*.json, versailles*.json. Audit 2026-12-16, agent lmP1
+# registry keys (PROCEDURAL minus SF_BUILDERS) 2272; ported 493; unported 1779 = placed-unported 1748 + unplaced 31
+# columns: source file (under src/render/landmarks), count, keys
+
+## PLACED-UNPORTED, grouped by source file
+paris/defense3/generic-data.ts	593	d3g_50004187 d3g_r405780 d3g_50011896 d3g_r902263 d3g_68849300 d3g_68849319 d3g_68849327 d3g_68849331 d3g_68849344 d3g_68849349 d3g_68849373 d3g_68849379 d3g_68849387 d3g_68849398 d3g_68849414 d3g_68849437 d3g_68849458 d3g_68849466 d3g_68849483 d3g_68849490 d3g_68849494 d3g_68849503 d3g_68849527 d3g_68849538 d3g_68849543 d3g_68849585 d3g_68849608 d3g_68849618 d3g_68849622 d3g_68849623 d3g_68849644 d3g_68849662 d3g_68849666 d3g_68849677 d3g_68849680 d3g_68849720 d3g_68849731 d3g_68849738 d3g_68849755 d3g_68849759 d3g_68849782 d3g_68849795 d3g_68849811 d3g_68849823 d3g_68849857 d3g_68849858 d3g_68849873 d3g_68849877 d3g_68849886 d3g_68849907 d3g_68849933 d3g_68849950 d3g_68849964 d3g_68849998 d3g_68850012 d3g_68850025 d3g_68850032 d3g_68850048 d3g_68850085 d3g_68850086 d3g_68850098 d3g_68850116 d3g_68850132 d3g_68850145 d3g_68850176 d3g_68850181 d3g_68850205 d3g_68850209 d3g_68850226 d3g_68850244 d3g_68850256 d3g_68850287 d3g_68850300 d3g_68850329 d3g_68850334 d3g_68850346 d3g_68850368 d3g_68850394 d3g_68850395 d3g_68850410 d3g_68850454 d3g_68850459 d3g_68850463 d3g_68850470 d3g_68850474 d3g_68850493 d3g_68850515 d3g_68850520 d3g_68850536 d3g_68850549 d3g_68850559 d3g_68850585 d3g_68850594 d3g_68850602 d3g_68850633 d3g_68850658 d3g_68850683 d3g_68850688 d3g_68850706 d3g_68850723 d3g_68850725 d3g_68850768 d3g_68850787 d3g_68850797 d3g_68850802 d3g_68850814 d3g_68850836 d3g_68850848 d3g_68850863 d3g_68850879 d3g_68850892 d3g_68850893 d3g_68850927 d3g_68850931 d3g_68850939 d3g_68850943 d3g_68850965 d3g_68850987 d3g_68850991 d3g_68851008 d3g_68851012 d3g_68851022 d3g_68851031 d3g_r1082701 d3g_68851053 d3g_68851058 d3g_68851083 d3g_68851089 d3g_68851095 d3g_68851126 d3g_68851132 d3g_68851159 d3g_68851180 d3g_68851181 d3g_68851233 d3g_68851236 d3g_68851254 d3g_68851267 d3g_68851297 d3g_68851341 d3g_68851408 d3g_68851430 d3g_68851436 d3g_68851472 d3g_68851473 d3g_68851531 d3g_68851590 d3g_68851612 d3g_68851621 d3g_68851648 d3g_68851693 d3g_68851708 d3g_68851715 d3g_68851740 d3g_68851741 d3g_68851775 d3g_68851805 d3g_68851806 d3g_68851846 d3g_68851875 d3g_68851883 d3g_68851901 d3g_68851932 d3g_68851953 d3g_68851988 d3g_68852000 d3g_68852005 d3g_68852086 d3g_68852099 d3g_68852113 d3g_68852117 d3g_68852118 d3g_68852130 d3g_68852148 d3g_68852164 d3g_68852177 d3g_68852208 d3g_68852209 d3g_68852228 d3g_68852238 d3g_68852242 d3g_68852257 d3g_68852261 d3g_68852275 d3g_68852279 d3g_68852280 d3g_68852291 d3g_68852322 d3g_68852335 d3g_68852354 d3g_68852368 d3g_68852403 d3g_68852429 d3g_68852430 d3g_68852445 d3g_68852458 d3g_68852459 d3g_68852489 d3g_68852494 d3g_68852498 d3g_68852505 d3g_68852536 d3g_68852549 d3g_68852570 d3g_68852574 d3g_68852583 d3g_68852594 d3g_68852602 d3g_68852624 d3g_68852628 d3g_68852640 d3g_68852654 d3g_68852667 d3g_68852689 d3g_68852697 d3g_68852701 d3g_68852724 d3g_68852773 d3g_68852806 d3g_68852915 d3g_68852946 d3g_68852989 d3g_68853002 d3g_68853003 d3g_68853022 d3g_68853032 d3g_68853037 d3g_68853041 d3g_68853049 d3g_68853071 d3g_r1082736 d3g_68853113 d3g_68853117 d3g_68853126 d3g_68853127 d3g_68853136 d3g_68853158 d3g_68853163 d3g_68853167 d3g_68853188 d3g_68853197 d3g_68853206 d3g_68853219 d3g_68853224 d3g_68853228 d3g_68853240 d3g_68853253 d3g_68853267 d3g_68853284 d3g_68853293 d3g_68853300 d3g_68853304 d3g_68853314 d3g_68853318 d3g_68853331 d3g_68853353 d3g_68853354 d3g_68853365 d3g_68853379 d3g_68853409 d3g_68853438 d3g_68853442 d3g_68853478 d3g_68853503 d3g_68853504 d3g_68853520 d3g_68853524 d3g_68853534 d3g_82322605 d3g_82322610 d3g_82322618 d3g_82322619 d3g_82322620 d3g_82322623 d3g_82322631 d3g_82322636 d3g_82322637 d3g_82322639 d3g_82322644 d3g_82322646 d3g_82322656 d3g_82322662 d3g_82322665 d3g_82322666 d3g_82322671 d3g_82322687 d3g_82322694 d3g_82322698 d3g_82322714 d3g_82322715 d3g_82322721 d3g_82322729 d3g_82322732 d3g_82322741 d3g_82322743 d3g_82322746 d3g_82322763 d3g_82322764 d3g_82322769 d3g_82322773 d3g_82322782 d3g_82322797 d3g_82322799 d3g_82322801 d3g_82322802 d3g_82322804 d3g_82322817 d3g_82322828 d3g_82322830 d3g_82322848 d3g_82322852 d3g_82322870 d3g_82322873 d3g_82322877 d3g_82322895 d3g_82322905 d3g_82322908 d3g_82322909 d3g_82322911 d3g_82322912 d3g_82322919 d3g_82322927 d3g_82322932 d3g_82322938 d3g_82322943 d3g_82322951 d3g_82322962 d3g_82322965 d3g_82322970 d3g_82322980 d3g_82322982 d3g_82322985 d3g_82322988 d3g_82322997 d3g_82323001 d3g_82323002 d3g_82323004 d3g_82323007 d3g_82323014 d3g_82323018 d3g_82323022 d3g_82323024 d3g_82323037 d3g_82323038 d3g_82323041 d3g_82323044 d3g_82323051 d3g_r1236568 d3g_82323059 d3g_82323062 d3g_82323064 d3g_82323074 d3g_82323075 d3g_82323079 d3g_82323081 d3g_82323082 d3g_82323094 d3g_82323097 d3g_82323102 d3g_82323113 d3g_82323115 d3g_82323118 d3g_82323120 d3g_82323133 d3g_82323134 d3g_82323136 d3g_82323139 d3g_82323146 d3g_r1236569 d3g_82323154 d3g_82323155 d3g_r1236573 d3g_82323169 d3g_82323170 d3g_82323173 d3g_82323175 d3g_82323176 d3g_82323183 d3g_82323188 d3g_82323190 d3g_82323194 d3g_82323196 d3g_82323204 d3g_82323207 d3g_82323215 d3g_82323216 d3g_82323225 d3g_82323229 d3g_82323230 d3g_82323232 d3g_82323242 d3g_82323246 d3g_82323251 d3g_82323262 d3g_82323266 d3g_82323267 d3g_82323268 d3g_r1236570 d3g_82323270 d3g_82323273 d3g_82323279 d3g_r1236571 d3g_82468254 d3g_82485945 d3g_82485950 d3g_82485953 d3g_82485955 d3g_82485958 d3g_82485960 d3g_82485961 d3g_82485967 d3g_82485969 d3g_82485973 d3g_82485978 d3g_82485986 d3g_82485988 d3g_82485989 d3g_82485992 d3g_82485996 d3g_82485998 d3g_82486002 d3g_82486011 d3g_82486026 d3g_82486029 d3g_82486031 d3g_82486036 d3g_82486038 d3g_82486039 d3g_82486040 d3g_82486043 d3g_82486044 d3g_82486045 d3g_82486047 d3g_82486050 d3g_82486051 d3g_82486052 d3g_82486064 d3g_82486065 d3g_82486066 d3g_82486068 d3g_82486070 d3g_82486073 d3g_82486082 d3g_82486083 d3g_82486085 d3g_82486086 d3g_82486089 d3g_82486092 d3g_82486093 d3g_82486106 d3g_82486111 d3g_82486116 d3g_82486117 d3g_82486118 d3g_82486120 d3g_82486124 d3g_82486129 d3g_82486131 d3g_82486132 d3g_82486140 d3g_82486142 d3g_82486145 d3g_82486146 d3g_82486147 d3g_82486149 d3g_82486153 d3g_82486156 d3g_82486166 d3g_82486167 d3g_82486168 d3g_82486170 d3g_82486175 d3g_82486177 d3g_82486180 d3g_82486181 d3g_82486182 d3g_82486183 d3g_82486184 d3g_82486189 d3g_82486193 d3g_82486204 d3g_82486207 d3g_82486209 d3g_82486214 d3g_82486215 d3g_82486219 d3g_82486220 d3g_82486221 d3g_82486223 d3g_82486224 d3g_82486227 d3g_82486233 d3g_82486234 d3g_82486241 d3g_82486242 d3g_82486244 d3g_82486249 d3g_82486251 d3g_82486256 d3g_82486258 d3g_82486261 d3g_82486266 d3g_82486277 d3g_82486278 d3g_82486280 d3g_82486283 d3g_82486287 d3g_82486291 d3g_82486294 d3g_82486298 d3g_82486303 d3g_82486315 d3g_82486316 d3g_82486319 d3g_82486320 d3g_82486322 d3g_82486323 d3g_82486327 d3g_82486328 d3g_82486331 d3g_82486332 d3g_82486340 d3g_82486341 d3g_82486344 d3g_82486349 d3g_82486350 d3g_82486354 d3g_82486355 d3g_82486356 d3g_82486358 d3g_82486362 d3g_82486369 d3g_82486378 d3g_82486381 d3g_82486382 d3g_82486390 d3g_82486394 d3g_82486396 d3g_82486397 d3g_82486398 d3g_82486406 d3g_102905785 d3g_109386259 d3g_109386520 d3g_109386783 d3g_161023373 d3g_161023374 d3g_174249454 d3g_174249455 d3g_174249456 d3g_298132588 d3g_300815337 d3g_300815338 d3g_300815339 d3g_300815340 d3g_334470339 d3g_334470341 d3g_334470342 d3g_334470343 d3g_366892835 d3g_375240429 d3g_390830252 d3g_r6280174 d3g_456997511 d3g_456997513 d3g_456997516 d3g_459171847 d3g_459171848 d3g_459171849 d3g_459171850 d3g_459171851 d3g_463852632 d3g_573700442 d3g_573701389 d3g_637451627 d3g_674567131 d3g_674567132 d3g_674567133 d3g_674567134 d3g_674567135 d3g_674567136 d3g_706498053 d3g_r10027807 d3g_729331485 d3g_750504217 d3g_750504218 d3g_750504219 d3g_r10983458 d3g_r11686286 d3g_943483831 d3g_1157956212 d3g_r18704945 d3g_1509809180
+paris/defense3/small2.ts	71	d3s2_50027239 d3s2_68850489 d3s2_68850832 d3s2_68851972 d3s2_68852340 d3s2_68852655 d3s2_81128838 d3s2_81129010 d3s2_82322699 d3s2_82322716 d3s2_82322739 d3s2_82322899 d3s2_82322929 d3s2_82322978 d3s2_82323003 d3s2_82323025 d3s2_82323035 d3s2_82323039 d3s2_82323152 d3s2_82323213 d3s2_82323254 d3s2_82466944 d3s2_82466964 d3s2_82466969 d3s2_82466972 d3s2_82467003 d3s2_82467013 d3s2_82467017 d3s2_82467020 d3s2_82467025 d3s2_82467030 d3s2_82467037 d3s2_82467042 d3s2_82467056 d3s2_82467059 d3s2_82467063 d3s2_82467075 d3s2_82467078 d3s2_82467081 d3s2_82467082 d3s2_82467086 d3s2_82467089 d3s2_82486081 d3s2_82486095 d3s2_82486269 d3s2_82467018 d3s2_226278449 d3s2_244134030 d3s2_244134033 d3s2_334718417 d3s2_334718421 d3s2_334718422 d3s2_642579386 d3s2_642579387 d3s2_642579389 d3s2_642579390 d3s2_651001042 d3s2_725892764 d3s2_789623267 d3s2_789623268 d3s2_789623269 d3s2_789623270 d3s2_849832245 d3s2_849832247 d3s2_850122976 d3s2_850466889 d3s2_850519703 d3s2_851585853 d3s2_852450683 d3s2_1069791337 d3s2_1077987996
+paris/defense3/small1.ts	70	d3s1W68852753 d3s1W68852847 d3s1W82486121 d3s1W68850471 d3s1W68850533 d3s1W68851210 d3s1W82468230 d3s1W82468279 d3s1W82468255 d3s1W82468227 d3s1W82468213 d3s1W82468246 d3s1W82468244 d3s1W82468260 d3s1W82486373 d3s1W82486226 d3s1W226588906 d3s1W82486198 d3s1W82486372 d3s1W68849573 d3s1W68851155 d3s1W635543129 d3s1W68853517 d3s1W68850378 d3s1W68853175 d3s1W68852061 d3s1W82468234 d3s1W82468238 d3s1W82486152 d3s1W82486187 d3s1W68851382 d3s1W68849434 d3s1W68851040 d3s1W68849517 d3s1W82485972 d3s1W68850111 d3s1W68852143 d3s1W82468211 d3s1W637110521 d3s1W82486401 d3s1W68850676 d3s1W68850060 d3s1W82468258 d3s1W1027394676 d3s1W893022791 d3s1W82468218 d3s1W82468220 d3s1W82468226 d3s1W951282104 d3s1W463691519 d3s1W951282105 d3s1W68127539 d3s1W68127501 d3s1W68127503 d3s1W82468209 d3s1W82486348 d3s1W82486388 d3s1W82468247 d3s1W68850223 d3s1W68849641 d3s1W82485959 d3s1W68852603 d3s1W82486000 d3s1W68852838 d3s1W68853344 d3s1W68849977 d3s1W334470344 d3s1W82486402 d3s1W723542047 d3s1W82486270
+paris/defense3/named.ts	36	d3nResidenceDefense d3nBoieldieu d3nOasis d3nSilverIsland d3nDiamant d3nCentralTel d3nAltiplano d3nLinea d3nCBC d3nTriangle d3nWilson d3nJulesVerne d3nBellini d3nSagittaire d3nDestinationCourbevoie d3nCharras d3nChancellerie2 d3nBalconsAlma d3nAncre d3nPosteAlsace d3nLorraine d3nCapG d3nFlorian d3nGuynemer d3nSGAM d3nDeVinci d3nLatitude d3nMarelle d3nTheOne d3nCitizenM d3nEspace21 d3nTerrasseValmy d3nBillyBilly d3nCoface d3nMirage d3nIntermarche
+paris/defense3/tierc.ts	34	d3cBergeres1 d3cBergeres2 d3cBergeres3 d3cBergeres4 d3cBergeres5 d3cBergeresTower d3cBergeres6 d3cBergeres7 d3cBergeres8 d3cBergeres9 d3cBergeres10 d3cBergeres11 d3cBergeres12 d3cBergeres13 d3cBergeres14 d3cBergeres15 d3cBalconyStack d3cGorkiTower d3cBrickA d3cBrickB d3cBrickC d3cDiscSlabA d3cDiscSlabB d3cRotundaOffice d3cWhiteOverGlass d3cBalconyEstate d3cWhiteSlabDefense d3cNanterreSlabA d3cNanterreSlabB d3cReedBlock d3cHotelGrid d3cBeigeBalconies d3cGlassOffice d3cNanterreTower
+??	33	folieJ5 folieL1 folieL2 folieL3 folieL4 folieL5 folieL6 folieL7 folieL8 folieL9 folieN1 folieN4 folieN5 folieN6 folieN7 folieN8 folieN9 folieP4 folieP5 folieP6 folieP7 folieP8 folieR4 folieR5 folieR6 couleeViaduct1 couleeViaduct2 couleeViaduct3 couleeViaduct4 couleeViaduct5 couleeViaduct6 couleeViaduct7 couleeViaduct8
+paris/worship.ts	27	cathedraleSaintEtienne synagogueBuffault synagogueSainteIsaure synagogueMichkenot synagogueBelleville synagogueNeuilly eglisesSaintSava synagogueChasseloup eglisesSaintsArchanges cathedraleArmenienne templeAntoiniste templeAntoiniste17 templeAntoiniste19 egliseSaintSerge synagogueMjlf synagogueLesPortesDeLaPaix synagogueRashi synagogueMichkenotYaacov egliseArmenienneIssy egliseSaintNicolasBoulogne egliseSaintSeraphinSarov chapelleHumanite synagogueCopernic cremationPereLachaise templeAmitie immeubleTheosophique theatreTourEiffel
+paris/defense3/cluster1.ts	26	d3ArcheSudA d3ArcheSudB d3ArcheSudC d3ArcheSudD d3ArcheSudE d3ArcheSudF d3ArcheSudG d3ArcheSudH d3ArcheSudI d3ArcheSudJ d3QuatreTempsDrum d3QuatreTempsFront d3Belvedere d3Palatin2 d3Palatin2East d3Palatin d3Madeleine d3PalatinRoof d3BlueDrum d3SilverFins d3Vinci d3NelatonDrum d3Nelaton13 d3Nelaton15 d3NelatonB d3NelatonC
+paris/defense3/cluster4.ts	26	d3Ellipse d3TroisArbres d3Chequer1 d3Chequer2 d3BuffDrum d3Courbevoie18 d3LouisBlanc d3WhiteHall d3Galilee d3Bezons337 d3Vision80 d3Euronext d3Capucine d3Monge d3DalleEdgeA d3DalleEdgeB d3LouisBlanc419 d3BeigeTower d3BlueMirrorA d3Moretti d3Lafayette d3BeigeRibbon d3Lavoisier d3BlueMirrorB d3Bezons984 d3Office64
+paris/defense3/cluster6.ts	23	d3Citadines d3ArceauxGlass d3AragoApts d3AragoA d3AragoB d3AragoC d3AragoD d3CaCib d3AragoLow d3WhiteTowerN d3AragoE d3AragoF d3AragoG d3FaubourgA d3WhiteTowerS d3FaubourgB d3FaubourgC d3FaubourgD d3ArcheStone d3FaubourgE d3FaubourgF d3LyceeAubrac d3TealGlass
+paris/defense3/cluster2.ts	22	d3ColRoof d3ColCurve d3ColOpera d3ColAtrium d3ColGreyDrum d3ColPale d3ColCable d3ColPorch d3ColBand d3ColWhite d3ColBlack d3ColBlueA d3ColBrick d3ColCircle d3ColWedge d3ColTriangleA d3ColTriangle d3ColArche d3QtWestC d3QtRetail d3QtWestD d3QtWestE
+paris/defense3/cluster5.ts	20	d3BezonsA d3BezonsB d3BezonsC d3BezonsCourt d3BezonsD d3BezonsE d3BezonsCurve d3BezonsSlab d3BezonsSlabB d3GambettaA d3GambettaB d3GambettaC d3GambettaD d3GambettaE d3GambettaF d3EsplanadeWhite d3Balzac d3NeuillyDefense d3FootbridgeBlock d3SteppedWhite
+paris/defense3/cluster3.ts	19	d3CourbevoieSlab d3QuatreTempsEast d3CourbevoieRoof d3OfficeDelariviere d3TerracedBrown d3ViveLeVent d3ResidenceGallieni d3Watt d3SilverTower d3AmpereEPlus d3ChimneyVegetale d3CourbevoieTower d3GlassCrest d3LesPlatanes d3BeigeCurveA d3BeigeCurveB d3BeigeCurveC d3AmpereWest d3BeigeBlock
+paris/versailles/communs.ts	17	versaillesMinistres versaillesReservoirs versaillesOrangerie versaillesGrandeEcurie versaillesPetiteEcurie versaillesEcuriesReine versaillesRecollets versaillesGrandCommunPlan versaillesChancellerie versaillesGuerreMarine versaillesAffairesEtrangeres versaillesChefferieGenie versaillesJeuDePaume versaillesHotelDeVille versaillesMontansier versaillesSaintLouis versaillesNotreDame
+paris/versailles/minor/trianon-garden.ts	11	versaillesPavillonFrancais versaillesPavillonFrais versaillesBuffetEau versaillesFontaineAmour versaillesFontaineEnfantsOiseaux versaillesFontaineEnfantsPoissons versaillesRimPlatFond versaillesRimFerACheval versaillesRimTrefle versaillesRimPetiteGerbe versaillesRimLaocoon
+paris/defense-famous/works/figurativeWest.ts	10	defenseBeauTemps defenseColosse defenseConnaissance defenseEnvol defenseIkaria defensePoire defenseQuatreTetes defenseSerpent defenseTelephone defenseTindaro
+paris/bugs/artworks.ts	10	charlieParker chronos10 globeSymbolique mindAccumulation rougemontEspaces spheradesEast spheradesWest tierraDeMexico tunisieBooks vasque
+paris/batch6/parks.ts	10	brassensHalls closHut brassensAmphi bagatelleRocher kahnVillage kahnSerre billancourtParasols cloudCascade cloudBasins cloudGrandJet
+paris/venues/gardens.ts	9	luxembourgBassin luxembourgKiosque tuileriesBassinRond tuileriesOctogone tuileriesPomone tuileriesPlisson tuileriesMarronniers tuileriesCafeNord naumachie
+paris/batch2/parks.ts	9	bellevilleCascade bellevilleBelvedere bellevilleVines batignollesRocks batignollesKiosk serresAuteuil acclimVoliere acclimSeoul acclimRocher
+paris/batch4/hotels.ts	9	museeCernuschi museeCamondo hotelBiron maisonBalzac vieRomantique museeMoreau museeBourdelle museeZadkine maisonLaRoche
+paris/montsud/atlantique.ts	9	atlantiqueTwinEast atlantiqueTwinWest sncfCampus sncfCampusCourt mercureDrum amundiVaugirard bofillCatalogne bofillCatalogneSouth bofillCatalogneGlazed
+paris/audit/canal-saint-martin.ts	9	canalPasserelleBirkin canalPasserelleSchneider canalPasserelleRiva canalPasserelleArletty canalPasserelleMorgan canalPasserelleVillette canalQuaysMarais canalQuaysRecollets canalQuaysCombat
+paris/minor/quarter.ts	8	ceinturePavilion extensionDrums bergeresCupolas tourBoucry aubervilliersWarehouse aubervilliersShed puteauxCemetery valDeGraceCloitre
+paris/batch4/bois.ts	8	grandeCascade petiteCascade chaletDesIles kiosqueEmpereur daumesnilTemple tourAuxFigures rothschildChateau rothschildRocks
+paris/versailles/minor/bosquets.ts	7	versaillesTheatreEau versaillesEnfantsDores versaillesTroisFontaines versaillesBassinDomes versaillesObeliscBasin versaillesBassinDauphin versaillesBassinFranceTriomphante
+paris/batch3/grands.ts	7	printempsMain printempsWest printempsNorth galeriesHomme galeriesMaison samaritaine samaritaineRivoli
+paris/rivegauche/rive-gauche.ts	6	mk2Bibliotheque lesFrigos halleAuxFarines ugcBercy bercyVillageNorth bercyVillageSouth
+paris/batch2/fronts.ts	6	carmesChurch tenonGate trousseauGate rothschildGate debreGate fochGate
+paris/venues/parks.ts	5	sibylleTemple chateauBagatelle rotondeChartres citroenSerreNord citroenSerreSud
+paris/venues/racecourses.ts	5	longchampGrandstand auteuilStandA auteuilStandB auteuilStandC auteuilStandD
+paris/rivegauche/zoo.ts	5	fauverie singerie reptiles vivarium menagerieHouse
+paris/batch12/malletstevens.ts	5	villaAllatini villaDreyfus hotelMartel villaReifenberg hotelMalletStevens
+paris/extras.ts	5	barriereEnfer ecoleDeDroit fontaineGambetta railPortal roadPortal
+paris/versailles/minor/bassins-saisons.ts	4	versaillesBassinBacchus versaillesBassinCeres versaillesBassinFlore versaillesBassinSaturne
+paris/versailles/minor/north-axis.ts	4	versaillesPyramide versaillesNymphes versaillesAlleeEau versaillesDragon
+paris/monuments/minor/monument-bicyclette-ensevelie.ts	4	bicycletteSelle bicyclettePedale bicycletteGuidon bicycletteRoue
+paris/defense-famous/parvis.ts	4	fontaineAgam bassinTakis parvisPaving parvisSlab
+paris/monuments/churches.ts	4	laTrinite saintGermainAuxerrois saintGermainDesPres saintRoch
+paris/monuments/statues.ts	4	lionDeBelfort triompheRepublique troneColumnPhilippeAuguste troneColumnSaintLouis
+paris/monuments/plaza-statues.ts	4	monumentMoncey monumentPasteur statueLiberte washingtonIena
+paris/venues/roland-garros.ts	4	rgChatrier rgLenglen rgSimonneMathieu rgCourts
+paris/batch3/olympiades.ts	4	olympiadesTower olympiadesPale olympiadesRust olympiadesDalle
+paris/audit/churches-e.ts	4	saintPierreDeMontrouge saintGermainDeCharonne saintAnneButteAuxCailles saintMarguerite
+paris/audit/churches-d.ts	4	basiliqueSainteJeanneDArc notreDameDAuteuil saintOdile chapelleNotreDameDeCompassion
+paris/versailles/garden-structures.ts	3	versaillesBainsApollon versaillesEnceladeTreillage versaillesLanterne
+paris/versailles/trianon-follies.ts	3	versaillesTempleAmour versaillesBelvedere versaillesGrotteTrianon
+paris/monuments/la-defense.ts	3	araigneeRouge domeImax lePouce
+paris/monuments/montmartre.ts	3	moulinGalette moulinRadet saintPierreMontmartre
+paris/vincennes/zoo.ts	3	grandeSerre grandeVoliere belvedere
+paris/vincennes/agronomie.ts	3	pavillonIndochine porteChinoise templeIndochinois
+paris/ceinture/stations.ts	3	ceintureStation ceintureStationBrick ceintureStationPlain
+paris/audit/boulogne.ts	3	basiliqueNotreDameDeBoulogne hotelDeVilleBoulogne immeubleMolitor
+paris/audit/churches-c.ts	3	saintNicolasDuChardonnet saintMedard saintPierreDuGrosCaillou
+paris/audit/montmartre-sites.ts	3	closMontmartre museeDeMontmartre bateauLavoir
+paris/place-concorde.ts	3	placeConcorde concordeGatePier marlyPedestal
+paris/orgues-de-flandre.ts	3	orguesDeFlandre flandreSlab flandreModern
+paris/chapelle-pere-lachaise.ts	3	chapellePereLachaise tombeThiers mausoleePereLachaise
+paris/fountains.ts	3	fontaineInnocents fontaineSaintMichel flammeLiberte
+paris/stations/gare-du-nord.ts	2	gareDuNord gareDuNordShed
+paris/stations/alma.ts	2	gareAlmaRiver gareAlmaStreet
+paris/palaces/alma.ts	2	palaisAlma russianCentreBlock
+paris/versailles/cent-marches.ts	2	versaillesCentMarches versaillesCentMarchesEst
+paris/versailles/minor/bassin-latone.ts	2	bassinDeLatone bassinDesLezards
+paris/monuments/minor/fontaine-theatre-francais.ts	2	fontaineTheatreFrancaisMarine fontaineTheatreFrancaisFluviale
+paris/versailles/minor/bassin-apollon.ts	2	versaillesBassinApollon versaillesBassinMiroir
+paris/monuments/minor/memorial-vel-d-hiv.ts	2	jardinMemorialVelDHiv monumentVelDHiv
+paris/monuments/minor/fontaine-bassins-palais.ts	2	bassinRondPalais bassinOvalePalais
+paris/monuments/minor/sculpture-zadkine-groups.ts	2	sculptureNaissanceFormes sculptureFilsProdigue
+paris/venues/buttes-bridges.ts	2	buttesSuspensionBridge buttesSuicidesBridge
+paris/museums/orangerie.ts	2	orangerie jeuDePaume
+paris/rivegauche/jardin.ts	2	jardinPerspective jardinAnnexes
+paris/minor/stations.ts	2	nanterreUniversite pontCardinet
+paris/citeu/fondation-deutsch.ts	2	fondationDeutschMeurthe fondationEmileLouise
+paris/citeu/maison-arts-metiers.ts	2	maisonArtsMetiers maisonArtsMetiersNouvelle
+paris/citeu/entrance.ts	2	citeUEntrance pavillonAppell
+paris/vincennes/floral.ts	2	espaceDelta pavillonFloral
+paris/vincennes/pagode.ts	2	kagyuDzong pagodeVincennes
+paris/batch2/cite.ts	2	fondationSuisse maisonBresil
+paris/batch4/tokyo-wings.ts	2	palaisTokyoWest palaisTokyoEast
+paris/batch5/churches.ts	2	saintJulienPauvre americanCathedral
+paris/defense-famous/societeGeneraleTwins.ts	2	alicante chassagne
+paris/batch12/guimard.ts	2	castelBeranger hotelMezzara
+paris/batch12/lavirotte.ts	2	immeubleLavirotte ceramicHotel
+paris/batch12/decorated.ts	2	eauxMinerales sgraffiti
+paris/issy/leLarge.ts	2	leLarge leLargeMain
+paris/ivry/etoiles.ts	2	ivryJeanneHachette ivryEtoile
+paris/debussy/blocks.ts	2	debussyBlob montherlantGym
+paris/audit/champs-fountains.ts	2	rondPointFountain carreMarignyTimbres
+paris/audit/hotels-2.ts	2	hotelPaiva hotelLambert
+paris/schools/sciences-po.ts	2	sciencesPoGuillaume sciencesPoSaintThomas
+paris/palais-justice.ts	2	palaisJusticeMai palaisJusticeHarlay
+paris/equestrian.ts	2	louisXIV fochTrocadero
+fountains/canyoneaustrate.ts	1	canyoneaustrate
+paris/carrousel-montmartre.ts	1	carrouselMontmartre
+paris/catholic/notre-dame-clignancourt.ts	1	notreDameDeClignancourt
+paris/schools/halle-saint-pierre.ts	1	halleSaintPierre
+fountains/fontaine-alfred-stevens.ts	1	fontaineAlfredStevens
+paris/montmartre/dalida-bust.ts	1	dalidaBust
+paris/montmartre/curved-terraces.ts	1	curvedTerraces
+paris/montmartre/apartments-78006277.ts	1	artDecoApartments78006277
+paris/montmartre/maison-rose.ts	1	maisonRose
+paris/montmartre/place-du-tertre.ts	1	placeDuTertre
+paris/stations/gare-de-lyon.ts	1	gareDeLyon
+paris/stations/gare-de-lest.ts	1	gareDeLest
+paris/stations/saint-lazare.ts	1	gareSaintLazare
+paris/stations/austerlitz.ts	1	gareDAusterlitz
+paris/stations/montparnasse.ts	1	gareMontparnasse
+paris/stations/bercy.ts	1	gareDeBercy
+paris/palaces/canopee.ts	1	canopee
+paris/versailles/chateau.ts	1	versaillesChateau
+paris/versailles/orangerie-parterre.ts	1	versaillesOrangerieParterre
+paris/versailles/salle-de-bal.ts	1	versaillesSalleDeBal
+paris/monuments/arenes-lutece.ts	1	arenesLutece
+paris/monuments/chapelle-expiatoire.ts	1	chapelleExpiatoire
+paris/monuments/chapelle-salpetriere.ts	1	chapelleSalpetriere
+paris/defense-famous/cnitVault.ts	1	cnitVault
+paris/monuments/fers.ts	1	fers
+paris/monuments/fontaine-chateau-eau.ts	1	fontaineChateauEau
+paris/monuments/minor/fontaine-lions-nubie.ts	1	fontaineLionsNubie
+paris/monuments/fontaine-palmier.ts	1	fontaineDuPalmier
+paris/monuments/fontaine-quatre-saisons.ts	1	fontaineQuatreSaisons
+paris/monuments/minor/fontaine-louvois.ts	1	fontaineLouvois
+paris/monuments/minor/fontaine-roseaux-argent.ts	1	fontaineRoseauxArgent
+paris/monuments/minor/fontaine-trevise.ts	1	fontaineTrevise
+paris/monuments/minor/fontaine-baque-issy.ts	1	fontaineBaqueIssy
+paris/monuments/minor/fontaine-eugene-delacroix.ts	1	fontaineEugeneDelacroix
+paris/monuments/minor/fontaine-polypores.ts	1	fontainePolypores
+paris/monuments/minor/fontaine-labyrinthe.ts	1	fontaineLabyrinthe
+paris/monuments/minor/fontaine-paix.ts	1	fontainePaix
+paris/monuments/minor/fontaine-moliere.ts	1	fontaineMoliere
+paris/monuments/minor/fontaine-gaillon.ts	1	fontaineGaillon
+paris/monuments/minor/fontaine-pastorale.ts	1	fontainePastorale
+paris/monuments/minor/fontaine-square-tolstoi.ts	1	fontaineSquareTolstoi
+paris/monuments/minor/monument-opex.ts	1	monumentOpex
+paris/monuments/minor/fontaine-sainte-genevieve.ts	1	fontaineSainteGenevieve
+paris/monuments/minor/fontaine-arts-metiers.ts	1	fontaineArtsMetiers
+paris/monuments/minor/fontaine-lions-jardin-plantes.ts	1	fontaineLionsJardinPlantes
+paris/monuments/minor/fontaine-reine.ts	1	fontaineReine
+paris/monuments/minor/fontaine-paradis.ts	1	fontaineParadis
+paris/monuments/minor/fontaine-puits-butte-aux-cailles.ts	1	fontainePuitsButteAuxCailles
+paris/monuments/minor/fontaine-du-coq.ts	1	fontaineDuCoq
+paris/monuments/minor/fontaine-vert-bois.ts	1	fontaineVertBois
+paris/monuments/minor/fontaine-pre-saint-gervais.ts	1	fontainePreSaintGervais
+paris/monuments/minor/regard-maussins.ts	1	regardMaussins
+paris/monuments/minor/fontaine-childebert.ts	1	fontaineChildebert
+paris/monuments/minor/fontaine-dejean.ts	1	fontaineDejean
+paris/monuments/minor/fontaine-gavarni.ts	1	fontaineGavarni
+paris/monuments/minor/fontaine-bassin-soufflot.ts	1	fontaineBassinSoufflot
+paris/monuments/minor/fontaine-ephresienne.ts	1	fontaineEphresienne
+paris/monuments/minor/fontaine-avril.ts	1	fontaineAvril
+paris/monuments/minor/fontaine-place-francois-ier.ts	1	fontainePlaceFrancoisIer
+paris/monuments/minor/fontaine-porte-doree.ts	1	fontainePorteDoree
+paris/monuments/minor/fontaine-saussure.ts	1	fontaineSaussure
+paris/monuments/minor/fontaine-baleine-bleue.ts	1	fontaineBaleineBleue
+paris/monuments/minor/fontaine-cirque.ts	1	fontaineCirque
+paris/monuments/minor/fontaine-ambassadeurs.ts	1	fontaineAmbassadeurs
+paris/monuments/minor/fontaine-diane.ts	1	fontaineDiane
+paris/monuments/minor/fontaine-grille-coq.ts	1	fontaineGrilleCoq
+paris/monuments/minor/monument-soldats-noirs.ts	1	monumentSoldatsNoirs
+paris/monuments/minor/pavillon-reunion.ts	1	pavillonReunion
+paris/monuments/minor/pavillon-petite-mairie.ts	1	pavillonPetiteMairie
+paris/monuments/minor/monument-expansion-coloniale.ts	1	monumentExpansionColoniale
+paris/monuments/minor/monument-komitas.ts	1	monumentKomitas
+paris/monuments/minor/monument-lamarck.ts	1	monumentLamarck
+paris/monuments/minor/monument-leclerc-boulogne.ts	1	monumentLeclercBoulogne
+paris/monuments/minor/monument-grand-assistant.ts	1	monumentGrandAssistant
+paris/monuments/minor/monument-leclerc-orleans.ts	1	monumentLeclercOrleans
+paris/monuments/minor/monument-debussy.ts	1	monumentDebussy
+paris/monuments/minor/monument-campagne-tunisie.ts	1	monumentCampagneTunisie
+paris/monuments/minor/monument-barye.ts	1	monumentBarye
+paris/monuments/minor/monument-port-vendres-maillol.ts	1	monumentPortVendresMaillol
+paris/monuments/minor/monument-alphand.ts	1	monumentAlphand
+paris/monuments/minor/monument-jeanne-arc-saint-augustin.ts	1	monumentJeanneArcSaintAugustin
+paris/monuments/minor/monument-jeanne-arc-saint-marcel.ts	1	monumentJeanneArcSaintMarcel
+paris/monuments/minor/monument-jeunes-resistants.ts	1	monumentJeunesResistants
+paris/monuments/minor/monument-solidarnosc.ts	1	monumentSolidarnosc
+paris/monuments/minor/monument-henrion-bertier.ts	1	monumentHenrionBertier
+paris/monuments/minor/tombe-dragon.ts	1	tombeDragon
+paris/monuments/minor/sculpture-l-arc.ts	1	sculptureLArc
+paris/monuments/minor/sculpture-arbre-des-voyelles.ts	1	sculptureArbreDesVoyelles
+paris/monuments/minor/sculpture-idee-di-pietra.ts	1	sculptureIdeeDiPietra
+paris/monuments/minor/sculpture-oiseau-lunaire.ts	1	sculptureOiseauLunaire
+paris/monuments/minor/sculpture-horizontal-calder.ts	1	sculptureHorizontalCalder
+paris/monuments/minor/monument-vent-des-batailles.ts	1	monumentVentDesBatailles
+paris/monuments/minor/sculpture-figure-couchee-moore.ts	1	sculptureFigureCoucheeMoore
+paris/monuments/minor/kiosque-noctambules.ts	1	kiosqueNoctambules
+paris/monuments/minor/memorial-af447.ts	1	memorialAf447
+paris/monuments/minor/memorial-charm-el-cheikh.ts	1	memorialCharmElCheikh
+paris/monuments/minor/monument-volontaires-americains.ts	1	monumentVolontairesAmericains
+paris/monuments/minor/monument-victimes-opera-comique.ts	1	monumentVictimesOperaComique
+paris/monuments/minor/monument-morts-afrique-du-nord.ts	1	monumentMortsAfriqueDuNord
+paris/monuments/minor/monument-soldats-tchecoslovaques.ts	1	monumentSoldatsTchecoslovaques
+paris/monuments/minor/stele-genocide-tutsi.ts	1	steleGenocideTutsi
+paris/monuments/minor/monument-mission-marchand.ts	1	monumentMissionMarchand
+paris/monuments/minor/fontaine-octave-greard.ts	1	fontaineOctaveGreard
+paris/monuments/minor/fontaine-jardin-villemin.ts	1	fontaineJardinVillemin
+paris/monuments/minor/monument-memorial-algerie.ts	1	monumentMemorialAlgerie
+paris/monuments/minor/monument-1870-fontenoy.ts	1	monument1870Fontenoy
+paris/monuments/minor/buste-lucien-guitry.ts	1	busteLucienGuitry
+paris/monuments/minor/monument-corps-expeditionnaire-russe.ts	1	monumentCorpsExpeditionnaireRusse
+paris/monuments/minor/monument-morts-parisiens-ww1.ts	1	monumentMortsParisiensWw1
+paris/monuments/minor/obelisque-pyramide-vincennes.ts	1	obelisquePyramideVincennes
+paris/monuments/minor/obelisque-aguesseau.ts	1	obelisqueAguesseau
+paris/monuments/minor/colonne-daubenton.ts	1	colonneDaubenton
+paris/monuments/minor/monument-physichromie-cruz-diez.ts	1	monumentPhysichromieCruzDiez
+paris/monuments/minor/fontaine-square-lamartine.ts	1	fontaineSquareLamartine
+paris/monuments/minor/monument-morts-pere-lachaise.ts	1	monumentMortsPereLachaise
+paris/monuments/minor/tombe-heloise-abelard.ts	1	tombeHeloiseAbelard
+paris/monuments/minor/tombe-gaspard-monge.ts	1	tombeGaspardMonge
+paris/monuments/minor/tombe-dantan.ts	1	tombeDantan
+paris/monuments/minor/tombe-cenotaphe-baudelaire.ts	1	tombeCenotapheBaudelaire
+paris/monuments/minor/tombe-la-fontaine-moliere.ts	1	tombeLaFontaineMoliere
+paris/monuments/minor/monument-bazar-charite.ts	1	monumentBazarCharite
+paris/monuments/minor/monument-victimes-juin.ts	1	monumentVictimesJuin
+paris/monuments/minor/tombe-legru-lhenoret.ts	1	tombeLegruLhenoret
+paris/monuments/minor/tombe-abbe-delille.ts	1	tombeAbbeDelille
+paris/monuments/minor/monument-travailleurs-municipaux.ts	1	monumentTravailleursMunicipaux
+paris/monuments/minor/monument-siege-paris-1870.ts	1	monumentSiegeParis1870
+paris/monuments/minor/monument-defenseurs-belfort.ts	1	monumentDefenseursBelfort
+paris/monuments/minor/monument-bancs-pyramide-noire.ts	1	monumentBancsPyramideNoire
+paris/monuments/minor/arc-deplace.ts	1	arcDeplace
+paris/monuments/minor/monument-assistance-publique.ts	1	monumentAssistancePublique
+paris/monuments/minor/fontaine-miroir-eau.ts	1	fontaineMiroirEau
+paris/monuments/minor/fontaine-embacle.ts	1	fontaineEmbacle
+paris/monuments/minor/fontaine-grenelle.ts	1	fontaineGrenelle
+paris/monuments/minor/fontaine-jarente.ts	1	fontaineJarente
+paris/monuments/minor/fontaine-petite-halle.ts	1	fontainePetiteHalle
+paris/monuments/minor/fontaine-joyeuse.ts	1	fontaineJoyeuse
+paris/monuments/minor/fontaine-marche-carmes.ts	1	fontaineMarcheCarmes
+paris/monuments/minor/fontaine-reservoir-montmartre.ts	1	fontaineReservoirMontmartre
+paris/monuments/minor/danse-fontaine-emergente.ts	1	danseFontaineEmergente
+paris/monuments/minor/equilibre-hogommat.ts	1	equilibreHogommat
+paris/monuments/minor/monument-foret-candelabres.ts	1	foretCandelabres
+paris/monuments/minor/monument-twisted-lamppost-star.ts	1	twistedLamppostStar
+paris/monuments/minor/sculpture-bel-costume.ts	1	sculptureBelCostume
+paris/monuments/minor/sculpture-echiquier-richier.ts	1	sculptureEchiquierRichier
+paris/monuments/minor/sculpture-venus-des-arts.ts	1	sculptureVenusDesArts
+paris/monuments/minor/fusilles-cascade.ts	1	fusillesCascade
+paris/monuments/fontaine-saint-sulpice.ts	1	fontaineSaintSulpice
+paris/monuments/minor/droits-de-l-homme.ts	1	droitsDeLHomme
+paris/monuments/fontaine-stravinsky.ts	1	fontaineStravinsky
+paris/monuments/fontaine-varsovie.ts	1	fontaineVarsovie
+paris/monuments/mosquee.ts	1	grandeMosquee
+paris/monuments/tour-jean-sans-peur.ts	1	jeanSansPeur
+paris/monuments/memorial-deportation.ts	1	memorialDeportation
+paris/monuments/memorial-shoah.ts	1	memorialShoah
+paris/monuments/modern.ts	1	montparnasseFull
+paris/monuments/minor/mur-des-federes.ts	1	murDesFederes
+paris/monuments/notre-dame-de-lorette.ts	1	notreDameDeLorette
+paris/defense-famous/quatreTemps.ts	1	quatreTemps
+paris/monuments/sacre-coeur-terraces.ts	1	sacreCoeurTerraces
+paris/monuments/saint-alexandre-nevsky.ts	1	saintAlexandreNevsky
+paris/monuments/saint-ambroise.ts	1	saintAmbroise
+paris/monuments/saint-augustin.ts	1	saintAugustin
+paris/monuments/sainte-clotilde.ts	1	sainteClotilde
+paris/monuments/sainte-trinite.ts	1	sainteTrinite
+paris/monuments/saint-etienne-du-mont.ts	1	saintEtienneDuMont
+paris/monuments/saint-francois-xavier.ts	1	saintFrancoisXavier
+paris/monuments/saint-jean-montmartre.ts	1	saintJeanMontmartre
+paris/monuments/saint-laurent.ts	1	saintLaurent
+paris/monuments/saint-nicolas-des-champs.ts	1	saintNicolasDesChamps
+paris/monuments/saint-severin.ts	1	saintSeverin
+paris/monuments/hautes-herbes.ts	1	hautesHerbes
+paris/monuments/synagogue-victoire.ts	1	synagogueVictoire
+paris/monuments/val-de-grace.ts	1	valDeGrace
+paris/venues/parc-des-princes.ts	1	parcDesPrinces
+paris/venues/accor-arena.ts	1	accorArena
+paris/venues/jean-bouin.ts	1	jeanBouin
+paris/venues/enclos-saint-lazare.ts	1	enclosSaintLazare
+paris/venues/villette.ts	1	grandeHalle
+paris/venues/serres.ts	1	grandesSerres
+paris/venues/halles-garden.ts	1	hallesGarden
+paris/venues/acclimatation.ts	1	acclimatationEntrance
+paris/venues/coubertin.ts	1	stadeCoubertin
+paris/venues/carpentier.ts	1	halleCarpentier
+paris/venues/dome-paris.ts	1	domeParis
+paris/venues/charlety.ts	1	stadeCharlety
+paris/venues/ebs.ts	1	europeanBusinessSchool
+paris/venues/plenitude-arena.ts	1	plenitudeArena
+paris/venues/molitor.ts	1	piscineMolitor
+paris/venues/vallerey.ts	1	piscineVallerey
+paris/venues/seine-musicale.ts	1	seineMusicale
+paris/venues/palais-congres.ts	1	palaisCongres
+paris/venues/cent-quatre.ts	1	centQuatre
+paris/museums/fondation-louis-vuitton.ts	1	fondationLouisVuitton
+paris/museums/quai-branly.ts	1	quaiBranly
+paris/museums/institut-monde-arabe.ts	1	institutMondeArabe
+paris/museums/cluny-thermes.ts	1	clunyThermes
+paris/museums/guimet-rotunda.ts	1	guimetRotunda
+paris/museums/geode.ts	1	geode
+paris/museums/cite-des-sciences.ts	1	citeDesSciences
+paris/museums/bnf-tower.ts	1	bnfTower
+paris/museums/sorbonne.ts	1	sorbonne
+paris/museums/chapelle-sorbonne.ts	1	chapelleSorbonne
+paris/museums/hotel-dieu.ts	1	hotelDieu
+paris/museums/sainte-genevieve.ts	1	sainteGenevieve
+paris/museums/beaux-arts.ts	1	beauxArts
+paris/museums/hopital-saint-louis.ts	1	hopitalSaintLouis
+paris/museums/salpetriere.ts	1	salpetriere
+paris/museums/cite-de-la-mode.ts	1	citeDeLaMode
+paris/museums/rotonde-villette.ts	1	rotondeVillette
+paris/museums/pavillon-arsenal.ts	1	pavillonArsenal
+paris/museums/college-de-france.ts	1	collegeDeFrance
+paris/museums/tour-zamansky.ts	1	tourZamansky
+paris/museums/pagode.ts	1	pagode
+paris/museums/mairie-5e.ts	1	mairie5e
+paris/museums/mairie-1er.ts	1	mairie1er
+paris/museums/piscine-josephine-baker.ts	1	piscineJosephineBaker
+paris/museums/zenith.ts	1	zenith
+paris/museums/jacquemart-andre.ts	1	jacquemartAndre
+paris/museums/mairie-13e.ts	1	mairie13e
+paris/museums/mairie-18e.ts	1	mairie18e
+paris/museums/mairie-19e.ts	1	mairie19e
+paris/museums/mairie-10e.ts	1	mairie10e
+paris/museums/mairie-11e.ts	1	mairie11e
+paris/museums/mairie-12e.ts	1	mairie12e
+paris/museums/mairie-20e.ts	1	mairie20e
+paris/museums/mairie-6e.ts	1	mairie6e
+paris/museums/tribunal.ts	1	tribunal
+paris/museums/hexagone-balard.ts	1	hexagoneBalard
+paris/museums/mobilier-national.ts	1	mobilierNational
+paris/museums/reservoir-montsouris.ts	1	reservoirMontsouris
+paris/museums/faculte-pharmacie.ts	1	facultePharmacie
+paris/museums/faculte-medecine.ts	1	faculteMedecine
+paris/museums/ensam.ts	1	ensam
+paris/museums/prefecture-police.ts	1	prefecturePolice
+paris/museums/bnf-richelieu.ts	1	bnfRichelieu
+paris/museums/credit-municipal.ts	1	creditMunicipal
+paris/museums/val-de-grace-hopital.ts	1	valDeGraceHopital
+paris/museums/philharmonie.ts	1	philharmonie
+paris/rivegauche/duo.ts	1	toursDuo
+paris/rivegauche/cinematheque.ts	1	cinematheque
+paris/rivegauche/le-monde.ts	1	leMonde
+paris/rivegauche/rotonde.ts	1	grandeRotonde
+paris/minor/halle-pajol.ts	1	hallePajol
+paris/minor/auteuil.ts	1	auteuilGrounds
+paris/bugs/fulton.ts	1	immeubleFulton
+paris/bugs/stravinsky-square.ts	1	stravinskySquare
+paris/citeu/maison-internationale.ts	1	maisonInternationale
+paris/citeu/college-franco-britannique.ts	1	collegeFrancoBritannique
+paris/citeu/maison-japon.ts	1	maisonJapon
+paris/citeu/fondation-biermans-lapotre.ts	1	fondationBiermansLapotre
+paris/citeu/maison-provinces-france.ts	1	maisonProvincesFrance
+paris/citeu/college-espagne.ts	1	collegeEspagne
+paris/citeu/maison-italie.ts	1	maisonItalie
+paris/citeu/fondation-avicenne.ts	1	fondationAvicenne
+paris/citeu/maison-mexique.ts	1	maisonMexique
+paris/citeu/fondation-danoise.ts	1	fondationDanoise
+paris/citeu/maison-suede.ts	1	maisonSuede
+paris/citeu/maison-norvege.ts	1	maisonNorvege
+paris/citeu/fondation-hellenique.ts	1	fondationHellenique
+paris/citeu/maison-canada.ts	1	maisonCanada
+paris/citeu/maison-inde.ts	1	maisonInde
+paris/citeu/maison-maroc.ts	1	maisonMaroc
+paris/citeu/maison-portugal.ts	1	maisonPortugal
+paris/batch12/buildings.ts	1	maisonCambodge
+paris/citeu/maison-coree.ts	1	maisonCoree
+paris/citeu/maison-ile-de-france.ts	1	maisonIleDeFrance
+paris/citeu/maison-egypte.ts	1	maisonEgypte
+paris/citeu/fondation-argentine.ts	1	fondationArgentine
+paris/citeu/maison-heine.ts	1	maisonHeine
+paris/citeu/maison-liban.ts	1	maisonLiban
+paris/citeu/maison-industries-agricoles.ts	1	maisonIndustriesAgricoles
+paris/citeu/maison-agroparistech.ts	1	maisonAgroParisTech
+paris/citeu/fondation-victor-lyon.ts	1	fondationVictorLyon
+paris/citeu/pavillon-administratif.ts	1	pavillonAdministratif
+paris/citeu/pavillon-pasteur.ts	1	pavillonPasteur
+paris/citeu/pavillon-greard.ts	1	pavillonGreard
+paris/citeu/pavillon-curie.ts	1	pavillonCurie
+paris/citeu/pavillon-liard.ts	1	pavillonLiard
+paris/citeu/maison-armeniens.ts	1	maisonArmeniens
+paris/citeu/maison-tunisie.ts	1	maisonTunisie
+paris/citeu/pavillon-bourguiba.ts	1	pavillonBourguiba
+paris/citeu/fondation-monaco.ts	1	fondationMonaco
+paris/vincennes/chapelle.ts	1	chapelleVincennes
+paris/vincennes/donjon.ts	1	donjonVincennes
+paris/vincennes/enceinte.ts	1	enceinteVincennes
+paris/vincennes/hippodrome.ts	1	hippodromeVincennes
+paris/vincennes/pavillons.ts	1	pavillonsVincennes
+paris/batch2/index.ts	1	acclimCarrousel
+paris/batch2/unesco.ts	1	unescoSiege
+paris/batch2/unesco-jardin.ts	1	unescoJardin
+paris/batch2/unesco-patios.ts	1	unescoPatios
+paris/batch3/malls.ts	1	bercy2
+paris/vincennes/grand-rocher.ts	1	grandRocher
+paris/batch4/cluny.ts	1	hotelDeCluny
+paris/batch4/saint-martin.ts	1	saintMartinChevet
+paris/batch6/roseraie.ts	1	bagatelleRoseraie
+paris/versailles/road.ts	1	cloudStatues
+paris/defense-famous/legende.ts	1	legende
+paris/defense-famous/hopen.ts	1	hopen
+paris/defense-famous/eqho.ts	1	eqho
+paris/defense-famous/ariane.ts	1	ariane
+paris/defense-famous/ciel.ts	1	ciel
+paris/defense-famous/cbx.ts	1	cbx
+paris/defense-famous/europlaza.ts	1	europlaza
+paris/defense-famous/egee.ts	1	egee
+paris/defense2/archipel.ts	1	archipel
+paris/defense2/damiersDauphine.ts	1	damiersDauphine
+paris/defense2/damiersChampagne.ts	1	damiersChampagne
+paris/defense2/damiersBretagne.ts	1	damiersBretagne
+paris/defense2/damiersAnjou.ts	1	damiersAnjou
+paris/defense2/tourNuages1.ts	1	tourNuages1
+paris/defense2/tourNuages2.ts	1	tourNuages2
+paris/defense2/tourNuages3.ts	1	tourNuages3
+paris/defense2/tourVista.ts	1	tourVista
+paris/defense2/laChancellerie.ts	1	laChancellerie
+paris/defense2/residenceMinerve.ts	1	residenceMinerve
+paris/defense2/fraternite.ts	1	fraternite
+paris/defense2/residenceLaSirene.ts	1	residenceLaSirene
+paris/commercial1/orleansCurvedSlab.ts	1	orleansCurvedSlab
+paris/commercial1/orleansSlabHead.ts	1	orleansSlabHead
+paris/commercial1/orleansJourdanSlab.ts	1	orleansJourdanSlab
+paris/commercial1/piscineBrule.ts	1	piscineBrule
+paris/expo/pavilion5.ts	1	pavilion5
+paris/expo/pavilion7.ts	1	pavilion7
+paris/expo/pavilion1.ts	1	pavilion1
+paris/expo/pavilion4.ts	1	pavilion4
+paris/expo/pavilion6.ts	1	pavilion6
+paris/expo/fountainExpo.ts	1	fountainExpo
+paris/issy/boatWings.ts	1	boatWings
+paris/issy/capgemini.ts	1	capgemini
+paris/issy/laBarge.ts	1	laBarge
+paris/issy/dgac.ts	1	dgac
+paris/issy/cirqueBormann.ts	1	cirqueBormann
+paris/issy/heliport.ts	1	heliport
+paris/issy/aquaboulevard.ts	1	aquaboulevard
+paris/issy/aquaOffice.ts	1	aquaOffice
+paris/issy/mirrorPrism.ts	1	mirrorPrism
+paris/curial/towers.ts	1	curialTower
+paris/bois-gates/edicule.ts	1	ediculeDauphine
+paris/bois-gates/auteuil.ts	1	grilleAuteuil
+paris/bois-gates/bagatelle.ts	1	grilleBagatelle
+paris/bois-gates/pavillon.ts	1	pavillonBagatelle
+paris/bois-gates/grille-coq.ts	1	grilleCoq
+paris/carousels.ts	1	parisManege
+paris/audit/grand-hotel.ts	1	grandHotel
+paris/audit/saint-esprit.ts	1	saintEspritDaumesnil
+paris/audit/bernardins.ts	1	collegeDesBernardins
+paris/audit/saint-philippe-du-roule.ts	1	saintPhilippeDuRoule
+paris/audit/saint-eugene-sainte-cecile.ts	1	saintEugeneSainteCecile
+paris/audit/notre-dame-de-bonne-nouvelle.ts	1	notreDameDeBonneNouvelle
+paris/audit/saint-pierre-de-chaillot.ts	1	saintPierreDeChaillot
+paris/audit/gobelins.ts	1	galerieGobelins
+paris/audit/soubise.ts	1	hotelSoubise
+paris/audit/matignon.ts	1	hotelMatignon
+paris/audit/mairie-15e.ts	1	mairie15e
+paris/hotel-gaillard.ts	1	hotelGaillard
+paris/hotel-behague.ts	1	hotelBehague
+paris/hotel-potocki.ts	1	hotelPotocki
+paris/hotel-colbert-torcy.ts	1	hotelColbertTorcy
+paris/hotel-rohan.ts	1	hotelRohan
+paris/hotel-castries.ts	1	hotelCastries
+paris/hotel-landolfo-carcano.ts	1	hotelLandolfoCarcano
+paris/hotel-mercy-argenteau.ts	1	hotelMercyArgenteau
+paris/hotel-brienne.ts	1	hotelBrienne
+paris/hotel-vendome.ts	1	hotelVendome
+paris/hotel-gunsburg.ts	1	hotelGunsburg
+paris/hotel-roquelaure.ts	1	hotelRoquelaure
+paris/hotel-miramion.ts	1	hotelMiramion
+paris/hotel-saint-florentin.ts	1	hotelSaintFlorentin
+paris/recipe/tower.ts	1	parisRecipe
+paris/louvre-inverted.ts	1	louvreInverted
+paris/louvre-moat.ts	1	louvreMoat
+paris/louvre-basins.ts	1	louvrePyramidBasins
+paris/cour-carree-fountain.ts	1	courCarreeFountain
+paris/gabriel-palaces.ts	1	gabrielPalaces
+paris/monument-republique.ts	1	monumentRepublique
+paris/saint-paul.ts	1	saintPaul
+paris/hotel-de-sens.ts	1	hotelDeSens
+paris/synagogue-guimard.ts	1	synagogueGuimard
+paris/synagogue-boulogne.ts	1	synagogueBoulogne
+paris/maison-loo.ts	1	maisonLoo
+paris/le-bis-ensci.ts	1	leBisEnsci
+paris/protestant.ts	1	templeBoulogne
+paris/catholic/notre-dame-de-la-croix.ts	1	notreDameDeLaCroix
+paris/catholic/saint-jean-baptiste-belleville.ts	1	saintJeanBaptisteBelleville
+paris/catholic/saint-joseph-des-nations.ts	1	saintJosephDesNations
+paris/catholic/sainte-cecile-boulogne.ts	1	sainteCecileBoulogne
+paris/catholic/saint-jacques-neuilly.ts	1	saintJacquesNeuilly
+paris/catholic/saint-jean-deux-moulins.ts	1	saintJeanDeuxMoulins
+paris/catholic/sainte-rosalie.ts	1	sainteRosalie
+paris/catholic/maison-ephrem.ts	1	maisonEphrem
+paris/catholic/saint-thomas-d-aquin.ts	1	saintThomasAquin
+paris/catholic/notre-dame-des-champs.ts	1	notreDameDesChamps
+paris/catholic/notre-dame-du-travail.ts	1	notreDameDuTravail
+paris/catholic/saint-jacques-haut-pas.ts	1	saintJacquesHautPas
+paris/catholic/sainte-jeanne-de-chantal.ts	1	sainteJeanneDeChantal
+paris/catholic/saint-honore-eylau-nouvelle.ts	1	saintHonoreEylauNouvelle
+paris/catholic/immaculee-conception-boulogne.ts	1	immaculeeConceptionBoulogne
+paris/catholic/saint-antoine-quinze-vingts.ts	1	saintAntoineQuinzeVingts
+paris/catholic/notre-dame-de-la-gare.ts	1	notreDameDeLaGare
+paris/catholic/sainte-marie-batignolles.ts	1	saintMarieBatignolles
+paris/catholic/notre-dame-de-l-assomption.ts	1	notreDameDeLAssomption
+paris/catholic/chapelle-sainte-jeanne-d-arc.ts	1	chapelleSainteJeanneDArc
+paris/catholic/chapelle-de-conflans.ts	1	chapelleDeConflans
+paris/catholic/notre-dame-arche-alliance.ts	1	notreDameArcheAlliance
+paris/catholic/chapelle-saint-sauveur.ts	1	chapelleSaintSauveur
+paris/synagogue-tournelles.ts	1	synagogueTournelles
+paris/vosges-garden.ts	1	vosgesGarden
+paris/temple-marais.ts	1	templeMarais
+paris/saint-gervais.ts	1	saintGervais
+paris/cirque-hiver.ts	1	cirqueHiver
+paris/saint-denys-portico.ts	1	saintDenysPortico
+paris/saint-louis-spire.ts	1	saintLouisSpire
+paris/sully-court.ts	1	sullyCourt
+paris/soubise-court.ts	1	soubiseCourt
+paris/carnavalet-court.ts	1	carnavaletCourt
+paris/saint-merri.ts	1	saintMerri
+paris/trocadero-parvis.ts	1	trocaderoParvis
+paris/place-vendome.ts	1	placeVendome
+paris/place-vosges.ts	1	placeVosges
+paris/temple-front.ts	1	assembleePortico
+paris/buren-columns.ts	1	burenColumns
+paris/ecole-militaire.ts	1	ecoleMilitairePortico
+paris/wall-fountain.ts	1	wallFountain
+
+## UNPLACED (registered, no JSON row), grouped by source file
+paris/defense3/small1.ts	6	d3s1W68850827 d3s1W68852887 d3s1W68852394 d3s1W637887599 d3s1W68850953 d3s1W573378903
+paris/defense3/cluster2.ts	4	d3QtWestA d3QtWestB d3QtArcA d3QtArcB
+paris/defense3/small2.ts	4	d3s2_226245904 d3s2_226278448 d3s2_851585852 d3s2_852634174
+paris/defense3/cluster3.ts	2	d3Cojean d3ActionPavilion
+paris/defense3/named.ts	2	d3nPalaisJeunesse d3nCarrefourCity
+paris/versailles/communs.ts	1	versaillesGrandCommun
+paris/defense-famous/works/figurativeWest.ts	1	defenseBronzeVoyageur
+paris/bugs/vendome.ts	1	vendomeFronts
+paris/defense3/cluster6.ts	1	d3EgliseEvangelique
+paris/defense3/generic-data.ts	1	d3g_68852412
+paris/montsud/montsud-buildings.ts	1	montsudPasteurCurve
+paris/extras.ts	1	bnfEsplanade
+paris/eiffel-tower.ts	1	eiffelTower
+paris/montparnasse.ts	1	montparnasse
+paris/sacre-coeur.ts	1	sacreCoeur
+paris/pantheon.ts	1	pantheon
+paris/notre-dame.ts	1	notreDame
+paris/synagogue-abravanel.ts	1	synagogueAbravanel

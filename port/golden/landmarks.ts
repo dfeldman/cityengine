@@ -172,7 +172,7 @@ import { bnfEsplanadeDeck, squareVertGalant } from '../../src/render/landmarks/p
 import { pagodeAsiatiqueRouge } from '../../src/render/landmarks/paris/worship.ts'
 import { ministereCulture } from '../../src/render/landmarks/paris/audit/ministere-culture.ts'
 import { templeTeoChew } from '../../src/render/landmarks/paris/worship.ts'
-import { templeAmour } from '../../src/render/landmarks/paris/worship.ts'
+import { templeAmour, templeAmitie, immeubleTheosophique } from '../../src/render/landmarks/paris/worship.ts'
 import { centreEuropeenJudaisme } from '../../src/render/landmarks/paris/worship.ts'
 import { centreCulturelMusulman } from '../../src/render/landmarks/paris/worship.ts'
 import { synagogueLevallois } from '../../src/render/landmarks/paris/worship.ts'
@@ -291,6 +291,13 @@ import { medicisFountain } from '../../src/render/landmarks/paris/palaces/medici
 import { palaisFemme } from '../../src/render/landmarks/paris/palaces/palais-femme.ts'
 import { bataclan } from '../../src/render/landmarks/paris/palaces/bataclan.ts'
 import { cafeDeFlore, lesDeuxMagots, fouquets, laCoupole, leDome, laRotonde, maxims, bouillonChartier, laduree } from '../../src/render/landmarks/paris/palaces/cafes.ts'
+import { bercyMinistry } from '../../src/render/landmarks/paris/palaces/bercy.ts'
+import { grandRex } from '../../src/render/landmarks/paris/palaces/grand-rex.ts'
+import { galliera, gallieraSquare } from '../../src/render/landmarks/paris/palaces/galliera.ts'
+import { palaisAlma, russianCentreBlock } from '../../src/render/landmarks/paris/palaces/alma.ts'
+import { canopee } from '../../src/render/landmarks/paris/palaces/canopee.ts'
+import { palaisRoyal } from '../../src/render/landmarks/paris/palaces/palais-royal.ts'
+import { bourbonCourts } from '../../src/render/landmarks/paris/palaces/bourbon-courts.ts'
 import { maisonRadio } from '../../src/render/landmarks/paris/palaces/maison-radio.ts'
 import { luxembourgMuseum, luxembourgOrangerie } from '../../src/render/landmarks/paris/palaces/luxembourg-museum.ts'
 import { louxor } from '../../src/render/landmarks/paris/palaces/louxor.ts'
@@ -878,6 +885,10 @@ lm('pagodeAsiatiqueRouge', pagodeAsiatiqueRouge, { hx: 5, hz: 5, height: 8.5, ri
 lm('ministereCulture', ministereCulture, { hx: 20, hz: 12, height: 29, ring: [{ x: -20, z: -10 }, { x: 20, z: -10 }, { x: 20, z: 0 }, { x: 8, z: 0 }, { x: 8, z: 12 }, { x: -20, z: 12 }] })
 lm('templeTeoChew', templeTeoChew, { hx: 4.5, hz: 6, height: 8, ring: rr(4.5, 6) })
 lm('templeAmour', templeAmour, { hx: 6, hz: 6, height: 12.5, ring: rr(6, 6) })
+lm('templeAmitie', templeAmitie, { hx: 5, hz: 8, height: 7, ring: rr(5, 8) })
+lm('templeAmitie', templeAmitie, { hx: 4, hz: 6, height: 7 })
+lm('immeubleTheosophique', immeubleTheosophique, { hx: 11, hz: 12, height: 22, ring: rr(11, 12) })
+lm('immeubleTheosophique', immeubleTheosophique, { hx: 9, hz: 10, height: 22 })
 lm('centreEuropeenJudaisme', centreEuropeenJudaisme, { hx: 10, hz: 12, height: 14.5, ring: rr(10, 12) })
 lm('centreCulturelMusulman', centreCulturelMusulman, { hx: 9, hz: 9, height: 13.4, ring: rr(9, 9) })
 lm('synagogueLevallois', synagogueLevallois, { hx: 12, hz: 10, height: 25, ring: rr(12, 10) })
@@ -1026,6 +1037,17 @@ lm('laRotonde', laRotonde, { hx: 15, hz: 12, height: 30, ring: rr(15, 12) })
 lm('maxims', maxims, { hx: 8, hz: 6, height: 29, ring: rr(8, 6) })
 lm('bouillonChartier', bouillonChartier, { hx: 5.5, hz: 6, height: 25, ring: rr(5.5, 6) })
 lm('laduree', laduree, { hx: 5.6, hz: 6, height: 26, ring: rr(5.6, 6) })
+lm('bercyMinistry', bercyMinistry, { hx: 168, hz: 15.8, height: 50, ring: rr(168, 15.8) })
+lm('grandRex', grandRex, { hx: 28.45, hz: 21.05, height: 44, ring: rr(28.45, 21.05) })
+lm('galliera', galliera, { hx: 32, hz: 31, height: 22, ring: rr(32, 31) })
+lm('gallieraSquare', gallieraSquare, { hx: 60, hz: 70, height: 10, ring: rr(60, 70) })
+lm('palaisAlma', palaisAlma, { hx: 70, hz: 72, height: 20, ring: rr(70, 72) })
+lm('russianCentreBlock', russianCentreBlock, { hx: 12, hz: 9, height: 20, ring: rr(12, 9) })
+lm('russianCentreBlock', russianCentreBlock, { hx: 8, hz: 14, height: 0 })
+lm('canopee', canopee, { hx: 64.9, hz: 73.8, height: 16 })
+lm('canopee', canopee, { hx: 50, hz: 60, height: 16, ring: rr(50, 60) })
+lm('palaisRoyal', palaisRoyal, { hx: 71.8, hz: 68.4, height: 22, ring: rr(71.8, 68.4) })
+lm('bourbonCourts', bourbonCourts, { hx: 73.5, hz: 70, height: 23, ring: rr(73.5, 70) })
 lm('maisonRadio', maisonRadio, { hx: 76.35, hz: 80.75, height: 68, ring: rr(76.35, 80.75) })
 lm('luxembourgMuseum', luxembourgMuseum, { hx: 9.7, hz: 21.5, height: 20, ring: rr(9.7, 21.5) })
 lm('luxembourgOrangerie', luxembourgOrangerie, { hx: 36.7, hz: 7.75, height: 12, ring: rr(36.7, 7.75) })
@@ -1133,9 +1155,12 @@ for (const r of (JSON.parse(readFileSync('port/golden/sf-recipe-rows.json', 'utf
 { const BP_KEYS = ['bartPlaza24thSW', 'bartPlaza24thNE', 'bartPlaza16thNE', 'bartPlaza16thSW']; const BP_FITS = [{ hx: 12, hz: 9, height: 30, ring: rr(12, 9) }, { hx: 8, hz: 14, height: 0 }, { hx: 40, hz: 14, height: 14 }]; for (const k of BP_KEYS) for (const fit of BP_FITS) lm(k, SF_BUILDERS[k], fit) }
 // ---- kit-demo classicalColumn rows (kit_classicalColumn_*): column.ts classicalColumn, ported in geo/landmarks/sf_classical_column.hpp
 { const CC_KEYS = ['kit_classicalColumn_tuscan', 'kit_classicalColumn_doric', 'kit_classicalColumn_ionic', 'kit_classicalColumn_corinthian']; for (const k of CC_KEYS) for (const fit of [{ hx: 10, hz: 17, height: 16 }, { hx: 8, hz: 14, height: 0 }]) lm(k, SF_BUILDERS[k], fit) }
+// ---- SF placed-builder families (agent sfB6): ported in geo/landmarks/sf_b6.hpp (sf_art.hpp ...); one key list, extended per family
+{ const SFB6_KEYS = ['heartLabyrinthine', 'heartButterflight', 'heartUnionSquare', 'heartMyHeart', 'heartOpen', 'heartRichmond', 'heartPanhandle', 'heartHaight', 'heartBronze', 'heartMetal', 'heartMigrant', 'heartWave']; const SB_L = [{ x: -10, z: -8 }, { x: 10, z: -8 }, { x: 10, z: 2 }, { x: 0, z: 2 }, { x: 0, z: 8 }, { x: -10, z: 8 }]; for (const k of SFB6_KEYS) for (const fit of [{ hx: 12, hz: 9, height: 30, ring: rr(12, 9) }, { hx: 8, hz: 14, height: 0 }, { hx: 10, hz: 8, height: 110, ring: SB_L }]) lm(k, SF_BUILDERS[k], fit) }
 // ---- flower gardens (flower-gardens.ts gardenBuilder rows): SF keys via SF_BUILDERS, Paris batch6 keys via PARIS_FLOWER_GARDENS; ported in geo/landmarks/sf_flower_gardens.hpp
 { const FG_FITS = [{ hx: 12, hz: 9, height: 30, ring: rr(12, 9) }, { hx: 8, hz: 14, height: 0 }, { hx: 40, hz: 14, height: 14 }]; for (const k of ['ggpRoseGarden', 'ggpTulipGarden']) for (const fit of FG_FITS) lm(k, SF_BUILDERS[k], fit); for (const k of ['roseraieBercy', 'roseraieBrassens', 'roseraieMontsouris', 'roseraiePuteaux', 'roseraieSuresnes', 'irisVincennesNorth', 'irisVincennesSouth']) for (const fit of FG_FITS) lm(k, PARIS_FLOWER_GARDENS[k], fit) }
 { const PR = JSON.parse(readFileSync('port/golden/paris-tower-rows.json', 'utf8')) as { fits: any[]; rows: { key: string }[] }; for (const r of PR.rows) for (const fit of PR.fits) lm(r.key, PROCEDURAL[r.key] as any, fit) }  // Paris tower rows (CITY=paris gen-tower-rows.ts)
+{ const DR = JSON.parse(readFileSync('port/golden/paris-d3-rows.json', 'utf8')) as { fits: any[]; rows: { key: string }[] }; for (const r of DR.rows) for (const fit of DR.fits) lm(r.key, PROCEDURAL[r.key] as any, fit) }  // La Defense defense3 rows (port/tools/gen-d3-rows.ts)
 
 // ---- placement: entry + footprint -> Placement; MIRROR of placeSteps (landmarks.ts:1572-1672) ----
 const terrain = (x: number, z: number): number => 4 + 0.03 * x - 0.02 * z + 1.5 * Math.sin(x * 0.05) + 0.8 * Math.cos(z * 0.07)

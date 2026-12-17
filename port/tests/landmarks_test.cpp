@@ -35,6 +35,15 @@
 #include "landmarks/paris_palais_femme.hpp"
 #include "landmarks/paris_bataclan.hpp"
 #include "landmarks/paris_palaces_cafes.hpp"
+#include "landmarks/paris_bercy.hpp"
+#include "landmarks/paris_grand_rex.hpp"
+#include "landmarks/paris_galliera.hpp"
+#include "landmarks/paris_alma.hpp"
+#include "landmarks/paris_canopee.hpp"
+#include "landmarks/paris_templeAmitie.hpp"
+#include "landmarks/paris_immeubleTheosophique.hpp"
+#include "landmarks/paris_palais_royal.hpp"
+#include "landmarks/paris_bourbon_courts.hpp"
 #include "landmarks/paris_maison_radio.hpp"
 #include "landmarks/paris_luxembourg_museum.hpp"
 #include "landmarks/paris_louxor.hpp"
@@ -150,7 +159,9 @@
 #include "landmarks/sf_bart_plazas.hpp"
 #include "landmarks/sf_classical_column.hpp"
 #include "landmarks/sf_flower_gardens.hpp"
+#include "landmarks/sf_b6.hpp"
 #include "landmarks/paris_tower_rows.hpp"
+#include "landmarks/paris_d3_rows.hpp"
 #include "landmarks/paris_trianon.hpp"
 #include "landmarks/paris_audit_evolution.hpp"
 #include "landmarks/paris_versailles_road.hpp"
@@ -702,6 +713,17 @@ static void build(const std::string& name, MeshBuilder& m, const Json& fit) {
   else if (name == "maxims") maxims(m, f);
   else if (name == "bouillonChartier") bouillonChartier(m, f);
   else if (name == "laduree") laduree(m, f);
+  else if (name == "bercyMinistry") bercyMinistry(m, f);
+  else if (name == "grandRex") grandRex(m, f);
+  else if (name == "galliera") galliera(m, f);
+  else if (name == "gallieraSquare") gallieraSquare(m, f);
+  else if (name == "palaisAlma") palaisAlma(m, f);
+  else if (name == "russianCentreBlock") russianCentreBlock(m, f);
+  else if (name == "canopee") canopee(m, f);
+  else if (name == "templeAmitie") templeAmitie(m, f);
+  else if (name == "immeubleTheosophique") immeubleTheosophique(m, f);
+  else if (name == "palaisRoyal") palaisRoyal(m, f);
+  else if (name == "bourbonCourts") bourbonCourts(m, f);
   else if (name == "maisonRadio") maisonRadio(m, f);
   else if (name == "luxembourgMuseum") luxembourgMuseum(m, f);
   else if (name == "luxembourgOrangerie") luxembourgOrangerie(m, f);
@@ -1122,9 +1144,11 @@ static void build(const std::string& name, MeshBuilder& m, const Json& fit) {
   else if (sf_speaker_towers_ts::has(name)) sf_speaker_towers_ts::build(name, m, f);  // speaker-towers.ts
   else if (sf_bart_plazas_ts::has(name)) sf_bart_plazas_ts::build(name, m, f);  // bart-plazas.ts
   else if (sf_classical_column_ts::has(name)) sf_classical_column_ts::build(name, m, f);  // kit-demo.ts classicalColumn rows
+  else if (sf_b6_ts::has(name)) sf_b6_ts::build(name, m, f);  // sfB6 families (sf_b6.hpp)
   else if (sf_flower_gardens_ts::has(name)) sf_flower_gardens_ts::build(name, m, f);  // flower-gardens.ts gardenBuilder rows
   else if (sf_tower_rows::has(name)) sf_tower_rows::build(name, m, f);  // generated: port/tools/gen-tower-rows.ts
   else if (paris_tower_rows::has(name)) paris_tower_rows::build(name, m, f);  // generated: CITY=paris port/tools/gen-tower-rows.ts
+  else if (paris_d3_rows::has(name)) paris_d3_rows::build(name, m, f);  // generated: port/tools/gen-d3-rows.ts
   else { std::printf("unknown landmark %s\n", name.c_str()); std::exit(2); }
 }
 

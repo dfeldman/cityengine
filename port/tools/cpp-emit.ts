@@ -4,6 +4,7 @@
 export const FIT_HEIGHT = '__FIT_HEIGHT__'
 export const num = (v: unknown): string => {
   if (v === FIT_HEIGHT) return 'fit.height'
+  if (typeof v === 'string' && v.startsWith('__FIT_RATIO__')) return num(Number(v.slice(13))) + ' * fit.height'
   if (typeof v !== 'number' || !Number.isFinite(v)) throw new Error('not a number: ' + String(v))
   const s = String(v)
   return /[.e]/.test(s) ? s : s + '.0'
