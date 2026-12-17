@@ -26,6 +26,7 @@ struct TowerFace {
   bool continuous = false;
   std::optional<double> brace;
   bool arched = false;
+  bool glassIsWall = false;  // tower.ts:193 rect() tags by IDENTITY (c === glass): set when the TS spec passes the SAME array for wall and glass
   std::string head;  // '' | 'architrave' | 'pediment' | 'segmental'
   struct Bay { std::optional<double> depth; bool round = false; };
   std::optional<Bay> bay;
@@ -201,10 +202,10 @@ inline void faceBand(MeshBuilder& out, const Ring& ring, double y0, double y1, c
     };
     switch (f.kind) {
       case FaceKind::blank:  // tower.ts:277
-        rect(0, L, y0, y1, f.wall, 0, W);
+        rect(0, L, y0, y1, f.wall, 0, f.glassIsWall ? GL : W);
         break;
       case FaceKind::punched: {  // tower.ts:280
-        rect(0, L, y0, y1, f.wall, 0, W);
+        rect(0, L, y0, y1, f.wall, 0, f.glassIsWall ? GL : W);
         const double solid = f.solid ? *f.solid : 0.45;
         const double ww = bw * (1 - solid);
         for (int fl = 0; fl < floors; fl++) {
@@ -237,11 +238,11 @@ inline void faceBand(MeshBuilder& out, const Ring& ring, double y0, double y1, c
           const double w = bw * solid / 2;
           proud(jsMax(0, u - w), jsMin(L, u + w), y0, y1, f.wall, depth);
         }
-        if (!f.continuous) for (int fl = 1; fl < floors; fl++) rect(0, L, y0 + fl * fh - 0.35, y0 + fl * fh + 0.35, f.wall, 0.02, W);
+        if (!f.continuous) for (int fl = 1; fl < floors; fl++) rect(0, L, y0 + fl * fh - 0.35, y0 + fl * fh + 0.35, f.wall, 0.02, f.glassIsWall ? GL : W);
         break;
       }
       case FaceKind::bays: {  // tower.ts:319
-        rect(0, L, y0, y1, f.wall, 0, W);
+        rect(0, L, y0, y1, f.wall, 0, f.glassIsWall ? GL : W);
         const double d = (f.bay && f.bay->depth) ? *f.bay->depth : 0.8;
         const bool rnd = f.bay && f.bay->round;
         const int faces = rnd ? 5 : 3;
@@ -283,8 +284,8 @@ inline void faceBand(MeshBuilder& out, const Ring& ring, double y0, double y1, c
       case FaceKind::xbrace: {  // tower.ts:358
         rect(0, L, y0, y1, glass, 0, GL);
         const Rgb m = f.wall;
-        for (int k = 1; k < bays; k++) rect(k * bw - 0.06, k * bw + 0.06, y0, y1, m, 0.04, W);
-        for (int fl = 1; fl < floors; fl++) rect(0, L, y0 + fl * fh - 0.1, y0 + fl * fh + 0.1, m, 0.04, W);
+        for (int k = 1; k < bays; k++) rect(k * bw - 0.06, k * bw + 0.06, y0, y1, m, 0.04, f.glassIsWall ? GL : W);
+        for (int fl = 1; fl < floors; fl++) rect(0, L, y0 + fl * fh - 0.1, y0 + fl * fh + 0.1, m, 0.04, f.glassIsWall ? GL : W);
         if (f.kind == FaceKind::xbrace) {
           const double span = (f.brace ? *f.brace : 6) * fh;
           const double w = jsMax(bw * 1.5, span * 0.9);

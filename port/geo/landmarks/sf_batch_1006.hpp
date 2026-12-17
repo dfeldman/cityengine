@@ -686,8 +686,155 @@ inline void tajMahalHouseboat(MeshBuilder& out, const Fit& /*fit*/) {
   box(out, 0, 1.15, hz + 0.35, hx, 0.04, 0.04, W, 0);  // :586
 }
 
+// :134 fortMasonChapel — Fort Mason's chapel: white stucco Mission style, a gabled front, a tiled hood over the arched door, a corner bell tower, the flagpole.
+inline void fortMasonChapel(MeshBuilder& out, const Fit& fit) {
+  using namespace sf_batch_1006_ts;
+  const double st = surfaceTag("stucco"), tile = surfaceTag("tile");  // :135
+  const size_t v0 = out.positions.size();  // :136
+  const double L = jsMax(9, fit.hz), W = jsMin(jsMax(5, fit.hx), 8);  // :137
+  const double E = 6.5, R = W * 0.55;  // :138
+  const Rgb STUCCO{0.92, 0.9, 0.86};  // :139
+  box(out, 0, E / 2, 0, L, E / 2, W, STUCCO, st);  // :140
+  // the battered foot
+  box(out, 0, 0.6, 0, L + 0.25, 0.6, W + 0.25, STUCCO, st);  // :142
+  ridgeX(out, -L, L, -W, W, E, R, TILE_RED, tile, false, 0.3);  // :143
+  for (double s : {-1.0, 1.0}) gableX(out, s * L, -W, W, E, R, STUCCO, st, (int)s);  // :144
+  // the coping along the front gable's rakes
+  for (double s : {-1.0, 1.0}) {  // :147
+    const int steps = 8;  // :148
+    for (int k = 0; k < steps; k++) {  // :149
+      const double t0 = (double)k / steps, t1 = (double)(k + 1) / steps;  // :150
+      const double z0 = s * W * (1 - t0), z1 = s * W * (1 - t1), y0 = E + R * t0, y1 = E + R * t1;  // :151
+      box(out, L + 0.12, (y0 + y1) / 2 + 0.15, (z0 + z1) / 2, 0.15, std::fabs(y1 - y0) / 2 + 0.15, std::fabs(z1 - z0) / 2, STUCCO, st);  // :152
+    }
+  }
+  // the quatrefoil, the arched door, its tiled hood, the steps
+  box(out, L + 0.05, E + R * 0.55, 0, 0.05, 0.55, 0.55, Rgb{0.85, 0.83, 0.8}, st);  // :157
+  box(out, L + 0.08, E + R * 0.55, 0, 0.03, 0.3, 0.3, Rgb{0.3, 0.3, 0.32}, 0);  // :158
+  box(out, L + 0.04, 1.9, 0, 0.04, 1.4, 0.9, Rgb{0.45, 0.28, 0.16}, 0);  // :159
+  for (int k = 0; k < 5; k++) { const double t = (k + 0.5) / 5; box(out, L + 0.05, 3.3 + t * 0.9, 0, 0.05, 0.1, 0.9 * std::sqrt(1 - t * t) + 0.01, Rgb{0.45, 0.28, 0.16}, 0); }  // :160
+  box(out, L + 0.35, 2.4, 0, 0.35, 2.4, 1.6, STUCCO, st);  // :161
+  ridgeX(out, L, L + 0.8, -1.8, 1.8, 4.8, 0.7, TILE_RED, tile, false, 0.1);  // :162
+  for (int k = 0; k < 4; k++) box(out, L + 0.9 + k * 0.32, 0.45 - k * 0.12, 0, 0.16, 0.45 - k * 0.12, 1.5, Rgb{0.8, 0.79, 0.76}, surfaceTag("concrete"));  // :163
+  windowsX(out, L, 1, -W + 1, -W + 2.2, 1, 2.2, 3.4, 0.6, GLASS, WHITE);  // :164
+  windowsX(out, L, 1, W - 2.2, W - 1, 1, 2.2, 3.4, 0.6, GLASS, WHITE);  // :165
+  windowsZ(out, W, 1, -L + 1.5, L - 3, 4, 2.4, 5.0, 0.9, GLASS, WHITE);  // :166
+  windowsZ(out, -W, -1, -L + 1.5, L - 3, 4, 2.4, 5.0, 0.9, GLASS, WHITE);  // :167
+  // the bell tower at the front corner, its two arched openings and red tile cap
+  const double tx = L - 1.6, tz = -W + 1.3, T = 1.45, TH = E + R + 2.6;  // :169
+  box(out, tx, TH / 2, tz, T, TH / 2, T, STUCCO, st);  // :170
+  for (double k : {-0.6, 0.6}) {  // :171
+    for (const auto& nn : {std::pair<double, double>{1, 0}, {0, -1}}) {
+      const double nx = nn.first, nz = nn.second;
+      box(out, tx + nx * (T + 0.02) + nz * k * 0, TH - 1.3, tz + nz * (T + 0.02) + (nx != 0 ? k : 0), nx != 0 ? 0.02 : 0.3, 0.75, nz != 0 ? 0.02 : 0.3, Rgb{0.12, 0.1, 0.1}, 0);  // :172
+    }
+  }
+  box(out, tx, TH + 0.12, tz, T + 0.2, 0.12, T + 0.2, STUCCO, st);  // :174
+  prism(out, tx, tz, TH + 0.24, TH + 1.1, (T + 0.3) * 1.41, 4, TILE_RED, tile, 0.1);  // :175
+  // the flagpole in front, ~15 m, a ball at the top, a flag
+  const double fx = L + 9;  // :177
+  prism(out, fx, 0, 0, 15.3, 0.12, 8, Rgb{0.92, 0.92, 0.9}, surfaceTag("metal"), 0.06);  // :178
+  prism(out, fx, 0, 15.3, 15.55, 0.13, 8, Rgb{0.85, 0.7, 0.3}, surfaceTag("metal"), 0.13);  // :179
+  for (int b = 0; b < 7; b++) box(out, fx, 14.6 - b * 0.16, 1.15, 0.01, 0.08, 1.05, b % 2 ? WHITE : Rgb{0.7, 0.12, 0.16}, 0);  // :180
+  box(out, fx, 14.4, 0.62, 0.012, 0.4, 0.52, Rgb{0.15, 0.2, 0.45}, 0);  // :181
+  xToZ(out, v0);  // :182
+}
+
+// :378 spreckelsMansion — the Spreckels Mansion: a Beaux-Arts palace, ionic columns along the real wall edges, cartouches, little iron balconies.
+inline void spreckelsMansion(MeshBuilder& out, const Fit& fit) {
+  const Ring ring = towerRing(fit);  // :379
+  const Rgb STONE{0.97, 0.96, 0.92};  // :380
+  const double st = surfaceTag("ashlar");  // :381
+  const double H = 17;  // :382
+  TowerFace bf;  // :384
+  bf.kind = FaceKind::punched; bf.wall = Rgb{0.95, 0.94, 0.9}; bf.glass = GLASS; bf.floor = 4.6; bf.pitch = 3.4; bf.solid = 0.55; bf.arched = true; bf.material = "ashlar";
+  TowerFace uf;  // :385
+  uf.kind = FaceKind::punched; uf.wall = STONE; uf.glass = GLASS; uf.floor = 5.4; uf.pitch = 3.4; uf.solid = 0.5; uf.arched = true; uf.head = "architrave"; uf.material = "ashlar";
+  BaseSpec base;  // :384
+  base.height = 4.6; base.face = bf;
+  Tier t1;  // :385
+  t1.to = 1; t1.face = uf;
+  CornicePlace c1, c2;  // :386
+  c1.at = 4.7; c1.depth = 0.35; c1.colour = STONE;
+  c2.at = H - 1.4; c2.depth = 0.9; c2.height = 0.7; c2.colour = STONE;
+  Crown cr;  // :387
+  cr.kind = "balustrade"; cr.height = 1.1; cr.colour = STONE; cr.material = "ashlar";
+  TowerSpec spec;  // :383
+  spec.height = H; spec.base = base; spec.tiers = {t1}; spec.cornices = {c1, c2}; spec.crown = cr;
+  Fit rf = fit; rf.ring = ring;
+  tower(out, rf, spec);  // :383
+  // :393 the columns follow the real walls (the footprint's own edges)
+  const double Hr = fit.height > 0.6 * H && fit.height < 1.6 * H ? fit.height : H;  // :394
+  const double top = Hr - 1.6;  // :395
+  for (size_t i = 0; i < ring.size(); i++) {  // :396
+    const P2 a = ring[i], b = ring[(i + 1) % ring.size()];  // :397
+    const double len = jsHypot({b.x - a.x, b.z - a.z});  // :398
+    if (len < 8 || std::fabs(b.z - a.z) > 0.03 * len) continue;  // :399
+    const double nz = b.x > a.x ? -1 : 1;  // :400
+    auto zAt = [&](double x) { return a.z + ((x - a.x) / (b.x - a.x)) * (b.z - a.z); };  // :401
+    const double x0 = jsMin(a.x, b.x);  // :402
+    const double bays = jsMax(2, jsRound(len / 3.4));  // :403
+    const double gap = len / bays;  // :404
+    for (int k = 1; k < bays; k++) {  // :405
+      const double x = x0 + k * gap;  // :406
+      const double wz = zAt(x);  // :407
+      for (double d : {-0.45, 0.45}) {  // :408
+        box(out, x + d, (4.8 + top) / 2, wz + nz * 0.2, 0.22, (top - 4.8) / 2, 0.22, STONE, st);  // :409
+        box(out, x + d, top - 0.1, wz + nz * 0.25, 0.32, 0.18, 0.3, STONE, st);  // :410
+        box(out, x + d, 4.9, wz + nz * 0.25, 0.3, 0.12, 0.28, STONE, st);  // :411
+      }
+      box(out, x, 10.4, wz + nz * 0.08, 0.45, 0.35, 0.08, Rgb{0.95, 0.94, 0.9}, st);  // :413
+    }
+    for (int k = 0; k < bays; k++) {  // :415
+      const double x = x0 + (k + 0.5) * gap;  // :416
+      const double wz = zAt(x);  // :417
+      box(out, x, 5.4, wz + nz * 0.3, 0.8, 0.06, 0.3, Rgb{0.2, 0.2, 0.2}, surfaceTag("metal"));  // :418
+      for (int j = 0; j < 6; j++) box(out, x - 0.7 + j * 0.28, 5.85, wz + nz * 0.58, 0.015, 0.45, 0.015, Rgb{0.15, 0.15, 0.15}, 0);  // :419
+      box(out, x, 6.3, wz + nz * 0.58, 0.8, 0.03, 0.03, Rgb{0.15, 0.15, 0.15}, 0);  // :420
+    }
+  }
+}
+
+// :889 oneFrontPavilion — the silver-clad coffee-shop pavilion at One Front Street: curved ends, a glass front, café tables, a round-columned canopy.
+inline void oneFrontPavilion(MeshBuilder& out, const Fit& fit) {
+  const Ring ring = towerRing(fit);  // :890
+  const Rgb SILVER{0.82, 0.83, 0.84};  // :891
+  const double H = 9;  // :892
+  TowerFace bl;  // :894
+  bl.kind = FaceKind::blank; bl.wall = SILVER; bl.material = "metal";
+  Tier t1;  // :894
+  t1.to = 1; t1.face = bl;
+  Crown cr;  // :895
+  cr.kind = "parapet"; cr.height = 0.4; cr.colour = SILVER; cr.material = "metal";
+  TowerSpec spec;  // :893
+  spec.height = H; spec.tiers = {t1}; spec.crown = cr;
+  Fit rf = fit; rf.ring = ring;
+  tower(out, rf, spec);  // :893
+  // the front: the long side toward the plaza (+z)
+  const double hx = fit.hx, f = fit.hz;  // :898
+  box(out, 0, 1.7, f + 0.03, hx * 0.55, 1.6, 0.03, Rgb{0.3, 0.36, 0.38}, surfaceTag("glass"));  // :899
+  for (double x = -hx * 0.55; x <= hx * 0.55 + 0.01; x += 1.5) box(out, x, 1.7, f + 0.06, 0.04, 1.6, 0.03, Rgb{0.6, 0.62, 0.64}, 0);  // :900
+  box(out, 0, 3.6, f + 0.1, hx * 0.6, 0.25, 0.1, SILVER, surfaceTag("metal"));  // :901
+  box(out, 0, 5.4, f + 0.03, hx * 0.75, 1.1, 0.03, Rgb{0.12, 0.14, 0.16}, surfaceTag("glass"));  // :902
+  box(out, 0, 7.15, f + 0.12, hx * 0.5, 0.45, 0.06, Rgb{0.1, 0.32, 0.24}, 0);  // :903
+  // the FIRST REPUBLIC BANK and Philz Coffee lettering are sign() calls: signage.hpp documents them as no-ops here  // :904
+  box(out, 0, 3.95, f + 0.12, 1.4, 0.2, 0.05, Rgb{0.25, 0.15, 0.1}, 0);  // :906
+  // the café tables and umbrellas on the plaza
+  for (double x : {-hx * 0.3, hx * 0.3}) {  // :909
+    prism(out, x, f + 3, 0, 2.3, 0.03, 6, Rgb{0.5, 0.5, 0.5}, 0);  // :910
+    prism(out, x, f + 3, 2.1, 2.6, 1.3, 8, Rgb{0.95, 0.93, 0.86}, 0, 0.05);  // :911
+    for (double dx : {-0.8, 0.8}) box(out, x + dx, 0.38, f + 3, 0.35, 0.02, 0.35, Rgb{0.85, 0.85, 0.83}, 0);  // :912
+  }
+  // the curved canopy over the tower's entrance at the +x end, on its column
+  prism(out, hx + 3, f - 2, 4.6, 5.4, 4.2, 20, SILVER, surfaceTag("metal"));  // :915
+  prism(out, hx + 3, f - 2, 0, 4.6, 0.35, 12, SILVER, surfaceTag("metal"));  // :916
+}
+
 // Builds one batch-1006 landmark by its key (batch-1006.ts SF_BUILDERS); false when the key is not ported here.
 inline bool build(const std::string& key, MeshBuilder& out, const Fit& fit) {
+  if (key == "spreckelsMansion") { spreckelsMansion(out, fit); return true; }
+  if (key == "fortMasonChapel") { fortMasonChapel(out, fit); return true; }
+  if (key == "oneFrontPavilion") { oneFrontPavilion(out, fit); return true; }
   if (key == "tajMahalHouseboat") { tajMahalHouseboat(out, fit); return true; }
   if (key == "bayModel") { bayModel(out, fit); return true; }
   if (key == "fortMasonBlock") { fortMasonBlock(out, fit); return true; }
@@ -717,7 +864,7 @@ inline bool build(const std::string& key, MeshBuilder& out, const Fit& fit) {
 inline bool has(const std::string& key) {
   int64_t id = 0;
   if (beachKey(key, id)) return true;
-  for (const char* k : {"tajMahalHouseboat", "bayModel", "fortMasonBlock", "usfGym", "beachChalet1006", "presidioChapel", "spreckelsGreenhouse", "steppedCondo", "harneyScience", "kalmanovitzHall", "kendrickHall", "windArrows", "fortMasonGate", "alcatrazSmokestack", "angelLight", "detentionBarracks", "brickParkRestaurant", "pierBarrelHouse", "haskellHouse", "generalsResidence"}) if (key == k) return true;
+  for (const char* k : {"spreckelsMansion", "fortMasonChapel", "oneFrontPavilion", "tajMahalHouseboat", "bayModel", "fortMasonBlock", "usfGym", "beachChalet1006", "presidioChapel", "spreckelsGreenhouse", "steppedCondo", "harneyScience", "kalmanovitzHall", "kendrickHall", "windArrows", "fortMasonGate", "alcatrazSmokestack", "angelLight", "detentionBarracks", "brickParkRestaurant", "pierBarrelHouse", "haskellHouse", "generalsResidence"}) if (key == k) return true;
   return false;
 }
 

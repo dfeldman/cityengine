@@ -379,4 +379,69 @@ paris/commercial1/creditMutuelBerthier.ts	lmC13	2026-12-16	done	creditMutuelBert
 paris/palaces/hotel-monnaie.ts	lmA16	2026-12-16	done	hotelMonnaie (paris_hotel_monnaie.hpp; golden 0 failed)
 paris/commercial1/hyattEtoile.ts	lmC13	2026-12-16	done	hyattEtoile (paris_hyattEtoile.hpp; golden 0 failed)
 sf/batch-1006.ts	sfB2	2026-12-16	done	keys: beachTownhouse_<26 ids>, harneyScience, kalmanovitzHall, kendrickHall, steppedCondo, spreckelsGreenhouse, presidioChapel, beachChalet1006, usfGym, fortMasonBlock, bayModel, tajMahalHouseboat (golden 3965 cases, 0 failed)
-sf/batch-1006.ts	sfB2	2026-12-16	escalate	not ported yet: spreckelsMansion, fortMasonChapel, oneFrontPavilion (session ran out of budget, not a technical block)
+sf/batch-1006.ts	sfB3	2026-12-16	done	spreckelsMansion, fortMasonChapel, oneFrontPavilion (golden 3976 cases, 0 failed)
+paris/commercial1/orangeBridge.ts	lmC14	2026-12-16	done	orangeBridge (paris_orangeBridge.hpp; golden 0 failed)
+paris/commercial1/tourLaSabliere.ts	lmC14	2026-12-16	done	tourLaSabliere (paris_tourLaSabliere.hpp; golden 0 failed)
+paris/commercial1/tourDGA.ts	lmC14	2026-12-16	done	tourDGA (paris_tourDGA.hpp; golden 0 failed)
+paris/commercial1/franceTelevisions.ts	lmC14	2026-12-16	done	franceTelevisions (paris_franceTelevisions.hpp; golden 0 failed)
+paris/commercial1/passyKennedy.ts	lmC14	2026-12-16	done	passyKennedy (paris_passyKennedy.hpp; golden 0 failed)
+paris/commercial1/lumiereBercy.ts	lmC14	2026-12-16	done	lumiereBercy (paris_lumiereBercy.hpp; golden 0 failed)
+paris/commercial1/stMicroMontrouge.ts	lmC14	2026-12-16	done	stMicroMontrouge (paris_stMicroMontrouge.hpp; golden 0 failed)
+paris/commercial1/lePigalle.ts	lmC14	2026-12-16	done	lePigalle (paris_lePigalle.hpp; golden 0 failed)
+paris/commercial1/malesherbes5.ts	lmC14	2026-12-16	done	malesherbes5 (paris_malesherbes5.hpp; golden 0 failed)
+paris/palaces/rochechouart.ts	lmA17	2026-12-16	done	rochechouart (paris_rochechouart.hpp; golden 0 failed)
+paris/palaces/bourse-travail.ts	lmA17	2026-12-16	done	bourseTravail (paris_bourse_travail.hpp; golden 0 failed)
+paris/palaces/grands-moulins.ts	lmA17	2026-12-16	done	grandsMoulins (paris_grands_moulins.hpp; golden 0 failed)
+paris/palaces/tribunal-commerce.ts	lmA17	2026-12-16	done	tribunalCommerce (paris_tribunal_commerce.hpp; golden 0 failed)
+paris/palaces/elysee.ts	lmA17	2026-12-16	done	elysee (paris_elysee.hpp; golden 0 failed)
+paris/palaces/poste-louvre.ts	lmA17	2026-12-16	done	posteLouvre (paris_poste_louvre.hpp; golden 0 failed)
+paris/palaces/cour-comptes.ts	lmA17	2026-12-16	done	courComptes (paris_cour_comptes.hpp; golden 0 failed)
+paris/palaces/carreau-temple.ts	lmA17	2026-12-16	done	carreauTemple (paris_carreau_temple.hpp; golden 0 failed)
+paris/commercial1/lesueurOperaBlock.ts	lmC14	2026-12-16	done	lesueurOperaBlock (paris_lesueurOperaBlock.hpp; golden 0 failed)
+paris/commercial1/hotelFauchon.ts	lmC14	2026-12-16	done	hotelFauchon (paris_hotelFauchon.hpp; golden 0 failed)
+sf/kit-churches.ts	sfB3	2026-12-16	done	20 rows (presidioChapel is batch-1006's: index.ts spreads it later); sf_kit_churches.hpp; golden 4184 cases, 0 failed
+sf/civic-6.ts	sfB3	2026-12-16	done	all 11 rows; sf_civic_6.hpp
+sf/churches-5.ts	sfB3	2026-12-16	done	14 rows (firstChurchOfChristScientist is kit-churches'); sf_churches_5.hpp
+sf/prominent.ts	sfB3	2026-12-16	done	all 15 rows incl. montgomeryGlassCube, gearyTower, pofaHall, cruiseTerminal27, cableCarBarn, warmingHut; sf_prominent.hpp
+sf/foundry.ts	sfB3	2026-12-16	done	foundrySquareI..IV; sf_foundry_ag.hpp
+sf/ag-building.ts	sfB3	2026-12-16	done	agricultureBuilding; sf_foundry_ag.hpp
+sf/fremont181.ts	sfB3	2026-12-16	done	fremont181; sf_towers_extra.hpp
+sf/mission-towers.ts	sfB3	2026-12-16	done	fiveFiveFiveMission, fiveThreeFiveMission; sf_towers_extra.hpp
+sf/first-plaza.ts	sfB3	2026-12-16	done	oneHundredFirstPlaza, oneHundredFirstPodium; sf_towers_extra.hpp
+paris/palaces/bhv.ts	lmA17	2026-12-16	done	bhv (paris_bhv.hpp; golden 0 failed)
+paris/palaces/folies-bergere.ts	lmA17	2026-12-16	done	foliesBergere (paris_folies_bergere.hpp; golden 0 failed)
+paris/palaces/decouverte.ts	lmA17	2026-12-16	done	decouverte (paris_decouverte.hpp; golden 0 failed)
+sf/shell-building.ts	sfB4	2026-12-16	done	shellBuildingTower, shellBuildingWing; sf_small_b4.hpp; golden 0 failed
+sf/dogpatch-corner.ts	sfB4	2026-12-16	done	parkingGarage, dogpatchCopperColumns, dogpatchCopperBoxes, dogpatchGrey; sf_small_b4.hpp
+sf/pier39.ts	sfB4	2026-12-16	done	pier39Shop, fishAlleyShed, mirrorMazeSign, pier39StreetBridge; sf_pier39.hpp (railing ported locally; sign() no-ops; Fit.bare not in golden fits)
+sf/womens-building.ts	sfB4	2026-12-16	done	womensBuilding; sf_small_b4.hpp
+sf/cal-academy.ts	sfB4	2026-12-16	done	californiaAcademyOfSciences (calAcademy, key from districts/parks.ts:160); sf_small_b4.hpp
+sf/scratch-2.ts	sfB4	2026-12-16	done	waltDisneyFamilyMuseum; sf_small_b4.hpp
+sf/stevenson-place.ts	sfB4	2026-12-16	done	e12_stevensonPlace_149840694; sf_small_b4.hpp
+paris/commercial1/palaisBerlitz.ts	lmC15	2026-12-16	escalate	palaisBerlitz: not ported, session stopped at its context budget (not a technical block): fluted piers + stepped set-backs, not started
+paris/commercial1/plazaAthenee.ts	lmC15	2026-12-16	done	plazaAthenee (paris_plazaAthenee.hpp; golden pending final run)
+paris/commercial1/homeHamonicMasson.ts	lmC15	2026-12-16	done	homeHamonicMasson (paris_homeHamonicMasson.hpp; golden pending final run)
+paris/commercial1/paquebot.ts	lmC15	2026-12-16	done	paquebot (paris_paquebot.hpp; golden pending final run)
+paris/commercial1/stHonore352.ts	lmC15	2026-12-16	done	stHonore352 (paris_stHonore352.hpp; golden pending final run)
+paris/commercial1/liszt7.ts	lmC15	2026-12-16	done	liszt7 (paris_liszt7.hpp; golden pending final run)
+paris/commercial1/felixPotin.ts	lmC15	2026-12-16	done	felixPotin (paris_felixPotin.hpp; golden pending final run)
+paris/commercial1/stHonore368.ts	lmC15	2026-12-16	done	stHonore368 (paris_stHonore368.hpp; golden pending final run)
+paris/commercial1/hennebique.ts	lmC15	2026-12-16	escalate	hennebique: not ported, session stopped at its context budget (not a technical block): turret/dome variant, not started
+paris/commercial1/cercleNationalArmees.ts	lmC15	2026-12-16	escalate	cercleNationalArmees: not ported, session stopped at its context budget (not a technical block): oval dome on drum + dormers, not started
+paris/commercial1/liszt3.ts	lmC15	2026-12-16	escalate	liszt3: not ported, session stopped at its context budget (not a technical block): not started
+paris/commercial1/creditLyonnais.ts	lmC15	2026-12-16	escalate	creditLyonnais: not ported, session stopped at its context budget (not a technical block): not started
+paris/palaces/halle-freyssinet.ts	lmA19	2026-12-16	done	halleFreyssinet (paris_halle_freyssinet.hpp); golden 0 failed
+paris/palaces/champs-elysees-theatre.ts	lmA19	2026-12-16	done	theatreChampsElysees (paris_champs_elysees_theatre.hpp); golden 0 failed
+paris/palaces/hotel-sale.ts	lmA19	2026-12-16	done	hotelSale (paris_hotel_sale.hpp); golden 0 failed
+sf/market-fidi.ts	sfB4	2026-12-16	done	the 6 hand rows the generated tables lacked: unionTrustBank, market1017, firstNationalBankNorCal, market1000, market1201, jackson368BrownBrick; sf_market_fidi_rest.hpp (tower.hpp gained TowerFace.glassIsWall for the TS identity-tag quirk)
+paris/palaces/porte-doree.ts	lmA19	2026-12-16	done	porteDoree (paris_porte_doree.hpp); golden 0 failed
+paris/palaces/hotel-toulouse.ts	lmA19	2026-12-16	done	hotelToulouse (paris_hotel_toulouse.hpp); golden 0 failed
+paris/palaces/bon-marche.ts	lmA19	2026-12-16	done	bonMarche + rounded (paris_bon_marche.hpp); golden 0 failed
+paris/palaces/lutetia.ts	lmA19	2026-12-16	done	lutetia (paris_lutetia.hpp); golden 0 failed
+paris/palaces/medicis-fountain.ts	lmA19	2026-12-16	done	medicisFountain (paris_medicis_fountain.hpp); golden 0 failed
+paris/palaces/palais-femme.ts	lmA19	2026-12-16	done	palaisFemme (paris_palais_femme.hpp); golden 0 failed
+paris/palaces/bataclan.ts	lmA19	2026-12-16	done	bataclan (paris_bataclan.hpp); golden 0 failed
+paris/palaces/maison-radio.ts	lmA19	2026-12-16	done	maisonRadio (paris_maison_radio.hpp); golden 0 failed
+paris/palaces/luxembourg-museum.ts	lmA19	2026-12-16	done	luxembourgMuseum, luxembourgOrangerie (paris_luxembourg_museum.hpp); golden 0 failed
+paris/palaces/louxor.ts	lmA19	2026-12-16	done	louxor (paris_louxor.hpp); golden 0 failed
+paris/palaces/cafes.ts	lmA19	2026-12-16	escalate	needs paris/kit/cafe.ts cafeFront (212 lines, unported shared helper); 9 builders

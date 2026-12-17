@@ -23,6 +23,47 @@
 #include "landmarks/paris_fetes.hpp"
 #include "landmarks/paris_batch10_towers.hpp"
 #include "landmarks/paris_areva.hpp"
+#include "landmarks/paris_decouverte.hpp"
+#include "landmarks/paris_halle_freyssinet.hpp"
+#include "landmarks/paris_champs_elysees_theatre.hpp"
+#include "landmarks/paris_hotel_sale.hpp"
+#include "landmarks/paris_porte_doree.hpp"
+#include "landmarks/paris_hotel_toulouse.hpp"
+#include "landmarks/paris_bon_marche.hpp"
+#include "landmarks/paris_lutetia.hpp"
+#include "landmarks/paris_medicis_fountain.hpp"
+#include "landmarks/paris_palais_femme.hpp"
+#include "landmarks/paris_bataclan.hpp"
+#include "landmarks/paris_maison_radio.hpp"
+#include "landmarks/paris_luxembourg_museum.hpp"
+#include "landmarks/paris_louxor.hpp"
+#include "landmarks/paris_folies_bergere.hpp"
+#include "landmarks/paris_bhv.hpp"
+#include "landmarks/paris_hotelFauchon.hpp"
+#include "landmarks/paris_felixPotin.hpp"
+#include "landmarks/paris_stHonore368.hpp"
+#include "landmarks/paris_stHonore352.hpp"
+#include "landmarks/paris_liszt7.hpp"
+#include "landmarks/paris_paquebot.hpp"
+#include "landmarks/paris_homeHamonicMasson.hpp"
+#include "landmarks/paris_plazaAthenee.hpp"
+#include "landmarks/paris_lesueurOperaBlock.hpp"
+#include "landmarks/paris_carreau_temple.hpp"
+#include "landmarks/paris_cour_comptes.hpp"
+#include "landmarks/paris_malesherbes5.hpp"
+#include "landmarks/paris_lePigalle.hpp"
+#include "landmarks/paris_poste_louvre.hpp"
+#include "landmarks/paris_elysee.hpp"
+#include "landmarks/paris_stMicroMontrouge.hpp"
+#include "landmarks/paris_lumiereBercy.hpp"
+#include "landmarks/paris_passyKennedy.hpp"
+#include "landmarks/paris_tribunal_commerce.hpp"
+#include "landmarks/paris_franceTelevisions.hpp"
+#include "landmarks/paris_tourDGA.hpp"
+#include "landmarks/paris_tourLaSabliere.hpp"
+#include "landmarks/paris_grands_moulins.hpp"
+#include "landmarks/paris_orangeBridge.hpp"
+#include "landmarks/paris_bourse_travail.hpp"
 #include "landmarks/paris_rochechouart.hpp"
 #include "landmarks/paris_hyattEtoile.hpp"
 #include "landmarks/paris_creditMutuelBerthier.hpp"
@@ -82,6 +123,15 @@
 #include "landmarks/sf_batch_1006.hpp"
 #include "landmarks/sf_painted_ladies.hpp"
 #include "landmarks/sf_church.hpp"
+#include "landmarks/sf_market_fidi_rest.hpp"
+#include "landmarks/sf_pier39.hpp"
+#include "landmarks/sf_small_b4.hpp"
+#include "landmarks/sf_towers_extra.hpp"
+#include "landmarks/sf_foundry_ag.hpp"
+#include "landmarks/sf_prominent.hpp"
+#include "landmarks/sf_churches_5.hpp"
+#include "landmarks/sf_civic_6.hpp"
+#include "landmarks/sf_kit_churches.hpp"
 #include "landmarks/sf_ring_tower.hpp"
 #include "landmarks/sf_speaker_towers.hpp"
 #include "landmarks/sf_bart_plazas.hpp"
@@ -619,6 +669,48 @@ static void build(const std::string& name, MeshBuilder& m, const Json& fit) {
   else if (name == "institutWings") institutWings(m, f);
   else if (name == "grandeArche") grandeArche(m, f);
   else if (name == "areva") areva(m, f);
+  else if (name == "decouverte") decouverte(m, f);
+  else if (name == "halleFreyssinet") halleFreyssinet(m, f);
+  else if (name == "theatreChampsElysees") theatreChampsElysees(m, f);
+  else if (name == "hotelSale") hotelSale(m, f);
+  else if (name == "porteDoree") porteDoree(m, f);
+  else if (name == "hotelToulouse") hotelToulouse(m, f);
+  else if (name == "bonMarche") bonMarche(m, f);
+  else if (name == "lutetia") lutetia(m, f);
+  else if (name == "medicisFountain") medicisFountain(m, f);
+  else if (name == "palaisFemme") palaisFemme(m, f);
+  else if (name == "bataclan") bataclan(m, f);
+  else if (name == "maisonRadio") maisonRadio(m, f);
+  else if (name == "luxembourgMuseum") luxembourgMuseum(m, f);
+  else if (name == "luxembourgOrangerie") luxembourgOrangerie(m, f);
+  else if (name == "louxor") louxor(m, f);
+  else if (name == "foliesBergere") foliesBergere(m, f);
+  else if (name == "bhv") bhv(m, f);
+  else if (name == "hotelFauchon") hotelFauchon(m, f);
+  else if (name == "felixPotin") felixPotin(m, f);
+  else if (name == "stHonore368") stHonore368(m, f);
+  else if (name == "stHonore352") stHonore352(m, f);
+  else if (name == "liszt7") liszt7(m, f);
+  else if (name == "paquebot") paquebot(m, f);
+  else if (name == "homeHamonicMasson") homeHamonicMasson(m, f);
+  else if (name == "plazaAthenee") plazaAthenee(m, f);
+  else if (name == "lesueurOperaBlock") lesueurOperaBlock(m, f);
+  else if (name == "carreauTemple") carreauTemple(m, f);
+  else if (name == "courComptes") courComptes(m, f);
+  else if (name == "malesherbes5") malesherbes5(m, f);
+  else if (name == "lePigalle") lePigalle(m, f);
+  else if (name == "posteLouvre") posteLouvre(m, f);
+  else if (name == "elysee") elysee(m, f);
+  else if (name == "stMicroMontrouge") stMicroMontrouge(m, f);
+  else if (name == "lumiereBercy") lumiereBercy(m, f);
+  else if (name == "passyKennedy") passyKennedy(m, f);
+  else if (name == "tribunalCommerce") tribunalCommerce(m, f);
+  else if (name == "franceTelevisions") franceTelevisions(m, f);
+  else if (name == "tourDGA") tourDGA(m, f);
+  else if (name == "tourLaSabliere") tourLaSabliere(m, f);
+  else if (name == "grandsMoulins") grandsMoulins(m, f);
+  else if (name == "orangeBridge") orangeBridge(m, f);
+  else if (name == "bourseTravail") bourseTravail(m, f);
   else if (name == "rochechouart") rochechouart(m, f);
   else if (name == "hyattEtoile") hyattEtoile(m, f);
   else if (name == "creditMutuelBerthier") creditMutuelBerthier(m, f);
@@ -982,7 +1074,16 @@ static void build(const std::string& name, MeshBuilder& m, const Json& fit) {
   else if (sf_piers_ts::has(name)) sf_piers_ts::build(name, m, f);  // piers.ts
   else if (sf_batch_1006::has(name)) sf_batch_1006::build(name, m, f);  // batch-1006.ts (owner list 2026-10-06)
   else if (sf_painted_ladies_ts::has(name)) sf_painted_ladies_ts::build(name, m, f);  // painted-ladies.ts
-  else if (sf_church_ts::has(name)) sf_church_ts::build(name, m, f);  // kit-demo.ts church rows
+  else if (sf_church_ts::has(name)) sf_church_ts::build(name, m, f);
+  else if (sf_market_fidi_rest_ts::has(name)) sf_market_fidi_rest_ts::build(name, m, f);
+  else if (sf_pier39_ts::has(name)) sf_pier39_ts::build(name, m, f);
+  else if (sf_small_b4_ts::has(name)) sf_small_b4_ts::build(name, m, f);
+  else if (sf_towers_extra_ts::has(name)) sf_towers_extra_ts::build(name, m, f);
+  else if (sf_foundry_ag_ts::has(name)) sf_foundry_ag_ts::build(name, m, f);
+  else if (sf_prominent_ts::has(name)) sf_prominent_ts::build(name, m, f);
+  else if (sf_churches_5_ts::has(name)) sf_churches_5_ts::build(name, m, f);
+  else if (sf_civic_6_ts::has(name)) sf_civic_6_ts::build(name, m, f);
+  else if (sf_kit_churches_ts::has(name)) sf_kit_churches_ts::build(name, m, f);  // kit-demo.ts church rows
   else if (sf_ring_tower_ts::has(name)) sf_ring_tower_ts::build(name, m, f);  // ring-tower.ts
   else if (sf_speaker_towers_ts::has(name)) sf_speaker_towers_ts::build(name, m, f);  // speaker-towers.ts
   else if (sf_bart_plazas_ts::has(name)) sf_bart_plazas_ts::build(name, m, f);  // bart-plazas.ts
