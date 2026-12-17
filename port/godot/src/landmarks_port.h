@@ -30,6 +30,12 @@ struct Output {
    *  (`pivot`, the city frame), the placement's turn and scale, the axis in the model's frame and turns a minute; `k` its index (the TS phase) */
   struct Rotor { std::vector<double> positions, normals, uvs, colors; std::vector<uint32_t> indices; double pivot[3] = {0, 0, 0}, rotation = 0, scale = 1, axis[3] = {0, 1, 0}, rpm = 0; int k = 0; };
   std::vector<Rotor> rotors;
+  /** landmarks.ts:1828 MeshBuilder.grounds: the street-level paving it asks for (city.ts paveGround), x,z pairs in the city frame, turned and scaled like the mesh */
+  std::vector<std::vector<double>> grounds;
+  /** landmarks.ts:1813 MeshBuilder.decks: its raised planted beds (game.ts:4183 trees.addDeck / plants.addDeck), the city frame: y = placement y + d.y * scale,
+   *  spacing * scale (0 = none); trees/shrubs false only where the builder said so; bed = the builder gave keepOff (plants.ts bedPlanting) */
+  struct Deck { std::vector<double> ring; double y = 0, keepOff = 6.5, spacing = 0; bool hasKeepOff = false, trees = true, shrubs = true, hasForm = false; std::string form; double formH[2] = {0, 0}; };
+  std::vector<Deck> decks;
   bool hasCover = false; double cover[8] = {0, 0, 0, 0, 0, 0, 0, 0}, coverY0 = 0, coverY1 = 0;
 };
 /** stairs.ts:167 a named landmark stairway (SF_STAIRWAYS by `name`) or, name '', a quay stair, built whole: `line` = x,z,y triples (the way's polyline with the ride profile's heights), `width` the way's own */

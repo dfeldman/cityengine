@@ -8,6 +8,8 @@
 
 namespace geo {
 namespace sf_notable_h_ts {
+inline double jsHypot2(double a, double b) { return jsHypot({a, b}); }
+
 
 using sf_notable_b_ts::ringOf;
 using sf_notable_b_ts::UVN;
@@ -16,7 +18,7 @@ using std::array;
 // the ring preamble WITHOUT the winding fix (fit.ring or the box, closing vertex dropped)
 inline Ring ringKeep(const Fit& fit) {
   Ring ring = (fit.ring && fit.ring->size() >= 3) ? *fit.ring : Ring{{-fit.hx, -fit.hz}, {fit.hx, -fit.hz}, {fit.hx, fit.hz}, {-fit.hx, fit.hz}};
-  if (ring.size() > 3 && std::hypot(ring[0].x - ring.back().x, ring[0].z - ring.back().z) < 0.3) ring.pop_back();
+  if (ring.size() > 3 && jsHypot2(ring[0].x - ring.back().x, ring[0].z - ring.back().z) < 0.3) ring.pop_back();
   return ring;
 }
 
@@ -33,7 +35,7 @@ inline void markerHotel_501_Geary(MeshBuilder& out, const Fit& fit) {
   std::vector<Info> info;
   for (int i = 0; i < n; i++) {
     const P2 a = ring[i], b = ring[(i + 1) % n];
-    const double l = jsOr1(std::hypot(b.x - a.x, b.z - a.z));
+    const double l = jsOr1(jsHypot2(b.x - a.x, b.z - a.z));
     info.push_back({a, b, l, (b.x - a.x) / l, (b.z - a.z) / l, (b.z - a.z) / l, -(b.x - a.x) / l});
   }
   std::vector<P2> vo;
@@ -145,7 +147,7 @@ inline void fourthChurchScientist_300_Funston(MeshBuilder& out, const Fit& fit) 
   struct Fe { int i; double x0, x1, z; };
   std::vector<Fe> fe;
   for (int i = 0; i < n; i++) {
-    const P2 a = ring[i], b = ring[(i + 1) % n]; const double l = jsOr1(std::hypot(b.x - a.x, b.z - a.z));
+    const P2 a = ring[i], b = ring[(i + 1) % n]; const double l = jsOr1(jsHypot2(b.x - a.x, b.z - a.z));
     if ((b.x - a.x) / l > 0.9 && l > 2 && (a.z + b.z) / 2 < zmin0 + 3.5) fe.push_back({i, a.x, b.x, (a.z + b.z) / 2});
   }
   std::stable_sort(fe.begin(), fe.end(), [](const Fe& p, const Fe& q) { return p.x0 < q.x0; });
@@ -181,7 +183,7 @@ inline void fourthChurchScientist_300_Funston(MeshBuilder& out, const Fit& fit) 
   };
   for (int i = 0; i < n; i++) {
     const P2 a = ring[i], b = ring[(i + 1) % n];
-    const double l = std::hypot(b.x - a.x, b.z - a.z);
+    const double l = jsHypot2(b.x - a.x, b.z - a.z);
     if (l < 0.5 || isFront[i]) continue;
     const double tx = (b.x - a.x) / l, tz = (b.z - a.z) / l, nx = tz, nz = -tx;
     auto P = [&](double u, double y, double pr) -> V3 { return {a.x + tx * u + nx * pr, y, a.z + tz * u + nz * pr}; };
@@ -274,7 +276,7 @@ inline std::vector<Edge2> edgesOf(const Ring& r) {
   std::vector<Edge2> o;
   for (size_t i = 0; i < r.size(); i++) {
     const P2 a = r[i], b = r[(i + 1) % r.size()];
-    const double l = jsOr1(std::hypot(b.x - a.x, b.z - a.z));
+    const double l = jsOr1(jsHypot2(b.x - a.x, b.z - a.z));
     o.push_back({(int)i, a, b, l, (b.z - a.z) / l, -(b.x - a.x) / l});
   }
   return o;
@@ -389,7 +391,7 @@ inline void stripeHQ_510_Townsend(MeshBuilder& out, const Fit& fit) {
     const P2 a = ringO[i], b = ringO[(i + 1) % n2], a3 = ring3[i], b3 = ring3[(i + 1) % n2];
     const double nx = eO[i].nx, nz = eO[i].nz;
     qdTo(out, {{{a.x, YG - 0.3, a.z}, {b.x, YG - 0.3, b.z}, {b.x, YG + 0.4, b.z}, {a.x, YG + 0.4, a.z}}}, V3{nx, 0, nz}, SP_ROOF, MT);
-    const double sl = jsOr1(std::hypot(YR - YG - 0.4, 3.9));
+    const double sl = jsOr1(jsHypot2(YR - YG - 0.4, 3.9));
     const V3 sn{nx * (YR - YG - 0.4) / sl, 3.9 / sl, nz * (YR - YG - 0.4) / sl};
     qdTo(out, {{{a.x, YG + 0.4, a.z}, {b.x, YG + 0.4, b.z}, {b3.x, YR, b3.z}, {a3.x, YR, a3.z}}}, sn, SP_ROOF, MT);
     qdTo(out, {{{a.x, YG - 0.3, a.z}, {b.x, YG - 0.3, b.z}, {ring2[(i + 1) % n2].x, YG - 0.3, ring2[(i + 1) % n2].z}, {ring2[i].x, YG - 0.3, ring2[i].z}}}, V3{0, -1, 0}, SP_ROOF, MT);
@@ -410,7 +412,7 @@ inline void audiffredBuilding_100_Embarcadero(MeshBuilder& out, const Fit& fit) 
   struct Info { int i; P2 a, b; double l, nx, nz; };
   std::vector<Info> info;
   for (int i = 0; i < n; i++) {
-    const P2 a = ring[i], b = ring[(i + 1) % n]; const double l = jsOr1(std::hypot(b.x - a.x, b.z - a.z));
+    const P2 a = ring[i], b = ring[(i + 1) % n]; const double l = jsOr1(jsHypot2(b.x - a.x, b.z - a.z));
     info.push_back({i, a, b, l, (b.z - a.z) / l, -(b.x - a.x) / l});
   }
   auto best = [&](double (*fn)(const Info&)) -> int {
@@ -451,9 +453,9 @@ inline void audiffredBuilding_100_Embarcadero(MeshBuilder& out, const Fit& fit) 
     slab(-0.2, l + 0.2, Y_COR + 0.05, Y_EAVE, 0, 0.55, AU_TRIM, ST);
     if (street) for (double u = 0.3; u < l - 0.2; u += 0.5) slab(u, u + 0.25, Y_COR - 0.7, Y_COR - 0.35, 0, 0.14, AU_TRIM, ST);
     const P2 A0 = a, B0 = b, A1 = r1[e.i], B1 = r1[(e.i + 1) % n], A2 = r2[e.i], B2 = r2[(e.i + 1) % n];
-    const double sl = std::hypot(D_BREAK, rise1); const V3 sn{nx * rise1 / sl, D_BREAK / sl, nz * rise1 / sl};
+    const double sl = jsHypot2(D_BREAK, rise1); const V3 sn{nx * rise1 / sl, D_BREAK / sl, nz * rise1 / sl};
     out.quad({{{A0.x, Y_EAVE, A0.z}, {B0.x, Y_EAVE, B0.z}, {B1.x, Y_BREAK, B1.z}, {A1.x, Y_BREAK, A1.z}}}, sn, UVN, AU_SLATE, TL);
-    const double cl2 = std::hypot(D_TOP - D_BREAK, rise2); const V3 cn{nx * rise2 / cl2, (D_TOP - D_BREAK) / cl2, nz * rise2 / cl2};
+    const double cl2 = jsHypot2(D_TOP - D_BREAK, rise2); const V3 cn{nx * rise2 / cl2, (D_TOP - D_BREAK) / cl2, nz * rise2 / cl2};
     out.quad({{{A1.x, Y_BREAK, A1.z}, {B1.x, Y_BREAK, B1.z}, {B2.x, Y_TOP, B2.z}, {A2.x, Y_TOP, A2.z}}}, cn, UVN, AU_SKY, ST);
     if (street) slab(D_TOP, l - D_TOP, Y_TOP, Y_TOP + 0.4, -D_TOP + 0.05, -D_TOP + 0.2, AU_TRIM, ST);
     if (!street) continue;
@@ -503,11 +505,11 @@ inline void audiffredBuilding_100_Embarcadero(MeshBuilder& out, const Fit& fit) 
   }
   const Info& E = info[fi]; const Info& S = info[si];
   bool haveShared = false; P2 shared{0, 0};
-  for (const P2& p : {E.a, E.b}) if (std::hypot(p.x - S.a.x, p.z - S.a.z) < 0.5 || std::hypot(p.x - S.b.x, p.z - S.b.z) < 0.5) { shared = p; haveShared = true; break; }
+  for (const P2& p : {E.a, E.b}) if (jsHypot2(p.x - S.a.x, p.z - S.a.z) < 0.5 || jsHypot2(p.x - S.b.x, p.z - S.b.z) < 0.5) { shared = p; haveShared = true; break; }
   if (haveShared) {
     for (int ei = 0; ei < 2; ei++) {
       const Info& e = ei == 0 ? E : S;
-      const bool atA = std::hypot(e.a.x - shared.x, e.a.z - shared.z) < 0.5;
+      const bool atA = jsHypot2(e.a.x - shared.x, e.a.z - shared.z) < 0.5;
       const double tx = (e.b.x - e.a.x) / e.l, tz = (e.b.z - e.a.z) / e.l;
       const double h = std::atan2(e.nx, e.nz);
       int alt = (&e == &E) ? 0 : 1;
@@ -517,7 +519,7 @@ inline void audiffredBuilding_100_Embarcadero(MeshBuilder& out, const Fit& fit) 
         boxAlong(out, e.a.x + tx * u + e.nx * 0.07, y + 0.25, e.a.z + tz * u + e.nz * 0.07, w / 2, 0.24, 0.1, h, AU_TRIM, ST);
       }
     }
-    const double bx = E.nx + S.nx, bz = E.nz + S.nz, bl = jsOr1(std::hypot(bx, bz));
+    const double bx = E.nx + S.nx, bz = E.nz + S.nz, bl = jsOr1(jsHypot2(bx, bz));
     const double dnx = bx / bl, dnz = bz / bl, hh = std::atan2(dnx, dnz);
     const double cxp = shared.x - dnx * 0.5, czp = shared.z - dnz * 0.5;
     boxAlong(out, cxp - dnx * 0.7, 11.75, czp - dnz * 0.7, 0.8, 1.25, 0.85, hh, AU_SLATE_DK, ST);
@@ -541,7 +543,7 @@ inline void alhambraTheatre_2330_Polk(MeshBuilder& out, const Fit& fit) {
   struct Info { int i; P2 a, b; double l, nx, nz; };
   std::vector<Info> info;
   for (int i = 0; i < n; i++) {
-    const P2 a = ring[i], b = ring[(i + 1) % n]; const double l = jsOr1(std::hypot(b.x - a.x, b.z - a.z));
+    const P2 a = ring[i], b = ring[(i + 1) % n]; const double l = jsOr1(jsHypot2(b.x - a.x, b.z - a.z));
     info.push_back({i, a, b, l, (b.z - a.z) / l, -(b.x - a.x) / l});
   }
   int fi = 0; double bestScore = -1;
@@ -624,7 +626,7 @@ inline void alhambraTheatre_2330_Polk(MeshBuilder& out, const Fit& fit) {
     }
   }
   slab(-0.3, L + 0.3, 11.3, 11.9, 0.7, 1.25, AL_TILE, surfaceTag("tile"));
-  const double rise = Y_ROOF - 11.9, run = 1.25 + 4.0, sl = std::hypot(rise, run);
+  const double rise = Y_ROOF - 11.9, run = 1.25 + 4.0, sl = jsHypot2(rise, run);
   const V3 sn{nx * rise / sl, run / sl, nz * rise / sl};
   out.quad({{P(-0.3, 11.9, 1.25), P(L + 0.3, 11.9, 1.25), P(L + 0.3, Y_ROOF, -4), P(-0.3, Y_ROOF, -4)}}, sn, UVN, AL_TILE, TL);
   Ring cap;
@@ -634,7 +636,7 @@ inline void alhambraTheatre_2330_Polk(MeshBuilder& out, const Fit& fit) {
     for (int i = 0; i < k; i++) {
       const double t0 = rot + (M_PI * 2 * i) / k, t1 = rot + (M_PI * 2 * (i + 1)) / k, tm = (t0 + t1) / 2;
       auto p = [&](double t, double r, double y) -> V3 { return {cx + std::cos(t) * r, y, cz + std::sin(t) * r}; };
-      const double rs = std::hypot(r0 - r1, y1 - y0);
+      const double rs = jsHypot2(r0 - r1, y1 - y0);
       out.quad({{p(t0, r0, y0), p(t1, r0, y0), p(t1, r1, y1), p(t0, r1, y1)}},
                V3{std::cos(tm) * (y1 - y0) / rs, (r0 - r1) / rs, std::sin(tm) * (y1 - y0) / rs}, UVN, c, tag);
     }
@@ -705,7 +707,7 @@ inline void pacificExchange_301_Pine(MeshBuilder& out, const Fit& fit) {
   const double PX_GR = surfaceTag("granite"), PX_CN = surfaceTag("concrete"), GL = surfaceTag("glass");
   const Ring ring = ringKeep(fit);
   const int n = (int)ring.size();
-  auto len = [&](int i) -> double { return std::hypot(ring[(i + 1) % n].x - ring[i].x, ring[(i + 1) % n].z - ring[i].z); };
+  auto len = [&](int i) -> double { return jsHypot2(ring[(i + 1) % n].x - ring[i].x, ring[(i + 1) % n].z - ring[i].z); };
   int pi = 0;
   {
     double sc = -INFINITY;
@@ -728,12 +730,14 @@ inline void pacificExchange_301_Pine(MeshBuilder& out, const Fit& fit) {
     const V3 p = W(e, v, 0);
     return jsMax(0, fit.groundAt(p[0], p[2]));
   };
-  auto bx = [&](double e0, double e1, double v0, double v1, double y0, double y1, const Rgb& c) {
+  auto bx = [&](double e0, double e1, double v0, double v1, double y0, double y1, const Rgb& c, double tagIn = -1) {
+    const double tag = tagIn < 0 ? PX_GR : tagIn;
     const V3 p = W((e0 + e1) / 2, (v0 + v1) / 2, (y0 + y1) / 2);
-    boxAlong(out, p[0], p[1], p[2], (e1 - e0) / 2, (y1 - y0) / 2, (v1 - v0) / 2, head, c, PX_GR);
+    boxAlong(out, p[0], p[1], p[2], (e1 - e0) / 2, (y1 - y0) / 2, (v1 - v0) / 2, head, c, tag);
   };
-  auto fOut = [&](double e0, double e1, double v, double y0, double y1, const Rgb& c) {
-    out.quad({{W(e1, v, y0), W(e0, v, y0), W(e0, v, y1), W(e1, v, y1)}}, V3{N.x, 0, N.z}, UVN, c, PX_GR);
+  auto fOut = [&](double e0, double e1, double v, double y0, double y1, const Rgb& c, double tagIn = -1) {
+    const double tag = tagIn < 0 ? PX_GR : tagIn;
+    out.quad({{W(e1, v, y0), W(e0, v, y0), W(e0, v, y1), W(e1, v, y1)}}, V3{N.x, 0, N.z}, UVN, c, tag);
   };
   auto fSide = [&](double e, double v0, double v1, double y0, double y1, int dir, const Rgb& c) {
     const V3 nrm{-t.x * dir, 0, -t.z * dir};
@@ -750,7 +754,7 @@ inline void pacificExchange_301_Pine(MeshBuilder& out, const Fit& fit) {
   for (int i = 0; i < n; i++) {
     if (i == pi) continue;
     const P2 a = ring[i], b = ring[(i + 1) % n];
-    const double l = std::hypot(b.x - a.x, b.z - a.z);
+    const double l = jsHypot2(b.x - a.x, b.z - a.z);
     if (l < 0.5) continue;
     const double tx = (b.x - a.x) / l, tz = (b.z - a.z) / l, nx = tz, nz = -tx;
     auto P = [&](double u, double y, double pr) -> V3 { return {a.x + tx * u + nx * pr, y, a.z + tz * u + nz * pr}; };
@@ -783,7 +787,7 @@ inline void pacificExchange_301_Pine(MeshBuilder& out, const Fit& fit) {
   fOut(eW, eE, -DEP + 0.02, PLAT, COL1, PX_DEEP);
   for (int j : {1, 3, 5, 7}) {
     const double e = CE + (j - 4) * CS;
-    fOut(e - 0.85, e + 0.85, -DEP + 0.06, PLAT + 0.3, PLAT + 8.2, PX_GLASS);
+    fOut(e - 0.85, e + 0.85, -DEP + 0.06, PLAT + 0.3, PLAT + 8.2, PX_GLASS, GL);
     bx(e - 1.0, e + 1.0, -DEP + 0.02, -DEP + 0.2, PLAT + 8.2, PLAT + 8.6, PX_STONE);
   }
   out.quad({{W(eW, -DEP, COL1), W(eE, -DEP, COL1), W(eE, 0, COL1), W(eW, 0, COL1)}}, V3{0, -1, 0}, UVN, PX_DEEP, PX_GR);
@@ -843,7 +847,7 @@ inline void olympicClub_524_Post(MeshBuilder& out, const Fit& fit) {
   struct Info { int i; P2 a, b; double l, nx, nz; };
   std::vector<Info> info;
   for (int i = 0; i < n; i++) {
-    const P2 a = ring[i], b = ring[(i + 1) % n]; const double l = jsOr1(std::hypot(b.x - a.x, b.z - a.z));
+    const P2 a = ring[i], b = ring[(i + 1) % n]; const double l = jsOr1(jsHypot2(b.x - a.x, b.z - a.z));
     info.push_back({i, a, b, l, (b.z - a.z) / l, -(b.x - a.x) / l});
   }
   int main = 0;
@@ -953,7 +957,7 @@ inline void olympicClub_524_Post(MeshBuilder& out, const Fit& fit) {
           out.quad({{{bx - w[0], by, bz - w[1]}, {bx + w[0], by, bz + w[1]}, {ex + w[0], ey, ez + w[1]}, {ex - w[0], ey, ez - w[1]}}},
                    V3{0, 1, 0}, UVN, Rgb{0.8, 0.8, 0.8}, ST);
         }
-        const double ux = (ex - bx), uz = (ez - bz), ul = jsOr1(std::hypot(ux, uz));
+        const double ux = (ex - bx), uz = (ez - bz), ul = jsOr1(jsHypot2(ux, uz));
         const double fx = ux / ul, fz = uz / ul;
         const double mx = bx + ux * 0.45, mz = bz + uz * 0.45;
         const std::array<V3, 4> FQ = {{{mx, by + 1.7, mz}, {mx + fx * 2.4 + tx * dir * 0.4, by + 0.9, mz + fz * 2.4 + tz * dir * 0.4},
@@ -981,7 +985,7 @@ inline void victoriaTheatre_2961_16th(MeshBuilder& out, const Fit& fit) {
   struct Info { int i; P2 a, b; double l, nx, nz; };
   std::vector<Info> info;
   for (int i = 0; i < n; i++) {
-    const P2 a = ring[i], b = ring[(i + 1) % n]; const double l = jsOr1(std::hypot(b.x - a.x, b.z - a.z));
+    const P2 a = ring[i], b = ring[(i + 1) % n]; const double l = jsOr1(jsHypot2(b.x - a.x, b.z - a.z));
     info.push_back({i, a, b, l, (b.z - a.z) / l, -(b.x - a.x) / l});
   }
   int fi = 0; double fbest = -1e9;
@@ -1064,7 +1068,7 @@ inline void victoriaTheatre_2961_16th(MeshBuilder& out, const Fit& fit) {
   for (int j = 0; j <= nb; j++) slab(0.16 + (0.46 * j) / nb - 0.004, 0.16 + (0.46 * j) / nb + 0.004, 10.7, 11.5, 0.1, 0.8, VT_CREAM, ST);
   {
     const double lo = jsMin(U(0.13), U(0.65)), hi = jsMax(U(0.13), U(0.65));
-    const double rise = 0.9, run = 1.6, sl = std::hypot(rise, run);
+    const double rise = 0.9, run = 1.6, sl = jsHypot2(rise, run);
     out.quad({{P(lo, 11.5, 0.9), P(hi, 11.5, 0.9), P(hi, 12.4, -0.1), P(lo, 12.4, -0.1)}}, V3{nx * rise / sl, run / sl, nz * rise / sl}, UVN, VT_TILE, TL);
     slab(0.13, 0.65, 11.2, 11.6, 0.5, 0.95, VT_TILE, TL);
   }
@@ -1150,7 +1154,7 @@ inline void swedishAmericanHall_2174_Market(MeshBuilder& out, const Fit& fit) {
   struct Info { int i; P2 a, b; double l, nx, nz; };
   std::vector<Info> info;
   for (int i = 0; i < n; i++) {
-    const P2 a = ring[i], b = ring[(i + 1) % n]; const double l = jsOr1(std::hypot(b.x - a.x, b.z - a.z));
+    const P2 a = ring[i], b = ring[(i + 1) % n]; const double l = jsOr1(jsHypot2(b.x - a.x, b.z - a.z));
     info.push_back({i, a, b, l, (b.z - a.z) / l, -(b.x - a.x) / l});
   }
   int fi = 0; double fbest = -1e9;
@@ -1190,7 +1194,7 @@ inline void swedishAmericanHall_2174_Market(MeshBuilder& out, const Fit& fit) {
     const double e1[3] = {pts[1][0] - pts[0][0], pts[1][1] - pts[0][1], pts[1][2] - pts[0][2]};
     const double e2[3] = {pts[2][0] - pts[0][0], pts[2][1] - pts[0][1], pts[2][2] - pts[0][2]};
     V3 nn{e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]};
-    const double len = jsOr1(std::hypot(std::hypot(nn[0], nn[1]), nn[2]));
+    const double len = jsOr1(jsHypot2(jsHypot2(nn[0], nn[1]), nn[2]));
     nn = {nn[0] / len, nn[1] / len, nn[2] / len};
     double cen[3] = {0, 0, 0};
     for (const V3& p : pts) { cen[0] = cen[0] + p[0] / pts.size(); cen[1] = cen[1] + p[1] / pts.size(); cen[2] = cen[2] + p[2] / pts.size(); }
@@ -1203,7 +1207,7 @@ inline void swedishAmericanHall_2174_Market(MeshBuilder& out, const Fit& fit) {
     fq({{f0, y0 - w}, {f1, y1 - w}, {f1, y1}, {f0, y0}}, pr, SW_BOARD, ST);
     fq({{f0, y0 - w - 0.13}, {f1, y1 - w - 0.13}, {f1, y1 - w}, {f0, y0 - w}}, pr - 0.02, SW_TIMBER, ST);
     if (scal > 0) {
-      const double len = std::hypot((f1 - f0) * L, y1 - y0), k = jsMax(1, jsRound(len / scal));
+      const double len = jsHypot2((f1 - f0) * L, y1 - y0), k = jsMax(1, jsRound(len / scal));
       for (int i = 0; i < k; i++) {
         const double t = (i + 0.5) / k;
         semi(f0 + (f1 - f0) * t, y0 + (y1 - y0) * t - w - 0.05, scal * 0.38, pr, SW_BOARD, false, ST, 6);
@@ -1331,7 +1335,7 @@ inline void theChateau_2701_VanNess(MeshBuilder& out, const Fit& fit) {
   struct Info { int i; P2 a, b; double l, nx, nz; };
   std::vector<Info> info;
   for (int i = 0; i < n; i++) {
-    const P2 a = ring[i], b = ring[(i + 1) % n]; const double l = jsOr1(std::hypot(b.x - a.x, b.z - a.z));
+    const P2 a = ring[i], b = ring[(i + 1) % n]; const double l = jsOr1(jsHypot2(b.x - a.x, b.z - a.z));
     info.push_back({i, a, b, l, (b.z - a.z) / l, -(b.x - a.x) / l});
   }
   auto best = [&](double (*fn)(const Info&), int notI) -> int {
@@ -1375,9 +1379,9 @@ inline void theChateau_2701_VanNess(MeshBuilder& out, const Fit& fit) {
     slab(-0.15, l + 0.15, Y_EAVE - 0.55, Y_EAVE + 0.05, 0, 0.55, CH_TRIM, ST);
     slab(-0.1, l + 0.1, Y_EAVE - 1.0, Y_EAVE - 0.55, 0, 0.18, CH_TRIM, ST);
     const P2 A1 = r1[e.i], B1 = r1[(e.i + 1) % n], A2 = r2[e.i], B2 = r2[(e.i + 1) % n];
-    const double sl = std::hypot(D1, Y1 - Y_EAVE);
+    const double sl = jsHypot2(D1, Y1 - Y_EAVE);
     out.quad({{{a.x, Y_EAVE, a.z}, {b.x, Y_EAVE, b.z}, {B1.x, Y1, B1.z}, {A1.x, Y1, A1.z}}}, V3{nx * (Y1 - Y_EAVE) / sl, D1 / sl, nz * (Y1 - Y_EAVE) / sl}, UVN, CH_SLATE, TL);
-    const double s2 = std::hypot(D2 - D1, Y2 - Y1);
+    const double s2 = jsHypot2(D2 - D1, Y2 - Y1);
     out.quad({{{A1.x, Y1, A1.z}, {B1.x, Y1, B1.z}, {B2.x, Y2, B2.z}, {A2.x, Y2, A2.z}}}, V3{nx * (Y2 - Y1) / s2, (D2 - D1) / s2, nz * (Y2 - Y1) / s2}, UVN, CH_SLATE, TL);
     const double nb = jsMax(1, jsRound(l / 3.3)), pitch = l / nb;
     auto bayU = [&](double j) -> double { return pitch * (j + 0.5); };
@@ -1496,7 +1500,7 @@ inline void hotelMetropolis_2_Turk(MeshBuilder& out, const Fit& fit) {
     int j = -1;
     for (size_t i = 0; i < ring.size(); i++) {
       const P2 a = ring[i], b = ring[(i + 1) % ring.size()];
-      if (std::hypot(b.x - a.x, b.z - a.z) < 1.8) { j = (int)i; break; }
+      if (jsHypot2(b.x - a.x, b.z - a.z) < 1.8) { j = (int)i; break; }
     }
     if (j < 0) break;
     ring.erase(ring.begin() + ((j + 1) % ring.size()));
@@ -1507,7 +1511,7 @@ inline void hotelMetropolis_2_Turk(MeshBuilder& out, const Fit& fit) {
   std::vector<Info> info;
   for (int i = 0; i < n; i++) {
     const P2 a = ring[i], b = ring[(i + 1) % n];
-    double l = std::hypot(b.x - a.x, b.z - a.z); if (l == 0 || std::isnan(l)) l = 1e-6;
+    double l = jsHypot2(b.x - a.x, b.z - a.z); if (l == 0 || std::isnan(l)) l = 1e-6;
     info.push_back({a, b, l, (b.x - a.x) / l, (b.z - a.z) / l, (b.z - a.z) / l, -(b.x - a.x) / l});
   }
   std::vector<P2> vo;
@@ -1691,10 +1695,10 @@ inline void archCrownOffice_King_149167950(MeshBuilder& out, const Fit& fit) {
   auto qd = [&](const std::array<V3, 4>& pts, const V3& nrm, const Rgb& c, double tag) { qdTo(out, pts, nrm, c, tag); };
   auto beam = [&](const V3& p, const V3& q, double r, const Rgb& c) {
     V3 d{q[0] - p[0], q[1] - p[1], q[2] - p[2]};
-    const double dl = jsOr1(std::hypot(std::hypot(d[0], d[1]), d[2]));
+    const double dl = jsOr1(jsHypot({d[0], d[1], d[2]}));
     d[0] /= dl; d[1] /= dl; d[2] /= dl;
     V3 s{d[2], 0, -d[0]};
-    double sl = std::hypot(s[0], s[2]);
+    double sl = jsHypot2(s[0], s[2]);
     if (sl < 1e-3) { s = {1, 0, 0}; sl = 1; }
     s = {s[0] / sl, 0, s[2] / sl};
     const V3 u{s[1] * d[2] - s[2] * d[1], s[2] * d[0] - s[0] * d[2], s[0] * d[1] - s[1] * d[0]};
@@ -2015,13 +2019,13 @@ inline const Ring& PM_RING() {
 inline void planningBuilding_1650_Mission(MeshBuilder& out, const Fit& fit) {
   const double AS = surfaceTag("ashlar"), GR = surfaceTag("granite"), MT = surfaceTag("metal"), GL = surfaceTag("glass");
   Ring R = (fit.ring && fit.ring->size() >= 4) ? *fit.ring : PM_RING();
-  if (R.size() > 3 && std::hypot(R[0].x - R.back().x, R[0].z - R.back().z) < 0.3) R.pop_back();
+  if (R.size() > 3 && jsHypot2(R[0].x - R.back().x, R[0].z - R.back().z) < 0.3) R.pop_back();
   {
     double area = 0;
     for (size_t i = 0; i < R.size(); i++) { const P2 a = R[i], b = R[(i + 1) % R.size()]; area += a.x * b.z - b.x * a.z; }
     if (area < 0) std::reverse(R.begin(), R.end());
   }
-  auto len = [](const P2& a, const P2& b) -> double { return std::hypot(b.x - a.x, b.z - a.z); };
+  auto len = [](const P2& a, const P2& b) -> double { return jsHypot2(b.x - a.x, b.z - a.z); };
   for (int k = 0; k < 40 && R.size() > 4; k++) {
     int j = -1;
     for (size_t i = 0; i < R.size(); i++) if (len(R[i], R[(i + 1) % R.size()]) < 0.8) { j = (int)i; break; }
@@ -2081,7 +2085,7 @@ inline void planningBuilding_1650_Mission(MeshBuilder& out, const Fit& fit) {
   std::vector<Seg> S;
   double tot = 0;
   for (int k = 0; k < N; k++) {
-    const DP a = D[k], b = D[(k + 1) % N]; double L = std::hypot(b.x - a.x, b.z - a.z); if (L == 0 || std::isnan(L)) L = 1e-6;
+    const DP a = D[k], b = D[(k + 1) % N]; double L = jsHypot2(b.x - a.x, b.z - a.z); if (L == 0 || std::isnan(L)) L = 1e-6;
     S.push_back({a, b, L, (b.x - a.x) / L, (b.z - a.z) / L, (b.z - a.z) / L, -(b.x - a.x) / L, tot});
     tot += L;
   }

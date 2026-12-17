@@ -15,9 +15,24 @@ import { serraBallast } from '../../src/render/landmarks/sf/minor/serra-ballast.
 import { doughboyRock } from '../../src/render/landmarks/sf/minor/sf-figure-pedestals.ts'
 import { hearstFountain, pinkTriangleMemorial } from '../../src/render/landmarks/sf/minor/sf-gap-pieces.ts'
 import { sugimotoPointOfInfinity } from '../../src/render/landmarks/sf/minor/sugimoto-point-of-infinity.ts'
+import { peacePagoda } from '../../src/render/landmarks/sf/peace-pagoda.ts'
+import { loveBlocks, wheresTheBall } from '../../src/render/landmarks/sf/misfit-toys.ts'
+import { parkTowerTransbay } from '../../src/render/landmarks/sf/park-tower.ts'
+import { aquariumOfTheBay } from '../../src/render/landmarks/sf/waterfront-2.ts'
+import { tiBuildingOne, tiHangar } from '../../src/render/landmarks/sf/treasure-island.ts'
+import { seaLionFloats } from '../../src/render/landmarks/sf/sea-lions.ts'
+import { theMargot } from '../../src/render/landmarks/sf/margot.ts'
+import { metreon_135_fourth } from '../../src/render/landmarks/sf/metreon.ts'
+import { pier27Plaza } from '../../src/render/landmarks/sf/pier27.ts'
+import { saintIgnatiusChurch } from '../../src/render/landmarks/sf/st-ignatius.ts'
+import { mission1390 } from '../../src/render/landmarks/sf/mission-tenth.ts'
+import { musicConcourse } from '../../src/render/landmarks/sf/strawberry-hill.ts'
+import { portsmouthSquareDeck, empressOfChina } from '../../src/render/landmarks/sf/portsmouth.ts'
 
 export const LT17: Record<string, Function> = {
   admissionDayColumn, bolivarPedestal, volunteersPedestal, diSuveroSeaChange, eliassonSeeingSpheres, goetheSchillerPedestal, halleckPedestal,
   holocaustMemorial, dancingSpritesFountain, tartarugheFountain, pioneerMonumentPedestal, prayerbookCross, rickeyDoubleL, rickeyTwoOpenRectangles,
   serraBallast, doughboyRock, hearstFountain, pinkTriangleMemorial, sugimotoPointOfInfinity,
+  peacePagoda, loveBlocks, wheresTheBall, parkTowerTransbay, aquariumOfTheBay, tiBuildingOne, tiHangar, seaLionFloats, theMargot, metreon_135_fourth,
+  pier27Plaza, saintIgnatiusChurch, mission1390, musicConcourse, portsmouthSquareDeck, empressOfChina,
 }

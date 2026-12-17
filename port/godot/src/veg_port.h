@@ -42,6 +42,8 @@
 #include "veg/plants.hpp"
 #include "veg_gen.h"
 #include "veg/trees.hpp"
+#include "veg/park_planting.hpp"
+#include "landmarks_port.h"
 #include "shadows.hpp"
 #include "look_port.h"
 #include "quality.h"
@@ -423,7 +425,14 @@ class VegShared {
     } catch (const std::exception& e) { error = e.what(); }
   }
 
-  VegTile tile(const geo::TileData& td, int tx, int tz, double TILE, const std::function<double(double, double)>& h) {
+  /** game.ts:1230 onGround -> trees.clear(ring) + plants.clear(ring): a landmark's street-level paving, x,z pairs (worker thread, before the tiles it reaches are built again) */
+  void clear(const std::vector<double>& ring) {
+    std::vector<geo::P2> r; for (size_t i = 0; i + 1 < ring.size(); i += 2) r.push_back({ring[i], ring[i + 1]});
+    veg.clear(r);
+    plantClear.push_back(ring);
+  }
+  /** `decks`: the raised decks of the landmarks this tile owns (game.ts:4183: trees.addDeck, plants.addDeck), planted at their own height with the tile */
+  VegTile tile(const geo::TileData& td, int tx, int tz, double TILE, const std::function<double(double, double)>& h, const std::vector<lmk::Output::Deck>* decks = nullptr) {
     VegTile out;
     if (!ready) return out;
     const Cfg& C = cfg();
@@ -448,13 +457,22 @@ class VegShared {
     };
     // trees and palms: seat on the terrain, then every tier from the same matrices (a tree is in all three tiers' groups; the visibility range picks one)
     if (C.trees || C.palms) {
-      const std::vector<geo::veg::Planting> ps = veg.cleared(geo::veg::thicken(geo::veg::unpackPlantings(td.plantings, td.plantingY ? &*td.plantingY : nullptr), td.edges, veg.thickness));
+      std::vector<geo::veg::Planting> ps = veg.cleared(geo::veg::thicken(geo::veg::unpackPlantings(td.plantings, td.plantingY ? &*td.plantingY : nullptr), td.edges, veg.thickness));
+      // vegetation.ts:261 addDeck: park-planting.ts deckPlantings over the deck's ring at its height (not thickened, not cleared: its own key)
+      if (decks) for (const lmk::Output::Deck& d : *decks) {
+        if (!d.trees) continue;
+        std::vector<geo::veg::park_planting::XZp> ring; for (size_t i = 0; i + 1 < d.ring.size(); i += 2) ring.push_back({d.ring[i], d.ring[i + 1]});
+        const geo::veg::park_planting::ParkSpot spot = d.hasForm ? geo::veg::park_planting::singleForm(d.form, d.formH[0], d.formH[1]) : geo::veg::park_planting::DECK_PLANTING();
+        const std::vector<geo::veg::Planting> dp = geo::veg::park_planting::deckPlantings(ring, d.y, d.keepOff, spot, d.spacing);
+        ps.insert(ps.end(), dp.begin(), dp.end());
+        if (C.log) UtilityFunctions::print(String("VEG deck at ") + String::num(d.ring[0]) + "," + String::num(d.ring[1]) + " y " + String::num(d.y) + " trees=" + String::num_int64((int64_t)dp.size()));
+      }
       const geo::veg::Seated s = veg.seat(ps);
       if (gq::cfg().leafShade && !std::getenv("GP_NOLEAFSHADE")) {
         // vegetation.ts:726 castShadows: the models average about twelve metres, and the crown is roughly a fifth of that across (shadows.ts:624 addLeafShade)
         const auto& sun = lk::state().d.sun;
         const geo::shadows::XZv off = geo::shadows::shadowOffset(sun.x, sun.y, sun.z);
-        for (const geo::veg::Planting& p : ps) geo::shadows::addLeafShade(out.leaf, p.x, p.z, p.height, p.height * 0.2, off, geo::shadows::SHADOW_Y, (double)geo::veg::plantHash(p.x, p.z));
+        for (const geo::veg::Planting& p : ps) if (!p.y) geo::shadows::addLeafShade(out.leaf, p.x, p.z, p.height, p.height * 0.2, off, geo::shadows::SHADOW_Y, (double)geo::veg::plantHash(p.x, p.z));
         for (size_t v = 1; v < out.leaf.positions.size(); v += 3) out.leaf.positions[v] += h(out.leaf.positions[v - 1], out.leaf.positions[v + 1]);  // terrain.drape: adds the ground under each vertex
       }
       for (size_t i = 0; i < ps.size(); i++) {
@@ -486,6 +504,26 @@ class VegShared {
     if (C.plants) {
       plants.byTile.clear();
       plants.build(geo::tileKeyStr(tx, tz), td, geo::veg::Rect{tx * TILE, tz * TILE, (tx + 1) * TILE, (tz + 1) * TILE});
+      // plants.ts:324 clear: nothing grows in a landmark's paving (a deck's planting, below, is its own)
+      for (const std::vector<double>& r : plantClear) {
+        double x0 = INFINITY, x1 = -INFINITY, z0 = INFINITY, z1 = -INFINITY;
+        for (size_t i = 0; i + 1 < r.size(); i += 2) { x0 = std::min(x0, r[i]); x1 = std::max(x1, r[i]); z0 = std::min(z0, r[i + 1]); z1 = std::max(z1, r[i + 1]); }
+        for (auto& kv : plants.byTile) {
+          auto& v = kv.second;
+          v.erase(std::remove_if(v.begin(), v.end(), [&](const geo::veg::Planted& p) { return p.x >= x0 && p.x <= x1 && p.z >= z0 && p.z <= z1 && geo::veg::insideFlat(r, p.x, p.z); }), v.end());
+        }
+      }
+      // plants.ts:305 addDeck: plantTile over the deck's ring as one park (or bedPlanting where the deck gave keepOff), every plant at the deck's height
+      if (decks) for (size_t k = 0; k < decks->size(); k++) {
+        const lmk::Output::Deck& d = (*decks)[k];
+        if (!d.shrubs) continue;
+        double x0 = INFINITY, x1 = -INFINITY, z0 = INFINITY, z1 = -INFINITY;
+        for (size_t i = 0; i + 1 < d.ring.size(); i += 2) { x0 = std::min(x0, d.ring[i]); x1 = std::max(x1, d.ring[i]); z0 = std::min(z0, d.ring[i + 1]); z1 = std::max(z1, d.ring[i + 1]); }
+        geo::TileArea area; area.kind = "park"; area.ring = d.ring; area.of = -1;
+        std::vector<geo::veg::Planted> list = d.hasKeepOff ? geo::veg::bedPlanting(d.ring, {x0, z0, x1, z1}) : geo::veg::plantTile({area}, {x0, z0, x1, z1}, nullptr, nullptr, nullptr, false);
+        for (geo::veg::Planted& p : list) p.y = d.y;
+        plants.byTile.push_back({"deck:" + std::to_string(k), std::move(list)});
+      }
       const geo::veg::Plants::Out po = plants.update(std::nullopt);
       for (const std::string& id : po.order) {
         const bool core = id == "plants:core";
@@ -521,6 +559,7 @@ class VegShared {
   geo::veg::Vegetation veg;
   geo::veg::Plants plants;
   geo::veg::PlantZones zones;
+  std::vector<std::vector<double>> plantClear;  // plants.ts clearings: landmark paving rings (x,z pairs)
 };
 
 // ---- main thread ------------------------------------------------------------------------------------------------------------------------

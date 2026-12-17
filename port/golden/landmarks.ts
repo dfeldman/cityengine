@@ -559,6 +559,7 @@ data('surfaceTag', ['ashlar', 'metal', 'hide'], ['ashlar', 'metal', 'hide'].map(
 // ---- whole builders ----
 const lm = (name: string, fn: (m: MeshBuilder, fit?: any) => void, fit?: any): void => {
   if (ONLY && !ONLY.has(name)) return
+  if (typeof fn !== 'function') throw new Error(`golden lm(): no builder function for '${name}' (bad import or key)`)
   const m = new MeshBuilder()
   fn(m, fit)
   emit({ k: 'landmark', name, fit: fit ?? null, mesh: mesh(m) })
@@ -1718,11 +1719,42 @@ import { LT13_KEYS } from './lmt13.ts'
     { hx: 6, hz: 6, height: 10 }, { hx: 40, hz: 36, height: 28, grade: 0.8 }]
   for (const k of LT13_KEYS) for (const fit of T13FITS) lm(k, SF_BUILDERS[k], fit)
 }
+// lmT23: SF long tail (port/golden/lmt23.ts, port/geo/landmarks/sf_lmt23.hpp)
+import { LT23 } from './lmt23.ts'
+{
+  const T23FITS: any[] = [{ hx: 10, hz: 17, height: 16 }, { hx: 12, hz: 9, height: 30, ring: rr(12, 9) }, { hx: 8, hz: 14, height: 0 },
+    { hx: 14, hz: 10, height: 40, ring: rrAt(14, 10, 0.4, 2, -1) }, frameFit({ hx: 10, hz: 17, height: 22, grade: 1.7, gk: [0.5, 0.01, 0.02] }),
+    { hx: 22, hz: 10, height: 0, ring: rr(22, 10) }, { hx: 6, hz: 6, height: 10 }, { hx: 40, hz: 36, height: 28, grade: 0.8 },
+    frameFit({ hx: 30, hz: 30, height: 12, grade: 0.5, gk: [-3, 0.03, 0.04] })]
+  for (const k of Object.keys(LT23)) for (const fit of T23FITS) lm(k, LT23[k] as any, fit)
+}
+// lmT21: SF long tail (port/golden/lmt21.ts, port/geo/landmarks/sf_lmt21.hpp)
+import { LT21 } from './lmt21.ts'
+{
+  const T21FITS: any[] = [{ hx: 10, hz: 17, height: 16 }, { hx: 12, hz: 9, height: 30, ring: rr(12, 9) }, { hx: 8, hz: 14, height: 0 },
+    { hx: 14, hz: 10, height: 40, ring: rrAt(14, 10, 0.4, 2, -1) }, frameFit({ hx: 10, hz: 17, height: 22, grade: 1.7, gk: [0.5, 0.01, 0.02] }),
+    { hx: 22, hz: 10, height: 0, ring: rr(22, 10) }, { hx: 6, hz: 6, height: 10 }, { hx: 40, hz: 36, height: 28, grade: 0.8 },
+    frameFit({ hx: 30, hz: 30, height: 12, grade: 0.5, gk: [-3, 0.03, 0.04] })]
+  for (const k of Object.keys(LT21)) for (const fit of T21FITS) lm(k, LT21[k] as any, fit)
+}
+// lmT20: SF notable.ts last builders (port/geo/landmarks/sf_lmt20.hpp); keys and pack-frame fits live in port/golden/lmt20.ts
+import { LT20_KEYS, lt20Fits } from './lmt20.ts'
+{
+  const T20 = lt20Fits({ frameFit })
+  for (const k of LT20_KEYS) for (const fit of T20[k]) lm(k, SF_BUILDERS[k], fit)
+}
+// lmT19: Paris long-tail builders (port/golden/lmt19.ts, port/geo/landmarks/paris_lmt19.hpp)
+import { LT19 } from './lmt19.ts'
+for (const k of Object.keys(LT19)) {
+  const [f, set] = LT19[k]
+  const fits: any[] = set === 'ONE' ? [{ hx: 20, hz: 20, height: 20 }] : set === 'F3' ? F3(30, 25, 25) : set.startsWith('T4L:') ? (T4L as any)(...set.slice(4).split(',').map(Number)) : set.startsWith('GK:') ? ((hx: number, hz: number, height: number) => [{ hx, hz, height }, frameFit({ hx, hz, height, grade: 1.7, gk: [0.5, 0.01, 0.02] }), frameFit({ hx: hx * 1.1, hz: hz * 0.9, height, grade: 0.4, ring: rr(hx * 1.1, hz * 0.9), gk: [0.2, -0.01, 0.015] }), { hx: hx * 0.5, hz: hz * 0.5, height, grade: 0.3 }])(...(set.slice(3).split(',').map(Number) as [number, number, number])) : []
+  for (const fit of fits) lm(k, f as any, fit)
+}
 // lmT18: Paris long-tail builders (port/golden/lmt18.ts, port/geo/landmarks/paris_lmt18.hpp)
 import { LT18 } from './lmt18.ts'
 for (const k of Object.keys(LT18)) {
   const [f, set] = LT18[k]
-  const fits: any[] = set === 'F3' ? F3(30, 25, 25) : set.startsWith('T4L:') ? (T4L as any)(...set.slice(4).split(',').map(Number)) : []
+  const fits: any[] = set === 'ONE' ? [{ hx: 20, hz: 20, height: 20 }] : set === 'F3' ? F3(30, 25, 25) : set.startsWith('T4L:') ? (T4L as any)(...set.slice(4).split(',').map(Number)) : []
   for (const fit of fits) lm(k, f as any, fit)
 }
 // lmT16: SF long-tail builders sf/ a..l (port/golden/lmt16.ts, port/geo/landmarks/sf_lmt16.hpp)
@@ -1732,5 +1764,20 @@ import { LT16_KEYS } from './lmt16.ts'
     { hx: 14, hz: 10, height: 40, ring: rrAt(14, 10, 0.4, 2, -1) }, frameFit({ hx: 10, hz: 17, height: 22, grade: 1.7, gk: [0.5, 0.01, 0.02] }),
     { hx: 22, hz: 10, height: 0, ring: rr(22, 10) }, { hx: 30, hz: 20, height: 55, ring: rrAt(30, 20, -0.6, 10, 5), grade: 1.2 },
     { hx: 6, hz: 6, height: 10 }, { hx: 40, hz: 36, height: 28, grade: 0.8 }]
-  for (const k of LT16_KEYS) for (const fit of T16FITS) lm(k, PROCEDURAL[k] as any, fit)
+  for (const k of LT16_KEYS) for (const fit of T16FITS) { if (k === 'ica_345_montgomery' && !(fit.height > 0)) continue; lm(k, PROCEDURAL[k] as any, fit) }  // ica loops forever on height 0
 }
+// lmT22: SF builders (port/golden/lmt22.ts, port/geo/landmarks/sf_lmt22.hpp); the Transit Center's real fit first, then clamped ones
+import { LT22_KEYS, LT22_RING_KEYS } from './lmt22.ts'
+{
+  const T22FITS: any[] = [{ hx: 219, hz: 28, height: 21 }, { hx: 150, hz: 22, height: 21 }, { hx: 10, hz: 17, height: 16 }, { hx: 80, hz: 8, height: 0 }]
+  for (const k of LT22_KEYS) for (const fit of T22FITS) lm(k, PROCEDURAL[k] as any, fit)
+  const T22RFITS: any[] = [{ hx: 30, hz: 25, height: 130 }, { hx: 31, hz: 27, height: 130, ring: rrAt(31, 27, 0.3, 2, -1) },
+    frameFit({ hx: 30, hz: 26, height: 130, grade: 1.7, gk: [0.5, 0.01, 0.02] }), { hx: 8, hz: 6, height: 20, ring: rr(8, 6) },
+    { hx: 25, hz: 15, height: 42, ring: [{ x: -25, z: -15 }, { x: 20, z: -15 }, { x: 23.5, z: -13.2 }, { x: 24, z: -11 }, { x: 22, z: -8.5 }, { x: -25, z: 15 }, { x: -25.1, z: 0 }] },
+    { hx: 30, hz: 25, height: 130, ring: [{ x: -30, z: -25 }, { x: 30, z: -25 }, { x: 30, z: 25 }, { x: 12, z: 25 }, { x: 12.3, z: 2 }, { x: -12, z: 1.7 }, { x: -12, z: 25 }, { x: -30, z: 25 }] },
+    { hx: 40, hz: 36, height: 120, ring: rrAt(40, 36, -0.6, 10, 5), grade: 0.8 }]
+  for (const k of LT22_RING_KEYS) for (const fit of T22RFITS) lm(k, PROCEDURAL[k] as any, fit)
+}
+// lmT25: Paris long tail (port/golden/lmt25.ts, port/geo/landmarks/paris_lmt25.hpp)
+import { lt25 } from './lmt25.ts'
+for (const [k, f, fits] of lt25({ frameFit })) for (const fit of fits) lm(k, f as any, fit)

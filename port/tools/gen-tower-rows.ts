@@ -12,7 +12,7 @@
  *
  * Writes port/geo/landmarks/sf_tower_rows.hpp and port/golden/sf-tower-rows.json, and prints per source file the keys.
  */
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import * as TW from '../../src/render/landmarks/tower.ts'
 import { MeshBuilder } from '../../src/render/buildings.ts'
 import { num, rgb, face, crown, FIT_HEIGHT } from './cpp-emit.ts'
@@ -42,6 +42,10 @@ const C = CITY === 'sf' ? { ns: 'sf', file: 'sf' } : { ns: 'paris', file: 'paris
 const rr = (hx: number, hz: number) => [{ x: -hx, z: -hz }, { x: hx, z: -hz }, { x: hx, z: hz }, { x: -hx, z: hz }]
 const Lr = [{ x: -15, z: -11 }, { x: 15, z: -11 }, { x: 15, z: 2 }, { x: 3, z: 2 }, { x: 3, z: 11 }, { x: -15, z: 11 }]
 const FITS = [{ hx: 12, hz: 9, height: 30, ring: rr(12, 9) }, { hx: 8, hz: 14, height: 20 }, { hx: 15, hz: 11, height: 47, ring: Lr }]
+/** extra heights merge() also sees, only to tell plain fit.height from a gated fallback (`fit.height > 40 && fit.height < 80 ? fit.height : 60`):
+ *  a spec that follows the fit at 20/30/47 but not at these is fit-dependent in a way a row cannot say, so it goes HAND */
+const PROBE_HEIGHTS = [0.5, 1.5, 8, 75, 120, 180, 260, 400]
+const ALL_FITS = [...FITS, ...PROBE_HEIGHTS.map((height) => ({ hx: 12, hz: 9, height, ring: rr(12, 9) }))]
 const meshOf = (m: MeshBuilder) => JSON.stringify([m.positions, m.normals, m.uvs, m.colors, m.indices])
 
 const done = new Set<string>([
@@ -54,13 +58,18 @@ if (CITY === 'paris') for (const r of JSON.parse(readFileSync(ROOT + 'port/golde
 for (const m of readFileSync(ROOT + 'port/godot/src/landmarks_port.cpp', 'utf8').matchAll(/^\s*\{"([A-Za-z0-9_]+)",/gm)) done.add(m[1])
 // and keys the landmarks test already dispatches by hand (`name == "key"`)
 for (const m of readFileSync(ROOT + 'port/tests/landmarks_test.cpp', 'utf8').matchAll(/name == "([A-Za-z0-9_]+)"/g)) done.add(m[1])
+// and keys another port header already builds (agents' dispatch tables quote them), so a row never duplicates a hand port
+for (const h of readdirSync(ROOT + 'port/geo/landmarks')) {
+  if (!h.endsWith('.hpp') || /tower_rows\.hpp$/.test(h)) continue
+  for (const m of readFileSync(ROOT + 'port/geo/landmarks/' + h, 'utf8').matchAll(/"([A-Za-z][A-Za-z0-9_]*)"/g)) done.add(m[1])
+}
 const candidates = csv.filter((c) => c[3] === 'ready' && (CITY === 'sf' ? c[1] === 'sf' || c[1] === '-' : c[1] === 'paris' && !EXCLUDE.test(c[4])) && !done.has(c[0]) && c[0] in SF_BUILDERS).map((c) => c[0])
 
 /** one spec from the per-fit specs: equal leaves stay, leaves equal to each fit's height become FIT_HEIGHT; else throw */
 function merge(specs: any[], path = ''): any {
   const a = specs[0]
   if (specs.every((s) => JSON.stringify(s) === JSON.stringify(a))) return a
-  if (specs.every((s, i) => s === FITS[i].height)) return FIT_HEIGHT
+  if (specs.every((s, i) => s === ALL_FITS[i].height)) return FIT_HEIGHT
   if (Array.isArray(a)) {
     if (!specs.every((s) => Array.isArray(s) && s.length === a.length)) throw new Error('spec depends on the fit at ' + path)
     return a.map((_, i) => merge(specs.map((s) => s[i]), `${path}[${i}]`))
@@ -115,7 +124,7 @@ for (const key of candidates) {
   try {
     const seen: { spec: any; file: string }[] = []
     let why = ''
-    for (const fit0 of FITS) {
+    for (const fit0 of ALL_FITS) {
       const fit = structuredClone(fit0)
       calls = []
       const m = new MeshBuilder()

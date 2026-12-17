@@ -193,16 +193,16 @@ saintMarguerite,paris,1,blocked,paris/audit/churches-e.ts,saintMarguerite,384,pa
 saintPierreDeMontrouge,paris,1,blocked,paris/audit/churches-e.ts,saintPierreDeMontrouge,384,paris/catholic/common.ts#churchKit
 grandeGalerieEvolution,paris,1,V,paris/audit/evolution.ts,grandeGalerieEvolution,298,
 galerieGobelins,paris,1,blocked,paris/audit/gobelins.ts,galerieGobelins,95,paris/audit/evolution.ts#GLASSY
-grandHotel,paris,1,blocked,paris/audit/grand-hotel.ts,grandHotel,152,paris/audit/hotel-kit.ts#archWin paris/audit/hotel-kit.ts#at paris/audit/hotel-kit.ts#ccw paris/audit/hotel-kit.ts#chimney paris/audit/hotel-kit.ts#faceOf paris/audit/hotel-kit.ts#ledge paris/audit/hotel-kit.ts#obox paris/audit/hotel-kit.ts#rect paris/audit/hotel-kit.ts#sqWin paris/audit/hotel-kit.ts#STONE_D paris/audit/hotel-kit.ts#STONE_L paris/audit/hotel-kit.ts#GLASS paris/audit/hotel-kit.ts#IRON paris/audit/hotel-kit.ts#toPts
-hotelLambert,paris,1,blocked,paris/audit/hotels-2.ts,hotelLambert,292,paris/audit/hotel-kit.ts#arch paris/audit/hotel-kit.ts#archWin paris/audit/hotel-kit.ts#ccw paris/audit/hotel-kit.ts#chimney paris/audit/hotel-kit.ts#faceOf paris/audit/hotel-kit.ts#gable paris/audit/hotel-kit.ts#ledge paris/audit/hotel-kit.ts#lifted paris/audit/hotel-kit.ts#mass paris/audit/hotel-kit.ts#obox paris/audit/hotel-kit.ts#rect paris/audit/hotel-kit.ts#ringMass paris/audit/hotel-kit.ts#sqWin paris/audit/hotel-kit.ts#storeyRows paris/audit/hotel-kit.ts#toPts paris/audit/hotel-kit.ts#windowFace paris/audit/hotel-kit.ts#GLASS paris/audit/hotel-kit.ts#IRON paris/audit/hotel-kit.ts#SLATE paris/audit/hotel-kit.ts#STONE paris/audit/hotel-kit.ts#STONE_D paris/audit/hotel-kit.ts#STONE_L
-hotelPaiva,paris,1,blocked,paris/audit/hotels-2.ts,hotelPaiva,292,paris/audit/hotel-kit.ts#arch paris/audit/hotel-kit.ts#archWin paris/audit/hotel-kit.ts#ccw paris/audit/hotel-kit.ts#chimney paris/audit/hotel-kit.ts#faceOf paris/audit/hotel-kit.ts#gable paris/audit/hotel-kit.ts#ledge paris/audit/hotel-kit.ts#lifted paris/audit/hotel-kit.ts#mass paris/audit/hotel-kit.ts#obox paris/audit/hotel-kit.ts#rect paris/audit/hotel-kit.ts#ringMass paris/audit/hotel-kit.ts#sqWin paris/audit/hotel-kit.ts#storeyRows paris/audit/hotel-kit.ts#toPts paris/audit/hotel-kit.ts#windowFace paris/audit/hotel-kit.ts#GLASS paris/audit/hotel-kit.ts#IRON paris/audit/hotel-kit.ts#SLATE paris/audit/hotel-kit.ts#STONE paris/audit/hotel-kit.ts#STONE_D paris/audit/hotel-kit.ts#STONE_L
+grandHotel,paris,1,ready,paris/audit/grand-hotel.ts,grandHotel,152,
+hotelLambert,paris,1,ready,paris/audit/hotels-2.ts,hotelLambert,292,
+hotelPaiva,paris,1,ready,paris/audit/hotels-2.ts,hotelPaiva,292,
 hallSaintMartin,paris,1,V,paris/audit/iron-halls.ts,hallSaintMartin,168,
 hallSaintQuentin,paris,1,V,paris/audit/iron-halls.ts,hallSaintQuentin,168,
 hallSecretan,paris,1,V,paris/audit/iron-halls.ts,hallSecretan,168,
 bnfEsplanadeDeck,paris,1,V,paris/audit/landscape.ts,bnfEsplanadeDeck,252,
 squareVertGalant,paris,1,V,paris/audit/landscape.ts,squareVertGalant,252,
 mairie15e,paris,1,ready,paris/audit/mairie-15e.ts,mairie15e,130,
-hotelMatignon,paris,1,blocked,paris/audit/matignon.ts,hotelMatignon,116,paris/audit/hotel-kit.ts#at paris/audit/hotel-kit.ts#arch paris/audit/hotel-kit.ts#ccw paris/audit/hotel-kit.ts#chimney paris/audit/hotel-kit.ts#faceOf paris/audit/hotel-kit.ts#gable paris/audit/hotel-kit.ts#ledge paris/audit/hotel-kit.ts#lifted paris/audit/hotel-kit.ts#mass paris/audit/hotel-kit.ts#obox paris/audit/hotel-kit.ts#rect paris/audit/hotel-kit.ts#ringMass paris/audit/hotel-kit.ts#sqWin paris/audit/hotel-kit.ts#storeyRows paris/audit/hotel-kit.ts#windowFace paris/audit/hotel-kit.ts#GLASS paris/audit/hotel-kit.ts#IRON paris/audit/hotel-kit.ts#STONE_D paris/audit/hotel-kit.ts#STONE_L
+hotelMatignon,paris,1,ready,paris/audit/matignon.ts,hotelMatignon,116,
 ministereCulture,paris,1,V,paris/audit/ministere-culture.ts,ministereCulture,143,
 bateauLavoir,paris,1,ready,paris/audit/montmartre-sites.ts,bateauLavoir,278,
 closMontmartre,paris,1,ready,paris/audit/montmartre-sites.ts,closMontmartre,278,
@@ -214,7 +214,7 @@ saintEspritDaumesnil,paris,1,blocked,paris/audit/saint-esprit.ts,saintEspritDaum
 saintEugeneSainteCecile,paris,1,blocked,paris/audit/saint-eugene-sainte-cecile.ts,saintEugeneSainteCecile,106,paris/catholic/common.ts#churchKit
 saintPhilippeDuRoule,paris,1,blocked,paris/audit/saint-philippe-du-roule.ts,saintPhilippeDuRoule,130,paris/catholic/common.ts#churchKit
 saintPierreDeChaillot,paris,1,blocked,paris/audit/saint-pierre-de-chaillot.ts,saintPierreDeChaillot,96,paris/catholic/common.ts#churchKit
-hotelSoubise,paris,1,blocked,paris/audit/soubise.ts,hotelSoubise,48,paris/audit/hotel-kit.ts#chimney paris/audit/hotel-kit.ts#faceOf paris/audit/hotel-kit.ts#lifted paris/audit/hotel-kit.ts#mass paris/audit/hotel-kit.ts#ringMass paris/audit/hotel-kit.ts#storeyRows paris/audit/hotel-kit.ts#windowFace
+hotelSoubise,paris,1,ready,paris/audit/soubise.ts,hotelSoubise,48,
 hotelMeridienEtoile,paris,1,V,paris/audit/towers.ts,hotelMeridienEtoile,87,
 tourHorizons,paris,1,V,paris/audit/towers.ts,tourHorizons,87,
 fondationCartier,paris,1,V,paris/batch1/cartier.ts,fondationCartier,68,
@@ -358,8 +358,8 @@ museeMoreau,paris,1,V,paris/batch4/hotels.ts,museeMoreau,273,
 museeZadkine,paris,1,V,paris/batch4/hotels.ts,museeZadkine,273,
 vieRomantique,paris,1,V,paris/batch4/hotels.ts,vieRomantique,273,
 saintMartinChevet,paris,1,ready,paris/batch4/saint-martin.ts,saintMartinChevet,109,
-palaisTokyoEast,paris,1,blocked,paris/batch4/tokyo-wings.ts,palaisTokyoEast,100,paris/batch4/rings.ts#MAM paris/batch4/rings.ts#TOKYO
-palaisTokyoWest,paris,1,blocked,paris/batch4/tokyo-wings.ts,palaisTokyoWest,100,paris/batch4/rings.ts#MAM paris/batch4/rings.ts#TOKYO
+palaisTokyoEast,paris,1,ready,paris/batch4/tokyo-wings.ts,palaisTokyoEast,100,
+palaisTokyoWest,paris,1,ready,paris/batch4/tokyo-wings.ts,palaisTokyoWest,100,
 americanCathedral,paris,1,ready,paris/batch5/churches.ts,americanCathedral,132,
 saintJulienPauvre,paris,1,ready,paris/batch5/churches.ts,saintJulienPauvre,132,
 ajaccioBust,paris,1,V,paris/batch5/parks.ts,ajaccioBust,479,
@@ -438,11 +438,11 @@ bellevilleGold,paris,1,ready,paris/belleville/towers.ts,bellevilleGold,35,
 bellevilleLace,paris,1,ready,paris/belleville/towers.ts,bellevilleLace,35,
 bellevilleTower,paris,1,ready,paris/belleville/towers.ts,bellevilleTower,35,
 bellevilleYellow,paris,1,ready,paris/belleville/towers.ts,bellevilleYellow,35,
-grilleAuteuil,paris,1,blocked,paris/bois-gates/auteuil.ts,grilleAuteuil,88,paris/bois-gates/common.ts#GILT paris/bois-gates/common.ts#IRON paris/bois-gates/common.ts#STONE paris/bois-gates/common.ts#leaf paris/bois-gates/common.ts#pier paris/bois-gates/common.ts#railing paris/bois-gates/common.ts#urn
-grilleBagatelle,paris,2,blocked,paris/bois-gates/bagatelle.ts,grilleBagatelle,69,paris/bois-gates/common.ts#ASHLAR paris/bois-gates/common.ts#GILT paris/bois-gates/common.ts#VERDIGRIS paris/bois-gates/common.ts#STONE paris/bois-gates/common.ts#leaf paris/bois-gates/common.ts#pier paris/bois-gates/common.ts#railing paris/bois-gates/common.ts#urn
-ediculeDauphine,paris,1,blocked,paris/bois-gates/edicule.ts,ediculeDauphine,102,paris/bois-gates/common.ts#IRON paris/bois-gates/common.ts#STONE paris/bois-gates/common.ts#sheet
-grilleCoq,paris,1,blocked,paris/bois-gates/grille-coq.ts,grilleCoq,91,paris/bois-gates/common.ts#ASHLAR paris/bois-gates/common.ts#GILT paris/bois-gates/common.ts#IRON paris/bois-gates/common.ts#STONE paris/bois-gates/common.ts#leaf paris/bois-gates/common.ts#railing paris/bois-gates/common.ts#sheet
-pavillonBagatelle,paris,1,blocked,paris/bois-gates/pavillon.ts,pavillonBagatelle,68,paris/bois-gates/common.ts#ASHLAR paris/bois-gates/common.ts#GILT paris/bois-gates/common.ts#VERDIGRIS paris/bois-gates/common.ts#sheet
+grilleAuteuil,paris,1,ready,paris/bois-gates/auteuil.ts,grilleAuteuil,88,
+grilleBagatelle,paris,2,ready,paris/bois-gates/bagatelle.ts,grilleBagatelle,69,
+ediculeDauphine,paris,1,ready,paris/bois-gates/edicule.ts,ediculeDauphine,102,
+grilleCoq,paris,1,ready,paris/bois-gates/grille-coq.ts,grilleCoq,91,
+pavillonBagatelle,paris,1,ready,paris/bois-gates/pavillon.ts,pavillonBagatelle,68,
 charlieParker,paris,1,V,paris/bugs/artworks.ts,charlieParker,433,
 chronos10,paris,1,V,paris/bugs/artworks.ts,chronos10,433,
 globeSymbolique,paris,1,V,paris/bugs/artworks.ts,globeSymbolique,433,
@@ -580,13 +580,13 @@ ariane,paris,1,ready,paris/defense-famous/ariane.ts,ariane,59,
 carpeDiem,paris,1,V,paris/defense-famous/carpeDiem.ts,carpeDiem,154,
 cb21,paris,1,V,paris/defense-famous/cb21.ts,cb21,94,
 cbx,paris,1,ready,paris/defense-famous/cbx.ts,cbx,167,
-ciel,paris,1,blocked,paris/defense-famous/ciel.ts,ciel,39,paris/defense-famous/cbx.ts#clipX paris/defense-famous/cbx.ts#footRing paris/defense-famous/cbx.ts#shaft
+ciel,paris,1,ready,paris/defense-famous/ciel.ts,ciel,39,
 cnitVault,paris,1,ready,paris/defense-famous/cnitVault.ts,cnitVault,167,
 coeurDefense,paris,1,V,paris/defense-famous/coeurDefense.ts,coeurDefense,93,
 egee,paris,1,ready,paris/defense-famous/egee.ts,egee,56,
 engieT1,paris,1,V,paris/defense-famous/engieT1.ts,engieT1,102,
 eqho,paris,1,ready,paris/defense-famous/eqho.ts,eqho,84,
-europlaza,paris,1,blocked,paris/defense-famous/europlaza.ts,europlaza,48,paris/defense-famous/cbx.ts#footRing paris/defense-famous/cbx.ts#shaft paris/defense-famous/cbx.ts#shrink
+europlaza,paris,1,ready,paris/defense-famous/europlaza.ts,europlaza,48,
 grandeArche,paris,1,V,paris/defense-famous/grandeArche.ts,grandeArche,98,
 granite,paris,1,V,paris/defense-famous/granite.ts,granite,125,
 hekla,paris,1,V,paris/defense-famous/hekla.ts,hekla,127,
@@ -2606,8 +2606,8 @@ countyJailTwo,sf,1,ready,sf/county-jail.ts,countyJailTwo,30,
 dahliaDell,sf,1,ready,sf/dahlia-dell.ts,dahliaDell,75,
 pomodoroSphere,sf,1,ready,sf/de-young-garden.ts,pomodoroSphere,213,
 threeGems,sf,1,ready,sf/de-young-garden.ts,threeGems,213,
-deYoungHedges,sf,1,blocked,sf/de-young.ts,deYoungHedges,294,sf/de-young-rings.ts#GARDEN_HEDGES
-deYoungMuseum,sf,1,V,sf/de-young.ts,deYoungMuseum,294,sf/de-young-rings.ts#GARDEN_HEDGES
+deYoungHedges,sf,1,ready,sf/de-young.ts,deYoungHedges,294,
+deYoungMuseum,sf,1,V,sf/de-young.ts,deYoungMuseum,294,
 glassAtrium_1340831358,sf,1,ready,sf/districts/atria.ts,glassAtrium,62,
 earthworkBattery,sf,10,ready,sf/districts/batteries.ts,earthworkBattery,583,
 kit_church_ssp,-,0,ready,sf/districts/churches-1.ts,saintsPeterAndPaul,114,
@@ -2941,61 +2941,61 @@ oneSteuartLane,sf,1,ready,sf/embarcadero-south.ts,oneSteuartLane,216,
 steuartGravelGardens,sf,1,ready,sf/embarcadero-south.ts,steuartGravelGardens,216,
 towersAtRincon,sf,1,ready,sf/embarcadero-south.ts,towersAtRincon,216,
 twoOOneSpear,sf,1,ready,sf/embarcadero-south.ts,twoOOneSpear,216,
-embarcaderoPodium,sf,1,blocked,sf/embarcadero.ts,embarcaderoPodium,359,parts.ts#deckCut ../../city/sf/bridges.ts#EMBARCADERO_PODIUM_DECKS ../../city/sf/bridges.ts#EC_PODIUM_Y
-oneMaritimeGrassCourt,sf,1,blocked,sf/embarcadero.ts,oneMaritimeGrassCourt,359,parts.ts#deckCut ../../city/sf/bridges.ts#EMBARCADERO_PODIUM_DECKS ../../city/sf/bridges.ts#EC_PODIUM_Y
-kit_arcade,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_arcade_naive,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_arcade_piers,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_archedPane,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_bladeSign,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_bulbText,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_colonnade,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_colonnade_naive,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_crown_balustrade,-,0,blocked,sf/experiments/kit-demo.ts,crownedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_crown_dome,-,0,blocked,sf/experiments/kit-demo.ts,crownedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_crown_hip,-,0,blocked,sf/experiments/kit-demo.ts,crownedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_crown_lantern,-,0,blocked,sf/experiments/kit-demo.ts,crownedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_crown_mansard,-,0,blocked,sf/experiments/kit-demo.ts,crownedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_crown_mast,-,0,blocked,sf/experiments/kit-demo.ts,crownedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_crown_parapet,-,0,blocked,sf/experiments/kit-demo.ts,crownedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_crown_pyramid,-,0,blocked,sf/experiments/kit-demo.ts,crownedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_crown_sawtooth,-,0,blocked,sf/experiments/kit-demo.ts,crownedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_crown_sliced,-,0,blocked,sf/experiments/kit-demo.ts,crownedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_crown_spire,-,0,blocked,sf/experiments/kit-demo.ts,crownedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_crown_spires,-,0,blocked,sf/experiments/kit-demo.ts,crownedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_crown_stepped,-,0,blocked,sf/experiments/kit-demo.ts,crownedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_cupola,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_face_bands,-,0,blocked,sf/experiments/kit-demo.ts,facedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_face_bays,-,0,blocked,sf/experiments/kit-demo.ts,facedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_face_blank,-,0,blocked,sf/experiments/kit-demo.ts,facedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_face_curtain,-,0,blocked,sf/experiments/kit-demo.ts,facedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_face_fins,-,0,blocked,sf/experiments/kit-demo.ts,facedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_face_punched,-,0,blocked,sf/experiments/kit-demo.ts,facedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_face_punched_arched,-,0,blocked,sf/experiments/kit-demo.ts,facedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_face_xbrace,-,0,blocked,sf/experiments/kit-demo.ts,facedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_faceOn,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_marquee,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_pane,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_panelOn,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_pediment,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_pinnacle,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_pointedPane,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_quoins,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_ramp,-,0,blocked,sf/experiments/kit-demo.ts,(computed),1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_sign_engraved,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_sign_flat,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_sign_halo,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_sign_panel,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_sign_roman,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_sign_script,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_sign_slab,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_sign_vertical,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_signText,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_signText_lit,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_spireOn,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_stripRoof,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_turret,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
-kit_windows,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#notch parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+embarcaderoPodium,sf,1,blocked,sf/embarcadero.ts,embarcaderoPodium,359,parts.ts#deckCut ../../city/sf/bridges.ts#EMBARCADERO_PODIUM_DECKS
+oneMaritimeGrassCourt,sf,1,blocked,sf/embarcadero.ts,oneMaritimeGrassCourt,359,parts.ts#deckCut ../../city/sf/bridges.ts#EMBARCADERO_PODIUM_DECKS
+kit_arcade,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_arcade_naive,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_arcade_piers,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_archedPane,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_bladeSign,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_bulbText,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_colonnade,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_colonnade_naive,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_crown_balustrade,-,0,blocked,sf/experiments/kit-demo.ts,crownedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_crown_dome,-,0,blocked,sf/experiments/kit-demo.ts,crownedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_crown_hip,-,0,blocked,sf/experiments/kit-demo.ts,crownedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_crown_lantern,-,0,blocked,sf/experiments/kit-demo.ts,crownedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_crown_mansard,-,0,blocked,sf/experiments/kit-demo.ts,crownedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_crown_mast,-,0,blocked,sf/experiments/kit-demo.ts,crownedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_crown_parapet,-,0,blocked,sf/experiments/kit-demo.ts,crownedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_crown_pyramid,-,0,blocked,sf/experiments/kit-demo.ts,crownedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_crown_sawtooth,-,0,blocked,sf/experiments/kit-demo.ts,crownedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_crown_sliced,-,0,blocked,sf/experiments/kit-demo.ts,crownedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_crown_spire,-,0,blocked,sf/experiments/kit-demo.ts,crownedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_crown_spires,-,0,blocked,sf/experiments/kit-demo.ts,crownedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_crown_stepped,-,0,blocked,sf/experiments/kit-demo.ts,crownedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_cupola,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_face_bands,-,0,blocked,sf/experiments/kit-demo.ts,facedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_face_bays,-,0,blocked,sf/experiments/kit-demo.ts,facedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_face_blank,-,0,blocked,sf/experiments/kit-demo.ts,facedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_face_curtain,-,0,blocked,sf/experiments/kit-demo.ts,facedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_face_fins,-,0,blocked,sf/experiments/kit-demo.ts,facedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_face_punched,-,0,blocked,sf/experiments/kit-demo.ts,facedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_face_punched_arched,-,0,blocked,sf/experiments/kit-demo.ts,facedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_face_xbrace,-,0,blocked,sf/experiments/kit-demo.ts,facedTower,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_faceOn,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_marquee,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_pane,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_panelOn,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_pediment,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_pinnacle,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_pointedPane,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_quoins,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_ramp,-,0,blocked,sf/experiments/kit-demo.ts,(computed),1190,parts.ts#bulbText parts.ts#panelOn parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_sign_engraved,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_sign_flat,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_sign_halo,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_sign_panel,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_sign_roman,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_sign_script,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_sign_slab,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_sign_vertical,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_signText,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_signText_lit,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_spireOn,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_stripRoof,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_turret,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
+kit_windows,-,0,blocked,sf/experiments/kit-demo.ts,stage,1190,parts.ts#bulbText parts.ts#panelOn parts.ts#deckCut sf/districts/churches-1.ts#saintsPeterAndPaul sf/districts/churches-1.ts#oldSaintMarysCathedral
 berkeleyDowntown,-,0,ready,sf/far-clusters.ts,berkeleyDowntown,200,
 burlingameShore,-,0,ready,sf/far-clusters.ts,burlingameShore,200,
 emeryvilleTowers,-,0,ready,sf/far-clusters.ts,emeryvilleTowers,200,
@@ -3003,8 +3003,8 @@ oaklandDowntown,-,0,ready,sf/far-clusters.ts,oaklandDowntown,200,
 portOfOaklandCranes,-,0,ready,sf/far-clusters.ts,portOfOaklandCranes,200,
 federalBuilding,sf,1,ready,sf/federal-building.ts,federalBuilding,234,
 ferryBuilding,sf,1,V,sf/ferry-building.ts,ferryBuilding,152,
-ferryGatesEFG,sf,1,blocked,sf/ferry-gates.ts,ferryGatesEFG,178,../../city/sf/bridges.ts#FERRY_GANGWAYS ../../city/sf/bridges.ts#FERRY_GATES_ORIGIN ../../city/sf/bridges.ts#gangwayY
-southBasinDeck,sf,1,blocked,sf/ferry-gates.ts,southBasinDeck,178,../../city/sf/bridges.ts#FERRY_GANGWAYS ../../city/sf/bridges.ts#FERRY_GATES_ORIGIN ../../city/sf/bridges.ts#gangwayY
+ferryGatesEFG,sf,1,blocked,sf/ferry-gates.ts,ferryGatesEFG,178,../../city/sf/bridges.ts#FERRY_GATES_ORIGIN
+southBasinDeck,sf,1,blocked,sf/ferry-gates.ts,southBasinDeck,178,../../city/sf/bridges.ts#FERRY_GATES_ORIGIN
 fireboatStation,sf,1,ready,sf/fireboat-station.ts,fireboatStation,73,
 harrison511,sf,1,ready,sf/first-harrison.ts,harrison511,229,
 moderaRinconHill,sf,1,ready,sf/first-harrison.ts,moderaRinconHill,229,
@@ -3501,7 +3501,7 @@ ucsfMbCanopy,sf,1,ready,sf/mission-bay.ts,ucsfMbCanopy,1104,
 ucsfMissionBayHospital,sf,1,ready,sf/mission-bay.ts,ucsfMissionBayHospital,1104,
 ucsfPritzker,sf,1,ready,sf/mission-bay.ts,ucsfPritzker,1104,
 uiwShop,sf,2,ready,sf/mission-bay.ts,uiwShop,1104,
-mission1390,sf,1,blocked,sf/mission-tenth.ts,mission1390,204,sf/margot.ts#at sf/margot.ts#pane sf/margot.ts#slab
+mission1390,sf,1,ready,sf/mission-tenth.ts,mission1390,204,
 fiveFiveFiveMission,sf,1,ready,sf/mission-towers.ts,fiveFiveFiveMission,64,
 fiveThreeFiveMission,sf,1,ready,sf/mission-towers.ts,fiveThreeFiveMission,64,
 emptyPedestal,sf,1,ready,sf/monuments.ts,emptyPedestal,107,
@@ -3876,9 +3876,9 @@ salesforceTower,sf,1,V,sf/salesforce-tower.ts,salesforceTower,85,
 sausalitoHouseboatDocks,sf,1,ready,sf/sausalito-docks.ts,sausalitoHouseboatDocks,82,
 missionHighSchool,sf,1,ready,sf/schools.ts,missionHighSchool,105,
 notreDameSchool,sf,1,ready,sf/schools.ts,notreDameSchool,105,
-roundHouseCafe,sf,1,blocked,sf/scratch-1.ts,roundHouseCafe,194,sf/peace-pagoda.ts#peacePagoda
-sfArmory,sf,1,blocked,sf/scratch-1.ts,sfArmory,194,sf/peace-pagoda.ts#peacePagoda
-woolfHouse,sf,1,blocked,sf/scratch-1.ts,woolfHouse,194,sf/peace-pagoda.ts#peacePagoda
+roundHouseCafe,sf,1,ready,sf/scratch-1.ts,roundHouseCafe,194,
+sfArmory,sf,1,ready,sf/scratch-1.ts,sfArmory,194,
+woolfHouse,sf,1,ready,sf/scratch-1.ts,woolfHouse,194,
 waltDisneyFamilyMuseum,sf,1,ready,sf/scratch-2.ts,waltDisneyFamilyMuseum,75,
 clementinaCurvedTurret,sf,1,ready,sf/scratch-3.ts,clementinaCurvedTurret,239,
 clementinaScallopedTower,sf,1,ready,sf/scratch-3.ts,clementinaScallopedTower,239,
@@ -4029,8 +4029,8 @@ wharfStoreWing,sf,1,ready,sf/wharf-shops.ts,wharfShop,2414,
 ghirardelliSign,sf,1,ready,sf/wharf.ts,ghirardelliSign,61,
 wiggleSharrows,sf,1,ready,sf/wiggle.ts,wiggleSharrows,61,
 womensBuilding,sf,1,ready,sf/womens-building.ts,womensBuilding,90,
-ybcaGalleries_24563073,sf,1,blocked,sf/ybca.ts,ybcaGalleries_24563073,1270,parts.ts#notch
-ybcaTheatre_24563077,sf,1,blocked,sf/ybca.ts,ybcaTheatre_24563077,1270,parts.ts#notch
+ybcaGalleries_24563073,sf,1,ready,sf/ybca.ts,ybcaGalleries_24563073,1270,
+ybcaTheatre_24563077,sf,1,ready,sf/ybca.ts,ybcaTheatre_24563077,1270,
 limePointLight,sf,1,ready,sf/ybi-light.ts,limePointLight,126,
 pointDiabloLight,sf,1,ready,sf/ybi-light.ts,pointDiabloLight,126,
 ybiFogSignal,sf,1,ready,sf/ybi-light.ts,ybiFogSignal,126,

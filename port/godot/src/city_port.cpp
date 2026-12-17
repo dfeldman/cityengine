@@ -179,7 +179,9 @@ void CityPort::_job() {
         for (auto& pt : out.extra.parts) { R.verts += pt.nv * std::max<int64_t>(1, pt.ninst); R.tris += pt.nt * std::max<int64_t>(1, pt.ninst); if (pt.mm.is_valid()) R.nInst += pt.ninst; }
         if (veg.ready) {
           CityData* cp = &city;
-          out.veg = veg.tile(city.tiles[ti], out.tx, out.tz, TILE, [cp](double x, double z) { return cp->heightAt(x, z); });
+          for (const std::vector<double>& r : out.extra.groundRings) veg.clear(r);  // game.ts:1230 (no rebuild here: tiles built before keep their plants)
+          ground.groundRe.clear();
+          out.veg = veg.tile(city.tiles[ti], out.tx, out.tz, TILE, [cp](double x, double z) { return cp->heightAt(x, z); }, &out.extra.decks);
           ::sp::addLeafPart(out.extra, out.veg.leaf, city.tiles[ti].key);  // vegetation.ts:180 the tile's tree shade
           R.vegTrees += out.veg.trees; R.vegPalms += out.veg.palms; R.vegPlants += out.veg.plants; R.vegInst += out.veg.inst; R.vegGroups += (long)out.veg.groups.size();
         }

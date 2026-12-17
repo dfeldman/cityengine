@@ -198,7 +198,11 @@
 #include "landmarks/sf_flower_gardens.hpp"
 #include "landmarks/sf_b6.hpp"
 #include "landmarks/sf_lmt13.hpp"
+#include "landmarks/sf_lmt20.hpp"
+#include "landmarks/sf_lmt21.hpp"
 #include "landmarks/sf_lmt16.hpp"
+#include "landmarks/sf_lmt22.hpp"
+#include "landmarks/sf_lmt23.hpp"
 #include "landmarks/sf_lmt5.hpp"
 #include "landmarks/sf_s21.hpp"
 #include "landmarks/paris_tower_rows.hpp"
@@ -359,6 +363,8 @@
 #include "landmarks/paris_lmt15.hpp"
 #include "landmarks/sf_lmt17.hpp"
 #include "landmarks/paris_lmt18.hpp"
+#include "landmarks/paris_lmt19.hpp"
+#include "landmarks/paris_lmt25.hpp"
 #include "js_tan.hpp"
 
 using namespace geo;
@@ -1365,6 +1371,10 @@ static void build(const std::string& name, MeshBuilder& m, const Json& fit) {
   else if (sf_classical_column_ts::has(name)) sf_classical_column_ts::build(name, m, f);  // kit-demo.ts classicalColumn rows
   else if (sf_b6_ts::has(name)) sf_b6_ts::build(name, m, f);  // sfB6 families (sf_b6.hpp)
   else if (geo::lmt16_dispatch::has(name)) geo::lmt16_dispatch::build(name, m, f);  // lmT16 SF long tail (sf_lmt16.hpp)
+  else if (geo::lmt22::has(name)) geo::lmt22::build(name, m, f);  // lmT22 SF (sf_lmt22.hpp)
+  else if (geo::lmt23::has(name)) geo::lmt23::build(name, m, f);  // lmT23 SF (sf_lmt23.hpp)
+  else if (geo::lmt20::has(name)) geo::lmt20::build(name, m, f);  // lmT20 notable.ts (sf_lmt20.hpp)
+  else if (geo::lmt21::has(name)) geo::lmt21::build(name, m, f);  // lmT21 (sf_lmt21.hpp)
   else if (geo::lmt13::has(name)) geo::lmt13::build(name, m, f);  // lmT13 notable.ts (sf_lmt13.hpp)
   else if (sf_s21::has(name)) sf_s21::build(name, m, f);  // sfS21: art/park-sights/memorials/modern-pieces (sf_s21.hpp)
   else if (sf_flower_gardens_ts::has(name)) sf_flower_gardens_ts::build(name, m, f);  // flower-gardens.ts gardenBuilder rows
@@ -1384,6 +1394,8 @@ static void build(const std::string& name, MeshBuilder& m, const Json& fit) {
   else if (lmt15::has(name)) lmt15::build(name, m, f);  // lmT15: paris_lmt15.hpp
   else if (sf_lmt17::has(name)) sf_lmt17::build(name, m, f);  // lmT17: sf_lmt17.hpp
   else if (lmt18::has(name)) lmt18::build(name, m, f);  // lmT18: paris_lmt18.hpp
+  else if (geo::lmt25::has(name)) geo::lmt25::build(name, m, f);  // lmT25 Paris (paris_lmt25.hpp)
+  else if (lmt19::has(name)) lmt19::build(name, m, f);  // lmT19: paris_lmt19.hpp
   else if (lmt6_dispatch::has(name)) lmt6_dispatch::build(name, m, f);  // lmT6: paris_lmt6.hpp
   else if (lmt2_dispatch::has(name)) lmt2_dispatch::build(name, m, f);  // lmT2: sf_lmt2.hpp
   else if (lmt9_dispatch::has(name)) lmt9_dispatch::build(name, m, f);  // lmT9: sf_lmt9.hpp

@@ -479,7 +479,7 @@ sf/minor/ggp-pedestals.ts	sfB7	2026-12-16	claim	pedestals
 sf/minor/sf-figure-pedestals.ts	sfB7	2026-12-16	claim	pedestals
 sf/minor/legion-equestrians.ts	sfB7	2026-12-16	claim	pedestals
 sf/districts/market-west.ts	sfB7	2026-12-16	claim	warfieldBuilding warfieldAuditorium goldenGateTheatre hiberniaBank hotelWhitcomb vanNess100 market1455 market1145 -> sf_market_west_extra.hpp (ccsfCivicCenter left)
-sf/districts/notable.ts	lmT13	2026-12-17	claim	takes over from sfB7 (sf_notable_a.hpp done); sf_notable_b.. -> sf_lmt13.hpp
+sf/districts/notable.ts	lmT13	2026-12-17	done	41+13 keys ported (sf_notable_b..h.hpp via sf_lmt13.hpp), 486-case golden clean; unported: apartments_2400_Pacific, chinaBasinLanding_185_Berry, zyngaHQ_650_Townsend, pack-frame builders (brannan, thePacific, zinc, fugazi, gap, malloch, pier43, ritz, whittier, templeEmanuEl)
 sf/districts/tierA-6.ts	sfB7	2026-12-16	claim	fontanaEast fontanaWest -> sf_small_b7.hpp
 sf/mission-bay.ts	sfB7	2026-12-16	claim	30 of 32 (all but ccaExpanded ccaMain) -> sf_small_b7.hpp sf_mission_bay_{a..e}.hpp
 paris/palaces/alma.ts	lmA21	2026-12-16	claim	UNVERIFIED: paris_alma.hpp written+wired (syntax ok), landmarks_test not run (build lock stale)
@@ -638,18 +638,18 @@ paris/monuments/minor/fontaine-marche-carmes.ts	lmT4	2026-12-17	claim	paris_lmt4
 paris/monuments/minor/fontaine-miroir-eau.ts	lmT4	2026-12-17	claim	paris_lmt4_d.hpp
 paris/monuments/minor/fontaine-pastorale.ts	lmT4	2026-12-17	claim	paris_lmt4_d.hpp
 paris/monuments/minor/fontaine-place-francois-ier.ts	lmT4	2026-12-17	claim	paris_lmt4_d.hpp
-sf/strawberry-hill.ts	lmT5	2026-12-17	claim	sf_lmt5_strawberry-hill.hpp
-sf/fountains.ts	lmT5	2026-12-17	claim	sf_lmt5_fountains.hpp
-sf/gg-commons.ts	lmT5	2026-12-17	claim	sf_lmt5_gg-commons.hpp
-sf/pier39-fronts.ts	lmT5	2026-12-17	claim	sf_lmt5_pier39-fronts.hpp
-sf/thirty-otis.ts	lmT5	2026-12-17	claim	sf_lmt5_thirty-otis.hpp
-sf/ybi-light.ts	lmT5	2026-12-17	claim	sf_lmt5_ybi-light.hpp
-sf/marina.ts	lmT5	2026-12-17	claim	sf_lmt5_marina.hpp
-sf/monuments.ts	lmT5	2026-12-17	claim	sf_lmt5_monuments.hpp
-sf/sheds.ts	lmT5	2026-12-17	claim	sf_lmt5_sheds.hpp
-sf/recipes.ts	lmT5	2026-12-17	claim	sf_lmt5_recipes.hpp
-sf/art-institute.ts	lmT5	2026-12-17	claim	sf_lmt5_art-institute.hpp
-sf/ccsf-mission.ts	lmT5	2026-12-17	claim	sf_lmt5_ccsf-mission.hpp
+sf/strawberry-hill.ts	lmT5	2026-12-17	done	sf_lmt5_strawberry-hill.hpp (musicConcourse skipped: out.decks/out.water geometry)
+sf/fountains.ts	lmT5	2026-12-17	done	sf_lmt5_fountains.hpp
+sf/gg-commons.ts	lmT5	2026-12-17	done	sf_lmt5_gg-commons.hpp
+sf/pier39-fronts.ts	lmT5	2026-12-17	done	sf_lmt5_pier39-fronts.hpp
+sf/thirty-otis.ts	lmT5	2026-12-17	done	sf_lmt5_thirty-otis.hpp
+sf/ybi-light.ts	lmT5	2026-12-17	done	sf_lmt5_ybi-light.hpp
+sf/marina.ts	lmT5	2026-12-17	done	sf_lmt5_marina.hpp
+sf/monuments.ts	lmT5	2026-12-17	done	sf_lmt5_monuments.hpp
+sf/sheds.ts	lmT5	2026-12-17	done	sf_lmt5_sheds.hpp
+sf/recipes.ts	lmT5	2026-12-17	done	sf_lmt5_recipes.hpp
+sf/art-institute.ts	lmT5	2026-12-17	done	sf_lmt5_art-institute.hpp
+sf/ccsf-mission.ts	lmT5	2026-12-17	done	sf_lmt5_ccsf-mission.hpp
 paris/monuments/minor/fontaine-eugene-delacroix.ts	lmT4	2026-12-17	done	paris_lmt4_d.hpp; 5 fits 0 failed
 paris/monuments/minor/fontaine-marche-carmes.ts	lmT4	2026-12-17	done	paris_lmt4_d.hpp; 5 fits 0 failed
 paris/monuments/minor/fontaine-miroir-eau.ts	lmT4	2026-12-17	done	paris_lmt4_d.hpp; 5 fits 0 failed
@@ -807,31 +807,31 @@ paris/batch12/lavirotte.ts		lmT12	2026-12-17	done
 paris/ceinture/stations.ts		lmT12	2026-12-17	done
 paris/stations/alma.ts		lmT12	2026-12-17	done
 paris/monuments/saint-vincent-de-paul.ts	lead	2026-12-17	done	key renamed stVincentDePaulParis (SF one is stVincentDePaulSanFrancisco), owner decision; wired in paris_lmg22.hpp
-paris/stations/front.ts		lmT15	2026-12-17	claim
-paris/stations/shed.ts		lmT15	2026-12-17	claim
-paris/stations/data.ts		lmT15	2026-12-17	claim
-paris/stations/austerlitz.ts		lmT15	2026-12-17	claim
-paris/stations/bercy.ts		lmT15	2026-12-17	claim
-paris/stations/gare-de-lest.ts		lmT15	2026-12-17	claim
-paris/stations/gare-de-lyon.ts		lmT15	2026-12-17	claim
-paris/stations/gare-du-nord.ts		lmT15	2026-12-17	claim
-paris/stations/montparnasse.ts		lmT15	2026-12-17	claim
-paris/stations/saint-lazare.ts		lmT15	2026-12-17	claim
-paris/minor/stations.ts		lmT15	2026-12-17	claim
-sf/seward-slides.ts	lmT5b	2026-12-17	claim	sf_lmt5_seward_slides.hpp (verifying)
-sf/park-buildings.ts	lmT5b	2026-12-17	claim	sf_lmt5_b1.hpp (verifying)
-sf/aquatic-bleachers.ts	lmT5b	2026-12-17	claim	sf_lmt5_b2.hpp (verifying)
-sf/schools.ts	lmT5b	2026-12-17	claim	sf_lmt5_b3.hpp (verifying)
-sf/millwright.ts	lmT5b	2026-12-17	claim	sf_lmt5_b3.hpp (verifying)
-sf/st-marys.ts	lmT5b	2026-12-17	claim	sf_lmt5_b3.hpp (verifying)
-sf/muni-pier.ts	lmT5b	2026-12-17	claim	sf_lmt5_b4.hpp (verifying)
-sf/macang.ts	lmT5b	2026-12-17	claim	sf_lmt5_b5.hpp (verifying)
-sf/hua-zang-si.ts	lmT5b	2026-12-17	claim	sf_lmt5_b5.hpp (verifying)
-sf/lone-mountain.ts	lmT5b	2026-12-17	claim	sf_lmt5_b6.hpp (verifying)
-sf/garfield.ts	lmT5b	2026-12-17	claim	sf_lmt5_b7.hpp (verifying)
-sf/marquis.ts	lmT5b	2026-12-17	claim	sf_lmt5_b7.hpp (verifying)
-sf/carmelite.ts	lmT5b	2026-12-17	claim	sf_lmt5_b8.hpp (verifying)
-sf/galileo.ts	lmT5b	2026-12-17	claim	sf_lmt5_b9.hpp (verifying)
+paris/stations/front.ts		lmT15	2026-12-17	done	kit: paris_stations_kit.hpp
+paris/stations/shed.ts		lmT15	2026-12-17	done	kit: paris_stations_kit.hpp
+paris/stations/data.ts		lmT15	2026-12-17	done	paris_stations_data.hpp (port/tools/gen-stations-data.ts)
+paris/stations/austerlitz.ts		lmT15	2026-12-17	done	gareDAusterlitz
+paris/stations/bercy.ts		lmT15	2026-12-17	done	gareDeBercy
+paris/stations/gare-de-lest.ts		lmT15	2026-12-17	done	gareDeLest
+paris/stations/gare-de-lyon.ts		lmT15	2026-12-17	done	gareDeLyon (+mansard in kit)
+paris/stations/gare-du-nord.ts		lmT15	2026-12-17	done	gareDuNord, gareDuNordShed
+paris/stations/montparnasse.ts		lmT15	2026-12-17	done	gareMontparnasse (+batch2/atlantique jardinAtlantiqueTop, decks kept)
+paris/stations/saint-lazare.ts		lmT15	2026-12-17	done	gareSaintLazare
+paris/minor/stations.ts		lmT15	2026-12-17	done	nanterreUniversite, pontCardinet (paris_lmt15_minor.hpp)
+sf/seward-slides.ts	lmT5b	2026-12-17	done	sf_lmt5_seward_slides.hpp
+sf/park-buildings.ts	lmT5b	2026-12-17	done	sf_lmt5_b1.hpp
+sf/aquatic-bleachers.ts	lmT5b	2026-12-17	done	sf_lmt5_b2.hpp
+sf/schools.ts	lmT5b	2026-12-17	done	sf_lmt5_b3.hpp
+sf/millwright.ts	lmT5b	2026-12-17	done	sf_lmt5_b3.hpp
+sf/st-marys.ts	lmT5b	2026-12-17	done	sf_lmt5_b3.hpp
+sf/muni-pier.ts	lmT5b	2026-12-17	done	sf_lmt5_b4.hpp
+sf/macang.ts	lmT5b	2026-12-17	done	sf_lmt5_b5.hpp
+sf/hua-zang-si.ts	lmT5b	2026-12-17	done	sf_lmt5_b5.hpp
+sf/lone-mountain.ts	lmT5b	2026-12-17	done	sf_lmt5_b6.hpp
+sf/garfield.ts	lmT5b	2026-12-17	done	sf_lmt5_b7.hpp
+sf/marquis.ts	lmT5b	2026-12-17	done	sf_lmt5_b7.hpp
+sf/carmelite.ts	lmT5b	2026-12-17	done	sf_lmt5_b8.hpp
+sf/galileo.ts	lmT5b	2026-12-17	done	sf_lmt5_b9.hpp
 paris/buren-columns.ts,paris/carnavalet-court.ts,paris/carrousel-montmartre.ts	lmT12b	2026-12-17	done	burenColumns carnavaletCourt carrouselMontmartre (paris_lmt12b_a.hpp); golden 0 failed (LMONLY scratch)
 paris/batch2/parks.ts (coulee)	lmT12b	2026-12-17	done	couleeViaduct1..8 (paris_lmt12b_d.hpp); golden 0 failed (LMONLY scratch)
 fountains/fontaine-alfred-stevens.ts	lmT12b	2026-12-17	done	fontaineAlfredStevens (_b); golden 0 failed (LMONLY scratch)
@@ -852,35 +852,120 @@ paris/audit/grand-hotel.ts	lmT18	2026-12-17	claim
 paris/audit/hotels-2.ts	lmT18	2026-12-17	claim
 paris/audit/soubise.ts	lmT18	2026-12-17	claim
 paris/audit/hotel-kit.ts	lmT18	2026-12-17	claim
-sf/argenta.ts	lmT16	2026-12-17	claim	
-sf/civic-plaza.ts	lmT16	2026-12-17	claim	
-sf/clarke-mansion.ts	lmT16	2026-12-17	claim	
-sf/dahlia-dell.ts	lmT16	2026-12-17	claim	
-sf/de-young-garden.ts	lmT16	2026-12-17	claim	
-sf/districts/stations.ts	lmT16	2026-12-17	claim	
-sf/districts/transbay.ts	lmT16	2026-12-17	claim	
-sf/ec4-podium.ts	lmT16	2026-12-17	claim	
-sf/embarcadero.ts	lmT16	2026-12-17	claim	
-sf/federal-building.ts	lmT16	2026-12-17	claim	
-sf/ferry-gates.ts	lmT16	2026-12-17	claim	
-sf/five-five-five-california.ts	lmT16	2026-12-17	claim	
-sf/hallidie-plaza.ts	lmT16	2026-12-17	claim	
-sf/ica-montgomery.ts	lmT16	2026-12-17	claim	
-sf/lombard.ts	lmT16	2026-12-17	claim	
-sf/districts/batteries.ts	lmT16	2026-12-17	claim	
-sf/minor/admission-day.ts	lmT17	2026-12-17	claim	
-sf/minor/bolivar.ts	lmT17	2026-12-17	claim	
-sf/minor/california-volunteers.ts	lmT17	2026-12-17	claim	
-sf/minor/di-suvero-sea-change.ts	lmT17	2026-12-17	claim	
-sf/minor/eliasson-seeing-spheres.ts	lmT17	2026-12-17	claim	
-sf/minor/goethe-schiller.ts	lmT17	2026-12-17	claim	
-sf/minor/halleck.ts	lmT17	2026-12-17	claim	
-sf/minor/holocaust-memorial.ts	lmT17	2026-12-17	claim	
-sf/minor/huntington-park.ts	lmT17	2026-12-17	claim	
-sf/minor/pioneer-monument.ts	lmT17	2026-12-17	claim	
-sf/minor/prayerbook-cross.ts	lmT17	2026-12-17	claim	
-sf/minor/rickey.ts	lmT17	2026-12-17	claim	
-sf/minor/serra-ballast.ts	lmT17	2026-12-17	claim	
-sf/minor/sf-gap-pieces.ts	lmT17	2026-12-17	claim	
-sf/minor/sugimoto-point-of-infinity.ts	lmT17	2026-12-17	claim	
-sf/minor/sf-figure-pedestals.ts	lmT17	2026-12-17	claim	doughboyRock only
+sf/argenta.ts	lmT16	2026-12-17	done	
+sf/civic-plaza.ts	lmT16	2026-12-17	done	
+sf/clarke-mansion.ts	lmT16	2026-12-17	done	
+sf/dahlia-dell.ts	lmT16	2026-12-17	done	
+sf/de-young-garden.ts	lmT16	2026-12-17	done	
+sf/districts/stations.ts	lmT16	2026-12-17	done	
+sf/districts/transbay.ts	lmT22	2026-12-17	claim	salesforceTransitCenter
+sf/ec4-podium.ts	lmT16	2026-12-17	done	
+sf/embarcadero.ts	lmT16	2026-12-17	done	
+sf/federal-building.ts	lmT16	2026-12-17	done	
+sf/ferry-gates.ts	lmT16	2026-12-17	done	
+sf/five-five-five-california.ts	lmT16	2026-12-17	done	
+sf/hallidie-plaza.ts	lmT16	2026-12-17	done	
+sf/ica-montgomery.ts	lmT16	2026-12-17	done	
+sf/lombard.ts	lmT16	2026-12-17	done	
+sf/districts/batteries.ts	lmT16	2026-12-17	done	
+sf/minor/admission-day.ts	lmT17	2026-12-17	done	
+sf/minor/bolivar.ts	lmT17	2026-12-17	done	
+sf/minor/california-volunteers.ts	lmT17	2026-12-17	done	
+sf/minor/di-suvero-sea-change.ts	lmT17	2026-12-17	done	
+sf/minor/eliasson-seeing-spheres.ts	lmT17	2026-12-17	done	
+sf/minor/goethe-schiller.ts	lmT17	2026-12-17	done	
+sf/minor/halleck.ts	lmT17	2026-12-17	done	
+sf/minor/holocaust-memorial.ts	lmT17	2026-12-17	done	
+sf/minor/huntington-park.ts	lmT17	2026-12-17	done	
+sf/minor/pioneer-monument.ts	lmT17	2026-12-17	done	
+sf/minor/prayerbook-cross.ts	lmT17	2026-12-17	done	
+sf/minor/rickey.ts	lmT17	2026-12-17	done	
+sf/minor/serra-ballast.ts	lmT17	2026-12-17	done	
+sf/minor/sf-gap-pieces.ts	lmT17	2026-12-17	done	
+sf/minor/sugimoto-point-of-infinity.ts	lmT17	2026-12-17	done	
+sf/minor/sf-figure-pedestals.ts	lmT17	2026-12-17	done	doughboyRock only
+paris/bois-gates/*	lmT18	2026-12-17	claim
+sf/peace-pagoda.ts	lmT17	2026-12-17	done	
+sf/misfit-toys.ts	lmT17	2026-12-17	done	
+sf/park-tower.ts	lmT17	2026-12-17	done	
+sf/treasure-island.ts	lmT17	2026-12-17	done	
+sf/sea-lions.ts	lmT17	2026-12-17	done	
+sf/margot.ts	lmT17	2026-12-17	done	
+sf/metreon.ts	lmT17	2026-12-17	done	
+sf/pier27.ts	lmT17	2026-12-17	done	
+sf/st-ignatius.ts	lmT17	2026-12-17	done	
+sf/mission-tenth.ts	lmT17	2026-12-17	done	
+sf/portsmouth.ts	lmT17	2026-12-17	done	
+sf/waterfront-2.ts	lmT17	2026-12-17	done	aquariumOfTheBay only
+sf/strawberry-hill.ts	lmT17	2026-12-17	done	musicConcourse only (lmT5 has the rest)
+paris/audit/bernardins.ts	lmT18	2026-12-17	done	paris_lmt18*.hpp; landmarks_test 0 failed
+paris/audit/gobelins.ts	lmT18	2026-12-17	done	paris_lmt18*.hpp; landmarks_test 0 failed
+paris/audit/grand-hotel.ts	lmT18	2026-12-17	done	paris_lmt18*.hpp; landmarks_test 0 failed
+paris/audit/hotel-kit.ts	lmT18	2026-12-17	done	paris_lmt18*.hpp; landmarks_test 0 failed
+paris/audit/hotels-2.ts	lmT18	2026-12-17	done	paris_lmt18*.hpp; landmarks_test 0 failed
+paris/audit/matignon.ts	lmT18	2026-12-17	done	paris_lmt18*.hpp; landmarks_test 0 failed
+paris/audit/notre-dame-de-bonne-nouvelle.ts	lmT18	2026-12-17	done	paris_lmt18*.hpp; landmarks_test 0 failed
+paris/audit/saint-esprit.ts	lmT18	2026-12-17	done	paris_lmt18*.hpp; landmarks_test 0 failed
+paris/audit/saint-eugene-sainte-cecile.ts	lmT18	2026-12-17	done	paris_lmt18*.hpp; landmarks_test 0 failed
+paris/audit/saint-philippe-du-roule.ts	lmT18	2026-12-17	done	paris_lmt18*.hpp; landmarks_test 0 failed
+paris/audit/saint-pierre-de-chaillot.ts	lmT18	2026-12-17	done	paris_lmt18*.hpp; landmarks_test 0 failed
+paris/audit/soubise.ts	lmT18	2026-12-17	done	paris_lmt18*.hpp; landmarks_test 0 failed
+paris/bois-gates/*	lmT18	2026-12-17	done	paris_lmt18*.hpp; landmarks_test 0 failed
+paris/defense-famous/ariane.ts	lmT18	2026-12-17	done	paris_lmt18*.hpp; landmarks_test 0 failed
+paris/defense-famous/egee.ts	lmT18	2026-12-17	done	paris_lmt18*.hpp; landmarks_test 0 failed
+paris/defense-famous/eqho.ts	lmT18	2026-12-17	done	paris_lmt18*.hpp; landmarks_test 0 failed
+paris/defense-famous/hopen.ts	lmT18	2026-12-17	done	paris_lmt18*.hpp; landmarks_test 0 failed
+paris/defense-famous/ciel.ts	lmT18	2026-12-17	done	paris_lmt18*.hpp; landmarks_test 0 failed
+paris/defense-famous/europlaza.ts	lmT18	2026-12-17	done	paris_lmt18*.hpp; landmarks_test 0 failed
+paris/ivry/etoiles.ts	lmT19	2026-12-17	claim	paris_lmt19_etoiles.hpp
+paris/batch4/tokyo-wings.ts	lmT19	2026-12-17	claim	paris_lmt19_tokyo.hpp
+sf/districts/notable.ts#lmT20	lmT20	2026-12-17	claim	pack-frame builders + apartments_2400_Pacific, chinaBasinLanding, zyngaHQ (sf_notable_i.hpp)
+paris/defense-famous/parvis.ts	lmT19	2026-12-17	claim	paris_lmt19_parvis.hpp
+paris/defense-famous/societeGeneraleTwins.ts	lmT19	2026-12-17	claim	paris_lmt19_defense.hpp
+paris/defense-famous/cbx.ts	lmT19	2026-12-17	claim	paris_lmt19_defense.hpp
+sf/st-anne.ts	lmT21	2026-12-17	claim	sf_lmt21_stanne.hpp
+paris/defense-famous/pb6.ts	lmT19	2026-12-17	claim	paris_lmt19_pb6.hpp
+paris/batch6/roseraie.ts	lmT19	2026-12-17	claim	paris_lmt19_roseraie.hpp
+paris/rivegauche/jardin.ts	lmT19	2026-12-17	claim	paris_lmt19_jardin.hpp
+sf/ggp-buildings.ts	lmT16	2026-12-17	done	anglersLodge, countyFairBuilding, kahveKiosk, pioneerLogCabin
+sf/harrison-waterfront.ts	lmT16	2026-12-17	done	redsJavaHouse, hiDive, main401, fremont390
+sf/hospitals.ts	lmT16	2026-12-17	done	cpmcVanNess, zuckerbergSFGH, daviesDuboceTower
+sf/legion.ts	lmT16	2026-12-17	done	legionPyramid, legionFountain only
+sf/embarcadero-south.ts	lmT16	2026-12-17	done	oneSteuartLane, towersAtRincon, steuartGravelGardens
+sf/civic-center.ts	lmT16	2026-12-17	done	saintNicholasCathedral only
+sf/de-young.ts	lmT16	2026-12-17	done	deYoungHedges only
+sf/downtown-t4.ts	lmT16	2026-12-17	done	t4b136_135620233 only
+sf/districts/fidi-2.ts	lmT16	2026-12-17	done	fourThirtyCalifornia only
+paris/batch2/unesco-jardin.ts	lmT19	2026-12-17	claim	paris_lmt19_unesco_jardin.hpp
+paris/defense2/fraternite.ts	lmT19	2026-12-17	claim	paris_lmt19_defense2.hpp
+paris/defense2/laChancellerie.ts	lmT19	2026-12-17	claim	paris_lmt19_defense2.hpp
+paris/defense2/residenceLaSirene.ts	lmT19	2026-12-17	claim	paris_lmt19_defense2.hpp
+paris/defense2/residenceMinerve.ts	lmT19	2026-12-17	claim	paris_lmt19_defense2.hpp
+paris/defense2/tourNuages1.ts	lmT19	2026-12-17	claim	paris_lmt19_defense2.hpp
+paris/defense2/tourNuages2.ts	lmT19	2026-12-17	claim	paris_lmt19_defense2.hpp
+paris/defense2/tourNuages3.ts	lmT19	2026-12-17	claim	paris_lmt19_defense2.hpp
+paris/sully-court.ts	lmT19	2026-12-17	claim	paris_lmt19_small*.hpp
+paris/saint-denys-portico.ts	lmT19	2026-12-17	claim	paris_lmt19_small*.hpp
+paris/expo/fountainExpo.ts	lmT19	2026-12-17	claim	paris_lmt19_small*.hpp
+paris/saint-louis-spire.ts	lmT19	2026-12-17	claim	paris_lmt19_small*.hpp
+paris/temple-marais.ts	lmT19	2026-12-17	claim	paris_lmt19_small*.hpp
+paris/synagogue-tournelles.ts	lmT19	2026-12-17	claim	paris_lmt19_small*.hpp
+paris/curial/towers.ts	lmT19	2026-12-17	claim	paris_lmt19_small*.hpp
+sf/civic/van-ness.ts	lmPC	2026-12-17	claim	polygon_clipping.hpp + lmpc.hpp
+paris/versailles/communs.ts#versaillesOrangerie	lmPC	2026-12-17	claim	Orangerie only (polygon-clipping difference), lmpc.hpp
+sf/sfmoma.ts	lmT21	2026-12-17	claim	sf_lmt21_sfmoma.hpp
+sf/showpieces/russ-building.ts	lmT22	2026-12-17	claim	russBuilding
+paris/defense2/archipel.ts	lmT19	2026-12-17	claim	paris_lmt19_archipel.hpp
+sf/showpieces/phelan-building.ts	lmT22	2026-12-17	claim	phelanBuilding
+paris/monuments/memorial-shoah.ts	lmT19	2026-12-17	claim	paris_lmt19_shoah.hpp
+sf/tea-garden.ts	lmT23	2026-12-17	claim	sf_lmt23_*.hpp
+sf/tea-garden-pagoda.ts	lmT23	2026-12-17	claim	sf_lmt23_*.hpp
+sf/tea-garden-main-gate.ts	lmT23	2026-12-17	claim	sf_lmt23_*.hpp
+sf/tea-garden-temple-gate.ts	lmT23	2026-12-17	claim	sf_lmt23_*.hpp
+sf/tea-garden-south-gate.ts	lmT23	2026-12-17	claim	sf_lmt23_*.hpp
+sf/tea-garden-landscape.ts	lmT23	2026-12-17	claim	sf_lmt23_*.hpp
+sf/districts/notable.ts#lmT20	lmT20	2026-12-17	partial	ported+verified (22-case scratch golden clean): pier43FerryArch, thePacific_2121_Webster, chinaBasinLanding_185_Berry, zyngaHQ_650_Townsend (sf_notable_i.hpp via sf_lmt20.hpp). Left: templeEmanuEl, ritzCarlton_600_Stockton, mallochBuilding_1360_Montgomery, fugaziBank_4_Columbus, whittierMansion_2090_Jackson, zincApartments_8th_Brannan, brannanApartments_200_Brannan, apartments_2400_Pacific, gapHQ_2_Folsom
+sf/oddities.ts	lmT23	2026-12-17	claim	sf_lmt23_oddities.hpp (3 keys only)
+sf/mission-bay.ts	lmT23	2026-12-17	claim	sf_lmt23_cca.hpp (ccaMain ccaExpanded only; sfB7 has the rest)
+sf/moscone-south.ts	lmT23	2026-12-17	claim	sf_lmt23_moscone.hpp
+paris/schools/sciences-po.ts	lmT25	2026-12-17	claim	paris_lmt25_scpo.hpp

@@ -916,6 +916,13 @@ void RidePort::_job() {
       }
       if (!m.simpleGround) {
         m.ground.tile(key, k.first, k.second, out->extra);
+        // landmarks.ts:1828 a landmark's new paving: its trees and plants go (game.ts:1230), and every built tile it reaches is built again (city.ts paveGround)
+        if (m.veg.ready) for (const std::vector<double>& r : out->extra.groundRings) m.veg.clear(r);
+        if (!m.ground.groundRe.empty()) {
+          std::lock_guard<std::mutex> lk(m.mu);
+          for (const std::string& gk : m.ground.groundRe) { int x = 0, z = 0; if (std::sscanf(gk.c_str(), "%d,%d", &x, &z) == 2 && m.claimed.erase({x, z})) m.rebuilds++; }
+          m.ground.groundRe.clear();
+        }
         if (m.ground.city && !std::getenv("GP_NOPARKED")) for (geo::Stall& st : geo::stallsIn(*m.ground.city, key)) if (st.occupied) out->stalls.push_back(std::move(st));
         if (const geo::TileData* td = city.tileAt(key)) {  // life.addStops / addRails (game.ts:1778): the tile's railways and tram stops
           out->waters = cityport::waterOf(*td);
@@ -935,7 +942,7 @@ void RidePort::_job() {
         if (m.veg.ready) {
           const geo::TileData* td = city.tileAt(key);
           geo::CityData* bc = &city;
-          if (td) out->veg = m.veg.tile(*td, k.first, k.second, m.TILE, [bc](double x, double z) { return bc->heightAt(x, z); });
+          if (td) out->veg = m.veg.tile(*td, k.first, k.second, m.TILE, [bc](double x, double z) { return bc->heightAt(x, z); }, &out->extra.decks);
           sp::addLeafPart(out->extra, out->veg.leaf, key);  // vegetation.ts:180 the tile's tree shade
         }
       } else {

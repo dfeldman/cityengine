@@ -8,5 +8,5 @@ export const LT13_KEYS: string[] = [
   'decoBlock_1015_VanNess', 'hotelVia_138_King', 'websterBridge_Geary', 'marltonManor_Jones_Eddy', 'ecPodium_Davis',
   'stJosephsHospital_355_BuenaVista', 'paigeMotorCar_1699_VanNess', 'rialtoBuilding_116_NewMontgomery', 'bohemianClub_624_Taylor', 'ywcaResidence_940_Powell',
   'markerHotel_501_Geary', 'fourthChurchScientist_300_Funston', 'stripeHQ_510_Townsend', 'audiffredBuilding_100_Embarcadero', 'alhambraTheatre_2330_Polk', 'pacificExchange_301_Pine', 'olympicClub_524_Post', 'victoriaTheatre_2961_16th',
-  'swedishAmericanHall_2174_Market', 'theChateau_2701_VanNess', 'hotelMetropolis_2_Turk', 'archCrownOffice_King_149167950', 'office_235_Second',
+  'swedishAmericanHall_2174_Market', 'theChateau_2701_VanNess', 'hotelMetropolis_2_Turk', 'archCrownOffice_King_149167950', 'office_235_Second', 'planningBuilding_1650_Mission',
 ]
