@@ -1,4 +1,7 @@
 /**
+ * CAVEAT (2026-12-18): sf_tower_rows.hpp also holds 4 hand-kept rows whose TS builder is tower() plus sign() calls
+ * (fireStation3, fireStation16, t4b62_32947763, market1089; their lettering is in sf_tower_row_signs.hpp). This
+ * generator no longer matches them, so a rerun drops them: re-add those 4 add() lines from git after regenerating.
  * GENERATOR: SF's tower rows (`key: (out, fit) => tower(out, fit, { ...spec })`, often a named function with local colour consts)
  * -> the C++ table and the golden's row list.
  *
