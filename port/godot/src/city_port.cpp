@@ -1,6 +1,7 @@
 #include "look_port.h"
 #include "city_port.h"
 #include "shadows_port.h"
+#include "viewport_aa.h"
 #include <godot_cpp/classes/time.hpp>
 
 #include <algorithm>
@@ -130,6 +131,7 @@ void CityPort::build() {
   done = false; finished = false;
   // the facade shader reads TS-frame positions (see toArrayMesh): the node is the one root flip F
   set_scale(simple_shader ? Vector3(1, 1, 1) : Vector3(1, 1, -1));
+  applyViewportAA(get_viewport());  // same AA as the ride, so --shot images show the game's edges
   set_process(true);
   task = WorkerThreadPool::get_singleton()->add_task(Callable(this, "_job"), false, "cityport");
 }

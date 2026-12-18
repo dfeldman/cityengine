@@ -1,3 +1,4 @@
+#include "viewport_aa.h"
 #include "look_port.h"
 #include <godot_cpp/classes/performance.hpp>
 #include <godot_cpp/classes/time.hpp>
@@ -603,8 +604,7 @@ void RidePort::start() {
   if (Viewport* vp = get_viewport()) {
     if (lod) vp->set_mesh_lod_threshold((float)lod_threshold);
     if (q.scale3d != 1.0) vp->set_scaling_3d_scale((float)q.scale3d);
-    vp->set_msaa_3d(q.msaa >= 8 ? Viewport::MSAA_8X : q.msaa >= 4 ? Viewport::MSAA_4X : q.msaa >= 2 ? Viewport::MSAA_2X : Viewport::MSAA_DISABLED);
-    vp->set_screen_space_aa(q.fxaa ? Viewport::SCREEN_SPACE_AA_FXAA : Viewport::SCREEN_SPACE_AA_DISABLED);
+    applyViewportAA(vp);
   }
   UtilityFunctions::print("QUALITY profile=", q.name, " viewRing=", view_ring, " crowdRange=", q.crowdRange, " carFar=", q.carFar, " lodThreshold=", lod_threshold, " wheelSides=", q.wheelSides, " scale3d=", q.scale3d, " fogMul=", q.fogMul);
   set_scale(Vector3(1, 1, -1));  // the one root flip F: everything below is in the TS frame (see city_port.cpp toArrayMesh)
