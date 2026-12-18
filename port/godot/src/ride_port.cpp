@@ -381,6 +381,9 @@ struct RidePort::Impl {
   double camX = 0, camZ = 0; bool haveCam = false;  // the camera in the TS frame, for the cars' near/far split
   // stats
   long built = 0, unloaded = 0, dropped = 0, nanFrames = 0, stalls = 0, frames = 0;
+  // game.ts:4083 / :4144 hud.banner after a bump (loop.hpp bumpBanner): the HUD shows it for BANNER_MS when bump_seq changes
+  double tumbleTotal = 0;  // sim s spent tumbling (the RIDE-BUMPS line)
+  long bumpSeq = 0; std::string bumpTitle, bumpSub;
   std::map<std::string, int64_t> trisBy;  // cumulative triangles adopted, by category
   double maxFrameMs = 0, maxAdoptMs = 0, maxTileMs = 0, sumTileMs = 0, stillFor = 0, stillMax = 0, maxSpeed = 0;
   bool stallOpen = false;
@@ -653,7 +656,9 @@ Dictionary RidePort::get_stats() const {
       s["job_item"] = dl.job->item ? String::utf8(dl.job->item->name.c_str())  /* no emoji: the default font has none */ : String(); s["job_source"] = dl.job->source ? String::utf8(dl.job->source->name.c_str()) : String();
       s["job_s"] = dl.t - (dl.phase == geo::game::Phase::offered ? dl.offeredAt : dl.startedAt); }
   }
-  if (m.loop) { const geo::game::Stats& g = m.loop->stats; s["squeezed"] = (int64_t)g.squeezed; s["cyclists_passed"] = (int64_t)g.cyclistsPassed; s["ped_hits"] = (int64_t)g.pedHits; }
+  if (m.loop) { const geo::game::Stats& g = m.loop->stats; s["squeezed"] = (int64_t)g.squeezed; s["cyclists_passed"] = (int64_t)g.cyclistsPassed; s["ped_hits"] = (int64_t)g.pedHits;
+    s["bumps"] = (int64_t)g.pedHits; s["dog_bumps"] = (int64_t)g.dogHits; s["lead_bumps"] = (int64_t)g.leadHits; s["car_bumps"] = (int64_t)g.carHits; s["tumble_s"] = m.tumbleTotal; }
+  s["bump_seq"] = (int64_t)m.bumpSeq; s["bump_title"] = String::utf8(m.bumpTitle.c_str()); s["bump_sub"] = String::utf8(m.bumpSub.c_str()); s["banner_ms"] = geo::game::BANNER_MS;
   { const vp::Stats& v = m.veg.stats; s["veg_tiles"] = (int64_t)v.tiles.load(); s["veg_trees"] = (int64_t)v.trees.load(); s["veg_palms"] = (int64_t)v.palms.load(); s["veg_plants"] = (int64_t)v.plants.load();
     s["veg_inst"] = (int64_t)v.inst.load(); s["veg_groups"] = (int64_t)v.groups.load(); s["veg_glbs"] = (int64_t)v.glbs.load(); s["veg_glb_bytes"] = (int64_t)v.glbBytes.load();
     s["veg_texs"] = (int64_t)v.texs.load(); s["veg_tex_bytes"] = (int64_t)v.texBytes.load(); s["veg_ms"] = (int64_t)v.ms.load(); s["veg_max_ms"] = (int64_t)v.maxMs.load();
@@ -1194,6 +1199,12 @@ void RidePort::_process(double delta) {
       };
     }
     { const char* cb = std::getenv("GP_CROWDBOXES"); if (!(cb && *cb && std::string(cb) != "0")) m.crowdF.reset(new cityport::CrowdFleet(m.simRoot, paris, m.rider, !m.simpleGround && m.ground.terraces.wantsDiners() ? gq::cfg().cafeDinerBodies : 0, m.scoot ? RIDE_VARIANTS : 0)); }
+    // game.ts:4129 the rider's bump on a walker's dog / lead reads the dog where it is drawn (dog-walks.ts:103); the banner for the HUD (game.ts:4144)
+    m.loop->dogWhere = [mp](int id, double& x, double& z, double& h, double hand[2]) { const cityport::DogsPort* d = mp->crowdF ? mp->crowdF->dogs() : nullptr; return d && d->where(id, x, z, h, hand); };
+    m.loop->bumped = [mp](const geo::game::Bump& b) {
+      const auto t = geo::game::bumpBanner(b, mp->region == "paris"); mp->bumpSeq++; mp->bumpTitle = t.first; mp->bumpSub = t.second;
+      if (std::getenv("GP_DEBUG")) std::fprintf(stderr, "RIDE-BUMP sim=%.1f %s side=%d | %s | %s\n", mp->loop->simT, b.what.c_str(), b.side, t.first.c_str(), t.second.c_str());
+    };
     ready = true;
     emit_signal("ride_ready");
   }
@@ -1222,6 +1233,7 @@ void RidePort::_process(double delta) {
     if (!finite) m.nanFrames++;
     const bool held = !m.loop->holdWhy.empty();
     if (held) { m.holdTotal += dt; m.holdBy[m.loop->holdWhy] += dt; }
+    if (m.loop->tumbling()) m.tumbleTotal += dt;
     else {
      if (m.startReleased) {  // pop-in watch: the tile under the rider, and the one 60 m ahead, not drawn yet
       const TKey u{(int)std::floor(o.at.x / m.TILE), (int)std::floor(o.at.z / m.TILE)};
@@ -1394,7 +1406,9 @@ void RidePort::_process(double delta) {
   if (m.haveOut && m.rider) {
     const geo::ride::FrameOut& o = m.out;
     if (std::isfinite(o.at.x) && std::isfinite(o.groundY)) {
-      Basis b = Basis(Vector3(0, 1, 0), (float)o.pose.heading) * Basis(Vector3(0, 0, 1), (float)o.pose.lean);
+      // rider.ts:514 a tip-over after a collision is the cornering lean carried all the way (tumbleRoll in place of the lean)
+      const std::optional<double> tumble = m.loop ? m.loop->tumbleRoll() : std::nullopt;
+      Basis b = Basis(Vector3(0, 1, 0), (float)o.pose.heading) * Basis(Vector3(0, 0, 1), (float)(tumble ? *tumble : o.pose.lean));
       m.rider->set_transform(Transform3D(b, Vector3((float)o.at.x, (float)o.groundY, (float)o.at.z)));
     }
     if (cam && std::isfinite(o.eye.x) && std::isfinite(o.target.x)) {

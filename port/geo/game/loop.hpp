@@ -6,7 +6,9 @@
 //   the wall: after the move, on the smoothed box, solidAt ?? cyclistInside, tested again after the sideways restore  3826-3862
 //   the rider placed on the MAP graph street (onEdge), alongside / weave / fence / capHome  4009-4034
 //   traffic.update, the collision (halt, tumble hold, 4 s grace, squeezeAround 12)  4065-4094; crowd.update(footprints), traffic.setCyclists(cycleBodies)  4105
-//   the pedestrian collision  4107-4150 (the dog's lead and the draw-time dog position are render-side: the crowd's own dogAt box only)
+//   the pedestrian collision  4107-4150: the walker, the dog where it is drawn (`dogWhere`, render/dog-walks.ts:103; else its crowd place) and the lead hand->dog (collide.ts segmentHits);
+//   the tumble's side and roll (render/rider.ts tumble / tumbleRoll, `tumbleRoll()` below) and the banner's words (`bumpBanner`) for the HUD (`bumped`). sfx.bump, lastHit, the
+//   __collisionLog are not ported (no sound in the port; the RIDE-BUMPS counters stand in for the log)
 // Not here (input or render, listed): the transit/gondola/lift holds (no transit rides hands-off), jumpWait/menu/welcome/pause (nobody there), energy bar,
 // delivery.update / TourGuide (the DRIVER: sets frame.destination / tour — see `Driver`), Crowd.setWater, tram obstacles,
 // first-person, landmark cards, hud. `usualRoom` (city.clearBehind), `through` (trees.canopyAlong), `vaultH` stay neutral (World hooks).
@@ -71,7 +73,37 @@ struct Options {
   double stallLimit() const { return handsOff ? STALL_LIMIT_HANDS_OFF : STALL_LIMIT; }
 };
 
-struct Stats { long collisions = 0, walls = 0, squeezed = 0, cyclistsPassed = 0, hits = 0, pedHits = 0; };
+// pedHits: every pedestrian bump (game.ts:4112-4148); of them dogHits the dog's box, leadHits its lead. carHits: the junction collisions (game.ts:4071)
+struct Stats { long collisions = 0, walls = 0, squeezed = 0, cyclistsPassed = 0, hits = 0, pedHits = 0, dogHits = 0, leadHits = 0, carHits = 0; };
+
+// rider.ts:463 the tumble's phases, seconds
+constexpr double TUMBLE_FALL = 0.35, TUMBLE_DOWN = 0.9, TUMBLE_RISE = 0.6;
+/** rider.ts:467 tumbleRoll: the roll at `t` seconds into a tumble towards `side`, radians; nullopt once up again (t is the time AFTER this frame's dt was added) */
+inline std::optional<double> tumbleRollAt(double t, int side) {
+  if (t < 0) return std::nullopt;
+  const double over = 1.35 * side;
+  double k;
+  if (t < TUMBLE_FALL) k = std::pow(t / TUMBLE_FALL, 2);                                                       // gravity: slow, then all at once
+  else if (t < TUMBLE_FALL + TUMBLE_DOWN) k = 1 - 0.04 * std::sin((t - TUMBLE_FALL) * 18) * std::exp(-(t - TUMBLE_FALL) * 6);  // a little bounce
+  else if (t < TUMBLE_FALL + TUMBLE_DOWN + TUMBLE_RISE) { const double u = (t - TUMBLE_FALL - TUMBLE_DOWN) / TUMBLE_RISE; k = 1 - u * u * (3 - 2 * u); }
+  else return std::nullopt;
+  return over * k;
+}
+
+/** a bump, for the HUD's banner (game.ts:4083 / :4144 hud.banner(title, sub, 2600)) */
+struct Bump { std::string what; bool car = false, junction = false; int side = 1; long collisions = 0; };
+constexpr double BANNER_MS = 2600;
+/** game.ts:4082-4083 (a car) and :4141-4144 (a walker, a dog, its lead; in French in Paris: PARIS_BUGS #265): the banner's title and line */
+inline std::pair<std::string, std::string> bumpBanner(const Bump& b, bool paris) {
+  if (b.car) {
+    static const char* lines[] = {"Oops!", "Whoa there!", "Bonk!", "Oof!"};
+    return {lines[b.collisions % 4], "bumped a " + b.what + (b.junction ? " in the junction" : "") + " \u00b7 " + std::to_string(b.collisions) + " this ride"};
+  }
+  static const char* dogP[] = {"Mon chien !", "Attention au chien !", "Oh l\u00e0 l\u00e0 !"}, *dogE[] = {"My dog!", "Watch the dog!", "Hey, easy!"};
+  static const char* pedP[] = {"Pardon !", "Attention !", "Excusez-moi !"}, *pedE[] = {"Sorry!", "Watch it!", "Excuse me!"};
+  const char** lines = b.what.rfind("dog", 0) == 0 ? (paris ? dogP : dogE) : (paris ? pedP : pedE);
+  return {lines[b.collisions % 3], "clipped a " + b.what + " \u00b7 " + std::to_string(b.collisions) + " this ride"};
+}
 
 class GameLoop {
  public:
@@ -94,6 +126,10 @@ class GameLoop {
   static double SIZE_bike_wid() { return sim::SIZE_bike.wid; }
   std::function<void()> beforeTraffic;  // game.ts:4037 `traffic.setTransit(life.transitBodies); life.riderAboard = ...`: the streetcars as obstacles, called just before traffic.update
   std::function<void()> collided;  // game.ts:4085, :4147 `onDelivery(delivery.collided())`
+  /** game.ts:4083 / :4144 hud.banner: a bump happened (the caller shows bumpBanner) */
+  std::function<void(const Bump&)> bumped;
+  /** game.ts:4129 dogs?.where(w.id): walker id's dog as drawn, and the hand on its lead; false = not drawn (the crowd's dogAt and the walker's own place stand in) */
+  std::function<bool(int id, double& x, double& z, double& heading, double hand[2])> dogWhere;
   Stats stats;
   double simT = 0;  // sim seconds; `now` below is in ms (performance.now())
 
@@ -102,6 +138,7 @@ class GameLoop {
   std::optional<double> weaveAt;
   std::optional<ride::Leader> lastLead;
   double graceUntil = 0, tumbleT = -1, stalled = 0;
+  int tumbleSide = 1;  // rider.ts tumbleSide: +1 or -1, which way to fall (away from what was hit)
   std::optional<Point> stallFrom;
   // the car that hit the rider (game.ts hitBy / hitUntil): a snapshot refreshed from the live vehicle while it is in the traffic
   struct Hit { int id = 0; Point at; double heading = 0, speed = 0; sim::VehicleKind kind = sim::VehicleKind::Car; };
@@ -121,6 +158,10 @@ class GameLoop {
   }
 
   bool tumbling() const { return tumbleT >= 0; }
+  /** the rider's roll now while tumbling (rider.ts tumbleRoll, read by the draw in place of the cornering lean), nullopt when not */
+  std::optional<double> tumbleRoll() const { return tumbleRollAt(tumbleT, tumbleSide); }
+  // rider.ts:454 tumble(side): a tumble under way is not restarted
+  void tumble(int side) { if (tumbleT >= 0) return; tumbleT = 0; tumbleSide = side; }
 
   // game.ts:1632 stillInWay: the car that hit the rider is still in their way (a step of up to 3 m ahead overlaps it)
   bool stillInWay(const std::optional<RiderNow>& r, double now) {
@@ -285,12 +326,15 @@ class GameLoop {
     if (deliver) deliver(dt, at, hold, now);  // game.ts:4041
     profDeliverMs = profNow() - pd0;
     if (!hits.empty() && now >= graceUntil) {  // game.ts:4079
-      graceUntil = now + GRACE_MS; stats.collisions++;
-      if (collided) collided();
+      graceUntil = now + GRACE_MS; stats.collisions++; stats.carHits++;
       frame.ride.halt();
       const sim::Vehicle& hv = *hits[0].vehicle;
       hitBy = Hit{hv.id, hv.at, hv.heading, hv.speed, hv.kind}; hitUntil = now + GRACE_MS;
-      if (tumbleT < 0) tumbleT = 0;
+      // topple away from the car: onto the side it is not on  game.ts:4079
+      const int side = std::sin(heading) * (hv.at.z - at.z) - std::cos(heading) * (hv.at.x - at.x) > 0 ? 1 : -1;
+      tumble(side);
+      if (bumped) bumped(Bump{!hv.transit.empty() ? hv.transit : hv.kind == sim::VehicleKind::Bus ? "bus" : "car", true, hits[0].nodeId >= 0, side, stats.collisions});
+      if (collided) collided();
       if (riderNow) traffic.squeezeAround(*riderNow, 12);
     }
     if (hitBy) for (auto& v : traffic.all()) if (v->id == hitBy->id) { hitBy->at = v->at; hitBy->heading = v->heading; hitBy->speed = v->speed; break; }
@@ -308,14 +352,28 @@ class GameLoop {
         const sim::Walker& w = *wp;
         const double reach = w.dog ? 4 : 2.5;
         if (w.kind == sim::WalkerKind::Cycle || std::fabs(w.at.x - at.x) > reach || std::fabs(w.at.z - at.z) > reach) continue;
-        if (w.y && std::fabs(*w.y - nav.elevation().y) > 3.5) continue;  // (a walker's own level when none is stored: nearLevel(heightAt, level) — not ported)
-        bool hit = sim::overlap(riderNow->box, sim::boxOf(w.at.x, w.at.z, w.heading, sim::SIZE_runner));
-        if (!hit && w.dog) hit = sim::overlap(riderNow->box, sim::boxOf(w.dogAt.x, w.dogAt.z, w.heading, sim::SIZE_dog));
+        // (a walker on another level — the street over a tunnel — is not in the way)  game.ts:4120, terrain.ts:462 nearLevel
+        double wy;
+        if (w.y) wy = *w.y;
+        else { const double ground = world.heightAt ? world.heightAt(w.at.x, w.at.z) : 0; wy = w.level && std::fabs(ground - *w.level) > 1.5 ? *w.level : ground; }
+        if (std::fabs(wy - nav.elevation().y) > 3.5) continue;
+        // game.ts:4126 the walker, or the DOG they walk (where it is drawn, else its place in the crowd), or its LEAD as the straight line from hand to dog
+        std::optional<Point> hit;
+        if (sim::overlap(riderNow->box, sim::boxOf(w.at.x, w.at.z, w.heading, sim::SIZE_runner))) hit = w.at;
+        std::string what = w.kind == sim::WalkerKind::Run ? "runner" : "pedestrian";
+        if (!hit && w.dog) {
+          double dx = w.dogAt.x, dz = w.dogAt.z, dh = w.heading, hand[2] = {w.at.x, w.at.z};
+          if (dogWhere && !dogWhere(w.id, dx, dz, dh, hand)) { dx = w.dogAt.x; dz = w.dogAt.z; dh = w.heading; hand[0] = w.at.x; hand[1] = w.at.z; }
+          if (sim::overlap(riderNow->box, sim::boxOf(dx, dz, dh, sim::SIZE_dog))) { hit = Point{dx, dz}; what = "dog"; stats.dogHits++; }
+          else if (sim::segmentHits(riderNow->box, hand[0], hand[1], dx, dz)) { hit = Point{(hand[0] + dx) / 2, (hand[1] + dz) / 2}; what = "dog's lead"; stats.leadHits++; }
+        }
         if (!hit) continue;
         graceUntil = now + GRACE_MS; stats.collisions++; stats.pedHits++;
-        if (collided) collided();
         frame.ride.halt();
-        if (tumbleT < 0) tumbleT = 0;
+        const int side = std::sin(heading) * (hit->z - at.z) - std::cos(heading) * (hit->x - at.x) > 0 ? 1 : -1;  // game.ts:4139
+        tumble(side);
+        if (bumped) bumped(Bump{what, false, false, side, stats.collisions});
+        if (collided) collided();
         break;
       }
     }

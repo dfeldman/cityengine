@@ -156,6 +156,7 @@ func _ride_process() -> void:
 			print("RIDE-CAPS car_near_max=%d car_wheels_max=%d car_cap_hits=%d shapes=%d crowd_max=%d crowd_built=%d parked_now=%d parked_total=%d parked_sim=%d" % [s.car_near_max, s.car_wheels_max, s.car_cap_hits, s.car_shapes, s.crowd_max, s.crowd_built, s.parked_now, s.parked_total, s.parked_sim])
 			print("RIDE-TERRACES terraces=%d seats=%d diners_placed=%d diners_drawn=%d diner_bodies=%d" % [s.get("terraces_built", 0), s.get("terrace_seats", 0), s.get("diners_placed", 0), s.get("diners_drawn", 0), s.get("diner_bodies", 0)])
 			print("RIDE-RIDERS riders_max=%d riders_now=%d rider_bodies=%d fitted=%d two_wheelers_max=%d" % [s.get("riders_max", 0), s.get("riders_drawn", 0), s.get("rider_bodies", 0), s.get("riders_fitted", 0), s.get("two_max", 0)])
+			print("RIDE-BUMPS bumps=%d dog_bumps=%d lead_bumps=%d car_bumps=%d collisions=%d tumble_s=%.1f" % [s.get("bumps", 0), s.get("dog_bumps", 0), s.get("lead_bumps", 0), s.get("car_bumps", 0), s.get("collisions", 0), s.get("tumble_s", 0.0)])
 			print("RIDE-HOUSES tiles=%d houses=%d tris=%d" % [s.get("houses_tiles", 0), s.get("houses", 0), s.get("houses_tris", 0)])
 			print("RIDE-MOSAICS tiles=%d pieces=%d halls=%d squares=%d" % [s.get("mosaic_tiles", 0), s.get("mosaic_pieces", 0), s.get("mosaic_halls", 0), s.get("mosaic_squares", 0)])
 			print("RIDE-IVY tiles=%d tris=%d" % [s.get("ivy_tiles", 0), s.get("ivy_tris", 0)])

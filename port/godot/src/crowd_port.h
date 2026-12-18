@@ -16,6 +16,8 @@ namespace cityport {
 // the crowd's skinning/tint shader source (crowd-baked.ts CrowdTint + the baked vertex animation include): shared with entertainers_port.cpp
 const char* crowdShaderCode();
 
+class DogsPort;  // dogs_port.h
+
 class CrowdFleet {
  public:
   struct Impl;
@@ -54,6 +56,8 @@ class CrowdFleet {
   int drawnMax() const;
   double bakeMs() const;    // total main-thread ms spent building variants
   long tris() const;        // triangles of every built variant (one each)
+  // the dogs on leads drawn beside the walkers (game.ts:4129 `dogs?.where(w.id)` for the rider's bump); null before the first begin()
+  const DogsPort* dogs() const;
  private:
   std::unique_ptr<Impl> I;
 };

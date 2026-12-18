@@ -516,6 +516,7 @@ bool CrowdFleet::rideFit(int kind, geo::twowheel::Fit& out) const {
 int CrowdFleet::rideBodiesBuilt() const { return (int)I->rvars.size(); }
 int CrowdFleet::ridersDrawn() const { return I->rDrawn; }
 int CrowdFleet::ridersDrawnMax() const { return I->rDrawnMax; }
+const DogsPort* CrowdFleet::dogs() const { return I->dogs.get(); }
 
 void CrowdFleet::setDinerSeats(long key, const std::vector<gp::DinerSeat>& seats) {
   Impl& m = *I;

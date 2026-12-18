@@ -159,7 +159,7 @@ void SignsBuilder::landmarkSigns(const std::string& name, int tx, int tz, const 
   long quads = 0, skipped = 0;
   for (const lmk::Output::Sign& q : lm.signs) {
     geo::PlacedSign ps; geo::SignSpec& sp = ps.spec;
-    sp.type = q.type; sp.text = q.text; sp.face = q.face; sp.weight = q.weight; sp.h = q.h;
+    sp.type = q.type; sp.text = q.text; sp.face = q.face; sp.weight = q.weight; sp.lit = q.lit; sp.h = q.h;
     auto col = [](const double* c) { return geo::V3{c[0], c[1], c[2]}; };
     if (q.hasColour) sp.colour = col(q.colour);
     if (q.hasPanel) sp.panel = col(q.panel);
@@ -173,6 +173,7 @@ void SignsBuilder::landmarkSigns(const std::string& name, int tx, int tz, const 
     sp.hasRing = q.hasRing; if (q.hasBelow) sp.ringBelow = q.below;
     ps.x = q.x; ps.y = q.y; ps.z = q.z; ps.heading = q.heading;
     const int n = geo::landmark_signs::build(m.glyphsLm, ps, q.scale, cull, both);
+    if (m.debug && q.lit != "none" && n >= 0) std::fprintf(stderr, "[lmsigns] lit %s '%s' at x=%.1f y=%.1f z=%.1f heading=%.2f\n", q.lit.c_str(), q.text.c_str(), q.x, q.y, q.z, q.heading);
     if (n < 0) skipped++; else quads += n;
   }
   m.nLmSigns += (long)lm.signs.size() - skipped; m.nLmQuads += quads; m.nLmSkipped += skipped;

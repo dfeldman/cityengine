@@ -70,6 +70,7 @@ int main(int argc, char** argv) {
   std::printf("game_loop %s: map graph %zu edges %zu nodes (ride %zu edges); %d steps, dist %.0f m, held %d steps, still_max %.1f s, walls %ld, collisions %ld, squeezed %ld, cyclistsPassed %ld, cars %zu, walkers %zu\n",
     city.c_str(), map.edgeList.size(), map.nodeList.size(), rides.edgeList.size(), STEPS, dist, held, stillMax, loop.stats.walls, loop.stats.collisions, loop.stats.squeezed, loop.stats.cyclistsPassed,
     traffic.all().size(), crowd.all().size());
+  std::printf("bumps %ld dog_bumps %ld lead_bumps %ld car_bumps %ld\n", loop.stats.pedHits, loop.stats.dogHits, loop.stats.leadHits, loop.stats.carHits);
   std::printf("deliveries %s: offers %ld accepted %ld pickups %ld delivered %ld spoiled %ld routes %ld, rider arrivals %d replans %d, level %d\n", deliveriesOn ? "on" : "off", drv.stats.offers, drv.stats.accepted,
     drv.stats.pickups, drv.stats.deliveries, drv.stats.spoiled, drv.stats.routes, frame.arrivals, frame.replans, drv.delivery.level);
   const bool ok = bad == 0 && dist > 100 && stillMax <= 20;

@@ -10,6 +10,12 @@ var dist_l: Label
 var watts_l: Label
 var job_l: Label
 var level_l: Label
+# hud.ts banner(title, sub, ms): the bump's words (game.ts:4083 / :4144), centred a third down, for banner_ms after bump_seq changes
+var banner_p: PanelContainer
+var banner_t: Label
+var banner_s: Label
+var _bump_seq := 0
+var _banner_until := 0
 var imperial := false
 var _last_job := ""
 func _ready() -> void:
@@ -26,6 +32,13 @@ func _ready() -> void:
 	job_l = _label(bot, "", int(fs * 0.7), false)
 	var left := _pill(Control.PRESET_TOP_LEFT, 6)
 	level_l = _label(left, "", int(fs * 0.55), false)
+	banner_p = _pill(Control.PRESET_CENTER, 0)
+	banner_p.offset_top -= get_viewport().get_visible_rect().size.y * 0.17
+	banner_p.offset_bottom -= get_viewport().get_visible_rect().size.y * 0.17
+	var col := VBoxContainer.new(); banner_p.add_child(col)
+	banner_t = _label(col, "", int(fs * 1.1), true); banner_t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	banner_s = _label(col, "", int(fs * 0.55), false); banner_s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	banner_p.visible = false
 func _fs() -> int:
 	return maxi(MIN_FONT, int(get_viewport().get_visible_rect().size.y * HUD_SCALE))
 func _pill(preset: int, dy: int) -> PanelContainer:
@@ -68,4 +81,9 @@ func refresh(s: Dictionary, watts: float) -> void:
 		3: line = "%s -> deliver near %s" % [what, s.get("job_to", "")]
 	job_l.get_parent().visible = line != ""
 	if line != _last_job: job_l.text = line; _last_job = line
+	var seq: int = s.get("bump_seq", 0)
+	if seq != _bump_seq:
+		_bump_seq = seq; banner_t.text = s.get("bump_title", ""); banner_s.text = s.get("bump_sub", "")
+		_banner_until = Time.get_ticks_msec() + int(s.get("banner_ms", 2600.0)); banner_p.visible = true
+	elif banner_p.visible and Time.get_ticks_msec() > _banner_until: banner_p.visible = false
 	level_l.text = "Lv %d  ·  %d delivered" % [s.get("level", 1), s.get("deliveries", 0)]

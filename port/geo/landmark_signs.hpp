@@ -3,7 +3,8 @@
 // padding, tracking, vertical, ring) is laid out from the glyph page baked by port/tools/sign-glyphs-lm.mjs (the same fonts, advances only, no kerning) and
 // emitted as a panel quad plus one quad per glyph, sizes and corners as signage.ts signCorners / sign-plates.ts plateSize. Colours: a quad's rgb is its tint,
 // its a an ink code: 0 = a plain panel, 2 + (r6 << 12 | g6 << 6 | b6) = lettering of that colour (the signs-port shader cuts it out of its panel-less board).
-// Not ported: `lit` (the glow picture after dark), `extruded` signs (GLBs from tools/signgen; 2 uses), signCut's distance gate (the tile range stands in).
+// `lit` (sign-plates.ts paint 'glow' + the plate shader's night mix) rides the ink code's mode digit (LIT_STEP below): self = the letters, back = the panel (letters stay dark), front = panel and letters.
+// Not ported: `extruded` signs (GLBs from tools/signgen; 2 uses), signCut's distance gate (the tile range stands in).
 #pragma once
 #include <cmath>
 #include <string>
@@ -20,6 +21,7 @@ constexpr double STANDOFF = 0.06;     // signage.ts SignSpec.standoff default (m
 constexpr double LIFT_RING = 0.003;   // the disc's line and a halo sit this far over the panel, the lettering LIFT_TEXT, in model metres (scaled with the model)
 constexpr double LIFT_TEXT = 0.006;
 constexpr int DISC_SEGS = 48;
+constexpr double LIT_STEP = 1048576.0;  // sign-plates.ts spec.lit as a code offset: floor(a / LIT_STEP) = 0 none, 1 self, 2 back, 3 front (signs-port.gdshaderinc); 4 * 2^20 stays exact in a float32
 
 /** the ink code of a colour: 2 + (r6 << 12 | g6 << 6 | b6): 18 bits, exact in a float32 vertex channel (the shop signs' codes are all under 1) */
 inline double inkCode(const V3& c) {
@@ -101,6 +103,8 @@ inline int build(const letters::Glyphs& G, const PlacedSign& p, double scale, Me
   };
   const V2 blank{G.blank[0] / G.W, G.blank[1] / G.H}, solid{G.solid[0] / G.W, G.solid[1] / G.H};
   int quads = 0;
+  const int litMode = sp.lit == "self" ? 1 : sp.lit == "back" ? 2 : sp.lit == "front" ? 3 : 0;
+  const double litPanel = litMode >= 2 ? litMode * LIT_STEP : 0, litText = (litMode == 1 || litMode == 3) ? litMode * LIT_STEP : 0;  // back: the panel glows, the letters stay dark; self: the letters; front: both
   auto flat = [&](const std::array<V2, 4>& px, const std::array<V2, 4>& uv, const V3& tint, double code, double lift) {  // px: bl, br, tr, tl in canvas px
     o.quad({at(px[0][0], px[0][1], lift), at(px[1][0], px[1][1], lift), at(px[2][0], px[2][1], lift), at(px[3][0], px[3][1], lift)}, n, uv, tint, code);
     quads++;
@@ -115,7 +119,7 @@ inline int build(const letters::Glyphs& G, const PlacedSign& p, double scale, Me
       for (int i = 0; i < DISC_SEGS; i++) {
         const double a0 = 2 * M_PI * i / DISC_SEGS, a1 = 2 * M_PI * (i + 1) / DISC_SEGS;
         const V2 ctr{width / 2, height / 2}, p0{ctr[0] + jsSin(a0) * discR, ctr[1] - jsCos(a0) * discR}, p1{ctr[0] + jsSin(a1) * discR, ctr[1] - jsCos(a1) * discR};
-        flat({ctr, p1, p0, ctr}, {blank, blank, blank, blank}, pc, 0, 0);
+        flat({ctr, p1, p0, ctr}, {blank, blank, blank, blank}, pc, litPanel, 0);
       }
     } else flat({V2{0, height}, V2{width, height}, V2{width, 0}, V2{0, 0}}, {blank, blank, blank, blank}, pc, 0, 0);
   }
@@ -125,7 +129,7 @@ inline int build(const letters::Glyphs& G, const PlacedSign& p, double scale, Me
     for (int i = 0; i < DISC_SEGS; i++) {
       const double a0 = 2 * M_PI * i / DISC_SEGS, a1 = 2 * M_PI * (i + 1) / DISC_SEGS; const V2 ctr{width / 2, height / 2};
       auto pt = [&](double a, double r) { return V2{ctr[0] + jsSin(a) * r, ctr[1] - jsCos(a) * r}; };
-      flat({pt(a0, r0), pt(a1, r0), pt(a1, r1), pt(a0, r1)}, {solid, solid, solid, solid}, ink, code, LIFT_RING);
+      flat({pt(a0, r0), pt(a1, r0), pt(a1, r1), pt(a0, r1)}, {solid, solid, solid, solid}, ink, code + litText, LIFT_RING);
     }
   }
   const double dropPx = drop;
@@ -149,7 +153,7 @@ inline int build(const letters::Glyphs& G, const PlacedSign& p, double scale, Me
     const double lw = std::max(2.0 * G.base / 160.0, cap * 0.07) / 2;
     for (int i = 0; i < 8; i++) glyphQuads(*sp.halo, inkCode(*sp.halo), LIFT_RING, lw * jsCos(M_PI / 4 * i), lw * jsSin(M_PI / 4 * i));
   }
-  glyphQuads(ink, inkCode(ink), LIFT_TEXT, 0, 0);
+  glyphQuads(ink, inkCode(ink) + litText, LIFT_TEXT, 0, 0);
   return quads;
 }
 

@@ -78,6 +78,23 @@ inline bool overlap(const Box& a, const Box& b) {
   for (auto& q : ax) if (std::fabs(dx * q[0] + dz * q[1]) > radiusOf(a, q[0], q[1]) + radiusOf(b, q[0], q[1])) return false;
   return true;
 }
+// collide.ts:70 segmentHits: does a ground segment a->b (a dog's lead) cross box `b`, grown by `reach`? Tested in the box's own frame (slab clip).
+inline bool segmentHits(const Box& b, double ax, double az, double bx, double bz, double reach = LEAD_REACH) {
+  double A[4]; axes(b, A);
+  const double p0[2] = {(ax - b.x) * A[0] + (az - b.z) * A[1], (ax - b.x) * A[2] + (az - b.z) * A[3]};
+  const double p1[2] = {(bx - b.x) * A[0] + (bz - b.z) * A[1], (bx - b.x) * A[2] + (bz - b.z) * A[3]};
+  const double half[2] = {b.halfLen + reach, b.halfWid + reach};
+  double t0 = 0, t1 = 1;
+  for (int i = 0; i < 2; i++) {
+    const double d = p1[i] - p0[i];
+    if (std::fabs(d) < 1e-9) { if (std::fabs(p0[i]) > half[i]) return false; continue; }
+    double ta = (-half[i] - p0[i]) / d, tb = (half[i] - p0[i]) / d;
+    if (ta > tb) std::swap(ta, tb);
+    t0 = std::max(t0, ta); t1 = std::min(t1, tb);  // (Math.max/min: no NaN can reach here, d != 0)
+    if (t0 > t1) return false;
+  }
+  return true;
+}
 
 // ---- two-wheelers.ts
 enum class TwoWheel { None = -1, Kick = 0, Vespa, Moto, Cruiser };

@@ -2,7 +2,7 @@
 // Counterpart in the TS: render/dog-walks.ts (DogWalks): the nearest dogs (quality.h dogMax) round the rider, each a dogkit body skinned on a RenderingServer skeleton
 // (driven from DogWalks' Skel absolute matrices), its lead a thin tube along DogWalks' lead curve. The breeds are meshed one after another on a worker thread
 // (buildDogGeometry, the commonest first) and adopted one a frame. No Godot types leak out of the .cpp (dogs.hpp's Vector3 is avatarkit's).
-// Skipped: fur shells (quality low is geometry only, as dog-walks.ts QUALITY), the PEOPLE light layer, the rider's bump check itself (ride_port has no pedestrian collision; where() is here for it).
+// Skipped: fur shells (quality low is geometry only, as dog-walks.ts QUALITY), the PEOPLE light layer. where() feeds the rider's bump check (game/loop.hpp dogWhere, game.ts:4129).
 // Env: GP_NODOGS=1 kills the layer; the log line RIDE-DOGS (live / drawn / breeds meshed) prints every 5 s.
 #pragma once
 #include <memory>

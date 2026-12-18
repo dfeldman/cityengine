@@ -1078,7 +1078,7 @@ bool build(const Input& in, const HeightAt& h, Output& out) {
   { const geo::V3 o = geo::worldPosition(p, 0, 0, 0); out.waterAt[0] = o[0]; out.waterAt[1] = o[1]; out.waterAt[2] = o[2]; out.waterAt[3] = p.rotation; out.waterAt[4] = p.scale; }  // the model origin, placed like a vertex (as the rotor pivot)
   for (const geo::PlacedSign& q : mb.signs) {  // landmarks.ts:1852 raiseSigns: parented to the placed model, so placed like a vertex, turned with it
     const geo::SignSpec& sp = q.spec;
-    Output::Sign o; o.type = sp.type; o.text = sp.text; o.face = sp.face; o.weight = sp.weight; o.h = sp.h;
+    Output::Sign o; o.type = sp.type; o.text = sp.text; o.face = sp.face; o.weight = sp.weight; o.lit = sp.lit; o.h = sp.h;
     const geo::V3 w = geo::worldPosition(p, q.x, q.y, q.z);
     o.x = w[0]; o.y = w[1]; o.z = w[2]; o.heading = q.heading + p.rotation; o.scale = p.scale;  // (the face's normal (sin h, cos h) turned as the normals are: heading + rotation)
     if (sp.colour) { o.hasColour = true; for (int i = 0; i < 3; i++) o.colour[i] = (*sp.colour)[i]; }

@@ -21,11 +21,12 @@ RUNS=(
   "avatarkit_test|" "avatarkit_anim_test|" "avatarkit_bike_test|" "trig_test|" "extras_test|" "roses_test|" "garden_roses_test|" "trains_test|" "quickmarks_test|" "clocks_test|" "guimard_sites_test|paris-centre" "guimard_sites_test|cite-mini" "two_wheelers_test|" "boats_test|seine-centre-mini" "boats_test|cite-mini" "boats_test|san-francisco" "traffic_test|" "arcades_test|louvre-mini" "arcades_test|paris-centre" "road_signs_test|cite-mini" "road_signs_test|sf-mini" "road_signs_test|paris-centre" "vases_test|" "statues_test|cite-mini" "statues_test|paris-centre" "statues_test|san-francisco" "flags_test|paris-centre" "flags_test|san-francisco" "flags_test|fontenoy-mini paris-centre-placed" "terraces_test|cite-mini" "terraces_test|paris-centre" "cafe_diners_test|" "ride_clips_test|" "ride_fit_test|" "signs_test|cite-mini" "signs_test|paris-centre" "signs_test|sf-mini" "signs_test|san-francisco" "paris_houses_test|versailles-mini" "paris_houses_test|sevres-mini" "paris_houses_test|paris-centre" "cemeteries_test|montmartre-mini" "cemeteries_test|paris-centre" "cemeteries_test|san-francisco" "overhead_test|sf-mini" "overhead_test|porte-versailles-mini" "overhead_test|san-francisco" "overhead_test|paris-centre" "fringe_test|cite-mini" "fringe_test|paris-centre" "fringe_test|san-francisco"
   "aircraft_test|" "birds_test|" "critters_test|" "dogs_test|" "dogkit_test|" "far_clusters_test|" "golf_test|" "balloons_test|"
   "street_entertainers_test|spots cite-mini" "street_entertainers_test|spots paris-centre" "street_entertainers_test|spots san-francisco" "street_entertainers_test|props" "street_entertainers_test|layout" "street_entertainers_test|clips"
-  "ferris_test|" "building_ivy_test|paris-centre" "building_ivy_test|sf-mini" "street_mosaics_test|paris-centre" "street_mosaics_test|cite-mini" "shop_interiors_test|cite-mini" "shop_interiors_test|paris-centre" "stairway_test|" "polygon_clipping_test|"
+  "ferris_test|" "collide_test|" "building_ivy_test|paris-centre" "building_ivy_test|sf-mini" "street_mosaics_test|paris-centre" "street_mosaics_test|cite-mini" "shop_interiors_test|cite-mini" "shop_interiors_test|paris-centre" "stairway_test|" "polygon_clipping_test|"
 )
 fail=0
 [ -f port/build/trig.bin ] || node port/golden/trig.mjs >/dev/null 2>&1  # trig_test input (1M Math.sin/cos samples)
 [ -f port/golden/out/polygon_clipping.txt ] || npx vite-node port/golden/polygon-clipping.ts >/dev/null 2>&1  # polygon_clipping_test golden
+[ -f port/golden/out/collide.jsonl ] || npx vite-node port/golden/collide.ts >/dev/null 2>&1  # collide_test golden (the rider's pedestrian bump)
 built=()
 for r in "${RUNS[@]}"; do
   t=${r%%|*}; t=${t##* }
