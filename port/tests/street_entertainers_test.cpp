@@ -89,6 +89,11 @@ static int propsTest() {
   return bad || rows != 12 ? 1 : 0;
 }
 
+// the golden's fake stand probe (port/golden/street-entertainers.ts Harness.fakeTop/stands): bands of deck, wall, water and no surface on the act's floor
+static double fakeTop(double y, double x, double z) {
+  const double k = std::fmod(std::fmod(x * 0.31 + z * 0.17, 7) + 7, 7);
+  return k < 3 ? y + 0.1 : k < 4 ? y + 1 : k < 5 ? y - 2 : NAN;
+}
 static int layoutTest() {
   std::ifstream f("port/golden/out/street-entertainers-layout.jsonl");
   if (!f) { std::printf("FAIL no golden\n"); return 1; }
@@ -107,7 +112,10 @@ static int layoutTest() {
       d.fps = m.a[7].n; d.frames = m.a[8].n;
     }
     std::vector<se::Event> out;
-    se::layout(near, g["t"].n, meas, HEIGHT, out);
+    long kept = 0, all = 0;
+    const se::StandFn stands = [&](const se::Spot& s, int, double px, double pz) { const bool ok = se::standsOn(s.y, fakeTop(s.y, px, pz), HEIGHT(px, pz)); all++; kept += ok; return ok; };
+    se::layout(near, g["t"].n, meas, HEIGHT, stands, out);
+    if (!(kept > 0 && kept < all)) { bad++; std::printf("  FAIL row %ld: fake probe kept %ld of %ld onlookers (want some, not all)\n", rows, kept, all); }
     checks++;
     if (out.size() != g["events"].a.size()) { bad++; std::printf("  FAIL row %ld t=%g: %zu events, want %zu\n", rows, g["t"].n, out.size(), g["events"].a.size()); continue; }
     for (size_t i = 0; i < out.size(); i++) {

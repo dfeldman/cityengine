@@ -58,6 +58,7 @@ double nowMs() { return std::chrono::duration<double, std::milli>(std::chrono::s
 // :861 the clear-ground rays' meshes: the tile's own drawn parts (CPU packed arrays, city frame), the nearest hit of a downward ray at (x, z) being the topmost triangle over it.
 // Two-sided, a small barycentric slack (RAY_EPS :226), a triangle edge-on to the ray a miss. Not in the TS's scene: the neighbours' meshes, thin-instanced meshes (the TS skips those too;
 // here the furniture is still merged at this point), the other layers' main-thread additions.
+constexpr int ACT_BITS = 8;   // EntSpot::act = act | stand mask << ACT_BITS (:131 Spot.drop; at most 7 onlookers)
 struct TileRays {
   struct Piece { const PackedMesh* d; double x0, z0, x1, z1, y0, y1; std::vector<int32_t> tris; };
   std::vector<Piece> pieces;
@@ -149,12 +150,12 @@ void EntertainersBuilder::tile(const std::string& key, int tx, int tz, TileGroun
     std::vector<se::Spot> kept;
     for (se::Spot& s : spots) {
       const se::ClearResult r = se::clear(s, hAt, [&](double x, double z, double reach) { rays.prepare(x, z, reach); }, [&](double x, double z, double lo, double hi) { return rays.top(x, z, lo, hi); });
-      if (envOn("GP_ENTSPOTS")) std::fprintf(stderr, "ENTCLEAR act=%d x=%.1f z=%.1f ok=%d floor=%.2f y0=%.2f tops=%.2f %.2f %.2f %.2f %.2f %.2f %.2f %.2f %.2f\n", (int)s.act, s.x, s.z, (int)r.ok, r.floor, s.y0, r.tops[0], r.tops[1], r.tops[2], r.tops[3], r.tops[4], r.tops[5], r.tops[6], r.tops[7], r.tops[8]);
+      if (envOn("GP_ENTSPOTS")) std::fprintf(stderr, "ENTCLEAR act=%d x=%.1f z=%.1f ok=%d floor=%.2f drop=%x y0=%.2f tops=%.2f %.2f %.2f %.2f %.2f %.2f %.2f %.2f %.2f\n", (int)s.act, s.x, s.z, (int)r.ok, r.floor, (unsigned)s.drop, s.y0, r.tops[0], r.tops[1], r.tops[2], r.tops[3], r.tops[4], r.tops[5], r.tops[6], r.tops[7], r.tops[8]);
       if (r.ok) kept.push_back(s);
     }
     spots.swap(kept);
   }
-  for (const se::Spot& s : spots) { EntSpot e; e.x = s.x; e.y = s.y; e.z = s.z; e.yaw = s.yaw; e.act = (int)s.act; e.hot = s.hasAt; out.entSpots.push_back(e); }
+  for (const se::Spot& s : spots) { EntSpot e; e.x = s.x; e.y = s.y; e.z = s.z; e.yaw = s.yaw; e.act = (int)s.act | (int)(s.drop << ACT_BITS); e.hot = s.hasAt;   /* the onlookers' stand mask rides in act's upper bits (EntSpot has no field for it) */ out.entSpots.push_back(e); }
   if (envOn("GP_ENTSPOTS")) for (const se::Spot& s : spots) std::fprintf(stderr, "ENTSPOT act=%d x=%.1f y=%.1f z=%.1f yaw=%.2f hot=%d\n", (int)s.act, s.x, s.y, s.z, s.yaw, (int)s.hasAt);   // opt-in: aim GP_START_XZ / GP_SHOT_LOOK
   if (spots.empty()) return;
   m.nTiles++; m.nSpots += (long)spots.size();
@@ -382,7 +383,7 @@ struct Fleet {
     for (auto& p : props) p.used = 0;
     uniframe.used = 0;
     events.clear();
-    if (!near.empty()) se::layout(near, time, meas, heightAt, events);
+    if (!near.empty()) se::layout(near, time, meas, heightAt, se::standsFromDrop, events);
     for (const se::Event& e : events) {
       if (e.what.compare(0, 5, "body:") == 0) {
         int kind = -1;
@@ -443,7 +444,7 @@ void entSetTile(Node3D* root, long key, const std::vector<EntSpot>& spots) {
   Fleet* f = fleetFor(root, true);
   std::vector<se::Spot>& out = f->tiles[key];
   out.clear();
-  for (const EntSpot& e : spots) { se::Spot s; s.x = e.x; s.y = e.y; s.z = e.z; s.yaw = e.yaw; s.act = (se::Act)e.act; s.hasAt = e.hot; out.push_back(s); }
+  for (const EntSpot& e : spots) { se::Spot s; s.x = e.x; s.y = e.y; s.z = e.z; s.yaw = e.yaw; s.act = (se::Act)(e.act & ((1 << ACT_BITS) - 1)); s.drop = (uint32_t)e.act >> ACT_BITS; s.hasAt = e.hot; out.push_back(s); }
   f->dirty = true;
 }
 void entDropTile(Node3D* root, long key) {

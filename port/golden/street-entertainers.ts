@@ -163,6 +163,12 @@ export class Harness {
   rec(name: string) { return { push: (m: Matrix, c: Rgb) => { this.out.push([name, Array.from(m.m), c]) } } }
   body(kind: string, m: Matrix, offset: number, speed: number, look: any): void { this.out.push(['body:' + kind, Array.from(m.m), offset, speed, look]) }
 ${floorAt}
+  // the stand test's fake probe (golden/street_entertainers_test: FAKE_TOP): bands of deck, wall, water and no surface across the plane, on the act's floor s.y
+  fakeTop(y: number, x: number, z: number): number {
+    const k = (((x * 0.31 + z * 0.17) % 7) + 7) % 7
+    return k < 3 ? y + 0.1 : k < 4 ? y + 1 : k < 5 ? y - 2 : NaN
+  }
+  stands(s: Spot, _i: number, px: number, pz: number): boolean { return standsOn(s.y, this.fakeTop(s.y, px, pz), this.terrain.heightAt(px, pz)) }
   run(): any[] {
     this.out = []
     const P: any = {}

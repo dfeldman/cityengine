@@ -54,6 +54,8 @@ inline const double* weightsOf(const std::string& region) {
 inline const double CROWD[NACTS][2] = {{2, 5}, {3, 7}, {0, 2}, {1, 4}, {1, 4}, {3, 7}};
 constexpr double CROWD_R0 = 3.2, CROWD_R1 = 4.6, CROWD_ARC = 1.1;
 constexpr double CLEAR_H = 0.35;        // :76
+constexpr double FLOOR_TOL = 1.2;       // :80 the ground near an act is the terrain within this of the act's floor, else that floor (floorAt)
+constexpr double STAND_RISE = CLEAR_H, STAND_DROP = 0.6;   // :87 an onlooker's footing: its top surface at most this over / under the act's floor
 constexpr double RANGE = 140;           // :78
 constexpr double REPICK = 15;           // :79
 
@@ -91,6 +93,8 @@ template <size_t N> inline const Rgb& pick(const Rgb (&list)[N], double h) { ret
 struct Spot {
   double x = 0, y = 0, z = 0, yaw = 0; Act act = statue; std::string at; bool hasAt = false;
   double y0 = 0; bool hasY0 = false;   // the height it was placed at (standY); set when first cleared
+  uint32_t drop = 0;                   // :131 bit i set: onlooker i has no footing (the stand test at clear())
+  double reach = 0;                    // :132 how far its ground was probed (m), act and onlookers; 0 = not yet
 };
 
 // ---- the derived clips (:155..220): the avatarkit clip derivation of the acts' poses lives with the bake (avatarkit anim), not here.
@@ -484,11 +488,44 @@ inline Mat mulM(const Mat& a, const Mat& b) {
   return r;
 }
 
+// ---- the onlookers (:137 crowdCount, :142 crowdAt, :168 standsOn)
+inline int crowdCount(const Spot& s) {
+  const double c0 = CROWD[s.act][0], c1 = CROWD[s.act][1];
+  return (int)(c0 + std::floor(hash(s.x, s.z, 20) * (c1 - c0 + 1)));
+}
+struct CrowdPt { double px, pz, tx, tz; };
+inline CrowdPt crowdAt(const Spot& s, int i, double n) {
+  auto h = [&](double k) { return hash(s.x, s.z, k); };
+  const double fx = jsSin(s.yaw), fz = jsCos(s.yaw);
+  auto world = [&](double lx, double lz) { const double c = jsCos(s.yaw), sn = jsSin(s.yaw); return std::array<double, 2>{s.x + lx * c + lz * sn, s.z - lx * sn + lz * c}; };
+  double px, pz, tx = s.x, tz = s.z;
+  if (s.act == unicycle) {
+    const double a = s.yaw + (i / n) * TAU + h(40 + i) * 0.6, rr = UNI_R + 1.4 + h(30 + i) * 0.8;
+    px = s.x + jsSin(a) * rr; pz = s.z + jsCos(a) * rr;
+  } else if (s.act == slackline) {
+    const double along = (h(60 + i) - 0.5) * SLACK_LEN * 0.8, side = i % 2 ? 1 : -1, off = 2 + h(30 + i);
+    tx = s.x + fx * along; tz = s.z + fz * along;
+    px = tx + fz * side * off; pz = tz - fx * side * off;
+  } else if (s.act == painter) {
+    const double side = i % 2 ? 1 : -1;
+    const auto p = world(side * (0.9 + h(30 + i) * 0.5), -1.2 - h(50 + i) * 0.6); px = p[0]; pz = p[1];
+    const auto q = world(0, EASEL_AT); tx = q[0]; tz = q[1];
+  } else {
+    const double da = (h(50 + i) * 2 - 1) * CROWD_ARC, rr = CROWD_R0 + h(30 + i) * (CROWD_R1 - CROWD_R0);
+    px = s.x + jsSin(s.yaw + da) * rr; pz = s.z + jsCos(s.yaw + da) * rr;
+  }
+  return {px, pz, tx, tz};
+}
+/** can an onlooker stand where the top surface is `top` (NaN: none met) over terrain `ground`, on an act floored at `floor`? */
+inline bool standsOn(double floor, double top, double ground) {
+  return std::isnan(top) ? std::fabs(ground - floor) < FLOOR_TOL : (top < floor + STAND_RISE && top > floor - STAND_DROP);
+}
+
 // ---- the clear-ground check (:861 clear): nothing standing on the act's ground
 // The TS rays the scene's own meshes (pickWithRay-equivalent vertical rays, nine per act: the centre and eight round the act's reach). The caller owns the meshes;
 // here is the verdict. `topAt(x, z, lo, hi)`: the highest surface of any drawn mesh at (x, z) with lo < y <= hi (the ray starts at hi, 60 m long), NaN when none.
 // `prepare(x, z, reach)` is called once before the probes (a place to cull the meshes to the act's disc; may be empty).
-struct ClearResult { bool ok = true; double floor = 0; std::array<double, 9> tops{}; };
+struct ClearResult { bool ok = true; double floor = 0; std::array<double, 9> tops{}; uint32_t drop = 0; };
 using TopFn = std::function<double(double x, double z, double lo, double hi)>;
 using PrepareFn = std::function<void(double x, double z, double reach)>;
 constexpr double CLEAR_RAY_UP = 30, CLEAR_RAY_LEN = 60, CLEAR_CUT = 3, CLEAR_RISE = 12;   // :866 ground + 30; Ray(..., 60); :896 ground - 3; :920 floor - y0 < 12
@@ -496,7 +533,12 @@ inline ClearResult clear(Spot& s, const HeightFn& heightAt, const PrepareFn& pre
   const double reach = reachOf(s.act);
   std::array<std::array<double, 2>, 9> pts; pts[0] = {0, 0};   // :862
   for (int i = 0; i < 8; i++) pts[i + 1] = {jsSin((i / 8.0) * TAU) * reach, jsCos((i / 8.0) * TAU) * reach};
-  if (prepare) prepare(s.x, s.z, reach);
+  // :903 the onlookers' own spots, probed like the act's (after the nine; they only decide who is drawn, never the act's verdict)
+  const int nc = crowdCount(s);
+  std::vector<CrowdPt> cp; double far = reach;
+  for (int i = 0; i < nc; i++) { cp.push_back(crowdAt(s, i, nc)); far = jsMax(far, std::hypot(cp.back().px - s.x, cp.back().pz - s.z)); }
+  s.reach = far;
+  if (prepare) prepare(s.x, s.z, far);
   ClearResult r;
   // :898 the top of whatever the ray meets (none met, or under the cut: unknown, NaN: under a bridge deck or a model's plate the terrain is not what is drawn there)
   for (int k = 0; k < 9; k++) {
@@ -509,7 +551,16 @@ inline ClearResult clear(Spot& s, const HeightFn& heightAt, const PrepareFn& pre
   r.floor = std::isnan(r.tops[0]) ? s.y0 : r.tops[0];
   r.ok = r.floor - s.y0 < CLEAR_RISE;
   for (double y : r.tops) if (!std::isnan(y) && !(y < r.floor + CLEAR_H)) r.ok = false;
-  if (r.ok) s.y = r.floor;   // :921
+  if (r.ok) {   // :921
+    s.y = r.floor;
+    uint32_t drop = 0;
+    for (int i = 0; i < nc; i++) {
+      const double x = cp[i].px, z = cp[i].pz, ground = heightAt(x, z), oy = ground + CLEAR_RAY_UP;
+      const double y = topAt(x, z, oy - CLEAR_RAY_LEN, oy), top = y > ground - CLEAR_CUT ? y : NAN;
+      if (!standsOn(r.floor, top, ground)) drop |= 1u << i;
+    }
+    s.drop = r.drop = drop;
+  }
   return r;
 }
 
@@ -524,7 +575,10 @@ struct Event {
   Rgb colour{};                                  // props
 };
 /** the clock-dependent draw of every act in `near`; `meas` indexed by Kind (K_CROWD last) */
-inline void layout(const std::vector<Spot>& near, double t, const Measure* meas, const HeightFn& heightAt, std::vector<Event>& out) {
+/** :1203 does onlooker i (standing at px, pz) have footing? the runtime reads Spot::drop (the tile build's probe), the golden drives a fake probe */
+using StandFn = std::function<bool(const Spot& s, int i, double px, double pz)>;
+inline bool standsFromDrop(const Spot& s, int i, double, double) { return !((s.drop >> i) & 1u); }
+inline void layout(const std::vector<Spot>& near, double t, const Measure* meas, const HeightFn& heightAt, const StandFn& stands, std::vector<Event>& out) {
   constexpr double PI = 3.141592653589793;
   auto place = [](double x, double y, double z, double yaw, double pitch = 0, double roll = 0) -> Mat { return composeToRef(quatYPR(yaw, pitch, roll), x, y, z); };   // :1049
   for (const Spot& s : near) {
@@ -534,7 +588,7 @@ inline void layout(const std::vector<Spot>& near, double t, const Measure* meas,
       const double c = jsCos(s.yaw), sn = jsSin(s.yaw);
       return {s.x + lx * c + lz * sn, base + ly, s.z - lx * sn + lz * c};
     };
-    auto floorAt = [&](double x, double z) { const double g = heightAt(x, z); return std::fabs(g - s.y) < 1.2 ? g : s.y; };   // :903
+    auto floorAt = [&](double x, double z) { const double g = heightAt(x, z); return std::fabs(g - s.y) < FLOOR_TOL ? g : s.y; };   // :903
     auto body = [&](const char* kind, const Mat& m, double offset, double speed, const LookC& look) { Event e; e.what = std::string("body:") + kind; e.m = m; e.offset = offset; e.speed = speed; e.look = look; out.push_back(e); };
     auto prop = [&](const char* name, const Mat& m, const Rgb& c) { Event e; e.what = name; e.m = m; e.colour = c; out.push_back(e); };
     const Measure& v = meas[s.act];
@@ -612,26 +666,12 @@ inline void layout(const std::vector<Spot>& near, double t, const Measure* meas,
       prop("hat", place(hp[0], floorAt(hp[0], hp[2]) + 0.05, hp[2], s.yaw, 0, PI / 2), DARK);
     }
     // :1119 the onlookers
-    const double c0 = CROWD[s.act][0], c1 = CROWD[s.act][1];
-    const double n = c0 + std::floor(h(20) * (c1 - c0 + 1));
+    const double n = crowdCount(s);
     const double lift0 = meas[K_CROWD].lift;
     for (int i = 0; i < (int)n; i++) {
-      double px, pz, tx = s.x, tz = s.z;
-      if (s.act == unicycle) {
-        const double a = s.yaw + (i / n) * TAU + h(40 + i) * 0.6, rr = UNI_R + 1.4 + h(30 + i) * 0.8;
-        px = s.x + jsSin(a) * rr; pz = s.z + jsCos(a) * rr;
-      } else if (s.act == slackline) {
-        const double along = (h(60 + i) - 0.5) * SLACK_LEN * 0.8, side = i % 2 ? 1 : -1, off = 2 + h(30 + i);
-        tx = s.x + fx * along; tz = s.z + fz * along;
-        px = tx + fz * side * off; pz = tz - fx * side * off;
-      } else if (s.act == painter) {
-        const double side = i % 2 ? 1 : -1;
-        const V3 p = world(side * (0.9 + h(30 + i) * 0.5), 0, -1.2 - h(50 + i) * 0.6, 0); px = p[0]; pz = p[2];
-        const V3 q = world(0, 0, EASEL_AT, 0); tx = q[0]; tz = q[2];
-      } else {
-        const double da = (h(50 + i) * 2 - 1) * CROWD_ARC, rr = CROWD_R0 + h(30 + i) * (CROWD_R1 - CROWD_R0);
-        px = s.x + jsSin(s.yaw + da) * rr; pz = s.z + jsCos(s.yaw + da) * rr;
-      }
+      const CrowdPt c = crowdAt(s, i, n);
+      const double px = c.px, pz = c.pz, tx = c.tx, tz = c.tz;
+      if (!stands(s, i, px, pz)) continue;
       const double face = jsAtan2(tx - px, tz - pz) + (h(70 + i) - 0.5) * 0.4;
       const LookC who = {pick(SKINS, h(80 + i)), pick(TOPS, h(90 + i)), pick(BOTTOMS, h(100 + i)), pick(HAIRS, h(110 + i))};
       body("crowd", place(px, floorAt(px, pz) + lift0, pz, face), h(120 + i), 1, who);
