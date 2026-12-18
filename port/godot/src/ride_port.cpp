@@ -644,12 +644,12 @@ Dictionary RidePort::get_stats() const {
     s["deliveries"] = (int64_t)d.deliveries; s["spoiled"] = (int64_t)d.spoiled; s["level"] = (int64_t)m.ddrv->delivery.level;
     s["arrivals"] = (int64_t)(m.frame ? m.frame->arrivals : 0) + d.pickups + d.deliveries; }  // a stop reached: the GPS's own arrivals plus the delivery game's pickups and drop-offs
   else s["destinations"] = (int64_t)0;
-  s["region"] = String(m.region.c_str());
+  s["region"] = String::utf8(m.region.c_str());
   if (m.ddrv) {  // for the HUD (sky/HUD port): where the current offer / job is and what it carries
     const geo::game::Delivery& dl = m.ddrv->delivery;
     s["job_phase"] = (int64_t)dl.phase;  // 0 idle, 1 offered, 2 toPickup, 3 toDropoff
-    if (dl.job) { s["job_from"] = String(dl.job->pickup.label.c_str()); s["job_to"] = String(dl.job->dropoff.label.c_str()); s["job_metres"] = dl.job->metres;
-      s["job_item"] = dl.job->item ? String(dl.job->item->name.c_str())  /* no emoji: the default font has none */ : String(); s["job_source"] = dl.job->source ? String(dl.job->source->name.c_str()) : String();
+    if (dl.job) { s["job_from"] = String::utf8(dl.job->pickup.label.c_str()); s["job_to"] = String::utf8(dl.job->dropoff.label.c_str()); s["job_metres"] = dl.job->metres;
+      s["job_item"] = dl.job->item ? String::utf8(dl.job->item->name.c_str())  /* no emoji: the default font has none */ : String(); s["job_source"] = dl.job->source ? String::utf8(dl.job->source->name.c_str()) : String();
       s["job_s"] = dl.t - (dl.phase == geo::game::Phase::offered ? dl.offeredAt : dl.startedAt); }
   }
   if (m.loop) { const geo::game::Stats& g = m.loop->stats; s["squeezed"] = (int64_t)g.squeezed; s["cyclists_passed"] = (int64_t)g.cyclistsPassed; s["ped_hits"] = (int64_t)g.pedHits; }
@@ -659,7 +659,7 @@ Dictionary RidePort::get_stats() const {
     s["veg_gens"] = (int64_t)v.gens.load(); s["veg_gen_ms"] = (int64_t)(v.genUs.load() / 1000); s["veg_gen_skipped_bytes"] = (int64_t)v.genSkippedBytes.load(); }
   { tc::Stats& t = tc::stats(); s["tex_files"] = (int64_t)t.files.load(); s["tex_hits"] = (int64_t)t.hits.load(); s["tex_encoded"] = (int64_t)t.encoded.load(); s["tex_raw_bytes"] = (int64_t)t.rawBytes.load(); s["tex_packed_bytes"] = (int64_t)t.packedBytes.load(); s["tex_encode_ms"] = (int64_t)t.encodeMs.load(); s["tex_load_ms"] = (int64_t)t.loadMs.load(); }
   s["lod_meshes"] = (int64_t)gp::lodCfg.meshes.load(); s["lod_tris0"] = (int64_t)gp::lodCfg.tris0.load(); s["lod_tris_last"] = (int64_t)gp::lodCfg.trisLast.load(); s["lod_ms"] = (int64_t)gp::lodCfg.ms.load();
-  { Dictionary tb; for (auto& kv : m.trisBy) tb[String(kv.first.c_str())] = (int64_t)kv.second; s["tris_by"] = tb; }
+  { Dictionary tb; for (auto& kv : m.trisBy) tb[String::utf8(kv.first.c_str())] = (int64_t)kv.second; s["tris_by"] = tb; }
   s["cars"] = (int64_t)(m.nCars + m.nBuses + m.nTwo); s["buses"] = (int64_t)m.nBuses; s["two_wheelers"] = (int64_t)m.nTwo; s["walkers"] = (int64_t)m.nWalk; s["cyclists"] = (int64_t)m.nCycle;
   s["max_cars"] = (int64_t)m.maxCars; s["car_shapes"] = (int64_t)(m.cars ? m.cars->shapes() : 0); s["car_near_max"] = (int64_t)(m.cars ? m.cars->nearMax() : 0); s["car_cap_hits"] = (int64_t)(m.cars ? m.cars->capHits() : 0); s["car_wheels_max"] = (int64_t)(m.cars ? m.cars->wheelsMax() : 0); s["parked_now"] = (int64_t)(m.cars ? m.cars->parkedNow() : 0); s["parked_total"] = (int64_t)(m.cars ? m.cars->parkedTotal() : 0); s["parked_sim"] = (int64_t)(m.traffic ? m.traffic->parkedList().size() : 0); s["tram_now"] = (int64_t)(m.trams ? m.trams->nearNow() : 0); s["tram_near_max"] = (int64_t)(m.trams ? m.trams->nearMax() : 0); s["tram_cap_hits"] = (int64_t)(m.trams ? m.trams->capHits() : 0); s["tram_rails"] = (int64_t)(m.trams ? m.trams->railsLive() : 0); s["tram_trains"] = (int64_t)(m.trams ? m.trams->trainsLive() : 0); s["tram_update_ms_max"] = m.trams ? m.trams->updateMsMax() : 0.0; s["boats_moored"] = (int64_t)m.ground.boats.boatsBuilt(); s["boats_tiles"] = (int64_t)m.ground.boats.tilesBuilt(); s["boats_moving"] = (int64_t)(m.boatFleet ? m.boatFleet->moving() : 0); s["boats_paths"] = (int64_t)(m.boatFleet ? m.boatFleet->paths() : 0); s["boats_drawn_max"] = (int64_t)(m.boatFleet ? m.boatFleet->drawnMax() : 0); s["boats_update_ms_max"] = m.boatFleet ? m.boatFleet->updateMsMax() : 0.0; s["boats_adopt_ms_max"] = m.boatFleet ? m.boatFleet->adoptMsMax() : 0.0; s["boats_drawn"] = (int64_t)(m.boatFleet ? m.boatFleet->drawnNow() : 0);
   s["statues_entries"] = (int64_t)m.ground.statues.entries(); s["statues_placed"] = (int64_t)m.ground.statues.placed(); s["statues_attached"] = (int64_t)m.ground.statues.attached(); s["statues_attached_placed"] = (int64_t)m.ground.statues.attachedPlaced(); s["statues_pedestals"] = (int64_t)m.ground.statues.pedestals(); s["statues_monuments"] = (int64_t)m.ground.statues.monuments();
