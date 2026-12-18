@@ -1,8 +1,9 @@
 // geo::veg plants — src/render/plants.ts (shrubs and flowers in parks): plantTile, bedPlanting, the model pick and instance matrices of Plants.update, the shrub
 // core mound; src/city/zone-planting.ts PlantZones (shrubs/allShrubs); src/render/infill.ts woodAt. Placement is decided at RUN time per tile (not baked), from
-// tile.areas + tile.edges + the tile's unthickened plantings. addDeck/addPlants (landmark-driven) are ported as the same functions, untested without a landmark.
+// tile.areas + tile.edges + the tile's unthickened plantings. addDeck/addPlants (landmark-driven) are ported as the same functions, tested by plants_test (golden/plants.ts) for the landmark-named half; plantTile/update by veg_test.
 #pragma once
 #include <algorithm>
+#include <functional>
 #include <map>
 #include <set>
 #include <unordered_map>
@@ -221,7 +222,9 @@ inline const std::set<std::string>& OWN_SIZE() {  // :54
     "red_japanese_maple", "weeping_cherry", "karikomi", "mondo_grass"};
   return s;
 }
-struct PlantModel { bool flower = false; std::string species; double top = 1; std::optional<double> own; std::string part; double bytes = 0; };
+struct PlantModel { bool flower = false; std::string species; double top = 1; std::optional<double> own; std::string part; double bytes = 0; bool named = false; };  // :282 models[]; `named` = loaded by addPlants/loadNamed
+// plants.ts:62 NAMED_OWN: OWN_SIZE plus the straps and blades a landmark may place by name
+inline const std::set<std::string>& NAMED_OWN() { static const std::set<std::string> s = [] { std::set<std::string> t = OWN_SIZE(); for (const char* n : {"reeds", "cattail", "fern", "bracken"}) t.insert(n); return t; }(); return s; }
 
 class Plants {
  public:
@@ -251,6 +254,45 @@ class Plants {
       models.push_back(m);
     }
   }
+  // plants.ts:449 loadNamed (+ loadRock :413, loadTree :434): the models a landmark's named plant `species` needs, once per species. `libs` = the three indexes
+  // (plants/index.json "trees", rocks/index.json "rocks", trees/index.json "trees"); `exists(file, dirKind)` is the importModel that finds nothing for a missing GLB.
+  struct Libs { const Json* plants = nullptr; const Json* rocks = nullptr; const Json* trees = nullptr; std::function<bool(const std::string&, char)> exists; };
+  std::set<std::string> namedDone;
+  void loadNamed(const std::string& species, const Libs& L) {
+    if (!namedDone.insert(species).second) return;  // plants.ts:399 `this.named.has(sp)`
+    auto ok = [&](const std::string& f, char k) { return !L.exists || L.exists(f, k); };
+    if (species.rfind("rock:", 0) == 0) {  // :413 loadRock
+      std::string sp = species.substr(5); bool group = false;
+      if (sp.size() > 6 && sp.compare(sp.size() - 6, 6, "-group") == 0) { group = true; sp.resize(sp.size() - 6); }
+      bool alpha = !sp.empty(); for (char c : sp) if (c < 'a' || c > 'z') alpha = false;
+      if (!L.rocks || !alpha) return;
+      struct R { std::string file; double top; }; std::vector<R> files;
+      for (const Json& r : (*L.rocks)["rocks"].a) if (r["species"].s == sp && (r.has("form") ? r["form"].s : std::string("single")) == (group ? "group" : "single")) files.push_back({r["file"].s, r["bounds"]["top"].num(0)});
+      if (files.empty()) return;
+      std::vector<double> hs; for (const R& r : files) hs.push_back(r.top);
+      std::sort(hs.begin(), hs.end());
+      for (const R& r : files) if (ok(r.file, 'r')) { PlantModel m; m.species = species; m.top = r.top != 0 ? r.top : 1; m.named = true; m.own = hs[hs.size() >> 1]; m.part = treePart(r.file, 0); models.push_back(m); }
+      return;
+    }
+    if (species.rfind("tree:", 0) == 0) {  // :434 loadTree
+      const std::string sp = species.substr(5);
+      if (!L.trees) return;
+      struct T { std::string file; double h; }; std::vector<T> files;
+      for (const Json& t : (*L.trees)["trees"].a) if (t["species"].s == sp && (t.has("season") ? t["season"].s : std::string()) != "winter") files.push_back({t["file"].s, t["height"].num(0)});
+      if (files.empty()) return;
+      std::vector<double> hs; for (const T& t : files) hs.push_back(t.h);
+      std::sort(hs.begin(), hs.end());
+      for (const T& t : files) if (ok(t.file, 't')) { PlantModel m; m.species = species; m.top = t.h != 0 ? t.h : 1; m.named = true; m.own = hs[hs.size() >> 1]; m.part = treePart(t.file, 0); models.push_back(m); }
+      return;
+    }
+    if (!L.plants) return;
+    struct E { std::string file; double h; }; std::vector<E> files;
+    for (const Json& t : (*L.plants)["trees"].a) if (t["species"].s == species) files.push_back({t["file"].s, t["height"].num(0)});
+    if (files.empty()) return;
+    std::vector<double> hs;
+    if (NAMED_OWN().count(species)) { for (const E& e : files) hs.push_back(e.h); std::sort(hs.begin(), hs.end()); }
+    for (const E& e : files) if (ok(e.file, 'p')) { PlantModel m; m.species = species; m.top = e.h != 0 ? e.h : 1; m.named = true; if (!hs.empty()) m.own = hs[hs.size() >> 1]; m.part = treePart(e.file, 0); models.push_back(m); }
+  }
   // plants.ts:343 layer().build
   void build(const std::string& key, const TileData& tile, const Rect& rect) {
     const std::vector<Planting> trees = unpackPlantings(tile.plantings);
@@ -258,14 +300,16 @@ class Plants {
     for (auto& kv : byTile) if (kv.first == key) { kv.second = ps; return; }
     byTile.push_back({key, ps});
   }
-  struct Out { std::vector<std::string> order; std::map<std::string, std::vector<float>> buckets; };
+  struct Out { std::vector<std::string> order; std::map<std::string, std::vector<float>> buckets; std::map<std::string, std::vector<uint8_t>> named; };  // `named`: per instance, a landmark's own plant (exempt from the distance thinning, :556)
   // plants.ts:538 update(eye): `eye` thins by distance in a woodWalls city; `core` collects the shrub mound's matrices ("plants:core")
   Out update(const std::optional<P2>& eye) const {
     Out out; const bool thinned = woodWalls && eye;
+    bool curNamed = false;
     auto push = [&](const std::string& id, const float* m) {
       auto it = out.buckets.find(id);
       if (it == out.buckets.end()) { out.order.push_back(id); it = out.buckets.emplace(id, std::vector<float>()).first; }
       it->second.insert(it->second.end(), m, m + 16);
+      out.named[id].push_back(curNamed);
     };
     auto isIn = [](const std::vector<std::string>& l, const std::string& s) { return std::find(l.begin(), l.end(), s) != l.end(); };
     for (auto& kv : byTile) for (const Planted& p : kv.second) {
@@ -273,13 +317,14 @@ class Plants {
         const double d = jsHypot({p.x - eye->x, p.z - eye->z});
         if (d > 180 || (d > 90 && plantsHash(p.x, p.z, 41) > 0.34)) continue;
       }
+      curNamed = !p.species.empty();
       const ZoneShrubs* z = zones ? zones->shrubs(p.x, p.z) : nullptr;
       const std::vector<std::string>* names = z ? (p.flower ? &z->flowers : &z->shrubs) : nullptr;
       std::vector<const PlantModel*> pool;
       if (!p.species.empty()) { for (auto& m : models) if (m.species == p.species) pool.push_back(&m); }
       else if (names && !names->empty()) { for (const std::string& n : *names) for (auto& m : models) if (m.flower == p.flower && m.species == n) pool.push_back(&m); }
       if (!p.species.empty() && pool.empty()) continue;
-      if (pool.empty()) for (auto& m : models) if (m.flower == p.flower && isIn(p.flower ? FLOWERS() : SHRUBS(), m.species)) pool.push_back(&m);
+      if (pool.empty()) for (auto& m : models) if (!m.named && m.flower == p.flower && isIn(p.flower ? FLOWERS() : SHRUBS(), m.species)) pool.push_back(&m);
       if (pool.empty()) continue;
       const double key = p.flower ? plantsHash(jsRound(p.x / 4) * 4, jsRound(p.z / 4) * 4, 11) : plantsHash(p.x, p.z, 12);
       const PlantModel& model = *pool[(size_t)std::floor(key * pool.size()) % pool.size()];

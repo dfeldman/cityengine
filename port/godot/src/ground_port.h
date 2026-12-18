@@ -66,6 +66,7 @@ namespace gp {
 using namespace godot;
 
 // tunables (metres): the painted layers' lift over the base ground, standing in for Babylon's per-group depth clear
+constexpr double LIFT_BEACH = 0.25;  // (tunable: the sand layer on a sloped shore: 2 cm hid it under the ground's own chords)
 constexpr double LIFT_AREAS = 0.02, LIFT_ROAD = 0.04, LIFT_MARKINGS = 0.10;
 constexpr int PRI_SHADOW_LM = -4, PRI_SHADOW_SOFT_LM = -3;  // = shadows_port.h PRI_SHADOW / PRI_SHADOW_SOFT
 inline bool sp_lm_enabled() { const char* e = std::getenv("GP_NOBAKEDSHADOWS"); return !(e && *e && std::string(e) != "0"); }
@@ -261,7 +262,7 @@ inline Kind classify(const std::string& name, const std::string& mat) {
     if (startsWith(name, "flatroad:")) { k.lift = LIFT_FLATROAD; k.pri = PRI_ROAD; k.tag = "flat"; return k; }  // writes depth: may stand proud of the ground
     if (startsWith(name, "lidroad:")) { k.pri = PRI_ROAD; k.tag = "lid"; return k; }                          // a road on a lid / deck: at its own height
     if (mat.find(":layer:carriage") != std::string::npos) { k.layer = true; k.lift = LIFT_ROAD; k.pri = PRI_ROAD; return k; }
-    if (mat.find(":layer:") != std::string::npos) { k.layer = true; k.lift = LIFT_AREAS; k.pri = PRI_AREAS; return k; }  // corridor, trail, beach, square-*
+    if (mat.find(":layer:") != std::string::npos) { k.layer = true; k.lift = mat.find(":layer:beach") != std::string::npos ? LIFT_BEACH : LIFT_AREAS; k.pri = PRI_AREAS; return k; }  // corridor, trail, beach, square-*
     k.pri = PRI_BASE; return k;  // the base ground (and lid tops)
   }
   k.skip = true;

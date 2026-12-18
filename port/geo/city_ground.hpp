@@ -2,8 +2,7 @@
 // formal-garden flats, paved grounds), S3 (revetment) and the finishing of the area / walk / sand / paged / water meshes (city.ts 3889-4239,
 // 4683-4752 (the `areas|walks` loop, sand, paged squares), 4904-4912 (water)), plus the lid helpers lidLevel / lidUnder / liftOnLids (city.ts 2291-2366)
 // the walks' finishing needs. Same names and order as the TS; yields dropped. Golden: golden/tiles-sections.mjs -> tests/city_ground_test.cpp.
-// TODO (shore.ts, ~270 lines): shoreIndex() is null here (no sea ring => Paris / cite-mini are exact); a sea package (SF) needs buildShore, beachTint,
-//   shoreDistance and revetmentBand ported: `beach` tinting of sand and S3's revetment band are skipped (a package with natural=coastline is not exact).
+// shore.ts is ported (shore.hpp): shoreIndex() (city.ts:3392), the sand's beach bands (city.ts:4079, 4136) and S3's revetment band (city.ts:4171) are here.
 // TODO (garden.ts FLOWER_GARDENS): see garden_tiles.hpp.
 #pragma once
 #include <algorithm>
@@ -13,6 +12,7 @@
 #include "city_state.hpp"
 #include "clip_mesh.hpp"
 #include "refine_walls.hpp"
+#include "shore.hpp"
 #include "tile_build.hpp"
 
 namespace geo {
@@ -172,6 +172,46 @@ inline void buildBase(City& c, TileBuild& T) {
     }
 }
 
+// ---- city.ts:3316-3402 the coastline index and the revetments, made once per City (first asking) ----
+struct ShoreState { bool built = false; std::optional<shore::ShoreIndex> index; std::optional<shore::RevetmentMap> revetments; };
+inline ShoreState& shoreState(City& c) { static std::map<const City*, ShoreState> m; return m[&c]; }
+inline const shore::ShoreIndex* shoreIndex(City& c) {  // city.ts:3392 (nullptr = this city has no sea)
+  ShoreState& S = shoreState(c);
+  if (!S.built) {
+    S.built = true;
+    std::vector<std::vector<shore::ShorePoint>> rings;
+    auto ringOf2 = [](const Flat& f) { std::vector<shore::ShorePoint> r; for (size_t i = 0; i + 1 < f.size(); i += 2) r.push_back({f[i], f[i + 1]}); return r; };
+    for (const WaterBody& a : c.water) {
+      if (!a.sea) continue;
+      rings.push_back(ringOf2(a.ring));
+      for (const Flat& h : a.holes) rings.push_back(ringOf2(h));
+    }
+    if (!rings.empty()) {
+      const Json& b = c.index["box"];
+      if (b.type == Json::Obj) { const shore::ShoreBox box{b["x0"].n, b["x1"].n, b["z0"].n, b["z1"].n}; S.index = shore::buildShore(rings, &box); }
+      else S.index = shore::buildShore(rings);
+    }
+  }
+  return S.index ? &*S.index : nullptr;
+}
+inline const std::vector<std::vector<shore::ShorePoint>>& revetments(City& c, const std::string& k) {  // city.ts:3354
+  ShoreState& S = shoreState(c);
+  if (!S.revetments) {
+    std::vector<shore::ShoreWall> walls;
+    const Json& ws = c.index["legacy"]["walls"];
+    if (ws.type == Json::Arr) for (const Json& w : ws.a) {
+      shore::ShoreWall sw; for (const Json& v : w["points"].a) sw.points.push_back(v.n);
+      sw.sea = w["sea"].type == Json::Bool && w["sea"].b; sw.railing = w["railing"].type == Json::Str && !w["railing"].s.empty();
+      walls.push_back(std::move(sw));
+    }
+    shoreIndex(c);
+    S.revetments = shore::revetmentFiling(S.index, walls, [](double x, double z) { return City::keyAt(x, z); });
+  }
+  static const std::vector<std::vector<shore::ShorePoint>> none;
+  auto it = S.revetments->find(k);
+  return it == S.revetments->end() ? none : it->second;
+}
+
 // ---- S2 + S3 (city.ts:4047-4239) ----
 inline void buildAreas(City& c, TileBuild& T) {
   const std::string& k = T.k;
@@ -213,7 +253,8 @@ inline void buildAreas(City& c, TileBuild& T) {
       }
       continue;
     }
-    // (a beach: bands from the shore, TODO shore.ts: `beach` is null without a sea ring)
+    // A BEACH IS BANDS (city.ts:4079): sand is capped finely, then retinted by its distance from the coastline below
+    const shore::ShoreIndex* beach = a.kind == "sand" ? shoreIndex(c) : nullptr;
     const bool hasSurface = a.surface && !a.surface->empty();
     MeshBuilder* into = a.kind == "sand" ? &T.sandOut : hasSurface ? &T.pagedOut.getOrAdd(*a.surface) : &T.areas;
     const size_t base = into->positions.size() / 3;
@@ -275,6 +316,14 @@ inline void buildAreas(City& c, TileBuild& T) {
         if (a.kind != "wood" && GRASS_DETAIL > 0) into->colors[v * 4 + 3] = grassCode(GRASS_TYPE_meadow);
       }
     }
+    if (beach) {  // city.ts:4136
+      const size_t n = into->positions.size() / 3;
+      for (size_t v = base; v < n; v++) {
+        const double x = into->positions[v * 3], z = into->positions[v * 3 + 2];
+        const shore::C3 t = shore::beachTint({SAND_ON_PAGE[0], SAND_ON_PAGE[1], SAND_ON_PAGE[2]}, shore::shoreDistance(*beach, x, z), x, z);
+        into->colors[v * 4] = t[0]; into->colors[v * 4 + 1] = t[1]; into->colors[v * 4 + 2] = t[2];
+      }
+    }
   }
   // a formal garden's gravel, lawns and beds (garden.ts), over the park they lie in and under what a landmark paves
   {
@@ -300,7 +349,23 @@ inline void buildAreas(City& c, TileBuild& T) {
     capPolygonWithHoles(T.areas, {piece}, 0.035, *AREA_TINT("paved"), pz != 0 ? plazaCode(pz) : 0, 2.4, AREA_MAX_EDGE);
     if (pz != 0) layPlazaUvs(T.areas, pb, gr);
   }
-  // S3 (city.ts:4173): BAND 1, the rip-rap revetment along a mapped seawall: TODO shore.ts (needs a sea ring; none in Paris)
+  // S3 (city.ts:4171): BAND 1, the rip-rap revetment along a mapped seawall, only in a tile that has SAND in it
+  {
+    bool armoured = false;
+    for (const AreaIn& a : areasHere) if (a.kind == "sand") { armoured = true; break; }
+    if (armoured) for (const auto& wall : revetments(c, k)) {
+      shore::revetmentBand(wall, 0.025,
+        [&](double x, double y, double z, const shore::C3& col) {
+          const int i = (int)(T.areas.positions.size() / 3);
+          T.areas.positions.push_back(x); T.areas.positions.push_back(y); T.areas.positions.push_back(z);
+          T.areas.normals.push_back(0); T.areas.normals.push_back(1); T.areas.normals.push_back(0);
+          T.areas.uvs.push_back(x / 2.4); T.areas.uvs.push_back(z / 2.4);
+          T.areas.colors.push_back(col[0]); T.areas.colors.push_back(col[1]); T.areas.colors.push_back(col[2]); T.areas.colors.push_back(0);
+          return i;
+        },
+        [&](int a, int b, int cc) { T.areas.indices.push_back(a); T.areas.indices.push_back(b); T.areas.indices.push_back(cc); });
+    }
+  }
 }
 
 // ---- finishing: the `areas | walks` loop, sand, paged squares (city.ts:4683-4746) ----
