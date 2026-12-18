@@ -3,16 +3,19 @@
 
   pack-lists.py --logs DIR [--out port/build/packs/lists]
 
-DIR holds <city>-mobile.txt and <city>-desktop.txt for each city: the `GP_FILE` lines of rides run with
-GP_FILELOG=1 and an empty GP_TEXCACHE, so texture sources are read too. Writes shared.txt, <city>-basic.txt and
-<city>-advanced.txt. The rules:
+DIR holds, per city, <city>-mobile*.txt and <city>-desktop*.txt: GP_FILELOG=1 logs (`GP_FILE` lines) of the pack
+sweep (main.gd --pack-sweep: every tile through the ride's own tile build, plus every start-time load) and of any
+rides, all run with an empty GP_TEXCACHE so texture sources are read too. Every file matching a city and quality is
+read. Writes shared.txt, <city>-basic.txt and <city>-advanced.txt. The rules (ASSETS.md Inventory):
 - shared: every logged file that belongs to no city (kits, facades, roads, trees, signs, appearance data).
-- <city>-basic: the city's whole tile folder (public/cities/<city>/, every tile, not only those a ride visited) plus
-  the city's files a mobile ride reads.
-- <city>-advanced: the city's files only a desktop ride reads, plus every statue model (all LODs) and shop interiors.
+- <city>-basic: the city's whole tile folder (public/cities/<city>/, every tile) plus the city's files a mobile log reads.
+- <city>-advanced: the city's files only a desktop log reads, plus placed statue models (all LODs) and shop interiors.
   An advanced pack never repeats a basic file.
+- catalogues (CATALOGUES): an index a log read pulls in every file it lists, so a pick made at random or lazily (a
+  crowd body's clothes, a plant) is never left to luck. Where they go: the cities whose logs read any of its entries
+  (none: those that read the index; both: shared; one: that city), basic when a mobile log read them, else advanced.
 """
-import argparse, json, os, sys
+import argparse, fnmatch, glob, json, os, re, sys
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 sys.path.insert(0, os.path.dirname(__file__))
@@ -35,7 +38,7 @@ def city_of(rel):
         return parts[2] if parts[2] in CITIES else None
     for city, tags in CITIES.items():
         for t in tags:
-            if rel.startswith(f'public/landmarks/{t}') or rel.startswith(f'src/city/{t}') or rel.startswith(f'src/render/{t}'):
+            if rel.startswith((f'public/landmarks/{t}', f'src/city/{t}', f'src/render/{t}', f'public/models/{t}/')):
                 return city
     if rel.startswith('tools/sftrees/') or rel.startswith('public/landmarks/sf'):
         return 'san-francisco'
@@ -46,15 +49,92 @@ def city_of(rel):
     return None
 
 
-def logged(path):
+def logged(logs, city, quality):
+    """Every file the logs of this city and quality read (<city>-<quality>*.txt: the sweep and any rides)."""
     out = set()
-    if not os.path.exists(path):
-        return out
-    for line in open(path):
-        p = line.split()
-        if len(p) >= 3 and p[0] == 'GP_FILE' and p[2] not in ('missing', 'outside', 'corrupt'):
-            out.add(p[1])
+    for path in sorted(glob.glob(f'{logs}/{city}-{quality}*.txt')):
+        for line in open(path, errors='replace'):
+            p = line.split()
+            if len(p) >= 3 and p[0] == 'GP_FILE' and p[2] not in ('missing', 'outside', 'corrupt'):
+                out.add(p[1])
     return out
+
+
+def _strings(j):
+    if isinstance(j, str):
+        yield j
+    elif isinstance(j, dict):
+        for v in j.values():
+            yield from _strings(v)
+    elif isinstance(j, list):
+        for v in j:
+            yield from _strings(v)
+
+
+FILE_REF = re.compile(r'^[\w./-]+\.(glb|gltf|bin|png|jpg|jpeg|webp|ktx2?|json)$')
+
+
+def refs_files(base=None):
+    """Every string in the index that names a file (`file`: "x.glb", "tex/a.png"), under `base` (default: the index's own folder)."""
+    def f(rel, j):
+        b = base or os.path.dirname(rel)
+        return {f'{b}/{v}' for v in _strings(j) if FILE_REF.match(v)}
+    return f
+
+
+def refs_species(rel, j):
+    """A generator library (treekit): each species it lists is species/<name>.json beside it."""
+    d = os.path.dirname(rel)
+    return {f'{d}/species/{t["species"]}.json' for t in j.get('trees', []) if isinstance(t, dict) and t.get('species')}
+
+
+def refs_mh_assets(rel, j):
+    """avatarkit's MakeHuman index (geo/avatarkit/assets.hpp): every asset's proxy, proxy/<kind>/<id>.bin, plus the hair
+    textures (the only ones the port reads: crowd_port.cpp hairTexture), both resolutions."""
+    d, out = os.path.dirname(rel), set()
+    for a in j.get('assets', []):
+        k, i = a.get('kind'), a.get('id')
+        if not k or not i:
+            continue
+        out.add(f'{d}/proxy/{k}/{i}.bin')
+        if k == 'hair':
+            out |= {f'{d}/tex/hair/{i}.png', f'{d}/tex/hair/{i}.lo.png'}
+    return out
+
+
+def refs_mh_targets(rel, j):
+    """avatarkit's modifiers: every target a macro or modifier can blend, targets/<t>.bin (assets.hpp:147)."""
+    d = os.path.dirname(rel)
+    return {f'{d}/targets/{v}.bin' for v in _strings(j) if '/' in v and not v.startswith('http') and ' ' not in v}
+
+
+# Catalogues: (glob of the index's pack key, what it references, or None: listed on purpose, pulls in nothing)
+CATALOGUES = [
+    ('kits/assetkit/public/plants/index.json', refs_files()),                            # plants.ts picks per bed
+    ('public/rocks/index.json', refs_files('kits/assetkit/public/rocks')),               # veg_port.h: the kit's rock GLBs
+    ('kits/assetkit/tools/*/library.json', refs_species),                                # treekit generator species
+    ('kits/avatarkit/public/mh/index.json', refs_mh_assets),                             # crowd bodies: random clothes, hair
+    ('kits/avatarkit/public/mh/modifiers.json', refs_mh_targets),
+    # tree GLB libraries: the device generates its trees (treekit; VEG_GLB=1 is a desktop test switch), so the 682 + 60 MB of
+    # GLBs they list are not data; the few a generator cannot make are read per tile, and the sweep logs them
+    ('kits/assetkit/public/trees/index.json', None),
+    ('public/sftrees/index.json', None),
+    # statue manifests: only placed models ship (statue_models below); city tile indexes: the whole folder ships
+    ('port/assets/statue-models-*.json', None),
+    ('public/cities/*', None),
+]
+
+
+def catalogue_refs(rel):
+    for pat, fn in CATALOGUES:
+        if fnmatch.fnmatch(rel, pat):
+            if fn is None:
+                return None
+            j = json.load(open(bp.source(rel)))
+            return {r for r in fn(rel, j) if os.path.isfile(bp.source(r))}
+    if (fnmatch.fnmatch(rel, 'kits/assetkit/public/*/index.json') or fnmatch.fnmatch(rel, 'public/*/index.json')):
+        raise SystemExit(f'{rel}: a catalogue index with no CATALOGUES rule: add one (what it references, or None)')
+    return None
 
 
 def walk(rel_dir):
@@ -81,12 +161,13 @@ def placed_assets(city):
         j = json.load(open(p))
         ents = j if isinstance(j, list) else next((v for v in j.values() if isinstance(v, list)), [])
         for e in ents:
-            if not e.get('asset'):
+            if not e.get('asset') and not e.get('model'):
                 continue
             # (an attached statue stands on a landmark, so it has no place of its own: always used)
             if 'lat' in e and bb and not (bb['lat0'] <= e['lat'] <= bb['lat1'] and bb['lon0'] <= e['lon'] <= bb['lon1']):
                 continue
-            out.add(e['asset'])
+            # a hand-made GLB (statues_port.cpp: `model`, no asset) is <repo>/public/models/<model>
+            out.add(e['asset'] if e.get('asset') else 'public/models/' + e['model'])
     return out
 
 
@@ -98,6 +179,8 @@ def statue_models(city):
         if os.path.exists(p):
             models.update(json.load(open(p)).get('models', {}))
     out, used = set(), placed_assets(city)
+    out |= {u for u in used if u.startswith('public/models/') and os.path.isfile(bp.source(u))}
+    used = {u for u in used if not u.startswith('public/models/')}
     missing = sorted(used - models.keys())
     if missing:
         raise SystemExit(f'{city}: placed statue assets in no manifest: {missing[:10]}')
@@ -121,8 +204,37 @@ def main():
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     shared, lists = set(), {}
-    for city in CITIES:
-        mob, desk = logged(f'{a.logs}/{city}-mobile.txt'), logged(f'{a.logs}/{city}-desktop.txt')
+    logs = {city: (logged(a.logs, city, 'mobile'), logged(a.logs, city, 'desktop')) for city in CITIES}
+    for city, (mob, desk) in logs.items():
+        if not mob or not desk:
+            raise SystemExit(f'{city}: no mobile or no desktop log in {a.logs}')
+    # catalogues: every file an index lists joins the logs of the cities (and qualities) that read the index or an entry of it
+    cats = {}
+    for city, (mob, desk) in logs.items():
+        for r in mob | desk:
+            if r not in cats:
+                refs = catalogue_refs(r)
+                if refs is not None:
+                    cats[r] = refs
+    extra_city = {}  # rel -> the city a catalogue's file belongs to (None: shared), whatever its path says
+    for idx, refs in sorted(cats.items()):
+        # the cities whose logs read one of its entries (a shared index such as rocks/ serves one city's landmarks); none: those reading the index
+        readers = [c for c, (mob, desk) in logs.items() if (mob | desk) & refs] or [c for c, (mob, desk) in logs.items() if idx in mob | desk]
+        mobile = any((logs[c][0]) & (refs | {idx}) for c in readers)
+        owner = readers[0] if len(readers) == 1 else None
+        new = 0
+        for c in (readers if owner else list(CITIES)[:1]):
+            m, d = logs[c]
+            add = refs - m - d
+            new += len(add)
+            (m if mobile else d).update(add)
+        for r in refs:
+            extra_city[r] = owner
+        print(f'catalogue {idx}: {len(refs)} files ({new} no log read), {owner or "shared"}, {"basic" if mobile else "advanced"}')
+    global city_of
+    path_city = city_of
+    city_of = lambda r: extra_city[r] if r in extra_city else path_city(r)
+    for city, (mob, desk) in logs.items():
         shared |= {r for r in mob | desk if city_of(r) is None}
         basic = walk(f'public/cities/{city}') | {r for r in mob if city_of(r) == city}
         tag = 'paris' if city == 'paris-centre' else 'sf'
@@ -130,6 +242,13 @@ def main():
                | {r for r in walk('public/shop-interiors') if os.path.basename(r).startswith(tag)})
         lists[f'{city}-basic'] = basic
         lists[f'{city}-advanced'] = adv - basic
+    # placed statue models are advanced, whatever reads them (a mobile sweep loads the ones near its stops; basic stays
+    # small and degrades to bare pedestals): never shared or basic, even when a mobile log read them
+    for city in CITIES:
+        st = statue_models(city)
+        shared -= st
+        lists[f'{city}-basic'] -= st
+        lists[f'{city}-advanced'] |= st
     # shop interiors live in the advanced packs, not shared, even when a ride logged them
     shared -= walk('public/shop-interiors')
     # custom 3D (extruded) landmark signs: each goes in the basic pack of the city whose builders name it (sign-extruded.mjs writes the index),
@@ -141,15 +260,6 @@ def main():
             lists[f'{city}-basic'].add(rel); shared.discard(rel); lists[f'{city}-advanced'].discard(rel)
         else:
             shared.add(rel)
-    # whole catalogues a ride picks from at random: a short ride reads only some (the 10-minute SF ride found 4 more)
-    for cat in ('plants',):
-        idx = 'kits/assetkit/public/' + cat + '/index.json'
-        if idx in shared:
-            import re
-            for f in set(re.findall(r'[\w./-]+\.glb', open(bp.source(idx)).read())):
-                rel = 'kits/assetkit/public/' + cat + '/' + f
-                if os.path.isfile(bp.source(rel)):
-                    shared.add(rel)
     lists['shared'] = shared
     for k in lists:
         if k != 'shared':

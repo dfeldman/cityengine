@@ -21,6 +21,12 @@ const mat4 bjs_F = mat4(vec4(1.0, 0.0, 0.0, 0.0), vec4(0.0, 1.0, 0.0, 0.0), vec4
 mat4 bjs_vp_rel(mat4 P, mat4 V) { mat4 R = V; R[3] = vec4(0.0, 0.0, 0.0, 1.0); return P * R * bjs_F; }
 
 // display (sRGB) -> linear for ALBEDO. BJS_SRGB_EXACT picks the standard curve; the default polynomial is ~3x cheaper on a mobile ALU.
+// Night emitters go ABOVE 1.0 in the linear buffer so the Environment glow (threshold ~1.0) blooms them and nothing else. Gain applies to the emissive term only
+// (bjs_lin clamps to 0..1; the multiplier is applied after it), so the base look is unchanged. One gain per family; 1.0 = no bloom.
+const float EMIT_GAIN_WINDOW = 2.5;  // lit windows (facade night windows, surface-library windows)
+const float EMIT_GAIN_SIGN = 2.5;    // lit sign quads (signs-port LIT)
+const float EMIT_GAIN_BULB = 3.0;    // lamp heads, headlamps, tail lamps, signals (vertex EMIT)
+const float EMIT_GAIN_POOL = 2.5;    // lamp-glow halo / pool (additive quads)
 vec3 bjs_lin(vec3 c) {
   c = clamp(c, 0.0, 1.0);
 #ifdef BJS_SRGB_EXACT

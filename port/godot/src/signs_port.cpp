@@ -1,4 +1,5 @@
 // signs_port.cpp — see signs_port.h. Counterparts: render/signs.ts Signs.build (geo/signs.hpp), game.ts:1250-1273 its wiring, the lettering geo/sign_letters.hpp.
+#include <map>
 #include "ground_port.h"  // first: the geo headers behind it (see layers_port.cpp)
 #include "signs_port.h"
 #include "quality.h"
@@ -27,6 +28,8 @@ bool envOn(const char* n) { const char* v = std::getenv(n); return v && *v && st
 constexpr size_t WALL_TILES = 160;
 /** the lettering's lift off its board along the board's normal (m): over the board in depth, under anything a metre off */
 constexpr double LETTER_LIFT = 0.006;
+constexpr double CAP_RING = 6;  // city.ts:150 MID (the far ring, tiles): signCut's cap is MID * TILE
+
 std::string fmtInk(const sg::Tint& t, bool cull) {
   char b[96]; std::snprintf(b, sizeof b, "shopSign:%.4f,%.4f,%.4f:%c", t[0], t[1], t[2], cull ? 'c' : 'n');
   return b;
@@ -156,7 +159,8 @@ void SignsBuilder::addWalls(const std::string& key, std::map<double, std::vector
 void SignsBuilder::landmarkSigns(const std::string& name, int tx, int tz, const lmk::Output& lm, TileGround& out) {
   if (!I || !I->on || lm.signs.empty() || I->glyphsLm.lm.empty()) return;
   Impl& m = *I;
-  geo::MeshBuilder cull, both, ext;  // ext: the extruded signs' lettering and bulbs (landmarks.ts loadSignModel), one part of plain geometry
+  std::map<int, std::pair<geo::MeshBuilder, geo::MeshBuilder>> byCut;  // landmarks.ts:1954 signCut(h, MID * TILE) metres -> the signs sharing that gate (cull, both)
+  geo::MeshBuilder ext;  // ext: the extruded signs' lettering and bulbs (landmarks.ts loadSignModel), one part of plain geometry
   long quads = 0, skipped = 0, extTris = 0;
   for (const lmk::Output::Sign& q : lm.signs) {
     geo::PlacedSign ps; geo::SignSpec& sp = ps.spec;
@@ -183,7 +187,16 @@ void SignsBuilder::landmarkSigns(const std::string& name, int tx, int tz, const 
       extTris += t; if (!t) skipped++;
       continue;
     }
+    const int cutM = (int)std::lround(std::min(CAP_RING * m.TILE, std::max(90.0, 220.0 * q.h)));  // signage.ts:197 signCut
+    std::pair<geo::MeshBuilder, geo::MeshBuilder>& bc = byCut[cutM];
+    geo::MeshBuilder& cull = bc.first; geo::MeshBuilder& both = bc.second;
+    const size_t c0 = cull.vertexCount(), b0 = both.vertexCount();
     const int n = geo::landmark_signs::build(m.glyphsLm, ps, q.scale, cull, both);
+    for (geo::MeshBuilder* mb : {&cull, &both}) {  // the sign's anchor (x, z), the TS frame, for the shader's distance gate (landmarks.ts:1957 gated at the SIGN)
+      const size_t from = mb == &cull ? c0 : b0;
+      mb->uvs2.resize(mb->vertexCount() * 2, 0.0);
+      for (size_t i = from; i < mb->vertexCount(); i++) { mb->uvs2[i * 2] = q.x; mb->uvs2[i * 2 + 1] = q.z; }
+    }
     if (m.debug && q.lit != "none" && n >= 0) std::fprintf(stderr, "[lmsigns] lit %s '%s' at x=%.1f y=%.1f z=%.1f heading=%.2f\n", q.lit.c_str(), q.text.c_str(), q.x, q.y, q.z, q.heading);
     if (n < 0) skipped++; else quads += n;
   }
@@ -197,12 +210,10 @@ void SignsBuilder::landmarkSigns(const std::string& name, int tx, int tz, const 
   }
   m.nLmSigns += (long)lm.signs.size() - skipped; m.nLmQuads += quads; m.nLmSkipped += skipped;
   long tris = 0;
-  for (int two = 0; two < 2; two++) {
-    geo::MeshBuilder& mb = two ? both : cull;
+  for (auto& kv : byCut) for (int two = 0; two < 2; two++) {
+    geo::MeshBuilder& mb = two ? kv.second.second : kv.second.first;
     if (mb.indices.empty()) continue;
-    mb.uvs2.assign(mb.vertexCount() * 2, 0.0);  // the owner tile, for the shader's range cut
-    for (size_t i = 0; i < mb.vertexCount(); i++) { mb.uvs2[i * 2] = tx; mb.uvs2[i * 2 + 1] = tz; }
-    Part p; p.name = "lmsigns:" + name; p.mat = two ? "lmSign:n" : "lmSign:c"; p.pri = 0;
+    Part p; p.name = "lmsigns:" + name; p.mat = std::string(two ? "lmSign:n:" : "lmSign:c:") + std::to_string(kv.first); p.pri = 0;
     p.d = pack(mb, false);
     p.nv = p.d.P.size(); p.nt = p.d.I.size() / 3;
     p.mesh = toMesh(p.d, false);

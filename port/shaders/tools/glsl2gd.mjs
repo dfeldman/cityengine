@@ -312,6 +312,31 @@ function vertexMain(res, cfg) {
   return `void vertex() {\n  ${[...pro, ...gl].join('\n  ')}\n${b}\n  ${cfg.vertexPost ?? ''}${cfg.zbias ? '\n  bjs_pos.z += BJS_ZBIAS * bjs_pos.w;   // (zOffset stand-in)' : ''}\n  POSITION = bjs_pos;\n}`
 }
 
+// Port-only night-emitter gain (the Environment glow blooms what ends above 1.0 linear; bjs_lin clamps, so the gain is a multiplier AFTER it, on the emissive term only).
+// The EMIT_GAIN_* constants live in bjs-common.gdshaderinc (hand-written). Every rule must match or the build fails, so a TS change that moves the code is noticed.
+const EMIT_RULES = {
+  'cartoon-material': [[/  ALBEDO = bjs_lin\(bjs_out\.rgb\);\n\}\s*$/, `  {  // night emitters above 1.0 for the glow: windows (gEmit) and EMIT bulbs, scaled by what fog leaves of them
+    float emW = clamp(gEmit, 0.0, 1.0), emB = clamp(vColour.a * night, 0.0, 1.0);
+    ALBEDO = bjs_lin(bjs_out.rgb) * (1.0 + ((EMIT_GAIN_WINDOW - 1.0) * emW + (EMIT_GAIN_BULB - 1.0) * emB) * (1.0 - clamp(fog, 0.0, 1.0)));
+  }
+}
+`]],
+  'facade-material': [
+    [/void fragment\(\) \{/, 'void fragment() {\n  float hdrEmit = 0.0;  // night windows lit this much (the glow gain applies to them only)'],
+    [/      lit = mix\(lit, warm, on \* 0\.9\);/, '      lit = mix(lit, warm, on * 0.9);\n      hdrEmit = on * 0.9;'],
+    [/  ALBEDO = bjs_lin\(bjs_out\.rgb\);\n\}\s*$/, '  ALBEDO = bjs_lin(bjs_out.rgb) * (1.0 + (EMIT_GAIN_WINDOW - 1.0) * hdrEmit * (1.0 - clamp(fog, 0.0, 1.0)));\n}\n']],
+  'signs-port': [[/  ALBEDO = bjs_lin\(mix\(c, fogColour, clamp\(fog, 0\.0, 1\.0\)\)\);/, '  ALBEDO = bjs_lin(mix(c, fogColour, clamp(fog, 0.0, 1.0))) * (1.0 + (EMIT_GAIN_SIGN - 1.0) * (litM > 0.5 ? clamp(night, 0.0, 1.0) * (1.0 - clamp(fog, 0.0, 1.0)) : 0.0));']],
+  'lamp-glow': [[/ALBEDO = bjs_lin\(bjs_out\.rgb\); ALPHA/, 'ALBEDO = bjs_lin(bjs_out.rgb) * EMIT_GAIN_POOL; ALPHA']],
+}
+EMIT_RULES['cartoon-material-static'] = EMIT_RULES['cartoon-material']
+function portEmit(out, text) {
+  for (const [re, to] of EMIT_RULES[out] ?? []) {
+    if (!re.test(text)) throw new Error(`emitter rule did not match in ${out}: ${re}`)
+    text = text.replace(re, () => to)
+  }
+  return text
+}
+
 function fragmentMain(res, cfg) {
   if (!res.mainBody.fs) return 'void fragment() {}'
   const epi = cfg.blend ? 'ALBEDO = bjs_lin(bjs_out.rgb); ALPHA = clamp(bjs_out.a, 0.0, 1.0);' : 'ALBEDO = bjs_lin(bjs_out.rgb);'
@@ -420,7 +445,7 @@ for (const [name, cfg] of Object.entries(CONFIG)) {
     incDone.add(nm)
     const inc = INCLUDES[nm]
     const txt = emitParts(res.parts, cfg, ctx, tsFile, nm)
-    writeFileSync(`${OUT}/${inc.out}.gdshaderinc`, BANNER(inc.out + '.gdshaderinc', `from src/render/${inc.ts}`) + (inc.head ?? '') + txt + '\n')
+    writeFileSync(`${OUT}/${inc.out}.gdshaderinc`, portEmit(inc.out, BANNER(inc.out + '.gdshaderinc', `from src/render/${inc.ts}`) + (inc.head ?? '') + txt + '\n'))
   }
   const hasW = res.attrs.has('world0')
   const header = [
@@ -434,7 +459,7 @@ for (const [name, cfg] of Object.entries(CONFIG)) {
   ].join('\n')
   const mode = cfg.renderMode ?? 'unshaded, cull_back, depth_draw_opaque, fog_disabled'
   const inc = [header, body, '', vertexMain(res, cfg), '', fragmentMain(res, cfg), ''].join('\n')
-  writeFileSync(`${OUT}/${cfg.out}.gdshaderinc`, inc)
+  writeFileSync(`${OUT}/${cfg.out}.gdshaderinc`, portEmit(cfg.out, inc))
   const variants = cfg.variants ?? { '': [] }
   for (const [vn, defs] of Object.entries(variants)) {
     const file = vn ? `${cfg.out}-${vn}` : cfg.out

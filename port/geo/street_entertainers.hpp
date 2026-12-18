@@ -484,6 +484,35 @@ inline Mat mulM(const Mat& a, const Mat& b) {
   return r;
 }
 
+// ---- the clear-ground check (:861 clear): nothing standing on the act's ground
+// The TS rays the scene's own meshes (pickWithRay-equivalent vertical rays, nine per act: the centre and eight round the act's reach). The caller owns the meshes;
+// here is the verdict. `topAt(x, z, lo, hi)`: the highest surface of any drawn mesh at (x, z) with lo < y <= hi (the ray starts at hi, 60 m long), NaN when none.
+// `prepare(x, z, reach)` is called once before the probes (a place to cull the meshes to the act's disc; may be empty).
+struct ClearResult { bool ok = true; double floor = 0; std::array<double, 9> tops{}; };
+using TopFn = std::function<double(double x, double z, double lo, double hi)>;
+using PrepareFn = std::function<void(double x, double z, double reach)>;
+constexpr double CLEAR_RAY_UP = 30, CLEAR_RAY_LEN = 60, CLEAR_CUT = 3, CLEAR_RISE = 12;   // :866 ground + 30; Ray(..., 60); :896 ground - 3; :920 floor - y0 < 12
+inline ClearResult clear(Spot& s, const HeightFn& heightAt, const PrepareFn& prepare, const TopFn& topAt) {
+  const double reach = reachOf(s.act);
+  std::array<std::array<double, 2>, 9> pts; pts[0] = {0, 0};   // :862
+  for (int i = 0; i < 8; i++) pts[i + 1] = {jsSin((i / 8.0) * TAU) * reach, jsCos((i / 8.0) * TAU) * reach};
+  if (prepare) prepare(s.x, s.z, reach);
+  ClearResult r;
+  // :898 the top of whatever the ray meets (none met, or under the cut: unknown, NaN: under a bridge deck or a model's plate the terrain is not what is drawn there)
+  for (int k = 0; k < 9; k++) {
+    const double x = s.x + pts[k][0], z = s.z + pts[k][1], ground = heightAt(x, z), oy = ground + CLEAR_RAY_UP;
+    const double y = topAt(x, z, oy - CLEAR_RAY_LEN, oy);
+    r.tops[k] = y > ground - CLEAR_CUT ? y : NAN;
+  }
+  // :917 the act stands on what is at its centre; nothing round it may stick up over that (a step down is fine); no mesh met: the height it was placed at
+  if (!s.hasY0) { s.y0 = s.y; s.hasY0 = true; }
+  r.floor = std::isnan(r.tops[0]) ? s.y0 : r.tops[0];
+  r.ok = r.floor - s.y0 < CLEAR_RISE;
+  for (double y : r.tops) if (!std::isnan(y) && !(y < r.floor + CLEAR_H)) r.ok = false;
+  if (r.ok) s.y = r.floor;   // :921
+  return r;
+}
+
 // ---- update()'s per-act layout (:1003..1135)
 /** one baked body's measured points (Variant: lift, head, hands, hub, hips; fps, frames), in its own frame after `lift` */
 struct Measure { double lift = 0; V3 head{}, handR{}, handL{}, hub{}, hips{}; double fps = 1, frames = 1; };

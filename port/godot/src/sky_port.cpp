@@ -1,5 +1,6 @@
 #include "sky_port.h"
 #include "quality.h"
+#include <algorithm>
 #include <cstdlib>
 #include <godot_cpp/classes/box_mesh.hpp>
 #include <godot_cpp/classes/camera3d.hpp>
@@ -106,6 +107,23 @@ void SkyPort::build() {
   env->set_fog_light_color(toColor(s.d.fogColour));
   env->set_fog_density((float)(pbrFogDensity(s) * gq::cfg().fogMul));
   env->set_fog_sun_scatter(0.0f);
+  // post: bloom on the bright things only. Colours are tuned in display space and left alone (no tonemap curve); glow reads the linear HDR buffer, so only emitters that
+  // end above the threshold bloom: night lamps (additive pools), lit windows (room*1.1), lit signs (x1.25), headlamps. Day threshold sits above the brightest daytime
+  // albedo; at night the whole scene is dark so the threshold drops towards the lit windows' level.
+  if (const gq::Cfg& q = gq::cfg(); q.glow) {
+    env->set_glow_enabled(true);
+    for (int i = 0; i < 7; i++) env->set_glow_level(i, (q.glowLevels >> i) & 1 ? 1.0f : 0.0f);
+    env->set_glow_normalized(true);
+    env->set_glow_intensity((float)q.glowIntensity);
+    env->set_glow_strength((float)q.glowStrength);
+    env->set_glow_bloom((float)q.glowBloom);
+    env->set_glow_blend_mode(Environment::GLOW_BLEND_MODE_SCREEN);
+    env->set_glow_hdr_bleed_threshold((float)(q.glowThreshold + (q.glowThresholdNight - q.glowThreshold) * std::clamp(d.night, 0.0, 1.0)));
+    env->set_glow_hdr_bleed_scale((float)q.glowRamp);
+  }
+  if (const char* ex = std::getenv("GP_EXPOSURE")) {  // (test aid) linear tonemap at this exposure: dims the frame so HDR (>1) emitters can be told from clipped ones
+    env->set_tonemapper(Environment::TONE_MAPPER_LINEAR); env->set_tonemap_exposure((float)std::atof(ex));
+  }
   WorldEnvironment* we = memnew(WorldEnvironment); we->set_name("WorldEnvironment"); we->set_environment(env); add_child(we);
   UtilityFunctions::print("SKY city=", city, " hour=", hour.is_empty() ? String("day") : hour, " weather=", wx.is_empty() ? String("clear") : wx, " sun=(", s.d.sun.x, ",", s.d.sun.y, ",", s.d.sun.z, ") fog=", s.d.fogDensity, " cover=", d.cover, " shadows=", shadows_on);
 }

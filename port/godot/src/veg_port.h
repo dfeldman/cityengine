@@ -185,7 +185,7 @@ class Assets {
     m->set_albedo(col);
     m->set_roughness((float)rough); m->set_metallic(0.f); m->set_specular(0.15f);
     if (vcol) m->set_flag(BaseMaterial3D::FLAG_ALBEDO_FROM_VERTEX_COLOR, true);
-    if (cutout) { m->set_transparency(BaseMaterial3D::TRANSPARENCY_ALPHA_SCISSOR); m->set_alpha_scissor_threshold(0.45f); }
+    if (cutout) { m->set_transparency(BaseMaterial3D::TRANSPARENCY_ALPHA_SCISSOR); m->set_alpha_scissor_threshold(0.45f); if (gq::cfg().alphaCover) m->set_alpha_antialiasing(BaseMaterial3D::ALPHA_ANTIALIASING_ALPHA_TO_COVERAGE); }
     m->set_cull_mode(twoSided ? BaseMaterial3D::CULL_DISABLED : BaseMaterial3D::CULL_BACK);
     matCache[key] = m;
     return m;

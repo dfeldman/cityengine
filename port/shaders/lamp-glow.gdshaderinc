@@ -45,5 +45,5 @@ void fragment() {
   float fog = exp(-vDepth * fogDensity);
   bjs_out = vec4(vColour.rgb * k * night * fog, 1.0);
 
-  ALBEDO = bjs_lin(bjs_out.rgb); ALPHA = clamp(bjs_out.a, 0.0, 1.0);
+  ALBEDO = bjs_lin(bjs_out.rgb) * EMIT_GAIN_POOL; ALPHA = clamp(bjs_out.a, 0.0, 1.0);
 }

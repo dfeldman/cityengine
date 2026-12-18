@@ -1,6 +1,6 @@
 // Port of src/sim/crowd.ts (pedestrians, runners, street cyclists, groups, dogs/chairs/prams/skaters flags; the sidestep rules; the rider-yield).
-// Line-by-line, names as in the TS. Namespace geo::sim. Not ported: setWater (rivers under footways: `water` stays empty, so `bridge`/`wet` are false),
-// and the Babylon-side look (avatar colours are kept as the hex `look`; the float rgb arrays are derivable).
+// Line-by-line, names as in the TS. Namespace geo::sim. setWater is ported (bridge/wet); not ported:
+//  the Babylon-side look (avatar colours are kept as the hex `look`; the float rgb arrays are derivable).
 #pragma once
 #include <chrono>
 #include "common.hpp"
@@ -118,6 +118,16 @@ class Crowd {
 
   Crowd(const RideGraph& graph, CrowdConfig cfg, std::function<double(Point)> zoneFactor = [](Point) { return 1.0; }) : g(graph), cfg(cfg), zoneFactor(std::move(zoneFactor)) {}
 
+  /** crowd.ts:251 Water, so a street that crosses it is known to be a bridge (an island is a hole in the river: land, where people walk) */
+  void setWater(const std::vector<std::pair<std::vector<Point>, std::vector<std::vector<Point>>>>& rings) {
+    for (const auto& it : rings) {
+      WaterBox w; w.ring = it.first; w.holes = it.second;
+      w.x0 = INFINITY; w.x1 = -INFINITY; w.z0 = INFINITY; w.z1 = -INFINITY;
+      for (const Point& q : w.ring) { w.x0 = jsMin(w.x0, q.x); w.x1 = jsMax(w.x1, q.x); w.z0 = jsMin(w.z0, q.z); w.z1 = jsMax(w.z1, q.z); }
+      water.push_back(std::move(w));
+    }
+    overWater.clear(); walkableCache.clear();
+  }
   const std::vector<std::unique_ptr<Walker>>& all() const { return walkers; }
   /** the map graph is about to tombstone these edges (game/map_graph.hpp MapGraphFiler::prune): the grid lets go of them first */
   void forgetEdges(const std::unordered_set<Id>& ids) {
@@ -454,8 +464,41 @@ class Crowd {
     return profileAt(it->second, e.hasHeights ? &e.heights : nullptr, s);
   }
   static int64_t cell(double cx, double cz) { return ((int64_t)cx << 32) ^ ((int64_t)cz & 0xffffffffLL); }
-  bool bridge(const RideEdge&) const { return false; }  // needs setWater (not ported)
-  bool wet(const RideEdge&) const { return false; }
+  // crowd.ts:246 which edges cross water (setWater: the package's whole water, rings and islands)
+  struct WaterBox { std::vector<Point> ring; std::vector<std::vector<Point>> holes; double x0, x1, z0, z1; };
+  std::vector<WaterBox> water;
+  mutable std::unordered_map<Id, bool> overWater;
+  static bool insideRing(const std::vector<Point>& ring, double x, double z) {  // crowd.ts:993
+    bool hit = false;
+    for (size_t i = 0, j = ring.empty() ? 0 : ring.size() - 1; i < ring.size(); j = i++) {
+      const Point& a = ring[i]; const Point& b = ring[j];
+      if ((a.z > z) != (b.z > z) && x < ((b.x - a.x) * (z - a.z)) / (b.z - a.z) + a.x) hit = !hit;
+    }
+    return hit;
+  }
+  bool onWater(double x, double z) const {  // the `.some(...)` of crowd.ts:267 / :302
+    for (const WaterBox& w : water) {
+      if (!(x >= w.x0 && x <= w.x1 && z >= w.z0 && z <= w.z1 && insideRing(w.ring, x, z))) continue;
+      bool inHole = false;
+      for (const auto& h : w.holes) if (insideRing(h, x, z)) { inHole = true; break; }
+      if (!inHole) return true;
+    }
+    return false;
+  }
+  bool bridge(const RideEdge& e) const {  // crowd.ts:263
+    auto it = overWater.find(e.id);
+    if (it != overWater.end()) return it->second;
+    const Point mid = pointAlong(e.points, e.length / 2);
+    const bool v = onWater(mid.x, mid.z);
+    overWater[e.id] = v;
+    return v;
+  }
+  bool wet(const RideEdge& e) const {  // crowd.ts:295 mostly over water (a quayside footway on the river's outline)
+    if (water.empty() || e.bridge) return false;
+    int w = 0, n = 0;
+    for (double s = 0; s <= e.length; s += jsMax(2, e.length / 12)) { const Point p = pointAlong(e.points, s); n++; if (onWater(p.x, p.z)) w++; }
+    return n > 0 && (double)w / n > 0.4;
+  }
 
   Look dressed(Rng& r, bool sport = false) {  // crowd.ts:943
     Look l;

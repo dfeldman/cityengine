@@ -603,7 +603,8 @@ void RidePort::start() {
   if (Viewport* vp = get_viewport()) {
     if (lod) vp->set_mesh_lod_threshold((float)lod_threshold);
     if (q.scale3d != 1.0) vp->set_scaling_3d_scale((float)q.scale3d);
-    vp->set_msaa_3d((Viewport::MSAA)q.msaa);
+    vp->set_msaa_3d(q.msaa >= 8 ? Viewport::MSAA_8X : q.msaa >= 4 ? Viewport::MSAA_4X : q.msaa >= 2 ? Viewport::MSAA_2X : Viewport::MSAA_DISABLED);
+    vp->set_screen_space_aa(q.fxaa ? Viewport::SCREEN_SPACE_AA_FXAA : Viewport::SCREEN_SPACE_AA_DISABLED);
   }
   UtilityFunctions::print("QUALITY profile=", q.name, " viewRing=", view_ring, " crowdRange=", q.crowdRange, " carFar=", q.carFar, " lodThreshold=", lod_threshold, " wheelSides=", q.wheelSides, " scale3d=", q.scale3d, " fogMul=", q.fogMul);
   set_scale(Vector3(1, 1, -1));  // the one root flip F: everything below is in the TS frame (see city_port.cpp toArrayMesh)
@@ -852,6 +853,12 @@ void RidePort::_job() {
     { geo::ProfTimer pt("crowd");  // game.ts:1651 the crowd on the map graph; its road grid follows the graph as it grows (crowd.ts:382)
     m.crowd.reset(new geo::sim::Crowd(*m.mapGraph, crowd_level == 0 ? geo::sim::CROWD_none : crowd_level == 1 ? geo::sim::CROWD_some : crowd_level == 2 ? geo::sim::CROWD_busy : geo::sim::CROWD_crowded));
     if (m.region == "paris") { m.crowd->cycling = 1.6; m.crowd->density = 2; m.crowd->G.tops = &geo::sim::PARIS_TOPS; m.crowd->G.bottoms = &geo::sim::PARIS_BOTTOMS; }
+    if (m.ground.city) {  // game.ts:1661 crowd.setWater(wholeWater(pkg)): a footway over water is a bridge's, its walkers live on the deck's own edges
+      std::vector<std::pair<std::vector<geo::Point>, std::vector<std::vector<geo::Point>>>> rings;
+      auto pts = [](const geo::Flat& f) { std::vector<geo::Point> o; for (size_t i = 0; i + 1 < f.size(); i += 2) o.push_back({f[i], f[i + 1]}); return o; };
+      for (const geo::WaterBody& a : m.ground.city->water) { std::vector<std::vector<geo::Point>> hs; for (const geo::Flat& h : a.holes) hs.push_back(pts(h)); rings.push_back({pts(a.ring), std::move(hs)}); }
+      m.crowd->setWater(rings);
+    }
     m.crowd->warm(); }
     geo::trimHeap();
     { geo::ProfTimer pt("atlas png"); m.atlasImage = tc::load(m.root + "/public/facades/atlas.png"); }
@@ -1266,7 +1273,7 @@ void RidePort::_process(double delta) {
 
   // ---- streaming: wanted ring around the rider's tile, adopt finished tiles, drop far ones (city.ts:3659 / :3689) ----
   if (m.haveOut) {
-    const TKey rt{(int)std::floor(m.out.at.x / m.TILE), (int)std::floor(m.out.at.z / m.TILE)};
+    const TKey rt = geo::datafs::focusOr({(int)std::floor(m.out.at.x / m.TILE), (int)std::floor(m.out.at.z / m.TILE)});  // PACK SWEEP hook (datafs.hpp focusOr; main.gd --pack-sweep): the rider's tile unless a sweep moves the focus
     if (rt != m.lastWantedAt) {
       m.lastWantedAt = rt;
       // game.ts:880 ASK FOR WHAT IS AHEAD FIRST: the ring is the rider's; its order is by distance to a point AHEAD_TILES ahead along where the rider has gone
@@ -1440,7 +1447,8 @@ void RidePort::_process(double delta) {
       if (eye.distance_to(tg) > 0.01f) cam->look_at_from_position(eye, tg, Vector3(0, 1, 0));
       {  // (test aid) GP_SHOT_LOOK=x,y,z (TS frame): the chase camera turns to that point, to photograph a sight beside the route
         static const char* lk = std::getenv("GP_SHOT_LOOK"); static double lx, ly, lz; static const bool lok = lk && std::sscanf(lk, "%lf,%lf,%lf", &lx, &ly, &lz) == 3;
-        if (lok) cam->look_at_from_position(cam->get_global_position(), Vector3((float)lx, (float)ly, (float)-lz), Vector3(0, 1, 0));
+        static const char* sc = std::getenv("GP_SHOT_CAM"); static double cxx, cyy, czz; static const bool cok = sc && std::sscanf(sc, "%lf,%lf,%lf", &cxx, &cyy, &czz) == 3;  // (test aid, off by default) GP_SHOT_CAM=x,y,z (TS frame): the shot camera stands there instead of on the chase rig
+        if (lok) cam->look_at_from_position(cok ? Vector3((float)cxx, (float)cyy, (float)-czz) : cam->get_global_position(), Vector3((float)lx, (float)ly, (float)-lz), Vector3(0, 1, 0));
       }
     }
   }

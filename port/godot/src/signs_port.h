@@ -36,7 +36,7 @@ struct SignsBuilder {
   void addWalls(const std::string& key, std::map<double, std::vector<geo::DrawnWall>>&& drawn);
   void tile(const std::string& key, int tx, int tz, TileGround& out);
   /** landmarks.ts:1852 raiseSigns: the signs a placed landmark asked for (MeshBuilder.signs, port/geo/landmark_signs.hpp) as panel + glyph quads, up to two parts (one-sided, two-sided)
-   *  in the owner tile's TileGround: mat "lmSign:<c|n>", the glyph page "signGlyphsLm". GP_NOLMSIGNS=1 off (landmarks_port.cpp), GP_DEBUG logs a line per landmark. */
+   *  in the owner tile's TileGround: mat "lmSign:<c|n>:<cut m>", the glyph page "signGlyphsLm". GP_NOLMSIGNS=1 off (landmarks_port.cpp), GP_DEBUG logs a line per landmark. */
   void landmarkSigns(const std::string& name, int tx, int tz, const lmk::Output& lm, TileGround& out);
   bool on() const;
   /** signs.ts:633 registerShopFront: where each tile's signed shops go (shop_interiors_port.h; null = nobody wants them); set once, before the first tile */

@@ -165,10 +165,45 @@ static int clipsTest() {
   return bad || checks < 15 ? 1 : 0;
 }
 
+// clear: the clear-ground check's verdict on hand-made scenes (the TS rays the scene's meshes: no node golden). street-entertainers.ts:861
+static int clearTest() {
+  long checks = 0, bad = 0;
+  auto chk = [&](bool ok, const char* w) { checks++; if (!ok) { bad++; std::printf("  FAIL %s\n", w); } };
+  const se::HeightFn flat = [](double, double) { return 0.4; };
+  // a deck at y 1.0 for |x| < 2.5, a lock fence 1.2 m over it for 2.5 < |x| < 4.2, nothing else; the ground at 0.4 (the water level beside it)
+  const se::TopFn bridge = [](double x, double, double lo, double hi) {
+    double y = std::fabs(x) <= 2.5 ? 1.0 : NAN;
+    if (std::fabs(x) > 2.5 && std::fabs(x) < 4.2) y = 2.2;
+    return (!std::isnan(y) && y > lo && y <= hi) ? y : NAN;
+  };
+  const se::PrepareFn none;
+  auto spot = [](double x, se::Act a) { se::Spot s; s.x = x; s.z = 7; s.y = 0.43; s.act = a; return s; };
+  { se::Spot s = spot(0, se::juggler); const se::ClearResult r = se::clear(s, flat, none, bridge);   // mid-deck: the rail is 2.5 m off, reach 1.4
+    chk(r.ok && std::fabs(r.floor - 1.0) < 1e-12 && std::fabs(s.y - 1.0) < 1e-12 && std::fabs(s.y0 - 0.43) < 1e-12, "juggler mid-deck stands on the deck"); }
+  { se::Spot s = spot(1.5, se::painter); const se::ClearResult r = se::clear(s, flat, none, bridge);   // 1.0 m from the rail, inside the reach: blocked, y untouched
+    chk(!r.ok && s.y == 0.43, "painter by the fence is dropped"); }
+  { se::Spot s = spot(0, se::unicycle); const se::ClearResult r = se::clear(s, flat, none, bridge);   // reach 3.8 m: the fences are in the circle
+    chk(!r.ok, "unicycle on a 5 m deck is dropped"); }
+  { se::Spot s = spot(40, se::mime); const se::ClearResult r = se::clear(s, flat, none, [](double, double, double, double) { return (double)NAN; });   // no mesh met: stays where it was placed
+    chk(r.ok && s.y == 0.43 && std::isnan(r.tops[0]), "nothing met keeps the placed height"); }
+  { se::Spot s = spot(0, se::statue); const se::ClearResult r = se::clear(s, flat, none, [](double, double, double lo, double) { return 12.93; });   // a lid 12.5 m over the placed height: refused (floor - y0 >= 12)
+    chk(!r.ok, "a floor 12 m over the placed height is refused"); }
+  { se::Spot s = spot(0, se::statue); s.y = 0.43; se::clear(s, flat, none, [](double x, double, double, double) { return std::fabs(x) < 0.5 ? 0.9 : 0.43; }); se::clear(s, flat, none, [](double, double, double, double) { return 0.5; });
+    chk(s.y0 == 0.43, "y0 is the first height, kept (:916)"); }
+  { se::Spot s = spot(0, se::juggler); int pre = 0; double hi = 0;
+    se::clear(s, flat, [&](double, double, double reach) { pre++; hi = reach; }, bridge);
+    chk(pre == 1 && hi == 1.4, "prepare once, with the act's reach"); }
+  { se::Spot s = spot(0, se::juggler); const se::ClearResult r = se::clear(s, flat, none, [](double, double, double, double hi) { return hi - 60 + 2; });   // a hit 28 m under the ray start = 2 m over the ground - 30... above cut? (ground 0.4: y = 0.4 - 28 < ground - 3)
+    chk(r.ok && std::isnan(r.tops[0]), "a hit under ground - 3 counts as nothing met"); }
+  std::printf("clear: %ld checks, %ld failed\n", checks, bad);
+  return bad || checks < 8 ? 1 : 0;
+}
+
 int main(int argc, char** argv) {
   const std::string what = argc > 1 ? argv[1] : "spots";
   if (what == "props") return propsTest();
   if (what == "layout") return layoutTest();
   if (what == "clips") return clipsTest();
+  if (what == "clear") return clearTest();
   return spotsTest(argc > 2 ? argv[2] : "cite-mini");
 }

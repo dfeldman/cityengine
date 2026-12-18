@@ -83,8 +83,8 @@ An older pack is replaced only after the new one has been verified. Packs are ne
    - Godot image and GLB loads read bytes from datafs (`load_png_from_buffer`);
    - remove the hard-coded `/Users/dfeldman/cityengine` default root;
    - caches (tex_compress) write under `user://`.
-5. Inventory: `GP_FILELOG` soak runs per city and quality give the real file lists. Basic is what a mobile ride
-   reads; advanced is the rest of the desktop list.
+5. Inventory: the pack sweep (every tile, per city and quality) plus catalogue rules give the file lists; see
+   Inventory below. Basic is what mobile reads; advanced is the rest of the desktop list.
 6. Proof: smoke rides with `--repo` pointing at an empty folder, packs only. Run shared+basic (statues and interiors
    missing must degrade quietly), then shared+basic+advanced.
 7. Downloader, tested against a local HTTP server and a local index.
@@ -92,6 +92,103 @@ An older pack is replaced only after the new one has been verified. Packs are ne
 Nothing is uploaded to R2 without the owner's OK.
 
 Packs repackage existing files as they are. Converting tiles to a binary format is a separate decision.
+
+## Inventory (2026-12-18)
+
+The pack lists come from a sweep of every tile plus rules, not from whatever a short ride happens to touch.
+
+**Pipeline.** Each script takes the gp lock per Godot run. Nothing is uploaded.
+```
+bash port/tools/pack-sweep.sh      # sweeps -> port/build/packs/logs, then pack-lists.py, then build-packs.py -> port/build/packs
+bash port/tools/pack-verify.sh     # static check + pack-only sweep + soaks per city and quality; exit 1 on a file missing from the packs
+```
+- `SKIP_SWEEP=1 pack-sweep.sh` rebuilds the lists and packs from the existing logs, in about 30 s.
+- `NO_SWEEP=1 SEEDS=" " pack-verify.sh` runs only the static check.
+
+**Sweep.** `main.gd --pack-sweep --city=C --quality=Q` is the ordinary ride with one change: the streaming focus walks
+the city on a grid instead of following the rider.
+- It sets `DataPacks.sweep_focus`, which `geo::datafs::focusOr` reads. That is the one marked line in `ride_port.cpp`.
+- The grid stride is `2 view_ring + 1`, in serpentine order.
+- Every tile goes through the ride's own pipeline: ingest, `buildingsStep`, fringe, ground, landmarks, signs, veg,
+  shadows and adoption.
+- Start-up loads run too, and the ride's cars, crowd and rider keep riding throughout.
+- At each stop it waits until streaming has been idle for 10 frames, then records the adopted tile roots.
+- Tiles adopted and dropped between two looks get one retry stop each. The run fails (exit 1) unless every tile in the
+  index was built.
+- Run with `GP_FILELOG=1` and an empty `GP_TEXCACHE`.
+
+| Sweep | Tiles | Stops | Wall | Peak footprint | Files logged |
+|---|---|---|---|---|---|
+| paris-centre mobile | 12,774 | 1,521 | 27 min | 1.3 GB | 13,367 |
+| paris-centre desktop | 12,774 | 327 | 27 min | 3.0 GB | 13,348 |
+| san-francisco mobile | 9,206 | 1,104 | 8 min | 0.7 GB | 10,028 |
+| san-francisco desktop | 9,206 | 216 | 6 min | 1.3 GB | 10,030 |
+
+The whole `pack-sweep.sh` run takes 68 min.
+
+**Reads the sweep cannot be sure of.** These are picked at random or lazily, or depend on where the rider or camera
+is. Each is covered by a rule in `pack-lists.py`; a catalogue rule's files go to the cities that read the index's
+entries.
+- **Crowd bodies** (random clothes, hair and macros). The avatarkit `mh/index.json` brings every asset's
+  `proxy/<kind>/<id>.bin` and the hair textures. `mh/modifiers.json` brings every target. Shared.
+- **Plants** (`kits/assetkit/public/plants/index.json`), **rocks** (`public/rocks/index.json`, the kit's GLBs) and
+  **treekit species** (`tools/*/library.json` -> `species/<name>.json`): every file listed. Shared, because both cities
+  read entries.
+- **Statue GLBs**, which load near the rider: placed models only (the 2026-12-16 rule). Always the city's advanced
+  pack, even when a mobile sweep read them.
+  - New: an entry with a hand-made `model` and no `asset` brings `public/models/<model>`. That adds 12 Paris models,
+    10 of which no log had ever read and no pack had held.
+- **Static rules**, unchanged:
+  - the whole `public/cities/<city>` folder;
+  - shop interiors by city tag;
+  - `ext-index.json` signs.
+  - New: `public/models/<tag>/` belongs to that city.
+- **Mobile against desktop sweep:** the only non-tile differences are statues, crowd clothes and shop interiors, all
+  covered by rules. Everything else reads the same at both qualities.
+- **Listed on purpose as pulling nothing:**
+  - the tree GLB libraries (`trees/index.json`, `public/sftrees/index.json`), because the device generates trees, and
+    the few GLB fallbacks are read per tile, so the sweep logs them;
+  - the statue manifests;
+  - the city tile indexes.
+  - A new `*/index.json` with no rule stops `pack-lists.py`.
+
+**Result, against the 90 s-ride method run on fresh ride logs of today's code (same rules otherwise).**
+- No file a 90 s ride read is missing from the sweep logs.
+- The sweeps read 22,206 more files. All but 416 are tiles, which the tile-folder rule already shipped.
+- The packs gain 1,127 files and lose none. Every file in the 2026-12-16 lists and logs is still listed.
+  - 116 are reads only the sweep saw: rock GLBs, plant textures, tree fallback GLBs, facade wall pages, road textures
+    and two Paris models;
+  - 1,001 come from catalogue rules: 950 avatarkit files, rocks and treekit species;
+  - 10 come from the hand-made statue rule.
+- Shared grows from 1,216 to 2,331 files, and from 123 MB to 211 MB zipped:
+
+| Pack | Shipped 2026-12-16 (zip) | 90 s rides, today's rules | After (sweep + rules) |
+|---|---|---|---|
+| shared | 117.5 MB | 1,216 files, 123.0 MB | 2,331 files, 211.1 MB |
+| paris-basic | 151.2 MB | 12,846, 151.6 MB | 12,846, 151.6 MB |
+| paris-advanced | 1,001.8 MB | 1,439, 1,001.8 MB | 1,451, 1,010.5 MB |
+| sf-basic | 58.1 MB | 9,360, 58.7 MB | 9,360, 58.7 MB |
+| sf-advanced | 25.2 MB | 100, 71.0 MB | 100, 71.0 MB |
+
+sf-advanced grew between 2026-12-16 and today because of the statue-manifest fix (guided `sf-*` models), not because of
+the sweep.
+
+**Verify (2026-12-18): 0 missing in every run.**
+- **Static:** every file the disk sweeps read is in the city's pack set (shared + basic for mobile, plus advanced for
+  desktop).
+  - Paris mobile reads 25 statue GLBs that are by design only in advanced.
+- **Pack-only:** `--packs-only --repo=<empty dir>`, so nothing can come from loose files.
+  - The sweep and two 120 s soaks (seeds 3, 11) for each city and quality all report `missing=0`, with no `outside` and
+    no `corrupt`.
+  - The only misses are optional landmark JSONs that are not on disk either (`paris-centre*.json`, `*-fountains.json`,
+    `san-francisco-statues-img2glb.json`).
+  - In mobile, statues are probed with `exists()`, so they quietly stay bare pedestals.
+- **Paris desktop soaks:** both print the ride's FAIL (a 20 s start hold, `stalls=1`). A loose-file 90 s desktop ride
+  does the same, so this is not a pack problem. The verdict counts files, so these runs no longer fail it.
+- The whole verify took 72 min.
+- After the hand-made statue rule, the packs were rebuilt and checked again with
+  `NO_SWEEP=1 SEEDS=3 SECS=60 pack-verify.sh` (static check plus a 60 s pack-only soak each, 89 s): 0 missing.
+- **Exit codes:** a non-zero exit fails the run, except exit 1 from a soak whose log has a `RIDE-SMOKE ... FAIL` line.
 
 ## Status 2026-12-16
 
@@ -106,8 +203,9 @@ Done:
   relative later.
 - **Godot:** class `DataPacks`. main.gd takes `--packs=a.zip:b.zip` and `--packs-only`. On a phone it mounts every
   pack in user://packs (shared, then basic, then advanced), with the loose-file fallback off.
-- **Inventory:** `GP_FILELOG=1` rides (90 s, mobile and desktop, empty `GP_TEXCACHE`), then `tools/pack-lists.py`
-  writes the lists, then `tools/build-packs.py` builds the packs. All packs verified byte-equal.
+- **Inventory (superseded 2026-12-18, see Inventory):** `GP_FILELOG=1` rides (90 s, mobile and desktop, empty
+  `GP_TEXCACHE`), then `tools/pack-lists.py` writes the lists, then `tools/build-packs.py` builds the packs. All packs
+  verified byte-equal.
 
   | Pack | Files | Zip |
   |---|---|---|

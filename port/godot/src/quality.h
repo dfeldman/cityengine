@@ -44,7 +44,17 @@ struct Cfg {
   double crowdVisEnd = 0;       // GeometryInstance3D.visibility_range_end for the crowd and car MultiMeshes; 0 = off
   // 4. rendering
   double scale3d = 1.0;         // Viewport.scaling_3d_scale
-  int msaa = 0;                 // Viewport.msaa_3d: 0 off
+  int msaa = 4;                 // Viewport.msaa_3d sample count: 0 off, 2, 4, 8 (mobile() overrides)
+  int fxaa = 0;                 // Viewport.screen_space_aa FXAA after the 3D pass (0 off): catches what MSAA misses (shader discards, thin wires); costs a full-screen pass
+  int alphaCover = 1;           // alpha-scissor foliage / cutouts also use alpha-to-coverage (smooth leaf and fence edges; only has an effect with msaa > 0)
+  int glow = 1;                 // Environment glow (bloom) after dark and on very bright emitters; 0 = off
+  double glowIntensity = 1.6;   // Environment.glow_intensity (2026-12-18: 1.2 read as barely visible, 2.0 slightly hazy)
+  double glowStrength = 1.0;    // Environment.glow_strength
+  double glowThreshold = 1.0;   // Environment.glow_hdr_threshold by day (linear): above the brightest daytime albedo, so nothing glows in daylight
+  double glowThresholdNight = 1.0;  // ... at full night (lerped by the look's night): lit windows (~0.8 linear) and signs bloom, the dark city does not
+  double glowRamp = 0.5;        // Environment.glow_hdr_scale: the glow ramps up over threshold .. threshold + ramp (smoothstep on the brightest channel), so a small ramp = emitters just over 1.0 already bloom fully
+  double glowBloom = 0.0;       // Environment.glow_bloom: adds a share of ALL light to the glow (0 = only above the threshold)
+  int glowLevels = 0x3C;        // bit i = glow level i+1 on (7 levels, 1 = half-res ... 7 = 1/128); desktop levels 3-6: a wide soft halo
   // 5. extras (extras_port.cpp, farmass_port.cpp): water / rock / far massing / fountains
   int cliffs = 1;               // cliffs.ts rock in the SF cliff zones (Lands End, Sutro Baths): tris measured in the cliff zones only (see the report), nothing elsewhere
   double cliffBlockShare = 0.8; // cliffs.ts BLOCK_SHARE: the share of crag-block candidates placed (mobile halves the crags)
@@ -138,7 +148,8 @@ inline Cfg mobile() {
   c.crowdLod = true;
   c.tramCap = 48; c.tramRange = 220; c.tramMainLine = 0;  // a Citadis is 4 cars, an LRV 2: ~10 trains' worth; the street cars are the ones the rider meets
   c.scale3d = 0.8;
-  c.msaa = 0;
+  c.msaa = 2;                   // a tiler resolves MSAA in tile memory: 2x is nearly free on an iPhone GPU, 4x costs a wider tile (re-measure on device)
+  c.glowLevels = 0x0C;          // two mid levels only: 2 blur chains instead of 4
   c.shopInteriors = false;
   c.cliffBlockShare = 0.4;      // half the crags (10 tris each): the rock cells stay
   c.blobRange = 70;
@@ -168,6 +179,8 @@ inline bool setField(Cfg& c, const std::string& k, double v) {
   else if (k == "wheelSides") c.wheelSides = (int)v; else if (k == "crowdLod") c.crowdLod = v != 0; else if (k == "crowdVisEnd") c.crowdVisEnd = v;
   else if (k == "tramCap") c.tramCap = (int)v; else if (k == "tramRange") c.tramRange = v; else if (k == "tramMainLine") c.tramMainLine = (int)v;
   else if (k == "scale3d") c.scale3d = v; else if (k == "msaa") c.msaa = (int)v;
+  else if (k == "fxaa") c.fxaa = (int)v; else if (k == "alphaCover") c.alphaCover = (int)v; else if (k == "glow") c.glow = (int)v; else if (k == "glowIntensity") c.glowIntensity = v; else if (k == "glowStrength") c.glowStrength = v;
+  else if (k == "glowThreshold") c.glowThreshold = v; else if (k == "glowThresholdNight") c.glowThresholdNight = v; else if (k == "glowBloom") c.glowBloom = v; else if (k == "glowRamp") c.glowRamp = v; else if (k == "glowLevels") c.glowLevels = (int)v;
   else if (k == "blobs") c.blobs = (int)v; else if (k == "blobRange") c.blobRange = v;
   else if (k == "leafShade") c.leafShade = (int)v; else if (k == "leafNear") c.leafNear = v; else if (k == "leafFar") c.leafFar = v;
   else if (k == "lmShadow") c.lmShadow = (int)v; else if (k == "lmShadowMaxParts") c.lmShadowMaxParts = (int)v;

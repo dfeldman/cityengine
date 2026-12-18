@@ -3,6 +3,8 @@ extends Node3D
 #   --city= --tx= --tz= --radius= --repo=   override the CityPort properties   --simple  the placeholder facade shader (fallback)
 #   --ride-smoke=<sim seconds>  hands-off ride headless, print one RIDE line, exit 1 on a stall / NaN   --ride-shot[=<dir>]  ride, save ride-{10,40,80}.png (640x400) at those sim seconds
 #   --ride-city= --view=<ring> --power=<W> --seed=<n>
+#   --pack-sweep  (ASSETS.md Inventory) the ride's streaming focus visits every tile of --city, so GP_FILELOG=1 logs every file a
+#     tile build, adoption or start reads at this --quality; prints SWEEP lines, exit 1 when a tile was never built
 #   --cam=x,y,z,tx,ty,tz  camera and target in Godot world coordinates (z negated vs the TS)   --fov=<deg>
 @onready var port: CityPort = $CityPort
 var shot := ""
@@ -33,6 +35,14 @@ var rn := 0
 var ride_traffic := -1
 var ride_crowd := -1
 var wall0 := 0.0
+var pack_sweep := false  # --pack-sweep
+var sw_stops: Array = []      # focus tiles, each Vector2i
+var sw_i := -1
+var sw_idle := 0
+var sw_t0 := 0.0
+var sw_built := {}            # "tx_tz" -> true: every tile root adopted so far
+var sw_want := {}             # every tile of the city
+var sw_retried := false
 var packs := ""          # --packs=a.zip:b.zip (ASSETS.md): mounted in order, the last on top
 var packs_only := false
 var pack_index := "http://127.0.0.1:8765/index.json"  # --pack-index=URL (the R2 index once published)
@@ -74,6 +84,7 @@ func _ready() -> void:
 		elif a.begins_with("--fov="): fov = float(a.substr(6))
 		elif a.begins_with("--packs="): packs = a.substr(8)
 		elif a == "--packs-only": packs_only = true
+		elif a == "--pack-sweep": pack_sweep = true; ride_mode = true
 		elif a.begins_with("--pack-index="): pack_index = a.substr(13)
 		elif a.begins_with("--download="): download_ids = Array(a.substr(11).split(",", false))
 	if not download_ids.is_empty():  # (ASSETS.md) fetch the packs, then quit: 0 when they are installed and verified
@@ -120,6 +131,8 @@ func _ride_process() -> void:
 	if ride.has_failed():   # an unknown city or unreadable data: fail fast, never hang a test or a kiosk
 		get_tree().quit(1); return
 	if not ride.is_ready(): return
+	if pack_sweep:
+		_sweep_step(); return
 	var s: Dictionary = ride.get_stats()
 	hud.refresh(s, ride.power)
 	if s.get("sim_s", 0.0) > 20.0:
@@ -176,7 +189,7 @@ func _ride_process() -> void:
 			if settle == 10:
 				var f := "%s/ride-%d.png" % [ride_shot, int(shot_times[shot_i])]
 				get_viewport().get_texture().get_image().save_png(f)
-				print("RIDE shot ", f, " sim=%.1f dist=%.0f tiles=%d speed=%.1f trams_near=%d" % [s.sim_s, s.dist_m, s.tiles_loaded, s.speed, s.tram_now])
+				var cp := get_viewport().get_camera_3d().global_position; print("RIDE-CAM ts=%.2f,%.2f,%.2f" % [cp.x, cp.y, -cp.z]); print("RIDE shot ", f, " sim=%.1f dist=%.0f tiles=%d speed=%.1f trams_near=%d" % [s.sim_s, s.dist_m, s.tiles_loaded, s.speed, s.tram_now])
 				shot_i += 1; settle = -1; ride.paused = false
 		elif settle >= 0:
 			settle = 0
@@ -240,3 +253,61 @@ func _pack_rank(zip: String) -> int:
 	var m: Variant = JSON.parse_string(DataPacks.manifest_of(zip))
 	var kind: String = m.get("kind", "") if m is Dictionary else ""
 	return 0 if kind == "shared" else 1 if kind == "basic" else 2
+
+# --pack-sweep (ASSETS.md Inventory): the ride's own tile pipeline over the whole city. Stops on a grid with the stride of
+# the built ring (2 view_ring + 1, so the rings tile the plane), in serpentine order; at each stop wait until streaming has
+# been idle SWEEP_IDLE_FRAMES frames (the wanted ring is recomputed on the frame after the move), then record the adopted
+# tile roots (children named tx_tz). The ride itself keeps going (its cars, crowd and rider read what they read).
+const SWEEP_IDLE_FRAMES := 10
+const SWEEP_STOP_MAX_S := 300.0
+func _sweep_step() -> void:
+	if sw_i < 0:
+		var flat: PackedInt32Array = DataPacks.city_tiles(ride.city)
+		var x0 := 1 << 30; var x1 := -(1 << 30); var z0 := 1 << 30; var z1 := -(1 << 30)
+		for i in range(0, flat.size(), 2):
+			sw_want["%d_%d" % [flat[i], flat[i + 1]]] = true
+			x0 = mini(x0, flat[i]); x1 = maxi(x1, flat[i]); z0 = mini(z0, flat[i + 1]); z1 = maxi(z1, flat[i + 1])
+		var r: int = ride.view_ring
+		var st := 2 * r + 1
+		var row := 0
+		for z in range(z0 + r, z1 + r + 1, st):
+			var xs := range(x0 + r, x1 + r + 1, st)
+			if row % 2 == 1: xs.reverse()
+			row += 1
+			for x in xs:
+				var any := false
+				for dz in range(-r, r + 1):
+					for dx in range(-r, r + 1):
+						if sw_want.has("%d_%d" % [x + dx, z + dz]): any = true
+				if any: sw_stops.append(Vector2i(x, z))
+		print("SWEEP city=%s tiles=%d view_ring=%d stops=%d" % [ride.city, sw_want.size(), r, sw_stops.size()])
+		sw_i = 0; sw_idle = 0; sw_t0 = Time.get_ticks_msec() / 1000.0
+		DataPacks.sweep_focus(sw_stops[0].x, sw_stops[0].y)
+		return
+	if ride.streaming_idle(): sw_idle += 1
+	else: sw_idle = 0
+	var now := Time.get_ticks_msec() / 1000.0
+	if sw_idle < SWEEP_IDLE_FRAMES and now - sw_t0 < SWEEP_STOP_MAX_S: return
+	if sw_idle < SWEEP_IDLE_FRAMES: printerr("SWEEP stop %d timed out" % sw_i)
+	for c in ride.get_children():
+		var n := String(c.name)
+		if sw_want.has(n): sw_built[n] = true
+	print("SWEEP stop %d/%d built=%d/%d wall_s=%.0f fp_mb=%.0f" % [sw_i + 1, sw_stops.size(), sw_built.size(), sw_want.size(), now - wall0, ride.get_stats().get("footprint_mb", 0.0)])
+	sw_i += 1
+	if sw_i < sw_stops.size():
+		DataPacks.sweep_focus(sw_stops[sw_i].x, sw_stops[sw_i].y); sw_idle = 0; sw_t0 = now
+		return
+	var unbuilt: Array = []
+	for k in sw_want:
+		if not sw_built.has(k): unbuilt.append(k)
+	if not unbuilt.is_empty() and not sw_retried:  # (a tile can be adopted and dropped between two looks): one more stop on each
+		sw_retried = true
+		print("SWEEP retry %d tiles: %s" % [unbuilt.size(), ",".join(unbuilt.slice(0, 20))])
+		for k in unbuilt:
+			var p: PackedStringArray = k.split("_")
+			sw_stops.append(Vector2i(int(p[0]), int(p[1])))
+		DataPacks.sweep_focus(sw_stops[sw_i].x, sw_stops[sw_i].y); sw_idle = 0; sw_t0 = now
+		return
+	DataPacks.sweep_off()
+	print("SWEEP done city=%s tiles=%d built=%d unbuilt=%d wall_s=%.0f %s %s" % [ride.city, sw_want.size(), sw_built.size(), unbuilt.size(), now - wall0, "PASS" if unbuilt.is_empty() else "FAIL", ",".join(unbuilt.slice(0, 20))])
+	get_tree().quit(0 if unbuilt.is_empty() else 1)

@@ -11,6 +11,7 @@
 #include <fcntl.h>
 #include <unistd.h>
 
+#include <atomic>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
@@ -23,6 +24,7 @@
 #include <sstream>
 #include <string>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 namespace geo {
@@ -242,6 +244,16 @@ inline bool exists(const std::string& path) {
   if (!s.diskFallback && !outside) return false;
   std::ifstream f(outside ? path : !kitDisk.empty() ? kitDisk : (s.root.empty() ? rel : s.root + "/" + rel));
   return (bool)f;
+}
+
+/** Pack sweep (main.gd --pack-sweep, ASSETS.md Inventory): while on, the ride streams round this tile instead of the
+ *  rider's, so every tile of a city goes through the ride's own tile build (and adoption) while GP_FILELOG records what
+ *  it reads. The one hook is ride_port.cpp's streaming focus (`focusOr`). Main thread only. */
+struct SweepFocus { std::atomic<bool> on{false}; std::atomic<int> tx{0}, tz{0}; };
+inline SweepFocus& sweepFocus() { static SweepFocus s; return s; }
+inline std::pair<int, int> focusOr(std::pair<int, int> rider) {
+  const SweepFocus& s = sweepFocus();
+  return s.on ? std::make_pair(s.tx.load(), s.tz.load()) : rider;
 }
 
 }  // namespace datafs

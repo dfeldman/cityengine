@@ -821,5 +821,8 @@ void fragment() {
   float fog = 1.0 - exp(-vDepth * fogDensity);
   bjs_out = vec4(mix(lit, fogColour, clamp(fog, 0.0, 1.0)), 1.0);
 
-  ALBEDO = bjs_lin(bjs_out.rgb);
+  {  // night emitters above 1.0 for the glow: windows (gEmit) and EMIT bulbs, scaled by what fog leaves of them
+    float emW = clamp(gEmit, 0.0, 1.0), emB = clamp(vColour.a * night, 0.0, 1.0);
+    ALBEDO = bjs_lin(bjs_out.rgb) * (1.0 + ((EMIT_GAIN_WINDOW - 1.0) * emW + (EMIT_GAIN_BULB - 1.0) * emB) * (1.0 - clamp(fog, 0.0, 1.0)));
+  }
 }

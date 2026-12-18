@@ -453,6 +453,7 @@ void vertex() {
 }
 
 void fragment() {
+  float hdrEmit = 0.0;  // night windows lit this much (the glow gain applies to them only)
   vec4 bjs_out = vec4(0.0);
 
   // The ground variant is drawn with culling off, so it must refuse its own underside, or a lawn standing
@@ -732,6 +733,7 @@ void fragment() {
       float on = step(0.58, r) * night * (1.0 - shopIMk);
       vec3 warm = vec3(1.0, 0.85, 0.60) * (0.5 + 0.5 * fract(r * 7.3));
       lit = mix(lit, warm, on * 0.9);
+      hdrEmit = on * 0.9;
     }
   } else {
     // The tint mask: alpha says how much of the building's palette colour multiplies this pixel.
@@ -851,5 +853,5 @@ void fragment() {
   float fog = 1.0 - exp(-vDepth * fogDensity);
   bjs_out = vec4(mix(lit, fogColour, clamp(fog, 0.0, 1.0)), 1.0);
 
-  ALBEDO = bjs_lin(bjs_out.rgb);
+  ALBEDO = bjs_lin(bjs_out.rgb) * (1.0 + (EMIT_GAIN_WINDOW - 1.0) * hdrEmit * (1.0 - clamp(fog, 0.0, 1.0)));
 }

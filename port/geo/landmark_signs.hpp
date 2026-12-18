@@ -4,7 +4,7 @@
 // emitted as a panel quad plus one quad per glyph, sizes and corners as signage.ts signCorners / sign-plates.ts plateSize. Colours: a quad's rgb is its tint,
 // its a an ink code: 0 = a plain panel, 2 + (r6 << 12 | g6 << 6 | b6) = lettering of that colour (the signs-port shader cuts it out of its panel-less board).
 // `lit` (sign-plates.ts paint 'glow' + the plate shader's night mix) rides the ink code's mode digit (LIT_STEP below): self = the letters, back = the panel (letters stay dark), front = panel and letters.
-// `extruded` signs (GLBs from tools/signgen; 2 uses) are drawn by landmark_extruded.hpp (port/tools/sign-extruded.mjs bakes them). Not ported: signCut's distance gate (the tile range stands in).
+// `extruded` signs (GLBs from tools/signgen; 2 uses) are drawn by landmark_extruded.hpp (port/tools/sign-extruded.mjs bakes them). signCut's distance gate (landmarks.ts:2015) is ported in the shader: signs_port.cpp groups a landmark's signs by cut metres (mat "lmSign:<c|n>:<cut>"), UV2 carries each sign's anchor, signs-port.gdshaderinc drops it past `cut` (stateless: no 5 % hysteresis band).
 #pragma once
 #include <cmath>
 #include <string>

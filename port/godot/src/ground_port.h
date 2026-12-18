@@ -887,6 +887,7 @@ struct GroundMats {
       m->set_shader_parameter("glyphs", texOf(SignsBuilder::atlasKeyLm()));
       m->set_shader_parameter("ink", Vector3(1, 1, 1));
       m->set_shader_parameter("range", (float)gq::cfg().signRange);
+      { const size_t c = p.mat.find(':', 7); if (c != std::string::npos) m->set_shader_parameter("cut", (float)std::atof(p.mat.c_str() + c + 1)); }  // "lmSign:<c|n>:<cut m>" landmarks.ts signCut
       look(m);
     } else if (startsWith(p.mat, "shopSign:")) {  // signs.ts: the board's tint and the lettering's ink (shaders/port/signs-port.gdshaderinc; signs_port.cpp)
       const bool cull = p.mat.back() == 'c';
