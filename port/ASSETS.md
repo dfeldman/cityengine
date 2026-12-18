@@ -17,7 +17,12 @@ the game reads assets from directly. A city can then be improved, or a new one r
 The player picks which packs to download.
 
 **Advanced is an add-on.** Its manifest says `requires: ["paris-basic"]`, and it holds no copies of basic files. This
-is the default until the owner says otherwise.
+was confirmed by the owner on 2026-12-18.
+
+**Custom 3D (extruded) signs.** `node port/tools/sign-extruded.mjs` bakes every `model: 'signs/<name>.glb'` a landmark builder
+names into `port/assets/signs/ext-<name>.bin` and writes `ext-index.json` ({name: city}, from the builder's folder).
+`pack-lists.py` puts each one in its city's basic pack (a sign both cities use goes in shared), whether or not a logged ride
+loaded its tile. A new sign needs only its GLB (tools/signgen) and a builder naming it, then a rerun of the baker.
 
 ## Pack format
 

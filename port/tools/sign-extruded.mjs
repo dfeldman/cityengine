@@ -5,8 +5,18 @@
 //   node port/tools/sign-extruded.mjs [name...]     (from the repo root; default every sign a builder uses)
 // layout (little endian): "EXT1" u32 nPrims; per prim: u8 emissive, u8 idx32, u8 rgb[3] (sRGB), u32 nv, u32 ni, f32 min[3], f32 max[3], i16 pos[nv*3] (pad to 4),
 // i8 oct[nv*2] if !emissive (pad to 4), u16|u32 idx[ni] (pad to 4)
-import { readFileSync, writeFileSync } from 'node:fs'
-const NAMES = process.argv.slice(2).length ? process.argv.slice(2) : ['ghirardelli', 'galeries-lafayette']
+import { readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs'
+// every `model: 'signs/<name>.glb'` a landmark builder names, and its city from the builder's folder (landmarks/paris/ or landmarks/sf/);
+// written to port/assets/signs/ext-index.json { name: city } for port/tools/pack-lists.py (each sign goes in its own city's basic pack)
+const USED = {}
+const scan = (dir) => { for (const f of readdirSync(dir)) { const p = `${dir}/${f}`; if (statSync(p).isDirectory()) scan(p); else if (p.endsWith('.ts'))
+  for (const m of readFileSync(p, 'utf8').matchAll(/model:\s*'signs\/([\w-]+)\.glb'/g)) {
+    const city = p.includes('/landmarks/paris/') ? 'paris-centre' : p.includes('/landmarks/sf/') ? 'san-francisco' : null
+    if (USED[m[1]] && USED[m[1]] !== city) USED[m[1]] = null; else if (!(m[1] in USED)) USED[m[1]] = city   // used by both cities: shared (null)
+  } } }
+scan('src/render/landmarks')
+writeFileSync('port/assets/signs/ext-index.json', JSON.stringify(Object.fromEntries(Object.entries(USED).sort()), null, 1) + '\n')
+const NAMES = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(USED).sort()
 const srgb = (c) => Math.round(255 * (c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055))
 const pad4 = (n) => (n + 3) & ~3
 for (const name of NAMES) {

@@ -132,6 +132,15 @@ def main():
         lists[f'{city}-advanced'] = adv - basic
     # shop interiors live in the advanced packs, not shared, even when a ride logged them
     shared -= walk('public/shop-interiors')
+    # custom 3D (extruded) landmark signs: each goes in the basic pack of the city whose builders name it (sign-extruded.mjs writes the index),
+    # whether or not a logged ride loaded its tile; a sign both cities use (null) stays in shared
+    ext = json.load(open(os.path.join(REPO, 'port/assets/signs/ext-index.json')))
+    for name, city in ext.items():
+        rel = f'port/assets/signs/ext-{name}.bin'
+        if city in CITIES:
+            lists[f'{city}-basic'].add(rel); shared.discard(rel); lists[f'{city}-advanced'].discard(rel)
+        else:
+            shared.add(rel)
     # whole catalogues a ride picks from at random: a short ride reads only some (the 10-minute SF ride found 4 more)
     for cat in ('plants',):
         idx = 'kits/assetkit/public/' + cat + '/index.json'
