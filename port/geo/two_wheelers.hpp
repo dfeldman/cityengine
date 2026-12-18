@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <unordered_map>
 #include <vector>
 #include "js_trig.hpp"
 #include "models.hpp"
@@ -57,6 +58,41 @@ inline const double RIDER_BOTTOMS[4][3] = {{0.18, 0.22, 0.35}, {0.12, 0.12, 0.14
 // two-wheelers.ts:279 a rider's four colours by seed (the vehicle's id)
 struct RiderLook { const double *skin, *top, *bottom, *hair; };
 inline RiderLook riderLook(double seed) { return {pick(RIDER_SKINS, hash01(seed, 1)), pick(RIDER_TOPS, hash01(seed, 2)), pick(RIDER_BOTTOMS, hash01(seed, 3)), pick(RIDER_HAIRS, hash01(seed, 4))}; }
+
+// two-wheelers.ts:36-38 lean into a turn: roll = LEAN * speed * turn rate / g, at most LEAN_MAX (tunable)
+constexpr double LEAN = 0.7, LEAN_MAX = 0.25, LEAN_EASE = 4;   // :37 :38; :241 `dt * 4`
+// two-wheelers.ts:39-45 paints per type, by vehicle id
+inline const double PAINT_KICK[4][3] = {{0.12, 0.12, 0.13}, {0.2, 0.6, 0.35}, {0.85, 0.85, 0.82}, {0.9, 0.35, 0.1}};
+inline const double PAINT_VESPA[6][3] = {{0.62, 0.82, 0.72}, {0.85, 0.1, 0.1}, {0.94, 0.92, 0.86}, {0.2, 0.3, 0.55}, {0.14, 0.14, 0.15}, {0.95, 0.75, 0.2}};
+inline const double PAINT_MOTO[5][3] = {{0.1, 0.1, 0.11}, {0.7, 0.08, 0.08}, {0.2, 0.25, 0.5}, {0.55, 0.56, 0.58}, {0.9, 0.5, 0.1}};
+inline const double PAINT_CRUISER[5][3] = {{0.08, 0.08, 0.09}, {0.45, 0.06, 0.08}, {0.85, 0.85, 0.83}, {0.12, 0.18, 0.3}, {0.35, 0.36, 0.38}};
+// two-wheelers.ts:259 pick(PAINT[w], hash01(v.id, 5)): the vehicle's own frame colour
+inline const double* paintOf(Kind k, double id) {
+  const double h = hash01(id, 5);
+  return k == KICK_K ? pick(PAINT_KICK, h) : k == VESPA_K ? pick(PAINT_VESPA, h) : k == MOTO_K ? pick(PAINT_MOTO, h) : pick(PAINT_CRUISER, h);
+}
+
+// two-wheelers.ts:121 `lean` / :233-258 the per-vehicle roll, from the heading's change frame to frame (smoothed); a vehicle not seen in a frame is forgotten (:258)
+struct LeanTracks {
+  struct T { double heading = 0, roll = 0; long seen = 0; };
+  std::unordered_map<long, T> map;
+  long frame = 0;
+  void beginFrame() { frame++; }   // :195 this.frame++
+  /** :233-241: the roll of vehicle `id` this frame (heading `heading`, `speed` m/s, `dt` s) */
+  double step(long id, double heading, double speed, double dt) {
+    auto it = map.find(id);
+    if (it == map.end()) { T t; t.heading = heading; it = map.emplace(id, t).first; }   // :235
+    T& t = it->second;
+    double dh = heading - t.heading;
+    while (dh > 3.14159265358979323846) dh -= 3.14159265358979323846 * 2;
+    while (dh < -3.14159265358979323846) dh += 3.14159265358979323846 * 2;
+    const double want = dt > 0 && std::fabs(dh) < 0.5 ? std::max(-LEAN_MAX, std::min(LEAN_MAX, -LEAN * speed * (dh / dt) / 9.8)) : 0;   // :240
+    t.roll += (want - t.roll) * std::min(1.0, dt * LEAN_EASE);   // :241
+    t.heading = heading; t.seen = frame;
+    return t.roll;
+  }
+  void endFrame() { for (auto it = map.begin(); it != map.end();) { if (it->second.seen != frame) it = map.erase(it); else ++it; } }   // :258
+};
 
 // models.ts ROLE (two-wheelers.ts:107): paint is the machine's own colour (BODY = recoloured per copy), the rest fixed
 inline void roleOf(Role r, Rgb& c, double& tag) {

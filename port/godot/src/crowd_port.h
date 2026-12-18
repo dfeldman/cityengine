@@ -43,7 +43,7 @@ class CrowdFleet {
   int dinerVariants() const;
   // two-wheelers.ts update: the rider of a machine of type `kind` (geo::twowheel::Kind), seated / standing at the machine's mount: `at` its origin (TS frame), `heading`, `pitch` its pose, `id` the vehicle's
   // (hash01(id, 9) picks one of the pose's bodies, the colours come from the id). True if drawn (a body of the pose is built and the machine is in range), else the caller keeps its stand-in.
-  bool drawRide(int kind, long id, double x, double y, double z, double heading, double pitch);
+  bool drawRide(int kind, long id, double x, double y, double z, double heading, double pitch, double roll = 0);
   // the measured fit of the first body of `kind`'s pose (two-wheelers.ts:153 `variants.find(pose).fit`); false until that body is built
   bool rideFit(int kind, geo::twowheel::Fit& out) const;
   int rideBodiesBuilt() const;

@@ -6,7 +6,7 @@
  *
  * One line per type: { kind, tris, nv, sums:{P,N,U,C,I}, mount:{root,grip,foot} } (position-weighted sums so a reordered vertex or index shows).
  */
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { mountFor, twoWheelerParts, type PartRole } from 'avatarkit'
 import { MeshBuilder } from '../../src/render/buildings.ts'
@@ -36,6 +36,47 @@ for (const w of ['kick', 'vespa', 'moto', 'cruiser'] as const) {
     sums: { P: wsum(m.positions), N: wsum(m.normals), U: wsum(m.uvs), C: wsum(m.colors), I: wsum(m.indices) },
     mount: { root: mount.root.asArray(), grip: mount.grip.asArray(), foot: mount.foot.asArray() } }))
 }
+
+// ---- paint (two-wheelers.ts PAINT / hash01 / pick) and the lean (the update() body :233-241), evaluated from the source text so a retuned constant shows ----
+const src = readFileSync('src/render/two-wheelers.ts', 'utf8')
+const grab = (re: RegExp): string => { const m = src.match(re); if (!m) throw new Error('two-wheelers.ts: no ' + re); return m[0] }
+const body = [grab(/const LEAN = [\d.]+/), grab(/const LEAN_MAX = [\d.]+/), grab(/const PAINT: Record<TwoWheel, Rgb\[\]> = \{[\s\S]*?\n\}/).replace(/: Record<TwoWheel, Rgb\[\]>/, ''),
+  grab(/const hash01 = [^\n]*/).replace(/\(a: number, b: number\): number/, '(a, b)'), grab(/const pick = [^\n]*/).replace(/<T>\(list: readonly T\[\], h: number\): T/, '(list, h)')].join('\n')
+const ev = new Function(body + '\nreturn { LEAN, LEAN_MAX, PAINT, hash01, pick }')() as { LEAN: number; LEAN_MAX: number; PAINT: Record<string, number[][]>; hash01: (a: number, b: number) => number; pick: (l: number[][], h: number) => number[] }
+for (const w of ['kick', 'vespa', 'moto', 'cruiser']) {
+  const ids = [...Array(200).keys()].concat([1234, 98765])
+  lines.push(JSON.stringify({ t: 'paint', kind: w, ids, c: ids.map((id) => ev.pick(ev.PAINT[w], ev.hash01(id, 5))) }))
+}
+{
+  // three vehicles over 150 frames of dt 1/60..1/30: a steady left curve, an S-bend across the heading wrap at pi, and one that vanishes frames 60..80 (forgotten, then starts at roll 0)
+  const roll = new Map<number, { heading: number; roll: number; seen: number }>()
+  let frame = 0
+  const out: number[][] = []
+  for (let f = 0; f < 150; f++) {
+    frame++
+    const dt = f % 3 === 0 ? 1 / 30 : 1 / 60
+    const veh = [
+      { id: 3, heading: 0.4 + 0.02 * f, speed: 6 },
+      { id: 7, heading: 3.0 + 0.5 * Math.sin(f * 0.1) + 0.2 * Math.sin(f * 0.1 + 1) * f / 50, speed: 9 },
+      ...(f >= 60 && f < 80 ? [] : [{ id: 11, heading: -3.0 - 0.01 * f * (f > 100 ? 40 : 1), speed: 3.5 }]),
+    ]
+    const row: number[] = []
+    for (const v of veh) {
+      let t = roll.get(v.id)
+      if (!t) { t = { heading: v.heading, roll: 0, seen: 0 }; roll.set(v.id, t) }
+      let dh = v.heading - t.heading
+      while (dh > Math.PI) dh -= Math.PI * 2
+      while (dh < -Math.PI) dh += Math.PI * 2
+      const want = dt > 0 && Math.abs(dh) < 0.5 ? Math.max(-ev.LEAN_MAX, Math.min(ev.LEAN_MAX, -ev.LEAN * v.speed * (dh / dt) / 9.8)) : 0
+      t.roll += (want - t.roll) * Math.min(1, dt * 4)
+      t.heading = v.heading; t.seen = frame
+      row.push(v.id, v.heading, v.speed, t.roll)
+    }
+    for (const [id, t] of roll) if (t.seen !== frame) roll.delete(id)
+    out.push([dt, ...row])
+  }
+  lines.push(JSON.stringify({ t: 'lean', frames: out }))
+}
 mkdirSync(dirname(OUT), { recursive: true })
 writeFileSync(OUT, lines.join('\n') + '\n')
-console.log(OUT, lines.map((l) => JSON.parse(l).tris).join(','), 'tris')
+console.log(OUT, lines.slice(0, 4).map((l) => JSON.parse(l).tris).join(','), 'tris')

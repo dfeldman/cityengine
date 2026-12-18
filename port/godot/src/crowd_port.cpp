@@ -489,7 +489,7 @@ void CrowdFleet::rider(double crank, double speed, bool coasting, double steer) 
 }
 
 // two-wheelers.ts update: the rider of a machine (Matrix.Translation(mount.root) * the machine's matrix)
-bool CrowdFleet::drawRide(int kind, long id, double x, double y, double z, double heading, double pitch) {
+bool CrowdFleet::drawRide(int kind, long id, double x, double y, double z, double heading, double pitch, double roll) {
   Impl& m = *I;
   if (m.boxes || m.rvars.empty()) return false;
   const int pose = geo::twowheel::poseOf((geo::twowheel::Kind)kind);
@@ -500,7 +500,7 @@ bool CrowdFleet::drawRide(int kind, long id, double x, double y, double z, doubl
   Impl::Variant& v = m.rvars[(size_t)list[(size_t)std::floor(geo::twowheel::hash01((double)id, 9) * nl) % (size_t)nl]];   // :250 hash01(v.id, 9)
   if (v.n >= v.cap) { v.over++; m.rDrawn++; return true; }   // grown at end(), as the walkers'
   const geo::twowheel::Vec3 root = geo::twowheel::mountFor((geo::twowheel::Kind)kind, &v.fit).root;   // :254 each body sits by its own measure
-  const Basis b = Basis(Vector3(0, 1, 0), (float)heading) * Basis(Vector3(1, 0, 0), (float)-pitch);   // the machine's own basis (ride_port.cpp putInstance)
+  const Basis b = Basis(Vector3(0, 1, 0), (float)heading) * Basis(Vector3(1, 0, 0), (float)-pitch) * Basis(Vector3(0, 0, 1), (float)roll);   // the machine's own basis (two-wheelers.ts:244: yaw, pitch, roll) (ride_port.cpp putInstance)
   const Vector3 at = Vector3((float)x, (float)y, (float)z) + b.xform(Vector3((float)root.x, (float)root.y, (float)root.z));
   const geo::twowheel::RiderLook L = geo::twowheel::riderLook((double)id);   // :281
   m.put(v, v.n, b, 1.0, at, packRgbF(L.skin), packRgbF(L.top), packRgbF(L.bottom), packRgbF(L.hair),

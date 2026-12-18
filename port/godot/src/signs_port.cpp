@@ -5,6 +5,7 @@
 #include "landmarks_port.h"
 #include "../../geo/signs.hpp"
 #include "../../geo/landmark_signs.hpp"
+#include "../../geo/landmark_extruded.hpp"
 #include "../../geo/sign_letters.hpp"
 #include "../../geo/prepare.hpp"
 #include "../../geo/ride/graph.hpp"
@@ -34,7 +35,7 @@ std::string fmtInk(const sg::Tint& t, bool cull) {
 
 struct SignsBuilder::Impl {
   const geo::CityData* cd = nullptr; geo::City* city = nullptr; double TILE = 200; bool on = false, debug = false, letters = true;
-  std::string cityId;
+  std::string cityId, root;
   sg::RegionSigns reg;
   std::unique_ptr<sg::Signs> signs;
   geo::letters::Glyphs glyphs, glyphsLm;  // glyphsLm: the landmark signs' page (glyphs-lm.json)
@@ -85,7 +86,7 @@ long SignsBuilder::builtSigns() const { return I ? I->nBoards.load() : 0; }
 
 void SignsBuilder::init(const geo::CityData& cd, geo::City& city, const std::string& root) {
   I.reset(new Impl()); Impl& m = *I;
-  m.cd = &cd; m.city = &city; m.TILE = cd.TILE; m.debug = envOn("GP_DEBUG") || envOn("GP_SIGNDEBUG");
+  m.root = root; m.cd = &cd; m.city = &city; m.TILE = cd.TILE; m.debug = envOn("GP_DEBUG") || envOn("GP_SIGNDEBUG");
   if (!gq::cfg().shopSigns || envOn("GP_NOSIGNS")) return;  // game.ts:1266 off 'signs'
   m.letters = gq::cfg().signLetters != 0;
   m.cityId = cd.index["id"].type == geo::Json::Str ? cd.index["id"].s : cd.city;
@@ -155,11 +156,11 @@ void SignsBuilder::addWalls(const std::string& key, std::map<double, std::vector
 void SignsBuilder::landmarkSigns(const std::string& name, int tx, int tz, const lmk::Output& lm, TileGround& out) {
   if (!I || !I->on || lm.signs.empty() || I->glyphsLm.lm.empty()) return;
   Impl& m = *I;
-  geo::MeshBuilder cull, both;
-  long quads = 0, skipped = 0;
+  geo::MeshBuilder cull, both, ext;  // ext: the extruded signs' lettering and bulbs (landmarks.ts loadSignModel), one part of plain geometry
+  long quads = 0, skipped = 0, extTris = 0;
   for (const lmk::Output::Sign& q : lm.signs) {
     geo::PlacedSign ps; geo::SignSpec& sp = ps.spec;
-    sp.type = q.type; sp.text = q.text; sp.face = q.face; sp.weight = q.weight; sp.lit = q.lit; sp.h = q.h;
+    sp.type = q.type; sp.text = q.text; sp.model = q.model; sp.face = q.face; sp.weight = q.weight; sp.lit = q.lit; sp.h = q.h;
     auto col = [](const double* c) { return geo::V3{c[0], c[1], c[2]}; };
     if (q.hasColour) sp.colour = col(q.colour);
     if (q.hasPanel) sp.panel = col(q.panel);
@@ -172,9 +173,27 @@ void SignsBuilder::landmarkSigns(const std::string& name, int tx, int tz, const 
     if (q.twoSided) sp.twoSided = true;
     sp.hasRing = q.hasRing; if (q.hasBelow) sp.ringBelow = q.below;
     ps.x = q.x; ps.y = q.y; ps.z = q.z; ps.heading = q.heading;
+    if (q.type == "extruded") {  // landmarks.ts:1975 the GLB tools/signgen baked, here port/assets/signs/ext-<name>.bin (port/tools/sign-extruded.mjs)
+      long t = 0;
+      if (!q.model.empty()) {
+        try { t = geo::landmark_extruded::append(geo::cityReadFile(m.root + "/port/assets/signs/" + geo::landmark_extruded::assetOf(q.model)), ps, q.scale, ext); }
+        catch (const std::exception& e) { UtilityFunctions::printerr(String("extruded sign ") + String(q.model.c_str()) + ": " + e.what()); }
+      }
+      if (m.debug) std::fprintf(stderr, "[lmsigns] extruded '%s' %s at x=%.1f y=%.1f z=%.1f heading=%.2f: %ld tris\n", q.text.c_str(), q.model.c_str(), q.x, q.y, q.z, q.heading, t);
+      extTris += t; if (!t) skipped++;
+      continue;
+    }
     const int n = geo::landmark_signs::build(m.glyphsLm, ps, q.scale, cull, both);
     if (m.debug && q.lit != "none" && n >= 0) std::fprintf(stderr, "[lmsigns] lit %s '%s' at x=%.1f y=%.1f z=%.1f heading=%.2f\n", q.lit.c_str(), q.text.c_str(), q.x, q.y, q.z, q.heading);
     if (n < 0) skipped++; else quads += n;
+  }
+  if (!ext.indices.empty()) {
+    Part p; p.name = "lmextruded:" + name; p.mat = "cartoonStatic"; p.tag = "solid"; p.pri = 0;  // the lettering lit like a landmark's own surfaces; the bulbs carry EMIT
+    p.d = pack(ext, true);
+    p.nv = p.d.P.size(); p.nt = p.d.I.size() / 3;
+    p.mesh = toMesh(p.d, false);
+    p.d = PackedMesh();
+    out.parts.push_back(std::move(p));
   }
   m.nLmSigns += (long)lm.signs.size() - skipped; m.nLmQuads += quads; m.nLmSkipped += skipped;
   long tris = 0;

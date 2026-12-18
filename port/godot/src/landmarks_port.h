@@ -43,7 +43,7 @@ struct Output {
   /** landmarks.ts:1852 MeshBuilder.signs (raiseSigns): each sign the model asked for, placed like a vertex (x, y, z in the city frame; heading = the model's heading + its turn; `scale` the placement's),
    *  with the spec's fields the renderer draws (signs_port.cpp landmarkSigns builds the quads; geo/landmark_signs.hpp). has* = the optional was set */
   struct Sign {
-    std::string type, text, face, weight, below, lit; double h = 0, x = 0, y = 0, z = 0, heading = 0, scale = 1;
+    std::string type, text, face, weight, below, lit, model; double h = 0, x = 0, y = 0, z = 0, heading = 0, scale = 1;
     double colour[3] = {0.95, 0.94, 0.92}, panel[3] = {0, 0, 0}, halo[3] = {0, 0, 0}, standoff = 0.06, w = 0, tracking = 0;
     bool hasColour = false, hasPanel = false, hasHalo = false, hasStandoff = false, hasW = false, hasTracking = false, italic = false, vertical = false, twoSided = false, hasRing = false, hasBelow = false;
   };

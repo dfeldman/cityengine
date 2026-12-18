@@ -74,10 +74,12 @@ using namespace godot;
 // TODO(tours): tour mode (src/game/tour.ts, src/city/*/tours.ts) is not ported; the platform's hands-off rider has no tour (game.ts `deliveries = !opts.tour`): its destinations are the deliveries (game/deliveries.hpp).
 // TODO(city.ts): tiles carry what city_port.cpp carries (buildings + a plain ground grid); see its TODO list.
 // TODO(streaming): the whole region's tile JSON is read at start (CityData::load is one-shot), only the meshes are streamed.
-// TODO(rider): placeholder capsule + box; lean sign unchecked against the TS (Babylon is left-handed), no pedalling / steer animation.
+// TODO(rider): placeholder capsule + box, no pedalling / steer animation. (The lean sign is checked: rider.ts:515 `lean` negative to the right, body rolled about Forward = +z in the TS frame, which the one root flip F carries over; the same numeric Basis(Z, lean) here.)
 
 namespace {
 // tunables
+// two-wheelers.ts:34 RANGE (tunable): a two-wheeler further than this from the camera is not drawn at all (the TS has no impostor; crowd_port.cpp RIDE_RANGE is the same number)
+constexpr double RIDE_RANGE = 120;
 constexpr double SIM_DT = 1.0 / 60;         // real-time mode: sim step (the golden uses 0.05; any dt works, the frame loop takes the dt of the frame)
 constexpr double ADOPT_MS = 3, ADOPT_HOLD_MS = 3, ADOPT_SKIP_DRAW_MS = 10;  // main thread: stop adopting finished tiles after this much in one frame (ADOPT_HOLD_MS while the start hold waits on the tile under the rider)
 // TEST-ONLY watchdog (not the game's): tools/trainer-soak.ts's own criterion, a rider under 0.3 m/s for more than 20 s while not held
@@ -364,7 +366,8 @@ struct RidePort::Impl {
   Fleet fCar, fBus, fTwo, fWalk, fCycle;
   Fleet fTwoM[4];  // two_wheelers.hpp: one procedural machine mesh per type (kick, vespa, moto, cruiser) when scooters are on (quality.h scooters; GP_NOSCOOTERS=1 = the box stand-in fTwo)
   bool scoot = false;
-  struct RideAt { int kind; long id; double x, y, z, heading, pitch; };
+  struct RideAt { int kind; long id; double x, y, z, heading, pitch, roll; };
+  geo::twowheel::LeanTracks lean;  // two-wheelers.ts:121 each two-wheeler's heading and roll, for the lean into its turns
   std::vector<RideAt> ridePending;  // this frame's two-wheelers, their riders drawn after CrowdFleet::begin (which zeroes the frame's instances)
   bool ridersFitted = false;  // the machines rebuilt round the first rider body of each pose (two-wheelers.ts:153), once those bodies are baked
   Node3D* simRoot = nullptr;
@@ -409,9 +412,9 @@ static void makeFleet(Node3D* root, RidePort::Impl::Fleet& f, const char* name, 
   root->add_child(f.node);
 }
 // one instance: yaw (heading), pitch (nose up), scale (sx, sy, sz), custom colour data
-static inline void putInstance(RidePort::Impl::Fleet& f, double x, double y, double z, double heading, double pitch, double sx, double sy, double sz, float c0, float c1, float c2, float c3) {
+static inline void putInstance(RidePort::Impl::Fleet& f, double x, double y, double z, double heading, double pitch, double sx, double sy, double sz, float c0, float c1, float c2, float c3, double roll = 0) {
   if (f.n >= f.cap) return;
-  const Basis b = Basis(Vector3(0, 1, 0), (float)heading) * Basis(Vector3(1, 0, 0), (float)-pitch);
+  const Basis b = Basis(Vector3(0, 1, 0), (float)heading) * Basis(Vector3(1, 0, 0), (float)-pitch) * Basis(Vector3(0, 0, 1), (float)roll);   // two-wheelers.ts:244 RotationYawPitchRoll: roll first, then pitch, then yaw
   const Vector3 a = b.get_column(0) * (float)sx, u = b.get_column(1) * (float)sy, w = b.get_column(2) * (float)sz;
   float* d = f.buf.ptrw() + (int64_t)f.n * 16;
   d[0] = a.x; d[1] = u.x; d[2] = w.x; d[3] = (float)x;
@@ -442,6 +445,7 @@ void drawSims(RidePort::Impl& m, double dtDraw) {
   char dsmBuf[256]; int dsmLen = 0; double dsmT = nowMs();
   auto DSM = [&](const char* n) { if (!geo::profOn()) return; const double t = nowMs(); if (dsmLen < 220) dsmLen += std::snprintf(dsmBuf + dsmLen, sizeof dsmBuf - dsmLen, " %s=%.1f", n, t - dsmT); dsmT = t; };
   m.blobs.begin();
+  m.lean.beginFrame();
   if (m.cars) m.cars->begin(dtDraw, m.camX, m.camZ, m.haveCam);
   for (auto& vp : m.traffic->all()) {
     Vehicle& v = *vp;
@@ -461,12 +465,16 @@ void drawSims(RidePort::Impl& m, double dtDraw) {
     }
     if (v.kind == VehicleKind::Bus) { const Size sz = v.size ? *v.size : SIZE_bus; putInstance(m.fBus, v.at.x, y, v.at.z, v.heading, pitch, sz.wid, 1, sz.len, cr, cg, cb, 0); }
     else if (v.ride != TwoWheel::None && m.scoot) {
-      putInstance(m.fTwoM[(int)v.ride], v.at.x, y, v.at.z, v.heading, pitch, 1, 1, 1, cr, cg, cb, 0);  // two-wheelers.ts machine(): true size
-      if (m.ridersFitted && m.crowdF) m.ridePending.push_back({(int)v.ride, (long)v.id, v.at.x, y, v.at.z, v.heading, pitch});  // two-wheelers.ts:247 its rider at the mount (drawn once the crowd's begin() has cleared the frame)
+      if (m.haveCam && std::hypot(v.at.x - m.camX, v.at.z - m.camZ) > RIDE_RANGE) continue;   // two-wheelers.ts:198 RANGE: further than this from the camera, neither machine nor rider is drawn (no impostor in the TS)
+      const double roll = m.lean.step((long)v.id, v.heading, v.speed, dtDraw);   // two-wheelers.ts:233 leaning into the turn
+      const double* pc = geo::twowheel::paintOf((geo::twowheel::Kind)(int)v.ride, (double)v.id);   // :259 the vehicle's own frame colour
+      putInstance(m.fTwoM[(int)v.ride], v.at.x, y, v.at.z, v.heading, pitch, 1, 1, 1, (float)pc[0], (float)pc[1], (float)pc[2], 0, roll);  // two-wheelers.ts machine(): true size
+      if (m.ridersFitted && m.crowdF) m.ridePending.push_back({(int)v.ride, (long)v.id, v.at.x, y, v.at.z, v.heading, pitch, roll});  // two-wheelers.ts:247 its rider at the mount (drawn once the crowd's begin() has cleared the frame)
     }
     else if (v.ride != TwoWheel::None) { const Size sz = v.size ? *v.size : TWO_SIZE[(int)v.ride]; putInstance(m.fTwo, v.at.x, y, v.at.z, v.heading, pitch, sz.wid, 1, sz.len, cr, cg, cb, 0); }
     else { const Size sz = v.size ? *v.size : SIZE_car; putInstance(m.fCar, v.at.x, y, v.at.z, v.heading, pitch, sz.wid, 1, sz.len, cr, cg, cb, 0); }
   }
+  m.lean.endFrame();   // two-wheelers.ts:258
   DSM("traffic");
   if (m.cars) { m.cars->drawParked([rc](double x, double z) { return rc->heightAt(x, z); }, m.haveOut ? m.out.at.x : m.camX, m.haveOut ? m.out.at.z : m.camZ); m.cars->end(); }
   DSM("parked");
@@ -483,7 +491,7 @@ void drawSims(RidePort::Impl& m, double dtDraw) {
       m.ridersFitted = true;
     }
   }
-  if (m.crowdF) for (const auto& r : m.ridePending) m.crowdF->drawRide(r.kind, r.id, r.x, r.y, r.z, r.heading, r.pitch);
+  if (m.crowdF) for (const auto& r : m.ridePending) m.crowdF->drawRide(r.kind, r.id, r.x, r.y, r.z, r.heading, r.pitch, r.roll);
   m.ridePending.clear();
   for (auto& wp : m.crowd->all()) {
     const Walker& w = *wp;
