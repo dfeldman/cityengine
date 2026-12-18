@@ -13,6 +13,7 @@
 #include <memory>
 #include <unordered_map>
 #include <unordered_set>
+#include "beach_surf.hpp"
 #include "city_data.hpp"
 #include "garden_tiles.hpp"
 #include "grade.hpp"
@@ -427,6 +428,8 @@ class City {
 
   // `v3dir`: the bake's v3/ directory ("public/cities/<id>/v3/"), for the coarse ground's sidecar terrain.bin (tilestore.ts:17 readTerrainBin)
   City(const Json& index_, const Json& regions_, const std::string& v3dir = "") : index(index_), regions(regions_) {
+    // adapt.ts:32 adaptIndex: the sea's surface in the code frame, sea = -datumMsl (the bake writes datumMsl only for a city with a sea)
+    if (index["sea"].type != Json::Num && index["datumMsl"].type == Json::Num) { Json s; s.type = Json::Num; s.n = -index["datumMsl"].n; index.o.emplace_back("sea", std::move(s)); }
     regionId = index["region"].type == Json::Str ? index["region"].s : "";
     region = regionMerged(regions, regionId);
     if (index["origin"].type == Json::Obj) proj = Projection({index["origin"]["lat"].n, index["origin"]["lon"].n});
@@ -472,6 +475,8 @@ class City {
     }
     if (WG_ON && !quayWalls.empty()) { wallGround.reset(new WallGround(quayWalls)); terrain->setWalls(wallGround.get()); }
     if (!quayWalls.empty()) waterWalls.reset(new WallGround(quayWalls, WATER_WALL_LAND));
+    // game.ts:655 the sandy beaches' coastline and the beach face it gives the ground (the elevation data has the sand 3 m over the sea at the waterline)
+    if (auto ramp = beachsurf::shoreFromIndex(index)) terrain->setShore(std::move(ramp));
     // RIVER_CLAMP (city.ts:2592): inside a river's outline the ground is held RIVER_CLAMP under the sheet, except on a quay wall's land side
     {
       std::vector<size_t> riv;
