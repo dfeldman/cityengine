@@ -64,6 +64,7 @@
 #include "statues_port.h"
 #include "cars_port.h"
 #include "crowd_port.h"
+#include "dogs_port.h"
 #include "blobs_port.h"
 
 using namespace godot;
@@ -1401,10 +1402,15 @@ void RidePort::_process(double delta) {
       const Vector3 eye((float)o.eye.x, (float)o.eye.y + eyeLift, -(float)o.eye.z), tg((float)o.target.x, (float)o.target.y + eyeLift * 0.9f, -(float)o.target.z);
       static const bool carCam = std::getenv("GP_CARCAM") != nullptr;
       static const bool tramCam = std::getenv("GP_TRAMCAM") != nullptr;  // (test: the camera beside the street car nearest the rider, to look at it)
+      static const bool dogCam = std::getenv("GP_DOGCAM") != nullptr; cityport::NearDog nd;
       double cx, cy, cz, ch;
       if (tramCam && m.trams && m.trams->nearestCar(cx, cy, cz, ch)) {
         const Vector3 car((float)cx, (float)cy + 1.5f, -(float)cz), off((float)(std::cos(ch) * 11.0 + std::sin(ch) * -9.0), 3.5f, -(float)(-std::sin(ch) * 11.0 + std::cos(ch) * -9.0));
         cam->look_at_from_position(car + off, car, Vector3(0, 1, 0));
+      } else if (dogCam && cityport::nearestDog(nd)) {   // (test: the camera 1.6 m off the nearest drawn dog, GP_DOGCAM=side angle in degrees from its heading)
+        const double a = nd.heading + std::atof(std::getenv("GP_DOGCAM")) * 3.14159265 / 180.0, D = 1.6;
+        const Vector3 dog((float)nd.x, (float)nd.y + 0.35f, -(float)nd.z), off((float)(std::sin(a) * D), 0.35f, -(float)(std::cos(a) * D));
+        cam->look_at_from_position(dog + off, dog, Vector3(0, 1, 0));
       } else if (carCam && m.cars && m.cars->nearestCar(cx, cy, cz, ch)) {   // (test: the camera behind and beside the carkit car nearest the rider, lettered ones first)
         const Vector3 car((float)cx, (float)cy + 1.0f, -(float)cz), off((float)(std::sin(ch) * -7.0 + std::cos(ch) * 3.5), 2.2f, -(float)(std::cos(ch) * -7.0 - std::sin(ch) * 3.5));
         cam->look_at_from_position(car + off, car, Vector3(0, 1, 0));

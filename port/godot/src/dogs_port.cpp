@@ -45,6 +45,9 @@ Transform3D toTransform(const geo::avatarkit::bjs::Matrix& M) {
 Color hexColor(const char* h) { return Color::html(h); }
 }  // namespace
 
+NearDog g_nearDog;
+bool nearestDog(NearDog& o) { o = g_nearDog; return g_nearDog.ok; }
+
 struct DogsPort::Impl {
   struct Draw {
     const gd::Walking* key = nullptr; gd::Breed* breed = nullptr;
@@ -271,6 +274,12 @@ void DogsPort::update(double dt, double rx, double rz) {
   m.walks->update(dt, m.in, rx, rz, nullptr);
   m.in.clear();
   m.sync();
+  if (std::getenv("GP_DOGCAM") || std::getenv("GP_DOGPOS")) {   // opt-in test aid: the nearest drawn dog (TS frame x,y,z), for GP_DOGCAM in ride_port and the DOGPOS line
+    double best = 1e18; const gd::Walking* bk = nullptr;
+    for (const auto& kv : m.walks->live()) { const gd::Walking& k = *kv.second; if (std::isnan(k.pos.x)) continue; const double d = std::hypot(k.pos.x - rx, k.pos.z - rz); if (d < best) { best = d; bk = &k; } }
+    g_nearDog.ok = bk != nullptr;
+    if (bk) { g_nearDog = {true, bk->pos.x, bk->pos.y, bk->pos.z, bk->heading}; if (std::getenv("GP_DOGPOS")) std::fprintf(stderr, "DOGPOS x=%.2f y=%.2f z=%.2f heading=%.2f dist=%.1f\n", bk->pos.x, bk->pos.y, bk->pos.z, bk->heading, best); }
+  }
   m.liveNow = (int)m.walks->walkingCount();
   m.maxLive = std::max(m.maxLive, m.liveNow); m.maxDrawn = std::max(m.maxDrawn, m.drawnNow);
   m.clock += dt;
@@ -282,6 +291,8 @@ void DogsPort::update(double dt, double rx, double rz) {
   }
 }
 
+// dog-walks.ts:103 where(): the rider's bump check (game.ts:4129); ride_port has no pedestrian bump yet, so nothing calls it
+bool DogsPort::where(int id, double& x, double& z, double& heading, double hand[2]) const { return I->walks && I->walks->where(id, x, z, heading, hand); }
 int DogsPort::live() const { return I->liveNow; }
 int DogsPort::drawn() const { return I->drawnNow; }
 

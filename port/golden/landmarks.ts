@@ -1729,6 +1729,9 @@ import { LT13_KEYS } from './lmt13.ts'
     { hx: 22, hz: 10, height: 0, ring: rr(22, 10) }, { hx: 30, hz: 20, height: 55, ring: rrAt(30, 20, -0.6, 10, 5), grade: 1.2 },
     { hx: 6, hz: 6, height: 10 }, { hx: 40, hz: 36, height: 28, grade: 0.8 }]
   for (const k of LT13_KEYS) for (const fit of T13FITS) lm(k, SF_BUILDERS[k], fit)
+  // notable.ts:9476 gguLaw's sign is only on the 'entrance' edge, which needs a notched ring (an inner back edge): no T13FITS reaches it
+  const NOTCH = [{ x: -15, z: -10 }, { x: -3, z: -10 }, { x: -3, z: 0 }, { x: 15, z: 0 }, { x: 15, z: 12 }, { x: -15, z: 12 }]
+  if (LT13_KEYS.includes('gguLaw_536_Mission')) lm('gguLaw_536_Mission', SF_BUILDERS['gguLaw_536_Mission'], { hx: 15, hz: 11, height: 20, ring: NOTCH })
 }
 // lmT27: SF long tail (port/golden/lmt27.ts, port/geo/landmarks/sf_lmt27.hpp)
 import { LT27, LT27_L, LT27_DUMB } from './lmt27.ts'

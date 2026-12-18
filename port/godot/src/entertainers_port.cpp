@@ -94,6 +94,7 @@ void EntertainersBuilder::tile(const std::string& key, int tx, int tz, TileGroun
   const se::HeightFn hAt = [&terrain](double x, double z) { return terrain.heightAt(x, z); };
   const std::vector<se::Spot> spots = se::layerBuild(near, around, rect, m.hot, m.region, hAt);
   for (const se::Spot& s : spots) { EntSpot e; e.x = s.x; e.y = s.y; e.z = s.z; e.yaw = s.yaw; e.act = (int)s.act; e.hot = s.hasAt; out.entSpots.push_back(e); }
+  if (envOn("GP_ENTSPOTS")) for (const se::Spot& s : spots) std::fprintf(stderr, "ENTSPOT act=%d x=%.1f y=%.1f z=%.1f yaw=%.2f hot=%d\n", (int)s.act, s.x, s.y, s.z, s.yaw, (int)s.hasAt);   // opt-in: aim GP_START_XZ / GP_SHOT_LOOK
   if (spots.empty()) return;
   m.nTiles++; m.nSpots += (long)spots.size();
   for (const se::Spot& s : spots) if (s.hasAt) m.nHot++;

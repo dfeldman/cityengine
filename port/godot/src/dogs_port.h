@@ -2,7 +2,7 @@
 // Counterpart in the TS: render/dog-walks.ts (DogWalks): the nearest dogs (quality.h dogMax) round the rider, each a dogkit body skinned on a RenderingServer skeleton
 // (driven from DogWalks' Skel absolute matrices), its lead a thin tube along DogWalks' lead curve. The breeds are meshed one after another on a worker thread
 // (buildDogGeometry, the commonest first) and adopted one a frame. No Godot types leak out of the .cpp (dogs.hpp's Vector3 is avatarkit's).
-// Skipped: fur shells (quality low is geometry only, as dog-walks.ts QUALITY), the PEOPLE light layer, the rider's bump check via where() (ride_port.cpp is not wired: left over).
+// Skipped: fur shells (quality low is geometry only, as dog-walks.ts QUALITY), the PEOPLE light layer, the rider's bump check itself (ride_port has no pedestrian collision; where() is here for it).
 // Env: GP_NODOGS=1 kills the layer; the log line RIDE-DOGS (live / drawn / breeds meshed) prints every 5 s.
 #pragma once
 #include <memory>
@@ -10,6 +10,10 @@
 #include "sim/crowd.hpp"
 
 namespace cityport {
+
+// test aid (GP_DOGCAM / GP_DOGPOS): the nearest drawn dog, TS frame
+struct NearDog { bool ok = false; double x = 0, y = 0, z = 0, heading = 0; };
+bool nearestDog(NearDog& o);
 
 class DogsPort {
  public:
@@ -20,6 +24,7 @@ class DogsPort {
   void add(const geo::sim::Walker& w, double groundY);
   // end of frame: dog-walks.ts update for the walkers added since the last call, then the Godot nodes follow; (rx, rz) the rider, TS frame
   void update(double dt, double rx, double rz);
+  bool where(int id, double& x, double& z, double& heading, double hand[2]) const;   // dog-walks.ts:103
   int live() const;
   int drawn() const;
  private:
