@@ -66,6 +66,14 @@ const CROWD: Record<Act, [number, number]> = { mime: [2, 5], juggler: [3, 7], pa
 const CROWD_R0 = 3.2, CROWD_R1 = 4.6, CROWD_ARC = 1.1
 /** something standing more than this over the paving (m) at an act's probe points means the spot is taken */
 const CLEAR_H = 0.35
+/** the ground near an act is the terrain where it is within this of the act's own floor (m), else that floor (floorAt) */
+const FLOOR_TOL = 1.2
+/**
+ * An onlooker stands where the top surface under it (the same downward ray as the act's clear()) is at most STAND_RISE over the
+ * act's floor and at most STAND_DROP under it (m); no surface met: only where the terrain is within FLOOR_TOL of the floor.
+ * Water, a river gap beside a bridge deck, a wall or a parked van: that onlooker is dropped, the act stays.
+ */
+const STAND_RISE = CLEAR_H, STAND_DROP = 0.6
 /** acts further than this from the eye are not drawn; re-picked when the eye has moved REPICK m */
 const RANGE = 140
 const REPICK = 15
@@ -127,7 +135,44 @@ const hash = (a: number, b: number, k: number): number => { const v = Math.sin(a
 const pick = <T>(list: readonly T[], h: number): T => list[Math.floor(h * list.length) % list.length]
 
 /** One act: where, the way it faces, and what it is. */
-export interface Spot { x: number; y: number; z: number; yaw: number; act: Act; at?: string; tops?: string; /** the height it was placed at (standY) */ y0?: number }
+export interface Spot { x: number; y: number; z: number; yaw: number; act: Act; at?: string; tops?: string; /** the height it was placed at (standY) */ y0?: number
+  /** bit i set: onlooker i has no footing (stand test at clear()) */ drop?: number; /** how far its ground was probed (m), acts and onlookers */ reach?: number }
+
+/** how many onlookers an act draws */
+function crowdCount(s: Spot): number {
+  const [c0, c1] = CROWD[s.act]
+  return c0 + Math.floor(hash(s.x, s.z, 20) * (c1 - c0 + 1))
+}
+/** where onlooker i stands (px, pz) and what it looks at (tx, tz): an arc in front; a ring round the unicycle; both sides of the line; behind a painter's shoulder */
+function crowdAt(s: Spot, i: number, n: number): { px: number; pz: number; tx: number; tz: number } {
+  const h = (k: number): number => hash(s.x, s.z, k)
+  const fx = Math.sin(s.yaw), fz = Math.cos(s.yaw)
+  const world = (lx: number, lz: number): [number, number] => {
+    const c = Math.cos(s.yaw), sn = Math.sin(s.yaw)
+    return [s.x + lx * c + lz * sn, s.z - lx * sn + lz * c]
+  }
+  let px: number, pz: number, tx = s.x, tz = s.z
+  if (s.act === 'unicycle') {
+    const a = s.yaw + (i / n) * TAU + h(40 + i) * 0.6, rr = UNI_R + 1.4 + h(30 + i) * 0.8
+    px = s.x + Math.sin(a) * rr; pz = s.z + Math.cos(a) * rr
+  } else if (s.act === 'slackline') {
+    const along = (h(60 + i) - 0.5) * SLACK_LEN * 0.8, side = i % 2 ? 1 : -1, off = 2 + h(30 + i)
+    tx = s.x + fx * along; tz = s.z + fz * along
+    px = tx + fz * side * off; pz = tz - fx * side * off
+  } else if (s.act === 'painter') {
+    // looking over the painter's shoulder at the canvas
+    const side = i % 2 ? 1 : -1
+    ;[px, pz] = world(side * (0.9 + h(30 + i) * 0.5), -1.2 - h(50 + i) * 0.6)
+    ;[tx, tz] = world(0, EASEL_AT)
+  } else {
+    const da = (h(50 + i) * 2 - 1) * CROWD_ARC, rr = CROWD_R0 + h(30 + i) * (CROWD_R1 - CROWD_R0)
+    px = s.x + Math.sin(s.yaw + da) * rr; pz = s.z + Math.cos(s.yaw + da) * rr
+  }
+  return { px, pz, tx, tz }
+}
+/** can an onlooker stand where the top surface is `top` (NaN: none met) over terrain `ground`, on an act floored at `floor`? */
+const standsOn = (floor: number, top: number, ground: number): boolean =>
+  Number.isNaN(top) ? Math.abs(ground - floor) < FLOOR_TOL : top < floor + STAND_RISE && top > floor - STAND_DROP
 
 // ---- the derived clips ----
 type V3 = [number, number, number]
@@ -862,12 +907,17 @@ export class StreetEntertainers {
     const reach = reachOf(s.act)
     const pts: [number, number][] = [[0, 0]]
     for (let i = 0; i < 8; i++) pts.push([Math.sin((i / 8) * TAU) * reach, Math.cos((i / 8) * TAU) * reach])
+    // the onlookers' own spots, probed like the act's (after the nine; they only decide who is drawn, never the act's verdict)
+    const nc = crowdCount(s)
+    let far = reach
+    for (let i = 0; i < nc; i++) { const c = crowdAt(s, i, nc); pts.push([c.px - s.x, c.pz - s.z]); far = Math.max(far, Math.hypot(c.px - s.x, c.pz - s.z)) }
+    s.reach = far
     const grounds = pts.map(([dx, dz]) => this.terrain.heightAt(s.x + dx, s.z + dz))
     const gLo = Math.min(...grounds), gHi = Math.max(...grounds)
     const pred = (m: AbstractMesh): boolean => m.isEnabled() && m.isVisible && !ours(m) && !(m as Mesh).hasThinInstances && m.getTotalVertices() > 0
     // the candidates: a world box over the act's disc that reaches above the lowest probe's cut (ground - 3: a lower top
     // counts as nothing met) and starts below the highest ray's origin (ground + 30); the box test first, it is the cheap one
-    const x0 = s.x - reach, x1 = s.x + reach, z0 = s.z - reach, z1 = s.z + reach
+    const x0 = s.x - far, x1 = s.x + far, z0 = s.z - far, z1 = s.z + far
     const cands: AbstractMesh[] = []
     for (const m of this.scene.meshes) {
       const b = m.getBoundingInfo().boundingBox, lo = b.minimumWorld, hi = b.maximumWorld
@@ -917,9 +967,14 @@ export class StreetEntertainers {
     // (no mesh met: the height it was placed at, a bridge way's deck or the terrain — standY)
     s.y0 ??= s.y
     const floor = Number.isNaN(tops[0]) ? s.y0 : tops[0]
-    const ok = tops.every((y) => Number.isNaN(y) || y < floor + CLEAR_H) && floor - s.y0 < 12
-    if (ok) s.y = floor
-    s.tops = tops.map((t) => Number.isNaN(t) ? '-' : Math.round((t - floor) * 10) / 10).join(' ') + ` floor ${floor.toFixed(1)} terrain ${this.terrain.heightAt(s.x, s.z).toFixed(1)}`
+    const ok = tops.slice(0, 9).every((y) => Number.isNaN(y) || y < floor + CLEAR_H) && floor - s.y0 < 12
+    if (ok) {
+      s.y = floor
+      let drop = 0
+      for (let i = 0; i < nc; i++) if (!standsOn(floor, tops[9 + i], grounds[9 + i])) drop |= 1 << i
+      s.drop = drop
+    }
+    s.tops = tops.slice(0, 9).map((t) => Number.isNaN(t) ? '-' : Math.round((t - floor) * 10) / 10).join(' ') + ` floor ${floor.toFixed(1)} drop ${(s.drop ?? 0).toString(2)} terrain ${this.terrain.heightAt(s.x, s.z).toFixed(1)}`
     this.blocked.set(s, !ok)
     return ok
   }
@@ -957,7 +1012,7 @@ export class StreetEntertainers {
     if (!c.length) return
     for (const spots of this.byTile.values()) for (const s of spots) {
       if (!this.checkedAt.has(s)) continue
-      const r = reachOf(s.act)
+      const r = s.reach ?? reachOf(s.act)
       for (let k = 0; k < c.length; k += 4) {
         if (s.x + r >= c[k] && s.x - r <= c[k + 2] && s.z + r >= c[k + 1] && s.z - r <= c[k + 3]) { this.checkedAt.delete(s); this.dirty = true; break }
       }
@@ -968,7 +1023,12 @@ export class StreetEntertainers {
   /** The ground near an act: the terrain where it is close to the act's own floor (a slope), else that floor (a bridge deck, a model's plate). */
   private floorAt(s: Spot, x: number, z: number): number {
     const g = this.terrain.heightAt(x, z)
-    return Math.abs(g - s.y) < 1.2 ? g : s.y
+    return Math.abs(g - s.y) < FLOOR_TOL ? g : s.y
+  }
+
+  /** does onlooker i have footing? (clear() probed it: Spot.drop) */
+  private stands(s: Spot, i: number, _px: number, _pz: number): boolean {
+    return !(((s.drop ?? 0) >> i) & 1)
   }
 
   private body(kind: Kind, m: Matrix, offset: number, speed: number, look: { skin: Rgb; top: Rgb; bottom: Rgb; hair: Rgb }): void {
@@ -1136,27 +1196,11 @@ export class StreetEntertainers {
         P.hat.push(place(hx, this.floorAt(s, hx, hz) + 0.05, hz, s.yaw, m, 0, Math.PI / 2), DARK)
       }
       // the onlookers: an arc in front; a ring round the unicycle; both sides of the line; behind a painter's shoulder
-      const [c0, c1] = CROWD[s.act]
-      const n = c0 + Math.floor(h(20) * (c1 - c0 + 1))
+      const n = crowdCount(s)
       const lift0 = this.variants.get('crowd')?.lift ?? 0
       for (let i = 0; i < n; i++) {
-        let px: number, pz: number, tx = s.x, tz = s.z
-        if (s.act === 'unicycle') {
-          const a = s.yaw + (i / n) * TAU + h(40 + i) * 0.6, rr = UNI_R + 1.4 + h(30 + i) * 0.8
-          px = s.x + Math.sin(a) * rr; pz = s.z + Math.cos(a) * rr
-        } else if (s.act === 'slackline') {
-          const along = (h(60 + i) - 0.5) * SLACK_LEN * 0.8, side = i % 2 ? 1 : -1, off = 2 + h(30 + i)
-          tx = s.x + fx * along; tz = s.z + fz * along
-          px = tx + fz * side * off; pz = tz - fx * side * off
-        } else if (s.act === 'painter') {
-          // looking over the painter's shoulder at the canvas
-          const side = i % 2 ? 1 : -1
-          ;[px, , pz] = world(s, side * (0.9 + h(30 + i) * 0.5), 0, -1.2 - h(50 + i) * 0.6, 0)
-          ;[tx, , tz] = world(s, 0, 0, EASEL_AT, 0)
-        } else {
-          const da = (h(50 + i) * 2 - 1) * CROWD_ARC, rr = CROWD_R0 + h(30 + i) * (CROWD_R1 - CROWD_R0)
-          px = s.x + Math.sin(s.yaw + da) * rr; pz = s.z + Math.cos(s.yaw + da) * rr
-        }
+        const { px, pz, tx, tz } = crowdAt(s, i, n)
+        if (!this.stands(s, i, px, pz)) continue
         const face = Math.atan2(tx - px, tz - pz) + (h(70 + i) - 0.5) * 0.4
         const who = { skin: pick(SKINS, h(80 + i)), top: pick(TOPS, h(90 + i)), bottom: pick(BOTTOMS, h(100 + i)), hair: pick(HAIRS, h(110 + i)) }
         this.body('crowd', place(px, this.floorAt(s, px, pz) + lift0, pz, face, m), h(120 + i), 1, who)
