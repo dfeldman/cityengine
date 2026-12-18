@@ -144,7 +144,11 @@ inline void aquariumOfTheBay(MeshBuilder& out, const Fit& fit) {
       }
       n++;
     }
-    // (the AQUARIUM of the BAY name is a signs side channel: no geometry)
+    if (std::find(lettered.begin(), lettered.end(), i) != lettered.end()) {  // waterfront-2.ts:92
+      SignSpec ss; ss.type = "flat"; ss.text = "AQUARIUM of the BAY"; ss.h = 1.6; ss.w = jsMin(e.L * 0.78, 20); ss.face = "roman"; ss.colour = Rgb{0.97, 0.97, 0.95}; ss.lit = "front";
+      SignPlace w; w.ring = ring; w.edge = i; w.y = jsMin(lowerTop - 1.2, (fit.groundAt ? fit.groundAt(e.mid.x + e.nx, e.mid.z + e.nz) : 0.0) + 5.0);
+      sign(out, ss, w);
+    }
   }
   const EdgeAt e = edgeAt(ring, front);
   { CupolaOpts o; o.colour = CREAM; o.domeColour = Rgb{0.3, 0.3, 0.32}; o.domeMaterial = "metal"; o.drum = 1.4; o.dome = 0.8;

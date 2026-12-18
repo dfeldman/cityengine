@@ -1,8 +1,9 @@
 // lmT30: fountains/canyoneaustrate.ts + fountains/terraced.ts (TerraceGrid, terraced, cap, wall) + the LIDAR table (generated: paris_lmt30_lidar.hpp).
 // Line-by-line; `// file.ts:N` tags. out.water (pools, cascades, the moat: terraced.ts pools/cascade and canyoneaustrate.ts water()) is a MeshBuilder
-// side channel the C++ builder lacks, a documented no-op: nothing in water()/pools()/cascade() writes positions, so they are left out.
+// side channel: water_() and cascade() below fill it (polygon-clipping is geo::pc).
 // Field samples are stored as float (the TS Float32Array). Polygon clipping is geo::pc (bit-exact port), earcut is geo::earcut.
 #pragma once
+#include <algorithm>
 #include <array>
 #include <cmath>
 #include <functional>
@@ -250,7 +251,7 @@ inline void wall(MeshBuilder& out, const TerraceGrid& g, const TRing& ring, doub
 }
 
 // :195 Build the strata: every wall and every visible ledge
-inline void terraced(MeshBuilder& out, const Terrace& t) {
+inline TerraceGrid terraced(MeshBuilder& out, const Terrace& t) {
   const TerraceGrid g(t);
   const auto lh = g.levels();
   const int lo = lh[0], hi = lh[1];
@@ -272,6 +273,37 @@ inline void terraced(MeshBuilder& out, const Terrace& t) {
     for (const auto& poly : ledge) cap(out, poly, k * S, [&](double x, double z) { return t.tint(k, x, z, true); }, t.tag);
     if (k == lo) continue;
     for (const auto& ring : g.contours((k - 0.5) * S)) wall(out, g, ring, (k - 1) * S, k * S, t);
+  }
+  return g;
+}
+
+// terraced.ts:273 a cascade from (x, z) down the steepest way: a sheet over each lip it crosses, a splash where it lands for good
+inline void cascade(MeshBuilder& out, const TerraceGrid& g, double x, double z, double width, double merge = 0.4, double maxRun = 25) {
+  const double S = g.t.step;
+  auto lvl = [&](double px, double pz) -> double { return jsRound(g.h(px, pz) / S); };
+  double px = x, pz = z, k = lvl(px, pz);
+  struct Lip { double x, z; P d; double from, to; };
+  std::vector<Lip> lips;
+  for (double run = 0; run < maxRun; run += 0.08) {
+    const P d = g.down(px, pz);
+    const double qx = px + d[0] * 0.08, qz = pz + d[1] * 0.08;
+    const double kq = lvl(qx, qz);
+    if (kq < k) {
+      if (!lips.empty() && jsHypot({px - lips.back().x, pz - lips.back().z}) < merge + S * (lips.back().from - lips.back().to)) lips.back().to = kq;
+      else lips.push_back({px, pz, d, k, kq});
+      k = kq;
+    } else if (kq > k) break;
+    px = qx; pz = qz;
+    if (g.h(px + d[0] * 0.6, pz + d[1] * 0.6) > g.h(px, pz) - 0.02 && !lips.empty() && run > 1) break;
+  }
+  for (const Lip& l : lips) {
+    const double dx = l.d[0], dz = l.d[1], hx = -dz * width / 2, hz = dx * width / 2;
+    const double y = l.from * S;
+    out.water.push_back(water::sheetF({l.x - hx, y + 0.02, l.z - hz}, {l.x + hx, y + 0.02, l.z + hz}, 0.35, (l.from - l.to) * S + 0.02));
+  }
+  if (!lips.empty()) {
+    const Lip& end = lips.back();
+    out.water.push_back(water::splashF({end.x + end.d[0] * 0.3, end.to * S + 0.03, end.z + end.d[1] * 0.3}, 0.5 + 0.1 * (end.from - end.to)));
   }
 }
 }  // namespace terraced_ts
@@ -431,6 +463,69 @@ inline void skirt(MeshBuilder& out, const TRing& ring, double y1, double y0, con
     out.quad({{{a[0], y0, a[1]}, {b[0], y0, b[1]}, {b[0], y1, b[1]}, {a[0], y1, a[1]}}}, {nx, 0, nz}, UVQ, c, tag);
   }
 }
+
+// canyoneaustrate.ts:58 cascades, the moat's strips and channel
+constexpr int FALLS = 8;
+constexpr double FALL_WIDTH = 0.55, FALL_SEP = 2.6, WATER_UP = 0.05, MOAT_STRIP = 1.5, MOAT_CHANNEL = 1.6;
+
+// canyoneaustrate.ts:170 the moat, the floor's pool and the cascades over the strata
+inline void water_(MeshBuilder& out, const terraced_ts::TerraceGrid& g) {
+  const double moatK = -3;
+  auto onTerrace = [&](double x, double z) -> bool { return std::fabs(g.h(x, z) - moatK * STEP) < STEP * 0.5; };
+  auto nearRim = [&](double x, double z) -> bool {
+    for (int a = 0; a < 12; a++) {
+      const double px = x + jsCos(a * M_PI / 6) * MOAT_CHANNEL, pz = z + jsSin(a * M_PI / 6) * MOAT_CHANNEL;
+      if (g.h(px, pz) > -STEP * 0.5) return true;
+    }
+    return false;
+  };
+  terraced_ts::Terrace mt = g.t;
+  mt.cell = 0.25;
+  mt.field = [&](double x, double z) { return onTerrace(x, z) && nearRim(x, z) ? 1.0 : 0.0; };
+  const terraced_ts::TerraceGrid mask(mt);
+  const terraced_ts::MultiPoly moat = mask.region(0.5);
+  const double x0 = -20, x1 = 20;
+  for (double x = x0; x < x1; x += MOAT_STRIP) {
+    const TRing strip = {{x, -20}, {x + MOAT_STRIP, -20}, {x + MOAT_STRIP, 20}, {x, 20}};
+    for (const auto& poly : PC::intersection(moat, {PC::MultiPolygon{PC::Polygon{strip}}})) {
+      const TRing& ring = poly[0];
+      if (std::fabs(area(ring)) < 0.5) continue;
+      std::vector<P2> rp; for (const P& q : ring) rp.push_back({q[0], q[1]});
+      out.water.push_back(water::poolF(rp, moatK * STEP + WATER_UP));
+    }
+  }
+  const auto lv = g.levels(); const int lo = lv[0];
+  for (const TRing& ring : g.contours((lo + 1.5) * STEP)) {
+    if (std::fabs(area(ring)) < 1.5) continue;
+    double cx = 0, cz = 0;
+    for (const P& p : ring) { cx = cx + p[0] / ring.size(); cz = cz + p[1] / ring.size(); }
+    if (g.h(cx, cz) > (lo + 1.5) * STEP) continue;
+    std::vector<P2> rp; for (const P& q : ring) rp.push_back({q[0], q[1]});
+    out.water.push_back(water::poolF(rp, (lo + 1) * STEP + WATER_UP));
+  }
+  struct Cand { double x, z, s; };
+  std::vector<Cand> cands;
+  for (const double level : {(moatK - 0.5) * STEP, -0.5 * STEP}) {
+    for (const TRing& ring : g.contours(level)) {
+      for (const P& p : ring) {
+        const P d = g.down(p[0], p[1]);
+        cands.push_back({p[0], p[1], g.h(p[0], p[1]) - g.h(p[0] + d[0] * 1.5, p[1] + d[1] * 1.5)});
+      }
+    }
+  }
+  std::stable_sort(cands.begin(), cands.end(), [](const Cand& a, const Cand& b) { return a.s > b.s; });
+  std::vector<Cand> picked;
+  for (const Cand& c : cands) {
+    if ((int)picked.size() >= FALLS || c.s < 1) break;
+    bool every = true;
+    for (const Cand& p : picked) if (!(jsHypot({p.x - c.x, p.z - c.z}) > FALL_SEP)) { every = false; break; }
+    if (every) picked.push_back(c);
+  }
+  for (const Cand& p : picked) {
+    const P d = g.down(p.x, p.z);
+    terraced_ts::cascade(out, g, p.x - d[0] * 0.05, p.z - d[1] * 0.05, FALL_WIDTH);
+  }
+}
 }  // namespace canyon_ts
 
 // canyoneaustrate.ts:~120; the TS builder takes only `out` (the fit is ignored)
@@ -447,7 +542,7 @@ inline void canyoneaustrate(MeshBuilder& out, const Fit&) {
   t.tag = ROCK;
   t.keep = {rim};
   t.minSeg = 0.28;
-  TT::terraced(out, t);
+  const TT::TerraceGrid g = TT::terraced(out, t);
   const TRing rect = {{-hx, -hz}, {hx, -hz}, {hx, hz}, {-hx, hz}};
   const PC::MultiPolygon keep = {PC::Polygon{rim}};
   for (const auto& poly : PC::difference(keep, {PC::MultiPolygon{PC::Polygon{rect}}})) flat(out, poly, 0, PAVING, ROCK);
@@ -459,6 +554,7 @@ inline void canyoneaustrate(MeshBuilder& out, const Fit&) {
   std::vector<P2> gr;
   for (const P& p : rim) { const double d = jsOr1(jsHypot({p[0] - ox, p[1] - oz})); gr.push_back({p[0] - ((p[0] - ox) / d) * GROUNDS_IN, p[1] - ((p[1] - oz) / d) * GROUNDS_IN}); }
   out.grounds.push_back(gr);
+  water_(out, g);  // canyoneaustrate.ts:166
 }
 
 }  // namespace lmt30

@@ -14,6 +14,7 @@
 #include "tower.hpp"
 #include "../js_trig.hpp"
 #include "../jsnum.hpp"
+#include "signage.hpp"
 
 namespace geo {
 namespace sf_batch_1006_ts {  // file-local TS names (batch-1006.ts), apart from the shared models.ts helpers
@@ -120,7 +121,10 @@ inline void fortMasonGate(MeshBuilder& out, const Fit& /*fit*/) {
     // :332 the plaque, arched, and the arrowhead under it, on the face toward the street (+z)
     box(out, s * 6.5, 4.4, 1.27, 0.95, 0.28, 0.02, Rgb{0.22, 0.2, 0.18}, 0);  // :333
     box(out, s * 6.5, 3.5, 1.27, 0.22, 0.32, 0.02, Rgb{0.42, 0.33, 0.24}, 0);  // :334
-    // :335 sign(FORT MASON CENTER) — side channel, documented no-op (signage.hpp)
+    {  // :335
+      SignSpec ss; ss.type = "flat"; ss.text = "FORT MASON CENTER"; ss.h = 0.12; ss.face = "roman"; ss.colour = Rgb{0.9, 0.88, 0.8}; ss.lit = "none"; ss.w = 1.7;
+      sign(out, ss, signPoint(s * 6.5, 4.4, 1.3, 0.0));
+    }
     // :337 the wall stepping out, with its tiled coping, and a small outer pier
     box(out, s * 10, 1.6, 0, 2.3, 1.6, 0.35, CRM, st);  // :338
     sf_batch_1006_ts::ridgeX(out, s * 10 - 2.3, s * 10 + 2.3, -0.35, 0.35, 3.2, 0.35, TILE_RED, tile, false, 0.12);  // :339
@@ -272,7 +276,10 @@ inline void pierRestaurant(MeshBuilder& out, const Fit& fit, const std::string& 
   box(out, 0, D + 1.0, hz - 0.1, hx, 0.04, 0.05, WHITE, 0);  // :871
   // :872 the name over the door on the land side
   box(out, 0, D + 3.2, -hz * 0.25 - bz - 0.06, jsMin(bx - 0.5, name.size() * 0.22), 0.35, 0.04, Rgb{0.12, 0.2, 0.3}, 0);  // :873
-  // :874 sign(name) — side channel, documented no-op (signage.hpp)
+  {  // :874
+    SignSpec ss; ss.type = "flat"; ss.text = name; ss.h = 0.32; ss.face = "roman"; ss.colour = Rgb{0.95, 0.93, 0.86}; ss.lit = "front"; ss.w = jsMin(2 * bx - 1.2, name.size() * 0.4);
+    sign(out, ss, signPoint(0, D + 3.2, -hz * 0.25 - bz - 0.12, SIGN_PI));
+  }
 }
 
 // :874 (pierBarrelHouse) the BARREL HOUSE on its pier
@@ -406,7 +413,10 @@ inline void kendrickHall(MeshBuilder& out, const Fit& fit) {
   // :661 the granite piers and the canopy
   for (int k = 0; k < 5; k++) box(out, -W + (k / 4.0) * 2 * W, 6.6, f + 5, 0.55, 6.6, 0.55, GRAN, surfaceTag("granite"));  // :662
   box(out, 0, 13.6, f + 3, W + 0.8, 0.8, 3.4, Rgb{0.88, 0.86, 0.82}, surfaceTag("concrete"));  // :663
-  // the KENDRICK HALL lettering is a sign(): signage.hpp documents it as a no-op here
+  {  // :662
+    SignSpec ss; ss.type = "flat"; ss.text = "KENDRICK  HALL"; ss.h = 0.55; ss.face = "roman"; ss.colour = Rgb{0.35, 0.33, 0.3}; ss.tracking = 0.3; ss.lit = "none";
+    sign(out, ss, signPoint(0, 13.6, f + 6.42, 0.0));
+  }
   // :666 the brick steps, the full width
   for (int k = 0; k < 6; k++) box(out, 0, 0.09 + k * 0.17, f + 8 - k * 0.4, W + 2, 0.09 + k * 0.17, 0.2 + k * 0.2, BRICK, surfaceTag("brick"));  // :667
 }
@@ -470,14 +480,16 @@ inline void spreckelsGreenhouse(MeshBuilder& out, const Fit& fit) {
   prism(out, L, 0, 0, 0.7, W + 0.05, 16, Rgb{0.86, 0.84, 0.8}, surfaceTag("ashlar"));  // :455
 }
 
-// :63 xToZ — turn the vertices from v0 a quarter turn about y (x to z); the signs it would turn are a documented no-op (signage.hpp).
+// :63 xToZ — turn the vertices from v0 a quarter turn about y (x to z), and the signs from s0 (default: none yet).
 inline void xToZ(MeshBuilder& out, size_t v0) {
+  const size_t s0 = out.signs.size();  // :63
   auto& P = out.positions;  // :64
   auto& N = out.normals;  // :64
   for (size_t i = v0; i < P.size(); i += 3) {  // :65
     const double x = P[i], z = P[i + 2]; P[i] = -z; P[i + 2] = x;  // :66
     const double nx = N[i], nz = N[i + 2]; N[i] = -nz; N[i + 2] = nx;  // :67
   }
+  for (size_t i = s0; i < out.signs.size(); i++) { PlacedSign& sg = out.signs[i]; const double x = sg.x, z = sg.z; sg.x = -z; sg.z = x; sg.heading += -SIGN_PI / 2; }  // :69
 }
 
 // :98 presidioChapel — the Presidio chapel: a white clapboard nave under a red shingle gable roof, a square belfry with a spire, a porch with four posts.
@@ -542,7 +554,10 @@ inline void beachChalet(MeshBuilder& out, const Fit& fit) {
     box(out, x, 1.5, W - 3 + 0.03, 0.85, 1.5, 0.03, Rgb{0.3, 0.2, 0.14}, 0);  // :490
     for (int k = 0; k < 4; k++) { const double t = (k + 0.5) / 4; box(out, x, 3 + t * 0.85, W - 3 + 0.03, 0.85 * std::sqrt(1 - t * t), 0.11, 0.03, Rgb{0.3, 0.2, 0.14}, 0); }  // :491
   }
-  // the BEACH CHALET lettering is a sign(): signage.hpp documents it as a no-op here  // :493
+  {  // :493
+    SignSpec ss; ss.type = "flat"; ss.text = "BEACH CHALET"; ss.h = 0.4; ss.face = "roman"; ss.colour = Rgb{0.4, 0.15, 0.1}; ss.tracking = 0.15; ss.lit = "front";
+    sign(out, ss, signPoint(0, G - 0.35, W + 0.02, 0.0));
+  }
 }
 
 // :673 usfGym — the War Memorial Gym at the Sobrato Center, USF: a pale stucco hall with a folded-panel front, a thin oversailing roof, a zig-zag canopy over the doors, a cream end block.
@@ -572,7 +587,14 @@ inline void usfGym(MeshBuilder& out, const Fit& fit) {
   box(out, 0, 1.9, hz + 0.03, hx - 4, 1.9, 0.03, Rgb{0.15, 0.15, 0.16}, 0);  // :696
   // the end block and its lettering
   box(out, -hx + 2, (H - 2) / 2, hz + 0.4, 2.2, (H - 2) / 2, 0.4, CRM, surfaceTag("stucco"));  // :698
-  // the UNIVERSITY OF SAN FRANCISCO and SOBRATO CENTER lettering are sign() calls: signage.hpp documents them as no-ops here  // :699
+  {  // :699
+    SignSpec ss; ss.type = "flat"; ss.text = "UNIVERSITY OF SAN FRANCISCO"; ss.h = 0.3; ss.face = "roman"; ss.colour = Rgb{0.25, 0.25, 0.25}; ss.lit = "none"; ss.w = 3.8;
+    sign(out, ss, signPoint(-hx + 2, H - 4, hz + 0.85, 0.0));
+  }
+  {  // :700
+    SignSpec ss; ss.type = "flat"; ss.text = "SOBRATO CENTER"; ss.h = 0.25; ss.face = "roman"; ss.colour = Rgb{0.25, 0.25, 0.25}; ss.lit = "none"; ss.w = 2.6;
+    sign(out, ss, signPoint(-hx + 2, H - 4.6, hz + 0.85, 0.0));
+  }
   // the planted terrace in front, its wall to the street
   box(out, 2, 0.75, hz + 4.5, hx - 2, 0.75, 2.2, CRM, surfaceTag("stucco"));  // :702
   for (int k = 0; k < 8; k++) box(out, -hx + 4 + k * 0.05, 0.1 + k * 0.1, hz + 6.4 - k * 0.3, 1.6, 0.1 + k * 0.1, 0.16, Rgb{0.7, 0.68, 0.65}, surfaceTag("concrete"));  // :703
@@ -827,8 +849,15 @@ inline void oneFrontPavilion(MeshBuilder& out, const Fit& fit) {
   box(out, 0, 3.6, f + 0.1, hx * 0.6, 0.25, 0.1, SILVER, surfaceTag("metal"));  // :901
   box(out, 0, 5.4, f + 0.03, hx * 0.75, 1.1, 0.03, Rgb{0.12, 0.14, 0.16}, surfaceTag("glass"));  // :902
   box(out, 0, 7.15, f + 0.12, hx * 0.5, 0.45, 0.06, Rgb{0.1, 0.32, 0.24}, 0);  // :903
-  // the FIRST REPUBLIC BANK and Philz Coffee lettering are sign() calls: signage.hpp documents them as no-ops here  // :904
+  {  // :905
+    SignSpec ss; ss.type = "flat"; ss.text = "FIRST REPUBLIC BANK"; ss.h = 0.38; ss.face = "roman"; ss.colour = Rgb{0.95, 0.94, 0.88}; ss.lit = "front"; ss.w = hx * 0.9;
+    sign(out, ss, signPoint(0, 7.15, f + 0.2, 0.0));
+  }
   box(out, 0, 3.95, f + 0.12, 1.4, 0.2, 0.05, Rgb{0.25, 0.15, 0.1}, 0);  // :906
+  {  // :907
+    SignSpec ss; ss.type = "flat"; ss.text = "Philz Coffee"; ss.h = 0.22; ss.face = "roman"; ss.italic = true; ss.colour = Rgb{0.95, 0.85, 0.6}; ss.lit = "front"; ss.w = 2.6;
+    sign(out, ss, signPoint(0, 3.95, f + 0.18, 0.0));
+  }
   // the café tables and umbrellas on the plaza
   for (double x : {-hx * 0.3, hx * 0.3}) {  // :909
     prism(out, x, f + 3, 0, 2.3, 0.03, 6, Rgb{0.5, 0.5, 0.5}, 0);  // :910

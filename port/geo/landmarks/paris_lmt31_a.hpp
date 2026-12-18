@@ -11,6 +11,7 @@
 #include "models.hpp"
 #include "kit.hpp"
 #include "parts.hpp"
+#include "signage.hpp"
 #include "../js_trig.hpp"
 
 namespace geo {
@@ -153,7 +154,13 @@ inline void memorialDeportation(MeshBuilder& out, const Fit&) {  // :35
     for (int i = 1; i < 3; i++) rectOn(out, f, plane, -5.2, -2.9, G + i * 0.4 - 0.03, G + i * 0.4 + 0.03, shade(WALL, 0.8), 0.08);
   }
   block(out, 0.5, 1.25, 4.68, 5.6, G + 0.1, TOP - 0.25, IRON);
-  // the dates cut in the two long flanks: signText is a documented no-op (no side channel), nothing to draw.
+  {  // memorial-deportation.ts:68 the dates cut in the two long flanks
+    std::vector<EdgeAt> edges;
+    for (size_t i = 0; i < outer.size(); i++) edges.push_back(edgeAt(outer, (int)i));
+    std::stable_sort(edges.begin(), edges.end(), [](const EdgeAt& a, const EdgeAt& b) { return b.L - a.L < 0; });
+    signText(out, "1940", edges[0].mid.x + edges[0].nx * 0.05, G + 0.72, edges[0].mid.z + edges[0].nz * 0.05, 0.55, CUT, edges[0].heading);
+    signText(out, "1945", edges[1].mid.x + edges[1].nx * 0.05, G + 0.72, edges[1].mid.z + edges[1].nz * 0.05, 0.55, CUT, edges[1].heading);
+  }
 }
 
 // ================================================================ sainte-trinite.ts

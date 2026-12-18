@@ -1,5 +1,5 @@
 // landmarks/paris/rivegauche/rive-gauche.ts — mk2Bibliotheque, lesFrigos, halleAuxFarines, ugcBercy, bercyVillageNorth, bercyVillageSouth.
-// Line-by-line; `// rive-gauche.ts:N`. File-local names in geo::rive_gauche_ts. The TS `sign(...)` calls (a MeshBuilder.signs side channel) are omitted.
+// Line-by-line; `// rive-gauche.ts:N`. File-local names in geo::rive_gauche_ts. The `sign(...)` calls (MeshBuilder.signs) are real.
 #pragma once
 #include <algorithm>
 #include <array>
@@ -12,6 +12,7 @@
 #include "js_trig.hpp"
 #include "models.hpp"
 #include "parts.hpp"
+#include "signage.hpp"
 #include "paris_palaces_common.hpp"
 #include "paris_rivegauche_common.hpp"
 
@@ -63,7 +64,13 @@ inline void drawMk2(MeshBuilder& out) {
     prism(out, CX0 + 0.5, z, 0, CY, 0.17, 6, white, FIXED_, 0.27);
     prism(out, CX1 - 0.5, z, 0, CY, 0.17, 6, white, FIXED_, 0.27);
   }
-  // rive-gauche.ts:57 — the logo and the name are signs (side channel: omitted); the poster screen
+  // rive-gauche.ts:61 — the logo, the name, the poster screen
+  {
+    SignSpec s1; s1.type = "flat"; s1.text = "mk2"; s1.h = 2.3; s1.face = "grotesque"; s1.weight = "bold"; s1.colour = hex("#1a1a1c"); s1.lit = "none";
+    sign(out, s1, signPoint(-2.5, 9.6, zF - 0.14, SIGN_PI));
+    SignSpec s2; s2.type = "flat"; s2.text = "Biblioth\u00e8que"; s2.h = 0.75; s2.face = "roman"; s2.colour = hex("#a4262c"); s2.lit = "none";
+    sign(out, s2, signPoint(-2.5, 7.4, zF - 0.14, SIGN_PI));
+  }
   rectOn(out, F::mz, zF, 1.6, 6.3, 6.1, 9.1, hex("#8c2d33"), 0.11);
   rectOn(out, F::mz, zF, 2, 5.9, 6.4, 8.8, hex("#d4a23a"), 0.13);
   for (double x = -5; x < 6; x += 1.1) rectOn(out, F::mz, zF, x, x + 0.8, 3.7, 4.8, noise(x, 2) > 0.5 ? hex("#ece6d6") : hex("#2b2b2e"), 0.11);
@@ -270,11 +277,15 @@ inline void drawUgc(MeshBuilder& out) {
     rectOn(out, F::mz, -24.6, x0 + 0.5, x1 - 0.5, 5, H - 3, c, 0.07);
     for (double y = 7; y < H - 4; y += 3) rectOn(out, F::mz, -24.6, x0 + 0.8, x1 - 0.8, y, y + 1, shade(c, 1.35), 0.09);
   }
-  // rive-gauche.ts:305 — the oval logo on the blue mesh, by the flank (its sign() is a side channel: omitted)
+  // rive-gauche.ts:297 — the oval logo on the blue mesh, by the flank
   const double ox = -22, oz = -24.5, oy = 15;
   for (int k = 0; k < 14; k++) {
     const double a0 = ((double)k / 14) * M_PI * 2, a1 = ((double)(k + 1) / 14) * M_PI * 2;
     out.quad({{V3{ox, oy, oz - 0.1}, V3{ox + jsCos(a0) * 5, oy + jsSin(a0) * 2.8, oz - 0.1}, V3{ox + jsCos(a1) * 5, oy + jsSin(a1) * 2.8, oz - 0.1}, V3{ox, oy, oz - 0.1}}}, V3{0, 0, -1}, UVQ, hex("#1b3f9e"), FIXED_);
+  }
+  {  // rive-gauche.ts:303
+    SignSpec sp; sp.type = "flat"; sp.text = "UGC CIN\u00c9 CIT\u00c9"; sp.h = 0.8; sp.face = "grotesque"; sp.weight = "bold"; sp.colour = hex("#f3c23a"); sp.lit = "self"; sp.w = 8;
+    sign(out, sp, signPoint(ox, oy - 0.4, oz - 0.14, SIGN_PI));
   }
 }
 

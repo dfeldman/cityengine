@@ -1,6 +1,6 @@
 // landmarks/paris/kit/civic.ts — the Paris kit's civic building: civic_ts::Style/pickStyle (seeded), the axis (door, frontispiece, pavilions, clock,
 // canopy, accent, flags), stoneLines, civic(). Line-by-line; `// civic.ts:N`. Stands on facade() (facade.hpp).
-// `sign()` (the word over the door) is a no-op side channel (signage.hpp): a `word` changes no geometry, but the call is kept in place.
+// `sign()` (the word over the door) is a real signs side-channel call (signage.hpp).
 // stream() is the TS PRNG bit for bit (uint32 wrap = Math.imul / >>> 0; the one double step is the seed's own multiply).
 #pragma once
 #include "facade.hpp"
@@ -338,7 +338,7 @@ inline void civic(MeshBuilder& out, const Fit& fit, const CivicSpec& s) {
   placed(out, q, e.heading, e.mid.x, e.mid.z);
   if (!s.word.empty()) {
     SignSpec ss; ss.type = "flat"; ss.text = s.word;
-    ss.h = jsMin(0.6, (jsMin(e.L * 0.2, 4) * 2 + 2) / jsMax(4, (double)s.word.size()) / 0.62);  // (TS: word.length, UTF-16 units; the sign draws nothing)
+    ss.h = jsMin(0.6, (jsMin(e.L * 0.2, 4) * 2 + 2) / jsMax(4, (double)jsLen16(s.word)) / 0.62);  // civic.ts:320 (word.length, UTF-16 units)
     ss.face = "engraved"; ss.colour = Rgb{0.13, 0.13, 0.14}; ss.lit = "none"; ss.standoff = s.centre == "door" ? 0.2 : 0.8;
     SignPlace sp; sp.ring = ring; sp.edge = i; sp.y = (fit.grade ? *fit.grade : 0) + jsMin(3.4, groundH - 0.5) + 0.72;
     sign(out, ss, sp);

@@ -29,6 +29,7 @@ import { trocaderoParvis } from '../../src/render/landmarks/paris/trocadero-parv
 import { grandesSerres } from '../../src/render/landmarks/paris/venues/serres.ts'
 import { grandeMosquee } from '../../src/render/landmarks/paris/monuments/mosquee.ts'
 import { bercy2 } from '../../src/render/landmarks/paris/batch3/malls.ts'
+import { tribunal } from '../../src/render/landmarks/paris/museums/tribunal.ts'
 //@@IMPORTS
 
 type Entry = [string, (m: any, fit?: any) => void, any[]]
@@ -68,6 +69,7 @@ export function lf4(h: H): Entry[] {
     ['grandesSerres', grandesSerres, mk(60, 15, 20)],
     ['grandeMosquee', grandeMosquee, mk(63.95, 52.25, 20)],
     ['bercy2', bercy2, mk(94.1, 111.3, 25)],
+    ['tribunal', tribunal, mk(88.9, 84.9, 160)],
 //@@ENTRIES
   ]
 }

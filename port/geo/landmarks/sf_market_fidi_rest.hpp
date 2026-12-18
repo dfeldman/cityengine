@@ -82,7 +82,7 @@ inline void market1017(MeshBuilder& out, const Fit& fit) {
   colonnade(out, at(-0.1 * L, 0), at(1.1 * L, 0), G + BASE + 0.2, ENT0 - BASE - 0.4, 2, co);  // :671
   // the entablature across the whole front, lettered FURNITURE
   { const P2 c = at(L / 2, 0.45); boxAlong(out, c.x, G + (ENT0 + ENT1) / 2, c.z, L / 2, (ENT1 - ENT0) / 2, 0.45, e.heading, STONE, surfaceTag("ashlar")); }  // :674
-  // :675 signText 'FURNITURE': no-op
+  { const P2 c = at(L / 2, 0.92); signText(out, "FURNITURE", c.x, G + ENT0 + (ENT1 - ENT0) * 0.4, c.z, 1.0, Rgb{0.36, 0.36, 0.34}, e.heading); }  // :675
 }
 
 // market-fidi.ts:848 firstNationalBankNorCal

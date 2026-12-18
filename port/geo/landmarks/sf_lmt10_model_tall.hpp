@@ -14,6 +14,7 @@
 #include "facade.hpp"
 #include "../jsnum.hpp"
 #include "../js_trig.hpp"
+#include "signage.hpp"
 
 namespace geo {
 namespace lmt10 {
@@ -210,7 +211,8 @@ inline void hiltonFinancialDistrict(MeshBuilder& out, const Fit& fit) {
     for (double t : {-1.0, 1.0}) box(out, p1 - e * 2, 3.25, Z(t * (PD - 1.5)), 0.7, 3.25, 0.7, wall, concrete);
     box(out, pm, 9.6, cz, ph * 0.7, 1.3, PD * 0.55, {0.62, 0.22, 0.16}, surfaceTag("tile"));
     box(out, pm, 11.2, cz, ph * 0.45, 0.6, PD * 0.35, {0.62, 0.22, 0.16}, surfaceTag("tile"));
-    // sign(out, { type: 'flat', text: 'Hilton', ... }) — documented no-op
+    SignSpec ss; ss.type = "flat"; ss.text = "Hilton"; ss.h = 1.1; ss.face = "roman"; ss.weight = "bold"; ss.colour = Rgb{0.97, 0.97, 0.97}; ss.panel = Rgb{0.12, 0.2, 0.42}; ss.lit = "back";  // model-tall.ts:290
+    sign(out, ss, signPoint(p1 + e * 0.15, 7.4, cz, e * SIGN_PI / 2));
   }
 }
 

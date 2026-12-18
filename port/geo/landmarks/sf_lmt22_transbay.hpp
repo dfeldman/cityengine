@@ -15,6 +15,7 @@
 #include "../mesh_builder.hpp"
 #include "../jsnum.hpp"
 #include "../js_trig.hpp"
+#include "signage.hpp"
 
 namespace geo {
 namespace lmt22 {
@@ -331,6 +332,11 @@ inline void park(MeshBuilder& out, const Fit& fit) {
 }
 
 inline const Rgb NAVY{0.10, 0.16, 0.30};  // transbay.ts:497
+// transbay.ts:488 board(): a navy-backed flat sign
+inline SignSpec board(const std::string& text, double h) {
+  SignSpec ss; ss.type = "flat"; ss.text = text; ss.h = h; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = Rgb{0.95, 0.95, 0.93}; ss.panel = NAVY; ss.lit = "front";
+  return ss;
+}
 
 // transbay.ts:461 the gondola's track and stations (the cabin is a vehicle; the signs are documented no-ops)
 inline void gondola(MeshBuilder& out, const Fit&) {
@@ -355,10 +361,13 @@ inline void gondola(MeshBuilder& out, const Fit&) {
   box(out, X, lower[1] + 0.25, zs, 6.5, 0.25, 5.5, PAVING, STONE());
   box(out, X, lower[1] + 5.4, zs, 7.0, 0.3, 6.0, SKIN, METAL());
   for (double s : {-1.0, 1.0}) for (double u : {-1.0, 1.0}) box(out, X + s * 6.3, lower[1] + 2.7, zs + u * 5.2, 0.26, 2.7, 0.26, SKIN, METAL());
-  // transbay.ts:490 sign(): documented no-op
+  for (const double u : {-1.0, 1.0}) {  // transbay.ts:476
+    SignSpec ss = board("SALESFORCE PARK \xC2\xB7 GONDOLA", 0.55); ss.w = 12.5;  // transbay.ts:477
+    sign(out, ss, signPoint(X, lower[1] + 5.4, zs + u * 6.05, u > 0 ? 0.0 : SIGN_PI));
+  }
   box(out, upper[0], DECK - 0.25, upper[2] + MISSION * 1.5, 4, 0.25, 4, PAVING, STONE());  // transbay.ts:495 the upper landing
   box(out, upper[0], DECK + 2.6, upper[2] - MISSION * 2.4, 2.4, 0.4, 0.08, NAVY, METAL());
-  // transbay.ts:497 sign(): documented no-op
+  sign(out, board("GONDOLA \xE2\x86\x93 SALESFORCE PLAZA", 0.32), signPoint(upper[0], DECK + 2.6, upper[2] - MISSION * 2.32, MISSION > 0 ? SIGN_PI : 0.0));  // transbay.ts:483
 }
 
 // transbay.ts:505
@@ -391,7 +400,10 @@ inline void lifts(MeshBuilder& out) {
       for (double sx : {-1.0, 1.0}) for (double sz : {-1.0, 1.0}) box(out, l.x + sx * 1.3, (DECK + 3.0) / 2, l.z + dz + sz * 1.3, 0.08, (DECK + 3.0) / 2, 0.08, SKIN, METAL());
     }
     box(out, l.x + 1.5, DECK + 3.25, l.z, 3.4, 0.2, 3.6, SKIN, METAL());
-    // transbay.ts:535 sign(): documented no-op
+    for (const double sx : {-1.0, 1.0}) {  // transbay.ts:531
+      sign(out, board("LIFT \xC2\xB7 SALESFORCE PARK", 0.3), signPoint(l.x + sx * 1.42, 3.2, l.z, sx * SIGN_PI / 2));  // transbay.ts:532
+      sign(out, board("LIFT \xC2\xB7 STREET", 0.3), signPoint(l.x + sx * 1.42, DECK + 2.7, l.z, sx * SIGN_PI / 2));  // transbay.ts:533
+    }
   }
 }
 

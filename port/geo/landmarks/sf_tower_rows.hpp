@@ -4,6 +4,7 @@
 #include <string>
 #include <unordered_map>
 #include "tower.hpp"
+#include "sf_tower_row_signs.hpp"
 
 namespace geo {
 namespace sf_tower_rows {
@@ -392,6 +393,7 @@ inline bool build(const std::string& key, MeshBuilder& out, const Fit& fit) {
   const auto it = rows().find(key);
   if (it == rows().end()) return false;
   tower(out, fit, it->second(fit));
+  sf_tower_row_signs::extras(key, out, fit);  // hand-written lettering after the tower (sf_tower_row_signs.hpp)
   return true;
 }
 

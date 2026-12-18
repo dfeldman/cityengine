@@ -13,6 +13,7 @@
 #include "../jsnum.hpp"
 #include "../js_trig.hpp"
 #include "../js_atrig.hpp"
+#include "signage.hpp"
 
 namespace geo {
 namespace lmt10 {
@@ -303,7 +304,12 @@ inline void oraclePark(MeshBuilder& out, const Fit& fit) {
   prism(out, gate.x, gate.z, 0, 21, 10, 12, BRICK, T_BRICK());
   prism(out, gate.x, gate.z, 21, 23.6, 11, 12, STONE, T_CONC(), 10.4);
   prism(out, gate.x, gate.z, 0.2, 9, 7.6, 12, {0.14, 0.15, 0.17}, T_GLASS());
-  // signText(out, 'GIANTS', ...) — documented no-op
+  {  // venues.ts:450
+    const auto oxz = dirT(-FX, -FZ);
+    const double ox = oxz[0], oz = oxz[1];
+    SignTextOpts sto; sto.lit = true; sto.heading = jsAtan2(ox, oz);
+    signText(out, "GIANTS", gate.x + ox * 10.8, 25.8, gate.z + oz * 10.8, 2.4, Rgb{0.92, 0.45, 0.12}, sto);
+  }
 }
 
 // venues.ts:445
@@ -358,7 +364,10 @@ inline void chaseCenter(MeshBuilder& out, const Fit& fit) {
   box(out, 0, 9.0, hz * 1.05, 22, 0.5, hz * 0.1, SKIN, T_METAL());
   for (double k : {-1.0, 1.0}) box(out, k * 18, 4.6, hz * 1.13, 0.5, 4.6, 0.5, STEEL, T_METAL());
   box(out, 0, 4.2, hz * 1.0, 20, 4.2, 0.9, {0.24, 0.36, 0.46}, T_GLASS());
-  // sign(out, { type: 'flat', text: 'CHASE CENTER', ...}) — documented no-op
+  {  // venues.ts:538
+    SignSpec ss; ss.type = "flat"; ss.text = "CHASE CENTER"; ss.h = 2.4; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = Rgb{0.10, 0.22, 0.48}; ss.lit = "self"; ss.standoff = 2.4;
+    sign(out, ss, signPoint(0, 33.2, hz * 1.026, 0.0));
+  }
 }
 
 }  // namespace venues_ts

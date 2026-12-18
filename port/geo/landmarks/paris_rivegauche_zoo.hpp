@@ -1,5 +1,5 @@
 // landmarks/paris/rivegauche/zoo.ts — fauverie, singerie, reptiles, vivarium, menagerieHouse. Line-by-line; `// zoo.ts:N`.
-// File-local names in geo::zoo_ts. The TS `sign(...)` call (FAUVERIE lettering, a MeshBuilder.signs side channel) is omitted.
+// File-local names in geo::zoo_ts. The TS `sign(...)` call (FAUVERIE lettering) is real (signage.hpp).
 #pragma once
 #include <algorithm>
 #include <array>
@@ -8,6 +8,7 @@
 #include <vector>
 #include "kit.hpp"
 #include "fit.hpp"
+#include "signage.hpp"
 #include "jsnum.hpp"
 #include "js_trig.hpp"
 #include "models.hpp"
@@ -99,6 +100,10 @@ inline void drawFauverie(MeshBuilder& out) {
     }
   }
   block(out, -9, 11, 23.5, 24.9, 9.2, 11.2, stone);
+  {  // zoo.ts:103
+    SignSpec ss; ss.type = "flat"; ss.text = "FAUVERIE"; ss.h = 0.8; ss.face = "engraved"; ss.tracking = 0.2; ss.colour = hex("#4a4338"); ss.lit = "none";
+    sign(out, ss, signPoint(1, 10.2, 24.95, 0));
+  }
 }
 
 // zoo.ts:117

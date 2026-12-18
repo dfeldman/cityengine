@@ -10,6 +10,7 @@
 #include "sf_lmt1.hpp"
 #include "sf_lmt2_common.hpp"
 #include "fit.hpp"
+#include "signage.hpp"
 #include "../jsnum.hpp"
 #include "../js_trig.hpp"
 
@@ -63,7 +64,12 @@ inline void sfaiMain(MeshBuilder& out, const Fit& fit) {
   const double L = e.L;
   auto at = [&](double u) -> double { return u * east; };
   const double ash = surfaceTag("ashlar"), conc = surfaceTag("concrete");
-  // :74-77 lettering signText: no-op
+  {  // art-institute.ts:68
+    const double lx = e.mid.x + e.tx * at(L * 0.12) + e.nx * 0.06, lz = e.mid.z + e.tz * at(L * 0.12) + e.nz * 0.06;
+    signText(out, "SAN FRANCISCO ART INSTITUTE", lx, G + 4.2, lz, 0.75, Rgb{0.2, 0.19, 0.17}, e.heading);
+    const double nx = e.mid.x + e.tx * at(L * 0.02) + e.nx * 0.06, nz = e.mid.z + e.tz * at(L * 0.02) + e.nz * 0.06;
+    signText(out, "800 CHESTNUT", nx, G + 3, nz, 0.45, Rgb{0.2, 0.19, 0.17}, e.heading);
+  }
   const double pu = at(-L / 2 + 6);
   front.on(out, pu, G + 5.5, 0.6, 7, 11, 1.2, CARVED, ash);
   for (double s : {-1.0, 1.0}) front.on(out, pu + s * 2.6, G + 4, 1.4, 1, 8, 0.6, CARVED, ash);

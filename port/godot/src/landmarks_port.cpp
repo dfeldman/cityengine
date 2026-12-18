@@ -1069,6 +1069,33 @@ bool build(const Input& in, const HeightAt& h, Output& out) {
     o.hasForm = d.hasForm; o.form = d.form; o.formH[0] = d.formH[0]; o.formH[1] = d.formH[1];
     if (o.ring.size() >= 6) out.decks.push_back(std::move(o));
   }
+  for (const geo::water::Feature& f : mb.water) {  // landmarks.ts:1856 raised parented to the placed model: kept in its own frame, with the placement
+    Output::Water o; o.kind = (int)f.kind; o.hasLand = f.hasLand; o.land = f.land; o.width = f.width; o.spread = f.spread; o.out = f.out; o.drop = f.drop; o.y = f.y; o.r = f.r;
+    for (int i = 0; i < 3; i++) { o.at[i] = f.at[i]; o.v[i] = f.v[i]; o.a[i] = f.a[i]; o.b[i] = f.b[i]; o.colour[i] = f.colour[i]; }
+    for (const geo::water::XZp& q : f.ring) { o.ring.push_back(q.x); o.ring.push_back(q.z); }
+    out.water.push_back(std::move(o));
+  }
+  { const geo::V3 o = geo::worldPosition(p, 0, 0, 0); out.waterAt[0] = o[0]; out.waterAt[1] = o[1]; out.waterAt[2] = o[2]; out.waterAt[3] = p.rotation; out.waterAt[4] = p.scale; }  // the model origin, placed like a vertex (as the rotor pivot)
+  for (const geo::PlacedSign& q : mb.signs) {  // landmarks.ts:1852 raiseSigns: parented to the placed model, so placed like a vertex, turned with it
+    const geo::SignSpec& sp = q.spec;
+    Output::Sign o; o.type = sp.type; o.text = sp.text; o.face = sp.face; o.weight = sp.weight; o.h = sp.h;
+    const geo::V3 w = geo::worldPosition(p, q.x, q.y, q.z);
+    o.x = w[0]; o.y = w[1]; o.z = w[2]; o.heading = q.heading + p.rotation; o.scale = p.scale;  // (the face's normal (sin h, cos h) turned as the normals are: heading + rotation)
+    if (sp.colour) { o.hasColour = true; for (int i = 0; i < 3; i++) o.colour[i] = (*sp.colour)[i]; }
+    if (sp.panel) { o.hasPanel = true; for (int i = 0; i < 3; i++) o.panel[i] = (*sp.panel)[i]; }
+    if (sp.halo) { o.hasHalo = true; for (int i = 0; i < 3; i++) o.halo[i] = (*sp.halo)[i]; }
+    if (sp.standoff) { o.hasStandoff = true; o.standoff = *sp.standoff; }
+    if (sp.w) { o.hasW = true; o.w = *sp.w; }
+    if (sp.tracking) { o.hasTracking = true; o.tracking = *sp.tracking; }
+    o.italic = sp.italic && *sp.italic; o.vertical = sp.vertical && *sp.vertical; o.twoSided = sp.twoSided && *sp.twoSided;
+    o.hasRing = sp.hasRing; if (sp.ringBelow) { o.hasBelow = true; o.below = *sp.ringBelow; }
+    if (!std::getenv("GP_NOLMSIGNS")) out.signs.push_back(std::move(o));
+  }
+  for (const geo::PlantReq& q : mb.plants) {  // landmarks.ts:1820
+    Output::Plant o; o.x = p.cx + p.ox + (q.x * cr + q.z * sr) * p.scale; o.z = p.cz + p.oz + (-q.x * sr + q.z * cr) * p.scale;
+    o.species = q.species; o.h = q.h * p.scale; o.spin = q.spin - p.rotation; o.hasDy = q.hasDy; o.dy = q.dy * p.scale;
+    out.plants.push_back(std::move(o));
+  }
   out.cx = p.cx + p.ox; out.cz = p.cz + p.oz;
   out.y = p.y; out.rotation = p.rotation;
   if (in.keepLocal) out.local = mb.positions;

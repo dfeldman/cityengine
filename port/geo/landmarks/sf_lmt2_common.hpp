@@ -10,6 +10,7 @@
 #include "parts.hpp"
 #include "tower.hpp"
 #include "church.hpp"
+#include "signage.hpp"
 
 namespace geo {
 namespace lmt2 {
@@ -61,7 +62,8 @@ inline void bladeSign(MeshBuilder& out, double cx, double yTop, double z, double
   for (const double sgn : {-1.0, 1.0}) {
     double tx, tz;
     turned(cx, z, cx, z + o + sgn * 0.14, a, tx, tz);
-    signTextNoop(out, name, tx, yTop - h / 2, tz, jsMin(w * 0.62, h / (name.size() * 1.25)), letters);
+    SignTextOpts sto; sto.lit = true; sto.vertical = true; sto.heading = a;  // parts.ts:242
+    signText(out, name, tx, yTop - h / 2, tz, jsMin(w * 0.62, h / (name.size() * 1.25)), letters, sto);
   }
   for (const double v : {yTop - 0.4, yTop - h + 0.4}) {
     double ax, az, bx, bz;

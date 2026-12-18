@@ -1,6 +1,8 @@
 // crowd_port.cpp — see crowd_port.h. Mirrors src/render/crowd-baked.ts; `// crowd-baked.ts:N` tags the TS line each block follows.
 #include "datafs_godot.h"
 #include "crowd_port.h"
+#include "dogs_port.h"
+#include "cafe_diners.hpp"
 #include "quality.h"
 #include "look_port.h"
 #include <godot_cpp/classes/importer_mesh.hpp>
@@ -150,22 +152,18 @@ enum { G_WALK = 0, G_RUN = 1, G_CYCLE = 2 };
 
 }  // namespace
 
+const char* crowdShaderCode() { return SHADER; }   // entertainers_port.cpp draws its bodies with the same skinning shader
+
 namespace {
 // ---- the café diners (cafe-diners.ts) --------------------------------------------------------------------------------------------
-constexpr double DINER_REPICK = 20;    // cafe-diners.ts:40 REPICK: the set is re-picked when the eye has moved this far
-constexpr double SEAT_BACK = -0.38;    // :45 the body's root from the chair's foot point: back along the chair's facing, and up
-constexpr double SEAT_UP = -0.03;
-// :50 the diners' colours (Paris dresses dark)
-const double SKINS[6][3] = {{0.96, 0.8, 0.69}, {0.92, 0.72, 0.58}, {0.82, 0.6, 0.45}, {0.66, 0.45, 0.32}, {0.48, 0.32, 0.22}, {0.36, 0.23, 0.16}};
-const double HAIRS[6][3] = {{0.1, 0.08, 0.07}, {0.24, 0.16, 0.1}, {0.45, 0.32, 0.2}, {0.75, 0.6, 0.38}, {0.55, 0.25, 0.12}, {0.6, 0.6, 0.6}};
-const double TOPS[9][3] = {{0.12, 0.14, 0.22}, {0.1, 0.1, 0.11}, {0.62, 0.48, 0.32}, {0.45, 0.45, 0.47}, {0.92, 0.91, 0.88}, {0.55, 0.14, 0.14}, {0.2, 0.32, 0.5}, {0.3, 0.36, 0.26}, {0.78, 0.6, 0.5}};
-const double BOTTOMS[5][3] = {{0.16, 0.2, 0.32}, {0.1, 0.1, 0.12}, {0.5, 0.45, 0.38}, {0.28, 0.28, 0.3}, {0.2, 0.26, 0.42}};
-double dhash(double a, double b, double k) { const double v = std::sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return v - std::floor(v); }
+constexpr double RIDE_RANGE = 120;   // two-wheelers.ts:34 RANGE (tunable): machines (and their riders) further from the eye are not drawn
+constexpr int RIDE_CAP = 32;         // the riders' instance buffer at first (grown by powers of two)
+constexpr double DINER_REPICK = geo::cafe_diners::REPICK;    // cafe-diners.ts:33 REPICK: the set is re-picked when the eye has moved this far
+// cafe-diners.ts:37..50 the per-seat choices (colours, variant, root) are geo/cafe_diners.hpp, golden-checked (cafe_diners_test)
 float packRgbF(const double* c) {
   auto q = [](double x) { return std::round(std::min(1.0, std::max(0.0, x)) * 255.0); };
   return (float)(q(c[0]) + 256 * q(c[1]) + 65536 * q(c[2]));
 }
-template <size_t N> const double* pickC(const double (&list)[N][3], double h) { return list[(size_t)std::floor(h * (double)N) % N]; }
 
 }  // namespace
 
@@ -180,11 +178,14 @@ struct CrowdFleet::Impl {
     PackedFloat32Array buf;
     int cap = 0, n = 0, over = 0;
     long tris = 0;
+    int pose = -1;                 // a two-wheeler rider: its ride pose (0 stand, 1 seat, 2 moto)
+    geo::twowheel::Fit fit;        // ... and its measured fit
     double lift = 0;   // a seated diner: the root's height over the seat so the bake's lowest point is the seat (cafe-diners.ts lift)
   };
   Node3D* parent = nullptr;
   Node3D* riderNode = nullptr;
   bool paris = false, boxes = false;
+  std::unique_ptr<DogsPort> dogs;          // dog-walks.ts: the dogs on leads beside the walkers drawn here (dogs_port.cpp)
   Ref<Shader> shader;
   std::map<std::string, Ref<Texture2D>> hairTex;
   Ref<Texture2D> white;
@@ -193,8 +194,10 @@ struct CrowdFleet::Impl {
   size_t planAt = 0;
   bool riderTried = false;
   // the bakes (pure C++, no Godot types) run on one worker thread, rider first then the plan; begin() adopts one finished body a frame on the main thread
-  struct Done { bool rider = false, diner = false; CrowdBody b; };
-  int dinerBodies = 0;
+  struct Done { bool rider = false, diner = false, ride = false; CrowdBody b; };
+  int dinerBodies = 0, rideBodies = 0;
+  std::vector<Variant> rvars;             // two-wheelers.ts `variants`: the riders' bodies, in the order built (stand, seat, moto, `rideBodies` each)
+  int rDrawn = 0, rDrawnMax = 0;
   std::vector<Variant> dvars;             // cafe-diners.ts `variants`: the seated bodies (their own list: begin() zeroes the street crowd's each frame, the diners refill only when the seats or the eye change)
   std::map<long, std::vector<gp::DinerSeat>> seatsByTile;
   bool dDirty = false; bool dHaveAt = false; double dAtX = 0, dAtZ = 0; int dPlaced = 0, dDrawn = 0;
@@ -202,9 +205,15 @@ struct CrowdFleet::Impl {
   void startWorker() {
     const bool wantRider = riderNode != nullptr;
     const std::vector<std::pair<int, bool>> pl = plan;
-    const int nd = dinerBodies;
-    worker = std::thread([this, wantRider, pl, nd]() {
+    const int nd = dinerBodies, nr = rideBodies;
+    worker = std::thread([this, wantRider, pl, nd, nr]() {
       if (wantRider && !stop.load()) { Done d; d.rider = true; d.b = bakeRiderBody(RIDER_SEED); std::lock_guard<std::mutex> g(mu); done.push_back(std::move(d)); }
+      for (int pose = 0, i = 0; pose < 3 && nr > 0; pose++)   // two-wheelers.ts:128 the riders' bodies, pose by pose, right after the rider's own: the machines wait for their fits
+        for (int k = 0; k < nr; k++, i++) {
+          if (stop.load()) return;
+          Done d; d.ride = true; d.b = bakeRideBody(i, pose);
+          std::lock_guard<std::mutex> g(mu); done.push_back(std::move(d));
+        }
       for (const auto& [i, cyc] : pl) {
         if (stop.load()) return;
         Done d; d.b = bakeCrowdBody(i, cyc);
@@ -372,8 +381,8 @@ struct CrowdFleet::Impl {
   }
 };
 
-CrowdFleet::CrowdFleet(Node3D* parent, bool paris, Node3D* riderNode, int dinerBodies) : I(new Impl) {
-  I->parent = parent; I->paris = paris; I->riderNode = riderNode; I->dinerBodies = dinerBodies;
+CrowdFleet::CrowdFleet(Node3D* parent, bool paris, Node3D* riderNode, int dinerBodies, int rideBodies) : I(new Impl) {
+  I->parent = parent; I->paris = paris; I->riderNode = riderNode; I->dinerBodies = dinerBodies; I->rideBodies = rideBodies;
   const char* e = std::getenv(STAT_ENV);
   I->boxes = e && *e && std::string(e) != "0";
   I->shader.instantiate(); I->shader->set_code(SHADER);
@@ -385,7 +394,7 @@ CrowdFleet::CrowdFleet(Node3D* parent, bool paris, Node3D* riderNode, int dinerB
     I->plan.push_back({i, false});
     for (int c : CYCLISTS_AFTER) if (i == c) I->plan.push_back({i, true});
   }
-  if (!I->boxes) I->startWorker();
+  if (!I->boxes) { I->startWorker(); I->dogs.reset(new DogsPort(parent, paris)); }
 }
 CrowdFleet::~CrowdFleet() { I->stop = true; if (I->worker.joinable()) I->worker.join(); }
 
@@ -410,6 +419,18 @@ void CrowdFleet::begin(double dt, double rx, double rz) {
         for (const BikePart& p : b.bike.parts) m.trisAll += (long)p.indices.size() / 3;
       }
     } else UtilityFunctions::printerr("CrowdFleet: the rider's body did not build");
+  } else if (have && d.ride) {   // two-wheelers.ts:134 a rider's body
+    CrowdBody& b = d.b;
+    if (b.ok && b.pose >= 0) {
+      Impl::Variant v;
+      if (m.adopt(v, b, RIDE_CAP, m.parent)) {
+        v.pose = b.pose;
+        v.fit.low = b.rideFit[0];
+        v.fit.hip = {b.rideFit[1], b.rideFit[2], b.rideFit[3]}; v.fit.hand = {b.rideFit[4], b.rideFit[5], b.rideFit[6]}; v.fit.foot = {b.rideFit[7], b.rideFit[8], b.rideFit[9]};
+        m.trisAll += v.tris; m.rvars.push_back(std::move(v));
+      }
+      if (std::getenv("GP_CROWDLOG")) UtilityFunctions::print(String("ride body ") + String::num_int64(b.index) + " pose " + String::num_int64(b.pose) + " " + String::num_int64((int64_t)b.positions.size() / 3) + " verts low " + String::num(b.rideFit[0]) + " fps " + String::num(b.fps));
+    } else UtilityFunctions::printerr(String("CrowdFleet: ride body ") + String::num_int64(b.index) + " did not build");
   } else if (have && d.diner) {   // cafe-diners.ts:84 a seated body
     CrowdBody& b = d.b;
     if (b.ok) {
@@ -428,6 +449,8 @@ void CrowdFleet::begin(double dt, double rx, double rz) {
   m.buildMs += nowMs() - t0;
   for (auto& v : m.variants) { v.n = 0; m.tick(v); }
   for (auto& v : m.dvars) m.tick(v);   // cafe-diners.ts update: `manager.time = this.time`
+  for (auto& v : m.rvars) { v.n = 0; m.tick(v); }   // two-wheelers.ts update: `manager.time = this.time`; the riders refill every frame
+  m.rDrawn = 0;
   if (m.riderOk) m.tick(m.rv);
 }
 
@@ -441,7 +464,7 @@ bool CrowdFleet::draw(const geo::sim::Walker& w, double groundY) {
   const int vi = m.variantFor(w);
   if (vi < 0) return false;
   Impl::Variant& v = m.variants[(size_t)vi];
-  if (v.n >= v.cap) { v.over++; m.drawn++; return true; }   // grown at end(): this frame's extras are not drawn (not boxed either)
+  if (v.n >= v.cap) { v.over++; m.drawn++; if (m.dogs) m.dogs->add(w, groundY); return true; }   // grown at end(): this frame's extras are not drawn (not boxed either)
   // :520 the root's height; :528 grow in over the last stretch; the walker's own height varies the body a little around life size
   const double y = groundY + (v.gait == G_CYCLE ? CYCLE_LIFT : WALKER_LIFT);
   const double grow = std::min(1.0, std::max(0.0, (RANGE - d) / GROW));
@@ -451,6 +474,7 @@ bool CrowdFleet::draw(const geo::sim::Walker& w, double groundY) {
   const auto st = geo::avatarkit::crowdInstanceSettings((double)w.id, v.fps, w.speed, v.pace);
   m.put(v, v.n, b, s, Vector3((float)w.at.x, (float)y, (float)w.at.z), packHex(w.look.skin), packHex(w.look.top), packHex(w.look.bottom), packHex(w.look.hair), st[2], st[3], -1.f);
   v.n++; m.drawn++;
+  if (m.dogs) m.dogs->add(w, groundY);   // dog-walks.ts update(walkers, rider, terrain, drawn): the dog walkers drawn as bodies
   return true;
 }
 
@@ -463,6 +487,35 @@ void CrowdFleet::rider(double crank, double speed, bool coasting, double steer) 
   d[12] = 0; d[13] = (float)m.rv.fps; d[14] = (float)ph;
   if (m.bk.ok) m.animateBike(crank, speed * m.dt, steer);   // rider.ts:554 the wheels turn with the distance rolled, the cranks with the legs' angle
 }
+
+// two-wheelers.ts update: the rider of a machine (Matrix.Translation(mount.root) * the machine's matrix)
+bool CrowdFleet::drawRide(int kind, long id, double x, double y, double z, double heading, double pitch) {
+  Impl& m = *I;
+  if (m.boxes || m.rvars.empty()) return false;
+  const int pose = geo::twowheel::poseOf((geo::twowheel::Kind)kind);
+  if (std::hypot(x - m.rx, z - m.rz) > RIDE_RANGE) return false;   // :99 RANGE: two-wheelers further than this are not drawn
+  int list[16]; int nl = 0;
+  for (size_t i = 0; i < m.rvars.size() && nl < 16; i++) if (m.rvars[i].pose == pose) list[nl++] = (int)i;   // :104 byPose
+  if (nl == 0) return false;
+  Impl::Variant& v = m.rvars[(size_t)list[(size_t)std::floor(geo::twowheel::hash01((double)id, 9) * nl) % (size_t)nl]];   // :250 hash01(v.id, 9)
+  if (v.n >= v.cap) { v.over++; m.rDrawn++; return true; }   // grown at end(), as the walkers'
+  const geo::twowheel::Vec3 root = geo::twowheel::mountFor((geo::twowheel::Kind)kind, &v.fit).root;   // :254 each body sits by its own measure
+  const Basis b = Basis(Vector3(0, 1, 0), (float)heading) * Basis(Vector3(1, 0, 0), (float)-pitch);   // the machine's own basis (ride_port.cpp putInstance)
+  const Vector3 at = Vector3((float)x, (float)y, (float)z) + b.xform(Vector3((float)root.x, (float)root.y, (float)root.z));
+  const geo::twowheel::RiderLook L = geo::twowheel::riderLook((double)id);   // :281
+  m.put(v, v.n, b, 1.0, at, packRgbF(L.skin), packRgbF(L.top), packRgbF(L.bottom), packRgbF(L.hair),
+        (float)std::fmod((double)id * 3.7, (double)FRAMES), (float)v.fps, -1.f);   // :270 settings (0, FRAMES, (seed * 3.7) % FRAMES, fps)
+  v.n++; m.rDrawn++;
+  return true;
+}
+bool CrowdFleet::rideFit(int kind, geo::twowheel::Fit& out) const {
+  const int pose = geo::twowheel::poseOf((geo::twowheel::Kind)kind);
+  for (const auto& v : I->rvars) if (v.pose == pose) { out = v.fit; return true; }
+  return false;
+}
+int CrowdFleet::rideBodiesBuilt() const { return (int)I->rvars.size(); }
+int CrowdFleet::ridersDrawn() const { return I->rDrawn; }
+int CrowdFleet::ridersDrawnMax() const { return I->rDrawnMax; }
 
 void CrowdFleet::setDinerSeats(long key, const std::vector<gp::DinerSeat>& seats) {
   Impl& m = *I;
@@ -490,7 +543,7 @@ void CrowdFleet::Impl::updateDiners() {
   dDrawn = (int)near.size();
   const size_t nv = dvars.size();
   std::vector<std::vector<const gp::DinerSeat*>> groups(nv);
-  for (const Near& n : near) groups[(size_t)std::floor(dhash(n.s->x, n.s->z, 1) * (double)nv) % nv].push_back(n.s);
+  for (const Near& n : near) groups[geo::cafe_diners::look(n.s->x, n.s->z, n.s->yaw, nv).variant].push_back(n.s);
   for (size_t vi = 0; vi < nv; vi++) {
     Variant& v = dvars[vi];
     const auto& list = groups[vi];
@@ -499,11 +552,9 @@ void CrowdFleet::Impl::updateDiners() {
     v.n = 0;
     for (const gp::DinerSeat* sp : list) {
       const gp::DinerSeat& s = *sp;
-      const double bx = s.x - std::sin(s.yaw) * SEAT_BACK, bz = s.z - std::cos(s.yaw) * SEAT_BACK;
-      const double* skin = pickC(SKINS, dhash(s.x, s.z, 3)); const double* top = pickC(TOPS, dhash(s.x, s.z, 4));
-      const double* bot = pickC(BOTTOMS, dhash(s.x, s.z, 5)); const double* hair = pickC(HAIRS, dhash(s.x, s.z, 6));
-      put(v, v.n, Basis(Vector3(0, 1, 0), (float)s.yaw), 1.0, Vector3((float)bx, (float)(s.y + v.lift + SEAT_UP), (float)bz), packRgbF(skin), packRgbF(top), packRgbF(bot), packRgbF(hair),
-          (float)(dhash(s.x, s.z, 2) * FRAMES), (float)v.fps, -1.f);
+      const geo::cafe_diners::Look L = geo::cafe_diners::look(s.x, s.z, s.yaw, nv);
+      put(v, v.n, Basis(Vector3(0, 1, 0), (float)s.yaw), 1.0, Vector3((float)L.bx, (float)(s.y + v.lift + geo::cafe_diners::SEAT_UP), (float)L.bz), packRgbF(L.skin), packRgbF(L.top), packRgbF(L.bottom), packRgbF(L.hair),
+          (float)(L.phase * (double)FRAMES / geo::cafe_diners::FRAMES), (float)v.fps, -1.f);
       v.n++;
     }
     v.mm->set_buffer(v.buf);
@@ -513,8 +564,20 @@ void CrowdFleet::Impl::updateDiners() {
 
 void CrowdFleet::end() {
   Impl& m = *I;
+  if (m.dogs) m.dogs->update(m.dt, m.rx, m.rz);
   m.updateDiners();
   m.drawnMax = std::max(m.drawnMax, m.drawn);
+  m.rDrawnMax = std::max(m.rDrawnMax, m.rDrawn);
+  for (auto& v : m.rvars) {
+    if (v.over > 0) {   // the riders' buffers grow to the next power of two, as the walkers'
+      int cap = v.cap; while (cap < v.n + v.over) cap *= 2;
+      v.cap = cap; v.mm->set_instance_count(cap); v.buf.resize((int64_t)cap * STRIDE); v.over = 0;
+      v.mm->set_visible_instance_count(0);
+      continue;
+    }
+    v.mm->set_buffer(v.buf);
+    v.mm->set_visible_instance_count(v.n);
+  }
   for (auto& v : m.variants) {
     if (v.over > 0) {   // :549 the buffers grow to the next power of two when the crowd outgrows them
       int cap = v.cap; while (cap < v.n + v.over) cap *= 2;

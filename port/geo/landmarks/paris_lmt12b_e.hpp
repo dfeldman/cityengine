@@ -1,4 +1,4 @@
-// lmT12b e: paris/cirque-hiver.ts, monument-republique.ts, cour-carree-fountain.ts (out.water pool/jets: documented no-op), louvre-inverted.ts, louvre-moat.ts.
+// lmT12b e: paris/cirque-hiver.ts, monument-republique.ts, cour-carree-fountain.ts (out.water pool/jets go to MeshBuilder.water), louvre-inverted.ts, louvre-moat.ts.
 #pragma once
 #include <algorithm>
 #include <array>
@@ -78,8 +78,21 @@ inline void courCarreeFountain(MeshBuilder& out, const Fit&) {  // cour-carree-f
     out.quad({{V3{fx, RIM_TOP, fz}, V3{ex, RIM_TOP, ez}, V3{cx, RIM_TOP, cz}, V3{dx, RIM_TOP, dz}}}, V3{0, 1, 0}, UVQ, STONE, FIXED);
     out.quad({{V3{cx, y0, cz}, V3{dx, y0, dz}, V3{dx, RIM_TOP, dz}, V3{cx, RIM_TOP, cz}}}, V3{-nx, 0, -nz}, UVQ, STONE, FIXED);
   }
-  // :50 out.water pool and jets: documented no-op
+  {  // :53 the pool
+    std::vector<P2> wr;
+    for (int i = 0; i < SEGS; i++) { const auto q = pt(R_IN + 0.05, i); wr.push_back({q[0], q[1]}); }
+    out.water.push_back(water::poolF(wr, 0.33));  // WATER_Y
+  }
   prism(out, 0, 0, -0.1, PLINTH_H, PLINTH_R, 24, STONE, FIXED, PLINTH_R * 0.85);
+  {  // :57 the jets: one tall in the middle, a ring of lesser ones leaning out
+    constexpr double JET_H = 3.2, RING_R = 0.9, RING_H = 1.7, RING_LEAN = 0.6; constexpr int RING_N = 8;
+    auto v = [](double h) { return std::sqrt(2 * 9.81 * h); };
+    out.water.push_back(water::jetF({0, PLINTH_H, 0}, {0, v(JET_H), 0}, 0.12));
+    for (int i = 0; i < RING_N; i++) {
+      const double a = (double(i) / RING_N) * M_PI * 2, c = jsCos(a), s = jsSin(a);
+      out.water.push_back(water::jetF({c * RING_R, PLINTH_H, s * RING_R}, {c * RING_LEAN, v(RING_H), s * RING_LEAN}, 0.07));
+    }
+  }
 }
 
 inline void louvreInverted(MeshBuilder& out, const Fit&) {  // louvre-inverted.ts:20

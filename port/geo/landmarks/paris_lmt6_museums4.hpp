@@ -12,6 +12,7 @@
 #include "kit.hpp"
 #include "models.hpp"
 #include "paris_palaces_common.hpp"
+#include "signage.hpp"
 #include "paris_lmt6_museums2.hpp"
 
 namespace geo {
@@ -117,7 +118,10 @@ inline void mairie10e(MeshBuilder& out, const Fit& fit) {
     prism(o, cx, tz, LANTERN_Y + 4.0, LANTERN_Y + 6.0, 1.9, 8, p.slate, 0, 0.35);
     prism(o, cx, tz, LANTERN_Y + 6.0, LANTERN_Y + 6.0 + SPIRE, 0.1, 4, p.dark, 0, 0.05);
   });
-  // mairie-10e.ts:33 sign(...): the signs side channel, a documented no-op
+  {  // mairie-10e.ts:33
+    SignSpec ss; ss.type = "flat"; ss.text = "MAIRIE DU X\u1D49 ARR\u1D57"; ss.h = 0.5; ss.face = "roman"; ss.colour = Rgb{0.3, 0.26, 0.2}; ss.tracking = 0.14; ss.lit = "none"; ss.w = 8;
+    sign(out, ss, signPoint(CX * fit.hx / 27.4, G - 0.9, (F - 0.5) * fit.hz / 28.8, SIGN_PI));
+  }
 }
 
 // mairie-6e.ts:32
@@ -198,7 +202,10 @@ inline void mairie6e(MeshBuilder& out, const Fit& fit) {
     prism(o, 0, lz, top + 5.0, top + 6.6, 1.0, 8, p.slate, 0, 0.1);
     prism(o, 0, lz, top + 6.6, top + 8.4, 0.06, 4, p.dark, 0, 0.04);
   });
-  // mairie-6e.ts:33 sign(...): the signs side channel, a documented no-op
+  {  // mairie-6e.ts:41
+    SignSpec ss; ss.type = "flat"; ss.text = "MAIRIE DU VI\u1D49 ARR\u1D57"; ss.h = 0.5; ss.face = "roman"; ss.colour = Rgb{0.3, 0.26, 0.2}; ss.tracking = 0.14; ss.lit = "none"; ss.w = 8;
+    sign(out, ss, signPoint(0, G - 0.7, (F - 0.65) * fit.hz / 25.2, SIGN_PI));
+  }
 }
 
 inline bool museums4Has(const std::string& k) { return k == "mairie10e" || k == "mairie6e"; }

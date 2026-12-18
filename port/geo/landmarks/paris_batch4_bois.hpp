@@ -1,6 +1,6 @@
 // landmarks/paris/batch4/bois.ts — the Bois's structures: grandeCascade, petiteCascade, chaletDesIles, kiosqueEmpereur, daumesnilTemple,
 // tourAuxFigures, rothschildChateau, rothschildRocks (grandRocher is a re-export of vincennes/grand-rocher.ts, not here). `// bois.ts:N` tags.
-// File-local names in geo::bois_ts. `out.water.push(...)` is the water side channel (sheets, splashes): a documented no-op, as in signage.hpp.
+// File-local names in geo::bois_ts. `out.water.push(...)` goes to MeshBuilder.water (sheets, splashes).
 #pragma once
 #include <array>
 #include <cmath>
@@ -75,8 +75,12 @@ inline void grandeCascade(MeshBuilder& out, const Fit& fit) {
   for (double s : {-1.0, 1.0}) archOn(out, Face::mz, 4.98, s * 6, y - 0.5, 3.2, 4.2, hex("#0d0c0a"), 0.02);
   bois_ts::block(out, -2.1, 2.1, 2.2, 5, y - 0.6, y + 8, DARK);
   pile(out, y, rocks);
-  // bois.ts:52 — the lip, and the fall (the water sheets and the splash are the water side channel: omitted)
+  // bois.ts:50 — the lip, and the fall, a broad sheet and two thin ones either side of the boulder in its way
   bois_ts::block(out, -2.3, 2.3, 2.1, 7, y + 8.2, y + 8.5, shade(SAND, 0.6));
+  out.water.push_back(water::sheetF({-2, y + 8.5, 2.1}, {2, y + 8.5, 2.1}, 0.35, 9.5));
+  out.water.push_back(water::sheetF({-3.2, y + 4.2, 0.6}, {-2.4, y + 4.2, 0.6}, 0.2, 5));
+  out.water.push_back(water::sheetF({2.4, y + 4.6, 0.6}, {3.2, y + 4.6, 0.6}, 0.2, 5.4));
+  out.water.push_back(water::splashF({0, y - 0.4, 0.8}, 2.2));
 }
 
 // bois.ts:62 — LA PETITE CASCADE
@@ -88,6 +92,8 @@ inline void petiteCascade(MeshBuilder& out, const Fit& fit) {
     {-1.7, 2, 2.9, 1.3, 1.1, 1.2}, {1.7, 2.1, 2.9, 1.3, 1.1, 1.2}, {-2.8, -0.4, -0.8, 1.1, 0.7, 1}, {2.6, -0.4, -1, 1, 0.6, 0.9},
   });
   bois_ts::block(out, -0.85, 0.85, 1.4, 3.4, y + 2.1, y + 2.3, shade(SAND, 0.6));
+  out.water.push_back(water::sheetF({-0.8, y + 2.3, 1.4}, {0.8, y + 2.3, 1.4}, 0.25, 3.5));  // :65
+  out.water.push_back(water::splashF({0, y - 0.5, 0.6}, 1.2));
 }
 
 // bois.ts:77 — LE CHALET DES ILES: stone ground floor, timber first floor, galleries, broad shingled gables
@@ -185,7 +191,8 @@ inline void daumesnilTemple(MeshBuilder& out, const Fit& fit) {
   const Rgb ribs = shade(LEAD, 0.85);
   dome(out, 0, 0, top + 5.5, r + 0.3, 2, LEAD, 12, &ribs);
   prism(out, 0, 0, top + 7.4, top + 8, 0.4, 8, S, surfaceTag("ashlar"), 0.1);
-  // the water out of the grotto and down the rock: the water side channel, omitted
+  out.water.push_back(water::sheetF({-1.4, y + 3.6, -6.6}, {1.4, y + 3.6, -6.6}, 0.2, 4.6));  // :165 the water out of the grotto
+  out.water.push_back(water::splashF({0, y - 0.8, -7.6}, 1.6));
 }
 
 // bois.ts:179 — LA TOUR AUX FIGURES (Dubuffet): a stack of bulging lobes painted in the Hourloupe's cells

@@ -7,6 +7,7 @@
 #include <vector>
 #include "sf_lmt2_common.hpp"
 #include "js_atrig.hpp"
+#include "signage.hpp"
 
 namespace geo {
 namespace lmt2 {
@@ -366,7 +367,11 @@ inline void dolbyBuilding(MeshBuilder& out, const Fit& fit) {
   const Rgb white = {0.94, 0.94, 0.93};
   const double ub = 1.6;
   slab(out, side, ub - 0.3, ub + 0.3, 0.1, 2.0, 7.5, 27, white, T_metal(), so_(true, true, true, true));
-  // market-deco.ts:~340 sign() DOLBY x2: signs side channel (no-op)
+  for (const double sd : {-1.0, 1.0}) {  // market-deco.ts:429
+    const P2 p = at(side, ub + sd * 0.32, 1.05);
+    SignSpec ss; ss.type = "flat"; ss.text = "DOLBY"; ss.h = 1.25; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = Rgb{0.18, 0.18, 0.2}; ss.vertical = true; ss.lit = "front";
+    sign(out, ss, signPoint(p.x, 17.2, p.z, jsAtan2(side.tx * sd, side.tz * sd)));
+  }
 }
 
 inline const Rgb SUB_GRANITE = {0.33, 0.37, 0.35}, SUB_PILASTER = {0.37, 0.41, 0.39}, SUB_PANEL = {0.58, 0.59, 0.56}, SUB_BASE = {0.17, 0.18, 0.19};

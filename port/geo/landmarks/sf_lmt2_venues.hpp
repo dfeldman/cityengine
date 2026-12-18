@@ -4,6 +4,7 @@
 #include <optional>
 #include <string>
 #include "sf_lmt2_common.hpp"
+#include "signage.hpp"
 
 namespace geo {
 namespace lmt2 {
@@ -112,7 +113,12 @@ inline void castroTheatre(MeshBuilder& out, const Fit& fit) {
   const double bx = e.mid.x + e.tx * bu + e.nx * 2.4, bz = e.mid.z + e.tz * bu + e.nz * 2.4;
   boxAlong(out, bx, by, bz, 0.25, bh / 2, 1.6, e.heading, RED, surfaceTag("metal"));
   boxAlong(out, bx, by + bh / 2 + 0.6, bz, 0.22, 0.6, 1.0, e.heading, Rgb{0.1, 0.45, 0.6}, surfaceTag("metal"));
-  // castro-theatre.ts:48 signText CASTRO x2: signs side channel (no-op)
+  for (double s : {-1.0, 1.0}) {  // castro-theatre.ts:59
+    const double hd = e.heading + (s * M_PI) / 2;
+    const double fx = bx + jsSin(hd) * 0.27, fz = bz + jsCos(hd) * 0.27;
+    SignTextOpts o; o.lit = true; o.vertical = true; o.heading = hd;
+    signText(out, "CASTRO", fx, by, fz, 1.55, Rgb{0.98, 0.95, 0.88}, o);
+  }
 }
 
 // castro-theatre.ts:56
@@ -136,7 +142,11 @@ inline void vogueTheatre(MeshBuilder& out, const Fit& fit) {
   on(0, 5.4, 0.7, 6, 1.6, 0.4, Rgb{0.92, 0.9, 0.84}, surfaceTag("metal"));
   const double bx = e.mid.x + e.nx * 1.4, bz = e.mid.z + e.nz * 1.4;
   boxAlong(out, bx, 10, bz, 0.25, 4, 1.0, e.heading, BROWN, surfaceTag("metal"));
-  // castro-theatre.ts:76 signText VOGUE x2: no-op
+  for (double s : {-1.0, 1.0}) {
+    const double hd = e.heading + (s * M_PI) / 2;
+    SignTextOpts o; o.lit = true; o.vertical = true; o.heading = hd;
+    signText(out, "VOGUE", bx + jsSin(hd) * 0.27, 10, bz + jsCos(hd) * 0.27, 1.3, Rgb{0.95, 0.9, 0.75}, o);
+  }
 }
 
 // castro-theatre.ts:84
@@ -156,7 +166,11 @@ inline void curranTheatre(MeshBuilder& out, const Fit& fit) {
   on(0, 4.6, 1.4, e.L * 0.7, 1.2, 2.8, Rgb{0.15, 0.14, 0.14}, surfaceTag("metal"));
   const double u = e.L * 0.3, bx = e.mid.x + e.tx * u + e.nx * 1.3, bz = e.mid.z + e.tz * u + e.nz * 1.3;
   boxAlong(out, bx, 13, bz, 0.25, 5.5, 1.0, e.heading, Rgb{0.9, 0.72, 0.74}, surfaceTag("metal"));
-  // castro-theatre.ts:97 signText CURRAN x2: no-op
+  for (double s : {-1.0, 1.0}) {
+    const double hd = e.heading + (s * M_PI) / 2;
+    SignTextOpts o; o.lit = false; o.vertical = true; o.heading = hd;
+    signText(out, "CURRAN", bx + jsSin(hd) * 0.27, 13, bz + jsCos(hd) * 0.27, 1.5, Rgb{0.38, 0.18, 0.25}, o);
+  }
 }
 
 // ---- chinatown-gate.ts ----

@@ -1,7 +1,7 @@
 // landmarks/sf/art.ts — the nine builders sf_art.hpp (paintedHeart) leaves out: vaillancourtFountain, cupidsSpan,
 // asawaMermaidFountain, redwoodParkBronzes, languageOfTheBirds, francisScottKeyCanopy, stevensonMemorial, bankersHeart,
-// dandelionFountain. Line-by-line; `// art.ts:N` tags. The MeshBuilder.water side channel (pools, sheets, jets, splashes) is a
-// documented no-op here (C++ MeshBuilder has none); standOnHighest lifts the vertices and the skirt, as the TS does.
+// dandelionFountain. Line-by-line; `// art.ts:N` tags. The MeshBuilder.water side channel (pools, sheets, jets, splashes) is filled
+// (water::*F); standOnHighest lifts the vertices, the water and the skirt, as the TS does.
 // (mlkWaterfall is yerba-buena.ts.) File-local names in geo::sf_art_pieces_ts.
 #pragma once
 #include <array>
@@ -45,14 +45,15 @@ inline void basin(MeshBuilder& out, double cx, double cz, double r, double wallH
   disc(out, cx, wallH * 0.7, cz, 0, r * 0.97, WATER, 28);
 }
 
-// art.ts:131 standOnHighest — lifts everything built since v0 onto the highest ground round the rim, with a skirt (the water list is not modelled)
-inline void standOnHighest(MeshBuilder& out, const Fit& fit, double r, size_t v0, const Rgb& skirt, double tag, double over) {
+// art.ts:131 standOnHighest — lifts everything built since v0 onto the highest ground round the rim, with a skirt (and the water list from w0)
+inline void standOnHighest(MeshBuilder& out, const Fit& fit, double r, size_t v0, size_t w0, const Rgb& skirt, double tag, double over) {
   const auto& g = fit.groundAt;
   if (!g) return;
   double lift = g(0, 0);
   for (int k = 0; k < 16; k++) { const double a = ((double)k / 16) * M_PI * 2; lift = jsMax(lift, g(jsCos(a) * r, jsSin(a) * r)); }  // :135
   if (lift <= 0.02) return;
   for (size_t i = v0; i < out.positions.size(); i += 3) out.positions[i + 1] += lift;
+  water::liftFrom(out.water, w0, lift);  // :143
   prism(out, 0, 0, -0.3, lift - 0.3, r + over, 32, skirt, tag, r + over, false);
 }
 
@@ -60,7 +61,7 @@ inline void standOnHighest(MeshBuilder& out, const Fit& fit, double r, size_t v0
 inline void vaillancourtFountain(MeshBuilder& out, const Fit& fit) {
   const double CONC_TAG = surfaceTag("concrete");
   const double basinR = 9;
-  const size_t v0 = out.positions.size();
+  const size_t v0 = out.positions.size(), w0 = out.water.size();
   disc(out, 0, 0, 0, 0, basinR, {0.55, 0.53, 0.5}, 32, CONC_TAG);
   prism(out, 0, 0, -0.3, 0.4, basinR, 32, {0.5, 0.48, 0.45}, CONC_TAG, basinR + 0.4, false);  // :66
   const double s = 1.1;  // :69
@@ -86,8 +87,22 @@ inline void vaillancourtFountain(MeshBuilder& out, const Fit& fit) {
   for (const auto& m : members) tube(m.first, m.second);
   const double ups[5][2] = {{-4, -3}, {4, 3}, {-3, 4}, {3.5, -4}, {0, 0}};  // :103
   for (const auto& u : ups) box(out, u[0], 0.3, u[1], s * 1.1, 0.5, s * 1.1, CONCRETE, CONC_TAG);
-  // :112-129 the pool, falls, splashes and jets are the MeshBuilder.water side channel: omitted
-  standOnHighest(out, fit, basinR, v0, {0.5, 0.48, 0.45}, CONC_TAG, 0.4);
+  {  // :107-124 the pool, the falls out of the tube mouths, the arcing jets and the splash
+    std::vector<P2> pool;
+    for (int k = 0; k < 32; k++) { const double a = (k / 32.0) * M_PI * 2; pool.push_back({jsCos(a) * basinR * 0.94, jsSin(a) * basinR * 0.94}); }
+    out.water.push_back(water::poolF(pool, 0.3, {0.24, 0.34, 0.36}));
+    struct Fl { V3 a, b; double drop; };
+    const Fl falls[6] = {{{-4.9, 6.5, -3.6}, {-4.3, 6.5, -2.0}, 6.3}, {{4.9, 9, 3.6}, {4.2, 9, 2.0}, 8.8}, {{-0.8, 5, 4.9}, {0.9, 5, 4.9}, 4.8},
+                         {{4.9, 4, -0.8}, {4.9, 4, 0.8}, 3.8}, {{-0.8, 2, -5.9}, {0.8, 2, -5.9}, 1.8}, {{-5.9, 4, 0.8}, {-5.9, 4, -0.8}, 3.8}};
+    for (const Fl& f : falls) {
+      out.water.push_back(water::sheetF(f.a, f.b, 1.4, f.drop));
+      out.water.push_back(water::splashF({(f.a[0] + f.b[0]) / 2 * 1.15, 0.22, (f.a[2] + f.b[2]) / 2 * 1.15}, 1.4));
+    }
+    const double jets[4][5] = {{0, 11.6, 0, 2.2, -1.5}, {3.5, 7.6, -4, -1.2, 2.0}, {-3, 8.2, 4, 1.6, -1.2}, {0, 10.2, -0.5, -2.4, 0.4}};
+    for (const auto& j : jets) out.water.push_back(water::jetF({j[0], j[1], j[2]}, {j[3], 1.5, j[4]}, 0.25, 0.5));
+    out.water.push_back(water::splashF({0, 0.22, 0}, 3.5));
+  }
+  standOnHighest(out, fit, basinR, v0, w0, {0.5, 0.48, 0.45}, CONC_TAG, 0.4);
 }
 
 // art.ts:161 cupidsSpan
@@ -119,11 +134,11 @@ inline void cupidsSpan(MeshBuilder& out, const Fit&) {
 inline void asawaMermaidFountain(MeshBuilder& out, const Fit& fit) {
   const double GRAN_TAG = surfaceTag("granite");
   const double r = 5.5;
-  const size_t v0 = out.positions.size();
+  const size_t v0 = out.positions.size(), w0 = out.water.size();
   basin(out, 0, 0, r, 0.5, GRANITE, GRAN_TAG);
   prism(out, 0, 0, 0.55, 0.85, 1.6, 16, GRANITE, GRAN_TAG, 1.45);  // :202
   prism(out, 0, 0, 0.85, 1.05, 1.35, 16, GRANITE, GRAN_TAG, 1.1);
-  standOnHighest(out, fit, r, v0, GRANITE, GRAN_TAG, 0.3);
+  standOnHighest(out, fit, r, v0, w0, GRANITE, GRAN_TAG, 0.3);
 }
 
 // art.ts:212 redwoodParkBronzes
@@ -236,7 +251,7 @@ inline void bankersHeart(MeshBuilder& out, const Fit&) {
   }
 }
 
-// art.ts:386 dandelionFountain — the pool, jets and splash are the water side channel: omitted
+// art.ts:386 dandelionFountain — the pool, jets and splash go to out.water
 inline void dandelionFountain(MeshBuilder& out, const Fit&) {
   const double GRAN_TAG = surfaceTag("granite"), METAL_TAG = surfaceTag("metal");
   const Rgb BR{0.42, 0.3, 0.17};
@@ -251,6 +266,11 @@ inline void dandelionFountain(MeshBuilder& out, const Fit&) {
     out.quad({{{cb * Ri, 0, sb * Ri}, {ca * Ri, 0, sa * Ri}, {ca * Ri, top, sa * Ri}, {cb * Ri, top, sb * Ri}}}, {-cm, 0, -sm}, UVQ, GRANITE, GRAN_TAG);
   }
   box(out, 0, 0.03, 0, R - 0.3, 0.03, R - 0.3, {0.3, 0.32, 0.32}, GRAN_TAG);  // :399
+  {  // :401 the pool (its ring is the inner wall's, in the loop above)
+    std::vector<P2> pool;
+    for (int i = 0; i < N; i++) { const double a = ((double)i / N) * M_PI * 2; pool.push_back({jsCos(a) * Ri, jsSin(a) * Ri}); }
+    out.water.push_back(water::poolF(pool, 0.35, {0.24, 0.34, 0.36}));
+  }
   const double H = 2.6, r0 = 0.45;  // :403
   box(out, 0, H / 2, 0, 0.12, H / 2, 0.12, BR, METAL_TAG);
   for (int i = 0; i < 4; i++) box(out, 0, H + (i - 1.5) * 0.22, 0, r0 * jsCos(((i - 1.5) / 2.5) * M_PI / 2), 0.11, r0 * jsCos(((i - 1.5) / 2.5) * M_PI / 2), BR, METAL_TAG);
@@ -263,7 +283,10 @@ inline void dandelionFountain(MeshBuilder& out, const Fit&) {
       const double t = r0 + (L * (s + 0.5)) / 4;
       box(out, d[0] * t, H + d[1] * t, d[2] * t, 0.035, 0.035, 0.035, BR, METAL_TAG);
     }
+    const V3 tip{d[0] * (r0 + L), H + d[1] * (r0 + L), d[2] * (r0 + L)};  // :415
+    out.water.push_back(water::jetF(tip, {d[0] * 1.8, d[1] * 1.8 + 0.6, d[2] * 1.8}, 0.06, 0.15));
   }
+  out.water.push_back(water::splashF({0, 0.37, 0}, 2.6));  // :418
 }
 
 inline bool has(const std::string& k) {

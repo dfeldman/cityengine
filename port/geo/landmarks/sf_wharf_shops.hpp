@@ -280,6 +280,8 @@ inline void jeffersonAttractions(MeshBuilder& out, const Fit& fit) {
     const double MO = 2.2;  // :371
     slab(out, e, u, MO / 2, G - 1.1, w - 0.4, 1.7, MO, RED, MT);  // :372
     slab(out, e, u, MO + 0.02, G - 0.95, w - 1.0, 1.4, 0.04, {0.97, 0.95, 0.88}, MT);  // :373
+  { SignSpec ss; ss.type = "flat"; ss.text = "BURGERS"; ss.h = 0.42; ss.w = w - 1.5; ss.face = "condensed"; ss.weight = "bold"; ss.colour = RED; ss.lit = "back"; ss.tracking = 0.1; signAt(out, e, u, G - 0.05, MO + 0.07, ss); }  // sign :374
+  { SignSpec ss; ss.type = "flat"; ss.text = "Breakfast \xC2\xB7"" BEST PIES"; ss.h = 0.26; ss.w = w - 1.5; ss.face = "condensed"; ss.weight = "bold"; ss.colour = Rgb{0.12, 0.12, 0.14}; ss.lit = "back"; signAt(out, e, u, G - 0.5, MO + 0.07, ss); }  // sign :375
     for (double y : {G - 1.08, G + 0.58}) bulbLine(out, on(e, d0 + 0.3, y, MO + 0.05), on(e, d1 - 0.3, y, MO + 0.05), 0.25, 0.05);  // :376
     blade(out, e, d0 + 1.6, G + 1.0, 4.4, RED, "PIES", WHITE, true, 1.1);  // :377
     blade(out, e, d1 - 1.2, G + 1.6, 5.4, {0.2, 0.15, 0.55}, "GAME SHOW", YEL, true, 1.0);  // :378
@@ -298,6 +300,8 @@ inline void jeffersonAttractions(MeshBuilder& out, const Fit& fit) {
       out.quad({{P(a0, R - 0.9), P(a0, R), P(a1, R), P(a1, R - 0.9)}}, {e.nx, 0, e.nz}, UVQ, CHOC, WT);  // :392
       bulbLine(out, P(a0, R + 0.03), P(a1, R + 0.03), 0.3, 0.05);  // :393
     }
+  { SignSpec ss; ss.type = "flat"; ss.text = "SAN FRANCISCO"; ss.h = 0.34; ss.w = R * 1.3; ss.face = "roman"; ss.weight = "bold"; ss.colour = GOLD; ss.lit = "front"; signAt(out, e, u, y0 + R * 0.42 - 0.45, 0.4, ss); }  // sign :395
+  { SignSpec ss; ss.type = "flat"; ss.text = "CHOCOLATE STORE"; ss.h = 0.42; ss.w = w - 1.0; ss.face = "roman"; ss.weight = "bold"; ss.colour = GOLD; ss.lit = "front"; ss.tracking = 0.08; signAt(out, e, u, G - 0.75, 0.37, ss); }  // sign :396
     bulbLine(out, on(e, c0 + 0.2, G - 1.22, 0.37), on(e, c1 - 0.2, G - 1.22, 0.37), 0.3, 0.05);  // :397
     placard(out, e, c0 + 0.6, 0.6, 0.08, 0.9, 1.3, CHOC, "FREE", GOLD, "SAMPLES");  // :398
   }
@@ -307,10 +311,17 @@ inline void jeffersonAttractions(MeshBuilder& out, const Fit& fit) {
     for (int r = 0; r < 3; r++) bulbLine(out, on(e, pu - 0.45, H - 2.15 + r * 0.28, 0.76), on(e, pu + 0.45, H - 2.15 + r * 0.28, 0.76), 0.3, 0.06, YEL);  // :406
     slab(out, e, pu, 0.62, 0.8, 1.3, 2.4, 0.06, PINK, MT);  // :408
     ellipse(out, on(e, pu, 2.3, 0.66), {e.tx, 0, e.tz}, {0, 1, 0}, {e.nx, 0, e.nz}, 0.45, 0.45, 12, pu < ui ? Rgb{0.2, 0.75, 0.9} : YEL, MT);  // :409
+  { SignSpec ss; ss.type = "flat"; ss.text = "CANDY"; ss.h = 0.24; ss.w = 1.1; ss.face = "block"; ss.colour = WHITE; ss.lit = "none"; signAt(out, e, pu, 1.25, 0.67, ss); }  // sign :410
     const V3 p = on(e, pu, G + 2.6, 1.6);  // :412
     const double hd = e.heading + M_PI / 2;
     boxAlong(out, p[0], p[1], p[2], 1.2, 0.9, 0.18, hd, PINK, MT);  // :413
     for (double k : {0.4, 2.8}) tube(out, on(e, pu, G + 2.6 + (k > 1 ? 0.6 : -0.6), 0.6), on(e, pu, G + 2.6 + (k > 1 ? 0.6 : -0.6), 0.4 + k), 0.04, 4, IRON, MT);  // :414
+    for (const double sd : {1.0, -1.0}) {  // :419
+      const double h2 = hd + (sd > 0 ? 0 : M_PI), x = p[0] + jsSin(h2) * 0.19, z = p[2] + jsCos(h2) * 0.19;  // :420
+      { SignSpec ss; ss.type = "flat"; ss.text = "WORLD'S LARGEST"; ss.h = 0.18; ss.w = 2.1; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = WHITE; ss.lit = "back"; sign(out, ss, signPoint(x, p[1] + 0.5, z, h2)); }  // :421
+      { SignSpec ss; ss.type = "flat"; ss.text = "CANDY"; ss.h = 0.42; ss.w = 2.1; ss.face = "block"; ss.colour = YEL; ss.lit = "back"; sign(out, ss, signPoint(x, p[1] + 0.02, z, h2)); }  // :422
+      { SignSpec ss; ss.type = "flat"; ss.text = "DEPARTMENT STORE"; ss.h = 0.16; ss.w = 2.1; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = WHITE; ss.lit = "back"; sign(out, ss, signPoint(x, p[1] - 0.5, z, h2)); }  // :423
+    }
     bulbLine(out, on(e, pu, G + 1.72, 0.45), on(e, pu, G + 1.72, 2.75), 0.25, 0.05);  // :421
     bulbLine(out, on(e, pu, G + 3.48, 0.45), on(e, pu, G + 3.48, 2.75), 0.25, 0.05);  // :422
   }
@@ -339,6 +350,7 @@ inline void jeffersonAttractions(MeshBuilder& out, const Fit& fit) {
     bulbLine(out, Q(t0, 0.08), Q(t1, 0.08), 0.35, 0.06);  // :448
     bulbLine(out, Q(t0, MH - 0.08), Q(t1, MH - 0.08), 0.35, 0.06);  // :449
   }
+  { SignSpec ss; ss.type = "flat"; ss.w = 2 * MW - 1.0; ss.text = "IT'SUGAR"; ss.h = 1.15; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = WHITE; ss.halo = PINKD; ss.lit = "self"; ss.tracking = 0.06; signAt(out, e, ui, MY + 1.1 + MH / 2, 0.35 + MD + 0.05, ss); }  // sign :451
   for (double sd : {-1.0, 1.0}) {  // :453
     const V3 p = on(e, ui + sd * (AW - 0.4), 0, 0.9);  // :454
     tube(out, {p[0], 0, p[2]}, {p[0], 2.6, p[2]}, 0.06, 5, WHITE, MT);  // :455
@@ -350,6 +362,7 @@ inline void jeffersonAttractions(MeshBuilder& out, const Fit& fit) {
     const double u = (g0 + g1) / 2, w = g1 - g0;
     { OpenSpec s; s.kind = "bar"; s.seed = 2; s.depth = 3.4; s.back = Rgb{0.22, 0.12, 0.35}; s.seat = Rgb{0.98, 0.75, 0.1}; openFront(out, e, u, w - 0.6, 0, G - 1.2, s); }  // :466
     slab(out, e, u, 0.2, G - 1.2, w - 0.3, 1.0, 0.3, BLACK, MT);  // :467
+  { SignSpec ss; ss.type = "flat"; ss.text = "THE ESCAPE GAME"; ss.h = 0.5; ss.w = w - 1.2; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = WHITE; ss.lit = "back"; ss.tracking = 0.1; signAt(out, e, u, G - 0.7, 0.37, ss); }  // sign :467
     const Rgb PURP{0.38, 0.12, 0.62}, BLUE{0.15, 0.45, 0.92};  // :469
     const Rgb pc[3] = {PURP, BLUE, PURP};
     for (int k = 0; k < 3; k++) {  // :470
@@ -357,15 +370,19 @@ inline void jeffersonAttractions(MeshBuilder& out, const Fit& fit) {
       panel(out, e, pu, 0.12, G + 0.8, w / 3 - 0.6, 2.6, pc[k], MT);  // :472
       bulbLine(out, on(e, pu - (w / 3 - 0.7) / 2, G + 3.35, 0.14), on(e, pu + (w / 3 - 0.7) / 2, G + 3.35, 0.14), 0.3, 0.05, YEL);  // :473
     }
+  { SignSpec ss; ss.type = "flat"; ss.text = "GREAT BIG"; ss.h = 0.6; ss.w = w - 1.5; ss.face = "block"; ss.colour = YEL; ss.halo = Rgb{0.1, 0.05, 0.2}; ss.lit = "self"; signAt(out, e, u, G + 2.55, 0.16, ss); }  // sign :474
+  { SignSpec ss; ss.type = "flat"; ss.text = "GAME SHOW"; ss.h = 0.75; ss.w = w - 1.2; ss.face = "block"; ss.colour = WHITE; ss.halo = Rgb{0.85, 0.1, 0.4}; ss.lit = "self"; signAt(out, e, u, G + 1.45, 0.16, ss); }  // sign :475
     placard(out, e, g0 + 0.7, 0.6, 0.08, 1.0, 1.6, BLACK, "ESCAPE", {0.98, 0.55, 0.1}, "BOOK NOW · 60 MIN");  // :478
   }
-  struct WestShop { Rgb c, ink; };  // :482 west-end souvenir fronts
-  const WestShop WEST[2] = {{{0.1, 0.35, 0.75}, WHITE}, {{0.98, 0.5, 0.08}, BLACK}};
+  struct WestShop { Rgb c, ink; const char* name; const char* sub; };  // :482 west-end souvenir fronts
+  const WestShop WEST[2] = {{{0.1, 0.35, 0.75}, WHITE, "SF GIFTS", "HOODIES $12.99 \xC2\xB7"" MAGNETS"}, {{0.98, 0.5, 0.08}, BLACK, "ALCATRAZ", "T-SHIRTS \xC2\xB7"" HOODIES \xC2\xB7"" HATS"}};
   for (size_t k = 0; k < westShops.size(); k++) {  // :483
     const double a = westShops[k][0], b = westShops[k][1];
     const double u = (a + b) / 2, w = b - a;
     { OpenSpec s; s.kind = "goods"; s.seed = 11 + (double)k; s.depth = 3.0; s.back = Rgb{0.92, 0.9, 0.85}; openFront(out, e, u, w - 0.6, 0, G - 1.2, s); }  // :485
     slab(out, e, u, 0.2, G - 1.2, w - 0.3, 1.0, 0.3, WEST[k].c, MT);  // :486
+  { SignSpec ss; ss.type = "flat"; ss.text = WEST[k].name; ss.h = 0.42; ss.w = w - 0.9; ss.face = "block"; ss.colour = WEST[k].ink; ss.lit = "front"; signAt(out, e, u, G - 0.6, 0.37, ss); }  // sign :485
+  { SignSpec ss; ss.type = "flat"; ss.text = WEST[k].sub; ss.h = 0.14; ss.w = w - 1.0; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = WEST[k].ink; ss.lit = "front"; signAt(out, e, u, G - 1.0, 0.37, ss); }  // sign :486
     hoodieRack(out, e, u - w * 0.22, 1.4, 0, 6 + (double)k, k ? "$15" : "$12.99");  // :489
     postcardSpinner(out, e, u + w * 0.25, 1.1, 0, 5 + (double)k);  // :490
   }
@@ -388,6 +405,7 @@ inline void jeffersonAttractions(MeshBuilder& out, const Fit& fit) {
     for (int k = 0; k < (int)n; k++) {  // :510
       const double u = (k + 0.5) * (m.L / n);
       panel(out, m, u, 0.1, G + 0.5, m.L / n - 0.9, H - G - 1.3, k % 2 ? Rgb{0.06, 0.06, 0.07} : Rgb{0.95, 0.5, 0.08}, WT);  // :512
+  { SignSpec ss; ss.type = "flat"; ss.text = k % 2 ? "THE ESCAPE GAME" : "ESCAPE"; ss.h = 0.5; ss.w = m.L / n - 1.4; ss.face = "block"; ss.colour = k % 2 ? Rgb{0.95, 0.5, 0.08} : BLACK; ss.lit = "front"; ss.vertical = k % 2 == 0; signAt(out, m, u, G + (H - G) / 2, 0.13, ss); }  // sign :513
       slab(out, m, u, 0.14, H - 0.85, m.L / n - 0.7, 0.07, 0.07, IRON, MT);  // :513
     }
   }
@@ -455,11 +473,14 @@ inline void pier45Shed(MeshBuilder& out, const Fit& fit, const std::string& name
   tube(out, on(e, m, H + 4.6, -0.8), on(e, m, H + 13, -0.8), 0.07, 6, {0.88, 0.88, 0.86}, MT, 0.04);  // :589
   if (musee) {  // :591
     slab(out, e, m, 0.2, 4.95, cwid * 0.95, 1.1, 0.06, {0.96, 0.92, 0.8}, MT);  // :593
+  { SignSpec ss; ss.type = "flat"; ss.w = cwid * 0.9; ss.text = "MUS\xC3\x89""E M\xC3\x89""CANIQUE"; ss.h = 0.6; ss.face = "didone"; ss.weight = "bold"; ss.colour = Rgb{0.7, 0.12, 0.12}; ss.lit = "front"; ss.tracking = 0.08; signAt(out, e, m, 5.5, 0.26, ss); }  // sign :594
     for (double sd : {-1.0, 1.0}) {  // :595
       const V3 p = on(e, m + sd * (cwid * 0.4 + 0.6), 0.55, 1.3);  // :596
       boxAlong(out, p[0], p[1], p[2], 0.35, 0.55, 0.06, e.heading, {0.75, 0.1, 0.1}, MT);  // :597
+  { SignSpec ss; ss.type = "flat"; ss.w = 0.6; ss.text = "FREE"; ss.h = 0.18; ss.face = "block"; ss.colour = Rgb{1, 0.85, 0.3}; ss.lit = "none"; signAt(out, e, m + sd * (cwid * 0.4 + 0.6), 0.65, 1.37, ss); }  // sign :598
     }
   }
+  { SignSpec ss; ss.type = "flat"; ss.w = jsMin(L - 4, gw + 6); ss.text = name; ss.h = 0.75; ss.face = "engraved"; ss.colour = Rgb{0.42, 0.4, 0.36}; ss.lit = "front"; ss.tracking = 0.25; signAt(out, e, m, H + 2.6, 0.32, ss); }  // :601
 }
 
 // wharf-shops.ts:615 The RED AND WHITE FLEET at Pier 43 1/2
@@ -477,6 +498,7 @@ inline void redWhiteBooth(MeshBuilder& out, const Fit& fit) {
     slab(out, e, L / 2 + s * L * 0.24, 0.03, 1.0, L * 0.34, 1.4, 0.05, GLASSD, GT);  // :626
     slab(out, e, L / 2 + s * L * 0.24, 0.25, 0.95, L * 0.38, 0.06, 0.5, {0.75, 0.75, 0.75}, MT);  // :627
   }
+  { SignSpec ss; ss.type = "flat"; ss.text = "FAMILY OWNED \xC2\xB7"" SINCE 1892"; ss.h = 0.24; ss.w = L * 0.7; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = RED; ss.lit = "front"; signAt(out, e, L / 2, 3.15, 0.3, ss); }  // sign :629
   const V3 lc = on(e, L - 0.1, 3.15, 0.45);  // :630
   lozenge(out, lc, {e.tx, 0, e.tz}, {0, 1, 0}, {e.nx, 0, e.nz}, 0.55, 0.55, 0.08, RED, MT, 18);  // :631
   lozenge(out, {lc[0] + e.nx * 0.05, lc[1], lc[2] + e.nz * 0.05}, {e.tx, 0, e.tz}, {0, 1, 0}, {e.nx, 0, e.nz}, 0.38, 0.38, 0.04, WHITE, MT, 18);  // :632
@@ -492,6 +514,7 @@ inline void redWhiteBooth(MeshBuilder& out, const Fit& fit) {
   prism(out, d[0], d[2], 6.0, 6.15, R + 0.1, 24, RED, MT);  // :643
   for (double hd : {e.heading, e.heading + M_PI}) {  // :644
     const double nx = jsSin(hd), nz = jsCos(hd);  // :645
+  { SignSpec ss; ss.type = "flat"; ss.text = "RED & WHITE FLEET"; ss.h = 0.3; ss.w = 3.4; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = RED; ss.lit = "front"; sign(out, ss, signPoint(d[0] + nx * (R + 0.05), 5.3, d[2] + nz * (R + 0.05), hd)); }  // sign :646
     for (double s : {-1.0, 1.0}) {  // :647
       const V3 c{d[0] + nx * (R - 0.4) + jsCos(hd) * s * 2.0, 5.3, d[2] + nz * (R - 0.4) - jsSin(hd) * s * 2.0};  // :648
       for (int k = 0; k < 3; k++) box(out, c[0] + nx * 0.4, c[1] - 0.3 + k * 0.25, c[2] + nz * 0.4, 0.2, 0.05, 0.2, RED, MT);  // :649
@@ -507,6 +530,10 @@ inline void redWhiteBooth(MeshBuilder& out, const Fit& fit) {
   for (const Board& bd : {Board{13.0, 0.42, 2.6}, Board{10.0, 0.4, 4.6}}) {  // :660
     const double y = bd.y, hh = bd.hh, w = bd.w;
     slab(out, mast, 0, 0.2, y - hh * 1.3 - (w > 3 ? 0.35 : 0), w, hh * 2.6 + (w > 3 ? 0.7 : 0), 0.12, WHITE, MT);  // :661
+    if (w > 3) {  // :662
+    { SignSpec ss; ss.type = "flat"; ss.text = "BAY CRUISE &"; ss.h = hh; ss.w = w - 0.4; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = RED; ss.lit = "front"; signAt(out, mast, 0, y + 0.3, 0.3, ss); }
+    { SignSpec ss; ss.type = "flat"; ss.text = "FERRY TERMINAL"; ss.h = hh; ss.w = w - 0.4; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = RED; ss.lit = "front"; signAt(out, mast, 0, y - 0.45, 0.3, ss); }
+    } else { SignSpec ss; ss.type = "flat"; ss.text = bd.y > 12 ? "PIER 43\xC2\xBD" : "BAY CRUISE & FERRY TERMINAL"; ss.h = hh; ss.w = w - 0.4; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = RED; ss.lit = "front"; signAt(out, mast, 0, y, 0.3, ss); }
   }
   const double tilt = 0.12;  // :669
   auto F = [&](double x, double y, double o = 0.25) -> V3 {  // :670
@@ -539,6 +566,11 @@ inline void pretzelKiosk(MeshBuilder& out, const Fit&) {
   prism(out, 0, 0, 1.13, 2.2, R - 0.05, 20, {0.55, 0.68, 0.7}, GT, R - 0.05, false);  // :701
   for (int k = 0; k < 10; k++) { const double a = (k / 10.0) * M_PI * 2; tube(out, {jsSin(a) * (R - 0.02), 1.13, jsCos(a) * (R - 0.02)}, {jsSin(a) * (R - 0.02), 2.2, jsCos(a) * (R - 0.02)}, 0.025, 4, RED, MT); }  // :702
   prism(out, 0, 0, 2.2, 2.55, R + 0.05, 20, RED, MT);  // :704
+  for (const double hd : {0.0, M_PI}) {  // :705
+    { SignSpec ss; ss.type = "flat"; ss.w = 1.9; ss.text = "AUNT FANNY'S"; ss.h = 0.17; ss.face = "slab"; ss.weight = "bold"; ss.colour = CREAM; ss.lit = "self"; sign(out, ss, signPoint(jsSin(hd) * (R + 0.08), 2.42, jsCos(hd) * (R + 0.08), hd)); }  // :706
+    { SignSpec ss; ss.type = "flat"; ss.w = 1.6; ss.text = "HOT PRETZELS"; ss.h = 0.09; ss.face = "slab"; ss.weight = "bold"; ss.colour = Rgb{1, 0.85, 0.4}; ss.lit = "self"; sign(out, ss, signPoint(jsSin(hd) * (R + 0.08), 2.27, jsCos(hd) * (R + 0.08), hd)); }  // :707
+  }
+  for (const double hd : {M_PI / 2, -M_PI / 2}) { SignSpec ss; ss.type = "flat"; ss.w = 1.9; ss.text = "PRETZELS"; ss.h = 0.18; ss.face = "slab"; ss.weight = "bold"; ss.colour = CREAM; ss.lit = "self"; sign(out, ss, signPoint(jsSin(hd) * (R + 0.08), 2.38, jsCos(hd) * (R + 0.08), hd)); }  // :709
   const double CR = 2.05, Y0 = 2.6, Y1 = 3.25;  // :711
   const int N = 24;
   for (int k = 0; k < N; k++) {  // :712
@@ -598,6 +630,7 @@ inline void klamathPropellers(MeshBuilder& out, const Fit&) {
     }
   }
   box(out, 0, 0.7, 1.0, 0.06, 0.4, 0.06, BROWN, WT);  // :781
+  { SignSpec ss; ss.type = "flat"; ss.w = 0.75; ss.text = "KLAMATH"; ss.h = 0.1; ss.face = "slab"; ss.weight = "bold"; ss.colour = Rgb{0.95, 0.92, 0.85}; ss.lit = "none"; sign(out, ss, signPoint(0, 1.18, 1.0, 0)); }  // sign :782
   out.quad({{{-0.4, 0.95, 1.12}, {0.4, 0.95, 1.12}, {0.4, 1.25, 0.92}, {-0.4, 1.25, 0.92}}}, {0, 0.6, 0.8}, UVQ, BROWN, MT);  // :782
 }
 
@@ -636,22 +669,26 @@ inline void jeffersonInNOut(MeshBuilder& out, const Fit& fit) {
     out.quad({{on(e, IW * t0, y(t0) - 0.45, 1.6), on(e, IW * t1, y(t1) - 0.45, 1.6), on(e, IW * t1, y(t1), 1.6), on(e, IW * t0, y(t0), 1.6)}}, {e.nx, 0, e.nz}, UVQ, YEL, MT);  // :819
     out.quad({{on(e, IW * t0, y(t0) - 0.45, 0.55), on(e, IW * t1, y(t1) - 0.45, 0.55), on(e, IW * t1, y(t1) - 0.45, 1.6), on(e, IW * t0, y(t0) - 0.45, 1.6)}}, {0, -1, 0}, UVQ, {0.9, 0.7, 0.08}, MT);  // :820
   }
+  { SignSpec ss; ss.type = "flat"; ss.w = IW - 1; ss.text = "IN-N-OUT"; ss.h = 0.7; ss.face = "block"; ss.colour = Rgb{1, 1, 1}; ss.halo = Rgb{0.1, 0.1, 0.1}; ss.lit = "self"; ss.tracking = 0.04; signAt(out, e, im, 5.75, 0.6, ss); }  // sign :822
+  { SignSpec ss; ss.type = "flat"; ss.w = IW * 0.4; ss.text = "BURGER"; ss.h = 0.32; ss.face = "block"; ss.colour = Rgb{1, 1, 1}; ss.lit = "self"; signAt(out, e, im + 2.2, 5.05, 0.6, ss); }  // sign :823
   for (const auto& q : std::array<std::array<double, 4>, 3>{{{im + 3.0, 4.75, im - 3.6, 4.75}, {im - 3.6, 4.75, im - 3.1, 4.5}, {im - 3.6, 4.75, im - 3.1, 5.0}}}) {  // :825
     const V3 a = on(e, q[0], q[1], 0.64), b = on(e, q[2], q[3], 0.64);  // :826
     tube(out, a, b, 0.09, 4, YEL, EMIT);  // :827
   }
+  static const char* const names[4] = {"The Cr\xC3\xAApe Cafe", "Lola", "Pepper Palace", "Sunglass Hut"};  // :829
   const int nNames = 4;  // :830
   const double n = jsMax(1, jsMin(nNames, std::floor((L - IW - 2) / 8)));  // :831
   const double sw = (L - IW - 1) / n;  // :832
   for (int k = 0; k < (int)n; k++) {  // :833
     const double u = IW + 0.5 + sw * (k + 0.5);  // :834
+  { SignSpec ss; ss.type = "flat"; ss.w = sw - 1.4; ss.text = names[k]; ss.h = 0.36; ss.face = k == 2 ? "slab" : "roman"; ss.weight = "bold"; ss.colour = k == 1 ? Rgb{1, 1, 1} : Rgb{0.2, 0.2, 0.25}; ss.lit = "front"; signAt(out, e, u, 3.7, 0.27, ss); }  // sign :835
     slab(out, e, u, 0.15, 3.3, sw - 1.0, 0.8, 0.2, k == 1 ? Rgb{0.92, 0.35, 0.55} : CREAMW, WT);  // :835
   }
 }
 
 // wharf-shops.ts:846 SCOMA'S
 inline void scomas(MeshBuilder& out, const Fit& fit) {
-  const Rgb TRIM{0.36, 0.45, 0.56}, ROOF{0.5, 0.52, 0.54};  // :847
+  const Rgb TRIM{0.36, 0.45, 0.56}, RED{0.75, 0.1, 0.1}, ROOF{0.5, 0.52, 0.54};  // :847
   const Ring ring = towerRing(fit);  // :848
   const double H = 4.6;  // :849
   { TowerFace f; f.kind = FaceKind::blank; f.wall = WHITE; f.material = "clapboard"; faceBand(out, ring, 0, 0.9, f); }  // :850
@@ -665,6 +702,7 @@ inline void scomas(MeshBuilder& out, const Fit& fit) {
   slab(out, e, u, 0.06, 0, jsMin(3.2, e.L * 0.5), 2.5, 0.06, {0.25, 0.2, 0.16}, WT);  // :859
   slab(out, e, u, 0.9, 2.6, jsMin(4.2, e.L * 0.7), 0.16, 1.8, TRIM, MT);  // :860
   slab(out, e, u, 0.08, 3.2, jsMin(5.0, e.L * 0.8), 1.1, 0.12, WHITE, WT);  // :861
+  { SignSpec ss; ss.type = "flat"; ss.text = "SCOMA'S"; ss.h = 0.7; ss.face = "roman"; ss.weight = "bold"; ss.colour = RED; ss.lit = "front"; ss.w = jsMin(4.6, e.L * 0.75); signAt(out, e, u, 3.75, 0.16, ss); }  // sign :862
   int bi = 0;  // :864
   for (int i = 0; i < (int)ring.size(); i++) { const Edge q = edgeAt(ring, i); if (q.L > 6 && q.nx > edgeAt(ring, bi).nx) bi = i; }  // :865
   const Edge back = edgeAt(ring, bi);  // :866
@@ -672,6 +710,7 @@ inline void scomas(MeshBuilder& out, const Fit& fit) {
   const P2 pc{c[0], c[2]};  // :868
   Edge bk = back; bk.a = {pc.x - back.tx * 4, pc.z - back.tz * 4};  // :869
   slab(out, bk, 4, 0, H + 0.35, 7.5, 1.5, 0.15, WHITE, WT);  // :869
+  { SignSpec ss; ss.type = "flat"; ss.w = 7.0; ss.text = "SCOMA'S"; ss.h = 1.0; ss.face = "roman"; ss.weight = "bold"; ss.colour = RED; ss.lit = "front"; signAt(out, bk, 4, H + 1.1, 0.09, ss); }  // sign :870
   for (double d : {-2.5, 2.5}) slab(out, bk, 4 + d, -0.6, H + 0.35, 0.1, 1.2, 1.2, {0.4, 0.4, 0.42}, MT);  // :871
 }
 
@@ -720,6 +759,7 @@ inline void memorialChapel(MeshBuilder& out, const Fit& fit) {
   for (double sx : {-1.0, 1.0}) box(out, sx * 0.47, 1.25, fz - 0.03, 0.36, 1.05, 0.02, {0.45, 0.6, 0.7}, GT);  // :928
   for (double sx : {-1.0, 1.0}) for (double y : {0.7, 1.25, 1.8}) box(out, sx * 0.47, y, fz - 0.05, 0.36, 0.015, 0.01, WOOD, WT);  // :929
   box(out, 0, 2.7, fz - 0.03, 1.4, 0.13, 0.03, TRIMW, WT);  // :930
+  { SignSpec ss; ss.type = "flat"; ss.text = "FISHERMEN'S AND SEAMEN'S MEMORIAL CHAPEL"; ss.h = 0.09; ss.w = 2.6; ss.face = "roman"; ss.weight = "bold"; ss.colour = Rgb{0.25, 0.25, 0.3}; ss.lit = "front"; sign(out, ss, signPoint(0, 2.7, fz - 0.07, M_PI)); }  // sign :931
   for (double sx : {-1.0, 1.0}) { box(out, sx * 1.35, 2.0, fz - 0.1, 0.1, 0.16, 0.08, BRASS, MT); box(out, sx * 1.35, 1.96, fz - 0.12, 0.06, 0.1, 0.05, WARM, EMIT); }  // :933
   const double x0 = -(hx + 3.4), x1 = hx + 0.8, z0 = -hz - 4.6, z1 = hz + 0.8;  // :935
   box(out, (x0 + x1) / 2, 0.05, (z0 + z1) / 2, (x1 - x0) / 2, 0.12, (z1 - z0) / 2, {0.5, 0.43, 0.35}, WT);  // :936
@@ -762,11 +802,12 @@ inline Edge flip(const Edge& q) {
 }
 
 // wharf-shops.ts:973 a striped canvas awning on edge `e`
-inline void awning(MeshBuilder& out, const Edge& e, double u, double w, double y, const Rgb& c, const std::string& /*name*/, const Rgb& /*ink*/, double d = 1.6) {
+inline void awning(MeshBuilder& out, const Edge& e, double u, double w, double y, const Rgb& c, const std::string& name, const Rgb& ink, double d = 1.6) {
   const V3 a = on(e, u - w / 2, y + 0.7, 0.05), b = on(e, u + w / 2, y + 0.7, 0.05);  // :974
   const V3 a2 = on(e, u - w / 2, y, d), b2 = on(e, u + w / 2, y, d);  // :975
   out.quad({{a, b, b2, a2}}, {e.nx * 0.6, 0.8, e.nz * 0.6}, UVQ, c, WT);  // :976
   slab(out, e, u, d, y - 0.38, w, 0.38, 0.04, c, WT);  // :977
+  { SignSpec ss; ss.type = "flat"; ss.text = name; ss.h = 0.22; ss.w = w * 0.9; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = ink; ss.lit = "front"; signAt(out, e, u, y - 0.19, d + 0.03, ss); }  // sign :978
 }
 
 // wharf-shops.ts:989 FISHERMEN'S GROTTO No. 9
@@ -796,6 +837,7 @@ inline void grotto9(MeshBuilder& out, const Fit& fit) {
       const double a0 = (a / 8.0) * M_PI, a1 = ((a + 1) / 8.0) * M_PI;  // :1015
       out.quad({{on(e, u + s2 * w / 2, 2.8, 0.05), on(e, u + s2 * w / 2, 2.8 + jsSin(a0) * 1.1, 0.05 + (1 - jsCos(a0)) * 0.85), on(e, u + s2 * w / 2, 2.8 + jsSin(a1) * 1.1, 0.05 + (1 - jsCos(a1)) * 0.85), on(e, u + s2 * w / 2, 2.8, 0.05)}}, {e.tx * s2, 0, e.tz * s2}, UVQ, BLUE, WT);  // :1016
     }
+  { SignSpec ss; ss.type = "flat"; ss.text = "No9 Fishermen's Grotto"; ss.h = 0.34; ss.w = w * 0.85; ss.face = "roman"; ss.weight = "bold"; ss.colour = YEL; ss.lit = "front"; signAt(out, e, u, 3.25, 1.62, ss); }  // sign :1017
   }
   for (double u = 1.5; u < e.L - 1; u += 4.5) {  // :1020
     const V3 b = on(e, u, 0, 3.2);  // :1021
@@ -827,7 +869,9 @@ inline void grotto9(MeshBuilder& out, const Fit& fit) {
     const Edge f2 = sd > 0 ? e : flip(e);  // :1050
     const double fo = sd > 0 ? o + 0.12 : -o + 0.12;  // :1051
     const double mid = e.L / 2;  // :1052
+  { SignSpec ss; ss.type = "flat"; ss.text = "Fishermen's Grotto"; ss.h = 1.1; ss.w = L * 0.62; ss.face = "roman"; ss.weight = "bold"; ss.colour = BLUE; ss.lit = "front"; signAt(out, f2, mid, Y, fo, ss); }  // sign :1051
     const double lx = mid - L / 2 + 1.3, rx = mid + L / 2 - 1.4;  // :1055
+  { SignSpec ss; ss.type = "flat"; ss.w = 2.0; ss.text = "No9"; ss.h = 1.0; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = YEL; ss.lit = "self"; signAt(out, f2, lx, Y + 0.1, fo + 0.02, ss); }  // sign :1055
     slab(out, f2, lx, fo - 0.05, Y - 1.3, 2.2, 2.6, 0.08, BLUE, MT);  // :1056
     slab(out, f2, rx, fo - 0.05, Y - 1.4, 2.6, 4.2, 0.08, BLUE, MT);  // :1058
     slab(out, f2, rx, fo + 0.03, Y - 1.0, 0.9, 2.0, 0.04, YEL, EMIT);  // :1060
@@ -878,7 +922,9 @@ inline void chowderHut(MeshBuilder& out, const Fit& fit) {
     prism(out, x, z, 2.2, 2.65, 1.05, 8, RED, WT, 0.06);  // :1115
   }
   const Rgb FOOD[5] = {{0.88, 0.32, 0.14}, {0.86, 0.66, 0.3}, {0.95, 0.75, 0.25}, {0.55, 0.3, 0.15}, {0.92, 0.88, 0.7}};  // :1119
+  static const char* const menu[6] = {"Dungeness Crab", "Crab Sandwich", "Draught Beer", "Smash Burgers", "Full Bar", "Clam Chowder"};  // :1118
   const int front = facingFront(ring, 3);  // :1120
+  int mk = 0;  // :1121
   for (int i = 0; i < (int)ring.size(); i++) {  // :1122
     const Edge e = edgeAt(ring, i);
     if (e.L < 1) continue;  // :1124
@@ -897,7 +943,15 @@ inline void chowderHut(MeshBuilder& out, const Fit& fit) {
       const double u = pw * (k + 0.5);  // :1139
       if (k % 2 == 1) {  // :1140
         slab(out, e, u, 0.1, G + 0.08, pw - 0.12, B - G - 0.16, 0.02, NAVY, MT);  // :1141
-        // :1142-1147 the logo / menu panel lettering (sign / signAt): no-ops
+        const bool logo = i == front && k == (int)std::floor(np / 2);  // :1142
+        if (logo) {  // :1143
+          SignSpec ss; ss.type = "flat"; ss.text = "CHOWDER"; ss.h = 0.08; ss.w = 0.74; ss.face = "slab"; ss.weight = "bold"; ss.colour = Rgb{0.98, 0.96, 0.9}; ss.panel = RED; ss.lit = "back"; ss.hasRing = true; ss.ringBelow = "HUT";  // :1144
+          const V3 pl = on(e, u, 0, 0.13);
+          sign(out, ss, signPoint(pl[0], (G + B) / 2, pl[2], e.heading));
+        } else {  // :1146
+          SignSpec ss; ss.type = "flat"; ss.text = menu[mk++ % 6]; ss.h = 0.17; ss.w = pw - 0.35; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = Rgb{0.98, 0.98, 0.95}; ss.lit = "back";
+          signAt(out, e, u, (G + B) / 2, 0.13, ss);
+        }
       } else {
         slab(out, e, u, 0.1, G + 0.08, pw - 0.12, B - G - 0.16, 0.02, {0.95, 0.9, 0.8}, EMIT);  // :1149
         const V3 p = on(e, u, (G + B) / 2, 0.13);  // :1150
@@ -930,6 +984,8 @@ inline void chowderHut(MeshBuilder& out, const Fit& fit) {
   }
   const Edge dfront = edgeAt(drum, front);  // :1179
   slab(out, dfront, dfront.L / 2, 0.08, D0 + 0.25, jsMax(1.6, dfront.L - 0.2), 0.8, 0.03, BLUEB, WT);  // :1180
+  { SignSpec ss; ss.type = "flat"; ss.text = "$5 Draft Beer & Wine"; ss.h = 0.15; ss.w = jsMax(1.4, dfront.L - 0.4); ss.face = "grotesque"; ss.weight = "bold"; ss.colour = Rgb{1, 0.95, 0.4}; ss.lit = "front"; signAt(out, dfront, dfront.L / 2, D0 + 0.85, 0.11, ss); }  // sign :1180
+  { SignSpec ss; ss.type = "flat"; ss.text = "$6 Margaritas & Cocktails"; ss.h = 0.13; ss.w = jsMax(1.4, dfront.L - 0.4); ss.face = "grotesque"; ss.weight = "bold"; ss.colour = WHITE; ss.lit = "front"; signAt(out, dfront, dfront.L / 2, D0 + 0.5, 0.11, ss); }  // sign :1181
   hipOver(out, drum, D1, 0.8, GREENR, MT, 0.25, 0.25);  // :1183
   const double capR = jsMax(0.3, R * DR * 0.25);  // :1184
   prism(out, cx, cz, D1 + 0.8, D1 + 1.2, capR, 8, BLACK, MT);  // :1185
@@ -939,6 +995,9 @@ inline void chowderHut(MeshBuilder& out, const Fit& fit) {
   slab(out, f, f.L / 2, 0.15, B - 0.1, SW, 2.7, 0.2, NAVY, MT);  // :1190
   slab(out, f, f.L / 2, 0.3, B - 0.45, SW * 0.82, 0.5, 0.18, NAVY, MT);  // :1191
   for (double s2 : {-0.35, 0.35}) tube(out, on(f, f.L / 2 + s2 * SW, B + 2.3, 0.05), on(f, f.L / 2 + s2 * SW, B + 0.3, -1.8), 0.05, 4, BLACK, MT);  // :1192
+  { SignSpec ss; ss.type = "flat"; ss.text = "Chowder"; ss.h = 0.6; ss.w = SW * 0.8; ss.face = "script"; ss.colour = RED; ss.halo = Rgb{0.98, 0.96, 0.92}; ss.lit = "front"; signAt(out, f, f.L / 2, B + 1.95, 0.27, ss); }  // sign :1192
+  { SignSpec ss; ss.type = "flat"; ss.text = "HUT"; ss.h = 0.95; ss.w = SW * 0.75; ss.face = "block"; ss.weight = "bold"; ss.colour = Rgb{0.98, 0.98, 0.96}; ss.lit = "front"; ss.tracking = 0.12; signAt(out, f, f.L / 2, B + 0.75, 0.27, ss); }  // sign :1193
+  { SignSpec ss; ss.type = "flat"; ss.text = "BAR & GRILL"; ss.h = 0.24; ss.w = SW * 0.7; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = Rgb{0.98, 0.98, 0.96}; ss.lit = "front"; ss.tracking = 0.15; signAt(out, f, f.L / 2, B - 0.2, 0.41, ss); }  // sign :1194
   const int sides[3] = {front, (int)((front + 1) % (int)ring.size()), (int)((front + (int)ring.size() - 1) % (int)ring.size())};  // :1197
   for (int i : sides) {  // :1198
     const Edge e = edgeAt(ring, i);
@@ -991,13 +1050,14 @@ inline std::vector<int> offFront(const Ring& ring, const Edge& e) {
 }
 
 // wharf-shops.ts:1667 a striped awning (two colours alternating across it)
-inline void stripedAwning(MeshBuilder& out, const Edge& e, double u, double w, double y, const Rgb& c1, const Rgb& c2, const std::string& /*name*/, const Rgb& /*ink*/, double d = 1.5, const std::string& /*face*/ = "grotesque") {
+inline void stripedAwning(MeshBuilder& out, const Edge& e, double u, double w, double y, const Rgb& c1, const Rgb& c2, const std::string& name, const Rgb& ink, double d = 1.5, const std::string& face = "grotesque") {
   const double n = jsMax(3, jsRound(w / 0.55));  // :1668
   for (int k = 0; k < (int)n; k++) {  // :1669
     const double u0 = u - w / 2 + (w * k) / n, u1 = u - w / 2 + (w * (k + 1)) / n;  // :1670
     out.quad({{on(e, u0, y + 0.75, 0.05), on(e, u1, y + 0.75, 0.05), on(e, u1, y, d), on(e, u0, y, d)}}, {e.nx * 0.6, 0.8, e.nz * 0.6}, UVQ, k % 2 ? c2 : c1, WT);  // :1671
   }
   slab(out, e, u, d, y - 0.4, w, 0.4, 0.04, c1, WT);  // :1673
+  if (!name.empty()) { SignSpec ss; ss.type = "flat"; ss.text = name; ss.h = 0.2; ss.w = w * 0.88; ss.face = face; ss.weight = "bold"; ss.colour = ink; ss.lit = "front"; signAt(out, e, u, y - 0.2, d + 0.03, ss); }  // :1674
 }
 
 // wharf-shops.ts:1678 a white gooseneck "barn" lamp on the wall
@@ -1071,11 +1131,18 @@ inline void buenaVista(MeshBuilder& out, const Fit& fit) {
   }
   const Edge e = frontEdge(ring, facingFront(ring, 6));  // :1237
   const double hyde = e.tx > 0 ? 0 : e.L, dir = e.tx > 0 ? 1 : -1;  // :1238
+  { SignSpec ss; ss.type = "flat"; ss.w = 3.0; ss.text = "COCKTAILS"; ss.h = 0.28; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = RED; ss.lit = "self"; signAt(out, e, hyde + dir * 6.5, 2.6, 0.06, ss); }  // sign :1238
   const V3 c = on(e, hyde, 0, 0);  // :1241
   const double ox = c[0] + e.nx * 1.3 - e.tx * dir * 0.2, oz = c[2] + e.nz * 1.3 - e.tz * dir * 0.2;  // :1242
   const double hd = e.heading + (dir > 0 ? M_PI / 2 : -M_PI / 2);  // :1243
   tube(out, {c[0], 5.4, c[2]}, {ox + e.nx * 0.8, 5.4, oz + e.nz * 0.8}, 0.05, 5, {0.2, 0.2, 0.2}, MT);  // :1244
   boxAlong(out, ox, 5.0, oz, 1.15, 0.85, 0.08, hd, {0.92, 0.9, 0.82}, MT);  // :1245
+  for (const double sd : {1.0, -1.0}) {  // :1246
+    const double h2 = hd + (sd > 0 ? 0 : M_PI), dx = jsSin(h2) * 0.1, dz = jsCos(h2) * 0.1;  // :1247
+    { SignSpec ss; ss.type = "flat"; ss.w = 2.0; ss.text = "the"; ss.h = 0.32; ss.face = "script"; ss.colour = RED; ss.lit = "self"; sign(out, ss, signPoint(ox + dx, 5.5, oz + dz, h2)); }  // :1248
+    { SignSpec ss; ss.type = "flat"; ss.w = 2.0; ss.text = "buena"; ss.h = 0.38; ss.face = "script"; ss.colour = RED; ss.lit = "self"; sign(out, ss, signPoint(ox + dx, 5.0, oz + dz, h2)); }  // :1249
+    { SignSpec ss; ss.type = "flat"; ss.w = 2.0; ss.text = "vista"; ss.h = 0.38; ss.face = "script"; ss.colour = RED; ss.lit = "self"; sign(out, ss, signPoint(ox + dx, 4.5, oz + dz, h2)); }  // :1250
+  }
 }
 
 // wharf-shops.ts:1263 CASTAGNOLA'S
@@ -1096,6 +1163,8 @@ inline void castagnolas(MeshBuilder& out, const Fit& fit) {
   }
   const int n = 4;  // :1278
   const double bw = (L - 1) / n;
+  struct CShop { const char* t; Rgb c; };
+  static const CShop shops[4] = {{"SOUVENIRS", {0.98, 0.82, 0.2}}, {"SWEATSHIRTS \xC2\xB7"" T-SHIRTS", {0.95, 0.95, 0.95}}, {"CHOCOLATE \xC2\xB7"" CANDY", {0.95, 0.55, 0.75}}, {"SF GIFTS", {0.6, 0.85, 0.98}}};  // :1281
   std::vector<std::array<double, 4>> holes;  // :1282
   for (int k = 0; k < n; k++) holes.push_back({0.5 + bw * (k + 0.5), bw - 1.0, 2.75, 0});
   openWall(out, e, 0, F, holes, BRICK, BT);
@@ -1109,6 +1178,7 @@ inline void castagnolas(MeshBuilder& out, const Fit& fit) {
       slab(out, e, u - jsCos(t) * (bw - 0.8) / 2, 0.32, 2.75 + jsSin(t) * 0.45, 0.4, 0.2, 0.06, {0.5, 0.2, 0.14}, BT);  // :1291
     }
     if (k != 1) {  // :1293
+  { SignSpec ss; ss.type = "flat"; ss.text = shops[k].t; ss.h = 0.22; ss.w = bw - 1.9; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = shops[k].c; ss.lit = "self"; signAt(out, e, u, 2.81, 0.38, ss); }  // sign :1294
       slab(out, e, u, 0.34, 2.6, bw - 1.6, 0.42, 0.04, {0.15, 0.15, 0.17}, MT);  // :1294
     }
   }
@@ -1120,6 +1190,9 @@ inline void castagnolas(MeshBuilder& out, const Fit& fit) {
     out.quad({{on(e, du, 3.35, 0.49), on(e, du - jsCos(t0) * bwid / 2, 3.35 + jsSin(t0) * 0.35, 0.49), on(e, du - jsCos(t1) * bwid / 2, 3.35 + jsSin(t1) * 0.35, 0.49), on(e, du, 3.35, 0.49)}}, {e.nx, 0, e.nz}, UVQ, GREEN, MT);  // :1305
   }
   slab(out, e, du, 0.5, 2.45, bwid, 0.24, 0.05, RED, MT);  // :1307
+  { SignSpec ss; ss.type = "flat"; ss.text = "Since 1916"; ss.h = 0.15; ss.w = 1.6; ss.face = "script"; ss.colour = Rgb{1, 0.95, 0.8}; ss.lit = "front"; signAt(out, e, du, 3.45, 0.55, ss); }  // sign :1306
+  { SignSpec ss; ss.type = "flat"; ss.text = "CASTAGNOLA'S"; ss.h = 0.36; ss.w = bwid - 0.4; ss.face = "roman"; ss.weight = "bold"; ss.colour = Rgb{1, 0.95, 0.8}; ss.lit = "front"; signAt(out, e, du, 3.0, 0.55, ss); }  // sign :1307
+  { SignSpec ss; ss.type = "flat"; ss.text = "STEAK \xC2\xB7"" SEAFOOD \xC2\xB7"" COCKTAILS"; ss.h = 0.13; ss.w = bwid - 0.5; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = Rgb{1, 0.9, 0.5}; ss.lit = "front"; signAt(out, e, du, 2.57, 0.57, ss); }  // sign :1308
   const Ring deck = offsetRing(ring, 0.05);  // :1312
   capPolygon(out, deck, F + 0.02, {0.5, 0.44, 0.38}, WT);  // :1313
   { TowerFace f; f.kind = FaceKind::blank; f.wall = TEAL; f.material = "clapboard"; faceBand(out, offsetRing(ring, 0.32), F - 0.15, F + 0.3, f); }  // :1314
@@ -1157,6 +1230,11 @@ inline void castagnolas(MeshBuilder& out, const Fit& fit) {
   }
   { TowerFace f; f.kind = FaceKind::blank; f.wall = CREAM; f.material = "clapboard"; faceBand(out, room, 6.6, 8.4, f); }  // :1349
   capPolygon(out, room, 8.4, {0.4, 0.4, 0.4}, CT);  // :1350
+  for (int i = 0; i < (int)room.size(); i++) {  // :1352
+    const Edge q = edgeAt(room, i);  // :1353
+    if (q.L < 8) continue;  // :1354
+    SignSpec ss; ss.type = "flat"; ss.text = "CASTAGNOLA'S"; ss.h = 0.8; ss.w = q.L * 0.8; ss.face = "didone"; ss.weight = "bold"; ss.colour = Rgb{0.2, 0.2, 0.22}; ss.lit = "front"; signAt(out, q, q.L / 2, 7.6, 0.06, ss);  // :1355
+  }
 }
 
 // wharf-shops.ts:1362 LONGSHOREMEN'S HALL
@@ -1208,6 +1286,7 @@ inline void longshoremensHall(MeshBuilder& out, const Fit& fit) {
   for (double d : {-0.12, 0.12}) slab(out, e, u + d * e.L, 0.1, 0, 0.3, 2.6, 0.2, TEAL, MT);  // :1411
   slab(out, e, u + e.L * 0.17, 0.08, 0.3, 2.4, 2.0, 0.04, DARKGL, GT);  // :1412
   slab(out, e, u - e.L * 0.2, 0.1, 0.2, 1.4, 2.0, 0.08, {0.12, 0.2, 0.55}, MT);  // :1413
+  { SignSpec ss; ss.type = "flat"; ss.w = 1.2; ss.text = "ILWU"; ss.h = 0.2; ss.face = "grotesque"; ss.weight = "bold"; ss.italic = true; ss.colour = Rgb{0.12, 0.2, 0.55}; ss.panel = Rgb{1, 1, 1}; ss.lit = "front"; signAt(out, e, u - e.L * 0.2, 1.95, 0.16, ss); }  // sign :1414
 }
 
 // wharf-shops.ts:1424 CIOPPINO'S
@@ -1229,7 +1308,8 @@ inline void cioppinos(MeshBuilder& out, const Fit& fit) {
   }
   { TowerFace f; f.kind = FaceKind::blank; f.wall = Rgb{0.42, 0.5, 0.36}; f.material = "stucco"; faceBand(out, offsetRing(ring, 0.15), H - 0.5, H, f); }  // :1438
   capPolygon(out, offsetRing(ring, 0.15), H, {0.42, 0.42, 0.42}, CT);  // :1439
-  auto flagAwning = [&](const Edge& e, double u, double w) {  // :1442
+  static const char* const words[4] = {"RESTAURANT \xC2\xB7"" BAR", "SEAFOOD", "PASTA", "PIZZA"};  // :1440
+  auto flagAwning = [&](const Edge& e, double u, double w, const char* word) {  // :1442
     const double y = 3.0, d = 1.3;  // :1443
     const V3 a = on(e, u - w / 2, y + 0.9, 0.05), b = on(e, u + w / 2, y + 0.9, 0.05), a2 = on(e, u - w / 2, y, d), b2 = on(e, u + w / 2, y, d);  // :1444
     const Rgb cols[7] = {GREEN, CREAM, RED, CREAM, GREEN, CREAM, RED};  // :1445
@@ -1239,37 +1319,46 @@ inline void cioppinos(MeshBuilder& out, const Fit& fit) {
       out.quad({{Lp(a, b, t0), Lp(a, b, t1), Lp(a2, b2, t1), Lp(a2, b2, t0)}}, {e.nx * 0.6, 0.8, e.nz * 0.6}, UVQ, cols[k], WT);  // :1449
     }
     slab(out, e, u, d, y - 0.4, w, 0.4, 0.04, GREEN, WT);  // :1451
+  { SignSpec ss; ss.type = "flat"; ss.text = word; ss.h = 0.18; ss.w = w * 0.8; ss.face = "roman"; ss.weight = "bold"; ss.colour = CREAM; ss.lit = "front"; signAt(out, e, u, y - 0.2, d + 0.03, ss); }  // sign :1452
+  { SignSpec ss; ss.type = "flat"; ss.w = w * 0.45; ss.text = "CIOPPINO'S"; ss.h = 0.2; ss.face = "roman"; ss.weight = "bold"; ss.colour = CREAM; ss.panel = GREEN; ss.lit = "front"; signAt(out, e, u, y + 0.45, (0.05 + d) / 2 + 0.25, ss); }  // sign :1453
     const V3 lamp = on(e, u, H - 0.6, 0.1), arm = on(e, u, H - 0.6, 0.7);  // :1454
     tube(out, lamp, arm, 0.03, 4, {0.15, 0.15, 0.15}, MT);  // :1455
     box(out, arm[0], arm[1] - 0.12, arm[2], 0.14, 0.08, 0.14, WARM, EMIT);  // :1456
   };
+  int kw = 0;  // :1458
   for (int i = 0; i < (int)ring.size(); i++) {  // :1459
     const Edge e = edgeAt(ring, i);
     if (e.L < 6) continue;  // :1461
     const double n = jsMax(1, std::floor(e.L / 4.2)), w = e.L / n;  // :1462
-    for (int m = 0; m < (int)n; m++) flagAwning(e, w * (m + 0.5), w - 0.5);  // :1463
+    for (int m = 0; m < (int)n; m++) flagAwning(e, w * (m + 0.5), w - 0.5, words[kw++ % 4]);  // :1463
   }
   const Edge e = frontEdge(ring, facingFront(ring, 6));  // :1466
   const double cu = e.tx > 0 ? e.L - 1.4 : 1.4;  // :1467
   slab(out, e, cu, 0.25, 2.6, 2.8, 4.4, 0.5, CREAM, ST);  // :1468
+  { SignSpec ss; ss.type = "flat"; ss.text = "CIOPPINO'S"; ss.h = 0.42; ss.w = 2.5; ss.face = "roman"; ss.weight = "bold"; ss.colour = RED; ss.lit = "self"; signAt(out, e, cu, 6.4, 0.53, ss); }  // sign :1469
+  { SignSpec ss; ss.type = "flat"; ss.text = "RESTAURANT"; ss.h = 0.28; ss.w = 2.3; ss.face = "roman"; ss.weight = "bold"; ss.colour = Rgb{0.92, 0.38, 0.2}; ss.lit = "self"; signAt(out, e, cu, 5.75, 0.53, ss); }  // sign :1470
+  { SignSpec ss; ss.type = "flat"; ss.w = 2.3; ss.text = "BAR"; ss.h = 0.34; ss.face = "roman"; ss.weight = "bold"; ss.colour = Rgb{0.92, 0.38, 0.2}; ss.lit = "self"; signAt(out, e, cu, 4.6, 0.53, ss); }  // sign :1471
 }
 
 // wharf-shops.ts:1481 THE HARD ROCK CAFE's frontage
 inline void hardRockFront(MeshBuilder& out, const Fit&) {
-  const Rgb MAROON{0.2, 0.08, 0.08}, BLUE{0.12, 0.32, 0.7};  // :1482
+  const Rgb MAROON{0.2, 0.08, 0.08}, RED{1.0, 0.14, 0.1}, BLUE{0.12, 0.32, 0.7};  // :1482
   const double W = 20;
   box(out, 0, 2.1, 0.06, W / 2, 2.1, 0.06, MAROON, WT);  // :1483
   box(out, 0, 2.05, 0.14, W / 2 - 0.6, 1.05, 0.02, {0.2, 0.16, 0.12}, GT);  // :1484
   for (double x = -W / 2 + 0.6; x <= W / 2 - 0.5; x += 2.4) box(out, x, 2.05, 0.17, 0.06, 1.05, 0.03, WHITE, WT);  // :1485
   box(out, 0, 3.35, 0.18, W / 2, 0.05, 0.04, WHITE, WT);  // :1486
+  { SignSpec ss; ss.type = "flat"; ss.w = 8.5; ss.text = "Hard Rock Cafe"; ss.h = 0.6; ss.face = "script"; ss.colour = RED; ss.lit = "self"; sign(out, ss, signPoint(-3.5, 3.8, 0.16, 0)); }  // sign :1487
   for (int k = 0; k < 16; k++) {  // :1488
     const double a0 = (k / 16.0) * M_PI * 2, a1 = ((k + 1) / 16.0) * M_PI * 2;  // :1489
     out.quad({{{5, 3.8, 0.15}, {5 + jsCos(a0) * 0.75, 3.8 + jsSin(a0) * 0.75, 0.15}, {5 + jsCos(a1) * 0.75, 3.8 + jsSin(a1) * 0.75, 0.15}, {5, 3.8, 0.15}}},
              {0, 0, 1}, UVQ, {0.85, 0.72, 0.4}, MT);  // :1490
   }
+  { SignSpec ss; ss.type = "flat"; ss.w = 1.4; ss.text = "Hard Rock"; ss.h = 0.22; ss.face = "script"; ss.colour = RED; ss.lit = "self"; sign(out, ss, signPoint(5, 3.8, 0.18, 0)); }  // sign :1493
   for (double x : {-6.0, 6.0}) {  // :1494
     box(out, x, 8.0, -0.3, 2.7, 0.8, 0.1, WHITE, MT);  // :1495
     box(out, x, 8.0, -0.18, 2.55, 0.7, 0.03, BLUE, MT);  // :1496
+  { SignSpec ss; ss.type = "flat"; ss.w = 5.0; ss.text = "PIER 39"; ss.h = 0.95; ss.face = "didone"; ss.weight = "bold"; ss.colour = Rgb{0.98, 0.98, 0.96}; ss.lit = "front"; sign(out, ss, signPoint(x, 8.0, -0.13, 0)); }  // sign :1497
     box(out, x, 6.6, -0.4, 0.09, 0.65, 0.09, {0.3, 0.3, 0.3}, MT);  // :1498
   }
   for (double x : {-7.0, -2.5, 2.5, 7.0}) {  // :1500
@@ -1331,7 +1420,7 @@ inline void pumpingStation2(MeshBuilder& out, const Fit& fit) {
 }
 
 // wharf-shops.ts:1576 THE AQUATIC PARK BOATHOUSES
-inline void boathouse(MeshBuilder& out, const Fit& fit, const std::string& /*name*/, const std::string& /*sub*/ = "") {
+inline void boathouse(MeshBuilder& out, const Fit& fit, const std::string& name, const std::string& sub = "") {
   const Rgb BLUE{0.13, 0.3, 0.6}, ROOF{0.36, 0.37, 0.39};  // :1578
   const Ring ring = towerRing(fit);  // :1579
   const double H = 7.2;  // :1580
@@ -1370,6 +1459,8 @@ inline void boathouse(MeshBuilder& out, const Fit& fit, const std::string& /*nam
   slab(out, e, e.L / 2, 1.95, 4.4, e.L - 1, 0.08, 0.1, BLUE, WT);  // :1615
   for (double u = 0.6; u <= e.L - 0.5; u += 0.4) slab(out, e, u, 1.95, 3.5, 0.05, 0.9, 0.05, WHITE, WT);  // :1616
   slab(out, e, e.L / 2, 0.08, 2.35, jsMin(5, e.L * 0.6), 0.55, 0.06, WHITE, WT);  // :1617
+  { SignSpec ss; ss.type = "flat"; ss.w = jsMin(5, e.L * 0.6) - 0.4; ss.text = name; ss.h = 0.3; ss.face = !sub.empty() ? "script" : "grotesque"; ss.weight = "bold"; ss.colour = BLUE; ss.lit = "front"; signAt(out, e, e.L / 2, 2.62, 0.13, ss); }  // sign :1618
+  if (!sub.empty()) { SignSpec ss; ss.type = "flat"; ss.w = jsMin(5, e.L * 0.6) - 0.4; ss.text = sub; ss.h = 0.18; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = BLUE; ss.lit = "front"; signAt(out, e, e.L / 2, 2.25, 0.13, ss); }  // sign :1619
   for (double d : {-1.0, 1.0}) {  // :1621
     slab(out, e, e.L / 2 + d * 1.4, 0.04, 0, 2.4, 2.1, 0.06, WHITE, WT);  // :1622
     slab(out, e, e.L / 2 + d * 1.4, 0.09, 0.05, 2.4, 0.08, 0.04, BLUE, WT);  // :1623
@@ -1401,6 +1492,9 @@ inline void capurros(MeshBuilder& out, const Fit& fit) {
   slab(out, e, L / 2, 0.0, H - 0.4, L - 4.8, 0.14, 0.4, CREAM, WT);  // :1762
   slab(out, e, L / 2, 0.06, 3.85, L, 0.12, 0.12, CREAM, WT);  // :1763
   const Rgb c0[4] = {YEL, TEAL, BLUE, YEL}, c1[4] = {TEAL, YEL, YEL, BLUE};
+  { SignSpec ss; ss.type = "flat"; ss.text = "CAPURRO'S"; ss.h = 0.95; ss.w = L * 0.62; ss.face = "slab"; ss.weight = "bold"; ss.colour = CREAM; ss.halo = DRED; ss.lit = "front"; ss.tracking = 0.04; signAt(out, e, L / 2, H - 1.35, 0.12, ss); }  // sign :1764
+  { SignSpec ss; ss.type = "flat"; ss.text = "Restaurant & Bar"; ss.h = 0.4; ss.w = L * 0.3; ss.face = "script"; ss.colour = Rgb{0.98, 0.85, 0.7}; ss.lit = "front"; signAt(out, e, L / 2 + 1.2, B - 0.9, 0.1, ss); }  // sign :1765
+  { SignSpec ss; ss.type = "flat"; ss.text = "CUCINA SICILIANA \xC2\xB7"" SERVING FRESH FISH SINCE 1946"; ss.h = 0.24; ss.w = L * 0.82; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = CREAM; ss.lit = "front"; signAt(out, e, L / 2, 4.25, 0.1, ss); }  // sign :1766
   for (int k = 0; k < 4; k++) {  // :1768
     const double f = bays[k];
     const double u = U(f * L), w = bwin;  // :1769
@@ -1421,8 +1515,10 @@ inline void capurros(MeshBuilder& out, const Fit& fit) {
   tube(out, on(e, west, 5.4, 0), {lc[0], 5.4, lc[2]}, 0.04, 4, {0.2, 0.2, 0.2}, MT);  // :1785
   const double hd = e.heading + M_PI / 2;  // :1786
   lozenge(out, lc, {e.nx, 0, e.nz}, {0, 1, 0}, {jsSin(hd), 0, jsCos(hd)}, 0.72, 0.72, 0.12, {0.66, 0.1, 0.1}, MT, 20);  // :1787
+  { SignSpec ss; ss.type = "flat"; ss.text = "CAPURRO'S"; ss.h = 0.12; ss.face = "slab"; ss.weight = "bold"; ss.colour = Rgb{0.3, 0.05, 0.05}; ss.panel = CREAM; ss.lit = "front"; ss.hasRing = true; ss.ringBelow = "RESTAURANT & BAR"; ss.twoSided = true; sign(out, ss, signPoint(lc[0], lc[1], lc[2], hd)); }  // sign :1788
   const Edge lane = edgeToward(ring, -e.tx * wd, -e.tz * wd, 4);  // :1791
   slab(out, lane, lane.L / 2, 0.02, B - 0.4, lane.L - 0.4, 1.6, 0.12, RED, WT);  // :1792
+  { SignSpec ss; ss.type = "flat"; ss.text = "CAPURRO'S"; ss.h = 0.75; ss.w = lane.L * 0.7; ss.face = "slab"; ss.weight = "bold"; ss.colour = CREAM; ss.halo = DRED; ss.lit = "front"; signAt(out, lane, lane.L / 2, B + 0.35, 0.1, ss); }  // sign :1793
   for (double u = 1.5; u < lane.L - 1; u += 2.6) barnLamp(out, lane, u, 3.55);  // :1794
   const Rgb PC[4] = {{0.2, 0.4, 0.85}, {0.95, 0.75, 0.15}, {0.85, 0.2, 0.2}, {0.15, 0.6, 0.55}};  // :1796
   { double u = 0.8; int k = 0;
@@ -1464,6 +1560,8 @@ inline void jefferson490(MeshBuilder& out, const Fit& fit) {
   for (int k = 0; k <= n; k++) slab(out, e, 0.6 + bw * k, 0.05, 0, 0.45, 4.1, 0.3, TR, WT);  // :1836
   for (int k = 0; k < 4; k++) slab(out, e, 0.6 + ((L - 1.2) * (k + 0.5)) / 4, 0.1, 4.4, (L - 1.2) / 4 - 0.3, 0.9, 0.06, IN, WT);  // :1837
   slab(out, e, L / 2, 0.2, 5.45, L, 0.2, 0.5, TR, WT);  // :1838
+  { SignSpec ss; ss.type = "flat"; ss.text = "490"; ss.h = 0.28; ss.w = 0.4; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = Rgb{0.25, 0.25, 0.25}; ss.lit = "none"; ss.vertical = true; signAt(out, e, 0.6 + bw * 2 + 0.08, 2.3, 0.22, ss); }  // sign :1839
+  { SignSpec ss; ss.type = "flat"; ss.text = "LEASE OPPORTUNITIES"; ss.h = 0.1; ss.w = 1.2; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = Rgb{0.15, 0.3, 0.6}; ss.panel = Rgb{1, 1, 1}; ss.lit = "none"; signAt(out, e, L / 2, 4.0, 0.12, ss); }  // sign :1840
   for (int k = 0; k < 5; k++) slab(out, e, L * (0.2 + k * 0.15), 0.04, 6.3, 1.3, 0.35, 0.05, DARKGL, GT);  // :1842
   slab(out, e, L / 2, 0.0, H, L - 0.4, 0.8, 0.3, W, WT);  // :1843
   for (double s : {-1.0, 1.0}) slab(out, e, L / 2 + s * (L / 2 - 0.6), 0.0, H, 1.2, 1.3, 0.34, W, WT);  // :1844
@@ -1481,7 +1579,7 @@ inline void jefferson490(MeshBuilder& out, const Fit& fit) {
 
 // wharf-shops.ts:1862 ALIOTO-LAZIO FISH CO.
 inline void aliotoLazio(MeshBuilder& out, const Fit& fit) {
-  const Rgb W{0.95, 0.95, 0.93}, BLUE{0.16, 0.32, 0.66}, YEL{0.98, 0.85, 0.15};  // :1863
+  const Rgb W{0.95, 0.95, 0.93}, BLUE{0.16, 0.32, 0.66}, RED{0.75, 0.12, 0.12}, YEL{0.98, 0.85, 0.15};  // :1863
   const Ring ring = towerRing(fit);  // :1864
   const double H = 8;  // :1865
   const Edge e = frontEdge(ring, facingFront(ring, 6));
@@ -1497,8 +1595,11 @@ inline void aliotoLazio(MeshBuilder& out, const Fit& fit) {
     for (double s : {-1.0, 1.0}) slab(out, e, u + s * (bw / 2 + 0.12), 0.04, 0, 0.25, 3.8, 0.12, BLUE, MT);  // :1877
     slab(out, e, u, 0.04, 3.65, bw + 0.5, 0.22, 0.12, BLUE, MT);  // :1878
     slab(out, e, u, 0.12, 3.0, bw * 0.55, 0.5, 0.05, YEL, MT);  // :1879
+  { SignSpec ss; ss.type = "flat"; ss.text = f < 0.5 ? "FRESH CRAB" : "LIVE CRAB"; ss.h = 0.2; ss.w = bw * 0.5; ss.face = "block"; ss.colour = RED; ss.lit = "front"; signAt(out, e, u, 3.25, 0.16, ss); }  // sign :1880
   }
   slab(out, e, L * 0.92, 0.03, 0, 1.0, 2.2, 0.04, {0.4, 0.42, 0.45}, MT);  // :1883
+  { SignSpec ss; ss.type = "flat"; ss.text = "F. ALIOTO FISH CO."; ss.h = 0.22; ss.w = L * 0.4; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = Rgb{0.25, 0.25, 0.28}; ss.lit = "front"; signAt(out, e, L * 0.55, 5.1, 0.06, ss); }  // sign :1883
+  { SignSpec ss; ss.type = "flat"; ss.text = "ALIOTO - LAZIO"; ss.h = 0.5; ss.w = L * 0.6; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = RED; ss.lit = "front"; ss.tracking = 0.08; signAt(out, e, L * 0.55, 4.45, 0.06, ss); }  // sign :1884
   gridWindow(out, e, L * 0.75, 5.6, 2.0, 1.4, 4, 3, {0.25, 0.27, 0.28});  // :1886
 }
 
@@ -1508,7 +1609,7 @@ inline P2 on2(const Edge& e, double u, double o) { return {e.a.x + e.tx * u + e.
 // wharf-shops.ts:1901 THE JEFFERSON & TAYLOR CORNER BLOCK
 inline void taylorCorner(MeshBuilder& out, const Fit& fit) {
   const Rgb GREY{0.78, 0.77, 0.74}, TEALG{0.22, 0.42, 0.38}, GREEN{0.05, 0.36, 0.26}, TIMBER{0.55, 0.25, 0.18};  // :1902
-  const Rgb SH{0.34, 0.34, 0.35}, NAVY{0.1, 0.16, 0.42}, MAROON{0.45, 0.1, 0.12}, CREAMB{0.93, 0.9, 0.78};  // :1903
+  const Rgb SH{0.34, 0.34, 0.35}, NAVY{0.1, 0.16, 0.42}, MAROON{0.45, 0.1, 0.12}, CREAMB{0.93, 0.9, 0.78}, GBLUE{0.12, 0.45, 0.78};  // :1903
   const Rgb BLUEC{0.16, 0.3, 0.62};
   const Ring ring = towerRing(fit);  // :1904
   const Edge e = frontEdge(ring, facingFront(ring, 10));
@@ -1541,17 +1642,23 @@ inline void taylorCorner(MeshBuilder& out, const Fit& fit) {
   }
   for (double y : {5.4, 6.4}) slab(out, e, U((t0 + t1) / 2), 2.2, y, t1 - t0 + 0.4, 0.3, 0.26, TIMBER, WT);  // :1932
   for (double d = t0; d < t1; d += 1.1) slab(out, e, U(d), 1.2, 6.7, 0.1, 0.16, 2.4, TIMBER, WT);  // :1933
-  for (double f : {0.25, 0.55, 0.82}) {  // :1936
+  static const char* const awT[3] = {"Tarantino's", "FINE WINE \xC2\xB7"" BEER \xC2\xB7"" COCKTAILS", "DUNGENESS CRAB est. 1946"};  // :1934
+  static const double awF[3] = {0.25, 0.55, 0.82};
+  for (int fi = 0; fi < 3; fi++) {  // :1936
+    const double f = awF[fi];
     const double u = U(t0 + (t1 - t0) * f), w = jsMin(6.5, (t1 - t0) * 0.28);  // :1937
-    awning(out, e, u, w, 3.0, GREEN, "", WHITE, 1.3);  // :1938
+    awning(out, e, u, w, 3.0, GREEN, awT[fi], WHITE, 1.3);  // :1938
   }
+  { SignSpec ss; ss.type = "flat"; ss.text = "Tarantino's"; ss.h = 0.38; ss.w = 4.5; ss.face = "script"; ss.colour = WHITE; ss.lit = "front"; signAt(out, e, U(t0 + (t1 - t0) * 0.25), 3.45, 0.75, ss); }  // sign :1939
   const V3 m = on(e, U(t0 + (t1 - t0) * 0.3), 0, -12);  // :1942
   for (const auto& dd : std::array<std::array<double, 2>, 4>{{{-0.6, -0.6}, {0.6, -0.6}, {0.6, 0.6}, {-0.6, 0.6}}}) tube(out, {m[0] + dd[0], 8.4, m[2] + dd[1]}, {m[0] + dd[0] * 0.4, 14.5, m[2] + dd[1] * 0.4}, 0.06, 4, {0.6, 0.6, 0.62}, MT);  // :1943
   for (double y = 9; y < 14.5; y += 1.4) tube(out, {m[0] - 0.55, y, m[2] - 0.55}, {m[0] + 0.55, y + 0.7, m[2] + 0.55}, 0.03, 4, {0.6, 0.6, 0.62}, MT);  // :1944
   Edge bl = e; bl.a = {m[0], m[2]};  // :1945
   slab(out, bl, 0, 0.7, 10.0, 1.1, 4.6, 0.25, {0.9, 0.9, 0.86}, MT);  // :1946
+  { SignSpec ss; ss.type = "flat"; ss.text = "RESTAURANT"; ss.h = 0.34; ss.w = 4.2; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = Rgb{0.1, 0.35, 0.3}; ss.lit = "front"; ss.vertical = true; sign(out, ss, signPoint(m[0] + e.nx * 0.84, 12.3, m[2] + e.nz * 0.84, e.heading)); }  // sign :1946
   slab(out, bl, 0, 0.7, 14.6, 5.2, 1.5, 0.3, {0.2, 0.55, 0.45}, MT);  // :1949
   slab(out, bl, 0, 0.86, 14.75, 4.9, 1.2, 0.03, {0.92, 0.94, 0.9}, MT);  // :1950
+  { SignSpec ss; ss.type = "flat"; ss.text = "Tarantino's"; ss.h = 0.6; ss.w = 4.6; ss.face = "script"; ss.colour = Rgb{0.1, 0.4, 0.32}; ss.lit = "self"; ss.twoSided = true; sign(out, ss, signPoint(m[0] + e.nx * 0.9, 15.35, m[2] + e.nz * 0.9, e.heading)); }  // sign :1950
   const double gEnd = U(GW + 1);  // :1957
   openWall(out, e, 0, 4.4, {{U(GW / 2), GW - 1.4, 3.0, 0}}, WHITE, WT, 0, jsMin(U(0), gEnd), jsMax(U(0), gEnd));  // :1958
   for (int qi = 0; qi < 2; qi++) {  // :1959
@@ -1560,6 +1667,7 @@ inline void taylorCorner(MeshBuilder& out, const Fit& fit) {
     out.quad({{on(q, uu - GW / 2 - 0.1, 3.9, 0.05), on(q, uu + GW / 2 + 0.1, 3.9, 0.05), on(q, uu + GW / 2 + 0.1, 3.0, 2.3), on(q, uu - GW / 2 - 0.1, 3.0, 2.3)}}, {q.nx * 0.5, 0.85, q.nz * 0.5}, UVQ, SH, TT);  // :1960
     slab(out, q, uu, 2.3, 2.9, GW + 0.2, 0.14, 0.12, WHITE, WT);  // :1961
     for (int k = 0; k <= 3; k++) slab(out, q, uu - GW / 2 + (GW * k) / 3, 2.2, 0, 0.2, 3.0, 0.2, {0.4, 0.33, 0.25}, WT);  // :1962
+  { SignSpec ss; ss.type = "flat"; ss.text = "GUARDINO'S"; ss.h = 0.75; ss.w = GW - 1; ss.face = "block"; ss.colour = GBLUE; ss.halo = Rgb{0.95, 0.95, 0.98}; ss.lit = "front"; signAt(out, q, uu, 5.1, -0.87, ss); }  // sign :1962
     slab(out, q, uu, -1.0, 4.4, GW, 1.4, 0.2, WHITE, WT);  // :1963
     { OpenSpec s; s.kind = "crab"; s.seed = 3; s.depth = 3.0; s.back = Rgb{0.62, 0.6, 0.56}; openFront(out, q, uu, GW - 1.4, 0, 3.0, s); }  // :1965
     for (double f : {-0.33, 0.33}) flowerBasket(out, q, uu + f * GW, 2.55);  // :1966
@@ -1582,22 +1690,26 @@ inline void taylorCorner(MeshBuilder& out, const Fit& fit) {
   auto stand = [&](int k) -> double { return T(GW + 0.3 + sw * (k + 0.5)); };  // :1992
   {  // :1994 THE CRAB STATION
     const double uu = stand(0);
-    awning(out, tf, uu, sw - 0.4, 3.2, GREEN, "", WHITE, 1.8);  // :1996
+    awning(out, tf, uu, sw - 0.4, 3.2, GREEN, "FRESH CRAB \xC2\xB7"" CHOWDER \xC2\xB7"" SHRIMP", WHITE, 1.8);  // :1996
     slab(out, tf, uu, 0.15, 4.4, sw - 0.6, 1.2, 0.12, GREEN, WT);  // :1997
+  { SignSpec ss; ss.type = "flat"; ss.text = "The Crab Station"; ss.h = 0.42; ss.w = sw - 2.6; ss.face = "slab"; ss.weight = "bold"; ss.colour = WHITE; ss.lit = "front"; signAt(out, tf, uu + 0.6, 5.0, 0.23, ss); }  // sign :1994
     const V3 cp = on(tf, uu - (sw - 0.6) / 2 + 0.8, 5.0, 0.25);  // :1999
     lozenge(out, cp, {tf.tx, 0, tf.tz}, {0, 1, 0}, {tf.nx, 0, tf.nz}, 0.42, 0.3, 0.06, {0.85, 0.15, 0.1}, MT, 12);  // :2000
     for (double s2 : {-1.0, 1.0}) tube(out, on(tf, uu - (sw - 0.6) / 2 + 0.8 + s2 * 0.3, 5.1, 0.28), on(tf, uu - (sw - 0.6) / 2 + 0.8 + s2 * 0.62, 5.42, 0.28), 0.04, 4, {0.85, 0.15, 0.1}, MT);  // :2001
   }
   {  // :2004 SABELLA & LA TORRE
     const double uu = stand(1);
-    awning(out, tf, uu, sw - 0.4, 3.2, NAVY, "", WHITE, 1.8);  // :2006
+    awning(out, tf, uu, sw - 0.4, 3.2, NAVY, "ORIGINAL FISHERMAN'S WHARF RESTAURANT \xC2\xB7"" \xE2\x80\x9C""If It Swims We Have It\xE2\x80\x9D", WHITE, 1.8);  // :2002
     slab(out, tf, uu, 0.15, 4.4, sw - 0.6, 0.7, 0.12, NAVY, WT);  // :2007
+  { SignSpec ss; ss.type = "flat"; ss.text = "Sabella & LaTorre \xC2\xB7"" Since 1927"; ss.h = 0.26; ss.w = sw - 1.2; ss.face = "roman"; ss.weight = "bold"; ss.colour = WHITE; ss.lit = "front"; signAt(out, tf, uu, 4.75, 0.23, ss); }  // sign :2004
     slab(out, tf, uu, 0.1, 5.1, sw - 1.4, 1.1, 0.12, CREAMB, WT);  // :2009
+    signAt(out, tf, uu, 5.65, 0.18, sgF("SABELLA \xE2\x81\x84 LA TORRE", 0.5, sw - 2.0, "grotesque", "bold", Rgb{0.15, 0.15, 0.2}, "front"));  // :2010
   }
   {  // :2013 NICK'S LIGHTHOUSE
     const double uu = stand(2);
-    awning(out, tf, uu, sw - 0.4, 3.2, MAROON, "", WHITE, 1.8);  // :2015
+    awning(out, tf, uu, sw - 0.4, 3.2, MAROON, "NICK'S LIGHTHOUSE \xC2\xB7"" FRESH FISH \xC2\xB7"" PASTA", WHITE, 1.8);  // :2011
     slab(out, tf, uu, 0.15, 4.4, sw - 0.6, 1.1, 0.12, {0.55, 0.72, 0.85}, WT);  // :2016
+    signAt(out, tf, uu, 4.95, 0.23, sgF("LIGHTHOUSE", 0.5, sw - 1.2, "didone", "bold", MAROON, "front"));  // :2013
   }
   for (int k = 0; k < 3; k++) for (double f : {-0.42, 0.0, 0.42}) flowerBasket(out, tf, stand(k) + f * sw, 3.05);  // :2021
   for (int k : {1, 2}) for (double f : {-0.27, 0.27}) patioTable(out, tf, stand(k) + f * sw, 3.3, 0, WHITE, {0.55, 0.56, 0.58}, &BLUEC, &BLUEC);  // :2022
@@ -1616,7 +1728,19 @@ inline void franciscanCrab(MeshBuilder& out, const Fit& fit) {
   const double tu = (tq.x - e.a.x) * e.tx + (tq.z - e.a.z) * e.tz;  // :2045
   const double wEnd = tu < L / 2 ? 0 : L, wd = tu < L / 2 ? 1 : -1;  // :2046
   const double split = std::fabs(tu - wEnd) + 3;  // :2047
-  // :2054-2066 the local signAt (sign() side channel): no geometry, so it is dropped throughout
+  // :2053 the local signAt: a sign on the REAL wall nearest its place on the front line
+  auto signAt = [&](MeshBuilder& out2, const Edge&, double u, double y, double o, const SignSpec& spec) {  // :2053
+    const V3 p = on(e, u, y, 0);  // :2054
+    double best = HUGE_VAL, qt = 0;
+    Edge q = edgeAt(ring, 0);  // :2055
+    for (int i = 0; i < (int)ring.size(); i++) {  // :2056
+      const Edge ed = edgeAt(ring, i);  // :2057
+      const double t = jsMax(0, jsMin(ed.L, (p[0] - ed.a.x) * ed.tx + (p[2] - ed.a.z) * ed.tz));  // :2058
+      const double d = jsHypot({ed.a.x + ed.tx * t - p[0], ed.a.z + ed.tz * t - p[2]});  // :2059
+      if (d < best && ed.nx * e.nx + ed.nz * e.nz > 0.5) { best = d; q = ed; qt = t; }  // :2060
+    }
+    sign(out2, spec, signPoint(q.a.x + q.tx * qt + q.nx * o, y, q.a.z + q.tz * qt + q.nz * o, q.heading));  // :2062
+  };
   { TowerFace f; f.kind = FaceKind::blank; f.wall = RBLUE; f.material = "stucco"; faceBand(out, ring, 0, 0.7, f); }  // :2068
   { TowerFace f; f.kind = FaceKind::curtain; f.wall = W; f.glass = Rgb{0.2, 0.22, 0.25}; f.pitch = 2.4; f.material = "stucco"; faceBand(out, ring, 0.7, 4.2, f); }  // :2069
   const Ring west = clipAcross(ring, e, wEnd + wd * split, wd > 0);  // :2070
@@ -1643,6 +1767,8 @@ inline void franciscanCrab(MeshBuilder& out, const Fit& fit) {
     for (const auto& oy : std::array<std::array<double, 2>, 2>{{{0.25, 9.6}, {0.45, 9.85}}}) { TowerFace f; f.kind = FaceKind::blank; f.wall = oy[1] > 9.7 ? W : NAVY; f.material = "stucco"; faceBand(out, offsetRing(east, oy[0]), oy[1], oy[1] + 0.22, f); }  // :2092
   }
   const double pm = wEnd + wd * (split + (L - split) * 0.38);  // :2095
+  { SignSpec ss; ss.type = "flat"; ss.text = "FRANCISCAN"; ss.h = 1.15; ss.w = jsMin(13, (L - split) * 0.7); ss.face = "grotesque"; ss.weight = "bold"; ss.colour = DGR; ss.lit = "front"; ss.tracking = 0.12; signAt(out, e, pm, 8.1, 0.08, ss); }  // sign :2093
+  { SignSpec ss; ss.type = "flat"; ss.text = "CRAB RESTAURANT"; ss.h = 0.55; ss.w = jsMin(11, (L - split) * 0.6); ss.face = "grotesque"; ss.weight = "bold"; ss.colour = RED; ss.halo = Rgb{0.3, 0.05, 0.05}; ss.lit = "self"; signAt(out, e, pm, 7.15, 0.08, ss); }  // sign :2094
   double back = 0;  // :2100
   {
     const V3 p = on(e, pm, 0, 0);
@@ -1674,6 +1800,8 @@ inline void franciscanCrab(MeshBuilder& out, const Fit& fit) {
     }
   }
   const double c0 = split + 0.5, c1 = L - 0.5;  // :2130
+  { SignSpec ss; ss.type = "flat"; ss.text = "COFFEE BAR"; ss.h = 0.3; ss.w = 4; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = WHITE; ss.lit = "self"; signAt(out, e, wEnd + wd * (c0 + (c1 - c0) * 0.3), 3.9, 2.43, ss); }  // sign :2129
+  { SignSpec ss; ss.type = "flat"; ss.text = "WORLD FAMOUS FISHWICH"; ss.h = 0.34; ss.w = (c1 - c0) * 0.42; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = WHITE; ss.lit = "self"; signAt(out, e, wEnd + wd * (c0 + (c1 - c0) * 0.72), 3.9, 2.43, ss); }  // sign :2130
   slab(out, e, wEnd + wd * (c0 + c1) / 2, 1.2, 3.6, c1 - c0, 0.6, 2.4, BLACK, MT);  // :2131
   for (double d = c0; d < c1; d += 2.2) slab(out, e, wEnd + wd * d, 3.0, 0, 0.25, 1.0, 0.25, {0.85, 0.42, 0.15}, MT);  // :2134
   const double pu = wEnd + wd * (split / 2);  // :2136
@@ -1688,6 +1816,7 @@ inline void franciscanCrab(MeshBuilder& out, const Fit& fit) {
       out.quad({{{c[0], 3.5, c[2]}, on(e, u - jsCos(a0) * 0.8, 3.5 - jsSin(a0) * 0.3, 1.4), on(e, u - jsCos(a1) * 0.8, 3.5 - jsSin(a1) * 0.3, 1.4), {c[0], 3.5, c[2]}}}, {e.nx, 0, e.nz}, UVQ, RBLUE, MT);  // :2144
     }
   }
+  { SignSpec ss; ss.type = "flat"; ss.text = "PIER 43\xC2\xBD"" \xC2\xB7"" GIFTS \xC2\xB7"" SNACKS"; ss.h = 0.24; ss.w = split * 0.8; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = RBLUE; ss.lit = "front"; signAt(out, e, pu, 4.45, 0.8, ss); }  // sign :2144
   const double R = 3.3, tx = tq.x - e.nx * (R - 0.6), tz = tq.z - e.nz * (R - 0.6);  // :2149
   prism(out, tx, tz, 0, 3.0, R - 0.4, 24, {0.14, 0.5, 0.6}, GT);  // :2150
   prism(out, tx, tz, 3.0, 4.6, R, 24, W, ST);  // :2151
@@ -1699,6 +1828,7 @@ inline void franciscanCrab(MeshBuilder& out, const Fit& fit) {
     lozenge(out, c, {jsCos(a), 0, -jsSin(a)}, {0, 1, 0}, n, 0.36, 0.36, 0.06, TEAL, GT, 12);  // :2156
     lozenge(out, {c[0] - n[0] * 0.02, c[1], c[2] - n[2] * 0.02}, {jsCos(a), 0, -jsSin(a)}, {0, 1, 0}, n, 0.44, 0.44, 0.04, W, ST, 12);  // :2157
   }
+  { SignSpec ss; ss.type = "flat"; ss.text = "Franciscan Crab Restaurant"; ss.h = 0.3; ss.w = 3.6; ss.face = "script"; ss.colour = RBLUE; ss.lit = "front"; sign(out, ss, signPoint(tx + e.nx * (R + 0.08), 3.35, tz + e.nz * (R + 0.08), e.heading)); }  // sign :2156
   for (const auto& yr : std::array<std::array<double, 2>, 3>{{{4.6, R + 0.5}, {4.85, R + 0.5}, {5.1, R + 0.5}}}) prism(out, tx, tz, yr[0], yr[0] + 0.12, yr[1], 24, yr[0] == 4.85 ? NAVY : W, ST);  // :2161
   prism(out, tx, tz, 4.6, 8.6, R - 0.6, 24, TEAL, GT);  // :2162
   for (int k = 0; k < 6; k++) { const double a = (k / 6.0) * M_PI * 2; prism(out, tx + jsSin(a) * (R - 0.5), tz + jsCos(a) * (R - 0.5), 4.6, 8.6, 0.35, 8, W, ST); }  // :2163
@@ -1708,8 +1838,8 @@ inline void franciscanCrab(MeshBuilder& out, const Fit& fit) {
 }
 
 // wharf-shops.ts:2161 One plain Wharf shop building, as photographed
-struct ShopBoard { bool sub = false; Rgb bg{0, 0, 0}; double y = 0; std::optional<double> h; };
-struct ShopAwning { Rgb c1{0, 0, 0}; std::optional<Rgb> c2; double y = 2.9; };
+struct ShopBoard { std::string text, sub; Rgb bg{0, 0, 0}, ink{0, 0, 0}; std::optional<std::string> face, lit; double y = 0; std::optional<double> h; std::optional<Rgb> halo; };
+struct ShopAwning { Rgb c1{0, 0, 0}; std::optional<Rgb> c2; std::string text; Rgb ink{0, 0, 0}; double y = 2.9; };
 struct ShopSpec {
   Rgb wall{0, 0, 0};
   std::string material;  // clapboard | stucco
@@ -1755,13 +1885,16 @@ inline void wharfShop(MeshBuilder& out, const Fit& fit, const ShopSpec& sp) {
   if (sp.upper) for (double u = 2; u < FL - 1.5; u += 3.2) gridWindow(out, fe, u + 0.6, jsMin(sp.H - 2.2, 4.6), 1.6, 1.4, 2, 2, trim);  // :2217
   if (sp.awning) {  // :2218
     const ShopAwning& a = *sp.awning;
-    if (a.c2) stripedAwning(out, fe, FL / 2, FL - 0.8, a.y, a.c1, *a.c2, "", WHITE, 1.4);  // :2220
-    else awning(out, fe, FL / 2, FL - 0.8, a.y, a.c1, "", WHITE, 1.4);  // :2221
+    if (a.c2) stripedAwning(out, fe, FL / 2, FL - 0.8, a.y, a.c1, *a.c2, a.text, a.ink, 1.4);  // :2220
+    else awning(out, fe, FL / 2, FL - 0.8, a.y, a.c1, a.text, a.ink, 1.4);  // :2221
   }
   if (sp.board) {  // :2223
     const ShopBoard& b = *sp.board;
-    const double bh = b.h ? *b.h : (b.sub ? 1.5 : 1.0);  // :2224
+    const double bh = b.h ? *b.h : (!b.sub.empty() ? 1.5 : 1.0);  // :2224
     slab(out, fe, FL / 2, 0.12, b.y - bh / 2, FL - 0.8, bh, 0.16, b.bg, MT);  // :2225
+    const bool hasSub = !b.sub.empty();
+    { SignSpec ss; ss.type = "flat"; ss.text = b.text; ss.h = bh * (hasSub ? 0.36 : 0.5); ss.w = FL - 1.6; ss.face = b.face ? *b.face : "grotesque"; ss.weight = "bold"; ss.colour = b.ink; ss.halo = b.halo; ss.lit = b.lit ? *b.lit : "front"; signAt(out, fe, FL / 2, b.y + (hasSub ? bh * 0.17 : 0), 0.22, ss); }  // :2226
+    if (hasSub) { SignSpec ss; ss.type = "flat"; ss.text = b.sub; ss.h = bh * 0.14; ss.w = FL - 1.8; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = b.ink; ss.lit = b.lit ? *b.lit : "front"; signAt(out, fe, FL / 2, b.y - bh * 0.3, 0.22, ss); }  // :2227
   }
   if (sp.extra) sp.extra(out, fe, fit);  // :2230
 }
@@ -1775,7 +1908,7 @@ inline void floats(MeshBuilder& out, const Edge& e, double u0, double u1, double
 inline bool wharfRowSpec(const std::string& key, ShopSpec& sp) {
   if (key == "wharfStore") {  // :2240
     sp.wall = {0.86, 0.8, 0.68}; sp.material = "stucco"; sp.H = 7.6; sp.roof = "flat"; sp.trim = Rgb{0.92, 0.88, 0.8}; sp.upper = true;
-    ShopBoard b; b.sub = true; b.bg = {0.18, 0.24, 0.4}; b.y = 3.6; sp.board = b;
+    ShopBoard b; b.text = "THE WHARF STORE"; b.sub = "GIFTS \xC2\xB7"" SOUVENIRS \xC2\xB7"" SPORTSWEAR"; b.bg = {0.18, 0.24, 0.4}; b.ink = {0.97, 0.97, 0.95}; b.face = "slab"; b.y = 3.6; sp.board = b;
     return true;
   }
   if (key == "wharfStoreWing") {  // :2243
@@ -1788,19 +1921,21 @@ inline bool wharfRowSpec(const std::string& key, ShopSpec& sp) {
       slab(out, e, L * 0.75, 0.09, 1.0, L * 0.2, 0.7, 0.04, {0.85, 0.82, 0.6}, ST);  // :2250
       for (double f : {0.18, 0.42}) slab(out, e, L * f, 0.1, 1.4, 0.18, 2.3, 0.04, {0.85, 0.35, 0.2}, ST);  // :2251
       tube(out, on(e, L * 0.18, 3.6, 0.12), on(e, L * 0.42, 3.6, 0.12), 0.05, 4, {0.85, 0.35, 0.2}, ST);  // :2252
+  { SignSpec ss; ss.type = "flat"; ss.text = "THE WHARF STORE"; ss.h = 0.32; ss.w = L * 0.45; ss.face = "slab"; ss.weight = "bold"; ss.colour = WHITE; ss.lit = "front"; signAt(out, e, L * 0.7, 4.25, 0.14, ss); }  // sign :2253
+  { SignSpec ss; ss.type = "flat"; ss.text = "ENTRANCE"; ss.h = 0.18; ss.w = 2.4; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = Rgb{0.2, 0.2, 0.2}; ss.panel = WHITE; ss.lit = "front"; signAt(out, e, L * 0.25, 4.25, 0.14, ss); }  // sign :2254
       slab(out, e, L / 2, 0.06, 4.0, L - 0.4, 0.5, 0.1, {0.3, 0.32, 0.35}, MT);  // :2253
     };
     return true;
   }
   if (key == "franksFisherman") {  // :2258
     sp.wall = {0.88, 0.83, 0.7}; sp.material = "stucco"; sp.H = 7.4; sp.roof = "flat"; sp.trim = Rgb{0.93, 0.9, 0.82}; sp.upper = true;
-    ShopBoard b; b.sub = true; b.bg = {0.16, 0.3, 0.6}; b.y = 3.7; sp.board = b;
+    ShopBoard b; b.text = "FRANK'S FISHERMAN"; b.sub = "GIFTS \xC2\xB7"" CLOTHING \xC2\xB7"" SINCE 1946 \xC2\xB7"" MARINE SUPPLIES"; b.bg = {0.16, 0.3, 0.6}; b.ink = {0.98, 0.98, 0.95}; b.face = "roman"; b.y = 3.7; sp.board = b;
     sp.extra = [](MeshBuilder& out, const Edge& e, const Fit&) { floats(out, e, 0.8, e.L - 0.8, 2.75); };  // :2260
     return true;
   }
   if (key == "generalStore") {  // :2263
     sp.wall = {0.52, 0.56, 0.6}; sp.material = "clapboard"; sp.H = 4.4; sp.roof = "gable"; sp.rise = 2.6; sp.roofColour = Rgb{0.48, 0.5, 0.52}; sp.trim = Rgb{0.92, 0.92, 0.9};
-    ShopAwning a; a.c1 = {0.92, 0.35, 0.22}; a.y = 3.3; sp.awning = a;  // :2264
+    ShopAwning a; a.c1 = {0.92, 0.35, 0.22}; a.text = "GENERAL STORE \xC2\xB7"" ONLY IN CALIFORNIA \xC2\xB7"" GENERAL STORE"; a.ink = {1, 0.85, 0.2}; a.y = 3.3; sp.awning = a;  // :2264
     sp.extra = [](MeshBuilder& out, const Edge& e, const Fit&) {  // :2265
       for (double u = 0.3; u < e.L; u += 0.6) slab(out, e, u, 0.04, 0, 0.08, 4.4, 0.05, {0.48, 0.52, 0.56}, WT);  // :2266
       gridWindow(out, e, e.L / 2, 4.9, 1.4, 1.0, 2, 1, WHITE);  // :2267
@@ -1810,6 +1945,7 @@ inline bool wharfRowSpec(const std::string& key, ShopSpec& sp) {
   if (key == "leaseShed") {  // :2272
     sp.wall = {0.56, 0.62, 0.68}; sp.material = "clapboard"; sp.H = 4.6; sp.roof = "flat"; sp.shop = false; sp.trim = WHITE;
     sp.extra = [](MeshBuilder& out, const Edge& e, const Fit&) {  // :2273
+  { SignSpec ss; ss.type = "flat"; ss.text = "FOR LEASE"; ss.h = 0.18; ss.w = 1.4; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = WHITE; ss.lit = "none"; signAt(out, e, e.L * 0.22, 3.75, 0.1, ss); }  // sign :2274
       for (double f : {0.15, 0.32, 0.68, 0.85}) { gridWindow(out, e, e.L * f, 1.0, 1.4, 1.6, 2, 2, WHITE); slab(out, e, e.L * f, 0.3, 2.7, 1.7, 0.3, 0.6, {0.15, 0.2, 0.35}, WT); }  // :2274
       for (double f : {0.24, 0.6, 0.94}) barnLamp(out, e, e.L * f, 3.9, {0.15, 0.15, 0.15});  // :2275
       slab(out, e, e.L * 0.22, 0.06, 3.3, 1.6, 0.9, 0.04, {0.2, 0.18, 0.35}, MT);  // :2276
@@ -1832,6 +1968,8 @@ inline bool wharfRowSpec(const std::string& key, ShopSpec& sp) {
       for (const auto& fy : std::array<std::array<double, 2>, 2>{{{0.72, 8.0}, {0.04, 5.6}}}) {  // :2293
         const double f = fy[0], y = fy[1];
         const V3 c = on(e, L * f, y, f < 0.5 ? 0.6 : 0.25);  // :2294
+        { SignSpec ss; ss.type = "flat"; ss.text = "Lou's"; ss.h = 0.38; ss.w = 1.3; ss.face = "script"; ss.colour = WHITE; ss.lit = "self"; sign(out, ss, signPoint(c[0] + e.nx * 0.08, y + 0.1, c[2] + e.nz * 0.08, e.heading)); }  // :2296
+        { SignSpec ss; ss.type = "flat"; ss.text = "FISH SHACK"; ss.h = 0.12; ss.w = 1.1; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = WHITE; ss.lit = "self"; sign(out, ss, signPoint(c[0] + e.nx * 0.08, y - 0.32, c[2] + e.nz * 0.08, e.heading)); }  // :2297
         lozenge(out, c, {e.tx, 0, e.tz}, {0, 1, 0}, {e.nx, 0, e.nz}, 0.85, 0.85, 0.12, {0.82, 0.12, 0.12}, MT, 18);  // :2295
       }
       for (double u = 1; u < L * 0.45; u += 1.2) box(out, on(e, u, 6.5, 0.4)[0], 6.5 - 0.2 * std::fabs(jsSin(u)), on(e, u, 6.5, 0.4)[2], 0.05, 0.05, 0.05, WARM, EMIT);  // :2300
@@ -1844,6 +1982,7 @@ inline bool wharfRowSpec(const std::string& key, ShopSpec& sp) {
       const double L = e.L;  // :2308
       const Rgb G{0.1, 0.38, 0.25};
       slab(out, e, L / 2, 0.05, 3.25, L, 0.16, 0.05, G, WT);  // :2309
+      { SignSpec ss; ss.type = "flat"; ss.text = "CALIFORNIA  SHELLFISH  CO."; ss.h = 0.42; ss.w = L * 0.8; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = G; ss.lit = "front"; signAt(out, e, L / 2, 5.95, 0.08, ss); }  // :2310
       for (double f : {0.15, 0.32, 0.5}) gridWindow(out, e, L * f, 4.0, L * 0.13, 1.1, 2, 1, {0.2, 0.2, 0.2});  // :2311
       for (double f : {0.12, 0.25, 0.48, 0.6}) gridWindow(out, e, L * f, 1.2, L * 0.09, 1.0, 2, 1, {0.2, 0.2, 0.2});  // :2312
       slab(out, e, L * 0.37, 0.04, 0, 1.0, 2.3, 0.05, G, WT);  // :2313
@@ -1902,6 +2041,7 @@ inline void aliotosPlaza(MeshBuilder& out, const Fit& fit) {
   box(out, cx + fit.hx * 0.6, 2.75, cz + fit.hz * 0.6, 1.7, 0.15, 1.3, {0.92, 0.9, 0.84}, WT);  // :2356
   const Edge e = edgeAt(ring, front);  // :2358
   slab(out, e, e.L / 2, 0.3, 2.0, 4.2, 0.9, 0.12, GREEN, MT);  // :2359
+  { SignSpec ss; ss.type = "flat"; ss.text = "ALIOTO'S PLAZA"; ss.h = 0.4; ss.w = 3.9; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = Rgb{0.97, 0.95, 0.88}; ss.lit = "front"; signAt(out, e, e.L / 2, 2.45, 0.38, ss); }  // sign :2360
   for (double d : {-1.9, 1.9}) slab(out, e, e.L / 2 + d, 0.3, 0, 0.12, 2.0, 0.12, {0.2, 0.2, 0.22}, MT);  // :2360
 }
 
@@ -1919,18 +2059,20 @@ inline void lagoonOverlook(MeshBuilder& out, const Fit&) {
     for (int k = -1; k < 2; k++) box(out, x + k * 0.6, 0.95, -1.2, 0.18, 0.05, 0.1, k == 0 ? Rgb{0.85, 0.35, 0.2} : Rgb{0.7, 0.72, 0.75}, WT);  // :2380
     box(out, x, 0.42, -1.2, 1.3, 0.4, 0.4, {0.3, 0.45, 0.6}, WT);  // :2381
   }
+  { SignSpec ss; ss.type = "flat"; ss.text = "FISH MARKET"; ss.h = 0.35; ss.w = 3.2; ss.face = "slab"; ss.weight = "bold"; ss.colour = Rgb{0.12, 0.3, 0.55}; ss.lit = "front"; sign(out, ss, signPoint(-1.8, 2.75, -0.8, 0.0)); }  // :2383
 }
 
 // wharf-shops.ts:2392 AT THE STREET'S LEVEL: lift the model to fit.grade and close the gap with a skirt
 inline void graded(MeshBuilder& out, const Fit& fit, const std::function<void(MeshBuilder&, const Fit&)>& build, const Rgb& skirt = {0.42, 0.4, 0.38}) {
   const double g = fit.grade ? *fit.grade : 0;  // :2394
   if (std::fabs(g) < 0.1) { build(out, fit); return; }  // :2395
-  const size_t v0 = out.positions.size() / 3;  // :2396
+  const size_t v0 = out.positions.size() / 3, s0 = out.signs.size();  // :2396
   Fit f2 = fit;  // :2397
   f2.grade = 0;
   if (fit.groundAt) { const auto ga = fit.groundAt; f2.groundAt = [ga, g](double x, double z) { return ga(x, z) - g; }; }
   build(out, f2);
   for (size_t i = v0; i < out.positions.size() / 3; i++) out.positions[i * 3 + 1] += g;  // :2398
+  for (size_t i = s0; i < out.signs.size(); i++) out.signs[i].y += g;  // :2401 the signs go to their own list
   if (g > 0) { TowerFace f; f.kind = FaceKind::blank; f.wall = skirt; f.material = "concrete"; faceBand(out, towerRing(fit), 0, g + 0.05, f); }  // :2402
 }
 

@@ -1,10 +1,11 @@
-// lmF4 (e): paris/museums/faculte-pharmacie.ts. Line-by-line; `// faculte-pharmacie.ts:N`. The FACULTE DE PHARMACIE `sign()` is a documented no-op.
+// lmF4 (e): paris/museums/faculte-pharmacie.ts. Line-by-line; `// faculte-pharmacie.ts:N`.
 #pragma once
 #include <array>
 #include <cmath>
 #include <vector>
 #include "kit.hpp"
 #include "fit.hpp"
+#include "signage.hpp"
 #include "column.hpp"
 #include "js_trig.hpp"
 #include "paris_palaces_common.hpp"
@@ -113,7 +114,11 @@ inline void draw(MeshBuilder& out) {
   for (const double x : {x0, x0 + 18, cx + 4.5, cx - 4.5, x1 - 18, x1}) block(out, x - 0.6, x + 0.6, z - 0.6, z + 0.6, 0, 3.8, p.trim);
 }
 // faculte-pharmacie.ts:41
-inline void facultePharmacie(MeshBuilder& out, const Fit& fit) { palaces::fitted(out, fit, HX, HZ, [](MeshBuilder& q) { draw(q); }); }
+inline void facultePharmacie(MeshBuilder& out, const Fit& fit) {
+  palaces::fitted(out, fit, HX, HZ, [](MeshBuilder& q) { draw(q); });
+  SignSpec ss; ss.type = "flat"; ss.text = "FACULT\u00C9 DE PHARMACIE"; ss.h = 0.52; ss.face = "roman"; ss.colour = Rgb{0.3, 0.26, 0.2}; ss.tracking = 0.08; ss.lit = "none"; ss.w = 8.5;  // faculte-pharmacie.ts:40
+  sign(out, ss, signPoint(-10.85 * fit.hx / HX, 19.4, -73.45 * fit.hz / HZ, SIGN_PI));
+}
 }  // namespace fpha_ts
 }  // namespace lmf4
 }  // namespace geo

@@ -8,6 +8,7 @@
 #include "tower.hpp"
 #include "parts.hpp"
 #include "../jsnum.hpp"
+#include "signage.hpp"
 
 namespace geo {
 namespace sf_small_b7_ts {
@@ -104,7 +105,8 @@ inline void hooperBar(MeshBuilder& out, const Fit& fit, bool rear) {
     const EdgeAt e = edgeAt(ring, i);
     const double gx = e.mid.x + e.tx * (e.L / 2 - 4) + e.nx * 0.05, gz = e.mid.z + e.tz * (e.L / 2 - 4) + e.nz * 0.05;
     boxAlong(out, gx, (G + TOP) / 2, gz, 3, (TOP - G) / 2, 0.05, e.heading, DARK, surfaceTag("glass"));
-    // signText('Adobe', ...): signage side channel, no-op
+    const double sx = e.mid.x + e.tx * (-e.L / 2 + 6) + e.nx * 0.12, sz = e.mid.z + e.tz * (-e.L / 2 + 6) + e.nz * 0.12;  // mission-bay.ts:1015
+    signText(out, "Adobe", sx, TOP - 1.3, sz, 1.3, Rgb{0.86, 0.12, 0.1}, e.heading);
   }
 }
 

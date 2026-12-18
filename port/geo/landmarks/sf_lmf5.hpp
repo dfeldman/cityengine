@@ -18,6 +18,7 @@
 #include "../jsnum.hpp"
 #include "../js_trig.hpp"
 #include "../js_atrig.hpp"
+#include "signage.hpp"
 
 namespace geo {
 namespace lmf5 {
@@ -59,7 +60,8 @@ inline void mu_219072560(MeshBuilder& out, const Fit& fit) {
     }
   }
   const EdgeAt f = edgeAt(ring, frontEdgeF5(ring));
-  (void)f;  // signText(SAFEWAY) is a documented no-op
+  { const double cx = f.a.x + f.tx * f.L * 0.2 + f.nx * 0.15, cz = f.a.z + f.tz * f.L * 0.2 + f.nz * 0.15;
+    signText(out, "SAFEWAY", cx, 5.0, cz, 1.0, Rgb{0.78, 0.1, 0.12}, f.heading); }  // market-upper.ts:52
 }
 
 // market-upper.ts:52
@@ -319,7 +321,8 @@ inline void nationalMaritimeMuseum(MeshBuilder& out, const Fit& fit) {
     P((l0 + l1) / 2, 1.0, x, z);
     boxAlong(out, x, 4.45, z, (l1 - l0) / 2 + 0.35, 0.15, 1.0, e.heading, WHITE, 0);
     boxAlong(out, x, 7.65, z, (l1 - l0) / 2 + 0.35, 0.25, 1.0, e.heading, WHITE, 0);
-    // signText MARITIME MUSEUM: documented no-op
+    P((l0 + l1) / 2, 2.02, x, z);  // civic-1.ts:213
+    signText(out, "MARITIME MUSEUM", x, 8.05, z, 0.5, Rgb{0.55, 0.57, 0.6}, e.heading);  // :214
     P(L * 0.9, 0.05, x, z);
     boxAlong(out, x, 5.9, z, 1.4, 1.6, 0.04, e.heading, Rgb{0.27, 0.4, 0.44}, 0);
     for (int g = 0; g < 5; g++) boxAlong(out, x, 4.4 + g * 0.75, z, 1.4, 0.04, 0.07, e.heading, WHITE, 0);
@@ -349,7 +352,10 @@ inline void nationalMaritimeMuseum(MeshBuilder& out, const Fit& fit) {
     }
   }
   pipeRail(deck, HOUSE);
-  // signText MARITIME MUSEUM on the deck house: documented no-op
+  {  // civic-1.ts:248 MARITIME MUSEUM along the deck house's front
+    const EdgeAt df = edgeAt(deck, lmt2::edgeFacing(deck, 0));
+    signText(out, "MARITIME MUSEUM", df.mid.x + df.nx * 0.05, 10.9, df.mid.z + df.nz * 0.05, 0.55, Rgb{0.62, 0.62, 0.62}, df.heading);
+  }
   {
     const EdgeAt e = edgeAt(ring, front);
     for (const double f : {-0.32, 0.32}) {
@@ -426,7 +432,7 @@ inline void landsEndLookout_250216260(MeshBuilder& out, const Fit& fit) {
   const Rgb CONCRETE{0.71, 0.7, 0.67}, TIMBER{0.33, 0.28, 0.24}, TILE{0.55, 0.69, 0.67}, FASCIA{0.19, 0.2, 0.21}, BLUE{0.14, 0.34, 0.76};
   const double conc = surfaceTag("concrete"), wood = surfaceTag("clapboard");
   const double wallEnd = hx * 0.6;
-  const size_t v0 = out.positions.size(), i0 = out.indices.size();
+  const size_t v0 = out.positions.size(), i0 = out.indices.size(), s0 = out.signs.size();
   box(out, 0, 2.3, -0.3, hx - 0.4, 2.3, hz - 0.6, TIMBER, wood);
   box(out, (-hx + wallEnd) / 2, 1.85, hz - 0.2, (hx + wallEnd) / 2, 1.85, 0.2, CONCRETE, conc);
   for (double x = -hx + 2.4; x < wallEnd; x += 2.4) box(out, x, 1.85, hz + 0.005, 0.012, 1.85, 0.005, Rgb{0.64, 0.63, 0.6}, conc);
@@ -434,7 +440,14 @@ inline void landsEndLookout_250216260(MeshBuilder& out, const Fit& fit) {
   box(out, (b0 + b1) / 2, 2.45, hz + 0.02, (b1 - b0) / 2, 0.52, 0.02, TILE, surfaceTag("tile"));
   box(out, b0 + 0.7, 2.45, hz + 0.05, 0.22, 0.34, 0.02, Rgb{0.86, 0.85, 0.8}, conc);
   box(out, b0 + 0.7, 2.43, hz + 0.065, 0.15, 0.26, 0.01, Rgb{0.42, 0.33, 0.24}, conc);
-  // sign() LANDS END LOOKOUT and 680: documented no-ops
+  {  // oddities.ts:263
+    SignSpec ss; ss.type = "flat"; ss.text = "LANDS END LOOKOUT"; ss.h = 0.36; ss.face = "grotesque"; ss.colour = Rgb{0.93, 0.94, 0.92}; ss.tracking = 0.32; ss.lit = "none"; ss.w = (b1 - b0) - 2.2;
+    sign(out, ss, signPoint((b0 + 1.4 + b1) / 2, 2.45, hz + 0.06, 0.0));
+  }
+  {  // oddities.ts:266
+    SignSpec ss; ss.type = "flat"; ss.text = "680"; ss.h = 0.28; ss.face = "grotesque"; ss.colour = Rgb{0.85, 0.85, 0.82}; ss.lit = "none";
+    sign(out, ss, signPoint(wallEnd - 0.7, 3.35, hz + 0.02, 0.0));
+  }
   box(out, wallEnd + 0.25, 1.85, hz - 0.2, 0.25, 1.85, 0.2, CONCRETE, conc);
   box(out, hx - 0.25, 1.85, hz - 0.2, 0.25, 1.85, 0.2, CONCRETE, conc);
   box(out, (wallEnd + hx) / 2, 3.45, hz - 0.2, (hx - wallEnd) / 2, 0.25, 0.2, CONCRETE, conc);
@@ -457,6 +470,7 @@ inline void landsEndLookout_250216260(MeshBuilder& out, const Fit& fit) {
   box(out, (wallEnd + 0.8 + hx) / 2, 0.85, hz + 1.6, (hx - wallEnd - 0.8) / 2, 0.012, 0.012, Rgb{0.85, 0.85, 0.82}, 0);
   for (size_t i = v0; i < out.positions.size(); i += 3) { out.positions[i] = -out.positions[i]; out.normals[i] = -out.normals[i]; }
   for (size_t i = i0; i < out.indices.size(); i += 3) std::swap(out.indices[i + 1], out.indices[i + 2]);
+  for (size_t i = s0; i < out.signs.size(); i++) out.signs[i].x = -out.signs[i].x;  // :293
 }
 
 using Fn = void (*)(MeshBuilder&, const Fit&);

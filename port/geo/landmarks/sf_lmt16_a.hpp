@@ -14,6 +14,7 @@
 #include "../jsnum.hpp"
 #include "../js_trig.hpp"
 #include "../js_atrig.hpp"
+#include "signage.hpp"
 
 namespace geo {
 namespace lmt16 {
@@ -191,11 +192,12 @@ inline void stairWell(MeshBuilder& out, double cx, double hw, double z0, double 
 }
 
 // stations.ts:62 pylon (signText: documented no-op)
-inline void pylon(MeshBuilder& out, double cx, double cz) {
+inline void pylon(MeshBuilder& out, double cx, double cz, const char* name) {
   const double metal = surfaceTag("metal");
   box(out, cx, 2.15, cz, 0.45, 2.15, 0.26, STEEL, metal);
   box(out, cx, 3.6, cz + 0.27, 0.3, 0.34, 0.02, BART_BLUE, EMIT);
   box(out, cx, 3.12, cz + 0.27, 0.3, 0.12, 0.02, MUNI_RED, EMIT);
+  signText(out, name, cx, 1.45, cz + 0.28, 0.17, DARK_C);  // stations.ts:67
   for (double s : {-1.0, 1.0}) box(out, cx + s * 0.47, 3.85, cz, 0.04, 0.12, 0.12, STEEL, metal);
 }
 
@@ -214,7 +216,7 @@ inline void powellStreetCanopy(MeshBuilder& out, const Fit&) {
   box(out, 0, 4.95, -1.0, 5.66, 0.07, 5.56, DARK_C, metal);
   box(out, 0, 4.79, -1.0, 5.3, 0.02, 5.2, LIT, EMIT);
   box(out, 0, 4.3, 3.9, 0.7, 0.25, 0.05, {0.08, 0.09, 0.11}, EMIT);
-  pylon(out, -4.7, 3.6);
+  pylon(out, -4.7, 3.6, "POWELL");
 }
 
 // stations.ts:104
@@ -247,7 +249,7 @@ inline void unionSquareHeadhouse(MeshBuilder& out, const Fit&) {
   box(out, -0.95, 3.66, 2.95, 3.6, 0.14, 0.12, DARK_C, metal);
   for (double s : {-1.0, 1.0}) strut(out, {-0.95 + s * 3.5, 4.18, 3.0}, {-0.95 + s * 3.5, 3.78, 5.4}, 0.06, 0.06, DARK_C, metal);
   disc(out, 3.1, 3.5, 3.56, 0.32, MUNI_RED, EMIT);
-  // stations.ts:142 signText 'UNION SQUARE' — documented no-op
+  { SignTextOpts o; o.lit = true; signText(out, "UNION SQUARE", -1.4, 3.35, -2.6, 0.16, DARK_C, o); }  // stations.ts:143
 }
 
 }  // namespace a_ts

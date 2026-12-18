@@ -7,6 +7,7 @@
 #include <cmath>
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 #include "earcut.hpp"
@@ -31,6 +32,53 @@ struct DeckReq {
   double keepOff = 0, spacing = 0; bool trees = true, shrubs = true;
   std::string form; double formH[2] = {0, 0};  // `form`: { form: TreeForm, h: [lo, hi] }
 };
+namespace water {
+using V3w = std::array<double, 3>;
+struct XZp { double x, z; };
+
+struct Feature {  // water.ts:41 WaterFeature
+  enum Kind { Jet, Sheet, Pool, Splash } kind = Jet;
+  V3w at{}, v{};                 // jet: nozzle, velocity (m/s)
+  double width = 0.08, spread = 0.25;  // jet (water.ts:210 defaults)
+  bool hasLand = false; double land = 0;
+  V3w a{}, b{};                  // sheet: the lip a -> b
+  double out = 0.6, drop = 0;    // sheet (out defaults 0.6)
+  std::vector<XZp> ring; double y = 0; V3w colour{0.18, 0.34, 0.38};  // pool
+  double r = 0;                  // splash radius (at = centre)
+};
+// Constructors for the four WaterFeature literals a builder pushes (omitted optionals take water.ts's defaults, which is all the consumer reads)
+inline Feature jetF(V3w at, V3w v, double width = 0.08, double spread = 0.25, bool hasLand = false, double land = 0) {
+  Feature f; f.kind = Feature::Jet; f.at = at; f.v = v; f.width = width; f.spread = spread; f.hasLand = hasLand; f.land = land; return f;
+}
+inline Feature sheetF(V3w a, V3w b, double out, double drop) { Feature f; f.kind = Feature::Sheet; f.a = a; f.b = b; f.out = out; f.drop = drop; return f; }
+inline Feature poolF(const std::vector<P2>& ring, double y) {
+  Feature f; f.kind = Feature::Pool; f.y = y; for (const P2& p : ring) f.ring.push_back({p.x, p.z}); return f;
+}
+inline Feature poolF(const std::vector<P2>& ring, double y, V3w colour) { Feature f = poolF(ring, y); f.colour = colour; return f; }
+inline Feature splashF(V3w at, double r) { Feature f; f.kind = Feature::Splash; f.at = at; f.r = r; return f; }
+// Raises every feature from index w0 by `lift` (a pool's y; a jet's or splash's at.y; a sheet's two lip ends), as the builders do when a fountain stands on higher ground. `land` stays put (the TS leaves it).
+inline void liftFrom(std::vector<Feature>& fs, size_t w0, double lift) {
+  for (size_t i = w0; i < fs.size(); i++) {
+    Feature& f = fs[i];
+    if (f.kind == Feature::Pool) f.y += lift;
+    else if (f.kind == Feature::Sheet) { f.a[1] += lift; f.b[1] += lift; }
+    else f.at[1] += lift;
+  }
+}
+}  // namespace water
+/** landmarks/signage.ts SignSpec: what one sign asks for (the fields a builder sets; absent optionals stay empty / nullopt, as the TS leaves them undefined). Colours are V3 (models.hpp Rgb) */
+struct SignSpec {
+  std::string type, text, face, lit, weight, model;  // type 'flat' | 'extruded'; lit 'none' | 'front' | 'back' | 'self'; weight 'normal' | 'bold'; empty = absent
+  double h = 0;
+  std::optional<V3> colour, panel, halo;
+  std::optional<double> standoff, w, tracking;
+  std::optional<bool> italic, vertical, twoSided;
+  bool hasRing = false; std::optional<std::string> ringBelow;  // ring?: { below?: string }
+};
+/** landmarks/signage.ts PlacedSign (buildings.ts:65 MeshBuilder.signs entry): the spec and its place in the model's local frame; `heading` is the way it FACES, 0 being +z. Not geometry */
+struct PlacedSign { SignSpec spec; double x = 0, y = 0, z = 0, heading = 0; };
+/** buildings.ts:109 plants entry: a library plant the landmark places itself, in its own frame (render/plants.ts addPlants); `dy` undefined unless a bed sits off the raw slope */
+struct PlantReq { double x = 0, z = 0; std::string species; double h = 0, spin = 0; bool hasDy = false; double dy = 0; };
 struct Rotor;  // buildings.ts:80 a turning part (render/rotors.ts); defined after MeshBuilder, which it holds
 
 struct MeshBuilder {
@@ -39,6 +87,9 @@ struct MeshBuilder {
   std::vector<Rotor> rotors;  // buildings.ts:80 the parts that TURN (render/rotors.ts): each its own builder about its hub; not geometry
   std::vector<std::vector<P2>> grounds;  // buildings.ts:97 ground paved at street level (render/city.ts paveGround), the model's frame; not geometry
   std::vector<DeckReq> decks;  // buildings.ts:98 raised decks the city plants (render/plants.ts); not geometry
+  std::vector<water::Feature> water;  // buildings.ts:82 moving water (render/water.ts), the model's frame; not geometry
+  std::vector<PlacedSign> signs;  // buildings.ts:65 the signs the model asked for (landmarks/signage.ts sign()), in the model's local frame; not geometry
+  std::vector<PlantReq> plants;  // buildings.ts:109 single library plants the landmark places (render/plants.ts addPlants); not geometry
   /** the weathering channel (buildings.ts:99 uvs2): per vertex the building's foot and seed; written by buildBuilding, padded with NO_FOOT */
   std::vector<double> uvs2;
   std::vector<uint32_t> indices;

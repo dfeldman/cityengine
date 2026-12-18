@@ -7,6 +7,7 @@
 // Tunables: quality.h (cliffs, cliffBlockShare, fountains, fountainTris); env GP_NOEXTRAS=1 all off, GP_NOCLIFFS, GP_NOFOUNTAINS,
 //           GP_WATERDEMO=x,z puts the Legion of Honor fountain's water (legion.ts:210-230) at that TS-frame point (debug feed for the water.ts shaders).
 #pragma once
+#include "landmarks_port.h"
 #include <memory>
 #include <string>
 #include <vector>
@@ -26,7 +27,9 @@ struct ExtrasBuilder {
   void tile(const std::string& key, int tx, int tz, TileGround& out);
   /** water.ts Water.raise for a landmark placed at (x, y, z) turned `rot` (landmarks.ts frame: world = (x + lx cos + lz sin, y + ly, z - lx sin + lz cos)):
    *  appends the three meshes as parts. The landmark builders that push out.water are not ported, so only GP_WATERDEMO calls this. */
-  void appendWater(TileGround& out, const std::vector<geo::water::Feature>& features, double x, double y, double z, double rot, const std::string& name);
+  void appendWater(TileGround& out, const std::vector<geo::water::Feature>& features, double x, double y, double z, double rot, const std::string& name, double scale = 1);
+  /** a placed landmark's MeshBuilder.water (lmk::Output::water, in the model's own frame, at Output::waterAt): the same meshes Water.raise parents to it */
+  void appendLandmarkWater(TileGround& out, const lmk::Output& lm, const std::string& name);
   struct Impl;
   std::unique_ptr<Impl> I;
 };

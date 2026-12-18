@@ -4,6 +4,7 @@
 #include <array>
 #include <cmath>
 #include <string>
+#include "signage.hpp"
 #include <vector>
 #include "fit.hpp"
 #include "models.hpp"
@@ -128,7 +129,7 @@ inline void kioskPart(MeshBuilder& out, const Gate& g) {
   boxAlong(out, cx, y0 + 6.0, cz, 3.2, 0.15, 2.4, heading, {0.66, 0.67, 0.66}, gr);
   for (int k = 0; k < 3; k++) boxAlong(out, cx, y0 + 6.4 + k * 0.3, cz, 2.6 - k * 0.85, 0.13, 2.2, heading, GRANITE, gr);
   boxAlong(out, cx + fx * 2.15, y0 + 4.1, cz + fz * 2.15, 2.1, 0.22, 0.25, heading, STAINLESS, surfaceTag("metal"));
-  // ferry-gates.ts:140 signText 'GATE x' — documented no-op
+  signText(out, "GATE " + g.name, cx + fx * 2.12, y0 + 5.35, cz + fz * 2.12, 0.55, Rgb{0.25, 0.26, 0.27}, heading);  // ferry-gates.ts:138
 }
 
 // ferry-gates.ts:143

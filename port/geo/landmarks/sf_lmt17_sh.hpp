@@ -1,5 +1,5 @@
 // lmT17: sf/strawberry-hill.ts musicConcourse (the Spreckels Temple of Music's concourse; the tree decks are MeshBuilder.decks, which the C++
-// MeshBuilder now has; the `out.water` pushes are the water side channel: documented no-ops). Line-by-line; `// strawberry-hill.ts:N`.
+// MeshBuilder now has; the `out.water` pushes go to MeshBuilder.water). Line-by-line; `// strawberry-hill.ts:N`.
 // File-local names in geo::sf_lmt17_sh_ts.
 #pragma once
 #include <algorithm>
@@ -60,11 +60,39 @@ inline void musicConcourse(MeshBuilder& out, const Fit& fit) {
       boxAlong(out, f + jsSin(am) * (r + 0.25), (y0 + y1) / 2, jsCos(am) * (r + 0.25), L / 2 + 0.06, (y1 - y0) / 2, 0.25, am, STONE, surfaceTag("granite"));
     }
     prism(out, f, 0, lo - 0.2, y + 0.12, r, N, FLOOR, 0);
+    const double WATER_Y = y + 0.45;  // :257
+    auto ringOf = [&](double cx, double rr, int n) {  // :247
+      std::vector<P2> o;
+      for (int k = 0; k < n; k++) o.push_back({cx + jsSin((k / (double)n) * M_PI * 2) * rr, jsCos((k / (double)n) * M_PI * 2) * rr});
+      return o;
+    };
+    out.water.push_back(water::poolF(ringOf(f, r, N), WATER_Y, {0.2, 0.34, 0.38}));  // :268
     const double pr = big ? 1 : 0.6, bowlY = y + (big ? 1.9 : 1.3), bowlR = big ? 2.8 : 1.6;
     prism(out, f, 0, y + 0.1, bowlY - 0.3, pr, 10, STONE, surfaceTag("granite"), pr * 0.6);
     prism(out, f, 0, bowlY - 0.3, bowlY + 0.3, pr * 0.6, 16, BRONZE, surfaceTag("metal"), bowlR);
-    if (!big) continue;
+    const double BOWL_Y = bowlY + 0.33;  // :274
+    out.water.push_back(water::poolF(ringOf(f, bowlR - 0.08, 16), BOWL_Y, {0.22, 0.36, 0.4}));
+    const int S = big ? 16 : 10;
+    for (int k = 0; k < S; k++) {  // :277
+      const double a0 = (k / (double)S) * M_PI * 2, a1 = ((k + 1) / (double)S) * M_PI * 2, rl = bowlR + 0.04;
+      out.water.push_back(water::sheetF({f + jsSin(a1) * rl, BOWL_Y, jsCos(a1) * rl}, {f + jsSin(a0) * rl, BOWL_Y, jsCos(a0) * rl}, 0.35, BOWL_Y - WATER_Y));
+    }
+    out.water.push_back(water::splashF({f, WATER_Y + 0.01, 0}, bowlR + 0.9));  // :283
+    if (!big) {  // :284 the side basins: a single jet out of the bowl
+      out.water.push_back(water::jetF({f, BOWL_Y, 0}, {0, 6.3, 0}, 0.07, 0.4));
+      out.water.push_back(water::splashF({f, BOWL_Y + 0.01, 0}, 0.7));
+      continue;
+    }
     prism(out, f, 0, bowlY + 0.3, bowlY + RIDEOUT_FIGURE_DY, 0.48, 12, PALE, surfaceTag("granite"), 0.3);
+    {  // :294 the ring of jets, from nozzles in the pool a stride out from the bowl
+      const double r0 = bowlR + 1.3, r1 = bowlR - 0.45, h = bowlY + 1.3 - WATER_Y, dy = BOWL_Y - WATER_Y;
+      const double T = std::sqrt((2 * h) / 9.81) + std::sqrt((2 * (h - dy)) / 9.81), vh = (r0 - r1) / T, vy = std::sqrt(2 * 9.81 * h);
+      for (int k = 0; k < 28; k++) {
+        const double a = (k / 28.0) * M_PI * 2, c = jsSin(a), sn = jsCos(a);
+        out.water.push_back(water::jetF({f + c * r0, WATER_Y, sn * r0}, {-c * vh, vy, -sn * vh}, 0.03, 0.12, true, BOWL_Y));
+        out.water.push_back(water::splashF({f + c * r0, WATER_Y + 0.01, sn * r0}, 0.3));
+      }
+    }
   }
 }
 

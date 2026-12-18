@@ -34,7 +34,12 @@ inline void pier39FlyerKiosk(MeshBuilder& out, const Fit& fit) {
     box(out, x, g + 1.05, -hz - 0.2, 0.65, 0.04, 0.2, WHITE, WT);
   }
   for (int s : {-1, 1}) box(out, s * (hx + 0.04), g + 1.6, 0, 0.02, 0.6, 0.6, {0.95, 0.85, 0.3}, WT);
-  // sign() 'THE FLYER' and 'TICKETS': documented no-ops (signage.hpp)
+  {  // pier39-style.ts:1238
+    SignSpec s1; s1.type = "flat"; s1.text = "THE FLYER"; s1.h = 0.36; s1.w = hx * 1.8; s1.face = "grotesque"; s1.weight = "bold"; s1.colour = WHITE; s1.lit = "front";
+    sign(out, s1, signPoint(0, g + H + 0.35, -hz - 0.37, SIGN_PI));
+    SignSpec s2; s2.type = "flat"; s2.text = "TICKETS"; s2.h = 0.2; s2.w = hx * 1.4; s2.face = "grotesque"; s2.weight = "bold"; s2.colour = WHITE; s2.panel = Rgb{0.1, 0.25, 0.6}; s2.lit = "front";  // :1239
+    sign(out, s2, signPoint(0, g + 2.35, -hz - 0.06, SIGN_PI));
+  }
 }
 
 inline bool has(const std::string& key) { return key == "pier39FlyerKiosk" || partsHas(key); }

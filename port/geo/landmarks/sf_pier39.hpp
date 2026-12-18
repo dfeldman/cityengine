@@ -18,6 +18,11 @@ namespace geo {
 namespace sf_pier39_ts {
 
 // pier39.ts:16 hash
+// pier39.ts:18 SHOPS (UTF-8: the curly apostrophes are U+2019)
+inline const std::vector<std::string>& SHOPS() {
+  static const std::vector<std::string> S = {"Alcatraz Gift Shop", "Alpaca Fashion", "Biscoff Coffee Corner", "Bubba Gump Shrimp Co.", "Build-A-Bear Workshop", "Candy Baron", "Carmel Honey Company", "Charms By The Bay", "Chowders", "Christmas In San Francisco", "Crepe Cafe", "Eagle Cafe", "Fog Harbor Fish House", "Fun Food Factory", "Gelato", "Hot Licks", "Houdini’s Magic Shop", "Krazy Kaps", "Lappert’s Ice Cream", "Lefty’s", "Lids", "Lorenzo’s Pizzeria", "Magnetron", "Mrs. Fields", "Na Hoku", "Old Tyme Treats", "Only in San Francisco", "Pearl Factory", "Pier Market", "Rock Shop", "SF City Wear", "San Francisco Sock Market", "Scentchips", "Shirtique", "Solve-It", "Swiss Louis", "Taco Cantina", "The Cable Car Store", "The Dog House", "The Hook", "The Shell Cellar", "The Spice & Tea Exchange", "Trish’s Mini Donuts", "Under The Golden Gate", "We Be Knives", "Wilder West", "Wipeout Bar & Grill", "Player’s Sports Grill & Arcade"};
+  return S;
+}
 inline double hash(double a, double b) { const double h = jsSin(a * 127.1 + b * 311.7) * 43758.5453; return h - std::floor(h); }
 
 struct Siding { Rgb wall, upper, trim; };
@@ -135,7 +140,14 @@ inline void pier39Shop(MeshBuilder& out, const Fit& fit) {
         }
         // its two side cheeks
         for (const double u : {u0, u1}) out.quad({at(u, top, 0.05), at(u, low, outw), at(u, low - 0.28, outw), at(u, low - 0.28, 0.05)}, V3{ux, 0, uz}, UVQ, solid, WT);  // :93
-        // the shop's name on the fascia over its awning: sign() is a documented no-op (signage.hpp)  // :94-99
+        if (k % 2 == 0) {  // :94
+          const std::string& name = SHOPS()[(size_t)std::floor(hash(e.mid.x * 3 + k, e.mid.z * 3 - k) * (double)SHOPS().size())];
+          const V3 c = at((u0 + u1) / 2 + (k + 1 < n ? bw / 2 : 0), G - 0.68, 0.1);
+          double nameLen = 0;
+          for (const unsigned char ch : name) if ((ch & 0xC0) != 0x80) nameLen++;
+          SignSpec ss; ss.type = "flat"; ss.text = name; ss.h = 0.34; ss.w = jsMin(bw * (k + 1 < n ? 1.8 : 0.9), nameLen * 0.27); ss.face = "slab"; ss.weight = "bold"; ss.colour = Rgb{0.97, 0.95, 0.88}; ss.panel = solid; ss.lit = "front";  // :97
+          sign(out, ss, signPoint(c[0], c[1], c[2], e.heading));
+        }
       }
     }
   }
@@ -184,7 +196,21 @@ inline void mirrorMazeSign(MeshBuilder& out, const Fit& /*fit*/) {
   panel({{{0.0, -1.35}, {1.3, -1.25}, {1.2, 1.0}, {0.0, 0.95}}}, 0.12, Rgb{0.12, 0.16, 0.36});  // :145 navy
   // the bow-tie banner, white, across the middle
   panel({{{-2.3, -0.35}, {2.3, -0.5}, {2.4, 0.55}, {-2.4, 0.4}}}, 0.16, Rgb{0.97, 0.97, 0.95});  // :147
-  // :148-160 the words (MAGOWAN'S INFINITE, MIRROR in rainbow, MAZE): sign() no-ops
+  const auto at = [&](double b, double d) { return P(0, b, d); };  // :150
+  const auto word = [&](const std::string& text, double h, double b, const Rgb& c, const char* face) {  // :151
+    const V3 p = at(b, 0.2);
+    SignSpec ss; ss.type = "flat"; ss.text = text; ss.h = h; ss.face = face; ss.weight = "bold"; ss.colour = c; ss.lit = "front";
+    sign(out, ss, signPoint(p[0], p[1], p[2], H));
+  };
+  word("MAGOWAN'S INFINITE", 0.22, 0.75, Rgb{0.97, 0.97, 0.95}, "grotesque");  // :154
+  const Rgb cols[6] = {{0.86, 0.22, 0.14}, {0.92, 0.48, 0.12}, {0.86, 0.66, 0.1}, {0.48, 0.68, 0.18}, {0.16, 0.56, 0.3}, {0.1, 0.46, 0.3}};  // :156
+  const char* mirror = "MIRROR";
+  for (int i = 0; i < 6; i++) {  // :157
+    const V3 p = P(-1.75 + i * 0.7, 0.03, 0.21);
+    SignSpec ss; ss.type = "flat"; ss.text = std::string(1, mirror[i]); ss.h = 0.62; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = cols[i]; ss.lit = "front";  // :158
+    sign(out, ss, signPoint(p[0], p[1], p[2], H));
+  }
+  word("MAZE", 0.52, -0.95, Rgb{0.97, 0.97, 0.95}, "grotesque");  // :160
 }
 
 // pier39.ts:168 pier39StreetBridge
@@ -209,7 +235,10 @@ inline void pier39StreetBridge(MeshBuilder& out, const Fit& /*fit*/) {
       const double a0 = (k / 16.0) * M_PI * 2, a1 = ((k + 1) / 16.0) * M_PI * 2, a2 = ((k + 2) / 16.0) * M_PI * 2;  // :187
       out.quad({V3{0, Y - 0.95, zz}, V3{jsCos(a0) * 0.55, Y - 0.95 + jsSin(a0) * 0.55, zz}, V3{jsCos(a1) * 0.55, Y - 0.95 + jsSin(a1) * 0.55, zz}, V3{jsCos(a2) * 0.55, Y - 0.95 + jsSin(a2) * 0.55, zz}}, V3{0, 0, sd}, UVQ, BLUE, WT);  // :188
     }
-    // :190 the "39" lettering: sign() no-op
+    {  // :189
+      SignSpec ss; ss.type = "flat"; ss.text = "39"; ss.h = 0.45; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = Rgb{0.97, 0.97, 0.95}; ss.lit = "front";
+      sign(out, ss, signPoint(0, Y - 0.95, zz + sd * 0.02, sd > 0 ? 0.0 : SIGN_PI));
+    }
   }
 }
 

@@ -5,6 +5,7 @@
 #include "look_port.h"
 #include "aircraft.hpp"
 #include "birds_presets.hpp"
+#include "critters_presets.hpp"
 
 #include <algorithm>
 #include <chrono>
@@ -31,6 +32,7 @@
 using namespace godot;
 namespace ac = geo::aircraft;
 namespace br = geo::birds;
+namespace cr = geo::critters;
 
 namespace cityport {
 namespace {
@@ -97,7 +99,7 @@ void fragment() {
   ALBEDO = lin(COLOR.rgb * tint) * shade;
 })";
 
-Ref<ArrayMesh> toBirdMesh(const br::PartGeometry& g, const Ref<ShaderMaterial>& mat) {
+template <class G> Ref<ArrayMesh> toBirdMesh(const G& g, const Ref<ShaderMaterial>& mat) {   // br:: and cr:: PartGeometry alike
   PackedVector3Array P, N; PackedColorArray C; PackedInt32Array I;
   const size_t nv = g.positions.size() / 3;
   P.resize((int64_t)nv); N.resize((int64_t)nv); C.resize((int64_t)nv);
@@ -132,6 +134,7 @@ struct SkyBirdData {
 
 SkyTile skyOf(const geo::TileData& t, bool wantBirds) {
   SkyTile s;
+  wantBirds = wantBirds || (gq::cfg().critters && !envOn("GP_NOCRITTERS") && !envOn("GP_NOEXTRAS"));   // critters.ts reads the same tile data as birds.ts
   if (wantBirds) {
     auto d = std::make_shared<SkyBirdData>();
     for (const geo::PackedEdge& e : t.edges) {
@@ -176,6 +179,12 @@ struct SkyLife::Impl {
   struct BKind { Ref<MultiMesh> mm[br::P_COUNT]; MultiMeshInstance3D* node[br::P_COUNT] = {}; PackedFloat32Array buf[br::P_COUNT]; int cap = 0; };
   std::map<std::string, BKind> bkinds; Ref<Shader> bshader; Ref<ShaderMaterial> bmat;
   int birdsShownV = 0, birdsMaxV = 0, flocksV = 0;
+  // ---- the critters (critters.ts + critterkit): squirrels, rabbits, foxes, coyotes, the cemetery cats; twenty part MultiMeshes per coat
+  bool wantCritters = false;
+  std::unique_ptr<cr::Critters> critters;
+  struct CKind { Ref<MultiMesh> mm[cr::P_COUNT]; MultiMeshInstance3D* node[cr::P_COUNT] = {}; PackedFloat32Array buf[cr::P_COUNT]; int cap = 0; };
+  std::map<std::string, CKind> ckinds; Ref<Shader> cshader; Ref<ShaderMaterial> cmat;
+  int crittersShownV = 0, crittersMaxV = 0, cgroupsV = 0;
 
   /** game.ts:1115 (x, z) => city.waterLevelAt(x, z) ?? city.terrain.heightAt(x, z) */
   double surfaceAt(double x, double z) {
@@ -287,6 +296,62 @@ struct SkyLife::Impl {
     birdsShownV = shown; flocksV = (int)birds->liveCount();
   }
 
+  void makeCritters() {
+    const geo::LatLon origin = cd->proj ? cd->proj->origin : geo::LatLon{};
+    critters.reset(new cr::Critters(birdCity(), region, origin, envOn("GP_CRITTERSDENSE")));
+    critters->drawR = gq::cfg().critterDraw; critters->maxDraw = gq::cfg().critterCap; critters->cellsPerUpdate = 1;   // one square decided a frame
+    crittersMaxV = gq::cfg().critterCap;
+    cshader.instantiate(); cshader->set_code(BIRD_SHADER);   // fur: the per-vertex coat times the animal's tint, as the birds' plumage
+    cmat.instantiate(); cmat->set_shader(cshader);
+    cmat->set_shader_parameter("night", (float)lk::state().NIGHT);
+    { const geo::daylight::V3 s = lk::state().d.sun; cmat->set_shader_parameter("sunG", Vector3((float)s.x, (float)s.y, (float)-s.z)); }
+  }
+  /** one coat's twenty part meshes (built the first frame it is drawn: at most one a frame) */
+  void makeCKind(const std::string& name, const cr::Kind& k, CKind& b) {
+    const cr::CritterGeometry g = cr::buildCritter(*k.spec);
+    for (int p = 0; p < cr::P_COUNT; p++) {
+      b.mm[p].instantiate();
+      b.mm[p]->set_transform_format(MultiMesh::TRANSFORM_3D); b.mm[p]->set_use_colors(false); b.mm[p]->set_use_custom_data(true);
+      b.mm[p]->set_mesh(toBirdMesh(g[(size_t)p], cmat));
+      b.mm[p]->set_custom_aabb(AABB(Vector3(-20000, -500, -20000), Vector3(40000, 6000, 40000)));
+      b.node[p] = memnew(MultiMeshInstance3D); b.node[p]->set_name(String((std::string("critter_") + name + "_" + cr::partName(p)).c_str())); b.node[p]->set_multimesh(b.mm[p]);
+      b.node[p]->set_cast_shadows_setting(GeometryInstance3D::SHADOW_CASTING_SETTING_OFF);
+      b.node[p]->set_visible(false);
+      root->add_child(b.node[p]);
+    }
+  }
+  void drawCritters() {
+    int shown = 0, built = 0;
+    for (const auto& kv : critters->drawer().kinds()) {
+      const cr::Kind& k = kv.second;
+      if (k.n == 0 && !ckinds.count(kv.first)) continue;
+      auto it = ckinds.find(kv.first);
+      if (it == ckinds.end()) { if (built >= 1) continue; built++; it = ckinds.emplace(kv.first, CKind()).first; makeCKind(kv.first, k, it->second); }
+      CKind& b = it->second;
+      if (b.cap < k.cap) {   // the drawer's cap doubled: more instances
+        for (int p = 0; p < cr::P_COUNT; p++) { b.mm[p]->set_instance_count(k.cap); b.mm[p]->set_visible_instance_count(0); b.buf[p].resize((int64_t)k.cap * 16); }
+        b.cap = k.cap;
+      }
+      for (int p = 0; p < cr::P_COUNT; p++) {
+        if (k.n > 0) {
+          float* o = b.buf[p].ptrw(); const float* m = k.mats[p].data();
+          for (int i = 0; i < k.n; i++) {   // the Babylon row-vector matrix -> the MultiMesh's 3x4 rows, the tint as custom data
+            const float* s = m + (size_t)i * 16; float* q = o + (int64_t)i * 16;
+            q[0] = s[0]; q[1] = s[4]; q[2] = s[8]; q[3] = s[12];
+            q[4] = s[1]; q[5] = s[5]; q[6] = s[9]; q[7] = s[13];
+            q[8] = s[2]; q[9] = s[6]; q[10] = s[10]; q[11] = s[14];
+            q[12] = k.colors[(size_t)i * 4]; q[13] = k.colors[(size_t)i * 4 + 1]; q[14] = k.colors[(size_t)i * 4 + 2]; q[15] = 0;
+          }
+          b.mm[p]->set_buffer(b.buf[p]);
+        }
+        b.mm[p]->set_visible_instance_count(k.n);
+        if (b.node[p]->is_visible() != (k.n > 0)) b.node[p]->set_visible(k.n > 0);
+      }
+      shown += k.n;
+    }
+    crittersShownV = shown; cgroupsV = (int)critters->liveCount();
+  }
+
   void makeAircraft() {
     uint32_t seed;
     if (const char* s = std::getenv("GP_SKYSEED")) seed = (uint32_t)std::atoi(s) & 0x7fffffffu;
@@ -343,7 +408,8 @@ SkyLife::SkyLife(Node3D* parent, geo::CityData* cd) : I(new Impl()) {
   const bool killed = envOn("GP_NOEXTRAS");
   m.wantAir = gq::cfg().aircraft && !envOn("GP_NOAIRCRAFT") && !killed;
   m.wantBirds = gq::cfg().birds && !envOn("GP_NOBIRDS") && !killed;
-  if (!m.wantAir && !m.wantBirds) return;
+  m.wantCritters = gq::cfg().critters && !envOn("GP_NOCRITTERS") && !killed;
+  if (!m.wantAir && !m.wantBirds && !m.wantCritters) return;
   m.root = memnew(Node3D); m.root->set_name("sky_life"); parent->add_child(m.root);
   m.shader.instantiate(); m.shader->set_code(CRAFT_SHADER);
   m.mat.instantiate(); m.mat->set_shader(m.shader);
@@ -352,6 +418,7 @@ SkyLife::SkyLife(Node3D* parent, geo::CityData* cd) : I(new Impl()) {
   const double t0 = nowMs();
   if (m.wantAir) m.makeAircraft();
   if (m.wantBirds) m.makeBirds();
+  if (m.wantCritters) m.makeCritters();
   m.adoptMax = nowMs() - t0;
 }
 SkyLife::~SkyLife() {
@@ -359,9 +426,11 @@ SkyLife::~SkyLife() {
   Impl& m = *I;
   std::fprintf(stderr, "RIDE-SKYLIFE aircraft=%s craft_max=%d craft_shown=%d birds=%s birds_cap=%d birds_shown=%d flocks=%d species=%zu tiles=%zu update_ms_max=%.3f build_ms=%.1f\n", m.wantAir ? "on" : "off", m.craftMaxV, m.craftShownV,
                m.wantBirds ? "on" : "off", m.birdsMaxV, m.birdsShownV, m.flocksV, m.bkinds.size(), m.tiles.size(), m.updMax, m.adoptMax);
+  std::fprintf(stderr, "RIDE-CRITTERS critters=%s critters_cap=%d critters_shown=%d groups=%d coats=%zu\n", m.wantCritters ? "on" : "off", m.crittersMaxV, m.crittersShownV, m.cgroupsV, m.ckinds.size());
 }
 bool SkyLife::aircraftOn() const { return I->wantAir; }
-bool SkyLife::birdsOn() const { return I->wantBirds; }
+bool SkyLife::birdsOn() const { return I->wantBirds || I->wantCritters; }   // (ride_port.cpp drops the SkyLife when aircraft and birds are both off: the critters keep it, as they ride on the same tile data)
+bool SkyLife::crittersOn() const { return I->wantCritters; }
 
 void SkyLife::tileIn(long key, int tx, int tz, SkyTile t) {
   if (!I->root) return;
@@ -383,6 +452,7 @@ void SkyLife::update(double dt, double x, double z, const SkyCam& cam) {
     m.drawAircraft();
   }
   if (m.birds) { m.birds->update(dt, x, z); m.drawBirds(); }
+  if (m.critters) { m.critters->update(dt, x, z); m.drawCritters(); }
   m.updMax = std::max(m.updMax, nowMs() - t0);
   m.frames++;
 }
@@ -392,6 +462,9 @@ int SkyLife::craftMax() const { return I->craftMaxV; }
 int SkyLife::birdsShown() const { return I->birdsShownV; }
 int SkyLife::birdsMax() const { return I->birdsMaxV; }
 int SkyLife::flocksLive() const { return I->flocksV; }
+int SkyLife::crittersShown() const { return I->crittersShownV; }
+int SkyLife::crittersMax() const { return I->crittersMaxV; }
+int SkyLife::critterGroupsLive() const { return I->cgroupsV; }
 double SkyLife::updateMsMax() const { return I->updMax; }
 double SkyLife::adoptMsMax() const { return I->adoptMax; }
 }  // namespace cityport

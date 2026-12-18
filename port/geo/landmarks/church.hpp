@@ -2,7 +2,7 @@
 // archOutline, gableRoof, gableEnd, crossFinial, roseWindow, lancet, lancetRow, buttress, flyingButtress, portal, bellNiche, curvedGable, spire,
 // churchTower, apse, pagodaRoof), churchOnGround/build/drawFront and the basement lift. Line-by-line; `// church.ts:N`.
 // All of it lives in geo::church_ts (names like `portal`, `spire`, `lancet` are too short to share geo with the other headers); the types and
-// church() are exported into geo. The MeshBuilder side channels the lift moves (signs, decks) are not modelled. A TS `null` slot is std::nullopt.
+// church() are exported into geo. The lift moves the signs and decks too. A TS `null` slot is std::nullopt.
 #pragma once
 #include <stdexcept>
 #include "facade.hpp"
@@ -752,9 +752,11 @@ inline void churchOnGround(MeshBuilder& out, const Fit& fit, const ChurchSpec& s
 inline void church(MeshBuilder& out, const Fit& fit, const ChurchSpec& spec) {
   const double lift = jsMax(0, (fit.grade ? *fit.grade : 0) - 0.5);
   if (lift < 0.8) { church_ts::churchOnGround(out, fit, spec); return; }
-  const size_t p0 = out.positions.size();
+  const size_t p0 = out.positions.size(), s0 = out.signs.size(), d0 = out.decks.size();  // church.ts:703
   church_ts::churchOnGround(out, fit, spec);
   for (size_t i = p0 + 1; i < out.positions.size(); i += 3) out.positions[i] += lift;
+  for (size_t i = s0; i < out.signs.size(); i++) out.signs[i].y += lift;  // :706
+  for (size_t i = d0; i < out.decks.size(); i++) out.decks[i].y += lift;  // :707
   const Ring ring = towerRing(fit);
   const double stone = surfaceTag("ashlar");
   const Rgb grey = {0.52, 0.51, 0.49};

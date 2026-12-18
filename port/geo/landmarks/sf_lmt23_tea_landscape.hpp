@@ -1,6 +1,6 @@
 // lmT23: sf/tea-garden-landscape.ts (teaGardenLandscape). Line-by-line; `// tea-garden-landscape.ts:N`. Names in geo::lmt23_tea_landscape_ts.
-// MeshBuilder.plants (every `rock(...)` and `out.plants.push`) and MeshBuilder.water (sheet/splash) are documented no-ops in C++:
-// only the geometry stays (lumps, hedges, ledge water quads, terrace, long bridge, stream, lily pads). The plant-only layout tables are not generated.
+// MeshBuilder.water (the waterfall sheets and splashes) and MeshBuilder.plants (every `rock(...)` and `out.plants.push`) are filled; the plant tables are generated
+// (port/tools/gen-tea-garden-layout.ts) with the geometry ones.
 #pragma once
 #include <functional>
 #include <map>
@@ -65,7 +65,16 @@ struct Waterfall { std::function<LP(double, double)> at; std::vector<double> lev
 inline void teaGardenLandscape(MeshBuilder& out, const Fit& fit) {
   const auto g = [&](double x, double z) -> double { return fit.groundAt ? fit.groundAt(x, z) : 0.0; };
   const double ROCK = surfaceTag("rock");
-  // :116 rock(...) is a MeshBuilder.plants push: a no-op here
+  // :116 a stone: one of the rock library's boulders (render/plants.ts rock:<species>), h metres tall, bedded by its own buried base; `y`: stand at this level
+  static const char* const ROCK_SPECIES[5] = {"rock:mossy", "rock:mossy", "rock:grey", "rock:lichen", "rock:dark"};
+  const auto rock = [&](double x, double z, double r, double hh, double seed, double /*_sink*/ = 0.35, bool hasY = false, double y = 0) {
+    PlantReq q; q.x = x; q.z = z; q.species = ROCK_SPECIES[(int)std::floor(h1(seed, 5) * 5) % 5]; q.h = jsMax(0.3, (r + hh) * 0.7); q.spin = h1(seed, 6) * M_PI * 2;
+    if (hasY) { q.hasDy = true; q.dy = y - g(x, z); }
+    out.plants.push_back(q);
+  };
+  const auto plantAt = [&](double x, double z, const char* species, double h, double spin, bool hasY = false, double dy = 0) {
+    PlantReq q; q.x = x; q.z = z; q.species = species; q.h = h; q.spin = spin; q.hasDy = hasY; q.dy = dy; out.plants.push_back(q);
+  };
   const auto standing = [&](double x, double z, double hh, double bearing, double seed) {
     const double y = g(x, z);
     const double tilt = 0.12 * hh;
@@ -73,7 +82,11 @@ inline void teaGardenLandscape(MeshBuilder& out, const Fit& fit) {
   };
   const auto rockGroup = [&](double x, double z, double bearingDeg, double scale, double seed) {
     const double b = (bearingDeg * M_PI) / 180;
+    const double ux = jsSin(b), uz = jsCos(b), nx = -uz, nz = ux;
     standing(x, z, 1.35 * scale, b, seed);
+    rock(x + ux * 0.9 * scale + nx * 0.5 * scale, z + uz * 0.9 * scale + nz * 0.5 * scale, 0.55 * scale, 0.42 * scale, seed + 1, 0.3);
+    rock(x - ux * 0.5 * scale + nx * 1.0 * scale, z - uz * 0.5 * scale + nz * 1.0 * scale, 0.45 * scale, 0.3 * scale, seed + 2, 0.35);
+    rock(x - nx * 0.8 * scale, z - nz * 0.8 * scale, 0.28 * scale, 0.2 * scale, seed + 3, 0.4);
   };
   // :143 a pond's water level
   std::map<std::string, double> levels;
@@ -95,13 +108,34 @@ inline void teaGardenLandscape(MeshBuilder& out, const Fit& fit) {
     return best;
   };
 
+  // :140 the cloud-pruned pines, and the little ones on Waterfall Hill: the library's niwaki
+  for (const auto* tab : {&PINES, &DWARF_PINES}) for (const N5& r : *tab) {
+    const LP xz = L(r.a, r.b);
+    plantAt(xz[0], xz[1], "niwaki", r.c, (std::fmod(r.e, 360)) * (M_PI / 180));
+  }
+  for (const N4& r : NIWAKI2) { const LP xz = L(r.a, r.b); plantAt(xz[0], xz[1], "niwaki", r.c, r.d * (M_PI / 180)); }
+  // :155 the individual plants: hero, karikomi, mondo grass
+  for (const S5& r : HERO) { const LP xz = L(r.cx, r.cz); plantAt(xz[0], xz[1], r.species, r.hh, r.spin * (M_PI / 180)); }
+  for (const N4& r : KARIKOMI) { const LP xz = L(r.a, r.b); plantAt(xz[0], xz[1], "karikomi", r.c, r.d * (M_PI / 180)); }
+  for (const N3& r : MONDO) { const LP xz = L(r.a, r.b); plantAt(xz[0], xz[1], "mondo_grass", r.c, h1(r.a + 9, r.b) * M_PI * 2); }
+  // :169 the canopy and the floor
+  for (const S5& r : TALL) { const LP xz = L(r.cx, r.cz); plantAt(xz[0], xz[1], r.species, r.hh, r.spin * (M_PI / 180)); }
+  for (const N4& r : BOULDERS) { const LP xz = L(r.a, r.b); rock(xz[0], xz[1], r.c * 0.8, r.c * 0.6, r.d); }
+  for (const S4& r : FILL) { const LP xz = L(r.cx, r.cz); plantAt(xz[0], xz[1], r.species, r.hh, h1(r.cx + 11, r.cz) * M_PI * 2); }
+  // :178 the plant library's: dwarf pines and junipers, azaleas, irises, ferns, reeds
+  for (const S4& r : DWARF) { const LP xz = L(r.cx, r.cz); plantAt(xz[0], xz[1], r.species, r.hh, h1(r.cx, r.cz) * M_PI * 2); }
+  for (const N3& r : AZALEAS) { const LP xz = L(r.a, r.b); plantAt(xz[0], xz[1], "azalea", r.c, h1(r.a + 1, r.b) * M_PI * 2); }
+  for (const N3& r : IRIS) { const LP xz = L(r.a, r.b); plantAt(xz[0], xz[1], "japanese_iris", r.c, h1(r.a + 2, r.b) * M_PI * 2); }
+  for (const S4& r : FERNS) { const LP xz = L(r.cx, r.cz); plantAt(xz[0], xz[1], r.species, r.hh, h1(r.cx + 3, r.cz) * M_PI * 2); }
+  for (const S4& r : REEDS) { const LP xz = L(r.cx, r.cz); plantAt(xz[0], xz[1], r.species, r.hh, h1(r.cz, r.cx) * M_PI * 2); }
   // :217 clipped azalea domes: the green ones are modelled
   for (const auto& d : DOMES) {
     const LP xz = L(d.cx, d.cz);
     const double x = xz[0], z = xz[1];
-    if (std::string(d.c) != "green") continue;
+    if (std::string(d.c) != "green") { plantAt(x, z, "azalea", jsMax(0.6, d.hh * 1.2), h1(d.cx + 5, d.cz) * M_PI * 2); continue; }
     lump(out, x, g(x, z) - 0.12, z, d.r, d.hh, d.r * (0.85 + 0.25 * h1(d.cx, d.cz)), jsRound(d.cx * 7 + d.cz), CLIPPED, 0, 0.05, 8, 3, true, 0.2);
   }
+  for (const N5& r : POND_ROCKS) { const LP xz = L(r.a, r.b); rock(xz[0], xz[1], r.c, r.d, r.e); }  // :222
   for (const auto& rg : ROCK_GROUPS) { const LP xz = L(rg.cx, rg.cz); rockGroup(xz[0], xz[1], rg.bearing, rg.scale, (double)((long long)jsRound(rg.cx + rg.cz * 3) & 0xffff)); }
 
   // :226 the islands
@@ -114,9 +148,18 @@ inline void teaGardenLandscape(MeshBuilder& out, const Fit& fit) {
     const bool tortoise = std::string(is.kind) == "tortoise";
     const double rise = tortoise ? 0.4 : 0.55;
     lump(out, x, lv - 0.25, z, r, rise + 0.25, r * (tortoise ? 0.7 : 0.9), seed, MOSS, 0, 0.08, 10, 3, true, 0.3);
+    const int nn = tortoise ? 5 : 7;
+    for (int k = 0; k < nn; k++) {  // :236 stones round its waterline
+      const double a = ((double)k / nn) * M_PI * 2 + h1(seed, k) * 0.5;
+      const double rr = r * (0.85 + 0.15 * h1(seed, k + 9));
+      const double rs = (tortoise ? 0.3 : 0.4) + 0.2 * h1(seed, k + 20);
+      rock(x + jsSin(a) * rr, z + jsCos(a) * rr * (tortoise ? 0.7 : 0.9), rs, rs * 0.8, seed + k, 0.5, true, lv + 0.05);
+    }
     if (tortoise) {
       standing(x + r * 1.05, z, 0.55, M_PI / 2, seed + 50);
+      plantAt(x - r * 0.3, z + r * 0.2, "niwaki", 1.7, 3.5, true, lv + rise - 0.05 - g(x - r * 0.3, z + r * 0.2));
     } else {
+      plantAt(x + r * 0.45, z - r * 0.3, "niwaki", 2.6, 2.6, true, lv + rise - 0.05 - g(x + r * 0.45, z - r * 0.3));
       lump(out, x - r * 0.4, lv + rise - 0.1, z + r * 0.35, 0.7, 0.45, 0.6, seed + 70, CLIPPED, 0, 0.06, 7, 2, true, 0.3);
     }
   }
@@ -136,6 +179,7 @@ inline void teaGardenLandscape(MeshBuilder& out, const Fit& fit) {
     const double y = g(x, z) - 0.35;
     prism(out, x, z, y, y + 2.55, 2.9, 18, FUJI_GREEN, 0, 1.05);
     prism(out, x, z, y + 2.55, y + 2.95, 1.05, 18, shade(FUJI_GREEN, 1.12), 0, 0.6);
+    for (const N5& r : FUJI_ROCKS) { const LP q = L(r.a, r.b); rock(q[0], q[1], r.c, r.d, r.e, 0.3); }  // :265
   }
   // :265 the dragon hedges
   const auto dragon = [&](const Pt& from, const Pt& to, double winds, double seed) {
@@ -153,10 +197,10 @@ inline void teaGardenLandscape(MeshBuilder& out, const Fit& fit) {
   };
   dragon(DRAGON[0], DRAGON[1], 2, 0);
   dragon(DRAGON2[0], DRAGON2[1], 1, 500);
+  for (const N4& r : BAMBOO) { const LP xz = L(r.a, r.b); plantAt(xz[0], xz[1], "bamboo", r.c, std::fmod(r.d, 360) * (M_PI / 180)); }  // :270 the library's culms
 
   // :290 a waterfall
   const auto waterfall = [&](const Pt& top, const Pt& foot, const std::string& pond, const std::vector<double>& cuts, double seed, bool grand) -> Waterfall {
-    (void)grand;
     const LP tp = L(top[0], top[1]), fp = L(foot[0], foot[1]);
     const double tx = tp[0], tz = tp[1], fx = fp[0], fz = fp[1];
     const double len = jsHypot({fx - tx, fz - tz}), ux = (fx - tx) / len, uz = (fz - tz) / len, nx = -uz, nz = ux;
@@ -167,10 +211,49 @@ inline void teaGardenLandscape(MeshBuilder& out, const Fit& fit) {
     for (size_t k = 1; k < level.size(); k++) level[k] = jsMin(level[k], level[k - 1] - 0.05);
     for (size_t k = 0; k + 1 < cuts.size(); k++) {
       const double t0 = cuts[k], t1 = cuts[k + 1], y = level[k + 1];
-      if (k == cuts.size() - 2) continue;  // :301 sheet and splash: out.water, a no-op
+      if (k == cuts.size() - 2) {  // :288 the last reach: off the lip down into the pond, MOVING water, a splash where it lands
+        const LP a = at(t0, -W * 0.8), b = at(t0, W * 0.8), f = at(t1 + 0.04, 0);
+        out.water.push_back(water::sheetF({a[0], level[k], a[1]}, {b[0], level[k], b[1]}, 0.6, level[k] - y - 0.02));
+        out.water.push_back(water::splashF({f[0], y + 0.03, f[1]}, 1.0));
+        continue;
+      }
       const LP p0 = at(t0, -W), p1 = at(t1, -W), p2 = at(t1, W), p3 = at(t0, W);
       out.quad({V3{p0[0], y, p0[1]}, V3{p1[0], y, p1[1]}, V3{p2[0], y, p2[1]}, V3{p3[0], y, p3[1]}}, {0, 1, 0}, UVQ, WATER, 0);
+      {  // :299 the drop off this ledge's lip, down to the next: a moving sheet, a splash in the pool below
+        const double yb = level[k + 2];
+        const LP a = at(t1, -W * 0.8), b = at(t1, W * 0.8), f = at(t1 + 0.05, 0);
+        out.water.push_back(water::sheetF({a[0], y, a[1]}, {b[0], y, b[1]}, 0.4, y - yb - 0.02));
+        out.water.push_back(water::splashF({f[0], yb + 0.03, f[1]}, 0.7));
+      }
+      for (const double sd : {-1.0, 1.0}) {  // :309 rocks at every lip
+        const LP rr = at(t1, sd * (W + 0.35));
+        rock(rr[0], rr[1], 0.55, 0.5, seed + k * 7 + (sd > 0 ? 3 : 0), 0.3, true, y - 0.1);
+      }
     }
+    {  // :316 the banks: rocks the length of it, larger at the top (Waterfall Hill's is walled in boulders)
+      const int nb = (int)jsMax(4, jsRound(len / 1.1));
+      const double big = grand ? 1.2 : 1;
+      for (int i = 0; i <= nb; i++) {
+        const double t = (double)i / nb;
+        for (const double sd : {-1.0, 1.0}) {
+          const LP rp = at(t, sd * (W + 0.55 + 0.3 * h1(i, sd)));
+          const double r = (0.75 - 0.35 * t + 0.2 * h1(sd, i)) * big;
+          rock(rp[0], rp[1], r, r * 0.8, seed + 400 + i * 2 + (sd > 0 ? 1 : 0), 0.3);
+          if (grand && i % 2 == 1) {
+            const LP qp = at(t + 0.04, sd * (W + 1.9 + 0.4 * h1(i + 9, sd)));
+            const double q = (0.9 - 0.3 * t + 0.25 * h1(sd + 3, i)) * big;
+            rock(qp[0], qp[1], q, q * 0.9, seed + 500 + i * 2 + (sd > 0 ? 1 : 0), 0.3);
+          }
+        }
+      }
+    }
+    if (grand) {  // :327 the clipped pines leaning in over the chute, and the karikomi ball under the lower one
+      const double pn[3][4] = {{0.22, -1, 3.1, 40}, {0.7, 1, 2.7, 230}, {0.48, 1, 2.3, 300}};
+      for (int i = 0; i < 3; i++) { const LP pp = at(pn[i][0], pn[i][1] * (W + 3.1)); plantAt(pp[0], pp[1], "niwaki", pn[i][2], pn[i][3] * (M_PI / 180)); }
+      const LP kp = at(0.9, -(W + 2.6));
+      plantAt(kp[0], kp[1], "karikomi", 0.95, 1.2);
+    }
+    for (int k = 0; k < 3; k++) { const LP rr = at(-0.08, (k - 1) * 0.9); rock(rr[0], rr[1], 0.8, 0.75, seed + 450 + k, 0.25); }  // :337 the spring: a heap of stones
     // :346 the spring: the standing stone (the rocks are plants)
     const LP s = at(-0.2, 0.3);
     standing(s[0], s[1], 1.5, jsAtan2(ux, uz), seed + 460);
@@ -246,6 +329,7 @@ inline void teaGardenLandscape(MeshBuilder& out, const Fit& fit) {
     for (int i = 0; i < n; i++) {
       const S a = pts[i], b = pts[i + 1];
       out.quad({V3{a.x - nx * W, a.y, a.z - nz * W}, V3{b.x - nx * W, b.y, b.z - nz * W}, V3{b.x + nx * W, b.y, b.z + nz * W}, V3{a.x + nx * W, a.y, a.z + nz * W}}, {0, 1, 0}, UVQ, WATER, 0);
+      for (const double sd : {-1.0, 1.0}) if (h1(i, sd) < 0.6) rock(a.x + nx * sd * (W + 0.25), a.z + nz * sd * (W + 0.25), 0.3 + 0.2 * h1(sd, i), 0.25, 500 + i * 2 + (sd > 0 ? 1 : 0), 0.4);  // :417
     }
   }
 }

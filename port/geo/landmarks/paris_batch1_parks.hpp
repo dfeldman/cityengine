@@ -161,12 +161,19 @@ inline void rock(MeshBuilder& out, double cx, double cz, double y0, double h, do
   for (int k = 1; k + 1 < n; k++) out.quad({tops[0], tops[k + 1], tops[k], tops[k]}, V3{0, 1, 0}, UVQ, shade(c, 1.02), tag);
 }
 
-// parks.ts:143 — fall(out, x0, x1, z, y0, y1): a waterfall. The water sheet and splash are the MeshBuilder.water side channel: omitted.
+// parks.ts:143 — fall(out, x0, x1, z, y0, y1): a waterfall. The water sheet and splash go to MeshBuilder.water.
 inline void fall(MeshBuilder& out, double x0, double x1, double z, double y0, double y1) {
-  (void)out; (void)x0; (void)x1; (void)z; (void)y0; (void)y1;
+  out.water.push_back(water::sheetF({x0, y1, z}, {x1, y1, z}, 0.35, y1 - y0));  // parks.ts:144
+  out.water.push_back(water::splashF({(x0 + x1) / 2, y0, z - 0.6}, jsMax(1.4, (x1 - x0) * 0.5)));  // :145
+}
+// parks.ts:176,187 — a ten-point oval pool, the grotto's and the cascade's: centre (0, cz), radii rx, rz
+inline water::Feature ovalPool(double rx, double cz, double rz, double y) {
+  std::vector<P2> r;
+  for (int k = 0; k < 10; k++) r.push_back({jsCos((k / 10.0) * M_PI * 2) * rx, cz + jsSin((k / 10.0) * M_PI * 2) * rz});
+  return water::poolF(r, y, {0.3, 0.4, 0.42});  // WATER
 }
 
-// parks.ts:153 — buttesGrotto(out, fit): the GROTTE of the Buttes-Chaumont. Its pool is the water side channel: omitted.
+// parks.ts:153 — buttesGrotto(out, fit): the GROTTE of the Buttes-Chaumont. Its pool goes to MeshBuilder.water.
 inline void buttesGrotto(MeshBuilder& out, const Fit& fit) {
   // bedded at the LOWEST ground under its 26x14 footprint, not one grade (owner, 2026-11-05)
   const auto g = groundOf(fit);
@@ -192,6 +199,7 @@ inline void buttesGrotto(MeshBuilder& out, const Fit& fit) {
   }
   // the fall, inside the mouth (side channel, no-op), and its pool (side channel, omitted)
   fall(out, -1.8, 1.8, 1.2, y + 0.3, y + 10);
+  out.water.push_back(ovalPool(5, 0.5, 3, y + 0.32));  // :176
 }
 
 // parks.ts:180 — montsourisCascade(out, fit): the cascade at the head of the Parc Montsouris's lake
@@ -202,6 +210,7 @@ inline void montsourisCascade(MeshBuilder& out, const Fit& fit) {
     rock(out, x, 1.5 + hash(i, 1) * 2, y, 3 + hash(i, 2) * 3.5 - std::fabs(x) * 0.2, 2.6 + hash(i, 3), i * 1.3);
   }
   fall(out, -1.2, 1.2, 0.3, y + 0.25, y + 4.6);
+  out.water.push_back(ovalPool(3.8, -1.5, 2.4, y + 0.28));  // :187
 }
 
 // parks.ts:191 — mireDuSud(out, fit): Cassini's meridian stele
@@ -249,7 +258,7 @@ inline void citroenBallonFloat(MeshBuilder& out) {
   }
 }
 
-// parks.ts:242 — citroenJets(out, fit): the esplanade's grid of jets. The jets are the MeshBuilder.water side channel: omitted; the kerb blocks stay.
+// parks.ts:242 — citroenJets(out, fit): the esplanade's grid of jets. The jets go to MeshBuilder.water.
 inline void citroenJets(MeshBuilder& out, const Fit& fit) {
   const double y = fit.grade.value_or(0), hx = 24, hz = 15;
   auto G = [&](double x) { return y + 0.1 + ((x + hx) / (2 * hx)) * 0.7; };
@@ -262,7 +271,8 @@ inline void citroenJets(MeshBuilder& out, const Fit& fit) {
   for (int i = 0; i < 9; i++) {
     for (int j = 0; j < 6; j++) {
       const double x = -20 + (i * 40.0) / 8, z = -12 + (j * 24.0) / 5;
-      // jet at (x, G(x) + 0.02, z), height h: water side channel, omitted
+      const double h = 1.8 + ((i * 3 + j * 5) % 7) * 0.55;  // :254
+      out.water.push_back(water::jetF({x, G(x) + 0.02, z}, {0, std::sqrt(2 * 9.81 * h), 0}, 0.09, 0.2));  // :255
       block(out, x - 0.16, x + 0.16, z - 0.16, z + 0.16, G(x), G(x) + 0.03, hex("#51565a"));
     }
   }

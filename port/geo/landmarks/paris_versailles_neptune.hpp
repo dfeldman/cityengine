@@ -1,6 +1,6 @@
 // landmarks/paris/versailles/neptune.ts — versaillesNeptune (the Bassin de Neptune: a pilastered wall, 22 vases on piers, groups'
 // plinths, a terrace and stairs, turf terraces round the rim). `// neptune.ts:N` tags.
-// Side channel: out.water (the lames' sheets and the splash) has no MeshBuilder counterpart, so those pushes are documented no-ops.
+// Side channel: out.water (the lames' sheets and the splash) goes to MeshBuilder.water; formerly documented no-ops.
 #pragma once
 #include <algorithm>
 #include <cmath>
@@ -218,7 +218,8 @@ inline void versaillesNeptune(MeshBuilder& out, const Fit& fit) {
                {nrm[i].x, 0, nrm[i].z}, UVQ, shade(col, 0.8), 0);
     }
   }
-  // neptune.ts:162-177 the lames: water sheets and splashes over the bays. The side channel is not drawn: documented no-op.
+  // neptune.ts:165 the lames: a sheet from the string course over every bay (the middle ones leave a gap for the groups' plinths)
+  const double lipY = y + H * N_STRING + N_STRING_H;
   for (int k = 0; k < nv - 1; k++) {
     const double u = (uv(k) + uv(k + 1)) / 2;
     bool skip = false;
@@ -226,7 +227,13 @@ inline void versaillesNeptune(MeshBuilder& out, const Fit& fit) {
       if (std::fabs(u - g.u) < g.w / 2 + 0.4) { skip = true; break; }
     }
     if (skip) continue;
-    // water sheet: out.water has no counterpart in MeshBuilder (no-op)
+    const double w = pitch * N_LAMES_SHARE;  // :170
+    const P2 a = W(u - w / 2, N_STRING_OUT), b = W(u + w / 2, N_STRING_OUT);
+    const double right = (b.z - a.z) * nx - (b.x - a.x) * nz;  // :172 a to b has the basin on its right
+    const P2 p = right > 0 ? a : b, q = right > 0 ? b : a;
+    out.water.push_back(water::sheetF({p.x, lipY, p.z}, {q.x, lipY, q.z}, N_LAMES_OUT, lipY - y - N_WATER));
+    const P2 s = W(u, N_STRING_OUT + 0.5);
+    out.water.push_back(water::splashF({s.x, y + N_WATER, s.z}, N_LAMES_SPLASH));
   }
 }
 

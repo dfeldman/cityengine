@@ -43,6 +43,7 @@ inline void hillsBrosRoofSign(MeshBuilder& out, const Fit&) {
     box(out, x, (ROOF + Y0 + H + 0.2) / 2, -0.25, 0.07, (Y0 + H + 0.2 - ROOF) / 2, 0.07, STEEL, MT);
     rod(out, {x, ROOF, -1.6}, {x, Y0 + H * 0.6, -0.3}, 0.05, STEEL, MT);
   }
+  { SignSpec ss; ss.type = "flat"; ss.text = "HILLS BROS COFFEE"; ss.h = H; ss.w = 2 * L - 1; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = Rgb{0.12, 0.12, 0.13}; ss.twoSided = true; ss.lit = "none"; sign(out, ss, signPoint(0, Y0 + H / 2, -0.18, 0)); }  // notable.ts:9094
 }
 
 // notable.ts:9104
@@ -136,6 +137,21 @@ inline void alcatrazBuilding64(MeshBuilder& out, const Fit& fit) {
     }
     const V3 pc = at(uPier, 4.0, 0.9); boxAlong(out, pc[0], pc[1], pc[2], 3.1, 4.0, 0.9, h, CREAM, CN);
     const V3 bc = at(uPier, 4.3, 1.82); boxAlong(out, bc[0], bc[1], bc[2], 1.5, 1.35, 0.04, h, Rgb{0.88, 0.87, 0.83}, 0);
+    const double ph = jsAtan2(nx, nz);  // :9261
+    struct PL { const char* t; double y; Rgb c; };
+    const PL lines[5] = {{"UNITED STATES", 5.25, Rgb{0.6, 0.12, 0.1}}, {"PENITENTIARY", 4.8, Rgb{0.6, 0.12, 0.1}}, {"ALCATRAZ ISLAND", 4.25, DARK}, {"ONLY GOVERNMENT BOATS PERMITTED", 3.85, DARK}, {"NO ONE ALLOWED ASHORE", 3.5, DARK}};  // :9262
+    for (const PL& l : lines) {  // :9264
+      const std::string t = l.t;
+      const V3 sp = at(uPier, l.y, 1.88);  // :9265
+      SignSpec ss; ss.type = "flat"; ss.text = t; ss.h = t.size() > 16 ? 0.14 : 0.3; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = l.c; ss.lit = "none"; if (t.size() > 16) ss.w = 2.6;
+      sign(out, ss, signPoint(sp[0], sp[1], sp[2], ph));  // :9269
+    }
+    for (int wi = 0; wi < 2; wi++) {  // :9272
+      const std::string t = wi == 0 ? "INDIANS" : "WELCOME"; const double y = wi == 0 ? 7.2 : 6.35;
+      const V3 sp = at(uPier, y, 1.82);  // :9273
+      SignSpec ss; ss.type = "flat"; ss.text = t; ss.h = 0.6; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = Rgb{0.66, 0.16, 0.12}; ss.lit = "none";
+      sign(out, ss, signPoint(sp[0], sp[1], sp[2], ph));  // :9274
+    }
     for (double f : {0.3, 0.78}) {
       const double u = L * f;
       for (double y : {D2 + 3.4, D2 + 6.7}) {
@@ -308,6 +324,8 @@ inline void gguLaw_536_Mission(MeshBuilder& out, const Fit& fit) {
       slab(0, e.L, G - 1.2, G - 0.35, -3.6, 0.05, CONC, CN);
       out.quad({{P(0, G - 0.35, 0.4), P(e.L, G - 0.35, 0.4), P(e.L, G + 1.0, -0.95), P(0, G + 1.0, -0.95)}}, V3{e.nx, 1, e.nz}, UVN, PALE, GL);
       for (double f : {0.3, 0.7}) { const V3 p = P(e.L * f, 0, -1.4); prism(out, p[0], p[2], 0, G - 1.2, 0.75, 12, CONC, CN); }
+      const V3 gp = P(e.L / 2, G - 0.78, 0.1);  // :9474
+      { SignSpec ss; ss.type = "flat"; ss.text = "GOLDEN GATE UNIVERSITY"; ss.h = 0.42; ss.w = jsMin(e.L - 1.5, 12); ss.face = "roman"; ss.colour = Rgb{0.33, 0.29, 0.24}; ss.tracking = 0.2; ss.lit = "none"; sign(out, ss, signPoint(gp[0], gp[1], gp[2], h)); }  // notable.ts:9476
     } else {
       flat(0, e.L, 0, G - 0.35, -0.95, GLASS, GL);
     }

@@ -1,4 +1,4 @@
-// lmT12b f: paris/louvre-basins.ts (louvrePyramidBasins; out.water pools are a documented no-op), paris/montmartre/dalida-bust.ts (dalidaBust).
+// lmT12b f: paris/louvre-basins.ts (louvrePyramidBasins; out.water pools go to MeshBuilder.water), paris/montmartre/dalida-bust.ts (dalidaBust).
 #pragma once
 #include <algorithm>
 #include <array>
@@ -14,7 +14,7 @@
 namespace geo {
 namespace louvre_basins_ts {
 using Poly = std::vector<std::array<double, 2>>;
-constexpr double BASINS_LAT = 48.860963, BASINS_LON = 2.335911, KERB_TOP = 0.14, KERB_W = 0.3;
+constexpr double BASINS_LAT = 48.860963, BASINS_LON = 2.335911, KERB_TOP = 0.14, KERB_W = 0.3, WATER_Y = 0.11;
 inline const Rgb STONE{0.24, 0.25, 0.26};
 inline const std::vector<Poly>& RINGS() {
   static const std::vector<Poly> R = {
@@ -81,7 +81,10 @@ inline void louvrePyramidBasins(MeshBuilder& out, const Fit&) {  // louvre-basin
       out.quad({{V3{a[0], KERB_TOP, a[1]}, V3{b[0], KERB_TOP, b[1]}, V3{d[0], KERB_TOP, d[1]}, V3{c[0], KERB_TOP, c[1]}}}, V3{0, 1, 0}, UVQ, shade(STONE, 1.15), 0);
       out.quad({{V3{c[0], -0.05, c[1]}, V3{d[0], -0.05, d[1]}, V3{d[0], KERB_TOP, d[1]}, V3{c[0], KERB_TOP, c[1]}}}, V3{-nx, 0, -nz}, UVQ, STONE, 0);
     }
-    // louvre-basins.ts:86 out.water pool: documented no-op
+    {  // louvre-basins.ts:90 the pool
+      std::vector<P2> wr; for (const auto& q : i) wr.push_back({q[0], q[1]});
+      out.water.push_back(water::poolF(wr, WATER_Y));
+    }
   }
 }
 

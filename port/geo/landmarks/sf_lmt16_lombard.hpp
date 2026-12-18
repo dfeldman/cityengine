@@ -1,5 +1,4 @@
-// lmT16: sf/lombard.ts (lombardGardens). Line-by-line; `// lombard.ts:N` tags. out.plants (the hydrangeas) is not a MeshBuilder channel in the port:
-// documented no-op, so the plants' hash / floorAt / liftAt helpers (which feed only them) are not carried. Names live in geo::lmt16::lombard_ts.
+// lmT16: sf/lombard.ts (lombardGardens). Line-by-line; `// lombard.ts:N` tags. out.plants (the hydrangeas) fills MeshBuilder.plants (hash / floorAt / liftAt carried). Names live in geo::lmt16::lombard_ts.
 #pragma once
 #include <algorithm>
 #include <array>
@@ -104,6 +103,28 @@ inline void hedge(MeshBuilder& out, const std::vector<P2a>& pts, bool closed, do
   }
 }
 
+// lombard.ts:75
+inline double hash(double x, double z, double k) { const double s = jsSin(x * 127.1 + z * 311.7 + k * 74.7) * 43758.5453; return s - std::floor(s); }
+// lombard.ts:77
+inline bool inside(const std::vector<P2a>& r, double x, double z) {
+  bool o = false;
+  for (size_t i = 0, j = r.size() - 1; i < r.size(); j = i++) {
+    if ((r[i][1] > z) != (r[j][1] > z) && x < ((r[j][0] - r[i][0]) * (z - r[i][1])) / (r[j][1] - r[i][1]) + r[i][0]) o = !o;
+  }
+  return o;
+}
+// lombard.ts:84
+inline double edgeDist(const std::vector<P2a>& r, double x, double z) {
+  double best = INFINITY;
+  for (size_t i = 0, j = r.size() - 1; i < r.size(); j = i++) {
+    const double ax = r[j][0], az = r[j][1], bx = r[i][0], bz = r[i][1], dx = bx - ax, dz = bz - az;
+    const double dd = dx * dx + dz * dz;
+    const double t = jsMax(0, jsMin(1, ((x - ax) * dx + (z - az) * dz) / (dd != 0 ? dd : 1)));
+    best = jsMin(best, jsHypot({ax + dx * t - x, az + dz * t - z}));
+  }
+  return best;
+}
+
 // lombard.ts:142
 inline void lombardGardens(MeshBuilder& out, const Fit&) {
   const double leaf = surfaceTag("foliage");
@@ -149,7 +170,37 @@ inline void lombardGardens(MeshBuilder& out, const Fit&) {
       inset.push_back({p[0] - nx * 0.3, p[1] - nz * 0.3});
     }
     hedge(out, inset, true, 0.6, 0.62, HEDGE, leaf, ringLift);
-    // lombard.ts:206 the hydrangeas are out.plants requests: not a MeshBuilder channel here, no geometry
+    // lombard.ts:163 the lift at any point of the bed: inverse-square from its outline's own
+    const auto liftAt = [&](double x, double z) -> double {
+      double w = 0, t = 0;
+      for (size_t i = 0; i < bed.size(); i++) { const double k = 1 / (std::pow(bed[i][0] - x, 2) + std::pow(bed[i][1] - z, 2) + 0.5); w += k; t += k * lift[i]; }
+      return t / w;
+    };
+    // lombard.ts:171 the floor's height at a point: on the triangle it falls in
+    const auto floorAt = [&](double x, double z) -> double {
+      for (size_t t = 0; t < tri.size(); t += 3) {
+        const P2a A = bed[tri[t]], B = bed[tri[t + 1]], C = bed[tri[t + 2]];
+        const size_t i = tri[t], j = tri[t + 1], k = tri[t + 2];
+        const double d = (B[1] - C[1]) * (A[0] - C[0]) + (C[0] - B[0]) * (A[1] - C[1]);
+        if (std::fabs(d) < 1e-9) continue;
+        const double u = ((B[1] - C[1]) * (x - C[0]) + (C[0] - B[0]) * (z - C[1])) / d;
+        const double v = ((C[1] - A[1]) * (x - C[0]) + (A[0] - C[0]) * (z - C[1])) / d;
+        if (u >= -1e-6 && v >= -1e-6 && u + v <= 1 + 1e-6) return u * lift[i] + v * lift[j] + (1 - u - v) * lift[k];
+      }
+      return liftAt(x, z);
+    };
+    // lombard.ts:204 the hydrangeas, edge to edge: a jittered lattice inside the hedge
+    double x0 = INFINITY, x1 = -INFINITY, z0 = INFINITY, z1 = -INFINITY;
+    for (const auto& q : bed) { x0 = jsMin(x0, q[0]); x1 = jsMax(x1, q[0]); z0 = jsMin(z0, q[1]); z1 = jsMax(z1, q[1]); }
+    const double STEP = 1.05;
+    for (double x = std::ceil(x0 / STEP) * STEP; x < x1; x += STEP) {
+      for (double z = std::ceil(z0 / STEP) * STEP; z < z1; z += STEP) {
+        const double jx = x + (hash(x, z, 1) - 0.5) * 0.5, jz = z + (hash(x, z, 2) - 0.5) * 0.5;
+        if (!inside(bed, jx, jz) || edgeDist(bed, jx, jz) < 0.75) continue;
+        PlantReq q; q.x = jx; q.z = jz; q.species = "hydrangea"; q.h = 0.95 + hash(x, z, 3) * 0.4; q.spin = hash(x, z, 4) * M_PI * 2; q.hasDy = true; q.dy = floorAt(jx, jz) + 0.06;
+        out.plants.push_back(q);
+      }
+    }
   }
   for (size_t i = 0; i < HEDGE_RUNS.size(); i++) hedge(out, HEDGE_RUNS[i], false, 0.6, 0.9, HEDGE, leaf, RUN_LIFT[i]);
 }

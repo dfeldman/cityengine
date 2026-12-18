@@ -7,6 +7,7 @@
 #include <vector>
 #include "sf_mission_bay_a.hpp"
 #include "../js_atrig.hpp"
+#include "signage.hpp"
 
 namespace geo {
 namespace lmt23_cca_ts {
@@ -71,7 +72,12 @@ inline void ccaExpanded(MeshBuilder& out, const Fit& fit) {
     const V3 top = P(0, 0, 0.45);
     boxAlong(out, top[0], H - 0.2, top[2], e.L / 2 + 0.3, 0.2, 0.2, e.heading, STEEL, metal);
   }
-  // the name cut into the concrete at the street end: signText, a no-op
+  {  // mission-bay.ts:757 the name cut into the concrete at the street end
+    const auto fw = sf_mission_bay_ts::frontWall(fit);
+    const EdgeAt at = edgeAt(ring, edgeFacing(ring, 0));
+    const double sx = at.mid.x + at.tx * (fw.L / 2 - 8) + at.nx * 0.05, sz = at.mid.z + at.tz * (fw.L / 2 - 8) + at.nz * 0.05;
+    signText(out, "CALIFORNIA COLLEGE OF THE ARTS", sx, 3.2, sz, 0.4, Rgb{0.35, 0.34, 0.32}, at.heading);
+  }
 }
 
 // ccaMain
@@ -213,7 +219,20 @@ inline void ccaMain(MeshBuilder& out, const Fit& fit) {
   front.at(ue, 1.7, 0.12, 12, 3.4, 0.05, Rgb{0.3, 0.36, 0.4}, glass);
   for (int k = -3; k <= 3; k++) front.at(ue + k * 2, 1.7, 0.16, 0.12, 3.4, 0.06, Rgb{0.25, 0.25, 0.27}, metal);
   front.at(ue, 3.75, 1.3, 15, 0.4, 2.6, Rgb{0.7, 0.71, 0.72}, metal);
-  // the sign texts (MONTGOMERY CAMPUS, CALIFORNIA COLLEGE OF THE ARTS, cca) are signText: no-ops
+  {  // mission-bay.ts:913
+    const auto p = [&](double o) -> P2 { return {front.a.x + front.tx * ue + front.nx * o, front.a.z + front.tz * ue + front.nz * o}; };
+    const P2 s1 = p(2.62);
+    signText(out, "MONTGOMERY CAMPUS", s1.x, 3.75, s1.z, 0.26, Rgb{0.95, 0.95, 0.93}, front.heading);
+    const P2 t1 = p(2.2);
+    signText(out, "CALIFORNIA COLLEGE OF THE ARTS", t1.x, 4.3, t1.z, 0.55, Rgb{0.93, 0.93, 0.92}, front.heading);
+  }
+  {  // the NE end: "cca" in teal on the glass, and the name across its top
+    const auto p = [&](double u, double o) -> P2 { return {back.a.x + back.tx * u + back.nx * o, back.a.z + back.tz * u + back.nz * o}; };
+    const P2 c1 = p(back.L * 0.58, 0.12);
+    signText(out, "cca", c1.x, 4.2, c1.z, 3.6, Rgb{0.22, 0.66, 0.66}, back.heading);
+    const P2 n1 = p(back.L * 0.78, 0.12);
+    signText(out, "California College of the Arts", n1.x, 7.1, n1.z, 0.8, Rgb{0.95, 0.95, 0.93}, back.heading);
+  }
   const auto g = [&](double u, double o) -> double {
     return fit.groundAt ? fit.groundAt(front.a.x + front.tx * u + front.nx * o, front.a.z + front.tz * u + front.nz * o) : 0.0;
   };

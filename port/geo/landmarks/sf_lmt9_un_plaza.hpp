@@ -1,5 +1,5 @@
 // lmT9: sf/civic/un-plaza.ts (unPlazaFederal, unPlazaFountain, civicCenterCafe). Line-by-line; `// un-plaza.ts:N` tags.
-// out.water pushes (pool/jet/splash/sheet) are the documented water no-op; the fountain's lift only moves the mesh positions.
+// out.water pushes (pool/jet/splash/sheet) go to MeshBuilder.water; the fountain lift moves the mesh positions and the water.
 #pragma once
 #include <set>
 #include "sf_lmt9_common.hpp"
@@ -267,7 +267,7 @@ inline void unPlazaFountain(MeshBuilder& out, const Fit& fit) {
   const double sx = jsMax(0.6, fit.hx / 17);
   const double sz = jsMax(0.6, fit.hz / 12.5);
   const Ring ring = towerRing(fit);
-  const size_t v0 = out.positions.size();
+  const size_t v0 = out.positions.size(), w0 = out.water.size();
 
   const double COPE = 0.5;
   faceBand(out, ring, 0, COPE, tface(FaceKind::blank, PALE, "granite"));
@@ -284,7 +284,7 @@ inline void unPlazaFountain(MeshBuilder& out, const Fit& fit) {
   const double W = y;
   const double F = W - 0.06;
   capPolygon(out, steps[3], F, FLOOR, 0);
-  // :381 out.water.push pool: water side channel, documented no-op
+  out.water.push_back(water::poolF(steps[3], W, {0.22, 0.32, 0.32}));  // :381
 
   auto blk = [&](double u, double v, double hw, double hd, double y0, double y1, const Rgb& c, double tag) {
     const double b = y0 == 0 ? F : y0;
@@ -312,7 +312,29 @@ inline void unPlazaFountain(MeshBuilder& out, const Fit& fit) {
     if (b.y0 > 0.5 && b.c == &PALE) blk(b.u, b.v, b.hw + 0.03, b.hd + 0.03, b.y0 + 0.05, b.y0 + 0.35, SPLIT, st);
   }
   strut(out, V3{-8.2 * sx, 1.7, -4.4 * sz}, V3{-2.6 * sx, W + 0.1, -5.0 * sz}, 1.7 * sz, 0.6, WET, st);
-  // :424-446 the jets, arcs and sheets: out.water pushes, documented no-ops
+  {  // :424-446 the jets, arcs and sheets
+    const double Gv = 9.81;
+    const double jets[5][4] = {{0.2, 2.9, 1.2, 3.4}, {-4.4, -0.2, 0.8, 2.6}, {-1.4, -1.6, 1.0, 2.2}, {2.9, 0.4, 0.7, 3.0}, {5.6, -3.0, 0.8, 2.4}};
+    for (const auto& j : jets) {
+      const double u = j[0], v = j[1], top = j[2], h = j[3];
+      out.water.push_back(water::jetF({u * sx, top + 0.01, v * sz}, {0, std::sqrt(2 * Gv * h), 0}, 0.08, 0.55, true, top + 0.01));
+      out.water.push_back(water::splashF({u * sx, top + 0.02, v * sz}, 0.8));
+    }
+    const double arcsOf[4][5] = {{-5.6, 3.6, 2.5, 0.9, 2.6}, {7.6, 4.6, 2.5, -2.0, 3.5}, {-2.7, 6.3, 3.4, -1.0, 4.0}, {11.9, 7.0, 1.9, -2.6, 3.0}};
+    for (const auto& a : arcsOf) {
+      const double u = a[0], v = a[1], top = a[2], du = a[3], dv = a[4];
+      const double h = 1.1, T = std::sqrt((2 * h) / Gv) + std::sqrt((2 * (h + top - W)) / Gv);
+      out.water.push_back(water::jetF({u * sx, top, v * sz}, {(du * sx) / T, std::sqrt(2 * Gv * h), (dv * sz) / T}, 0.09, 0.3, true, W));
+      out.water.push_back(water::splashF({(u + du) * sx, W + 0.01, (v + dv) * sz}, 0.7));
+    }
+    struct Sh { double u, v, hw, hd, top, to; };
+    const Sh sheets[5] = {{-5.6, 3.6, 1.5, 1.0, 2.5, W}, {7.6, 4.6, 3.4, 2.2, 2.5, W}, {11.9, 7.0, 3.0, 2.6, 1.9, W}, {-12.5, 5.6, 1.2, 0.9, 3.2, 2.5}, {-12.3, 5.4, 1.7, 1.3, 2.5, W}};
+    for (const Sh& s : sheets) {
+      const double z = (s.v - s.hd) * sz - 0.02;
+      out.water.push_back(water::sheetF({(s.u - s.hw * 0.75) * sx, s.top + 0.01, z}, {(s.u + s.hw * 0.75) * sx, s.top + 0.01, z}, 0.6, s.top - s.to));
+      if (s.to == W) out.water.push_back(water::splashF({s.u * sx, W + 0.01, z - 0.4}, jsMin(1.6, s.hw * sx * 0.7)));
+    }
+  }
 
   if (!fit.groundAt) return;
   double lift = 0;
@@ -322,6 +344,12 @@ inline void unPlazaFountain(MeshBuilder& out, const Fit& fit) {
   }
   if (lift <= 0.02) return;
   for (size_t i = v0; i < out.positions.size(); i += 3) out.positions[i + 1] += lift;
+  for (size_t i = w0; i < out.water.size(); i++) {  // :460
+    water::Feature& f = out.water[i];
+    if (f.kind == water::Feature::Pool) f.y += lift;
+    else if (f.kind == water::Feature::Sheet) { f.a[1] += lift; f.b[1] += lift; }
+    else f.at[1] += lift;
+  }
   faceBand(out, ring, -0.3, lift, tface(FaceKind::blank, PALE, "granite"));
 }
 

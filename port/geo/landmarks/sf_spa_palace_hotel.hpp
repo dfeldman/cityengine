@@ -7,6 +7,7 @@
 #include <vector>
 #include "sf_spa_common.hpp"
 #include "../js_tan.hpp"
+#include "signage.hpp"
 
 namespace geo {
 namespace spa {
@@ -328,7 +329,7 @@ inline void palaceHotel(MeshBuilder& out, const Fit& fit) {
       const P2 p = pt(f, u + s * (hw - 0.3), 4.3);
       geo::prism(out, p.x, p.z, 0, 4.6, 0.09, 6, FRAME, Tmetal(), 0);
     }
-    // signText(out, 'PALACE HOTEL', ...): a documented no-op (signage.hpp)
+    { const P2 nameAt = pt(f, u, 4.62); SignTextOpts o; o.heading = jsAtan2(f.nx, f.nz); o.lit = true; signText(out, "PALACE HOTEL", nameAt.x, 4.95, nameAt.z, 0.42, GOLD, o); }  // palace-hotel.ts:421
     (panel)(out, f, u - 3.2, u + 3.2, 0.05, 0.2, 4.4, DARK, Tglass());
     for (int k = -1; k <= 1; k++) {
       const double pu = u + k * 3.6;

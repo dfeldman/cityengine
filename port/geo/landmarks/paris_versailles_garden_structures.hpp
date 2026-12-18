@@ -1,5 +1,5 @@
 // landmarks/paris/versailles/garden-structures.ts — the Bains d'Apollon grotto, the Encelade treillage and La Lanterne. Complete line-by-line port;
-// `// garden-structures.ts:N` tags. Names live in geo::garden_structures_ts. `out.water.push` (falls, splashes) is a documented no-op (water side channel).
+// `// garden-structures.ts:N` tags. Names live in geo::garden_structures_ts. `out.water.push` (falls, splashes) goes to MeshBuilder.water.
 #pragma once
 #include <algorithm>
 #include <array>
@@ -95,7 +95,11 @@ inline void versaillesBainsApollon(MeshBuilder& out, const Fit& fit) {
     const double sd = seed++ * 1.37;
     batch3_parks::crag(out, x, y - 0.7, G.front - 0.5 + (hash(9, i) - 0.5) * 1.5, 1.4 + hash(i, 3), 1, 1.2, sd, shade(ROCK, 0.85));
   }
-  // garden-structures.ts:98 the falls: out.water.push sheet and splash are a water side channel, a documented no-op
+  for (const Fall& f : G.falls) {  // garden-structures.ts:97 the falls, down the face into the lake
+    const double z = faceZ(f.y) - 1.6;
+    out.water.push_back(water::sheetF({f.x - f.w / 2, y + f.y, z}, {f.x + f.w / 2, y + f.y, z}, 0.35, f.y + 0.4));
+    out.water.push_back(water::splashF({f.x, y - 0.2, G.front - 0.2}, 0.6 + f.w * 0.5));
+  }
 }
 
 // garden-structures.ts:107-118 TREILLAGE

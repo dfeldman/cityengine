@@ -1,6 +1,6 @@
 // lmT31 (b): paris/monuments/fontaine-chateau-eau.ts and paris/museums/credit-municipal.ts. Line-by-line; `// file.ts:N` tags.
 // sittingLion (plaza-common.ts:101) and civic.ts stack are ported here; bands/rustic come from paris_extras.hpp, circle/basin/spout from paris_lmt4_kit.hpp.
-// out.sign (MONT DE PIETE board) is a documented no-op. Names live in geo::lmt31::b_ts.
+// the MONT DE PIETE board is a real sign() call. Names live in geo::lmt31::b_ts.
 #pragma once
 #include <array>
 #include <cmath>
@@ -13,6 +13,7 @@
 #include "models.hpp"
 #include "kit.hpp"
 #include "parts.hpp"
+#include "signage.hpp"
 #include "../js_trig.hpp"
 
 namespace geo {
@@ -160,7 +161,9 @@ inline void draw(MeshBuilder& out) {  // :54
 }  // namespace cm
 inline void creditMunicipal(MeshBuilder& out, const Fit& fit) {  // :38
   palaces::fitted(out, fit, cm::HX, cm::HZ, cm::draw);
-  // out.sign (MONT DE PIETE) is a documented no-op.
+  // credit-municipal.ts:40 the MONT DE PIETE board
+  SignSpec sp; sp.type = "flat"; sp.text = "MONT DE PI\u00c9T\u00c9"; sp.h = 0.34; sp.face = "roman"; sp.colour = Rgb{0.86, 0.84, 0.76}; sp.tracking = 0.14; sp.lit = "none"; sp.w = 3.2;
+  sign(out, sp, signPoint(cm::DOOR_X * fit.hx / cm::HX, 5.1, (cm::DOOR_Z - 0.95) * fit.hz / cm::HZ, SIGN_PI));
 }
 
 }  // namespace b_ts

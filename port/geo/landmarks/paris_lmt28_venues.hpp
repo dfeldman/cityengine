@@ -9,6 +9,7 @@
 #include "paris_lmt28_museums.hpp"
 #include "paris_lmt25_shapes.hpp"
 #include "paris_venues_bowl.hpp"
+#include "signage.hpp"
 #include "models.hpp"
 #include "kit.hpp"
 #include "../jsnum.hpp"
@@ -249,7 +250,7 @@ inline void palaisCongres(MeshBuilder& out, const Fit& fit) {
     B::quadN(out, {a, b, V3{b[0], H, 18 * sz}, V3{a[0], footY, 18 * sz}}, {(double)is[1], 0, 0}, CONC, conc);
   }
   box(out, 0, H + 0.4, topZ - 0.2, xs + 0.8, 0.8, 1.6, CONC, conc);
-  // :106 signText: documented no-op (out.signs side channel)
+  signText(out, "PALAIS DES CONGRES", 0, H - 3.8, topZ - 4, 3.2, Rgb{0.96, 0.96, 0.94}, M_PI);  // palais-congres.ts:106
   for (int i = 2; i <= nx - 2; i += 3) {
     const V3 a = P(i, 0, -0.5);
     strut(out, {a[0], g, a[2]}, a, 0.9, 0.9, CONC, conc);

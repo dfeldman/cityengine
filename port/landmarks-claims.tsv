@@ -1141,3 +1141,4 @@ paris/catholic/chapelle-sainte-jeanne-d-arc.ts	lmF9	2026-12-17	done	paris_lmf6_a
 paris/catholic/notre-dame-arche-alliance.ts	lmF9	2026-12-17	done	paris_lmf6_a.hpp; LMONLY 0 failed
 paris/catholic/{notre-dame-clignancourt,notre-dame-de-l-assomption,notre-dame-de-la-croix,notre-dame-de-la-gare,notre-dame-des-champs,notre-dame-du-travail,saint-jacques-haut-pas,saint-joseph-des-nations}.ts	lmF9	2026-12-17	done	paris_lmf6_b.hpp via paris_lmf6.hpp; LMONLY 0 failed
 paris/monuments/{notre-dame-de-lorette,saint-alexandre-nevsky,saint-ambroise,saint-francois-xavier,saint-jean-montmartre,saint-laurent,saint-nicolas-des-champs,chapelle-salpetriere}.ts + paris/saint-merri.ts	lmF11	2026-12-17	done	paris_lmf11_{a,b,c}.hpp, dispatch paris_lmf11.hpp; LMONLY 28 cases 0 failed
+paris/museums/tribunal.ts	lmF12	2026-12-17	done	paris_lmf12_tribunal.hpp via paris_lmf4.hpp; LMONLY 3 cases 0 failed

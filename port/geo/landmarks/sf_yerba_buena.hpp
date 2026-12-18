@@ -1,6 +1,6 @@
 // landmarks/sf/yerba-buena.ts — yerbaBuenaGardens, mlkWaterfall, mosconeNorth, mosconeSkybridge, mosconeSouthDeck, mosconeOpenBridge.
-// Line-by-line; `// yerba-buena.ts:N` tags. The MeshBuilder.water side channel (pools, sheets, splashes) and sign() are documented
-// no-ops here (C++ MeshBuilder has neither). File-local names in geo::sf_yerba_buena_ts.
+// Line-by-line; `// yerba-buena.ts:N` tags. The MeshBuilder.water channel (pools, sheets, splashes) is filled; sign() is documented
+// a no-op here (no signs channel yet). File-local names in geo::sf_yerba_buena_ts.
 #pragma once
 #include <array>
 #include <cmath>
@@ -16,6 +16,7 @@
 #include "../jsnum.hpp"
 #include "../js_trig.hpp"
 #include "../js_atrig.hpp"
+#include "signage.hpp"
 
 namespace geo {
 namespace sf_yerba_buena_ts {
@@ -267,6 +268,8 @@ inline void gatedWall(MeshBuilder& out, const Edge& e, double u0, double u1) {
     if (u < u0 || u > u1) continue;
     boxAlong(out, e.a.x + e.tx * u + e.nx * 0.28, 1.15, e.a.z + e.tz * u + e.nz * 0.28, 0.62, 1.15, 0.06, ang, DARKFRAME, METAL_TAG);
   }
+  { SignSpec ss; ss.type = "flat"; ss.text = "YERBA BUENA GARDENS"; ss.h = 0.42; ss.face = "roman"; ss.weight = "bold"; ss.colour = Rgb{0.78, 0.26, 0.12}; ss.tracking = 0.1; ss.lit = "none"; ss.w = half * 1.9; ss.standoff = 0.1;
+    sign(out, ss, signPoint(e.a.x + e.tx * gate + e.nx * 0.16, DECK_H - 1.0, e.a.z + e.tz * gate + e.nz * 0.16, jsAtan2(e.nx, e.nz))); }  // :494
 }
 
 // yerba-buena.ts:445 missionFrontage
@@ -370,12 +373,15 @@ inline const Ring& MLK_FALLS_WATER() {  // :517
   return r;
 }
 
-// yerba-buena.ts:539 mlkWaterfall (the pools, falls and splashes are the water side channel: omitted)
+// yerba-buena.ts:539 mlkWaterfall (the pools, falls and splashes go to out.water)
 inline void mlkWaterfall(MeshBuilder& out, const Fit&) {
   const double H = PATIO_H - DECK_H;
   const double walk = PATIO_H;
+  const double POOL = DECK_H + 0.28;  // :553
   capPolygon(out, MLK_POOL(), DECK_H + 0.04, GRANITE_DK, GRAN_TAG, 4);
+  out.water.push_back(water::poolF(MLK_POOL(), POOL, {0.22, 0.34, 0.36}));  // :555
   capPolygon(out, MLK_FALLS_WATER(), DECK_H + 0.04, GRANITE_DK, GRAN_TAG, 4);
+  out.water.push_back(water::poolF(MLK_FALLS_WATER(), POOL, {0.22, 0.34, 0.36}));  // :557
   const Ring& W = MLK_WALL();
   for (int i = 0; i + 1 < (int)W.size(); i++) {  // :560
     const Edge e = edge(W, i);
@@ -393,6 +399,10 @@ inline void mlkWaterfall(MeshBuilder& out, const Fit&) {
       }
       const double ug = k * w;
       boxAlong(out, e.a.x + e.tx * ug - e.nx * 0.1, DECK_H + H / 2, e.a.z + e.tz * ug - e.nz * 0.1, 0.55, H / 2, 0.06, ang, MEMGLASS, GLASS_TAG);
+      const double lipx = e.a.x + e.tx * ug - e.nx * 0.25, lipz = e.a.z + e.tz * ug - e.nz * 0.25, top = DECK_H + H - 0.25;  // :584
+      out.water.push_back(water::sheetF({lipx + e.tx * 0.45, top, lipz + e.tz * 0.45}, {lipx - e.tx * 0.45, top, lipz - e.tz * 0.45}, 0.5, top - POOL));
+      const double reach = 0.5 * std::sqrt((2 * (top - POOL)) / 9.81) + 0.1;
+      out.water.push_back(water::splashF({lipx - e.nx * reach, POOL + 0.01, lipz - e.nz * reach}, 0.7));
     }
     boxAlong(out, e.a.x + e.tx * (e.L / 2) + e.nx * 1.9, DECK_H + H / 2, e.a.z + e.tz * (e.L / 2) + e.nz * 1.9, e.L / 2, H / 2, 0.8, ang, GRANITE_DK, GRAN_TAG);  // :590
     boxAlong(out, e.a.x + e.tx * (e.L / 2) + e.nx * 2.6, walk + 0.02, e.a.z + e.tz * (e.L / 2) + e.nz * 2.6, e.L / 2, 0.12, 2.2, ang, PAVING, CONC_TAG);
@@ -533,7 +543,9 @@ inline void mosconeNorth(MeshBuilder& out, const Fit& fit) {
     const V3 p1{sc.x + jsCos(a1) * R * 0.35, DECK_H + 0.4 + R + jsSin(a1) * R, sc.z + jsCos(a1) * R * 0.94};
     strut(out, p0, p1, 0.5, 0.22, {0.82, 0.83, 0.85}, METAL_TAG);
   }
-  // :757-764 the two wordmarks (MOSCONE CENTER, MOSCONE NORTH) are sign() calls: the signage side channel, no-ops
+  auto signAtM = [&](double u, double y, double off) { const P2 p = at(u, off); return signPoint(p.x, y, p.z, jsAtan2(e.nx, e.nz)); };  // :745
+  { SignSpec ss; ss.type = "flat"; ss.text = "MOSCONE CENTER"; ss.h = 1.2; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = Rgb{0.96, 0.96, 0.97}; ss.tracking = 0.3; ss.lit = "front"; ss.w = jsMin(e.L * 0.62, 30); ss.standoff = 0.12; sign(out, ss, signAtM(e.L * 0.5, PATIO_H + DECK_H * 0.55, 0.2)); }  // :750
+  { SignSpec ss; ss.type = "flat"; ss.text = "MOSCONE NORTH"; ss.h = 0.5; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = Rgb{0.2, 0.2, 0.23}; ss.tracking = 0.18; ss.lit = "none"; ss.w = jsMin(e.L * 0.3, 12); ss.standoff = 0.1; sign(out, ss, signAtM(pu1 + (e.L - pu1) * 0.38, 3.3, 0.34)); }  // :754
   for (int i = 0; i < 9; i++) {  // :767
     const P2 p = at(pu1 + 1.5 + i * 1.8, REACH + 1.4);
     prism(out, p.x, p.z, 0, 0.9, 0.12, 8, PALEMETAL, METAL_TAG);

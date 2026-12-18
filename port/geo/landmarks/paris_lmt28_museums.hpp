@@ -451,7 +451,27 @@ inline void quaiBranly(MeshBuilder& out, const Fit& fit) {
   const Ring univ = P(UNIVERSITE());
   S::l25_slab(out, univ, 0, 22, hex("#8a4a32"), roofC);
   { TowerFace f; f.kind = FaceKind::bands; f.wall = hex("#8a4a32"); f.glass = Rgb{0.3, 0.35, 0.37}; f.floor = 3.7; f.solid = 0.45; f.material = "panel"; faceBand(out, univ, 0, 22, f); }
-  // :211-228 the trees: out.plants is a side channel the C++ MeshBuilder does not model (documented no-op)
+  // :211-228 the garden's trees inside the model's rectangle (render/landmarks.ts onFootprint)
+  {
+    static const char* const kinds[4] = {"tree:oak", "tree:beech", "tree:maple", "tree:elm"};
+    int k = 0;
+    for (double x = -92; x <= 40; x += 11) {
+      const double zn = spanAt(bridge, x * sx)[0];
+      for (const double d : {7.0, 14.0}) {
+        const double z = jsMax(-qb::REF_hz * sz + 1, zn - d - S::l25_jitter(k, 9) * 3);
+        PlantReq q; q.x = x * sx + (S::l25_jitter(k, 10) - 0.5) * 4; q.z = z; q.species = kinds[k % 4]; q.h = 9 + S::l25_jitter(k, 11) * 4; q.spin = S::l25_jitter(k, 12) * 6.28;
+        out.plants.push_back(q);
+        k++;
+      }
+    }
+    for (double x = -88; x <= 4; x += 13) {
+      const double zs = spanAt(bridge, x * sx)[1];
+      const double z = jsMin(qb::REF_hz * sz - 6, zs + 7 + S::l25_jitter(k, 9) * 8);
+      PlantReq q; q.x = x * sx; q.z = z; q.species = kinds[k % 4]; q.h = 10 + S::l25_jitter(k, 11) * 5; q.spin = S::l25_jitter(k, 12) * 6.28;
+      out.plants.push_back(q);
+      k++;
+    }
+  }
   // :230 the quai's glass wall
   Ring quai = P(QUAI());
   for (P2& p : quai) p = {p.x, p.z + 1.5};

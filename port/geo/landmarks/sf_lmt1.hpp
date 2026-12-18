@@ -9,6 +9,7 @@
 #include <vector>
 #include "facade.hpp"
 #include "sf_lmt2_common.hpp"
+#include "signage.hpp"
 
 namespace geo {
 namespace lmt1 {
@@ -65,7 +66,7 @@ inline void marquee(MeshBuilder& out, double cx, double y, double z, double w, d
   put(0, y, out_ / 2, w, h / 2, out_ / 2, body, metal);
   put(0, y - h / 2 - 0.02, out_ / 2, w * 0.95, 0.03, out_ * 0.45, Rgb{1, 0.94, 0.78}, EMIT);
   put(0, y, out_ + 0.02, w * 0.98, h * 0.34, 0.03, band, 0);
-  { double sx, sz; turned(cx, z, cx, z + out_ + 0.06, a, sx, sz); lmt1SignNoop(out, name, sx, y, sz, h * 0.26, letters); }
+  { double sx, sz; turned(cx, z, cx, z + out_ + 0.06, a, sx, sz); signText(out, name, sx, y, sz, h * 0.26, letters, a); }
   for (const double sgn : {-1.0, 1.0}) put(sgn * (w + 0.02), y, out_ / 2, 0.03, h * 0.34, out_ * 0.45, band, 0);
   const double n = jsMax(6, jsRound((w * 2) / 0.6));
   for (int i = 0; i <= n; i++) {
@@ -361,7 +362,14 @@ inline void cliffHouse_168942988(MeshBuilder& out, const Fit& fit) {
   const double cx = e.a.x + e.tx * e.L * 0.5, cz = e.a.z + e.tz * e.L * 0.5;
   boxAlong(out, cx + e.nx * 3, 5, cz + e.nz * 3, e.L * 0.42, 3.6, 3, e.heading, Rgb{0.32, 0.42, 0.46}, surfaceTag("glass"));
   boxAlong(out, cx + e.nx * 3, 8.75, cz + e.nz * 3, e.L * 0.44, 0.15, 3.2, e.heading, Rgb{0.9, 0.9, 0.88}, surfaceTag("metal"));
-  // sign(): side channel, no geometry
+  double fbest = -1;
+  int fi = 0;
+  for (int i = 0; i < (int)ring.size(); i++) { const EdgeAt f = edgeAt(ring, i); const double score = f.nx * f.L; if (score > fbest) { fbest = score; fi = i; } }  // oddities.ts:364
+  {  // oddities.ts:365
+    SignSpec ss; ss.type = "flat"; ss.text = "CLIFF HOUSE"; ss.h = 0.9; ss.face = "roman"; ss.colour = Rgb{0.2, 0.22, 0.26}; ss.lit = "front";
+    SignPlace w; w.ring = ring; w.edge = fi; w.y = 6.4;
+    sign(out, ss, w);
+  }
 }
 // e14.ts:50
 inline void e14_ribbonTower_260318176(MeshBuilder& out, const Fit& fit) {
@@ -953,7 +961,11 @@ inline void randallMuseum_705309578(MeshBuilder& out, const Fit& fit) {
   { at(0, 1.6, x, z); boxAlong(out, x, 3.25, z, 5.4, 0.08, 1.6, e.heading, GREEN, surfaceTag("metal")); }
   for (const double u : {-2.6, 2.6}) { at(u, 3.0, x, z); boxAlong(out, x, 1.6, z, 0.05, 1.6, 0.05, e.heading, Rgb{0.85, 0.85, 0.82}, surfaceTag("metal")); }
   { at(-6.6, 0.12, x, z); boxAlong(out, x, 1.7, z, 1.2, 1.1, 0.04, e.heading, Rgb{0.16, 0.17, 0.2}, 0); }
-  // sign(): side channel, no geometry
+  {  // oddities.ts:327
+    SignSpec ss; ss.type = "flat"; ss.text = "RANDALL MUSEUM"; ss.h = 0.17; ss.face = "grotesque"; ss.colour = Rgb{0.9, 0.88, 0.82}; ss.tracking = 0.1; ss.lit = "none"; ss.w = 2.0;
+    SignPlace w; w.ring = ring; w.edge = edgeFacing(ring); w.y = 1.25; w.along = 0.5 - 6.6 / jsMax(1, e.L);
+    sign(out, ss, w);
+  }
   for (int k = 0; k < 5; k++) {
     at(-6 + k * 3, 0.4, x, z);
     boxAlong(out, x, H + 1.3, z, 0.025, 1.0, 0.025, e.heading, Rgb{0.85, 0.85, 0.82}, surfaceTag("metal"));

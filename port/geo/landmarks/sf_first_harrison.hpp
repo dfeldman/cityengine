@@ -14,6 +14,7 @@
 #include "sf_ec4_helpers.hpp"
 #include "../jsnum.hpp"
 #include "../js_trig.hpp"
+#include "signage.hpp"
 
 namespace geo {
 namespace sf_first_harrison_ts {
@@ -92,7 +93,10 @@ inline void sailorsUnionPacific(MeshBuilder& out, const Fit& fit) {
   const double g = fit.groundAt ? jsMax(0, fit.groundAt(mx + o.x * 4, mz + o.z * 4)) : 0;
   for (int k = 0; k < 4; k++) orientedBox(out, mx + o.x * (1.2 + (3 - k) * 0.45), g + (k + 0.5) * 0.17, mz + o.z * (1.2 + (3 - k) * 0.45), 3.4, (k + 0.5) * 0.17, 0.23, ux, uz, CREAM_SHADE, conc);  // :85
   orientedBox(out, mx + o.x * 0.95, g + 0.7 + 1.5, mz + o.z * 0.95, 1.6, 1.5, 0.05, ux, uz, {0.16, 0.14, 0.12}, 0);
-  // :87 sign(out, {flat "SAILORS' UNION OF THE PACIFIC" ...}): the signage side channel, a no-op
+  {  // :82
+    SignSpec ss; ss.type = "flat"; ss.text = "SAILORS' UNION OF THE PACIFIC"; ss.h = 0.55; ss.face = "grotesque"; ss.colour = Rgb{0.25, 0.27, 0.32}; ss.lit = "none";
+    sign(out, ss, signPoint(mx + o.x * 1.0, g + 5.2, mz + o.z * 1.0, jsAtan2(o.x, o.z)));
+  }
 }
 
 const Rgb SEA{0.32, 0.56, 0.56};  // :96

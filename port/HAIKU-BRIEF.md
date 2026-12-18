@@ -31,7 +31,7 @@ Port the landmark builders listed under ROWS from TS (src/render/landmarks/**) t
 - Keep the TS order of operations.
 - Never put a `//` comment on a line where code continues after it.
 - Never hard-code outputs, and never special-case the test fits.
-- Side channels the C++ MeshBuilder lacks (signs, clocks, decks, water) become documented no-ops, as in signage.hpp.
+- Side channels: rotors, grounds, decks, water (MeshBuilder.water, golden `W`) and signs (MeshBuilder.signs, golden `SG`; geo::sign / signPoint / signText in landmarks/signage.hpp) are REAL: port them like the TS, they are compared. Never include signs.hpp or buildings.hpp from a landmark header (it puts geo::Storey/CREAM in every TU); signage.hpp is enough. Affiches are still a documented no-op. Plants are recorded but the golden only compares `PL` for names in PL_PORTED; signs likewise `SG` for names in port/golden/sg-ported.json (add a key there when its builder fills `signs` and passes a golden run with SGALL=1).
 
 **Exit ramp (mandatory)**
 - Each builder gets at most 3 compile-and-test cycles after its first complete draft.

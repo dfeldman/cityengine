@@ -1,6 +1,6 @@
 // landmarks/paris/palaces/common.ts — the palace kit: ranges, roofs, pediments, `fitted()`, openings, extrude. Complete line-by-line port;
 // `// common.ts:N`. Names live in geo::palaces (statue/arcade/range collide with other headers' names). A sign and a clock's hands
-// (MeshBuilder.signs / .clocks, copied by `fitted`) are side channels the C++ MeshBuilder lacks: not modelled.
+// (MeshBuilder.signs / .clocks) are copied by `fitted`.
 #pragma once
 #include <functional>
 #include <optional>
@@ -49,6 +49,7 @@ inline void fitted(MeshBuilder& out, const Fit& fit, double hx, double hz, const
   for (double u : q.uvs) out.uvs.push_back(u);
   for (double c : q.colors) out.colors.push_back(c);
   for (uint32_t i : q.indices) out.indices.push_back(base + i);
+  for (const PlacedSign& n : q.signs) { PlacedSign k = n; k.x = n.x * sx; k.z = n.z * sz; out.signs.push_back(k); }  // :62
   for (const ClockReq& c : q.clocks) { ClockReq k = c; k.x = c.x * sx; k.z = c.z * sz; out.clocks.push_back(k); }  // :63 (a clock's hands are not geometry: they go with it)
 }
 

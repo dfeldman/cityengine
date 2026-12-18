@@ -12,6 +12,7 @@
 #include "tower.hpp"
 #include "paris_palaces_common.hpp"
 #include "paris_venues_bowl.hpp"
+#include "signage.hpp"
 #include "../jsnum.hpp"
 #include "../js_trig.hpp"
 
@@ -228,6 +229,7 @@ inline void halleCarpentier(MeshBuilder& out, const Fit& fit) {
     box(out, x1 + e * 0.06, g + 1.4, 0, 0.05, 1.5, 5, GLASSC, glass);
   }
   box(out, 0, g + 5.8, -hz - 0.9, 10, 0.75, 0.15, BLUE_LT, metal);
+  signText(out, "HALLE GEORGES CARPENTIER", 0, g + 5.8, -hz - 1.08, 0.8, Rgb{0.95, 0.95, 0.93}, M_PI);  // carpentier.ts:85
   box(out, 0, g + 1.5, -hz - 0.06, 4, 1.6, 0.05, GLASSC, glass);
 }
 

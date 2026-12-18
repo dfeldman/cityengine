@@ -110,12 +110,24 @@ inline void marquee(MeshBuilder& out, const Edge& e, double u, double w, double 
   };
   cheek(u0, -1);
   cheek(u1, 1);
-  // market-west.ts:219 o.lines: sign() side channel — no-op
+  if (!o.lines.empty()) {  // market-west.ts:202
+    const double n = (double)o.lines.size(), row = (yt - yb) / n, cu = u, heading = jsAtan2(e.nx, e.nz);
+    for (size_t k = 0; k < o.lines.size(); k++) {
+      const std::string& t = o.lines[k];
+      const double y = yt - row * ((double)k + 0.5);
+      SignSpec ss; ss.type = "flat"; ss.text = t; ss.h = jsMin(0.55, row * 0.62); ss.face = "grotesque"; ss.weight = "bold"; ss.colour = Rgb{0.1, 0.1, 0.12}; ss.lit = "back"; ss.w = jsMin(w - 0.9, (double)t.size() * row * 0.62);
+      sign(out, ss, signPoint(e.a.x + e.tx * cu + e.nx * (depth + 0.05), y, e.a.z + e.tz * cu + e.nz * (depth + 0.05), heading));
+    }
+  }
   if (o.name) {
     const double ya = yt + h * 0.05;
     const double yz = y0 + h * 0.9;
     panel(out, e, u0 + 0.4, u1 - 0.4, depth + 0.05, ya, yz, o.nameBack ? *o.nameBack : o.frame, tg("metal"));
     const double n = !o.nameText.empty() ? -1 : (o.letters ? *o.letters : 0);
+    if (!o.nameText.empty()) {  // market-west.ts:216
+      SignSpec ss; ss.type = "flat"; ss.text = o.nameText; ss.h = (yz - ya) * 0.62; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = *o.name; ss.lit = "self"; ss.w = jsMin(w - 1.8, (double)o.nameText.size() * (yz - ya) * 0.7);
+      sign(out, ss, signPoint(e.a.x + e.tx * u + e.nx * (depth + 0.08), (ya + yz) / 2, e.a.z + e.tz * u + e.nz * (depth + 0.08), jsAtan2(e.nx, e.nz)));
+    }
     if (n == 0) panel(out, e, u0 + 0.8, u1 - 0.8, depth + 0.08, ya + (yz - ya) * 0.18, yz - (yz - ya) * 0.18, *o.name, EMITL);
     const double span = (u1 - u0 - 1.6) / jsMax(1, n);
     for (int k = 0; k < n; k++) {
@@ -344,11 +356,20 @@ inline bool build(const std::string& key, MeshBuilder& out, const Fit& fit) {
       if (boxed(ring) || i0 < 0) sides = {partOf(corner, -9, -2.5), partOf(corner, corner.L + 2.5, corner.L + 9)};
       else sides = {edgeOf(ring, (i0 + (int)ring.size() - 1) % (int)ring.size()), edgeOf(ring, (i0 + 1) % (int)ring.size())};
       const Rgb body{0.3, 0.29, 0.28};
+      const Rgb lit{0.93, 0.88, 0.72};  // :480
       const double us[2][2] = {{-2.1, -0.2}, {corner.L + 0.2, corner.L + 2.1}};
-      for (const auto& uu : us) slab(o, corner, uu[0], uu[1], 0.1, 0.7, 9.5, H - 1, body, metal);  // :464 (+ sign() no-op)
+      for (const auto& uu : us) {  // :482
+        slab(o, corner, uu[0], uu[1], 0.1, 0.7, 9.5, H - 1, body, metal);  // :483
+        const double um = (uu[0] + uu[1]) / 2;
+        SignSpec ss; ss.type = "flat"; ss.text = "GOLDEN GATE"; ss.h = 1.05; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = lit; ss.vertical = true; ss.lit = "self";
+        sign(o, ss, signPoint(corner.a.x + corner.tx * um + corner.nx * 0.72, (9.5 + H - 1) / 2, corner.a.z + corner.tz * um + corner.nz * 0.72, jsAtan2(corner.nx, corner.nz)));
+      }
       MqOpt q; q.frame = Rgb{0.13, 0.13, 0.14}; q.board = Rgb{0.94, 0.95, 0.97};
+      q.lines = {"GOLDEN GATE", "THEATRE"};
       marquee(o, corner, corner.L / 2, corner.L + 0.4, 4.4, 2.4, 2.6, q);
+      q.lines = {"BROADWAY SF", "NOW PLAYING"};
       marquee(o, sides[0], sides[0].L - 4, 7.6, 4.4, 2.4, 2.6, q);
+      q.lines = {"BROADWAY SF", "TICKETS"};
       marquee(o, sides[1], 4, 7.6, 4.4, 2.4, 2.6, q);
     });
     return true;

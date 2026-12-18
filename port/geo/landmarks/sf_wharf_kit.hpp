@@ -116,8 +116,14 @@ inline void panel(MeshBuilder& out, const Edge& e, double u, double o, double y0
   out.quad({{on(e, u - w / 2, y0, o), on(e, u + w / 2, y0, o), on(e, u + w / 2, y0 + h, o), on(e, u - w / 2, y0 + h, o)}}, {e.nx, 0, e.nz}, UVQ, c, tag);
 }
 
-// wharf-loud.ts:43 signAt: sign() records on out.signs (no geometry) — a documented no-op
-inline void signAt(MeshBuilder&, const Edge&, double, double, double) {}
+// compact builder for the TS `{ type: 'flat', text, h, w, face, weight, colour, lit }` literals (empty string / nullopt = absent)
+inline SignSpec sgF(const std::string& text, double h, std::optional<double> w, const char* face, const char* weight, const Rgb& colour, const char* lit) {
+  SignSpec s; s.type = "flat"; s.text = text; s.h = h; s.w = w; s.face = face; s.weight = weight; s.colour = colour; s.lit = lit;
+  return s;
+}
+
+// wharf-loud.ts:44 signAt: a flat sign on edge `e`, its centre `u` along it, `y` up, `o` out
+inline void signAt(MeshBuilder& out, const Edge& e, double u, double y, double o, const SignSpec& spec);
 
 // wharf-loud.ts:49 a row of lit bulbs from p0 to p1, each two crossed quads
 inline void bulbLine(MeshBuilder& out, const V3& p0, const V3& p1, double step, double s = 0.06, const Rgb& c = LWARM) {
@@ -166,7 +172,15 @@ inline void billboard(MeshBuilder& out, const Edge& e, double u, double o, doubl
       ellipse(out, {c[0] + e.nx * 0.06, c[1] - h * 0.17, c[2] + e.nz * 0.06}, T, Y, N, bw * 0.09, h * 0.035, 6, {0.75, 0.2, 0.25}, MT);  // :112
     }
   }
-  // :115-117 the words (signAt x2): no-ops
+  const double tw = b.portrait ? w * 0.62 : w - 0.8, tu = b.portrait ? u - w * 0.17 : u;  // :107
+  {
+    SignSpec ss; ss.type = "flat"; ss.text = b.text; ss.h = h * (b.sub ? 0.32 : 0.45); ss.w = tw; ss.face = b.face ? *b.face : "block"; ss.weight = "bold"; ss.colour = b.ink; ss.lit = "front";  // :109
+    signAt(out, e, tu, y0 + 0.15 + h * (b.sub ? 0.62 : 0.5), o + 0.3, ss);
+  }
+  if (b.sub) {  // :110
+    SignSpec ss; ss.type = "flat"; ss.text = *b.sub; ss.h = h * 0.11; ss.w = tw; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = b.subInk ? *b.subInk : b.ink; ss.lit = "front";
+    signAt(out, e, tu, y0 + 0.15 + h * 0.22, o + 0.3, ss);
+  }
   slab(out, e, u, o + 0.55, y0 - 0.1, w + 0.2, 0.08, 0.9, {0.25, 0.26, 0.28}, MT);  // :119
   slab(out, e, u, o + 0.95, y0 + 0.75, w + 0.2, 0.05, 0.05, LSTEEL, MT);  // :120
   for (int k = 0; k < 4; k++) {  // :121
@@ -179,26 +193,37 @@ inline void billboard(MeshBuilder& out, const Edge& e, double u, double o, doubl
 }
 
 // wharf-loud.ts:136 A VERTICAL BLADE SIGN square off the wall at `u`
-inline void blade(MeshBuilder& out, const Edge& e, double u, double y, double bh, const Rgb& c, const std::string& /*text*/, const Rgb& /*ink*/, bool bulbs = false, double bw = 0.95, const std::string& /*face*/ = "block") {
+inline void blade(MeshBuilder& out, const Edge& e, double u, double y, double bh, const Rgb& c, const std::string& text, const Rgb& ink, bool bulbs = false, double bw = 0.95, const std::string& face = "block") {
   const double MT = surfaceTag("metal");
   const double o = 0.35 + bw / 2;  // :137
   const V3 p = on(e, u, y + bh / 2, o);
   const double hd = e.heading + M_PI / 2;  // :138
   boxAlong(out, p[0], p[1], p[2], bw / 2, bh / 2, 0.14, hd, c, MT);  // :139
   for (double k : {0.15, 0.85}) tube(out, on(e, u, y + bh * k, 0.02), on(e, u, y + bh * k, 0.4), 0.035, 4, LIRON, MT);  // :140
-  // :141-145 the stacked letters on both faces (sign x2): no-ops
+  for (const double sd : {1.0, -1.0}) {  // :141
+    const double h2 = hd + (sd > 0 ? 0 : SIGN_PI);
+    SignSpec ss; ss.type = "flat"; ss.text = text; ss.h = jsMin(bw * 0.62, (bh * 0.85) / jsMax(1, (double)text.size()) * 0.78); ss.w = bw * 0.8; ss.face = face; ss.weight = "bold"; ss.colour = ink; ss.lit = "self"; ss.vertical = true;  // :143
+    sign(out, ss, signPoint(p[0] + jsSin(h2) * 0.15, p[1], p[2] + jsCos(h2) * 0.15, h2));
+  }
   if (bulbs) bulbLine(out, on(e, u, y + 0.1, o + bw / 2 + 0.03), on(e, u, y + bh - 0.1, o + bw / 2 + 0.03), 0.3, 0.05);  // :146
 }
 
 // wharf-loud.ts:150 a SALE PLACARD flat on a pier or window
-inline void placard(MeshBuilder& out, const Edge& e, double u, double y, double o, double w, double h, const Rgb& c, const std::string& /*text*/, const Rgb& /*ink*/, const std::string& /*sub*/ = "") {
+inline void placard(MeshBuilder& out, const Edge& e, double u, double y, double o, double w, double h, const Rgb& c, const std::string& text, const Rgb& ink, const std::string& sub = "") {
   const double MT = surfaceTag("metal");
   panel(out, e, u, o, y, w, h, c, MT);  // :151
-  // :152-153 the words (signAt x2): no-ops
+  {  // :152
+    SignSpec ss; ss.type = "flat"; ss.text = text; ss.h = h * (!sub.empty() ? 0.34 : 0.48); ss.w = w * 0.88; ss.face = "block"; ss.colour = ink; ss.lit = "none";
+    signAt(out, e, u, y + h * (!sub.empty() ? 0.6 : 0.5), o + 0.02, ss);
+  }
+  if (!sub.empty()) {  // :153
+    SignSpec ss; ss.type = "flat"; ss.text = sub; ss.h = h * 0.15; ss.w = w * 0.85; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = ink; ss.lit = "none";
+    signAt(out, e, u, y + h * 0.2, o + 0.02, ss);
+  }
 }
 
 // wharf-loud.ts:157 an A-FRAME pavement board `o` out from the wall
-inline void aFrame(MeshBuilder& out, const Edge& e, double u, double o, double y, const Rgb& c, const std::string& /*text*/, const Rgb& /*ink*/) {
+inline void aFrame(MeshBuilder& out, const Edge& e, double u, double o, double y, const Rgb& c, const std::string& text, const Rgb& ink) {
   const double WT = surfaceTag("clapboard");
   const V3 top = on(e, u, y + 1.05, o), N{e.nx, 0, e.nz};  // :158
   for (double s : {1.0, -1.0}) {  // :159
@@ -206,11 +231,15 @@ inline void aFrame(MeshBuilder& out, const Edge& e, double u, double o, double y
     const V3 c2{top[0] + e.tx * 0.32, top[1], top[2] + e.tz * 0.32}, d2{top[0] - e.tx * 0.32, top[1], top[2] - e.tz * 0.32};  // :161
     out.quad(s > 0 ? std::array<V3, 4>{a, b, c2, d2} : std::array<V3, 4>{b, a, d2, c2}, {N[0] * s, 0.25, N[2] * s}, UVQ, c, WT);  // :162
   }
-  // :164-165 the lettering (sign): no-op
+  {  // :164
+    const V3 m = on(e, u, y + 0.58, o + 0.15);
+    SignSpec ss; ss.type = "flat"; ss.text = text; ss.h = 0.13; ss.w = 0.52; ss.face = "block"; ss.colour = ink; ss.lit = "none";  // :165
+    sign(out, ss, signPoint(m[0], m[1], m[2], e.heading));
+  }
 }
 
 // wharf-loud.ts:173 A ROLLING RACK OF HOODIES on the pavement
-inline void hoodieRack(MeshBuilder& out, const Edge& e, double u, double o, double y, double seed, const std::string& /*price*/ = "$10", int n = 8) {
+inline void hoodieRack(MeshBuilder& out, const Edge& e, double u, double o, double y, double seed, const std::string& price = "$10", int n = 8) {
   const double MT = surfaceTag("metal"), WT = surfaceTag("clapboard");
   const double L = n * 0.2 + 0.3;  // :174
   const Rgb chrome{0.72, 0.73, 0.75};  // :175
@@ -224,7 +253,10 @@ inline void hoodieRack(MeshBuilder& out, const Edge& e, double u, double o, doub
     slab(out, e, uu, o + 0.18, y + 1.45, 0.14, 0.18, 0.24, c, WT);  // :182
   }
   slab(out, e, u, o, y + 1.66, 0.7, 0.32, 0.03, {0.98, 0.85, 0.15}, MT);  // :184
-  // :185 the price card (signAt): no-op
+  {  // :185
+    SignSpec ss; ss.type = "flat"; ss.text = price; ss.h = 0.18; ss.w = 0.6; ss.face = "block"; ss.colour = Rgb{0.8, 0.08, 0.1}; ss.lit = "none";
+    signAt(out, e, u, y + 1.82, o + 0.02, ss);
+  }
 }
 
 // wharf-loud.ts:189 a POSTCARD SPINNER: a tall rack of four faces of bright cards on a post
@@ -278,11 +310,18 @@ inline void flagPole(MeshBuilder& out, const Edge& e, const V3& p, double H) {
 }
 
 // wharf-loud.ts:236 a vertical BANNER hung flat on a wall
-inline void wallBanner(MeshBuilder& out, const Edge& e, double u, double y, double o, double w, double h, const Rgb& c, const std::string& /*text*/, const Rgb& /*ink*/, const std::string& /*face*/ = "block") {
+inline void wallBanner(MeshBuilder& out, const Edge& e, double u, double y, double o, double w, double h, const Rgb& c, const std::string& text, const Rgb& ink, const std::string& face = "block") {
   const double MT = surfaceTag("metal"), WT = surfaceTag("clapboard");
   panel(out, e, u, o, y, w, h, c, WT);  // :237
   slab(out, e, u, o + 0.03, y + h - 0.04, w + 0.2, 0.06, 0.06, LIRON, MT);  // :238
-  // :239 the lettering (signAt): no-op
+  SignSpec ss; ss.type = "flat"; ss.text = text; ss.h = jsMin(w * 0.6, (h * 0.85) / jsMax(1, (double)text.size()) * 0.8); ss.w = w * 0.85; ss.face = face; ss.weight = "bold"; ss.colour = ink; ss.lit = "none"; ss.vertical = true;  // :239
+  signAt(out, e, u, y + h / 2, o + 0.02, ss);
+}
+
+// wharf-loud.ts:44 signAt (defined after the kit so blade()/placard() above can call it)
+inline void signAt(MeshBuilder& out, const Edge& e, double u, double y, double o, const SignSpec& spec) {
+  const V3 p = on(e, u, y, o);  // :45
+  sign(out, spec, signPoint(p[0], y, p[2], e.heading));  // :46
 }
 
 // parts.ts:580 edgeFacing: the edge whose outward normal looks most nearly along `bearing` (degrees), long edges preferred

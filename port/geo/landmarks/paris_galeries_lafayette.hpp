@@ -1,6 +1,6 @@
 // landmarks/paris/batch3/grands.ts — LES GALERIES LAFAYETTE only, with the helpers it needs (vitrine, storeWall, storeBody, cupola,
 // area/ccw, the constants). `// grands.ts:N` tags. File-local TS names live in geo::grands_ts. The TS `sign()` calls (the gilt name over the
-// doors and the extruded blue capitals) are the signs side channel: a documented no-op, as in signage.hpp, so they are omitted here.
+// doors and the extruded blue capitals) are real (signage.hpp).
 #pragma once
 #include <algorithm>
 #include <array>
@@ -12,6 +12,7 @@
 #include "kit.hpp"
 #include "parts.hpp"
 #include "fit.hpp"
+#include "signage.hpp"
 #include "paris_palaces_common.hpp"
 #include "paris_palaces_showfront.hpp"
 #include "paris_palaces_wall.hpp"
@@ -203,10 +204,22 @@ inline void galeriesLafayette(MeshBuilder& out, const Fit& fit) {
       prism(q, x, z, y, y + 2.4, 0.05, 4, IRON, 0);
       prism(q, x, z, y + 2, y + 3, 1.6, 8, U, 0, 0.1);
     }
-    // grands.ts:265-270 — the sign() name plate and extruded capitals are the signs side channel: omitted (no-op).
-    // the parapet runs along the slanting front, set in 1.75 m
+    // grands.ts:267 the Haussmann front's sign and a parapet you can look over
     const P2 a = GL[1], b = GL[2];
     const double L = jsHypot({b.x - a.x, b.z - a.z});
+    // grands.ts:271 over the doors a flat gilt name; under the cornice the extruded blue capitals
+    const double DOOR_Y = 3.65, CORNICE_Y = eaves - 4.8, CORNICE_OFF = 0.25 + 0.08;
+    {
+      SignSpec sp; sp.type = "flat"; sp.text = "GALERIES LAFAYETTE"; sp.h = 1.25; sp.face = "didone"; sp.colour = GILT; sp.tracking = 0.12; sp.lit = "front"; sp.standoff = 0.2;  // grands.ts:272
+      SignPlace w; w.ring = GL; w.edge = 1; w.y = DOOR_Y;
+      sign(q, sp, w);
+    }
+    const double ex = (a.x + b.x) / 2 + ((b.z - a.z) / L) * CORNICE_OFF, ez = (a.z + b.z) / 2 - ((b.x - a.x) / L) * CORNICE_OFF;  // grands.ts:274
+    {
+      SignSpec sp; sp.type = "extruded"; sp.text = "GALERIES LAFAYETTE"; sp.h = 2.3; sp.model = "signs/galeries-lafayette.glb"; sp.lit = "front";  // grands.ts:275
+      sign(q, sp, signPoint(ex, CORNICE_Y, ez, jsAtan2((b.z - a.z) / L, -(b.x - a.x) / L)));
+    }
+    // the parapet runs along the slanting front, set in 1.75 m
     const double PARAPET_IN = 1.75, tx = (b.x - a.x) / L, tz = (b.z - a.z) / L, nx = -tz, nz = tx;
     auto at = [&](const P2& pt, double s) -> V3 { return {pt.x + nx * PARAPET_IN + tx * s, y + 0.55, pt.z + nz * PARAPET_IN + tz * s}; };
     strut(q, at(a, PARAPET_IN), at(b, -PARAPET_IN), 0.3, 1.1, IRON, 0, true);

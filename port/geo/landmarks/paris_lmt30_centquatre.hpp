@@ -7,6 +7,7 @@
 #include "paris_minor_sculpt.hpp"
 #include "models.hpp"
 #include "kit.hpp"
+#include "signage.hpp"
 #include "../jsnum.hpp"
 #include "../js_trig.hpp"
 
@@ -26,7 +27,6 @@ inline const Rgb SLATE = {0.38, 0.4, 0.44};
 inline const Rgb ZINC = {0.55, 0.56, 0.56};
 inline const Rgb PAVE = {0.66, 0.64, 0.6};
 inline double cqClamp(double v, double lo, double hi) { return jsMin(jsMax(v, lo), hi); }  // shell.ts:14
-inline void signText(MeshBuilder&, const char*, double, double, double, double, const Rgb&, double) {}  // parts.ts signText: no-op
 
 // :43 a gable-roofed hall of glass
 inline void glassHall(MeshBuilder& out, double x0, double x1, double z0, double z1, double y0, double y1, double bay, double glass, double metal) {
@@ -304,7 +304,7 @@ inline void centQuatre(MeshBuilder& out, const Fit& fit) {
   const double fx = -111.6 * sx - 0.02;
   placed(out, front, M_PI / 2, fx, 0);
   signText(out, "SERVICE MUNICIPAL", fx - 0.28, g + 9.02, 0, 0.42, {0.2, 0.17, 0.13}, -M_PI / 2);
-  signText(out, "DES POMPES FUNEBRES DE PARIS", fx - 0.28, g + 8.52, 0, 0.42, {0.2, 0.17, 0.13}, -M_PI / 2);
+  signText(out, "DES POMPES FUN\xC3\x88""BRES DE PARIS", fx - 0.28, g + 8.52, 0, 0.42, {0.2, 0.17, 0.13}, -M_PI / 2);
 
   // :286 the cross ranges
   S0(-31, -19, -26, -15, eaves);

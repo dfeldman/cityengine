@@ -156,9 +156,7 @@ inline void legionOfHonor(MeshBuilder& out, const Fit& _fit) {
     spec.colour = Rgb{0.25, 0.24, 0.22};
     spec.tracking = 0.2;
     spec.lit = "none";
-    SignPlace where;
-    where.y = PH + 1.9;
-    sign(out, spec, where);
+    sign(out, spec, signPoint(0, PH + 1.9, zP + 4.32, 0.0)); // legion.ts:138
   }
   // legion.ts:139-141 the doorway and a relief panel in the wall behind the columns
   box(out, 0, 3.2, zP + 0.04, 2.0, 3.2, 0.04, DARK, 0);

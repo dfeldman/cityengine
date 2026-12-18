@@ -1,5 +1,5 @@
 // landmarks/paris/batch5/parks.ts — batch 5's squares' small structures, line-by-line. `// parks.ts:N` tags on every block.
-// File-local names live in geo::batch5_parks_ts. The water side channel (out.water jets) is a documented no-op.
+// File-local names live in geo::batch5_parks_ts. out.water jets go to MeshBuilder.water.
 // Ported so far: cainLapidaire, anneFrankPergola, vivianiFontaine, robinierCrutch, vivianiStones, fontaineVierge, boucicautMonument, boucicautKiosk, ajaccioBust, ajaccioGroup, ajaccioStele, arsenalBoatsSouth, arsenalBoatsNorth, tinoBay, tinoStar, tinoSculptures.
 #pragma once
 #include <algorithm>
@@ -190,7 +190,10 @@ inline void vivianiFontaine(MeshBuilder& out, const Fit& fit) {
   }
   prism(out, 0, 0, y + 3.2, y + 3.42, 0.78, 10, shade(BRONZE, 1.1), metal, 0.55);
   prism(out, 0, 0, y + 3.42, y + 3.9, 0.55, 10, BRONZE, metal, 0.04);
-  // parks.ts:138 — five water jets at the basin: the water side channel is a documented no-op
+  for (int i = 0; i < 5; i++) {  // parks.ts:139 five water jets at the basin
+    const double a = (i / 5.0) * kPi * 2;
+    out.water.push_back(water::jetF({jsCos(a) * 1.1, y + 0.75, jsSin(a) * 1.1}, {jsCos(a) * 1.2, 1.8, jsSin(a) * 1.2}, 0.05, 0.1));
+  }
 }
 
 // parks.ts:146 — robinierCrutch: the concrete prop holding the Robinia's leaning trunk, ivy to the fork, and its little fence
@@ -269,7 +272,10 @@ inline void fontaineVierge(MeshBuilder& out, const Fit& fit) {
   }
   gothic::statue(out, 0, y + 9.3, 0, 1.65, shade(S, 1.2));
   prism(out, 0, 0, y + 11.1, y + 12.9, 0.76, 6, S, ashlar, 0.05);
-  // parks.ts:222 — four water jets at the basin: the water side channel is a documented no-op
+  for (int i = 0; i < 4; i++) {  // parks.ts:222 four water jets at the basin
+    const double a = (i / 4.0) * kPi * 2 + 0.4;
+    out.water.push_back(water::jetF({jsSin(a) * 2, y + 1.1, jsCos(a) * 2}, {jsSin(a) * 1.5, 1.2, jsCos(a) * 1.5}, 0.05, 0.1));
+  }
 }
 
 // parks.ts:238 — boucicautMonument: the wall, the exedra with a bench either side, and the group of two benefactresses and a basin

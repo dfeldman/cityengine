@@ -1,10 +1,11 @@
-// lmF4 (g): paris/museums/mobilier-national.ts. Line-by-line; `// mobilier-national.ts:N`. The LE MOBILIER NATIONAL `sign()` is a documented no-op.
+// lmF4 (g): paris/museums/mobilier-national.ts. Line-by-line; `// mobilier-national.ts:N`.
 #pragma once
 #include <array>
 #include <cmath>
 #include <vector>
 #include "kit.hpp"
 #include "fit.hpp"
+#include "signage.hpp"
 #include "column.hpp"
 #include "paris_palaces_common.hpp"
 #include "paris_monuments_common.hpp"
@@ -94,7 +95,11 @@ inline void draw(MeshBuilder& out) {
   palaces::rectOn(out, Face::mx, -2.85, -36.94, -35.7, y + 9.1, y + 10.8, {0.13, 0.24, 0.55}, 0.01);
 }
 // mobilier-national.ts:35
-inline void mobilierNational(MeshBuilder& out, const Fit& fit) { palaces::fitted(out, fit, HX, HZ, [](MeshBuilder& q) { draw(q); }); }
+inline void mobilierNational(MeshBuilder& out, const Fit& fit) {
+  palaces::fitted(out, fit, HX, HZ, [](MeshBuilder& q) { draw(q); });
+  SignSpec ss; ss.type = "flat"; ss.text = "LE MOBILIER NATIONAL"; ss.h = 0.44; ss.face = "roman"; ss.colour = Rgb{0.3, 0.22, 0.1}; ss.tracking = 0.14; ss.lit = "none"; ss.w = 10;  // mobilier-national.ts:34
+  sign(out, ss, signPoint(-2.85 * fit.hx / HX, 12.1, -37.15 * fit.hz / HZ, SIGN_PI));
+}
 }  // namespace mobnat_ts
 }  // namespace lmf4
 }  // namespace geo

@@ -7,6 +7,7 @@
 #include "kit.hpp"
 #include "tower.hpp"
 #include "fit.hpp"
+#include "signage.hpp"
 #include "../jsnum.hpp"
 #include "sf_lmt1.hpp"
 
@@ -91,6 +92,7 @@ inline void macangMonasteryFront(MeshBuilder& out, const Fit& fit) {
     f.on(u, 5.3, 0.06, 2.4, 0.8, 0.08, DARK, 0);
   }
   f.on(0, 9.6, 2.9, pw + 2.4, 1.6, 4.6, STONE);  // :83
+  { const P2 l = f.at(0, 5.25); signText(out, "MACANG MONASTERY", l.x, G + 9.6, l.z, 0.55, Rgb{0.2, 0.35, 0.55}, f.heading); }  // macang.ts:90
   f.tri(-pw / 2 - 1.2, pw / 2 + 1.2, 10.4, 3, 5.2, STONE, st);
   f.tri(-pw / 2 - 0.6, pw / 2 + 0.6, 10.6, 2.6, 5.25, SHADE, st);
   for (const double s : {-1.0, 1.0}) {
@@ -154,6 +156,7 @@ inline void macangArtGallery(MeshBuilder& out, const Fit& fit) {
   const Rgb PALE{0.95, 0.93, 0.86};
   for (const double s : {-1.0, 1.0}) f.on(s * (L / 2 - 0.4), (H - G) / 2, 0.15, 0.8, H - G, 0.3, PALE, cl);
   f.on(0, H - G - 0.6, 0.2, L, 1.2, 0.4, PALE, cl);
+  { const P2 l = f.at(0, 0.42); signText(out, "ART GALLERY OF THE MACANG MONASTERY", l.x, H - 0.6, l.z, 0.32, Rgb{0.25, 0.22, 0.18}, f.heading); }  // macang.ts:155
   f.tri(-L / 2 - 0.2, L / 2 + 0.2, H - G, 3.6, 0.2, CREAM, cl);
   f.tri(-L / 2 + 0.3, L / 2 - 0.3, H - G + 0.25, 3.1, 0.24, PALE, cl);
   f.on(0, 1.5, 0.12, 2.2, 3, 0.08, DOOR, 0);

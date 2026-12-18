@@ -1,5 +1,5 @@
 // lmT19: paris/rivegauche/jardin.ts jardinPerspective, jardinAnnexes with jardin-layout.ts data. Line-by-line; names in geo::lmt19::jardin_ts.
-// `out.plants` (render/plants.ts library plants) is a MeshBuilder side channel the C++ MeshBuilder does not model: documented no-op, as signs. The decks are kept.
+// `out.plants` (render/plants.ts library plants) fills MeshBuilder.plants. The decks are kept.
 #pragma once
 #include <algorithm>
 #include <cmath>
@@ -479,8 +479,11 @@ inline bool inset(const Ring& ring, double d, Ring& res) {
   if (jsSign(a0) == jsSign(a1) && std::fabs(a1) > std::fabs(a0) * 0.35) { res = r; return true; }
   return false;
 }
-// jardin.ts:61,66 plant / plantAlong: out.plants is a side channel the C++ MeshBuilder does not model, so these only walk the same loop
-inline void plant(MeshBuilder&, const P2&, const char*, double, double) {}
+// jardin.ts:57 a plant, spun and sized by its place; jardin.ts:62 plantAlong: plants evenly round a ring
+inline void plant(MeshBuilder& out, const P2& p, const char* species, double h, double seed) {
+  PlantReq q; q.x = p.x; q.z = p.z; q.species = species; q.h = h * (0.85 + rivegauche_ts::noise(seed, 3) * 0.3); q.spin = rivegauche_ts::noise(seed, 4) * 6.28;
+  out.plants.push_back(q);
+}
 inline void plantAlong(MeshBuilder& out, const Ring& ring, double n, const char* species, double h, double seed) {
   const double L = perimeter(ring);
   double at = rivegauche_ts::noise(seed, 1) * (L / n);
@@ -570,6 +573,7 @@ inline void jardinAnnexes(MeshBuilder& out, const Fit&) {
     const double area = std::fabs(areaOf(ring));
     bedK(out, ring, 0.22, hex("#566a44"), hex("#70695a"));
     plantAlong(out, ring, jsMin(9, jsRound(area / 22)), "heather", 0.6, k + 60);
+    if (area > 60) { const P2 cc = rivegauche_ts::centroid(ring); PlantReq q; q.x = cc.x; q.z = cc.z; q.species = "rock:grey"; q.h = 0.9; q.spin = rivegauche_ts::noise(k, 9) * 6.28; out.plants.push_back(q); }  // jardin.ts:160
   }
   const auto& IR = IRIS_ROWS();
   for (size_t k = 0; k < IR.size(); k++) {

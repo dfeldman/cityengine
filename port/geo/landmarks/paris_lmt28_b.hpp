@@ -8,6 +8,7 @@
 #include "paris_lmt28_museums.hpp"
 #include "paris_lmt25_shapes.hpp"
 #include "paris_venues_bowl.hpp"
+#include "signage.hpp"
 #include "models.hpp"
 #include "kit.hpp"
 #include "../jsnum.hpp"
@@ -200,7 +201,7 @@ inline void plenitudeArena(MeshBuilder& out, const Fit& fit) {
   B::quadN(out, {P(-hw - 1.2, y1 + 1.2, 3.6), P(hw + 1.2, y1 + 1.2, 3.6), P(hw + 1.2, y1 + 1.2, 0), P(-hw - 1.2, y1 + 1.2, 0)}, {0, 1, 0}, WHITE, conc);
   const double xs = x0 - 42 * sx;
   box(out, xs, g + 7.6, zf - 3, 13, 0.9, 3.4, WHITE, conc);
-  // :123 signText: documented no-op (out.signs side channel)
+  { SignTextOpts o; o.heading = M_PI; o.lit = true; signText(out, "plenitude arena", xs, g + 10, zf - 5.4, 2.6, Rgb{0.1, 0.62, 0.34}, o); }  // plenitude-arena.ts:130
   for (double s : {-1.0, 1.0}) pierFoot(out, xs + s * 10, zf - 5.6, g, conc);
 }
 
@@ -313,7 +314,10 @@ inline void domeParis(MeshBuilder& out, const Fit& fit) {
   }
   // :116 the entrance boards (signText: documented no-op, out.signs side channel)
   const double zf = -35 * sz;
-  for (double x : {-9.0, 9.0}) box(out, x * sx, g + 5.4, zf - 0.3, 8.2, 3.4, 0.2, BOARD, metal);
+  for (double x : {-9.0, 9.0}) {
+    box(out, x * sx, g + 5.4, zf - 0.3, 8.2, 3.4, 0.2, BOARD, metal);
+    signText(out, x < 0 ? "LE DOME DE PARIS" : "PALAIS DES SPORTS", x * sx, g + 5.4, zf - 0.55, 1.1, Rgb{0.95, 0.96, 0.97}, M_PI);  // dome-paris.ts:125
+  }
   box(out, 0, g + 1, zf - 0.1, 16, 1.2, 0.1, DARK, glass);
 }
 

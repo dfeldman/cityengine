@@ -1,4 +1,4 @@
-// lmT12b b: fountains/fontaine-alfred-stevens.ts (fontaineAlfredStevens). out.water pool is a documented no-op.
+// lmT12b b: fountains/fontaine-alfred-stevens.ts (fontaineAlfredStevens). out.water pool goes to MeshBuilder.water.
 #pragma once
 #include <algorithm>
 #include <array>
@@ -156,6 +156,10 @@ inline void fontaineAlfredStevens(MeshBuilder& out, const Fit&) {  // fontaine-a
     out.quad({{V3{o0[0], RIM_H, o0[1]}, V3{o1[0], RIM_H, o1[1]}, V3{i1[0], RIM_H, i1[1]}, V3{i0[0], RIM_H, i0[1]}}}, V3{0, 1, 0}, UVQ, CREAM_LIGHT, FIXED);
     out.quad({{V3{i0[0], FLOOR_H, i0[1]}, V3{i1[0], FLOOR_H, i1[1]}, V3{0, FLOOR_H, cz}, V3{0, FLOOR_H, cz}}}, V3{0, 1, 0}, UVQ, WATER_FLOOR, FIXED);
   }
-  // :210 out.water pool: documented no-op
+  {  // :209 water just below the rim
+    std::vector<P2> wr;
+    for (int i = 0; i < BASIN_SIDES; i++) { const V2 p = ellipsePt(0, cz, Ai, Bi, (double(i) / BASIN_SIDES) * M_PI * 2); wr.push_back({p[0], p[1]}); }
+    out.water.push_back(water::poolF(wr, RIM_H - WATER_DROP));
+  }
 }
 }  // namespace geo

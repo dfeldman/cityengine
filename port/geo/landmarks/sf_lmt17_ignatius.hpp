@@ -9,6 +9,7 @@
 #include "sf_lmt5_b5.hpp"
 #include "../jsnum.hpp"
 #include "../js_trig.hpp"
+#include "signage.hpp"
 
 namespace geo {
 namespace sf_lmt17_ignatius_ts {
@@ -90,7 +91,11 @@ inline void saintIgnatiusChurch(MeshBuilder& out, const Fit& fit) {
     f.on(u, 9.6, 0.1, 0.9, 0.9, 0.15, SHADE, st);
   }
   f.on(0, 15.9, 1.1, pw + 1, 1.6, 2.6, CREAM, st);
-  // (the ST. IGNATIUS CHURCH lettering is a sign() call: the signs side channel, no geometry)
+  {  // st-ignatius.ts:~86
+    SignSpec ss; ss.type = "flat"; ss.text = "ST. IGNATIUS CHURCH"; ss.h = 0.75; ss.face = "roman"; ss.italic = true; ss.colour = Rgb{0.45, 0.4, 0.32}; ss.tracking = 0.12; ss.lit = "none";
+    const P2 q = f.at(0, 2.45);
+    sign(out, ss, signPoint(q.x, G + 15.9, q.z, f.heading));
+  }
   for (int k = 0; k < (int)jsRound(pw / 0.7); k++) f.on(-pw / 2 + 0.35 + k * 0.7, 17.4, 2.0, 0.22, 0.9, 0.22, CREAM, st);
   f.on(0, 18.0, 2.0, pw + 1, 0.25, 0.45, CREAM, st);
   for (int k = 0; k < 6; k++) f.on(0, 0.12 + k * 0.16, 6.5 - k * 0.45, L + 2, 0.16 + k * 0.16, 1.4, SHADE, st);

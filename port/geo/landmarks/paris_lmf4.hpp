@@ -31,6 +31,7 @@
 #include "paris_lmf7_f.hpp"
 #include "paris_lmf7_g.hpp"
 #include "paris_batch3_malls.hpp"
+#include "paris_lmf12_tribunal.hpp"
 //@@INCLUDES
 
 namespace geo {
@@ -69,6 +70,7 @@ inline const std::unordered_map<std::string, Fn>& tbl() {
     {"grandesSerres", &geo::lmf4::serres_ts::grandesSerres},
     {"grandeMosquee", &geo::lmf4::mosquee_ts::grandeMosquee},
     {"bercy2", &geo::batch3_malls::bercy2},
+    {"tribunal", &geo::lmf12::tribunal_ts::tribunal},
 //@@ROWS
   };
   return T;

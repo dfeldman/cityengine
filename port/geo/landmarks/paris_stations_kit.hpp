@@ -1,6 +1,6 @@
 // lmT15: the termini's shared kit, landmarks/paris/stations/{front,shed}.ts, mansard (gare-de-lyon.ts:22) and rake (parts.ts:870),
 // line-by-line in geo::stations_ts. Tags `// front.ts:N`, `// shed.ts:N`. The data tables are paris_stations_data.hpp (generated).
-// `sign` (engraved) is a signage side channel the C++ MeshBuilder lacks: a documented no-op. out.grounds is kept.
+// `sign` (engraved) is a real sign() on out.signs (signage.hpp). out.grounds is kept.
 #pragma once
 #include <algorithm>
 #include <array>
@@ -15,6 +15,7 @@
 #include "models.hpp"
 #include "parts.hpp"
 #include "tower.hpp"
+#include "signage.hpp"
 #include "paris_stations_data.hpp"
 #include "../jsnum.hpp"
 #include "../js_trig.hpp"
@@ -191,8 +192,12 @@ inline void colonnade(MeshBuilder& out, double x0, double x1, double z, double y
   }
 }
 
-// front.ts:144 engraved: a sign() (signage side channel): a documented no-op
-inline void engraved(MeshBuilder&, const char*, double, double, double, double, double = 0) {}
+// front.ts:144 engraved: a sign() on out.signs (signage.hpp); `w` 0 = absent (TS `...(w ? { w } : {})`)
+inline void engraved(MeshBuilder& out, const std::string& text, double x, double y, double z, double h, double w = 0, const Rgb& colour = Rgb{0.28, 0.25, 0.2}) {
+  SignSpec sp; sp.type = "flat"; sp.text = text; sp.h = h; sp.face = "roman"; sp.colour = colour; sp.tracking = 0.22; sp.lit = "none";
+  if (w != 0 && !std::isnan(w)) sp.w = w;
+  sign(out, sp, signPoint(x, y, z, SIGN_PI));  // front.ts:145
+}
 
 // front.ts:149
 inline void frustum(MeshBuilder& out, double cx, double cz, double y0, double y1, double w0, double w1, const Rgb& c, double tag = FIXED,

@@ -1,6 +1,6 @@
 // landmarks/paris/versailles/trianon-follies.ts — three follies of the Petit Trianon's Jardin anglais: Temple de l'Amour, Belvedere, Grotte.
 // Complete line-by-line port; `// trianon-follies.ts:N` tags. Names live in geo::trianon_follies_ts. `out.water.push` (stream and falls) is a
-// documented no-op (water side channel).
+// goes to MeshBuilder.water.
 #pragma once
 #include <algorithm>
 #include <array>
@@ -222,6 +222,13 @@ inline void versaillesGrotteTrianon(MeshBuilder& out, const Fit& fit) {
   for (int i = 0; i < 2; i++) {
     const double x = lipX + stepsDx[i];
     tblock(out, x - 0.5, x + 0.1, Mz - stepsW[i] / 2 - 0.3, Mz + stepsW[i] / 2 + 0.3, y - 0.3, y + stepsY[i] - 0.05, shade(ROCK, 0.9), ROCKTAG);
+    out.water.push_back(water::sheetF({x + 0.12, y + stepsY[i], Mz - stepsW[i] / 2}, {x + 0.12, y + stepsY[i], Mz + stepsW[i] / 2}, 0.3, stepsY[i] + 0.1));  // :248
+    out.water.push_back(water::splashF({x + 0.5, y, Mz}, 0.4 + stepsW[i] * 0.3));
+  }
+  const double trickle[2][3] = {{4.8, 4.4, 0.5}, {-4.4, 3.6, 0.4}};  // :192 z, y, w: a trickle or two down the face
+  for (const auto& f : trickle) {  // :251
+    out.water.push_back(water::sheetF({faceX(f[1]) + 0.4, y + f[1], f[0] - f[2] / 2}, {faceX(f[1]) + 0.4, y + f[1], f[0] + f[2] / 2}, 0.25, f[1] - 0.1));
+    out.water.push_back(water::splashF({faceX(0) + 0.6, y - 0.1, f[0]}, 0.4));
   }
 }
 

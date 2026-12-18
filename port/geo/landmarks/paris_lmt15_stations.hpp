@@ -1,10 +1,11 @@
 // lmT15: the Paris termini, landmarks/paris/stations/{bercy,gare-du-nord,gare-de-lyon,austerlitz,gare-de-lest,saint-lazare}.ts,
-// line-by-line on the kit in paris_stations_kit.hpp. `// file.ts:N` tags. sign()/engraved and out.grounds are documented no-ops.
+// line-by-line on the kit in paris_stations_kit.hpp. `// file.ts:N` tags. engraved() is a real sign() (stations kit); out.grounds is a documented no-op.
 #pragma once
 #include <algorithm>
 #include <array>
 #include <cmath>
 #include <vector>
+#include "signage.hpp"
 #include "paris_stations_kit.hpp"
 
 namespace geo {
@@ -48,7 +49,11 @@ inline void gareDeBercy(MeshBuilder& out, const Fit&) {
     faceBand(out, part, eaves, eaves + 1.6, blankFace(concrete, "concrete"));
     capPolygon(out, part, eaves + 1.6, hex("#7d7f80"), CONCRETE);
   }
-  // bercy.ts:40 zAt and the sign: a documented no-op
+  const ZAt zAt = frontOr(clipBox(ring, -100, 100, -200, zHall), -161);  // bercy.ts:40
+  {  // bercy.ts:41
+    SignSpec sp; sp.type = "flat"; sp.text = "GARE DE BERCY"; sp.h = 1.0; sp.face = "grotesque"; sp.weight = "bold"; sp.colour = Rgb{0.95, 0.95, 0.92}; sp.lit = "self"; sp.w = 30;
+    sign(out, sp, signPoint(-8, 9.0, zAt(-8) - 0.1, SIGN_PI));
+  }
   const Ring cover = clipBox(ring, 0, 100, zHall, 300);  // bercy.ts:44
   if (cover.size() >= 3) {
     capPolygon(out, cover, 7.4, shade(concrete, 0.9), CONCRETE);
@@ -182,6 +187,7 @@ inline void gareDeLyon(MeshBuilder& out, const Fit&) {
     for (double x : {x0 + 2.2, pavR - 2.2}) block(out, x - 1.4, x + 1.4, zf - 0.6, zf, 0, 22.3, shade(stone, 1.02));
     archBand(out, zf - 0.85, (x0 + pavR) / 2, 23.5, 0.01, 7.5, stone, 14);
     statue(out, (x0 + pavR) / 2, 23.5, zf - 0.9, 4.2, pale, false);
+    engraved(out, "GARE DE LYON", (x0 + pavR) / 2, 10.1, zf - 0.95, 0.9, pavR - x0 - 6);  // gare-de-lyon.ts:150
     const double cx = (x0 + pavR) / 2, cz = zf + 12, hw = (pavR - x0) / 2 - 1;
     for (int k = 0; k < 4; k++) {
       const double t0 = k / 4.0, t1 = (k + 1) / 4.0;
@@ -265,7 +271,7 @@ inline void gareDAusterlitz(MeshBuilder& out, const Fit&) {
     block(out, -9, 9, z, zHead, 0, 18.5, stone);
     archedPane(out, z - 0.05, 0, 0.3, 5.4, 8, Rgb{0.22, 0.27, 0.25});
     archBand(out, z - 0.08, 0, 5.6, 2.7, 3.5, pale, 12);
-    engraved(out, "CHEMIN DE FER D'ORLEANS", 0, 10.2, z - 0.1, 0.75, 15);
+    engraved(out, "CHEMIN DE FER D'ORL\u00C9ANS", 0, 10.2, z - 0.1, 0.75, 15);
     for (double f : {-0.33, 0.33}) archedPane(out, z - 0.05, f * 18, 11.5, 1.8, 4, glass);
     block(out, -9.4, 9.4, z - 0.8, zHead, 17.2, 18.5, deep);
     block(out, -3.4, 3.4, z + 0.4, z + 3, 18.5, 24.2, stone);
@@ -331,7 +337,8 @@ inline void gareDeLest(MeshBuilder& out, const Fit&) {
     block(out, a - 0.4, b + 0.4, z - 0.7, zBack, 20.6, 22, deep);
     block(out, a, b, z - 0.3, zBack, 22, 23.3, pale);
   }
-  for (double cx : {-57.2, 57.0}) {  // gare-de-lest.ts:81
+  for (const auto& cw : {std::make_pair(-57.2, std::string("STRASBOURG")), std::make_pair(57.0, std::string("VERDUN"))}) {  // gare-de-lest.ts:81
+    const double cx = cw.first; const std::string& who = cw.second;
     const double w = 34, z = zAt(cx) - 0.2;
     block(out, cx - w / 2, cx + w / 2, z, zBack, 0, 12.6, stone);
     pediment(out, cx - w / 2 - 0.4, cx + w / 2 + 0.4, z - 0.4, 12.6, 16.5, zBack - z, stone);
@@ -341,7 +348,7 @@ inline void gareDeLest(MeshBuilder& out, const Fit&) {
     block(out, cx - w / 2 - 0.6, cx + w / 2 + 0.6, z - 1.1, z, 12.2, 13.4, deep);
     statue(out, cx, 29.1, z + 0.8, 4.4, pale);
     for (double f : {-0.33, 0.0, 0.33}) archedPane(out, z - 0.05, cx + f * w, 0.4, 6, 8, glass);
-    engraved(out, "", cx, 11.4, z - 1.16, 0.7, 12);
+    engraved(out, who, cx, 11.4, z - 1.16, 0.7, 12);
   }
   ShedSpec s;  // gare-de-lest.ts:96
   s.spans = {sp(-72.2, -42.2, "arch", 12.6, 14.5, zBack), sp(42, 72, "arch", 12.6, 14.5, zBack)};
@@ -685,7 +692,10 @@ inline void gareMontparnasse(MeshBuilder& out, const Fit&) {
       out.quad({V3{x0, y0, z0}, V3{x1, y0, z0}, V3{x1, y1, z1}, V3{x0, y1, z1}}, {0, jsSin((a0 + a1) / 2), -jsCos((a0 + a1) / 2)}, UV, Rgb{0.55, 0.64, 0.68}, surfaceTag("glass"));
     }
     for (double x = x0; x <= x1 + 0.01; x += (x1 - x0) / 12) box(out, x, 10, z - 6, 0.12, 0.12, 0.12, dark, FIXED);
-    // montparnasse.ts:71 the name: sign(), a documented no-op
+    {  // montparnasse.ts:71
+      SignSpec sp; sp.type = "flat"; sp.text = "GARE MONTPARNASSE"; sp.h = 1.1; sp.face = "grotesque"; sp.colour = Rgb{0.93, 0.93, 0.9}; sp.tracking = 0.3; sp.lit = "self"; sp.w = x1 - x0 - 6;
+      sign(out, sp, signPoint((x0 + x1) / 2, 8.4, z - 0.15, SIGN_PI));
+    }
   }
   const double top = 18;  // montparnasse.ts:75
   faceBand(out, deck, top - 1.6, top + 1.1, blankFace(concrete, "concrete"));

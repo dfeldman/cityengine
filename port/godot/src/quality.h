@@ -76,6 +76,8 @@ struct Cfg {
   bool flags = true;            // flags.ts: OSM's flagpoles, the poles' flags and Pier 39's streamers (flags_port.cpp); both profiles. GP_NOFLAGS=1 kills them
   int flagSegs = 8;             // flags.ts N: cloth segments of a flag (streamers 3/2 as many); flags.ts's own 8, mobile 4
   double flagWind = 1.0;        // the gust sway on the cloth, a multiplier on flags_port.cpp's metres (0 = the TS's still cloth)
+  bool dogs = true;             // dog-walks.ts: skinned dogs on leads beside the walkers that own one (dogs_port.cpp, inside CrowdFleet); both profiles. GP_NODOGS=1 kills them
+  int dogMax = 20;              // dog-walks.ts MAX_DOGS: the nearest this many dogs are drawn (mobile 8: each is ~10 k triangles, ~40 bone matrices)
   bool cemeteries = true;       // cemeteries.ts: gravestone fields, tombs and alleys inside the cemetery outlines (cemeteries_port.cpp); both profiles. GP_NOCEMETERIES=1 kills them
   double cemeteryRange = 0;     // metres: GeometryInstance3D.visibility_range_end on the cemetery MultiMeshes (a tile's stones vanish beyond it); 0 = always drawn. mobile 140
   bool overhead = true;         // overhead.ts: the contact wire and bracket poles over electric tram track (cemeteries_port.cpp OverheadBuilder); both profiles. GP_NOOVERHEAD=1 kills it
@@ -89,6 +91,8 @@ struct Cfg {
   int cafeDinerBodies = 5;      // cafe-diners.ts VARIANTS: seated bodies baked (each a full kit body)
   int cafeDinerMax = 100000;    // most diners drawn at once, nearest first (the TS draws every one within cafeDinerRange)
   double cafeDinerRange = 140;  // cafe-diners.ts RANGE: diners further than this from the eye are not drawn
+  bool entertainers = true;     // street-entertainers.ts: mimes, statues, painters, jugglers, unicyclists, slacklines and their onlookers (entertainers_port.cpp; GP_NOENTERTAINERS=1 kills it)
+  double entertainerRange = 140;  // street-entertainers.ts RANGE: acts further than this from the eye are not drawn
   bool wallace = true;          // fountains.ts:263 wallaceLayer: the trickle from each Wallace drinking fountain (both profiles; off = no trickle)
   // 6. baked shade (shadows_port.*, shadows.ts / vegetation.ts castShadows / landmarks.ts LM_SHADOW_*): the tree leaf shade, the landmarks' model hulls
   int blobs = 1;                // life.ts:483 the moving things' blob shadows (walkers, vehicles, the rider)
@@ -111,6 +115,9 @@ struct Cfg {
   bool birds = true;            // birds.ts + birdkit; GP_NOBIRDS=1 kills it (GP_BIRDSDENSE=1 is ?birds=1: a flock in every square)
   int birdCap = 100000;         // most scenery birds drawn at once, nearest flocks first (mobile 40)
   double birdDraw = 95;         // birds.ts DRAW: birds further than this from the rider are not drawn (they grow in over the last 12 m); mobile 55
+  bool critters = true;         // critters.ts + critterkit (squirrels, rabbits, foxes, coyotes, the cemetery cats); GP_NOCRITTERS=1 kills it (GP_CRITTERSDENSE=1 is ?critters=1)
+  int critterCap = 100000;      // most small mammals drawn at once, nearest groups first (mobile 24)
+  double critterDraw = 75;      // critters.ts DRAW: animals further than this from the rider are not drawn (they grow in over the last 10 m); mobile 45
 };
 
 inline Cfg mobile() {
@@ -138,14 +145,16 @@ inline Cfg mobile() {
   c.leafNear = 14; c.leafFar = 40;  // the fleck noise is the costly fragment work: close only, a plain ellipse beyond
   c.leafShade = 0; c.lmShadow = 0;  // game.ts:329 tier.ao false (phone, Auto) adds 'shadows' to off: city.ts:7019 lays no baked shade; the blobs (life.ts) stay, nearer
   c.lmShadowMaxParts = 120;     // fewer, coarser hulls: a model of many small parts casts one hull
-  c.cafeDinerBodies = 3; c.cafeDinerMax = 60; c.cafeDinerRange = 70;  // a phone: the bodies are 5 variants of ~1.3 k triangles; the nearest few dozen only
+  c.cafeDinerBodies = 3; c.cafeDinerMax = 60; c.cafeDinerRange = 70; c.entertainerRange = 90;  // a phone: the bodies are 5 variants of ~1.3 k triangles; the nearest few dozen only
   c.farMass = 0;                // 12.8 MB / ~0.5 M triangles for Paris: never on a phone (game.ts:1136 farCity auto = desktop only)
   c.farClusterMinH = 60; c.balloonRange = 1200;  // a phone: only the towers of the bay's skyline stand-ins; the balloons only when near
   c.ferrisRange = 1200; c.ivyRange = 140;  // a phone: the wheel only when it is near the rider's end of town; ivy only on the walls close by
+  c.dogMax = 8;                 // a phone: the nearest few dogs only
   c.flagSegs = 4;               // a phone: half the cloth segments of every flag (a flag is 4 quads of 2 triangles, a streamer 6)
   c.cemeteryRange = 140;        // a phone: the stones of a cemetery tile only within this of the camera (a Montmartre tile is ~5 k parts)
   c.statueRange = 70; c.statueMaxLoaded = 10; c.statueMaxPlaced = 40; c.statueLodMin = 1;  // a phone: only the few statues within a short ride of the rider, in the 5 k triangle / 512 px LOD
   c.aircraftScale = 0.5; c.birdCap = 40; c.birdDraw = 55;  // a phone: half the sky's craft, a few dozen scenery birds, drawn near
+  c.critterCap = 24; c.critterDraw = 45;  // a phone: a couple of dozen small mammals, drawn near
   return c;
 }
 
@@ -162,14 +171,14 @@ inline bool setField(Cfg& c, const std::string& k, double v) {
   else if (k == "blobs") c.blobs = (int)v; else if (k == "blobRange") c.blobRange = v;
   else if (k == "leafShade") c.leafShade = (int)v; else if (k == "leafNear") c.leafNear = v; else if (k == "leafFar") c.leafFar = v;
   else if (k == "lmShadow") c.lmShadow = (int)v; else if (k == "lmShadowMaxParts") c.lmShadowMaxParts = (int)v;
-  else if (k == "cliffs") c.cliffs = (int)v; else if (k == "cliffBlockShare") c.cliffBlockShare = v; else if (k == "fountains") c.fountains = (int)v; else if (k == "wallace") c.wallace = v != 0; else if (k == "arcades") c.arcades = v != 0; else if (k == "parisHouses") c.parisHouses = v != 0; else if (k == "boats") c.boats = v != 0; else if (k == "riverTraffic") c.riverTraffic = v != 0; else if (k == "boatCap") c.boatCap = (int)v; else if (k == "boatRange") c.boatRange = v; else if (k == "roadSigns") c.roadSigns = v != 0; else if (k == "terraces") c.terraces = v != 0; else if (k == "shopSigns") c.shopSigns = v != 0; else if (k == "signRange") c.signRange = v; else if (k == "signLetters") c.signLetters = (int)v; else if (k == "cafeDiners") c.cafeDiners = v != 0; else if (k == "cafeDinerBodies") c.cafeDinerBodies = (int)v; else if (k == "cafeDinerMax") c.cafeDinerMax = (int)v; else if (k == "cafeDinerRange") c.cafeDinerRange = v; else if (k == "farMass") c.farMass = (int)v;
+  else if (k == "cliffs") c.cliffs = (int)v; else if (k == "cliffBlockShare") c.cliffBlockShare = v; else if (k == "fountains") c.fountains = (int)v; else if (k == "wallace") c.wallace = v != 0; else if (k == "arcades") c.arcades = v != 0; else if (k == "parisHouses") c.parisHouses = v != 0; else if (k == "boats") c.boats = v != 0; else if (k == "riverTraffic") c.riverTraffic = v != 0; else if (k == "boatCap") c.boatCap = (int)v; else if (k == "boatRange") c.boatRange = v; else if (k == "roadSigns") c.roadSigns = v != 0; else if (k == "terraces") c.terraces = v != 0; else if (k == "shopSigns") c.shopSigns = v != 0; else if (k == "signRange") c.signRange = v; else if (k == "signLetters") c.signLetters = (int)v; else if (k == "cafeDiners") c.cafeDiners = v != 0; else if (k == "cafeDinerBodies") c.cafeDinerBodies = (int)v; else if (k == "cafeDinerMax") c.cafeDinerMax = (int)v; else if (k == "cafeDinerRange") c.cafeDinerRange = v; else if (k == "entertainers") c.entertainers = v != 0; else if (k == "entertainerRange") c.entertainerRange = v; else if (k == "farMass") c.farMass = (int)v;
   else if (k == "cemeteries") c.cemeteries = v != 0; else if (k == "cemeteryRange") c.cemeteryRange = v; else if (k == "overhead") c.overhead = v != 0; else if (k == "fringe") c.fringe = v != 0;
   else if (k == "farClusters") c.farClusters = v != 0; else if (k == "farClusterMinH") c.farClusterMinH = v; else if (k == "balloons") c.balloons = v != 0; else if (k == "balloonRange") c.balloonRange = v; else if (k == "ferris") c.ferris = v != 0; else if (k == "ferrisRange") c.ferrisRange = v; else if (k == "ivy") c.ivy = v != 0; else if (k == "ivyRange") c.ivyRange = v;
   else if (k == "mosaicLift") c.mosaicLift = v;
   else if (k == "shopInteriors") c.shopInteriors = v != 0;
   else if (k == "mosaics") c.mosaics = v != 0; else if (k == "mosaicSquare") c.mosaicSquare = v;
-  else if (k == "flags") c.flags = v != 0; else if (k == "flagSegs") c.flagSegs = (int)v; else if (k == "flagWind") c.flagWind = v; else if (k == "statues") c.statues = v != 0; else if (k == "vases") c.vases = v != 0; else if (k == "statueRange") c.statueRange = v; else if (k == "statueMaxLoaded") c.statueMaxLoaded = (int)v; else if (k == "statueMaxPlaced") c.statueMaxPlaced = (int)v; else if (k == "statueLodMin") c.statueLodMin = (int)v;
-  else if (k == "aircraft") c.aircraft = v != 0; else if (k == "aircraftScale") c.aircraftScale = v; else if (k == "birds") c.birds = v != 0; else if (k == "birdCap") c.birdCap = (int)v; else if (k == "birdDraw") c.birdDraw = v;
+  else if (k == "dogs") c.dogs = v != 0; else if (k == "dogMax") c.dogMax = (int)v; else if (k == "flags") c.flags = v != 0; else if (k == "flagSegs") c.flagSegs = (int)v; else if (k == "flagWind") c.flagWind = v; else if (k == "statues") c.statues = v != 0; else if (k == "vases") c.vases = v != 0; else if (k == "statueRange") c.statueRange = v; else if (k == "statueMaxLoaded") c.statueMaxLoaded = (int)v; else if (k == "statueMaxPlaced") c.statueMaxPlaced = (int)v; else if (k == "statueLodMin") c.statueLodMin = (int)v;
+  else if (k == "aircraft") c.aircraft = v != 0; else if (k == "aircraftScale") c.aircraftScale = v; else if (k == "birds") c.birds = v != 0; else if (k == "birdCap") c.birdCap = (int)v; else if (k == "birdDraw") c.birdDraw = v; else if (k == "critters") c.critters = v != 0; else if (k == "critterCap") c.critterCap = (int)v; else if (k == "critterDraw") c.critterDraw = v;
   else return false;
   return true;
 }

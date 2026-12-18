@@ -13,6 +13,7 @@
 #include "../../geo/clocks.hpp"  // clocks.ts: the street clocks' hands
 #include "tex_compress.h"
 #include <algorithm>
+#include <cstring>
 #include <atomic>
 #include <chrono>
 #include <functional>
@@ -51,6 +52,7 @@
 #include "boats_port.h"
 #include "road_signs_port.h"
 #include "terraces_port.h"
+#include "entertainers_port.h"
 #include "cemeteries_port.h"
 #include "signs_port.h"
 #include "quickmarks_port.h"
@@ -142,7 +144,9 @@ struct TileGround {
   std::vector<Part> parts;
   std::vector<std::pair<std::string, Ref<Image>>> images;  // textures the parts need that no earlier tile brought: "roads/<s>.png", "walls/<p>.png", "rocks"
   long ms = 0, landmarks = 0, nParts = 0, clockHands = 0;  // clockHands: the tile's street clocks
+  std::vector<EntSpot> entSpots;  // street-entertainers.ts: the tile's acts (entertainers_port.cpp); the ride hands them to the entertainers while the tile stands
   std::vector<DinerSeat> seats;  // terraces.ts / cafe-diners.ts: the tile's taken chairs; the ride hands them to the CrowdFleet's diners while the tile stands
+  std::vector<lmk::Output::Plant> lmPlants;  // landmarks.ts:1820 the library plants the landmarks this tile owns place themselves (plants.ts addPlants), planted by the same veg job
   std::vector<lmk::Output::Deck> decks;  // landmarks.ts:1813 the raised decks of the landmarks this tile owns (city frame): the same job plants them (veg_port.h VegShared::tile)
   std::vector<std::vector<double>> groundRings;  // landmarks.ts:1828 paving first handed over by this build: vegetation.ts / plants.ts clear() them
   std::vector<double> lit;  // the tile's lit junctions (city.lit / litDecided): the sims' signals read them on the main thread
@@ -242,7 +246,7 @@ inline Kind classify(const std::string& name, const std::string& mat) {
   if (mat == "mosaics") return k;  // street-mosaics.ts: the pavement tiles (mosaics_port.cpp)
   if (mat == "flags") return k;  // flags.ts: the cloth (flags_port.cpp)
   if (startsWith(mat, "roadSign:")) return k;  // road-signs.ts: opaque plates and posts (alpha-tested atlas)
-  if (startsWith(mat, "shopSign:")) return k;  // signs.ts: boards, blades, plaques and plates, lettered (signs_port.cpp)
+  if (startsWith(mat, "shopSign:") || startsWith(mat, "lmSign:")) return k;  // signs.ts: boards, blades, plaques and plates, lettered (signs_port.cpp)
   if (mat == "lampGlow") { k.tag = "glow"; return k; }  // lamp-glow.ts: additive pools + halos after dark (lamp_port.h)
   if (mat == "cartoonStatic") {
     if (startsWith(name, "markings:")) { k.layer = true; k.lift = LIFT_MARKINGS; k.pri = PRI_MARK; return k; }
@@ -313,6 +317,7 @@ struct GroundBuilder {
   RoadSignsBuilder roadSigns;  // road-signs.ts: stop / one-way / hill / dead-end / midblock plates on posts: road_signs_port.cpp
   CemeteriesBuilder cemeteries;  // cemeteries.ts: gravestone fields and tombs inside the cemetery outlines, thin-instanced per tile: cemeteries_port.cpp
   OverheadBuilder overhead;      // overhead.ts: contact wire and poles over electric tram track: cemeteries_port.cpp
+  EntertainersBuilder entertainers;  // street-entertainers.ts: the layer's build (hotspots, big squares): entertainers_port.cpp
   TerracesBuilder terraces;  // terraces.ts: café tables and chairs (+ the diners' seats): terraces_port.cpp
   SignsBuilder signs;  // signs.ts: shop fascias, hanging blades, corner plaques / street blades, landmark plates: signs_port.cpp
   std::atomic<long> ivyTris{0}, ivyTiles{0};  // the ivy parts built so far (the smoke line)
@@ -346,6 +351,7 @@ struct GroundBuilder {
     try { cemeteries.init(cd, *city, root_); } catch (const std::exception& e) { UtilityFunctions::printerr(String("cemeteries: ") + e.what()); }
     try { overhead.init(cd, *city); } catch (const std::exception& e) { UtilityFunctions::printerr(String("overhead: ") + e.what()); }
     try { terraces.init(cd, *city); } catch (const std::exception& e) { UtilityFunctions::printerr(String("terraces: ") + e.what()); }
+    try { entertainers.init(cd, *city); } catch (const std::exception& e) { UtilityFunctions::printerr(String("entertainers: ") + e.what()); }
     try { signs.init(cd, *city, root_); } catch (const std::exception& e) { UtilityFunctions::printerr(String("signs: ") + e.what()); }
     try { quick.init(cd, *city); } catch (const std::exception& e) { UtilityFunctions::printerr(String("quickmarks: ") + e.what()); }
     try { mosaicsB.init(cd, *city); } catch (const std::exception& e) { UtilityFunctions::printerr(String("mosaics: ") + e.what()); }
@@ -543,7 +549,7 @@ struct GroundBuilder {
     out.positions = std::move(o.positions); out.normals = std::move(o.normals); out.uvs = std::move(o.uvs); out.colors = std::move(o.colors); out.indices = std::move(o.indices);
     if (clocks) *clocks = std::move(o.clocks);
     if (rotors) *rotors = std::move(o.rotors);
-    if (side) { side->grounds = std::move(o.grounds); side->decks = std::move(o.decks); }
+    if (side) { side->grounds = std::move(o.grounds); side->decks = std::move(o.decks); side->water = std::move(o.water); side->signs = std::move(o.signs); std::memcpy(side->waterAt, o.waterAt, sizeof(o.waterAt)); side->plants = std::move(o.plants); }
     return true;
   }
 
@@ -645,6 +651,11 @@ struct GroundBuilder {
         // landmarks.ts:1813 its raised decks, planted by this job's vegetation pass (game.ts:4183 trees/plants.addDeck)
         const size_t nDeck0 = lmSide.decks.size();
         if (!std::getenv("GP_NODECKS")) for (lmk::Output::Deck& d : lmSide.decks) out.decks.push_back(std::move(d));
+        // landmarks.ts:1856 its moving water (water.ts Water.raise parented to the placed model): the three water parts, with the tile it is owned by
+        extras.appendLandmarkWater(out, lmSide, m.name);
+        // landmarks.ts:1852 its signs (signage.ts sign() -> render/sign-plates.ts): panel and lettering quads through the signs material (signs_port.cpp landmarkSigns)
+        if (!lmSide.signs.empty()) { const size_t n0 = out.parts.size(); signs.landmarkSigns(m.name, tx, tz, lmSide, out); if (out.parts.size() > n0) need(out, SignsBuilder::atlasKeyLm(), SignsBuilder::atlasPathLm()); }
+        if (!std::getenv("GP_NOLMPLANTS")) for (lmk::Output::Plant& q : lmSide.plants) out.lmPlants.push_back(std::move(q));
         // landmarks.ts:1828 onGround -> game.ts:1230 city.paveGround (city_ground.hpp drapes City::pavedGrounds) + trees/plants clear; every tile it reaches,
         // this one included (its areas were built above), is built again (city.ts:3058 rebuild)
         if (!m.grounded && !std::getenv("GP_NOGROUNDS")) {
@@ -720,6 +731,8 @@ struct GroundBuilder {
     LMS("overhead");
     try { terraces.tile(key, tx, tz, out); } catch (const std::exception& e) { out.error += std::string(" terraces ") + key + ": " + e.what(); }
     LMS("terraces");
+    try { entertainers.tile(key, tx, tz, out); } catch (const std::exception& e) { out.error += std::string(" entertainers ") + key + ": " + e.what(); }
+    LMS("entertainers");
     try { const size_t n0 = out.parts.size(); signs.tile(key, tx, tz, out); if (out.parts.size() > n0) need(out, SignsBuilder::atlasKey(), SignsBuilder::atlasPath()); } catch (const std::exception& e) { out.error += std::string(" signs ") + key + ": " + e.what(); }
     LMS("signs");
     try { const size_t n0 = out.parts.size(); quick.tile(key, out); for (size_t i = n0; i < out.parts.size(); i++) if (out.parts[i].mat == "metroSign") { need(out, "metrosign", "/port/assets/metrosign.png", true); break; } } catch (const std::exception& e) { out.error += std::string(" quickmarks ") + key + ": " + e.what(); }
@@ -866,6 +879,13 @@ struct GroundMats {
     } else if (startsWith(p.mat, "roadSign:")) {  // road-signs.ts: the catalogue's face atlas, alpha-tested, shaded by facing (shaders/road-signs.gdshader)
       m->set_shader(shaderRaw("road-signs", "unshaded, cull_back, depth_draw_opaque, fog_disabled"));
       m->set_shader_parameter("faces", texOf(p.mat));
+      look(m);
+    } else if (startsWith(p.mat, "lmSign:")) {  // a landmark's signs (landmarks.ts raiseSigns): the signs material on the landmark glyph page, panels and cut-out lettering (geo/landmark_signs.hpp)
+      const bool cull = p.mat.back() == 'c';
+      m->set_shader(shaderRaw("signs-port", std::string("unshaded, ") + (cull ? "cull_back" : "cull_disabled") + ", depth_draw_opaque, fog_disabled"));
+      m->set_shader_parameter("glyphs", texOf(SignsBuilder::atlasKeyLm()));
+      m->set_shader_parameter("ink", Vector3(1, 1, 1));
+      m->set_shader_parameter("range", (float)gq::cfg().signRange);
       look(m);
     } else if (startsWith(p.mat, "shopSign:")) {  // signs.ts: the board's tint and the lettering's ink (shaders/port/signs-port.gdshaderinc; signs_port.cpp)
       const bool cull = p.mat.back() == 'c';

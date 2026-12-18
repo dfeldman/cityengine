@@ -12,6 +12,7 @@
 #include "sf_lmt1.hpp"
 #include "sf_lmt2_common.hpp"
 #include "fit.hpp"
+#include "signage.hpp"
 #include "../jsnum.hpp"
 #include "../js_trig.hpp"
 #include "../js_atrig.hpp"
@@ -135,7 +136,10 @@ inline void bankOfCalifornia(MeshBuilder& out, const Fit& fit) {
     const P2 b{e.b.x - e.tx * PIER - e.nx * 1.3, e.b.z - e.tz * PIER - e.nz * 1.3};
     ColonnadeOpts co; co.order = ColumnOrder::corinthian; co.colour = GRANITE; co.material = "granite"; co.radius = 0.78; co.out = 1.2; co.entablature = 0.01; co.flutes = true;
     colonnade(out, a, b, G + 1.2, COLS - 0.2, n, co);
-    if (labels[q]) boxAlong(out, e.mid.x - e.nx * (RECESS - 0.05), G + 1.2 + 3.4, e.mid.z - e.nz * (RECESS - 0.05), 1.7, 3.4, 0.08, e.heading, {0.3, 0.25, 0.18}, 0);
+    if (labels[q]) {
+      boxAlong(out, e.mid.x - e.nx * (RECESS - 0.05), G + 1.2 + 3.4, e.mid.z - e.nz * (RECESS - 0.05), 1.7, 3.4, 0.08, e.heading, {0.3, 0.25, 0.18}, 0);
+      signText(out, "THE BANK OF CALIFORNIA", e.mid.x + e.nx * 0.06, G + 1.2 + COLS + ENT * 0.55, e.mid.z + e.nz * 0.06, 0.62, Rgb{0.42, 0.41, 0.39}, e.heading);  // bank-of-california.ts:68
+    }
   }
 }
 

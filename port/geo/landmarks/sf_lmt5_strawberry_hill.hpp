@@ -1,5 +1,5 @@
 // landmarks/sf/strawberry-hill.ts — huntingtonFalls, goldenGatePavilion, goldenGateCarousel, tideGaugeHouse. `// strawberry-hill.ts:N`.
-// NOT ported: musicConcourse (out.decks trees side channel). out.water pushes are documented no-ops.
+// NOT ported: musicConcourse (out.decks trees side channel). out.water pushes go to MeshBuilder.water.
 #pragma once
 #include <array>
 #include <cmath>
@@ -67,7 +67,15 @@ inline void huntingtonFalls(MeshBuilder& out, const Fit& fit) {
     both({{{xf + 0.4, next, zc - 2.8}, {xf + 0.4, next, zc + 2.8}, {xf + 0.4, top, zc + 2.8}, {xf + 0.4, top, zc - 2.8}}}, {1, 0, 0}, {0.2, 0.17, 0.14});
     for (double sz : {-1.0, 1.0}) boxAlong(out, xf + 1.3, (next + top) / 2, zc + sz * 2.6, 1.2, (top - next) / 2, 0.4, 0, rockC(k + sz * 31), ROCK_TAG);  // :101
     out.quad({{{x0 + 2, top + 0.12, zAt(x0 + 2) + 1.2}, {xf + 0.9, top + 0.12, zc + 1.4}, {xf + 0.9, top + 0.12, zc - 1.4}, {x0 + 2, top + 0.12, zAt(x0 + 2) - 1.2}}}, {0, 1, 0}, UVQ, WATER, 0);  // :103
-    // :107 the falls' out.water sheet/splash pushes (moving water side channel: no-op)
+    {  // :103 the falls themselves, MOVING: each a sheet leaving the lip eastward, white where it lands
+      const double rib0[2][2] = {{-0.8, 1.0}, {0.8, 0.7}}, rib1[1][2] = {{-0.2, 1.6}};
+      const int nrib = ti == 0 ? 2 : 1;
+      for (int ri = 0; ri < nrib; ri++) {
+        const double dz = ti == 0 ? rib0[ri][0] : rib1[ri][0], w = ti == 0 ? rib0[ri][1] : rib1[ri][1];
+        out.water.push_back(water::sheetF({xf + 1.4, top + 0.1, zc + dz - w / 2}, {xf + 1.4, top + 0.1, zc + dz + w / 2}, 0.9, top - next - 0.1));
+        out.water.push_back(water::splashF({xf + 2.3, next + 0.32, zc + dz}, 0.9 + w * 0.4));
+      }
+    }
     prism(out, xf + 2.2, zc, next - 0.05, next + 0.3, 1.6, 10, WATER, 0, 1.2);  // :115
     for (int n = 0; n < 26; n++) {  // :118
       k++;
@@ -95,7 +103,11 @@ inline void huntingtonFalls(MeshBuilder& out, const Fit& fit) {
   }
   const double xl = tiers[2][1] + 6, zl = zAt(xl), yl = g(xl, zl);  // :142
   prism(out, xl, zl, yl - 0.2, yl + 0.05, 6.5, 16, {0.16, 0.22, 0.2}, 0);
-  // :145-147 foot ring and out.water pool push: no-op
+  {  // :137-139 foot ring and its pool
+    std::vector<P2> foot;
+    for (int i = 0; i < 24; i++) { const double a = (i / 24.0) * M_PI * 2; foot.push_back({xl + jsCos(a) * 6.4, zl + jsSin(a) * 6.4}); }
+    out.water.push_back(water::poolF(foot, yl + 0.2, {0.2, 0.3, 0.28}));
+  }
   for (int i = 0; i < 16; i++) {  // :148
     const double a = (i / 16.0) * M_PI * 1.6 - 0.8 + M_PI, r = 0.5 + h(i, 8) * 0.6;
     prism(out, xl + jsCos(a) * 6.6, zl + jsSin(a) * 6.6, yl - 2.5, yl + r * 0.9, r, 6, rockC(i + 900), 0, r * 0.6);

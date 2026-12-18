@@ -201,6 +201,7 @@ inline void office_2_Bryant(MeshBuilder& out, const Fit& fit) {
     boxAlong(out, a.x + tx * L / 2 + nx * 0.15, TOP - 0.5, a.z + tz * L / 2 + nz * 0.15, L / 2 + 0.15, 0.5, 0.15, h, WHITE, CN);
   }
   capPolygonWithHoles(out, {ring}, TOP - 0.2, Rgb{0.5, 0.5, 0.5}, CN);
+  { SignSpec ss; ss.type = "flat"; ss.text = "2 BRYANT"; ss.h = 0.7; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = Rgb{0.3, 0.32, 0.35}; ss.lit = "none"; SignPlace sp; sp.ring = ring; sp.edge = fi; sp.y = FL * 2 + 0.3; sp.along = 0.5; sign(out, ss, sp); }  // notable.ts:8303
 }
 
 // notable.ts:8589
@@ -275,7 +276,9 @@ inline void kongChowTemple_855_Stockton(MeshBuilder& out, const Fit& fit) {
   box(out, 0, 7.5, fz - 0.03, hx * 0.42, 5.2, 0.05, GLZ, GL);
   for (int k = -2; k <= 2; k++) box(out, (k * hx * 0.42) / 2.5, 7.5, fz - 0.07, 0.05, 5.2, 0.05, Rgb{0.3, 0.3, 0.32}, 0);
   box(out, 0, 1.6, fz - 0.03, hx - 0.6, 1.5, 0.05, Rgb{0.18, 0.19, 0.2}, GL);
+  { SignSpec ss; ss.type = "flat"; ss.text = "UNITED STATES POST OFFICE"; ss.h = 0.32; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = Rgb{0.92, 0.92, 0.9}; ss.panel = Rgb{0.12, 0.12, 0.13}; ss.lit = "none"; sign(out, ss, signPoint(0, 3.4, fz - 0.1, SIGN_PI)); }  // notable.ts:8689
   box(out, 0, BAND + 0.9, 0, hx + 0.2, 0.9, hz + 0.2, CON, CN);
+  { SignSpec ss; ss.type = "flat"; ss.text = "\xE5\xBB\x9F""\xE5\x8F\xA4""\xE5\xB7\x9E""\xE5\xB2\xA1"; ss.h = 1.1; ss.face = "roman"; ss.weight = "bold"; ss.colour = Rgb{0.25, 0.22, 0.2}; ss.tracking = 0.6; ss.lit = "front"; sign(out, ss, signPoint(0, BAND + 0.9, fz - 0.3, SIGN_PI)); }  // notable.ts:8693
   box(out, 0, (BAND + 1.8 + TOP) / 2, 0.6, hx - 1.2, (TOP - BAND - 1.8) / 2, hz - 1.8, CON, CN);
   box(out, 0, BAND + 2.4, fz + 0.15, hx, 0.05, 0.05, RED, 0);
   for (double x = -hx + 0.2; x <= hx; x += 0.5) box(out, x, BAND + 2.1, fz + 0.15, 0.03, 0.3, 0.03, RED, 0);
@@ -283,6 +286,7 @@ inline void kongChowTemple_855_Stockton(MeshBuilder& out, const Fit& fit) {
   box(out, 0, TOP + 0.25, 0, hx + 0.8, 0.25, hz + 0.8, TILE, surfaceTag("tile"));
   box(out, 0, TOP - 0.25, fz - 0.6, hx + 0.6, 0.35, 0.08, CON, CN);
   for (double sx : {-1.0, 1.0}) box(out, sx * (hx + 0.8), TOP + 0.6, fz - 0.8, 0.2, 0.35, 0.2, TILE, BK);
+  { SignSpec ss; ss.type = "flat"; ss.text = "KONG CHOW TEMPLE"; ss.h = 0.45; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = Rgb{0.3, 0.3, 0.34}; ss.lit = "none"; sign(out, ss, signPoint(0, TOP - 0.25, fz - 0.7, SIGN_PI)); }  // notable.ts:8704
   box(out, -hx + 1.2, TOP - 1.3, fz + 1.15, 0.6, 0.6, 0.05, GLZ, GL);
   box(out, hx - 0.8, 8, fz - 0.4, 0.5, 3.5, 0.1, Rgb{0.42, 0.18, 0.12}, 0);
   box(out, hx - 0.8, 8, fz - 0.52, 0.3, 3.0, 0.02, GOLD, 0);
@@ -565,6 +569,7 @@ inline void lightHouse_651_Dolores(MeshBuilder& out, const Fit& fit) {
   box(out, 0, H / 2, 0, hx, H / 2, hz, WHITE, ST);
   box(out, 0, H + 0.45, 0, hx + 0.5, 0.45, hz + 0.5, WHITE, ST);
   box(out, 0, H - 0.8, fz - 0.06, hx, 0.6, 0.06, SHADE, ST);
+  { SignSpec ss; ss.type = "flat"; ss.text = "THE LIGHT HOUSE"; ss.h = 0.5; ss.face = "roman"; ss.colour = Rgb{0.45, 0.44, 0.42}; ss.tracking = 0.25; ss.lit = "none"; sign(out, ss, signPoint(0, H - 0.8, fz - 0.14, SIGN_PI)); }  // notable.ts:8855
   const double bw = jsMin(5, hx * 0.45);
   box(out, 0, (H - 1.4) / 2, fz - 0.8, bw, (H - 1.4) / 2, 0.8, WHITE, ST);
   for (double s : {-1.0, 1.0}) prism(out, s * bw * 0.62, fz - 1.75, 1.6, H - 1.6, 0.4, 12, WHITE, ST);
@@ -685,6 +690,7 @@ inline void chinatownYWCA_965_Clay(MeshBuilder& out, const Fit& fit) {
       boxAlong(out, cx + nx * 0.06, 2.2, cz + nz * 0.06, 1.7, 2.2, 0.08, h, STONE, surfaceTag("ashlar"));
       boxAlong(out, cx + nx * 0.12, 1.6, cz + nz * 0.12, 1.0, 1.6, 0.05, h, Rgb{0.22, 0.24, 0.2}, 0);
       boxAlong(out, cx + nx * 0.12, 3.6, cz + nz * 0.12, 1.0, 0.45, 0.05, h, DARK, GL);
+      { SignSpec ss; ss.type = "flat"; ss.text = "YWCA"; ss.h = 0.35; ss.face = "roman"; ss.weight = "bold"; ss.colour = Rgb{0.85, 0.8, 0.7}; ss.panel = Rgb{0.35, 0.3, 0.32}; ss.vertical = true; ss.lit = "none"; sign(out, ss, signPoint(cx - tx * 3 + nx * 0.2, 4.2, cz - tz * 3 + nz * 0.2, jsAtan2(nx, nz))); }  // notable.ts:9006
     }
   }
   P2 c = ring[0];
@@ -711,6 +717,7 @@ inline void juliusCastle_1541_Montgomery(MeshBuilder& out, const Fit& fit) {
   box(out, 0, E + 0.4, 0, hx, 0.4, hz, SAGE, SH);
   for (double x = -hx + 0.4; x <= hx; x += 1.2) for (double sd : {-1.0, 1.0}) box(out, x, E + 1.0, sd * (hz - 0.2), 0.3, 0.25, 0.2, SAGE, SH);
   for (double z = -hz + 0.4; z <= hz; z += 1.2) for (double sd : {-1.0, 1.0}) box(out, sd * (hx - 0.2), E + 1.0, z, 0.2, 0.25, 0.3, SAGE, SH);
+  { SignSpec ss; ss.type = "flat"; ss.text = "JULIUS' CASTLE"; ss.h = 0.9; ss.face = "roman"; ss.weight = "bold"; ss.colour = Rgb{0.95, 0.94, 0.9}; ss.lit = "front"; sign(out, ss, signPoint(hx * 0.2, E - 0.3, fz - 0.08, SIGN_PI)); }  // notable.ts:9041
   const double tx = -hx + 1.6, tz = fz + 0.8;
   prism(out, tx, tz, 0, E + 3.2, 2.1, 12, SAGE, SH);
   for (double y : {B + 1.5, B + 4.5, E + 1.6}) for (int k = 0; k < 4; k++) {
@@ -724,6 +731,7 @@ inline void juliusCastle_1541_Montgomery(MeshBuilder& out, const Fit& fit) {
 // notable.ts:9055 — the lettering is a sign() no-op; only the band is drawn
 inline void chineseHospitalSign(MeshBuilder& out, const Fit&) {
   box(out, 0, 4.2, -0.06, 4.2, 0.4, 0.05, Rgb{0.86, 0.83, 0.76}, surfaceTag("concrete"));
+  { SignSpec ss; ss.type = "flat"; ss.text = "CHINESE \xE6\x9D\xB1""\xE8\x8F\xAF""\xE9\x86\xAB""\xE9\x99\xA2"" HOSPITAL"; ss.h = 0.45; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = Rgb{0.15, 0.17, 0.2}; ss.panel = Rgb{0.88, 0.85, 0.78}; ss.lit = "none"; sign(out, ss, signPoint(0, 4.2, 0, 0)); }  // notable.ts:9057
 }
 
 inline bool has(const std::string& key) {

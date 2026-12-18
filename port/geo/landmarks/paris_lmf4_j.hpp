@@ -1,10 +1,11 @@
-// lmf4 (j): paris/museums/bnf-richelieu.ts. Line-by-line; `// bnf-richelieu.ts:N`. The BIBLIOTHEQUE NATIONALE `sign()` is a documented no-op.
+// lmf4 (j): paris/museums/bnf-richelieu.ts. Line-by-line; `// bnf-richelieu.ts:N`.
 #pragma once
 #include <array>
 #include <cmath>
 #include <vector>
 #include "kit.hpp"
 #include "fit.hpp"
+#include "signage.hpp"
 #include "paris_palaces_common.hpp"
 #include "paris_lmf4_modern.hpp"
 #include "paris_lmf4_civic.hpp"
@@ -128,7 +129,11 @@ inline void draw(MeshBuilder& out) {
   for (const double x : {-88.0 + 10, 60.0, 40.0, 10.0, -20.0}) stack(out, x, 30, E + 2, E + 7, 0.8, 1.5, shade(p.stone, 0.9), p.lead);
 }
 // bnf-richelieu.ts:17
-inline void bnfRichelieu(MeshBuilder& out, const Fit& fit) { palaces::fitted(out, fit, HX, HZ, [](MeshBuilder& q) { draw(q); }); }
+inline void bnfRichelieu(MeshBuilder& out, const Fit& fit) {
+  palaces::fitted(out, fit, HX, HZ, [](MeshBuilder& q) { draw(q); });
+  SignSpec ss; ss.type = "flat"; ss.text = "BIBLIOTH\u00C8QUE NATIONALE"; ss.h = 0.34; ss.face = "roman"; ss.colour = Rgb{0.82, 0.68, 0.34}; ss.tracking = 0.05; ss.lit = "none"; ss.w = 4.4;  // bnf-richelieu.ts:40
+  sign(out, ss, signPoint(DOOR * fit.hx / HX, 5.5, (Fz - 0.65) * fit.hz / HZ, SIGN_PI));
+}
 }  // namespace bnf_ts
 }  // namespace lmf4
 }  // namespace geo

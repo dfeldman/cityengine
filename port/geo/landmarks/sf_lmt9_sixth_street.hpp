@@ -3,6 +3,7 @@
 #pragma once
 #include <set>
 #include "sf_lmt9_common.hpp"
+#include "signage.hpp"
 
 namespace geo {
 namespace lmt9 {
@@ -395,7 +396,11 @@ inline void oddFellowsTemple(MeshBuilder& out, const Fit& fit) {
   blk(out, e, u - t / 2, u + t / 2, 0.3, 0.3 + depth, y0, y1, Rgb{0.1, 0.19, 0.42}, T_metal());
   blk(out, e, u - 0.06, u + 0.06, 0, 0.32, y0 + 0.5, y0 + 0.7, IRON, T_metal());
   blk(out, e, u - 0.06, u + 0.06, 0, 0.32, y1 - 0.7, y1 - 0.5, IRON, T_metal());
-  // :482 sign(...) ODD FELLOWS: signs side channel, documented no-op
+  for (const double s : {-1.0, 1.0}) {  // :480
+    const P2 p = pt(e, u + s * (t / 2 + 0.02), 0.3 + depth / 2);
+    SignSpec ss; ss.type = "flat"; ss.text = "ODD FELLOWS"; ss.h = jsMin(depth * 0.7, (y1 - y0 - 1.2) / (11 * 1.35)); ss.face = "grotesque"; ss.weight = "bold"; ss.colour = Rgb{0.94, 0.94, 0.96}; ss.vertical = true; ss.lit = "self";
+    sign(out, ss, signPoint(p.x, (y0 + y1) / 2, p.z, jsAtan2(e.tx * s, e.tz * s)));
+  }
 }
 
 inline const Rgb PRECAST{0.86, 0.79, 0.65}, PRECAST_SHADE{0.72, 0.67, 0.56}, DECK_DARK{0.2, 0.2, 0.2}, STAIR_GLASS{0.72, 0.84, 0.82};

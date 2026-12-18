@@ -347,6 +347,7 @@ inline void engineCo2_460_Bush(MeshBuilder& out, const Fit& fit) {
     for (double y : {G + 2.0, G + 3.4}) flat(cu - ww, cu + ww, y - 0.025, y + 0.025, 0.06, DARK, MT);
   }
   blk(m, U - 2.0, 0.08, 0.75, 0.35, 0.08, SHADE, AS);
+  { SignSpec ss; ss.type = "flat"; ss.text = "S.F. 2 F.D."; ss.h = 0.22; ss.w = 1.3; ss.face = "roman"; ss.colour = Rgb{0.45, 0.43, 0.38}; ss.lit = "none"; const V3 sp0 = P(m, 0, 0.17); sign(out, ss, signPoint(sp0[0], U - 2.0, sp0[2], h)); }  // notable.ts:9958
   blk(m, U - 0.75, 0.3, m, 0.45, 0.3, STONE, AS);
   for (double u = 0.6; u < L - 0.3; u += 0.55) blk(u, U - 0.38, 0.65, 0.09, 0.08, 0.08, SHADE, AS);
   blk(m, U - 0.1, 0.55, m + 0.1, 0.18, 0.55, STONE, AS);

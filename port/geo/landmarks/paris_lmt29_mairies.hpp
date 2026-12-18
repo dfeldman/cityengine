@@ -12,6 +12,7 @@
 #include "kit.hpp"
 #include "models.hpp"
 #include "paris_palaces_common.hpp"
+#include "signage.hpp"
 #include "paris_lmt6_museums2.hpp"
 
 namespace geo {
@@ -54,7 +55,7 @@ inline void mairie11e(MeshBuilder& out, const Fit& fit) {
     p.trim = stone;
     p.deep = shade(stone, 0.86);
     ExtrudeOpts eo; eo.eaves = E; eo.bay = 3.6; eo.win = 1.4; eo.rise = RISE; eo.inset = 4; eo.dormers = false; eo.frames = false;
-    eo.storeys = {Storey{0, 3, false, 1.8}};
+    eo.storeys = {palaces::Storey{0, 3, false, 1.8}};
     extrude(o, {OUTER, COURT0}, p, eo);  // mairie-11e.ts:53
     rustic(o, OUTER, 0.4, 6.4, 0.8, stone, 5);
     bands(o, OUTER, {6.6}, 0.5, 0.18, stone, 5);
@@ -120,7 +121,10 @@ inline void mairie11e(MeshBuilder& out, const Fit& fit) {
       stack(o, s * 6.5, 5, E + 2.5, E + RISE + 3.2, 0.7, 1.0, shade(stone, 0.92), p.lead);
     }
   });
-  // mairie-11e.ts:43 sign(...): the signs side channel, a documented no-op
+  {  // mairie-11e.ts:34
+    SignSpec ss; ss.type = "flat"; ss.text = "MAIRIE DU XI\u1D49 ARR\u1D57"; ss.h = 0.5; ss.face = "roman"; ss.colour = Rgb{0.3, 0.26, 0.2}; ss.tracking = 0.12; ss.lit = "none"; ss.w = 8;
+    sign(out, ss, signPoint(0, E - 0.9, (PF - 0.15) * fit.hz / HZ, SIGN_PI));
+  }
 }
 
 // mairie-12e.ts:36
@@ -140,7 +144,7 @@ inline void mairie12e(MeshBuilder& out, const Fit& fit) {
     p.trim = shade(stone, 1.03);
     p.deep = shade(stone, 0.86);
     ExtrudeOpts eo; eo.eaves = E; eo.bay = 3.4; eo.win = 1.3; eo.rise = RISE; eo.inset = 3.2; eo.dormers = true;
-    eo.storeys = {Storey{0, 3.0, false, 1.4}, Storey{G, 3.8, false, 1.0}};
+    eo.storeys = {palaces::Storey{0, 3.0, false, 1.4}, palaces::Storey{G, 3.8, false, 1.0}};
     extrude(o, {OUTER, COURT0, COURT1}, p, eo);  // mairie-12e.ts:48
     bands(o, OUTER, {G - 0.2}, 0.5, 0.18, stone, 5);
     bands(o, OUTER, {E - 0.9}, 0.9, 0.3, stone, 5);
@@ -210,7 +214,10 @@ inline void mairie12e(MeshBuilder& out, const Fit& fit) {
     prism(o, 0, lz, top + 8.6, top + BELFRY, 2.0, 12, p.slate, 0, 0.25);
     prism(o, 0, lz, top + BELFRY, top + BELFRY + 3, 0.06, 4, p.dark, 0, 0.05);
   });
-  // mairie-12e.ts:38 sign(...): the signs side channel, a documented no-op
+  {  // mairie-12e.ts:44
+    SignSpec ss; ss.type = "flat"; ss.text = "MAIRIE DU XII\u1D49 ARR\u1D57"; ss.h = 0.5; ss.face = "roman"; ss.colour = Rgb{0.28, 0.24, 0.18}; ss.tracking = 0.14; ss.lit = "none"; ss.w = 8;
+    sign(out, ss, signPoint(0, PE - 1.6, (PF - 0.12) * fit.hz / HZ, SIGN_PI));
+  }
 }
 
 // mairie-13e.ts:29
@@ -226,7 +233,7 @@ inline void mairie13e(MeshBuilder& out, const Fit& fit) {
     const Pal p = palette("#d9cdb2", "#4c5359");  // mairie-13e.ts:43
     const double rise = 7;
     ExtrudeOpts eo; eo.eaves = E; eo.bay = 3.9; eo.win = 1.7; eo.rise = rise; eo.inset = 3.6; eo.dormers = false;
-    eo.storeys = {Storey{0, 3.2, false, 1.6}, Storey{6.8, 4.4, false, 0.8}, Storey{12.8, 2.2, false, 0.7}};
+    eo.storeys = {palaces::Storey{0, 3.2, false, 1.6}, palaces::Storey{6.8, 4.4, false, 0.8}, palaces::Storey{12.8, 2.2, false, 0.7}};
     extrude(o, {OUTER, COURT0}, p, eo);  // mairie-13e.ts:44
     rustic(o, OUTER, 0.3, 6.5, 0.72, p.deep, 5);
     bands(o, OUTER, {6.5}, 0.36, 0.2, p.trim, 5);
@@ -300,7 +307,10 @@ inline void mairie13e(MeshBuilder& out, const Fit& fit) {
     const double chim[6][2] = {{x0 + 2.4, F + 8.6}, {x1 - 2.4, F + 8.6}, {x0 + 8, F + 13}, {x1 - 8, F + 13}, {-30, 14}, {30, 14}};
     for (const auto& xz : chim) stack(o, xz[0], xz[1], E + 3, E + 11.5, 0.75, 1.2, stone, p.lead);
   });
-  // mairie-13e.ts:31 sign(...): the signs side channel, a documented no-op
+  {  // mairie-13e.ts:35
+    SignSpec ss; ss.type = "flat"; ss.text = "MAIRIE DU XIII\u1D49 ARRONDISSEMENT"; ss.h = 0.42; ss.face = "roman"; ss.colour = Rgb{0.25, 0.22, 0.17}; ss.tracking = 0.12; ss.lit = "none"; ss.w = 15;
+    sign(out, ss, signPoint(-1.5 * fit.hx / HX, E + 0.42, (F - 1.6) * fit.hz / HZ, SIGN_PI));
+  }
 }
 
 // mairie-18e.ts:32
@@ -317,7 +327,7 @@ inline void mairie18e(MeshBuilder& out, const Fit& fit) {
     p.trim = shade(stone, 1.04);
     p.deep = shade(stone, 0.86);
     ExtrudeOpts eo; eo.eaves = ER; eo.bay = 3.6; eo.win = 1.4; eo.rise = RR; eo.inset = 4; eo.dormers = false;
-    eo.storeys = {Storey{0, 3.0, false, 1.8}, Storey{5.2, 2.6, false, 1.1}, Storey{9.2, 2.6, false, 1.0}};
+    eo.storeys = {palaces::Storey{0, 3.0, false, 1.8}, palaces::Storey{5.2, 2.6, false, 1.1}, palaces::Storey{9.2, 2.6, false, 1.0}};
     extrude(o, {OUTER}, p, eo);  // mairie-18e.ts:43
     rustic(o, OUTER, 0.4, 6.4, 0.7, stone, 5);
     bands(o, OUTER, {6.5}, 0.5, 0.18, stone, 5);
@@ -410,7 +420,10 @@ inline void mairie18e(MeshBuilder& out, const Fit& fit) {
     }
     for (double s : {-1.0, 1.0}) stack(o, s * 14, 6, ER + 2, ER + RR + 1.6, 0.5, 0.9, shade(stone, 0.9), p.lead);  // mairie-18e.ts:147
   });
-  // mairie-18e.ts:34 sign(...): the signs side channel, a documented no-op
+  {  // mairie-18e.ts:39
+    SignSpec ss; ss.type = "flat"; ss.text = "LIBERT\u00C9  \u00C9GALIT\u00C9  FRATERNIT\u00C9"; ss.h = 0.45; ss.face = "roman"; ss.colour = Rgb{0.3, 0.26, 0.2}; ss.tracking = 0.1; ss.lit = "none"; ss.w = 9.5;
+    sign(out, ss, signPoint(0, BAL - 0.8, (PT - 0.45) * fit.hz / HZ, SIGN_PI));
+  }
 }
 
 // mairie-19e.ts:46
@@ -428,7 +441,7 @@ inline void mairie19e(MeshBuilder& out, const Fit& fit) {
     p.trim = stone;
     p.deep = shade(stone, 0.86);
     ExtrudeOpts eo; eo.eaves = E; eo.bay = 3.6; eo.win = 1.4; eo.rise = RISE; eo.inset = 4; eo.dormers = false;
-    eo.storeys = {Storey{0, 2.8, false, 1.8}, Storey{G, 3.4, false, 1.3}};
+    eo.storeys = {palaces::Storey{0, 2.8, false, 1.8}, palaces::Storey{G, 3.4, false, 1.3}};
     extrude(o, {OUTER, COURT0}, p, eo);  // mairie-19e.ts:58
     rustic(o, OUTER, 0.4, G - 0.4, 0.7, stone, 5);
     bands(o, OUTER, {G - 0.2}, 0.5, 0.18, stone, 5);
@@ -510,7 +523,10 @@ inline void mairie19e(MeshBuilder& out, const Fit& fit) {
     prism(o, cx, lz, ly + 3.25, ly + 4.4, 0.95, 12, p.lead, 0, 0.25);
     prism(o, cx, lz, ly + 4.4, ly + 8.5, 0.05, 4, p.dark, 0, 0.04);
   });
-  // mairie-19e.ts:48 sign(...): the signs side channel, a documented no-op
+  {  // mairie-19e.ts:45
+    SignSpec ss; ss.type = "flat"; ss.text = "MAIRIE DU XIX\u1D49 ARR\u1D57"; ss.h = 0.55; ss.face = "roman"; ss.colour = Rgb{0.28, 0.24, 0.18}; ss.tracking = 0.14; ss.lit = "none"; ss.w = 8;
+    sign(out, ss, signPoint(((P0 + P1) / 2) * fit.hx / HX, PE + 1.1, (PF - 0.12) * fit.hz / HZ, SIGN_PI));
+  }
 }
 
 // mairie-20e.ts:56
@@ -529,7 +545,7 @@ inline void mairie20e(MeshBuilder& out, const Fit& fit) {
     p.trim = shade(stone, 1.04);
     p.deep = shade(stone, 0.86);
     ExtrudeOpts eo; eo.eaves = E; eo.bay = 3.6; eo.win = 1.3; eo.rise = RISE; eo.inset = 3.2; eo.dormers = true;
-    eo.storeys = {Storey{0, 3.0, false, 1.6}, Storey{4.6, 3.4, false, 1.1}, Storey{8.8, 3.0, false, 1.1}};
+    eo.storeys = {palaces::Storey{0, 3.0, false, 1.6}, palaces::Storey{4.6, 3.4, false, 1.1}, palaces::Storey{8.8, 3.0, false, 1.1}};
     extrude(o, {OUTER, COURT0, COURT1}, p, eo);  // mairie-20e.ts:68
     rustic(o, OUTER, 0.2, 4.4, 0.7, stone, 5);
     bands(o, OUTER, {4.5}, 0.4, 0.18, stone, 5);
@@ -579,7 +595,10 @@ inline void mairie20e(MeshBuilder& out, const Fit& fit) {
     prism(o, cx, bz, by0 + 3.9, by0 + 6.0, 2.3, 8, p.slate, 0, 0.5);
     prism(o, cx, bz, by0 + 6.0, by0 + 8.0, 0.08, 4, p.dark, 0, 0.05);
   });
-  // mairie-20e.ts:58 sign(...): the signs side channel, a documented no-op
+  {  // mairie-20e.ts:51
+    SignSpec ss; ss.type = "flat"; ss.text = "MAIRIE DU 20\u1D49 ARR\u1D57"; ss.h = 0.5; ss.face = "roman"; ss.colour = Rgb{0.28, 0.24, 0.18}; ss.tracking = 0.12; ss.lit = "none"; ss.w = 8;
+    sign(out, ss, signPoint(((P0 + P1) / 2) * fit.hx / HX, ATTIC - 0.9, (PF - 0.12) * fit.hz / HZ, SIGN_PI));
+  }
 }
 
 }  // namespace lmt29

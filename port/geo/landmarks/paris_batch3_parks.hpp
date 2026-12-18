@@ -1,5 +1,5 @@
 // landmarks/paris/batch3/parks.ts — batch 3's park structures, line-by-line. `// batch3/parks.ts:N` tags on every block.
-// File-local names live in geo::batch3_parks_ts. The water side channel (out.water sheets, splashes, jets) is a documented no-op.
+// File-local names live in geo::batch3_parks_ts. out.water (sheets, splashes, jets) goes to MeshBuilder.water.
 // Ported so far: crag (shared boulder), rochersDansLeCiel, templeKiosk, templeRocher, legallObelisk, chapeauEve, lambertJet, eoleCourts.
 #pragma once
 #include <algorithm>
@@ -107,7 +107,7 @@ inline void templeKiosk(MeshBuilder& out, const Fit& fit) {
   prism(out, 0, 0, y + 8.1, y + 9, 0.14, 6, hex("#a98b3a"), surfaceTag("metal"), 0.04);
 }
 
-// parks.ts:89 — templeRocher: the rockwork of Alphand's pond (the water sheet and splash are the water side channel: omitted)
+// parks.ts:89 — templeRocher: the rockwork of Alphand's pond (the water sheet and splash go to out.water)
 inline void templeRocher(MeshBuilder& out, const Fit& fit) {
   const double y = fit.grade.value_or(0);
   const std::array<std::array<double, 6>, 13> rocks = {{
@@ -120,7 +120,8 @@ inline void templeRocher(MeshBuilder& out, const Fit& fit) {
   }
   // the lip and the fall
   block(out, -0.75, 0.75, 0.1, 1.1, y + 3.5, y + 3.72, shade(ROCK, 0.72));
-  // water sheet and splash: MeshBuilder.water side channel, omitted
+  out.water.push_back(water::sheetF({-0.6, y + 3.72, 0.1}, {0.6, y + 3.72, 0.1}, 0.3, 3.5));  // :97
+  out.water.push_back(water::splashF({0, y + 0.2, -0.8}, 1.1));  // :98
 }
 
 // parks.ts:106 — legallObelisk: Jean-Charles Moreux's rustic obelisks, drums of rough stone with a crag cap
@@ -142,7 +143,7 @@ inline void legallObelisk(MeshBuilder& out, const Fit& fit) {
   }
 }
 
-// parks.ts:123 — chapeauEve: the Fountain of Eve on Léon Azéma's terrace (the water sheet, the jet: side channel, omitted)
+// parks.ts:123 — chapeauEve: the Fountain of Eve on Léon Azéma's terrace (the water sheet goes to out.water)
 inline void chapeauEve(MeshBuilder& out, const Fit& fit) {
   const auto G = groundOf(fit);
   const Rgb S = hex("#a39b87");
@@ -180,17 +181,21 @@ inline void chapeauEve(MeshBuilder& out, const Fit& fit) {
   prism(out, 0, z, y + 4.3, y + 5.5, 0.34, 8, B, surfaceTag("metal"), 0.24);
   prism(out, 0, z, y + 5.5, y + 5.9, 0.16, 6, B, surfaceTag("metal"), 0.16);
   prism(out, 0, z, y + 5.9, y + 6.3, 0.17, 6, B, surfaceTag("metal"), 0.1);
-  // water sheet from the figure: MeshBuilder.water side channel, omitted
+  out.water.push_back(water::sheetF({-0.6, y + 2.9, z - 1.05}, {0.6, y + 2.9, z - 1.05}, 0.15, jsMax(0.6, y + 2.9 - yB)));  // :156
 }
 
-// parks.ts:160 — lambertJet: the stepped pedestal of the Square Saint-Lambert basin (the water jets: side channel, omitted)
+// parks.ts:160 — lambertJet: the stepped pedestal of the Square Saint-Lambert basin (the water jets go to out.water)
 inline void lambertJet(MeshBuilder& out, const Fit& fit) {
   const double y = fit.grade.value_or(0) + 0.3;
   const Rgb S = hex("#a59c88");
   prism(out, 0, 0, y - 0.3, y + 0.5, 2.4, 12, S, surfaceTag("ashlar"), 2.1);
   prism(out, 0, 0, y + 0.5, y + 1.3, 1, 10, S, surfaceTag("ashlar"), 0.8);
   prism(out, 0, 0, y + 1.3, y + 1.5, 1.4, 10, shade(S, 1.08), 0, 1.5);
-  // the jets: MeshBuilder.water side channel, omitted
+  out.water.push_back(water::jetF({0, y + 1.5, 0}, {0, 8, 0}, 0.12, 0.3));  // :165
+  for (int i = 0; i < 6; i++) {  // :166
+    const double a = (i / 6.0) * M_PI * 2;
+    out.water.push_back(water::jetF({jsCos(a) * 2.2, y + 0.4, jsSin(a) * 2.2}, {-jsCos(a) * 1, 4, -jsSin(a) * 1}, 0.05, 0.15));
+  }
 }
 
 // parks.ts:177 — eoleCourts: four painted games courts in a line at the Rue d'Aubervilliers end

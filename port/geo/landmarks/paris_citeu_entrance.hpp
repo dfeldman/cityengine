@@ -115,7 +115,7 @@ inline void citeUEntrance(MeshBuilder& out, const Fit& fit) {
   batch2_tag::block(out, -A_X - 0.25, A_X + 0.25, -A_Z - 0.25, A_Z + 0.25, top, top + CORNICE, STONE);  // cornice
   batch2_tag::block(out, -A_X, A_X, -A_Z, A_Z, top + CORNICE, top + CORNICE + PARAPET, STONE);  // flat top
   { SignSpec sp; sp.type = "flat"; sp.text = LETTERS; sp.h = LETTER_H; sp.w = 2 * A_X - 0.6; sp.face = "engraved"; sp.colour = Rgb{0.2, 0.19, 0.18}; sp.lit = "none"; sp.standoff = 0.1;
-    SignPlace pl; sign(out, sp, pl); }  // the lettering over the frieze: signs side channel, no mesh
+    sign(out, sp, signPoint(0, y + FRIEZE + FRIEZE_H / 2, -A_Z - 0.05, SIGN_PI)); }  // entrance.ts:71 the lettering over the frieze
   const double yt = top + CORNICE + PARAPET;
   for (int i = 0; i < 3; i++) {  // three flagpoles, a flag on each
     const double px = POLES[i];

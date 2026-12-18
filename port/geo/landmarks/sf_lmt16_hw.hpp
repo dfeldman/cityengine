@@ -16,6 +16,7 @@
 #include "../jsnum.hpp"
 #include "../js_trig.hpp"
 #include "../js_atrig.hpp"
+#include "signage.hpp"
 
 namespace geo {
 namespace lmt16 {
@@ -54,6 +55,10 @@ inline void redsJavaHouse(MeshBuilder& out, const Fit& fit) {
     const double L = len(ring, i);
     const double mx = (a.x + b.x) / 2 + o.x * 0.12, mz = (a.z + b.z) / 2 + o.z * 0.12;
     orientedBox(out, mx, H + 0.9, mz, jsMin(L / 2 - 0.3, 4.5), 0.55, 0.06, (b.x - a.x) / L, (b.z - a.z) / L, WHITE, 0);
+    {  // harrison-waterfront.ts:42
+      SignSpec ss; ss.type = "flat"; ss.text = "RED'S JAVA HOUSE"; ss.h = 0.62; ss.face = "slab"; ss.colour = Rgb{0.78, 0.1, 0.1}; ss.lit = "none";
+      sign(out, ss, signPoint(mx + o.x * 0.08, H + 0.62, mz + o.z * 0.08, jsAtan2(o.x, o.z)));
+    }
     for (double t : {0.2, 0.8}) {
       const double px = a.x + (b.x - a.x) * t + o.x * 0.05, pz = a.z + (b.z - a.z) * t + o.z * 0.05;
       orientedBox(out, px, 1.6, pz, 0.45, 0.6, 0.02, (b.x - a.x) / L, (b.z - a.z) / L, t < 0.5 ? Rgb{0.9, 0.75, 0.2} : Rgb{0.25, 0.4, 0.7}, 0);

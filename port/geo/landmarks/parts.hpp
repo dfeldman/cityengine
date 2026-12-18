@@ -2,7 +2,7 @@
 // Ported: edgeAt :35, longestEdge :53, roundRing :64, boxAlong :383, offsetRing :699, setbackTiers :729, clockFace :1597,
 // 2026-12-13 (parisCivic): colonnade :260, friezeFor :311, entablature :326, dentilCourse :373, arcade :402, quoins :474, cupola :486,
 // stair :1048 + slopedRail :1198 (a planted tread's deck goes to MeshBuilder::decks).
-// NOT ported (TODO): sign/signText/bulbText/marquee/bladeSign (signage.ts is Babylon-textured), spireOn, stripRoof, faceOn, notch,
+// NOT ported (TODO): bulbText/marquee/bladeSign (sign/signText are real: signage.hpp), spireOn, stripRoof, faceOn, notch,
 // vault, rake, deckCut, railing, arcStair, ramp, gunPit.
 #pragma once
 #include <functional>

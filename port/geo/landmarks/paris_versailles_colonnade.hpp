@@ -1,6 +1,6 @@
 // landmarks/paris/versailles/colonnade.ts — the Bosquet de la Colonnade at Versailles (classicalColumn, boxAlong,
 // prism, disc, shade, hex, surfaceTag). `// colonnade.ts:N` tags. File-local constants live in geo::colonnade_ts.
-// The water side channel (basin water sheet and the jet) is a documented no-op.
+// The basin's jet goes to MeshBuilder.water.
 #pragma once
 #include <algorithm>
 #include <array>
@@ -36,7 +36,7 @@ constexpr double plinthR = 1.9, plinthH = 1.7;
 const char* const marbles[3] = {"#9c4538", "#6c7b8c", "#e6e2d8"};
 const char* const stone = "#d8d0bc";
 const char* const white = "#ece9e0";
-const char* const water = "#6f9bb0";
+const char* const waterHex = "#6f9bb0";
 }  // namespace colonnade_ts
 
 // colonnade.ts:34
@@ -45,7 +45,7 @@ inline void versaillesColonnade(MeshBuilder& out, const Fit& fit) {
   const double y = std::max(0.0, fit.grade.value_or(0.0));
   const int N = arches;
   const double R = radius;
-  const Rgb STONE = hex(stone), WHITE = hex(white), WATER = hex(water);
+  const Rgb STONE = hex(stone), WHITE = hex(white), WATER = hex(waterHex);
   Rgb MARBLE[3] = {hex(marbles[0]), hex(marbles[1]), hex(marbles[2])};
   const double tag = surfaceTag("ashlar");
   // colonnade.ts:38
@@ -90,12 +90,13 @@ inline void versaillesColonnade(MeshBuilder& out, const Fit& fit) {
     const auto e = at(a, mid, 0);
     boxAlong(out, e[0], yWall + frieze / 2, e[1], chord / 2 + 0.02, frieze / 2, wall + 0.05, h, shade(STONE, 0.96), tag);
     boxAlong(out, e[0], yEnt + cornice / 2, e[1], chord / 2 + 0.05, cornice / 2, wall + jut, h, shade(STONE, 1.06), tag);
-    // colonnade.ts:65-71 the basin on the inside, white marble; its water and jet are the side channel (no-op)
+    // colonnade.ts:65-71 the basin on the inside, white marble; its water and jet go to out.water
     const auto p = at(a, R - basinIn, 0);
     const double yb0 = y;
     prism(out, p[0], p[1], yb0, yb0 + basinH * 0.7, basinFoot, 8, WHITE, tag);
     prism(out, p[0], p[1], yb0 + basinH * 0.7, yb0 + basinH, basinFoot * 1.5, 10, WHITE, tag, basinRim, false);
     disc(out, p[0], yb0 + basinH - 0.04, p[1], basinRim * 0.88, WATER, tag, 10);
+    out.water.push_back(water::jetF({p[0], yb0 + basinH - 0.04, p[1]}, {0, jet, 0}, 0.05));  // :71
 
     // colonnade.ts:73-76 the pier half a step on: a pair of Ionic columns on a plinth, an impost over them
     const double ap = a + step / 2, hp = heading(ap);

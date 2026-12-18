@@ -90,8 +90,14 @@ inline Ring poly(int n, double r, double phase, double sx = 1, double sz = 1) {
   return o;
 }
 
-// gardens.ts:89 a vertical jet: pushes onto out.water (a side channel the C++ MeshBuilder lacks): no geometry
-inline void jet(MeshBuilder&, double, double, double, double, double = 0.3) {}
+// gardens.ts:38
+inline const Rgb WATER = {0.3, 0.4, 0.42};
+// gardens.ts:89 a vertical jet and its splash, onto out.water
+inline void jet(MeshBuilder& out, double x, double y, double z, double h, double width = 0.3) {
+  out.water.push_back(water::jetF({x, y, z}, {0, std::sqrt(2 * 9.81 * h), 0}, width, 0.6));
+  out.water.push_back(water::splashF({x, y - 0.1, z}, jsMax(1.2, h * 0.35)));
+}
+inline water::Feature poolOf(const Ring& r, double y) { return water::poolF(r, y, WATER); }
 
 // gardens.ts:97 the terrace walls, in the entry's frame
 inline const std::vector<std::vector<double>>& LUX_WALLS() {
@@ -216,7 +222,8 @@ inline void luxembourgBassin(MeshBuilder& out, const Fit& fit) {
   const Ring oct = {{24.2, 14.5}, {10.4, 28.4}, {-9.3, 28.4}, {-23.8, 14.4}, {-23.7, -14.2}, {-9.6, -28.3}, {10.1, -28.3}, {24.3, -14}};  // gardens.ts:111
   double g0 = INFINITY;
   for (const P2& p : oct) g0 = std::min(g0, G(p.x, p.z));  // gardens.ts:112
-  coping(out, oct, [&](double, double) { return g0; }, 0.7, 0.45);  // gardens.ts:113 (the water pool push: no-op)
+  coping(out, oct, [&](double, double) { return g0; }, 0.7, 0.45);  // gardens.ts:113
+  out.water.push_back(poolOf(oct, g0 + 0.15));  // :114
   prism(out, 0, 0, g0 - 0.5, g0 + 0.6, 3.2, 20, STONE, ash);  // gardens.ts:116
   prism(out, 0, 0, g0 + 0.6, g0 + 2.4, 0.9, 12, STONE, ash);
   for (int i = 0; i < 3; i++) {  // gardens.ts:118
@@ -225,7 +232,8 @@ inline void luxembourgBassin(MeshBuilder& out, const Fit& fit) {
   }
   prism(out, 0, 0, g0 + 2.6, g0 + 3.0, 0.5, 16, STONE, ash, 1.7);  // gardens.ts:122
   prism(out, 0, 0, g0 + 3.0, g0 + 3.2, 1.7, 16, STONE, ash);
-  jet(out, 0, g0 + 3.25, 0, 5.5, 0.35);  // gardens.ts:124 (and the sheet of water, gardens.ts:125: side channel)
+  jet(out, 0, g0 + 3.25, 0, 5.5, 0.35);  // gardens.ts:124
+  out.water.push_back(water::sheetF({-1.6, g0 + 3.2, 0}, {1.6, g0 + 3.2, 0}, 0.4, 2.6));  // :125
   struct Boat { double x, z; Rgb c; };
   const std::vector<Boat> boats = {{-8, 6, {0.85, 0.2, 0.15}}, {6, -12, {0.95, 0.95, 0.9}}, {12, 9, {0.2, 0.4, 0.75}}, {-14, -9, {0.95, 0.75, 0.2}}, {2, 18, {0.2, 0.6, 0.35}}, {-4, -20, {0.85, 0.2, 0.15}}};  // gardens.ts:127
   for (const Boat& bt : boats) {  // gardens.ts:128
@@ -307,9 +315,14 @@ inline void tuileriesBassinRond(MeshBuilder& out, const Fit& fit) {
   const Ring ring = poly(48, 19.8, 0);
   double g0 = INFINITY;
   for (const P2& p : ring) g0 = std::min(g0, G(p.x, p.z));  // gardens.ts:214
-  coping(out, ring, [&](double, double) { return g0; }, 0.6, 0.4);  // gardens.ts:215 (pool: side channel)
+  coping(out, ring, [&](double, double) { return g0; }, 0.6, 0.4);  // gardens.ts:215
+  out.water.push_back(poolOf(ring, g0 + 0.12));  // :216
   prism(out, 0, 0, g0 - 0.4, g0 + 0.5, 1.4, 16, STONE, surfaceTag("ashlar"));  // gardens.ts:217
-  jet(out, 0, g0 + 0.55, 0, 6, 0.35);  // gardens.ts:218 (the eight splayed jets, gardens.ts:219-222: side channel)
+  jet(out, 0, g0 + 0.55, 0, 6, 0.35);  // gardens.ts:218
+  for (int i = 0; i < 8; i++) {  // :219 the eight splayed jets
+    const double a = ((double)i / 8) * kPi * 2;
+    out.water.push_back(water::jetF({jsSin(a) * 1.2, g0 + 0.55, jsCos(a) * 1.2}, {jsSin(a) * 1.4, 4.2, jsCos(a) * 1.4}, 0.12, 0.4));
+  }
   chairs(out, 0, 0, 21.8, 80, G, 3);  // gardens.ts:223
 }
 
@@ -320,7 +333,8 @@ inline void tuileriesOctogone(MeshBuilder& out, const Fit& fit) {
   const Ring ring = poly(8, R, kPi / 8);
   double g0 = INFINITY;
   for (const P2& p : ring) g0 = std::min(g0, G(p.x, p.z));  // gardens.ts:231
-  octCoping(out, ring, g0);  // gardens.ts:234 (pool: side channel)
+  octCoping(out, ring, g0);  // gardens.ts:234
+  out.water.push_back(poolOf(ring, g0 + 0.16));  // :235
   prism(out, 0, 0, g0 - 0.4, g0 + 0.24, 1.5, 20, STONE_DK, surfaceTag("ashlar"));  // gardens.ts:238
   prism(out, 0, 0, g0 + 0.24, g0 + 0.27, 1.6, 20, STONE, surfaceTag("ashlar"));
   prism(out, 0, 0, g0 + 0.27, g0 + 0.42, 0.22, 10, {0.32, 0.27, 0.18}, surfaceTag("metal"), 0.12);

@@ -1,11 +1,13 @@
 // landmarks/sf/prominent.ts — rows said with the tower kit alone (one tower() call each). Line-by-line; `// prominent.ts:N` tags.
 #pragma once
+#include <algorithm>
 #include <optional>
 #include <string>
 #include "church.hpp"
 #include "tower.hpp"
 #include "parts.hpp"
 #include "../jsnum.hpp"
+#include "signage.hpp"
 
 namespace geo {
 namespace sf_prominent_ts {
@@ -138,7 +140,14 @@ inline bool build(const std::string& key, MeshBuilder& out, const Fit& fit) {
     Crown cr; cr.kind = "parapet"; cr.height = 0.4; cr.colour = Rgb{0.18, 0.34, 0.3}; cr.material = "metal";
     TowerSpec spec; spec.height = H; spec.tiers = {t0}; spec.crown = cr;
     tower(out, f, spec);  // :34
-    // the Fidelity lettering is a sign(): signage.hpp documents it as a no-op here  // :40-44
+    {  // :40
+      const Ring ring = towerRing(fit);
+      int best = 0;
+      for (int i = 0; i < (int)ring.size(); i++) if (edgeAt(ring, i).L > edgeAt(ring, best).L) best = i;
+      SignSpec ss; ss.type = "flat"; ss.text = "Fidelity"; ss.h = 0.8; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = Rgb{0.96, 0.96, 0.94}; ss.panel = Rgb{0.12, 0.32, 0.26}; ss.lit = "front";  // :42
+      SignPlace w; w.ring = ring; w.edge = best; w.y = 4.6; w.along = 0.25;
+      sign(out, ss, w);
+    }
     return true;
   }
   if (key == "gearyTower") {  // prominent.ts:83
@@ -173,7 +182,24 @@ inline bool build(const std::string& key, MeshBuilder& out, const Fit& fit) {
     Crown cr; cr.kind = "flat";
     TowerSpec spec; spec.height = H; spec.base = base; spec.tiers = {t0}; spec.crown = cr;
     tower(out, f, spec);  // :171
-    // the PIER 27 / JAMES R. HERMAN CRUISE TERMINAL lettering is sign() calls: signage.hpp documents them as no-ops here  // :183-189
+    {  // :180 PIER 27 in big orange numerals on the silver panels of each end
+      const Ring ring0 = towerRing(fit);
+      std::vector<int> ends;
+      for (int i = 0; i < (int)ring0.size(); i++) if (edgeAt(ring0, i).L >= 12) ends.push_back(i);
+      std::stable_sort(ends.begin(), ends.end(), [&](int p, int q) { return edgeAt(ring0, p).L - edgeAt(ring0, q).L < 0; });
+      if (ends.size() > 2) ends.resize(2);
+      for (const int i : ends) {  // :182
+        SignSpec s1; s1.type = "flat"; s1.text = "27"; s1.h = 2.6; s1.face = "grotesque"; s1.weight = "bold"; s1.colour = Rgb{0.95, 0.42, 0.12}; s1.lit = "front";
+        SignPlace w1; w1.ring = ring0; w1.edge = i; w1.y = 2.5; w1.along = 0.3;
+        sign(out, s1, w1);
+        SignSpec s2; s2.type = "flat"; s2.text = "PIER"; s2.h = 0.7; s2.face = "grotesque"; s2.weight = "bold"; s2.colour = Rgb{0.95, 0.42, 0.12}; s2.lit = "front";  // :184
+        SignPlace w2; w2.ring = ring0; w2.edge = i; w2.y = 2.5; w2.along = 0.13;
+        sign(out, s2, w2);
+        SignSpec s3; s3.type = "flat"; s3.text = "JAMES R. HERMAN CRUISE TERMINAL"; s3.h = 0.32; s3.face = "grotesque"; s3.weight = "bold"; s3.colour = Rgb{0.2, 0.22, 0.25}; s3.lit = "front";  // :185
+        SignPlace w3; w3.ring = ring0; w3.edge = i; w3.y = 4.2; w3.along = 0.3;
+        sign(out, s3, w3);
+      }
+    }
     // the roof: one slab, 4 m out past the walls
     const Ring eaves = offsetRing(towerRing(fit), 4);  // :192
     TowerFace rf; rf.kind = FaceKind::blank; rf.wall = Rgb{0.32, 0.33, 0.34}; rf.material = "metal";
@@ -194,7 +220,14 @@ inline bool build(const std::string& key, MeshBuilder& out, const Fit& fit) {
     Crown cr; cr.kind = "parapet"; cr.height = 1.2; cr.colour = Rgb{0.3, 0.16, 0.12}; cr.material = "brick";
     TowerSpec spec; spec.height = H; spec.base = base; spec.tiers = {t0}; spec.crown = cr;
     tower(out, f, spec);  // :200
-    // the CABLE CAR MUSEUM lettering is a sign(): signage.hpp documents it as a no-op here  // :210
+    {  // :205
+      const Ring ring = towerRing(fit);
+      int best = 0;
+      for (int i = 0; i < (int)ring.size(); i++) if (edgeAt(ring, i).L > edgeAt(ring, best).L) best = i;
+      SignSpec ss; ss.type = "flat"; ss.text = "CABLE CAR MUSEUM"; ss.h = 0.9; ss.face = "roman"; ss.weight = "bold"; ss.colour = Rgb{0.95, 0.9, 0.78}; ss.panel = Rgb{0.12, 0.1, 0.09}; ss.lit = "front";  // :209
+      SignPlace w; w.ring = ring; w.edge = best; w.y = 11.6; w.along = 0.5;
+      sign(out, ss, w);
+    }
     return true;
   }
   if (key == "warmingHut") {  // prominent.ts:215

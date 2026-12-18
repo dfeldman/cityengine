@@ -216,17 +216,19 @@ Ref<ArrayMesh> twoMesh() {
   const Color body(1, 1, 1, 1), rider(0.82f, 0.62f, 0.5f, 0), dark(0.06f, 0.06f, 0.06f, 0);
   return boxesMesh({{{0, 0.35f, 0}, {0.3f, 0.5f, 1}, body}, {{0, 0.12f, 0.36f}, {0.18f, 0.24f, 0.2f}, dark}, {{0, 1.1f, -0.1f}, {0.7f, 0.9f, 0.3f}, rider}});
 }
-// two_wheelers.hpp machine(): avatarkit's twoWheelerParts as one mesh per type, +z ahead, true size (paint = BODY alpha 1 takes the vehicle's colour); the rider is still the
-// box stand-in (torso and head at the fallback mount: the native crowd has no ride poses yet)
-Ref<ArrayMesh> machineMesh(int kind) {
+// two_wheelers.hpp machine(): avatarkit's twoWheelerParts as one mesh per type, +z ahead, true size (paint = BODY alpha 1 takes the vehicle's colour). `fit` null: the fallback mount and the rider
+// as a box stand-in (torso and head) until the kit riders are baked; with the first rider's measured fit the machine is built round that body and the stand-in goes (CrowdFleet::drawRide draws the rider)
+Ref<ArrayMesh> machineMesh(int kind, const geo::twowheel::Fit* fit = nullptr) {
   using namespace geo::twowheel;
   const Kind k = (Kind)kind;
-  const Mount mt = mountFor(k);
+  const Mount mt = mountFor(k, fit);   // two-wheelers.ts:153 mountFor(w, fit of the first body of the pose)
   geo::MeshBuilder mb;
   machineParts(mb, k, mt);
-  const double hipY = mt.root.y + (k == KICK_K ? 0.95 : 0.55), z = mt.root.z + (k == KICK_K ? 0.0 : -0.25), lean = k == MOTO_K ? 0.1 : 0.0;
-  geo::box(mb, 0, hipY + 0.32, z + lean, 0.2, 0.32, 0.12, {0.25, 0.3, 0.5}, geo::FIXED);
-  geo::box(mb, 0, hipY + 0.74, z + lean * 1.5, 0.1, 0.11, 0.1, {0.82, 0.62, 0.5}, geo::FIXED);
+  if (!fit) {
+    const double hipY = mt.root.y + (k == KICK_K ? 0.95 : 0.55), z = mt.root.z + (k == KICK_K ? 0.0 : -0.25), lean = k == MOTO_K ? 0.1 : 0.0;
+    geo::box(mb, 0, hipY + 0.32, z + lean, 0.2, 0.32, 0.12, {0.25, 0.3, 0.5}, geo::FIXED);
+    geo::box(mb, 0, hipY + 0.74, z + lean * 1.5, 0.1, 0.11, 0.1, {0.82, 0.62, 0.5}, geo::FIXED);
+  }
   PackedVector3Array P, N; PackedColorArray C; PackedInt32Array I;
   const int64_t n = (int64_t)mb.vertexCount();
   P.resize(n); N.resize(n); C.resize(n); I.resize((int64_t)mb.indices.size());
@@ -240,7 +242,7 @@ Ref<ArrayMesh> machineMesh(int kind) {
   arr[Mesh::ARRAY_VERTEX] = P; arr[Mesh::ARRAY_NORMAL] = N; arr[Mesh::ARRAY_COLOR] = C; arr[Mesh::ARRAY_INDEX] = I;
   Ref<ArrayMesh> am; am.instantiate();
   am->add_surface_from_arrays(Mesh::PRIMITIVE_TRIANGLES, arr);
-  std::fprintf(stderr, "[twowheelers] machine %d: %d tris\n", kind, (int)(mb.indices.size() / 3));
+  std::fprintf(stderr, "[twowheelers] machine %d%s: %d tris\n", kind, fit ? " (fitted)" : "", (int)(mb.indices.size() / 3));
   return am;
 }
 Ref<ArrayMesh> personMesh() {  // 1.75 m: mask r = trousers, g = skin, b = top
@@ -355,12 +357,15 @@ struct RidePort::Impl {
   std::set<double> litIds;
   std::set<TKey> litTiles;
   std::vector<const geo::ride::RideEdge*> nearBuf;
-  long simSteps = 0, nCars = 0, nBuses = 0, nTwo = 0, nWalk = 0, nCycle = 0, maxCars = 0, maxWalk = 0;
+  long simSteps = 0, nCars = 0, nBuses = 0, nTwo = 0, nWalk = 0, nCycle = 0, maxCars = 0, maxWalk = 0, maxTwo = 0;
   double simMs = 0, maxSimMs = 0, drawMs = 0;
   struct Fleet { MultiMeshInstance3D* node = nullptr; Ref<MultiMesh> mm; int cap = 0; PackedFloat32Array buf; int n = 0; };
   Fleet fCar, fBus, fTwo, fWalk, fCycle;
   Fleet fTwoM[4];  // two_wheelers.hpp: one procedural machine mesh per type (kick, vespa, moto, cruiser) when scooters are on (quality.h scooters; GP_NOSCOOTERS=1 = the box stand-in fTwo)
   bool scoot = false;
+  struct RideAt { int kind; long id; double x, y, z, heading, pitch; };
+  std::vector<RideAt> ridePending;  // this frame's two-wheelers, their riders drawn after CrowdFleet::begin (which zeroes the frame's instances)
+  bool ridersFitted = false;  // the machines rebuilt round the first rider body of each pose (two-wheelers.ts:153), once those bodies are baked
   Node3D* simRoot = nullptr;
   std::unique_ptr<cityport::CrowdFleet> crowdF;  // crowd_port.cpp: real avatarkit bodies for the walkers and the rider (null with GP_CROWDBOXES=1: the box placeholders)
   StatuePool* statuePool = nullptr;  // statues_port.cpp: the GLB statues on their pedestals and Versailles's vases, a child of simRoot (null with GP_NOSTATUES=1)
@@ -385,6 +390,7 @@ struct RidePort::Impl {
 // ---- traffic + crowd ------------------------------------------------------------------------------------------------------------
 namespace {
 constexpr int CAP_CAR = 700, CAP_BUS = 120, CAP_TWO = 200, CAP_WALK = 900, CAP_CYCLE = 250;
+constexpr int RIDE_VARIANTS = 1;  // two-wheelers.ts:50 VARIANTS: kit bodies per ride pose (each is ~5 draw calls in the TS; one MultiMesh here)
 }  // namespace
 
 static void makeFleet(Node3D* root, RidePort::Impl::Fleet& f, const char* name, Ref<ArrayMesh> mesh, Ref<Shader> sh, int cap) {
@@ -450,7 +456,10 @@ void drawSims(RidePort::Impl& m, double dtDraw) {
       continue;
     }
     if (v.kind == VehicleKind::Bus) { const Size sz = v.size ? *v.size : SIZE_bus; putInstance(m.fBus, v.at.x, y, v.at.z, v.heading, pitch, sz.wid, 1, sz.len, cr, cg, cb, 0); }
-    else if (v.ride != TwoWheel::None && m.scoot) putInstance(m.fTwoM[(int)v.ride], v.at.x, y, v.at.z, v.heading, pitch, 1, 1, 1, cr, cg, cb, 0);  // two-wheelers.ts machine(): true size
+    else if (v.ride != TwoWheel::None && m.scoot) {
+      putInstance(m.fTwoM[(int)v.ride], v.at.x, y, v.at.z, v.heading, pitch, 1, 1, 1, cr, cg, cb, 0);  // two-wheelers.ts machine(): true size
+      if (m.ridersFitted && m.crowdF) m.ridePending.push_back({(int)v.ride, (long)v.id, v.at.x, y, v.at.z, v.heading, pitch});  // two-wheelers.ts:247 its rider at the mount (drawn once the crowd's begin() has cleared the frame)
+    }
     else if (v.ride != TwoWheel::None) { const Size sz = v.size ? *v.size : TWO_SIZE[(int)v.ride]; putInstance(m.fTwo, v.at.x, y, v.at.z, v.heading, pitch, sz.wid, 1, sz.len, cr, cg, cb, 0); }
     else { const Size sz = v.size ? *v.size : SIZE_car; putInstance(m.fCar, v.at.x, y, v.at.z, v.heading, pitch, sz.wid, 1, sz.len, cr, cg, cb, 0); }
   }
@@ -458,6 +467,20 @@ void drawSims(RidePort::Impl& m, double dtDraw) {
   if (m.cars) { m.cars->drawParked([rc](double x, double z) { return rc->heightAt(x, z); }, m.haveOut ? m.out.at.x : m.camX, m.haveOut ? m.out.at.z : m.camZ); m.cars->end(); }
   DSM("parked");
   if (m.crowdF) m.crowdF->begin(dtDraw, m.haveOut ? m.out.at.x : m.camX, m.haveOut ? m.out.at.z : m.camZ);
+  if (m.scoot && m.crowdF && !m.ridersFitted) {   // two-wheelers.ts:151 the machines fitted to the first body of each pose: rebuilt (stand-in rider boxes gone) once all three poses have their body
+    geo::twowheel::Fit fit[4]; bool all = true;
+    for (int k = 0; k < 4; k++) all = all && m.crowdF->rideFit(k, fit[k]);
+    if (all) {
+      for (int k = 0; k < 4; k++) {
+        Ref<ArrayMesh> nm = machineMesh(k, &fit[k]);
+        nm->surface_set_material(0, m.fTwoM[k].mm->get_mesh()->surface_get_material(0));
+        m.fTwoM[k].mm->set_mesh(nm);
+      }
+      m.ridersFitted = true;
+    }
+  }
+  if (m.crowdF) for (const auto& r : m.ridePending) m.crowdF->drawRide(r.kind, r.id, r.x, r.y, r.z, r.heading, r.pitch);
+  m.ridePending.clear();
   for (auto& wp : m.crowd->all()) {
     const Walker& w = *wp;
     if (m.gmats.L && gp::layersHides(*m.gmats.L, w.edgeId)) continue;  // game.ts:4155 crowd.all.filter(!tunnels.hides(w.edgeId))
@@ -482,6 +505,7 @@ void drawSims(RidePort::Impl& m, double dtDraw) {
   }
   DSM("trams");
   if (m.statuePool) m.statuePool->tick(dtDraw, m.haveOut ? m.out.at.x : m.camX, m.haveOut ? m.out.at.z : m.camZ);  // statues.ts update(eye): the nearest figures loaded off-thread, placed a few a tick
+  gp::entTick(m.simRoot, dtDraw, m.haveOut ? m.out.at.x : m.camX, m.haveOut ? m.out.at.z : m.camZ, [rc](double x, double z) { return rc->heightAt(x, z); });  // street-entertainers.ts update
   DSM("statues");
   if (m.skyLife) { cityport::SkyCam sc; sc.have = m.haveCam; sc.x = m.camX; sc.y = m.camY; sc.z = m.camZ; sc.fx = m.camFx; sc.fy = m.camFy; sc.fz = m.camFz; m.skyLife->update(dtDraw, m.haveOut ? m.out.at.x : m.camX, m.haveOut ? m.out.at.z : m.camZ, sc); }  // game.ts:4159 birds.update / :4177 aircraft.update(dt, at)
   DSM("sky");
@@ -492,7 +516,7 @@ void drawSims(RidePort::Impl& m, double dtDraw) {
   m.blobs.end();   // (after the trains: life.ts:742 each drawn car lays its blob inside the same begin / end)
   DSM("end"); if (geo::profOn() && nowMs() - t0 > 30) std::fprintf(stderr, "GP_PROFILE draw %.1f ms:%.*s\n", nowMs() - t0, dsmLen, dsmBuf);
   m.nCars = m.fCar.n; m.nBuses = m.fBus.n; m.nTwo = m.fTwo.n + m.fTwoM[0].n + m.fTwoM[1].n + m.fTwoM[2].n + m.fTwoM[3].n; m.nWalk = m.fWalk.n; m.nCycle = m.fCycle.n;
-  m.maxCars = std::max(m.maxCars, m.nCars + m.nBuses + m.nTwo); m.maxWalk = std::max(m.maxWalk, m.nWalk + m.nCycle);
+  m.maxTwo = std::max(m.maxTwo, m.nTwo); m.maxCars = std::max(m.maxCars, m.nCars + m.nBuses + m.nTwo); m.maxWalk = std::max(m.maxWalk, m.nWalk + m.nCycle);
   m.drawMs += nowMs() - t0;
 }
 }  // namespace
@@ -652,6 +676,7 @@ Dictionary RidePort::get_stats() const {
   s["fringe_tiles"] = (int64_t)m.fringeTiles.load(); s["fringe_tris"] = (int64_t)m.fringeTris.load();
   s["overhead_rails"] = (int64_t)m.ground.overhead.builtRails(); s["overhead_tris"] = (int64_t)m.ground.overhead.builtTris();
   s["terraces_built"] = (int64_t)m.ground.terraces.builtTerraces(); s["terrace_seats"] = (int64_t)m.ground.terraces.builtSeats();
+  if (m.crowdF) { s["riders_drawn"] = (int64_t)m.crowdF->ridersDrawn(); s["riders_max"] = (int64_t)m.crowdF->ridersDrawnMax(); s["rider_bodies"] = (int64_t)m.crowdF->rideBodiesBuilt(); s["riders_fitted"] = (int64_t)m.ridersFitted; s["two_max"] = (int64_t)m.maxTwo; }
   if (m.crowdF) { s["diners_placed"] = (int64_t)m.crowdF->dinersPlaced(); s["diners_drawn"] = (int64_t)m.crowdF->dinersDrawn(); s["diner_bodies"] = (int64_t)m.crowdF->dinerVariants(); }
   if (m.crowdF) { s["crowd_built"] = (int64_t)m.crowdF->built(); s["crowd_drawn"] = (int64_t)m.crowdF->drawnNow(); s["crowd_max"] = (int64_t)m.crowdF->drawnMax(); s["crowd_bake_ms"] = m.crowdF->bakeMs(); s["crowd_rider"] = m.crowdF->riderReady(); }
   s["sim_avg_ms"] = m.simSteps ? m.simMs / (double)m.simSteps : 0.0; s["sim_max_ms"] = m.maxSimMs; s["draw_avg_ms"] = m.frames ? m.drawMs / (double)m.frames : 0.0;
@@ -942,7 +967,7 @@ void RidePort::_job() {
         if (m.veg.ready) {
           const geo::TileData* td = city.tileAt(key);
           geo::CityData* bc = &city;
-          if (td) out->veg = m.veg.tile(*td, k.first, k.second, m.TILE, [bc](double x, double z) { return bc->heightAt(x, z); }, &out->extra.decks);
+          if (td) out->veg = m.veg.tile(*td, k.first, k.second, m.TILE, [bc](double x, double z) { return bc->heightAt(x, z); }, &out->extra.decks, &out->extra.lmPlants);
           sp::addLeafPart(out->extra, out->veg.leaf, key);  // vegetation.ts:180 the tile's tree shade
         }
       } else {
@@ -1167,7 +1192,7 @@ void RidePort::_process(double delta) {
         return geo::sim::TrackDir{side > 0 ? 1 : -1, bestD, geo::sim::laneOf(*bestE), false};
       };
     }
-    { const char* cb = std::getenv("GP_CROWDBOXES"); if (!(cb && *cb && std::string(cb) != "0")) m.crowdF.reset(new cityport::CrowdFleet(m.simRoot, paris, m.rider, !m.simpleGround && m.ground.terraces.wantsDiners() ? gq::cfg().cafeDinerBodies : 0)); }
+    { const char* cb = std::getenv("GP_CROWDBOXES"); if (!(cb && *cb && std::string(cb) != "0")) m.crowdF.reset(new cityport::CrowdFleet(m.simRoot, paris, m.rider, !m.simpleGround && m.ground.terraces.wantsDiners() ? gq::cfg().cafeDinerBodies : 0, m.scoot ? RIDE_VARIANTS : 0)); }
     ready = true;
     emit_signal("ride_ready");
   }
@@ -1277,6 +1302,7 @@ void RidePort::_process(double delta) {
         if (m.skyLife) m.skyLife->tileOut((long)it->first.first * 100003L + it->first.second);
         if (m.trams) m.trams->tileOut((long)it->first.first * 100003L + it->first.second);
         if (m.crowdF) m.crowdF->dropDinerSeats((long)it->first.first * 100003L + it->first.second);  // cafe-diners.ts dropTile
+        gp::entDropTile(m.simRoot, (long)it->first.first * 100003L + it->first.second);  // street-entertainers.ts layer release
         m.tiles.erase(it); m.unloaded++;
         break;
       }
@@ -1354,6 +1380,7 @@ void RidePort::_process(double delta) {
         if (m.skyLife) m.skyLife->tileIn((long)k.first * 100003L + k.second, k.first, k.second, std::move(t.sky));
         if (m.trams) m.trams->tileIn((long)k.first * 100003L + k.second, t.rails, t.tramStops);
         if (m.crowdF) m.crowdF->setDinerSeats((long)k.first * 100003L + k.second, t.extra.seats);  // cafe-diners.ts setTile: the tile's taken chairs (an empty list clears a rebuilt tile's)
+        gp::entSetTile(m.simRoot, (long)k.first * 100003L + k.second, t.extra.entSpots);  // street-entertainers.ts layer build: the tile's acts
         m.tiles[k] = m.curRoot; m.built++; m.sumTileMs += t.ms; m.maxTileMs = std::max(m.maxTileMs, t.ms);
         m.cur.reset(); m.curRoot = nullptr;
       }

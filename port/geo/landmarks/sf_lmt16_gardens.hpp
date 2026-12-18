@@ -1,5 +1,5 @@
 // lmT16: sf/dahlia-dell.ts (dahliaDell), sf/civic-plaza.ts (civicCenterPlaza). Line-by-line; `// file.ts:N` tags.
-// out.plants (dahlia plant requests) is not a MeshBuilder channel in the port: documented no-op. out.grounds / out.decks go to MeshBuilder.
+// out.plants (dahlia plant requests) fills MeshBuilder.plants; out.grounds / out.decks go to MeshBuilder.
 #pragma once
 #include <algorithm>
 #include <array>
@@ -51,6 +51,7 @@ inline void dahliaDell(MeshBuilder& out, const Fit& fit) {
     for (const auto& p : PATHS) if (!(distToLine(x + AT[0], z + AT[1], p) > 3)) return false;
     return true;
   };
+  int k = 0;  // dahlia-dell.ts:35
   for (double r : RINGS) {
     const int n = (int)jsMax(16, jsRound((2 * M_PI * r) / 1.2));
     for (int i = 0; i < n; i++) {
@@ -66,7 +67,24 @@ inline void dahliaDell(MeshBuilder& out, const Fit& fit) {
       if (!clear(mx, mz)) continue;
       out.quad({{P(a0, r - BED / 2), P(a1, r - BED / 2), P(a1, r + BED / 2), P(a0, r + BED / 2)}}, {0, 1, 0}, UVQ, SOIL, 0);
     }
-    // dahlia-dell.ts:61 the dahlias are out.plants requests: not a MeshBuilder channel here, no geometry
+    // dahlia-dell.ts:49 the dahlias: two staggered rows along the bed
+    const double drs[2] = {-0.42, 0.42}, offs[2] = {0, 0.5};
+    for (int ri = 0; ri < 2; ri++) {
+      const double dr = drs[ri], off = offs[ri];
+      const double rr = r + dr;
+      const int m = (int)jsRound((2 * M_PI * rr) / PITCH);
+      for (int j = 0; j < m; j++) {
+        const double a = ((j + off) / m) * M_PI * 2;
+        const double x = jsSin(a) * rr, z = jsCos(a) * rr;
+        double nearWalk = INFINITY;
+        for (int q = 0; q < 4; q++) nearWalk = jsMin(nearWalk, std::fabs(jsSin(a - (q * M_PI) / 2)) * rr);
+        if (nearWalk < WALK / 2 + 0.6 || !clear(x, z)) continue;
+        ++k;
+        const double sv = jsSin(k * 12.9898) * 43758.5453;
+        const double h = 0.95 + 0.55 * (sv - std::floor(sv));
+        PlantReq q; q.x = x; q.z = z; q.species = "dahlia"; q.h = h; q.spin = k * 2.399; out.plants.push_back(q);
+      }
+    }
   }
 }
 

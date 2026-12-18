@@ -17,6 +17,7 @@
 #include "parts.hpp"
 #include "tower.hpp"
 #include "paris_batch11_buildings.hpp"
+#include "signage.hpp"
 
 namespace geo {
 namespace montsud_atlantique_ts {
@@ -295,7 +296,13 @@ struct A {
     return best;
   }
   // atlantique.ts:205 A sign centred on edge i. signText is the MeshBuilder.signs side channel: no geometry here.
-  static void signOn(MeshBuilder&, const Ring&, int, const char*, double, double, const Rgb&, double = 0.15) {}
+  static void signOn(MeshBuilder& out, const Ring& r, int i, const char* text, double y, double h, const Rgb& c, double proud = 0.15) {
+    const P2 a = r[(size_t)i], b = r[(size_t)(i + 1) % r.size()];
+    const double L = jsHypot({b.x - a.x, b.z - a.z}), tx = (b.x - a.x) / L, tz = (b.z - a.z) / L;
+    const double mx = (a.x + b.x) / 2 + tz * proud, mz = (a.z + b.z) / 2 - tx * proud;
+    SignTextOpts o; o.heading = jsAtan2(tz, -tx); o.lit = true;
+    signText(out, text, mx, y, mz, h, c, o);
+  }
   // atlantique.ts:212
   static TowerFace face(FaceKind kind, const char* wall, const char* glass, double floor, double pitch, double solid, const char* material, double depth = 0.25, bool continuous = false) {
     TowerFace f;

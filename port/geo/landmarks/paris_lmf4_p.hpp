@@ -10,6 +10,7 @@
 #include "fit.hpp"
 #include "models.hpp"
 #include "paris_venues_bowl.hpp"
+#include "signage.hpp"
 
 namespace geo {
 namespace lmf4 {
@@ -140,6 +141,7 @@ inline void accorArena(MeshBuilder& out, const Fit& fit) {
   box(out, 0, g + hh / 2 - 0.25, zf + 6 * k, hw, hh / 2 + 0.25, 6 * k, GLASS, glass);
   for (int i = 0; i <= 16; i++) box(out, -hw + (2 * hw * i) / 16, g + hh / 2, zf - 0.05, 0.12, hh / 2, 0.12, STONE, metal);
   box(out, 0, g + hh + 0.4, zf + 5 * k, hw + 2, 0.4, 7 * k, STONE, conc);
+  signText(out, "ACCOR ARENA", 0, g + hh + 2.2, zf - 2 * k - 0.1, 2.2 * k, Rgb{0.95, 0.95, 0.93}, M_PI);  // accor-arena.ts:160
 
   const double px0 = hx - 2;
   const double px1 = hx + 18 * k;

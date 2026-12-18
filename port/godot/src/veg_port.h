@@ -432,7 +432,7 @@ class VegShared {
     plantClear.push_back(ring);
   }
   /** `decks`: the raised decks of the landmarks this tile owns (game.ts:4183: trees.addDeck, plants.addDeck), planted at their own height with the tile */
-  VegTile tile(const geo::TileData& td, int tx, int tz, double TILE, const std::function<double(double, double)>& h, const std::vector<lmk::Output::Deck>* decks = nullptr) {
+  VegTile tile(const geo::TileData& td, int tx, int tz, double TILE, const std::function<double(double, double)>& h, const std::vector<lmk::Output::Deck>* decks = nullptr, const std::vector<lmk::Output::Plant>* lmPlants = nullptr) {
     VegTile out;
     if (!ready) return out;
     const Cfg& C = cfg();
@@ -523,6 +523,13 @@ class VegShared {
         std::vector<geo::veg::Planted> list = d.hasKeepOff ? geo::veg::bedPlanting(d.ring, {x0, z0, x1, z1}) : geo::veg::plantTile({area}, {x0, z0, x1, z1}, nullptr, nullptr, nullptr, false);
         for (geo::veg::Planted& p : list) p.y = d.y;
         plants.byTile.push_back({"deck:" + std::to_string(k), std::move(list)});
+      }
+      // plants.ts:398 addPlants: the landmarks' own named plants (species at height h, spin, dy), one list
+      if (lmPlants && !lmPlants->empty()) {
+        std::vector<geo::veg::Planted> list;
+        for (const lmk::Output::Plant& q : *lmPlants) { geo::veg::Planted p; p.x = q.x; p.z = q.z; p.s = q.h; p.spin = q.spin; p.species = q.species; if (q.hasDy) p.dy = q.dy; list.push_back(std::move(p)); }
+        if (C.log) UtilityFunctions::print(String("VEG landmark plants ") + String::num_int64((int64_t)list.size()));
+        plants.byTile.push_back({"lm:" + geo::tileKeyStr(tx, tz), std::move(list)});
       }
       const geo::veg::Plants::Out po = plants.update(std::nullopt);
       for (const std::string& id : po.order) {

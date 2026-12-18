@@ -1,6 +1,6 @@
 // landmarks/paris/batch2/fronts.ts — hospital gates (tenon, trousseau, rothschild, debre, foch) and carmesChurch. `// fronts.ts:N` tags.
 // batch2/tag.ts's `block` (kit block + a surface tag) is batch2_tag::block, qualified at every call because ADL would also find geo::block.
-// The sign() over the lintel is the signs side channel: omitted (no-op).
+// The sign() over the lintel is a real signs call (SignSpec, signage.hpp).
 #pragma once
 #include <string>
 #include "kit.hpp"
@@ -9,6 +9,7 @@
 #include "js_trig.hpp"
 #include "models.hpp"
 #include "paris_palaces_common.hpp"
+#include "signage.hpp"
 
 namespace geo {
 namespace batch2_tag {
@@ -24,7 +25,7 @@ inline const Rgb IRON = hex("#23272a");  // fronts.ts:13
 struct GateOpts { bool clock = false, modern = false; };
 
 // fronts.ts:19 — a hospital's gate: two piers and a lodge either side, a lintel, the railings running off
-inline void gate(MeshBuilder& out, const Fit& fit, const std::string& /*name*/, const char* wall, const char* stone, const GateOpts& o) {
+inline void gate(MeshBuilder& out, const Fit& fit, const std::string& name, const char* wall, const char* stone, const GateOpts& o) {
   const double y = fit.grade.value_or(0);
   const Rgb W = hex(wall), S = hex(stone);
   const palaces::Pal p = palette(stone);
@@ -54,16 +55,18 @@ inline void gate(MeshBuilder& out, const Fit& fit, const std::string& /*name*/, 
     pedimentOn(out, Face::mz, -1, -2.1, 2.1, top + 2.2, 1.1, 0.25, shade(S, 1.05));
     clockOn(out, Face::mz, -1, 0, top + 1.1, 0.75, p);
   }
-  // fronts.ts:46 — sign(): signs side channel, omitted
+  // fronts.ts:46 the lintel's name
+  SignSpec sp; sp.type = "flat"; sp.text = name; sp.h = 0.62; sp.face = "grotesque"; sp.colour = o.modern ? Rgb{0.15, 0.3, 0.55} : Rgb{0.13, 0.14, 0.17}; sp.tracking = 0.12; sp.lit = "none"; sp.w = 2 * HW - 0.8;
+  sign(out, sp, signPoint(0, y + H + 0.1, -1.26, SIGN_PI));
 }
 }  // namespace fronts_ts
 
 // fronts.ts:49-53
-inline void tenonGate(MeshBuilder& out, const Fit& fit) { fronts_ts::gate(out, fit, "HOPITAL TENON", "#a5694a", "#ddd3bd", {true, false}); }
-inline void trousseauGate(MeshBuilder& out, const Fit& fit) { fronts_ts::gate(out, fit, "HOPITAL TROUSSEAU", "#a5694a", "#d8cdb8", {true, false}); }
-inline void rothschildGate(MeshBuilder& out, const Fit& fit) { fronts_ts::gate(out, fit, "HOPITAL ROTHSCHILD", "#c9b89a", "#ddd3bd", {false, false}); }
-inline void debreGate(MeshBuilder& out, const Fit& fit) { fronts_ts::gate(out, fit, "HOPITAL ROBERT-DEBRE", "#e8e5de", "#f0eee8", {false, true}); }
-inline void fochGate(MeshBuilder& out, const Fit& fit) { fronts_ts::gate(out, fit, "HOPITAL FOCH", "#d8cfbc", "#e5decd", {false, true}); }
+inline void tenonGate(MeshBuilder& out, const Fit& fit) { fronts_ts::gate(out, fit, "H\u00d4PITAL TENON", "#a5694a", "#ddd3bd", {true, false}); }
+inline void trousseauGate(MeshBuilder& out, const Fit& fit) { fronts_ts::gate(out, fit, "H\u00d4PITAL TROUSSEAU", "#a5694a", "#d8cdb8", {true, false}); }
+inline void rothschildGate(MeshBuilder& out, const Fit& fit) { fronts_ts::gate(out, fit, "H\u00d4PITAL ROTHSCHILD", "#c9b89a", "#ddd3bd", {false, false}); }
+inline void debreGate(MeshBuilder& out, const Fit& fit) { fronts_ts::gate(out, fit, "H\u00d4PITAL ROBERT-DEBR\u00c9", "#e8e5de", "#f0eee8", {false, true}); }
+inline void fochGate(MeshBuilder& out, const Fit& fit) { fronts_ts::gate(out, fit, "H\u00d4PITAL FOCH", "#d8cfbc", "#e5decd", {false, true}); }
 
 // fronts.ts:60 — SAINT-JOSEPH-DES-CARMES: the Italian front in two orders, a nave with chapels, the dome at the crossing
 inline void carmesChurch(MeshBuilder& out, const Fit& fit) {

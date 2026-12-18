@@ -6,6 +6,7 @@
 #include <functional>
 #include <vector>
 #include "kit.hpp"
+#include "signage.hpp"
 #include "fit.hpp"
 #include "models.hpp"
 #include "paris_rivegauche_common.hpp"
@@ -22,7 +23,6 @@ inline const std::array<V2, 4> UV = {{{0, 0}, {1, 0}, {1, 1}, {0, 1}}};
 inline void quad(MeshBuilder& out, const std::array<V3, 4>& q, const V3& n, const Rgb& c, double tag = FIXED) { out.quad(q, n, UV, c, tag); }  // stations.ts:24
 // rivegauche/common.ts:66 cap
 inline void cap(MeshBuilder& out, const Ring& ring, double y, const Rgb& c, double tag = FIXED) { capPolygonWithHoles(out, modern_ts::wound({ring}), y, c, tag); }
-inline void signText(MeshBuilder&, const char*, double, double, double, double, const Rgb&) {}  // parts.ts signText: a documented no-op
 using At = std::function<double(double, double)>;
 
 // stations.ts:27
@@ -151,7 +151,7 @@ inline void nanterreUniversite(MeshBuilder& out, const Fit& fit) {
     beam(out, {top[0], top[1] + 0.95, z - 1.1}, {-46, yb + 0.95, z - 1.1}, 0.05, STEEL);
     beam(out, {top[0], top[1] + 0.95, z + 1.1}, {-46, yb + 0.95, z + 1.1}, 0.05, STEEL);
   }
-  signText(out, "NANTERRE UNIVERSITE", 4, rise(P2{4, -30.35}) + 0.28, -30.45, 0.42, Rgb{0.14, 0.2, 0.42});
+  signText(out, "NANTERRE UNIVERSIT\xC3\x89", 4, rise(P2{4, -30.35}) + 0.28, -30.45, 0.42, Rgb{0.14, 0.2, 0.42}, M_PI);
   const Rgb glassRoof = hex("#65757a"), under = hex("#c9c6bc");  // stations.ts:163
   auto canopy = [&](double ax, double az, double bx, double bz) { platformRoof(out, {ax, az}, {bx, bz}, 2.6, at, 4.6, glassRoof, under, 13); };
   canopy(-30, -14, -112, -20.5);
@@ -246,7 +246,7 @@ inline void pontCardinet(MeshBuilder& out, const Fit& fit) {
   block(out, 2.2, 11, Z0 + 0.3, -3, g - 0.5, g + 6.15, CREAM);
   block(out, 3, 10.2, Z0 - 0.22, Z0 + 0.1, g + 6.15, g + 7.5, TRIM);
   block(out, 3.3, 9.9, Z0 - 0.26, Z0 - 0.1, g + 6.3, g + 7.3, hex("#8b6b45"));
-  signText(out, "PONT CARDINET", 6.6, g + 6.8, Z0 - 0.3, 0.46, Rgb{0.93, 0.89, 0.74});
+  signText(out, "PONT CARDINET", 6.6, g + 6.8, Z0 - 0.3, 0.46, Rgb{0.93, 0.89, 0.74}, M_PI);
   gable(out, 8.2, -9.5, g + 6, g + 12, 5.2, 9.5, TRIM, COPPER, RED, RGLASS);
   block(out, 2.2, 13.4, -9.5, 0, g, g + 6, CREAM);
   const double hy = g + 6.2;  // stations.ts:279

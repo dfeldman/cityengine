@@ -83,7 +83,7 @@ void ExtrasBuilder::init(const geo::CityData& cd, geo::City& city, const std::st
   std::fprintf(stderr, "[extras] cliff zones=%zu fountains=%zu (by landmark, skipped: %ld) sea=%s\n", m.zones.size(), m.fountains.size(), m.skippedLandmark, m.sea ? "set" : "none");
 }
 
-void ExtrasBuilder::appendWater(TileGround& out, const std::vector<geo::water::Feature>& features, double x, double y, double z, double rot, const std::string& name) {
+void ExtrasBuilder::appendWater(TileGround& out, const std::vector<geo::water::Feature>& features, double x, double y, double z, double rot, const std::string& name, double scale) {
   geo::water::Meshes ms = geo::water::raise(features);
   const double c = std::cos(rot), s = std::sin(rot);
   struct K { geo::MeshBuilder* b; const char* mat; int pri; };
@@ -92,12 +92,25 @@ void ExtrasBuilder::appendWater(TileGround& out, const std::vector<geo::water::F
     if (b.indices.empty()) continue;
     for (size_t i = 0; i + 2 < b.positions.size(); i += 3) {
       const double lx = b.positions[i], ly = b.positions[i + 1], lz = b.positions[i + 2];
-      b.positions[i] = x + lx * c + lz * s; b.positions[i + 1] = y + ly; b.positions[i + 2] = z - lx * s + lz * c;
+      b.positions[i] = x + (lx * c + lz * s) * scale; b.positions[i + 1] = y + ly * scale; b.positions[i + 2] = z + (-lx * s + lz * c) * scale;
     }
     Part p; p.name = std::string("water:") + k.mat + ":" + name; p.mat = k.mat; p.pri = k.pri;
     p.d = pack(b, false);  // CUSTOM0 only (BJS_COLOR)
     out.parts.push_back(std::move(p));
   }
+}
+
+void ExtrasBuilder::appendLandmarkWater(TileGround& out, const lmk::Output& lm, const std::string& name) {
+  if (lm.water.empty() || std::getenv("GP_NOLMWATER")) return;
+  std::vector<geo::water::Feature> fs;
+  for (const lmk::Output::Water& w : lm.water) {
+    geo::water::Feature f; f.kind = (geo::water::Feature::Kind)w.kind; f.hasLand = w.hasLand; f.land = w.land; f.width = w.width; f.spread = w.spread; f.out = w.out; f.drop = w.drop; f.y = w.y; f.r = w.r;
+    for (int i = 0; i < 3; i++) { f.at[i] = w.at[i]; f.v[i] = w.v[i]; f.a[i] = w.a[i]; f.b[i] = w.b[i]; f.colour[i] = w.colour[i]; }
+    for (size_t i = 0; i + 1 < w.ring.size(); i += 2) f.ring.push_back({w.ring[i], w.ring[i + 1]});
+    fs.push_back(std::move(f));
+  }
+  if (std::getenv("GP_LMWATERLOG")) std::fprintf(stderr, "[extras] landmark water %s: %zu features at %.1f,%.1f,%.1f\n", name.c_str(), fs.size(), lm.waterAt[0], lm.waterAt[1], lm.waterAt[2]);
+  appendWater(out, fs, lm.waterAt[0], lm.waterAt[1], lm.waterAt[2], lm.waterAt[3], name, lm.waterAt[4]);
 }
 
 void ExtrasBuilder::tile(const std::string& key, int tx, int tz, TileGround& out) {

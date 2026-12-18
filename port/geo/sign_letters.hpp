@@ -19,6 +19,8 @@ struct Glyphs {
   double base = 48, W = 2048, H = 2048;
   std::array<double, 2> blank{16, 16}, solid{56, 16};
   std::vector<std::unordered_map<uint32_t, Glyph>> styles;
+  // the landmark page (glyphs-lm.json, port/tools/sign-glyphs-lm.mjs) only: per style the capital H's height and the alphabetic baseline's drop below the boxes' middle line (px at base), and "face|weight|italic" -> style
+  std::vector<double> cap, drop; std::unordered_map<std::string, int> lm;
   bool ok() const { return styles.size() >= 10; }
   static Glyphs fromJson(const Json& j) {
     Glyphs g;
@@ -32,7 +34,9 @@ struct Glyphs {
         m[(uint32_t)std::stoul(kv.first)] = q;
       }
       g.styles.push_back(std::move(m));
+      g.cap.push_back(s.has("cap") ? s["cap"].n : 0); g.drop.push_back(s.has("drop") ? s["drop"].n : 0);
     }
+    if (j.has("lm")) for (const auto& kv : j["lm"].o) g.lm[kv.first] = (int)kv.second.n;
     return g;
   }
   /** a glyph of `style`, else of the plain sans (7), else null */

@@ -116,7 +116,30 @@ inline void alcatrazWaterTower(MeshBuilder& out, const Fit&) {
   prism(out, 0, 0, LEG - 0.3, LEG, R + 0.6, 16, AL_BLACK, metal);
   prism(out, 0, 0, LEG, LEG + 8, R, 20, RUSTY, metal);
   prism(out, 0, 0, LEG + 8, LEG + 10.2, R + 0.15, 20, RUSTY, metal, 0.3);
-  // alcatraz.ts:66 the red lettering: sign() calls only push onto out.signs (documented no-op), so nothing is drawn
+  // alcatraz.ts:74 the red lettering of the 1969 occupation: each word its own flat sign laid tangent to the tank at its angle
+  const Rgb RED{0.66, 0.14, 0.12};
+  const std::vector<std::pair<std::string, double>> lines = {{"PEACE AND FREEDOM", 0.48}, {"WELCOME", 0.85}, {"HOME OF THE FREE", 0.5}, {"INDIAN LAND", 0.66}};
+  for (size_t k = 0; k < lines.size(); k++) {
+    const std::string& text = lines[k].first;
+    const double h = lines[k].second;
+    const double y = LEG + 6.7 - (double)k * 1.55;
+    std::vector<std::string> words;
+    { size_t st = 0; while (true) { const size_t sp = text.find(' ', st); if (sp == std::string::npos) { words.push_back(text.substr(st)); break; } words.push_back(text.substr(st, sp - st)); st = sp + 1; } }
+    std::vector<double> ww;
+    for (const std::string& wd : words) ww.push_back((double)wd.length() * h * 0.85);
+    const double gap = h * 0.5;
+    double sum = 0;
+    for (const double q : ww) sum = sum + q;
+    const double total = sum + gap * (double)(words.size() - 1);
+    double arc = -total / 2;
+    for (size_t j = 0; j < words.size(); j++) {
+      const double a = (arc + ww[j] / 2) / R;
+      arc += ww[j] + gap;
+      const double r = R + 0.06;
+      SignSpec ss; ss.type = "flat"; ss.text = words[j]; ss.h = h; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = RED; ss.lit = "none"; ss.w = ww[j];
+      sign(out, ss, signPoint(jsSin(a) * r, y, -jsCos(a) * r, jsAtan2(jsSin(a), -jsCos(a))));
+    }
+  }
 }
 
 inline bool build(const std::string& k, MeshBuilder& out, const Fit& f) {

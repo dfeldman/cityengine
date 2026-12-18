@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "sf_van_ness.hpp"
+#include "signage.hpp"
 
 namespace geo {
 namespace lmt26_ts {
@@ -181,7 +182,10 @@ inline void foxPlaza(MeshBuilder& out, const Fit& fit) {
         V::slab(out, e, e.L / 2 - hw, e.L / 2 + hw, -0.7, 4.2, 4.0, 5.9, BUFF, tc);
         V::quad(out, {V::P3(e, e.L / 2 - hw + 0.3, 3.6, 3.98), V::P3(e, e.L / 2 - hw + 0.3, 0.1, 3.98), V::P3(e, e.L / 2 + hw - 0.3, 0.1, 3.98), V::P3(e, e.L / 2 + hw - 0.3, 3.6, 3.98)},
                 V3{0, -1, 0}, Rgb{1, 0.93, 0.78}, EMIT);
-        // the '95' lettering is a sign() side channel: no mesh
+        {  // van-ness.ts:560
+          SignSpec ss; ss.type = "flat"; ss.text = "95"; ss.h = 0.9; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = Rgb{0.2, 0.18, 0.16}; ss.lit = "none";
+          sign(out, ss, signPoint(V::at(e, e.L / 2, 4.25).x, 4.95, V::at(e, e.L / 2, 4.25).z, e.heading));
+        }
       } else {
         for (const double u : {0.5, e.L - 0.5}) V::slab(out, e, u - 0.5, u + 0.5, -0.7, 0.75, 0, yBase, BUFF, tc);
       }
@@ -302,7 +306,10 @@ inline void nourse(MeshBuilder& out, const Fit& fit) {
     V::archivolt(out, eHay, up, 2.2, 4.0, 1.0, 0.35, 0.55, 0.4, Rgb{0.86, 0.78, 0.62}, V::T.terracotta, 7);
     V::archHead(out, eHay, up, 2.2, 4.0, 1.0, 0.37, Rgb{0.62, 0.52, 0.36}, V::T.terracotta, 7);
     V::slab(out, eHay, up - pw - 0.3, up + pw + 0.3, 0, 0.75, 5.6, 6.3, Rgb{0.86, 0.79, 0.65}, V::T.terracotta);
-    // the AUDITORIUM frieze is a sign() side channel: no mesh
+    {  // van-ness.ts:918
+      SignSpec ss; ss.type = "flat"; ss.text = "AUDITORIUM"; ss.h = 0.42; ss.face = "roman"; ss.colour = Rgb{0.4, 0.3, 0.2}; ss.tracking = 0.18; ss.lit = "none"; ss.w = pw * 1.7;
+      sign(out, ss, signPoint(V::at(eHay, up, 0.77).x, 5.95, V::at(eHay, up, 0.77).z, eHay.heading));
+    }
     for (const double q : {-1.3, 1.3}) {
       V::slab(out, eHay, up + q - 1.0, up + q + 1.0, 0.35, 0.5, 6.8, 10.6, Rgb{0.86, 0.79, 0.65}, V::T.terracotta);
       V::panel(out, eHay, up + q - 0.75, up + q + 0.75, 0.51, 7.0, 9.7, Rgb{0.16, 0.17, 0.18}, V::T.glass);
@@ -460,7 +467,11 @@ inline void orpheum(MeshBuilder& out, const Fit& fit) {
                 V3{eM.tx * sgn, 0, eM.tz * sgn}, Rgb{1, 0.9, 0.62}, EMIT);
       }
     }
-    // the vertical ORPHEUM lettering on the blade is a sign() side channel: no mesh
+    const P2 pm = V::at(eM, ub + sgn * 0.48, 1.3);  // van-ness.ts:1087
+    {  // van-ness.ts:1088
+      SignSpec ss; ss.type = "flat"; ss.text = "ORPHEUM"; ss.h = 1.15; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = gold; ss.vertical = true; ss.lit = "self";
+      sign(out, ss, signPoint(pm.x, (8.2 + Hf + 8.5) / 2, pm.z, jsAtan2(eM.tx * sgn, eM.tz * sgn)));
+    }
   }
   const P2 crown = V::at(eM, ub, 1.3);
   prism(out, crown.x, crown.z, Hf + 8.5, Hf + 9.6, 1.2, 8, bronze, V::T.metal, 0.5);
@@ -472,7 +483,15 @@ inline void orpheum(MeshBuilder& out, const Fit& fit) {
   V::panel(out, eM, mu - mw / 2 + 0.2, mu + mw / 2 - 0.2, 3.22, 5.25, 6.45, Rgb{0.94, 0.9, 0.76}, EMIT);
   V::quad(out, {V::P3(eM, mu - mw / 2 + 0.2, 3.0, 4.98), V::P3(eM, mu - mw / 2 + 0.2, 0.2, 4.98), V::P3(eM, mu + mw / 2 - 0.2, 0.2, 4.98), V::P3(eM, mu + mw / 2 - 0.2, 3.0, 4.98)},
           V3{0, -1, 0}, Rgb{1, 0.92, 0.72}, EMIT);
-  // the marquee's two lettered signs are sign() side channels: no mesh
+  const P2 mp = V::at(eM, mu, 3.26);  // van-ness.ts:1101
+  {  // van-ness.ts:1102
+    SignSpec ss; ss.type = "flat"; ss.text = "ORPHEUM"; ss.h = 0.5; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = Rgb{0.12, 0.12, 0.14}; ss.lit = "back"; ss.w = mw - 1;
+    sign(out, ss, signPoint(mp.x, 6.05, mp.z, eM.heading));
+  }
+  {  // van-ness.ts:1104
+    SignSpec ss; ss.type = "flat"; ss.text = "BROADWAY SF"; ss.h = 0.32; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = Rgb{0.12, 0.12, 0.14}; ss.lit = "back"; ss.w = mw - 1;
+    sign(out, ss, signPoint(mp.x, 5.5, mp.z, eM.heading));
+  }
 }
 
 }  // namespace lmt26_ts

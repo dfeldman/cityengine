@@ -11,6 +11,7 @@
 #include "kit.hpp"
 #include "models.hpp"
 #include "paris_louvre_palace.hpp"
+#include "signage.hpp"
 #include "../jsnum.hpp"
 #include "../js_trig.hpp"
 
@@ -328,9 +329,10 @@ inline void seat(MeshBuilder& out, const Fit& fit, double turn, const P& origin,
   MeshBuilder q;
   try { build(q); } catch (...) { ground = [](double, double) { return 0.0; }; throw; }
   ground = [](double, double) { return 0.0; };
-  const size_t first = out.positions.size() / 3;
+  const size_t first = out.positions.size() / 3, firstSign = out.signs.size();
   louvre::into(out, q, origin, c, s);
   for (size_t i = first; i < out.positions.size() / 3; i++) out.positions[i * 3 + 1] += lift;
+  for (size_t i = firstSign; i < out.signs.size(); i++) out.signs[i].y += lift;  // :66
   for (const Grove& g : groves) {
     double su = 0, sv = 0;
     for (const P& p : g.ring) su += p[0];
@@ -361,8 +363,12 @@ inline void bar(MeshBuilder& q, const V3& a, const V3& b, double r, const Rgb& c
     q.quad({Pt(a, s1, s2), Pt(a, t1, t2), Pt(b, t1, t2), Pt(b, s1, s2)}, {n[0] / nl, n[1] / nl, n[2] / nl}, UV, col, PLAIN);
   }
 }
-// :95 text(): signText is a documented no-op (out.signs side channel)
-inline void text(MeshBuilder&, const Face&, double, double, double, const char*, double, const Rgb&) {}
+// :94 heading(), :95 text()
+inline double heading(const Face& f) { return jsAtan2(f.n[0], f.n[1]); }
+inline void text(MeshBuilder& q, const Face& f, double s, double y, double d, const char* t, double h, const Rgb& col) {
+  const V3 p = at(f, s, y, d);
+  signText(q, t, p[0], p[1], p[2], h, col, heading(f));
+}
 
 struct Prof { std::vector<Row> rows; std::vector<double> bands; double eave = 0, pitch = 0, mod = 0; };  // :101
 struct Arcade { double w, spring, top; };

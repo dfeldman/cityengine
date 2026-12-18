@@ -12,6 +12,7 @@
 #include "../jsnum.hpp"
 #include "../js_trig.hpp"
 #include "../js_atrig.hpp"
+#include "signage.hpp"
 
 namespace geo {
 namespace sf_lmt17_margot_ts {
@@ -175,7 +176,9 @@ inline void theMargot(MeshBuilder& out, const Fit& fit) {
   for (double s : {-1.0, 1.0}) {
     const double fx = sc.x + front.tx * s * 0.21, fz = sc.z + front.tz * s * 0.21;
     boxAlong(out, fx, (sy0 + sy1) / 2, fz, sOut / 2 - 0.16, (sy1 - sy0) / 2 - 0.16, 0.02, sh, SIGN_BLUE, FIXED_T);
-    // signText('THE MARGOT') is the signs side channel: no geometry
+    const double lx = sc.x + front.tx * s * 0.24, lz = sc.z + front.tz * s * 0.24;  // margot.ts:222
+    SignTextOpts o; o.vertical = true; o.heading = s > 0 ? sh : sh + M_PI; o.lit = true;
+    signText(out, "THE MARGOT", lx, (sy0 + sy1) / 2, lz, 1.45, SIGN_WHITE, o);
   }
   for (double y : {sy0 + 0.6, sy1 - 0.6}) slab(out, front, su - 0.08, su + 0.08, y - 0.08, y + 0.08, 0, 0.35, FRAME_C, FIXED_T);
   (void)SIGN_WHITE;
@@ -268,7 +271,11 @@ inline void metreon_135_fourth(MeshBuilder& out, const Fit& fit) {
     if (L > cornerL) { cornerL = L; cornerEdge = i; }
   }
   if (cornerEdge < 0) cornerEdge = (mainEdge + 1) % n;
-  // (the METREON, AMC and IMAX wordmarks are sign() calls: the signs side channel, no geometry)
+  {  // metreon.ts:177
+    SignSpec ss; ss.type = "flat"; ss.text = "METREON"; ss.h = jsMax(1.8, H * 0.05); ss.face = "block"; ss.weight = "bold"; ss.colour = Rgb{0.14, 0.14, 0.15}; ss.lit = "front";
+    SignPlace w; w.ring = ring; w.edge = mainEdge; w.y = roofMain * 0.88; w.along = 0.5;
+    sign(out, ss, w);
+  }
   const EdgeAt cE = edgeAt(ring, cornerEdge);
   const double panelY0 = canopyY + 0.5;
   const double panelY1 = roofMain * 0.72;
@@ -276,6 +283,16 @@ inline void metreon_135_fourth(MeshBuilder& out, const Fit& fit) {
   const double panelU1 = cE.L * 0.88;
   mosaic(out, cE, panelU0, panelU1, panelY0, panelY1, (int)jsMax(6, jsRound((panelU1 - panelU0) / 2)),
          (int)jsMax(4, jsRound((panelY1 - panelY0) / 2)), {PALE, PANEL_MID, {0.68, 0.68, 0.67}}, T_METAL, 0.03);
+  {  // metreon.ts:191
+    SignSpec ss; ss.type = "flat"; ss.text = "AMC"; ss.h = jsMax(1.4, H * 0.032); ss.face = "block"; ss.weight = "bold"; ss.colour = Rgb{0.80, 0.09, 0.10}; ss.lit = "self";
+    SignPlace w; w.ring = ring; w.edge = cornerEdge; w.y = roofMain * 0.60; w.along = 0.5;
+    sign(out, ss, w);
+  }
+  {  // metreon.ts:193
+    SignSpec ss; ss.type = "flat"; ss.text = "IMAX"; ss.h = jsMax(1.0, H * 0.022); ss.face = "condensed"; ss.weight = "bold"; ss.colour = Rgb{0.09, 0.27, 0.60}; ss.lit = "self";
+    SignPlace w; w.ring = ring; w.edge = cornerEdge; w.y = roofMain * 0.60 - jsMax(1.4, H * 0.032) * 1.4; w.along = 0.5;
+    sign(out, ss, w);
+  }
   int greenEdge = mainEdge;
   for (int i : streetEdges) if (i != mainEdge && i != cornerEdge) { greenEdge = i; break; }
   const EdgeAt gE = edgeAt(ring, greenEdge);

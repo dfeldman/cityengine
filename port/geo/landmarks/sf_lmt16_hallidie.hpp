@@ -12,6 +12,7 @@
 #include "../jsnum.hpp"
 #include "../js_trig.hpp"
 #include "../js_atrig.hpp"
+#include "signage.hpp"
 
 namespace geo {
 namespace lmt16 {
@@ -182,9 +183,11 @@ inline void escalators(MeshBuilder& out, const P& street, const P& floor) {
 }
 
 // hallidie-plaza.ts:158 pylon: the 'BART' / name sign texts are documented no-ops
-inline void pylon(MeshBuilder& out, const Fit& fit, double x, double z, double heading) {
+inline void pylon(MeshBuilder& out, const Fit& fit, double x, double z, double heading, const char* name) {
   const double metal = surfaceTag("metal");
   const double fx = jsSin(heading), fz = jsCos(heading);
+  const double g = ground(fit, x, z);
+  const Rgb WHITE{0.95, 0.95, 0.93};  // hallidie-plaza.ts:49
   upright(out, fit, x, z, [&]() {
     prism(out, x, z, 0, 4.2, 0.32, 4, STEEL, metal);
     for (double s : {1.0, -1.0}) {
@@ -192,6 +195,11 @@ inline void pylon(MeshBuilder& out, const Fit& fit, double x, double z, double h
       box(out, x + fx * 0.25 * s, 3.05, z + fz * 0.25 * s, 0.24, 0.1, 0.24, MUNI_RED, EMIT);
     }
   });
+  for (double s : {1.0, -1.0}) {  // hallidie-plaza.ts:243 (signs are not draped with the mesh: the ground goes into their height)
+    const double px = x + fx * 0.5 * s, pz = z + fz * 0.5 * s, h = s > 0 ? heading : heading + M_PI;
+    { SignTextOpts o; o.lit = true; o.heading = h; signText(out, "BART", px, g + 3.55, pz, 0.2, WHITE, o); }
+    signText(out, name, px, g + 2.3, pz, 0.22, Rgb{0.15, 0.16, 0.17}, h);
+  }
 }
 
 // hallidie-plaza.ts:174 concourseDoors (POWELL ST STATION signText: no-op)
@@ -200,6 +208,8 @@ inline void concourseDoors(MeshBuilder& out, const Fit& fit, double x, double z,
   const double fx = jsSin(heading), fz = jsCos(heading), tx = fz, tz = -fx;
   const auto at = [&](double u, double y, double f) -> V3 { return {x + tx * u + fx * f, y, z + tz * u + fz * f}; };
   const double H = jsMax(2.8, streetOver(fit, {x, z}, {-fx, -fz}) + 1.0);
+  const double g = ground(fit, x + fx * 0.6, z + fz * 0.6);  // :259
+  const Rgb WHITE{0.95, 0.95, 0.93};  // hallidie-plaza.ts:49
   upright(out, fit, x + fx * 0.6, z + fz * 0.6, [&]() {
     for (double s : {-1.0, 1.0}) strut(out, at(s * (w / 2 + 0.3), 0, 0.2), at(s * (w / 2 + 0.3), H, 0.2), 0.6, 0.4, GRANITE, granite);
     strut(out, at(-w / 2 - 0.6, (2.3 + H) / 2, 0.2), at(w / 2 + 0.6, (2.3 + H) / 2, 0.2), 0.4, H - 2.3, GRANITE, granite);
@@ -211,6 +221,8 @@ inline void concourseDoors(MeshBuilder& out, const Fit& fit, double x, double z,
     const V3 bq = at(w / 2 - 0.1, 0, 0.42);
     box(out, bq[0], (2.3 + H) / 2, bq[2], 0.2, 0.2, 0.02, BART_BLUE, EMIT);
   });
+  const V3 sq = at(-0.4, 0, 0.42);  // :273 the station's name on the lintel, lit
+  { SignTextOpts o; o.lit = true; o.heading = heading; signText(out, "POWELL ST STATION", sq[0], g + (2.3 + H) / 2, sq[2], 0.26, WHITE, o); }
 }
 
 // hallidie-plaza.ts:205
@@ -296,8 +308,8 @@ inline void hallidiePlaza(MeshBuilder& out, const Fit& fit) {
   concourseDoors(out, fit, 35.8, 18.2, NW, 4.2);
   lift(out, fit, 27.2, 13.4, NW, 17.6);
   kiosk(out, fit);
-  pylon(out, fit, 16.5, -4.8, (3 * M_PI) / 4);
-  pylon(out, fit, 51.5, 30.5, (3 * M_PI) / 4);
+  pylon(out, fit, 16.5, -4.8, (3 * M_PI) / 4, "POWELL");
+  pylon(out, fit, 51.5, 30.5, (3 * M_PI) / 4, "POWELL");
 }
 
 }  // namespace hallidie_ts

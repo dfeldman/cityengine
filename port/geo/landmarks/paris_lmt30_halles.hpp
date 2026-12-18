@@ -1,5 +1,5 @@
 // lmT30: paris/venues/halles-garden.ts (+ halles-garden-layout.ts, generated). Line-by-line; `// halles-garden.ts:N` tags.
-// out.plants (the accent plants of each bed) is a MeshBuilder side channel: a documented no-op, so ACCENT/spin are not drawn.
+// out.plants (the accent plants of each bed) fills MeshBuilder.plants.
 #pragma once
 #include <cmath>
 #include <functional>
@@ -47,6 +47,17 @@ inline void bed(MeshBuilder& out, const lmt30_halles_layout_ts::Bed& b, int i, c
     out.quad({{{xa0, g(xa0, z0) + y, z0}, {xa1, g(xa1, z0) + y, z0}, {xb1, g(xb1, z1) + y, z1}, {xb0, g(xb0, z1) + y, z1}}}, {0, 1, 0}, UVQ, c, FOLIAGE);
   }
   for (size_t k = 0; k < b.hedge.size(); k += 4) hedge(out, b.hedge[k], b.hedge[k + 1], b.hedge[k + 2], b.hedge[k + 3], g);
+  // halles-garden.ts:31 what stands in the beds (the plant library's species)
+  struct Acc { const char* species; double h; };
+  static const Acc ACCENT[6][2] = {{{"karikomi", 1}, {"lavender", 0.7}}, {{"hydrangea", 1.1}, {"karikomi", 1.3}}, {{"lavender", 0.7}, {"rosemary", 0.9}},
+                                   {{"azalea", 1}, {"karikomi", 0.9}}, {{"heather", 0.6}, {"hydrangea", 1}}, {{"rhododendron", 1.5}, {"heather", 0.6}}};
+  const Acc* kinds = ACCENT[i % 6];
+  for (size_t k = 0; k < b.plants.size(); k += 2) {
+    const Acc& a = kinds[((k / 2) * 7 + (k >> 3)) % 3 == 0 ? 1 : 0];
+    const double v = 0.85 + 0.3 * std::fmod((double)(k / 2) * 0.618, 1);
+    PlantReq q; q.x = b.plants[k]; q.z = b.plants[k + 1]; q.species = a.species; q.h = a.h * v; q.spin = (double)(k / 2) * 2.399;
+    out.plants.push_back(q);
+  }
 }
 
 inline Ring ringOf(const std::vector<double>& a) {  // :85

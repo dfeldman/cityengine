@@ -1,6 +1,6 @@
 // landmarks/paris/versailles/salle-de-bal.ts — the Bosquet de la Salle de Bal: sunken oval amphitheatre with turf gradins, hedge, east cascade of rockwork
 // and gilded torcheres. Complete line-by-line port; `// salle-de-bal.ts:N` tags. Names live in geo::salle_de_bal_ts. `out.water.push` (pools, sheets,
-// splashes) is a documented no-op (water side channel).
+// splashes) goes to MeshBuilder.water.
 #pragma once
 #include <algorithm>
 #include <array>
@@ -106,16 +106,23 @@ inline void versaillesSalleDeBal(MeshBuilder& out, const Fit& fit) {
   int seed = 0;
   auto edgeX = [&](int j) -> double { return cx0 + j * C_DEPTH; };
   const double hw0 = jsMin(C_HALF, chord(edgeX(0)));
+  auto rectPool = [&](double x0, double x1, double hz, double yy) {  // :100
+    out.water.push_back(water::poolF({{x0, c.z - hz}, {x1, c.z - hz}, {x1, c.z + hz}, {x0, c.z + hz}}, yy, {0.34, 0.45, 0.43}));
+  };
   tblock(out, edgeX(0) - 3.4, edgeX(0) - 2.6, c.z - hw0 - 0.4, c.z + hw0 + 0.4, y - 0.4, y + 0.35, STONE, ash);
   tblock(out, edgeX(0) - 3.4, edgeX(0), c.z - hw0 - 0.4, c.z - hw0, y - 0.4, y + 0.35, STONE, ash);
   tblock(out, edgeX(0) - 3.4, edgeX(0), c.z + hw0, c.z + hw0 + 0.4, y - 0.4, y + 0.35, STONE, ash);
+  rectPool(edgeX(0) - 2.6, edgeX(0), hw0, y + 0.22);  // :109
   for (int j = 0; j < C_TIERS; j++) {
     const double x0 = edgeX(j), x1 = j == C_TIERS - 1 ? jsMax(x0 + C_DEPTH, c.x + A - 1.5) : edgeX(j + 1);
     const double hw = jsMin(C_HALF, chord(x1 - 0.3)), top = (j + 1) * C_RISE;
     tblock(out, x0, x1, c.z - hw, c.z + hw, y - 0.4, y + top, shade(ROCK, 0.7), rockT);
     tblock(out, x0 - 0.35, x0 + 0.3, c.z - hw, c.z + hw, y + top - 0.25, y + top + 0.08, shade(ROCK, 1.1), rockT);
     for (const double s : {-1.0, 1.0}) tblock(out, x0 - 0.2, x1, c.z + s * hw - (s > 0 ? 0 : C_WALL * 0.8), c.z + s * hw + (s > 0 ? C_WALL * 0.8 : 0), y - 0.4, y + top + 0.7 + (hash(j, s) * 0.3), shade(ROCK, 0.85), rockT);
-    // salle-de-bal.ts:117-121 trough pool, falls sheet and splash: water side channel, documented no-ops
+    rectPool(x0 + C_TROUGH, x1 - 0.2, hw - C_TROUGH, y + top + 0.03);  // :116 the trough on top
+    const double hwl = hw - 0.2;
+    out.water.push_back(water::sheetF({x0 - 0.3, y + top + 0.03, c.z + hwl}, {x0 - 0.3, y + top + 0.03, c.z - hwl}, 0.3, C_RISE + (j == 0 ? 0.1 : 0.03)));
+    out.water.push_back(water::splashF({x0 - 0.8, y + (j == 0 ? 0.22 : j * C_RISE + 0.03), c.z}, jsMin(hwl, 6) * 0.35));
     const int n = (int)jsMax(2, jsRound(2 * hw * CR_PER));
     for (int i = 0; i < n; i++) {
       const double zz = c.z - hw + 0.4 + ((double)i / (n - 1)) * (2 * hw - 0.8) + (hash(i, j) - 0.5) * 0.6;

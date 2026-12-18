@@ -1,22 +1,19 @@
 // landmarks/paris/monuments/common.ts — the monument kit: walls from a plan, domes turned on a profile, drums ringed by arches or columns,
 // a horseman, a figure, vaults. Complete line-by-line port; `// common.ts:N`. Names live in geo::monuments.
-// (`FIXED` and `UV` are re-exported by the TS: geo::FIXED and UVQ are the same values.) `signText` (parts.ts) is in parts.hpp as a no-op.
+// (`FIXED` and `UV` are re-exported by the TS: geo::FIXED and UVQ are the same values.) `signText` (parts.ts) is geo::signText (signage.hpp).
 #pragma once
 #include <functional>
 #include <optional>
 #include <vector>
 #include "paris_palaces_common.hpp"
+#include "signage.hpp"
 
 namespace geo {
 namespace monuments {
 
 using palaces::fitted;
 
-// parts.ts:113 signText(out, text, cx, cy, z, h, c, opts): the TS draws a real typeface through `sign()` onto MeshBuilder.signs and no geometry
-// (signage.hpp); a documented no-op here, as `sign()` is. (Lives here until parts.hpp takes it; geo::signText.)
-}  // namespace monuments
-inline void signText(MeshBuilder& /*out*/, const std::string& /*text*/, double /*cx*/, double /*cy*/, double /*z*/, double /*h*/, const Rgb& /*c*/, double /*heading*/ = 0) {}
-namespace monuments {
+
 
 // (C++ convenience, not in the TS: the `{ order, tier, heading, tag, trim }` object literal classicalColumn takes)
 inline ColumnOpts colOpts(ColumnOrder order, ColumnTier tier, std::optional<double> heading = std::nullopt, std::optional<double> tag = std::nullopt,

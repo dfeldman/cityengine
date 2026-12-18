@@ -1,6 +1,5 @@
 // landmarks/paris/palais-garnier.ts — palaisGarnier (row 44 of port/LANDMARKS-50.md). Line-by-line port; `// palais-garnier.ts:N` tags.
-// Side channels: sign() (the frieze words and the ACADEMIE/CHOREGRAPHIE labels) is a documented no-op (signage.hpp); its SignPlace
-// has no x/z/heading, so the word() call sites are omitted rather than faked. TS `F` (the front plane) is `Fz` here: `F` is the Face alias.
+// Side channels: the frieze words are real sign() calls (signage.hpp). TS `F` (the front plane) is `Fz` here: `F` is the Face alias.
 #pragma once
 #include <algorithm>
 #include <array>
@@ -14,6 +13,7 @@
 #include "models.hpp"
 #include "paris_minor_sculpt.hpp"
 #include "paris_palaces_common.hpp"
+#include "signage.hpp"
 #include "../js_trig.hpp"
 
 namespace geo {
@@ -199,9 +199,14 @@ inline void front(MeshBuilder& q) {
   block(q, -19.4, 19.4, Fz - 0.55, LZ, CAP, FRIEZE, TRIM);
   for (const double s : {-1.0, 1.0}) block(q, s > 0 ? 19.4 : -33.4, s > 0 ? 33.4 : -19.4, Fz - 1.55, LZ, CAP, FRIEZE, TRIM);
   block(q, -19.4, 19.4, Fz - 0.7, Fz, CAP + 0.25, CAP + 0.95, hex("#8c6a4a"));
-  // the frieze words (ACADEMIE NATIONALE DE MUSIQUE; CHOREGRAPHIE; POESIE LYRIQUE) are sign() side-channel calls: no-op here
+  const auto word = [&](const char* text, double x, double wd, double z) {  // palais-garnier.ts:177
+    SignSpec sp; sp.type = "flat"; sp.text = text; sp.h = 0.5; sp.w = wd; sp.face = "roman"; sp.colour = GOLD; sp.tracking = 0.2; sp.lit = "none";
+    sign(q, sp, signPoint(x, CAP + 0.35, z, SIGN_PI));
+  };
+  word("ACAD\u00c9MIE NATIONALE DE MUSIQUE", 0, 22, Fz - 0.74);
   for (const double s : {-1.0, 1.0}) {
     block(q, s > 0 ? 21 : -32, s > 0 ? 32 : -21, Fz - 1.7, Fz, CAP + 0.25, CAP + 0.95, hex("#8c6a4a"));
+    word(s < 0 ? "CHOR\u00c9GRAPHIE" : "PO\u00c9SIE LYRIQUE", s * 26.4, 8.4, Fz - 1.74);
   }
   block(q, -19.6, 19.6, Fz - 0.9, LZ, FRIEZE - 0.2, FRIEZE + 0.3, shade(STONE, 1.08));
 

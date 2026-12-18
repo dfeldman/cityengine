@@ -74,6 +74,11 @@ inline void wharfSign(MeshBuilder& out, const Fit&) {
   for (double side : {1.0, -1.0}) {  // :155
     const V3 nn{n[0] * side, 0, n[2] * side}, uu{u[0] * side, 0, u[2] * side};  // :156
     ellipse(out, add(C, nn, 0.1), uu, up, nn, R - 0.28, R - 0.28, 48, CREAM, CT);  // :158
+    const V3 f = add(C, nn, 0.12);  // :158
+    {
+      SignSpec ss; ss.type = "flat"; ss.text = "FISHERMANS WHARF"; ss.hasRing = true; ss.ringBelow = "OF SAN FRANCISCO"; ss.h = 0.3; ss.w = (R - 0.3) * 2; ss.face = "didone"; ss.weight = "bold"; ss.colour = INK; ss.panel = CREAM; ss.lit = "front"; ss.tracking = 0.05;  // :158
+      sign(out, ss, signPoint(f[0], f[1], f[2], side > 0 ? H : H + SIGN_PI));
+    }
     crab(out, add(C, nn, 0.14), uu, up, nn, 1.5, SHELL, SHELLD, CT);  // :164
   }
 }
@@ -130,10 +135,18 @@ inline void skystarWheel(MeshBuilder& out, const Fit&) {
   }
   for (double x : {-CW, CW}) for (double z : {CZ0, CZ1}) tube(out, {x, 0, z}, {x, crest(x, z == CZ0 ? 1 : 0), z}, 0.14, 8, WHITE, MT);  // :234
   for (double x : {-4.5, 4.5}) tube(out, {x, 0, CZ1}, {x, crest(x, 0), CZ1}, 0.12, 8, WHITE, MT);  // :235
+  for (const double side : {1.0, -1.0}) {  // :233
+    SignSpec ss; ss.type = "flat"; ss.text = "SKYSTAR"; ss.h = 1.1; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = Rgb{1.0, 0.84, 0.45}; ss.lit = "self"; ss.tracking = 0.35;
+    sign(out, ss, signPoint(0, crest(0, 0) + 0.85, CZ1 + 0.2 * side, side > 0 ? SIGN_PI : 0.0));
+  }
   tube(out, {-4.2, crest(0, 0) + 0.2, CZ1}, {4.2, crest(0, 0) + 0.2, CZ1}, 0.05, 6, WHITE, MT);  // :239
   box(out, -CW - 2.2, 1.3, CZ1 + 2, 1.4, 1.3, 1.2, WHITE, MT);  // :241
   box(out, -CW - 2.2, 2.75, CZ1 + 2, 1.6, 0.15, 1.4, RED, MT);  // :242
   box(out, -CW - 2.2, 1.6, CZ1 + 0.79, 1.0, 0.5, 0.02, {0.25, 0.3, 0.35}, GL);  // :243
+  {  // :240
+    SignSpec ss; ss.type = "flat"; ss.text = "TICKETS"; ss.h = 0.3; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = Rgb{1, 1, 1}; ss.panel = RED; ss.lit = "back";
+    sign(out, ss, signPoint(-CW - 2.2, 2.75, CZ1 + 0.58, SIGN_PI));
+  }
 }
 
 // wharf-carnival.ts:251 PIER 39's GATE over the walkway in from the Embarcadero
@@ -155,6 +168,10 @@ inline void pier39Gate(MeshBuilder& out, const Fit&) {
   box(out, 0, TOP - 0.15, 0.2, HALF + 0.7, 0.2, 0.14, TIMBER, WT);  // :270
   box(out, 0, TOP + 1.05, 0, 4.9, 0.95, 0.12, WHITE, MT);  // :272
   box(out, 0, TOP + 1.05, 0, 4.75, 0.82, 0.16, BLUE, MT);  // :273
+  for (const double side : {1.0, -1.0}) {  // :273
+    SignSpec ss; ss.type = "flat"; ss.text = "PIER 39"; ss.h = 1.0; ss.face = "didone"; ss.weight = "bold"; ss.colour = WHITE; ss.lit = "front"; ss.tracking = 0.08;  // :274
+    sign(out, ss, signPoint(0, TOP + 1.0, side * 0.2, side > 0 ? 0.0 : SIGN_PI));
+  }
 }
 
 // wharf-carnival.ts:305 The SAN FRANCISCO CAROUSEL at the end of Pier 39 (the turning decks and horses go to MeshBuilder::rotors)
@@ -256,6 +273,10 @@ inline void pier39Stage(MeshBuilder& out, const Fit&) {
   out.quad({{{0, 7.55, 0}, {0.8, 7.4, 0}, {0.8, 7.4, 0}, {0, 7.2, 0}}}, {0, 0, 1}, UVQ, RED, WT);  // :411
   out.quad({{{0, 7.55, 0}, {0, 7.2, 0}, {0.8, 7.4, 0}, {0.8, 7.4, 0}}}, {0, 0, -1}, UVQ, RED, WT);  // :412
   box(out, 0, 4.75, -2.55, 1.6, 0.35, 0.06, BLUE, WT);  // :414
+  {  // :415
+    SignSpec ss; ss.type = "flat"; ss.text = "PIER 39"; ss.h = 0.4; ss.face = "didone"; ss.weight = "bold"; ss.colour = WHITE; ss.lit = "front";
+    sign(out, ss, signPoint(0, 4.72, -2.62, SIGN_PI));
+  }
   for (double sx : {-1.0, 1.0}) {  // :417
     const double bx = sx * 6.2, bz = -0.5;  // :418
     for (int k = 0; k < 8; k++) {  // :419
@@ -365,6 +386,11 @@ inline void boudinBakery(MeshBuilder& out, const Fit& fit) {
     const V3 q = P(k * 5, 0, 0);  // :718
     box(out, q[0], H + RISE + 1.4, q[2], 0.08, 0.9, 0.08, STEEL, MT);  // :719
   }
+  const V3 rs = P(0, 0, H + RISE);  // :713
+  for (const double side : {1.0, -1.0}) {  // :717
+    SignSpec ss; ss.type = "flat"; ss.text = "BOUDIN"; ss.h = 2.4; ss.w = 13; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = RED; ss.lit = "self"; ss.tracking = 0.05;  // :718
+    sign(out, ss, signPoint(rs[0] + (along ? 0 : side * 0.15), H + RISE + 2.6, rs[2] + (along ? side * 0.15 : 0), along ? (side > 0 ? 0.0 : SIGN_PI) : (side > 0 ? SIGN_PI / 2 : -SIGN_PI / 2)));  // :719
+  }
   int front = 0;
   double bestL = 0;  // :726
   for (int i = 0; i < (int)ring.size(); i++) { const EdgeAt e = edgeAt(ring, i); if (e.nz < -0.3 && e.L > bestL) { bestL = e.L; front = i; } }  // :727
@@ -381,6 +407,9 @@ inline void boudinBakery(MeshBuilder& out, const Fit& fit) {
     if (i == front) {  // :738
       out.quad({{at(e.L * 0.25, G + 0.15, 0), at(e.L * 0.75, G + 0.15, 0), at(e.L * 0.75, G + 0.15, 1.6), at(e.L * 0.25, G + 0.15, 1.6)}}, {0, 1, 0}, UVQ, {0.4, 0.38, 0.35}, WT);  // :739
       out.quad({{at(e.L * 0.25, G - 0.2, 1.6), at(e.L * 0.75, G - 0.2, 1.6), at(e.L * 0.75, G + 0.35, 1.6), at(e.L * 0.25, G + 0.35, 1.6)}}, {e.nx, 0, e.nz}, UVQ, RED, WT);  // :740
+      const V3 mid = at(e.L * 0.5, G + 0.07, 1.64);  // :741
+      SignSpec ss; ss.type = "flat"; ss.text = "Restaurant & Bar Upstairs"; ss.h = 0.22; ss.face = "roman"; ss.colour = Rgb{0.96, 0.94, 0.88}; ss.lit = "front";  // :742
+      sign(out, ss, signPoint(mid[0], mid[1], mid[2], e.heading));
     }
   }
 }
@@ -406,6 +435,12 @@ inline void boudinSilo(MeshBuilder& out, const Fit&) {
     lozenge(out, c, u, up, n, 2.1, 1.5, 0.12, RED, CT, 28);  // :767
     ellipse(out, add(c, n, 0.08), u, up, n, 1.6, 1.05, 28, CREAM, CT);  // :768
     for (int k = -3; k <= 3; k++) tube(out, add(add(c, n, 0.1), add({0, -2.2, 0}, u, -2.35 + k * 0.06)), add(add(c, n, 0.1), add({0, 1.6, 0}, u, -2.35 + k * 0.12)), 0.05, 4, GOLD, CT);  // :769
+    {
+      SignSpec s1; s1.type = "flat"; s1.text = "BOUDIN"; s1.h = 0.5; s1.face = "didone"; s1.weight = "bold"; s1.colour = RED; s1.panel = CREAM; s1.lit = "front";  // :769
+      sign(out, s1, signPoint(c[0] + n[0] * 0.12, 12.85, c[2] + n[2] * 0.12, face));
+      SignSpec s2; s2.type = "flat"; s2.text = "SOURDOUGH"; s2.h = 0.32; s2.face = "didone"; s2.weight = "bold"; s2.colour = RED; s2.panel = CREAM; s2.lit = "front";  // :770
+      sign(out, s2, signPoint(c[0] + n[0] * 0.12, 12.05, c[2] + n[2] * 0.12, face));
+    }
   }
 }
 
@@ -435,6 +470,10 @@ inline void crabStand(MeshBuilder& out, const Fit&) {
     out.quad({{{x0, 2.6, -D - 0.5}, {x1, 2.6, -D - 0.5}, {x1, 2.35, -D - 0.5}, {x0, 2.35, -D - 0.5}}}, {0, 0, -1}, UVQ, k % 2 ? Rgb{0.96, 0.96, 0.94} : Rgb{0.78, 0.12, 0.12}, WT);  // :808
   }
   box(out, 0, 3.35, -D - 0.45, W * 0.8, 0.35, 0.05, {0.12, 0.2, 0.42}, WT);  // :810
+  {  // :809
+    SignSpec ss; ss.type = "flat"; ss.text = "CRAB \xC2\xB7 SHRIMP \xC2\xB7 CHOWDER"; ss.h = 0.28; ss.w = W * 1.5; ss.face = "slab"; ss.weight = "bold"; ss.colour = Rgb{0.98, 0.95, 0.85}; ss.lit = "front";
+    sign(out, ss, signPoint(0, 3.35, -D - 0.52, SIGN_PI));
+  }
 }
 
 inline bool has(const std::string& key) {  // :813 WHARF_CARNIVAL (ported subset)

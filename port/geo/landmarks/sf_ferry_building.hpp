@@ -6,6 +6,7 @@
 #include "kit.hpp"
 #include "parts.hpp"
 #include "../js_trig.hpp"
+#include "signage.hpp"
 
 namespace geo {
 namespace ferry {
@@ -57,7 +58,10 @@ inline void ferryBuilding(MeshBuilder& out, const Fit& fit) {
   const struct { const char* text; double cx, w; } signs[2] = {{"PORT OF", 26, 21}, {"SAN FRANCISCO", -38, 42}};
   for (const auto& sg : signs) {
     const double cx = sg.cx, w = sg.w;
-    // sign(out, {type:'flat', text, h: cap, w, ...}, {x: cx, y: sy, z: sz, heading: 0}): signs side channel, no geometry.
+    {  // :79
+      SignSpec ss; ss.type = "flat"; ss.text = sg.text; ss.h = cap; ss.w = w; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = Rgb{0.13, 0.13, 0.14}; ss.lit = "self"; ss.standoff = 0.15; ss.twoSided = true;
+      sign(out, ss, signPoint(cx, sy, sz, 0.0));
+    }
     box(out, cx, sy - cap / 2 - 0.5, sz - 0.1, w / 2 + 0.6, 0.12, 0.12, DARK, 0);
     box(out, cx, sy + cap / 2 + 0.4, sz - 0.1, w / 2 + 0.6, 0.08, 0.08, DARK, 0);
     const double n = jsRound(w / 3);

@@ -328,15 +328,24 @@ const fd = openSync(OUT, 'w')
 let nLines = 0
 // closed on exit, so blocks appended at the end of this file still write (do not add a closeSync below)
 process.on('exit', () => { closeSync(fd); console.log(`${nLines} lines → ${OUT}`) })
-// R (rotors, each with its own sub-mesh), GR (grounds), DK (decks): only when non-empty, so every other record stays byte-identical
+// R (rotors, each with its own sub-mesh), GR (grounds), DK (decks), W (water), PL (plants): only when non-empty, so every other record stays byte-identical
 const mesh = (m: MeshBuilder): Record<string, unknown> => ({
   P: m.positions, N: m.normals, U: m.uvs, C: m.colors, I: m.indices,
   ...(m.rotors.length ? { R: m.rotors.map((r) => ({ x: r.x, y: r.y, z: r.z, nx: r.nx, ny: r.ny ?? 0, nz: r.nz, rpm: r.rpm, mesh: mesh(r.mb) })) } : {}),
   ...(m.grounds.length ? { GR: m.grounds } : {}),
   ...(m.decks.length ? { DK: m.decks } : {}),
+  ...(m.water.length ? { W: m.water } : {}),  // moving water features (water.ts WaterFeature), raw
+  ...(m.signs.length ? { SG: m.signs } : {}),  // signs the model asked for (signage.ts PlacedSign), raw; an undefined optional drops out. emit() keeps SG only for SG_PORTED names (SGALL=1 keeps all)
+  ...(m.plants.length ? { PL: m.plants } : {}),  // library plants (buildings.ts plants), raw; an undefined dy drops out. emit() keeps PL only for PL_PORTED names
 })
 const ONLY = process.env.LMONLY ? new Set(process.env.LMONLY.split(',')) : null  // LMONLY=key,key: scratch golden of just those names
-const emit = (o: unknown): void => { if (ONLY && !ONLY.has((o as any).name)) return; writeSync(fd, JSON.stringify(o) + '\n'); nLines++ }
+// builders whose C++ port fills MeshBuilder.plants (and so compare PL); all nine listed ports fill them (pier27Plaza, teaGardenLandscape, jardinPerspective, jardinAnnexes, unescoJardin, dahliaDell, lombardGardens, quaiBranly, hallesGarden)
+const PL_PORTED = new Set<string>(['pier27Plaza', 'teaGardenLandscape', 'jardinPerspective', 'jardinAnnexes', 'unescoJardin', 'dahliaDell', 'lombardGardens', 'quaiBranly', 'hallesGarden'])
+const stripPL = (x: any): void => { if (x && typeof x === 'object') { if (x.P && x.PL) delete x.PL; for (const v of Object.values(x)) stripPL(v) } }
+// builders whose C++ port fills MeshBuilder.signs (and so compare SG): the list lives in port/golden/sg-ported.json (one name array), grown as headers are converted
+const SG_PORTED = new Set<string>(JSON.parse(readFileSync('port/golden/sg-ported.json', 'utf8')))
+const stripSG = (x: any): void => { if (x && typeof x === 'object') { if (x.P && x.SG) delete x.SG; for (const v of Object.values(x)) stripSG(v) } }
+const emit = (o: unknown): void => { if (!PL_PORTED.has((o as any).name)) stripPL(o); if (!SG_PORTED.has((o as any).name) && !process.env.SGALL) stripSG(o); if (ONLY && !ONLY.has((o as any).name)) return; writeSync(fd, JSON.stringify(o) + '\n'); nLines++ }
 
 // ---- deterministic randomness (mulberry32) ----
 let seed = 0x1badf00d

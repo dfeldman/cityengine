@@ -1,7 +1,7 @@
 // landmarks/paris/louvre-palace.ts — THE PALAIS DU LOUVRE, line-by-line. `// louvre-palace.ts:N` tags on every block.
 // File-local constants and helpers live in geo::louvre_palace_ts. The exported helpers the TS exports (into, along, fin, cornice,
 // win, archBars, fig, balus) live in geo::louvre, so palais-chaillot (paris_palais_chaillot.hpp) can include this file.
-// Side channels the MeshBuilder lacks (sign(), clockFace hands) are documented no-ops, as in signage.hpp.
+// Side channels: sign() (the pavilion names, carried by `into`) and the clockFace hands are real (signage.hpp).
 #pragma once
 #include <algorithm>
 #include <cmath>
@@ -11,10 +11,12 @@
 #include <utility>
 #include <vector>
 #include "../js_trig.hpp"
+#include "../js_atrig.hpp"
 #include "../jsnum.hpp"
 #include "kit.hpp"
 #include "models.hpp"
 #include "parts.hpp"
+#include "signage.hpp"
 #include "paris_palaces_common.hpp"
 
 namespace geo {
@@ -248,7 +250,7 @@ inline void lampPost(MeshBuilder& q, double x, double z, double y0) {
 }
 
 // louvre-palace.ts:190 Everything is drawn in a frame of its own (x along, −z out) and set into the plan by this, a turn about y.
-// The TS side channel q.signs is not geometry and is dropped (documented no-op); q.clocks (the hands) are carried, turned the same way.
+// q.signs and q.clocks (the hands) are carried, turned the same way.
 inline void into(MeshBuilder& out, const MeshBuilder& q, const P& a, double c, double s) {
   const size_t base = out.vertexCount();
   const size_t n = q.positions.size();
@@ -261,6 +263,8 @@ inline void into(MeshBuilder& out, const MeshBuilder& q, const P& a, double c, d
   for (double v : q.uvs) out.uvs.push_back(v);
   for (double v : q.colors) out.colors.push_back(v);
   for (uint32_t i : q.indices) out.indices.push_back((uint32_t)base + i);
+  { const double th = jsAtan2(s, c);  // :213 (signs and clock hands are not geometry: they go with it, turned the same way)
+    for (const PlacedSign& g : q.signs) { PlacedSign o = g; o.x = a[0] + g.x * c - g.z * s; o.z = a[1] + g.x * s + g.z * c; o.heading = g.heading - th; out.signs.push_back(o); } }
   for (const ClockReq& k : q.clocks) {  // :214 clock hands are not geometry: they go with it, turned the same way
     ClockReq o = k; o.x = a[0] + k.x * c - k.z * s; o.z = a[1] + k.x * s + k.z * c; o.nx = k.nx * c - k.nz * s; o.nz = k.nx * s + k.nz * c;
     out.clocks.push_back(o);
@@ -1014,8 +1018,10 @@ inline void grandFront(MeshBuilder& p, const std::string& name, double hw, const
   palaces::archRing(q, 0, 0, 17.4, 1.6, 2, 0.12, TRIM, BAND, 6);
   cornice(q, -hw, hw, 11, 12.2, 0.7, TRIM);
   cornice(q, -6.4, 6.4, 19.4, 20, 0.6, TRIM);
-  // louvre-palace.ts:829 sign(q, {type:'flat', text: name, ...}): the signs side channel is not geometry; documented no-op.
-  (void)name;
+  {  // louvre-palace.ts:829
+    SignSpec ss; ss.type = "flat"; ss.text = name; ss.h = 0.42; ss.w = 4.8; ss.face = "roman"; ss.colour = Rgb{0.82, 0.72, 0.5}; ss.tracking = 0.2; ss.lit = "none";
+    sign(q, ss, signPoint(0, 19.45, -0.63, SIGN_PI));
+  }
   // the clock or a medallion
   if (clock) {
     prism(q, 0, -0.02, 20.2, 23.2, 0.01, 3, TRIM, FIXED);

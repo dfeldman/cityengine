@@ -8,6 +8,7 @@
 #include "sf_lmt2_common.hpp"
 #include "js_atrig.hpp"
 #include "js_tan.hpp"
+#include "signage.hpp"
 
 namespace geo {
 namespace lmt2 {
@@ -310,7 +311,11 @@ inline void properHotel(MeshBuilder& out, const Fit& fit) {
   const double y0 = base + 3;
   const double y1 = base + 20;
   slab(out, market, bu - 0.18, bu + 0.18, 0.3, 1.5, y0, y1, Rgb{0.08, 0.08, 0.09}, T_metal());
-  // nema.ts:405 sign() PROPER x2: signs side channel (no-op)
+  for (const double s : {-1.0, 1.0}) {  // nema.ts:357
+    const P2 q = at(market, bu + s * 0.2, 0.9);
+    SignSpec ss; ss.type = "flat"; ss.text = "PROPER"; ss.h = 0.85; ss.face = "grotesque"; ss.weight = "normal"; ss.colour = Rgb{0.93, 0.91, 0.86}; ss.vertical = true; ss.lit = "self"; ss.tracking = 0.3;
+    sign(out, ss, signPoint(q.x, (y0 + y1) / 2, q.z, jsAtan2(market.tx * s, market.tz * s)));
+  }
   const double lamps[2] = {prow.L * 0.2, prow.L * 0.8};
   for (const double u : lamps) quadOn(out, prow, u - 0.1, u + 0.1, 2.6, 3.0, 0.08, Rgb{1, 0.86, 0.6}, EMIT_);
 }

@@ -1,6 +1,6 @@
 // landmarks/sf/minor/sf-modern-pieces.ts — diSuveroPaxJerusalemme, stahlyFourSeasons, goldsworthyDrawnStone, goldsworthyWoodLine,
 // hepworthPiercedMonolith, pepperIronColumns, zhanWangArtificialRock. Line-by-line; `// sf-modern-pieces.ts:N` tags.
-// stahlyFourSeasons' pool and jets are the MeshBuilder.water side channel: omitted. File-local names in geo::sf_modern_pieces_ts.
+// stahlyFourSeasons' pool and jets go to MeshBuilder.water. File-local names in geo::sf_modern_pieces_ts.
 #pragma once
 #include <array>
 #include <cmath>
@@ -65,7 +65,7 @@ inline void stahlyFourSeasons(MeshBuilder& out, const Fit& fit) {
   const double rimBoxes[4][4] = {{0, pool, pool + rimT, rimT / 2}, {0, -pool, pool + rimT, rimT / 2}, {pool, 0, rimT / 2, pool}, {-pool, 0, rimT / 2, pool}};
   for (const auto& r : rimBoxes) box(out, r[0], y0 + rim / 2 - 0.25, r[1], r[2], rim / 2 + 0.25, r[3], GR, gr);  // :61
   box(out, 0, y0 - 0.3, 0, pool, 0.2, pool, {0.3, 0.32, 0.32}, gr);
-  // :66 the pool is the water side channel: omitted
+  out.water.push_back(water::poolF({{-pool, -pool}, {pool, -pool}, {pool, pool}, {-pool, pool}}, y0 + rim * 0.6, {0.24, 0.34, 0.36}));  // :65
   for (int k = 0; k < blocks; k++) {  // :69
     const double u = std::fmod(k * 0.618, 1) * 2 - 1, v = std::fmod(k * 0.414 + 0.3, 1) * 2 - 1;
     const double h = blockH0 + std::fmod(k * 0.29, 1) * (blockH1 - blockH0);
@@ -82,6 +82,8 @@ inline void stahlyFourSeasons(MeshBuilder& out, const Fit& fit) {
     prof.push_back({0.02, y0 + colH + 0.15});
     LatheOpts o; o.phase = i;
     lathe(out, x, z, prof, 10, bronze, surfaceTag("metal"), o);
+    auto sgn = [](double v) { return v > 0 ? 1.0 : v < 0 ? -1.0 : v; };  // Math.sign
+    out.water.push_back(water::jetF({x, y0 + colH * 0.8, z}, {0.6 * sgn(-x), 0.4, 0.6 * sgn(-z)}, 0.1, 0.3));  // :81
   }
 }
 

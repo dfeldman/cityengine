@@ -20,6 +20,7 @@
 #include <string>
 #include <vector>
 
+namespace lmk { struct Output; }
 namespace geo { struct CityData; class City; struct DrawnWall; namespace ride { struct RideGraph; } namespace shop_interiors { struct Registry; } }
 
 namespace gp {
@@ -34,12 +35,18 @@ struct SignsBuilder {
   /** city.ts:6956 the walls each of a tile's buildings was drawn with (geo::BuildingsEnv::drawn), kept for the last few dozen tiles */
   void addWalls(const std::string& key, std::map<double, std::vector<geo::DrawnWall>>&& drawn);
   void tile(const std::string& key, int tx, int tz, TileGround& out);
+  /** landmarks.ts:1852 raiseSigns: the signs a placed landmark asked for (MeshBuilder.signs, port/geo/landmark_signs.hpp) as panel + glyph quads, up to two parts (one-sided, two-sided)
+   *  in the owner tile's TileGround: mat "lmSign:<c|n>", the glyph page "signGlyphsLm". GP_NOLMSIGNS=1 off (landmarks_port.cpp), GP_DEBUG logs a line per landmark. */
+  void landmarkSigns(const std::string& name, int tx, int tz, const lmk::Output& lm, TileGround& out);
   bool on() const;
   /** signs.ts:633 registerShopFront: where each tile's signed shops go (shop_interiors_port.h; null = nobody wants them); set once, before the first tile */
   void setShopRegistry(geo::shop_interiors::Registry* r);
   /** the glyph page's texture key and its path under the repo root */
   static const char* atlasKey() { return "signGlyphs"; }
   static const char* atlasPath() { return "/port/assets/signs/glyphs.png"; }
+  /** the landmark signs' glyph page (port/tools/sign-glyphs-lm.mjs) */
+  static const char* atlasKeyLm() { return "signGlyphsLm"; }
+  static const char* atlasPathLm() { return "/port/assets/signs/glyphs-lm.png"; }
   long builtSigns() const;
   struct Impl;
   std::unique_ptr<Impl> I;

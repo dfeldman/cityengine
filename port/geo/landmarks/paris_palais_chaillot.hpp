@@ -1,7 +1,6 @@
 // landmarks/paris/palais-chaillot.ts — THE PALAIS DE CHAILLOT, line-by-line. `// palais-chaillot.ts:N` tags on every block.
 // Imports along/cornice/fin from louvre-palace (paris_louvre_palace.hpp, namespace geo::louvre) and rectOn from palaces/common
-// (geo::palaces). File-local names live in geo::palais_chaillot_ts. The TS sign() (Valery's frieze words) is a documented no-op:
-// the signs side channel is not geometry.
+// (geo::palaces). File-local names live in geo::palais_chaillot_ts. The TS sign() (Valery's frieze words) is real (signage.hpp).
 #pragma once
 #include <algorithm>
 #include <functional>
@@ -10,6 +9,7 @@
 #include "kit.hpp"
 #include "paris_louvre_palace.hpp"
 #include "paris_palaces_common.hpp"
+#include "signage.hpp"
 #include "../jsnum.hpp"
 
 namespace geo {
@@ -141,7 +141,11 @@ inline void head(MeshBuilder& out, double x0, double x1, double inner) {
       louvre::fin(q, x + b / 2 - 0.42, x + b / 2 + 0.42, 0, 12.8, 0.4, TRIM);
     }
     louvre::cornice(q, 0, L, 12.8, 13.2, 0.45, TRIM);
-    // (Valéry's words in gold along the frieze: sign(), the signs side channel, is not geometry: documented no-op)
+    // palais-chaillot.ts:124 Val\u00E9ry's words in gold along the frieze, the ones every photograph of the parvis looks up at
+    {
+      SignSpec ss; ss.type = "flat"; ss.text = s < 0 ? "TOUT HOMME CR\u00C9E SANS LE SAVOIR" : "COMME IL RESPIRE MAIS L\u2019ARTISTE"; ss.h = 1; ss.w = L - 12; ss.face = "roman"; ss.colour = GOLD; ss.tracking = 0.12; ss.lit = "none";  // palais-chaillot.ts:125
+      sign(q, ss, signPoint(L / 2, 14.3, -0.08, SIGN_PI));
+    }
     louvre::cornice(q, -0.2, L + 0.2, TOP - 0.9, TOP, 1, TRIM);
   };
   std::function<void(MeshBuilder&, double)> plainWall = [&](MeshBuilder& q, double L) {

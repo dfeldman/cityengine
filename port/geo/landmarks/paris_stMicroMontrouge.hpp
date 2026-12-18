@@ -11,6 +11,7 @@
 #include "kit.hpp"
 #include "models.hpp"
 #include "paris_museums_enframe.hpp"
+#include "signage.hpp"
 
 namespace geo {
 
@@ -99,7 +100,22 @@ inline void stMicroMontrouge(MeshBuilder& out, const Fit& fit) {
     T.cap(r, H + K.PARAPET, roof);  // stMicroMontrouge.ts:76
     T.prism(stm_ts::shrink(r, K.PLANT_INSET), H + K.PARAPET, H + K.PARAPET + K.PLANT_H, plant, alu);  // stMicroMontrouge.ts:77
   }
-  // stMicroMontrouge.ts:79 the sign: on the middle block's longest north-facing edge. signText is a no-op side channel here, so nothing is drawn.
+  // stMicroMontrouge.ts:79 the sign: on the middle block's longest north-facing edge
+  {
+    const std::vector<P2e> m = enframe::ccwEN(stm_ts::MIDDLE);
+    double best = -1; size_t bi = 0;
+    for (size_t i = 0; i < m.size(); i++) {
+      const P2e p = m[i], q = m[(i + 1) % m.size()];
+      const double l = jsHypot({q[0] - p[0], q[1] - p[1]});
+      const double nn = -(q[0] - p[0]) / l;  // north component of the outward normal (tn, -te)
+      if (nn > 0.7 && l > best) { best = l; bi = i; }
+    }
+    const P2e p = m[bi], q = m[(bi + 1) % m.size()];
+    const double l = jsHypot({q[0] - p[0], q[1] - p[1]});
+    const P2e ne{(q[1] - p[1]) / l, -(q[0] - p[0]) / l}, mid{(p[0] + q[0]) / 2 + ne[0] * K.SIGN_OUT, (p[1] + q[1]) / 2 + ne[1] * K.SIGN_OUT};
+    const V3 at = F.p(mid[0], mid[1], K.H[1] - K.SIGN_DROP), nv = F.n({ne[0], ne[1], 0});
+    signText(out, "STMicroelectronics", at[0], at[1], at[2], K.SIGN_H, hex("#f4f6f8"), jsAtan2(nv[0], nv[2]));
+  }
 }
 
 }  // namespace geo

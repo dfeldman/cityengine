@@ -10,6 +10,7 @@
 #include "sf_lmt1.hpp"
 #include "sf_lmt2_common.hpp"
 #include "fit.hpp"
+#include "signage.hpp"
 #include "../jsnum.hpp"
 #include "../js_trig.hpp"
 
@@ -89,12 +90,13 @@ inline void ccsfMissionBartlett(MeshBuilder& out, const Fit& fit) {
     const auto a0 = W(eu + s * 5.5, 2.5), a1 = W(eu, 2.5);
     strut(out, {a0[0], G + H - 0.5, a0[1]}, {a1[0], G + BASE + 1.5, a1[1]}, 0.12, 0.12, STEEL, metal);
   }
+  const auto d2 = W(eu, 2.58);  // :88
   const auto d = W(eu, 2.6);
   discOn(out, d[0], G + BASE + 3.9, d[1], e.tx, e.tz, e.nx, e.nz, 3.2);
-  // :89 CCSF signText: no-op
+  signText(out, "CCSF", d2[0], G + BASE - 0.1, d2[1], 1, Rgb{0.66, 0.38, 0.32}, e.heading);  // ccsf-mission.ts:89
   const auto c = W(eu, 3.2);
   boxAlong(out, c[0], G + 3.6, c[1], 6.5, 0.25, 2, e.heading, {0.55, 0.57, 0.6}, metal);
-  // :93 MISSION CAMPUS signText: no-op
+  { const auto t = W(eu, 5.22); signText(out, "MISSION CAMPUS", t[0], G + 3.6, t[1], 0.35, Rgb{0.9, 0.88, 0.84}, e.heading); }  // :93
   const auto b = W(eu + 9, 0.4);
   boxAlong(out, b[0], G + (H + 3) / 2, b[1], 2.6, (H + 3) / 2, 0.8, e.heading, BLUE, surfaceTag("tile"));
 }

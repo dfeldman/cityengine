@@ -9,15 +9,20 @@
 #include <godot_cpp/classes/node3d.hpp>
 #include "sim/crowd.hpp"
 #include "terraces_port.h"
+#include "two_wheelers.hpp"
 
 namespace cityport {
+
+// the crowd's skinning/tint shader source (crowd-baked.ts CrowdTint + the baked vertex animation include): shared with entertainers_port.cpp
+const char* crowdShaderCode();
 
 class CrowdFleet {
  public:
   struct Impl;
   // `riderNode`: the placeholder rider (its child 1 is the capsule body, hidden once the real body is ready); null = no rider body
   // `dinerBodies`: the café diners (cafe-diners.ts): that many seated bodies are baked after the street crowd (0 = none); seats come from the terraces (setDinerSeats)
-  CrowdFleet(godot::Node3D* parent, bool paris, godot::Node3D* riderNode = nullptr, int dinerBodies = 0);
+  // `rideBodies`: the two-wheelers' riders (two-wheelers.ts VARIANTS): that many bodies per ride pose (stand, seat, moto) are baked first, after the rider's own (0 = none)
+  CrowdFleet(godot::Node3D* parent, bool paris, godot::Node3D* riderNode = nullptr, int dinerBodies = 0, int rideBodies = 0);
   ~CrowdFleet();
   // one frame: dt accumulates the baked-animation clock (crowd-baked.ts update `time += dt`); `rx, rz` = the rider (TS frame) the draw range is measured from.
   // Builds the next variant of the plan, one per call (the TS yields a frame between steps).
@@ -34,6 +39,14 @@ class CrowdFleet {
   int dinersPlaced() const;
   int dinersDrawn() const;
   int dinerVariants() const;
+  // two-wheelers.ts update: the rider of a machine of type `kind` (geo::twowheel::Kind), seated / standing at the machine's mount: `at` its origin (TS frame), `heading`, `pitch` its pose, `id` the vehicle's
+  // (hash01(id, 9) picks one of the pose's bodies, the colours come from the id). True if drawn (a body of the pose is built and the machine is in range), else the caller keeps its stand-in.
+  bool drawRide(int kind, long id, double x, double y, double z, double heading, double pitch);
+  // the measured fit of the first body of `kind`'s pose (two-wheelers.ts:153 `variants.find(pose).fit`); false until that body is built
+  bool rideFit(int kind, geo::twowheel::Fit& out) const;
+  int rideBodiesBuilt() const;
+  int ridersDrawn() const;      // this frame
+  int ridersDrawnMax() const;
   // stats
   int built() const;        // variants built so far
   int planned() const;

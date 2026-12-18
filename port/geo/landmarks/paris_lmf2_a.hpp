@@ -9,6 +9,7 @@
 #include "models.hpp"
 #include "../jsnum.hpp"
 #include "paris_monuments_common.hpp"
+#include "signage.hpp"
 
 namespace geo {
 namespace lmf2 {
@@ -119,7 +120,8 @@ inline void hallePajol(MeshBuilder& out, const Fit& fit) {
     q({{V3{x - 1.3, g + 4.6, lz0 - 0.04}, V3{x + 1.3, g + 4.6, lz0 - 0.04}, V3{x + 1.3, g + 7, lz0 - 0.04}, V3{x - 1.3, g + 7, lz0 - 0.04}}}, {0, 0, -1}, DARK, gl);
     block(out, x - 0.03, x + 0.03, lz0 - 0.03, lz0 + 0.03, ly + 1.0, ly + 2.0, RAIL);
   }
-  // signText is a documented no-op side channel (BIBLIOTHEQUE, VACLAV HAVEL)
+  signText(out, "BIBLIOTH\xC3\x88QUE", X1 + 0.12, g + 9.3, zm, 0.72, Rgb{0.93, 0.93, 0.9}, M_PI / 2);  // halle-pajol.ts:120
+  signText(out, "V\xC3\x81""CLAV HAVEL", X1 + 0.12, g + 8.4, zm, 0.72, Rgb{0.93, 0.93, 0.9}, M_PI / 2);  // :121
 }
 
 // maison-rose.ts:36

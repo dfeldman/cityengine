@@ -35,7 +35,11 @@ void fragment() {
   float t = texture(glyphs, vUV).r;
   // the board is the tint, the lettering the glyph page's coverage; after dark the board falls away and the letters do not
   vec3 board = vTint * (1.0 - 0.7 * night);
-  vec3 own = vInk < 0.05 ? ink : vInk < 0.3 ? vec3(0.83, 0.68, 0.34) : vInk < 0.55 ? vec3(0.07, 0.07, 0.08) : vInk < 0.8 ? vec3(0.95, 0.91, 0.8) : vec3(0.97, 0.97, 0.96);
+  // a landmark sign's lettering (geo/landmark_signs.hpp): ink code 2 + (r6 << 12 | g6 << 6 | b6), cut out of the wall (no panel behind a painted name)
+  bool lm = vInk > 1.5;
+  if (lm && t < 0.35) discard;
+  float lmc = vInk - 2.0;
+  vec3 own = lm ? vec3(floor(mod(lmc / 4096.0, 64.0)), floor(mod(lmc / 64.0, 64.0)), mod(lmc, 64.0)) / 63.0 : vInk < 0.05 ? ink : vInk < 0.3 ? vec3(0.83, 0.68, 0.34) : vInk < 0.55 ? vec3(0.07, 0.07, 0.08) : vInk < 0.8 ? vec3(0.95, 0.91, 0.8) : vec3(0.97, 0.97, 0.96);
   vec3 c = mix(board, own, t);
   float fog = 1.0 - exp(-vDepth * fogDensity);
   ALBEDO = bjs_lin(mix(c, fogColour, clamp(fog, 0.0, 1.0)));

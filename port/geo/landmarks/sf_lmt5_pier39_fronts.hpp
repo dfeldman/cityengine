@@ -11,6 +11,7 @@
 #include "sf_wharf_kit.hpp"
 #include "../jsnum.hpp"
 #include "../js_trig.hpp"
+#include "signage.hpp"
 
 namespace geo {
 namespace sf_lmt5_pier39_fronts_ts {
@@ -33,6 +34,8 @@ struct Kit {
     out.quad(r, n, UVQ, c, t);
   }
   void t(const V3& p0, const V3& p1, double r, const Rgb& c, double tg, int sides = 6) const { tube(out, {p0[0], p0[1] + g, p0[2]}, {p1[0], p1[1] + g, p1[2]}, r, sides, c, tg); }
+  // pier39-fronts.ts:27 s(spec, x, y, z, heading = 0): sign() with the boardwalk lift on y
+  void s(const SignSpec& spec, double x, double y, double z, double heading = 0) const { sign(out, spec, signPoint(x, y + g, z, heading)); }
   void lz(const V3& c0, const V3& u, const V3& v, const V3& n, double ru, double rv, double th, const Rgb& c, double tg) const { lozenge(out, {c0[0], c0[1] + g, c0[2]}, u, v, n, ru, rv, th, c, tg); }
 };
 
@@ -109,7 +112,12 @@ inline void fogHarborFront(MeshBuilder& out, const Fit& fit) {
   }
   k.lz({SX, SY, SZ}, {1, 0.08, 0}, {-0.08, 1, 0}, {0, 0, 1}, 2.3, 0.55, 0.14, {0.96, 0.96, 0.92}, MT);
   k.lz({SX, SY, SZ + 0.02}, {1, 0.08, 0}, {-0.08, 1, 0}, {0, 0, 1}, 2.18, 0.47, 0.14, {0.16, 0.5, 0.86}, MT);
-  // :133-134 WIPEOUT and Bar & Grill sign() calls: no-op
+  {  // :126
+    SignSpec s1; s1.type = "flat"; s1.text = "WIPEOUT"; s1.h = 0.42; s1.face = "block"; s1.weight = "bold"; s1.colour = YEL; s1.halo = RED; s1.lit = "self";
+    k.s(s1, SX, SY + 0.18, SZ + 0.1);
+    SignSpec s2; s2.type = "flat"; s2.text = "Bar & Grill"; s2.h = 0.15; s2.face = "script"; s2.colour = YEL; s2.lit = "self";  // :127
+    k.s(s2, SX + 0.1, SY - 0.28, SZ + 0.1);
+  }
   for (double dx : {-1.2, 1.2}) k.t({SX + dx, 3.95, SZ - 0.1}, {SX + dx, SY + 0.3, SZ - 0.1}, 0.025, {0.25, 0.25, 0.25}, MT, 4);  // :135
   const double D = 2.8, X0 = 3.0, X1 = 12.2;  // :138
   k.b((X0 + X1) / 2, G - 0.12, D / 2, (X1 - X0) / 2, 0.12, D / 2, {0.5, 0.42, 0.33}, WT);
@@ -139,7 +147,12 @@ inline void fogHarborFront(MeshBuilder& out, const Fit& fit) {
   k.b(PM, G + 3.75, FZ + 0.2, 2.15, 0.36, 0.05, NAVY, WT);  // :169
   k.lz({PM, G + 4.05, FZ + 0.2}, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}, 2.15, 0.3, 0.1, NAVY, WT);
   k.b(PM, G + 3.37, FZ + 0.2, 1.3, 0.13, 0.05, NAVY, WT);
-  // :172-173 FOG HARBOR / FISH HOUSE sign() calls: no-op
+  {  // :165
+    SignSpec s1; s1.type = "flat"; s1.text = "FOG HARBOR"; s1.h = 0.38; s1.w = 3.9; s1.face = "roman"; s1.weight = "bold"; s1.colour = Rgb{0.99, 0.98, 0.94}; s1.lit = "self";
+    k.s(s1, PM, G + 3.88, FZ + 0.27);
+    SignSpec s2; s2.type = "flat"; s2.text = "FISH HOUSE"; s2.h = 0.13; s2.face = "grotesque"; s2.weight = "bold"; s2.colour = Rgb{0.99, 0.98, 0.94}; s2.lit = "self"; s2.tracking = 0.15;  // :166
+    k.s(s2, PM, G + 3.37, FZ + 0.27);
+  }
   rail(k, P0, PM - PW - 0.2, D - 0.08, G);  // :175
   rail(k, PM + PW + 0.2, P1 - 0.1, D - 0.08, G);
   const double S0 = P1, RUN = 7.0, N = 21, Z0 = 0.6, Z1 = 2.6;  // :179
@@ -163,7 +176,10 @@ inline void fogHarborFront(MeshBuilder& out, const Fit& fit) {
     k.q({{{x0, y0, CZ + 0.1}, {x1, y1, CZ + 0.1}, {x1, y1, -6}, {x0, y0, -6}}}, {nx, ny, 0}, {0.36, 0.38, 0.42}, MT);
     k.t({x0, y0, CZ + 0.12}, {x1, y1, CZ + 0.12}, 0.06, WHITE, WT, 4);
   }
-  // :208 FOG HARBOR FISH HOUSE sign(): no-op
+  {  // :198
+    SignSpec ss; ss.type = "flat"; ss.text = "FOG HARBOR FISH HOUSE"; ss.h = 0.42; ss.w = 7.0; ss.face = "roman"; ss.weight = "bold"; ss.colour = NAVY; ss.lit = "front";
+    k.s(ss, CM, CY + 0.7, CZ + 0.1);
+  }
   silhouette(k, {{0, 0}, {-0.9, 0.0}, {-0.6, 0.22}, {0, 0.3}, {0.7, 0.18}, {1.0, 0.0}, {0.7, -0.18}, {0, -0.28}, {-0.6, -0.2}, {-0.9, 0.0}}, CM, CY - 0.4, CZ + 0.1, 1.2, 1.2, {0.3, 0.38, 0.5}, WT);  // :210
   silhouette(k, {{0, 0}, {0, 0.3}, {-0.5, 0.0}, {0, -0.3}}, CM - 1.05, CY - 0.4, CZ + 0.1, 1.0, 1.0, {0.3, 0.38, 0.5}, WT);
   for (double x : {C0 + 0.05, C1 - 0.05}) k.b(x, (G + CY) / 2, CZ + 0.1, 0.08, (CY - G) / 2, 0.04, WHITE, WT);
@@ -186,7 +202,12 @@ inline void playersBubbaFront(MeshBuilder& out, const Fit& fit) {
   k.q({{{AX1, AY0, 0.12}, {AX1, AY0 - 0.6, 0.12}, {AX1, AY1 - 0.6, AZ}, {AX1, AY1, AZ}}}, {1, 0, 0}, RED, WT);
   k.b((AX0 + AX1) / 2, AY1 - 0.3, AZ, (AX1 - AX0) / 2, 0.3, 0.02, RED, WT);
   k.b((AX0 + AX1) / 2, AY1 - 0.55, AZ + 0.02, (AX1 - AX0) / 2, 0.04, 0.02, CREAM, WT);
-  // :247-248 awning lettering sign(): no-op
+  {  // :236
+    SignSpec s1; s1.type = "flat"; s1.text = "SPORTSGRILL \xC2\xB7 ARCADE"; s1.h = 0.28; s1.w = 7.8; s1.face = "slab"; s1.weight = "bold"; s1.colour = CREAM; s1.lit = "front";
+    k.s(s1, (AX0 + AX1) / 2, AY1 - 0.2, AZ + 0.04);
+    SignSpec s2; s2.type = "flat"; s2.text = "FAMILY DINING & GAMES  \xC2\xB7  LIVE SPORTS  \xC2\xB7  WATERFRONT DINING"; s2.h = 0.07; s2.w = 7.0; s2.face = "roman"; s2.weight = "bold"; s2.colour = CREAM; s2.lit = "none";  // :237
+    k.s(s2, (AX0 + AX1) / 2, AY1 - 0.46, AZ + 0.04);
+  }
   auto top = [](double x) -> double { return x > 2.6 ? 8.3 : x > -1.2 ? 9.4 : 8.9; };  // :250
   { const double xs[3][2] = {{-W, -1.2}, {-1.2, 2.6}, {2.6, W}};
     for (const auto& x : xs) {
@@ -208,15 +229,26 @@ inline void playersBubbaFront(MeshBuilder& out, const Fit& fit) {
     const double a0 = (i / 28.0) * M_PI * 2, a1 = ((i + 1) / 28.0) * M_PI * 2;
     k.t({OX + jsCos(a0) * 1.15, OY + jsSin(a0) * 0.62, OZ}, {OX + jsCos(a1) * 1.15, OY + jsSin(a1) * 0.62, OZ}, 0.022, {0.95, 0.95, 1}, EMIT, 4);
   }
-  // :271-273 neon script sign(): no-op
+  {  // :261
+    SignSpec s1; s1.type = "flat"; s1.text = "Bubba Gump"; s1.h = 0.42; s1.face = "script"; s1.colour = Rgb{1, 0.25, 0.22}; s1.halo = Rgb{0.6, 0.05, 0.05}; s1.lit = "self";
+    k.s(s1, OX, OY + 0.02, OZ + 0.01);
+    SignSpec s2; s2.type = "flat"; s2.text = "SHRIMP CO."; s2.h = 0.08; s2.face = "grotesque"; s2.weight = "bold"; s2.colour = Rgb{0.95, 0.95, 1}; s2.lit = "self";  // :262
+    k.s(s2, OX, OY - 0.35, OZ + 0.01);
+    SignSpec s3; s3.type = "flat"; s3.text = "SHRIMP"; s3.h = 0.16; s3.face = "grotesque"; s3.colour = Rgb{0.85, 0.9, 1}; s3.lit = "self";  // :263
+    k.s(s3, -1.3, 6.4, OZ + 0.01);
+  }
   {  // :275 the blue awnings over the windows
     const double cxs[2] = {2.9, -1.3};
-    for (double cx : cxs) {
+    const char* const wordsA[2] = {"SHRIMP \xE2\x80\xA2 FRESH FISH \xE2\x80\xA2 FUN", "\xE2\x80\xA2 \xE2\x80\xA2 \xE2\x80\xA2  OPEN LATE  \xE2\x80\xA2 \xE2\x80\xA2 \xE2\x80\xA2"};
+    for (int wi = 0; wi < 2; wi++) {
+      const double cx = cxs[wi];
       const double y0 = 7.75, y1 = 7.1, z1 = UZ + 0.9, x0 = cx - 1.95, x1 = cx + 1.95;
       const double s2 = jsHypot({z1 - UZ, y0 - y1});
       k.q({{{x0, y0, UZ + 0.05}, {x1, y0, UZ + 0.05}, {x1, y1, z1}, {x0, y1, z1}}}, {0, (z1 - UZ) / s2, (y0 - y1) / s2}, BLUE, WT);
       k.b(cx, y1 - 0.2, z1, 1.95, 0.2, 0.02, BLUE, WT);
       for (double x : {x0, x1}) k.q({{{x, y0, UZ + 0.05}, {x, y1, z1}, {x, y1 - 0.4, z1}, {x, y1 - 0.4, UZ + 0.05}}}, {x == x0 ? -1.0 : 1.0, 0, 0}, BLUE, WT);
+      SignSpec ss; ss.type = "flat"; ss.text = wordsA[wi]; ss.h = 0.15; ss.w = 3.6; ss.face = "slab"; ss.weight = "bold"; ss.colour = CREAM; ss.lit = "front";  // :271
+      k.s(ss, cx, y1 - 0.2, z1 + 0.03);
     }
   }
   const double BX = 0.7, BY = 8.35, BZ = UZ + 0.12;  // :285
@@ -225,6 +257,12 @@ inline void playersBubbaFront(MeshBuilder& out, const Fit& fit) {
   k.lz({BX, BY - 0.05, BZ + 0.025}, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}, 0.72, 0.68, 0.06, {0.1, 0.12, 0.3}, WT);
   k.b(BX, BY + 0.05, BZ + 0.07, 1.16, 0.24, 0.02, {0.75, 0.12, 0.12}, WT);
   k.b(BX, BY + 0.05, BZ + 0.075, 1.11, 0.2, 0.02, {0.96, 0.94, 0.9}, WT);
+  {  // :280
+    SignSpec s1; s1.type = "flat"; s1.text = "BUBBA GUMP"; s1.h = 0.26; s1.w = 2.1; s1.face = "roman"; s1.weight = "bold"; s1.colour = Rgb{0.75, 0.12, 0.12}; s1.lit = "front"; s1.standoff = 0.03;
+    k.s(s1, BX, BY + 0.05, BZ + 0.1);
+    SignSpec s2; s2.type = "flat"; s2.text = "SHRIMP CO."; s2.h = 0.13; s2.face = "grotesque"; s2.colour = WHITE; s2.lit = "front";  // :281
+    k.s(s2, BX, BY - 0.4, BZ + 0.09);
+  }
   const double PZ = 3.6, Q0 = -6.4, Q1 = 3.4, FH = 1.15;  // :293
   auto fence = [&](const V3& a, const V3& b) {
     const double L = jsHypot({b[0] - a[0], b[2] - a[2]}), n = jsMax(1, jsRound(L / 1.6));
@@ -249,6 +287,12 @@ inline void playersBubbaFront(MeshBuilder& out, const Fit& fit) {
   kg.t({5.1, 0, PZ + 0.4}, {5.1, 2.1, PZ + 0.4}, 0.05, BLUE, MT, 6);
   kg.b(4.6, 1.45, PZ + 0.4, 0.5, 0.45, 0.04, {0.95, 0.93, 0.88}, WT);
   kg.b(4.6, 2.0, PZ + 0.42, 0.55, 0.13, 0.05, {0.72, 0.12, 0.14}, WT);
+  {  // :308
+    SignSpec s1; s1.type = "flat"; s1.text = "PLAYERS"; s1.h = 0.12; s1.face = "slab"; s1.weight = "bold"; s1.colour = Rgb{1, 0.85, 0.3}; s1.lit = "front";
+    kg.s(s1, 4.6, 2.0, PZ + 0.48);
+    SignSpec s2; s2.type = "flat"; s2.text = "ARCADE & SPORTSGRILL"; s2.h = 0.05; s2.face = "grotesque"; s2.weight = "bold"; s2.colour = Rgb{0.1, 0.2, 0.5}; s2.lit = "none";  // :309
+    kg.s(s2, 4.6, 1.75, PZ + 0.45);
+  }
 }
 
 // pier39-fronts.ts:339
@@ -278,7 +322,13 @@ inline void seaLionSign(MeshBuilder& out, const Fit&) {
     }
     const V3 L1 = P(-R + 0.08, Y0 + 0.08, 0.03), L2 = P(R - 0.08, Y0 + 0.08, 0.03);  // :368
     k.t(L1, L2, 0.012, WHITE, WT, 4);
-    // :370-372 PIER / 39 sign(): no-op
+    const V3 ptxt = P(0, Y0 + BH + 0.12, 0.04), ntxt = P(0, Y0 + 0.4, 0.04);  // :352
+    {
+      SignSpec s1; s1.type = "flat"; s1.text = "PIER"; s1.h = 0.16; s1.face = "didone"; s1.weight = "bold"; s1.colour = WHITE; s1.lit = "none";
+      k.s(s1, ptxt[0], ptxt[1], ptxt[2], hd);
+      SignSpec s2; s2.type = "flat"; s2.text = "39"; s2.h = 0.48; s2.face = "didone"; s2.weight = "bold"; s2.colour = WHITE; s2.lit = "none";  // :354
+      k.s(s2, ntxt[0], ntxt[1], ntxt[2], hd);
+    }
     for (double side : {-1.0, 1.0}) {  // :374
       std::vector<V2> pts;
       for (const V2& sp : SEA_LION) pts.push_back({-side * sp[0] * 0.62, sp[1] * 0.72});
@@ -294,7 +344,15 @@ inline void seaLionSign(MeshBuilder& out, const Fit&) {
   for (double dx : {-0.45, 0.45}) k.b(NX + dx, 1.4, NZ, 0.05, 1.0, 0.05, TIMBER, WT);
   k.b(NX, 2.0, NZ + 0.07, 0.55, 0.62, 0.025, {0.12, 0.16, 0.42}, WT);
   { std::vector<V2> sm; for (const V2& sp : SEA_LION) sm.push_back({sp[0] * 0.3, sp[1] * 0.3}); silhouette(k, sm, NX, 2.32, NZ + 0.1, 1, 1, GOLD, WT); }
-  // :392-395 notice text sign(): no-op
+  {  // :372
+    const std::pair<const char*, double> notice[3] = {{"PLEASE DON'T FEED", 1.98}, {"OR HARASS OUR", 1.84}, {"SEA LION FRIENDS", 1.7}};
+    for (const auto& tn : notice) {
+      SignSpec ss; ss.type = "flat"; ss.text = tn.first; ss.h = 0.07; ss.w = 0.95; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = WHITE; ss.lit = "none";
+      k.s(ss, NX, tn.second, NZ + 0.11);
+    }
+    SignSpec s2; s2.type = "flat"; s2.text = "PIER 39"; s2.h = 0.07; s2.face = "didone"; s2.weight = "bold"; s2.colour = WHITE; s2.lit = "none";  // :375
+    k.s(s2, NX, 1.52, NZ + 0.11);
+  }
 }
 
 // pier39-fronts.ts:405
@@ -325,6 +383,10 @@ inline void seaLionViewing(MeshBuilder& out, const Fit& fit) {
   for (double x : {-12.0, 12.0}) {  // :432
     k.b(x, 1.6, 0.0, 0.9, 0.45, 0.03, NAVY, WT);
     for (double dx : {-0.85, 0.85}) k.b(x + dx, 0.9, 0.0, 0.04, 0.9, 0.04, TIMBERD, WT);
+    SignSpec s1; s1.type = "flat"; s1.text = "SEA LIONS"; s1.h = 0.16; s1.face = "didone"; s1.weight = "bold"; s1.colour = WHITE; s1.lit = "front";  // :413
+    k.s(s1, x, 1.78, -0.04, SIGN_PI);
+    SignSpec s2; s2.type = "flat"; s2.text = "PIER 39 \xC2\xB7 K-DOCK \xC2\xB7 SINCE 1990"; s2.h = 0.06; s2.face = "grotesque"; s2.weight = "bold"; s2.colour = Rgb{0.9, 0.8, 0.5}; s2.lit = "none";  // :414
+    k.s(s2, x, 1.5, -0.04, SIGN_PI);
   }
 }
 

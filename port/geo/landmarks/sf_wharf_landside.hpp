@@ -155,12 +155,21 @@ inline void argonautHotel(MeshBuilder& out, const Fit& fit) {
     boxAlong(out, bx, Y1 + 0.95, bz, 0.18, 0.1, 0.18, faceHd, {0.3, 0.3, 0.32}, MT);  // :198
     const V3 W0 = on(hy, bu, 0, 0);  // :199
     for (double y : {Y0 + 1.2, Y1 - 0.8}) tube(out, {W0[0], y, W0[2]}, {bx - dx * 0.7, y, bz - dz * 0.7}, 0.05, 5, IRON, MT);  // :200
+    for (const double sd : {1.0, -1.0}) {  // :202
+      const double h2 = faceHd + (sd > 0 ? 0 : M_PI);  // :203
+      const double ox = jsSin(h2) * 0.25, oz = jsCos(h2) * 0.25;  // :204
+      const std::string AR = "ARGONAUT";
+      for (int k = 0; k < 8; k++) sign(out, sgF(std::string(1, AR[k]), 0.52, 0.9, "didone", "", Rgb{0.97, 0.97, 0.95}, "self"), signPoint(bx + ox, Y1 - 0.75 - k * 0.74, bz + oz, h2));  // :205
+      SignSpec hs = sgF("HOTEL", 0.3, 1.6, "didone", "", NAVY, "front"); hs.tracking = 0.12;  // :207
+      sign(out, hs, signPoint(bx + ox * 1.25, Y0 + 0.3, bz + oz * 1.25, h2));
+    }
   }
   {  // :210 THE VISITOR CENTER BOARD
     const double vu = cornerU + dir * 11;  // :211
     for (double d : {-3.0, 3.0}) slab(out, hy, vu + d, -0.5, H - 0.3, 0.12, 1.0, 0.12, {0.35, 0.35, 0.37}, MT);  // :212
     slab(out, hy, vu, -0.25, H + 0.6, 7.2, 1.15, 0.12, {0.9, 0.9, 0.88}, MT);  // :213
     slab(out, hy, vu, -0.45, H + 0.55, 7.3, 1.25, 0.2, {0.35, 0.35, 0.37}, MT);  // :214
+    signAt(out, hy, vu, H + 1.18, -0.17, sgF("National Park Visitor Center", 0.36, 6.6, "grotesque", "bold", Rgb{0.18, 0.2, 0.22}, "front"));  // :217
     for (double d : {-2.7, -0.9, 0.9, 2.7}) {  // :216
       const V3 p0 = on(hy, vu + d, H + 1.8, -0.45), p1 = on(hy, vu + d, H + 3.0, -0.45), p2 = on(hy, vu + d, H + 2.9, 0.2);  // :217
       tube(out, p0, p1, 0.04, 5, {0.55, 0.57, 0.6}, MT);  // :218
@@ -175,8 +184,15 @@ inline void argonautHotel(MeshBuilder& out, const Fit& fit) {
     const double sideHd = hy.heading + M_PI / 2;  // :229
     boxAlong(out, p[0], p[1], p[2], 1.3, 0.56, 0.15, sideHd, NAVY, MT);  // :230
     boxAlong(out, p[0], p[1], p[2], 1.2, 0.46, 0.2, sideHd, WHITE, MT);  // :231
+    for (const double sd : {1.0, -1.0}) {  // :232
+      const double h2 = sideHd + (sd > 0 ? 0 : M_PI);  // :233
+      const double ox = jsSin(h2) * 0.21, oz = jsCos(h2) * 0.21;  // :234
+      sign(out, sgF("BLUE MERMAID", 0.26, 2.2, "roman", "bold", Rgb{0.1, 0.25, 0.55}, "front"), signPoint(p[0] + ox, p[1] + 0.13, p[2] + oz, h2));  // :237
+      sign(out, sgF("CHOWDER HOUSE & BAR", 0.11, 2.0, "grotesque", "bold", Rgb{0.12, 0.12, 0.14}, "front"), signPoint(p[0] + ox, p[1] - 0.25, p[2] + oz, h2));  // :238
+    }
     tube(out, on(hy, mu, g + 4.3, 0.05), on(hy, mu, g + 4.15, 2.5), 0.04, 5, IRON, MT);  // :237
     slab(out, hy, mu + dir * 1.8, 0.05, g + 2.3, 1.6, 0.7, 0.05, {0.36, 0.25, 0.16}, MT);  // :239
+    signAt(out, hy, mu + dir * 1.8, g + 2.65, 0.09, sgF("VISITOR CENTER", 0.13, 1.4, "grotesque", "bold", WHITE, "front"));  // :243
   }
   {  // :244 JEFFERSON
     const double nb = jsMax(1, jsRound(je.L / 10.4)), bw = je.L / nb;  // :245
@@ -198,6 +214,12 @@ inline void argonautHotel(MeshBuilder& out, const Fit& fit) {
     const V3 p = on(je, lu, g + 4.1, 1.0);  // :263
     const double sideHd = je.heading + M_PI / 2;
     boxAlong(out, p[0], p[1], p[2], 0.75, 0.4, 0.1, sideHd, WHITE, MT);  // :264
+    for (const double sd : {1.0, -1.0}) {  // :265
+      const double h2 = sideHd + (sd > 0 ? 0 : M_PI);
+      sign(out, sgF("ARGONAUT", 0.2, 1.35, "didone", "", NAVY, "front"), signPoint(p[0] + jsSin(h2) * 0.12, p[1] + 0.1, p[2] + jsCos(h2) * 0.12, h2));  // :270
+      SignSpec hs = sgF("HOTEL", 0.12, 1.0, "didone", "", NAVY, "front"); hs.tracking = 0.2;  // :271
+      sign(out, hs, signPoint(p[0] + jsSin(h2) * 0.12, p[1] - 0.2, p[2] + jsCos(h2) * 0.12, h2));
+    }
     tube(out, on(je, lu, g + 4.55, 0.05), on(je, lu, g + 4.55, 1.8), 0.035, 5, IRON, MT);  // :270
   }
 }
@@ -205,6 +227,7 @@ inline void argonautHotel(MeshBuilder& out, const Fit& fit) {
 // wharf-landside.ts:285 THE LOUD SHOPFRONT
 struct Shop {
   std::string name, sub;
+  std::string face;  // :289 Face; empty = unset
   std::string sign;  // board box neon bulbs awning script eyebrow
   Rgb c{0, 0, 0};
   std::optional<Rgb> ink, frame, stripe;
@@ -234,7 +257,6 @@ inline void bulbRow(MeshBuilder& out, const V3& p0, const V3& p1, double step, d
 // wharf-landside.ts:316 one shop on edge `e`, centred `u`, `w` wide, its floor at `y`, its front `H` tall to the top of its sign
 inline void loudShop(MeshBuilder& out, const Edge& e, double u, double w, double y, double H, const Shop& s, int seed = 0) {
   const Rgb frame = s.frame ? *s.frame : Rgb{0.1, 0.1, 0.11}, ink = s.ink ? *s.ink : WHITE;  // :317 (ink: signs only, kept for blade/awning colours below)
-  (void)ink;
   const Rgb gl{0.22, 0.25, 0.27};  // :318
   const double sy = y + H - 0.95;  // :319
   if (s.open) {  // :320
@@ -258,20 +280,30 @@ inline void loudShop(MeshBuilder& out, const Edge& e, double u, double w, double
       panel(out, e, uu, 0.075, y + 0.6 + r * 0.75, 0.42, 0.5, TEE()[(k + r * 3 + seed) % 8], MT);  // :342
     }
   }
-  const double bw = w - 0.3;  // :345
+  const double bw = w - 0.3, tw = w - 0.9;  // :345
+  const std::string face = s.face.empty() ? std::string("grotesque") : s.face;  // :346
+  const bool hasSub = !s.sub.empty();
   if (s.sign == "board") {  // :348
     slab(out, e, u, 0.1, sy, bw, 0.95, 0.14, s.c, WT);  // :349
+    signAt(out, e, u, sy + (hasSub ? 0.58 : 0.47), 0.18, sgF(s.name, hasSub ? 0.36 : 0.46, tw, face.c_str(), "bold", ink, "front"));  // :350
+    if (hasSub) signAt(out, e, u, sy + 0.2, 0.18, sgF(s.sub, 0.15, tw, "grotesque", "bold", ink, "front"));  // :351
   } else if (s.sign == "box") {  // :353
     slab(out, e, u, 0.25, sy - 0.05, bw, 1.05, 0.45, s.c, MT);  // :354
     slab(out, e, u, 0.48, sy + 0.02, bw - 0.12, 0.91, 0.02, s.c, EMIT);  // :355
+    signAt(out, e, u, sy + (hasSub ? 0.6 : 0.47), 0.5, sgF(s.name, hasSub ? 0.38 : 0.5, tw, face.c_str(), "bold", ink, "back"));  // :356
+    if (hasSub) signAt(out, e, u, sy + 0.2, 0.5, sgF(s.sub, 0.15, tw, "grotesque", "bold", ink, "back"));  // :357
   } else if (s.sign == "neon") {  // :360
     slab(out, e, u, 0.1, sy - 0.05, bw, 1.05, 0.12, {0.06, 0.06, 0.08}, MT);  // :361
+    signAt(out, e, u, sy + (hasSub ? 0.6 : 0.47), 0.17, sgF(s.name, hasSub ? 0.4 : 0.5, tw, (s.face.empty() ? "script" : s.face.c_str()), "", s.c, "self"));  // :362
+    if (hasSub) signAt(out, e, u, sy + 0.2, 0.17, sgF(s.sub, 0.15, tw, "grotesque", "bold", s.c, "self"));  // :363
     const Rgb n2 = s.stripe ? *s.stripe : s.c;  // :365
     slab(out, e, u, 0.17, sy - 0.0, bw - 0.12, 0.035, 0.03, n2, EMIT);  // :366
     slab(out, e, u, 0.17, sy + 0.92, bw - 0.12, 0.035, 0.03, n2, EMIT);  // :367
     for (double k : {-0.5, 0.5}) slab(out, e, u + k * (bw - 0.12), 0.17, sy, 0.035, 0.95, 0.03, n2, EMIT);  // :368
   } else if (s.sign == "bulbs") {  // :371
     slab(out, e, u, 0.12, sy - 0.1, bw, 1.15, 0.18, s.c, MT);  // :372
+    signAt(out, e, u, sy + (hasSub ? 0.6 : 0.47), 0.23, sgF(s.name, hasSub ? 0.36 : 0.44, tw - 0.3, face.c_str(), "bold", ink, "front"));  // :373
+    if (hasSub) signAt(out, e, u, sy + 0.2, 0.23, sgF(s.sub, 0.14, tw - 0.3, "grotesque", "bold", ink, "front"));  // :374
     const double L0 = u - bw / 2 + 0.1, L1 = u + bw / 2 - 0.1;  // :375
     bulbRow(out, on(e, L0, sy - 0.02, 0.23), on(e, L1, sy - 0.02, 0.23), 0.22);  // :376
     bulbRow(out, on(e, L0, sy + 0.98, 0.23), on(e, L1, sy + 0.98, 0.23), 0.22);  // :377
@@ -287,18 +319,32 @@ inline void loudShop(MeshBuilder& out, const Edge& e, double u, double w, double
       slab(out, e, (u0 + u1) / 2, d, ay - 0.35, u1 - u0, 0.35, 0.03, k % 2 ? st : s.c, WT);  // :388
     }
     slab(out, e, u, d + 0.03, ay - 0.33, bw * 0.8, 0.3, 0.02, s.c, WT);  // :390
+    signAt(out, e, u, ay - 0.18, d + 0.06, sgF(s.name, 0.18, bw * 0.75, "grotesque", "bold", ink, "front"));  // :391
     slab(out, e, u, 0.08, ay + 0.85, bw, 0.75, 0.1, s.c, WT);  // :393
+    signAt(out, e, u, ay + 1.22, 0.14, sgF(s.name, 0.38, tw, face.c_str(), "bold", ink, "front"));  // :394
+  } else if (s.sign == "script") {  // :396
+    {
+      SignSpec ss = sgF(s.name, 0.6, tw, (s.face.empty() ? "script" : s.face.c_str()), "", s.c, "self"); ss.halo = Rgb{0.05, 0.05, 0.06};  // :398
+      signAt(out, e, u, sy + 0.5, 0.06, ss);
+    }
+    if (hasSub) signAt(out, e, u, sy + 0.05, 0.06, sgF(s.sub, 0.15, tw, "grotesque", "bold", s.c, "self"));  // :399
   } else if (s.sign == "eyebrow") {  // :401
     slab(out, e, u, 0.6, sy + 0.05, bw, 0.3, 1.2, s.c, MT);  // :403
     slab(out, e, u, 0.6, sy + 0.03, bw - 0.2, 0.02, 1.1, WARM, EMIT);  // :404
+    std::string up = s.name; for (auto& ch : up) ch = (char)std::toupper((unsigned char)ch);  // :405 toUpperCase
+    signAt(out, e, u, sy + 0.2, 1.22, sgF(up, 0.17, tw, "grotesque", "bold", ink, "back"));  // :405
+    signAt(out, e, u, sy + 0.62, 0.06, sgF(s.name, 0.4, tw, face.c_str(), "bold", s.c, "self"));  // :406
   }
-  // 'script': lettering only (:397-399)
   if (!s.blade.empty()) {  // :410
     const double bu = u + ((seed % 2) ? -1 : 1) * (w / 2 - 0.4);  // :412
     const V3 p = on(e, bu, y + H + 0.2, 0.95);
     const double hd = e.heading + M_PI / 2;  // :413
     tube(out, on(e, bu, y + H + 0.85, 0.02), on(e, bu, y + H + 0.85, 1.75), 0.03, 4, {0.1, 0.1, 0.1}, MT);  // :414
     boxAlong(out, p[0], p[1], p[2], 0.75, 0.55, 0.06, hd, s.c, MT);  // :415
+    for (const double sd : {1.0, -1.0}) {  // :416
+      const double h2 = hd + (sd > 0 ? 0 : M_PI);  // :417
+      sign(out, sgF(s.blade, 0.24, 1.3, face.c_str(), "bold", ink, "front"), signPoint(p[0] + jsSin(h2) * 0.07, p[1], p[2] + jsCos(h2) * 0.07, h2));  // :418
+    }
   }
   if (s.goods) {  // :421
     const double ru = u + ((seed % 2) ? -1 : 1) * jsMin(w / 2 - 0.9, 1.3);  // :423
@@ -360,19 +406,20 @@ inline bool nearB(double a, double b, double tol = 25) { return std::fabs(std::f
 inline void graded(MeshBuilder& out, const Fit& fit, const std::function<void(MeshBuilder&, const Fit&)>& build, const Rgb& skirt = {0.42, 0.4, 0.38}) {
   const double g = fit.grade ? *fit.grade : 0;  // :488
   if (std::fabs(g) < 0.1) { build(out, fit); return; }  // :489
-  const size_t v0 = out.positions.size() / 3;  // :490
+  const size_t v0 = out.positions.size() / 3, s0 = out.signs.size();  // :490
   Fit f2 = fit;  // :492
   f2.grade = 0;
   if (fit.groundAt) { const auto ga = fit.groundAt; f2.groundAt = [ga, g](double x, double z) { return ga(x, z) - g; }; }
   build(out, f2);
   for (size_t i = v0; i < out.positions.size() / 3; i++) out.positions[i * 3 + 1] += g;  // :493
+  for (size_t i = s0; i < out.signs.size(); i++) out.signs[i].y += g;  // :494
   if (g > 0 && fit.ring) { TowerFace f; f.kind = FaceKind::blank; f.wall = skirt; f.material = "concrete"; faceBand(out, towerRing(fit), 0, g + 0.05, f); }  // :496
 }
 
 // helper for the Shop literals below (TS object literals): S(name, sub, sign, c, ink, stripe, blade, goods, w, open)
 inline Shop S(const char* name, const char* sub, const char* sign, const Rgb& c, std::optional<Rgb> ink = std::nullopt, std::optional<Rgb> stripe = std::nullopt,
-              const char* blade = "", bool goods = false, double w = 1, bool open = false) {
-  Shop s; s.name = name; s.sub = sub; s.sign = sign; s.c = c; s.ink = ink; s.stripe = stripe; s.blade = blade; s.goods = goods; s.w = w; s.open = open;
+              const char* blade = "", bool goods = false, double w = 1, bool open = false, const char* face = "") {
+  Shop s; s.name = name; s.sub = sub; s.sign = sign; s.c = c; s.ink = ink; s.stripe = stripe; s.blade = blade; s.goods = goods; s.w = w; s.open = open; s.face = face;
   return s;
 }
 
@@ -478,31 +525,36 @@ inline void anchorsLandingGarage(MeshBuilder& out, const Fit& fit) {
     const Edge e = edgeAt(ring, iJeff);  // :607
     slab(out, e, e.L / 2, 0.12, G - 0.6, e.L, 0.6, 0.2, ORANGE, WT);  // :609
     shopRow(out, e, 0.6, e.L - 0.6, 0, G - 0.6, {  // :610
-      S("IT'SUGAR", "", "box", {0.85, 0.12, 0.45}, WHITE, std::nullopt, "IT'SUGAR", false, 1.5),
-      S("California City Wear", "SWEATSHIRTS", "board", {0.12, 0.3, 0.62}, WHITE, std::nullopt, "", true, 1.3),
-      S("Little Sweet", "BOBA", "neon", {1.0, 0.45, 0.75}, std::nullopt, Rgb{0.4, 0.9, 1.0}, "", false, 1.0),
-      S("SAN FRANCISCO", "3 T-SHIRTS", "bulbs", {0.95, 0.8, 0.15}, Rgb{0.75, 0.08, 0.08}, std::nullopt, "", true, 1.2),
+      S("IT'SUGAR", "", "box", Rgb(Rgb{0.85, 0.12, 0.45}), Rgb(WHITE), std::nullopt, "IT'SUGAR", false, 1.5, false, "grotesque"),
+      S("California City Wear", "SWEATSHIRTS \xC2\xB7"" HATS \xC2\xB7"" GIFTS", "board", Rgb(Rgb{0.12, 0.3, 0.62}), Rgb(WHITE), std::nullopt, "", true, 1.3, false, ""),
+      S("Little Sweet", "BOBA \xC2\xB7"" TEA \xC2\xB7"" DESSERTS", "neon", Rgb(Rgb{1.0, 0.45, 0.75}), std::nullopt, Rgb(Rgb{0.4, 0.9, 1.0}), "", false, 1.0, false, ""),
+      S("SAN FRANCISCO", "3 T-SHIRTS FOR $20", "bulbs", Rgb(Rgb{0.95, 0.8, 0.15}), Rgb(Rgb{0.75, 0.08, 0.08}), std::nullopt, "", true, 1.2, false, "block"),
     }, 3);  // :616
     slab(out, e, e.L - 1.2, 0.3, G + 0.2, 2.2, 1.0, 0.2, WOOD, WT);  // :618
+    signAt(out, e, e.L - 1.2, G + 0.7, 0.42, sgF("ANCHOR'S LANDING", 0.2, 2.0, "slab", "bold", WHITE, "back"));  // :619
   }
   if (iLane >= 0) {  // :621
     const Edge e = edgeAt(ring, iLane);  // :622
     slab(out, e, e.L / 2, 0.12, G - 0.6, e.L, 0.6, 0.2, ORANGE, WT);  // :623
     shopRow(out, e, 0.6, jsMin(e.L - 0.6, 46), 0, G - 0.6, {  // :624
-      S("MAGNETS & GIFTS", "", "board", {0.95, 0.85, 0.2}, Rgb{0.1, 0.2, 0.5}, std::nullopt, "", true),
-      S("Crab Shack", "CRAB", "awning", {0.8, 0.12, 0.1}, std::nullopt, WHITE),
-      S("Fog City Sweats", "", "neon", {0.3, 0.85, 1.0}),
-      S("CANDY", "TAFFY", "bulbs", {0.92, 0.3, 0.6}, WHITE),
-      S("PHONE CASES", "", "box", {0.1, 0.1, 0.12}, Rgb{0.3, 1.0, 0.5}),
-      S("Ice Cream", "", "script", {1.0, 0.55, 0.8}),
+      S("MAGNETS & GIFTS", "", "board", Rgb(Rgb{0.95, 0.85, 0.2}), Rgb(Rgb{0.1, 0.2, 0.5}), std::nullopt, "", true, 1, false, "block"),
+      S("Crab Shack", "CRAB \xC2\xB7"" CHOWDER \xC2\xB7"" SHRIMP", "awning", Rgb(Rgb{0.8, 0.12, 0.1}), std::nullopt, Rgb(WHITE), "", false, 1, false, "slab"),
+      S("Fog City Sweats", "", "neon", Rgb(Rgb{0.3, 0.85, 1.0}), std::nullopt, std::nullopt, "", false, 1, false, "brush"),
+      S("CANDY", "TAFFY \xC2\xB7"" FUDGE", "bulbs", Rgb(Rgb{0.92, 0.3, 0.6}), Rgb(WHITE), std::nullopt, "", false, 1, false, "block"),
+      S("PHONE CASES", "", "box", Rgb(Rgb{0.1, 0.1, 0.12}), Rgb(Rgb{0.3, 1.0, 0.5}), std::nullopt, "", false, 1, false, ""),
+      S("Ice Cream", "", "script", Rgb(Rgb{1.0, 0.55, 0.8}), std::nullopt, std::nullopt, "", false, 1, false, ""),
     }, 7);  // :631
     for (double u = 4; u < jsMin(e.L, 46); u += 5) festoon(out, on(e, u, G + 0.9, 0.05), on(e, u + 2.5, G + 0.9, 5.2), 0.5);  // :633
   }
   if (iJones >= 0) {  // :635
     const Edge e = edgeAt(ring, iJones);  // :636
+    {
+      SignSpec ss = sgF("ANCHOR'S LANDING", 1.1, e.L * 0.75, "slab", "bold", Rgb{0.24, 0.26, 0.3}, "front"); ss.tracking = 0.1;  // :638
+      signAt(out, e, e.L / 2, H - 0.45, 0.1, ss);
+    }
     shopRow(out, e, 1, e.L * 0.55, 0, G - 0.2, {  // :639
-      S("The Wharf Store", "", "awning", {0.1, 0.3, 0.6}, std::nullopt, WHITE),
-      S("SOUVENIRS", "SAN FRANCISCO", "board", {0.92, 0.2, 0.15}, WHITE, std::nullopt, "", true),
+      S("The Wharf Store", "", "awning", Rgb(Rgb{0.1, 0.3, 0.6}), std::nullopt, Rgb(WHITE), "", false, 1, false, ""),
+      S("SOUVENIRS", "SAN FRANCISCO", "board", Rgb(Rgb{0.92, 0.2, 0.15}), Rgb(WHITE), std::nullopt, "", true, 1, false, "block"),
     }, 11);  // :642
   }
   if (iBeach >= 0) {  // :644
@@ -516,9 +568,10 @@ inline void anchorsLandingGarage(MeshBuilder& out, const Fit& fit) {
     const double pu = e.L * 0.62;  // :649
     slab(out, e, pu, 0.02, 0, 6.5, 3.2, 0.06, {0.08, 0.08, 0.09}, MT);  // :650
     slab(out, e, pu, 0.15, 3.2, 6.8, 0.9, 0.2, {0.55, 0.85, 0.4}, MT);  // :651
+    signAt(out, e, pu, 3.65, 0.27, sgF("PARKING \xC2\xB7 EXIT", 0.42, 6.2, "block", "", Rgb{0.85, 0.1, 0.1}, "back"));  // :652
     shopRow(out, e, pu + 4, jsMin(e.L - 4, pu + 18), 0, G - 0.2, {  // :653
-      S("Avis", "", "box", {0.85, 0.08, 0.12}, WHITE),
-      S("Hertz", "", "box", {0.98, 0.82, 0.1}, Rgb{0.08, 0.08, 0.08}),
+      S("Avis", "", "box", Rgb(Rgb{0.85, 0.08, 0.12}), Rgb(WHITE), std::nullopt, "", false, 1, false, ""),
+      S("Hertz", "", "box", Rgb(Rgb{0.98, 0.82, 0.1}), Rgb(Rgb{0.08, 0.08, 0.08}), std::nullopt, "", false, 1, false, ""),
     }, 13);  // :656
   }
 }
@@ -526,18 +579,18 @@ inline void anchorsLandingGarage(MeshBuilder& out, const Fit& fit) {
 // wharf-landside.ts:664 The loud court shops
 inline const std::vector<Shop>& COURT_SHOPS() {
   static const std::vector<Shop> v = {
-    S("Quickly", "BOBA", "neon", {0.4, 1.0, 0.55}, std::nullopt, Rgb{1.0, 0.5, 0.8}),  // :665
-    S("SF SWEATSHIRTS", "2 FOR", "bulbs", {0.12, 0.35, 0.75}, Rgb{1.0, 0.9, 0.3}, std::nullopt, "", true),  // :666
-    S("Surisan", "KOREAN", "awning", {0.95, 0.75, 0.15}, Rgb{0.4, 0.15, 0.05}, Rgb{0.55, 0.25, 0.1}),  // :667
-    S("GOLDEN GATE GIFTS", "", "box", {0.85, 0.2, 0.1}, Rgb{1.0, 0.92, 0.6}, std::nullopt, "GIFTS"),  // :668
-    S("Spy Shop", "CAMERAS", "neon", {1.0, 0.3, 0.3}, std::nullopt, Rgb{0.3, 0.7, 1.0}),  // :669
-    S("CHOWDER", "IN A SOURDOUGH BOWL", "board", {0.96, 0.94, 0.85}, Rgb{0.15, 0.3, 0.55}, std::nullopt, "CHOWDER"),  // :670
-    S("FUDGE", "", "awning", {0.45, 0.22, 0.12}, Rgb{0.98, 0.9, 0.7}, Rgb{0.95, 0.88, 0.7}),  // :671
-    S("HATS", "", "box", {0.08, 0.08, 0.1}, Rgb{1.0, 0.85, 0.15}, std::nullopt, "", true),  // :672
-    S("Alcatraz Tours", "TICKETS HERE", "board", {0.92, 0.45, 0.12}, WHITE, std::nullopt, "TOURS"),  // :673
-    S("Ice Cream", "SHAKES", "script", {1.0, 0.6, 0.85}),  // :674
-    S("ART GALLERY", "", "board", {0.1, 0.1, 0.11}, Rgb{0.95, 0.95, 0.92}),  // :675
-    S("Magnets 5 for $10", "", "bulbs", {0.95, 0.85, 0.2}, Rgb{0.75, 0.1, 0.1}, std::nullopt, "", true),  // :676
+    S("Quickly", "BOBA \xC2\xB7"" SNACKS", "neon", Rgb(Rgb{0.4, 1.0, 0.55}), std::nullopt, Rgb(Rgb{1.0, 0.5, 0.8}), "", false, 1, false, "brush"),  // :665
+    S("SF SWEATSHIRTS", "2 FOR $25", "bulbs", Rgb(Rgb{0.12, 0.35, 0.75}), Rgb(Rgb{1.0, 0.9, 0.3}), std::nullopt, "", true, 1, false, "block"),  // :666
+    S("Surisan", "KOREAN \xC2\xB7"" SEAFOOD", "awning", Rgb(Rgb{0.95, 0.75, 0.15}), Rgb(Rgb{0.4, 0.15, 0.05}), Rgb(Rgb{0.55, 0.25, 0.1}), "", false, 1, false, "slab"),  // :667
+    S("GOLDEN GATE GIFTS", "", "box", Rgb(Rgb{0.85, 0.2, 0.1}), Rgb(Rgb{1.0, 0.92, 0.6}), std::nullopt, "GIFTS", false, 1, false, "condensed"),  // :668
+    S("Spy Shop", "CAMERAS \xC2\xB7"" GADGETS", "neon", Rgb(Rgb{1.0, 0.3, 0.3}), std::nullopt, Rgb(Rgb{0.3, 0.7, 1.0}), "", false, 1, false, "grotesque"),  // :669
+    S("CHOWDER", "IN A SOURDOUGH BOWL", "board", Rgb(Rgb{0.96, 0.94, 0.85}), Rgb(Rgb{0.15, 0.3, 0.55}), std::nullopt, "CHOWDER", false, 1, false, "slab"),  // :670
+    S("FUDGE", "", "awning", Rgb(Rgb{0.45, 0.22, 0.12}), Rgb(Rgb{0.98, 0.9, 0.7}), Rgb(Rgb{0.95, 0.88, 0.7}), "", false, 1, false, "roman"),  // :671
+    S("HATS \xC2\xB7"" SUNGLASSES", "", "box", Rgb(Rgb{0.08, 0.08, 0.1}), Rgb(Rgb{1.0, 0.85, 0.15}), std::nullopt, "", true, 1, false, ""),  // :672
+    S("Alcatraz Tours", "TICKETS HERE", "board", Rgb(Rgb{0.92, 0.45, 0.12}), Rgb(WHITE), std::nullopt, "TOURS", false, 1, false, "block"),  // :673
+    S("Ice Cream", "SHAKES \xC2\xB7"" CONES", "script", Rgb(Rgb{1.0, 0.6, 0.85}), std::nullopt, std::nullopt, "", false, 1, false, ""),  // :674
+    S("ART GALLERY", "", "board", Rgb(Rgb{0.1, 0.1, 0.11}), Rgb(Rgb{0.95, 0.95, 0.92}), std::nullopt, "", false, 1, false, "didone"),  // :675
+    S("Magnets 5 for $10", "", "bulbs", Rgb(Rgb{0.95, 0.85, 0.2}), Rgb(Rgb{0.75, 0.1, 0.1}), std::nullopt, "", true, 1, false, "block"),  // :676
   };
   return v;
 }
@@ -571,10 +624,15 @@ inline void anchorCourtHotel(MeshBuilder& out, const Fit& fit) {
       if (e.L > 26) {  // :713
         slab(out, e, e.L / 2, 1.3, 3.4, 5.5, 0.35, 2.6, {0.2, 0.36, 0.4}, MT);  // :714
         slab(out, e, e.L / 2, 0.03, 0, 3.0, 2.8, 0.05, {0.2, 0.24, 0.26}, GT);  // :715
-        shopRow(out, e, 0.5, e.L / 2 - 3.4, 0, G - 0.3, {S("Anchorage Liquor", "BEER", "neon", {1.0, 0.2, 0.2}, std::nullopt, Rgb{0.3, 0.6, 1.0})}, 1);  // :718
-        shopRow(out, e, e.L / 2 + 3.4, e.L - 0.5, 0, G - 0.3, {S("TALK Schools", "ENGLISH", "board", {0.1, 0.35, 0.55}, WHITE)}, 2);  // :719
+        {
+          SignSpec ss = sgF("COURTYARD", 0.42, 5.0, "grotesque", "bold", Rgb{0.2, 0.36, 0.4}, "back"); ss.tracking = 0.12;  // :716
+          signAt(out, e, e.L / 2, 5.0, 0.08, ss);
+        }
+        signAt(out, e, e.L / 2, 4.5, 0.08, sgF("Marriott", 0.26, 2.2, "script", "", Rgb{0.25, 0.25, 0.28}, "back"));  // :717
+        shopRow(out, e, 0.5, e.L / 2 - 3.4, 0, G - 0.3, {S("Anchorage Liquor", "BEER \xC2\xB7"" WINE \xC2\xB7"" SNACKS", "neon", Rgb(Rgb{1.0, 0.2, 0.2}), std::nullopt, Rgb(Rgb{0.3, 0.6, 1.0}), "", false, 1, false, "brush")}, 1);  // :718
+        shopRow(out, e, e.L / 2 + 3.4, e.L - 0.5, 0, G - 0.3, {S("TALK Schools", "ENGLISH LANGUAGE", "board", Rgb(Rgb{0.1, 0.35, 0.55}), Rgb(WHITE), std::nullopt, "", false, 1, false, "")}, 2);  // :719
       } else {
-        shopRow(out, e, 0.4, e.L - 0.4, 0, G - 0.3, {S("Fisherman's Pizza", "MOST FAMOUS", "awning", {0.82, 0.1, 0.08}, WHITE, Rgb{0.98, 0.8, 0.15})}, 4);  // :722
+        shopRow(out, e, 0.4, e.L - 0.4, 0, G - 0.3, {S("Fisherman's Pizza", "MOST FAMOUS PIZZA \xC2\xB7"" PASTA \xC2\xB7"" HAMBURGERS", "awning", Rgb(Rgb{0.82, 0.1, 0.08}), Rgb(WHITE), Rgb(Rgb{0.98, 0.8, 0.15}), "", false, 1, false, "slab")}, 4);  // :722
         for (double u = 3; u < e.L - 2; u += 4.5) {  // :724
           const V3 p = on(e, u, 0, 3.0);  // :725
           const Rgb um{0.96, 0.62, 0.72};
@@ -584,8 +642,8 @@ inline void anchorCourtHotel(MeshBuilder& out, const Fit& fit) {
     } else if (i == west) {  // :729
       const double extra = jsMax(0, jsRound(e.L / 5.5) - 2);  // :730
       std::vector<Shop> sh = {
-        S("Fisherman's Pizza", "PASTA", "awning", {0.82, 0.1, 0.08}, WHITE, Rgb{0.98, 0.8, 0.15}),  // :732
-        S("Quickly", "BOBA TEA", "box", {0.2, 0.7, 0.35}, WHITE),  // :733
+        S("Fisherman's Pizza", "PASTA \xC2\xB7"" HAMBURGERS", "awning", Rgb(Rgb{0.82, 0.1, 0.08}), Rgb(WHITE), Rgb(Rgb{0.98, 0.8, 0.15}), "", false, 1, false, "slab"),  // :732
+        S("Quickly", "BOBA TEA", "box", Rgb(Rgb{0.2, 0.7, 0.35}), Rgb(WHITE), std::nullopt, "", false, 1, false, ""),  // :733
       };
       for (int j = 0; j < (int)extra; j++) sh.push_back(CS[(j * 7 + 3) % CS.size()]);  // :734
       shopRow(out, e, 0.4, e.L - 0.4, 0, G - 0.3, sh, 5);  // :731
@@ -631,6 +689,7 @@ inline void anchorCourtLife(MeshBuilder& out, const Fit&) {
     out.quad({{{s * 1.45, 2.4, 0.06}, {s * 2.0, 2.6, 0.06}, {s * 1.9, 3.6, 0.06}, {s * 1.6, 3.1, 0.06}}}, {0, 0, 1}, UVQ, IRON, MT);  // :787
     out.quad({{{s * 1.6, 3.1, -0.06}, {s * 1.9, 3.6, -0.06}, {s * 2.0, 2.6, -0.06}, {s * 1.45, 2.4, -0.06}}}, {0, 0, -1}, UVQ, IRON, MT);  // :788
   }
+  signAt(out, edgeAt(Ring{{1.3, 1.31}, {-1.3, 1.31}}, 0), 1.3, 0.45, 0.02, sgF("ANCHOR'S LANDING", 0.15, 2.2, "roman", "bold", Rgb{0.85, 0.75, 0.45}, "front"));  // :789
   tube(out, {0.9, 0, 0.9}, {0.9, 7.2, 0.9}, 0.07, 6, {0.25, 0.25, 0.27}, MT);  // :793
   const double ends[8][2] = {{-10, -12}, {0, -12.5}, {10, -12}, {10.5, 0}, {10, 12}, {0, 12.5}, {-10, 12}, {-10.5, 0}};  // :794
   for (const auto& xz : ends) festoon(out, {0.9, 7.1, 0.9}, {xz[0], 5.0, xz[1]}, 0.7, 0.55);  // :795
@@ -647,6 +706,7 @@ inline void anchorCourtLife(MeshBuilder& out, const Fit&) {
   for (double s : {-1.0, 1.0}) prism(out, -2 + s * 0.8, 8.6, 0, 0.35, 0.3, 8, IRON, MT);  // :808
   for (double s : {-1.0, 1.0}) tube(out, {-2 + s * 1.0, 1.15, 8.6}, {-2 + s * 1.0, 2.2, 8.6}, 0.03, 4, {0.7, 0.7, 0.7}, MT);  // :809
   for (int k = 0; k < 6; k++) box(out, -3.1 + k * 0.44 + 0.22, 2.25, 8.6, 0.22, 0.05, 0.75, k % 2 ? WHITE : Rgb{0.95, 0.75, 0.15}, WT);  // :810
+  sign(out, sgF("CHURROS", 0.18, 2.0, "block", "", Rgb{1.0, 0.85, 0.2}, "front"), signPoint(-2, 0.85, 9.17, 0.0));  // :808
   prism(out, 2.5, 8.5, 0, 0.02, 1.0, 12, {0.55, 0.15, 0.2}, WT);  // :813
   box(out, 2.9, 0.25, 8.2, 0.22, 0.25, 0.18, {0.12, 0.12, 0.12}, MT);  // :814
   box(out, 2.1, 0.06, 8.9, 0.5, 0.05, 0.2, {0.15, 0.1, 0.08}, WT);  // :815
@@ -747,25 +807,29 @@ inline void cannery(MeshBuilder& out, const Fit& fit, bool north) {
     const bool atA = hasLv ? jsHypot({e.a.x - lv.mid.x, e.a.z - lv.mid.z}) < jsHypot({e.b.x - lv.mid.x, e.b.z - lv.mid.z}) : true;  // :910
     const double cu = atA ? 8 : L - 8;  // :911
     slab(out, e, cu, 0.12, H - 0.85, 14, 0.06, 0.18, {0.6, 0.6, 0.62}, MT);  // :913
+    {
+      SignSpec ss = sgF("THE CANNERY", 0.95, 14, "didone", "", north ? Rgb{0.94, 0.94, 0.92} : Rgb{0.45, 0.55, 0.42}, "front"); ss.tracking = 0.35;  // :914
+      signAt(out, e, cu, H - 0.4, 0.2, ss);
+    }
     slab(out, e, cu, -4, H - 0.3, 14, 2.2, 6, {0.25, 0.3, 0.32}, GT);  // :915
     slab(out, e, cu, -4, H + 1.9, 15, 0.12, 6.6, {0.5, 0.52, 0.55}, MT);  // :916
     if (north) {  // :917
       shopRow(out, e, atA ? 1 : L - 17, atA ? 17 : L - 1, 0, 3.9, {  // :919
-        S("Tickets & Activities", "", "board", {0.72, 0.1, 0.12}, WHITE, std::nullopt, "", true),
-        S("Nick's Lighthouse", "SEAFOOD", "box", {0.96, 0.95, 0.92}, Rgb{0.75, 0.1, 0.1}, std::nullopt, "NICK'S"),
-        S("Jack's Cannery Bar", "", "neon", {1.0, 0.75, 0.25}, std::nullopt, Rgb{1.0, 0.3, 0.2}),
+        S("Tickets & Activities", "", "board", Rgb(Rgb{0.72, 0.1, 0.12}), Rgb(WHITE), std::nullopt, "", true, 1, false, "slab"),
+        S("Nick's Lighthouse", "SEAFOOD \xC2\xB7"" CRAB", "box", Rgb(Rgb{0.96, 0.95, 0.92}), Rgb(Rgb{0.75, 0.1, 0.1}), std::nullopt, "NICK'S", false, 1, false, "slab"),
+        S("Jack's Cannery Bar", "", "neon", Rgb(Rgb{1.0, 0.75, 0.25}), std::nullopt, Rgb(Rgb{1.0, 0.3, 0.2}), "", false, 1, false, "brush"),
       }, 31);  // :923
       shopRow(out, e, atA ? 19 : 8, atA ? L - 8 : L - 19, 0, 3.9, {  // :924
-        S("V Boutique", "", "script", {1.0, 0.85, 0.9}),
-        S("SF Bicycle Rentals", "BIKE THE BRIDGE", "board", {0.98, 0.78, 0.12}, Rgb{0.1, 0.1, 0.1}, std::nullopt, "BIKES"),
-        S("Flying Ninja", "SUSHI", "neon", {1.0, 0.3, 0.3}),
+        S("V Boutique", "", "script", Rgb(Rgb{1.0, 0.85, 0.9}), std::nullopt, std::nullopt, "", false, 1, false, ""),
+        S("SF Bicycle Rentals", "BIKE THE BRIDGE", "board", Rgb(Rgb{0.98, 0.78, 0.12}), Rgb(Rgb{0.1, 0.1, 0.1}), std::nullopt, "BIKES", false, 1, false, "block"),
+        S("Flying Ninja", "SUSHI \xC2\xB7"" RAMEN", "neon", Rgb(Rgb{1.0, 0.3, 0.3}), std::nullopt, std::nullopt, "", false, 1, false, "brush"),
       }, 35);  // :928
       const double au = atA ? L - 3.5 : 3.5;  // :930
       gridBox(out, e, au, 0.6, 6.5, H + 1.5, 7, IRON);  // :931
     } else {
       shopRow(out, e, atA ? 1 : L - 13, atA ? 13 : L - 1, 0, 3.9, {  // :934
-        S("Pomegranate", "CAFE", "awning", {0.65, 0.1, 0.2}, std::nullopt, Rgb{0.95, 0.9, 0.8}),
-        S("Norman's Ice Cream", "", "script", {0.4, 0.85, 1.0}),
+        S("Pomegranate", "CAFE", "awning", Rgb(Rgb{0.65, 0.1, 0.2}), std::nullopt, Rgb(Rgb{0.95, 0.9, 0.8}), "", false, 1, false, "roman"),
+        S("Norman's Ice Cream", "", "script", Rgb(Rgb{0.4, 0.85, 1.0}), std::nullopt, std::nullopt, "", false, 1, false, ""),
       }, 41);  // :937
       slab(out, e, atA ? 6 : L - 6, 0.6, H, 11, 1.1, 1.2, {0.7, 0.85, 0.9}, GT);  // :938
       slab(out, e, atA ? 6 : L - 6, 0.6, H + 1.1, 11, 0.06, 1.2, {0.4, 0.4, 0.42}, MT);  // :939
@@ -779,6 +843,10 @@ inline void cannery(MeshBuilder& out, const Fit& fit, bool north) {
         slab(out, e, u, 0.92, G + f * F + 0.7, 2.2, 2.1, 0.05, {0.2, 0.25, 0.28}, GT);  // :948
       }
       domeAwning(out, e, u + 2.4, 2.0, 3.6, 0.7, {0.1, 0.1, 0.11}, {0.05, 0.05, 0.06});  // :950
+    }
+    {
+      SignSpec ss = sgF("THE CANNERY", 0.8, jsMin(12, e.L * 0.5), "didone", "", north ? Rgb{0.94, 0.94, 0.92} : Rgb{0.45, 0.55, 0.42}, "front"); ss.tracking = 0.3;  // :952
+      signAt(out, e, e.L / 2, H - 0.4, 0.15, ss);
     }
   }
 }
@@ -817,6 +885,10 @@ inline void canneryCourt(MeshBuilder& out, const Fit& fit) {
     tube(out, {bx + 1.7, 0.6, z}, {bx + 1.7, 1.2, z}, 0.06, 5, BARK, WT);  // :1015
     prism(out, bx + 1.7, z, 1.1, 1.75, 0.6, 10, {0.25, 0.48, 0.2}, FT, 0.35);  // :1016
   }
+  {
+    SignSpec ss = sgF("BLUE MERMAID", 0.3, 2.6, "grotesque", "bold", Rgb{0.12, 0.2, 0.4}, "front"); ss.panel = Rgb{0.96, 0.96, 0.94};  // :1019
+    sign(out, ss, signPoint(-hx + 0.1, 3.6, (bz0 + bz1) / 2, M_PI / 2));
+  }
   const double jx = hx - 3.2, jz0 = -hz * 0.15, jz1 = hz * 0.4;  // :1021
   for (double z = jz0; z <= jz1; z += 2.4) {  // :1022
     box(out, jx - 2.0, 0.45, z, 0.25, 0.45, 1.15, {0.48, 0.3, 0.18}, WT);  // :1023
@@ -828,6 +900,10 @@ inline void canneryCourt(MeshBuilder& out, const Fit& fit) {
     tube(out, {jx - 2.0, 2.5, z}, {jx - 2.0, 3.0, z}, 0.01, 3, IRON2, MT);  // :1029
   }
   box(out, jx - 2.3, 1.4, jz0 + 0.3, 0.04, 0.55, 0.75, {0.12, 0.12, 0.13}, MT);  // :1032
+  {
+    SignSpec ss = sgF("Flying Ninja", 0.28, 2.4, "brush", "", Rgb{0.95, 0.85, 0.3}, "front"); ss.panel = Rgb{0.12, 0.1, 0.1};  // :1033
+    sign(out, ss, signPoint(hx - 0.1, 3.6, (jz0 + jz1) / 2, -M_PI / 2));
+  }
   const Rgb UMB[3] = {{0.12, 0.3, 0.55}, {0.9, 0.9, 0.86}, {0.7, 0.12, 0.12}};  // :1037
   int k2 = 0;  // :1038
   for (double z = -hz + 5; z < hz - 6; z += 6.5) for (double sx : {-1.0, 1.0}) {  // :1039
@@ -854,6 +930,8 @@ inline void canneryCourt(MeshBuilder& out, const Fit& fit) {
   for (int i = 0; i < 3; i++) {  // :1062
     const double y = RISE + 4.0 - i * 0.55;  // :1063
     box(out, 0, y, az, 1.4, 0.22, 0.04, IRON2, MT);  // :1064
+    static const char* const WORDS[3] = {"SHOPS", "FOOD", "MUSIC"};  // :1061
+    for (const double sd : {1.0, -1.0}) sign(out, sgF(WORDS[i], 0.24, 2.4, "grotesque", "bold", Rgb{0.95, 0.95, 0.92}, "front"), signPoint(0, y, az + sd * 0.05, sd > 0 ? 0.0 : M_PI));  // :1065
   }
   for (int a = 0; a < 8; a++) {  // :1067
     const double t0 = (a / 8.0) * M_PI, t1 = ((a + 1) / 8.0) * M_PI;  // :1068
@@ -866,6 +944,10 @@ inline void canneryCourt(MeshBuilder& out, const Fit& fit) {
   for (double x = -hx; x <= hx + 0.01; x += 1.2) box(out, x, 6.4, zb - 1.53, 0.05, 1.5, 0.05, IRON, MT);  // :1076
   for (double y : {4.9, 6.4, 7.9}) for (double s : {-1.0, 1.0}) box(out, 0, y, zb + s * 1.53, hx + 0.6, 0.06, 0.05, IRON, MT);  // :1077
   box(out, 0, 8.1, zb, hx + 0.8, 0.12, 1.7, IRON, MT);  // :1078
+  {
+    SignSpec ss = sgF("THE CANNERY", 0.42, hx * 1.4, "didone", "", WHITE, "front"); ss.tracking = 0.3; ss.panel = Rgb{0.1, 0.1, 0.11};  // :1080
+    sign(out, ss, signPoint(0, 7.3, zb + 1.6, 0.0));
+  }
 }
 
 // wharf-landside.ts:1082 the frontage edge of a claimed building: the longest run facing `bearing`
@@ -905,14 +987,14 @@ inline void jonesStrip(MeshBuilder& out, const Fit& fit) {
   struct FS { Shop s; Rgb fascia; };
   auto fs = [](Shop s, const Rgb& f) { return FS{s, f}; };
   const std::vector<FS> W2E = {  // :1117
-    fs(S("SOCK HARBOR", "", "board", {0.96, 0.96, 0.94}, Rgb{0.1, 0.3, 0.6}, std::nullopt, "", true, 0.9), {0.96, 0.96, 0.94}),
-    fs(S("CLEOPATRA INK", "TATTOO", "board", {0.06, 0.06, 0.07}, Rgb{0.95, 0.95, 0.92}, std::nullopt, "", false, 1.1), {0.06, 0.06, 0.07}),
-    fs(S("SUNGLASS SHACK", "", "board", {0.55, 0.56, 0.58}, Rgb{0.85, 0.1, 0.1}, std::nullopt, "", true, 1.1), {0.55, 0.56, 0.58}),
-    fs(S("BIG BUS", "SAN FRANCISCO", "board", {0.15, 0.25, 0.85}, Rgb{0.98, 0.78, 0.15}, std::nullopt, "", false, 0.8), {0.15, 0.25, 0.85}),
-    fs(S("PAL ELECTRONICS", "", "board", {0.15, 0.25, 0.85}, Rgb{0.98, 0.78, 0.15}, std::nullopt, "", true, 1.1), {0.15, 0.25, 0.85}),
-    fs(S("Cable Car Souvenirs", "", "board", {0.96, 0.96, 0.94}, Rgb{0.15, 0.3, 0.7}, std::nullopt, "", true, 1.1), {0.96, 0.96, 0.94}),
-    fs(S("SF PHONE SHOP", "PREPAID", "board", {0.96, 0.96, 0.94}, Rgb{0.85, 0.1, 0.1}, std::nullopt, "", false, 1.1), {0.96, 0.96, 0.94}),
-    fs(S("TEXTURES", "SAN FRANCISCO VINTAGE", "board", {0.96, 0.96, 0.94}, Rgb{0.08, 0.08, 0.1}, std::nullopt, "", false, 1.0), {0.96, 0.96, 0.94}),
+    fs(S("SOCK HARBOR", "", "board", Rgb(Rgb{0.96, 0.96, 0.94}), Rgb(Rgb{0.1, 0.3, 0.6}), std::nullopt, "", true, 0.9, false, ""), {0.96, 0.96, 0.94}),
+    fs(S("CLEOPATRA INK", "TATTOO & PIERCING", "board", Rgb(Rgb{0.06, 0.06, 0.07}), Rgb(Rgb{0.95, 0.95, 0.92}), std::nullopt, "", false, 1.1, false, "didone"), {0.06, 0.06, 0.07}),
+    fs(S("SUNGLASS SHACK", "", "board", Rgb(Rgb{0.55, 0.56, 0.58}), Rgb(Rgb{0.85, 0.1, 0.1}), std::nullopt, "", true, 1.1, false, "block"), {0.55, 0.56, 0.58}),
+    fs(S("BIG BUS", "SAN FRANCISCO", "board", Rgb(Rgb{0.15, 0.25, 0.85}), Rgb(Rgb{0.98, 0.78, 0.15}), std::nullopt, "", false, 0.8, false, "block"), {0.15, 0.25, 0.85}),
+    fs(S("PAL ELECTRONICS", "", "board", Rgb(Rgb{0.15, 0.25, 0.85}), Rgb(Rgb{0.98, 0.78, 0.15}), std::nullopt, "", true, 1.1, false, ""), {0.15, 0.25, 0.85}),
+    fs(S("Cable Car Souvenirs", "", "board", Rgb(Rgb{0.96, 0.96, 0.94}), Rgb(Rgb{0.15, 0.3, 0.7}), std::nullopt, "", true, 1.1, false, "script"), {0.96, 0.96, 0.94}),
+    fs(S("SF PHONE SHOP", "PREPAID SIMS \xC2\xB7"" PHONE REPAIR", "board", Rgb(Rgb{0.96, 0.96, 0.94}), Rgb(Rgb{0.85, 0.1, 0.1}), std::nullopt, "", false, 1.1, false, "condensed"), {0.96, 0.96, 0.94}),
+    fs(S("TEXTURES", "SAN FRANCISCO VINTAGE", "board", Rgb(Rgb{0.96, 0.96, 0.94}), Rgb(Rgb{0.08, 0.08, 0.1}), std::nullopt, "", false, 1.0, false, "block"), {0.96, 0.96, 0.94}),
   };
   std::vector<FS> shops(W2E.rbegin(), W2E.rend());  // :1129
   for (FS& x : shops) x.s.open = true;
@@ -957,6 +1039,10 @@ inline void supremeCrab(MeshBuilder& out, const Fit& fit) {
   const double tu = e.L - 2.0;  // :1171
   slab(out, e, tu, -1.0, 0, 4.0, H + 3.2, 2.2, GREY, WT);  // :1172
   for (double y = 0.3; y < H + 3.1; y += 0.3) slab(out, e, tu, 0.12, y, 4.0, 0.03, 0.04, {0.5, 0.52, 0.54}, WT);  // :1173
+  {
+    const std::string EC = "EAT CRAB";  // :1174
+    for (int k = 0; k < 8; k++) if (EC[k] != ' ') signAt(out, e, tu + 0.6, H + 2.2 - k * 1.05, 0.16, sgF(std::string(1, EC[k]), 0.85, 1.2, "condensed", "bold", RED, "self"));
+  }
   const double pu = e.L - 5.6;  // :1176
   for (double sd : {-1.0, 1.0}) slab(out, e, pu + sd * 1.4, 1.6, 0, 0.14, 2.8, 0.14, WHITE, WT);  // :1177
   const int n = 8;  // :1178
@@ -971,19 +1057,28 @@ inline void supremeCrab(MeshBuilder& out, const Fit& fit) {
   boxAlong(out, sc[0], 5.6, sc[2], 1.1, 1.3, 0.12, hd, RED, MT);  // :1190
   lozenge(out, {sc[0], 6.9, sc[2]}, {jsCos(hd), 0, -jsSin(hd)}, {0, 1, 0}, {jsSin(hd), 0, jsCos(hd)}, 1.1, 0.45, 0.24, RED, MT, 14);  // :1191
   boxAlong(out, sc[0], 4.85, sc[2], 1.0, 0.24, 0.16, hd, {0.97, 0.96, 0.92}, MT);  // :1192
+  for (const double sd : {1.0, -1.0}) {  // :1193
+    const double h2 = hd + (sd > 0 ? 0 : M_PI), dx = jsSin(h2) * 0.19, dz = jsCos(h2) * 0.19;  // :1194
+    SignSpec s1 = sgF("SUPREME", 0.32, 1.9, "condensed", "bold", WHITE, "self"); s1.tracking = 0.08;  // :1194
+    sign(out, s1, signPoint(sc[0] + dx, 6.55, sc[2] + dz, h2));
+    sign(out, sgF("CRAB", 0.5, 1.9, "condensed", "bold", WHITE, "self"), signPoint(sc[0] + dx, 5.75, sc[2] + dz, h2));  // :1195
+    sign(out, sgF("SEAFOOD BUFFET", 0.2, 1.85, "condensed", "bold", RED, "back"), signPoint(sc[0] + dx * 1.15, 4.85, sc[2] + dz * 1.15, h2));  // :1196
+    sign(out, sgF("OPEN", 0.22, 1.0, "block", "", Rgb{1.0, 0.35, 0.3}, "self"), signPoint(sc[0] + dx, 4.45, sc[2] + dz, h2));  // :1197
+  }
   for (const auto& yy : std::array<std::array<double, 2>, 2>{{{4.35, 4.35}, {6.85, 6.85}}}) bulbRow(out, on(e, pu, yy[0], so - 1.05), on(e, pu, yy[1], so + 1.05), 0.22);  // :1200
   bulbRow(out, on(e, pu, 4.35, so - 1.08), on(e, pu, 6.85, so - 1.08), 0.22);  // :1201
   bulbRow(out, on(e, pu, 4.35, so + 1.08), on(e, pu, 6.85, so + 1.08), 0.22);  // :1202
   const double nu = e.L * 0.4;  // :1204
+  signAt(out, e, nu, H - 0.55, 0.18, sgF("Supreme Crab", 0.85, e.L * 0.5, "script", "bold", RED, "self"));  // :1204
   const double cu = nu - jsMin(e.L * 0.27, 3.6);  // :1208
   const V3 cc = on(e, cu, H - 0.55, 0.2);  // :1209
   lozenge(out, cc, {e.tx, 0, e.tz}, {0, 1, 0}, {e.nx, 0, e.nz}, 0.42, 0.32, 0.06, RED, MT, 12);  // :1210
   for (double sd : {-1.0, 1.0}) tube(out, on(e, cu + sd * 0.3, H - 0.45, 0.22), on(e, cu + sd * 0.55, H - 0.1, 0.22), 0.05, 4, RED, MT);  // :1211
   const std::vector<Shop> shops = {  // :1213
-    S("CAMERA HOUSE", "CANON", "bulbs", {0.98, 0.85, 0.15}, Rgb{0.75, 0.08, 0.08}, std::nullopt, "", true, 1.3, true),
-    S("PHONE ACCESSORIES", "CASES", "board", {0.98, 0.9, 0.3}, Rgb{0.1, 0.1, 0.5}, std::nullopt, "", true, 1.2, true),
-    S("SALE", "30%", "box", {0.9, 0.1, 0.1}, WHITE, std::nullopt, "", false, 0.8, true),
-    S("SMOKE SHOP", "CBD", "board", {0.08, 0.3, 0.16}, Rgb{0.6, 0.95, 0.45}, std::nullopt, "", true, 1.0, true),
+    S("CAMERA HOUSE", "CANON \xC2\xB7"" SONY \xC2\xB7"" NIKON \xC2\xB7"" OLYMPUS", "bulbs", Rgb(Rgb{0.98, 0.85, 0.15}), Rgb(Rgb{0.75, 0.08, 0.08}), std::nullopt, "", true, 1.3, true, "block"),
+    S("PHONE ACCESSORIES", "CASES \xC2\xB7"" CHARGERS \xC2\xB7"" SELFIE STICKS", "board", Rgb(Rgb{0.98, 0.9, 0.3}), Rgb(Rgb{0.1, 0.1, 0.5}), std::nullopt, "", true, 1.2, true, "condensed"),
+    S("SALE", "30% \xE2\x80\x93"" 70% OFF", "box", Rgb(Rgb{0.9, 0.1, 0.1}), Rgb(WHITE), std::nullopt, "", false, 0.8, true, "block"),
+    S("SMOKE SHOP", "CBD \xC2\xB7"" VAPE \xC2\xB7"" GLASS", "board", Rgb(Rgb{0.08, 0.3, 0.16}), Rgb(Rgb{0.6, 0.95, 0.45}), std::nullopt, "", true, 1.0, true, "block"),
   };
   const double r0 = 0.3, r1 = pu - 2.0;  // :1219
   {
@@ -1025,6 +1120,15 @@ inline void taylorGalleries(MeshBuilder& out, const Fit& fit) {
   if (!eo) return;  // :1255
   const Edge e = *eo;
   slab(out, e, e.L * 0.5, 0.2, G + 0.02, e.L * 0.62, 0.7, 0.12, {0.15, 0.15, 0.17}, MT);  // :1260
+  {
+    SignSpec s1 = sgF("ZEA GALLERY", 0.4, jsMin(6, e.L * 0.3), "didone", "bold", WHITE, "front"); s1.tracking = 0.15;  // :1260
+    signAt(out, e, e.L * 0.62, G + 0.37, 0.3, s1);
+    SignSpec s2 = sgF("FINE ART & DECOR", 0.3, jsMin(5, e.L * 0.28), "didone", "bold", WHITE, "front"); s2.tracking = 0.1;  // :1261
+    signAt(out, e, e.L * 0.33, G + 0.37, 0.3, s2);
+    signAt(out, e, e.L * 0.85, G - 0.6, 0.3, sgF("FINE ART", 0.4, 3.2, "grotesque", "bold", Rgb{1.0, 0.18, 0.12}, "self"));  // :1262
+    SignSpec s3 = sgF("ZK GALLERY", 0.42, 4.5, "grotesque", "", WHITE, "front"); s3.tracking = 0.2; s3.panel = Rgb{0.1, 0.1, 0.12};  // :1263
+    signAt(out, e, jsMin(4, e.L * 0.15), G + 0.35, 0.3, s3);
+  }
   for (int i = 0; i < (int)ring.size(); i++) {  // :1268
     const Edge q = edgeAt(ring, i);  // :1269
     if (q.L < 3 || !nearB(bearingOf(q, FRONT), 351)) continue;  // :1270
@@ -1059,20 +1163,20 @@ inline void taylorRow(MeshBuilder& out, const Fit& fit) {
   box(out, lp[0], H + 0.9, lp[2], 1.5, 0.9, 1.5, WH, WT);  // :1305
   prism(out, lp[0], lp[2], H + 1.8, H + 3.0, 2.1, 4, {0.3, 0.45, 0.6}, WT, 0.05);  // :1306
   std::vector<Shop> row = {  // :1307
-    S("BIKES", "BIKE THE GOLDEN GATE", "board", {0.98, 0.65, 0.1}, Rgb{0.1, 0.1, 0.1}, std::nullopt, "BIKE RENTAL"),
-    S("Darren's Cafe", "BREAKFAST", "board", WH, Rgb{0.15, 0.3, 0.6}),
-    S("Royal Gallery", "SUNGLASSES", "box", {0.1, 0.1, 0.12}, Rgb{0.95, 0.8, 0.3}, std::nullopt, "", true),
-    S("CABLE CAR STATION", "GIFTS", "bulbs", {0.85, 0.12, 0.12}, WHITE, std::nullopt, "", true),
-    S("R & K Jewelry", "", "neon", {0.4, 0.8, 1.0}),
-    S("Sushi GoGo", "", "board", {0.12, 0.12, 0.14}, Rgb{1.0, 0.4, 0.3}),
+    S("BIKES", "BIKE THE GOLDEN GATE", "board", Rgb(Rgb{0.98, 0.65, 0.1}), Rgb(Rgb{0.1, 0.1, 0.1}), std::nullopt, "BIKE RENTAL", false, 1, false, "block"),
+    S("Darren's Caf\xC3\xA9""", "BREAKFAST & LUNCH", "board", Rgb(WH), Rgb(Rgb{0.15, 0.3, 0.6}), std::nullopt, "", false, 1, false, "script"),
+    S("Royal Gallery", "SUNGLASSES", "box", Rgb(Rgb{0.1, 0.1, 0.12}), Rgb(Rgb{0.95, 0.8, 0.3}), std::nullopt, "", true, 1, false, ""),
+    S("CABLE CAR STATION", "GIFTS \xC2\xB7"" T-SHIRTS", "bulbs", Rgb(Rgb{0.85, 0.12, 0.12}), Rgb(WHITE), std::nullopt, "", true, 1, false, "block"),
+    S("R & K Jewelry", "", "neon", Rgb(Rgb{0.4, 0.8, 1.0}), std::nullopt, std::nullopt, "", false, 1, false, "script"),
+    S("Sushi GoGo", "", "board", Rgb(Rgb{0.12, 0.12, 0.14}), Rgb(Rgb{1.0, 0.4, 0.3}), std::nullopt, "", false, 1, false, "brush"),
   };
   std::reverse(row.begin(), row.end());  // :1314
   shopRow(out, e, 0.4, e.L - 0.4, 0, G - 0.25, row, 71);
   const std::optional<Edge> bch = frontFacing(ring, FRONT, 171, 8);  // :1316
   if (bch) shopRow(out, *bch, 0.4, bch->L - 0.4, 0, G - 0.25, {  // :1317
-    S("Chennai Kings", "SOUTH INDIAN", "board", {0.85, 0.45, 0.1}, WHITE),
-    S("ALCATRAZ COMBO TOURS", "", "box", {0.1, 0.2, 0.45}, Rgb{1.0, 0.85, 0.2}),
-    S("Go Car Tours", "", "board", {0.98, 0.8, 0.1}, Rgb{0.1, 0.1, 0.1}),
+    S("Chennai Kings", "SOUTH INDIAN", "board", Rgb(Rgb{0.85, 0.45, 0.1}), Rgb(WHITE), std::nullopt, "", false, 1, false, "slab"),
+    S("ALCATRAZ COMBO TOURS", "", "box", Rgb(Rgb{0.1, 0.2, 0.45}), Rgb(Rgb{1.0, 0.85, 0.2}), std::nullopt, "", false, 1, false, ""),
+    S("Go Car Tours", "", "board", Rgb(Rgb{0.98, 0.8, 0.1}), Rgb(Rgb{0.1, 0.1, 0.1}), std::nullopt, "", false, 1, false, "block"),
   }, 73);
 }
 
@@ -1081,7 +1185,7 @@ inline void hoodieStore(MeshBuilder& out, const Fit& fit) {
   const double FRONT = 81;  // :1334
   const Ring ring = towerRing(fit);  // :1335
   const double H = 6.0, G = 3.0;  // :1336
-  const Rgb TQ{0.18, 0.72, 0.72}, RED{0.82, 0.08, 0.1};  // :1336
+  const Rgb TQ{0.18, 0.72, 0.72}, RED{0.82, 0.08, 0.1}, GOLD{0.98, 0.74, 0.12};  // :1336
   const std::optional<Edge> eM = frontFacing(ring, FRONT, 81, 6), eJ = frontFacing(ring, FRONT, 351, 6);  // :1337
   std::vector<bool> skip(ring.size(), false);  // :1338
   for (const std::optional<Edge>* ep : {&eM, &eJ}) if (*ep) {  // :1339
@@ -1127,16 +1231,24 @@ inline void hoodieStore(MeshBuilder& out, const Fit& fit) {
       placard(out, e, pu, 0.5, 0.06, 1.0, 1.4, cd.a, cd.t, cd.b, cd.s);  // :1370
     }
     slab(out, e, e.L / 2, 0.06, G, e.L, 0.75, 0.06, WHITE, ST);  // :1374
+    signAt(out, e, e.L / 2, G + 0.38, 0.11, sgF(isM ? "ENTER  $5 TEES  \xC2\xB7  $5 HATS  \xC2\xB7  HOODIES" : "ENTER  $5 TEES  \xC2\xB7  $5 HATS", 0.4, e.L - 2.4, "block", "", RED, "front"));  // :1375
     for (const auto& cdd : std::array<std::array<double, 2>, 2>{{{0.6, 1}, {e.L - 0.6, -2}}}) chevron(out, e, cdd[0], G + 0.38, 0.11, 0.25, RED, cdd[1]);  // :1376
+    {
+      SignSpec s1 = sgF("$10", 1.5, jsMin(3.6, e.L * 0.32), "didone", "bold", GOLD, "front"); s1.halo = Rgb{0.45, 0.25, 0.02};  // :1376
+      signAt(out, e, jsMin(2.4, e.L * 0.2), 4.7, 0.11, s1);
+      signAt(out, e, e.L * 0.6, 5.45, 0.11, sgF("Don't be Chilly\xE2\x80\xA6", 0.3, e.L * 0.5, "brush", "", Rgb{0.1, 0.1, 0.12}, "front"));  // :1377
+      SignSpec s3 = sgF("HOODIES!", 1.05, e.L * 0.66, "block", "", RED, "front"); s3.halo = WHITE;  // :1378
+      signAt(out, e, e.L * 0.6, 4.4, 0.11, s3);
+    }
     for (int k = 0; k < (isM ? 3 : 2); k++) hoodieRack(out, e, (isM ? 3.5 : 2.4) + k * (isM ? 8 : 6.4), 1.2, groundOn(fit, e, 3 + k * 7, 1.2), seed + k, k % 2 ? "$15" : "$10");  // :1381
     aFrame(out, e, isM ? 7.2 : 5.6, 2.1, groundOn(fit, e, 6, 2.1), {0.98, 0.85, 0.1}, "HOODIES $10", RED);  // :1382
-    if (isM) { aFrame(out, e, 15.6, 2.1, groundOn(fit, e, 15, 2.1), RED, "ENTER", WHITE); postcardSpinner(out, e, 20.5, 1.0, groundOn(fit, e, 20, 1.0), 3); }  // :1383
+    if (isM) { aFrame(out, e, 15.6, 2.1, groundOn(fit, e, 15, 2.1), RED, "ENTER \xE2\x86\x92", WHITE); postcardSpinner(out, e, 20.5, 1.0, groundOn(fit, e, 20, 1.0), 3); }  // :1383
   }
   if (eJ) { Billboard b; b.bg = {0.08, 0.08, 0.1}; b.text = "YKYK"; b.ink = WHITE; b.sub = "(AND LOCALS KNOW)"; b.subInk = Rgb{0.98, 0.8, 0.15}; billboard(out, *eJ, eJ->L * 0.5, -3.2, H, jsMin(8, eJ->L - 1.5), 3.2, 1.8, b); }  // :1387
   if (eM && eJ) {  // :1388
     const double d0 = jsHypot({eM->a.x - eJ->mid.x, eM->a.z - eJ->mid.z}), d1 = jsHypot({eM->b.x - eJ->mid.x, eM->b.z - eJ->mid.z});  // :1390
     const double u = d0 < d1 ? eJ->L * 0.5 + 5.2 : eM->L - eJ->L * 0.5 - 5.2;  // :1391
-    Billboard b; b.bg = {0.98, 0.5, 0.08}; b.text = "THE PHILHARMONIK"; b.ink = Rgb{0.1, 0.16, 0.45}; b.face = "didone"; b.sub = "NOW PLAYING"; b.subInk = WHITE; b.block = Rgb{0.2, 0.45, 0.85}; b.portrait = true;
+    Billboard b; b.bg = {0.98, 0.5, 0.08}; b.text = "THE PHILHARMONIK"; b.ink = Rgb{0.1, 0.16, 0.45}; b.face = "didone"; b.sub = "NOW PLAYING \xC2\xB7"" TICKETS"; b.subInk = WHITE; b.block = Rgb{0.2, 0.45, 0.85}; b.portrait = true;
     billboard(out, *eM, u, -2.0, H, 8.4, 3.6, 3.4, b);  // :1392
   }
 }
@@ -1168,9 +1280,15 @@ inline void wharfInn(MeshBuilder& out, const Fit& fit) {
   const double cu = e.L * 0.35;  // :1426
   slab(out, e, cu, 0.03, 0, 6, G - 0.5, 0.05, {0.08, 0.08, 0.09}, MT);  // :1427
   slab(out, e, cu, 0.3, G - 0.6, 6.4, 0.45, 0.3, {0.2, 0.2, 0.22}, MT);  // :1428
+  signAt(out, e, cu, G - 0.38, 0.47, sgF("WELCOME TO THE WHARF", 0.2, 5.8, "grotesque", "bold", WHITE, "back"));  // :1429
   const double bu = cu - 4.5;  // :1431
   slab(out, e, bu, 1.2, G - 0.3, 1.4, H - G + 2.3, 0.5, BLUE, MT);  // :1432
   for (double d : {-0.85, 0.85}) slab(out, e, bu + d, 1.2, G - 0.3, 0.25, H - G + 1.8, 0.45, RED, MT);  // :1433
+  {
+    const std::string WI = "WHARF INN";  // :1434
+    for (int k = 0; k < 9; k++) if (WI[k] != ' ') signAt(out, e, bu, H + 1.4 - k * 0.68, 1.47, sgF(std::string(1, WI[k]), 0.5, 1.1, "grotesque", "bold", WHITE, "self"));
+    signAt(out, e, bu, G + 0.2, 1.47, sgF("VACANCY", 0.16, 1.2, "grotesque", "bold", Rgb{1.0, 0.25, 0.2}, "self"));  // :1435
+  }
 }
 
 // wharf-landside.ts:1511 the side walls and ceiling of a recess `w` wide at `u`, `d` deep, `h` tall
@@ -1238,6 +1356,12 @@ inline void polloCampero(MeshBuilder& out, const Fit& fit) {
   { sf_wharf_shops_ts::OpenSpec sp; sp.kind = "gallery"; sp.seed = 2; sp.depth = 3.4; sp.back = Rgb{0.95, 0.94, 0.9}; sf_wharf_shops_ts::openFront(out, e, gu, gw - 0.4, 0, G - 0.9, sp); }  // :1470
   for (double k : {-0.5, 0.5}) slab(out, e, gu + k * (gw - 0.4), 0.06, 0, 0.12, G - 0.85, 0.1, BLACK, MT);  // :1471
   slab(out, e, gu, 0.1, G - 0.85, gw - 0.2, 0.75, 0.16, BLACK, MT);  // :1472
+  {
+    SignSpec s1 = sgF("GALLERIA VITTORIO", 0.34, gw - 0.7, "didone", "", GOLDL, "front"); s1.tracking = 0.12;  // :1473
+    signAt(out, e, gu, G - 0.47, 0.2, s1);
+    SignSpec s2 = sgF("FINE ART \xC2\xB7 SINCE 1979", 0.07, gw - 1.4, "roman", "", GOLDL, "front"); s2.tracking = 0.2;  // :1474
+    signAt(out, e, gu, G - 0.75, 0.2, s2);
+  }
   for (double k : {-0.28, 0.28}) gooseneck(out, e, gu + k * gw, G - 0.1, {0.62, 0.5, 0.26});  // :1475
   for (double k : {-0.42, 0.42}) {  // :1477
     const V3 p = on(e, gu + k * gw, 0, 0.5);  // :1478
@@ -1257,7 +1381,9 @@ inline void polloCampero(MeshBuilder& out, const Fit& fit) {
     out.quad({{on(e, u0, G - 0.25, 0.05), on(e, u1, G - 0.25, 0.05), on(e, u1, G - 0.95, 1.2), on(e, u0, G - 0.95, 1.2)}}, {e.nx * 0.6, 0.8, e.nz * 0.6}, UVQ, {0.1, 0.45, 0.3}, WT);  // :1495
   }
   slab(out, e, cu, 1.2, G - 1.25, cw, 0.3, 0.03, {0.1, 0.45, 0.3}, WT);  // :1497
+  signAt(out, e, cu, G - 1.1, 1.23, sgF("POLLO CAMPERO \xC2\xB7 CHICKEN \xC2\xB7 SINCE 1971", 0.13, cw - 0.5, "grotesque", "bold", WHITE, "front"));  // :1498
   slab(out, e, cu, 0.25, G + 0.1, jsMin(4.8, cw), 0.85, 0.2, {0.98, 0.8, 0.08}, MT);  // :1499
+  signAt(out, e, cu, G + 0.53, 0.37, sgF("Pollo Campero", 0.42, jsMin(4.4, cw - 0.4), "brush", "bold", Rgb{0.45, 0.2, 0.08}, "back"));  // :1500
   slab(out, e, L / 2, 0.6, G, L, 0.15, 1.2, {0.8, 0.79, 0.76}, CT);  // :1503
   slab(out, e, L / 2, 1.18, G + 1.0, L, 0.06, 0.06, {0.15, 0.15, 0.15}, MT);  // :1504
   for (double u = 0.2; u < L; u += 0.3) slab(out, e, u, 1.18, G + 0.15, 0.04, 0.85, 0.04, {0.15, 0.15, 0.15}, MT);  // :1505
@@ -1284,7 +1410,10 @@ inline void zephyrHotel(MeshBuilder& out, const Fit& fit) {
     blankBand(out, offsetRing(corner, 0.2), 11.6, 12.3, {0.75, 0.7, 0.6}, "stucco");  // :1589
     blankBand(out, offsetRing(corner, 0.9), 4.2, 4.45, {0.7, 0.71, 0.72}, "metal");  // :1590
     const std::optional<Edge> cj = frontFacing(corner, 352, 352, 6);  // :1591
-    if (cj) slab(out, *cj, cj->L / 2, 0.05, 0.5, cj->L - 1, 0.7, 0.04, {0.85, 0.12, 0.2}, MT);  // :1593
+    if (cj) {  // :1592
+      slab(out, *cj, cj->L / 2, 0.05, 0.5, cj->L - 1, 0.7, 0.04, {0.85, 0.12, 0.2}, MT);  // :1593
+      signAt(out, *cj, cj->L / 2, 0.85, 0.09, sgF("FOR LEASE \xC2\xB7 ONE JEFFERSON", 0.3, cj->L - 2, "grotesque", "bold", WHITE, "none"));  // :1594
+    }
     capPolygon(out, corner, 12.3, {0.45, 0.45, 0.45}, CT);  // :1596
   }
   const double D0 = 8, YARD = 16;  // :1602
@@ -1301,24 +1430,29 @@ inline void zephyrHotel(MeshBuilder& out, const Fit& fit) {
       blankBand(out, inward, H - 0.5, H, {0.86, 0.86, 0.84}, "stucco");  // :1614
       capPolygon(out, court, 0.05, {0.55, 0.5, 0.44}, CT);  // :1615
     } else capPolygon(out, hotel, H, {0.4, 0.4, 0.41}, CT);  // :1616
+    const std::optional<Edge> bch = frontFacing(hotel, 352, 172, 20);  // :1617
+    if (bch) {  // :1618
+      SignSpec ss = sgF("HOTEL ZEPHYR", 0.9, 14, "grotesque", "bold", WHITE, "back"); ss.tracking = 0.2;
+      signAt(out, *bch, bch->L * 0.6, H - 1.6, 0.08, ss);
+    }
   }
   const double D = 8;  // :1621
   const Edge e = edgeAt(Ring{{x0 + CW + 0.5, zN}, {x1, zN}}, 0);  // :1622
   const double L = e.L;  // :1623
   struct ZS { const char* name; double w, h; bool has; Shop shop; };
   const std::vector<ZS> shops = {  // :1624
-    {"MUSEUM OF 3D ILLUSIONS", 9, 5.2, true, S("MUSEUM", "OF 3D ILLUSIONS", "board", BLACK, WHITE)},
-    {"Pearl Factory", 7, 4.8, true, S("Pearl Factory", "PICK A PEARL", "board", {0.96, 0.96, 0.94}, Rgb{0.1, 0.25, 0.5})},
-    {"Lids", 7, 5.2, true, S("Lids", "", "board", BLACK, WHITE)},
-    {"KARANA", 8, 5.0, true, S("KARANA", "CULTURAL GIFT SHOP", "board", {0.1, 0.12, 0.2}, Rgb{0.9, 0.75, 0.4})},
+    {"MUSEUM OF 3D ILLUSIONS", 9, 5.2, true, S("MUSEUM", "OF 3D ILLUSIONS", "board", Rgb(BLACK), Rgb(WHITE), std::nullopt, "", false, 1, false, "didone")},
+    {"Pearl Factory", 7, 4.8, true, S("Pearl Factory", "PICK A PEARL", "board", Rgb(Rgb{0.96, 0.96, 0.94}), Rgb(Rgb{0.1, 0.25, 0.5}), std::nullopt, "", false, 1, false, "roman")},
+    {"Lids", 7, 5.2, true, S("Lids", "", "board", Rgb(BLACK), Rgb(WHITE), std::nullopt, "", false, 1, false, "grotesque")},
+    {"KARANA", 8, 5.0, true, S("KARANA", "CULTURAL GIFT SHOP", "board", Rgb(Rgb{0.1, 0.12, 0.2}), Rgb(Rgb{0.9, 0.75, 0.4}), std::nullopt, "", false, 1, false, "didone")},
     {"", 6, 0, false, Shop()},
-    {"MADE", 9, 5.0, true, S("MADE in San Francisco", "ART & GIFT", "board", {0.96, 0.96, 0.94}, Rgb{0.75, 0.1, 0.3})},
-    {"The Socialite", 7, 4.6, true, S("The Socialite", "", "neon", {1.0, 0.4, 0.7})},
-    {"Aquamassage", 6, 4.4, true, S("Aquamassage", "", "board", {0.1, 0.4, 0.6}, WHITE)},
-    {"PHONE", 7, 4.8, true, S("PHONE REPAIR", "APPLE", "box", {0.85, 0.1, 0.12}, WHITE)},
-    {"A PIECE OF THE CITY", 9, 5.2, true, S("A Piece of the City", "SAN FRANCISCO GIFTS", "board", {0.96, 0.96, 0.94}, Rgb{0.1, 0.1, 0.12})},
+    {"MADE", 9, 5.0, true, S("MADE in San Francisco", "ART & GIFT", "board", Rgb(Rgb{0.96, 0.96, 0.94}), Rgb(Rgb{0.75, 0.1, 0.3}), std::nullopt, "", false, 1, false, "roman")},
+    {"The Socialite", 7, 4.6, true, S("The Socialite", "", "neon", Rgb(Rgb{1.0, 0.4, 0.7}), std::nullopt, std::nullopt, "", false, 1, false, "script")},
+    {"Aquamassage", 6, 4.4, true, S("Aquamassage", "", "board", Rgb(Rgb{0.1, 0.4, 0.6}), Rgb(WHITE), std::nullopt, "", false, 1, false, "")},
+    {"PHONE", 7, 4.8, true, S("PHONE REPAIR", "APPLE \xC2\xB7"" SAMSUNG", "box", Rgb(Rgb{0.85, 0.1, 0.12}), Rgb(WHITE), std::nullopt, "", false, 1, false, "block")},
+    {"A PIECE OF THE CITY", 9, 5.2, true, S("A Piece of the City", "SAN FRANCISCO GIFTS", "board", Rgb(Rgb{0.96, 0.96, 0.94}), Rgb(Rgb{0.1, 0.1, 0.12}), std::nullopt, "", false, 1, false, "slab")},
     {"HOODIES", 9, 5.6, false, Shop()},
-    {"BIG BUS", 8, 5.4, true, S("BIG BUS", "SAN FRANCISCO", "box", {0.96, 0.96, 0.94}, Rgb{0.75, 0.1, 0.25})},
+    {"BIG BUS", 8, 5.4, true, S("BIG BUS", "SAN FRANCISCO \xC2\xB7"" TICKETS", "box", Rgb(Rgb{0.96, 0.96, 0.94}), Rgb(Rgb{0.75, 0.1, 0.25}), std::nullopt, "", false, 1, false, "block")},
   };
   double total = 0;
   for (const ZS& x : shops) total += x.w;  // :1640
@@ -1332,6 +1466,7 @@ inline void zephyrHotel(MeshBuilder& out, const Fit& fit) {
     if (name.empty()) {  // :1646
       for (double sd : {-1.0, 1.0}) slab(out, e, u + sd * (w / 2 - 0.2), -0.4, 0, 0.3, 5.2, 0.3, BLACK, MT);  // :1648
       slab(out, e, u, -0.4, 4.6, w, 0.6, 0.35, BLACK, MT);  // :1649
+      { SignSpec ss = sgF("HOTEL ZEPHYR", 0.32, w - 0.6, "grotesque", "bold", WHITE, "back"); ss.tracking = 0.15; signAt(out, e, u, 4.9, -0.2, ss); }  // :1650
       continue;  // :1651
     }
     const double yb = name == "HOODIES" ? 3.1 : 0;  // :1653
@@ -1343,12 +1478,15 @@ inline void zephyrHotel(MeshBuilder& out, const Fit& fit) {
       const V3 p = on(e, u - w * 0.3 + sIdx * w * 0.3, h + 0.35, -1.4 - sIdx * 1.7);  // :1659
       prism(out, p[0], p[2], p[1], p[1] + 0.7 + 0.4 * ((sIdx + num) % 3), 0.45 + 0.1 * sIdx, 6, {0.24 + 0.04 * sIdx, 0.4, 0.2}, FT, 0.15);  // :1660
     }
+    signAt(out, e, u - w / 2 + 0.8, h - 0.9, 0.06, sgF(std::to_string(num), 0.32, 1.0, "grotesque", "bold", WHITE, "none"));  // :1662
     num += 4;  // :1663
     if (name == "HOODIES") {  // :1664
       const Rgb LIME{0.55, 0.85, 0.12}, PURP{0.42, 0.12, 0.6};  // :1667
       { sf_wharf_shops_ts::OpenSpec sp; sp.kind = "goods"; sp.seed = 9; sp.depth = D - 0.8; sp.back = Rgb{0.92, 0.9, 0.95}; sf_wharf_shops_ts::openFront(out, e, u, w - 1.2, 0, 3.1, sp); }  // :1668
       for (double sd : {-1.0, 1.0}) slab(out, e, u + sd * (w / 2 - 0.35), -0.1, 0, 0.45, 3.2, 0.3, PURP, MT);  // :1669
       slab(out, e, u, 0.15, 3.1, w - 0.3, 1.6, 0.35, LIME, MT);  // :1670
+      { SignSpec s1 = sgF("HOODIES", 0.7, w - 1.0, "block", "", PURP, "front"); s1.halo = WHITE; signAt(out, e, u, 4.15, 0.34, s1); }  // :1671
+      signAt(out, e, u, 3.42, 0.34, sgF("3 for $25  \xC2\xB7  SAN FRANCISCO", 0.22, w - 1.2, "grotesque", "bold", Rgb{0.1, 0.1, 0.12}, "front"));  // :1672
       blade(out, e, u - w / 2 + 0.4, 3.2, 3.6, PURP, "SALE", LIME, true, 0.9);  // :1673
       for (double kk : {-0.25, 0.25}) hoodieRack(out, e, u + kk * w, 1.3, groundOn(fit, e, u + kk * w, 1.3), num + (kk > 0 ? 1 : 0), kk > 0 ? "$15" : "3/$25");  // :1674
       aFrame(out, e, u, 2.3, groundOn(fit, e, u, 2.3), LIME, "3 FOR $25", PURP);  // :1675
@@ -1356,8 +1494,10 @@ inline void zephyrHotel(MeshBuilder& out, const Fit& fit) {
     }
     if (zs.has) loudShop(out, e, u, w - 0.9, 0, 3.6, zs.shop, num);  // :1678
     slab(out, e, u, 0.06, h - 1.75, jsMin(w - 1.6, 5.2), 0.8, 0.06, {0.12, 0.13, 0.15}, MT);  // :1679
+    if (zs.has) signAt(out, e, u, h - 1.35, 0.1, sgF(zs.shop.name, 0.34, jsMin(w - 1.8, 5.0), (zs.shop.face.empty() ? "grotesque" : zs.shop.face.c_str()), "bold", zs.shop.sign == "neon" ? zs.shop.c : (zs.shop.ink ? *zs.shop.ink : WHITE), "back"));  // :1680
   }
-  for (double u = 6; u < L - 3; u += 12) {  // :1683
+  int m = 0;  // :1682
+  for (double u = 6; u < L - 3; u += 12, m++) {  // :1683
     const V3 b = on(e, u, 0, 1.3), t = on(e, u, 9.0, 1.3);  // :1684
     tube(out, b, t, 0.11, 8, WHITE, MT, 0.08);  // :1685
     for (double sd : {-1.0, 1.0}) {  // :1686
@@ -1368,6 +1508,12 @@ inline void zephyrHotel(MeshBuilder& out, const Fit& fit) {
     tube(out, on(e, u, 4.6, 1.3), on(e, u + 0.9, 4.6, 1.3), 0.03, 4, WHITE, MT);  // :1691
     const V3 bp = on(e, u + 0.75, 4.05, 1.3);  // :1692
     boxAlong(out, bp[0], bp[1], bp[2], 0.06, 0.45, 0.32, e.heading + M_PI / 2, WHITE, MT);  // :1693
+    const ZS& shz = shops[(size_t)((m * 5) % (int)shops.size())];  // :1694
+    if (shz.has) for (const double sd : {1.0, -1.0}) {  // :1695
+      const double h2 = e.heading + (sd > 0 ? 0 : M_PI);
+      const std::string nm0 = shz.shop.name.substr(0, shz.shop.name.find(' '));  // split(' ')[0]
+      sign(out, sgF(nm0, 0.14, 0.55, "grotesque", "bold", Rgb{0.1, 0.1, 0.12}, "front"), signPoint(bp[0] + jsSin(h2) * 0.07, bp[1], bp[2] + jsCos(h2) * 0.07, h2));
+    }
   }
   const double pu = 1.5;  // :1703
   for (double sd : {-1.0, 1.0}) slab(out, e, pu + sd * 0.75, 1.2, 0, 0.18, 10.5, 0.18, BLACK, MT);  // :1704
@@ -1376,6 +1522,8 @@ inline void zephyrHotel(MeshBuilder& out, const Fit& fit) {
     const V3 c = on(e, pu, 0, 1.2);  // :1707
     const double hd = e.heading + (sd > 0 ? M_PI / 2 : -M_PI / 2);  // :1708
     const double nx = jsSin(hd), nz = jsCos(hd);  // :1709
+    { SignSpec s1 = sgF("zephyr", 0.45, 1.4, "grotesque", "", Rgb{0.25, 0.27, 0.3}, "back"); s1.vertical = true; sign(out, s1, signPoint(c[0] + nx * 0.19, 6.8, c[2] + nz * 0.19, hd)); }  // :1710
+    sign(out, sgF("HOTEL", 0.2, 1.3, "grotesque", "bold", Rgb{0.25, 0.27, 0.3}, "back"), signPoint(c[0] + nx * 0.19, 9.3, c[2] + nz * 0.19, hd));  // :1711
     ellipse(out, {c[0] + nx * 0.19, 9.9, c[2] + nz * 0.19}, {jsCos(hd), 0, -jsSin(hd)}, {0, 1, 0}, {nx, 0, nz}, 0.45, 0.45, 16, {0.25, 0.27, 0.3}, MT);  // :1712
   }
   std::vector<Edge> bottoms;  // :1717
@@ -1463,6 +1611,7 @@ inline void zephyrHotel(MeshBuilder& out, const Fit& fit) {
     box(out, x - 1.17, 1.4, z, 0.02, 0.4, 1.2, {0.2, 0.25, 0.3}, GT);  // :1790
     box(out, x - 1.6, 1.0, z, 0.45, 0.04, 1.2, {0.95, 0.75, 0.2}, WT);  // :1791
     for (double sz : {-1.4, 1.4}) prism(out, x, z + sz, 0, 0.35, 0.33, 8, {0.12, 0.12, 0.12}, MT);  // :1792
+    sign(out, sgF("PIZZA", 0.22, 1.2, "brush", "", Rgb{0.85, 0.1, 0.1}, "front"), signPoint(x - 1.19, 1.95, z, -M_PI / 2));  // :1793
   }
   for (int a = 0; a < 10; a++) {  // :1795
     const auto xz = at(0.1 + (a % 5) * 0.18, a < 5 ? 0.62 : 0.38);  // :1796
@@ -1483,6 +1632,7 @@ inline void applebeesCorner(MeshBuilder& out, const Edge& e, double u, double w,
   slab(out, e, u, 0.25, G - 0.6, w, 0.95, 0.4, RED, MT);  // :1941
   ellipse(out, on(e, u - w / 2 + 0.75, G - 0.12, 0.47), {e.tx, 0, e.tz}, {0, 1, 0}, {e.nx, 0, e.nz}, 0.36, 0.36, 12, {0.98, 0.2, 0.2}, MT);  // :1942
   tube(out, on(e, u - w / 2 + 0.75, G + 0.2, 0.48), on(e, u - w / 2 + 0.95, G + 0.42, 0.48), 0.04, 3, {0.2, 0.55, 0.2}, MT);  // :1943
+  signAt(out, e, u + 0.4, G - 0.13, 0.48, sgF("Applebee's", 0.48, w - 1.9, "grotesque", "bold", WHITE, "self"));  // :1944
 }
 
 // wharf-landside.ts:1882 Ripley's JEFFERSON ground floor
@@ -1492,10 +1642,10 @@ inline void ripleysJefferson(MeshBuilder& out, const Fit& fit, const Edge& e, do
   const double PF = jsMin(11, L * 0.34), MW = 5.0, AW = jsMin(7, L * 0.22), au = PF + 0.3 + AW / 2, mu = PF + AW + 0.9 + MW / 2;  // :1885
   const double wc0 = mu + MW / 2 + 0.5, wc1 = L - 0.6;  // :1886
   const std::vector<Shop> pacific = {  // :1887
-    S("HOODY 2 for $20", "SWEATSHIRTS", "board", WHITE, Rgb{0.82, 0.06, 0.08}, std::nullopt, "", true, 1, true),
-    S("HOODY for $20", "SAN FRANCISCO", "board", {0.08, 0.08, 0.09}, Rgb{0.98, 0.84, 0.12}, std::nullopt, "", true, 1, true),
+    S("HOODY 2 for $20", "SWEATSHIRTS \xC2\xB7"" JACKETS \xC2\xB7"" T-SHIRTS", "board", Rgb(WHITE), Rgb(Rgb{0.82, 0.06, 0.08}), std::nullopt, "", true, 1, true, "block"),
+    S("HOODY for $20", "SAN FRANCISCO \xC2\xB7"" ALCATRAZ", "board", Rgb(Rgb{0.08, 0.08, 0.09}), Rgb(Rgb{0.98, 0.84, 0.12}), std::nullopt, "", true, 1, true, "block"),
   };
-  const std::vector<Shop> wharfC = {S("WHARF CENTRAL", "GIFTS", "box", {0.12, 0.3, 0.7}, WHITE, std::nullopt, "", true, 1, true)};  // :1891
+  const std::vector<Shop> wharfC = {S("WHARF CENTRAL", "GIFTS \xC2\xB7"" APPAREL", "box", Rgb(Rgb{0.12, 0.3, 0.7}), Rgb(WHITE), std::nullopt, "", true, 1, true, "block")};  // :1891
   std::vector<std::array<double, 4>> holes;  // :1894
   for (const auto& h : shopRowHoles(0.4, PF, SH, pacific)) holes.push_back(hole4(h));
   holes.push_back({mu, MW - 1.2, G - 0.9, 0});
@@ -1508,13 +1658,14 @@ inline void ripleysJefferson(MeshBuilder& out, const Fit& fit, const Edge& e, do
   out.quad({{on(e, 0.2, hy + 1.0, 0.05), on(e, PF + 0.2, hy + 1.0, 0.05), on(e, PF + 0.2, hy, hd), on(e, 0.2, hy, hd)}}, {e.nx * 0.55, 0.83, e.nz * 0.55}, UVQ, {0.38, 0.39, 0.42}, surfaceTag("tile"));  // :1905
   for (double uu : {0.2, PF + 0.2}) out.quad({{on(e, uu, hy, 0.05), on(e, uu, hy, hd), on(e, uu, hy + 1.0, 0.05), on(e, uu, hy + 1.0, 0.05)}}, {e.tx, 0, e.tz}, UVQ, {0.3, 0.31, 0.33}, surfaceTag("tile"));  // :1906
   slab(out, e, PF / 2 + 0.2, hd, hy - 0.5, PF, 0.5, 0.08, TEAL, WT);  // :1907
+  { SignSpec ss = sgF("PACIFIC FAIR SHOPS", 0.27, PF - 1, "roman", "bold", WHITE, "front"); ss.tracking = 0.12; signAt(out, e, PF / 2 + 0.2, hy - 0.25, hd + 0.05, ss); }  // :1908
   for (int k = 0; k < (int)std::floor(PF / 0.6); k++) {  // :1909
     const Rgb c = HOODIE()[(k * 3) % HOODIE().size()];
     const double hu = 0.6 + k * 0.6;  // :1910
     panel(out, e, hu, hd - 0.05, hy - 1.35, 0.48, 0.8, c, WT);  // :1911
   }
-  placard(out, e, PF * 0.25, G + 1.4, 0.2, 2.6, 1.2, {0.82, 0.06, 0.08}, "HOODY $20", WHITE, "2 FOR $20");  // :1913
-  placard(out, e, PF * 0.75, G + 1.4, 0.2, 2.6, 1.2, {0.98, 0.84, 0.12}, "SALE", {0.82, 0.06, 0.08}, "HOODIES");  // :1914
+  placard(out, e, PF * 0.25, G + 1.4, 0.2, 2.6, 1.2, {0.82, 0.06, 0.08}, "HOODY $20", WHITE, "2 FOR $20 \xC2\xB7"" ALL SIZES");  // :1913
+  placard(out, e, PF * 0.75, G + 1.4, 0.2, 2.6, 1.2, {0.98, 0.84, 0.12}, "SALE", {0.82, 0.06, 0.08}, "HOODIES \xC2\xB7"" TEES \xC2\xB7"" HATS");  // :1914
   for (int k : {0, 1}) hoodieRack(out, e, 1.8 + k * (PF / 2), 1.5, groundOn(fit, e, 2 + k * 5, 1.5), 4 + k, k ? "2/$20" : "$20");  // :1915
   postcardSpinner(out, e, PF - 1.0, 1.1, groundOn(fit, e, PF - 1, 1.1), 2);  // :1916
   aFrame(out, e, PF * 0.5, 2.2, groundOn(fit, e, PF * 0.5, 2.2), {0.82, 0.06, 0.08}, "HOODY $20", WHITE);  // :1917
@@ -1526,8 +1677,10 @@ inline void ripleysJefferson(MeshBuilder& out, const Fit& fit, const Edge& e, do
     out.quad({{P(a0, 0), P(a0, MW / 2), P(a1, MW / 2), P(a1, 0)}}, {e.nx, 0, e.nz}, UVQ, j % 2 ? SIL : Rgb{0.65, 0.66, 0.7}, MT);  // :1924
   }
   slab(out, e, mu, 0.6, G - 0.5, MW + 0.6, 0.35, 1.3, SIL, MT);  // :1926
+  { SignSpec ss = sgF("Ripley's Believe It or Not!", 0.36, MW - 0.6, "brush", "", YEL, "self"); ss.halo = Rgb{0.7, 0.08, 0.08}; signAt(out, e, mu, G + 0.45, 1.25, ss); }  // :1927
   bulbLine(out, on(e, mu - MW / 2, G - 0.32, 1.27), on(e, mu + MW / 2, G - 0.32, 1.27), 0.25, 0.05);  // :1928
   blade(out, e, mu + MW / 2 + 0.2, G + 1.2, 4.8, RED, "RIPLEYS", YEL, true, 1.0, "block");  // :1929
+  { SignSpec ss = sgF("Ripley's Believe It or Not!", 0.85, L * 0.85, "brush", "", YEL, "self"); ss.halo = Rgb{0.7, 0.08, 0.08}; signAt(out, e, L * 0.45, SP - 1.6, 0.16, ss); }  // :1931
   applebeesCorner(out, e, au, AW, G);  // :1932
 }
 
@@ -1535,8 +1688,8 @@ inline void ripleysJefferson(MeshBuilder& out, const Fit& fit, const Edge& e, do
 inline void ripleysTaylor(MeshBuilder& out, const Fit&, const Edge& e, const std::optional<Edge>&, double G, double SP) {
   const double L = e.L, SH = G - 0.4;  // :1949
   const std::vector<Shop> shops = {  // :1950
-    S("WHARF CENTRAL", "T-SHIRTS", "board", WHITE, Rgb{0.8, 0.1, 0.12}, std::nullopt, "", true, 1, true),
-    S("WHARF CENTRAL", "SAN FRANCISCO SOUVENIRS", "board", WHITE, Rgb{0.8, 0.1, 0.12}, std::nullopt, "", true, 1, true),
+    S("WHARF CENTRAL", "T-SHIRTS \xC2\xB7"" HOODIES \xC2\xB7"" GIFTS", "board", Rgb(WHITE), Rgb(Rgb{0.8, 0.1, 0.12}), std::nullopt, "", true, 1, true, "block"),
+    S("WHARF CENTRAL", "SAN FRANCISCO SOUVENIRS", "board", Rgb(WHITE), Rgb(Rgb{0.8, 0.1, 0.12}), std::nullopt, "", true, 1, true, "block"),
   };
   std::vector<std::array<double, 4>> holes;
   for (const auto& h : shopRowHoles(0.6, L - 0.6, SH, shops)) holes.push_back(hole4(h));
@@ -1544,6 +1697,7 @@ inline void ripleysTaylor(MeshBuilder& out, const Fit&, const Edge& e, const std
   shopRow(out, e, 0.6, L - 0.6, 0, SH, shops, 91);  // :1955
   const double ap = L * 0.7;  // :1957
   ellipse(out, on(e, ap - 1.6, SP + 0.6, 0.12), {e.tx, 0, e.tz}, {0, 1, 0}, {e.nx, 0, e.nz}, 0.55, 0.55, 14, {0.85, 0.1, 0.12}, MT);  // :1958
+  { SignSpec ss = sgF("Applebee's", 0.5, 3.6, "grotesque", "bold", WHITE, "self"); ss.halo = Rgb{0.6, 0.05, 0.08}; signAt(out, e, ap + 0.6, SP + 0.6, 0.12, ss); }  // :1959
 }
 
 // wharf-landside.ts:1807 RIPLEY'S BELIEVE IT OR NOT!, 175 Jefferson at Taylor
@@ -1596,6 +1750,7 @@ inline void ripleys(MeshBuilder& out, const Fit& fit) {
       } else if (pic == 1) {  // :1849
         const V3 c = on(e, u, G + 3.1, 0.11);  // :1850
         out.quad({{{c[0] - e.tx * 1.4, c[1], c[2] - e.tz * 1.4}, {c[0], c[1] - 1.4, c[2]}, {c[0] + e.tx * 1.4, c[1], c[2] + e.tz * 1.4}, {c[0], c[1] + 1.4, c[2]}}}, {e.nx, 0, e.nz}, UVQ, {1.0, 0.85, 0.15}, MT);  // :1851
+        signAt(out, e, u, G + 2.9, 0.13, sgF("XING", 0.35, 1.4, "grotesque", "bold", Rgb{0.1, 0.1, 0.1}, "none"));  // :1852
       } else if (pic == 2) {  // :1853
         panel(out, e, u, 0.1, G + 0.8, bw - 1.6, 2.0, {0.85, 0.75, 0.6}, MT);  // :1854
         const V3 d = on(e, u, G + 2.8, 0.11);  // :1855
@@ -1612,6 +1767,8 @@ inline void ripleys(MeshBuilder& out, const Fit& fit) {
     panel(out, eE, u, 0.06, 7.4, w, 5.0, {0.98, 0.82, 0.12}, MT);  // :1867
     panel(out, eE, u, 0.07, 7.6, w - 0.4, 0.5, RED, MT);  // :1868
     panel(out, eE, u, 0.07, 11.7, w - 0.4, 0.5, RED, MT);  // :1869
+    { SignSpec s1 = sgF("Believe It or Not!", 1.2, w - 1.2, "brush", "", RED, "front"); s1.halo = WHITE; signAt(out, eE, u, 10.2, 0.09, s1); }  // :1870
+    signAt(out, eE, u, 8.55, 0.09, sgF("RIPLEY'S ODDITORIUM \xC2\xB7 OPEN 10 AM \xE2\x80\x93 10 PM", 0.38, w - 1.6, "block", "", Rgb{0.1, 0.1, 0.12}, "front"));  // :1871
   }
 }
 

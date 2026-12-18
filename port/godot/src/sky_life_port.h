@@ -5,6 +5,9 @@
 //             in, crosses and is dropped, so a ride that runs for hours never accumulates anything.
 //   Birds     the scenery ground birds (pigeons, crows, gulls ... on pavements, lawns, shores): geo::birds::Birds decides flocks cell by cell round the rider
 //             from the loaded tiles' snapshots (SkyTile, copied on the worker), each bird a birdkit state machine; ten part MultiMeshes per species.
+//   Critters  render/critters.ts + assetkit/critterkit (geo/critters.hpp): squirrels, rabbits, foxes, coyotes and the cemetery cats, decided cell by cell from the same tile snapshots as the birds
+//             (so SkyTile keeps the bird data while either layer is on); twenty part MultiMeshes per coat. quality.h critters / critterCap / critterDraw; GP_NOCRITTERS=1 kills it, GP_CRITTERSDENSE=1 is ?critters=1.
+//             A RIDE-CRITTERS line with the counts prints at teardown.
 // Tunables: quality.h aircraft / aircraftScale / birds / birdCap / birdDraw; env GP_NOAIRCRAFT=1, GP_NOBIRDS=1, GP_NOEXTRAS=1 kill them; GP_SKYBUSY=N is ?aircraft=N,
 // GP_BIRDSDENSE=1 is ?birds=1; GP_SKYSEED pins the sky's random seed (a fresh sky each ride otherwise). A RIDE-SKYLIFE line with the counts prints at teardown.
 #pragma once
@@ -39,6 +42,7 @@ class SkyLife {
   ~SkyLife();
   bool aircraftOn() const;
   bool birdsOn() const;
+  bool crittersOn() const;
   void tileIn(long key, int tx, int tz, SkyTile t);
   void tileOut(long key);
   /** one frame: (x, z) is the rider, `cam` the camera; steps the traffic and the birds and writes the instance buffers */
@@ -49,6 +53,9 @@ class SkyLife {
   int birdsShown() const;
   int birdsMax() const;
   int flocksLive() const;
+  int crittersShown() const;     // critters.ts: small mammals drawn last frame
+  int crittersMax() const;
+  int critterGroupsLive() const;
   double updateMsMax() const;    // the worst frame spent in update()
   double adoptMsMax() const;
  private:

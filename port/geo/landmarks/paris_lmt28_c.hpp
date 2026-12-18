@@ -8,6 +8,7 @@
 #include "paris_lmt28_museums.hpp"
 #include "paris_lmt25_shapes.hpp"
 #include "paris_venues_bowl.hpp"
+#include "signage.hpp"
 #include "parts.hpp"
 #include "tower.hpp"
 #include "models.hpp"
@@ -110,7 +111,7 @@ inline void piscineVallerey(MeshBuilder& out, const Fit& fit) {
   }
   box(out, 0, H - 1.1, zf - 2, bw + 6.6, 1.2, 2, BEIGE, conc);
   box(out, 0, g + 3.7, zf - 0.28, bw - 0.4, 0.55, 0.1, WHITE, conc);
-  // :108 signText: documented no-op
+  signText(out, "PISCINE GEORGES VALLEREY", 0, g + 3.7, zf - 0.4, 0.62, Rgb{0.08, 0.14, 0.32}, M_PI);  // vallerey.ts:106
   box(out, 0, g + 1.5, zf - 0.2, bw - 0.6, 1.9, 0.08, BLUE, metal);
   // :111 the tower
   const double tx = hx * 0.76;
@@ -243,7 +244,7 @@ inline void piscineMolitor(MeshBuilder& out, const Fit& fit) {
   box(out, fx, g + 8.8, zb + 3 * sz, 0.05, 4, 1.5, GLASS, glass);
   box(out, bx0 - 1.3, g + fl - 0.2, zb, 1.3, 0.3, (bz1 - bz0) / 2, BROWN, conc);
   box(out, fx, g + 1.7, zb, 0.05, 1.8, 2.2, GLASS, glass);
-  // :136 signText: documented no-op
+  signText(out, "MOLITOR", fx - 0.12, bTop - 2.2, zb - 2.2 * sz, 1.9, BROWN, -M_PI / 2);  // molitor.ts:141
 }
 
 // ================================================================ coubertin.ts

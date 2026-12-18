@@ -10,6 +10,7 @@
 #include "../jsnum.hpp"
 #include "../js_trig.hpp"
 #include "../js_atrig.hpp"
+#include "signage.hpp"
 
 namespace geo {
 namespace lmt23_oddities_ts {
@@ -65,7 +66,7 @@ inline void feusierOctagonHouse_256993234(MeshBuilder& out, const Fit& fit) {
 // :96
 inline void cameraObscura_168942987(MeshBuilder& out, const Fit& fit) {
   const double hx = jsMax(fit.hx, 3), hz = jsMax(fit.hz, 4);
-  const size_t v0 = out.positions.size();
+  const size_t v0 = out.positions.size(), s0 = out.signs.size();
   double lift = 0;
   if (fit.groundAt) {
     const double pts[5][2] = {{-1, -1}, {-1, 1}, {1, -1}, {1, 1}, {0, 0}};
@@ -136,7 +137,19 @@ inline void cameraObscura_168942987(MeshBuilder& out, const Fit& fit) {
   }
   box(out, fx + 0.45, 3.35, 0, 0.06, 0.62, 1.85, Rgb{0.86, 0.82, 0.66}, wall);
   box(out, fx + 0.5, 3.35, 0, 0.02, 0.55, 1.77, BLACK, dark);
-  // :180 the three board signs are out.signs: no-ops
+  {  // oddities.ts:201
+    const double toLand = SIGN_PI / 2;
+    SignSpec s1; s1.type = "flat"; s1.text = "CAMERA OBSCURA"; s1.h = 0.26; s1.face = "roman"; s1.colour = Rgb{0.9, 0.88, 0.8}; s1.tracking = 0.06; s1.lit = "none"; s1.w = 3.2;
+    sign(out, s1, signPoint(fx + 0.54, 3.66, 0, toLand));
+    SignSpec s2; s2.type = "flat"; s2.text = "AND"; s2.h = 0.13; s2.face = "roman"; s2.colour = Rgb{0.9, 0.88, 0.8}; s2.lit = "none";
+    sign(out, s2, signPoint(fx + 0.54, 3.37, 0, toLand));
+    SignSpec s3; s3.type = "flat"; s3.text = "HOLOGRAPH   GALLERY"; s3.h = 0.17; s3.face = "roman"; s3.colour = Rgb{0.9, 0.88, 0.8}; s3.tracking = 0.05; s3.lit = "none"; s3.w = 3.1;
+    sign(out, s3, signPoint(fx + 0.54, 3.07, 0, toLand));
+  }
+  {  // oddities.ts:206
+    SignSpec ss; ss.type = "flat"; ss.text = "GIANT CAMERA"; ss.h = 0.34; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = Rgb{0.1, 0.12, 0.2}; ss.tracking = 0.1; ss.lit = "none"; ss.w = 2.9;
+    sign(out, ss, signPoint(-hx + 1.75, 2.25, -hz - 0.02, SIGN_PI));
+  }
   box(out, hx - 2.45, 1.05, -hz - 0.04, 0.42, 1.05, 0.04, Rgb{0.62, 0.64, 0.66}, wall);
   box(out, hx - 2.45, 1.05, -hz - 0.1, 0.35, 0.98, 0.02, Rgb{0.12, 0.12, 0.13}, dark);
   // :186 the lens house on the roof
@@ -152,6 +165,7 @@ inline void cameraObscura_168942987(MeshBuilder& out, const Fit& fit) {
   boxAlong(out, -0.91, 5.2, 0, 0.17, 0.17, 0.02, -M_PI / 2, Rgb{0.08, 0.06, 0.08}, dark);
   if (lift > 0.02) {
     for (size_t i = v0; i < out.positions.size(); i += 3) out.positions[i + 1] += lift;
+    for (size_t i = s0; i < out.signs.size(); i++) out.signs[i].y += lift;  // :224
     box(out, 0, lift / 2 - 0.15, 0, hx - 0.5, lift / 2 + 0.15, hz - 1.0, Rgb{0.62, 0.61, 0.58}, surfaceTag("concrete"));
   }
 }

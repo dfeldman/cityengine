@@ -1,3 +1,5 @@
+#include <sstream>
+#include <set>
 // Compares geo:: landmark kit, columns, ring helpers, fit/placement math and five builders with port/golden/landmarks.ts.
 //   clang++ -std=c++17 -O2 -ffp-contract=off -Iport/geo -Iport/tests port/tests/landmarks_test.cpp -o port/build/landmarks_test && port/build/landmarks_test [golden.jsonl]
 // Streams compared in order, floats within EPS (1e-9), indices exact. Prints the first FAIL_SHOW mismatches, a per-kind tally
@@ -385,7 +387,7 @@
 
 using namespace geo;
 static const double EPS = 1e-9;
-static const int FAIL_SHOW = 12;
+static const int FAIL_SHOW = std::getenv("LT_FAILSHOW") ? std::atoi(std::getenv("LT_FAILSHOW")) : 12;  // LT_FAILSHOW=n prints more than the first 12
 static int shown = 0;
 
 static std::string fmt(double v) { char b[64]; std::snprintf(b, sizeof b, "%.17g", v); return b; }
@@ -409,11 +411,21 @@ static std::string cmpStream(const char* what, const Json& e, const std::vector<
   return "";
 }
 static std::string cmpMesh(const Json& m, const MeshBuilder& mb);
-// the side channels the golden writes only when non-empty (landmarks.ts mesh()): R rotors (each with its own sub-mesh), GR grounds, DK decks
+// the side channels the golden writes only when non-empty (landmarks.ts mesh()): R rotors (each with its own sub-mesh), GR grounds, DK decks, W water, PL plants
 static std::string cmpRing(const char* what, const Json& e, const std::vector<P2>& a) {
   if (e.size() != a.size()) return std::string(what) + " ring count: want " + std::to_string(e.size()) + " got " + std::to_string(a.size());
   for (size_t i = 0; i < a.size(); i++) if (!numEq(nv(e[i]["x"]), a[i].x, EPS) || !numEq(nv(e[i]["z"]), a[i].z, EPS)) return std::string(what) + " ring[" + std::to_string(i) + "]: want " + fmt(nv(e[i]["x"])) + "," + fmt(nv(e[i]["z"])) + " got " + fmt(a[i].x) + "," + fmt(a[i].z);
   return "";
+}
+static std::string g_curLandmark;  // set by the main loop: cmpSide skips the W channel of a builder whose water needs an unported library
+static bool wSkipped() { return false; }
+// port/golden/sg-ported.json: the names whose signs the golden keeps (golden/landmarks.ts SG_PORTED)
+static bool sgCompared(const std::string& name) {
+  static std::set<std::string> names; static bool loaded = false;
+  if (std::getenv("SGALL")) return true;
+  if (!loaded) { loaded = true; std::ifstream f("port/golden/sg-ported.json"); std::stringstream b; b << f.rdbuf(); const std::string t = b.str();
+    for (size_t i = t.find('"'); i != std::string::npos; ) { const size_t e = t.find('"', i + 1); if (e == std::string::npos) break; names.insert(t.substr(i + 1, e - i - 1)); i = t.find('"', e + 1); } }
+  return names.count(name) > 0;
 }
 static std::string cmpSide(const Json& m, const MeshBuilder& mb) {
   std::string d;
@@ -437,6 +449,82 @@ static std::string cmpSide(const Json& m, const MeshBuilder& mb) {
     if (e.has("shrubs") != q.hasShrubs || (q.hasShrubs && nv(e["shrubs"]) != (double)q.shrubs)) return at + ".shrubs";
     if (e.has("spacing") != q.hasSpacing || (q.hasSpacing && !numEq(nv(e["spacing"]), q.spacing, EPS))) return at + ".spacing";
     if (e.has("form") != q.hasForm || (q.hasForm && (e["form"]["form"].s != q.form || !numEq(nv(e["form"]["h"][0]), q.formH[0], EPS) || !numEq(nv(e["form"]["h"][1]), q.formH[1], EPS)))) return at + ".form";
+  }
+  // W water features (raw WaterFeature; an omitted optional compares as its water.ts default), PL library plants
+  const size_t nW = m.has("W") ? m["W"].size() : 0, nP = m.has("PL") ? m["PL"].size() : 0;
+  if (wSkipped()) {} else if (nW != mb.water.size()) return "W count: want " + std::to_string(nW) + " got " + std::to_string(mb.water.size());
+  for (size_t k = 0; k < (wSkipped() ? 0 : nW); k++) {
+    using geo::water::Feature;
+    const Json& e = m["W"][k]; const Feature& q = mb.water[k]; const std::string at = "W[" + std::to_string(k) + "]";
+    const std::string kd = e["kind"].s; const Feature::Kind ek = kd == "jet" ? Feature::Jet : kd == "sheet" ? Feature::Sheet : kd == "pool" ? Feature::Pool : Feature::Splash;
+    if (ek != q.kind) return at + ".kind: want " + kd;
+    auto v3 = [&](const char* nm, const std::array<double, 3>& g) -> std::string {
+      if (!e.has(nm)) return at + "." + nm + " missing";
+      for (int i = 0; i < 3; i++) if (!numEq(nv(e[nm][i]), g[i], EPS)) return at + "." + nm + "[" + std::to_string(i) + "]: want " + fmt(nv(e[nm][i])) + " got " + fmt(g[i]);
+      return "";
+    };
+    auto num = [&](const char* nm, double dflt, double g) -> std::string {
+      const double w = e.has(nm) ? nv(e[nm]) : dflt;
+      return numEq(w, g, EPS) ? "" : at + "." + nm + ": want " + fmt(w) + " got " + fmt(g);
+    };
+    if (ek == Feature::Jet) {
+      if (!(d = v3("at", q.at)).empty() || !(d = v3("v", q.v)).empty() || !(d = num("width", 0.08, q.width)).empty() || !(d = num("spread", 0.25, q.spread)).empty()) return d;
+      if (e.has("land") != q.hasLand || (q.hasLand && !numEq(nv(e["land"]), q.land, EPS))) return at + ".land";
+    } else if (ek == Feature::Sheet) {
+      if (!(d = v3("a", q.a)).empty() || !(d = v3("b", q.b)).empty() || !(d = num("out", 0.6, q.out)).empty() || !(d = num("drop", 0, q.drop)).empty()) return d;
+    } else if (ek == Feature::Pool) {
+      if (e["ring"].size() != q.ring.size()) return at + " ring count: want " + std::to_string(e["ring"].size()) + " got " + std::to_string(q.ring.size());
+      for (size_t i = 0; i < q.ring.size(); i++) if (!numEq(nv(e["ring"][i]["x"]), q.ring[i].x, EPS) || !numEq(nv(e["ring"][i]["z"]), q.ring[i].z, EPS)) return at + ".ring[" + std::to_string(i) + "]";
+      if (!(d = num("y", 0, q.y)).empty()) return d;
+      const std::array<double, 3> dc{0.18, 0.34, 0.38};
+      for (int i = 0; i < 3; i++) if (!numEq(e.has("colour") ? nv(e["colour"][i]) : dc[i], q.colour[i], EPS)) return at + ".colour[" + std::to_string(i) + "]";
+    } else {
+      if (!(d = v3("at", q.at)).empty() || !(d = num("r", 0, q.r)).empty()) return d;
+    }
+  }
+  if (nP != mb.plants.size()) return "PL count: want " + std::to_string(nP) + " got " + std::to_string(mb.plants.size());
+  for (size_t k = 0; k < nP; k++) {
+    const Json& e = m["PL"][k]; const PlantReq& q = mb.plants[k]; const std::string at = "PL[" + std::to_string(k) + "]";
+    if (e["species"].s != q.species) return at + ".species: want " + e["species"].s + " got " + q.species;
+    const char* nm[4] = {"x", "z", "h", "spin"}; const double got[4] = {q.x, q.z, q.h, q.spin};
+    for (int i = 0; i < 4; i++) if (!numEq(nv(e[nm[i]]), got[i], EPS)) return at + "." + nm[i] + ": want " + fmt(nv(e[nm[i]])) + " got " + fmt(got[i]);
+    if (e.has("dy") != q.hasDy || (q.hasDy && !numEq(nv(e["dy"]), q.dy, EPS))) return at + ".dy";
+  }
+  // SG signs (signage.ts PlacedSign): spec, then the place; only in the golden for the SG_PORTED names
+  // a landmark not in port/golden/sg-ported.json has no SG in the golden whatever its port emits: not compared (SGALL=1 compares all)
+  if (!m.has("SG") && !sgCompared(g_curLandmark)) return "";
+  const size_t nS = m.has("SG") ? m["SG"].size() : 0;
+  if (nS != mb.signs.size()) return "SG count: want " + std::to_string(nS) + " got " + std::to_string(mb.signs.size());
+  for (size_t k = 0; k < nS; k++) {
+    const Json& e = m["SG"][k]; const PlacedSign& q = mb.signs[k]; const SignSpec& sp = q.spec; const std::string at = "SG[" + std::to_string(k) + "]";
+    const Json& es = e["spec"];
+    auto str = [&](const char* nm, const std::string& g) -> std::string {
+      if (es.has(nm) != !g.empty()) return at + "." + nm + (es.has(nm) ? ": want " + es[nm].s + " got none" : ": want none got " + g);
+      return es.has(nm) && es[nm].s != g ? at + "." + nm + ": want " + es[nm].s + " got " + g : "";
+    };
+    auto num = [&](const char* nm, const std::optional<double>& g) -> std::string {
+      if (es.has(nm) != g.has_value()) return at + "." + nm + " presence";
+      return g && !numEq(nv(es[nm]), *g, EPS) ? at + "." + nm + ": want " + fmt(nv(es[nm])) + " got " + fmt(*g) : "";
+    };
+    auto col = [&](const char* nm, const std::optional<V3>& g) -> std::string {
+      if (es.has(nm) != g.has_value()) return at + "." + nm + " presence";
+      if (g) for (int i = 0; i < 3; i++) if (!numEq(nv(es[nm][i]), (*g)[i], EPS)) return at + "." + nm + "[" + std::to_string(i) + "]";
+      return "";
+    };
+    auto flag = [&](const char* nm, const std::optional<bool>& g) -> std::string {
+      if (es.has(nm) != g.has_value()) return at + "." + nm + " presence";
+      return g && es[nm].b != *g ? at + "." + nm : "";
+    };
+    for (const std::string& r : {str("type", sp.type), str("text", sp.text), str("face", sp.face), str("lit", sp.lit), str("weight", sp.weight), str("model", sp.model),
+                                  num("standoff", sp.standoff), num("w", sp.w), num("tracking", sp.tracking), col("colour", sp.colour), col("panel", sp.panel), col("halo", sp.halo),
+                                  flag("italic", sp.italic), flag("vertical", sp.vertical), flag("twoSided", sp.twoSided)})
+      if (!r.empty()) return r;
+    if (!numEq(nv(es["h"]), sp.h, EPS)) return at + ".h: want " + fmt(nv(es["h"])) + " got " + fmt(sp.h);
+    if (es.has("ring") != sp.hasRing) return at + ".ring presence";
+    if (sp.hasRing && es["ring"].has("below") != sp.ringBelow.has_value()) return at + ".ring.below presence";
+    if (sp.hasRing && sp.ringBelow && es["ring"]["below"].s != *sp.ringBelow) return at + ".ring.below";
+    const char* nm[4] = {"x", "y", "z", "heading"}; const double got[4] = {q.x, q.y, q.z, q.heading};
+    for (int i = 0; i < 4; i++) if (!numEq(nv(e[nm[i]]), got[i], EPS)) return at + "." + nm[i] + ": want " + fmt(nv(e[nm[i]])) + " got " + fmt(got[i]);
   }
   return "";
 }
@@ -1519,7 +1607,7 @@ int main(int argc, char** argv) {
     std::string label = j.has("name") ? j["name"].s : k;
     if (k == "prim") { MeshBuilder m; runPrim(j["name"].s, j["args"], m); err = cmpMesh(j["mesh"], m); verts += m.vertexCount(); }
     else if (k == "data") err = jsonDiff(j["result"], runData(j["name"].s, j["args"]), EPS, "result");
-    else if (k == "landmark") { MeshBuilder m; build(j["name"].s, m, j["fit"]); err = cmpMesh(j["mesh"], m); verts += m.vertexCount(); }
+    else if (k == "landmark") { g_curLandmark = j["name"].s; MeshBuilder m; build(j["name"].s, m, j["fit"]); err = cmpMesh(j["mesh"], m); verts += m.vertexCount(); }
     else if (k == "place") err = runPlace(j);
     cases++; tally[k].first++;
     if (!err.empty()) { failed++; tally[k].second++; if (shown++ < FAIL_SHOW) std::printf("FAIL %s %s: %s\n", k.c_str(), label.c_str(), err.c_str()); }

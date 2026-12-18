@@ -2,7 +2,9 @@
 #include "ground_port.h"  // first: the geo headers behind it (see layers_port.cpp)
 #include "signs_port.h"
 #include "quality.h"
+#include "landmarks_port.h"
 #include "../../geo/signs.hpp"
+#include "../../geo/landmark_signs.hpp"
 #include "../../geo/sign_letters.hpp"
 #include "../../geo/prepare.hpp"
 #include "../../geo/ride/graph.hpp"
@@ -35,7 +37,8 @@ struct SignsBuilder::Impl {
   std::string cityId;
   sg::RegionSigns reg;
   std::unique_ptr<sg::Signs> signs;
-  geo::letters::Glyphs glyphs;
+  geo::letters::Glyphs glyphs, glyphsLm;  // glyphsLm: the landmark signs' page (glyphs-lm.json)
+  std::atomic<long> nLmSigns{0}, nLmQuads{0}, nLmSkipped{0};
   std::vector<sg::Destination> destinations;
   std::vector<std::vector<geo::XZ>> districts;
   geo::ParkStyle parkStyle;
@@ -95,6 +98,8 @@ void SignsBuilder::init(const geo::CityData& cd, geo::City& city, const std::str
     if (cd.regionId == "paris" && cd.proj)
       for (const geo::Json& s : g["stations"].a) { const geo::Point p = cd.proj->toLocal({s["lat"].n, s["lon"].n}); m.destinations.push_back({s["name"].s, p.x, p.z}); }
   } catch (const std::exception& e) { UtilityFunctions::printerr(String("signs glyphs: ") + e.what()); m.letters = false; }
+  try { m.glyphsLm = geo::letters::Glyphs::fromJson(geo::Json::parse(geo::cityReadFile(root + "/port/assets/signs/glyphs-lm.json"))); }
+  catch (const std::exception& e) { UtilityFunctions::printerr(String("landmark sign glyphs: ") + e.what()); }
   // game.ts:1260 Chinatown's rings (region shopDistricts), projected
   const geo::Json* own = cd.regions.find(cd.regionId);
   const geo::Json* sd = own ? own->find("shopDistricts") : nullptr;
@@ -145,6 +150,47 @@ void SignsBuilder::addWalls(const std::string& key, std::map<double, std::vector
     for (double id : m.wallsOfTile[k]) m.walls.erase(id);
     m.wallsOfTile.erase(k);
   }
+}
+
+void SignsBuilder::landmarkSigns(const std::string& name, int tx, int tz, const lmk::Output& lm, TileGround& out) {
+  if (!I || !I->on || lm.signs.empty() || I->glyphsLm.lm.empty()) return;
+  Impl& m = *I;
+  geo::MeshBuilder cull, both;
+  long quads = 0, skipped = 0;
+  for (const lmk::Output::Sign& q : lm.signs) {
+    geo::PlacedSign ps; geo::SignSpec& sp = ps.spec;
+    sp.type = q.type; sp.text = q.text; sp.face = q.face; sp.weight = q.weight; sp.h = q.h;
+    auto col = [](const double* c) { return geo::V3{c[0], c[1], c[2]}; };
+    if (q.hasColour) sp.colour = col(q.colour);
+    if (q.hasPanel) sp.panel = col(q.panel);
+    if (q.hasHalo) sp.halo = col(q.halo);
+    if (q.hasStandoff) sp.standoff = q.standoff;
+    if (q.hasW) sp.w = q.w;  // (the model's metres: build() scales the quad by `scale` once)
+    if (q.hasTracking) sp.tracking = q.tracking;
+    if (q.italic) sp.italic = true;
+    if (q.vertical) sp.vertical = true;
+    if (q.twoSided) sp.twoSided = true;
+    sp.hasRing = q.hasRing; if (q.hasBelow) sp.ringBelow = q.below;
+    ps.x = q.x; ps.y = q.y; ps.z = q.z; ps.heading = q.heading;
+    const int n = geo::landmark_signs::build(m.glyphsLm, ps, q.scale, cull, both);
+    if (n < 0) skipped++; else quads += n;
+  }
+  m.nLmSigns += (long)lm.signs.size() - skipped; m.nLmQuads += quads; m.nLmSkipped += skipped;
+  long tris = 0;
+  for (int two = 0; two < 2; two++) {
+    geo::MeshBuilder& mb = two ? both : cull;
+    if (mb.indices.empty()) continue;
+    mb.uvs2.assign(mb.vertexCount() * 2, 0.0);  // the owner tile, for the shader's range cut
+    for (size_t i = 0; i < mb.vertexCount(); i++) { mb.uvs2[i * 2] = tx; mb.uvs2[i * 2 + 1] = tz; }
+    Part p; p.name = "lmsigns:" + name; p.mat = two ? "lmSign:n" : "lmSign:c"; p.pri = 0;
+    p.d = pack(mb, false);
+    p.nv = p.d.P.size(); p.nt = p.d.I.size() / 3;
+    p.mesh = toMesh(p.d, false);
+    p.d = PackedMesh();
+    tris += (long)mb.indices.size() / 3;
+    out.parts.push_back(std::move(p));
+  }
+  if (m.debug) std::fprintf(stderr, "[lmsigns] %s: %zu signs, %ld skipped (extruded or no glyphs), %ld quads, %ld tris\n", name.c_str(), lm.signs.size(), skipped, quads, tris);
 }
 
 void SignsBuilder::tile(const std::string& key, int tx, int tz, TileGround& out) {

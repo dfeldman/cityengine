@@ -4,7 +4,7 @@
 //   pool   colour = (tint rgb, 1)
 //   splash uv = (-1..1, -1..1) disc corner, colour = (seed, 0, 0, 1)
 // Frame: the builder's own (local, base at 0); the caller moves the vertices into the world (Water.raise parents the meshes to the placed landmark).
-// NOTE: nothing in port/geo feeds this yet: every TS builder that pushes `out.water` (27 files: legionFountain, Versailles, Huntington ...) is unported.
+// MeshBuilder.water (the landmark builders' out.water pushes) is the feed; the golden emits it as W, landmarks_test cmpSide checks it.
 #pragma once
 #include <array>
 #include <cmath>
@@ -18,19 +18,7 @@
 
 namespace geo {
 namespace water {
-using V3w = std::array<double, 3>;
-struct XZp { double x, z; };
-
-struct Feature {  // water.ts:41 WaterFeature
-  enum Kind { Jet, Sheet, Pool, Splash } kind = Jet;
-  V3w at{}, v{};                 // jet: nozzle, velocity (m/s)
-  double width = 0.08, spread = 0.25;  // jet (water.ts:210 defaults)
-  bool hasLand = false; double land = 0;
-  V3w a{}, b{};                  // sheet: the lip a -> b
-  double out = 0.6, drop = 0;    // sheet (out defaults 0.6)
-  std::vector<XZp> ring; double y = 0; V3w colour{0.18, 0.34, 0.38};  // pool
-  double r = 0;                  // splash radius (at = centre)
-};
+// V3w, XZp and Feature (water.ts:41 WaterFeature) live in mesh_builder.hpp: MeshBuilder.water holds them.
 
 constexpr double G = 9.81;  // water.ts:56
 

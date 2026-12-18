@@ -1,5 +1,4 @@
-// lmT17: sf/pier27.ts (pier27Plaza). Line-by-line; `// pier27.ts:N`. `sign()` and the `out.plants` pushes are side channels (no geometry):
-// documented no-ops. File-local names in geo::sf_lmt17_pier27_ts.
+// lmT17: sf/pier27.ts (pier27Plaza). Line-by-line; `// pier27.ts:N`. `sign()` is a documented no-op; the `out.plants` pushes fill MeshBuilder.plants. File-local names in geo::sf_lmt17_pier27_ts.
 #pragma once
 #include <algorithm>
 #include <array>
@@ -11,6 +10,7 @@
 #include "../earcut.hpp"
 #include "../jsnum.hpp"
 #include "../js_trig.hpp"
+#include "signage.hpp"
 
 namespace geo {
 namespace sf_lmt17_pier27_ts {
@@ -27,6 +27,7 @@ inline const std::vector<std::vector<Q2>> PLANTERS = {
   {{-18.6, 35.5}, {-10.8, 34.5}, {-11.0, 32.8}, {-18.8, 33.8}},
 };
 constexpr double RISE = 1.25, FALL = 34, BAND = 2.6;
+const Rgb STEEL_P27{0.3, 0.31, 0.32};  // pier27.ts:48 STEEL
 const Rgb GRASS{0.19, 0.3, 0.12}, SOIL{0.42, 0.36, 0.2}, CONCRETE{0.7, 0.69, 0.66}, CAP{0.76, 0.75, 0.72};
 
 inline double hash(double x, double z, double k) {  // :41
@@ -137,10 +138,45 @@ inline void pier27Plaza(MeshBuilder& out, const Fit&) {
     }
   }
   wallRun(out, pts.back(), {-30.6, 31.6}, 0.5, -0.3, 0.9, CONCRETE, CAP, AS);
-  // (the two lettered names are sign() calls and the band's grasses are out.plants pushes: side channels, no geometry)
+  {  // pier27.ts:153
+    const Q2 a = pts[3], b = pts[4];
+    const double mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2;
+    const double dx = b[0] - a[0], dz = b[1] - a[1], L = jsHypot({dx, dz});
+    const double nx = -dz / L, nz = dx / L;
+    SignSpec s1; s1.type = "flat"; s1.text = "CRUISE TERMINAL PLAZA"; s1.h = 0.32; s1.face = "grotesque"; s1.weight = "bold"; s1.colour = STEEL_P27; s1.lit = "none";
+    sign(out, s1, signPoint(mx + nx * 0.27, RISE * 0.62, mz + nz * 0.27, jsAtan2(nx, nz)));
+    const Q2 c = pts[1], d = pts[2];
+    SignSpec s2; s2.type = "flat"; s2.text = "PORT OF SAN FRANCISCO"; s2.h = 0.2; s2.face = "grotesque"; s2.colour = STEEL_P27; s2.lit = "none";
+    sign(out, s2, signPoint((c[0] + d[0]) / 2 + nx * 0.27, RISE * 0.6, (c[1] + d[1]) / 2 + nz * 0.27, jsAtan2(nx, nz)));
+  }
+  // pier27.ts:167 the band behind the wall: golden grasses in drifts, yucca, heather; standing on the lifted ground (dy)
+  for (size_t i = 0; i + 1 < EDGE.size(); i++) {
+    const double ax = EDGE[i][0], az = EDGE[i][1], bx = EDGE[i + 1][0], bz = EDGE[i + 1][1], L = jsHypot({bx - ax, bz - az});
+    const double ix = -(bz - az) / L, iz = (bx - ax) / L;
+    for (double s = 0; s < L; s += 0.7) {
+      for (const double off : {0.4, 1.0, 1.6, 2.2}) {
+        const double h = hash(ax + s, az + off, 3);
+        if (h < 0.06) continue;
+        const double x = ax + ((bx - ax) / L) * s - ix * off + (hash(s, off, 4) - 0.5) * 0.4;
+        const double z = az + ((bz - az) / L) * s - iz * off + (hash(off, s, 5) - 0.5) * 0.4;
+        const std::string species = h > 0.93 ? "yucca" : off < 0.5 && h > 0.6 ? "heather" : h > 0.5 ? "dry_grass" : "prairie_grass";
+        const double hh = species == "yucca" ? 1.3 + h * 0.6 : species == "heather" ? 0.55 : 0.95 + h * 0.45;
+        PlantReq q; q.x = x; q.z = z; q.species = species; q.h = hh; q.spin = hash(x, z, 6) * M_PI * 2; q.hasDy = true; q.dy = lift(x, z);
+        out.plants.push_back(q);
+      }
+    }
+  }
   for (const auto& ring : PLANTERS) {
     skirt(out, ring, [](double, double) { return 0.55; }, -0.2, CONCRETE, AS);
     surfaceFn(out, ring, [](double, double) { return 0.52; }, 4, [](double, double) { return SOIL; }, AS);
+    double xs = INFINITY, xe = -INFINITY, zs = INFINITY, ze = -INFINITY;
+    for (const auto& q : ring) { xs = jsMin(xs, q[0]); xe = jsMax(xe, q[0]); zs = jsMin(zs, q[1]); ze = jsMax(ze, q[1]); }
+    for (double x = xs + 0.5; x < xe; x += 0.9) for (double z = zs + 0.5; z < ze; z += 0.9) {
+      if (!inside(ring, x, z)) continue;
+      const double h = hash(x, z, 7);
+      PlantReq q; q.x = x; q.z = z; q.species = h > 0.5 ? "dry_grass" : "prairie_grass"; q.h = 0.6 + h * 0.3; q.spin = h * 6.28; q.hasDy = true; q.dy = 0.52;
+      out.plants.push_back(q);
+    }
   }
 }
 

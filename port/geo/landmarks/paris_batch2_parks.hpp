@@ -1,6 +1,6 @@
 // landmarks/paris/batch2/parks.ts — batch 2's parks' structures, line-by-line. `// parks.ts:N` tags (batch2).
 // File-local names live in geo::batch2_parks_ts. Ported: bellevilleCascade, bellevilleBelvedere, bellevilleVines, batignollesRocks, batignollesKiosk,
-// serresAuteuil, acclimVoliere, acclimSeoul, acclimRocher. Side channel `out.water` (pools, sheets) is a documented no-op.
+// serresAuteuil, acclimVoliere, acclimSeoul, acclimRocher. Side channel `out.water` (pools, sheets) goes to MeshBuilder.water.
 // NOT ported: COULEE_VIADUCT (couleeViaduct1..8: needs sub-MeshBuilder `placed`, arcade/archRing, out.decks).
 #pragma once
 #include <algorithm>
@@ -113,15 +113,21 @@ inline void bellevilleCascade(MeshBuilder& out, const Fit& fit) {
     tb(out, -W, W, z0, z1, low, y - 0.1, shade(CONCRETE, 0.9), tag);
     for (const double s : {-1.0, 1.0}) tb(out, jsMin(s * W, s * (W + 0.5)), jsMax(s * W, s * (W + 0.5)), z0, z1, low, y + 0.55, CONCRETE, tag);
     tb(out, -W, W, z1 - 0.3, z1, low, y + 0.08, shade(CONCRETE, 1.08), tag);
-    // parks.ts:62-67 out.water pool and sheet: side channel, omitted
+    out.water.push_back(water::poolF({{-W, z0}, {W, z0}, {W, z1 - 0.3}, {-W, z1 - 0.3}}, y + 0.02, WATER));  // :63
+    if (k + 1 < n) {
+      const double drop = y - at(k + 1).y;  // :65
+      if (drop > 0.15) out.water.push_back(water::sheetF({-W + 0.2, y + 0.06, z1}, {W - 0.2, y + 0.06, z1}, 0.15, drop));
+    }
   }
   const double top = at(0).y;
   tb(out, -W - 1, W + 1, -HZ - 1.6, -HZ, top - 1, top + 1.6, shade(CONCRETE, 0.96), tag);
   tb(out, -0.9, 0.9, -HZ - 0.08, -HZ, top + 0.1, top + 0.8, hex("#23282a"));
+  out.water.push_back(water::sheetF({-0.8, top + 0.75, -HZ + 0.02}, {0.8, top + 0.75, -HZ + 0.02}, 0.12, 0.7));  // :73
   const double y1 = g(0, HZ + 4) + 0.2;
   tb(out, -5, 5, HZ, HZ + 8, y1 - 1.2, y1 - 0.08, shade(CONCRETE, 0.86), tag);
   const double Bk[3][4] = {{-5.5, -5, HZ, HZ + 8}, {5, 5.5, HZ, HZ + 8}, {-5.5, 5.5, HZ + 8, HZ + 8.5}};
   for (const auto& q : Bk) tb(out, q[0], q[1], q[2], q[3], y1 - 1.2, y1 + 0.4, CONCRETE, tag);
+  out.water.push_back(water::poolF({{-5, HZ}, {5, HZ}, {5, HZ + 8}, {-5, HZ + 8}}, y1 + 0.05, WATER));  // :77
 }
 
 // parks.ts:84 the top of the Parc de Belleville

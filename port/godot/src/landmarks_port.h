@@ -36,6 +36,21 @@ struct Output {
    *  spacing * scale (0 = none); trees/shrubs false only where the builder said so; bed = the builder gave keepOff (plants.ts bedPlanting) */
   struct Deck { std::vector<double> ring; double y = 0, keepOff = 6.5, spacing = 0; bool hasKeepOff = false, trees = true, shrubs = true, hasForm = false; std::string form; double formH[2] = {0, 0}; };
   std::vector<Deck> decks;
+  /** landmarks.ts:1856 MeshBuilder.water: the features in the model's own frame (render/water.ts WaterFeature; kind 0 jet, 1 sheet, 2 pool, 3 splash), raised by Water.raise parented to the
+   *  placed model: `waterAt` = its origin x, y, z (city frame), its turn about y and its scale. The consumer (extras_port.cpp appendWater) takes these as geo::water::Feature. */
+  struct Water { int kind = 0; double at[3] = {0, 0, 0}, v[3] = {0, 0, 0}, a[3] = {0, 0, 0}, b[3] = {0, 0, 0}, width = 0.08, spread = 0.25, land = 0, out = 0.6, drop = 0, y = 0, r = 0, colour[3] = {0.18, 0.34, 0.38}; bool hasLand = false; std::vector<double> ring; };
+  std::vector<Water> water; double waterAt[5] = {0, 0, 0, 0, 1};
+  /** landmarks.ts:1852 MeshBuilder.signs (raiseSigns): each sign the model asked for, placed like a vertex (x, y, z in the city frame; heading = the model's heading + its turn; `scale` the placement's),
+   *  with the spec's fields the renderer draws (signs_port.cpp landmarkSigns builds the quads; geo/landmark_signs.hpp). has* = the optional was set */
+  struct Sign {
+    std::string type, text, face, weight, below; double h = 0, x = 0, y = 0, z = 0, heading = 0, scale = 1;
+    double colour[3] = {0.95, 0.94, 0.92}, panel[3] = {0, 0, 0}, halo[3] = {0, 0, 0}, standoff = 0.06, w = 0, tracking = 0;
+    bool hasColour = false, hasPanel = false, hasHalo = false, hasStandoff = false, hasW = false, hasTracking = false, italic = false, vertical = false, twoSided = false, hasRing = false, hasBelow = false;
+  };
+  std::vector<Sign> signs;
+  /** landmarks.ts:1820 MeshBuilder.plants: library plants the landmark places itself, the city frame (x, z placed, h scaled, spin - rotation; dy scaled, hasDy false = on the terrain) */
+  struct Plant { double x = 0, z = 0, h = 0, spin = 0, dy = 0; std::string species; bool hasDy = false; };
+  std::vector<Plant> plants;
   bool hasCover = false; double cover[8] = {0, 0, 0, 0, 0, 0, 0, 0}, coverY0 = 0, coverY1 = 0;
 };
 /** stairs.ts:167 a named landmark stairway (SF_STAIRWAYS by `name`) or, name '', a quay stair, built whole: `line` = x,z,y triples (the way's polyline with the ride profile's heights), `width` the way's own */

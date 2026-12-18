@@ -1,5 +1,4 @@
 // lmF2: paris/rivegauche/cinematheque.ts and rivegauche/rotonde.ts (grandeRotonde). `// file.ts:N` tags. Names in geo::lmf2::c_ts.
-// The TS sign(...) call (the name on the glass) is a documented no-op side channel.
 #pragma once
 #include <algorithm>
 #include <array>
@@ -13,6 +12,7 @@
 #include "../jsnum.hpp"
 #include "../js_trig.hpp"
 #include "paris_palaces_common.hpp"
+#include "signage.hpp"
 #include "paris_palaces_wall.hpp"
 #include "paris_museums_modern.hpp"
 #include "paris_rivegauche_common.hpp"
@@ -227,7 +227,10 @@ inline void drawCinematheque(MeshBuilder& out) {
       panel(out, {{V3{d.x, 3.5, d.z}, V3{c.x, 3.5, c.z}, V3{c.x, 3.62, c.z}, V3{d.x, 3.62, d.z}}}, {inner.x, 3.5, inner.z}, MULLION);
     }
   }
-  // sign(LA CINEMATHEQUE FRANCAISE) is a documented no-op side channel
+  {  // cinematheque.ts:234 the name on the glass, in pale capitals, facing the park
+    SignSpec ss; ss.type = "flat"; ss.text = "LA CIN\u00C9MATH\u00C8QUE FRAN\u00C7AISE"; ss.h = 0.8; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = hex("#e9eff1"); ss.lit = "none"; ss.w = 24;
+    sign(out, ss, signPoint(-27.4, 5.1, -4.5, -SIGN_PI / 2));
+  }
 
   stripWall(out, E, 6.5, 7.2, inner, shade(ZINC, 0.9), METAL);
   for (size_t i = 0; i + 1 < E.size(); i++) {

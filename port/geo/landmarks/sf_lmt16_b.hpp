@@ -14,6 +14,7 @@
 #include "../jsnum.hpp"
 #include "../js_trig.hpp"
 #include "../js_atrig.hpp"
+#include "signage.hpp"
 
 namespace geo {
 namespace lmt16 {
@@ -152,7 +153,16 @@ inline void ec4Podium(MeshBuilder& out, const Fit&) {
       }
     }
   }
-  // ec4-podium.ts:178-181 sign() 'HARBOR VIEW' and 'SENS RESTAURANT' — documented no-ops
+  {  // ec4-podium.ts:189
+    SignSpec ss; ss.type = "flat"; ss.text = "HARBOR VIEW"; ss.h = 0.55; ss.face = "grotesque"; ss.colour = Rgb{0.22, 0.2, 0.18}; ss.lit = "none";
+    SignPlace w; w.ring = ec4Inset(FOOT, 3.6); w.edge = PLAZA_EDGE; w.y = T2 - 0.5; w.along = 0.3;
+    sign(out, ss, w);
+  }
+  {  // ec4-podium.ts:191
+    SignSpec ss; ss.type = "flat"; ss.text = "SENS RESTAURANT"; ss.h = 0.6; ss.face = "grotesque"; ss.colour = Rgb{0.35, 0.3, 0.26}; ss.lit = "none";
+    SignPlace w; w.ring = ec4Inset(FOOT, 5.4); w.edge = PLAZA_EDGE; w.y = T3 + 1.1; w.along = 0.5;
+    sign(out, ss, w);
+  }
 
   const P2 G{C.x + n.x * 7.5, C.z + n.z * 7.5};
   const double SPAN = 5.5, RISE = 6.2;
@@ -165,7 +175,11 @@ inline void ec4Podium(MeshBuilder& out, const Fit&) {
     prev = cur; havePrev = true;
   }
   sf_ec4_ts::orientedBox(out, G.x, RISE - 1.25, G.z, SPAN * 0.62, 0.42, 0.06, t.x, t.z, STEEL, surfaceTag("metal"));
-  // ec4-podium.ts:196 sign() 'EMBARCADERO CENTER' x2 — documented no-op
+  const double heading = jsAtan2(n.x, n.z);  // ec4-podium.ts:204
+  for (const double s : {1.0, -1.0}) {  // ec4-podium.ts:205
+    SignSpec ss; ss.type = "flat"; ss.text = "EMBARCADERO CENTER"; ss.h = 0.36; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = Rgb{0.96, 0.95, 0.9}; ss.lit = "none";
+    sign(out, ss, signPoint(G.x + n.x * 0.08 * s, RISE - 1.25, G.z + n.z * 0.08 * s, s > 0 ? heading : heading + SIGN_PI));
+  }
 }
 
 // federal-building.ts:9

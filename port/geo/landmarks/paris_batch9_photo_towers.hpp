@@ -254,7 +254,7 @@ inline void tourMattei(MeshBuilder& out, const Fit& fit) {
   tower(out, f2, s);
   const int e = frontEdge(ring, localDir(fit, frontBearing));
   SignSpec sp;
-  sp.type = "flat"; sp.text = signText; sp.h = signH; sp.face = "grotesque"; sp.lit = "self";
+  sp.type = "flat"; sp.text = signText; sp.h = signH; sp.face = "grotesque"; sp.weight = "bold"; sp.lit = "self";
   sp.colour = Rgb{0.96, 0.96, 0.95}; sp.tracking = 0.08;
   SignPlace where; where.ring = ring; where.edge = e; where.y = H - signBelow; where.along = signAlong;
   sign(out, sp, where);

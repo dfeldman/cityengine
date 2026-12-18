@@ -9,6 +9,7 @@
 #include "kit.hpp"
 #include "../js_trig.hpp"
 #include "../jsnum.hpp"
+#include "signage.hpp"
 
 namespace geo {
 namespace sf_piers_ts {  // file-local TS names (piers.ts), apart from the shared models.ts helpers
@@ -107,8 +108,12 @@ inline void pier(MeshBuilder& out, const Fit& fit, const PierSpec& spec) {
       box(out, x, H + 1.5, front + 0.15, (hx * 2) / n / 2, 0.12, 0.7, TILE, surfaceTag("tile"));
     }
   }
-  // :125 PIER and its number over the portal, in the frieze: sign(out, { type: 'flat', text: `PIER ${number}`, ... }) is a
-  // Babylon-textured side channel: no-op (signage.hpp).
+  {  // :126 PIER and its number over the portal, in the frieze
+    const bool mission = spec.style == PierStyle::mission;
+    SignSpec ss; ss.type = "flat"; ss.text = "PIER " + spec.number; ss.h = mission ? 0.85 : 1.2; ss.face = "roman"; ss.weight = "bold"; ss.colour = spec.style == PierStyle::plain ? DARK : trim; ss.tracking = 0.12; ss.lit = "none";
+    ss.w = mission ? jsMin(hx * 0.3, 5 + (double)spec.number.size() * 0.8) : jsMin(hx * 0.42, 6 + (double)spec.number.size() * 0.9);
+    sign(out, ss, signPoint(0, mission ? H + 0.45 : H + 0.6, front + 0.08, 0.0));
+  }
 
   // :129 the shed behind: a long hall with a clerestory, on the deck
   const double shedH = jsMin(7.5, H - 3);
@@ -147,8 +152,9 @@ inline void pier(MeshBuilder& out, const Fit& fit, const PierSpec& spec) {
 // :177 pier15: the Exploratorium — the bulkhead, the name band, and the glass bay observatory at the bay end.
 inline void pier15(MeshBuilder& out, const Fit& fit) {
   pier(out, fit, PierSpec{"15", PierStyle::mission});
-  // :179 the name on its own dark band across the bulkhead (owner, 2026-10-17); signText is a textured side channel: no-op
+  // :179 the name on its own dark band across the bulkhead (owner, 2026-10-17)
   box(out, 0, 8.55, fit.hz + 0.75, jsMin(fit.hx * 0.75, 11), 0.85, 0.08, {0.12, 0.13, 0.14}, surfaceTag("metal"));
+  signText(out, "EXPLORATORIUM", 0, 8.55, fit.hz + 0.86, 1.1, Rgb{0.95, 0.95, 0.93});  // :183
   // :183 at the bay end, from the deck up past the crown of the shed's roof
   const double L = jsMin(22, fit.hz * 0.3), W = fit.hx - 1.5 + 0.35;
   box(out, 0, 6.1, -fit.hz + L / 2 + 1, W, 5.3, L / 2, {0.34, 0.45, 0.5}, surfaceTag("glass"));

@@ -33,6 +33,11 @@ struct CrowdBody {
   std::string clothes;         // top + bottom ids, for logs
   BikeModel bike;              // the rider only (bakeRiderBody)
   std::string skinHex, topHex, bottomHex, hairHex;   // the seed spec's own colours (before the tint-white dressing): the rider's look
+  int pose = -1;               // a two-wheeler rider (bakeRideBody): 0 stand, 1 seat, 2 moto
+  double rideFit[10] = {};     // two-wheeler.ts measureRideFit: low, hip xyz, hand xyz, foot xyz (metres from the root)
+  // a street entertainer body (bakeEntertainerBody): street-entertainers.ts Variant's lift and bone points at frame 0 (own frame, after the lift), its frame count
+  int entKind = -1, entFrames = 0;
+  double entLift = 0, entHead[3] = {}, entHandR[3] = {}, entHandL[3] = {}, entHub[3] = {}, entHips[3] = {};
 };
 
 // crowd-baked.ts:1104 wardrobeFor(region): call before the first body
@@ -41,6 +46,10 @@ void crowdWardrobe(const std::string& region);
 CrowdBody bakeCrowdBody(int index, bool cycle);
 // cafe-diners.ts:77 diner body `i`: a low-quality kit body in city clothes, the kit's chair sit (Sitting_Idle_Loop) baked over its loop (32 frames; the TS bakes 16), fps = frames / loop
 CrowdBody bakeDinerBody(int i);
+// two-wheelers.ts:134 two-wheeler rider `i` (counted over the poses in order) in `pose` (0 stand, 1 seat, 2 moto): its ride clip settled, the fit measured, the loop baked
+CrowdBody bakeRideBody(int i, int pose);
+// street-entertainers.ts:289 build(): body `order` 0..6 (crowd, statue, mime, painter, juggler, unicycle, slackline), its kind's clip (the derived Act_* ones) baked over FRAMES[kind] frames
+CrowdBody bakeEntertainerBody(int order);
 // game.ts:1799 the rider's own body: cityClothes(randomSpec(seed), seed, -1), baked as the pedalling variant (white, neutral) so the shader tints it with the instance colours
 CrowdBody bakeRiderBody(double seed);
 

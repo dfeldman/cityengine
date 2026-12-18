@@ -5,7 +5,9 @@
 #pragma once
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
 #include <vector>
+#include "js_trig.hpp"
 #include "models.hpp"
 
 namespace geo {
@@ -24,10 +26,10 @@ struct MotoC { double seat = 0.8, seatZ = -0.18, wheelR = 0.31, tyre = 0.065, ra
 struct CruiserC { double seat = 0.7, seatZ = -0.3, wheelR = 0.34, tyre = 0.09, rake = 0.55, rearBehind = 0.72, tank = 0.17; };
 constexpr double HIP_UP = 0.1, GRIP_AHEAD = 0.06;  // two-wheeler.ts:49 :51
 
-// two-wheeler.ts:79 mountFor(kind, null): the fallback fit
-inline Mount mountFor(Kind kind) {
+// two-wheeler.ts:79 mountFor(kind, fit): `fit` null = the fallback fit (a rider not yet measured)
+inline Mount mountFor(Kind kind, const Fit* fit) {
   if (kind == KICK_K) {
-    const KickC K; const Fit f{-0.02, {0, 0.95, 0}, {0.22, 1.0, 0.42}, {0.1, 0.08, 0}};
+    const KickC K; const Fit f = fit ? *fit : Fit{-0.02, {0, 0.95, 0}, {0.22, 1.0, 0.42}, {0.1, 0.08, 0}};
     const double stemTop = K.axle - K.rake;
     Mount m; m.root = {0, K.deck - f.low, stemTop - f.hand.z - GRIP_AHEAD};
     m.grip = {f.hand.x, m.root.y + f.hand.y, stemTop}; m.foot = {f.foot.x + m.root.x, f.foot.y + m.root.y, f.foot.z + m.root.z};
@@ -35,11 +37,26 @@ inline Mount mountFor(Kind kind) {
   }
   double seat, seatZ;
   if (kind == VESPA_K) { VespaC c; seat = c.seat; seatZ = c.seatZ; } else if (kind == MOTO_K) { MotoC c; seat = c.seat; seatZ = c.seatZ; } else { CruiserC c; seat = c.seat; seatZ = c.seatZ; }
-  const Fit f{0, {0, 0.55, -0.25}, {0.2, 0.85, 0.2}, {0.15, 0.1, 0.2}};
+  const Fit f = fit ? *fit : Fit{0, {0, 0.55, -0.25}, {0.2, 0.85, 0.2}, {0.15, 0.1, 0.2}};
   Mount m; m.root = {0, seat + HIP_UP - f.hip.y, seatZ - f.hip.z};
   m.grip = {f.hand.x, m.root.y + f.hand.y, m.root.z + f.hand.z + GRIP_AHEAD}; m.foot = {f.foot.x + m.root.x, f.foot.y + m.root.y, f.foot.z + m.root.z};
   return m;
 }
+inline Mount mountFor(Kind kind) { return mountFor(kind, nullptr); }
+// two-wheeler.ts:21 TWO_WHEEL_POSE: the ride pose (clip) each machine is ridden in; 0 stand, 1 seat, 2 moto
+inline int poseOf(Kind kind) { return kind == KICK_K ? 0 : kind == MOTO_K ? 2 : 1; }
+
+// two-wheelers.ts:56 hash01 and :57 pick (the traffic's per-vehicle choices); vehicle ids are small, so jsSin is in range
+inline double hash01(double a, double b) { const double v = jsSin(a * 127.1 + b * 311.7) * 43758.5453; return v - std::floor(v); }
+template <size_t N> inline const double* pick(const double (&list)[N][3], double h) { return list[(size_t)std::floor(h * (double)N) % N]; }
+// two-wheelers.ts:44-47 the riders' colours (cable-riders')
+inline const double RIDER_SKINS[6][3] = {{0.96, 0.8, 0.69}, {0.92, 0.72, 0.58}, {0.82, 0.6, 0.45}, {0.66, 0.45, 0.32}, {0.48, 0.32, 0.22}, {0.36, 0.23, 0.16}};
+inline const double RIDER_HAIRS[6][3] = {{0.1, 0.08, 0.07}, {0.24, 0.16, 0.1}, {0.45, 0.32, 0.2}, {0.75, 0.6, 0.38}, {0.55, 0.25, 0.12}, {0.6, 0.6, 0.6}};
+inline const double RIDER_TOPS[8][3] = {{0.8, 0.2, 0.2}, {0.2, 0.35, 0.7}, {0.95, 0.85, 0.3}, {0.92, 0.92, 0.92}, {0.15, 0.15, 0.18}, {0.3, 0.6, 0.35}, {0.55, 0.4, 0.3}, {0.9, 0.55, 0.2}};
+inline const double RIDER_BOTTOMS[4][3] = {{0.18, 0.22, 0.35}, {0.12, 0.12, 0.14}, {0.55, 0.5, 0.42}, {0.3, 0.3, 0.32}};
+// two-wheelers.ts:279 a rider's four colours by seed (the vehicle's id)
+struct RiderLook { const double *skin, *top, *bottom, *hair; };
+inline RiderLook riderLook(double seed) { return {pick(RIDER_SKINS, hash01(seed, 1)), pick(RIDER_TOPS, hash01(seed, 2)), pick(RIDER_BOTTOMS, hash01(seed, 3)), pick(RIDER_HAIRS, hash01(seed, 4))}; }
 
 // models.ts ROLE (two-wheelers.ts:107): paint is the machine's own colour (BODY = recoloured per copy), the rest fixed
 inline void roleOf(Role r, Rgb& c, double& tag) {
@@ -158,7 +175,7 @@ inline void machineParts(MeshBuilder& mb, Kind kind, const Mount& mount) {
 }
 
 // two-wheelers.ts:118 machine(w, mount)
-inline MeshBuilder machine(Kind kind) { MeshBuilder o; machineParts(o, kind, mountFor(kind)); return o; }
+inline MeshBuilder machine(Kind kind, const Fit* fit = nullptr) { MeshBuilder o; machineParts(o, kind, mountFor(kind, fit)); return o; }
 
 }  // namespace twowheel
 }  // namespace geo

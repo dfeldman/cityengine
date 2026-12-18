@@ -1,5 +1,5 @@
 // landmarks/sf/fountains.ts — yodaFountain, sanFranciscoMint, leviPlazaFountain, auroraFountain. `// fountains.ts:N`.
-// out.water pushes (pool/sheet/jet/splash) are documented no-ops; signText is a no-op.
+// out.water pushes (pool/sheet/jet/splash) go to MeshBuilder.water (water::*F constructors); signText is a no-op.
 #pragma once
 #include <array>
 #include <cmath>
@@ -9,6 +9,7 @@
 #include "parts.hpp"
 #include "tower.hpp"
 #include "fit.hpp"
+#include "signage.hpp"
 #include "sf_lmt2_common.hpp"
 #include "../jsnum.hpp"
 #include "../js_trig.hpp"
@@ -27,8 +28,23 @@ inline void yodaFountain(MeshBuilder& out, const Fit&) {
   }
   prism(out, 0, 0, 0, 0.06, 1.97, 20, FLOOR, 0);
   const double POOL = 0.3;
+  {  // :33 the pool
+    std::vector<P2> pr;
+    for (int k = 0; k < 20; k++) pr.push_back({jsSin((k / 20.0) * M_PI * 2) * 1.97, jsCos((k / 20.0) * M_PI * 2) * 1.97});
+    out.water.push_back(water::poolF(pr, POOL));
+  }
   prism(out, 0, 0, POOL, 1.25, 0.95, 6, TAN, st, 0.75);  // :39
   prism(out, 0, 0, 1.25, 1.55, 0.6, 6, TAN, st, 0.55);
+  {  // :41-48 the sheets down each face of the block, and the splash
+    auto lip = [](int k) -> water::V3w { return {jsSin((k / 6.0) * M_PI * 2) * 0.77, 1.25, jsCos((k / 6.0) * M_PI * 2) * 0.77}; };
+    for (int k = 0; k < 6; k++) {
+      const water::V3w p = lip(k + 1), q = lip(k);
+      const water::V3w a{p[0] * 0.92 + q[0] * 0.08, 1.25, p[2] * 0.92 + q[2] * 0.08};
+      const water::V3w b{q[0] * 0.92 + p[0] * 0.08, 1.25, q[2] * 0.92 + p[2] * 0.08};
+      out.water.push_back(water::sheetF(a, b, 0.5, 1.25 - POOL));
+    }
+    out.water.push_back(water::splashF({0, POOL + 0.01, 0}, 1.35));
+  }
   prism(out, 0, 0, 1.55, 2.35, 0.36, 8, BRONZE, metal, 0.2);  // :53
   prism(out, 0, 0, 2.35, 2.65, 0.2, 8, BRONZE, metal, 0.17);
   for (double s : {-1.0, 1.0}) strut(out, {s * 0.12, 2.55, 0}, {s * 0.5, 2.68, -0.04}, 0.16, 0.04, BRONZE, metal);
@@ -52,7 +68,7 @@ inline void sanFranciscoMint(MeshBuilder& out, const Fit& fit) {
   capPolygon(out, insetRing(ring, 1.2), B + H1 + 0.7 + ATT, {0.55, 0.55, 0.55}, surfaceTag("concrete"));
   capPolygon(out, ring, B + H1 + 0.7, SHADE, st);
   const EdgeAt e = edgeAt(ring, lmt2::edgeFacing(ring));  // :93
-  // :94 signText UNITED STATES MINT: no-op
+  signText(out, "UNITED STATES MINT", e.mid.x + e.nx * 0.06, B + H1 - 1.4, e.mid.z + e.nz * 0.06, 0.8, Rgb{0.6, 0.6, 0.58}, e.heading);  // fountains.ts:84
   box(out, e.mid.x - e.nx * 6, B + H1 + 0.7 + ATT + 5, e.mid.z - e.nz * 6, 0.07, 5, 0.07, {0.8, 0.8, 0.8}, surfaceTag("metal"));
   box(out, e.mid.x - e.nx * 6 + e.tx * 1.1, B + H1 + 0.7 + ATT + 9.2, e.mid.z - e.nz * 6 + e.tz * 1.1, 1, 0.6, 0.02, {0.7, 0.18, 0.16}, 0);
 }
@@ -81,11 +97,36 @@ inline void leviPlazaFountain(MeshBuilder& out, const Fit& fit) {
   double y0 = 0;
   for (const auto& t : tiers) { const double r = t[0], y1 = t[1]; box(out, px, (y0 + y1) / 2, 0, r, (y1 - y0) / 2, r, GRANITE, st); y0 = y1; }
   for (int k = 0; k < 6; k++) box(out, px - 4.2 - 0.35 - k * 0.45, 0.25 + (5 - k) * 0.38, 0, 0.23, 0.25 + (5 - k) * 0.19 + 0.01, 1.1, PALE, conc);  // :144
-  // :146-172 jets, sheets, splashes and the tier skins: out.water only (no-op)
+  const double POOL = 0.38;  // :132 the water
+  out.water.push_back(water::poolF(insetRing(ring, 0.6), POOL, {0.2, 0.32, 0.33}));
+  // :120 over(): a sheet over a straight lip centred on (x, z), `half` long, leaving square to it toward (nx, nz)
+  auto over = [&](double x, double y, double z, double nx, double nz, double half, double drop) {
+    out.water.push_back(water::sheetF({x + nz * half, y, z - nx * half}, {x - nz * half, y, z + nx * half}, 0.4, drop));
+  };
+  const double TOP = 2.5 + 0.02;  // :131 the jet on top, falling back onto it
+  out.water.push_back(water::jetF({px, TOP, 0}, {0, std::sqrt(2 * 9.81 * 2.7), 0}, 0.1, 0.6, true, TOP));
+  out.water.push_back(water::splashF({px, TOP + 0.01, 0}, 1.1));
+  for (size_t i = 0; i < tiers.size(); i++) {  // :136
+    const double r = tiers[i][0], y1 = tiers[i][1];
+    const double yw = y1 + 0.02, below = i == 0 ? POOL : tiers[i - 1][1] + 0.02;
+    const double ru = i + 1 < tiers.size() ? tiers[i + 1][0] : 0;
+    auto rect = [&](double x0, double x1, double z0, double z1) {
+      out.water.push_back(water::poolF({{px + x0, z0}, {px + x1, z0}, {px + x1, z1}, {px + x0, z1}}, yw));
+    };
+    if (ru != 0) { rect(-r, r, ru, r); rect(-r, r, -r, -ru); rect(ru, r, -ru, ru); } else rect(-r, r, -r, r);
+    over(px + r + 0.02, yw, 0, 1, 0, r * 0.85, yw - below);
+    for (double sg : {-1.0, 1.0}) over(px + r * 0.1, yw, sg * (r + 0.02), 0, sg, r * 0.85, yw - below);
+    if (i == 0) for (double sg : {-1.0, 1.0}) out.water.push_back(water::splashF({px, POOL + 0.01, sg * (r + 0.3)}, 1.2));
+  }
+  out.water.push_back(water::splashF({px + 4.5, POOL + 0.01, 0}, 1.2));
   const std::array<std::array<double, 4>, 3> weirs = {{{-hx * 0.15, -hz * 0.35, hz * 0.5, 0.85}, {hx * 0.25, hz * 0.3, hz * 0.45, 0.75}, {-hx * 0.55, hz * 0.2, hz * 0.4, 0.65}}};  // :174
   for (const auto& w : weirs) {
     const double x = w[0], z = w[1], half = w[2], top = w[3];
     box(out, x, top / 2, z, 0.45, top / 2, half, GRANITE, st);
+    const double yw = top + 0.02, h = half * 0.85;  // :177
+    out.water.push_back(water::poolF({{x - 0.45, z - h}, {x + 0.45, z - h}, {x + 0.45, z + h}, {x - 0.45, z + h}}, yw));
+    over(x - 0.47, yw, z, -1, 0, h, yw - POOL);
+    for (int k = -1; k <= 1; k++) out.water.push_back(water::splashF({x - 0.75, POOL + 0.01, z + k * h * 0.6}, 0.6));
   }
   for (int k = 0; k < 7; k++) box(out, -hx * 0.8 + k * 1.5, 0.45, -hz * 0.65 + (k % 2) * 0.6, 0.6, 0.07, 0.6, PALE, conc);  // :183
   box(out, -hx * 0.35, 0.6, hz * 0.62, 2.2, 0.6, 1.6, CONC, conc);

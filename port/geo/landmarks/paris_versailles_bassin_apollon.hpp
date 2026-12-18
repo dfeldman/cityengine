@@ -1,6 +1,6 @@
 // landmarks/paris/versailles/minor/bassin-apollon.ts — the Bassin d'Apollon (curb, island pool floor, rock masses) and the Bassin du Miroir (curb).
 // Complete line-by-line port; `// bassin-apollon.ts:N` tags. Names live in geo::bassin_apollon_ts. `out.water.push` (the island's still-water pool,
-// a side channel) is a documented no-op, as water is elsewhere; the stand-in chariot group is STANDIN=false in the TS but ported.
+// a side channel) goes to MeshBuilder.water; the stand-in chariot group is STANDIN=false in the TS but ported.
 #pragma once
 #include <algorithm>
 #include <array>
@@ -149,7 +149,7 @@ inline void apollon(MeshBuilder& out, const Fit& fit) {
   const Ring isl = monuments::ccw(toRing(ISLAND_RING));
   const double wlv = y + ISLAND_DROP + ISLAND_H;
   capPolygonWithHoles(out, {isl}, wlv - ISLAND_FLOOR, WET, FIXED);
-  // bassin-apollon.ts:147 out.water.push({ kind: 'pool', ... }) — water side channel, a documented no-op
+  out.water.push_back(water::poolF(isl, wlv, {0.09, 0.15, 0.2}));  // bassin-apollon.ts:144 (POOL tint)
   const auto st = APOLLON_STAND_AT();
   const double sx = st[0], sz = st[2];
   const double wl = y + ISLAND_DROP + WATER_ABOVE_ISLAND;

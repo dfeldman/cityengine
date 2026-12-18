@@ -10,6 +10,9 @@
 #include "avatarkit/mhbody.hpp"
 #include "avatarkit/crowd_baked.hpp"
 #include "avatarkit/bike.hpp"
+#include "avatarkit/ride_clips.hpp"
+#include "avatarkit/ride_fit.hpp"
+#include "../../geo/street_entertainers_clips.hpp"
 
 namespace cityport {
 using namespace geo::avatarkit;
@@ -73,7 +76,7 @@ BikeModel riderBike(const BikeFit& fit) {
   return m;
 }
 
-CrowdBody bakeSpec(const AvatarSpec& seedSpec, int index, CrowdGait gait, const char* clip = nullptr) {
+CrowdBody bakeSpec(const AvatarSpec& seedSpec, int index, CrowdGait gait, const char* clip = nullptr, int ridePose = -1) {
   CrowdBody out;
   out.index = index;
   out.gait = (int)gait;
@@ -85,7 +88,14 @@ CrowdBody bakeSpec(const AvatarSpec& seedSpec, int index, CrowdGait gait, const 
   AvatarRig av(g.rig);
   BakedStride bs;
   if (clip) {   // cafe-diners.ts:94 a kit clip baked over its loop (the chair sit), FRAMES frames: the stride's own texture layout, fps = FRAMES / loop
-    BakedClip bc = bakeClipLoop(av, loadClips(), clip, FRAMES);
+    // two-wheelers.ts:166 a rider: the library with addRideClips applied, the posed body measured (measureRideFit) before the bake runs the clip on
+    static const ClipSet rideSet = [] { ClipSet s = loadClips(); addRideClips(s); return s; }();
+    BakedClip bc = ridePose >= 0 ? bakeClipLoop(av, rideSet, clip, FRAMES, [&](AvatarRig& a) {
+      const RideFit f = measureRideFit(g, a);
+      out.rideFit[0] = f.low;
+      for (int k = 0; k < 3; k++) { out.rideFit[1 + k] = f.hip[k]; out.rideFit[4 + k] = f.hand[k]; out.rideFit[7 + k] = f.foot[k]; }
+      out.pose = ridePose;
+    }) : bakeClipLoop(av, loadClips(), clip, FRAMES);
     bs.ok = bc.ok; bs.data = std::move(bc.data); bs.fps = bc.fps; bs.stride = bc.loop; bs.pace = 1;
   } else bs = bakeStride(av, gait);
   if (!bs.ok) return out;
@@ -147,6 +157,74 @@ CrowdBody bakeDinerBody(int i) {
   const double seed = (double)(int32_t)(0x6a09e667u ^ prod);
   AvatarSpec spec = cityClothes(randomSpec(seed), seed, 5 + i);
   return bakeSpec(spec, 200 + i, CrowdGait::Walk, "Sitting_Idle_Loop");
+}
+
+CrowdBody bakeRideBody(int i, int pose) {
+  // two-wheelers.ts:134 `0x2545f491 ^ Math.imul(i + 1, 0x9e3779b9)`, cityClothes(randomSpec(seed), seed, 3 + i); the ride clip of the pose (ride.ts:20 RIDE_CLIPS)
+  const uint32_t prod = (uint32_t)((uint64_t)(i + 1) * 0x9e3779b9ull);
+  const double seed = (double)(int32_t)(0x2545f491u ^ prod);
+  AvatarSpec spec = cityClothes(randomSpec(seed), seed, 3 + i);
+  const RideClipNames& rc = RIDE_CLIPS();
+  return bakeSpec(spec, 300 + i, CrowdGait::Walk, pose == 0 ? rc.stand : pose == 1 ? rc.seat : rc.moto, pose);
+}
+
+// street-entertainers.ts:313 variant(seedSpec, kind, set): one body per kind (low quality, dressed to be tinted), its clip baked over its loop, then measured
+CrowdBody bakeEntertainerBody(int order) {
+  namespace se = geo::street_entertainers;
+  static const int KINDS[7] = {se::K_CROWD, se::K_STATUE, se::K_MIME, se::K_PAINTER, se::K_JUGGLER, se::K_UNICYCLE, se::K_SLACKLINE};   // :299 kinds
+  static const ClipSet actSet = [] { ClipSet s = loadClips(); se::addActClips(s); return s; }();   // :288 loadClips + addActClips
+  const int kind = KINDS[order];
+  CrowdBody out;
+  out.index = 400 + order; out.entKind = kind; out.gait = (int)CrowdGait::Walk;
+  const uint32_t prod = (uint32_t)((uint64_t)(order + 7) * 0x9e3779b9ull);
+  const double seed = (double)(int32_t)(0x3c6ef372u ^ prod);   // :302 0x3c6ef372 ^ Math.imul(i + 7, 0x9e3779b9)
+  const AvatarSpec seedSpec = cityClothes(randomSpec(seed), seed, 11 + order);
+  AvatarSpec spec = dressedToTint(seedSpec);   // :316..: skin #dc9c70, hair and clothes white, shoes06 on the last of 3+
+  AvatarGeometry g = buildAvatarGeometry(spec, Quality::Low);
+  AvatarRig av(g.rig);
+  const int frames = se::FRAMES[kind];
+  const bool still = kind == se::K_STATUE;
+  std::array<double, 3> pts[6] = {};   // head, handR, handL, footR, footL, hips at frame 0 (:343)
+  auto settled = [&](AvatarRig& a) {
+    std::array<Matrix, N_BONES> abs;   // bone.getAbsolutePosition(body): the skeleton's absolute matrices, the body's world the identity (measureRideFit)
+    for (int i = 0; i < N_BONES; i++) {
+      Matrix local;
+      Matrix::ComposeToRef(Vector3(1, 1, 1), a.nodeQuat[i].x, a.nodeQuat[i].y, a.nodeQuat[i].z, a.nodeQuat[i].w, a.nodePos[i], local);
+      const int p = PARENT[i];
+      if (p >= 0) local.multiplyToRef(abs[p], abs[i]); else abs[i] = local;
+    }
+    static const char* NAMES[6] = {"head", "hand.R", "hand.L", "foot.R", "foot.L", "hips"};
+    for (int k = 0; k < 6; k++) { const Matrix& m = abs[boneIndex(NAMES[k])]; pts[k] = {(double)m.m[12], (double)m.m[13], (double)m.m[14]}; }
+  };
+  const BakedClip bc = bakeClipLoop(av, actSet, se::CLIP[kind], frames, settled, 6, still);   // :330 loop = min(6, max(1, clip frames / fps)); the statue 1 at dt 0
+  if (!bc.ok) return out;
+  // :352 the body's lowest skinned point every 4th frame (refreshBoundingInfo applySkeleton), the body mesh alone; the lift puts it on the ground
+  double low = 1e9; bool any = false;
+  for (int f = 0; f <= frames; f += 4) { low = std::min(low, ride_fit_ts::skinnedLowY(g.body, bc.data.data() + (size_t)f * BONE_MATRIX_FLOATS)); any = true; }
+  out.entLift = any && std::isfinite(low) ? -low : 0.155;
+  out.entFrames = frames;
+  const double L = out.entLift;
+  auto up = [&](const std::array<double, 3>& p, double* o) { o[0] = p[0]; o[1] = p[1] + L; o[2] = p[2]; };   // :384 up(v) = v + (0, lift, 0)
+  up(pts[0], out.entHead); up(pts[1], out.entHandR); up(pts[2], out.entHandL); up(pts[5], out.entHips);
+  // :397 the pedals are under the balls of the feet, a little below the ankles; the hub is midway between them
+  out.entHub[0] = 0;   // hub.x = 0
+  out.entHub[1] = (pts[3][1] + pts[4][1]) * 0.5 + L + -0.06;
+  out.entHub[2] = (pts[3][2] + pts[4][2]) * 0.5 + 0.06;
+  // the merged mesh, as bakeSpec does
+  MergedGeometry mg = mergedVariantGeometry(g, spec, N_BONES, {});
+  out.positions = std::move(mg.positions); out.normals = std::move(mg.normals); out.colours = std::move(mg.colours);
+  out.boneIndices = std::move(mg.boneIndices); out.boneWeights = std::move(mg.boneWeights); out.uvs = std::move(mg.uvs);
+  out.indices = std::move(mg.indices);
+  out.bake = bc.data;
+  out.fps = bc.fps; out.pace = 1; out.stride = bc.loop;
+  for (const ProxyMesh& p : g.proxies) {
+    if (p.kind != "hair") continue;
+    const geo::Json* t = p.material.find("texture");
+    if (t && t->type == geo::Json::Str && !t->s.empty()) out.hairTexture = assetRootRef() + lowTexture(t->s);
+  }
+  out.lowestY = low;
+  out.ok = true;
+  return out;
 }
 
 CrowdBody bakeRiderBody(double seed) {

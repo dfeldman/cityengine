@@ -1,6 +1,6 @@
 /** GENERATOR: the tables of src/render/landmarks/sf/tea-garden-layout.ts that tea-garden-landscape.ts reads for GEOMETRY, as C++ (agent lmT23).
- * The plant-only tables (PINES, DWARF, BAMBOO, HERO, TALL, FILL, FERNS, REEDS, IRIS, AZALEAS, KARIKOMI, MONDO, NIWAKI2, BOULDERS,
- * POND_ROCKS, FUJI_ROCKS) only feed MeshBuilder.plants (a documented no-op in C++) and are left out.
+ * The plant tables (PINES, DWARF, BAMBOO, HERO, TALL, FILL, FERNS, REEDS, IRIS, AZALEAS, KARIKOMI, MONDO, NIWAKI2, BOULDERS,
+ * POND_ROCKS, FUJI_ROCKS, DWARF_PINES) feed MeshBuilder.plants: rows of numbers (N3/N4/N5) or of a species name (S4/S5).
  *   npx vite-node port/tools/gen-tea-garden-layout.ts
  * Writes port/geo/landmarks/sf_lmt23_tea_layout.hpp. Numbers are JS's shortest round-trip text, so the doubles are identical. */
 import { writeFileSync } from 'node:fs'
@@ -33,6 +33,16 @@ for (const d of LY.ROCK_GROUPS) L.push(`  {${d.map(n).join(', ')}},`)
 L.push('};', 'struct Pad { double cx, cz, r; };', 'inline const std::vector<Pad> PADS = {')
 for (const d of LY.PADS) L.push(`  {${d.map(n).join(', ')}},`)
 L.push('};', `struct Terrace { double x, z, bearing; };`, `inline const Terrace TERRACE = {${n(LY.TERRACE.x)}, ${n(LY.TERRACE.z)}, ${n(LY.TERRACE.bearing)}};`)
+L.push('', 'struct N3 { double a, b, c; };', 'struct N4 { double a, b, c, d; };', 'struct N5 { double a, b, c, d, e; };', 'struct S4 { double cx, cz; const char* species; double hh; };', 'struct S5 { double cx, cz; const char* species; double hh, spin; };')
+const rows = (type: string, name: string, tab: any[][], fmt: (r: any[]) => string): void => { L.push(`inline const std::vector<${type}> ${name} = {`); for (const r of tab) L.push(`  {${fmt(r)}},`); L.push('};') }
+const num = (r: any[]): string => r.map(n).join(', ')
+const sp4 = (r: any[]): string => `${n(r[0])}, ${n(r[1])}, ${JSON.stringify(r[2])}, ${n(r[3])}`
+const sp5 = (r: any[]): string => `${n(r[0])}, ${n(r[1])}, ${JSON.stringify(r[2])}, ${n(r[3])}, ${n(r[4])}`
+rows('N5', 'PINES', LY.PINES, num); rows('N5', 'DWARF_PINES', LY.DWARF_PINES, num); rows('N5', 'POND_ROCKS', LY.POND_ROCKS, num); rows('N5', 'FUJI_ROCKS', LY.FUJI_ROCKS, num)
+rows('N4', 'NIWAKI2', LY.NIWAKI2, num); rows('N4', 'KARIKOMI', LY.KARIKOMI, num); rows('N4', 'BAMBOO', LY.BAMBOO, num); rows('N4', 'BOULDERS', LY.BOULDERS, num)
+rows('N3', 'MONDO', LY.MONDO, num); rows('N3', 'AZALEAS', LY.AZALEAS, num); rows('N3', 'IRIS', LY.IRIS, num)
+rows('S4', 'DWARF', LY.DWARF, sp4); rows('S4', 'FERNS', LY.FERNS, sp4); rows('S4', 'REEDS', LY.REEDS, sp4); rows('S4', 'FILL', LY.FILL, sp4)
+rows('S5', 'HERO', LY.HERO, sp5); rows('S5', 'TALL', LY.TALL, sp5)
 L.push('', '}  // namespace lmt23_tea_layout_ts', '}  // namespace geo', '')
 writeFileSync(ROOT + 'port/geo/landmarks/sf_lmt23_tea_layout.hpp', L.join('\n'))
 console.log('wrote', L.length, 'lines')

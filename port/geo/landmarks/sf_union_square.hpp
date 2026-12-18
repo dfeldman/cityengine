@@ -196,8 +196,19 @@ inline void gstrut(MeshBuilder& out, const Frame& f, const V3& a, const V3& b, d
 }
 // :255
 inline double lettersWidth(const std::string& text, double h) { return (h / 7) * (6 * (double)text.size() - 1); }
-// :241 letters(): sign() is a no-op (signage.hpp), so nothing is drawn.
-inline void letters(MeshBuilder&, const Frame&, const std::string&, double, double, double, double, double, double, double, double, const Rgb&, bool = false, double = 0.25, double = LIT) {}
+// :241 letters(): words on a wall, a flat sign
+inline void letters(MeshBuilder& out, const Frame& f, const std::string& text, double x, double z, double ux, double uz, double nx, double nz, double y, double h, const Rgb& c, bool vertical = false, double depth = 0.25, double tag = LIT) {
+  const double px = h / 7;  // :243
+  const P2 n = f.dir(nx, nz);  // :244
+  double len = 0;  // :245 [...text].length, code points
+  for (const unsigned char ch : text) if ((ch & 0xC0) != 0x80) len++;
+  const double w = vertical ? px * 5 : lettersWidth(text, h);  // :246
+  const P2 mid = f.at(x + ux * (vertical ? 0 : w / 2) + nx * jsMin(depth, 0.1), z + uz * (vertical ? 0 : w / 2) + nz * jsMin(depth, 0.1));  // :247
+  const double cy = vertical ? y + (len * h * 1.25) / 2 + h * 0.6 : y + h / 2;  // :248
+  SignSpec ss; ss.type = "flat"; ss.text = text; ss.h = vertical ? h * 0.9 : h; if (!vertical) ss.w = w; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = c;  // :249
+  ss.lit = (tag == LIT || tag == EMIT) ? "self" : "none"; ss.vertical = vertical;
+  sign(out, ss, signPoint(mid.x, cy, mid.z, jsAtan2(n.x, n.z)));
+}
 // :258
 inline void wallText(MeshBuilder& out, const Frame& f, const std::string& text, double cx, double cz, double nx, double nz, double y, double h, const Rgb& c, double depth = 0.25, double tag = LIT) {
   const double ux = -nz, uz = nx;
@@ -793,7 +804,8 @@ inline void gearyTheater(MeshBuilder& out, const Fit& fit) {
   for (const Ban& bn : banners) {
     const double x = mx + rx * bn.f * L + nx * 0.5, z = mz + rz * bn.f * L + nz * 0.5;
     boxAlong(out, x, 11.8, z, 0.6, 3.3, 0.02, h, bn.col, 0);
-    // sign() letter: documented no-op (signage.hpp)
+    SignSpec ss; ss.type = "flat"; ss.text = std::string(1, "ACT"[&bn - banners]); ss.h = 0.9; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = Rgb{0.97, 0.97, 0.95}; ss.lit = "none";  // :1169
+    sign(out, ss, signPoint(x + nx * 0.04, 9.4, z + nz * 0.04, h));
   }
 }
 

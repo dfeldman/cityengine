@@ -257,6 +257,7 @@ inline void fourthChurchScientist_300_Funston(MeshBuilder& out, const Fit& fit) 
   fF(xa + 2.5, xb - 2.5, -0.17, COL1 + 1.4, COL1 + 1.9, FC_SH, FC_CN);
   bx(xa - 0.4, xb + 0.4, -0.9, DEP, COL1 + 2.2, COL1 + 3.0, FC_IV);
   bx(xa + 0.2, xb - 0.2, -0.1, 3.4, COL1 + 3.0, TOP + 0.3, FC_IV);
+  { SignSpec ss; ss.type = "flat"; ss.text = "FOURTH CHURCH OF CHRIST SCIENTIST"; ss.h = 0.42; ss.w = jsMin(xb - xa - 7, 19); ss.face = "roman"; ss.colour = Rgb{0.55, 0.53, 0.5}; ss.tracking = 0.18; ss.lit = "none"; sign(out, ss, signPoint(c0, TOP - 1.05, zf - 0.12, SIGN_PI)); }  // notable.ts:3375
   bx(xa + 0.2, xb - 0.2, -0.3, 3.4, TOP + 0.3, TOP + 0.55, FC_LINE);
   const double urns[6][2] = {{xa + 0.9, -0.1}, {xb - 0.9, -0.1}, {xa + 0.9, 2.6}, {xb - 0.9, 2.6}, {c0 - 5, -0.1}, {c0 + 5, -0.1}};
   for (const auto& u : urns) {
@@ -534,7 +535,7 @@ inline void audiffredBuilding_100_Embarcadero(MeshBuilder& out, const Fit& fit) 
 inline const Rgb AL_WALL{0.9, 0.83, 0.71}, AL_TRIM{0.85, 0.76, 0.63}, AL_RIB{0.7, 0.6, 0.48}, AL_TILE{0.6, 0.353, 0.235}, AL_TEAL{0.29, 0.56, 0.54}, AL_RED{0.69, 0.25, 0.227}, AL_NAVY{0.1, 0.1, 0.24}, AL_GOLD{0.93, 0.7, 0.2}, AL_SHOP{0.13, 0.13, 0.15}, AL_GLASS_C{0.1, 0.13, 0.17};
 
 // notable.ts:2537
-inline void alhambraTheatre_2330_Polk(MeshBuilder& out, const Fit& fit) {
+inline void alhambraTheatre_2330_Polk_body(MeshBuilder& out, const Fit& fit) {
   const double ST = surfaceTag("stucco"), TL = surfaceTag("tile"), GL = surfaceTag("glass"), TC = surfaceTag("terracotta");
   using sf_notable_f_ts::emOpening;
   const Ring ring = ringOf(fit);
@@ -693,6 +694,8 @@ inline void alhambraTheatre_2330_Polk(MeshBuilder& out, const Fit& fit) {
     const double r = 0.45 + 0.25 * (i == 4 ? 1 : 0.3 + 0.7 * std::fabs(std::sin(i * 1.7)));
     put(u, my + 1.3 + r / 2, mo - 0.15, 0.6, r / 2 + 0.05, 0.08, i % 2 ? AL_RED : AL_TEAL);
   }
+  const P2 crest = W(mu, mo - 0.05);
+  { SignTextOpts sto; sto.heading = h; sto.lit = true; signText(out, "ALHAMBRA", crest.x, my + 1.55, crest.z, 0.6, AL_RED, sto); }  // :2717
   const P2 sp = W(mu - mw + 1.0, 0);
   lmt2::BladeOpts bo; bo.body = AL_TEAL; bo.letters = Rgb{0.95, 0.92, 0.82}; bo.width = 1.3; bo.out = 1.5; bo.heading = h;
   lmt2::bladeSign(out, sp.x, 14.6, sp.z, 9.0, "ALHAMBRA", bo);
@@ -976,7 +979,7 @@ inline void olympicClub_524_Post(MeshBuilder& out, const Fit& fit) {
 inline const Rgb VT_RED{0.5, 0.125, 0.135}, VT_RED_DK{0.4, 0.1, 0.11}, VT_CREAM{0.925, 0.89, 0.83}, VT_TEAL{0.1, 0.22, 0.22}, VT_TILE{0.3, 0.17, 0.12}, VT_GLASS{0.09, 0.1, 0.13}, VT_MURAL{0.85, 0.83, 0.8}, VT_GREY{0.62, 0.62, 0.64};
 
 // notable.ts:3774
-inline void victoriaTheatre_2961_16th(MeshBuilder& out, const Fit& fit) {
+inline void victoriaTheatre_2961_16th_body(MeshBuilder& out, const Fit& fit) {
   const double ST = surfaceTag("stucco"), TL = surfaceTag("tile"), GL = surfaceTag("glass");
   const double VT_LIT = 0.5;
   const Ring ring = ringOf(fit);
@@ -2257,6 +2260,20 @@ inline void planningBuilding_1650_Mission(MeshBuilder& out, const Fit& fit) {
   capPolygonWithHoles(out, {roof}, YE, PM_ROOF, AS);
 }
 
+// notable.ts: this builder draws into its own `m` and copies only positions, normals, uvs, colors and indices to `out`, so the signText/bladeSign
+// calls on `m` never reach out.signs: the signs recorded by the body are dropped.
+inline void alhambraTheatre_2330_Polk(MeshBuilder& out, const Fit& fit) {
+  const size_t s0 = out.signs.size();
+  alhambraTheatre_2330_Polk_body(out, fit);
+  out.signs.resize(s0);
+}
+// notable.ts: this builder draws into its own `m` and copies only positions, normals, uvs, colors and indices to `out`, so the signText/bladeSign
+// calls on `m` never reach out.signs: the signs recorded by the body are dropped.
+inline void victoriaTheatre_2961_16th(MeshBuilder& out, const Fit& fit) {
+  const size_t s0 = out.signs.size();
+  victoriaTheatre_2961_16th_body(out, fit);
+  out.signs.resize(s0);
+}
 inline bool has(const std::string& key) {
   return key == "planningBuilding_1650_Mission" || key == "office_235_Second" || key == "archCrownOffice_King_149167950" || key == "hotelMetropolis_2_Turk" || key == "theChateau_2701_VanNess" || key == "swedishAmericanHall_2174_Market" || key == "victoriaTheatre_2961_16th" || key == "olympicClub_524_Post" || key == "pacificExchange_301_Pine" || key == "alhambraTheatre_2330_Polk" || key == "audiffredBuilding_100_Embarcadero" || key == "stripeHQ_510_Townsend" || key == "fourthChurchScientist_300_Funston" || key == "markerHotel_501_Geary";
 }

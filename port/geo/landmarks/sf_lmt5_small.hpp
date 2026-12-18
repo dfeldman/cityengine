@@ -14,6 +14,7 @@
 #include "fit.hpp"
 #include "../jsnum.hpp"
 #include "../js_trig.hpp"
+#include "signage.hpp"
 
 namespace geo {
 namespace sf_lmt5_small_ts {
@@ -104,7 +105,10 @@ inline void marinaLibrary(MeshBuilder& out, const Fit& fit) {
   out.quad({{{-L - 0.6, H - 0.01, W + over}, {L + 0.6, H - 0.01, W + over}, {L + 0.6, H - 0.01, W}, {-L - 0.6, H - 0.01, W}}}, {0, -1, 0}, UVQ, SOFFIT, conc);
   const double dx = g0 + (g1 - g0) * 0.3 + 1.6;
   box(out, dx, 1.15, W + 0.08, 0.9, 1.15, 0.04, {0.15, 0.17, 0.18}, glass);
-  // sign(): no-op
+  {  // marina-library.ts:46
+    SignSpec ss; ss.type = "flat"; ss.text = "MARINA BRANCH LIBRARY"; ss.h = 0.28; ss.face = "grotesque"; ss.colour = Rgb{0.95, 0.94, 0.9}; ss.lit = "none";
+    sign(out, ss, signPoint(g0 + (g1 - g0) * 0.62, H + 0.15, W + over + 0.32, 0.0));
+  }
   for (double x : {-L * 0.65, L * 0.15, L * 0.7}) {
     box(out, x, 0.35, W + over + 2.5, jsMin(2.4, L * 0.18), 0.35, 0.6, BRICK, brick);
     box(out, x, 0.78, W + over + 2.5, jsMin(2.2, L * 0.16), 0.12, 0.45, {0.3, 0.45, 0.22}, 0);
@@ -187,7 +191,7 @@ inline void pointBonitaBridge(MeshBuilder& out, const Fit& fit) {
 
 // ---- new-mission.ts ----
 inline void newMissionTheater(MeshBuilder& out, const Fit& fit) {
-  const Rgb BRICK{0.52, 0.19, 0.14}, STUCCO{0.72, 0.67, 0.6};
+  const Rgb BRICK{0.52, 0.19, 0.14}, STUCCO{0.72, 0.67, 0.6}, CREAM{0.95, 0.9, 0.76};
   const double G = jsMax(0, fit.grade.value_or(0));
   const double H = G + 14;
   {
@@ -219,7 +223,12 @@ inline void newMissionTheater(MeshBuilder& out, const Fit& fit) {
   const double along = e.heading + M_PI / 2;
   boxAlong(out, cx, G + 13, cz, P / 2, 13, 0.55, along, BRICK, brick);
   boxAlong(out, cx, G + 26.2, cz, P / 2 + 0.2, 0.25, 0.7, along, BRICK, brick);
-  // NEW / MISSION signText: no-op
+  for (double sg : {-1.0, 1.0}) {  // new-mission.ts:52
+    const double tx = cx + jsSin(along) * sg * 0.58, tz = cz + jsCos(along) * sg * 0.58;
+    const double hd = sg > 0 ? along : along + M_PI;
+    { SignTextOpts o; o.lit = true; o.heading = hd; signText(out, "NEW", tx, G + 24.4, tz, 0.9, CREAM, o); }
+    { SignTextOpts o; o.lit = true; o.vertical = true; o.heading = hd; signText(out, "MISSION", tx, G + 15, tz, 2.1, CREAM, o); }
+  }
 }
 
 // ---- wiggle.ts ----
@@ -402,7 +411,10 @@ inline void ghirardelliSign(MeshBuilder& out, const Fit&) {
     const double x = -span / 2 + (i * span) / bays;
     box(out, x, deck + LETTER / 2, 0.25, 0.07, LETTER / 2, 0.07, STEEL_D, 0);
   }
-  // sign(): no-op
+  {  // wharf.ts:59
+    SignSpec ss; ss.type = "extruded"; ss.text = "Ghirardelli"; ss.h = LETTER; ss.model = "signs/ghirardelli.glb"; ss.lit = "front";
+    sign(out, ss, signPoint(0, deck + LETTER / 2 + 0.4, 0.3, 0.0));
+  }
 }
 
 inline bool build(const std::string& k, MeshBuilder& out, const Fit& f) {

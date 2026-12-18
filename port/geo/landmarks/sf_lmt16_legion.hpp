@@ -1,4 +1,4 @@
-// lmT16: sf/legion.ts legionPyramid and legionFountain (the water pushes are a documented no-op: MeshBuilder has no water channel).
+// lmT16: sf/legion.ts legionPyramid and legionFountain (the water pushes go to MeshBuilder.water).
 // Line-by-line; `// legion.ts:N` tags. Names live in geo::lmt16::legion_ts.
 #pragma once
 #include <cmath>
@@ -47,7 +47,7 @@ inline void cupolaLessDrum(MeshBuilder& out, double r, double h, double tag) {
 inline void legionFountain(MeshBuilder& out, const Fit& fit) {
   const double stone = surfaceTag("ashlar");
   const double R = jsMax(5, jsMin(fit.hx, fit.hz) - 0.3);
-  const size_t v0 = out.positions.size();
+  const size_t v0 = out.positions.size(), w0 = out.water.size();
   double lift = 0;
   if (fit.groundAt) for (int k = 0; k < 16; k++) {
     const double a = (k / 16.0) * M_PI * 2;
@@ -60,12 +60,39 @@ inline void legionFountain(MeshBuilder& out, const Fit& fit) {
     boxAlong(out, jsSin(am) * (R + 0.3), 0.3, jsCos(am) * (R + 0.3), L / 2 + 0.02, 0.3, 0.3, am, STONE, stone);
   }
   cupolaLessDrum(out, 1.3, 0.75, stone);
-  // water pools, sheets, jets and splashes: documented no-op
+  const double WATER_Y = 0.42;  // :197
+  {  // :208-232 the water: the pool, the bowl and its sheets, the tall jets, the ring of arching jets and where they land
+    std::vector<P2> pool, bowl;
+    for (int k = 0; k < N; k++) { const double a = (k / (double)N) * M_PI * 2; pool.push_back({jsSin(a) * R, jsCos(a) * R}); }
+    out.water.push_back(water::poolF(pool, WATER_Y, {0.2, 0.36, 0.4}));
+    for (int k = 0; k < 20; k++) { const double a = (k / 20.0) * M_PI * 2; bowl.push_back({jsSin(a) * 1.75, jsCos(a) * 1.75}); }
+    out.water.push_back(water::poolF(bowl, 1.22, {0.22, 0.38, 0.42}));
+    for (int k = 0; k < 12; k++) {
+      const double a0 = (k / 12.0) * M_PI * 2, a1 = ((k + 1) / 12.0) * M_PI * 2;
+      out.water.push_back(water::sheetF({jsSin(a1) * 1.85, 1.24, jsCos(a1) * 1.85}, {jsSin(a0) * 1.85, 1.24, jsCos(a0) * 1.85}, 0.5, 1.24 - WATER_Y));
+    }
+    out.water.push_back(water::jetF({0, 1.3, 0}, {0, 8.5, 0}, 0.09, 0.55));
+    out.water.push_back(water::jetF({0, 1.3, 0}, {0.25, 7.6, 0.15}, 0.06, 0.4));
+    const int J = 12;
+    for (int k = 0; k < J; k++) {
+      const double a = (k / (double)J) * M_PI * 2;
+      const double sx = jsSin(a), sz = jsCos(a), r0 = R - 0.2;
+      out.water.push_back(water::jetF({sx * r0, 0.45, sz * r0}, {-sx * 2.6, 4.6, -sz * 2.6}, 0.035, 0.18));
+      out.water.push_back(water::splashF({sx * (r0 - 2.5), WATER_Y + 0.01, sz * (r0 - 2.5)}, 0.55));
+    }
+    out.water.push_back(water::splashF({0, WATER_Y + 0.01, 0}, 2.6));
+  }
   if (lift > 0.01) {
     for (size_t i = v0; i < out.positions.size(); i += 3) out.positions[i + 1] += lift;
     for (int k = 0; k < N; k++) {
       const double am = ((k + 0.5) / N) * M_PI * 2, L = 2 * (R + 0.35) * jsSin(M_PI / N);
       boxAlong(out, jsSin(am) * (R + 0.3), lift / 2 - 0.1, jsCos(am) * (R + 0.3), L / 2 + 0.02, lift / 2 + 0.1, 0.3, am, STONE, stone);
+    }
+    for (size_t i = w0; i < out.water.size(); i++) {  // :240
+      water::Feature& f = out.water[i];
+      if (f.kind == water::Feature::Pool) f.y += lift;
+      else if (f.kind == water::Feature::Jet || f.kind == water::Feature::Splash) f.at[1] += lift;
+      else { f.a[1] += lift; f.b[1] += lift; }
     }
     box(out, 0, lift + 0.05, 0, R * 0.72, 0.05, R * 0.72, {0.16, 0.24, 0.26}, 0);
   }

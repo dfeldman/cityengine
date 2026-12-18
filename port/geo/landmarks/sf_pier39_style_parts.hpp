@@ -47,12 +47,33 @@ constexpr Rgb GREEN{0.13, 0.4, 0.26}, TEAL{0.1, 0.52, 0.55}, YELLOW{0.93, 0.74, 
 constexpr Rgb LAVENDER{0.66, 0.56, 0.8}, PURPLE{0.42, 0.24, 0.52}, GOLD{0.86, 0.68, 0.26}, SHINGLE{0.35, 0.36, 0.38};
 constexpr Rgb GLASS{0.24, 0.27, 0.29}, SHOPGLASS{0.5, 0.48, 0.4};
 
-// pier39-style.ts:264 (pois are only read by the shop-name signs, which are no-ops: not carried)
+// pier39-style.ts:264
+struct Poi { std::string name; double t; int lvl; };
 struct Ed {
   int i; P2 a, b; double L, tx, tz, nx, nz;
   char kind;        // 's' | 'w' | 'h'
   std::string gal;  // '' | 'g' | 't'
+  std::vector<Poi> pois;
 };
+// pier39-style.ts:296 the `^(.*)@([\d.]+)\^(\d)$` match of a poi string: name@t^lvl, else { name: s, t: 0.5, lvl: 0 }
+inline Poi parsePoi(const std::string& s) {
+  const size_t n = s.size();
+  if (n >= 4 && s[n - 2] == '^' && s[n - 1] >= '0' && s[n - 1] <= '9') {
+    for (size_t at0 = n - 2; at0-- > 0;) {
+      if (s[at0] != '@') continue;
+      bool ok = at0 + 1 < n - 2;
+      for (size_t k = at0 + 1; k < n - 2 && ok; k++) if (!((s[k] >= '0' && s[k] <= '9') || s[k] == '.')) ok = false;
+      if (ok) return {s.substr(0, at0), std::strtod(s.substr(at0 + 1, n - 2 - (at0 + 1)).c_str(), nullptr), s[n - 1] - '0'};
+    }
+  }
+  return {s, 0.5, 0};
+}
+// JS String.length: UTF-16 code units of a UTF-8 string
+inline double p39len16(const std::string& s) {
+  double n = 0;
+  for (const unsigned char ch : s) { if ((ch & 0xC0) != 0x80) n += ch >= 0xF0 ? 2 : 1; }
+  return n;
+}
 struct EdgesOf { Ring ring; std::vector<Ed> eds; };
 
 // pier39-style.ts:273
@@ -80,7 +101,8 @@ inline EdgesOf edgesOf(const Fit& fit, long long id) {
     char kind = row && row->k.size() > 0 ? row->k[0] : 's';
     const std::string gal = row && row->k.size() > 1 ? row->k.substr(1, 1) : "";
     if (fit.bare) for (const P2& v : *fit.bare) if (nx * v.x + nz * v.z > 0.85) { kind = 'h'; break; }  // :292
-    eds.push_back({(int)i, a, b, L, tx, tz, nx, nz, kind, gal});
+    eds.push_back({(int)i, a, b, L, tx, tz, nx, nz, kind, gal, {}});
+    if (row) for (const std::string& ps : row->pois) eds.back().pois.push_back(parsePoi(ps));  // :296
   }
   return {ring, eds};
 }
@@ -127,7 +149,7 @@ inline void slab(MeshBuilder& out, const Ed& e, double u0, double u1, double y0,
 constexpr double AWN_TOP = P39_G - 1.0, AWN_LOW = P39_G - 1.75, AWN_OUT = 1.25;
 
 // pier39-style.ts:340
-inline void awning(MeshBuilder& out, const Ed& e, double u0, double u1, const Awn& w) {
+inline void awning(MeshBuilder& out, const Ed& e, double u0, double u1, const Awn& w, const std::optional<std::string>& text = std::nullopt, const std::optional<Rgb>& letters = std::nullopt) {
   const int n = w.b ? (int)jsMax(2, jsRound((u1 - u0) / 0.45)) : 1;
   for (int k = 0; k < n; k++) {
     const double a0 = u0 + ((u1 - u0) * k) / n, a1 = u0 + ((u1 - u0) * (k + 1)) / n;
@@ -159,7 +181,11 @@ inline void awning(MeshBuilder& out, const Ed& e, double u0, double u1, const Aw
   for (double u : {u0, u1}) {
     out.quad({at(e, u, AWN_TOP, 0.04), at(e, u, AWN_LOW, AWN_OUT), at(e, u, AWN_LOW - 0.2, AWN_OUT), at(e, u, AWN_LOW - 0.2, 0.04)}, {e.tx, 0, e.tz}, UVQ, w.a, WT());
   }
-  // :371 the word on the valance: sign() no-op
+  if (text && !text->empty()) {  // :371
+    const V3 c = at(e, (u0 + u1) / 2, AWN_LOW - 0.1, AWN_OUT + 0.04);
+    SignSpec ss; ss.type = "flat"; ss.text = *text; ss.h = 0.17; ss.w = (u1 - u0) * 0.9; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = letters ? *letters : WHITE; ss.lit = "none";
+    sign(out, ss, signPoint(c[0], c[1], c[2], jsAtan2(e.nx, e.nz)));
+  }
 }
 
 // pier39-style.ts:378 the windows upstairs
@@ -301,7 +327,7 @@ inline void frustum(MeshBuilder& out, const P2& p, double y0, double y1, double 
 }
 
 // pier39-style.ts:495 Le Beastro's tower
-inline void towerAt(MeshBuilder& out, const P2& p, double base, const Rgb& colour, const Ed& e) {
+inline void towerAt(MeshBuilder& out, const P2& p, double base, const Rgb& colour, const std::string& text, const Ed& e) {
   const double s = 1.9, top = base + 13.5;
   box(out, p.x, (base + top) / 2, p.z, s, (top - base) / 2, s, colour, WT());
   const double cs[4][2] = {{-1, -1}, {1, -1}, {1, 1}, {-1, 1}};
@@ -315,7 +341,9 @@ inline void towerAt(MeshBuilder& out, const P2& p, double base, const Rgb& colou
   frustum(out, p, top + 0.3, top + 2.6, s + 0.2, s * 0.6);
   frustum(out, p, top + 2.6, top + 3.6, s * 0.6, 0.05);
   tube(out, V3{p.x, top + 3.6, p.z}, V3{p.x, top + 5.0, p.z}, 0.05, 5, GOLD, MT());
-  (void)e;  // :509 the name board: sign() no-op
+  const V3 c{p.x + e.nx * (s + 0.1), top - 4.3, p.z + e.nz * (s + 0.1)};  // :509
+  SignSpec ss; ss.type = "flat"; ss.text = text; ss.h = 0.42; ss.w = 3.4; ss.face = "didone"; ss.weight = "bold"; ss.colour = CREAM; ss.panel = Rgb{0.2, 0.15, 0.12}; ss.lit = "front";  // :510
+  sign(out, ss, signPoint(c[0], c[1], c[2], jsAtan2(e.nx, e.nz)));
 }
 
 // pier39-style.ts:528 a twisted barber-pole column
@@ -327,7 +355,7 @@ inline void barberPole(MeshBuilder& out, double x, double z, double y0, double y
 }
 
 // pier39-style.ts:536 a little gabled chalet stall on the walk
-inline void chalet(MeshBuilder& out, const Ed& e, double u, double w, const Rgb& c) {
+inline void chalet(MeshBuilder& out, const Ed& e, double u, double w, const Rgb& c, const std::string& text) {
   const double d = 1.9, o0 = 0.6, H = 2.5;
   const V3 ctr = at(e, u, 0, o0 + d / 2);
   boxAlong(out, ctr[0], H / 2, ctr[2], w / 2, H / 2, d / 2, jsAtan2(-e.tz, e.tx), c, WT());
@@ -339,7 +367,9 @@ inline void chalet(MeshBuilder& out, const Ed& e, double u, double w, const Rgb&
     out.quad(q, {e.tx * s * 0.7, 0.7, e.tz * s * 0.7}, UVQ, s < 0 ? Rgb{0.72, 0.3, 0.38} : Rgb{0.68, 0.27, 0.35}, TT());
   }
   out.quad({at(e, u - w / 2, H, o0 + d + 0.01), at(e, u + w / 2, H, o0 + d + 0.01), at(e, u, ridge - 0.1, o0 + d + 0.01), at(e, u, ridge - 0.1, o0 + d + 0.01)}, {e.nx, 0, e.nz}, UVQ, WHITE, WT());
-  // :550 its name: sign() no-op
+  const V3 sp = at(e, u, H + 0.42, o0 + d + 0.04);  // :550
+  SignSpec ss; ss.type = "flat"; ss.text = text; ss.h = 0.16; ss.w = w * 0.8; ss.face = "script"; ss.colour = Rgb{0.6, 0.15, 0.3}; ss.lit = "none";  // :551
+  sign(out, ss, signPoint(sp[0], sp[1], sp[2], jsAtan2(e.nx, e.nz)));
 }
 
 // pier39-style.ts:918
@@ -414,7 +444,8 @@ inline void drawBuilding(MeshBuilder& out, const Fit& fit, long long id, const P
   auto glazed = [&](int i) { for (const Feature& f : feats) if (f.kind == "glazing" && f.e == i) return true; return false; };
   bool parapets = false;
   for (const Feature& f : feats) if (f.kind == "parapet") parapets = true;
-  // :654 words / wordN: only the shop-name signs read them (no-ops)
+  const std::vector<std::string> words = st.hasWords ? st.words : std::vector<std::string>{"GIFTS", "SOUVENIRS", "T-SHIRTS", "CANDY", "SAN FRANCISCO"};  // :654
+  long long wordN = (long long)std::floor(p39hash(fit.hx, fit.hz) * (double)words.size());  // :655
 
   for (const Ed& e : eds) {  // :657
     const Paint pc = paintOf(e.i);
@@ -457,7 +488,26 @@ inline void drawBuilding(MeshBuilder& out, const Fit& fit, long long id, const P
       const double bw = e.L / nb;
       for (int k = 0; k < nb; k++) if (p39hash(e.a.x + k, e.a.z - k) > 0.22) awning(out, e, k * bw + 0.25, (k + 1) * bw - 0.25, *st.awn);
     }
-    // :696 the shop-name boards: sign() no-ops
+    std::vector<Poi> boards;  // :696
+    if (!e.pois.empty()) boards = e.pois;
+    else if (e.L >= 6) { boards.push_back({words[(size_t)(wordN % (long long)words.size())], 0.5, 0}); wordN++; }
+    const auto alpha = [](const std::string& s) { std::string r; for (const unsigned char ch : s) { const char lc = (ch >= 'A' && ch <= 'Z') ? (char)(ch + 32) : (char)ch; if (lc >= 'a' && lc <= 'z') r += lc; } return r; };
+    for (const Poi& pp : boards) {
+      bool skip = false;
+      for (const Feature& f : feats) if (f.hasE && f.e == e.i && f.kind == "board" && std::fabs(f.t - pp.t) < 0.15) skip = true;
+      if (skip) continue;
+      for (const Feature& f : feats) if (f.hasE && f.e == e.i && f.hasText && alpha(f.text).find(alpha(pp.name)) != std::string::npos) skip = true;
+      if (skip) continue;
+      const bool up = pp.lvl >= 1 && two;
+      const double u = jsMax(1, jsMin(e.L - 1, pp.t * e.L));
+      const double w = jsMin(e.L - 0.4, jsMax(2.2, jsMin(6, p39len16(pp.name) * 0.26)));
+      const double y = up ? G + 2.95 : G - 0.37;
+      const V3 c = at(e, jsMax(w / 2 + 0.1, jsMin(e.L - w / 2 - 0.1, u)), y, up ? 0.12 : 0.1);
+      SignSpec ss; ss.type = "flat"; ss.text = pp.name; ss.h = up ? 0.3 : 0.28; ss.w = w; ss.weight = "bold";
+      ss.face = !st.boardFace.empty() ? st.boardFace : (p39hash(u, (double)e.i) > 0.5 ? "slab" : "didone");
+      ss.colour = st.boardInk ? *st.boardInk : WHITE; ss.panel = st.boardPanel ? *st.boardPanel : (st.awn ? st.awn->a : NAVY); ss.lit = "front";
+      sign(out, ss, signPoint(c[0], c[1], c[2], jsAtan2(e.nx, e.nz)));
+    }
   }
 
   // :711 THE ROOFS
@@ -470,8 +520,14 @@ inline void drawBuilding(MeshBuilder& out, const Fit& fit, long long id, const P
     if (!f.hasE) continue;
     if (f.e < 0 || f.e >= (int)eds.size()) continue;
     const Ed& e = eds[f.e];
-    if (f.kind == "awning") awning(out, e, f.t0 * e.L, f.t1 * e.L, *f.awn);  // :721 (its word: sign() no-op)
-    else if (f.kind == "board") {}  // :722 sign() no-op
+    if (f.kind == "awning") awning(out, e, f.t0 * e.L, f.t1 * e.L, *f.awn, f.hasText ? std::optional<std::string>(f.text) : std::nullopt, f.letters);  // :721
+    else if (f.kind == "board") {  // :722
+      const double y = f.y ? *f.y : G - 0.37;
+      const double w = f.w ? *f.w : jsMin(e.L - 0.4, 6);
+      const V3 c = at(e, f.t * e.L, y, 0.13);
+      SignSpec ss; ss.type = "flat"; ss.text = f.text; ss.h = f.h ? *f.h : 0.3; ss.w = w; ss.face = f.face; ss.weight = "bold"; ss.colour = f.colour; ss.panel = f.panel; ss.lit = "front";
+      sign(out, ss, signPoint(c[0], c[1], c[2], jsAtan2(e.nx, e.nz)));
+    }
     else if (f.kind == "parapet") {  // :730
       const double steps[7] = {0, 0.18, 0.36, 0.5, 0.64, 0.82, 1}, hts[7] = {0.6, 1.1, 1.7, 2.3, 1.7, 1.1, 0.6};
       for (int k = 0; k + 1 < 7; k++) {
@@ -479,11 +535,13 @@ inline void drawBuilding(MeshBuilder& out, const Fit& fit, long long id, const P
         slab(out, e, steps[k] * e.L, steps[k + 1] * e.L, H - 0.3, H + jsMin(hh, k == 2 || k == 3 ? 2.3 : hh), 0.0, 0.3, WHITE, ST());
         slab(out, e, steps[k] * e.L - 0.05, steps[k + 1] * e.L + 0.05, H + jsMin(hh, k == 2 || k == 3 ? 2.3 : hh), H + jsMin(hh, k == 2 || k == 3 ? 2.3 : hh) + 0.12, -0.05, 0.38, Rgb{0.8, 0.5, 0.36}, TT());
       }
-      // :738 the name: sign() no-op
+      const V3 c = at(e, e.L / 2, H + 0.75, 0.33);  // :736
+      SignSpec ss; ss.type = "flat"; ss.text = f.text; ss.h = 0.55; ss.w = e.L * 0.82; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = RED; ss.lit = "front";  // :737
+      sign(out, ss, signPoint(c[0], c[1], c[2], jsAtan2(e.nx, e.nz)));
     } else if (f.kind == "tower") {  // :742
       const P2 p = f.t < 0.5 ? e.a : e.b;
       const P2 q{p.x - e.nx * 1.4 + e.tx * (f.t < 0.5 ? 1.4 : -1.4), p.z - e.nz * 1.4 + e.tz * (f.t < 0.5 ? 1.4 : -1.4)};
-      towerAt(out, q, 0, *f.colour, e);
+      towerAt(out, q, 0, *f.colour, f.text, e);
     } else if (f.kind == "moorish") {  // :748
       const double u0 = f.t0 * e.L, u1 = f.t1 * e.L;
       const int n = (int)jsMax(2, jsRound((u1 - u0) / 2.6));
@@ -508,12 +566,14 @@ inline void drawBuilding(MeshBuilder& out, const Fit& fit, long long id, const P
         prism(out, p[0], p[2], top + 0.9, top + 1.25, 0.18, 8, GOLD, MT());
         tube(out, V3{p[0], top + 1.25, p[2]}, V3{p[0], top + 1.6, p[2]}, 0.12, 6, GOLD, MT(), 0.01);
       }
-      // :774 KRAZY KAPS: sign() no-op
+      const V3 c = at(e, (u0 + u1) / 2, top + 0.45, o + 0.34);  // :774
+      SignSpec ss; ss.type = "flat"; ss.text = f.text; ss.h = 0.52; ss.w = (u1 - u0) * 0.9; ss.face = "brush"; ss.weight = "bold"; ss.colour = Rgb{0.95, 0.85, 0.2}; ss.halo = PURPLE; ss.lit = "front";  // :775
+      sign(out, ss, signPoint(c[0], c[1], c[2], jsAtan2(e.nx, e.nz)));
     } else if (f.kind == "chalets") {  // :778
       const double u0 = f.t0 * e.L, u1 = f.t1 * e.L;
       const int n = (int)jsMax(1, jsRound((u1 - u0) / 2.4));
       const double d = (u1 - u0) / n;
-      for (int k = 0; k < n; k++) chalet(out, e, u0 + d * (k + 0.5), jsMin(2.0, d - 0.3), f.colours[k % f.colours.size()]);
+      for (int k = 0; k < n; k++) chalet(out, e, u0 + d * (k + 0.5), jsMin(2.0, d - 0.3), f.colours[k % f.colours.size()], f.text);
     } else if (f.kind == "cone") {  // :783
       const Awn& aw = *f.awn;
       const double u = jsMax(1.4, jsMin(e.L - 1.4, f.t * e.L)), w = jsMin(3.2, e.L - 0.4), d = 2.7;
@@ -525,7 +585,16 @@ inline void drawBuilding(MeshBuilder& out, const Fit& fit, long long id, const P
       const double b0 = u - w / 2 + 0.1, b1 = jsMax(b0 + 0.9, u + w / 2 - 1.15);
       slab(out, e, b0, b1, 3.1, 4.15, d - 0.16, d - 0.06, WHITE);
       slab(out, e, b0 - 0.04, b1 + 0.04, 4.15, 4.22, d - 0.18, d - 0.04, aw.a);
-      // :799 the name and sub: sign() no-ops
+      const double bm = (b0 + b1) / 2;  // :796
+      const V3 cs = at(e, bm, 3.56, d - 0.02);  // :799
+      {
+        SignSpec ss; ss.type = "flat"; ss.text = f.text; ss.h = 0.26; ss.w = (b1 - b0) * 0.92; ss.face = "slab"; ss.weight = "bold"; ss.colour = RED; ss.lit = "front";  // :800
+        sign(out, ss, signPoint(cs[0], cs[1], cs[2], jsAtan2(e.nx, e.nz)));
+        if (!f.sub.empty()) {  // :801
+          SignSpec s2; s2.type = "flat"; s2.text = f.sub; s2.h = 0.2; s2.w = (b1 - b0) * 0.7; s2.face = "script"; s2.colour = RED; s2.lit = "front";
+          sign(out, s2, signPoint(cs[0], cs[1] + 0.36, cs[2], jsAtan2(e.nx, e.nz)));
+        }
+      }
       const V3 cp = at(e, u + w / 2 - 0.55, 0, d - 0.45);
       tube(out, V3{cp[0], 3.15, cp[2]}, V3{cp[0], 4.9, cp[2]}, 0.02, 10, Rgb{0.82, 0.6, 0.3}, WT(), 0.5);
       const Rgb scoops[3] = {{0.96, 0.9, 0.8}, {0.9, 0.55, 0.62}, {0.45, 0.28, 0.18}};
@@ -573,12 +642,16 @@ inline void drawBuilding(MeshBuilder& out, const Fit& fit, long long id, const P
         tube(out, a, b, 0.04, 4, GREEN, MT());
       }
       for (size_t k = 0; k < f.bands.size(); k++) slab(out, e, u - w / 2, u + w / 2, y0 + 1.2 + k * 0.72, y0 + 1.2 + (k + 1) * 0.72, -0.35, -0.25, f.bands[k], MT());
-      // :856 the words: sign() no-op
+      const V3 cc = at(e, u, y0 + 1.2 + 1.08, -0.22);  // :856
+      SignSpec ss; ss.type = "flat"; ss.text = f.text; ss.h = 0.55; ss.w = w * 0.9; ss.face = "block"; ss.weight = "bold"; ss.colour = WHITE; ss.halo = INK; ss.lit = "front";  // :857
+      sign(out, ss, signPoint(cc[0], cc[1], cc[2], jsAtan2(e.nx, e.nz)));
     } else if (f.kind == "portal") {  // :860
       const double u = f.t * e.L, w = jsMin(3.4, e.L - 0.4);
       for (double s : {-1.0, 1.0}) slab(out, e, u + s * w / 2 - 0.25, u + s * w / 2 + 0.25, 0, G - 0.2, 0, 0.35, *f.colour, ST());
       slab(out, e, u - w / 2 - 0.35, u + w / 2 + 0.35, G - 1.1, G + 0.4, 0, 0.4, *f.colour, ST());
-      // :864 the name: sign() no-op
+      const V3 c = at(e, u, G - 0.35, 0.43);  // :863
+      SignSpec ss; ss.type = "flat"; ss.text = f.text; ss.h = 0.4; ss.w = w + 0.4; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = *f.letters; ss.lit = "front";  // :865
+      sign(out, ss, signPoint(c[0], c[1], c[2], jsAtan2(e.nx, e.nz)));
     } else if (f.kind == "open") {  // :868
       const double u0 = f.t0 * e.L, u1 = f.t1 * e.L;
       panel(out, e, u0, u1, 0.02, G - 0.8, 0.07, Rgb{0.2, 0.18, 0.17});
@@ -612,7 +685,9 @@ inline void drawBuilding(MeshBuilder& out, const Fit& fit, long long id, const P
         tube(out, p0, p1, 0.08, 5, RED, WT());
         prism(out, p1[0], p1[2], p1[1] - 0.05, p1[1] + 0.3, 0.17, 6, RED, WT());
       }
-      // :908 CRAB HOUSE: sign() no-op
+      const V3 t = at(e, u + 1.0, y, 0.16);  // :908
+      SignSpec ss; ss.type = "flat"; ss.text = f.text; ss.h = 0.42; ss.w = jsMin(4, e.L * 0.6); ss.face = "slab"; ss.weight = "bold"; ss.colour = WHITE; ss.panel = RED; ss.lit = "front";  // :909
+      sign(out, ss, signPoint(t[0], t[1], t[2], jsAtan2(e.nx, e.nz)));
     }
   }
 }
@@ -625,11 +700,11 @@ inline void pier39Building(long long id, MeshBuilder& out, const Fit& fit) {
   double mn = INFINITY;
   for (double v : walkMids) mn = jsMin(mn, v);
   const double lift = jsMax(0, walkMids.size() ? mn : (fit.groundAt ? fit.groundAt(0, 0) : (fit.grade ? *fit.grade : 0)));
-  const size_t v0 = out.positions.size() / 3;
+  const size_t v0 = out.positions.size() / 3, s0 = out.signs.size();  // :621
   drawBuilding(out, fit, id, st);
   if (lift > 0.05) {
     for (size_t i = v0; i < out.positions.size() / 3; i++) out.positions[i * 3 + 1] += lift;
-    // :625 the signs' lift: no signs (no-op)
+    for (size_t i = s0; i < out.signs.size(); i++) out.signs[i].y = out.signs[i].y + lift;  // :625
   }
   // :633 the skirt of dark piles
   const Ring ring = edgesOf(fit, id).ring;
@@ -876,7 +951,11 @@ inline void pier39Galleries(MeshBuilder& out, const Fit& fit, int part = -1) {
         tube(out, V3{ax, g + 3.9, az}, V3{ax + tz * s * 0.55, g + 3.9, az - tx * s * 0.55}, 0.02, 4, BLUE, MT());
         const V3 b0{ax + tz * s * 0.1, g + 2.6, az - tx * s * 0.1}, b1{ax + tz * s * 0.55, g + 2.6, az - tx * s * 0.55};
         for (double sg : {-1.0, 1.0}) out.quad({b0, b1, V3{b1[0], g + 3.85, b1[2]}, V3{b0[0], g + 3.85, b0[2]}}, {tx * sg, 0, tz * sg}, UVQ, BLUE, WT());
-        // :1097 the '39' on each banner: sign() no-op
+        const V3 mid{(b0[0] + b1[0]) / 2, g + 3.2, (b0[2] + b1[2]) / 2};  // :1097
+        for (double sg : {-1.0, 1.0}) {  // :1098
+          SignSpec ss; ss.type = "flat"; ss.text = "39"; ss.h = 0.22; ss.w = 0.4; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = WHITE; ss.lit = "none"; ss.standoff = 0.01;
+          sign(out, ss, signPoint(mid[0] + tx * sg * 0.01, mid[1], mid[2] + tz * sg * 0.01, jsAtan2(tx * sg, tz * sg)));
+        }
       }
     } else {
       const double hd = jsAtan2(-tz, tx);

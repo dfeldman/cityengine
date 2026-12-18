@@ -1,6 +1,6 @@
 // landmarks/paris/batch1/hospitals.ts — Lariboisiere's gallery, the Georges-Pompidou glass and the Ernests' pool, line-by-line.
 // `// batch1/hospitals.ts:N` tags on every block. File-local names live in geo::batch1_hospitals_ts.
-// The pool's water (out.water pool) is the MeshBuilder.water side channel: omitted.
+// The pool's water (out.water pool) goes to MeshBuilder.water.
 #pragma once
 #include <algorithm>
 #include <array>
@@ -107,7 +107,7 @@ inline void hegpGlass(MeshBuilder& out, const Fit& fit) {
   prism(out, cx, cz, y0 + 11.6, y0 + 13.5, 6.5, 20, G, glass, 3.5);
 }
 
-// hospitals.ts:84 — ensErnests: the round stone-edged basin of the Cour aux Ernests (the pool water: side channel, omitted)
+// hospitals.ts:84 — ensErnests: the round stone-edged basin of the Cour aux Ernests (its pool water goes to out.water)
 inline void ensErnests(MeshBuilder& out, const Fit& fit) {
   const double y = fit.grade.value_or(0) + 0.05, A = 4.5, B = 4.5;
   const Rgb ST = hex("#d3c9b4");
@@ -125,7 +125,10 @@ inline void ensErnests(MeshBuilder& out, const Fit& fit) {
     out.quad({{{ao.x, y + 0.3, ao.z}, {ao.x, y - 0.1, ao.z}, {bo.x, y - 0.1, bo.z}, {bo.x, y + 0.3, bo.z}}}, {ao.x, 0, ao.z}, HUV, shade(ST, 0.86),
              surfaceTag("ashlar"));
   }
-  // the pool water: MeshBuilder.water side channel, omitted
+  {  // :97 the pool water
+    std::vector<P2> wr; for (const Pt& q : ring) wr.push_back({q.x, q.z});
+    out.water.push_back(water::poolF(wr, y + 0.18, {0.32, 0.42, 0.4}));
+  }
   for (const auto& q : std::array<std::array<double, 2>, 3>{{{-2, 1}, {1.4, -1.4}, {2.6, 1.5}}}) {
     const double x = q[0], z = q[1];
     block(out, x - 0.2, x + 0.2, z - 0.07, z + 0.07, y + 0.19, y + 0.205, hex("#d9772b"));
