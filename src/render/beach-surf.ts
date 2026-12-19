@@ -487,6 +487,137 @@ export function shoreRamp(runs: Run[], sea: number): ((x: number, z: number, h: 
 
 
 /**
+ * THE SEABED (2026-12-18, owner: "fix elevation"). The elevation data has sandbars 100–200 m off Ocean Beach standing up
+ * to 2.2 m over the sea; the water is not drawn over ground above it (render/city.ts dropDryWater), so each bar showed
+ * as a stepped green strip out at sea. Inside the sea's rings the ground is held at least SEABED_DEPTH under the sea,
+ * reached SEABED_BLEND metres in from the coastline; nearer the coastline the allowance rises smoothly to SEABED_LIFT
+ * over the sea at the line itself, so the beach face (shoreRamp) and the land are left as they were. Never raises.
+ * Only off the sandy beaches (the runs given, `water: 'beach'`), out to SEABED_REACH metres from their coastline and
+ * faded over its last SEABED_FADE and over each run's last SEABED_END: elsewhere ground standing in the sea is real — the bay's piers and breakwaters,
+ * the rocks off Lands End — and is left to the data.
+ */
+export const SEABED_DEPTH = 2.5   // m under the sea the seabed is held, once SEABED_BLEND m out
+export const SEABED_BLEND = 60    // m in from the coastline over which the allowance falls to the full depth
+export const SEABED_LIFT = 4      // m over the sea the ground may stand at the coastline itself (0 m in)
+export const SEABED_REACH = 400   // m from a beach's coastline the seabed is held, at most
+export const SEABED_FADE = 100    // m: the last stretch of the reach, where the hold fades back to the data
+export const SEABED_END = 150     // m: along each end of a beach's run, the hold fades out (none off its very end)
+const SEABED_CELL = 32
+
+export function seaClamp(seaRings: { ring: P[]; holes: P[][] }[], sea: number, runs: Run[]): ((x: number, z: number, h: number) => number) | null {
+  if (!seaRings.length || !runs.length) return null
+  const CELL = SEABED_CELL, R = SEABED_BLEND
+  // the grid: round the beaches' coastline, out to the reach (nothing is held beyond it)
+  let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity
+  for (const r of runs) for (const p of r.pts) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); z0 = Math.min(z0, p.z); z1 = Math.max(z1, p.z) }
+  x0 -= SEABED_REACH; x1 += SEABED_REACH; z0 -= SEABED_REACH; z1 += SEABED_REACH
+  const i0 = Math.floor(x0 / CELL), j0 = Math.floor(z0 / CELL)
+  const cols = Math.floor(x1 / CELL) - i0 + 1, rows = Math.floor(z1 / CELL) - j0 + 1, pc = cols + 1
+  /*
+   * How much of the hold applies, at the grid's posts (cell corners), from their distance to the nearest beach coastline
+   * point: 1 inside SEABED_REACH - SEABED_FADE, 0 past SEABED_REACH, and none off a run's very end; read bilinearly
+   * between posts, so it is continuous.
+   */
+  const reachC = Math.ceil(SEABED_REACH / CELL) + 1
+  const near = new Float64Array(pc * (rows + 1)).fill(Infinity), endW = new Float64Array(pc * (rows + 1))
+  for (const r of runs) {
+    let total = 0
+    for (let n = 1; n < r.pts.length; n++) total += Math.hypot(r.pts[n].x - r.pts[n - 1].x, r.pts[n].z - r.pts[n - 1].z)
+    let along = 0
+    for (let n = 0; n < r.pts.length; n++) {
+      const p = r.pts[n]
+      if (n) along += Math.hypot(p.x - r.pts[n - 1].x, p.z - r.pts[n - 1].z)
+      // a run's ends hold nothing: past them the coast is rock (Seal Rocks off the Cliff House stand in the sea)
+      const ew = Math.max(0, Math.min(1, along / SEABED_END, (total - along) / SEABED_END))
+      const pi = Math.round(p.x / CELL) - i0, pj = Math.round(p.z / CELL) - j0
+      for (let j = Math.max(0, pj - reachC); j <= Math.min(rows, pj + reachC); j++) {
+        for (let i = Math.max(0, pi - reachC); i <= Math.min(cols, pi + reachC); i++) {
+          const d = Math.hypot((i + i0) * CELL - p.x, (j + j0) * CELL - p.z), k = j * pc + i
+          if (d < SEABED_REACH && d < near[k]) { near[k] = d; endW[k] = ew }
+        }
+      }
+    }
+  }
+  const post = new Float64Array(pc * (rows + 1))
+  for (let k = 0; k < post.length; k++) {
+    if (near[k] === Infinity) continue
+    const t = Math.max(0, Math.min(1, (SEABED_REACH - near[k]) / SEABED_FADE)), e = endW[k]
+    post[k] = t * t * (3 - 2 * t) * e * e * (3 - 2 * e)
+  }
+  // the coastline's segments near the grid, flat: ax az bx bz; each cell's: every one within R of the cell (so all that
+  // cross it, and the nearest wherever that is within R)
+  const seg: number[] = []
+  const cells: (number[] | undefined)[] = new Array(cols * rows)
+  for (const s of seaRings) {
+    for (const ring of [s.ring, ...s.holes]) {
+      for (let n = 0; n < ring.length; n++) {
+        const a = ring[n], b = ring[(n + 1) % ring.length]
+        const ci0 = Math.max(0, Math.floor((Math.min(a.x, b.x) - R) / CELL) - i0), ci1 = Math.min(cols - 1, Math.floor((Math.max(a.x, b.x) + R) / CELL) - i0)
+        const cj0 = Math.max(0, Math.floor((Math.min(a.z, b.z) - R) / CELL) - j0), cj1 = Math.min(rows - 1, Math.floor((Math.max(a.z, b.z) + R) / CELL) - j0)
+        if (ci0 > ci1 || cj0 > cj1) continue
+        const k = seg.length
+        seg.push(a.x, a.z, b.x, b.z)
+        for (let j = cj0; j <= cj1; j++) for (let i = ci0; i <= ci1; i++) (cells[j * cols + i] ??= []).push(k)
+      }
+    }
+  }
+  // each held cell's middle: in the sea or not (every ring's whole outline, once, here: the closure then only reads)
+  const mid = new Uint8Array(cols * rows)
+  for (let j = 0; j < rows; j++) {
+    for (let i = 0; i < cols; i++) {
+      const k = j * pc + i
+      if (!(post[k] > 0 || post[k + 1] > 0 || post[k + pc] > 0 || post[k + pc + 1] > 0)) continue
+      const mx = (i + i0 + 0.5) * CELL, mz = (j + j0 + 0.5) * CELL
+      if (seaRings.some((s) => inside(s.ring, mx, mz) && !s.holes.some((h) => inside(h, mx, mz)))) mid[j * cols + i] = 1
+    }
+  }
+  return (x, z, h) => {
+    if (h <= sea - SEABED_DEPTH || x < x0 || x > x1 || z < z0 || z > z1) return h
+    const ci = Math.floor(x / CELL) - i0, cj = Math.floor(z / CELL) - j0
+    if (ci < 0 || cj < 0 || ci >= cols || cj >= rows) return h
+    const fx = x / CELL - (ci + i0), fz = z / CELL - (cj + j0), k = cj * pc + ci
+    const hold = (post[k] * (1 - fx) + post[k + 1] * fx) * (1 - fz) + (post[k + pc] * (1 - fx) + post[k + pc + 1] * fx) * fz
+    if (hold <= 0) return h
+    const c = cj * cols + ci, mx = (ci + i0 + 0.5) * CELL, mz = (cj + j0 + 0.5) * CELL
+    let wet = mid[c] === 1, d = R
+    const list = cells[c]
+    if (list) {
+      for (const s of list) {
+        const ax = seg[s], az = seg[s + 1], ex = seg[s + 2] - ax, ez = seg[s + 3] - az, L = ex * ex + ez * ez
+        const t = L > 0 ? Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / L)) : 0
+        d = Math.min(d, Math.hypot(ax + ex * t - x, az + ez * t - z))
+        // does the cell's middle -> point cross this segment (r × s; half-open on both, so a shared vertex counts once)
+        const rx = x - mx, rz = z - mz, den = rx * ez - rz * ex
+        if (den !== 0) {
+          const u = ((ax - mx) * ez - (az - mz) * ex) / den, v = ((ax - mx) * rz - (az - mz) * rx) / den
+          if (u >= 0 && u < 1 && v >= 0 && v < 1) wet = !wet
+        }
+      }
+    }
+    if (!wet) return h
+    const q = Math.min(1, d / R), w = q * q * (3 - 2 * q)
+    const bed = sea + SEABED_LIFT * (1 - w) - SEABED_DEPTH * w
+    return h > bed ? h + (bed - h) * hold : h
+  }
+}
+
+/** even-odd test of a ring */
+function inside(r: P[], x: number, z: number): boolean {
+  let o = false
+  for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+    if ((r[i].z > z) !== (r[j].z > z) && x < ((r[j].x - r[i].x) * (z - r[i].z)) / (r[j].z - r[i].z) + r[i].x) o = !o
+  }
+  return o
+}
+
+/** The ground's shore (city/terrain.ts `shore`, game.ts): a beach's face, then the seabed held under the sea. Null without either. */
+export function seaShore(runs: Run[], seaRings: { ring: P[]; holes: P[][] }[], sea: number): ((x: number, z: number, h: number) => number) | null {
+  const ramp = shoreRamp(runs, sea), bed = seaClamp(seaRings, sea, runs)
+  if (!ramp || !bed) return ramp ?? bed
+  return (x, z, h) => bed(x, z, ramp(x, z, h))
+}
+
+/**
  * Where a point stands relative to the nearest beach coastline: `s` metres seaward of it (negative up the beach) and
  * the seaward normal there, or null away from every beach. For placing things on the sand (render/beach-crowd.ts).
  */

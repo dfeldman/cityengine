@@ -153,7 +153,7 @@ import { GrassMask } from './render/grass-mask.ts'
 import { GrassNear } from './render/grass-near.ts'
 import { obscuraView } from './render/obscura.ts'
 import { bouldersLayer } from './render/boulders.ts'
-import { beachRuns, beachSurfLayer, inBeachZone, shoreFrame, shoreRamp } from './render/beach-surf.ts'
+import { beachRuns, beachSurfLayer, inBeachZone, seaShore, shoreFrame } from './render/beach-surf.ts'
 import { BeachCrowd } from './render/beach-crowd.ts'
 import { updateWater } from './render/water-material.ts'
 import { Hud } from './ui/hud.ts'
@@ -651,7 +651,8 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   const beachShore = seaRings.length ? beachRuns(index.zones ?? [], seaRings, index.box ?? undefined) : []
   // and the rocky shores' (`water: 'waves'`), which get the same rollers breaking close in, and spray, but no beach face
   const rockShore = seaRings.length ? beachRuns(index.zones ?? [], seaRings, index.box ?? undefined, 'waves') : []
-  if (index.sea !== undefined && index.sea !== null) city.terrain.shore = shoreRamp(beachShore, index.sea)
+  // and the seabed off those beaches held under the sea (beach-surf.ts seaClamp: the data's offshore sandbars stood dry)
+  if (index.sea !== undefined && index.sea !== null) city.terrain.shore = seaShore(beachShore, seaRings, index.sea)
   plog('City ctor', Math.round(performance.now() - __t2))
   /*
    * Streaming (PARIS_EXPAND §2): each tile, when it arrives, is prepared (landmarks' buildings out, restyles
