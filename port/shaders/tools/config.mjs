@@ -17,7 +17,8 @@ export const CONFIG = {
   facade: {
     out: 'facade-material', ts: 'facade-material.ts', vs: 'facade-material.VERTEX', fs: 'facade-material.FRAGMENT',
     what: 'every building, the ground areas mesh and pavements',
-    noRename: ['glassMix'],   // a local in the PAGE_ARRAY branch, the uniform in the other: never both
+    vertexPost: '#if LAYER_PULL > 0\n  // port-only (city.ts:1206 setupGroundLayers): Babylon clears depth before the areas group, so a painted layer always covers the base ground under it;\n  // here the layer is depth-tested against the base ground, which stands a few cm over it in places. Drawn along its own eye ray nearer by\n  // LAYER_PULL_K x depth + LAYER_PULL_C m: the same pixels, a nearer depth (clip = P v, so P (s v) = s clip + (1 - s) P[3]). It writes no depth.\n  { float pullS = clamp(1.0 - LAYER_PULL_K - LAYER_PULL_C / max(bjs_pos.w, 0.001), 0.05, 1.0); bjs_pos = pullS * bjs_pos + (1.0 - pullS) * PROJECTION_MATRIX[3]; }\n#endif',
+        noRename: ['glassMix'],   // a local in the PAGE_ARRAY branch, the uniform in the other: never both
     includes: ['grass', 'plaza', 'litter', 'shop'],
     samplers: {
       wallTex: 'filter_linear_mipmap_anisotropic, repeat_enable', atlasTex: 'filter_linear_mipmap_anisotropic, repeat_disable',
@@ -34,6 +35,9 @@ export const CONFIG = {
       PAGE_LAYERS: ['8', 'pages in the set (pages.length)'],
       PAGE_STRIDE: ['8.0', 'facade-material.ts:1164 PAGE_STRIDE: color.a step per page layer'],
       SHOP_IM: ['0', '1 near walls at FACADE_DETAIL 2 (needs shopTex array; High only)'],
+      LAYER_PULL: ['0', 'port-only: 1 on a painted ground layer (depth_draw_never), see vertexPost'],
+      LAYER_PULL_K: ['0.02', 'port-only LAYER_PULL: the share of its view depth a layer is drawn nearer by'],
+      LAYER_PULL_C: ['0.2', 'port-only LAYER_PULL: and metres on top'],
     },
     variants: {
       '': [],
@@ -48,7 +52,8 @@ export const CONFIG = {
   road: {
     out: 'road-material', ts: 'road-material.ts', vs: 'road-material.VERTEX', fs: 'road-material.FRAGMENT',
     what: 'roads, kerbs, pavements, trails and the base ground',
-    includes: ['grass', 'litter'],
+    vertexPost: '#if LAYER_PULL > 0\n  // port-only (city.ts:1206 setupGroundLayers): Babylon clears depth before the areas group, so a painted layer always covers the base ground under it;\n  // here the layer is depth-tested against the base ground, which stands a few cm over it in places. Drawn along its own eye ray nearer by\n  // LAYER_PULL_K x depth + LAYER_PULL_C m: the same pixels, a nearer depth (clip = P v, so P (s v) = s clip + (1 - s) P[3]). It writes no depth.\n  { float pullS = clamp(1.0 - LAYER_PULL_K - LAYER_PULL_C / max(bjs_pos.w, 0.001), 0.05, 1.0); bjs_pos = pullS * bjs_pos + (1.0 - pullS) * PROJECTION_MATRIX[3]; }\n#endif',
+        includes: ['grass', 'litter'],
     samplers: { surfaceTex: 'filter_linear_mipmap_anisotropic, repeat_enable', leafTex: 'filter_linear, repeat_enable' },
     defaults: {
       ROAD_DETAIL: ['1', 'road-material.ts ROAD_DETAIL: 0 plain page, 1 cheap (phone tier), 2 full (game Medium & High)'],
@@ -59,6 +64,9 @@ export const CONFIG = {
       TR_RAG: ['0.0', 'TRAIL_LOOK.rag'], TR_WORN: ['1.0', '.worn'], TR_SMOOTH: ['0.0', '.smooth'], TR_PEBBLES: ['0.0', '.pebbles'], TR_PEBBLE: ['0.05', '.pebble'],
       TR_LEAVES: ['0.0', '.leaves'], TR_RILLS: ['0.0', '.rills'], TR_SHEEN: ['0.0', '.sheen'],
       ...LITTER_DEF,
+      LAYER_PULL: ['0', 'port-only: 1 on a painted ground layer (depth_draw_never), see vertexPost'],
+      LAYER_PULL_K: ['0.02', 'port-only LAYER_PULL: the share of its view depth a layer is drawn nearer by'],
+      LAYER_PULL_C: ['0.2', 'port-only LAYER_PULL: and metres on top'],
     },
     variants: {
       '': [], grass: ['GRASS_GROUND 1'], corridor: ['PAVE 1'], carriage: ['KERB 1'], cobblestone: ['COBBLE 1'],

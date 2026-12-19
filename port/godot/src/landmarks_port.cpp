@@ -391,6 +391,7 @@ static geo::Placement place(const Input& i, const HeightAt& h) {
   E.bare = i.bare;
   geo::PlaceInput I;
   if (i.hasRing) I.ring = ringOf(i.ring);
+  I.isUnion = i.isUnion;
   I.buildingHeight = i.buildingHeight;
   if (!i.holes.empty()) { std::vector<geo::Ring> hs; for (const auto& f : i.holes) hs.push_back(ringOf(f)); I.holes = hs; }
   I.pointX = i.pointX; I.pointZ = i.pointZ; I.atPoint = i.atPoint;
@@ -399,6 +400,7 @@ static geo::Placement place(const Input& i, const HeightAt& h) {
 bool owner(const Input& in, const HeightAt& h, double& cx, double& cz) {
   const geo::Placement p = place(in, h);
   cx = p.cx + p.ox; cz = p.cz + p.oz;
+  if (std::getenv("GP_LMLOG")) std::fprintf(stderr, "[lmlog] resolve %s %.0f,%.0f ring=%d\n", in.proc.c_str(), cx, cz, (int)in.hasRing);  // GP_LMLOG: an entry placed (its owning tile follows)
   return true;
 }
 void stairway(const std::string& name, const std::vector<double>& line, double width, StairOut& out) {
@@ -410,6 +412,34 @@ bool host(const Input& in, const HeightAt& h, double& x, double& y, double& z, d
   const geo::Placement p = place(in, h);
   x = p.cx + p.ox; z = p.cz + p.oz; y = p.y; rotation = p.rotation;
   return true;
+}
+constexpr double DRAPE_EDGE = 4;  // landmarks.ts:1769 subdivideLong(mb, 4)
+// coplanar.ts:190 subdivideLong: every triangle with an edge (in plan) longer than `max` split into four, up to 8 passes
+static void subdivideLong(geo::MeshBuilder& mb, double max) {
+  auto& P = mb.positions; auto& N = mb.normals; auto& U = mb.uvs; auto& C = mb.colors;
+  const auto mid = [&](uint32_t a, uint32_t b) -> uint32_t {
+    P.push_back((P[a * 3] + P[b * 3]) / 2); P.push_back((P[a * 3 + 1] + P[b * 3 + 1]) / 2); P.push_back((P[a * 3 + 2] + P[b * 3 + 2]) / 2);
+    N.push_back(N[a * 3]); N.push_back(N[a * 3 + 1]); N.push_back(N[a * 3 + 2]);
+    U.push_back((U[a * 2] + U[b * 2]) / 2); U.push_back((U[a * 2 + 1] + U[b * 2 + 1]) / 2);
+    C.push_back(C[a * 4]); C.push_back(C[a * 4 + 1]); C.push_back(C[a * 4 + 2]); C.push_back(C[a * 4 + 3]);
+    return (uint32_t)(P.size() / 3 - 1);
+  };
+  const auto len = [&](uint32_t a, uint32_t b) { return std::hypot(P[a * 3] - P[b * 3], P[a * 3 + 2] - P[b * 3 + 2]); };
+  auto tris = mb.indices;
+  for (int pass = 0; pass < 8; pass++) {
+    decltype(tris) next; next.reserve(tris.size());
+    bool split = false;
+    for (size_t t = 0; t + 2 < tris.size(); t += 3) {
+      const auto a = tris[t], b = tris[t + 1], c = tris[t + 2];
+      if (std::max({len(a, b), len(b, c), len(c, a)}) <= max) { next.insert(next.end(), {a, b, c}); continue; }
+      split = true;
+      const auto ab = mid(a, b), bc = mid(b, c), ca = mid(c, a);
+      next.insert(next.end(), {a, ab, ca, ab, b, bc, ca, bc, c, ab, bc, ca});
+    }
+    tris = std::move(next);
+    if (!split) break;
+  }
+  mb.indices = std::move(tris);
 }
 // parisCivic cost: how many were built and the time they took (printed once at exit, to stderr)
 static std::atomic<long> g_civicBuilt{0}, g_civicFailed{0}, g_civicNs{0};
@@ -1006,9 +1036,25 @@ static const std::unordered_map<std::string, BuildFn>& table() {
   };
   return T;
 }
+bool partsUnion(const std::vector<Part>& parts, std::vector<double>& hull, double& height) {  // landmarks.ts:826 (placement.hpp partsUnion)
+  std::vector<geo::PartLike> ps;
+  for (const Part& q : parts) { geo::PartLike l; l.ring = q.ring; if (!std::isnan(q.height)) l.height = q.height; if (!std::isnan(q.minHeight)) l.minHeight = q.minHeight; ps.push_back(std::move(l)); }
+  const auto u = geo::partsUnion(ps);
+  if (!u) return false;
+  hull.clear(); for (const geo::P2& q : u->hull) { hull.push_back(q.x); hull.push_back(q.z); }
+  height = u->height;
+  return true;
+}
 bool isPorted(const std::string& name) { return table().count(name) != 0 || geo::villette_has(name) || geo::sf_recipe_rows::has(name) || geo::sf_facade_rows::has(name) || geo::sf_tower_rows::has(name) || geo::lmq21::has(name) || geo::lma22::has(name) || geo::lmg22::has(name) || geo::lmr21::has(name) || geo::lmpc::has(name) || geo::lmt3_dispatch::has(name) || geo::lmt4::has(name) || geo::lmt6_dispatch::has(name) || geo::lmt14_dispatch::has(name) || geo::lmt15::has(name) || geo::sf_lmt17::has(name) || geo::lmf5::has(name) || geo::lmt8::has(name) || geo::lmt12::has(name) || geo::lmt12b::has(name) || geo::lmt18::has(name) || geo::lmt19::has(name) || geo::lmt2_dispatch::has(name) || geo::lmt9_dispatch::has(name) || geo::lmt1::has(name) || geo::lmt10_dispatch::has(name) || geo::lmt16_dispatch::has(name) || geo::lmt22::has(name) || geo::spb::has(name) || geo::spc::has(name) || geo::lmt32::has(name) || geo::spa::has(name) || geo::lmt23::has(name) || geo::sf_piers_ts::has(name) || geo::sf_batch_1006::has(name) || geo::sf_painted_ladies_ts::has(name) || geo::sf_church_ts::has(name) || geo::sf_market_fidi_rest_ts::has(name) || geo::sf_pier39_ts::has(name) || geo::sf_wharf_shops_ts::has(name) || geo::sf_wharf_carnival_ts::has(name) || geo::sf_wharf_landside_ts::has(name) || geo::sf_small_b4_ts::has(name) || geo::sf_towers_extra_ts::has(name) || geo::sf_foundry_ag_ts::has(name) || geo::sf_prominent_ts::has(name) || geo::sf_harrison_wf_rows_ts::has(name) || geo::sf_market_upper_rows_ts::has(name) || geo::sf_market_west_rows_ts::has(name) || geo::sf_embarcadero_south_rows_ts::has(name) || geo::sf_hospitals_rows_ts::has(name) || geo::sf_union_square_rows_ts::has(name) || geo::sf_union_square_ts::has(name) || geo::sf_market_east_ts::has(name) || geo::sf_pier39_style_ts::has(name) || geo::sf_downtown_t4_ts::has(name) || geo::sf_churches_5_ts::has(name) || geo::sf_civic_6_ts::has(name) || geo::sf_kit_churches_ts::has(name) || geo::sf_ring_tower_ts::has(name) || geo::sf_speaker_towers_ts::has(name) || geo::sf_bart_plazas_ts::has(name) || geo::sf_classical_column_ts::has(name) || geo::sf_b6_ts::has(name) || geo::sf_flower_gardens_ts::has(name) || geo::sf_s21::has(name) || geo::sf_s21::has(name) || geo::paris_tower_rows::has(name) || geo::paris_d3_rows::has(name) || geo::lmt7::has(name) || geo::lmt5::has(name) || geo::lmsc_windmills::has(name) || geo::lmt13::has(name) || geo::lmt20::has(name) || geo::lmt21::has(name) || geo::lmt25::has(name) || geo::lmt27::has(name) || geo::lmt28::has(name) || geo::lmt29::has(name) || geo::lmt30::has(name) || geo::lmt31::has(name) || geo::lmf4::has(name) || geo::lmf6::has(name) || geo::lmf11::has(name); }  // + SF recipe and facade rows (generated)
 
-bool build(const Input& in, const HeightAt& h, Output& out) {
+static bool buildInner(const Input& in, const HeightAt& h, Output& out);
+bool build(const Input& in, const HeightAt& h, Output& out) {  // GP_LMLOG: every build, its triangles or the exception it threw
+  static const bool log = std::getenv("GP_LMLOG") != nullptr;
+  if (!log) return buildInner(in, h, out);
+  try { const bool ok = buildInner(in, h, out); std::fprintf(stderr, "[lmlog] build %s ok=%d tris=%zu\n", in.proc.c_str(), (int)ok, out.indices.size() / 3); return ok; }
+  catch (const std::exception& e) { std::fprintf(stderr, "[lmlog] build %s threw %s\n", in.proc.c_str(), e.what()); throw; }
+}
+static bool buildInner(const Input& in, const HeightAt& h, Output& out) {
   const geo::Placement p = place(in, h);
   geo::MeshBuilder mb;
   const auto it = table().find(in.proc);
@@ -1037,6 +1083,15 @@ bool build(const Input& in, const HeightAt& h, Output& out) {
   }
   else return false;
   const double cr = std::cos(p.rotation), sr = std::sin(p.rotation);
+  if (in.drape) {  // landmarks.ts:1768 DRAPED: split to DRAPE_EDGE m (coplanar.ts subdivideLong), then every vertex lifted by the ground under it, relative to the placement's y
+    subdivideLong(mb, DRAPE_EDGE);
+    const HeightAt& g = in.drapeRaw && in.rawHeight ? in.rawHeight : h;
+    for (size_t i = 0; i + 2 < mb.positions.size(); i += 3) {
+      const double px = mb.positions[i], pz = mb.positions[i + 2];
+      const double wx = p.cx + p.ox + (px * cr + pz * sr) * p.scale, wz = p.cz + p.oz + (-px * sr + pz * cr) * p.scale;
+      mb.positions[i + 1] += (g(wx, wz) - p.y) / p.scale;
+    }
+  }
   out.positions = mb.positions; out.normals = mb.normals; out.uvs = mb.uvs; out.colors = mb.colors; out.indices = mb.indices;
   for (size_t i = 0; i + 2 < mb.positions.size(); i += 3) {
     const geo::V3 w = geo::worldPosition(p, mb.positions[i], mb.positions[i + 1], mb.positions[i + 2]);

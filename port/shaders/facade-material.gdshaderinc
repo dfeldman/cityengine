@@ -37,6 +37,15 @@
 #ifndef SHOP_IM
 #define SHOP_IM 0   // 1 near walls at FACADE_DETAIL 2 (needs shopTex array; High only)
 #endif
+#ifndef LAYER_PULL
+#define LAYER_PULL 0   // port-only: 1 on a painted ground layer (depth_draw_never), see vertexPost
+#endif
+#ifndef LAYER_PULL_K
+#define LAYER_PULL_K 0.02   // port-only LAYER_PULL: the share of its view depth a layer is drawn nearer by
+#endif
+#ifndef LAYER_PULL_C
+#define LAYER_PULL_C 0.2   // port-only LAYER_PULL: and metres on top
+#endif
 
 // facade-material.ts:53
 uniform vec3 camPos;
@@ -448,7 +457,12 @@ void vertex() {
   vGlassMix = glassMixes[int(clamp(floor((color.a + 0.0001) / PAGE_STRIDE), 0.0, float(PAGE_LAYERS - 1)))];
 #endif
 
-  
+  #if LAYER_PULL > 0
+  // port-only (city.ts:1206 setupGroundLayers): Babylon clears depth before the areas group, so a painted layer always covers the base ground under it;
+  // here the layer is depth-tested against the base ground, which stands a few cm over it in places. Drawn along its own eye ray nearer by
+  // LAYER_PULL_K x depth + LAYER_PULL_C m: the same pixels, a nearer depth (clip = P v, so P (s v) = s clip + (1 - s) P[3]). It writes no depth.
+  { float pullS = clamp(1.0 - LAYER_PULL_K - LAYER_PULL_C / max(bjs_pos.w, 0.001), 0.05, 1.0); bjs_pos = pullS * bjs_pos + (1.0 - pullS) * PROJECTION_MATRIX[3]; }
+#endif
   POSITION = bjs_pos;
 }
 

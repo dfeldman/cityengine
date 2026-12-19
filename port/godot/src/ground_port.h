@@ -70,6 +70,20 @@ using namespace godot;
 constexpr double LIFT_BEACH = 0.25;  // (tunable: the sand layer on a sloped shore: 2 cm hid it under the ground's own chords)
 constexpr double LIFT_AREAS = 0.02, LIFT_ROAD = 0.04, LIFT_MARKINGS = 0.10;
 constexpr int PRI_SHADOW_LM = -4, PRI_SHADOW_SOFT_LM = -3;  // = shadows_port.h PRI_SHADOW / PRI_SHADOW_SOFT
+// Port-only LAYER_PULL (road-material / facade-material vertexPost, port/shaders/tools/config.mjs): Babylon clears depth before the areas, road and walk
+// groups (city.ts:1206 setupGroundLayers), so a painted layer always covers the base ground; here the layers are depth-tested against the base ground,
+// whose coarse triangles stand over the layers' draped ones in places by more than LIFT_AREAS (Republique's square and a pedestrian street showed
+// lawn through the paving, 2026-12-19). A painted layer (depth_draw_never: it hides nothing itself) is drawn nearer along its own eye ray by
+// LAYER_PULL_K x its depth + LAYER_PULL_C m: the same pixels, so it beats the base ground under it but not a hill or a building in front. The water
+// is left out (a bank over the river stays a bank). Tunable: GP_LAYER_PULL=k,c (0,0 off).
+constexpr double LAYER_PULL_K = 0.02, LAYER_PULL_C = 0.2;
+inline std::string layerPullDefs() {
+  double k = LAYER_PULL_K, c = LAYER_PULL_C;
+  if (const char* e = std::getenv("GP_LAYER_PULL"); e && *e) { k = std::atof(e); if (const char* q = std::strchr(e, ',')) c = std::atof(q + 1); }
+  if (k <= 0 && c <= 0) return "";
+  char b[160]; std::snprintf(b, sizeof b, "#define LAYER_PULL 1\n#define LAYER_PULL_K %.4f\n#define LAYER_PULL_C %.4f\n", k, c);
+  return b;
+}
 inline bool sp_lm_enabled() { const char* e = std::getenv("GP_NOBAKEDSHADOWS"); return !(e && *e && std::string(e) != "0"); }
 constexpr int PRI_BASE = -15, PRI_AREAS = -14, PRI_ROAD = -8, PRI_MARK = -7, PRI_WALK = -6, PRI_WATER = -5;
 // the areas group in the TS draw order (city.ts:1955 rank: 'areas:' then 'corridor:' then the rest, ties in creation order: the plain areas,
@@ -405,14 +419,17 @@ struct GroundBuilder {
   // (landmarks.ts:1333 addTile: `wanted` ids, `byId`, `pending`). An entry fitted to buildings waits until the tiles round the first tile that brought one of its
   // buildings are all in (so a building spread over tiles is whole), then takes the biggest footprint that has arrived; one with a point and no building that came
   // takes its point once the tiles round the point are in.
-  struct Pending { geo::Json e; std::vector<double> ids; bool cand = false; int cx = 0, cz = 0; bool hasPoint = false; int px = 0, pz = 0; };
+  struct Pending { geo::Json e; std::vector<double> ids; int ord = 0; bool cand = false; int cx = 0, cz = 0; bool hasPoint = false; int px = 0, pz = 0; };
   std::vector<Pending> pendingLm;
   std::unordered_set<double> wantedIds;
   std::unordered_map<double, std::vector<geo::PackedBuilding>> byIdIndex;  // copies: a tile's data may be forgotten before its landmark builds
+  std::unordered_map<double, std::map<double, geo::PackedBuilding>> partsOf;  // landmarks.ts:1343 the parts of a wanted outline the bake dropped (they ARE the building, BUGS.md #100), by outline id then part id
+  std::unordered_map<double, int> ownedBy;  // landmarks.ts:1224 the first manifest entry (file order, ported or not) naming each id: a part another entry names is that entry's
   std::set<std::pair<int, int>> seenTiles;
   long lmResolved = 0, lmCivic = 0;
   void loadLandmarks(const geo::CityData& cd) {
-    std::vector<geo::Json> wantedEntries;
+    std::vector<std::pair<geo::Json, int>> wantedEntries;
+    int ord = 0;
     std::function<void(const std::string&, int)> rd = [&](const std::string& rel, int depth) {
       if (depth > 3) return;
       geo::Json a;
@@ -420,14 +437,16 @@ struct GroundBuilder {
       if (a.type != geo::Json::Arr) return;
       for (const geo::Json& e : a.a) {
         if (e.has("include")) { rd(e["include"].s, depth + 1); continue; }
+        ++ord;
+        if (e.has("osm")) for (double v : geo::lm::packedIds(e)) ownedBy.emplace(v, ord);
         if (!e.has("procedural") || !isPortedLandmark(e["procedural"].s)) continue;
-        wantedEntries.push_back(e);
+        wantedEntries.push_back({e, ord});
       }
     };
     rd(cd.regionId + ".json", 0);
     if (cd.proj) proj = *cd.proj;
-    for (geo::Json& e : wantedEntries) {
-      Pending q; q.ids = geo::lm::packedIds(e);
+    for (auto& [e, o] : wantedEntries) {
+      Pending q; q.ord = o; q.ids = geo::lm::packedIds(e);
       if (!e.has("osm")) q.ids.clear();
       for (double v : q.ids) wantedIds.insert(v);
       if (e.has("lat") && e.has("lon") && proj) {
@@ -453,7 +472,11 @@ struct GroundBuilder {
     std::vector<double> arrived;
     // only the buildings some landmark is fitted to (landmarks.ts:1339); the tiles are prepared, which moves the landmarks' own buildings to claimedBuildings
     // (prepare.ts:219), so both lists are read (the TS reads the raw tile: game.ts:1234 landmarks.addTile(raw))
-    if (fresh) for (const auto* list : {&t.buildings, &t.claimedBuildings}) for (const geo::PackedBuilding& b : *list) if (wantedIds.count(b.id)) { byIdIndex[b.id].push_back(b); arrived.push_back(b.id); }
+    if (fresh) for (const auto* list : {&t.buildings, &t.claimedBuildings}) for (const geo::PackedBuilding& b : *list) {
+      if (wantedIds.count(b.id)) { byIdIndex[b.id].push_back(b); arrived.push_back(b.id); }
+      // landmarks.ts:1343 …and the parts of a wanted outline the bake dropped: they ARE the building (BUGS.md #100); the outline's entry waits for them
+      if (b.partOf && wantedIds.count(*b.partOf)) { partsOf[*b.partOf][b.id] = b; arrived.push_back(*b.partOf); }
+    }
     if (pendingLm.empty()) return;
     std::unordered_set<double> got(arrived.begin(), arrived.end());
     std::vector<Pending> keep;
@@ -462,7 +485,7 @@ struct GroundBuilder {
       const bool ready = (q.cand && roundIn(q.cx, q.cz, exists)) || (q.hasPoint && roundIn(q.px, q.pz, exists));
       if (!ready) { keep.push_back(std::move(q)); continue; }
       const size_t n0 = lms.size();
-      resolve(q.e);
+      resolve(q.e, q.ord);
       if (lms.size() > n0) {
         LM& m = lms.back();
         lmResolved++; lmCivic += m.in.proc == "parisCivic";
@@ -481,12 +504,13 @@ struct GroundBuilder {
       wantedIds.clear();
       for (const Pending& q : pendingLm) for (double v : q.ids) wantedIds.insert(v);
       for (auto it = byIdIndex.begin(); it != byIdIndex.end();) { if (wantedIds.count(it->first)) ++it; else it = byIdIndex.erase(it); }
+      for (auto it = partsOf.begin(); it != partsOf.end();) { if (wantedIds.count(it->first)) ++it; else it = partsOf.erase(it); }
     }
     re.insert(re.end(), coverTiles.begin(), coverTiles.end()); coverTiles.clear();
   }
   static double ringArea(const std::vector<geo::XZ>& r) { double a = 0; for (size_t i = 0; i < r.size(); i++) { const auto& p = r[i]; const auto& q = r[(i + 1) % r.size()]; a += p.x * q.z - q.x * p.z; } return std::fabs(a) / 2; }
   static std::vector<geo::XZ> xzOf(const geo::Flat& f) { std::vector<geo::XZ> o; for (size_t i = 0; i + 1 < f.size(); i += 2) o.push_back({f[i], f[i + 1]}); return o; }
-  void resolve(const geo::Json& j) {
+  void resolve(const geo::Json& j, int ord = 0) {
     LM m; m.name = j["name"].s; lmk::Input& I = m.in; I.proc = j["procedural"].s;
     if (j.has("stone") && j["stone"].type == geo::Json::Bool) m.stone = j["stone"].b;
     if (j.has("front") && j["front"].type == geo::Json::Num) { I.hasFront = true; I.front = j["front"].n; }  // 'street' (the frontage lookup) is not ported: fitted to the footprint instead
@@ -502,6 +526,8 @@ struct GroundBuilder {
     if (j.has("deckAbove")) I.hasDeckAbove = true;
     if (j.has("bare")) for (const geo::Json& b : j["bare"].a) I.bare.push_back(b.n);
     if (j.has("kit") && j["kit"].type == geo::Json::Obj) I.kitJson = j["kit"].dump();  // parisCivic's kind/p/seed/spec
+    if (j.has("drape") && j["drape"].type == geo::Json::Bool && j["drape"].b) I.drape = true;  // landmarks.ts:1768 lifted vertex by vertex onto the ground under it
+    if (j.has("drapeRaw") && j["drapeRaw"].type == geo::Json::Bool && j["drapeRaw"].b) { I.drapeRaw = true; I.rawHeight = [this](double x, double z) { return city->terrain->rawHeightAt(x, z); }; }
     const bool atPoint = j.has("lat") && j.has("lon") && j.has("size");
     // a building of the entry's ways: the biggest footprint that arrived (landmarks.ts:1541 packedIds / byId)
     const geo::PackedBuilding* best = nullptr; double bestA = -1;
@@ -516,7 +542,30 @@ struct GroundBuilder {
         for (const geo::PackedBuilding& b : it->second) { const double a = ringArea(xzOf(b.ring)); if (a > bestA) { bestA = a; best = &b; } }
       }
     }
-    if (best && !atPoint) {
+    // landmarks.ts:1561 unless one of its ids is an outline the bake replaced with its own building:parts: fitted to the convex hull of them and of any
+    // building it names outright (landmarks.ts:1404 claims; a part another entry names for itself is that entry's). Not for an entry at its own point.
+    std::vector<double> hull; double hullH = 0; bool uni = false;
+    if (j.has("osm") && !(j.has("lat") && j.has("lon"))) {
+      const std::vector<double> ids = geo::lm::packedIds(j);
+      bool any = false; for (double id : ids) any = any || partsOf.count(id);
+      if (any) {
+        std::map<double, const geo::PackedBuilding*> got;
+        for (double id : ids) {
+          if (const auto it = partsOf.find(id); it != partsOf.end()) for (const auto& [pid, b] : it->second) {
+            const auto ow = ownedBy.find(pid);
+            if (ow != ownedBy.end() && ow->second != ord && std::find(ids.begin(), ids.end(), pid) == ids.end()) continue;
+            got[pid] = &b;
+          }
+          if (const auto it = byIdIndex.find(id); it != byIdIndex.end() && !it->second.empty()) got[id] = &it->second.front();
+        }
+        std::vector<lmk::Part> parts;
+        for (const auto& [pid, b] : got) parts.push_back({b->ring, b->height ? *b->height : NAN, b->minHeight ? *b->minHeight : NAN});
+        uni = lmk::partsUnion(parts, hull, hullH);
+      }
+    }
+    if (uni && !atPoint) {
+      I.hasRing = true; I.isUnion = true; I.ring = std::move(hull); I.buildingHeight = hullH;
+    } else if (best && !atPoint) {
       I.hasRing = true; I.ring = best->ring; I.buildingHeight = best->height ? *best->height : 30;
       for (const geo::Flat& h : best->holes) I.holes.push_back(h);
     } else if (j.has("lat") && j.has("lon") && proj) {
@@ -824,8 +873,10 @@ struct GroundMats {
     auto it = shaders.find(key);
     if (it != shaders.end()) return it->second;
     Ref<Shader> s; s.instantiate();
+    // a painted road/areas layer is drawn nearer along its eye ray (config.mjs vertexPost LAYER_PULL; layerPullDefs): the TS's group depth clear (city.ts:1206)
+    const std::string pull = layer && (inc == "road-material" || inc == "facade-material") ? layerPullDefs() : std::string();
     const std::string code = std::string("shader_type spatial;\nrender_mode unshaded, ") + (blend ? "blend_mix, " : "") + (cullBack ? "cull_back" : "cull_disabled") +
-      ", depth_draw_" + (layer ? "never" : "opaque") + ", fog_disabled;\n" + defs + "#include \"res://shaders/port/" + inc + ".gdshaderinc\"\n";
+      ", depth_draw_" + (layer ? "never" : "opaque") + ", fog_disabled;\n" + pull + defs + "#include \"res://shaders/port/" + inc + ".gdshaderinc\"\n";
     s->set_code(String(code.c_str()));
     shaders[key] = s;
     return s;

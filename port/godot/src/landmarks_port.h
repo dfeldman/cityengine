@@ -1,6 +1,7 @@
 // landmarks_port — the ported landmark builders (port/geo/landmarks) behind a plain-struct interface. Its own translation unit, because
 // geo/landmarks/placement.hpp redefines geo::unpackPoints / geo::convexHull, which city_roads.hpp / package.hpp already define (a geo clash to report).
 #pragma once
+#include <cmath>
 #include <cstdint>
 #include <functional>
 #include <string>
@@ -12,11 +13,14 @@ struct Input {
   double front = 0, rotateDeg = 0, sx = 0, sz = 0, height = 0, inset = 0, baseY = 0, scale = 1, offset[3] = {0, 0, 0};
   std::vector<double> bare;
   bool hasRing = false, atPoint = false;
+  bool isUnion = false;                     // landmarks.ts:1572 `ring` is the convex hull of the parts of an outline the bake dropped (BUGS.md #100): fitMinArea, no courtyards
   std::vector<double> ring;                 // x,z pairs, the building's footprint (city frame)
   std::vector<std::vector<double>> holes;
   double buildingHeight = 30, pointX = 0, pointZ = 0;
   std::string kitJson;                      // the entry's `kit` object (parisCivic), as JSON text; '' = none
   bool keepLocal = false;                   // fill Output::local (the model's own coordinates, for the shadow's corner joins)
+  bool drape = false, drapeRaw = false;      // landmarks.ts:1768 the entry's `drape` / `drapeRaw`: every vertex lifted by the ground under it (rawHeight when drapeRaw and set, else the HeightAt)
+  std::function<double(double, double)> rawHeight;  // terrain.rawHeightAt, for drapeRaw
   bool noShadow = false, hasDeckAbove = false;  // the entry's `shadow: false` / `deckAbove` (landmarks.ts:1879: such a model casts no baked shadow)
 };
 struct Output {
@@ -65,4 +69,8 @@ bool build(const Input& in, const HeightAt& h, Output& out);
 bool host(const Input& in, const HeightAt& h, double& x, double& y, double& z, double& rotation);
 /** a procedural name the port can build (the dispatch table in landmarks_port.cpp) */
 bool isPorted(const std::string& name);
+/** landmarks.ts:826 partsUnion: the convex hull (x,z pairs) of the grounded parts of an outline the bake dropped, and their tallest height (BUGS.md #100);
+ *  false where the TS returns null. A part: its packed ring, height and minHeight (NaN = none). For Input::ring with Input::isUnion. */
+struct Part { std::vector<double> ring; double height = NAN, minHeight = NAN; };
+bool partsUnion(const std::vector<Part>& parts, std::vector<double>& hull, double& height);
 }  // namespace lmk
