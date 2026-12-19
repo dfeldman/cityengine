@@ -45,7 +45,7 @@ struct Cfg {
   // 4. rendering
   double scale3d = 1.0;         // Viewport.scaling_3d_scale
   int msaa = 4;                 // Viewport.msaa_3d sample count: 0 off, 2, 4, 8 (mobile() overrides)
-  int fxaa = 0;                 // Viewport.screen_space_aa FXAA after the 3D pass (0 off): catches what MSAA misses (shader discards, thin wires); costs a full-screen pass
+  int fxaa = 1;                 // Viewport.screen_space_aa FXAA after the 3D pass (0 off; owner 2026-12-18: on with MSAA, both tiers): catches what MSAA misses (shader discards, thin wires); costs a full-screen pass
   int alphaCover = 1;           // alpha-scissor foliage / cutouts also use alpha-to-coverage (smooth leaf and fence edges; only has an effect with msaa > 0)
   int glow = 1;                 // Environment glow (bloom) after dark and on very bright emitters; 0 = off
   double glowIntensity = 1.6;   // Environment.glow_intensity (2026-12-18: 1.2 read as barely visible, 2.0 slightly hazy)

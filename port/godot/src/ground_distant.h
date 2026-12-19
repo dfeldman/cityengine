@@ -20,6 +20,10 @@ constexpr double DISTANT_PORT_SINK = 0.4;
 // coarse triangle then never stands over drawn ground whatever the slope or the lowered street: a trench, a lower quay), so the backing is seen only through holes
 constexpr int PRI_DISTANT = -11;  // before the base ground (ground_port.h PRI_BASE)
 
+// ground_port.h SEA_PORT_SINK: the base ground's draw inside a sea area is held this far (m) under the sea, so the water shows over it as the TS's group
+// depth clear has it (tunable; GP_SEASINK=0 off)
+constexpr double SEA_PORT_SINK = 0.4;
+inline bool seaSinkWanted() { const char* e = std::getenv("GP_SEASINK"); return !(e && *e && std::string(e) == "0"); }
 inline bool distantWanted() { const char* e = std::getenv("GP_DISTANT"); return !(e && *e && std::string(e) == "0"); }
 
 /** the tile's backing cells as a mesh (positions in the TS frame); empty when the city has no coarse grid or the tile holds no cell centre */

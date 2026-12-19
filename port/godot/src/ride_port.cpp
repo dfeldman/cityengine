@@ -1101,6 +1101,7 @@ void RidePort::_process(double delta) {
     m.shader = ResourceLoader::get_singleton()->load("res://shaders/port/facade-material.gdshader");
     if (m.atlasImage.is_valid()) m.atlasTex = ImageTexture::create_from_image(m.atlasImage);
     m.gmats.atlas = m.atlasTex; m.gmats.paris = m.ground.paris;
+    if (!m.simpleGround) if (Node3D* sea = gp::distantSeaNode(m.rideCity, m.gmats)) add_child(sea);  // city.ts:2597 distantSea: the open sea, owned by the city (ground_port.h)
     // the placeholder rider (TS frame, child of this node): a box bike and a capsule body
     m.rider = memnew(Node3D); m.rider->set_name("rider"); add_child(m.rider);
     if (bp::enabled()) m.blobs.init(this);

@@ -590,6 +590,40 @@ struct GroundBuilder {
         if (r != geo::INSTANCES.end() && !r->second.empty()) insts = splitInstances(m.b, r->second);
       }
       geo::RIGID.erase(&F.furniture); geo::INSTANCES.erase(&F.furniture);
+      // Port-only SEA_PORT_SINK: Babylon clears depth before the areas group (city.ts:1206 setupGroundLayers), so the TS water (the tile's water mesh,
+      // GROUP.areas) covers the base ground (group 0) wherever it is drawn, even where the elevation data stands the bed over the water (Ocean Beach:
+      // bars up to 2 m over the sea 100-200 m out, which drew here as a wide green field beyond the surf). Here the water is depth-tested against the
+      // base ground, so every base-ground vertex under a drawn water triangle is held SEA_PORT_SINK m under that water (the draw only: heightAt is
+      // untouched; where dropDryWater left no water the ground shows, as in the TS). GP_SEASINK=0 turns it off.
+      if (seaSinkWanted()) {
+        const std::string base = "road:" + (city->index["ground"].type == geo::Json::Str ? city->index["ground"].s : std::string("grass"));
+        const geo::TileMesh* wm = nullptr;
+        for (const geo::TileMesh& m : T.meshes) if (m.mat == "water" && !m.b.indices.empty()) { wm = &m; break; }
+        if (wm) {
+          struct Tri { double ax, az, bx, bz, cx, cz, y, x0, x1, z0, z1; };
+          std::vector<Tri> tris;
+          const auto& WP = wm->b.positions; const auto& WI = wm->b.indices;
+          for (size_t t = 0; t + 2 < WI.size(); t += 3) {
+            const size_t i = WI[t] * 3, j = WI[t + 1] * 3, k = WI[t + 2] * 3;
+            Tri r{WP[i], WP[i + 2], WP[j], WP[j + 2], WP[k], WP[k + 2], std::min({WP[i + 1], WP[j + 1], WP[k + 1]}), 0, 0, 0, 0};
+            r.x0 = std::min({r.ax, r.bx, r.cx}); r.x1 = std::max({r.ax, r.bx, r.cx}); r.z0 = std::min({r.az, r.bz, r.cz}); r.z1 = std::max({r.az, r.bz, r.cz});
+            tris.push_back(r);
+          }
+          auto under = [&](double x, double z, double& y) {
+            for (const Tri& r : tris) {
+              if (x < r.x0 || x > r.x1 || z < r.z0 || z > r.z1) continue;
+              const double d1 = (x - r.bx) * (r.az - r.bz) - (r.ax - r.bx) * (z - r.bz), d2 = (x - r.cx) * (r.bz - r.cz) - (r.bx - r.cx) * (z - r.cz), d3 = (x - r.ax) * (r.cz - r.az) - (r.cx - r.ax) * (z - r.az);
+              if (!(((d1 < 0) || (d2 < 0) || (d3 < 0)) && ((d1 > 0) || (d2 > 0) || (d3 > 0)))) { y = r.y; return true; }
+            }
+            return false;
+          };
+          for (geo::TileMesh& m : T.meshes) {
+            if (m.mat != base) continue;
+            auto& P = m.b.positions;
+            for (size_t i = 0; i + 2 < P.size(); i += 3) { double y = 0; if (under(P[i], P[i + 2], y) && P[i + 1] > y - SEA_PORT_SINK) P[i + 1] = y - SEA_PORT_SINK; }
+          }
+        }
+      }
       // merge per material, in the order the TS pushed them (the painted layers rely on draw order)
       struct Acc { std::string name; Kind kind; geo::MeshBuilder b; };
       std::map<std::string, Acc> acc; std::vector<std::string> order;
@@ -845,7 +879,8 @@ struct GroundMats {
       m->set_shader_parameter("weathering", 1.0f);
       look(m);
     } else if (p.mat == "water") {
-      m->set_shader(shaderFor("water-material", "", true, true, false));
+      // (tag "sea": city.ts:1276 distantSea's plane, the same material but writing depth, so the sky dome does not paint over it past the tiles)
+      m->set_shader(p.tag == "sea" ? shaderRaw("water-material", "unshaded, blend_mix, cull_disabled, depth_draw_always, fog_disabled") : shaderFor("water-material", "", true, true, false));
       m->set_shader_parameter("deep", Vector3(0.07f, 0.11f, 0.12f));
       m->set_shader_parameter("time", 0.0f);
       look(m);
@@ -853,6 +888,10 @@ struct GroundMats {
       m->set_shader(shaderFor("rock-material", "", false, false, true));
       m->set_shader_parameter("greyTex", texOf("rockGrey")); m->set_shader_parameter("crackedTex", texOf("rockCracked")); m->set_shader_parameter("darkTex", texOf("rockDark"));
       look(m);
+    } else if (p.mat == "beachSurf" || p.mat == "rockSpray") {  // beach-surf.ts:338 shaded(): alpha, no depth writes, both faces; time + light per frame
+      m->set_shader(shaderRaw(p.mat == "beachSurf" ? "beach-surf" : "rock-spray", "unshaded, blend_mix, cull_disabled, depth_draw_never, fog_disabled"));
+      look(m);  // (fogColour / fogDensity: DAYLIGHT)
+      m->set_shader_parameter("light", (float)(1 - 0.72 * lk::state().NIGHT)); m->set_shader_parameter("time", 0.0f);
     } else if (p.mat == "fountain") {  // fountains.ts: kind / shimmer in CUSTOM0; the TS hard-codes its fog (fountains.ts:75)
       m->set_shader(shaderRaw("fountains", "unshaded, blend_mix, cull_disabled, depth_draw_never, fog_disabled"));
       m->set_shader_parameter("fogColour", Vector3(0.78f, 0.83f, 0.88f)); m->set_shader_parameter("fogDensity", 0.0009f); m->set_shader_parameter("time", 0.0f);
@@ -937,7 +976,12 @@ struct GroundMats {
         using namespace std::chrono;
         const int64_t ms = duration_cast<milliseconds>(system_clock::now().time_since_epoch()).count();
         if (ms - clockLast >= 1000) { clockLast = ms; const geo::clocks::Angles a = geo::clocks::handAngles(geo::clocks::clockTime(ms, kv.first.substr(11))); kv.second->set_shader_parameter("angles", Vector2((float)a.hour, (float)a.minute)); }
-      } else if (kv.first == "water|") kv.second->set_shader_parameter("time", (float)seconds);
+      } else if (kv.first == "water|" || kv.first == "water|sea") kv.second->set_shader_parameter("time", (float)seconds);
+      else if (startsWith(kv.first, "beachSurf|") || startsWith(kv.first, "rockSpray|")) {  // beach-surf.ts:349 (the TS clock is performance.now() / 1000; GP_SURF_TIME = window.__surfTime)
+        static const char* fixed = std::getenv("GP_SURF_TIME");
+        kv.second->set_shader_parameter("time", fixed && *fixed ? (float)std::atof(fixed) : (float)std::fmod(seconds, 3600.0));
+        kv.second->set_shader_parameter("light", (float)(1 - 0.72 * lk::state().NIGHT));
+      }
       else if (startsWith(kv.first, "fountain|")) kv.second->set_shader_parameter("time", (float)std::fmod(seconds, 3600.0));  // (the TS clock is performance.now() / 1000)
       else if (startsWith(kv.first, "water") ) {  // water.ts material(): time and light per frame; the pool's Fresnel needs the camera
         kv.second->set_shader_parameter("time", (float)std::fmod(seconds, 3600.0));
@@ -965,6 +1009,31 @@ inline Node3D* makeNode(const Part& pt, const Ref<ShaderMaterial>& mat, const St
   if (pt.mat == "shadow" || pt.mat == "shadowSoft" || pt.mat == "shadowLeaf") { mi->add_to_group("gp_tun_hide"); if (layersCameraInside()) mi->set_visible(false); }  // tunnels.ts:265: no ground shadow decals while inside a bore
   if (pt.special == 1) layersRegister(pt, mi);  // a tunnel mesh: the visibility state machine toggles it
   return mi;
+}
+
+// city.ts:2597 distantSea (:1276): one flat plane at the sea's level less 0.3 m in the water material, under the tiles' own water, owned by the city
+// (not a tile): the land hides it by depth, and wherever the ground is under the sea (the bed the bake flattened, the coarse backing offshore) the sea
+// shows. Main thread; nullptr with no sea (the index's sea, CityData derives it from datumMsl) or no coarse grid. GP_HIDE=ground:sea / GP_NOSEA=1 hide it.
+inline std::optional<Part> distantSeaPart(const geo::CityData& cd) {
+  if (const char* e = std::getenv("GP_NOSEA"); e && *e && std::string(e) != "0") return std::nullopt;
+  if (cd.index["sea"].type != geo::Json::Num || !cd.terrain || !cd.terrain->coarse()) return std::nullopt;
+  const auto sp = geo::distantSea(std::optional<geo::PackedTerrain>(*cd.terrain->coarse()), cd.index["sea"].n);
+  if (!sp) return std::nullopt;
+  geo::MeshBuilder sm; sm.positions = sp->pos; sm.normals = sp->nrm; sm.indices.assign(sp->idx.begin(), sp->idx.end());
+  sm.uvs.assign(sm.vertexCount() * 2, 0.0); sm.colors.assign(sm.vertexCount() * 4, 1.0);
+  // (the TS: the water material, GROUP.base, drawn with the distant ground.) Port: its own material, tag "sea" (GroundMats::get), which WRITES depth:
+  // the sky dome draws over whatever has not, and past the tiles nothing else has; drawn just before the tiles' own water (PRI_WATER - 1)
+  Part p; p.name = "ground:sea"; p.mat = "water"; p.tag = "sea"; p.pri = PRI_WATER - 1;
+  p.d = pack(sm, false); p.nv = p.d.P.size(); p.nt = p.d.I.size() / 3; p.mesh = toMesh(p.d, false); p.d = PackedMesh();
+  if (std::getenv("GP_DEBUG")) UtilityFunctions::print(String("GP sea plane y=") + String::num(sp->pos[1]) + " quads=" + String::num_int64(p.nt / 2) + " x0=" + String::num(sp->pos[0]) + " z0=" + String::num(sp->pos[2]));
+  return p;
+}
+inline Node3D* distantSeaNode(const geo::CityData& cd, GroundMats& gm) {
+  auto p = distantSeaPart(cd);
+  if (!p) return nullptr;
+  Node3D* n = makeNode(*p, gm.get(*p), "ground_sea");
+  if (const char* h = std::getenv("GP_HIDE"); h && std::string(h).find("ground:sea") != std::string::npos) n->hide();
+  return n;
 }
 
 }  // namespace gp

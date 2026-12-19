@@ -4,6 +4,7 @@
 #include "quality.h"
 #include "../../geo/cliffs.hpp"
 #include "../../geo/fountain_pieces.hpp"
+#include "../../geo/beach_surf.hpp"
 
 #include <cmath>
 #include <cstdlib>
@@ -25,7 +26,8 @@ struct ExtrasBuilder::Impl {
   std::vector<Placed> fountains; long skippedLandmark = 0;
   std::set<std::string> sent;
   bool haveDemo = false; double demoX = 0, demoZ = 0; std::string demoTile;
-  long nCliffs = 0, nFountains = 0, nWallace = 0;
+  long nCliffs = 0, nFountains = 0, nWallace = 0, nSurf = 0;
+  bool doSurf = true; std::vector<geo::beachsurf::Run> surfRuns;  // game.ts:990 beachSurfLayer: the beach + rock runs (GP_NOSURF=1: the TS `off.has('surf')`)
   const geo::TileData* tileAt(const std::string& k) const { return cd->tileAt(k); }
   void need(TileGround& out, const std::string& key, const std::string& rel) {
     if (sent.count(key)) return;
@@ -47,7 +49,9 @@ void ExtrasBuilder::init(const geo::CityData& cd, geo::City& city, const std::st
   m.doFountains = q.fountains && !envOn("GP_NOFOUNTAINS");
   m.doWallace = q.wallace && !envOn("GP_NOWALLACE");
   m.blockShare = q.cliffBlockShare;
-  if (cd.index["sea"].type == geo::Json::Num) m.sea = cd.index["sea"].n;
+  if (cd.index["sea"].type == geo::Json::Num) m.sea = cd.index["sea"].n;  // (CityData derives it from datumMsl, adapt.ts:32)
+  m.doSurf = !envOn("GP_NOSURF");
+  if (m.doSurf && m.sea) m.surfRuns = geo::beachsurf::surfRunsFromIndex(geo::beachsurf::indexShore(cd.index));  // game.ts:658-660, :992
   if (m.doCliffs && cd.index["zones"].type == geo::Json::Arr) {  // game.ts:982 cliffsLayer(scene, index.zones, ...): the zones with props.cliffs (map/adapt.ts:41, cm -> metres)
     for (const geo::Json& zn : cd.index["zones"].a) {
       if (!(zn["props"].has("cliffs") && zn["props"]["cliffs"].type == geo::Json::Bool && zn["props"]["cliffs"].b)) continue;
@@ -140,6 +144,22 @@ void ExtrasBuilder::tile(const std::string& key, int tx, int tz, TileGround& out
         m.need(out, "rockDark", "/public/rocks/textures/rock_dark_diff.jpg");
       }
     }
+  }
+  // ---- beach-surf.ts:526 beachSurfLayer.build: the surf strip along the coastline in this tile, and the rocks' spray ribbon (group 3, alphaIndex 1 / 2)
+  if (m.doSurf && m.sea && !m.surfRuns.empty()) {
+    const geo::beachsurf::SurfTile st = geo::beachsurf::surfTile(m.surfRuns, rect.x0, rect.z0, rect.x1, rect.z1, [&](double x, double z) { return m.city->terrain->rawHeightAt(x, z); }, *m.sea);
+    const std::string at = geo::jsNumberToString(rect.x0) + "," + geo::jsNumberToString(rect.z0);
+    auto add = [&](const geo::beachsurf::SurfMesh& sm, const char* name, int pri) {
+      if (sm.idx.empty()) return;
+      geo::MeshBuilder mb; mb.positions = sm.pos; mb.uvs = sm.uvs; mb.colors = sm.cols; mb.indices.assign(sm.idx.begin(), sm.idx.end());
+      Part p; p.name = std::string(name) + ":" + at; p.mat = name; p.pri = pri;
+      p.d = pack(mb, true); p.nv = p.d.P.size(); p.nt = p.d.I.size() / 3; p.mesh = toMesh(p.d, false); p.d = PackedMesh();  // (no LODs: the strip's rows are the wave's sampling)
+      if (m.debug) UtilityFunctions::print(String("GPE ") + String(key.c_str()) + " " + name + " tris=" + String::num_int64(p.nt));
+      out.parts.push_back(std::move(p));
+    };
+    add(st.spray, "rockSpray", 2);
+    add(st.surf, "beachSurf", 1);
+    if (!st.surf.idx.empty()) m.nSurf++;
   }
   // ---- fountains.ts Fountains.update: the specs of this tile (built where they stand; the pool's level is read from the City's water pieces)
   if (m.doFountains && !m.fountains.empty()) {

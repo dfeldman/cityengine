@@ -214,6 +214,8 @@ void CityPort::_job() {
       out.ground = toArrayMesh(g, simple_shader);
       R.tiles.push_back(std::move(out));
     }
+    // city.ts:2597 distantSea: the open sea past the tiles (ground_port.h distantSeaPart; here carried by the first tile, which the viewer never drops)
+    if (!simple_shader && !R.tiles.empty()) if (auto sp = gp::distantSeaPart(city)) R.tiles.front().extra.parts.push_back(std::move(*sp));
     R.vegGlbBytes = veg.stats.glbBytes; R.vegTexBytes = veg.stats.texBytes; R.vegGlbs = veg.stats.glbs;
     // the facade atlas and the wall pages the styles bind, decoded off the main thread
     auto load = [&](const std::string& rel) { return tc::load(root + rel); };

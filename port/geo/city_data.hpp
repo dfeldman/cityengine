@@ -27,6 +27,7 @@
 #include "ride/model_walks.hpp"
 #include "roofs.hpp"
 #include "terrain.hpp"
+#include "beach_surf.hpp"
 #include "terrain_tweaks.hpp"
 #include "tile.hpp"
 #include <zlib.h>
@@ -228,6 +229,8 @@ struct CityData {
     root = repoRoot; city = cityId;
     const std::string dir = root + "/public/cities/" + city + "/v3/";
     index = Json::parse(cityReadFile(dir + "index.json"));
+    // adapt.ts:32 adaptIndex: the sea's surface in the code frame, sea = -datumMsl (the bake writes datumMsl only for a city with a sea)
+    if (index["sea"].type != Json::Num && index["datumMsl"].type == Json::Num) { Json s; s.type = Json::Num; s.n = -index["datumMsl"].n; index.o.emplace_back("sea", std::move(s)); }
     regions = Json::parse(cityReadFile(root + "/src/city/regions.json"));
     TILE = index["tile"].n;
     regionId = index["region"].type == Json::Str ? index["region"].s : "";
@@ -251,6 +254,7 @@ struct CityData {
     terrain->setGrade([this](double x, double z) { return grade.at(x, z); });
     terrain->grass = [this](double x, double z, double r) { return grade.grassAt(x, z, r); };
     terrain->setCut([this](double x, double z) { return grade.cutAt(x, z); });
+    if (auto ramp = beachsurf::shoreFromIndex(index)) terrain->setShore(std::move(ramp));  // game.ts:655 the beach face (as City: city_state.hpp)
     std::vector<TerrainTweakSpec> specs = levelPlanTweaks(regionField(regions, regionId, "levelPlans"));
     { auto more = specsFromJson(regionField(regions, regionId, "terrainTweaks")); specs.insert(specs.end(), more.begin(), more.end()); }
     if (index["origin"].type == Json::Obj) {
