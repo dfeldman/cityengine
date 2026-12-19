@@ -6,6 +6,8 @@
  *
  * Lines: { runs: {kind, n, pts:[[npts, sumx, sumz, sumnx, sumnz, u0, rock]]} } per kind; { ramp: [x, z, h, out] } samples of shoreRamp(beachRuns, sea) at points round every
  * 5th coastline point of the beach runs (landward 0..110 m, seaward 0..50 m) with the data's height 3 m over the sea and a lower one.
+ * { shore: [x, z, h, out] } samples of seaShore(beachRuns, seaRings, sea) (the terrain's shore, game.ts:662: the beach face then the seabed, seaClamp) at every
+ * 7th point of the beach runs, -50..560 m seaward, at the runs' ends and past them, and a few fixed points (land, the bay, Seal Rocks).
  * { surf: {rect, name, nv, ni, sum:[pos,uv,col,idx], head:[first 24 vertices: x,y,z,u,v,r,g,b,a]} } per mesh of beachSurfLayer(...).build(_, rect) on a
  * NullEngine scene, for the 200 m tiles every 25th coastline point of the beach + waves runs falls in (at most 16), with an analytic rawHeightAt
  * (SURF_H below; the C++ test has the same). Babylon keeps positions/uvs/colors as Float32: compare with a float tolerance.
@@ -16,7 +18,7 @@ import { NullEngine } from '@babylonjs/core/Engines/nullEngine'
 import { Scene } from '@babylonjs/core/scene'
 import type { Mesh } from '@babylonjs/core/Meshes/mesh'
 import { VertexBuffer } from '@babylonjs/core/Buffers/buffer'
-import { beachRuns, beachSurfLayer, shoreRamp } from '../../src/render/beach-surf.ts'
+import { beachRuns, beachSurfLayer, seaShore, shoreRamp } from '../../src/render/beach-surf.ts'
 import { unpackPoints } from '../../src/city/package.ts'
 
 const arg = (k: string, d: string): string => process.argv.find((a) => a.startsWith(k + '='))?.slice(k.length + 1) ?? d
@@ -43,6 +45,20 @@ if (ramp && sea !== undefined) {
     const x = r.pts[i].x + r.nx[i] * s, z = r.pts[i].z + r.nz[i] * s
     lines.push({ ramp: [x, z, h, ramp(x, z, h)] })
   }
+}
+const shore = sea !== undefined ? seaShore(beach, seaRings, sea) : null
+if (shore && sea !== undefined) {
+  const hs = [sea + 2.2, sea + 0.3, sea - 1, sea - 3]
+  const put = (x: number, z: number): void => { for (const h of hs) lines.push({ shore: [x, z, h, shore(x, z, h)] }) }
+  for (const r of beach) {
+    for (let i = 0; i < r.pts.length; i += 7) for (const s of [-50, 30, 45, 60, 100, 150, 250, 330, 380, 410, 560]) put(r.pts[i].x + r.nx[i] * s, r.pts[i].z + r.nz[i] * s)
+    // the ends, and past them along the coast
+    for (const i of [0, r.pts.length - 1]) for (const s of [60, 150, 300]) for (const a of [-120, -40, 0]) {
+      const j = i === 0 ? 1 : i - 1, tx = r.pts[i].x - r.pts[j].x, tz = r.pts[i].z - r.pts[j].z, L = Math.hypot(tx, tz) || 1
+      put(r.pts[i].x + r.nx[i] * s - (tx / L) * a, r.pts[i].z + r.nz[i] * s - (tz / L) * a)
+    }
+  }
+  for (const [x, z] of [[-8700, -3481], [-9026, -1659], [1610, 278], [-4750, 1391], [-8850, -3481], [0, 0]]) put(x, z)
 }
 // beachSurfLayer.build per tile (game.ts:992: [...beachShore, ...rockShore])
 const SURF_H = (x: number, z: number): number => (sea ?? 0) + 1.5 + 2 * Math.sin(x * 0.013) * Math.cos(z * 0.021) - 0.01 * (x % 37)

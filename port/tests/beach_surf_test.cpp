@@ -35,7 +35,8 @@ int main(int argc, char** argv) {
   auto runsOf = [&](const char* kind) { return seaRings.empty() ? std::vector<Run>{} : beachRuns(zones, seaRings, hasBox ? &box : nullptr, kind); };
   const std::vector<Run> beach = runsOf("beach");
   const Ramp ramp = index["datumMsl"].type == Json::Num ? shoreRamp(beach, -index["datumMsl"].n) : nullptr;
-  long checks = 0, bad = 0, ramps = 0, nruns = 0, surfs = 0;
+  long checks = 0, bad = 0, ramps = 0, nruns = 0, surfs = 0, shores = 0;
+  const Ramp shoreFn = shoreFromIndex(index);  // game.ts:662 the terrain's shore: the beach face then the seabed (beach-surf.ts seaShore)
   // beach_surf.ts golden SURF_H and the surf runs (game.ts:992), via the same index reader the port uses (beach_surf.hpp indexShore)
   const IndexShore shore = indexShore(index);
   const std::vector<Run> surfRuns = surfRunsFromIndex(shore);
@@ -78,6 +79,12 @@ int main(int argc, char** argv) {
         const double got[9] = {m->pos[v * 3], m->pos[v * 3 + 1], m->pos[v * 3 + 2], m->uvs[v * 2], m->uvs[v * 2 + 1], m->cols[v * 4], m->cols[v * 4 + 1], m->cols[v * 4 + 2], m->cols[v * 4 + 3]};
         for (int k = 0; k < 9; k++) if (std::fabs(got[k] - h[v * 9 + k].n) > 1e-9) { fail("surf", at + " head v" + std::to_string(v) + "[" + std::to_string(k) + "] want " + jsNumberToString(h[v * 9 + k].n) + " got " + jsNumberToString(got[k])); break; }
       }
+    } else if (g.has("shore")) {
+      shores++;
+      const Json& q = g["shore"];
+      if (!shoreFn) { fail("shore", "port has no shore"); continue; }
+      const double o = shoreFn(q.a[0].n, q.a[1].n, q.a[2].n);
+      if (std::fabs(o - q.a[3].n) > 1e-9) fail("shore", "at " + jsNumberToString(q.a[0].n) + "," + jsNumberToString(q.a[1].n) + " h " + jsNumberToString(q.a[2].n) + " want " + jsNumberToString(q.a[3].n) + " got " + jsNumberToString(o));
     } else if (g.has("ramp")) {
       ramps++;
       const Json& q = g["ramp"];
@@ -88,6 +95,6 @@ int main(int argc, char** argv) {
   }
   // the index helpers the City / CityData terrains use (shoreFromIndex) give the same ramp as the runs read here
   if (const Ramp r2 = shoreFromIndex(index); (bool)r2 != (bool)ramp) fail("shoreFromIndex", "ramp presence differs");
-  std::printf("beach_surf %s: %ld checks, %ld runs, %ld ramp samples, %ld surf meshes, %ld mismatch\n", city.c_str(), checks, nruns, ramps, surfs, bad);
+  std::printf("beach_surf %s: %ld checks, %ld runs, %ld ramp samples, %ld shore samples, %ld surf meshes, %ld mismatch\n", city.c_str(), checks, nruns, ramps, shores, surfs, bad);
   return bad ? 1 : 0;
 }

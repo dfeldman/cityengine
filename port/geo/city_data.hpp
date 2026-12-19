@@ -254,7 +254,7 @@ struct CityData {
     terrain->setGrade([this](double x, double z) { return grade.at(x, z); });
     terrain->grass = [this](double x, double z, double r) { return grade.grassAt(x, z, r); };
     terrain->setCut([this](double x, double z) { return grade.cutAt(x, z); });
-    if (auto ramp = beachsurf::shoreFromIndex(index)) terrain->setShore(std::move(ramp));  // game.ts:655 the beach face (as City: city_state.hpp)
+    if (auto ramp = beachsurf::shoreFromIndex(index)) terrain->setShore(std::move(ramp));  // game.ts:655 the beach face and the seabed (as City: city_state.hpp)
     std::vector<TerrainTweakSpec> specs = levelPlanTweaks(regionField(regions, regionId, "levelPlans"));
     { auto more = specsFromJson(regionField(regions, regionId, "terrainTweaks")); specs.insert(specs.end(), more.begin(), more.end()); }
     if (index["origin"].type == Json::Obj) {

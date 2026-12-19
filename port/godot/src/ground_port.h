@@ -594,7 +594,8 @@ struct GroundBuilder {
       // GROUP.areas) covers the base ground (group 0) wherever it is drawn, even where the elevation data stands the bed over the water (Ocean Beach:
       // bars up to 2 m over the sea 100-200 m out, which drew here as a wide green field beyond the surf). Here the water is depth-tested against the
       // base ground, so every base-ground vertex under a drawn water triangle is held SEA_PORT_SINK m under that water (the draw only: heightAt is
-      // untouched; where dropDryWater left no water the ground shows, as in the TS). GP_SEASINK=0 turns it off.
+      // untouched; where dropDryWater left no water the ground shows, as in the TS). GP_SEASINK=0 turns it off. Since 2026-12-18 the Ocean Beach bars
+      // are held under the sea in both games (beach-surf.ts seaClamp); this stays for the ground a hand under the water elsewhere (beach face, bay).
       if (seaSinkWanted()) {
         const std::string base = "road:" + (city->index["ground"].type == geo::Json::Str ? city->index["ground"].s : std::string("grass"));
         const geo::TileMesh* wm = nullptr;
