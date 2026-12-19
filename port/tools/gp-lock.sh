@@ -36,8 +36,7 @@ gp_unlock() {
   rm -f "$GP_LOCK/pid"; rmdir "$GP_LOCK" 2>/dev/null
   # yield to live waiters (stale markers of dead waiters are dropped)
   local m w=0
-  for m in "$GP_LOCK".wait.*; do
-    [ -e "$m" ] || continue
+  for m in $(find "$(dirname "$GP_LOCK")" -maxdepth 1 -name "$(basename "$GP_LOCK").wait.*" 2>/dev/null); do  # (find, not a glob: zsh errors on no match)
     if kill -0 "${m##*.}" 2>/dev/null; then w=1; else rm -f "$m"; fi
   done
   [ "$w" = 1 ] && sleep "$GP_LOCK_YIELD"

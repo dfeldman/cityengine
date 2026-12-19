@@ -42,6 +42,7 @@
 #include <godot_cpp/variant/utility_functions.hpp>
 
 #include "ground_port.h"
+#include "ground_far.h"  // city.ts:1358 distantGround over the whole content box, past the drawn tiles
 #include "farmass_port.h"
 #include "shadows_port.h"
 #include "veg_port.h"
@@ -323,6 +324,8 @@ struct RidePort::Impl {
   std::deque<std::unique_ptr<TileOut>> pending;
   std::unique_ptr<TileOut> cur;      // main thread: the tile being adopted, a mesh or two per frame
   Node3D* curRoot = nullptr; size_t curIdx = 0;
+  std::optional<gp::FarGrid> farGrid;          // city.ts:1358 distantGround's posts (worker, _job) ...
+  std::unique_ptr<gp::FarGround> farGround;     // ... and its chunks past the drawn tiles (main thread; ground_far.h)
   std::unique_ptr<gp::FarMassPort> farMass;  // far-massing.ts (quality.h farMass; off by default)
   int farMassMode = 0;
   bool busy = false;
@@ -638,6 +641,7 @@ Dictionary RidePort::get_stats() const {
       m.rideCity.edgeSeen.size(), m.rideCity.gradeRefs.size(), m.buildCity.edgeSeen.size(), m.buildCity.tiles.size(), m.rideCity.tiles.size(), m.filer.edgeRefs.size(), m.tiles.size());
     s["dbg"] = String(buf);
   }
+  if (m.farGround) s["far_ground"] = String(m.farGround->stats().c_str());
   s["tiles_loaded"] = (int64_t)m.tiles.size(); s["tiles_built"] = (int64_t)m.built; s["tiles_unloaded"] = (int64_t)m.unloaded; s["tiles_dropped"] = (int64_t)m.dropped;
   s["max_frame_ms"] = m.maxFrameMs; s["max_adopt_ms"] = m.maxAdoptMs; s["max_tile_build_ms"] = m.maxTileMs;
   s["avg_tile_build_ms"] = m.built ? m.sumTileMs / (double)m.built : 0.0; s["load_ms"] = m.loadMs;
@@ -862,6 +866,7 @@ void RidePort::_job() {
     m.crowd->warm(); }
     geo::trimHeap();
     { geo::ProfTimer pt("atlas png"); m.atlasImage = tc::load(m.root + "/public/facades/atlas.png"); }
+    if (!m.simpleGround && m.ground.city && gp::farWanted()) { geo::ProfTimer pt("far ground grid"); m.farGrid = gp::farGrid(*m.ground.city, gq::cfg().groundStride, m.TILE); }  // city.ts:2596 distantGround (ground_far.h)
   } catch (const std::exception& e) { m.error = e.what(); }
   m.loadMs = nowMs() - t0;
   if (geo::profOn()) std::fprintf(stderr, "GP_PROFILE _job total %.0f ms\n", m.loadMs);
@@ -1102,6 +1107,7 @@ void RidePort::_process(double delta) {
     if (m.atlasImage.is_valid()) m.atlasTex = ImageTexture::create_from_image(m.atlasImage);
     m.gmats.atlas = m.atlasTex; m.gmats.paris = m.ground.paris;
     if (!m.simpleGround) if (Node3D* sea = gp::distantSeaNode(m.rideCity, m.gmats)) add_child(sea);  // city.ts:2597 distantSea: the open sea, owned by the city (ground_port.h)
+    if (m.farGrid) { m.farGround.reset(new gp::FarGround(std::move(*m.farGrid), m.TILE, gq::cfg().farGroundChunk)); m.farGrid.reset(); if (m.farGround->empty()) m.farGround.reset(); }  // city.ts:2596 distantGround past the tiles
     // the placeholder rider (TS frame, child of this node): a box bike and a capsule body
     m.rider = memnew(Node3D); m.rider->set_name("rider"); add_child(m.rider);
     if (bp::enabled()) m.blobs.init(this);
@@ -1333,6 +1339,7 @@ void RidePort::_process(double delta) {
         if (m.trams) m.trams->tileOut((long)it->first.first * 100003L + it->first.second);
         if (m.crowdF) m.crowdF->dropDinerSeats((long)it->first.first * 100003L + it->first.second);  // cafe-diners.ts dropTile
         gp::entDropTile(m.simRoot, (long)it->first.first * 100003L + it->first.second);  // street-entertainers.ts layer release
+        if (m.farGround) m.farGround->tileOut(it->first.first, it->first.second);  // the far ground's cells come back where the tile's own ground went
         m.tiles.erase(it); m.unloaded++;
         break;
       }
@@ -1414,12 +1421,14 @@ void RidePort::_process(double delta) {
         if (m.trams) m.trams->tileIn((long)k.first * 100003L + k.second, t.rails, t.tramStops);
         if (m.crowdF) m.crowdF->setDinerSeats((long)k.first * 100003L + k.second, t.extra.seats);  // cafe-diners.ts setTile: the tile's taken chairs (an empty list clears a rebuilt tile's)
         gp::entSetTile(m.simRoot, (long)k.first * 100003L + k.second, t.extra.entSpots);  // street-entertainers.ts layer build: the tile's acts
+        if (m.farGround) m.farGround->tileIn(k.first, k.second);  // the tile's own ground is in: its far-ground cells go
         m.tiles[k] = m.curRoot; m.built++; m.sumTileMs += t.ms; m.maxTileMs = std::max(m.maxTileMs, t.ms);
         m.cur.reset(); m.curRoot = nullptr;
       }
       if (nowMs() - a0 > (m.startReleased ? ADOPT_MS : ADOPT_HOLD_MS)) break;  // (during the start hold the rider waits on this tile: a bigger budget)
     }
     m.fAdopt = nowMs() - a0; m.fStream = nowMs() - f0; m.maxAdoptMs = std::max(m.maxAdoptMs, m.fAdopt);
+    if (m.farGround) m.farGround->frame(this, m.gmats);  // the far ground's chunks, rebuilt where tiles came or went (FAR_BUILD_MS)
   }
 
   // ---- the rider and the chase camera (TS frame -> Godot world: z negated) ----

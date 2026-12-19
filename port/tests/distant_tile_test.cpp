@@ -15,6 +15,30 @@ int main(int argc, char** argv) {
   City& c = *B.c;
   if (c.pt.heights.empty()) { std::printf("no coarse grid in %s\n", city.c_str()); return 2; }
   std::optional<PackedTerrain> pt = c.pt;
+  {  // ground_distant.h farGrid (the far ground past the tiles, ground_far.h) against distantGround over contentBounds(pkg): every post the same, less the sink
+    auto boxOf = [](const Json& j) -> std::optional<Box> { if (j.type != Json::Obj) return std::nullopt; return Box{j["x0"].n, j["x1"].n, j["z0"].n, j["z1"].n}; };
+    const auto box = contentBounds(boxOf(c.index["box"]), boxOf(c.index["contentBox"]));
+    const auto fg = gp::farGrid(c, 1, c.TILE);
+    if (!fg || !distantGround(*c.terrain, pt, box)) { std::printf("farGrid: nothing\n"); return 2; }
+    long fchk = 0, fbad = 0, fcells = 0;
+    for (auto& kv : distantChunks->chunks) {
+      const DistantChunk& ch = kv.second;
+      for (size_t k = 0; k < ch.id.size(); k++) if (ch.id[k] >= 0) {
+        const long pc = (long)(ch.c0 + (double)(k % (size_t)ch.W)), pr = (long)(ch.r0 + std::floor((double)k / ch.W));
+        fchk++;
+        const bool in = pc >= fg->ca && pc <= fg->ca + fg->nc && pr >= fg->ra && pr <= fg->ra + fg->nr;
+        const double got = in ? (double)fg->at(pc, pr) + gp::DISTANT_PORT_SINK : NAN;
+        if (!in || std::fabs(got - ch.pos[(size_t)ch.id[k] * 3 + 1]) > 1e-3) { fbad++; if (fbad < 6) std::printf("  FAR MISMATCH post %ld,%ld got %.4f want %.4f\n", pc, pr, got, (double)ch.pos[(size_t)ch.id[k] * 3 + 1]); }
+      }
+      fcells += (long)ch.idx.size() / 6;
+    }
+    if (fcells != fg->nc * fg->nr) { fbad++; std::printf("  FAR cells %ld, distantGround %ld\n", fg->nc * fg->nr, fcells); }
+    // stride 2 (the mobile tier): the posts land on every tile edge, so no 40 m cell straddles one
+    const auto f2 = gp::farGrid(c, 2, c.TILE);
+    const double ex = std::fmod(std::fabs(f2->x0), c.TILE), ez = std::fmod(std::fabs(f2->z0), c.TILE);
+    if (std::fmod(ex, f2->step) > 1e-6 || std::fmod(ez, f2->step) > 1e-6) { fbad++; std::printf("  FAR stride 2 grid %.0f,%.0f off the tile edges\n", f2->x0, f2->z0); }
+    std::printf("far_grid %s: %ld/%ld posts match distantGround over contentBounds, %ld cells %ld mismatch\n", city.c_str(), fchk - fbad, fchk, fcells, fbad);
+  }
   if (!distantGround(*c.terrain, pt, std::nullopt)) { std::printf("distantGround: nothing\n"); return 2; }
   std::vector<PackedEdge> all;
   for (const std::string& k : B.order) if (const auto* es = c.edgesIn.find(k)) all.insert(all.end(), es->begin(), es->end());
