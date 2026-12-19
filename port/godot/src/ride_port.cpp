@@ -1394,7 +1394,10 @@ void RidePort::_process(double delta) {
       } else if (m.curIdx < np) {
         const gp::Part& pt = t.extra.parts[m.curIdx - nb];
         m.trisBy[pt.mat + (pt.tag.empty() ? "" : "/" + pt.tag)] += pt.nt * std::max<int64_t>(1, pt.ninst);
-        m.curRoot->add_child(gp::makeNode(pt, sp::isShadowPart(pt) ? sp::material(pt.mat) : m.gmats.get(pt), String(pt.name.c_str())));
+        Node* pn = gp::makeNode(pt, sp::isShadowPart(pt) ? sp::material(pt.mat) : m.gmats.get(pt), String(pt.name.c_str()));
+        m.curRoot->add_child(pn);
+        // debug: GP_HIDE=a,b hides every streamed ground part whose name|mat contains one of them (as city_port.cpp; a token ending in $ must end it: |road:grass$)
+        if (const char* h = std::getenv("GP_HIDE")) { const std::string key2 = pt.name + "|" + pt.mat; std::string tok; for (const char* c = h;; c++) { if (*c == ',' || !*c) { if (!tok.empty() && (tok.back() == '$' ? key2.size() >= tok.size() - 1 && key2.compare(key2.size() - (tok.size() - 1), tok.size() - 1, tok, 0, tok.size() - 1) == 0 : key2.find(tok) != std::string::npos)) { if (Node3D* n3 = Object::cast_to<Node3D>(pn)) n3->hide(); } tok.clear(); if (!*c) break; } else tok += *c; } }
       } else if (m.curIdx < total) {
         vp::Group& g = t.veg.groups[m.curIdx - np];
         m.trisBy[g.kind == 1 ? "palms" : g.kind == 2 ? "plants" : g.kind == 3 ? "crowns" : "trees"] += (int64_t)g.n * g.tris;  // cumulative instance tris (not what one frame draws)

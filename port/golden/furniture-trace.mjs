@@ -34,6 +34,7 @@ const tiles = await page.evaluate(async ({ CITY, WANT, PREPARE }) => {
   const index = await (await fetch(base + 'index.json')).json()
   const meta = { ...g.pkg }; delete meta.edges; delete meta.areas
   const c = new g.constructor(g.scene, meta, g.atlas, g.assets)
+  c.terrain.shore = g.terrain.shore  // the game's shore (game.ts:662 seaShore: beach face + seabed held under the sea), as layers.mjs
   c.pickable = true // keeps the CPU copy of the vertex data (buildSteps' last pass clears it otherwise)
   let prep = (t) => t
   if (PREPARE) {

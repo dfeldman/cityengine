@@ -24,6 +24,7 @@ const recs = await page.evaluate(async ({ CITY, MAXT }) => {
   const index = await (await fetch(base + 'index.json')).json()
   const meta = { ...g.pkg }; delete meta.edges; delete meta.areas
   const c = new g.constructor(g.scene, meta, g.atlas, g.assets)
+  c.terrain.shore = g.terrain.shore  // the game's shore (game.ts:662 seaShore: beach face + seabed held under the sea), as layers.mjs
   const warn = console.warn; console.warn = () => {}
   const tds = []
   for (const t of index.tiles) {

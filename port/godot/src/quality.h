@@ -94,6 +94,8 @@ struct Cfg {
   bool fringe = true;           // fringe.ts: the far buildings the bake packs beyond the box (`lod: far`) as plain massing (ride_port.cpp, geo/fringe.hpp); GP_NOFRINGE=1 kills it
   bool terraces = true;         // terraces.ts: café tables, chairs, pots and boards in front of every Paris café (terraces_port.cpp); both profiles
   bool shopInteriors = true;    // shop-interiors.ts: the traced room behind each ground-floor shop window (the facade shader's SHOP_IM; shop_interiors_port.h); GP_NOINTERIORS=1 kills it. mobile off (a 50-layer array, a list scan per window pixel)
+  int grass = 2;                // grass-glsl.ts setGrassDetail (game.ts:513 Auto: 2, the ultra (phone) tier 1; 0 = the flat green): GRASS_DETAIL of the base grass ground (road-material.ts GRASS_GROUND) and the areas' lawns (facade-material.ts GRASS_AREAS). mobile 1
+  int grassNear = -1;           // grass-near.ts cards + shells round the rider (game.ts:1176): -1 Auto (desktop at grass 2: high, medium past 3.5 MP), 0 off, 1 medium, 2 high; GP_GRASSQ=high|medium wins. mobile 0 (the TS ultra tier has none)
   bool shopSigns = true;        // signs.ts: shop fascias, blades, corner plaques / street blades, landmark plates (signs_port.cpp); both profiles
   double signRange = 2;         // signs.ts:399 range: tiles from the camera's tile that show their signs (the shader hides the rest)
   int signLetters = 1;          // 0 = boards without lettering (glyph quads off)
@@ -151,6 +153,7 @@ inline Cfg mobile() {
   c.msaa = 2;                   // a tiler resolves MSAA in tile memory: 2x is nearly free on an iPhone GPU, 4x costs a wider tile (re-measure on device)
   c.glowLevels = 0x0C;          // two mid levels only: 2 blur chains instead of 4
   c.shopInteriors = false;
+  c.grass = 1; c.grassNear = 0; // game.ts:513 the ultra tier's grass detail 1 (the simple set), and no near-field grass (game.ts:1180 desktop only)
   c.cliffBlockShare = 0.4;      // half the crags (10 tris each): the rock cells stay
   c.blobRange = 70;
   c.leafNear = 14; c.leafFar = 40;  // the fleck noise is the costly fragment work: close only, a plain ellipse beyond
@@ -189,6 +192,7 @@ inline bool setField(Cfg& c, const std::string& k, double v) {
   else if (k == "farClusters") c.farClusters = v != 0; else if (k == "farClusterMinH") c.farClusterMinH = v; else if (k == "balloons") c.balloons = v != 0; else if (k == "balloonRange") c.balloonRange = v; else if (k == "ferris") c.ferris = v != 0; else if (k == "ferrisRange") c.ferrisRange = v; else if (k == "ivy") c.ivy = v != 0; else if (k == "ivyRange") c.ivyRange = v;
   else if (k == "mosaicLift") c.mosaicLift = v;
   else if (k == "shopInteriors") c.shopInteriors = v != 0;
+  else if (k == "grass") c.grass = (int)v; else if (k == "grassNear") c.grassNear = (int)v;
   else if (k == "mosaics") c.mosaics = v != 0; else if (k == "mosaicSquare") c.mosaicSquare = v;
   else if (k == "dogs") c.dogs = v != 0; else if (k == "dogMax") c.dogMax = (int)v; else if (k == "flags") c.flags = v != 0; else if (k == "flagSegs") c.flagSegs = (int)v; else if (k == "flagWind") c.flagWind = v; else if (k == "statues") c.statues = v != 0; else if (k == "vases") c.vases = v != 0; else if (k == "statueRange") c.statueRange = v; else if (k == "statueMaxLoaded") c.statueMaxLoaded = (int)v; else if (k == "statueMaxPlaced") c.statueMaxPlaced = (int)v; else if (k == "statueLodMin") c.statueLodMin = (int)v;
   else if (k == "aircraft") c.aircraft = v != 0; else if (k == "aircraftScale") c.aircraftScale = v; else if (k == "birds") c.birds = v != 0; else if (k == "birdCap") c.birdCap = (int)v; else if (k == "birdDraw") c.birdDraw = v; else if (k == "critters") c.critters = v != 0; else if (k == "critterCap") c.critterCap = (int)v; else if (k == "critterDraw") c.critterDraw = v;

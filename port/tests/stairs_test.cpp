@@ -10,7 +10,7 @@ using namespace geo;
 int main(int argc, char** argv) {
   std::unique_ptr<stairs::StairsLayer> layer;
   auto build = [&](lt::Bake& B, const Near& near, const Rect& rect, const std::string&) {
-    if (!layer) { layer.reset(new stairs::StairsLayer()); layer->terrain = B.c->terrain.get(); layer->special = lyon::specialStairway; if (B.c->regionId != "paris") layer->named = {"Lyon Street"}; }
+    if (!layer) { layer.reset(new stairs::StairsLayer()); layer->terrain = B.c->terrain.get(); layer->special = lyon::specialStairway; for (const Json& r : B.c->region["rainbowStairs"].a) { const Point q = B.c->proj->toLocal({r["lat"].n, r["lon"].n}); layer->painted.push_back({q.x, q.z, r["radius"].n}); } if (B.c->regionId != "paris") layer->named = {"Lyon Street"}; }
     return layer->build(near, rect);
   };
   return lt::run(argc, argv, "stairs", build);

@@ -199,6 +199,7 @@ struct LayersShared {
   geo::grassnear::Plan plan;
   geo::grassnear::Quality quality = geo::grassnear::GN::medium;
   bool grassBuilt = false;
+  bool autoQ = false;  // game.ts:1178 `big`: the near grass's quality waits for the window (medium past 3.5 MP)
   Ref<ImageTexture> maskTex, heightTex, bladeTex;
   Ref<ShaderMaterial> shellMat, cardMat[2];
   MultiMeshInstance3D* nodes[3] = {nullptr, nullptr, nullptr};
@@ -267,9 +268,15 @@ void LayerBuilder::init(const geo::CityData& cd, geo::City& city, const std::str
   if (envOn("GP_NOQUAYS")) m.doLayers = false;
   if (envOn("GP_NOTUNNELS")) m.doTunnels = false;
   if (envOn("GP_NOGRASS")) m.doGrass = false;
+  // game.ts:1176 grassNear: `?grassnear=0|1|2` (here --q.grassNear) wins; Auto is desktop at grass detail 2 only (mobile: none), high
+  // unless the canvas passes 3.5 MP (decided in buildGrass, once the window's size is known). GP_GRASSQ=high|medium wins over both.
+  const int gnq = gq::cfg().grassNear;
+  if (gnq == 0 || (gnq < 0 && gq::cfg().grass < 2)) m.doGrass = false;
   sh->grassOn = m.doGrass;
   if (m.doGrass) {
-    sh->quality = std::getenv("GP_GRASSQ") && std::string(std::getenv("GP_GRASSQ")) == "high" ? geo::grassnear::GN::high : geo::grassnear::GN::medium;
+    const char* gqe = std::getenv("GP_GRASSQ");
+    sh->quality = gqe && std::string(gqe) == "high" ? geo::grassnear::GN::high : gqe && std::string(gqe) == "medium" ? geo::grassnear::GN::medium : gnq == 1 ? geo::grassnear::GN::medium : geo::grassnear::GN::high;
+    sh->autoQ = !gqe && gnq < 0;
     sh->mask.reset(new geo::grassmask::GrassMask(geo::grassmask::Options{nullptr, nullptr, [s = sh.get()](double x, double z) { return s->heightAt(x, z); }, nullptr}));
   }
   if (m.doLayers) {
@@ -286,6 +293,7 @@ void LayerBuilder::init(const geo::CityData& cd, geo::City& city, const std::str
       for (uint32_t i : so.indices) out.indices.push_back(i + base);
     };
     m.stairs->drawnBy = [&city](double x, double z) { return city.inCover && city.inCover(x, z); };  // game.ts:1770 City.inCover
+    for (const geo::Json& r : city.region["rainbowStairs"].a) { const geo::Point q = city.proj->toLocal({r["lat"].n, r["lon"].n}); m.stairs->painted.push_back({q.x, q.z, r["radius"].n}); }  // game.ts: Region rainbowStairs (stairs.ts:215)
     if (!m.paris) m.stairs->named = {"Lyon Street"};  // game.ts: SF_STAIRWAYS (landmarks/sf/stairways.ts) handed to stairsLayer
   }
   if (m.doTunnels) m.T.reset(new geo::tunnels::Tunnels(city.terrain.get(), city.regionId == "san-francisco" ? geo::sftunnels::SF_TUNNELS() : std::map<std::string, geo::tunnels::TunnelStyle>()));  // game.ts:1764
@@ -529,6 +537,11 @@ void LayersShared::tunnelFrame(const Vector3& cam) {
 
 void LayersShared::buildGrass(Node* anchor) {
   using namespace geo::grassnear;
+  if (autoQ) {  // game.ts:1178 big = engine render width x height > 3.5e6 (the 3D viewport: the window x scale3d)
+    const Window* w = anchor->get_tree() ? anchor->get_tree()->get_root() : nullptr;
+    const double sc = gq::cfg().scale3d > 0 ? gq::cfg().scale3d : 1.0;
+    if (w && (double)w->get_size().x * w->get_size().y * sc * sc > 3.5e6) quality = geo::grassnear::GN::medium;
+  }
   plan = geo::grassnear::plan(quality);
   Ref<Image> mi = Image::create_empty(geo::grassmask::GM::window, geo::grassmask::GM::window, false, Image::FORMAT_R8);
   maskTex = ImageTexture::create_from_image(mi);
@@ -615,8 +628,10 @@ void LayersShared::grassFrame(const Vector3& cam, double seconds) {
   const Vector3 o(mask->origin.x, mask->origin.z, mask->origin.size), cm(cam.x, 0, cam.z);
   auto set = [&](const Ref<ShaderMaterial>& m) {
     if (m.is_null()) return;
-    m->set_shader_parameter("uSky", Vector3(0.42f, 0.47f, 0.58f)); m->set_shader_parameter("uSunCol", Vector3(1.16f, 1.05f, 0.87f)); m->set_shader_parameter("uSunDir", Vector3(0.42f, 0.72f, -0.55f));
-    m->set_shader_parameter("uFog", Vector3(0.72f, 0.76f, 0.82f)); m->set_shader_parameter("uFogD", 0.0012f); m->set_shader_parameter("uExpo", 1.0f);
+    // game.ts:1201 near.setLight(DAYLIGHT.sun.negate(), { sky, sunCol, fog, fogD, expo: 1 })
+    const geo::daylight::State& L = lk::state();
+    m->set_shader_parameter("uSky", lk::v3(L.d.skyColour)); m->set_shader_parameter("uSunCol", lk::v3(L.d.sunColour)); m->set_shader_parameter("uSunDir", -lk::v3(L.d.sun));
+    m->set_shader_parameter("uFog", lk::v3(L.d.fogColour)); m->set_shader_parameter("uFogD", (float)L.d.fogDensity); m->set_shader_parameter("uExpo", 1.0f);
     m->set_shader_parameter("uCam", cm); m->set_shader_parameter("uMaskO", o);
   };
   set(shellMat); set(cardMat[0]); set(cardMat[1]);

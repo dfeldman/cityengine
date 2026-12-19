@@ -6,9 +6,10 @@
 // Emulating Babylon's rendering groups (depth cleared between groups, painted layers do not write depth): every painted layer is lifted a few cm
 // (LIFT_*), drawn with depth_draw_never and a render_priority in ground order; the base ground and the pavements write depth. The depth-only
 // "occluder" copies exist only to undo that clear, so they are dropped here.
-// TODO(city.ts): grass base uses the plain road shader (GRASS_GROUND wrapper needs the grass-mask machinery); shop interiors/litter are off (tier).
+// The base grass ground is road-material.ts GRASS_GROUND, the areas' lawns facade-material.ts GRASS_AREAS, at gq::cfg().grass (grass-glsl.ts GRASS_DETAIL). TODO(city.ts): litter off (tier).
 #pragma once
 #include "look_port.h"
+#include "quality.h"  // gq::cfg().grass (grass-glsl.ts GRASS_DETAIL)
 #include "../../geo/prepare.hpp"  // lm::packedIds
 #include "../../geo/clocks.hpp"  // clocks.ts: the street clocks' hands
 #include "tex_compress.h"
@@ -70,7 +71,19 @@ constexpr double LIFT_BEACH = 0.25;  // (tunable: the sand layer on a sloped sho
 constexpr double LIFT_AREAS = 0.02, LIFT_ROAD = 0.04, LIFT_MARKINGS = 0.10;
 constexpr int PRI_SHADOW_LM = -4, PRI_SHADOW_SOFT_LM = -3;  // = shadows_port.h PRI_SHADOW / PRI_SHADOW_SOFT
 inline bool sp_lm_enabled() { const char* e = std::getenv("GP_NOBAKEDSHADOWS"); return !(e && *e && std::string(e) != "0"); }
-constexpr int PRI_BASE = -10, PRI_AREAS = -9, PRI_ROAD = -8, PRI_MARK = -7, PRI_WALK = -6, PRI_WATER = -5;
+constexpr int PRI_BASE = -15, PRI_AREAS = -14, PRI_ROAD = -8, PRI_MARK = -7, PRI_WALK = -6, PRI_WATER = -5;
+// the areas group in the TS draw order (city.ts:1955 rank: 'areas:' then 'corridor:' then the rest, ties in creation order: the plain areas,
+// then the sand, then the paged squares, city.ts:4684/4711/4725): Godot sorts one priority's opaque draws by shader and depth, not by node
+// order, so each gets its own (one priority for all let the lawn of the areas mesh paint over Ocean Beach's sand, 2026-12-18)
+constexpr int PRI_AREAS_SAND = -13, PRI_AREAS_PAGED = -12, PRI_CORRIDOR = -11, PRI_TRAIL = -10;
+// a painted layer's priority by its material (`road:<surface>:layer:<kind>`)
+inline int areaLayerPri(const std::string& mat) {
+  if (mat.find(":layer:beach") != std::string::npos) return PRI_AREAS_SAND;
+  if (mat.find(":layer:square-") != std::string::npos) return PRI_AREAS_PAGED;
+  if (mat.find(":layer:corridor") != std::string::npos) return PRI_CORRIDOR;
+  if (mat.find(":layer:trail") != std::string::npos) return PRI_TRAIL;
+  return PRI_AREAS;
+}
 
 struct PackedMesh {
   PackedVector3Array P, N; PackedVector2Array U, U2; PackedFloat32Array C; PackedColorArray Col; PackedInt32Array I;
@@ -262,7 +275,7 @@ inline Kind classify(const std::string& name, const std::string& mat) {
     if (startsWith(name, "flatroad:")) { k.lift = LIFT_FLATROAD; k.pri = PRI_ROAD; k.tag = "flat"; return k; }  // writes depth: may stand proud of the ground
     if (startsWith(name, "lidroad:")) { k.pri = PRI_ROAD; k.tag = "lid"; return k; }                          // a road on a lid / deck: at its own height
     if (mat.find(":layer:carriage") != std::string::npos) { k.layer = true; k.lift = LIFT_ROAD; k.pri = PRI_ROAD; return k; }
-    if (mat.find(":layer:") != std::string::npos) { k.layer = true; k.lift = mat.find(":layer:beach") != std::string::npos ? LIFT_BEACH : LIFT_AREAS; k.pri = PRI_AREAS; return k; }  // corridor, trail, beach, square-*
+    if (mat.find(":layer:") != std::string::npos) { k.layer = true; k.lift = mat.find(":layer:beach") != std::string::npos ? LIFT_BEACH : LIFT_AREAS; k.pri = areaLayerPri(mat); return k; }  // corridor, trail, beach, square-*
     k.pri = PRI_BASE; return k;  // the base ground (and lid tops)
   }
   k.skip = true;
@@ -574,6 +587,7 @@ struct GroundBuilder {
       geo::INSTANCES.erase(&F.furniture);  // a stale table from an earlier tile that had this builder's address
       std::string furnErr;
       geo::LAMP_NIGHT = lamps::wanted();  // facade-material.ts NIGHT as lamp-glow.ts reads it (0: day, or GP_NOLAMPS=1)
+      geo::GRASS_DETAIL = gq::cfg().grass;  // grass-glsl.ts getGrassDetail: 0 lays no grass codes in the areas' colour alpha (city.ts:381 grassKind)
       geo::TileBuild T = geo::buildTileFull(*city, key, F, &furnErr);
       for (double id : city->lightsIn(key)) out.lit.push_back(id);
       // clocks.ts Clocks.raise (city.ts:6806): each street clock's two hands, baked at their dial on the same ground; clock-hands-port.gdshaderinc turns them with the time
@@ -860,6 +874,11 @@ struct GroundMats {
       if (variant == "layer:corridor") defs += paris ? "#define PAVE 2\n" : "#define PAVE 1\n";
       if (carriage) defs += paris ? "#define KERB 2\n" : "#define KERB 1\n";
       if (surface == "cobblestone" && (variant.empty() || carriage)) defs += "#define COBBLE 1\n";
+      // road-material.ts:939 GRASS_DETAIL / GRASS_GROUND: the base ground (surface grass, no variant; the distant ground's too) is grass-glsl.ts unkempt grass
+      const int gd = gq::cfg().grass;
+      const bool grassGround = surface == "grass" && variant.empty() && gd > 0;
+      defs += "#define GRASS_DETAIL " + std::to_string(gd) + "\n";
+      if (grassGround) defs += "#define GRASS_GROUND 1\n";
       m->set_shader(shaderFor("road-material", defs, k.layer, false, false));
       m->set_shader_parameter("surfaceTex", texOf("roads/" + surface));
       m->set_shader_parameter("pageMetres", 6.0f);
@@ -871,7 +890,10 @@ struct GroundMats {
       look(m);
     } else if (startsWith(p.mat, "facade:")) {
       const bool ground = p.mat == "facade:brutalist:ground";
-      m->set_shader(shaderFor("facade-material", ground ? "#define GRASS_AREAS 1\n#define PLAZA_AREAS 1\n#define LITTER_SITE -1\n" : "#define LITTER_SITE 2\n", k.layer, false, false));
+      // facade-material.ts:1100 GRASS_DETAIL, GRASS_AREAS (the "ground" variant: the areas' lawns by the type in the colour alpha's fraction)
+      const int gd = gq::cfg().grass;
+      const std::string gdef = "#define GRASS_DETAIL " + std::to_string(gd) + "\n";
+      m->set_shader(shaderFor("facade-material", ground ? gdef + (gd > 0 ? "#define GRASS_AREAS 1\n" : "") + "#define PLAZA_AREAS 1\n#define LITTER_SITE -1\n" : gdef + "#define LITTER_SITE 2\n", k.layer, false, false));
       m->set_shader_parameter("wallTex", texOf("walls/" + geo::wallPageOf("brutalist")));
       if (atlas.is_valid()) m->set_shader_parameter("atlasTex", atlas);
       m->set_shader_parameter("stoneKind", 0.0f); m->set_shader_parameter("pageCourses", 0.0f);
@@ -983,6 +1005,7 @@ struct GroundMats {
         kv.second->set_shader_parameter("time", fixed && *fixed ? (float)std::atof(fixed) : (float)std::fmod(seconds, 3600.0));
         kv.second->set_shader_parameter("light", (float)(1 - 0.72 * lk::state().NIGHT));
       }
+      else if (startsWith(kv.first, "road:grass|") || startsWith(kv.first, "facade:brutalist:ground|")) kv.second->set_shader_parameter("grassTime", (float)std::fmod(seconds, 3600.0));  // grass-glsl.ts:110 bindGrass (wrapped hourly)
       else if (startsWith(kv.first, "fountain|")) kv.second->set_shader_parameter("time", (float)std::fmod(seconds, 3600.0));  // (the TS clock is performance.now() / 1000)
       else if (startsWith(kv.first, "water") ) {  // water.ts material(): time and light per frame; the pool's Fresnel needs the camera
         kv.second->set_shader_parameter("time", (float)std::fmod(seconds, 3600.0));
