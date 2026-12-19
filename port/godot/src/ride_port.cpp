@@ -1216,6 +1216,7 @@ void RidePort::_process(double delta) {
     }
     { const char* cb = std::getenv("GP_CROWDBOXES"); if (!(cb && *cb && std::string(cb) != "0")) m.crowdF.reset(new cityport::CrowdFleet(m.simRoot, paris, m.rider, !m.simpleGround && m.ground.terraces.wantsDiners() ? gq::cfg().cafeDinerBodies : 0, m.scoot ? RIDE_VARIANTS : 0)); }
     // game.ts:4129 the rider's bump on a walker's dog / lead reads the dog where it is drawn (dog-walks.ts:103); the banner for the HUD (game.ts:4144)
+    m.loop->leadTest = std::getenv("GP_LEADTEST") != nullptr;  // (test aid, off by default) see Loop::leadTest
     m.loop->dogWhere = [mp](int id, double& x, double& z, double& h, double hand[2]) { const cityport::DogsPort* d = mp->crowdF ? mp->crowdF->dogs() : nullptr; return d && d->where(id, x, z, h, hand); };
     m.loop->bumped = [mp](const geo::game::Bump& b) {
       const auto t = geo::game::bumpBanner(b, mp->region == "paris"); mp->bumpSeq++; mp->bumpTitle = t.first; mp->bumpSub = t.second;
@@ -1449,7 +1450,10 @@ void RidePort::_process(double delta) {
       {  // (test aid) GP_SHOT_LOOK=x,y,z (TS frame): the chase camera turns to that point, to photograph a sight beside the route
         static const char* lk = std::getenv("GP_SHOT_LOOK"); static double lx, ly, lz; static const bool lok = lk && std::sscanf(lk, "%lf,%lf,%lf", &lx, &ly, &lz) == 3;
         static const char* sc = std::getenv("GP_SHOT_CAM"); static double cxx, cyy, czz; static const bool cok = sc && std::sscanf(sc, "%lf,%lf,%lf", &cxx, &cyy, &czz) == 3;  // (test aid, off by default) GP_SHOT_CAM=x,y,z (TS frame): the shot camera stands there instead of on the chase rig
+        static const char* fv = std::getenv("GP_SHOT_FOV"); static const double fovd = fv ? std::atof(fv) : 0.0;  // (test aid, off by default) GP_SHOT_FOV=degrees (vertical): a telephoto, to read a far sign
+        if (fovd > 0) cam->set_fov((float)fovd);
         if (lok) cam->look_at_from_position(cok ? Vector3((float)cxx, (float)cyy, (float)-czz) : cam->get_global_position(), Vector3((float)lx, (float)ly, (float)-lz), Vector3(0, 1, 0));
+        else if (cok) { const Vector3 at((float)cxx, (float)cyy, (float)-czz); cam->look_at_from_position(at, at + (-cam->get_global_transform().basis.get_column(2)), Vector3(0, 1, 0)); }  // CAM alone: stand there, keep the chase heading
       }
     }
   }

@@ -197,7 +197,7 @@ void SignsBuilder::landmarkSigns(const std::string& name, int tx, int tz, const 
       mb->uvs2.resize(mb->vertexCount() * 2, 0.0);
       for (size_t i = from; i < mb->vertexCount(); i++) { mb->uvs2[i * 2] = q.x; mb->uvs2[i * 2 + 1] = q.z; }
     }
-    if (m.debug && q.lit != "none" && n >= 0) std::fprintf(stderr, "[lmsigns] lit %s '%s' at x=%.1f y=%.1f z=%.1f heading=%.2f\n", q.lit.c_str(), q.text.c_str(), q.x, q.y, q.z, q.heading);
+    if (m.debug && (q.lit != "none" || std::getenv("GP_SIGNDEBUG")) && n >= 0) std::fprintf(stderr, "[lmsigns] lit %s '%s' at x=%.1f y=%.1f z=%.1f heading=%.2f h=%.2f cut=%d\n", q.lit.c_str(), q.text.c_str(), q.x, q.y, q.z, q.heading, q.h, cutM);
     if (n < 0) skipped++; else quads += n;
   }
   if (!ext.indices.empty()) {

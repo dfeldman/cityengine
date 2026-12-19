@@ -130,6 +130,7 @@ class GameLoop {
   std::function<void(const Bump&)> bumped;
   /** game.ts:4129 dogs?.where(w.id): walker id's dog as drawn, and the hand on its lead; false = not drawn (the crowd's dogAt and the walker's own place stand in) */
   std::function<bool(int id, double& x, double& z, double& heading, double hand[2])> dogWhere;
+  bool leadTest = false;  // (test aid, GP_LEADTEST=1; port-only) the rider's box is tested as lying across the lead's midpoint, so a hand-to-dog lead crossing fires live (it is a rare geometry in an ordinary ride)
   Stats stats;
   double simT = 0;  // sim seconds; `now` below is in ms (performance.now())
 
@@ -364,8 +365,13 @@ class GameLoop {
         if (!hit && w.dog) {
           double dx = w.dogAt.x, dz = w.dogAt.z, dh = w.heading, hand[2] = {w.at.x, w.at.z};
           if (dogWhere && !dogWhere(w.id, dx, dz, dh, hand)) { dx = w.dogAt.x; dz = w.dogAt.z; dh = w.heading; hand[0] = w.at.x; hand[1] = w.at.z; }
-          if (sim::overlap(riderNow->box, sim::boxOf(dx, dz, dh, sim::SIZE_dog))) { hit = Point{dx, dz}; what = "dog"; stats.dogHits++; }
-          else if (sim::segmentHits(riderNow->box, hand[0], hand[1], dx, dz)) { hit = Point{(hand[0] + dx) / 2, (hand[1] + dz) / 2}; what = "dog's lead"; stats.leadHits++; }
+          sim::Box rb = riderNow->box;
+          if (leadTest) {  // slide the box along the lead to the first spot clear of the dog's own box (a free gap, if the lead has one)
+            const double lx = dx - hand[0], lz = dz - hand[1], L = std::hypot(lx, lz); const sim::Box db = sim::boxOf(dx, dz, dh, sim::SIZE_dog);
+            for (double t = 0.02; t < L; t += 0.01) { const sim::Box c = sim::boxOf(hand[0] + lx * t / L, hand[1] + lz * t / L, std::atan2(-lz, lx), sim::Size{1.8, 0.02}); if (!sim::overlap(c, db)) { rb = c; break; } }
+          }
+          if (sim::overlap(rb, sim::boxOf(dx, dz, dh, sim::SIZE_dog))) { hit = Point{dx, dz}; what = "dog"; stats.dogHits++; }
+          else if (sim::segmentHits(rb, hand[0], hand[1], dx, dz)) { hit = Point{(hand[0] + dx) / 2, (hand[1] + dz) / 2}; what = "dog's lead"; stats.leadHits++; }
         }
         if (!hit) continue;
         graceUntil = now + GRACE_MS; stats.collisions++; stats.pedHits++;
