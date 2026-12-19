@@ -1,0 +1,89 @@
+// foliage_lit.h — the trees' and GLB statues' own lights (vegetation.ts:850 foliageLights; statues.ts:268 "PBR, as the trees and the GLB
+// statues are lit"), as an unshaded spatial shader that lights itself.
+//
+// Why not StandardMaterial3D under the scene's Sun + ambient: Godot reads a Light3D's colour and the Environment's ambient colour as sRGB
+// and linearises them, while Babylon's PBR uses a light's diffuse as a LINEAR multiplier. The shared ambient (~0.34..0.49) became
+// ~0.09..0.21 linear, the shaded side of every crown lost ~3x, and the TS foliage lights are brighter again (sky x1.5, ground x1.6, sun x1.6).
+// Measured 2026-12-19, Tuileries, foliage mean sRGB before the grade: port 47,44,28 vs TS-equivalent far brighter (graded TS 53,53,26 vs port 29,29,12).
+// Also: a glTF baseColorFactor / Babylon PBR baseColor is linear; StandardMaterial3D::set_albedo linearised it again (dark bronze went near black).
+//
+// Lighting, as Babylon PBR with no environment texture computes it (linear): albedo * (1 - metallic) * (hemi + sun * max(N.L, 0)),
+//   hemi = mix(ground, sky, N.y * 0.5 + 0.5)  (HemisphericLight, up (0,1,0)); back faces of two-sided cards use the flipped normal (twoSidedLighting).
+#pragma once
+#include <algorithm>
+#include <cstdlib>
+#include <map>
+#include <mutex>
+#include <string>
+#include <godot_cpp/classes/shader.hpp>
+#include <godot_cpp/classes/shader_material.hpp>
+#include <godot_cpp/classes/texture2d.hpp>
+#include "look_port.h"
+#include "quality.h"
+
+namespace fl {
+using namespace godot;
+
+// vegetation.ts:852..868 foliageLights (tunable)
+constexpr double HEMI_SKY = 1.5;          // sky.diffuse = skyColour.scale(1.5)
+constexpr double HEMI_GROUND = 1.6;       // sky.groundColor = groundColour.scale(1.6)
+constexpr double HEMI_OVERCAST = 0.35;    // sky.intensity = 1 - 0.35 * OVERCAST
+constexpr double SUN_GAIN = 1.6;          // sun.intensity = 1.6 * (0.2 + 0.8 * min(1, sunColour.r))
+constexpr float ALPHA_CUTOFF = 0.45f;     // vegetation.ts:432 alphaCutOff
+
+inline bool off() { static const bool o = std::getenv("GP_FOLIAGE_STD") && std::atoi(std::getenv("GP_FOLIAGE_STD")) != 0; return o; }  // A/B: the old StandardMaterial3D path
+inline double gain() { static const double g = std::getenv("GP_FOLIAGE_GAIN") ? std::atof(std::getenv("GP_FOLIAGE_GAIN")) : 1.0; return g; }  // A/B only (1 = the TS lights)
+inline bool flipN() { static const bool f = std::getenv("GP_FOLIAGE_FLIPN") && std::atoi(std::getenv("GP_FOLIAGE_FLIPN")) != 0; return f; }  // A/B: negate the normal
+
+inline Ref<Shader> shader(bool cut, bool twoSided) {
+  static std::mutex mu; static auto* cache = new std::map<int, Ref<Shader>>();  // (never destroyed: a static Ref released at library unload crashes)
+  const bool a2c = false;  // (ALPHA_ANTIALIASING_EDGE without ALPHA_TEXTURE_COORDINATE thinned the far crowns to wisps: plain scissor)
+  const int key = (cut ? 1 : 0) | (twoSided ? 2 : 0) | (a2c ? 4 : 0);
+  std::lock_guard<std::mutex> g(mu);
+  auto it = cache->find(key);
+  if (it != cache->end()) return it->second;
+  std::string code = "shader_type spatial;\nrender_mode unshaded, depth_draw_opaque, ";
+  code += twoSided ? "cull_disabled" : "cull_back";
+  code += ";\n"
+    "uniform sampler2D tex : source_color, filter_linear_mipmap, repeat_enable;\n"
+    "uniform bool has_tex = false;\n"
+    "uniform vec3 col = vec3(1.0);\n"            // linear (glTF baseColorFactor, Babylon baseColor)
+    "uniform float metallic = 0.0;\n"
+    "uniform vec3 hemi_sky; uniform vec3 hemi_ground; uniform vec3 sun_col; uniform vec3 sun_to;\n"  // sun_to: world, towards the sun
+    "void fragment() {\n"
+    "  vec4 t = has_tex ? texture(tex, UV) : vec4(1.0);\n"
+    "  vec3 n = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);\n";
+  if (flipN()) code += "  n = -n;\n";
+  code +=
+    "  vec3 light = mix(hemi_ground, hemi_sky, n.y * 0.5 + 0.5) + sun_col * max(dot(n, sun_to), 0.0);\n"
+    "  ALBEDO = t.rgb * col * COLOR.rgb * (1.0 - metallic) * light;\n";
+  if (cut) {
+    code += "  ALPHA = t.a;\n  ALPHA_SCISSOR_THRESHOLD = " + std::to_string(ALPHA_CUTOFF) + ";\n";
+    if (a2c) code += "  ALPHA_ANTIALIASING_EDGE = " + std::to_string(ALPHA_CUTOFF) + ";\n";
+  }
+  code += "}\n";
+  Ref<Shader> s; s.instantiate(); s->set_code(String(code.c_str()));
+  (*cache)[key] = s;
+  return s;
+}
+
+/** a material lit by the foliage lights; `colLinear` is linear, `tex` an sRGB albedo texture (may be null) */
+inline Ref<ShaderMaterial> material(const Ref<Texture2D>& tex, bool cut, bool twoSided, const Color& colLinear, float metallic = 0.f) {
+  const geo::daylight::State& s = lk::state();
+  const auto& d = s.d;
+  const double hI = (1 - HEMI_OVERCAST * s.OVERCAST) * gain();
+  const double sI = SUN_GAIN * (0.2 + 0.8 * std::min(1.0, (double)d.sunColour.x)) * gain();
+  Ref<ShaderMaterial> m; m.instantiate();
+  m->set_shader(shader(cut, twoSided));
+  if (tex.is_valid()) { m->set_shader_parameter("tex", tex); m->set_shader_parameter("has_tex", true); }
+  m->set_shader_parameter("col", Vector3(colLinear.r, colLinear.g, colLinear.b));
+  m->set_shader_parameter("metallic", metallic);
+  m->set_shader_parameter("hemi_sky", Vector3((float)(d.skyColour.x * HEMI_SKY * hI), (float)(d.skyColour.y * HEMI_SKY * hI), (float)(d.skyColour.z * HEMI_SKY * hI)));
+  m->set_shader_parameter("hemi_ground", Vector3((float)(d.groundColour.x * HEMI_GROUND * hI), (float)(d.groundColour.y * HEMI_GROUND * hI), (float)(d.groundColour.z * HEMI_GROUND * hI)));
+  m->set_shader_parameter("sun_col", Vector3((float)(d.sunColour.x * sI), (float)(d.sunColour.y * sI), (float)(d.sunColour.z * sI)));
+  // the TS frame's sun (the direction the light travels) -> Godot (z negated, sky_port.cpp), then towards the light
+  const Vector3 to = Vector3(-(float)d.sun.x, -(float)d.sun.y, (float)d.sun.z).normalized();
+  m->set_shader_parameter("sun_to", to);
+  return m;
+}
+}  // namespace fl

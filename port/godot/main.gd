@@ -36,6 +36,10 @@ var ride_traffic := -1
 var ride_crowd := -1
 var wall0 := 0.0
 var pack_sweep := false  # --pack-sweep
+var rec_after_ready := -1  # --rec-after-ready=FRAMES (port/tools/record.sh): print RIDE-READY frame=N once the start ring is drawn, quit FRAMES later
+var rec_ready_frame := -1
+var rec_idle := 0
+const REC_IDLE_FRAMES := 15  # streaming_idle() frames in a row before the clip counts as loaded (textures/first adoptions settle)
 var sw_stops: Array = []      # focus tiles, each Vector2i
 var sw_i := -1
 var sw_idle := 0
@@ -73,6 +77,7 @@ func _ready() -> void:
 			ride_shot = a.substr(12) if a.begins_with("--ride-shot=") else ProjectSettings.globalize_path("res://"); ride_mode = true
 		elif a.begins_with("--ride-city="): ride_city = a.substr(12)
 		elif a == "--ride": ride_mode = true  # plain hands-off ride (e.g. with Godot's --write-movie for test recordings)
+		elif a.begins_with("--rec-after-ready="): rec_after_ready = int(a.substr(18)); ride_mode = true
 		elif a.begins_with("--view="): ride_view = int(a.substr(7))
 		elif a.begins_with("--power="): ride_power = float(a.substr(8))
 		elif a.begins_with("--seed="): ride_seed = int(a.substr(7))
@@ -134,6 +139,13 @@ func _ride_process() -> void:
 	if not ride.is_ready(): return
 	if pack_sweep:
 		_sweep_step(); return
+	if rec_after_ready >= 0:  # record.sh: the clip starts at the first frame the ride is fully loaded (Movie Maker frames = frames drawn)
+		if rec_ready_frame < 0:
+			rec_idle = rec_idle + 1 if ride.streaming_idle() else 0
+			if rec_idle >= REC_IDLE_FRAMES:
+				rec_ready_frame = Engine.get_frames_drawn(); print("RIDE-READY frame=%d" % rec_ready_frame)
+		elif Engine.get_frames_drawn() - rec_ready_frame >= rec_after_ready:
+			get_tree().quit(); return
 	var s: Dictionary = ride.get_stats()
 	hud.refresh(s, ride.power)
 	if s.get("sim_s", 0.0) > 20.0:

@@ -3,7 +3,8 @@
 // fitMinArea :749, fitAlong :762, groundedParts :800, convexHull :806, partsUnion :826, rectRing :1011, modelHeight :1018,
 // and the body of placeSteps that turns an entry + footprint into {cx, cz, rotation, y, Fit} (:1572-1672) with the `shrink`
 // (:1717) and `inward` (:1686) rings, plus worldPosition (the mesh transform :1795-1802).
-// NOT ported (TODO): partsOutline (raster trace), the `front: 'street'` lookup, court rings, deckAbove/seaLevel, drape/subdivideLong,
+// deckAbove/seaLevel (:1636) arrive as baseY = sea + deckAbove, folded in by the caller (godot/src/ground_port.h resolve).
+// NOT ported (TODO): partsOutline (raster trace), the `front: 'street'` lookup, court rings, drape/subdivideLong,
 // waterOnly, passages/cutDeckWays, dropCoincidentFaces, shadows, decks/plants/grounds bookkeeping, all Babylon meshes/materials.
 #pragma once
 #include <algorithm>

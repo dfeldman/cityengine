@@ -35,6 +35,7 @@
 #include <godot_cpp/classes/multi_mesh_instance3d.hpp>
 #include <godot_cpp/classes/node3d.hpp>
 #include <godot_cpp/classes/standard_material3d.hpp>
+#include "foliage_lit.h"
 #include <godot_cpp/variant/utility_functions.hpp>
 
 #include "city_data.hpp"
@@ -59,6 +60,7 @@ struct Cfg {
   double t0 = 50;           // vegetation.ts NEAR_LOD is 90; mobile: model LOD0 inside this many metres
   double t1 = 140;          // TS midR 225; mobile: LOD1 to here, LOD2 beyond
   double crown = 250;       // TS FAR_CROWN 350 (Paris only); mobile, both cities: LOD2 trees turn into crown mounds past this
+  int crownSegs = geo::veg::CROWN_SEGS, crownRings = geo::veg::CROWN_RINGS;  // the crown mound's sides / rings (TS 6 / 3, which read as a hexagon in plain colour: trees.hpp makeCrownMesh)
   double end = 3000;        // the far end of the last tier
   double cell[3] = {200, 200, 200};  // metres: the cell a group's instances share (a group's range is measured to its centre), per tier 0 / 1 / 2 (crowns: 2)
   double plantFar = 180, plantThin = 90, plantKeep = 0.34;  // plants.ts update(): all plants inside plantThin, one in three out to plantFar
@@ -68,7 +70,7 @@ struct Cfg {
   Cfg() {
     on = envNum("VEG", 1) != 0; trees = envNum("VEG_TREES", 1) != 0; palms = envNum("VEG_PALMS", 1) != 0; plants = envNum("VEG_PLANTS", 1) != 0;
     crowns = envNum("VEG_CROWNS", 1) != 0; core = envNum("VEG_CORE", 0) != 0; lod0 = envNum("VEG_LOD0", 1) != 0; named = envNum("VEG_NAMED", 1) != 0;
-    t0 = envNum("VEG_T0", t0); t1 = envNum("VEG_T1", t1); crown = envNum("VEG_CROWN", crown); end = envNum("VEG_END", end);
+    t0 = envNum("VEG_T0", t0); t1 = envNum("VEG_T1", t1); crown = envNum("VEG_CROWN", crown); crownSegs = (int)envNum("VEG_CROWN_SEGS", crownSegs); crownRings = (int)envNum("VEG_CROWN_RINGS", crownRings); end = envNum("VEG_END", end);
     cell[0] = envNum("VEG_CELL0", cell[0]); cell[1] = envNum("VEG_CELL1", cell[1]); cell[2] = envNum("VEG_CELL2", cell[2]);
     plantFar = envNum("VEG_PLANT_FAR", plantFar); plantThin = envNum("VEG_PLANT_THIN", plantThin); plantKeep = envNum("VEG_PLANT_KEEP", plantKeep);
     if (const char* k = std::getenv("ASSETKIT")) kit = k;
@@ -138,6 +140,7 @@ class Assets {
   std::string repo, kit;
   std::map<std::string, std::string> fileDir;  // GLB file name -> directory it lives in (trees, region library, plants)
   std::map<std::string, vg::GenIn> genIn;           // GLB file name -> the treekit inputs that reproduce it (empty with VEG_GLB=1)
+  std::vector<std::string> crownFrom;                // the far-LOD parts of the tree models, in order (crownMesh takes the first one's leaf material)
   void initGen(const std::string& repoDir, const std::string& kitDir) { vg::loadLibrary(repoDir, kitDir, fileDir, genIn); }
 
   // the mesh of a part id (Vegetation::Model::part / Plants / the helper meshes); null when the file is missing
@@ -159,7 +162,8 @@ class Assets {
   struct GlbLods { Ref<ArrayMesh> lod[3]; int tri[3] = {0, 0, 0}; bool ok = false; };
   std::map<std::string, GlbLods> glbs;
   std::map<std::string, Ref<ImageTexture>> texCache;
-  std::map<std::string, Ref<StandardMaterial3D>> matCache;
+  std::map<std::string, Ref<Material>> matCache;
+  std::map<const Material*, bool> cutMats;  // the alpha-cut (leaf) materials: crownMesh borrows one
 
   Ref<ImageTexture> texture(const std::string& path) {
     auto it = texCache.find(path);
@@ -175,11 +179,17 @@ class Assets {
     return t;
   }
   // the TS's materials: an albedo texture, tinted by the vertex colour; foliage is an alpha CUTOUT (vegetation.ts: transparencyMode ALPHATEST, cutoff 0.45)
-  Ref<StandardMaterial3D> material(const std::string& texPath, bool cutout, bool twoSided, const Color& col, double rough, bool vcol) {
-    char kb[64]; std::snprintf(kb, sizeof kb, "|%d%d%d|%.3f %.3f %.3f|%.2f", cutout, twoSided, vcol, col.r, col.g, col.b, rough);
+  // ... lit by the foliage lights (foliage_lit.h: Godot linearises light/ambient colours and set_albedo; the TS's are linear multipliers)
+  Ref<Material> material(const std::string& texPath, bool cutout, bool twoSided, const Color& col, double rough, bool vcol, bool foliage = true) {
+    char kb[64]; std::snprintf(kb, sizeof kb, "|%d%d%d%d|%.3f %.3f %.3f|%.2f", cutout, twoSided, vcol, foliage, col.r, col.g, col.b, rough);
     const std::string key = texPath + kb;
     auto it = matCache.find(key);
     if (it != matCache.end()) return it->second;
+    if (foliage && !fl::off()) {  // (COLOR is white where the model has no vertex colour: the arrays above fill 1,1,1)
+      Ref<Material> fm = fl::material(texPath.empty() ? Ref<Texture2D>() : Ref<Texture2D>(texture(texPath)), cutout, twoSided, col);
+      matCache[key] = fm; if (cutout) cutMats[fm.ptr()] = true;
+      return fm;
+    }
     Ref<StandardMaterial3D> m; m.instantiate();
     if (!texPath.empty()) { Ref<ImageTexture> t = texture(texPath); if (t.is_valid()) m->set_texture(BaseMaterial3D::TEXTURE_ALBEDO, t); }
     m->set_albedo(col);
@@ -187,7 +197,7 @@ class Assets {
     if (vcol) m->set_flag(BaseMaterial3D::FLAG_ALBEDO_FROM_VERTEX_COLOR, true);
     if (cutout) { m->set_transparency(BaseMaterial3D::TRANSPARENCY_ALPHA_SCISSOR); m->set_alpha_scissor_threshold(0.45f); if (gq::cfg().alphaCover) m->set_alpha_antialiasing(BaseMaterial3D::ALPHA_ANTIALIASING_ALPHA_TO_COVERAGE); }
     m->set_cull_mode(twoSided ? BaseMaterial3D::CULL_DISABLED : BaseMaterial3D::CULL_BACK);
-    matCache[key] = m;
+    matCache[key] = m; if (cutout) cutMats[m.ptr()] = true;
     return m;
   }
 
@@ -201,8 +211,8 @@ class Assets {
     vg::GenTree gt;
     const auto t0 = std::chrono::steady_clock::now();
     if (!vg::generate(gi, gt)) { glbs.erase(file); return glb(file); }  // anything the generator cannot do: the shipped GLB
-    Ref<StandardMaterial3D> mBark = material(gt.barkTex, false, false, Color(1, 1, 1), 0.85, true);
-    Ref<StandardMaterial3D> mLeaf = material(gt.leafTex, true, true, Color(1, 1, 1), 0.75, true);
+    Ref<Material> mBark = material(gt.barkTex, false, false, Color(1, 1, 1), 0.85, true);
+    Ref<Material> mLeaf = material(gt.leafTex, true, true, Color(1, 1, 1), 0.75, true);
     for (int k = 0; k < 3; k++) {
       Ref<ArrayMesh> am; am.instantiate(); int tri = 0;
       for (int pi = 0; pi < 2; pi++) {
@@ -338,15 +348,16 @@ class Assets {
       Array arr; arr.resize(Mesh::ARRAY_MAX);
       arr[Mesh::ARRAY_VERTEX] = pa; arr[Mesh::ARRAY_NORMAL] = na; arr[Mesh::ARRAY_TEX_UV] = ua; arr[Mesh::ARRAY_COLOR] = ca; arr[Mesh::ARRAY_INDEX] = ia;
       am->add_surface_from_arrays(Mesh::PRIMITIVE_TRIANGLES, arr);
-      am->surface_set_material(am->get_surface_count() - 1, material(base + s.file, s.cut, s.cut, Color(1, 1, 1), 0.9, true));
+      am->surface_set_material(am->get_surface_count() - 1, material(base + s.file, s.cut, s.cut, Color(1, 1, 1), 0.9, true, false));  // (palms.ts:375 a StandardMaterial, lit in display space: not the foliage shader)
       t += (int)(m.indices.size() / 3);
     }
     return am;
   }
-  Ref<ArrayMesh> flatMesh(const geo::MeshBuilder& m, const Ref<StandardMaterial3D>& mat, int& t) {
+  Ref<ArrayMesh> flatMesh(const geo::MeshBuilder& m, const Ref<Material>& mat, int& t, bool uvs = false) {
     const int64_t n = (int64_t)m.vertexCount();
-    PackedVector3Array pa, na; PackedColorArray ca; PackedInt32Array ia;
+    PackedVector3Array pa, na; PackedVector2Array ua; PackedColorArray ca; PackedInt32Array ia;
     pa.resize(n); na.resize(n); ca.resize(n); ia.resize((int64_t)m.indices.size());
+    if (uvs && m.uvs.size() >= (size_t)n * 2) { ua.resize(n); for (int64_t i = 0; i < n; i++) ua.set(i, Vector2((float)m.uvs[i * 2], 1.f - (float)m.uvs[i * 2 + 1])); }  // (Babylon's invertY, as palmMesh)
     for (int64_t i = 0; i < n; i++) {
       pa.set(i, Vector3((float)m.positions[i * 3], (float)m.positions[i * 3 + 1], (float)m.positions[i * 3 + 2]));
       na.set(i, Vector3((float)m.normals[i * 3], (float)m.normals[i * 3 + 1], (float)m.normals[i * 3 + 2]));
@@ -355,18 +366,28 @@ class Assets {
     for (size_t i = 0; i < m.indices.size(); i++) ia.set((int64_t)i, (int32_t)m.indices[i]);
     Array arr; arr.resize(Mesh::ARRAY_MAX);
     arr[Mesh::ARRAY_VERTEX] = pa; arr[Mesh::ARRAY_NORMAL] = na; arr[Mesh::ARRAY_COLOR] = ca; arr[Mesh::ARRAY_INDEX] = ia;
+    if (!ua.is_empty()) arr[Mesh::ARRAY_TEX_UV] = ua;
     Ref<ArrayMesh> am; am.instantiate();
     am->add_surface_from_arrays(Mesh::PRIMITIVE_TRIANGLES, arr);
     am->surface_set_material(0, mat);
     t = (int)(m.indices.size() / 3);
     return am;
   }
-  Ref<ArrayMesh> crownMesh(int& t) {  // vegetation.ts:114 makeCrown: a mound of height 1; the leaf colour of the far tree
-    Ref<StandardMaterial3D> m = material("", false, true, Color(0.27f, 0.38f, 0.19f), 0.95, false);
-    return flatMesh(geo::veg::makeCrownMesh(), m, t);
+  Ref<ArrayMesh> crownMesh(int& t) {  // vegetation.ts:114 makeCrown: a mound of height 1 on the far tree's own leaf (m.material = leaf.material: textured, alpha-cut, the mound's UVs)
+    Ref<Material> m;
+    for (const std::string& part : crownFrom) {  // vegetation.ts:116 the first model whose far LOD has a leaf surface (the port's leaf: its alpha-cut surface)
+      int tt = 0; Ref<ArrayMesh> far = meshOf(part, &tt);
+      for (int s = 0; far.is_valid() && s < far->get_surface_count() && m.is_null(); s++) {
+        Ref<Material> bm = far->surface_get_material(s);
+        if (bm.is_valid() && cutMats.count(bm.ptr())) m = bm;
+      }
+      if (m.is_valid()) break;
+    }
+    if (m.is_null()) m = material("", false, true, Color(0.27f, 0.38f, 0.19f), 0.95, false);  // (no leaf surface anywhere: a plain leaf colour)
+    return flatMesh(geo::veg::makeCrownMesh(std::max(2, cfg().crownRings), std::max(3, cfg().crownSegs)), m, t, true);
   }
   Ref<ArrayMesh> coreMesh(int& t) {  // plants.ts:480 the shrub core
-    Ref<StandardMaterial3D> m = material("", false, true, Color(1, 1, 1), 0.95, true);
+    Ref<Material> m = material("", false, true, Color(1, 1, 1), 0.95, true);
     return flatMesh(geo::veg::makeCoreMesh(true), m, t);
   }
 };
@@ -397,6 +418,7 @@ class VegShared {
       }
       if (!C.glb) assets.initGen(repo, C.kit);
       veg.load(lib);
+      for (const geo::veg::Model& md : veg.models) if (!md.palm) assets.crownFrom.push_back(md.part[2]);  // (crowns stand for trees only)
       if (idx["zones"].type == geo::Json::Arr) {  // map/adapt.ts:41 index zones (cm, x east y north) -> local metres; plants.ts takes the ones with props.plant
         for (const geo::Json& zn : idx["zones"].a) {
           if (!zn["props"].has("plant")) continue;
@@ -437,7 +459,8 @@ class VegShared {
     plantClear.push_back(ring);
   }
   /** `decks`: the raised decks of the landmarks this tile owns (game.ts:4183: trees.addDeck, plants.addDeck), planted at their own height with the tile */
-  VegTile tile(const geo::TileData& td, int tx, int tz, double TILE, const std::function<double(double, double)>& h, const std::vector<lmk::Output::Deck>* decks = nullptr, const std::vector<lmk::Output::Plant>* lmPlants = nullptr) {
+  VegTile tile(const geo::TileData& td, int tx, int tz, double TILE, const std::function<double(double, double)>& h, const std::vector<lmk::Output::Deck>* decks = nullptr, const std::vector<lmk::Output::Plant>* lmPlants = nullptr,
+                 const std::vector<double>* quayTrees = nullptr) {
     VegTile out;
     if (!ready) return out;
     const Cfg& C = cfg();
@@ -463,6 +486,14 @@ class VegShared {
     // trees and palms: seat on the terrain, then every tier from the same matrices (a tree is in all three tiers' groups; the visibility range picks one)
     if (C.trees || C.palms) {
       std::vector<geo::veg::Planting> ps = veg.cleared(geo::veg::thicken(geo::veg::unpackPlantings(td.plantings, td.plantingY ? &*td.plantingY : nullptr), td.edges, veg.thickness));
+      // game.ts:1864 quays.plantWith -> vegetation.ts:241 setTrees(`quays:${key}`): the lower quays' plane trees, cleared but not thickened (TileGround::quayTrees, x z height spin park)
+      if (quayTrees && quayTrees->size() >= 5) {
+        std::vector<geo::veg::Planting> qp;
+        for (size_t i = 0; i + 4 < quayTrees->size(); i += 5) { geo::veg::Planting p; p.x = (*quayTrees)[i]; p.z = (*quayTrees)[i + 1]; p.height = (*quayTrees)[i + 2]; p.spin = (*quayTrees)[i + 3]; p.park = (*quayTrees)[i + 4] != 0; qp.push_back(p); }
+        qp = veg.cleared(qp);
+        if (C.log) UtilityFunctions::print(String("VEG quay trees ") + String::num_int64((int64_t)qp.size()));
+        ps.insert(ps.end(), qp.begin(), qp.end());
+      }
       // vegetation.ts:261 addDeck: park-planting.ts deckPlantings over the deck's ring at its height (not thickened, not cleared: its own key)
       if (decks) for (const lmk::Output::Deck& d : *decks) {
         if (!d.trees) continue;

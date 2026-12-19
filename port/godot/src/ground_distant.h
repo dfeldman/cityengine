@@ -26,6 +26,10 @@ constexpr int PRI_DISTANT = -16;  // before the base ground (ground_port.h PRI_B
 // depth clear has it (tunable; GP_SEASINK=0 off)
 constexpr double SEA_PORT_SINK = 0.4;
 inline bool seaSinkWanted() { const char* e = std::getenv("GP_SEASINK"); return !(e && *e && std::string(e) == "0"); }
+// the SEA_PORT_SINK cap inside every sea ring (ground_port.h tile: city.ts:1583 wetAt), on top of the drawn-water test; GP_SEARING=0 turns it off
+inline const bool SEA_RING_SINK_ON = [] { const char* e = std::getenv("GP_SEARING"); return !(e && *e && std::string(e) == "0"); }();
+constexpr double SEA_RING_SINK_MAX = 2.0;  // (m over the sea) only base ground at most this high inside a sea ring is capped: the surf-burying shelf is ~1 m, higher is real rock
+inline const bool SEA_RING_SINK_LOG = [] { const char* e = std::getenv("GP_SEARING"); return e && std::string(e) == "log"; }();  // GP_SEARING=log: per tile, how many were capped and how high
 inline bool distantWanted() { const char* e = std::getenv("GP_DISTANT"); return !(e && *e && std::string(e) == "0"); }
 
 /** the tile's backing cells as a mesh (positions in the TS frame); empty when the city has no coarse grid or the tile holds no cell centre */

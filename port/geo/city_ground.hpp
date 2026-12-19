@@ -143,6 +143,18 @@ inline void groundPrologue(City& c, TileBuild& T, const std::string& k) {
 }
 inline std::string pkgGround(City& c) { return c.index["ground"].type == Json::Str ? c.index["ground"].s : std::string("grass"); }
 
+// Port-only (no TS line): Babylon clears depth before the areas group (city.ts:1206), so the base plane's 50 m chords never show
+// through a park or a plaza draped finely over a dip; here the layers are depth-tested against it (ground_port.h LAYER_PULL), and a
+// chord standing 0.7 m over a sunken plaza (Embarcadero Plaza round the Vaillancourt Fountain, err ~0.7 < 0.8) drew the lawn over
+// the brick and hid the fountain's basin. A cell whose raw error passes baseSubErr() is cut BASE_SUB_FINE ways a side.
+// Off here (the TS's 1 / 4 / 8, which the goldens test); the Godot shell turns it on (ground_port.h GroundBuilder::init:
+// BASE_SUB_ERR_ON = BASE_SUB_ERR). Tunable: GP_BASE_SUB_ERR=metres (a big number turns it off).
+constexpr double BASE_SUB_ERR = 0.2, BASE_SUB_FINE = 4;
+inline bool BASE_SUB_ERR_ON = false;
+inline double baseSubErr() {
+  static const double env = [] { const char* e = std::getenv("GP_BASE_SUB_ERR"); return e && *e ? std::atof(e) : -1.0; }();
+  return env >= 0 ? env : BASE_SUB_ERR_ON ? BASE_SUB_ERR : INFINITY;
+}
 // ---- S1 (city.ts:3984-4046): a base plane under the whole tile ----
 inline void buildBase(City& c, TileBuild& T) {
   MeshBuilder& base = T.roads.getOrAdd(pkgGround(c));
@@ -161,7 +173,7 @@ inline void buildBase(City& c, TileBuild& T) {
         const double lin = c00 * (1 - u) * (1 - v) + c10 * u * (1 - v) + c01 * (1 - u) * v + c11 * u * v;
         err = jsMax(err, std::fabs(raw(x0 + u * W, z0 + v * W) - lin));
       }
-      const double sub = err > 2.5 ? 8 : err > 0.8 ? 4 : 1;
+      const double sub = err > 2.5 ? 8 : err > 0.8 ? 4 : err > baseSubErr() ? BASE_SUB_FINE : 1;
       const double w = W / sub;
       for (double j = 0; j < sub; j++)
         for (double i = 0; i < sub; i++) {

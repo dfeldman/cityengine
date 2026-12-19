@@ -296,6 +296,11 @@ struct RidePort::Impl {
   std::set<TKey> ingested;           // worker: in buildCity + the ground City
   struct RideEvt { bool drop = false; std::string key; geo::TileData t; double tx = 0, ty = 0; int x = 0, z = 0; };
   std::deque<RideEvt> rideIn;        // worker -> main (under mu): the ride copy's tiles in and out, in order
+  // game.ts:838 the mid ring's landmarks (gp::LM::ring): each its own build, keyed by its index in ground.lms, built and dropped by the worker as the focus moves
+  struct LmEvt { bool drop = false; int id = 0; std::unique_ptr<gp::TileGround> g; };
+  std::deque<LmEvt> lmIn;            // worker -> main (under mu), in order
+  std::map<int, Node3D*> lmNodes;    // main: the drawn ones
+  TKey lmFocus{-999999, -999999}; bool lmTurn = true;  // worker: the focus the ring was last taken at; a landmark build takes every other turn of the tile loop
   std::vector<TKey> dataWanted;      // main -> worker (under mu): the data ring, the ones ahead first
   TKey focus{0, 0}; bool haveFocus = false;
   geo::Point lastFocusAt{0, 0}; bool haveLastFocus = false;
@@ -520,7 +525,7 @@ void drawSims(RidePort::Impl& m, double dtDraw) {
     m.trams->update(dtDraw, vs, ws, at, at, [rc](double x, double z) { return rc->heightAt(x, z); });
   }
   DSM("trams");
-  if (m.statuePool) m.statuePool->tick(dtDraw, m.haveOut ? m.out.at.x : m.camX, m.haveOut ? m.out.at.z : m.camZ);  // statues.ts update(eye): the nearest figures loaded off-thread, placed a few a tick
+  if (m.statuePool) m.statuePool->tick(dtDraw, m.haveCam ? m.camX : m.haveOut ? m.out.at.x : m.camX, m.haveCam ? m.camZ : m.haveOut ? m.out.at.z : m.camZ);  // game.ts:4343 statues.update(camera.position): the nearest figures to the camera (not the rider: a fixed shot camera kept the rider's), loaded off-thread, placed a few a tick
   gp::entTick(m.simRoot, dtDraw, m.haveOut ? m.out.at.x : m.camX, m.haveOut ? m.out.at.z : m.camZ, [rc](double x, double z) { return rc->heightAt(x, z); });  // street-entertainers.ts update
   DSM("statues");
   if (m.skyLife) { cityport::SkyCam sc; sc.have = m.haveCam; sc.x = m.camX; sc.y = m.camY; sc.z = m.camZ; sc.fx = m.camFx; sc.fy = m.camFy; sc.fz = m.camFz; m.skyLife->update(dtDraw, m.haveOut ? m.out.at.x : m.camX, m.haveOut ? m.out.at.z : m.camZ, sc); }  // game.ts:4159 birds.update / :4177 aircraft.update(dt, at)
@@ -698,6 +703,7 @@ Dictionary RidePort::get_stats() const {
   if (m.crowdF) { s["riders_drawn"] = (int64_t)m.crowdF->ridersDrawn(); s["riders_max"] = (int64_t)m.crowdF->ridersDrawnMax(); s["rider_bodies"] = (int64_t)m.crowdF->rideBodiesBuilt(); s["riders_fitted"] = (int64_t)m.ridersFitted; s["two_max"] = (int64_t)m.maxTwo; }
   if (m.crowdF) { s["diners_placed"] = (int64_t)m.crowdF->dinersPlaced(); s["diners_drawn"] = (int64_t)m.crowdF->dinersDrawn(); s["diner_bodies"] = (int64_t)m.crowdF->dinerVariants(); }
   if (m.crowdF) { s["crowd_built"] = (int64_t)m.crowdF->built(); s["crowd_drawn"] = (int64_t)m.crowdF->drawnNow(); s["crowd_max"] = (int64_t)m.crowdF->drawnMax(); s["crowd_bake_ms"] = m.crowdF->bakeMs(); s["crowd_rider"] = m.crowdF->riderReady(); }
+  s["lm_ring_nodes"] = (int64_t)m.lmNodes.size();
   s["sim_avg_ms"] = m.simSteps ? m.simMs / (double)m.simSteps : 0.0; s["sim_max_ms"] = m.maxSimMs; s["draw_avg_ms"] = m.frames ? m.drawMs / (double)m.frames : 0.0;
   return s;
 }
@@ -740,6 +746,21 @@ static void ingestBatch(RidePort::Impl& m, const std::vector<TKey>& ks, bool dir
     }
   }
 }
+// worker: a ring landmark's own build (gp::GroundBuilder::lmJob), handed to the main thread whole
+static void runLmJob(RidePort::Impl& m, int id) {
+  const double t0 = nowMs();
+  RidePort::Impl::LmEvt e; e.id = id; e.g.reset(new gp::TileGround());
+  static const bool lg = std::getenv("GP_LMLOG") != nullptr;
+  if (lg) std::fprintf(stderr, "[lmlog] ring job %d %s\n", id, m.ground.lms[(size_t)id].name.c_str());
+  m.ground.lmJob(id, *e.g);
+  if (m.veg.ready) for (const std::vector<double>& r : e.g->groundRings) m.veg.clear(r);  // landmarks.ts:1828 its paving: the trees and plants on it go
+  if (std::getenv("GP_LMLOG")) { const gp::LM& l = m.ground.lms[(size_t)id]; std::fprintf(stderr, "[lmlog] ring build %s tile %d,%d: %zu parts, %.0f ms%s\n", l.name.c_str(), l.tx, l.tz, e.g->parts.size(), nowMs() - t0, l.builtFine ? "" : " (coarse ground)"); }
+  if (!e.g->error.empty()) UtilityFunctions::printerr(String("RidePort landmark: ") + e.g->error.c_str());
+  std::lock_guard<std::mutex> lk(m.mu);
+  for (const std::string& gk : m.ground.groundRe) { int x = 0, z = 0; if (std::sscanf(gk.c_str(), "%d,%d", &x, &z) == 2 && m.claimed.erase({x, z})) m.rebuilds++; }  // its paving / decks: those tiles are built again
+  m.ground.groundRe.clear();
+  m.lmIn.push_back(std::move(e));
+}
 static void forgetTile(RidePort::Impl& m, const TKey& k) {
   const std::string key = geo::tileKeyStr(k.first, k.second);
   m.ingested.erase(k);
@@ -780,6 +801,7 @@ void RidePort::_job() {
     delete pStyles;
     m.env.city = &m.buildCity;
     if (!m.simpleGround) { geo::ProfTimer pt("ground.init"); m.ground.init(m.buildCity, m.root); m.env.coversBuilding = m.ground.coversBuildingFn(); m.env.housesLayer = m.ground.houses.on(); m.ground.city->streetsForget = !std::getenv("GP_NOSTREETFORGET"); }
+    if (!m.simpleGround) m.ground.midRing = std::getenv("GP_NOLMRING") ? 0 : gq::cfg().midRing;  // game.ts:838 (before the start tiles: their point entries are ring landmarks)
     if (!m.simpleGround) { m.shop.init(m.ground.paris, m.root); m.ground.signs.setShopRegistry(m.shop.registry()); }  // shop-interiors.ts: the facade shader's SHOP_IM (quality.h shopInteriors; GP_NOINTERIORS=1 off)
     if (!m.simpleGround) { geo::ProfTimer pt("veg.init"); m.veg.init(m.buildCity, m.root); if (!m.veg.error.empty()) UtilityFunctions::printerr(String("RidePort veg: ") + m.veg.error.c_str()); }
     // memory: the index's `legacy` block (quay walls, garden, water, walls: ~85% of a big index) is read at setup (terrain walls) and by the ground City, which
@@ -891,6 +913,22 @@ void RidePort::_job() {
         m.trims++; m.maxTrimMs = std::max(m.maxTrimMs.load(), lastTrim - t0);
       }
     }
+    // game.ts:838 the mid ring: point entries within it are placed (landmarks.ts:1358), those past it + 1 dropped (game.ts:936 -> landmarks.ts:1442 dropTile)
+    int lj = -1;
+    if (hf && !m.simpleGround && m.ground.midRing > 0) {
+      if (f != m.lmFocus) {
+        m.lmFocus = f;
+        std::vector<std::string> re; m.ground.lmRing(f.first, f.second, re);
+        const std::vector<int> gone = m.ground.lmFar(f.first, f.second);
+        std::lock_guard<std::mutex> lk(m.mu);
+        for (const std::string& k2 : re) { int x = 0, z = 0; if (std::sscanf(k2.c_str(), "%d,%d", &x, &z) == 2 && m.claimed.erase({x, z})) m.rebuilds++; }
+        for (int id : gone) { RidePort::Impl::LmEvt e; e.drop = true; e.id = id; m.lmIn.push_back(std::move(e)); }
+        if (std::getenv("GP_LMLOG") && !gone.empty()) std::fprintf(stderr, "[lmlog] ring drop %zu landmark(s) at focus %d,%d\n", gone.size(), f.first, f.second);
+      }
+      lj = m.ground.lmNext(f.first, f.second);
+      if (lj >= 0 && m.lmTurn) { m.lmTurn = false; runLmJob(m, lj); m.publish(); continue; }  // (between the tile builds, nearest first)
+      m.lmTurn = true;
+    }
     // the first wanted tile nobody has taken (they come the way ahead first): built if what its build reads (two rings round it: city.ts ready(k)) is in,
     // else that is read first; with every wanted tile taken, the rest of the data ring
     TKey k{0, 0}; bool got = false;
@@ -910,7 +948,7 @@ void RidePort::_job() {
       try { ingestBatch(m, miss, false); } catch (const std::exception& e) { UtilityFunctions::printerr(String("RidePort ingest: ") + e.what()); for (const TKey& d : miss) m.ingested.insert(d); }
       continue;
     }
-    if (!got) { std::this_thread::sleep_for(std::chrono::milliseconds(4)); continue; }
+    if (!got) { if (lj < 0) std::this_thread::sleep_for(std::chrono::milliseconds(4)); continue; }
     std::unique_ptr<TileOut> out(new TileOut());
     out->tx = k.first; out->tz = k.second;
     const double tb = nowMs();
@@ -993,7 +1031,7 @@ void RidePort::_job() {
         if (m.veg.ready) {
           const geo::TileData* td = city.tileAt(key);
           geo::CityData* bc = &city;
-          if (td) out->veg = m.veg.tile(*td, k.first, k.second, m.TILE, [bc](double x, double z) { return bc->heightAt(x, z); }, &out->extra.decks, &out->extra.lmPlants);
+          if (td) out->veg = m.veg.tile(*td, k.first, k.second, m.TILE, [bc](double x, double z) { return bc->heightAt(x, z); }, &out->extra.decks, &out->extra.lmPlants, &out->extra.quayTrees);
           sp::addLeafPart(out->extra, out->veg.leaf, key);  // vegetation.ts:180 the tile's tree shade
         }
       } else {
@@ -1427,6 +1465,20 @@ void RidePort::_process(double delta) {
       }
       if (nowMs() - a0 > (m.startReleased ? ADOPT_MS : ADOPT_HOLD_MS)) break;  // (during the start hold the rider waits on this tile: a bigger budget)
     }
+    // game.ts:838 the ring landmarks' own builds and drops: at least one a frame, then while the adopt budget lasts
+    for (int n = 0; n < 64; n++) {
+      Impl::LmEvt e;
+      { std::lock_guard<std::mutex> lk(m.mu); if (m.lmIn.empty()) break; e = std::move(m.lmIn.front()); m.lmIn.pop_front(); }
+      auto old = m.lmNodes.find(e.id);  // (a rebuild replaces it in the same frame)
+      if (old != m.lmNodes.end()) { old->second->queue_free(); remove_child(old->second); m.lmNodes.erase(old); }
+      if (!e.drop && e.g && !e.g->parts.empty()) {
+        m.gmats.addImages(e.g->images);
+        Node3D* r = memnew(Node3D); r->set_name(String(("lm_" + std::to_string(e.id)).c_str())); add_child(r);
+        for (const gp::Part& pt : e.g->parts) r->add_child(gp::makeNode(pt, sp::isShadowPart(pt) ? sp::material(pt.mat) : m.gmats.get(pt), String(pt.name.c_str())));
+        m.lmNodes[e.id] = r;
+      }
+      if (n > 0 && nowMs() - a0 > (m.startReleased ? ADOPT_MS : ADOPT_HOLD_MS)) break;
+    }
     m.fAdopt = nowMs() - a0; m.fStream = nowMs() - f0; m.maxAdoptMs = std::max(m.maxAdoptMs, m.fAdopt);
     if (m.farGround) m.farGround->frame(this, m.gmats);  // the far ground's chunks, rebuilt where tiles came or went (FAR_BUILD_MS)
   }
@@ -1485,7 +1537,11 @@ void RidePort::_process(double delta) {
     if (m.skyline) m.skyline->update(cam, ts.x, ts.y, ts.z);
     if (geo::profOn() && nowMs() - p0 > 5) std::fprintf(stderr, "GP_PROFILE post shop=%.1f statues=%.1f skyline=%.1f ms\n", p1 - p0, p2 - p1, nowMs() - p2);
     fm0 = nowMs();
-    if (m.farMass) m.farMass->update(cam, ts, m.haveOut ? m.out.groundY : 0.0, view_ring, m.farMassMode >= 2);  // the hole = the built square (ride_port streams viewRing; the kept ring only while the rider is near its border)
+    if (m.farMass) {  // game.ts:1143 f.update(cam, city.ringAt.x, city.ringAt.z, force): AGL over the ground under the eye; the hole round the rider's streaming tile
+      const bool ringOk = m.lastWantedAt.first != INT32_MIN;
+      m.farMass->update(cam, ts, m.rideCity.heightAt(ts.x, ts.z), ringOk ? m.lastWantedAt.first : (int)std::floor(ts.x / m.TILE), ringOk ? m.lastWantedAt.second : (int)std::floor(ts.z / m.TILE),
+                        view_ring, m.farMassMode >= 2, gq::cfg().fogMul);
+    }  // the hole = the built square (ride_port streams viewRing; the kept ring only while the rider is near its border)
   }
   m.frames++;
   if (geo::profOn() && m.frames > 3 && nowMs() - f0 > 30 && cam) std::fprintf(stderr, "GP_PROFILE post farMass+rest=%.1f ms\n", nowMs() - fm0);

@@ -9,6 +9,8 @@
 #include <godot_cpp/classes/shader.hpp>
 #include <godot_cpp/classes/viewport.hpp>
 #include <godot_cpp/classes/world_environment.hpp>
+#include <godot_cpp/classes/canvas_layer.hpp>
+#include <godot_cpp/classes/color_rect.hpp>
 #include <godot_cpp/classes/rendering_server.hpp>
 #include <godot_cpp/variant/utility_functions.hpp>
 #include "look_port.h"
@@ -27,6 +29,58 @@ constexpr float SHADOW_MAX_DIST = 140.0f;     // m: the street the rider is in
 constexpr float SHADOW_SPLIT1 = 0.30f;
 constexpr float SHADOW_BIAS = 0.05f, SHADOW_NORMAL_BIAS = 1.2f, SHADOW_BLUR = 1.0f;
 constexpr int   SHADOW_ATLAS = 2048;
+// grade.ts: GRADE (with AO) and GRADE_NO_AO (exposure, saturation, contrast), FILM strengths; GRADE_LAYER sits under the Hud (layer 1)
+constexpr float GRADE_AO[3] = {1.14f, 1.28f, 1.06f}, GRADE_NO_AO[3] = {1.0f, 1.24f, 1.12f};
+constexpr float FILM_VIBRANCE = 0.32f, FILM_CURVE = 0.38f, FILM_SPLIT = 1.0f, FILM_VIGNETTE = 0.26f, FILM_GRAIN = 0.012f;
+constexpr int GRADE_LAYER = 0;
+// grade.ts:43 FRAGMENT, as written (vUV = SCREEN_UV, gl_FragCoord = FRAGCOORD, time = TIME)
+const char* GRADE_SHADER = R"(shader_type canvas_item;
+render_mode unshaded;
+uniform sampler2D screenTex : hint_screen_texture, filter_nearest;
+uniform float exposure = 1.0;
+uniform float saturation = 1.0;
+uniform float contrast = 1.0;
+uniform float vibrance = 0.0;
+uniform float curve = 0.0;
+uniform float split = 0.0;
+uniform float vignette = 0.0;
+uniform float grain = 0.0;
+float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+void fragment() {
+  vec3 c = textureLod(screenTex, SCREEN_UV, 0.0).rgb * exposure;
+  float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+  c = mix(vec3(l), c, saturation);
+  c = (c - 0.5) * contrast + 0.5;
+  if (vibrance > 0.0) {
+    float mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b));
+    float lv = dot(c, vec3(0.2126, 0.7152, 0.0722));
+    c = mix(vec3(lv), c, 1.0 + vibrance * (1.0 - clamp((mx - mn) * 2.2, 0.0, 1.0)));
+  }
+  if (curve > 0.0) {
+    float lc = clamp(dot(c, vec3(0.2126, 0.7152, 0.0722)), 0.0, 1.0);
+    float ls = lc * lc * (3.0 - 2.0 * lc);
+    ls = mix(ls, lc, 1.0 - smoothstep(0.0, 0.22, lc));
+    c *= mix(1.0, ls / max(lc, 1e-3), curve);
+  }
+  if (split > 0.0) {
+    float ln = clamp(dot(c, vec3(0.2126, 0.7152, 0.0722)), 0.0, 1.0);
+    vec3 cool = vec3(-0.018, -0.004, 0.030), warm = vec3(0.028, 0.012, -0.022);
+    c += split * mix(cool * (1.0 - ln), warm * ln, smoothstep(0.25, 0.75, ln));
+  }
+  vec3 over = max(c - 0.85, 0.0);
+  c = min(c, 0.85) + over / (1.0 + over * 4.0);
+  if (vignette > 0.0) {
+    float aspect = SCREEN_PIXEL_SIZE.y / SCREEN_PIXEL_SIZE.x;
+    vec2 v = (SCREEN_UV - 0.5) * vec2(aspect, 1.0) / sqrt(aspect * aspect + 1.0) * 2.0;
+    c *= 1.0 - vignette * smoothstep(0.35, 1.05, dot(v, v));
+  }
+  if (grain > 0.0) {
+    float g = hash(FRAGCOORD.xy + fract(TIME) * 917.0) + hash(FRAGCOORD.yx * 1.37 + fract(TIME * 1.7) * 571.0) - 1.0;
+    c += g * grain * (0.35 + 0.65 * (1.0 - abs(dot(c, vec3(0.333)) * 2.0 - 1.0)));
+  }
+  COLOR = vec4(clamp(c, 0.0, 1.0), 1.0);
+}
+)";
 bool envOn(const char* k, bool dflt) {
   String v = OS::get_singleton()->get_environment(k);
   if (v.is_empty()) return dflt;
@@ -123,6 +177,27 @@ void SkyPort::build() {
   }
   if (const char* ex = std::getenv("GP_EXPOSURE")) {  // (test aid) linear tonemap at this exposure: dims the frame so HDR (>1) emitters can be told from clipped ones
     env->set_tonemapper(Environment::TONE_MAPPER_LINEAR); env->set_tonemap_exposure((float)std::atof(ex));
+  }
+  // grade.ts colourGrade (game.ts:3497 postStack): the TS picture's last pass, in display space after every shader and the bloom. A canvas
+  // pass under the HUD reads the finished (sRGB) 3D frame, so the arithmetic is the TS fragment's as written. Without it lawns at night
+  // came out ~3x too bright and grey-gold paving stayed grey where the web's saturation + vibrance + warm split turn it tan (2026-12-19).
+  if (const gq::Cfg& q = gq::cfg(); q.grade > 0) {
+    const bool ao = q.grade > 1;
+    Ref<Shader> gs; gs.instantiate();
+    gs->set_code(String(GRADE_SHADER));
+    Ref<ShaderMaterial> gm; gm.instantiate(); gm->set_shader(gs);
+    gm->set_shader_parameter("exposure", ao ? GRADE_AO[0] : GRADE_NO_AO[0]);   // grade.ts:23 GRADE / :29 GRADE_NO_AO
+    gm->set_shader_parameter("saturation", ao ? GRADE_AO[1] : GRADE_NO_AO[1]);
+    gm->set_shader_parameter("contrast", ao ? GRADE_AO[2] : GRADE_NO_AO[2]);
+    gm->set_shader_parameter("vibrance", q.film ? FILM_VIBRANCE : 0.0f);       // grade.ts:39 FILM
+    gm->set_shader_parameter("curve", q.film ? FILM_CURVE : 0.0f);
+    gm->set_shader_parameter("split", q.film ? FILM_SPLIT : 0.0f);
+    gm->set_shader_parameter("vignette", q.vignette ? FILM_VIGNETTE : 0.0f);
+    gm->set_shader_parameter("grain", q.grain ? FILM_GRAIN : 0.0f);
+    CanvasLayer* gl = memnew(CanvasLayer); gl->set_name("Grade"); gl->set_layer(GRADE_LAYER);
+    ColorRect* gr = memnew(ColorRect); gr->set_name("GradeRect");
+    gr->set_anchors_preset(Control::PRESET_FULL_RECT); gr->set_mouse_filter(Control::MOUSE_FILTER_IGNORE); gr->set_material(gm);
+    gl->add_child(gr); add_child(gl);
   }
   WorldEnvironment* we = memnew(WorldEnvironment); we->set_name("WorldEnvironment"); we->set_environment(env); add_child(we);
   UtilityFunctions::print("SKY city=", city, " hour=", hour.is_empty() ? String("day") : hour, " weather=", wx.is_empty() ? String("clear") : wx, " sun=(", s.d.sun.x, ",", s.d.sun.y, ",", s.d.sun.z, ") fog=", s.d.fogDensity, " cover=", d.cover, " shadows=", shadows_on);

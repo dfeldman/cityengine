@@ -4,6 +4,7 @@
 // Loading is lazy (the TS preloads, then builds synchronously): a proxy or target is read on first use and cached.
 #pragma once
 #include "../datafs.hpp"
+#include <mutex>
 #include <algorithm>
 #include <cstdint>
 #include <cstdio>
@@ -142,6 +143,8 @@ inline OrderedWeights targetWeights(const Macros& macros, const std::vector<std:
 struct PackedTarget { std::vector<uint16_t> idx; std::vector<int16_t> d; float step = 0; };
 inline const PackedTarget& loadTarget(const std::string& t) {
   static std::unordered_map<std::string, std::unique_ptr<PackedTarget>> cache;
+  static std::mutex mu;  // (port: the crowd, entertainer and main-thread bakes fill this cache at once; an unlocked rehash was a worker segfault)
+  std::lock_guard<std::mutex> lk(mu);
   auto it = cache.find(t);
   if (it != cache.end()) return *it->second;
   std::string buf = akReadFile(assetRootRef() + "targets/" + t + ".bin");
@@ -237,6 +240,8 @@ inline MhProxy decodeProxy(const std::string& buf) {
 // mhassets.ts:140  loadProxy / loadedProxy
 inline const MhProxy& loadProxy(const std::string& kind, const std::string& id) {
   static std::unordered_map<std::string, std::unique_ptr<MhProxy>> cache;
+  static std::mutex mu;  // (port: filled from several bake threads at once, as loadTarget)
+  std::lock_guard<std::mutex> lk(mu);
   std::string key = kind + "/" + id;
   auto it = cache.find(key);
   if (it != cache.end()) return *it->second;

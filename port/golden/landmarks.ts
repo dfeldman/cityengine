@@ -47,7 +47,7 @@ import { tower as towerFn } from '../../src/render/landmarks/tower.ts'
 import { madeleine } from '../../src/render/landmarks/paris/temple-front.ts'
 import { ferryBuilding } from '../../src/render/landmarks/sf/ferry-building.ts'
 import { eiffelTowerFull } from '../../src/render/landmarks/paris/eiffel-tower-full.ts'
-import { sutroTowerNear } from '../../src/render/landmarks/sf/sutro-tower.ts'
+import { sutroTowerNear, sutroTower } from '../../src/render/landmarks/sf/sutro-tower.ts'
 import { sainteChapelle } from '../../src/render/landmarks/paris/sainte-chapelle.ts'
 import { institutWings } from '../../src/render/landmarks/paris/palaces/institut-wings.ts'
 import { grandeArche } from '../../src/render/landmarks/paris/defense-famous/grandeArche.ts'
@@ -82,7 +82,7 @@ import * as en from '../../src/render/landmarks/paris/museums/enframe.ts'
 import { moulinRouge } from '../../src/render/landmarks/paris/palaces/moulin-rouge.ts'
 import { goldenGateDeckY } from '../../src/city/sf/bridges.ts'
 import { operaBastille } from '../../src/render/landmarks/paris/museums/opera-bastille.ts'
-import { goldenGateBridgeNear } from '../../src/render/landmarks/sf/golden-gate.ts'
+import { goldenGateBridgeNear, goldenGateBridge } from '../../src/render/landmarks/sf/golden-gate.ts'
 import { bayBridge, bayBridgeNear } from '../../src/render/landmarks/sf/bay-bridge.ts'
 import * as gt from '../../src/render/landmarks/paris/monuments/gothic.ts'
 import { pal as churchPal } from '../../src/render/landmarks/paris/monuments/churches.ts'
@@ -636,6 +636,7 @@ for (const fit of [{ hx: 100, hz: 24, height: 30 }, { hx: 60, hz: 10, height: 30
 lm('eiffelTowerFull', eiffelTowerFull)
 lm('sutroTowerNear', sutroTowerNear)
 lm('sutroTowerNear', sutroTowerNear, { hx: 20, hz: 20, height: 298 })
+lm('sutroTower', sutroTower, { hx: 20, hz: 20, height: 298 })  // the skyline FAR level (skyline_port.cpp), its landmarks.ts:1272 bare fit
 for (const fit of [{ hx: 8, hz: 18, height: 30 }, { hx: 6, hz: 12, height: 30 }, { hx: 12, hz: 25, height: 30 }]) lm('sainteChapelle', sainteChapelle, fit)
 
 // ---- rows 18-30 (agent-lm18): palaces, monuments, museums, gates
@@ -732,6 +733,7 @@ for (const fit of F3(39.25, 42.3, 25)) lm('moulinRouge', moulinRouge, fit)
 const rrAt = (hx: number, hz: number, k: number, dx: number, dz: number) => rr(hx, hz).map((p) => ({ x: Math.cos(k) * p.x - Math.sin(k) * p.z + dx, z: Math.sin(k) * p.x + Math.cos(k) * p.z + dz }))
 for (const fit of [{ hx: 60, hz: 120, height: 40 }, { hx: 70, hz: 110, height: 40, grade: 2, ring: rrAt(70, 110, 0.7, 300, -90) }, { hx: 90, hz: 70, height: 45, grade: 0.5, ring: turn(ENL.map(([e, n]) => [e * 3, n * 3] as en.P2), 2.2, -1, 50, 20) }]) lm('operaBastille', operaBastille, fit)
 lm('goldenGateBridgeNear', goldenGateBridgeNear, { hx: 20, hz: 20, height: 100 })
+lm('goldenGateBridge', goldenGateBridge, { hx: 20, hz: 20, height: 227 })  // the skyline FAR level (skyline_port.cpp)
 // ---- saintEustache and the gothic.ts / churches.ts helpers it stands on (agent-sonnet-esc2) ----
 const OP = <T,>(v: T, p = 0.5): T | undefined => (rnd() < p ? v : undefined)
 for (let i = 0; i < 6; i++) {

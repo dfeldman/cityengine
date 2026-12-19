@@ -454,9 +454,12 @@ class Vegetation {
   }
 };
 
-// vegetation.ts:114 makeCrown: the far tree, a mound of height 1 (R=3, S=6)
-inline MeshBuilder makeCrownMesh() {
-  MeshBuilder mb; const int R = 3, S = 6;
+// vegetation.ts:114 makeCrown: the far tree, a mound of height 1 (R=3, S=6). The TS draws it with the far tree's leaf texture (alpha cut), whose
+// ragged edge hides the six sides; the port's crown is a plain colour, so the same six sides read as a hexagon: CROWN_RINGS / CROWN_SEGS round it
+// (veg_port.h passes them; VEG_CROWN_SEGS / VEG_CROWN_RINGS env). makeCrownMesh(3, 6) is the TS mesh exactly.
+constexpr int CROWN_RINGS = 3, CROWN_SEGS = 6;  // TS R, S (an A/B at 4 x 12 showed no visible change from 500 m: the far look is the plain material, see above)
+inline MeshBuilder makeCrownMesh(int R = CROWN_RINGS, int S = CROWN_SEGS) {
+  MeshBuilder mb;
   for (int i = 0; i <= R; i++) {
     const double t = ((double)i / R) * M_PI;
     for (int j = 0; j <= S; j++) {

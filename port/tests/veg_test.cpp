@@ -93,7 +93,7 @@ int main(int argc, char** argv) {
       const LodOut o = veg.plant(P2{j["focus"]["x"].n, j["focus"]["z"].n});
       buckets(j["buckets"], o.buckets, "lod focus(" + std::to_string((int)j["focus"]["x"].n) + ")", nLodInst);
     } else if (sec == "crown") {
-      mesh(j, makeCrownMesh(), "crown"); nVerts += 28;
+      mesh(j, makeCrownMesh(3, 6), "crown"); nVerts += 28;
     } else if (sec == "cleared") {
       std::vector<P2> ring; for (const Json& q : j["ring"].a) ring.push_back({q["x"].n, q["z"].n});
       veg.clear(ring, j["reach"].n);

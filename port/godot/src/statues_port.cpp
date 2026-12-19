@@ -3,6 +3,7 @@
 #include "ground_port.h"  // first: the geo headers behind it (see layers_port.cpp)
 #include "statues_port.h"
 #include "quality.h"
+#include "foliage_lit.h"
 #include "../../geo/statues.hpp"
 #include "../../geo/vases.hpp"
 #include "../../geo/ride/overrides.hpp"
@@ -224,6 +225,10 @@ struct StatuePool::Impl {
   struct Job { std::string key, path, metal; Node3D* root = nullptr; geo::V3 mn{0, 0, 0}, mx{0, 0, 0}; bool ok = false; std::atomic<bool> done{false}; int64_t task = -1; };
   std::mutex mu; std::deque<std::unique_ptr<Job>> jobs;
   int inflight = 0;
+  // why slots stand bare (one summary line at teardown, not a line per statue): 0 no model key for its LOD, 1 asset not in the model index, 2 file not on disk / in a pack, 3 file did not parse
+  static constexpr int WHY_N = 4;
+  int whyN[WHY_N] = {0, 0, 0, 0}; std::string whyEx[WHY_N];
+  void why(int k, const std::string& ex) { if (!whyN[k]++) whyEx[k] = ex; }
   // vases
   struct VCell { double cx, cz; MeshInstance3D* near = nullptr; MeshInstance3D* far = nullptr; int state = -1; };
   std::vector<std::pair<Ref<ArrayMesh>, Ref<ArrayMesh>>> vmesh;
@@ -252,8 +257,13 @@ void statueGltfExtRelease() {
 
 StatuePool::~StatuePool() {
   if (!I) return;
+  if (I->whyN[0] + I->whyN[1] + I->whyN[2] + I->whyN[3])
+    std::fprintf(stderr, "[statues] bare pedestals: %d no model for the LOD (e.g. %s), %d not in the model index (e.g. %s), %d files not on disk or in a pack (e.g. %s), %d files did not load (e.g. %s)\n",
+                 I->whyN[0], I->whyEx[0].c_str(), I->whyN[1], I->whyEx[1].c_str(), I->whyN[2], I->whyEx[2].c_str(), I->whyN[3], I->whyEx[3].c_str());
   WorkerThreadPool* wp = WorkerThreadPool::get_singleton();
-  { std::lock_guard<std::mutex> g(I->mu); for (auto& j : I->jobs) if (j->task >= 0 && wp) wp->wait_for_task_completion(j->task); }
+  // (the task ids are copied out: a task not yet started takes `mu` first thing in _load, so waiting on it while holding `mu` would never return)
+  std::vector<int64_t> tasks; { std::lock_guard<std::mutex> g(I->mu); for (auto& j : I->jobs) if (j->task >= 0) tasks.push_back(j->task); }
+  if (wp) for (int64_t t : tasks) wp->wait_for_task_completion(t);
   if (I->vtask >= 0 && wp) wp->wait_for_task_completion(I->vtask);
   for (auto& j : I->jobs) if (j->root) memdelete(j->root);
   for (auto& kv : I->models) if (kv.second.proto) memdelete(kv.second.proto);
@@ -302,11 +312,14 @@ void StatuePool::_load(int jobId) {
     Node3D* root = Object::cast_to<Node3D>(n);
     if (root) {
       // an untextured model's metal (statues.ts:262 SHADERS) or the landmark stone (CARTOON_SHADERS, as a flat albedo here)
-      Ref<StandardMaterial3D> metal;
+      Ref<Material> metal;
       if (!job->metal.empty()) {
-        metal.instantiate();
-        if (const geo::Rgb* c = gs::cartoonShader(job->metal)) { metal->set_albedo(Color((float)(*c)[0], (float)(*c)[1], (float)(*c)[2])); metal->set_roughness(0.9f); metal->set_metallic(0.f); }
-        else { const gs::Shader* s = gs::shaderFor(job->metal); metal->set_albedo(Color((float)s->r, (float)s->g, (float)s->b)); metal->set_metallic((float)s->metallic); metal->set_roughness((float)s->roughness); }
+        if (const geo::Rgb* c = gs::cartoonShader(job->metal)) { Ref<StandardMaterial3D> sm; sm.instantiate(); sm->set_albedo(Color((float)(*c)[0], (float)(*c)[1], (float)(*c)[2])); sm->set_roughness(0.9f); sm->set_metallic(0.f); metal = sm; }
+        else {
+          const gs::Shader* s = gs::shaderFor(job->metal);
+          if (!fl::off()) metal = fl::material(Ref<Texture2D>(), false, false, Color((float)s->r, (float)s->g, (float)s->b), (float)s->metallic);  // statues.ts:303 PBR baseColor (linear) under the foliage lights
+          else { Ref<StandardMaterial3D> sm; sm.instantiate(); sm->set_albedo(Color((float)s->r, (float)s->g, (float)s->b)); sm->set_metallic((float)s->metallic); sm->set_roughness((float)s->roughness); metal = sm; }
+        }
       }
       bool any = false; Vector3 lo, hi;
       std::function<void(Node*, const Transform3D&)> walk = [&](Node* nd, const Transform3D& parent) {
@@ -314,6 +327,16 @@ void StatuePool::_load(int jobId) {
         if (Node3D* n3 = Object::cast_to<Node3D>(nd)) xf = parent * n3->get_transform();
         if (MeshInstance3D* mi = Object::cast_to<MeshInstance3D>(nd)) {
           if (metal.is_valid()) mi->set_material_override(metal);
+          else if (!fl::off() && mi->get_mesh().is_valid()) {  // a textured model: its glTF PBR under the foliage lights (statues.ts:268), not Godot's Sun + sRGB ambient (foliage_lit.h)
+            const Ref<Mesh> me = mi->get_mesh();
+            for (int si = 0; si < me->get_surface_count(); si++) {
+              const Ref<BaseMaterial3D> bm = me->surface_get_material(si);
+              if (bm.is_null()) continue;
+              const bool cut = bm->get_transparency() != BaseMaterial3D::TRANSPARENCY_DISABLED;
+              mi->set_surface_override_material(si, fl::material(bm->get_texture(BaseMaterial3D::TEXTURE_ALBEDO), cut, bm->get_cull_mode() == BaseMaterial3D::CULL_DISABLED, bm->get_albedo().srgb_to_linear(),
+                bm->get_texture(BaseMaterial3D::TEXTURE_METALLIC).is_valid() ? 0.f : bm->get_metallic()));  // (a metallic MAP is not sampled: taken as dielectric rather than black)
+            }
+          }
           if (mi->get_mesh().is_valid()) {
             const AABB b = mi->get_mesh()->get_aabb();
             for (int k = 0; k < 8; k++) {
@@ -377,7 +400,7 @@ void StatuePool::tick(double dt, double x, double z) {
       Impl::Model& md = m.models[j.key];
       md.loading = false; m.inflight--;
       if (j.ok) { md.proto = j.root; md.mn = j.mn; md.mx = j.mx; m.loads++; if (!m.assetLog.empty() && m.logged.insert(j.path).second) { std::ofstream o(m.assetLog, std::ios::app); o << j.path << "\n"; } }
-      else { for (auto& s : m.slots) if (s.pending == j.key) { s.pending.clear(); s.failed = true; } m.models.erase(j.key); }
+      else { m.why(3, j.path); for (auto& s : m.slots) if (s.pending == j.key) { s.pending.clear(); s.failed = true; } m.models.erase(j.key); }
       j.root = nullptr; j.key.clear();
       if (j.task >= 0) { WorkerThreadPool::get_singleton()->wait_for_task_completion(j.task); j.task = -1; }
     }
@@ -401,7 +424,7 @@ void StatuePool::tick(double dt, double x, double z) {
   for (size_t i : ranked) {
     if ((int)wanted.size() >= q.statueMaxPlaced) break;
     const std::string k = gs::keyFor(S.entries[i], lodOf(i), S.models);
-    if (k.empty()) { if (!S.entries[i].asset.empty()) m.slots[i].failed = true; continue; }
+    if (k.empty()) { if (!S.entries[i].asset.empty()) { m.slots[i].failed = true; m.why(0, S.entries[i].asset); } continue; }
     if (!keys.count(k) && (int)keys.size() >= q.statueMaxLoaded) continue;
     keys.insert(k); wanted.insert(i); wantKey[i] = k;
   }
@@ -440,14 +463,14 @@ void StatuePool::tick(double dt, double x, double z) {
       if (e.asset.empty()) path = S.repo + "/public/models/" + e.model;
       else {
         const auto mi = S.models.find(e.asset);
-        if (mi == S.models.end() || mi->second.path.empty()) { s.failed = true; continue; }
+        if (mi == S.models.end() || mi->second.path.empty()) { s.failed = true; m.why(1, e.asset); continue; }
         path = S.kit + "/" + mi->second.path;
         const size_t at = path.find("{lod}"); path.replace(at, 5, std::to_string(std::min(lod, mi->second.lods - 1)));
       }
       std::string metal;
       if (!e.shader.empty()) metal = e.shader;
       else if (!e.asset.empty()) { const auto mi = S.models.find(e.asset); if (mi != S.models.end() && mi->second.material != "textured") metal = mi->second.material; }
-      if (!geo::datafs::exists(path)) { s.failed = true; continue; }  // (an asset that is not on this disk: its pedestal stands bare)
+      if (!geo::datafs::exists(path)) { s.failed = true; m.why(2, path); continue; }  // (an asset that is not on this disk: its pedestal stands bare)
       std::lock_guard<std::mutex> g(m.mu);
       m.jobs.push_back(std::unique_ptr<Impl::Job>(new Impl::Job()));
       Impl::Job& j = *m.jobs.back(); j.key = k; j.path = path; j.metal = metal;
@@ -461,6 +484,7 @@ void StatuePool::tick(double dt, double x, double z) {
     // statues.ts:603 place(): a copy sharing the file's meshes and materials, in a holder in the TS frame; the loader's mirror (x) is the inner node's
     const gs::ModelInfo* info = nullptr; if (!e.asset.empty()) { const auto mi = S.models.find(e.asset); if (mi != S.models.end()) info = &mi->second; }
     const gs::Pose po = gs::position(e, *S.at[i], info, md.mn, md.mx);
+    { static const char* pl = std::getenv("GP_STATUE_POSE"); if (pl && *pl && e.id.find(pl) != std::string::npos) std::fprintf(stderr, "[statues] pose %s lod %d at %.1f,%.2f,%.1f scale %.3f rotY %.2f mn %.2f,%.2f,%.2f mx %.2f,%.2f,%.2f\n", e.id.c_str(), lod, po.x, po.y, po.z, po.scale, po.rotY, md.mn[0], md.mn[1], md.mn[2], md.mx[0], md.mx[1], md.mx[2]); }  // (test aid, off by default) GP_STATUE_POSE=<id substring>
     Node3D* holder = memnew(Node3D); holder->set_name(String(("statue:" + e.id).c_str()));
     Node3D* flip = memnew(Node3D); flip->set_scale(Vector3(-1, 1, 1)); holder->add_child(flip);
     Node* copy = md.proto->duplicate();

@@ -3,6 +3,8 @@
 // render group 0 under the ground stencil; the Godot ground has no stencil, so here the same angles are kept but the stand-in is pushed out to R = FAR_FRAC x the camera's far plane
 // (behind everything the city streams, in front of the dome) and scaled R/d, with the TS's per-stand-in haze (fog uniform per material). Windows light after dark through the cartoon
 // material's glass branch (bay/storey uvs). San Francisco's region only. Main thread; nodes are class members (no static Refs).
+// Also the package's own skyline (index.json `skyline`, tools/cities.ts: the Golden Gate, the Bay Bridge, Sutro Tower; Paris's towers) for every city, built by
+// landmarks_port.cpp buildSkyline, standing where the same-named NEAR entry does and hidden within SKYLINE_SWAP of it (landmarks.ts:1268, 2029); GP_NOSKYLINE=1 kills those.
 // Tunables: quality.h farClusters / farClusterMinH; GP_NOFARCLUSTERS=1 kills it; GP_SKYLOG=1 logs each stand-in's anchor; GP_SKYFAR=<frac> overrides FAR_FRAC.
 #pragma once
 #include <functional>

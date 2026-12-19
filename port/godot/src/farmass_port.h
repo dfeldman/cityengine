@@ -4,8 +4,10 @@
 //   load()   reads FMS3 (header 'FMS3', u32 chunks; per chunk i32 ci cj, f32 yMin, u32 quads, u32 level; per quad u8 kind, u8 rgb, i16 x0 z0 x1 z1, u16 y0 y1; then the water triangles)
 //   update() every frame: shows chunks (near grid within LOD_M of the eye, coarse beyond; water always), thins the hole to the loaded tile square, raises the far plane
 // Tunables: FAR_*/SHOW_AGL/LOD_M are far-massing.ts's own; quality.h farMass (0 off, 1 show when high, 2 always) or env GP_FARMASS=1|2.
-// Not ported: the stencil write (the Godot ground has no stencil test), trimOccluders (no ground occluder chunks), the fog thinning while it shows (game.ts onShow).
+// Not ported: the stencil write (the Godot ground has no stencil test), trimOccluders (no ground occluder chunks). The fog thinning while it shows (game.ts:1142 onShow)
+// goes through look_port.h lk::setAir (every looked material) and the env fog.
 #pragma once
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cstring>
@@ -13,6 +15,8 @@
 #include <vector>
 #include <godot_cpp/classes/array_mesh.hpp>
 #include <godot_cpp/classes/camera3d.hpp>
+#include <godot_cpp/classes/environment.hpp>
+#include <godot_cpp/classes/world3d.hpp>
 #include <godot_cpp/classes/mesh_instance3d.hpp>
 #include <godot_cpp/classes/node3d.hpp>
 #include <godot_cpp/classes/shader.hpp>
@@ -102,11 +106,21 @@ struct FarMassPort {
     return true;
   }
 
-  /** camTS: the camera in the TS frame; groundY: the ground under it; force: show at street level (?farmass); ringHalf: tiles kept round the rider's (the hole) */
-  void update(Camera3D* cam, const Vector3& camTS, double groundY, int ringHalf, bool force) {
+  /** camTS: the camera in the TS frame; groundY: the ground under the eye (far-massing.ts:190 groundAt(e.x, e.z)); force: show at street level (?farmass);
+   *  ringI/ringJ: the rider's streaming tile (game.ts:1143 city.ringAt), ringHalf: tiles kept round it (the hole); fogMul: quality.h (the env fog's multiplier) */
+  void update(Camera3D* cam, const Vector3& camTS, double groundY, int ringI, int ringJ, int ringHalf, bool force, double fogMul = 1) {
     if (!loaded || !cam) return;
     const bool show = force || camTS.y - groundY > SHOW_AGL;
-    if (show != shown) { shown = show; if (show) { baseFar = cam->get_far(); cam->set_far((float)FAR_Z); } else cam->set_far(baseFar); }  // far-massing.ts:196 the far plane out while it shows
+    if (show != shown) {
+      shown = show;
+      if (show) { baseFar = cam->get_far(); cam->set_far(std::max(baseFar, (float)FAR_Z)); } else if (baseFar > 0) cam->set_far(baseFar);  // far-massing.ts:238 the far plane out while it shows
+      // game.ts:1142 onShow -> setRegionFog(scene, placeAir()): the city's own air thins to FAR_FOG with it (daylight.hpp placeAir; no park / observe air in the port)
+      const geo::daylight::State& st = lk::state();
+      const double airD = st.d.fogDensity > 0 ? geo::daylight::placeAir(st, false, show, -1) : 0;  // (fog off stays off: photo.ts fogOff)
+      lk::setAir(show ? airD : -1);
+      if (Ref<World3D> w = cam->get_world_3d(); w.is_valid()) if (Ref<Environment> env = w->get_environment(); env.is_valid())
+        env->set_fog_density((float)((show ? airD : st.d.fogDensity) * geo::daylight::PBR_FOG * fogMul));  // photo.ts:98 scene.fogDensity = density * PBR_FOG (sky_port.cpp:108 x fogMul)
+    }
     for (Chunk& c : chunks) {
       const bool on = show && (c.level == 2 || (c.level == 0) == (std::hypot(c.x - camTS.x, c.z - camTS.z) < LOD_M));
       if (on != c.on) { c.on = on; c.mi->set_visible(on); }
@@ -115,7 +129,7 @@ struct FarMassPort {
     lk::apply(mat);
     mat->set_shader_parameter("eye", camTS);
     mat->set_shader_parameter("fogDensity", (float)FAR_FOG);  // far-massing.ts:236 regionFog() ?? FAR_FOG (no region air set in the port)
-    mat->set_shader_parameter("ringCentre", Vector2((float)std::floor(camTS.x / tile), (float)std::floor(camTS.z / tile)));
+    mat->set_shader_parameter("ringCentre", Vector2((float)ringI, (float)ringJ));  // far-massing.ts:228 the rider's tile centres the hole
     mat->set_shader_parameter("ringHalf", (float)ringHalf);
   }
 };

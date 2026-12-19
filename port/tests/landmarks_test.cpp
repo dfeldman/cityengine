@@ -888,6 +888,7 @@ static void build(const std::string& name, MeshBuilder& m, const Json& fit) {
   else if (name == "ferryBuilding") ferryBuilding(m, f);
   else if (name == "eiffelTowerFull") eiffelTowerFull(m);
   else if (name == "sutroTowerNear") sutroTowerNear(m, has ? &f : nullptr);
+  else if (name == "sutroTower") sutroTower(m, has ? &f : nullptr);
   else if (name == "sainteChapelle") sainteChapelle(m, f);
   else if (name == "institutWings") institutWings(m, f);
   else if (name == "grandeArche") grandeArche(m, f);
@@ -1416,6 +1417,7 @@ static void build(const std::string& name, MeshBuilder& m, const Json& fit) {
   else if (name == "moulinRouge") moulinRouge(m, f);
   else if (name == "operaBastille") operaBastille(m, f);
   else if (name == "goldenGateBridgeNear") goldenGateBridgeNear(m, f);
+  else if (name == "goldenGateBridge") goldenGateBridge(m, f);
   else if (name == "saintEustache") saintEustache(m, f);
   else if (name == "bayBridge") bayBridge(m, f);
   else if (name == "bayBridgeNear") bayBridgeNear(m, f);

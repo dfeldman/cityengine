@@ -33,6 +33,7 @@ struct Cfg {
   int carLights = 1;            // street-fleet.ts:235 headlamps and tail lamps lit from NIGHT > 0.3 (0 = off)
   int viewRing = 3;             // ride_port tile load radius (render/city.ts VIEW)
   int viewKeep = 1;             // tiles stay built to viewRing + viewKeep before they are dropped (hysteresis; render/city.ts VIEW + 1)
+  int midRing = 6;              // game.ts:838 the mid ring landmarks are placed and drawn out to (tier.ts mid + 1; mid is 5 on desktop and phone), dropped past midRing + 1 (game.ts:936 MID + 2)
   double lodThreshold = 4;      // Viewport.mesh_lod_threshold: pixels of simplification error tolerated
   double fogMul = 1.0;          // multiplies the scene's fog density (shorter range hides the cut)
   // 3. mesh complexity
@@ -47,6 +48,8 @@ struct Cfg {
   int msaa = 4;                 // Viewport.msaa_3d sample count: 0 off, 2, 4, 8 (mobile() overrides)
   int fxaa = 1;                 // Viewport.screen_space_aa FXAA after the 3D pass (0 off; owner 2026-12-18: on with MSAA, both tiers): catches what MSAA misses (shader discards, thin wires); costs a full-screen pass
   int alphaCover = 1;           // alpha-scissor foliage / cutouts also use alpha-to-coverage (smooth leaf and fence edges; only has an effect with msaa > 0)
+  int grade = 1;                // grade.ts colourGrade, the last pass (sky_port.cpp): 1 GRADE_NO_AO (tier.ao false: phones, desktop Auto), 2 GRADE (with AO), 0 off (?without=grade)
+  int film = 1, vignette = 1, grain = 1;  // ui/settings.ts:80 film / vignette / grain default on: grade.ts FILM strengths (0 = that part off)
   int glow = 1;                 // Environment glow (bloom) after dark and on very bright emitters; 0 = off
   double glowIntensity = 1.6;   // Environment.glow_intensity (2026-12-18: 1.2 read as barely visible, 2.0 slightly hazy)
   double glowStrength = 1.0;    // Environment.glow_strength
@@ -115,7 +118,7 @@ struct Cfg {
   int lmShadowMaxParts = 500;   // landmarks.ts:51 LM_SHADOW_MAX_PARTS: past this many chunks a model casts one hull (0 = always one hull of the whole model)
   int groundStride = 1;         // tier.ts groundStride (city.ts:170 setGroundStride): the far ground's grid in terrain steps (ground_far.h); desktop/phone 1, the ultra (mobile) tier 2
   int farGroundChunk = 4;       // ground_far.h: the far ground's chunk side in tiles (4 = city.ts:1381 CHUNK 800 m at 200 m tiles); mobile 8 (fewer draw calls)
-  int farMass = 0;              // far-massing.ts: 0 off (game.ts:1136 Auto = High tier only; the port is the Medium tier), 1 load + show above SHOW_AGL (30 m), 2 also at street level (?farmass)
+  int farMass = 1;              // far-massing.ts: 0 off, 1 load + show above SHOW_AGL (30 m; game.ts:1137 Far city Auto = the desktop tier only, mobile() 0), 2 also at street level (?farmass)
   // 7. statues.ts / vases.ts / roundabout-monuments.ts (statues_port.cpp): pedestals + monuments are per-tile parts; the GLB figures stream in by distance
   bool statues = true;          // statues.ts: the pedestals, the photo-made GLB statues on them, the Paris roundabout monuments (both profiles; GP_NOSTATUES=1 kills all three)
   bool vases = true;            // vases.ts: Versailles's ornamental vases (a static JSON; both profiles; GP_NOSTATUES=1 kills them too)
@@ -182,11 +185,11 @@ inline bool setField(Cfg& c, const std::string& k, double v) {
   else if (k == "texWallsAstc8") c.texWallsAstc8 = v != 0; else if (k == "texRoadsAstc8") c.texRoadsAstc8 = v != 0;
   else if (k == "crowdRange") c.crowdRange = v; else if (k == "crowdGrow") c.crowdGrow = v; else if (k == "carFar") c.carFar = v; else if (k == "parkedRange") c.parkedRange = v;
   else if (k == "carFarNight") c.carFarNight = v; else if (k == "carLetters") c.carLetters = (int)v; else if (k == "carLights") c.carLights = (int)v;
-  else if (k == "viewRing") c.viewRing = (int)v; else if (k == "viewKeep") c.viewKeep = (int)v; else if (k == "lodThreshold") c.lodThreshold = v; else if (k == "fogMul") c.fogMul = v;
+  else if (k == "viewRing") c.viewRing = (int)v; else if (k == "viewKeep") c.viewKeep = (int)v; else if (k == "midRing") c.midRing = (int)v; else if (k == "lodThreshold") c.lodThreshold = v; else if (k == "fogMul") c.fogMul = v;
   else if (k == "wheelSides") c.wheelSides = (int)v; else if (k == "crowdLod") c.crowdLod = v != 0; else if (k == "crowdVisEnd") c.crowdVisEnd = v;
   else if (k == "tramCap") c.tramCap = (int)v; else if (k == "tramRange") c.tramRange = v; else if (k == "tramMainLine") c.tramMainLine = (int)v;
   else if (k == "scale3d") c.scale3d = v; else if (k == "msaa") c.msaa = (int)v;
-  else if (k == "fxaa") c.fxaa = (int)v; else if (k == "alphaCover") c.alphaCover = (int)v; else if (k == "glow") c.glow = (int)v; else if (k == "glowIntensity") c.glowIntensity = v; else if (k == "glowStrength") c.glowStrength = v;
+  else if (k == "fxaa") c.fxaa = (int)v; else if (k == "alphaCover") c.alphaCover = (int)v; else if (k == "glow") c.glow = (int)v; else if (k == "grade") c.grade = (int)v; else if (k == "film") c.film = (int)v; else if (k == "vignette") c.vignette = (int)v; else if (k == "grain") c.grain = (int)v; else if (k == "glowIntensity") c.glowIntensity = v; else if (k == "glowStrength") c.glowStrength = v;
   else if (k == "glowThreshold") c.glowThreshold = v; else if (k == "glowThresholdNight") c.glowThresholdNight = v; else if (k == "glowBloom") c.glowBloom = v; else if (k == "glowRamp") c.glowRamp = v; else if (k == "glowLevels") c.glowLevels = (int)v;
   else if (k == "blobs") c.blobs = (int)v; else if (k == "blobRange") c.blobRange = v;
   else if (k == "leafShade") c.leafShade = (int)v; else if (k == "leafNear") c.leafNear = v; else if (k == "leafFar") c.leafFar = v;

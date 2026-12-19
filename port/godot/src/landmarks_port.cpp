@@ -1028,6 +1028,8 @@ static const std::unordered_map<std::string, BuildFn>& table() {
     {"goldenGateBridgeNear", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::goldenGateBridgeNear(mb, p.built); }},
     {"bayBridgeNear", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::bayBridgeNear(mb, p.built); }},
     {"bayBridge", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::bayBridge(mb, p.built); }},
+    {"goldenGateBridge", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::goldenGateBridge(mb, p.built); }},  // golden-gate.ts:250 the FAR level: the skyline stand-in (skyline_port.cpp)
+    {"sutroTower", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::sutroTower(mb, &p.built); }},  // sutro-tower.ts:49 the FAR level: the skyline stand-in (skyline_port.cpp)
     {"saintEustache", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::saintEustache(mb, p.built); }},
     {"wallFountain", nullptr},  // special-cased in build(): kit {kind, p} (paris_lmf5_wall_fountain.hpp)
     {"parisCivic", nullptr},  // special-cased in build(): kit args, timing
@@ -1048,6 +1050,17 @@ bool partsUnion(const std::vector<Part>& parts, std::vector<double>& hull, doubl
 bool isPorted(const std::string& name) { return table().count(name) != 0 || geo::villette_has(name) || geo::sf_recipe_rows::has(name) || geo::sf_facade_rows::has(name) || geo::sf_tower_rows::has(name) || geo::lmq21::has(name) || geo::lma22::has(name) || geo::lmg22::has(name) || geo::lmr21::has(name) || geo::lmpc::has(name) || geo::lmt3_dispatch::has(name) || geo::lmt4::has(name) || geo::lmt6_dispatch::has(name) || geo::lmt14_dispatch::has(name) || geo::lmt15::has(name) || geo::sf_lmt17::has(name) || geo::lmf5::has(name) || geo::lmt8::has(name) || geo::lmt12::has(name) || geo::lmt12b::has(name) || geo::lmt18::has(name) || geo::lmt19::has(name) || geo::lmt2_dispatch::has(name) || geo::lmt9_dispatch::has(name) || geo::lmt1::has(name) || geo::lmt10_dispatch::has(name) || geo::lmt16_dispatch::has(name) || geo::lmt22::has(name) || geo::spb::has(name) || geo::spc::has(name) || geo::lmt32::has(name) || geo::spa::has(name) || geo::lmt23::has(name) || geo::sf_piers_ts::has(name) || geo::sf_batch_1006::has(name) || geo::sf_painted_ladies_ts::has(name) || geo::sf_church_ts::has(name) || geo::sf_market_fidi_rest_ts::has(name) || geo::sf_pier39_ts::has(name) || geo::sf_wharf_shops_ts::has(name) || geo::sf_wharf_carnival_ts::has(name) || geo::sf_wharf_landside_ts::has(name) || geo::sf_small_b4_ts::has(name) || geo::sf_towers_extra_ts::has(name) || geo::sf_foundry_ag_ts::has(name) || geo::sf_prominent_ts::has(name) || geo::sf_harrison_wf_rows_ts::has(name) || geo::sf_market_upper_rows_ts::has(name) || geo::sf_market_west_rows_ts::has(name) || geo::sf_embarcadero_south_rows_ts::has(name) || geo::sf_hospitals_rows_ts::has(name) || geo::sf_union_square_rows_ts::has(name) || geo::sf_union_square_ts::has(name) || geo::sf_market_east_ts::has(name) || geo::sf_pier39_style_ts::has(name) || geo::sf_downtown_t4_ts::has(name) || geo::sf_churches_5_ts::has(name) || geo::sf_civic_6_ts::has(name) || geo::sf_kit_churches_ts::has(name) || geo::sf_ring_tower_ts::has(name) || geo::sf_speaker_towers_ts::has(name) || geo::sf_bart_plazas_ts::has(name) || geo::sf_classical_column_ts::has(name) || geo::sf_b6_ts::has(name) || geo::sf_flower_gardens_ts::has(name) || geo::sf_s21::has(name) || geo::sf_s21::has(name) || geo::paris_tower_rows::has(name) || geo::paris_d3_rows::has(name) || geo::lmt7::has(name) || geo::lmt5::has(name) || geo::lmsc_windmills::has(name) || geo::lmt13::has(name) || geo::lmt20::has(name) || geo::lmt21::has(name) || geo::lmt25::has(name) || geo::lmt27::has(name) || geo::lmt28::has(name) || geo::lmt29::has(name) || geo::lmt30::has(name) || geo::lmt31::has(name) || geo::lmf4::has(name) || geo::lmf6::has(name) || geo::lmf11::has(name); }  // + SF recipe and facade rows (generated)
 
 static bool buildInner(const Input& in, const HeightAt& h, Output& out);
+// landmarks.ts:1269 a skyline stand-in: PROCEDURAL[s.procedural] built bare with { hx: s.hx ?? 20, hz: s.hz ?? 20, height: s.heightM } (only the table's builders)
+bool buildSkyline(const std::string& proc, double hx, double hz, double height, StairOut& out) {
+  const auto it = table().find(proc);
+  if (it == table().end() || !it->second) return false;
+  geo::Placement p{}; p.built.hx = hx; p.built.hz = hz; p.built.height = height; p.fit = p.built; p.scale = 1;
+  Input in; in.proc = proc;
+  geo::MeshBuilder mb;
+  try { it->second(mb, p, in); } catch (const std::exception&) { return false; }  // landmarks.ts: a thrown build draws nothing
+  out.positions = std::move(mb.positions); out.normals = std::move(mb.normals); out.uvs = std::move(mb.uvs); out.colors = std::move(mb.colors); out.indices = std::move(mb.indices);
+  return !out.indices.empty();
+}
 bool build(const Input& in, const HeightAt& h, Output& out) {  // GP_LMLOG: every build, its triangles or the exception it threw
   static const bool log = std::getenv("GP_LMLOG") != nullptr;
   if (!log) return buildInner(in, h, out);

@@ -1,6 +1,6 @@
 // layers_port.cpp — see layers_port.h. Counterparts: render/quays.ts, bridge-structures.ts, stairs.ts (quays.hpp, bridge_structures.hpp, stairs.hpp), render/tunnels.ts (tunnels.hpp:
 // geometry at city load, visibility mirrored below), render/grass-mask.ts + grass-near.ts (grass_mask.hpp, grass_near.hpp; shaders port/shaders/grass-near-{shell,card}).
-// TODO(city.ts): the quays' lower-quay plantings (trees) are not wired. The bridge layer's `covered` (City.coversOutline) and the stairs' `drawnBy` (City.inCover) are: covers.hpp, ground_port.h GroundBuilder::covers.
+// The quays' lower-quay plantings (trees) go to the tile's TileGround::quayTrees, planted by the veg job. The bridge layer's `covered` (City.coversOutline) and the stairs' `drawnBy` (City.inCover) are: covers.hpp, ground_port.h GroundBuilder::covers.
 // tunnels.ts in Godot (one depth buffer, no depth-cleared groups): `hides` is applied in ride_port.cpp's draw loop (layersHides); the ground occluders and the portals' draw order
 //   (metadata.first) need nothing (the depth test is the occluder: a hill hides a portal seen from behind, a tube's faces are nearer than the ground over them); the ground's shadow
 //   decals are hidden while inside (gp_tun_hide group); the tube and mass are split per tile so they exist wherever the rider is; the SF styles' hand-built portals (sf/tunnels.ts) come from sf_tunnels.hpp.
@@ -400,6 +400,7 @@ void LayerBuilder::tile(const std::string& key, int tx, int tz, TileGround& out)
       };
       std::vector<geo::quays::Planting> trees;
       take(m.quays->build(near, rect, trees), m.nQuays);
+      for (const geo::quays::Planting& q : trees) out.quayTrees.insert(out.quayTrees.end(), {q.x, q.z, q.height, q.spin, q.park ? 1.0 : 0.0});  // game.ts:1864 quays.plantWith -> trees.setTrees(`quays:${key}`) (veg_port.h VegShared::tile)
       take(m.bridges->build(near, rect), m.nBridges);
       take(m.stairs->build(near, rect), m.nStairs);
       for (auto& kv : byMat) {

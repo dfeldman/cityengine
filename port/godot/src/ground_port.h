@@ -175,6 +175,7 @@ struct TileGround {
   std::vector<EntSpot> entSpots;  // street-entertainers.ts: the tile's acts (entertainers_port.cpp); the ride hands them to the entertainers while the tile stands
   std::vector<DinerSeat> seats;  // terraces.ts / cafe-diners.ts: the tile's taken chairs; the ride hands them to the CrowdFleet's diners while the tile stands
   std::vector<lmk::Output::Plant> lmPlants;  // landmarks.ts:1820 the library plants the landmarks this tile owns place themselves (plants.ts addPlants), planted by the same veg job
+  std::vector<double> quayTrees;  // quays.ts:307 plantWith: the lower quays' trees (x, z, height, spin, park) x n, planted by the same veg job as `quays:<key>`
   std::vector<lmk::Output::Deck> decks;  // landmarks.ts:1813 the raised decks of the landmarks this tile owns (city frame): the same job plants them (veg_port.h VegShared::tile)
   std::vector<std::vector<double>> groundRings;  // landmarks.ts:1828 paving first handed over by this build: vegetation.ts / plants.ts clear() them
   std::vector<double> lit;  // the tile's lit junctions (city.lit / litDecided): the sims' signals read them on the main thread
@@ -321,12 +322,17 @@ struct LM {
   int tx = 0, tz = 0;  // owning tile
   bool placed = false;
   bool grounded = false;  // its MeshBuilder.grounds were handed to the city (landmarks.ts:1828 fires once, on the first build)
+  // game.ts:838 the mid ring: an entry at its own point is drawn by its own job (GroundBuilder::lmJob), out to MID + 1 and dropped past MID + 2
+  // (landmarks.ts:1442 dropTile), never by its owning tile's build; that tile still plants its decks and plants (stashed here by the job)
+  bool ring = false, built = false, builtFine = false;  // builtFine: built with its owning tile's fine terrain in (else built again when it comes)
+  std::vector<lmk::Output::Deck> decks; std::vector<lmk::Output::Plant> plants;
 };
 
 inline bool isPortedLandmark(const std::string& p) { return lmk::isPorted(p); }  // landmarks_port.cpp dispatch table
 
 struct GroundBuilder {
   std::unique_ptr<geo::City> city;
+  geo::beachsurf::IndexShore seaShore;  // SEA_PORT_SINK: the sea rings + level (city.ts:1583 wetAt drops the occluder inside them)
   std::string root;
   bool paris = false;
   double TILE = 200;
@@ -356,11 +362,13 @@ struct GroundBuilder {
 
   void init(const geo::CityData& cd, const std::string& root_) {
     root = root_; TILE = cd.TILE;
+    geo::BASE_SUB_ERR_ON = true;  // port-only: the base plane cut finer under a shallow dip (city_ground.hpp BASE_SUB_ERR; the TS clears depth instead)
     if (std::getenv("GP_NOINST")) instCfg.on = false;
     if (const char* mi = std::getenv("GP_MININST")) instCfg.minInst = std::max(2, std::atoi(mi));
     try { geo::loadSquareBenches(geo::cityReadFile(root + "/src/render/paris/square-benches.json")); } catch (const std::exception& e) { UtilityFunctions::printerr(String("square benches: ") + e.what()); }
     const std::string dir = root + "/public/cities/" + cd.city + "/v3/";
     city.reset(new geo::City(cd.index, cd.regions, dir));
+    seaShore = geo::beachsurf::indexShore(cd.index);
     paris = city->region["roadPaint"].type == geo::Json::Str && city->region["roadPaint"].s == "paris";
     // the City starts empty: the tiles stream in through addTile (game.ts:864 city.ingest as each full tile arrives)
     covers.reset(new geo::covers::Covers(city.get()));  // game.ts:1227 landmarks.onCover = city.coverRaised; the City's hooks read it (empty = no landmark covers)
@@ -427,6 +435,8 @@ struct GroundBuilder {
   std::unordered_map<double, int> ownedBy;  // landmarks.ts:1224 the first manifest entry (file order, ported or not) naming each id: a part another entry names is that entry's
   std::set<std::pair<int, int>> seenTiles;
   long lmResolved = 0, lmCivic = 0;
+  int midRing = 0;  // quality.h midRing (tier.ts mid + 1): point entries place and draw out to this many tiles (0: the port's old way, with their tile)
+  long lmJobs = 0, lmJobDrops = 0;
   void loadLandmarks(const geo::CityData& cd) {
     std::vector<std::pair<geo::Json, int>> wantedEntries;
     int ord = 0;
@@ -469,6 +479,7 @@ struct GroundBuilder {
     const auto [txd, tzd] = geo::keyTile(t.key);
     const int tx = (int)txd, tz = (int)tzd;
     const bool fresh = seenTiles.insert({tx, tz}).second;
+    if (fresh) for (LM& m : lms) if (m.ring && m.built && !m.builtFine && m.tx == tx && m.tz == tz) m.built = false;  // its owning tile's fine terrain is in: drawn again on it
     std::vector<double> arrived;
     // only the buildings some landmark is fitted to (landmarks.ts:1339); the tiles are prepared, which moves the landmarks' own buildings to claimedBuildings
     // (prepare.ts:219), so both lists are read (the TS reads the raw tile: game.ts:1234 landmarks.addTile(raw))
@@ -482,31 +493,74 @@ struct GroundBuilder {
     std::vector<Pending> keep;
     for (Pending& q : pendingLm) {
       if (!q.cand) for (double id : q.ids) if (got.count(id)) { q.cand = true; q.cx = tx; q.cz = tz; break; }
-      const bool ready = (q.cand && roundIn(q.cx, q.cz, exists)) || (q.hasPoint && roundIn(q.px, q.pz, exists));
+      // landmarks.ts:1358 an entry at its own point waits for the tile the point is in, that one tile (the TS places the Golden Gate's NEAR level
+      // from whichever ring brings that tile; its build here still waits for the owner tile's own build, which reads the 3x3 round it)
+      const bool ready = (q.cand && roundIn(q.cx, q.cz, exists)) || (q.hasPoint && seenTiles.count({q.px, q.pz}) > 0);
       if (!ready) { keep.push_back(std::move(q)); continue; }
-      const size_t n0 = lms.size();
-      resolve(q.e, q.ord);
-      if (lms.size() > n0) {
-        LM& m = lms.back();
-        lmResolved++; lmCivic += m.in.proc == "parisCivic";
-        try {  // the owning tile: where the placement puts the model (rebuilt if it was built before this landmark came)
-          const auto hAt = [this](double x, double z) { return city->terrain->heightAt(x, z); };
-          double ocx = 0, ocz = 0; lmk::owner(m.in, hAt, ocx, ocz);
-          m.tx = (int)std::floor(ocx / TILE); m.tz = (int)std::floor(ocz / TILE); m.placed = true;
-          { double hx, hy, hz, hr; if (lmk::host(m.in, hAt, hx, hy, hz, hr)) statues.host(m.name, hx, hy, hz, hr); }  // landmarks.ts:1858 the placed list: statues attached to it find it
-          re.push_back(geo::tileKeyStr(m.tx, m.tz));
-        } catch (...) {}
-      }
+      lmPlace(q, re);
     }
+    lmKeep(keep, re);
+  }
+  /** the pending list after a pass: the buildings only placed entries wanted are let go (byId stays the size of what is still waited for) */
+  void lmKeep(std::vector<Pending>& keep, std::vector<std::string>& re) {
     const bool placedSome = keep.size() != pendingLm.size();
     pendingLm = std::move(keep);
-    if (placedSome) {  // the buildings only placed entries wanted are let go (byId stays the size of what is still waited for)
+    if (placedSome) {
       wantedIds.clear();
       for (const Pending& q : pendingLm) for (double v : q.ids) wantedIds.insert(v);
       for (auto it = byIdIndex.begin(); it != byIdIndex.end();) { if (wantedIds.count(it->first)) ++it; else it = byIdIndex.erase(it); }
       for (auto it = partsOf.begin(); it != partsOf.end();) { if (wantedIds.count(it->first)) ++it; else it = partsOf.erase(it); }
     }
     re.insert(re.end(), coverTiles.begin(), coverTiles.end()); coverTiles.clear();
+  }
+  /** a ready entry resolved and placed (its owning tile in `re`: built again if it was built before this landmark came) */
+  void lmPlace(Pending& q, std::vector<std::string>& re) {
+    const size_t n0 = lms.size();
+    resolve(q.e, q.ord);
+    if (lms.size() > n0) {
+      LM& m = lms.back();
+      lmResolved++; lmCivic += m.in.proc == "parisCivic";
+      try {  // the owning tile: where the placement puts the model (rebuilt if it was built before this landmark came)
+        const auto hAt = [this](double x, double z) { return city->terrain->heightAt(x, z); };
+        double ocx = 0, ocz = 0; lmk::owner(m.in, hAt, ocx, ocz);
+        m.tx = (int)std::floor(ocx / TILE); m.tz = (int)std::floor(ocz / TILE); m.placed = true;
+        { double hx, hy, hz, hr; if (lmk::host(m.in, hAt, hx, hy, hz, hr)) statues.host(m.name, hx, hy, hz, hr); }  // landmarks.ts:1858 the placed list: statues attached to it find it
+        re.push_back(geo::tileKeyStr(m.tx, m.tz));
+        if (std::getenv("GP_LMLOG") && m.ring) std::fprintf(stderr, "[lmlog] ring placed %s tile %d,%d\n", m.name.c_str(), m.tx, m.tz);
+      } catch (...) {}
+    }
+  }
+  static int cheb(int ax, int az, int bx, int bz) { return std::max(std::abs(ax - bx), std::abs(az - bz)); }
+  /** game.ts:838 the mid ring (worker, as the focus moves): every tile within midRing goes to landmarks.addTile, so an entry at its own point is placed once its
+   *  point's tile is in it (landmarks.ts:1358). Only those that need no tile data: a point with a `size`, or with no buildings named (one fitted to a building
+   *  that came waits for its tile, as before). The port marks no tile seen here (seenTiles is also "its buildings were indexed": lmAddTile's `fresh`). */
+  void lmRing(int fx, int fz, std::vector<std::string>& re) {
+    if (midRing <= 0 || pendingLm.empty()) return;
+    std::vector<Pending> keep;
+    for (Pending& q : pendingLm) {
+      const bool ready = q.hasPoint && (q.ids.empty() || q.e.has("size")) && cheb(q.px, q.pz, fx, fz) <= midRing;
+      if (!ready) { keep.push_back(std::move(q)); continue; }
+      lmPlace(q, re);
+    }
+    if (std::getenv("GP_LMLOG")) std::fprintf(stderr, "[lmlog] ring at %d,%d: %zu placed, %zu wait\n", fx, fz, pendingLm.size() - keep.size(), keep.size());
+    lmKeep(keep, re);
+  }
+  /** the nearest ring landmark within midRing of the focus not drawn yet (or built before its tile's fine terrain came), -1 if none */
+  int lmNext(int fx, int fz) const {
+    int best = -1, bd = 1 << 30;
+    for (size_t i = 0; i < lms.size(); i++) {
+      const LM& m = lms[i];
+      if (!m.ring || !m.resolved || !m.placed || m.built) continue;
+      const int d = cheb(m.tx, m.tz, fx, fz);
+      if (d <= midRing && d < bd) { bd = d; best = (int)i; }
+    }
+    return best;
+  }
+  /** landmarks.ts:1442 dropTile (game.ts:936 keep = MID + 2): the ring landmarks past midRing + 1 go; they sleep (stay resolved) and are drawn again when they come back */
+  std::vector<int> lmFar(int fx, int fz) {
+    std::vector<int> o;
+    for (size_t i = 0; i < lms.size(); i++) { LM& m = lms[i]; if (m.ring && m.built && cheb(m.tx, m.tz, fx, fz) > midRing + 1) { m.built = false; o.push_back((int)i); lmJobDrops++; } }
+    return o;
   }
   static double ringArea(const std::vector<geo::XZ>& r) { double a = 0; for (size_t i = 0; i < r.size(); i++) { const auto& p = r[i]; const auto& q = r[(i + 1) % r.size()]; a += p.x * q.z - q.x * p.z; } return std::fabs(a) / 2; }
   static std::vector<geo::XZ> xzOf(const geo::Flat& f) { std::vector<geo::XZ> o; for (size_t i = 0; i + 1 < f.size(); i += 2) o.push_back({f[i], f[i + 1]}); return o; }
@@ -523,7 +577,12 @@ struct GroundBuilder {
     if (j.has("inset")) { I.hasInset = true; I.inset = j["inset"].n; }
     if (j.has("baseY")) { I.hasBaseY = true; I.baseY = j["baseY"].n; }
     if (j.has("shadow") && j["shadow"].type == geo::Json::Bool && !j["shadow"].b) I.noShadow = true;  // landmarks.ts:1879 e.shadow !== false
-    if (j.has("deckAbove")) I.hasDeckAbove = true;
+    if (j.has("deckAbove")) {
+      I.hasDeckAbove = true;
+      // landmarks.ts:1636 a structure on piles stands on its own deck datum off the sea (BUGS.md #181/#258): seaLevel + deckAbove (+ offset y,
+      // added by placeLandmark as for baseY); an explicit baseY wins, and with no sea in the index it falls through to the drape
+      if (!I.hasBaseY && seaShore.has) { I.hasBaseY = true; I.baseY = seaShore.sea + j["deckAbove"].n; }
+    }
     if (j.has("bare")) for (const geo::Json& b : j["bare"].a) I.bare.push_back(b.n);
     if (j.has("kit") && j["kit"].type == geo::Json::Obj) I.kitJson = j["kit"].dump();  // parisCivic's kind/p/seed/spec
     if (j.has("drape") && j["drape"].type == geo::Json::Bool && j["drape"].b) I.drape = true;  // landmarks.ts:1768 lifted vertex by vertex onto the ground under it
@@ -571,6 +630,7 @@ struct GroundBuilder {
     } else if (j.has("lat") && j.has("lon") && proj) {
       const geo::Point p = proj->toLocal({j["lat"].n, j["lon"].n});
       I.pointX = p.x; I.pointZ = p.z; I.atPoint = atPoint;
+      m.ring = midRing > 0 && !std::getenv("GP_NOLMRING");  // drawn by its own job out to the mid ring (LM::ring)
     } else return;  // nothing to stand on
     m.resolved = true;
     // landmarks.ts:1666 publishCover: an entry that draws its own raised structure claims the ways / outlines / building:part stacks under it BEFORE any tile is handed over
@@ -624,6 +684,87 @@ struct GroundBuilder {
     sent.insert(key);
     Ref<Image> im = loadImage(rel, flipY);
     if (im.is_valid()) out.images.push_back({key, im});
+  }
+
+  /** one landmark's parts (landmarks.ts:1760 place): the model, its shadows, water, signs, rotors, clock hands, and its paving handed to the city once.
+   *  job: drawn by its own job (LM::ring): its decks and plants are stashed for its owning tile's build */
+  void lmParts(LM& m, int tx, int tz, TileGround& out, bool job) {
+    try {
+      geo::MeshBuilder mb, lmHard, lmSoft;
+      std::vector<double> lmClocks;
+      std::vector<lmk::Output::Rotor> lmRotors;
+      lmk::Output lmSide;
+      if (!buildLandmark(m, mb, &lmHard, &lmSoft, &lmClocks, &lmRotors, &lmSide) || mb.indices.empty()) return;
+      // landmarks.ts:1813 its raised decks, planted by this job's vegetation pass (game.ts:4183 trees/plants.addDeck)
+      const size_t nDeck0 = lmSide.decks.size();
+      if (job) {  // (a ring landmark: its owning tile's build plants them, built again if it is already in)
+        const bool had = !m.decks.empty() || !m.plants.empty();
+        m.decks.clear(); m.plants.clear();
+        if (!std::getenv("GP_NODECKS")) m.decks = std::move(lmSide.decks);
+        if (!std::getenv("GP_NOLMPLANTS")) m.plants = std::move(lmSide.plants);
+        if (!had && (!m.decks.empty() || !m.plants.empty())) groundRe.push_back(geo::tileKeyStr(m.tx, m.tz));
+      } else if (!std::getenv("GP_NODECKS")) for (lmk::Output::Deck& d : lmSide.decks) out.decks.push_back(std::move(d));
+      // landmarks.ts:1856 its moving water (water.ts Water.raise parented to the placed model): the three water parts, with the tile it is owned by
+      extras.appendLandmarkWater(out, lmSide, m.name);
+      // landmarks.ts:1852 its signs (signage.ts sign() -> render/sign-plates.ts): panel and lettering quads through the signs material (signs_port.cpp landmarkSigns)
+      if (!lmSide.signs.empty()) { const size_t n0 = out.parts.size(); signs.landmarkSigns(m.name, tx, tz, lmSide, out); if (out.parts.size() > n0) need(out, SignsBuilder::atlasKeyLm(), SignsBuilder::atlasPathLm()); }
+      if (!job && !std::getenv("GP_NOLMPLANTS")) for (lmk::Output::Plant& q : lmSide.plants) out.lmPlants.push_back(std::move(q));
+      // landmarks.ts:1828 onGround -> game.ts:1230 city.paveGround (city_ground.hpp drapes City::pavedGrounds) + trees/plants clear; every tile it reaches,
+      // this one included (its areas were built above), is built again (city.ts:3058 rebuild)
+      if (!m.grounded && !std::getenv("GP_NOGROUNDS")) {
+        m.grounded = true;
+        for (std::vector<double>& g : lmSide.grounds) {
+          geo::City::PavedGround pg; pg.x0 = INFINITY; pg.x1 = -INFINITY; pg.z0 = INFINITY; pg.z1 = -INFINITY;
+          for (size_t i = 0; i + 1 < g.size(); i += 2) { pg.ring.push_back({g[i], g[i + 1]}); pg.x0 = std::min(pg.x0, g[i]); pg.x1 = std::max(pg.x1, g[i]); pg.z0 = std::min(pg.z0, g[i + 1]); pg.z1 = std::max(pg.z1, g[i + 1]); }
+          for (int z = (int)std::floor(pg.z0 / TILE); z <= (int)std::floor(pg.z1 / TILE); z++) for (int x = (int)std::floor(pg.x0 / TILE); x <= (int)std::floor(pg.x1 / TILE); x++) groundRe.push_back(geo::tileKeyStr(x, z));
+          if (std::getenv("GP_GROUNDLOG")) std::fprintf(stderr, "[grounds] %s: %zu-point ring %.1f..%.1f x %.1f..%.1f\n", m.name.c_str(), pg.ring.size(), pg.x0, pg.x1, pg.z0, pg.z1);
+          city->pavedGrounds.push_back(std::move(pg));
+          out.groundRings.push_back(std::move(g));
+        }
+      }
+      if (std::getenv("GP_GROUNDLOG")) for (size_t di = out.decks.size() - std::min(out.decks.size(), nDeck0); di < out.decks.size(); di++) for (const lmk::Output::Deck& d : {out.decks[di]}) std::fprintf(stderr, "[decks] %s: %zu-point ring at y %.1f first %.1f,%.1f trees %d shrubs %d spacing %.1f\n", m.name.c_str(), d.ring.size() / 2, d.y, d.ring[0], d.ring[1], (int)d.trees, (int)d.shrubs, d.spacing);
+      // landmarks.ts:1903 a tile's landmarks' shadows are one hard and one soft mesh per home tile (here: the owning tile's parts)
+      if (!sp_lm_enabled()) { lmHard = geo::MeshBuilder(); lmSoft = geo::MeshBuilder(); }
+      for (int s2 = 0; s2 < 2; s2++) {
+        geo::MeshBuilder& sb = s2 ? lmSoft : lmHard;
+        if (sb.indices.empty()) continue;
+        Part sp; sp.name = std::string(s2 ? "landmark:shadow:soft:" : "landmark:shadow:") + m.name; sp.mat = s2 ? "shadowSoft" : "shadow"; sp.pri = s2 ? PRI_SHADOW_SOFT_LM : PRI_SHADOW_LM;
+        sp.d = pack(sb, true); sp.nv = sp.d.P.size(); sp.nt = sp.d.I.size() / 3; sp.mesh = toMesh(sp.d, false); sp.d = PackedMesh();
+        if (std::getenv("GP_DEBUG")) UtilityFunctions::print(String("LMSHADOW ") + String(m.name.c_str()) + " " + String(sp.mat.c_str()) + " tris=" + String::num_int64(sp.nt));
+        out.parts.push_back(std::move(sp));
+      }
+      Part p; p.name = "landmark_" + m.name; p.mat = m.stone ? "cartoonLandmark" : "cartoonLandmarkPlain"; p.pri = 0;
+      p.d = pack(mb, true);
+      const std::string lmMat = p.mat;
+      out.parts.push_back(std::move(p)); out.landmarks++;
+      // landmarks.ts:1855 rotors.ts Rotors.raise: each turning part its own node in the model's material, spun about its hub (RotorSpin)
+      if (gq::cfg().rotors != 0 && !std::getenv("GP_NOROTORS")) for (const lmk::Output::Rotor& r : lmRotors) {
+        geo::MeshBuilder rb; rb.positions = r.positions; rb.normals = r.normals; rb.uvs = r.uvs; rb.colors = r.colors; rb.indices = r.indices;
+        Part rp; rp.name = "rotor:" + m.name + ":" + std::to_string(r.k); rp.mat = lmMat; rp.pri = 0; rp.d = pack(rb, true);
+        const double TAU = 2 * 3.141592653589793;
+        rp.rotor = {r.pivot[0], r.pivot[1], r.pivot[2], r.rotation, r.scale, r.axis[0], r.axis[1], r.axis[2], (r.rpm / 60) * 3.141592653589793 * 2, std::fmod(r.k * 1.3 + (double)m.name.size(), TAU)};
+        out.parts.push_back(std::move(rp));
+        if (std::getenv("GP_ROTORLOG")) std::fprintf(stderr, "[rotors] %s:%d at %.1f,%.1f,%.1f rpm %.2f\n", m.name.c_str(), r.k, r.pivot[0], r.pivot[1], r.pivot[2], r.rpm);
+      }
+      need(out, "rock", "/public/rocks/textures/rock_grey_diff.jpg", true);
+      // landmarks.ts:1854 clocks.ts Clocks.raise: the hands of the model's clock dials (clockFace), the same part and material as a street clock's (clock-hands-port turns them with the time)
+      if (!lmClocks.empty() && gq::cfg().clockHands != 0 && !std::getenv("GP_NOCLOCKS")) {
+        std::vector<geo::ClockReq> reqs;
+        for (size_t i = 0; i + 9 < lmClocks.size(); i += 10) { geo::ClockReq k; k.x = lmClocks[i]; k.y = lmClocks[i + 1]; k.z = lmClocks[i + 2]; k.nx = lmClocks[i + 3]; k.nz = lmClocks[i + 4]; k.r = lmClocks[i + 5]; k.hasHands = lmClocks[i + 6] != 0; k.hands = {lmClocks[i + 7], lmClocks[i + 8], lmClocks[i + 9]}; reqs.push_back(k); }
+        geo::MeshBuilder hb; geo::clocks::raise(reqs, hb, [](double, double) { return 0.0; });  // (placed in world coordinates already: no ground to add)
+        if (!hb.indices.empty()) {
+          Part cp; cp.name = "clockhands:lm:" + m.name; cp.mat = "clockHands"; cp.tag = city->region["timeZone"].type == geo::Json::Str ? city->region["timeZone"].s : std::string(); cp.d = pack(hb, false); out.parts.push_back(std::move(cp)); out.clockHands += (long)reqs.size();
+          std::fprintf(stderr, "[clocks] landmark %s: %d dial(s), hands baked\n", m.name.c_str(), (int)reqs.size());
+        }
+      }
+    } catch (const std::exception& e) { out.error += std::string(" landmark ") + m.name + ": " + e.what(); }
+  }
+  /** game.ts:838 a ring landmark's own build (worker): the parts of lms[i] alone, keyed by its index; its owning tile need not be built or even read */
+  void lmJob(int i, TileGround& out) {
+    LM& m = lms[(size_t)i];
+    lmParts(m, m.tx, m.tz, out, true);
+    for (Part& p : out.parts) { if (p.special == 2 || p.mesh.is_valid()) continue; p.nv = p.d.P.size(); p.nt = p.d.I.size() / 3; p.mesh = toMesh(p.d, true); p.d = PackedMesh(); }  // (as tile() ends)
+    m.built = true; m.builtFine = seenTiles.count({m.tx, m.tz}) > 0 || (m.in.hasBaseY && !m.in.drape); lmJobs++;  // (one on its own datum reads no ground)
   }
 
   /** tileKey "tx,tz" must be an ingested tile with its 3x3 neighbours (the caller ingests everything) */
@@ -687,6 +828,39 @@ struct GroundBuilder {
             for (size_t i = 0; i + 2 < P.size(); i += 3) { double y = 0; if (under(P[i], P[i + 2], y) && P[i + 1] > y - SEA_PORT_SINK) P[i + 1] = y - SEA_PORT_SINK; }
           }
         }
+        // ... and inside every sea ring, drawn water or not: the TS surf (GROUP.areas) is depth-tested only against the ground occluder, which
+        // drops to the water level inside every water polygon (city.ts:1583 wetAt) even where dropDryWater left no water drawn. At Lands End
+        // the raw ground stands ~1 m over the sea up to 8 m out and buried the surf rows (sea + 0.07) here. Each row of base-ground vertices
+        // shares a z, so the ring crossings are found once per z (insideRing's even-odd rule, beach_surf.hpp:170).
+        if (seaShore.has && SEA_RING_SINK_ON) {
+          const double cap = seaShore.sea - SEA_PORT_SINK;
+          const double top = seaShore.sea + SEA_RING_SINK_MAX;  // rocks/cliffs standing higher inside the ring (Seal Rocks, Lands End: up to 14 m) stay drawn, as the TS draws them
+          auto cross = [](const std::vector<geo::beachsurf::P>& r, double z, std::vector<double>& xs) {
+            for (size_t i = 0, j = r.size() - 1; i < r.size(); j = i++)
+              if ((r[i].z > z) != (r[j].z > z)) xs.push_back((r[j].x - r[i].x) * (z - r[i].z) / (r[j].z - r[i].z) + r[i].x);
+          };
+          std::unordered_map<double, std::vector<std::vector<double>>> rows;  // z -> per sea ring, the sorted crossings of the ring and its holes
+          auto wet = [&](double x, double z) {
+            auto it = rows.find(z);
+            if (it == rows.end()) {
+              std::vector<std::vector<double>> per;
+              for (const auto& sr : seaShore.seaRings) {
+                std::vector<double> xs; cross(sr.ring, z, xs); for (const auto& h : sr.holes) cross(h, z, xs);
+                std::sort(xs.begin(), xs.end()); per.push_back(std::move(xs));
+              }
+              it = rows.emplace(z, std::move(per)).first;
+            }
+            for (const auto& xs : it->second) if (((xs.end() - std::upper_bound(xs.begin(), xs.end(), x)) & 1) != 0) return true;
+            return false;
+          };
+          long nCap = 0; double hiMax = 0;
+          for (geo::TileMesh& m : T.meshes) {
+            if (m.mat != base) continue;
+            auto& P = m.b.positions;
+            for (size_t i = 0; i + 2 < P.size(); i += 3) if (P[i + 1] > cap && P[i + 1] <= top && wet(P[i], P[i + 2])) { hiMax = std::max(hiMax, P[i + 1] - cap); nCap++; P[i + 1] = cap; }
+          }
+          if (SEA_RING_SINK_LOG && nCap) std::fprintf(stderr, "[searing] %s: %ld vertices capped, highest %.2f m over the cap, %zu rows\n", key.c_str(), nCap, hiMax, rows.size());
+        }
       }
       // merge per material, in the order the TS pushed them (the painted layers rely on draw order)
       struct Acc { std::string name; Kind kind; geo::MeshBuilder b; };
@@ -741,69 +915,11 @@ struct GroundBuilder {
         }
       } catch (const std::exception& e) { out.error += std::string(" landmark ") + m.name + ": " + e.what(); m.resolved = false; continue; }
       if (m.tx != tx || m.tz != tz) continue;
-      try {
-        geo::MeshBuilder mb, lmHard, lmSoft;
-        std::vector<double> lmClocks;
-        std::vector<lmk::Output::Rotor> lmRotors;
-        lmk::Output lmSide;
-        if (!buildLandmark(m, mb, &lmHard, &lmSoft, &lmClocks, &lmRotors, &lmSide) || mb.indices.empty()) continue;
-        // landmarks.ts:1813 its raised decks, planted by this job's vegetation pass (game.ts:4183 trees/plants.addDeck)
-        const size_t nDeck0 = lmSide.decks.size();
-        if (!std::getenv("GP_NODECKS")) for (lmk::Output::Deck& d : lmSide.decks) out.decks.push_back(std::move(d));
-        // landmarks.ts:1856 its moving water (water.ts Water.raise parented to the placed model): the three water parts, with the tile it is owned by
-        extras.appendLandmarkWater(out, lmSide, m.name);
-        // landmarks.ts:1852 its signs (signage.ts sign() -> render/sign-plates.ts): panel and lettering quads through the signs material (signs_port.cpp landmarkSigns)
-        if (!lmSide.signs.empty()) { const size_t n0 = out.parts.size(); signs.landmarkSigns(m.name, tx, tz, lmSide, out); if (out.parts.size() > n0) need(out, SignsBuilder::atlasKeyLm(), SignsBuilder::atlasPathLm()); }
-        if (!std::getenv("GP_NOLMPLANTS")) for (lmk::Output::Plant& q : lmSide.plants) out.lmPlants.push_back(std::move(q));
-        // landmarks.ts:1828 onGround -> game.ts:1230 city.paveGround (city_ground.hpp drapes City::pavedGrounds) + trees/plants clear; every tile it reaches,
-        // this one included (its areas were built above), is built again (city.ts:3058 rebuild)
-        if (!m.grounded && !std::getenv("GP_NOGROUNDS")) {
-          m.grounded = true;
-          for (std::vector<double>& g : lmSide.grounds) {
-            geo::City::PavedGround pg; pg.x0 = INFINITY; pg.x1 = -INFINITY; pg.z0 = INFINITY; pg.z1 = -INFINITY;
-            for (size_t i = 0; i + 1 < g.size(); i += 2) { pg.ring.push_back({g[i], g[i + 1]}); pg.x0 = std::min(pg.x0, g[i]); pg.x1 = std::max(pg.x1, g[i]); pg.z0 = std::min(pg.z0, g[i + 1]); pg.z1 = std::max(pg.z1, g[i + 1]); }
-            for (int z = (int)std::floor(pg.z0 / TILE); z <= (int)std::floor(pg.z1 / TILE); z++) for (int x = (int)std::floor(pg.x0 / TILE); x <= (int)std::floor(pg.x1 / TILE); x++) groundRe.push_back(geo::tileKeyStr(x, z));
-            if (std::getenv("GP_GROUNDLOG")) std::fprintf(stderr, "[grounds] %s: %zu-point ring %.1f..%.1f x %.1f..%.1f\n", m.name.c_str(), pg.ring.size(), pg.x0, pg.x1, pg.z0, pg.z1);
-            city->pavedGrounds.push_back(std::move(pg));
-            out.groundRings.push_back(std::move(g));
-          }
-        }
-        if (std::getenv("GP_GROUNDLOG")) for (size_t di = out.decks.size() - std::min(out.decks.size(), nDeck0); di < out.decks.size(); di++) for (const lmk::Output::Deck& d : {out.decks[di]}) std::fprintf(stderr, "[decks] %s: %zu-point ring at y %.1f first %.1f,%.1f trees %d shrubs %d spacing %.1f\n", m.name.c_str(), d.ring.size() / 2, d.y, d.ring[0], d.ring[1], (int)d.trees, (int)d.shrubs, d.spacing);
-        // landmarks.ts:1903 a tile's landmarks' shadows are one hard and one soft mesh per home tile (here: the owning tile's parts)
-        if (!sp_lm_enabled()) { lmHard = geo::MeshBuilder(); lmSoft = geo::MeshBuilder(); }
-        for (int s2 = 0; s2 < 2; s2++) {
-          geo::MeshBuilder& sb = s2 ? lmSoft : lmHard;
-          if (sb.indices.empty()) continue;
-          Part sp; sp.name = std::string(s2 ? "landmark:shadow:soft:" : "landmark:shadow:") + m.name; sp.mat = s2 ? "shadowSoft" : "shadow"; sp.pri = s2 ? PRI_SHADOW_SOFT_LM : PRI_SHADOW_LM;
-          sp.d = pack(sb, true); sp.nv = sp.d.P.size(); sp.nt = sp.d.I.size() / 3; sp.mesh = toMesh(sp.d, false); sp.d = PackedMesh();
-          if (std::getenv("GP_DEBUG")) UtilityFunctions::print(String("LMSHADOW ") + String(m.name.c_str()) + " " + String(sp.mat.c_str()) + " tris=" + String::num_int64(sp.nt));
-          out.parts.push_back(std::move(sp));
-        }
-        Part p; p.name = "landmark_" + m.name; p.mat = m.stone ? "cartoonLandmark" : "cartoonLandmarkPlain"; p.pri = 0;
-        p.d = pack(mb, true);
-        const std::string lmMat = p.mat;
-        out.parts.push_back(std::move(p)); out.landmarks++;
-        // landmarks.ts:1855 rotors.ts Rotors.raise: each turning part its own node in the model's material, spun about its hub (RotorSpin)
-        if (gq::cfg().rotors != 0 && !std::getenv("GP_NOROTORS")) for (const lmk::Output::Rotor& r : lmRotors) {
-          geo::MeshBuilder rb; rb.positions = r.positions; rb.normals = r.normals; rb.uvs = r.uvs; rb.colors = r.colors; rb.indices = r.indices;
-          Part rp; rp.name = "rotor:" + m.name + ":" + std::to_string(r.k); rp.mat = lmMat; rp.pri = 0; rp.d = pack(rb, true);
-          const double TAU = 2 * 3.141592653589793;
-          rp.rotor = {r.pivot[0], r.pivot[1], r.pivot[2], r.rotation, r.scale, r.axis[0], r.axis[1], r.axis[2], (r.rpm / 60) * 3.141592653589793 * 2, std::fmod(r.k * 1.3 + (double)m.name.size(), TAU)};
-          out.parts.push_back(std::move(rp));
-          if (std::getenv("GP_ROTORLOG")) std::fprintf(stderr, "[rotors] %s:%d at %.1f,%.1f,%.1f rpm %.2f\n", m.name.c_str(), r.k, r.pivot[0], r.pivot[1], r.pivot[2], r.rpm);
-        }
-        need(out, "rock", "/public/rocks/textures/rock_grey_diff.jpg", true);
-        // landmarks.ts:1854 clocks.ts Clocks.raise: the hands of the model's clock dials (clockFace), the same part and material as a street clock's (clock-hands-port turns them with the time)
-        if (!lmClocks.empty() && gq::cfg().clockHands != 0 && !std::getenv("GP_NOCLOCKS")) {
-          std::vector<geo::ClockReq> reqs;
-          for (size_t i = 0; i + 9 < lmClocks.size(); i += 10) { geo::ClockReq k; k.x = lmClocks[i]; k.y = lmClocks[i + 1]; k.z = lmClocks[i + 2]; k.nx = lmClocks[i + 3]; k.nz = lmClocks[i + 4]; k.r = lmClocks[i + 5]; k.hasHands = lmClocks[i + 6] != 0; k.hands = {lmClocks[i + 7], lmClocks[i + 8], lmClocks[i + 9]}; reqs.push_back(k); }
-          geo::MeshBuilder hb; geo::clocks::raise(reqs, hb, [](double, double) { return 0.0; });  // (placed in world coordinates already: no ground to add)
-          if (!hb.indices.empty()) {
-            Part cp; cp.name = "clockhands:lm:" + m.name; cp.mat = "clockHands"; cp.tag = city->region["timeZone"].type == geo::Json::Str ? city->region["timeZone"].s : std::string(); cp.d = pack(hb, false); out.parts.push_back(std::move(cp)); out.clockHands += (long)reqs.size();
-            std::fprintf(stderr, "[clocks] landmark %s: %d dial(s), hands baked\n", m.name.c_str(), (int)reqs.size());
-          }
-        }
-      } catch (const std::exception& e) { out.error += std::string(" landmark ") + m.name + ": " + e.what(); }
+      if (m.ring) {  // drawn by its own job (lmJob): the tile plants its decks and plants
+        out.decks.insert(out.decks.end(), m.decks.begin(), m.decks.end()); out.lmPlants.insert(out.lmPlants.end(), m.plants.begin(), m.plants.end());
+        continue;
+      }
+      lmParts(m, tx, tz, out, false);
     }
     // GP_LAYERMS=1: one LAYERMS line per tile with each layer's share of the build (ms), for profiling the worker
     static const bool lmsOn = std::getenv("GP_LAYERMS") != nullptr;

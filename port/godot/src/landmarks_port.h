@@ -61,6 +61,8 @@ struct Output {
 struct StairOut { std::vector<double> positions, normals, uvs, colors; std::vector<uint32_t> indices; };
 void stairway(const std::string& name, const std::vector<double>& line, double width, StairOut& out);
 using HeightAt = std::function<double(double, double)>;
+/** landmarks.ts:1269 a skyline stand-in (pkg.skyline) built in its own frame with a bare Fit { hx, hz, height }; false: not in the dispatch table, or nothing drawn */
+bool buildSkyline(const std::string& proc, double hx, double hz, double height, StairOut& out);
 /** the model's centre in the city frame (which tile owns it) */
 bool owner(const Input& in, const HeightAt& h, double& cx, double& cz);
 /** the model in WORLD coordinates (TS frame), ready to push as a mesh */

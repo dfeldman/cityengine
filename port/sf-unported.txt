@@ -6,8 +6,6 @@ far-clusters.ts	5	oaklandDowntown emeryvilleTowers berkeleyDowntown burlingameSh
 experiments/e13.ts	5	e13_hiltonFinancialDistrict_260922316 e13_federalReserveBank_32612362 e13_usAppraisersBuilding_32965865 e13_federalBuilding_32863953 e13_parkTowerTransbay_611390934
 experiments/e14.ts	2	e14_residentialTower_320721969 e14_mixedUseTower_1249412094
 experiments/e7.ts	2	e7_leidesdorffPlace_340Pine e7_pacificExchange_301Pine
-golden-gate.ts	1	goldenGateBridge
-sutro-tower.ts	1	sutroTower
 experiments/e5.ts	1	e5_pacificExchange_301_Pine
 experiments/e6.ts	1	e6_pacificExchange_301_Pine
 lyon-steps.ts	1	lyonStreetSteps
