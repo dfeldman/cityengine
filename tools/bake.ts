@@ -247,17 +247,22 @@ const overpassBox = (query: (b: Bbox) => string, spec: CitySpec, step?: number, 
   spec.wide === false ? overpassDetail(query, spec, step, single) : overpassTiled(query, bbox(spec), step, single)
 
 /** Where a region's landmark entries stand by point (lat, lon and a size): each one's centre and the half of its larger side. */
-function landmarkSpots(region: string): { lat: number; lon: number; r: number }[] {
-  const out: { lat: number; lon: number; r: number }[] = []
+function landmarkSpots(region: string): { lat: number; lon: number; r: number; waterOnly?: { hx: number; hz: number; rot: number } }[] {
+  const out: { lat: number; lon: number; r: number; waterOnly?: { hx: number; hz: number; rot: number } }[] = []
   const dir = resolve(import.meta.dirname, '..', 'public', 'landmarks')
   const files = [resolve(dir, `${region}.json`)]
   const sub = resolve(dir, region)
   if (existsSync(sub)) for (const f of readdirSync(sub)) if (f.endsWith('.json')) files.push(resolve(sub, f))
   for (const f of files) {
     if (!existsSync(f)) continue
-    const d = JSON.parse(readFileSync(f, 'utf8')) as { lat?: number; lon?: number; size?: number[] }[] | { landmarks?: { lat?: number; lon?: number; size?: number[] }[] }
+    type E = { lat?: number; lon?: number; size?: number[]; waterOnly?: boolean; deckAbove?: number; rotateDeg?: number }
+    const d = JSON.parse(readFileSync(f, 'utf8')) as E[] | { landmarks?: E[] }
     for (const e of Array.isArray(d) ? d : d.landmarks ?? []) {
-      if (typeof e.lat === 'number' && typeof e.lon === 'number') out.push({ lat: e.lat, lon: e.lon, r: Math.max(6, ...(e.size ?? [12, 12])) / 2 })
+      if (typeof e.lat !== 'number' || typeof e.lon !== 'number') continue
+      const s = e.size ?? [12, 12]
+      // (a `waterOnly` entry on the water's level — a marina's slips and boats — draws only over the water: its rectangle, for the sea bed)
+      const wo = e.waterOnly && e.deckAbove !== undefined ? { hx: s[0] / 2, hz: (s[1] ?? s[0]) / 2, rot: ((e.rotateDeg ?? 0) * Math.PI) / 180 } : undefined
+      out.push({ lat: e.lat, lon: e.lon, r: Math.max(6, ...s) / 2, ...(wo ? { waterOnly: wo } : {}) })
     }
   }
   return out
@@ -2602,6 +2607,20 @@ async function bake(spec: CitySpec): Promise<void> {
     for (const b of buildings) guards.push({ ring: unpackPoints(b.ring) })
     const halfOf = (t: Record<string, string>, d: number): number => { const w = parseFloat(t.width ?? ''); return Number.isFinite(w) && w > 0 ? w / 2 : d }
     let structures = 0
+    /*
+     * A MARINA'S SLIPS AND BOATS (2026-12-18): a `waterOnly` landmark on the water's level (render/sf/marina.ts, the wharf's boat
+     * fleets) draws its docks and hulls from the sea's surface, never from the ground, so neither its spot nor the bare
+     * `man_made=pier` lines OSM maps its finger slips with (no other tag; every point inside its rectangle) hold the bed up.
+     * Their discs (r 311 m at the Marina) held up 3,071 of the Marina's 3,133 dry sea posts.
+     */
+    const spots = landmarkSpots(spec.region ?? spec.id)
+    const slipRects = spots.filter((s) => s.waterOnly).map((s) => ({ ...proj.toLocal({ lat: s.lat, lon: s.lon }), ...s.waterOnly! }))
+    const inSlipRect = (p: { x: number; z: number }): boolean => slipRects.some((q) => {
+      const dx = p.x - q.x, dz = p.z - q.z, c = Math.cos(q.rot), s = Math.sin(q.rot)
+      // (render/landmarks.ts: world = centre + (px·cos + pz·sin, −px·sin + pz·cos))
+      return Math.abs(dx * c - dz * s) <= q.hx && Math.abs(dx * s + dz * c) <= q.hz
+    })
+    let slips = 0
     for (const w of ways) {
       if (!w.geometry || w.geometry.length < 2) continue
       const t = w.tags, mm = /^(pier|breakwater|groyne|bridge)$/.test(t.man_made ?? '')
@@ -2609,6 +2628,7 @@ async function bake(spec: CitySpec): Promise<void> {
       if (!mm && !bridgeWay) continue
       if (t.floating === 'yes') continue   // (a float rides the water: the bed under it is the sea's)
       const pts = w.geometry.map((g) => proj.toLocal(g))
+      if (t.man_made === 'pier' && Object.keys(t).length === 1 && pts.every(inSlipRect)) { slips++; continue }
       const a = w.geometry[0], b = w.geometry[w.geometry.length - 1]
       const closed = w.geometry.length >= 4 && Math.abs(a.lat - b.lat) < 1e-9 && Math.abs(a.lon - b.lon) < 1e-9
       guards.push(mm && closed ? { ring: pts.slice(0, -1) } : { line: pts, half: halfOf(t, mm ? SEABED_BAKE_PIER_HALF : SEABED_BAKE_BRIDGE_HALF) })
@@ -2618,8 +2638,8 @@ async function bake(spec: CitySpec): Promise<void> {
       if (!/^(pier|breakwater|groyne|bridge)$/.test(r.tags.man_made ?? '') || r.tags.floating === 'yes') continue
       for (const ring of outerRings(r)) { guards.push({ ring: ring.slice(0, -1).map((g) => proj.toLocal(g)) }); structures++ }
     }
-    const spots = landmarkSpots(spec.region ?? spec.id)
-    for (const s of spots) guards.push({ ...proj.toLocal({ lat: s.lat, lon: s.lon }), r: s.r })
+    for (const s of spots) if (!s.waterOnly) guards.push({ ...proj.toLocal({ lat: s.lat, lon: s.lon }), r: s.r })
+    console.log(`  sea bed: ${slipRects.length} marinas' and fleets' spots and ${slips} of their slips' bare pier lines left unguarded`)
     const sea = -datumRaw
     // the fine grid
     const fg = { h: fineGround, cols: fcols, rows: frows, x0: fx0, z0: fz0, step: FINE_STEP }
