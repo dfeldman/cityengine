@@ -72,6 +72,7 @@ func _ready() -> void:
 		elif a.begins_with("--ride-shot"):
 			ride_shot = a.substr(12) if a.begins_with("--ride-shot=") else ProjectSettings.globalize_path("res://"); ride_mode = true
 		elif a.begins_with("--ride-city="): ride_city = a.substr(12)
+		elif a == "--ride": ride_mode = true  # plain hands-off ride (e.g. with Godot's --write-movie for test recordings)
 		elif a.begins_with("--view="): ride_view = int(a.substr(7))
 		elif a.begins_with("--power="): ride_power = float(a.substr(8))
 		elif a.begins_with("--seed="): ride_seed = int(a.substr(7))
