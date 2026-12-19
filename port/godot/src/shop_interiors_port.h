@@ -159,7 +159,8 @@ struct ShopInteriorsPort {
     const auto em = si::Registry::empty();
     for (int i = 0; i < si::SHOP_N; i++) e.set(i, Vector4((float)em[i * 4], (float)em[i * 4 + 1], (float)em[i * 4 + 2], (float)em[i * 4 + 3]));
     m->set_shader_parameter("shopFronts", e);
-    m->set_shader_parameter("shopTex", roomTex.is_valid() ? Ref<Texture2D>(roomTex) : Ref<Texture2D>(placeholder()));
+    // (the array as itself: a Ref<Texture2D> of a Texture2DArray casts to null, and a null sampler2DArray samples white — every shop read 1.0, clipped at night)
+    m->set_shader_parameter("shopTex", roomTex.is_valid() ? roomTex : placeholder());
     reg.shopFrontsChanged();  // a new material has the empty list: the next frame sends the real one
   }
   /** each frame (the eye in the TS frame): the sheet once it is in, and the nearest signed shops to every material that draws interiors */
