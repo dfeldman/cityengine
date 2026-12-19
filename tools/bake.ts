@@ -99,6 +99,7 @@ import { layBikeRamps } from '../src/city/bike-ramps.ts'
 import { waterLookup } from '../src/render/watermask.ts'
 import { MIN_SPACING, TREE_CAP, TREES_PER_KM2, newPlantReport, packPlantings, plantCity, handTrees, type Planting, type PlantReport } from '../src/city/plantings.ts'
 import { inside } from '../src/city/park-planting.ts'
+import { carveSeabed, rasterGuards, SEABED_BAKE_BRIDGE_HALF, SEABED_BAKE_PIER_HALF, type Guard } from './seabed.ts'
 import { classifyParis } from '../src/city/paris/btype.ts'
 import { formCode } from '../src/city/tree-forms.ts'
 import { PlantZones } from '../src/city/zone-planting.ts'
@@ -2584,6 +2585,86 @@ async function bake(spec: CitySpec): Promise<void> {
       }
     }
     if (n) console.log(`  ${n} fine ground samples laid as decks (zones with deck)`)
+  /*
+   * THE SEA'S BED under the open sea (tools/seabed.ts): in the DATUM frame, so the sea is `-datumRaw` (as `seaLevel` below).
+   * Before the decks, which then still lay their piers, and before the decimation, so the coarse grid follows the fine one;
+   * the coarse posts the fine grid does not reach take the same rule themselves. SEABED_BAKE=0 skips it (A/B).
+   */
+  if (shoreRaw !== null && process.env.SEABED_BAKE !== '0') {
+    const seaAreas = areas.filter((a) => a.kind === 'water' && a.sea)
+    const inSea = waterLookup(seaAreas.map((a) => {
+      const ring = unpackPoints(a.ring)
+      let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity
+      for (const q of ring) { x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); z0 = Math.min(z0, q.z); z1 = Math.max(z1, q.z) }
+      return { ring, holes: (a.holes ?? []).map(unpackPoints), x0, x1, z0, z1, level: 0 }
+    }))
+    const guards: Guard[] = []
+    for (const b of buildings) guards.push({ ring: unpackPoints(b.ring) })
+    const halfOf = (t: Record<string, string>, d: number): number => { const w = parseFloat(t.width ?? ''); return Number.isFinite(w) && w > 0 ? w / 2 : d }
+    let structures = 0
+    for (const w of ways) {
+      if (!w.geometry || w.geometry.length < 2) continue
+      const t = w.tags, mm = /^(pier|breakwater|groyne|bridge)$/.test(t.man_made ?? '')
+      const bridgeWay = !!t.bridge && t.bridge !== 'no' && (!!t.highway || !!t.railway)
+      if (!mm && !bridgeWay) continue
+      if (t.floating === 'yes') continue   // (a float rides the water: the bed under it is the sea's)
+      const pts = w.geometry.map((g) => proj.toLocal(g))
+      const a = w.geometry[0], b = w.geometry[w.geometry.length - 1]
+      const closed = w.geometry.length >= 4 && Math.abs(a.lat - b.lat) < 1e-9 && Math.abs(a.lon - b.lon) < 1e-9
+      guards.push(mm && closed ? { ring: pts.slice(0, -1) } : { line: pts, half: halfOf(t, mm ? SEABED_BAKE_PIER_HALF : SEABED_BAKE_BRIDGE_HALF) })
+      structures++
+    }
+    for (const r of relations) {
+      if (!/^(pier|breakwater|groyne|bridge)$/.test(r.tags.man_made ?? '') || r.tags.floating === 'yes') continue
+      for (const ring of outerRings(r)) { guards.push({ ring: ring.slice(0, -1).map((g) => proj.toLocal(g)) }); structures++ }
+    }
+    const spots = landmarkSpots(spec.region ?? spec.id)
+    for (const s of spots) guards.push({ ...proj.toLocal({ lat: s.lat, lon: s.lon }), r: s.r })
+    const sea = -datumRaw
+    // the fine grid
+    const fg = { h: fineGround, cols: fcols, rows: frows, x0: fx0, z0: fz0, step: FINE_STEP }
+    const fSea = new Uint8Array(fcols * frows)
+    for (let r = 0; r < frows; r++) for (let c = 0; c < fcols; c++) fSea[r * fcols + c] = inSea(fx0 + c * FINE_STEP, fz0 + r * FINE_STEP) === null ? 0 : 1
+    const fGuard = rasterGuards(fg, fSea, guards)
+    // which tiles will ship the fine grid (as the terrain model decides below, by `terrain: 'fine'` zones); every other
+    // post is read through the coarse grid, and keeps its data near the shore (SEABED_BAKE_COARSE_KEEP)
+    const fineZ = loadZones(spec, (lat, lon) => proj.toLocal({ lat, lon })).filter((zn) => zn.props.terrain === 'fine')
+    const tileFine = new Map<string, boolean>()
+    const fCoarse = new Uint8Array(fcols * frows)
+    for (let r = 0; r < frows; r++) {
+      for (let c = 0; c < fcols; c++) {
+        if (!fSea[r * fcols + c]) continue
+        const tx = Math.floor((fx0 + c * FINE_STEP) / TILE), tz = Math.floor((fz0 + r * FINE_STEP) / TILE), key = `${tx},${tz}`
+        let f = tileFine.get(key)
+        if (f === undefined) { f = fineZ.some((zn) => zoneTouchesRect(zn, tx * TILE, tz * TILE, (tx + 1) * TILE, (tz + 1) * TILE)); tileFine.set(key, f) }
+        if (!f) fCoarse[r * fcols + c] = 1
+      }
+    }
+    const fine_ = carveSeabed(fg, sea, fSea, fGuard, undefined, fCoarse)
+    // SEABED_DUMP=<file>: the sea posts still over the sea (x, z, h − sea, why: g guarded, k coarse tile near the shore)
+    if (process.env.SEABED_DUMP) {
+      const rows_: (string | number)[][] = []
+      for (let i = 0; i < fSea.length; i++) {
+        if (fSea[i] && fineGround[i] > sea + 1) rows_.push([fx0 + (i % fcols) * FINE_STEP, fz0 + Math.floor(i / fcols) * FINE_STEP, Math.round((fineGround[i] - sea) * 100) / 100, fGuard[i] ? 'g' : fCoarse[i] ? 'k' : '?'])
+      }
+      await writeFile(process.env.SEABED_DUMP, JSON.stringify(rows_))
+    }
+    // the coarse posts outside the fine grid
+    const cg = { h: ground, cols, rows, x0: tx0, z0: tz0, step: STEP }
+    const cSea = new Uint8Array(cols * rows), cSkip = new Uint8Array(cols * rows)
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const x = tx0 + c * STEP, z = tz0 + r * STEP
+        cSea[r * cols + c] = inSea(x, z) === null ? 0 : 1
+        cSkip[r * cols + c] = inFineGrid(x, z) ? 1 : 0
+      }
+    }
+    const coarse_ = carveSeabed(cg, sea, cSea, rasterGuards(cg, cSea, guards), cSkip, cSea)
+    let guarded = 0
+    for (let i = 0; i < fGuard.length; i++) guarded += fGuard[i]
+    console.log(`  sea bed: ${fine_.lowered} fine posts (max ${fine_.maxDrop.toFixed(1)} m) and ${coarse_.lowered} coarse posts outside it lowered under the open sea; `
+      + `${guarded} sea posts guarded (${buildings.length} buildings, ${structures} piers/breakwaters/bridges, ${spots.length} landmark spots)`)
+  }
   }
   /*
    * ---- and the coarse grid is DERIVED from the fine one where the fine one reaches.
