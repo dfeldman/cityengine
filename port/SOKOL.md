@@ -64,7 +64,19 @@ in `port/build/texweb` (the server writes them), so later loads skip the encodin
 - Ground shadows are lighter here than in Godot Mobile (measured on one street: about 0.51 of the lit ground's linear light against 0.18; `shadows.ts` asks for 0.62 to 0.72 before fog). This engine blends what the shader returns, so it is nearer the source; no side by side with the TypeScript game has been made.
 - `ENGINE_COLLECT=1 cityride --headless --pack-sweep --city=...` writes the shaders the visited tiles ask for. Run it for both cities after changing shaders or materials, before a web build. San Francisco takes about 10 minutes, Paris about 40; stop it at `SWEEP retry` when it was resumed with `--sweep-from=N` (a resumed sweep counts the skipped tiles as missing, so it never says PASS).
 
+## Measured (M4, 1280x800, Paris, 2026-12-22)
+
+| Where | Mobile quality | Desktop quality |
+|---|---|---|
+| Chromium | 60 fps | 60 fps for a 3,600 s ride; WASM memory level at 1.68 GB from 480 s |
+| WebKit (Playwright) | 60 fps | 60 fps |
+| Firefox 155 | 55 fps | 25 fps |
+
+Native: 1,500 s rides in both cities, heap level (0.6 GB SF, 0.9 to 1.0 GB Paris), footprint 1.2 to 2.3 GB. The window: 60 fps at 2560x1600, driven by `ENGINE_DO`.
+Not tried: Windows, Linux, phones, a real touch screen. `port/build/texweb/bc` is empty, so a machine without ASTC encodes its textures on the first visit.
+
 ## Not at parity yet
 
+- The rider has no face: `crowd_bake.cpp` bakes the rider like the crowd (merged mesh, flat dark eyes, no brows, no skin texture), where `rider.ts` keeps the kit's full face when the camera can see it. It shows when paused and looking from the front. The crowd's plain faces are the TypeScript game's own choice (`MERGE_PARTS` in `crowd-baked.ts`).
 - No pack downloader (`packs.gd`) and no iOS build. Saves on the web are lost with the page.
 - Web and native geometry differ in the last bit (no fused multiply-add in WASM); pictures agree.
