@@ -250,7 +250,20 @@ static void drain() {
 }
 static double ms() { return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
 
+// ENGINE_COLLECT=1 (native, with --headless --pack-sweep): writes every shader the scene holds, drawn or not, to shaders/variants, for the web's bundle, which cannot bake what it lacks
+static void collect(Node* n) {
+  static std::unordered_map<uint64_t, bool> seen; auto put = [](const std::string& t) { const uint64_t k = fnv(t); if (!seen.emplace(k, true).second) return; const std::string f = geo::datafs::root() + "/port/engine/shaders/variants/" + hex(k) + ".gdshader"; if (std::ifstream(f)) return; std::ofstream(f, std::ios::binary) << t; std::fprintf(stderr, "engine: collected %s\n", hex(k).c_str()); };
+  if (n->kind == Node::MESH || n->kind == Node::MULTIMESH) {
+    auto* g = static_cast<GeometryInstance3D*>(n); Mesh* mesh = n->kind == Node::MESH ? static_cast<MeshInstance3D*>(n)->mesh.ptr() : static_cast<MultiMeshInstance3D*>(n)->mm.is_valid() ? static_cast<MultiMeshInstance3D*>(n)->mm->mesh.ptr() : nullptr;
+    if (mesh) for (size_t i = 0; i < mesh->surfaces.size(); i++) {
+      Surface& q = mesh->surfaces[i]; Material* m = g->over.ptr(); if (!m && n->kind == Node::MESH) { auto& so = static_cast<MeshInstance3D*>(n)->surfOver; if (i < so.size()) m = so[i].ptr(); } if (!m) m = q.mat.ptr(); if (!m || m->shader.is_null()) continue;
+      put(m->shader->code); if (q.off[Surface::BONES] >= 0) put("#define ENGINE_SKIN\n" + m->shader->code);
+    }
+  } else if (n->kind == Node::CANVAS) { auto* c = static_cast<CanvasItem*>(n); if (c->mat.is_valid() && c->mat->shader.is_valid()) put(c->mat->shader->code); }
+  for (Node* k : n->kids) collect(k);
+}
 void renderFrame(int W, int H, double time) {
+  static const bool collecting = std::getenv("ENGINE_COLLECT") != nullptr; static int tick = 0; if (collecting && ++tick % 8 == 0) collect(SceneTree::get()->root);
   if (headless) { std::vector<MaterialGpu*> m; std::vector<GpuInstances*> in; { std::lock_guard<std::mutex> g(dropMu); m.swap(dropMat); in.swap(dropInst); } for (auto* x : m) delete x; for (auto* x : in) delete x; return; }
   const double t0 = ms(); frameNo++; Window* root = SceneTree::get()->root; Camera3D* cam = root->cam; if (!cam || W < 1 || H < 1) return; drain();
   const Environment dflt; const Environment* env = root->world->env.is_valid() ? root->world->env.ptr() : &dflt;

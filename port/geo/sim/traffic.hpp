@@ -123,7 +123,10 @@ class Traffic {
   const std::vector<std::unique_ptr<Vehicle>>& all() const { return vehicles; }
   /** the streets a vehicle is on now, added to `out` (traffic.ts:286 edgesInUse: game.ts prunes the map graph's far edges, and never one in use) */
   /** the map graph is about to tombstone these edges (game/map_graph.hpp MapGraphFiler::prune): what is cached by their ids goes */
-  void forgetEdges(const std::unordered_set<Id>& ids) { for (Id id : ids) profPts.erase(id); }
+  void forgetEdges(const std::unordered_set<Id>& ids) {
+    for (Id id : ids) profPts.erase(id);
+    streets.erase(std::remove_if(streets.begin(), streets.end(), [&](const RideEdge* e) { return ids.count(e->id) > 0; }), streets.end());  // last frame's list: setTransit reads it before the next update (a jump far away crashed on it)
+  }
   void edgesInUse(std::unordered_set<Id>& out) const { for (const auto& v : vehicles) { out.insert(v->edgeId); if (v->next) out.insert(v->next->edgeId); } }
   double time() const { return t; }
   // traffic.ts:334 the cars as the crowd's cyclists see them

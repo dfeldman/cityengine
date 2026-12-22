@@ -12,7 +12,7 @@ void sayMemt(const godot::Dictionary& s); void sayBuilt(const godot::Dictionary&
 void sayRide(const godot::Dictionary& s, bool bad, double wall0, double gpuSum, double gpuMax, double cpuSum, double n);
 double now();   // seconds since the start
 enum Mode { WINDOW, OFFSCREEN, HEADLESS };   // offscreen: the GPU without a window (shots, performance runs)
-struct Args { Mode mode = WINDOW; int w = 1280, h = 800; bool sized = false, test = false, uncap = false; float dpi = 1; std::string bundle; };
+struct Args { Mode mode = WINDOW; int w = 1280, h = 800; bool sized = false, test = false, uncap = false; float dpi = 1; int sweepFrom = 0; std::string bundle; };
 Args& args();
 void start(int argc, char** argv);    // parse, build the nodes, start the ride or the static build
 bool step(double dt);                 // one frame before the render: false = quit (exitCode())

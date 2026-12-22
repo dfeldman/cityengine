@@ -376,7 +376,7 @@ bool key(int k, bool down) {
 }
 bool text(uint32_t c) {
   if (!S.isOpen) return false; if (c < 32 || c == 127) return true;
-  if (!S.searching) { if (c == '/') startSearch(); return true; }
+  if (!S.searching) { if (c == '/') { S.query.clear(); startSearch(); } return true; }
   if (S.query.size() < 200) { S.query += utf8(c); refresh(); }
   return true;
 }

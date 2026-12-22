@@ -67,7 +67,7 @@ static void sweepStep() {
     const int r = s.ride->get_view_ring(), st = 2 * r + 1; int row = 0;
     for (int z = z0 + r; z <= z1 + r; z += st, row++) { std::vector<int> xs; for (int x = x0 + r; x <= x1 + r; x += st) xs.push_back(x); if (row & 1) std::reverse(xs.begin(), xs.end()); for (int x : xs) { bool any = false; for (int dz = -r; dz <= r; dz++) for (int dx = -r; dx <= r; dx++) any |= sw.want.count(tkey(x + dx, z + dz)) > 0; if (any) sw.stops.push_back({x, z}); } }
     say("SWEEP city=%s tiles=%d view_ring=%d stops=%d", {s.ride->get_city(), (int64_t)sw.want.size(), r, (int64_t)sw.stops.size()}); if (sw.stops.empty()) { quit(1); return; }
-    sw.i = 0; sw.t0 = now(); DataPacks::sweep_focus(sw.stops[0].first, sw.stops[0].second); return;
+    sw.i = std::clamp(A.sweepFrom, 0, (int)sw.stops.size() - 1); sw.t0 = now(); DataPacks::sweep_focus(sw.stops[(size_t)sw.i].first, sw.stops[(size_t)sw.i].second); return;
   }
   sw.idle = s.ride->streaming_idle() ? sw.idle + 1 : 0; const double t = now(); if (sw.idle < IDLE && t - sw.t0 < STOP_MAX) return; if (sw.idle < IDLE) std::fprintf(stderr, "SWEEP stop %d timed out\n", sw.i);
   for (int i = 0; i < s.ride->get_child_count(); i++) { const std::string n = s.ride->get_child(i)->get_name().s; if (sw.want.count(n)) sw.built.insert(n); }
@@ -119,8 +119,9 @@ void start(int argc, char** argv) {
   auto has = [&](const char* k) { return o.count(k) > 0; };
   s.smoke = has("smoke"); s.shot = o["shot"]; s.camArg = o["cam"]; s.packs = o["packs"]; s.packsOnly = has("packs-only"); s.sweep = has("pack-sweep"); if (has("fov")) s.fov = num(o["fov"]); if (has("ride-smoke")) s.rideSmoke = num(o["ride-smoke"]); if (has("rec-after-ready")) s.recAfter = (int)num(o["rec-after-ready"]);
   if (has("ride-shot")) s.rideShot = o["ride-shot"].empty() ? "." : o["ride-shot"]; if (has("shot-times")) { s.times.clear(); for (auto& t : split(o["shot-times"], ',')) s.times.push_back(num(t)); }
-  s.rideMode = has("ride") || s.rideSmoke > 0 || !s.rideShot.empty() || s.recAfter >= 0 || s.sweep || has("ride-city") || !(has("city") || has("shot") || has("smoke") || has("tx"));   // (no arguments: the ride)
+  s.rideMode = has("ride") || s.rideSmoke > 0 || !s.rideShot.empty() || s.recAfter >= 0 || s.sweep || has("ride-city") || !(!s.shot.empty() || has("smoke") || has("tx") || has("static"));   // the game is the ride; --static (or a shot, a smoke, a tile) is the fixed view
   A.test = s.rideSmoke > 0 || !s.rideShot.empty() || s.sweep || s.recAfter >= 0 || has("fixed");   // tests take 0.05 s a frame, whatever the clock says
+  if (has("sweep-from")) A.sweepFrom = (int)num(o["sweep-from"]);
   A.uncap = has("uncap");
   A.mode = has("headless") ? HEADLESS : has("offscreen") || !s.shot.empty() || !s.rideShot.empty() ? OFFSCREEN : WINDOW;
   if (A.mode != WINDOW) { A.w = 640; A.h = 400; } if (has("size")) { A.sized = true; std::sscanf(o["size"].c_str(), "%dx%d", &A.w, &A.h); } if (has("shaders")) A.bundle = o["shaders"];
@@ -134,7 +135,7 @@ void start(int argc, char** argv) {
   s.port->set_repo_root(String(repo.c_str())); if (has("city")) s.port->set_city(String(o["city"].c_str())); if (has("tx")) s.port->set_tx((int)num(o["tx"])); if (has("tz")) s.port->set_tz((int)num(o["tz"])); if (has("radius")) s.port->set_radius((int)num(o["radius"])); s.port->set_simple_shader(has("simple")); if (has("no-landmarks")) s.port->set_landmarks(false);
   DataPacks::set_root(String(repo.c_str())); std::vector<std::string> zips = split(s.packs, ':'); std::stable_sort(zips.begin(), zips.end(), [](const std::string& x, const std::string& y) { return packRank(x) < packRank(y); });
   for (auto& z : zips) { const String id = DataPacks::mount(String(z.c_str())); say("PACK mounted %s", {id.is_empty() ? String(("(failed) " + z).c_str()) : id}); } if (s.packsOnly) DataPacks::set_disk_fallback(false);
-  if (s.rideMode) { startRide(o); return; }
+  if (s.rideMode) { if (!has("city")) s.port->set_city("paris-centre"); startRide(o); return; }
   s.port->signals["built"] = [] { onBuilt(); }; s.sky->set_city(s.port->get_city()); s.sky->build(); s.port->build();
 }
 bool step(double dt) {

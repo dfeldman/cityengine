@@ -57,7 +57,7 @@ static void devDraw() {
     if (ride) { const auto p = ride->place(); if (p.ok) { r.push_back(placeText(p.lat, p.lon) + f("   (%.0f, %.0f)   ", p.x, p.z) + p.street); } }
     panel(SLOT_DEV, r, DEV_FONT * std::max(1.f, args().h / 900.f), w, h);
   }
-  const int y = args().h - h - 8; eng::hudPlace(SLOT_DEV, 8, y, true);
+  const int y = (int)(args().h * 0.09f + GRAPH_H) + 14;   // under the level, clear of the job line eng::hudPlace(SLOT_DEV, 8, y, true);
   std::vector<eng::Vert2D> v; const float x0 = 8, y1 = (float)y - 6, bw = GRAPH_W / (float)(WINDOW_S * 60); auto box = [&](float x, float a, float X, float b, uint8_t R, uint8_t G, uint8_t B, uint8_t A) { const eng::Vert2D p{x, a, 0, {R, G, B, A}}, q{X, a, 0, {R, G, B, A}}, c{X, b, 0, {R, G, B, A}}, e{x, b, 0, {R, G, B, A}}; for (auto& z : {p, q, c, p, c, e}) v.push_back(z); };
   box(x0, y1 - GRAPH_H, x0 + GRAPH_W, y1, 14, 18, 24, 170); float x = x0 + GRAPH_W; for (auto i = window.rbegin(); i != window.rend() && x > x0; ++i, x -= bw) { const float H = std::min(1.f, (float)i->dt / GRAPH_MS) * GRAPH_H, C = std::min(1.f, (float)(i->step + i->render) / GRAPH_MS) * GRAPH_H; const bool bad = i->dt > 25; box(x - bw, y1 - H, x, y1, bad ? 235 : 90, bad ? 90 : 170, 90, 255); box(x - bw, y1 - C, x, y1, 90, 140, 240, 255); }
   for (float m : {1000 / 60.f, 1000 / 30.f}) box(x0, y1 - m / GRAPH_MS * GRAPH_H, x0 + GRAPH_W, y1 - m / GRAPH_MS * GRAPH_H + 1, 255, 255, 255, 120);
@@ -74,7 +74,7 @@ static void pathsUpdate() {
     const Color col = l.route ? Color(1.f, .55f, .1f) : l.noBike ? Color(.9f, .2f, .2f) : l.foot ? Color(.3f, .85f, .45f) : Color(.25f, .6f, 1.f); const float w = (l.route ? ROUTE_W : PATH_W) * 0.5f;
     for (size_t i = 0; i < l.at.size(); i++) { const Vector3 a = l.at[i ? i - 1 : 0], b = l.at[std::min(i + 1, l.at.size() - 1)]; Vector3 d = b - a; d.y = 0; const float n = std::max(1e-4f, d.length()); const Vector3 s(d.z / n * w, 0, -d.x / n * w), up(0, PATH_LIFT, 0); const int k = (int)v.size(); v.push_back(l.at[i] + s + up); v.push_back(l.at[i] - s + up); c.push_back(col); c.push_back(col); if (i) for (int q : {k - 2, k - 1, k, k - 1, k + 1, k}) ix.push_back(q); }
   }
-  if (!pathNode) { pathNode = memnew(MeshInstance3D); pathNode->set_name("paths"); ride->add_child(pathNode); Ref<ShaderMaterial> m; m.instantiate(); m->set_shader(ResourceLoader::get_singleton()->load("res://shaders/pathmap.gdshader")); pathNode->set_material_override(m); }
+  if (!pathNode) { pathNode = memnew(MeshInstance3D); pathNode->set_name("paths"); ride->add_child(pathNode); Ref<ShaderMaterial> m; m.instantiate(); m->set_shader(ResourceLoader::get_singleton()->load("res://shaders/port/pathmap.gdshader")); pathNode->set_material_override(m); }
   pathNode->set_visible(true); if (ix.is_empty()) return; Array a; a.resize(Mesh::ARRAY_MAX); a[Mesh::ARRAY_VERTEX] = v; a[Mesh::ARRAY_COLOR] = c; a[Mesh::ARRAY_INDEX] = ix; Ref<ArrayMesh> m; m.instantiate(); m->add_surface_from_arrays(Mesh::PRIMITIVE_TRIANGLES, a); pathNode->set_mesh(m);
 }
 

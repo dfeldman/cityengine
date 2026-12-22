@@ -10,9 +10,9 @@ One codebase, native (Metal) and web (WASM + WebGL2), no Godot at run time. Owne
 - **Threads:** glue may create meshes/images/materials on any thread; they are CPU data until first drawn. Every `sg_*` call is on the main thread.
   GPU handles freed on any thread go through a deferred queue.
 - **Shaders:** `tools/bake_shaders.py` translates gdshader code (generated files and the inline strings alike) to annotated GLSL, runs
-  `sokol-shdc`, and packs a bundle keyed by a hash of the shader code. The app writes any code it lacks to `port/build/shaders/missing/`.
+  `sokol-shdc`, and packs a bundle keyed by a hash of the shader code. A native development run writes any code it lacks to `port/engine/shaders/variants/` and bakes it; the web cannot, so ride natively (both cities, day and night) before a web build.
 - **Frame:** linear HDR target (as Godot Mobile), reverse-Z, stencil; then glow, sRGB encode, the TS grade, HUD.
-- **Data:** `geo/datafs.hpp`. Native: packs or loose files. Web: HTTP fetch of the same paths.
+- **Data:** `geo/datafs.hpp`. Native: packs or loose files. Web: HTTP fetch of the same paths; `port/build/web/index.txt` answers stat and list.
 - **Web:** pthreads (needs COOP/COEP headers), `port/engine/tools/serve.mjs`.
 
 ## Toolchain (official sources, in ~/sokol-tools)
@@ -23,15 +23,48 @@ One codebase, native (Metal) and web (WASM + WebGL2), no Godot at run time. Owne
 | sokol-shdc | github.com/floooh/sokol-tools-bin osx_arm64 | sha256 54b98765886f4abd3bb86ffcf8c75c5073073a7fb009e7f693fb2f4d9ce3baa6 |
 | stb | github.com/nothings/stb | 21866938dc8288aec83f31bb02e655a0d3847cd7 |
 | emsdk | github.com/emscripten-core/emsdk | 8a318c8b9a41a21936328f0fdff3498d46b7b518, `latest` |
+| libwebp, astc-encoder, Open Sans | copies in port/engine/third_party | see each folder |
 | meshoptimizer 1.3, cgltf | already local, BabylonNative's bgfx 3rdparty | copy in port/engine/third_party |
 
-## Status
-See the checklist at the end; keep it current.
+## Build and run
 
-## Wanted once the core works (owner, 2026-12-21)
-Only after native and web both run well:
-1. Development overlay: heap use, FPS, time of each stage (sim, streaming, cull, upload, draw, passes).
-2. Go to coordinates, copy the current coordinates.
-3. Map with search.
-4. Pause, then pan and zoom the view.
-5. J shows the paths (the TS game's J key).
+```bash
+cmake -S port/engine -B port/build/engine && cmake --build port/build/engine -j 8
+port/build/engine/cityride                       # the ride (Paris: --city=paris-centre, SF: --city=san-francisco)
+bash port/engine/tools/build-web.sh && node port/engine/tools/serve.mjs   # then http://localhost:5230/?ride&city=paris-centre
+RUN=engine bash port/tools/smoke.sh              # RUN=headless | engine | web | godot
+node port/engine/tools/web-run.mjs 'ride&city=paris-centre' --do='20:press KeyM;24:shot /tmp/a.png;25:end'
+```
+Options on the command line are `--name=value`; in the page's address `name=value`. `GP_TIME=night`, `GP_WEATHER=rain` in the environment (or the address).
+A smoke fails on a GPU validation error or a shader missing from the bundle. `ENGINE_PUT_TEX=1` in the address makes a web run store the textures it encodes
+in `port/build/texweb` (the server writes them), so later loads skip the encoding; a published site carries that folder.
+
+## Keys
+
+| Key | Does |
+|---|---|
+| Left, right (A, D) | turn at the next junction, or a step across the lane when it is far |
+| Up (S) / down (U) | straight on / turn round |
+| + - | power |
+| Space, P | pause and look round: drag turns, right-drag (or shift) moves, wheel zooms, WASD and QE move |
+| M, / or G | map; map with the search open. Paste coordinates anywhere to go there |
+| C | copy the rider's coordinates |
+| J | paths: blue ride, green foot, red no bikes, orange the route |
+| ` or F3 | developer panel: frame times, stages, tiles, memory, draws, place |
+| H, F | hide the display, full screen |
+
+## Lessons
+
+- Simplify meshes with every attribute in the error and window edges protected, or flat walls lose their windows close up (`ImporterMesh::generate_lods`).
+- sokol's GL backend kept the instance step rate in an int8: `tools/patch_sokol.py`, run again after updating sokol.
+- On the web a thread made while the page's thread waits never starts, so the pool holds them all at once (`PTHREAD_POOL_SIZE`).
+- Emscripten's strtod is 40 times slower than native: `geo/fast_num.hpp`.
+- A browser may tick at 30 a second when the display sleeps: check a blank page before blaming the game.
+
+- Godot Mobile drew ground shadows too dark (0.46 of the light on screen where `shadows.ts` asks for 0.78 at that distance); here they follow the shader. Do not "fix" them to match Godot.
+- `ENGINE_COLLECT=1 cityride --headless --pack-sweep --city=...` writes every shader a city can ask for; run it for both cities after changing shaders or materials, before a web build.
+
+## Not at parity yet
+
+- No pack downloader (`packs.gd`) and no iOS build. Saves on the web are lost with the page.
+- Web and native geometry differ in the last bit (no fused multiply-add in WASM); pictures agree.

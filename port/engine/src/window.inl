@@ -3,8 +3,13 @@
 // engine/window.inl — sokol_app's callbacks, the same on every system
 static void onInit() { eng::renderInit(app::args().bundle, false); }
 static void onFrame() {
-  app::Args& a = app::args(); a.w = sapp_width(); a.h = sapp_height(); a.dpi = sapp_dpi_scale(); if (!app::step(sapp_frame_duration())) { sapp_quit(); return; }
+  app::Args& a = app::args(); a.w = sapp_width(); a.h = sapp_height(); a.dpi = sapp_dpi_scale(); const double t0 = app::now(); if (!app::step(sapp_frame_duration())) { sapp_quit(); return; } const double t1 = app::now();
   eng::renderFrame(a.w, a.h, app::now()); app::rendered(); eng::stats.frames++; if (godot::SceneTree::get()->quitting) sapp_quit();
+  // ENGINE_WINLOG=1: what a window's frames cost, every 2 s (a drawable or the GPU held back shows in render, not step)
+  static const bool log = std::getenv("ENGINE_WINLOG") != nullptr; if (log) {
+    static double from = t0, st = 0, rd = 0, worst = 0; static int n = 0; const double t2 = app::now(); n++; st += t1 - t0; rd += t2 - t1; worst = std::max(worst, t2 - t0);
+    if (t2 - from >= 2) { std::printf("WIN fps=%.1f step_ms=%.1f render_ms=%.1f worst_ms=%.0f size=%dx%d dpi=%.1f\n", n / (t2 - from), st / n * 1000, rd / n * 1000, worst * 1000, a.w, a.h, a.dpi); std::fflush(stdout); from = t2; st = rd = worst = 0; n = 0; }
+  }
 }
 static void onCleanup() { std::printf("ENGINE-EXIT %d\n", app::exitCode()); std::fflush(stdout); app::stop(); eng::renderShutdown(); }
 static void onEvent(const sapp_event* e) {
