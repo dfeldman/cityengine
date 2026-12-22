@@ -135,6 +135,12 @@ struct Cfg {
   double birdDraw = 95;         // birds.ts DRAW: birds further than this from the rider are not drawn (they grow in over the last 12 m); mobile 55
   bool critters = true;         // critters.ts + critterkit (squirrels, rabbits, foxes, coyotes, the cemetery cats); GP_NOCRITTERS=1 kills it (GP_CRITTERSDENSE=1 is ?critters=1)
   int critterCap = 100000;      // most small mammals drawn at once, nearest groups first (mobile 24)
+  // 9. whole layers, for the settings' switches (engine/app/ui/graphics.cpp)
+  bool trees = true, plants = true;   // veg_port.h: trees with palms and crowns; flower beds, hedges, grasses
+  bool parked = true;                 // the parked cars
+  bool trams = true;                  // trams_port.cpp: streetcars, cable cars, trains (off: nothing to board either)
+  bool lamps = true;                  // lamp_port.h: the street lamps' light after dark
+  bool surf = true;                   // extras_port.cpp: the waves on the beaches
   double critterDraw = 75;      // critters.ts DRAW: animals further than this from the rider are not drawn (they grow in over the last 10 m); mobile 45
 };
 
@@ -205,6 +211,7 @@ inline bool setField(Cfg& c, const std::string& k, double v) {
   else if (k == "mosaics") c.mosaics = v != 0; else if (k == "mosaicSquare") c.mosaicSquare = v;
   else if (k == "dogs") c.dogs = v != 0; else if (k == "dogMax") c.dogMax = (int)v; else if (k == "flags") c.flags = v != 0; else if (k == "flagSegs") c.flagSegs = (int)v; else if (k == "flagWind") c.flagWind = v; else if (k == "statues") c.statues = v != 0; else if (k == "vases") c.vases = v != 0; else if (k == "statueRange") c.statueRange = v; else if (k == "statueMaxLoaded") c.statueMaxLoaded = (int)v; else if (k == "statueMaxPlaced") c.statueMaxPlaced = (int)v; else if (k == "statueLodMin") c.statueLodMin = (int)v;
   else if (k == "aircraft") c.aircraft = v != 0; else if (k == "aircraftScale") c.aircraftScale = v; else if (k == "birds") c.birds = v != 0; else if (k == "birdCap") c.birdCap = (int)v; else if (k == "birdDraw") c.birdDraw = v; else if (k == "critters") c.critters = v != 0; else if (k == "critterCap") c.critterCap = (int)v; else if (k == "critterDraw") c.critterDraw = v;
+  else if (k == "trees") c.trees = v != 0; else if (k == "plants") c.plants = v != 0; else if (k == "parked") c.parked = v != 0; else if (k == "trams") c.trams = v != 0; else if (k == "lamps") c.lamps = v != 0; else if (k == "surf") c.surf = v != 0;
   else return false;
   return true;
 }

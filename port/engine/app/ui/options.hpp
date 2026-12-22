@@ -1,0 +1,22 @@
+#pragma once
+// app/ui/options.hpp — every setting of the menu, one table (src/ui/settings.ts SETTING_DEFS), and what the graphics ones do to the ride: gq::cfg() before it starts, or at once.
+// Saved by settings.hpp. "graphics.<name>" is a number: -1 auto (what the quality preset has), 0 off, 1 on, or a level; graphics.quality, .time and .weather are words.
+// An option on the command line (--quality, --q.*, --view, --traffic, --crowd, GP_TIME, GP_WEATHER, GP_FOG) wins. A test reads no settings, so it gets the preset untouched.
+#include <functional>
+#include <string>
+#include <vector>
+namespace godot { class RidePort; class SkyPort; }
+namespace app::options {
+struct Choice { double v; const char* s; std::string label; };   // s: the setting is a word
+struct Option { std::string key; const char *group, *label; std::vector<Choice> choices; bool ride = false; std::function<void()> now; std::function<std::string()> autoIs; int def = 0; };   // ride: from the next start of the ride; now: puts it into effect
+std::vector<Option>& all(); const std::vector<const char*>& groups();
+int at(const Option& o); void set(const Option& o, int i); std::string shown(const Option& o);
+void bind(godot::RidePort* r, godot::SkyPort* s);   // the running ride
+void configure();                         // before a ride starts, no worker running
+void started();                           // after its start
+bool pending();                           // something changed that waits for the restart
+int crowd(int usual); int traffic(int usual);
+void tick(double dt, double cpuMs, bool playing);   // the resolution on Auto: down when the GPU cannot keep 60 a second, up again when it can
+double scaleNow();
+bool imperial(const std::string& region); bool clock(const std::string& mode);
+}

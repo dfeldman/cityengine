@@ -16,6 +16,7 @@
 #include <cmath>
 #include <cstdlib>
 #include <deque>
+#include <future>
 #include <map>
 #include <mutex>
 #include <set>
@@ -51,6 +52,8 @@
 #include "tile_full.hpp"
 #include "game/loop.hpp"
 #include "game/deliveries.hpp"
+#include "game/rating.hpp"
+#include "sim/energy.hpp"
 #include "game/map_graph.hpp"
 #include "ride/frame.hpp"
 #include "ride/ridebin.hpp"
@@ -90,6 +93,7 @@ constexpr double ADOPT_MS = 3, ADOPT_HOLD_MS = 3, ADOPT_SKIP_DRAW_MS = 10;  // m
 constexpr double WATCHDOG_SPEED = 0.3, WATCHDOG_STILL_S = 20;
 // game.ts:3765 START_HOLD: the one hold at the start, until the tile under the rider is drawn (released after this many sim s so a missing tile cannot hold forever)
 constexpr double START_HOLD_MAX_S = 20;
+constexpr double JUMP_TILES = 2, ADOPT_SCREEN_MS = 45, LOAD_MADE = 0.4, LOAD_MADE_S = 6; constexpr int LOAD_RING = 1;   // under the loading screen: ms a frame for taking tiles in; the bar's share for making the ride, and about how long that takes; the tiles it waits for, each way
 // streaming (game.ts wantTiles): tiles' data stays DATA_KEEP rings past the data ring before it is dropped; READ_BATCH tiles are read at once (in parallel);
 // the main thread takes in the ride copy's tiles for at most RIDE_EVT_MS a frame (at least one); the rings are ordered by distance to a point AHEAD_TILES ahead
 constexpr int DATA_KEEP = 1, READ_BATCH = 6;
@@ -609,7 +613,7 @@ void RidePort::start() {
   I->root = repo_root.utf8().get_data(); I->cityId = city.utf8().get_data();
   (void)seed;  // (no sim randomness here: traffic and crowd seed themselves from edge ids, and there is no random driver any more)
   I->simpleGround = simple_ground;
-  const gq::Cfg& q = gq::cfg();
+  const gq::Cfg& q = gq::cfg(); { static const vp::Cfg asked = vp::cfg(); vp::Cfg& v = vp::cfg(); v.trees = asked.trees && q.trees; v.palms = asked.palms && q.trees; v.crowns = asked.crowns && q.trees; v.plants = asked.plants && q.plants; }
   if (view_ring == 3) view_ring = q.viewRing;                 // 3 is the parity default: an explicit --view=3 on mobile needs --q.viewRing=3
   if (lod_threshold == 4) lod_threshold = q.lodThreshold;
   gp::lodCfg.on = lod; gp::lodCfg.minTris = lod_min_tris;
@@ -901,7 +905,9 @@ void RidePort::_job() {
   loaded = true;
   if (geo::profOn()) std::fprintf(stderr, "GP_TILE loop starts at %.0f\n", nowMs());
   if (!m.error.empty()) return;
-  // the tile loop: take the nearest wanted tile nobody has taken, build it, hand it over
+  // the tile loop: take the nearest wanted tile nobody has taken, build it, hand it over. Its meshes and their distance models (a third to a half of the time) are made on another
+  // thread while the next tile is built, one tile at a time: they arrive in the order they were built
+  m.ground.meshesLater = !th::on(); std::future<void> meshing; int inHand = 0; bool building = false;   // both under m.mu; m.busy is either
   while (!m.stop) {
     std::vector<TKey> dw; TKey f{0, 0}; bool hf = false;
     { std::lock_guard<std::mutex> lk(m.mu); dw = m.dataWanted; f = m.focus; hf = m.haveFocus; }
@@ -943,7 +949,7 @@ void RidePort::_job() {
       for (const TKey& w : m.wanted) {
         if (m.claimed.count(w)) continue;
         for (int dz = -2; dz <= 2; dz++) for (int dx = -2; dx <= 2; dx++) { const TKey n{w.first + dx, w.second + dz}; if (m.avail.count(n) && !m.ingested.count(n)) need.push_back(n); }
-        if (need.empty()) { k = w; got = true; m.claimed.insert(k); m.busy = true; }
+        if (need.empty()) { k = w; got = true; m.claimed.insert(k); m.busy = building = true; }
         break;
       }
     }
@@ -1000,7 +1006,6 @@ void RidePort::_job() {
         if (kv.second.indices.empty()) continue;
         out->meshes.push_back(pack(kv.first, kv.second));
         out->meshes.back().tris = (int64_t)out->meshes.back().I.size() / 3;
-        if (gp::lodCfg.on) { out->meshes.back().mesh = toMesh(out->meshes.back(), true); out->meshes.back().P = {}; out->meshes.back().N = {}; out->meshes.back().U = {}; out->meshes.back().U2 = {}; out->meshes.back().C = {}; out->meshes.back().I = {}; }
         const std::string page = geo::wallPageOf(kv.first);
         if (!m.pagesSent.count(page)) {
           m.pagesSent.insert(page);
@@ -1017,7 +1022,7 @@ void RidePort::_job() {
           for (const std::string& gk : m.ground.groundRe) { int x = 0, z = 0; if (std::sscanf(gk.c_str(), "%d,%d", &x, &z) == 2 && m.claimed.erase({x, z})) m.rebuilds++; }
           m.ground.groundRe.clear();
         }
-        if (m.ground.city && !std::getenv("GP_NOPARKED")) for (geo::Stall& st : geo::stallsIn(*m.ground.city, key)) if (st.occupied) out->stalls.push_back(std::move(st));
+        if (m.ground.city && gq::cfg().parked && !std::getenv("GP_NOPARKED")) for (geo::Stall& st : geo::stallsIn(*m.ground.city, key)) if (st.occupied) out->stalls.push_back(std::move(st));
         if (const geo::TileData* td = city.tileAt(key)) {  // life.addStops / addRails (game.ts:1778): the tile's railways and tram stops
           out->waters = cityport::waterOf(*td);
           out->sky = cityport::skyOf(*td, gq::cfg().birds && !std::getenv("GP_NOBIRDS"));
@@ -1068,10 +1073,19 @@ void RidePort::_job() {
     // memory (port-only): the per-station street-furniture models (velib / bike / moto parking, keyed by count and seed) go after each build
     // instead of piling up for the whole ride (geo::forgetMemoModels); the next build that wants one makes it again, the same
     geo::forgetMemoModels({"velib|", "moto|", "parking|"});
-    std::lock_guard<std::mutex> lk(m.mu);
-    m.pending.push_back(std::move(out));
-    m.busy = false;
+    if (meshing.valid()) meshing.wait();
+    { std::lock_guard<std::mutex> lk(m.mu); inHand++; building = false; }
+    meshing = std::async(std::launch::async, [&m, &inHand, &building, o = out.release()] {
+      std::unique_ptr<TileOut> out(o); const double t0 = nowMs();
+      try {
+        if (gp::lodCfg.on) gp::par::each((int)out->meshes.size(), [&](int i) { auto& q = out->meshes[(size_t)i]; q.mesh = toMesh(q, true); q.P = {}; q.N = {}; q.U = {}; q.U2 = {}; q.C = {}; q.I = {}; });
+        gp::GroundBuilder::meshParts(out->extra);
+      } catch (const std::exception& e) { UtilityFunctions::printerr(String("RidePort meshes: ") + e.what()); }
+      if (geo::profOn()) std::fprintf(stderr, "GP_TILE meshed %d,%d %.0f ms\n", out->tx, out->tz, nowMs() - t0);
+      std::lock_guard<std::mutex> lk(m.mu); m.pending.push_back(std::move(out)); if (--inHand == 0 && !building) m.busy = false;
+    });
   }
+  if (meshing.valid()) meshing.wait();
 }
 
 // ---- main thread ---------------------------------------------------------------------------------------------------------------
@@ -1186,23 +1200,25 @@ void RidePort::_process(double delta) {
       };
       geo::CityData* rc = &m.rideCity;
       w.heightAt = [rc](double x, double z) { return rc->heightAt(x, z); };
-      w.loading = [mp]() {  // START_HOLD: nobody rides off onto a tile that is not drawn yet; the one hold at the start (released once the tile under them is in)
+      w.loading = [mp, this]() {
+        if (loadingScreen && loading() < 1 && mp->loop->simT - mp->holdFrom < START_HOLD_MAX_S) return true;   // (nobody rides off behind the loading screen)
+        // START_HOLD: nobody rides off onto a tile that is not drawn yet; the one hold at the start (released once the tile under them is in)
         if (mp->startReleased) return false;
         const geo::Point at = mp->nav->at();
         const TKey under{(int)std::floor(at.x / mp->TILE), (int)std::floor(at.z / mp->TILE)};
         if (!mp->avail.count(under) || mp->tiles.count(under) || mp->loop->simT - mp->holdFrom > START_HOLD_MAX_S) { mp->startReleased = true; return false; }
         return true;
       };
-      double* pw = &power;
-      w.power = [pw]() -> std::optional<double> { return *pw; };
+      double* pw = &power; auto* en = &energy;
+      w.power = [pw, en]() -> std::optional<double> { return *en ? (*en)->allowed(*pw) : *pw; };   // game.ts:3776
       m.loop.reset(new geo::game::GameLoop(*m.graph, *m.mapGraph, *m.nav, *m.frame, *m.traffic, *m.crowd, std::move(w)));
       // game.ts:2111 new Delivery(...) with modes.ts trainer's autoAccept 12 s: the hands-off rider's whole route (offer -> pickup -> drop-off -> next offer)
       m.dglue.reset(new geo::game::DeliveryGlue(m.rideCity.tiles, *m.mapGraph, *m.graph, m.rideCity.index, [rc](double x, double z) { return rc->heightAt(x, z); }));
       m.ddrv.reset(new geo::game::DeliveryDriver(*m.dglue, geo::game::DeliveryDriver::config(*m.dglue, m.rideCity.index, m.root, true, play == "couch" ? std::optional<double>() : std::optional<double>(12.0), true), (double)seed));
       if (!std::getenv("GP_KEEPLEGACY")) { for (auto& kv : m.rideCity.index.o) if (kv.first == "tiles") kv.second = geo::Json(); }  // memory (port-only): read just above, never again
-      m.ddrv->attach(*m.loop);
+      m.ddrv->attach(*m.loop); m.ddrv->onEvent = [this](const geo::game::DeliveryEvent& e, std::optional<geo::Point>) { if (onJob) onJob(e); }; if (delivered0) set_delivered(delivered0);
       { auto* dd = m.ddrv.get(); bool* on = &jobs; m.loop->deliver = [dd, on](double dt, geo::Point at, bool hold, double) { if (*on) dd->update(dt, at, hold); }; }
-      m.frame->ride.speedup = play == "couch" ? 2 : play == "trainer" ? 1.25 : 1; m.nav->fast = play == "couch";   // modes.ts MODES
+      m.frame->ride.speedup = play == "couch" ? 2 : play == "trainer" ? 1.25 : 1; m.nav->fast = steering ? steering == 1 : play == "couch";   // modes.ts MODES
     }
     m.simRoot = memnew(Node3D); m.simRoot->set_name("sims"); add_child(m.simRoot);
     Ref<Shader> vsh; vsh.instantiate(); vsh->set_code(VEHICLE_SHADER);
@@ -1214,7 +1230,7 @@ void RidePort::_process(double delta) {
     makeFleet(m.simRoot, m.fWalk, "walkers", personMesh(), psh, CAP_WALK); makeFleet(m.simRoot, m.fCycle, "cyclists", cyclistMesh(), psh, CAP_CYCLE);
     { const char* cb = std::getenv("GP_CARBOXES"); if (!(cb && *cb && std::string(cb) != "0")) { m.cars.reset(new cityport::CarFleet(m.simRoot, paris)); m.cars->setBlobs(&m.blobs); } }
     if (m.cars) m.loop->parkedNear = [mp](double x, double z, double r) { return mp->cars->parkedNear(x, z, r); };   // game.ts:4164 traffic.setParked(city.parkedNear)
-    { const char* nt = std::getenv("GP_NOTRAMS"); if (!(nt && *nt && std::string(nt) != "0")) { m.trams.reset(new cityport::TramFleet(m.simRoot, paris)); m.trams->setBlobs(&m.blobs); } }
+    { const char* nt = std::getenv("GP_NOTRAMS"); if (gq::cfg().trams && !(nt && *nt && std::string(nt) != "0")) { m.trams.reset(new cityport::TramFleet(m.simRoot, paris)); m.trams->setBlobs(&m.blobs); } }
     m.boatFleet.reset(new cityport::BoatFleet(m.simRoot, &m.gmats, m.rideCity));
     m.skyLife.reset(new cityport::SkyLife(m.simRoot, &m.rideCity));   // aircraft.ts + birds.ts
     if (!m.skyLife->aircraftOn() && !m.skyLife->birdsOn()) m.skyLife.reset();
@@ -1308,7 +1324,7 @@ void RidePort::_process(double delta) {
     const double t0 = nowMs(); m.fPre = t0 - f0;
     m.out = m.loop->step(dt);
     m.haveOut = true;
-    const geo::ride::FrameOut& o = m.out;
+    const geo::ride::FrameOut& o = m.out; if (energy) { if (o.riding) energy->spend(0, dt); else if (m.loop->holdWhy.empty()) energy->spend(std::max(0.0, energy->allowed(power)), dt); }   // game.ts:3778
     const bool finite = std::isfinite(o.at.x) && std::isfinite(o.at.z) && std::isfinite(o.groundY) && std::isfinite(o.state.speed) && std::isfinite(o.heading)
       && std::isfinite(o.eye.x) && std::isfinite(o.eye.y) && std::isfinite(o.eye.z) && std::isfinite(o.target.x) && std::isfinite(o.target.y) && std::isfinite(o.target.z);
     if (!finite) m.nanFrames++;
@@ -1347,16 +1363,19 @@ void RidePort::_process(double delta) {
       // since the last ask (the heading when it has not moved), so the tile they are about to ride onto is not late
       double lx = m.out.at.x, lz = m.out.at.z;
       static const double aheadT = std::getenv("GP_AHEAD") ? std::atof(std::getenv("GP_AHEAD")) : AHEAD_TILES;  // (test: 0 = the whole-city load's nearest-first order)
+      bool jumped = !m.haveLastFocus;   // the start, or set down somewhere else: the streets the loading screen waits for come first
       if (m.haveLastFocus) {
         const double dx = m.out.at.x - m.lastFocusAt.x, dz = m.out.at.z - m.lastFocusAt.z, d = std::hypot(dx, dz);
-        if (d > 1) { lx += dx / d * m.TILE * aheadT; lz += dz / d * m.TILE * aheadT; }
+        jumped = d > JUMP_TILES * m.TILE;
+        if (jumped) { lx += std::sin(m.out.heading) * m.TILE * aheadT; lz += std::cos(m.out.heading) * m.TILE * aheadT; } else if (d > 1) { lx += dx / d * m.TILE * aheadT; lz += dz / d * m.TILE * aheadT; }
       } else { lx += std::sin(m.out.heading) * m.TILE * aheadT; lz += std::cos(m.out.heading) * m.TILE * aheadT; }
       m.lastFocusAt = {m.out.at.x, m.out.at.z}; m.haveLastFocus = true;
       std::vector<std::pair<double, TKey>> w, dw;
       for (int dz = -m.dataRing; dz <= m.dataRing; dz++) for (int dx = -m.dataRing; dx <= m.dataRing; dx++) {
         const TKey k{rt.first + dx, rt.second + dz};
         if (!m.avail.count(k)) continue;
-        const double o = (dx == 0 && dz == 0 && !std::getenv("GP_NOFIRST")) ? -1.0 : std::hypot((k.first + 0.5) * m.TILE - lx, (k.second + 0.5) * m.TILE - lz);  // the tile under the rider first (the start hold waits on it alone)
+        double o = (dx == 0 && dz == 0 && !std::getenv("GP_NOFIRST")) ? -1.0 : std::hypot((k.first + 0.5) * m.TILE - lx, (k.second + 0.5) * m.TILE - lz);  // the tile under the rider first (the start hold waits on it alone)
+        if (jumped && std::max(std::abs(dx), std::abs(dz)) <= LOAD_RING && o >= 0) o = o / 1e6;
         dw.push_back({o, k});
         if (std::max(std::abs(dx), std::abs(dz)) <= view_ring) w.push_back({o, k});
       }
@@ -1406,7 +1425,7 @@ void RidePort::_process(double delta) {
     // adopt, one mesh at a time (a dense tile's ground is ~100 MB of vertices: its parts go in over several frames), until the budget is spent (at least one)
     const double a0 = nowMs();
     // a frame that already built a crowd / car body (drawSims: one variant a call, 20-40 ms at the start) adopts nothing: the tile waits a frame
-    for (int n = 0; n < (m.fDraw > ADOPT_SKIP_DRAW_MS ? 0 : m.startReleased ? 64 : 1024); n++) {
+    for (int n = 0; n < (m.fDraw > ADOPT_SKIP_DRAW_MS && !loadingScreen ? 0 : m.startReleased ? 64 : 1024); n++) {
       if (!m.cur) {
         std::unique_ptr<TileOut> t;
         {
@@ -1484,7 +1503,7 @@ void RidePort::_process(double delta) {
         m.tiles[k] = m.curRoot; m.built++; m.sumTileMs += t.ms; m.maxTileMs = std::max(m.maxTileMs, t.ms);
         m.cur.reset(); m.curRoot = nullptr;
       }
-      if (nowMs() - a0 > (m.startReleased ? ADOPT_MS : ADOPT_HOLD_MS)) break;  // (during the start hold the rider waits on this tile: a bigger budget)
+      if (nowMs() - a0 > (loadingScreen ? ADOPT_SCREEN_MS : m.startReleased ? ADOPT_MS : ADOPT_HOLD_MS)) break;  // (during the start hold the rider waits on this tile: a bigger budget)
     }
     // game.ts:838 the ring landmarks' own builds and drops: at least one a frame, then while the adopt budget lasts
     for (int n = 0; n < 64; n++) {
@@ -1498,7 +1517,7 @@ void RidePort::_process(double delta) {
         for (const gp::Part& pt : e.g->parts) r->add_child(gp::makeNode(pt, sp::isShadowPart(pt) ? sp::material(pt.mat) : m.gmats.get(pt), String(pt.name.c_str())));
         m.lmNodes[e.id] = r;
       }
-      if (n > 0 && nowMs() - a0 > (m.startReleased ? ADOPT_MS : ADOPT_HOLD_MS)) break;
+      if (n > 0 && nowMs() - a0 > (loadingScreen ? ADOPT_SCREEN_MS : m.startReleased ? ADOPT_MS : ADOPT_HOLD_MS)) break;
     }
     m.fAdopt = nowMs() - a0; m.fStream = nowMs() - f0; m.maxAdoptMs = std::max(m.maxAdoptMs, m.fAdopt);
     if (m.farGround) m.farGround->frame(this, m.gmats);  // the far ground's chunks, rebuilt where tiles came or went (FAR_BUILD_MS)
@@ -1610,7 +1629,43 @@ bool RidePort::go_to_xz(double x, double z) {
   m.startReleased = false; m.holdFrom = m.loop->simT; m.stillFor = 0;   // held until the tile there is drawn, as at the start
   return true;
 }
+double RidePort::loading() const {
+  static double t0 = nowMs(); if (!ready || !I || !I->loop) return LOAD_MADE * (1 - std::exp(-(nowMs() - t0) / 1000 / LOAD_MADE_S)); const Impl& m = *I; const geo::Point at = m.nav->at(); int want = 0, have = 0;
+  const int tx = (int)std::floor(at.x / m.TILE), tz = (int)std::floor(at.z / m.TILE); for (int dz = -LOAD_RING; dz <= LOAD_RING; dz++) for (int dx = -LOAD_RING; dx <= LOAD_RING; dx++) { const TKey k{tx + dx, tz + dz}; if (m.avail.count(k)) { want++; have += (int)m.tiles.count(k); } }
+  return want == have ? 1 : LOAD_MADE + (1 - LOAD_MADE) * have / want;
+}
 void RidePort::set_play(const std::string& mode, bool deliveries) { play = mode; jobs = deliveries; }
+double RidePort::speedup() const { return play == "couch" ? 2 : play == "trainer" ? 1.25 : 1; }
+void RidePort::set_steering(int how) { steering = how; set_mode(play); }
+void RidePort::set_mode(const std::string& mode) {
+  play = mode; if (!I || !ready || !I->ddrv) return; Impl& m = *I; hold(0); m.lastAxis = 0; m.ddrv->delivery.cfg.autoAccept = play == "couch" ? std::optional<double>() : std::optional<double>(12.0); m.frame->ride.speedup = speedup(); m.nav->fast = steering ? steering == 1 : play == "couch";
+}
+void RidePort::set_energy(bool on) { if (!on) energy.reset(); else if (!energy) energy = std::make_shared<geo::sim::Energy>(); }
+void RidePort::refill() { if (energy) { energy->level = 1; energy->bonked = false; } }
+void RidePort::set_delivered(int n) { delivered0 = n; if (I && I->ddrv) { I->ddrv->delivered = n; I->ddrv->delivery.level = geo::game::DeliveryDriver::levelFor(n); } }
+void RidePort::take_exit(double edge) {
+  if (!I || !ready || !I->nav || (I->transit && I->transit->aboard())) return; const auto j = I->nav->next(); for (const auto& x : j.exits) if ((double)x.edgeId == edge) { if (!I->nav->isCommitted()) I->nav->request(x.turn); I->nav->requestEdge(x.edgeId); I->frame->ownChoiceAt = j.nodeId; }
+}
+RidePort::Hud RidePort::hud() const {
+  Hud h; if (!I || !ready || !I->haveOut || !I->loop) return h; Impl& m = *I; h.ok = true; h.speed = m.out.state.speed; h.dist = m.dist; h.sim = m.simT(); h.held = !m.loop->holdWhy.empty(); h.region = m.region; h.x = m.out.at.x; h.z = m.out.at.z; h.heading = m.out.heading;
+  h.aboard = m.transit && m.transit->aboard(); h.bumpSeq = (double)m.bumpSeq; h.bumpMs = m.bannerMs; h.bumpTitle = m.bumpTitle; h.bumpSub = m.bumpSub; if (energy) { h.energyOn = true; h.energy = energy->level; h.bonked = energy->bonked; }
+  h.picking = !m.nav->fast && !h.aboard;
+  if (h.picking) {
+    const auto j = m.nav->next(); using geo::ride::Turn; h.deadEnd = j.deadEnd; h.junction = !j.passThrough; h.ahead = j.ahead; h.committed = m.nav->isCommitted(); const Turn t = m.nav->requested(); h.want = t == Turn::Left ? -1 : t == Turn::Right ? 1 : 0;
+    if (h.junction) { for (const auto& x : j.exits) h.offered |= x.turn == Turn::Left ? 1 : x.turn == Turn::Straight ? 2 : 4; const auto* w = geo::ride::resolve(j.exits, t); h.picked = m.nav->requestedEdge() ? (double)*m.nav->requestedEdge() : w ? (double)w->edgeId : 0;
+      if (j.exits.size() >= 4) for (const auto& x : j.exits) { const geo::ride::RideEdge* e = m.graph->findEdge(x.edgeId); h.exits.push_back({(double)x.edgeId, x.angle, e ? e->name : std::string()}); } }
+  }
+  if (jobs && m.ddrv) {
+    const geo::game::Delivery& d = m.ddrv->delivery; h.phase = (int)d.phase; h.level = d.level;
+    if (d.job) {
+      const geo::game::Job& j = *d.job; h.from = j.pickup.label; h.to = j.dropoff.label; h.metres = j.metres; if (j.item) { h.hasItem = true; h.item = j.item->name; h.emoji = j.item->emoji; h.blurb = j.item->blurb; h.fragile = j.item->fragile; } if (j.source) { h.hasSource = true; h.fromBlurb = j.source->blurb; }
+      const bool offer = d.phase == geo::game::Phase::offered; h.jobS = d.t - (offer ? d.offeredAt : d.startedAt); h.autoTake = d.cfg.autoAccept.has_value(); h.offerLasts = h.autoTake ? *d.cfg.autoAccept : d.cfg.offerLasts;
+      if (m.frame->destination && !offer) { h.hasTarget = true; h.targetX = m.frame->destination->x; h.targetZ = m.frame->destination->z; }
+      h.late = d.phase == geo::game::Phase::toDropoff && h.jobS > geo::game::expectedSeconds(j.metres, geo::game::STEADY_PACE * speedup(), m.region == "paris") * 1.7;   // game.ts:4043
+    }
+  }
+  return h;
+}
 void RidePort::set_deliveries(bool on) { if (jobs && !on && I && I->ddrv) I->ddrv->onDelivery(I->ddrv->delivery.phase == geo::game::Phase::offered ? I->ddrv->delivery.decline() : I->ddrv->delivery.forfeit()); jobs = on; }
 bool RidePort::accept() { if (!I || !I->ddrv) return false; const auto e = I->ddrv->delivery.accept(); I->ddrv->onDelivery(e); return !e.empty(); }
 bool RidePort::decline() { if (!I || !I->ddrv) return false; auto& d = I->ddrv->delivery; const auto e = d.phase == geo::game::Phase::offered ? d.decline() : d.forfeit(); I->ddrv->onDelivery(e); return !e.empty(); }

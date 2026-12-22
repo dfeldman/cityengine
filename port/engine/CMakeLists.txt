@@ -25,7 +25,7 @@ target_include_directories(vendor PUBLIC ${T}/libwebp ${T}/libwebp/src ${T}/astc
 target_compile_options(vendor PRIVATE -w)
 
 set(FONTS ${CMAKE_BINARY_DIR}/fonts.cpp)
-add_custom_command(OUTPUT ${FONTS} COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/tools/embed.py ${FONTS} kFontSemi=${T}/fonts/OpenSans-SemiBold.ttf kFontBold=${T}/fonts/OpenSans-ExtraBold.ttf DEPENDS tools/embed.py)
+add_custom_command(OUTPUT ${FONTS} COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/tools/embed.py ${FONTS} kFontSemi=${T}/fonts/OpenSans-SemiBold.ttf kFontBold=${T}/fonts/OpenSans-ExtraBold.ttf kFoodPng=${PORT}/assets/ui/food.png DEPENDS tools/embed.py ${PORT}/assets/ui/food.png)
 
 file(GLOB GLUE ${PORT}/godot/src/*.cpp)
 list(FILTER GLUE EXCLUDE REGEX register_types)
@@ -34,7 +34,7 @@ if(ENGINE_MAP)
   file(GLOB APPMAP app/map/*.cpp)
   add_compile_definitions(ENGINE_MAP)
 endif()
-set(ENGINE ${APPMAP} src/scene.cpp src/image.cpp src/text.cpp src/gltf.cpp app/app.cpp app/hud.cpp app/tools.cpp app/transit.cpp app/viewpoints.cpp app/report.cpp app/settings.cpp app/packs.cpp app/main.cpp ${FONTS})
+set(ENGINE ${APPMAP} src/scene.cpp src/image.cpp src/text.cpp src/gltf.cpp app/app.cpp app/hud.cpp app/ui/ui.cpp app/ui/options.cpp app/ui/menu.cpp app/ui/jobs.cpp app/tools.cpp app/loading.cpp app/transit.cpp app/viewpoints.cpp app/report.cpp app/settings.cpp app/packs.cpp app/main.cpp ${FONTS})
 if(ENGINE_NULL)
   list(APPEND ENGINE src/render_null.cpp)
 elseif(APPLE)

@@ -50,7 +50,7 @@ void ExtrasBuilder::init(const geo::CityData& cd, geo::City& city, const std::st
   m.doWallace = q.wallace && !envOn("GP_NOWALLACE");
   m.blockShare = q.cliffBlockShare;
   if (cd.index["sea"].type == geo::Json::Num) m.sea = cd.index["sea"].n;  // (CityData derives it from datumMsl, adapt.ts:32)
-  m.doSurf = !envOn("GP_NOSURF");
+  m.doSurf = q.surf && !envOn("GP_NOSURF");
   if (m.doSurf && m.sea) m.surfRuns = geo::beachsurf::surfRunsFromIndex(geo::beachsurf::indexShore(cd.index));  // game.ts:658-660, :992
   if (m.doCliffs && cd.index["zones"].type == geo::Json::Arr) {  // game.ts:982 cliffsLayer(scene, index.zones, ...): the zones with props.cliffs (map/adapt.ts:41, cm -> metres)
     for (const geo::Json& zn : cd.index["zones"].a) {

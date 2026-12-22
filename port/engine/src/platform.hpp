@@ -9,6 +9,7 @@
 int platformRun();                    // the window's loop (app::step / rendered); returns the exit code
 bool platformOffscreen();             // a GPU without a window
 void platformPool(const std::function<void()>& f);   // one frame of a loop without a window
+void platformScript();                // ENGINE_DO in a loop without a window
 sg_environment platformEnvironment();
 void platformReady();                 // after sg_setup
 bool platformSwapchain(sg_swapchain& s);   // false: no window

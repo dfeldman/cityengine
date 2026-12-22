@@ -150,7 +150,7 @@ void SkyPort::build() {
   add_child(sun);
 
   // ambient + fog + clear colour (scene.clearColor = fogColour, game.ts:603; scene.fogDensity = DAYLIGHT.fogDensity * PBR_FOG, :613 -- for Godot-lit meshes)
-  Ref<Environment> env; env.instantiate();
+  env.instantiate();
   env->set_background(Environment::BG_COLOR);
   env->set_bg_color(toColor(s.d.fogColour));
   env->set_ambient_source(Environment::AMBIENT_SOURCE_COLOR);  // not SKY: it made the walls black (main.tscn history)
@@ -161,31 +161,38 @@ void SkyPort::build() {
   env->set_fog_light_color(toColor(s.d.fogColour));
   env->set_fog_density((float)(pbrFogDensity(s) * gq::cfg().fogMul));
   env->set_fog_sun_scatter(0.0f);
+  night = d.night; post();
+  if (const char* ex = std::getenv("GP_EXPOSURE")) {  // (test aid) linear tonemap at this exposure: dims the frame so HDR (>1) emitters can be told from clipped ones
+    env->set_tonemapper(Environment::TONE_MAPPER_LINEAR); env->set_tonemap_exposure((float)std::atof(ex));
+  }
+  WorldEnvironment* we = memnew(WorldEnvironment); we->set_name("WorldEnvironment"); we->set_environment(env); add_child(we);
+  UtilityFunctions::print("SKY city=", city, " hour=", hour.is_empty() ? String("day") : hour, " weather=", wx.is_empty() ? String("clear") : wx, " sun=(", s.d.sun.x, ",", s.d.sun.y, ",", s.d.sun.z, ") fog=", s.d.fogDensity, " cover=", d.cover, " shadows=", shadows_on);
+}
+
+/** the glow and the grade, as gq::cfg() has them now: at the start, and again when a setting changes */
+void SkyPort::post() {
+  if (env.is_null()) return;
   // post: bloom on the bright things only. Colours are tuned in display space and left alone (no tonemap curve); glow reads the linear HDR buffer, so only emitters that
   // end above the threshold bloom: night lamps (additive pools), lit windows (room*1.1), lit signs (x1.25), headlamps. Day threshold sits above the brightest daytime
   // albedo; at night the whole scene is dark so the threshold drops towards the lit windows' level.
-  if (const gq::Cfg& q = gq::cfg(); q.glow) {
-    env->set_glow_enabled(true);
+  const gq::Cfg& q = gq::cfg(); env->set_glow_enabled(q.glow != 0);
+  if (q.glow) {
     for (int i = 0; i < 7; i++) env->set_glow_level(i, (q.glowLevels >> i) & 1 ? 1.0f : 0.0f);
     env->set_glow_normalized(true);
     env->set_glow_intensity((float)q.glowIntensity);
     env->set_glow_strength((float)q.glowStrength);
     env->set_glow_bloom((float)q.glowBloom);
     env->set_glow_blend_mode(Environment::GLOW_BLEND_MODE_SCREEN);
-    env->set_glow_hdr_bleed_threshold((float)(q.glowThreshold + (q.glowThresholdNight - q.glowThreshold) * std::clamp(d.night, 0.0, 1.0)));
+    env->set_glow_hdr_bleed_threshold((float)(q.glowThreshold + (q.glowThresholdNight - q.glowThreshold) * std::clamp(night, 0.0, 1.0)));
     env->set_glow_hdr_bleed_scale((float)q.glowRamp);
-  }
-  if (const char* ex = std::getenv("GP_EXPOSURE")) {  // (test aid) linear tonemap at this exposure: dims the frame so HDR (>1) emitters can be told from clipped ones
-    env->set_tonemapper(Environment::TONE_MAPPER_LINEAR); env->set_tonemap_exposure((float)std::atof(ex));
   }
   // grade.ts colourGrade (game.ts:3497 postStack): the TS picture's last pass, in display space after every shader and the bloom. A canvas
   // pass under the HUD reads the finished (sRGB) 3D frame, so the arithmetic is the TS fragment's as written. Without it lawns at night
   // came out ~3x too bright and grey-gold paving stayed grey where the web's saturation + vibrance + warm split turn it tan (2026-12-19).
-  if (const gq::Cfg& q = gq::cfg(); q.grade > 0) {
+  if (grade) grade->set_visible(q.grade > 0);
+  if (q.grade > 0) {
     const bool ao = q.grade > 1;
-    Ref<Shader> gs; gs.instantiate();
-    gs->set_code(String(GRADE_SHADER));
-    Ref<ShaderMaterial> gm; gm.instantiate(); gm->set_shader(gs);
+    if (gm.is_null()) { Ref<Shader> gs; gs.instantiate(); gs->set_code(String(GRADE_SHADER)); gm.instantiate(); gm->set_shader(gs); }
     gm->set_shader_parameter("exposure", ao ? GRADE_AO[0] : GRADE_NO_AO[0]);   // grade.ts:23 GRADE / :29 GRADE_NO_AO
     gm->set_shader_parameter("saturation", ao ? GRADE_AO[1] : GRADE_NO_AO[1]);
     gm->set_shader_parameter("contrast", ao ? GRADE_AO[2] : GRADE_NO_AO[2]);
@@ -194,13 +201,13 @@ void SkyPort::build() {
     gm->set_shader_parameter("split", q.film ? FILM_SPLIT : 0.0f);
     gm->set_shader_parameter("vignette", q.vignette ? FILM_VIGNETTE : 0.0f);
     gm->set_shader_parameter("grain", q.grain ? FILM_GRAIN : 0.0f);
-    CanvasLayer* gl = memnew(CanvasLayer); gl->set_name("Grade"); gl->set_layer(GRADE_LAYER);
-    ColorRect* gr = memnew(ColorRect); gr->set_name("GradeRect");
-    gr->set_anchors_preset(Control::PRESET_FULL_RECT); gr->set_mouse_filter(Control::MOUSE_FILTER_IGNORE); gr->set_material(gm);
-    gl->add_child(gr); add_child(gl);
+    if (!grade) {
+      CanvasLayer* gl = memnew(CanvasLayer); gl->set_name("Grade"); gl->set_layer(GRADE_LAYER);
+      ColorRect* gr = memnew(ColorRect); gr->set_name("GradeRect");
+      gr->set_anchors_preset(Control::PRESET_FULL_RECT); gr->set_mouse_filter(Control::MOUSE_FILTER_IGNORE); gr->set_material(gm);
+      gl->add_child(gr); add_child(gl); grade = gr;
+    }
   }
-  WorldEnvironment* we = memnew(WorldEnvironment); we->set_name("WorldEnvironment"); we->set_environment(env); add_child(we);
-  UtilityFunctions::print("SKY city=", city, " hour=", hour.is_empty() ? String("day") : hour, " weather=", wx.is_empty() ? String("clear") : wx, " sun=(", s.d.sun.x, ",", s.d.sun.y, ",", s.d.sun.z, ") fog=", s.d.fogDensity, " cover=", d.cover, " shadows=", shadows_on);
 }
 
 void SkyPort::_process(double delta) {

@@ -8,6 +8,7 @@
 #include <godot_cpp/classes/shader.hpp>
 #include <godot_cpp/classes/shader_material.hpp>
 #include "look_port.h"
+#include "quality.h"
 #include "lamp_glow.hpp"
 
 namespace lamps {
@@ -15,7 +16,7 @@ using namespace godot;
 /** whether any glow is built: the look is dark (daylight.hpp NIGHT > 0) and GP_NOLAMPS is not set. Read on the tile worker: look state is fixed before the first tile. */
 inline double wanted() {
   static const bool off = std::getenv("GP_NOLAMPS") != nullptr && std::getenv("GP_NOLAMPS")[0] == '1';
-  return off ? 0.0 : lk::state().NIGHT;
+  return off || !gq::cfg().lamps ? 0.0 : lk::state().NIGHT;
 }
 /** lamp-glow.ts:73 material(): shader + the two uniforms set once (NIGHT, DAYLIGHT.fogDensity) */
 inline void material(const Ref<ShaderMaterial>& m) {

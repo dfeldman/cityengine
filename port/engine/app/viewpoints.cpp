@@ -47,7 +47,7 @@ constexpr int OBSCURA_LAYER = 1;                    // over the grade (sky_port.
 constexpr double ALONE_S = 300, BANNER_MS = 4500;   // ALONE_S PORT-ONLY: nobody touching anything for this long comes down by itself, so the ride goes on
 static RidePort* ride = nullptr; static bool on = true; static std::vector<geo::game::ObservePoint> all; static const geo::game::ObservePoint *up = nullptr, *near_ = nullptr; static geo::game::OrbitLook orb; static double alone = 0, clock_ = 0; static bool keys[6] = {}, fast = false; static long ups = 0;
 static ColorRect* sheet = nullptr; static Ref<ShaderMaterial> table;
-void viewInit(RidePort* r, bool o) { ride = r; on = o; }
+void viewInit(RidePort* r, bool o) { ride = r; on = o; all.clear(); up = near_ = nullptr; sheet = nullptr; }
 bool viewOn() { return up != nullptr; }
 static bool aboard() { auto* t = ride->transit(); return t && t->aboard(); }
 static double ground(double x, double z) { return ride->ground(x, z); }

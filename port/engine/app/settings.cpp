@@ -39,7 +39,7 @@ void step() { if (dirty && now() >= writeAt) flush(); }
 // ---- the rider's place ----
 static enum { START, JUMPED, KEEP } stage = START; static int frames = 0; static double placeAt = 0;
 static std::string key(godot::RidePort* r, const char* what) { return "place." + r->get_city().s + "." + what; }
-void resumeFrom(bool w) { wantPlace = w; }
+void resumeFrom(bool w) { wantPlace = w; stage = START; }
 void keepPlace(godot::RidePort* r) { if (!on || stage != KEEP || !r) return; const auto p = r->place(); if (!p.ok) return; set(key(r, "x"), std::round(p.x * 10) / 10); set(key(r, "z"), std::round(p.z * 10) / 10); set(key(r, "heading"), std::round(p.heading * 1000) / 1000); }
 void ride(godot::RidePort* r) {
   if (!on || !r->is_ready()) return;

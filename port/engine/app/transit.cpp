@@ -12,6 +12,7 @@
 #include "text.hpp"
 using namespace godot;
 namespace app {
+float hudFoot();   // hud.cpp: how much of the bottom the display uses, 0 = none of it is up
 namespace pills {
 constexpr float FONT = 0.034f, FONT_MIN = 17, PAD_X = 0.9f, PAD_Y = 0.42f, GAP = 0.35f, FOOT = 0.115f, CARD_ROW = 1.75f;   // of the window's height; then of the font's
 struct Rgb { uint8_t r, g, b, a; }; constexpr Rgb AMBER_C{255, 190, 64, 245}, DARK_C{14, 18, 24, 225}, ON_AMBER{30, 22, 6, 255}, TEXT{240, 240, 240, 255}, SUB{170, 178, 188, 255};
@@ -28,7 +29,7 @@ static void box(float x, float y, float w, float h, float r, Rgb c) {   // round
   std::vector<eng::Vert2D> v; auto at = [&](float X, float Y) { v.push_back({X, Y, 0, {c.r, c.g, c.b, c.a}}); }; for (size_t i = 0; i < p.size(); i++) { const auto& q = p[(i + 1) % p.size()]; at(x + w / 2, y + h / 2); at(p[i].first, p[i].second); at(q.first, q.second); } eng::draw2D(v);
 }
 static float font() { return std::max(FONT_MIN, args().h * FONT); }
-void begin(bool show) { shown = show; rects.clear(); const float f = font(); stack = args().h - args().safe[2] - std::max(args().h * FOOT, f * 2.6f); if (++frame % 600 == 0) for (auto i = words.begin(); i != words.end();) i = frame - i->second.used > 600 ? words.erase(i) : std::next(i); }
+void begin(bool show) { static const bool off = std::getenv("GP_NOHUD") && std::string(std::getenv("GP_NOHUD")) == "1"; shown = show && !off && !loadingUp(); rects.clear(); const float f = font(); stack = args().h - args().safe[2] - std::max({args().h * FOOT, f * 2.6f, hudFoot() - args().safe[2]}); if (hudFoot() > 0) stack = args().h - hudFoot(); if (++frame % 600 == 0) for (auto i = words.begin(); i != words.end();) i = frame - i->second.used > 600 ? words.erase(i) : std::next(i); }
 void add(const std::string& s, Style st, std::function<void()> act) {
   if (!shown) return; float f = font(); float w = (float)word(s, f, true).w; const float most = args().w - f * 2.6f; if (w > most) { f = std::max(10.f, std::floor(f * most / w)); w = (float)word(s, f, true).w; }
   const float h = word(s, f, true).h + f * PAD_Y * 2, W = w + f * PAD_X * 2, x = (args().w - W) / 2, y = stack - h; stack = y - f * GAP; if (st == DARK) box(x - 2, y - 2, W + 4, h + 4, h, AMBER_C); box(x, y, W, h, h, st == AMBER ? AMBER_C : DARK_C); text(s, x + f * PAD_X, y + f * PAD_Y, f, true, st == AMBER ? ON_AMBER : TEXT); rects.push_back({x, y, W, h, std::move(act)});
@@ -40,6 +41,7 @@ void card(const std::string& title, const std::string& sub, const std::vector<st
   for (auto& r : rows) { box(x + f * 0.7f, y, W - f * 1.4f, f * (CARD_ROW - 0.2f), f * 0.4f, {44, 52, 64, 235}); text(r.first, x + f * 1.2f, y + f * (CARD_ROW - 0.2f) / 2 - word(r.first, f, false).h / 2.f, f, false, TEXT); rects.push_back({x + f * 0.7f, y, W - f * 1.4f, f * CARD_ROW, r.second}); y += f * CARD_ROW; }
 }
 void fade(float a) { if (a <= 0) return; const float w = (float)args().w, h = (float)args().h; const uint8_t A = (uint8_t)(std::min(1.f, a) * 255); const eng::Vert2D p{0, 0, 0, {0, 0, 0, A}}, q{w, 0, 0, {0, 0, 0, A}}, c{w, h, 0, {0, 0, 0, A}}, e{0, h, 0, {0, 0, 0, A}}; eng::draw2D({p, q, c, p, c, e}); }
+bool over(float x, float y) { for (auto& r : rects) if (x >= r.x && y >= r.y && x <= r.x + r.w && y <= r.y + r.h) return true; return false; }
 bool press(float x, float y) { for (size_t i = rects.size(); i-- > 0;) { const Rect& r = rects[i]; if (x < r.x || y < r.y || x > r.x + r.w || y > r.y + r.h) continue; const auto act = r.act; act(); return true; } return false; }
 bool touch() { return finger; } void touched(bool f) { finger = f; }
 }  // namespace pills
@@ -47,7 +49,7 @@ bool touch() { return finger; } void touched(bool f) { finger = f; }
 using geo::game::Station;
 constexpr double FADE_S = 0.65, DARK_S = 0.9, CARD_MAX_S = 90;   // hud.ts travelled; CARD_MAX_S PORT-ONLY: a card nobody answers puts itself away
 static RidePort* ride = nullptr; static bool on = true, travel = true; static std::vector<std::pair<const Station*, std::pair<double, double>>> here; static const Station *near_ = nullptr, *from = nullptr, *going = nullptr; static double goT = 0, cardT = 0; static bool jumped = false; static long trips = 0;
-void transitInit(RidePort* r, bool t, bool tr) { ride = r; on = t; travel = tr; r->onNote = [](const std::string& s) { note(s); }; }
+void transitInit(RidePort* r, bool t, bool tr) { ride = r; on = t; travel = tr; here.clear(); near_ = from = going = nullptr; pills::begin(false); r->onNote = [](const std::string& s) { note(s); }; }
 static geo::game::TransitLoop* loop() { auto* t = ride && ride->is_ready() ? ride->transit() : nullptr; if (t) { t->on = on; t->touch = pills::touch(); } return t; }
 static std::string swap(std::string s, const std::string& a, const std::string& b) { const size_t i = s.find(a); return i == std::string::npos ? s : s.replace(i, a.size(), b); }
 static void open(const Station* s) { from = s; cardT = 0; }
@@ -67,7 +69,7 @@ void transitStep(double dt) {
     }
   }
   if (from && (cardT += dt) > CARD_MAX_S) from = nullptr;
-  if (mapOn()) return; const bool tap = pills::touch();
+  if (mapOn() || loadingUp()) return; const bool tap = pills::touch();
   if (std::string s = t->prompt(); !s.empty() && !ride->observing()) { if (tap) { s = swap(s, "B \u00b7 board", "Tap \u00b7 board"); s = swap(s, "\u00b7 B to get off", "\u00b7 tap to get off"); s = swap(s, "\u00b7 Esc to get off", "\u00b7 tap to get off"); } pills::add(s, pills::AMBER, [] { if (auto* q = loop()) q->action(); }); }
   if (near_ && !from && !going) { const Station* s = near_; pills::add(s->name + (tap ? " \u2014 tap to travel" : " \u2014 T (or click) to travel"), pills::DARK, [s] { open(s); }); }
   if (from) {
@@ -87,7 +89,9 @@ bool transitKey(int k) {
 std::string transitState() { auto* t = loop(); if (!t) return ""; std::string s = " aboard=" + (t->aboard() ? std::string(geo::game::TransitLoop::kindName(t->transit.aboard()->kind)) : "no") + " prompt='" + t->prompt() + "'"; if (near_) s += " station='" + near_->name + "'"; if (from) s += " card=" + std::to_string(choices().size()); if (going) s += " going='" + going->name + "'"; return s; }
 void transitSay() {
   auto* t = loop(); if (!t) return; const auto& q = t->stats; std::string by; for (auto& k : q.aboardS) by += (by.empty() ? "" : ",") + k.first + ":" + std::to_string((int)k.second); const double longest = std::max(q.longestS, t->aboardFor);
-  std::printf("RIDE-TRANSIT boards=%ld alights=%ld put_off=%ld lifts=%ld trips=%ld aboard_s={%s} longest_s=%.0f aboard_now=%d for_s=%.0f\n", q.boards, q.alights, q.abandoned, q.lifts, trips, by.c_str(), longest, (int)t->aboard(), t->aboardFor); std::fflush(stdout);
+  std::printf("RIDE-TRANSIT boards=%ld alights=%ld put_off=%ld lifts=%ld trips=%ld aboard_s={%s} longest_s=%.0f aboard_now=%d for_s=%.0f\n", q.boards, q.alights, q.abandoned, q.lifts, trips, by.c_str(), longest, (int)t->aboard(), t->aboardFor); 
+  if (std::getenv("GP_DEBUG") && t->trains) for (auto& i : t->trains->trainInfo()) { double la = 0, lo = 0; ride->to_ll(i.x, i.z, la, lo); std::printf("RIDE-TRAIN id=%d kind=%d at %.5f %.5f y=%.1f v=%.1f\n", i.id, i.kind, la, lo, i.y, i.v); }
+  std::fflush(stdout);
 }
 bool transitStuck() { auto* t = loop(); return t && std::max(t->stats.longestS, t->aboardFor) > geo::game::AUTO_OFF_MAX_S + 5; }   // held aboard past every limit: a smoke run fails
 }  // namespace app

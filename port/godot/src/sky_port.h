@@ -9,6 +9,7 @@
 #include <godot_cpp/classes/node3d.hpp>
 
 namespace godot {
+class CanvasItem;
 class SkyPort : public Node3D {
   GDCLASS(SkyPort, Node3D)
  public:
@@ -16,6 +17,7 @@ class SkyPort : public Node3D {
   String get_city() const { return city; }
   /** sets the shared look (look_port.h) from `city` + the env, then makes the dome, sun and environment. Call BEFORE the city / ride is started. */
   void build();
+  void post();
   bool get_shadows() const { return shadows_on; }
   void _process(double delta) override;
  protected:
@@ -27,6 +29,6 @@ class SkyPort : public Node3D {
   Node3D* flip = nullptr;
   MeshInstance3D* domeNode = nullptr;
   Ref<ShaderMaterial> mat;
-  DirectionalLight3D* sun = nullptr;
+  DirectionalLight3D* sun = nullptr; Ref<Environment> env; Ref<ShaderMaterial> gm; CanvasItem* grade = nullptr; double night = 0;
 };
 }  // namespace godot

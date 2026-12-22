@@ -50,6 +50,7 @@
 #include "houses_port.h"
 #include "flags_port.h"
 #include "mosaics_port.h"
+#include "par.h"
 #include "affiches_port.h"
 #include "statues_port.h"
 #include "boats_port.h"
@@ -765,11 +766,17 @@ struct GroundBuilder {
       }
     } catch (const std::exception& e) { out.error += std::string(" landmark ") + m.name + ": " + e.what(); }
   }
+  bool meshesLater = false;
+  static void meshParts(TileGround& out) {   // (biggest first: the helpers end together)
+    std::vector<Part*> ps; for (Part& p : out.parts) if (p.special != 2 && !p.mesh.is_valid()) ps.push_back(&p); std::stable_sort(ps.begin(), ps.end(), [](const Part* a, const Part* b) { return a->d.I.size() > b->d.I.size(); });
+    par::each((int)ps.size(), [&](int i) { Part& p = *ps[(size_t)i]; p.nv = p.d.P.size(); p.nt = p.d.I.size() / 3; const auto t0 = std::chrono::steady_clock::now(); p.mesh = toMesh(p.d, true); p.d = PackedMesh();
+      static const bool lg = std::getenv("GP_MESHLOG") != nullptr; if (lg) std::fprintf(stderr, "MESH %s tris=%lld ms=%.0f\n", p.name.c_str(), (long long)p.nt, std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count()); });
+  }
   /** game.ts:838 a ring landmark's own build (worker): the parts of lms[i] alone, keyed by its index; its owning tile need not be built or even read */
   void lmJob(int i, TileGround& out) {
     LM& m = lms[(size_t)i];
     lmParts(m, m.tx, m.tz, out, true);
-    for (Part& p : out.parts) { if (p.special == 2 || p.mesh.is_valid()) continue; p.nv = p.d.P.size(); p.nt = p.d.I.size() / 3; p.mesh = toMesh(p.d, true); p.d = PackedMesh(); }  // (as tile() ends)
+    meshParts(out);  // (as tile() ends)
     m.built = true; m.builtFine = seenTiles.count({m.tx, m.tz}) > 0 || (m.in.hasBaseY && !m.in.drape); lmJobs++;  // (one on its own datum reads no ground)
   }
 
@@ -976,7 +983,7 @@ struct GroundBuilder {
     LMS("mosaics");
     for (const Part& p : out.parts) if (startsWith(p.mat, "cartoon")) { need(out, "rock", "/public/rocks/textures/rock_grey_diff.jpg", true); break; }
     // the ArrayMesh is made here on the worker (the packed arrays are converted to the GPU vertex format at this call: ~100 ms for a dense tile)
-    for (Part& p : out.parts) { if (p.special == 2 || p.mesh.is_valid()) continue; p.nv = p.d.P.size(); p.nt = p.d.I.size() / 3; p.mesh = toMesh(p.d, true); p.d = PackedMesh(); }
+    if (!meshesLater) meshParts(out);   // (else the caller does, on another thread)
     LMS("toMesh");
     if (lmsOn) std::fprintf(stderr, "LAYERMS %s%s\n", key.c_str(), lms.c_str());
     out.nParts = (long)out.parts.size();

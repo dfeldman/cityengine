@@ -1,6 +1,7 @@
 #pragma once
 // app/settings.hpp — what the game remembers between visits: user://settings.json, native and web. Main thread only. A dot in a key goes one object down: "graphics.scale" is {"graphics": {"scale": ...}}.
 // Keys in use: city, power, hidden (display, 0/1), dev (panel, 0/1), view ("chase" / "first"), graphics.* (switches 0/1 and the render scale), place.<city>.x / .z / .heading (the TS frame's metres, radians).
+//   mode ("couch" / "trainer"), deliveries (0/1), units ("auto" / "kmh" / "mph"), clock (riding time: -1 auto, 0, 1), size, steering, controls, touch, earned.<city>, delivered.<city>; the menu's table: ui/options.hpp
 // A test run, --headless and --offscreen never read or write it: get gives the default, set does nothing. An option on the command line wins (the caller asks for the option first).
 #include <string>
 namespace godot { class RidePort; }

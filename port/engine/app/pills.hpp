@@ -9,6 +9,7 @@ void begin(bool show);                                        // once a frame, b
 void add(const std::string& words, Style s, std::function<void()> press);   // stacked over the job line, the first at the bottom
 void card(const std::string& title, const std::string& sub, const std::vector<std::pair<std::string, std::function<void()>>>& rows);   // in the middle; each row a button
 void fade(float a);                                           // black over everything
+bool over(float x, float y);                                  // true: a press there would be one
 bool press(float x, float y);                                 // true: a pill or the card was there
 bool touch();                                                 // the last press was a finger's (the words say "tap")
 void touched(bool finger);

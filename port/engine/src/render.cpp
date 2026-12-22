@@ -16,8 +16,9 @@
 
 namespace eng { Stats stats; }
 namespace {
-std::mutex dropMu; std::vector<sg_buffer> dropBuf; std::vector<std::pair<sg_image, sg_view>> dropTex; bool headless = false, up = false;
-std::vector<godot::MaterialGpu*> dropMat; std::vector<godot::GpuInstances*> dropInst;
+// (never destroyed: a static picture, text say, is let go after them when the program ends)
+std::mutex& dropMu = *new std::mutex; std::vector<sg_buffer>& dropBuf = *new std::vector<sg_buffer>; std::vector<std::pair<sg_image, sg_view>>& dropTex = *new std::vector<std::pair<sg_image, sg_view>>; bool headless = false, up = false;
+std::vector<godot::MaterialGpu*>& dropMat = *new std::vector<godot::MaterialGpu*>; std::vector<godot::GpuInstances*>& dropInst = *new std::vector<godot::GpuInstances*>;
 }
 namespace godot {
 struct GpuTexture { sg_image img{}; sg_view view{}; int64_t bytes = 0; ~GpuTexture() { if (img.id) { std::lock_guard<std::mutex> g(dropMu); dropTex.push_back({img, view}); eng::stats.texBytes -= bytes; } } };

@@ -12,7 +12,8 @@
 #include <godot_cpp/classes/node3d.hpp>
 #include <godot_cpp/variant/dictionary.hpp>
 
-namespace geo { namespace game { class TransitLoop; } }
+#include <vector>
+namespace geo { namespace game { class TransitLoop; struct DeliveryEvent; } namespace sim { struct Energy; } }
 namespace godot {
 class RidePort : public Node3D {
   GDCLASS(RidePort, Node3D)
@@ -49,6 +50,8 @@ class RidePort : public Node3D {
   /** loads the city + ride graph and starts the tile worker; `ready` is emitted on the main thread when the rider is on the road */
   void start();
   bool is_ready() const { return ready; }
+  double loading() const;                                 // 0..1 of what the loading screen waits for (the ride made, then the tiles round the rider drawn); 1: nothing to wait for
+  bool loadingScreen = false;                             // the shell's screen is up: tiles are taken in as fast as they come, the frame rate does not matter
   bool has_failed() const { return failed; }   // the start failed (unknown city, unreadable data): main.gd quits with code 1
   bool failed = false;
   double get_sim_time() const;
@@ -77,6 +80,22 @@ class RidePort : public Node3D {
   // modes.ts, before the ride is ready: couch (the keyboard: x2 over the ground, offers wait for an answer) or trainer (x1.25, offers and turns are taken); "" the tests' own (x1, offers taken)
   void set_play(const std::string& mode, bool deliveries); void set_deliveries(bool on); bool deliveries_on() const { return jobs; }
   bool accept(); bool decline(); bool eat();              // Y; X: an offer refused, or the job under way given up; E
+  /** what the display draws each frame (engine/app/hud.cpp); the texts are UTF-8 */
+  struct HudExit { double edge = 0, angle = 0; std::string name; };   // angle: from straight ahead, right positive, radians
+  struct Hud {
+    bool ok = false, held = false, aboard = false; double speed = 0, dist = 0, sim = 0, x = 0, z = 0, heading = 0; std::string region;
+    bool picking = false, committed = false, deadEnd = false, junction = false; int offered = 0, want = 0; double ahead = 0, picked = 0; std::vector<HudExit> exits;   // slow input: offered bits 1 left 2 straight 4 right; want -1 0 1
+    int phase = 0, level = 1; bool hasItem = false, fragile = false, hasSource = false, autoTake = false, late = false, hasTarget = false; std::string emoji, item, blurb, from, fromBlurb, to; double metres = 0, jobS = 0, offerLasts = 0, targetX = 0, targetZ = 0;   // phase as get_stats' job_phase
+    bool energyOn = false, bonked = false; double energy = 1; double bumpSeq = 0, bumpMs = 0; std::string bumpTitle, bumpSub;
+  };
+  Hud hud() const;
+  void take_exit(double edge);                            // hud.ts onExit: one of hud().exits
+  std::function<void(const geo::game::DeliveryEvent&)> onJob;   // the shell's cards and money
+  void set_delivered(int n);                              // this city's count, kept by the shell: the level comes from it
+  void set_mode(const std::string& mode);                 // modes.ts, also in the middle of a ride: couch or trainer
+  void set_steering(int how);                             // 0 the mode's own, 1 held, 2 picked at junctions
+  void set_energy(bool on); void refill();                // couch mode's bar (geo/sim/energy.hpp): off unless the shell asks
+  double speedup() const;
   struct Timing { double step = 0, draw = 0, events = 0, adopt = 0; }; Timing timing() const { return times; }   // of the last frame, ms
   bool freeCamera = false;                                // the shell holds the camera
   bool firstPerson = false;                               // game.ts:3170 H: the camera at the rider's eyes, once the body is there to look out of
@@ -94,7 +113,7 @@ class RidePort : public Node3D {
   double fixed_dt = 0;      // > 0: one sim step of this length per frame (tests); 0: real time in steps of SIM_DT
   bool paused = false;
   int seed = 1;
-  std::string play; bool jobs = true;
+  std::string play; bool jobs = true; int steering = 0, delivered0 = 0; std::shared_ptr<geo::sim::Energy> energy;
   bool lod = true;           // generate mesh LODs on the worker (gp::lodCfg) and set Viewport.mesh_lod_threshold
   double lod_threshold = 4;  // pixels of simplification error tolerated (Godot's default is 1)
   int lod_min_tris = 4000;

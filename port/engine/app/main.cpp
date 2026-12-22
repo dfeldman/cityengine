@@ -33,6 +33,7 @@ int main(int argc, char** argv) {
 #ifdef ENGINE_NULL
     frame();
 #else
+    if (a.mode == app::OFFSCREEN) platformScript();   // (works with the screen locked, when a window gets no frames)
     platformPool(frame);
 #endif
     if (!on) break;

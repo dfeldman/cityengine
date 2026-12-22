@@ -1,18 +1,18 @@
-# Owner's list, 2026-12-22 (tick when done AND seen working, native and web)
+# Owner's list, 2026-12-22 (x: done and seen, native and web; n: seen native, web still to check)
 
 Aim: feature parity with the TypeScript game (without Grand Theft Bicycle), then judge the browser build with everything on. If it is fast enough, C++ becomes the primary version.
 
 - [ ] Rider's face; first person (H); simple faces (brows, lips) for the crowd
 - [x] Ground near the camera changes shape and texture as the ride moves
-- [ ] Map search box: arrow keys and clicking move the cursor
-- [ ] Paste coordinates with cmd-V / ctrl-V, everywhere
+- [n] Map search box: arrow keys and clicking move the cursor
+- [n] Paste coordinates with cmd-V / ctrl-V, everywhere
 - [ ] Highlighted lines on the road for the coming turn
-- [ ] Up / down arrows change the power (+ and - already do)
+- [n] Up / down arrows change the power (+ and - already do)
 - [ ] Cars: glass is flat shaded; too little traffic compared with the TS game
 - [ ] Graphics options, on/off, to experiment; resolution setting
-- [ ] Shift with WASD (paused look round) faster
+- [n] Shift with WASD (paused look round) faster
 - [ ] Decline a delivery; free ride; tours
-- [ ] Statues not loading?  Posters?  3D signs?  Critters and birds?  Planes and other things in the air?
+- [ ] (posters done, native) Statues not loading?  Posters?  3D signs?  Critters and birds?  Planes and other things in the air?
 - [ ] Transit: board trains, trams, funicular, cable car, ferris wheel, tethered balloons
 - [ ] Observation points on tall buildings
 - [ ] Loading screen: first load and jumps (matters most in the browser)
@@ -21,7 +21,7 @@ Aim: feature parity with the TypeScript game (without Grand Theft Bicycle), then
 - [ ] Parity audit: PARITY.md
 - [ ] HUD: a portrait layout for phones; nicer, with different font sizes; small pictures for the order
 - [ ] km/h or mph as a setting; elapsed time (for real trainers)
-- [ ] A covered window must keep loading and riding (macOS gives it no drawables)
+- [n] A covered window must keep loading and riding (macOS gives it no drawables)
 - [ ] A quick look tool: change a building, road or terrain, build, small picture of that place, as the TS edition had
 - [ ] Trailers, as the TS edition shoots them (captions, transitions; reuse its code); needs tours
 - [ ] Dev tools: port the few used often (look, ride photo sheet, soak); list the rest for archiving, ask before moving any

@@ -309,15 +309,33 @@ inline std::vector<double> waterLevels(const std::vector<WaterBody>& water, cons
 }
 // watermask.ts:130 — the lowest level among the bodies holding (x, z), or nullopt (the cell index is only a broad phase; same answers)
 struct WetBody { std::vector<XZ> ring; std::vector<std::vector<XZ>> holes; double x0, x1, z0, z1, level; };
+/** insideEO, asked often of a long ring: the edges filed by the bands of z they cross, so a point meets only those of its own band. The same answer to the bit. */
+struct BandRing {
+  std::vector<XZ> r; std::vector<std::vector<uint32_t>> bands; double z0 = 0, k = 0;
+  explicit BandRing(std::vector<XZ> ring) : r(std::move(ring)) {
+    constexpr size_t EDGES_A_BAND = 2, BANDS_MAX = 4096; if (r.size() < 24) return;
+    double a = r[0].z, b = a; for (const XZ& p : r) { a = std::min(a, p.z); b = std::max(b, p.z); } if (!(b > a)) return;
+    bands.resize(std::min(BANDS_MAX, r.size() / EDGES_A_BAND)); z0 = a; k = (double)bands.size() / (b - a);
+    for (size_t i = 0, j = r.size() - 1; i < r.size(); j = i++) for (size_t q = band(std::min(r[i].z, r[j].z)), e = band(std::max(r[i].z, r[j].z)); q <= e; q++) bands[q].push_back((uint32_t)i);
+  }
+  size_t band(double z) const { return (size_t)std::min(std::max((z - z0) * k, 0.0), (double)bands.size() - 1); }
+  bool inside(double x, double z) const {
+    if (bands.empty()) return !r.empty() && insideEO(r, x, z); bool o = false;
+    for (const uint32_t i : bands[band(z)]) { const XZ &a = r[i], &b = r[i ? i - 1 : r.size() - 1]; if ((a.z > z) != (b.z > z) && x < ((b.x - a.x) * (z - a.z)) / (b.z - a.z) + a.x) o = !o; }
+    return o;
+  }
+};
 inline std::function<std::optional<double>(double, double)> waterLookup(std::vector<WetBody> bodies) {
-  auto B = std::make_shared<std::vector<WetBody>>(std::move(bodies));
+  struct Banded { BandRing ring; std::vector<BandRing> holes; double x0, x1, z0, z1, level; };
+  auto B = std::make_shared<std::vector<Banded>>();
+  for (WetBody& w : bodies) { std::vector<BandRing> hs; for (auto& h : w.holes) hs.emplace_back(std::move(h)); B->push_back({BandRing(std::move(w.ring)), std::move(hs), w.x0, w.x1, w.z0, w.z1, w.level}); }
   return [B](double x, double z) -> std::optional<double> {
     std::optional<double> lv;
-    for (const WetBody& w : *B) {
+    for (const Banded& w : *B) {
       if (x < w.x0 || x > w.x1 || z < w.z0 || z > w.z1) continue;
-      if (!insideEO(w.ring, x, z)) continue;
+      if (!w.ring.inside(x, z)) continue;
       bool holed = false;
-      for (const auto& h : w.holes) if (insideEO(h, x, z)) { holed = true; break; }
+      for (const BandRing& h : w.holes) if (h.inside(x, z)) { holed = true; break; }
       if (!holed) lv = !lv || w.level < *lv ? std::optional<double>(w.level) : lv;
     }
     return lv;
@@ -535,12 +553,15 @@ class City {
     const std::vector<double> mine = *ids;
     gradeIn.erase(k);
     bool gone = false;
+    std::unordered_set<double> dead;   // (they leave together: one erase of an OMap goes over all of it)
     for (double id : mine) {
+      if (dead.count(id)) continue;
       const int n = (gradeRefs.has(id) ? gradeRefs.at(id) : 1) - 1;
       if (n > 0) { gradeRefs.set(id, n); continue; }
-      gradeRefs.erase(id);
+      dead.insert(id);
       if (grade.remove(id)) gone = true;
     }
+    if (!dead.empty()) gradeRefs.eraseIf([&](double id) { return dead.count(id) > 0; });
     if (gone) terrain->invalidateHeights();
   }
 
@@ -770,8 +791,9 @@ class City {
         for (const std::string& bk : edgeBuckets[id]) buckets.insert(bk);
         for (double n : edgeNodes[id]) touched.insert(n);
         edgeBuckets.erase(id); edgeNodes.erase(id);
-        bayCache.erase(id); onModelCache.erase(id); deckWalk.erase(id);
+        bayCache.erase(id);
       }
+      onModelCache.eraseIf([&](double id) { return gone.count(id) > 0; }); deckWalk.eraseIf([&](double id) { return gone.count(id) > 0; });
       for (const std::string& bk : buckets) if (auto* l = edgesIn.find(bk)) l->erase(std::remove_if(l->begin(), l->end(), [&](const PackedEdge& e) { return gone.count(e.id) > 0; }), l->end());
       edgesIn.eraseIf([&](const std::string& bk) { if (!buckets.count(bk)) return false; const auto* l = edgesIn.find(bk); return l && l->empty(); });
       edgeSeen.eraseIf([&](double id) { return gone.count(id) > 0; });

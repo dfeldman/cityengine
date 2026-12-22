@@ -12,6 +12,7 @@
 #include "sokol_app.h"   // key codes only
 #include "text.hpp"
 #include "transit.hpp"
+#include "ui/menu.hpp"
 #include "viewpoints.hpp"
 #ifdef ENGINE_MAP
 #include "map/map.hpp"
@@ -22,7 +23,7 @@ constexpr int SLOT_NOTE = 4, SLOT_DEV = 5, DEV_FONT = 15, DEV_PAD = 10; constexp
 constexpr float GRAPH_W = 360, GRAPH_H = 70, GRAPH_MS = 50;   // the frame-time graph: pixels, and the milliseconds at its top
 constexpr double PATH_RADIUS = 350, PATH_REMAKE_M = 60; constexpr float PATH_LIFT = 0.12f, PATH_W = 0.35f, ROUTE_W = 0.9f;
 static RidePort* ride = nullptr; static std::function<void(const std::string&)> clip; static double noteUntil = 0; static bool dev = false, paths = false;
-void toolsInit(RidePort* r, bool devOn) { ride = r; dev = devOn; }
+void toolsInit(RidePort* r, bool devOn);
 void setClipboard(std::function<void(const std::string&)> f) { clip = std::move(f); }
 
 /** rows of text on a dark panel, one picture */
@@ -32,7 +33,7 @@ static void panel(int slot, const std::vector<std::string>& rows, float px, int&
   int y = DEV_PAD; for (auto& t : b) { for (int j = 0; j < t.h; j++) for (int i = 0; i < t.w; i++) { const int a = t.a[(size_t)j * t.w + i]; if (!a) continue; uint8_t* q = &p[((size_t)(y + j) * W + DEV_PAD + i) * 4]; for (int k = 0; k < 3; k++) q[k] = (uint8_t)(q[k] + (240 - q[k]) * a / 255); q[3] = (uint8_t)std::max<int>(q[3], a); } y += t.h; }
   eng::hudImage(slot, W, H, p);
 }
-void note(const std::string& s) { int w, h; panel(SLOT_NOTE, {s}, std::max(16.f, textH() * 0.028f), w, h); eng::hudPlace(SLOT_NOTE, (args().w - w) / 2, (int)(args().h * 0.2f), true); noteUntil = now() + NOTE_S; }
+void note(const std::string& s) { if (hudNote(s)) return; int w, h; panel(SLOT_NOTE, {s}, std::max(16.f, textH() * 0.028f), w, h); eng::hudPlace(SLOT_NOTE, (args().w - w) / 2, (int)(args().h * 0.2f), true); noteUntil = now() + NOTE_S; }
 
 // ---- the frame times ----
 struct Sample { double t, dt, step, render; }; static std::deque<Sample> window; static std::vector<float> kept; static bool keep = false;
@@ -61,7 +62,7 @@ static void devDraw() {
     if (ride) { const auto p = ride->place(); if (p.ok) { r.push_back(placeText(p.lat, p.lon) + f("   (%.0f, %.0f)   ", p.x, p.z) + p.street); } }
     panel(SLOT_DEV, r, DEV_FONT * std::max(1.f, args().h / 900.f), w, h);
   }
-  const int y = (int)(args().h * 0.09f + GRAPH_H) + 14; eng::hudPlace(SLOT_DEV, 8, y, true);   // under the level, clear of the job line
+  const int y = (int)(std::max(args().h * 0.09f, hudTop() + 6) + GRAPH_H) + 14; eng::hudPlace(SLOT_DEV, 8, y, true);   // under the level, clear of the job line
   std::vector<eng::Vert2D> v; const float x0 = 8, y1 = (float)y - 6, bw = GRAPH_W / (float)(WINDOW_S * 60); auto box = [&](float x, float a, float X, float b, uint8_t R, uint8_t G, uint8_t B, uint8_t A) { const eng::Vert2D p{x, a, 0, {R, G, B, A}}, q{X, a, 0, {R, G, B, A}}, c{X, b, 0, {R, G, B, A}}, e{x, b, 0, {R, G, B, A}}; for (auto& z : {p, q, c, p, c, e}) v.push_back(z); };
   box(x0, y1 - GRAPH_H, x0 + GRAPH_W, y1, 14, 18, 24, 170); float x = x0 + GRAPH_W; for (auto i = window.rbegin(); i != window.rend() && x > x0; ++i, x -= bw) { const float H = std::min(1.f, (float)i->dt / GRAPH_MS) * GRAPH_H, C = std::min(1.f, (float)(i->step + i->render) / GRAPH_MS) * GRAPH_H; const bool bad = i->dt > 25; box(x - bw, y1 - H, x, y1, bad ? 235 : 90, bad ? 90 : 170, 90, 255); box(x - bw, y1 - C, x, y1, 90, 140, 240, 255); }
   for (float m : {1000 / 60.f, 1000 / 30.f}) box(x0, y1 - m / GRAPH_MS * GRAPH_H, x0 + GRAPH_W, y1 - m / GRAPH_MS * GRAPH_H + 1, 255, 255, 255, 120);
@@ -136,6 +137,8 @@ void pasted(const std::string& s) {
   double a, b; if (parsePlace(s, a, b)) goTo(a, b); else note("That is not a latitude and longitude"); }
 
 // ---- input: sokol's key codes ----
+void openMap(bool search) { if (ride && ride->is_ready()) mapOpen(search); }
+static bool leftKey = false, rightKey = false;
 static bool swallow = false;   // the character of the key that opened the search
 /** the mouse and the letters while the map is up (true = used). kind: 0 down, 1 up, 2 move, 3 wheel, 4 pinch, 5 letter */
 bool mapInput(int kind, float x, float y, float a, float b, float c) {
@@ -148,14 +151,15 @@ bool mapInput(int kind, float x, float y, float a, float b, float c) {
 #endif
 }
 bool rideKey(int k, bool down, int mods) {
-  if (!ride) return false; const bool command = mods & 1; look3.fast = mods & 2;
+  if (!ride) return false; const bool command = mods & 1; look3.fast = mods & 2; if (!down && (k == SAPP_KEYCODE_LEFT || k == SAPP_KEYCODE_A)) leftKey = menu::isOpen() ? false : leftKey; if (!down && (k == SAPP_KEYCODE_RIGHT || k == SAPP_KEYCODE_D)) rightKey = menu::isOpen() ? false : rightKey;
+  if (menu::isOpen() && command) return false; if (menu::key(k, down)) return true;
 #ifdef ENGINE_MAP
   if (mapOn()) { map::key(k, down, mods); return true; }
 #endif
   if (viewKey(k, down, mods)) return true;   // up a tower: its own keys
   if (down && !command && !look3.on && transitKey(k)) return true;   // B, T, a travel card's numbers, Esc aboard
   if (look3.on) { const int i = k == SAPP_KEYCODE_W || k == SAPP_KEYCODE_UP ? 0 : k == SAPP_KEYCODE_S || k == SAPP_KEYCODE_DOWN ? 1 : k == SAPP_KEYCODE_A || k == SAPP_KEYCODE_LEFT ? 2 : k == SAPP_KEYCODE_D || k == SAPP_KEYCODE_RIGHT ? 3 : k == SAPP_KEYCODE_Q ? 4 : k == SAPP_KEYCODE_E ? 5 : -1; if (i >= 0 && !command) { look3.keys[i] = down; return true; } }
-  { static bool l = false, r = false; const bool L = k == SAPP_KEYCODE_LEFT || k == SAPP_KEYCODE_A, R = k == SAPP_KEYCODE_RIGHT || k == SAPP_KEYCODE_D; if ((L || R) && !command) { (L ? l : r) = down; ride->hold((int)r - (int)l); if (down) ride->steer(L ? -1 : 1); return true; } }
+  { bool &l = leftKey, &r = rightKey; const bool L = k == SAPP_KEYCODE_LEFT || k == SAPP_KEYCODE_A, R = k == SAPP_KEYCODE_RIGHT || k == SAPP_KEYCODE_D; if ((L || R) && !command) { (L ? l : r) = down; ride->hold((int)r - (int)l); if (down) ride->steer(L ? -1 : 1); return true; } }
   if (!down || command) return false;
   switch (k) {
     case SAPP_KEYCODE_Y: if (!ride->accept()) note("No order waiting"); return true; case SAPP_KEYCODE_X: note(ride->decline() ? "Order declined" : "No order to decline"); return true; case SAPP_KEYCODE_E: if (ride->eat()) note("You ate the order"); return true;
@@ -163,16 +167,25 @@ bool rideKey(int k, bool down, int mods) {
     case SAPP_KEYCODE_K: tap('k'); return true; case SAPP_KEYCODE_S: ride->steer(0); return true; case SAPP_KEYCODE_U: ride->steer(2); return true;
     case SAPP_KEYCODE_UP: tap('+'); return true; case SAPP_KEYCODE_DOWN: tap('-'); return true;
     case SAPP_KEYCODE_SPACE: case SAPP_KEYCODE_P: pause(!look3.on); return true;
-    case SAPP_KEYCODE_ESCAPE: if (look3.on) { pause(false); return true; } return false;
+    case SAPP_KEYCODE_ESCAPE: if (look3.on) pause(false); else menu::open(); return true;
     case SAPP_KEYCODE_M: mapOpen(false); return true; case SAPP_KEYCODE_SLASH: case SAPP_KEYCODE_G: mapOpen(true); swallow = true; return true;
     case SAPP_KEYCODE_J: paths = !paths; note(paths ? "Paths: blue ride, green foot, red no bikes, orange the route" : "Paths off"); return true;
     case SAPP_KEYCODE_C: { const auto p = ride->place(); if (!p.ok) return true; const std::string t = placeText(p.lat, p.lon); if (clip) clip(t); note("Copied " + t); return true; }
     case SAPP_KEYCODE_F3: case SAPP_KEYCODE_GRAVE_ACCENT: dev = !dev; settings::set("dev", (double)dev); if (!dev) eng::hudPlace(SLOT_DEV, 0, 0, false); return true;
-    default: return false;
+    default: if (k >= SAPP_KEYCODE_1 && k <= SAPP_KEYCODE_9) if (const double e = hudExitEdge(k - SAPP_KEYCODE_0)) { ride->take_exit(e); return true; } return false;
   }
 }
+/** couch mode: a finger resting on an outer third steers that way while it is there */
+void touchHold(float u, bool down) { if (!ride || !ride->is_ready()) return; const int side = u < 1 / 3.f ? -1 : u > 2 / 3.f ? 1 : 0; if (!down) ride->hold(0); else if (side && !look3.on && !viewOn() && !menu::isOpen()) ride->hold(side); }
 /** a tap on a touch screen, u across it 0..1: the outer thirds turn, the middle pauses and goes on */
 void touchTap(float u) { if (!ride || !ride->is_ready() || viewOn()) return; const int side = u < 1 / 3.f ? -1 : u > 2 / 3.f ? 1 : 0; if (!side) pause(!look3.on); else if (!look3.on) ride->steer(side); }
+/** each new ride: what hung on the last one is gone with it */
+void toolsInit(RidePort* r, bool devOn) {
+  ride = r; dev = devOn; pathNode = turnNode = nullptr; look3.on = false; leftKey = rightKey = false; for (bool& k : look3.keys) k = false;
+#ifdef ENGINE_MAP
+  if (mapStarted) { map::open(false); eng::cover3D(false); mapStarted = false; }   // (it starts again with the city's own, on the next M)
+#endif
+}
 static std::string mapQuery() {
 #ifdef ENGINE_MAP
   if (mapOn()) return map::queryText();
