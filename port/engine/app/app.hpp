@@ -13,7 +13,7 @@ void sayMemt(const godot::Dictionary& s); void sayBuilt(const godot::Dictionary&
 void sayRide(const godot::Dictionary& s, bool bad, double wall0, double gpuSum, double gpuMax, double cpuSum, double n);
 double now();   // seconds since the start
 enum Mode { WINDOW, OFFSCREEN, HEADLESS };   // offscreen: the GPU without a window (shots, performance runs)
-struct Args { Mode mode = WINDOW; int w = 1280, h = 800; bool sized = false, test = false, uncap = false; float dpi = 1; int sweepFrom = 0; int safe[4] = {}; std::string bundle; };
+struct Args { Mode mode = WINDOW; int w = 1280, h = 800; bool sized = false, test = false, uncap = false; float dpi = 1; double cap = 0; int sweepFrom = 0; int safe[4] = {}; std::string bundle; };
 Args& args();
 inline float textH() { return std::min((float)args().h, args().w * 0.625f); }   // what text is sized by: the height, or less of it on an upright phone
 void start(int argc, char** argv);    // parse, build the nodes, start the ride or the static build
@@ -30,4 +30,5 @@ void toolsInit(godot::RidePort* r, bool dev); void toolsStep(double dt); std::st
 void hudDraw(godot::RidePort* r, double dt, bool show); void hudOff(); bool hudNote(const std::string& s); float hudTop(); float hudFoot(); double hudExitEdge(int n);
 // app.cpp: a new ride inside the running game (the same city: ""), from the next frame on; couch or trainer, now and kept
 void restartRide(const std::string& city); std::string playMode(); void setPlayMode(const std::string& mode); void openMap(bool search); void touchHold(float u, bool down);
+bool hidden(); void setHidden(bool on); void hudHint(bool on); void hudWake();   // K; hudWake: a finger asks for the way back
 }

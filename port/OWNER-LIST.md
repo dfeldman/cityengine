@@ -25,3 +25,4 @@ Aim: feature parity with the TypeScript game (without Grand Theft Bicycle), then
 - [ ] A quick look tool: change a building, road or terrain, build, small picture of that place, as the TS edition had
 - [ ] Trailers, as the TS edition shoots them (captions, transitions; reuse its code); needs tours
 - [ ] Dev tools: port the few used often (look, ride photo sheet, soak); list the rest for archiving, ask before moving any
+- [ ] Settings screen with groups: graphics, performance, world (people, traffic, animals, boats, aircraft...), weather and time of day, HUD layout (owner, 2026-12-22)

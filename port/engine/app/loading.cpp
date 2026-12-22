@@ -8,11 +8,11 @@
 #include "text.hpp"
 using namespace godot;
 namespace app {
-constexpr double LONGEST_S = 60, FADE_S = 0.45, TIP_S = 5, JUMP_AFTER_S = 0.15; constexpr int BAR_W = 420, BAR_H = 6;   // JUMP_AFTER_S: a jump to streets already there shows nothing
+constexpr double LONGEST_S = 60, FADE_S = 0.45, TIP_S = 5, JUMP_AFTER_S = 0.15, JUMP_M = 100; constexpr int BAR_W = 420, BAR_H = 6;   // JUMP_AFTER_S: a jump to streets already there shows nothing
 constexpr uint8_t BACK_TOP[3] = {22, 32, 46}, BACK_LOW[3] = {52, 74, 96}, BAR[3] = {255, 190, 70}, INK[3] = {240, 244, 248}, DIM[3] = {168, 182, 198};
 static const char* const TIPS[] = {"Left and right turn at the next junction", "Up and down change your power", "M opens the map: click a street to go there", "H looks through the rider's eyes", "Space stops the ride and lets you look round",
                                    "Y takes an order, X turns it down", "Paste a latitude and longitude to go there", "J shows where you can ride"};
-static struct { bool up = true; double shown = 0, waited = 0, fade = 0, bar = 0; bool first = true; std::string city; } L;
+static struct { bool up = true; double shown = 0, waited = 0, fade = 0, bar = 0; bool first = true, jumped = false; double x = 0, z = 0; bool at = false; std::string city; } L;
 struct Line { Ref<ImageTexture> tex; int w = 0, h = 0; };
 static const Line& line(const std::string& t, float px, bool bold) {
   static std::map<std::string, Line> c; if (c.size() > 24) c.clear(); Line& l = c[std::to_string((int)px) + (bold ? "b" : "r") + t]; if (l.tex.is_valid()) return l;
@@ -25,10 +25,12 @@ static void box(float x, float y, float w, float h, const uint8_t top[3], const 
 }
 bool loadingUp() { return L.up; }
 void loadingStep(RidePort* r, double dt) {
-  dt = std::min(dt, 0.25); const double at = r->loading(); L.city = r->get_city().s; const bool wait = at < 1 && L.waited < LONGEST_S;
+  dt = std::min(dt, 0.25); const double at = r->loading(); L.city = r->get_city().s; const auto p = r->place();
+  if (p.ok) { if (L.at && std::hypot(p.x - L.x, p.z - L.z) > JUMP_M) { L.jumped = true; L.waited = 0; } L.x = p.x; L.z = p.z; L.at = true; }   // (riding on into streets that are late is not a jump)
+  const bool wait = at < 1 && L.waited < LONGEST_S;
   if (at >= 1) L.waited = 0; else L.waited += dt;
-  if (!L.up && wait && L.waited > JUMP_AFTER_S && !mapOn()) { L.up = true; L.shown = L.bar = 0; L.fade = 0; }
-  if (L.up) { L.shown += dt; L.bar = std::max(L.bar, L.bar + (at - L.bar) * std::min(1.0, dt * 8)); if (!wait) { L.fade += dt; L.first = false; if (L.fade > FADE_S) L.up = false; } }
+  if (at >= 1) L.jumped = false; if (!L.up && L.jumped && wait && L.waited > JUMP_AFTER_S && !mapOn()) { L.up = true; L.jumped = false; L.shown = L.bar = 0; L.fade = 0; }
+  if (L.up) { L.shown += dt; L.bar = std::max(L.bar, L.bar + (at - L.bar) * std::min(1.0, dt * 8)); if (!wait) { L.fade += dt; if (L.fade > FADE_S) L.up = L.first = false; } }
   r->loadingScreen = L.up && !L.fade; if (L.up) loadingDraw();
 }
 void loadingDraw() {

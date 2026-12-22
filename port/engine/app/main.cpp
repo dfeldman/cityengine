@@ -39,7 +39,7 @@ int main(int argc, char** argv) {
     if (!on) break;
     if (a.uncap) continue;
     // to a deadline in short sleeps, awake for the last of it: one long sleep overran by 4-8 ms
-    const auto due = t + std::chrono::microseconds((int64_t)(1e6 / FPS_MAX)); while (due - std::chrono::steady_clock::now() > std::chrono::microseconds(1500)) std::this_thread::sleep_for(std::chrono::microseconds(500)); while (std::chrono::steady_clock::now() < due) {}
+    const auto due = t + std::chrono::microseconds((int64_t)(1e6 / (a.cap > 0 ? std::min(a.cap, FPS_MAX) : FPS_MAX))); while (due - std::chrono::steady_clock::now() > std::chrono::microseconds(1500)) std::this_thread::sleep_for(std::chrono::microseconds(500)); while (std::chrono::steady_clock::now() < due) {}
   }
   const int c = app::exitCode(); app::stop(); eng::renderShutdown(); std::fflush(stdout); return c;
 }

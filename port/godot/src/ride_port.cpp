@@ -1291,6 +1291,9 @@ void RidePort::_process(double delta) {
       if (m.ferris && m.ferris->ride()) t.rides.all.push_back(m.ferris->ride()); if (m.balloons) for (int i = 0; i < m.balloons->count(); i++) t.rides.all.push_back(m.balloons->ride(i));
       if (m.trams && m.region == "san-francisco" && m.rideCity.proj) m.trams->sim().addRails({geo::game::parkGondola(*m.rideCity.proj)}, "park");   // game.ts:1713 (a tile of its own: no tile's going drops it)
       t.banner = [this](const std::string& a, const std::string& b) { banner(a, b); }; t.note = [this](const std::string& s) { if (onNote) onNote(s); };
+      t.placeName = [mp]() {   // game.ts:2387: the landmark there, else the street
+        const geo::Point p = mp->nav->at(); std::string best = mp->nav->edge().name; double d = 150; for (auto& q : gp::placedModels().within(p.x, p.z, d)) { const double e = std::hypot(q.x - p.x, q.z - p.z); if (e < d) { d = e; best = q.name.substr(0, q.name.find(" \u2014 ")); } } return best;
+      };
       t.changed = [mp](bool aboard) {   // game.ts:2752 boarding drops the destination; PORT-ONLY: off again, the job under way is aimed at again (else its rider would hold the course for ever)
         if (aboard) { mp->frame->destination.reset(); mp->frame->clearRoute(); } else if (mp->ddrv && mp->ddrv->lastDest && mp->ddrv->setRoute) mp->ddrv->setRoute(mp->ddrv->lastDest);
       };

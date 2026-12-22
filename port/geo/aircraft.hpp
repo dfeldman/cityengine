@@ -224,9 +224,9 @@ constexpr double JET_GAP[2] = {35, 80};
 constexpr int JET_MAX = 3;
 constexpr double JET_LATERAL = 2600, JET_HALF = 9000;
 constexpr double JET_SPEED[2] = {75, 105};
-constexpr double JET_SCALE = 1.3;
+inline double JET_SCALE = 1.3;
 // ---- helicopters ----
-constexpr double HELI_GAP[2] = {2400, 4800}, HELI_FIRST[2] = {300, 2400};
+inline double HELI_GAP[2] = {2400, 4800}, HELI_FIRST[2] = {300, 2400};
 constexpr int HELI_MAX = 2;
 constexpr double HELI_ALT[2] = {120, 300}, HELI_SPEED[2] = {40, 60}, HELI_LATERAL[2] = {250, 1000};
 constexpr double HELI_SIGHT = 1350, HELI_CLOSE = 0.3;
@@ -251,9 +251,12 @@ constexpr double ROTOR_SPIN = 28, ROTOR_Y = 2.95;
 // ---- float planes ----
 constexpr double SEA_CRUISE = 48, SEA_TAXI = 9, SEA_FLARE = 45, PROP_SPIN = 60, PROP_Z = 4.25, PROP_Y = 2.3;
 // ---- light planes ----
-constexpr double PROP_GAP[2] = {420, 900}, PROP_FIRST[2] = {60, 400};
+inline double PROP_GAP[2] = {420, 900}, PROP_FIRST[2] = {60, 400};
 constexpr int PROP_MAX = 2;
-constexpr double PROP_SPEED[2] = {50, 65}, PROP_LATERAL[2] = {150, 1800}, PROP_HALF = 4000, PROP_SCALE = 1.6, LIGHT_PROP_Z = 4.25 * 0.78;
+inline double PROP_SCALE = 1.6;
+constexpr double PROP_SPEED[2] = {50, 65}, PROP_LATERAL[2] = {150, 1800}, PROP_HALF = 4000, LIGHT_PROP_Z = 4.25 * 0.78;
+/** port-only (the glue asks for it, the goldens do not): a sky with more in it. The TS's jets are true to size, a few pixels long, and its helicopters 40 to 80 minutes apart. */
+inline void livelySky() { JET_SCALE = 3; PROP_SCALE = 2.4; HELI_GAP[0] = 240; HELI_GAP[1] = 600; HELI_FIRST[0] = 40; HELI_FIRST[1] = 240; PROP_GAP[0] = 150; PROP_GAP[1] = 400; PROP_FIRST[0] = 20; PROP_FIRST[1] = 120; }
 // ---- hot-air balloons ----
 constexpr double BALLOON_GAP[2] = {3000, 6000}, BALLOON_FIRST[2] = {120, 2400};
 constexpr int BALLOON_MAX = 4;

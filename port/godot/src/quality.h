@@ -34,7 +34,7 @@ struct Cfg {
   int viewRing = 3;             // ride_port tile load radius (render/city.ts VIEW)
   int viewKeep = 1;             // tiles stay built to viewRing + viewKeep before they are dropped (hysteresis; render/city.ts VIEW + 1)
   int midRing = 6;              // game.ts:838 the mid ring landmarks are placed and drawn out to (tier.ts mid + 1; mid is 5 on desktop and phone), dropped past midRing + 1 (game.ts:936 MID + 2)
-  double lodThreshold = 4;      // Viewport.mesh_lod_threshold: pixels of simplification error tolerated
+  double lodThreshold = 2;      // Viewport.mesh_lod_threshold: pixels of simplification error tolerated
   double fogMul = 1.0;          // multiplies the scene's fog density (shorter range hides the cut)
   // 3. mesh complexity
   int wheelSides = 14;          // carkit WHEEL_SIDES
@@ -156,7 +156,7 @@ inline Cfg mobile() {
   // carLetters stays 1: tier.ts gates no car lettering (its `without` names signs/signplates, the game's text atlas, not carkit's own page); --q.carLetters=0 drops the 16 MB page and the letter discard (early-z on a tiler: unmeasured)
   c.viewRing = 1;
   c.viewKeep = 0;               // memory: a tile past the load ring goes at once (9 tiles resident, not 25)
-  c.lodThreshold = 12;
+  c.lodThreshold = 5;
   c.fogMul = 2.0;
   c.wheelSides = 8;
   c.crowdLod = true;

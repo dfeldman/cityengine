@@ -352,6 +352,14 @@ struct SkyLife::Impl {
     crittersShownV = shown; cgroupsV = (int)critters->liveCount();
   }
 
+  /** port-only: two white trails behind an airliner, each a flat ribbon and an upright one, thin at the engine, wide a little way back, then to nothing */
+  static void contrails(geo::MeshBuilder& mb) {
+    constexpr double ENGINE_X = 6, TAIL_Z = -14, LONG = 900, HALF = 3, SIDE = 0.12; constexpr struct { double t, w; } CUT[] = {{0, 0.25}, {0.12, 1}, {0.45, 0.8}, {1, 0.02}};
+    for (const double x : {-ENGINE_X, ENGINE_X}) for (int up = 0; up < 2; up++) for (int i = 0; i < 3; i++) {
+      const double z0 = TAIL_Z - LONG * CUT[i].t, z1 = TAIL_Z - LONG * CUT[i + 1].t, w0 = HALF * CUT[i].w, w1 = HALF * CUT[i + 1].w; auto at = [&](double w, double z) { return up ? geo::V3{x, w, z} : geo::V3{x + w, 0, z}; };
+      mb.quad({at(-w0, z0), at(w0, z0), at(w1, z1), at(-w1, z1)}, up ? geo::V3{SIDE, 1, 0} : geo::V3{0, 1, 0}, {{{0, 0}, {1, 0}, {1, 1}, {0, 1}}}, {1, 1, 1}, 0);
+    }
+  }
   void makeAircraft() {
     uint32_t seed;
     if (const char* s = std::getenv("GP_SKYSEED")) seed = (uint32_t)std::atoi(s) & 0x7fffffffu;
@@ -364,6 +372,7 @@ struct SkyLife::Impl {
       const ac::Pool& pl = air->pool(p);
       if (!pl.exists) continue;
       geo::MeshBuilder mb; ac::buildPool(p, mb);
+      if (p == ac::P_JET && !envOn("GP_TSSKY")) contrails(mb);
       PoolDraw& d = draw[p];
       d.mm.instantiate();
       d.mm->set_transform_format(MultiMesh::TRANSFORM_3D); d.mm->set_use_colors(false); d.mm->set_use_custom_data(true);
@@ -399,6 +408,8 @@ struct SkyLife::Impl {
       if (d.node->is_visible() != (pl.shown > 0)) d.node->set_visible(pl.shown > 0);
       shown += pl.shown;
     }
+    static const bool lg = std::getenv("GP_CRAFTLOG") != nullptr; static int tick = 0;   // where they are, relative to the camera as drawn
+    if (lg && tick++ % 60 == 0) for (int p = 0; p < ac::P_COUNT; p++) if (const ac::Pool& pl = air->pool(p); draw[p].node) for (int k = 0; k < pl.shown; k++) { const float* q = pl.buf[(size_t)k].m; std::fprintf(stderr, "CRAFT t=%d pool=%d at=%.0f,%.0f,%.0f size=%.2f\n", tick / 60, p, q[12], q[13], q[14], std::sqrt(q[0] * q[0] + q[1] * q[1] + q[2] * q[2])); }
     craftShownV = shown;
   }
 };
@@ -416,6 +427,7 @@ SkyLife::SkyLife(Node3D* parent, geo::CityData* cd) : I(new Impl()) {
   m.mat->set_shader_parameter("night", (float)lk::state().NIGHT);
   { const geo::daylight::V3 s = lk::state().d.sun; m.mat->set_shader_parameter("sunG", Vector3((float)s.x, (float)s.y, (float)-s.z)); }   // the TS frame's sun, in the flipped world
   const double t0 = nowMs();
+  if (m.wantAir && !envOn("GP_TSSKY")) ac::livelySky();
   if (m.wantAir) m.makeAircraft();
   if (m.wantBirds) m.makeBirds();
   if (m.wantCritters) m.makeCritters();

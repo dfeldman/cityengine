@@ -47,23 +47,24 @@ void step(const RidePort::Hud& h, double dt) {
   if (h.late && !h.held) { if ((eatHint -= dt) <= 0) { eatHint = EAT_EVERY_S; ride->banner("Running very late\u2026", (finger() ? "tap Eat" : "press E") + std::string(" to eat the ") + (h.item.empty() ? "order" : h.item) + (h.energyOn ? " \u2014 full energy, no pay" : " \u2014 no pay"), 5000); } } else if (!h.late) eatHint = 0;
 }
 
+static std::string big(std::string s) { if (!s.empty() && s[0] >= 'a' && s[0] <= 'z') s[0] -= 32; return s; }
 static void tag(float x, float yMid, const char* s, float px, Col back) { const float w = width(s, px, true) + px * 0.9f; box({x, yMid - px * 0.75f, w, px * 1.5f}, px, back); text(x + px * 0.45f, yMid, s, px, true, INK); }
 static void stop(float x, float& y, float w, int n, const std::string& what, const std::string& where) { const float U = u(); disc(x + 11 * U, y + 16 * U, 10.5f * U, n == 1 ? AMBER : GREEN); text(x + 11 * U, y + 16 * U, std::to_string(n), 12.5f * U, true, DARK, 0); text(x + 32 * U, y + 8 * U, what, 11 * U, false, MUTED, -1, w - 32 * U); text(x + 32 * U, y + 23.5f * U, where, 14 * U, true, INK, -1, w - 32 * U); y += 36 * U; }
 static void take() { if (ride) ride->accept(); } static void leave() { if (ride) ride->decline(); } static void eat() { if (ride) ride->eat(); }
 static float offer(const RidePort::Hud& h, float x, float y, float w) {
   const float U = u(), p = 14 * U, in = w - 2 * p; const bool im = options::imperial(h.region); const std::vector<std::string> joke = h.blurb.empty() ? std::vector<std::string>() : wrap(h.blurb, 11.5f * U, false, in - 60 * U, 2);
-  const float H = (68 + 36 * 2 + 22 + 40 + 22) * U; const Rect r{x, y, w, H}; box(r, 18 * U, SOLID); ring(r, 18 * U, 1.5f * U, LINE); hit(r, nullptr);
+  const float H = 224 * U; const Rect r{x, y, w, H}; box(r, 18 * U, SOLID); ring(r, 18 * U, 1.5f * U, LINE); hit(r, nullptr);
   food(h.emoji, {x + p, y + p - 2 * U, 50 * U, 50 * U}); const float tx = x + p + 60 * U, tag_ = h.fragile ? 58 * U : 0; float ty = y + p + (joke.size() > 1 ? 8 : joke.empty() ? 24 : 14) * U;
-  const float nw = text(tx, ty, h.item.empty() ? "New delivery" : h.item, 17 * U, true, INK, -1, in - 60 * U - tag_); if (h.fragile) tag(tx + nw + 8 * U, ty, "FRAGILE", 9 * U, RED); ty += 19 * U; for (auto& l : joke) { text(tx, ty, l, 11.5f * U, false, MUTED, -1, in - 60 * U); ty += 14.5f * U; }
+  const float nw = text(tx, ty, h.item.empty() ? "New delivery" : big(h.item), 17 * U, true, INK, -1, in - 60 * U - tag_); if (h.fragile) tag(tx + nw + 8 * U, ty, "FRAGILE", 9 * U, RED); ty += 19 * U; for (auto& l : joke) { text(tx, ty, l, 11.5f * U, false, MUTED, -1, in - 60 * U); ty += 14.5f * U; }
   y += 68 * U; stop(x + p, y, in, 1, h.hasSource ? "Pick up at" : "Pick up near", h.from); stop(x + p, y, in, 2, "Deliver near", h.to);
   const double left = std::max(0.0, h.offerLasts - h.jobS); y += 10 * U; const float pw = text(x + p, y, money(geo::game::feeFor(h.metres, h.level)), 15 * U, true, GREEN); text(x + p + pw + 5 * U, y, "and a tip \u00b7 " + far(h.metres, im) + (h.autoTake ? " \u00b7 taken in " + std::to_string((int)std::ceil(left)) + " s" : ""), 12 * U, false, MUTED, -1, in - pw - 5 * U);
   y += 14 * U; const float bw = (in - 8 * U) / 2; button({x + p, y, bw, 38 * U}, "Take it", "Y", GO, take); button({x + p + bw + 8 * U, y, bw, 38 * U}, "No thanks", "X", QUIET, leave);
   y += 46 * U; const float k = (float)std::clamp(left / std::max(1.0, h.offerLasts), 0.0, 1.0); box({x + p, y, in, 3 * U}, 1.5f * U, ROW); if (k > 0.01f) box({x + p, y, in * k, 3 * U}, 1.5f * U, AMBER); return r.foot();
 }
 static float leg(const RidePort::Hud& h, float x, float y, float w) {
-  const float U = u(); const bool drop = h.phase == 3, im = options::imperial(h.region); const Col c = drop ? GREEN : AMBER; const Rect r{x, y, w, 58 * U}; box(r, 16 * U, PANEL); box({x, y + 12 * U, 4 * U, 34 * U}, 2 * U, c); hit(r, nullptr);
+  const float U = u(); const bool drop = h.phase == 3, im = options::imperial(h.region); const Col c = drop ? GREEN : AMBER; const Rect r{x, y, w, 58 * U}; box(r, 16 * U, panel()); box({x, y + 12 * U, 4 * U, 34 * U}, 2 * U, c); hit(r, nullptr);
   food(h.emoji, {x + 12 * U, y + 9 * U, 40 * U, 40 * U}); const float tx = x + 60 * U, room = w - 60 * U - 62 * U;
-  text(tx, y + 14 * U, drop ? "Deliver near" : h.hasSource ? "Pick up at" : "Pick up near", 11 * U, false, MUTED, -1, room); text(tx, y + 29 * U, drop ? h.to : h.from, 15 * U, true, INK, -1, room); text(tx, y + 45.5f * U, (h.item.empty() ? std::string("Delivery") : h.item) + " \u00b7 " + clock(h.jobS), 11.5f * U, false, MUTED, -1, room);
+  text(tx, y + 14 * U, drop ? "Deliver near" : h.hasSource ? "Pick up at" : "Pick up near", 11 * U, false, MUTED, -1, room); text(tx, y + 29 * U, drop ? h.to : h.from, 15 * U, true, INK, -1, room); text(tx, y + 45.5f * U, (h.item.empty() ? std::string("Delivery") : big(h.item)) + " \u00b7 " + clock(h.jobS), 11.5f * U, false, MUTED, -1, room);
   if (h.hasTarget) { const double dx = h.targetX - h.x, dz = h.targetZ - h.z; icon(UP, r.right() - 34 * U, y + 22 * U, 28 * U, c, (float)(std::atan2(dx, dz) - h.heading)); text(r.right() - 34 * U, y + 46 * U, far(std::hypot(dx, dz), im), 12 * U, true, INK, 0); }
   if (!h.late) return r.foot(); const std::string s = "Eat the " + (h.item.empty() ? std::string("order") : h.item); const float bw = std::min(w, width(s, 14 * U, true) + 60 * U); button({x, r.foot() + 6 * U, bw, 34 * U}, s, "E", PLAIN, eat); return r.foot() + 40 * U;
 }
@@ -75,7 +76,9 @@ static float receipt(float x, float y, float w) {
   ty += 28 * U; const std::string v[3] = {money(slip.r.fee), "+" + money(slip.r.tip), clock(slip.seconds)}; const char* n[3] = {"fee", "tip", "time"}; for (int i = 0; i < 3; i++) { const float X = cx + (i - 1) * w * 0.3f; text(X, ty, v[i], 18 * U, true, i < 2 ? GREEN : INK, 0); text(X, ty + 18 * U, n[i], 11 * U, false, MUTED, 0); }
   if (slip.level) text(cx, y + 176 * U, "Level " + std::to_string(slip.level) + "! Deliveries go further now", 13.5f * U, true, AMBER, 0, w - 20 * U); return r.foot();
 }
-float draw(const RidePort::Hud& h, float x, float y, float w, float most) { const float U = u(), W_ = std::min(w, 340 * U); (void)most; if (h.phase == 1) return offer(h, x, y, W_); if (slip.on) return receipt(x, y, W_); if (h.phase >= 2) return leg(h, x, y, W_); return y; }
+/** what the card needs, 0: none is up. An order to answer shows even when the rider keeps the order off the display */
+float height(const RidePort::Hud& h, bool shown) { const float U = u(); return h.phase == 1 ? 224 * U : !shown ? 0 : slip.on ? (slip.level ? 196 : 172) * U : h.phase >= 2 ? (h.late ? 98 : 58) * U : 0; }
+void draw(const RidePort::Hud& h, float x, float y, float w) { if (h.phase == 1) offer(h, x, y, w); else if (slip.on) receipt(x, y, w); else if (h.phase >= 2) leg(h, x, y, w); }
 /** a burst for four stars and more, two seconds and a half */
 void confetti() {
   if (!slip.on || slip.t > CONFETTI_S || (slip.r.stars < 4 && !slip.level)) return; static double born = -1; struct Bit { float x, y, vx, vy, turn, spin, w, h; Col c; }; static std::vector<Bit> bits; const float U = u();

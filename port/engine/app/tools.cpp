@@ -12,7 +12,9 @@
 #include "sokol_app.h"   // key codes only
 #include "text.hpp"
 #include "transit.hpp"
+#include "ui/jobs.hpp"
 #include "ui/menu.hpp"
+#include "ui/options.hpp"
 #include "viewpoints.hpp"
 #ifdef ENGINE_MAP
 #include "map/map.hpp"
@@ -33,7 +35,7 @@ static void panel(int slot, const std::vector<std::string>& rows, float px, int&
   int y = DEV_PAD; for (auto& t : b) { for (int j = 0; j < t.h; j++) for (int i = 0; i < t.w; i++) { const int a = t.a[(size_t)j * t.w + i]; if (!a) continue; uint8_t* q = &p[((size_t)(y + j) * W + DEV_PAD + i) * 4]; for (int k = 0; k < 3; k++) q[k] = (uint8_t)(q[k] + (240 - q[k]) * a / 255); q[3] = (uint8_t)std::max<int>(q[3], a); } y += t.h; }
   eng::hudImage(slot, W, H, p);
 }
-void note(const std::string& s) { if (hudNote(s)) return; int w, h; panel(SLOT_NOTE, {s}, std::max(16.f, textH() * 0.028f), w, h); eng::hudPlace(SLOT_NOTE, (args().w - w) / 2, (int)(args().h * 0.2f), true); noteUntil = now() + NOTE_S; }
+void note(const std::string& s) { if (hudNote(s) || (hidden() && ride && ride->is_ready())) return; int w, h; panel(SLOT_NOTE, {s}, std::max(16.f, textH() * 0.028f), w, h); eng::hudPlace(SLOT_NOTE, (args().w - w) / 2, (int)(args().h * 0.2f), true); noteUntil = now() + NOTE_S; }
 
 // ---- the frame times ----
 struct Sample { double t, dt, step, render; }; static std::deque<Sample> window; static std::vector<float> kept; static bool keep = false;
@@ -90,8 +92,9 @@ static void pathsUpdate() {
 }
 // ---- the ways out of the next junction (pathmap.ts update(), its colours): left violet, straight on white, right orange; the one that will be taken wide and bright ----
 constexpr double TURN_WITHIN = 90, TURN_LENGTH = 26; constexpr float TURN_W = 0.35f, TURN_CHOSEN_W = 1.1f, TURN_LIFT = 0.3f, TURN_DIM = 0.55f;
-static MeshInstance3D* turnNode = nullptr; static bool turnLines = false;
+static MeshInstance3D* turnNode = nullptr;
 static void turnsUpdate() {
+  const bool turnLines = !args().test && settings::get("hud.turns", 1.0) > 0 && !(settings::get("hidden", 0.0) > 0);   // the ways on at the next junction, the one that will be taken brightest
   static std::string was; std::string key; std::vector<RidePort::PathLine> ls; if (turnLines || paths) ls = ride->turn_lines(TURN_WITHIN, TURN_LENGTH, key); if (key == was && turnNode) return; was = key; Ribbons r;
   for (auto& l : ls) { Color c = l.turn < 0 ? Color(.72f, .5f, 1.f) : l.turn > 0 ? Color(1.f, .6f, .2f) : Color(.95f, .95f, .95f); if (!l.chosen) c = Color(c.r * TURN_DIM, c.g * TURN_DIM, c.b * TURN_DIM); r.add(l.at, l.chosen ? TURN_CHOSEN_W : TURN_W, c, l.chosen ? TURN_LIFT + 0.03f : TURN_LIFT); }
   r.show(turnNode, "turns");
@@ -157,7 +160,7 @@ bool rideKey(int k, bool down, int mods) {
   if (mapOn()) { map::key(k, down, mods); return true; }
 #endif
   if (viewKey(k, down, mods)) return true;   // up a tower: its own keys
-  if (down && !command && !look3.on && transitKey(k)) return true;   // B, T, a travel card's numbers, Esc aboard
+  if (down && !command && !look3.on && !(hidden() && k == SAPP_KEYCODE_T) && transitKey(k)) return true;   // B, T, a travel card's numbers, Esc aboard
   if (look3.on) { const int i = k == SAPP_KEYCODE_W || k == SAPP_KEYCODE_UP ? 0 : k == SAPP_KEYCODE_S || k == SAPP_KEYCODE_DOWN ? 1 : k == SAPP_KEYCODE_A || k == SAPP_KEYCODE_LEFT ? 2 : k == SAPP_KEYCODE_D || k == SAPP_KEYCODE_RIGHT ? 3 : k == SAPP_KEYCODE_Q ? 4 : k == SAPP_KEYCODE_E ? 5 : -1; if (i >= 0 && !command) { look3.keys[i] = down; return true; } }
   { bool &l = leftKey, &r = rightKey; const bool L = k == SAPP_KEYCODE_LEFT || k == SAPP_KEYCODE_A, R = k == SAPP_KEYCODE_RIGHT || k == SAPP_KEYCODE_D; if ((L || R) && !command) { (L ? l : r) = down; ride->hold((int)r - (int)l); if (down) ride->steer(L ? -1 : 1); return true; } }
   if (!down || command) return false;
@@ -178,7 +181,7 @@ bool rideKey(int k, bool down, int mods) {
 /** couch mode: a finger resting on an outer third steers that way while it is there */
 void touchHold(float u, bool down) { if (!ride || !ride->is_ready()) return; const int side = u < 1 / 3.f ? -1 : u > 2 / 3.f ? 1 : 0; if (!down) ride->hold(0); else if (side && !look3.on && !viewOn() && !menu::isOpen()) ride->hold(side); }
 /** a tap on a touch screen, u across it 0..1: the outer thirds turn, the middle pauses and goes on */
-void touchTap(float u) { if (!ride || !ride->is_ready() || viewOn()) return; const int side = u < 1 / 3.f ? -1 : u > 2 / 3.f ? 1 : 0; if (!side) pause(!look3.on); else if (!look3.on) ride->steer(side); }
+void touchTap(float u) { if (!ride || !ride->is_ready() || viewOn()) return; const int side = u < 1 / 3.f ? -1 : u > 2 / 3.f ? 1 : 0; if (hidden()) { hudWake(); if (!side) return; } if (!side) pause(!look3.on); else if (!look3.on) ride->steer(side); }
 /** each new ride: what hung on the last one is gone with it */
 void toolsInit(RidePort* r, bool devOn) {
   ride = r; dev = devOn; pathNode = turnNode = nullptr; look3.on = false; leftKey = rightKey = false; for (bool& k : look3.keys) k = false;
@@ -193,7 +196,8 @@ static std::string mapQuery() {
   return "";
 }
 std::string toolsState() {   // for the scripted window test
-  if (!ride) return "no ride"; const auto p = ride->place(); char b[600]; std::snprintf(b, sizeof b, "ready=%d paused=%d map=%d paths=%d panel=%d place=%.5f,%.5f look=%.0f,%.0f,%.0f dist=%.0f yaw=%.2f power=%.0f first=%d q=[%s]", (int)ride->is_ready(), (int)look3.on, (int)mapOn(), (int)paths, (int)dev, p.lat, p.lon, look3.at.x, look3.at.y, look3.at.z, look3.dist, look3.yaw, ride->get_power(), (int)ride->firstPerson, mapQuery().c_str()); return b + transitState() + viewState();
+  if (!ride) return "no ride"; const auto p = ride->place(); char b[600]; std::snprintf(b, sizeof b, "ready=%d paused=%d map=%d paths=%d panel=%d place=%.5f,%.5f look=%.0f,%.0f,%.0f dist=%.0f yaw=%.2f power=%.0f first=%d q=[%s]", (int)ride->is_ready(), (int)look3.on, (int)mapOn(), (int)paths, (int)dev, p.lat, p.lon, look3.at.x, look3.at.y, look3.at.z, look3.dist, look3.yaw, ride->get_power(), (int)ride->firstPerson, mapQuery().c_str()); const auto h = ride->hud(); char c[300]; std::snprintf(c, sizeof c, " | hidden=%d job=%d energy=%.2f%s money=%.2f done=%d speed=%.1f mode=%s scale=%.2f draws=%d tris=%d people=%d cars=%d parked=%d mb=%.0f exits=%d ahead=%.0f phase_s=%.0f", (int)hidden(), h.phase, h.energyOn ? h.energy : -1.0, h.bonked ? "(spent)" : "", jobs::earned(), jobs::delivered(), h.speed, playMode().c_str(), options::scaleNow(), (int)eng::stats.draws, (int)eng::stats.prims, (int)ride->get_stats().get("walkers", 0).num(), (int)ride->get_stats().get("cars", 0).num(), (int)ride->get_stats().get("parked_now", 0).num(), geo::footprintMB(), (int)h.exits.size(), h.ahead, h.jobS);
+  return b + transitState() + viewState() + c + menu::state();
 }
 void toolsStep(double dt) {
   if (noteUntil && now() > noteUntil) { eng::hudPlace(SLOT_NOTE, 0, 0, false); noteUntil = 0; } if (!ride || !ride->is_ready()) { if (dev) devDraw(); return; } mapStep(dt); if (dev) devDraw(); pathsUpdate(); turnsUpdate();

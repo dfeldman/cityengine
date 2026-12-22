@@ -7,12 +7,13 @@
 #include <vector>
 namespace app::ui {
 struct Col { uint8_t r, g, b, a; Col with(float k) const { return {r, g, b, (uint8_t)(a * k)}; } };
-constexpr Col INK{245, 247, 250, 255}, MUTED{245, 247, 250, 170}, PANEL{18, 22, 30, 205}, SOLID{24, 29, 38, 246}, LINE{255, 255, 255, 40}, ROW{255, 255, 255, 20}, AMBER{255, 196, 60, 255}, GREEN{52, 210, 122, 255}, RED{255, 93, 115, 255}, LIME{170, 225, 70, 255}, DARK{24, 18, 4, 255};
+constexpr Col INK{245, 247, 250, 255}, MUTED{245, 247, 250, 170}, SOLID{24, 29, 38, 246}, LINE{255, 255, 255, 40}, ROW{255, 255, 255, 20}, AMBER{255, 196, 60, 255}, GREEN{52, 210, 122, 255}, RED{255, 93, 115, 255}, LIME{170, 225, 70, 255}, DARK{24, 18, 4, 255};
 struct Rect { float x = 0, y = 0, w = 0, h = 0; bool in(float X, float Y) const { return X >= x && Y >= y && X <= x + w && Y <= y + h; } float right() const { return x + w; } float foot() const { return y + h; } float cx() const { return x + w / 2; } float cy() const { return y + h / 2; } };
 void frame();                     // once a frame, before anything of it
 void flush();                     // what was given so far goes to the renderer: before anybody else draws, and at the end
 float u(); bool portrait(); Rect screen();   // screen: less the notch and the home bar
 void size(double k);              // the rider's own size of the display, 1 = usual
+void opacity(double k); Col panel();   // the panels over the ride, 0.8 = usual
 // drawing
 void clip(const Rect* r);
 void box(const Rect& r, float radius, Col c); void ring(const Rect& r, float radius, float width, Col c);

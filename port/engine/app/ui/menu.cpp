@@ -33,13 +33,20 @@ static Item sub(const std::string& l, const std::string& hint, std::function<Ite
 static Item info(const std::string& l, const std::string& v) { Item i; i.kind = Item::INFO; i.label = l; i.value = v; return i; }
 static Item choice(const std::string& l, const std::string& v, std::function<void(int)> f, const std::string& note = "") { Item i; i.kind = Item::CHOICE; i.label = l; i.value = v; i.step = std::move(f); i.note = note; return i; }
 static std::string hint(const char* k) { return finger() ? "" : k; }
+static Items playItems() {
+  const bool jobsOn = ride->deliveries_on(), couch = playMode() == "couch"; Items v;
+  v.push_back(choice("Play", jobsOn ? "Deliveries" : "Free ride", [jobsOn](int) { ride->set_deliveries(!jobsOn); settings::set("deliveries", jobsOn ? 0.0 : 1.0); }, "Free ride: no orders, go where you like"));
+  v.push_back(choice("Rider", couch ? "Couch" : "Trainer", [couch](int) { setPlayMode(couch ? "trainer" : "couch"); }, couch ? "Keyboard or touch: hold to steer, and watch the energy bar" : "A real bike: turns and orders are taken for you")); return v;
+}
 static Items group(const char* g) {
-  Items v; for (auto& o : options::all()) if (std::string(o.group) == g) v.push_back(choice(o.label, options::shown(o), [&o](int d) { const int n = (int)o.choices.size(); options::set(o, (options::at(o) + d + n) % n); }, o.ride ? "Takes effect when the ride restarts" : "Takes effect at once")); return v;
+  Items v; if (std::string(g) == "HUD layout") { const int p = options::hudPreset(), n = (int)options::hudPresets().size(); v.push_back(choice("Preset", p < 0 ? "Your own" : options::hudPresets()[(size_t)p], [p, n](int d) { options::setHudPreset(p < 0 ? 0 : (p + d + n) % n); }, "Sets the parts below; each can then be changed")); }
+  if (std::string(g) == "Ride") for (auto& i : playItems()) v.push_back(i);
+  for (auto& o : options::all()) if (std::string(o.group) == g) v.push_back(choice(o.label, options::shown(o), [&o](int d) { const int n = (int)o.choices.size(); options::set(o, (options::at(o) + d + n) % n); }, o.ride ? "Takes effect when the ride restarts" : "Takes effect at once")); return v;
 }
 static Items settingsPage() { Items v; for (const char* g : options::groups()) v.push_back(sub(g, "", [g] { return group(g); })); return v; }
 static Items keysPage() {
-  if (finger()) return {info("Left or right side", "steer"), info("Middle", "pause and look round"), info("Paused: one finger", "turn the view"), info("Paused: two fingers", "move, closer, farther"), info("+ and \u2212", "power"), info("Pills over the road", "board, travel, look out")};
-  return {info("\u2190 \u2192 or A D", "steer, or pick a turn"), info("S  /  U", "straight on / turn round"), info("1 to 9", "an exit of a big junction"), info("\u2191 \u2193 or + \u2212", "power"), info("Y  /  X  /  E", "take / refuse / eat an order"), info("B  /  T  /  O", "board / travel / look out"), info("Space or P", "pause and look round"), info("H", "through the rider's eyes"), info("M  /  G or /", "map / search"), info("C", "copy the place"), info("cmd V or ctrl V", "go to a pasted place"), info("J", "where you can ride"), info("K", "hide the display"), info("F", "full screen"), info("F3", "developer panel"), info("Esc", "this menu")};
+  if (finger()) return {info("Left or right side", "steer"), info("Middle", "pause and look round"), info("Paused: one finger", "turn the view"), info("Paused: two fingers", "move, closer, farther"), info("+ and \u2212", "power"), info("Pills over the road", "board, travel, look out"), info("Display hidden: tap", "a button to bring it back")};
+  return {info("\u2190 \u2192 or A D", "steer, or pick a turn"), info("S  /  U", "straight on / turn round"), info("1 to 9", "an exit of a big junction"), info("\u2191 \u2193 or + \u2212", "power"), info("Y  /  X  /  E", "take / refuse / eat an order"), info("B  /  T  /  O", "board / travel / look out"), info("Space or P", "pause and look round"), info("H", "through the rider's eyes"), info("M  /  G or /", "map / search"), info("C", "copy the place"), info("cmd V or ctrl V", "go to a pasted place"), info("J", "where you can ride"), info("K", "hide or show the whole display"), info("F", "full screen"), info("F3", "developer panel"), info("Esc", "this menu")};
 }
 static Items sessionPage() {
   const auto h = ride->hud(); const auto& s = jobs::session(); const bool im = options::imperial(h.region); const auto p = ride->place(); char ll[64]; std::snprintf(ll, sizeof ll, "%.5f, %.5f", p.lat, p.lon); char sp[32]; std::snprintf(sp, sizeof sp, im ? "%.1f mph" : "%.1f km/h", s.seconds > 0 ? s.metres / s.seconds * (im ? 2.23694 : 3.6) : 0.0); char d[32]; std::snprintf(d, sizeof d, im ? "%.2f mi" : "%.2f km", s.metres / (im ? 1609.344 : 1000));
@@ -48,10 +55,9 @@ static Items sessionPage() {
 static Items aboutPage() { return {info("Map data", "\u00a9 OpenStreetMap contributors, ODbL"), info("Order pictures", "Noto Emoji, Google, OFL / Apache 2.0"), info("Letters", "Open Sans, OFL"), info("Graphics", "sokol, zlib licence")}; }
 static Items cityPage() { Items v; for (auto& c : CITIES) { const std::string id = c.id; const bool here = ride->get_city().s == id; v.push_back(act(c.name, here ? "you are here" : "", [id, here] { if (!here) restartRide(id); })); } return v; }
 static Items root() {
-  const std::string mode = settings::get("mode", std::string("couch")); const bool jobsOn = ride->deliveries_on(), couch = playMode() == "couch"; const auto h = ride->hud(); Items v;
+  const auto h = ride->hud(); Items v;
   v.push_back(act("Resume", hint("Esc"), [] {}));
-  v.push_back(choice("Play", jobsOn ? "Deliveries" : "Free ride", [jobsOn](int) { ride->set_deliveries(!jobsOn); settings::set("deliveries", jobsOn ? 0.0 : 1.0); }, "Free ride: no orders, go where you like"));
-  v.push_back(choice("Rider", couch ? "Couch" : "Trainer", [couch](int) { setPlayMode(couch ? "trainer" : "couch"); }, couch ? "Keyboard or touch: hold to steer, and watch the energy bar" : "A real bike: turns and orders are taken for you"));
+  for (auto& i : playItems()) v.push_back(i);
   if (h.phase == 3) v.push_back(act("Eat the order", h.energyOn ? "full energy, no pay" : "no pay", [] { ride->eat(); })); if (h.phase >= 2) v.push_back(act("Give the order up", hint("X"), [] { ride->decline(); }));
   { Item t = act("Tours", tours ? "" : "coming", [] { if (tours) tours(); }); t.off = !tours; v.push_back(t); }
   v.push_back(sub("City", cityName(ride->get_city().s), cityPage)); v.push_back(act("Map", hint("M"), [] { openMap(false); })); v.push_back(sub("This ride", jobs::clock(jobs::session().seconds), sessionPage)); v.push_back(sub("Settings", "", settingsPage)); v.push_back(sub(finger() ? "How to ride" : "Keys", "", keysPage)); v.push_back(sub("About", "", aboutPage)); v.push_back(act("End ride", "", [] { endRide(); })); return v;
@@ -69,14 +75,14 @@ static void go(int i, int dir) {
 bool key(int k, bool down) {
   if (!isOpen()) return false; if (!down) return true; idle = 0; finger(false);
   if (summary) { if (k == SAPP_KEYCODE_ESCAPE || k == SAPP_KEYCODE_ENTER || k == SAPP_KEYCODE_KP_ENTER || k == SAPP_KEYCODE_SPACE) close(); else if (k == SAPP_KEYCODE_DOWN) sumAt += 40 * u(); else if (k == SAPP_KEYCODE_UP) sumAt = std::max(0.f, sumAt - 40 * u()); return true; }
-  Level& l = stack.back(); auto move = [&](int d) { bool any = false; for (int i = l.focus + d; i >= 0 && i < (int)items.size(); i += d) if (can(i)) { l.focus = i; any = true; break; } if (!any) l.at = std::max(0.f, l.at + d * INFO_H * 2 * u()); else l.follow = true; };
+  Level& l = stack.back(); auto move = [&](int d) { bool any = false; for (int i = l.focus + d; i >= 0 && i < (int)items.size(); i += d) if (can(i)) { l.focus = i; any = true; break; } if (!any && can(l.focus)) for (int i = d > 0 ? 0 : (int)items.size() - 1; i != l.focus; i += d) if (can(i)) { l.focus = i; any = true; break; } if (!any) l.at = std::max(0.f, l.at + d * INFO_H * 2 * u()); else l.follow = true; };
   const bool choice = can(l.focus) && items[(size_t)l.focus].kind == Item::CHOICE;
   switch (k) {
     case SAPP_KEYCODE_UP: case SAPP_KEYCODE_W: move(-1); break; case SAPP_KEYCODE_DOWN: case SAPP_KEYCODE_S: move(1); break;
     case SAPP_KEYCODE_LEFT: case SAPP_KEYCODE_A: if (choice) go(l.focus, -1); else back(); break;
     case SAPP_KEYCODE_RIGHT: case SAPP_KEYCODE_D: if (choice || (can(l.focus) && items[(size_t)l.focus].kind == Item::SUB)) go(l.focus, 1); break;
     case SAPP_KEYCODE_ENTER: case SAPP_KEYCODE_KP_ENTER: case SAPP_KEYCODE_SPACE: go(l.focus, 1); break;
-    case SAPP_KEYCODE_ESCAPE: case SAPP_KEYCODE_BACKSPACE: back(); break; case SAPP_KEYCODE_P: close(); break; default: break;
+    case SAPP_KEYCODE_ESCAPE: case SAPP_KEYCODE_BACKSPACE: back(); break; case SAPP_KEYCODE_P: close(); break; case SAPP_KEYCODE_R: if (options::pending()) { close(); restartRide(""); } break; default: break;
   }
   return true;
 }
@@ -92,7 +98,7 @@ static void drawSummary(double dt) {
   const Rect list{r.x + 10 * U, r.y + top - 20 * U, W - 20 * U, H - top - foot + 20 * U}; if (t.done.empty()) text(r.cx(), list.y + 30 * U, "No deliveries this time \u2014 just the ride.", 14 * U, false, MUTED, 0);
   else {
     scroll(list, &sumAt, rows - list.h); flush(); clip(&list); static const char* MISS[4] = {"", " \u00b7 eaten on the way", " \u00b7 did not survive", " \u00b7 given up"}; float y = list.y - sumAt;
-    for (auto d = t.done.rbegin(); d != t.done.rend(); ++d, y += 52 * U) { if (y > list.foot() || y + 52 * U < list.y) continue; box({list.x, y, list.w, 47 * U}, 10 * U, ROW); food(d->emoji, {list.x + 8 * U, y + 7 * U, 32 * U, 32 * U}); const float room = list.w - 190 * U; text(list.x + 50 * U, y + 16 * U, d->what, 14 * U, true, INK, -1, room); text(list.x + 50 * U, y + 33 * U, d->from + " to " + d->to + MISS[d->how], 11 * U, false, MUTED, -1, room); if (d->stars) for (int i = 0; i < 5; i++) icon(STAR, list.right() - 126 * U + i * 14 * U, y + 23 * U, 12 * U, i < d->stars ? Col{255, 201, 60, 255} : Col{255, 255, 255, 50}); text(list.right() - 8 * U, y + 23 * U, jobs::money(d->dollars), 14 * U, true, d->how == jobs::Done::DELIVERED ? GREEN : MUTED, 1); }
+    for (auto d = t.done.rbegin(); d != t.done.rend(); ++d, y += 52 * U) { if (y > list.foot() || y + 52 * U < list.y) continue; box({list.x, y, list.w, 47 * U}, 10 * U, ROW); food(d->emoji, {list.x + 8 * U, y + 7 * U, 32 * U, 32 * U}); const float room = list.w - 190 * U; std::string what = d->what; if (!what.empty() && what[0] >= 'a' && what[0] <= 'z') what[0] -= 32; text(list.x + 50 * U, y + 16 * U, what, 14 * U, true, INK, -1, room); text(list.x + 50 * U, y + 33 * U, d->from + " to " + d->to + MISS[d->how], 11 * U, false, MUTED, -1, room); if (d->stars) for (int i = 0; i < 5; i++) icon(STAR, list.right() - 126 * U + i * 14 * U, y + 23 * U, 12 * U, i < d->stars ? Col{255, 201, 60, 255} : Col{255, 255, 255, 50}); text(list.right() - 8 * U, y + 23 * U, jobs::money(d->dollars), 14 * U, true, d->how == jobs::Done::DELIVERED ? GREEN : MUTED, 1); }
     hit(list, nullptr); scroll(list, nullptr, 0); clip(nullptr);
   }
   button({r.cx() - 80 * U, r.foot() - 66 * U, 160 * U, 42 * U}, "Ride on", "Enter", GO, [] { close(); }); text(r.cx(), r.foot() - 13 * U, "goes on by itself in " + std::to_string((int)std::ceil(sumLeft)) + " s", 10.5f * U, false, MUTED, 0);
@@ -114,7 +120,7 @@ void draw(double dt) {
     if (can(i)) hit(q, [i] { go(i, 1); }, [i] { if (!stack.empty()) stack.back().focus = i; }); else hit(q, nullptr);
   }
   scroll(list, nullptr, 0); clip(nullptr); if (rows > list.h + 1) { const float k = list.h / rows; box({r.right() - 6 * U, list.y + list.h * l.at / rows, 3 * U, list.h * k}, 1.5f * U, {255, 255, 255, 70}); }
-  const float fy = r.foot() - foot; text(r.cx(), fy + 11 * U, note, 11.5f * U, false, MUTED, 0, W - 20 * U); if (wait) button({r.x + 14 * U, fy + noteH, W - 28 * U, 40 * U}, "Restart ride to apply", "", GO, [] { close(); restartRide(""); });
+  const float fy = r.foot() - foot; text(r.cx(), fy + 11 * U, note, 11.5f * U, false, MUTED, 0, W - 20 * U); if (wait) button({r.x + 14 * U, fy + noteH, W - 28 * U, 40 * U}, "Restart ride to apply", "R", GO, [] { close(); restartRide(""); });
 }
 std::string state() { if (summary) return " menu=summary"; if (stack.empty()) return ""; std::string s = " menu='" + stack.back().title + "'"; if (can(stack.back().focus)) s += " row='" + items[(size_t)stack.back().focus].label + "=" + items[(size_t)stack.back().focus].value + "'"; if (options::pending()) s += " pending"; return s; }
 /** the interface's share of the mouse and the fingers: true: it was used */

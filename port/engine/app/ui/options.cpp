@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
+#include <ctime>
 #include "app.hpp"
 #include "engine/gd.hpp"
 #include "quality.h"
@@ -32,15 +33,15 @@ struct Switch { const char *key, *group, *label; bool ride; std::vector<std::pai
 #define ON(e) [](const gq::Cfg& c) { return (bool)(e); }
 static const std::vector<Switch>& switches() {
   static const std::vector<Switch> s = {
-    {"shadows", "Picture", "Shadows on the ground", true, {{"blobs", 1}, {"leafShade", 1}, {"lmShadow", 1}}, ON(c.leafShade || c.lmShadow)},
-    {"glow", "Picture", "Glow of bright lights", false, {{"glow", 1}}, ON(c.glow)},
-    {"grade", "Picture", "Colour grading", false, {{"grade", 1}}, ON(c.grade)},
-    {"film", "Picture", "Film colour", false, {{"film", 1}}, ON(c.film)},
-    {"vignette", "Picture", "Vignette", false, {{"vignette", 1}}, ON(c.vignette)},
-    {"grain", "Picture", "Film grain", false, {{"grain", 1}}, ON(c.grain)},
-    {"grass", "Picture", "Detailed grass", true, {{"grass", 2}}, ON(c.grass > 1)},
-    {"grass_near", "Picture", "Blades of grass by the road", true, {{"grassNear", 2}}, ON(c.grassNear > 0 || (c.grassNear < 0 && c.grass > 1))},
-    {"interiors", "Picture", "Rooms behind shop windows", true, {{"shopInteriors", 1}}, ON(c.shopInteriors)},
+    {"shadows", "Graphics", "Shadows on the ground", true, {{"blobs", 1}, {"leafShade", 1}, {"lmShadow", 1}}, ON(c.leafShade || c.lmShadow)},
+    {"glow", "Graphics", "Glow of bright lights", false, {{"glow", 1}}, ON(c.glow)},
+    {"grade", "Graphics", "Colour grading", false, {{"grade", 1}}, ON(c.grade)},
+    {"film", "Graphics", "Film colour", false, {{"film", 1}}, ON(c.film)},
+    {"vignette", "Graphics", "Vignette", false, {{"vignette", 1}}, ON(c.vignette)},
+    {"grain", "Graphics", "Film grain", false, {{"grain", 1}}, ON(c.grain)},
+    {"grass", "Graphics", "Detailed grass", true, {{"grass", 2}}, ON(c.grass > 1)},
+    {"grass_near", "Graphics", "Blades of grass by the road", true, {{"grassNear", 2}}, ON(c.grassNear > 0 || (c.grassNear < 0 && c.grass > 1))},
+    {"interiors", "Graphics", "Rooms behind shop windows", true, {{"shopInteriors", 1}}, ON(c.shopInteriors)},
     {"trees", "World", "Trees", true, {{"trees", 1}}, ON(c.trees)},
     {"plants", "World", "Plants and flower beds", true, {{"plants", 1}}, ON(c.plants)},
     {"ivy", "World", "Ivy on walls", true, {{"ivy", 1}}, ON(c.ivy)},
@@ -68,13 +69,13 @@ static const std::vector<Switch>& switches() {
     {"graves", "World", "Gravestones", true, {{"cemeteries", 1}}, ON(c.cemeteries)},
     {"wires", "World", "Overhead wires", true, {{"overhead", 1}}, ON(c.overhead)},
     {"cliffs", "World", "Cliff rocks", true, {{"cliffs", 1}}, ON(c.cliffs)},
-    {"far_city", "World", "Far city", true, {{"farMass", 1}, {"farClusters", 1}, {"fringe", 1}}, ON(c.farMass)},
+    {"far_city", "Performance", "Far city", true, {{"farMass", 1}, {"farClusters", 1}, {"fringe", 1}}, ON(c.farMass)},
   };
   return s;
 }
 /** between Low and High: the desktop's city, nearer in, without its dearest pixels (this port's own; tier.ts's middle tier is a phone's) */
 static gq::Cfg medium() {
-  gq::Cfg c; c.name = "medium"; c.viewRing = 2; c.midRing = 5; c.crowdRange = 85; c.carFar = 80; c.carFarNight = 120; c.parkedRange = 140; c.lodThreshold = 7; c.msaa = 2; c.grassNear = 0; c.shopInteriors = false; c.glowLevels = 0x1C; c.farMass = 0; c.cafeDinerRange = 90; c.entertainerRange = 100; c.blobRange = 100; c.leafNear = 25; c.leafFar = 70; c.dogMax = 12; c.birdDraw = 70; return c;
+  gq::Cfg c; c.name = "medium"; c.viewRing = 2; c.midRing = 5; c.crowdRange = 85; c.carFar = 80; c.carFarNight = 120; c.parkedRange = 140; c.lodThreshold = 3; c.msaa = 2; c.grassNear = 0; c.shopInteriors = false; c.glowLevels = 0x1C; c.farMass = 0; c.cafeDinerRange = 90; c.entertainerRange = 100; c.blobRange = 100; c.leafNear = 25; c.leafFar = 70; c.dogMax = 12; c.birdDraw = 70; return c;
 }
 /** the preset, then the switches, then the command line's own fields */
 static gq::Cfg wanted() {
@@ -91,6 +92,12 @@ static gq::Cfg wanted() {
   for (const String& a : OS::get_singleton()->args) if (a.s.rfind("--q.", 0) == 0) { const size_t e = a.s.find('='); if (e != std::string::npos) gq::setField(c, a.s.substr(4, e - 4), std::atof(a.s.c_str() + e + 1)); }
   return c;
 }
+// the sun over the city now, by the date and the place (NOAA's short form): "real time in the city"
+static const char* realHour(const std::string& city) {
+  const bool sf = city.find("francisco") != std::string::npos || city.rfind("sf", 0) == 0; const double lat = sf ? 37.77 : 48.86, lon = sf ? -122.42 : 2.35, R = 3.14159265358979 / 180, LOW_SUN = 6; const std::time_t t = std::time(nullptr); std::tm u{}; gmtime_r(&t, &u);
+  const double h = u.tm_hour + u.tm_min / 60.0, g = 2 * R * 180 / 365 * (u.tm_yday + (h - 12) / 24), eq = 229.18 * (0.000075 + 0.001868 * std::cos(g) - 0.032077 * std::sin(g) - 0.014615 * std::cos(2 * g) - 0.040849 * std::sin(2 * g)), dec = 0.006918 - 0.399912 * std::cos(g) + 0.070257 * std::sin(g) - 0.006758 * std::cos(2 * g) + 0.000907 * std::sin(2 * g);
+  double ha = (h * 60 + eq + 4 * lon) / 4 - 180; while (ha < -180) ha += 360; while (ha > 180) ha -= 360; const double up = std::asin(std::sin(lat * R) * std::sin(dec) + std::cos(lat * R) * std::cos(dec) * std::cos(ha * R)) / R; return up > LOW_SUN ? "day" : up < -LOW_SUN ? "night" : ha < 0 ? "dawn" : "dusk";
+}
 static void environment(const char* name, const char* value) { if (value) setenv(name, value, 1); else unsetenv(name); }
 static std::string rideValues() { std::string s; for (auto& o : all()) if (o.ride) s += std::to_string(at(o)) + ","; return s; }
 
@@ -102,7 +109,7 @@ double scaleNow() { return root()->scale3d; }
 static void applyScale() { if (scaleGiven()) return; const double v = scaleSetting(); root()->set_scaling_3d_scale((float)(v > 0 ? std::clamp(v, 0.5, 1.0) : autoScale)); }
 void configure() {
   static const bool time = std::getenv("GP_TIME"), weather = std::getenv("GP_WEATHER"), fog = std::getenv("GP_FOG"); const std::string t = settings::get("graphics.time", "auto"), w = settings::get("graphics.weather", "auto");
-  if (!time) environment("GP_TIME", t == "auto" ? nullptr : t.c_str()); if (!weather) environment("GP_WEATHER", w == "auto" ? nullptr : w.c_str()); if (!fog) environment("GP_FOG", num("fog", 1) == 0 ? "0" : nullptr);
+  if (!time) environment("GP_TIME", t == "auto" ? nullptr : t == "real" ? realHour(ride ? ride->get_city().s : "") : t.c_str()); if (!weather) environment("GP_WEATHER", w == "auto" ? nullptr : w.c_str()); if (!fog) environment("GP_FOG", num("fog", 1) == 0 ? "0" : nullptr);
   gq::cfg() = wanted(); autoScale = std::clamp(gq::cfg().scale3d, 0.5, 1.0); applyScale(); startedWith = rideValues();
 }
 void started() { applyScale(); }   // (RidePort::start has set the preset's own)
@@ -114,46 +121,69 @@ static void live() {
   const gq::Cfg w = wanted(); gq::Cfg& c = gq::cfg(); c.glow = w.glow; c.grade = w.grade; c.film = w.film; c.vignette = w.vignette; c.grain = w.grain; c.msaa = w.msaa; c.crowdRange = w.crowdRange; c.carFar = w.carFar; c.carFarNight = w.carFarNight; c.parkedRange = w.parkedRange; c.lodThreshold = w.lodThreshold;
   if (sky) sky->post(); applyViewportAA(root()); if (ride && ride->get_lod()) { ride->set_lod_threshold(c.lodThreshold); root()->set_mesh_lod_threshold((float)c.lodThreshold); }
 }
-constexpr double WANT_FPS = 60, LOW_FPS = 54, FULL_FPS = 58.5, LOOK_S = 2, SETTLE_S = 1.5, NOTCH = 0.1, UP_FIRST_S = 12, UP_MOST_S = 400, CPU_SHARE = 0.85, GAIN = 1.04;
+static double cap() { return settings::get("graphics.frame_cap", 0.0); }
+constexpr double WANT_FPS = 60, LOW = 0.9, FULL = 0.975, LOOK_S = 2, SETTLE_S = 1.5, NOTCH = 0.1, UP_FIRST_S = 12, UP_MOST_S = 400, CPU_SHARE = 0.85, GAIN = 1.04;
 void tick(double dt, double cpuMs, bool playing) {
-  static double t = 0, n = 0, sum = 0, cpu = 0, still = 0, goodFor = 0, upAfter = UP_FIRST_S, before = 0; static int downs = 0; static bool raised = false; if (scaleGiven() || scaleSetting() > 0) return; if (!playing || dt > 0.25) { t = n = sum = cpu = 0; still = SETTLE_S; return; }
-  if ((still -= dt) > 0) return; t += dt; n++; sum += dt; cpu += cpuMs; if (t < LOOK_S) return; const double fps = n / sum, busy = cpu / n / (1000 * sum / n), most = std::clamp(gq::cfg().scale3d, 0.5, 1.0); t = n = sum = cpu = 0;
+  args().cap = cap(); static double t = 0, n = 0, sum = 0, cpu = 0, still = 0, goodFor = 0, upAfter = UP_FIRST_S, before = 0; static int downs = 0; static bool raised = false; if (scaleGiven() || scaleSetting() > 0) return; if (!playing || dt > 0.25) { t = n = sum = cpu = 0; still = SETTLE_S; return; }
+  if ((still -= dt) > 0) return; t += dt; n++; sum += dt; cpu += cpuMs; if (t < LOOK_S) return; const double want = cap() > 0 ? std::min(WANT_FPS, cap()) : WANT_FPS, fps = n / sum, busy = cpu / n / (1000 * sum / n), most = std::clamp(gq::cfg().scale3d, 0.5, 1.0); t = n = sum = cpu = 0;
   auto go = [&](double s) { autoScale = std::clamp(std::round(s * 10) / 10, 0.5, most); still = SETTLE_S; applyScale(); };
-  if (fps < LOW_FPS) {
+  if (fps < want * LOW) {
     goodFor = 0; if (raised) { raised = false; upAfter = std::min(UP_MOST_S, upAfter * 2); }
     if (busy > CPU_SHARE) return;   // it is the processor: fewer pixels would not help
     if (downs >= 2 && fps < before * GAIN) { downs = -15; go(autoScale + 2 * NOTCH); return; }   // two notches bought nothing (a slow display, a page held at 30): give them back, and leave it for half a minute
     if (downs < 0) { downs++; return; } if (autoScale > 0.5) { if (!downs) before = fps; downs++; go(autoScale - NOTCH); }
-  } else { downs = std::min(downs, 0); if (fps >= FULL_FPS && autoScale < most && (goodFor += LOOK_S) >= upAfter) { goodFor = 0; raised = true; go(autoScale + NOTCH); } }
+  } else { downs = std::min(downs, 0); if (fps >= want * FULL && autoScale < most && (goodFor += LOOK_S) >= upAfter) { goodFor = 0; raised = true; go(autoScale + NOTCH); } }
 }
 
 // ---- the table ----
+struct Element { const char *key, *label; bool minimal; };
+static const Element ELEMENTS[] = {{"hud.speed", "Speed", true}, {"hud.power", "Power", false}, {"hud.distance", "Distance", false}, {"hud.time", "Riding time", false}, {"hud.energy", "Energy", false}, {"hud.money", "Level and money", false}, {"hud.order", "Order under way", false}, {"hud.turns", "Turn arrows", false}, {"hud.names", "Junction names", false}};
+bool hud(const char* name) { return settings::get(std::string("hud.") + name, 1.0) > 0; }
+const std::vector<std::string>& hudPresets() { static const std::vector<std::string> v = {"Usual", "Everything", "Minimal"}; return v; }
+int hudPreset() { bool usual = true, every = true, least = true; for (auto& e : ELEMENTS) { const bool timed = std::string(e.key) == "hud.time"; const double v = settings::get(e.key, timed ? -1.0 : 1.0); usual &= timed ? v < 0 : v > 0; every &= v > 0; least &= (v > 0) == e.minimal && v >= 0; } return usual ? 0 : every ? 1 : least ? 2 : -1; }
+void setHudPreset(int i) { for (auto& e : ELEMENTS) settings::set(e.key, i == 2 ? (double)e.minimal : i == 0 && std::string(e.key) == "hud.time" ? -1.0 : 1.0); }
 bool imperial(const std::string& region) { const std::string u = settings::get("units", "auto"); return u == "mph" || (u != "kmh" && region != "paris"); }
-bool clock(const std::string& mode) { const double v = settings::get("clock", -1.0); return v < 0 ? mode != "couch" : v > 0; }
+bool clock(const std::string& mode) { const double v = settings::get("hud.time", -1.0); return v < 0 ? mode != "couch" : v > 0; }
 static std::string yes(bool b) { return b ? "on" : "off"; }
-const std::vector<const char*>& groups() { static const std::vector<const char*> g = {"Display", "Picture", "World", "Controls"}; return g; }
+const std::vector<const char*>& groups() { static const std::vector<const char*> g = {"Graphics", "Performance", "World", "Weather and time", "HUD layout", "Ride"}; return g; }
 std::vector<Option>& all() {
   static std::vector<Option> t; if (!t.empty()) return t; auto add = [&](Option o) { t.push_back(std::move(o)); }; const std::vector<Choice> three = {{-1, nullptr, "Auto"}, {1, nullptr, "On"}, {0, nullptr, "Off"}};
-  add({"units", "Display", "Speed units", {{0, "auto", "Local"}, {0, "kmh", "km/h"}, {0, "mph", "mph"}}});
-  add({"clock", "Display", "Riding time", {{-1, nullptr, "Auto"}, {1, nullptr, "On"}, {0, nullptr, "Off"}}, false, nullptr, [] { return yes(settings::get("mode", std::string("couch")) != "couch"); }});
-  add({"view", "Display", "View", {{0, "chase", "Behind the rider"}, {0, "first", "Rider's eyes"}}, false, [] { if (ride) ride->firstPerson = settings::get("view", std::string("chase")) == "first"; }});
-  add({"size", "Display", "Size of the display", {{0.8, nullptr, "Small"}, {1, nullptr, "Usual"}, {1.3, nullptr, "Large"}, {1.6, nullptr, "Largest"}}, false, [] { ui::size(settings::get("size", 1.0)); }, nullptr, 1});
-  add({"graphics.quality", "Picture", "Quality", {{0, "auto", "Auto"}, {0, "low", "Low"}, {0, "medium", "Medium"}, {0, "high", "High"}}, true});
-  { std::vector<Choice> c = {{0, nullptr, "Auto (keeps 60 fps)"}}; for (int p = 100; p >= 50; p -= 10) c.push_back({p / 100.0, nullptr, std::to_string(p) + " %"}); add({"graphics.scale", "Picture", "Render resolution", c, false, applyScale, nullptr, -1}); }
-  add({"graphics.msaa", "Picture", "Smooth edges (MSAA)", {{-1, nullptr, "Auto"}, {0, nullptr, "Off"}, {2, nullptr, WEB ? "On (4x)" : "2x"}, {4, nullptr, "4x"}}, false, live, [] { return preset.msaa ? std::to_string(preset.msaa) + "x" : std::string("off"); }});
-  if (WEB) t.back().choices.erase(t.back().choices.begin() + 2);   // (WebGL has no 2x worth the name: render.cpp takes 4)
-  add({"graphics.detail", "Picture", "Detail of far models", {{-1, nullptr, "Auto"}, {2, nullptr, "Fine"}, {4, nullptr, "Usual"}, {12, nullptr, "Coarse"}}, false, live});
-  add({"graphics.time", "Picture", "Time of day", {{0, "auto", "Auto"}, {0, "dawn", "Dawn"}, {0, "day", "Day"}, {0, "dusk", "Dusk"}, {0, "night", "Night"}}, true});
-  add({"graphics.weather", "Picture", "Weather", {{0, "auto", "Auto"}, {0, "clear", "Clear"}, {0, "overcast", "Overcast"}, {0, "rain", "Rain"}}, true});
-  add({"graphics.fog", "Picture", "Fog", {{1, nullptr, "On"}, {0, nullptr, "Off"}}, true});
-  add({"graphics.view_ring", "World", "City drawn in full, each way", {{-1, nullptr, "Auto"}, {1, nullptr, "1 tile"}, {2, nullptr, "2 tiles"}, {3, nullptr, "3 tiles"}, {4, nullptr, "4 tiles"}}, true, nullptr, [] { return std::to_string(preset.viewRing); }});
-  add({"graphics.distance", "World", "People and cars seen from", {{-1, nullptr, "Auto"}, {0.5, nullptr, "Half as far"}, {1.5, nullptr, "Half as far again"}, {2, nullptr, "Twice as far"}}, false, live});
+  const std::vector<Choice> two = {{1, nullptr, "On"}, {0, nullptr, "Off"}};
+  // Graphics
+  add({"graphics.quality", "Graphics", "Quality preset", {{0, "auto", "Auto"}, {0, "low", "Low"}, {0, "medium", "Medium"}, {0, "high", "High"}}, true, nullptr, [] { return std::string(preset.mobile ? "low" : std::string(preset.name) == "medium" ? "medium" : "high"); }});
+  auto switchesOf = [&](const char* g) { for (auto& s : switches()) if (std::string(s.group) == g) { const auto on = s.on; add({std::string("graphics.") + s.key, s.group, s.label, three, s.ride, s.ride ? std::function<void()>() : std::function<void()>(live), [on] { return yes(on(preset)); }}); } };
+  add({"graphics.distance", "Graphics", "People and cars seen from", {{-1, nullptr, "Usual"}, {0.5, nullptr, "Half as far"}, {1.5, nullptr, "Half as far again"}, {2, nullptr, "Twice as far"}}, false, live});
+  switchesOf("Graphics");
+  // Performance
+  { std::vector<Choice> c = {{0, nullptr, "Auto (keeps 60 fps)"}}; for (int p = 100; p >= 50; p -= 10) c.push_back({p / 100.0, nullptr, std::to_string(p) + " %"}); add({"graphics.scale", "Performance", "Render resolution", c, false, applyScale, nullptr, -1}); }
+  add({"graphics.frame_cap", "Performance", "Frame rate", {{0, nullptr, "As the screen"}, {60, nullptr, "60 at most"}, {30, nullptr, "30 at most"}}});
+  add({"graphics.msaa", "Performance", "Smooth edges (MSAA)", {{-1, nullptr, "Auto"}, {0, nullptr, "Off"}, {2, nullptr, "2x"}, {4, nullptr, "4x"}}, false, live, [] { return preset.msaa ? std::to_string(WEB ? 4 : preset.msaa) + "x" : std::string("off"); }});
+  if (WEB) t.back().choices.erase(t.back().choices.begin() + 2);   // (render.cpp makes 4 of 2 there)
+  add({"graphics.view_ring", "Performance", "City drawn in full, each way", {{-1, nullptr, "Auto"}, {1, nullptr, "1 tile"}, {2, nullptr, "2 tiles"}, {3, nullptr, "3 tiles"}, {4, nullptr, "4 tiles"}}, true, nullptr, [] { return std::to_string(preset.viewRing); }});
+  add({"graphics.detail", "Performance", "Detail of far models", {{-1, nullptr, "Auto"}, {2, nullptr, "Fine"}, {4, nullptr, "Usual"}, {12, nullptr, "Coarse"}}, false, live});
+  switchesOf("Performance");
+  add({"hud.fps", "Performance", "Show frames a second", two, false, nullptr, nullptr, 1});
+  // World
   add({"graphics.people", "World", "People", {{-1, nullptr, "Auto"}, {0, nullptr, "None"}, {1, nullptr, "Some"}, {2, nullptr, "Busy"}, {3, nullptr, "Crowded"}}, true, nullptr, [] { return std::string("some"); }});
   add({"graphics.traffic", "World", "Traffic", {{-1, nullptr, "Auto"}, {0, nullptr, "None"}, {1, nullptr, "Some"}, {2, nullptr, "Busy"}, {3, nullptr, "Dense"}}, true, nullptr, [] { return std::string("dense"); }});
-  for (auto& s : switches()) { const auto on = s.on; add({std::string("graphics.") + s.key, s.group, s.label, three, s.ride, s.ride ? std::function<void()>() : std::function<void()>(live), [on] { return yes(on(preset)); }}); }
-  add({"steering", "Controls", "Steering", {{0, nullptr, "Auto"}, {1, nullptr, "Hold to steer"}, {2, nullptr, "Pick at junctions"}}, false, [] { if (ride) ride->set_steering((int)settings::get("steering", 0.0)); }});
-  add({"controls", "Controls", "Effort buttons", {{-1, nullptr, "When touched"}, {1, nullptr, "Always"}, {0, nullptr, "Never"}}});
-  add({"touch", "Controls", "Clicks are touches", {{0, nullptr, "Off"}, {1, nullptr, "On"}}});
+  switchesOf("World");
+  // Weather and time
+  add({"graphics.weather", "Weather and time", "Weather", {{0, "auto", "Clear"}, {0, "overcast", "Overcast"}, {0, "rain", "Rain"}}, true});
+  add({"graphics.time", "Weather and time", "Time of day", {{0, "auto", "Day"}, {0, "dawn", "Dawn"}, {0, "dusk", "Dusk"}, {0, "night", "Night"}, {0, "real", "Real time in the city"}}, true});
+  add({"graphics.fog", "Weather and time", "Fog", two, true});
+  // HUD layout
+  add({"hidden", "HUD layout", "Display (key K)", {{0, nullptr, "Shown"}, {1, nullptr, "Hidden"}}, false, [] { setHidden(settings::get("hidden", 0.0) > 0); }});
+  for (auto& e : ELEMENTS) { if (std::string(e.key) == "hud.time") add({e.key, "HUD layout", e.label, three, false, nullptr, [] { return yes(playMode() != "couch"); }}); else add({e.key, "HUD layout", e.label, two}); }
+  add({"hud.size", "HUD layout", "Size", {{0.8, nullptr, "Small"}, {1, nullptr, "Normal"}, {1.35, nullptr, "Large"}}, false, [] { ui::size(settings::get("hud.size", 1.0)); }, nullptr, 1});
+  add({"hud.position", "HUD layout", "Numbers at", {{0, "top", "Top"}, {0, "top_left", "Top left"}, {0, "top_right", "Top right"}, {0, "bottom", "Bottom"}, {0, "bottom_left", "Bottom left"}, {0, "bottom_right", "Bottom right"}}});
+  add({"hud.order_at", "HUD layout", "Order card at", {{0, "top_left", "Top left"}, {0, "top_right", "Top right"}, {0, "bottom_left", "Bottom left"}, {0, "bottom_right", "Bottom right"}}});
+  add({"hud.opacity", "HUD layout", "Panels", {{0, nullptr, "Clear"}, {0.4, nullptr, "Light"}, {0.8, nullptr, "Usual"}, {1, nullptr, "Solid"}}, false, [] { ui::opacity(settings::get("hud.opacity", 0.8)); }, nullptr, 2});
+  add({"controls", "HUD layout", "Effort buttons", {{-1, nullptr, "When touched"}, {1, nullptr, "Always"}, {0, nullptr, "Never"}}});
+  // Ride
+  add({"units", "Ride", "Speed units", {{0, "auto", "Local"}, {0, "kmh", "km/h"}, {0, "mph", "mph"}}});
+  add({"view", "Ride", "Camera", {{0, "chase", "Behind the rider"}, {0, "first", "Rider's eyes"}}, false, [] { if (ride) ride->firstPerson = settings::get("view", std::string("chase")) == "first"; }});
+  add({"steering", "Ride", "Steering", {{0, nullptr, "By mode"}, {1, nullptr, "Hold to steer"}, {2, nullptr, "Pick at junctions"}}, false, [] { if (ride) ride->set_steering((int)settings::get("steering", 0.0)); }});
+  add({"touch", "Ride", "Clicks are touches", two, false, nullptr, nullptr, 1});
   return t;
 }
 int at(const Option& o) {

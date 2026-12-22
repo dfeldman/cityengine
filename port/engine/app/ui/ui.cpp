@@ -14,6 +14,7 @@ namespace app::ui {
 constexpr float TAU = 6.2831853f, SHORT = 390, GROW = 1400, U_MIN = 0.8f, CAP = 0.357f, SLOP = 8;   // SHORT: the short side, in points, up to which one point is one; past it u() grows by 1 in GROW points. CAP: half the height of the capitals
 static float scale = 1, own = 1; static std::vector<eng::Vert2D> v; static eng::Clip2D clipNow; static bool byFinger = false;
 void size(double k) { own = (float)k; }
+static float solid = 0.8f; void opacity(double k) { solid = (float)k; } Col panel() { return {18, 22, 30, (uint8_t)(255 * solid)}; }
 void frame() {
   const Args& a = args(); const float s = std::min(a.w, a.h) / std::max(0.5f, a.dpi); scale = std::max(U_MIN, (s <= SHORT ? s / SHORT : 1 + (s - SHORT) / GROW) * own) * std::max(0.5f, a.dpi);
   extern void atlasFrame(); atlasFrame(); extern void pressFrame(); pressFrame(); v.clear(); clipNow = {};
@@ -135,5 +136,5 @@ void button(const Rect& r, const std::string& label, const std::string& key, Sty
   const float U = u(), px = std::min(14.5f * U, r.h * 0.42f); const bool held = pressedOn(r); if (s == QUIET) { box(r, r.h / 2, {255, 255, 255, (uint8_t)(held ? 50 : 14)}); ring(r, r.h / 2, 1.5f * U, {255, 255, 255, 120}); } else box(r, r.h / 2, s == GO ? (held ? Col{225, 160, 20, 255} : AMBER) : Col{255, 255, 255, (uint8_t)(held ? 70 : 34)});
   const Col c = s == GO ? DARK : INK; const float kw = key.empty() || byFinger ? 0 : width(key, px * 0.78f, true) + 7 * U, lw = std::min(width(label, px, true), r.w - kw - 12 * U), x = r.cx() - (lw + kw) / 2; text(x, r.cy(), label, px, true, c, -1, lw + 1); if (kw > 0) text(x + lw + 7 * U, r.cy(), key, px * 0.78f, true, c.with(0.6f)); hit(r, std::move(press));
 }
-void round(float cx, float cy, float r, Icon i, std::function<void()> press) { const Rect q{cx - r, cy - r, r * 2, r * 2}; box(q, r, pressedOn(q) ? Col{70, 80, 98, 235} : PANEL); icon(i, cx, cy, r * 0.95f, INK); hit(q, std::move(press)); }
+void round(float cx, float cy, float r, Icon i, std::function<void()> press) { const Rect q{cx - r, cy - r, r * 2, r * 2}; box(q, r, pressedOn(q) ? Col{70, 80, 98, 235} : panel()); icon(i, cx, cy, r * 0.95f, INK); hit(q, std::move(press)); }
 }  // namespace app::ui

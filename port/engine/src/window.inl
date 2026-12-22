@@ -17,12 +17,14 @@ static void leave() {
 }
 void platformScript() { script(); }
 static void onFrame() {
+  double frameS = sapp_frame_duration(); {   // the settings' frame cap: a frame of the screen's that comes too early is let go by
+    static double owed = 0; const double cap = app::args().cap; if (cap > 0) { owed += frameS; if (owed + frameS * 0.5 < 1 / cap) return; frameS = owed; } owed = 0; }
   script();
   app::Args& a = app::args(); a.w = sapp_width(); a.h = sapp_height(); a.dpi = sapp_dpi_scale();
 #ifdef ENGINE_IOS
   platformSafe(a.safe);
 #endif
-  const double t0 = app::now(); if (!app::step(sapp_frame_duration())) { leave(); return; } const double t1 = app::now();
+  const double t0 = app::now(); if (!app::step(frameS)) { leave(); return; } const double t1 = app::now();
   // hidden: the ride and its loading go on, one picture in HIDDEN_EVERY is made (what the renderer is owed: uploads, buffers let go)
   constexpr int HIDDEN_EVERY = 15; static int hid = 0; if (platformHidden() && !grabFrame) { if (hid++ % HIDDEN_EVERY) { eng::stats.frames++; if (godot::SceneTree::get()->quitting) leave(); return; } } else hid = 0;
   eng::renderFrame(a.w, a.h, app::now()); app::rendered(); eng::stats.frames++; if (godot::SceneTree::get()->quitting) leave();
@@ -48,7 +50,7 @@ static void onEvent(const sapp_event* e) {
       const auto k = map(e->key_code); if (k != app::Key::N) app::key(k, down); if (!down || command) break;
       if (e->key_code == SAPP_KEYCODE_TAB) sapp_lock_mouse(!sapp_mouse_locked()); if (e->key_code == SAPP_KEYCODE_ESCAPE && sapp_mouse_locked()) sapp_lock_mouse(false); if (e->key_code == SAPP_KEYCODE_F) sapp_toggle_fullscreen(); break;
     }
-    case SAPP_EVENTTYPE_CHAR: if (e->modifiers & (SAPP_MODIFIER_SUPER | SAPP_MODIFIER_CTRL)) break; if (app::mapInput(5, 0, 0, (float)e->char_code) || app::menu::isOpen()) break; if (e->char_code < 128 && !(e->modifiers & (SAPP_MODIFIER_SUPER | SAPP_MODIFIER_CTRL))) app::tap((char)(e->char_code == '=' ? '+' : e->char_code)); break;
+    case SAPP_EVENTTYPE_CHAR: if (e->modifiers & (SAPP_MODIFIER_SUPER | SAPP_MODIFIER_CTRL)) break; if (app::mapInput(5, 0, 0, (float)e->char_code) || app::menu::isOpen()) break; if (e->char_code == '+' || e->char_code == '=' || e->char_code == '-') app::tap((char)(e->char_code == '=' ? '+' : e->char_code)); break;
 #ifdef __EMSCRIPTEN__
     case SAPP_EVENTTYPE_CLIPBOARD_PASTED: app::pasted(clipText()); break;
 #endif
