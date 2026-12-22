@@ -271,7 +271,8 @@ class MultiMesh : public Resource {
 class SceneTree; class Viewport; class World3D; class Window;
 class Node : public Object {
  public:
-  std::string name; Node* parent = nullptr; std::vector<Node*> kids; bool inTree = false, readyDone = false, dying = false; std::vector<std::string> groups;
+  std::string name; Node* parent = nullptr; std::vector<Node*> kids; bool inTree = false, readyDone = false, dying = false; enum Kind : uint8_t { PLAIN, SPATIAL, MESH, MULTIMESH, LIGHT, WORLDENV, CANVAS } kind = PLAIN;   // (what the renderer's walk asks)
+  std::vector<std::string> groups;
   ~Node() override;
   static void _bind_methods() {}
   virtual void _ready() {}
@@ -296,8 +297,9 @@ class Node : public Object {
 };
 class Node3D : public Node {
  public:
+  Node3D() { kind = SPATIAL; }
   Transform3D xf; bool vis = true; mutable bool gdirty = true; mutable Transform3D gxf;
-  void touch() { if (gdirty) return; gdirty = true; for (Node* k : kids) if (Node3D* n = dynamic_cast<Node3D*>(k)) n->touch(); }
+  void touch() { if (gdirty) return; gdirty = true; for (Node* k : kids) if (k->kind >= SPATIAL && k->kind <= LIGHT) static_cast<Node3D*>(k)->touch(); }
   void set_transform(const Transform3D& t) { xf = t; touch(); }
   Transform3D get_transform() const { return xf; }
   void set_position(const Vector3& p) { xf.origin = p; touch(); }
@@ -308,7 +310,7 @@ class Node3D : public Node {
   Vector3 get_scale() const { return xf.basis.get_scale(); }
   void set_rotation(const Vector3& e) { const Vector3 s = xf.basis.get_scale_abs(); xf.basis = Basis::from_euler(e).scaled_local(s); touch(); }
   Vector3 get_rotation() const { return xf.basis.orthonormalized().get_euler(); }
-  const Transform3D& get_global_transform() const { if (gdirty) { const Node3D* p = dynamic_cast<const Node3D*>(parent); gxf = p ? p->get_global_transform() * xf : xf; gdirty = false; } return gxf; }
+  const Transform3D& get_global_transform() const { if (gdirty) { const Node3D* p = parent && parent->kind >= SPATIAL && parent->kind <= LIGHT ? static_cast<const Node3D*>(parent) : nullptr; gxf = p ? p->get_global_transform() * xf : xf; gdirty = false; } return gxf; }
   void set_global_transform(const Transform3D& t) { const Node3D* p = dynamic_cast<const Node3D*>(parent); set_transform(p ? p->get_global_transform().affine_inverse() * t : t); }
   Vector3 get_global_position() const { return get_global_transform().origin; }
   void set_global_position(const Vector3& v) { Transform3D t = get_global_transform(); t.origin = v; set_global_transform(t); }
@@ -338,12 +340,13 @@ class GeometryInstance3D : public Node3D {
 };
 class MeshInstance3D : public GeometryInstance3D {
  public:
+  MeshInstance3D() { kind = MESH; }
   Ref<Mesh> mesh; std::vector<Ref<Material>> surfOver;
   void set_mesh(const Ref<Mesh>& m) { mesh = m; }
   Ref<Mesh> get_mesh() const { return mesh; }
   void set_surface_override_material(int i, const Ref<Material>& m) { if ((size_t)i >= surfOver.size()) surfOver.resize((size_t)i + 1); surfOver[(size_t)i] = m; }
 };
-class MultiMeshInstance3D : public GeometryInstance3D { public: Ref<MultiMesh> mm; void set_multimesh(const Ref<MultiMesh>& m) { mm = m; } Ref<MultiMesh> get_multimesh() const { return mm; } };
+class MultiMeshInstance3D : public GeometryInstance3D { public: MultiMeshInstance3D() { kind = MULTIMESH; } Ref<MultiMesh> mm; void set_multimesh(const Ref<MultiMesh>& m) { mm = m; } Ref<MultiMesh> get_multimesh() const { return mm; } };
 class Camera3D : public Node3D {
  public:
   float fov = 75, near_ = 0.05f, far_ = 4000; bool cur = false;
@@ -365,7 +368,7 @@ class Light3D : public Node3D {
   void set_param(Param k, float v) { p[k] = v; }
   void set_shadow(bool) {}
 };
-class DirectionalLight3D : public Light3D { public: enum ShadowMode { SHADOW_ORTHOGONAL, SHADOW_PARALLEL_2_SPLITS, SHADOW_PARALLEL_4_SPLITS }; void set_shadow_mode(ShadowMode) {} };
+class DirectionalLight3D : public Light3D { public: DirectionalLight3D() { kind = LIGHT; } enum ShadowMode { SHADOW_ORTHOGONAL, SHADOW_PARALLEL_2_SPLITS, SHADOW_PARALLEL_4_SPLITS }; void set_shadow_mode(ShadowMode) {} };
 
 class Environment : public Resource {
  public:
@@ -403,7 +406,7 @@ class WorldEnvironment : public Node { public: void set_environment(const Ref<En
 // ---- 2D: only what the grade pass and the car lettering use --------------------------------------------------------------------
 class Font : public Resource { public: float embolden = 0; Vector2 get_string_size(const String& t, HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT, float = -1, int px = 16) const; };
 class FontVariation : public Font { public: Ref<Font> base; void set_base_font(const Ref<Font>& f) { base = f; } void set_variation_embolden(float v) { embolden = v; } };
-class CanvasItem : public Node { public: Ref<Material> mat; bool vis = true; void set_material(const Ref<Material>& m) { mat = m; } void set_visible(bool v) { vis = v; } };
+class CanvasItem : public Node { public: CanvasItem() { kind = CANVAS; } Ref<Material> mat; bool vis = true; void set_material(const Ref<Material>& m) { mat = m; } void set_visible(bool v) { vis = v; } };
 class Control : public CanvasItem {
  public:
   enum LayoutPreset { PRESET_FULL_RECT = 15 };

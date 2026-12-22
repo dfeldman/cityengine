@@ -1,0 +1,5 @@
+shader_type spatial;
+render_mode cull_back, blend_mix, depth_draw_never;
+#define TEX 1
+#define BLEND 1
+#include "res://engine/standard.gdshaderinc"

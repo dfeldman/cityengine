@@ -1,0 +1,21 @@
+#!/usr/bin/env python3
+"""patch_sokol.py : our one change to third_party/sokol/sokol_gfx.h, ASTC 8x8 textures (the packed textures of the mobile profile). Run again after updating sokol."""
+import os, re
+p = os.path.dirname(os.path.abspath(__file__)) + '/../third_party/sokol/sokol_gfx.h'; s = open(p).read()
+if 'ASTC_8x8_RGBA' in s: raise SystemExit('already patched')
+def sub(a, b, n=1):
+    global s
+    assert s.count(a) >= n, a; s = s.replace(a, b)
+sub('    SG_PIXELFORMAT_ASTC_4x4_SRGBA,\n', '    SG_PIXELFORMAT_ASTC_4x4_SRGBA,\n    SG_PIXELFORMAT_ASTC_8x8_RGBA,   // (cityride)\n')
+sub('        case SG_PIXELFORMAT_ASTC_4x4_SRGBA:\n            return true;', '        case SG_PIXELFORMAT_ASTC_4x4_SRGBA:\n        case SG_PIXELFORMAT_ASTC_8x8_RGBA:\n            return true;')
+sub('        case SG_PIXELFORMAT_ASTC_4x4_SRGBA:\n            return 16;', '        case SG_PIXELFORMAT_ASTC_4x4_SRGBA:\n        case SG_PIXELFORMAT_ASTC_8x8_RGBA:\n            return 16;')
+sub('    if (_sg_is_compressed_pixel_format(fmt)) {\n        return 4;', '    if (fmt == SG_PIXELFORMAT_ASTC_8x8_RGBA) {\n        return 8;\n    } else if (_sg_is_compressed_pixel_format(fmt)) {\n        return 4;')
+sub('            return GL_COMPRESSED_RGBA_ASTC_4x4_KHR;\n', '            return GL_COMPRESSED_RGBA_ASTC_4x4_KHR;\n        case SG_PIXELFORMAT_ASTC_8x8_RGBA:\n            return 0x93B7;  // GL_COMPRESSED_RGBA_ASTC_8x8_KHR\n')
+sub('        case SG_PIXELFORMAT_ASTC_4x4_RGBA:      return GL_COMPRESSED_RGBA_ASTC_4x4_KHR;\n', '        case SG_PIXELFORMAT_ASTC_4x4_RGBA:      return GL_COMPRESSED_RGBA_ASTC_4x4_KHR;\n        case SG_PIXELFORMAT_ASTC_8x8_RGBA:      return 0x93B7;\n')
+sub('        case SG_PIXELFORMAT_ASTC_4x4_RGBA:          return MTLPixelFormatASTC_4x4_LDR;\n', '        case SG_PIXELFORMAT_ASTC_4x4_RGBA:          return MTLPixelFormatASTC_4x4_LDR;\n        case SG_PIXELFORMAT_ASTC_8x8_RGBA:          return MTLPixelFormatASTC_8x8_LDR;\n')
+s, n = re.subn(r'( *)_sg_pixelformat_sf\(&_sg\.formats\[SG_PIXELFORMAT_ASTC_4x4_SRGBA\]\);\n', lambda m: m[0] + m[1] + '_sg_pixelformat_sf(&_sg.formats[SG_PIXELFORMAT_ASTC_8x8_RGBA]);\n', s); assert n >= 2
+# Apple Silicon Macs read ASTC too (sokol has it for iOS alone)
+sub('        _sg_pixelformat_sf(&_sg.formats[SG_PIXELFORMAT_BC7_SRGBA]);\n    #else\n', '        _sg_pixelformat_sf(&_sg.formats[SG_PIXELFORMAT_BC7_SRGBA]);\n        if ([_sg.mtl.device supportsFamily:MTLGPUFamilyApple7]) {   // (cityride)\n            _sg_pixelformat_sf(&_sg.formats[SG_PIXELFORMAT_ASTC_4x4_RGBA]);\n            _sg_pixelformat_sf(&_sg.formats[SG_PIXELFORMAT_ASTC_4x4_SRGBA]);\n            _sg_pixelformat_sf(&_sg.formats[SG_PIXELFORMAT_ASTC_8x8_RGBA]);\n        }\n    #else\n')
+i = s.index('return MTLPixelFormatBC7_RGBAUnorm_sRGB;\n') + len('return MTLPixelFormatBC7_RGBAUnorm_sRGB;\n')
+s = s[:i] + '        case SG_PIXELFORMAT_ASTC_4x4_RGBA:          return MTLPixelFormatASTC_4x4_LDR;   // (cityride)\n        case SG_PIXELFORMAT_ASTC_4x4_SRGBA:         return MTLPixelFormatASTC_4x4_sRGB;\n        case SG_PIXELFORMAT_ASTC_8x8_RGBA:          return MTLPixelFormatASTC_8x8_LDR;\n' + s[i:]
+open(p, 'w').write(s); print('patched')

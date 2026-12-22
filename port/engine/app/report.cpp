@@ -40,6 +40,7 @@ void sayRide(const Dictionary& s, bool bad, double wall0, double gpu_sum, double
   say("RIDE-BOATS moored=%d tiles=%d moving=%d paths=%d drawn_max=%d update_ms_max=%.2f adopt_ms_max=%.2f", {G("boats_moored"), G("boats_tiles"), G("boats_moving"), G("boats_paths"), G("boats_drawn_max"), G("boats_update_ms_max"), G("boats_adopt_ms_max")});
   say("RIDE-STATUES attached=%d placed=%d  procedural=%d (pedestals=%d monuments=%d of %d placed / %d entries) glb=%d (max %d, files %d max %d, loads %d, failed %d, tick_ms_max=%.1f) vases=%d shown=%d", {G("statues_attached"), G("statues_attached_placed"), N("statues_pedestals") + N("statues_monuments"), G("statues_pedestals"), G("statues_monuments"), G("statues_placed"), G("statues_entries"), G("statues_glb"), G("statues_glb_max"), G("statues_files"), G("statues_files_max"), G("statues_loads"), G("statues_failed"), G("statues_tick_ms_max"), G("vases"), G("vase_cells_shown")});
   say("RIDE-RENDER prims_in_frame=%d draws=%d", {(int64_t)eng::stats.prims, eng::stats.draws});
+  if (eng::stats.gpuErrors) say("RIDE-GPUERR validation=%d", {eng::stats.gpuErrors});
   if (eng::stats.missingShaders) say("RIDE-SHADERS missing=%d", {eng::stats.missingShaders});
 }
 }  // namespace app

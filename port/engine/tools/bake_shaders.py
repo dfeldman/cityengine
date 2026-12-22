@@ -10,7 +10,8 @@ import argparse, concurrent.futures as cf, hashlib, json, os, re, subprocess, sy
 HERE = os.path.dirname(os.path.abspath(__file__)); PORT = os.path.normpath(HERE + '/../..')
 SHDC = os.environ.get('SOKOL_SHDC', os.path.expanduser('~/sokol-tools/bin/sokol-shdc'))
 VAR = PORT + '/engine/shaders/variants'; OUT = PORT + '/build/shaders'; CACHE = OUT + '/cache'
-VERSION = '7'
+VERSION = '8'
+MODES = set('blend_mix blend_add blend_mul cull_back cull_front cull_disabled depth_draw_always depth_draw_never depth_draw_opaque depth_test_disabled unshaded fog_disabled shadows_disabled ambient_light_disabled diffuse_lambert specular_disabled'.split())
 
 # the block every shader shares (render.cpp struct Frame)
 FRAME = '''uniform %s { mat4 PROJECTION_MATRIX; mat4 VIEW_MATRIX; mat4 INV_VIEW_MATRIX; vec4 b_cam; vec4 b_vp; vec4 b_sun; vec4 b_sunCol; vec4 b_amb; vec4 b_fog; vec4 b_clip; };
@@ -86,10 +87,15 @@ def translate(code):
             if not m: raise Bad('uniform? ' + d)
             ty, name, cnt, hint, dv = m[1], m[2], m[3], (m[4] or ''), m[5]
             if ty.startswith('sampler'):
-                texs.append(dict(name=name, array=ty == 'sampler2DArray', nearest='filter_nearest' in hint, mip='mipmap' in hint or not 'filter_' in hint, aniso='anisotropic' in hint, repeat='repeat_disable' not in hint and (not canvas), srgb='source_color' in hint, screen='hint_screen_texture' in hint, black='default_black' in hint))
-            else: unis.append(dict(name=name, type=ty, count=int(eval(cnt)) if cnt else 0, dv=num(dv) if dv else [0.0] * NC[ty]))
+                texs.append(dict(name=name, array=ty == 'sampler2DArray', nearest='filter_nearest' in hint, mip='mipmap' in hint or not 'filter_' in hint, aniso='anisotropic' in hint, repeat='repeat_disable' not in hint and (not canvas), srgb='source_color' in hint, screen='hint_screen_texture' in hint, black='default_black' in hint)); hint = ''
+            else:
+              if 'source_color' in hint: raise Bad('source_color on a plain uniform: ' + d)
+              unis.append(dict(name=name, type=ty, count=int(eval(cnt)) if cnt else 0, dv=num(dv) if dv else [0.0] * NC[ty]))
         else: consts.append((d, words(d)))
     if 'fragment' not in fns: raise Bad('no fragment()')
+    if 'light' in fns or 'start' in fns: raise Bad('light() is not supported')
+    if set(modes) - MODES: raise Bad('render_mode ' + str(set(modes) - MODES))
+    if [x for x in stencil if not (x in ('read', 'write') or x.isdigit() or x.startswith('compare_'))]: raise Bad('stencil_mode ' + str(stencil))
     def reach(root):
         seen, todo = [], [root] if root in fns else []
         while todo:
@@ -184,7 +190,7 @@ def translate(code):
         vs += 'mat4 MODEL_MATRIX; vec3 VERTEX; vec3 NORMAL; vec4 COLOR; vec2 UV; vec2 UV2; vec4 CUSTOM0; vec4 CUSTOM1; vec4 CUSTOM2; vec4 INSTANCE_CUSTOM; vec4 POSITION;\n#define MODELVIEW_MATRIX (VIEW_MATRIX * MODEL_MATRIX)\n' + V['text']
         g = lambda k, a, z: a if need[k] else z
         vs += '\nvoid main() {\n  MODEL_MATRIX = transpose(mat4(i_m0, i_m1, i_m2, vec4(0.0, 0.0, 0.0, 1.0)));\n  VERTEX = a_pos; NORMAL = %s; COLOR = %s; UV = %s; UV2 = %s; CUSTOM0 = %s; CUSTOM1 = %s; CUSTOM2 = %s; INSTANCE_CUSTOM = %s;\n' % (g('NRM', 'a_nrm.xyz', 'vec3(0.0)'), g('COL', 'a_col * i_col', 'vec4(1.0)'), g('UV', 'a_uv', 'vec2(0.0)'), g('UV2', 'a_uv2', 'vec2(0.0)'), g('CUS0', 'a_cus0', 'vec4(0.0)'), g('CUS1', 'a_cus1', 'vec4(0.0)'), g('CUS2', 'a_cus2', 'vec4(0.0)'), g('ICUS', 'i_cus', 'vec4(0.0)'))
-        if SKIN: vs += '  { vec4 r0 = vec4(0.0), r1 = vec4(0.0), r2 = vec4(0.0); for (int i = 0; i < 4; i++) { int k = int(a_bones[i] + 0.5) * 3; r0 += b_bone[k] * a_weights[i]; r1 += b_bone[k + 1] * a_weights[i]; r2 += b_bone[k + 2] * a_weights[i]; } vec4 p = vec4(VERTEX, 1.0); VERTEX = vec3(dot(r0, p), dot(r1, p), dot(r2, p)); vec4 q = vec4(NORMAL, 0.0); NORMAL = normalize(vec3(dot(r0, q), dot(r1, q), dot(r2, q))); }\n'
+        if SKIN: vs += '  { vec4 r0 = vec4(0.0), r1 = vec4(0.0), r2 = vec4(0.0); for (int i = 0; i < 4; i++) { int k = int(a_bones[i] * 32767.0 + 0.5) * 3; r0 += b_bone[k] * a_weights[i]; r1 += b_bone[k + 1] * a_weights[i]; r2 += b_bone[k + 2] * a_weights[i]; } vec4 p = vec4(VERTEX, 1.0); VERTEX = vec3(dot(r0, p), dot(r1, p), dot(r2, p)); vec4 q = vec4(NORMAL, 0.0); NORMAL = normalize(vec3(dot(r0, q), dot(r1, q), dot(r2, q))); }\n'
         if V['has']: vs += '  vertex();\n'
         vs += '  gl_Position = %s;\n' % ('POSITION' if 'POSITION' in vu else 'PROJECTION_MATRIX * (VIEW_MATRIX * (MODEL_MATRIX * vec4(VERTEX, 1.0)))')
         for k, _ in bi: vs += '  b_v_%s = %s;\n' % (k, {'NORMAL': '(VIEW_MATRIX * vec4(mat3(MODEL_MATRIX) * NORMAL, 0.0)).xyz', 'VERTEX': '(VIEW_MATRIX * (MODEL_MATRIX * vec4(VERTEX, 1.0))).xyz'}.get(k, k))
@@ -250,7 +256,10 @@ def bake(key, code, slangs, verbose):
             r = subprocess.run([SHDC, '-i', td + '/s.glsl', '-o', td + '/o', '-l', sl, '-f', 'bare_yaml'], capture_output=True, text=True)
             if r.returncode or not os.path.exists(td + '/o_reflection.yaml'):
                 open('%s/fail-%s.glsl' % (OUT, key), 'w').write(glsl); raise Bad((r.stdout + r.stderr).replace(td, '')[:1500])
-            y = yaml_glsl(open(td + '/o_reflection.yaml').read(), sl); ext = '.metal' if 'metal' in sl else '.wgsl' if sl == 'wgsl' else '.glsl'
+            y = yaml_glsl(open(td + '/o_reflection.yaml').read(), sl)
+            for u in refl['ubs']:
+                if str(u['size']) != y['ubs'][u['slot']]['size']: raise Bad('block size %s, shdc has %s' % (u, y['ubs'][u['slot']]['size']))
+            ext = '.metal' if 'metal' in sl else '.wgsl' if sl == 'wgsl' else '.glsl'
             d = dict(vs=open('%s/o_p_%s_vertex%s' % (td, sl, ext)).read(), fs=open('%s/o_p_%s_fragment%s' % (td, sl, ext)).read(), y=y)
         json.dump(d, open(cf_, 'w')); d = dict(d); d.update(refl, key=key); out[sl] = d
     return out

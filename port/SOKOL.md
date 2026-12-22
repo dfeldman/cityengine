@@ -27,3 +27,11 @@ One codebase, native (Metal) and web (WASM + WebGL2), no Godot at run time. Owne
 
 ## Status
 See the checklist at the end; keep it current.
+
+## Wanted once the core works (owner, 2026-12-21)
+Only after native and web both run well:
+1. Development overlay: heap use, FPS, time of each stage (sim, streaming, cull, upload, draw, passes).
+2. Go to coordinates, copy the current coordinates.
+3. Map with search.
+4. Pause, then pan and zoom the view.
+5. J shows the paths (the TS game's J key).

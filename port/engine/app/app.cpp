@@ -138,6 +138,7 @@ void start(int argc, char** argv) {
 bool step(double dt) {
   SceneTree* t = SceneTree::get(); t->root->set_size(Vector2i(A.w, A.h)); t->process(dt);
   if (s.rideMode) rideStep(); else flyStep(dt);
+  if (std::getenv("ENGINE_TEST2D")) { eng::Vert2D a{100, 100, 0, {255, 0, 0, 200}}, b{200, 100, 0, {0, 255, 0, 200}}, c{100, 200, 0, {0, 0, 255, 200}}; eng::draw2D({a, b, c}); }
   if (s.framesAfter > 0 && ++s.framesAfter == 8) s.pendingShot = s.shot;
   return !t->quitting;
 }

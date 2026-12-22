@@ -3,6 +3,7 @@
 # Run from anywhere:  bash port/engine/tools/wasm-geo-tests.sh [name-regex]
 #   MODE=wasm|native   wasm (default) or a clang++ baseline in port/build/wasm-tests/native
 #   J=4                builds/runs in parallel
+#   FMA=0              wasm without -DGEO_EXACT_FMA, i.e. as the game ships: ~9 tests then fail on last-bit differences (geo/v8_fma.hpp)
 #   EXTRA=1            also run building_test and ride_big_test (not in check.sh's list)
 # Outputs: port/build/wasm-tests/[native/]{<test>.cjs,<test>.err,<test>[_args].log,results.txt}
 # The run list, arguments and pass/fail rule are check.sh's; goldens are not generated here (check.sh does that).
@@ -26,6 +27,7 @@ if [ "$MODE" = wasm ]; then
   CXX="em++ -std=c++17 -O2 -ffp-contract=off -fwasm-exceptions -pthread -sUSE_ZLIB=1 -sNODERAWFS=1 -sEXIT_RUNTIME=1
     -sALLOW_MEMORY_GROWTH=1 -sMAXIMUM_MEMORY=4GB -sSTACK_SIZE=$STACK -sDEFAULT_PTHREAD_STACK_SIZE=$THREAD_STACK
     -sPTHREAD_POOL_SIZE=$POOL -sSTACK_OVERFLOW_CHECK=1 -Wno-pthreads-mem-growth $INC"
+  [ "${FMA:-1}" = 1 ] && CXX="$CXX -DGEO_EXACT_FMA"
   EXT=.cjs   # the repo's package.json says "type": "module"
   RUN="node --stack-size=$NODE_STACK"
   # datafs_test builds its packs with std::system(), which wasm does not have: route it through node's child_process.
