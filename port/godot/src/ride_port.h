@@ -53,6 +53,18 @@ class RidePort : public Node3D {
   /** nothing left to build or adopt inside the view ring */
   bool streaming_idle() const;
   Dictionary get_stats() const;
+  // ---- the player's hand and the development tools: called from C++ alone (port/engine/app). x, z are the TS frame's metres.
+  struct Place { bool ok = false; double x = 0, y = 0, z = 0, heading = 0, lat = 0, lon = 0; std::string street; };
+  Place place() const;                                    // the rider
+  bool to_xz(double lat, double lon, double& x, double& z) const;
+  bool to_ll(double x, double z, double& lat, double& lon) const;
+  bool go_to_xz(double x, double z);                      // game.ts __jump: the street nearest that point; the delivery under way is forfeit. False: no street
+  void steer(int dir);                                    // game.ts:3614: -1 left, 1 right (a turn when the junction is near, else a step across the lane), 0 straight on, 2 turn round
+  std::vector<std::pair<double, double>> route_line() const; bool destination(double& x, double& z) const;
+  struct PathLine { std::vector<Vector3> at; bool foot = false, noBike = false, route = false; };
+  std::vector<PathLine> path_lines(double radius) const;  // the ride graph round the rider
+  struct Timing { double step = 0, draw = 0, events = 0, adopt = 0; }; Timing timing() const { return times; }   // of the last frame, ms
+  bool freeCamera = false;                                // the shell holds the camera
   void _process(double dt) override;
   void _job();
 
@@ -60,6 +72,7 @@ class RidePort : public Node3D {
   static void _bind_methods();
 
  private:
+  Timing times;
   String repo_root = "/Users/dfeldman/cityengine", city = "cite-mini";
   int view_ring = 3;        // render/city.ts:163 VIEW
   double power = 180;       // controls.ts LocalControls `watts` (the default with no input)

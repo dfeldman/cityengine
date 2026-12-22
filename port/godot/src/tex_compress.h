@@ -30,6 +30,7 @@
 #include <cstring>
 #include <fstream>
 #include <mutex>
+#include <sstream>
 #include <string>
 #include <sys/stat.h>
 
@@ -81,8 +82,16 @@ inline void mkdirs(const std::string& d) {
 struct Hdr { uint32_t magic, w, h, fmt, mips, bytes; };
 static const uint32_t MAGIC = 0x31584554;  // "TEX1"
 
+#ifdef __EMSCRIPTEN__
+bool webTexRead(const std::string& key, std::string& out); void webTexWrite(const std::string& key, const std::string& bytes);   // engine/platform_web.cpp: textures encoded beforehand, beside the game
+#endif
 inline Ref<Image> readCache(const std::string& file) {
+#ifdef __EMSCRIPTEN__
+  std::string blob; if (!webTexRead(file.substr(file.rfind('/') + 1), blob)) return Ref<Image>();
+  std::istringstream f(std::move(blob), std::ios::binary);
+#else
   std::ifstream f(file, std::ios::binary);
+#endif
   if (!f) return Ref<Image>();
   Hdr h{};
   f.read((char*)&h, sizeof h);
@@ -94,7 +103,8 @@ inline Ref<Image> readCache(const std::string& file) {
 }
 inline void writeCache(const std::string& file, const Ref<Image>& im) {
 #ifdef __EMSCRIPTEN__
-  return;  // (the browser's file system is memory)
+  { const PackedByteArray d = im->get_data(); const Hdr h{MAGIC, (uint32_t)im->get_width(), (uint32_t)im->get_height(), (uint32_t)im->get_format(), im->has_mipmaps() ? 1u : 0u, (uint32_t)d.size()};
+    std::string b((const char*)&h, sizeof h); b.append((const char*)d.ptr(), (size_t)d.size()); webTexWrite(file.substr(file.rfind('/') + 1), b); return; }
 #endif
   mkdirs(file.substr(0, file.rfind('/')));
   const std::string tmp = file + ".tmp" + std::to_string((long)(uintptr_t)&im);

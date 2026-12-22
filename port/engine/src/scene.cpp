@@ -132,14 +132,29 @@ void ImporterMesh::generate_lods(float, float, const Array&) {
   if (!P || !I || I->size() < 60) return;
   const size_t nv = (size_t)P->size(), ni = (size_t)I->size();
   std::vector<unsigned> src((const unsigned*)I->ptr(), (const unsigned*)I->ptr() + ni), out(ni);
-  // Each list is made from the last (half the work of starting over); a wall's corners share places, not normals, so attribute seams may collapse at the normals' price.
-  constexpr float NORMAL_WEIGHT = 0.5f, STEP = 0.5f, MAX_ERR_M = 6; constexpr size_t MIN_INDEX = 36; constexpr unsigned OPT = meshopt_SimplifyPermissive | meshopt_SimplifySparse;
-  const float w[3] = {NORMAL_WEIGHT, NORMAL_WEIGHT, NORMAL_WEIGHT}, scale = meshopt_simplifyScale((const float*)P->ptr(), nv, 12);
+  // Each list is made from the last (half the work of starting over). Every attribute counts, not the place alone: a flat wall of window cells has no error of
+  // place at all when merged, and its windows smeared at ten metres. Attribute seams may collapse, at the price of the jump: METRES of error for one unit of each.
+  constexpr float STEP = 0.5f, MAX_ERR_M = 6, NORMAL_M = 100, UV_M = 1, COLOUR_M = 4, KIND_M = 200; constexpr size_t MIN_INDEX = 36; constexpr unsigned OPT = meshopt_SimplifyPermissive | meshopt_SimplifySparse;
+  const float scale = meshopt_simplifyScale((const float*)P->ptr(), nv, 12); std::vector<float> w, at; size_t na = 0;
+  { struct A { const float* p; int n; float m[4]; }; std::vector<A> as; if (N && N->size() == (int64_t)nv) as.push_back({(const float*)N->ptr(), 3, {NORMAL_M, NORMAL_M, NORMAL_M}});
+    for (int k : {(int)Mesh::ARRAY_TEX_UV, (int)Mesh::ARRAY_TEX_UV2}) if (const auto* U = arr[k].as<PackedVector2Array>(Variant::PACKED_VECTOR2_ARRAY); U && U->size() == (int64_t)nv) as.push_back({(const float*)U->ptr(), 2, {UV_M, UV_M}});
+    if (const auto* C = arr[Mesh::ARRAY_CUSTOM0].as<PackedFloat32Array>(Variant::PACKED_FLOAT32_ARRAY); C && C->size() == (int64_t)nv * 4) as.push_back({C->ptr(), 4, {COLOUR_M, COLOUR_M, COLOUR_M, KIND_M}});   // (alpha is the surface's kind)
+    if (const auto* C = arr[Mesh::ARRAY_COLOR].as<PackedColorArray>(Variant::PACKED_COLOR_ARRAY); C && C->size() == (int64_t)nv) as.push_back({(const float*)C->ptr(), 4, {COLOUR_M, COLOUR_M, COLOUR_M, COLOUR_M}});
+    for (auto& a : as) for (int k = 0; k < a.n; k++) w.push_back(a.m[k] / scale); na = w.size(); at.resize(nv * na); size_t o = 0; for (auto& a : as) { for (size_t v = 0; v < nv; v++) for (int k = 0; k < a.n; k++) at[v * na + o + (size_t)k] = a.p[v * (size_t)a.n + (size_t)k]; o += (size_t)a.n; } }
+  // A window's edge is where the wall's and the glass's vertices share a place and differ in kind: it may shorten along itself, not wander over the wall (Protect). Seams of the normal alone (a building's corner) may go.
+  std::vector<unsigned char> lock(nv, 0);
+  if (const auto* C = arr[Mesh::ARRAY_CUSTOM0].as<PackedFloat32Array>(Variant::PACKED_FLOAT32_ARRAY); C && C->size() == (int64_t)nv * 4) {
+    constexpr float KIND_STEP = 0.004f, COLOUR_STEP = 0.12f;
+    std::unordered_map<uint64_t, unsigned> at0; at0.reserve(nv * 2); const float* c = C->ptr(); const Vector3* p = P->ptr(); std::vector<unsigned> rep(nv);
+    for (size_t v = 0; v < nv; v++) { uint32_t b[3]; std::memcpy(b, &p[v], 12); uint64_t h = b[0] * 0x9E3779B97F4A7C15ull; h = (h ^ b[1]) * 0xBF58476D1CE4E5B9ull; h = (h ^ (h >> 29) ^ b[2]) * 0x94D049BB133111EBull; rep[v] = at0.emplace(h ^ (h >> 31), (unsigned)v).first->second; }
+    std::vector<unsigned char> split(nv, 0); for (size_t v = 0; v < nv; v++) { const float *a = c + v * 4, *b = c + (size_t)rep[v] * 4; if (std::fabs(a[3] - b[3]) > KIND_STEP || std::fabs(a[0] - b[0]) + std::fabs(a[1] - b[1]) + std::fabs(a[2] - b[2]) > COLOUR_STEP) split[rep[v]] = 1; }
+    for (size_t v = 0; v < nv; v++) if (split[rep[v]]) lock[v] = meshopt_SimplifyVertex_Protect;
+  }
   size_t cur = ni; float err = 0;
   while (true) {
     const size_t target = std::max<size_t>((size_t)(cur * STEP) / 3 * 3, MIN_INDEX); if (target >= cur) break;
-    float e = 0; const size_t got = N && N->size() == (int64_t)nv
-      ? meshopt_simplifyWithAttributes(out.data(), src.data(), cur, (const float*)P->ptr(), nv, 12, (const float*)N->ptr(), 12, w, 3, nullptr, target, MAX_ERR_M / scale, OPT, &e)
+    float e = 0; const size_t got = na
+      ? meshopt_simplifyWithAttributes(out.data(), src.data(), cur, (const float*)P->ptr(), nv, 12, at.data(), na * 4, w.data(), na, lock.data(), target, MAX_ERR_M / scale, OPT, &e)
       : meshopt_simplify(out.data(), src.data(), cur, (const float*)P->ptr(), nv, 12, target, MAX_ERR_M / scale, OPT, &e);
     if (got == 0 || got > cur * 0.8) break;   // (stuck, or too coarse to be of use)
     err += e * scale; PackedInt32Array q; q.resize((int64_t)got); std::memcpy(q.ptrw(), out.data(), got * 4); lods.push_back({err, q}); std::copy(out.begin(), out.begin() + (long)got, src.begin()); cur = got;

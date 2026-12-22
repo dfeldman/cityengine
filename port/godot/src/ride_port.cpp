@@ -350,7 +350,7 @@ struct RidePort::Impl {
   TKey lastWantedAt{INT32_MIN, INT32_MIN};
   // sim
   double dist = 0, holdTotal = 0, startHeld = 0;
-  bool startReleased = false;
+  bool startReleased = false; double holdFrom = 0;
   geo::ride::FrameOut out;
   bool haveOut = false;
   // traffic + crowd (SIM-PORT.md): the ported sims run on the ride graph, drawn as MultiMeshes in the TS frame under `simRoot`
@@ -1185,7 +1185,7 @@ void RidePort::_process(double delta) {
         if (mp->startReleased) return false;
         const geo::Point at = mp->nav->at();
         const TKey under{(int)std::floor(at.x / mp->TILE), (int)std::floor(at.z / mp->TILE)};
-        if (!mp->avail.count(under) || mp->tiles.count(under) || mp->loop->simT > START_HOLD_MAX_S) { mp->startReleased = true; return false; }
+        if (!mp->avail.count(under) || mp->tiles.count(under) || mp->loop->simT - mp->holdFrom > START_HOLD_MAX_S) { mp->startReleased = true; return false; }
         return true;
       };
       double* pw = &power;
@@ -1492,7 +1492,7 @@ void RidePort::_process(double delta) {
       Basis b = Basis(Vector3(0, 1, 0), (float)o.pose.heading) * Basis(Vector3(0, 0, 1), (float)(tumble ? *tumble : o.pose.lean));
       m.rider->set_transform(Transform3D(b, Vector3((float)o.at.x, (float)o.groundY, (float)o.at.z)));
     }
-    if (cam && std::isfinite(o.eye.x) && std::isfinite(o.target.x)) {
+    if (cam && !freeCamera && std::isfinite(o.eye.x) && std::isfinite(o.target.x)) {
       static const float eyeLift = std::getenv("GP_EYELIFT") ? (float)std::atof(std::getenv("GP_EYELIFT")) : 0.f;  // (test: the chase camera raised this many metres, to see the far massing from high up)
       const Vector3 eye((float)o.eye.x, (float)o.eye.y + eyeLift, -(float)o.eye.z), tg((float)o.target.x, (float)o.target.y + eyeLift * 0.9f, -(float)o.target.z);
       static const bool carCam = std::getenv("GP_CARCAM") != nullptr;
@@ -1550,7 +1550,44 @@ void RidePort::_process(double delta) {
   if (m.frames > 3) m.maxFrameMs = std::max(m.maxFrameMs, nowMs() - f0);
   if (nowMs() - f0 > 30 && std::getenv("GP_FRAMEDBG")) std::fprintf(stderr, "FRAMEDBG frame=%ld ms=%.1f pre=%.1f step=%.1f evt=%.1f adopt=%.1f draw=%.1f to_adopt_end=%.1f trim_overlap=%d\n", (long)m.frames, nowMs() - f0, m.fPre, m.fStep, m.fEvt, m.fAdopt, m.fDraw, m.fStream,
     (int)(m.trimT1.load() >= f0 && m.trimT0.load() <= nowMs()));
+  times = {m.fStep, m.fDraw, m.fEvt, m.fAdopt};
   m.fStep = m.fEvt = m.fAdopt = m.fDraw = 0;
+}
+
+// ---- the player's hand and the development tools (ride_port.h) ----
+RidePort::Place RidePort::place() const {
+  Place p; if (!I || !ready || !I->haveOut) return p; const geo::ride::FrameOut& o = I->out; p.ok = true; p.x = o.at.x; p.y = o.groundY; p.z = o.at.z; p.heading = o.heading;
+  to_ll(p.x, p.z, p.lat, p.lon); p.street = I->nav->edge().name; return p;
+}
+bool RidePort::to_xz(double lat, double lon, double& x, double& z) const { if (!I || !ready || !I->rideCity.proj) return false; const geo::Point p = I->rideCity.proj->toLocal({lat, lon}); x = p.x; z = p.z; return true; }
+bool RidePort::to_ll(double x, double z, double& lat, double& lon) const { if (!I || !ready || !I->rideCity.proj) return false; const geo::LatLon l = I->rideCity.proj->toLatLon({x, z}); lat = l.lat; lon = l.lon; return true; }
+bool RidePort::go_to_xz(double x, double z) {
+  if (!I || !ready || !I->loop) return false; Impl& m = *I; const auto on = geo::ride::nearestOnGraph(*m.graph, {x, z}); if (!on || !m.graph->findEdge(on->edgeId)) return false;
+  { const geo::Point at = geo::ride::pointAlong(m.graph->edge(on->edgeId).points, on->s); constexpr double GO_MAX = 1500; if (std::hypot(at.x - x, at.z - z) > GO_MAX) return false; }   // outside the baked city
+  if (m.ddrv) m.ddrv->onDelivery(m.ddrv->delivery.forfeit());
+  m.nav->placeAt({on->edgeId, on->s, false}); m.frame->clearRoute(); m.frame->ownChoiceAt.reset();
+  m.startReleased = false; m.holdFrom = m.loop->simT; m.stillFor = 0;   // held until the tile there is drawn, as at the start
+  return true;
+}
+void RidePort::steer(int dir) {
+  if (!I || !ready || !I->nav) return; Impl& m = *I; geo::ride::Navigator& n = *m.nav; using geo::ride::Turn; constexpr double TURN_SOON_S = 6;
+  if (dir == 2) { n.turnAround(); return; }
+  const auto j = n.next(); const bool far = j.passThrough || j.ahead / std::max(2.0, m.out.state.speed) > TURN_SOON_S;
+  if (dir == 0 && !n.isCommitted() && n.requested() != Turn::Straight) { n.request(Turn::Straight); m.frame->ownChoiceAt = j.nodeId; return; }
+  if (far) n.nudge(dir); else { n.request(dir < 0 ? Turn::Left : dir > 0 ? Turn::Right : Turn::Straight); m.frame->ownChoiceAt = j.nodeId; }
+}
+std::vector<std::pair<double, double>> RidePort::route_line() const { std::vector<std::pair<double, double>> v; if (I && ready && I->frame && I->frame->route) for (const geo::Point& p : I->frame->route->line) v.push_back({p.x, p.z}); return v; }
+bool RidePort::destination(double& x, double& z) const { if (!I || !ready || !I->frame || !I->frame->destination) return false; x = I->frame->destination->x; z = I->frame->destination->z; return true; }
+std::vector<RidePort::PathLine> RidePort::path_lines(double radius) const {
+  std::vector<PathLine> v; if (!I || !ready || !I->haveOut) return v; Impl& m = *I; const geo::Point c = m.out.at; std::set<geo::ride::Id> on; if (m.frame->route) for (auto& kv : m.frame->route->leave) on.insert(kv.second);
+  constexpr double STEP = 6;   // metres between the points of a line, so it follows the ground
+  for (const geo::ride::RideEdge& e : m.graph->edgeList) {
+    if (e.points.empty()) continue; bool near = false; for (const geo::Point& p : e.points) near |= std::hypot(p.x - c.x, p.z - c.z) < radius; if (!near) continue;
+    PathLine l; l.foot = e.foot; l.noBike = e.noBike; l.route = on.count(e.id) > 0; std::vector<geo::ProfPt> pts; for (const geo::Point& p : e.points) pts.push_back({p.x, p.z});
+    const int n = std::max(1, (int)std::ceil(e.length / STEP)); for (int i = 0; i <= n; i++) { const double s = e.length * i / n; const geo::Point p = geo::ride::pointAlong(e.points, s); double y = e.hasHeights ? geo::profileAt(pts, &e.heights, s).y : m.rideCity.heightAt(p.x, p.z); if (!std::isfinite(y)) y = m.out.groundY; l.at.push_back(Vector3((float)p.x, (float)y, (float)p.z)); }
+    v.push_back(std::move(l));
+  }
+  return v;
 }
 
 }  // namespace godot

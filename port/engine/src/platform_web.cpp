@@ -44,6 +44,11 @@ EM_JS(void, web_take, (char* to), { HEAPU8.set(globalThis.webGot, to >>> 0); glo
 static bool webFetch(const std::string& key, std::string& out) { const double n = web_get(key.c_str()); if (n < 0) return false; out.resize((size_t)n); web_take(&out[0]); return true; }
 void platformFiles() { std::string t; if (!webFetch("port/build/web/index.txt", t)) std::fprintf(stderr, "engine: no file index\n"); geo::datafs::setFetch(webFetch, t); }
 
+// Textures a run encoded (tex_compress.h) go to the development server, which keeps them in port/build/texweb/<bc|astc>/; the next run, and a published build, read them there.
+static std::string texKey(const std::string& k) { return std::string("port/build/texweb/") + (eng::astcOk() ? "astc/" : "bc/") + k; }
+EM_JS(void, web_put, (const char* key, const char* p, double n), { const x = new XMLHttpRequest(); try { x.open("POST", "data/" + UTF8ToString(key), false); x.send(HEAPU8.slice(p >>> 0, (p >>> 0) + n)); } catch (e) { } });
+namespace tc { bool webTexRead(const std::string& k, std::string& out) { return webFetch(texKey(k), out); } void webTexWrite(const std::string& k, const std::string& b) { static const bool put = std::getenv("ENGINE_PUT_TEX") != nullptr; if (put) web_put(texKey(k).c_str(), b.data(), (double)b.size()); } }
+
 bool platformRead(sg_image img, int w, int h, uint8_t* out) {
   GLuint f = 0; if (img.id) { const sg_gl_image_info i = sg_gl_query_image_info(img); glGenFramebuffers(1, &f); glBindFramebuffer(GL_FRAMEBUFFER, f); glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, i.tex[i.active_slot], 0); } else glBindFramebuffer(GL_FRAMEBUFFER, 0);
   const bool ok = glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE; if (ok) { glPixelStorei(GL_PACK_ALIGNMENT, 1); glReadPixels(0, 0, w, h, GL_RGBA, GL_UNSIGNED_BYTE, out); }

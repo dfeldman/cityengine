@@ -5,7 +5,7 @@
 #include <string>
 namespace godot { struct GpuTexture; struct MaterialGpu; struct GpuInstances; }
 namespace eng {
-struct Stats { int64_t frames = 0; double fps = 0; int draws = 0; int64_t prims = 0; std::atomic<int64_t> texBytes{0}, bufBytes{0}; double cpuMs = 0; int missingShaders = 0, gpuErrors = 0; };
+struct Stats { int64_t frames = 0; double fps = 0; int draws = 0; int64_t prims = 0; std::atomic<int64_t> texBytes{0}, bufBytes{0}; double cpuMs = 0, listMs = 0; int missingShaders = 0, gpuErrors = 0; };
 extern Stats stats;
 std::string userDir();
 // any thread: the handles go to a queue the main thread empties
@@ -19,7 +19,7 @@ bool astcOk(); bool bcOk();
 }  // namespace eng
 #include <vector>
 namespace eng {
-constexpr int HUD_SLOTS = 4;
+constexpr int HUD_SLOTS = 6;   // four of the ride's, a note, the development panel
 void hudImage(int slot, int w, int h, const std::vector<uint8_t>& rgba); void hudPlace(int slot, int x, int y, bool on);   // framebuffer pixels, top left
 }
 

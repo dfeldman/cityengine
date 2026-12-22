@@ -50,7 +50,7 @@ static void startRide(const std::map<std::string, std::string>& o) {
   RidePort* r = s.ride; r->set_repo_root(s.port->get_repo_root()); auto has = [&](const char* k) { return o.count(k) > 0; };
   if (!(s.port->get_city() == String("cite-mini"))) r->set_city(s.port->get_city());
   if (has("ride-city")) r->set_city(String(o.at("ride-city").c_str())); if (has("view")) r->set_view_ring((int)num(o.at("view"))); if (has("power")) r->set_power(num(o.at("power")));
-  r->set_seed(has("seed") ? (int)num(o.at("seed")) : 1); r->set_simple_ground(s.port->get_simple_shader()); r->set_fixed_dt(0.05);
+  r->set_seed(has("seed") ? (int)num(o.at("seed")) : 1); r->set_simple_ground(s.port->get_simple_shader()); r->set_fixed_dt(A.test ? 0.05 : 0); toolsInit(r, has("dev"));
   if (has("no-lod")) r->set_lod(false); if (has("lod")) { r->set_lod(true); r->set_lod_threshold(num(o.at("lod"))); }
   if (has("traffic")) r->set_traffic_level((int)num(o.at("traffic"))); if (has("crowd")) r->set_crowd_level((int)num(o.at("crowd")));
   s.sky->set_city(r->get_city()); s.sky->build(); s.wall0 = now(); r->start();
@@ -79,15 +79,15 @@ static void sweepStep() {
   DataPacks::sweep_off(); say("SWEEP done city=%s tiles=%d built=%d unbuilt=%d wall_s=%.0f %s %s", {s.ride->get_city(), (int64_t)sw.want.size(), (int64_t)sw.built.size(), (int64_t)un.size(), t - s.wall0, un.empty() ? "PASS" : "FAIL", l.c_str()}); quit(un.empty() ? 0 : 1);
 }
 static void rideStep() {
-  RidePort* r = s.ride; if (r->has_failed()) { quit(1); return; } if (!r->is_ready()) return; if (s.sweep) { sweepStep(); return; }
+  RidePort* r = s.ride; if (r->has_failed()) { quit(1); return; } if (!r->is_ready()) return; static bool told = false; if (!told) { told = true; say("RIDE-ON after %.1f s", {now()}); } if (s.sweep) { sweepStep(); return; }
   if (s.recAfter >= 0) { const int64_t f = eng::stats.frames; if (s.recFrame < 0) { s.recIdle = r->streaming_idle() ? s.recIdle + 1 : 0; if (s.recIdle >= 15) { s.recFrame = f; say("RIDE-READY frame=%d", {f}); } } else if (f - s.recFrame >= s.recAfter) { quit(0); return; } }
   const Dictionary st = r->get_stats(); auto n = [&](const char* k) { return st.get(k, 0).num(); };
-  if (!s.noHud) hudUpdate(st, r->get_power(), A.w, A.h);
+  if (!s.noHud && !mapOn()) hudUpdate(st, r->get_power(), A.w, A.h);
   if (n("sim_s") > 20) { s.cpuSum += eng::stats.cpuMs; s.n++; }
   if (!st.get("error", "").str().s.empty()) { std::fprintf(stderr, "RIDE error: %s\n", st.get("error", "").str().s.c_str()); quit(1); return; }
   if (s.rideSmoke > 0) {
     if (n("sim_s") >= s.memNext) { s.memNext += 60; sayMemt(st); if (st.has("dbg")) say("RIDE-SIZES sim=%.0f %s", {st.get("sim_s", 0), st.get("dbg", "")}); }
-    if (n("sim_s") >= s.rideSmoke) { const bool bad = n("nan_frames") > 0 || n("stalls") > 0 || n("dist_m") < 10 || eng::stats.gpuErrors > 0 || (eng::stats.missingShaders > 0 && A.mode != HEADLESS); sayRide(st, bad, s.wall0, s.gpuSum, s.gpuMax, s.cpuSum, s.n); quit(bad ? 1 : 0); }
+    if (n("sim_s") >= s.rideSmoke) { const bool bad = n("nan_frames") > 0 || n("stalls") > 0 || n("dist_m") < 10 || eng::stats.gpuErrors > 0 || (eng::stats.missingShaders > 0 && A.mode != HEADLESS); sayRide(st, bad, s.wall0, s.gpuSum, s.gpuMax, s.cpuSum, s.n); sayFrames(); quit(bad ? 1 : 0); }
   } else if (!s.rideShot.empty()) {
     if (s.shotI >= s.times.size()) { quit(0); return; }
     if (s.settle < 0) { if (n("sim_s") >= s.times[s.shotI]) { r->set_paused(true); s.settle = 0; } }
@@ -107,8 +107,8 @@ void key(int k, bool down) { s.keys[k] = down; }
 void look(float dx, float dy) { s.yaw -= dx * 0.003f; s.pitch = std::clamp(s.pitch - dy * 0.003f, -1.5f, 1.5f); }
 /** ride keys: space pauses, + and - change the power, h hides the display */
 void tap(char c) {
-  if (!s.rideMode) return; constexpr double POWER_STEP = 25, POWER_MAX = 1000;
-  if (c == ' ') s.ride->set_paused(!s.ride->get_paused()); else if (c == '+') s.ride->set_power(std::min(POWER_MAX, s.ride->get_power() + POWER_STEP)); else if (c == '-') s.ride->set_power(std::max(POWER_STEP, s.ride->get_power() - POWER_STEP)); else if (c == 'h') { s.noHud = !s.noHud; if (s.noHud) hudOff(); }
+  if (!s.rideMode || mapOn()) return; constexpr double POWER_STEP = 25, POWER_MAX = 1000;
+  if (c == '+') s.ride->set_power(std::min(POWER_MAX, s.ride->get_power() + POWER_STEP)); else if (c == '-') s.ride->set_power(std::max(POWER_STEP, s.ride->get_power() - POWER_STEP)); else if (c == 'h') { s.noHud = !s.noHud; if (s.noHud) hudOff(); }
 }
 
 static int packRank(const std::string& z) { const std::string m = DataPacks::manifest_of(String(z.c_str())).s; return m.find("\"shared\"") != std::string::npos ? 0 : m.find("\"basic\"") != std::string::npos ? 1 : 2; }
@@ -120,6 +120,8 @@ void start(int argc, char** argv) {
   s.smoke = has("smoke"); s.shot = o["shot"]; s.camArg = o["cam"]; s.packs = o["packs"]; s.packsOnly = has("packs-only"); s.sweep = has("pack-sweep"); if (has("fov")) s.fov = num(o["fov"]); if (has("ride-smoke")) s.rideSmoke = num(o["ride-smoke"]); if (has("rec-after-ready")) s.recAfter = (int)num(o["rec-after-ready"]);
   if (has("ride-shot")) s.rideShot = o["ride-shot"].empty() ? "." : o["ride-shot"]; if (has("shot-times")) { s.times.clear(); for (auto& t : split(o["shot-times"], ',')) s.times.push_back(num(t)); }
   s.rideMode = has("ride") || s.rideSmoke > 0 || !s.rideShot.empty() || s.recAfter >= 0 || s.sweep || has("ride-city") || !(has("city") || has("shot") || has("smoke") || has("tx"));   // (no arguments: the ride)
+  A.test = s.rideSmoke > 0 || !s.rideShot.empty() || s.sweep || s.recAfter >= 0 || has("fixed");   // tests take 0.05 s a frame, whatever the clock says
+  A.uncap = has("uncap");
   A.mode = has("headless") ? HEADLESS : has("offscreen") || !s.shot.empty() || !s.rideShot.empty() ? OFFSCREEN : WINDOW;
   if (A.mode != WINDOW) { A.w = 640; A.h = 400; } if (has("size")) { A.sized = true; std::sscanf(o["size"].c_str(), "%dx%d", &A.w, &A.h); } if (has("shaders")) A.bundle = o["shaders"];
   std::string repo = has("repo") ? o["repo"] : ENGINE_REPO;
@@ -136,7 +138,8 @@ void start(int argc, char** argv) {
   s.port->signals["built"] = [] { onBuilt(); }; s.sky->set_city(s.port->get_city()); s.sky->build(); s.port->build();
 }
 bool step(double dt) {
-  SceneTree* t = SceneTree::get(); t->root->set_size(Vector2i(A.w, A.h)); t->process(dt);
+  SceneTree* t = SceneTree::get(); t->root->set_size(Vector2i(A.w, A.h)); const uint64_t u0 = Time::get_singleton()->get_ticks_usec(); t->process(dt); const double stepMs = (Time::get_singleton()->get_ticks_usec() - u0) / 1000.0;
+  frameTimes(dt, stepMs, s.rideSmoke > 0 && s.n > 1); if (A.mode != HEADLESS) toolsStep(dt);
   if (s.rideMode) rideStep(); else flyStep(dt);
   if (s.framesAfter > 0 && ++s.framesAfter == 8) s.pendingShot = s.shot;
   return !t->quitting;
