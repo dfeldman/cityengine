@@ -84,6 +84,10 @@ static void script() {
     if (!now && app::toolsState().rfind("ready=1", 0) != 0) return; t0 = app::now(); }
   auto send = [](sapp_event_type t, auto fill) { sapp_event e{}; e.type = t; fill(e); onEvent(&e); };
   while (at < steps.size() && app::now() - t0 >= steps[at].t) {
+    if (steps[at].act == "until") {   // "9:until job=3": waits (90 s at most) for the state to say so; the clock stands at 9 meanwhile
+      static double since = -1; if (since < 0) since = app::now(); const bool ok = app::toolsState().find(steps[at].arg) != std::string::npos; t0 = app::now() - steps[at].t; if (!ok && app::now() - since < 90) return;
+      std::printf("DO until %s: %s after %.1f s\n", steps[at].arg.c_str(), ok ? "yes" : "NEVER", app::now() - since); since = -1; at++; continue;
+    }
     const Step s = steps[at++]; float v[8] = {}; const int n = std::sscanf(s.arg.c_str(), "%f,%f,%f,%f,%f,%f,%f,%f", v, v + 1, v + 2, v + 3, v + 4, v + 5, v + 6, v + 7);
     if (s.act == "key") {
       static const std::map<std::string, int> K = {{"Space", SAPP_KEYCODE_SPACE}, {"Esc", SAPP_KEYCODE_ESCAPE}, {"Enter", SAPP_KEYCODE_ENTER}, {"Left", SAPP_KEYCODE_LEFT}, {"Right", SAPP_KEYCODE_RIGHT}, {"Up", SAPP_KEYCODE_UP}, {"Down", SAPP_KEYCODE_DOWN}, {"F3", SAPP_KEYCODE_F3}};

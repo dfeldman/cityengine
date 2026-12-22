@@ -55,6 +55,7 @@ varying vec3 vTint;
 varying float vKind;
 varying float vDepth;
 varying vec3 vWorld;
+varying vec3 vRel;   // port-only: from the eye (glsl2gd.mjs eyeRelative)
 varying vec2 vFoot; // height above the building's foot, its seed
 // how deep the building runs behind this wall, + 1 in metres, packed as uv2.y's integer part (0 = not known): shop rooms skip shallow ones
 varying float vRoomD;
@@ -452,6 +453,7 @@ void vertex() {
   vTint = color.rgb;
   vKind = color.a;
   vWorld = wp.xyz;
+  vRel = vWorld - eye;
   vDepth = bjs_pos.w;
 #if PAGE_ARRAY > 0
   vGlassMix = glassMixes[int(clamp(floor((color.a + 0.0001) / PAGE_STRIDE), 0.0, float(PAGE_LAYERS - 1)))];
@@ -501,7 +503,7 @@ void fragment() {
   // and fetches here, in uniform flow
   float gT = floor((vKind - kindInt - 0.5000) / 0.0500 + 0.5);
   gT = (vKind - kindInt > 0.5250 && gT > 0.5 && gT < 4.5) ? gT : 0.0;
-  float gFw = length(fwidth(vWorld.xz));
+  float gFw = length(fwidth(vRel.xz));
   float gGrain = dot(w.rgb - texture(wallTex, vec2(0.5), 14.0).rgb, vec3(0.333)) * 0.5;
   float gSheen = 0.0;
 #endif
@@ -514,7 +516,7 @@ void fragment() {
 #endif
 #if LITTER > 0
   // (render/litter-glsl.ts: its pixel size here, in uniform flow)
-  float ltFw = length(fwidth(vWorld.xz));
+  float ltFw = length(fwidth(vRel.xz));
   float ltGloss = 0.0;
 #endif
 #if FACADE_DETAIL > 1
@@ -537,7 +539,7 @@ void fragment() {
   // its own window. Out here because derivatives are undefined inside a branch.
   vec2 gcell = vUV * G_ATLAS;
   vec2 wf = kindInt > 0.5 ? clamp((fract(gcell) - 0.5) / G_ART + 0.5, 0.0, 1.0) : fract(vUV);
-  vec3 wpx = dFdx(vWorld), wpy = dFdy(vWorld);
+  vec3 wpx = dFdx(vRel), wpy = dFdy(vRel);
   vec2 wux = dFdx(vUV), wuy = dFdy(vUV);
   float wdet = wux.x * wuy.y - wux.y * wuy.x;
   vec2 duv = kindInt > 0.5 ? vUV - (floor(gcell) + 0.5) / G_ATLAS : vec2(0.0);

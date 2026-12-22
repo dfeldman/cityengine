@@ -246,3 +246,9 @@ To do:
   - The SF ride needed 4 plant models the short rides never read, so `pack-lists.py` now ships the whole plant
     catalogue.
   - The only misses left are optional landmark JSONs that do not exist on disk either.
+
+## Pictures on the delivery cards
+
+`port/assets/ui/food.png` (59 pictures, 80 px each, one sheet) comes from Google's Noto Emoji, https://github.com/googlefonts/noto-emoji, folder `2D/png/128`, commit `3f09871afd5de7289104b2feb6192f5c196af32a`. `port/tools/ui-food.py` fetches only the emoji that the order lists use and makes the sheet and its index (`port/engine/app/ui/food_index.hpp`).
+
+Licence: at that commit the repository's `LICENSE` file is the SIL Open Font License 1.1 (Copyright 2013 Google LLC), while its README says that the fonts are under the OFL 1.1 and "tools and most image resources" under the Apache License 2.0. The two do not agree about the pictures; both allow use and redistribution in a game with the notice kept. The menu's About page credits them.

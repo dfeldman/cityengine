@@ -181,6 +181,7 @@ struct TileGround {
   std::vector<double> quayTrees;  // quays.ts:307 plantWith: the lower quays' trees (x, z, height, spin, park) x n, planted by the same veg job as `quays:<key>`
   std::vector<lmk::Output::Deck> decks;  // landmarks.ts:1813 the raised decks of the landmarks this tile owns (city frame): the same job plants them (veg_port.h VegShared::tile)
   std::vector<std::vector<double>> groundRings;  // landmarks.ts:1828 paving first handed over by this build: vegetation.ts / plants.ts clear() them
+  std::vector<geo::SignalHeadOut> heads;  // city.heads: the tile's signal heads, for the live lamps (lamps_port.h)
   std::vector<double> lit;  // the tile's lit junctions (city.lit / litDecided): the sims' signals read them on the main thread
   std::string error;
 };
@@ -793,6 +794,7 @@ struct GroundBuilder {
       geo::GRASS_DETAIL = gq::cfg().grass;  // grass-glsl.ts getGrassDetail: 0 lays no grass codes in the areas' colour alpha (city.ts:381 grassKind)
       geo::TileBuild T = geo::buildTileFull(*city, key, F, &furnErr);
       for (double id : city->lightsIn(key)) out.lit.push_back(id);
+      out.heads = std::move(F.heads);
       // clocks.ts Clocks.raise (city.ts:6806): each street clock's two hands, baked at their dial on the same ground; clock-hands-port.gdshaderinc turns them with the time
       if (!F.furniture.clocks.empty() && gq::cfg().clockHands != 0 && !std::getenv("GP_NOCLOCKS")) {
         if (std::getenv("GP_CLOCKLOG")) std::fprintf(stderr, "GP_CLOCK %s n=%zu first=%.1f,%.1f,%.1f n=%.2f,%.2f\n", key.c_str(), F.furniture.clocks.size(), F.furniture.clocks[0].x, F.furniture.clocks[0].y, F.furniture.clocks[0].z, F.furniture.clocks[0].nx, F.furniture.clocks[0].nz);  // (test aid: where to aim a shot)
@@ -1073,7 +1075,7 @@ struct GroundMats {
       m->set_shader_parameter("marked", marked ? 1.0f : 0.0f);
       m->set_shader_parameter("lanes", (carriage || (variant.empty() && marked)) ? 1.0f : 0.0f);
       m->set_shader_parameter("cliff", ((surface == "grass" || surface == "dirt" || surface == "sand") && variant.empty()) ? 1.0f : 0.0f);
-      m->set_shader_parameter("wetness", 0.0f);
+      m->set_shader_parameter("wetness", (float)lk::state().WETNESS);   // facade-material.ts:1002
       look(m);
     } else if (startsWith(p.mat, "facade:")) {
       const bool ground = p.mat == "facade:brutalist:ground";

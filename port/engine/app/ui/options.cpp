@@ -160,7 +160,7 @@ std::vector<Option>& all() {
   add({"graphics.msaa", "Performance", "Smooth edges (MSAA)", {{-1, nullptr, "Auto"}, {0, nullptr, "Off"}, {2, nullptr, "2x"}, {4, nullptr, "4x"}}, false, live, [] { return preset.msaa ? std::to_string(WEB ? 4 : preset.msaa) + "x" : std::string("off"); }});
   if (WEB) t.back().choices.erase(t.back().choices.begin() + 2);   // (render.cpp makes 4 of 2 there)
   add({"graphics.view_ring", "Performance", "City drawn in full, each way", {{-1, nullptr, "Auto"}, {1, nullptr, "1 tile"}, {2, nullptr, "2 tiles"}, {3, nullptr, "3 tiles"}, {4, nullptr, "4 tiles"}}, true, nullptr, [] { return std::to_string(preset.viewRing); }});
-  add({"graphics.detail", "Performance", "Detail of far models", {{-1, nullptr, "Auto"}, {2, nullptr, "Fine"}, {4, nullptr, "Usual"}, {12, nullptr, "Coarse"}}, false, live});
+  add({"graphics.detail", "Performance", "Detail of far models", {{-1, nullptr, "Auto"}, {1, nullptr, "Finest"}, {3, nullptr, "Medium"}, {8, nullptr, "Coarse"}}, false, live});
   switchesOf("Performance");
   add({"hud.fps", "Performance", "Show frames a second", two, false, nullptr, nullptr, 1});
   // World

@@ -75,6 +75,7 @@ varying vec3 vTint;
 varying float vHalf;
 varying float vDepth;
 varying vec3 vWorld;
+varying vec3 vRel;   // port-only: from the eye (glsl2gd.mjs eyeRelative)
 // road-material.ts:49
 #ifndef KERB
 #define KERB 0
@@ -197,6 +198,7 @@ void vertex() {
 
   bjs_pos = worldViewProjection * vec4(position, 1.0);
   vWorld = (world * vec4(position, 1.0)).xyz;
+  vRel = vWorld - eye;
   vAcross = uv;
   vNormal = normalize(mat3(world) * normal);
   vTint = color.rgb;
@@ -234,7 +236,7 @@ void fragment() {
   float tEdge = 1.0, tRel = 0.0, tWorn = 0.0, tVerge = 0.0;
 #if LITTER > 0
   // (render/litter-glsl.ts: its pixel size here, in uniform flow)
-  float ltFw = length(fwidth(vWorld.xz));
+  float ltFw = length(fwidth(vRel.xz));
   float ltGloss = 0.0;
 #endif
 #if ROAD_DETAIL > 0
@@ -253,7 +255,7 @@ void fragment() {
   float gk = mix(0.6200, 0.2200, dist);
 #if TRAIL > 0
 
-  float tFw = length(fwidth(vWorld.xz));
+  float tFw = length(fwidth(vRel.xz));
   {
     // (wrapped: sin() of a large argument stripes on a phone's GPU, and this noise decides a discard; a notch once per 512 m)
     float tAl = mod(along, 512.0);
@@ -388,7 +390,7 @@ void fragment() {
     vec2 gruv = mat2(vec2(0.8, -0.6), vec2( 0.6, 0.8)) * vec2(across, along) / (pageMetres * 1.37) + 0.31;
     gg = (gg + dot(texture(surfaceTex, gruv).rgb - gmean, vec3(0.333))) * 0.7;
 #endif
-    float gfw = length(fwidth(vWorld.xz));
+    float gfw = length(fwidth(vRel.xz));
     vec3 gsurf = grassSurface(3.0, vWorld, vDepth, normalize(vWorld - eye), sunDir, gfw, gg, gSheen);
     // only the ground itself: a way mapped surface=grass shares this mesh (city.ts drawnSurface) and carries its half-width
     // in the colour alpha, where the ground's quads carry 0 — it stays the path it was, not grass with clover on it
@@ -403,7 +405,7 @@ void fragment() {
    * wall. The slope is the face's own (screen derivatives of the world position): several ground meshes carry an up normal everywhere.
    */
   if (cliff > 0.5) {
-    vec3 gn = normalize(cross(dFdx(vWorld), dFdy(vWorld)));
+    vec3 gn = normalize(cross(dFdx(vRel), dFdy(vRel)));
     // (the ground's own steepness per vertex where the city gave it, colour alpha −1.0.−2: smooth across triangles, so the stone's edge
     //  follows the bank and not the mesh's diagonals; the face's own slope otherwise)
     bool given = vHalf < -0.5;
@@ -487,7 +489,7 @@ void fragment() {
       float bu = along / 1.0000;
       vec3 gran = vec3(0.6200, 0.6100, 0.5900) * (0.9 + 0.2 * hashc(vec2(floor(bu), 71.0 + kside)));
 #if ROAD_DETAIL > 1
-      gran *= 1.0 + (hashc(floor(vWorld.xz / 0.015)) - 0.5) * 0.3 * (1.0 - smoothstep(0.006, 0.018, length(fwidth(vWorld.xz))));
+      gran *= 1.0 + (hashc(floor(vWorld.xz / 0.015)) - 0.5) * 0.3 * (1.0 - smoothstep(0.006, 0.018, length(fwidth(vRel.xz))));
 #endif
       gran *= 1.0 - line((fract(bu + 0.5) - 0.5) * 1.0000, 0.012, fwidth(along)) * 0.45;
       gran *= 1.0 - smoothstep(e1 - 0.03 - kfw, e1, kd) * 0.35;
@@ -584,7 +586,7 @@ void fragment() {
     vec2 pc = pStrip ? vec2(abs(across) - pKerb, along) : vWorld.xz;
     vec2 pfw = fwidth(pc);
     float pFar = max(pfw.x, pfw.y);
-    float pwf = length(fwidth(vWorld.xz));
+    float pwf = length(fwidth(vRel.xz));
     vec3 pv;
 #if PAVE == 1
     float pNear = 1.0 - smoothstep(0.2, 0.6, pFar / 1.5200);

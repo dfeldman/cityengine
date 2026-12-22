@@ -140,6 +140,8 @@ class Traffic {
     cyclists.clear();
     for (const CycleBody& c : list) cyclists[laneKey(c.edgeId, c.dir)].push_back(c);
   }
+  double clock() const { return t; }   // (port) what the signals are asked with: the lamps show the same
+  bool privateCarOn(const Vehicle& v, const RideEdge& e) const { return !mayUse(v, e); }   // (port) for the report: where it may not be
   bool squeeze = true;
   double squeezeAfter = 5, squeezeLate = 15;
   bool rechooseOn = false;

@@ -4,6 +4,16 @@
 // The translation is mechanical and line for line: comments, names and order are kept; what changes is the dialect
 // (see CONVENTIONS in the output's bjs-common.gdshaderinc) and a `// file.ts:line` marker on every block.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
+
+/**
+ * Port-only: screen derivatives of the world position are taken from the camera (vRel), not from the city's origin. Kilometres out a float holds half a millimetre and a pixel is a few, so
+ * a window's own place (facade winR: the pixel carried back to the pane's centre) came out centimetres off and its random number flickered: speckled glass.
+ */
+function eyeRelative(t) {
+  if (!/dFdx\(vWorld\)|fwidth\(vWorld\.xz\)/.test(t) || !/uniform vec3 eye;/.test(t)) return t
+  return t.replace(/varying vec3 vWorld;/, 'varying vec3 vWorld;\nvarying vec3 vRel;   // port-only: from the eye (glsl2gd.mjs eyeRelative)').replace(/(\n\s*)(vWorld = [^;]+;)/, '$1$2$1vRel = vWorld - eye;')
+    .replace(/dFd([xy])\(vWorld\)/g, 'dFd$1(vRel)').replace(/fwidth\(vWorld\.xz\)/g, 'fwidth(vRel.xz)')
+}
 import { CONFIG, INCLUDES } from './config.mjs'
 
 const [DUMP, OUT, SRC = new URL('../../../src/render/', import.meta.url).pathname] = process.argv.slice(2)
@@ -459,7 +469,7 @@ for (const [name, cfg] of Object.entries(CONFIG)) {
   ].join('\n')
   const mode = cfg.renderMode ?? 'unshaded, cull_back, depth_draw_opaque, fog_disabled'
   const inc = [header, body, '', vertexMain(res, cfg), '', fragmentMain(res, cfg), ''].join('\n')
-  writeFileSync(`${OUT}/${cfg.out}.gdshaderinc`, portEmit(cfg.out, inc))
+  writeFileSync(`${OUT}/${cfg.out}.gdshaderinc`, portEmit(cfg.out, eyeRelative(inc)))
   const variants = cfg.variants ?? { '': [] }
   for (const [vn, defs] of Object.entries(variants)) {
     const file = vn ? `${cfg.out}-${vn}` : cfg.out
