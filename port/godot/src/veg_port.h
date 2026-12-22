@@ -45,6 +45,7 @@
 #include "veg/trees.hpp"
 #include "veg/park_planting.hpp"
 #include "landmarks_port.h"
+#include "litter_port.h"
 #include "shadows.hpp"
 #include "look_port.h"
 #include "quality.h"
@@ -87,6 +88,7 @@ struct Group {
 struct VegTile {
   std::vector<Group> groups;
   long trees = 0, palms = 0, plants = 0, inst = 0, tris = 0, ms = 0;
+  std::vector<gp::LeafFall> fall;  // leaf-map.ts: what the tile's trees drop (litter_port.h)
   geo::MeshBuilder leaf;  // vegetation.ts:180 castShadows: the tile's tree shade (draped; the caller adds it as a ground part, shadows_port.h addLeafPart)
 };
 
@@ -459,6 +461,7 @@ class VegShared {
     plantClear.push_back(ring);
   }
   /** `decks`: the raised decks of the landmarks this tile owns (game.ts:4183: trees.addDeck, plants.addDeck), planted at their own height with the tile */
+  const gp::Litter* litter = nullptr;
   VegTile tile(const geo::TileData& td, int tx, int tz, double TILE, const std::function<double(double, double)>& h, const std::vector<lmk::Output::Deck>* decks = nullptr, const std::vector<lmk::Output::Plant>* lmPlants = nullptr,
                  const std::vector<double>* quayTrees = nullptr) {
     VegTile out;
@@ -503,6 +506,7 @@ class VegShared {
         ps.insert(ps.end(), dp.begin(), dp.end());
         if (C.log) UtilityFunctions::print(String("VEG deck at ") + String::num(d.ring[0]) + "," + String::num(d.ring[1]) + " y " + String::num(d.y) + " trees=" + String::num_int64((int64_t)dp.size()));
       }
+      if (litter) out.fall = litter->fall(ps);
       const geo::veg::Seated s = veg.seat(ps);
       if (gq::cfg().leafShade && !std::getenv("GP_NOLEAFSHADE")) {
         // vegetation.ts:726 castShadows: the models average about twelve metres, and the crown is roughly a fifth of that across (shadows.ts:624 addLeafShade)

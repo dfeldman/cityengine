@@ -62,10 +62,10 @@ struct ShopInteriorsPort {
   si::Registry* registry() { return on ? &reg : nullptr; }
 
   /** the facade shader with the interiors on: the default wrapper (shaders/facade-material.gdshader) plus SHOP_IM */
-  Ref<Shader> shader() {
+  Ref<Shader> shader(const std::string& defs = "") {
     if (sh.is_null()) {
       sh.instantiate();
-      sh->set_code("shader_type spatial;\nrender_mode unshaded, cull_back, depth_draw_opaque, fog_disabled;\n#define SHOP_IM 1\n#include \"res://shaders/port/facade-material.gdshaderinc\"\n");
+      sh->set_code(String(("shader_type spatial;\nrender_mode unshaded, cull_back, depth_draw_opaque, fog_disabled;\n#define SHOP_IM 1\n" + defs + "#include \"res://shaders/port/facade-material.gdshaderinc\"\n").c_str()));
     }
     return sh;
   }

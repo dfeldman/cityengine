@@ -10,6 +10,7 @@
 #pragma once
 #include "placed_models.h"
 #include "look_port.h"
+#include "litter_port.h"
 #include "quality.h"  // gq::cfg().grass (grass-glsl.ts GRASS_DETAIL)
 #include "../../geo/prepare.hpp"  // lm::packedIds
 #include "../../geo/clocks.hpp"  // clocks.ts: the street clocks' hands
@@ -995,6 +996,7 @@ struct GroundBuilder {
 
 // ---- main thread: materials -----------------------------------------------------------------------------------------------------------
 struct GroundMats {
+  const Litter* litter = nullptr;
   bool paris = false;
   int64_t clockLast = -1000000;
   std::map<std::string, Ref<ShaderMaterial>> mats;
@@ -1068,6 +1070,7 @@ struct GroundMats {
       const bool grassGround = surface == "grass" && variant.empty() && gd > 0;
       defs += "#define GRASS_DETAIL " + std::to_string(gd) + "\n";
       if (grassGround) defs += "#define GRASS_GROUND 1\n";
+      const int ltSite = Litter::roadSite(surface, variant); if (litter) { defs += litter->defines(ltSite, false); litter->bind(m, ltSite, false); }
       m->set_shader(shaderFor("road-material", defs, k.layer, false, false));
       m->set_shader_parameter("surfaceTex", texOf("roads/" + surface));
       m->set_shader_parameter("pageMetres", 6.0f);
@@ -1082,7 +1085,8 @@ struct GroundMats {
       // facade-material.ts:1100 GRASS_DETAIL, GRASS_AREAS (the "ground" variant: the areas' lawns by the type in the colour alpha's fraction)
       const int gd = gq::cfg().grass;
       const std::string gdef = "#define GRASS_DETAIL " + std::to_string(gd) + "\n";
-      m->set_shader(shaderFor("facade-material", ground ? gdef + (gd > 0 ? "#define GRASS_AREAS 1\n" : "") + "#define PLAZA_AREAS 1\n#define LITTER_SITE -1\n" : gdef + "#define LITTER_SITE 2\n", k.layer, false, false));
+      const int ltSite = ground ? -1 : 2; const std::string lt = litter ? litter->defines(ltSite, false) : "#define LITTER_SITE " + std::to_string(ltSite) + "\n"; if (litter) litter->bind(m, ltSite, false);
+      m->set_shader(shaderFor("facade-material", ground ? gdef + (gd > 0 ? "#define GRASS_AREAS 1\n" : "") + "#define PLAZA_AREAS 1\n" + lt : gdef + lt, k.layer, false, false));
       m->set_shader_parameter("wallTex", texOf("walls/" + geo::wallPageOf("brutalist")));
       if (atlas.is_valid()) m->set_shader_parameter("atlasTex", atlas);
       m->set_shader_parameter("stoneKind", 0.0f); m->set_shader_parameter("pageCourses", 0.0f);

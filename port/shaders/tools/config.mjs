@@ -22,7 +22,7 @@ export const CONFIG = {
     includes: ['grass', 'plaza', 'litter', 'shop'],
     samplers: {
       wallTex: 'filter_linear_mipmap_anisotropic, repeat_enable', atlasTex: 'filter_linear_mipmap_anisotropic, repeat_disable',
-      pageTex: 'filter_linear_mipmap_anisotropic, repeat_enable', tagTex: 'filter_linear_mipmap, repeat_disable',
+      pageTex: 'filter_linear_mipmap_anisotropic, repeat_enable', tagTex: 'filter_linear, repeat_disable',
       leafTex: 'filter_linear, repeat_enable', shopTex: 'filter_linear_mipmap, repeat_disable',
     },
     defaults: {

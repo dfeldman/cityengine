@@ -44,8 +44,11 @@ in `port/build/texweb` (the server writes them), so later loads skip the encodin
 | Key | Does |
 |---|---|
 | Left, right (A, D) | turn at the next junction, or a step across the lane when it is far |
-| Up (S) / down (U) | straight on / turn round |
-| + - | power |
+| S / U | straight on / turn round |
+| 1-9 | an exit of the junction by its number, when the exits are listed |
+| Up, down, + - | power |
+| Y / X / E | take / refuse or give up / eat an order |
+| Esc | the menu: ride, city, map, settings, keys, end of the ride. Arrows, Enter and Esc work all of it; R restarts the ride when a setting waits for that |
 | Space, P | pause and look round: drag turns, right-drag (or shift) moves, wheel zooms, WASD and QE move |
 | M, / or G | map; map with the search open. Paste coordinates anywhere to go there |
 | C | copy the rider's coordinates |
@@ -54,10 +57,17 @@ in `port/build/texweb` (the server writes them), so later loads skip the encodin
 | O | up the tower beside you (or into the Camera Obscura, Three Gems) to look round; O, P or Esc comes down |
 | J | paths: blue ride, green foot, red no bikes, orange the route |
 | ` or F3 | developer panel: frame times, stages, tiles, memory, draws, place |
-| H, F | hide the display, full screen |
+| H | through the rider's eyes |
+| K | hide everything over the picture but the loading screen, the map and the menu (F3 stays its own switch); K again, or on a touch screen a tap and then the button, brings it back |
+| F | full screen |
 
 The pills over the job line do the same with a click or a tap. `--without=transit,travel,observe` (settings of the same names, 0 or 1) turns these off.
 Nobody is held for ever: a rider left alone is put off a streetcar or cable car after 5 minutes, and comes down from a viewpoint after 5.
+
+## The interface
+
+`app/ui/`: `ui.*` draws and presses (words at any size from one atlas, one draw call, two or more with food pictures), `options.*` is the table of all settings and what each does, `menu.*` the menu, its pages and the summary, `jobs.*` the order cards, pay and tally; `app/hud.cpp` lays out the display. A new setting is one row in `options.cpp`: with `now` it takes effect at once, with `ride` the menu offers "Restart ride", which builds a new ride inside the running program (`restartRide`, also how a city is changed). `menu::setTours(f)` lights the Tours entry.
+`--safe=top,left,bottom,right` stands in for a phone's notch. A scripted run with `--offscreen` keeps settings only when both `ENGINE_DO` and `ENGINE_USER_DIR` are set. `9:until job=3` in `ENGINE_DO` waits for the state line to contain that. `GP_EXITS=2` lists the exits of small junctions too. `ENGINE_DO`'s `shot` is black in a browser: use `web-run.mjs --do='..:shot'` there.
 
 ## Lessons
 

@@ -388,6 +388,8 @@ struct RidePort::Impl {
   geo::twowheel::LeanTracks lean;  // two-wheelers.ts:121 each two-wheeler's heading and roll, for the lean into its turns
   std::vector<RideAt> ridePending;  // this frame's two-wheelers, their riders drawn after CrowdFleet::begin (which zeroes the frame's instances)
   bool ridersFitted = false;  // the machines rebuilt round the first rider body of each pose (two-wheelers.ts:153), once those bodies are baked
+  gp::Litter litter; Ref<Shader> litterSh;
+  Ref<Shader> litterShader() { if (litterSh.is_null()) { litterSh.instantiate(); litterSh->set_code(String(("shader_type spatial;\nrender_mode unshaded, cull_back, depth_draw_opaque, fog_disabled;\n" + litter.defines(0, true) + "#include \"res://shaders/port/facade-material.gdshaderinc\"\n").c_str())); } return litterSh; }
   gp::Rain rain; gp::SignalLamps lamps; Node3D* simRoot = nullptr;
   std::unique_ptr<cityport::CrowdFleet> crowdF;  // crowd_port.cpp: real avatarkit bodies for the walkers and the rider (null with GP_CROWDBOXES=1: the box placeholders)
   StatuePool* statuePool = nullptr;  // statues_port.cpp: the GLB statues on their pedestals and Versailles's vases, a child of simRoot (null with GP_NOSTATUES=1)
@@ -816,7 +818,11 @@ void RidePort::_job() {
     if (!m.simpleGround) { geo::ProfTimer pt("ground.init"); m.ground.init(m.buildCity, m.root); m.env.coversBuilding = m.ground.coversBuildingFn(); m.env.housesLayer = m.ground.houses.on(); m.ground.city->streetsForget = !std::getenv("GP_NOSTREETFORGET"); }
     if (!m.simpleGround) m.ground.midRing = std::getenv("GP_NOLMRING") ? 0 : gq::cfg().midRing;  // game.ts:838 (before the start tiles: their point entries are ring landmarks)
     if (!m.simpleGround) { m.shop.init(m.ground.paris, m.root); m.ground.signs.setShopRegistry(m.shop.registry()); }  // shop-interiors.ts: the facade shader's SHOP_IM (quality.h shopInteriors; GP_NOINTERIORS=1 off)
-    if (!m.simpleGround) { geo::ProfTimer pt("veg.init"); m.veg.init(m.buildCity, m.root); if (!m.veg.error.empty()) UtilityFunctions::printerr(String("RidePort veg: ") + m.veg.error.c_str()); }
+    if (!m.simpleGround && gq::cfg().litter && !std::getenv("GP_NOLITTER") && idx["origin"].type == geo::Json::Obj) try {   // litter-glsl.ts setLitterPlace
+      const std::string reg = idx["region"].type == geo::Json::Str && idx["region"].s == "paris" ? "paris" : "san-francisco";
+      m.litter.init(geo::Json::parse(geo::cityReadFile(m.root + "/port/assets/litter/litter.json")), reg, {idx["origin"]["lat"].n, idx["origin"]["lon"].n}, tc::load(m.root + "/port/assets/litter/tags-" + reg + ".png", false));
+    } catch (const std::exception& e) { UtilityFunctions::printerr(String("litter: ") + e.what()); }
+    if (!m.simpleGround) { geo::ProfTimer pt("veg.init"); m.veg.init(m.buildCity, m.root); if (m.litter.on) m.veg.litter = &m.litter; if (!m.veg.error.empty()) UtilityFunctions::printerr(String("RidePort veg: ") + m.veg.error.c_str()); }
     // memory: the index's `legacy` block (quay walls, garden, water, walls: ~85% of a big index) is read at setup (terrain walls) and by the ground City, which
     // holds its own copy; the two CityData copies let theirs go
     // the ground City read legacy.quayWalls / .water into its own structs at setup (city_state.hpp:433, :468) and never reads them again: they go too
@@ -1166,6 +1172,7 @@ void RidePort::_process(double delta) {
     m.groundMat->set_shader(ResourceLoader::get_singleton()->load("res://shaders/ground_simple.gdshader"));
     m.shader = ResourceLoader::get_singleton()->load("res://shaders/port/facade-material.gdshader");
     if (m.atlasImage.is_valid()) m.atlasTex = ImageTexture::create_from_image(m.atlasImage);
+    if (m.litter.on) m.gmats.litter = &m.litter;
     m.gmats.atlas = m.atlasTex; m.gmats.paris = m.ground.paris;
     if (!m.simpleGround) if (Node3D* sea = gp::distantSeaNode(m.rideCity, m.gmats)) add_child(sea);  // city.ts:2597 distantSea: the open sea, owned by the city (ground_port.h)
     if (m.farGrid) { m.farGround.reset(new gp::FarGround(std::move(*m.farGrid), m.TILE, gq::cfg().farGroundChunk)); m.farGrid.reset(); if (m.farGround->empty()) m.farGround.reset(); }  // city.ts:2596 distantGround past the tiles
@@ -1360,6 +1367,7 @@ void RidePort::_process(double delta) {
     if (!m.rain.on() && m.simRoot && !std::getenv("GP_NORAIN")) m.rain.build(m.simRoot);
     const Vector3 cp = cam->get_global_position(); m.rain.step(paused ? 0 : delta, cp.x, cp.y, -cp.z, lk::state().d.horizon, lk::state().NIGHT);
   }
+  if (cam) { const Vector3 cp = cam->get_global_position(); m.litter.step(cp.x, -cp.z); }   // game.ts updateLeafMap
   if (cam && m.simRoot && m.signals && m.traffic) { const Vector3 cp = cam->get_global_position(); m.lamps.step(m.simRoot, *m.signals, m.traffic->clock(), nowMs() / 1000, cp.x, -cp.z); }   // game.ts:1540
   if (m.traffic && steps > 0) {
     if (cam) { const Vector3 cp = cam->get_global_position(); m.camX = cp.x; m.camZ = -cp.z; m.haveCam = true; const Vector3 cf = -cam->get_global_transform().basis.get_column(2); m.camY = cp.y; m.camFx = cf.x; m.camFy = cf.y; m.camFz = -cf.z; }  // (root flip: TS z = -Godot z)
@@ -1430,7 +1438,7 @@ void RidePort::_process(double delta) {
         if (m.crowdF) m.crowdF->dropDinerSeats((long)it->first.first * 100003L + it->first.second);  // cafe-diners.ts dropTile
         gp::entDropTile(m.simRoot, (long)it->first.first * 100003L + it->first.second);  // street-entertainers.ts layer release
         if (m.farGround) m.farGround->tileOut(it->first.first, it->first.second);  // the far ground's cells come back where the tile's own ground went
-        m.lamps.drop(it->first.first, it->first.second); m.tiles.erase(it); m.unloaded++;
+        m.lamps.drop(it->first.first, it->first.second); m.litter.drop(it->first.first, it->first.second); m.tiles.erase(it); m.unloaded++;
         break;
       }
     }
@@ -1449,7 +1457,7 @@ void RidePort::_process(double delta) {
         if (dist(k) > view_ring + gq::cfg().viewKeep) { std::lock_guard<std::mutex> lk(m.mu); m.claimed.erase(k); m.dropped++; continue; }
         for (auto& pg : t->pages) m.pageTex[pg.first] = ImageTexture::create_from_image(pg.second);
         m.gmats.addImages(t->extra.images);
-        m.lamps.put(k.first, k.second, std::move(t->extra.heads)); m.litTiles.insert(k); for (double id : t->extra.lit) m.litIds.insert(id);  // city.lit / litTiles: published for the signals (city.ts:3893)
+        m.litter.put(k.first, k.second, std::move(t->veg.fall)); m.lamps.put(k.first, k.second, std::move(t->extra.heads)); m.litTiles.insert(k); for (double id : t->extra.lit) m.litIds.insert(id);  // city.lit / litTiles: published for the signals (city.ts:3893)
         m.curRoot = memnew(Node3D);
         m.curRoot->set_name(String::num_int64(k.first) + "_" + String::num_int64(k.second));
         add_child(m.curRoot);
@@ -1466,7 +1474,8 @@ void RidePort::_process(double delta) {
           auto it = m.mats.find(md.style);
           if (it == m.mats.end()) {
             const bool shopIM = m.shop.wants(md.style);
-            Ref<ShaderMaterial> nm; nm.instantiate(); nm->set_shader(shopIM ? m.shop.shader() : m.shader);
+            Ref<ShaderMaterial> nm; nm.instantiate(); const bool ltW = m.litter.on && !(md.style.size() > 4 && md.style.compare(md.style.size() - 4, 4, "-far") == 0);   // facade-material.ts:1091 litterWalls
+            nm->set_shader(shopIM ? m.shop.shader(ltW ? m.litter.defines(0, true) : "") : ltW ? m.litterShader() : m.shader); if (ltW) m.litter.bind(nm, 0, true);
             const std::string page = geo::wallPageOf(md.style);
             std::string stone = page; if (stone.size() > 4 && stone.compare(stone.size() - 4, 4, "-far") == 0) stone.resize(stone.size() - 4);
             const Vector2 sp = stonePage(stone); const auto gl = glassLook(stone);

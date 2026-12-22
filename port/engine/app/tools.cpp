@@ -165,7 +165,7 @@ bool rideKey(int k, bool down, int mods) {
   { bool &l = leftKey, &r = rightKey; const bool L = k == SAPP_KEYCODE_LEFT || k == SAPP_KEYCODE_A, R = k == SAPP_KEYCODE_RIGHT || k == SAPP_KEYCODE_D; if ((L || R) && !command) { (L ? l : r) = down; ride->hold((int)r - (int)l); if (down) ride->steer(L ? -1 : 1); return true; } }
   if (!down || command) return false;
   switch (k) {
-    case SAPP_KEYCODE_Y: if (!ride->accept()) note("No order waiting"); return true; case SAPP_KEYCODE_X: note(ride->decline() ? "Order declined" : "No order to decline"); return true; case SAPP_KEYCODE_E: if (ride->eat()) note("You ate the order"); return true;
+    case SAPP_KEYCODE_Y: if (!ride->accept()) note("No order waiting"); return true; case SAPP_KEYCODE_X: note(ride->decline() ? "Order declined" : "No order to decline"); return true; case SAPP_KEYCODE_E: ride->eat(); return true;
     case SAPP_KEYCODE_H: ride->firstPerson = !ride->firstPerson; settings::set("view", std::string(ride->firstPerson ? "first" : "chase")); note(ride->firstPerson ? "First-person view" : "Chase view"); return true;
     case SAPP_KEYCODE_K: tap('k'); return true; case SAPP_KEYCODE_S: ride->steer(0); return true; case SAPP_KEYCODE_U: ride->steer(2); return true;
     case SAPP_KEYCODE_UP: tap('+'); return true; case SAPP_KEYCODE_DOWN: tap('-'); return true;

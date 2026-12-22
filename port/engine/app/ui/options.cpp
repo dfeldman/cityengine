@@ -55,6 +55,7 @@ static const std::vector<Switch>& switches() {
     {"entertainers", "World", "Street entertainers", true, {{"entertainers", 1}}, ON(c.entertainers)},
     {"terraces", "World", "Caf\u00e9 terraces", true, {{"terraces", 1}, {"cafeDiners", 1}}, ON(c.terraces)},
     {"statues", "World", "Statues", true, {{"statues", 1}, {"vases", 1}}, ON(c.statues)},
+    {"litter", "World", "Litter, leaves and graffiti", true, {{"litter", 1}}, ON(c.litter)},
     {"posters", "World", "Posters and street ads", true, {{"affiches", 1}}, ON(c.affiches)},
     {"shop_signs", "World", "Shop and street signs", true, {{"shopSigns", 1}}, ON(c.shopSigns)},
     {"road_signs", "World", "Road signs", true, {{"roadSigns", 1}}, ON(c.roadSigns)},

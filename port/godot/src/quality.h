@@ -83,6 +83,7 @@ struct Cfg {
   double balloonRange = 3000;   // metres: a balloon is built / moved only within this of the rider (mobile 1200)
   bool ivy = true;              // building-ivy.ts: ivy over chosen walls of generic buildings (city_buildings.hpp, ground_port.h part "ivy:<tile>"); GP_NOIVY=1 kills it
   double ivyRange = 0;           // metres: visibility_range_end on the ivy meshes; 0 = always drawn. mobile 140
+  bool litter = true;           // litter-glsl.ts: rubbish, fallen leaves, mud and graffiti (litter_port.h); game.ts: the High tier only
   bool affiches = true;         // affiches.ts, posters.ts: the street ads and the columns' posters (affiches_port.h)
   bool mosaics = true;          // street-mosaics.ts: tiled tricolore / cocarde inlays in the Paris pavement (mosaics_port.cpp, Paris only); GP_NOMOSAICS=1 kills them
   double mosaicLift = 0.1;      // street-mosaics.ts MOSAICS.lift: a piece's height over the ground, metres (Godot has no polygon offset: BJS_ZBIAS in the shader does the rest)
@@ -169,7 +170,7 @@ inline Cfg mobile() {
   c.cliffBlockShare = 0.4;      // half the crags (10 tris each): the rock cells stay
   c.blobRange = 70;
   c.leafNear = 14; c.leafFar = 40;  // the fleck noise is the costly fragment work: close only, a plain ellipse beyond
-  c.leafShade = 0; c.lmShadow = 0;  // game.ts:329 tier.ao false (phone, Auto) adds 'shadows' to off: city.ts:7019 lays no baked shade; the blobs (life.ts) stay, nearer
+  c.litter = false; c.leafShade = 0; c.lmShadow = 0;  // game.ts:329 tier.ao false (phone, Auto) adds 'shadows' to off: city.ts:7019 lays no baked shade; the blobs (life.ts) stay, nearer
   c.lmShadowMaxParts = 120;     // fewer, coarser hulls: a model of many small parts casts one hull
   c.cafeDinerBodies = 3; c.cafeDinerMax = 60; c.cafeDinerRange = 70; c.entertainerRange = 90;  // a phone: the bodies are 5 variants of ~1.3 k triangles; the nearest few dozen only
   c.groundStride = 2;           // tier.ts:144 ultra groundStride 2: a quarter of the far ground's vertices
@@ -207,10 +208,12 @@ inline bool setField(Cfg& c, const std::string& k, double v) {
   else if (k == "mosaicLift") c.mosaicLift = v;
   else if (k == "shopInteriors") c.shopInteriors = v != 0;
   else if (k == "grass") c.grass = (int)v; else if (k == "grassNear") c.grassNear = (int)v;
+  else if (k == "litter") c.litter = v != 0;
   else if (k == "affiches") c.affiches = v != 0;
   else if (k == "mosaics") c.mosaics = v != 0; else if (k == "mosaicSquare") c.mosaicSquare = v;
   else if (k == "dogs") c.dogs = v != 0; else if (k == "dogMax") c.dogMax = (int)v; else if (k == "flags") c.flags = v != 0; else if (k == "flagSegs") c.flagSegs = (int)v; else if (k == "flagWind") c.flagWind = v; else if (k == "statues") c.statues = v != 0; else if (k == "vases") c.vases = v != 0; else if (k == "statueRange") c.statueRange = v; else if (k == "statueMaxLoaded") c.statueMaxLoaded = (int)v; else if (k == "statueMaxPlaced") c.statueMaxPlaced = (int)v; else if (k == "statueLodMin") c.statueLodMin = (int)v;
   else if (k == "aircraft") c.aircraft = v != 0; else if (k == "aircraftScale") c.aircraftScale = v; else if (k == "birds") c.birds = v != 0; else if (k == "birdCap") c.birdCap = (int)v; else if (k == "birdDraw") c.birdDraw = v; else if (k == "critters") c.critters = v != 0; else if (k == "critterCap") c.critterCap = (int)v; else if (k == "critterDraw") c.critterDraw = v;
+  else if (k == "quickmarks") c.quickmarks = (int)v; else if (k == "rotors") c.rotors = (int)v; else if (k == "clockHands") c.clockHands = (int)v;
   else if (k == "trees") c.trees = v != 0; else if (k == "plants") c.plants = v != 0; else if (k == "parked") c.parked = v != 0; else if (k == "trams") c.trams = v != 0; else if (k == "lamps") c.lamps = v != 0; else if (k == "surf") c.surf = v != 0;
   else return false;
   return true;

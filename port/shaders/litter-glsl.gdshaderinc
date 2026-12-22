@@ -11,7 +11,7 @@ uniform vec4 ltAmt[LT_ZONES]; // litter, tags, leaves (already the season's)
 uniform vec4 ltBase; // the same three for the rest of the city, and the zone count
 // litter-glsl.ts:207
 #if LITTER_WALLS > 0
-uniform sampler2D tagTex : filter_linear_mipmap, repeat_disable;
+uniform sampler2D tagTex : filter_linear, repeat_disable;
 #endif
 #if LITTER_SITE != 0
 uniform sampler2D leafTex : filter_linear, repeat_enable; // render/leaf-map.ts: the fall from the trees round the rider, wrapping every 112 m
