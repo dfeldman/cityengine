@@ -1,0 +1,16 @@
+#!/usr/bin/env python3
+"""web-index.py : port/build/web/index.txt, "size key" a line: what datafs.hpp's stat and list answer from in the browser. The files the packs hold (port/build/packs/lists) but for city tiles, which are only ever read, plus all that sits beside them."""
+import glob, os, re
+R = os.path.abspath(os.path.dirname(__file__) + '/../../..'); H = os.path.expanduser('~')
+KITS = {'kits/assetkit/': os.environ.get('ASSETKIT_DIR', H + '/assetkit') + '/', 'kits/avatarkit/': H + '/avatarkit/'}
+def disk(k): return next((d + k[len(p):] for p, d in KITS.items() if k.startswith(p)), R + '/' + k)
+keys = {l.strip() for f in glob.glob(R + '/port/build/packs/lists/*.txt') for l in open(f)}; keys = {k for k in keys if k and not re.search(r'/v3/-?\d+_-?\d+\.', k)}
+for d in {os.path.dirname(k) for k in keys} | {'port/assets'}:
+    if d.endswith('/v3') or not os.path.isdir(disk(d)): continue
+    for n in os.listdir(disk(d)):
+        if n[0] != '.' and os.path.isfile(disk(d) + '/' + n): keys.add(d + '/' + n)
+os.makedirs(R + '/port/build/web', exist_ok=True); n = 0
+with open(R + '/port/build/web/index.txt', 'w') as o:
+    for k in sorted(keys):
+        if os.path.isfile(disk(k)): o.write('%d %s\n' % (os.path.getsize(disk(k)), k)); n += 1
+print('web index: %d files' % n)

@@ -4,7 +4,7 @@ static void onFrame() {
   app::Args& a = app::args(); a.w = sapp_width(); a.h = sapp_height(); if (!app::step(sapp_frame_duration())) { sapp_quit(); return; }
   eng::renderFrame(a.w, a.h, app::now()); app::rendered(); eng::stats.frames++; if (godot::SceneTree::get()->quitting) sapp_quit();
 }
-static void onCleanup() { app::stop(); eng::renderShutdown(); }
+static void onCleanup() { std::printf("ENGINE-EXIT %d\n", app::exitCode()); std::fflush(stdout); app::stop(); eng::renderShutdown(); }
 static void onEvent(const sapp_event* e) {
   auto map = [](sapp_keycode k) { switch (k) { case SAPP_KEYCODE_W: return app::Key::W; case SAPP_KEYCODE_A: return app::Key::A; case SAPP_KEYCODE_S: return app::Key::S; case SAPP_KEYCODE_D: return app::Key::D; case SAPP_KEYCODE_Q: return app::Key::Q; case SAPP_KEYCODE_E: return app::Key::E; case SAPP_KEYCODE_LEFT_SHIFT: case SAPP_KEYCODE_RIGHT_SHIFT: return app::Key::SHIFT; default: return app::Key::N; } };
   static bool drag = false;

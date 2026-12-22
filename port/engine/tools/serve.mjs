@@ -1,0 +1,25 @@
+// Development server for the web build: node port/engine/tools/serve.mjs [--port=5230] [--shots=DIR]
+// /            port/build/engine-web, with the headers threads need (COOP, COEP)
+// /data/<key>  loose files by datafs key: public/, port/, data/, tools/ from the repo, kits/<kit>/ from the kits. A static host needs the same layout.
+import { createServer } from 'node:http'; import { createReadStream, statSync, writeFileSync, mkdirSync } from 'node:fs'; import { resolve, join, sep, basename } from 'node:path'; import { fileURLToPath } from 'node:url'; import { homedir } from 'node:os'; import { createGzip } from 'node:zlib'
+const REPO = resolve(fileURLToPath(import.meta.url), '../../../..'), opt = Object.fromEntries(process.argv.slice(2).map(a => a.replace(/^--/, '').split('='))), PORT = +(opt.port ?? process.env.PORT ?? 5230), SHOTS = opt.shots
+const ROOTS = { public: REPO + '/public', port: REPO + '/port', data: REPO + '/data', tools: REPO + '/tools', src: REPO + '/src' }, KITS = { assetkit: process.env.ASSETKIT_DIR || homedir() + '/assetkit', avatarkit: homedir() + '/avatarkit' }
+const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript', wasm: 'application/wasm', json: 'application/json', txt: 'text/plain', png: 'image/png', webp: 'image/webp', jpg: 'image/jpeg' }, GZ = new Set(['json', 'js', 'wasm', 'txt', 'bin', 'html'])
+function under(root, rel) { const p = resolve(root, rel); return p === root || p.startsWith(root + sep) ? p : null }
+function file(url) {
+  const p = decodeURIComponent(url.split('?')[0]).split('/').filter(Boolean)
+  if (p.some(x => x === '..' || x === '.git' || x.startsWith('.env'))) return null
+  if (p[0] !== 'data') return under(REPO + '/port/build/engine-web', p.length ? p.join('/') : 'cityride.html')
+  if (p[1] === 'kits') return KITS[p[2]] ? under(KITS[p[2]], p.slice(3).join('/')) : null
+  return ROOTS[p[1]] ? under(ROOTS[p[1]], p.slice(2).join('/')) : null
+}
+createServer((q, r) => {
+  const H = { 'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Embedder-Policy': 'require-corp', 'Cross-Origin-Resource-Policy': 'same-origin', 'Cache-Control': 'no-cache' }
+  if (q.method === 'POST' && SHOTS && q.url.startsWith('/shot/')) { const b = []; q.on('data', d => b.push(d)).on('end', () => { mkdirSync(SHOTS, { recursive: true }); writeFileSync(join(SHOTS, basename(decodeURIComponent(q.url.slice(6)))), Buffer.concat(b)); r.writeHead(204, H); r.end() }); return }
+  let f = null, st = null; try { f = file(q.url); st = f && statSync(f) } catch { }
+  if (!st || !st.isFile()) { r.writeHead(404, H); r.end(); return }
+  const tag = `"${st.size.toString(36)}-${Math.round(st.mtimeMs).toString(36)}"`; H.ETag = tag; if (q.headers['if-none-match'] === tag) { r.writeHead(304, H); r.end(); return }
+  const ext = f.slice(f.lastIndexOf('.') + 1); H['Content-Type'] = TYPES[ext] ?? 'application/octet-stream'
+  const gz = GZ.has(ext) && st.size > 1024 && /gzip/.test(q.headers['accept-encoding'] ?? ''); if (gz) H['Content-Encoding'] = 'gzip'; else H['Content-Length'] = st.size
+  r.writeHead(200, H); if (q.method === 'HEAD') { r.end(); return } const s = createReadStream(f); s.on('error', () => r.destroy()); gz ? s.pipe(createGzip({ level: 1 })).pipe(r) : s.pipe(r)
+}).listen(PORT, '127.0.0.1', () => console.log(`http://localhost:${PORT}/?ride&city=paris-centre`))

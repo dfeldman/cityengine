@@ -172,8 +172,8 @@ class Assets {
     Ref<Image> im = tc::load(path);
     if (im.is_valid() && !im->is_empty()) {
       t = ImageTexture::create_from_image(im);
-      std::ifstream f(path, std::ios::binary | std::ios::ate);
-      if (stats) { stats->texs++; stats->texBytes += (long)(f ? (long)f.tellg() : 0); }
+      geo::datafs::Info f; geo::datafs::stat(path, f);
+      if (stats) { stats->texs++; stats->texBytes += (long)f.size; }
     }
     texCache[path] = t;
     return t;
@@ -239,7 +239,7 @@ class Assets {
     G.ok = G.lod[0].is_valid();
     if (stats) {
       stats->gens++; stats->genUs += (long)std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - t0).count();
-      struct stat st; if (stat((gi.texDir + "/../" + file).c_str(), &st) == 0) stats->genSkippedBytes += (long)st.st_size;
+      geo::datafs::Info st; if (geo::datafs::stat(gi.texDir + "/../" + file, st)) stats->genSkippedBytes += (long)st.size;
     }
     return G;
   }

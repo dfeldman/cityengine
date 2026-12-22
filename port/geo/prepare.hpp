@@ -205,7 +205,7 @@ struct Restyles {  // landmarks.ts:537 `restyles` for a manifest: ids, name matc
     }
     return out;
   }
-  static constexpr size_t STYLE_ONLY = (size_t)1 << 40;  // flag on an entry index: this entry with height/eaves/levels/dropParts removed
+  static constexpr size_t STYLE_ONLY = (size_t)1 << (sizeof(size_t) * 8 - 1);  // flag on an entry index: this entry with height/eaves/levels/dropParts removed
 };
 }  // namespace lm
 

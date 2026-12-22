@@ -87,7 +87,7 @@ static void rideStep() {
   if (!st.get("error", "").str().s.empty()) { std::fprintf(stderr, "RIDE error: %s\n", st.get("error", "").str().s.c_str()); quit(1); return; }
   if (s.rideSmoke > 0) {
     if (n("sim_s") >= s.memNext) { s.memNext += 60; sayMemt(st); if (st.has("dbg")) say("RIDE-SIZES sim=%.0f %s", {st.get("sim_s", 0), st.get("dbg", "")}); }
-    if (n("sim_s") >= s.rideSmoke) { const bool bad = n("nan_frames") > 0 || n("stalls") > 0 || n("dist_m") < 10; sayRide(st, bad, s.wall0, s.gpuSum, s.gpuMax, s.cpuSum, s.n); quit(bad ? 1 : 0); }
+    if (n("sim_s") >= s.rideSmoke) { const bool bad = n("nan_frames") > 0 || n("stalls") > 0 || n("dist_m") < 10 || eng::stats.gpuErrors > 0 || (eng::stats.missingShaders > 0 && A.mode != HEADLESS); sayRide(st, bad, s.wall0, s.gpuSum, s.gpuMax, s.cpuSum, s.n); quit(bad ? 1 : 0); }
   } else if (!s.rideShot.empty()) {
     if (s.shotI >= s.times.size()) { quit(0); return; }
     if (s.settle < 0) { if (n("sim_s") >= s.times[s.shotI]) { r->set_paused(true); s.settle = 0; } }
@@ -138,7 +138,6 @@ void start(int argc, char** argv) {
 bool step(double dt) {
   SceneTree* t = SceneTree::get(); t->root->set_size(Vector2i(A.w, A.h)); t->process(dt);
   if (s.rideMode) rideStep(); else flyStep(dt);
-  if (std::getenv("ENGINE_TEST2D")) { eng::Vert2D a{100, 100, 0, {255, 0, 0, 200}}, b{200, 100, 0, {0, 255, 0, 200}}, c{100, 200, 0, {0, 0, 255, 200}}; eng::draw2D({a, b, c}); }
   if (s.framesAfter > 0 && ++s.framesAfter == 8) s.pendingShot = s.shot;
   return !t->quitting;
 }

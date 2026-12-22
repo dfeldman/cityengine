@@ -6,6 +6,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstring>
+#include "../v8_fma.hpp"
 
 #if defined(__clang__)
 #define AK_V8_FMA _Pragma("clang fp contract(on)")
@@ -34,7 +35,7 @@ inline double asin(double x) {  // e_asin.c
   double t = 0, w, p, q, c, r, s;
   int32_t hx = hi(x), ix = hx & EXP_SIGNIF_BITS;
   if (ix >= 0x3ff00000) {
-    if (((ix - 0x3ff00000) | lo(x)) == 0) return x * pio2_hi + x * pio2_lo;
+    if (((ix - 0x3ff00000) | lo(x)) == 0) return V8_MADD(x, pio2_hi, x * pio2_lo);
     return (x - x) / (x - x);
   } else if (ix < 0x3fe00000) {
     if (ix < 0x3e400000) {
@@ -42,25 +43,25 @@ inline double asin(double x) {  // e_asin.c
     } else {
       t = x * x;
     }
-    p = t * (pS0 + t * (pS1 + t * (pS2 + t * (pS3 + t * (pS4 + t * pS5)))));
-    q = 1.0 + t * (qS1 + t * (qS2 + t * (qS3 + t * qS4)));
+    p = t * V8_MADD(t, V8_MADD(t, V8_MADD(t, V8_MADD(t, V8_MADD(t, pS5, pS4), pS3), pS2), pS1), pS0);
+    q = V8_MADD(t, V8_MADD(t, V8_MADD(t, V8_MADD(t, qS4, qS3), qS2), qS1), 1.0);
     w = p / q;
-    return x + x * w;
+    return V8_MADD(x, w, x);
   }
   w = 1.0 - std::fabs(x);
   t = w * 0.5;
-  p = t * (pS0 + t * (pS1 + t * (pS2 + t * (pS3 + t * (pS4 + t * pS5)))));
-  q = 1.0 + t * (qS1 + t * (qS2 + t * (qS3 + t * qS4)));
+  p = t * V8_MADD(t, V8_MADD(t, V8_MADD(t, V8_MADD(t, V8_MADD(t, pS5, pS4), pS3), pS2), pS1), pS0);
+  q = V8_MADD(t, V8_MADD(t, V8_MADD(t, V8_MADD(t, qS4, qS3), qS2), qS1), 1.0);
   s = std::sqrt(t);
   if (ix >= 0x3FEF3333) {
     w = p / q;
-    t = pio2_hi - (2.0 * (s + s * w) - pio2_lo);
+    t = pio2_hi - (2.0 * V8_MADD(s, w, s) - pio2_lo);
   } else {
     w = s;
     w = setLo(w, 0);
-    c = (t - w * w) / (s + w);
+    c = V8_MADD(-w, w, t) / (s + w);
     r = p / q;
-    p = 2.0 * s * r - (pio2_lo - 2.0 * c);
+    p = V8_MADD(2.0 * s, r, -(pio2_lo - 2.0 * c));
     q = pio4_hi - 2.0 * w;
     t = pio4_hi - (p - q);
   }
@@ -92,9 +93,9 @@ inline double exp(double x) {  // e_exp.c
       lo_ = ln2LO[xsb];
       k = 1 - xsb - xsb;
     } else {
-      k = (int32_t)(invln2 * x + half[xsb]);
+      k = (int32_t)V8_MADD(invln2, x, half[xsb]);
       t = k;
-      hi_ = x - t * ln2HI[0];
+      hi_ = V8_MADD(-t, ln2HI[0], x);
       lo_ = t * ln2LO[0];
     }
     x = hi_ - lo_;
@@ -104,7 +105,7 @@ inline double exp(double x) {  // e_exp.c
     k = 0;
   }
   t = x * x;
-  c = x - t * (P1 + t * (P2 + t * (P3 + t * (P4 + t * P5))));
+  c = V8_MADD(-t, V8_MADD(t, V8_MADD(t, V8_MADD(t, V8_MADD(t, P5, P4), P3), P2), P1), x);
   if (k == 0) return 1.0 - ((x * c) / (c - 2.0) - x);
   y = 1.0 - ((lo_ - (x * c) / (2.0 - c)) - hi_);
   if (k >= -1021) {
@@ -142,12 +143,12 @@ inline double log(double x) {  // e_log.c
     if (f == 0.0) {
       if (k == 0) return 0.0;
       dk = (double)k;
-      return dk * ln2_hi + dk * ln2_lo;
+      return V8_MADD(dk, ln2_hi, dk * ln2_lo);
     }
-    R = f * f * (0.5 - 0.33333333333333333 * f);
+    R = f * f * V8_MADD(-0.33333333333333333, f, 0.5);
     if (k == 0) return f - R;
     dk = (double)k;
-    return dk * ln2_hi - ((R - dk * ln2_lo) - f);
+    return V8_MADD(dk, ln2_hi, -(V8_MADD(-dk, ln2_lo, R) - f));
   }
   s = f / (2.0 + f);
   dk = (double)k;
@@ -155,17 +156,17 @@ inline double log(double x) {  // e_log.c
   i = hx - 0x6147a;
   w = z * z;
   j = 0x6b851 - hx;
-  t1 = w * (Lg2 + w * (Lg4 + w * Lg6));
-  t2 = z * (Lg1 + w * (Lg3 + w * (Lg5 + w * Lg7)));
+  t1 = w * V8_MADD(w, V8_MADD(w, Lg6, Lg4), Lg2);
+  t2 = z * V8_MADD(w, V8_MADD(w, V8_MADD(w, Lg7, Lg5), Lg3), Lg1);
   i |= j;
   R = t2 + t1;
   if (i > 0) {
     hfsq = 0.5 * f * f;
-    if (k == 0) return f - (hfsq - s * (hfsq + R));
-    return dk * ln2_hi - ((hfsq - (s * (hfsq + R) + dk * ln2_lo)) - f);
+    if (k == 0) return f - V8_MADD(-s, hfsq + R, hfsq);
+    return V8_MADD(dk, ln2_hi, -((hfsq - V8_MADD(s, hfsq + R, dk * ln2_lo)) - f));
   }
-  if (k == 0) return f - s * (f - R);
-  return dk * ln2_hi - ((s * (f - R) - dk * ln2_lo) - f);
+  if (k == 0) return V8_MADD(-s, f - R, f);
+  return V8_MADD(dk, ln2_hi, -(V8_MADD(s, f - R, -(dk * ln2_lo)) - f));
 }
 
 }  // namespace fdlibm

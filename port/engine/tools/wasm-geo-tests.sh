@@ -3,7 +3,7 @@
 # Run from anywhere:  bash port/engine/tools/wasm-geo-tests.sh [name-regex]
 #   MODE=wasm|native   wasm (default) or a clang++ baseline in port/build/wasm-tests/native
 #   J=4                builds/runs in parallel
-#   FMA=0              wasm without -DGEO_EXACT_FMA, i.e. as the game ships: ~9 tests then fail on last-bit differences (geo/v8_fma.hpp)
+#   FMA=0              wasm without -DGEO_EXACT_FMA, i.e. as the game ships: ~9 tests then fail on last-bit differences (geo/v8_fma.hpp); output in wasm-tests/nofma/
 #   EXTRA=1            also run building_test and ride_big_test (not in check.sh's list)
 # Outputs: port/build/wasm-tests/[native/]{<test>.cjs,<test>.err,<test>[_args].log,results.txt}
 # The run list, arguments and pass/fail rule are check.sh's; goldens are not generated here (check.sh does that).
@@ -14,11 +14,12 @@ MODE=${MODE:-wasm}
 ONLY=${1:-.}
 STACK=8MB          # main thread shadow stack (native main thread: 8 MB)
 THREAD_STACK=2MB   # emscripten's default is 64 KB, too small for tile parsing on workers
-NODE_STACK=7800    # V8 call stack, KB (--stack-size); must stay under ulimit -s
+NODE_STACK=${NODE_STACK:-}  # V8 call stack in KB (--stack-size). Empty = node default (~1 MB, like a browser)
 POOL=8             # city_data.hpp uses up to 8 loader threads
 INC="-Iport/geo -Iport/tests -Iport/godot/src"
 OUT=port/build/wasm-tests
 [ "$MODE" = native ] && OUT=$OUT/native
+[ "$MODE" = wasm ] && [ "${FMA:-1}" != 1 ] && OUT=$OUT/nofma
 mkdir -p "$OUT"
 
 if [ "$MODE" = wasm ]; then
@@ -29,7 +30,7 @@ if [ "$MODE" = wasm ]; then
     -sPTHREAD_POOL_SIZE=$POOL -sSTACK_OVERFLOW_CHECK=1 -Wno-pthreads-mem-growth $INC"
   [ "${FMA:-1}" = 1 ] && CXX="$CXX -DGEO_EXACT_FMA"
   EXT=.cjs   # the repo's package.json says "type": "module"
-  RUN="node --stack-size=$NODE_STACK"
+  RUN="node${NODE_STACK:+ --stack-size=$NODE_STACK}"
   # datafs_test builds its packs with std::system(), which wasm does not have: route it through node's child_process.
   cat > "$OUT/system_shim.hpp" <<'EOF'
 #include <cstdlib>

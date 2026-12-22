@@ -5,6 +5,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstring>
+#include "v8_fma.hpp"
 
 namespace geo {
 namespace fdlibm {
@@ -16,9 +17,9 @@ inline double kSin(double x, double y, int iy) {
                S4 = 2.75573137070700676789e-06, S5 = -2.50507602534068634195e-08, S6 = 1.58969099521155010221e-10;
   const uint32_t ix = hiWord(x) & 0x7fffffff;
   if (ix < 0x3e400000) { if ((int)x == 0) return x; }
-  const double z = x * x, v = z * x, r = S2 + z * (S3 + z * (S4 + z * (S5 + z * S6)));
-  if (iy == 0) return x + v * (S1 + z * r);
-  return x - ((z * (half * y - v * r) - y) - v * S1);
+  const double z = x * x, v = z * x, r = V8_MADD(z, V8_MADD(z, V8_MADD(z, V8_MADD(z, S6, S5), S4), S3), S2);
+  if (iy == 0) return V8_MADD(v, V8_MADD(z, r, S1), x);
+  return x - V8_MADD(-v, S1, V8_MADD(z, half * y - v * r, -y));
 }
 inline double kCos(double x, double y) {
   _Pragma("clang fp contract(on)")
@@ -26,12 +27,12 @@ inline double kCos(double x, double y) {
                C4 = -2.75573143513906633035e-07, C5 = 2.08757232129817482790e-09, C6 = -1.13596475577881948265e-11;
   const uint32_t ix = hiWord(x) & 0x7fffffff;
   if (ix < 0x3e400000) { if ((int)x == 0) return one; }
-  const double z = x * x, r = z * (C1 + z * (C2 + z * (C3 + z * (C4 + z * (C5 + z * C6)))));
-  if (ix < 0x3FD33333) return one - (0.5 * z - (z * r - x * y));
+  const double z = x * x, r = z * V8_MADD(z, V8_MADD(z, V8_MADD(z, V8_MADD(z, V8_MADD(z, C6, C5), C4), C3), C2), C1);
+  if (ix < 0x3FD33333) return one - (0.5 * z - V8_MADD(z, r, -(x * y)));
   double qx;
   if (ix > 0x3fe90000) qx = 0.28125; else qx = withHi(0.0, ix - 0x00200000);
   const double hz = 0.5 * z - qx, a = one - qx;
-  return a - (hz - (z * r - x * y));
+  return a - (hz - V8_MADD(z, r, -(x * y)));
 }
 // __ieee754_rem_pio2 for |x| <= 2^19*pi/2 (the medium path always refines: equivalent to fdlibm's quick check, which only skips refinement it would not do)
 inline int remPio2(double x, double* y) {

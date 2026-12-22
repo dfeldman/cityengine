@@ -1,7 +1,6 @@
 #include "veg_gen.h"
 
 #include <cctype>
-#include <dirent.h>
 
 #include "treekit.hpp"
 
@@ -11,17 +10,13 @@ static geo::treekit::SpeciesRoots g_roots[3];
 // textures/<prefix><8 hex>.<ext>: the shipped files carry a content hash
 static std::string findTex(const std::string& dir, const std::string& prefix) {
   std::string best;
-  if (DIR* d = opendir(dir.c_str())) {
-    while (dirent* e = readdir(d)) {
-      const std::string n = e->d_name;
+  for (const std::string& n : geo::datafs::list(dir)) {
       if (n.size() < prefix.size() + 9 || n.compare(0, prefix.size(), prefix) != 0) continue;
       const size_t dot = n.find('.', prefix.size());
       if (dot != prefix.size() + 8) continue;
       bool hex = true;
       for (size_t i = prefix.size(); i < dot; i++) hex = hex && std::isxdigit((unsigned char)n[i]);
       if (hex) { best = dir + "/" + n; break; }
-    }
-    closedir(d);
   }
   return best;
 }

@@ -13,3 +13,7 @@ bool platformSwapchain(sg_swapchain& s);   // false: no window
 bool platformClipZeroOne();           // clip z is 0..w
 bool platformRead(sg_image img, int w, int h, uint8_t* rgba);   // of the last committed frame
 const char* platformSlang(); bool platformCanBake();
+#ifdef __EMSCRIPTEN__
+void platformFiles();                 // before app::start: loose files over HTTP
+void platformSaved(const std::string& f);   // a picture was written
+#endif

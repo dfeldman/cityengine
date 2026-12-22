@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>City Ride</title>
+<style>html,body{margin:0;height:100%;background:#1b2430;overflow:hidden;font:15px system-ui,sans-serif;color:#dfe6ee}canvas{display:block;width:100vw;height:100vh;outline:none}#s{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;text-align:center}</style></head>
+<body><canvas id="canvas" tabindex="0"></canvas><div id="s">Loading…</div><script>
+// ?city=paris-centre&ride becomes --city=paris-centre --ride; UPPER_CASE names become environment variables
+const q = new URLSearchParams(location.search), args = [], env = {}, s = document.getElementById('s'), c = document.getElementById('canvas');
+for (const [k, v] of q) if (/^[A-Z_0-9]+$/.test(k)) env[k] = v; else args.push('--' + k + (v === '' ? '' : '=' + v));
+if (q.get('size')) { const [w, h] = q.get('size').split('x'); c.style.width = w + 'px'; c.style.height = h + 'px'; }
+c.addEventListener('contextmenu', e => e.preventDefault()); c.focus();
+var Module = { canvas: c, arguments: args, print: t => console.log(t), printErr: t => console.warn(t), setStatus: t => { s.textContent = t || ''; }, preRun: [() => { Object.assign(Module.ENV, env); for (const d of ['/user', '/shots', '/repo']) Module.FS.mkdir(d); }], onAbort: w => { s.textContent = 'The game stopped: ' + w; } };
+if (!self.crossOriginIsolated) { s.textContent = 'This page needs the COOP and COEP headers (port/engine/tools/serve.mjs sends them).'; Module = null; }
+if (!document.createElement('canvas').getContext('webgl2')) { s.textContent = 'This browser has no WebGL 2.'; Module = null; }
+</script>{{{ SCRIPT }}}</body></html>

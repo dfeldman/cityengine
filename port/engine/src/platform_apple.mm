@@ -19,6 +19,7 @@ void platformReady() {}
 bool platformSwapchain(sg_swapchain& s) { if (!window) return false; s = sglue_swapchain(); return true; }
 bool platformClipZeroOne() { return true; }
 bool platformRead(sg_image img, int w, int h, uint8_t* out) {
+  if (!img.id) return false;
   @autoreleasepool {
     const sg_mtl_image_info i = sg_mtl_query_image_info(img); id<MTLTexture> t = (__bridge id<MTLTexture>)i.tex[i.active_slot]; id<MTLCommandQueue> q = (__bridge id<MTLCommandQueue>)sg_mtl_command_queue(); if (!t || !q) return false;
     const NSUInteger row = (NSUInteger)w * 4; id<MTLBuffer> b = [t.device newBufferWithLength:row * (NSUInteger)h options:MTLResourceStorageModeShared]; id<MTLCommandBuffer> c = [q commandBuffer]; id<MTLBlitCommandEncoder> e = [c blitCommandEncoder];

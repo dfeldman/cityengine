@@ -8,7 +8,9 @@
 // GP_FILELOG=1 prints each path once, with where it came from: `GP_FILE <rel> <pack id|disk|missing> <bytes>`.
 #include <zlib.h>
 #undef FAR  // (zconf.h defines FAR empty; geo uses FAR as a name: street_extras.hpp)
+#include <dirent.h>
 #include <fcntl.h>
+#include <sys/stat.h>
 #include <unistd.h>
 
 #include <atomic>
@@ -136,6 +138,11 @@ struct State {
   std::vector<std::shared_ptr<Pack>> packs;  // newest first
   std::string root;                          // the loose-file fallback ("" = none)
   bool diskFallback = true;
+  // The browser: loose files come over HTTP by their key ("public/...", "kits/assetkit/..."). HTTP lists no folders and a
+  // size costs a request, so `index` (size by key, from setIndex) answers stat and list. Set both before any thread reads.
+  bool (*fetch)(const std::string& key, std::string& out) = nullptr;
+  std::unordered_map<std::string, uint64_t> index;
+  std::unordered_map<std::string, std::vector<std::string>> folders;
   // Data outside the repo (the avatar and asset kits) as pack entries: absolute prefix -> pack key prefix. The defaults
   // match the kit roots the port hard-codes (avatarkit/assets.hpp, veg_port.h, statues_port.cpp); ASSETS.md.
   std::vector<std::pair<std::string, std::string>> aliases = {
@@ -226,6 +233,7 @@ inline bool read(const std::string& path, std::string& out) {
       if (p->has(rel)) { const bool ok = p->read(rel, out); logOnce(s, rel, ok ? p->id.c_str() : "corrupt", ok ? out.size() : 0); return ok; }
   if (!s.diskFallback && !absOutside) { logOnce(s, rel, "missing", 0); return false; }
   const std::string disk = absOutside ? path : !kitDisk.empty() ? kitDisk : (s.root.empty() ? rel : s.root + "/" + rel);
+  if (s.fetch && !absOutside) { const bool ok = s.fetch(rel, out); logOnce(s, rel, ok ? "http" : "missing", ok ? out.size() : 0); return ok; }
   std::ifstream f(disk, std::ios::binary);
   if (!f) { logOnce(s, rel, "missing", 0); return false; }
   std::stringstream ss; ss << f.rdbuf(); out = ss.str();
@@ -233,17 +241,52 @@ inline bool read(const std::string& path, std::string& out) {
   return true;
 }
 
-/** True when `path` can be read (a pack entry or a loose file). */
-inline bool exists(const std::string& path) {
+struct Info { uint64_t size = 0; int64_t mtime = 0; };
+/** Size and time of `path` without reading it (time 0 for a pack entry and over HTTP). False when it cannot be read. */
+inline bool stat(const std::string& path, Info& out) {
   if (path.empty()) return false;
   State& s = state();
-  std::shared_lock<std::shared_mutex> l(s.mu);
-  std::string rel, kitDisk;
-  const bool outside = outsideKey(s, path, rel, kitDisk);
-  if (!outside) for (auto& p : s.packs) if (p->has(rel)) return true;
-  if (!s.diskFallback && !outside) return false;
-  std::ifstream f(outside ? path : !kitDisk.empty() ? kitDisk : (s.root.empty() ? rel : s.root + "/" + rel));
-  return (bool)f;
+  std::string rel, kitDisk; bool outside;
+  { std::shared_lock<std::shared_mutex> l(s.mu);
+    outside = outsideKey(s, path, rel, kitDisk);
+    // the loose file first: the texture cache's keys carry its time, and a mounted pack must not change them
+    if (s.diskFallback || outside) {
+      if (s.fetch && !outside) { auto it = s.index.find(rel); if (it != s.index.end()) { out.size = it->second; out.mtime = 0; return true; } }
+      else { struct ::stat sb; if (::stat((outside ? path : !kitDisk.empty() ? kitDisk : (s.root.empty() ? rel : s.root + "/" + rel)).c_str(), &sb) == 0) { out.size = (uint64_t)sb.st_size; out.mtime = (int64_t)sb.st_mtime; return true; } }
+    }
+    if (outside) return false;
+    for (auto& p : s.packs) { auto it = p->entries.find(rel); if (it != p->entries.end()) { out.size = it->second.usize; out.mtime = 0; return true; } }
+    if (!s.fetch || !s.diskFallback) return false; }
+  std::string b; if (!read(path, b)) return false;   // newer than the index
+  out.size = b.size(); out.mtime = 0; return true;
+}
+
+/** True when `path` can be read (a pack entry or a loose file). */
+inline bool exists(const std::string& path) { Info i; return stat(path, i); }
+
+/** The file names in a folder: loose files and pack entries. */
+inline std::vector<std::string> list(const std::string& dir) {
+  State& s = state(); std::shared_lock<std::shared_mutex> l(s.mu);
+  std::string rel, kitDisk; const bool outside = outsideKey(s, dir, rel, kitDisk); std::set<std::string> v;
+  if (s.fetch && !outside) { auto it = s.folders.find(rel); if (it != s.folders.end()) v.insert(it->second.begin(), it->second.end()); }
+  else if (s.diskFallback || outside) {
+    if (DIR* d = ::opendir((outside ? dir : !kitDisk.empty() ? kitDisk : (s.root.empty() ? rel : s.root + "/" + rel)).c_str())) {
+      while (dirent* e = ::readdir(d)) if (e->d_name[0] != '.') v.insert(e->d_name);
+      ::closedir(d);
+    }
+  }
+  if (!outside) for (auto& p : s.packs) for (auto& e : p->entries) if (e.first.size() > rel.size() + 1 && e.first[rel.size()] == '/' && e.first.compare(0, rel.size(), rel) == 0 && e.first.find('/', rel.size() + 1) == std::string::npos) v.insert(e.first.substr(rel.size() + 1));
+  return {v.begin(), v.end()};
+}
+
+/** Read loose files with `f`; `text` is the index, a "size key" line a file (engine/tools/web-index.py). */
+inline void setFetch(bool (*f)(const std::string&, std::string&), const std::string& text) {
+  State& s = state(); std::unique_lock<std::shared_mutex> l(s.mu); s.fetch = f;
+  for (size_t a = 0; a < text.size();) {
+    size_t e = text.find('\n', a); if (e == std::string::npos) e = text.size(); const size_t sp = text.find(' ', a);
+    if (sp < e) { const std::string k = text.substr(sp + 1, e - sp - 1); s.index[k] = std::strtoull(text.c_str() + a, nullptr, 10); const size_t q = k.rfind('/'); if (q != std::string::npos) s.folders[k.substr(0, q)].push_back(k.substr(q + 1)); }
+    a = e + 1;
+  }
 }
 
 /** Pack sweep (main.gd --pack-sweep, ASSETS.md Inventory): while on, the ride streams round this tile instead of the

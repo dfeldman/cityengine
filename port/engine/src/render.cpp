@@ -222,7 +222,7 @@ static void makeRT(RT& r, int w, int h, sg_pixel_format f, int samples, bool res
   if (r.img.id && r.w == w && r.h == h) return; freeRT(r); r.w = w; r.h = h; sg_image_desc d{}; d.width = w; d.height = h; d.pixel_format = f; d.sample_count = samples; const bool z = f == DEPTH; d.usage.color_attachment = !z; d.usage.depth_stencil_attachment = z; d.usage.resolve_attachment = resolve; r.img = sg_make_image(&d);
   sg_view_desc v{}; if (z) v.depth_stencil_attachment.image = r.img; else v.color_attachment.image = r.img; r.att = sg_make_view(&v); if (!z && samples == 1) { v = {}; v.texture.image = r.img; r.tex = sg_make_view(&v); } if (resolve) { v = {}; v.resolve_attachment.image = r.img; r.res = sg_make_view(&v); }
 }
-static RT color, colorMS, depth, glow[GLOW_LEVELS], ldr[2], outRT; static int lastSamples = 0;
+static RT color, colorMS, depth, glow[GLOW_LEVELS], ldr[2], outRT; static int lastSamples = 0, lastW = 0, lastH = 0;
 struct HudQuad { Ref<ImageTexture> tex; int x = 0, y = 0, w = 0, h = 0; bool on = false; }; static HudQuad hud[HUD_SLOTS];
 void hudImage(int slot, int w, int h, const std::vector<uint8_t>& px) { PackedByteArray a; a.resize((int64_t)px.size()); std::memcpy(a.ptrw(), px.data(), px.size()); Ref<Image> i = Image::create_from_data(w, h, false, Image::FORMAT_RGBA8, a); HudQuad& q = hud[slot]; if (q.tex.is_null()) q.tex = ImageTexture::create_from_image(i); else q.tex->update(i); q.w = w; q.h = h; }
 void hudPlace(int slot, int x, int y, bool on) { hud[slot].x = x; hud[slot].y = y; hud[slot].on = on; }
@@ -327,9 +327,14 @@ void renderFrame(int W, int H, double time) {
     }
     batches.clear(); verts2.clear();
   }
-  sg_end_pass(); sg_commit(); const double t1 = ms(); static double last = 0, avg = 16; if (last > 0) avg += (t1 - last - avg) * 0.05; last = t1; stats.fps = 1000 / std::max(0.01, avg); stats.cpuMs = t1 - t0;
+  sg_end_pass(); sg_commit(); lastW = W; lastH = H; const double t1 = ms(); static double last = 0, avg = 16; if (last > 0) avg += (t1 - last - avg) * 0.05; last = t1; stats.fps = 1000 / std::max(0.01, avg); stats.cpuMs = t1 - t0;
 }
-bool capture(const std::string& f) { if (headless || !outRT.img.id) return false; Ref<Image> i = Image::create(outRT.w, outRT.h, false, Image::FORMAT_RGBA8); if (!platformRead(outRT.img, outRT.w, outRT.h, i->data.ptrw())) return false; for (int64_t k = 3; k < i->data.size(); k += 4) i->data.ptrw()[k] = 255; return i->save_png(String(f.c_str())) == OK; }
+// (a window's frame is read from the screen: platform_web.cpp can, within the frame)
+bool capture(const std::string& f) { if (headless) return false; const int w = outRT.img.id ? outRT.w : lastW, h = outRT.img.id ? outRT.h : lastH; Ref<Image> i = Image::create(w, h, false, Image::FORMAT_RGBA8); if (!platformRead(outRT.img, w, h, i->data.ptrw())) return false; for (int64_t k = 3; k < i->data.size(); k += 4) i->data.ptrw()[k] = 255; const bool ok = i->save_png(String(f.c_str())) == OK;
+#ifdef __EMSCRIPTEN__
+  if (ok) platformSaved(f);
+#endif
+  return ok; }
 
 static void slog(const char* tag, uint32_t level, uint32_t item, const char* msg, uint32_t line, const char* file, void* ud) { if (level <= 2) { static int n = 0; stats.gpuErrors++; if (n++ > 40) return; } slog_func(tag, level, item, msg, line, file, ud); }
 bool renderInit(const std::string& b, bool hl) {

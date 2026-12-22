@@ -80,8 +80,8 @@ struct ShopInteriorsPort {
     const si::Region r = reg.region;
     const int n = (int)si::TRADES(r).size() * 2, px = si::LAYER_PX;
     const std::string path = root + "/public/shop-interiors/" + si::regionName(r) + ".webp";
-    struct stat sb;
-    if (stat(path.c_str(), &sb) != 0) { UtilityFunctions::printerr(String("shop interiors: no sheet ") + path.c_str() + "; plain rooms"); done = true; return; }
+    geo::datafs::Info sb;
+    if (!geo::datafs::stat(path, sb)) { UtilityFunctions::printerr(String("shop interiors: no sheet ") + path.c_str() + "; plain rooms"); done = true; return; }
     tc::Fmt fmt = tc::format();
     if (gq::cfg().mobile && fmt == tc::ASTC4) fmt = tc::ASTC8;  // a phone: 2 bit/px (50 layers of 512 px: 4 MB)
     Ref<Image> sheet;
@@ -89,7 +89,7 @@ struct ShopInteriorsPort {
     for (int i = 0; i < n; i++) {
       std::string file;
       if (fmt != tc::RAW) {
-        const std::string key = path + "|" + std::to_string((long long)sb.st_mtime) + "|" + std::to_string((long long)sb.st_size) + "|shop" + std::to_string(i) + "|" + tc::name(fmt) + "|" + std::to_string(px);
+        const std::string key = path + "|" + std::to_string((long long)sb.mtime) + "|" + std::to_string((long long)sb.size) + "|shop" + std::to_string(i) + "|" + tc::name(fmt) + "|" + std::to_string(px);
         char hx[24]; std::snprintf(hx, sizeof hx, "%016llx", (unsigned long long)tc::fnv(key));
         file = tc::cacheDir() + "/" + tc::name(fmt) + "/" + hx + ".tex";
         Ref<Image> c = tc::readCache(file);

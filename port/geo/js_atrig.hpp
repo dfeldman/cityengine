@@ -5,6 +5,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstring>
+#include "v8_fma.hpp"
 
 // V8's ieee754.cc is built by clang with its default -ffp-contract=on, so on arm64 the polynomial sums fuse into fma (what node here does).
 // The port is compiled with -ffp-contract=off everywhere else, so these three functions switch contraction back on locally.
@@ -44,16 +45,16 @@ inline double atan(double x) {
       if (ix < 0x3fe60000) { id = 0; x = (2.0 * x - 1.0) / (2.0 + x); }
       else { id = 1; x = (x - 1.0) / (x + 1.0); }
     } else {
-      if (ix < 0x40038000) { id = 2; x = (x - 1.5) / (1.0 + 1.5 * x); }
+      if (ix < 0x40038000) { id = 2; x = (x - 1.5) / V8_MADD(1.5, x, 1.0); }
       else { id = 3; x = -1.0 / x; }
     }
   }
   double z = x * x;
   double w = z * z;
-  double s1 = z * (aT[0] + w * (aT[2] + w * (aT[4] + w * (aT[6] + w * (aT[8] + w * aT[10])))));
-  double s2 = w * (aT[1] + w * (aT[3] + w * (aT[5] + w * (aT[7] + w * aT[9]))));
-  if (id < 0) return x - x * (s1 + s2);
-  z = atanhi[id] - ((x * (s1 + s2) - atanlo[id]) - x);
+  double s1 = z * V8_MADD(w, V8_MADD(w, V8_MADD(w, V8_MADD(w, V8_MADD(w, aT[10], aT[8]), aT[6]), aT[4]), aT[2]), aT[0]);
+  double s2 = w * V8_MADD(w, V8_MADD(w, V8_MADD(w, V8_MADD(w, aT[9], aT[7]), aT[5]), aT[3]), aT[1]);
+  if (id < 0) return V8_MADD(-x, s1 + s2, x);
+  z = atanhi[id] - (V8_MADD(x, s1 + s2, -atanlo[id]) - x);
   return hx < 0 ? -z : z;
 }
 
@@ -107,27 +108,27 @@ inline double acos(double x) {
   if (ix < 0x3fe00000) {
     if (ix <= 0x3c600000) return pio2_hi + pio2_lo;
     double z = x * x;
-    double p = z * (pS0 + z * (pS1 + z * (pS2 + z * (pS3 + z * (pS4 + z * pS5)))));
-    double q = 1.0 + z * (qS1 + z * (qS2 + z * (qS3 + z * qS4)));
+    double p = z * V8_MADD(z, V8_MADD(z, V8_MADD(z, V8_MADD(z, V8_MADD(z, pS5, pS4), pS3), pS2), pS1), pS0);
+    double q = V8_MADD(z, V8_MADD(z, V8_MADD(z, V8_MADD(z, qS4, qS3), qS2), qS1), 1.0);
     double r = p / q;
-    return pio2_hi - (x - (pio2_lo - x * r));
+    return pio2_hi - (x - V8_MADD(-x, r, pio2_lo));
   } else if (hx < 0) {
     double z = (1.0 + x) * 0.5;
-    double p = z * (pS0 + z * (pS1 + z * (pS2 + z * (pS3 + z * (pS4 + z * pS5)))));
-    double q = 1.0 + z * (qS1 + z * (qS2 + z * (qS3 + z * qS4)));
+    double p = z * V8_MADD(z, V8_MADD(z, V8_MADD(z, V8_MADD(z, V8_MADD(z, pS5, pS4), pS3), pS2), pS1), pS0);
+    double q = V8_MADD(z, V8_MADD(z, V8_MADD(z, V8_MADD(z, qS4, qS3), qS2), qS1), 1.0);
     double s = std::sqrt(z);
     double r = p / q;
-    double w = r * s - pio2_lo;
+    double w = V8_MADD(r, s, -pio2_lo);
     return pi - 2.0 * (s + w);
   } else {
     double z = (1.0 - x) * 0.5;
     double s = std::sqrt(z);
     double df = atLoZero(s);
-    double c = (z - df * df) / (s + df);
-    double p = z * (pS0 + z * (pS1 + z * (pS2 + z * (pS3 + z * (pS4 + z * pS5)))));
-    double q = 1.0 + z * (qS1 + z * (qS2 + z * (qS3 + z * qS4)));
+    double c = V8_MADD(-df, df, z) / (s + df);
+    double p = z * V8_MADD(z, V8_MADD(z, V8_MADD(z, V8_MADD(z, V8_MADD(z, pS5, pS4), pS3), pS2), pS1), pS0);
+    double q = V8_MADD(z, V8_MADD(z, V8_MADD(z, V8_MADD(z, qS4, qS3), qS2), qS1), 1.0);
     double r = p / q;
-    double w = r * s + c;
+    double w = V8_MADD(r, s, c);
     return 2.0 * (df + w);
   }
 }

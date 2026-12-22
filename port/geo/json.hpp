@@ -1,6 +1,7 @@
 // geo::Json — a minimal JSON value + parser + writer, no dependencies (iOS/Godot-safe). Objects keep insertion order,
 // as JS objects do for string keys. Numbers are doubles parsed with strtod (JS round-trip exact).
 #pragma once
+#include "fast_num.hpp"
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -169,7 +170,7 @@ struct Json {
     if (t.compare(i, 4, "null") == 0) { i += 4; return Json(); }
     const char* start = t.c_str() + i;
     char* end = nullptr;
-    double v = std::strtod(start, &end);
+    double v = fastStrtod(start, &end);
     if (end == start) throw std::runtime_error("json: bad token at " + std::to_string(i));
     i += (size_t)(end - start);
     return Json(v);

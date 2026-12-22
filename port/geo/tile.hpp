@@ -2,6 +2,7 @@
 // Field names follow src/city/package.ts / tiles.ts. Rarely-read nested records (palette, form, lid…) stay geo::Json.
 // FRAME: v3 {x, y} cm from the tile corner → {x, z} metres; v3 z (cm above zFloor) → metres.
 #pragma once
+#include <array>
 #include <cmath>
 #include <optional>
 #include <string>

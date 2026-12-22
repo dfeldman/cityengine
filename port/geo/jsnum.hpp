@@ -1,6 +1,7 @@
 // JS number semantics the ports must reproduce exactly: ToInt32/ToUint32, Math.imul, Math.round, and the
 // shortest round-trip number→string (template literals, Map keys). Shared by every module in port/geo.
 #pragma once
+#include "fast_num.hpp"
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
@@ -64,7 +65,7 @@ inline std::string jsNumberToString(double v) {
   int prec = 1;
   for (; prec <= 17; prec++) {
     std::snprintf(buf, sizeof buf, "%.*e", prec - 1, v);
-    if (std::strtod(buf, nullptr) == v) break;
+    if (geo::fastStrtod(buf, nullptr) == v) break;
   }
   // buf = [-]d.ddde[+-]xx → digits + exponent
   std::string s(buf);

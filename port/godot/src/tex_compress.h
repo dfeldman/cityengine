@@ -93,6 +93,9 @@ inline Ref<Image> readCache(const std::string& file) {
   return Image::create_from_data((int32_t)h.w, (int32_t)h.h, h.mips != 0, (Image::Format)h.fmt, b);
 }
 inline void writeCache(const std::string& file, const Ref<Image>& im) {
+#ifdef __EMSCRIPTEN__
+  return;  // (the browser's file system is memory)
+#endif
   mkdirs(file.substr(0, file.rfind('/')));
   const std::string tmp = file + ".tmp" + std::to_string((long)(uintptr_t)&im);
   { std::ofstream f(tmp, std::ios::binary);
@@ -124,12 +127,12 @@ inline Ref<Image> load(const std::string& path, bool flipY = false) {
     skip = cls == C_ATLAS ? q.texSkipAtlas : cls == C_WALLS ? q.texSkipWalls : cls == C_ROADS ? q.texSkipRoads : cls == C_FOLIAGE ? q.texSkipFoliage : 0;
     if (fmt == ASTC4 && ((cls == C_WALLS && q.texWallsAstc8) || (cls == C_ROADS && q.texRoadsAstc8))) fmt = ASTC8;
   }
-  struct stat sb;
-  if (stat(path.c_str(), &sb) != 0) return Ref<Image>();
+  geo::datafs::Info sb;
+  if (!geo::datafs::stat(path, sb)) return Ref<Image>();
   st.files++;
   std::string file;
   if (fmt != RAW) {
-    const std::string key = path + "|" + std::to_string((long long)sb.st_mtime) + "|" + std::to_string((long long)sb.st_size) + "|" + (flipY ? "f" : "n") + "|" + name(fmt) + "|" + q.name + "|s" + std::to_string(skip);
+    const std::string key = path + "|" + std::to_string((long long)sb.mtime) + "|" + std::to_string((long long)sb.size) + "|" + (flipY ? "f" : "n") + "|" + name(fmt) + "|" + q.name + "|s" + std::to_string(skip);
     char hx[24]; std::snprintf(hx, sizeof hx, "%016llx", (unsigned long long)fnv(key));
     file = cacheDir() + "/" + name(fmt) + "/" + hx + ".tex";
     Ref<Image> c = readCache(file);

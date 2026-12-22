@@ -14,7 +14,13 @@ int main(int argc, char** argv) {
 #ifdef __APPLE__
   pthread_set_qos_class_self_np(QOS_CLASS_USER_INTERACTIVE, 0);   // (or the paced loop drifts onto the slow cores)
 #endif
+#ifdef __EMSCRIPTEN__
+  platformFiles();
+#endif
   std::setvbuf(stdout, nullptr, _IOLBF, 1 << 14); app::start(argc, argv); app::Args& a = app::args();
+#ifdef __EMSCRIPTEN__
+  if (a.mode != app::HEADLESS) return platformRun();   // (returns at once: the browser calls the frames)
+#endif
 #ifndef ENGINE_NULL
   if (a.mode == app::WINDOW) return platformRun();
   if (a.mode == app::OFFSCREEN && !platformOffscreen()) return 1;

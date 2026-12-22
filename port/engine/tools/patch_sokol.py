@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""patch_sokol.py : our one change to third_party/sokol/sokol_gfx.h, ASTC 8x8 textures (the packed textures of the mobile profile). Run again after updating sokol."""
+"""patch_sokol.py : our changes to third_party/sokol/sokol_gfx.h: ASTC 8x8 textures (the packed textures of the mobile profile), and GL instance step rates over 127. Run again after updating sokol."""
 import os, re
 p = os.path.dirname(os.path.abspath(__file__)) + '/../third_party/sokol/sokol_gfx.h'; s = open(p).read()
 if 'ASTC_8x8_RGBA' in s: raise SystemExit('already patched')
@@ -18,4 +18,6 @@ s, n = re.subn(r'( *)_sg_pixelformat_sf\(&_sg\.formats\[SG_PIXELFORMAT_ASTC_4x4_
 sub('        _sg_pixelformat_sf(&_sg.formats[SG_PIXELFORMAT_BC7_SRGBA]);\n    #else\n', '        _sg_pixelformat_sf(&_sg.formats[SG_PIXELFORMAT_BC7_SRGBA]);\n        if ([_sg.mtl.device supportsFamily:MTLGPUFamilyApple7]) {   // (cityride)\n            _sg_pixelformat_sf(&_sg.formats[SG_PIXELFORMAT_ASTC_4x4_RGBA]);\n            _sg_pixelformat_sf(&_sg.formats[SG_PIXELFORMAT_ASTC_4x4_SRGBA]);\n            _sg_pixelformat_sf(&_sg.formats[SG_PIXELFORMAT_ASTC_8x8_RGBA]);\n        }\n    #else\n')
 i = s.index('return MTLPixelFormatBC7_RGBAUnorm_sRGB;\n') + len('return MTLPixelFormatBC7_RGBAUnorm_sRGB;\n')
 s = s[:i] + '        case SG_PIXELFORMAT_ASTC_4x4_RGBA:          return MTLPixelFormatASTC_4x4_LDR;   // (cityride)\n        case SG_PIXELFORMAT_ASTC_4x4_SRGBA:         return MTLPixelFormatASTC_4x4_sRGB;\n        case SG_PIXELFORMAT_ASTC_8x8_RGBA:          return MTLPixelFormatASTC_8x8_LDR;\n' + s[i:]
+sub('    int8_t divisor;         // -1', '    int divisor;            // (cityride: was int8_t, a large step_rate wrapped to 0) -1')
+sub('gl_attr->divisor = (int8_t) step_rate;', 'gl_attr->divisor = step_rate;')
 open(p, 'w').write(s); print('patched')
