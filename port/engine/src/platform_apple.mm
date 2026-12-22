@@ -1,5 +1,6 @@
 // engine/platform_apple.mm — macOS / iOS: sokol_app's window, or a Metal device alone
 #import <Metal/Metal.h>
+#include <CommonCrypto/CommonDigest.h>
 #include <TargetConditionals.h>
 #include <map>
 #include <sstream>
@@ -20,7 +21,16 @@ bool platformOffscreen() { device = MTLCreateSystemDefaultDevice(); if (!device)
 void platformPool(const std::function<void()>& f) { @autoreleasepool { f(); } }
 sg_environment platformEnvironment() { if (window) return sglue_environment(); sg_environment e{}; e.defaults.color_format = SG_PIXELFORMAT_RGBA8; e.defaults.depth_format = SG_PIXELFORMAT_NONE; e.defaults.sample_count = 1; e.metal.device = (__bridge const void*)device; return e; }
 void platformReady() {}
-bool platformSwapchain(sg_swapchain& s) { if (!window || grabFrame) return false; s = sglue_swapchain(); return true; }
+/** covered, minimised or on another desktop: no drawable comes then, and asking for one stands a second */
+static bool platformHidden() {
+#if TARGET_OS_IPHONE
+  return false;
+#else
+  NSWindow* w = (__bridge NSWindow*)sapp_macos_get_window(); return w && !(w.occlusionState & NSWindowOcclusionStateVisible);
+#endif
+}
+bool platformSwapchain(sg_swapchain& s) { if (!window || grabFrame || platformHidden()) return false; s = sglue_swapchain(); return true; }
+int platformSamples(int n) { id<MTLDevice> d = (__bridge id<MTLDevice>)sg_mtl_device(); for (int k = n; k <= 4; k *= 2) if ([d supportsTextureSampleCount:(NSUInteger)k]) return k; return 1; }
 bool platformClipZeroOne() { return true; }
 bool platformRead(sg_image img, int w, int h, uint8_t* out) {
   if (!img.id) return false;
@@ -38,5 +48,34 @@ const char* platformSlang() { return "metal_ios"; }
 const char* platformSlang() { return "metal_macos"; }
 #endif
 bool platformCanBake() { return !TARGET_OS_IPHONE && std::getenv("ENGINE_NO_BAKE") == nullptr; }
-std::string eng::userDir() { @autoreleasepool { NSString* p = [NSSearchPathForDirectoriesInDomains(NSApplicationSupportDirectory, NSUserDomainMask, YES).firstObject stringByAppendingPathComponent:@"CityRide"]; [[NSFileManager defaultManager] createDirectoryAtPath:p withIntermediateDirectories:YES attributes:nil error:nil]; return p.UTF8String; } }
+std::string eng::userHome() { @autoreleasepool { NSString* p = [NSSearchPathForDirectoriesInDomains(NSApplicationSupportDirectory, NSUserDomainMask, YES).firstObject stringByAppendingPathComponent:@"CityRide"]; [[NSFileManager defaultManager] createDirectoryAtPath:p withIntermediateDirectories:YES attributes:nil error:nil]; return p.UTF8String; } }
+
+// ---- downloads: straight to the disk, hashed from there when complete ----
+static std::string sha256Of(const std::string& f) {
+  FILE* h = std::fopen(f.c_str(), "rb"); if (!h) return ""; CC_SHA256_CTX c; CC_SHA256_Init(&c); std::vector<uint8_t> b(1 << 20); size_t n; while ((n = std::fread(b.data(), 1, b.size(), h)) > 0) CC_SHA256_Update(&c, b.data(), (CC_LONG)n); std::fclose(h);
+  uint8_t d[CC_SHA256_DIGEST_LENGTH]; CC_SHA256_Final(d, &c); std::string s; char t[3]; for (uint8_t x : d) { std::snprintf(t, sizeof t, "%02x", x); s += t; } return s;
+}
+@interface PackFetch : NSObject <NSURLSessionDataDelegate> { @public std::shared_ptr<Download> d; FILE* out; } @end
+@implementation PackFetch
+- (void)URLSession:(NSURLSession*)s dataTask:(NSURLSessionDataTask*)t didReceiveResponse:(NSURLResponse*)r completionHandler:(void (^)(NSURLSessionResponseDisposition))go {
+  const long c = [r isKindOfClass:[NSHTTPURLResponse class]] ? (long)((NSHTTPURLResponse*)r).statusCode : 0; if (c != 200) d->error = "HTTP " + std::to_string(c); go(c == 200 ? NSURLSessionResponseAllow : NSURLSessionResponseCancel);
+}
+- (void)URLSession:(NSURLSession*)s dataTask:(NSURLSessionDataTask*)t didReceiveData:(NSData*)data {
+  [data enumerateByteRangesUsingBlock:^(const void* p, NSRange r, BOOL* stop) { if (std::fwrite(p, 1, r.length, self->out) != r.length) { self->d->error = "the disk is full"; *stop = YES; [t cancel]; } else self->d->bytes += (int64_t)r.length; }];
+}
+- (void)URLSession:(NSURLSession*)s task:(NSURLSessionTask*)t didCompleteWithError:(NSError*)e {
+  if (std::fclose(out) && d->error.empty()) d->error = "the disk is full"; if (e && d->error.empty()) d->error = e.localizedDescription.UTF8String; if (d->error.empty()) d->sha256 = sha256Of(d->file); d->done = true; [s finishTasksAndInvalidate];
+}
+@end
+std::shared_ptr<Download> platformDownload(const std::string& url, const std::string& to) {
+#if TARGET_OS_IPHONE
+  { NSURL* folder = [NSURL fileURLWithPath:@(to.c_str())].URLByDeletingLastPathComponent; [folder setResourceValue:@YES forKey:NSURLIsExcludedFromBackupKey error:nil]; }   // (they can be fetched again)
+#endif
+  auto d = std::make_shared<Download>(); d->file = to; NSURL* u = [NSURL URLWithString:@(url.c_str())]; FILE* f = u ? std::fopen(to.c_str(), "wb") : nullptr; if (!f) { d->error = u ? "cannot write " + to : "not an address: " + url; d->done = true; return d; }
+  PackFetch* p = [PackFetch new]; p->d = d; p->out = f; NSURLSessionConfiguration* c = NSURLSessionConfiguration.ephemeralSessionConfiguration; c.requestCachePolicy = NSURLRequestReloadIgnoringLocalCacheData; [[[NSURLSession sessionWithConfiguration:c delegate:p delegateQueue:nil] dataTaskWithURL:u] resume]; [p release]; return d;   // (no ARC here: the session holds it)
+}
+#if TARGET_OS_IPHONE
+std::string platformShaders() { @autoreleasepool { return [[NSBundle mainBundle] pathForResource:@(platformSlang()) ofType:@"json"].UTF8String ?: ""; } }
+void platformSafe(int (&px)[4]) { UIWindow* w = (__bridge UIWindow*)sapp_ios_get_window(); const UIEdgeInsets i = w ? w.safeAreaInsets : UIEdgeInsetsZero; const float k = sapp_dpi_scale(); px[0] = (int)(i.top * k); px[1] = (int)(i.left * k); px[2] = (int)(i.bottom * k); px[3] = (int)(i.right * k); }
+#endif
 #include "window.inl"

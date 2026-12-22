@@ -4,6 +4,8 @@
 #include <algorithm>
 #include <chrono>
 #include <cstring>
+#include <fstream>
+#include <sstream>
 #include <unordered_map>
 #include "datafs.hpp"
 #include "engine/gd.hpp"
@@ -55,7 +57,12 @@ static int64_t frameNo = 0;
 
 static std::string hex(uint64_t k) { char b[20]; std::snprintf(b, sizeof b, "%016llx", (unsigned long long)k); return b; }
 static bool loadBundle() {   // one entry a line would be simpler to split, but json.dump writes one line: split at the depth-1 objects
-  std::string t; if (!geo::datafs::read(bundlePath, t)) { std::string e = "engine: no shader bundle " + bundlePath + "\n"; std::fputs(e.c_str(), stderr); return false; }
+  std::string t; if (!geo::datafs::read(bundlePath, t)) { std::ifstream f(bundlePath, std::ios::binary);
+#ifdef ENGINE_REPO
+    if (!f) f.open(std::string(ENGINE_REPO "/port/build/shaders/") + platformSlang() + ".json", std::ios::binary);
+#endif
+    std::stringstream b; b << f.rdbuf(); t = b.str(); }   // (the bundle is part of the game: packs alone do not hold it)
+  if (t.empty()) { std::string e = "engine: no shader bundle " + bundlePath + "\n"; std::fputs(e.c_str(), stderr); return false; }
   bundle().clear(); size_t i = t.find("\"shaders\": ["); if (i == std::string::npos) return false; i += 12; int d = 0; bool q = false; size_t at = 0;
   for (; i < t.size(); i++) { const char c = t[i]; if (q) { if (c == '\\') i++; else if (c == '"') q = false; continue; } if (c == '"') q = true; else if (c == '{') { if (d++ == 0) at = i; } else if (c == '}') { if (--d == 0) { std::string e = t.substr(at, i - at + 1); const size_t k = e.rfind("\"key\": \""); bundle()[e.substr(k + 8, 16)] = std::move(e); } } else if (c == ']' && d == 0) break; }
   return true;
@@ -102,11 +109,15 @@ static GpuShader* shaderOf(const std::string& code, uint64_t key) {
   return shaders[key] = makeShader(e->second);
 }
 /** development: bake what this run asked for and lacked, then carry on */
+#ifdef ENGINE_IOS
+static void bakeMissed() {}   // (a phone cannot start a program)
+#else
 static void bakeMissed() {
   if (missed.empty()) return; missed.clear(); std::fputs("engine: baking the missing shaders\n", stderr);
   if (std::system(("python3 '" + geo::datafs::root() + "/port/engine/tools/bake_shaders.py' 1>&2").c_str()) != 0) std::fputs("engine: the bake reported failures\n", stderr);
   if (loadBundle()) for (auto it = shaders.begin(); it != shaders.end();) { if (!it->second->sh.id) { stats.missingShaders--; it = shaders.erase(it);   /* (the placeholder stays: shaders and materials still point at it) */ } else ++it; }
 }
+#endif
 static GpuShader* canvasShader(const char* file) { static std::map<std::string, GpuShader*> c; GpuShader*& g = c[file]; if (!g || !g->ok) { const std::string t = std::string("#include \"res://engine/") + file + ".gdshader\"\n"; g = shaderOf(t, fnv(t)); } return g; }
 
 /** the pipeline of a shader for a vertex layout, an instance layout and a target */
@@ -114,7 +125,7 @@ struct Target { sg_pixel_format color, depth; int samples; };
 static sg_pipeline pipelineOf(GpuShader* g, const Surface* s, int inst, bool mirror, const Target& t) {   // inst: bit 0 colours, bit 1 custom data
   uint64_t k = (uint64_t)inst | (uint64_t)mirror << 2 | (uint64_t)t.color << 3 | (uint64_t)t.depth << 11 | (uint64_t)t.samples << 19; if (s) { uint64_t mask = 0; for (int i = 0; i < Surface::N_ATTR; i++) mask |= (uint64_t)(s->off[i] >= 0) << i; k |= mask << 24 | (uint64_t)s->wide << 40 | (uint64_t)(s->ni == 0) << 41; }
   auto it = g->pips.find(k); if (it != g->pips.end()) return it->second;
-  sg_pipeline_desc d{}; d.shader = g->sh; d.color_count = 1; d.colors[0].pixel_format = t.color; d.depth.pixel_format = t.depth; d.sample_count = t.samples; d.face_winding = SG_FACEWINDING_CW; d.cull_mode = g->canvas ? SG_CULLMODE_NONE : g->cull == 0 ? SG_CULLMODE_NONE : (g->cull == 1) != mirror ? SG_CULLMODE_BACK : SG_CULLMODE_FRONT;
+  sg_pipeline_desc d{}; d.shader = g->sh; d.color_count = 1; d.colors[0].pixel_format = t.color; d.depth.pixel_format = t.depth; d.sample_count = t.samples; d.face_winding = mirror ? SG_FACEWINDING_CCW : SG_FACEWINDING_CW; d.cull_mode = g->canvas || g->cull == 0 ? SG_CULLMODE_NONE : g->cull == 1 ? SG_CULLMODE_BACK : SG_CULLMODE_FRONT;   // (a mirrored mesh winds the other way: said here, so FRONT_FACING stays true for its outside)
   if (g->canvas) { d.layout.attrs[0].format = SG_VERTEXFORMAT_FLOAT2; }
   else {
     static const sg_vertex_format F[] = {SG_VERTEXFORMAT_FLOAT3, SG_VERTEXFORMAT_SHORT4N, SG_VERTEXFORMAT_UBYTE4N, SG_VERTEXFORMAT_FLOAT2, SG_VERTEXFORMAT_FLOAT2, SG_VERTEXFORMAT_FLOAT4, SG_VERTEXFORMAT_FLOAT4, SG_VERTEXFORMAT_FLOAT4, SG_VERTEXFORMAT_SHORT4N, SG_VERTEXFORMAT_FLOAT4};
@@ -268,7 +279,7 @@ void renderFrame(int W, int H, double time) {
   const double t0 = ms(); frameNo++; Window* root = SceneTree::get()->root; Camera3D* cam = root->cam; if (!cam || W < 1 || H < 1) return; drain();
   const Environment dflt; const Environment* env = root->world->env.is_valid() ? root->world->env.ptr() : &dflt;
   const int w = std::max(1, (int)std::lround(W * root->scale3d)), h = std::max(1, (int)std::lround(H * root->scale3d)); int samples = root->msaa == Viewport::MSAA_DISABLED ? 1 : root->msaa == Viewport::MSAA_2X ? 2 : 4; if (!sg_query_pixelformat(HDR).msaa) samples = 1; if (sg_query_backend() == SG_BACKEND_GLES3 && samples == 2) samples = 4;
-  sceneT = {HDR, DEPTH, samples};
+  samples = platformSamples(samples); sceneT = {HDR, DEPTH, samples};
   // the camera: reverse z, 0..w
   const Transform3D cx = cam->get_global_transform(); const Basis R = cx.basis.orthonormalized(); eye = cx.origin; const Transform3D v = Transform3D(R, eye).inverse(); const float f = 1 / std::tan(cam->fov * (float)M_PI / 360), asp = (float)w / h, zn = cam->near_, zf = cam->far_;
   std::memset(&F, 0, sizeof F); F.proj[0] = f / asp; F.proj[5] = f; F.proj[10] = zn / (zf - zn); F.proj[11] = -1; F.proj[14] = zf * zn / (zf - zn);
@@ -355,7 +366,11 @@ bool renderInit(const std::string& b, bool hl) {
   headless = hl; if (hl) { gAstc = true; return true; }
   sg_desc d{}; d.environment = platformEnvironment(); d.logger.func = slog; d.buffer_pool_size = 1 << 15; d.image_pool_size = 1 << 13; d.view_pool_size = 1 << 14; d.shader_pool_size = 512; d.pipeline_pool_size = 2048; d.sampler_pool_size = 64; d.uniform_buffer_size = (int)UNIFORM_BYTES; sg_setup(&d); up = true;
   gAstc = sg_query_pixelformat(SG_PIXELFORMAT_ASTC_4x4_RGBA).sample; gBc = sg_query_pixelformat(SG_PIXELFORMAT_BC1_RGBA).sample; platformReady();
-  bundlePath = !b.empty() ? b : geo::datafs::root() + "/port/build/shaders/" + platformSlang() + ".json"; canBake = platformCanBake(); const bool ok = loadBundle();
+  bundlePath = !b.empty() ? b : geo::datafs::root() + "/port/build/shaders/" + platformSlang() + ".json";
+#ifdef ENGINE_IOS
+  if (b.empty()) bundlePath = platformShaders();
+#endif
+  canBake = platformCanBake(); const bool ok = loadBundle();
   const float def[20] = {1, 1, 1, 1}, q[6] = {-1, -1, 3, -1, -1, 3}; sg_buffer_desc bd{}; bd.usage.vertex_buffer = true; bd.data = {def, sizeof def}; defBuf = sg_make_buffer(&bd); bd.data = {q, sizeof q}; quadBuf = sg_make_buffer(&bd);
   Ref<Image> wi = Image::create(1, 1, false, Image::FORMAT_RGBA8), bi = Image::create(1, 1, false, Image::FORMAT_RGBA8); wi->fill(Color(1, 1, 1, 1)); bi->fill(Color(0, 0, 0, 1)); white = ImageTexture::create_from_image(wi); black = ImageTexture::create_from_image(bi); Ref<Texture2DArray> ta; ta.instantiate(); Array ar; ar.push_back(wi); ta->create_from_images(ar); whiteArr = ta; for (auto* t : {&white, &black, &whiteArr}) textureOf(t->ptr()); return ok;
 }

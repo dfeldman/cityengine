@@ -9,7 +9,7 @@
 //   the pedestrian collision  4107-4150: the walker, the dog where it is drawn (`dogWhere`, render/dog-walks.ts:103; else its crowd place) and the lead hand->dog (collide.ts segmentHits);
 //   the tumble's side and roll (render/rider.ts tumble / tumbleRoll, `tumbleRoll()` below) and the banner's words (`bumpBanner`) for the HUD (`bumped`). sfx.bump, lastHit, the
 //   __collisionLog are not ported (no sound in the port; the RIDE-BUMPS counters stand in for the log)
-// Not here (input or render, listed): the transit/gondola/lift holds (no transit rides hands-off), jumpWait/menu/welcome/pause (nobody there), energy bar,
+// Not here (input or render, listed): the transit/gondola/lift holds (game/transit_loop.hpp, through `heldFor` / `onBoard` below), jumpWait/menu/welcome/pause (nobody there), energy bar,
 // delivery.update / TourGuide (the DRIVER: sets frame.destination / tour — see `Driver`), Crowd.setWater, tram obstacles,
 // first-person, landmark cards, hud. `usualRoom` (city.clearBehind), `through` (trees.canopyAlong), `vaultH` stay neutral (World hooks).
 #pragma once
@@ -125,6 +125,9 @@ class GameLoop {
   static constexpr double DOOR_CLEAR = 0.6;  // game.ts:1693 metres of air between the rider and the parked cars they ride past: a door opening
   static double SIZE_bike_wid() { return sim::SIZE_bike.wid; }
   std::function<void()> beforeTraffic;  // game.ts:4037 `traffic.setTransit(life.transitBodies); life.riderAboard = ...`: the streetcars as obstacles, called just before traffic.update
+  std::function<std::string(double dt)> heldFor;            // game.ts:3532-3610, :3763 what else holds the rider this frame (the transit, a lift, looking from a tower): "" = nothing. Runs first
+  std::function<std::optional<ride::OnBoard>()> onBoard;     // game.ts:3911 where the vehicle they are aboard has them
+  bool aboard = false;                                       // this frame's
   std::function<void()> collided;  // game.ts:4085, :4147 `onDelivery(delivery.collided())`
   /** game.ts:4083 / :4144 hud.banner: a bump happened (the caller shows bumpBanner) */
   std::function<void(const Bump&)> bumped;
@@ -249,13 +252,14 @@ class GameLoop {
     const double now = simT * 1000;
     if (tumbleT >= 0) { tumbleT += dt; if (tumbleT >= TUMBLE_SECONDS) tumbleT = -1; }  // render/rider.ts tumbleRoll: advanced by the drawn frames
     if (driver) driver(frame, now);
-    const bool hold = (world.loading && world.loading()) || tumbling() || stillInWay(lastRider, now);  // game.ts:3763
-    holdWhy = hold ? ((world.loading && world.loading()) ? "loading" : tumbling() ? "tumbling" : "in the way") : "";
+    const std::string why = heldFor ? heldFor(dt) : ""; const std::optional<ride::OnBoard> board = onBoard ? onBoard() : std::nullopt; aboard = board.has_value();
+    const bool hold = !why.empty() || (world.loading && world.loading()) || tumbling() || stillInWay(lastRider, now);  // game.ts:3763
+    holdWhy = hold ? (!why.empty() ? why : (world.loading && world.loading()) ? "loading" : tumbling() ? "tumbling" : "in the way") : "";
     const std::optional<double> power = world.power ? world.power() : std::nullopt;
     const bool asking = power && (*power > 10 || *power < 0);  // game.ts:3797
 
     FrameIn f;
-    f.dt = dt; f.now = now; f.power = power; f.hold = hold;
+    f.dt = dt; f.now = now; f.power = power; f.hold = hold; f.onBoard = board;
     f.riderKnown = lastRider.has_value();
     f.heightAt = world.heightAt;
     f.surfaceOf = [this](double mapId) -> std::optional<std::string> {  // game.ts:3731 graph.edges.get(nav.mapEdgeId())?.surface ?? edge.surface
@@ -326,7 +330,7 @@ class GameLoop {
     const double pd0 = profNow();
     if (deliver) deliver(dt, at, hold, now);  // game.ts:4041
     profDeliverMs = profNow() - pd0;
-    if (!hits.empty() && now >= graceUntil) {  // game.ts:4079
+    if (!hits.empty() && now >= graceUntil && !aboard) {  // game.ts:4079
       graceUntil = now + GRACE_MS; stats.collisions++; stats.carHits++;
       frame.ride.halt();
       const sim::Vehicle& hv = *hits[0].vehicle;

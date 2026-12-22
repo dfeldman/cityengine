@@ -3,12 +3,16 @@
 #include <cmath>
 #include <deque>
 #include "app.hpp"
+#include "game/coords.hpp"
 #include "datafs.hpp"
 #include "prof.hpp"
 #include "render.hpp"
 #include "ride_port.h"
+#include "settings.hpp"
 #include "sokol_app.h"   // key codes only
 #include "text.hpp"
+#include "transit.hpp"
+#include "viewpoints.hpp"
 #ifdef ENGINE_MAP
 #include "map/map.hpp"
 #endif
@@ -28,7 +32,7 @@ static void panel(int slot, const std::vector<std::string>& rows, float px, int&
   int y = DEV_PAD; for (auto& t : b) { for (int j = 0; j < t.h; j++) for (int i = 0; i < t.w; i++) { const int a = t.a[(size_t)j * t.w + i]; if (!a) continue; uint8_t* q = &p[((size_t)(y + j) * W + DEV_PAD + i) * 4]; for (int k = 0; k < 3; k++) q[k] = (uint8_t)(q[k] + (240 - q[k]) * a / 255); q[3] = (uint8_t)std::max<int>(q[3], a); } y += t.h; }
   eng::hudImage(slot, W, H, p);
 }
-void note(const std::string& s) { int w, h; panel(SLOT_NOTE, {s}, std::max(16.f, args().h * 0.028f), w, h); eng::hudPlace(SLOT_NOTE, (args().w - w) / 2, (int)(args().h * 0.2f), true); noteUntil = now() + NOTE_S; }
+void note(const std::string& s) { int w, h; panel(SLOT_NOTE, {s}, std::max(16.f, textH() * 0.028f), w, h); eng::hudPlace(SLOT_NOTE, (args().w - w) / 2, (int)(args().h * 0.2f), true); noteUntil = now() + NOTE_S; }
 
 // ---- the frame times ----
 struct Sample { double t, dt, step, render; }; static std::deque<Sample> window; static std::vector<float> kept; static bool keep = false;
@@ -66,34 +70,49 @@ static void devDraw() {
 
 // ---- J: the ride graph on the ground ----
 static MeshInstance3D* pathNode = nullptr; static double pathX = 0, pathZ = 0; static size_t pathRoute = 0;
+struct Ribbons {   // flat strips on the ground, coloured by the vertex
+  PackedVector3Array v; PackedColorArray c; PackedInt32Array ix;
+  void add(const std::vector<Vector3>& at, float width, Color col, float lift) {
+    const float w = width * 0.5f;
+    for (size_t i = 0; i < at.size(); i++) { const Vector3 a = at[i ? i - 1 : 0], b = at[std::min(i + 1, at.size() - 1)]; Vector3 d = b - a; d.y = 0; const float n = std::max(1e-4f, d.length()); const Vector3 s(d.z / n * w, 0, -d.x / n * w), up(0, lift, 0); const int k = (int)v.size(); v.push_back(at[i] + s + up); v.push_back(at[i] - s + up); c.push_back(col); c.push_back(col); if (i) for (int q : {k - 2, k - 1, k, k, k - 1, k + 1}) ix.push_back(q); }
+  }
+  void show(MeshInstance3D*& node, const char* name) {
+    if (!node) { node = memnew(MeshInstance3D); node->set_name(name); ride->add_child(node); Ref<ShaderMaterial> m; m.instantiate(); m->set_shader(ResourceLoader::get_singleton()->load("res://shaders/port/pathmap.gdshader")); node->set_material_override(m); }
+    node->set_visible(!ix.is_empty()); if (ix.is_empty()) return; Array a; a.resize(Mesh::ARRAY_MAX); a[Mesh::ARRAY_VERTEX] = v; a[Mesh::ARRAY_COLOR] = c; a[Mesh::ARRAY_INDEX] = ix; Ref<ArrayMesh> m; m.instantiate(); m->add_surface_from_arrays(Mesh::PRIMITIVE_TRIANGLES, a); node->set_mesh(m);
+  }
+};
 static void pathsUpdate() {
   if (!paths) { if (pathNode) pathNode->set_visible(false); return; } const auto p = ride->place(); if (!p.ok) return; const size_t rt = ride->route_line().size();
-  if (pathNode && pathNode->is_visible() && std::hypot(p.x - pathX, p.z - pathZ) < PATH_REMAKE_M && (rt == 0) == (pathRoute == 0)) return; pathX = p.x; pathZ = p.z; pathRoute = rt;
-  PackedVector3Array v; PackedColorArray c; PackedInt32Array ix;
-  for (auto& l : ride->path_lines(PATH_RADIUS)) {
-    const Color col = l.route ? Color(1.f, .55f, .1f) : l.noBike ? Color(.9f, .2f, .2f) : l.foot ? Color(.3f, .85f, .45f) : Color(.25f, .6f, 1.f); const float w = (l.route ? ROUTE_W : PATH_W) * 0.5f;
-    for (size_t i = 0; i < l.at.size(); i++) { const Vector3 a = l.at[i ? i - 1 : 0], b = l.at[std::min(i + 1, l.at.size() - 1)]; Vector3 d = b - a; d.y = 0; const float n = std::max(1e-4f, d.length()); const Vector3 s(d.z / n * w, 0, -d.x / n * w), up(0, PATH_LIFT, 0); const int k = (int)v.size(); v.push_back(l.at[i] + s + up); v.push_back(l.at[i] - s + up); c.push_back(col); c.push_back(col); if (i) for (int q : {k - 2, k - 1, k, k - 1, k + 1, k}) ix.push_back(q); }
-  }
-  if (!pathNode) { pathNode = memnew(MeshInstance3D); pathNode->set_name("paths"); ride->add_child(pathNode); Ref<ShaderMaterial> m; m.instantiate(); m->set_shader(ResourceLoader::get_singleton()->load("res://shaders/port/pathmap.gdshader")); pathNode->set_material_override(m); }
-  pathNode->set_visible(true); if (ix.is_empty()) return; Array a; a.resize(Mesh::ARRAY_MAX); a[Mesh::ARRAY_VERTEX] = v; a[Mesh::ARRAY_COLOR] = c; a[Mesh::ARRAY_INDEX] = ix; Ref<ArrayMesh> m; m.instantiate(); m->add_surface_from_arrays(Mesh::PRIMITIVE_TRIANGLES, a); pathNode->set_mesh(m);
+  if (pathNode && pathNode->is_visible() && std::hypot(p.x - pathX, p.z - pathZ) < PATH_REMAKE_M && (rt == 0) == (pathRoute == 0)) return; pathX = p.x; pathZ = p.z; pathRoute = rt; Ribbons r;
+  for (auto& l : ride->path_lines(PATH_RADIUS)) r.add(l.at, l.route ? ROUTE_W : PATH_W, l.route ? Color(1.f, .55f, .1f) : l.noBike ? Color(.9f, .2f, .2f) : l.foot ? Color(.3f, .85f, .45f) : Color(.25f, .6f, 1.f), PATH_LIFT);
+  r.show(pathNode, "paths");
+}
+// ---- the ways out of the next junction (pathmap.ts update(), its colours): left violet, straight on white, right orange; the one that will be taken wide and bright ----
+constexpr double TURN_WITHIN = 90, TURN_LENGTH = 26; constexpr float TURN_W = 0.35f, TURN_CHOSEN_W = 1.1f, TURN_LIFT = 0.3f, TURN_DIM = 0.55f;
+static MeshInstance3D* turnNode = nullptr; static bool turnLines = false;
+static void turnsUpdate() {
+  static std::string was; std::string key; std::vector<RidePort::PathLine> ls; if (turnLines || paths) ls = ride->turn_lines(TURN_WITHIN, TURN_LENGTH, key); if (key == was && turnNode) return; was = key; Ribbons r;
+  for (auto& l : ls) { Color c = l.turn < 0 ? Color(.72f, .5f, 1.f) : l.turn > 0 ? Color(1.f, .6f, .2f) : Color(.95f, .95f, .95f); if (!l.chosen) c = Color(c.r * TURN_DIM, c.g * TURN_DIM, c.b * TURN_DIM); r.add(l.at, l.chosen ? TURN_CHOSEN_W : TURN_W, c, l.chosen ? TURN_LIFT + 0.03f : TURN_LIFT); }
+  r.show(turnNode, "turns");
 }
 
 // ---- paused: the camera turns round, slides over and closes in on a point ----
-static struct { bool on = false; Vector3 at; float yaw = 0, pitch = 0, dist = 8; bool keys[6] = {}; } look3;
+static struct { bool on = false; Vector3 at; float yaw = 0, pitch = 0, dist = 8; bool fast = false; bool keys[6] = {}; } look3;
 static void lookPlace() { Camera3D* c = SceneTree::get()->root->cam; if (!c) return; const float cp = std::cos(look3.pitch); const Vector3 d(std::sin(look3.yaw) * cp, std::sin(look3.pitch), std::cos(look3.yaw) * cp); c->look_at_from_position(look3.at + d * look3.dist, look3.at, Vector3(0, 1, 0)); }
 static void pause(bool on) {
   ride->set_paused(on); ride->freeCamera = look3.on = on; if (!on) return; Camera3D* c = SceneTree::get()->root->cam; const auto p = ride->place(); if (!c || !p.ok) return;
-  look3.at = Vector3((float)p.x, (float)p.y + 1.4f, -(float)p.z); Vector3 d = c->get_global_position() - look3.at; look3.dist = std::max(1.f, d.length()); look3.yaw = std::atan2(d.x, d.z); look3.pitch = std::asin(std::clamp(d.y / look3.dist, -1.f, 1.f)); lookPlace(); note("Paused: drag to turn, right-drag to move, wheel to zoom");
+  look3.at = Vector3((float)p.x, (float)p.y + 1.4f, -(float)p.z); Vector3 d = c->get_global_position() - look3.at; look3.dist = std::max(ride->firstPerson ? 3.5f : 1.f, d.length()); look3.yaw = std::atan2(d.x, d.z); look3.pitch = std::asin(std::clamp(d.y / look3.dist, -1.f, 1.f)); lookPlace(); note("Paused: drag to turn, right-drag to move, wheel to zoom");
 }
-static void slide(float dx, float dy) { const float k = look3.dist * 0.0016f, s = std::sin(look3.yaw), c = std::cos(look3.yaw); look3.at = look3.at + Vector3(-dx * c - dy * s, 0, dx * s - dy * c) * k; }
-bool lookDrag(float dx, float dy, bool move) { if (!look3.on) return false; if (move) slide(dx, dy); else { look3.yaw -= dx * 0.005f; look3.pitch = std::clamp(look3.pitch + dy * 0.005f, -0.2f, 1.55f); } lookPlace(); return true; }
-bool lookZoom(float k) { if (!look3.on) return false; look3.dist = std::clamp(look3.dist * k, 0.8f, 1500.f); lookPlace(); return true; }
+constexpr float LOOK_SPEED = 900, LOOK_FAST = 6, SLIDE_DIST = 14;   // WASD: pixels a second of the drag it stands for, times six with shift; close up it moves as if from SLIDE_DIST metres
+static void slide(float dx, float dy) { const float k = std::max(look3.dist, SLIDE_DIST) * 0.0016f, s = std::sin(look3.yaw), c = std::cos(look3.yaw); look3.at = look3.at + Vector3(-dx * c - dy * s, 0, dx * s - dy * c) * k; }
+bool lookDrag(float dx, float dy, bool move) { if (viewDrag(dx, dy, move)) return true; if (!look3.on) return false; if (move) slide(dx, dy); else { look3.yaw -= dx * 0.005f; look3.pitch = std::clamp(look3.pitch + dy * 0.005f, -0.2f, 1.55f); } lookPlace(); return true; }
+bool lookZoom(float k) { if (viewZoom(k)) return true; if (!look3.on) return false; look3.dist = std::clamp(look3.dist * k, 0.8f, 1500.f); lookPlace(); return true; }
 
 // ---- going to a place ----
-bool parsePlace(const std::string& s, double& lat, double& lon) { const char* p = s.c_str(); while (*p && !std::isdigit((unsigned char)*p) && *p != '-') p++; char* e = nullptr; lat = std::strtod(p, &e); if (e == p) return false; p = e; while (*p == ' ' || *p == ',' || *p == ';' || *p == '\t') p++; lon = std::strtod(p, &e); return e != p && std::fabs(lat) <= 90 && std::fabs(lon) <= 180 && (lat != 0 || lon != 0); }
+bool parsePlace(const std::string& s, double& lat, double& lon) { return geo::game::readCoords(s, lat, lon); }
 #ifdef ENGINE_MAP
 static bool mapStarted = false;
-static void mapOpen(bool search) { if (!mapStarted) { mapStarted = true; map::start(geo::datafs::root(), ride->get_city().s); } if (look3.on) pause(false); hudOff(); map::open(true); if (search) map::text('/'); }
+static void mapOpen(bool search) { if (!mapStarted) { mapStarted = true; map::start(geo::datafs::root(), ride->get_city().s); } if (look3.on) pause(false); viewDown(); hudOff(); map::open(true); if (search) map::text('/'); }
 bool mapOn() { return mapStarted && map::isOpen(); }
 static void mapStep(double dt) {
   if (!mapStarted) return;
@@ -108,7 +127,7 @@ bool mapOn() { return false; }
 static void mapStep(double) {}
 #endif
 bool goTo(double lat, double lon) {
-  double x, z; if (!ride || !ride->to_xz(lat, lon, x, z)) return false; if (look3.on) pause(false); const bool ok = ride->go_to_xz(x, z); note(ok ? "Jumped to " + placeText(lat, lon) : "No street near " + placeText(lat, lon) + " in this city"); return ok;
+  double x, z; if (!ride) return false; if (!ride->to_xz(lat, lon, x, z)) { note(placeText(lat, lon) + " is outside this city"); return false; } if (look3.on) pause(false); const bool ok = ride->go_to_xz(x, z); note(ok ? "Jumped to " + placeText(lat, lon) : "No street near " + placeText(lat, lon) + " in this city"); return ok;
 }
 void pasted(const std::string& s) {
 #ifdef ENGINE_MAP
@@ -128,30 +147,43 @@ bool mapInput(int kind, float x, float y, float a, float b, float c) {
   return false;
 #endif
 }
-bool rideKey(int k, bool down, bool command) {
-  if (!ride) return false;
+bool rideKey(int k, bool down, int mods) {
+  if (!ride) return false; const bool command = mods & 1; look3.fast = mods & 2;
 #ifdef ENGINE_MAP
-  if (mapOn()) { if (command) return k == SAPP_KEYCODE_V; map::key(k, down); return true; }
+  if (mapOn()) { map::key(k, down, mods); return true; }
 #endif
+  if (viewKey(k, down, mods)) return true;   // up a tower: its own keys
+  if (down && !command && !look3.on && transitKey(k)) return true;   // B, T, a travel card's numbers, Esc aboard
   if (look3.on) { const int i = k == SAPP_KEYCODE_W || k == SAPP_KEYCODE_UP ? 0 : k == SAPP_KEYCODE_S || k == SAPP_KEYCODE_DOWN ? 1 : k == SAPP_KEYCODE_A || k == SAPP_KEYCODE_LEFT ? 2 : k == SAPP_KEYCODE_D || k == SAPP_KEYCODE_RIGHT ? 3 : k == SAPP_KEYCODE_Q ? 4 : k == SAPP_KEYCODE_E ? 5 : -1; if (i >= 0 && !command) { look3.keys[i] = down; return true; } }
+  { static bool l = false, r = false; const bool L = k == SAPP_KEYCODE_LEFT || k == SAPP_KEYCODE_A, R = k == SAPP_KEYCODE_RIGHT || k == SAPP_KEYCODE_D; if ((L || R) && !command) { (L ? l : r) = down; ride->hold((int)r - (int)l); if (down) ride->steer(L ? -1 : 1); return true; } }
   if (!down || command) return false;
   switch (k) {
-    case SAPP_KEYCODE_LEFT: case SAPP_KEYCODE_A: ride->steer(-1); return true; case SAPP_KEYCODE_RIGHT: case SAPP_KEYCODE_D: ride->steer(1); return true; case SAPP_KEYCODE_UP: case SAPP_KEYCODE_S: ride->steer(0); return true;
-    case SAPP_KEYCODE_DOWN: case SAPP_KEYCODE_U: ride->steer(2); return true;
+    case SAPP_KEYCODE_Y: if (!ride->accept()) note("No order waiting"); return true; case SAPP_KEYCODE_X: note(ride->decline() ? "Order declined" : "No order to decline"); return true; case SAPP_KEYCODE_E: if (ride->eat()) note("You ate the order"); return true;
+    case SAPP_KEYCODE_H: ride->firstPerson = !ride->firstPerson; settings::set("view", std::string(ride->firstPerson ? "first" : "chase")); note(ride->firstPerson ? "First-person view" : "Chase view"); return true;
+    case SAPP_KEYCODE_K: tap('k'); return true; case SAPP_KEYCODE_S: ride->steer(0); return true; case SAPP_KEYCODE_U: ride->steer(2); return true;
+    case SAPP_KEYCODE_UP: tap('+'); return true; case SAPP_KEYCODE_DOWN: tap('-'); return true;
     case SAPP_KEYCODE_SPACE: case SAPP_KEYCODE_P: pause(!look3.on); return true;
     case SAPP_KEYCODE_ESCAPE: if (look3.on) { pause(false); return true; } return false;
     case SAPP_KEYCODE_M: mapOpen(false); return true; case SAPP_KEYCODE_SLASH: case SAPP_KEYCODE_G: mapOpen(true); swallow = true; return true;
     case SAPP_KEYCODE_J: paths = !paths; note(paths ? "Paths: blue ride, green foot, red no bikes, orange the route" : "Paths off"); return true;
     case SAPP_KEYCODE_C: { const auto p = ride->place(); if (!p.ok) return true; const std::string t = placeText(p.lat, p.lon); if (clip) clip(t); note("Copied " + t); return true; }
-    case SAPP_KEYCODE_F3: case SAPP_KEYCODE_GRAVE_ACCENT: dev = !dev; if (!dev) eng::hudPlace(SLOT_DEV, 0, 0, false); return true;
+    case SAPP_KEYCODE_F3: case SAPP_KEYCODE_GRAVE_ACCENT: dev = !dev; settings::set("dev", (double)dev); if (!dev) eng::hudPlace(SLOT_DEV, 0, 0, false); return true;
     default: return false;
   }
 }
+/** a tap on a touch screen, u across it 0..1: the outer thirds turn, the middle pauses and goes on */
+void touchTap(float u) { if (!ride || !ride->is_ready() || viewOn()) return; const int side = u < 1 / 3.f ? -1 : u > 2 / 3.f ? 1 : 0; if (!side) pause(!look3.on); else if (!look3.on) ride->steer(side); }
+static std::string mapQuery() {
+#ifdef ENGINE_MAP
+  if (mapOn()) return map::queryText();
+#endif
+  return "";
+}
 std::string toolsState() {   // for the scripted window test
-  if (!ride) return "no ride"; const auto p = ride->place(); char b[240]; std::snprintf(b, sizeof b, "ready=%d paused=%d map=%d paths=%d panel=%d place=%.5f,%.5f look=%.0f,%.0f,%.0f dist=%.0f yaw=%.2f", (int)ride->is_ready(), (int)look3.on, (int)mapOn(), (int)paths, (int)dev, p.lat, p.lon, look3.at.x, look3.at.y, look3.at.z, look3.dist, look3.yaw); return b;
+  if (!ride) return "no ride"; const auto p = ride->place(); char b[600]; std::snprintf(b, sizeof b, "ready=%d paused=%d map=%d paths=%d panel=%d place=%.5f,%.5f look=%.0f,%.0f,%.0f dist=%.0f yaw=%.2f power=%.0f first=%d q=[%s]", (int)ride->is_ready(), (int)look3.on, (int)mapOn(), (int)paths, (int)dev, p.lat, p.lon, look3.at.x, look3.at.y, look3.at.z, look3.dist, look3.yaw, ride->get_power(), (int)ride->firstPerson, mapQuery().c_str()); return b + transitState() + viewState();
 }
 void toolsStep(double dt) {
-  if (noteUntil && now() > noteUntil) { eng::hudPlace(SLOT_NOTE, 0, 0, false); noteUntil = 0; } if (!ride || !ride->is_ready()) { if (dev) devDraw(); return; } mapStep(dt); if (dev) devDraw(); pathsUpdate();
-  if (look3.on) { const bool* k = look3.keys; const float v = 500 * (float)dt; if (k[0] || k[1] || k[2] || k[3]) slide((float)(k[2] - k[3]) * v, (float)(k[0] - k[1]) * v); if (k[4] || k[5]) look3.at.y += (float)(k[5] - k[4]) * look3.dist * (float)dt * 0.8f; lookPlace(); }
+  if (noteUntil && now() > noteUntil) { eng::hudPlace(SLOT_NOTE, 0, 0, false); noteUntil = 0; } if (!ride || !ride->is_ready()) { if (dev) devDraw(); return; } mapStep(dt); if (dev) devDraw(); pathsUpdate(); turnsUpdate();
+  if (look3.on) { const bool* k = look3.keys; const float v = LOOK_SPEED * (look3.fast ? LOOK_FAST : 1) * (float)dt; if (k[0] || k[1] || k[2] || k[3]) slide((float)(k[2] - k[3]) * v, (float)(k[0] - k[1]) * v); if (k[4] || k[5]) look3.at.y += (float)(k[5] - k[4]) * std::max(look3.dist, 20.f) * (look3.fast ? LOOK_FAST : 1) * (float)dt * 0.8f; lookPlace(); }
 }
 }  // namespace app

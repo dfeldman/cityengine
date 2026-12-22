@@ -5,6 +5,7 @@
 #include <cstring>
 #include "map.hpp"
 #include "map_search.hpp"
+#include "game/coords.hpp"
 namespace app::map {
 static uint32_t next(const std::string& s, size_t& i) { const unsigned char c = (unsigned char)s[i++]; if (c < 0x80) return c; int n = c >= 0xF0 ? 3 : c >= 0xE0 ? 2 : 1; uint32_t v = c & (0x3F >> n); while (n-- && i < s.size()) v = v << 6 | ((unsigned char)s[i++] & 0x3F); return v; }
 // U+00C0..U+00FF without their accents (' ' = a separator)
@@ -83,23 +84,5 @@ std::vector<int> search(const std::vector<Place>& all, const std::string& text, 
   return out;
 }
 
-bool parseCoords(const std::string& s, double& lat, double& lon) {
-  const char* p = s.c_str(); const size_t at = s.find('@');   // a pasted Maps URL carries "@lat,lon"
-  const bool url = at != std::string::npos; if (url) p += at + 1;
-  auto ws = [&] { while (*p == ' ' || *p == '\t' || *p == '(' || *p == '\n' || *p == '\r') p++; };
-  bool dot[2] = {false, false}; double v[2]; bool comma = false;
-  for (int k = 0; k < 2; k++) {
-    ws(); const char* a = p; if (*p == '-' || *p == '+') p++; int n = 0; while (std::isdigit((unsigned char)*p)) p++, n++; if (!n || n > 3) return false;
-    if (*p == '.' && std::isdigit((unsigned char)p[1])) { dot[k] = true; p++; while (std::isdigit((unsigned char)*p)) p++; }
-    v[k] = std::strtod(std::string(a, p).c_str(), nullptr);
-    if (!std::strncmp(p, "\xC2\xB0", 2)) p += 2;
-    ws(); if (*p == 'N' || *p == 'E') p++; else if (*p == 'S' || *p == 'W') v[k] = -v[k], p++;
-    ws(); if (k == 0) { if (*p == ',' || *p == ';') comma = true, p++; }
-  }
-  while (*p == ' ' || *p == ')' || *p == '\n' || *p == '\r' || *p == '\t') p++;
-  if (!url && *p) return false;
-  if (!(dot[0] && dot[1]) && !comma) return false;   // "12 14" is not a place
-  if (std::abs(v[0]) > 90 || std::abs(v[1]) > 180) return false;
-  lat = v[0]; lon = v[1]; return true;
-}
+bool parseCoords(const std::string& s, double& lat, double& lon) { return geo::game::readCoords(s, lat, lon); }
 }

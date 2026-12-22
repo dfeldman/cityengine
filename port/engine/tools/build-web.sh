@@ -3,5 +3,6 @@
 set -e; cd "$(dirname "$0")/../../.."
 command -v emcmake >/dev/null || source "${EMSDK:-$HOME/sokol-tools/emsdk}/emsdk_env.sh" >/dev/null 2>&1
 python3 port/engine/tools/bake_shaders.py --slang glsl300es | tail -1; python3 port/engine/tools/web-index.py
-[ -f port/build/engine-web/CMakeCache.txt ] || emcmake cmake -S port/engine -B port/build/engine-web >/dev/null
-cmake --build port/build/engine-web -j "${J:-8}"
+OUT=${OUT:-port/build/engine-web}   # another build beside it: OUT=port/build/engine-web-b, then serve.mjs --root=engine-web-b
+[ -f "$OUT/CMakeCache.txt" ] || emcmake cmake -S port/engine -B "$OUT" >/dev/null
+cmake --build "$OUT" -j "${J:-8}"

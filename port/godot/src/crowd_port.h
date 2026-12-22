@@ -18,6 +18,10 @@ const char* crowdShaderCode();
 
 class DogsPort;  // dogs_port.h
 
+// which rider (game.ts:1801 picks one at random each load): 0..RIDERS-1, the same bodies in every city's wardrobe, so the packs need only their textures. Call before the ride starts; 0 for tests
+constexpr int RIDERS = 8;
+void setRider(int k);
+
 class CrowdFleet {
  public:
   struct Impl;
@@ -34,6 +38,10 @@ class CrowdFleet {
   void end();
   // the rider's body (game.ts rider avatar): crank 0..2pi picks the baked pedalling frame; `speed` m/s
   void rider(double crank, double speed, bool coasting, double steer = 0);
+  // first person (rider.ts setFirstPerson): the arms and the bike alone, posed for a camera at the eyes; `faceSeen` (applyFace): the camera is where it can see the face
+  void riderView(bool firstPerson, bool faceSeen);
+  void riderStanding(bool on);   // rider.ts setStanding: on his feet, the bike put away (aboard a cable car)
+  bool riderEye(double crank, double out[3]) const;   // the eyes in the rider's own frame; false until the body is built
   bool riderReady() const;
   // cafe-diners.ts setTile / dropTile: a tile's taken chairs (TS frame) while the tile stands; the diners within quality.h cafeDinerRange of the eye are drawn, re-picked as the eye moves
   void setDinerSeats(long tileKey, const std::vector<gp::DinerSeat>& seats);

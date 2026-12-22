@@ -8,6 +8,7 @@
 // "occluder" copies exist only to undo that clear, so they are dropped here.
 // The base grass ground is road-material.ts GRASS_GROUND, the areas' lawns facade-material.ts GRASS_AREAS, at gq::cfg().grass (grass-glsl.ts GRASS_DETAIL). TODO(city.ts): litter off (tier).
 #pragma once
+#include "placed_models.h"
 #include "look_port.h"
 #include "quality.h"  // gq::cfg().grass (grass-glsl.ts GRASS_DETAIL)
 #include "../../geo/prepare.hpp"  // lm::packedIds
@@ -653,6 +654,7 @@ struct GroundBuilder {
     lmk::Output o;
     m.in.keepLocal = shHard && shSoft;
     if (!lmk::build(m.in, hAt, o)) return false;
+    { gp::Placed q; q.name = m.name; q.x = o.cx; q.z = o.cz; q.y = o.y; q.height = o.modelH; gp::placedModels().add(q); }
     // landmarks.ts:1879 its baked shadow: from the footprint it STANDS ON and the height it reaches, so a model with its own datum (baseY), on piles over the water
     // (deckAbove), under 6 m, or that says `shadow: false`, gets none
     if (shHard && shSoft && gq::cfg().lmShadow && !std::getenv("GP_NOLMSHADOW") && !m.in.hasBaseY && !m.in.hasDeckAbove && !m.in.noShadow && o.modelH >= 6) {

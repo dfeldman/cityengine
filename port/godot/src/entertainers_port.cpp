@@ -415,7 +415,7 @@ struct Fleet {
     maxNear = std::max(maxNear, (int)near.size()); maxHotNear = std::max(maxHotNear, nearHot);
     maxBodies = std::max(maxBodies, bodiesDrawn); maxProps = std::max(maxProps, propsDrawn);
     const double ms = nowMs() - t0; updMax = std::max(updMax, ms); updSum += ms; updN++;
-    if (time - logAt >= BAKE_LOG_S) { logAt = time; log(); }
+    if (time - logAt >= BAKE_LOG_S && gq::rideLog()) { logAt = time; log(); }
   }
 
   void log() {

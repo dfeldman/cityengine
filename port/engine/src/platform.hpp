@@ -1,7 +1,9 @@
 #pragma once
 // engine/platform.hpp — what differs between Metal on Apple's systems (platform_apple.mm) and WebGL2 in a browser (platform_web.cpp)
+#include <atomic>
 #include <cstdint>
 #include <functional>
+#include <memory>
 #include <string>
 #include "sokol_gfx.h"
 int platformRun();                    // the window's loop (app::step / rendered); returns the exit code
@@ -12,7 +14,15 @@ void platformReady();                 // after sg_setup
 bool platformSwapchain(sg_swapchain& s);   // false: no window
 bool platformClipZeroOne();           // clip z is 0..w
 bool platformRead(sg_image img, int w, int h, uint8_t* rgba);   // of the last committed frame
+int platformSamples(int n);            // the MSAA the GPU has for n: the simulator's has 4 but not 2
 const char* platformSlang(); bool platformCanBake();
+/** a file over HTTP into `file`, on another thread. `done` last: the rest is final then. sha256 of the bytes on the disk, in hex. */
+struct Download { std::atomic<bool> done{false}; std::atomic<int64_t> bytes{0}; std::string file, error, sha256; };
+std::shared_ptr<Download> platformDownload(const std::string& url, const std::string& to);
+#ifdef ENGINE_IOS
+std::string platformShaders();        // the bundle inside the app
+void platformSafe(int (&px)[4]);      // what the notch and the home bar take: top, left, bottom, right
+#endif
 #ifdef __EMSCRIPTEN__
 void platformFiles();                 // before app::start: loose files over HTTP
 void platformSaved(const std::string& f);   // a picture was written

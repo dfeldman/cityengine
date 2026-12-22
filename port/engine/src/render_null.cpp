@@ -2,7 +2,7 @@
 #include "engine/gd.hpp"
 #include "render.hpp"
 namespace eng {
-Stats stats; std::string userDir() { return "/tmp"; }
+Stats stats; std::string userHome() { return "/tmp"; }
 void freeTexture(godot::GpuTexture*) {} void freeMaterial(godot::MaterialGpu*) {} void freeInstances(godot::GpuInstances*) {}
 bool renderInit(const std::string&, bool) { return true; } void renderFrame(int, int, double) {} bool capture(const std::string&) { return false; } void renderShutdown() {}
 bool astcOk() { return true; } bool bcOk() { return true; }

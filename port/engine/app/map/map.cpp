@@ -90,7 +90,8 @@ struct State {
   View cur; double zt = 0; float anchorX = 0, anchorY = 0; bool zooming = false;
   double vx = 0, vz = 0; bool down = false, dragged = false; float downX = 0, downY = 0, mx = 0, my = 0; double moveT = 0;
   struct { bool on = false; double t = 0, T = 1, x0, z0, s0, x1, z1, s1; } fly;
-  bool searching = false; std::string query; std::vector<int> hits; std::shared_ptr<const std::vector<Place>> hitsIn; std::vector<std::string> subs; int focus = 0; float scroll = 0;
+  bool searching = false; std::string query; size_t caret = 0, mark = 0; float textX = 0, textOff = 0; bool selecting = false;   // (caret and mark: byte offsets, what lies between them is selected; textX and textOff: where the text was drawn)
+   std::vector<int> hits; std::shared_ptr<const std::vector<Place>> hitsIn; std::vector<std::string> subs; int focus = 0; float scroll = 0;
   Choice sel; Goto go; std::string copy; double copied = 0; Rider rider; double time = 0;
   Rect bar, list, card, bGo, bCopy, bCardX, bClose, bIn, bOut, bMe, bClear;
   Atlas atlas; std::vector<eng::Vert2D> out, ui;
@@ -141,7 +142,16 @@ void pickRow(int i) {
   else { const Place& p = (*S.hitsIn)[r[i]]; x = p.x; z = p.z; name = p.name; detail = p.detail; s = p.kind == STREET ? STREET_Z : p.kind == LANDMARK ? PLACE_Z : AREA_Z; }
   S.searching = false; choose(x, z, name, detail); flyTo(x, z, s * D());
 }
-void startSearch() { S.searching = true; refresh(); }
+void startSearch() { S.searching = true; S.caret = S.mark = S.query.size(); refresh(); }
+float textW(const std::string& s, float px, bool bold);
+// ---- the search box's text: a caret, a selection, the usual keys ----
+size_t stepBack(size_t i) { if (!i) return 0; i--; while (i && ((unsigned char)S.query[i] & 0xC0) == 0x80) i--; return i; }
+size_t stepOn(size_t i) { if (i >= S.query.size()) return S.query.size(); utf8Next(S.query, i); return std::min(i, S.query.size()); }
+size_t wordBack(size_t i) { while (i && S.query[stepBack(i)] == ' ') i = stepBack(i); while (i && S.query[stepBack(i)] != ' ') i = stepBack(i); return i; }
+size_t wordOn(size_t i) { while (i < S.query.size() && S.query[i] == ' ') i = stepOn(i); while (i < S.query.size() && S.query[i] != ' ') i = stepOn(i); return i; }
+void setText(const std::string& q) { S.query = q; S.caret = S.mark = q.size(); }
+void put(const std::string& t) { const size_t a = std::min(S.caret, S.mark), b = std::max(S.caret, S.mark); S.query.erase(a, b - a); std::string u = t.substr(0, S.query.size() < 200 ? 200 - S.query.size() : 0); S.query.insert(a, u); S.caret = S.mark = a + u.size(); S.time = 0; refresh(); }
+size_t caretAt(float x) { size_t i = 0; float was = 0; x += S.textOff - S.textX; while (i < S.query.size()) { const size_t n = stepOn(i); const float w = textW(S.query.substr(0, n), 15 * D(), false); if (x < (was + w) / 2) break; was = w; i = n; } return i; }
 
 /** what is at a point of the map: a labelled place under the pointer, else the nearest named street */
 void clickMap(float px, float py) {
@@ -255,9 +265,12 @@ void drawUI(bool loading, bool failed) {
     const float ln[4] = {x + 4.5f * d, y + 4.5f * d, x + 9 * d, y + 9 * d}; stroke(o, ln, 2, 2.2f * d, ink, false); }
   const float tx = S.bar.x + 40 * d, ty = S.bar.y + S.bar.h / 2 + 5.5f * d, room = S.bar.w - 76 * d;
   if (S.query.empty()) label(o, "Search places and streets", tx + (S.searching ? 3 * d : 0), ty, 15 * d, false, MUTED, room);
-  std::string shown = S.query; while (textW(shown, 15 * d, false) > room) { size_t i = 0; utf8Next(shown, i); shown.erase(0, i); }
-  label(o, shown, tx, ty, 15 * d, false, INK);
-  if (S.searching && std::fmod(S.time, 1.0) < 0.6) rrect(o, {tx + textW(shown, 15 * d, false) + d, ty - 14 * d, 1.6f * d, 18 * d}, 0, ACCENT);
+  {   // the part of the text that fits, with the caret in it
+    S.caret = std::min(S.caret, S.query.size()); S.mark = std::min(S.mark, S.query.size()); auto upto = [&](size_t i) { return textW(S.query.substr(0, i), 15 * d, false); };
+    size_t a = 0; if (S.searching) while (a < S.caret && upto(S.caret) - upto(a) > room) a = stepOn(a); size_t b = S.query.size(); while (b > a && upto(b) - upto(a) > room) b = stepBack(b);
+    S.textX = tx; S.textOff = upto(a); if (S.searching && S.caret != S.mark) { const float l = std::max(0.f, upto(std::min(S.caret, S.mark)) - S.textOff), r = std::min(room, upto(std::max(S.caret, S.mark)) - S.textOff); rrect(o, {tx + l, ty - 14 * d, r - l, 18 * d}, 0, 0xB9D3FB); }
+    label(o, S.query.substr(a, b - a), tx, ty, 15 * d, false, INK); if (S.searching && std::fmod(S.time, 1.0) < 0.6) rrect(o, {tx + upto(S.caret) - S.textOff, ty - 14 * d, 1.6f * d, 18 * d}, 0, ACCENT);
+  }
   S.bClear = {};
   if (!S.query.empty()) { S.bClear = {S.bar.x + S.bar.w - 36 * d, S.bar.y + 6 * d, 30 * d, 32 * d}; bar(S.bClear, 12 * d, 1.8f * d, 0.785398f); bar(S.bClear, 12 * d, 1.8f * d, -0.785398f); }
   if (loading || failed) { const std::string t = failed ? "The map data could not be read" : "Loading map\xE2\x80\xA6"; const float w = textW(t, 14 * d, true); const Rect r{(W - w) / 2 - 14 * d, H / 2 - 18 * d, w + 28 * d, 36 * d}; panel(o, r, 10 * d); label(o, t, r.x + 14 * d, r.y + 23 * d, 14 * d, true, INK); }
@@ -318,7 +331,7 @@ bool mouse(int button, bool down, float x, float y) {
   S.vx = S.vz = 0;
   if (S.bClose.has(x, y)) open(false);
   else if (S.bClear.has(x, y)) { S.query.clear(); startSearch(); }
-  else if (S.bar.has(x, y)) startSearch();
+  else if (S.bar.has(x, y)) { if (!S.searching) startSearch(); S.caret = S.mark = caretAt(x); S.time = 0; }
   else if (S.searching && S.list.has(x, y)) pickRow((int)((y - S.list.y - 4 * D() + S.scroll) / (ROW_H * D())));
   else if (S.bCardX.has(x, y)) S.sel.on = false;
   else if (S.bGo.has(x, y)) goThere();
@@ -337,6 +350,7 @@ bool move(float x, float y) {
   if (!S.down) return true;
   if (!S.dragged && std::hypot(x - S.downX, y - S.downY) < DRAG_PX * D()) return true;
   if (S.list.has(S.downX, S.downY)) { S.scroll -= dy; S.dragged = true; return true; }
+  if (S.searching && S.bar.has(S.downX, S.downY)) { S.mark = caretAt(S.downX); S.caret = caretAt(x); S.dragged = true; return true; }   // (select)
   const float mx = S.dragged ? dx : x - S.downX, my = S.dragged ? dy : y - S.downY; S.dragged = true;
   S.cur.cx -= mx / S.cur.s; S.cur.cz += my / S.cur.s;
   const double t = clockS(), dt = std::max(1.0 / 240, t - S.moveT); S.moveT = t;
@@ -352,12 +366,20 @@ bool pinch(float scale, float cx, float cy, float dx, float dy) {
   if (!S.isOpen || !(scale > 0)) return S.isOpen; stopMotion(); S.down = false;
   S.cur.cx -= dx / S.cur.s; S.cur.cz += dy / S.cur.s; zoomAt(clampS(S.cur.s * scale), cx, cy); publish(); return true;
 }
-bool key(int k, bool down) {
-  if (!S.isOpen) return false; if (!down) return true;
+bool key(int k, bool down, int mods) {
+  if (!S.isOpen) return false; if (!down) return true; const bool cmd = mods & 1, shift = mods & 2, alt = mods & 4;
+  if (cmd && !S.searching) return true;
   if (S.searching) {
+    if (cmd && k == SAPP_KEYCODE_A) { S.mark = 0; S.caret = S.query.size(); return true; }
+    if (cmd && (k == SAPP_KEYCODE_C || k == SAPP_KEYCODE_X)) { const size_t a = std::min(S.caret, S.mark), b = std::max(S.caret, S.mark); if (b > a) { S.copy = S.query.substr(a, b - a); if (k == SAPP_KEYCODE_X) put(""); } return true; }
+    if (k == SAPP_KEYCODE_LEFT || k == SAPP_KEYCODE_RIGHT || k == SAPP_KEYCODE_HOME || k == SAPP_KEYCODE_END) {
+      const bool back = k == SAPP_KEYCODE_LEFT || k == SAPP_KEYCODE_HOME, all = cmd || k == SAPP_KEYCODE_HOME || k == SAPP_KEYCODE_END; const size_t a = std::min(S.caret, S.mark), b = std::max(S.caret, S.mark);
+      S.caret = all ? (back ? 0 : S.query.size()) : alt ? (back ? wordBack(S.caret) : wordOn(S.caret)) : a != b && !shift ? (back ? a : b) : back ? stepBack(S.caret) : stepOn(S.caret); if (!shift) S.mark = S.caret; S.time = 0; return true;
+    }
+    if (k == SAPP_KEYCODE_DELETE) { if (S.caret == S.mark) S.mark = stepOn(S.caret); put(""); return true; }
     const int n = (int)rows().size();
     if (k == SAPP_KEYCODE_ESCAPE) { if (S.query.empty()) { S.searching = false; if (!S.sel.on) open(false); } else { S.query.clear(); refresh(); } }
-    else if (k == SAPP_KEYCODE_BACKSPACE) { while (!S.query.empty() && ((unsigned char)S.query.back() & 0xC0) == 0x80) S.query.pop_back(); if (!S.query.empty()) S.query.pop_back(); refresh(); }
+    else if (k == SAPP_KEYCODE_BACKSPACE) { if (S.caret == S.mark) S.mark = cmd ? 0 : alt ? wordBack(S.caret) : stepBack(S.caret); put(""); }
     else if (k == SAPP_KEYCODE_ENTER || k == SAPP_KEYCODE_KP_ENTER) pickRow(S.focus);
     else if (n && (k == SAPP_KEYCODE_DOWN || k == SAPP_KEYCODE_UP || k == SAPP_KEYCODE_PAGE_DOWN || k == SAPP_KEYCODE_PAGE_UP)) {
       S.focus = std::clamp(S.focus + (k == SAPP_KEYCODE_DOWN ? 1 : k == SAPP_KEYCODE_UP ? -1 : k == SAPP_KEYCODE_PAGE_DOWN ? ROWS : -ROWS), 0, n - 1);
@@ -377,14 +399,14 @@ bool key(int k, bool down) {
 bool text(uint32_t c) {
   if (!S.isOpen) return false; if (c < 32 || c == 127) return true;
   if (!S.searching) { if (c == '/') { S.query.clear(); startSearch(); } return true; }
-  if (S.query.size() < 200) { S.query += utf8(c); refresh(); }
+  put(utf8(c));
   return true;
 }
 void paste(const std::string& t) {
   if (!S.isOpen) return; if (!S.searching) { S.query.clear(); startSearch(); }
-  for (char ch : t) if (S.query.size() < 200 && (unsigned char)ch >= 32) S.query += ch;
-  refresh();
+  std::string u; for (char ch : t) if ((unsigned char)ch >= 32) u += ch; put(u);
 }
+std::string queryText() { std::string q = S.query; q.insert(std::min(S.caret, q.size()), "|"); return q; }   // for the scripted test: | is the caret
 std::string takeCopy() { std::string s; s.swap(S.copy); return s; }
 Goto takeGoto() { Goto g = S.go; S.go = {}; return g; }
 

@@ -3,7 +3,7 @@
 // (driven from DogWalks' Skel absolute matrices), its lead a thin tube along DogWalks' lead curve. The breeds are meshed one after another on a worker thread
 // (buildDogGeometry, the commonest first) and adopted one a frame. No Godot types leak out of the .cpp (dogs.hpp's Vector3 is avatarkit's).
 // Skipped: fur shells (quality low is geometry only, as dog-walks.ts QUALITY), the PEOPLE light layer. where() feeds the rider's bump check (game/loop.hpp dogWhere, game.ts:4129).
-// Env: GP_NODOGS=1 kills the layer; the log line RIDE-DOGS (live / drawn / breeds meshed) prints every 5 s.
+// Env: GP_NODOGS=1 kills the layer; the log line RIDE-DOGS (live / drawn / breeds meshed) prints every 5 s in a test ride or with GP_DEBUG.
 #pragma once
 #include <memory>
 #include <godot_cpp/classes/node3d.hpp>

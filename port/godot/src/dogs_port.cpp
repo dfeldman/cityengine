@@ -283,7 +283,7 @@ void DogsPort::update(double dt, double rx, double rz) {
   m.liveNow = (int)m.walks->walkingCount();
   m.maxLive = std::max(m.maxLive, m.liveNow); m.maxDrawn = std::max(m.maxDrawn, m.drawnNow);
   m.clock += dt;
-  if (m.clock >= m.nextLog) {
+  if (m.clock >= m.nextLog && gq::rideLog()) {
     m.nextLog = m.clock + LOG_EVERY_S;
     if (m.liveNow > 0 || m.maxLive > 0 || m.meshedN < (int)m.meshes.size())
       UtilityFunctions::print(String("RIDE-DOGS live=") + String::num_int64(m.liveNow) + " drawn=" + String::num_int64(m.drawnNow) + " maxLive=" + String::num_int64(m.maxLive) + " maxDrawn=" + String::num_int64(m.maxDrawn) +

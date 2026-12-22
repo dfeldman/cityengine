@@ -1,5 +1,6 @@
 #pragma once
 // app/app.hpp — the game shell (what main.gd, hud.gd and fly_camera.gd are in the Godot build)
+#include <algorithm>
 #include <functional>
 #include <initializer_list>
 #include <string>
@@ -12,15 +13,17 @@ void sayMemt(const godot::Dictionary& s); void sayBuilt(const godot::Dictionary&
 void sayRide(const godot::Dictionary& s, bool bad, double wall0, double gpuSum, double gpuMax, double cpuSum, double n);
 double now();   // seconds since the start
 enum Mode { WINDOW, OFFSCREEN, HEADLESS };   // offscreen: the GPU without a window (shots, performance runs)
-struct Args { Mode mode = WINDOW; int w = 1280, h = 800; bool sized = false, test = false, uncap = false; float dpi = 1; int sweepFrom = 0; std::string bundle; };
+struct Args { Mode mode = WINDOW; int w = 1280, h = 800; bool sized = false, test = false, uncap = false; float dpi = 1; int sweepFrom = 0; int safe[4] = {}; std::string bundle; };
 Args& args();
+inline float textH() { return std::min((float)args().h, args().w * 0.625f); }   // what text is sized by: the height, or less of it on an upright phone
 void start(int argc, char** argv);    // parse, build the nodes, start the ride or the static build
 bool step(double dt);                 // one frame before the render: false = quit (exitCode())
 void rendered();                      // after the render: shots
-int exitCode(); void stop();
+int exitCode(); void stop(); void saveNow();   // saveNow: the settings and the place, before the system may end the game
 struct Key { enum { W, A, S, D, Q, E, SHIFT, N }; }; void key(int k, bool down); void look(float dx, float dy); void tap(char c);   // input
 // tools.cpp: the ride's keys (sokol key codes; true = used), the development panel, notes, places
-bool rideKey(int key, bool down, bool command); bool lookDrag(float dx, float dy, bool move); bool lookZoom(float k); void pasted(const std::string& s); bool goTo(double lat, double lon); void note(const std::string& s);
+bool rideKey(int key, bool down, int mods);   // mods: 1 cmd or ctrl, 2 shift, 4 alt; the map gets repeats too
+ void touchTap(float u); bool lookDrag(float dx, float dy, bool move); bool lookZoom(float k); void pasted(const std::string& s); bool goTo(double lat, double lon); void note(const std::string& s);
 void setClipboard(std::function<void(const std::string&)> f); void toolsInit(godot::RidePort* r, bool dev); void toolsStep(double dt); std::string toolsState(); bool mapOn(); bool mapInput(int kind, float x, float y, float a = 0, float b = 0, float c = 0); void frameTimes(double dt, double stepMs, bool measure); void sayFrames();
 void hudInit(int w, int h); void hudUpdate(const godot::Dictionary& s, double watts, int w, int h); void hudOff();
 }

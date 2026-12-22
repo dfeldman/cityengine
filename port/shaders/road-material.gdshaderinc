@@ -210,9 +210,10 @@ void vertex() {
 
   #if LAYER_PULL > 0
   // port-only (city.ts:1206 setupGroundLayers): Babylon clears depth before the areas group, so a painted layer always covers the base ground under it;
-  // here the layer is depth-tested against the base ground, which stands a few cm over it in places. Drawn along its own eye ray nearer by
-  // LAYER_PULL_K x depth + LAYER_PULL_C m: the same pixels, a nearer depth (clip = P v, so P (s v) = s clip + (1 - s) P[3]). It writes no depth.
-  { float pullS = clamp(1.0 - LAYER_PULL_K - LAYER_PULL_C / max(bjs_pos.w, 0.001), 0.05, 1.0); bjs_pos = pullS * bjs_pos + (1.0 - pullS) * PROJECTION_MATRIX[3]; }
+  // here the layer is depth-tested against the base ground, which stands a few cm over it in places. Its DEPTH alone is made nearer, by about
+  // LAYER_PULL_K x depth + LAYER_PULL_C m (clip z = a w + b, so b k / w more is k nearer). Never touch xy or w here: a scale that differs from corner to
+  // corner bends everything interpolated, wildly where a corner is behind the camera (the road near the rider crawled). It writes no depth.
+  bjs_pos.z += PROJECTION_MATRIX[3].z * (LAYER_PULL_K + LAYER_PULL_C / max(bjs_pos.w, 5.0));
 #endif
   POSITION = bjs_pos;
 }

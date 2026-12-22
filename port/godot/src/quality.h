@@ -229,4 +229,16 @@ inline Cfg build() {
 
 /** the active profile, built on first use (call from the main thread first: OS singleton) */
 inline Cfg& cfg() { static Cfg c = build(); return c; }
+
+/** the layers' five-second log lines (RIDE-DOGS, RIDE-ENTERTAINERS): in test rides and with GP_DEBUG set, not while somebody plays */
+inline bool rideLog() {
+  static const bool on = [] {
+    if (std::getenv("GP_DEBUG")) return true;
+    std::string all; const PackedStringArray args = OS::get_singleton()->get_cmdline_user_args(); for (int i = 0; i < args.size(); i++) all += std::string(" ") + args[i].utf8().get_data();
+    if (const char* e = std::getenv("GP_ARGS")) all += std::string(" ") + e;
+    for (const char* t : {" --ride-smoke", " --ride-shot", " --pack-sweep", " --rec-after-ready", " --fixed"}) if (all.find(t) != std::string::npos) return true;
+    return false;
+  }();
+  return on;
+}
 }  // namespace gq

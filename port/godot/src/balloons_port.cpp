@@ -1,6 +1,7 @@
 // balloons_port.cpp — see balloons_port.h. Counterpart: render/paris/balloons.ts Balloon (constructor, update) over geo/balloons.hpp (balloons_geo.cpp).
 #include "ground_port.h"  // first: the geo headers behind it (see layers_port.cpp)
 #include "balloons_port.h"
+#include "game/balloon_ride.hpp"
 #include "balloons_geo.h"
 #include "quality.h"
 
@@ -20,7 +21,7 @@ Transform3D xf(const double* m) {  // Babylon row-major (row vectors): the image
 }
 
 struct BalloonPort::Impl {
-  struct B { int which = 0; std::string id; double x = 0, z = 0; std::string tileKey; std::unique_ptr<bln::Sim> sim; Node3D* root = nullptr; MeshInstance3D *flt = nullptr, *cab = nullptr; bool shown = false; };
+  struct B { int which = 0; std::string id; double x = 0, z = 0; std::string tileKey; std::unique_ptr<bln::Sim> sim; std::unique_ptr<geo::game::BalloonRide> ride; Node3D* root = nullptr; MeshInstance3D *flt = nullptr, *cab = nullptr; bool shown = false; };
   Node3D* parent = nullptr; gp::GroundMats* mats = nullptr; geo::CityData* cd = nullptr;
   bool on = false, log = false, force = false; double TILE = 200, clock = 0; long tris = 0;
   std::vector<B> bs;
@@ -42,6 +43,7 @@ struct BalloonPort::Impl {
     bln::Mesh fm, cm; bln::floatMesh(b.which, fm); bln::cableMesh(cm);
     b.flt = addPart(b.root, b.id + ":float", fm); b.cab = addPart(b.root, b.id + ":cable", cm);
     b.shown = true;
+    { geo::game::BalloonRide& r = *b.ride; b.sim->place(r.rideName, r.by, r.moored, r.top); r.bx = b.x; r.bz = b.z; r.floor = b.which == 0 ? 0.3 : 2.2; r.offBanner = b.which == 0 ? "Back in the Parc André-Citroën" : "Back in the Tuileries"; }   // balloons.ts:44
     if (log) std::fprintf(stderr, "[balloons] %s built at (%.1f, %.1f) ground %.1f: %ld triangles so far\n", b.id.c_str(), b.x, b.z, ground, tris);
   }
 };
@@ -55,11 +57,13 @@ BalloonPort::BalloonPort(Node3D* parent, gp::GroundMats* mats, geo::CityData& cd
     Impl::B b; b.which = w; double lat, lon; bln::where(w, b.id, lat, lon);
     const auto p = pr.toLocal({lat, lon}); b.x = p.x; b.z = p.z;
     b.tileKey = geo::tileKeyStr(std::floor(p.x / m.TILE), std::floor(p.z / m.TILE));
+    b.ride.reset(new geo::game::BalloonRide()); b.ride->rideId = b.id;
     m.bs.push_back(std::move(b));
   }
 }
 BalloonPort::~BalloonPort() {}
 int BalloonPort::count() const { return I ? (int)I->bs.size() : 0; }
+geo::game::BoardRide* BalloonPort::ride(int i) { return I && i >= 0 && i < (int)I->bs.size() ? I->bs[(size_t)i].ride.get() : nullptr; }
 int BalloonPort::built() const { int n = 0; if (I) for (const auto& b : I->bs) n += b.sim ? 1 : 0; return n; }
 long BalloonPort::triangles() const { return I ? I->tris : 0; }
 double BalloonPort::height(int i) const { return I && i >= 0 && i < (int)I->bs.size() && I->bs[(size_t)i].sim ? I->bs[(size_t)i].sim->height() : 0; }
@@ -75,6 +79,7 @@ void BalloonPort::update(double dt, double x, double z) {
       if (!near || (!m.force && !m.cd->has(b.tileKey))) continue;  // (its own tile must be loaded: the ground under it is its foot)
       m.build(b);
     } else b.sim->update(std::min(dt, 0.25));
+    b.ride->ready = near; b.ride->moved(std::min(dt, 0.25), b.sim->height(), b.sim->mooredNow());
     if (near != b.shown) { b.root->set_visible(near); b.shown = near; }
     if (!near) continue;
     b.flt->set_transform(xf(b.sim->fm())); b.cab->set_transform(xf(b.sim->cm()));

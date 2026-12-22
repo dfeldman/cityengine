@@ -241,6 +241,10 @@ String ProjectSettings::globalize_path(const String& p) const {
   if (p.begins_with("user://")) return eng::userDir() + "/" + p.s.substr(7);
   return p;
 }
+static std::string userPlace() { const char* e = std::getenv("ENGINE_USER_DIR"); if (!e || !*e) return eng::userHome(); mkdir(e, 0755); return e; }
+}  // namespace godot
+std::string eng::userDir() { static const std::string& d = *new std::string(godot::userPlace()); return d; }
+namespace godot {
 Object* Engine::get_main_loop() const { return SceneTree::get(); }
 int64_t Engine::get_frames_drawn() const { return eng::stats.frames; }
 double Engine::get_frames_per_second() const { return eng::stats.fps; }

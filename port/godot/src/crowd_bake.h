@@ -1,6 +1,7 @@
 // crowd_bake — the avatarkit half of the crowd, with no Godot types (avatarkit's bjs.hpp defines Vector3/Quaternion/Matrix, which clash with godot::*).
 // Counterpart in the TS: render/crowd-baked.ts BakedCrowd.build / variant (the spec of each body and its one stride bake), plus the merge (mergedVariant).
 #pragma once
+#include <array>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -20,6 +21,16 @@ struct BikeModel {
   double wheelRadius = 0.34;
 };
 
+// one mesh of the rider's kit body as the kit draws it (avatar.ts: the skin, the eyes, and each MakeHuman proxy with its own texture)
+struct RiderPart {
+  std::string kind, texture;                 // texture: a file, empty = the tint alone
+  std::vector<float> positions, normals, uvs, colours, boneIndices, boneWeights;   // colours: rgba per vertex (the skin's occlusion and complexion), 1 elsewhere
+  std::vector<uint32_t> indices;
+  float tint[3] = {1, 1, 1};                 // linear, multiplies the texture (avatar.ts tintFor)
+  float roughness = 0.8f, cut = 0;           // cut: alpha below this is not drawn (0 = opaque)
+  bool face = false;                         // rider.ts RIDER_PERF.faceParts: left out while the camera cannot see the face
+};
+
 struct CrowdBody {
   bool ok = false;
   int index = 0;           // crowd-baked.ts:variant `index` (the body's place in the plan; i % 10 < 2 runs)
@@ -32,6 +43,9 @@ struct CrowdBody {
   std::string hairTexture;     // file of the hair's cut-out texture (the `.lo` low-quality one), empty = none
   std::string clothes;         // top + bottom ids, for logs
   BikeModel bike;              // the rider only (bakeRiderBody)
+  std::vector<RiderPart> parts;                 // the rider only: his own meshes, in place of the merged one
+  std::vector<float> standBake; double standFps = 0;   // the rider only: on his feet (Idle_Loop), aboard a cable car (rider.ts:488 setStanding)
+  std::vector<float> fpvBake; std::vector<std::array<double, 3>> eyes;   // the rider only: the first-person pose per crank frame, and where his eyes are (rider_view.hpp)
   std::string skinHex, topHex, bottomHex, hairHex;   // the seed spec's own colours (before the tint-white dressing): the rider's look
   int pose = -1;               // a two-wheeler rider (bakeRideBody): 0 stand, 1 seat, 2 moto
   double rideFit[10] = {};     // two-wheeler.ts measureRideFit: low, hip xyz, hand xyz, foot xyz (metres from the root)
@@ -50,7 +64,7 @@ CrowdBody bakeDinerBody(int i);
 CrowdBody bakeRideBody(int i, int pose);
 // street-entertainers.ts:289 build(): body `order` 0..6 (crowd, statue, mime, painter, juggler, unicycle, slackline), its kind's clip (the derived Act_* ones) baked over FRAMES[kind] frames
 CrowdBody bakeEntertainerBody(int order);
-// game.ts:1799 the rider's own body: cityClothes(randomSpec(seed), seed, -1), baked as the pedalling variant (white, neutral) so the shader tints it with the instance colours
-CrowdBody bakeRiderBody(double seed);
+// game.ts:1799 the rider's own body: cityClothes(randomSpec(seed), seed, -1), the kit's full meshes and textures, pedalling. `fine`: the kit's high quality (desktop), else its medium and the small textures (engine.ts suggestQuality)
+CrowdBody bakeRiderBody(double seed, bool fine);
 
 }  // namespace cityport

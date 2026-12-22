@@ -1,5 +1,6 @@
 // engine/platform_web.cpp — the browser: WebGL2 through sokol_app, loose files over HTTP (geo/datafs.hpp's fetch hook)
 #include <emscripten.h>
+#include <emscripten/html5.h>
 #include <emscripten/threading.h>
 #include <GLES3/gl3.h>
 #include <map>
@@ -22,10 +23,11 @@ bool platformOffscreen() { return false; }
 void platformPool(const std::function<void()>& f) { f(); }
 sg_environment platformEnvironment() { return sglue_environment(); }
 bool platformSwapchain(sg_swapchain& s) { s = sglue_swapchain(); return true; }
+int platformSamples(int n) { return n; }
 bool platformClipZeroOne() { return clip01; }
 const char* platformSlang() { return "glsl300es"; }
 bool platformCanBake() { return false; }
-std::string eng::userDir() { return "/user"; }
+std::string eng::userHome() { return "/user"; }
 EM_JS(int, web_clip, (), { const e = GLctx.getExtension("EXT_clip_control"); if (!e) return 0; e.clipControlEXT(e.LOWER_LEFT_EXT, e.ZERO_TO_ONE_EXT); return 1; });
 void platformReady() { clip01 = web_clip() != 0; if (!clip01) std::fprintf(stderr, "engine: no EXT_clip_control, distant depth is coarse\n"); }   // (reverse-Z needs z in 0..w: -w..w throws the float's precision away)
 
@@ -45,7 +47,8 @@ EM_JS(double, web_get, (const char* key), {
 });
 EM_JS(void, web_take, (char* to), { HEAPU8.set(globalThis.webGot, to >>> 0); globalThis.webGot = null; });
 static bool webFetch(const std::string& key, std::string& out) { const double n = web_get(key.c_str()); if (n < 0) return false; out.resize((size_t)n); web_take(&out[0]); return true; }
-void platformFiles() { std::string t; if (!webFetch("port/build/web/index.txt", t)) std::fprintf(stderr, "engine: no file index\n"); geo::datafs::setFetch(webFetch, t); }
+static bool onHide(int, const EmscriptenVisibilityChangeEvent* e, void*) { if (e->hidden) app::saveNow(); return false; }
+void platformFiles() { emscripten_set_visibilitychange_callback(nullptr, false, onHide); std::string t; if (!webFetch("port/build/web/index.txt", t)) std::fprintf(stderr, "engine: no file index\n"); geo::datafs::setFetch(webFetch, t); }
 
 // Textures a run encoded (tex_compress.h) go to the development server, which keeps them in port/build/texweb/<bc|astc>/; the next run, and a published build, read them there.
 static std::string texKey(const std::string& k) { return std::string("port/build/texweb/") + (eng::astcOk() ? "astc/" : "bc/") + k; }
@@ -60,5 +63,10 @@ bool platformRead(sg_image img, int w, int h, uint8_t* out) {
   return true;
 }
 EM_JS(void, web_saved, (const char* p), { const f = UTF8ToString(p); fetch("shot/" + encodeURIComponent(f.split("/").pop()), { method: "POST", body: FS.readFile(f) }).catch(() => {}); FS.unlink(f); });
+// /user is IndexedDB (web/shell.html mounts and fills it before main): one sync at a time, and one more when something changed meanwhile
+EM_JS(void, web_sync, (), { const s = Module.userSync ??= { busy: false, again: false }; if (s.busy) { s.again = true; return; } s.busy = true; FS.syncfs(false, e => { s.busy = false; if (e) err("settings: not kept: " + e); if (s.again) { s.again = false; _web_sync_again(); } }); });
+extern "C" EMSCRIPTEN_KEEPALIVE void web_sync_again() { web_sync(); }
+void platformSync() { web_sync(); }
 void platformSaved(const std::string& f) { web_saved(f.c_str()); }   // a shot goes to the development server
+static bool platformHidden() { return false; }   // (a hidden page gets no frames at all)
 #include "window.inl"

@@ -11,6 +11,8 @@ Sim::Sim(int which, double x, double z, double ground) : I(new Impl(which, x, z,
 Sim::~Sim() {}
 void Sim::update(double dt) { I->b.update(dt); }
 double Sim::height() const { return I->b.height(); }
+bool Sim::mooredNow() const { return std::fmod(I->b.t, I->b.period()) < I->b.spec.dwell; }
+void Sim::place(std::string& name, double& ground, double& moored, double& top) const { name = I->b.spec.name; ground = I->b.by; moored = I->b.spec.moored; top = I->b.spec.top; }
 const double* Sim::fm() const { return I->b.fm; }
 const double* Sim::cm() const { return I->b.cm; }
 }  // namespace bln

@@ -35,7 +35,7 @@ struct FarMassPort {
   static constexpr double CHUNK = 1000, Q_XZ = 0.1, Q_Y = 0.05;  // farmass-format.ts
   static constexpr double SHOW_AGL = 30, FAR_Z = 16000, FAR_FOG = 0.00022, FAR_HAZE_MAX = 0.85, LOD_M = 3500;  // far-massing.ts:57-67
   struct Chunk { int level = 0; double x = 0, z = 0; MeshInstance3D* mi = nullptr; bool on = false; };
-  std::vector<Chunk> chunks; Ref<ShaderMaterial> mat; double tile = 200; bool shown = false, loaded = false; float baseFar = 0;
+  std::vector<Chunk> chunks; Ref<ShaderMaterial> mat; double tile = 200; bool shown = false, thin = false, loaded = false; float baseFar = 0;
   long quads = 0;
 
   static float f32(const uint8_t* p) { float v; std::memcpy(&v, p, 4); return v; }
@@ -108,18 +108,18 @@ struct FarMassPort {
 
   /** camTS: the camera in the TS frame; groundY: the ground under the eye (far-massing.ts:190 groundAt(e.x, e.z)); force: show at street level (?farmass);
    *  ringI/ringJ: the rider's streaming tile (game.ts:1143 city.ringAt), ringHalf: tiles kept round it (the hole); fogMul: quality.h (the env fog's multiplier) */
-  void update(Camera3D* cam, const Vector3& camTS, double groundY, int ringI, int ringJ, int ringHalf, bool force, double fogMul = 1) {
+  void update(Camera3D* cam, const Vector3& camTS, double groundY, int ringI, int ringJ, int ringHalf, bool force, double fogMul = 1, bool observeAir = false) {
     if (!loaded || !cam) return;
     const bool show = force || camTS.y - groundY > SHOW_AGL;
-    if (show != shown) {
-      shown = show;
-      if (show) { baseFar = cam->get_far(); cam->set_far(std::max(baseFar, (float)FAR_Z)); } else if (baseFar > 0) cam->set_far(baseFar);  // far-massing.ts:238 the far plane out while it shows
+    if (show != shown || observeAir != thin) {
+      const bool turned = show != shown; shown = show; thin = observeAir;   // (observeAir: looking from a tower's top, game.ts:3089 setRegionFog(scene, placeAir()))
+      const bool air = show || observeAir; if (!turned) {} else if (show) { baseFar = cam->get_far(); cam->set_far(std::max(baseFar, (float)FAR_Z)); } else if (baseFar > 0) cam->set_far(baseFar);  // far-massing.ts:238 the far plane out while it shows
       // game.ts:1142 onShow -> setRegionFog(scene, placeAir()): the city's own air thins to FAR_FOG with it (daylight.hpp placeAir; no park / observe air in the port)
       const geo::daylight::State& st = lk::state();
-      const double airD = st.d.fogDensity > 0 ? geo::daylight::placeAir(st, false, show, -1) : 0;  // (fog off stays off: photo.ts fogOff)
-      lk::setAir(show ? airD : -1);
+      const double airD = st.d.fogDensity > 0 ? geo::daylight::placeAir(st, observeAir, show, -1) : 0;  // (fog off stays off: photo.ts fogOff)
+      lk::setAir(air ? airD : -1);
       if (Ref<World3D> w = cam->get_world_3d(); w.is_valid()) if (Ref<Environment> env = w->get_environment(); env.is_valid())
-        env->set_fog_density((float)((show ? airD : st.d.fogDensity) * geo::daylight::PBR_FOG * fogMul));  // photo.ts:98 scene.fogDensity = density * PBR_FOG (sky_port.cpp:108 x fogMul)
+        env->set_fog_density((float)((air ? airD : st.d.fogDensity) * geo::daylight::PBR_FOG * fogMul));  // photo.ts:98 scene.fogDensity = density * PBR_FOG (sky_port.cpp:108 x fogMul)
     }
     for (Chunk& c : chunks) {
       const bool on = show && (c.level == 2 || (c.level == 0) == (std::hypot(c.x - camTS.x, c.z - camTS.z) < LOD_M));

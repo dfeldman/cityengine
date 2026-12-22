@@ -11,9 +11,9 @@ struct Goto { bool valid = false; double x = 0, z = 0; double lat = 0, lon = 0; 
 void start(const std::string& repoRoot, const std::string& city);   // cheap: loading runs on its own thread, through geo::datafs
 bool isOpen(); void open(bool on);   // the map may close itself (Esc, the close button, "Go here"): poll isOpen()
 // input in framebuffer pixels, only sent while open. Each returns true when it was used. button: 0 left, 1 right, 2 middle.
-bool mouse(int button, bool down, float x, float y); bool move(float x, float y); bool wheel(float dy, float x, float y); bool pinch(float scale, float cx, float cy, float dx, float dy); bool key(int sokolKeycode, bool down); bool text(uint32_t codepoint);
+bool mouse(int button, bool down, float x, float y); bool move(float x, float y); bool wheel(float dy, float x, float y); bool pinch(float scale, float cx, float cy, float dx, float dy); bool key(int k, bool down, int mods = 0) /* mods: 1 cmd or ctrl, 2 shift, 4 alt */; bool text(uint32_t codepoint);
 void paste(const std::string& s);   // the shell's clipboard-pasted event
-std::string takeCopy();             // "" or the text the shell must put on the clipboard (once)
+std::string queryText(); std::string takeCopy();             // "" or the text the shell must put on the clipboard (once)
 void draw(int w, int h, float dpi, double dt, const Rider& r);      // through eng::draw2D
 Goto takeGoto();                    // the place the user chose, once
 std::string coordsText(double x, double z);   // "48.854774, 2.362375", what Maps and Street View read ("" until the city's origin is known)

@@ -16,6 +16,8 @@ class Sim {
   ~Sim();
   void update(double dt);
   double height() const;
+  bool mooredNow() const;   // at the ground, boardable
+  void place(std::string& name, double& ground, double& moored, double& top) const;
   /** Babylon row-major matrices: the rising part (sway, move) and the cable (scale, move) */
   const double* fm() const;
   const double* cm() const;

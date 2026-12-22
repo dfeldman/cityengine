@@ -6,7 +6,8 @@ const q = new URLSearchParams(location.search), args = [], env = {}, s = documen
 for (const [k, v] of q) if (/^[A-Z_0-9]+$/.test(k)) env[k] = v; else args.push('--' + k + (v === '' ? '' : '=' + v));
 if (q.get('size')) { const [w, h] = q.get('size').split('x'); c.style.width = w + 'px'; c.style.height = h + 'px'; }
 c.addEventListener('contextmenu', e => e.preventDefault()); c.focus();
-var Module = { canvas: c, arguments: args, print: t => console.log(t), printErr: t => console.warn(t), setStatus: t => { s.textContent = t || ''; }, preRun: [() => { Object.assign(Module.ENV, env); for (const d of ['/user', '/shots', '/repo']) Module.FS.mkdir(d); }], onAbort: w => { s.textContent = 'The game stopped: ' + w; } };
+var Module = { canvas: c, arguments: args, print: t => console.log(t), printErr: t => console.warn(t), setStatus: t => { s.textContent = t || ''; }, preRun: [() => { Object.assign(Module.ENV, env); for (const d of ['/user', '/shots', '/repo']) Module.FS.mkdir(d);
+  Module.FS.mount(Module.IDBFS, {}, '/user'); Module.addRunDependency('user'); Module.FS.syncfs(true, e => { if (e) console.warn('settings: not read: ' + e); Module.removeRunDependency('user'); }); }], onAbort: w => { s.textContent = 'The game stopped: ' + w; } };
 if (!self.crossOriginIsolated) { s.textContent = 'This page needs the COOP and COEP headers (port/engine/tools/serve.mjs sends them).'; Module = null; }
 if (!document.createElement('canvas').getContext('webgl2')) { s.textContent = 'This browser has no WebGL 2.'; Module = null; }
 </script>{{{ SCRIPT }}}</body></html>

@@ -5,12 +5,14 @@
 // Threads: the rider (main thread) and the tile builder (one worker) each own a CityData, so Terrain's / StreetGrade's mutable height caches are never
 // shared. The worker turns a tile into packed arrays (no RenderingServer calls); the main thread makes the ArrayMeshes, a few ms per frame at most.
 #pragma once
+#include <functional>
 #include <atomic>
 #include <memory>
 #include <string>
 #include <godot_cpp/classes/node3d.hpp>
 #include <godot_cpp/variant/dictionary.hpp>
 
+namespace geo { namespace game { class TransitLoop; } }
 namespace godot {
 class RidePort : public Node3D {
   GDCLASS(RidePort, Node3D)
@@ -58,13 +60,26 @@ class RidePort : public Node3D {
   Place place() const;                                    // the rider
   bool to_xz(double lat, double lon, double& x, double& z) const;
   bool to_ll(double x, double z, double& lat, double& lon) const;
+  /** the transit (geo/game/transit_loop.hpp: aboard, prompt, action, escape); null before the ride is ready */
+  geo::game::TransitLoop* transit() const;
+  /** looking from a viewpoint (app/viewpoints.cpp): the rider is held, the world runs, the city streams round (x, z). air: the thin air of a top */
+  void observe(bool on, double x = 0, double z = 0, bool air = false); bool observing() const { return obsOn; }
+  void banner(const std::string& title, const std::string& sub, double ms = 0);   // hud.banner; ms 0 = the usual time
+  double ground(double x, double z) const; std::string region() const;
+  std::function<void(const std::string&)> onNote;         // hud.note: the shell shows it
   bool go_to_xz(double x, double z);                      // game.ts __jump: the street nearest that point; the delivery under way is forfeit. False: no street
   void steer(int dir);                                    // game.ts:3614: -1 left, 1 right (a turn when the junction is near, else a step across the lane), 0 straight on, 2 turn round
   std::vector<std::pair<double, double>> route_line() const; bool destination(double& x, double& z) const;
-  struct PathLine { std::vector<Vector3> at; bool foot = false, noBike = false, route = false; };
+  struct PathLine { std::vector<Vector3> at; bool foot = false, noBike = false, route = false; int turn = 0; bool chosen = false; };   // (turn and chosen: turn_lines only)
   std::vector<PathLine> path_lines(double radius) const;  // the ride graph round the rider
+  std::vector<PathLine> turn_lines(double within, double length, std::string& key) const;   // pathmap.ts update(): the ways out of the next junction, once it is `within` metres; the one to be taken is `chosen`. key changes when they do
+  void hold(int dir);                                     // game.ts:3604 fast input: the arrow that is down, -1 0 1
+  // modes.ts, before the ride is ready: couch (the keyboard: x2 over the ground, offers wait for an answer) or trainer (x1.25, offers and turns are taken); "" the tests' own (x1, offers taken)
+  void set_play(const std::string& mode, bool deliveries); void set_deliveries(bool on); bool deliveries_on() const { return jobs; }
+  bool accept(); bool decline(); bool eat();              // Y; X: an offer refused, or the job under way given up; E
   struct Timing { double step = 0, draw = 0, events = 0, adopt = 0; }; Timing timing() const { return times; }   // of the last frame, ms
   bool freeCamera = false;                                // the shell holds the camera
+  bool firstPerson = false;                               // game.ts:3170 H: the camera at the rider's eyes, once the body is there to look out of
   void _process(double dt) override;
   void _job();
 
@@ -72,13 +87,14 @@ class RidePort : public Node3D {
   static void _bind_methods();
 
  private:
-  Timing times;
+  Timing times; bool obsOn = false, obsAir = false; double obsX = 0, obsZ = 0;
   String repo_root = "/Users/dfeldman/cityengine", city = "cite-mini";
   int view_ring = 3;        // render/city.ts:163 VIEW
   double power = 180;       // controls.ts LocalControls `watts` (the default with no input)
   double fixed_dt = 0;      // > 0: one sim step of this length per frame (tests); 0: real time in steps of SIM_DT
   bool paused = false;
   int seed = 1;
+  std::string play; bool jobs = true;
   bool lod = true;           // generate mesh LODs on the worker (gp::lodCfg) and set Viewport.mesh_lod_threshold
   double lod_threshold = 4;  // pixels of simplification error tolerated (Godot's default is 1)
   int lod_min_tris = 4000;

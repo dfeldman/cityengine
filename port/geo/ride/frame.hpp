@@ -1,8 +1,9 @@
 // Port of port/golden/ride-loop.ts (RiderFrame) — which MIRRORs the rider's per-frame loop in src/game.ts: the GPS (replan, arrival, the route's exit
 // request), corner radius, Ride.step, advance/backUp/sidestep, the wall undo, the drawn point (U-turn swing, jump ease), bikePose and the chase camera
 // (position/target from rider state). Pure: dt and the sim clock come in, the game's world (traffic, trees, passages, terrain) comes in as FrameIn.
-// Not ported: first-person camera, transit, model levels, park raw ground, field of view.
+// Not ported: first-person camera, model levels, park raw ground, field of view.
 #pragma once
+#include <array>
 #include <chrono>
 #include "navigate.hpp"
 #include "ride_model.hpp"
@@ -11,10 +12,13 @@
 namespace geo {
 namespace ride {
 
+/** game.ts:3911 aboard a streetcar, a cable car, the gondola, a wheel or a balloon: where the vehicle has the rider (game/transit_loop.hpp) */
+struct OnBoard { double x = 0, z = 0, y = 0, heading = 0; bool cable = false, inside = false, cam = false; std::array<double, 3> eye{}, look{}; };   // inside: out of sight; cam: the ride's own camera
 struct FrameIn {
   double dt = 0, now = 0;  // now: performance.now() in ms, sim-time driven
   std::optional<double> power;
   bool hold = false;
+  std::optional<OnBoard> onBoard;  // the caller holds too
   std::optional<Leader> leader;
   bool wall = false, wallStill = false;  // a step that ended inside a car: [wall, still blocked after keeping the sideways move]
   double usualRoom = 7.5, through = 0;
@@ -44,6 +48,7 @@ struct FrameOut {
   double camHeading = 0, camBack = 0, camHeight = 0, tuck = 0;
   std::optional<double> radius;
   bool uTurning = false;
+  bool riding = false, riderHidden = false, standing = false;  // game.ts:3922 aboard; out of sight inside; off the bike in a cable car's open section
 };
 
 class RiderFrame {
@@ -153,7 +158,7 @@ class RiderFrame {
     const bool hold = f.hold;
     Measured measured; measured.power = f.power;
     RideState state;
-    if (hold && lastState) { state = *lastState; state.speed = 0; }
+    if (hold && lastState) { state = *lastState; state.speed = 0; if (f.onBoard) { state.power = 0; state.grade = 0; } }
     else state = ride.step(dt, measured, false, surface, ground.grade, radius, junction.ahead, (f.leaderFn && !hold) ? f.leaderFn() : f.leader, edge.foot);
     lastState = state;
     if (f.afterRide) f.afterRide();
@@ -187,8 +192,9 @@ class RiderFrame {
       const double g = H(at.x, at.z);
       if (g > groundY && g - groundY < 1.5) groundY = g;
     }
+    if (f.onBoard) { at = {f.onBoard->x, f.onBoard->z}; heading = f.onBoard->heading; groundY = f.onBoard->y; uTurn.reset(); }  // game.ts:3911
     const std::optional<Drawn> ld = lastDrawn;
-    if (!uTurn && ld && std::fabs(wrap(heading - ld->heading)) > 2.4 && jsHypot({at.x - ld->x, at.z - ld->z}) < 8) {
+    if (!f.onBoard && !uTurn && ld && std::fabs(wrap(heading - ld->heading)) > 2.4 && jsHypot({at.x - ld->x, at.z - ld->z}) < 8) {
       const double side = (at.x - ld->x) * std::cos(ld->heading) - (at.z - ld->z) * std::sin(ld->heading);
       uTurn = UTurn{ld->x, ld->z, ld->heading, 0, side >= 0 ? 1.0 : -1.0};
       uTurns++;
@@ -205,13 +211,13 @@ class RiderFrame {
         heading = wrap(u.heading + u.sign * JS_PI * e);
       } else uTurn.reset();
     }
-    if (!uTurn && ld) {
+    if (!f.onBoard && !uTurn && ld) {
       const double sp = lastState ? lastState->speed : 0;
       const double ex = ld->x + std::sin(ld->heading) * sp * dt, ez = ld->z + std::cos(ld->heading) * sp * dt;
       const double jx = at.x + easeV.x - ex, jz = at.z + easeV.z - ez, j = jsHypot({jx, jz});
       if (j > 0.5 && j < 8) { easeV.x -= jx; easeV.z -= jz; }
     }
-    if (uTurn) { easeV.x = 0; easeV.z = 0; }
+    if (f.onBoard || uTurn) { easeV.x = 0; easeV.z = 0; }
     const double decay = std::exp(-dt * 2.5);
     easeV.x *= decay; easeV.z *= decay;
     if (jsHypot({easeV.x, easeV.z}) > 0.01) at = {at.x + easeV.x, at.z + easeV.z};
@@ -223,30 +229,34 @@ class RiderFrame {
     while (d < -JS_PI) d += 2 * JS_PI;
     camHeading += d * jsMin(1, dt * 4.5);
     const double fx = std::sin(camHeading), fz = std::cos(camHeading);
-    const bool high = false, riding = false, onCable = false;
+    const bool high = false, riding = f.onBoard.has_value(), onCable = riding && f.onBoard->cable;
     camSide += ((onCable && !high ? 4.2 : 0) - camSide) * jsMin(1, dt * 3);
     const double centring = -0.85 * nav.sideOffset();
     camCentre += ((riding || high ? 0 : !nav.fast ? centring : tucked ? jsMax(-1.2, jsMin(1.2, centring)) : 0) - camCentre) * jsMin(1, dt * 1.5);
     const double through = f.through;
+    if (riding) { canopyScore = 0; tucked = false; }  // game.ts:4268 (not the ground camera)
+    else {
     canopyScore += (jsMin(1, through * 4) - canopyScore) * jsMin(1, dt / 2.5);
     tucked = tucked ? canopyScore > 0.05 || through > 0 : canopyScore > 0.35;
+    }
     camTuck = jsMax(0, jsMin(1, camTuck + (tucked ? 0.6 : -0.33) * dt));
     const double tuck = camTuck * camTuck * (3 - 2 * camTuck);
-    const double want = 7.5 + (4.6 - 7.5) * tuck;
-    const double room = jsMin(f.usualRoom, want);
+    const double want = onCable ? 6.5 : riding ? 22 : 7.5 + (4.6 - 7.5) * tuck;
+    const double room = riding ? want : jsMin(f.usualRoom, want);
     camBack += (room - camBack) * jsMin(1, dt * (room < camBack ? 12 : 3));
-    const bool onProfile = nav.edge().hasHeights;
+    const bool onProfile = !riding && nav.edge().hasHeights;
     const double terrainAhead = H ? H(at.x + fx * 12, at.z + fz * 12) : 0;
     aimY += ((onProfile ? nav.elevationAhead(12) : terrainAhead) - aimY) * jsMin(1, dt * 6);
     const double aheadY = aimY;
     const std::optional<double>& vaultH = f.vaultH;
-    const double lift = jsMin(3.5 + (2.1 - 3.5) * tuck, !vaultH ? 3.5 : jsMax(1.9, jsMin(3.5, *vaultH - 1.0)));
+    const double lift = onCable ? 2.6 : riding ? 6.5 : jsMin(3.5 + (2.1 - 3.5) * tuck, !vaultH ? 3.5 : jsMax(1.9, jsMin(3.5, *vaultH - 1.0)));
     camHeight += (lift + groundY - camHeight) * jsMin(1, dt * (!vaultH ? 4 : 8));
     FrameOut o;
     o.pose = bikePose(dt, at, heading, state.speed);
     o.eye = {at.x - fx * camBack + fz * (camSide + camCentre), camHeight, at.z - fz * camBack - fx * (camSide + camCentre)};
     const double ahead = 9 - 2 * tuck;
     o.target = {at.x + fx * ahead, (1.9 - 0.4 * tuck) + aheadY, at.z + fz * ahead};
+    if (riding) { o.riding = true; o.riderHidden = f.onBoard->inside; o.standing = onCable; if (f.onBoard->cam) { const auto &e = f.onBoard->eye, &l = f.onBoard->look; o.eye = {e[0], e[1], e[2]}; o.target = {l[0], l[1], l[2]}; } }  // game.ts:4336 up on the wheel
     o.crossed = crossed; o.walled = walled; o.state = state; o.limit = ride.limit;
     o.at = at; o.heading = heading; o.lean = sm.lean; o.groundY = groundY;
     o.camHeading = camHeading; o.camBack = camBack; o.camHeight = camHeight; o.tuck = tuck;

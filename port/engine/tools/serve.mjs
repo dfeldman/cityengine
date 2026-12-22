@@ -1,4 +1,4 @@
-// Development server for the web build: node port/engine/tools/serve.mjs [--port=5230] [--shots=DIR]
+// Development server for the web build: node port/engine/tools/serve.mjs [--port=5230] [--shots=DIR] [--root=FOLDER of port/build, engine-web]
 // /            port/build/engine-web, with the headers threads need (COOP, COEP)
 // /data/<key>  loose files by datafs key: public/, port/, data/, tools/ from the repo, kits/<kit>/ from the kits. A static host needs the same layout.
 import { createServer } from 'node:http'; import { createReadStream, statSync, writeFileSync, mkdirSync } from 'node:fs'; import { resolve, join, sep, basename, dirname } from 'node:path'; import { fileURLToPath } from 'node:url'; import { homedir } from 'node:os'; import { createGzip } from 'node:zlib'
@@ -9,7 +9,7 @@ function under(root, rel) { const p = resolve(root, rel); return p === root || p
 function file(url) {
   const p = decodeURIComponent(url.split('?')[0]).split('/').filter(Boolean)
   if (p.some(x => x === '..' || x === '.git' || x.startsWith('.env'))) return null
-  if (p[0] !== 'data') return under(REPO + '/port/build/engine-web', p.length ? p.join('/') : 'cityride.html')
+  if (p[0] !== 'data') return under(REPO + '/port/build/' + (opt.root ?? 'engine-web'), p.length ? p.join('/') : 'cityride.html')
   if (p[1] === 'kits') return KITS[p[2]] ? under(KITS[p[2]], p.slice(3).join('/')) : null
   return ROOTS[p[1]] ? under(ROOTS[p[1]], p.slice(2).join('/')) : null
 }

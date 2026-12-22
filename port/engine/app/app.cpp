@@ -1,16 +1,24 @@
 // app/app.cpp — main.gd in C++: the command line, the scene, the static build with its shot, the ride with its smoke, shots and pack sweep
 #include "app.hpp"
+#include "pills.hpp"
+#include "transit.hpp"
+#include "viewpoints.hpp"
+#include "crowd_port.h"
+#include <random>
 #include <chrono>
 #include <cstdlib>
 #include <map>
 #include <set>
 #include <sstream>
+#include <unistd.h>
 #include "city_port.h"
 #include "datafs.hpp"
 #include "datapacks_port.h"
 #include "json.hpp"
+#include "packs.hpp"
 #include "render.hpp"
 #include "ride_port.h"
+#include "settings.hpp"
 #include "rotors_port.h"
 #include "sky_port.h"
 #include "statues_port.h"
@@ -30,7 +38,7 @@ static std::vector<std::string> split(const std::string& s, char c) { std::vecto
 
 static struct S {
   Node3D* main = nullptr; CityPort* port = nullptr; RidePort* ride = nullptr; SkyPort* sky = nullptr; Camera3D* cam = nullptr;
-  std::string shot, rideShot, camArg, packs; bool smoke = false, rideMode = false, sweep = false, packsOnly = false, noHud = false; double rideSmoke = 0, fov = 0; std::vector<double> times{10, 40, 80}; size_t shotI = 0; int settle = -1, framesAfter = 0, recAfter = -1, recIdle = 0; int64_t recFrame = -1;
+  std::string shot, rideShot, camArg, packs; bool smoke = false, rideMode = false, sweep = false, packsOnly = false, fetchOnly = false, noHud = false; double rideSmoke = 0, fov = 0; std::vector<double> times{10, 40, 80}; size_t shotI = 0; int settle = -1, framesAfter = 0, recAfter = -1, recIdle = 0; int64_t recFrame = -1;
   double wall0 = 0, gpuSum = 0, gpuMax = 0, cpuSum = 0, n = 0, memNext = 60; std::string pendingShot;
   bool keys[Key::N] = {}; float yaw = 0, pitch = -0.5f; bool fly = false; Vector3 flyPos;
 } s;
@@ -49,8 +57,13 @@ static void onBuilt() {
 static void startRide(const std::map<std::string, std::string>& o) {
   RidePort* r = s.ride; r->set_repo_root(s.port->get_repo_root()); auto has = [&](const char* k) { return o.count(k) > 0; };
   if (!(s.port->get_city() == String("cite-mini"))) r->set_city(s.port->get_city());
-  if (has("ride-city")) r->set_city(String(o.at("ride-city").c_str())); if (has("view")) r->set_view_ring((int)num(o.at("view"))); if (has("power")) r->set_power(num(o.at("power")));
-  r->set_seed(has("seed") ? (int)num(o.at("seed")) : 1); r->set_simple_ground(s.port->get_simple_shader()); r->set_fixed_dt(A.test ? 0.05 : 0); toolsInit(r, has("dev"));
+  if (has("ride-city")) r->set_city(String(o.at("ride-city").c_str())); if (has("view")) r->set_view_ring((int)num(o.at("view"))); r->set_power(has("power") ? num(o.at("power")) : settings::get("power", r->get_power()));
+  // a ride someone is at: as they left it (modes.ts), couch by default; a test: the trainer's hands-off ride at x1, rider 0
+  if (!A.test || has("mode")) r->set_play(has("mode") ? o.at("mode") : settings::get("mode", std::string("couch")), has("free") ? false : settings::get("deliveries", 1.0) > 0);
+  r->firstPerson = has("first") || (!A.test && settings::get("view", std::string("chase")) == "first"); cityport::setRider(has("rider") ? (int)num(o.at("rider")) : A.test ? 0 : (int)(std::random_device{}() % 8));
+  s.noHud = settings::get("hidden", 0.0) > 0; settings::resumeFrom(!has("fresh"));
+  r->set_seed(has("seed") ? (int)num(o.at("seed")) : 1); r->set_simple_ground(s.port->get_simple_shader()); r->set_fixed_dt(A.test ? 0.05 : 0); toolsInit(r, has("dev") || settings::get("dev", 0.0) > 0);
+  { const std::string w = "," + (has("without") ? o.at("without") : std::string()) + ","; auto sw = [&](const char* k) { return w.find("," + std::string(k) + ",") == std::string::npos && settings::get(k, 1.0) > 0; }; transitInit(r, sw("transit"), sw("travel")); viewInit(r, sw("observe")); }   // --without=transit,travel,observe
   if (has("no-lod")) r->set_lod(false); if (has("lod")) { r->set_lod(true); r->set_lod_threshold(num(o.at("lod"))); }
   if (has("traffic")) r->set_traffic_level((int)num(o.at("traffic"))); if (has("crowd")) r->set_crowd_level((int)num(o.at("crowd")));
   s.sky->set_city(r->get_city()); s.sky->build(); s.wall0 = now(); r->start();
@@ -79,21 +92,23 @@ static void sweepStep() {
   DataPacks::sweep_off(); say("SWEEP done city=%s tiles=%d built=%d unbuilt=%d wall_s=%.0f %s %s", {s.ride->get_city(), (int64_t)sw.want.size(), (int64_t)sw.built.size(), (int64_t)un.size(), t - s.wall0, un.empty() ? "PASS" : "FAIL", l.c_str()}); quit(un.empty() ? 0 : 1);
 }
 static void rideStep() {
-  RidePort* r = s.ride; if (r->has_failed()) { quit(1); return; } if (!r->is_ready()) return; static bool told = false; if (!told) { told = true; say("RIDE-ON after %.1f s", {now()}); } if (s.sweep) { sweepStep(); return; }
+  RidePort* r = s.ride; if (r->has_failed()) { settings::erase("city"); quit(1); return; } if (!r->is_ready()) return; settings::ride(r);   // (a saved city that is gone must not stop the next start too)
+  static bool told = false; if (!told) { told = true; say("RIDE-ON after %.1f s", {now()}); } if (s.sweep) { sweepStep(); return; }
   if (s.recAfter >= 0) { const int64_t f = eng::stats.frames; if (s.recFrame < 0) { s.recIdle = r->streaming_idle() ? s.recIdle + 1 : 0; if (s.recIdle >= 15) { s.recFrame = f; say("RIDE-READY frame=%d", {f}); } } else if (f - s.recFrame >= s.recAfter) { quit(0); return; } }
   const Dictionary st = r->get_stats(); auto n = [&](const char* k) { return st.get(k, 0).num(); };
   if (!s.noHud && !mapOn()) hudUpdate(st, r->get_power(), A.w, A.h);
+  { static double was = now(); const double t = now(); pills::begin(!s.noHud); viewStep(t - was); transitStep(t - was); was = t; }
   if (n("sim_s") > 20) { s.cpuSum += eng::stats.cpuMs; s.n++; }
   if (!st.get("error", "").str().s.empty()) { std::fprintf(stderr, "RIDE error: %s\n", st.get("error", "").str().s.c_str()); quit(1); return; }
   if (s.rideSmoke > 0) {
     if (n("sim_s") >= s.memNext) { s.memNext += 60; sayMemt(st); if (st.has("dbg")) say("RIDE-SIZES sim=%.0f %s", {st.get("sim_s", 0), st.get("dbg", "")}); }
-    if (n("sim_s") >= s.rideSmoke) { const bool bad = n("nan_frames") > 0 || n("stalls") > 0 || n("dist_m") < 10 || eng::stats.gpuErrors > 0 || (eng::stats.missingShaders > 0 && A.mode != HEADLESS); sayRide(st, bad, s.wall0, s.gpuSum, s.gpuMax, s.cpuSum, s.n); sayFrames(); quit(bad ? 1 : 0); }
+    if (n("sim_s") >= s.rideSmoke) { const bool bad = n("nan_frames") > 0 || n("stalls") > 0 || n("dist_m") < 10 || transitStuck() || eng::stats.gpuErrors > 0 || (eng::stats.missingShaders > 0 && A.mode != HEADLESS); sayRide(st, bad, s.wall0, s.gpuSum, s.gpuMax, s.cpuSum, s.n); transitSay(); sayFrames(); quit(bad ? 1 : 0); }
   } else if (!s.rideShot.empty()) {
     if (s.shotI >= s.times.size()) { quit(0); return; }
     if (s.settle < 0) { if (n("sim_s") >= s.times[s.shotI]) { r->set_paused(true); s.settle = 0; } }
     else if (r->streaming_idle()) {
       if (++s.settle == 10) {
-        const std::string f = s.rideShot + "/ride-" + std::to_string((int)s.times[s.shotI]) + ".png"; s.pendingShot = f; const Vector3 cp = SceneTree::get()->root->cam->get_global_position();
+        char tn[32]; std::snprintf(tn, sizeof tn, "%g", s.times[s.shotI]); const std::string f = s.rideShot + "/ride-" + tn + ".png"; s.pendingShot = f; const Vector3 cp = SceneTree::get()->root->cam->get_global_position();
         say("RIDE-CAM ts=%.2f,%.2f,%.2f", {cp.x, cp.y, -cp.z}); say("RIDE shot %s sim=%.1f dist=%.0f tiles=%d speed=%.1f trams_near=%d", {f.c_str(), st.get("sim_s", 0), st.get("dist_m", 0), st.get("tiles_loaded", 0), st.get("speed", 0), st.get("tram_now", 0)});
       }
     } else s.settle = 0;
@@ -105,13 +120,35 @@ static void flyStep(double dt) {
 }
 void key(int k, bool down) { s.keys[k] = down; }
 void look(float dx, float dy) { s.yaw -= dx * 0.003f; s.pitch = std::clamp(s.pitch - dy * 0.003f, -1.5f, 1.5f); }
-/** ride keys: space pauses, + and - change the power, h hides the display */
+/** ride keys: space pauses, + and - change the power, k hides the display */
 void tap(char c) {
   if (!s.rideMode || mapOn()) return; constexpr double POWER_STEP = 25, POWER_MAX = 1000;
-  if (c == '+') s.ride->set_power(std::min(POWER_MAX, s.ride->get_power() + POWER_STEP)); else if (c == '-') s.ride->set_power(std::max(POWER_STEP, s.ride->get_power() - POWER_STEP)); else if (c == 'h') { s.noHud = !s.noHud; if (s.noHud) hudOff(); }
+  if (c == '+') s.ride->set_power(std::min(POWER_MAX, s.ride->get_power() + POWER_STEP)); else if (c == '-') s.ride->set_power(std::max(POWER_STEP, s.ride->get_power() - POWER_STEP)); else if (c == 'k') { s.noHud = !s.noHud; if (s.noHud) hudOff(); settings::set("hidden", (double)s.noHud); }
+  if (c == '+' || c == '-') settings::set("power", s.ride->get_power());
 }
 
+#ifdef ENGINE_IOS
+constexpr bool PHONE = true;    // no loose files and no command line of its own (GP_ARGS carries one)
+#else
+constexpr bool PHONE = false;
+#endif
+static std::map<std::string, std::string> opts; static std::vector<std::string> packWant; static double packRetry = 0; static bool packing = false; constexpr double PACK_RETRY_S = 10, PACK_NOTE_S = 0.5;
+static std::string cityWanted() { return opts.count("ride-city") ? opts["ride-city"] : s.port->get_city().s; }
+static void fetchPacks() { packing = true; packRetry = 0; packs::download(opts.count("pack-index") ? opts["pack-index"] : packs::INDEX_URL, packWant); }
 static int packRank(const std::string& z) { const std::string m = DataPacks::manifest_of(String(z.c_str())).s; return m.find("\"shared\"") != std::string::npos ? 0 : m.find("\"basic\"") != std::string::npos ? 1 : 2; }
+/** the packs are here: mount them and start what was asked for */
+static void begin() {
+  std::vector<std::string> zips = split(s.packs, ':'); if (zips.empty() && s.packsOnly) zips = packs::installed(); std::stable_sort(zips.begin(), zips.end(), [](const std::string& x, const std::string& y) { return packRank(x) < packRank(y); });
+  for (auto& z : zips) { const String id = DataPacks::mount(String(z.c_str())); say("PACK mounted %s", {id.is_empty() ? String(("(failed) " + z).c_str()) : id}); } if (s.packsOnly) DataPacks::set_disk_fallback(false);
+  if (s.rideMode) { startRide(opts); return; }
+  s.port->signals["built"] = [] { onBuilt(); }; s.sky->set_city(s.port->get_city()); s.sky->build(); s.port->build();
+}
+static void packStep() {
+  static double noted = 0; const double t = now(); if (packRetry) { if (t < packRetry) return; fetchPacks(); return; }
+  packs::step(); if (t > noted + PACK_NOTE_S) { noted = t; if (A.mode != HEADLESS) note(packs::message()); } if (packs::busy()) return;
+  say("PACKS %s %s installed=%s", {packs::ok() ? "OK" : "FAILED", packs::message().c_str(), packs::installedText().c_str()});
+  if (packs::ok()) { packing = false; if (s.fetchOnly) quit(0); else begin(); } else if (!PHONE || A.test || s.fetchOnly) quit(1); else { note("The city's data did not arrive (" + packs::message() + "). Trying again soon."); packRetry = t + PACK_RETRY_S; }
+}
 void start(int argc, char** argv) {
   std::vector<std::string> a; for (int i = 1; i < argc; i++) if (std::string(argv[i]) != "--") a.push_back(argv[i]);
   if (const char* e = std::getenv("GP_ARGS")) for (auto& x : split(e, ' ')) a.push_back(x);
@@ -125,7 +162,8 @@ void start(int argc, char** argv) {
   A.uncap = has("uncap");
   A.mode = has("headless") ? HEADLESS : has("offscreen") || !s.shot.empty() || !s.rideShot.empty() ? OFFSCREEN : WINDOW;
   if (A.mode != WINDOW) { A.w = 640; A.h = 400; } if (has("size")) { A.sized = true; std::sscanf(o["size"].c_str(), "%dx%d", &A.w, &A.h); } if (has("shaders")) A.bundle = o["shaders"];
-  std::string repo = has("repo") ? o["repo"] : ENGINE_REPO;
+  settings::init(A.mode == WINDOW && !A.test && s.rideMode);
+  std::string repo = has("repo") ? o["repo"] : ENGINE_REPO; if (PHONE && !has("repo") && access((repo + "/public/cities").c_str(), R_OK)) { repo = "/packroot"; s.packsOnly = true; }   // (a simulator reads this Mac's disk, a phone its packs)
   SceneTree* t = SceneTree::get(); t->root->set_size(Vector2i(A.w, A.h));
   GDREGISTER_CLASS(DataPacks); GDREGISTER_CLASS(CityPort); GDREGISTER_CLASS(RidePort); GDREGISTER_CLASS(SkyPort); GDREGISTER_CLASS(StatueGltfExt); GDREGISTER_CLASS(StatuePool); GDREGISTER_CLASS(RotorSpin);
   s.main = new Node3D(); s.main->set_name("Main"); s.port = memnew(CityPort); s.ride = memnew(RidePort); s.sky = memnew(SkyPort); s.cam = memnew(Camera3D);
@@ -133,15 +171,16 @@ void start(int argc, char** argv) {
   for (Node* n : {(Node*)s.port, (Node*)s.ride, (Node*)s.sky, (Node*)s.cam}) s.main->add_child(n);
   s.cam->set_position(Vector3(0, 120, 160)); s.cam->set_far(3000); s.cam->set_rotation(Vector3(-0.5f, 0, 0)); t->root->add_child(s.main);
   s.port->set_repo_root(String(repo.c_str())); if (has("city")) s.port->set_city(String(o["city"].c_str())); if (has("tx")) s.port->set_tx((int)num(o["tx"])); if (has("tz")) s.port->set_tz((int)num(o["tz"])); if (has("radius")) s.port->set_radius((int)num(o["radius"])); s.port->set_simple_shader(has("simple")); if (has("no-landmarks")) s.port->set_landmarks(false);
-  DataPacks::set_root(String(repo.c_str())); std::vector<std::string> zips = split(s.packs, ':'); std::stable_sort(zips.begin(), zips.end(), [](const std::string& x, const std::string& y) { return packRank(x) < packRank(y); });
-  for (auto& z : zips) { const String id = DataPacks::mount(String(z.c_str())); say("PACK mounted %s", {id.is_empty() ? String(("(failed) " + z).c_str()) : id}); } if (s.packsOnly) DataPacks::set_disk_fallback(false);
-  if (s.rideMode) { if (!has("city")) s.port->set_city("paris-centre"); startRide(o); return; }
-  s.port->signals["built"] = [] { onBuilt(); }; s.sky->set_city(s.port->get_city()); s.sky->build(); s.port->build();
+  DataPacks::set_root(String(repo.c_str())); if (s.rideMode && !has("city")) s.port->set_city(String(settings::get("city", "paris-centre").c_str())); opts = o;
+  std::vector<std::string> want = split(o["download"], ','); s.fetchOnly = !want.empty() && !(has("ride") || A.test);   // --download alone fetches and quits; with --ride or a test the game follows
+  if (s.fetchOnly && !PHONE) A.mode = HEADLESS;
+  if (want.empty() && PHONE && s.packsOnly && s.packs.empty() && !packs::haveCity(cityWanted())) want = {"city:" + cityWanted()};   // the first start on a phone
+  if (want.empty()) begin(); else { packWant = want; fetchPacks(); }
 }
 bool step(double dt) {
   SceneTree* t = SceneTree::get(); t->root->set_size(Vector2i(A.w, A.h)); const uint64_t u0 = Time::get_singleton()->get_ticks_usec(); t->process(dt); const double stepMs = (Time::get_singleton()->get_ticks_usec() - u0) / 1000.0;
   frameTimes(dt, stepMs, s.rideSmoke > 0 && s.n > 1); if (A.mode != HEADLESS) toolsStep(dt);
-  if (s.rideMode) rideStep(); else flyStep(dt);
+  if (packing) packStep(); else if (s.rideMode) rideStep(); else flyStep(dt); settings::step();
   if (s.framesAfter > 0 && ++s.framesAfter == 8) s.pendingShot = s.shot;
   return !t->quitting;
 }
@@ -149,5 +188,6 @@ void rendered() {
   if (s.pendingShot.empty()) return; const std::string f = s.pendingShot; s.pendingShot.clear(); const bool ok = eng::capture(f);
   if (s.rideShot.empty()) { say("CITYPORT-RENDER draws=%d prims=%d cpu_ms=%.2f", {eng::stats.draws, eng::stats.prims, eng::stats.cpuMs}); say("CITYPORT shot %s%s", {f.c_str(), ok ? "" : " FAILED"}); quit(ok ? 0 : 1); } else { if (!ok) { quit(1); return; } s.shotI++; s.settle = -1; s.ride->set_paused(false); }
 }
-void stop() { if (s.main) { SceneTree* t = SceneTree::get(); t->root->remove_child(s.main); delete s.main; s.main = nullptr; t->flush(); } statueGltfExtRelease(); }
+void saveNow() { settings::keepPlace(s.ride); settings::flush(); }
+void stop() { saveNow(); if (s.main) { SceneTree* t = SceneTree::get(); t->root->remove_child(s.main); delete s.main; s.main = nullptr; s.ride = nullptr; t->flush(); } statueGltfExtRelease(); }
 }  // namespace app

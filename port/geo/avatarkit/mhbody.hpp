@@ -335,13 +335,15 @@ inline V3 blend(const V3& a, const V3& b, double t) { return {a[0] + (b[0] - a[0
 inline V3 side(const V3& p, double sg) { return sg > 0 ? p : mirror(p); }
 inline AxisAngle sideRot(const AxisAngle& r, double sg) { return sg > 0 ? r : AxisAngle{{r.axis[0], -r.axis[1], -r.axis[2]}, r.angle}; }
 
-// mhbody.ts:523  relaxHands with HAND_SHAPES.relaxed: curl each finger into the relaxed shape, re-posing the mesh with the fingers' own weights
-inline void relaxHands(std::vector<double>& P) {
+// mhbody.ts:523  relaxHands with HAND_SHAPES.relaxed (or 'hand-fist'): curl each finger into the shape, re-posing the mesh with the fingers' own weights
+inline void relaxHands(std::vector<double>& P, bool fist = false) {
   const MhBase& A = mhBase();
-  static const double curl[5][3] = {{0.1, 0.2, 0.2}, {0.2, 0.3, 0.15}, {0.25, 0.35, 0.2}, {0.3, 0.4, 0.2}, {0.35, 0.45, 0.25}};
+  static const double RELAXED[5][3] = {{0.1, 0.2, 0.2}, {0.2, 0.3, 0.15}, {0.25, 0.35, 0.2}, {0.3, 0.4, 0.2}, {0.35, 0.45, 0.25}};
+  static const double FIST[5][3] = {{0.45, 0.6, 0.55}, {1.45, 1.6, 0.9}, {1.5, 1.6, 0.9}, {1.5, 1.6, 0.9}, {1.5, 1.6, 0.9}};
+  const auto& curl = fist ? FIST : RELAXED;
   static const double close_[5] = {0, 1, 0, 1, 1.5};  // TOGETHER
-  const double thumbAmount = 0.7;
-  const std::string thumbTo = "finger2-3";
+  const double thumbAmount = fist ? 1 : 0.7;
+  const std::string thumbTo = fist ? "finger3-2" : "finger2-3";
   std::vector<double> P0 = P;
   for (double sg : {1.0, -1.0}) {
     auto J = [&](const std::string& name) -> V3 { return side(mean(P0, A.fingerJoints.at(name)), sg); };
@@ -615,8 +617,8 @@ inline BodyMesh lowPolyBody(const MhProxy& pr, const std::vector<double>& P, con
 
 struct MakeHumanMesh { Rig rig; BodyMesh body; EyeMesh eyes; std::vector<ProxyMesh> proxies; };
 
-// mhbody.ts:314  buildMakeHuman(spec, worn, quality, morphs = false)
-inline MakeHumanMesh buildMakeHuman(const AvatarSpec& spec, const std::vector<WornProxy>& worn, Quality quality) {
+// mhbody.ts:314  buildMakeHuman(spec, worn, quality, morphs = false). `grip` 0..1: the 'hand-fist' morph blended into the rest pose for good (avatar.ts:195: 0.7 on a bike)
+inline MakeHumanMesh buildMakeHuman(const AvatarSpec& spec, const std::vector<WornProxy>& worn, Quality quality, double grip = 0) {
   using namespace detail;
   const MhBase& A = mhBase();
   std::vector<const MhProxy*> wear;
@@ -666,7 +668,11 @@ inline MakeHumanMesh buildMakeHuman(const AvatarSpec& spec, const std::vector<Wo
       }
     }
   }
-  relaxHands(P);
+  if (grip > 0) {
+    std::vector<double> Q = P;
+    relaxHands(P); relaxHands(Q, true);
+    for (size_t i = 0; i < P.size(); i++) P[i] += (Q[i] - P[i]) * grip;
+  } else relaxHands(P);
   // what the clothes hide, and the ground
   std::vector<uint8_t> hidden(N, 0);
   for (auto* pr : wear) for (uint32_t v : pr->deleteVerts) hidden[v] = 1;
@@ -865,8 +871,8 @@ inline F32 partsOf(const F32& indices, const F32& weights) {
 inline void skinned(MeshPart& m) { orientByNormals(m.positions, m.normals, m.indices); m.parts = partsOf(m.boneIndices, m.boneWeights); }  // build.ts:105
 
 // build.ts:111  buildAvatarGeometry(spec, quality)
-inline AvatarGeometry buildAvatarGeometry(const AvatarSpec& spec, Quality quality = Quality::Medium) {
-  MakeHumanMesh m = buildMakeHuman(spec, wornFor(spec), quality);
+inline AvatarGeometry buildAvatarGeometry(const AvatarSpec& spec, Quality quality = Quality::Medium, double grip = 0) {
+  MakeHumanMesh m = buildMakeHuman(spec, wornFor(spec), quality, grip);
   AvatarGeometry g;
   g.rig = m.rig;
   g.body = std::move(m.body);

@@ -1,6 +1,7 @@
 // ferris_port.cpp — see ferris_port.h. Counterpart: render/sf/ferris.ts FerrisWheel (constructor, update) over geo/ferris.hpp.
 #include "ground_port.h"  // first: the geo headers behind it (see layers_port.cpp)
 #include "ferris_port.h"
+#include "game/ferris_ride.hpp"
 #include "quality.h"
 #include "../../geo/ferris.hpp"
 
@@ -19,7 +20,7 @@ bool envOn(const char* n) { const char* v = std::getenv(n); return v && *v && st
 struct FerrisPort::Impl {
   Node3D* parent = nullptr; gp::GroundMats* mats = nullptr; geo::CityData* cd = nullptr;
   bool on = false, has = false, isBuilt = false, isShown = false, log = false;
-  geo::ferris::Wheel wheel; double TILE = 200; double px = 0, pz = 0; std::string tileKey;
+  geo::ferris::Wheel wheel; std::unique_ptr<geo::game::FerrisRide> ride; double TILE = 200; double px = 0, pz = 0; std::string tileKey;
   Node3D* root = nullptr; MeshInstance3D* rim = nullptr; std::vector<MeshInstance3D*> cabins; long tris = 0;
 
   MeshInstance3D* addPart(Node3D* to, const std::string& name, const geo::MeshBuilder& mb) {
@@ -70,10 +71,11 @@ FerrisPort::FerrisPort(Node3D* parent, gp::GroundMats* mats, geo::CityData& cd) 
   else { m.on = false; return; }
   const geo::Projection pr({cd.index["origin"]["lat"].n, cd.index["origin"]["lon"].n});
   const auto p = pr.toLocal({m.wheel.W.lat, m.wheel.W.lon});
-  m.px = p.x; m.pz = p.z; m.has = true;
+  m.px = p.x; m.pz = p.z; m.has = true; m.ride.reset(new geo::game::FerrisRide(m.wheel));
   m.tileKey = geo::tileKeyStr(std::floor(p.x / m.TILE), std::floor(p.z / m.TILE));
 }
 FerrisPort::~FerrisPort() {}
+geo::game::BoardRide* FerrisPort::ride() { return I && I->ride ? I->ride.get() : nullptr; }
 bool FerrisPort::built() const { return I && I->isBuilt; }
 bool FerrisPort::shown() const { return I && I->isShown; }
 long FerrisPort::triangles() const { return I ? I->tris : 0; }
@@ -91,8 +93,9 @@ void FerrisPort::update(double dt, double x, double z) {
     m.build();
   }
   if (near != m.isShown) { m.root->set_visible(near); m.isShown = near; }
+  m.ride->ready = near;
   if (!near) return;
-  m.wheel.update(std::min(dt, 0.25));
+  m.wheel.update(std::min(dt, 0.25)); m.ride->turned(std::min(dt, 0.25));
   m.pose();
 }
 }  // namespace cityport
