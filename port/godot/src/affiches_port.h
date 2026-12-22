@@ -1,0 +1,54 @@
+#pragma once
+// affiches_port.h — the street ads: render/affiches.ts (the furniture's faces, geo::AFFICHES) and render/posters.ts (the Morris columns), one textured mesh a tile for the lit and one
+// for the paper. The pages are public/affiches/<set>.webp, their cells packed as affiches-layout.ts packs them. On by GP / quality `affiches`.
+#include <cmath>
+#include <map>
+#include <string>
+#include <vector>
+#include "../../geo/city_helpers.hpp"
+#include "../../geo/city_data.hpp"
+#include "../../geo/mesh_builder.hpp"
+
+namespace gp::affiches {
+constexpr int PAGE_W = 2048, GUTTER = 6;
+struct Family { const char* name; int w, h; };
+constexpr Family FAMILIES[] = {{"portrait", 214, 315}, {"landscape", 328, 246}, {"wide", 500, 147}, {"flyer", 112, 146}};
+constexpr double LIT_DAY = 0.9, LIT_NIGHT = 1.0, PAPER_DAY = 0.7, PAPER_NIGHT = 0.22, RIGHT = -1;
+constexpr double DRUM_R = 0.625, DRUM_FOOT = 0.65, POSTER_H = 0.93; constexpr int ROUND = 6, FACETS = 4;   // posters.ts: six posters a tier, two tiers, bent in four
+
+struct Page {
+  struct Rect { double x, y, w, h; }; std::map<std::string, std::vector<Rect>> rects; std::map<std::string, std::vector<int>> byKind; double height = 1;
+  void load(const std::string& root, const std::string& set) {
+    const geo::Json j = geo::Json::parse(geo::cityReadFile(root + "/src/city/affiches/" + set + ".json")); std::map<std::string, int> count;
+    auto str = [](const geo::Json& e, const char* k) { const geo::Json* v = e.find(k); return v && v->type == geo::Json::Str ? v->s : std::string(); };
+    for (const geo::Json& e : j.a) { const std::string f = str(e, "family"); const int i = count[f]++; byKind[f].push_back(i); byKind[f + ":" + str(e, "kind")].push_back(i); }
+    double y = 0;
+    for (const Family& f : FAMILIES) { const int per = PAGE_W / (f.w + GUTTER * 2), n = count[f.name]; for (int i = 0; i < n; i++) rects[f.name].push_back({(double)(i % per * (f.w + GUTTER * 2) + GUTTER), y + i / per * (f.h + GUTTER * 2) + GUTTER, (double)f.w, (double)f.h}); y += (n + per - 1) / per * (f.h + GUTTER * 2); }
+    height = std::pow(2, std::ceil(std::log2(y)));
+  }
+  /** u0 v0 u1 v1 of the ad a face with this seed wears, v up */
+  std::array<double, 4> cell(const std::string& family, double seed, const std::string& kind) const {
+    const std::string fam = byKind.count(family) ? family : "portrait"; auto it = kind.empty() ? byKind.end() : byKind.find(family + ":" + kind); if (it == byKind.end()) it = byKind.find(fam); if (it == byKind.end()) return {0, 0, 1, 1};
+    const Rect& r = rects.at(fam)[(size_t)it->second[(uint32_t)(int64_t)seed % it->second.size()]]; return {r.x / PAGE_W, 1 - (r.y + r.h) / height, (r.x + r.w) / PAGE_W, 1 - r.y / height};
+  }
+};
+struct Meshes { geo::MeshBuilder lit, paper; long faces = 0; };
+template <class Ground> void furniture(const Page& page, const std::vector<geo::AfficheFace>& faces, Ground ground, Meshes& out) {
+  for (const geo::AfficheFace& f : faces) {
+    geo::MeshBuilder& o = f.lit ? out.lit : out.paper; const double g = ground(f.ax.value_or(f.x), f.az.value_or(f.z)); const auto uv = page.cell(f.family, f.seed + f.k * 7, f.kind.value_or(""));
+    const double rx = f.nz * RIGHT, rz = -f.nx * RIGHT, c = std::cos(f.tilt.value_or(0)), sn = std::sin(f.tilt.value_or(0)); auto at = [&](double s, double t) { const double a = f.hw * s * c - f.hh * t * sn, h = f.hw * s * sn + f.hh * t * c; return geo::V3{f.x + rx * a, g + f.y + h, f.z + rz * a}; };
+    o.quad({at(-1, -1), at(1, -1), at(1, 1), at(-1, 1)}, {f.nx, 0, f.nz}, {{{uv[0], uv[1]}, {uv[2], uv[1]}, {uv[2], uv[3]}, {uv[0], uv[3]}}}, {1, 1, 1}, 0); out.faces++;
+  }
+}
+template <class Ground> void column(const Page& page, double x, double z, Ground ground, Meshes& out) {
+  const double g = ground(x, z) + DRUM_FOOT, seed = std::fabs(std::floor(x * 13 + z * 7 + 0.5)), TAU = 6.283185307179586;
+  for (int k = 0; k < ROUND * 2; k++) {
+    const int tier = k / ROUND; const double a0 = (k % ROUND + tier * 0.5) / ROUND * TAU, a1 = (k % ROUND + tier * 0.5 + 0.94) / ROUND * TAU, y0 = g + tier, y1 = y0 + POSTER_H; const auto uv = page.cell("portrait", seed + k * 5, "event"); out.faces++;
+    for (int q = 0; q < FACETS; q++) {   // bent round the drum: one flat chord cut into it
+      const double b0 = a0 + (a1 - a0) * q / FACETS, b1 = a0 + (a1 - a0) * (q + 1) / FACETS, bm = (b0 + b1) / 2, ua = uv[2] + (uv[0] - uv[2]) * q / FACETS, ub = uv[2] + (uv[0] - uv[2]) * (q + 1) / FACETS, R = DRUM_R;
+      out.paper.quad({geo::V3{x + std::sin(b0) * R, y0, z + std::cos(b0) * R}, geo::V3{x + std::sin(b1) * R, y0, z + std::cos(b1) * R}, geo::V3{x + std::sin(b1) * R, y1, z + std::cos(b1) * R}, geo::V3{x + std::sin(b0) * R, y1, z + std::cos(b0) * R}},
+                     {std::sin(bm), 0, std::cos(bm)}, {{{ua, uv[1]}, {ub, uv[1]}, {ub, uv[3]}, {ua, uv[3]}}}, {1, 1, 1}, 0);
+    }
+  }
+}
+}  // namespace gp::affiches

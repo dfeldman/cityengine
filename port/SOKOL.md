@@ -49,9 +49,15 @@ in `port/build/texweb` (the server writes them), so later loads skip the encodin
 | Space, P | pause and look round: drag turns, right-drag (or shift) moves, wheel zooms, WASD and QE move |
 | M, / or G | map; map with the search open. Paste coordinates anywhere to go there |
 | C | copy the rider's coordinates |
+| B | board the streetcar, cable car, gondola, funicular, wheel or balloon beside you; off again. Esc: off at once |
+| T | near a ferry or Metro station: the destinations, 1-9 to pick one |
+| O | up the tower beside you (or into the Camera Obscura, Three Gems) to look round; O, P or Esc comes down |
 | J | paths: blue ride, green foot, red no bikes, orange the route |
 | ` or F3 | developer panel: frame times, stages, tiles, memory, draws, place |
 | H, F | hide the display, full screen |
+
+The pills over the job line do the same with a click or a tap. `--without=transit,travel,observe` (settings of the same names, 0 or 1) turns these off.
+Nobody is held for ever: a rider left alone is put off a streetcar or cable car after 5 minutes, and comes down from a viewpoint after 5.
 
 ## Lessons
 

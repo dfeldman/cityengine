@@ -199,7 +199,17 @@ void fragment() {
   vec3 envUp = mix(horizon, skyColour * 0.9, smoothstep(0.0, 0.6, R.y));
   vec3 env = mix(groundColour * 0.45, envUp, smoothstep(-0.02, 0.02, R.y));   // material.ts environment()
   vec3 col;
-  if (glass > 0.5) col = vec3(0.13, 0.16, 0.21) * light + env * (0.05 + 0.3 * fres) + sunColour * pow(glint, 160.0);
+  if (glass > 0.5) {   // (port: more than material.ts, whose glass was one flat blue) the street in the window: a skyline of house fronts, the sky with a few clouds over it, and a dim seat line inside
+    vec3 Q = normalize(vec3(R.x, R.y * 0.8 + 0.4, R.z)); vec3 up = mix(horizon, skyColour * 0.9, smoothstep(0.0, 0.6, Q.y));   // (bowed glass: it shows more sky than a flat pane, and the rider looks down on it)
+    float az = atan(Q.x, Q.z) * 9.0 + (vWPos.x + vWPos.z) * 0.05, house = floor(az), h1 = fract(sin(house * 12.9898) * 43758.5453), h2 = fract(sin((house + 1.0) * 12.9898) * 43758.5453), k = smoothstep(0.9, 1.0, fract(az));
+    float roof = 0.2 + 0.24 * mix(h1, h2, k), aa = 0.02 + fwidth(Q.y);
+    vec2 cu = Q.xz / max(Q.y + 0.25, 0.1) * 2.2 + vWPos.xz * 0.02; float cloud = smoothstep(0.35, 0.95, 0.5 + 0.25 * sin(cu.x * 1.7 + sin(cu.y * 1.3)) + 0.25 * sin(cu.y * 2.3 + 1.7 * sin(cu.x * 0.9)));
+    vec3 front = mix(groundColour, vec3(0.62, 0.57, 0.5), 0.55 + 0.35 * mix(h1, h2, k)) * (0.5 + 0.5 * dot(skyColour, vec3(0.333))); front *= 0.86 + 0.14 * step(0.45, fract(az * 4.0)) * step(0.4, fract(Q.y * 22.0));
+    vec3 sky = mix(up, vec3(1.0) * dot(skyColour, vec3(0.45)) + 0.1, cloud * 0.6);
+    vec3 world = mix(groundColour * 0.8, mix(front, sky, smoothstep(roof - aa, roof + aa, Q.y)), smoothstep(-0.03, 0.03, Q.y));
+    float mirror = 0.34 + 0.6 * pow(1.0 - ndv, 4.0); vec3 inside = vec3(0.1, 0.115, 0.135) * light;
+    col = mix(inside, world, mirror) + sunColour * pow(glint, 220.0) * 1.4;
+  }
   else col = base * light + env * (0.03 + 0.22 * fres) + sunColour * pow(glint, 40.0) * 0.28;
   col *= vAO;
   col *= 1.0 - night * 0.68;

@@ -25,7 +25,7 @@ power, near-ground glitch; settings persistence, pack downloader, iOS build, rep
 | 11 | Delivery target lit up (building glow, beam, street column) | `render/beacon.ts`, `game.ts:2183` | Missing | Not ported | S |
 | 12 | Traffic lights that light up | `render/lamps.ts`, `game.ts:1540` | Missing | The signal timing runs and cars obey it, but no lens is ever lit | M |
 | 13 | Parked cars in the distance | `game.ts:4166` (260 m), `street-fleet.ts:385` | Reduced | `cars_port.cpp:706` stops at 90 m (`quality.h` parkedRange) with no box stand-ins beyond | S |
-| 14 | Boarding trams, cable cars, the wheel, gondola, funicular (B) | `game.ts:2745`, `sim/transit.ts` | Missing | Vehicles run, boarding is not ported (`geo/game/loop.hpp:12`) | L |
+| 14 | Boarding trams, cable cars, the wheels, gondola, funicular, balloons (B) | `game.ts:2745`, `sim/transit.ts` | Done 2026-12-22 | `geo/game/transit.hpp`, `transit_loop.hpp`, `engine/app/transit.cpp`; the cable car's other passengers (`render/cable-riders.ts`) are not ported | - |
 | 15 | Start screen: city, mode, warnings | `splash.ts` | Missing | City comes from `--city` or the last ride | M |
 | 16 | Loading screen | `ui/loading.ts` | Missing | Nothing explains the wait before the ride | S |
 | 17 | Pay, stars, receipt, cash total | `game.ts:2317`, `game/delivery.ts` `rate` | Missing | `rate` not ported (`geo/game/delivery.hpp:3`); HUD shows level and count only | M |
@@ -43,8 +43,8 @@ power, near-ground glitch; settings persistence, pack downloader, iOS build, rep
 | 29 | Zoo animals, bison | `render/zoo.ts`, `game.ts:1162` | Missing | Not ported | L |
 | 30 | Passengers on cable cars | `render/cable-riders.ts`, `game.ts:1844` | Missing | Not ported | M |
 | 31 | End ride and summary | `ui/end-screen.ts`, `game.ts:2215` | Missing | Not ported | M |
-| 32 | Ferry and Metro travel (T) | `game/stations.ts`, `ui/travel.ts`, `game.ts:2169` | Missing | Not ported | M |
-| 33 | Going up to viewpoints, Camera Obscura, Three Gems (O) | `game.ts:3017-3112`, `render/obscura.ts` | Missing | Not ported | M |
+| 32 | Ferry and Metro travel (T) | `game/stations.ts`, `ui/travel.ts`, `game.ts:2169` | Done 2026-12-22 | `engine/app/transit.cpp` | - |
+| 33 | Going up to viewpoints, Camera Obscura, Three Gems (O) | `game.ts:3017-3112`, `render/obscura.ts` | Done 2026-12-22 | `geo/game/viewpoints.hpp`, `engine/app/viewpoints.cpp` | - |
 | 34 | Corner map (off by default in TS) | `ui/minimap.ts`, `game.ts:2356` | Missing | Only the full-screen map exists | M |
 | 35 | Ambient occlusion and sun shadow maps (TS High only) | `render/post.ts:171`, `render/depth.ts:48` | Missing | No AO pass; the engine's `set_shadow` is an empty stub (`port/engine/include/engine/gd.hpp`), so `GP_SHADOWS=1` does nothing | L |
 | 36 | Speed streaks and widening view | `ui/speedlines.ts`, `game.ts:3185` | Missing | Not ported | S |

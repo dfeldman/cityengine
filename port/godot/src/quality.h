@@ -26,9 +26,9 @@ struct Cfg {
   // 2. draw distance / LOD
   double crowdRange = 115;      // crowd_port.cpp RANGE: strangers beyond this are not drawn (they grow in over the last crowdGrow)
   double crowdGrow = 15;
-  double parkedRange = 90;      // cars_port.cpp: parked cars within this of the camera are drawn (the TS draws stand-ins past FAR_M; the port draws nothing past this)
-  double carFar = 70;           // cars_port.cpp FAR_M: beyond this the caller draws a box stand-in
-  double carFarNight = 140;     // street-fleet.ts:99 FAR_M_NIGHT: after dark (NIGHT > 0.3) the stand-ins have no lamps, so carkit reaches this far (mobile: shorter)
+  double parkedRange = 260;     // cars_port.cpp: parked cars within this of the camera are drawn (the TS draws stand-ins past FAR_M; the port draws nothing past this)
+  double carFar = 130;          // cars_port.cpp FAR_M: beyond this the caller draws a box stand-in
+  double carFarNight = 180;     // street-fleet.ts:99 FAR_M_NIGHT: after dark (NIGHT > 0.3) the stand-ins have no lamps, so carkit reaches this far (mobile: shorter)
   int carLetters = 1;           // carkit render/letters.ts: the cars' lettering (TAXI, POLICE, a baker's name) on an atlas page; 0 = none (a discard in the car fragment shader costs a tiler its early-z)
   int carLights = 1;            // street-fleet.ts:235 headlamps and tail lamps lit from NIGHT > 0.3 (0 = off)
   int viewRing = 3;             // ride_port tile load radius (render/city.ts VIEW)
@@ -83,6 +83,7 @@ struct Cfg {
   double balloonRange = 3000;   // metres: a balloon is built / moved only within this of the rider (mobile 1200)
   bool ivy = true;              // building-ivy.ts: ivy over chosen walls of generic buildings (city_buildings.hpp, ground_port.h part "ivy:<tile>"); GP_NOIVY=1 kills it
   double ivyRange = 0;           // metres: visibility_range_end on the ivy meshes; 0 = always drawn. mobile 140
+  bool affiches = true;         // affiches.ts, posters.ts: the street ads and the columns' posters (affiches_port.h)
   bool mosaics = true;          // street-mosaics.ts: tiled tricolore / cocarde inlays in the Paris pavement (mosaics_port.cpp, Paris only); GP_NOMOSAICS=1 kills them
   double mosaicLift = 0.1;      // street-mosaics.ts MOSAICS.lift: a piece's height over the ground, metres (Godot has no polygon offset: BJS_ZBIAS in the shader does the rest)
   double mosaicSquare = 1.0;    // street-mosaics.ts ?mosaics=N: a multiplier on the share of paved squares that take a piece (street-mosaics.ts: 0 is read as 1)
@@ -200,6 +201,7 @@ inline bool setField(Cfg& c, const std::string& k, double v) {
   else if (k == "mosaicLift") c.mosaicLift = v;
   else if (k == "shopInteriors") c.shopInteriors = v != 0;
   else if (k == "grass") c.grass = (int)v; else if (k == "grassNear") c.grassNear = (int)v;
+  else if (k == "affiches") c.affiches = v != 0;
   else if (k == "mosaics") c.mosaics = v != 0; else if (k == "mosaicSquare") c.mosaicSquare = v;
   else if (k == "dogs") c.dogs = v != 0; else if (k == "dogMax") c.dogMax = (int)v; else if (k == "flags") c.flags = v != 0; else if (k == "flagSegs") c.flagSegs = (int)v; else if (k == "flagWind") c.flagWind = v; else if (k == "statues") c.statues = v != 0; else if (k == "vases") c.vases = v != 0; else if (k == "statueRange") c.statueRange = v; else if (k == "statueMaxLoaded") c.statueMaxLoaded = (int)v; else if (k == "statueMaxPlaced") c.statueMaxPlaced = (int)v; else if (k == "statueLodMin") c.statueLodMin = (int)v;
   else if (k == "aircraft") c.aircraft = v != 0; else if (k == "aircraftScale") c.aircraftScale = v; else if (k == "birds") c.birds = v != 0; else if (k == "birdCap") c.birdCap = (int)v; else if (k == "birdDraw") c.birdDraw = v; else if (k == "critters") c.critters = v != 0; else if (k == "critterCap") c.critterCap = (int)v; else if (k == "critterDraw") c.critterDraw = v;

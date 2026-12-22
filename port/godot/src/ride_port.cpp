@@ -697,6 +697,7 @@ Dictionary RidePort::get_stats() const {
   s["sky_far_items"] = (int64_t)(m.skyline ? m.skyline->count() : 0); s["sky_far_tris"] = (int64_t)(m.skyline ? m.skyline->triangles() : 0);
   s["ferris_built"] = (int64_t)(m.ferris && m.ferris->built()); s["ferris_shown"] = (int64_t)(m.ferris && m.ferris->shown()); s["ferris_tris"] = (int64_t)(m.ferris ? m.ferris->triangles() : 0);
   s["ivy_tiles"] = (int64_t)m.ground.ivyTiles.load(); s["ivy_tris"] = (int64_t)m.ground.ivyTris.load();
+  s["affiche_faces"] = (int64_t)m.ground.afficheFaces.load();
   s["mosaic_tiles"] = (int64_t)m.ground.mosaicsB.tiles(); s["mosaic_pieces"] = (int64_t)m.ground.mosaicsB.pieces(); s["mosaic_halls"] = (int64_t)m.ground.mosaicsB.halls(); s["mosaic_squares"] = (int64_t)m.ground.mosaicsB.squares();
   s["flags_poles"] = (int64_t)m.ground.flagsB.poles(); s["flags_flags"] = (int64_t)m.ground.flagsB.flags(); s["flags_streamers"] = (int64_t)m.ground.flagsB.streamers(); s["flags_loaded"] = (int64_t)m.ground.flagsB.poleCount();
   s["houses_tiles"] = (int64_t)m.ground.houses.tiles(); s["houses"] = (int64_t)m.ground.houses.houses(); s["houses_tris"] = (int64_t)m.ground.houses.tris();

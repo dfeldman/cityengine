@@ -50,6 +50,7 @@
 #include "houses_port.h"
 #include "flags_port.h"
 #include "mosaics_port.h"
+#include "affiches_port.h"
 #include "statues_port.h"
 #include "boats_port.h"
 #include "road_signs_port.h"
@@ -273,6 +274,7 @@ inline Kind classify(const std::string& name, const std::string& mat) {
   Kind k;
   if (mat == "occluder") { k.skip = true; return k; }
   if (mat == "water") { k.layer = true; k.pri = PRI_WATER; return k; }
+  if (startsWith(mat, "affiche:")) return k;  // affiches.ts, posters.ts: the street ads (affiches_port.h)
   if (mat == "mosaics") return k;  // street-mosaics.ts: the pavement tiles (mosaics_port.cpp)
   if (mat == "flags") return k;  // flags.ts: the cloth (flags_port.cpp)
   if (startsWith(mat, "roadSign:")) return k;  // road-signs.ts: opaque plates and posts (alpha-tested atlas)
@@ -357,6 +359,7 @@ struct GroundBuilder {
   SignsBuilder signs;  // signs.ts: shop fascias, hanging blades, corner plaques / street blades, landmark plates: signs_port.cpp
   std::atomic<long> ivyTris{0}, ivyTiles{0};  // the ivy parts built so far (the smoke line)
   geo::MeshBuilder pendingIvy;  // building-ivy.ts: the tile's ivy, built by the buildings loop (city_buildings.hpp env.ivyOut) just before tile() on the same worker; tile() turns it into the part "ivy:<key>"
+  affiches::Page affichePage; const geo::CityData* afficheCd = nullptr; std::string afficheSet; std::atomic<long> afficheFaces{0};  // the region's page of street ads; empty: none
   MosaicsBuilder mosaicsB;  // street-mosaics.ts: the tiled tricolore / cocarde inlays in the Paris pavement: mosaics_port.cpp
   FlagsBuilder flagsB;  // flags.ts: the poles' flags (the city's flagpoles JSON): flags_port.cpp
   QuickMarksBuilder quick;  // quickmarks.ts flags and bell towers, metrosigns.ts panels: quickmarks_port.cpp
@@ -391,6 +394,7 @@ struct GroundBuilder {
     try { entertainers.init(cd, *city); } catch (const std::exception& e) { UtilityFunctions::printerr(String("entertainers: ") + e.what()); }
     try { signs.init(cd, *city, root_); } catch (const std::exception& e) { UtilityFunctions::printerr(String("signs: ") + e.what()); }
     try { quick.init(cd, *city); } catch (const std::exception& e) { UtilityFunctions::printerr(String("quickmarks: ") + e.what()); }
+    afficheCd = &cd; if (gq::cfg().affiches) try { afficheSet = cd.regionId == "paris" ? "paris" : "sf"; affichePage.load(cd.root, afficheSet); } catch (const std::exception& e) { afficheSet.clear(); UtilityFunctions::printerr(String("affiches: ") + e.what()); }
     try { mosaicsB.init(cd, *city); } catch (const std::exception& e) { UtilityFunctions::printerr(String("mosaics: ") + e.what()); }
     try { flagsB.init(cd, *city); } catch (const std::exception& e) { UtilityFunctions::printerr(String("flags: ") + e.what()); }
     if (landmarksOn) { try { loadLandmarks(cd); } catch (const std::exception& e) { UtilityFunctions::printerr(String("landmarks: ") + e.what()); } }
@@ -790,6 +794,13 @@ struct GroundBuilder {
         geo::clocks::raise(F.furniture.clocks, hb, [&tr](double x, double z) { return tr.heightAt(x, z); });
         if (!hb.indices.empty()) { Part cp; cp.name = "clockhands:" + key; cp.mat = "clockHands"; cp.tag = city->region["timeZone"].type == geo::Json::Str ? city->region["timeZone"].s : std::string(); cp.d = pack(hb, false); out.parts.push_back(std::move(cp)); out.clockHands += (long)F.furniture.clocks.size(); std::fprintf(stderr, "[clocks] %s: %d street clock dial(s), hands baked\n", key.c_str(), (int)F.furniture.clocks.size()); }
       }
+      if (!afficheSet.empty()) {   // city.ts:6805, posters.ts postersLayer
+        geo::Terrain& tr = *city->terrain; auto ground = [&tr](double x, double z) { return tr.heightAt(x, z); }; affiches::Meshes am; if (std::getenv("GP_AFFICHELOG")) for (const geo::AfficheFace& f : geo::affichesOf(F.furniture)) std::fprintf(stderr, "AFFICHE %s %s %.2f,%.2f,%.2f n=%.2f,%.2f\n", key.c_str(), f.family.c_str(), f.x, ground(f.ax.value_or(f.x), f.az.value_or(f.z)) + f.y, f.z, f.nx, f.nz);
+        affiches::furniture(affichePage, geo::affichesOf(F.furniture), ground, am); geo::AFFICHES.erase(&F.furniture);
+        if (const geo::TileData* td = afficheCd->tileAt(key)) for (const geo::PackedFurniture& f : td->furniture) if (f.kind == "column") affiches::column(affichePage, f.x, f.z, ground, am);
+        for (const bool lit : {true, false}) if (const geo::MeshBuilder& mb = lit ? am.lit : am.paper; !mb.indices.empty()) { Part ap; ap.name = std::string("affiches:") + key; ap.mat = lit ? "affiche:lit" : "affiche:paper"; ap.d = pack(mb, false); out.parts.push_back(std::move(ap)); }
+        if (am.faces) { need(out, "affiches", "/public/affiches/" + afficheSet + ".webp", true); afficheFaces += am.faces; }
+      }
       if (!furnErr.empty()) out.error += " furniture " + key + ": " + furnErr;
       else if (instCfg.on) for (geo::TileMesh& m : T.meshes) if (m.name == "street:" + key) {
         auto r = geo::INSTANCES.find(&F.furniture);
@@ -1093,6 +1104,9 @@ struct GroundMats {
       look(m);
       m->set_shader_parameter("skyTop", lk::v3(lk::state().d.zenith)); m->set_shader_parameter("skyLow", lk::v3(lk::state().d.horizon));
       m->set_shader_parameter("light", 1.0f); m->set_shader_parameter("time", 0.0f); m->set_shader_parameter("cameraPosition", Vector3(0, 1e5f, 0));
+    } else if (startsWith(p.mat, "affiche:")) {
+      const double N = lk::state().NIGHT; const bool lit = p.mat == "affiche:lit"; m->set_shader(shaderRaw("affiches-port", "unshaded, cull_disabled, depth_draw_opaque, fog_disabled")); m->set_shader_parameter("page", texOf("affiches"));
+      m->set_shader_parameter("glow", (float)(lit ? affiches::LIT_DAY + (affiches::LIT_NIGHT - affiches::LIT_DAY) * N : affiches::PAPER_DAY + (affiches::PAPER_NIGHT - affiches::PAPER_DAY) * N)); look(m);
     } else if (p.mat == "mosaics") {  // street-mosaics.ts mosaicTile: the atlas, unlit, alpha-cut, both faces, nudged toward the eye (shaders/street-mosaics.gdshaderinc BJS_ZBIAS)
       m->set_shader(shaderRaw("street-mosaics", "unshaded, cull_disabled, depth_draw_opaque, fog_disabled"));
       m->set_shader_parameter("tiles", texOf(MosaicsBuilder::atlasKey()));
