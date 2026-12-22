@@ -1,10 +1,12 @@
 // Run the web build in a real browser and print its console: node port/engine/tools/web-run.mjs 'ride&city=paris-centre&smoke=30' [--s=120] [--headful] [--shot=FILE]
 // --do='12:press KeyJ;14:shot /tmp/a.png;15:drag 600,400,700,420;16:type hello;17:click 10,20;18:wheel -300' acts that many seconds after the ride is ready.
 // Ends at ENGINE-EXIT, a crash or the time limit. Start serve.mjs first (--shots=DIR keeps the game's own shots). Exit code: the game's, or 1.
-import { chromium } from 'playwright'
+// --browser=firefox|webkit; --hide=EXT_clip_control,WEBGL_compressed_texture_astc makes those extensions absent (the fallback paths)
+import { chromium, firefox, webkit } from 'playwright'
 const a = process.argv.slice(2), q = a.find(x => !x.startsWith('--')) ?? '', o = Object.fromEntries(a.filter(x => x.startsWith('--')).map(x => x.slice(2).split('=')))
-const b = await chromium.launch({ headless: !('headful' in o), channel: o.channel ?? 'chromium', args: [...('uncap' in o ? ['--disable-frame-rate-limit', '--disable-gpu-vsync'] : []), '--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--disable-background-timer-throttling'] })
-const p = await b.newPage({ viewport: { width: 1280, height: 800 } }); let done; const end = new Promise(r => done = r); const t0 = Date.now()
+const other = { firefox, webkit }[o.browser], b = other ? await other.launch({ headless: !('headful' in o) }) : await chromium.launch({ headless: !('headful' in o), channel: o.channel ?? 'chromium', args: [...('uncap' in o ? ['--disable-frame-rate-limit', '--disable-gpu-vsync'] : []), '--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--disable-background-timer-throttling'] })
+const p = await b.newPage({ viewport: { width: 1280, height: 800 } }); if (o.hide) await p.addInitScript(h => { const P = WebGL2RenderingContext.prototype, g = P.getExtension, l = P.getSupportedExtensions, no = n => h.some(x => n.includes(x)); P.getExtension = function (n) { return no(n) ? null : g.call(this, n) }; P.getSupportedExtensions = function () { return l.call(this).filter(n => !no(n)) } }, o.hide.split(','))
+let done; const end = new Promise(r => done = r); const t0 = Date.now()
 p.on('console', m => { const t = m.text(); console.log(((Date.now() - t0) / 1000).toFixed(1) + ' ' + t); if (/^RIDE-ON/.test(t)) p.evaluate(() => { globalThis.rideReady = true }); const e = /^ENGINE-EXIT (\d+)/.exec(t); if (e) done(+e[1]) })
 p.on('pageerror', e => { console.log('PAGE ERROR ' + (e.stack ?? e).toString().slice(0, 1500)); done(1) }); p.on('crash', () => { console.log('PAGE CRASHED'); done(1) })
 await p.goto((o.url ?? 'http://localhost:5230') + '/?' + q); if (o.do) (async () => {

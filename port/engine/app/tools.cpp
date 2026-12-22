@@ -57,7 +57,7 @@ static void devDraw() {
     if (ride) { const auto p = ride->place(); if (p.ok) { r.push_back(placeText(p.lat, p.lon) + f("   (%.0f, %.0f)   ", p.x, p.z) + p.street); } }
     panel(SLOT_DEV, r, DEV_FONT * std::max(1.f, args().h / 900.f), w, h);
   }
-  const int y = (int)(args().h * 0.09f + GRAPH_H) + 14;   // under the level, clear of the job line eng::hudPlace(SLOT_DEV, 8, y, true);
+  const int y = (int)(args().h * 0.09f + GRAPH_H) + 14; eng::hudPlace(SLOT_DEV, 8, y, true);   // under the level, clear of the job line
   std::vector<eng::Vert2D> v; const float x0 = 8, y1 = (float)y - 6, bw = GRAPH_W / (float)(WINDOW_S * 60); auto box = [&](float x, float a, float X, float b, uint8_t R, uint8_t G, uint8_t B, uint8_t A) { const eng::Vert2D p{x, a, 0, {R, G, B, A}}, q{X, a, 0, {R, G, B, A}}, c{X, b, 0, {R, G, B, A}}, e{x, b, 0, {R, G, B, A}}; for (auto& z : {p, q, c, p, c, e}) v.push_back(z); };
   box(x0, y1 - GRAPH_H, x0 + GRAPH_W, y1, 14, 18, 24, 170); float x = x0 + GRAPH_W; for (auto i = window.rbegin(); i != window.rend() && x > x0; ++i, x -= bw) { const float H = std::min(1.f, (float)i->dt / GRAPH_MS) * GRAPH_H, C = std::min(1.f, (float)(i->step + i->render) / GRAPH_MS) * GRAPH_H; const bool bad = i->dt > 25; box(x - bw, y1 - H, x, y1, bad ? 235 : 90, bad ? 90 : 170, 90, 255); box(x - bw, y1 - C, x, y1, 90, 140, 240, 255); }
   for (float m : {1000 / 60.f, 1000 / 30.f}) box(x0, y1 - m / GRAPH_MS * GRAPH_H, x0 + GRAPH_W, y1 - m / GRAPH_MS * GRAPH_H + 1, 255, 255, 255, 120);
@@ -146,6 +146,9 @@ bool rideKey(int k, bool down, bool command) {
     case SAPP_KEYCODE_F3: case SAPP_KEYCODE_GRAVE_ACCENT: dev = !dev; if (!dev) eng::hudPlace(SLOT_DEV, 0, 0, false); return true;
     default: return false;
   }
+}
+std::string toolsState() {   // for the scripted window test
+  if (!ride) return "no ride"; const auto p = ride->place(); char b[240]; std::snprintf(b, sizeof b, "ready=%d paused=%d map=%d paths=%d panel=%d place=%.5f,%.5f look=%.0f,%.0f,%.0f dist=%.0f yaw=%.2f", (int)ride->is_ready(), (int)look3.on, (int)mapOn(), (int)paths, (int)dev, p.lat, p.lon, look3.at.x, look3.at.y, look3.at.z, look3.dist, look3.yaw); return b;
 }
 void toolsStep(double dt) {
   if (noteUntil && now() > noteUntil) { eng::hudPlace(SLOT_NOTE, 0, 0, false); noteUntil = 0; } if (!ride || !ride->is_ready()) { if (dev) devDraw(); return; } mapStep(dt); if (dev) devDraw(); pathsUpdate();

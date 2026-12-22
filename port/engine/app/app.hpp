@@ -21,6 +21,6 @@ int exitCode(); void stop();
 struct Key { enum { W, A, S, D, Q, E, SHIFT, N }; }; void key(int k, bool down); void look(float dx, float dy); void tap(char c);   // input
 // tools.cpp: the ride's keys (sokol key codes; true = used), the development panel, notes, places
 bool rideKey(int key, bool down, bool command); bool lookDrag(float dx, float dy, bool move); bool lookZoom(float k); void pasted(const std::string& s); bool goTo(double lat, double lon); void note(const std::string& s);
-void setClipboard(std::function<void(const std::string&)> f); void toolsInit(godot::RidePort* r, bool dev); void toolsStep(double dt); bool mapOn(); bool mapInput(int kind, float x, float y, float a = 0, float b = 0, float c = 0); void frameTimes(double dt, double stepMs, bool measure); void sayFrames();
+void setClipboard(std::function<void(const std::string&)> f); void toolsInit(godot::RidePort* r, bool dev); void toolsStep(double dt); std::string toolsState(); bool mapOn(); bool mapInput(int kind, float x, float y, float a = 0, float b = 0, float c = 0); void frameTimes(double dt, double stepMs, bool measure); void sayFrames();
 void hudInit(int w, int h); void hudUpdate(const godot::Dictionary& s, double watts, int w, int h); void hudOff();
 }

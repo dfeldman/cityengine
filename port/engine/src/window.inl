@@ -2,7 +2,9 @@
 #include <algorithm>
 // engine/window.inl — sokol_app's callbacks, the same on every system
 static void onInit() { eng::renderInit(app::args().bundle, false); }
+static void script();
 static void onFrame() {
+  script();
   app::Args& a = app::args(); a.w = sapp_width(); a.h = sapp_height(); a.dpi = sapp_dpi_scale(); const double t0 = app::now(); if (!app::step(sapp_frame_duration())) { sapp_quit(); return; } const double t1 = app::now();
   eng::renderFrame(a.w, a.h, app::now()); app::rendered(); eng::stats.frames++; if (godot::SceneTree::get()->quitting) sapp_quit();
   // ENGINE_WINLOG=1: what a window's frames cost, every 2 s (a drawable or the GPU held back shows in render, not step)
@@ -34,6 +36,35 @@ static void onEvent(const sapp_event* e) {
       } else if (e->type == SAPP_EVENTTYPE_TOUCHES_MOVED && n == pn) { app::lookDrag(x - px, y - py, n == 2); if (n == 2 && pd > 1 && d > 1) app::lookZoom(pd / d); } px = x; py = y; pd = d; pn = e->type == SAPP_EVENTTYPE_TOUCHES_MOVED || e->type == SAPP_EVENTTYPE_TOUCHES_BEGAN ? n : 0; break;
     }
     default: break;
+  }
+}
+// ENGINE_DO='4:key P;5:drag 600,400,700,420;6:state;7:type coit;8:shot /tmp/a.png;9:end': events through onEvent, that many seconds after the ride is ready; `state` prints what they did
+// (paste gives its text straight to the game: the test leaves the machine's clipboard alone)
+static void script() {
+  struct Step { double t; std::string act, arg; }; static std::vector<Step> steps; static size_t at = 0; static double t0 = -1; static bool init = false; static std::string shot;
+  if (!init) { init = true; if (const char* e = std::getenv("ENGINE_DO")) { std::stringstream in(e); std::string x; while (std::getline(in, x, ';')) { const size_t c = x.find(':'), sp = x.find(' ', c); if (c == std::string::npos) continue; steps.push_back({std::atof(x.c_str()), x.substr(c + 1, sp == std::string::npos ? sp : sp - c - 1), sp == std::string::npos ? "" : x.substr(sp + 1)}); } } }
+  if (!shot.empty()) { grabFrame = false; std::printf("DO shot %s %s\n", shot.c_str(), eng::capture(shot) ? "ok" : "FAILED"); shot.clear(); }
+  if (at >= steps.size()) return; if (t0 < 0) { if (app::toolsState().rfind("ready=1", 0) != 0) return; t0 = app::now(); }
+  auto send = [](sapp_event_type t, auto fill) { sapp_event e{}; e.type = t; fill(e); onEvent(&e); };
+  while (at < steps.size() && app::now() - t0 >= steps[at].t) {
+    const Step s = steps[at++]; float v[8] = {}; const int n = std::sscanf(s.arg.c_str(), "%f,%f,%f,%f,%f,%f,%f,%f", v, v + 1, v + 2, v + 3, v + 4, v + 5, v + 6, v + 7);
+    if (s.act == "key") {
+      static const std::map<std::string, int> K = {{"Space", SAPP_KEYCODE_SPACE}, {"Esc", SAPP_KEYCODE_ESCAPE}, {"Enter", SAPP_KEYCODE_ENTER}, {"Left", SAPP_KEYCODE_LEFT}, {"Right", SAPP_KEYCODE_RIGHT}, {"Up", SAPP_KEYCODE_UP}, {"Down", SAPP_KEYCODE_DOWN}, {"F3", SAPP_KEYCODE_F3}};
+      const auto k = K.find(s.arg); const int c = k != K.end() ? k->second : std::toupper(s.arg.empty() ? ' ' : s.arg[0]);
+      send(SAPP_EVENTTYPE_KEY_DOWN, [&](sapp_event& e) { e.key_code = (sapp_keycode)c; }); if (k == K.end()) send(SAPP_EVENTTYPE_CHAR, [&](sapp_event& e) { e.char_code = (uint32_t)s.arg[0]; }); send(SAPP_EVENTTYPE_KEY_UP, [&](sapp_event& e) { e.key_code = (sapp_keycode)c; });
+    } else if (s.act == "type") { for (char c : s.arg) send(SAPP_EVENTTYPE_CHAR, [&](sapp_event& e) { e.char_code = (uint32_t)c; }); }
+    else if (s.act == "paste") app::pasted(s.arg);
+    else if (s.act == "wheel") send(SAPP_EVENTTYPE_MOUSE_SCROLL, [&](sapp_event& e) { e.mouse_x = 640; e.mouse_y = 400; e.scroll_y = v[0]; });
+    else if (s.act == "drag" && n >= 4) {
+      const auto b = n > 4 && v[4] ? SAPP_MOUSEBUTTON_RIGHT : SAPP_MOUSEBUTTON_LEFT; send(SAPP_EVENTTYPE_MOUSE_DOWN, [&](sapp_event& e) { e.mouse_x = v[0]; e.mouse_y = v[1]; e.mouse_button = b; });
+      for (int i = 1; i <= 8; i++) send(SAPP_EVENTTYPE_MOUSE_MOVE, [&](sapp_event& e) { e.mouse_x = v[0] + (v[2] - v[0]) * i / 8; e.mouse_y = v[1] + (v[3] - v[1]) * i / 8; e.mouse_dx = (v[2] - v[0]) / 8; e.mouse_dy = (v[3] - v[1]) / 8; });
+      send(SAPP_EVENTTYPE_MOUSE_UP, [&](sapp_event& e) { e.mouse_x = v[2]; e.mouse_y = v[3]; e.mouse_button = b; });
+    } else if (s.act == "touch" && (n == 4 || n == 8)) {   // one finger x,y,x2,y2, or two: a's start and end, then b's
+      const int f = n / 4; auto put = [&](float k) { return [&, k](sapp_event& e) { e.num_touches = f; for (int i = 0; i < f; i++) { const float* q = v + i * 4; e.touches[i].identifier = (uintptr_t)i + 1; e.touches[i].changed = true; e.touches[i].pos_x = q[0] + (q[2] - q[0]) * k; e.touches[i].pos_y = q[1] + (q[3] - q[1]) * k; } }; };
+      send(SAPP_EVENTTYPE_TOUCHES_BEGAN, put(0)); for (int i = 1; i <= 8; i++) send(SAPP_EVENTTYPE_TOUCHES_MOVED, put(i / 8.f)); send(SAPP_EVENTTYPE_TOUCHES_ENDED, put(1));
+    } else if (s.act == "shot") { shot = s.arg; grabFrame = true; }
+    else if (s.act == "end") sapp_quit();
+    std::printf("DO %.1f %s %s | %s\n", s.t, s.act.c_str(), s.arg.c_str(), app::toolsState().c_str()); std::fflush(stdout); if (grabFrame) break;
   }
 }
 int platformRun() {

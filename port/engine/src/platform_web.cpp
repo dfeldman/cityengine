@@ -2,6 +2,9 @@
 #include <emscripten.h>
 #include <emscripten/threading.h>
 #include <GLES3/gl3.h>
+#include <map>
+#include <sstream>
+#include <string>
 #include <vector>
 #include "app.hpp"
 #include "platform.hpp"
@@ -14,7 +17,7 @@
 #include "sokol_gfx.h"
 #include "sokol_glue.h"
 #include "sokol_log.h"
-static bool window = true, clip01 = false;
+static bool window = true, clip01 = false, grabFrame = false;
 bool platformOffscreen() { return false; }
 void platformPool(const std::function<void()>& f) { f(); }
 sg_environment platformEnvironment() { return sglue_environment(); }

@@ -1,6 +1,10 @@
 // engine/platform_apple.mm — macOS / iOS: sokol_app's window, or a Metal device alone
 #import <Metal/Metal.h>
 #include <TargetConditionals.h>
+#include <map>
+#include <sstream>
+#include <string>
+#include <vector>
 #include "app.hpp"
 #include "platform.hpp"
 #include "render.hpp"
@@ -11,12 +15,12 @@
 #include "sokol_gfx.h"
 #include "sokol_glue.h"
 #include "sokol_log.h"
-static id<MTLDevice> device; static bool window = false;
+static id<MTLDevice> device; static bool window = false, grabFrame = false;   // grabFrame: this frame goes to a readable target, not the window (ENGINE_DO's shot)
 bool platformOffscreen() { device = MTLCreateSystemDefaultDevice(); if (!device) std::fprintf(stderr, "engine: no Metal device\n"); return device != nil; }
 void platformPool(const std::function<void()>& f) { @autoreleasepool { f(); } }
 sg_environment platformEnvironment() { if (window) return sglue_environment(); sg_environment e{}; e.defaults.color_format = SG_PIXELFORMAT_RGBA8; e.defaults.depth_format = SG_PIXELFORMAT_NONE; e.defaults.sample_count = 1; e.metal.device = (__bridge const void*)device; return e; }
 void platformReady() {}
-bool platformSwapchain(sg_swapchain& s) { if (!window) return false; s = sglue_swapchain(); return true; }
+bool platformSwapchain(sg_swapchain& s) { if (!window || grabFrame) return false; s = sglue_swapchain(); return true; }
 bool platformClipZeroOne() { return true; }
 bool platformRead(sg_image img, int w, int h, uint8_t* out) {
   if (!img.id) return false;

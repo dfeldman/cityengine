@@ -356,7 +356,7 @@ bool key(int k, bool down) {
   if (!S.isOpen) return false; if (!down) return true;
   if (S.searching) {
     const int n = (int)rows().size();
-    if (k == SAPP_KEYCODE_ESCAPE) { if (S.query.empty()) S.searching = false; else { S.query.clear(); refresh(); } }
+    if (k == SAPP_KEYCODE_ESCAPE) { if (S.query.empty()) { S.searching = false; if (!S.sel.on) open(false); } else { S.query.clear(); refresh(); } }
     else if (k == SAPP_KEYCODE_BACKSPACE) { while (!S.query.empty() && ((unsigned char)S.query.back() & 0xC0) == 0x80) S.query.pop_back(); if (!S.query.empty()) S.query.pop_back(); refresh(); }
     else if (k == SAPP_KEYCODE_ENTER || k == SAPP_KEYCODE_KP_ENTER) pickRow(S.focus);
     else if (n && (k == SAPP_KEYCODE_DOWN || k == SAPP_KEYCODE_UP || k == SAPP_KEYCODE_PAGE_DOWN || k == SAPP_KEYCODE_PAGE_UP)) {

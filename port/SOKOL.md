@@ -30,7 +30,7 @@ One codebase, native (Metal) and web (WASM + WebGL2), no Godot at run time. Owne
 
 ```bash
 cmake -S port/engine -B port/build/engine && cmake --build port/build/engine -j 8
-port/build/engine/cityride                       # the ride (Paris: --city=paris-centre, SF: --city=san-francisco)
+port/build/engine/cityride                       # the ride; --static is the fixed view (Paris: --city=paris-centre, SF: --city=san-francisco)
 bash port/engine/tools/build-web.sh && node port/engine/tools/serve.mjs   # then http://localhost:5230/?ride&city=paris-centre
 RUN=engine bash port/tools/smoke.sh              # RUN=headless | engine | web | godot
 node port/engine/tools/web-run.mjs 'ride&city=paris-centre' --do='20:press KeyM;24:shot /tmp/a.png;25:end'
@@ -61,8 +61,8 @@ in `port/build/texweb` (the server writes them), so later loads skip the encodin
 - Emscripten's strtod is 40 times slower than native: `geo/fast_num.hpp`.
 - A browser may tick at 30 a second when the display sleeps: check a blank page before blaming the game.
 
-- Godot Mobile drew ground shadows too dark (0.46 of the light on screen where `shadows.ts` asks for 0.78 at that distance); here they follow the shader. Do not "fix" them to match Godot.
-- `ENGINE_COLLECT=1 cityride --headless --pack-sweep --city=...` writes every shader a city can ask for; run it for both cities after changing shaders or materials, before a web build.
+- Ground shadows are lighter here than in Godot Mobile (measured on one street: about 0.51 of the lit ground's linear light against 0.18; `shadows.ts` asks for 0.62 to 0.72 before fog). This engine blends what the shader returns, so it is nearer the source; no side by side with the TypeScript game has been made.
+- `ENGINE_COLLECT=1 cityride --headless --pack-sweep --city=...` writes the shaders the visited tiles ask for. Run it for both cities after changing shaders or materials, before a web build. San Francisco takes about 10 minutes, Paris about 40; stop it at `SWEEP retry` when it was resumed with `--sweep-from=N` (a resumed sweep counts the skipped tiles as missing, so it never says PASS).
 
 ## Not at parity yet
 
