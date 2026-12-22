@@ -76,7 +76,7 @@ const char* STAT_ENV = "GP_CROWDBOXES";   // =1: box placeholders only
 
 // CrowdTint (crowd-baked.ts:718) + Babylon's bakedVertexAnimation include, as one Godot spatial shader.
 // Mesh: UV = crowdUV (the hair cut's uv), CUSTOM0 = vertex colour (rgb) + part id (a), CUSTOM1 = bone indices, CUSTOM2 = bone weights.
-// Instance: INSTANCE_CUSTOM = the packed skin / top / bottom / hair colours, COLOR = (frame offset, frames per second at this pace, crank phase or -1, 1).
+// Instance: INSTANCE_CUSTOM = the packed skin / top / bottom / hair colours, COLOR = (frame offset, frames per second at this pace, the packed colour of the prop (chair, pram, board) or -1, 1).
 const char* SHADER = R"(shader_type spatial;
 #define NIGHTCUT 0.9   // tunable: share of the emissive lift removed at full night
 render_mode cull_disabled, depth_draw_opaque;
@@ -118,7 +118,7 @@ void vertex() {
   float part = CUSTOM0.a;
   float packed = part < 0.5 ? INSTANCE_CUSTOM.x : part < 1.5 ? INSTANCE_CUSTOM.y : part < 2.5 ? INSTANCE_CUSTOM.z : part < 3.5 ? INSTANCE_CUSTOM.w : 16777215.0;
   vCol = CUSTOM0.rgb * crowdUnpack(packed);
-  if (part > 4.5) vCol = CUSTOM0.rgb * (crowdUnpack(INSTANCE_CUSTOM.y) * 0.5 + 0.1);   // crowd-baked.ts:541 a cyclist's frame: the box renderer's colour, a darker take on the shirt
+  if (part > 4.5) vCol = CUSTOM0.rgb * (COLOR.b < 0.0 ? crowdUnpack(INSTANCE_CUSTOM.y) * 0.5 + 0.1 : crowdUnpack(COLOR.b));   // crowd-baked.ts:541 a cyclist's frame: a darker take on the shirt; a chair's, a pram's or a board's own colour
   vPart = part;
   vUV = UV;
 }
@@ -191,7 +191,12 @@ float packHex(const std::string& h) {
   return (float)(q(hexByte(h, 1)) + 256 * q(hexByte(h, 3)) + 65536 * q(hexByte(h, 5)));
 }
 
-enum { G_WALK = 0, G_RUN = 1, G_CYCLE = 2 };
+enum { G_WALK = 0, G_RUN = 1, G_CYCLE = 2, G_CHAIR = 3, G_PRAM = 4, G_SKATE = 5 };
+constexpr double SKATE_YAW = 1.5707963267948966;   // crowd-baked.ts:90 side-on to the way it rolls
+// crowd-baked.ts:84, :93, :103 pram bodies and hoods, decks, wheelchair frames
+constexpr double PRAM_COLOURS[8][3] = {{0.1, 0.12, 0.22}, {0.07, 0.07, 0.08}, {0.2, 0.2, 0.22}, {0.45, 0.46, 0.48}, {0.3, 0.33, 0.24}, {0.62, 0.5, 0.35}, {0.4, 0.1, 0.14}, {0.45, 0.58, 0.72}};
+constexpr double DECK_COLOURS[6][3] = {{0.78, 0.62, 0.42}, {0.08, 0.08, 0.08}, {0.7, 0.12, 0.1}, {0.12, 0.35, 0.6}, {0.9, 0.75, 0.15}, {0.2, 0.5, 0.3}};
+constexpr double CHAIR_FRAMES[8][3] = {{0.08, 0.08, 0.09}, {0.08, 0.08, 0.09}, {0.7, 0.71, 0.73}, {0.7, 0.71, 0.73}, {0.3, 0.31, 0.33}, {0.1, 0.25, 0.6}, {0.6, 0.08, 0.1}, {0.35, 0.15, 0.5}};
 
 }  // namespace
 
@@ -224,7 +229,7 @@ struct CrowdFleet::Impl {
     long tris = 0;
     int pose = -1;                 // a two-wheeler rider: its ride pose (0 stand, 1 seat, 2 moto)
     geo::twowheel::Fit fit;        // ... and its measured fit
-    double lift = 0;   // a seated diner: the root's height over the seat so the bake's lowest point is the seat (cafe-diners.ts lift)
+    double lift = 0;   // a seated diner: the root's height over the seat so the bake's lowest point is the seat (cafe-diners.ts lift); a wheelchair user or a skater: over the ground
   };
   Node3D* parent = nullptr;
   Node3D* riderNode = nullptr;
@@ -249,8 +254,8 @@ struct CrowdFleet::Impl {
   void startWorker() {
     const bool wantRider = riderNode != nullptr;
     const std::vector<std::pair<int, bool>> pl = plan;
-    const int nd = dinerBodies, nr = rideBodies;
-    worker = std::thread([this, wantRider, pl, nd, nr]() {
+    const int nd = dinerBodies, nr = rideBodies; const bool rolling = gq::cfg().crowdExtras;
+    worker = std::thread([this, wantRider, pl, nd, nr, rolling]() {
       if (wantRider && !stop.load()) { Done d; d.rider = true; d.b = bakeRiderBody(RIDER_SEED + riderPick, !gq::cfg().mobile); for (const RiderPart& p : d.b.parts) d.pictures.push_back(p.texture.empty() ? Ref<Image>() : tc::load(p.texture)); std::lock_guard<std::mutex> g(mu); done.push_back(std::move(d)); }
       for (int pose = 0, i = 0; pose < 3 && nr > 0; pose++)   // two-wheelers.ts:128 the riders' bodies, pose by pose, right after the rider's own: the machines wait for their fits
         for (int k = 0; k < nr; k++, i++) {
@@ -262,6 +267,11 @@ struct CrowdFleet::Impl {
         if (stop.load()) return;
         Done d; d.b = bakeCrowdBody(i, cyc);
         std::lock_guard<std::mutex> g(mu); done.push_back(std::move(d));
+      }
+      for (const int g : {G_PRAM, G_SKATE, G_CHAIR}) for (int i = 0; i < ROLLING_BODIES && rolling; i++) {   // :226..252, after the walkers: they are rare
+        if (stop.load()) return;
+        Done d; d.b = bakeRolling(i, g);
+        std::lock_guard<std::mutex> l(mu); done.push_back(std::move(d));
       }
       for (int i = 0; i < nd; i++) {   // cafe-diners.ts:76 build(): after the street crowd has built its own, one body at a time
         if (stop.load()) return;
@@ -436,9 +446,10 @@ struct CrowdFleet::Impl {
   }
   // crowd-baked.ts:488 variantFor: a body of the walker's gait, picked by a hash of its id
   int variantFor(const geo::sim::Walker& w) const {
-    const int want = w.kind == geo::sim::WalkerKind::Cycle ? G_CYCLE : w.kind == geo::sim::WalkerKind::Run ? G_RUN : G_WALK;
+    const bool ex = gq::cfg().crowdExtras; const int want = ex && w.chair ? G_CHAIR : ex && w.pram ? G_PRAM : ex && w.skate ? G_SKATE : w.kind == geo::sim::WalkerKind::Cycle ? G_CYCLE : w.kind == geo::sim::WalkerKind::Run ? G_RUN : G_WALK;
     int pool[64]; int np = 0;
     for (size_t i = 0; i < variants.size() && np < 64; i++) if (variants[i].gait == want) pool[np++] = (int)i;
+    if (np == 0 && want >= G_CHAIR) return -2;   // no chair built yet: nobody, rather than a walking box
     if (np == 0) return want == G_WALK && !variants.empty() ? 0 : -1;   // :493 no variant of that gait yet: a walker falls back to any body, a runner to the box
     uint32_t h = ((uint32_t)w.id ^ 0x85ebca6bu) * 0xc2b2ae35u;
     h = h ^ (h >> 16);
@@ -504,7 +515,7 @@ void CrowdFleet::begin(double dt, double rx, double rz) {
     CrowdBody& b = d.b;
     if (b.ok) {
       Impl::Variant v;
-      if (m.adopt(v, b, CAP0, m.parent)) { m.trisAll += v.tris; m.variants.push_back(std::move(v)); }
+      v.lift = b.lift; if (m.adopt(v, b, b.gait >= G_CHAIR ? 16 : CAP0, m.parent)) { m.trisAll += v.tris; m.variants.push_back(std::move(v)); }
       if (std::getenv("GP_CROWDLOG")) UtilityFunctions::print(String("crowd body ") + String::num_int64(b.index) + " gait " + String::num_int64(b.gait) + " " + String::num_int64((int64_t)b.positions.size() / 3) + " verts " + b.clothes.c_str() + " lowest " + String::num(b.lowestY) + " stride " + String::num(b.stride) + " adopt_ms " + String::num(nowMs() - t0));
     } else UtilityFunctions::printerr(String("CrowdFleet: body ") + String::num_int64(b.index) + " did not build");
   }
@@ -518,22 +529,24 @@ void CrowdFleet::begin(double dt, double rx, double rz) {
 bool CrowdFleet::draw(const geo::sim::Walker& w, double groundY) {
   Impl& m = *I;
   using geo::sim::WalkerKind;
-  if (m.boxes || w.chair || w.pram || w.skate) return false;
+  if (m.boxes) return false;
   const double d = std::hypot(w.at.x - m.rx, w.at.z - m.rz);
   const double RANGE = gq::cfg().crowdRange, GROW = gq::cfg().crowdGrow;
   if (d > RANGE) return false;                     // :510
   const int vi = m.variantFor(w);
-  if (vi < 0) return false;
+  if (vi < 0) return vi == -2;
   Impl::Variant& v = m.variants[(size_t)vi];
   if (v.n >= v.cap) { v.over++; m.drawn++; if (m.dogs) m.dogs->add(w, groundY); return true; }   // grown at end(): this frame's extras are not drawn (not boxed either)
   // :520 the root's height; :528 grow in over the last stretch; the walker's own height varies the body a little around life size
-  const double y = groundY + (v.gait == G_CYCLE ? CYCLE_LIFT : WALKER_LIFT);
+  const double y = groundY + (v.lift ? v.lift : v.gait == G_CYCLE ? CYCLE_LIFT : WALKER_LIFT);
   const double grow = std::min(1.0, std::max(0.0, (RANGE - d) / GROW));
   const double s = (0.94 + (w.height - 0.9) * 0.5) * grow;
-  const Basis b = Basis(Vector3(0, 1, 0), (float)w.heading);   // Quaternion.RotationYawPitchRoll(heading, 0, 0)
+  const Basis b = Basis(Vector3(0, 1, 0), (float)(w.heading + (v.gait == G_SKATE ? SKATE_YAW : 0)));   // Quaternion.RotationYawPitchRoll(heading, 0, 0)
   // :533 offset = (id * 7.31) % FRAMES; speed = fps * (walker speed / pace): crowdInstanceSettings
-  const auto st = geo::avatarkit::crowdInstanceSettings((double)w.id, v.fps, w.speed, v.pace);
-  m.put(v, v.n, b, s, Vector3((float)w.at.x, (float)y, (float)w.at.z), packHex(w.look.skin), packHex(w.look.top), packHex(w.look.bottom), packHex(w.look.hair), st[2], st[3], -1.f);
+  const auto st = geo::avatarkit::crowdInstanceSettings((double)w.id, v.fps, w.speed, v.pace, v.gait == G_CHAIR || v.gait == G_SKATE);
+  float prop = -1.f;
+  if (v.gait >= G_CHAIR) { const uint32_t h = (uint32_t)w.id * 2654435761u; prop = packRgbF(v.gait == G_CHAIR ? CHAIR_FRAMES[h % 8] : v.gait == G_PRAM ? PRAM_COLOURS[h % 8] : DECK_COLOURS[h % 6]); }   // :540
+  m.put(v, v.n, b, s, Vector3((float)w.at.x, (float)y, (float)w.at.z), packHex(w.look.skin), packHex(w.look.top), packHex(w.look.bottom), packHex(w.look.hair), st[2], st[3], prop);
   v.n++; m.drawn++;
   if (m.dogs) m.dogs->add(w, groundY);   // dog-walks.ts update(walkers, rider, terrain, drawn): the dog walkers drawn as bodies
   return true;

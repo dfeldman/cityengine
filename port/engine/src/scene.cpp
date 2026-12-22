@@ -249,7 +249,12 @@ Object* Engine::get_main_loop() const { return SceneTree::get(); }
 int64_t Engine::get_frames_drawn() const { return eng::stats.frames; }
 double Engine::get_frames_per_second() const { return eng::stats.fps; }
 static const auto T0 = std::chrono::steady_clock::now();
-uint64_t Time::get_ticks_usec() const { return (uint64_t)std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - T0).count(); }
+static std::atomic<int64_t> clockBase{-1}, clockAt{0};   // a film's clock (app/film.cpp): the time it was given, and the wall's when it was
+static int64_t wallUs() { return std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - T0).count(); }
+uint64_t Time::get_ticks_usec() const { const int64_t b = clockBase; return (uint64_t)(b < 0 ? wallUs() : b + std::min<int64_t>(wallUs() - clockAt, 1000)); }
+}  // namespace godot
+namespace eng { void clockHold() { godot::clockBase = godot::wallUs(); godot::clockAt = godot::wallUs(); } void clockStep(double s) { godot::clockBase = godot::clockBase + (int64_t)std::llround(s * 1e6); godot::clockAt = godot::wallUs(); } double wallS() { return godot::wallUs() / 1e6; } }
+namespace godot {
 uint64_t Time::get_ticks_msec() const { return get_ticks_usec() / 1000; }
 String OS::get_name() const {
 #if defined(__EMSCRIPTEN__)

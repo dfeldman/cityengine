@@ -1,6 +1,8 @@
 // app/app.cpp — main.gd in C++: the command line, the scene, the static build with its shot, the ride with its smoke, shots and pack sweep
+#include "sound.hpp"
 #include "app.hpp"
 #include "pills.hpp"
+#include "film.hpp"
 #include "tours.hpp"
 #include "transit.hpp"
 #include "ui/jobs.hpp"
@@ -66,9 +68,9 @@ static void startRide(const std::map<std::string, std::string>& o) {
   if (!(s.port->get_city() == String("cite-mini"))) r->set_city(s.port->get_city());
   if (has("ride-city")) r->set_city(String(o.at("ride-city").c_str())); if (has("view")) r->set_view_ring((int)num(o.at("view"))); r->set_power(has("power") ? num(o.at("power")) : settings::get("power", r->get_power()));
   // a ride someone is at: as they left it (modes.ts), couch by default; a test: the trainer's hands-off ride at x1, rider 0
-  mode_ = !A.test || has("mode") ? has("mode") ? o.at("mode") : settings::get("mode", std::string("couch")) : std::string(); if (!mode_.empty()) r->set_play(mode_, has("free") ? false : settings::get("deliveries", 1.0) > 0);
-  r->firstPerson = has("first") || (!A.test && settings::get("view", std::string("chase")) == "first"); cityport::setRider(has("rider") ? (int)num(o.at("rider")) : A.test ? 0 : (int)(std::random_device{}() % 8));
-  s.noHud = settings::get("hidden", 0.0) > 0; settings::resumeFrom(!has("fresh"));
+  mode_ = (!A.test && !film::on()) || has("mode") ? has("mode") ? o.at("mode") : settings::get("mode", std::string("couch")) : std::string(); if (!mode_.empty()) r->set_play(mode_, has("free") ? false : settings::get("deliveries", 1.0) > 0);
+  r->firstPerson = has("first") || (!A.test && settings::get("view", std::string("chase")) == "first"); cityport::setRider(has("rider") ? (int)num(o.at("rider")) : A.test || film::on() ? 0 : (int)(std::random_device{}() % 8));
+  s.noHud = film::on() ? !has("film-hud") : settings::get("hidden", 0.0) > 0; settings::resumeFrom(!has("fresh"));
   r->set_seed(has("seed") ? (int)num(o.at("seed")) : 1); r->set_simple_ground(s.port->get_simple_shader()); r->set_fixed_dt(A.test ? 0.05 : 0); toolsInit(r, has("dev") || settings::get("dev", 0.0) > 0);
   { const std::string w = "," + (has("without") ? o.at("without") : std::string()) + ","; auto sw = [&](const char* k) { return w.find("," + std::string(k) + ",") == std::string::npos && settings::get(k, 1.0) > 0; }; transitInit(r, sw("transit"), sw("travel")); viewInit(r, sw("observe")); }   // --without=transit,travel,observe
   if (has("no-lod")) r->set_lod(false); if (has("lod")) { r->set_lod(true); r->set_lod_threshold(num(o.at("lod"))); }
@@ -106,7 +108,7 @@ static void rideStep() {
   if (!started) { started = true; say("RIDE-ON after %.1f s", {now()}); } if (s.sweep) { sweepStep(); return; }
   if (s.recAfter >= 0) { const int64_t f = eng::stats.frames; if (s.recFrame < 0) { s.recIdle = r->streaming_idle() ? s.recIdle + 1 : 0; if (s.recIdle >= 15) { s.recFrame = f; say("RIDE-READY frame=%d", {f}); } } else if (f - s.recFrame >= s.recAfter) { quit(0); return; } }
   const Dictionary st = r->get_stats(); auto n = [&](const char* k) { return st.get(k, 0).num(); };
-  { static double was = now(); const double t = now(), dt = std::min(0.25, t - was); const uint64_t u0 = Time::get_singleton()->get_ticks_usec(); hudDraw(r, dt, !s.noHud); ui::flush(); uiUs += ((double)(Time::get_singleton()->get_ticks_usec() - u0) - uiUs) * 0.05; pills::begin(!s.noHud && !menu::isOpen()); viewStep(t - was); transitStep(t - was); toursStep(dt); menu::draw(dt); ui::flush(); was = t; }
+  { static double was = now(); const double t = now(), dt = std::min(0.25, t - was); const uint64_t u0 = Time::get_singleton()->get_ticks_usec(); { const auto h = r->hud(); speedLines(dt, h.aboard ? 0 : h.speed); } hudDraw(r, dt, !s.noHud); ui::flush(); uiUs += ((double)(Time::get_singleton()->get_ticks_usec() - u0) - uiUs) * 0.05; sound::step(r->hud().bumpSeq); pills::begin(!s.noHud && !menu::isOpen()); viewStep(t - was); transitStep(t - was); toursStep(dt); menu::draw(dt); ui::flush(); was = t; }
   if (n("sim_s") > 20) { s.cpuSum += eng::stats.cpuMs; s.n++; }
   if (!st.get("error", "").str().s.empty()) { std::fprintf(stderr, "RIDE error: %s\n", st.get("error", "").str().s.c_str()); quit(1); return; }
   if (s.rideSmoke > 0) {
@@ -157,6 +159,7 @@ static void begin() {
 }
 // ---- a new ride inside the running game: a setting that the tiles are built with, or another city ----
 static bool again = false; static std::string againCity;
+void effort(double w) { if (s.ride && s.ride->is_ready()) s.ride->set_power(w); }
 void restartRide(const std::string& city) { again = true; againCity = city; }
 static void addNodes() { s.ride = memnew(RidePort); s.sky = memnew(SkyPort); s.ride->set_name("RidePort"); s.sky->set_name("SkyPort"); s.main->add_child(s.ride); s.main->add_child(s.sky); }
 static void renew() {
@@ -181,8 +184,8 @@ void start(int argc, char** argv) {
   s.rideMode = has("ride") || s.rideSmoke > 0 || !s.rideShot.empty() || s.recAfter >= 0 || s.sweep || has("ride-city") || !(!s.shot.empty() || has("smoke") || has("tx") || has("static"));   // the game is the ride; --static (or a shot, a smoke, a tile) is the fixed view
   A.test = s.rideSmoke > 0 || !s.rideShot.empty() || s.sweep || s.recAfter >= 0 || has("fixed");   // tests take 0.05 s a frame, whatever the clock says
   if (has("sweep-from")) A.sweepFrom = (int)num(o["sweep-from"]);
-  A.uncap = has("uncap");
-  A.mode = has("headless") ? HEADLESS : has("offscreen") || !s.shot.empty() || !s.rideShot.empty() ? OFFSCREEN : WINDOW;
+  A.uncap = has("uncap"); film::init(o); if (film::on()) A.uncap = true;
+  A.mode = has("headless") ? HEADLESS : has("offscreen") || film::on() || !s.shot.empty() || !s.rideShot.empty() ? OFFSCREEN : WINDOW;
   if (A.mode != WINDOW) { A.w = 640; A.h = 400; } if (has("safe")) std::sscanf(o["safe"].c_str(), "%d,%d,%d,%d", &A.safe[0], &A.safe[1], &A.safe[2], &A.safe[3]); if (has("size")) { A.sized = true; std::sscanf(o["size"].c_str(), "%dx%d", &A.w, &A.h); } if (has("shaders")) A.bundle = o["shaders"];
   settings::init((A.mode == WINDOW || (A.mode == OFFSCREEN && std::getenv("ENGINE_DO") && std::getenv("ENGINE_USER_DIR"))) && !A.test && s.rideMode);   // (a scripted run without a window may use a folder of its own)
   std::string repo = has("repo") ? o["repo"] : ENGINE_REPO; if (PHONE && !has("repo") && access((repo + "/public/cities").c_str(), R_OK)) { repo = "/packroot"; s.packsOnly = true; }   // (a simulator reads this Mac's disk, a phone its packs)
@@ -200,13 +203,14 @@ void start(int argc, char** argv) {
   if (want.empty()) begin(); else { packWant = want; fetchPacks(); }
 }
 bool step(double dt) {
-  if (again) renew(); ui::frame(); SceneTree* t = SceneTree::get(); t->root->set_size(Vector2i(A.w, A.h)); const uint64_t u0 = Time::get_singleton()->get_ticks_usec(); t->process(dt); const double stepMs = (Time::get_singleton()->get_ticks_usec() - u0) / 1000.0;
+  if (film::on()) dt = film::before(s.ride, dt); if (again) renew(); ui::frame(); SceneTree* t = SceneTree::get(); t->root->set_size(Vector2i(A.w, A.h)); const uint64_t u0 = Time::get_singleton()->get_ticks_usec(); t->process(dt); const double stepMs = (Time::get_singleton()->get_ticks_usec() - u0) / 1000.0;
   frameTimes(dt, stepMs, s.rideSmoke > 0 && s.n > 1); if (A.mode != HEADLESS) { toolsStep(dt); if (s.rideMode && !A.test && !packing) loadingStep(s.ride, dt); }
-  if (packing) packStep(); else if (s.rideMode) rideStep(); else flyStep(dt); settings::step(); if (s.rideMode && s.ride) options::tick(dt, stepMs + eng::stats.cpuMs, s.ride->is_ready() && !loadingUp() && !mapOn() && !s.ride->get_paused());
+  if (packing) packStep(); else if (s.rideMode) rideStep(); else flyStep(dt); settings::step(); if (s.rideMode && s.ride) options::tick(dt, stepMs + eng::stats.cpuMs, s.ride->is_ready() && !loadingUp() && !mapOn() && !s.ride->get_paused() && !film::on());
   if (s.framesAfter > 0 && ++s.framesAfter == 8) s.pendingShot = s.shot;
   return !t->quitting;
 }
 void rendered() {
+  if (film::on()) film::after(s.ride);
   if (s.pendingShot.empty()) return; const std::string f = s.pendingShot; s.pendingShot.clear(); const bool ok = eng::capture(f);
   if (s.rideShot.empty()) { say("CITYPORT-RENDER draws=%d prims=%d cpu_ms=%.2f", {eng::stats.draws, eng::stats.prims, eng::stats.cpuMs}); say("CITYPORT shot %s%s", {f.c_str(), ok ? "" : " FAILED"}); quit(ok ? 0 : 1); } else { if (!ok) { quit(1); return; } s.shotI++; s.settle = -1; s.ride->set_paused(false); }
 }

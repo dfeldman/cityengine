@@ -9,3 +9,4 @@ bool astcOk() { return true; } bool bcOk() { return true; }
 void hudImage(int, int, int, const std::vector<uint8_t>&) {} void hudPlace(int, int, int, bool) {} void draw2D(const std::vector<Vert2D>&, godot::Texture2D*, Clip2D) {} void cover3D(bool) {}
 }
 namespace godot { Texture2D::~Texture2D() {} void Texture2DArray::update_layer(const Ref<Image>&, int) {} }
+void platformAudioMix() {}

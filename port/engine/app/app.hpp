@@ -27,6 +27,8 @@ bool rideKey(int key, bool down, int mods);   // mods: 1 cmd or ctrl, 2 shift, 4
 void setClipboard(std::function<void(const std::string&)> f); void loadingStep(godot::RidePort* r, double dt); void loadingDraw(); bool loadingUp();   // loading.cpp
 void toolsInit(godot::RidePort* r, bool dev); void toolsStep(double dt); std::string toolsState(); bool mapOn(); bool mapInput(int kind, float x, float y, float a = 0, float b = 0, float c = 0); void frameTimes(double dt, double stepMs, bool measure); void sayFrames();
 // hud.cpp: the display; hudTop, hudFoot: how much of the top left and of the bottom it took last frame (what stacks over or under it asks); hudExitEdge: the nth exit of the junction on show, 0 none
+void effort(double watts);   // the effort outright (a pad's trigger)
+void speedLines(double dt, double v);   // speedlines.cpp
 void hudDraw(godot::RidePort* r, double dt, bool show); void hudOff(); bool hudNote(const std::string& s); float hudTop(); float hudFoot(); double hudExitEdge(int n);
 // app.cpp: a new ride inside the running game (the same city: ""), from the next frame on; couch or trainer, now and kept
 void restartRide(const std::string& city); std::string playMode(); void setPlayMode(const std::string& mode); void openMap(bool search); void touchHold(float u, bool down);

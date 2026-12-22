@@ -13,6 +13,7 @@
 #include "avatarkit/ride_clips.hpp"
 #include "avatarkit/ride_fit.hpp"
 #include "avatarkit/rider_view.hpp"
+#include "avatarkit/holds.hpp"
 #include "../../geo/street_entertainers_clips.hpp"
 
 namespace cityport {
@@ -77,6 +78,21 @@ BikeModel riderBike(const BikeFit& fit) {
   return m;
 }
 
+// the merged mesh (body, clothes, a simple face, rigid props) and the hair's cut-out texture
+void mergeInto(CrowdBody& out, const AvatarGeometry& g, const AvatarSpec& spec, const std::vector<MergeSource>& props = {}) {
+  MergedGeometry mg = mergedVariantGeometry(g, spec, N_BONES, props, true);
+  out.positions = std::move(mg.positions); out.normals = std::move(mg.normals); out.colours = std::move(mg.colours);
+  out.boneIndices = std::move(mg.boneIndices); out.boneWeights = std::move(mg.boneWeights); out.uvs = std::move(mg.uvs);
+  out.indices = std::move(mg.indices);
+  // the cut-out: hair is the only part with a texture (crowd-baked.ts:817 `cut`)
+  for (const ProxyMesh& p : g.proxies) {
+    if (p.kind != "hair") continue;
+    const geo::Json* t = p.material.find("texture");
+    if (t && t->type == geo::Json::Str && !t->s.empty()) out.hairTexture = assetRootRef() + lowTexture(t->s);
+  }
+}
+double seedOf(uint32_t k, int i) { return (double)(int32_t)(k ^ (uint32_t)((uint64_t)i * 0x9e3779b9ull)); }   // `k ^ Math.imul(i, 0x9e3779b9)`
+
 CrowdBody bakeSpec(const AvatarSpec& seedSpec, int index, CrowdGait gait, const char* clip = nullptr, int ridePose = -1) {
   CrowdBody out;
   out.index = index;
@@ -107,18 +123,8 @@ CrowdBody bakeSpec(const AvatarSpec& seedSpec, int index, CrowdGait gait, const 
     bmesh::Bike bike(av.animator.fit(), bo);
     props = bmesh::crowdBikeProps(bike);
   }
-  MergedGeometry mg = mergedVariantGeometry(g, spec, N_BONES, props, true);
-  out.positions = std::move(mg.positions); out.normals = std::move(mg.normals); out.colours = std::move(mg.colours);
-  out.boneIndices = std::move(mg.boneIndices); out.boneWeights = std::move(mg.boneWeights); out.uvs = std::move(mg.uvs);
-  out.indices = std::move(mg.indices);
-  out.bake = std::move(bs.data);
+  mergeInto(out, g, spec, props); out.bake = std::move(bs.data);
   out.fps = bs.fps; out.pace = bs.pace; out.stride = bs.stride;
-  // the cut-out: hair is the only part with a texture (crowd-baked.ts:817 `cut`)
-  for (const ProxyMesh& p : g.proxies) {
-    if (p.kind != "hair") continue;
-    const geo::Json* t = p.material.find("texture");
-    if (t && t->type == geo::Json::Str && !t->s.empty()) out.hairTexture = assetRootRef() + lowTexture(t->s);
-  }
   // where the feet are: the lowest skinned vertex over the stride (the TS lifts the walkers 0.155 by hand: crowd-baked.ts:520)
   double lo = 1e9;
   for (int f = 0; f <= FRAMES; f++)
@@ -149,6 +155,36 @@ CrowdBody bakeCrowdBody(int i, bool cycle) {
   const double seed = (double)(int32_t)(0x6a09e667u ^ prod);
   AvatarSpec spec = cityClothes(randomSpec(seed), seed, cycle ? -1 : i);   // :230
   return bakeSpec(spec, index, crowdGaitOf(i, cycle));
+}
+
+// crowd-baked.ts:337 variant(pram) and :260 chairVariant('chair' | 'skate')
+CrowdBody bakeRolling(int i, int gait) {
+  constexpr double CHAIR_HIP_UP = 0.1, CHAIR_HIP_BACK = 0.06;   // :100 the hips over the seat's top, behind its centre
+  constexpr double FEET = 0.155;                                 // a walker's feet are this far under the kit's root
+  const bool pram = gait == 4, skate = gait == 5;
+  const double seed = seedOf(pram ? 0xa54ff53au : skate ? 0x510e527fu : 0x3c6ef372u, i + 1);
+  const AvatarSpec spec = dressedToTint(cityClothes(randomSpec(seed), seed, (pram ? 4 : skate ? 8 : 6) + i));
+  CrowdBody out; out.index = (pram ? 200 : skate ? 300 : 350) + i; out.gait = gait; out.pace = pram ? BAKE_SPEED : 1;
+  const AvatarGeometry g = buildAvatarGeometry(spec, Quality::Low); AvatarRig av(g.rig); std::vector<MergeSource> props; const std::vector<double> white = {1, 1, 1}, dark = {0.07, 0.07, 0.075};
+  if (pram) {
+    HandleHold h; BakedStride bs = bakeStride(av, CrowdGait::Walk, [&](AvatarRig& a, int f) { if (f < 0) h.start(a); else h.apply(a); }); if (!bs.ok) return out;
+    out.bake = std::move(bs.data); out.fps = bs.fps; out.stride = bs.stride;
+    const bmesh::PramMeshes p = bmesh::buildPram(h.handle.y + FEET, h.handle.z);   // :426 (built with its wheels on y = 0)
+    props = {bmesh::rigidProp(p.body, FEET, white, P_FRAME), bmesh::rigidProp(p.dark, FEET, dark, P_PLAIN)};
+  } else {
+    SkateStance s; Vector3 hip; double feetZ = -1e9;
+    BakedClip bc = bakeClipLoop(av, loadClips(), skate ? "Idle_Loop" : "Sitting_Idle_Loop", FRAMES, nullptr, 4, false, [&](AvatarRig& a, int f) {
+      if (skate) { if (f < 0) s.start(a); else s.apply(a); }
+      if (f != 0) return;
+      hip = PosedNodes(a).at[HIPS]; std::vector<float> M(BONE_MATRIX_FLOATS); a.boneMatrices(M.data()); const BodyMesh& b = g.body;   // :300 the sat body's furthest reach forward: its toes
+      for (size_t v = 0; v < b.positions.size() / 3; v++) { double z = 0; for (int k = 0; k < 4; k++) { const float w = b.boneWeights[v * 4 + k]; if (w <= 0) continue; const float *m = &M[(size_t)b.boneIndices[v * 4 + k] * 16], *p = &b.positions[v * 3]; z += w * (p[0] * m[2] + p[1] * m[6] + p[2] * m[10] + m[14]); } feetZ = std::max(feetZ, z); }
+    });
+    if (!bc.ok) return out;
+    out.bake = std::move(bc.data); out.fps = bc.fps; out.stride = bc.loop; out.lift = skate ? FEET : bmesh::CH_SEAT_Y + CHAIR_HIP_UP - hip.y;
+    if (skate) { const bmesh::SkateboardMeshes b = bmesh::buildSkateboard(); props = {bmesh::rigidProp(b.deck, out.lift, white, P_FRAME), bmesh::rigidProp(b.gear, out.lift, {0.78, 0.76, 0.7}, P_PLAIN)}; }
+    else { const bmesh::WheelchairMeshes c = bmesh::buildWheelchair(hip.x, hip.z + CHAIR_HIP_BACK + bmesh::CH_SEAT_D / 2 - 0.06, true, feetZ - 0.1); props = {bmesh::rigidProp(c.frame, out.lift, white, P_FRAME), bmesh::rigidProp(c.dark, out.lift, dark, P_PLAIN)}; }
+  }
+  mergeInto(out, g, spec, props); out.ok = true; return out;
 }
 
 CrowdBody bakeDinerBody(int i) {
@@ -210,18 +246,9 @@ CrowdBody bakeEntertainerBody(int order) {
   out.entHub[0] = 0;   // hub.x = 0
   out.entHub[1] = (pts[3][1] + pts[4][1]) * 0.5 + L + -0.06;
   out.entHub[2] = (pts[3][2] + pts[4][2]) * 0.5 + 0.06;
-  // the merged mesh, as bakeSpec does
-  MergedGeometry mg = mergedVariantGeometry(g, spec, N_BONES, {}, true);
-  out.positions = std::move(mg.positions); out.normals = std::move(mg.normals); out.colours = std::move(mg.colours);
-  out.boneIndices = std::move(mg.boneIndices); out.boneWeights = std::move(mg.boneWeights); out.uvs = std::move(mg.uvs);
-  out.indices = std::move(mg.indices);
+  mergeInto(out, g, spec);
   out.bake = bc.data;
   out.fps = bc.fps; out.pace = 1; out.stride = bc.loop;
-  for (const ProxyMesh& p : g.proxies) {
-    if (p.kind != "hair") continue;
-    const geo::Json* t = p.material.find("texture");
-    if (t && t->type == geo::Json::Str && !t->s.empty()) out.hairTexture = assetRootRef() + lowTexture(t->s);
-  }
   out.lowestY = low;
   out.ok = true;
   return out;

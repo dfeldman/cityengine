@@ -356,6 +356,7 @@ void renderFrame(int W, int H, double time) {
   sg_end_pass(); sg_commit(); lastW = W; lastH = H; const double t1 = ms(); static double last = 0, avg = 16; if (last > 0) avg += (t1 - last - avg) * 0.05; last = t1; stats.fps = 1000 / std::max(0.01, avg); stats.cpuMs = t1 - t0;
 }
 // (a window's frame is read from the screen: platform_web.cpp can, within the frame)
+bool grab(std::vector<uint8_t>& px, int& w, int& h) { if (headless) return false; w = outRT.img.id ? outRT.w : lastW; h = outRT.img.id ? outRT.h : lastH; px.resize((size_t)w * h * 4); return platformRead(outRT.img, w, h, px.data()); }
 bool capture(const std::string& f) { if (headless) return false; const int w = outRT.img.id ? outRT.w : lastW, h = outRT.img.id ? outRT.h : lastH; Ref<Image> i = Image::create(w, h, false, Image::FORMAT_RGBA8); if (!platformRead(outRT.img, w, h, i->data.ptrw())) return false; for (int64_t k = 3; k < i->data.size(); k += 4) i->data.ptrw()[k] = 255; const bool ok = i->save_png(String(f.c_str())) == OK;
 #ifdef __EMSCRIPTEN__
   if (ok) platformSaved(f);

@@ -1,4 +1,5 @@
 // app/ui/jobs.cpp — see jobs.hpp
+#include "../sound.hpp"
 #include "jobs.hpp"
 #include <algorithm>
 #include <cmath>
@@ -29,14 +30,14 @@ static void event(const DeliveryEvent& e) {
   switch (e.kind) {
     case DeliveryEvent::offer: slip.on = false; break;
     case DeliveryEvent::accepted: accepted = j.id; eatHint = 0; ride->banner("Go!", "pick up " + (j.item ? "the " + what + " " : std::string()) + by + j.pickup.label, 3000); break;
-    case DeliveryEvent::pickedUp: ride->banner("Picked up!", std::string(j.item && j.item->fragile ? "FRAGILE \u2014 no crashes! " : "") + "now deliver near " + j.dropoff.label, 3000); break;
+    case DeliveryEvent::pickedUp: sound::pickup(); ride->banner("Picked up!", std::string(j.item && j.item->fragile ? "FRAGILE \u2014 no crashes! " : "") + "now deliver near " + j.dropoff.label, 3000); break;
     case DeliveryEvent::forfeit: if (accepted == j.id) { ride->banner("Delivery off", "the " + what + " goes back \u00b7 no pay", 3500); keep(j, Done::FORFEIT, 0, 0, 0); } break;
-    case DeliveryEvent::spoiled: ride->banner("Splat!", "the " + what + " did not survive \u00b7 job cancelled", 4500); keep(j, Done::SPOILED, 0, 0, 0); break;
+    case DeliveryEvent::spoiled: sound::spoiled(); ride->banner("Splat!", "the " + what + " did not survive \u00b7 job cancelled", 4500); keep(j, Done::SPOILED, 0, 0, 0); break;
     case DeliveryEvent::eaten: { ride->refill(); slip = {}; slip.on = true; slip.emoji = j.item ? j.item->emoji : "\U0001F37D"; slip.title = "Ate the " + what; slip.r.stars = 1; slip.r.line = geo::game::pickLine(geo::game::ateLines(paris), chance()); slip.seconds = e.seconds; keep(j, Done::EATEN, 1, 0, e.seconds); break; }
     case DeliveryEvent::delivered: {
       const int was = geo::game::DeliveryDriver::levelFor(count); count++; const int now_ = geo::game::DeliveryDriver::levelFor(count); const auto r = geo::game::rate(j.metres, e.seconds, e.bumps, was, geo::game::STEADY_PACE * ride->speedup(), chance(), paris);
       money_ += r.fee + r.tip; settings::set(key("earned"), std::round(money_ * 100) / 100); settings::set(key("delivered"), (double)count); keep(j, Done::DELIVERED, r.stars, r.fee + r.tip, e.seconds);
-      slip = {}; slip.on = true; slip.emoji = j.item ? j.item->emoji : ""; slip.title = "Delivered!"; slip.r = r; slip.seconds = e.seconds; slip.level = now_ > was ? now_ : 0; break; }
+      slip = {}; slip.on = true; slip.emoji = j.item ? j.item->emoji : ""; slip.title = "Delivered!"; slip.r = r; slip.seconds = e.seconds; slip.level = now_ > was ? now_ : 0; if (slip.level) sound::levelUp(); else sound::chime(r.stars); break; }
     default: break;
   }
 }

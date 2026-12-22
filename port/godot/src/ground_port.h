@@ -11,6 +11,7 @@
 #include "placed_models.h"
 #include "look_port.h"
 #include "litter_port.h"
+#include "../../geo/boulders.hpp"
 #include "quality.h"  // gq::cfg().grass (grass-glsl.ts GRASS_DETAIL)
 #include "../../geo/prepare.hpp"  // lm::packedIds
 #include "../../geo/clocks.hpp"  // clocks.ts: the street clocks' hands
@@ -183,6 +184,7 @@ struct TileGround {
   std::vector<lmk::Output::Deck> decks;  // landmarks.ts:1813 the raised decks of the landmarks this tile owns (city frame): the same job plants them (veg_port.h VegShared::tile)
   std::vector<std::vector<double>> groundRings;  // landmarks.ts:1828 paving first handed over by this build: vegetation.ts / plants.ts clear() them
   std::vector<geo::SignalHeadOut> heads;  // city.heads: the tile's signal heads, for the live lamps (lamps_port.h)
+  std::vector<std::pair<std::string, geo::boulders::Placed>> boulders;  // boulders.ts: planted by the veg job
   std::vector<double> lit;  // the tile's lit junctions (city.lit / litDecided): the sims' signals read them on the main thread
   std::string error;
 };
@@ -334,6 +336,8 @@ struct LM {
   std::vector<lmk::Output::Deck> decks; std::vector<lmk::Output::Plant> plants;
 };
 
+/** a landmark by name and where, for the card about it (landmark-card.ts) */
+struct LmPlace { std::string name; double x = 0, z = 0; };
 inline bool isPortedLandmark(const std::string& p) { return lmk::isPorted(p); }  // landmarks_port.cpp dispatch table
 
 struct GroundBuilder {
@@ -361,6 +365,7 @@ struct GroundBuilder {
   TerracesBuilder terraces;  // terraces.ts: café tables and chairs (+ the diners' seats): terraces_port.cpp
   SignsBuilder signs;  // signs.ts: shop fascias, hanging blades, corner plaques / street blades, landmark plates: signs_port.cpp
   std::atomic<long> ivyTris{0}, ivyTiles{0};  // the ivy parts built so far (the smoke line)
+  std::mutex placesMu; std::vector<LmPlace> lmPlaces;
   geo::MeshBuilder pendingIvy;  // building-ivy.ts: the tile's ivy, built by the buildings loop (city_buildings.hpp env.ivyOut) just before tile() on the same worker; tile() turns it into the part "ivy:<key>"
   affiches::Page affichePage; const geo::CityData* afficheCd = nullptr; std::string afficheSet; std::atomic<long> afficheFaces{0};  // the region's page of street ads; empty: none
   MosaicsBuilder mosaicsB;  // street-mosaics.ts: the tiled tricolore / cocarde inlays in the Paris pavement: mosaics_port.cpp
@@ -653,6 +658,7 @@ struct GroundBuilder {
         for (int x = (int)std::floor(x0 / TILE); x <= (int)std::floor(x1 / TILE); x++) for (int z = (int)std::floor(z0 / TILE); z <= (int)std::floor(z1 / TILE); z++) coverTiles.push_back(geo::tileKeyStr(x, z));  // drawn differently now
       }
     }
+    { LmPlace q{m.name, I.pointX, I.pointZ}; if (I.ring.size() > 5) { q.x = q.z = 0; for (size_t i = 0; i + 1 < I.ring.size(); i += 2) { q.x += I.ring[i] * 2 / I.ring.size(); q.z += I.ring[i + 1] * 2 / I.ring.size(); } } std::lock_guard<std::mutex> lk(placesMu); lmPlaces.push_back(std::move(q)); }
     lms.push_back(std::move(m));
   }
 

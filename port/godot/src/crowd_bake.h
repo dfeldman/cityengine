@@ -34,7 +34,7 @@ struct RiderPart {
 struct CrowdBody {
   bool ok = false;
   int index = 0;           // crowd-baked.ts:variant `index` (the body's place in the plan; i % 10 < 2 runs)
-  int gait = 0;            // 0 walk, 1 run, 2 cycle (geo::avatarkit::CrowdGait)
+  int gait = 0;            // 0 walk, 1 run, 2 cycle (geo::avatarkit::CrowdGait), 3 chair, 4 pram, 5 skate (crowd-baked.ts:161)
   double fps = 0, pace = 0, stride = 0, lowestY = 0;
   // the merged mesh (MergedGeometry): float32 as the TS's Float32Array
   std::vector<float> positions, normals, colours, boneIndices, boneWeights, uvs;
@@ -51,6 +51,7 @@ struct CrowdBody {
   double rideFit[10] = {};     // two-wheeler.ts measureRideFit: low, hip xyz, hand xyz, foot xyz (metres from the root)
   // a street entertainer body (bakeEntertainerBody): street-entertainers.ts Variant's lift and bone points at frame 0 (own frame, after the lift), its frame count
   int entKind = -1, entFrames = 0;
+  double lift = 0;             // a wheelchair user's or a skater's root over the ground (0: the walkers' own)
   double entLift = 0, entHead[3] = {}, entHandR[3] = {}, entHandL[3] = {}, entHub[3] = {}, entHips[3] = {};
 };
 
@@ -58,6 +59,9 @@ struct CrowdBody {
 void crowdWardrobe(const std::string& region);
 // crowd-baked.ts:230 plan: body `index` of the street crowd, `cycle` = the pedalling variant (index 100 + i there)
 CrowdBody bakeCrowdBody(int index, bool cycle);
+// crowd-baked.ts:229..252: body `i` of the pram pushers (gait 4), the skaters (5) or the wheelchair users (3), the pram, board or chair merged in (its frame wears the instance's prop colour)
+CrowdBody bakeRolling(int i, int gait);
+constexpr int ROLLING_BODIES = 2;   // crowd-baked.ts PRAM_BODIES, SKATE_BODIES, CHAIR_BODIES
 // cafe-diners.ts:77 diner body `i`: a low-quality kit body in city clothes, the kit's chair sit (Sitting_Idle_Loop) baked over its loop (32 frames; the TS bakes 16), fps = frames / loop
 CrowdBody bakeDinerBody(int i);
 // two-wheelers.ts:134 two-wheeler rider `i` (counted over the poses in order) in `pose` (0 stand, 1 seat, 2 moto): its ride clip settled, the fit measured, the loop baked

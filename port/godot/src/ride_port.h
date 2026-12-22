@@ -92,6 +92,9 @@ class RidePort : public Node3D {
     bool energyOn = false, bonked = false; double energy = 1; double bumpSeq = 0, bumpMs = 0; std::string bumpTitle, bumpSub;
   };
   Hud hud() const;
+  struct Sight { std::string name; double x, z; };
+  std::string dataRoot() const;
+  std::vector<Sight> landmarkPlaces() const;               // the landmarks placed so far
   void take_exit(double edge);                            // hud.ts onExit: one of hud().exits
   std::function<void(const geo::game::DeliveryEvent&)> onJob;   // the shell's cards and money
   void set_delivered(int n);                              // this city's count, kept by the shell: the level comes from it

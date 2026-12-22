@@ -66,6 +66,7 @@ EM_JS(void, web_saved, (const char* p), { const f = UTF8ToString(p); fetch("shot
 // /user is IndexedDB (web/shell.html mounts and fills it before main): one sync at a time, and one more when something changed meanwhile
 EM_JS(void, web_sync, (), { const s = Module.userSync ??= { busy: false, again: false }; if (s.busy) { s.again = true; return; } s.busy = true; FS.syncfs(false, e => { s.busy = false; if (e) err("settings: not kept: " + e); if (s.again) { s.again = false; _web_sync_again(); } }); });
 extern "C" EMSCRIPTEN_KEEPALIVE void web_sync_again() { web_sync(); }
+void platformAudioMix() {}
 void platformSync() { web_sync(); }
 void platformSaved(const std::string& f) { web_saved(f.c_str()); }   // a shot goes to the development server
 static bool platformHidden() { return false; }   // (a hidden page gets no frames at all)

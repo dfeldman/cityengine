@@ -1,6 +1,6 @@
 // avatarkit/props.hpp — the crowd's small rigid props built from Babylon primitives: render/skateboard.ts (buildSkateboard) and render/wheelchair.ts (buildWheelchair). Same names and numbers as the TS;
-// each is two Mesh.MergeMeshes of primitives that carry their own position/rotation (bike.hpp's mergeMeshes does the world-matrix bake). Not ported: render/pram.ts (ExtrudeShapeCustom + a sliced
-// DOUBLESIDE sphere + pow), see README.
+// each is two Mesh.MergeMeshes of primitives that carry their own position/rotation (bike.hpp's mergeMeshes does the world-matrix bake). render/pram.ts at the end: the chassis
+// as in the TS, the bassinet and the hood built here from the same curves (their triangles are not Babylon's: ExtrudeShapeCustom and a sliced DOUBLESIDE sphere are not ported).
 #pragma once
 #include "bike.hpp"
 
@@ -117,6 +117,51 @@ inline WheelchairMeshes buildWheelchair(double cx, double cz, bool hasFeetZ, dou
   o.frame = mergeMeshes(t, frame);
   o.dark = mergeMeshes(t, dark);
   return o;
+}
+
+// pram.ts:13 PRAM
+constexpr double PR_HANDLE_W = 0.48, PR_GAP = 0.2, PR_COT_LEN = 0.74, PR_COT_W = 0.38, PR_COT_H = 0.27, PR_COT_Y = 0.5, PR_HOOD_LEN = 0.36, PR_HOOD_H = 0.24;
+constexpr double PR_REAR_R = 0.15, PR_FRONT_R = 0.11, PR_WHEEL_T = 0.035, PR_TRACK = 0.5, PR_TUBE = 0.013;
+constexpr int PR_COT_STEPS = 12, PR_HOOD_ROUND = 16, PR_HOOD_RINGS = 7;
+struct PramMeshes { MeshData body, dark; };
+// a grid of points, rows closed on themselves, as one smooth surface; `cap`: a flat end at the first / last row
+inline MeshData pramShell(const std::vector<std::vector<Vector3>>& rows, bool cap) {
+  std::vector<double> pos, nor; std::vector<uint32_t> idx; const uint32_t n = (uint32_t)rows[0].size();
+  auto put = [&](const Vector3& v) { pos.insert(pos.end(), {v.x, v.y, v.z}); return (uint32_t)(pos.size() / 3 - 1); };
+  for (const auto& r : rows) for (const Vector3& v : r) put(v);
+  for (uint32_t i = 0; i + 1 < rows.size(); i++) for (uint32_t k = 0; k < n; k++) { const uint32_t a = i * n + k, b = i * n + (k + 1) % n, c = a + n, d = b + n; idx.insert(idx.end(), {a, b, c, b, d, c}); }
+  if (cap) for (const bool last : {false, true}) { const auto& r = last ? rows.back() : rows.front(); Vector3 m; for (const Vector3& v : r) m = m.add(v.scale(1.0 / n)); const uint32_t c = put(m), o = (uint32_t)(pos.size() / 3); for (const Vector3& v : r) put(v);
+    for (uint32_t k = 0; k < n; k++) { const uint32_t a = o + k, b = o + (k + 1) % n; if (last) idx.insert(idx.end(), {c, a, b}); else idx.insert(idx.end(), {c, b, a}); } }
+  computeNormals(pos, idx, nor); MeshData d; d.pos.v = std::move(pos); d.nor.v = std::move(nor); d.idx.assign(idx.begin(), idx.end()); return d;
+}
+// pram.ts:22 buildPram: the handle at (hy, hz) in the body's frame
+inline PramMeshes buildPram(double hy, double hz) {
+  Tree t; std::vector<int> dark; auto mesh = [&](MeshData d) { int m = t.add("m", true); t.nodes[m].data = std::move(d); return m; };
+  auto tube = [&](const Vector3& a, const Vector3& b, double r = PR_TUBE) { dark.push_back(mesh(createTube({a, b}, r, 6, true))); };
+  const double back = hz + PR_GAP, front = back + PR_COT_LEN, top = PR_COT_Y + PR_COT_H, hw = PR_COT_W / 2, h = PR_COT_H;
+  std::vector<std::pair<double, double>> shape;   // the round bottom left to right, then the flat apron
+  for (int i = 0; i <= 10; i++) { const double a = PI + (i / 10.0) * PI; shape.push_back({jsCos(a) * hw, h * 0.45 + jsSin(a) * h * 0.45}); } shape.push_back({hw * 0.96, h}); shape.push_back({-hw * 0.96, h});
+  std::vector<std::vector<Vector3>> cot, hood;
+  for (int i = 0; i <= PR_COT_STEPS; i++) { const double u = (double)i / PR_COT_STEPS * 2 - 1, k = jsMax(0.35, jsPow(1 - jsPow(std::fabs(u), 4), 0.35)); std::vector<Vector3> r; for (const auto& q : shape) r.push_back(Vector3(q.first * k, PR_COT_Y + q.second * k, back + (double)i / PR_COT_STEPS * PR_COT_LEN)); cot.push_back(std::move(r)); }
+  for (int i = 0; i <= PR_HOOD_RINGS; i++) { const double b = PI / 2 * i / PR_HOOD_RINGS, z = -jsCos(b) * PR_HOOD_LEN, k = jsMax(0.001, jsSin(b)); std::vector<Vector3> r;   // half an ellipsoid over the handle end, open to the front
+    for (int j = 0; j < PR_HOOD_ROUND; j++) { const double a = 2 * PI * j / PR_HOOD_ROUND; r.push_back(Vector3(jsCos(a) * k * PR_COT_W * 0.52, top - 0.02 + jsSin(a) * k * PR_HOOD_H, back + PR_HOOD_LEN * 0.95 + z)); } hood.push_back(std::move(r)); }
+  const int cotM = mesh(pramShell(cot, true)), hoodM = mesh(pramShell(hood, false));
+  const double rearZ = back + 0.08, frontZ = front - 0.1;
+  for (const int s : {-1, 1}) {
+    const double x = s * PR_TRACK / 2, fx = s * (PR_TRACK / 2 - 0.03), side = s * (PR_COT_W / 2 + 0.01); const Vector3 joint(side, PR_COT_Y + 0.02, back + PR_COT_LEN * 0.3);
+    tube(Vector3(s * PR_HANDLE_W / 2, hy, hz), joint); tube(joint, Vector3(x - s * PR_WHEEL_T, PR_REAR_R, rearZ)); tube(joint, Vector3(fx - s * PR_WHEEL_T, PR_FRONT_R, frontZ));
+    tube(Vector3(side, PR_COT_Y + 0.02, back + 0.06), Vector3(side, PR_COT_Y + 0.02, front - 0.08), 0.009);
+    const double W[2][3] = {{rearZ, PR_REAR_R, x}, {frontZ, PR_FRONT_R, fx}};
+    for (const auto& w : W) for (const bool hub : {false, true}) { const int m = mesh(hub ? createCylinder(w[1] * 0.9, 0.012, 12) : createTorus((w[1] - 0.018) * 2, 0.036, 20)); t.nodes[m].rotation.z = PI / 2; t.nodes[m].position.set(w[2], w[1], w[0]); dark.push_back(m); }
+  }
+  tube(Vector3(-PR_TRACK / 2, PR_REAR_R, rearZ), Vector3(PR_TRACK / 2, PR_REAR_R, rearZ), 0.008); tube(Vector3(-PR_HANDLE_W / 2 - 0.02, hy, hz), Vector3(PR_HANDLE_W / 2 + 0.02, hy, hz), 0.017);
+  PramMeshes o; o.body = mergeMeshes(t, {cotM, hoodM}); o.dark = mergeMeshes(t, dark); return o;
+}
+
+// crowd-baked.ts mergedVariant's prop loop: a prop's mesh as a rigid part of a body's merged mesh, `lift` lower (the body stands that much over the ground)
+inline MergeSource rigidProp(const MeshData& d, double lift, std::vector<double> colour, int part) {
+  MergeSource s; s.positions.assign(d.pos.v.begin(), d.pos.v.end()); s.normals.assign(d.nor.v.begin(), d.nor.v.end()); for (size_t i = 1; i < s.positions.size(); i += 3) s.positions[i] = (float)(s.positions[i] - lift);
+  s.indices.assign(d.idx.begin(), d.idx.end()); s.colour = std::move(colour); s.part = part; return s;
 }
 
 }  // namespace bmesh

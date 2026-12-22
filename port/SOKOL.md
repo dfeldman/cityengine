@@ -69,6 +69,20 @@ Nobody is held for ever: a rider left alone is put off a streetcar or cable car 
 `app/ui/`: `ui.*` draws and presses (words at any size from one atlas, one draw call, two or more with food pictures), `options.*` is the table of all settings and what each does, `menu.*` the menu, its pages and the summary, `jobs.*` the order cards, pay and tally; `app/hud.cpp` lays out the display. A new setting is one row in `options.cpp`: with `now` it takes effect at once, with `ride` the menu offers "Restart ride", which builds a new ride inside the running program (`restartRide`, also how a city is changed). `menu::setTours(f)` lights the Tours entry.
 `--safe=top,left,bottom,right` stands in for a phone's notch. A scripted run with `--offscreen` keeps settings only when both `ENGINE_DO` and `ENGINE_USER_DIR` are set. `9:until job=3` in `ENGINE_DO` waits for the state line to contain that. `GP_EXITS=2` lists the exits of small junctions too. `ENGINE_DO`'s `shot` is black in a browser: use `web-run.mjs --do='..:shot'` there.
 
+## Tours
+
+Menu, Tours (or `--tour=<id>`, which starts one): `app/tours.*` over `geo/game/tour.hpp`. The tours, sights and notes are baked from the TS by `node port/tools/tours-bake.mjs`; test: `tour_test`, golden `tour.ts`. There are no orders while a tour runs; they come back after it. The picker also has "Skip this stop" and "End the tour".
+Nothing waits for ever: the picker closes after 2 minutes, a card after 16 s, "Tour complete" after 45 s, and a stop with no way to it (20 s) or none nearer (15 minutes) is passed over. A headless check of one: `cityride --headless --uncap --city=san-francisco --tour=waterfront --power=260 --ride-smoke=2400` (`RIDE-TOUR` lines).
+
+## Trailers
+
+```bash
+node port/tools/trailer.mjs --list                                   # the places (tools/tour-movie/clips.json)
+node port/tools/trailer.mjs --clips=louvre3,eiffel4,hyde --small=360 # 1080p with title, captions, cross-fades and end card, and a small copy
+node port/tools/trailer.mjs --tour=paris-seine --speed=4 --hud       # a whole tour as one film, with its cards
+```
+`cityride --film=<pipe>` (`app/film.*`) makes every picture exactly 1/30 s of the game after the last, waits for the streets ahead to be built, and writes raw pictures to ffmpeg; `tools/tour-movie/reel.ts` does the captions and cuts, unchanged. Works with the screen locked. More options (`--vertical`, `--cut`, `--set=time=dusk`, own spec) are at the top of `trailer.mjs`. Clips are kept in `port/build/film/`; `--again` records them anew, which is needed after the game changed.
+
 ## Lessons
 
 - Simplify meshes with every attribute in the error and window edges protected, or flat walls lose their windows close up (`ImporterMesh::generate_lods`).

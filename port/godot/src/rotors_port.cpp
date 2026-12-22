@@ -1,7 +1,7 @@
 // rotors_port.cpp — see rotors_port.h (render/rotors.ts Rotors.raise / update).
 #include "rotors_port.h"
-#include <chrono>
 #include <cmath>
+#include <godot_cpp/classes/time.hpp>
 #include <godot_cpp/variant/basis.hpp>
 #include <godot_cpp/variant/transform3d.hpp>
 
@@ -17,8 +17,7 @@ void RotorSpin::setup(const std::vector<double>& r) {
 void RotorSpin::_process(double) { pose(); }
 void RotorSpin::pose() {
   // rotors.ts update: rotationQuaternion = RotationAxis(axis, phase + t * rate), t = performance.now() / 1000 (here the monotonic clock)
-  static const auto t0 = std::chrono::steady_clock::now();
-  const double t = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+  const double t = (double)Time::get_singleton()->get_ticks_usec() / 1e6;
   const double a = std::fmod(phase + std::fmod(t * rate, 2 * M_PI), 2 * M_PI);
   // the host's place: landmarks.ts m.rotation.y and m.scaling (worldPosition's turn), then the part's own turn about its hub
   const Basis host = Basis(Vector3(0, 1, 0), (real_t)rot) * Basis::from_scale(Vector3((real_t)scale, (real_t)scale, (real_t)scale));

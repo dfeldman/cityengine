@@ -7,6 +7,7 @@
 // engine/window.inl — sokol_app's callbacks, the same on every system
 static void onInit() { eng::renderInit(app::args().bundle, false); }
 static void script(); static void onCleanup();
+#include "gamepad.inl"
 /** the game asks to end. An iPhone's app has no way out in sokol_app (a test needs one) */
 static void leave() {
 #ifdef ENGINE_IOS
@@ -15,11 +16,11 @@ static void leave() {
   if (app::args().mode == app::OFFSCREEN) godot::SceneTree::get()->quit(app::exitCode()); else sapp_quit();
 #endif
 }
-void platformScript() { script(); }
+void platformScript() { script(); padStep(); }
 static void onFrame() {
   double frameS = sapp_frame_duration(); {   // the settings' frame cap: a frame of the screen's that comes too early is let go by
     static double owed = 0; const double cap = app::args().cap; if (cap > 0) { owed += frameS; if (owed + frameS * 0.5 < 1 / cap) return; frameS = owed; } owed = 0; }
-  script();
+  script(); padStep();
   app::Args& a = app::args(); a.w = sapp_width(); a.h = sapp_height(); a.dpi = sapp_dpi_scale();
 #ifdef ENGINE_IOS
   platformSafe(a.safe);

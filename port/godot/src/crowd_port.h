@@ -2,7 +2,7 @@
 // Counterpart in the TS: render/crowd-baked.ts (BakedCrowd) — baked vertex animation: a handful of low-quality kit bodies, one stride each baked into a bone-matrix
 // texture, one merged mesh + one MultiMesh per variant, per-instance colours / phase / pace, and the vertex shader that skins from the texture (CrowdTint +
 // Babylon's bakedVertexAnimation include). The avatarkit half (specs, bake, merge) is crowd_bake.cpp (no Godot types: avatarkit's Vector3 clashes with godot::Vector3).
-// The rider's bike (crowd_bake.cpp BikeModel) is the kit's own, one Node3D per moving part; crowd cyclists are baked with their bike merged in. Skipped: prams / skaters / wheelchairs (boxes), the per-part NEAR / SHOES ranges (the
+// The rider's bike (crowd_bake.cpp BikeModel) is the kit's own, one Node3D per moving part; crowd cyclists are baked with their bike merged in. Wheelchair users, pram pushers and skaters: quality.h crowdExtras. Skipped: the per-part NEAR / SHOES ranges (the
 // merged path draws every part out to RANGE), the PEOPLE light layer (the scene's own light), peopleLights.
 #pragma once
 #include <memory>
@@ -33,7 +33,7 @@ class CrowdFleet {
   // one frame: dt accumulates the baked-animation clock (crowd-baked.ts update `time += dt`); `rx, rz` = the rider (TS frame) the draw range is measured from.
   // Builds the next variant of the plan, one per call (the TS yields a frame between steps).
   void begin(double dt, double rx, double rz);
-  // true: drawn here (the caller skips its box). false: out of range, no body of that gait yet, or a kind not drawn here (cyclists, chairs, prams, skaters)
+  // true: drawn here (the caller skips its box). false: out of range, or no body of that gait yet
   bool draw(const geo::sim::Walker& w, double groundY);
   void end();
   // the rider's body (game.ts rider avatar): crank 0..2pi picks the baked pedalling frame; `speed` m/s

@@ -391,6 +391,7 @@ struct RidePort::Impl {
   bool ridersFitted = false;  // the machines rebuilt round the first rider body of each pose (two-wheelers.ts:153), once those bodies are baked
   gp::Litter litter; Ref<Shader> litterSh;
   Ref<Shader> litterShader() { if (litterSh.is_null()) { litterSh.instantiate(); litterSh->set_code(String(("shader_type spatial;\nrender_mode unshaded, cull_back, depth_draw_opaque, fog_disabled;\n" + litter.defines(0, true) + "#include \"res://shaders/port/facade-material.gdshaderinc\"\n").c_str())); } return litterSh; }
+  double feltFov = 0;   // speedlines.ts fovFor: the view opens with speed (degrees more)
   gp::Rain rain; gp::SignalLamps lamps; gp::Beacon beacon; Node3D* simRoot = nullptr;
   std::unique_ptr<cityport::CrowdFleet> crowdF;  // crowd_port.cpp: real avatarkit bodies for the walkers and the rider (null with GP_CROWDBOXES=1: the box placeholders)
   StatuePool* statuePool = nullptr;  // statues_port.cpp: the GLB statues on their pedestals and Versailles's vases, a child of simRoot (null with GP_NOSTATUES=1)
@@ -1052,7 +1053,7 @@ void RidePort::_job() {
         if (m.veg.ready) {
           const geo::TileData* td = city.tileAt(key);
           geo::CityData* bc = &city;
-          if (td) out->veg = m.veg.tile(*td, k.first, k.second, m.TILE, [bc](double x, double z) { return bc->heightAt(x, z); }, &out->extra.decks, &out->extra.lmPlants, &out->extra.quayTrees);
+          if (td) out->veg = m.veg.tile(*td, k.first, k.second, m.TILE, [bc](double x, double z) { return bc->heightAt(x, z); }, &out->extra.decks, &out->extra.lmPlants, &out->extra.quayTrees, &out->extra.boulders);
           sp::addLeafPart(out->extra, out->veg.leaf, key);  // vegetation.ts:180 the tile's tree shade
         }
       } else {
@@ -1560,8 +1561,12 @@ void RidePort::_process(double delta) {
     constexpr double FPV_MIN_Z = 0.3, FPV_FOV = 1.4, FPV_PITCH = 0.4, FPV_ROLL = 0.6, FPV_TURN = 10, FPV_LEAN_MAX = 0.35;   // game.ts:3158 FPV
     double el[3]; const bool fpv = cam && firstPerson && !freeCamera && !o.riding && m.crowdF && m.crowdF->riderEye(o.state.crank, el);
     if (cam && fpv != m.fpvOn) {
-      m.fpvOn = fpv; if (fpv) { m.fpvHeading = o.pose.heading; m.chaseFov = cam->get_fov(); m.chaseNear = cam->get_near(); }
+      m.fpvOn = fpv; if (fpv) { m.fpvHeading = o.pose.heading; m.chaseFov = cam->get_fov() - (float)m.feltFov; m.chaseNear = cam->get_near(); }
       cam->set_fov(fpv ? (float)(FPV_FOV * 180 / 3.14159265358979) : m.chaseFov); cam->set_near(fpv ? (float)FPV_MIN_Z : m.chaseNear);
+    }
+    if (cam && !fpv && !freeCamera) {   // game.ts:4304
+      if (m.chaseFov <= 0) m.chaseFov = cam->get_fov(); const double t = std::max(0.0, std::min(1.0, (o.state.speed - 8) / 17)), want = o.riding ? 0 : 0.2 * t * t * (3 - 2 * t) * 180 / 3.14159265358979;
+      const double was = m.feltFov; m.feltFov += (want - m.feltFov) * std::min(1.0, delta * 2); if (std::fabs(m.feltFov) > 0.01 || was > 0.01) cam->set_fov(m.chaseFov + (float)m.feltFov);
     }
     if (fpv) {
       m.fpvHeading += std::remainder(o.pose.heading - m.fpvHeading, 2 * 3.14159265358979) * std::min(1.0, delta * FPV_TURN);
@@ -1662,6 +1667,8 @@ double RidePort::loading() const {
   return want == have ? 1 : LOAD_MADE + (1 - LOAD_MADE) * have / want;
 }
 void RidePort::set_play(const std::string& mode, bool deliveries) { play = mode; jobs = deliveries; }
+std::string RidePort::dataRoot() const { return I ? I->root : std::string(); }
+std::vector<RidePort::Sight> RidePort::landmarkPlaces() const { std::vector<Sight> o; if (!I) return o; std::lock_guard<std::mutex> lk(I->ground.placesMu); for (const auto& p : I->ground.lmPlaces) o.push_back({p.name, p.x, p.z}); return o; }
 double RidePort::speedup() const { return play == "couch" ? 2 : play == "trainer" ? 1.25 : 1; }
 void RidePort::set_steering(int how) { steering = how; set_mode(play); }
 void RidePort::set_mode(const std::string& mode) {

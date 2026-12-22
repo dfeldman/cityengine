@@ -83,6 +83,7 @@ struct Cfg {
   double balloonRange = 3000;   // metres: a balloon is built / moved only within this of the rider (mobile 1200)
   bool ivy = true;              // building-ivy.ts: ivy over chosen walls of generic buildings (city_buildings.hpp, ground_port.h part "ivy:<tile>"); GP_NOIVY=1 kills it
   double ivyRange = 0;           // metres: visibility_range_end on the ivy meshes; 0 = always drawn. mobile 140
+  bool boulders = true;         // boulders.ts: the rock library on the cliffs and their shore
   bool litter = true;           // litter-glsl.ts: rubbish, fallen leaves, mud and graffiti (litter_port.h); game.ts: the High tier only
   bool affiches = true;         // affiches.ts, posters.ts: the street ads and the columns' posters (affiches_port.h)
   bool mosaics = true;          // street-mosaics.ts: tiled tricolore / cocarde inlays in the Paris pavement (mosaics_port.cpp, Paris only); GP_NOMOSAICS=1 kills them
@@ -104,6 +105,7 @@ struct Cfg {
   bool shopSigns = true;        // signs.ts: shop fascias, blades, corner plaques / street blades, landmark plates (signs_port.cpp); both profiles
   double signRange = 2;         // signs.ts:399 range: tiles from the camera's tile that show their signs (the shader hides the rest)
   int signLetters = 1;          // 0 = boards without lettering (glyph quads off)
+  bool crowdExtras = true;      // crowd-baked.ts `extras`: wheelchair users, pram pushers and skateboarders among the strangers (crowd_port.cpp; 6 more bodies); off: they walk or run like the rest
   bool cafeDiners = true;       // cafe-diners.ts: bodies in the terraces' taken chairs (crowd_port.cpp; needs terraces)
   int cafeDinerBodies = 5;      // cafe-diners.ts VARIANTS: seated bodies baked (each a full kit body)
   int cafeDinerMax = 100000;    // most diners drawn at once, nearest first (the TS draws every one within cafeDinerRange)
@@ -170,6 +172,7 @@ inline Cfg mobile() {
   c.cliffBlockShare = 0.4;      // half the crags (10 tris each): the rock cells stay
   c.blobRange = 70;
   c.leafNear = 14; c.leafFar = 40;  // the fleck noise is the costly fragment work: close only, a plain ellipse beyond
+  c.crowdExtras = false;        // crowd-baked.ts:223: six more kit bodies
   c.litter = false; c.leafShade = 0; c.lmShadow = 0;  // game.ts:329 tier.ao false (phone, Auto) adds 'shadows' to off: city.ts:7019 lays no baked shade; the blobs (life.ts) stay, nearer
   c.lmShadowMaxParts = 120;     // fewer, coarser hulls: a model of many small parts casts one hull
   c.cafeDinerBodies = 3; c.cafeDinerMax = 60; c.cafeDinerRange = 70; c.entertainerRange = 90;  // a phone: the bodies are 5 variants of ~1.3 k triangles; the nearest few dozen only
@@ -208,7 +211,9 @@ inline bool setField(Cfg& c, const std::string& k, double v) {
   else if (k == "mosaicLift") c.mosaicLift = v;
   else if (k == "shopInteriors") c.shopInteriors = v != 0;
   else if (k == "grass") c.grass = (int)v; else if (k == "grassNear") c.grassNear = (int)v;
+  else if (k == "boulders") c.boulders = v != 0;
   else if (k == "litter") c.litter = v != 0;
+  else if (k == "crowdExtras") c.crowdExtras = v != 0;
   else if (k == "affiches") c.affiches = v != 0;
   else if (k == "mosaics") c.mosaics = v != 0; else if (k == "mosaicSquare") c.mosaicSquare = v;
   else if (k == "dogs") c.dogs = v != 0; else if (k == "dogMax") c.dogMax = (int)v; else if (k == "flags") c.flags = v != 0; else if (k == "flagSegs") c.flagSegs = (int)v; else if (k == "flagWind") c.flagWind = v; else if (k == "statues") c.statues = v != 0; else if (k == "vases") c.vases = v != 0; else if (k == "statueRange") c.statueRange = v; else if (k == "statueMaxLoaded") c.statueMaxLoaded = (int)v; else if (k == "statueMaxPlaced") c.statueMaxPlaced = (int)v; else if (k == "statueLodMin") c.statueLodMin = (int)v;

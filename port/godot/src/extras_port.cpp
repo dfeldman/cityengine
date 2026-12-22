@@ -19,6 +19,7 @@ constexpr double DEG = 3.14159265358979323846 / 180.0;
 }
 
 struct ExtrasBuilder::Impl {
+  std::vector<geo::boulders::Rock> rocks;
   const geo::CityData* cd = nullptr; geo::City* city = nullptr; double TILE = 200; std::string root;
   bool doCliffs = true, doFountains = true, doWallace = true, debug = false;
   std::vector<geo::cliffs::Zone> zones; std::optional<double> sea; double blockShare = 0.8;
@@ -51,6 +52,7 @@ void ExtrasBuilder::init(const geo::CityData& cd, geo::City& city, const std::st
   m.blockShare = q.cliffBlockShare;
   if (cd.index["sea"].type == geo::Json::Num) m.sea = cd.index["sea"].n;  // (CityData derives it from datumMsl, adapt.ts:32)
   m.doSurf = q.surf && !envOn("GP_NOSURF");
+  if (q.boulders) try { m.rocks = geo::boulders::pick(geo::Json::parse(geo::cityReadFile(root + "/public/rocks/index.json"))); } catch (...) {}
   if (m.doSurf && m.sea) m.surfRuns = geo::beachsurf::surfRunsFromIndex(geo::beachsurf::indexShore(cd.index));  // game.ts:658-660, :992
   if (m.doCliffs && cd.index["zones"].type == geo::Json::Arr) {  // game.ts:982 cliffsLayer(scene, index.zones, ...): the zones with props.cliffs (map/adapt.ts:41, cm -> metres)
     for (const geo::Json& zn : cd.index["zones"].a) {
@@ -134,10 +136,11 @@ void ExtrasBuilder::tile(const std::string& key, int tx, int tz, TileGround& out
         for (const geo::PackedEdge& e : t->edges) { geo::cliffs::Way w; w.pts = e.points; w.half = (e.width > 0 ? e.width : 2) / 2 + e.walk; ways.push_back(std::move(w)); }  // (TS: (e.width ?? 2) / 2 + (e.walk ?? 0))
       }
       geo::MeshBuilder mb = geo::cliffs::tile(m.zones, *m.city->terrain, m.sea, rect.x0, rect.z0, rect.x1, rect.z1, water, ways, m.blockShare);
+      for (const auto& b : geo::boulders::tile(m.rocks, m.zones, *m.city->terrain, m.sea, rect.x0, rect.z0, rect.x1, rect.z1, water, ways)) out.boulders.push_back({m.rocks[(size_t)b.rock].file, b});   // boulders.ts
       if (!mb.indices.empty()) {
         Part p; p.name = "cliffs:" + key; p.mat = "rockFace"; p.pri = 0;
         p.d = pack(mb, true);
-        if (m.debug) UtilityFunctions::print(String("GPE ") + String(key.c_str()) + " cliffs tris=" + String::num_int64((int64_t)mb.indices.size() / 3));
+        if (m.debug) UtilityFunctions::print(String("GPE ") + String(key.c_str()) + " cliffs tris=" + String::num_int64((int64_t)mb.indices.size() / 3) + " boulders=" + String::num_int64((int64_t)out.boulders.size()));
         out.parts.push_back(std::move(p)); m.nCliffs++;
         m.need(out, "rockGrey", "/public/rocks/textures/rock_grey_diff.jpg");
         m.need(out, "rockCracked", "/public/rocks/textures/rock_cracked_diff.jpg");

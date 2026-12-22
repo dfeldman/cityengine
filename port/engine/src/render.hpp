@@ -3,6 +3,7 @@
 #include <atomic>
 #include <cstdint>
 #include <string>
+#include <vector>
 namespace godot { struct GpuTexture; struct MaterialGpu; struct GpuInstances; }
 namespace eng {
 struct Stats { int64_t frames = 0; double fps = 0; int draws = 0; int64_t prims = 0; std::atomic<int64_t> texBytes{0}, bufBytes{0}; double cpuMs = 0, listMs = 0; int missingShaders = 0, gpuErrors = 0; };
@@ -15,6 +16,8 @@ struct Hud;
 bool renderInit(const std::string& bundle, bool headless);   // the shader bundle of this backend
 void renderFrame(int fbW, int fbH, double time);             // the scene's current camera into the swapchain
 bool capture(const std::string& png);                        // the last finished frame (GPU readback)
+bool grab(std::vector<uint8_t>& rgba, int& w, int& h);      // the same, as bytes
+void clockHold(); void clockStep(double s); double wallS();  // Time's clock taken over: it moves by clockStep alone (budgets read the steady clock themselves). wallS: the true one
 void renderShutdown();
 bool astcOk(); bool bcOk();
 }  // namespace eng

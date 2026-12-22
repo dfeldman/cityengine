@@ -95,7 +95,7 @@ static void pathsUpdate() {
 constexpr double TURN_WITHIN = 90, TURN_LENGTH = 26; constexpr float TURN_W = 0.35f, TURN_CHOSEN_W = 1.1f, TURN_LIFT = 0.3f, TURN_DIM = 0.55f;
 static MeshInstance3D* turnNode = nullptr;
 static void turnsUpdate() {
-  const bool turnLines = !args().test && settings::get("hud.turns", 1.0) > 0 && !(settings::get("hidden", 0.0) > 0);   // the ways on at the next junction, the one that will be taken brightest
+  const bool turnLines = !args().test && settings::get("hud.turns", 1.0) > 0 && !hidden();   // the ways on at the next junction, the one that will be taken brightest
   static std::string was; std::string key; std::vector<RidePort::PathLine> ls; if (turnLines || paths) ls = ride->turn_lines(TURN_WITHIN, TURN_LENGTH, key); if (key == was && turnNode) return; was = key; Ribbons r;
   for (auto& l : ls) { Color c = l.turn < 0 ? Color(.72f, .5f, 1.f) : l.turn > 0 ? Color(1.f, .6f, .2f) : Color(.95f, .95f, .95f); if (!l.chosen) c = Color(c.r * TURN_DIM, c.g * TURN_DIM, c.b * TURN_DIM); r.add(l.at, l.chosen ? TURN_CHOSEN_W : TURN_W, c, l.chosen ? TURN_LIFT + 0.03f : TURN_LIFT); }
   r.show(turnNode, "turns");
@@ -168,6 +168,7 @@ bool rideKey(int k, bool down, int mods) {
   switch (k) {
     case SAPP_KEYCODE_Y: if (!ride->accept()) note("No order waiting"); return true; case SAPP_KEYCODE_X: note(ride->decline() ? "Order declined" : "No order to decline"); return true; case SAPP_KEYCODE_E: ride->eat(); return true;
     case SAPP_KEYCODE_H: ride->firstPerson = !ride->firstPerson; settings::set("view", std::string(ride->firstPerson ? "first" : "chase")); note(ride->firstPerson ? "First-person view" : "Chase view"); return true;
+    case SAPP_KEYCODE_I: { const bool on = settings::get("facts", 1.0) <= 0; settings::set("facts", on ? 1.0 : 0.0); note(on ? "Landmark notes" : "Landmark notes off"); return true; }
     case SAPP_KEYCODE_K: tap('k'); return true; case SAPP_KEYCODE_S: ride->steer(0); return true; case SAPP_KEYCODE_U: ride->steer(2); return true;
     case SAPP_KEYCODE_UP: tap('+'); return true; case SAPP_KEYCODE_DOWN: tap('-'); return true;
     case SAPP_KEYCODE_SPACE: case SAPP_KEYCODE_P: pause(!look3.on); return true;
@@ -198,7 +199,7 @@ static std::string mapQuery() {
 }
 extern double uiUs;
 std::string toolsState() {   // for the scripted window test
-  if (!ride) return "no ride"; const auto p = ride->place(); char b[600]; std::snprintf(b, sizeof b, "ready=%d paused=%d map=%d paths=%d panel=%d place=%.5f,%.5f look=%.0f,%.0f,%.0f dist=%.0f yaw=%.2f power=%.0f first=%d q=[%s]", (int)ride->is_ready(), (int)look3.on, (int)mapOn(), (int)paths, (int)dev, p.lat, p.lon, look3.at.x, look3.at.y, look3.at.z, look3.dist, look3.yaw, ride->get_power(), (int)ride->firstPerson, mapQuery().c_str()); const auto h = ride->hud(); char c[300]; std::snprintf(c, sizeof c, " | hidden=%d job=%d energy=%.2f%s money=%.2f done=%d speed=%.1f mode=%s scale=%.2f draws=%d tris=%d people=%d cars=%d parked=%d mb=%.0f exits=%d ahead=%.0f phase_s=%.0f ui_us=%.0f", (int)hidden(), h.phase, h.energyOn ? h.energy : -1.0, h.bonked ? "(spent)" : "", jobs::earned(), jobs::delivered(), h.speed, playMode().c_str(), options::scaleNow(), (int)eng::stats.draws, (int)eng::stats.prims, (int)ride->get_stats().get("walkers", 0).num(), (int)ride->get_stats().get("cars", 0).num(), (int)ride->get_stats().get("parked_now", 0).num(), geo::footprintMB(), (int)h.exits.size(), h.ahead, h.jobS, uiUs);
+  if (!ride) return "no ride"; const auto p = ride->place(); char b[600]; std::snprintf(b, sizeof b, "ready=%d paused=%d map=%d paths=%d panel=%d place=%.5f,%.5f look=%.0f,%.0f,%.0f dist=%.0f yaw=%.2f power=%.0f first=%d q=[%s]", (int)ride->is_ready(), (int)look3.on, (int)mapOn(), (int)paths, (int)dev, p.lat, p.lon, look3.at.x, look3.at.y, look3.at.z, look3.dist, look3.yaw, ride->get_power(), (int)ride->firstPerson, mapQuery().c_str()); const auto h = ride->hud(); char c[300]; std::snprintf(c, sizeof c, " | hidden=%d job=%d energy=%.2f%s money=%.2f done=%d speed=%.1f mode=%s scale=%.2f draws=%d tris=%d people=%d cars=%d parked=%d mb=%.0f exits=%d ahead=%.0f phase_s=%.0f ui_us=%.0f loading=%d", (int)hidden(), h.phase, h.energyOn ? h.energy : -1.0, h.bonked ? "(spent)" : "", jobs::earned(), jobs::delivered(), h.speed, playMode().c_str(), options::scaleNow(), (int)eng::stats.draws, (int)eng::stats.prims, (int)ride->get_stats().get("walkers", 0).num(), (int)ride->get_stats().get("cars", 0).num(), (int)ride->get_stats().get("parked_now", 0).num(), geo::footprintMB(), (int)h.exits.size(), h.ahead, h.jobS, uiUs, (int)loadingUp());
   return b + transitState() + viewState() + toursState() + c + menu::state();
 }
 void toolsStep(double dt) {

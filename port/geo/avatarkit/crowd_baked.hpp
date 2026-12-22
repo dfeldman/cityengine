@@ -1,6 +1,6 @@
 // avatarkit/crowd_baked.hpp — cityengine src/render/crowd-baked.ts, the animation half: one stride of a kit body baked into skinning matrices (variant(), strideOf()), and
 // the crowd merge (mergeCrowdGeometry, the part-id classification of mergedVariant, the colour constants) so Godot can build one merged mesh per variant.
-// Walk, run and cycle variants (the cyclist's bike prop, prams, skaters and wheelchair sitters are the remaining cases: see README).
+// Walk, run and cycle variants; prams, skaters and wheelchair users: holds.hpp, props.hpp.
 //
 // How a consumer reads the bake. `BakedStride::data` is FRAMES + 1 = 33 frames of 22 matrices (21 skinning matrices = inverseBind * boneWorld, then the identity that rigid
 // props ride on), 352 floats a frame, each matrix 16 floats in Babylon's row-vector convention: out = v * M, so floats 0..11 are the 3x3 basis (rows of 4, last of each row 0)
@@ -81,7 +81,8 @@ struct BakedStride {
 };
 
 // :335-390 variant(): the walk / run / cycle stride bake (the part of it that touches the skeleton)
-inline BakedStride bakeStride(AvatarRig& avatar, CrowdGait gait) {
+// `each`: a pose laid over every baked frame (:384 handleHold), called with f = -1 once settled, then with each frame before its matrices are read
+inline BakedStride bakeStride(AvatarRig& avatar, CrowdGait gait, const std::function<void(AvatarRig&, int)>& each = nullptr) {
   BakedStride out;
   bool cycle = gait == CrowdGait::Cycle;
   out.gait = gait;
@@ -100,8 +101,10 @@ inline BakedStride bakeStride(AvatarRig& avatar, CrowdGait gait) {
   }
   out.data.assign((size_t)BONE_MATRIX_FLOATS * (FRAMES + 1), 0.f);
   double dt = stride / FRAMES;
+  if (each) each(avatar, -1);
   for (int f = 0; f <= FRAMES; f++) {
     if (f > 0) { pose(f); avatar.update(dt); }
+    if (each) each(avatar, f);
     avatar.boneMatrices(out.data.data() + (size_t)f * BONE_MATRIX_FLOATS);
     for (int i = 0; i < N_BONES; i++) { const Quaternion& q = avatar.nodeQuat[i]; out.nodes.insert(out.nodes.end(), {q.x, q.y, q.z, q.w}); }
     out.nodes.insert(out.nodes.end(), {avatar.nodePos[HIPS].x, avatar.nodePos[HIPS].y, avatar.nodePos[HIPS].z});
@@ -114,23 +117,24 @@ inline BakedStride bakeStride(AvatarRig& avatar, CrowdGait gait) {
 
 
 // crowd-baked.ts:258 chairVariant (FRAMES = 32) and cafe-diners.ts:94 variant (FRAMES = 16): a kit clip (Sitting_Idle_Loop, Idle_Loop, ...) baked over its loop. `loop` is the
-// clip's length in seconds clamped to 1..4; fps = frames / loop. Not ported: the wheelchair / skateboard props and skateStance (Babylon world matrices), and the café's
-// skinned-bounds `lift` (the lowest skinned vertex).
+// clip's length in seconds clamped to 1..4; fps = frames / loop. The props are in props.hpp, skateStance and handleHold in holds.hpp.
 struct BakedClip { bool ok = false; double loop = 0, fps = 0; int frames = 0; std::vector<float> data; std::vector<double> nodes; };
 // `settled`: called once the clip has played its 40 settling frames and before the bake runs on (two-wheelers.ts:183 measures the rider's fit there)
 // `maxLoop`: the loop's cap in seconds (the café's and the riders' 4; street-entertainers.ts:352 bakes up to 6); `still`: the frozen pose (street-entertainers.ts:354: loop 1, every frame at dt 0)
-inline BakedClip bakeClipLoop(AvatarRig& avatar, const ClipSet& set, const std::string& clip, int frames, const std::function<void(AvatarRig&)>& settled = nullptr, double maxLoop = 4, bool still = false) {
+inline BakedClip bakeClipLoop(AvatarRig& avatar, const ClipSet& set, const std::string& clip, int frames, const std::function<void(AvatarRig&)>& settled = nullptr, double maxLoop = 4, bool still = false, const std::function<void(AvatarRig&, int)>& each = nullptr) {
   BakedClip out;
   avatar.animator.useClips(&set);
   avatar.animator.play(clip);
   for (int i = 0; i < 40; i++) avatar.update(1.0 / 60);
   if (settled) settled(avatar);
+  if (each) each(avatar, -1);
   const Clip* c = set.find(clip);
   out.loop = still ? 1 : jsMin(maxLoop, jsMax(1, (c ? c->frames : 60) / set.fps));
   out.frames = frames;
   out.data.assign((size_t)BONE_MATRIX_FLOATS * (frames + 1), 0.f);
   for (int f = 0; f <= frames; f++) {
     if (f > 0) avatar.update(still ? 0 : out.loop / frames);
+    if (each) each(avatar, f);
     avatar.boneMatrices(out.data.data() + (size_t)f * BONE_MATRIX_FLOATS);
     for (int i = 0; i < N_BONES; i++) { const Quaternion& q = avatar.nodeQuat[i]; out.nodes.insert(out.nodes.end(), {q.x, q.y, q.z, q.w}); }
     out.nodes.insert(out.nodes.end(), {avatar.nodePos[HIPS].x, avatar.nodePos[HIPS].y, avatar.nodePos[HIPS].z});

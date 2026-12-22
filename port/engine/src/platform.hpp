@@ -16,6 +16,7 @@ bool platformSwapchain(sg_swapchain& s);   // false: no window
 bool platformClipZeroOne();           // clip z is 0..w
 bool platformRead(sg_image img, int w, int h, uint8_t* rgba);   // of the last committed frame
 int platformSamples(int n);            // the MSAA the GPU has for n: the simulator's has 4 but not 2
+void platformAudioMix();              // the phone: beside the player's own music, silent with the ring switch
 const char* platformSlang(); bool platformCanBake();
 /** a file over HTTP into `file`, on another thread. `done` last: the rest is final then. sha256 of the bytes on the disk, in hex. */
 struct Download { std::atomic<bool> done{false}; std::atomic<int64_t> bytes{0}; std::string file, error, sha256; };

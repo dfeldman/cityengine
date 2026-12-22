@@ -16,6 +16,7 @@
 #include "sokol_gfx.h"
 #include "sokol_glue.h"
 #include "sokol_log.h"
+#include "sokol_audio.h"
 static id<MTLDevice> device; static bool window = false, grabFrame = false;   // grabFrame: this frame goes to a readable target, not the window (ENGINE_DO's shot)
 bool platformOffscreen() { device = MTLCreateSystemDefaultDevice(); if (!device) std::fprintf(stderr, "engine: no Metal device\n"); return device != nil; }
 void platformPool(const std::function<void()>& f) { @autoreleasepool { f(); } }
@@ -74,6 +75,11 @@ std::shared_ptr<Download> platformDownload(const std::string& url, const std::st
   auto d = std::make_shared<Download>(); d->file = to; NSURL* u = [NSURL URLWithString:@(url.c_str())]; FILE* f = u ? std::fopen(to.c_str(), "wb") : nullptr; if (!f) { d->error = u ? "cannot write " + to : "not an address: " + url; d->done = true; return d; }
   PackFetch* p = [PackFetch new]; p->d = d; p->out = f; NSURLSessionConfiguration* c = NSURLSessionConfiguration.ephemeralSessionConfiguration; c.requestCachePolicy = NSURLRequestReloadIgnoringLocalCacheData; [[[NSURLSession sessionWithConfiguration:c delegate:p delegateQueue:nil] dataTaskWithURL:u] resume]; [p release]; return d;   // (no ARC here: the session holds it)
 }
+#if TARGET_OS_IPHONE
+void platformAudioMix() { [[AVAudioSession sharedInstance] setCategory:AVAudioSessionCategoryAmbient withOptions:AVAudioSessionCategoryOptionMixWithOthers error:nil]; }
+#else
+void platformAudioMix() {}
+#endif
 #if TARGET_OS_IPHONE
 std::string platformShaders() { @autoreleasepool { return [[NSBundle mainBundle] pathForResource:@(platformSlang()) ofType:@"json"].UTF8String ?: ""; } }
 void platformSafe(int (&px)[4]) { UIWindow* w = (__bridge UIWindow*)sapp_ios_get_window(); const UIEdgeInsets i = w ? w.safeAreaInsets : UIEdgeInsetsZero; const float k = sapp_dpi_scale(); px[0] = (int)(i.top * k); px[1] = (int)(i.left * k); px[2] = (int)(i.bottom * k); px[3] = (int)(i.right * k); }

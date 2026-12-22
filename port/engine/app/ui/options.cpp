@@ -56,6 +56,7 @@ static const std::vector<Switch>& switches() {
     {"entertainers", "World", "Street entertainers", true, {{"entertainers", 1}}, ON(c.entertainers)},
     {"terraces", "World", "Caf\u00e9 terraces", true, {{"terraces", 1}, {"cafeDiners", 1}}, ON(c.terraces)},
     {"statues", "World", "Statues", true, {{"statues", 1}, {"vases", 1}}, ON(c.statues)},
+    {"crowdExtras", "World", "Wheelchairs, prams and skateboards", true, {{"crowdExtras", 1}}, ON(c.crowdExtras)},
     {"litter", "World", "Litter, leaves and graffiti", true, {{"litter", 1}}, ON(c.litter)},
     {"posters", "World", "Posters and street ads", true, {{"affiches", 1}}, ON(c.affiches)},
     {"shop_signs", "World", "Shop and street signs", true, {{"shopSigns", 1}}, ON(c.shopSigns)},
@@ -164,6 +165,9 @@ std::vector<Option>& all() {
   add({"graphics.view_ring", "Performance", "City drawn in full, each way", {{-1, nullptr, "Auto"}, {1, nullptr, "1 tile"}, {2, nullptr, "2 tiles"}, {3, nullptr, "3 tiles"}, {4, nullptr, "4 tiles"}}, true, nullptr, [] { return std::to_string(preset.viewRing); }});
   add({"graphics.detail", "Performance", "Detail of far models", {{-1, nullptr, "Auto"}, {1, nullptr, "Finest"}, {3, nullptr, "Medium"}, {8, nullptr, "Coarse"}}, false, live});
   switchesOf("Performance");
+  add({"facts", "HUD layout", "Landmark notes (I)", two, false, nullptr, nullptr, 1});
+  add({"speedlines", "HUD layout", "Speed streaks on fast descents", two, false, nullptr, nullptr, 1});
+  add({"sound", "HUD layout", "Sounds (short cues)", two, false, nullptr, nullptr, 1});
   add({"hud.fps", "Performance", "Show frames a second", two, false, nullptr, nullptr, 1});
   // World
   add({"graphics.people", "World", "People", {{-1, nullptr, "Auto"}, {0, nullptr, "None"}, {1, nullptr, "Some"}, {2, nullptr, "Busy"}, {3, nullptr, "Crowded"}}, true, nullptr, [] { return std::string("some"); }});
