@@ -1,0 +1,149 @@
+// app/app.cpp — main.gd in C++: the command line, the scene, the static build with its shot, the ride with its smoke, shots and pack sweep
+#include "app.hpp"
+#include <chrono>
+#include <cstdlib>
+#include <map>
+#include <set>
+#include <sstream>
+#include "city_port.h"
+#include "datafs.hpp"
+#include "datapacks_port.h"
+#include "json.hpp"
+#include "render.hpp"
+#include "ride_port.h"
+#include "rotors_port.h"
+#include "sky_port.h"
+#include "statues_port.h"
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#endif
+using namespace godot;
+#ifndef ENGINE_REPO
+#define ENGINE_REPO "/repo"
+#endif
+namespace app {
+static Args A; Args& args() { return A; }
+static int code = 0; int exitCode() { return code; }
+double now() { return Time::get_singleton()->get_ticks_msec() / 1000.0; }
+static double num(const std::string& s) { return std::atof(s.c_str()); }
+static std::vector<std::string> split(const std::string& s, char c) { std::vector<std::string> v; std::stringstream f(s); std::string t; while (std::getline(f, t, c)) if (!t.empty()) v.push_back(t); return v; }
+
+static struct S {
+  Node3D* main = nullptr; CityPort* port = nullptr; RidePort* ride = nullptr; SkyPort* sky = nullptr; Camera3D* cam = nullptr;
+  std::string shot, rideShot, camArg, packs; bool smoke = false, rideMode = false, sweep = false, packsOnly = false, noHud = false; double rideSmoke = 0, fov = 0; std::vector<double> times{10, 40, 80}; size_t shotI = 0; int settle = -1, framesAfter = 0, recAfter = -1, recIdle = 0; int64_t recFrame = -1;
+  double wall0 = 0, gpuSum = 0, gpuMax = 0, cpuSum = 0, n = 0, memNext = 60; std::string pendingShot;
+  bool keys[Key::N] = {}; float yaw = 0, pitch = -0.5f; bool fly = false; Vector3 flyPos;
+} s;
+static void quit(int c) { code = c; SceneTree::get()->quit(c); }
+
+static void onBuilt() {
+  const Dictionary st = s.port->get_stats(); sayBuilt(st);
+  say("CITYPORT-VEG trees=%d palms=%d plants=%d tile_inst=%d groups=%d glbs=%d glb_MB=%.1f tex_MB=%.1f", {st.get("veg_trees", 0), st.get("veg_palms", 0), st.get("veg_plants", 0), st.get("veg_inst", 0), st.get("veg_groups", 0), st.get("veg_glbs", 0), st.get("veg_glb_bytes", 0).num() / 1048576, st.get("veg_tex_bytes", 0).num() / 1048576});
+  const Vector3 c = s.port->get_centre(); say("CITYPORT centre %s", {c});
+  s.cam->set_position(c + Vector3(0, 180, 220)); s.cam->look_at(c);
+  if (s.fov > 0) s.cam->set_fov((float)s.fov);
+  if (!s.camArg.empty()) { const auto v = split(s.camArg, ','); if (v.size() >= 6) { s.cam->set_position(Vector3((float)num(v[0]), (float)num(v[1]), (float)num(v[2]))); s.cam->look_at(Vector3((float)num(v[3]), (float)num(v[4]), (float)num(v[5]))); } }
+  const Vector3 r = s.cam->get_rotation(); s.pitch = r.x; s.yaw = r.y; s.fly = true;
+  if (s.smoke && s.shot.empty()) quit(0); else if (!s.shot.empty()) s.framesAfter = 1;
+}
+static void startRide(const std::map<std::string, std::string>& o) {
+  RidePort* r = s.ride; r->set_repo_root(s.port->get_repo_root()); auto has = [&](const char* k) { return o.count(k) > 0; };
+  if (!(s.port->get_city() == String("cite-mini"))) r->set_city(s.port->get_city());
+  if (has("ride-city")) r->set_city(String(o.at("ride-city").c_str())); if (has("view")) r->set_view_ring((int)num(o.at("view"))); if (has("power")) r->set_power(num(o.at("power")));
+  r->set_seed(has("seed") ? (int)num(o.at("seed")) : 1); r->set_simple_ground(s.port->get_simple_shader()); r->set_fixed_dt(0.05);
+  if (has("no-lod")) r->set_lod(false); if (has("lod")) { r->set_lod(true); r->set_lod_threshold(num(o.at("lod"))); }
+  if (has("traffic")) r->set_traffic_level((int)num(o.at("traffic"))); if (has("crowd")) r->set_crowd_level((int)num(o.at("crowd")));
+  s.sky->set_city(r->get_city()); s.sky->build(); s.wall0 = now(); r->start();
+}
+
+// --pack-sweep: the streaming focus visits every tile (main.gd _sweep_step)
+static struct { std::vector<std::pair<int, int>> stops; int i = -1, idle = 0; double t0 = 0; std::set<std::string> want, built; bool retried = false; } sw;
+static std::string tkey(int x, int z) { return std::to_string(x) + "_" + std::to_string(z); }
+static void sweepStep() {
+  constexpr int IDLE = 10; constexpr double STOP_MAX = 300;
+  if (sw.i < 0) {
+    const PackedInt32Array f = DataPacks::city_tiles(s.ride->get_city()); int x0 = 1 << 30, x1 = -x0, z0 = x0, z1 = -x0;
+    for (int64_t i = 0; i + 1 < f.size(); i += 2) { sw.want.insert(tkey(f[i], f[i + 1])); x0 = std::min(x0, (int)f[i]); x1 = std::max(x1, (int)f[i]); z0 = std::min(z0, (int)f[i + 1]); z1 = std::max(z1, (int)f[i + 1]); }
+    const int r = s.ride->get_view_ring(), st = 2 * r + 1; int row = 0;
+    for (int z = z0 + r; z <= z1 + r; z += st, row++) { std::vector<int> xs; for (int x = x0 + r; x <= x1 + r; x += st) xs.push_back(x); if (row & 1) std::reverse(xs.begin(), xs.end()); for (int x : xs) { bool any = false; for (int dz = -r; dz <= r; dz++) for (int dx = -r; dx <= r; dx++) any |= sw.want.count(tkey(x + dx, z + dz)) > 0; if (any) sw.stops.push_back({x, z}); } }
+    say("SWEEP city=%s tiles=%d view_ring=%d stops=%d", {s.ride->get_city(), (int64_t)sw.want.size(), r, (int64_t)sw.stops.size()}); if (sw.stops.empty()) { quit(1); return; }
+    sw.i = 0; sw.t0 = now(); DataPacks::sweep_focus(sw.stops[0].first, sw.stops[0].second); return;
+  }
+  sw.idle = s.ride->streaming_idle() ? sw.idle + 1 : 0; const double t = now(); if (sw.idle < IDLE && t - sw.t0 < STOP_MAX) return; if (sw.idle < IDLE) std::fprintf(stderr, "SWEEP stop %d timed out\n", sw.i);
+  for (int i = 0; i < s.ride->get_child_count(); i++) { const std::string n = s.ride->get_child(i)->get_name().s; if (sw.want.count(n)) sw.built.insert(n); }
+  say("SWEEP stop %d/%d built=%d/%d wall_s=%.0f fp_mb=%.0f", {sw.i + 1, (int64_t)sw.stops.size(), (int64_t)sw.built.size(), (int64_t)sw.want.size(), t - s.wall0, s.ride->get_stats().get("footprint_mb", 0.0)});
+  auto go = [&] { DataPacks::sweep_focus(sw.stops[(size_t)sw.i].first, sw.stops[(size_t)sw.i].second); sw.idle = 0; sw.t0 = t; };
+  if (++sw.i < (int)sw.stops.size()) { go(); return; }
+  std::vector<std::string> un; for (auto& k : sw.want) if (!sw.built.count(k)) un.push_back(k); std::string l; for (size_t i = 0; i < un.size() && i < 20; i++) l += (i ? "," : "") + un[i];
+  if (!un.empty() && !sw.retried) { sw.retried = true; say("SWEEP retry %d tiles: %s", {(int64_t)un.size(), l.c_str()}); for (auto& k : un) { const size_t p = k.find('_', 1); sw.stops.push_back({std::atoi(k.c_str()), std::atoi(k.c_str() + p + 1)}); } go(); return; }
+  DataPacks::sweep_off(); say("SWEEP done city=%s tiles=%d built=%d unbuilt=%d wall_s=%.0f %s %s", {s.ride->get_city(), (int64_t)sw.want.size(), (int64_t)sw.built.size(), (int64_t)un.size(), t - s.wall0, un.empty() ? "PASS" : "FAIL", l.c_str()}); quit(un.empty() ? 0 : 1);
+}
+static void rideStep() {
+  RidePort* r = s.ride; if (r->has_failed()) { quit(1); return; } if (!r->is_ready()) return; if (s.sweep) { sweepStep(); return; }
+  if (s.recAfter >= 0) { const int64_t f = eng::stats.frames; if (s.recFrame < 0) { s.recIdle = r->streaming_idle() ? s.recIdle + 1 : 0; if (s.recIdle >= 15) { s.recFrame = f; say("RIDE-READY frame=%d", {f}); } } else if (f - s.recFrame >= s.recAfter) { quit(0); return; } }
+  const Dictionary st = r->get_stats(); auto n = [&](const char* k) { return st.get(k, 0).num(); };
+  if (!s.noHud) hudUpdate(st, r->get_power(), A.w, A.h);
+  if (n("sim_s") > 20) { s.cpuSum += eng::stats.cpuMs; s.n++; }
+  if (!st.get("error", "").str().s.empty()) { std::fprintf(stderr, "RIDE error: %s\n", st.get("error", "").str().s.c_str()); quit(1); return; }
+  if (s.rideSmoke > 0) {
+    if (n("sim_s") >= s.memNext) { s.memNext += 60; sayMemt(st); if (st.has("dbg")) say("RIDE-SIZES sim=%.0f %s", {st.get("sim_s", 0), st.get("dbg", "")}); }
+    if (n("sim_s") >= s.rideSmoke) { const bool bad = n("nan_frames") > 0 || n("stalls") > 0 || n("dist_m") < 10; sayRide(st, bad, s.wall0, s.gpuSum, s.gpuMax, s.cpuSum, s.n); quit(bad ? 1 : 0); }
+  } else if (!s.rideShot.empty()) {
+    if (s.shotI >= s.times.size()) { quit(0); return; }
+    if (s.settle < 0) { if (n("sim_s") >= s.times[s.shotI]) { r->set_paused(true); s.settle = 0; } }
+    else if (r->streaming_idle()) {
+      if (++s.settle == 10) {
+        const std::string f = s.rideShot + "/ride-" + std::to_string((int)s.times[s.shotI]) + ".png"; s.pendingShot = f; const Vector3 cp = SceneTree::get()->root->cam->get_global_position();
+        say("RIDE-CAM ts=%.2f,%.2f,%.2f", {cp.x, cp.y, -cp.z}); say("RIDE shot %s sim=%.1f dist=%.0f tiles=%d speed=%.1f trams_near=%d", {f.c_str(), st.get("sim_s", 0), st.get("dist_m", 0), st.get("tiles_loaded", 0), st.get("speed", 0), st.get("tram_now", 0)});
+      }
+    } else s.settle = 0;
+  }
+}
+static void flyStep(double dt) {
+  if (!s.fly || !s.shot.empty()) return; Vector3 d; const bool* k = s.keys; d.z = (float)(k[Key::S] - k[Key::W]); d.x = (float)(k[Key::D] - k[Key::A]); d.y = (float)(k[Key::E] - k[Key::Q]);
+  s.cam->set_rotation(Vector3(s.pitch, s.yaw, 0)); s.cam->set_position(s.cam->get_position() + s.cam->get_basis().xform(d) * (float)(60.0 * (k[Key::SHIFT] ? 4 : 1) * dt));
+}
+void key(int k, bool down) { s.keys[k] = down; }
+void look(float dx, float dy) { s.yaw -= dx * 0.003f; s.pitch = std::clamp(s.pitch - dy * 0.003f, -1.5f, 1.5f); }
+/** ride keys: space pauses, + and - change the power, h hides the display */
+void tap(char c) {
+  if (!s.rideMode) return; constexpr double POWER_STEP = 25, POWER_MAX = 1000;
+  if (c == ' ') s.ride->set_paused(!s.ride->get_paused()); else if (c == '+') s.ride->set_power(std::min(POWER_MAX, s.ride->get_power() + POWER_STEP)); else if (c == '-') s.ride->set_power(std::max(POWER_STEP, s.ride->get_power() - POWER_STEP)); else if (c == 'h') { s.noHud = !s.noHud; if (s.noHud) hudOff(); }
+}
+
+static int packRank(const std::string& z) { const std::string m = DataPacks::manifest_of(String(z.c_str())).s; return m.find("\"shared\"") != std::string::npos ? 0 : m.find("\"basic\"") != std::string::npos ? 1 : 2; }
+void start(int argc, char** argv) {
+  std::vector<std::string> a; for (int i = 1; i < argc; i++) if (std::string(argv[i]) != "--") a.push_back(argv[i]);
+  if (const char* e = std::getenv("GP_ARGS")) for (auto& x : split(e, ' ')) a.push_back(x);
+  std::map<std::string, std::string> o; for (auto& x : a) { OS::get_singleton()->args.push_back(String(x.c_str())); if (x.rfind("--", 0) == 0) { const size_t q = x.find('='); o[x.substr(2, q == std::string::npos ? std::string::npos : q - 2)] = q == std::string::npos ? "" : x.substr(q + 1); } }
+  auto has = [&](const char* k) { return o.count(k) > 0; };
+  s.smoke = has("smoke"); s.shot = o["shot"]; s.camArg = o["cam"]; s.packs = o["packs"]; s.packsOnly = has("packs-only"); s.sweep = has("pack-sweep"); if (has("fov")) s.fov = num(o["fov"]); if (has("ride-smoke")) s.rideSmoke = num(o["ride-smoke"]); if (has("rec-after-ready")) s.recAfter = (int)num(o["rec-after-ready"]);
+  if (has("ride-shot")) s.rideShot = o["ride-shot"].empty() ? "." : o["ride-shot"]; if (has("shot-times")) { s.times.clear(); for (auto& t : split(o["shot-times"], ',')) s.times.push_back(num(t)); }
+  s.rideMode = has("ride") || s.rideSmoke > 0 || !s.rideShot.empty() || s.recAfter >= 0 || s.sweep || has("ride-city") || !(has("city") || has("shot") || has("smoke") || has("tx"));   // (no arguments: the ride)
+  A.mode = has("headless") ? HEADLESS : has("offscreen") || !s.shot.empty() || !s.rideShot.empty() ? OFFSCREEN : WINDOW;
+  if (A.mode != WINDOW) { A.w = 640; A.h = 400; } if (has("size")) { A.sized = true; std::sscanf(o["size"].c_str(), "%dx%d", &A.w, &A.h); } if (has("shaders")) A.bundle = o["shaders"];
+  std::string repo = has("repo") ? o["repo"] : ENGINE_REPO;
+  SceneTree* t = SceneTree::get(); t->root->set_size(Vector2i(A.w, A.h));
+  GDREGISTER_CLASS(DataPacks); GDREGISTER_CLASS(CityPort); GDREGISTER_CLASS(RidePort); GDREGISTER_CLASS(SkyPort); GDREGISTER_CLASS(StatueGltfExt); GDREGISTER_CLASS(StatuePool); GDREGISTER_CLASS(RotorSpin);
+  s.main = new Node3D(); s.main->set_name("Main"); s.port = memnew(CityPort); s.ride = memnew(RidePort); s.sky = memnew(SkyPort); s.cam = memnew(Camera3D);
+  s.port->set_name("CityPort"); s.ride->set_name("RidePort"); s.sky->set_name("SkyPort"); s.cam->set_name("Camera");
+  for (Node* n : {(Node*)s.port, (Node*)s.ride, (Node*)s.sky, (Node*)s.cam}) s.main->add_child(n);
+  s.cam->set_position(Vector3(0, 120, 160)); s.cam->set_far(3000); s.cam->set_rotation(Vector3(-0.5f, 0, 0)); t->root->add_child(s.main);
+  s.port->set_repo_root(String(repo.c_str())); if (has("city")) s.port->set_city(String(o["city"].c_str())); if (has("tx")) s.port->set_tx((int)num(o["tx"])); if (has("tz")) s.port->set_tz((int)num(o["tz"])); if (has("radius")) s.port->set_radius((int)num(o["radius"])); s.port->set_simple_shader(has("simple")); if (has("no-landmarks")) s.port->set_landmarks(false);
+  DataPacks::set_root(String(repo.c_str())); std::vector<std::string> zips = split(s.packs, ':'); std::stable_sort(zips.begin(), zips.end(), [](const std::string& x, const std::string& y) { return packRank(x) < packRank(y); });
+  for (auto& z : zips) { const String id = DataPacks::mount(String(z.c_str())); say("PACK mounted %s", {id.is_empty() ? String(("(failed) " + z).c_str()) : id}); } if (s.packsOnly) DataPacks::set_disk_fallback(false);
+  if (s.rideMode) { startRide(o); return; }
+  s.port->signals["built"] = [] { onBuilt(); }; s.sky->set_city(s.port->get_city()); s.sky->build(); s.port->build();
+}
+bool step(double dt) {
+  SceneTree* t = SceneTree::get(); t->root->set_size(Vector2i(A.w, A.h)); t->process(dt);
+  if (s.rideMode) rideStep(); else flyStep(dt);
+  if (s.framesAfter > 0 && ++s.framesAfter == 8) s.pendingShot = s.shot;
+  return !t->quitting;
+}
+void rendered() {
+  if (s.pendingShot.empty()) return; const std::string f = s.pendingShot; s.pendingShot.clear(); const bool ok = eng::capture(f);
+  if (s.rideShot.empty()) { say("CITYPORT-RENDER draws=%d prims=%d cpu_ms=%.2f", {eng::stats.draws, eng::stats.prims, eng::stats.cpuMs}); say("CITYPORT shot %s%s", {f.c_str(), ok ? "" : " FAILED"}); quit(ok ? 0 : 1); } else { if (!ok) { quit(1); return; } s.shotI++; s.settle = -1; s.ride->set_paused(false); }
+}
+void stop() { if (s.main) { SceneTree* t = SceneTree::get(); t->root->remove_child(s.main); delete s.main; s.main = nullptr; t->flush(); } statueGltfExtRelease(); }
+}  // namespace app
