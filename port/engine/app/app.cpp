@@ -1,6 +1,7 @@
 // app/app.cpp — main.gd in C++: the command line, the scene, the static build with its shot, the ride with its smoke, shots and pack sweep
 #include "app.hpp"
 #include "pills.hpp"
+#include "tours.hpp"
 #include "transit.hpp"
 #include "ui/jobs.hpp"
 #include "ui/menu.hpp"
@@ -58,6 +59,7 @@ static void onBuilt() {
   const Vector3 r = s.cam->get_rotation(); s.pitch = r.x; s.yaw = r.y; s.fly = true;
   if (s.smoke && s.shot.empty()) quit(0); else if (!s.shot.empty()) s.framesAfter = 1;
 }
+double uiUs = 0;   // what the display costs a frame, microseconds, smoothed: in the scripted test's state line
 static std::string mode_; static bool started = false;
 static void startRide(const std::map<std::string, std::string>& o) {
   RidePort* r = s.ride; started = false; options::bind(r, s.sky); options::configure(); r->set_repo_root(s.port->get_repo_root()); auto has = [&](const char* k) { return o.count(k) > 0; };
@@ -71,7 +73,7 @@ static void startRide(const std::map<std::string, std::string>& o) {
   { const std::string w = "," + (has("without") ? o.at("without") : std::string()) + ","; auto sw = [&](const char* k) { return w.find("," + std::string(k) + ",") == std::string::npos && settings::get(k, 1.0) > 0; }; transitInit(r, sw("transit"), sw("travel")); viewInit(r, sw("observe")); }   // --without=transit,travel,observe
   if (has("no-lod")) r->set_lod(false); if (has("lod")) { r->set_lod(true); r->set_lod_threshold(num(o.at("lod"))); }
   r->set_traffic_level(has("traffic") ? (int)num(o.at("traffic")) : options::traffic(r->get_traffic_level())); r->set_crowd_level(has("crowd") ? (int)num(o.at("crowd")) : options::crowd(r->get_crowd_level()));
-  r->set_steering((int)settings::get("steering", 0.0)); r->set_energy(!A.test && mode_ == "couch"); ui::size(settings::get("hud.size", 1.0)); ui::opacity(settings::get("hud.opacity", 0.8)); jobs::init(r); menu::init(r);
+  r->set_steering((int)settings::get("steering", 0.0)); r->set_energy(!A.test && mode_ == "couch"); ui::size(settings::get("hud.size", 1.0)); ui::opacity(settings::get("hud.opacity", 0.8)); jobs::init(r); menu::init(r); toursInit(r, has("tour") ? o.at("tour") : "");
   s.sky->set_city(r->get_city()); s.sky->build(); s.wall0 = now(); r->start(); options::started();
 }
 std::string playMode() { return mode_; }
@@ -104,7 +106,7 @@ static void rideStep() {
   if (!started) { started = true; say("RIDE-ON after %.1f s", {now()}); } if (s.sweep) { sweepStep(); return; }
   if (s.recAfter >= 0) { const int64_t f = eng::stats.frames; if (s.recFrame < 0) { s.recIdle = r->streaming_idle() ? s.recIdle + 1 : 0; if (s.recIdle >= 15) { s.recFrame = f; say("RIDE-READY frame=%d", {f}); } } else if (f - s.recFrame >= s.recAfter) { quit(0); return; } }
   const Dictionary st = r->get_stats(); auto n = [&](const char* k) { return st.get(k, 0).num(); };
-  { static double was = now(); const double t = now(), dt = std::min(0.25, t - was); hudDraw(r, dt, !s.noHud); ui::flush(); pills::begin(!s.noHud && !menu::isOpen()); viewStep(t - was); transitStep(t - was); menu::draw(dt); ui::flush(); was = t; }
+  { static double was = now(); const double t = now(), dt = std::min(0.25, t - was); const uint64_t u0 = Time::get_singleton()->get_ticks_usec(); hudDraw(r, dt, !s.noHud); ui::flush(); uiUs += ((double)(Time::get_singleton()->get_ticks_usec() - u0) - uiUs) * 0.05; pills::begin(!s.noHud && !menu::isOpen()); viewStep(t - was); transitStep(t - was); toursStep(dt); menu::draw(dt); ui::flush(); was = t; }
   if (n("sim_s") > 20) { s.cpuSum += eng::stats.cpuMs; s.n++; }
   if (!st.get("error", "").str().s.empty()) { std::fprintf(stderr, "RIDE error: %s\n", st.get("error", "").str().s.c_str()); quit(1); return; }
   if (s.rideSmoke > 0) {
@@ -159,8 +161,8 @@ void restartRide(const std::string& city) { again = true; againCity = city; }
 static void addNodes() { s.ride = memnew(RidePort); s.sky = memnew(SkyPort); s.ride->set_name("RidePort"); s.sky->set_name("SkyPort"); s.main->add_child(s.ride); s.main->add_child(s.sky); }
 static void renew() {
   again = false; if (!s.rideMode || !s.ride || packing) return; const double t0 = now(); const std::string was = s.ride->get_city().s, city = againCity.empty() ? was : againCity; saveNow(); SceneTree* t = SceneTree::get();
-  toolsInit(nullptr, false); transitInit(s.ride, false, false); viewInit(s.ride, false); options::bind(nullptr, nullptr); for (Node* n : {(Node*)s.ride, (Node*)s.sky}) { s.main->remove_child(n); delete n; } s.ride = nullptr; s.sky = nullptr; t->flush(); addNodes();
-  for (const char* k : {"view", "mode", "free", "fresh", "ride-city"}) opts.erase(k); if (city != was) opts.erase("city"); s.port->set_city(String(city.c_str())); say("RIDE-AGAIN %s after %.2f s", {city.c_str(), now() - t0});
+  toolsInit(nullptr, false); transitInit(s.ride, false, false); viewInit(s.ride, false); toursInit(nullptr, ""); options::bind(nullptr, nullptr); for (Node* n : {(Node*)s.ride, (Node*)s.sky}) { s.main->remove_child(n); delete n; } s.ride = nullptr; s.sky = nullptr; t->flush(); addNodes();
+  for (const char* k : {"view", "mode", "free", "fresh", "ride-city", "tour"}) opts.erase(k); if (city != was) opts.erase("city"); s.port->set_city(String(city.c_str())); say("RIDE-AGAIN %s after %.2f s", {city.c_str(), now() - t0});
   if (s.packsOnly && !packs::haveCity(city)) { packWant = {"city:" + city}; fetchPacks(); } else startRide(opts);
 }
 static void packStep() {

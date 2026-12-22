@@ -336,7 +336,7 @@ void renderFrame(int W, int H, double time) {
   // 3. to the display's space, the grade, the HUD
   sg_swapchain sc{}; const bool window = platformSwapchain(sc); if (window && sc.invalid) { sg_commit(); return; }
   const Target outT = window ? Target{sc.color_format, sc.depth_format, sc.sample_count} : Target{LDR, SG_PIXELFORMAT_NONE, 1}; if (!window) makeRT(outRT, W, H, LDR, 1, false);
-  auto finalPass = [&](const Target& t) { const Vals vals{{"lv", lv}, {"exposure", {env->exposure}}}; blit(canvasShader("final"), t, vals, fin); };
+  auto finalPass = [&](const Target& t) { const Vals vals{{"lv", lv}, {"exposure", {env->exposure}}, {"fx", {1.f / w, 1.f / h, root->ssaa == Viewport::SCREEN_SPACE_AA_FXAA ? 1.f : 0.f, 0.f}}}; blit(canvasShader("final"), t, vals, fin); };
   for (size_t i = 0; i < canvas.size(); i++) makeRT(ldr[i & 1], W, H, LDR, 1, false);
   F.vp[0] = (float)W; F.vp[1] = (float)H; F.vp[2] = 1.f / W; F.vp[3] = 1.f / H;
   auto canvasPass = [&](CanvasItem* c, const Target& t, sg_view screen) { MaterialGpu* g = c->mat->gpu; if (!g || !g->sh->ok) return; sg_apply_pipeline(pipelineOf(g->sh, nullptr, 0, false, t)); sg_bindings b{}; b.vertex_buffers[0] = quadBuf; bindTextures(b, g->sh, g->texs, screen); sg_apply_bindings(&b); if (g->sh->frameFs) { const sg_range r{&F, sizeof F}; sg_apply_uniforms(1, &r); } for (size_t i = 0; i < g->blocks.size(); i++) { const sg_range r{g->blocks[i].data(), g->blocks[i].size()}; sg_apply_uniforms(g->sh->blocks[i].slot, &r); } sg_draw(0, 3, 1); };

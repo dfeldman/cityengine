@@ -7,6 +7,7 @@
 #pragma once
 #include <functional>
 #include <atomic>
+#include <cmath>
 #include <memory>
 #include <string>
 #include <godot_cpp/classes/node3d.hpp>
@@ -70,7 +71,9 @@ class RidePort : public Node3D {
   void banner(const std::string& title, const std::string& sub, double ms = 0);   // hud.banner; ms 0 = the usual time
   double ground(double x, double z) const; std::string region() const;
   std::function<void(const std::string&)> onNote;         // hud.note: the shell shows it
-  bool go_to_xz(double x, double z);                      // game.ts __jump: the street nearest that point; the delivery under way is forfeit. False: no street
+  bool go_to_xz(double x, double z, double face = NAN);   // game.ts __jump: the street nearest that point; the delivery under way is forfeit. face: a heading, the nearer of the street's two ways. False: no street
+  void tour_route(bool on, double x = 0, double z = 0);   // a tour's stop as the GPS's destination, tunnels avoided, its arrival left to the guide (app/tours.cpp); false: no tour, no route
+  double route_left() const; bool route_end(double& x, double& z) const;   // the GPS's route: metres (-1: none), and its end on the street
   void steer(int dir);                                    // game.ts:3614: -1 left, 1 right (a turn when the junction is near, else a step across the lane), 0 straight on, 2 turn round
   std::vector<std::pair<double, double>> route_line() const; bool destination(double& x, double& z) const;
   struct PathLine { std::vector<Vector3> at; bool foot = false, noBike = false, route = false; int turn = 0; bool chosen = false; };   // (turn and chosen: turn_lines only)

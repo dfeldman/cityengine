@@ -107,7 +107,7 @@ CrowdBody bakeSpec(const AvatarSpec& seedSpec, int index, CrowdGait gait, const 
     bmesh::Bike bike(av.animator.fit(), bo);
     props = bmesh::crowdBikeProps(bike);
   }
-  MergedGeometry mg = mergedVariantGeometry(g, spec, N_BONES, props);
+  MergedGeometry mg = mergedVariantGeometry(g, spec, N_BONES, props, true);
   out.positions = std::move(mg.positions); out.normals = std::move(mg.normals); out.colours = std::move(mg.colours);
   out.boneIndices = std::move(mg.boneIndices); out.boneWeights = std::move(mg.boneWeights); out.uvs = std::move(mg.uvs);
   out.indices = std::move(mg.indices);
@@ -211,7 +211,7 @@ CrowdBody bakeEntertainerBody(int order) {
   out.entHub[1] = (pts[3][1] + pts[4][1]) * 0.5 + L + -0.06;
   out.entHub[2] = (pts[3][2] + pts[4][2]) * 0.5 + 0.06;
   // the merged mesh, as bakeSpec does
-  MergedGeometry mg = mergedVariantGeometry(g, spec, N_BONES, {});
+  MergedGeometry mg = mergedVariantGeometry(g, spec, N_BONES, {}, true);
   out.positions = std::move(mg.positions); out.normals = std::move(mg.normals); out.colours = std::move(mg.colours);
   out.boneIndices = std::move(mg.boneIndices); out.boneWeights = std::move(mg.boneWeights); out.uvs = std::move(mg.uvs);
   out.indices = std::move(mg.indices);

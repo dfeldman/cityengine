@@ -133,7 +133,7 @@ class RiderFrame {
     if (destination && now - routedAt > 1000) {
       routedAt = now;
       replan();
-      if (route && route->length < 20 && !deliveryRouted) {  // (game.ts:3670 also `&& !guide`: no tour guide here)
+      if (route && route->length < 20 && !deliveryRouted && !tourMode) {  // (game.ts:3670 `&& !guide`: a tour's guide says itself that a stop is reached; tourMode is on only while there is one)
         if (tour && nextWaypoint()) { arrivals++; } else { arrivals++; clearRoute(); }
       }
     }

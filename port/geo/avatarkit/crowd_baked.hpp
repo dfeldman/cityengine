@@ -210,9 +210,55 @@ inline MergedGeometry mergeCrowdGeometry(const std::vector<MergeSource>& sources
   return g;
 }
 
+// Port-only: a simple face. The crowd's heads have eyes but no brows or lips (their meshes are cards that need textures); thin strips laid on the skin say as much from a few metres off.
+constexpr double FACE_OUT = 0.0012, BROW_HALF = 0.0028, LIP_HALF_W = 0.0235, LIP_UP = 0.0052, LIP_LOW = 0.0072, IRIS_R = 0.0062, FACE_MOUTH_UP = 0.004, BROW_CALM = 0.55, EYE_WHITE = 0.62; constexpr int BROW_STEPS = 6, LIP_STEPS = 8;
+constexpr double BROW_TONE[3] = {0.2, 0.15, 0.12}, LIP_TONE[3] = {0.8, 0.55, 0.53}, LIP_LOW_TONE[3] = {0.92, 0.67, 0.65}, IRIS_TONE[3] = {0.05, 0.035, 0.03};   // (brows and lips multiply the skin's own colour)
+inline void simpleFace(const AvatarGeometry& g, std::vector<MergeSource>& out) {
+  const MeshPart& B = g.body; const auto& P = B.positions; if (P.empty() || g.eyes.positions.empty()) return;
+  auto box = [](const MeshPart& m, double* b) { for (int k = 0; k < 3; k++) { b[k] = 9; b[3 + k] = -9; } for (size_t i = 0; i < m.positions.size(); i++) { b[i % 3] = std::min(b[i % 3], (double)m.positions[i]); b[3 + i % 3] = std::max(b[3 + i % 3], (double)m.positions[i]); } };
+  double eb[6]; box(g.eyes, eb); const MeshPart *brow = nullptr, *teeth = nullptr; for (const ProxyMesh& p : g.proxies) { if (p.kind == "eyebrows") brow = &p; else if (p.kind == "teeth") teeth = &p; }
+  std::vector<size_t> tris; for (size_t i = 0; i + 2 < B.indices.size(); i += 3) if (P[B.indices[i] * 3 + 1] > eb[1] - 0.12 && P[B.indices[i] * 3 + 1] < eb[4] + 0.05 && P[B.indices[i] * 3 + 2] > 0) tris.push_back(i);   // the front of the head
+  auto front = [&](const MeshPart& m, const std::vector<size_t>* only, double x, double y, uint32_t& near_) {   // the foremost surface at (x, y)
+    double best = -9; const auto& Q = m.positions; const size_t n = only ? only->size() : m.indices.size() / 3;
+    for (size_t k = 0; k < n; k++) {
+      const size_t i = only ? (*only)[k] : k * 3; const uint32_t a = m.indices[i], b = m.indices[i + 1], c = m.indices[i + 2]; const double ax = Q[a * 3], ay = Q[a * 3 + 1], bx = Q[b * 3] - ax, by = Q[b * 3 + 1] - ay, cx = Q[c * 3] - ax, cy = Q[c * 3 + 1] - ay, d = bx * cy - by * cx;
+      if (std::fabs(d) < 1e-12) continue; const double u = ((x - ax) * cy - (y - ay) * cx) / d, v = (bx * (y - ay) - by * (x - ax)) / d; if (u < -1e-6 || v < -1e-6 || u + v > 1 + 1e-6) continue;
+      const double z = Q[a * 3 + 2] * (1 - u - v) + Q[b * 3 + 2] * u + Q[c * 3 + 2] * v; if (z > best) { best = z; near_ = a; }
+    }
+    return best;
+  };
+  uint32_t head = 0; if (front(B, &tris, 0, eb[4] + 0.02, head) < -1) return;
+  auto start = [&](const double* tone, int part) { MergeSource s; s.hasBones = true; s.part = part; s.shade = 1; s.colour = {tone[0], tone[1], tone[2]}; return s; };
+  auto put = [&](MergeSource& s, double x, double y, double z) { s.positions.insert(s.positions.end(), {(float)x, (float)y, (float)z}); const double nx = x * 6, l = std::sqrt(nx * nx + 1); s.normals.insert(s.normals.end(), {(float)(nx / l), 0.f, (float)(1 / l)}); for (int k = 0; k < 4; k++) { s.boneIndices.push_back(B.boneIndices[head * 4 + k]); s.boneWeights.push_back(B.boneWeights[head * 4 + k]); } };
+  auto strip = [&](const double* tone, const std::vector<std::array<double, 3>>& line) {   // (x, low, high) along the face
+    MergeSource s = start(tone, P_SKIN); uint32_t near_ = 0;
+    for (const auto& q : line) for (int k = 1; k < 3; k++) { const double z = front(B, &tris, q[0], q[k], near_); if (z < -1) return; put(s, q[0], q[k], z + FACE_OUT); }
+    for (uint32_t i = 0; i + 1 < line.size(); i++) { const uint32_t a = i * 2; for (const uint32_t v : {a, a + 2, a + 3, a, a + 3, a + 1}) s.indices.push_back(v); }
+    out.push_back(std::move(s));
+  };
+  if (brow) for (const int side : {-1, 1}) {   // the brow's own middle line, a strip along it that thins outwards
+    double b[6]; box(*brow, b); double in = 9, ox = 0; for (size_t i = 0; i < brow->positions.size(); i += 3) { const double x = brow->positions[i] * side; if (x > 0) { in = std::min(in, x); ox = std::max(ox, x); } } if (in > 1) continue;
+    std::vector<std::array<double, 3>> line;
+    for (int k = 0; k <= BROW_STEPS; k++) { const double t = (double)k / BROW_STEPS, x = in + 0.002 + (ox - in - 0.006) * t, reach = (ox - in) / BROW_STEPS; double y = 0; int n = 0; for (size_t i = 0; i < brow->positions.size(); i += 3) if (std::fabs(brow->positions[i] * side - x) < reach) { y += brow->positions[i + 1]; n++; } if (!n) continue; y /= n; const double h = BROW_HALF * (1 - 0.6 * t * t); line.push_back({x * side, y - h, y + h}); }
+    double mean = 0; for (const auto& q : line) mean += (q[1] + q[2]) / 2 / line.size(); for (auto& q : line) { const double d = (mean - (q[1] + q[2]) / 2) * BROW_CALM; q[1] += d; q[2] += d; }   // (the meshes' inner ends sit low: a crowd of frowns)
+    if (side < 0) std::reverse(line.begin(), line.end()); if (line.size() > 1) strip(BROW_TONE, line);
+  }
+  if (teeth) {
+    double b[6]; box(*teeth, b); const double y0 = (b[1] + b[4]) / 2 + FACE_MOUTH_UP; std::vector<std::array<double, 3>> up, low;
+    for (int k = 0; k <= LIP_STEPS; k++) { const double u = 2.0 * k / LIP_STEPS - 1, w = std::sqrt(std::max(0.0, 1 - u * u)), x = u * LIP_HALF_W, line = y0 + 0.0012 * u * u; up.push_back({x, line, line + 0.0004 + LIP_UP * w * (1 - 0.18 * std::exp(-u * u * 30))}); low.push_back({x, line - 0.0004 - LIP_LOW * w, line}); }
+    strip(LIP_TONE, up); strip(LIP_LOW_TONE, low);
+  }
+  for (const int side : {-1, 1}) {   // the iris: a dark disc on the eyeball
+    MergeSource s = start(IRIS_TONE, P_PLAIN); double x0 = 9, x1 = 0; for (size_t i = 0; i < g.eyes.positions.size(); i += 3) { const double x = g.eyes.positions[i] * side; if (x > 0) { x0 = std::min(x0, x); x1 = std::max(x1, x); } }
+    const double cx = side * (x0 + x1) / 2, cy = (eb[1] + eb[4]) / 2, z = eb[5]; put(s, cx, cy, z + 0.0006); constexpr int N = 8;
+    for (int k = 0; k < N; k++) { const double a = k * 2 * 3.14159265358979 / N; put(s, cx + std::cos(a) * IRIS_R, cy + std::sin(a) * IRIS_R, z - 0.0008); } for (uint32_t k = 0; k < N; k++) for (const uint32_t v : {0u, 1 + k, 1 + (k + 1) % N}) s.indices.push_back(v);
+    out.push_back(std::move(s));
+  }
+}
+
 // :785 mergedVariant (geometry only): the kit's meshes in the avatar's order (body, eyes, cornea, then the proxies) classified into the part ids; dropped: cornea,
 // eyebrows, eyelashes, tongue, teeth. `props` are rigid parts already in the body's frame (a bike, pram, chair), each a MergeSource with hasBones = false.
-inline MergedGeometry mergedVariantGeometry(const AvatarGeometry& g, const AvatarSpec& spec, int identityBone, const std::vector<MergeSource>& props = {}) {
+inline MergedGeometry mergedVariantGeometry(const AvatarGeometry& g, const AvatarSpec& spec, int identityBone, const std::vector<MergeSource>& props = {}, bool face = false) {
   std::vector<MergeSource> sources;
   std::string topId = spec.clothes.size() > 0 ? spec.clothes[0].id : "";
   std::string bottomId = spec.clothes.size() > 1 ? spec.clothes[1].id : "";
@@ -231,7 +277,7 @@ inline MergedGeometry mergedVariantGeometry(const AvatarGeometry& g, const Avata
     if (!ao.empty() && ao.size() == (g.body.positions.size() / 3) * 4) colour.assign(ao.begin(), ao.end()); else colour = {1, 1, 1};
     add(g.body, P_SKIN, colour, SKIN_SHADE, nullptr);
   }
-  if (MERGE_EYES) add(g.eyes, P_PLAIN, {EYE_COLOUR[0], EYE_COLOUR[1], EYE_COLOUR[2]}, 1, nullptr);
+  if (MERGE_EYES) add(g.eyes, P_PLAIN, face ? std::vector<double>{EYE_WHITE, EYE_WHITE, EYE_WHITE} : std::vector<double>{EYE_COLOUR[0], EYE_COLOUR[1], EYE_COLOUR[2]}, 1, nullptr);
   for (const ProxyMesh& p : g.proxies) {
     bool isHair = p.kind == "hair";
     int part;
@@ -247,6 +293,7 @@ inline MergedGeometry mergedVariantGeometry(const AvatarGeometry& g, const Avata
     double shade = part == P_TOP || part == P_BOTTOM ? CLOTH_SHADE : part == P_HAIR ? (MERGE_HAIR_CUT ? 1 : HAIR_SHADE) : 1;
     add(p, part, colour, shade, cut ? &p.uvs : nullptr);
   }
+  if (face) simpleFace(g, sources);
   for (auto& pr : props) sources.push_back(pr);
   return mergeCrowdGeometry(sources, identityBone);
 }

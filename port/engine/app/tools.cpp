@@ -11,6 +11,7 @@
 #include "settings.hpp"
 #include "sokol_app.h"   // key codes only
 #include "text.hpp"
+#include "tours.hpp"
 #include "transit.hpp"
 #include "ui/jobs.hpp"
 #include "ui/menu.hpp"
@@ -155,7 +156,7 @@ bool mapInput(int kind, float x, float y, float a, float b, float c) {
 }
 bool rideKey(int k, bool down, int mods) {
   if (!ride) return false; const bool command = mods & 1; look3.fast = mods & 2; if (!down && (k == SAPP_KEYCODE_LEFT || k == SAPP_KEYCODE_A)) leftKey = menu::isOpen() ? false : leftKey; if (!down && (k == SAPP_KEYCODE_RIGHT || k == SAPP_KEYCODE_D)) rightKey = menu::isOpen() ? false : rightKey;
-  if (menu::isOpen() && command) return false; if (menu::key(k, down)) return true;
+  if (menu::isOpen() && command) return false; if (menu::key(k, down)) return true; if (!command && toursKey(k, down)) return true;
 #ifdef ENGINE_MAP
   if (mapOn()) { map::key(k, down, mods); return true; }
 #endif
@@ -195,9 +196,10 @@ static std::string mapQuery() {
 #endif
   return "";
 }
+extern double uiUs;
 std::string toolsState() {   // for the scripted window test
-  if (!ride) return "no ride"; const auto p = ride->place(); char b[600]; std::snprintf(b, sizeof b, "ready=%d paused=%d map=%d paths=%d panel=%d place=%.5f,%.5f look=%.0f,%.0f,%.0f dist=%.0f yaw=%.2f power=%.0f first=%d q=[%s]", (int)ride->is_ready(), (int)look3.on, (int)mapOn(), (int)paths, (int)dev, p.lat, p.lon, look3.at.x, look3.at.y, look3.at.z, look3.dist, look3.yaw, ride->get_power(), (int)ride->firstPerson, mapQuery().c_str()); const auto h = ride->hud(); char c[300]; std::snprintf(c, sizeof c, " | hidden=%d job=%d energy=%.2f%s money=%.2f done=%d speed=%.1f mode=%s scale=%.2f draws=%d tris=%d people=%d cars=%d parked=%d mb=%.0f exits=%d ahead=%.0f phase_s=%.0f", (int)hidden(), h.phase, h.energyOn ? h.energy : -1.0, h.bonked ? "(spent)" : "", jobs::earned(), jobs::delivered(), h.speed, playMode().c_str(), options::scaleNow(), (int)eng::stats.draws, (int)eng::stats.prims, (int)ride->get_stats().get("walkers", 0).num(), (int)ride->get_stats().get("cars", 0).num(), (int)ride->get_stats().get("parked_now", 0).num(), geo::footprintMB(), (int)h.exits.size(), h.ahead, h.jobS);
-  return b + transitState() + viewState() + c + menu::state();
+  if (!ride) return "no ride"; const auto p = ride->place(); char b[600]; std::snprintf(b, sizeof b, "ready=%d paused=%d map=%d paths=%d panel=%d place=%.5f,%.5f look=%.0f,%.0f,%.0f dist=%.0f yaw=%.2f power=%.0f first=%d q=[%s]", (int)ride->is_ready(), (int)look3.on, (int)mapOn(), (int)paths, (int)dev, p.lat, p.lon, look3.at.x, look3.at.y, look3.at.z, look3.dist, look3.yaw, ride->get_power(), (int)ride->firstPerson, mapQuery().c_str()); const auto h = ride->hud(); char c[300]; std::snprintf(c, sizeof c, " | hidden=%d job=%d energy=%.2f%s money=%.2f done=%d speed=%.1f mode=%s scale=%.2f draws=%d tris=%d people=%d cars=%d parked=%d mb=%.0f exits=%d ahead=%.0f phase_s=%.0f ui_us=%.0f", (int)hidden(), h.phase, h.energyOn ? h.energy : -1.0, h.bonked ? "(spent)" : "", jobs::earned(), jobs::delivered(), h.speed, playMode().c_str(), options::scaleNow(), (int)eng::stats.draws, (int)eng::stats.prims, (int)ride->get_stats().get("walkers", 0).num(), (int)ride->get_stats().get("cars", 0).num(), (int)ride->get_stats().get("parked_now", 0).num(), geo::footprintMB(), (int)h.exits.size(), h.ahead, h.jobS, uiUs);
+  return b + transitState() + viewState() + toursState() + c + menu::state();
 }
 void toolsStep(double dt) {
   if (noteUntil && now() > noteUntil) { eng::hudPlace(SLOT_NOTE, 0, 0, false); noteUntil = 0; } if (!ride || !ride->is_ready()) { if (dev) devDraw(); return; } mapStep(dt); if (dev) devDraw(); pathsUpdate(); turnsUpdate();

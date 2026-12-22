@@ -25,6 +25,7 @@
 
 #include "street_rules.h"
 #include "rain_port.h"
+#include "beacon_port.h"
 #include "lamps_port.h"
 #include <godot_cpp/classes/box_mesh.hpp>
 #include <godot_cpp/classes/camera3d.hpp>
@@ -81,7 +82,7 @@ using namespace godot;
 
 // TODO(ride): FrameIn world inputs are neutral: leader (traffic.heldBy), wall (traffic.solidAt), usualRoom 7.5 (city.clearBehind), through 0 (trees.canopyAlong),
 //   vaultH (passage / tunnel headroom), surfaceOf (null: the edge's own surface), power a constant (controls.ts LocalControls watts), no trainer grade request.
-// TODO(tours): tour mode (src/game/tour.ts, src/city/*/tours.ts) is not ported; the platform's hands-off rider has no tour (game.ts `deliveries = !opts.tour`): its destinations are the deliveries (game/deliveries.hpp).
+// TODO(tours): tour mode (src/game/tour.ts, src/city/*/tours.ts) is not ported; the platform's hands-off rider has no tour (game.ts `deliveries = !opts.tour`): its destinations are the deliveries (game/deliveries.hpp). DONE 2026-12-22: tour_route, engine/app/tours.cpp.
 // TODO(city.ts): tiles carry what city_port.cpp carries (buildings + a plain ground grid); see its TODO list.
 // TODO(streaming): the whole region's tile JSON is read at start (CityData::load is one-shot), only the meshes are streamed.
 // TODO(rider): placeholder capsule + box, no pedalling / steer animation. (The lean sign is checked: rider.ts:515 `lean` negative to the right, body rolled about Forward = +z in the TS frame, which the one root flip F carries over; the same numeric Basis(Z, lean) here.)
@@ -390,7 +391,7 @@ struct RidePort::Impl {
   bool ridersFitted = false;  // the machines rebuilt round the first rider body of each pose (two-wheelers.ts:153), once those bodies are baked
   gp::Litter litter; Ref<Shader> litterSh;
   Ref<Shader> litterShader() { if (litterSh.is_null()) { litterSh.instantiate(); litterSh->set_code(String(("shader_type spatial;\nrender_mode unshaded, cull_back, depth_draw_opaque, fog_disabled;\n" + litter.defines(0, true) + "#include \"res://shaders/port/facade-material.gdshaderinc\"\n").c_str())); } return litterSh; }
-  gp::Rain rain; gp::SignalLamps lamps; Node3D* simRoot = nullptr;
+  gp::Rain rain; gp::SignalLamps lamps; gp::Beacon beacon; Node3D* simRoot = nullptr;
   std::unique_ptr<cityport::CrowdFleet> crowdF;  // crowd_port.cpp: real avatarkit bodies for the walkers and the rider (null with GP_CROWDBOXES=1: the box placeholders)
   StatuePool* statuePool = nullptr;  // statues_port.cpp: the GLB statues on their pedestals and Versailles's vases, a child of simRoot (null with GP_NOSTATUES=1)
   std::unique_ptr<cityport::SkylinePort> skyline;  // skyline_port.cpp: the bay's far clusters seen from San Francisco (null with GP_NOFARCLUSTERS=1 or off San Francisco)
@@ -1354,7 +1355,7 @@ void RidePort::_process(double delta) {
      }
       m.dist += o.state.speed * dt; m.maxSpeed = std::max(m.maxSpeed, o.state.speed);
       // the test-only watchdog: a stall = under WATCHDOG_SPEED for more than WATCHDOG_STILL_S while not held (trainer-soak.ts)
-      const bool carried = obsOn || o.riding || m.loop->holdWhy == "gondola" || m.loop->holdWhy == "lift";   // (the transit's holds have their own limits: transit_loop.hpp, RIDE-TRANSIT)
+      const bool carried = obsOn || o.riding || !m.startReleased || m.loop->holdWhy == "gondola" || m.loop->holdWhy == "lift";   // (the transit's holds have their own limits: transit_loop.hpp, RIDE-TRANSIT)
       if (carried) m.stillFor = 0; else if (o.state.speed < WATCHDOG_SPEED) { m.stillFor += dt; m.stillMax = std::max(m.stillMax, m.stillFor); if (m.stillFor > WATCHDOG_STILL_S && !m.stallOpen) { m.stallOpen = true; m.stalls++; } }
       else { m.stillFor = 0; m.stallOpen = false; }
     }
@@ -1368,7 +1369,8 @@ void RidePort::_process(double delta) {
     const Vector3 cp = cam->get_global_position(); m.rain.step(paused ? 0 : delta, cp.x, cp.y, -cp.z, lk::state().d.horizon, lk::state().NIGHT);
   }
   if (cam) { const Vector3 cp = cam->get_global_position(); m.litter.step(cp.x, -cp.z); }   // game.ts updateLeafMap
-  if (cam && m.simRoot && m.signals && m.traffic) { const Vector3 cp = cam->get_global_position(); m.lamps.step(m.simRoot, *m.signals, m.traffic->clock(), nowMs() / 1000, cp.x, -cp.z); }   // game.ts:1540
+  if (m.simRoot) { geo::CityData* rc = &m.rideCity; m.beacon.step(m.simRoot, jobs ? m.ddrv.get() : nullptr, [rc](double x, double z) { return rc->heightAt(x, z); }, paused ? 0 : delta); }   // game.ts:2183, :4062
+  if (cam && m.simRoot && m.signals && m.traffic) { const Vector3 cp = cam->get_global_position(); m.lamps.step(m.simRoot, *m.signals, m.traffic->clock(), (double)Time::get_singleton()->get_ticks_usec() / 1e6, cp.x, -cp.z); }   // game.ts:1540
   if (m.traffic && steps > 0) {
     if (cam) { const Vector3 cp = cam->get_global_position(); m.camX = cp.x; m.camZ = -cp.z; m.haveCam = true; const Vector3 cf = -cam->get_global_transform().basis.get_column(2); m.camY = cp.y; m.camFx = cf.x; m.camFy = cf.y; m.camFz = -cf.z; }  // (root flip: TS z = -Godot z)
     { const double d0 = nowMs(); drawSims(m, dt * steps); m.fDraw = nowMs() - d0; }
@@ -1592,6 +1594,10 @@ void RidePort::_process(double delta) {
         static const char* sc = std::getenv("GP_SHOT_CAM"); static double cxx, cyy, czz; static const bool cok = sc && std::sscanf(sc, "%lf,%lf,%lf", &cxx, &cyy, &czz) == 3;  // (test aid, off by default) GP_SHOT_CAM=x,y,z (TS frame): the shot camera stands there instead of on the chase rig
         static const char* fv = std::getenv("GP_SHOT_FOV"); static const double fovd = fv ? std::atof(fv) : 0.0;  // (test aid, off by default) GP_SHOT_FOV=degrees (vertical): a telephoto, to read a far sign
         if (fovd > 0) cam->set_fov((float)fovd);
+        static const char* fc = std::getenv("GP_SHOT_FACE"); if (fc && m.crowd) {   // (test aid) GP_SHOT_FACE=n: a portrait of the n-th nearest walker
+          std::vector<std::pair<double, const geo::sim::Walker*>> by; const Vector3 rp = cam->get_global_position(); for (auto& w : m.crowd->all()) if (w->kind == geo::sim::WalkerKind::Walk) by.push_back({std::hypot(w->at.x - rp.x, w->at.z + rp.z), w.get()}); std::sort(by.begin(), by.end()); const size_t n = (size_t)std::atoi(fc);
+          if (n < by.size()) { const geo::sim::Walker& w = *by[n].second; const double y = m.env.heightAt(w.at.x, w.at.z) + 1.72, R = std::getenv("GP_SHOT_R") ? std::atof(std::getenv("GP_SHOT_R")) : 0.75, a = w.heading + 0.35; const Vector3 h((float)w.at.x, (float)y, (float)-w.at.z); cam->look_at_from_position(h + Vector3((float)(std::sin(a) * R), 0.05f, (float)(-std::cos(a) * R)), h, Vector3(0, 1, 0)); }
+        }
         if (lok) cam->look_at_from_position(cok ? Vector3((float)cxx, (float)cyy, (float)-czz) : cam->get_global_position(), Vector3((float)lx, (float)ly, (float)-lz), Vector3(0, 1, 0));
         else if (cok) { const Vector3 at((float)cxx, (float)cyy, (float)-czz); cam->look_at_from_position(at, at + (-cam->get_global_transform().basis.get_column(2)), Vector3(0, 1, 0)); }  // CAM alone: stand there, keep the chase heading
       }
@@ -1641,12 +1647,12 @@ RidePort::Place RidePort::place() const {
 }
 bool RidePort::to_xz(double lat, double lon, double& x, double& z) const { if (!I || !ready || !I->rideCity.proj) return false; const geo::Point p = I->rideCity.proj->toLocal({lat, lon}); x = p.x; z = p.z; return true; }
 bool RidePort::to_ll(double x, double z, double& lat, double& lon) const { if (!I || !ready || !I->rideCity.proj) return false; const geo::LatLon l = I->rideCity.proj->toLatLon({x, z}); lat = l.lat; lon = l.lon; return true; }
-bool RidePort::go_to_xz(double x, double z) {
+bool RidePort::go_to_xz(double x, double z, double face) {
   if (!I || !ready || !I->loop) return false; Impl& m = *I; const auto on = geo::ride::nearestOnGraph(*m.graph, {x, z}); if (!on || !m.graph->findEdge(on->edgeId)) return false;
   { const geo::Point at = geo::ride::pointAlong(m.graph->edge(on->edgeId).points, on->s); constexpr double GO_MAX = 1500; if (std::hypot(at.x - x, at.z - z) > GO_MAX) return false; }   // outside the baked city
   if (m.transit) m.transit->jumped(); observe(false);
   if (m.ddrv) m.ddrv->onDelivery(m.ddrv->delivery.forfeit());
-  m.nav->placeAt({on->edgeId, on->s, false}); m.frame->clearRoute(); m.frame->ownChoiceAt.reset();
+  m.nav->placeAt({on->edgeId, on->s, false}); if (std::isfinite(face) && std::cos(m.nav->heading() - face) < 0) m.nav->turnAround(); m.frame->clearRoute(); m.frame->ownChoiceAt.reset();
   m.startReleased = false; m.holdFrom = m.loop->simT; m.stillFor = 0;   // held until the tile there is drawn, as at the start
   return true;
 }
@@ -1723,6 +1729,9 @@ void RidePort::steer(int dir) {
   if (far) n.nudge(dir); else { n.request(dir < 0 ? Turn::Left : dir > 0 ? Turn::Right : Turn::Straight); m.frame->ownChoiceAt = j.nodeId; }
 }
 std::vector<std::pair<double, double>> RidePort::route_line() const { std::vector<std::pair<double, double>> v; if (I && ready && I->frame && I->frame->route) for (const geo::Point& p : I->frame->route->line) v.push_back({p.x, p.z}); return v; }
+void RidePort::tour_route(bool on, double x, double z) { if (!I || !ready || !I->frame) return; auto& f = *I->frame; f.tourMode = on; f.deliveryRouted = false; if (!on) { f.clearRoute(); return; } f.destination = geo::Point{x, z}; f.tour.reset(); f.replan(); }
+double RidePort::route_left() const { return I && ready && I->frame && I->frame->route ? I->frame->route->length : -1; }
+bool RidePort::route_end(double& x, double& z) const { if (!I || !ready || !I->frame || !I->frame->route) return false; const auto& p = I->frame->route->target.at; x = p.x; z = p.z; return true; }
 bool RidePort::destination(double& x, double& z) const { if (!I || !ready || !I->frame || !I->frame->destination) return false; x = I->frame->destination->x; z = I->frame->destination->z; return true; }
 std::vector<RidePort::PathLine> RidePort::path_lines(double radius) const {
   std::vector<PathLine> v; if (!I || !ready || !I->haveOut) return v; Impl& m = *I; const geo::Point c = m.out.at; std::set<geo::ride::Id> on; if (m.frame->route) for (auto& kv : m.frame->route->leave) on.insert(kv.second);

@@ -2,21 +2,21 @@
 
 Aim: feature parity with the TypeScript game (without Grand Theft Bicycle), then judge the browser build with everything on. If it is fast enough, C++ becomes the primary version.
 
-- [ ] Rider's face; first person (H); simple faces (brows, lips) for the crowd
+- [n] Rider's face; first person (H); simple faces (brows, lips) for the crowd
 - [x] Ground near the camera changes shape and texture as the ride moves
 - [n] Map search box: arrow keys and clicking move the cursor
 - [n] Paste coordinates with cmd-V / ctrl-V, everywhere
-- [ ] Highlighted lines on the road for the coming turn
+- [n] Highlighted lines on the road for the coming turn
 - [n] Up / down arrows change the power (+ and - already do)
-- [ ] Cars: glass is flat shaded; too little traffic compared with the TS game
+- [n] Cars: glass is flat shaded; too little traffic compared with the TS game
 - [ ] Graphics options, on/off, to experiment; resolution setting
 - [n] Shift with WASD (paused look round) faster
 - [ ] Decline a delivery; free ride; tours
-- [ ] (posters done, native) Statues not loading?  Posters?  3D signs?  Critters and birds?  Planes and other things in the air?
-- [ ] Transit: board trains, trams, funicular, cable car, ferris wheel, tethered balloons
-- [ ] Observation points on tall buildings
-- [ ] Loading screen: first load and jumps (matters most in the browser)
-- [ ] RIDE-DOGS / RIDE-ENTERTAINERS lines out of an ordinary run
+- [n] Statues not loading?  Posters?  3D signs?  Critters and birds?  Planes and other things in the air?
+- [n] Transit: board trains, trams, funicular, cable car, ferris wheel, tethered balloons
+- [n] Observation points on tall buildings
+- [n] Loading screen: first load and jumps (matters most in the browser)
+- [n] RIDE-DOGS / RIDE-ENTERTAINERS lines out of an ordinary run
 - [ ] Saves on the web, pack downloader, iOS build
 - [ ] Parity audit: PARITY.md
 - [ ] HUD: a portrait layout for phones; nicer, with different font sizes; small pictures for the order
@@ -26,3 +26,4 @@ Aim: feature parity with the TypeScript game (without Grand Theft Bicycle), then
 - [ ] Trailers, as the TS edition shoots them (captions, transitions; reuse its code); needs tours
 - [ ] Dev tools: port the few used often (look, ride photo sheet, soak); list the rest for archiving, ask before moving any
 - [ ] Settings screen with groups: graphics, performance, world (people, traffic, animals, boats, aircraft...), weather and time of day, HUD layout (owner, 2026-12-22)
+- [n] Traffic lights light up; rain; litter, leaves, graffiti; FXAA; private cars kept off Market Street

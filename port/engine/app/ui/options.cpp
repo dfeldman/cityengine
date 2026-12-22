@@ -34,11 +34,12 @@ struct Switch { const char *key, *group, *label; bool ride; std::vector<std::pai
 static const std::vector<Switch>& switches() {
   static const std::vector<Switch> s = {
     {"shadows", "Graphics", "Shadows on the ground", true, {{"blobs", 1}, {"leafShade", 1}, {"lmShadow", 1}}, ON(c.leafShade || c.lmShadow)},
+    {"fxaa", "Performance", "Smooth edges, extra (FXAA)", false, {{"fxaa", 1}}, ON(c.fxaa)},
     {"glow", "Graphics", "Glow of bright lights", false, {{"glow", 1}}, ON(c.glow)},
     {"grade", "Graphics", "Colour grading", false, {{"grade", 1}}, ON(c.grade)},
-    {"film", "Graphics", "Film colour", false, {{"film", 1}}, ON(c.film)},
-    {"vignette", "Graphics", "Vignette", false, {{"vignette", 1}}, ON(c.vignette)},
-    {"grain", "Graphics", "Film grain", false, {{"grain", 1}}, ON(c.grain)},
+    {"film", "Graphics", "Film colour (needs grading)", false, {{"film", 1}}, ON(c.film)},
+    {"vignette", "Graphics", "Vignette (needs grading)", false, {{"vignette", 1}}, ON(c.vignette)},
+    {"grain", "Graphics", "Film grain (needs grading)", false, {{"grain", 1}}, ON(c.grain)},
     {"grass", "Graphics", "Detailed grass", true, {{"grass", 2}}, ON(c.grass > 1)},
     {"grass_near", "Graphics", "Blades of grass by the road", true, {{"grassNear", 2}}, ON(c.grassNear > 0 || (c.grassNear < 0 && c.grass > 1))},
     {"interiors", "Graphics", "Rooms behind shop windows", true, {{"shopInteriors", 1}}, ON(c.shopInteriors)},
@@ -119,7 +120,7 @@ int crowd(int usual) { const double v = num("people"); return v < 0 ? usual : (i
 int traffic(int usual) { const double v = num("traffic"); return v < 0 ? usual : (int)v; }
 /** the fields read every frame, into the running ride; the rest wait for the restart (the tile workers read them) */
 static void live() {
-  const gq::Cfg w = wanted(); gq::Cfg& c = gq::cfg(); c.glow = w.glow; c.grade = w.grade; c.film = w.film; c.vignette = w.vignette; c.grain = w.grain; c.msaa = w.msaa; c.crowdRange = w.crowdRange; c.carFar = w.carFar; c.carFarNight = w.carFarNight; c.parkedRange = w.parkedRange; c.lodThreshold = w.lodThreshold;
+  const gq::Cfg w = wanted(); gq::Cfg& c = gq::cfg(); c.glow = w.glow; c.grade = w.grade; c.film = w.film; c.vignette = w.vignette; c.grain = w.grain; c.msaa = w.msaa; c.fxaa = w.fxaa; c.crowdRange = w.crowdRange; c.carFar = w.carFar; c.carFarNight = w.carFarNight; c.parkedRange = w.parkedRange; c.lodThreshold = w.lodThreshold;
   if (sky) sky->post(); applyViewportAA(root()); if (ride && ride->get_lod()) { ride->set_lod_threshold(c.lodThreshold); root()->set_mesh_lod_threshold((float)c.lodThreshold); }
 }
 static double cap() { return settings::get("graphics.frame_cap", 0.0); }
@@ -168,6 +169,9 @@ std::vector<Option>& all() {
   add({"graphics.people", "World", "People", {{-1, nullptr, "Auto"}, {0, nullptr, "None"}, {1, nullptr, "Some"}, {2, nullptr, "Busy"}, {3, nullptr, "Crowded"}}, true, nullptr, [] { return std::string("some"); }});
   add({"graphics.traffic", "World", "Traffic", {{-1, nullptr, "Auto"}, {0, nullptr, "None"}, {1, nullptr, "Some"}, {2, nullptr, "Busy"}, {3, nullptr, "Dense"}}, true, nullptr, [] { return std::string("dense"); }});
   switchesOf("World");
+  add({"transit", "World", "Riding aboard (trams, wheel, balloons)", two, true});   // read by startRide, as the next two
+  add({"travel", "World", "Travel by ferry and Metro", two, true});
+  add({"observe", "World", "Viewpoints to go up", two, true});
   // Weather and time
   add({"graphics.weather", "Weather and time", "Weather", {{0, "auto", "Clear"}, {0, "overcast", "Overcast"}, {0, "rain", "Rain"}}, true});
   add({"graphics.time", "Weather and time", "Time of day", {{0, "auto", "Day"}, {0, "dawn", "Dawn"}, {0, "dusk", "Dusk"}, {0, "night", "Night"}, {0, "real", "Real time in the city"}}, true});
