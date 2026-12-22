@@ -62,6 +62,11 @@ CrowdBody bakeCrowdBody(int index, bool cycle);
 // crowd-baked.ts:229..252: body `i` of the pram pushers (gait 4), the skaters (5) or the wheelchair users (3), the pram, board or chair merged in (its frame wears the instance's prop colour)
 CrowdBody bakeRolling(int i, int gait);
 constexpr int ROLLING_BODIES = 2;   // crowd-baked.ts PRAM_BODIES, SKATE_BODIES, CHAIR_BODIES
+// beach-crowd.ts:107 body `i` of eight (beachwear, lying or sitting on the ground), cable-riders.ts:68 passenger `i` of four (standing, sitting), buskers.ts:432 the guitarist, accordionist,
+// trumpeter and listener (their hands and head at frame 0 in entHandR, entHandL, entHead, entHips (forearm.R), entHub (forearm.L), no lift added): 16 frames, `lift` over the ground
+CrowdBody bakeBeachBody(int i);
+CrowdBody bakeCableBody(int i);
+CrowdBody bakeBuskerBody(int kind);
 // cafe-diners.ts:77 diner body `i`: a low-quality kit body in city clothes, the kit's chair sit (Sitting_Idle_Loop) baked over its loop (32 frames; the TS bakes 16), fps = frames / loop
 CrowdBody bakeDinerBody(int i);
 // two-wheelers.ts:134 two-wheeler rider `i` (counted over the poses in order) in `pose` (0 stand, 1 seat, 2 moto): its ride clip settled, the fit measured, the loop baked

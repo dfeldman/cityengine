@@ -59,6 +59,7 @@
 #include "road_signs_port.h"
 #include "terraces_port.h"
 #include "entertainers_port.h"
+#include "people_port.h"
 #include "cemeteries_port.h"
 #include "signs_port.h"
 #include "quickmarks_port.h"
@@ -177,6 +178,7 @@ struct TileGround {
   std::vector<Part> parts;
   std::vector<std::pair<std::string, Ref<Image>>> images;  // textures the parts need that no earlier tile brought: "roads/<s>.png", "walls/<p>.png", "rocks"
   long ms = 0, landmarks = 0, nParts = 0, clockHands = 0;  // clockHands: the tile's street clocks
+  std::shared_ptr<PeopleTile> people;  // beach-crowd.ts, buskers.ts, sports courts: who stands in the tile (people_port.cpp)
   std::vector<EntSpot> entSpots;  // street-entertainers.ts: the tile's acts (entertainers_port.cpp); the ride hands them to the entertainers while the tile stands
   std::vector<DinerSeat> seats;  // terraces.ts / cafe-diners.ts: the tile's taken chairs; the ride hands them to the CrowdFleet's diners while the tile stands
   std::vector<lmk::Output::Plant> lmPlants;  // landmarks.ts:1820 the library plants the landmarks this tile owns place themselves (plants.ts addPlants), planted by the same veg job
@@ -361,6 +363,7 @@ struct GroundBuilder {
   RoadSignsBuilder roadSigns;  // road-signs.ts: stop / one-way / hill / dead-end / midblock plates on posts: road_signs_port.cpp
   CemeteriesBuilder cemeteries;  // cemeteries.ts: gravestone fields and tombs inside the cemetery outlines, thin-instanced per tile: cemeteries_port.cpp
   OverheadBuilder overhead;      // overhead.ts: contact wire and poles over electric tram track: cemeteries_port.cpp
+  PeopleBuilder people;
   EntertainersBuilder entertainers;  // street-entertainers.ts: the layer's build (hotspots, big squares): entertainers_port.cpp
   TerracesBuilder terraces;  // terraces.ts: café tables and chairs (+ the diners' seats): terraces_port.cpp
   SignsBuilder signs;  // signs.ts: shop fascias, hanging blades, corner plaques / street blades, landmark plates: signs_port.cpp
@@ -399,6 +402,7 @@ struct GroundBuilder {
     try { cemeteries.init(cd, *city, root_); } catch (const std::exception& e) { UtilityFunctions::printerr(String("cemeteries: ") + e.what()); }
     try { overhead.init(cd, *city); } catch (const std::exception& e) { UtilityFunctions::printerr(String("overhead: ") + e.what()); }
     try { terraces.init(cd, *city); } catch (const std::exception& e) { UtilityFunctions::printerr(String("terraces: ") + e.what()); }
+    try { people.init(cd, *city); } catch (const std::exception& e) { UtilityFunctions::printerr(String("people: ") + e.what()); }
     try { entertainers.init(cd, *city); } catch (const std::exception& e) { UtilityFunctions::printerr(String("entertainers: ") + e.what()); }
     try { signs.init(cd, *city, root_); } catch (const std::exception& e) { UtilityFunctions::printerr(String("signs: ") + e.what()); }
     try { quick.init(cd, *city); } catch (const std::exception& e) { UtilityFunctions::printerr(String("quickmarks: ") + e.what()); }
@@ -975,6 +979,7 @@ struct GroundBuilder {
     LMS("overhead");
     try { terraces.tile(key, tx, tz, out); } catch (const std::exception& e) { out.error += std::string(" terraces ") + key + ": " + e.what(); }
     LMS("terraces");
+    try { people.tile(key, tx, tz, out); } catch (const std::exception& e) { out.error += std::string(" people ") + key + ": " + e.what(); }
     try { entertainers.tile(key, tx, tz, out); } catch (const std::exception& e) { out.error += std::string(" entertainers ") + key + ": " + e.what(); }
     LMS("entertainers");
     try { const size_t n0 = out.parts.size(); signs.tile(key, tx, tz, out); if (out.parts.size() > n0) need(out, SignsBuilder::atlasKey(), SignsBuilder::atlasPath()); } catch (const std::exception& e) { out.error += std::string(" signs ") + key + ": " + e.what(); }

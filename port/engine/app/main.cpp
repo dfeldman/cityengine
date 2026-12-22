@@ -3,6 +3,7 @@
 #include <cstdio>
 #include <thread>
 #include "app.hpp"
+#include "film.hpp"
 #include "render.hpp"
 #ifndef ENGINE_NULL
 #include "platform.hpp"
@@ -29,7 +30,7 @@ int main(int argc, char** argv) {
   auto last = std::chrono::steady_clock::now(); constexpr double FPS_MAX = 60;
   while (true) {
     const auto t = std::chrono::steady_clock::now(); const double dt = std::chrono::duration<double>(t - last).count(); last = t;
-    bool on = true; auto frame = [&] { on = app::step(dt); if (!on) return; eng::renderFrame(a.w, a.h, app::now()); app::rendered(); eng::stats.frames++; on = !godot::SceneTree::get()->quitting; };
+    bool on = true; auto frame = [&] { on = app::step(dt); if (!on) return; if (!app::film::between()) eng::renderFrame(a.w, a.h, app::now()); app::rendered(); eng::stats.frames++; on = !godot::SceneTree::get()->quitting; };
 #ifdef ENGINE_NULL
     frame();
 #else

@@ -72,6 +72,7 @@ class RidePort : public Node3D {
   double ground(double x, double z) const; std::string region() const;
   std::function<void(const std::string&)> onNote;         // hud.note: the shell shows it
   bool go_to_xz(double x, double z, double face = NAN);   // game.ts __jump: the street nearest that point; the delivery under way is forfeit. face: a heading, the nearer of the street's two ways. False: no street
+  void clear_route();
   void tour_route(bool on, double x = 0, double z = 0);   // a tour's stop as the GPS's destination, tunnels avoided, its arrival left to the guide (app/tours.cpp); false: no tour, no route
   double route_left() const; bool route_end(double& x, double& z) const;   // the GPS's route: metres (-1: none), and its end on the street
   void steer(int dir);                                    // game.ts:3614: -1 left, 1 right (a turn when the junction is near, else a step across the lane), 0 straight on, 2 turn round
@@ -93,6 +94,9 @@ class RidePort : public Node3D {
   };
   Hud hud() const;
   struct Sight { std::string name; double x, z; };
+  /** a picture's camera (tools/look.py): looking at the point (x, z), `aim` over its ground, from `dist` away on the compass side `bearing` (degrees from north: 90 = seen from the east), `up` over the ground there */
+  struct Look { bool on = false; double x = 0, z = 0, aim = 5, dist = 30, bearing = 180, up = 6, fov = 50; };
+  Look lookCam;
   std::string dataRoot() const;
   std::vector<Sight> landmarkPlaces() const;               // the landmarks placed so far
   void take_exit(double edge);                            // hud.ts onExit: one of hud().exits

@@ -16,6 +16,7 @@ constexpr int READY_FRAMES = 30, LOG_EVERY = 150;
 static struct { std::string path, at, to; double fps = 30, speed = 1, seconds = 1e18, skip = 0, kmh = 20; bool power = false; } O; static FILE* out = nullptr;
 static struct { bool placed = false, run = false, go = false, picture = false; int ready = 0, sub = 0; double wall = 0, waited = 0, s0 = 0, paceAt = 0, stallS = 0, stallM = 0, overAt = -1; long frames = 0, late = 0; } F;
 bool on() { return !O.path.empty(); }
+bool between() { return F.go && !F.picture; }
 static double num(std::map<std::string, std::string>& o, const char* k, double d) { return o.count(k) ? std::atof(o[k].c_str()) : d; }
 void init(std::map<std::string, std::string>& o) {
   if (!o.count("film")) return; O.path = o["film"]; O.at = o["film-at"]; O.to = o["film-to"]; O.fps = std::max(1.0, num(o, "film-fps", 30)); O.speed = std::max(0.05, num(o, "film-speed", 1)); O.seconds = num(o, "film-s", 1e18); O.skip = num(o, "film-skip", 0); O.kmh = num(o, "film-kmh", 20); O.power = o.count("power") > 0;

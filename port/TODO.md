@@ -1,0 +1,46 @@
+# To do: C++ port (paused by the owner 2026-12-22, about 17:30)
+
+Aim: feature parity with the TypeScript game (no Grand Theft Bicycle), then measure the browser build with everything on; if it is fast enough, C++ becomes the primary version.
+Owner's requests with ticks: `OWNER-LIST.md`. Row by row audit: `PARITY.md` (several rows still say Missing though done). Engine notes: `SOKOL.md`. Tools: `TOOLS.md`.
+
+**State at the pause:** all of `port/` is committed to master. It builds natively, and a 60 s headless ride passes in both cities. The last browser build is OLDER than sound, boulders, gamepad, streaks, landmark notes, tours, film and all the people and animals below. `port/build/engine` (the owner's copy) is older too: `cmake -S port/engine -B port/build/engine && cmake --build port/build/engine -j 4`.
+After any new source file, run the first of those two again (files are listed at configure time), or the link fails on missing symbols.
+
+## 1. Half done: finish first
+- **People and animals** (agent stopped midway; its code is in the tree, unreviewed): `godot/src/{people_port,zoo_port}.*`, `baked_people.h`, `tile_rays.h`, `geo/{people,zoo,zoo_herds,skinned_glb}.hpp`, `geo/sim/players.hpp`, tests `people`, `players`, `zoo`.
+  - Wheelchairs: seen working. Prams, skaters: built, picture not judged.
+  - Beach crowd, cable-car passengers, buskers, court players, zoo and bison: code written, NOT confirmed in a picture. In the 60 s smokes the zoo drew nothing (no zoo near the route), beach and cable counts were 0.
+  - Left: pictures of each, run the new tests, frame cost before and after, option rows, PARITY rows 25-30.
+- **Tours, delivery beacon, trailers** (agent stopped in its final checks; unreviewed): `engine/app/{tours,film}.cpp`, `geo/game/tour.hpp`, `tests/tour_test.cpp`.
+  - By its notes: tours run and end, end card and energy pictures right, trailers rendered for both cities. Sample: `/private/tmp/claude-501/s/252194635435/scratchpad/tours/trailer-paris.mp4` (temporary folder).
+  - Left: see the green drop-off beacon, final smokes, SF tour film with the display on, tours in the browser.
+- **Facade smear at a few hundred metres:** fixed in `engine/src/scene.cpp` (sharp corners are kept when far meshes are reduced) and seen in one Paris view. It costs triangles: 3.73 M to 4.69 M there. Left: frame time, SF, and the browser.
+- **Look tool** `port/tools/look.py`: works for landmarks in Paris. Left: `--ll`, `--at`, `from=` and SF not tried; small pictures exaggerate the mesh reduction (it goes by pixels), so pass a finer `--lod` for them; a load took 50-110 s on the busy machine.
+
+## 2. Not started
+- Camera keeps out of tree crowns and walls (PARITY 39)
+- Corner map; touch map button; steering by holding (weaving)
+- V: copy the view
+- Ambient occlusion and sun shadow maps (TypeScript has them on High only)
+- Crash guard; 3D signs check; SF rain at night looks very orange
+- Rider textures in the pack lists and the browser's texture cache
+- Development tools: `TOOLS.md` lists 92 that could be archived. **Ask the owner before moving any.**
+
+## 3. Written, not tested
+- Keys Z (coast), N (clear the route), Backspace, Shift with up/down, ? (key list): built, never pressed in a test
+- Gamepad: only by a simulated pad (map button, right trigger), never a real one; nor in the browser
+- Speed streaks and widening view: not seen in a picture
+- iPhone build with the new interface; settings switched during a ride in the full cities; long hands-off rides
+
+## 4. Before the verdict on the browser build
+1. Shader sweeps for both cities (`ENGINE_COLLECT=1 cityride --headless --pack-sweep --city=...`; SF about 10 min, Paris about 40). The sweeps of 2026-12-22 finished but predate the newest shaders.
+2. `J=4 bash port/engine/tools/build-web.sh`; ride both cities in the browser (`web-run.mjs "ride-smoke=90&city=..."`). Two missing shaders were reported on free rides: 85f8748b91036041, a8d15623a86ccf0e.
+3. Frame rate in the browser with everything on, GPU time included (never measured there). Earlier figure: about 3 ms of CPU a frame.
+4. `check.sh`, the native and web matrices, the Godot build, the iOS build, soaks: none run since the interface, transit and later work.
+5. Bring `SOKOL.md`, `PARITY.md` and `OWNER-LIST.md` up to date; rebuild `port/build/engine`.
+
+## Known open points
+- `packs::INDEX_URL` is localhost: needs a real address before release (uploading to R2 needs the owner's yes)
+- Paris packs untested; 20 people seen from packs against 118 from loose files
+- Browser memory rose from 1526 to 1782 MB over restarts
+- Noto Emoji licence files disagree with each other (noted in `ASSETS.md`)

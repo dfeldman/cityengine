@@ -3,7 +3,7 @@
 //   node port/tools/trailer.mjs my-trailer.json                       reel.ts's spec; a clip may carry at, to, city, kmh, set, tour, skip instead of an existing "file"
 //   node port/tools/trailer.mjs --tour=paris-seine --speed=4 --hud    a whole tour as one film, no captions
 // --cut=7 seconds of each clip in the trailer · --res=1080 (the recording's short side) · --vertical (9:16) · --quality=desktop · --speed=1 · --out=file.mp4 · --small=360 a small copy beside it · --again records clips it has already
-// --set=time=dusk,weather=rain · --game=<cityride> · clips are kept in port/build/film/ (never tools/tour-movie/out: those are the browser's)
+// --set=time=dusk,weather=rain · --kmh=20 (a tour's pace) · --dur=<seconds of a tour> · --game=<cityride> · clips are kept in port/build/film/ (never tools/tour-movie/out: those are the browser's)
 import { spawn, spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { basename, dirname, resolve } from 'node:path'
@@ -35,7 +35,7 @@ async function record(c, seconds) {
 const small = (f) => { const h = Number(arg('small', '0')); if (!h) return; const o = f.replace(/\.mp4$/, `-${h}.mp4`); spawnSync('ffmpeg', ['-v', 'error', '-y', '-i', f, '-vf', VERTICAL ? `scale=${h}:-2` : `scale=-2:${h}`, '-crf', '24', o], { stdio: 'inherit' }); console.log(`${o} ${(statSync(o).size / 1e6).toFixed(1)} MB`) }
 
 if (arg('tour')) {
-  const t = arg('tour'), city = arg('city', /^(paris|race|versailles)/.test(t) ? 'paris-centre' : 'san-francisco'), f = await record({ name: `tour-${t}-${speed}x${flag('hud') ? '-hud' : ''}`, tour: t, city }, Number(arg('dur', 'NaN')) || Infinity)
+  const t = arg('tour'), city = arg('city', /^(paris|race|versailles)/.test(t) ? 'paris-centre' : 'san-francisco'), f = await record({ name: `tour-${t}-${speed}x${flag('hud') ? '-hud' : ''}`, tour: t, city, kmh: Number(arg('kmh')) || undefined }, Number(arg('dur', 'NaN')) || Infinity)
   if (!f) process.exit(1); console.log(f); small(f); process.exit(0)
 }
 const file = process.argv.slice(2).find((a) => !a.startsWith('--')), names = arg('clips').split(',').filter(Boolean)

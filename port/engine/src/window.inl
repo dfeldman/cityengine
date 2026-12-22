@@ -114,6 +114,7 @@ static void script() {
       const int f = n / 4; auto put = [&](float k) { return [&, k](sapp_event& e) { e.num_touches = f; for (int i = 0; i < f; i++) { const float* q = v + i * 4; e.touches[i].identifier = (uintptr_t)i + 1; e.touches[i].changed = true; e.touches[i].pos_x = q[0] + (q[2] - q[0]) * k; e.touches[i].pos_y = q[1] + (q[3] - q[1]) * k; } }; };
       send(SAPP_EVENTTYPE_TOUCHES_BEGAN, put(0)); for (int i = 1; i <= 8; i++) send(SAPP_EVENTTYPE_TOUCHES_MOVED, put(i / 8.f)); send(SAPP_EVENTTYPE_TOUCHES_ENDED, put(1));
     } else if (s.act == "shot") { shot = s.arg; grabFrame = true; }
+    else if (s.act == "look") { if (!app::look(s.arg)) std::printf("DO look: cannot read \"%s\"\n", s.arg.c_str()); }
     else if (s.act == "end") leave();
     std::printf("DO %.1f %s %s | %s\n", s.t, s.act.c_str(), s.arg.c_str(), app::toolsState().c_str()); std::fflush(stdout); if (grabFrame) break;
   }

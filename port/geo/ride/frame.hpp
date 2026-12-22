@@ -63,6 +63,7 @@ class RiderFrame {
   struct Tour { std::vector<Point> left; int of = 0; };
   std::optional<Tour> tour;
   bool tourMode = false;
+  bool guided = false;          // a tour's guide is on: it says itself that a stop is reached
   bool deliveryRouted = false;  // game.ts:2192: the destination is a delivery stop; its arrival is the delivery's to announce (not the GPS's `route.length < 20`)
   double profNearestMs = 0, profPlanMs = 0;  // GP_PROFILE: the last replan
   int replans = 0, arrivals = 0, uTurns = 0, walls = 0;
@@ -133,7 +134,7 @@ class RiderFrame {
     if (destination && now - routedAt > 1000) {
       routedAt = now;
       replan();
-      if (route && route->length < 20 && !deliveryRouted && !tourMode) {  // (game.ts:3670 `&& !guide`: a tour's guide says itself that a stop is reached; tourMode is on only while there is one)
+      if (route && route->length < 20 && !deliveryRouted && !guided) {  // game.ts:3670
         if (tour && nextWaypoint()) { arrivals++; } else { arrivals++; clearRoute(); }
       }
     }

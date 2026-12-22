@@ -141,13 +141,15 @@ void ImporterMesh::generate_lods(float, float, const Array&) {
     if (const auto* C = arr[Mesh::ARRAY_CUSTOM0].as<PackedFloat32Array>(Variant::PACKED_FLOAT32_ARRAY); C && C->size() == (int64_t)nv * 4) as.push_back({C->ptr(), 4, {COLOUR_M, COLOUR_M, COLOUR_M, KIND_M}});   // (alpha is the surface's kind)
     if (const auto* C = arr[Mesh::ARRAY_COLOR].as<PackedColorArray>(Variant::PACKED_COLOR_ARRAY); C && C->size() == (int64_t)nv) as.push_back({(const float*)C->ptr(), 4, {COLOUR_M, COLOUR_M, COLOUR_M, COLOUR_M}});
     for (auto& a : as) for (int k = 0; k < a.n; k++) w.push_back(a.m[k] / scale); na = w.size(); at.resize(nv * na); size_t o = 0; for (auto& a : as) { for (size_t v = 0; v < nv; v++) for (int k = 0; k < a.n; k++) at[v * na + o + (size_t)k] = a.p[v * (size_t)a.n + (size_t)k]; o += (size_t)a.n; } }
-  // A window's edge is where the wall's and the glass's vertices share a place and differ in kind: it may shorten along itself, not wander over the wall (Protect). Seams of the normal alone (a building's corner) may go.
+  // A window's edge is where the wall's and the glass's vertices share a place and differ in kind: it may shorten along itself, not wander over the wall (Protect). So with sharp corners (below; ENGINE_LODSOFT lets them go, to compare).
   std::vector<unsigned char> lock(nv, 0);
   if (const auto* C = arr[Mesh::ARRAY_CUSTOM0].as<PackedFloat32Array>(Variant::PACKED_FLOAT32_ARRAY); C && C->size() == (int64_t)nv * 4) {
-    constexpr float KIND_STEP = 0.004f, COLOUR_STEP = 0.12f;
+    constexpr float SHARP_COS = 0.7f, KIND_STEP = 0.004f, COLOUR_STEP = 0.12f;
     std::unordered_map<uint64_t, unsigned> at0; at0.reserve(nv * 2); const float* c = C->ptr(); const Vector3* p = P->ptr(); std::vector<unsigned> rep(nv);
     for (size_t v = 0; v < nv; v++) { uint32_t b[3]; std::memcpy(b, &p[v], 12); uint64_t h = b[0] * 0x9E3779B97F4A7C15ull; h = (h ^ b[1]) * 0xBF58476D1CE4E5B9ull; h = (h ^ (h >> 29) ^ b[2]) * 0x94D049BB133111EBull; rep[v] = at0.emplace(h ^ (h >> 31), (unsigned)v).first->second; }
     std::vector<unsigned char> split(nv, 0); for (size_t v = 0; v < nv; v++) { const float *a = c + v * 4, *b = c + (size_t)rep[v] * 4; if (std::fabs(a[3] - b[3]) > KIND_STEP || std::fabs(a[0] - b[0]) + std::fabs(a[1] - b[1]) + std::fabs(a[2] - b[2]) > COLOUR_STEP) split[rep[v]] = 1; }
+    // A window's reveal: moving its corner along the flat wall costs only the reveal's small share of the averaged error, and the wall smeared at two hundred metres. Sharp corners stay on their edges too.
+    static const bool sharp = std::getenv("ENGINE_LODSOFT") == nullptr; if (sharp && N && N->size() == (int64_t)nv) for (size_t v = 0; v < nv; v++) if ((*N)[(int64_t)v].dot((*N)[rep[v]]) < SHARP_COS) split[rep[v]] = 1;
     for (size_t v = 0; v < nv; v++) if (split[rep[v]]) lock[v] = meshopt_SimplifyVertex_Protect;
   }
   size_t cur = ni; float err = 0;

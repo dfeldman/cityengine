@@ -14,6 +14,7 @@
 #include "avatarkit/ride_fit.hpp"
 #include "avatarkit/rider_view.hpp"
 #include "avatarkit/holds.hpp"
+#include "people.hpp"
 #include "../../geo/street_entertainers_clips.hpp"
 
 namespace cityport {
@@ -160,7 +161,9 @@ CrowdBody bakeCrowdBody(int i, bool cycle) {
 // crowd-baked.ts:337 variant(pram) and :260 chairVariant('chair' | 'skate')
 CrowdBody bakeRolling(int i, int gait) {
   constexpr double CHAIR_HIP_UP = 0.1, CHAIR_HIP_BACK = 0.06;   // :100 the hips over the seat's top, behind its centre
-  constexpr double FEET = 0.155;                                 // a walker's feet are this far under the kit's root
+  // The TS takes a walker's feet to be 0.155 under the kit's root and stands the pram, the board and the chair there; the baked soles are at the root itself (lowest skinned point +0.02), so on a
+  // pavement (0.15 over the ground) the TS's wheels are buried. Here they stand where the walkers' soles do.
+  constexpr double PAVED = 0.155;
   const bool pram = gait == 4, skate = gait == 5;
   const double seed = seedOf(pram ? 0xa54ff53au : skate ? 0x510e527fu : 0x3c6ef372u, i + 1);
   const AvatarSpec spec = dressedToTint(cityClothes(randomSpec(seed), seed, (pram ? 4 : skate ? 8 : 6) + i));
@@ -169,8 +172,8 @@ CrowdBody bakeRolling(int i, int gait) {
   if (pram) {
     HandleHold h; BakedStride bs = bakeStride(av, CrowdGait::Walk, [&](AvatarRig& a, int f) { if (f < 0) h.start(a); else h.apply(a); }); if (!bs.ok) return out;
     out.bake = std::move(bs.data); out.fps = bs.fps; out.stride = bs.stride;
-    const bmesh::PramMeshes p = bmesh::buildPram(h.handle.y + FEET, h.handle.z);   // :426 (built with its wheels on y = 0)
-    props = {bmesh::rigidProp(p.body, FEET, white, P_FRAME), bmesh::rigidProp(p.dark, FEET, dark, P_PLAIN)};
+    const bmesh::PramMeshes p = bmesh::buildPram(h.handle.y, h.handle.z);   // :426
+    props = {bmesh::rigidProp(p.body, 0, white, P_FRAME), bmesh::rigidProp(p.dark, 0, dark, P_PLAIN)};
   } else {
     SkateStance s; Vector3 hip; double feetZ = -1e9;
     BakedClip bc = bakeClipLoop(av, loadClips(), skate ? "Idle_Loop" : "Sitting_Idle_Loop", FRAMES, nullptr, 4, false, [&](AvatarRig& a, int f) {
@@ -180,11 +183,41 @@ CrowdBody bakeRolling(int i, int gait) {
       for (size_t v = 0; v < b.positions.size() / 3; v++) { double z = 0; for (int k = 0; k < 4; k++) { const float w = b.boneWeights[v * 4 + k]; if (w <= 0) continue; const float *m = &M[(size_t)b.boneIndices[v * 4 + k] * 16], *p = &b.positions[v * 3]; z += w * (p[0] * m[2] + p[1] * m[6] + p[2] * m[10] + m[14]); } feetZ = std::max(feetZ, z); }
     });
     if (!bc.ok) return out;
-    out.bake = std::move(bc.data); out.fps = bc.fps; out.stride = bc.loop; out.lift = skate ? FEET : bmesh::CH_SEAT_Y + CHAIR_HIP_UP - hip.y;
-    if (skate) { const bmesh::SkateboardMeshes b = bmesh::buildSkateboard(); props = {bmesh::rigidProp(b.deck, out.lift, white, P_FRAME), bmesh::rigidProp(b.gear, out.lift, {0.78, 0.76, 0.7}, P_PLAIN)}; }
-    else { const bmesh::WheelchairMeshes c = bmesh::buildWheelchair(hip.x, hip.z + CHAIR_HIP_BACK + bmesh::CH_SEAT_D / 2 - 0.06, true, feetZ - 0.1); props = {bmesh::rigidProp(c.frame, out.lift, white, P_FRAME), bmesh::rigidProp(c.dark, out.lift, dark, P_PLAIN)}; }
+    out.bake = std::move(bc.data); out.fps = bc.fps; out.stride = bc.loop; const double seat = skate ? 0 : bmesh::CH_SEAT_Y + CHAIR_HIP_UP - hip.y; out.lift = PAVED + seat;
+    if (skate) { const bmesh::SkateboardMeshes b = bmesh::buildSkateboard(); props = {bmesh::rigidProp(b.deck, seat, white, P_FRAME), bmesh::rigidProp(b.gear, seat, {0.78, 0.76, 0.7}, P_PLAIN)}; }
+    else { const bmesh::WheelchairMeshes c = bmesh::buildWheelchair(hip.x, hip.z + CHAIR_HIP_BACK + bmesh::CH_SEAT_D / 2 - 0.06, true, feetZ - 0.1); props = {bmesh::rigidProp(c.frame, seat, white, P_FRAME), bmesh::rigidProp(c.dark, seat, dark, P_PLAIN)}; }
   }
   mergeInto(out, g, spec, props); out.ok = true; return out;
+}
+
+namespace {
+// a body in one clip over FRAMES frames, resting on its lowest skinned point (beach-crowd.ts variant, cable-riders.ts variant, buskers.ts variant)
+CrowdBody bakeStill(int index, const AvatarSpec& spec, const ClipSet& set, const std::string& clip, double maxLoop, const std::function<void(AvatarRig&, int)>& each = nullptr) {
+  CrowdBody out; out.index = index; const AvatarGeometry g = buildAvatarGeometry(spec, Quality::Low); AvatarRig av(g.rig);
+  BakedClip bc = bakeClipLoop(av, set, clip, FRAMES, nullptr, maxLoop, false, each); if (!bc.ok) return out;
+  double low = 1e9; for (int f = 0; f <= FRAMES; f += 4) low = std::min(low, ride_fit_ts::skinnedLowY(g.body, bc.data.data() + (size_t)f * BONE_MATRIX_FLOATS));
+  out.lowestY = low; out.lift = std::isfinite(low) ? -low : 0.155; mergeInto(out, g, spec); out.bake = std::move(bc.data); out.fps = bc.fps; out.pace = 1; out.stride = bc.loop; out.ok = true; return out;
+}
+}  // namespace
+CrowdBody bakeBeachBody(int i) {
+  static const ClipSet set = [] { ClipSet s = loadClips(); addLoungeClips(s); return s; }();
+  AvatarSpec spec = beachSpec(seedOf(0x2545f491u, i + 1)); spec.skin.color = "#dc9c70"; spec.hair.color = "#ffffff"; for (auto& c : spec.clothes) c.color = "#ffffff";
+  return bakeStill(500 + i, spec, set, LOUNGE_CLIPS()[(size_t)i % 4], 4);
+}
+CrowdBody bakeCableBody(int i) { const double seed = seedOf(0x3c6ef372u, i + 1); return bakeStill(520 + i, dressedToTint(cityClothes(randomSpec(seed), seed, 2 + i)), loadClips(), i % 2 == 0 ? "Idle_Loop" : "Sitting_Idle_Loop", 4); }
+CrowdBody bakeBuskerBody(int kind) {
+  namespace se = geo::street_entertainers; namespace pb = geo::people::busk; constexpr double PAST_WRIST = 0.06;   // buskers.ts:479 the grip is a little past the wrist
+  static const ClipSet set = [] {   // buskers.ts:121 POSES
+    ClipSet s = loadClips(); const double TAU = 2 * M_PI;
+    se::deriveLimbs(s, "Idle_Loop", "Busk_Guitar", [TAU](double t) { const double k = geo::jsSin(TAU * pb::STRUM_N * t) * 0.22; return se::Dirs{{"upperArm.R", {0.15, -0.9, 0.3}}, {"forearm.R", {-0.8, -0.2 + k, 0.55}}, {"upperArm.L", {0.3, -0.75, 0.6}}, {"forearm.L", {0.55, 0.12, 0.85}}}; });
+    se::deriveLimbs(s, "Idle_Loop", "Busk_Accordion", [TAU](double t) { const double o = geo::jsSin(TAU * pb::BELLOWS_N * t) * 0.25; return se::Dirs{{"upperArm.R", {0.3, -0.85, 0.35}}, {"forearm.R", {0.05 + o, 0.15, 1}}, {"upperArm.L", {0.3, -0.85, 0.35}}, {"forearm.L", {0.05 + o, 0.15, 1}}}; });
+    se::deriveLimbs(s, "Idle_Loop", "Busk_Trumpet", [TAU](double t) { const double b = geo::jsSin(TAU * pb::BOB_N * t) * 0.05; return se::Dirs{{"upperArm.R", {0.3, -0.85, 0.4}}, {"forearm.R", {-0.35, 0.8 + b, 0.5}}, {"upperArm.L", {0.3, -0.85, 0.4}}, {"forearm.L", {-0.35, 0.75 + b, 0.5}}}; });
+    return s;
+  }();
+  static const char* CLIP[4] = {"Busk_Guitar", "Busk_Accordion", "Busk_Trumpet", "Idle_Loop"}; const double seed = seedOf(0x51ed270bu, kind + 3); Vector3 p[5];
+  CrowdBody out = bakeStill(530 + kind, dressedToTint(cityClothes(randomSpec(seed), seed, 23 + kind)), set, CLIP[kind], 6, [&](AvatarRig& a, int f) { if (f) return; const PosedNodes n(a); static const char* B[5] = {"hand.R", "hand.L", "head", "forearm.R", "forearm.L"}; for (int k = 0; k < 5; k++) p[k] = n.at[(size_t)boneIndex(B[k])]; });
+  auto past = [&](const Vector3& h, const Vector3& fo) { Vector3 d = h.subtract(fo); d.normalize(); return h.add(d.scale(PAST_WRIST)); }; const Vector3 q[5] = {past(p[0], p[3]), past(p[1], p[4]), p[2], p[3], p[4]}; double* o[5] = {out.entHandR, out.entHandL, out.entHead, out.entHips, out.entHub};
+  for (int k = 0; k < 5; k++) { o[k][0] = q[k].x; o[k][1] = q[k].y; o[k][2] = q[k].z; } return out;
 }
 
 CrowdBody bakeDinerBody(int i) {

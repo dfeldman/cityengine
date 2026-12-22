@@ -1,0 +1,176 @@
+// people_port.cpp — see people_port.h
+#include "ground_port.h"  // first: the geo headers behind it (see layers_port.cpp)
+#include "people_port.h"
+#include "baked_people.h"
+#include "quality.h"
+#include "tile_rays.h"
+#include "../../geo/people.hpp"
+#include "../../geo/sim/players.hpp"
+
+#include <atomic>
+#include <chrono>
+#include <cstdio>
+#include <cstdlib>
+#include <deque>
+#include <map>
+#include <mutex>
+#include <set>
+#include <thread>
+
+namespace gpl = geo::people;
+
+namespace gp {
+using namespace godot;
+struct PeopleTile { gpl::beach::Tile beach; std::vector<gpl::busk::Busk> busks; std::vector<geo::PackedCourt> courts; };
+
+namespace {
+bool envOn(const char* n) { const char* v = std::getenv(n); return v && *v && std::string(v) != "0"; }
+double nowMs() { return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
+constexpr double REPICK = 15;       // the people in range are picked again when the rider has moved this far (buskers.ts:72)
+constexpr double LOG_S = 5, COURTS_NEAR = 160;   // game.ts:4157 city.courtsNear(at, 160)
+}  // namespace
+
+// ================================================================ worker side
+struct PeopleBuilder::Impl { const geo::CityData* cd = nullptr; geo::City* city = nullptr; bool on = true, debug = false; std::string region; std::unique_ptr<gpl::beach::ShoreFrame> shore; std::vector<geo::beachsurf::Zone> zones; };
+PeopleBuilder::PeopleBuilder() {}
+PeopleBuilder::~PeopleBuilder() {}
+void PeopleBuilder::init(const geo::CityData& cd, geo::City& city) {
+  I.reset(new Impl()); Impl& m = *I; m.cd = &cd; m.city = &city; m.on = !envOn("GP_NOPEOPLE") && !envOn("GP_NOEXTRAS"); m.debug = envOn("GP_PEOPLEDEBUG"); m.region = cd.regionId.empty() ? "paris" : cd.regionId;
+  if (!m.on || !gq::cfg().beachCrowd) return;
+  const auto s = geo::beachsurf::indexShore(cd.index); if (!s.has) return;
+  const auto runs = s.runs("beach"); if (runs.empty()) return;   // game.ts:996 beachShore.length
+  m.shore.reset(new gpl::beach::ShoreFrame(runs)); m.zones = s.zones;
+}
+void PeopleBuilder::tile(const std::string& key, int tx, int tz, TileGround& out) {
+  if (!I || !I->on) return;
+  Impl& m = *I; const geo::TileData* own = m.cd->tileAt(key); if (!own) return;
+  const double T = m.cd->TILE, x0 = tx * T, z0 = tz * T; geo::Terrain& terrain = *m.city->terrain; auto t = std::make_shared<PeopleTile>();
+  if (m.shore) t->beach = gpl::beach::layerBuild(*own, x0, z0, x0 + T, z0 + T, *m.shore, m.zones, [&](double x, double z) { return terrain.rawHeightAt(x, z); });
+  if (gq::cfg().buskers) {
+    std::vector<const geo::PackedEdge*> around;
+    for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) if (dx || dz) if (const geo::TileData* n = m.cd->tileAt(geo::tileKeyStr(tx + dx, tz + dz))) for (const geo::PackedEdge& e : n->edges) around.push_back(&e);
+    std::vector<gpl::busk::Busk> all = gpl::busk::layerBuild(*own, around, m.region, [&](double x, double z) { return terrain.heightAt(x, z); });
+    if (!all.empty()) {   // buskers.ts:612 clear: nothing standing where they, their case and their listeners would be (this tile's own parts; the TS rays the whole scene)
+      TileRays rays(out.parts, x0, z0, x0 + T, z0 + T);
+      for (const auto& b : all) { double p[5][2]; gpl::busk::clearPoints(b, p); rays.prepare(b.x, b.z, 1.2); bool ok = true; for (auto& q : p) { const double g = terrain.heightAt(q[0], q[1]), y = rays.top(q[0], q[1], g - 30, g + 30); ok = ok && !(y > g + gpl::busk::CLEAR_H); } if (ok) t->busks.push_back(b); }
+    }
+  }
+  if (gq::cfg().courtPlayers) t->courts = own->courts;
+  if (m.debug) {
+    for (const auto& b : t->busks) std::fprintf(stderr, "BUSK %d x=%.1f y=%.1f z=%.1f yaw=%.2f\n", b.what, b.x, b.y, b.z, b.yaw);
+    if (!t->beach.people.empty()) { const auto& p = t->beach.people[t->beach.people.size() / 2]; std::fprintf(stderr, "BEACH %s n=%zu props=%zu x=%.1f y=%.1f z=%.1f yaw=%.2f\n", key.c_str(), t->beach.people.size(), t->beach.props.size(), p.x, p.y, p.z, p.yaw); }
+    for (const auto& c : t->courts) std::fprintf(stderr, "COURT %s x=%.1f z=%.1f heading=%.2f len=%.1f\n", c.sport.c_str(), c.x, c.z, c.heading, c.len);
+  }
+  if (!t->beach.people.empty() || !t->beach.props.empty() || !t->busks.empty() || !t->courts.empty()) out.people = t;
+}
+
+// ================================================================ main side
+namespace {
+enum Group { BEACH = 0, CABLE, BUSK, NGROUPS };
+constexpr int BODIES[NGROUPS] = {gpl::beach::BODIES, gpl::cable::BODIES, gpl::busk::NKINDS};
+const char* GROUP_NAME[NGROUPS] = {"beach", "cable", "busk"};
+
+// life.ts:118 ballModel: a metre across, eight round and four up, faceted
+geo::MeshBuilder ballModel() {
+  geo::MeshBuilder o; const int SEG = 8, RINGS = 4; auto pt = [&](int i, int j) { const double a = ((double)i / SEG) * M_PI * 2, b = ((double)j / RINGS) * M_PI; return geo::V3{std::sin(b) * std::cos(a) * 0.5, std::cos(b) * 0.5, std::sin(b) * std::sin(a) * 0.5}; };
+  for (int j = 0; j < RINGS; j++) for (int i = 0; i < SEG; i++) { const geo::V3 q[4] = {pt(i, j + 1), pt(i + 1, j + 1), pt(i + 1, j), pt(i, j)}; geo::V3 c = {0, 0, 0}; for (auto& v : q) for (int k = 0; k < 3; k++) c[(size_t)k] += v[(size_t)k]; const double l = std::hypot(std::hypot(c[0], c[1]), c[2]); for (double& x : c) x /= l; o.quad({q[0], q[1], q[2], q[3]}, c, gpl::busk::QUV, {1, 1, 1}, 1); }
+  return o;
+}
+
+struct Fleet {
+  Node3D* node = nullptr; uint64_t rootId = 0; BakedShader sh; std::map<long, std::shared_ptr<PeopleTile>> tiles;
+  std::vector<BakedBody> body[NGROUPS]; bool asked[NGROUPS] = {}; int built = 0, failed = 0;
+  std::mutex mu; struct Done { int g; cityport::CrowdBody second; Ref<Image> hair; }; std::deque<Done> done; std::set<std::string> hairRead; std::deque<std::pair<int, int>> jobs; std::thread worker; std::atomic<bool> stop{false}, busy{false};
+  Fleetlet beachProp[gpl::beach::NPROPS]; bool beachOpen = false, dirty = true; double atX = 1e18, atZ = 1e18;
+  Fleetlet held[3][2], ground[3], balls; bool heldOpen[3] = {}, groundOpen = false, ballOpen = false; gpl::busk::Accordion acc; std::vector<gpl::busk::Drawn> near; std::vector<int> nearWhat;
+  geo::sim::players::CourtPlayers players; double time = 0, logAt = 0, msMax = 0, msSum = 0; long msN = 0; int nPlayers = 0, maxDrawn[NGROUPS + 1] = {};
+  ~Fleet() { join(); }
+  void join() { stop = true; if (worker.joinable()) worker.join(); }
+
+  void open(Node3D* root) { rootId = root->get_instance_id(); node = memnew(Node3D); node->set_name("people"); root->add_child(node); sh.open(); for (int g = 0; g < NGROUPS; g++) body[g].resize((size_t)BODIES[g]); }
+  void want(int g) {   // bake a group's bodies, once
+    if (asked[g]) return; asked[g] = true; { std::lock_guard<std::mutex> l(mu); for (int i = 0; i < BODIES[g]; i++) jobs.push_back({g, i}); if (busy) return; busy = true; }
+    if (worker.joinable()) worker.join();
+    worker = std::thread([this]() {
+      while (!stop) { std::pair<int, int> j; { std::lock_guard<std::mutex> l(mu); if (jobs.empty()) { busy = false; return; } j = jobs.front(); jobs.pop_front(); }
+        cityport::CrowdBody b = j.first == BEACH ? cityport::bakeBeachBody(j.second) : j.first == CABLE ? cityport::bakeCableBody(j.second) : cityport::bakeBuskerBody(j.second);
+        b.entKind = j.second; Ref<Image> hr; if (hairRead.insert(b.hairTexture).second) hr = BakedShader::readHair(b.hairTexture); std::lock_guard<std::mutex> l(mu); done.push_back({j.first, std::move(b), hr}); }
+    });
+  }
+  void adopt() {
+    Done d; { std::lock_guard<std::mutex> l(mu); if (done.empty()) return; d = std::move(done.front()); done.pop_front(); }
+    if (!d.second.ok) { failed++; if (d.hair.is_valid()) sh.addHair(d.second.hairTexture, d.hair); return; }
+    sh.addHair(d.second.hairTexture, d.hair); const int g = d.g, i = d.second.entKind; body[g][(size_t)i].adopt(d.second, sh, node, (std::string(GROUP_NAME[g]) + std::to_string(i)).c_str()); built++; dirty = true;
+    if (g == BUSK && i < 3) {   // buskers.ts:423 the instrument at the body's own hands: the part that takes the busker's colour, and the rest
+      auto V = [](const double* p) { return gpl::Vector3(p[0], p[1], p[2]); }; const gpl::busk::Grip gr{V(d.second.entHandR), V(d.second.entHandL), V(d.second.entHead), V(d.second.entHips), V(d.second.entHub)};
+      if (i == gpl::busk::ACCORDION) acc = gpl::busk::accordionMesh(gr); const geo::MeshBuilder m = i == gpl::busk::GUITAR ? gpl::busk::guitarMesh(gr) : i == gpl::busk::TRUMPET ? gpl::busk::trumpetMesh(gr) : acc.mesh;
+      for (int k = 0; k < 2; k++) if (i != gpl::busk::TRUMPET || k == 0) held[i][k].open(node, propArrayMesh(m, sh.props, k), false, k ? "busk.tinted" : "busk.fixed");
+      heldOpen[i] = true;
+    }
+  }
+
+  void beach(double x, double z) {   // beach-crowd.ts:277: the buffers are laid out again only when the people in range change
+    const double R = gq::cfg().beachCrowdRange; for (auto& b : body[BEACH]) b.f.used = 0; for (auto& p : beachProp) p.used = 0;
+    for (const auto& kv : tiles) { for (const auto& p : kv.second->beach.people) if (std::hypot(p.x - x, p.z - z) < R) { BakedBody& b = body[BEACH][(size_t)p.variant]; if (b.ok) b.put(p); }
+      for (const auto& p : kv.second->beach.props) if (std::hypot(p.x - x, p.z - z) < R) { float* d = beachProp[p.prop].add(); const double at[3] = {p.x, p.y, p.z}; for (int r = 0; r < 3; r++) { for (int c = 0; c < 3; c++) d[r * 4 + c] = (float)p.col[(size_t)c][(size_t)r]; d[r * 4 + 3] = (float)at[r]; } tintProp(d, {1, 1, 1}); } }
+    for (auto& b : body[BEACH]) if (b.ok) b.f.flush(); for (auto& p : beachProp) p.flush();
+  }
+  void pickBuskers(double x, double z, const HeightAt& h) {   // buskers.ts:641 in hash order, so the spacing keeps the same ones whichever tiles they came from
+    std::vector<const gpl::busk::Busk*> all, kept; const double R = gq::cfg().buskerRange; for (const auto& kv : tiles) for (const auto& b : kv.second->busks) if (std::hypot(b.x - x, b.z - z) < R) all.push_back(&b);
+    std::stable_sort(all.begin(), all.end(), [](auto* a, auto* b) { return a->h < b->h; }); near.clear(); nearWhat.clear();
+    for (auto* b : all) { bool ok = true; for (auto* o : kept) ok = ok && std::hypot(o->x - b->x, o->z - b->z) >= gpl::busk::SPACING; if (ok) { kept.push_back(b); near.push_back(gpl::busk::layout(*b, h)); nearWhat.push_back(b->what); } }
+  }
+  void buskers() {   // buskers.ts:655
+    if (!groundOpen) { if (near.empty()) return; for (int k = 0; k < 3; k++) ground[k].open(node, propArrayMesh(gpl::busk::groundMesh(k), sh.props), false, "busk.ground"); groundOpen = true; }
+    for (auto& b : body[BUSK]) b.f.used = 0; for (auto& p : ground) p.used = 0; for (auto& h : held) for (auto& p : h) p.used = 0;
+    for (size_t i = 0; i < near.size(); i++) {
+      const int w = nearWhat[i]; BakedBody& b = body[BUSK][(size_t)w]; if (!b.ok) continue; const auto& d = near[i]; b.put(d.who); const auto& q = d.who;
+      for (int k = 0; k < 2; k++) if (heldOpen[w] && held[w][k].node) { float* o = held[w][k].add(); if (w == gpl::busk::ACCORDION) { const double c = std::cos(q.yaw), s = std::sin(q.yaw), ax = acc.centre.x, az = acc.centre.z; yawAt(o, q.x + ax * c + az * s, q.y + b.lift + acc.centre.y, q.z - ax * s + az * c, q.yaw, gpl::busk::bellows(acc.width, q.phase, time, b.fps)); } else yawAt(o, q.x, q.y + b.lift, q.z, q.yaw); tintProp(o, k ? d.held : gpl::busk::ONE); }
+      float* o = ground[w].add(); yawAt(o, d.ground.x, d.ground.y, d.ground.z, d.ground.yaw); tintProp(o, gpl::busk::ONE); if (body[BUSK][gpl::busk::CROWD].ok) for (const auto& p : d.crowd) body[BUSK][gpl::busk::CROWD].put(p);
+    }
+    for (auto& b : body[BUSK]) if (b.ok) b.f.flush(); for (auto& p : ground) p.flush(); for (auto& h : held) for (auto& p : h) if (p.node) p.flush();
+  }
+  void cable(double x, double z, const std::vector<CableCar>& cars) {   // cable-riders.ts:138
+    const double R = gq::cfg().cableRiderRange; for (auto& b : body[CABLE]) b.f.used = 0;
+    for (const CableCar& c : cars) { if (c.kind != gpl::cable::CABLE || std::hypot(c.x - x, c.z - z) > R) continue; want(CABLE); gpl::cable::riders(c.x, c.y, c.z, c.heading, c.pitch, c.len, c.seed, [&](const gpl::PersonAt& p) { BakedBody& b = body[CABLE][(size_t)p.variant]; if (b.ok) b.put(p); }); }
+    for (auto& b : body[CABLE]) if (b.ok) b.f.flush();
+  }
+
+  void tick(double dt, double x, double z, const std::vector<CableCar>& cars, const HeightAt& h) {
+    const double t0 = nowMs(); time += dt; adopt();
+    if (std::hypot(x - atX, z - atZ) > REPICK) { atX = x; atZ = z; dirty = true; }
+    if (dirty) {
+      dirty = false; bool any = false; for (const auto& kv : tiles) any = any || !kv.second->beach.props.empty();
+      if (any && !beachOpen) { beachOpen = true; want(BEACH); for (int i = 0; i < gpl::beach::NPROPS; i++) beachProp[i].open(node, propArrayMesh(gpl::beach::propMesh(i), sh.props), false, "beach.prop"); }
+      if (beachOpen) beach(x, z);
+      pickBuskers(x, z, h); if (!near.empty()) want(BUSK);
+    }
+    buskers(); if (gq::cfg().cableRiders) cable(x, z, cars);
+    for (auto& g : body) for (auto& b : g) if (b.ok && b.f.used) b.mat->set_shader_parameter("crowd_time", (float)time);
+    int n[NGROUPS] = {}; long tris = 0; for (int g = 0; g < NGROUPS; g++) { for (auto& b : body[g]) { n[g] += b.f.used; tris += b.f.used * b.f.tris; } maxDrawn[g] = std::max(maxDrawn[g], n[g]); } maxDrawn[NGROUPS] = std::max(maxDrawn[NGROUPS], nPlayers);
+    if (auto* sp = shotSpots()) for (int g = 0; g < NGROUPS; g++) { auto& v = (*sp)[GROUP_NAME[g]]; v.clear(); if (g == BUSK) { for (const auto& d : this->near) v.push_back({d.who.x, d.who.y, d.who.z, d.who.yaw}); continue; } for (auto& b : body[g]) for (int k = 0; k < b.f.used; k++) { const float* q = b.f.buf.ptr() + (int64_t)k * b.f.stride; v.push_back({q[3], q[7] - b.lift, q[11], std::atan2(q[2], q[10])}); } }
+    const double ms = nowMs() - t0; msMax = std::max(msMax, ms); msSum += ms; msN++;
+    if (time - logAt >= LOG_S && gq::rideLog()) { logAt = time; std::fprintf(stderr, "RIDE-PEOPLE bodies=%d failed=%d beach=%d cable=%d busk=%d players=%d tris=%ld max=%d,%d,%d,%d ms_max=%.3f ms_avg=%.3f\n", built, failed, n[BEACH], n[CABLE], n[BUSK], nPlayers, tris, maxDrawn[0], maxDrawn[1], maxDrawn[2], maxDrawn[3], msMax, msSum / (double)msN); }
+  }
+  void courts(double dt, double x, double z, const std::function<void(const geo::sim::Walker&)>& draw, const HeightAt& h) {
+    std::vector<geo::PackedCourt> cs; std::set<std::pair<long, long>> seen; for (const auto& kv : tiles) for (const auto& c : kv.second->courts) if (std::fabs(c.x - x) < COURTS_NEAR && std::fabs(c.z - z) < COURTS_NEAR && seen.insert({std::lround(c.x * 10), std::lround(c.z * 10)}).second) cs.push_back(c);
+    const auto ws = players.update(dt, {x, z}, cs); nPlayers = (int)ws.size(); for (const auto* w : ws) draw(*w); if (auto* sp = shotSpots()) { auto& v = (*sp)["player"]; v.clear(); for (const auto* w : ws) v.push_back({w->at.x, h(w->at.x, w->at.z), w->at.z, w->heading}); }
+    if (players.balls.empty() && !ballOpen) return; if (!ballOpen) { ballOpen = true; balls.open(node, propArrayMesh(ballModel(), sh.props), false, "court.balls"); }
+    balls.used = 0; for (const auto& b : players.balls) { float* d = balls.add(); yawAt(d, b.x, h(b.x, b.z) + b.y, b.z, 0); d[0] = d[5] = d[10] = (float)b.d; tintProp(d, b.colour); } balls.flush();
+  }
+};
+
+Fleet* g_fleet = nullptr;   // replaced when the ride's root changes, never destroyed (as entertainers_port.cpp's)
+Fleet* fleetFor(Node3D* root) {
+  if (g_fleet && g_fleet->rootId != (uint64_t)root->get_instance_id()) { g_fleet->join(); g_fleet = nullptr; }
+  if (!g_fleet) { g_fleet = new Fleet(); g_fleet->open(root); }
+  return g_fleet;
+}
+bool off() { static const bool o = envOn("GP_NOPEOPLE") || envOn("GP_NOEXTRAS"); return o; }
+}  // namespace
+
+void peopleSetTile(Node3D* root, long key, const std::shared_ptr<PeopleTile>& t) { if (!root || off()) return; Fleet* f = fleetFor(root); if (t) { f->tiles[key] = t; f->dirty = true; } else if (f->tiles.erase(key)) f->dirty = true; }
+void peopleDropTile(Node3D* root, long key) { if (!root || !g_fleet || g_fleet->rootId != (uint64_t)root->get_instance_id()) return; if (g_fleet->tiles.erase(key)) g_fleet->dirty = true; }
+void peopleTick(Node3D* root, double dt, double x, double z, const std::vector<CableCar>& cars, const HeightAt& h) { if (root && !off()) fleetFor(root)->tick(dt, x, z, cars, h); }
+void courtPlayersTick(Node3D* root, double dt, double x, double z, const std::function<void(const geo::sim::Walker&)>& draw, const HeightAt& h) { if (root && !off() && gq::cfg().courtPlayers) fleetFor(root)->courts(dt, x, z, draw, h); }
+}  // namespace gp

@@ -106,6 +106,15 @@ struct Cfg {
   double signRange = 2;         // signs.ts:399 range: tiles from the camera's tile that show their signs (the shader hides the rest)
   int signLetters = 1;          // 0 = boards without lettering (glyph quads off)
   bool crowdExtras = true;      // crowd-baked.ts `extras`: wheelchair users, pram pushers and skateboarders among the strangers (crowd_port.cpp; 6 more bodies); off: they walk or run like the rest
+  bool beachCrowd = true;       // beach-crowd.ts: people on towels and their umbrellas on the sandy beaches (people_port.cpp); bodies baked at the first beach
+  double beachCrowdRange = 400; // port-only: loungers further than this from the eye are not drawn (the TS draws every one of the loaded tiles)
+  bool cableRiders = true;      // cable-riders.ts: passengers on the cable cars (people_port.cpp)
+  double cableRiderRange = 220; // cable-riders.ts RANGE
+  bool buskers = true;          // buskers.ts: guitar, accordion and trumpet on the pavements (people_port.cpp)
+  double buskerRange = 110;     // buskers.ts RANGE
+  bool courtPlayers = true;     // sim/players.ts: the games on the sports courts (people_port.cpp; the bodies are the street crowd's runners)
+  bool zoo = true;              // zoo.ts: zoo animals, the bison, swans, deer (zoo_port.cpp); loaded when the rider comes near
+  double zooRange = 700;        // zoo.ts DRAW: a herd further than this is neither drawn nor moved
   bool cafeDiners = true;       // cafe-diners.ts: bodies in the terraces' taken chairs (crowd_port.cpp; needs terraces)
   int cafeDinerBodies = 5;      // cafe-diners.ts VARIANTS: seated bodies baked (each a full kit body)
   int cafeDinerMax = 100000;    // most diners drawn at once, nearest first (the TS draws every one within cafeDinerRange)
@@ -172,6 +181,7 @@ inline Cfg mobile() {
   c.cliffBlockShare = 0.4;      // half the crags (10 tris each): the rock cells stay
   c.blobRange = 70;
   c.leafNear = 14; c.leafFar = 40;  // the fleck noise is the costly fragment work: close only, a plain ellipse beyond
+  c.beachCrowdRange = 90; c.cableRiderRange = 60; c.buskerRange = 60; c.zooRange = 250;  // a phone: the nearest only
   c.crowdExtras = false;        // crowd-baked.ts:223: six more kit bodies
   c.litter = false; c.leafShade = 0; c.lmShadow = 0;  // game.ts:329 tier.ao false (phone, Auto) adds 'shadows' to off: city.ts:7019 lays no baked shade; the blobs (life.ts) stay, nearer
   c.lmShadowMaxParts = 120;     // fewer, coarser hulls: a model of many small parts casts one hull
@@ -213,6 +223,8 @@ inline bool setField(Cfg& c, const std::string& k, double v) {
   else if (k == "grass") c.grass = (int)v; else if (k == "grassNear") c.grassNear = (int)v;
   else if (k == "boulders") c.boulders = v != 0;
   else if (k == "litter") c.litter = v != 0;
+  else if (k == "beachCrowd") c.beachCrowd = v != 0; else if (k == "beachCrowdRange") c.beachCrowdRange = v; else if (k == "cableRiders") c.cableRiders = v != 0; else if (k == "cableRiderRange") c.cableRiderRange = v;
+  else if (k == "buskers") c.buskers = v != 0; else if (k == "buskerRange") c.buskerRange = v; else if (k == "courtPlayers") c.courtPlayers = v != 0; else if (k == "zoo") c.zoo = v != 0; else if (k == "zooRange") c.zooRange = v;
   else if (k == "crowdExtras") c.crowdExtras = v != 0;
   else if (k == "affiches") c.affiches = v != 0;
   else if (k == "mosaics") c.mosaics = v != 0; else if (k == "mosaicSquare") c.mosaicSquare = v;

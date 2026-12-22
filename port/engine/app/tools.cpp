@@ -164,16 +164,19 @@ bool rideKey(int k, bool down, int mods) {
   if (down && !command && !look3.on && !(hidden() && k == SAPP_KEYCODE_T) && transitKey(k)) return true;   // B, T, a travel card's numbers, Esc aboard
   if (look3.on) { const int i = k == SAPP_KEYCODE_W || k == SAPP_KEYCODE_UP ? 0 : k == SAPP_KEYCODE_S || k == SAPP_KEYCODE_DOWN ? 1 : k == SAPP_KEYCODE_A || k == SAPP_KEYCODE_LEFT ? 2 : k == SAPP_KEYCODE_D || k == SAPP_KEYCODE_RIGHT ? 3 : k == SAPP_KEYCODE_Q ? 4 : k == SAPP_KEYCODE_E ? 5 : -1; if (i >= 0 && !command) { look3.keys[i] = down; return true; } }
   { bool &l = leftKey, &r = rightKey; const bool L = k == SAPP_KEYCODE_LEFT || k == SAPP_KEYCODE_A, R = k == SAPP_KEYCODE_RIGHT || k == SAPP_KEYCODE_D; if ((L || R) && !command) { (L ? l : r) = down; ride->hold((int)r - (int)l); if (down) ride->steer(L ? -1 : 1); return true; } }
-  if (!down || command) return false;
+  if (k == SAPP_KEYCODE_Z && !command) { static double was = -1; if (down && was < 0) { was = ride->get_power(); ride->set_power(0); } else if (!down && was >= 0) { if (ride->get_power() <= 0) ride->set_power(was); was = -1; } return true; }   // held: coast (controls.ts)
+  if (!down || command) return false; const int big = mods & 2 ? 4 : 1;
   switch (k) {
     case SAPP_KEYCODE_Y: if (!ride->accept()) note("No order waiting"); return true; case SAPP_KEYCODE_X: note(ride->decline() ? "Order declined" : "No order to decline"); return true; case SAPP_KEYCODE_E: ride->eat(); return true;
     case SAPP_KEYCODE_H: ride->firstPerson = !ride->firstPerson; settings::set("view", std::string(ride->firstPerson ? "first" : "chase")); note(ride->firstPerson ? "First-person view" : "Chase view"); return true;
     case SAPP_KEYCODE_I: { const bool on = settings::get("facts", 1.0) <= 0; settings::set("facts", on ? 1.0 : 0.0); note(on ? "Landmark notes" : "Landmark notes off"); return true; }
     case SAPP_KEYCODE_K: tap('k'); return true; case SAPP_KEYCODE_S: ride->steer(0); return true; case SAPP_KEYCODE_U: ride->steer(2); return true;
-    case SAPP_KEYCODE_UP: tap('+'); return true; case SAPP_KEYCODE_DOWN: tap('-'); return true;
+    case SAPP_KEYCODE_UP: for (int i = 0; i < big; i++) tap('+'); return true; case SAPP_KEYCODE_DOWN: for (int i = 0; i < big; i++) tap('-'); return true;
+    case SAPP_KEYCODE_BACKSPACE: ride->steer(2); return true;
+    case SAPP_KEYCODE_N: { double x, z; if (!ride->destination(x, z)) note("No route to clear"); else { ride->clear_route(); note("Route cleared"); } return true; }
     case SAPP_KEYCODE_SPACE: case SAPP_KEYCODE_P: pause(!look3.on); return true;
     case SAPP_KEYCODE_ESCAPE: if (look3.on) pause(false); else menu::open(); return true;
-    case SAPP_KEYCODE_M: mapOpen(false); return true; case SAPP_KEYCODE_SLASH: case SAPP_KEYCODE_G: mapOpen(true); swallow = true; return true;
+    case SAPP_KEYCODE_M: mapOpen(false); return true; case SAPP_KEYCODE_SLASH: if (mods & 2) { menu::openKeys(); return true; } [[fallthrough]]; case SAPP_KEYCODE_G: mapOpen(true); swallow = true; return true;
     case SAPP_KEYCODE_J: paths = !paths; note(paths ? "Paths: blue ride, green foot, red no bikes, orange the route" : "Paths off"); return true;
     case SAPP_KEYCODE_C: { const auto p = ride->place(); if (!p.ok) return true; const std::string t = placeText(p.lat, p.lon); if (clip) clip(t); note("Copied " + t); return true; }
     case SAPP_KEYCODE_F3: case SAPP_KEYCODE_GRAVE_ACCENT: dev = !dev; settings::set("dev", (double)dev); if (!dev) eng::hudPlace(SLOT_DEV, 0, 0, false); return true;
@@ -199,7 +202,7 @@ static std::string mapQuery() {
 }
 extern double uiUs;
 std::string toolsState() {   // for the scripted window test
-  if (!ride) return "no ride"; const auto p = ride->place(); char b[600]; std::snprintf(b, sizeof b, "ready=%d paused=%d map=%d paths=%d panel=%d place=%.5f,%.5f look=%.0f,%.0f,%.0f dist=%.0f yaw=%.2f power=%.0f first=%d q=[%s]", (int)ride->is_ready(), (int)look3.on, (int)mapOn(), (int)paths, (int)dev, p.lat, p.lon, look3.at.x, look3.at.y, look3.at.z, look3.dist, look3.yaw, ride->get_power(), (int)ride->firstPerson, mapQuery().c_str()); const auto h = ride->hud(); char c[300]; std::snprintf(c, sizeof c, " | hidden=%d job=%d energy=%.2f%s money=%.2f done=%d speed=%.1f mode=%s scale=%.2f draws=%d tris=%d people=%d cars=%d parked=%d mb=%.0f exits=%d ahead=%.0f phase_s=%.0f ui_us=%.0f loading=%d", (int)hidden(), h.phase, h.energyOn ? h.energy : -1.0, h.bonked ? "(spent)" : "", jobs::earned(), jobs::delivered(), h.speed, playMode().c_str(), options::scaleNow(), (int)eng::stats.draws, (int)eng::stats.prims, (int)ride->get_stats().get("walkers", 0).num(), (int)ride->get_stats().get("cars", 0).num(), (int)ride->get_stats().get("parked_now", 0).num(), geo::footprintMB(), (int)h.exits.size(), h.ahead, h.jobS, uiUs, (int)loadingUp());
+  if (!ride) return "no ride"; const auto p = ride->place(); char b[600]; std::snprintf(b, sizeof b, "ready=%d idle=%d paused=%d map=%d paths=%d panel=%d place=%.5f,%.5f look=%.0f,%.0f,%.0f dist=%.0f yaw=%.2f power=%.0f first=%d q=[%s]", (int)ride->is_ready(), (int)ride->streaming_idle(), (int)look3.on, (int)mapOn(), (int)paths, (int)dev, p.lat, p.lon, look3.at.x, look3.at.y, look3.at.z, look3.dist, look3.yaw, ride->get_power(), (int)ride->firstPerson, mapQuery().c_str()); const auto h = ride->hud(); char c[300]; std::snprintf(c, sizeof c, " | hidden=%d job=%d energy=%.2f%s money=%.2f done=%d speed=%.1f mode=%s scale=%.2f draws=%d tris=%d people=%d cars=%d parked=%d mb=%.0f exits=%d ahead=%.0f phase_s=%.0f ui_us=%.0f loading=%d", (int)hidden(), h.phase, h.energyOn ? h.energy : -1.0, h.bonked ? "(spent)" : "", jobs::earned(), jobs::delivered(), h.speed, playMode().c_str(), options::scaleNow(), (int)eng::stats.draws, (int)eng::stats.prims, (int)ride->get_stats().get("walkers", 0).num(), (int)ride->get_stats().get("cars", 0).num(), (int)ride->get_stats().get("parked_now", 0).num(), geo::footprintMB(), (int)h.exits.size(), h.ahead, h.jobS, uiUs, (int)loadingUp());
   return b + transitState() + viewState() + toursState() + c + menu::state();
 }
 void toolsStep(double dt) {

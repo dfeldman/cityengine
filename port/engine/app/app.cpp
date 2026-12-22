@@ -159,6 +159,11 @@ static void begin() {
 }
 // ---- a new ride inside the running game: a setting that the tiles are built with, or another city ----
 static bool again = false; static std::string againCity;
+bool look(const std::string& spec) {
+  if (!s.ride) return false; auto& L = s.ride->lookCam; if (spec == "off") { L.on = false; return true; } std::stringstream in(spec); std::string kv;
+  const std::map<std::string, double*> K = {{"x", &L.x}, {"z", &L.z}, {"aim", &L.aim}, {"dist", &L.dist}, {"bearing", &L.bearing}, {"up", &L.up}, {"fov", &L.fov}};
+  while (in >> kv) { const size_t e = kv.find('='); const auto k = K.find(kv.substr(0, e)); if (e == std::string::npos || k == K.end()) return false; *k->second = std::atof(kv.c_str() + e + 1); } L.on = true; if (!s.noHud) setHidden(true); hudHint(false); return true;
+}
 void effort(double w) { if (s.ride && s.ride->is_ready()) s.ride->set_power(w); }
 void restartRide(const std::string& city) { again = true; againCity = city; }
 static void addNodes() { s.ride = memnew(RidePort); s.sky = memnew(SkyPort); s.ride->set_name("RidePort"); s.sky->set_name("SkyPort"); s.main->add_child(s.ride); s.main->add_child(s.sky); }
