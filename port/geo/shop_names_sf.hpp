@@ -220,7 +220,7 @@ inline int christen(pois::Index& ix) {
   for (auto& t : ix.tiles) for (pois::Poi& p : t.second) { if (p.trade != "closed" && (p.source == 8 || bare(p.name)) && tradeOf(p.trade, p.name)) v.push_back(&p); else { on[p.name].push_back(&p); real().insert(p.name); } }
   const auto free = [&](const std::string& s, const pois::Poi* p) { const auto i = on.find(s); if (i != on.end()) for (const auto* q : i->second) if (std::hypot(q->x - p->x, q->z - p->z) < APART * 1.04) return false; return true; };
   for (pois::Poi* p : v) {
-    const double lat = ix.originLat - p->z / 110990, lon = ix.originLon + p->x / (111320 * std::cos(ix.originLat * 0.017453292519943295)); const Trade* T = tradeOf(p->trade, p->name); Name n; const std::string hood = hoodOf(lat, lon);
+    const double lat = ix.originLat + p->z / 110990, lon = ix.originLon + p->x / (111320 * std::cos(ix.originLat * 0.017453292519943295)); const Trade* T = tradeOf(p->trade, p->name); Name n; const std::string hood = hoodOf(lat, lon);
     if (hood != "chinatown" && hood != "mission") for (size_t k = 0, from = (size_t)std::abs(std::lround(p->x * 3 + p->z * 7)), many = T->wits.size(); k < many && n.text.empty(); k++) if (const std::string& s = T->wits[(from + k) % many]; free(s, p)) n.text = s;
     if (n.text.empty()) n = nameAt(lat, lon, p->trade, p->name, false);
     if (const std::string first = n.text; !free(first, p)) for (int k = 2; k < 9 && !free(n.text = first + " No. " + std::to_string(k), p); k++) {}

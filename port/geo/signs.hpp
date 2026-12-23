@@ -1178,7 +1178,7 @@ struct Signs {
   /** a name for the front nobody knows (shop_names_sf.hpp) */
   static shop_names_sf::Name inventedAt(shop_names_sf::Namer& names, const pois::Index& ix, double x, double z, const std::string& trade, const std::string& label, double wide = 9) {
     static const bool off = std::getenv("BARE_NAMES") != nullptr; if (off) return {label, ""};   // (as before, to compare)
-    return names.at(ix.originLat - z / 110990, ix.originLon + x / (111320 * std::cos(ix.originLat * 0.017453292519943295)), x, z, trade, label, wide);
+    return names.at(ix.originLat + z / 110990, ix.originLon + x / (111320 * std::cos(ix.originLat * 0.017453292519943295)), x, z, trade, label, wide);
   }
   /** the shops of a decided building's walls: who hangs what (shop_signs.hpp draws them), and the count */
   static void hangSpans(const PackedBuilding& b, const std::vector<DrawnWall>& walls, bool french, Result& R, Counts& c, int& placed, shop_names_sf::Namer& names, const pois::Index* ix = nullptr) {
