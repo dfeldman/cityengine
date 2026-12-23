@@ -106,7 +106,7 @@ void BoatsBuilder::tile(const std::string& key, int tx, int tz, TileGround& out)
   in.ground = [&terrain](double x, double z) -> std::optional<double> { return terrain.heightAt(x, z); };
   if (terrain.walls()) in.wallLandSide = [&terrain](double x, double z) { return terrain.walls()->side(x, z, terrain.stepAt(x, z)) == 1; };
   std::vector<cityport::OwnBoat> mine;
-  if (ownBoats()) in.take = [&mine](const geo::boats::LayerIn::Berth& q) -> std::optional<double> {
+  if (ownBoats()) in.take = [&mine, &m](const geo::boats::LayerIn::Berth& q) -> std::optional<double> {
     std::string kd = q.kind; if (m.cd && m.cd->proj && m.cd->regionId == "san-francisco") {
       for (const auto& s : geo::boatfleet::shipBerths()) { const geo::Point p = m.cd->proj->toLocal(geo::LatLon{s.lat, s.lon}); if (std::hypot(p.x - q.x, p.z - q.z) < (s.kind == geo::boatfleet::TAJ ? 9 : 25)) return 1.0; }   // OSM's outline of a ship shipBerths() has
       const geo::Point w = m.cd->proj->toLocal(geo::LatLon{37.862, -122.4905}); if (q.x < w.x && q.z > w.z && (kd == "sailboat" || kd == "motorYacht") && (int64_t)std::llround(std::fabs(q.seed)) % 7) kd = "houseboat"; }   // Waldo Point: narrow outlines too are homes
