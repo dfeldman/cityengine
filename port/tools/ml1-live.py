@@ -11,9 +11,9 @@ NAME is a folder of your own there (/scratch/ce/game/NAME: sources, build, games
 import os, re, shlex, subprocess, sys, tempfile
 HOST = os.environ.get('ML1', 'ml1.internal'); R = '/scratch/ce/game'; TOOLS = '/scratch/ce/tools'; SH = R + '/share'
 JOBS = 9            # compilers at once over all callers
-NEED_MB = 1800       # graphics memory that must be free for one more game
+NEED_MB = 2600       # graphics memory that must be free for one more game
 IDLE_MIN = 4         # a game nobody asked anything for that long is closed by the next caller who needs the place
-MAX_GAMES = 4        # open at once, over all folders
+MAX_GAMES = 5        # open at once, over all folders
 PORT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); W = os.path.dirname(PORT); KITS = os.path.expanduser('~')
 a, opt = [], {}
 for x in sys.argv[1:]:

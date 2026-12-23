@@ -3378,16 +3378,21 @@
   "id": "la-renommee-montee-sur-pegase",
   "name": "La Renommée montée sur Pégase",
   "asset": "la-renommee-montee-sur-pegase",
-  "lat": 48.8649306,
-  "lon": 2.3223639,
-  "bearing": 25.7,
   "lodRanges": [
    60,
    400
   ],
   "note": "img2glb paris-003; on the gate's south pier (landmark concordeGatePier, 4.6 m), the horse toward the Place de la Concorde; a lamp column of the photo's background cut off the model",
   "beside": "Concorde: the Renommée pier of the Tuileries gate",
-  "raise": 4.6
+  "attach": {
+   "to": "Concorde: the Renommée pier of the Tuileries gate",
+   "at": [
+    0,
+    4.58,
+    0
+   ],
+   "bearing": 0
+  }
  },
  {
   "id": "la-republique",
@@ -4635,9 +4640,6 @@
   "id": "mercure-monte-sur-pegase",
   "name": "Mercure monté sur Pégase",
   "asset": "mercure-monte-sur-pegase",
-  "lat": 48.8651855,
-  "lon": 2.3225636,
-  "bearing": 205.7,
   "lodRanges": [
    60,
    400
@@ -4645,7 +4647,15 @@
   "note": "img2glb paris-012; on the gate's north pier, as la-renommee-montee-sur-pegase; the obelisk of the photo's background cut off the model",
   "beside": "Concorde: the Mercure pier of the Tuileries gate",
   "height": 3.8,
-  "raise": 4.6
+  "attach": {
+   "to": "Concorde: the Mercure pier of the Tuileries gate",
+   "at": [
+    0,
+    4.58,
+    0
+   ],
+   "bearing": 180
+  }
  },
  {
   "id": "michel-de-l-hospital-le-conciliateur",
