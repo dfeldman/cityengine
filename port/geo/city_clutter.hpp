@@ -12,6 +12,7 @@
 #include "frontage.hpp"
 #include "steel_rows.hpp"
 #include "street_small.hpp"
+#include "wires.hpp"
 #include "fountain_turned.hpp"
 
 namespace geo {
@@ -266,7 +267,12 @@ inline void furnitureS12(City& c, TileBuild& T, FurnitureOut& F) {
             const double reach = -COBRA_ON_POLE_LIGHT[0];
             sink->second.push_back({here->x + p.tz * reach * side, here->z - p.tx * reach * side, 0.15 + COBRA_ON_POLE_LIGHT[1], std::nullopt, std::nullopt});
           }
-          if (here && last) {
+          if (here && wires::WIRES_ON) {   // (port) strips, and lines to the houses: wires.hpp
+            const auto g = [&](double x, double z) { return c.terrain->heightAt(x, z); }; const double y = g(here->x, here->z) + 0.15;
+            if (last) { const double span = jsOr1(jsHypot({here->x - last->x, here->z - last->z})); wires::span(wires::STREET, last->x, g(last->x, last->z) + 0.15, last->z, here->x, y, here->z, -(here->z - last->z) / span, (here->x - last->x) / span, sd); }
+            std::vector<const PackedBuilding*> near; const auto [bx, bz] = City::tileOf(here->x, here->z); for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) if (const auto* bl = c.buildingsIn.find(City::key(bx + dx, bz + dz))) for (const PackedBuilding& b : *bl) if (b.ring.size() > 5 && jsHypot({b.ring[0] - here->x, b.ring[1] - here->z}) < 70) near.push_back(&b);
+            wires::drops(wires::STREET, here->x, y, here->z, sd, near, g);
+          } else if (here && last) {
             const double ga = c.terrain->heightAt(last->x, last->z);
             const double gb = c.terrain->heightAt(here->x, here->z);
             const double span = jsOr1(jsHypot({here->x - last->x, here->z - last->z}));
@@ -857,6 +863,8 @@ inline void furnitureS16S17(City& c, TileBuild& T, FurnitureOut& F) {
   if (furniture.indices.size() / 3 > 0 && !offFurniture) {
     drapeRigid(furniture, *c.terrain);
     T.push("street:" + k, GROUP::building, "cartoonStatic", furniture);
+    if (!wires::STREET.indices.empty()) T.push("wires:" + k, GROUP::building, "wires", std::move(wires::STREET));
+    wires::STREET = MeshBuilder();
     lampGlowTile(c, T, furniture);  // city.ts:6802 the lamps' pools of light and halos, after dark (lamp_glow.hpp)
   }
 }

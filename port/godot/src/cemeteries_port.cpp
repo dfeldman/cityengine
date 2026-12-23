@@ -183,8 +183,9 @@ void OverheadBuilder::tile(const std::string& key, int tx, int tz, TileGround& o
   };
   const auto rails = geo::overhead::overheadRails(own->rails, true, tx, tz, m.TILE, ground, blocked);
   if (rails.empty()) return;
-  geo::MeshBuilder all;
-  for (const auto& r : rails) append(all, r.mesh, 0);
+  geo::MeshBuilder all, strips;
+  for (const auto& r : rails) { if (!r.mesh.indices.empty()) append(all, r.mesh, 0); if (!r.wire.indices.empty()) append(strips, r.wire, 0); }
+  if (!strips.indices.empty()) { Part p; p.name = "wires:tram:" + key; p.mat = "wires"; p.pri = 0; p.d = pack(strips, true); out.parts.push_back(std::move(p)); }
   if (all.indices.empty()) return;
   Part p; p.name = "overhead:" + key; p.mat = "cartoonStatic"; p.tag = "solid"; p.pri = 0;  // overhead.ts:97 renderingGroupId 3, cartoonMaterial 'cartoonOverhead' (static)
   p.d = pack(all, true);

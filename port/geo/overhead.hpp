@@ -14,6 +14,7 @@
 #include "package.hpp"
 #include "projection.hpp"
 #include "tile.hpp"
+#include "wires.hpp"
 
 namespace geo {
 namespace overhead {
@@ -23,7 +24,7 @@ inline const Rgb POLE{0.3, 0.34, 0.32};  // :21
 TUNE(double, WIRE_Y, 5.8);           // :22
 TUNE(double, SPAN, 38);              // :23
 
-struct RailMesh { double id = 0; MeshBuilder mesh; };
+struct RailMesh { double id = 0; MeshBuilder mesh, wire; };   // wire: (port) the contact wire as strips, wires.hpp
 
 /** :36 addRails(rails, tileKey): the stretch of each electric tram track INSIDE the tile (tx, tz), or the whole line when `inTile` is false */
 inline std::vector<RailMesh> overheadRails(const std::vector<PackedRail>& rails, bool hasTile, double tx, double tz, double TILE,
@@ -35,7 +36,7 @@ inline std::vector<RailMesh> overheadRails(const std::vector<PackedRail>& rails,
     if (r.kind != "tram" || r.cable) continue;
     if (r.heights) continue;  // (on a viaduct: its own structure carries it)
     const std::vector<XZ> pts = unpackPoints(r.points);
-    MeshBuilder out;
+    MeshBuilder out, strips;
     // the contact wire: along the track, a segment every few metres, sagging a little between the poles
     double s = 0;                // arc length along the whole line: the poles' spacing is measured on it
     double lastPole = -SPAN / 2; // where the last pole stood (or should have), along the line
@@ -57,7 +58,7 @@ inline std::vector<RailMesh> overheadRails(const std::vector<PackedRail>& rails,
         if (here) {
           const double y0 = ground(p0.x, p0.z) + WIRE_Y + sag(s0);
           const double y1 = ground(p1.x, p1.z) + WIRE_Y + sag(s1);
-          strut(out, {p0.x, y0, p0.z}, {p1.x, y1, p1.z}, 0.03, 0.03, WIRE, 0, false);
+          if (wires::WIRES_ON) wires::hang(strips, {p0.x, y0, p0.z}, {p1.x, y1, p1.z}, 0, wires::WIRE_TRAM, 1, wires::COPPER); else strut(out, {p0.x, y0, p0.z}, {p1.x, y1, p1.z}, 0.03, 0.03, WIRE, 0, false);
         }
         // a pole on the right of the track every span, its arm reaching over to the wire
         const double nx = (b.z - a.z) / L;
@@ -78,8 +79,8 @@ inline std::vector<RailMesh> overheadRails(const std::vector<PackedRail>& rails,
         }
       }
     }
-    if (out.indices.empty()) continue;
-    RailMesh m; m.id = r.id; m.mesh = std::move(out);
+    if (out.indices.empty() && strips.indices.empty()) continue;
+    RailMesh m; m.id = r.id; m.mesh = std::move(out); m.wire = std::move(strips);
     res.push_back(std::move(m));
   }
   return res;

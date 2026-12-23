@@ -328,6 +328,7 @@ inline Kind classify(const std::string& name, const std::string& mat) {
   if (mat == "flags") return k;  // flags.ts: the cloth (flags_port.cpp)
   if (startsWith(mat, "roadSign:")) return k;  // road-signs.ts: opaque plates and posts (alpha-tested atlas)
   if (startsWith(mat, "shopSign:") || startsWith(mat, "shopLm:") || startsWith(mat, "lmSign:")) return k;  // signs.ts: boards, blades, plaques and plates, lettered (signs_port.cpp)
+  if (mat == "wires") return k;  // geo/wires.hpp
   if (mat == "lampGlow") { k.tag = "glow"; return k; }  // lamp-glow.ts: additive pools + halos after dark (lamp_port.h)
   if (mat == "cartoonStatic") {
     if (startsWith(name, "markings:")) { k.layer = true; k.lift = LIFT_MARKINGS; k.pri = PRI_MARK; k.tag = "paint"; return k; }
@@ -897,7 +898,7 @@ struct GroundBuilder {
       geo::FurnitureOut F;
       geo::INSTANCES.erase(&F.furniture);  // a stale table from an earlier tile that had this builder's address
       std::string furnErr;
-      geo::LAMP_NIGHT = lamps::wanted(); geo::LAMP_PLACES = true; geo::sports::SEE_NETS = true;  // facade-material.ts NIGHT as lamp-glow.ts reads it (0: day, or GP_NOLAMPS=1)
+      geo::LAMP_NIGHT = lamps::wanted(); geo::LAMP_PLACES = true; geo::wires::WIRES_ON = true; geo::sports::SEE_NETS = true;  // facade-material.ts NIGHT as lamp-glow.ts reads it (0: day, or GP_NOLAMPS=1)
       geo::GRASS_DETAIL = gq::cfg().grass;  // grass-glsl.ts getGrassDetail: 0 lays no grass codes in the areas' colour alpha (city.ts:381 grassKind)
       std::vector<geo::fine::Mark> fineOnes; geo::fine::Collect fineOn(furn::on());   // furniture_port.h
       geo::TileBuild T = geo::buildTileFull(*city, key, F, &furnErr);
@@ -1009,7 +1010,7 @@ struct GroundBuilder {
         Acc& a = acc[akey];
         const std::string mat = akey.substr(0, akey.find('|'));
         Part p; p.name = a.name; p.mat = mat; p.tag = a.kind.tag; p.pri = a.kind.pri;
-        p.d = pack(a.b, startsWith(mat, "cartoon") || mat == "courtGlass");
+        p.d = pack(a.b, startsWith(mat, "cartoon") || mat == "courtGlass" || mat == "wires");
         if (std::getenv("GP_DEBUG")) UtilityFunctions::print(String("GP ") + String(key.c_str()) + " " + String(mat.c_str()) + " tris=" + String::num_int64((int64_t)a.b.indices.size() / 3) + (mat == "cartoonDeck" ? String(" box ") + bbox(a.b) : String()));
         out.parts.push_back(std::move(p));
         if (startsWith(mat, "road:")) need(out, "roads/" + roadSurface(mat), "/public/roads/" + roadSurface(mat) + ".png");
@@ -1297,6 +1298,8 @@ struct GroundMats {
     } else if (p.mat == "tunnelUnlit") {  // the inside of a tunnel's tube lights itself (shaders/tunnel-port.gdshaderinc); the tag: where its lamps hang
       m->set_shader(shaderRaw("tunnel-port", "unshaded, cull_back, fog_disabled"));
       float a = 4, b = 4, h = 1.3f, w = 0; std::sscanf(p.tag.c_str(), "%f,%f,%f,%f", &a, &b, &h, &w); m->set_shader_parameter("tunLamps", Vector4(a, b, h, w));
+    } else if (p.mat == "wires") {  // geo/wires.hpp
+      m->set_shader(shaderRaw("wires", "unshaded, blend_mix, cull_disabled, depth_draw_never, fog_disabled")); look(m);
     } else if (p.mat == "lampGlow") {  // render/lamp-glow.ts material(): additive, no depth write
       lamps::material(m);
     } else if (p.mat == "cartoonInst") {  // cemeteries.ts: cartoonMaterial (instanced): INSTANCE_CUSTOM is instColor (recolour where the vertex alpha is 1)
