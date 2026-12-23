@@ -1,13 +1,14 @@
 // rich1_view: the Hôtel de Ville and the Sacré-Cœur, plain and rich, as pictures (no game): sun with shadow, sky light darkened in corners, back faces left out as the game does.
 // c++ -std=c++17 -O2 -w -Igeo tests/rich1_view.cpp -o build/rich1_view && build/rich1_view OUT.ppm W H "who,x,y,z,yaw,pitch,fov" ...   who: h s p c o f a (load()'s table; capital: the rich one); x y z the eye in the model's frame; yaw 0 looks to +z, + to the right (+x); degrees
 #include <cstdio>
+#include "lm_level.hpp"
 #include <cstring>
 #include <thread>
 #include "landmarks/paris_rich_1.hpp"
 #include "landmarks/finish.hpp"
 #include "landmarks/paris_pantheon.hpp"
 #include "landmarks/sf_city_hall.hpp"
-#include "landmarks/sf_rich_1.hpp"
+#include "landmarks/sf_rich_2.hpp"
 #include "landmarks/paris_conciergerie.hpp"
 #include "landmarks/sf_ferry_building.hpp"
 #include "landmarks/sf_palace_of_fine_arts.hpp"
@@ -20,9 +21,11 @@ static void load(char w) {
   struct Row { char who; const char* proc; double hx, hz, h; void (*plain)(MeshBuilder&, const Fit&); void (*rich)(MeshBuilder&, const Fit&); };
   static const Row R[] = {{'h', "hotelDeVille", 71.95, 44.55, 55, hotelDeVille, rich1::hotelDeVilleRich}, {'s', "sacreCoeurFull", 25.2, 48.1, 84, sacreCoeurFull, rich1::sacreCoeurRich},
     {'p', "pantheonFull", 42.5, 56.1, 83, pantheonFull, pantheonFull}, {'c', "cityHall", 62, 43.5, 94, cityHall, sfrich1::cityHallRich}, {'o', "conciergerie", 57.5, 9, 43, [](MeshBuilder& o, const Fit&) { conciergerie(o); }, nullptr},
-    {'f', "ferryBuilding", 100, 25, 75, ferryBuilding, nullptr}, {'a', "palaceOfFineArts_3301_lyon", 23, 23, 48, palaceOfFineArts_3301_lyon, sfrich1::palaceOfFineArtsRich}};
+    {'f', "ferryBuilding", 100, 25, 75, ferryBuilding, nullptr}, {'a', "palaceOfFineArts_3301_lyon", 23, 23, 48, palaceOfFineArts_3301_lyon, sfrich1::palaceOfFineArtsRich},
+    {'y', "palacePeristyle", 120, 40, 21, palacePeristyle, palacePeristyle}, {'l', "palaceHall", 140, 80, 17, palaceHall, palaceHall}};
   const Row* r = R; for (const Row& q : R) if (q.who == std::tolower(w)) r = &q; f.hx = r->hx; f.hz = r->hz; f.height = r->h;
   if (const char* g = std::getenv("GROUND")) { const double y = std::atof(g); f.groundAt = [y](double, double) { return y; }; }   // GROUND=2: the ground that much over the model's foot
+  LM_LEVEL = 0; if (const char* g = std::getenv("LEVEL")) LM_LEVEL = std::atoi(g);   // LEVEL=1, 2: the coarser models (lm_level.hpp)
   (std::isupper(w) ? r->rich : r->plain)(m, f);
   finishLandmark(r->proc, m); total[(int)w] = m.indices.size() / 3; int bad = 0; for (double v : m.positions) bad += !std::isfinite(v); for (double v : m.normals) bad += !std::isfinite(v);
   std::printf("%c %zu triangles, %zu vertices, %d bad numbers, %zu clocks\n", w, total[(int)w], m.vertexCount(), bad, m.clocks.size()); if (total[(int)w] > 250000) std::printf("OVER 250000\n");

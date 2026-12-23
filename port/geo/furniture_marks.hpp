@@ -2,6 +2,8 @@
 // us_furniture.hpp, street_extras.hpp, models.hpp, terraces.hpp and paris_venues_gardens.hpp leave a mark (kind, place, colours) beside their builder instead of laying boxes; placeModel carries the marks
 // from a model to the street's mesh, and godot/src/furniture_port.h draws them, near and far. Nobody collecting (the goldens, previews): the TS's own shapes, unchanged.
 #pragma once
+#include <cstdio>
+#include <cstdlib>
 #include <array>
 #include <cmath>
 #include <cstdint>
@@ -19,7 +21,8 @@ struct Mark { int kind = 0; double x = 0, y = 0, z = 0, yaw = 0; Tint a{1, 1, 1}
 inline thread_local bool collecting = false;
 inline thread_local std::unordered_map<const MeshBuilder*, std::vector<Mark>> MARKS;
 inline std::unordered_map<const MeshBuilder*, std::vector<Mark>> MEMO;      // what placeModel's memoised models noted when they were built (it lives and is guarded as MODEL_MEMO is)
-struct Collect { bool was; explicit Collect(bool on) : was(collecting) { collecting = on; MARKS.clear(); } ~Collect() { collecting = was; MARKS.clear(); } };
+struct Collect { bool was; explicit Collect(bool on) : was(collecting) { collecting = on; MARKS.clear(); } ~Collect() { static const bool log = std::getenv("GP_FURNLOG") != nullptr; if (log && collecting) for (const auto& q : MARKS) for (const Mark& m : q.second) if (std::fabs(m.x) + std::fabs(m.z) > .001 || m.kind < 9 || m.kind > 15) std::fprintf(stderr, "FURNLOST %d %.2f %.2f %.2f\n", m.kind, m.x, m.y, m.z);   // (the terraces' loose patterns stand at 0, 0)
+    collecting = was; MARKS.clear(); } };
 /** true: the piece is noted, the caller lays nothing */
 inline bool mark(const MeshBuilder& out, int kind, double x = 0, double y = 0, double z = 0, double yaw = 0, Tint a = {1, 1, 1}, Tint b = {1, 1, 1}, double tall = 1) { if (!collecting) return false; MARKS[&out].push_back({kind, x, y, z, yaw, a, b, tall}); return true; }
 /** placeModel: a model has just been built into its memo */

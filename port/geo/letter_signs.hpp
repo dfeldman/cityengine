@@ -7,6 +7,7 @@
 // street at the front, u along the front to a reader's right):
 //   kind wall | roof | blade | marquee;  text (string or list of lines);  font (letters3d_data STYLES);  h cap height (number or list);  y, u, out;  width: no longer than this;  track;  depth
 //   colour, side, board, edge (#rrggbb);  glow 0..1.5 the letters after dark;  line: colour of the neon round them;  mode steady | chase | blink | flicker;  slant
+//   fit: search this far (m) to both sides for the front's flat stretch, stand in its middle (aside -1..1: toward one end) and keep to `fill` of it; free: on its own two posts, read from both sides
 //   wall:    shape none | rect | round | arch (a board behind the text), pad, arc: radius of the circle the line runs over;  round: radius of the round wall it follows (centre behind it)
 //   roof:    set: how far behind the front's edge; rise: the letters' foot over the roof; y: a fixed height instead of the roof's;  backs true: the letters shine backward too
 //   blade:   wide (out from the wall), thick, high (else from the text), shape rect | round | point | step | disc;  turned: the word runs up, not letter over letter;  foot / head: small words;  bulbs / border: colours
@@ -141,12 +142,16 @@ inline bool part(const Json& p, const Host& H, double ax, double az, double bear
   const letters3d::Font& F = letters3d::font(str(p, "font", "grotesqueB")); const std::vector<std::string> txt = lines(p, "text"); rep.kind = kind; rep.text = txt.empty() ? str(p, "name") : txt[0];
   std::vector<std::vector<uint32_t>> tx; for (const auto& s : txt) tx.push_back(letters3d::cps(s));
   std::vector<double> hs; if (const Json* j = p.find("h")) { if (j->type == Json::Arr) for (const Json& q : j->a) hs.push_back(q.n); else hs.push_back(j->n); } if (hs.empty()) hs.push_back(1); while (hs.size() < tx.size()) hs.push_back(hs.back());
-  const double track = num(p, "track", 0.02), maxW = num(p, "width", 0), y = num(p, "y", 4); double W = 0, T = 0; const double gapL = num(p, "leading", 0.45);
-  std::vector<double> lw; for (size_t i = 0; i < tx.size(); i++) { double w = letters3d::length(F, tx[i], track) * hs[i]; if (maxW > 0) w = std::min(w, maxW); lw.push_back(w); W = std::max(W, w); T += hs[i] + (i ? gapL * hs[i] : 0); }
+  const double track = num(p, "track", 0.02), y = num(p, "y", 4); double W = 0, T = 0, maxW = num(p, "width", 0); const double gapL = num(p, "leading", 0.45);
   // the front, as drawn: rays along the way the reader looks
   auto wall = [&](double u, double v) { const V3 q = f.at(u, v, seen); const double k = H.level(q[0], q[1], q[2], -f.nx, -f.nz, seen + REACH_IN); return std::isnan(k) ? NAN : seen - k; };   // how far the wall stands before the line
-  const double span = kind == "blade" ? 0.3 : kind == "marquee" ? num(p, "wide", 6) : W; const double v0 = kind == "roof" ? 3 : y, v1 = kind == "roof" ? 3 : kind == "blade" ? y + num(p, "high", 6) : kind == "marquee" ? y + num(p, "high", 1.2) : y + T;
-  if (kind != "roof" || !p.find("y")) {
+  if (const double F0 = num(p, "fit", 0); F0 > 0) {   // the front's own middle and width: the longest stretch at that height without a step
+    const double v = y + hs[0] / 2, st = 0.5; double u0 = NAN, last = NAN, bu = 0, bl = 0; for (double u = -F0; u <= F0 + st; u += st) { const double k = u > F0 ? NAN : wall(u, v); if (std::isnan(k) || (!std::isnan(last) && std::fabs(k - last) > num(p, "step", 0.7))) { if (!std::isnan(u0) && u - st - u0 > bl) bl = u - st - u0, bu = (u0 + u - st) / 2; u0 = std::isnan(k) ? NAN : u; } else if (std::isnan(u0)) u0 = u; last = k; }
+    if (bl <= 0) return false; const V3 q = f.at(bu + num(p, "aside", 0) * bl / 2, 0, 0); f.x = q[0]; f.z = q[2]; maxW = std::min(maxW > 0 ? maxW : 1e9, bl * num(p, "fill", 0.85));
+  }
+  std::vector<double> lw; for (size_t i = 0; i < tx.size(); i++) { double w = letters3d::length(F, tx[i], track) * hs[i]; if (maxW > 0 && w > maxW) { if (p.find("fit")) hs[i] *= maxW / w; w = maxW; } lw.push_back(w); W = std::max(W, w); T += hs[i] + (i ? gapL * hs[i] : 0); }   // (fit: smaller letters; width alone: narrower ones)
+  const bool free = p.find("free") != nullptr; const double span = kind == "blade" ? 0.3 : kind == "marquee" ? num(p, "wide", 6) : W; const double v0 = kind == "roof" ? 3 : y, v1 = kind == "roof" ? 3 : kind == "blade" ? y + num(p, "high", 6) : kind == "marquee" ? y + num(p, "high", 1.2) : y + T;
+  if (!free && (kind != "roof" || !p.find("y"))) {
     std::vector<double> d; for (double v : {v0, (v0 + v1) / 2, v1}) for (int i = 0; i <= 8; i++) { const double k = wall((i / 8.0 - 0.5) * span * 0.96, v); if (!std::isnan(k)) d.push_back(k); }
     if (d.size() < 6) return false;
     std::sort(d.begin(), d.end()); const double mid = d[d.size() / 2]; double fr = mid; for (double k : d) if (k < mid + num(p, "proud", 0.9)) fr = std::max(fr, k);   // (an awning further out does not push the sign away)
@@ -160,18 +165,20 @@ inline bool part(const Json& p, const Host& H, double ax, double az, double bear
 
   if (kind == "wall") {
     double d = o0; const double R = num(p, "round", 0), A = num(p, "arc", 0);
-    if (shape != "none") { const double th = num(p, "thick", 0.16), bw = num(p, "wide", W + 2 * pad + (shape == "round" ? T * 0.6 : 0)), bh = num(p, "high", T + 2 * pad); Frame g = f; g.y += y - (bh - T) / 2; const auto q = outline(shape, bw, bh); B.board(g, q, o0, o0 + th, board, edge, false);
+    if (shape != "none") { const double th = num(p, "thick", 0.16), bw = num(p, "wide", W + 2 * pad + (shape == "round" ? T * 0.6 : 0)), bh = num(p, "high", T + 2 * pad); Frame g = f; g.y += y - (bh - T) / 2; const auto q = outline(shape, bw, bh); B.board(g, q, o0, o0 + th, board, edge, free);
+      if (free) for (double e : {-1.0, 1.0}) B.box(f, e * bw * 0.36 - 0.13, e * bw * 0.36 + 0.13, -0.3, y - (bh - T) / 2 + 0.1, o0 + th * 0.2, o0 + th * 0.8, steel);
       if (p.find("border")) B.border(g, q, 0.05, 0.07, o0 + th + 0.03, rim, code(mode, 1.3));
       if (p.find("bulbs")) for (size_t i = 0; i < q.size(); i++) { const V2 a = q[i], e = q[(i + 1) % q.size()]; auto in = [&](const V2& s) { return g.at(s[0] * (1 - 0.12 / std::max(0.2, bw / 2)), bh / 2 + (s[1] - bh / 2) * (1 - 0.12 / std::max(0.2, bh / 2)), o0 + th); }; B.bulbs(in(a), in(e), f.n(), bulbC, code("chase", 1.4), run); }
       d += th; }
-    k.d0 = d; k.d1 = d + depth; double v = y + T;
+    k.d0 = d; k.d1 = d + depth; const Frame f0 = f;
+    for (int s = 0; s < (free ? 2 : 1); s++) { double v = y + T; if (s) { const V3 q = f0.at(0, 0, o0 + d); f.x = q[0]; f.z = q[2]; f.nx = -f0.nx; f.nz = -f0.nz; }
     for (size_t i = 0; i < tx.size(); i++) { v -= hs[i] + (i ? gapL * hs[i] : 0);
       const Map m = [&, v](double u, double w, double e) -> V3 {
         if (A > 0) { const double t = u / A, r = A + w; return f.at(r * std::sin(t), v + r * std::cos(t) - A, e); }
         if (R > 0) { const double t = u / R, r = R + e; return f.at(r * std::sin(t), v + w, r * std::cos(t) - R); }
         return f.at(u, v + w, e); };
-      letters3d::line(out, F, tx[i], hs[i], track, lw[i], k, m); }
-    rep.y = f.y + y;
+      letters3d::line(out, F, tx[i], hs[i], track, lw[i], k, m); } }
+    f = f0; rep.y = f.y + y; if (free) rep.gap = 0;
   } else if (kind == "roof") {
     const double set = num(p, "set", 0.7), rise = num(p, "rise", 0.35); double base = NAN, low = NAN; const int n = std::max(1, (int)std::ceil(W / STEEL_POST)); std::vector<double> feet((size_t)n + 1);
     const double hi = f.y + num(p, "below", 400);

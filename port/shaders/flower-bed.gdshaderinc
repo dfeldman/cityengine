@@ -16,13 +16,14 @@ float fb_bloom(vec2 xz, float k, float cell, out vec2 lie, out vec4 r, out vec2 
   for (int j = 0; j < 4; j++) {
     vec2 c = b + vec2(float(j & 1), float(j >> 1)) - step(fract(q), vec2(0.5)); vec4 h = cl_h4(c + k * 31.0); if (h.x > fb_pick(FB_SHARE, k)) continue;
     vec2 d = q - c - 0.5 - (h.yz - 0.5) * 0.45; float R = 0.40 + 0.14 * h.w, l = length(d) / R, a = atan(d.y, d.x + 1e-5) + h.y * 6.28, edge = 0.80 + 0.20 * abs(cos(a * fb_pick(FB_PETALS, k) * 0.5)); if (l > edge) continue;
-    float low = cell * (0.75 * h.z * 1.3 + fb_pick(FB_CUP, k) * 0.35 * (1.0 - l * l) + (1.0 - fb_pick(FB_CUP, k)) * 0.30 * l * l); if (low < best) { best = low; lie = d / R * mix(0.7, -0.8, fb_pick(FB_CUP, k)) + (h.zy - 0.5) * 0.5; r = h; e = vec2(l / edge, a); }
+    float low = cell * (0.75 * h.z * 1.3 + fb_pick(FB_CUP, k) * 0.24 * (1.0 - l * l) + (1.0 - fb_pick(FB_CUP, k)) * 0.30 * l * l); if (low < best) { best = low; lie = d / R * mix(0.7, -0.8, fb_pick(FB_CUP, k)) + (h.zy - 0.5) * 0.5; r = h; e = vec2(l / edge, a); }
   }
   return best;
 }
 void fb_look(vec3 c, vec2 uv, vec3 p, vec3 n, vec3 v, vec3 gx, vec3 gy, float dither, inout TrMat m, out vec3 nb) {
   float k = floor(-uv.x - 30.0 + 0.5), px = max(min(length(gx), length(gy)), 0.0003), walk = 1.0 - smoothstep(FB_FAR0, FB_FAR1, px), cell = fb_pick(FB_CELL, k), share = fb_pick(FB_SHARE, k), broad = tr_noise(p.xz * 1.3), mid_ = tr_noise(p.xz * 7.0); vec3 bloom = tr_lin(c) * 1.35;
-  float over = clamp(uv.y / 0.06, 0.0, 1.0); vec3 leaf = FB_LEAF * (0.75 + 0.5 * mid_), g = mix(leaf * 0.75, bloom * 0.85, share * 0.72 * (0.75 + 0.5 * broad) * smoothstep(0.02, 0.08, uv.y)) * (0.75 + 0.5 * mid_); g = mix(FB_SOIL, g, over); float ao = 0.75; vec2 lie = (vec2(tr_noise(p.xz * 9.0), tr_noise(p.zx * 9.0 + 5.0)) - 0.5) * 0.7;
+  float over = smoothstep(0.015, 0.05, uv.y + (tr_noise(p.xz * 23.0) - 0.5) * 0.06);   // leaves hang raggedly over the bank of soil
+  vec3 leaf = FB_LEAF * (0.75 + 0.5 * mid_), g = mix(leaf * 0.75, bloom * 0.85, share * 0.72 * (0.75 + 0.5 * broad) * smoothstep(0.02, 0.08, uv.y)) * (0.75 + 0.5 * mid_); g = mix(FB_SOIL, g, over); float ao = 0.75; vec2 lie = (vec2(tr_noise(p.xz * 9.0), tr_noise(p.zx * 9.0 + 5.0)) - 0.5) * 0.7;
   if (walk > 0.0) {
     vec3 b = FB_SOIL * (0.7 + 0.6 * mid_); float bao = 0.35; vec2 bl = vec2(0.0); float nv = max(v.y, 0.12), base = max(0.0, uv.y);
     for (int i = 0; i < FB_STEPS; i++) {

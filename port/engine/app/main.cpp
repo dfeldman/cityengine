@@ -24,6 +24,11 @@ static void onCrash(int sig) {   // where it happened, into the log: read the of
 #define ON_CRASH()
 #endif
 namespace app { extern bool rush, resting; }   // loading.cpp
+#if defined(__linux__) && !defined(ENGINE_NULL) && !defined(__ANDROID__)
+void gpuTime(bool begin);   // platform_linux.cpp, ENGINE_GPUTIME=1
+#else
+static void gpuTime(bool) {}
+#endif
 int main(int argc, char** argv) {
   ON_CRASH();
 #ifdef __APPLE__
@@ -44,7 +49,7 @@ int main(int argc, char** argv) {
   auto last = std::chrono::steady_clock::now(); constexpr double FPS_MAX = 60;
   while (true) {
     const auto t = std::chrono::steady_clock::now(); const double dt = std::chrono::duration<double>(t - last).count(); last = t;
-    bool on = true; auto frame = [&] { on = app::step(dt); if (!on) return; constexpr int RUSH_DRAW = 20; const bool draw = !app::film::between() && !(app::rush && eng::stats.frames % RUSH_DRAW); if (draw) eng::renderFrame(a.w, a.h, app::now()); app::rendered(); eng::stats.frames++; on = !godot::SceneTree::get()->quitting; };
+    bool on = true; auto frame = [&] { on = app::step(dt); if (!on) return; constexpr int RUSH_DRAW = 20; const bool draw = !app::film::between() && !(app::rush && eng::stats.frames % RUSH_DRAW); if (draw) { gpuTime(true); eng::renderFrame(a.w, a.h, app::now()); gpuTime(false); } app::rendered(); eng::stats.frames++; on = !godot::SceneTree::get()->quitting; };
 #ifdef ENGINE_NULL
     frame();
 #else

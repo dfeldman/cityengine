@@ -363,6 +363,7 @@
 #include "landmarks/paris_sacre_coeur.hpp"
 #include "landmarks/paris_rich_1.hpp"
 #include "landmarks/sf_rich_1.hpp"
+#include "landmarks/sf_rich_2.hpp"
 #include "landmarks/sf_conservatory_glasshouse.hpp"
 #include "landmarks/sf_legion_of_honor.hpp"
 #include "landmarks/sf_alcatraz.hpp"
@@ -1011,6 +1012,8 @@ static const std::unordered_map<std::string, BuildFn>& table() {
     {"luxembourgPalace", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::luxembourgPalace(mb, p.built); }},
     {"pantheonFull", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::pantheonFull(mb, p.built); }},
     {"palaceOfFineArts_3301_lyon", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::sfrich1::palaceOfFineArtsRich(mb, p.built); }},
+    {"palacePeristyle", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::palacePeristyle(mb, p.built); }},
+    {"palaceHall", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::palaceHall(mb, p.built); }},
     {"cityHall", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::sfrich1::cityHallRich(mb, p.built); }},
     {"deYoungMuseum", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::deYoungMuseum(mb, p.built); }},
     {"columbusTower_916_kearny", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::columbusTower_916_kearny(mb, p.built); }},

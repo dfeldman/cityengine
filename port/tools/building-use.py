@@ -36,7 +36,7 @@ def main():
         kx, ky = 111320 * math.cos(math.radians(o['lat'])), 110574; q = ix['box']
         with tempfile.TemporaryDirectory() as t:
             run = lambda *c: subprocess.run(['nice', '-n', '15', 'osmium', *c], check=True, stderr=subprocess.DEVNULL)
-            run('extract', '-b', f"{o['lon'] + q['x0'] / kx},{o['lat'] - q['z1'] / ky},{o['lon'] + q['x1'] / kx},{o['lat'] - q['z0'] / ky}", f'{data}/tools/cache/osm/{PBF[city]}', '-o', f'{t}/b.pbf')
+            run('extract', '-b', f"{o['lon'] + q['x0'] / kx},{o['lat'] + q['z0'] / ky},{o['lon'] + q['x1'] / kx},{o['lat'] + q['z1'] / ky}", f'{data}/tools/cache/osm/{PBF[city]}', '-o', f'{t}/b.pbf')
             run('tags-filter', f'{t}/b.pbf', 'nwr/building', 'nwr/amenity', 'nwr/tourism', 'nwr/office', 'nwr/shop=mall,department_store', 'nwr/leisure=fitness_centre,sports_centre,sports_hall', '-o', f'{t}/f.pbf')
             run('export', f'{t}/f.pbf', '-f', 'geojsonseq', '-x', 'print_record_separator=false', '-a', 'type,id', '-o', f'{t}/o.seq'); rows = [json.loads(l) for l in open(f'{t}/o.seq')]
         B, G, P = [], [], []; loc = lambda p: ((p[0] - o['lon']) * kx, (p[1] - o['lat']) * ky)

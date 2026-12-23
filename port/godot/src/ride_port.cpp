@@ -827,7 +827,7 @@ static void ingestBatch(RidePort::Impl& m, const std::vector<TKey>& ks, bool dir
   for (geo::CityData::LoadedTile& lt : lts) {
     m.ingested.insert({lt.x, lt.z});
     if (!lt.present) continue;
-    RidePort::Impl::RideEvt e; e.key = lt.t.key.empty() ? geo::tileKeyStr(lt.tx, lt.ty) : lt.t.key; e.free = geo::ride::makeFreeTile(lt.t); e.t = geo::CityData::slimCopy(lt.t); e.tx = lt.tx; e.ty = lt.ty; e.x = lt.x; e.z = lt.z;
+    RidePort::Impl::RideEvt e; e.key = lt.t.key.empty() ? geo::tileKeyStr(lt.tx, lt.ty) : lt.t.key; e.free = geo::ride::makeFreeTile(lt.t); if (m.env.galleries) { const double T = m.buildCity.TILE; geo::walks::openFree(*e.free, {lt.x * T, lt.z * T, (lt.x + 1) * T, (lt.z + 1) * T}); } e.t = geo::CityData::slimCopy(lt.t); e.tx = lt.tx; e.ty = lt.ty; e.x = lt.x; e.z = lt.z;
     if (!m.simpleGround) { auto r = m.ground.addTile(lt.t, exists); re.insert(re.end(), r.begin(), r.end()); }
     m.buildCity.ingestOne(std::move(lt.t), lt.tx, lt.ty, lt.x, lt.z, true);
     if (direct) applyRide(m, e);
@@ -1468,7 +1468,7 @@ void RidePort::_process(double delta) {
     m.simMs += ms; m.maxSimMs = std::max(m.maxSimMs, ms); m.simSteps++;
   }
 
-  if (cam && m.simRoot && (gq::cfg().steam || gq::cfg().bags)) { const Vector3 cp = cam->get_global_position(); m.air.step(m.simRoot, paused ? 0 : delta, cp.x, cp.y, -cp.z, m.trace.get(), [&m](double x, double z) { return m.env.heightAt(x, z); }); }   // steam, blown bags
+  if (cam && m.simRoot && (gq::cfg().steam || gq::cfg().bags)) { const Vector3 cp = cam->get_global_position(); m.air.step(m.simRoot, paused ? 0 : delta, cp.x, cp.y, -cp.z, m.trace.get(), [&m](double x, double z) { return m.rideCity.heightAt(x, z); }); }   // steam, blown bags (rideCity: m.env is the worker's)
   if (cam && lk::state().WETNESS > 0) {   // game.ts:1240 (rain.ts)
     if (!m.rain.on() && m.simRoot && !std::getenv("GP_NORAIN")) m.rain.build(m.simRoot);
     const Vector3 cp = cam->get_global_position(); m.rain.step(paused ? 0 : delta, cp.x, cp.y, -cp.z, lk::state().d.horizon, lk::state().NIGHT);
@@ -1714,7 +1714,7 @@ void RidePort::_process(double delta) {
         if (fovd > 0) cam->set_fov((float)fovd);
         const char* fc = std::getenv("GP_SHOT_FACE"); if (fc && !*fc) fc = nullptr; if (fc && m.crowd) { /* people: read each frame */   // (test aid) GP_SHOT_FACE=n: a portrait of the n-th nearest walker (GP_SHOT_KIND=chair|pram|skate: of those; GP_SHOT_UP height, GP_SHOT_TURN radians round it)
           std::vector<std::pair<double, const geo::sim::Walker*>> by; const Vector3 rp = cam->get_global_position(); static const std::string kd = std::getenv("GP_SHOT_KIND") ? std::getenv("GP_SHOT_KIND") : ""; for (auto& w : m.crowd->all()) if (kd == "chair" ? w->chair : kd == "pram" ? w->pram : kd == "skate" ? w->skate : w->kind == geo::sim::WalkerKind::Walk) by.push_back({m.haveOut ? std::hypot(w->at.x - m.out.at.x, w->at.z - m.out.at.z) : std::hypot(w->at.x - rp.x, w->at.z + rp.z), w.get()}); std::sort(by.begin(), by.end()); const size_t n = (size_t)std::atoi(fc);
-          if (n < by.size()) { const geo::sim::Walker& w = *by[n].second; const double y = m.env.heightAt(w.at.x, w.at.z) + (std::getenv("GP_SHOT_UP") ? std::atof(std::getenv("GP_SHOT_UP")) : 1.72), R = std::getenv("GP_SHOT_R") ? std::atof(std::getenv("GP_SHOT_R")) : 0.75, a = w.heading + (std::getenv("GP_SHOT_TURN") ? std::atof(std::getenv("GP_SHOT_TURN")) : 0.35); const Vector3 h((float)w.at.x, (float)y, (float)-w.at.z); cam->look_at_from_position(h + Vector3((float)(std::sin(a) * R), 0.05f, (float)(-std::cos(a) * R)), h, Vector3(0, 1, 0)); }
+          if (n < by.size()) { const geo::sim::Walker& w = *by[n].second; const double y = m.rideCity.heightAt(w.at.x, w.at.z) + (std::getenv("GP_SHOT_UP") ? std::atof(std::getenv("GP_SHOT_UP")) : 1.72), R = std::getenv("GP_SHOT_R") ? std::atof(std::getenv("GP_SHOT_R")) : 0.75, a = w.heading + (std::getenv("GP_SHOT_TURN") ? std::atof(std::getenv("GP_SHOT_TURN")) : 0.35); const Vector3 h((float)w.at.x, (float)y, (float)-w.at.z); cam->look_at_from_position(h + Vector3((float)(std::sin(a) * R), 0.05f, (float)(-std::cos(a) * R)), h, Vector3(0, 1, 0)); }
         }
         if (auto* sp = fc ? gp::shotSpots() : nullptr) {   // …GP_SHOT_KIND=beach|cable|busk|player|zoo: the n-th nearest of those to the rider (GP_SHOT_R, _UP, _TURN as above)
           static const std::string kd = std::getenv("GP_SHOT_KIND") ? std::getenv("GP_SHOT_KIND") : ""; auto num = [](const char* e, double d) { return std::getenv(e) ? std::atof(std::getenv(e)) : d; }; auto it = sp->find(kd); const size_t n = (size_t)std::max(0, std::atoi(fc));
@@ -1723,7 +1723,7 @@ void RidePort::_process(double delta) {
         }
         if (lookCam.on) {
           double turned = 0; if (lookCam.car > 10) { double qh; if (m.castR && m.castR->nearest((int)lookCam.car, lookCam.x, lookCam.z, qh)) turned = qh; } else if (lookCam.car > 0 && m.cars) { double qx, qy, qz, qh; if (m.cars->nearestCar(qx, qy, qz, qh)) { lookCam.x = qx; lookCam.z = qz; } }   // (test: the car nearest the eye)
-          const Look& L = lookCam; const double b = L.bearing * 3.14159265358979 / 180 + turned, ex = L.x + std::sin(b) * L.dist, ez = L.z + std::cos(b) * L.dist, own = L.y, gy = std::isnan(own) ? m.env.heightAt(L.x, L.z) : own, ey = std::isnan(own) ? m.env.heightAt(ex, ez) : own;
+          const Look& L = lookCam; const double b = L.bearing * 3.14159265358979 / 180 + turned, ex = L.x + std::sin(b) * L.dist, ez = L.z + std::cos(b) * L.dist, own = L.y, gy = std::isnan(own) ? m.rideCity.heightAt(L.x, L.z) : own, ey = std::isnan(own) ? m.rideCity.heightAt(ex, ez) : own;
           cam->set_fov((float)L.fov); cam->look_at_from_position(Vector3((float)ex, (float)(std::max(ey, L.dist > 400 ? gy : ey) + L.up), (float)-ez), Vector3((float)L.x, (float)(gy + L.aim), (float)-L.z), std::fabs(L.dist) < 0.5 ? Vector3(0, 0, -1) : Vector3(0, 1, 0));
         } else if (lok) cam->look_at_from_position(cok ? Vector3((float)cxx, (float)cyy, (float)-czz) : cam->get_global_position(), Vector3((float)lx, (float)ly, (float)-lz), Vector3(0, 1, 0));
         else if (cok) { const Vector3 at((float)cxx, (float)cyy, (float)-czz); cam->look_at_from_position(at, at + (-cam->get_global_transform().basis.get_column(2)), Vector3(0, 1, 0)); }  // CAM alone: stand there, keep the chase heading

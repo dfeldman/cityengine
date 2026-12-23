@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """lawn-bake.py — draws the two ground pictures of lawn.gdshaderinc from nothing (no photograph, no download): public/traced/m8 a lawn from above, m9 fine gravel. 512 px, they repeat.
 _c.jpg: colour. _n.jpg: normal x y and, for the lawn, in blue the CLUMPS (tufts, thin places, an even spread around 0.5) that the shader lays over it at larger sizes; for gravel the roughness.
-  python3 port/tools/lawn-bake.py [folder]"""
+  uv run --no-project --with numpy --with pillow python port/tools/lawn-bake.py [folder]"""
 import math, os, random, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter

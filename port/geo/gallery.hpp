@@ -39,7 +39,7 @@ struct Spec {
 };
 inline Spec specOf(Kind k) {
   Spec s; s.kind = k;
-  if (k == Kind::PALAIS) { s.bay = 3.1; s.pier = 0.92; s.crown = 1.0; s.ceil = 0.30; s.stone = {0.90, 0.87, 0.79}; s.floorA = {0.74, 0.71, 0.65}; s.floorB = {0.57, 0.53, 0.48}; }
+  if (k == Kind::PALAIS) { s.bay = 3.1; s.pier = 0.92; s.crown = 1.0; s.ceil = 0.30; s.stone = {0.80, 0.765, 0.685}; s.floorA = {0.74, 0.71, 0.65}; s.floorB = {0.57, 0.53, 0.48}; }
   if (k == Kind::VOSGES) { s.bay = 3; s.pier = 0.9; s.crown = 0.85; s.rise = 0.92; s.floorA = {0.66, 0.63, 0.57}; s.floorB = {0.55, 0.51, 0.45}; }
   return s;
 }

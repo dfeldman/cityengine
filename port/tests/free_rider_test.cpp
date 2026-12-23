@@ -176,7 +176,9 @@ static int hillTest(const std::string& city) {
   Town c(city, 1); logTo(c); struct X { const ride::RideEdge* e; double g; }; std::vector<X> xs; std::set<std::string> names;
   for (auto& e : c.rides.edgeList) if (!e.foot && !e.bridge && e.hasHeights && e.length > 60 && !e.name.empty()) xs.push_back({&e, (e.heights.back() - e.heights[0]) / e.length});
   std::sort(xs.begin(), xs.end(), [](const X& a, const X& b) { return std::fabs(a.g) > std::fabs(b.g); }); int n = 0; double tiltMost = 0, offMost = 0, lowMost = 9, upLeast = 99, downMost = 0, hidden = 0, all = 0;
-  for (const X& q : xs) { if (!names.insert(q.e->name).second) continue; if (n++ >= 16) break; for (int down = 0; down < 2; down++) {
+  const char* only = std::getenv("ONLY");   // "Filbert,Hyde": the steepest piece of these streets
+  const auto wanted = [&](const std::string& n) { std::stringstream in(only); std::string w; while (std::getline(in, w, ',')) if (n.rfind(w, 0) == 0) return true; return false; };
+  for (const X& q : xs) { if (only && !wanted(q.e->name)) continue; if (!names.insert(q.e->name).second) continue; if (n++ >= 16) break; for (int down = 0; down < 2; down++) {
     const bool rev = (q.g < 0) != (down != 0); c.nav->placeAt({q.e->id, rev ? q.e->length - 2 : 2, rev}); c.frame->clearRoute(); c.stream(c.nav->at()); double tilt = 0, off = 0, low = 9, slow = 99, fast = 0; int k = 0, hid = 0, on = 0, apart = 0;
     for (; k < 60 * 25; k++) { const auto& o = c.step(1. / 60); if (k < 180) continue; if (c.nav->edge().id != q.e->id) break; on++; const auto& r = *c.rider; const double fx = std::sin(r.heading) * .51, fz = std::cos(r.heading) * .51, yf = c.cd.heightAt(r.x + fx, r.z + fz), yb = c.cd.heightAt(r.x - fx, r.z - fz);
       tilt = std::max(tilt, std::fabs(o.pitch - std::atan2(yf - yb, 1.02))); const double hs = c.nav->elevation().y, err = std::min(std::fabs(r.y - (yf + yb) / 2), std::fabs(r.y - hs)); const bool level = std::fabs(hs - (yf + yb) / 2) > .6; apart += level;   // (a deck, a cut: its own height counts, not the ground's)

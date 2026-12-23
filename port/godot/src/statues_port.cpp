@@ -6,6 +6,7 @@
 #include "foliage_lit.h"
 #include "statue_lit.h"
 #include "../../geo/statues.hpp"
+#include "../../geo/landmarks/rich_switch.hpp"
 #include "../../geo/tune.hpp"
 #include "../../geo/vases.hpp"
 #include "../../geo/bridge_masks.hpp"
@@ -27,7 +28,8 @@
 
 namespace gp {
 TUNE(double, SHIP_RANGE, 2500);   // metres: a ship's model is drawn to there
-TUNE(bool, SC_RIDERS_BUILT, true);   // false together with paris_rich_1.RICH
+TUNE(bool, SC_PHOTO_RIDERS, true);   // false together with paris_rich_1.RICH
+static bool scRider(const std::string& id) { return id == "statue-equestre-de-jeanne-d-arc-lefebvre" || id == "statue-equestre-de-louis-ix"; }
 using namespace godot;
 namespace gs = geo::statues;
 
@@ -88,7 +90,7 @@ void StatuesBuilder::host(const std::string& name, double x, double y, double z,
   const auto hAt = [&S](double px, double pz) { return S.terrain->heightAt(px, pz); };
   if (const char* pf = std::getenv("GP_STATUE_PRINT")) { std::ofstream o(std::string(pf) + ".hosts", std::ios::app); for (size_t i : it->second) { const gs::Placement p = gs::attachPlace(S.entries[i], h, hAt); o << i << '\t' << S.entries[i].id << '\t' << p.x << '\t' << p.z << '\t' << p.y << '\t' << name << '\t' << hAt(p.x, p.z) << std::endl; } }
   std::lock_guard<std::mutex> g(S.attMu);
-  for (size_t i : it->second) { S.attPending[i] = gs::attachPlace(S.entries[i], h, hAt); }  // statues.ts:430-443
+  for (size_t i : it->second) { gs::Placement p = gs::attachPlace(S.entries[i], h, hAt); if (scRider(S.entries[i].id)) p.y += geo::rich1::scLift(hAt(h.x + geo::rich1::SC_LIFT_AT * std::sin(h.rotation), h.z + geo::rich1::SC_LIFT_AT * std::cos(h.rotation)) - y); S.attPending[i] = p; }  // statues.ts:430-443
 }
 
 void StatuesBuilder::init(const geo::CityData& cd, geo::City& city, const std::string& root) {
@@ -117,8 +119,11 @@ void StatuesBuilder::init(const geo::CityData& cd, geo::City& city, const std::s
     std::vector<gs::Entry> own;
     if (readList(name + "-statues.json", own)) { S.entries = std::move(own); readList(name + "-statues-img2glb.json", S.entries); break; }
   }
-  // the Sacré-Cœur's two riders stand on its porch, in its own model (geo/landmarks/paris_rich_1.hpp): not a second time on the ground before it
-  if (SC_RIDERS_BUILT) S.entries.erase(std::remove_if(S.entries.begin(), S.entries.end(), [](const gs::Entry& e) { return e.id == "statue-equestre-de-jeanne-d-arc-lefebvre" || e.id == "statue-equestre-de-louis-ix"; }), S.entries.end());
+  // the Sacré-Cœur's two riders stand on the piers of its porch (attached to it in the list); where a model cannot be drawn, the church's own plain riders do instead (geo/landmarks/paris_rich_1.hpp)
+  { bool all = SC_PHOTO_RIDERS && gq::cfg().statueRange >= 100; int found = 0;
+    for (const gs::Entry& e : S.entries) if (scRider(e.id)) { found++; const auto mi = S.models.find(e.asset); const std::string f = mi == S.models.end() ? "" : S.kit + "/" + mi->second.path; const size_t br = f.find("{lod}"); all = all && br != std::string::npos && geo::datafs::exists(f.substr(0, br) + "0" + f.substr(br + 5)); }
+    all = all && found == 2; geo::rich1::PHOTO_RIDERS = all;
+    if (!all) S.entries.erase(std::remove_if(S.entries.begin(), S.entries.end(), [](const gs::Entry& e) { return scRider(e.id); }), S.entries.end()); }
   // statues.ts:247 `replaces`: the procedural stand-in and the model never both. The TS hides the stand-in while the model is in; here the landmark is not built at all where the
   // model can be drawn, and the ships are seen from farther (nothing stands in for them); with a short statue range (a phone) or no file, the stand-in stays and the entry goes
   for (size_t i = 0; i < S.entries.size();) {

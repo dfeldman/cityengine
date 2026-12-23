@@ -387,6 +387,8 @@ inline void buildingsStep(BuildingsEnv& env, const std::string& k, std::map<std:
     try {
       // (port) a house over a covered walk (gallery_rows.hpp): the storeys under the arches' foot stand back, those above on the whole footprint
       std::optional<walks::Cut> walk; if (env.galleries && !c->special && b.minHeight.value_or(0) < 1) walk = walks::cutOf(c->ring, c->baseY, [&](double x, double z) { return env.heightAt(x, z); });
+      if (env.galleries && !c->special && b.minHeight.value_or(0) >= 1) walks::seatStrip(c->plan, c->ring, c->baseY, [&](double x, double z) { return env.heightAt(x, z); });
+      if (env.galleries && !walk && walks::standsBehind(c->ring)) c->plan.hasBalconyAt = [](int) { return false; };   // (its wall is the back of the walk)
       if (walk) {
         walks::Halves h = walks::halve(c->plan, walk->raise); h.low.shops = walks::shopsIn(c->plan.shops, *walk);
         buildBuilding(out, walk->inner, h.low, city.atlas, b.id, c->baseY, std::nullopt, nullptr, walks::streetsIn(c->streetOf, c->ring, walk->inner), {}, archesFor(env, b, walk->inner, walk->raise));

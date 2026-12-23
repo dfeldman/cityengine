@@ -15,10 +15,11 @@ const vec3 CL_GREEN = vec3(0.046, 0.088, 0.020);
 const vec3 CL_NEW = vec3(0.125, 0.185, 0.035);
 const int CL_STEPS = 9;
 // loose bushes (geo/garden_plant.hpp shrub(): uv.x -30, uv.y the kind): the same coat, deeper and unshorn
-const float CL_LOOSE_LEAF0 = 1.15, CL_LOOSE_LEAF1 = 2.1;   // leaf, in clipped leaves: small kinds, large kinds
-const float CL_LOOSE_COAT = 1.7;                           // depth of the coat
+const float CL_LOOSE_LEAF0 = 0.85, CL_LOOSE_LEAF1 = 1.45;   // leaf, in clipped leaves: small kinds, large kinds
+const float CL_LOOSE_COAT = 2.0;                           // depth of the coat
 const float CL_LOOSE_LUMP = 2.6;                           // unevenness
-const float CL_LOOSE_HUE = 0.85;                           // how much the builder's own colour counts
+const vec3 CL_LOOSE_WARM = vec3(1.10, 0.82, 0.85);          // its colour, duller
+const float CL_LOOSE_HUE = 0.80;                           // how much the builder's own colour counts
 
 vec4 cl_h4(vec2 p) { vec4 q = fract(vec4(p.xyxy) * vec4(0.1031, 0.1030, 0.0973, 0.1099)); q += dot(q, q.wzxy + 33.33); return fract((q.xxyz + q.yzzw) * q.zywx); }
 // the topmost leaf over a place (in cells): its height 0..1, how it lies, its number
@@ -45,10 +46,10 @@ bool cl_look(vec3 c, vec3 p, vec3 n, vec3 v, vec3 gx, vec3 gy, float bend, float
   }
   if (!hit && round_ && oct < 4.0) return false;
   float far01 = clamp(oct / 3.0, 0.0, 1.0), broad = tr_noise(p.xz * 1.7 + p.y * 1.3), mid = tr_noise(p.xz * 5.5 + p.y * vec2(4.1, -3.7)), lum = dot(c, vec3(0.3, 0.59, 0.11)), tone = clamp(lum / 0.068, 0.7, 1.5);
-  vec3 g = CL_GREEN * tone * mix(vec3(1.0), c / max(lum, 1e-3) * vec3(0.95, 0.72, 1.9), mix(0.25, CL_LOOSE_HUE, loose.x)); float young = step(1.0 - CL_TIPS * (0.4 + 1.2 * broad), fract(L.w * 7.3)) * smoothstep(0.7, 0.2, deep);
+  vec3 g = CL_GREEN * tone * mix(vec3(1.0), c / max(lum, 1e-3) * mix(vec3(0.95, 0.72, 1.9), CL_LOOSE_WARM, loose.x), mix(0.25, CL_LOOSE_HUE, loose.x)); float young = step(1.0 - CL_TIPS * (0.4 + 1.2 * broad), fract(L.w * 7.3)) * smoothstep(0.7, 0.2, deep);
   g = mix(g, CL_NEW * tone, young * 0.75) * (1.0 + (L.w - 0.5) * 2.0 * CL_TONE * mix(1.0, 0.6, far01)) * (0.8 + 0.4 * mid);
   if (!hit) { g *= 0.35; deep = 1.0; }
-  float open_ = mix(1.0, CL_DARK, smoothstep(0.1, 0.95, deep)); m.alb = g * mix(1.0, open_, 0.55); m.ao = open_; m.rough = mix(0.42, 0.7, far01); m.f0 = 0.035;
+  float open_ = mix(1.0, CL_DARK, smoothstep(0.1, 0.95, deep)); m.alb = g * mix(1.0, open_, 0.55); m.ao = open_; m.rough = mix(mix(0.42, 0.60, loose.x), 0.7, far01); m.f0 = 0.035;
   vec2 lump = vec2(tr_noise(p.xz * 3.1 + p.y * 2.3) - 0.5, tr_noise(p.zx * 3.4 - p.y * 2.9 + 19.0) - 0.5) * CL_LUMP * 2.0 * mix(1.0, CL_LOOSE_LUMP, loose.x); vec2 lie = L.yz * CL_TILT * mix(1.0, 0.6, far01) + lump;
   nb = normalize(n + U * lie.x + W * lie.y); if (dot(nb, v) < 0.05) nb = normalize(nb + v * (0.06 - dot(nb, v)));
   float back = pow(max(dot(-v, tr_sunDir), 0.0), 3.0) * (1.0 - deep); m.shine = g * vec3(1.3, 1.5, 0.5) * tr_sun * back * 0.35;   // the low sun through the outer leaves

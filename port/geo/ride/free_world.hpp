@@ -40,7 +40,6 @@ TUNE(double, GROUND_STEP, 0.6);   // a surface this much over the asked height s
 TUNE(double, STEP_STREET, 1.1); TUNE(double, STEP_RAISED, 2.2);   // the same on a street: where two streets' levels cross, the ground jumps up to this much in one pace
 TUNE(double, WATER_HIGH, 30); TUNE(double, LEVEL_OVER, 0.8);
 TUNE(double, DECK_GAP, 1.5);   // a street this far off the terrain is a deck or a tunnel floor (as frame.hpp's own rule)
-TUNE(double, SIDE_STEEP, 0.3);   // a street along a slope is the slope across its width too, up to this steep; more is a wall's edge
 TUNE(double, DECK_THICK, 0.5);   // metres of structure under a deck's top, for the camera
 TUNE(double, WALL_FROM, 0.4); TUNE(double, WALL_TO, 1.7);   // the heights over the ground that a bike and its rider fill
 TUNE(double, WALK_USED, 1.0);   // how much of the pavement beside a street belongs to its surface, at least
@@ -123,7 +122,7 @@ class CityFreeWorld : public FreeWorld {
       const double off = lat - e.half; if (off < low) { low = off; under = &e; }
       if (!e.heights) continue; double y = e.ya + (e.yb - e.ya) * u + pastEnd(e.ax, e.az, e.bx, e.bz, e.ya, e.yb, x, z); if (y > nearY + GROUND_STEP + DECK_GAP) continue;
       bool deck = false;
-      if (e.deck || std::fabs(y - T) > DECK_GAP) { const double Tc = height(e.ax + (e.bx - e.ax) * u, e.az + (e.bz - e.az) * u); deck = std::fabs(y - Tc) > DECK_GAP || (e.deck && std::fabs(y - Tc) > 0.3); if (!deck && std::fabs(T - Tc) < 0.5 + SIDE_STEEP * lat) y = T; }   // a street on the ground follows it across its width (frame.hpp groundY)
+      if (e.deck || std::fabs(y - T) > DECK_GAP) { const double Tc = height(e.ax + (e.bx - e.ax) * u, e.az + (e.bz - e.az) * u); deck = std::fabs(y - Tc) > DECK_GAP || (e.deck && std::fabs(y - Tc) > 0.3); if (!deck && std::fabs(T - Tc) < 0.5) y += T - Tc; }   // a street on the ground follows it across its width (frame.hpp groundY)
       else y = T;
       if (!deck && T > y && T - y < DECK_GAP) y = T;
       if (y > nearY + STEP_STREET) continue;

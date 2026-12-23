@@ -72,7 +72,7 @@ inline shop_wish::Sign signOf(const shop_wish::Span& s, const Design& d, bool pa
   a += SIGN_IN; b -= SIGN_IN + (g.blade ? 0.2 : 0); if (b - a < 0.8 || band < 0.26) return g;
   static const V3d gold{0.83, 0.68, 0.34}, white{0.95, 0.93, 0.88}, black{0.06, 0.06, 0.065};
   const double lum = 0.2126 * d.paint[0] + 0.7152 * d.paint[1] + 0.0722 * d.paint[2];
-  g.back = d.paint; g.rim = lum > 0.35 ? mul(d.paint, 0.6) : gold; g.ink = lum > 0.35 ? black : dice(h, 21) < 0.45 ? gold : white; g.t = (a + b) / 2; g.y = (lo + hi) / 2;
+  g.back = d.paint; g.rim = lum > 0.45 ? mul(d.paint, 0.6) : gold; g.ink = lum > 0.45 ? black : dice(h, 21) < 0.45 ? gold : white; g.t = (a + b) / 2; g.y = (lo + hi) / 2;
   const bool late = isOf(s.trade, {"bar", "diner", "taqueria", "pizza", "liquor", "chinese", "corner", "smoke", "cafe-zinc", "tabac", "asian", "laundromat"});
   if (paris) {
     if (d.style == Style::Stone) g.shape = r < 0.6 ? S::Raised : r < 0.75 ? S::Enamel : r < 0.9 ? S::Board : S::Brass;
@@ -108,13 +108,14 @@ inline shop_wish::Sign signOf(const shop_wish::Span& s, const Design& d, bool pa
 inline void plan(std::vector<shop_wish::Span>& spans, bool paris, bool only, double y0, double y1, double low) {
   namespace si = shop_interiors; const si::Region R = paris ? si::Region::Paris : si::Region::Sf;
   for (shop_wish::Span& s : spans) {
+    std::string label;   // (what its sign will say, signs.hpp hangSpans: the room is that trade's)
     if (!s.who) {  // nobody known: empty, or a shop with its trade alone
       s.shut = dice(s.seed, 40) < (only ? (double)poi_bays::CLOSED_EMPTY : paris ? (double)poi_bays::CLOSED_PARIS : (double)poi_bays::CLOSED_SF);
       const auto& ks = poi_bays::kinds(paris); double sum = 0; for (const auto& k : ks) sum += k.share;
       double at = dice(s.seed, 41) * sum; size_t k = 0; while (k + 1 < ks.size() && (at -= ks[k].share) >= 0) k++;
-      s.trade = ks[k].trade;
+      s.trade = ks[k].trade; label = ks[k].labels[(size_t)(shop_wish::chance(s.seed, 52) * (double)ks[k].labels.size()) % ks[k].labels.size()];
     }
-    if (s.shut) s.room = -1; else if (s.room < 0) s.room = si::roomFor(R, si::tradeNamed(R, s.trade, ""), "", s.t0 * 100 + s.seed % 1000, s.t1 * 100);
+    if (s.shut) s.room = -1; else if (s.room < 0) s.room = si::roomFor(R, si::tradeNamed(R, s.trade, label), label, s.t0 * 100 + s.seed % 1000, s.t1 * 100);
     const double top = std::min(y1 - 0.06, low); s.top = y1; s.band = top - 0.05;
     s.head = std::min(y0 + std::max((double)HEAD, std::min(3.3, (y1 - y0) * 0.68)), top - BAND_MIN); if (s.head < y0 + 2.15) s.head = std::min(y0 + 2.15, top - 0.1);
     const Design d = design(s, paris); s.out = d.style == Style::Stone ? 0.02 : (double)OUT;

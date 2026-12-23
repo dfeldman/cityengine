@@ -37,7 +37,8 @@ Node3D* node(const Ref<MultiMesh>& far, int kind, const String& name) { FurnFiel
 
 namespace godot {
 void FurnField::setup(const Ref<MultiMesh>& far, int k) {
-  farM = far; kind = k; count = far->get_instance_count(); all = far->get_buffer(); isNear.assign((size_t)count, 0); farN = memnew(MultiMeshInstance3D); farN->set_name("far"); farN->set_multimesh(farM); farN->set_material_override(furn::material()); add_child(farN);
+  kind = k; count = far->get_instance_count(); all = far->get_buffer(); farM.instantiate(); farM->set_transform_format(MultiMesh::TRANSFORM_3D); farM->set_use_custom_data(true); farM->set_mesh(far->get_mesh()); farM->set_instance_count(count); farM->set_buffer(all);   // (its own: the part's stays whole for whoever else reads it)
+  isNear.assign((size_t)count, 0); farN = memnew(MultiMeshInstance3D); farN->set_name("far"); farN->set_multimesh(farM); farN->set_material_override(furn::material()); add_child(farN);
   const float* d = all.ptr(); double x0 = 1e18, x1 = -1e18, z0 = 1e18, z1 = -1e18; for (int i = 0; i < count; i++) { const double x = d[i * 16 + 3], z = d[i * 16 + 11]; x0 = std::min(x0, x); x1 = std::max(x1, x); z0 = std::min(z0, z); z1 = std::max(z1, z); } cx = (x0 + x1) / 2; cz = (z0 + z1) / 2; reach = std::hypot(x1 - x0, z1 - z0) / 2; set_process(true);
 }
 void FurnField::_process(double) {

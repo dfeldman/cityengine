@@ -194,18 +194,21 @@ inline bool ringHas(const std::vector<Point>& r, double x, double z) {  // :290
 }
 // FLOWER BEDS (2026-12-23, the TS's were loose blocks under blots): one closed body over the bed, low at its edge; blossoms, leaves and soil are shaders/flower-bed.gdshaderinc, which walks the eye's ray
 // down into it (surface "blossom", uv.x = BED_UV - planting, uv.y: metres over the soil)
-TUNE(double, BED_CELL, 0.4); TUNE(double, BED_H, 0.24); TUNE(double, BED_EDGE, 0.11); constexpr double BED_UV = -30; constexpr int BED_KINDS = 4;   // 0 mixed bedding, 1 low carpet, 2 tall and loose, 3 daisies
+TUNE(double, BED_CELL, 0.4); TUNE(double, BED_H, 0.24); TUNE(double, BED_EDGE, 0.07); TUNE(double, BED_BANK, 0.10); constexpr double BED_UV = -30; constexpr int BED_KINDS = 4;   // 0 mixed bedding, 1 low carpet, 2 tall and loose, 3 daisies
 inline void flowers(MeshBuilder& out, const std::vector<Point>& ring, double seed, double, double x0, double z0, double x1, double z1) {  // :298
   const auto& palette = PLANTINGS[(size_t)plantingOf(seed)]; const int kind = (int)std::floor(noise(seed, 17) * BED_KINDS) % BED_KINDS; const double s = BED_CELL, tall = BED_H * (kind == 1 ? 0.6 : kind == 2 ? 1.35 : 1.0);
   const auto in = [&](double i, double j) { return ringHas(ring, (i + 0.5) * s, (j + 0.5) * s); };
-  const auto rise = [&](double i, double j) { const int n = in(i, j) + in(i - 1, j) + in(i, j - 1) + in(i - 1, j - 1); return n == 4 ? tall * (0.86 + 0.28 * noise(i, j)) : BED_EDGE; };   // (a corner's height: its own alone, so neighbours and tiles meet)
+  // a corner between bed and path goes onto the bed's own outline (else the edge runs in steps); it depends on the ring alone, so tiles meet
+  const auto corner = [&](double i, double j) -> V3 { const int n = in(i, j) + in(i - 1, j) + in(i, j - 1) + in(i - 1, j - 1); const double x = i * s, z = j * s; if (n == 4) return {x, tall * (0.86 + 0.28 * noise(i, j)), z};
+    double best = s * s * 0.9, bx = x, bz = z; for (size_t a = 0, b = ring.size() - 1; a < ring.size(); b = a++) { const double ex = ring[a].x - ring[b].x, ez = ring[a].z - ring[b].z, L = ex * ex + ez * ez, t = L < 1e-9 ? 0 : std::min(1.0, std::max(0.0, ((x - ring[b].x) * ex + (z - ring[b].z) * ez) / L)), px = ring[b].x + ex * t, pz = ring[b].z + ez * t, d = (px - x) * (px - x) + (pz - z) * (pz - z); if (d < best) { best = d; bx = px; bz = pz; } }
+    return {bx, BED_EDGE, bz}; };
   for (double i = std::ceil(x0 / s - 0.5); (i + 0.5) * s < x1; i++) for (double j = std::ceil(z0 / s - 0.5); (j + 0.5) * s < z1; j++) {
-    if (!in(i, j)) continue; const double X0 = i * s, X1 = X0 + s, Z0 = j * s, Z1 = Z0 + s, G = 0.06; const double h[4] = {rise(i, j), rise(i + 1, j), rise(i + 1, j + 1), rise(i, j + 1)};
-    const Rgb c = palette[noise(std::floor(i / 3), std::floor(j / 3)) < 0.7 ? 0 : 1]; const V3 T[4] = {{X0, G + h[0], Z0}, {X1, G + h[1], Z0}, {X1, G + h[2], Z1}, {X0, G + h[3], Z1}};
+    if (!in(i, j)) continue; const double G = 0.04; V3 T[4] = {corner(i, j), corner(i + 1, j), corner(i + 1, j + 1), corner(i, j + 1)}; const double h[4] = {T[0][1], T[1][1], T[2][1], T[3][1]}; for (V3& t : T) t[1] += G;
+    const Rgb c = palette[noise(std::floor(i / 3), std::floor(j / 3)) < 0.7 ? 0 : 1];
     { const uint32_t b = (uint32_t)(out.positions.size() / 3); for (int q = 0; q < 4; q++) bodyVertex(out, T[q], {0, 1, 0}, c, BED_UV - kind, h[q], BLOSSOM_T); out.indices.insert(out.indices.end(), {b, b + 1, b + 2, b, b + 2, b + 3}); }
-    const double D[4][2] = {{0, -1}, {1, 0}, {0, 1}, {-1, 0}};
-    for (int q = 0; q < 4; q++) if (!in(i + D[q][0], j + D[q][1])) { const int r = (q + 1) % 4; const V3 P[4] = {{T[q][0], 0.0, T[q][2]}, {T[r][0], 0.0, T[r][2]}, T[r], T[q]}; const uint32_t b = (uint32_t)(out.positions.size() / 3); const double yy[4] = {-G, -G, h[r], h[q]};
-      for (int w = 0; w < 4; w++) bodyVertex(out, P[w], {D[q][0] * 0.8, 0.6, D[q][1] * 0.8}, c, BED_UV - kind, yy[w], BLOSSOM_T); out.indices.insert(out.indices.end(), {b, b + 1, b + 2, b, b + 2, b + 3}); }
+    const double D[4][2] = {{0, -1}, {1, 0}, {0, 1}, {-1, 0}};   // the bank of soil round it
+    for (int q = 0; q < 4; q++) if (!in(i + D[q][0], j + D[q][1])) { const int r = (q + 1) % 4; double nx = T[r][2] - T[q][2], nz = T[q][0] - T[r][0]; const double m = jsHypot({nx, nz}); if (m < 1e-4) continue; nx /= m; nz /= m; const V3 P[4] = {{T[q][0] + nx * BED_BANK, -0.06, T[q][2] + nz * BED_BANK}, {T[r][0] + nx * BED_BANK, -0.06, T[r][2] + nz * BED_BANK}, T[r], T[q]}; const uint32_t b = (uint32_t)(out.positions.size() / 3); const double yy[4] = {-0.06, -0.06, h[r], h[q]};
+      for (int w = 0; w < 4; w++) bodyVertex(out, P[w], {nx * 0.5, 0.86, nz * 0.5}, c, BED_UV - kind, yy[w], BLOSSOM_T); out.indices.insert(out.indices.end(), {b, b + 1, b + 2, b, b + 2, b + 3}); }
   }
 }
 inline void hoops(MeshBuilder& out, const Point& a, const Point& b) {  // :321

@@ -25,7 +25,7 @@ namespace geo {
 namespace ride {
 
 // ---- the bike
-TUNE(double, DOWN_FROM, 0.06); TUNE(double, DOWN_FULL, 0.2); TUNE(double, DOWN_FAST, 18); TUNE(double, DOWN_SLOW, 10);   // hands-off down a hill it brakes: from this grade on no faster than 18 m/s, from that on 10 (a matter of taste: 47 instead of 65 km/h on the steepest streets of San Francisco; it falls no less often for it)
+TUNE(double, DOWN_FROM, 0.06); TUNE(double, DOWN_FULL, 0.2); TUNE(double, DOWN_FAST, 99); TUNE(double, DOWN_SLOW, 99);   // off (99): a top speed downhill when hands-off, m/s, from the first grade to the second; 18 and 10 give 48 instead of 65 km/h on the steepest streets, and no fewer falls
 TUNE(double, BIKE_BASE, 1.02); TUNE(double, WHEEL_R, 0.342);   // metres between the axles; the wheel
 TUNE(double, CG_BEHIND_FRONT, 0.70); TUNE(double, CG_HIGH, 0.80);   // the weight with the rider back and low under braking: goes over the bars at CG_BEHIND_FRONT / CG_HIGH = 0.87 g
 TUNE(double, MU_DRY, 0.92); TUNE(double, WET_PART, 0.60);   // tyre grip; what rain leaves of it

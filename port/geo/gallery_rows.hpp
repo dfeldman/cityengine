@@ -18,7 +18,7 @@ namespace walks {
 struct RowT { Kind kind; double raise, depth; bool endWalls; std::vector<XZ> pts; };   // pts: the street lies on the side (dz, -dx) of each stretch; raise: from the buildings' foot to the first storey over the walk
 inline const std::vector<RowT>& rowTable() {
   static const std::vector<RowT> T = {
-    {Kind::RIVOLI, 8, 3.55, true, {{-508.36, 629.89}, {-564.31, 657.29}}},
+    {Kind::RIVOLI, 8, 3.55, true, {{-564.31, 657.29}, {-508.36, 629.89}}},
     {Kind::RIVOLI, 8, 3.55, true, {{-500.95, 622.30}, {-440.37, 592.47}}},
     {Kind::RIVOLI, 8, 4.0, true, {{-429.17, 586.93}, {-351.08, 548.43}, {-313.64, 605.27}}},                       // … rue de Castiglione, west side
     {Kind::RIVOLI, 8, 4.0, true, {{-308.05, 613.83}, {-264.25, 680.31}}},
@@ -104,6 +104,16 @@ template <class H> inline std::optional<Cut> cutOf(const Ring& ring, double base
   c.raise = top - baseY; return c;
 }
 
+/** OSM's raised strip over a walk: its lowest storey starts where the arches' wall ends, or its own soffit would hang under the ceiling */
+template <class H> inline void seatStrip(FacadePlan& plan, const Ring& ring, double baseY, H&& heightAt) {
+  if (plan.storeys.empty() || plan.storeys[0].y0 < 2) return;
+  for (const Leg& l : legs()) for (size_t i = 0; i < ring.size(); i++) {
+    const P2 &p = ring[i], &q = ring[(i + 1) % ring.size()]; if (!l.near(std::min(p.x, q.x), std::min(p.z, q.z), std::max(p.x, q.x), std::max(p.z, q.z), 1)) continue; const double w = std::hypot(q.x - p.x, q.z - p.z), mx = (p.x + q.x) / 2 - l.f.ax, mz = (p.z + q.z) / 2 - l.f.az, t = mx * l.f.ux + mz * l.f.uz;
+    if (w < 1.5 || std::fabs(mx * l.f.nx + mz * l.f.nz) > 0.9 || t < 0 || t > l.len) continue;
+    const double y = topOf(l, heightAt) - baseY; if (y > 2 && y < plan.storeys[0].y1 - 0.4) plan.storeys[0].y0 = y; return;
+  }
+}
+
 /** the building in two: the storeys under the arches on the cut footprint, those above on the whole. The storey line nearest the walk's height moves onto it. */
 struct Halves { FacadePlan low, high; };
 inline Halves halve(const FacadePlan& plan, double raise) {
@@ -152,6 +162,26 @@ inline void vosgesLights(std::vector<Light>& out, const std::function<bool(doubl
   static const Projection from(LatLon{PARIS_LAT, PARIS_LON}); static const Point C = handProj->toLocal(from.toLatLon({2455, -547}));
   for (const auto& l : L) { const Point a = handProj->toLocal(from.toLatLon({l[0], l[1]})), b = handProj->toLocal(from.toLatLon({l[2], l[3]})); const double w = std::hypot(b.x - a.x, b.z - a.z), ux = (b.x - a.x) / w, uz = (b.z - a.z) / w, s = (C.x - a.x) * uz - (C.z - a.z) * ux > 0 ? -1 : 1;
     for (double t = 3.4; t < w; t += 6.8) { const double x = a.x + ux * t + uz * s * 2.4, z = a.z + uz * t - ux * s * 2.4; if (!mine(x, z)) continue; out.push_back({x, z, 3.7, 3.2}); } }
+}
+
+/** the walks for the free rider (free_world.hpp's tile, on the worker): open under the houses up to the ceiling, the piers solid. The piers stand at their even spacing:
+ *  where one was moved out of a way's path, the way itself is open anyhow. */
+template <class Tile> inline void openFree(Tile& t, const arcades::Rect4& rect) {
+  if (legs().empty()) return; using R = typename std::decay<decltype(t.rings[0])>::type; std::vector<R> more;
+  const auto box = [](R& r) { r.x0 = r.z0 = 1e9f; r.x1 = r.z1 = -1e9f; for (size_t i = 0; i + 1 < r.pts.size(); i += 2) { r.x0 = std::min(r.x0, (float)r.pts[i]); r.x1 = std::max(r.x1, (float)r.pts[i]); r.z0 = std::min(r.z0, (float)r.pts[i + 1]); r.z1 = std::max(r.z1, (float)r.pts[i + 1]); } };
+  for (R& r : t.rings) {
+    if (r.water || r.low >= 1) continue; Ring w; for (size_t i = 0; i + 1 < r.pts.size(); i += 2) w.push_back({r.pts[i], r.pts[i + 1]});
+    const auto c = cutOf(w, 0, [](double, double) { return 0.0; }); if (!c) continue;
+    R up = r; up.low = c->legs[0]->row->kind == Kind::PALAIS ? 5.6 : c->legs[0]->row->raise - 0.4; if (up.low < r.high) more.push_back(std::move(up));
+    r.pts.clear(); for (const P2& p : c->inner) { r.pts.push_back(p.x); r.pts.push_back(p.z); } box(r);
+  }
+  for (const Leg& l : legs()) {
+    if (!l.near(rect.x0, rect.z0, rect.x1, rect.z1, 1)) continue; const Spec s = specOf(l.row->kind); const double D = s.pier, off = l.row->kind == Kind::PALAIS ? 0.3 : 0;
+    const auto more0 = [&](Joint j) { return j == Joint::OUTER ? off : j == Joint::INNER ? -off : 0.0; }; const double e0 = more0(l.j0), len = l.len + e0 + more0(l.j1), c0 = l.j0 == Joint::STRAIGHT ? 0 : D / 2, c1 = len - (l.j1 == Joint::STRAIGHT ? 0 : D / 2); const int n = std::max(1, (int)std::lround((c1 - c0) / s.bay));
+    for (int k = 0; k <= n; k++) { const double tc = c0 + (c1 - c0) * k / n - e0; const V3 m = l.f.P(tc, off - D / 2, 0); if (m[0] < rect.x0 || m[0] >= rect.x1 || m[2] < rect.z0 || m[2] >= rect.z1) continue;
+      R p; p.high = l.row->raise; for (const auto& q : {DY{-D / 2, off}, DY{D / 2, off}, DY{D / 2, off - D}, DY{-D / 2, off - D}}) { const V3 w = l.f.P(tc + q[0], q[1], 0); p.pts.push_back(w[0]); p.pts.push_back(w[2]); } box(p); more.push_back(std::move(p)); }
+  }
+  for (R& r : more) t.rings.push_back(std::move(r));
 }
 
 struct RowStats { int bays = 0, piers = 0, slid = 0; };

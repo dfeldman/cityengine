@@ -38,9 +38,9 @@ void vertex() {
 }
 
 // ---- the signs of the drawn shopfronts (geo/shop_signs.hpp): alpha -(1 + mode * 2^18 + colour)
-const float SIGN_TUBE = 2.6;       // a neon tube after dark, its core
+const float SIGN_TUBE = 2.0;       // a neon tube after dark, its core
 const float SIGN_TUBE_DAY = 0.25;  // ... and by day, where it is left on: pale glass with a little colour
-const float SIGN_HALO = 0.55;      // what it throws on the board behind
+const float SIGN_HALO = 0.38;      // what it throws on the board behind
 const float SIGN_BOX = 0.85;       // a lit box
 const float SIGN_SPOT = 0.75;      // a board under its lamps
 const float SIGN_WORD = 1.1;       // letters lit
@@ -59,7 +59,7 @@ vec3 shopSignLit() {
   vec3 fn = normalize(cross(dFdy(tW), dFdx(tW))); if (dot(fn, tr_eye - tW) < 0.0) fn = -fn; vec3 v = normalize(tr_eye - tW);
   vec3 lit = tr_lit(tr_mat(base, mode == 5.0 ? 0.15 : 0.42), tW, fn, fn, v);
   float edge = 1.0 - 0.35 * dot(vUV, vUV);
-  if (mode == 5.0) lit += col * SIGN_TUBE_DAY * (1.0 - night) * tr_unexpose * 0.5 + on * tr_unexpose * SIGN_TUBE * t * mix(col, vec3(1.0), word ? 0.28 * smoothstep(0.75, 1.0, t) : 0.12);
+  if (mode == 5.0) lit = lit * (1.0 - 0.9 * on) + col * SIGN_TUBE_DAY * (1.0 - night) * tr_unexpose * 0.5 + on * tr_unexpose * SIGN_TUBE * t * mix(col, vec3(1.0), word ? 0.10 * smoothstep(0.75, 1.0, t) : 0.05);
   else if (mode == 6.0) lit += on * tr_unexpose * SIGN_HALO * light * exp(-2.2 * vUV.y * vUV.y) * (1.0 - 0.6 * vUV.x * vUV.x);
   else if (mode == 4.0) lit += on * tr_unexpose * SIGN_BOX * col * edge;
   else if (mode == 3.0) lit += on * tr_unexpose * SIGN_SPOT * (col + 0.02) * light * (0.35 + 0.65 * smoothstep(-1.0, 1.0, vUV.y));

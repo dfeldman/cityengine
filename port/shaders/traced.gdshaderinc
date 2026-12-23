@@ -148,7 +148,9 @@ vec3 tr_hitLight(vec3 o, vec3 d, TrHit h, bool fineLook, float wide) {
     vec2 e = vec2(tr_occ(q.xz + vec2(r, 0.0), l, y) - tr_occ(q.xz - vec2(r, 0.0), l, y), tr_occ(q.xz + vec2(0.0, r), l, y) - tr_occ(q.xz - vec2(0.0, r), l, y));
     e = dot(e, e) < 1e-3 ? d.xz : e; n = vec3(-e.x, 0.0, -e.y) / max(length(e), 1e-4); if (dot(n, d) > 0.0) n = -n;
     float tall = tr_y(H.y) - g, v = q.y - g;
-    if (tall > 5.0) {   // windows: a guess at what the front looks like, floor by floor
+    bool own = (C.y & 32u) != 0u && alb.b < alb.r * 1.08;   // a landmark's stone (geo/trace_grid.hpp whose()): its true colour with no windows guessed on it, and at night its floodlights
+    if (own) shine_ = alb * vec3(1.0, 0.76, 0.46) * 0.30 * (0.45 + 0.55 * exp(-max(v, 0.0) / 15.0)) * smoothstep(0.6, 1.0, tr_night) * tr_unexpose;
+    if (tall > 5.0 && !own) {   // windows: a guess at what the front looks like, floor by floor
       float u = q.x * -n.z + q.z * n.x, fl = floor((v - 4.2) / 3.1), w = v - 4.2 - fl * 3.1, b = floor(u / 2.5), fu = abs(u - (b + 0.5) * 2.5), sf = 0.03 + h.t * max(0.004, wide), in_, r2 = tr_hash(floor(q.xz * 0.4) + fl * 13.0);
       if (v < 4.0) in_ = smoothstep(sf, -sf, fu - 1.05) * smoothstep(0.4, 0.6, v) * smoothstep(3.3, 3.0, v); else in_ = smoothstep(sf, -sf, fu - 0.55) * smoothstep(0.2 - sf, 0.2 + sf, w) * smoothstep(2.5 + sf, 2.5 - sf, w);
       in_ = mix(in_, v < 4.0 ? 0.45 : 0.3, fineLook ? smoothstep(0.25, 1.1, sf) : 1.0);

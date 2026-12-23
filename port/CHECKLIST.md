@@ -42,6 +42,8 @@ P = Paris, S = San Francisco. Tick with the picture's place. "code" = exists in 
 | Credits for every maker | | | |
 
 ## Design choices to look at again
+- Sacré-Cœur: the photo-made statues of Joan of Arc and Saint Louis stand on the piers of the porch (attached in `paris-statues-img2glb.json`); the church's own plain riders are drawn only from afar or where the models are missing.
+- Sacré-Cœur stands at its measured height: raised about 4.7 m to the level of the parvis (surface model: dome top 207.3 m, parvis 124.4 m), so it is that much higher on the skyline than in the TypeScript game. `TUNE_rich_switch_SC_LIFT=0` puts it back.
 - No new sound. The few cues already in port/ (pickup, bump) are left as they are until the owner says.
 - Shadows and mirror pictures are worked out without noise, so no frame blending is needed and the edges keep 4x smoothing.
 
@@ -78,7 +80,7 @@ How bikenyc does it (read from its code; write our own, copy nothing). It simula
 - Cable cars (asked 23 December): `geo/cable_car.hpp`, the Powell car and the California Street car, same shader. Choices to look at again: every Powell car is number 26 and every California car 56, all in maroon and cream; the windows are open (no glass); lettering is drawn as strokes.
 
 ## Owner's wishes of 2026-12-23 (who has them: helpers, see build/live)
-- Grass much better, near to far; paved courts instead of lawn beside city houses (lawn helper).
+- Grass much better, near to far; paved courts instead of lawn beside city houses (lawn helper). Built 23 December: `shaders/lawn.gdshaderinc` (one table of constants a kind: formal, park, verge, meadow), `shaders/court.gdshaderinc` (yards, Paris and San Francisco), pictures drawn by `tools/lawn-bake.py`, dry hills `geo/dry_ground.hpp`. Settings: "Detailed grass", "Blades of grass" (`tr_grass` 0/1/2; phones 1). San Francisco's gold (`LW_GOLD`) is a guess, not measured from a photograph. Bushes, flower beds and tree feet: `geo/garden_plant.hpp`, `shaders/flower-bed.gdshaderinc`, `geo/tree_foot.hpp`.
 - Louvre: its real stonework (Louvre helper). Boats more realistic (boats helper).
 - Shop interiors must be SEEN: restaurant, bakery, clothes shop (shops helper: bigger panes, goods at the glass); homes, offices, mall, theatre lobby, classroom (rooms helper).
 - Very steep San Francisco hills: layers, cars; tunnels, overpasses, decks (hills helper). Sports courts (audit helper). Children in some groups (people helper).

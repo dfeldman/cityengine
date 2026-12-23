@@ -30,12 +30,7 @@ static void onFrame() {
   const double t0 = app::now(); if (!app::step(frameS)) { leave(); return; } const double t1 = app::now();
   // hidden: the ride and its loading go on, one picture in HIDDEN_EVERY is made (what the renderer is owed: uploads, buffers let go)
   constexpr int HIDDEN_EVERY = 15; static int hid = 0; if (platformHidden() && !grabFrame) { if (hid++ % HIDDEN_EVERY) { eng::stats.frames++; if (godot::SceneTree::get()->quitting) leave(); return; } } else hid = 0;
-#ifdef ENGINE_GPU_TIME
-  gpuTime(true); eng::renderFrame(a.w, a.h, app::now()); gpuTime(false); app::rendered();
-#else
-  eng::renderFrame(a.w, a.h, app::now()); app::rendered();
-#endif
-  eng::stats.frames++; if (godot::SceneTree::get()->quitting) leave();
+  eng::renderFrame(a.w, a.h, app::now()); app::rendered(); eng::stats.frames++; if (godot::SceneTree::get()->quitting) leave();
   // ENGINE_WINLOG=1: what a window's frames cost, every 2 s (a drawable or the GPU held back shows in render, not step)
   static const bool log = std::getenv("ENGINE_WINLOG") != nullptr; if (log) {
     static double from = t0, st = 0, rd = 0, worst = 0; static int n = 0; const double t2 = app::now(); n++; st += t1 - t0; rd += t2 - t1; worst = std::max(worst, t2 - t0);

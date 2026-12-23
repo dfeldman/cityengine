@@ -32,7 +32,7 @@ inline void fitted(MeshBuilder& out, const Fit& fit, double hx, double hz, const
   draw(q);
   const double sx = fit.hx > 0 ? fit.hx / hx : 1;
   const double sz = fit.hz > 0 ? fit.hz / hz : 1;
-  fine::along(q, out, 0, 0, 0, 0, sx, sz);   // (port) furniture_marks.hpp
+  fine::along(q, out, 0, 0, 0, 0, sx, sz); fine::fresh(q);   // (port) furniture_marks.hpp
   const uint32_t base = (uint32_t)(out.positions.size() / 3);
   for (size_t i = 0; i < q.positions.size(); i += 3) {
     out.positions.push_back(q.positions[i] * sx);

@@ -44,9 +44,13 @@ for name, face, fat in STYLES:
                 if len(loop) < 3: continue
                 L.append(len(loop))
                 for v in loop: ids.setdefault(v, len(V)); V.append((round(v.co.x * K), round((v.co.y + fat) * K)))
-            for f in bm.faces:
-                t = [ids.get(v) for v in f.verts]
-                if None not in t: T.append(t)
+            for v in bm.verts:   # (inside the letter: where two of the font's strokes cross)
+                if v not in ids and v.link_faces: ids[v] = len(V); V.append((round(v.co.x * K), round((v.co.y + fat) * K)))
+            T = [[ids[v] for v in f.verts] for f in bm.faces]
+            A = sum(abs((V[b][0] - V[a][0]) * (V[c][1] - V[a][1]) - (V[c][0] - V[a][0]) * (V[b][1] - V[a][1])) for a, b, c in T); B = i0 = 0
+            for l in L:
+                P = V[i0:i0 + l]; i0 += l; B += sum(P[i][0] * P[(i + 1) % l][1] - P[(i + 1) % l][0] * P[i][1] for i in range(l))
+            if abs(A - abs(B)) > 0.02 * A: print('AREA', name, ch, A, B, 'loops', L)
             bm.free()
             if not T: continue
         index.append((name, ord(ch), len(out))); n += 1

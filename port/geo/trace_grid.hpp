@@ -12,7 +12,7 @@
 // GPU LAYOUT, per window (all integer formats, read with texelFetch: a half float has 6 cm steps at 100 m):
 //   H  RGBA16UI 1024²  ground | solid top | deck top | deck underside.   metres = v / 64 - 256;  0 = none (ground is never 0 inside `valid`)
 //   V  RGBA8UI  1024²  crown bottom | crown top (above the cell's ground, v / 4 m; top 0 = no crown) | density << 4 | kind | solid cover << 4 | deck cover (0..15)
-//   C  RG16UI   1024²  colour of the ground (of the deck where there is one) | colour of the solid (of the crown where there is no solid), RGB 5-6-5, display values
+//   C  RG16UI   1024²  colour of the ground (of the deck where there is one) | colour of the solid (of the crown where there is no solid; green's lowest bit: whose()), RGB 5-6-5, display values
 //   M  R16UI     512²  10 levels: the highest of solid, deck, crown and ground of the block, same units as H (0 = nothing known)
 // A "deck" is anything one can pass under: bridges, overpasses, arches, canopies, the Eiffel Tower between its feet. Cover: of a solid, how much of the cell it fills seen from above; of a deck,
 // how much of the height between underside and top is filled (1 = open ironwork .. 15 = full): a density for a ray that crosses it, not an opacity.
@@ -69,8 +69,10 @@ inline uint16_t encY(double y) { const double v = (y - Y0) * YK + 0.5; return v 
 inline double decY(uint16_t v) { return v / YK + Y0; }
 inline uint16_t rgb565(float r, float g, float b) {
   const auto q = [](float v, float m) { return (int)(std::min(1.f, std::max(0.f, v)) * m + 0.5f); };
-  return (uint16_t)(q(r, 31) << 11 | q(g, 63) << 5 | q(b, 31));
+  return (uint16_t)((q(r, 31) << 11 | q(g, 63) << 5 | q(b, 31)) & ~0x20);
 }
+/** green's lowest bit says whose colour a solid's is: 1 a landmark's, with no row of windows guessed on it in a reflection (shaders/traced.gdshaderinc tr_hitLight) */
+inline uint16_t whose(uint16_t c, bool landmark) { return (uint16_t)(landmark ? c | 0x20 : c & ~0x20); }
 inline bool starts(const std::string& s, const char* p) { return s.rfind(p, 0) == 0; }
 inline int fdiv(int a, int b) { return a >= 0 ? a / b : -((-a + b - 1) / b); }
 inline int64_t bkey(int bx, int bz) { return ((int64_t)bx << 32) ^ (uint32_t)bz; }
@@ -265,7 +267,7 @@ class TileRaster {
       const double nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, nl = std::sqrt(nx * nx + ny * ny + nz * nz); if (!(nl > 1e-9)) continue;
       tris++;
       const auto mean = [&](int k) { return in.plain ? 1.f : col ? (float)((col[a * 4 + k] + col[b * 4 + k] + col[c * 4 + k]) / 3) : 0.6f; };
-      const uint16_t cc = rgb565(mean(0) * in.r, mean(1) * in.g, mean(2) * in.b);
+      const uint16_t cc = whose(rgb565(mean(0) * in.r, mean(1) * in.g, mean(2) * in.b), in.pri == LANDMARK && in.cls == SOLID);
       if (std::abs(ny) < WALL_NY * nl) { if (in.cls != GROUND) wall(in, A, Bq, Cq, cc); if (std::abs(ny) < 1e-3 * nl) continue; }
       // cell centres inside (top-left rule by half-open edges is not needed: hits are merged by height)
       const double px[3] = {A[0] * inv, Bq[0] * inv, Cq[0] * inv}, pz[3] = {A[2] * inv, Bq[2] * inv, Cq[2] * inv};
@@ -443,9 +445,9 @@ class TileRaster {
     const auto cover = [&](int x, int z) { const int bx = fdiv(x, B), bz = fdiv(z, B); const Block* p = &b; if (bx != q.bx || bz != q.bz) { const auto it = bl.find(bkey(bx, bz)); if (it == bl.end()) return 0; p = it->second.get(); } const int k = (z - bz * B) * B + (x - bx * B); return (int)std::max((p->v[3][k] >> 4) >= RIDE_COVER ? p->h[1][k] : 0, (p->v[3][k] & 15) ? p->h[2][k] : 0); };
     struct Add { int k; float lo, hi; uint16_t col; }; std::vector<Add> adds;
     for (size_t i = 0; i < q.walls.size();) {
-      size_t j = i; const int k = q.walls[i].cell; float R = 0, G = 0, Bl = 0, W = 0; float lo = q.walls[i].lo, hi = q.walls[i].hi; bool solid = false;
-      for (; j < q.walls.size() && q.walls[j].cell == k; j++) { const Wall& w = q.walls[j]; const float a = w.hi - w.lo; R += (w.col >> 11) * a; G += ((w.col >> 5) & 63) * a; Bl += (w.col & 31) * a; W += a; if (w.lo <= hi) hi = std::max(hi, w.hi); lo = std::min(lo, w.lo); solid |= w.cls == SOLID; }
-      const uint16_t col = (uint16_t)((int)(R / W + 0.5f) << 11 | (int)(G / W + 0.5f) << 5 | (int)(Bl / W + 0.5f));
+      size_t j = i; const int k = q.walls[i].cell; float R = 0, G = 0, Bl = 0, W = 0, Lm = 0; float lo = q.walls[i].lo, hi = q.walls[i].hi; bool solid = false;
+      for (; j < q.walls.size() && q.walls[j].cell == k; j++) { const Wall& w = q.walls[j]; const float a = w.hi - w.lo; R += (w.col >> 11) * a; G += ((w.col >> 5) & 63) * a; Bl += (w.col & 31) * a; W += a; Lm += (w.col & 32) ? a : 0; if (w.lo <= hi) hi = std::max(hi, w.hi); lo = std::min(lo, w.lo); solid |= w.cls == SOLID; }
+      const uint16_t col = whose((uint16_t)((int)(R / W + 0.5f) << 11 | (int)(G / W + 0.5f) << 5 | (int)(Bl / W + 0.5f)), Lm > W / 2);
       const int cx = q.bx * B + k % B, cz = q.bz * B + k / B; int near = 0; for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) near = std::max(near, cover(cx + dx, cz + dz));
       if (near >= encY(hi - 0.7)) { if (solid && b.h[1][k]) b.c[1][k] = col; }
       else adds.push_back({k, lo, hi, col});
@@ -476,12 +478,12 @@ class TileRaster {
   // 8 x 8 fine cells -> one coarse cell. Tile squares are whole coarse cells (200 m = 50); a landmark's part cell keeps UNBUILT.
   void down(const Block& f, int bx, int bz, std::map<int64_t, std::unique_ptr<Block>>& co) {
     for (int cj = 0; cj < B / DOWN; cj++) for (int ci = 0; ci < B / DOWN; ci++) {
-      double g = 0, st = 0, sw = 0, smax = 0, dt = 0, du = 0, dw = 0, cb = 0, ct = 0, cw = 0; int ng = 0, nd = 0, over = 0; double cg[3] = {0, 0, 0}, cs[3] = {0, 0, 0}, csw = 0, gcw = 0; int kinds[16] = {0};
+      double g = 0, st = 0, sw = 0, smax = 0, dt = 0, du = 0, dw = 0, cb = 0, ct = 0, cw = 0; int ng = 0, nd = 0, over = 0; double cg[3] = {0, 0, 0}, cs[3] = {0, 0, 0}, csw = 0, gcw = 0, clm = 0; int kinds[16] = {0};
       const auto addc = [](double* c, uint16_t v, double w) { c[0] += (v >> 11) * w; c[1] += ((v >> 5) & 63) * w; c[2] += (v & 31) * w; };
       for (int j = 0; j < DOWN; j++) for (int i = 0; i < DOWN; i++) {
         const int k = (cj * DOWN + j) * B + ci * DOWN + i; const int kind = f.v[2][k] & 15; const double sc = (f.v[3][k] >> 4) / 15.0, dc = (f.v[3][k] & 15) / 15.0;
         if (kind != UNBUILT) { g += f.h[0][k]; ng++; over += kind >= OVER; kinds[kind & 7]++; } if (f.c[0][k]) { addc(cg, f.c[0][k], 1); gcw++; }
-        if (f.h[1][k]) { st += f.h[1][k] * sc; sw += sc; smax = std::max(smax, (double)f.h[1][k]); addc(cs, f.c[1][k], sc); csw += sc; }
+        if (f.h[1][k]) { st += f.h[1][k] * sc; sw += sc; smax = std::max(smax, (double)f.h[1][k]); addc(cs, f.c[1][k], sc); csw += sc; if (f.c[1][k] & 32) clm += sc; }
         if (f.h[2][k]) { dt += f.h[2][k] * dc; du += f.h[3][k] * dc; dw += dc; nd++; }
         if (f.v[1][k]) { cb += f.v[0][k]; ct += f.v[1][k]; cw++; if (!f.h[1][k]) { addc(cs, f.c[1][k], 0.2); csw += 0.2; } }
       }
@@ -492,7 +494,7 @@ class TileRaster {
       const auto col = [](const double* c, double w) { return (uint16_t)((int)(c[0] / w + 0.5) << 11 | (int)(c[1] / w + 0.5) << 5 | (int)(c[2] / w + 0.5)); };
       int kind = UNBUILT; if (ng) { b.h[0][k] = (uint16_t)std::lround(g / ng); kind = (int)(std::max_element(kinds, kinds + 8) - kinds) + (over == ng ? OVER : 0); } if (gcw > 0) b.c[0][k] = col(cg, gcw);
       int sc = 0, dc = 0;
-      if (sw >= 2) { b.h[1][k] = (uint16_t)std::lround((st / sw + smax) / 2); sc = std::max(1, (int)std::lround(15 * sw / nn)); } if (csw > 0) b.c[1][k] = col(cs, csw);
+      if (sw >= 2) { b.h[1][k] = (uint16_t)std::lround((st / sw + smax) / 2); sc = std::max(1, (int)std::lround(15 * sw / nn)); } if (csw > 0) b.c[1][k] = whose(col(cs, csw), clm > csw / 2);
       if (dw >= 2) { b.h[2][k] = (uint16_t)std::lround(dt / dw); b.h[3][k] = (uint16_t)std::lround(du / dw); dc = std::max(1, (int)std::lround(15 * dw / nn)); }
       int den = 0; if (cw >= 8) { b.v[0][k] = (uint8_t)std::lround(cb / cw); b.v[1][k] = (uint8_t)std::max(1L, std::lround(ct / cw)); int d = 0; for (int j = 0; j < DOWN; j++) for (int i = 0; i < DOWN; i++) d += f.v[2][(cj * DOWN + j) * B + ci * DOWN + i] >> 4; den = std::max(1, (int)std::lround(d / nn)); }
       if (ng) b.v[4][k] = over == ng ? 1 : 0; b.v[2][k] = (uint8_t)(den << 4 | kind); b.v[3][k] = (uint8_t)(sc << 4 | dc);
