@@ -46,7 +46,14 @@ struct Bench {   // one straight street, 4 km north
   void at(double v) { r->v = v; frame->ride.set(v); }
 };
 static double stop(double v, double wet, ride::Footing f = ride::Footing::Asphalt, double* skid = nullptr, double* dive = nullptr) { Bench b; b.w.foot = f; b.r->wet = wet; b.at(v); b.go(0.2); b.at(v); const double z0 = b.r->z; b.r->brake = 1; for (int i = 0; i < 600 && b.r->v > 0.01; i++) { b.go(1 / 60.0); if (skid) *skid = std::max(*skid, b.r->skid); if (dive) *dive = std::min(*dive, b.r->dive); } return b.r->z - z0; }
+static double cruise(ride::Footing f, double watts, double wet = 0) { Bench b; b.w.foot = f; b.watts = watts; b.r->wet = wet; b.at(4); b.go(90); return b.r->v * 3.6; }
+static void groundTests() {   // each ground its own speed at the same watts, and nobody stuck on any
+  using F = ride::Footing; const double t = cruise(F::Asphalt, 150), c = cruise(F::Cobbles, 150), d = cruise(F::Dirt, 150), g = cruise(F::Gravel, 150), l = cruise(F::Grass, 150), s = cruise(F::Sand, 150), weak = cruise(F::Sand, 45);
+  std::printf("150 W, km/h: tarmac %.1f setts %.1f earth %.1f gravel %.1f lawn %.1f sand %.1f (45 W: %.1f), wet lawn %.1f\n", t, c, d, g, l, s, weak, cruise(F::Grass, 150, 1));
+  const bool ok = t > c && c > d && d > g && g > l && l > s && s > 3 && weak > 2; std::printf("grounds: %s\n", ok ? "ok" : "1 failed"); if (!ok) bad++;
+}
 static void bodyTests() {
+  groundTests();
   double sk = 0, dv = 0; const double dry = stop(25 / 3.6, 0, ride::Footing::Asphalt, &sk, &dv), wet = stop(25 / 3.6, 1), cob = stop(25 / 3.6, 0, ride::Footing::Cobbles), fast = stop(40 / 3.6, 0);
   std::printf("stopping from 25 km/h: dry %.2f m, wet %.2f m (x%.2f), cobbles %.2f m; from 40 km/h dry %.2f m; rear skid %.2f, dive %.1f deg\n", dry, wet, wet / dry, cob, fast, sk, dv * 57.3);
   check(dry > 3.4 && dry < 4.1, "dry stop 3.5-4 m"); check(wet / dry > 1.35 && wet / dry < 1.7, "wet stop about half again"); check(sk > 0.3, "the rear skids at full brake");

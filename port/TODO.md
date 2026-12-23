@@ -25,6 +25,7 @@ facade parts (haus) | facade styles and detail (odds) | colonnades, thin arcades
 - A new ~/CityRide (tools/try-build.sh) once the tree compiles and Paris and San Francisco look right; tell the owner time and what to look for: C key, set-back windows, walls that stop the bike, tracks, ground resistance
 - C key, menu bar, map jump buttons: try them; sign fix on a long ride
 - Speed on the Mac (owner, 23 December: fine): facades detail, rain, rayScans
+- V from first person now starts behind the rider: see it once in the new build
 - Linux, iOS and web builds; dusk and night look-over; RENDERER.md; final test run
 
 ## 5. For the owner

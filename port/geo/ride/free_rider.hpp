@@ -29,13 +29,16 @@ TUNE(double, DOWN_FROM, 0.06); TUNE(double, DOWN_FULL, 0.2); TUNE(double, DOWN_F
 TUNE(double, BIKE_BASE, 1.02); TUNE(double, WHEEL_R, 0.342);   // metres between the axles; the wheel
 TUNE(double, CG_BEHIND_FRONT, 0.70); TUNE(double, CG_HIGH, 0.80);   // the weight with the rider back and low under braking: goes over the bars at CG_BEHIND_FRONT / CG_HIGH = 0.87 g
 TUNE(double, MU_DRY, 0.92); TUNE(double, WET_PART, 0.60);   // tyre grip; what rain leaves of it
-TUNE(double, MU_COBBLES, 0.78); TUNE(double, MU_GRAVEL, 0.62); TUNE(double, MU_GRASS, 0.55);   // parts of it on other ground
+TUNE(double, MU_COBBLES, 0.78); TUNE(double, MU_GRAVEL, 0.62); TUNE(double, MU_GRASS, 0.55); TUNE(double, MU_DIRT, 0.68); TUNE(double, MU_SAND, 0.45);   // parts of it on other ground
 TUNE(double, BRAKE_BUILD_S, 0.25); TUNE(double, BRAKE_LET_GO_S, 0.12);   // seconds for the brakes to bite fully, and to let go
 TUNE(double, BRAKE_FRONT, 0.75); TUNE(double, BRAKE_REAR, 0.35);   // g, both levers pulled right in
 TUNE(double, FEATHER, 0.95); TUNE(double, SLIDE_PART, 0.8);   // the front is eased this near its grip; a locked tyre's share of its grip
 constexpr double AIR_K = 0.5 * 1.225 * 0.36 / 84;   // drag over mass (ride_model.hpp RideConfig)
 TUNE(double, LEAN_MOST, 0.66); TUNE(double, LEAN_K, 60); TUNE(double, LEAN_D, 14);   // radians; the lean's spring
 TUNE(double, TIGHTEST, 0.588); TUNE(double, WALK_V, 1.4); TUNE(double, LEAN_V, 3.0);   // 1/m, bars right over; under WALK_V the bars steer, over LEAN_V the lean does
+// rolling resistance by the ground under the wheels, as a share of the weight (tarmac 0.004, ride_model.hpp CRR). 150 W on the flat: tarmac 29 km/h, setts 24, earth 23, gravel 21, lawn 16, sand 6
+TUNE(double, ROLL_COBBLES, 0.013); TUNE(double, ROLL_GRAVEL, 0.02); TUNE(double, ROLL_DIRT, 0.016); TUNE(double, ROLL_GRASS, 0.035); TUNE(double, ROLL_SAND, 0.1); TUNE(double, ROLL_WET, 0.35);   // the last: so much more of it in rain, on soft ground
+TUNE(double, ROLL_EASE_S, 0.35);   // seconds from one ground's to the next's
 TUNE(double, COBBLE_BUMP, 0.007);   // metres
 TUNE(double, KERB_LOSS, 0.9); TUNE(double, STEP_MOST, 0.32); TUNE(double, SEAM, 0.16); TUNE(double, DROP_MOST, 1.5);   // speed lost per metre of kerb climbed; higher is a wall; (a street's own pieces do not always meet: STEP_STREET, taken as a slope from SEAM up); deeper has a rail or is not ridden off
 TUNE(double, HOP_LEAST, 1.7); TUNE(double, HOP_MOST, 3.1); TUNE(double, HOP_CROUCH_S, 0.35);   // m/s upwards, by how long the hop was held back
@@ -165,6 +168,9 @@ class FreeRider {
       const double a = (state.speed - v0) / dt, roll = -G * std::sin(slope) - (CRR(surface) * G + AIR_K * v0 * v0) * (v0 > 0.05);
       if (a < roll - 0.4 && v0 > 0.05) { wantBrake = std::max(wantBrake, -(a - roll) / (G * (BRAKE_FRONT + BRAKE_REAR))); push = roll; } else push = a;
       if (brake > 0) push = std::min(push, roll);
+      // the ground really under the wheels, over what the model took for the nearest street; pedalling still gets the bike along at a walk
+      const FreeGround on = world.ground(x, z, y); const double own_ = CRR(surface), want = on.ok ? std::max(0.0, rollOf(on.footing, own_) - own_) : 0; soft += (want - soft) * std::min(1.0, dt / ROLL_EASE_S);
+      if (v0 > 0.05) { const double floor = asking_(f) ? PUSH_SPEED : 0; push = std::max(push - soft * G, std::min(push, (floor - v0) / dt)); }
     }
     if (own && f.afterRide) f.afterRide();
     if (f.creeping && f.creeping()) ride.cap(1.5);
@@ -205,7 +211,11 @@ class FreeRider {
   bool moved() const { if (!left_) return true; const Position& p = nav.position(); return p.edgeId != left_->edgeId || std::fabs(p.s - left_->s) > 0.5; }
 
   // ---- the body -----------------------------------------------------------------------------------------------------------------------------------
-  double grip(Footing f) const { const double part = f == Footing::Cobbles ? MU_COBBLES : f == Footing::Gravel ? MU_GRAVEL : f == Footing::Grass ? MU_GRASS : 1; return MU_DRY * part * (1 - (1 - WET_PART) * std::clamp(wet, 0.0, 1.0)); }
+  double soft = 0;   // rolling resistance above the street's
+  static bool asking_(const FrameIn& f) { return !f.power || *f.power > 10; }
+  double rollOf(Footing f, double street) const { const double more = 1 + ROLL_WET * std::clamp(wet, 0.0, 1.0);
+    switch (f) { case Footing::Cobbles: return ROLL_COBBLES; case Footing::Gravel: return ROLL_GRAVEL * more; case Footing::Dirt: return ROLL_DIRT * more; case Footing::Grass: return ROLL_GRASS * more; case Footing::Sand: return ROLL_SAND; default: return street; } }
+  double grip(Footing f) const { const double part = f == Footing::Cobbles ? MU_COBBLES : f == Footing::Gravel ? MU_GRAVEL : f == Footing::Grass ? MU_GRASS : f == Footing::Dirt ? MU_DIRT : f == Footing::Sand ? MU_SAND : 1; return MU_DRY * part * (1 - (1 - WET_PART) * std::clamp(wet, 0.0, 1.0)); }
   bool stands(double px, double pz, double at, bool* deck = nullptr) { const FreeGround g = world.ground(px, pz, at); if (deck) *deck = g.deck; return g.ok && g.y < at + (g.street ? STEP_STREET : STEP_MOST) && g.y > at - DROP_MOST; }
   bool steepAt(double px, double pz, double at) { const FreeGround g = world.ground(px, pz, at); return g.ok && !g.deck && world.steep(px, pz, g.y); }
   /** either wheel on ground too steep for anything but a wall */

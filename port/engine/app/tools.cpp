@@ -118,6 +118,7 @@ bool lookZoom(float k) { if (viewZoom(k)) return true; if (!look3.on) return fal
 
 // ---- flying: V lifts the camera off the bike. The city goes on (the rider waits), and its streets load round the camera ----
 constexpr float FLY_SPEED = 14, FLY_FAST = 7, FLY_HIGH = 0.5f, FLY_EASE = 5, FLY_LOW = 0.6f, FLY_TOP = 1500; constexpr double FLY_REFOCUS = 40, FLY_ALONE = 180;   // m/s, times this with shift, plus this much a second for every metre up; how soon it gets going (1/s); metres; seconds with no key before it lands by itself
+constexpr float FLY_CLEAR = 1.5f, FLY_BACK = 3.5f, FLY_RISE = 1.0f;   // metres: nearer to the rider than this it starts so far behind and above instead
 static struct { bool on = false; Vector3 at, v; float yaw = 0, pitch = 0; bool keys[6] = {}; double fx = 0, fz = 0, alone = 0; } fly_;
 bool flying() { return fly_.on; }
 static void flyPlace() { Camera3D* c = SceneTree::get()->root->cam; if (!c) return; const float cp = std::cos(fly_.pitch); c->look_at_from_position(fly_.at, fly_.at + Vector3(std::sin(fly_.yaw) * cp, std::sin(fly_.pitch), std::cos(fly_.yaw) * cp), Vector3(0, 1, 0)); }
@@ -126,7 +127,8 @@ static void fly(bool on) {
   if (!on) { fly_.on = false; ride->freeCamera = false; ride->observe(false); note("Back on the bike"); return; }
   if (look3.on) pause(false); Camera3D* c = SceneTree::get()->root->cam; const auto p = ride->place(); if (!c || !p.ok) return; ridesRelease();
   const Vector3 e = c->get_global_position(), d = Vector3((float)p.x, (float)p.y + 1.4f, -(float)p.z) - e; fly_ = {}; fly_.on = true; fly_.at = e; fly_.yaw = ride->firstPerson ? (float)(M_PI - p.heading) : std::atan2(d.x, d.z); fly_.pitch = ride->firstPerson ? 0 : std::asin(std::clamp(d.y / std::max(d.length(), .01f), -1.f, 1.f));
-  fly_.fx = e.x; fly_.fz = -e.z; ride->freeCamera = true; ride->observe(true, fly_.fx, fly_.fz, false); flyPlace(); note("Flying: W A S D, Q down, E up, shift faster, drag to look, V to land");
+  if (ride->firstPerson || d.length() < FLY_CLEAR) { fly_.yaw = (float)(M_PI - p.heading); fly_.at = Vector3((float)p.x, (float)p.y + 1.4f + FLY_RISE, -(float)p.z) - Vector3(std::sin(fly_.yaw), 0, std::cos(fly_.yaw)) * FLY_BACK; fly_.pitch = -std::atan2(FLY_RISE, FLY_BACK); }   // from the rider's eyes: the whole rider is drawn now, so not from inside the head
+  fly_.fx = fly_.at.x; fly_.fz = -fly_.at.z; ride->freeCamera = true; ride->observe(true, fly_.fx, fly_.fz, false); flyPlace(); note("Flying: W A S D, Q down, E up, shift faster, drag to look, V to land");
 }
 static bool flyDrag(float dx, float dy) { if (!fly_.on) return false; fly_.yaw -= dx * 0.004f; fly_.pitch = std::clamp(fly_.pitch - dy * 0.004f, -1.5f, 1.5f); fly_.alone = 0; flyPlace(); return true; }
 static void flyStep(double dt) {
