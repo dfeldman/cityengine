@@ -25,6 +25,9 @@ inline bool marinDeer = false;
 inline bool giveWay = false;
 /** PORT-ONLY: the buildings and motor roads inside a paddock are kept off (zoo_keepouts.hpp); the TS's giraffes stand in the laboratory with their heads through its roof. The game turns it on */
 inline bool keepOff = false;
+/** PORT-ONLY: no pens beyond the edge of the baked map (San Francisco's zoo lies 2 km south of it: its lions walked on the water sheet). Drop the test when the map reaches it. The game turns it on */
+inline bool skipOffMap = false;
+inline bool offMap(const Herd& h) { return h.name.rfind("sfzoo-", 0) == 0; }
 inline const std::vector<Herd>& allHerds() {
   static const std::vector<Herd> all = [] {
     std::vector<Herd> h = herds(); if (!marinDeer) return h; struct At { const char* name; double lat, lon; };
@@ -56,7 +59,7 @@ struct Box { double sx, sy, sz, x, y, z, yaw, pitch; };   // a unit box: scaled,
 struct Zoo {
   std::vector<Pen> pens; double time = 0; Wet wet; Surface surface; Height rawHeightAt; std::map<std::string, std::vector<ClipInfo>> clips;
   Zoo(const Projection& proj) {
-    const auto& hs = allHerds(); for (size_t i = 0; i < hs.size(); i++) { Pen p{{}, &hs[i], &speciesOf(hs[i].species), {}, {}, {}, false, Mulberry(0x9e3779b9u ^ (uint32_t)(i * 7919)), {}, {}, INFINITY, -INFINITY, INFINITY, -INFINITY}; double sx = 0, sz = 0;
+    const auto& hs = allHerds(); for (size_t i = 0; i < hs.size(); i++) { if (skipOffMap && offMap(hs[i])) continue; Pen p{{}, &hs[i], &speciesOf(hs[i].species), {}, {}, {}, false, Mulberry(0x9e3779b9u ^ (uint32_t)(i * 7919)), {}, {}, INFINITY, -INFINITY, INFINITY, -INFINITY}; double sx = 0, sz = 0;
       for (const auto& q : hs[i].paddock) { const Point v = proj.toLocal({q[0], q[1]}); p.poly.push_back(v); sx += v.x; sz += v.z; p.x0 = jsMin(p.x0, v.x); p.x1 = jsMax(p.x1, v.x); p.z0 = jsMin(p.z0, v.z); p.z1 = jsMax(p.z1, v.z); } p.centre = {sx / (double)p.poly.size(), sz / (double)p.poly.size()}; if (keepOff) for (const KeepOut& k : keepOuts()) if (hs[i].name == k.herd) { Bar b{k.road, {}}; for (const auto& q : k.pts) b.pts.push_back(proj.toLocal({q[0], q[1]})); p.bars.push_back(std::move(b)); } pens.push_back(std::move(p)); }
   }
   static const std::string& habitat(const Pen& p) { return p.herd->habitat.empty() ? p.sp->habitat : p.herd->habitat; }

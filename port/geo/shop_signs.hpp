@@ -20,7 +20,7 @@ TUNE(double, EM_MIN, 0.17);     // m: smaller letters are no use from the street
 TUNE(double, EM_MAX, 0.46);
 TUNE(double, EM_OF, 0.68);      // of the board's height
 TUNE(double, LIFT, 0.007);
-enum Mode { PAINT = 0, LETTER = 1, LIT_LETTER = 2, SPOT_FACE = 3, BOX_FACE = 4, TUBE = 5, HALO_FACE = 6, LAMP = 7, WALL_PAINT = 8, PICTURE = 9, PAPER = 10, OPEN_FRAME = 11, OPEN_WORD = 12, NEAR = 13, NEON_PIC = 14 };
+enum Mode { PAINT = 0, LETTER = 1, LIT_LETTER = 2, SPOT_FACE = 3, BOX_FACE = 4, TUBE = 5, HALO_FACE = 6, LAMP = 7, WALL_PAINT = 8, PICTURE = 9, PAPER = 10, OPEN_FRAME = 11, OPEN_WORD = 12, NEAR = 13, NEON_PIC = 14, GLASS_WORD = 15 };
 inline double code(Mode m, const V3& c = V3{0, 0, 0}) {
   const auto q = [](double v) { return std::floor(std::min(1.0, std::max(0.0, v)) * 63 + 0.5); };
   return -(1 + (double)m * 262144 + q(c[0]) * 4096 + q(c[1]) * 64 + q(c[2]));

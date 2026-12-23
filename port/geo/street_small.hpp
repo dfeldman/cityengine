@@ -6,7 +6,7 @@
 
 namespace geo {
 namespace street_small {
-TUNE(double, GULLY_EVERY, 27); TUNE(double, GULLY_IN, 0.24); TUNE(double, GULLY_Y, 0.004); TUNE(double, CAB_EVERY, 95); TUNE(double, CAB_WALK, 2.6); TUNE(double, CAB_KERB, 0.62); TUNE(double, CAB_SHARE, 0.6); TUNE(double, SMALL_END, 8);   // m apart, m in from the kerb, m over the road; the same for cabinets, the pavement they need, how many of the places have one
+TUNE(double, GULLY_EVERY, 27); TUNE(double, GULLY_IN, 0.24); TUNE(double, GULLY_Y, 0.004); TUNE(double, CAB_EVERY, 95); TUNE(double, CAB_WALK, 1.7); TUNE(double, CAB_KERB, 0.57); TUNE(double, CAB_SHARE, 0.6); TUNE(double, SMALL_END, 8);   // m apart, m in from the kerb, m over the road; the same for cabinets, the pavement they need, how many of the places have one
 template <class City, class Tile> inline void lay(City& c, const Tile& T, MeshBuilder& out, bool us, const Carriageways& road) {
   const auto thing = [&](double x, double z) { const double tx = std::floor(x / City::TILE), tz = std::floor(z / City::TILE); for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) if (const auto* l = c.pointsIn.find(City::key(tx + i, tz + j))) for (const PackedFurniture& f : *l) if (std::hypot(f.x - x, f.z - z) < (f.kind == "busstop" ? 6 : 1.8)) return true; return false; };
   for (const PackedEdge* ep : T.groundEdges) { const PackedEdge& e = *ep; if (e.foot || e.tunnel || e.bridge || e.walk < 0.8 || e.width < 4) continue; const auto p = unpackPoints(e.points); double total = 0; for (size_t i = 1; i < p.size(); i++) total += std::hypot(p[i].x - p[i - 1].x, p[i].z - p[i - 1].z);

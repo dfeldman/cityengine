@@ -36,6 +36,6 @@ void effort(double watts);   // the effort outright (a pad's trigger)
 void speedLines(double dt, double v);   // speedlines.cpp
 void hudDraw(godot::RidePort* r, double dt, bool show); void hudOff(); bool hudNote(const std::string& s); float hudTop(); float hudFoot(); double hudExitEdge(int n);
 // app.cpp: a new ride inside the running game (the same city: ""), from the next frame on; couch or trainer, now and kept
-void restartRide(const std::string& city); std::string playMode(); void setPlayMode(const std::string& mode); void openMap(bool search); void touchHold(float u, bool down);
+void restartRide(const std::string& city); std::string playMode(); void setPlayMode(const std::string& mode); void openMap(bool search); void openSettings(); void touchHold(float u, bool down);
 bool hidden(); void setHidden(bool on); void hudHint(bool on); void hudWake();   // K; hudWake: a finger asks for the way back
 }

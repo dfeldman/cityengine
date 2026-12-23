@@ -22,7 +22,7 @@ TUNE(double, RELIEF_OUT, 0.012);   // how far a carrier stands before its wall, 
 TUNE(double, RELIEF_TOP, 45.0);   // windows higher over the foot than this get none: nobody sees a sill up there
 TUNE(double, RELIEF_PIPE_EVERY, 16.0); TUNE(double, RELIEF_STRING_LEAST, 3.0);
 /** what one building gets: the surround of its windows (-1 none), string courses (0 none, 1 over the ground floor, 2 at every floor), dentils under the eaves, rainwater pipes */
-struct Style { int window = PLAIN, strings = 0; bool dentils = false, pipes = true; };
+struct Style { int window = PLAIN, strings = 0; bool dentils = false, pipes = true, sashes = true; };
 struct Rect { double t0, t1, y0, y1, d; double c[4]; bool pane; uint32_t v[4]; };
 struct Face { double nx, nz; std::vector<Rect> r; };
 inline bool paneColour(double r, double g, double b, double tag) {
@@ -62,14 +62,15 @@ inline Count lay(MeshBuilder& mb, const Style& s) {
   for (const auto& [key_, f] : F) {
     const Look look(f); std::map<int, std::vector<std::pair<double, double>>> rows;   // pane rows by the wall's depth, dm: sill, head
     double wide = 0; for (const Rect& r : f.r) wide = std::max(wide, r.t1 - r.t0);
-    for (const Rect& p : f.r) {
+    for (const Rect& p0 : f.r) {
+      Rect p = p0; if (p.pane) for (const Rect& q : f.r) if (q.pane && std::fabs(q.y0 - p.y1) < 0.03 && q.t0 > p.t0 - 0.01 && q.t1 < p.t1 + 0.01 && q.y1 - q.y0 < 0.7 && std::fabs(q.d - p.d) < 0.03) p.y1 = q.y1;   // a head in steps
       const double w = p.t1 - p.t0, h = p.y1 - p.y0; if (!p.pane || w < 0.45 || w > 2.8 || h < 0.7 || h > 5) continue; n.panes++; const double c = (p.t0 + p.t1) / 2, m = (p.y0 + p.y1) / 2;
       const Rect* g = look.at(p.t0 - 0.12, m, p.d - 0.3, p.d + 0.3); const Rect* g2 = look.at(p.t1 + 0.12, m, p.d - 0.3, p.d + 0.3); if ((g && g->pane) || (g2 && g2->pane)) { n.nowall++; continue; }   // a glass wall
       const double pts[6][2] = {{p.t0 - SIDE * .7, m}, {p.t1 + SIDE * .7, m}, {c, p.y1 + HEAD * .7}, {c, p.y0 - FOOT * .7}, {p.t0 - SIDE * .7, p.y1 + HEAD * .7}, {p.t1 + SIDE * .7, p.y0 - FOOT * .7}}; const Rect* W = nullptr; int on = 0, pre = 0;
       for (const auto& q : pts) { const Rect* r = look.at(q[0], q[1], p.d - 0.6, p.d + 0.6); if (!r || r->pane) continue; if (!W) W = r; if (std::fabs(r->d - W->d) < 0.02) on++; else pre++; }
       for (double e : {0.06, 0.14}) for (const auto& q : {std::pair<double, double>{p.t0 - e, m}, {p.t1 + e, m}, {c, p.y1 + e}, {c, p.y0 - e}}) if (const Rect* r = look.at(q.first, q.second, p.d - 0.6, p.d + 0.6)) if (W && !r->pane && std::fabs(r->d - W->d) > 0.015) pre++;
       if (!W || on < 5) { if (pre) n.own++; else n.nowall++; continue; } rows[(int)std::lround(W->d * 10)].push_back({p.y0, p.y1});
-      for (uint32_t k : p.v) if (double& u = mb.uvs[k * 2]; u >= -0.01 && u <= 1.01) u += 60;   // a window in a mason's wall, not tower glass: the shader gives it sashes and bars (lmGlass `house`)
+      if (s.sashes) for (uint32_t k : p.v) if (double& u = mb.uvs[k * 2]; u >= -0.01 && u <= 1.01) u += 60;   // a window in a mason's wall, not tower glass: the shader gives it sashes and bars (lmGlass `house`)
       if (pre > 1) { n.own++; continue; } if (s.window < 0 || p.y0 > base + RELIEF_TOP) continue; n.framed++;
       const double t0 = p.t0 - SIDE, t1 = p.t1 + SIDE, y0 = p.y0 - FOOT, y1 = p.y1 + HEAD, W_ = t1 - t0, H_ = y1 - y0; const int kind = s.window == MOULDED && w > 0.9 && h > 1.7 && p.y0 < 1e9 ? MOULDED : s.window;
       if (p.d > W->d + RELIEF_OUT + 0.006) { carrier(mb, f, *W, kind, t0, t1, y0, y1); continue; }
@@ -115,7 +116,7 @@ inline wallwork::Style reliefOf(const std::string& proc, const MeshBuilder& mb) 
   double A[32] = {0}, pale = 0, red = 0; for (size_t i = 0; i + 2 < mb.indices.size(); i += 3) { const uint32_t* v = &mb.indices[i]; if (std::fabs(mb.normals[v[0] * 3 + 1]) > 0.1) continue; const double *a = &mb.positions[v[0] * 3], *b = &mb.positions[v[1] * 3], *c = &mb.positions[v[2] * 3], *k = &mb.colors[v[0] * 4];
     const double ar = 0.5 * std::fabs(std::hypot((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]), (b[2] - a[2]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[2] - a[2]))); const int s = k[3] > 0.5 ? 31 : (int)(k[3] * 64 + 0.5); if (paneColour(k[0], k[1], k[2], k[3])) { A[6] += ar; continue; } A[s] += ar; if (s == 0) (k[0] > 1.5 * k[2] && k[1] < 0.74 * k[0] ? red : pale) += ar; }
   A[1] += pale; A[2] += red; int m = 1; for (int s = 1; s < 31; s++) if (A[s] > A[m]) m = s;
-  if (m == 1 || m == 8) return {MOULDED, 1, m == 1, true}; if (m == 2) return {PLAIN, 1, false, true}; if (m == 5 || m == 4 || m == 3) return {PLAIN, 0, false, true}; return {-1, 0, false, false};
+  if (m == 1 || m == 8) return {MOULDED, 1, m == 1, true}; if (m == 2) return {PLAIN, 1, false, true}; if (m == 5 || m == 4 || m == 3) return {PLAIN, 0, false, true, false}; return {-1, 0, false, false};
 }
 /** lays the carriers; called after finishLandmark() */
 inline wallwork::Count reliefLandmark(const std::string& proc, MeshBuilder& mb) {

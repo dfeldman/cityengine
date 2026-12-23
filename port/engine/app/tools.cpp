@@ -166,6 +166,7 @@ void pasted(const std::string& s) {
 
 // ---- input: sokol's key codes ----
 void openMap(bool search) { if (ride && ride->is_ready()) mapOpen(search); }
+void openSettings() { if (!ride || !ride->is_ready()) return; if (look3.on) pause(false); if (mapOn()) map::open(false); menu::openSettings(); }   // the Mac's menu bar, command and comma
 static bool leftKey = false, rightKey = false;
 static bool swallow = false;   // the character of the key that opened the search
 /** the mouse and the letters while the map is up (true = used). kind: 0 down, 1 up, 2 move, 3 wheel, 4 pinch, 5 letter */
@@ -180,6 +181,7 @@ bool mapInput(int kind, float x, float y, float a, float b, float c) {
 }
 bool rideKey(int k, bool down, int mods) {
   if (!ride) return false; const bool command = mods & 1; look3.fast = mods & 2; if (!down && (k == SAPP_KEYCODE_LEFT || k == SAPP_KEYCODE_A)) leftKey = menu::isOpen() ? false : leftKey; if (!down && (k == SAPP_KEYCODE_RIGHT || k == SAPP_KEYCODE_D)) rightKey = menu::isOpen() ? false : rightKey;
+  if (down && command && k == SAPP_KEYCODE_COMMA) { openSettings(); return true; }
   if (menu::isOpen() && command) return false; if (menu::key(k, down)) return true; if (!command && toursKey(k, down)) return true;
 #ifdef ENGINE_MAP
   if (mapOn()) { map::key(k, down, mods); return true; }

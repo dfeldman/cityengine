@@ -801,6 +801,10 @@ struct GroundBuilder {
           city->pavedGrounds.push_back(std::move(pg));
           out.groundRings.push_back(std::move(g));
         }
+        if (statues.hosts(m.name)) {   // port-only: no tree grows through a pedestal that carries a statue (El Cid and Joan of Arc in Lincoln Park had trunks in their steps)
+          const auto hAt = [this](double x, double z) { return city->terrain->heightAt(x, z); }; double hx, hy, hz, hr; constexpr double CLEAR_R = 5.0;
+          if (lmk::host(m.in, hAt, hx, hy, hz, hr)) { std::vector<double> g; for (int i = 0; i < 8; i++) { g.push_back(hx + CLEAR_R * std::cos(i * 0.785398)); g.push_back(hz + CLEAR_R * std::sin(i * 0.785398)); } out.groundRings.push_back(std::move(g)); groundRe.push_back(geo::tileKeyStr((int)std::floor(hx / TILE), (int)std::floor(hz / TILE))); }
+        }
       }
       if (std::getenv("GP_GROUNDLOG")) for (size_t di = out.decks.size() - std::min(out.decks.size(), nDeck0); di < out.decks.size(); di++) for (const lmk::Output::Deck& d : {out.decks[di]}) std::fprintf(stderr, "[decks] %s: %zu-point ring at y %.1f first %.1f,%.1f trees %d shrubs %d spacing %.1f\n", m.name.c_str(), d.ring.size() / 2, d.y, d.ring[0], d.ring[1], (int)d.trees, (int)d.shrubs, d.spacing);
       // landmarks.ts:1903 a tile's landmarks' shadows are one hard and one soft mesh per home tile (here: the owning tile's parts)

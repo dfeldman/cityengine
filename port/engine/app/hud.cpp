@@ -15,7 +15,7 @@ namespace app {
 using namespace ui;
 constexpr float EDGE = 12, ROUND = 22; constexpr double BANNER_IN = 0.2, NOTE_S = 2.5;
 static float topY = 0, footY = 0; static std::string said; static double saidUntil = 0, bannerUntil = 0, bannerFrom = 0, seq = 0; static std::string bTitle, bSub; static bool touchedOnce = false; static float cardRight = 0, cardFoot = 0; static double hintUntil = 0, wakeUntil = 0;
-constexpr double HINT_S = 2, WAKE_S = 4;   // the display hidden: how long the words about K stay, and the button that a tap brings
+constexpr double HINT_S = 3, HINT_START_S = 8, WAKE_S = 4;   // the display hidden: how long the words about K stay, and the button that a tap brings
 void hudHint(bool on) { hintUntil = on ? now() + HINT_S : 0; wakeUntil = 0; } void hudWake() { wakeUntil = now() + WAKE_S; }
 float hudTop() { return topY; } float hudFoot() { return footY; }
 void hudOff() { topY = footY = 0; }
@@ -72,8 +72,9 @@ void hudDraw(RidePort* ride, double dt, bool show) {
   if (h.bumpSeq != seq) { seq = h.bumpSeq; bTitle = h.bumpTitle; bSub = h.bumpSub; bannerFrom = now(); bannerUntil = bannerFrom + h.bumpMs / 1000; } if (finger()) touchedOnce = true;
   topY = footY = 0; drew = !(off || !show || loadingUp() || mapOn()); if (off || !show || loadingUp() || mapOn()) {
     exitIds.clear(); if (off || show || loadingUp() || mapOn() || menu::isOpen()) return; const float U = u(); const Rect s = screen(); const double t = now();
+    static bool told = false; if (!told) { told = true; hintUntil = t + HINT_START_S; }   // (kept hidden from the last ride: said once, or the menu cannot be found)
     if (finger() && t < std::max(hintUntil, wakeUntil)) { const float w = width("Show the display", 13 * U, true) + 30 * U; button({s.right() - EDGE * U - w, s.y + EDGE * U, w, 40 * U}, "Show the display", "", PLAIN, [] { setHidden(false); }); }
-    else if (t < hintUntil) { const std::string k = "K brings the display back"; const float w = width(k, 14 * U, true) + 28 * U; box({s.cx() - w / 2, s.y + s.h * 0.22f, w, 32 * U}, 16 * U, {18, 22, 30, 205}); text(s.cx(), s.y + s.h * 0.22f + 16 * U, k, 14 * U, true, INK, 0); } return;
+    else if (t < hintUntil) { const std::string k = "K brings the display back, Esc opens the menu"; const float w = width(k, 14 * U, true) + 28 * U; box({s.cx() - w / 2, s.y + s.h * 0.22f, w, 32 * U}, 16 * U, {18, 22, 30, 205}); text(s.cx(), s.y + s.h * 0.22f + 16 * U, k, 14 * U, true, INK, 0); } return;
   }
   const float U = u(), e = EDGE * U, R = ROUND * U, gap = 8 * U; const Rect s = screen(); const bool up = portrait(), jobsOn = ride->deliveries_on(), quiet = menu::isOpen();
   // the buttons, top right: always there, or a finger could not get them back

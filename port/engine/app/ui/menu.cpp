@@ -90,6 +90,7 @@ static Items root() {
   v.push_back(sub("City", cityName(ride->get_city().s), cityPage)); v.push_back(act("Map", hint("M"), [] { openMap(false); })); v.push_back(sub("This ride", jobs::clock(jobs::session().seconds), sessionPage)); v.push_back(sub("Settings", "", settingsPage)); v.push_back(sub(finger() ? "How to ride" : "Keys", "", keysPage)); v.push_back(sub("About", "", aboutPage)); v.push_back(act("End ride", "", [] { endRide(); })); return v;
 }
 void openKeys() { open(); if (isOpen()) stack.push_back({"Keys", keysPage, -1, 0, false}); }
+void openSettings() { close(); open(); if (isOpen()) { stack.push_back({"Settings", settingsPage, -1, 0, false}); items.clear(); } }
 void open() { if (isOpen() || !ride || !ride->is_ready() || loadingUp()) return; idle = 0; held(true); stack.push_back({"Paused", root, -1, 0, false}); }
 void endRide() { if (!ride || summary) return; if (stack.empty()) held(true); stack.clear(); summary = true; sumAt = 0; sumLeft = SUMMARY_S; idle = 0; }
 

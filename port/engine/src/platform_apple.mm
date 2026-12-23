@@ -9,6 +9,7 @@
 #include <string>
 #include <vector>
 #include "app.hpp"
+#include "ui/menu.hpp"
 #include "platform.hpp"
 #include "render.hpp"
 #define SOKOL_IMPL   // (each header's implementation once: nothing below may include them again)
@@ -21,11 +22,35 @@ static void passHook(MTLRenderPassDescriptor* d, const char* label, id<MTLComman
 #include "sokol_glue.h"
 #include "sokol_log.h"
 #include "sokol_audio.h"
+#if TARGET_OS_OSX
+// ---- the menu bar: what the keys do, where people look for it. An item's tag is the key it stands for (sokol's codes), 0 and below: see pick
+@interface CityMenu : NSObject
+- (void)pick:(NSMenuItem*)i;
+@end
+@implementation CityMenu
+- (void)pick:(NSMenuItem*)i {
+  if (i.tag == 0) app::openSettings(); else if (i.tag == -1) app::menu::openKeys(); else if (i.tag == -2) sapp_toggle_fullscreen(); else { app::rideKey((int)i.tag, true, 0); app::rideKey((int)i.tag, false, 0); }
+}
+@end
+static void menuBar() {
+  if (NSApp.mainMenu.numberOfItems) return; static CityMenu* to = [CityMenu new]; NSMenu* bar = [NSMenu new];
+  auto menu = [&](NSString* title) { NSMenuItem* h = [NSMenuItem new]; NSMenu* m = [[NSMenu alloc] initWithTitle:title]; h.submenu = m; [bar addItem:h]; return m; };
+  auto item = [&](NSMenu* m, NSString* title, NSInteger tag, NSString* key = @"") { NSMenuItem* i = [[NSMenuItem alloc] initWithTitle:title action:@selector(pick:) keyEquivalent:key]; i.target = to; i.tag = tag; [m addItem:i]; return i; };
+  NSMenu* m = menu(@"City Ride"); item(m, @"Settings\u2026", 0, @","); item(m, @"Keys", -1); [m addItem:NSMenuItem.separatorItem]; [m addItemWithTitle:@"Hide City Ride" action:@selector(hide:) keyEquivalent:@"h"]; [m addItemWithTitle:@"Quit City Ride" action:@selector(terminate:) keyEquivalent:@"q"];
+  m = menu(@"Ride"); item(m, @"Pause and Look Round   (Space)", SAPP_KEYCODE_SPACE); item(m, @"Next Camera   (H)", SAPP_KEYCODE_H); item(m, @"Turn Round   (U)", SAPP_KEYCODE_U); item(m, @"Fly Around   (V)", SAPP_KEYCODE_V); [m addItem:NSMenuItem.separatorItem]; item(m, @"Map   (M)", SAPP_KEYCODE_M); item(m, @"Search\u2026", SAPP_KEYCODE_G, @"f");
+  m = menu(@"View"); item(m, @"Show or Hide the Display   (K)", SAPP_KEYCODE_K); item(m, @"Frame Rate and Figures   (F3)", SAPP_KEYCODE_F3); item(m, @"Full Screen", -2, @"f").keyEquivalentModifierMask = NSEventModifierFlagCommand | NSEventModifierFlagControl;
+  NSApp.mainMenu = bar;
+}
+#endif
 static id<MTLDevice> device; static bool window = false, grabFrame = false;   // grabFrame: this frame goes to a readable target, not the window (ENGINE_DO's shot)
 bool platformOffscreen() { device = MTLCreateSystemDefaultDevice(); if (!device) std::fprintf(stderr, "engine: no Metal device\n"); return device != nil; }
 void platformPool(const std::function<void()>& f) { @autoreleasepool { f(); } }
 sg_environment platformEnvironment() { if (window) return sglue_environment(); sg_environment e{}; e.defaults.color_format = SG_PIXELFORMAT_RGBA8; e.defaults.depth_format = SG_PIXELFORMAT_NONE; e.defaults.sample_count = 1; e.metal.device = (__bridge const void*)device; return e; }
-void platformReady() {}
+void platformReady() {
+#if TARGET_OS_OSX
+  if (window) menuBar();
+#endif
+}
 /** covered, minimised or on another desktop: no drawable comes then, and asking for one stands a second */
 static bool platformHidden() {
 #if TARGET_OS_IPHONE

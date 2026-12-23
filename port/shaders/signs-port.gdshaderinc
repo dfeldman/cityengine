@@ -119,7 +119,7 @@ vec3 shopSignLit(vec3 fn) {
   vec3 v = normalize(tr_eye - tW);
   float c = floor(-vInk - 1.0 + 0.5), mode = floor(c / 262144.0); c -= mode * 262144.0;
   vec3 light = tr_lin(vec3(floor(c / 4096.0), floor(mod(c, 4096.0) / 64.0), mod(c, 64.0)) / 63.0);
-  bool word = mode == 12.0 || mode == 1.0 || mode == 2.0 || mode == 8.0 || (mode == 5.0 && fwidth(vUV.x) + fwidth(vUV.y) > 4e-6);
+  bool word = mode == 12.0 || mode == 15.0 || mode == 1.0 || mode == 2.0 || mode == 8.0 || (mode == 5.0 && fwidth(vUV.x) + fwidth(vUV.y) > 4e-6);
   if (mode == 9.0 || mode == 10.0) {
     float w = max(fwidth(vUV.x), fwidth(vUV.y)); vec4 q = mode == 9.0 ? shopPicture(vUV, int(c + 0.5), vTint, w * 1.2) : shopPaper(vUV, int(c + 0.5), vTint, w); if (q.a < 0.5) discard;
     return tr_lit(tr_mat(tr_lin(q.rgb), 0.5), tW, fn, fn, v) + tr_lin(q.rgb) * tr_unexpose * (0.05 + 0.10 * night);   // (the shop's own light comes through it a little)
@@ -133,7 +133,7 @@ vec3 shopSignLit(vec3 fn) {
     vec3 l = a * (tr_unexpose * lamp * vec3(1.0, 0.93, 0.82) + tr_ambient(tW, fn) * 1.3 * (1.0 - 0.8 * night)); if (id > 20.5 && id < 23.5) l += a * tr_unexpose * lamp * 1.6 * smoothstep(0.80, 0.95, dot(a, vec3(0.3333))) * vec3(1.0, 0.82, 0.58);
     return tr_pane(tW, fn, fn, v, l, vec3(1.0), 0.05);
   }
-  float shut = mode > 10.5 && vNum > 0.7 ? night : 0.0;   // (a shop that has closed for the night switches it off: SHOP_OPEN_NIGHT)
+  float shut = mode > 10.5 && mode < 14.5 && vNum > 0.7 ? night : 0.0;   // (a shop that has closed for the night switches it off: SHOP_OPEN_NIGHT)
   if (mode == 11.0) {   // OPEN: a tube round a dark plate. c: how much wider than high, in eighths
     vec2 p = vUV * vec2(c / 8.0, 1.0), h = vec2(c / 8.0, 1.0) - 0.62; float d = length(max(abs(p) - h, 0.0)) - 0.42, w = fwidth(p.y) * 1.2; if (d > 0.18) discard;
     float tube = smoothstep(0.10 + w, 0.10 - w, abs(d)), glow = exp(-abs(d) * 5.0); vec3 col = tr_lin(vTint);
@@ -147,6 +147,7 @@ vec3 shopSignLit(vec3 fn) {
   float t = 1.0, vv = 1.0;
   if (word) { float px = length(fwidth(vUV) * vec2(textureSize(glyphs, 0))), w = clamp(px * 0.4, 0.14, 0.5); vv = texture(glyphs, vUV).r; t = sdf > 0.5 ? clamp((vv - 0.5) * sdf / max(px * 0.75, 0.35) + 0.5, 0.0, 1.0) : smoothstep(0.5 - w, 0.5 + w, vv); if (t < (c > 0.5 ? 0.03 : 0.5)) discard; }   // (cut out: a letter's box laid the board's colour over its neighbour)
   if (mode == 12.0) { vec3 k = tr_lin(vTint); return (1.0 - shut) * tr_unexpose * mix(1.5, 0.35, far) * mix(k, vec3(1.0), 0.3 * smoothstep(0.56, 0.72, vv)) * t; }
+  if (mode == 15.0) { vec3 k = tr_lin(vTint); return tr_lit(tr_mat(k, 0.5), tW, fn, fn, v) + k * tr_unexpose * (0.42 - 0.2 * night); }   // (gilt or white on the pane: the room behind lights it too, or it would be grey before a bright shop)
   // dusk: each comes on at its own moment
   float at = 0.15 + 0.6 * vNum, on = smoothstep(at, at + 0.04, night);
   if (mode == 5.0 || mode == 6.0) if (fract(vNum * 57.3) < SIGN_FLICKER) on *= step(0.35, fract(sin(floor(TIME * 17.0) * 12.9898 + vNum * 78.0) * 43758.5)) * 0.8 + 0.2;

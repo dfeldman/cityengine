@@ -45,6 +45,7 @@ struct StatuesBuilder {
   long placed() const;      // with a place: their own lat/lon, or (attached) their host's frame once it is placed
   long attached() const;    // entries with `attach.to`
   long attachedPlaced() const;  // of those, how many have their host's frame so far
+  bool hosts(const std::string& name) const;   // whether a statue stands on this landmark
   /** landmarks.ts:1858 a landmark was placed (the TS's `placed` list record): every statue attached to `name` gets its place (worker thread; the pool picks it up) */
   void host(const std::string& name, double x, double y, double z, double rotation);
   /** the manifest's `replaces`: this landmark's stand-in is not built, a model stands there */

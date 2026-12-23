@@ -85,6 +85,7 @@ std::vector<StatueName> StatuesBuilder::names() const { std::vector<StatueName> 
 std::optional<StatueSpot> StatuesBuilder::placeOf(size_t i) const { if (!I || !I->on || i >= I->sh->at.size()) return std::nullopt; StatuesShared& S = *I->sh; std::lock_guard<std::mutex> g(S.attMu); const auto p = S.attPending.find(i); if (p != S.attPending.end()) return StatueSpot{p->second.x, p->second.y, p->second.z, p->second.y}; if (!S.at[i]) return std::nullopt; return StatueSpot{S.at[i]->x, S.at[i]->y, S.at[i]->z, S.ground[i]}; }
 void StatuesBuilder::only(std::shared_ptr<const std::set<size_t>> which) { if (!I || !I->on) return; std::lock_guard<std::mutex> g(I->sh->attMu); I->sh->only = std::move(which); }
 bool StatuesBuilder::replaces(const std::string& name) const { return I && I->on && I->sh && I->sh->replaced.count(name); }
+bool StatuesBuilder::hosts(const std::string& name) const { return I && I->on && I->sh && I->sh->byHost.count(name) != 0; }
 void StatuesBuilder::host(const std::string& name, double x, double y, double z, double rotation) {
   if (!I || !I->on || !I->sh) return;
   StatuesShared& S = *I->sh;

@@ -70,6 +70,7 @@ inline Design design(const shop_wish::Span& s, bool paris) {
   d.transom = !paris || dice(h, 7) < 0.3; d.door = (int)(dice(h, 8) * 3) % 3; d.open = dice(h, 9) < 0.14 && !s.shut;
   const double want = d.style == Style::Brasserie ? 0.95 : d.style == Style::Stone ? 0.7 : d.style == Style::Bakery ? 0.45 : paris ? 0.2 : 0.42;
   d.awn = dice(h, 10) < want && !s.shut && !isTheatre(s) ? (dice(h, 11) < 0.18 ? 0.45 : 0.95 + 0.45 * dice(h, 12)) : 0; d.stripes = dice(h, 13) < 0.35 && d.style != Style::Brasserie;   // (a few half rolled up)
+  if (s.trade == "pharmacie" || (paris && s.trade == "tabac")) d.awn = 0;   // (nothing before the green cross, the red diamond)
   if (!s.shut && isOf(s.trade, {"epicerie", "corner"}) && s.kind != "butcher" && dice(h, 59) < (paris ? 0.8 : 0.6)) {   // (over the fruit stands: wide and striped)
     static const std::array<V3d, 4> F{V3d{0.05, 0.30, 0.13}, V3d{0.55, 0.05, 0.05}, V3d{0.72, 0.28, 0.03}, V3d{0.05, 0.30, 0.13}}; d.awn = 1.1 + 0.4 * dice(h, 12); d.stripes = true; d.cloth = of(F, 60); }
   if (d.awn == 0 && !s.shut && !isTheatre(s) && s.trade != "pharmacie" && dice(h, 50) < (paris ? (double)HOOD_PARIS : (double)HOOD_SF)) {
@@ -136,7 +137,7 @@ inline shop_wish::Sign signOf(const shop_wish::Span& s, const Design& d, bool pa
     case S::Oval: g.d = 0.045; g.back = e; g.ink = pale ? black : dice(h, 26) < 0.5 ? gold : white; g.rim = pale ? V3d{0.3, 0.2, 0.08} : gold; w = std::min(w, 8.4 * hh); break;
     default: { g.d = 0.05; g.back = dice(h, 27) < 0.5 ? mul(d.dark, 0.9) : e; const bool p = g.back[1] > 0.4; g.ink = p ? brandInk(h) : dice(h, 26) < 0.4 ? gold : white; g.rim = p ? V3d{0.35, 0.24, 0.10} : gold; w = std::min(w, 3.0 + 1.6 * dice(h, 28)); break; }
   }
-  if (d.mono && g.shape != S::Glass && g.shape != S::Neon && g.shape != S::Brass) { g.back = mul(d.paint, g.shape == S::Lit ? 1.0 : 0.75); g.ink = V3d{0.95, 0.93, 0.88}; if (g.shape == S::Lit || g.shape == S::Enamel) g.rim = g.ink; }
+  if (d.mono && s.trade != "pharmacie" && g.shape != S::Glass && g.shape != S::Neon && g.shape != S::Brass) { g.back = mul(d.paint, g.shape == S::Lit ? 1.0 : 0.75); g.ink = V3d{0.95, 0.93, 0.88}; if (g.shape == S::Lit || g.shape == S::Enamel) g.rim = g.ink; }
   g.face = faceOf(s, paris); if (g.shape == S::Neon) { static const std::array<int, 4> N{19, 0, 2, 19}; g.face = N[(size_t)(dice(h, 29) * 4) % 4]; }
   g.glow = !s.shut && (g.shape == S::Neon || g.shape == S::Lit || (g.shape != S::Wall && dice(h, 30) < SIGN_LIT)); g.hw = w / 2; g.hh = hh;
   return g;

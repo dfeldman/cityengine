@@ -1588,9 +1588,10 @@ void RidePort::_process(double delta) {
           t = std::move(m.pending.front()); m.pending.pop_front();
         }
         const TKey k{t->tx, t->tz};
-        if (dist(k) > view_ring + gq::cfg().viewKeep) { std::lock_guard<std::mutex> lk(m.mu); m.claimed.erase(k); m.dropped++; continue; }
+        // (first of all, and also from a tile that comes too late: a shared picture is loaded once a ride, by the first tile that needs it. Dropped with its tile it left every shop sign a row of blank boxes and every house of a style without its wall)
         for (auto& pg : t->pages) m.pageTex[pg.first] = ImageTexture::create_from_image(pg.second);
         m.gmats.addImages(t->extra.images);
+        if (dist(k) > view_ring + gq::cfg().viewKeep) { std::lock_guard<std::mutex> lk(m.mu); m.claimed.erase(k); m.dropped++; continue; }
         m.leaves.put(k.first, k.second, std::move(t->veg.leaves), t->veg.fall); m.litter.put(k.first, k.second, std::move(t->veg.fall)); m.lamps.put(k.first, k.second, std::move(t->extra.heads)); m.litTiles.insert(k); for (double id : t->extra.lit) m.litIds.insert(id);  // city.lit / litTiles: published for the signals (city.ts:3893)
         m.curRoot = memnew(Node3D);
         m.curRoot->set_name(String::num_int64(k.first) + "_" + String::num_int64(k.second));
