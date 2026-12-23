@@ -20,6 +20,10 @@ namespace ride {
 enum class Footing : uint8_t { Asphalt, Cobbles, Gravel, Grass };
 struct FreeGround { double y = 0; bool ok = false, deck = false, street = false; Footing footing = Footing::Asphalt; };   // ok false: nothing to stand on near that height (a wall, a drop)
 struct FreeContact { double nx = 0, nz = 0, depth = 0; };                                                   // the way out, and how far
+/** past a street's end its round cap goes on at its grade: held level, the cap of a steep one stood over the ground beyond like a ramp, and a bike coming down climbed it, 2 m up in the air (Crescent Avenue, 23 %) */
+inline double pastEnd(double ax, double az, double bx, double bz, double ya, double yb, double x, double z) {
+  const double dx = bx - ax, dz = bz - az, L = std::hypot(dx, dz); if (L < 0.5) return 0; const double t = ((x - ax) * dx + (z - az) * dz) / L; return (t < 0 ? t : t > L ? t - L : 0) * std::clamp((yb - ya) / L, -0.5, 0.5);
+}
 struct FreeWorld {
   virtual ~FreeWorld() = default;
   std::function<bool(double x, double z, double most, double& y)> level;   // the decks and tunnels of the rider's own streets, as high as `most`: the map may not have them
@@ -116,7 +120,7 @@ class CityFreeWorld : public FreeWorld {
     if (const Cell* c = at(x, z)) for (auto& q : c->edges) {
       const FreeTile::Edge& e = *q.second; double u, lat; along(e, x, z, u, lat); if (lat > e.half + e.walk) continue;
       const double off = lat - e.half; if (off < low) { low = off; under = &e; }
-      if (!e.heights) continue; double y = e.ya + (e.yb - e.ya) * u; if (y > nearY + GROUND_STEP + DECK_GAP) continue;
+      if (!e.heights) continue; double y = e.ya + (e.yb - e.ya) * u + pastEnd(e.ax, e.az, e.bx, e.bz, e.ya, e.yb, x, z); if (y > nearY + GROUND_STEP + DECK_GAP) continue;
       bool deck = false;
       if (e.deck || std::fabs(y - T) > DECK_GAP) { const double Tc = height(e.ax + (e.bx - e.ax) * u, e.az + (e.bz - e.az) * u); deck = std::fabs(y - Tc) > DECK_GAP || (e.deck && std::fabs(y - Tc) > 0.3); if (!deck && std::fabs(T - Tc) < 0.5) y += T - Tc; }   // a street on the ground follows it across its width (frame.hpp groundY)
       else y = T;

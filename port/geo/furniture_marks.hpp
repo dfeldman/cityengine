@@ -28,7 +28,7 @@ inline void place(std::vector<Mark> q, const MeshBuilder& to, double x, double y
 /** placeModel: what the model noted, placed with it into `to` */
 inline void carry(const MeshBuilder& memo, const MeshBuilder& to, double x, double y, double z, double heading) { if (!collecting) return; const auto it = MEMO.find(&memo); if (it != MEMO.end()) place(it->second, to, x, y, z, heading); }
 /** the same for a loose part (terraces.hpp stamp) */
-inline void along(const MeshBuilder& part, const MeshBuilder& to, double x, double y, double z, double heading) { if (!collecting) return; const auto it = MARKS.find(&part); if (it != MARKS.end()) place(it->second, to, x, y, z, heading); }
+inline void along(const MeshBuilder& part, const MeshBuilder& to, double x, double y, double z, double heading, double sx = 1, double sz = 1) { if (!collecting) return; const auto it = MARKS.find(&part); if (it == MARKS.end()) return; std::vector<Mark> q = it->second; for (Mark& m : q) { m.x *= sx; m.z *= sz; } place(std::move(q), to, x, y, z, heading); }
 /** a builder that may stand where an earlier one stood in memory */
 inline void fresh(const MeshBuilder& b) { MARKS.erase(&b); }
 inline std::vector<Mark> take(const MeshBuilder& of) { const auto it = MARKS.find(&of); if (it == MARKS.end()) return {}; std::vector<Mark> q = std::move(it->second); MARKS.erase(it); return q; }

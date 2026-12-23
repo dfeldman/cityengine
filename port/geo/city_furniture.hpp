@@ -117,7 +117,7 @@ inline void placeClosure(MeshBuilder& out, const std::string& name, std::functio
   const Model m{name, std::move(fn), false, {}};
   placeModel(out, m, x, y, z, heading);
   auto it = MODEL_MEMO.find(&m);
-  if (it != MODEL_MEMO.end()) { AFFICHES.erase(&it->second); MODEL_MEMO.erase(it); }
+  if (it != MODEL_MEMO.end()) { AFFICHES.erase(&it->second); fine::MEMO.erase(&it->second); MODEL_MEMO.erase(it); }
 }
 
 struct FSeg { XZ a, b; double clear; };

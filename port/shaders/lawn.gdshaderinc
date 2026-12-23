@@ -18,10 +18,10 @@ const vec4 LW_DAISY = vec4(0.00, 0.16, 0.10, 0.10);         // daisies, in the c
 const vec4 LW_STRAW = vec4(0.01, 0.025, 0.08, 0.20);         // blades gone dry, one by one
 const vec4 LW_PATCH = vec4(0.10, 0.22, 0.30, 0.30);         // light and dark of the broad patches, ±
 const vec3 LW_G1 = vec3(0.080, 0.122, 0.029), LW_G2 = vec3(0.112, 0.152, 0.038);   // green, and the yellower green of thin or sunny places
-const vec3 LW_DRYC = vec3(0.215, 0.172, 0.082), LW_CLOVERC = vec3(0.060, 0.105, 0.036), LW_SOIL = vec3(0.120, 0.090, 0.060), LW_GOLD = vec3(0.330, 0.245, 0.110);
+const vec3 LW_DRYC = vec3(0.215, 0.172, 0.082), LW_CLOVERC = vec3(0.058, 0.106, 0.028), LW_SOIL = vec3(0.120, 0.090, 0.060), LW_GOLD = vec3(0.330, 0.245, 0.110);
 const float LW_SIZE = 1.1;          // metres the blade picture covers
 const float LW_MEAN = 0.100;       // its mean, linear of c*c
-const float LW_FILL = 0.70;         // light a lawn keeps, seen as a whole: far and middle meet the blades here
+const float LW_FILL = 0.63;         // light a lawn keeps, seen as a whole: far and middle meet the blades here
 const float LW_PIXELS = 1.9;        // a blade's room is never less than this many pixels
 const float LW_NEAR0 = 0.011, LW_NEAR1 = 0.022;   // pixel size (m) over which the blades hand over to the tufts
 const float LW_MID0 = 0.045, LW_MID1 = 0.090;     // ... the tufts to the patches
@@ -47,7 +47,7 @@ LwPlace lw_place(float k, float gold, vec2 p, vec2 gx, vec2 gy) {
   o.dry = smoothstep(0.70 - d * 0.55, 0.84 - d * 0.45, broad * 0.7 + fine * 0.3); float clover = smoothstep(0.42, 0.34, broad * 0.45 + a * 0.55 - (lw_pick(LW_CLOVER, k) - 0.2) * 0.25) * step(0.001, lw_pick(LW_CLOVER, k)) * smoothstep(0.38, 0.52, c);
   o.thin = smoothstep(0.80 - lw_pick(LW_BARE, k), 0.86 - lw_pick(LW_BARE, k) * 0.6, fine) * step(0.001, lw_pick(LW_BARE, k));
   vec3 g = mix(LW_G1, LW_G2, smoothstep(0.30, 0.72, a * 0.6 + b * 0.4)); g = mix(g, LW_CLOVERC, clover * 0.75); g = mix(g, LW_DRYC, o.dry * 0.62); g = mix(g, LW_GOLD * (0.75 + 0.5 * a), gold * (1.0 - 0.35 * clover));
-  g *= 1.0 + (broad - 0.5) * 2.0 * lw_pick(LW_PATCH, k) + (c - 0.5) * 0.35; o.col = mix(g, LW_SOIL, o.thin * 0.8); o.daisy = smoothstep(0.50, 0.62, c * 0.5 + b * 0.5) * (1.0 - o.dry) * (1.0 - gold); return o;
+  g *= 1.0 + (broad - 0.5) * 2.0 * lw_pick(LW_PATCH, k) + (c - 0.5) * 0.35; o.col = mix(g, LW_SOIL, o.thin * 0.6); o.daisy = smoothstep(0.50, 0.62, c * 0.5 + b * 0.5) * (1.0 - o.dry) * (1.0 - gold); return o;
 }
 // one row of blades: x along it (m), up 0..1 of the coat, `row` which. True: a blade; r: its numbers, tall: its height
 bool lw_blade(float x, float up, float cell, float row, float lean, float even, out vec4 r, out float tall) {
@@ -65,7 +65,7 @@ void lw_look(float k, vec3 tint, vec3 p, vec3 n, vec3 v, vec3 gx3, vec3 gy3, flo
     float e = max(0.05, px * 1.5); bend = vec2(lw_clump(LW_R1 * (q + vec2(e, 0.0)), 3.1, LW_R1 * gx, LW_R1 * gy), lw_clump(LW_R1 * (q + vec2(0.0, e)), 3.1, LW_R1 * gx, LW_R1 * gy)) - tuft; bend *= rise * 3.0 / e;
   }
   vec3 pic = textureGrad(tr_matC, vec3(LW_R2 * q / LW_SIZE, 8.0), LW_R2 * gx / LW_SIZE, LW_R2 * gy / LW_SIZE).rgb, pic2 = textureGrad(tr_matC, vec3(q / (LW_SIZE * 2.7), 8.0), gx / (LW_SIZE * 2.7), gy / (LW_SIZE * 2.7)).rgb;
-  float grain = dot(pic * pic + pic2 * pic2, vec3(0.1667)) / LW_MEAN; vec3 g = w.col * mix(1.0, clamp(grain, 0.35, 1.8), 0.85) * (1.0 + (tuft - 0.5) * 1.3 * mid * (0.5 + lw_pick(LW_UNEVEN, k))); float ao = LW_FILL * mix(1.0, 0.72 + 0.56 * tuft, mid), tip = 0.55; vec2 lie = -bend * LW_RELIEF * mid;
+  float grain = dot(pic * pic + pic2 * pic2, vec3(0.1667)) / LW_MEAN; vec3 g = w.col * mix(1.0, clamp(grain, 0.35, 1.8), 0.85) * (1.0 + (tuft - 0.5) * 1.9 * mid * (0.5 + lw_pick(LW_UNEVEN, k))); float ao = LW_FILL * mix(1.0, 0.72 + 0.56 * tuft, mid), tip = 0.55; vec2 lie = -bend * LW_RELIEF * mid;
   near = tr_grass > 1.5 ? 1.0 - smoothstep(LW_NEAR0, LW_NEAR1, px) : 0.0;
   if (near > 0.0) {
     float cell = lw_pick(LW_CELL, k), oct = floor(max(log2(px * LW_PIXELS / cell), 0.0) + dither), H = lw_pick(LW_H, k) * (1.0 - 0.75 * w.thin); cell *= exp2(oct); float s = cell * 2.6, lean = lw_pick(LW_LEAN, k), rows = 0.0;

@@ -180,6 +180,22 @@ inline double pedestal(MeshBuilder& out, double w, double d, double h) {  // :20
   return h;
 }
 }  // namespace
+// PORT-ONLY: the eight cities on their pavilions and the two winged horses are models (public/landmarks/paris-statues.json concorde-city-*, paris-statues-img2glb.json
+// la-renommee-…, mercure-…); false: the TypeScript's block figures again
+constexpr bool CONCORDE_MODELS = true;
+/** the gate's pier: plinth, a dado with a framed panel on each side, cornice; long the way the horse goes (x). Its top is y = GP_h, the rows' `raise` */
+inline void gatePier(MeshBuilder& out) {
+  using namespace place_concorde_ts;
+  const Rgb s{0.76, 0.73, 0.66}; const double X = 1.75, Z = 1.15, h = GP_h;
+  auto slab = [&](double y0, double y1, double o, double t) { box(out, 0, (y0 + y1) / 2, 0, X + o, (y1 - y0) / 2, Z + o, shade(s, t), FIXED); };
+  slab(-0.4, 0.45, 0.24, 0.88); slab(0.45, 0.62, 0.16, 1.0); slab(0.62, 0.72, 0.08, 0.95); slab(0.72, h - 0.62, 0, 1.0);
+  slab(h - 0.62, h - 0.52, 0.07, 0.96); slab(h - 0.52, h - 0.3, 0.02, 1.0); slab(h - 0.3, h - 0.18, 0.14, 1.02); slab(h - 0.18, h, 0.24, 1.06);
+  const double y0 = 1.02, y1 = h - 0.92, r = 0.05, w = 0.13;   // the frames
+  for (double k : {-1.0, 1.0}) {
+    for (double y : {y0, y1}) { box(out, 0, y, k * Z, X - 0.28, w / 2, r, shade(s, 1.05), FIXED); box(out, k * X, y, 0, r, w / 2, Z - 0.28, shade(s, 1.05), FIXED); }
+    for (double e : {-1.0, 1.0}) { box(out, e * (X - 0.34), (y0 + y1) / 2, k * Z, w / 2, (y1 - y0) / 2, r, shade(s, 1.05), FIXED); box(out, k * X, (y0 + y1) / 2, e * (Z - 0.34), r, (y1 - y0) / 2, w / 2, shade(s, 1.05), FIXED); }
+  }
+}
 inline void placeConcorde(MeshBuilder& out, const Fit&) {  // place-concorde.ts:30
   using namespace place_concorde_ts;
   const Rgb granite{0.71, 0.61, 0.55}, plinth{0.55, 0.54, 0.52}, gold{0.86, 0.68, 0.28}, bronze{0.2, 0.27, 0.23}, hier{0.55, 0.45, 0.4};
@@ -218,7 +234,7 @@ inline void placeConcorde(MeshBuilder& out, const Fit&) {  // place-concorde.ts:
   }
   prism(out, 0, 0, 29.6, 31.4, 0.85, 4, gold, FIXED, 0.02);
   for (double sz : {-1.0, 1.0}) fountain(out, 0, sz * 64, gold, bronze);
-  for (const auto& c : CITIES) city(out, c[0], c[1]);
+  if (!CONCORDE_MODELS) for (const auto& c : CITIES) city(out, c[0], c[1]);
   const Rgb stone{0.74, 0.71, 0.64};
   for (const Seg& s : BALUSTRADE) balustrade(out, s.x0, s.z0, s.x1, s.z1, stone);
   for (const place_concorde_ts::Pt& p : ROSTRAL) {
@@ -240,6 +256,7 @@ inline void placeConcorde(MeshBuilder& out, const Fit&) {  // place-concorde.ts:
 }
 inline void concordeGatePier(MeshBuilder& out, const Fit&) {  // :213
   using namespace place_concorde_ts;
+  if (CONCORDE_MODELS) { gatePier(out); return; }
   monuments::horseman(out, 0, pedestal(out, GP_w, GP_d, GP_h), 0, -PI / 2, {0.84, 0.81, 0.74}, 1, true);
 }
 inline void marlyPedestal(MeshBuilder& out, const Fit&) {  // :217

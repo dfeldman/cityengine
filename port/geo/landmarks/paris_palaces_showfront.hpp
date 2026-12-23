@@ -7,6 +7,7 @@
 #include <optional>
 #include <string>
 #include "paris_palaces_common.hpp"
+#include "../letters3d_hook.hpp"
 #include "../js_atrig.hpp"
 #include "../js_tan.hpp"
 #include "../js_trig.hpp"
@@ -111,6 +112,7 @@ inline void lay(MeshBuilder& out, const std::u32string& text, const LetterOpts& 
   const double th = o.th.value_or(o.h / 8);
   const double d = o.d.value_or(0.08);
   const double tag = o.tag.value_or(FIXED);
+  if (letters3d::layHook && letters3d::layHook(out, text, {o.h, lettersWidth(text, o), o.wide.value_or(0.62), th, d, tag, o.both, o.c}, map, normal)) return;  // (the game: real typefaces)
   double u = -lettersWidth(text, o) / 2;
   for (char32_t ch : text) {
     const auto g = GLYPH.find(ch);

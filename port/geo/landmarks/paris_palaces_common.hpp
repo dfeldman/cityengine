@@ -6,6 +6,7 @@
 #include <optional>
 #include <string>
 #include <vector>
+#include "../furniture_marks.hpp"
 #include "kit.hpp"
 #include "parts.hpp"
 #include "../js_trig.hpp"
@@ -27,10 +28,11 @@ inline Pal palette(const std::string& stone = "#e4d9c2", const std::string& slat
 
 // :41 The drawing `draw` makes at its design size (hx x hz), fitted into `out` at the footprint the loader gave: x and z scaled, heights kept.
 inline void fitted(MeshBuilder& out, const Fit& fit, double hx, double hz, const std::function<void(MeshBuilder&)>& draw) {
-  MeshBuilder q;
+  MeshBuilder q; fine::fresh(q);
   draw(q);
   const double sx = fit.hx > 0 ? fit.hx / hx : 1;
   const double sz = fit.hz > 0 ? fit.hz / hz : 1;
+  fine::along(q, out, 0, 0, 0, 0, sx, sz);   // (port) furniture_marks.hpp
   const uint32_t base = (uint32_t)(out.positions.size() / 3);
   for (size_t i = 0; i < q.positions.size(); i += 3) {
     out.positions.push_back(q.positions[i] * sx);

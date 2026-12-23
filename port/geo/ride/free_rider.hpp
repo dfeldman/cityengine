@@ -25,6 +25,7 @@ namespace geo {
 namespace ride {
 
 // ---- the bike
+TUNE(double, DOWN_FROM, 0.06); TUNE(double, DOWN_FULL, 0.2); TUNE(double, DOWN_FAST, 18); TUNE(double, DOWN_SLOW, 10);   // hands-off down a hill it brakes: from this grade on no faster than 18 m/s, from that on 10 (it left the bends of San Francisco's steepest streets at 60 km/h and fell)
 TUNE(double, BIKE_BASE, 1.02); TUNE(double, WHEEL_R, 0.342);   // metres between the axles; the wheel
 TUNE(double, CG_BEHIND_FRONT, 0.70); TUNE(double, CG_HIGH, 0.80);   // the weight with the rider back and low under braking: goes over the bars at CG_BEHIND_FRONT / CG_HIGH = 0.87 g
 TUNE(double, MU_DRY, 0.92); TUNE(double, WET_PART, 0.60);   // tyre grip; what rain leaves of it
@@ -119,7 +120,7 @@ class FreeRider {
   struct Stats { long hits = 0, falls = 0, seats = 0, searches = 0, notFound = 0, backs = 0, walks = 0, handovers = 0, reverts = 0, rescues = 0; double personS = 0, joinS = 0, stuckMax = 0, airMax = 0; } stats;
 
   FreeRider(Navigator& n, const RideGraph& g, RiderFrame& f, FreeWorld& w) : nav(n), rides(g), frame(f), world(w), grid(rideGrid(g.columns)) { w.open = [this](double px, double pz, double py, double shrink, double widest) { return onStreet(px, pz, py, shrink, widest); };
-    w.level = [this](double px, double pz, double most, double& y) { bool got = false; for (const Raised& r : raised) { const double dx = r.bx - r.ax, dz = r.bz - r.az, L2 = dx * dx + dz * dz, u = L2 > 0 ? std::clamp(((px - r.ax) * dx + (pz - r.az) * dz) / L2, 0.0, 1.0) : 0; if (std::hypot(px - r.ax - dx * u, pz - r.az - dz * u) > r.half) continue; const double q = r.ya + (r.yb - r.ya) * u; if (q <= most && (!got || q > y)) { y = q; got = true; } } return got; }; }
+    w.level = [this](double px, double pz, double most, double& y) { bool got = false; for (const Raised& r : raised) { const double dx = r.bx - r.ax, dz = r.bz - r.az, L2 = dx * dx + dz * dz, u = L2 > 0 ? std::clamp(((px - r.ax) * dx + (pz - r.az) * dz) / L2, 0.0, 1.0) : 0; if (std::hypot(px - r.ax - dx * u, pz - r.az - dz * u) > r.half) continue; const double q = r.ya + (r.yb - r.ya) * u + pastEnd(r.ax, r.az, r.bx, r.bz, r.ya, r.yb, px, pz); if (q <= most && (!got || q > y)) { y = q; got = true; } } return got; }; }
   bool person() const { return mode == Person; }
   /** the Navigator on a piece as good as upright (Salesforce Park's lift: 18 m up in 2) */
   bool shaft() const { const RideEdge& e = nav.edge(); return e.hasHeights && e.heights.size() > 1 && std::fabs(e.heights.back() - e.heights.front()) > SHAFT * std::max(0.5, e.length); }
@@ -168,7 +169,7 @@ class FreeRider {
     // the bars
     double k = 0; bool pivot = false; const bool asking = !f.power || *f.power > 10 || *f.power < 0;
     if (!f.hold) {
-      if (own) { double most = INFINITY; k = pilot(dt, most, pivot, asking, lead.has_value() && ride.limit == "leader"); if (v > most + 0.1) { push = std::min(push, 0.0); wantBrake = std::max(wantBrake, std::min(1.0, (v - most) / 2.5)); } else if (v > most) push = std::min(push, 0.0); bars = 0; }
+      if (own) { double most = INFINITY; k = pilot(dt, most, pivot, asking, lead.has_value() && ride.limit == "leader"); if (grade < -DOWN_FROM) most = std::min(most, DOWN_FAST + (DOWN_SLOW - DOWN_FAST) * std::min(1.0, (-grade - DOWN_FROM) / (DOWN_FULL - DOWN_FROM))); if (v > most + 0.1) { push = std::min(push, 0.0); wantBrake = std::max(wantBrake, std::min(1.0, (v - most) / 2.5)); } else if (v > most) push = std::min(push, 0.0); bars = 0; }
       else { bars += std::clamp(steer - bars, -(steer == 0 ? BARS_BACK : BARS_IN) * dt, (steer == 0 ? BARS_BACK : BARS_IN) * dt); k = bars * std::min(TIGHTEST, G * std::tan(PERSON_LEAN) / std::max(0.5, v * v)); pivot = against > 0.2 && std::fabs(v) < 0.8 && steer != 0; }
       if (mode == Back) { push = (-BACK_V - v) * 3; wantBrake = 0; if (v <= -BACK_V) push = 0; }
       if (state.reverse > 0 && !own) { push = (-state.reverse - v) * 3; wantBrake = 0; }

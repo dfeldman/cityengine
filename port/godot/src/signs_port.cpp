@@ -3,6 +3,7 @@
 #include <map>
 #include "ground_port.h"  // first: the geo headers behind it (see layers_port.cpp)
 #include "signs_port.h"
+#include "letters_port.h"
 #include "quality.h"
 #include "landmarks_port.h"
 #include "../../geo/signs.hpp"
@@ -173,6 +174,7 @@ void SignsBuilder::landmarkSigns(const std::string& name, int tx, int tz, const 
   if (!I || !I->on || lm.signs.empty() || I->glyphsLm.lm.empty()) return;
   Impl& m = *I;
   std::map<int, std::pair<geo::MeshBuilder, geo::MeshBuilder>> byCut;  // landmarks.ts:1954 signCut(h, MID * TILE) metres -> the signs sharing that gate (cull, both)
+  geo::MeshBuilder deep;  // the big flat names, set with depth (letters_port.h)
   geo::MeshBuilder ext;  // ext: the extruded signs' lettering and bulbs (landmarks.ts loadSignModel), one part of plain geometry
   long quads = 0, skipped = 0, extTris = 0;
   for (const lmk::Output::Sign& q : lm.signs) {
@@ -200,6 +202,7 @@ void SignsBuilder::landmarkSigns(const std::string& name, int tx, int tz, const 
       extTris += t; if (!t) skipped++;
       continue;
     }
+    if (letters::flat(name, ps, q.scale, deep)) continue;
     const int cutM = (int)std::lround(std::min(CAP_RING * m.TILE, std::max(90.0, 220.0 * q.h)));  // signage.ts:197 signCut
     std::pair<geo::MeshBuilder, geo::MeshBuilder>& bc = byCut[cutM];
     geo::MeshBuilder& cull = bc.first; geo::MeshBuilder& both = bc.second;
@@ -213,6 +216,7 @@ void SignsBuilder::landmarkSigns(const std::string& name, int tx, int tz, const 
     if (m.debug && (q.lit != "none" || std::getenv("GP_SIGNDEBUG")) && n >= 0) std::fprintf(stderr, "[lmsigns] lit %s '%s' at x=%.1f y=%.1f z=%.1f heading=%.2f h=%.2f cut=%d\n", q.lit.c_str(), q.text.c_str(), q.x, q.y, q.z, q.heading, q.h, cutM);
     if (n < 0) skipped++; else quads += n;
   }
+  letters::push(name, deep, out);
   if (!ext.indices.empty()) {
     Part p; p.name = "lmextruded:" + name; p.mat = "cartoonStatic"; p.tag = "solid"; p.pri = 0;  // the lettering lit like a landmark's own surfaces; the bulbs carry EMIT
     p.d = pack(ext, true);

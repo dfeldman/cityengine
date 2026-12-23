@@ -52,6 +52,7 @@
 #include "layers_port.h"
 #include "extras_port.h"
 #include "arcades_port.h"
+#include "letters_port.h"
 #include "houses_port.h"
 #include "flags_port.h"
 #include "mosaics_port.h"
@@ -368,6 +369,7 @@ struct GroundBuilder {
   LayerBuilder layers;  // J10 layers (quays, bridge structures, stairs), tunnels, the grass mask: layers_port.cpp
   ExtrasBuilder extras;  // cliffs.ts rock, fountains.ts, water.ts: extras_port.cpp
   BoatsBuilder boats;      // boats.ts: the moored boats of each water tile: boats_port.cpp
+  LettersBuilder lettering;  // the famous large name signs with depth: letters_port.cpp
   ArcadesBuilder arcades;  // arcades.ts: the Rue de Rivoli galleries: arcades_port.cpp
   HousesBuilder houses;  // paris-houses.ts: the suburban `parishouse` houses (BuildingsEnv::housesLayer = houses.on() leaves them out of the building loop): houses_port.cpp
   StatuesBuilder statues;  // statues.ts pedestals + roundabout-monuments.ts per tile (the GLB figures and the vases are the StatuePool's): statues_port.cpp
@@ -407,6 +409,7 @@ struct GroundBuilder {
     { geo::ProfTimer pl("layers.init"); try { layers.init(cd, *city, root_); } catch (const std::exception& e) { UtilityFunctions::printerr(String("layers: ") + e.what()); } }
     try { extras.init(cd, *city, root_); } catch (const std::exception& e) { UtilityFunctions::printerr(String("extras: ") + e.what()); }
     try { boats.init(cd, *city); } catch (const std::exception& e) { UtilityFunctions::printerr(String("boats: ") + e.what()); }
+    lettering.init(cd, *city, root_);
     try { arcades.init(cd, *city); } catch (const std::exception& e) { UtilityFunctions::printerr(String("arcades: ") + e.what()); }
     try { houses.init(cd, *city); } catch (const std::exception& e) { UtilityFunctions::printerr(String("houses: ") + e.what()); }
     try { statues.init(cd, *city, root_); } catch (const std::exception& e) { UtilityFunctions::printerr(String("statues: ") + e.what()); }
@@ -770,6 +773,7 @@ struct GroundBuilder {
       p.d = pack(mb, true);
       const std::string lmMat = p.mat;
       out.parts.push_back(std::move(p)); out.landmarks++;
+      try { lettering.host(m.name, out); } catch (const std::exception& e) { out.error += std::string(" letters ") + m.name + ": " + e.what(); }
       { std::vector<geo::fine::Mark> q; const std::vector<double>& f = lmSide.fine; for (size_t i = 0; i + 11 < f.size(); i += 12) q.push_back({(int)f[i], f[i + 1], f[i + 2], f[i + 3], f[i + 4], {f[i + 5], f[i + 6], f[i + 7]}, {f[i + 8], f[i + 9], f[i + 10]}, f[i + 11]}); addFurniture(out, m.name, q); }
       // landmarks.ts:1855 rotors.ts Rotors.raise: each turning part its own node in the model's material, spun about its hub (RotorSpin)
       if (gq::cfg().rotors != 0 && !std::getenv("GP_NOROTORS")) for (const lmk::Output::Rotor& r : lmRotors) {
@@ -1004,6 +1008,8 @@ struct GroundBuilder {
     LMS("entertainers");
     try { const size_t n0 = out.parts.size(); signs.tile(key, tx, tz, out); if (out.parts.size() > n0) need(out, SignsBuilder::atlasKey(), SignsBuilder::atlasPath()); } catch (const std::exception& e) { out.error += std::string(" signs ") + key + ": " + e.what(); }
     LMS("signs");
+    try { lettering.tile(key, tx, tz, out); } catch (const std::exception& e) { out.error += std::string(" letters ") + key + ": " + e.what(); }
+    LMS("letters");
     try { const size_t n0 = out.parts.size(); quick.tile(key, out); for (size_t i = n0; i < out.parts.size(); i++) if (out.parts[i].mat == "metroSign") { need(out, "metrosign", "/port/assets/metrosign.png", true); break; } } catch (const std::exception& e) { out.error += std::string(" quickmarks ") + key + ": " + e.what(); }
     LMS("quickmarks");
     try { const size_t n0 = out.parts.size(); flagsB.tile(key, tx, tz, out); if (out.parts.size() > n0) need(out, FlagsBuilder::atlasKey(), FlagsBuilder::atlasPath(), true); } catch (const std::exception& e) { out.error += std::string(" flags ") + key + ": " + e.what(); }
@@ -1167,6 +1173,8 @@ struct GroundMats {
       m->set_shader(shaderRaw("flags-port", "unshaded, cull_disabled, depth_draw_opaque, fog_disabled"));
       m->set_shader_parameter("atlas", texOf(FlagsBuilder::atlasKey()));
       look(m);
+    } else if (p.mat == "letters3d") {  // the large name signs: letters_port.cpp, geo/letter_signs.hpp
+      m->set_shader(shaderRaw("letters-port", "unshaded, cull_disabled, depth_draw_opaque, fog_disabled")); m->set_shader_parameter("time", 0.0f); look(m);
     } else if (p.mat == "clockHands") {  // clocks.ts Clocks.update: the hands turn about their dial's axis (shaders/clock-hands-port.gdshaderinc); frame() sets the angles
       m->set_shader(shaderRaw("clock-hands-port", "unshaded, cull_disabled, depth_draw_opaque, fog_disabled"));
       look(m);
@@ -1241,6 +1249,7 @@ struct GroundMats {
         kv.second->set_shader_parameter("light", (float)(1 - 0.72 * lk::state().NIGHT));
       }
       else if (startsWith(kv.first, "road:grass|") || startsWith(kv.first, "facade:brutalist:ground|")) kv.second->set_shader_parameter("grassTime", (float)std::fmod(seconds, 3600.0));  // grass-glsl.ts:110 bindGrass (wrapped hourly)
+      else if (startsWith(kv.first, "letters3d|")) kv.second->set_shader_parameter("time", (float)std::fmod(seconds, 3600.0));
       else if (startsWith(kv.first, "fountain|")) kv.second->set_shader_parameter("time", (float)std::fmod(seconds, 3600.0));  // (the TS clock is performance.now() / 1000)
       else if (startsWith(kv.first, "water") ) {  // water.ts material(): time and light per frame; the pool's Fresnel needs the camera
         kv.second->set_shader_parameter("time", (float)std::fmod(seconds, 3600.0));
