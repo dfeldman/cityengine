@@ -173,6 +173,14 @@ int main(int argc, char** argv) {
     for (const auto& [k, c] : sum) std::printf("%-14s %d of %d, %d pieces\n", k.c_str(), c[1], c[0], c[2]);
     return 0;
   }
+  if (argc > 4 && std::string(argv[1]) == "scripts") {  // scripts CITY lat lon [reach]: signs with a second line in another script; as laid from the walls (before) and from the finished signs
+    const std::string city = argv[2]; const pois::Index now = places("port/assets/poi/" + city + ".bin"); const int n = argc > 5 ? std::atoi(argv[5]) : 0; Area a(city, std::atof(argv[3]), std::atof(argv[4]), n, &now); sign_scripts::where() = {".", city};
+    const sg::Signs S(city, a.reg, {}, {}, {}, {}, a.city.TILE); long all = 0, made = 0, want = 0, before = 0, laid = 0;
+    for (int dz = -n; dz <= n; dz++) for (int dx = -n; dx <= n; dx++) { const sg::Result r = a.signs(S, a.centreX + dx, a.centreZ + dz, &now); for (const auto& f : r.fascias) { const sg::Frame q = sg::wallFrame(*f.wall); all++; made += !f.span.han.empty(); want += sign_scripts::wants(f.span);
+      for (const auto& s : f.wall->spans) if (std::fabs(s.t0 - f.span.t0) < 1e-6) { before += sign_scripts::wants(s); break; }
+      MeshBuilder m; if (sign_scripts::lay(m, f.span, f.wall->ax, f.wall->az, q.ux, q.uz, q.nx, q.nz, f.wall->base)) { laid++; const double t = f.span.sign.t; const LatLon g = a.city.proj->toLatLon({f.wall->ax + q.ux * t, f.wall->az + q.uz * t}); std::printf("%.6f,%.6f n %.0f hw %.1f %s | %s\n", g.lat, g.lon, std::atan2(q.nx, q.nz) * 180 / M_PI, f.span.sign.hw, f.name.c_str(), sign_scripts::of(f.span)->text.c_str()); } } }
+    std::printf("%ld signs, %ld with a made-up name in characters, %ld leave room for a second line, %ld were drawn from the walls, %ld are drawn from the signs\n", all, made, want, before, laid); return 0;
+  }
   if (argc > 4 && std::string(argv[1]) == "list") {  // list CITY lat lon [reach]: the shops round there: where to stand to look at each
     const std::string city = argv[2]; const pois::Index now = places("port/assets/poi/" + city + ".bin"); Area a(city, std::atof(argv[3]), std::atof(argv[4]), argc > 5 ? std::atoi(argv[5]) : 0, &now); const int n = argc > 5 ? std::atoi(argv[5]) : 0;
     const sg::Signs S(city, a.reg, {}, {}, {}, {}, a.city.TILE); static const char* SH[] = {"none", "painted", "board", "round", "arch", "notch", "oval", "raised", "enamel", "glass", "lit", "brass", "neon", "wall", "cloth"};

@@ -260,13 +260,13 @@ inline void loudShop(MeshBuilder& out, const Edge& e, double u, double w, double
   const Rgb frame = s.frame ? *s.frame : Rgb{0.1, 0.1, 0.11}, ink = s.ink ? *s.ink : WHITE;  // :317 (ink: signs only, kept for blade/awning colours below)
   const double sy = y + H - 0.95;  // :319
   if (s.open) {  // :320
-    { sf_wharf_shops_ts::OpenSpec sp; sp.kind = "goods"; sp.seed = seed; sp.depth = 2.8; sp.back = Rgb{0.86, 0.84, 0.8}; sf_wharf_shops_ts::openFront(out, e, u, w - 0.3, y, sy - y - 0.05, sp); }  // :323
+    { sf_wharf_shops_ts::OpenSpec sp; sp.kind = "goods"; sp.name = s.name + " " + s.sub; sp.seed = seed; sp.depth = 2.8; sp.back = Rgb{0.86, 0.84, 0.8}; sf_wharf_shops_ts::openFront(out, e, u, w - 0.3, y, sy - y - 0.05, sp); }  // :323
     for (double k : {-0.5, 0.5}) slab(out, e, u + k * (w - 0.3), 0.08, y, 0.12, sy - y - 0.05, 0.08, frame, MT);  // :324
     slab(out, e, u, 0.08, sy - 0.12, w - 0.3, 0.1, 0.08, frame, MT);  // :325
     slab(out, e, u, 0.12, sy - 0.3, w - 0.4, 0.16, 0.16, {0.36, 0.36, 0.38}, MT);  // :326
   } else {
     slab(out, e, u, 0.04, y, w - 0.2, 0.45, 0.1, frame, MT);  // :329
-    sf_wharf_shops_ts::shopPane(out, e, u, w - 0.3, y + 0.45, sy - y - 0.55, 0.095, y, sf_wharf_shops_ts::roomOf("goods", seed), seed);  // (port) :330
+    sf_wharf_shops_ts::shopPane(out, e, u, w - 0.3, y + 0.45, sy - y - 0.55, 0.095, y, sf_wharf_shops_ts::roomOf("goods", seed), seed, s.name + " " + s.sub);  // (port) :330
     for (double k : {-0.5, 0.5}) slab(out, e, u + k * (w - 0.3), 0.08, y, 0.12, sy - y - 0.05, 0.08, frame, MT);  // :331
     const double mid = jsMax(1, jsRound(w / 2.4));  // :332
     for (int k = 1; k < (int)mid; k++) panel(out, e, u - (w - 0.3) / 2 + (k * (w - 0.3)) / mid, 0.08, y + 0.45, 0.07, sy - y - 0.5, frame, MT);  // :333

@@ -458,6 +458,12 @@ inline void drawBuilding(MeshBuilder& out, const Fit& fit, long long id, const P
       panel(out, e, 0, e.L, G - 0.75, G, 0.06, pc.wall);
       const int nb = (int)jsMax(1, jsRound(e.L / 3.2));
       for (int k = 0; k <= nb; k++) slab(out, e, jsMax(0, (e.L * k) / nb - 0.14), jsMin(e.L, (e.L * k) / nb + 0.14), 0, G - 0.75, 0.04, 0.18, pc.wall);
+      for (int k = 0; k < nb; k++) {   // (port) the glass between the posts: a photographed room, by the name of the shop mapped nearest on this wall
+        const double u0 = (e.L * k) / nb + 0.14, u1 = (e.L * (k + 1)) / nb - 0.14; if (u1 - u0 < 0.5) continue; const Poi* who = nullptr;
+        for (const Poi& q : e.pois) if (q.lvl < 1 && (!who || std::fabs(q.t * e.L - (u0 + u1) / 2) < std::fabs(who->t * e.L - (u0 + u1) / 2))) who = &q;
+        const V3 a = at(e, u0, 0.5, 0.075), b = at(e, u1, 0.5, 0.075); ShopPane p; p.ax = a[0]; p.az = a[2]; p.bx = b[0]; p.bz = b[2]; p.y = a[1]; p.h = G - 1.25; p.nx = e.nx; p.nz = e.nz; p.foot = a[1] - 0.5; p.kind = "gifts"; p.name = who ? who->name : "";
+        p.seed = std::floor(p39hash(fit.hx + (who ? who->t : k / 2) * 7, fit.hz + e.i) * 1000); out.shopPanes.push_back(p);
+      }
     } else {
       TowerFace bf;
       if (e.kind == 'h') { bf.kind = FaceKind::blank; bf.wall = pc.wall; bf.material = "clapboard"; }

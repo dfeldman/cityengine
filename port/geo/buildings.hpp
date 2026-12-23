@@ -147,6 +147,7 @@ inline std::vector<DrawnWall>* wallSink = nullptr;
 // buildings.ts:333 BURIED STOREYS
 TUNE(double, BURY_TOL, 0.35);      // a cell whose foot is more than this under the ground in front of it is drawn as plain wall
 TUNE(double, BURY_SHOP, 0.8);      // (port) ... more than this where a real shop is known: it is there, a street that climbs hides the foot of its window
+inline thread_local bool PLINTH = false;   // set round one building's build
 TUNE(double, BURY_SILL, 0.05); TUNE(double, BURY_GARAGE, 0.9);   // (port) m: a window stays whose sill is this far over the ground; a garage up to this deep
 TUNE(double, BURY_OUT, 0.8);       // how far out from the wall the ground is read (m): clear of the building's own flattening
 TUNE(double, BURY_STEP, 1.5);      // samples along a cell, at least two
@@ -669,7 +670,7 @@ inline void wall(MeshBuilder& out, const P2& a, const P2& b, const FacadePlan& p
   traceMark(out, "wall");
   Street st;
   if (street) { st.pavement = street->pavement; st.main = street->main; st.alley = street->alley; st.corner = street->corner; }
-  Role prole; prole.front = role.front; prole.face = role.face; prole.foot = role.foot;
+  Role prole; prole.front = role.front; prole.face = role.face; prole.foot = role.foot; if (FRONTS && role.foot && wallGround) { const double ga = wallGround(a.x + ux * .8 + nx * BURY_OUT, a.z + uz * .8 + nz * BURY_OUT), gb = wallGround(a.x + ux * (len - .8) + nx * BURY_OUT, a.z + uz * (len - .8) + nz * BURY_OUT); prole.up = gb > ga + .25 ? 1 : ga > gb + .25 ? -1 : 0; }
   // (port) the real shops on this wall (poi_fronts.hpp): a wall that has one looks on a street, whatever the way in front is
   shop_wish::WallWish wish; std::optional<StreetFacing> shopStreet;
   if (plan.shops) {
@@ -689,6 +690,8 @@ inline void wall(MeshBuilder& out, const P2& a, const P2& b, const FacadePlan& p
     if (!stone.empty()) { w.cells.clear(); for (const auto& s : plan.storeys) { Cell c; c.x0 = 0; c.x1 = len; c.y0 = s.y0; c.y1 = s.y1; c.element = stone; w.cells.push_back(c); } std::vector<Feature> f; for (const Feature& q : w.features) if (!q.x0) f.push_back(q); w.features = f; w.spans.clear(); w.door.reset(); }
   }
   if (wallGround) w.cells = burySunk(w.cells, a, ux, uz, nx, nz, baseY, wallGround, w.spans);
+  // (port) a house seated at its street front (city_buildings.hpp): under its other walls a plinth, in steps, down to the ground
+  if (PLINTH && wallGround) { const int n = std::max(1, (int)std::ceil(len / 2.4)); for (int i = 0; i < n; i++) { const double x0 = len * i / n, x1 = len * (i + 1) / n; double lo = 0; for (double t : {x0, (x0 + x1) / 2, x1}) for (double o : {.05, 1.0}) lo = std::min(lo, wallGround(a.x + ux * t + nx * o, a.z + uz * t + nz * o) - baseY); if (lo < -.02) { Cell c; c.x0 = x0; c.x1 = x1; c.y0 = lo - .35; c.y1 = 0; c.element = "plinth"; w.cells.push_back(c); } } }
   // (port) the shops of a decided wall are drawn by shopfront.hpp: their cells go, and what low thing of the facade crosses them is cut there
   std::vector<Cell> kept; double shopLow = INFINITY, shopY0 = 0, shopY1 = 0;
   if (!w.spans.empty()) {
@@ -864,7 +867,9 @@ inline void wall(MeshBuilder& out, const P2& a, const P2& b, const FacadePlan& p
       if (shut && ((role.shutStart && s.t0 < CORNER_CLEAR) || (role.shutEnd && len - s.t1 < CORNER_CLEAR))) closeFrom(v);
     }
   }
+  const size_t marks0 = door_side::SIDE ? door_side::SIDE->marks.size() : 0;
   if (door_side::SIDE && arches.empty() && (role.front || role.foot || (street && !street->alley))) door_side::wall(w, plan, seed, a.x, a.z, ux, uz, nx, nz, len, baseY, street && street->pavement ? *street->pavement : 2.0, wallGround);   // (port)
+  if (door_side::SEEN) door_side::SEEN(w, plan, role.foot, !street ? 0 : street->alley ? 1 : 2, a.x, a.z, nx, nz, ux, uz, len, baseY, seed, marks0);
   if (w.door && !w.cells.empty()) houseDoor(out, w, plan, seed, at, nx, nz);
   if (wallSink) { recordWall(*wallSink, a, b, len, baseY, plan, w.cells, w.features, runs, arches); wallSink->back().decided = plan.shops != nullptr; wallSink->back().spans = w.spans; wallSink->back().shopY0 = shopY0; wallSink->back().blank = blind; }
 }

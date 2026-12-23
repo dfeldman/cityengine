@@ -128,6 +128,20 @@
    "licence": "unknown",
    "source": [],
    "why": "photo name not recorded or cut short; the index says CC BY-SA 4.0 by default"
+  },
+  "montaigne-assis": {
+   "licence": "photograph CC0; the WORK is probably in copyright",
+   "source": [
+    "https://commons.wikimedia.org/wiki/File:Statue_of_Montaigne,_5th_arrondissement_of_Paris.jpg"
+   ],
+   "why": "sculptor Paul Landowski, died 1961: in copyright in France to the end of 2031; the owner decides"
+  },
+  "edouard-vii": {
+   "licence": "photograph free (see credits); the WORK is probably in copyright",
+   "source": [
+    "https://commons.wikimedia.org/wiki/File:CF8540_Paris_9e_Place_Edouard_VII_statue_rwk.jpg"
+   ],
+   "why": "sculptor Paul Landowski, died 1961 (attribution from memory, not checked): in copyright in France to the end of 2031; the owner decides"
   }
  }
 }

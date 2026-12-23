@@ -337,14 +337,16 @@ void SignsBuilder::tile(const std::string& key, int tx, int tz, TileGround& out)
     }
   }
   // the shops the walls were built for (geo/shopfront.hpp): their signs and blades, each with its letters fitted to it (geo/shop_signs.hpp)
-  geo::MeshBuilder fascia, gleam;   // gleam: their light on the pavement after dark
+  geo::MeshBuilder fascia, gleam, lines; scriptsHere(m.root, m.reg.roadPaint == "paris");   // gleam: their light on the pavement after dark
   const geo::letters::Glyphs& L = m.glyphsShop;   // (tools/sign-fonts.py)
   if (m.letters && L.ok()) for (const auto& f : r.fascias) {
     const geo::DrawnWall& w = *f.wall; const sg::Frame q = sg::wallFrame(w); const geo::shop_signs::Place at{w.ax, w.az, q.ux, q.uz, q.nx, q.nz, w.base, w.shopY0}; geo::shop_signs::Rect box; const bool paris = m.reg.roadPaint == "paris";
     geo::shop_signs::build(fascia, L, at, f.span, f.name, paris, box); geo::shop_signs::blade(fascia, L, at, f.span, f.name, paris, w.shopY0, box); geo::shop_signs::extras(fascia, L, at, f.span, f.name, paris, box); static const bool bare = std::getenv("GP_NOGLASS") != nullptr; if (!bare) geo::shop_display::glass(fascia, L, at, f.span, f.name, paris); geo::shop_display::chalk(fascia, L, at, f.span, paris);
+    scriptLine(lines, w, f.span);
     if (geo::glowWanted()) geo::shop_signs::gleam(gleam, at, f.span, hAt);
   }
   if (m.letters && L.ok()) for (const auto& f : r.painted) { const sg::Frame q = sg::wallFrame(*f.wall); geo::shop_signs::painted(fascia, L, {f.wall->ax, f.wall->az, q.ux, q.uz, q.nx, q.nz, f.wall->base, 0}, f.wall->len, f.wall->top - f.wall->base, f.name, f.seed); }
+  scriptPart(lines, key, out);
   if (!gleam.indices.empty()) { Part g; g.name = "shops:gleam:" + key; g.mat = "lampGlow"; g.pri = 0; g.d = pack(gleam, false); out.parts.push_back(std::move(g)); }
   if (!fascia.indices.empty()) looks.push_back({"shopLm:c", std::move(fascia)});
   long tris = 0;

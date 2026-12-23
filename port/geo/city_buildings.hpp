@@ -27,6 +27,7 @@
 #include "paris_grade.hpp"
 #include "passages.hpp"
 #include "passage_solid.hpp"
+#include "stilts.hpp"
 #include "apart.hpp"
 #include "roofs.hpp"
 #include "sliver.hpp"
@@ -157,6 +158,7 @@ struct BuildingsEnv {
 
 // everything one pass of the loop body works out and hands buildBuilding (city.ts:6862-6969)
 struct BuildingCall {
+  bool seated = false;   // (port) its floor stands at the street front, over a plinth
   const PackedBuilding* b0 = nullptr;
   PackedBuilding b;                       // after sliverTamed (a copy)
   Ring ring;                              // simplifyRing(unpackPoints(b0.ring))
@@ -243,6 +245,17 @@ inline std::vector<PassageEdge> passagesAt(BuildingsEnv& env, const PackedBuildi
   for (const PackedEdge* e : near) pe.push_back({e->points, e->width, e->foot, e->name});
   return pe;
 }
+/** (port) the piers of a house that starts above the street (stilts.hpp): what carries it already, and the ways that go under it */
+inline stilts::Plan stiltsOf(BuildingsEnv& env, const PackedBuilding& b, const Ring& ring, double baseY, double foot) {
+  if (foot < stilts::FROM || foot > stilts::TO || ring.empty()) return {}; double x0 = 1e18, z0 = 1e18, x1 = -1e18, z1 = -1e18; for (const P2& p : ring) x0 = std::min(x0, p.x), x1 = std::max(x1, p.x), z0 = std::min(z0, p.z), z1 = std::max(z1, p.z);
+  const auto far = [&](const auto& r) { double a = 1e18, c = 1e18, d = -1e18, e = -1e18; for (const auto& p : r) a = std::min(a, (double)p.x), d = std::max(d, (double)p.x), c = std::min(c, (double)p.z), e = std::max(e, (double)p.z); return a > x1 + 12 || d < x0 - 12 || c > z1 + 12 || e < z0 - 12; };
+  std::vector<stilts::Under> under; std::vector<through::Way> ways; const double T = env.city->TILE; const int tx = (int)std::floor(ring[0].x / T), tz = (int)std::floor(ring[0].z / T);
+  for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) { const auto it = env.city->buildingsIn.find(tileKeyStr(tx + dx, tz + dz)); if (it == env.city->buildingsIn.end()) continue;
+    for (const PackedBuilding& o : it->second) { if (o.id == b.id && o.minHeight.value_or(0) == b.minHeight.value_or(0)) continue; const auto r = unpackPoints(o.ring); if (r.size() < 3 || far(r)) continue; stilts::Under u; for (const XZ& p : r) u.ring.push_back({p.x, p.z}); const double y = o.baseY ? *o.baseY : env.heightAt(r[0].x, r[0].z); u.foot = y + o.minHeight.value_or(0) - baseY; u.top = y + (o.height ? *o.height : o.levels.value_or(2) * 3.2) - baseY; under.push_back(std::move(u)); } }
+  for (const PackedEdge& e : env.nearEdges) { const auto r = unpackPoints(e.points); if (r.size() < 2 || far(r)) continue; through::Way w; for (const XZ& p : r) w.p.push_back({p.x, p.z}); w.half = e.width / 2; ways.push_back(std::move(w)); }
+  return stilts::plan(ring, foot, under, ways);
+}
+
 inline ArchesFn archesFor(BuildingsEnv& env, const PackedBuilding& b, const Ring& ring, double height) {
   const std::vector<PassageEdge> pe = passagesAt(env, b, ring); if (pe.empty()) return ArchesFn();
   const PassageArches byWall = passageArches(ring, height, pe);
@@ -329,6 +342,13 @@ inline std::optional<BuildingCall> planBuildingCall(BuildingsEnv& env, const std
   Look pl; const Look* plp = nullptr;
   if (look) { pl.palette = look->palette; pl.dress = look->dress; plp = &pl; }
   c.plan = planFacade(styleId, b.id, osm, palp, plp);
+  // (port) San Francisco's houses on a slope: the floor at the height of the street front, not of the lowest corner; the top stays where the map has it, the storeys below the street go, a plinth stands under the rest
+  if (FRONTS && !paris && sf_houses::SFH_SEAT > .5 && !look && !special && mh < .5 && height && (c.plan.ground == "garage" || c.plan.ground == "stoop" || c.plan.ground == "recessed")) {
+    const FacesStreetFn so = makeStreetOf(env, ring, foot); Streets st; for (size_t i = 0; i < ring.size(); i++) st.push_back(so((int)i)); const std::vector<WallRole> roles = fronts(ring, st); double lo = 1e9, hi = -1e9;
+    for (size_t i = 0; i < roles.size(); i++) if (roles[i].foot && st[i] && !st[i]->alley) { const P2 &p = ring[i], &q = ring[(i + 1) % ring.size()]; const double l = std::max(.1, std::hypot(q.x - p.x, q.z - p.z)), ox = (q.z - p.z) / l * .5, oz = -(q.x - p.x) / l * .5; for (double f : {.08, .3, .5, .7, .92}) { const double g = env.heightAt(p.x + (q.x - p.x) * f + ox, p.z + (q.z - p.z) * f + oz) - (foot + .16); lo = std::min(lo, g); hi = std::max(hi, g); } }
+    const double lift = hi > lo - 1 ? std::max(lo, hi - sf_houses::SFH_SEAT_TOL) : 0;
+    if (lift > .15 && lift < 14) { c.seated = true; foot += lift; c.foot = foot; const double left = std::max((double)sf_houses::SFH_SEAT_MIN, *height - lift); if (osm.levels) osm.levels = std::min(*osm.levels, std::max(1.0, std::floor(left / 2.75))); height = left; c.height = left; osm.height = left; c.plan = planFacade(styleId, b.id, osm, palp, plp); }
+  }
   // what it is for, by the map's tags or by its style: the rooms upstairs (room_slots.hpp)
   if (env.uses) {
     uint8_t u = env.uses->at(b.id); if (!u && b.partOf) u = env.uses->at(*b.partOf); u = room_slots::fitting(u, ringArea(b.ring));
@@ -391,6 +411,7 @@ inline void buildingsStep(BuildingsEnv& env, const std::string& k, std::map<std:
     if (env.off.count("bury")) setWallGround(nullptr); else setWallGround([&city](double x, double z) { return city.groundAtWall(x, z); });
     // (each wall as drawn, for the shop signs: city.ts:6956)
     if (env.drawn) { std::vector<DrawnWall>& dw = (*env.drawn)[b.id]; dw.clear(); recordWalls(&dw); }
+    PLINTH = door_side::PLINTH_UNDER = c->seated; struct PlinthOff { ~PlinthOff() { PLINTH = door_side::PLINTH_UNDER = false; } } plinthOff;
     try {
       // (port) a house over a covered walk (gallery_rows.hpp): the storeys under the arches' foot stand back, those above on the whole footprint
       std::optional<walks::Cut> walk; if (env.galleries && !c->special && b.minHeight.value_or(0) < 1) walk = walks::cutOf(c->ring, c->baseY, [&](double x, double z) { return env.heightAt(x, z); });
@@ -408,6 +429,8 @@ inline void buildingsStep(BuildingsEnv& env, const std::string& k, std::map<std:
         COURT_ARCHES = (bool)thru; const size_t v0 = out.vertexCount();
         buildBuilding(out, c->ring, c->plan, city.atlas, b.id, c->baseY, c->roofSpec, &c->roofscape, env.galleries ? walks::behindStrip(c->streetOf, c->ring) : c->streetOf, c->holes, thru ? through::arches(thru) : c->arches);
         COURT_ARCHES = false;
+        if (env.galleries && !c->special && out.vertexCount() > v0 && !c->plan.storeys.empty() && c->plan.storeys[0].y0 >= stilts::FROM) { const double y0 = c->plan.storeys[0].y0, sd = out.uvs2.empty() ? 0 : out.uvs2.back() - std::floor(out.uvs2.back()); const bool u2 = !out.uvs2.empty();
+          if (const auto st = stiltsOf(env, b, c->ring, c->baseY, y0); !st.piers.empty()) { stilts::build(out, st, c->baseY + y0, rgb(c->plan.palette.wall), [&](double x, double z) { return env.heightAt(x, z); }); while (u2 && out.uvs2.size() < out.vertexCount() * 2) { out.uvs2.push_back(c->baseY); out.uvs2.push_back(sd); } } }
         if (thru && out.vertexCount() > v0) { const double sd = out.uvs2.back() - std::floor(out.uvs2.back()); through::build(out, *thru, c->baseY, rgb(c->plan.palette.wall), rgb(c->plan.palette.wall), [&](double x, double z) { return env.heightAt(x, z); }); while (out.uvs2.size() < out.vertexCount() * 2) { out.uvs2.push_back(c->baseY); out.uvs2.push_back(sd); } }
       }
     } catch (const std::exception& e) { recordWalls(nullptr); setWallGround(nullptr); if (!onError) throw; onError(*c, e); continue; }

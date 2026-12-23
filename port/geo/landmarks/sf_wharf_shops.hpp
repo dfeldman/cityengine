@@ -77,7 +77,8 @@ inline void gridWindow(MeshBuilder& out, const Edge& e, double u, double y0, dou
 }
 
 // wharf-shops.ts:119 what an open bay holds
-struct OpenSpec {
+struct OpenSpec { std::string name;  // (port) the shop's name and wares: they choose the room
+ 
   std::string kind;  // crab bar tables goods dining gallery candy
   std::optional<double> depth, seed;
   std::optional<Rgb> back, seat, cloth;
@@ -113,9 +114,9 @@ inline void openWall(MeshBuilder& out, const Edge& e, double y0, double y1, std:
 }
 
 // (port) THE GLASS of a shop: a pane with one of the photographed rooms behind it (geo/shop_rooms.hpp), `o` out from the wall line; y0 the pane's foot, floor the shop's
-inline void shopPane(MeshBuilder& out, const Edge& e, double u, double w, double y0, double h, double o, double floor, const std::string& kind, double seed) {
+inline void shopPane(MeshBuilder& out, const Edge& e, double u, double w, double y0, double h, double o, double floor, const std::string& kind, double seed, const std::string& name = "") {
   const V3 a = on(e, u - w / 2, y0, o), b = on(e, u + w / 2, y0, o);
-  ShopPane p; p.ax = a[0]; p.az = a[2]; p.bx = b[0]; p.bz = b[2]; p.y = a[1]; p.h = h; p.nx = e.nx; p.nz = e.nz; p.foot = a[1] - (y0 - floor); p.kind = kind; p.seed = seed;
+  ShopPane p; p.ax = a[0]; p.az = a[2]; p.bx = b[0]; p.bz = b[2]; p.y = a[1]; p.h = h; p.nx = e.nx; p.nz = e.nz; p.foot = a[1] - (y0 - floor); p.kind = kind; p.seed = seed; p.name = name;
   out.shopPanes.push_back(p);
 }
 /** (port) which room for what the old open bays held: neighbours differ by their seed */
@@ -137,7 +138,7 @@ inline void openFront(MeshBuilder& out, const Edge& e, double u, double w, doubl
   q4(out, e, {{{u1, y0, 0}, {u1, y0, -in}, {u1, y1, -in}, {u1, y1, 0}}}, {-e.tx, 0, -e.tz}, side, WT);
   q4(out, e, {{{u0, y1, 0}, {u1, y1, 0}, {u1, y1, -in}, {u0, y1, -in}}}, {0, -1, 0}, {0.3, 0.27, 0.24}, WT);
   q4(out, e, {{{u0, y0 + 0.02, 0}, {u1, y0 + 0.02, 0}, {u1, y0 + 0.02, -in}, {u0, y0 + 0.02, -in}}}, {0, 1, 0}, {0.45, 0.42, 0.38}, CT);
-  shopPane(out, e, u, w, y0, h, -in, y0, roomOf(sp.kind, seed), seed);
+  shopPane(out, e, u, w, y0, h, -in, y0, roomOf(sp.kind, seed), seed, sp.name);
   if (!stand) {   // the frame: a kick board, posts about every 1.5 m, a transom, a door of glass
     const Rgb fr{0.10, 0.10, 0.11}; const double n = jsMax(1, jsRound(w / 1.5)), door = w > 2.2 ? std::fmod(std::fabs(seed), n) : -1, tr = jsMin(2.25, h - 0.3);
     for (int k = 0; k <= (int)n; k++) slab(out, e, u0 + w * k / n, -in + 0.04, y0, 0.07, h, 0.08, fr, MT);

@@ -193,6 +193,19 @@ inline std::string kindNamed(Region r, const std::string& trade, const std::stri
   for (const auto& kv : all) if ((!wear || kv.first == "mode" || kv.second.trade == "thrift") && (kv.first == group || (group == "boutique" && kv.first == "mode")) && std::regex_search(w, kv.second.re) && roomsOf((int)r, kv.second.trade).second > 0) return kv.second.trade;
   return "";
 }
+/** the room behind a hand-made landmark's shop window, by what its sign says ("Camera House CAMERAS · LUGGAGE"); `other` when it says nothing */
+inline std::string kindSaid(Region r, const std::string& said, const std::string& other) {
+  static const std::vector<detail::Word> first{   // what tourists' streets sell and the city's own trades do not list; first match wins
+    detail::W(LR"(camera|photo|electronic|phone|watches)", "phone"), detail::W(LR"(cand(y|ies)|sugar|chocolat|fudge|sweets?\b|taffy|ice cream|gelato|cotton candy)", "sweets"),
+    detail::W(LR"(hood(ie|y)|t-?shirts?|\btees?\b|apparel|\bwear\b|sweatshirt|jacket|\bsocks?\b|\bhats?\b|clothing|denim|leather)", "clothes"), detail::W(LR"(sunglass|\bshades\b)", "optician"), detail::W(LR"(jewel|pearl|\bgold\b|silver|diamond)", "jewels"),
+    detail::W(LR"(\btoys?\b|\bpuppets?\b|\bgames?\b)", "toys"), detail::W(LR"(crepe|coffee|espresso)", "coffee"), detail::W(LR"(boba|\btea\b)", "boba"), detail::W(LR"(pizza)", "pizza"), detail::W(LR"(crab|chowder|seafood|grill|grotto|restaurant|bistro|oyster)", "restaurant"),
+    detail::W(LR"(liquor|\bbeer\b|\bwine)", "wine"), detail::W(LR"(souvenir|gifts?\b|magnet|\bcards?\b|curio|ornament|christmas|music box)", "gifts")};
+  if (said.empty()) return other;
+  const std::wstring w = detail::foldLower(said); for (const detail::Word& q : first) if (std::regex_search(w, q.re) && roomsOf((int)r, q.trade).second > 0) return q.trade;
+  const int t = tradeOf(r, said); if (t < 0) return other;
+  for (const auto& kv : detail::words(r)) if (std::regex_search(w, kv.re)) { const std::string k = kindNamed(r, kv.trade, said); if (!k.empty()) return k; const auto& o = kindsOf(r, kv.trade); for (const KindOdds& q : o) if (roomsOf((int)r, q.kind).second > 0) return q.kind; break; }
+  return other;
+}
 inline uint32_t mix32(uint32_t h) { h ^= h >> 16; h *= 2246822519u; h ^= h >> 13; h *= 3266489917u; return h ^ (h >> 16); }
 /** one of a kind's rooms by a hash; -1 when the city has none */
 inline int roomOfKind(Region r, const std::string& kind, uint32_t h) { const auto k = roomsOf((int)r, kind); return k.second ? k.first + (int)(h % (uint32_t)k.second) : -1; }

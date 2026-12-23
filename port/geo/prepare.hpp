@@ -47,6 +47,14 @@ inline void expandManifestIncludes(const std::string& dir, const Json& list, std
   }
   for (auto& s : slots) for (Json& e : s) out.push_back(std::move(e));
 }
+/** letters of their own (models/signs/*.glb), made to hang on a building that has since got a model with its own lettering: the wall they hung on is gone, they would float.
+    Known by the first word of the name ("Ripley's sign", "Ripley's Believe It or Not"). */
+inline void dropLooseSigns(std::vector<Json>& all) {
+  const auto str = [](const Json& e, const char* k) { const Json* q = e.find(k); return q && q->type == Json::Str ? q->s : std::string(); };
+  const auto word = [&](const Json& e) { const std::string n = str(e, "name"); return n.substr(0, n.find(' ')); };
+  std::set<std::string> built; for (const Json& e : all) if (!str(e, "procedural").empty() && e.find("osm")) built.insert(word(e));
+  all.erase(std::remove_if(all.begin(), all.end(), [&](const Json& e) { return str(e, "file").rfind("models/signs/", 0) == 0 && built.count(word(e)); }), all.end());
+}
 inline std::vector<Json> landmarkManifest(const std::string& landmarksDir, const std::string& city, const std::string& region) {
   for (const std::string& name : region.empty() ? std::vector<std::string>{city} : std::vector<std::string>{city, region}) {
     std::string text;
@@ -56,6 +64,7 @@ inline std::vector<Json> landmarkManifest(const std::string& landmarksDir, const
     std::set<std::string> seen;
     std::vector<Json> out;
     expandManifestIncludes(landmarksDir, Json::parse(text), seen, out);
+    dropLooseSigns(out);
     return out;
   }
   return {};

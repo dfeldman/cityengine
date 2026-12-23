@@ -23,6 +23,8 @@ TUNE(double, STEP, 0.02);        // ... and so much the lesser one steps out
 TUNE(double, LEAST_M2, 0.0008);  // an overlap smaller than this is nobody's business
 TUNE(double, COVERED, 0.985);
 TUNE(int, ROUNDS, 4);
+TUNE(double, WORK, 12e6);         // so many looks at a neighbour one mesh may cost in all its rounds (about .1 microsecond each); past it only faces larger than WORK_M2 are still asked about
+TUNE(double, WORK_M2, 0.25);
 TUNE(double, SAME, 0.03);        // colours nearer than this are one
 TUNE(double, PAVE_FROM, -0.06);  // a model's paving: what lies between this
 TUNE(double, PAVE_TO, 0.45);     // ... and this over the ground
@@ -35,7 +37,7 @@ constexpr int PAVE_POLISHED = 3, PAVE_STONES = 22;   // surfaceTag granite, sett
 constexpr double CELL = 5, SLAB = 0.1;
 
 struct Face { uint32_t mesh, t; double n[3], p[9], area; double lo[3], hi[3]; uint32_t own; };
-struct Count { double fights = 0; long pairs = 0, faces = 0, gone = 0, moved = 0; double at[3] = {0, 0, 0}, worst = 0; };   // fights: m2 of overlap; at: the largest one
+struct Count { double looks = 0; double fights = 0; long pairs = 0, faces = 0, gone = 0, moved = 0; double at[3] = {0, 0, 0}, worst = 0; };   // fights: m2 of overlap; at: the largest one
 
 /** the overlap of b with a, seen along a's normal: its area, and how far apart the two planes are there */
 inline double overlap(const Face& a, const Face& b, double& gap) {
@@ -51,6 +53,7 @@ inline double overlap(const Face& a, const Face& b, double& gap) {
   return std::fabs(S) / 2;
 }
 
+inline thread_local double SPENT = 0;   // looks so far in this settle()
 inline thread_local double CLOSE = 0;   // > 0: this instead of GAP, for the second look after the relief's carriers (12 mm before their walls on purpose)
 struct Pair { uint32_t a, b; double m2; };
 /** the cells (CELL wide) a face reaches: `go(key)` until it says true */
@@ -70,19 +73,19 @@ inline std::vector<Pair> fights(const std::vector<MeshBuilder*>& ms, std::vector
       const double ux = f.p[3] - f.p[0], uy = f.p[4] - f.p[1], uz = f.p[5] - f.p[2], vx = f.p[6] - f.p[0], vy = f.p[7] - f.p[1], vz = f.p[8] - f.p[2]; f.n[0] = uy * vz - uz * vy; f.n[1] = uz * vx - ux * vz; f.n[2] = ux * vy - uy * vx;
       const double L = std::sqrt(f.n[0] * f.n[0] + f.n[1] * f.n[1] + f.n[2] * f.n[2]); if (!(L > 2 * LEAST_M2)) continue; const double* dn = &m.normals[m.indices[t] * 3]; const double s = (f.n[0] * dn[0] + f.n[1] * dn[1] + f.n[2] * dn[2] < 0 ? -1 : 1) / L; for (double& v : f.n) v *= s; f.area = L / 2;
       for (int q = 0; q < 3; q++) f.lo[q] = std::min({f.p[q], f.p[3 + q], f.p[6 + q]}), f.hi[q] = std::max({f.p[q], f.p[3 + q], f.p[6 + q]}); f.own = own ? own(mi, m.indices[t]) : 0;
-      const uint32_t id = (uint32_t)F.size(); F.push_back(f); c.faces++; if (hot && !touches(f, *hot)) continue; uint64_t hn = 7; for (double v : f.n) hn = mix(hn, std::lround(v * 24)); std::array<uint32_t, 24> met; int nm = 0;
+      const uint32_t id = (uint32_t)F.size(); F.push_back(f); c.faces++; if (hot && !touches(f, *hot)) continue; if (SPENT > WORK && f.area < WORK_M2) continue; uint64_t hn = 7; for (double v : f.n) hn = mix(hn, std::lround(v * 24)); std::array<uint32_t, 24> met; int nm = 0;
       const int a0 = (int)std::floor(f.lo[0] / CELL), a1 = (int)std::floor(f.hi[0] / CELL), b0 = (int)std::floor(f.lo[1] / CELL), b1 = (int)std::floor(f.hi[1] / CELL), c0 = (int)std::floor(f.lo[2] / CELL), c1 = (int)std::floor(f.hi[2] / CELL); if ((double)(a1 - a0 + 1) * (b1 - b0 + 1) * (c1 - c0 + 1) > 40000) continue;
       for (int a = a0; a <= a1; a++) for (int b = b0; b <= b1; b++) for (int e = c0; e <= c1; e++) {
         const double cx = (a + .5) * CELL, cy = (b + .5) * CELL, cz = (e + .5) * CELL, d = (f.p[0] - cx) * f.n[0] + (f.p[1] - cy) * f.n[1] + (f.p[2] - cz) * f.n[2]; if (std::fabs(d) > CELL * (std::fabs(f.n[0]) + std::fabs(f.n[1]) + std::fabs(f.n[2])) / 2 + .02) continue;
         const int64_t s0 = (int64_t)std::floor(d / SLAB); const int64_t s1 = d / SLAB - (double)s0 > .5 ? s0 + 1 : s0 - 1;   // (its own slab and the nearer neighbour: a pair within GAP meets in one of them)
         for (int64_t sl : {s0, s1}) { const uint64_t h = mix(mix(mix(mix(hn, a), b), e), sl); auto [it, fresh] = first.try_emplace(h, UINT32_MAX);
-          for (uint32_t q = it->second; q != UINT32_MAX; q = next[q]) { const uint32_t o = face[q]; if (o == id) continue; const Face& g = F[o]; bool apart_ = false; for (int k = 0; k < 3; k++) apart_ = apart_ || g.lo[k] > f.hi[k] + GAP_ || g.hi[k] < f.lo[k] - GAP_; if (apart_) continue; if (g.n[0] * f.n[0] + g.n[1] * f.n[1] + g.n[2] * f.n[2] < .9995) continue;
+          for (uint32_t q = it->second; q != UINT32_MAX; q = next[q]) { SPENT++; const uint32_t o = face[q]; if (o == id) continue; const Face& g = F[o]; bool apart_ = false; for (int k = 0; k < 3; k++) apart_ = apart_ || g.lo[k] > f.hi[k] + GAP_ || g.hi[k] < f.lo[k] - GAP_; if (apart_) continue; if (g.n[0] * f.n[0] + g.n[1] * f.n[1] + g.n[2] * f.n[2] < .9995) continue;
             bool had = false; for (int k = 0; k < std::min(nm, 24) && !had; k++) had = met[(size_t)k] == o; if (had) continue; double gap = 0; const double m2 = overlap(f, g, gap); if (m2 < LEAST_M2 || std::fabs(gap) > GAP_) continue; if (nm >= 24) { bool d2 = false; for (size_t k = out.size(); k-- > 0 && out[k].b == id && !d2;) d2 = out[k].a == o; if (d2) continue; }
             met[(size_t)(nm++ % 24)] = o; if (nm > 24) nm = 24; out.push_back({o, id, m2}); c.pairs++; c.fights += m2; if (m2 > c.worst) { c.worst = m2; for (int k = 0; k < 3; k++) c.at[k] = (f.p[k] + f.p[3 + k] + f.p[6 + k]) / 3; } }
           face.push_back(id); next.push_back(it->second); it->second = (uint32_t)face.size() - 1; }
       }
     } }
-  return out;
+  c.looks = SPENT; return out;
 }
 
 /** one round of the rule. `keep`: the index ranges must stay as they are (a model in pieces): a face that goes becomes a point */
@@ -107,7 +110,7 @@ inline Count round(const std::vector<MeshBuilder*>& ms, bool keep, const std::fu
 
 /** the rule: what stepped out may meet what stood in front already, so it is asked again while anything fights */
 inline Count settle(const std::vector<MeshBuilder*>& ms, bool keep = false, const std::function<uint32_t(uint32_t, uint32_t)>& own = {}) {
-  std::unordered_set<uint64_t> hot; Count c = round(ms, keep, own, hot, false); for (int i = 1; i < ROUNDS; i++) { if (!c.gone && !c.moved) break; const Count d = round(ms, keep, own, hot, true); c.gone += d.gone; c.moved += d.moved; if (d.pairs == 0 || (!d.gone && !d.moved)) break; }
+  SPENT = 0; std::unordered_set<uint64_t> hot; Count c = round(ms, keep, own, hot, false); for (int i = 1; i < ROUNDS; i++) { if (!c.gone && !c.moved) break; const Count d = round(ms, keep, own, hot, true); c.gone += d.gone; c.moved += d.moved; c.looks = d.looks; if (d.pairs == 0 || (!d.gone && !d.moved)) break; }
   return c;
 }
 

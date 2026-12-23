@@ -44,6 +44,314 @@
    "plinth": {
     "state": "none"
    }
+  },
+  "montaigne-assis": {
+   "front": "+z",
+   "axis": "y",
+   "metres": 1.95,
+   "material": "textured",
+   "lods": 2,
+   "path": "public/img2glb/webp/montaigne-assis/montaigne-assis.lod{lod}.glb",
+   "plinth": {
+    "state": "none"
+   }
+  },
+  "edouard-vii": {
+   "front": "+z",
+   "axis": "y",
+   "metres": 3.6,
+   "material": "textured",
+   "lods": 2,
+   "path": "public/img2glb/webp/edouard-vii/edouard-vii.lod{lod}.glb",
+   "plinth": {
+    "state": "none"
+   }
+  },
+  "steinlen-monument": {
+   "front": "+z",
+   "axis": "y",
+   "metres": 2.6,
+   "material": "textured",
+   "lods": 2,
+   "path": "public/img2glb/webp/steinlen-monument/steinlen-monument.lod{lod}.glb",
+   "plinth": {
+    "state": "none"
+   }
+  },
+  "papin-cnam": {
+   "front": "+z",
+   "axis": "y",
+   "metres": 2.5,
+   "material": "textured",
+   "lods": 2,
+   "path": "public/img2glb/webp/papin-cnam/papin-cnam.lod{lod}.glb",
+   "plinth": {
+    "state": "none"
+   }
+  },
+  "leblanc-cnam": {
+   "front": "+z",
+   "axis": "y",
+   "metres": 2.5,
+   "material": "textured",
+   "lods": 2,
+   "path": "public/img2glb/webp/leblanc-cnam/leblanc-cnam.lod{lod}.glb",
+   "plinth": {
+    "state": "none"
+   }
+  },
+  "coulomb-cnam": {
+   "front": "+z",
+   "axis": "y",
+   "metres": 0.85,
+   "material": "textured",
+   "lods": 2,
+   "path": "public/img2glb/webp/coulomb-cnam/coulomb-cnam.lod{lod}.glb",
+   "plinth": {
+    "state": "none"
+   }
+  },
+  "chaptal-cnam": {
+   "front": "+z",
+   "axis": "y",
+   "metres": 0.85,
+   "material": "textured",
+   "lods": 2,
+   "path": "public/img2glb/webp/chaptal-cnam/chaptal-cnam.lod{lod}.glb",
+   "plinth": {
+    "state": "none"
+   }
+  },
+  "santos-dumont-icare": {
+   "front": "+z",
+   "axis": "y",
+   "metres": 2.6,
+   "material": "textured",
+   "lods": 2,
+   "path": "public/img2glb/webp/santos-dumont-icare/santos-dumont-icare.lod{lod}.glb",
+   "plinth": {
+    "state": "none"
+   }
+  },
+  "vulpian-statue": {
+   "front": "+z",
+   "axis": "y",
+   "metres": 2.5,
+   "material": "textured",
+   "lods": 2,
+   "path": "public/img2glb/webp/vulpian-statue/vulpian-statue.lod{lod}.glb",
+   "plinth": {
+    "state": "none"
+   }
+  },
+  "godard-buste": {
+   "front": "+z",
+   "axis": "y",
+   "metres": 0.95,
+   "material": "textured",
+   "lods": 2,
+   "path": "public/img2glb/webp/godard-buste/godard-buste.lod{lod}.glb",
+   "plinth": {
+    "state": "none"
+   }
+  },
+  "gladiateur-cheval": {
+   "front": "+z",
+   "axis": "y",
+   "metres": 3.4,
+   "material": "textured",
+   "lods": 2,
+   "path": "public/img2glb/webp/gladiateur-cheval/gladiateur-cheval.lod{lod}.glb",
+   "plinth": {
+    "state": "none"
+   }
+  },
+  "ronsard-buste": {
+   "front": "+z",
+   "axis": "y",
+   "metres": 0.95,
+   "material": "textured",
+   "lods": 2,
+   "path": "public/img2glb/webp/ronsard-buste/ronsard-buste.lod{lod}.glb",
+   "plinth": {
+    "state": "none"
+   }
+  },
+  "chevtchenko-buste": {
+   "front": "+z",
+   "axis": "y",
+   "metres": 0.95,
+   "material": "textured",
+   "lods": 2,
+   "path": "public/img2glb/webp/chevtchenko-buste/chevtchenko-buste.lod{lod}.glb",
+   "plinth": {
+    "state": "none"
+   }
+  },
+  "moliere-montrouge": {
+   "front": "+z",
+   "axis": "y",
+   "metres": 2.3,
+   "material": "textured",
+   "lods": 2,
+   "path": "public/img2glb/webp/moliere-montrouge/moliere-montrouge.lod{lod}.glb",
+   "plinth": {
+    "state": "none"
+   }
+  },
+  "boileau-montrouge": {
+   "front": "+z",
+   "axis": "y",
+   "metres": 2.3,
+   "material": "textured",
+   "lods": 2,
+   "path": "public/img2glb/webp/boileau-montrouge/boileau-montrouge.lod{lod}.glb",
+   "plinth": {
+    "state": "none"
+   }
+  },
+  "gill-buste": {
+   "front": "+z",
+   "axis": "y",
+   "metres": 0.95,
+   "material": "textured",
+   "lods": 2,
+   "path": "public/img2glb/webp/gill-buste/gill-buste.lod{lod}.glb",
+   "plinth": {
+    "state": "none"
+   }
+  },
+  "pasteur-marnes": {
+   "front": "+z",
+   "axis": "y",
+   "metres": 1.0,
+   "material": "textured",
+   "lods": 2,
+   "path": "public/img2glb/webp/pasteur-marnes/pasteur-marnes.lod{lod}.glb",
+   "plinth": {
+    "state": "none"
+   }
+  },
+  "marianne-chaville": {
+   "front": "+z",
+   "axis": "y",
+   "metres": 0.9,
+   "material": "textured",
+   "lods": 2,
+   "path": "public/img2glb/webp/marianne-chaville/marianne-chaville.lod{lod}.glb",
+   "plinth": {
+    "state": "none"
+   }
+  },
+  "danse-malfray": {
+   "front": "+z",
+   "axis": "y",
+   "metres": 1.35,
+   "material": "textured",
+   "lods": 2,
+   "path": "public/img2glb/webp/danse-malfray/danse-malfray.lod{lod}.glb",
+   "plinth": {
+    "state": "none"
+   }
+  },
+  "silvestre-sacy": {
+   "front": "+z",
+   "axis": "y",
+   "metres": 2.1,
+   "material": "textured",
+   "lods": 2,
+   "path": "public/img2glb/webp/silvestre-sacy/silvestre-sacy.lod{lod}.glb",
+   "plinth": {
+    "state": "none"
+   }
+  },
+  "verhaeren-buste": {
+   "front": "+z",
+   "axis": "y",
+   "metres": 0.7,
+   "material": "textured",
+   "lods": 2,
+   "path": "public/img2glb/webp/verhaeren-buste/verhaeren-buste.lod{lod}.glb",
+   "plinth": {
+    "state": "none"
+   }
+  },
+  "montmartroise": {
+   "front": "+z",
+   "axis": "y",
+   "metres": 2.3,
+   "material": "textured",
+   "lods": 2,
+   "path": "public/img2glb/webp/montmartroise/montmartroise.lod{lod}.glb",
+   "plinth": {
+    "state": "none"
+   }
+  },
+  "patre-chevre": {
+   "front": "+z",
+   "axis": "y",
+   "metres": 1.75,
+   "material": "textured",
+   "lods": 2,
+   "path": "public/img2glb/webp/patre-chevre/patre-chevre.lod{lod}.glb",
+   "plinth": {
+    "state": "none"
+   }
+  },
+  "balzac-falguiere": {
+   "front": "+z",
+   "axis": "y",
+   "metres": 2.6,
+   "material": "textured",
+   "lods": 2,
+   "path": "public/img2glb/webp/balzac-falguiere/balzac-falguiere.lod{lod}.glb",
+   "plinth": {
+    "state": "none"
+   }
+  },
+  "abbe-epee": {
+   "front": "+z",
+   "axis": "y",
+   "metres": 2.6,
+   "material": "textured",
+   "lods": 2,
+   "path": "public/img2glb/webp/abbe-epee/abbe-epee.lod{lod}.glb",
+   "plinth": {
+    "state": "none"
+   }
+  },
+  "papin-montrouge": {
+   "front": "+z",
+   "axis": "y",
+   "metres": 2.3,
+   "material": "textured",
+   "lods": 2,
+   "path": "public/img2glb/webp/papin-montrouge/papin-montrouge.lod{lod}.glb",
+   "plinth": {
+    "state": "none"
+   }
+  },
+  "carpeaux-travail": {
+   "front": "+z",
+   "axis": "y",
+   "metres": 2.6,
+   "material": "textured",
+   "lods": 2,
+   "path": "public/img2glb/webp/carpeaux-travail/carpeaux-travail.lod{lod}.glb",
+   "plinth": {
+    "state": "none"
+   }
+  },
+  "dierx-buste": {
+   "front": "+z",
+   "axis": "y",
+   "metres": 0.85,
+   "material": "textured",
+   "lods": 2,
+   "path": "public/img2glb/webp/dierx-buste/dierx-buste.lod{lod}.glb",
+   "plinth": {
+    "state": "none"
+   }
   }
  }
 }

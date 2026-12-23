@@ -1121,7 +1121,7 @@ static bool buildInner(const Input& in, const HeightAt& h, Output& out) {
   }
   const auto over = [&](double x, double z) { const geo::V3 w = geo::worldPosition(p, x, 0, z); return (h(w[0], w[2]) - p.y) / p.scale; }; const std::function<bool(double, double)> wheels = geo::apart::ROAD ? std::function<bool(double, double)>([&](double x, double z) { const geo::V3 w = geo::worldPosition(p, x, 0, z); return geo::apart::ROAD(w[0], w[2]); }) : std::function<bool(double, double)>(); const bool whole = geo::LM_CUTS.empty(); static const bool flog = std::getenv("GP_FLICKERLOG") != nullptr;
   { const auto t0 = std::chrono::steady_clock::now(); const double paved = in.drape ? 0 : geo::apart::settleGround(mb, over, wheels, whole); const geo::apart::Count c = geo::apart::settle({&mb}, !whole); const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();   // no two faces in one place, and its paving over the street's (geo/apart.hpp)
-    if (flog) { geo::apart::Count a; std::vector<geo::apart::Face> F; geo::apart::fights({&mb}, F, a); std::fprintf(stderr, "FLICKER\t%s\t%.2f\t%ld\t%.2f\t%ld\t%ld\t%ld\t%.1f\t%.1f\t%zu\t%.1f,%.1f,%.1f\n", in.proc.c_str(), c.fights, c.pairs, a.fights, a.pairs, c.gone, c.moved, paved, ms, mb.indices.size() / 3, a.at[0], a.at[1], a.at[2]); } }
+    if (flog) { geo::apart::Count a; std::vector<geo::apart::Face> F; geo::apart::SPENT = -1e18; geo::apart::fights({&mb}, F, a); std::fprintf(stderr, "FLICKER\t%s\t%.2f\t%ld\t%.2f\t%ld\t%ld\t%ld\t%.1f\t%.1f\t%zu\t%.1f,%.1f,%.1f\t%.0f\n", in.proc.c_str(), c.fights, c.pairs, a.fights, a.pairs, c.gone, c.moved, paved, ms, mb.indices.size() / 3, a.at[0], a.at[1], a.at[2], c.looks); } }
   geo::finishLandmark(in.proc, mb);   // what the famous ones are made of (geo/landmarks/finish.hpp)
   { const geo::wallwork::Count c = geo::reliefLandmark(in.proc, mb); static const bool log = std::getenv("GP_RELIEFLOG") != nullptr; if (log && c.panes) std::fprintf(stderr, "RELIEF\t%s\t%ld\t%ld\t%ld\t%ld\t%ld\t%ld\t%ld\t%zu\n", in.proc.c_str(), c.panes, c.framed, c.own, c.nowall, c.strings, c.dentils, c.pipes, mb.indices.size() / 3); }   // window surrounds, string courses, pipes: thin carriers the shader carves (geo/landmarks/relief.hpp)
   geo::apart::settleCarriers(mb, !whole);
@@ -1205,7 +1205,7 @@ static bool buildInner(const Input& in, const HeightAt& h, Output& out) {
     const geo::V3 a = geo::worldPosition(p, q.ax, q.y, q.az), b = geo::worldPosition(p, q.bx, q.y, q.bz), n = geo::worldPosition(p, q.ax + q.nx, q.y, q.az + q.nz);
     const double L = std::max(1e-9, std::hypot(n[0] - a[0], n[2] - a[2]));
     Output::Pane o; for (int i = 0; i < 3; i++) { o.a[i] = a[i]; o.b[i] = b[i]; } o.h = q.h * p.scale; o.n[0] = (n[0] - a[0]) / L; o.n[1] = (n[2] - a[2]) / L; o.foot = a[1] - (q.y - q.foot) * p.scale; o.kind = q.kind; o.seed = q.seed + q.ax * 7;
-    out.shopPanes.push_back(std::move(o));
+    o.name = q.name; out.shopPanes.push_back(std::move(o));
   }
   for (const geo::PlantReq& q : mb.plants) {  // landmarks.ts:1820
     Output::Plant o; o.x = p.cx + p.ox + (q.x * cr + q.z * sr) * p.scale; o.z = p.cz + p.oz + (-q.x * sr + q.z * cr) * p.scale;

@@ -197,7 +197,7 @@ struct CornerShop { bool atStart = false, atEnd = false; std::string paint; doub
 /** planWall's `street` (null = no street: pass nullptr) */
 struct Street { std::optional<double> pavement; bool main = false; bool alley = false; std::optional<CornerShop> corner; };
 /** planWall's `role` */
-struct Role { bool front = true, face = true; const shop_wish::WallWish* wish = nullptr; int foot = 1; };   // foot: sf_houses.hpp groundOf
+struct Role { bool front = true, face = true; const shop_wish::WallWish* wish = nullptr; int foot = 1, up = 0; };   // foot, up: sf_houses.hpp groundOf
 /** planFacade's `osm`; `height` null in the golden JSON is read as 0 (null is falsy and null - base == 0 - base, so identical) */
 struct Osm { std::optional<double> levels, height, minHeight; bool stretch = false, noShops = false, attic = false; };
 /** planFacade's `look`: `palette` / `dress` are the JSON partials (`Partial<Palette>`, `Partial<Dress>`) */
@@ -1428,7 +1428,7 @@ inline WallPlan planWall(const FacadePlan& plan, double wallLength, double seed,
   // (port) a San Francisco house's foot by rule: one garage and a door on the street front, windows elsewhere (sf_houses.hpp)
   std::vector<std::string> footOf;
   if (FRONTS && !grand && !hasMix && (plan.ground == "garage" || plan.ground == "stoop" || (plan.ground == "recessed" && plan.style == "sfapartment"))) {
-    footOf = sf_houses::groundOf(bays, plan.style, plan.ground, seed, role.foot, street && !street->alley, bayW, !(street && street->pavement && *street->pavement < sf_houses::SFH_STOOP_PAVE) && plan.storeys[0].y1 >= sf_houses::SFH_STOOP_STOREY); doorBay = -1; out.door.reset();
+    footOf = sf_houses::groundOf(role.up, bays, plan.style, plan.ground, seed, role.foot, street && !street->alley, bayW, !(street && street->pavement && *street->pavement < sf_houses::SFH_STOOP_PAVE) && plan.storeys[0].y1 >= sf_houses::SFH_STOOP_STOREY); doorBay = -1; out.door.reset();
     for (int b = 0; b < bays; b++) if (footOf[(size_t)b] == "door" && !mine(b)) out.door = margin + (b + 0.5) * bayW;
   }
   auto mixAt = [&](int i) -> const std::string& { static const std::string none; return i >= 0 && i < (int)mix.size() ? mix[i] : none; };
