@@ -739,10 +739,12 @@ void fragment() {
       shopP = step(0.5, kindInt) * step(kindInt, 1.5) * shopLow * (1.0 - step(0.4, abs(n.y)));
       if (told) {
         shopP = 1.0; paneY = 1.0;
-        if (vTint.r < 9.5) {   // whitened glass, brushed on in swirls, a slip of paper on it
-          vec2 wq = vTint.gb * 2.1 + vUV.y * 9.0, wi = floor(wq), wf2 = fract(wq) - 0.5; float ph = fract(sin(dot(wi, vec2(12.9898, 78.233))) * 43758.5);
-          float sw = 0.5 + 0.5 * sin(length(wf2 + (ph - 0.5) * 0.3) * 38.0 + atan(wf2.y, wf2.x) + ph * 6.28), thin = fNoise(vTint.gb * 1.3 + vUV.y * 31.0);
-          interior = vec3(0.70, 0.69, 0.65) * (0.80 + 0.10 * sw * (1.0 - smoothstep(4.0, 14.0, vDepth)) + 0.16 * thin); shopIMk = 0.0;
+        if (vTint.r < 9.5) {   // whitened glass
+          // (wiped on by hand: broad strokes in two ways, thin where the cloth ran dry, bare along the frame)
+          vec2 wq = vTint.gb + vUV.y * 31.0; wq += 0.35 * vec2(fNoise(wq * 1.7), fNoise(wq * 1.7 + 9.0));
+          float s1 = fNoise(vec2(dot(wq, vec2(0.8, 0.6)) * 1.3, dot(wq, vec2(-0.6, 0.8)) * 15.0)), s2 = fNoise(vec2(dot(wq, vec2(0.5, -0.87)) * 1.6, dot(wq, vec2(0.87, 0.5)) * 19.0)), patch_ = smoothstep(0.35, 0.65, fNoise(wq * 1.1));
+          float cover = clamp(0.62 + 0.75 * (mix(s1, s2, patch_) - 0.35), 0.0, 1.0);
+          interior = mix(vec3(0.20, 0.20, 0.19), vec3(0.74, 0.73, 0.69), cover); shopIMk = 0.0;
         } else {
 #if SHOP_IM > 0
           vec3 sd; imLamp = shopTold(view, n, vTint, vUV.x, vUV.y, sd); imDay = sd; shopIMk = 1.0;

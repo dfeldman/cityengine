@@ -75,7 +75,7 @@ inline shop_wish::Sign signOf(const shop_wish::Span& s, const Design& d, bool pa
   g.blade = !s.shut && (s.trade == "pharmacie" || (paris && s.trade == "tabac") || (d.awn == 0 && dice(h, 31) < 0.33)); if (d.awn > 0.6) g.blade = false;
   if (d.awn > 0.6 && b - a > 1.8 && dice(h, 34) < VALANCE_NAME) g.valance = VALANCE_H;
   if (!s.shut && !paris && b - a > 2.4 && dice(h, 35) < (isTheatre(s) ? 1.0 : s.trade == "hall-lobby" ? (double)TALL_HOTEL : isOf(s.trade, {"bar", "diner", "chinese", "pizza", "liquor"}) ? (double)TALL_SF : 0.0)) { g.tall = 1; g.blade = false; }
-  if (isTheatre(s) && !s.shut) { g.marquee = 1; g.blade = false; }
+  if (isTheatre(s) && !s.shut && b - a > 2.3 && band > 0.45) { g.marquee = 1; g.blade = false; return g; }   // (it carries the name: no other sign under it)
   a += SIGN_IN; b -= SIGN_IN + (g.blade || g.tall > 0 ? 0.2 : 0); if (b - a < 0.8 || band < 0.26) return g;
   static const V3d gold{0.83, 0.68, 0.34}, white{0.95, 0.93, 0.88}, black{0.06, 0.06, 0.065};
   const double lum = 0.2126 * d.paint[0] + 0.7152 * d.paint[1] + 0.0722 * d.paint[2];
@@ -151,7 +151,7 @@ inline void build(MeshBuilder& out, shop_wish::Span& s, bool paris, const At& at
   if (!plainStone) {
     for (const double x : {i0, i1 - post}) { box(x, x + post, y0, head + 0.02, OUT, D.paint, false, false); box(x - 0.02, x + post + 0.02, y0, y0 + 0.18, OUT + 0.03, D.dark); if (paris) face(x + 0.05, x + post - 0.05, y0 + 0.4, head - 0.25, OUT + 0.015, D.style == Style::Bakery ? V3{0.70, 0.55, 0.25} : D.dark); }
     box(i0, i1, head, bandTop - 0.06, OUT, D.paint, true); box(i0 - 0.04, i1 + 0.04, bandTop - 0.06, bandTop, CORNICE_OUT, D.paint, true); box(i0, i1, head, head + 0.05, OUT + 0.03, D.dark, true);
-  } else { box(g0 - 0.03, g1 + 0.03, head - 0.03, head + 0.03, 0.04, D.paint, true); for (const double x : {g0 - 0.03, g1 - 0.03}) box(x, x + 0.06, y0, head, 0.04, D.paint); box(g0 - 0.12, g1 + 0.12, head + 0.03, head + 0.07, 0.06, trim, true); }
+  } else { face(g0 - 0.03, g1 + 0.03, head - 0.03, head + 0.03, 0.04, D.paint); for (const double x : {g0 - 0.03, g1 - 0.03}) face(x, x + 0.06, y0, head, 0.04, D.paint); box(g0 - 0.12, g1 + 0.12, head + 0.03, head + 0.07, 0.06, trim, true); }
   if (s.shut && dice(s.seed, 42) < SHUT_SHARE) {   // a roller shutter
     const size_t v = out.vertexCount(); const double rid = 1 + dice(s.seed, 43);   // (facade-material.gdshaderinc shopShutter draws the slats: a pane of whitened glass whose number is over 1)
     out.quad({P(g0, y0, 0.03), P(g1, y0, 0.03), P(g1, head, 0.03), P(g0, head, 0.03)}, {nx, 0, nz}, {V2{g1 - g0, rid}, V2{g1 - g0, rid}, V2{g1 - g0, rid}, V2{g1 - g0, rid}}, V3{0, 0, 0}, 1);
@@ -168,9 +168,9 @@ inline void build(MeshBuilder& out, shop_wish::Span& s, bool paris, const At& at
     out.quad({P(p, lo, 0), P(q, lo, 0), P(q, hi, 0), P(p, hi, 0)}, {nx, 0, nz}, {V2{wide, rid}, V2{wide, rid}, V2{wide, rid}, V2{wide, rid}}, V3{0, 0, 0}, 1);
     const double t[4] = {p, q, q, p};
     for (size_t k = 0; k < 4; k++) { out.colors[(v + k) * 4] = PANE_CODE + s.room; out.colors[(v + k) * 4 + 1] = t[k] - mid; out.colors[(v + k) * 4 + 2] = (k < 2 ? lo : hi) - y0; }
-    const auto grid = [&](double step) { const int n = std::max(1, (int)std::lround((q - p) / step)); for (int k = 1; k < n; k++) { const double x = p + (q - p) * k / n; box(x - MULLION, x + MULLION, lo, hi, 0.045, D.paint, false, false); } };
+    const auto grid = [&](double step) { const int n = std::max(1, (int)std::lround((q - p) / step)); for (int k = 1; k < n; k++) { const double x = p + (q - p) * k / n; face(x - MULLION, x + MULLION, lo, hi, 0.045, D.paint); } };   // (bars of the frames: 4 cm deep, only their fronts)
     grid(D.style == Style::Brasserie ? 1.1 : (double)PANE_W);
-    if (D.transom && hi - lo > 1.2) { box(p, q, hi - 0.46, hi - 0.41, 0.045, D.paint, true); if (!paris) { const int n = std::max(2, (int)std::lround((q - p) / 0.55)); for (int k = 1; k < n; k++) { const double x = p + (q - p) * k / n; box(x - 0.015, x + 0.015, hi - 0.41, hi, 0.03, D.paint, false, false); } } }
+    if (D.transom && hi - lo > 1.2) { face(p, q, hi - 0.46, hi - 0.41, 0.045, D.paint); if (!paris) { const int n = std::max(2, (int)std::lround((q - p) / 0.55)); for (int k = 1; k < n; k++) { const double x = p + (q - p) * k / n; face(x - 0.015, x + 0.015, hi - 0.41, hi, 0.03, D.paint); } } }
   };
   const auto base = [&](double p, double q) {   // panelled wood, or tiles
     if (q - p < 0.1) return;
@@ -183,15 +183,15 @@ inline void build(MeshBuilder& out, shop_wish::Span& s, bool paris, const At& at
   else { pane(g0, e, sill, head); base(g0, e); pane(f, g1, sill, head); base(f, g1); }
   if (door) {
     const double kick = y0 + 0.22, dt = std::min(y0 + 2.2, head - 0.25); pane(e + 0.07, f - 0.07, kick, head);
-    for (const double x : {e, f - 0.07}) box(x, x + 0.07, y0, head, 0.06, D.paint, false, false);
-    box(e, f, dt, dt + 0.07, 0.06, D.paint, true); box(e, f, y0, y0 + 0.05, 0.14, V3{0.5, 0.49, 0.46});
+    for (const double x : {e, f - 0.07}) face(x, x + 0.07, y0, head, 0.06, D.paint);
+    face(e, f, dt, dt + 0.07, 0.06, D.paint); box(e, f, y0, y0 + 0.05, 0.14, V3{0.5, 0.49, 0.46});
     if (D.open) {   // the leaf stands out over the step, against its post
       const double hx = D.door == 1 ? f : e, sgn = D.door == 1 ? 1 : -1; const auto Q = [&](double o, double y) { return P(hx + sgn * 0.16 * o, y, 0.06 + o * dw * 0.9); }; const V3 n{ux * 0.98, 0, uz * 0.98}, m{-n[0], 0, -n[2]};
       const auto bar = [&](double p, double q, double lo, double hi) { out.quad({Q(p, lo), Q(q, lo), Q(q, hi), Q(p, hi)}, m, FLAT, D.paint, 0); out.quad({Q(q, lo), Q(p, lo), Q(p, hi), Q(q, hi)}, n, FLAT, D.paint, 0); };
       bar(0, 1, y0 + 0.03, y0 + 0.3); bar(0, 1, dt - 0.1, dt); bar(0, 0.1, y0 + 0.3, dt - 0.1); bar(0.9, 1, y0 + 0.3, dt - 0.1);
     } else {
-      box(e + 0.07, f - 0.07, y0 + 0.05, kick, 0.05, D.dark); for (const double x : {e + 0.07, f - 0.15}) box(x, x + 0.08, kick, dt, 0.045, D.paint, false, false);
-      const double hx = D.door == 1 ? e + 0.1 : f - 0.13; box(hx, hx + 0.03, y0 + 0.85, y0 + 1.35, 0.1, V3{0.62, 0.52, 0.30});                         // the handle
+      face(e + 0.07, f - 0.07, y0 + 0.05, kick, 0.05, D.dark); for (const double x : {e + 0.07, f - 0.15}) face(x, x + 0.08, kick, dt, 0.045, D.paint);
+      const double hx = D.door == 1 ? e + 0.1 : f - 0.13; face(hx, hx + 0.03, y0 + 0.85, y0 + 1.35, 0.1, V3{0.62, 0.52, 0.30});                         // the handle
       const double cx = (e + f) / 2; face(cx - 0.085, cx + 0.085, y0 + 1.42, y0 + 1.66, 0.012, V3{0.86, 0.85, 0.80}); for (int k = 0; k < 4; k++) face(cx - 0.06, cx + 0.05 - 0.02 * (k % 2), y0 + 1.46 + k * 0.045, y0 + 1.472 + k * 0.045, 0.014, V3{0.15, 0.15, 0.16});   // the hours
     }
   }

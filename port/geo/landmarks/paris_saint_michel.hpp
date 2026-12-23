@@ -13,7 +13,7 @@ inline bool FIGURES = true;
 constexpr double PI_ = 3.141592653589793;
 TUNE(double, SM_WALL, 2.05); TUNE(double, SM_NICHE_W, 2.05); TUNE(double, SM_NICHE_D, 1.85); TUNE(double, SM_SPRING, 10.0);   // the wall's front, the niche's half width and depth, where its arch springs
 constexpr double X_IN = 3.6, X_OUT = 6.75, HALF = 7.75, FLOOR = 5.0;
-inline const Rgb STONE{0.79, 0.73, 0.62}, PALE{0.86, 0.81, 0.71}, RED{0.70, 0.47, 0.43}, BRONZE{0.17, 0.235, 0.195}, WET{0.5, 0.5, 0.4}, WATER{0.4, 0.55, 0.62};
+inline const Rgb STONE{0.79, 0.73, 0.62}, PALE{0.86, 0.81, 0.71}, RED{0.60, 0.41, 0.37}, BRONZE{0.17, 0.235, 0.195}, WET{0.5, 0.5, 0.4}, WATER{0.4, 0.55, 0.62};
 struct K { double x, y, z, r; };
 inline V3 cr(const V3& a, const V3& b) { return {a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]}; }
 inline V3 un(V3 a) { const double l = jsOr1(jsHypot({a[0], a[1], a[2]})); return {a[0] / l, a[1] / l, a[2] / l}; }

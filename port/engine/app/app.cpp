@@ -167,7 +167,7 @@ void whoStep(const std::string& spec) { if (s.ride) who(s.ride, spec); }
 void goStep(double x, double z) { if (s.ride) std::printf("GO %.0f,%.0f %s\n", x, z, s.ride->go_to_xz(x, z) ? "ok" : "no street"); }
 bool look(const std::string& spec) {
   if (!s.ride) return false; auto& L = s.ride->lookCam; if (spec == "off") { L.on = false; return true; } L.car = 0; L.y = NAN; std::stringstream in(spec); std::string kv, named; int nth = 0;
-  const std::map<std::string, double*> K = {{"x", &L.x}, {"z", &L.z}, {"aim", &L.aim}, {"dist", &L.dist}, {"bearing", &L.bearing}, {"up", &L.up}, {"fov", &L.fov}, {"car", &L.car}};
+  const std::map<std::string, double*> K = {{"x", &L.x}, {"y", &L.y}, {"z", &L.z}, {"aim", &L.aim}, {"dist", &L.dist}, {"bearing", &L.bearing}, {"up", &L.up}, {"fov", &L.fov}, {"car", &L.car}};
   while (in >> kv) { const size_t e = kv.find('='); if (kv.rfind("who=", 0) == 0) { named = kv.substr(4); continue; } if (kv.rfind("nth=", 0) == 0) { nth = std::atoi(kv.c_str() + 4); continue; } const auto k = K.find(kv.substr(0, e)); if (e == std::string::npos || k == K.end()) return false; *k->second = std::atof(kv.c_str() + e + 1); } L.on = true; followNamed(named, nth); if (!s.noHud) setHidden(true); hudHint(false); return true;
 }
 void pad(double bars, double brake) { static double was = 0; if (!s.ride || !s.ride->is_ready() || s.ride->get_paused()) return; if (bars != 0 || was != 0) s.ride->bars(was = bars); s.ride->brake(brake); }   // free rider: a pad's stick and left trigger

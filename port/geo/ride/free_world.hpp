@@ -41,6 +41,7 @@ constexpr double FREE_CELL = 16;   // metres: the index
 TUNE(double, GROUND_STEP, 0.6);   // a surface this much over the asked height still counts as the one there
 TUNE(double, STEP_STREET, 1.1); TUNE(double, STEP_RAISED, 2.2);   // the same on a street: where two streets' levels cross, the ground jumps up to this much in one pace
 TUNE(double, WATER_HIGH, 30); TUNE(double, LEVEL_OVER, 0.8);
+TUNE(double, TUBE_REACH, 2.2);   // a wheel this near a tunnel tube's floor is in the tube
 TUNE(double, DECK_GAP, 1.5);   // a street this far off the terrain is a deck or a tunnel floor (as frame.hpp's own rule)
 TUNE(double, DECK_THICK, 0.5);   // metres of structure under a deck's top, for the camera
 TUNE(double, WALL_FROM, 0.4); TUNE(double, WALL_TO, 1.7);   // the heights over the ground that a bike and its rider fill
@@ -50,7 +51,7 @@ TUNE(double, CROWN_FROM, 0.38); TUNE(double, CROWN_R, 0.24); TUNE(double, CROWN_
 TUNE(double, POST_CLEAR, 0.1); TUNE(double, POST_NARROW, 1.6);   // a post or a trunk inside a street this narrow (half its width) does not stand in the rider's way; in a wider one it is ridden round
 
 struct FreeTile {
-  struct Edge { float ax, az, bx, bz, ya, yb, half, walk; bool deck, heights; Footing foot; };
+  struct Edge { float ax, az, bx, bz, ya, yb, half, walk; bool deck, heights; Footing foot; bool tube = false; };
   struct Ring { Flat pts; std::vector<Flat> holes; double base = NAN, low = 0, high = 12; bool water = false; float x0, x1, z0, z1; };
   struct Post { float x, z, r, h; double y; };
   struct Crown { float x, z, r, lo, hi; double y; };
@@ -70,7 +71,7 @@ inline std::unique_ptr<FreeTile> makeFreeTile(const TileData& t) {
   for (const PackedEdge& e : t.edges) {
     const size_t n = e.points.size() / 2; const bool h = e.heights && e.heights->size() == n, deck = e.bridge || e.tunnel || e.bore || e.ramp;
     for (size_t i = 1; i < n; i++) f.edges.push_back({(float)e.points[2 * i - 2], (float)e.points[2 * i - 1], (float)e.points[2 * i], (float)e.points[2 * i + 1],
-      h ? (float)(*e.heights)[i - 1] : 0.f, h ? (float)(*e.heights)[i] : 0.f, (float)(std::max(1.2, e.width) / 2), (float)(deck ? e.walk : std::max(WALK_USED, e.walk)), deck, h, footingOf(e.surface)});
+      h ? (float)(*e.heights)[i - 1] : 0.f, h ? (float)(*e.heights)[i] : 0.f, (float)(std::max(1.2, e.width) / 2), (float)(deck ? e.walk : std::max(WALK_USED, e.walk)), deck, h, footingOf(e.surface), e.bore && !e.foot});
   }
   auto ring = [&](const Flat& pts, const std::vector<Flat>& holes, double base, double low, double high, bool water) {
     if (pts.size() < 6) return; FreeTile::Ring r; r.pts = pts; r.holes = holes; r.base = base; r.low = low; r.high = high; r.water = water; r.x0 = r.z0 = 1e9f; r.x1 = r.z1 = -1e9f;
@@ -119,6 +120,10 @@ class CityFreeWorld : public FreeWorld {
 
   FreeGround ground(double x, double z, double nearY) override {
     const double T = height(x, z); FreeGround g; bool have = false; double low = 1e9; const FreeTile::Edge* under = nullptr;
+    if (const Cell* c = at(x, z)) for (auto& q : c->edges) if (const FreeTile::Edge& e = *q.second; e.tube && e.heights) {   // in a tube its floor, whatever the hill's surface or a street beside the mouth does there: the drawn ground is open too (bore_cut.hpp)
+      double u, lat; along(e, x, z, u, lat); const double y = e.ya + (e.yb - e.ya) * u; if (lat > e.half + std::min(1.8f, e.walk) || (u <= 0 || u >= 1) && lat > 0.6 || std::fabs(y - nearY) > TUBE_REACH) continue;
+      if (!g.ok || std::fabs(y - nearY) < std::fabs(g.y - nearY)) { g.y = y; g.ok = g.street = g.deck = true; g.footing = e.foot; } }
+    if (g.ok) return g;
     if (const Cell* c = at(x, z)) for (auto& q : c->edges) {
       const FreeTile::Edge& e = *q.second; double u, lat; along(e, x, z, u, lat); if (lat > e.half + e.walk) continue;
       const double off = lat - e.half; if (off < low) { low = off; under = &e; }

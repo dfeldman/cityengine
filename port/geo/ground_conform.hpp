@@ -31,13 +31,20 @@ inline bool lies(const TileMesh& m) {
 
 inline double nearOf(const TileMesh& m) { return m.mat.find(":layer:corridor") != std::string::npos ? PAVED : NEAR; }
 struct Counts { size_t before = 0, after = 0; };
+// under a formal garden's gravel and lawns (garden_tiles.hpp) the bare ground is hidden as it is under a road: the same closeness and SINK, or its grass comes through the gravel in shards (Luxembourg, Tuileries)
+inline bool inGarden(City& c, double x, double z) {
+  GardenTiles* g = c.gardenTiles(); if (!g) return false; struct Near { const City* c = nullptr; double tx = 0, tz = 0; std::vector<std::pair<std::array<double, 4>, Ring>> rings; }; static thread_local Near N; const double tx = std::floor(x / c.TILE), tz = std::floor(z / c.TILE);
+  if (N.c != &c || N.tx != tx || N.tz != tz) { N.c = &c; N.tx = tx; N.tz = tz; N.rings.clear(); for (GardenFlat& f : g->flatsIn(tx, tz)) { if (f.kind == "bed") continue; std::array<double, 4> b{INFINITY, INFINITY, -INFINITY, -INFINITY}; for (const auto& q : f.ring) b = {std::min(b[0], q.x), std::min(b[1], q.z), std::max(b[2], q.x), std::max(b[3], q.z)}; N.rings.push_back({b, std::move(f.ring)}); } }
+  for (const auto& [b, q] : N.rings) { if (x < b[0] || z < b[1] || x > b[2] || z > b[3]) continue; bool in = false; for (size_t i = 0, j = q.size() - 1; i < q.size(); j = i++) if ((q[i].z > z) != (q[j].z > z) && x < (q[j].x - q[i].x) * (z - q[i].z) / (q[j].z - q[i].z) + q[i].x) in = !in; if (in) return true; }
+  return false;
+}
 inline bool bare(const TileMesh& m) { return m.mat.rfind("road:", 0) == 0 && m.mat.find(":layer:") == std::string::npos && m.name.rfind("markings:", 0) != 0; }   // the tile's own ground, under everything
 inline Counts mesh(MeshBuilder& b, City& c, double near = NEAR, bool base = false) {
   Counts n{b.indices.size() / 3, 0}; Terrain& t = *c.terrain; std::vector<double> off; const auto offsets = [&](size_t from) { off.resize(b.positions.size() / 3); for (size_t i = from; i < off.size(); i++) off[i] = b.positions[i * 3 + 1] - t.heightAt(b.positions[i * 3], b.positions[i * 3 + 2]); };
-  const auto under = [&](double x, double z) { return base && c.grade.deckAt(x, z).has_value(); };   // (beneath a carriageway)
+  const auto under = [&](double x, double z) { return base && (c.grade.deckAt(x, z).has_value() || inGarden(c, x, z)); };   // (beneath a carriageway)
   if (base) for (size_t i = 0; i < b.positions.size(); i += 3) { const double x = b.positions[i], z = b.positions[i + 2], y = b.positions[i + 1], g = t.heightAt(x, z); if (std::fabs(y - g) > 0.05) continue; bool in = true; for (int k = 0; k < 4 && in; k++) in = under(x + (k == 0 ? .7 : k == 1 ? -.7 : 0), z + (k == 2 ? .7 : k == 3 ? -.7 : 0)); if (in) b.positions[i + 1] = y - SINK; }
   offsets(0); const auto wall = [&](double x, double z) { return t.walls() && t.walls()->side(x, z, t.stepAt(x, z)) != 0; };   // (beside a quay wall refine_walls.hpp has cut the step already)
-  const auto tol = [&](double x, double z) { return under(x, z) ? near + SINK * 0.6 : c.gradeAt(x, z) ? near : WIDE; };
+  const auto tol = [&](double x, double z) { return under(x, z) ? near + SINK * 0.6 : c.gradeAt(x, z) || inGarden(c, x, z) ? near : WIDE; };
   std::unordered_map<uint64_t, int64_t> cut;   // the edge -> the new corner in its middle, -1: stays whole
   const auto blend = [&](std::initializer_list<uint32_t> from) -> uint32_t {   // a corner between others: everything it carries is their mean, its height the ground's plus their offset
     const double w = 1.0 / from.size(); const uint32_t at = (uint32_t)(b.positions.size() / 3); const auto mean = [&](std::vector<double>& v, size_t k) { if (v.size() < at * k) return; std::array<double, 4> s{}; for (uint32_t i : from) for (size_t q = 0; q < k; q++) s[q] += v[i * k + q] * w; v.insert(v.end(), s.begin(), s.begin() + k); };
@@ -75,7 +82,7 @@ inline Counts tile(TileBuild& T, City& c) {
   static const bool whole = std::getenv("GP_NOTHIN"); Terrain& t = *c.terrain; thin::Rules R; R.tile = c.TILE; R.ground = [&](double x, double z) { return t.heightAt(x, z); }; R.keep = [&](double x, double z) { return t.walls() && t.walls()->side(x, z, t.stepAt(x, z)) != 0; };
   for (TileMesh& m : T.meshes) if (lies(m) && !m.b.indices.empty()) {
     const double near = nearOf(m); const bool base = bare(m); const Counts q = mesh(m.b, c, near, base); n.before += q.before; if (whole) { n.after += q.after; continue; }
-    R.tol = [&, near, base](double x, double z) { return base && c.grade.deckAt(x, z) ? near + SINK * 0.6 : c.gradeAt(x, z) ? near : WIDE; }; n.after += thin::mesh(m.b, R); }
+    R.tol = [&, near, base](double x, double z) { const bool g = inGarden(c, x, z); return base && (g || c.grade.deckAt(x, z)) ? near + SINK * 0.6 : g || c.gradeAt(x, z) ? near : WIDE; }; n.after += thin::mesh(m.b, R); }
   if (borecut::ON) if (const auto bores = borecut::around(c.boresSeen, T.tx * c.TILE, T.tz * c.TILE, c.TILE, c.regionId == "san-francisco"); !bores.empty()) for (TileMesh& m : T.meshes) if (lies(m)) { const size_t k = borecut::mesh(m.b, bores, bare(m) || m.mat.rfind("facade:", 0) == 0 ? -borecut::BELOW : 0.4); static const bool say = std::getenv("BORE_LOG"); if (say && k) std::printf("[bore] %s %s: %zu triangles opened, %zu tubes\n", T.k.c_str(), m.name.c_str(), k, bores.size()); }   // (the pavement before the mouth runs in a little way)
   return n;
 }

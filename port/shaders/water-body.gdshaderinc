@@ -14,13 +14,16 @@ const float RIVER_MIRROR = 0.72, BAY_MIRROR = 0.55, POND_MIRROR = 0.86;   // the
 
 bool water_pond(vec3 p) { return p.y > waterKind.y + 0.4; }
 float water_most(vec3 p) { return water_pond(p) ? POND_MIRROR : waterKind.x > 0.5 ? BAY_MIRROR : RIVER_MIRROR; }
+// past the built tiles the grid has only the coarse ground, which stands over the distant sea's plane: there the water looks at the open sky (else it starts inside that ground and is dark: a seam along the last tile)
+bool water_open(vec2 xz) { uvec4 h, v; ivec3 a; return tr_at(xz, h, v, a) == 2 || (v.b & 15u) == 15u; }
+bool water_dry(vec2 xz, float y) { uvec4 h, v; ivec3 a; return tr_at(xz, h, v, a) != 2 && (v.b & 15u) != 15u && h.x != 0u && tr_y(h.x) > y + 0.35; }
 vec3 water_body(vec3 p, float away) {
   bool pond = water_pond(p), bay = waterKind.x > 0.5; float t = tr_time * 0.02;
   vec3 c = pond ? vec3(POND_R, POND_G, POND_B) : bay ? vec3(BAY_R, BAY_G, BAY_B) : vec3(RIVER_R, RIVER_G, RIVER_B), s = pond ? mix(c, vec3(SILT_R, SILT_G, SILT_B), 0.35) : bay ? vec3(SHOAL_R, SHOAL_G, SHOAL_B) : vec3(SILT_R, SILT_G, SILT_B);
   float cloud = tr_noise(p.xz * 0.021 + t) * 0.6 + tr_noise(p.xz * 0.067 - t * 1.7) * 0.4, bank = 0.0;
   if (away < SILT_FAR) {   // eight looks round for dry land, the nearer ones count more
     float R = SILT_REACH * (pond ? 0.5 : bay ? 3.0 : 1.0) * (0.7 + 0.6 * cloud), a0 = tr_noise(p.xz * 0.11) * 1.5, g = tr_noise(p.xz * 2.3);
-    for (int i = 0; i < 8; i++) { float a = a0 + float(i) * 0.7853982, k = 0.12 + 1.1 * fract(g * 3.7 + float(i) * 0.618034 + tr_hash(floor(p.xz * 6.0)) * 0.5); if (tr_ground(p.xz + vec2(cos(a), sin(a)) * R * k, p.y) > p.y + 0.35) bank += 0.25; }   // (each at its own distance, so that no edge of a look shows)
+    for (int i = 0; i < 8; i++) { float a = a0 + float(i) * 0.7853982, k = 0.12 + 1.1 * fract(g * 3.7 + float(i) * 0.618034 + tr_hash(floor(p.xz * 6.0)) * 0.5); if (water_dry(p.xz + vec2(cos(a), sin(a)) * R * k, p.y)) bank += 0.25; }   // (each at its own distance, so that no edge of a look shows)
     bank = clamp(bank, 0.0, 1.0) * smoothstep(SILT_FAR, SILT_FAR * 0.6, away);
   }
   return tr_lin(mix(c, s, bank * 0.8)) * (1.0 + (cloud - 0.5) * 2.0 * CLOUDS);

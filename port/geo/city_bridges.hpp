@@ -939,6 +939,7 @@ inline void buildBridges(City& c, TileBuild& T) {
             if (o.foot || !o.heights || (o.tunnel && !o.bore)) continue;
             lower.push_back({unpackPoints(o.points), *o.heights, o.width / 2 + 0.5, o.id});
           }
+        for (const auto& q : c.boresSeen) if (q.second.heights && std::hypot(q.second.points[0] - (dtx + .5) * c.TILE, q.second.points[1] - (dtz + .5) * c.TILE) < 2000) lower.push_back({unpackPoints(q.second.points), *q.second.heights, q.second.width / 2 + std::min(1.8, q.second.walk) + 0.5, q.second.id});   // the tunnels in tubes are not among the surface streets: the end of the Bush Street bridge stood across the Stockton Tunnel's mouth
       }
       for (const Low& o : lower) {
         if (o.id == self) continue;

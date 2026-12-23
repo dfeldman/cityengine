@@ -21,7 +21,7 @@ for x in sys.argv[1:]:
     else: a.append(x)
 if not a: sys.exit(__doc__)
 def ssh(cmd, quiet=False, check=True):
-    r = subprocess.run(['ssh', '-n', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=15', HOST, cmd], capture_output=True, text=True)
+    r = subprocess.run(['ssh', '-n', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=15', '-o', 'ServerAliveInterval=20', '-o', 'ServerAliveCountMax=6', HOST, cmd], capture_output=True, text=True)
     if not quiet and r.stdout.strip(): print(r.stdout.rstrip())
     if check and r.returncode: sys.exit((r.stderr or r.stdout)[-2500:].rstrip() or f'failed: {cmd[:200]}')
     return r.stdout
@@ -78,24 +78,43 @@ def status():
     for g in sorted(G, key=lambda g: g['name']): print(f"{g['name']:12} {g['city']:14} open {g['age'] / 60:.0f} min, " + (f"unused {g['idle'] / 60:.0f} min" if g['idle'] else 'working') + f", {g['rss'] / 1024:.1f} GB memory, {by.get(g['pid'], 0)} MB graphics")
     print(f"{len(G)} of {MAX} games; load {os.getloadavg()[0]:.0f} of {os.cpu_count()}; memory free {m['MemAvailable']} of {m['MemTotal']} GB; graphics memory free {free} MB, card {use} busy")
 if what == 'status': status(); sys.exit()
-said = False; t0 = time.time(); lock = open(R + '/start.lock', 'w')
+said = False; t0 = time.time(); lock = open(R + '/start.lock', 'w'); mine = sys.argv[6][len(R) + 1:].split('/')[0] if sys.argv[6].startswith(R + '/') else os.environ.get('LIVE_NAME', '')
 def say(why):
     global said
     if not said: print(f'waiting for a place: {why} (games unused for {IDLE} min are closed; status shows them)', flush=True); said = True
-while True:   # one caller at a time looks for a place
-    try: fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB); break
-    except OSError: say('others are waiting too'); time.sleep(2)
+# the line: one file a caller, named by the time it came. First come, first served, but who has no game open goes before who has one. A caller that has gone away leaves the line
+Q = R + '/line'; os.makedirs(Q, exist_ok=True); me = f'{Q}/{time.time_ns()}-{os.getpid()}'; open(me, 'w').write(mine)
+import atexit; atexit.register(lambda: os.path.exists(me) and os.remove(me)); FROM = os.getppid()
+for sig in (signal.SIGTERM, signal.SIGHUP): signal.signal(sig, lambda *_: sys.exit('stopped'))
+def first():
+    have = {g['name'] for g in games()}; L = []
+    for n in os.listdir(Q):
+        try: os.kill(int(n.split('-')[1]), 0); who = open(f'{Q}/{n}').read(); L.append((who in have, int(n.split('-')[0]), n))
+        except OSError:
+            try: os.remove(f'{Q}/{n}')
+            except OSError: pass
+    L.sort(); return not L or L[0][2] == os.path.basename(me)
 while True:
+    if os.getppid() != FROM: sys.exit('the caller has gone')
+    if time.time() - t0 > 5400: sys.exit('no place after 90 min')
+    if first():
+        try: fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB); break
+        except OSError: pass
+    say('others came first'); time.sleep(2)
+while True:
+    if os.getppid() != FROM: sys.exit('the caller has gone')
+    try: MAX, NEED = map(int, open(R + '/limits').read().split())   # (the newest numbers, also for who waits already)
+    except (OSError, ValueError): pass
     G = games(); full = len(G) >= MAX; free = card()[0]
     if not full and free >= NEED: break
     old = [g for g in G if g['idle'] > IDLE * 60]
     if old: g = max(old, key=lambda g: g['idle']); print(f"closed {g['name']} {g['city']}, unused for {g['idle'] / 60:.0f} min", flush=True); os.kill(g['pid'], signal.SIGTERM); time.sleep(4); continue
-    if time.time() - t0 > 2400: sys.exit('no place after 40 min')
+    if time.time() - t0 > 5400: sys.exit('no place after 90 min')
     say(f'{len(G)} games are open' if full else f'only {free} MB of graphics memory free'); time.sleep(5)
-p = subprocess.Popen(sys.argv[6:], close_fds=True); time.sleep(4); fcntl.flock(lock, fcntl.LOCK_UN); sys.exit(p.wait())
+os.remove(me); p = subprocess.Popen(sys.argv[6:], close_fds=True); time.sleep(4); fcntl.flock(lock, fcntl.LOCK_UN); sys.exit(p.wait())
 """
 def box(what, *cmd, env=''):
-    r = subprocess.run(['ssh', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=15', HOST, f'mkdir -p {R}; {env} exec python3 - ' + ' '.join(shlex.quote(str(x)) for x in (R, MAX_GAMES, IDLE_MIN, NEED_MB, what, *cmd))], input=BOX, text=True)
+    r = subprocess.run(['ssh', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=15', '-o', 'ServerAliveInterval=20', '-o', 'ServerAliveCountMax=6', HOST, f'mkdir -p {R}; echo {MAX_GAMES} {NEED_MB} > {R}/limits; LIVE_NAME={name} {env} exec python3 - ' + ' '.join(shlex.quote(str(x)) for x in (R, MAX_GAMES, IDLE_MIN, NEED_MB, what, *cmd))], input=BOX, text=True)
     if r.returncode: sys.exit(r.returncode)
 def live(args, quiet=False):
     at = [f'--at={opt["city"]}'] if opt.get('city') else []; return ssh(f'{ENV}; export LIVE_BIN={P}/build/traced/run; cd {P} && python3 tools/live.py ' + ' '.join(shlex.quote(x) for x in args + at), quiet)

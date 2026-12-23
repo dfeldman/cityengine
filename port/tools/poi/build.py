@@ -12,7 +12,7 @@ Raw files go to build/poi (git-ignored). Nobody's private name may come out: see
 Sources in the file: 0-4 as poi-bake.py, 5 BDCOM, 6 DataSF, 7 a vacancy filing (no name, trade
 "closed": an empty shop, geo/poi_bays.hpp), 8 a register's shop whose sign is not known or not to be told: its name here is its true trade ("Coiffure").
 """
-import argparse, collections, hashlib, importlib.util, io, json, math, os, random, re, struct, sys, time, urllib.parse, urllib.request, zipfile
+import argparse, collections, functools, glob, hashlib, importlib.util, io, json, math, os, random, re, struct, sys, time, urllib.parse, urllib.request, zipfile
 
 PORT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 RAW, OUT = os.path.join(PORT, 'build', 'poi'), os.path.join(PORT, 'assets', 'poi')
@@ -249,6 +249,13 @@ def chain_key(name):
     k = ' '.join(w); return k if len(k) >= 5 else ''
 
 
+@functools.lru_cache(None)
+def marquees():
+    """the theatres and cinemas whose fronts, with their signs, are modelled (public/landmarks, geo/landmarks)"""
+    t = [open(f, encoding='utf8').read() for f in glob.glob(os.path.join(ROOT, 'public/landmarks/*/*.json')) + glob.glob(os.path.join(PORT, 'geo/landmarks/*venues*.hpp'))]
+    return sorted({m for q in t for m in re.findall(r'"([^"\\]{3,40})"', q) if re.search(r'theat|cinema|playhouse|roxie|castro$|cin[eé]', m, re.I)})
+
+
 def kinds(rec, osm, paris, st):
     """the finer kind of each shop, and the trade of a guessed one whose name or chain says better"""
     tags = pb.Grid(12.0); osm = list(osm)
@@ -260,6 +267,7 @@ def kinds(rec, osm, paris, st):
         if r['src'] == 0:
             key = min(((math.hypot(px - r['x'], pz - r['z']), p['key']) for px, pz, p in tags.near(r['x'], r['z'], 6.0) if pb.similar(r['name'], p['name'])), default=(0, ''))[1]
             r['sure'] = bool(key); k = first(KIND_TAG, key)
+            if k == 'theatre' and any(pb.similar(r['name'], m) for m in marquees()): k = ''   # (its marquee is modelled by hand)
             if k: r['kind'] = k
         if r.get('code') and not r.get('kind'): r['kind'] = next((v for rx, v in KIND_BD if re.match(rx, r['code'])), '')
         if r['src'] == 5: r['sure'] = True

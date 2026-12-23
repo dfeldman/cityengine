@@ -483,6 +483,7 @@ void layersRegister(const Part& p, Node* node) {
   else if (n3 && p.mat == "tunnelUnlit") n3->set_visible(false);  // tubes and entries start hidden (tunnels.ts:353, 369)
 }
 
+TUNE(bool, TUBES_OPEN, true);   // the whole tube is always drawn, with its traffic. The TS drew 16 m of it fading to black until the camera was inside: its ground hung in the mouth (bore_cut.hpp took that out)
 std::atomic<bool> g_tunnelInside{false};
 
 bool layersCameraInside() { return g_tunnelInside.load(); }
@@ -490,6 +491,7 @@ bool layersCameraInside() { return g_tunnelInside.load(); }
 // tunnels.ts:188 hides: an edge in a tunnel the camera is not in (cars and walkers on it are not drawn: game.ts:4155, :4167)
 bool layersHides(const LayersShared& L, double edgeId) {
   std::lock_guard<std::mutex> lk(const_cast<LayersShared&>(L).tunMu);
+  if (TUBES_OPEN) return false;   // (seen through the open mouth)
   for (const TunVis& t : L.tun) if (t.edges.count(edgeId)) return !t.inside;
   return false;
 }
@@ -506,7 +508,7 @@ void LayersShared::tunnelFrame(const Vector3& cam) {
       if (dn++ % 60 == 0) { const geo::tunnels::Nearest nn = geo::tunnels::nearest(t.line, t.cum, {cam.x, cam.z}); double g = -999; t.groundAt(cam.x, cam.z, g);
         UtilityFunctions::print(String("GPL tunnel ") + String::num_int64((int64_t)ti) + " eye " + String::num(cam.x, 1) + "," + String::num(cam.y, 1) + "," + String::num(cam.z, 1) + " along " + String::num(nn.along, 1) + " off " + String::num(nn.off, 1) + " half " + String::num(t.half, 1) + " ground " + String::num(g, 2) + " inside " + (inside ? "1" : "0") + " nodes " + String::num_int64((int64_t)tunNodes.size())); } }
     if (inside != t.inside) { t.inside = inside; t.tubeEnabled = inside; }
-    tunWant[tk + ":tube"] = t.tubeEnabled; tunWant[tk + ":mass"] = true;
+    tunWant[tk + ":tube"] = t.tubeEnabled || TUBES_OPEN; tunWant[tk + ":mass"] = true;
     for (size_t mi = 0; mi < t.mouths.size(); mi++) {
       const geo::tunnels::Mouth& mo = t.mouths[mi];
       TunVis::M& q = t.m[mi];
@@ -514,7 +516,7 @@ void LayersShared::tunnelFrame(const Vector3& cam) {
       const bool show = !inside && geo::tunnels::Tunnels::inFront(mo, t.half, {cam.x, cam.y, cam.z});
       if (show != q.shown) { q.shown = show; q.entryEnabled = show; }
       const std::string mk = tk + ":m" + std::to_string(mi);
-      tunWant[mk + ":portal"] = q.portalEnabled; tunWant[mk + ":entry"] = q.entryEnabled;
+      tunWant[mk + ":portal"] = q.portalEnabled; tunWant[mk + ":entry"] = q.entryEnabled && !TUBES_OPEN;
     }
   }
   // tunnels.ts:253 occluders(inside): the ground-occluder meshes have no counterpart here (one depth buffer: the ground over a bore is a one-sided top face, culled from under it,

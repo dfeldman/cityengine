@@ -92,6 +92,7 @@ inline bool build(MeshBuilder& out, const letters::Glyphs& G, const Place& W, co
     out.quad({P(x0, y1, d1), P(x1, y1, d1), P(x1, y1, d0), P(x0, y1, d0)}, {0, 1, 0}, UV0, c, k); out.quad({P(x0, y0, d0), P(x1, y0, d0), P(x1, y0, d1), P(x0, y0, d1)}, {0, -1, 0}, UV0, c, k);
     out.quad({P(x0, y0, d0), P(x0, y0, d1), P(x0, y1, d1), P(x0, y1, d0)}, {-W.ux, 0, -W.uz}, UV0, c, k); out.quad({P(x1, y0, d1), P(x1, y0, d0), P(x1, y1, d0), P(x1, y1, d1)}, {W.ux, 0, W.uz}, UV0, c, k);
   };
+  const auto flat = [&](double x0, double x1, double y0, double y1, double d, const V3& c, double k) { out.quad({P(x0, y0, d), P(x1, y0, d), P(x1, y1, d), P(x0, y1, d)}, nf, {V2{-1, -1}, V2{1, -1}, V2{1, 1}, V2{-1, 1}}, c, k); };   // (small things: only their fronts)
   const Mode face = neon ? HALO_FACE : g.shape == S::Lit ? BOX_FACE : lit ? SPOT_FACE : PAINT; double front = 0.004;
   if (!alone) {
     // the outline, counter-clockwise from the lower left
@@ -115,17 +116,17 @@ inline bool build(MeshBuilder& out, const letters::Glyphs& G, const Place& W, co
       const auto& a = o[i]; const auto& b = o[(i + 1) % o.size()]; const auto& c = i + 1 < o.size() ? o[(i + 2) % o.size()] : o[0]; const double q = d + 0.002;
       out.quad({P(0, 0, q), P(a[0] * fx, a[1] * fy, q), P(b[0] * fx, b[1] * fy, q), P(c[0] * fx, c[1] * fy, q)}, nf, {V2{0, 0}, V2{a[0] / hw, a[1] / hh}, V2{b[0] / hw, b[1] / hh}, V2{c[0] / hw, c[1] / hh}}, g.back, kf);
     }
-    if (g.shape == S::Brass || g.shape == S::Enamel) for (const int q : {0, 1, 2, 3}) { const double x = (q & 1 ? 1 : -1) * (hw - 0.055), y = (q & 2 ? 1 : -1) * (hh - 0.05); box(x - 0.009, x + 0.009, y - 0.009, y + 0.009, d, d + 0.009, V3{0.35, 0.34, 0.32}, k0); }
+    if (g.shape == S::Brass || g.shape == S::Enamel) for (const int q : {0, 1, 2, 3}) { const double x = (q & 1 ? 1 : -1) * (hw - 0.055), y = (q & 2 ? 1 : -1) * (hh - 0.05); flat(x - 0.009, x + 0.009, y - 0.009, y + 0.009, d + 0.009, V3{0.35, 0.34, 0.32}, k0); }
     front = d + 0.002;
   } else if (g.shape == S::Painted) {   // a moulded frame on the fascia
     const double fw = g.hw, fh = hh * 0.94, k0 = code(PAINT), kf = code(face, V3{1.0, 0.9, 0.72});
     if (lit) out.quad({P(-fw, -fh, 0.003), P(fw, -fh, 0.003), P(fw, fh, 0.003), P(-fw, fh, 0.003)}, nf, {V2{-1, -1}, V2{1, -1}, V2{1, 1}, V2{-1, 1}}, g.back, kf);
-    box(-fw, fw, fh - 0.018, fh, 0, 0.018, g.rim, k0); box(-fw, fw, -fh, -fh + 0.018, 0, 0.018, g.rim, k0); box(-fw, -fw + 0.018, -fh + 0.018, fh - 0.018, 0, 0.018, g.rim, k0); box(fw - 0.018, fw, -fh + 0.018, fh - 0.018, 0, 0.018, g.rim, k0);
+    flat(-fw, fw, fh - 0.018, fh, 0.018, g.rim, k0); flat(-fw, fw, -fh, -fh + 0.018, 0.018, g.rim, k0); flat(-fw, -fw + 0.018, -fh + 0.018, fh - 0.018, 0.018, g.rim, k0); flat(fw - 0.018, fw, -fh + 0.018, fh - 0.018, 0.018, g.rim, k0);
     at.t0 = g.t - fw; at.t1 = g.t + fw;
   }
   if (lit && face == SPOT_FACE) {   // the lamps over it
     const double sw = g.shape == S::Painted ? g.hw : hw; const int n = std::max(1, (int)std::lround(sw * 2 / 1.3));
-    for (int k = 0; k < n; k++) { const double x = -sw + sw * 2 * (k + 0.5) / n; box(x - 0.008, x + 0.008, hh - 0.014, hh, 0, 0.2, V3{0.08, 0.08, 0.08}, code(PAINT)); box(x - 0.045, x + 0.045, hh - 0.055, hh - 0.005, 0.18, 0.26, V3{0.9, 0.82, 0.65}, code(LAMP)); }
+    for (int k = 0; k < n; k++) { const double x = -sw + sw * 2 * (k + 0.5) / n; out.quad({P(x - 0.01, hh, 0.2), P(x + 0.01, hh, 0.2), P(x + 0.01, hh, 0), P(x - 0.01, hh, 0)}, {0, 1, 0}, UV0, V3{0.08, 0.08, 0.08}, code(PAINT)); out.quad({P(x + 0.004, hh - 0.014, 0.2), P(x + 0.004, hh - 0.014, 0), P(x + 0.004, hh, 0), P(x + 0.004, hh, 0.2)}, {W.ux, 0, W.uz}, UV0, V3{0.08, 0.08, 0.08}, code(PAINT)); box(x - 0.045, x + 0.045, hh - 0.055, hh - 0.005, 0.18, 0.26, V3{0.9, 0.82, 0.65}, code(LAMP)); }
   }
   // the words: raised ones over their own shadow
   std::vector<letters::GQuad> q; letters::Pen pen{G, q};

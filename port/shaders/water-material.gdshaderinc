@@ -70,7 +70,8 @@ void fragment() {
   if (near > 0.0) { vec2 a = vWorld.xz * 1.9 + vec2(time * 0.55, -time * 0.35), b = vWorld.xz * 5.3 + vec2(-time * 0.8, time * 0.6); chop = vec3(tr_noise(a) + 0.6 * tr_noise(b) - 0.8, 0.0, tr_noise(a.yx + 19.0) + 0.6 * tr_noise(b.yx + 7.0) - 0.8); n = normalize(n + chop * CHOP * near); }
   vec3 up = vec3(0.0, 1.0, 0.0), r = reflect(view, n); r.y = max(abs(r.y), 0.015); r = normalize(r);
   float F = 0.02 + 0.98 * pow(1.0 - clamp(dot(-view, n), 0.0, 1.0), 5.0), seen = tr_sunSeen(vWorld, up, true); F = min(F, water_most(vWorld));
-  vec3 body = water_body(vWorld, away) * (tr_sun * max(tr_sunDir.y, 0.0) * seen + tr_ambient(vWorld, up)), rs = reflect(view, normalize(n + chop * 0.22 * near)); rs.y = abs(rs.y);
+  bool open_ = water_open(vWorld.xz);
+  vec3 body = water_body(vWorld, away) * (tr_sun * max(tr_sunDir.y, 0.0) * seen + (open_ ? tr_skyUp : tr_ambient(vWorld, up))), rs = reflect(view, normalize(n + chop * 0.22 * near)); rs.y = abs(rs.y);
   vec3 sun_l = tr_sun * seen * pow(max(dot(normalize(rs), tr_sunDir), 0.0), mix(700.0, 220.0, far_)) * mix(GLINT, 5.0, far_);
-  ALBEDO = tr_air(mix(body, tr_mirror(vWorld + up * 0.1, r), F) + sun_l * (0.1 + F), vWorld); ALPHA = 1.0;
+  ALBEDO = tr_air(mix(body, open_ ? tr_skyAt(r, 0.0) : tr_mirror(vWorld + up * 0.1, r), F) + sun_l * (0.1 + F), vWorld); ALPHA = 1.0;
 }

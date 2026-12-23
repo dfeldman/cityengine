@@ -62,6 +62,8 @@ const float SHOP_HOME_LIT = 0.34;      // of the windows with a room (shopSlots)
 const float SHOP_WORK_LIT = 0.5;       // offices, gyms
 const float SHOP_SCHOOL_LIT = 0.12;    // schools, libraries, museums
 const float SHOP_NIGHT_SHEER = 0.45;   // the soft curtain drawn before a lit home
+const float SHOP_SLOT_NIGHT = 2.6;    // a lit room upstairs beside the lit blinds round it, which are drawn far brighter than a shop's walls
+const float SHOP_HALL_NIGHT = 1.7;    // the same of a theatre's or a mall's hall
 const float SHOP_HALF = 0.5;           // a room seen by two windows: how far each stands from its middle (of half the room)
 const float SHOP_WIN_Z = 0.03;         // the curtain at the glass: this far in (of the room's depth)
 const float SLOT_FIRST = 48.0;
@@ -228,6 +230,7 @@ vec4 shopHall(vec3 view, vec3 n, float footH, vec3 pc, out vec3 day) {
   vec3 o = vec3(clamp((s - centre) / (SHOP_HALL_W * 0.5), -0.99, 0.99), clamp(footH / SHOP_HALL_H * 2.0 - 1.0, -0.99, 0.99), 0.0);
   vec3 v = vec3(dot(view, t) / (SHOP_HALL_W * 0.5), view.y / (SHOP_HALL_H * 0.5), max(dot(view, -nh), 0.02) / SHOP_HALL_D);
   vec3 lamp = shopRoomRay(o, v, trade, rid, shopLod(), day) * shopLevel(rid);
+  if (slot.z > 2.5) lamp *= mix(1.0, SHOP_HALL_NIGHT, night);
   return vec4(lamp, k);
 }
 // shop-interiors.ts:210
@@ -253,7 +256,7 @@ vec4 shopNumbered(vec3 slot, vec3 view, vec3 n, vec3 pc, float up, float paneM, 
     float sh = max(fract(rid * 31.3) < SHOP_HOME_SHEER ? SHOP_HOME_SHEER_K : 0.0, SHOP_NIGHT_SHEER * night * lit); vec3 f = vec3(0.72, 0.69, 0.62) * (0.8 + 0.2 * sin(x * 28.0 + rid * 20.0)) * sh;
     day = day * (1.0 - sh) + f * 0.35; lamp = lamp * (1.0 - sh) + f * 0.3 * SHOP_HOME_NIGHT * lit * night;
   } else lamp *= mix(SHOP_LAMP_DAY * mix(SHOP_LIT_MIN, SHOP_LIT_MAX, fract(rid * 7.7)), mix(SHOP_CLOSED, SHOP_LAMP_NIGHT, lit), night);
-  return vec4(lamp, k);
+  return vec4(lamp * mix(1.0, SHOP_SLOT_NIGHT, night * lit), k);
 }
 vec4 shopUpper(vec3 view, vec3 n, vec3 pc, float up, float paneM, float winR, bool office, out vec3 day) {
   day = vec3(0.0);

@@ -7,7 +7,7 @@ constexpr float CAS_R[CASCADES] = {13, 52, 210}, CAS_AHEAD = 0.55f, CAS_DEPTH = 
 constexpr float CAS_SMALL[CASCADES] = {0, 0.12f, 0.5f};      // boxes smaller than this (m) throw no shadow there
 constexpr int MAT_N = 16, MAT_PX = 512;   // 8 9 the lawn (tools/lawn-bake.py), 10-15 the Louvre's carving (tools/louvre-bake.py)
 constexpr size_t STAGE_MIN = 4 << 20;
-TUNE(float, EYE_KEY, 0.17f); TUNE(float, EYE_LEAST, 0.62f); TUNE(float, EYE_MOST, 1.7f); TUNE(float, EYE_RATE, 0.03f);   // the eye: how far it moves the hour's exposure, and how fast
+TUNE(float, EYE_KEY, 0.17f); TUNE(float, EYE_LEAST, 0.62f); TUNE(float, EYE_MOST, 1.7f); TUNE(float, EYE_MOST_NIGHT, 1.f); TUNE(float, EYE_RATE, 0.03f);   // the eye: how far it moves the hour's exposure, and how fast
 static Light light_; Light& light() { return light_; } static TraceOpts topts; TraceOpts& traceOpts() { return topts; }
 static std::vector<Lamp> lampsNow; void lamps(std::vector<Lamp> v) { lampsNow = std::move(v); }
 static_assert(sizeof Tr == TR_VEC4 * 16, "bake_shaders.py TRACE_N");
@@ -109,5 +109,5 @@ static void probePass() {
 }
 static void eyePass(sg_view picture) {
   for (auto& r : eyeRT) if (!r.img.id) { makeRT(r, 1, 1, HDR, 1, false); sg_pass p{}; p.action.colors[0].load_action = SG_LOADACTION_CLEAR; p.action.colors[0].store_action = SG_STOREACTION_STORE; p.attachments.colors[0] = r.att; sg_begin_pass(&p); sg_end_pass(); }
-  const int to = eyeAt ^ 1; vpOf(1, 1); sg_pass p{}; p.action = LOAD_NONE(); p.attachments.colors[0] = eyeRT[to].att; p.label = "eye"; sg_begin_pass(&p); const float E = light_.exposure, k = EYE_KEY * (1 - 0.55f * light_.night); blit(canvasShader("exposure"), {HDR, SG_PIXELFORMAT_NONE, 1}, {{"k", {k, E * EYE_LEAST, E * EYE_MOST, EYE_RATE}}}, {{"src", picture}, {"was", eyeRT[eyeAt].tex}}); sg_end_pass(); eyeAt = to;
+  const int to = eyeAt ^ 1; vpOf(1, 1); sg_pass p{}; p.action = LOAD_NONE(); p.attachments.colors[0] = eyeRT[to].att; p.label = "eye"; sg_begin_pass(&p); const float E = light_.exposure, k = EYE_KEY * (1 - 0.55f * light_.night); blit(canvasShader("exposure"), {HDR, SG_PIXELFORMAT_NONE, 1}, {{"k", {k, E * EYE_LEAST, E * (EYE_MOST + (EYE_MOST_NIGHT - EYE_MOST) * light_.night), EYE_RATE}}}, {{"src", picture}, {"was", eyeRT[eyeAt].tex}}); sg_end_pass(); eyeAt = to;
 }
