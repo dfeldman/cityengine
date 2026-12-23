@@ -97,7 +97,7 @@ How bikenyc does it (read from its code; write our own, copy nothing). It simula
 
 ### Owner's ride, 23 December, 10:50 build
 - [x] Cars float near 48.831237, 2.385357: parked cars. A street cut at tile edges gave all its pieces the kerb bays of whichever piece was built first, at the height of another piece's end, so a flat row stood in the air where the street dips; all over Paris (345 of 26,422 parked cars; now 0 of 13,096). BAYS_BY_PIECE in geo/city_roads.hpp. Moving cars and the drawn route were right.
-- [ ] Bridges and overpasses have no surfaces of their own (tunnels helper)
+- [x] Bridges and overpasses have no surfaces of their own: Pont Neuf in cut stone, ring road and San Francisco freeways in board-marked concrete over plated undersides, seen in bridges.jpg. Still to look at: Golden Gate and Bay Bridge steel
 - [ ] Runners' arms splayed (people helper; the owner saw the older run)
 - [x] Paused, camera taken round: only the arms were drawn (ride_port.cpp: people are put up again for the new eye) - seen by main on the Mac: the whole rider shows, also from first person
 - [ ] Roof of Bercy 2 not visible from outside; no train tracks anywhere (speed helper, suspect 528465d6)
@@ -123,7 +123,8 @@ How bikenyc does it (read from its code; write our own, copy nothing). It simula
 - [ ] Tears in many pedestrians' clothes (helper: clothes)
 - [ ] Bike and camera go into buildings (helper: walls)
 - [ ] Fountains and monuments with extremely simple models, though the fountain water is good (helper: fountains) — PARTLY 23 Dec: Rond-Point, 17 wall fountains and the plain-basin rule done, 8 places seen; 52 fountains outside Versailles and the monuments listed in build/live/notes/fountains.md still simple
-- [ ] Quay walls flat shaded (helper: bridges)
+- [x] Quay walls flat shaded: they were drawn as mirrors; stone courses, stains, rings and waterline seen in bridges.jpg. Open: the ground sticks through the wall at Port de Bercy
+- [x] Cars floating by the Quai de Bercy (48.831237, 2.385357): parked cars off the road 345 of 26,422 before, 0 of 26,154 now in Paris; 0 of 6,003 in San Francisco (tests/level_check.cpp, every 4th tile)
 - [ ] Street name plate drawn over a shop name (Galerie Nichido, rue du Faubourg Saint-Honoré): one list of taken wall places for all signs (helper: shops)
 - [ ] Roads, still open: skid marks and drain grates not readable; Lombard's bricks end jagged at a junction; Powell St; cost on the Mac (WET_ON 1/0, build/live/notes/roads.md).
 - [ ] Walls, still open (build/live/notes/walls.md): stuck 6 s at a retaining wall in 10 of 350 rides; landmarks whose drawn walls differ from the map outline; park railings ridden through; near plane 0.3 m in first person; SF hills check fails (as before).
