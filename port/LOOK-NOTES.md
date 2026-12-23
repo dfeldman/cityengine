@@ -2,7 +2,7 @@
 Written from the owner's three pictures and one ride (Perry Street, West Village), so nobody needs to open the pictures again. "Ours" is from pictures of the same morning. The pictures are in build/live/yard/. Tick a line when a picture from the bike shows it done.
 
 ## An ordinary street, from the saddle
-- [ ] Asphalt: mid grey with visible grain; a dark oil stain, two thin wandering cracks, a worn white line with ragged edges. Ours: even, nearly black, no grain at 3 m.
+- [x] Asphalt: mid grey with visible grain; a dark oil stain, two thin wandering cracks, a worn white line with ragged edges. Ours: even, nearly black, no grain at 3 m. (23 Dec: grain, stains, a wandering crack and worn lines seen in Valencia St and Haight St.)
 - [ ] Leaves: a dense yellow-brown band about 30 cm wide along the kerb and in the tree pits, single leaves scattered on the road, each a different size and turn. Ours: a few flat dark spots, evenly spread.
 - [x] Kerb: pale stone, own thickness, a joint every metre or two, slightly dirty at the foot. Pavement of big slabs with joints and patches of damp.
 - [ ] Tree feet: a sunk pit with brown mulch and a low dark iron edge; bark with deep furrows. Ours: trunk goes straight into the ground or a grille.

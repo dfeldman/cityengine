@@ -26,6 +26,7 @@
 #include "poi_fronts.hpp"
 #include "paris_grade.hpp"
 #include "passages.hpp"
+#include "passage_solid.hpp"
 #include "roofs.hpp"
 #include "sliver.hpp"
 
@@ -215,7 +216,7 @@ inline FacesStreetFn makeStreetOf(BuildingsEnv& env, const Ring& ring, double fo
 }
 
 // city.ts:7126 Where passages cut arches through this building's walls (render/passages.ts), as a per-wall lookup. Empty = undefined.
-inline ArchesFn archesFor(BuildingsEnv& env, const PackedBuilding& b, const Ring& ring, double height) {
+inline std::vector<PassageEdge> passagesAt(BuildingsEnv& env, const PackedBuilding& b, const Ring& ring) {
   if (!env.passageBuilt) {
     env.passageBuilt = true;
     env.passageGrid.clear();
@@ -229,7 +230,7 @@ inline ArchesFn archesFor(BuildingsEnv& env, const PackedBuilding& b, const Ring
       }
     }
   }
-  if (b.minHeight.value_or(0) > 0.5) return ArchesFn();
+  if (b.minHeight.value_or(0) > 0.5) return {};
   std::vector<const PackedEdge*> near;  // a Set<PackedEdge>, insertion order
   std::set<const PackedEdge*> have;
   for (const P2& q : ring) for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
@@ -237,9 +238,12 @@ inline ArchesFn archesFor(BuildingsEnv& env, const PackedBuilding& b, const Ring
     if (it == env.passageGrid.end()) continue;
     for (const PackedEdge* e : it->second) if (have.insert(e).second) near.push_back(e);
   }
-  if (near.empty()) return ArchesFn();
   std::vector<PassageEdge> pe;
   for (const PackedEdge* e : near) pe.push_back({e->points, e->width, e->foot, e->name});
+  return pe;
+}
+inline ArchesFn archesFor(BuildingsEnv& env, const PackedBuilding& b, const Ring& ring, double height) {
+  const std::vector<PassageEdge> pe = passagesAt(env, b, ring); if (pe.empty()) return ArchesFn();
   const PassageArches byWall = passageArches(ring, height, pe);
   if (byWall.empty()) return ArchesFn();
   auto m = std::make_shared<PassageArches>(byWall);
@@ -394,8 +398,16 @@ inline void buildingsStep(BuildingsEnv& env, const std::string& k, std::map<std:
         walks::Halves h = walks::halve(c->plan, walk->raise); h.low.shops = walks::shopsIn(c->plan.shops, *walk);
         buildBuilding(out, walk->inner, h.low, city.atlas, b.id, c->baseY, std::nullopt, nullptr, walks::streetsIn(c->streetOf, c->ring, walk->inner), {}, archesFor(env, b, walk->inner, walk->raise));
         buildBuilding(out, c->ring, h.high, city.atlas, b.id, c->baseY, c->roofSpec, &c->roofscape, FacesStreetFn(), c->holes, ArchesFn());
-      } else
-      buildBuilding(out, c->ring, c->plan, city.atlas, b.id, c->baseY, c->roofSpec, &c->roofscape, env.galleries ? walks::behindStrip(c->streetOf, c->ring) : c->streetOf, c->holes, c->arches);
+      } else {
+        // (port) no columns the map does not know of (PostwarDress.inset is a coin toss); and what goes through a house is solid (passage_solid.hpp)
+        std::shared_ptr<through::Plan> thru;
+        if (env.galleries) { if (c->plan.dress && c->plan.dress->postwar) c->plan.dress->postwar->inset = false;
+          if (!(c->special && c->special->part == "canopy")) if (const auto pe = passagesAt(env, b, c->ring); !pe.empty()) { const FacesStreetFn& so = c->streetOf; const std::string& st = c->plan.style; thru = through::plan(c->ring, c->holes, pe, c->plan.height, [&so](int i) { return so && so(i).has_value(); }, st == "bauhaus" || st == "skyscraper" || st == "postwar" || (c->plan.dress && c->plan.dress->postwar)); } }
+        COURT_ARCHES = (bool)thru; const size_t v0 = out.vertexCount();
+        buildBuilding(out, c->ring, c->plan, city.atlas, b.id, c->baseY, c->roofSpec, &c->roofscape, env.galleries ? walks::behindStrip(c->streetOf, c->ring) : c->streetOf, c->holes, thru ? through::arches(thru) : c->arches);
+        COURT_ARCHES = false;
+        if (thru && out.vertexCount() > v0) { const double sd = out.uvs2.back() - std::floor(out.uvs2.back()); through::build(out, *thru, c->baseY, rgb(c->plan.palette.wall), rgb(c->plan.palette.wall), [&](double x, double z) { return env.heightAt(x, z); }); while (out.uvs2.size() < out.vertexCount() * 2) { out.uvs2.push_back(c->baseY); out.uvs2.push_back(sd); } }
+      }
     } catch (const std::exception& e) { recordWalls(nullptr); setWallGround(nullptr); if (!onError) throw; onError(*c, e); continue; }
     recordWalls(nullptr);
     setWallGround(nullptr);

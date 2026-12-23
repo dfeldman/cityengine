@@ -110,7 +110,7 @@ inline double depthBehind(const Ring& ring, size_t i) {
 
 // ---- types the wall code needs (declared further down in the TS, hoisted there) ------------------------------------------
 // buildings.ts:549 A passage through a wall: centre along the wall, half-width, crown height.
-struct Arch { double t = 0, half = 0, top = 0; };
+struct Arch { double t = 0, half = 0, top = 0; bool flat = false; };   // flat (port): a square head, passage_solid.hpp's bays
 
 // buildings.ts:551 What a street-facing wall is on
 struct StreetFacing {
@@ -806,15 +806,15 @@ inline void wall(MeshBuilder& out, const P2& a, const P2& b, const FacadePlan& p
     const Hole& r = hr;
     const double l = h.t - h.half;
     const double rr = h.t + h.half;
-    const double spring = h.top * 0.7;
+    const double spring = h.flat ? h.top : h.top * 0.7, crownRise = h.flat ? 0 : h.top * 0.3;
     if (l > r.x0) wq({{{r.x0, 0}, {l, 0}, {l, r.y1}, {r.x0, r.y1}}});
     if (r.x1 > rr) wq({{{rr, 0}, {r.x1, 0}, {r.x1, r.y1}, {rr, r.y1}}});
     const int seg = 10;
     for (int i = 0; i < seg; i++) {
       const double a0 = M_PI * ((double)i / seg);
       const double a1 = M_PI * ((double)(i + 1) / seg);
-      const V2 p0{h.t - std::cos(a0) * h.half, spring + std::sin(a0) * h.top * 0.3};
-      const V2 p1{h.t - std::cos(a1) * h.half, spring + std::sin(a1) * h.top * 0.3};
+      const V2 p0{h.t - std::cos(a0) * h.half, spring + std::sin(a0) * crownRise};
+      const V2 p1{h.t - std::cos(a1) * h.half, spring + std::sin(a1) * crownRise};
       wq({{p0, p1, {p1[0], r.y1}, {p0[0], r.y1}}});
     }
   }
@@ -974,6 +974,7 @@ struct RoofIn {
 };
 using FacesStreetFn = std::function<std::optional<StreetFacing>(int)>;  // empty function = undefined
 using ArchesFn = std::function<std::vector<Arch>(int)>;
+inline thread_local bool COURT_ARCHES = false;   // (port) the lookup knows the courts' walls too, as 1000 (k + 1) + i (passage_solid.hpp)
 
 // buildings.ts:999
 inline void buildBuildingRaw(MeshBuilder& out, const Ring& ring, const FacadePlan& plan, const AtlasManifest& atlas, double seed, double baseY = 0,
@@ -1077,7 +1078,7 @@ inline void buildBuildingRaw(MeshBuilder& out, const Ring& ring, const FacadePla
   for (size_t k = 0; k < holes.size(); k++) {
     const Ring& h = holes[k];
     for (size_t i = 0; i < h.size(); i++) {
-      wall(out, h[i], h[(i + 1) % h.size()], plan, atlas, jsXor(jsXor(seed, ((double)k + 7) * (double)0x85ebca6bu), (double)i * (double)0x9e3779b1u), baseY, std::nullopt);
+      wall(out, h[i], h[(i + 1) % h.size()], plan, atlas, jsXor(jsXor(seed, ((double)k + 7) * (double)0x85ebca6bu), (double)i * (double)0x9e3779b1u), baseY, std::nullopt, COURT_ARCHES && arches ? arches((int)(1000 * (k + 1) + i)) : std::vector<Arch>());
     }
   }
   wallSink = sink;

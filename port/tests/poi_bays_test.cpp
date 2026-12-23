@@ -32,6 +32,7 @@ static const std::vector<sg::SignedJunction>& junctionsOf(const std::string& id)
 }
 /** a tile's signs against the openings, corners, plots, plates and one another: how many break the rule, by which. Openings of a painted bay: to 0.85 of the storey */
 static long boards = 0, onGlass = 0, stuck = 0;   // chalk boards; quads and things on and behind the glass
+static long platesAll = 0, platesOn = 0;   // street plates, and those that lie on a shop's glass or fascia
 struct Faults { long signs = 0, glass = 0, over = 0, plot = 0, corner = 0, each = 0, plate = 0, thing = 0, any = 0, letters = 0, quads = 0, canopies = 0, talls = 0, walls = 0;
   void add(const Faults& o) { signs += o.signs; glass += o.glass; over += o.over; plot += o.plot; corner += o.corner; each += o.each; plate += o.plate; thing += o.thing; any += o.any; letters += o.letters; quads += o.quads; canopies += o.canopies; talls += o.talls; walls += o.walls; } };
 static const geo::letters::Glyphs& glyphs() { static const geo::letters::Glyphs G = geo::letters::Glyphs::fromJson(Json::parse(slurp("port/assets/signs/glyphs-shop.json"))); return G; }
@@ -56,6 +57,10 @@ static Faults faults(const sg::Result& r, bool paris) {
 #endif
   std::vector<std::array<double, 4>> plates;   // x, z, y0, y1
   for (const auto& sm : r.meshes) if (sm.name.rfind("plaques:", 0) == 0) for (size_t v = 0; v + 3 < sm.mesh.vertexCount(); v += 4) plates.push_back({(sm.mesh.positions[v * 3] + sm.mesh.positions[v * 3 + 3]) / 2, (sm.mesh.positions[v * 3 + 2] + sm.mesh.positions[v * 3 + 5]) / 2, sm.mesh.positions[v * 3 + 1], sm.mesh.positions[v * 3 + 7]});
+#ifndef BASE
+  { std::set<const DrawnWall*> walls; for (const auto& f : r.fascias) walls.insert(f.wall); platesAll += (long)plates.size();   // a street's plate on a shop: on its glass or its fascia
+    for (const auto& q : plates) { bool on = false; for (const DrawnWall* w : walls) { const sg::Frame f = sg::wallFrame(*w); const double d = std::fabs((q[0] - w->ax) * f.nx + (q[1] - w->az) * f.nz), t = (q[0] - w->ax) * f.ux + (q[1] - w->az) * f.uz; if (d < 0.35) for (const auto& p : w->spans) if (t + 0.5 > p.t0 + .005 && t - 0.5 < p.t1 - .005 && q[2] < w->base + std::max(p.band, p.head) - .005) on = true; } platesOn += on; } }
+#endif
   for (size_t i = 0; i < all.size(); i++) {
     const R4& s = all[i]; const DrawnWall& w = *s.w; const sg::Frame f = sg::wallFrame(w); const double e = 0.005, gt = w.groundTop ? *w.groundTop - w.base : 0; bool g = false, t = false, o2 = false, p = false; F.signs++;
     const auto meets = [&](double t0, double t1, double y0, double y1) { return s.t0 < t1 - e && t0 < s.t1 - e && s.y0 < y1 - e && y0 < s.y1 - e; };
@@ -129,6 +134,11 @@ int main(int argc, char** argv) {
   if (argc > 3 && std::string(argv[1]) == "count") return count(argv[2], std::atoi(argv[3]), argc > 4 ? std::atoi(argv[4]) : 0, argc > 5 ? std::atoi(argv[5]) : 1);
 
 #ifndef BASE
+  if (argc > 4 && std::string(argv[1]) == "plates") {  // plates CITY lat lon [reach]: how many street plates lie on a shop or on a sign
+    const std::string city = argv[2]; const pois::Index now = places("port/assets/poi/" + city + ".bin"); const int n = argc > 5 ? std::atoi(argv[5]) : 0; Area a(city, std::atof(argv[3]), std::atof(argv[4]), n, &now); const sg::Signs S(city, a.reg, junctionsOf(city), {}, {}, {}, a.city.TILE); Faults F;
+    for (int dz = -n; dz <= n; dz++) for (int dx = -n; dx <= n; dx++) F.add(faults(a.signs(S, a.centreX + dx, a.centreZ + dz, &now), a.city.regionId == "paris"));
+    std::printf("%s: %ld street plates, %ld on a shop; %ld signs: %ld on a plate, %ld on a ledge or bracket, %ld on each other, %ld on glass\n", city.c_str(), platesAll, platesOn, F.signs, F.plate, F.thing, F.each, F.glass); return 0;
+  }
   if (argc > 4 && std::string(argv[1]) == "goods") {  // goods CITY lat lon [reach] [why]: which shops put goods out, and what stops the others
     namespace gg = geo::goods; const std::string city = argv[2]; const pois::Index now = places("port/assets/poi/" + city + ".bin"); const int n = argc > 5 ? std::atoi(argv[5]) : 0; Area a(city, std::atof(argv[3]), std::atof(argv[4]), n, &now); const bool why = argc > 6;
     const sg::Signs S(city, a.reg, {}, {}, {}, {}, a.city.TILE); std::map<std::string, std::array<int, 3>> sum; std::set<const DrawnWall*> once;

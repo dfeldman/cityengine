@@ -118,8 +118,9 @@ How bikenyc does it (read from its code; write our own, copy nothing). It simula
 - [ ] Empty areas: car parks, container stacks, plain sheds and offices (helper: land)
 - [ ] Cemeteries still flat materials (helper: landmarks)
 - [ ] Arc de Triomphe plaza flickers (z-fighting); other plazas at ground height likely too (helper: arcades)
-- [ ] Tears in many pedestrians' clothes (next free place: clothes)
+- [ ] Tears in many pedestrians' clothes (helper: clothes)
 - [ ] Bike and camera go into buildings (helper: walls)
 - [ ] Fountains and monuments with extremely simple models, though the fountain water is good (helper: fountains)
 - [ ] Quay walls flat shaded (helper: bridges)
 - [ ] Street name plate drawn over a shop name (Galerie Nichido, rue du Faubourg Saint-Honoré): one list of taken wall places for all signs (helper: shops)
+- [ ] Roads, still open: skid marks and drain grates not readable; Lombard's bricks end jagged at a junction; Powell St; cost on the Mac (WET_ON 1/0, build/live/notes/roads.md).
