@@ -54,11 +54,14 @@ void TerracesBuilder::tile(const std::string& key, int tx, int tz, TileGround& o
   geo::Terrain& terrain = *m.city->terrain;
   const auto hAt = [&terrain](double x, double z) { return terrain.heightAt(x, z); };
   const auto ground = [&terrain](double x, double z) { return terrain.heightAt(x, z) + 0.15; };  // terraces.ts:276 the kerb height: the fallback of groundSampler
+  geo::fine::Collect fineOnes(furn::on());
   geo::terraces::Result r = geo::terraces::buildTerraces(buildings, edges, own->pois, hAt, ground, m.diners);
-  if (r.n == 0 || r.mesh.indices.empty()) return;
+  if (r.n == 0) return;
+  addFurniture(out, "terraces:" + key, r.fine);
+  if (!r.mesh.indices.empty()) {
   Part p; p.name = "terraces:" + key; p.mat = "cartoonStatic"; p.tag = "solid"; p.pri = 0;  // terraces.ts:290 renderingGroupId 3, cartoonMaterial 'cartoonTerrace' (the static, non-stone one)
   p.d = pack(r.mesh, true);
-  out.parts.push_back(std::move(p));
+  out.parts.push_back(std::move(p)); }
   for (const auto& s : r.seats) out.seats.push_back({s.x, s.y, s.z, s.yaw, s.tx, s.ty, s.tz});   // people
   m.nTiles++; m.nTerraces += r.n; m.nSeats += (long)r.seats.size(); m.nTris += (long)r.mesh.indices.size() / 3;
   if (m.debug || envOn("GP_TERDEBUG"))

@@ -40,23 +40,23 @@ void vertex() {
   POSITION = bjs_pos;
 }
 
+const float WAKE_FOAM = 0.75;
 void fragment() {
   vec4 bjs_out = vec4(0.0);
 
-  // streaks moving along the flow: several frequencies, broken up across it
-  float along = vUV.y * 6.0 - time * (vKind > 0.5 ? 1.2 : 2.4);
-  float lane = floor(vUV.x * 14.0);
-  float s = fract(along + h(vec2(lane, 0.0)) * 3.0);
-  float streak = smoothstep(0.0, 0.25, s) * (1.0 - smoothstep(0.45, 1.0, s));
-  float sparkle = step(0.93, h(vec2(lane, floor(along * 3.0))));
+  // running water: soft streaks along the flow, broken up as they go (smooth noise: no lanes with hard sides)
+  float along = vUV.y * 6.0 - time * (vKind > 0.5 ? 1.2 : 2.4), side = abs(vUV.x * 2.0 - 1.0);
+  float streak = smoothstep(0.35, 0.85, tr_noise(vec2(vUV.x * 13.0, along * 1.6)) * 0.65 + tr_noise(vec2(vUV.x * 31.0 + 7.0, along * 4.0)) * 0.35), sparkle = smoothstep(0.8, 0.95, tr_noise(vec2(vUV.x * 40.0, along * 9.0)));
   vec3 water = mix(vec3(0.55, 0.72, 0.82), vec3(0.95, 0.98, 1.0), 0.45 + 0.55 * streak);
-  float a = 0.18 + 0.4 * streak + 0.3 * sparkle;
+  float a = 0.16 + 0.5 * streak + 0.3 * sparkle, edge = 1.0 - pow(side, 4.0) * 0.6;
   // foam: whiter, churning
-  if (vKind > 1.5 && vKind < 2.5) { water = vec3(0.93, 0.96, 0.98); a = 0.35 + 0.45 * h(floor(vUV * 18.0) + floor(time * 8.0)); }
-  // a boat's wake (render/river-traffic.ts): pale streaks on the water, fading out behind it
-  if (vKind > 2.5) { water = vec3(0.88, 0.93, 0.96); a = (0.1 + 0.45 * streak + 0.2 * sparkle) * pow(1.0 - vUV.y, 1.5); }
-  // thinner at the edges of a column or sheet
-  a *= 1.0 - pow(abs(vUV.x * 2.0 - 1.0), 4.0) * 0.6;
+  if (vKind > 1.5 && vKind < 2.5) { water = vec3(0.93, 0.96, 0.98); float t = time * 1.7; a = 0.15 + 0.75 * smoothstep(0.25, 0.75, tr_noise(tW.xz * 5.0 + vec2(t, -t)) * 0.6 + tr_noise(tW.xz * 13.0 - vec2(t * 1.3, t)) * 0.4); }
+  // a boat's wake (render/river-traffic.ts): lace of foam on the water, breaking up and fading behind it
+  if (vKind > 2.5) {
+    water = vec3(0.86, 0.91, 0.93); float f = tr_noise(tW.xz * 0.8 + time * 0.15) * 0.4 + tr_noise(tW.xz * 2.3 - time * 0.3) * 0.35 + tr_noise(tW.xz * 6.1 + time * 0.5) * 0.25, fresh = 1.0 - vUV.y;
+    a = WAKE_FOAM * smoothstep(0.62 - 0.35 * fresh, 0.95 - 0.35 * fresh, f) * pow(fresh, 1.3); edge = 1.0 - side * side;
+  }
+  a *= edge;   // thinner at the edges of a column, a sheet, a wake
   vec3 up_ = vec3(0.0, 1.0, 0.0);
   ALBEDO = tr_air(tr_lin(water) * (tr_sun * 0.55 * tr_sunSeen(tW, up_, true) + tr_ambient(tW, up_)), tW); ALPHA = clamp(a, 0.0, 1.0);
 }

@@ -13,7 +13,7 @@ import { dalidaBust } from '../../src/render/landmarks/paris/montmartre/dalida-b
 import { maisonLoo } from '../../src/render/landmarks/paris/maison-loo.ts'
 import { leBisEnsci } from '../../src/render/landmarks/paris/le-bis-ensci.ts'
 import { hotelDeSens } from '../../src/render/landmarks/paris/hotel-de-sens.ts'
-import { fontaineAlfredStevens } from '../../src/render/landmarks/fountains/fontaine-alfred-stevens.ts'
+import { fontaineAlfredStevens } from '../../src/render/landmarks/paris/monuments/minor/fontaine-alfred-stevens.ts'
 
 export const LT12B: Record<string, [Function, number, number, number]> = {
   burenColumns: [burenColumns, 32, 20.7, 1],

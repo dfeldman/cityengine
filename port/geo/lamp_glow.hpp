@@ -34,6 +34,7 @@ constexpr std::array<double, 3> SODIUM{1.0, 0.62, 0.28};
 inline double LAMP_NIGHT = 0;
 /** lamp-glow.ts:92 whether lights are worth collecting at all: only after dark */
 inline bool glowWanted() { return LAMP_NIGHT > 0; }
+inline bool LAMP_PLACES = false;   // PORT-ONLY: note where the lamps stand by day too (the steaming vents are put beside them, godot/src/air_port.h); no glow is built from it
 
 /**
  * lamp-glow.ts:99 lampGlowMesh: the tile's glow geometry (positions, 4-float colours [rgb, halo half-size], 2-float uvs, indices; no normals), or an empty builder

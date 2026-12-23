@@ -1,7 +1,8 @@
 // lmT9: sf/civic/venues.ts (sfConservatory, bowesCenter, sfjazzCenter, b4_ballet_256720199 = sfBallet, phillipBurtonFederal). Line-by-line; `// venues.ts:N` tags.
-// The signText() calls (signs side channel) are documented no-ops.
+// The signText() calls fill MeshBuilder::signs.
 #pragma once
 #include "sf_lmt9_common.hpp"
+#include "signage.hpp"
 
 namespace geo {
 namespace lmt9 {
@@ -295,7 +296,10 @@ inline void bowesCenter(MeshBuilder& out, const Fit& fit) {
   const double bw = jsMin(15, front.L * 0.42);
   const double bu = front.L - 3 - bw / 2;
   slab(out, front, bu - bw / 2, bu + bw / 2, 0, 0.25, g - 2.4, g - 0.3, BANNER, T_metal());
-  // :364-367 signText 'SAN FRANCISCO' / 'CONSERVATORY OF MUSIC': signs side channel, documented no-op
+  // :364-367 the Conservatory's name on the banner
+  const P2 c = at(front, bu + 1.5, 0.28);
+  signText(out, "SAN FRANCISCO", c.x, g - 1.0, c.z, 0.55, {0.95, 0.82, 0.4}, front.heading);
+  signText(out, "CONSERVATORY OF MUSIC", c.x, g - 1.75, c.z, 0.55, {0.95, 0.82, 0.4}, front.heading);
   slab(out, front, bu - bw / 2 + 0.6, bu - bw / 2 + 1.8, 0.25, 0.3, g - 1.95, g - 0.75, Rgb{0.9, 0.7, 0.2}, T_metal());
 }
 
@@ -352,7 +356,12 @@ inline void sfjazzCenter(MeshBuilder& out, const Fit& fit) {
   }
   const P2 p = at(fr, fr.L - 1.2, 0.9);
   box(out, p.x, (g + H) / 2 + 0.6, p.z, 0.45, (H - g) / 2 - 0.4, 0.45, Rgb{0.12, 0.15, 0.32}, T_metal());
-  // :436-440 signText 'SFJAZZ' on both faces of the blade: signs side channel, documented no-op
+  // :436-440 'SFJAZZ' on both faces of the blade
+  for (const int s : {-1, 1}) {
+    const P2 q{p.x + fr.tx * 0.47 * s, p.z + fr.tz * 0.47 * s};
+    SignTextOpts o; o.heading = fr.heading - (s * M_PI) / 2; o.vertical = true;
+    signText(out, "SFJAZZ", q.x, (g + H) / 2 + 0.6, q.z, 0.75, {0.95, 0.95, 0.95}, o);
+  }
 }
 
 inline const Rgb BALLET{0.75, 0.75, 0.73}, BALLET_SHADE{0.5, 0.5, 0.49}, BALLET_GLASS{0.2, 0.23, 0.27};
@@ -407,7 +416,9 @@ inline void sfBallet(MeshBuilder& out, const Fit& fit) {
     }
     slab(out, e, 0, e.L, -2.2, 0.15, H - 1.6, H + 0.4, BALLET, T_concrete(), true);
   }
-  // :499-500 signText 'SAN FRANCISCO BALLET': signs side channel, documented no-op
+  // :499-500 the name on the Franklin parapet
+  const P2 nm = at(front, front.L - 16, 0.18);
+  signText(out, "SAN FRANCISCO BALLET", nm.x, H - 0.6, nm.z, 0.95, {0.14, 0.15, 0.17}, front.heading);
   const double u0 = front.L - 11;
   slab(out, front, u0, front.L, -1.2, 0.05, 0, 10.4, Rgb{0.66, 0.66, 0.64}, T_concrete());
   for (int k = 0; k < 10; k++) {

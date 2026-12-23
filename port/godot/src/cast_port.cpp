@@ -23,7 +23,7 @@ namespace {
 TUNE(double, LOD_NEAR, 9); TUNE(double, LOD_FAR, 27); TUNE(double, LOD_KEEP, 1.5);      // m from the eye: full body, middle body, far body; and how far past the line before it changes back
 TUNE(double, FEET, 32);                                        // m: nearer than this the feet are set down exactly
 TUNE(int, SITTERS, 160);                                        // most people sitting at cafes and on benches at once, nearest first
-constexpr int COLS = 70, STRIDE = 16, GROW = 8, ROWS0 = 192;       // the pose texture's width: 63 bone texels, 5 garments, hair, skin
+constexpr int COLS = 70 + geo::cast::FINGER_BONES * 3, STRIDE = 16, GROW = 8, ROWS0 = 192;       // the pose texture's width: 63 bone texels, 5 garments, hair, skin, 12 for the fingers
 double nowMs() { return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
 }
 struct CastFleet::Impl {
@@ -32,14 +32,15 @@ struct CastFleet::Impl {
   Node3D* parent; std::string root; geo::cast::Cast cast; std::unique_ptr<geo::sim::Strollers> S; const geo::ride::RideGraph& map; Ref<ShaderMaterial> mat; Ref<ImageTexture> poseTex; PackedByteArray poseBuf; int rows = ROWS0, row = 0;
   std::thread worker; std::atomic<int> stage{0}; std::atomic<bool> stop{false}; std::vector<Array> arrays; std::vector<Ref<Image>> layers; std::vector<char> layerOk; size_t made = 0; bool up = false, failed = false;      // stage: 1 loaded, -1 no cast
   std::vector<Batch> batches; std::vector<char> lodWas; std::map<int, Dummy> dummies; int nextDummy = 1; std::unordered_map<int, int> lods; double dt = 0, cx = 0, cz = 0, t0 = 0, spent = 0, sum = 0; long frames = 0; Stats st;
+  std::vector<Head> heads;
   std::unordered_map<long, std::vector<Seat>> seats; std::vector<std::pair<double, Seat>> sat; double satX = 1e9, satZ = 1e9, clock = 0; bool satDirty = false;
 
   // ---- loading (its own thread)
   Ref<Image> layer(int l, bool& ok) {
-    const std::string base = root + "/port/assets/people/p" + std::to_string(l); const int size = gq::cfg().mobile ? 512 : 1024; const tc::Fmt fmt = tc::format(); std::string c, a; ok = geo::datafs::read(base + "_c.jpg", c); geo::datafs::read(base + "_a.jpg", a); const std::string key = tc::cacheDir() + "/people/" + std::to_string(tc::fnv(c + a + std::to_string(size) + tc::name(fmt))) + ".tex";
+    const std::string base = root + "/port/assets/people/p" + std::to_string(l); const int size = gq::cfg().mobile ? 512 : 1024; const tc::Fmt fmt = tc::format(); std::string c, a; ok = geo::datafs::read(base + "_c.jpg", c); geo::datafs::read(base + "_a.jpg", a); const std::string key = tc::cacheDir() + "/people/" + std::to_string(tc::fnv(c + a + std::to_string(size) + tc::name(fmt) + "2")) + ".tex";
     if (ok) if (Ref<Image> im = tc::readCache(key); im.is_valid()) return im;
     PackedByteArray px; px.resize((int64_t)1024 * 1024 * 4); uint8_t* o = px.ptrw(); std::memset(o, 255, (size_t)px.size()); Ref<Image> C, A; if (ok) C = gp::dfImage(base + "_c.jpg"); if (!a.empty()) A = gp::dfImage(base + "_a.jpg"); ok = C.is_valid() && C->get_width() == 1024 && C->get_height() == 1024 && (a.empty() || (A.is_valid() && A->get_width() == 1024 && A->get_height() == 1024));
-    if (ok) { C->convert(Image::FORMAT_RGBA8); const PackedByteArray cd = C->get_data(); for (int64_t i = 0; i < px.size(); i++) o[i] = (i & 3) == 3 ? 255 : cd[i]; if (A.is_valid()) { A->convert(Image::FORMAT_RGBA8); const PackedByteArray ad = A->get_data(); for (int64_t i = 0; i < 1024 * 1024; i++) o[i * 4 + 3] = ad[i * 4]; } }
+    if (ok) { C->convert(Image::FORMAT_RGBA8); const PackedByteArray cd = C->get_data(); for (int64_t i = 0; i < px.size(); i++) o[i] = (i & 3) == 3 ? 255 : cd[i]; if (A.is_valid()) { A->convert(Image::FORMAT_RGBA8); const PackedByteArray ad = A->get_data(); for (int64_t i = 0; i < 1024 * 1024; i++) o[i * 4 + 3] = ad[i * 4]; } o[3] = 200; }      // (one corner not quite opaque: on Linux the engine packs a picture with nothing to see through in another format, and the layers of one texture must be alike)
     Ref<Image> im = Image::create_from_data(1024, 1024, false, Image::FORMAT_RGBA8, px); if (size != 1024) im->resize(size, size); im->generate_mipmaps(); if (fmt == tc::ETC2) im->compress(Image::COMPRESS_ETC2, Image::COMPRESS_SOURCE_GENERIC); else if (fmt != tc::RAW) im->compress(Image::COMPRESS_ASTC, Image::COMPRESS_SOURCE_GENERIC, fmt == tc::ASTC8 ? Image::ASTC_FORMAT_8x8 : Image::ASTC_FORMAT_4x4); if (ok) tc::writeCache(key, im); return im;
   }
   static Array arraysOf(const geo::cast::Mesh& m) {
@@ -49,6 +50,7 @@ struct CastFleet::Impl {
   }
   void load() {
     std::string b; if (!geo::datafs::read(root + "/port/assets/people/cast.bin", b) || !cast.load(b)) { stage = -1; return; }
+    for (auto& w : cast.people) { geo::cast::Vec lo{9, 9, 9}, hi{-9, -9, -9}; for (auto& v : w.lod[1].v) if (v.bone[0] == geo::cast::HEAD && v.w[0] > 200 && v.mat == geo::cast::SKIN) { lo = {std::min(lo.x, v.p[0]), std::min(lo.y, v.p[1]), std::min(lo.z, v.p[2])}; hi = {std::max(hi.x, v.p[0]), std::max(hi.y, v.p[1]), std::max(hi.z, v.p[2])}; } heads.push_back({(lo + hi) * .5f, (hi - lo) * .5f}); for (auto& m : w.lod) geo::cast::fingers(w, m); }
     for (auto& w : cast.people) for (auto& m : w.lod) { if (stop) return; arrays.push_back(arraysOf(m)); st.meshMB += (m.v.size() * 40. + m.i.size() * 2.) / 1e6; m.v = {}; m.i = {}; }      // (the corners are on the card from here on)
     const int n = cast.layers; layers.resize((size_t)n); layerOk.assign((size_t)n, 0); std::atomic<int> next{0}; auto work = [&] { for (int l; !stop && (l = next++) < n;) { bool ok = false; layers[(size_t)l] = layer(l, ok); layerOk[(size_t)l] = ok; } }; std::thread more(work); work(); more.join(); if (stop) return;
     for (char ok : layerOk) if (!ok) { stage = -1; return; }      // never a body whose clothes are missing
@@ -62,16 +64,23 @@ struct CastFleet::Impl {
   }
   void sizePose(int n) { rows = n; PackedByteArray b; b.resize((int64_t)rows * COLS * 16); std::memset(b.ptrw(), 0, (size_t)b.size()); if (!poseBuf.is_empty()) std::memcpy(b.ptrw(), poseBuf.ptr(), (size_t)std::min(b.size(), poseBuf.size())); poseBuf = b; Ref<Image> im = Image::create_from_data(COLS, rows, false, Image::FORMAT_RGBAF, poseBuf); poseTex = ImageTexture::create_from_image(im); mat->set_shader_parameter("pose", poseTex); }
   void room(Batch& b, int cap) { PackedFloat32Array was = b.buf; b.cap = cap; b.mm->set_instance_count(cap); b.buf.resize((int64_t)cap * STRIDE); std::memset(b.buf.ptrw(), 0, (size_t)b.buf.size() * 4); if (!was.is_empty()) std::memcpy(b.buf.ptrw(), was.ptr(), (size_t)std::min(was.size(), b.buf.size()) * 4); }
-  void put(int person, int lod, const geo::cast::Pose& p, const geo::cast::Placed& j, const geo::cast::Dress& d, double x, double y, double z, float yaw, float size, float head, float seed, bool dummy) {
-    if (row >= rows) sizePose(rows * 2); float* o = (float*)poseBuf.ptrw() + (size_t)row * COLS * 4; geo::cast::Cast::matrices(cast.people[(size_t)person], p, j, o, head); o += geo::cast::BONES * 12; for (int k = 0; k < geo::cast::SLOTS; k++, o += 4) { o[0] = d.dye[k][0]; o[1] = d.dye[k][1]; o[2] = d.dye[k][2]; o[3] = 1; } for (const float* c : {d.hair, d.skin}) { o[0] = c[0]; o[1] = c[1]; o[2] = c[2]; o[3] = 1; o += 4; }
-    Batch& b = batches[(size_t)(person * geo::cast::LODS + lod)]; if (b.n >= b.cap) room(b, b.cap * 2); const float c = std::cos(yaw) * size, s = std::sin(yaw) * size; float* i = b.buf.ptrw() + (int64_t)b.n * STRIDE; const float m[16] = {c, 0, s, (float)x, 0, size, 0, (float)y, -s, 0, c, (float)z, (float)row, seed, dummy ? 1.f : 0.f, 0}; std::memcpy(i, m, sizeof m);
+  void put(int person, int lod, const geo::cast::Pose& p, const geo::cast::Placed& j, const geo::cast::Dress& d, double x, double y, double z, float yaw, float size, float head, float seed, bool dummy, const float* curl = nullptr) { const float c = std::cos(yaw) * size, s = std::sin(yaw) * size, B[9] = {c, 0, s, 0, size, 0, -s, 0, c}; putAt(person, lod, p, j, d, x, y, z, B, head, seed, dummy, curl, 0); }
+  void putAt(int person, int lod, const geo::cast::Pose& p, const geo::cast::Placed& j, const geo::cast::Dress& d, double x, double y, double z, const float* B, float head, float seed, bool dummy, const float* curl, float cut) {
+    if (row >= rows) sizePose(rows * 2); float* o = (float*)poseBuf.ptrw() + (size_t)row * COLS * 4; geo::cast::Cast::matrices(cast.people[(size_t)person], p, j, o, head); if (cut < 0) geo::cast::stretchArms(cast.people[(size_t)person], j, o); o += geo::cast::BONES * 12; for (int k = 0; k < geo::cast::SLOTS; k++, o += 4) { o[0] = d.dye[k][0]; o[1] = d.dye[k][1]; o[2] = d.dye[k][2]; o[3] = 1; } for (const float* c : {d.hair, d.skin}) { o[0] = c[0]; o[1] = c[1]; o[2] = c[2]; o[3] = 1; o += 4; } static const float OPEN[2] = {0, 0}; geo::cast::fingerMatrices(cast.people[(size_t)person], p, j, curl ? curl : OPEN, o);
+    Batch& b = batches[(size_t)(person * geo::cast::LODS + lod)]; if (b.n >= b.cap) room(b, b.cap * 2); float* i = b.buf.ptrw() + (int64_t)b.n * STRIDE; const float m[16] = {B[0], B[1], B[2], (float)x, B[3], B[4], B[5], (float)y, B[6], B[7], B[8], (float)z, (float)row, seed, dummy ? 1.f : 0.f, cut}; std::memcpy(i, m, sizeof m);
     const Vector3 lo((float)x - 1.1f, (float)y - .3f, (float)z - 1.1f), hi((float)x + 1.1f, (float)y + 2.3f, (float)z + 1.1f); b.lo = b.n ? b.lo.min(lo) : lo; b.hi = b.n ? b.hi.max(hi) : hi; b.n++; row++; st.drawn++;
   }
   int lodOf(int id, double d) { int& l = lods.try_emplace(id, d < LOD_NEAR ? 0 : d < LOD_FAR ? 1 : 2).first->second; const double edge[2] = {LOD_NEAR, LOD_FAR}; while (l < 2 && d > edge[l] + LOD_KEEP) l++; while (l > 0 && d < edge[l - 1]) l--; return l; }
 };
 
-CastFleet::CastFleet(Node3D* parent, const std::string& root, const geo::ride::RideGraph& map) : I(new Impl{parent, root, {}, nullptr, map}) { Impl* m = I.get(); m->worker = std::thread([m] { m->load(); }); }
-CastFleet::~CastFleet() { I->stop = true; if (I->worker.joinable()) I->worker.join(); }      // (the nodes go with their parent)
+static CastFleet* g_cast = nullptr;
+CastFleet::CastFleet(Node3D* parent, const std::string& root, const geo::ride::RideGraph& map) : I(new Impl{parent, root, {}, nullptr, map}) { Impl* m = I.get(); g_cast = this; m->worker = std::thread([m] { m->load(); }); }
+CastFleet* CastFleet::now() { return g_cast && g_cast->I->up ? g_cast : nullptr; }
+const geo::cast::Cast* CastFleet::cast() const { return I->up ? &I->cast : nullptr; }
+const CastFleet::Head& CastFleet::head(int p) const { return I->heads[(size_t)p]; }
+double CastFleet::away(double x, double z) const { return std::hypot(x - I->cx, z - I->cz); }
+void CastFleet::figure(int person, const geo::cast::Figure& f, const geo::cast::Dress& d, const double at[3], const float B[9], float seed, float head, float cut) { Impl& m = *I; if (!m.up) return; const double e = away(at[0], at[2]); m.putAt(person, e < LOD_NEAR ? 0 : e < LOD_FAR ? 1 : 2, f.p, f.j, d, at[0], at[1], at[2], B, head, seed, false, f.curl, cut); }
+CastFleet::~CastFleet() { if (g_cast == this) g_cast = nullptr; I->stop = true; if (I->worker.joinable()) I->worker.join(); }      // (the nodes go with their parent)
 bool CastFleet::ready() const { return I->up; }
 CastFleet::Stats CastFleet::stats() const { Stats s = I->st; s.people = (int)I->cast.people.size(); s.dummies = (int)I->dummies.size(); s.msMean = I->sum / std::max(1l, I->frames); if (I->S) { s.shoves = I->S->shoves; s.dodges = I->S->dodges; } return s; }
 
@@ -83,17 +92,23 @@ void CastFleet::begin(double dt, double camX, double camZ, geo::sim::Crowd& crow
 const geo::sim::Stroller* CastFleet::draw(const geo::sim::Walker& w, double groundY, const Ground& ground) {
   Impl& m = *I; if (!m.up || !geo::sim::Strollers::takes(w)) return nullptr; const double t = nowMs(), d = std::hypot(w.at.x - m.cx, w.at.z - m.cz), RANGE = gq::cfg().crowdRange, SOFT = gq::cfg().crowdGrow; if (d > RANGE + 5) return nullptr;
   geo::sim::Stroller& s = m.S->step(w, groundY, m.dt, d < FEET, ground); const double e = std::hypot(s.x - m.cx, s.z - m.cz); const float grow = (float)std::clamp((RANGE - e) / SOFT, 0., 1.);
+  if (w.dog && grow > .02f && e < LOD_FAR && !w.chair) {      // the hand on the dog's lead is where geo/dogs.hpp has the lead's end (its HAND, in the walker's own frame)
+    const auto& P = m.cast.people[(size_t)s.person]; geo::cast::Figure f; f.p = s.pose; f.j = s.joints; const float sg = w.dog->side > 0 ? 1.f : -1.f, k = (float)(.94 + (w.height - .9) * .5) / s.size; geo::cast::hold(P, f, sg > 0, {sg * .24f * k, .80f * k, .12f * k}, {sg * .1f, -.55f, .83f}, {-sg * .8f, -.4f, -.3f}, {sg * .4f, -.6f, -1}); f.j = geo::cast::Cast::place(P, f.p);
+    m.put(s.person, m.lodOf(w.id, e), f.p, f.j, s.dress, s.x, s.y, s.z, s.yaw, s.size * grow, s.head, geo::cast::unit((uint32_t)w.id, 5), false, f.curl); m.spent += nowMs() - t; return &s; }
   if (grow > .02f) m.put(s.person, m.lodOf(w.id, e), s.pose, s.joints, s.dress, s.x, s.y, s.z, s.yaw, s.size * grow, s.head, geo::cast::unit((uint32_t)w.id, 5), false); m.spent += nowMs() - t; return &s;
 }
+const geo::sim::Stroller* CastFleet::walk(const geo::sim::Walker& w, double groundY, const Ground& ground) { Impl& m = *I; if (!m.up || away(w.at.x, w.at.z) > gq::cfg().crowdRange + 5) return nullptr; return &m.S->step(w, groundY, m.dt, away(w.at.x, w.at.z) < FEET, ground); }
 void CastFleet::setDinerSeats(long key, const std::vector<Seat>& s) { if (s.empty()) I->seats.erase(key); else I->seats[key] = s; I->satDirty = true; }
 int CastFleet::mannequin(double x, double y, double z, double heading, uint32_t seed) {
-  Impl& m = *I; if (!m.up) return 0; const char* STANCE[] = {"standa", "standb", "plaina", "wait", "slowa"}; const int person = (int)(geo::cast::unit(seed, 1) * m.cast.people.size() * .9999f); const auto& P = m.cast.people[(size_t)person]; int c = m.cast.clip(STANCE[(int)(geo::cast::unit(seed, 2) * 4.99f)]); if (c < 0) c = 0;
+  Impl& m = *I; if (!m.up) return 0; const char* STANCE[] = {"standa", "standb", "plaina", "wait", "slowa"}; const int person = (int)(geo::cast::unit(seed, 1) * m.cast.town * .9999f); const auto& P = m.cast.people[(size_t)person]; int c = m.cast.clip(STANCE[(int)(geo::cast::unit(seed, 2) * 4.99f)]); if (c < 0) c = 0;
   Impl::Dummy d; d.person = person; d.p = m.cast.stand(P, c, geo::cast::unit(seed, 3)); d.j = geo::cast::Cast::place(P, d.p); d.d = geo::cast::dress(P, seed); d.x = x; d.y = y; d.z = z; d.heading = heading; m.dummies[m.nextDummy] = d; return m.nextDummy++;
 }
 void CastFleet::dropMannequins(const std::vector<int>& ids) { for (int i : ids) I->dummies.erase(i); }
 void CastFleet::end(const Ground& ground) {
   Impl& m = *I; if (!m.up) return; const double t = nowMs(); m.S->end(); m.clock += m.dt;
   for (auto& kv : m.seats) if (!kv.second.empty() && kv.second[0].who < 0) { geo::cast::seatAll(m.cast, kv.second); m.satDirty = true; }
+  static const char* line = std::getenv("GP_LINEUP"); if (line) {      // (test) "x,z,yaw,first,count": people standing in a row there, to look at from any distance
+    double q[5] = {0, 0, 0, 0, 7}; std::sscanf(line, "%lf,%lf,%lf,%lf,%lf", q, q + 1, q + 2, q + 3, q + 4); for (int k = 0; k < (int)q[4]; k++) { const int who = ((int)q[3] + k * 7) % (int)m.cast.people.size(); const auto& P = m.cast.people[(size_t)who]; const double o = (k - (q[4] - 1) / 2) * .62, x = q[0] + std::cos(q[2]) * o, z = q[1] - std::sin(q[2]) * o; const auto p = m.cast.stand(P, std::max(0, m.cast.clip("standa")), .1f * k); m.put(who, m.lodOf(-1000 - k, away(x, z)), p, geo::cast::Cast::place(P, p), geo::cast::dress(P, 40u + (uint32_t)k), x, ground(x, z), z, (float)q[2], 1, 1, .3f, false); } }
   if (!m.seats.empty() || !m.sat.empty()) {      // the cafes' guests and people on benches: the nearest seats, picked again as the eye moves on
     if (m.satDirty || std::hypot(m.cx - m.satX, m.cz - m.satZ) > 4) { m.satDirty = false; m.satX = m.cx; m.satZ = m.cz; m.sat.clear(); for (auto& kv : m.seats) for (auto& s : kv.second) if (const double d = std::hypot(s.x - m.cx, s.z - m.cz); d < gq::cfg().cafeDinerRange) m.sat.push_back({d, s}); std::sort(m.sat.begin(), m.sat.end(), [](auto& a, auto& b) { return a.first < b.first; }); if (m.sat.size() > (size_t)std::clamp(gq::cfg().cafeDinerMax, 0, SITTERS)) m.sat.resize((size_t)std::clamp(gq::cfg().cafeDinerMax, 0, SITTERS)); }
     for (auto& q : m.sat) { const Seat& s = q.second; const uint32_t id = geo::cast::seatId(s); const int who = s.who; if (who < 0) continue; const auto& P = m.cast.people[(size_t)who];

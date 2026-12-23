@@ -996,41 +996,71 @@
   "id": "cavalier-arabe",
   "name": "Cavalier Arabe",
   "asset": "cavalier-arabe",
-  "lat": 48.8604399,
-  "lon": 2.2914769,
-  "bearing": 159,
+  "lat": 48.8604251,
+  "lon": 2.2914796,
+  "bearing": 314,
   "lodRanges": [
    45,
    180
   ],
   "plinth": [
-   4,
-   4,
-   3.5
+   5.4,
+   3.4,
+   4.4
   ],
   "plinthColour": "#c9c2b2",
-  "height": 4.5,
-  "note": "img2glb paris-002; facing towards the camera of its photo (5 m); moved 1.9 m off the service; moved 0.9 m off the tertiary (Avenue de New York); Pont d'Iéna horseman group: 4.5 m on a 3.5 m stone pedestal (the sizing guess of 2.8 m on 1.2 m read as a generic figure; owner, 2026-12-04)"
+  "height": 4.4,
+  "note": "img2glb paris-002; facing towards the camera of its photo (5 m); moved 1.9 m off the service; moved 0.9 m off the tertiary (Avenue de New York); Pont d'Iéna horseman group: 4.5 m on a 3.5 m stone pedestal (the sizing guess of 2.8 m on 1.2 m read as a generic figure; owner, 2026-12-04)",
+  "y": -3.0,
+  "pylon": [
+   {
+    "h": 7.15,
+    "base": [
+     5.7,
+     3.7
+    ],
+    "top": [
+     5.6,
+     3.6
+    ]
+   }
+  ],
+  "pedestalBearing": 134
  },
  {
   "id": "cavalier-gaulois",
   "name": "Cavalier Gaulois",
-  "asset": "cavalier-gaulois",
+  "asset": "cavalier-gaulois-cut",
   "lat": 48.85944,
   "lon": 2.29301,
-  "bearing": 189,
+  "bearing": 134,
   "lodRanges": [
    45,
    180
   ],
   "plinth": [
-   4,
-   4,
-   3.5
+   5.4,
+   3.4,
+   4.4
   ],
   "plinthColour": "#c9c2b2",
-  "height": 4.5,
-  "note": "img2glb paris-004; facing towards the camera of its photo (5 m); CHECK: on or by the bridge footway (it stands on the ground under it); Pont d'Iéna horseman group: 4.5 m on a 3.5 m stone pedestal (the sizing guess of 2.8 m on 1.2 m read as a generic figure; owner, 2026-12-04)"
+  "height": 4.0,
+  "note": "img2glb paris-004; facing towards the camera of its photo (5 m); CHECK: on or by the bridge footway (it stands on the ground under it); Pont d'Iéna horseman group: 4.5 m on a 3.5 m stone pedestal (the sizing guess of 2.8 m on 1.2 m read as a generic figure; owner, 2026-12-04)",
+  "y": -3.0,
+  "pylon": [
+   {
+    "h": 6.5,
+    "base": [
+     5.7,
+     3.7
+    ],
+    "top": [
+     5.6,
+     3.6
+    ]
+   }
+  ],
+  "pedestalBearing": 134
  },
  {
   "id": "cavalier-grec",
@@ -1038,19 +1068,34 @@
   "asset": "cavalier-grec",
   "lat": 48.8601845,
   "lon": 2.2911245,
-  "bearing": 47,
+  "bearing": 17,
   "lodRanges": [
    45,
    180
   ],
   "plinth": [
-   4,
-   4,
-   3.5
+   5.4,
+   3.4,
+   4.4
   ],
   "plinthColour": "#c9c2b2",
-  "height": 4.5,
-  "note": "img2glb paris-002; facing towards the nearest footway, 5 m; moved 3.9 m off the primary (Avenue de New York); moved 4.6 m off the service; Pont d'Iéna horseman group: 4.5 m on a 3.5 m stone pedestal (the sizing guess of 2.8 m on 1.2 m read as a generic figure; owner, 2026-12-04)"
+  "height": 4.4,
+  "note": "img2glb paris-002; facing towards the nearest footway, 5 m; moved 3.9 m off the primary (Avenue de New York); moved 4.6 m off the service; Pont d'Iéna horseman group: 4.5 m on a 3.5 m stone pedestal (the sizing guess of 2.8 m on 1.2 m read as a generic figure; owner, 2026-12-04)",
+  "y": -3.0,
+  "pylon": [
+   {
+    "h": 7.15,
+    "base": [
+     5.7,
+     3.7
+    ],
+    "top": [
+     5.6,
+     3.6
+    ]
+   }
+  ],
+  "pedestalBearing": 134
  },
  {
   "id": "cavalier-romain",
@@ -1058,19 +1103,34 @@
   "asset": "cavalier-romain",
   "lat": 48.8592,
   "lon": 2.29265,
-  "bearing": 46,
+  "bearing": 134,
   "lodRanges": [
    45,
    180
   ],
   "plinth": [
-   4,
-   4,
-   3.5
+   5.4,
+   3.4,
+   4.4
   ],
   "plinthColour": "#c9c2b2",
-  "height": 4.5,
-  "note": "img2glb paris-004; facing towards the nearest footway, 4 m; CHECK: on or by the bridge footway (it stands on the ground under it); Pont d'Iéna horseman group: 4.5 m on a 3.5 m stone pedestal (the sizing guess of 2.8 m on 1.2 m read as a generic figure; owner, 2026-12-04)"
+  "height": 4.4,
+  "note": "img2glb paris-004; facing towards the nearest footway, 4 m; CHECK: on or by the bridge footway (it stands on the ground under it); Pont d'Iéna horseman group: 4.5 m on a 3.5 m stone pedestal (the sizing guess of 2.8 m on 1.2 m read as a generic figure; owner, 2026-12-04)",
+  "y": -3.0,
+  "pylon": [
+   {
+    "h": 6.5,
+    "base": [
+     5.7,
+     3.7
+    ],
+    "top": [
+     5.6,
+     3.6
+    ]
+   }
+  ],
+  "pedestalBearing": 134
  },
  {
   "id": "ceres",
@@ -3374,19 +3434,6 @@
   "beside": "Cariatide à l'urne"
  },
  {
-  "id": "la-navigation",
-  "name": "La Navigation",
-  "asset": "la-navigation",
-  "lat": 48.8468,
-  "lon": 2.2749,
-  "bearing": 32,
-  "lodRanges": [
-   30,
-   90
-  ],
-  "note": "img2glb paris-009; facing towards the nearest footway, 5 m"
- },
- {
   "id": "la-nuit",
   "name": "La Nuit",
   "asset": "la-nuit",
@@ -3639,19 +3686,6 @@
   "note": "img2glb paris-017; facing away from the wall 2.9 m behind"
  },
  {
-  "id": "la-ville-de-paris-injalbert",
-  "name": "La Ville de Paris",
-  "asset": "la-ville-de-paris-injalbert",
-  "lat": 48.847,
-  "lon": 2.2751,
-  "bearing": 213,
-  "lodRanges": [
-   30,
-   90
-  ],
-  "note": "img2glb paris-010; facing towards the nearest footway, 5 m"
- },
- {
   "id": "lafayette",
   "name": "Lafayette",
   "asset": "lafayette",
@@ -3870,19 +3904,6 @@
   ],
   "note": "img2glb paris-010; facing away from the wall 2.8 m behind; moved 2.4 m off the service",
   "beside": "Mairie du 6e arrondissement"
- },
- {
-  "id": "le-commerce",
-  "name": "Le Commerce",
-  "asset": "le-commerce",
-  "lat": 48.8463,
-  "lon": 2.2761,
-  "bearing": 203,
-  "lodRanges": [
-   30,
-   96
-  ],
-  "note": "img2glb paris-010; facing towards the camera of its photo (34 m)"
  },
  {
   "id": "le-crepuscule",
@@ -4278,14 +4299,61 @@
   "id": "le-zouave",
   "name": "Le Zouave",
   "asset": "le-zouave",
-  "lat": 48.86383,
-  "lon": 2.30203,
-  "bearing": 186,
+  "lat": 48.8638287,
+  "lon": 2.3019967,
+  "bearing": 86,
   "lodRanges": [
-   52,
-   208
+   60,
+   250
   ],
-  "note": "img2glb paris-001; facing towards the camera of its photo (98 m)"
+  "note": "img2glb paris-001; facing towards the camera of its photo (98 m)",
+  "y": -6.4,
+  "height": 5.2,
+  "pylon": [
+   {
+    "h": 2.1,
+    "base": [
+     5.2,
+     5.4
+    ],
+    "top": [
+     4.3,
+     4.5
+    ],
+    "sides": 20
+   },
+   {
+    "h": 0.35,
+    "base": [
+     4.4,
+     4.6
+    ],
+    "top": [
+     4.4,
+     4.6
+    ],
+    "sides": 20
+   }
+  ],
+  "range": 400,
+  "parts": [
+   {
+    "at": [
+     0,
+     0,
+     -4
+    ],
+    "h": 2.0,
+    "base": [
+     3.8,
+     7
+    ],
+    "top": [
+     3.4,
+     7
+    ]
+   }
+  ]
  },
  {
   "id": "leconte-de-lisle",

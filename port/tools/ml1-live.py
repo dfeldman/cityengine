@@ -1,0 +1,123 @@
+#!/usr/bin/env python3
+"""ml1-live.py — the real game, built and photographed on ml1.internal (RTX 3080, no window): live.py's commands, for many callers at once.
+
+  python3 port/tools/ml1-live.py start paris-centre --at=NAME [--size=800x500] [--view=1] [K=V …]     sends the sources, builds, opens the game
+  python3 port/tools/ml1-live.py shot out.jpg "ll=48.8606,2.3376 bearing=170 dist=60 up=1.7 aim=9" ["…" …] --at=NAME [--w=1200]
+  python3 port/tools/ml1-live.py shaders --at=NAME       sends the shaders, bakes and swaps them in
+  python3 port/tools/ml1-live.py do|go|who|log … --at=NAME   as live.py          … build --at=NAME: only send and build
+  python3 port/tools/ml1-live.py stop --at=NAME | status | clean --at=NAME (removes the folder)
+NAME is a folder of your own there (/scratch/ce/game/NAME: sources, build, games), so nobody else's edits reach a build before you send them again. Two cities open in one folder: say --city=.
+--only=geo/a.hpp,godot/src/b.cpp sends just those files (someone else's half-made edit then stays out); --no-build starts what is built."""
+import os, re, shlex, subprocess, sys, tempfile
+HOST = os.environ.get('ML1', 'ml1.internal'); R = '/scratch/ce/game'; TOOLS = '/scratch/ce/tools'; SH = R + '/share'
+JOBS = 9            # compilers at once over all callers
+NEED_MB = 1800       # graphics memory that must be free for one more game
+IDLE_MIN = 10        # a game nobody asked anything for that long is closed by the next caller who needs the place
+MAX_GAMES = 5        # open at once, over all folders
+PORT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); W = os.path.dirname(PORT); KITS = os.path.expanduser('~')
+a, opt = [], {}
+for x in sys.argv[1:]:
+    if x.startswith('--'): k, _, v = x[2:].partition('='); opt[k] = v
+    else: a.append(x)
+if not a: sys.exit(__doc__)
+def ssh(cmd, quiet=False, check=True):
+    r = subprocess.run(['ssh', '-n', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=15', HOST, cmd], capture_output=True, text=True)
+    if not quiet and r.stdout.strip(): print(r.stdout.rstrip())
+    if check and r.returncode: sys.exit((r.stderr or r.stdout)[-2500:].rstrip() or f'failed: {cmd[:200]}')
+    return r.stdout
+def rsync(*args):
+    r = subprocess.run(['rsync', '-e', 'ssh -o BatchMode=yes', *args], capture_output=True, text=True)
+    if r.returncode not in (0, 23, 24): sys.exit('rsync: ' + r.stderr[-800:])   # (23, 24: a file went away meanwhile, someone is editing)
+name = opt.get('at') or os.environ.get('ML1_NAME', '')
+if a[0] != 'status' and not re.fullmatch(r'[A-Za-z0-9_-]+', name): sys.exit('say --at=NAME: your own folder on ml1')
+if name in ('share', 'cc', 'shaders'): sys.exit('that name is taken')
+D = f'{R}/{name}'; P = f'{D}/port'
+SRC = ['geo', 'godot', 'engine', 'shaders', 'tune', 'tools', 'assets']
+def send():
+    ssh(f'mkdir -p {P}/build/shaders {SH}/public {SH}/data {SH}/src {SH}/tools {SH}/kits/assetkit/tools {SH}/kits/avatarkit/src {R}/cc {R}/shaders && cd {D} && ln -sfn {SH}/public public && ln -sfn {SH}/data data && ln -sfn {SH}/src src && ln -sfn {SH}/tools tools && ln -sfn {R}/shaders {P}/build/shaders/cache && ln -sfn /scratch/ce/public/cities {SH}/public/cities')
+    # by content and without the times: a file edited here while a build ran there would otherwise look older than its object
+    if opt.get('only'):
+        for f in opt['only'].split(','): f = f[5:] if f.startswith('port/') else f; rsync('-rlpc', f'{PORT}/{f}', f'{HOST}:{P}/{f}')
+    else:
+        rsync('-rlpc', '--delete', '--exclude=/engine/shaders/variants', '--exclude=__pycache__', '--exclude=.DS_Store', *[f'{PORT}/{d}' for d in SRC], f'{HOST}:{P}/')   # (the variants by themselves: what games there wrote for shaders since changed goes)
+        rsync('-rlpc', '--delete', f'{PORT}/engine/shaders/variants', f'{HOST}:{P}/engine/shaders/')
+def data(city):
+    rsync('-aL', '--exclude=/cities', '--exclude=/devmaps', '--exclude=*.mp4', '--exclude=.DS_Store', f'{W}/public/', f'{HOST}:{SH}/public/')
+    rsync('-aL', '--exclude=.DS_Store', f'{W}/data/', f'{HOST}:{SH}/data/'); J = ('-aL', '--prune-empty-dirs', '--include=*/', '--include=*.json', '--exclude=*')
+    rsync('-aL', f'{W}/src/city', f'{HOST}:{SH}/src/'); rsync(*J, f'{W}/src/render', f'{HOST}:{SH}/src/')
+    for g in ('conifergen', 'deciduousgen', 'sftrees'):
+        if os.path.isdir(f'{W}/tools/{g}'): rsync(*J, f'{W}/tools/{g}', f'{HOST}:{SH}/tools/')
+        if os.path.isdir(f'{KITS}/assetkit/tools/{g}'): rsync(*J, f'{KITS}/assetkit/tools/{g}', f'{HOST}:{SH}/kits/assetkit/tools/')
+    rsync('-aL', '--exclude=/public/img2glb/test*', f'{KITS}/assetkit/public', f'{HOST}:{SH}/kits/assetkit/'); rsync('-aL', f'{KITS}/avatarkit/public', f'{HOST}:{SH}/kits/avatarkit/'); rsync('-aL', f'{KITS}/avatarkit/src/body', f'{HOST}:{SH}/kits/avatarkit/src/')
+    if city: rsync('-aL', f'{W}/public/cities/{city}', f'{HOST}:/scratch/ce/public/cities/')
+ENV = f'export PATH={TOOLS}/bin:$PATH CC_DIR={R}/cc CC_JOBS={JOBS} SOKOL_SHDC={TOOLS}/shdc/sokol-shdc ENGINE_KITS={SH}/kits'
+def build():
+    out = ssh(f'''{ENV}; cd {P} && mkdir -p build/traced && {TOOLS}/cmake/bin/cmake -S engine -B build/traced -DGL_SYS={TOOLS}/sys -DENGINE_NOREPO=ON -DCMAKE_C_COMPILER={TOOLS}/bin/clang -DCMAKE_CXX_COMPILER={TOOLS}/bin/clang++ > build/cmake.txt 2>&1 || {{ tail -20 build/cmake.txt; exit 1; }}
+printf '#!/bin/sh\\nexec {P}/build/traced/cityride --repo={D} "$@"\\n' > build/traced/run && chmod +x build/traced/run
+s=$(date +%s); nice make -C build/traced -j {JOBS} > build/make.txt 2>&1; r=$?; grep -E "error|undefined|Error " build/make.txt | head -12; [ $r = 0 ] && echo "built in $(( $(date +%s) - s )) s"; python3 engine/tools/bake_shaders.py | tail -4; exit $r''', check=False)
+    if 'built in' not in out: sys.exit('the build failed')
+# runs there: the games of all folders, told by their program's place; nothing else on the box is looked at, let alone touched
+BOX = r"""
+import fcntl, glob, os, signal, subprocess, sys, time, xml.etree.ElementTree as X
+R, MAX, IDLE, NEED, what = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4]), sys.argv[5]
+def games():
+    out = []
+    for p in filter(str.isdigit, os.listdir('/proc')):
+        try: exe = os.readlink(f'/proc/{p}/exe'); arg = open(f'/proc/{p}/cmdline').read().split('\0'); live = next(x[12:] for x in open(f'/proc/{p}/environ').read().split('\0') if x.startswith('ENGINE_LIVE='))
+        except (OSError, StopIteration): continue
+        if not exe.startswith(R + '/') or 'cityride' not in exe: continue
+        d = live + '/done'; now = time.time(); idle = now - os.stat(d).st_mtime if os.path.exists(d) and not os.path.exists(live + '/cmd') else 0
+        rss = next((int(l.split()[1]) >> 10 for l in open(f'/proc/{p}/status') if l.startswith('VmRSS')), 0); out.append(dict(pid=int(p), name=exe[len(R) + 1:].split('/')[0], city=os.path.basename(live), idle=idle, age=now - os.stat(f'/proc/{p}').st_mtime, rss=rss))
+    return out
+def card():
+    g = X.fromstring(subprocess.run(['nvidia-smi', '-q', '-x'], capture_output=True, text=True).stdout).find('gpu'); mb = lambda e: int(e.text.split()[0]) if e is not None and e.text[0].isdigit() else 0
+    return mb(g.find('fb_memory_usage/free')), g.find('utilization/gpu_util').text, {int(p.find('pid').text): mb(p.find('used_memory')) for p in g.iter('process_info')}
+def status():
+    free, use, by = card(); G = games(); m = {l.split(':')[0]: int(l.split()[1]) >> 20 for l in open('/proc/meminfo')}
+    for g in sorted(G, key=lambda g: g['name']): print(f"{g['name']:12} {g['city']:14} open {g['age'] / 60:.0f} min, " + (f"unused {g['idle'] / 60:.0f} min" if g['idle'] else 'working') + f", {g['rss'] / 1024:.1f} GB memory, {by.get(g['pid'], 0)} MB graphics")
+    print(f"{len(G)} of {MAX} games; load {os.getloadavg()[0]:.0f} of {os.cpu_count()}; memory free {m['MemAvailable']} of {m['MemTotal']} GB; graphics memory free {free} MB, card {use} busy")
+if what == 'status': status(); sys.exit()
+said = False; t0 = time.time(); lock = open(R + '/start.lock', 'w')
+def say(why):
+    global said
+    if not said: print(f'waiting for a place: {why} (games unused for {IDLE} min are closed; status shows them)', flush=True); said = True
+while True:   # one caller at a time looks for a place
+    try: fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB); break
+    except OSError: say('others are waiting too'); time.sleep(2)
+while True:
+    G = games(); full = len(G) >= MAX; free = card()[0]
+    if not full and free >= NEED: break
+    old = [g for g in G if g['idle'] > IDLE * 60]
+    if old: g = max(old, key=lambda g: g['idle']); print(f"closed {g['name']} {g['city']}, unused for {g['idle'] / 60:.0f} min", flush=True); os.kill(g['pid'], signal.SIGTERM); time.sleep(4); continue
+    if time.time() - t0 > 2400: sys.exit('no place after 40 min')
+    say(f'{len(G)} games are open' if full else f'only {free} MB of graphics memory free'); time.sleep(5)
+p = subprocess.Popen(sys.argv[6:], close_fds=True); time.sleep(4); fcntl.flock(lock, fcntl.LOCK_UN); sys.exit(p.wait())
+"""
+def box(what, *cmd, env=''):
+    r = subprocess.run(['ssh', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=15', HOST, f'mkdir -p {R}; {env} exec python3 - ' + ' '.join(shlex.quote(str(x)) for x in (R, MAX_GAMES, IDLE_MIN, NEED_MB, what, *cmd))], input=BOX, text=True)
+    if r.returncode: sys.exit(r.returncode)
+def live(args, quiet=False):
+    at = [f'--at={opt["city"]}'] if opt.get('city') else []; return ssh(f'{ENV}; export LIVE_BIN={P}/build/traced/run; cd {P} && python3 tools/live.py ' + ' '.join(shlex.quote(x) for x in args + at), quiet)
+if a[0] == 'status': box('status')
+elif a[0] == 'build': send(); build()
+elif a[0] == 'start':
+    if 'no-build' not in opt: send(); data(a[1]); build()
+    box('start', 'python3', f'{P}/tools/live.py', *a, *[f'--{k}={v}' for k, v in opt.items() if k in ('size', 'view')], env=f'{ENV}; export LIVE_BIN={P}/build/traced/run; cd {P};')
+elif a[0] == 'shaders':
+    if opt.get('only'): send()
+    else:
+        for d in ('shaders', 'engine/shaders'): rsync('-rlpc', '--exclude=/variants', f'{PORT}/{d}/', f'{HOST}:{P}/{d}/')
+    live(['shaders'])
+elif a[0] == 'shot':
+    from PIL import Image
+    import math
+    out = live(['shot', 'x', *a[2:], '--parts'] + [f'--{k}={v}' for k, v in opt.items() if k in ('settle', 'arrive')], True).split(); s, pics = out[0], out[1:]
+    with tempfile.TemporaryDirectory() as td:
+        rsync('-a', f'{HOST}:{os.path.dirname(pics[0])}/[0-9]*.png', td + '/'); ims = [Image.open(f'{td}/{os.path.basename(p)}').convert('RGB') for p in pics]
+    w, h = ims[0].size; n = 1 if len(ims) == 1 else 2; sheet = Image.new('RGB', (w * n, h * math.ceil(len(ims) / n)))
+    for i, im in enumerate(ims): sheet.paste(im, (i % n * w, i // n * h))
+    if 'w' in opt: sheet = sheet.resize((int(opt['w']), int(sheet.height * int(opt['w']) / sheet.width)))
+    sheet.save(a[1], quality=88); print(f'{a[1]} {len(ims)} views {s} s')
+elif a[0] == 'stop': live(a)
+elif a[0] == 'clean': ssh(f'for p in {P}/build/live/*/pid; do [ -e $p ] && i=$(cat $p) && case "$(readlink /proc/$i/exe)" in {D}/*) kill $i;; esac; done; sleep 1; rm -rf {D}'); print('removed')
+else: live(a + [f'--{k}={v}' for k, v in opt.items() if k in ('n', 'wait')])

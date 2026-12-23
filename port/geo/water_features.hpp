@@ -88,7 +88,7 @@ inline void addSheet(Geo& g, const Feature& sh, double seed) {  // water.ts:233
 inline void addPool(Geo& g, const Feature& pl) {  // water.ts:255 (earcut, not a fan: a pond that is not convex)
   const uint32_t first = g.count();
   std::vector<double> flat;
-  for (const XZp& q : pl.ring) { g.v(q.x, pl.y, q.z, 0, 0, {pl.colour[0], pl.colour[1], pl.colour[2], 1}); flat.push_back(q.x); flat.push_back(q.z); }
+  for (const XZp& q : pl.ring) { g.v(q.x, pl.y + q.dy, q.z, 0, 0, {pl.colour[0], pl.colour[1], pl.colour[2], 1}); flat.push_back(q.x); flat.push_back(q.z); }
   for (uint32_t k : earcut(flat, {})) g.m.indices.push_back(first + k);
 }
 

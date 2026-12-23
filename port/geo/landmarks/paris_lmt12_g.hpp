@@ -9,6 +9,7 @@
 #include "paris_monuments_common.hpp"
 #include "../jsnum.hpp"
 #include "../js_trig.hpp"
+#include "../painted_water.hpp"
 
 namespace geo {
 
@@ -77,7 +78,29 @@ constexpr double PI = 3.141592653589793;
 struct Pt { double x, z; };
 struct Seg { double x0, z0, x1, z1; };
 constexpr double BAL_base = 0.3, BAL_h = 0.65, BAL_rail = 0.14, BAL_w = 0.42, BAL_step = 0.55;
+TUNE(double, CONCORDE_POOL, 11); TUNE(double, CONCORDE_POOL_H, 0.42); TUNE(double, CONCORDE_JET_UP, 11); TUNE(double, CONCORDE_JET_IN, 2.85);
+/** PORT-ONLY: the stone pool round the foot (the city's own water there lies under the paving), the figures' jets up into the lower basin, the basins running over; and the figures bronze all through */
+inline void concordeWater(MeshBuilder& out, double cx, double cz, size_t vertex0) {
+  static const double BRONZE = surfaceTag("copper");   // untagged, faces this dark are taken for window glass (shaders/landmark-surface.gdshaderinc)
+  for (size_t i = vertex0 + 3; i < out.colors.size(); i += 4) if (out.colors[i - 3] < 0.4 && out.colors[i - 1] < 0.4) out.colors[i] = BRONZE;
+  const Rgb kerb{0.72, 0.69, 0.62}; const int N = 40; std::vector<P2> pool; auto at = [&](double a, double r) { return P2{cx + jsSin(a) * r, cz + jsCos(a) * r}; };
+  const double R = CONCORDE_POOL, H = CONCORDE_POOL_H;
+  for (int i = 0; i < N; i++) {
+    const double a = i * 2 * PI / N, b = (i + 1) * 2 * PI / N, m = (a + b) / 2, nx = jsSin(m), nz = jsCos(m); const P2 i0 = at(a, R), i1 = at(b, R), o0 = at(a, R + 0.55), o1 = at(b, R + 0.55); pool.push_back(i0);
+    const std::array<std::array<double, 2>, 4> U{{{0, 0}, {1, 0}, {1, 1}, {0, 1}}};
+    out.quad({{{o0.x, 0, o0.z}, {o1.x, 0, o1.z}, {o1.x, H, o1.z}, {o0.x, H, o0.z}}}, {nx, 0, nz}, U, kerb, FIXED);
+    out.quad({{{i1.x, 0, i1.z}, {i0.x, 0, i0.z}, {i0.x, H, i0.z}, {i1.x, H, i1.z}}}, {-nx, 0, -nz}, U, kerb, FIXED);
+    out.quad({{{o0.x, H, o0.z}, {o1.x, H, o1.z}, {i1.x, H, i1.z}, {i0.x, H, i0.z}}}, {0, 1, 0}, U, kerb, FIXED);
+  }
+  out.water.push_back(water::poolF(pool, H * 0.7, {0.10, 0.17, 0.17}));
+  for (int i = 0; i < 6; i++) { const double a = i * PI / 3 + 0.52; out.water.push_back(water::jetF({cx + jsSin(a) * 8.6, 1.5, cz + jsCos(a) * 8.6}, {-jsSin(a) * CONCORDE_JET_IN, CONCORDE_JET_UP, -jsCos(a) * CONCORDE_JET_IN}, 0.07, 0.2, true, 5.6)); }
+  for (int i = 0; i < 8; i++) { const double a = i * PI / 4; out.water.push_back(water::jetF({cx, 9.9, cz}, {jsSin(a) * 1.1, 3.2, jsCos(a) * 1.1}, 0.05, 0.2, true, 8.8)); }
+  for (int i = 0; i < 24; i += 2) for (int up = 0; up < 2; up++) {   // over the rims, a ribbon at every second lip
+    const double r = up ? 2.68 : 5.33, y = up ? 8.84 : 5.64, a = i * PI / 12, b = a + PI / 16; const P2 p = at(a, r), q = at(b, r); out.water.push_back(water::sheetF({q.x, y, q.z}, {p.x, y, p.z}, 0.25, up ? 3.2 : y - H * 0.7));
+  }
+}
 inline void fountain(MeshBuilder& out, double cx, double cz, const Rgb& gold, const Rgb& bronze) {  // place-concorde.ts:107
+  const size_t vertex0 = out.colors.size();
   const Rgb dark = shade(bronze, 0.8);
   const Rgb water{0.3, 0.42, 0.48};
   for (int i = 0; i < 6; i++) {
@@ -114,6 +137,10 @@ inline void fountain(MeshBuilder& out, double cx, double cz, const Rgb& gold, co
   prism(out, cx, cz, 8.7, 8.85, 2.6, 14, gold, FIXED, 2.65, false);
   prism(out, cx, cz, 8.72, 8.76, 2.55, 14, water, FIXED);
   prism(out, cx, cz, 8.76, 9.9, 0.32, 8, gold, FIXED, 0.08);
+  if (painted_water::ON) {   // PORT-ONLY: and each fountain on its own ground, 64 m from the obelisk's
+    const size_t w0 = out.water.size(); concordeWater(out, cx, cz, vertex0); double up = -1e9; if (painted_water::GROUND) for (int i = 0; i < 8; i++) up = std::max(up, painted_water::GROUND(cx + jsSin(i * PI / 4) * CONCORDE_POOL, cz + jsCos(i * PI / 4) * CONCORDE_POOL));
+    if (up > -1e8) { for (size_t i = vertex0 / 4 * 3 + 1; i < out.positions.size(); i += 3) out.positions[i] += up; for (size_t i = w0; i < out.water.size(); i++) if (out.water[i].hasLand) out.water[i].land += up; water::liftFrom(out.water, w0, up); }
+  }
 }
 inline void balustrade(MeshBuilder& out, double x0, double z0, double x1, double z1, const Rgb& c) {  // :147
   const double L = jsHypot({x1 - x0, z1 - z0});

@@ -28,6 +28,7 @@ class TramFleet {
   // one render frame: steps the trains by dt and draws the cars within range of `focus`
   void update(double dt, const std::vector<geo::sim::Obst>& vehicles, const std::vector<geo::sim::Obst>& walkers, geo::Point at, geo::Point focus,
               const std::function<double(double, double)>& groundAt);
+  void setEye(double x, double z);   // the camera: how much of a car is drawn goes by it, not by the rider
   void setBlobs(bp::Pool* p);   // life.ts:742 the blob under each car drawn (blobs_port.h)
   int nearNow() const;
   int nearMax() const;

@@ -448,21 +448,23 @@ vec3 surfaceLook(vec3 c, vec3 n, float sid, inout float gEmit, inout vec3 gBump)
   if (sid > 16.5) {
     // 17 BLOSSOM: a bed of flowers, its colour the bloom's, in a cell of about 22 cm: a plant to a cell, most with a bloom on the leaf.
     // Far off, the mix of the two. (After the museum's parterre carpet, courtyard_visualizer/garden.js)
-    vec2 q = p / 0.22;
+    const float BLOOM_CELL = 0.115;   // metres from one plant to the next: a rose is 8 to 10 cm across (22 cm made footballs of the bushes)
+    vec2 q = p / BLOOM_CELL;
     vec2 cell = floor(q);
     float best = 9.0;
-    float pick_l = 0.0;
+    float pick_l = 0.0; vec2 heart = vec2(0.0);
     for (float dx = -1.0; dx < 1.5; dx += 1.0) {
       for (float dz = -1.0; dz < 1.5; dz += 1.0) {
         vec2 o = cell + vec2(dx, dz);
         vec2 at = o + vec2(hash2(o), hash2(o + 17.0));
         float d = length(q - at);
-        if (d < best) { best = d; pick_l = hash2(o + 41.0); }
+        if (d < best) { best = d; pick_l = hash2(o + 41.0); heart = q - at; }
       }
     }
     vec3 leaf = vec3(0.045, 0.1, 0.035) * (0.7 + 0.7 * vnoise(p * 7.0));
-    float bloom = (1.0 - smoothstep(0.34, 0.5, best)) * step(0.22, pick_l);
-    vec3 near = mix(leaf, c * (0.8 + 0.5 * pick_l), bloom);
+    float turn = atan(heart.y, heart.x + 1e-5) + pick_l * 6.28, petal = 0.5 + 0.5 * sin(turn * 5.0 + best * 16.0);   // petals curled round the heart
+    float bloom = (1.0 - smoothstep(0.42, 0.5, best + 0.07 * petal)) * step(0.22, pick_l);
+    vec3 near = mix(leaf, c * (0.8 + 0.5 * pick_l) * (0.55 + 0.35 * smoothstep(0.0, 0.4, best) + 0.25 * petal), bloom);
     vec3 far = mix(leaf, c, 0.62) * (0.85 + 0.3 * vnoise(p * 0.9));
     return mix(far, near, nearFade(25.0, 80.0));
   }
@@ -704,6 +706,9 @@ float laceKeep(vec2 uv) {
   return max(gap * step(dl, el) * wl / el, step(df, ef) * wf / ef);
 }
 
+#include "./clipped-leaves.gdshaderinc"   // what clipped hedges and topiary are made of
+#include "./landmark-surface.gdshaderinc"   // what the custom buildings are made of
+
 void vertex() {
   vec4 bjs_pos = vec4(0.0);
   vec3 position = VERTEX;
@@ -733,7 +738,7 @@ void vertex() {
 }
 
 void fragment() {
-  vec3 gx_ = dFdx(vWorld), gy_ = dFdy(vWorld);
+  vec3 gx_ = dFdx(vWorld), gy_ = dFdy(vWorld); vec2 ux_ = dFdx(vUV), uy_ = dFdy(vUV); float bend_ = length(fwidth(vNormal));
   vec4 bjs_out = vec4(0.0);
   float gEmit = 0.0;
   vec3 gBump = vec3(0.0);
@@ -752,29 +757,21 @@ void fragment() {
       if (bayer4(FRAGCOORD.xy) > mix(0.3, 0.8, edgeOn * edgeOn)) discard;
     }
   }
-  // a surface a builder asked for, in any static material; the automatic pale-stone look only on the monuments
-  vec3 base = vSurface > 0.5 ? surfaceLook(vColour.rgb, n, vSurface, gEmit, gBump) : marine > 0.5 ? marineLook(vColour.rgb, n, vUV.y) : stone > 0.5 ? dressed(vColour.rgb, n) : vColour.rgb;
-  // a carved surface's own bent normal (the LOUVRE), for the smooth share of the sun and the sky only: the banded step stays
-  // on the face's normal, or every carving near the band would speckle
-  vec3 nb = normalize(n + gBump);
-  bool hide = vSurface > 23.5 && vSurface < 24.5; vec3 v = -normalize(vView); float lum = dot(vColour.rgb, vec3(0.3, 0.59, 0.11));
-  // how rough each surface is (SURFACES ids): brick 2, granite 3, terracotta 4, concrete 5, glass 6, metal 7, stucco 8, copper 9, tile 10, clapboard 11 ...
-  float sid = vSurface, rough = sid > 23.5 ? mix(0.35, 0.8, smoothstep(0.1, 0.45, lum)) : sid > 14.5 && sid < 15.5 ? 0.3 : sid > 8.5 && sid < 9.5 ? 0.55 : sid > 5.5 && sid < 7.5 ? 0.35 : sid > 2.5 && sid < 4.5 ? 0.4 : sid > 0.5 ? 0.88 : stone > 0.5 ? 0.85 : 0.62;
-  TrMat m = tr_mat(tr_lin(base), marine > 0.5 ? 0.35 : rough); if (hide) m.f0 = 0.03;
-  if (flood > 0.5 && night > 0.0) m.shine += m.alb * vec3(1.0, 0.76, 0.46) * (0.55 * (1.0 - abs(n.y)) * (0.45 + 0.55 * max(dot(n, v), 0.0)) * night) * tr_unexpose;   // monuments are floodlit
-  if (stone > 0.5 || flood > 0.5 || sid > 0.5) {
-    float hi = max(vColour.r, max(vColour.g, vColour.b)), sat = (hi - min(vColour.r, min(vColour.g, vColour.b))) / max(hi, 0.01); int k = -1; float size = 1.8, much = 0.6, bump = 0.6;
-    if (sid > 0.5) { if (sid < 1.5) k = 0; else if (sid > 7.5 && sid < 8.5) { k = 1; size = 2.6; } else if (sid > 4.5 && sid < 5.5) { k = 6; size = 3.0; } else if (sid > 13.5 && sid < 14.5) { k = 4; much = 0.35; } else if (sid > 8.5 && sid < 10.5 || sid > 6.5 && sid < 7.5) { k = 3; bump = 0.35; } }
-    else if (lum > 0.42 && sat < 0.35) k = 0; else if (abs(n.y) > 0.25 && sat < 0.35 && lum > 0.2) { k = 3; bump = 0.4; m.rough = 0.5; } else if (sat < 0.35 && lum > 0.26) k = 6;
-    if (k >= 0) tr_scan(k, size, much, bump, vWorld, gx_, gy_, n, m.alb, nb, m.rough);
+  bool hide = vSurface > 23.5 && vSurface < 24.5, land = stone > 0.5 || flood > 0.5; vec3 v = -normalize(vView), nb = n; float lum = dot(vColour.rgb, vec3(0.3, 0.59, 0.11)), sid = vSurface;
+  TrMat m = tr_mat(tr_lin(vColour.rgb), 0.62); vec2 lean = vec2(0.0); int kind = 0; float polish = 0.0;
+  bool clipped = sid > 15.5 && sid < 16.5; if (clipped) { if (!cl_look(vColour.rgb, vWorld, n, v, gx_, gy_, bend_, bayer4(FRAGCOORD.xy), m, nb)) discard; kind = 9; }
+  bool palace = sid > 0.5 && sid < 1.5 && vUV.x < -5000.0;   // the Louvre's own carving (louvre())
+  if (!clipped && marine < 0.5 && !palace && (land || sid > 0.5)) { lmFace(n, gx_, gy_, ux_, uy_, bend_); kind = lmLook(sid, vColour.rgb, land, stone > 0.5, gx_, gy_, m, lean); }
+  if (kind == 1) { nb = normalize(n + lT * lean.x + lB * lean.y); polish = m.coat; m.coat = 0.0; }
+  else if (kind == 0) {   // planting, rock, mosaics, nets, boats, the Louvre: as the builders' library has them
+    vec3 base = sid > 0.5 ? surfaceLook(vColour.rgb, n, sid, gEmit, gBump) : marine > 0.5 ? marineLook(vColour.rgb, n, vUV.y) : vColour.rgb;
+    nb = normalize(n + gBump); m.alb = tr_lin(base); m.rough = marine > 0.5 ? 0.35 : hide ? mix(0.35, 0.8, smoothstep(0.1, 0.45, lum)) : sid > 14.5 && sid < 15.5 ? 0.3 : sid > 0.5 ? 0.88 : 0.62; if (hide) m.f0 = 0.03;
+    if (palace) { lmFace(n, gx_, gy_, ux_, uy_, bend_); lS = vec2(1e3); vec2 l2 = vec2(0.0); vec3 c2 = m.alb; float r2 = 0.86; vec2 blk = floor(vec2(lP.x / LV_BLOCK + hash2(vec2(floor(lP.y / LV_COURSE), 9.7)), lP.y / LV_COURSE)); lmScan(2, 1.5, LM_STONE_SCAN, LM_STONE_BUMP, 0.15, vec2(hash2(blk), hash2(blk + 3.0)), gx_, gy_, c2, l2, r2); m.alb = lmWeather(c2, 0.55, 0.8); m.rough = r2; nb = normalize(nb + lT * l2.x + lB * l2.y); }
   }
-  // a builder's window: a dark, cool pane painted on a landmark is glass, with a dim room or a lit one behind it
-  float pane = (stone > 0.5 || flood > 0.5) && vSurface < 0.5 && vColour.a < 0.01 ? smoothstep(0.30, 0.20, lum) * smoothstep(0.98, 1.06, vColour.b / max(vColour.r, 0.004)) * smoothstep(0.7, 0.4, abs(n.y)) : 0.0;
-  vec3 lit = tr_lit(m, vWorld, n, nb, v);
-  if (pane > 0.01) {
-    vec2 fp = faceCoords(n), cell = floor(fp / vec2(2.4, 3.6)); float k = hash2(cell + floor(n.xz * 5.0) * 7.0); vec3 room = mix(vec3(0.03, 0.026, 0.022), vec3(0.34, 0.31, 0.26), step(0.62, k) * 0.8) * tr_ambient(vWorld, n) + step(0.45, fract(k * 7.7)) * night * tr_warm(fract(k * 13.1)) * 0.4;
-    vec3 np = normalize(n + (vec3(hash2(cell), hash2(cell + 3.0), hash2(cell + 6.0)) - 0.5) * 0.014); lit = mix(lit, tr_pane(vWorld, n, np, v, room, vec3(1.0), 0.09), pane);
-  }
+  if (flood > 0.5 && night > 0.0) m.shine += m.alb * vec3(1.0, 0.76, 0.46) * (lmFlood(sid < 0.5 || palace, (1.0 - abs(n.y)) * (0.55 + 0.45 * max(dot(nb, v), 0.0))) * smoothstep(0.6, 1.0, night)) * tr_unexpose;   // monuments are floodlit
+  vec3 lit;
+  if (kind > 1 && !clipped) { vec3 fr; float framed; lit = lmGlass(vColour.rgb, kind == 3, v, night, fr, framed); if (framed > 0.003) { m.alb = fr; m.rough = 0.5; m.shine = vec3(0.0); lit = mix(lit, tr_lit(m, vWorld, n, n, v), framed); } }
+  else { lit = tr_lit(m, vWorld, n, nb, v); if (polish > 0.02) { float F = polish * (0.05 + 0.95 * pow(1.0 - max(dot(n, v), 0.0), 5.0)); vec3 np = normalize(mix(n, nb, 0.15)), r = reflect(-v, np); if (dot(r, n) < 0.02) r = normalize(r + n * (0.04 - dot(r, n))); lit = lit * (1.0 - F) + tr_mirror(vWorld + n * 0.15, r) * F; } }
   if (tMir > 0.003) { vec3 r = reflect(-v, tMirN); if (dot(r, n) < 0.02) r = normalize(r + n * (0.04 - dot(r, n))); lit += tMir * tMirC * tr_mirror(vWorld + n * 0.15, r); }
   lit = mix(lit, tr_show(vColour.rgb) * mix(1.0, EMIT_GAIN_BULB, night), vColour.a * (0.35 + 0.65 * night));   // a lamp head, a headlight, a signal
   if (gEmit > 0.0) { float k = hash2(floor(vUV + 0.001) + floor(n.xz * 7.0) * 13.0 + 5.0); lit = mix(lit, (k < 0.2 ? vec3(0.75, 0.88, 1.0) : mix(vec3(1.0, 0.62, 0.3), vec3(1.0, 0.8, 0.52), k)) * (0.3 + 0.5 * hash2(floor(vUV) + 3.3)), gEmit); }

@@ -3,6 +3,7 @@
 // zcheck, the window debug hooks; groundOccluder (needs waterLookup/waterLevels/wholeWater, not ported). Module-level state
 // (MODEL_MEMO, RIGID, LAMP_SINK, SKIPPED, distantChunks, offDeck, GROUND_STRIDE) is inline globals; WeakMaps keyed by builder address.
 #pragma once
+#include "furniture_marks.hpp"
 #include "tune.hpp"
 #include <algorithm>
 #include <array>
@@ -327,8 +328,9 @@ inline std::map<std::string, std::string> LAMPS_PLACED_AT;                      
 inline void placeModel(MeshBuilder& out, const Model& model, double x, double y, double z, double heading) {
   if (offDeck && offDeck(x, z)) return;
   auto mit = MODEL_MEMO.find(&model);
-  if (mit == MODEL_MEMO.end()) { mit = MODEL_MEMO.emplace(&model, MeshBuilder()).first; model.build(mit->second); }
+  if (mit == MODEL_MEMO.end()) { mit = MODEL_MEMO.emplace(&model, MeshBuilder()).first; model.build(mit->second); fine::built(mit->second); }
   const MeshBuilder& tmp = mit->second;
+  fine::carry(tmp, out, x, y, z, heading);   // (port) furniture_marks.hpp
   const size_t base = out.positions.size() / 3;
   const double cos_ = std::cos(heading);
   const double sin_ = std::sin(heading);
@@ -342,7 +344,7 @@ inline void placeModel(MeshBuilder& out, const Model& model, double x, double y,
   for (double v : tmp.colors) out.colors.push_back(v);
   for (uint32_t idx : tmp.indices) out.indices.push_back((uint32_t)base + idx);
   auto ta = AFFICHES.find(&tmp);
-  { auto r = RIGID.find(&out); if (r != RIGID.end()) {
+  { auto r = RIGID.find(&out); if (r != RIGID.end() && !tmp.positions.empty()) {
       r->second.push_back({(double)base, (double)(tmp.positions.size() / 3), x, z});
       INSTANCES[&out].push_back({&model, x, y, z, heading, base, tmp.positions.size() / 3, ta != AFFICHES.end() && !ta->second.empty()});  // native-only: instance table for MultiMesh
   } }

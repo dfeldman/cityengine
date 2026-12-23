@@ -13,6 +13,7 @@
 #include <set>
 #include "city_buildings.hpp"
 #include "signs.hpp"
+#include "tile_full.hpp"
 
 using namespace geo;
 namespace sg = geo::signs;
@@ -52,24 +53,29 @@ static const Spot6 SPOTS[] = {
 
 /** the walls and the signs of the tiles round (tx, tz), as the game builds them (buildings_step, signs.hpp) */
 struct Area {
-  CityData city;
+  CityData city; TilePrep prep;
   std::unique_ptr<BuildingsEnv> env;
   sg::RegionSigns reg;
   std::map<double, std::vector<DrawnWall>> walls;
   pois::Index places;
   std::string id;
-  Area(const std::string& id_, double lat, double lon, int reach) : id(id_) {
+  poi_fronts::Decider decider; double buildMs = 0; long verts = 0;  // the middle tiles' building step
+  Area(const std::string& id_, double lat, double lon, int reach, const pois::Index* dec = nullptr) : id(id_) {
+    if (!std::getenv("NOPREPARE")) prep.install(city, ".", id);  // (the tiles as the game reads them)
     city.setup(".", id);
     const Point p = city.proj->toLocal({lat, lon});
     const int tx = (int)std::floor(p.x / city.TILE), tz = (int)std::floor(p.z / city.TILE);
     city.ingest(city.readAll(tx, tz, reach + 2));
     env.reset(new BuildingsEnv()); env->city = &city;
     env->drawn = &walls;
+    reg = sg::regionSigns(city.regions, city.regionId);
+    if (dec) { decider.init(*dec, reg.roadPaint == "paris", reg.palettes); env->poi = &decider; }
     for (int dz = -reach - 1; dz <= reach + 1; dz++) for (int dx = -reach - 1; dx <= reach + 1; dx++) {
       std::map<std::string, MeshBuilder> byStyle;
+      const auto t0 = std::chrono::steady_clock::now();
       buildingsStep(*env, tileKeyStr(tx + dx, tz + dz), byStyle, {}, [](const BuildingCall&, const std::exception&) {});
+      if (std::abs(dx) <= reach && std::abs(dz) <= reach) { buildMs += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count(); for (auto& kv : byStyle) verts += (long)kv.second.vertexCount(); }
     }
-    reg = sg::regionSigns(city.regions, city.regionId);
     std::ifstream f("public/cities/" + id + "/pois.bin", std::ios::binary);
     if (f) places.parse(std::string(std::istreambuf_iterator<char>(f), {}));
     centreX = tx; centreZ = tz;
@@ -77,7 +83,7 @@ struct Area {
   int centreX = 0, centreZ = 0;
   sg::Result signs(const sg::Signs& S, int tx, int tz, const pois::Index* ix, sg::TileIn* used = nullptr) {
     const std::string key = tileKeyStr(tx, tz);
-    sg::TileIn tin; tin.key = key; tin.places = ix;
+    sg::TileIn tin; tin.key = key; tin.places = ix; const auto fronts = decider.get(key); if (fronts && ix == decider.places) tin.fronts = fronts.get();
     if (const TileData* own = city.tileAt(key)) { tin.pois = &own->pois; tin.landmarks = &own->landmarks; }
     std::set<double> seen;
     for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) if (const TileData* t = city.tileAt(tileKeyStr(tx + dx, tz + dz))) {
@@ -154,11 +160,11 @@ static int report() {
       // the drawn shop bays on street walls of this tile's own buildings
       std::vector<PackedEdge> surf; for (const PackedEdge* e : tin.edges) if (onSurface(*e)) { surf.push_back(*e); if (e->foot && e->name && !e->name->empty()) surf.back().foot = false; }
       const StreetIndex streets = streetIndex(surf);
-      const sg::OpenFront open(streets, tin.buildings);
+      const OpenFront open(streets, tin.buildings);
       const TileData* own = a.city.tileAt(tin.key);
       if (own) for (const PackedBuilding& b : own->buildings) {
         auto w = a.walls.find(b.id);
-        if (w != a.walls.end()) for (const sg::Bay& y : sg::streetBays(w->second, open)) if (y.drawn) t[0].bays++;
+        if (w != a.walls.end()) for (const sg::Bay& y : sg::streetBays(w->second, [&]() -> const OpenFront& { return open; })) if (y.drawn) t[0].bays++;
       }
     }
     std::printf("%-18s %6ld | %6ld %5ld %5ld      | %6ld %5ld %5ld   (signs %.0f -> %.0f ms, %zu places loaded)\n", s.label, t[0].bays,
@@ -242,7 +248,7 @@ int main(int argc, char** argv) {
     std::set<std::pair<const DrawnWall*, long>> at;
     std::multiset<std::string> used;
     for (const sg::Hung& h : r.hung) {
-      if (!h.real) { check(h.trade.empty(), "an invented shop has no trade"); continue; }
+      if (!h.real) { check(!h.trade.empty(), "a shop nobody knows has a trade and no brand (poi_bays.hpp)"); continue; }
       claimed++;
       check(!h.trade.empty(), "a real place has its trade");
       if (h.oldWay) continue;  // (no promise of side)
@@ -251,7 +257,7 @@ int main(int argc, char** argv) {
       // one place a board, and near where it is
       bool near = false;
       for (const pois::Poi* p : a.places.within(h.spot.x - 22, h.spot.z - 22, h.spot.x + 22, h.spot.z + 22))
-        if (p->name == h.name && p->trade == h.trade && sg::poiFaces(*p, h.spot.nx, h.spot.nz)) near = true;
+        if (p->name == h.name && p->trade == h.trade && poiFaces(*p, h.spot.nx, h.spot.nz)) near = true;
       check(near, "a board is near its place, on the side of its street: " + h.name);
     }
   }

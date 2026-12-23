@@ -56,6 +56,7 @@ inline void bartEntrance(MeshBuilder& out) {  // sf/furniture.ts:23
   box(out, px, 3.55, pz + 0.31, 0.18, 0.1, 0.005, {0.96, 0.96, 0.96}, EMIT);
 }
 inline void sfTrashCan(MeshBuilder& out) {  // sf/furniture.ts:79
+  if (fine::mark(out, fine::SF_BIN)) return;   // (port) furniture_fine.hpp
   const Rgb green{0.1, 0.27, 0.17};
   box(out, 0, 0.5, 0, 0.3, 0.5, 0.3, green, surfaceTag("metal"));
   box(out, 0, 1.04, 0, 0.32, 0.05, 0.32, green, FIXED);
@@ -63,6 +64,7 @@ inline void sfTrashCan(MeshBuilder& out) {  // sf/furniture.ts:79
   box(out, 0, 0.85, 0.31, 0.18, 0.06, 0.02, {0.03, 0.05, 0.04}, FIXED);
 }
 inline void chainBollard(MeshBuilder& out) {  // sf/furniture.ts:88
+  if (fine::mark(out, fine::POTELET, 0, 0, 0, 0, {0.12, 0.16, 0.15}, {0.12, 0.16, 0.15}, 0.91)) return;   // (port)
   const Rgb iron{0.12, 0.16, 0.15};
   box(out, 0, 0.42, 0, 0.07, 0.42, 0.07, iron, FIXED);
   box(out, 0, 0.87, 0, 0.09, 0.04, 0.09, iron, FIXED);
@@ -368,12 +370,14 @@ inline const Rgb STONE{0.8, 0.77, 0.7}, DARK_STONE{0.62, 0.6, 0.55}, BRONZE{0.24
 struct Picker { uint32_t h; double operator()() { h = (uint32_t)imul((double)(h ^ (h >> 15)), 0x2c1b3c6d) + 0x9e3779b9u; return (double)h / 4294967296.0; } };
 inline Picker picker(double seed) { return Picker{toUint32(seed)}; }
 inline void litterHoop(MeshBuilder& out) {  // :20
+  if (fine::mark(out, fine::HOOP_BIN)) return;   // (port)
   const Rgb steel{0.2, 0.28, 0.24};
   box(out, 0, 0.5, -0.24, 0.022, 0.5, 0.022, steel, FIXED);
   prism(out, 0, 0, 0.92, 0.95, 0.225, 10, steel);
   prism(out, 0, 0, 0.3, 0.92, 0.13, 10, {0.62, 0.74, 0.55}, FIXED, 0.21);
 }
 inline void cageBin(MeshBuilder& out) {  // :35
+  if (fine::mark(out, fine::CAGE_BIN)) return;   // (port)
   const Rgb steel{0.72, 0.73, 0.72}, sack{0.9, 0.91, 0.91};
   const int N = 10;
   auto at = [&](int k, double r, double y) -> V3 { const double a = ((double)k / N) * M_PI * 2; return {jsSin(a) * r, y, jsCos(a) * r}; };

@@ -163,10 +163,12 @@ static void begin() {
 }
 // ---- a new ride inside the running game: a setting that the tiles are built with, or another city ----
 static bool again = false; static std::string againCity;
+void whoStep(const std::string& spec) { if (s.ride) who(s.ride, spec); }
+void goStep(double x, double z) { if (s.ride) std::printf("GO %.0f,%.0f %s\n", x, z, s.ride->go_to_xz(x, z) ? "ok" : "no street"); }
 bool look(const std::string& spec) {
-  if (!s.ride) return false; auto& L = s.ride->lookCam; if (spec == "off") { L.on = false; return true; } L.car = 0; std::stringstream in(spec); std::string kv;
+  if (!s.ride) return false; auto& L = s.ride->lookCam; if (spec == "off") { L.on = false; return true; } L.car = 0; L.y = NAN; std::stringstream in(spec); std::string kv, named; int nth = 0;
   const std::map<std::string, double*> K = {{"x", &L.x}, {"z", &L.z}, {"aim", &L.aim}, {"dist", &L.dist}, {"bearing", &L.bearing}, {"up", &L.up}, {"fov", &L.fov}, {"car", &L.car}};
-  while (in >> kv) { const size_t e = kv.find('='); const auto k = K.find(kv.substr(0, e)); if (e == std::string::npos || k == K.end()) return false; *k->second = std::atof(kv.c_str() + e + 1); } L.on = true; if (!s.noHud) setHidden(true); hudHint(false); return true;
+  while (in >> kv) { const size_t e = kv.find('='); if (kv.rfind("who=", 0) == 0) { named = kv.substr(4); continue; } if (kv.rfind("nth=", 0) == 0) { nth = std::atoi(kv.c_str() + 4); continue; } const auto k = K.find(kv.substr(0, e)); if (e == std::string::npos || k == K.end()) return false; *k->second = std::atof(kv.c_str() + e + 1); } L.on = true; followNamed(named, nth); if (!s.noHud) setHidden(true); hudHint(false); return true;
 }
 void pad(double bars, double brake) { static double was = 0; if (!s.ride || !s.ride->is_ready() || s.ride->get_paused()) return; if (bars != 0 || was != 0) s.ride->bars(was = bars); s.ride->brake(brake); }   // free rider: a pad's stick and left trigger
 bool padMenus() { return !s.ride || s.ride->get_paused() || mapOn() || menu::isOpen(); }
@@ -225,7 +227,7 @@ void start(int argc, char** argv) {
 }
 bool step(double dt) {
   { static int n = 0; if (++n % 30 == 0) tune::poll(tuneRead); }
-  if (film::on()) dt = film::before(s.ride, dt); if (again) renew(); ui::frame(); SceneTree* t = SceneTree::get(); t->root->set_size(Vector2i(A.w, A.h)); const uint64_t u0 = Time::get_singleton()->get_ticks_usec(); t->process(dt); const double stepMs = (Time::get_singleton()->get_ticks_usec() - u0) / 1000.0;
+  if (film::on()) dt = film::before(s.ride, dt); if (again) renew(); followStep(s.ride); ui::frame(); SceneTree* t = SceneTree::get(); t->root->set_size(Vector2i(A.w, A.h)); const uint64_t u0 = Time::get_singleton()->get_ticks_usec(); t->process(dt); const double stepMs = (Time::get_singleton()->get_ticks_usec() - u0) / 1000.0;
   frameTimes(dt, stepMs, s.rideSmoke > 0 && s.n > 1); if (A.mode != HEADLESS) { toolsStep(dt); if (s.rideMode && !A.test && !packing) loadingStep(s.ride, dt); }
   if (packing) packStep(); else if (s.rideMode) rideStep(); else flyStep(dt); settings::step(); if (s.rideMode && s.ride) options::tick(dt, stepMs + eng::stats.cpuMs, s.ride->is_ready() && !loadingUp() && !mapOn() && !s.ride->get_paused() && !film::on());
   if (s.framesAfter > 0 && ++s.framesAfter == 8) s.pendingShot = s.shot;

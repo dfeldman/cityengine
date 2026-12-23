@@ -152,7 +152,7 @@ void CityPort::_job() {
     if (city.index["origin"].type == Json::Obj) setHandOrigin({city.index["origin"]["lat"].n, city.index["origin"]["lon"].n});
     BuildingsEnv env; env.city = &city;
     gp::GroundBuilder ground; ground.landmarksOn = ground_landmarks;
-    if (!simple_shader) { ground.init(city, root); ground.ingestAll(city); R.paris = ground.paris; env.coversBuilding = ground.coversBuildingFn(); env.housesLayer = ground.houses.on(); }
+    if (!simple_shader) { ground.init(city, root); ground.ingestAll(city); R.paris = ground.paris; env.coversBuilding = ground.coversBuildingFn(); env.housesLayer = ground.houses.on(); env.poi = ground.signs.decider(); }
     vp::VegShared veg;
     if (!simple_shader) { veg.init(city, root); if (!veg.error.empty()) UtilityFunctions::printerr(String("CityPort veg: ") + veg.error.c_str()); }
     R.nTiles = (long)city.tiles.size();

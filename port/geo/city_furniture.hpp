@@ -141,7 +141,7 @@ struct FurnitureOut {
 inline void furnitureS10S11(City& c, TileBuild& T, FurnitureOut& F) {
   MeshBuilder& furniture = F.furniture;
   AFFICHES.erase(&furniture); LAMP_SINK.erase(&furniture); RIGID[&furniture] = {};
-  if (glowWanted()) LAMP_SINK[&furniture] = {};  // city.ts:4918 `if (glowWanted()) LAMP_SINK.set(furniture, [])` (lamp_glow.hpp; NIGHT is 0 unless the caller sets LAMP_NIGHT)
+  if (glowWanted() || LAMP_PLACES) LAMP_SINK[&furniture] = {};  // city.ts:4918 `if (glowWanted()) LAMP_SINK.set(furniture, [])` (lamp_glow.hpp; NIGHT is 0 unless the caller sets LAMP_NIGHT)
   const Json& R = c.region;
   const Json& RF = R["furniture"];
   const Json& PF = R["pointFurniture"];

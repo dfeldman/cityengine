@@ -1,5 +1,5 @@
 // app/sound.cpp — see sound.hpp. WebAudio's envelopes (sfx.ts note) mixed by hand into sokol_audio's stream.
-#ifdef ENGINE_NULL
+#if defined(ENGINE_NULL) || (defined(__linux__) && !defined(__EMSCRIPTEN__))   // (the Linux build has no window, and so no sound)
 #define SOKOL_DUMMY_BACKEND
 #endif
 #if !defined(__APPLE__) || defined(ENGINE_NULL)

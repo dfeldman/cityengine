@@ -1,0 +1,38 @@
+// furniture_marks.hpp — PORT-ONLY: the places of the well modelled street and park furniture (furniture_fine.hpp). While somebody collects (Collect), the builders of paris_furniture.hpp,
+// us_furniture.hpp, street_extras.hpp, models.hpp, terraces.hpp and paris_venues_gardens.hpp leave a mark (kind, place, colours) beside their builder instead of laying boxes; placeModel carries the marks
+// from a model to the street's mesh, and godot/src/furniture_port.h draws them, near and far. Nobody collecting (the goldens, previews): the TS's own shapes, unchanged.
+#pragma once
+#include <array>
+#include <cmath>
+#include <cstdint>
+#include <unordered_map>
+#include <vector>
+
+namespace geo {
+struct MeshBuilder;
+namespace fine {
+enum Kind : int { CHAIR = 0, ARMCHAIR, RECLINER, PARIS_BENCH, SF_BENCH, PLANK_BENCH, STEEL_BENCH, STEEL_BACK_BENCH, STONE_BENCH, BISTRO_CHAIR, BISTRO_TABLE, METAL_CHAIR, PLANTER, FLOWER_BOX = PLANTER + 4, CAGE_BIN = FLOWER_BOX + 4, HOOP_BIN, SF_BIN,
+  POSTE_BOX, USPS_BOX, HORODATEUR, METER, PARIS_SHELTER, SF_SHELTER, POTELET, HYDRANT, KINDS };
+using Tint = std::array<double, 3>;
+/** a piece at x, y, z facing yaw (+z ahead at 0); a, b: its two colours, where its kind takes them; tall: height, of its own */
+struct Mark { int kind = 0; double x = 0, y = 0, z = 0, yaw = 0; Tint a{1, 1, 1}, b{1, 1, 1}; double tall = 1; };
+inline thread_local bool collecting = false;
+inline thread_local std::unordered_map<const MeshBuilder*, std::vector<Mark>> MARKS;
+inline std::unordered_map<const MeshBuilder*, std::vector<Mark>> MEMO;      // what placeModel's memoised models noted when they were built (it lives and is guarded as MODEL_MEMO is)
+struct Collect { bool was; explicit Collect(bool on) : was(collecting) { collecting = on; MARKS.clear(); } ~Collect() { collecting = was; MARKS.clear(); } };
+/** true: the piece is noted, the caller lays nothing */
+inline bool mark(const MeshBuilder& out, int kind, double x = 0, double y = 0, double z = 0, double yaw = 0, Tint a = {1, 1, 1}, Tint b = {1, 1, 1}, double tall = 1) { if (!collecting) return false; MARKS[&out].push_back({kind, x, y, z, yaw, a, b, tall}); return true; }
+/** placeModel: a model has just been built into its memo */
+inline void built(const MeshBuilder& memo) { const auto it = MARKS.find(&memo); if (it == MARKS.end()) MEMO.erase(&memo); else { MEMO[&memo] = std::move(it->second); MARKS.erase(it); } }
+inline void place(std::vector<Mark> q, const MeshBuilder& to, double x, double y, double z, double heading) { const double c = std::cos(heading), s = std::sin(heading); auto& o = MARKS[&to]; for (Mark& m : q) { const double px = m.x, pz = m.z; m.x = x + px * c + pz * s; m.y += y; m.z = z - px * s + pz * c; m.yaw += heading; o.push_back(m); } }
+/** placeModel: what the model noted, placed with it into `to` */
+inline void carry(const MeshBuilder& memo, const MeshBuilder& to, double x, double y, double z, double heading) { if (!collecting) return; const auto it = MEMO.find(&memo); if (it != MEMO.end()) place(it->second, to, x, y, z, heading); }
+/** the same for a loose part (terraces.hpp stamp) */
+inline void along(const MeshBuilder& part, const MeshBuilder& to, double x, double y, double z, double heading) { if (!collecting) return; const auto it = MARKS.find(&part); if (it != MARKS.end()) place(it->second, to, x, y, z, heading); }
+/** a builder that may stand where an earlier one stood in memory */
+inline void fresh(const MeshBuilder& b) { MARKS.erase(&b); }
+inline std::vector<Mark> take(const MeshBuilder& of) { const auto it = MARKS.find(&of); if (it == MARKS.end()) return {}; std::vector<Mark> q = std::move(it->second); MARKS.erase(it); return q; }
+/** a whole number from a seed, 0 .. n - 1 */
+inline int pick(double seed, int n) { uint32_t h = (uint32_t)(int64_t)std::floor(seed * 16) * 2654435761u; h ^= h >> 15; h *= 0x85ebca6bu; h ^= h >> 13; return (int)(h % (uint32_t)n); }
+}  // namespace fine
+}  // namespace geo

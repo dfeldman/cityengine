@@ -108,6 +108,7 @@ inline Info partInfo(const std::string& name, const std::string& mat) {
   if (mat == "facade:brutalist:pavement" || mat == "facade:brutalist:ground") { i.cls = GROUND; i.kind = PAVEMENT; i.pri = mat == "facade:brutalist:pavement" ? 9 : 1; i.r = 0.89f; i.g = 0.89f; i.b = 0.87f; return i; }
   if (mat == "water") { i.cls = GROUND; i.kind = WATER; i.pri = 10; i.plain = true; i.r = 0.16f; i.g = 0.22f; i.b = 0.22f; return i; }
   if (mat == "cartoonStatic") { if (starts(name, "courts:")) { i.cls = GROUND; i.kind = PAVED; i.pri = 6; } else i.cls = starts(name, "lmextruded:") || starts(name, "ivy:") ? SKIP : starts(name, "skyline:") ? SOLID : THIN; return i; }
+  if (mat == "furniture") { i.cls = THIN; i.plain = true; i.r = 0.24f; i.g = 0.28f; i.b = 0.22f; return i; }   // furniture_port.h (its vertex colours are a code)
   if (mat == "cartoonDeck" || mat == "cartoonBridge") { i.cls = DECK; return i; }
   if (mat == "cartoonLandmark" || mat == "cartoonLandmarkPlain") { i.cls = SOLID; i.pri = LANDMARK; return i; }
   if (mat == "cartoonQuay" || mat == "rockFace" || mat == "cartoonBoat") { i.cls = SOLID; if (mat == "rockFace") { i.r = 0.45f; i.g = 0.43f; i.b = 0.4f; } return i; }
@@ -379,7 +380,7 @@ class TileRaster {
         if (depth > 0) {   // (what stands on a bridge, a lamp or a viaduct's column, ends at its deck: down to the river it was a black pillar in every reflection)
           float deckY = -1e9f, low = topY; for (Hit* h = h0; h < h1; h++) { if (h->cls == DECK && h->up && h->y < topY + 0.3f && h->y > stand) deckY = std::max(deckY, h->y); if (h->cls == cls && h->up) low = std::min(low, h->y); }
           const bool onDeck = deckY > -1e8f && low > deckY - 0.4f; if (onDeck) sp.push_back({std::min(deckY, topY - 0.1f), topY, col, cov}); else sp.push_back({(float)floor, topY, col, cov});
-          if (!onDeck) if (cls == SOLID && lm && topY > gy + HANG) opens.push_back({cx, cz, topY, (float)gy}); }
+          if (!onDeck) if (cls == SOLID && lm && (topY > gy + HANG || ((b.v[2][k] & 7) == WATER && topY > gy + 1))) opens.push_back({cx, cz, topY, (float)gy, (b.v[2][k] & 7) == WATER}); }
       }
       // decks: any underside closes; without one they are DECK_THICK thick
       const size_t firstDeck = sp.size();
@@ -411,23 +412,28 @@ class TileRaster {
   }
   // A landmark's top drawn without an underside (the cap of the Eiffel Tower) would stand on the ground as a pillar. Its cells are gathered into bodies; one whose own walls end
   // high up, with nothing standing round it to carry it (a dome's drum on a nave has that), hangs: it becomes a deck from the foot of its walls.
-  struct Open { int x, z; float top, gy; }; std::vector<Open> opens;
+  struct Open { int x, z; float top, gy; bool wet; };   // wet: over water, where a bridge's ribs and struts each end with their own sides (a pier's sides go down)
+  std::vector<Open> opens;
   void float_(std::map<int64_t, std::unique_ptr<Block>>& bl) {
     if (opens.empty()) return;
     const auto cell = [&](int x, int z, int& k) -> Block* { const int bx = fdiv(x, B), bz = fdiv(z, B); const auto it = bl.find(bkey(bx, bz)); k = (z - bz * B) * B + (x - bx * B); return it == bl.end() ? nullptr : it->second.get(); };
     std::unordered_map<int64_t, int> at; for (size_t i = 0; i < opens.size(); i++) at[bkey(opens[i].x, opens[i].z)] = (int)i;
     std::unordered_map<int64_t, float> foot; for (auto& kv : buckets) for (const Wall& w : kv.second->walls) if (w.cls == SOLID) { const int64_t k = bkey(kv.second->bx * B + w.cell % B, kv.second->bz * B + w.cell / B); auto it = foot.find(k); if (it == foot.end()) foot[k] = w.lo; else it->second = std::min(it->second, w.lo); }
+    const auto hang = [&](const Open& o, float lo) { int k; Block* b = cell(o.x, o.z, k); if (!b || b->h[1][k] != encY(o.top)) return;
+        const float a = std::min(lo, o.top - 0.3f); float du = a, dt = o.top, fill = (dt - a) * 15; if (b->h[2][k]) { const float u = (float)decY(b->h[3][k]), t = (float)decY(b->h[2][k]); fill += std::max(0.f, std::min(t, a) - u) * (b->v[3][k] & 15); du = std::min(du, u); dt = std::max(dt, t); }
+        b->h[1][k] = 0; b->h[2][k] = encY(dt); b->h[3][k] = encY(du); b->c[0][k] = b->c[1][k]; b->c[1][k] = 0; b->v[3][k] = (uint8_t)std::max(1, std::min(15, (int)std::lround(fill / (dt - du)))); };
     std::vector<uint8_t> seen(opens.size(), 0); std::vector<int> body;
     for (size_t i = 0; i < opens.size(); i++) {
-      if (seen[i]) continue; seen[i] = 1; body.assign(1, (int)i); float lo = 1e9f, top = -1e9f, gy = 1e9f; std::vector<std::pair<int, int>> ring;
+      if (seen[i]) continue; seen[i] = 1;
+      if (opens[i].wet) { const Open& o = opens[i]; float lo = 1e9f; for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) if (const auto f = foot.find(bkey(o.x + dx, o.z + dz)); f != foot.end() && f->second < o.top) lo = std::min(lo, f->second);
+        if (lo > 1e8f) lo = o.top - (float)DECK_THICK; if (lo > o.gy + 1) hang(o, lo); continue; }
+      body.assign(1, (int)i); float lo = 1e9f, top = -1e9f, gy = 1e9f; std::vector<std::pair<int, int>> ring;
       for (size_t q = 0; q < body.size(); q++) { const Open o = opens[(size_t)body[q]]; top = std::max(top, o.top); gy = std::min(gy, o.gy);
         for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) { const int64_t k = bkey(o.x + dx, o.z + dz); if (const auto f = foot.find(k); f != foot.end() && f->second < o.top) lo = std::min(lo, f->second); const auto it = at.find(k); if (it != at.end() && std::abs(opens[(size_t)it->second].top - o.top) < HANG_STEP) { if (!seen[(size_t)it->second]) { seen[(size_t)it->second] = 1; body.push_back(it->second); } } else ring.push_back({o.x + dx, o.z + dz}); } }
       if (lo > 1e8f) lo = top - (float)DECK_THICK * 2; if (lo < gy + HANG) continue;
       size_t carried = 0; for (auto& c : ring) { int k; const Block* b = cell(c.first, c.second, k); carried += b && (b->v[3][k] >> 4) >= RIDE_COVER && b->h[1][k] + (int)(2 * YK) >= encY(lo); }
       if (carried * 2 > ring.size()) continue;
-      for (int q : body) { const Open& o = opens[(size_t)q]; int k; Block* b = cell(o.x, o.z, k); if (!b || b->h[1][k] != encY(o.top)) continue;
-        const float a = std::min(lo, o.top - 0.3f); float du = a, dt = o.top, fill = (dt - a) * 15; if (b->h[2][k]) { const float u = (float)decY(b->h[3][k]), t = (float)decY(b->h[2][k]); fill += std::max(0.f, std::min(t, a) - u) * (b->v[3][k] & 15); du = std::min(du, u); dt = std::max(dt, t); }
-        b->h[1][k] = 0; b->h[2][k] = encY(dt); b->h[3][k] = encY(du); b->c[0][k] = b->c[1][k]; b->c[1][k] = 0; b->v[3][k] = (uint8_t)std::max(1, std::min(15, (int)std::lround(fill / (dt - du)))); }
+      for (int q : body) hang(opens[(size_t)q], lo);
     }
   }
   // walls colour the edge of what they carry; those that carry nothing (parapets, fences, posts, statues' sides) are thin solids of their own

@@ -4,6 +4,7 @@
 // Golden: golden/birds.ts (birdkit's geometry, poses, behaviour, and render/birds.ts's own site decisions over a synthetic city), test tests/birds_test.cpp.
 #pragma once
 #include "tune.hpp"
+#include <cstdlib>
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -954,7 +955,13 @@ class Birds {
     if (wet) return Site::Water;
     return has("wood") ? Site::Forest : Site::Scrub;
   }
+  /** test aid GP_BIRD="heron,robin": only these, turn about, wherever they would come */
+  static const std::vector<std::string>& asked() {
+    static const std::vector<std::string> v = [] { std::vector<std::string> o; const char* s = std::getenv("GP_BIRD"); std::string w; for (; s && *s; s++) { if (*s == ',') { o.push_back(w); w.clear(); } else w += *s; } if (!w.empty()) o.push_back(w); return o; }();
+    return v;
+  }
   std::string pick(Site zone, Rng& r) {
+    if (!asked().empty()) return asked()[std::min(asked().size() - 1, (size_t)(r() * asked().size()))];
     const Weights& all = weightsOf(paris(), zone);
     double sum = 0; for (const auto& kv : all) sum += kv.second;
     double n = r() * sum;

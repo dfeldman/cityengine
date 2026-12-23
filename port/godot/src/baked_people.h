@@ -2,6 +2,7 @@
 // prop drawn as a MultiMesh in vertex colours. Same buffers as crowd_port's variants: 20 floats a body, 16 a prop.
 #pragma once
 #include "tune.hpp"
+#include "cast_riders.h"
 #include "crowd_bake.h"
 #include "crowd_port.h"
 #include "datafs_godot.h"
@@ -73,7 +74,7 @@ struct BakedShader {
 };
 
 struct BakedBody {
-  bool ok = false; Fleetlet f; godot::Ref<godot::ShaderMaterial> mat; double fps = 0, lift = 0;
+  bool ok = false; Fleetlet f; godot::Ref<godot::ShaderMaterial> mat; double fps = 0, lift = 0, per = 1; cityport::CrowdBody seed; std::string name;      // fps: in the phase's own sixteenths of a loop, per: baked frames in one of those; seed: the motion alone, for the dressed people (cast_riders.h)
   void adopt(const cityport::CrowdBody& b, BakedShader& sh, godot::Node3D* parent, const char* name) {
     using namespace godot; const int64_t n = (int64_t)b.positions.size() / 3; PackedVector3Array P, N; PackedVector2Array U; PackedFloat32Array C0, C1, C2; PackedInt32Array I;
     P.resize(n); N.resize(n); U.resize(n); C0.resize(n * 4); C1.resize(n * 4); C2.resize(n * 4); I.resize((int64_t)b.indices.size());
@@ -83,14 +84,20 @@ struct BakedBody {
     Array a; a.resize(Mesh::ARRAY_MAX); a[Mesh::ARRAY_VERTEX] = P; a[Mesh::ARRAY_NORMAL] = N; a[Mesh::ARRAY_TEX_UV] = U; a[Mesh::ARRAY_CUSTOM0] = C0; a[Mesh::ARRAY_CUSTOM1] = C1; a[Mesh::ARRAY_CUSTOM2] = C2; a[Mesh::ARRAY_INDEX] = I;
     const uint64_t q = Mesh::ARRAY_CUSTOM_RGBA_FLOAT, flags = (q << Mesh::ARRAY_FORMAT_CUSTOM0_SHIFT) | (q << Mesh::ARRAY_FORMAT_CUSTOM1_SHIFT) | (q << Mesh::ARRAY_FORMAT_CUSTOM2_SHIFT);
     Ref<ArrayMesh> mesh; mesh.instantiate(); mesh->add_surface_from_arrays(Mesh::PRIMITIVE_TRIANGLES, a, Array(), Dictionary(), flags);
-    const int h = geo::people::BAKE_FRAMES + 1, w = (int)(b.bake.size() / (size_t)h / 4); PackedByteArray bytes; bytes.resize((int64_t)b.bake.size() * 4); std::memcpy(bytes.ptrw(), b.bake.data(), b.bake.size() * 4);
+    const int h = (int)(b.bake.size() / (22 * 16)), w = (int)(b.bake.size() / (size_t)h / 4); PackedByteArray bytes; bytes.resize((int64_t)b.bake.size() * 4); std::memcpy(bytes.ptrw(), b.bake.data(), b.bake.size() * 4);
     mat.instantiate(); mat->set_shader(sh.shader); mat->set_shader_parameter("bake", ImageTexture::create_from_image(Image::create_from_data(w, h, false, Image::FORMAT_RGBAF, bytes)));
     Ref<Texture2D> ht = sh.hairOf(b.hairTexture); mat->set_shader_parameter("hair_tex", ht.is_valid() ? ht : sh.white); mat->set_shader_parameter("haircut", ht.is_valid() ? 1.0f : 0.0f); mat->set_shader_parameter("night", (float)lk::state().NIGHT);
     mat->set_shader_parameter("hair_alpha", 0.4f); mat->set_shader_parameter("total_frames", (float)h); mesh->surface_set_material(0, mat);
-    fps = b.fps; lift = b.lift; f.open(parent, mesh, true, name); f.tris = (long)b.indices.size() / 3; ok = true;
+    per = (h - 1.) / geo::people::BAKE_FRAMES; fps = b.fps / per; lift = b.lift; seed.bake = b.bake; seed.rest = b.rest; seed.fps = b.fps; this->name = name; f.open(parent, mesh, true, name); f.tris = (long)b.indices.size() / 3; ok = true;
+  }
+  /** the same person as one of the dressed ones, posed by this body's motion; false: they are not loaded yet */
+  bool act(const geo::people::PersonAt& p, double time, int holds, const char* suits, float curl = 0, int person = -1, const geo::cast::Dress* dress = nullptr) {
+    auto* R = cityport::CastRiders::now(); if (!R) return false; cityport::CastRiders::Act a; a.track = R->track(name.c_str(), seed); a.holds = holds; a.phase = (p.phase + time * fps) / geo::people::BAKE_FRAMES; a.suits = suits; a.curl = curl; a.person = person; a.dress = dress;
+    const double tint[6] = {p.look.top[0], p.look.top[1], p.look.top[2], p.look.bottom[0], p.look.bottom[1], p.look.bottom[2]}; a.tint = tint; uint32_t h = 2166136261u ^ (uint32_t)std::llround(p.phase * 1e4); for (double t : tint) h = (h ^ (uint32_t)std::llround(t * 255)) * 16777619u; a.who = h ^ (uint32_t)p.variant * 7919u;
+    const double c = std::cos(p.yaw), s = std::sin(p.yaw), M[16] = {c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, p.x, p.y + lift, p.z, 1}; return R->act(a, M, lift);
   }
   void put(const geo::people::PersonAt& p) {
-    float* d = f.add(); yawAt(d, p.x, p.y + lift, p.z, p.yaw); d[12] = (float)p.phase; d[13] = (float)fps; d[14] = -1.f; d[15] = 1.f; d[16] = packTint(p.look.skin); d[17] = packTint(p.look.top); d[18] = packTint(p.look.bottom); d[19] = packTint(p.look.hair);
+    float* d = f.add(); yawAt(d, p.x, p.y + lift, p.z, p.yaw); d[12] = (float)(p.phase * per); d[13] = (float)(fps * per); d[14] = -1.f; d[15] = 1.f; d[16] = packTint(p.look.skin); d[17] = packTint(p.look.top); d[18] = packTint(p.look.bottom); d[19] = packTint(p.look.hair);
   }
 };
 

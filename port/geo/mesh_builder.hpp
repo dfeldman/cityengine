@@ -34,7 +34,7 @@ struct DeckReq {
 };
 namespace water {
 using V3w = std::array<double, 3>;
-struct XZp { double x, z; };
+struct XZp { double x, z, dy = 0; };   // dy PORT-ONLY: this corner above the pool's y (a landmark draped over sloping ground)
 
 struct Feature {  // water.ts:41 WaterFeature
   enum Kind { Jet, Sheet, Pool, Splash } kind = Jet;
@@ -93,13 +93,14 @@ struct MeshBuilder {
   /** the weathering channel (buildings.ts:99 uvs2): per vertex the building's foot and seed; written by buildBuilding, padded with NO_FOOT */
   std::vector<double> uvs2;
   std::vector<uint32_t> closed;  // (port) corners of panes too near a building's corner to show a room: the wall round the corner shows its own (buildings.hpp cornerPanes)
+  std::vector<uint32_t> panes;   // (port) the first corner of every atlas quad: each gets a number of its own (buildings.hpp WINDOW_CODE)
   std::vector<uint32_t> indices;
 
   size_t vertexCount() const { return positions.size() / 3; }
 
   // One quad, wound so its face points along n. uv is the four corners, bl, br, tr, tl.
   void quad(const std::array<V3, 4>& p, const V3& n, const std::array<V2, 4>& uv, const V3& tint, double kind) {
-    const uint32_t base = (uint32_t)vertexCount();
+    const uint32_t base = (uint32_t)vertexCount(); if (kind > 0.5 && kind < 1.5) panes.push_back(base);
     for (int i = 0; i < 4; i++) {
       positions.insert(positions.end(), {p[i][0], p[i][1], p[i][2]});
       normals.insert(normals.end(), {n[0], n[1], n[2]});

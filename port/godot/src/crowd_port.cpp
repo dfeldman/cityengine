@@ -6,6 +6,7 @@
 #include "cafe_diners.hpp"
 #include "quality.h"
 #include "look_port.h"
+#include "cast_riding.hpp"
 #include <godot_cpp/classes/importer_mesh.hpp>
 
 #include <algorithm>
@@ -202,6 +203,7 @@ constexpr double CHAIR_FRAMES[8][3] = {{0.08, 0.08, 0.09}, {0.08, 0.08, 0.09}, {
 }  // namespace
 
 void setRider(int k) { riderPick = ((k % RIDERS) + RIDERS) % RIDERS; }
+int riderPicked() { return riderPick; }
 const char* crowdShaderCode() { return SHADER; }   // entertainers_port.cpp draws its bodies with the same skinning shader
 
 namespace {
@@ -253,7 +255,7 @@ struct CrowdFleet::Impl {
   std::vector<Variant> dvars;             // cafe-diners.ts `variants`: the seated bodies (their own list: begin() zeroes the street crowd's each frame, the diners refill only when the seats or the eye change)
   std::map<long, std::vector<gp::DinerSeat>> seatsByTile;
   bool dDirty = false; bool dHaveAt = false; double dAtX = 0, dAtZ = 0; int dPlaced = 0, dDrawn = 0;
-  std::mutex mu; std::deque<Done> done; std::thread worker; std::atomic<bool> stop{false}; size_t workerSent = 0;
+  std::mutex mu; std::deque<Done> done; std::thread worker; std::atomic<bool> stop{false}, cast{false}; size_t workerSent = 0; bool rAway = false; double rEye[3] = {};
   void startWorker() {
     const bool wantRider = riderNode != nullptr;
     const std::vector<std::pair<int, bool>> pl = plan;
@@ -262,22 +264,22 @@ struct CrowdFleet::Impl {
       if (wantRider && !stop.load()) { Done d; d.rider = true; d.b = bakeRiderBody(RIDER_SEED + riderPick, !gq::cfg().mobile); for (const RiderPart& p : d.b.parts) d.pictures.push_back(p.texture.empty() ? Ref<Image>() : tc::load(p.texture)); std::lock_guard<std::mutex> g(mu); done.push_back(std::move(d)); }
       for (int pose = 0, i = 0; pose < 3 && nr > 0; pose++)   // two-wheelers.ts:128 the riders' bodies, pose by pose, right after the rider's own: the machines wait for their fits
         for (int k = 0; k < nr; k++, i++) {
-          if (stop.load()) return;
+          if (stop.load() || cast.load()) return;   // people
           Done d; d.ride = true; d.b = bakeRideBody(i, pose);
           std::lock_guard<std::mutex> g(mu); done.push_back(std::move(d));
         }
       for (const auto& [i, cyc] : pl) {
-        if (stop.load()) return;
+        if (stop.load() || cast.load()) return;
         Done d; d.b = bakeCrowdBody(i, cyc);
         std::lock_guard<std::mutex> g(mu); done.push_back(std::move(d));
       }
       for (const int g : {G_PRAM, G_SKATE, G_CHAIR}) for (int i = 0; i < ROLLING_BODIES && rolling; i++) {   // :226..252, after the walkers: they are rare
-        if (stop.load()) return;
+        if (stop.load() || cast.load()) return;
         Done d; d.b = bakeRolling(i, g);
         std::lock_guard<std::mutex> l(mu); done.push_back(std::move(d));
       }
       for (int i = 0; i < nd; i++) {   // cafe-diners.ts:76 build(): after the street crowd has built its own, one body at a time
-        if (stop.load()) return;
+        if (stop.load() || cast.load()) return;
         Done d; d.diner = true; d.b = bakeDinerBody(i);
         std::lock_guard<std::mutex> g(mu); done.push_back(std::move(d));
       }
@@ -591,7 +593,7 @@ void CrowdFleet::riderView(bool first, bool faceSeen) {
     r.first = first; for (auto& mt : r.mats) { mt->set_shader_parameter("bake", first ? r.fpvBake : r.bake); mt->set_shader_parameter("clip_z", first ? (float)geo::avatarkit::FPV_CLIP_Z : -100.f); }
     if (m.bk.ok) m.bk.n[0]->set_position(Vector3(0, 0, first ? (float)geo::avatarkit::FPV_SHIFT : 0.f));
   }
-  if (faceSeen != r.faceOn) { r.faceOn = faceSeen; for (size_t i = 0; i < r.nodes.size(); i++) if (r.face[i]) r.nodes[i]->set_visible(faceSeen); }
+  if (faceSeen != r.faceOn) { r.faceOn = faceSeen; for (size_t i = 0; i < r.nodes.size(); i++) if (r.face[i]) r.nodes[i]->set_visible(faceSeen && !m.rAway); }
 }
 void CrowdFleet::bikeLights(float lit) { Impl& m = *I; if (!m.bk.ok || lit == m.bikeLit) return; m.bikeLit = lit; for (auto& mt : m.bikeLights) mt->set_shader_parameter("lit", lit); }
 void CrowdFleet::riderStanding(bool on) {
@@ -599,6 +601,7 @@ void CrowdFleet::riderStanding(bool on) {
   r.standing = on; for (auto& mt : r.mats) mt->set_shader_parameter("bake", on ? r.standBake : r.bake); if (m.bk.ok) m.bk.n[0]->set_visible(!on);
 }
 bool CrowdFleet::riderEye(double crank, double out[3]) const {
+  if (I->rAway) { for (int i = 0; i < 3; i++) out[i] = I->rEye[i]; return true; }   // people
   const auto& e = I->rb.eyes; if (!I->riderOk || e.size() < (size_t)FRAMES + 1) return false;
   const double f = crankPhase(crank) * FRAMES; const size_t a = std::min((size_t)f, (size_t)FRAMES - 1); const double k = f - (double)a; for (int i = 0; i < 3; i++) out[i] = e[a][i] * (1 - k) + e[a + 1][i] * k; return true;
 }
@@ -648,6 +651,11 @@ void CrowdFleet::setDinerSeats(long key, const std::vector<gp::DinerSeat>& seats
   m.dDirty = true;
 }
 void CrowdFleet::dropDinerSeats(long key) { if (I->seatsByTile.erase(key)) I->dDirty = true; }
+void CrowdFleet::castUp() { I->cast = true; }   // people
+void CrowdFleet::riderElsewhere(double size, const double eye[3]) {   // people
+  Impl& m = *I; if (!m.riderOk) return; for (int i = 0; i < 3; i++) m.rEye[i] = eye[i]; if (m.rAway) return; m.rAway = true; for (auto* n : m.rb.nodes) n->set_visible(false);
+  if (m.bk.ok) { Node3D* old = m.bk.n[0]; m.riderNode->remove_child(old); memdelete(old); m.bikeLights.clear(); m.bikeLit = -1; const auto& b = geo::cast::bicycle(); const CastBikeFit f{b.bb.y, b.crank, b.pedalX, b.saddle.y, b.saddle.z, b.grip.x, b.grip.y, b.grip.z, b.wheel, b.rear, b.front}; m.buildBike(castBike(f, size, true)); if (m.rb.first) m.bk.n[0]->set_position(Vector3(0, 0, (float)geo::avatarkit::FPV_SHIFT)); if (m.rb.standing) m.bk.n[0]->set_visible(false); }
+}
 void CrowdFleet::dinersElsewhere() { if (I->dAway) return; I->dAway = true; for (auto& v : I->dvars) { v.n = 0; v.mm->set_visible_instance_count(0); } I->dDrawn = 0; }   // people
 int CrowdFleet::dinersPlaced() const { int n = 0; for (const auto& kv : I->seatsByTile) n += (int)kv.second.size(); return n; }
 int CrowdFleet::dinersDrawn() const { return I->dDrawn; }

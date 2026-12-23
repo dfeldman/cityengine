@@ -18,6 +18,19 @@ namespace geo {
 namespace zoo {
 TUNE(double, LOAD, 1200); TUNE(double, DRAW, 700); TUNE(double, FADE, 0.7); TUNE(double, POST_EVERY, 3); TUNE(double, FENCE_H, 1.9); TUNE(double, MESH_EVERY, 3); TUNE(double, MESH_H, 3.6); TUNE(double, MESH_ALPHA, 0.28); TUNE(double, ROCK_FOOT, 0.85); TUNE(double, DRESS_EDGE, 1.5); TUNE(double, DRESS_GAP, 0.6); TUNE(double, ROCK_CLEAR, 0.5); TUNE(double, SET_OFF, 0.5); TUNE(double, WADE, 0.8);
 constexpr double RAILS[3] = {0.55, 1.15, 1.8}, WOOD[3] = {0.42, 0.31, 0.2}, STEEL[3] = {0.2, 0.22, 0.2}, ROCK_H[2] = {1.3, 3.0}, SHRUB_H[2] = {0.9, 2.2};
+/** PORT-ONLY: deer on the hills across the Golden Gate (the TS has none outside Paris). The game turns them on; the golden test keeps to the TS's herds */
+inline bool marinDeer = false;
+inline const std::vector<Herd>& allHerds() {
+  static const std::vector<Herd> all = [] {
+    std::vector<Herd> h = herds(); if (!marinDeer) return h; struct At { const char* name; double lat, lon; };
+    constexpr double R = 0.00022, COS = 0.79;   // a clearing 25 m across, in degrees
+    for (const At& a : {At{"headlands-w", 37.82803, -122.49953}, At{"headlands-e", 37.83342, -122.49498}, At{"battery-spencer", 37.83163, -122.48134}, At{"sausalito-ridge", 37.85319, -122.49271}}) {
+      std::vector<std::array<double, 2>> ring; for (int i = 0; i < 8; i++) ring.push_back({a.lat + R * std::sin(i * 0.785398), a.lon + R / COS * std::cos(i * 0.785398)});
+      const std::string n = a.name; h.push_back({n + "-deer", "deer", ring, {1.02, 0.95}, 0, 0, "", 0, 0, {}, {}}); h.push_back({n + "-does", "doe", ring, {1.03, 1.0, 0.96}, 0, 0, "", 0, 0, {}, {}}); h.push_back({n + "-fawns", "fawn", ring, {1}, 0, 0, "", 0, 0, {}, {}});
+    }
+    return h; }();
+  return all;
+}
 enum Clip { IDLE = 0, BROWSE, WALK, NCLIPS };
 struct ClipInfo { std::string name; double secs = 0; };   // a model's clips in file order (each draws a random start)
 using Wet = std::function<bool(double, double)>; using Height = std::function<double(double, double)>; using Surface = std::function<bool(double, double, double&)>;
@@ -37,7 +50,7 @@ struct Box { double sx, sy, sz, x, y, z, yaw, pitch; };   // a unit box: scaled,
 struct Zoo {
   std::vector<Pen> pens; double time = 0; Wet wet; Surface surface; Height rawHeightAt; std::map<std::string, std::vector<ClipInfo>> clips;
   Zoo(const Projection& proj) {
-    const auto& hs = herds(); for (size_t i = 0; i < hs.size(); i++) { Pen p{&hs[i], &speciesOf(hs[i].species), {}, {}, {}, false, Mulberry(0x9e3779b9u ^ (uint32_t)(i * 7919)), {}, {}, INFINITY, -INFINITY, INFINITY, -INFINITY}; double sx = 0, sz = 0;
+    const auto& hs = allHerds(); for (size_t i = 0; i < hs.size(); i++) { Pen p{&hs[i], &speciesOf(hs[i].species), {}, {}, {}, false, Mulberry(0x9e3779b9u ^ (uint32_t)(i * 7919)), {}, {}, INFINITY, -INFINITY, INFINITY, -INFINITY}; double sx = 0, sz = 0;
       for (const auto& q : hs[i].paddock) { const Point v = proj.toLocal({q[0], q[1]}); p.poly.push_back(v); sx += v.x; sz += v.z; p.x0 = jsMin(p.x0, v.x); p.x1 = jsMax(p.x1, v.x); p.z0 = jsMin(p.z0, v.z); p.z1 = jsMax(p.z1, v.z); } p.centre = {sx / (double)p.poly.size(), sz / (double)p.poly.size()}; pens.push_back(std::move(p)); }
   }
   static const std::string& habitat(const Pen& p) { return p.herd->habitat.empty() ? p.sp->habitat : p.herd->habitat; }

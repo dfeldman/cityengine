@@ -1,4 +1,4 @@
-// lmT14: paris/debussy/blocks.ts (debussyBlob, montherlantGym). `// blocks.ts:N` tags. Names in geo::lmt14. signText is the documented signs no-op.
+// lmT14: paris/debussy/blocks.ts (debussyBlob, montherlantGym). `// blocks.ts:N` tags. Names in geo::lmt14. signText fills MeshBuilder::signs.
 #pragma once
 #include <algorithm>
 #include <array>
@@ -7,8 +7,10 @@
 #include <string>
 #include <vector>
 #include "fit.hpp"
+#include "signage.hpp"
 #include "jsnum.hpp"
 #include "js_trig.hpp"
+#include "../js_atrig.hpp"
 #include "js_atrig.hpp"
 #include "kit.hpp"
 #include "models.hpp"
@@ -349,7 +351,20 @@ inline void montherlantGym(MeshBuilder& out, const Fit& fit) {
     }
   }
   capPolygon(out, fr, H, roofC, CONCRETE);
-  // the name in raised letters is signText (a signs side-channel no-op); the heading/placement locals have no effect on the mesh
+  // blocks.ts:407 the name, in raised letters at the left of the longest wall (signLine: signText with the concrete tag)
+  double longest = 0; size_t li = 0;
+  for (size_t i = 0; i < ring.size(); i++) {
+    const double L = jsHypot({ring[(i + 1) % ring.size()].x - ring[i].x, ring[(i + 1) % ring.size()].z - ring[i].z});
+    if (L > longest) { longest = L; li = i; }
+  }
+  {
+    const P2 a = ring[li], b = ring[(li + 1) % ring.size()];
+    const double tx = (b.x - a.x) / longest, tz = (b.z - a.z) / longest;
+    const double u = longest * 0.18, cx = a.x + tx * u + tz * 0.1, cz = a.z + tz * u - tx * 0.1;
+    SignTextOpts o; o.heading = jsAtan2(tz, -tx); o.tag = CONCRETE;
+    signText(out, "PISCINE GYMNASE", cx, yF - 1.6, cz, 0.75, hex("#3b3631"), o);
+    signText(out, "HENRY DE MONTHERLANT", cx, yF - 2.5, cz, 0.5, hex("#3b3631"), o);
+  }
 }
 
 inline bool debussyHas(const std::string& k) { return k == "debussyBlob" || k == "montherlantGym"; }

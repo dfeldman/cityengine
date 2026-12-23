@@ -260,6 +260,13 @@ def main():
             lists[f'{city}-basic'].add(rel); shared.discard(rel); lists[f'{city}-advanced'].discard(rel)
         else:
             shared.add(rel)
+    # the real shops (tools/poi/build.py): each city's in its basic pack, their licences with everything
+    for city in CITIES:
+        rel = f'port/assets/poi/{city}.bin'
+        if os.path.isfile(os.path.join(REPO, rel)):
+            lists[f'{city}-basic'].add(rel); shared.discard(rel); lists[f'{city}-advanced'].discard(rel)
+    if os.path.isfile(os.path.join(REPO, 'port/assets/poi/LICENSE.txt')):
+        shared.add('port/assets/poi/LICENSE.txt')
     lists['shared'] = shared
     for k in lists:
         if k != 'shared':

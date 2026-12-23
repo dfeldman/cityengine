@@ -5,12 +5,15 @@
 #include "tune.hpp"
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
+#include <cstdlib>
 #include <functional>
 #include <map>
 #include <optional>
 #include <set>
 #include <string>
 #include <vector>
+#include "bridge_masks.hpp"
 #include "bridge_styles_json.hpp"
 #include "city_state.hpp"
 #include "js_trig.hpp"
@@ -73,6 +76,10 @@ inline const std::vector<std::pair<std::string, StructureStyle>>& parisBridges()
     std::vector<std::pair<std::string, StructureStyle>> v;
     const Json j = Json::parse(PARIS_BRIDGES_JSON);
     for (const auto& kv : j.o) v.push_back({kv.first, styleFromJson(kv.second)});
+    for (auto& kv : v) {   // (port: what the generated table does not know. The statues are models, public/landmarks/paris-statues*.json, and the piers stand under them)
+      if (kv.first == "Pont Mirabeau") { kv.second.figures = false; kv.second.wetSpans = std::vector<double>{5, 97.8, 17.2}; }   // two river piers, from the IGN 2018 aerial
+      if (kv.first == "Pont de l'Alma") { kv.second.figures = false; kv.second.pierAt = std::vector<double>{0.216}; }            // the one pier is the Zouave's
+    }
     return v;
   }();
   return t;
@@ -86,7 +93,7 @@ inline const StructureStyle* findStyle(const Styles& st, const std::string& name
 constexpr Rgb LIMESTONE{0.82, 0.78, 0.69}, IRON_GREEN{0.2, 0.26, 0.23}, GOLD{0.86, 0.68, 0.28}, BRONZE{0.27, 0.3, 0.26}, CONCRETE{0.62, 0.61, 0.58}, STEEL{0.38, 0.41, 0.42};
 constexpr double BANK_PIER = 2.5, DRY_CLEAR = 2.6, BANK_PIER_OUT = 5;
 // bridge-structures.ts:~310 METRO_ARCH
-TUNE(double, MA_length, 15); TUNE(double, MA_span, 6.2); TUNE(double, MA_spring, 3.8); TUNE(double, MA_passW, 4.4); TUNE(double, MA_passH, 3.4); TUNE(double, MA_attic, 2.2); TUNE(double, MA_atticT, 0.5); TUNE(double, MA_cornice, 0.35); TUNE(double, MA_crest0, 3); TUNE(double, MA_crest1, 1.8); TUNE(double, MA_ring, 0.9); TUNE(double, MA_proud, 0.12);
+TUNE(double, MA_length, 15); TUNE(double, MA_span, 9.2); TUNE(double, MA_spring, 3.4); /* a flattened arch (photographs: about 9 m clear, crown 6.5 m), so that the four stone reliefs have their spandrels */ TUNE(double, MA_rise, 3.1); TUNE(double, MA_half, 4.5); /* half its depth across the bridge: over the tracks' own deck (METRO::outer), which ran in front of its faces at the viaduct's 3.75 */ TUNE(double, MA_passW, 4.4); TUNE(double, MA_passH, 3.4); TUNE(double, MA_attic, 2.2); TUNE(double, MA_atticT, 0.5); TUNE(double, MA_cornice, 0.35); TUNE(double, MA_crest0, 3); TUNE(double, MA_crest1, 1.8); TUNE(double, MA_ring, 0.9); TUNE(double, MA_proud, 0.12);
 TUNE(double, BR_WAY_CLEAR, 2.2); TUNE(double, BR_WAY_PAD, 0.5); TUNE(double, BR_WAY_HEAD, 2.4);
 inline StructureStyle mkDefault(const char* kind, const char* parapet, const char* lamps, std::optional<Rgb> iron) { StructureStyle s; s.kind = kind; s.parapet = parapet; s.lamps = lamps; s.iron = iron; return s; }
 inline StructureStyle DEFAULT_OVER_WATER() { StructureStyle s; s.kind = "stone"; s.span = 28; s.rise = 0.55; s.shape = "segment"; s.cutwater = "round"; s.parapet = "stone"; s.lamps = "lantern"; return s; }
@@ -188,6 +195,54 @@ inline void disc(MeshBuilder& out, const XZ& c, double y, double r, double side,
   }
 }
 
+inline Rgb lighter(const Rgb& c, double k) { return {jsMin(1, c[0] * k), jsMin(1, c[1] * k), jsMin(1, c[2] * k)}; }
+/** the Second Empire's crowned N (Pont au Change, Pont Saint-Michel): an oval of laurel tied with a ribbon, the letter raised inside it; shallow relief in the bridge's stone */
+TUNE(double, WREATH_W, 1.42); TUNE(double, WREATH_H, 1.68); TUNE(double, WREATH_N, 0.92);   // the oval's half axes to the middle of the leaves, the letter's half height
+inline void wreath(MeshBuilder& out, const XZ& c, double y, double side, double vx, double vz, const Rgb& stone) {
+  const double ax = -vz * side, az = vx * side;   // the viewer's right
+  auto P = [&](double a, double b, double d) -> V3 { return {c.x + ax * a + vx * side * d, y + b, c.z + az * a + vz * side * d}; };
+  auto face = [&](const V3& p, const V3& q, const V3& r, const V3& s, const Rgb& col) {   // a facet with its own normal, turned out of the wall
+    const V3 u{q[0] - p[0], q[1] - p[1], q[2] - p[2]}, w{r[0] - p[0], r[1] - p[1], r[2] - p[2]};
+    V3 n{u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]};
+    const double l = std::sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]); if (l < 1e-9) return;
+    const double sg = (n[0] * vx + n[2] * vz) * side < 0 ? -1 / l : 1 / l; for (double& v : n) v *= sg;
+    out.quad({p, q, r, s}, n, UV, col, FIXED);
+  };
+  auto leaf = [&](double a, double b, double turn, double len, double wide, double d, const Rgb& col) {   // a pointed leaf with a raised rib
+    const double ca = std::cos(turn), sa = std::sin(turn);
+    auto L = [&](double t, double o, double h) { return P(a + ca * t - sa * o, b + sa * t + ca * o, d + h); };
+    const V3 foot = L(-len / 2, 0, 0.02), tip = L(len / 2, 0, 0.05), rib = L(0, 0, 0.11), l0 = L(-len * 0.05, wide / 2, -0.03), r0 = L(-len * 0.05, -wide / 2, -0.03);
+    face(foot, l0, rib, foot, col); face(l0, tip, rib, l0, col); face(tip, r0, rib, tip, lighter(col, 0.9)); face(r0, foot, rib, r0, lighter(col, 0.9));
+  };
+  const int ring = 40, hoop = 24;
+  for (int i = 0; i < hoop; i++) {   // the bound stems under the leaves
+    const double t0 = 2 * M_PI * i / hoop, t1 = 2 * M_PI * (i + 1) / hoop;
+    auto R = [&](double t, double k, double d) { return P(jsCos(t) * (WREATH_W + k), jsSin(t) * (WREATH_H + k), d); };
+    face(R(t0, -0.24, 0.02), R(t1, -0.24, 0.02), R(t1, 0, 0.16), R(t0, 0, 0.16), lighter(stone, 0.78)); face(R(t0, 0, 0.16), R(t1, 0, 0.16), R(t1, 0.24, 0.02), R(t0, 0.24, 0.02), lighter(stone, 0.78));
+  }
+  for (int sgn : {-1, 1}) for (int i = 0; i < ring / 2; i++) {   // two branches, from the ribbon at the foot up to the crown
+    const double t = -M_PI / 2 + sgn * (M_PI * (i + 0.5) / (ring / 2)), dir = std::atan2(WREATH_H * jsCos(t) * sgn, -WREATH_W * jsSin(t) * sgn);
+    for (int k = -1; k <= 1; k++) {
+      const double wob = 0.12 * std::sin(i * 2.4 + k * 1.7), e = k * 0.21;
+      leaf(jsCos(t) * (WREATH_W + e), jsSin(t) * (WREATH_H + e), dir - sgn * k * 0.62 + wob, 0.46, 0.2, k ? 0.13 : 0.2, lighter(stone, 0.96 + 0.05 * std::sin(i * 5.1 + k)));
+    }
+  }
+  for (int sgn : {-1, 1}) {   // the bow and its ends
+    leaf(sgn * 0.26, -WREATH_H + 0.02, sgn > 0 ? 0.35 : M_PI - 0.35, 0.56, 0.34, 0.22, stone);
+    leaf(sgn * 0.45, -WREATH_H - 0.33, sgn > 0 ? -0.75 : M_PI + 0.75, 0.95, 0.2, 0.1, stone);
+  }
+  // the letter: two posts and the slope, 9 cm proud of the wall
+  auto bar = [&](double a0, double b0, double a1, double b1, double hw) {
+    const double D = 0.09; const V3 p[4] = {P(a0 - hw, b0, D), P(a0 + hw, b0, D), P(a1 + hw, b1, D), P(a1 - hw, b1, D)}, q[4] = {P(a0 - hw, b0, -0.02), P(a0 + hw, b0, -0.02), P(a1 + hw, b1, -0.02), P(a1 - hw, b1, -0.02)};
+    out.quad({p[0], p[1], p[2], p[3]}, {vx * side, 0, vz * side}, UV, lighter(stone, 1.04), FIXED);
+    for (int i : {1, 3}) out.quad({p[i], p[(i + 1) % 4], q[(i + 1) % 4], q[i]}, {(i == 1 ? 1 : -1) * ax, 0, (i == 1 ? 1 : -1) * az}, UV, lighter(stone, 0.6), FIXED);
+    for (int i : {0, 2}) out.quad({p[i], p[i + 1], q[i + 1], q[i]}, {0, i ? 1.0 : -1.0, 0}, UV, lighter(stone, 0.7), FIXED);
+  };
+  const double N = WREATH_N, w = 0.56;
+  bar(-w, -N, -w, N, 0.1); bar(w, -N, w, N, 0.1); bar(w, -N, -w, N, 0.15);
+  for (double sx : {-1.0, 1.0}) for (double sy : {-1.0, 1.0}) bar(sx * w, sy * N - 0.05, sx * w, sy * N + 0.05, 0.24);
+}
+
 inline void lampAt(MeshBuilder& out, const XZ& p, double y, const std::string& kind, const Rgb& iron) {
   const Rgb dark{iron[0] * 0.7, iron[1] * 0.7, iron[2] * 0.7};
   const Rgb glass{1.0, 0.92, 0.7};
@@ -234,7 +289,6 @@ inline void lidSlab(MeshBuilder& out, const std::vector<XZ>& ring, const std::ar
   }
 }
 
-inline Rgb lighter(const Rgb& c, double k) { return {jsMin(1, c[0] * k), jsMin(1, c[1] * k), jsMin(1, c[2] * k)}; }
 
 // ---- render/rail-overbridge.ts (railOverbridge and what it needs) ----
 namespace rob {
@@ -836,8 +890,7 @@ inline void buildStructure(MeshBuilder& out, const PackedBridge& b, const std::v
         }
         if (style.medallions) {
           const double y = (top(p.s) + p.spring + (arches.empty() ? 2 : arches[0].rise) * 0.5) / 2;
-          disc(out, W(p.s, side * (hw + 0.1)), y, 1.1, side, vx, vz, GOLD);
-          disc(out, W(p.s, side * (hw + 0.14)), y, 0.8, side, vx, vz, lighter(stone, 0.95));
+          wreath(out, W(p.s, side * hw), y, side, vx, vz, stone);   // (port: carved, not a gold disc)
         }
         if (style.bastions) {
           const double R = jsMin(p.w * 0.45, 2.4);
@@ -937,6 +990,11 @@ inline void buildStructure(MeshBuilder& out, const PackedBridge& b, const std::v
       }
     }
   }
+  if (std::getenv("GP_BRIDGE_PRINT") && b.name) {   // where the piers and the deck came out, for whoever places a statue
+    std::fprintf(stderr, "[bridge] %s O %.2f,%.2f u %.4f,%.4f L %.1f hw %.2f top %.2f %.2f %.2f", b.name->c_str(), O.x, O.z, ux, uz, L, hw, top(0), top(L / 2), top(L));
+    for (const Pier& p : piers) std::fprintf(stderr, " | s %.1f w %.1f spring %.2f top %.2f under %.2f", p.s, p.w, p.spring, top(p.s), under(p.s));
+    std::fprintf(stderr, "\n");
+  }
   // ---- the deck's own top
   auto low = [&](double s) -> double {
     const size_t i = (size_t)jsMax(0, jsMin(nD - 1, jsRound(s)));
@@ -967,11 +1025,14 @@ inline void buildStructure(MeshBuilder& out, const PackedBridge& b, const std::v
       }
     }
     if (style.mascarons) {
+      std::vector<masks::Spot> heads;   // (port: the modelled heads, drawn near the rider by statues_port.cpp; the block stays inside each)
       for (double s = 0.6; s < L - 0.5; s += 1.1) {
-        const XZ c = W(s, o + side * 0.18);
+        const XZ c = W(s, o + side * 0.18), face = W(s, o);
         const double y = top(s) - 0.72;
-        blockAt(out, c, y, y + 0.32, 0.17, 0.16, ux, uz, lighter(stone, 0.8));
+        heads.push_back({face.x, top(s) - 0.45, face.z, vx * side, vz * side, (int)(((long)jsRound((s - 0.6) / 1.1) * 7 + (side > 0 ? 3 : 0)) % 11)});
+        blockAt(out, W(s, o + side * 0.08), y - 0.22, y + 0.24, 0.13, 0.1, ux, uz, lighter(stone, 0.8));   // (inside the head, and all there is far off)
       }
+      masks::put((b.name ? *b.name : std::string("?")) + (side > 0 ? "+" : "-") + std::to_string((long)O.x) + "," + std::to_string((long)O.z), std::move(heads));
     }
     const double inner = o - side * 0.35;
     if (para == "locks") {
@@ -1070,39 +1131,39 @@ inline void buildStructure(MeshBuilder& out, const PackedBridge& b, const std::v
       const double yd = jsMax(jsMax(top(c - h2), top(c)), top(c + h2)) + height;
       const double yt = yd + MA_attic;
       const Rgb st = lighter(stone, 1.04);
-      auto archY = [&](double s) -> double { return yb + MA_spring + std::sqrt(jsMax(0, r * r - (s - c) * (s - c))); };
+      auto archY = [&](double s) -> double { return yb + MA_spring + MA_rise * std::sqrt(jsMax(0, 1 - (s - c) * (s - c) / (r * r))); };
       const double dsA = 0.25;
       for (double side : {-1.0, 1.0}) {
-        const double o = side * hwm;
+        const double o = side * MA_half;
         for (double s = c - h2; s < c + h2 - 1e-6; s += dsA) {
           const double s1 = jsMin(c + h2, s + dsA);
           const double m = (s + s1) / 2;
           const double y0 = std::fabs(m - c) < r ? archY(m) : yb;
           quad({at(s, o, y0), at(s1, o, y0), at(s1, o, yd), at(s, o, yd)}, n0(side), st);
           if (std::fabs(m - c) < r + MA_ring) {
-            auto rr = [&](double ss) -> double { return jsMin(yd - MA_cornice, yb + MA_spring + std::sqrt(jsMax(0, (r + MA_ring) * (r + MA_ring) - (ss - c) * (ss - c)))); };
+            auto rr = [&](double ss) -> double { return jsMin(yd - MA_cornice, yb + MA_spring + (MA_rise + MA_ring) * std::sqrt(jsMax(0, 1 - (ss - c) * (ss - c) / ((r + MA_ring) * (r + MA_ring))))); };
             const double lo0 = std::fabs(s - c) < r ? archY(s) : yb + MA_spring, lo1 = std::fabs(s1 - c) < r ? archY(s1) : yb + MA_spring;
             quad({at(s, o + side * MA_proud, lo0), at(s1, o + side * MA_proud, lo1), at(s1, o + side * MA_proud, rr(s1)), at(s, o + side * MA_proud, rr(s))}, n0(side), lighter(stone, 1.1));
           }
         }
-        blockAt(out, W(c, side * (hwm - MA_atticT / 2 + MA_proud)), yd, yt, h2, MA_atticT / 2, ux, uz, st);
+        blockAt(out, W(c, side * (MA_half - MA_atticT / 2 + MA_proud)), yd, yt, h2, MA_atticT / 2, ux, uz, st);
         blockAt(out, W(c, o), yd - MA_cornice, yd, h2 + 0.3, 0.3, ux, uz, lighter(stone, 0.95));
         blockAt(out, W(c, o), yt - MA_cornice, yt, h2 + 0.3, 0.3, ux, uz, lighter(stone, 0.95));
-        blockAt(out, W(c, side * (hwm - MA_atticT / 2 + MA_proud)), yt, yt + MA_crest1, MA_crest0 / 2, MA_atticT / 2, ux, uz, st);
+        blockAt(out, W(c, side * (MA_half - MA_atticT / 2 + MA_proud)), yt, yt + MA_crest1, MA_crest0 / 2, MA_atticT / 2, ux, uz, st);
       }
       for (double s = c - r; s < c + r - 1e-6; s += dsA) {
         const double s1 = jsMin(c + r, s + dsA);
-        quad({at(s, -hwm, archY(s)), at(s1, -hwm, archY(s1)), at(s1, hwm, archY(s1)), at(s, hwm, archY(s))}, {0, -1, 0}, lighter(stone, 0.7));
+        quad({at(s, -MA_half, archY(s)), at(s1, -MA_half, archY(s1)), at(s1, MA_half, archY(s1)), at(s, MA_half, archY(s))}, {0, -1, 0}, lighter(stone, 0.7));
       }
       for (double dir : {-1.0, 1.0}) {
         const double sIn = c + dir * r, sOut = c + dir * h2;
         const double sm = (sIn + sOut) / 2, ha = std::fabs(sOut - sIn) / 2;
         for (double side : {-1.0, 1.0}) {
-          const double oc = side * (MA_passW / 2 + hwm) / 2, hc = (hwm - MA_passW / 2) / 2;
+          const double oc = side * (MA_passW / 2 + MA_half) / 2, hc = (MA_half - MA_passW / 2) / 2;
           blockAt(out, W(sm, oc), yb, yb + MA_spring, ha, hc, ux, uz, st);
         }
         quad({at(sIn, -MA_passW / 2, yb + MA_passH), at(sIn, MA_passW / 2, yb + MA_passH), at(sOut, MA_passW / 2, yb + MA_passH), at(sOut, -MA_passW / 2, yb + MA_passH)}, {0, -1, 0}, lighter(stone, 0.7));
-        quad({at(sOut, -hwm, yb + MA_spring), at(sOut, hwm, yb + MA_spring), at(sOut, hwm, yd), at(sOut, -hwm, yd)}, {ux * dir, 0, uz * dir}, st);
+        quad({at(sOut, -MA_half, yb + MA_spring), at(sOut, MA_half, yb + MA_spring), at(sOut, MA_half, yd), at(sOut, -MA_half, yd)}, {ux * dir, 0, uz * dir}, st);
         quad({at(sOut, -MA_passW / 2, yb + MA_passH), at(sOut, MA_passW / 2, yb + MA_passH), at(sOut, MA_passW / 2, yb + MA_spring), at(sOut, -MA_passW / 2, yb + MA_spring)}, {ux * dir, 0, uz * dir}, st);
       }
     }

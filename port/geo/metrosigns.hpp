@@ -36,7 +36,7 @@ inline MeshBuilder build(const Near& near, const HeightAt& heightAt, const IsGui
     const double y = heightAt(m.x, m.z) + 0.15 + 2.32;
     const double w = 0.72;
     const double h = 0.158;
-    const std::array<V2, 4> uv = {V2{1, 0}, V2{0, 0}, V2{0, 1}, V2{1, 1}};
+    const std::array<V2, 4> uv = {V2{1, 1}, V2{0, 1}, V2{0, 0}, V2{1, 0}}  /* (port: the picture's top is v = 0 here; as in the TS it hung upside down) */;
     // front (+z) face, and the back face read the right way round from behind
     std::array<V3, 4> front = {p(-w, y - h, 2.08), p(w, y - h, 2.08), p(w, y + h, 2.08), p(-w, y + h, 2.08)};
     std::reverse(front.begin(), front.end());

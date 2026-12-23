@@ -52,6 +52,7 @@ static float purse(const RidePort::Hud& h, bool jobsOn, float x, float y) {
 }
 /** the turn at the next junction and a big one's exits by name (slow input); returns the top of what it drew */
 float factsDraw(RidePort* ride, const RidePort::Hud& h, double dt, float x, float foot, bool may);   // facts.cpp
+bool toursCard();   // tours.cpp
 static float ways(const RidePort::Hud& h, RidePort* ride, const Rect& s, float foot, float leftUsed) {
   exitIds.clear(); if (!h.picking) return foot; const bool arrows = options::hud("turns"); const float U = u(), z = 38 * U, W = z * 4 + 22 * U; if (s.cx() - W / 2 < leftUsed + 6 * U) foot -= 36 * U; const Rect r{s.cx() - W / 2, foot - (arrows ? 44 : 0) * U, W, (arrows ? 44 : 0) * U}; const bool live = h.junction && !h.deadEnd; if (arrows) {
   box(r, 22 * U, panel()); hit(r, nullptr);
@@ -92,7 +93,7 @@ void hudDraw(RidePort* ride, double dt, bool show) {
     const std::string p = settings::get("hud.order_at", std::string("top_left")); const bool under = p.rfind("bottom", 0) == 0; const int i = side(p); float w = std::min(up ? 460 * U : 340 * U, s.w - 2 * e); if (!up) w = std::min(w, s.w * 0.45f); if (under && up && touchedOnce) w = std::min(w, s.w - 3 * e - R * 2); const float x = up ? s.x + e : atX(i, w); float y = under ? low[up ? 1 : i] - H : top[i]; if (!under && i == 2 && !up && s.cx() + 170 * U > x) y = std::max(y, bannerY + gap); y = std::max(s.y + e, y);
     jobs::draw(h, x, y, w); if (under) { if (up || (x < s.cx() + 110 * U && x + w > s.cx() - 110 * U)) footY = std::max(footY, args().h - y + gap); } else { if (i == 0 || up) topY = y + H; if (up) bannerY = y + H; else if (i == 0) { cardRight = x + w; cardFoot = y + H; } }
   }
-  { static double was = now(); const double dt = std::min(0.25, now() - was); was = now(); factsDraw(ride, h, dt, s.x + e, low[0], !quiet && !up && !h.aboard && low[0] - top[0] > 190 * U); }
+  { static double was = now(); const double dt = std::min(0.25, now() - was); was = now(); factsDraw(ride, h, dt, s.x + e, low[0], !quiet && !up && !h.aboard && !toursCard() && low[0] - top[0] > 190 * U); }
   if (settings::get("hud.fps", 0.0) > 0) { static double t0 = 0, seen = 0; static int n = 0; n++; if (now() - t0 >= 0.5) { seen = n / (now() - t0); t0 = now(); n = 0; } char b[40]; std::snprintf(b, sizeof b, "%.0f fps \u00b7 %.0f %%", seen, options::scaleNow() * 100); const float w = width(b, 12 * U, true) + 18 * U, y = s.y + e + R * 2 + gap * 0.5f; box({s.right() - e - w, y, w, 22 * U}, 11 * U, panel()); text(s.right() - e - w / 2, y + 11 * U, b, 12 * U, true, INK, 0); }
   // what just happened, and the short notes
   const double t = now(); float by = std::max(bannerY + 34 * U, s.y + s.h * (up ? 0.27f : 0.22f));

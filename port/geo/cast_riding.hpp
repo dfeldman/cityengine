@@ -47,17 +47,27 @@ inline float leanFor(const Cast& C, const Person& P, Vec hip, Vec grip, float pe
 
 // ---- who rides ---------------------------------------------------------------------------------------------------------------------------
 inline bool longCoat(const Person& P) { return P.name == "winter coat" || P.name == "grandmother in a coat"; }
-inline bool canRide(const Person& P) { return canSit(P) && !longCoat(P) && P.age < .85f && legLong(P) > .742f && legLong(P) < .965f; }
-inline bool canDrive(const Person& P) { return canSit(P) && !longCoat(P) && P.age < .85f && legLong(P) > .79f && legLong(P) < .945f && !P.is('F'); }      // a motorcycle's seat is one height for all
+inline bool flared(const Person& P) { return P.name == "wide-leg trousers" || P.name == "navy_blue_casual_suit_"; }      // trousers that would hang into the wheels
+inline bool canRide(const Person& P) { return canSit(P) && !longCoat(P) && !flared(P) && P.age < .85f && legLong(P) > .742f && legLong(P) < .965f; }
+inline bool canDrive(const Person& P) { return canSit(P) && !longCoat(P) && !flared(P) && P.age < .85f && legLong(P) > .815f && legLong(P) < .945f && !P.is('F'); }      // a motorcycle's seat is one height for all
+inline bool canPush(const Person& P) { return canSit(P) && !longCoat(P) && legLong(P) > .76f && legLong(P) < .95f && handSize(P) > .95f; }      // arms long enough for the rims of a wheelchair
 
 // ---- bicycle -----------------------------------------------------------------------------------------------------------------------------
 /** a town bicycle for somebody with 0.87 m legs; others get it larger or smaller (bikeSize) */
 struct Bicycle { Vec bb{0, .29f, 0}, saddle{0, .905f, -.235f}, grip{.262f, 1.035f, .315f}, head{0, .99f, .20f}, steerAxis{0, .951f, -.309f}; float crank = .17f, pedalX = .128f, wheel = .34f, rear = -.41f, front = .60f, pedalTop = .012f; };
 inline const Bicycle& bicycle() { static const Bicycle b; return b; }
 inline float bikeSize(const Person& P) { return std::clamp(legLong(P) / .87f, .82f, 1.10f); }
+/** sleeves close to the arm: loose ones hang like wings from raised arms */
+inline bool closeSleeves(const Person& P) { for (const char* n : {"black_simple", "black_jacket_coat", "a_deep_grey-green", "black_loose", "cowboy", "khaki_woven", "distressed denim", "knitted hat", "t-shirt and jeans", "fisherman", "big man", "jacket and jeans"}) if (P.name.rfind(n, 0) == 0) return true; return false; }
+inline bool hooded(const Person& P) { return P.name == "knitted hoodie" || P.name.rfind("color_block", 0) == 0 || P.name.rfind("green_and_white", 0) == 0; }      // no helmet over a hood
 /** what changes about somebody riding, kept by whoever draws */
-struct Ride { float crank = 0, down = 0, up = 0, signal = 0, steer = 0, roll = 0, look = 0, nod = 0, effort = .3f, lean = -1; };      // down: a foot on the ground (0..1); up: standing on the pedals; signal: an arm out, + right; roll: + leans left; lean: the trunk (settled once: leanFor)
+struct Ride { float crank = 0, down = 0, up = 0, signal = 0, steer = 0, roll = 0, look = 0, nod = 0, effort = .3f, lean = -1; bool arms = false; };      // down: a foot on the ground (0..1); up: standing on the pedals; signal: an arm out, + right; roll: + leans left; lean: the trunk (settled once: leanFor)
 TUNE(float, RIDE_PAD, .084f); TUNE(float, RIDE_ROCK, .022f); TUNE(float, RIDE_UP, .135f); TUNE(float, RIDE_UP_FWD, .20f);      // hip joints above the saddle; the pelvis' rocking; how far he rises on the pedals, and forward
+TUNE(float, FPV_DROP, .62f); TUNE(float, FPV_FWD, .28f); TUNE(float, FPV_BARS, .65f);      // m: first person: the shoulders lower and further ahead, the bars further ahead (crowd_port.cpp moves the bike by as much)
+TUNE(float, FPV_ARM, 1.75f);      // first person: the upper arms this much longer, so that they reach those bars from below the picture
+/** P with longer upper arms: solve with it, draw P, and stretch the upper arms' matrices (stretchArms) */
+inline Person longArms(const Person& P) { Person L; L.name = P.name; L.height = P.height; L.joint = P.joint; L.sole = P.sole; L.tags = P.tags; L.scale = P.scale; L.fit = P.fit; L.low = P.low; L.age = P.age; L.male = P.male; for (int up : {(int)UPPERARM_A, (int)UPPERARM_B}) { const Vec d = (P.joint[up + 1] - P.joint[up]) * (FPV_ARM - 1); L.joint[up + 1] = L.joint[up + 1] + d; L.joint[up + 2] = L.joint[up + 2] + d; } return L; }
+inline void stretchArms(const Person& P, const Placed& j, float* o) { for (int up : {(int)UPPERARM_A, (int)UPPERARM_B}) { float* m = o + up * 12; const Vec a = norm(P.joint[up + 1] - P.joint[up]), c = P.joint[up], t = j.p[up]; const float T[3] = {t.x, t.y, t.z}; for (int r = 0; r < 3; r++, m += 4) { const float k = (m[0] * a.x + m[1] * a.y + m[2] * a.z) * (FPV_ARM - 1); m[0] += k * a.x; m[1] += k * a.y; m[2] += k * a.z; m[3] = T[r] - (m[0] * c.x + m[1] * c.y + m[2] * c.z); } } }
 inline Figure cycle(const Cast& C, const Person& P, Ride& r, uint32_t id, double now) {
   const Bicycle& B = bicycle(); const float k = bikeSize(P), S = P.height / 1.75f, cr = r.crank, dn = smooth(0, 1, r.down), up = smooth(0, 1, r.up) * (1 - dn); const Vec X{1, 0, 0}, sad = B.saddle * k; const float L = legLong(P), an = ankleUp(P);
   auto bar = [&](int s) { const Vec g = Vec{(s ? 1.f : -1.f) * B.grip.x, B.grip.y, B.grip.z} * k, h = B.head * k; return h + turn(axis(norm(B.steerAxis), r.steer), g - h); };
@@ -75,6 +85,10 @@ inline Figure cycle(const Cast& C, const Person& P, Ride& r, uint32_t id, double
     if (out > 0) { const float al = len(P.joint[FOREARM_B] - P.joint[UPPERARM_B]) + len(P.joint[HAND_B] - P.joint[FOREARM_B]); const Vec w2 = sh + Vec{sg * .97f, -.02f, .14f} * al; w = w + (w2 - w) * out; q = mix(q, frameQ(h.D, h.N, {sg, -.03f, .10f}, {0, -.55f, .85f}), out); pole = {sg * .3f, -1, -.3f}; f.curl[s] = 1 - .9f * out; }
     armTo(P, f, s, w, q, pole);
   }
+  if (r.arms) {      // first person: only the arms are drawn, on bars held further out, from shoulders below the picture
+    const float al = (len(P.joint[FOREARM_B] - P.joint[UPPERARM_B]) + len(P.joint[HAND_B] - P.joint[FOREARM_B])) * REACH_ARM; float fwd = FPV_FWD;
+    for (int s = 0; s < 2; s++) { const Vec d = bar(s) + Vec{0, 0, FPV_BARS - .07f} - (f.j.p[s ? UPPERARM_B : UPPERARM_A] + Vec{0, -FPV_DROP, 0}); fwd = std::max(fwd, d.z - std::sqrt(std::max(.02f, al * al - d.x * d.x - d.y * d.y))); }      // as far ahead as the arms need
+    f.p.root = f.p.root + Vec{0, -FPV_DROP, fwd}; f.j = Cast::place(P, f.p); for (int s = 0; s < 2; s++) { const float sg = s ? 1.f : -1.f; const Vec g = bar(s) + Vec{0, 0, FPV_BARS}; hold(P, f, s, g, {-sg * .10f, -.05f, .95f}, {0, -1, -.25f}, {sg, -.8f, 0}); } }
   f.j = Cast::place(P, f.p); return f;
 }
 
@@ -85,7 +99,7 @@ inline Figure drive(const Cast& C, const Person& P, const Saddle& m, Ride& r, ui
   const float S = P.height / 1.75f, L = legLong(P), an = ankleUp(P), dn = smooth(0, 1, r.down), breath = .008f * (float)std::sin(now * 1.6 + unit(id, 75) * 6.28f); Trunk t; t.look = r.look; t.nod = r.nod; const bool kick = m.kind == 0; const Vec g = m.grip;
   auto hands = [&](Figure& f) { for (int s = 0; s < 2; s++) { const float sg = s ? 1.f : -1.f; hold(P, f, s, {sg * g.x, g.y, g.z}, {-sg * .12f, -.22f, .95f}, {0, -1, -.3f}, {sg * .7f, -1, -.2f}); } };
   if (kick) {      // one foot before the other on the deck; the other is set beside it when it stops
-    const float deck = m.foot.y; t.hip = {0, deck + an + L * .972f, g.z - .53f * S}; t.hip.y -= .035f * dn; t.hip.x -= .05f * dn; t.pelvis = .04f; if (r.lean < 0) r.lean = leanFor(C, P, t.hip, {g.x, g.y, g.z}, .3f, .03f, .5f); t.chest = r.lean + breath; t.twist = .10f; Figure f = trunk(C, P, t, id, now); const float bump = .006f * (float)std::sin(now * 7 + id);
+    const float deck = m.foot.y; t.hip = {0, deck + an + L * .972f, g.z - .53f * S}; t.hip.y += (an + .965f * L - .01f - t.hip.y) * dn; t.hip.x += .06f * dn; t.pelvis = .04f; if (r.lean < 0) r.lean = leanFor(C, P, t.hip, {g.x, g.y, g.z}, .3f, .03f, .5f); t.chest = r.lean + breath; t.twist = .10f; Figure f = trunk(C, P, t, id, now); const float bump = .006f * (float)std::sin(now * 7 + id);
     const float zf = g.z - .30f; for (int s = 0; s < 2; s++) { Q q = yawQ(s ? .42f : .06f); Vec ball = s ? Vec{.02f, deck, zf - .24f} : Vec{-.012f, deck, zf}, ank = ball - turn(q, ballOf(P, s)); if (s && dn > 0) { const Vec to{.21f, an, zf - .25f}; ank = ank + (to - ank) * dn + Vec{.05f, .06f, 0} * std::sin(3.14159f * dn); } (void)bump; legTo(P, f, s, ank, q, {s ? .35f : -.05f, .1f, 1}); }
     hands(f); f.j = Cast::place(P, f.p); return f; }
   t.hip = {0, m.seat + RIDE_PAD * S, m.seatZ - (m.kind == 3 ? .06f : 0)}; t.pelvis = m.kind == 2 ? .12f : -.10f; if (r.lean < 0) r.lean = leanFor(C, P, t.hip, {g.x, g.y, g.z}, .3f, m.kind == 2 ? .16f : .04f, .9f); t.chest = r.lean + breath; t.pelvis += r.lean * .25f; Figure f = trunk(C, P, t, id, now);
@@ -97,12 +111,12 @@ inline Figure drive(const Cast& C, const Person& P, const Saddle& m, Ride& r, ui
 // ---- wheelchair --------------------------------------------------------------------------------------------------------------------------
 /** the kit's wheelchair with the seat's middle over the origin (avatarkit/props.hpp CH_*) */
 struct Chair { float seat = .50f, back = -.215f, plateY = .0985f, plateZ = .43f, wheel = .30f, rim = .26f, rimX = .32f, axleZ = -.06f; };
-TUNE(float, PUSH_FROM, -.55f); TUNE(float, PUSH_TO, .60f); TUNE(float, PUSH_EVERY, .92f);      // rad on the rim from the top, ahead +: where the hands take it and let go; metres rolled from one push to the next
+TUNE(float, PUSH_FROM, .05f); TUNE(float, PUSH_TO, .85f); TUNE(float, PUSH_EVERY, .92f);      // rad on the rim from the top, ahead +: where the hands take it and let go; metres rolled from one push to the next
 /** rolled: metres since it was first seen; the hands go with the rim while they push and come back while it rolls on */
 inline Figure wheelchair(const Cast& C, const Person& P, const Ride& r, double rolled, uint32_t id, double now) {
   const Chair ch; const float S = P.height / 1.75f, breath = .009f * (float)std::sin(now * 1.7 + unit(id, 75) * 6.28f), u = (float)(rolled / PUSH_EVERY - std::floor(rolled / PUSH_EVERY)), share = (PUSH_TO - PUSH_FROM) * ch.wheel / PUSH_EVERY; const bool on = u < share; const float w = on ? 0 : (u - share) / (1 - share), th = on ? PUSH_FROM + u * PUSH_EVERY / ch.wheel : PUSH_TO + (PUSH_FROM - PUSH_TO) * smooth(0, 1, w);
   // (coming back the hands start and end at the rim's own pace: they slow down and pick up smoothly)
-  const float work = on ? smooth(0, share, u) : 1 - smooth(0, .8f, w); Trunk t; t.hip = {0, ch.seat + SIT_PAD * S, ch.back + SIT_BACK_GAP * S}; t.pelvis = -.14f; t.chest = .02f + .16f * work + std::max(0.f, 1.02f - handSize(P)) * 1.6f + breath; t.look = r.look; t.nod = r.nod; Figure f = trunk(C, P, t, id, now);
+  const float work = on ? smooth(0, share, u) : 1 - smooth(0, .8f, w); Trunk t; t.hip = {0, ch.seat + SIT_PAD * S, ch.back + SIT_BACK_GAP * S}; const float R0 = ch.rim + .015f; float need = 0; for (float a : {PUSH_FROM, PUSH_TO}) need = std::max(need, leanFor(C, P, t.hip, {ch.rimX, ch.wheel + R0 * std::cos(a), ch.axleZ + R0 * std::sin(a)}, .25f, .06f, .5f)); t.pelvis = need * .25f; t.chest = need + .05f * work + breath; t.look = r.look; t.nod = r.nod; Figure f = trunk(C, P, t, id, now);
   for (int s = 0; s < 2; s++) { const float sg = s ? 1.f : -1.f; const Q q = yawQ(sg * .06f); const Vec ank = Vec{sg * .085f, ch.plateY, ch.plateZ + .02f} - turn(q, ballOf(P, s)); legTo(P, f, s, ank, q, {sg * .12f, 1, .6f});
     const float lift = on ? 0 : std::sin(3.14159f * w), R = ch.rim + .015f; const Vec g{sg * (ch.rimX + .055f * lift), ch.wheel + R * std::cos(th) + .03f * lift, ch.axleZ + R * std::sin(th)}; const Vec over = norm(Vec{sg * .12f, -.55f - .5f * std::sin(th), .80f * std::cos(th * .5f)}), in = norm(Vec{-sg * .80f, -std::cos(th) * .6f, -std::sin(th) * .6f}); hold(P, f, s, g, over, in, {sg * .55f, -.1f, -1}); f.curl[s] = .75f - .35f * lift; }
   f.j = Cast::place(P, f.p); return f;

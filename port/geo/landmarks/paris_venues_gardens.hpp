@@ -77,6 +77,7 @@ inline void chairs(MeshBuilder& out, double cx, double cz, double r, int n, cons
     const double rr = r + f * 1.5;
     const double x = cx + jsSin(a) * rr, z = cz + jsCos(a) * rr;
     const double y = g(x, z);
+    { const double q = f * 137.0 - std::floor(f * 137.0); if (fine::mark(out, q < .45 ? fine::CHAIR : q < .78 ? fine::ARMCHAIR : fine::RECLINER, x, y, z, a + kPi + (q - .5) * .35, CHAIR)) continue; }   // (port) furniture_fine.hpp
     box(out, x, y + 0.45, z, 0.24, 0.03, 0.24, CHAIR, met);  // gardens.ts:78
     box(out, x + jsSin(a) * 0.22, y + 0.75, z + jsCos(a) * 0.22, std::abs(jsCos(a)) * 0.22 + 0.03, 0.28, std::abs(jsSin(a)) * 0.22 + 0.03, CHAIR, met);
     for (double k : {-1.0, 1.0}) box(out, x + jsCos(a) * 0.2 * k, y + 0.22, z - jsSin(a) * 0.2 * k, 0.03 + std::abs(jsSin(a)) * 0.2, 0.22, 0.03 + std::abs(jsCos(a)) * 0.2, {0.18, 0.3, 0.22}, met);
@@ -146,6 +147,7 @@ inline void octCoping(MeshBuilder& out, const Ring& ring, double g0) {
 
 // gardens.ts:328 One green chair at (x, y, z) facing `yaw` (0 = +z); `lounge`: the low reclining one.
 inline void tuileriesChair(MeshBuilder& out, double x, double y, double z, double yaw, bool lounge) {
+  if (fine::mark(out, lounge ? fine::RECLINER : fine::pick(x * 3.1 + z * 7.7, 3) ? fine::CHAIR : fine::ARMCHAIR, x, y, z, yaw, CHAIR)) return;   // (port) furniture_fine.hpp
   const double met = surfaceTag("metal");
   const Rgb LEG = {0.17, 0.3, 0.22};
   const double fx = jsSin(yaw), fz = jsCos(yaw);

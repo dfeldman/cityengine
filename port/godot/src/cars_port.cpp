@@ -59,6 +59,7 @@ TUNE(double, TURN_RATE, 3.141592653589793);  // street-fleet.ts:176 rad/s a stan
 TUNE(double, SLIDE_RATE, 4);               // street-fleet.ts:177 m/s across
 constexpr double POSE_TAU = 0.12;              // carkit pose.ts PoseSmoother tau
 constexpr double PI = 3.141592653589793;
+TUNE(double, BESIDE, 0.34); TUNE(double, BEHIND, 0.12);   // the share of moving cars with a passenger in front, behind
 TUNE(int, CAP_SHAPE, 96);                  // instances per shape (near cars only: FAR_M keeps a street well under)
 TUNE(int, CAP_WHEELS, 1200);               // instances of the shared wheel mesh
 TUNE(bool, SWAP_WINDING, true);            // carkit build() lists a, c, b (Babylon, left-handed); Godot under the (1,1,-1) root flip wants this checked by eye
@@ -82,6 +83,7 @@ constexpr ck::Rgb TRADE_COLOURS[6][2] = {  // street-fleet.ts:60 TRADE_COLOURS: 
   {{0.9, 0.45, 0.05}, {0.12, 0.3, 0.18}}, {{0.95, 0.95, 0.94}, {0.7, 0.1, 0.12}}, {{0.1, 0.4, 0.25}, {0.97, 0.9, 0.55}}};
 const char* const SF_TRADES[8] = {"BREAD", "FISH", "MILK", "PIZZA", "FLOWERS", "PRODUCE", "MOVING", "ICE CREAM"};  // street-fleet.ts:69
 const char* const FR_TRADES[8] = {"PAIN", "POISSON", "FROMAGE", "FLEURS", "PRIMEUR", "BOUCHERIE", "LIVRAISON", "VINS"};  // paris/cars.ts:14
+constexpr ck::Rgb VAN_PAINT[] = {{0.92, 0.92, 0.90}, {0.92, 0.92, 0.90}, {0.90, 0.90, 0.88}, {0.93, 0.93, 0.93}, {0.88, 0.88, 0.85}, {0.92, 0.92, 0.90}, {0.62, 0.63, 0.65}, {0.72, 0.73, 0.75}, {0.30, 0.32, 0.34}, {0.10, 0.10, 0.11}, {0.08, 0.13, 0.28}, {0.55, 0.07, 0.07}};   // working vans: mostly white
 constexpr ck::Rgb TAXI_PAINT[8] = {  // paris/cars.ts:17
   {0.08, 0.08, 0.09}, {0.08, 0.08, 0.09}, {0.08, 0.08, 0.09}, {0.92, 0.92, 0.9}, {0.92, 0.92, 0.9}, {0.55, 0.56, 0.58}, {0.3, 0.31, 0.33}, {0.12, 0.16, 0.3}};
 
@@ -100,13 +102,16 @@ render_mode unshaded, cull_back, fog_disabled;
 // lit by shaders/traced.gdshaderinc: lacquer that mirrors the street, panes with a cabin behind them, bright trim
 #define TRACED_DONE 1
 const float PAINT_COAT = 1.0, GLASS_F0 = 0.09, GLASS_TINT = 0.75, GLASS_BOW_X = 0.22, GLASS_BOW_Y = 0.45, GLASS_BOW_Z = 0.07, SEAT_FRONT = 0.15, SEAT_BACK = -0.75, LAMP_GAIN = 1.6;
-varying vec4 vPackA; varying vec2 vPackB;   // (16 varyings is all a stage has, and shdc crashes past them)
+#include "res://shaders/port/car-people.gdshaderinc"
+varying vec4 vPackA; varying vec4 vPackB;   // (16 varyings is all a stage has, and shdc crashes past them)
 #define vLetter vPackA.x
 #define vGlass vPackA.y
 #define vAO vPackA.z
 #define vBands vPackA.w
 #define vPainted vPackB.x
 #define vChecker vPackB.y
+#define vPeople vPackB.z
+#define vHead vPackB.w
 varying vec3 vToX; varying vec3 vToY; varying vec3 vToZ;
 varying vec3 vWPos; varying vec3 vWN;
 //LETTERS_DEFINE
@@ -131,6 +136,7 @@ void vertex() {
   float reverse = mod(floor(fl / 16.0), 2.0);
   float beacon = mod(floor(fl / 32.0), 2.0);
   float signOn = mod(floor(fl / 64.0), 2.0);
+  float zb = floor(INSTANCE_CUSTOM.z + 0.5); vPeople = mod(floor(zb / 128.0), 8.0); vHead = mod(floor(zb / 1024.0), 128.0) + 128.0 * floor(zb / 131072.0);   // (cars_real.h put())
   float w = INSTANCE_CUSTOM.w;
   vBands = floor(w) / 100.0;
   float phase = fract(w);
@@ -200,6 +206,7 @@ void fragment() {
       float t = ((i == 0 ? SEAT_FRONT : SEAT_BACK) - o.z) / (abs(d.z) < 1e-3 ? 1e-3 : d.z); vec3 s = o + d * t; float x = abs(s.x) - 0.37;
       if (t > 0.02 && t < tx + 0.1 && ((abs(x) < 0.23 && s.y < 1.02) || (abs(x) < 0.12 && s.y < 1.22))) inside = vec3(0.045, 0.043, 0.042) * amb * (0.55 + 0.5 * smoothstep(0.7, 1.2, s.y));
     }
+    if (vPeople > 0.5) { float hh = floor(vHead + 0.5); cp_people(o, d, vec3(-CP_SEAT_X, floor(hh / 128.0) * 0.05 + 0.9, mod(hh, 128.0) * 0.05 - 1.0), floor(vPeople + 0.5), fract(0.5 + dot(vPaint2, vec3(3.1, 7.7, 5.3))), amb, tx + 0.1, inside); }
     col = tr_pane(p, ng, n, v, inside * GLASS_TINT + vEmit * tr_unexpose, vec3(1.0), GLASS_F0);
   } else {
     TrMat m = tr_mat(tr_lin(base), 0.45); m.ao = vAO; float hi = max(base.r, max(base.g, base.b)), lo = min(base.r, min(base.g, base.b));
@@ -220,6 +227,8 @@ float packRgb(const ck::Rgb& c) {  // 24-bit, float-exact (as PERSON_SHADER's un
 }  // namespace
 }  // namespace cityport
 #include "cars_real.h"
+/** a second paint for van.gdshaderinc: 1 + six bits a channel */
+inline int packTwo(const geo::carkit::Rgb& c) { const auto q = [](double v) { return (int)std::lround(std::clamp(v, 0.0, 1.0) * 63); }; return 1 + q(c[0]) * 4096 + q(c[1]) * 64 + q(c[2]); }
 namespace cityport {
 
 // ---- state ------------------------------------------------------------------------------------------------------------------
@@ -287,7 +296,7 @@ struct CarFleet::Impl {
     std::string key;
     Shape* shape = nullptr;
     ck::Rgb paint{}, paint2{};
-    bool beacon = false, sign = false; int real = -1;   // cars_real.h: which body, -1 carkit's
+    bool beacon = false, sign = false; int trade = -1, real = -1, kit = -1;   // cars_real.h: which body, -1 carkit's
     double phase = 0, bands = 0;
     double x = 0, z = 0, heading = 0;
     std::optional<double> y;
@@ -426,7 +435,7 @@ struct CarFleet::Impl {
       if (livery != "none") {  // the region's dress (street-fleet.ts:73 SF_DRESS, paris/cars.ts:33 dress)
         const auto trade = [&](const char* const* trades) {  // street-fleet.ts:65 tradeDress
           const ck::Rgb* tc = TRADE_COLOURS[(h >> 14) % 6];
-          spec.text = trades[((int)spec.seed + (int)((h >> 10) & 1) * SEEDS) % 8];
+          t.trade = ((int)spec.seed + (int)((h >> 10) & 1) * SEEDS) % 8; spec.text = trades[t.trade];
           spec.paint = tc[0]; spec.paint2 = tc[1];
         };
         if (paris) {
@@ -436,13 +445,14 @@ struct CarFleet::Impl {
         } else if (livery == "delivery") trade(SF_TRADES);
       }
       // a plain car keeps the colour the traffic sim gave it; a livery is its own (street-fleet.ts:251)
-      if (livery == "none") spec.paint = {v.colour[0], v.colour[1], v.colour[2]};
+      if (livery == "none") { spec.paint = {v.colour[0], v.colour[1], v.colour[2]}; if (spec.archetype == "van" || spec.archetype == "truckus" || spec.archetype == "trucheu" || spec.archetype == "boxtruck" || spec.archetype == "stepvan") spec.paint = VAN_PAINT[(h >> 13) % (sizeof VAN_PAINT / sizeof VAN_PAINT[0])]; }
       if (livery.find("police") != std::string::npos || livery.find("ambulance") != std::string::npos || livery.find("fire") != std::string::npos) t.beacon = (h >> 20) % 3 == 0;
       if (livery == "taxi") t.sign = (h >> 16) % 2 == 0;  // half the taxis are for hire
     }
     t.spec = ck::sanitize(spec);
     t.key = ck::shapeKey(t.spec);
     if (gq::cfg().carModels && real.on()) t.real = RealFleet::pick(v.kind == geo::sim::VehicleKind::Bus ? "bus" : t.spec.archetype, livery, paris, h);
+    t.kit = t.real >= 0 ? RealFleet::kit(t.real, livery) : -1;
     t.paint = spec.paint; t.paint2 = spec.paint2;
     t.bands = livery == "transit" ? t.spec.height : livery == "ratp" ? t.spec.height + 10 : 0;  // fleet.ts:84
     t.phase = (double)(h % 66) / 100.0;  // fleet.ts:87 (Math.random() * 0.66 there)
@@ -475,6 +485,7 @@ struct CarFleet::Impl {
     for (int i = 0; i < nmix; i++) { if (!ok(mix[i])) continue; if (!pick) pick = &mix[i]; x -= mix[i].w; if (x < 0) { pick = &mix[i]; break; } }
     ck::CarSpec spec = ck::randomSpec(pick->arch, 1 + (int)(h % SEEDS), "none");
     if (std::string(pick->arch) != "convertible") spec.paint = PARKED_PAINT[(h >> 4) % (sizeof PARKED_PAINT / sizeof PARKED_PAINT[0])];   // a convertible keeps its loud colour
+    if (std::string(pick->arch) == "van") spec.paint = VAN_PAINT[(h >> 13) % (sizeof VAN_PAINT / sizeof VAN_PAINT[0])];
     p.spec = ck::sanitize(spec); p.key = ck::shapeKey(p.spec); p.paint = spec.paint; p.packedPaint = packRgb(p.paint); p.phase = (double)(h % 97) / 100.0;
     if (gq::cfg().carModels && real.on()) p.real = RealFleet::pick(pick->arch, "none", paris, h);
   }
@@ -534,7 +545,7 @@ CarFleet::CarFleet(Node3D* parent, bool paris) : I(new Impl) {
   I->wheelMesh = I->toMesh(ck::buildWheel().build());
   I->makeNode("car_wheels", I->wheelMesh, CAP_WHEELS, I->wheelMM, I->wheelNode);
   I->wheelBuf.resize((int64_t)CAP_WHEELS * 16);
-  I->startWorker(); if (gq::cfg().carModels) I->real.start(geo::datafs::root()); else I->real.stage = -1;
+  I->startWorker(); if (gq::cfg().carModels) I->real.start(geo::datafs::root(), I->paris ? FR_TRADES : SF_TRADES); else I->real.stage = -1;
 }
 CarFleet::~CarFleet() { I->stopWorker(); }
 
@@ -666,8 +677,12 @@ bool CarFleet::draw(geo::sim::Vehicle& v, const ck::HeightFn& groundAt) {
   // ---- the instances: the body (Ry * Rx * Rz = Babylon's RotationYawPitchRoll), then each wheel (fleet.ts:321) ----
   const Basis B = Basis(Vector3(0, 1, 0), (float)pose.yaw) * Basis(Vector3(1, 0, 0), (float)pose.pitch) * Basis(Vector3(0, 0, 1), (float)pose.roll);
   const Transform3D body(B, Vector3((float)pose.x, (float)pose.y, (float)pose.z));
-  if (t.real >= 0) m.real.put(t.real, dc, body, packRgb(t.paint), t.steer, t.spin, bits, t.real == CITYBUS ? (m.paris ? 2 : 1) : 0, t.phase);
-  else { Impl::Shape& sh = *t.shape; putXf(sh.buf.ptrw() + (int64_t)sh.n * 16, body, packRgb(t.paint), packRgb(t.paint2), (float)bits, w); sh.n++; }
+  // who is in it: a driver always, now and then somebody beside or behind (the car's own number says)
+  { const double a = (hashId((int)v.id + 7001) % 1000) / 1000.0; bits += 128 + (a < BESIDE ? 256 : 0) + (a > 1 - BEHIND ? 512 : 0); }
+  if (t.real >= 0) m.real.put(t.real, dc, body, packRgb(t.paint), t.steer, t.spin, bits, t.real >= NREAL ? packTwo(t.real == NREAL + geo::vans::STEPVAN ? t.paint : t.paint2) : t.real == CITYBUS ? (m.paris ? 2 : 1) : t.kit == NREAL + geo::vans::KIT_POLICE ? 3 : 0, t.phase, t.trade);
+  if (t.real < 0 && t.shape) { const double H = L.max[1]; const bool cab = H > 1.75; bits += 1024 * std::clamp((int)std::lround((L.frontAxleZ - (cab ? 0.35 : 1.05) + 1) / 0.05), 0, 127) + 131072 * std::clamp((int)std::lround((std::min(H - 0.25, cab ? 1.55 : 1.18) - 0.9) / 0.05), 0, 63);   // (where the driver's head is)
+    Impl::Shape& sh = *t.shape; putXf(sh.buf.ptrw() + (int64_t)sh.n * 16, body, packRgb(t.paint), packRgb(t.paint2), (float)bits, w); sh.n++; }
+  if (t.kit >= 0) m.real.put(t.kit, dc, m.real.onRoof(t.real, body), packRgb(t.sign ? (m.paris ? ck::Rgb{0.15, 0.85, 0.30} : ck::Rgb{1.0, 0.93, 0.70}) : (m.paris ? ck::Rgb{0.90, 0.12, 0.10} : ck::Rgb{0.62, 0.60, 0.52})), 0, 0, bits, 0, t.phase);   // (free or taken, by its sign)
   double steerL, steerR; ackermann(L, t.steer, steerL, steerR);
   float* wd = m.wheelBuf.ptrw();
   if (t.real < 0) for (size_t k = 0; k < L.wheels.size() && m.wheelN < CAP_WHEELS; k++) {

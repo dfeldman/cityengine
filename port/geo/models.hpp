@@ -422,6 +422,7 @@ inline void trafficLight(MeshBuilder& out) {
 
 // models.ts:731 — a Paris potelet (post and ring, no faces underneath, no cap); the factory body
 inline void bollardBuild(MeshBuilder& out, const Rgb& colour, double height) {
+  if (fine::mark(out, fine::POTELET, 0, 0, 0, 0, colour, colour, height)) return;   // (port)
   auto open = [&](double cy, double h, double r) {
     auto P = [&](double sx, double sy, double sz) -> V3 { return {sx * r, cy + sy * h, sz * r}; };
     out.quad({{P(-1, -1, 1), P(1, -1, 1), P(1, 1, 1), P(-1, 1, 1)}}, {0, 0, 1}, UVQ, colour, FIXED);
@@ -458,6 +459,7 @@ inline void member(MeshBuilder& out, double x, const std::vector<V2>& pts, doubl
 
 // models.ts:794 — THE SIDEWALK BENCH (SF's cast-iron and hardwood)
 inline void bench(MeshBuilder& out) {
+  if (fine::mark(out, fine::SF_BENCH)) return;   // (port) furniture_fine.hpp
   const Rgb iron = {0.065, 0.07, 0.075};
   const std::vector<Rgb> woods = {{0.44, 0.37, 0.29}, {0.41, 0.34, 0.27}, {0.46, 0.39, 0.31}, {0.42, 0.36, 0.29}, {0.45, 0.37, 0.28}};
   const double L = 0.9, SLAT = 0.024;
@@ -953,6 +955,7 @@ inline void motoParkingBuild(MeshBuilder& out, double n, double seed) {
 
 // models.ts:1401 — A fire hydrant (red unless painted otherwise)
 inline void hydrant(MeshBuilder& out, const Rgb& body, const Rgb& top) {
+  if (fine::mark(out, fine::HYDRANT, 0, 0, 0, 0, body, top)) return;   // (port)
   prism(out, 0, 0, 0, 0.08, 0.17, 8, body);
   prism(out, 0, 0, 0.08, 0.6, 0.12, 8, body);
   prism(out, 0, 0, 0.6, 0.66, 0.15, 8, top);

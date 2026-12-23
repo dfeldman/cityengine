@@ -24,6 +24,7 @@ struct J6State {
   std::map<std::string, std::array<double, 3>> metroSpot;                      // :2105
   std::optional<P2> redWallace;                                                // :2107
   std::vector<std::array<double, 5>> wallaces;                                 // (x, y, z, heading, red) the WallaceFountains layer is handed (:6581)
+  std::optional<std::vector<std::array<double, 5>>> motoRows;                  // (port) set: rows of parked motorcycles are only listed, x, z, heading, count, seed; the caller draws them (scooters.hpp)
   std::vector<std::array<double, 4>> stallPeople;                              // marketPeople.setTile(k, ...): x, y, z, yaw
 };
 inline J6State& j6(City& c) { static std::map<const City*, J6State> m; return m[&c]; }
@@ -669,7 +670,7 @@ inline void furnitureS16S17(City& c, TileBuild& T, FurnitureOut& F) {
       const Json& metro = pf["metro"];
       const std::string metroS = metro.type == Json::Str ? metro.s : std::string();
       if (f.kind == "metro") {
-        if (metroS == "guimard" && S.guimardAt && !S.guimardAt(f.x, f.z)) { model = hasStationPanel(f.x, f.z, sp::EVERY_PARIS) ? PlaceFn(parisEntrancePanelM) : PlaceFn(parisEntranceM); isPanel = hasStationPanel(f.x, f.z, sp::EVERY_PARIS); }
+        if (metroS == "guimard" && S.guimardAt && !S.guimardAt(f.x, f.z) && !(S.canopyAt && S.canopyAt(f.x, f.z))) { model = hasStationPanel(f.x, f.z, sp::EVERY_PARIS) ? PlaceFn(parisEntrancePanelM) : PlaceFn(parisEntranceM); isPanel = hasStationPanel(f.x, f.z, sp::EVERY_PARIS); }
         else if (metroS == "bart" && hasStationPanel(f.x, f.z, sp::EVERY_SF)) { model = PlaceFn(bartEntrancePanelM); isPanel = true; }
         else if (metroS == "guimard") { model = PlaceFn(guimardEntranceM); isGuimardEntrance = true; }
         else if (metroS == "nyc") model = PlaceFn(nycSubwayEntranceM);
@@ -680,7 +681,7 @@ inline void furnitureS16S17(City& c, TileBuild& T, FurnitureOut& F) {
       else if (f.kind == "column") model = PlaceFn(morrisColumnM);
       else if (f.kind == "kiosk") model = PlaceFn(pf["kiosk"].type == Json::Str && pf["kiosk"].s == "paris" ? parisNewsstandM : kioskM);
       else if (f.kind == "bikeparking") { if (truthy(pf["bikeParking"])) model = PlaceFn(bikeParking(row, jsRound(f.x * 13 + f.z * 29))); }
-      else if (f.kind == "motoparking") { if (truthy(pf["motoParking"])) model = PlaceFn(motoParking(row, jsRound(f.x * 19 + f.z * 23))); }
+      else if (f.kind == "motoparking") { if (truthy(pf["motoParking"]) && S.motoRows) { if (!(offDeck && offDeck(f.x, f.z))) S.motoRows->push_back({f.x, f.z, heading, row, jsRound(f.x * 19 + f.z * 23)}); } else if (truthy(pf["motoParking"])) model = PlaceFn(motoParking(row, jsRound(f.x * 19 + f.z * 23))); }
       else if (f.kind == "bikeshare") model = velib ? PlaceFn(velibStation(row, jsRound(f.x * 31 + f.z * 17))) : PlaceFn(bikes);
       else if (american && f.kind == "stop") model = PlaceFn(stopSignM);
       else if (american && f.kind == "postbox") model = PlaceFn(uspsBoxM);
@@ -781,7 +782,7 @@ inline void furnitureS16S17(City& c, TileBuild& T, FurnitureOut& F) {
       if (f.kind == "metro") S.metroSpot[jsNumberToString(f.x) + "," + jsNumberToString(f.z)] = {px, pz, heading + turn};   // (port: after the line above; before it, the sign hung over Porte Dauphine by itself)
       if (isGuimardEntrance && S.canopyAt && S.canopyAt(f.x, f.z)) model = PlaceFn(guimardOpenEdiculeM);
       placeAny(furniture, model, px, 0.15, pz, heading + turn);
-      if (f.kind == "metro" && metroS == "guimard" && !(S.guimardAt && S.guimardAt(f.x, f.z))) {
+      if (f.kind == "metro" && metroS == "guimard" && !(S.guimardAt && S.guimardAt(f.x, f.z)) && !(S.canopyAt && S.canopyAt(f.x, f.z))) {
         const double th = stair ? heading + turn + M_PI : heading, tr = stair ? 3.4 : 2.5;
         const double tx = px + jsSin(th) * tr, tz = pz + jsCos(th) * tr;
         if (!pointKerb.inside(tx, tz, 0.3)) placeModel(furniture, metroTotemM, tx, 0.15, tz, heading + M_PI / 2);

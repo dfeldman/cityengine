@@ -17,6 +17,7 @@
 #include <godot_cpp/classes/multi_mesh.hpp>
 #include <godot_cpp/classes/multi_mesh_instance3d.hpp>
 #include <godot_cpp/classes/shader.hpp>
+#include <godot_cpp/classes/resource_loader.hpp>
 #include <godot_cpp/classes/shader_material.hpp>
 #include <godot_cpp/variant/packed_color_array.hpp>
 #include <godot_cpp/variant/packed_float32_array.hpp>
@@ -27,6 +28,7 @@
 
 #include "mesh_builder.hpp"
 #include "trains_models.hpp"
+#include "rail_cars.hpp"
 
 using namespace godot;
 namespace gs = geo::sim;
@@ -38,15 +40,17 @@ TUNE(int, MAIN_LINE_MAX, 2);   // kinds 0 (main line) and 1 (metro) are drawn on
 const char* TRAM_SHADER = R"(shader_type spatial;
 render_mode cull_disabled;
 uniform float night = 0.0;
-varying vec3 tint; varying float vKind;
+varying vec3 tint; varying float vKind; varying vec3 vP;
+const float PANE_GLOW = 0.55, PANE_LONG = 1.35, PANE_ROUGH = 0.12;   // the saloon's light in the windows after dark; a window between two posts, m
 vec3 lin(vec3 c) { c = clamp(c, 0.0, 1.0); return c * (c * (c * 0.305306011 + 0.682171111) + 0.012522878); }   // display -> linear (bjs_lin)
-void vertex() { tint = INSTANCE_CUSTOM.rgb; vKind = COLOR.a; }
+void vertex() { tint = INSTANCE_CUSTOM.rgb; vKind = COLOR.a; vP = VERTEX; }
 void fragment() {
-  float body = step(0.9, vKind);
+  float body = step(0.9, vKind), pane = step(0.045, COLOR.b - COLOR.r) * step(COLOR.b, 0.28) * step(vKind, 0.39);   // the builders' glass: dark and a little blue
   float lamp = step(0.4, vKind) * (1.0 - body);
   ALBEDO = lin(mix(COLOR.rgb, tint, body));
-  EMISSION = lin(COLOR.rgb) * lamp * (0.35 + 0.65 * night);
-  ROUGHNESS = 0.5; METALLIC = 0.15;
+  float post = smoothstep(0.03, 0.05, abs(fract(vP.z / PANE_LONG) - 0.5) * -1.0 + 0.5);
+  EMISSION = lin(COLOR.rgb) * lamp * (0.35 + 0.65 * night) + vec3(1.0, 0.8, 0.55) * PANE_GLOW * pane * post * night;
+  ROUGHNESS = mix(0.5, PANE_ROUGH, pane); METALLIC = 0.15 * (1.0 - pane);
 })";
 
 // the TS mesh (positions, normals, uvs, colours, indices) as an ArrayMesh with the tram material
@@ -70,6 +74,24 @@ Ref<ArrayMesh> toMesh(const geo::MeshBuilder& body, const Ref<ShaderMaterial>& m
   mesh->surface_set_material(0, mat);
   return mesh;
 }
+// the port's own cable cars, streetcars, light rail and metro (cable_car.hpp, rail_cars.hpp, moto.gdshader): the material in the colour's red, from 30 on its own colour in the rest; the axle in the uv
+TUNE(double, CABLE_NEAR, 45);   // m within which the lettering, linings and slats are drawn
+Ref<ArrayMesh> ownMesh(const geo::railcars::Car& b, const Ref<ShaderMaterial>& mat) {
+  const int64_t n = (int64_t)b.v.size(); PackedVector3Array P, N; PackedColorArray C; PackedVector2Array U; PackedInt32Array I; P.resize(n); N.resize(n); C.resize(n); U.resize(n); I.resize((int64_t)b.i.size());
+  for (int64_t i = 0; i < n; i++) { const auto& q = b.v[(size_t)i]; P.set(i, Vector3(q.p[0], q.p[1], q.p[2])); N.set(i, Vector3(q.n[0], q.n[1], q.n[2])); const auto s = b.of(q.mat); C.set(i, Color((float)s.mat / 255.f, (float)s.c[0], (float)s.c[1], (float)s.c[2])); U.set(i, Vector2(q.axle[0], q.axle[1])); } for (size_t i = 0; i < b.i.size(); i++) I.set((int64_t)i, (int32_t)b.i[i]);
+  Array a; a.resize(Mesh::ARRAY_MAX); a[Mesh::ARRAY_VERTEX] = P; a[Mesh::ARRAY_NORMAL] = N; a[Mesh::ARRAY_COLOR] = C; a[Mesh::ARRAY_TEX_UV] = U; a[Mesh::ARRAY_INDEX] = I; Ref<ArrayMesh> m; m.instantiate(); m->add_surface_from_arrays(Mesh::PRIMITIVE_TRIANGLES, a); m->surface_set_material(0, mat); return m;
+}
+// a model drawn in place of the TypeScript's: [near, further], two slots after the rest
+struct OwnCar { int kind, variant, role; double wheelR = .33; int slot = -1; geo::railcars::Car body[2]; };
+std::vector<OwnCar> ownCars(bool paris) {
+  std::vector<OwnCar> o; if (paris) { for (int r = 0; r < 3; r++) { o.push_back({1, 0, r}); o.push_back({2, 0, r}); } } else { for (int v = 0; v < 2; v++) o.push_back({3, v, 0}); for (int v = 0; v < 7; v++) o.push_back({2, v, 0}); o.push_back({4, 0, 0}); }
+  return o;
+}
+void buildOwn(OwnCar& o, bool paris) {
+  namespace rc = geo::railcars; for (int k = 0; k < 2; k++) { const int fine = k ? 1 : 2; rc::Car& c = o.body[k];
+    if (paris) c = o.kind == 1 ? rc::mp73(o.role, fine) : rc::citadis(o.role, fine); else if (o.kind == 3) { static_cast<geo::cablecar::Car&>(c) = geo::cablecar::build(o.variant, fine); c.wheelR = .28; } else c = o.kind == 4 ? rc::lrv(fine) : o.variant < 6 ? rc::pcc(o.variant, fine) : rc::witt(fine); }
+  o.wheelR = o.body[0].wheelR;
+}
 }  // namespace
 
 // One model: a (stock kind, variant, role) body, built on the worker, drawn by its own MultiMesh.
@@ -89,12 +111,14 @@ struct TramFleet::Impl {
   geo::TrainModels models;                         // trains_models.hpp: the region's model lists, [kind][variant]
   std::vector<std::vector<std::array<int, 3>>> slotOf;  // [kind][variant][role] -> slot index, -1 when the variant has no such model
   std::vector<TramSlot> slots;
+  std::vector<OwnCar> own;
+  std::map<long, std::array<double, 3>> ownRoll;           // a car's last place and how far its wheels have turned
   Ref<Shader> shader;
   Ref<ShaderMaterial> mat;
   int cap = 0, n = 0, nearMaxV = 0;
   long capHitsV = 0;
   double updMax = 0;
-  bp::Pool* blobs = nullptr;
+  bp::Pool* blobs = nullptr; geo::Point eye{}; bool haveEye = false;
   bool haveCar = false; double carX = 0, carY = 0, carZ = 0, carH = 0;
   // the bodies are built on a worker (pure C++), adopted by the main thread when done
   std::thread worker;
@@ -133,6 +157,13 @@ struct TramFleet::Impl {
       parent->add_child(s.node);
       s.buf.resize((int64_t)cap * 16);
     }
+    if (Ref<Shader> sh = ResourceLoader::get_singleton()->load("res://shaders/port/moto.gdshader"); sh.is_valid()) {
+      Ref<ShaderMaterial> cm; cm.instantiate(); cm->set_shader(sh);
+      for (auto& o : own) { const int first = (int)slots.size(); for (auto& b : o.body) {
+        TramSlot s; s.mm.instantiate(); s.mm->set_transform_format(MultiMesh::TRANSFORM_3D); s.mm->set_use_colors(false); s.mm->set_use_custom_data(true); s.mm->set_mesh(ownMesh(b, cm)); s.mm->set_instance_count(cap); s.mm->set_visible_instance_count(0); s.mm->set_custom_aabb(AABB(Vector3(-20000, -500, -20000), Vector3(40000, 2000, 40000)));
+        s.node = memnew(MultiMeshInstance3D); s.node->set_name((std::string(o.kind == 3 ? "cable_car_" : "rail_car_") + std::to_string(o.kind) + "_" + std::to_string(o.variant) + "_" + std::to_string(o.role) + (&b == o.body ? "_near" : "_far")).c_str()); s.node->set_multimesh(s.mm); s.node->set_visible(false); parent->add_child(s.node); s.buf.resize((int64_t)cap * 16); slots.push_back(std::move(s)); b = {};
+      } o.slot = first; }
+    }
     adopted = true;
   }
 };
@@ -153,12 +184,14 @@ TramFleet::TramFleet(Node3D* parent, bool paris) : I(new Impl(paris)) {
           if (si >= 0 && roles[(size_t)r]) roles[(size_t)r](m->slots[(size_t)si].body);
         }
       }
+    m->own = ownCars(m->paris); for (auto& o : m->own) buildOwn(o, m->paris);
     m->built = true;
   });
 }
 TramFleet::~TramFleet() { if (I->worker.joinable()) I->worker.join(); }
 
 gs::Trains& TramFleet::sim() { return I->trains; }
+void TramFleet::setEye(double x, double z) { I->eye = {x, z}; I->haveEye = true; }
 void TramFleet::setBlobs(bp::Pool* p) { I->blobs = p; }
 int TramFleet::nearNow() const { return I->n; }
 int TramFleet::nearMax() const { return I->nearMaxV; }
@@ -171,6 +204,7 @@ bool TramFleet::nearestCar(double& x, double& y, double& z, double& h) const { i
 void TramFleet::tileIn(long key, const std::vector<gs::TrainRailIn>& rails, const std::vector<geo::Point>& stops) {
   const std::string k = std::to_string(key);
   I->trains.addStops(stops);   // game.ts:1778: the tile's stops first, so its own lines find them
+  static const bool LOG = std::getenv("GP_TRAMLOG") != nullptr; if (LOG && !rails.empty()) for (auto& r : rails) std::fprintf(stderr, "TRAMTILE %s rail %ld %s n=%zu h=%d off=%d\n", k.c_str(), (long)r.id, r.kind.c_str(), r.points.size() / 2, (int)(bool)r.heights, (int)r.disused);
   I->trains.addRails(rails, k);
 }
 void TramFleet::tileOut(long key) { I->trains.dropTile(std::to_string(key)); }
@@ -184,7 +218,7 @@ void TramFleet::update(double dt, const std::vector<gs::Obst>& vehicles, const s
   m.n = 0;
   for (auto& s : m.slots) s.n = 0;
   const bool mainLine = gq::cfg().tramMainLine != 0;
-  m.trains.drawn = [&m, mainLine, &groundAt](size_t train, int car, geo::Point p, double heading, double pitch, double y, int kind, int variant, int rail) {
+  m.trains.drawn = [&m, mainLine, &groundAt, at](size_t train, int car, geo::Point p, double heading, double pitch, double y, int kind, int variant, int rail) {
     if (!m.adopted || (kind < MAIN_LINE_MAX && !mainLine)) return;
     if (m.n >= m.cap) { m.capHitsV++; return; }
     const gs::TrainKind* kd = m.trains.kindOf(kind);
@@ -195,7 +229,8 @@ void TramFleet::update(double dt, const std::vector<gs::Obst>& vehicles, const s
     const bool head = car == 0 && tm.hasHead;
     const bool tail = !head && car == kd->cars - 1 && tm.hasTail;
     const int role = head ? 1 : tail ? 2 : 0;
-    const int si = m.slotOf[(size_t)kind][(size_t)variant][(size_t)role];
+    int si = m.slotOf[(size_t)kind][(size_t)variant][(size_t)role];
+    const OwnCar* own = nullptr; for (auto& o : m.own) if (o.slot >= 0 && o.kind == kind && o.variant == variant && o.role == role) { own = &o; si = o.slot + (std::hypot(p.x - (m.haveEye ? m.eye.x : at.x), p.z - (m.haveEye ? m.eye.z : at.z)) > CABLE_NEAR + vp.shadow[0] / 2 ? 1 : 0); break; }
     if (si < 0) return;
     if (m.blobs && m.blobs->on()) m.blobs->push(p.x, p.z, heading, vp.shadow[0], vp.shadow[1], vp.shadow[2], groundAt);   // life.ts:742 the blob under each car drawn
     TramSlot& s = m.slots[(size_t)si];
@@ -210,6 +245,7 @@ void TramFleet::update(double dt, const std::vector<gs::Obst>& vehicles, const s
     d[4] = a.y; d[5] = u.y; d[6] = w.y; d[7] = (float)y;
     d[8] = a.z; d[9] = u.z; d[10] = w.z; d[11] = (float)p.z;
     d[12] = (float)col[0]; d[13] = (float)col[1]; d[14] = (float)col[2]; d[15] = 0;
+    if (own) { auto [it, fresh] = m.ownRoll.try_emplace((long)train * 8 + car, std::array<double, 3>{p.x, p.z, 0}); auto& c = it->second; const double go = (p.x - c[0]) * std::sin(heading) + (p.z - c[1]) * std::cos(heading); if (std::fabs(go) < 5) c[2] = std::fmod(c[2] + go / own->wheelR + 2 * M_PI, 2 * M_PI); c[0] = p.x; c[1] = p.z; (void)fresh; const long tr = (long)train; d[15] = (float)c[2]; if (kind != 3) d[15] += (float)(2 * M_PI * ((tr & 1) + 2 * ((tr / 2 + car * 3) % 7))); }   // + whole turns: the car's number, 0 to 13 (its passengers; odd or even, where it goes)
     s.n++;
     m.n++;
   };
@@ -218,6 +254,7 @@ void TramFleet::update(double dt, const std::vector<gs::Obst>& vehicles, const s
   m.haveCar = false;
   { double best = 1e18; for (auto& b : m.trains.transitBodies) { const double d = std::hypot(b.x - at.x, b.z - at.z); if (d < best) { best = d; m.haveCar = true; m.carX = b.x; m.carY = b.y; m.carZ = b.z; m.carH = b.heading; } } }
   static const bool LOG = std::getenv("GP_TRAMLOG") != nullptr; static long fr = 0;
+  if (LOG && fr % 120 == 119) std::fprintf(stderr, "TRAMLOG rails=%zu live=%d trains=%d built=%d adopted=%d drawn=%d dt=%.3f\n", m.trains.rails.size(), railsLive(), trainsLive(), (int)m.built, (int)m.adopted, m.n, dt);
   if (LOG && (++fr % 120) == 0) for (auto& b : m.trains.transitBodies) if (b.id.size() > 1 && b.id.back() == '0') std::fprintf(stderr, "TRAMLOG %s at=(%.1f,%.1f) head=%.2f v=%.1f rider=(%.1f,%.1f) d=%.0f\n", b.id.c_str(), b.x, b.z, b.heading, b.speed, at.x, at.z, std::hypot(b.x - at.x, b.z - at.z));
   if (m.adopted) {
     for (auto& s : m.slots) {

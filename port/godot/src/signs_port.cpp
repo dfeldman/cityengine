@@ -42,6 +42,7 @@ struct SignsBuilder::Impl {
   std::string cityId, root;
   sg::RegionSigns reg;
   std::unique_ptr<sg::Signs> signs;
+  geo::poi_fronts::Decider fronts;  // which building each fronts: asked by the buildings' step, read again here
   geo::pois::Index places;  // the real shops (pois.bin, port/tools/poi-bake.py); empty without the file
   geo::letters::Glyphs glyphs, glyphsLm;  // glyphsLm: the landmark signs' page (glyphs-lm.json)
   std::atomic<long> nLmSigns{0}, nLmQuads{0}, nLmSkipped{0};
@@ -85,6 +86,7 @@ struct SignsBuilder::Impl {
 
 SignsBuilder::SignsBuilder() {}
 SignsBuilder::~SignsBuilder() {}
+geo::poi_fronts::Decider* SignsBuilder::decider() const { return I && I->fronts.on() ? &I->fronts : nullptr; }
 bool SignsBuilder::on() const { return I && I->on; }
 void SignsBuilder::setShopRegistry(geo::shop_interiors::Registry* r) { if (I) I->shop = r; }
 long SignsBuilder::builtSigns() const { return I ? I->nBoards.load() : 0; }
@@ -92,16 +94,19 @@ long SignsBuilder::builtSigns() const { return I ? I->nBoards.load() : 0; }
 void SignsBuilder::init(const geo::CityData& cd, geo::City& city, const std::string& root) {
   I.reset(new Impl()); Impl& m = *I;
   m.root = root; m.cd = &cd; m.city = &city; m.TILE = cd.TILE; m.debug = envOn("GP_DEBUG") || envOn("GP_SIGNDEBUG");
-  if (!gq::cfg().shopSigns || envOn("GP_NOSIGNS")) return;  // game.ts:1266 off 'signs'
   m.letters = gq::cfg().signLetters != 0;
   m.cityId = cd.index["id"].type == geo::Json::Str ? cd.index["id"].s : cd.city;
   m.reg = sg::regionSigns(cd.regions, cd.regionId);
   m.parkStyle = geo::parkStyleOf(cd.regions, cd.regionId);
-  if (!envOn("GP_NOPOIS")) {
-    try { m.places.parse(geo::cityReadFile(root + "/public/cities/" + cd.city + "/pois.bin")); } catch (const std::exception&) {}  // no file: the tile's own pois
+  if (!envOn("GP_NOPOIS") && !envOn("GP_NOPOI")) {
+    // tools/poi/build.py's file (the registers added, geo/poi_bays.hpp), else tools/poi-bake.py's; neither: the tile's own pois
+    try { m.places.parse(geo::cityReadFile(root + "/port/assets/poi/" + cd.city + ".bin")); } catch (const std::exception&) {}
+    if (m.places.empty()) try { m.places.parse(geo::cityReadFile(root + "/public/cities/" + cd.city + "/pois.bin")); } catch (const std::exception&) {}
     if (!m.places.empty() && std::fabs(m.places.originLat - cd.index["origin"]["lat"].n) + std::fabs(m.places.originLon - cd.index["origin"]["lon"].n) > 1e-7) m.places = geo::pois::Index();  // another bake's frame
-    if (m.debug) std::fprintf(stderr, "[signs] %zu real places (pois.bin)\n", m.places.count);
+    if (m.debug) std::fprintf(stderr, "[signs] %zu real places (assets/poi, else pois.bin)\n", m.places.count);
   }
+  m.fronts.init(m.places, m.reg.roadPaint == "paris", m.reg.palettes);
+  if (!gq::cfg().shopSigns || envOn("GP_NOSIGNS")) return;  // game.ts:1266 off 'signs'
   try {
     const geo::Json g = geo::Json::parse(geo::cityReadFile(root + "/port/assets/signs/glyphs.json"));
     m.glyphs = geo::letters::Glyphs::fromJson(g);
@@ -238,6 +243,7 @@ void SignsBuilder::tile(const std::string& key, int tx, int tz, TileGround& out)
   if (!own) return;
   // tiles.ts:356 nearOf over the loaded tiles: the 3x3's edges (each id once) and buildings
   sg::TileIn tin; tin.key = key; tin.pois = &own->pois; tin.landmarks = &own->landmarks; tin.places = &m.places;
+  const auto fronts = m.fronts.on() ? m.fronts.get(key) : nullptr; tin.fronts = fronts.get();  // (what this tile's buildings were built by)
   std::set<double> seen;
   for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) {
     const geo::TileData* t = m.tileAt(geo::tileKeyStr(tx + dx, tz + dz));
@@ -254,7 +260,11 @@ void SignsBuilder::tile(const std::string& key, int tx, int tz, TileGround& out)
   // signs.ts:631 the shop behind each sign shows its trade (shop-interiors.ts registerShopFront; hung's `real` ones carry the OSM tag in the TS, which the packed POI here has none of)
   if (geo::shop_interiors::Registry* sr = m.shop.load()) {
     sr->dropShopFronts(key);
-    for (const sg::Hung& h : r.hung) sr->registerShopFront(key, h.spot.x, h.spot.z, h.name, std::max(2.0, std::min(4.0, h.wall->len * 0.5)), h.spot.nx, h.spot.nz, h.trade.empty() ? std::string() : "=" + h.trade);
+    for (const sg::Hung& h : r.hung) {  // (a shop the walls were built for: its own stretch of the wall, not the board's)
+      const bool own = h.t1 > h.t0; const sg::Frame f = sg::wallFrame(*h.wall); const double t = (h.t0 + h.t1) / 2;
+      sr->registerShopFront(key, own ? h.wall->ax + f.ux * t : h.spot.x, own ? h.wall->az + f.uz * t : h.spot.z, h.name, own ? std::max(1.5, (h.t1 - h.t0) / 2) : std::max(2.0, std::min(4.0, h.wall->len * 0.5)), h.spot.nx, h.spot.nz, h.trade.empty() ? std::string() : "=" + h.trade);
+    }
+    for (const sg::Result::Room& q : r.rooms) sr->registerShopFront(key, q.x, q.z, q.name, std::max(1.5, q.half), q.nx, q.nz, "=" + q.trade);
     sr->shopFrontsChanged();
   }
   if (r.meshes.empty()) return;

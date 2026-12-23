@@ -448,21 +448,23 @@ vec3 surfaceLook(vec3 c, vec3 n, float sid, inout float gEmit, inout vec3 gBump)
   if (sid > 16.5) {
     // 17 BLOSSOM: a bed of flowers, its colour the bloom's, in a cell of about 22 cm: a plant to a cell, most with a bloom on the leaf.
     // Far off, the mix of the two. (After the museum's parterre carpet, courtyard_visualizer/garden.js)
-    vec2 q = p / 0.22;
+    const float BLOOM_CELL = 0.115;   // metres from one plant to the next: a rose is 8 to 10 cm across (22 cm made footballs of the bushes)
+    vec2 q = p / BLOOM_CELL;
     vec2 cell = floor(q);
     float best = 9.0;
-    float pick_l = 0.0;
+    float pick_l = 0.0; vec2 heart = vec2(0.0);
     for (float dx = -1.0; dx < 1.5; dx += 1.0) {
       for (float dz = -1.0; dz < 1.5; dz += 1.0) {
         vec2 o = cell + vec2(dx, dz);
         vec2 at = o + vec2(hash2(o), hash2(o + 17.0));
         float d = length(q - at);
-        if (d < best) { best = d; pick_l = hash2(o + 41.0); }
+        if (d < best) { best = d; pick_l = hash2(o + 41.0); heart = q - at; }
       }
     }
     vec3 leaf = vec3(0.045, 0.1, 0.035) * (0.7 + 0.7 * vnoise(p * 7.0));
-    float bloom = (1.0 - smoothstep(0.34, 0.5, best)) * step(0.22, pick_l);
-    vec3 near = mix(leaf, c * (0.8 + 0.5 * pick_l), bloom);
+    float turn = atan(heart.y, heart.x + 1e-5) + pick_l * 6.28, petal = 0.5 + 0.5 * sin(turn * 5.0 + best * 16.0);   // petals curled round the heart
+    float bloom = (1.0 - smoothstep(0.42, 0.5, best + 0.07 * petal)) * step(0.22, pick_l);
+    vec3 near = mix(leaf, c * (0.8 + 0.5 * pick_l) * (0.55 + 0.35 * smoothstep(0.0, 0.4, best) + 0.25 * petal), bloom);
     vec3 far = mix(leaf, c, 0.62) * (0.85 + 0.3 * vnoise(p * 0.9));
     return mix(far, near, nearFade(25.0, 80.0));
   }

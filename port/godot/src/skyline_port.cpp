@@ -131,6 +131,10 @@ SkylinePort::SkylinePort(Node3D* parent, gp::GroundMats* mats, const std::string
   std::fprintf(stderr, "[skyline] %zu far stand-ins (Oakland, Emeryville, Berkeley, Burlingame, port cranes), %ld triangles, min height %.0f m\n", m.items.size() - n1, m.tris - t1, gq::cfg().farClusterMinH);
 }
 SkylinePort::~SkylinePort() {}
+bool SkylinePort::standIn(const char* name, godot::Transform3D& out) const {
+  for (const auto& it : I->items) if (it.d.name == name && it.mi && it.mi->is_visible()) { out = it.mi->get_transform(); return true; }
+  return false;
+}
 int SkylinePort::count() const { return I ? (int)I->items.size() : 0; }
 long SkylinePort::triangles() const { return I ? I->tris : 0; }
 

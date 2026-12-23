@@ -4,6 +4,7 @@
 // Golden: golden/critters.ts (critterkit's geometry, poses, Group behaviour, and render/critters.ts's own site decisions over a synthetic city), test tests/critters_test.cpp.
 #pragma once
 #include "tune.hpp"
+#include <cstdlib>
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -1163,7 +1164,13 @@ class Critters {
     return std::find(kinds.begin(), kinds.end(), "wood") != kinds.end() ? Site::forest : Site::scrub;
   }
   /** a kind for this zone; squirrels at SQUIRREL_BARE weight without a tree at hand */
+  /** test aid GP_CRITTER="heron,robin": only these, turn about, wherever they would come */
+  static const std::vector<std::string>& asked() {
+    static const std::vector<std::string> v = [] { std::vector<std::string> o; const char* s = std::getenv("GP_CRITTER"); std::string w; for (; s && *s; s++) { if (*s == ',') { o.push_back(w); w.clear(); } else w += *s; } if (!w.empty()) o.push_back(w); return o; }();
+    return v;
+  }
   std::string pick(Site zn, Rng& r, bool treed) {
+    if (!asked().empty()) return asked()[std::min(asked().size() - 1, (size_t)(r() * asked().size()))];
     const Weights& w = weightsOf(paris(), zn);
     std::vector<std::pair<std::string, double>> all;
     for (const auto& kv : w) all.push_back({kv.first, treed || !isSquirrel(kv.first) ? kv.second : kv.second * SQUIRREL_BARE});

@@ -1,14 +1,21 @@
 #!/usr/bin/env python3
 """cc.py — compile once: a small compiler cache (port/build/cc) shared by every build folder. CMake calls it as the compiler launcher (engine/CMakeLists.txt; CC_CACHE=0 turns it off)."""
 import fcntl, hashlib, os, shutil, subprocess, sys, time
-JOBS = int(os.environ.get('CC_JOBS', 4))   # compilers at once on this machine, over all the build folders: each takes 1 to 2 GB
-LIMIT = 2 << 30   # bytes kept; the longest unused go first
+SHARED = os.environ.get('CC_DIR')   # one cache for several copies of the sources (tools/ml1-live.py): their own paths are then not part of the key
+JOBS = int(os.environ.get('CC_JOBS', 3))   # compilers at once on this machine, over all the build folders: each takes 1 to 2 GB
+ROOM = int(os.environ.get('CC_ROOM', 12 if SHARED else 5))   # GB of memory that must be free before one more compiler starts (the first may always)
+def room():
+    try: return int(next(l for l in open('/proc/meminfo') if l.startswith('MemAvailable')).split()[1]) >> 20
+    except OSError: pass
+    try: v = subprocess.run(['vm_stat'], capture_output=True, text=True).stdout; return sum(int(l.split()[-1].rstrip('.')) for l in v.splitlines() if l.startswith(('Pages free', 'Pages inactive', 'Pages speculative'))) * os.sysconf('SC_PAGE_SIZE') >> 30
+    except Exception: return 999
+LIMIT = (8 if SHARED else 2) << 30   # bytes kept; the longest unused go first
 a = sys.argv[1:]
 def plain(): os.execvp(a[0], a)
 prog = '-c' not in a   # a program made in one go from one source (the tests): the whole program is kept
 src = [x for x in a if x.endswith(('.cpp', '.mm', '.c')) and not x.startswith('-')]
 if '-o' not in a or '-E' in a or os.environ.get('CC_CACHE') == '0' or (prog and len(src) != 1): plain()
-C = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'build/cc'); os.makedirs(C, exist_ok=True)
+TREE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); C = SHARED or os.path.join(TREE, 'port/build/cc'); os.makedirs(C, exist_ok=True)
 i = a.index('-o'); out = a[i + 1]; rest = a[:i] + a[i + 2:]; clean, skip = [], False; dep = None
 for k, x in enumerate(rest):   # the dependency flags name the build folder: not part of the key
     if skip: skip = False; continue
@@ -16,15 +23,25 @@ for k, x in enumerate(rest):   # the dependency flags name the build folder: not
     if x in ('-MD', '-MMD'): continue
     clean.append(x)
 libs = [x for x in clean if x.endswith(('.a', '.o'))]
+def turn(kind, many):   # one of `many` places on this machine
+    while True:
+        for k in range(many):
+            h = open(os.path.join(C, '%s%d' % (kind, k)), 'w')
+            try: fcntl.flock(h, fcntl.LOCK_EX | fcntl.LOCK_NB); return h
+            except OSError: h.close()
+        time.sleep(0.05)
+place = turn('pre', JOBS)   # (several builds at once: their preprocessors would pile up)
 pp = subprocess.run([x for x in clean if x != '-c' and x not in libs] + ['-E'] + (['-MD', '-MF', dep, '-MT', out] if dep else []), stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+place.close()
 if pp.returncode: plain()
-f = os.path.join(C, hashlib.sha1(pp.stdout + '\0'.join(clean).encode() + b''.join(hashlib.sha1(open(x, 'rb').read()).digest() for x in libs)).hexdigest() + '.o')
+key = pp.stdout + '\0'.join(clean).encode(); key = key.replace(TREE.encode(), b'@') if SHARED else key
+f = os.path.join(C, hashlib.sha1(key + b''.join(hashlib.sha1(open(x, 'rb').read()).digest() for x in libs)).hexdigest() + '.o')
 with open(f + '.lock', 'w') as l:   # someone else may be on the same file: wait for theirs
     fcntl.flock(l, fcntl.LOCK_EX)
     if os.path.exists(f): shutil.copyfile(f, out); prog and os.chmod(out, 0o755); os.utime(f); sys.exit(0)
     slot = None
     while slot is None:
-        for k in range(JOBS):
+        for k in range(JOBS if room() >= ROOM else 1):
             h = open(os.path.join(C, 'slot%d' % k), 'w')
             try: fcntl.flock(h, fcntl.LOCK_EX | fcntl.LOCK_NB); slot = h; break
             except OSError: h.close()

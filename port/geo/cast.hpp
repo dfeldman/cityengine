@@ -49,7 +49,7 @@ struct Pose { std::array<Q, BONES> q; Vec root; };
 struct Placed { std::array<Vec, BONES> p; };      // where the joints are
 
 struct Cast {
-  std::vector<Person> people; std::vector<Clip> clips; std::array<Vec, BONES> ref; int layers = 0; std::string error;
+  std::vector<Person> people; int town = 0; std::vector<Clip> clips; std::array<Vec, BONES> ref; int layers = 0; std::string error;
   int clip(const std::string& n) const { for (size_t i = 0; i < clips.size(); i++) if (clips[i].name == n) return (int)i; return -1; }
 
   bool load(const std::string& bytes) {
@@ -62,13 +62,15 @@ struct Cast {
     for (uint32_t c = 0; c < nc && !bad; c++) { Clip k; k.name = text(16); k.kind = (int)u32(); k.frames = (int)u32(); k.secs = f32(); k.stride = f32(); if (k.frames < 1 || k.frames > 4096) { bad = true; break; } const auto q = plane16((size_t)k.frames * BONES * 4); k.q.resize((size_t)k.frames * BONES); for (int b = 0; b < BONES; b++) for (int e = 0; e < 4; e++) for (int f = 0; f < k.frames; f++) (&k.q[(size_t)(f * BONES + b)].x)[e] = (int16_t)q[(size_t)((b * 4 + e) * k.frames + f)] / 32767.f; k.root.resize((size_t)k.frames); get(k.root.data(), k.root.size() * sizeof(Vec)); k.foot.resize((size_t)k.frames * 2); get(k.foot.data(), k.foot.size()); clips.push_back(std::move(k)); }
     // the library's waiting and talking people stand astride: they get the legs of someone who just stands
     if (const int st = clip("standa"); st >= 0 && !bad) for (const char* n : {"wait", "talk"}) if (const int c = clip(n); c >= 0) { Clip& k = clips[(size_t)c]; const Clip& l = clips[(size_t)st]; for (int f = 0; f < k.frames; f++) { const size_t g = (size_t)(f * l.frames / k.frames); k.root[(size_t)f] = l.root[g]; for (int e = 0; e < 2; e++) k.foot[(size_t)f * 2 + e] = 3; for (int b = 0; b < BONES; b++) if (b == HIPS || b >= THIGH_A) k.q[(size_t)f * BONES + b] = l.q[g * BONES + b]; } }
-    for (uint32_t p = 0; p < np && !bad; p++) {
+    auto person = [&] {
       Person w; w.name = text(32); w.tags = text(8); w.height = f32(); w.male = f32(); w.age = f32(); w.african = f32(); get(w.hair, 12); get(w.wear, sizeof w.wear); get(w.joint.data(), sizeof w.joint);
       for (Mesh& m : w.lod) { const uint32_t nv = u32(), ni = u32(); if (bad || nv > 65536 || ni > 400000) { bad = true; break; } float lo[3], hi[3]; get(lo, 12); get(hi, 12); m.v.resize(nv); for (int e = 0; e < 3; e++) { auto a = plane16(nv); for (uint32_t i = 0; i < nv; i++) m.v[i].p[e] = lo[e] + (hi[e] - lo[e]) * a[i] / 65535.f; } for (int e = 0; e < 2; e++) { auto a = plane16(nv); for (uint32_t i = 0; i < nv; i++) m.v[i].uv[e] = a[i] / 65535.f; }
         uint8_t* first = m.v.empty() ? nullptr : &m.v[0].zones; auto bytes8 = [&](uint8_t* f) { auto a = plane8(nv); for (uint32_t i = 0; i < nv; i++) f[i * sizeof(Vertex)] = a[i]; }; if (!first) continue; Vertex& v = m.v[0]; bytes8(&v.zones); for (int e = 0; e < 3; e++) { bytes8((uint8_t*)&v.n[e]); for (auto& x : m.v) x.n[e] = (int8_t)((uint8_t)x.n[e] - 128); } bytes8(&v.mat); for (auto& b : v.bone) bytes8(&b); bytes8(&v.layer); bytes8(&v.ao); for (auto& b : v.w) bytes8(&b);
         auto ix = plane16(ni); m.i.assign(ix.begin(), ix.end()); for (uint32_t i : m.i) if (i >= nv) { bad = true; break; } for (auto& x : m.v) if (x.bone[0] >= BONES || x.bone[1] >= BONES || x.bone[2] >= BONES || x.layer >= layers) { bad = true; break; } }
       if (!bad) { measure(w); people.push_back(std::move(w)); }
-    }
+    };
+    for (uint32_t p = 0; p < np && !bad; p++) person();
+    town = (int)people.size(); if (!bad && end - at >= 8 && u32() == 0x43414542u) for (uint32_t n2 = u32(), p = 0; p < std::min(n2, 256u) && !bad; p++) person();      // the beach's own, tag B
     if (bad) { error = "a damaged cast.bin"; people.clear(); clips.clear(); return false; } return true;
   }
   static float leg(const std::array<Vec, BONES>& r) { return std::hypot(r[14].y - r[13].y, r[14].x - r[13].x) + std::hypot(r[15].y - r[14].y, r[15].x - r[14].x); }
@@ -127,6 +129,7 @@ inline const std::vector<Scheme>& schemes() {
   return S;
 }
 constexpr int QUIET = 10; TUNE(float, BRIGHT_SHARE, .2f); TUNE(float, OWN_SHARE, .1f); TUNE(float, SHADE_LO, .86f); TUNE(float, SHADE_HI, 1.14f); TUNE(float, HAIR_KEPT, .3f); TUNE(float, SKIN_LO, .84f); TUNE(float, SKIN_HI, 1.06f); TUNE(float, SKIN_DARK_LO, .8f); TUNE(float, SKIN_DARK_HI, 1.3f);      // how many wear something bright, or the clothes as they came; how light a cloth may come out; ...
+TUNE(float, PALE, .34f);      // a cloth lighter than this is pale
 inline float lum(const float* c) { return .3f * c[0] + .6f * c[1] + .1f * c[2]; }
 /** A colouring for id: one scheme for the whole person, each garment its own colour from it. Prints, stripes, buttons and soles are left alone (the picture says where dye takes). */
 inline Dress dress(const Person& w, uint32_t id) {
@@ -139,6 +142,9 @@ inline Dress dress(const Person& w, uint32_t id) {
     const float now[3] = {(h >> 16 & 255) / 255.f, (h >> 8 & 255) / 255.f, (h & 255) / 255.f}; for (int e = 0; e < 3; e++) o.dye[k][e] = std::clamp(std::pow(now[e], 2.2f) * v, .006f, .8f);
     if (t == W_SUIT && k && (int)w.wear[k - 1].type == W_SUIT && w.is('F')) for (int e = 0; e < 3; e++) o.dye[k][e] = o.dye[k - 1][e];      // a suit is one cloth
     if (top) outer = true; }
+  // nobody all in white or cream from neck to ankle: from across the street that is a figure without clothes or face. Two light garments: the lower one goes dark; a single one is toned down
+  { int seen = 0, low = -1; bool pale = true; for (int k = 0; k < SLOTS; k++) { const int t = (int)w.wear[k].type; if (t == W_NONE || t == W_SHOES || t == W_HAT) continue; seen++; pale = pale && lum(o.dye[k]) > PALE; if (low < 0 || t == W_SKIRT || t == W_DENIM || (t == W_SUIT && (int)w.wear[low].type != W_SKIRT && (int)w.wear[low].type != W_DENIM)) low = k; }
+    if (seen && pale) { const uint32_t h = seen > 1 ? *std::min_element(c.below.begin(), c.below.end(), [](uint32_t a, uint32_t b) { return (a & 0xff00) < (b & 0xff00); }) : c.outer[(size_t)(unit(id, 14) * c.outer.size())]; float q[3]; for (int e = 0; e < 3; e++) q[e] = std::pow((h >> (16 - 8 * e) & 255) / 255.f, 2.2f); const float l = lum(q), most = seen > 1 ? .16f : PALE; for (int e = 0; e < 3; e++) o.dye[low][e] = std::max(.006f, q[e] * std::min(1.f, most / std::max(.01f, l))); } }
   float base[3]; for (int e = 0; e < 3; e++) base[e] = std::pow(std::max(.05f, w.hair[e]), 2.2f); const float r = unit(id, 41); int h = (int)(unit(id, 42) * (w.african > .5f ? 1.99f : 5.99f)); if (w.age > .65f) h = 6; const bool keep = r < HAIR_KEPT; for (int e = 0; e < 3; e++) o.hair[e] = keep ? 1 : std::clamp(HAIRS[h][e] / base[e], .1f, 12.f);
   const float light = w.african > .5f ? SKIN_DARK_LO + (SKIN_DARK_HI - SKIN_DARK_LO) * unit(id, 51) : SKIN_LO + (SKIN_HI - SKIN_LO) * unit(id, 51), warm = (unit(id, 52) - .5f) * .1f; o.skin[0] = light * (1 + warm * .3f); o.skin[1] = light; o.skin[2] = light * (1 - warm); return o;
 }

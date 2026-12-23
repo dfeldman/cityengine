@@ -4,10 +4,12 @@
 // CUSTOM0.r is the metres this vertex may move along its (horizontal) normal, 0 at the hoist, flags_port.cpp. Used by godot/src/ground_port.h for the "flags" parts.
 // The atlas is loaded flipped (the TS DynamicTexture's invertY), so UV is the TS's own.
 
+#define TRACED_DONE 1
 #include "./bjs-common.gdshaderinc"
 
 varying vec2 vUV;
-varying float vDepth;
+varying vec3 tW;
+const float CLOTH_THROUGH = 0.45;
 uniform sampler2D atlas : filter_linear_mipmap, repeat_disable;
 uniform vec3 fogColour;
 uniform float fogDensity;
@@ -25,12 +27,13 @@ void vertex() {
   mat4 viewProjection = PROJECTION_MATRIX * VIEW_MATRIX * bjs_F;
   vec4 q = viewProjection * world * vec4(p, 1.0);
   vUV = UV;
-  vDepth = q.w;
+  tW = (world * vec4(p, 1.0)).xyz;
   POSITION = q;
 }
 
 void fragment() {
-  vec3 c = texture(atlas, vUV).rgb;
-  float fog = 1.0 - exp(-vDepth * fogDensity);
-  ALBEDO = bjs_lin(mix(c, fogColour, clamp(fog, 0.0, 1.0)));
+  vec3 fn = normalize(cross(dFdy(tW), dFdx(tW))); if (dot(fn, tr_eye - tW) < 0.0) fn = -fn; vec3 v = normalize(tr_eye - tW);
+  vec3 c = tr_lin(texture(atlas, vUV).rgb); vec3 lit = tr_lit(tr_mat(c * 0.9, 0.8), tW, fn, fn, v);
+  lit += c * tr_sun * tr_sunSeen(tW, tr_sunDir, true) * CLOTH_THROUGH * max(-dot(fn, tr_sunDir), 0.0);   // thin cloth against the sun
+  ALBEDO = tr_air(lit, tW);
 }

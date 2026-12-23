@@ -6,9 +6,10 @@
 Sources: port/engine/shaders/variants/<key>.gdshader, the exact text a Shader was given (the app writes the ones its bundle lacks). key = FNV-1a 64 of the text.
 Output:  port/build/shaders/<slang>.json, one bundle a backend (engine/render.cpp loads it). Compiles are cached by the hash of the final GLSL.
 """
-import argparse, concurrent.futures as cf, hashlib, json, os, re, subprocess, sys, tempfile
+import argparse, concurrent.futures as cf, hashlib, json, os, re, shutil, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__)); PORT = os.path.normpath(HERE + '/../..')
 SHDC = os.environ.get('SOKOL_SHDC', os.path.expanduser('~/sokol-tools/bin/sokol-shdc'))
+CPP = 'clang' if shutil.which('clang') else 'gcc'
 VAR = PORT + '/engine/shaders/variants'; OUT = PORT + '/build/shaders'; CACHE = OUT + '/cache'
 VERSION = '9'
 MODES = set('blend_mix blend_add blend_mul cull_back cull_front cull_disabled depth_draw_always depth_draw_never depth_draw_opaque depth_test_disabled unshaded fog_disabled shadows_disabled ambient_light_disabled diffuse_lambert specular_disabled'.split())
@@ -54,7 +55,7 @@ def tuned(text, f):
 def expand(s, base):
     return re.sub(r'^[ \t]*#include[ \t]+"([^"]+)".*$', lambda m: (lambda f: expand(tuned(open(f).read(), f), os.path.dirname(f)))(res(m[1], base)), strip(s), flags=re.M)
 def preprocess(s):
-    r = subprocess.run(['clang', '-E', '-P', '-undef', '-x', 'c', '-w', '-'], input=s, capture_output=True, text=True)
+    r = subprocess.run([CPP, '-E', '-P', '-undef', '-x', 'c', '-w', '-'], input=s, capture_output=True, text=True)
     if r.returncode: raise Exception('preprocess: ' + r.stderr[:400])
     return r.stdout
 
@@ -296,13 +297,13 @@ def bake(key, code, slangs, verbose):
                 if str(u['size']) != y['ubs'][u['slot']]['size']: raise Bad('block size %s, shdc has %s' % (u, y['ubs'][u['slot']]['size']))
             ext = '.metal' if 'metal' in sl else '.wgsl' if sl == 'wgsl' else '.glsl'
             d = dict(vs=open('%s/o_p_%s_vertex%s' % (td, sl, ext)).read(), fs=open('%s/o_p_%s_fragment%s' % (td, sl, ext)).read(), y=y)
-        json.dump(d, open(cf_, 'w')); d = dict(d); d.update(refl, key=key); out[sl] = d
+        t_ = '%s.%d' % (cf_, os.getpid()); json.dump(d, open(t_, 'w')); os.replace(t_, cf_); d = dict(d); d.update(refl, key=key); out[sl] = d
     return out
 def job(a):
     try: return a[0], bake(*a), None
     except Exception as e: return a[0], None, '%s: %s' % (type(e).__name__, e)
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument('--slang', default='metal_macos,glsl300es'); ap.add_argument('--key'); ap.add_argument('-v', action='store_true'); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument('--slang', default='metal_macos,glsl300es' if sys.platform == 'darwin' else 'glsl430'); ap.add_argument('--key'); ap.add_argument('-v', action='store_true'); a = ap.parse_args()
     os.makedirs(CACHE, exist_ok=True); slangs = a.slang.split(','); jobs = []
     for f in sorted(os.listdir(VAR)):
         if not f.endswith('.gdshader') or (a.key and not f.startswith(a.key)): continue
@@ -310,7 +311,7 @@ def main():
         if f[:-9] != k: print('note: %s is keyed %s' % (f, k))
         jobs.append((k, code, slangs, a.v))
     bundles = {s: [] for s in slangs}; bad = 0
-    with cf.ProcessPoolExecutor(8) as ex:
+    with cf.ProcessPoolExecutor(8 if sys.platform == 'darwin' else os.cpu_count()) as ex:
         for k, o, err in ex.map(job, jobs):
             if err: bad += 1; print('FAIL %s %s\n     %s' % (k, ' '.join(open('%s/%s.gdshader' % (VAR, k)).read().split())[:150], err)); continue
             for s in slangs: bundles[s].append(o[s])

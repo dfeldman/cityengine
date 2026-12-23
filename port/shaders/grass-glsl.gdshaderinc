@@ -125,12 +125,12 @@ vec3 grassSurface(float t, vec3 wp, float depth, vec3 view, vec3 sunDir_l, float
     float s = 0.0, w = 0.0120;
     for (int k = 0; k < 3; k++) {
       float fk = 1.0 - smoothstep(w * 0.3, w * 1.3, fw);
-      vec2 sc = vec2(1.0 / w, 1.0 / (w * 9.0000));
+      vec2 sc = vec2(1.0 / w, 1.0 / (w * 2.2));   // (port: was 9 long: in true light it looked like smeared paint)
       float o = 11.0 * float(k);
       s += (mix(gNoise(vec2(a2 * r, r) * sc + o), gNoise(vec2(a1 * r, r) * sc + o), w1) - 0.5) * fk;
       w *= 3.2000;
     }
-    lum *= 1.0 + s * 0.7500 * (0.35 + 0.65 * gz);
+    lum *= 1.0 + s * 0.4500 * (0.35 + 0.65 * gz);
     // the tips catch the light: paler and warmer toward the horizon
     c = mix(c, c * vec3(1.10, 1.08, 0.88), 0.1200 * gz * 2.0);
   }

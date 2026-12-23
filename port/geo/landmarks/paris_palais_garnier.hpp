@@ -96,8 +96,8 @@ inline void pierGroup(MeshBuilder& q, double x, int seed) {
   for (const double s : {-1.0, 1.0}) {
     figure(r, Pose{.hip = V{s * 1.35, 1.7, 0.45}, .chest = V{s * 1.3, 2.75, 0.45}, .head = V{s * 1.3, 3.55, 0.45},
                    .armL = std::array<V, 2>{V{s * 0.85, 2.7, 0.6}, V{s * 0.55, 3.2, 0.7}},
-                   .legR = std::array<V, 2>{V{s * 1.35, 0.85, 0.65}, V{s * 1.5, 0.05, 0.75}},
-                   .legL = std::array<V, 2>{V{s * 0.95, 0.85, 0.65}, V{s * 0.9, 0.05, 0.75}}, .k = 0.62});
+                   .legL = std::array<V, 2>{V{s * 0.95, 0.85, 0.65}, V{s * 0.9, 0.05, 0.75}},
+                   .legR = std::array<V, 2>{V{s * 1.35, 0.85, 0.65}, V{s * 1.5, 0.05, 0.75}}, .k = 0.62});
   }
 }
 

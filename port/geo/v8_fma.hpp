@@ -4,7 +4,7 @@
 // slower (sin 6 -> 75 ns under node), so only the tests define it.
 #pragma once
 #include <cmath>
-#if defined(__EMSCRIPTEN__) && defined(GEO_EXACT_FMA)
+#if defined(GEO_EXACT_FMA) && (defined(__EMSCRIPTEN__) || defined(__x86_64__))  // (x86: g++ tests against arm64 goldens, with -mfma)
 #define V8_MADD(a, b, c) std::fma((a), (b), (c))
 #else
 #define V8_MADD(a, b, c) ((a) * (b) + (c))

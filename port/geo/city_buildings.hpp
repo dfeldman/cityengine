@@ -22,6 +22,7 @@
 #include "footing.hpp"
 #include "frontage.hpp"
 #include "hand_looks.hpp"
+#include "poi_fronts.hpp"
 #include "paris_grade.hpp"
 #include "passages.hpp"
 #include "roofs.hpp"
@@ -121,6 +122,8 @@ struct BuildingsEnv {
   std::map<double, std::vector<DrawnWall>>* drawn = nullptr;
   /** city.ts:6817 `const ivy = new MeshBuilder()`: when set, the tile's ivy (building-ivy.ts) is built into it (absolute heights); null = no ivy (the TS `off.has('ivy')`) */
   MeshBuilder* ivyOut = nullptr;
+  poi_fronts::Decider* poi = nullptr;  // when set (and it has places): the real shops decide the ground floors (poi_fronts.hpp); null = every front as the style guesses it, as the TS
+  std::shared_ptr<const poi_fronts::Tile> poiTile;  // ... this tile's
   murals::Out* muralOut = nullptr;   // when set, the wall paintings (murals.hpp) go in here, by picture
 
   double heightAt(double x, double z) const { return city->terrain->heightAt(x, z); }
@@ -135,6 +138,13 @@ struct BuildingsEnv {
       if (it != city->edgesIn.end()) nearEdges.insert(nearEdges.end(), it->second.begin(), it->second.end());
     }
     // TODO city.ts:3897 coverEdges(k) / decksNear(k): edges taken into cover areas, raised decks' own ids
+    poiTile = nullptr;
+    if (poi && poi->on()) {
+      std::vector<const PackedBuilding*> near; std::unordered_set<double> own;
+      for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) if (const auto it = city->buildingsIn.find(tileKeyStr(ktx + dx, ktz + dz)); it != city->buildingsIn.end())
+        for (const PackedBuilding& b : it->second) { near.push_back(&b); if (!dx && !dz) own.insert(b.id); }
+      if (!own.empty()) poiTile = poi->make(k, near, nearEdges, [&own](const PackedBuilding& b) { return own.count(b.id) > 0; });
+    }
     awningStreets.reset(); mainStreets.reset();  // (this.streets = streetIndex(aroundEdges) is only the road drawer's)
     passageGrid.clear(); passageBuilt = false;
   }
@@ -311,6 +321,8 @@ inline std::optional<BuildingCall> planBuildingCall(BuildingsEnv& env, const std
   Look pl; const Look* plp = nullptr;
   if (look) { pl.palette = look->palette; pl.dress = look->dress; plp = &pl; }
   c.plan = planFacade(styleId, b.id, osm, palp, plp);
+  // the real shops of the building (not a hand-made front, a recipe's, a school's, or a storey in the air: those stay as they are)
+  if (env.poiTile && !look && !special && !b.noShops && b.minHeight.value_or(0) < 1.5 && ring.size() > 2) c.plan.shops = env.poi->front(b, ring, *env.poiTile);
   // Paris has no outside fire escapes (owner, 2026-11-16, PARIS_BUGS #169): the brick and tenement draws are San Francisco's
   if (paris) c.plan.noFireEscape = true;
   // Paris colour grade (render/paris-grade.ts): tan walls toward cream, slate roofs lighter, whatever the colour's source

@@ -9,6 +9,7 @@
 namespace lmk {
 struct Input {
   std::string proc;
+  bool paris = false;                        // a Paris-region city: names both cities use (notreDameDesVictoires) take the Paris builder
   bool hasFront = false, exactFront = false, hasRotate = false, hasSize = false, hasHeight = false, hasInset = false, hasBaseY = false;
   double front = 0, rotateDeg = 0, sx = 0, sz = 0, height = 0, inset = 0, baseY = 0, scale = 1, offset[3] = {0, 0, 0};
   std::vector<double> bare;
@@ -30,6 +31,7 @@ struct Output {
   std::vector<double> under, local; double modelH = 0, y = 0, rotation = 0;  // rotation: the placement's turn about y (landmarks.ts:1858 rec.rotation)  // local: the builder's own positions (landmarks.ts:140 modelShadowHullsSteps reads these), only with Input::keepLocal
   /** landmarks.ts:1854 the model's clock dials (parts.ts clockFace requests) placed like its vertices: 10 numbers each (x, y, z, nx, nz, r, hasHands, hands r g b), the city frame */
   std::vector<double> clocks;
+  std::vector<double> fine;   // the park furniture its builder noted (geo/furniture_marks.hpp), the city frame, 12 numbers each: kind, x, y, z, yaw, two colours, height
   /** landmarks.ts:1855 rotors.ts Rotors.raise: each turning part, its own mesh in its own frame (hub at the origin), the hub placed like a vertex
    *  (`pivot`, the city frame), the placement's turn and scale, the axis in the model's frame and turns a minute; `k` its index (the TS phase) */
   struct Rotor { std::vector<double> positions, normals, uvs, colors; std::vector<uint32_t> indices; double pivot[3] = {0, 0, 0}, rotation = 0, scale = 1, axis[3] = {0, 1, 0}, rpm = 0; int k = 0; };
@@ -42,7 +44,7 @@ struct Output {
   std::vector<Deck> decks;
   /** landmarks.ts:1856 MeshBuilder.water: the features in the model's own frame (render/water.ts WaterFeature; kind 0 jet, 1 sheet, 2 pool, 3 splash), raised by Water.raise parented to the
    *  placed model: `waterAt` = its origin x, y, z (city frame), its turn about y and its scale. The consumer (extras_port.cpp appendWater) takes these as geo::water::Feature. */
-  struct Water { int kind = 0; double at[3] = {0, 0, 0}, v[3] = {0, 0, 0}, a[3] = {0, 0, 0}, b[3] = {0, 0, 0}, width = 0.08, spread = 0.25, land = 0, out = 0.6, drop = 0, y = 0, r = 0, colour[3] = {0.18, 0.34, 0.38}; bool hasLand = false; std::vector<double> ring; };
+  struct Water { int kind = 0; double at[3] = {0, 0, 0}, v[3] = {0, 0, 0}, a[3] = {0, 0, 0}, b[3] = {0, 0, 0}, width = 0.08, spread = 0.25, land = 0, out = 0.6, drop = 0, y = 0, r = 0, colour[3] = {0.18, 0.34, 0.38}; bool hasLand = false; std::vector<double> ring, ringUp; };
   std::vector<Water> water; double waterAt[5] = {0, 0, 0, 0, 1};
   /** landmarks.ts:1852 MeshBuilder.signs (raiseSigns): each sign the model asked for, placed like a vertex (x, y, z in the city frame; heading = the model's heading + its turn; `scale` the placement's),
    *  with the spec's fields the renderer draws (signs_port.cpp landmarkSigns builds the quads; geo/landmark_signs.hpp). has* = the optional was set */

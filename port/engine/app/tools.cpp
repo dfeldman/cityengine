@@ -102,6 +102,7 @@ static void turnsUpdate() {
 }
 
 // ---- paused: the camera turns round, slides over and closes in on a point ----
+void ridesRelease();
 static struct { bool on = false; Vector3 at; float yaw = 0, pitch = 0, dist = 8; bool fast = false; bool keys[6] = {}; } look3;
 static void lookPlace() { Camera3D* c = SceneTree::get()->root->cam; if (!c) return; const float cp = std::cos(look3.pitch); const Vector3 d(std::sin(look3.yaw) * cp, std::sin(look3.pitch), std::cos(look3.yaw) * cp); c->look_at_from_position(look3.at + d * look3.dist, look3.at, Vector3(0, 1, 0)); }
 static void pause(bool on) {
@@ -110,8 +111,30 @@ static void pause(bool on) {
 }
 constexpr float LOOK_SPEED = 900, LOOK_FAST = 6, SLIDE_DIST = 14;   // WASD: pixels a second of the drag it stands for, times six with shift; close up it moves as if from SLIDE_DIST metres
 static void slide(float dx, float dy) { const float k = std::max(look3.dist, SLIDE_DIST) * 0.0016f, s = std::sin(look3.yaw), c = std::cos(look3.yaw); look3.at = look3.at + Vector3(-dx * c - dy * s, 0, dx * s - dy * c) * k; }
-bool lookDrag(float dx, float dy, bool move) { if (viewDrag(dx, dy, move)) return true; if (!look3.on) return false; if (move) slide(dx, dy); else { look3.yaw -= dx * 0.005f; look3.pitch = std::clamp(look3.pitch + dy * 0.005f, -0.2f, 1.55f); } lookPlace(); return true; }
+static bool flyDrag(float dx, float dy);
+bool lookDrag(float dx, float dy, bool move) { if (viewDrag(dx, dy, move) || flyDrag(dx, dy)) return true; if (!look3.on) return false; if (move) slide(dx, dy); else { look3.yaw -= dx * 0.005f; look3.pitch = std::clamp(look3.pitch + dy * 0.005f, -0.2f, 1.55f); } lookPlace(); return true; }
 bool lookZoom(float k) { if (viewZoom(k)) return true; if (!look3.on) return false; look3.dist = std::clamp(look3.dist * k, 0.8f, 1500.f); lookPlace(); return true; }
+
+// ---- flying: V lifts the camera off the bike. The city goes on (the rider waits), and its streets load round the camera ----
+constexpr float FLY_SPEED = 14, FLY_FAST = 7, FLY_HIGH = 0.5f, FLY_EASE = 5, FLY_LOW = 0.6f, FLY_TOP = 1500; constexpr double FLY_REFOCUS = 40, FLY_ALONE = 180;   // m/s, times this with shift, plus this much a second for every metre up; how soon it gets going (1/s); metres; seconds with no key before it lands by itself
+static struct { bool on = false; Vector3 at, v; float yaw = 0, pitch = 0; bool keys[6] = {}; double fx = 0, fz = 0, alone = 0; } fly_;
+bool flying() { return fly_.on; }
+static void flyPlace() { Camera3D* c = SceneTree::get()->root->cam; if (!c) return; const float cp = std::cos(fly_.pitch); c->look_at_from_position(fly_.at, fly_.at + Vector3(std::sin(fly_.yaw) * cp, std::sin(fly_.pitch), std::cos(fly_.yaw) * cp), Vector3(0, 1, 0)); }
+static void fly(bool on) {
+  if (on == fly_.on || !ride || !ride->is_ready()) return;
+  if (!on) { fly_.on = false; ride->freeCamera = false; ride->observe(false); note("Back on the bike"); return; }
+  if (look3.on) pause(false); Camera3D* c = SceneTree::get()->root->cam; const auto p = ride->place(); if (!c || !p.ok) return; ridesRelease();
+  const Vector3 e = c->get_global_position(), d = Vector3((float)p.x, (float)p.y + 1.4f, -(float)p.z) - e; fly_ = {}; fly_.on = true; fly_.at = e; fly_.yaw = ride->firstPerson ? (float)(M_PI - p.heading) : std::atan2(d.x, d.z); fly_.pitch = ride->firstPerson ? 0 : std::asin(std::clamp(d.y / std::max(d.length(), .01f), -1.f, 1.f));
+  fly_.fx = e.x; fly_.fz = -e.z; ride->freeCamera = true; ride->observe(true, fly_.fx, fly_.fz, false); flyPlace(); note("Flying: W A S D, Q down, E up, shift faster, drag to look, V to land");
+}
+static bool flyDrag(float dx, float dy) { if (!fly_.on) return false; fly_.yaw -= dx * 0.004f; fly_.pitch = std::clamp(fly_.pitch - dy * 0.004f, -1.5f, 1.5f); fly_.alone = 0; flyPlace(); return true; }
+static void flyStep(double dt) {
+  if (!fly_.on) return; if (viewOn() || mapOn() || !ride->observing()) { fly_.on = false; if (!viewOn()) { ride->freeCamera = false; ride->observe(false); } return; }
+  const bool* k = fly_.keys; bool any = false; for (int i = 0; i < 6; i++) any |= k[i]; fly_.alone = any ? 0 : fly_.alone + dt; if (fly_.alone > FLY_ALONE) { fly(false); return; }
+  const float gy = (float)ride->ground(fly_.at.x, -fly_.at.z), sp = (FLY_SPEED + std::max(0.f, fly_.at.y - gy) * FLY_HIGH) * (look3.fast ? FLY_FAST : 1), cp = std::cos(fly_.pitch); const Vector3 f(std::sin(fly_.yaw) * cp, std::sin(fly_.pitch), std::cos(fly_.yaw) * cp), side(-std::cos(fly_.yaw), 0, std::sin(fly_.yaw));
+  const Vector3 want = (f * (float)(k[0] - k[1]) + side * (float)(k[3] - k[2]) + Vector3(0, 1, 0) * (float)(k[5] - k[4])) * sp; fly_.v = fly_.v + (want - fly_.v) * (float)(1 - std::exp(-FLY_EASE * dt)); fly_.at = fly_.at + fly_.v * (float)dt; fly_.at.y = std::clamp(fly_.at.y, gy + FLY_LOW, gy + FLY_TOP);
+  if (std::hypot(fly_.at.x - fly_.fx, -fly_.at.z - fly_.fz) > FLY_REFOCUS) { fly_.fx = fly_.at.x; fly_.fz = -fly_.at.z; ride->observe(true, fly_.fx, fly_.fz, false); } flyPlace();
+}
 
 // ---- going to a place ----
 bool parsePlace(const std::string& s, double& lat, double& lon) { return geo::game::readCoords(s, lat, lon); }
@@ -162,7 +185,8 @@ bool rideKey(int k, bool down, int mods) {
 #endif
   if (viewKey(k, down, mods)) return true;   // up a tower: its own keys
   if (down && !command && !look3.on && !(hidden() && k == SAPP_KEYCODE_T) && transitKey(k)) return true;   // B, T, a travel card's numbers, Esc aboard
-  if (look3.on) { const int i = k == SAPP_KEYCODE_W || k == SAPP_KEYCODE_UP ? 0 : k == SAPP_KEYCODE_S || k == SAPP_KEYCODE_DOWN ? 1 : k == SAPP_KEYCODE_A || k == SAPP_KEYCODE_LEFT ? 2 : k == SAPP_KEYCODE_D || k == SAPP_KEYCODE_RIGHT ? 3 : k == SAPP_KEYCODE_Q ? 4 : k == SAPP_KEYCODE_E ? 5 : -1; if (i >= 0 && !command) { look3.keys[i] = down; return true; } }
+  if (down && !command && k == SAPP_KEYCODE_V) { fly(!fly_.on); return true; } if (fly_.on && down && k == SAPP_KEYCODE_ESCAPE) { fly(false); return true; }
+  if (look3.on || fly_.on) { const int i = k == SAPP_KEYCODE_W || k == SAPP_KEYCODE_UP ? 0 : k == SAPP_KEYCODE_S || k == SAPP_KEYCODE_DOWN ? 1 : k == SAPP_KEYCODE_A || k == SAPP_KEYCODE_LEFT ? 2 : k == SAPP_KEYCODE_D || k == SAPP_KEYCODE_RIGHT ? 3 : k == SAPP_KEYCODE_Q ? 4 : k == SAPP_KEYCODE_E ? 5 : -1; if (i >= 0 && !command) { (fly_.on ? fly_.keys : look3.keys)[i] = down; return true; } }
   { bool &l = leftKey, &r = rightKey; const bool L = k == SAPP_KEYCODE_LEFT || k == SAPP_KEYCODE_A, R = k == SAPP_KEYCODE_RIGHT || k == SAPP_KEYCODE_D; if ((L || R) && !command) { (L ? l : r) = down; ride->hold((int)r - (int)l); if (down) ride->steer(L ? -1 : 1); return true; } }
   if (k == SAPP_KEYCODE_Z && !command) { static double was = -1; if (down && was < 0) { was = ride->get_power(); ride->set_power(0); } else if (!down && was >= 0) { if (ride->get_power() <= 0) ride->set_power(was); was = -1; } return true; }   // held: coast (controls.ts)
   if ((k == SAPP_KEYCODE_S || k == SAPP_KEYCODE_W) && !command && ride->get_free()) { if (k == SAPP_KEYCODE_S) { ride->brake(down ? 1 : 0); if (down && ride->picking()) ride->steer(0); } else ride->hop(down); return true; }   // free rider: S brakes, W hops
@@ -212,6 +236,7 @@ void ridesRelease() { leftKey = rightKey = false; if (ride && ride->is_ready()) 
 void toolsStep(double dt) {
   { static bool was = false; const bool away = viewOn() || mapOn() || menu::isOpen(); if (away && !was) ridesRelease(); was = away; }   // free rider
   if (noteUntil && now() > noteUntil) { eng::hudPlace(SLOT_NOTE, 0, 0, false); noteUntil = 0; } if (!ride || !ride->is_ready()) { if (dev) devDraw(); return; } mapStep(dt); if (dev) devDraw(); pathsUpdate(); turnsUpdate();
+  flyStep(dt);
   if (look3.on) { const bool* k = look3.keys; const float v = LOOK_SPEED * (look3.fast ? LOOK_FAST : 1) * (float)dt; if (k[0] || k[1] || k[2] || k[3]) slide((float)(k[2] - k[3]) * v, (float)(k[0] - k[1]) * v); if (k[4] || k[5]) look3.at.y += (float)(k[5] - k[4]) * std::max(look3.dist, 20.f) * (look3.fast ? LOOK_FAST : 1) * (float)dt * 0.8f; lookPlace(); }
 }
 }  // namespace app

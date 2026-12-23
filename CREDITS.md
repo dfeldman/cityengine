@@ -51,3 +51,10 @@ domain or CC0. So do the sculpted parts of procedural monuments placed by `publi
 Vegetation will come from Trail Trainer's existing generated libraries (`trailtrainer/public/trees`, CC-BY
 sources tracked in that project's CREDITS.md) and people from the avatar kit's MakeHuman-derived assets. When
 either is wired in, its attribution belongs here.
+
+## The C++ game (port/)
+
+`port/assets/credits/credits.html` lists everything the new renderer added: clothes (Style3D CG, CC BY 4.0), walks (100STYLE, CC BY 4.0),
+people (MakeHuman and its community), cars (Comrade1280, CC BY 4.0), surfaces and sky (ambientCG, Poly Haven, CC0), places (Overture Maps;
+BDCOM 2023 by Apur, Ville de Paris and CCI Paris Île-de-France, ODbL 1.0; DataSF business registers, PDDL 1.0; first names from INSEE, Licence Ouverte 2.0, only to filter),
+and the bridge statues' photographers. It ships with the game.

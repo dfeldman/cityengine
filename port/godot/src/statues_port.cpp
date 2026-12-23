@@ -4,8 +4,11 @@
 #include "statues_port.h"
 #include "quality.h"
 #include "foliage_lit.h"
+#include "statue_lit.h"
 #include "../../geo/statues.hpp"
+#include "../../geo/tune.hpp"
 #include "../../geo/vases.hpp"
+#include "../../geo/bridge_masks.hpp"
 #include "../../geo/ride/overrides.hpp"
 
 #include <godot_cpp/classes/gltf_document.hpp>
@@ -15,6 +18,7 @@
 #include <godot_cpp/classes/mesh.hpp>
 #include <godot_cpp/core/class_db.hpp>
 
+#include <algorithm>
 #include <chrono>
 #include <cstdlib>
 #include <deque>
@@ -22,6 +26,7 @@
 #include <mutex>
 
 namespace gp {
+TUNE(bool, SC_RIDERS_BUILT, true);   // false together with paris_rich_1.RICH
 using namespace godot;
 namespace gs = geo::statues;
 
@@ -78,6 +83,7 @@ void StatuesBuilder::host(const std::string& name, double x, double y, double z,
   if (it == S.byHost.end()) return;
   gs::Host h; h.x = x; h.z = z; h.rotation = rotation; h.y = y;
   const auto hAt = [&S](double px, double pz) { return S.terrain->heightAt(px, pz); };
+  if (const char* pf = std::getenv("GP_STATUE_PRINT")) { std::ofstream o(std::string(pf) + ".hosts", std::ios::app); for (size_t i : it->second) { const gs::Placement p = gs::attachPlace(S.entries[i], h, hAt); o << i << '\t' << S.entries[i].id << '\t' << p.x << '\t' << p.z << '\t' << p.y << '\t' << name << '\t' << hAt(p.x, p.z) << std::endl; } }
   std::lock_guard<std::mutex> g(S.attMu);
   for (size_t i : it->second) { S.attPending[i] = gs::attachPlace(S.entries[i], h, hAt); }  // statues.ts:430-443
 }
@@ -108,6 +114,8 @@ void StatuesBuilder::init(const geo::CityData& cd, geo::City& city, const std::s
     std::vector<gs::Entry> own;
     if (readList(name + "-statues.json", own)) { S.entries = std::move(own); readList(name + "-statues-img2glb.json", S.entries); break; }
   }
+  // the Sacré-Cœur's two riders stand on its porch, in its own model (geo/landmarks/paris_rich_1.hpp): not a second time on the ground before it
+  if (SC_RIDERS_BUILT) S.entries.erase(std::remove_if(S.entries.begin(), S.entries.end(), [](const gs::Entry& e) { return e.id == "statue-equestre-de-jeanne-d-arc-lefebvre" || e.id == "statue-equestre-de-louis-ix"; }), S.entries.end());
   auto& cl = geo::j6(city).figureFree;
   S.at.assign(S.entries.size(), std::nullopt); S.ground.assign(S.entries.size(), 0);
   geo::Terrain& terrain = *cd.terrain;
@@ -123,6 +131,11 @@ void StatuesBuilder::init(const geo::CityData& cd, geo::City& city, const std::s
     S.at[i] = gs::place(e, p.x, p.z, hAt, sea);
     S.ground[i] = gs::groundOf(e, p.x, p.z, hAt, sea);
     { geo::FigureFree f; f.x = p.x; f.z = p.z; f.r = 6; cl.push_back(f); }
+    if (const char* pf = std::getenv("GP_STATUE_PRINT")) {  // (test: where each stands, for tools/statue-audit.py)
+      static std::ofstream o(pf); double lo = 1e18, hi = -1e18;
+      for (int k = 0; k < 8; k++) { const double h = terrain.heightAt(p.x + std::cos(k * M_PI / 4), p.z + std::sin(k * M_PI / 4)); lo = std::min(lo, h); hi = std::max(hi, h); }
+      o << i << '\t' << e.id << '\t' << p.x << '\t' << p.z << '\t' << S.at[i]->y << '\t' << S.ground[i] << '\t' << terrain.heightAt(p.x, p.z) << '\t' << lo << '\t' << hi << '\t' << (sea ? *sea : 0) << std::endl;
+    }
     if (gs::hasPedestal(e)) S.pedestalTiles[{(int)std::floor(p.x / m.TILE), (int)std::floor(p.z / m.TILE)}].push_back(i);
   }
   // roundabout-monuments.ts: Paris only (game.ts:1050), one in the middle of each ring the bake found unless a landmark or a hand-made place is there
@@ -232,6 +245,9 @@ struct StatuePool::Impl {
   // vases
   struct VCell { double cx, cz; MeshInstance3D* near = nullptr; MeshInstance3D* far = nullptr; int state = -1; };
   std::vector<std::pair<Ref<ArrayMesh>, Ref<ArrayMesh>>> vmesh;
+  // the Pont Neuf's heads (geo/bridge_masks.hpp): cells of them, fine near the eye and coarse farther off; built when the bridge's builder has said where they hang
+  struct MCell { double cx = 0, cz = 0; std::vector<geo::masks::Spot> spots; MeshInstance3D* at[2] = {nullptr, nullptr}; };
+  std::vector<MCell> mcells; int maskVersion = 0; double mlx = 1e18, mlz = 1e18; Node3D* mroot = nullptr;
   std::vector<VCell> vcells; geo::vases::CellsOut vout; std::atomic<bool> vdone{false}; std::atomic<bool> vstart{false}; size_t vnext = 0; int64_t vtask = -1;
   double vlx = 1e18, vlz = 1e18;
   int vShown = 0; double vNearest = 1e18;
@@ -314,10 +330,10 @@ void StatuePool::_load(int jobId) {
       // an untextured model's metal (statues.ts:262 SHADERS) or the landmark stone (CARTOON_SHADERS, as a flat albedo here)
       Ref<Material> metal;
       if (!job->metal.empty()) {
-        if (const geo::Rgb* c = gs::cartoonShader(job->metal)) { Ref<StandardMaterial3D> sm; sm.instantiate(); sm->set_albedo(Color((float)(*c)[0], (float)(*c)[1], (float)(*c)[2])); sm->set_roughness(0.9f); sm->set_metallic(0.f); metal = sm; }
+        if (const geo::Rgb* c = gs::cartoonShader(job->metal)) metal = sl::material(Ref<Texture2D>(), false, Color((float)(*c)[0], (float)(*c)[1], (float)(*c)[2]), 0.f, 0.9f);
         else {
           const gs::Shader* s = gs::shaderFor(job->metal);
-          if (!fl::off()) metal = fl::material(Ref<Texture2D>(), false, false, Color((float)s->r, (float)s->g, (float)s->b), (float)s->metallic);  // statues.ts:303 PBR baseColor (linear) under the foliage lights
+          if (!fl::off()) metal = sl::material(Ref<Texture2D>(), false, Color((float)s->r, (float)s->g, (float)s->b), (float)s->metallic, (float)s->roughness);  // statues.ts:303 PBR baseColor (linear)
           else { Ref<StandardMaterial3D> sm; sm.instantiate(); sm->set_albedo(Color((float)s->r, (float)s->g, (float)s->b)); sm->set_metallic((float)s->metallic); sm->set_roughness((float)s->roughness); metal = sm; }
         }
       }
@@ -333,8 +349,8 @@ void StatuePool::_load(int jobId) {
               const Ref<BaseMaterial3D> bm = me->surface_get_material(si);
               if (bm.is_null()) continue;
               const bool cut = bm->get_transparency() != BaseMaterial3D::TRANSPARENCY_DISABLED;
-              mi->set_surface_override_material(si, fl::material(bm->get_texture(BaseMaterial3D::TEXTURE_ALBEDO), cut, bm->get_cull_mode() == BaseMaterial3D::CULL_DISABLED, bm->get_albedo().srgb_to_linear(),
-                bm->get_texture(BaseMaterial3D::TEXTURE_METALLIC).is_valid() ? 0.f : bm->get_metallic()));  // (a metallic MAP is not sampled: taken as dielectric rather than black)
+              mi->set_surface_override_material(si, sl::material(bm->get_texture(BaseMaterial3D::TEXTURE_ALBEDO), cut, bm->get_albedo().srgb_to_linear(),
+                bm->get_texture(BaseMaterial3D::TEXTURE_METALLIC).is_valid() ? 0.f : bm->get_metallic(), 0.8f));  // (a metallic MAP is not sampled: taken as dielectric rather than black)
             }
           }
           if (mi->get_mesh().is_valid()) {
@@ -388,6 +404,28 @@ void StatuePool::tick(double dt, double x, double z) {
         m.vShown += (d < geo::vases::VASE.FAR); m.vNearest = std::min(m.vNearest, d);
       }
       if (envOn_("GP_DEBUG")) std::fprintf(stderr, "[vases] eye %.0f,%.0f: %d cells shown, nearest %.0f m\n", x, z, m.vShown, m.vNearest);
+    }
+  }
+  if (geo::masks::store().version.load() != m.maskVersion) {
+    std::map<std::pair<int, int>, Impl::MCell> by;
+    { std::lock_guard<std::mutex> g(geo::masks::store().mu); m.maskVersion = geo::masks::store().version.load();
+      for (const auto& kv : geo::masks::store().by) for (const geo::masks::Spot& p : kv.second) by[{(int)std::floor(p.x / geo::masks::CELL), (int)std::floor(p.z / geo::masks::CELL)}].spots.push_back(p); }
+    for (Impl::MCell& c : m.mcells) for (MeshInstance3D* n : c.at) if (n) n->queue_free();
+    m.mcells.clear(); m.mlx = 1e18;
+    for (auto& kv : by) { Impl::MCell c = std::move(kv.second); for (const auto& p : c.spots) { c.cx += p.x / (double)c.spots.size(); c.cz += p.z / (double)c.spots.size(); } m.mcells.push_back(std::move(c)); }
+  }
+  if (!m.mcells.empty() && std::hypot(x - m.mlx, z - m.mlz) >= 3) {
+    m.mlx = x; m.mlz = z; bool built = false;
+    if (!m.mroot) { m.mroot = memnew(Node3D); m.mroot->set_name("bridge_masks"); add_child(m.mroot); }
+    for (Impl::MCell& c : m.mcells) {
+      const double d = std::hypot(x - c.cx, z - c.cz) - geo::masks::CELL / 2; const int want = d < geo::masks::NEAR ? 0 : d < geo::masks::FAR ? 1 : -1;
+      if (want >= 0 && !c.at[want]) {
+        if (built) { m.mlx = 1e18; continue; }   // (one mesh a tick)
+        built = true; geo::MeshBuilder b; for (const auto& p : c.spots) geo::masks::add(b, p, want == 0, {0.80, 0.76, 0.67}, 0);
+        gp::Part pt; pt.name = want ? "masks-far" : "masks"; pt.mat = "cartoonLandmark"; pt.pri = 0; pt.mesh = gp::toMesh(gp::pack(b, true), false);
+        Node3D* nd = gp::makeNode(pt, m.mats->get(pt), String(pt.name.c_str())); m.mroot->add_child(nd); c.at[want] = Object::cast_to<MeshInstance3D>(nd);
+      }
+      for (int k = 0; k < 2; k++) if (c.at[k]) c.at[k]->set_visible(k == want);
     }
   }
   const double tVases = nowMs() - t0;

@@ -52,6 +52,7 @@ struct CrowdBody {
   double rideFit[10] = {};     // two-wheeler.ts measureRideFit: low, hip xyz, hand xyz, foot xyz (metres from the root)
   // a street entertainer body (bakeEntertainerBody): street-entertainers.ts Variant's lift and bone points at frame 0 (own frame, after the lift), its frame count
   int entKind = -1, entFrames = 0;
+  std::array<float, 63> rest{};     // where the 21 joints are at rest (x, y, z each), for bodies of geo/cast.hpp that take over a baked motion (cast_riders.cpp)
   double lift = 0;             // a wheelchair user's or a skater's root over the ground (0: the walkers' own)
   double entLift = 0, entHead[3] = {}, entHandR[3] = {}, entHandL[3] = {}, entHub[3] = {}, entHips[3] = {};
 };
@@ -76,5 +77,11 @@ CrowdBody bakeRideBody(int i, int pose);
 CrowdBody bakeEntertainerBody(int order);
 // game.ts:1799 the rider's own body: cityClothes(randomSpec(seed), seed, -1), the kit's full meshes and textures, pedalling. `fine`: the kit's high quality (desktop), else its medium and the small textures (engine.ts suggestQuality)
 CrowdBody bakeRiderBody(double seed, bool fine);
+
+// ---- the machines without anybody on them, for the riders of geo/cast_riding.hpp (cast_riders.cpp). Colours: alpha 1 = takes the machine's own colour, 0 = keeps this one
+struct CastBikeFit { double bbY, crank, pedalX, saddleY, saddleZ, gripX, gripY, gripZ, wheel, rear, front; };
+BikeModel castBike(const CastBikeFit& f, double size, bool fine);      // the kit's bicycle round those points; fine: the player's own (round tyres, its own colours, alpha 1 everywhere)
+struct CastMachines { BikePart pram, chair, chairWheels, board; };      // the pram with its handle at (pramY, pramZ), the wheelchair with its seat's middle over the origin and its big wheels apart (about their axle), the skateboard
+CastMachines castMachines(double pramY, double pramZ, double plateZ);
 
 }  // namespace cityport

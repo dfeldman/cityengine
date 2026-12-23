@@ -234,6 +234,7 @@ inline void parisWallLamp(MeshBuilder& out) {
 
 // :155 THE DAVIOUD BENCH
 inline void parisBench(MeshBuilder& out) {
+  if (fine::mark(out, fine::PARIS_BENCH)) return;   // (port) furniture_fine.hpp
   using namespace pf;
   const Rgb greens[4] = {{0.13, 0.27, 0.19}, {0.12, 0.25, 0.18}, {0.14, 0.28, 0.2}, {0.12, 0.26, 0.19}};
   const double L = 0.9;
@@ -293,6 +294,7 @@ inline void ratpPost(MeshBuilder& out, double x, double z, double seed) {
 inline void parisBusStop(MeshBuilder& out, bool shelter = true, double seed = 0) {
   using namespace pf;
   if (!shelter) { ratpPost(out, 0, 0, seed); return; }
+  if (fine::mark(out, fine::PARIS_SHELTER)) { for (double d : {1.0, -1.0}) affiche(out, "portrait", 1.78 + d * (0.05 + AFFICHE_LIFT), 1.45, -0.15, d, 0, 0.58, 0.86, seed + d); ratpPost(out, 2.3, 0.3, seed); return; }   // (port)
   const Rgb glass = {0.6, 0.68, 0.72}, frit = {0.72, 0.74, 0.74};
   box(out, 0, 2.52, -0.12, 1.85, 0.05, 0.85, ANTHRACITE, FIXED);
   box(out, 0, 2.66, 0.7, 1.4, 0.12, 0.025, ANTHRACITE, FIXED);
@@ -317,6 +319,7 @@ inline void parisBusStop(MeshBuilder& out, bool shelter = true, double seed = 0)
 
 // :263 THE HORODATEUR
 inline void horodateur(MeshBuilder& out) {
+  if (fine::mark(out, fine::HORODATEUR)) return;   // (port)
   using namespace pf;
   const Rgb body = {0.3, 0.31, 0.32}, dark = {0.12, 0.13, 0.14};
   box(out, 0, 0.04, 0, 0.17, 0.04, 0.12, dark, FIXED);
@@ -387,6 +390,7 @@ inline void jardiniere(MeshBuilder& out, double seed = 0) {
   const bool green = hash(seed, 1) < 0.6;
   const Rgb body = green ? pf::PARIS_GREEN : Rgb{0.62, 0.61, 0.58};
   const Rgb trim = green ? IRON : Rgb{0.55, 0.54, 0.51};
+  if (fine::mark(out, fine::PLANTER + fine::pick(seed, 4), 0, 0, 0, 0, body, trim)) return;   // (port)
   box(out, 0, 0.3, 0, 0.26, 0.3, 0.62, body, FIXED);
   box(out, 0, 0.6, 0, 0.28, 0.02, 0.64, trim, FIXED);
   box(out, 0, 0.6, 0, 0.22, 0.012, 0.56, {0.22, 0.17, 0.12}, FIXED);
@@ -419,6 +423,7 @@ inline void boxwoodPot(MeshBuilder& out, double seed = 0) {
 
 // :395 THE LA POSTE BOX
 inline void laPosteBox(MeshBuilder& out) {
+  if (fine::mark(out, fine::POSTE_BOX)) return;   // (port)
   using namespace pf;
   const Rgb yellow = {1.0, 0.85, 0.12}, blue = {0.1, 0.24, 0.55};
   box(out, 0, 0.03, 0, 0.12, 0.03, 0.12, ANTHRACITE, FIXED);
@@ -472,6 +477,7 @@ inline void cafeBoard(MeshBuilder& out, double seed = 0) {
 
 // :467 THE STONE BENCH of the Paris squares
 inline void stoneBench(MeshBuilder& out, double seed = 0) {
+  if (fine::mark(out, fine::STONE_BENCH)) return;   // (port)
   const Rgb tones[4] = {{0.5, 0.5, 0.48}, {0.47, 0.47, 0.46}, {0.52, 0.51, 0.49}, {0.48, 0.48, 0.47}};
   for (int i = 0; i < 4; i++) box(out, -1.65 + i * 1.1, 0.4, 0, 0.545, 0.075, 0.22, tones[((i + (int)seed) % 4 + 4) % 4], FIXED);
   for (double x : {-1.9, -0.65, 0.65, 1.9}) box(out, x, 0.165, 0, 0.13, 0.165, 0.13, {0.44, 0.44, 0.43}, FIXED);
@@ -484,12 +490,14 @@ inline const Rgb CONCRETE = {0.62, 0.61, 0.58}, STEEL = {0.27, 0.29, 0.3}, STEEL
 }
 // :484 a backless wooden plank bench
 inline void plankBench(MeshBuilder& out) {
+  if (fine::mark(out, fine::PLANK_BENCH)) return;   // (port)
   using namespace pf;
   for (int i = 0; i < 5; i++) box(out, 0, 0.44, -0.2 + i * 0.1, 1.0, 0.02, 0.04, WOOD[i], FIXED);
   for (double x : {-0.72, 0.72}) box(out, x, 0.21, 0, 0.13, 0.21, 0.24, CONCRETE, FIXED);
 }
 // :490 a modern steel bench, with a raked back or none
 inline void steelBench(MeshBuilder& out, bool back = false) {
+  if (fine::mark(out, back ? fine::STEEL_BACK_BENCH : fine::STEEL_BENCH)) return;   // (port)
   using namespace pf;
   for (int i = 0; i < 7; i++) box(out, 0, 0.44, -0.2 + i * 0.065, 0.95, 0.012, 0.024, STEEL_SEAT, FIXED);
   if (back) for (int i = 0; i < 4; i++) slab(out, 0, 0.56 + i * 0.1, -0.24 - i * 0.03, 0.95, 0.03, 0.012, 0.28, STEEL_SEAT);

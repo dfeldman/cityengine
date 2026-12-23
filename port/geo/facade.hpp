@@ -13,6 +13,7 @@
 #include <fstream>
 #include <functional>
 #include <map>
+#include <memory>
 #include <optional>
 #include <sstream>
 #include <stdexcept>
@@ -22,6 +23,7 @@
 
 #include "json.hpp"
 #include "jsnum.hpp"
+#include "shop_wish.hpp"
 
 namespace geo {
 
@@ -179,10 +181,12 @@ struct FacadePlan {
   std::optional<std::string> glassTint;
   std::optional<Dress> dress;
   std::optional<bool> noFireEscape;
+  std::shared_ptr<const shop_wish::Front> shops;  // (port) the real shops of this building (poi_fronts.hpp); null: the style's guess, as the TS
 };
 
 // facade.ts:746
-struct WallPlan { std::vector<Cell> cells; std::vector<Feature> features; double bays = 0; };
+struct WallPlan { std::vector<Cell> cells; std::vector<Feature> features; double bays = 0;
+  std::vector<shop_wish::Span> spans; std::optional<double> door; };  // (port, with real shops) each shop's stretch; where the house's own door goes
 
 // facade.ts:950
 struct CornerShop { bool atStart = false, atEnd = false; std::string paint; double variant = 0; };
@@ -190,7 +194,7 @@ struct CornerShop { bool atStart = false, atEnd = false; std::string paint; doub
 /** planWall's `street` (null = no street: pass nullptr) */
 struct Street { std::optional<double> pavement; bool main = false; bool alley = false; std::optional<CornerShop> corner; };
 /** planWall's `role` */
-struct Role { bool front = true, face = true; };
+struct Role { bool front = true, face = true; const shop_wish::WallWish* wish = nullptr; };
 /** planFacade's `osm`; `height` null in the golden JSON is read as 0 (null is falsy and null - base == 0 - base, so identical) */
 struct Osm { std::optional<double> levels, height, minHeight; bool stretch = false, noShops = false, attic = false; };
 /** planFacade's `look`: `palette` / `dress` are the JSON partials (`Partial<Palette>`, `Partial<Dress>`) */
@@ -411,7 +415,7 @@ struct Drawn { Dress dress; std::optional<std::string> groundPaint; };
 inline std::string shadeHex(const std::string& hex, double k);
 inline Palette shadeCream(const Palette& p, Rng& r);
 struct DressCtx;
-inline void dressWall(const FacadePlan& plan, const Dress& d, std::vector<Feature>& features, double len, double margin, double bayW, int bays, const Street* street);
+inline void dressWall(const FacadePlan& plan, const Dress& d, std::vector<Feature>& features, double len, double margin, double bayW, int bays, const Street* street, const std::vector<char>* shopAt = nullptr);
 
 // facade.ts:515  DRESSERS: the styles that dress, and how. Returns nullopt for a style with no dresser.
 inline std::optional<Drawn> drawDress(const StyleId& id, Rng& r, double levels) {
@@ -1188,7 +1192,7 @@ inline void dressPostwar(const FacadePlan& plan, const PostwarDress& p, const Dr
 
 // facade.ts:1288  A dressed building's ornament on one wall. Only the overhanging roof slab goes round every wall.
 inline void dressWall(const FacadePlan& plan, const Dress& d, std::vector<Feature>& features, double len, double margin, double bayW, int bays,
-                      const Street* street) {
+                      const Street* street, /** (port) which bays are shops, where the places say so */ const std::vector<char>* shopAt) {
   double h = plan.height;
   const Storey& g = plan.storeys[0];
   bool shop = g.kind == "ground" && plan.storeys.size() > 1;
@@ -1223,7 +1227,14 @@ inline void dressWall(const FacadePlan& plan, const Dress& d, std::vector<Featur
 
   if (shop && d.base) features.push_back(mkF("stringCourse", g.y1 - 0.12, g.y1 + 0.22, 0.22, trim));
   std::string shops = d.shops == "none" && street->main ? "one" : d.shops;
-  if (shop && d.canopy && bays > 0 && d.ground) {
+  if (shopAt) {
+    const double reach = jsMax(0.6, jsMin(1.3, (street->pavement ? *street->pavement : 9) - 0.3)), y0 = jsMax(3.4, g.y1 - 0.3);
+    for (int b = 0; shop && d.canopy && b < bays; b++) if ((*shopAt)[(size_t)b]) {
+      int e = b; while (e + 1 < bays && (*shopAt)[(size_t)e + 1]) e++;
+      features.push_back(mkFx("canopy", y0, y0 + 0.16, reach, margin + b * bayW, margin + (e + 1) * bayW, plan.palette.accent));
+      b = e;
+    }
+  } else if (shop && d.canopy && bays > 0 && d.ground) {
     // over each run of a label's shop bays
     double reach = jsMax(0.6, jsMin(1.3, (street->pavement ? *street->pavement : 9) - 0.3));
     double y0 = jsMax(3.4, g.y1 - 0.3);
@@ -1349,8 +1360,14 @@ inline WallPlan planWall(const FacadePlan& plan, double wallLength, double seed,
   double margin = (wallLength - bays * bayW) / 2;
   /* A porte cochère: the carriage door into the courtyard, on one wall in three of a Paris block. */
   const CornerShop* corner = street && street->corner ? &*street->corner : nullptr;
+  // (port) the real shops of this wall: `mine` a bay one has (or an empty shop), `none` a bay that is not one
+  std::vector<int> own;
+  if (role.wish) { own = shop_wish::allot(*role.wish, bays, margin, bayW); out.spans = shop_wish::spansOf(*role.wish, own, margin, bayW); }
+  const bool only = role.wish && (role.wish->only || (!role.wish->shops.empty() && plan.dress && plan.dress->shops != "all"));
+  auto mine = [&](int b) -> bool { return b >= 0 && b < (int)own.size() && own[(size_t)b] != shop_wish::NOBODY; };
+  auto none = [&](int b) -> bool { return only && !mine(b); };
   auto inCorner = [&](int b) -> bool {
-    return corner && ((corner->atStart && margin + b * bayW < CORNER_SHOP) || (corner->atEnd && wallLength - (margin + (b + 1) * bayW) < CORNER_SHOP));
+    return corner && !none(b) && ((corner->atStart && margin + b * bayW < CORNER_SHOP) || (corner->atEnd && wallLength - (margin + (b + 1) * bayW) < CORNER_SHOP));
   };
   int carriage0 = -1;
   if ((plan.style == "haussmann" || plan.style == "marais") && bays >= 3) {
@@ -1358,6 +1375,10 @@ inline WallPlan planWall(const FacadePlan& plan, double wallLength, double seed,
     if (rc() < 1.0 / 3) carriage0 = (int)std::floor(bays / 2.0);
   }
   int carriageBay = carriage0 >= 0 && inCorner(carriage0) ? -1 : carriage0;
+  if (carriageBay >= 0 && mine(carriageBay)) {  // (port: a shop is there, so the door is the free bay nearest)
+    int at = -1; for (int b = 0; b < bays; b++) if (!mine(b) && !inCorner(b) && (at < 0 || std::abs(b - carriageBay) < std::abs(at - carriageBay))) at = b;
+    carriageBay = at;
+  }
   // a dressed building's shops (Dress.shops): on the street front only, and there all of it, or one shop of a bay or two in the middle, or none
   const Dress* d = plan.dress ? &*plan.dress : nullptr;
   int oneN = bays >= 4 ? 2 : 1;
@@ -1370,7 +1391,8 @@ inline WallPlan planWall(const FacadePlan& plan, double wallLength, double seed,
   auto blockBay = [&](int b) -> bool { return d && d->blocks && street != nullptr && std::fmod(b + off, period) < width; };
   // (never on an alley — a way a few metres between the walls is a passage, not a shopping street)
   auto shopBay = [&](int b) -> bool {
-    return !(street && street->alley) &&
+    if (mine(b)) return true;
+    return !none(b) && !(street && street->alley) &&
            (inCorner(b) || !d || (street != nullptr && (shops == "all" || (shops == "one" && b >= one0 && b < one0 + oneN))));
   };
   // a label's ground floor (Dress.ground): every bay of the street front named, from any style's painting
@@ -1380,6 +1402,14 @@ inline WallPlan planWall(const FacadePlan& plan, double wallLength, double seed,
   bool hasMix = d && d->ground && shown != nullptr;
   std::vector<GroundBay> mix;
   if (hasMix) mix = groundBays(bays, *d->ground);
+  for (int b = 0; hasMix && role.wish && b < (int)mix.size(); b++) if (mine(b)) mix[(size_t)b] = "shop"; else if (none(b) && mix[(size_t)b] == "shop") mix[(size_t)b] = "window";
+  // (port) the house's own door on its front, where the ground floor is windows and shops and has no carriage door: the free bay nearest a shop, or the middle one
+  int doorBay = -1;
+  if (role.wish && role.wish->only && role.front && !hasMix && carriageBay < 0 && plan.ground != "plain" && plan.storeys[0].kind == "ground") {
+    const double aim = bays / 2.0 - 0.5;
+    for (int b = 0; b < bays; b++) if (!mine(b) && (doorBay < 0 || std::fabs(b - aim) < std::fabs(doorBay - aim))) doorBay = b;
+    if (doorBay >= 0) out.door = margin + (doorBay + 0.5) * bayW;
+  }
   auto mixAt = [&](int i) -> const std::string& { static const std::string none; return i >= 0 && i < (int)mix.size() ? mix[i] : none; };
 
   for (auto& s : plan.storeys) {
@@ -1393,7 +1423,7 @@ inline WallPlan planWall(const FacadePlan& plan, double wallLength, double seed,
       // The variant stream is seeded from the bay and storey, so the same bay is the same on every re-bake but its neighbour is not.
       Rng vr = rng(jsXor(jsXor(seed, b * 73856093.0), s.index * 19349663.0));
       /* …but not on a shop floor: there the paintings step through the set bay by bay from a seeded start. */
-      bool shopGround = s.kind == "ground" && (hasMix ? mixAt(b) == "shop" : plan.ground != "plain" && b != carriageBay && shopBay(b));
+      bool shopGround = s.kind == "ground" && (hasMix ? mixAt(b) == "shop" : mine(b) || (plan.ground != "plain" && b != carriageBay && shopBay(b)));
       // (a label's garage is always the garage door)
       double variant;
       if (shopGround && inCorner(b)) variant = corner->variant;
@@ -1402,7 +1432,10 @@ inline WallPlan planWall(const FacadePlan& plan, double wallLength, double seed,
       else variant = vr();
 
       std::string element;
-      if (s.kind == "ground" && hasMix) element = mixAt(b) == "window" ? art + "/" + (d->blank && *d->blank ? "wall" : "window") : groundElement(mixAt(b), art, groundArt, d->shopGlass);
+      if (s.kind == "ground" && mine(b))
+        element = plan.ground == "shopfront" || plan.ground == "glazed" ? groundArt + "/" + plan.ground : groundElement("shop", art, groundArt, std::nullopt);
+      else if (s.kind == "ground" && b == doorBay) element = art + "/wall";
+      else if (s.kind == "ground" && hasMix) element = mixAt(b) == "window" ? art + "/" + (d->blank && *d->blank ? "wall" : "window") : groundElement(mixAt(b), art, groundArt, d->shopGlass);
       else if ((s.kind != "ground" || (d && d->solid && *d->solid)) &&
                (((d && ((d->blank && *d->blank) || (d->decks && *d->decks))) && shown != nullptr) || (d && d->solid && *d->solid)))
         element = art + "/wall";
@@ -1415,7 +1448,7 @@ inline WallPlan planWall(const FacadePlan& plan, double wallLength, double seed,
       std::optional<std::string> garageTint;
       if (s.kind == "ground" && hasMix && mixAt(b) == "garage") garageTint = d->garageTint;
       // (a mural: the ground floor's bays in bright bands)
-      else if (s.kind == "ground" && d && d->mural && *d->mural && shown != nullptr) garageTint = MURAL[b % MURAL.size()];
+      else if (s.kind == "ground" && d && d->mural && *d->mural && shown != nullptr && !mine(b)) garageTint = MURAL[b % MURAL.size()];
       // (an open deck: the dark of the car park behind)
       else if (s.kind != "ground" && d && d->decks && *d->decks && shown != nullptr) garageTint = "#2b2b2d";
       Cell c = cell(x0, x1, s.y0, s.y1, element, variant);
@@ -1618,7 +1651,9 @@ inline WallPlan planWall(const FacadePlan& plan, double wallLength, double seed,
       features.push_back(mkF("cornice", top - 0.14, top + 0.04, st.cornice.depth + 0.06, plan.palette.trim));
     }
   }
-  if (plan.dress) dressWall(plan, *plan.dress, features, wallLength, margin, bayW, bays, shown);
+  std::vector<char> shopAt;
+  if (role.wish) for (int b = 0; b < bays; b++) shopAt.push_back(hasMix ? mixAt(b) == "shop" : mine(b) || (plan.ground != "plain" && b != carriageBay && shopBay(b)));
+  if (plan.dress) dressWall(plan, *plan.dress, features, wallLength, margin, bayW, bays, shown, role.wish ? &shopAt : nullptr);
   // a Victorian's gable, or its false front, rising above the cornice on the street wall
   const std::optional<bool>& gable = plan.dress ? plan.dress->gable : std::optional<bool>();
   bool gableOn = gable ? *gable : plan.top == "gable";

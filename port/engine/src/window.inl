@@ -8,7 +8,7 @@
 #include "datapacks_port.h"
 // engine/window.inl — sokol_app's callbacks, the same on every system
 static void onInit() { eng::renderInit(app::args().bundle, false); }
-static void script(); static void onCleanup();
+static void script(); static void onCleanup(); namespace app { extern bool rush, resting; }   // loading.cpp
 #include "gamepad.inl"
 /** the game asks to end. An iPhone's app has no way out in sokol_app (a test needs one) */
 static void leave() {
@@ -88,15 +88,18 @@ static void script() {
   static const char* live = std::getenv("ENGINE_LIVE"); static bool busy = false; static int tick = 0;
   if (live && at >= steps.size()) {
     if (busy) { busy = false; std::ofstream(std::string(live) + "/done") << app::toolsState() << "\n"; }
-    if (++tick % 4 == 0) { const std::string f = std::string(live) + "/cmd"; std::ifstream in(f); if (in) { std::string l; steps.clear(); at = 0; t0 = app::now(); while (std::getline(in, l)) { const size_t sp = l.find(' '); if (!l.empty()) steps.push_back({0, l.substr(0, sp), sp == std::string::npos ? "" : l.substr(sp + 1)}); } in.close(); std::remove(f.c_str()); busy = true; } }
+    if (app::resting || ++tick % 4 == 0) { const std::string f = std::string(live) + "/cmd"; std::ifstream in(f); if (in) { std::string l; steps.clear(); at = 0; t0 = app::now(); while (std::getline(in, l)) { const size_t sp = l.find(' '); if (!l.empty()) steps.push_back({0, l.substr(0, sp), sp == std::string::npos ? "" : l.substr(sp + 1)}); } in.close(); std::remove(f.c_str()); busy = true; } }
   }
-  if (at >= steps.size()) return; if (t0 < 0) { static const bool now = std::getenv("ENGINE_DO_NOW") != nullptr;   // (ENGINE_DO_NOW: from the start, not from when the ride is ready)
+  app::resting = live && at >= steps.size(); if (at >= steps.size()) return; if (t0 < 0) { static const bool now = std::getenv("ENGINE_DO_NOW") != nullptr;   // (ENGINE_DO_NOW: from the start, not from when the ride is ready)
     if (!now && app::toolsState().rfind("ready=1", 0) != 0) return; t0 = app::now(); }
   auto send = [](sapp_event_type t, auto fill) { sapp_event e{}; e.type = t; fill(e); onEvent(&e); };
   while (at < steps.size() && app::now() - t0 >= steps[at].t) {
-    if (steps[at].act == "until") {   // "9:until job=3": waits (90 s at most) for the state to say so; the clock stands at 9 meanwhile
-      static double since = -1; if (since < 0) since = app::now(); const bool ok = app::toolsState().find(steps[at].arg) != std::string::npos; t0 = app::now() - steps[at].t; if (!ok && app::now() - since < 90) return;
-      std::printf("DO until %s: %s after %.1f s\n", steps[at].arg.c_str(), ok ? "yes" : "NEVER", app::now() - since); since = -1; at++; continue;
+    if (steps[at].act == "until") {   // "9:until job=3": waits (240 s at most) for the state to say so; the clock stands at 9 meanwhile
+      static double since = -1; if (since < 0) since = app::now(); app::rush = live && steps[at].arg == "idle=1"; const bool ok = app::toolsState().find(steps[at].arg) != std::string::npos; t0 = app::now() - steps[at].t; if (!ok && app::now() - since < 240) return;
+      std::printf("DO until %s: %s after %.1f s\n", steps[at].arg.c_str(), ok ? "yes" : "NEVER", app::now() - since); since = -1; app::rush = false; at++; continue;
+    }
+    if (steps[at].act == "frames") {   // "frames 30": that many pictures, however long they take (the light gathers over some)
+      static int64_t from = -1; if (from < 0) from = eng::stats.frames; t0 = app::now() - steps[at].t; if (eng::stats.frames - from < std::atoi(steps[at].arg.c_str())) return; from = -1; at++; continue;
     }
     const Step s = steps[at++]; float v[8] = {}; const int n = std::sscanf(s.arg.c_str(), "%f,%f,%f,%f,%f,%f,%f,%f", v, v + 1, v + 2, v + 3, v + 4, v + 5, v + 6, v + 7);
     if (s.act == "key") {
@@ -104,6 +107,7 @@ static void script() {
       const auto k = K.find(s.arg); const int c = k != K.end() ? k->second : std::toupper(s.arg.empty() ? ' ' : s.arg[0]);
       send(SAPP_EVENTTYPE_KEY_DOWN, [&](sapp_event& e) { e.key_code = (sapp_keycode)c; }); if (k == K.end()) send(SAPP_EVENTTYPE_CHAR, [&](sapp_event& e) { e.char_code = (uint32_t)s.arg[0]; }); send(SAPP_EVENTTYPE_KEY_UP, [&](sapp_event& e) { e.key_code = (sapp_keycode)c; });
     } else if (s.act == "type") { for (char c : s.arg) send(SAPP_EVENTTYPE_CHAR, [&](sapp_event& e) { e.char_code = (uint32_t)c; }); }
+    else if (s.act == "down" || s.act == "up") send(s.act == "down" ? SAPP_EVENTTYPE_KEY_DOWN : SAPP_EVENTTYPE_KEY_UP, [&](sapp_event& e) { e.key_code = (sapp_keycode)std::toupper(s.arg.empty() ? ' ' : s.arg[0]); });   // a letter held, and let go
     else if (s.act == "paste") app::pasted(s.arg);
 #ifdef __OBJC__
 #if !TARGET_OS_IPHONE
@@ -124,6 +128,8 @@ static void script() {
       send(SAPP_EVENTTYPE_TOUCHES_BEGAN, put(0)); for (int i = 1; i <= 8; i++) send(SAPP_EVENTTYPE_TOUCHES_MOVED, put(i / 8.f)); send(SAPP_EVENTTYPE_TOUCHES_ENDED, put(1));
     } else if (s.act == "shot") { shot = s.arg; grabFrame = true; }
     else if (s.act == "look") { if (!app::look(s.arg)) std::printf("DO look: cannot read \"%s\"\n", s.arg.c_str()); }
+    else if (s.act == "who") app::whoStep(s.arg);
+    else if (s.act == "go" && n >= 2) app::goStep(v[0], v[1]);   // the rider himself: birds, people and traffic live round him
     else if (s.act == "shaders") { const int n = eng::reloadShaders(); std::printf("DO shaders %d\n", n); }
     else if (s.act == "focus" && n >= 2) godot::DataPacks::sweep_focus((int)v[0], (int)v[1]);   // the tiles come round this one
     else if (s.act == "env") { const size_t e = s.arg.find('='); if (e != std::string::npos) setenv(s.arg.substr(0, e).c_str(), s.arg.c_str() + e + 1, 1); }

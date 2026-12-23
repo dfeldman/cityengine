@@ -91,6 +91,7 @@ inline void adFace(MeshBuilder& out, const V3& c, double hw, double hh, char axi
 // us-furniture.ts:92
 inline void busShelter(MeshBuilder& out, double seed = 0) {
   using namespace usf;
+  if (fine::mark(out, fine::SF_SHELTER)) { adFace(out, {1.92, 1.3, -0.1}, 0.58, 0.9, 'x', seed); return; }   // (port)
   const Rgb glass = {0.55, 0.64, 0.68};
   box(out, 0, 2.5, 0, 1.9, 0.05, 0.8, DARK, FIXED);
   for (double x : {-1.85, 1.85}) box(out, x, 1.25, -0.75, 0.04, 1.25, 0.04, DARK, FIXED);
@@ -118,6 +119,7 @@ inline void billboard(MeshBuilder& out, double seed = 0) {
 
 // us-furniture.ts:137 — The USPS collection box
 inline void uspsBox(MeshBuilder& out) {
+  if (fine::mark(out, fine::USPS_BOX)) return;   // (port) furniture_fine.hpp
   using namespace usf;
   const Rgb blue = {0.12, 0.24, 0.52};
   const double pts[4][2] = {{-0.22, -0.2}, {0.22, -0.2}, {-0.22, 0.2}, {0.22, 0.2}};
@@ -230,6 +232,7 @@ inline void newsRacks(MeshBuilder& out, double seed = 0) {
 
 // us-furniture.ts:298 — A single-space parking meter
 inline void parkingMeter(MeshBuilder& out) {
+  if (fine::mark(out, fine::METER)) return;   // (port)
   box(out, 0, 0.6, 0, 0.035, 0.6, 0.035, {0.25, 0.26, 0.28}, FIXED);
   box(out, 0, 1.3, 0, 0.1, 0.14, 0.08, {0.42, 0.44, 0.47}, FIXED);
   box(out, 0, 1.36, 0.081, 0.07, 0.05, 0.003, {0.2, 0.26, 0.3}, FIXED);
@@ -338,13 +341,14 @@ inline void cafeSet(MeshBuilder& out, double seed = 0) {
   using namespace usf;
   auto r = [&](double k) { return rnd(seed, k); };
   const Rgb T = {0.16, 0.16, 0.17};
+  if (fine::mark(out, fine::BISTRO_TABLE, 0, 0, 0, 0, {0.85, 0.84, 0.8})) for (double sx : {-0.65, 0.65}) fine::mark(out, fine::METAL_CHAIR, sx, 0, 0, sx > 0 ? -M_PI / 2 : M_PI / 2); else {   // (port)
   prism(out, 0, 0, 0, 0.72, 0.04, 6, T, FIXED);
   prism(out, 0, 0, 0.72, 0.75, 0.35, 12, {0.85, 0.84, 0.8}, FIXED);
   for (double sx : {-0.65, 0.65}) {
     box(out, sx, 0.45, 0, 0.2, 0.02, 0.2, T, FIXED);
     for (double dx : {-0.17, 0.17}) for (double dz : {-0.17, 0.17}) box(out, sx + dx, 0.22, dz, 0.015, 0.22, 0.015, T, FIXED);
     box(out, sx + jsSign(sx) * 0.19, 0.7, 0, 0.015, 0.25, 0.19, T, FIXED);
-  }
+  } }
   if (r(1) < 0.6) {
     static const Rgb cols[4] = {{0.75, 0.15, 0.12}, {0.12, 0.3, 0.55}, {0.92, 0.9, 0.84}, {0.2, 0.45, 0.3}};
     const Rgb P = cols[(int)std::floor(r(2) * 4)];
@@ -357,6 +361,7 @@ inline void cafeSet(MeshBuilder& out, double seed = 0) {
 inline void planterBox(MeshBuilder& out, double seed = 0) {
   using namespace usf;
   auto r = [&](double k) { return rnd(seed, k); };
+  if (fine::mark(out, fine::FLOWER_BOX + fine::pick(seed, 4))) return;   // (port)
   box(out, 0, 0.3, 0, 0.6, 0.3, 0.3, {0.4, 0.3, 0.2}, FIXED);
   box(out, 0, 0.62, 0, 0.55, 0.06, 0.26, {0.18, 0.4, 0.15}, FIXED);
   static const Rgb cols[4] = {{0.95, 0.3, 0.3}, {0.98, 0.8, 0.2}, {0.85, 0.45, 0.8}, {1, 1, 1}};

@@ -10,6 +10,8 @@
 #include "paris_monuments_statues.hpp"
 #include "paris_monuments_plaza_statues.hpp"
 #include "paris_monuments_la_defense.hpp"
+#include "paris_lmt34_cnit_vault.hpp"
+#include "paris_lmt34_quatre_temps.hpp"
 #include "paris_monument_bicyclette.hpp"
 
 namespace geo {
@@ -41,8 +43,8 @@ inline const std::unordered_map<std::string, Fn>& tbl() {
     {"monumentMoncey", &geo::monumentMoncey},
     {"monumentPasteur", &geo::monumentPasteur},
     {"washingtonIena", &geo::washingtonIena},
-    {"cnitVault", &geo::cnitVault},
-    {"quatreTemps", &geo::quatreTemps},
+    {"cnitVault", &geo::defense_famous::cnitVault},
+    {"quatreTemps", &geo::defense_famous::quatreTemps},
     {"domeImax", &geo::domeImax},
     {"araigneeRouge", &geo::araigneeRouge},
     {"lePouce", &geo::lePouce},

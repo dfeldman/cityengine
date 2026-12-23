@@ -3,9 +3,10 @@
 // minute hand) and NORMAL = the axis, and the vertex shader does the same Rodrigues rotation in the TS frame (before bjs_F), the angles a uniform clocks_port sets every second.
 // Dark hands (the TS default [0.08,0.08,0.08]), unlit, fogged like the other ported unlit materials. Used by godot/src/ground_port.h for the "clockHands" parts.
 
+#define TRACED_DONE 1
 #include "./bjs-common.gdshaderinc"
 
-varying float vDepth;
+varying vec3 tW;
 uniform vec2 angles = vec2(0.0);   // hour hand, minute hand: radians clockwise from twelve (handAngles)
 uniform vec3 fogColour;
 uniform float fogDensity;
@@ -19,11 +20,11 @@ void vertex() {
   mat4 world = bjs_F * MODEL_MATRIX;
   mat4 viewProjection = PROJECTION_MATRIX * VIEW_MATRIX * bjs_F;
   vec4 q = viewProjection * world * vec4(p, 1.0);
-  vDepth = q.w;
+  tW = (world * vec4(p, 1.0)).xyz;
   POSITION = q;
 }
 
 void fragment() {
-  float fog = 1.0 - exp(-vDepth * fogDensity);
-  ALBEDO = bjs_lin(mix(vec3(0.08), fogColour, clamp(fog, 0.0, 1.0)));
+  vec3 fn = normalize(cross(dFdy(tW), dFdx(tW))); if (dot(fn, tr_eye - tW) < 0.0) fn = -fn; vec3 v = normalize(tr_eye - tW);
+  ALBEDO = tr_air(tr_lit(tr_mat(vec3(0.012), 0.5), tW, fn, fn, v), tW);
 }

@@ -21,6 +21,7 @@ class DogsPort;  // dogs_port.h
 // which rider (game.ts:1801 picks one at random each load): 0..RIDERS-1, the same bodies in every city's wardrobe, so the packs need only their textures. Call before the ride starts; 0 for tests
 constexpr int RIDERS = 8;
 void setRider(int k);
+int riderPicked();
 
 class CrowdFleet {
  public:
@@ -36,6 +37,8 @@ class CrowdFleet {
   // true: drawn here (the caller skips its box). false: out of range, or no body of that gait yet
   bool draw(const geo::sim::Walker& w, double groundY);
   void dog(const geo::sim::Walker& w, double groundY);   // people: the dog of a walker drawn elsewhere (cast_port.cpp)
+  void castUp();   // people: cast_port.cpp and cast_riders.cpp draw everybody now: the bodies not baked yet are left out
+  void riderElsewhere(double bikeSize, const double eye[3]);   // people: the player's body is drawn by cast_riders.cpp; his bike stays here, built to his size
   void end();
   // the rider's body (game.ts rider avatar): crank 0..2pi picks the baked pedalling frame; `speed` m/s
   void rider(double crank, double speed, bool coasting, double steer = 0);

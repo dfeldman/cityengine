@@ -66,6 +66,7 @@ inline void dish(MeshBuilder& out, double h) {
 
 /** :95 A bistro table: a round top on a single column and a cast foot. At the origin, 0.74 m high. */
 inline void table(MeshBuilder& out, const Rgb3& top) {
+  if (fine::mark(out, fine::BISTRO_TABLE, 0, 0, 0, 0, top)) return;   // (port) furniture_fine.hpp
   const Rgb3 iron = {0.12, 0.12, 0.13};
   prism(out, 0, 0, 0, 0.04, 0.24, 6, iron);
   prism(out, 0, 0, 0.04, 0.71, 0.03, 4, iron);
@@ -74,6 +75,7 @@ inline void table(MeshBuilder& out, const Rgb3& top) {
 
 /** :108 A woven bistro chair facing +z: four thin legs, a thin seat, a lower back on two uprights. */
 inline void chair(MeshBuilder& out, const Rgb3& weave, const Rgb3& pattern) {
+  if (fine::mark(out, fine::BISTRO_CHAIR, 0, 0, 0, 0, weave, pattern)) return;   // (port)
   const Rgb3 frame = {weave[0] * 0.5, weave[1] * 0.5, weave[2] * 0.5};
   const double sy = SEAT_Y;
   const double legs[4][2] = {{-0.17, -0.17}, {0.17, -0.17}, {-0.17, 0.17}, {0.17, 0.17}};
@@ -87,6 +89,7 @@ inline void chair(MeshBuilder& out, const Rgb3& weave, const Rgb3& pattern) {
 
 /** :131 A copy of `part` turned by `h` and moved to (x, y, z). */
 inline void stamp(MeshBuilder& out, const MeshBuilder& part, double x, double y, double z, double h) {
+  fine::along(part, out, x, y, z, h);   // (port)
   const double c = jsCos(h);
   const double s = jsSin(h);
   const uint32_t base = (uint32_t)(out.positions.size() / 3);
@@ -107,7 +110,7 @@ inline void stamp(MeshBuilder& out, const MeshBuilder& part, double x, double y,
   for (uint32_t idx : part.indices) out.indices.push_back(base + idx);
 }
 
-struct Result { MeshBuilder mesh; int n = 0; std::vector<Seat> seats; };
+struct Result { MeshBuilder mesh; int n = 0; std::vector<Seat> seats; std::vector<fine::Mark> fine; };   // fine: (port) the tables, chairs and planters furniture_port.h draws
 
 /**
  * :296 buildTerraces: `buildings` and `edges` are the 3x3 tiles' (nearOf), `pois` the tile's own. `heightAt` is the terrain's, `ground(x, z)` the drawn ground (see the file head).
@@ -180,9 +183,9 @@ inline Result buildTerraces(const std::vector<const PackedBuilding*>& buildings,
     long patI = (long)std::floor(rnd() * 13);
     if (patI == weaveI) patI = (weaveI + 5) % 13;
     const Rgb3& pattern = WEAVE[patI];
-    MeshBuilder t;
+    MeshBuilder t; fine::fresh(t);
     table(t, topColour);
-    MeshBuilder ch;
+    MeshBuilder ch; fine::fresh(ch);
     chair(ch, weave, pattern);
     // :355 the box balls in their pots that close a terrace's ends
     MeshBuilder pot;
@@ -231,7 +234,7 @@ inline Result buildTerraces(const std::vector<const PackedBuilding*>& buildings,
     }
     const double edge = 0.9 + (rows - 1) * 1.45 + 0.9;
     if (rows == 2 && rnd() < 0.35 && edge < B.depth - 1.2) {
-      MeshBuilder j;
+      MeshBuilder j; fine::fresh(j);
       jardiniere(j, seedC + 3);
       for (double a = -along / 2 + 0.7; a <= along / 2 - 0.6; a += 1.45) {
         const double x = B.x + B.ux * a + B.nx * edge;
@@ -260,7 +263,7 @@ inline Result buildTerraces(const std::vector<const PackedBuilding*>& buildings,
     }
     n++;
   }
-  R.n = n;
+  R.n = n; R.fine = fine::take(R.mesh);
   return R;
 }
 

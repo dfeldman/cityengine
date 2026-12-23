@@ -15,9 +15,11 @@
 #include <queue>
 #include <string>
 #include <vector>
-constexpr int NCARS = 20, NPASS = 10, S = 768, LAYERS = 24, TARGET[3] = {1 << 30, 2400, 420}; constexpr int CARGLASS = 17, CARSKIN = 27, CARLAMP = 28; constexpr float SHARP = .6f;
+constexpr int NCARS = 20, NPASS = 10, S = 768, LAYERS = 24, TARGET[2] = {2600, 950}; constexpr float LONG = 4.8f, MORE = 1.6f, BEAR[2] = {.028f, .105f}, SPARE = 1.7f;   // triangles of the middle and the far body, for a car LONG metres long; a longer one gets more, at most x MORE; and up to x SPARE rather than a look off by more than BEAR metres
+ constexpr int CARGLASS = 17, CARSKIN = 27, CARLAMP = 28; constexpr float SHARP = .6f;
 struct V { float p[3], n[3], uv[2]; uint8_t c[4]; float ax[2]; }; using T = std::array<int, 3>; struct Mesh { std::vector<V> v; std::vector<T> t; };
-static float keep(const V&) { return 1; }
+static float keep(const V& v) { return v.c[2] ? .9f : v.c[0] == CARLAMP ? 1.2f : 1; }
+static void cross(const float* a, const float* b, const float* c, double* n) { double u[3], w[3]; for (int k = 0; k < 3; k++) u[k] = b[k] - a[k], w[k] = c[k] - a[k]; n[0] = u[1] * w[2] - u[2] * w[1]; n[1] = u[2] * w[0] - u[0] * w[2]; n[2] = u[0] * w[1] - u[1] * w[0]; }
 #include "simplify.hpp"
 struct Img { int w = 0, h = 0; std::vector<uint8_t> d; bool load(const std::string& f) { int c; uint8_t* p = stbi_load(f.c_str(), &w, &h, &c, 3); if (!p) return false; d.assign(p, p + w * h * 3); stbi_image_free(p); return true; }
   void at(float u, float v, int n, float* o) const { int f = std::max(1, w / n), x0 = (int)(u * w), y0 = (int)(v * h); float s[3] = {0}; for (int y = 0; y < f; y++) for (int x = 0; x < f; x++) for (int k = 0; k < 3; k++) s[k] += d[(std::min(h - 1, y0 + y) * w + std::min(w - 1, x0 + x)) * 3 + k]; for (int k = 0; k < 3; k++) o[k] = s[k] / (f * f); } };
@@ -42,6 +44,7 @@ int main(int, char** a) {
         std::array<int, 9> k = {(int)std::lround(q.p[0] * 5000), (int)std::lround(q.p[1] * 5000), (int)std::lround(q.p[2] * 5000), (int)std::lround(q.uv[0] * 4096), (int)std::lround(q.uv[1] * 4096), (int)std::lround(q.n[0] * 20), (int)std::lround(q.n[1] * 20), (int)std::lround(q.n[2] * 20), q.c[0]}; auto r = seen.emplace(k, (int)m.v.size()); if (r.second) m.v.push_back(q); tr[e] = r.first->second; } m.t.push_back(tr); }
     int wrong = 0; for (auto& t : m.t) { double g[3]; cross(m.v[t[0]].p, m.v[t[1]].p, m.v[t[2]].p, g); double d = 0; for (int j = 0; j < 3; j++) d += g[j] * (m.v[t[0]].n[j] + m.v[t[1]].n[j] + m.v[t[2]].n[j]); wrong += d < 0; }
     float nose = -9, tail = 9; for (auto& v : m.v) if (std::fabs(v.p[0]) < .3f && v.p[1] > .4f && v.p[1] < .58f) nose = std::max(nose, v.p[2]), tail = std::min(tail, v.p[2]); float ext[5] = {mn[2], mx[2], mx[0], nose, tail}; fwrite(ext, 4, 5, o); printf("car %d: %zu wheels, %d of %u triangles turn, %d face inwards, plates %.2f %.2f, levels", c, wh.size(), turned, n, wrong, nose, tail);
-    for (int l = 0; l < 3; l++) { Mesh s = simplify(m, TARGET[l]); printf(" %zu", s.t.size()); uint32_t h[2] = {(uint32_t)s.v.size(), (uint32_t)s.t.size() * 3}; fwrite(h, 4, 2, o); for (auto& v : s.v) { fwrite(v.p, 4, 3, o); fwrite(v.uv, 4, 2, o); int8_t k[4] = {(int8_t)std::lround(v.n[0] * 127), (int8_t)std::lround(v.n[1] * 127), (int8_t)std::lround(v.n[2] * 127), 0}; fwrite(k, 1, 4, o); fwrite(v.c, 1, 4, o); fwrite(v.ax, 4, 2, o); } fwrite(s.t.data(), 12, s.t.size(), o); } puts(""); }
+    const float more = std::min(MORE, std::max(1.f, (mx[2] - mn[2]) / LONG)); std::vector<float> off, vis = sight(m); size_t hid = std::count(vis.begin(), vis.end(), 0.f); auto lv = simplify(m, {(int)(TARGET[0] * more), (int)(TARGET[1] * more)}, vis, {BEAR[0], BEAR[1]}, SPARE, &off); lv.insert(lv.begin(), m); printf(" (%zu never seen, off by %.0f and %.0f mm)", hid, off[0] * 1000, off[1] * 1000);
+    for (Mesh& s : lv) { printf(" %zu", s.t.size()); uint32_t h[2] = {(uint32_t)s.v.size(), (uint32_t)s.t.size() * 3}; fwrite(h, 4, 2, o); for (auto& v : s.v) { fwrite(v.p, 4, 3, o); fwrite(v.uv, 4, 2, o); int8_t k[4] = {(int8_t)std::lround(v.n[0] * 127), (int8_t)std::lround(v.n[1] * 127), (int8_t)std::lround(v.n[2] * 127), 0}; fwrite(k, 1, 4, o); fwrite(v.c, 1, 4, o); fwrite(v.ax, 4, 2, o); } fwrite(s.t.data(), 12, s.t.size(), o); } puts(""); }
   fclose(o);
 }

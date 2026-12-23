@@ -405,8 +405,8 @@ class Aircraft {
     jetClock_ = 2 + r() * 6;
     heliClock_ = range(HELI_FIRST);
     propClock_ = range(PROP_FIRST);
-    ballClock_ = range(BALLOON_FIRST);
-    shipClock_ = range(AIRSHIP_FIRST);
+    ballClock_ = range(BALLOON_FIRST) / busy_;   // (busy_ PORT-ONLY: 1 unless GP_SKYBUSY asks for more)
+    shipClock_ = range(AIRSHIP_FIRST) / busy_;
     flockClock_ = range(FLOCK_FIRST);
     soarClock_ = range(SOAR_FIRST);
     kinds_ = &flocksOf(region);

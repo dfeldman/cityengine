@@ -148,6 +148,7 @@ void toursStep(double dt) {
   lastM = h.dist; lastS = h.sim; if (args().mode == HEADLESS || loading() || mapOn() || menu::isOpen()) return; static const bool off = std::getenv("GP_NOHUD") && std::string(std::getenv("GP_NOHUD")) == "1";
   if (pick.on) drawPick(); else if (!hidden() && !off && !viewOn()) { drawLine(h); if (card.on) drawCard(); }
 }
+bool toursCard() { return card.on; }   // a stop's card is up: the landmark note would lie under it
 std::string toursState() {
   std::string s = std::string(" tour=") + (guide ? guide->tour.id : "no"); if (guide) { const StopAt* t = guide->upcoming(); s += " stop=" + std::to_string(t ? t->n : guide->count()) + "/" + std::to_string(guide->count()) + " left=" + std::to_string((int)(ride ? ride->route_left() : -1)); }
   if (card.on) s += " card='" + card.pill + ": " + card.name + "'"; if (pick.on) s += " picker=" + std::to_string(pick.focus) + "/" + std::to_string(rows.size()) + (pick.focus < (int)rows.size() ? " '" + rows[(size_t)pick.focus].name + "'" : ""); if (asked) s += " tour_over=" + std::to_string((int)over); return s;

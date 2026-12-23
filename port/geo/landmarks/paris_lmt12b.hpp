@@ -11,6 +11,7 @@
 #include "paris_lmt12b_f.hpp"
 #include "paris_lmt12b_g.hpp"
 #include "paris_lmt12b_h.hpp"
+#include "paris_lmt34_fontaine_alfred_stevens.hpp"
 //@@INCLUDES
 
 namespace geo {
@@ -20,7 +21,7 @@ using Fn = void (*)(MeshBuilder&, const Fit&);
 inline const std::unordered_map<std::string, Fn>& tbl() {
   static const std::unordered_map<std::string, Fn> T = {
     {"burenColumns", &geo::burenColumns}, {"carnavaletCourt", &geo::carnavaletCourt},
-    {"carrouselMontmartre", &geo::carrouselMontmartre}, {"fontaineAlfredStevens", &geo::fontaineAlfredStevens},
+    {"carrouselMontmartre", &geo::carrouselMontmartre}, {"fontaineAlfredStevens", &geo::monuments_minor::fontaineAlfredStevens},
     {"d3GlassCrest", &geo::d3GlassCrest},
     {"couleeViaduct1", &geo::couleeViaduct1}, {"couleeViaduct2", &geo::couleeViaduct2}, {"couleeViaduct3", &geo::couleeViaduct3}, {"couleeViaduct4", &geo::couleeViaduct4},
     {"couleeViaduct5", &geo::couleeViaduct5}, {"couleeViaduct6", &geo::couleeViaduct6}, {"couleeViaduct7", &geo::couleeViaduct7}, {"couleeViaduct8", &geo::couleeViaduct8},

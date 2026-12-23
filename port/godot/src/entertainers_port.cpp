@@ -4,6 +4,7 @@
 #include "entertainers_port.h"
 #include "../../geo/street_entertainers.hpp"
 #include "crowd_bake.h"
+#include "cast_riders.h"
 #include "crowd_port.h"
 #include "datafs_godot.h"
 #include "look_port.h"
@@ -137,7 +138,7 @@ struct Fleet {
     bool ok = false;
     Ref<ArrayMesh> mesh; Ref<ShaderMaterial> mat; Ref<MultiMesh> mm; MultiMeshInstance3D* node = nullptr;
     PackedFloat32Array buf; int cap = 0, used = 0;
-    double fps = 0; int frames = 0;
+    double fps = 0; int frames = 0; cityport::CrowdBody seed;   // seed: the motion alone, for the dressed people (cast_riders.h)
   };
   struct Pool { Ref<ArrayMesh> mesh; Ref<MultiMesh> mm; MultiMeshInstance3D* node = nullptr; PackedFloat32Array buf; int cap = 0, used = 0; };
   Node3D* root = nullptr; Node3D* node = nullptr; uint64_t rootId = 0;   // (the id, not the address: a new ride's root may reuse a freed one's)
@@ -236,7 +237,7 @@ struct Fleet {
 
   bool adoptBody(const cityport::CrowdBody& b) {
     const int kind = b.entKind;
-    Var& v = vars[kind];
+    Var& v = vars[kind]; v.seed.bake = b.bake; v.seed.rest = b.rest; v.seed.fps = b.fps; v.seed.entLift = b.entLift;
     const int64_t n = (int64_t)b.positions.size() / 3;
     PackedVector3Array P, N; PackedVector2Array U; PackedFloat32Array C0, C1, C2; PackedInt32Array I;
     P.resize(n); N.resize(n); U.resize(n); C0.resize(n * 4); C1.resize(n * 4); C2.resize(n * 4); I.resize((int64_t)b.indices.size());
@@ -343,6 +344,10 @@ struct Fleet {
         for (int k = 0; k < se::NKINDS; k++) if (e.what.compare(5, std::string::npos, KIND_NAME[k]) == 0) kind = k;
         if (kind < 0 || !vars[kind].ok) continue;
         Var& v = vars[kind];
+        if (auto* R = cityport::CastRiders::now()) {   // people: one of the dressed ones, moved as the baked body would
+          using namespace geo::cast; static const int HOLD[se::NKINDS] = {FEET, HANDS | FEET, HANDS | FEET, HANDS | FEET, FEET, FEET | HIPS_AT, LOOKS}; cityport::CastRiders::Act a; a.track = R->track((std::string("ent.") + KIND_NAME[kind]).c_str(), v.seed); a.holds = HOLD[kind]; a.phase = e.offset + time * v.fps * e.speed / v.frames; a.suits = kind == se::K_CROWD ? "any" : "act"; a.metal = kind == se::K_STATUE; a.curl = kind == se::K_JUGGLER || kind == se::K_PAINTER ? .45f : 0;
+          const double tint[6] = {e.look.top[0], e.look.top[1], e.look.top[2], e.look.bottom[0], e.look.bottom[1], e.look.bottom[2]}; a.tint = tint; uint32_t h = 2166136261u ^ (uint32_t)std::llround(e.offset * 1e6); for (double t : tint) h = (h ^ (uint32_t)std::llround(t * 255)) * 16777619u; a.who = h ^ (uint32_t)kind * 7919u; double M[16]; for (int i = 0; i < 16; i++) M[i] = e.m[(size_t)i]; if (R->act(a, M, v.seed.entLift)) continue;
+        }
         if (v.used >= v.cap) continue;   // :1196 body(): the buffer's full
         float* d = v.buf.ptrw() + (int64_t)v.used * STRIDE_BODY;
         putXform(d, e.m);

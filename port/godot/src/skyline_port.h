@@ -11,7 +11,7 @@
 #include <memory>
 #include <string>
 
-namespace godot { class Node3D; class Camera3D; }
+namespace godot { class Node3D; class Camera3D; struct Transform3D; }
 namespace gp { struct GroundMats; }
 
 namespace cityport {
@@ -24,6 +24,8 @@ class SkylinePort {
   /** one frame: the camera and its position in the TS frame (z negated) */
   void update(godot::Camera3D* cam, double ex, double ey, double ez);
   int count() const;
+  /** the named stand-in's transform under `parent` while it is drawn (render/paris/eiffel-night.ts rides `skyline:Tour Eiffel`); false when it is not */
+  bool standIn(const char* name, godot::Transform3D& out) const;
   long triangles() const;
  private:
   struct Impl;

@@ -46,9 +46,10 @@ std::string lowTexture(const std::string& path) {   // mhassets.ts:75 texturePat
 constexpr int CROWD_TIRE_SIDES = 16;   // tunable: the crowd's cyclists draw their wheels at this many sides (bike.ts: 40); the rider's own bike keeps the TS 40
 
 // rider.ts:166 the player's bike, built around this body's own measurements, merged per moving part (rider.ts mergeBike)
-BikeModel riderBike(const BikeFit& fit) {
+BikeModel riderBike(const BikeFit& fit, bool crowd = false) {
   using namespace bmesh;
   BikeOptions o; o.name = "riderBike"; o.color = "#c8482f"; o.accent = "#f6f3ea";   // rider.ts:168
+  if (crowd) { o.color = "#ffffff"; o.accent = "#e8e4da"; o.tireSides = CROWD_TIRE_SIDES; }
   Bike bike(fit, o);
   const int ids[7] = {bike.root, bike.steerNode, bike.wheels[0], bike.wheels[1], bike.crankNode, bike.pedals[0], bike.pedals[1]};
   BikeModel m;
@@ -65,7 +66,7 @@ BikeModel riderBike(const BikeFit& fit) {
       bp.positions[v * 3] = (float)(rp.d.pos.v[v * 3] + off.x); bp.positions[v * 3 + 1] = (float)(rp.d.pos.v[v * 3 + 1] + off.y); bp.positions[v * 3 + 2] = (float)(rp.d.pos.v[v * 3 + 2] + off.z);
       for (int k = 0; k < 3; k++) bp.normals[v * 3 + k] = (float)rp.d.nor.v[v * 3 + k];
       const auto& c = bike.mats[(size_t)rp.vertexMaterial[v]].diffuse;
-      bp.colours[v * 4] = (float)c[0]; bp.colours[v * 4 + 1] = (float)c[1]; bp.colours[v * 4 + 2] = (float)c[2]; bp.colours[v * 4 + 3] = 1.f;
+      bp.colours[v * 4] = (float)c[0]; bp.colours[v * 4 + 1] = (float)c[1]; bp.colours[v * 4 + 2] = (float)c[2]; bp.colours[v * 4 + 3] = crowd && rp.vertexMaterial[v] != 0 ? 0.f : 1.f;
     }
     bp.indices = rp.d.idx;
     m.parts.push_back(std::move(bp));
@@ -86,6 +87,7 @@ void mergeInto(CrowdBody& out, const AvatarGeometry& g, const AvatarSpec& spec, 
   out.positions = std::move(mg.positions); out.normals = std::move(mg.normals); out.colours = std::move(mg.colours);
   out.boneIndices = std::move(mg.boneIndices); out.boneWeights = std::move(mg.boneWeights); out.uvs = std::move(mg.uvs);
   out.indices = std::move(mg.indices);
+  for (int k = 0; k < N_BONES; k++) for (int e = 0; e < 3; e++) out.rest[(size_t)(k * 3 + e)] = (float)g.rig.joints[(size_t)k][(size_t)e];
   // the cut-out: hair is the only part with a texture (crowd-baked.ts:817 `cut`)
   for (const ProxyMesh& p : g.proxies) {
     if (p.kind != "hair") continue;
@@ -342,6 +344,22 @@ CrowdBody bakeRiderBody(double seed, bool fine) {
   }
   out.ok = true;
   return out;
+}
+
+// ---- the machines alone (crowd_bake.h)
+BikeModel castBike(const CastBikeFit& c, double size, bool fine) {
+  BikeFit f; f.k = size; f.bb = Vector3(0, c.bbY * size, 0); f.crank = c.crank * size; f.qFactor = c.pedalX * size; f.saddle = Vector3(0, c.saddleY * size, c.saddleZ * size); f.hip = Vector3(0, (c.saddleY + .09) * size, c.saddleZ * size); f.grip = Vector3(c.gripX * size, c.gripY * size, c.gripZ * size);
+  f.wrist = Vector3(c.gripX * size, (c.gripY + .05) * size, (c.gripZ - .06) * size); f.lean = .4; f.pelvisTilt = .17; f.wheelRadius = c.wheel * size; f.rearZ = c.rear * size; f.frontZ = c.front * size; return riderBike(f, !fine);
+}
+CastMachines castMachines(double pramY, double pramZ, double plateZ) {
+  CastMachines o; const std::array<float, 4> own{1, 1, 1, 1}, dark{.07f, .07f, .075f, 0}, gear{.78f, .76f, .7f, 0};
+  auto add = [](BikePart& to, const bmesh::MeshData& d, const std::array<float, 4>& c, const std::function<bool(double, double, double)>& in = nullptr, double dy = 0, double dz = 0) {
+    std::vector<int> at(d.pos.v.size() / 3, -1); auto keep = [&](uint32_t i) { return !in || in(d.pos.v[i * 3], d.pos.v[i * 3 + 1], d.pos.v[i * 3 + 2]); };
+    for (size_t t = 0; t + 2 < d.idx.size(); t += 3) { if (!keep(d.idx[t]) || !keep(d.idx[t + 1]) || !keep(d.idx[t + 2])) continue; for (int k = 0; k < 3; k++) { const uint32_t i = d.idx[t + (size_t)k]; if (at[i] < 0) { at[i] = (int)(to.positions.size() / 3); const double q[3] = {d.pos.v[i * 3], d.pos.v[i * 3 + 1] - dy, d.pos.v[i * 3 + 2] - dz}; for (int e = 0; e < 3; e++) { to.positions.push_back((float)q[e]); to.normals.push_back((float)d.nor.v[i * 3 + (uint32_t)e]); } for (float v : c) to.colours.push_back(v); } to.indices.push_back((uint32_t)at[i]); } } };
+  const bmesh::PramMeshes p = bmesh::buildPram(pramY, pramZ); add(o.pram, p.body, own); add(o.pram, p.dark, dark);
+  const bmesh::WheelchairMeshes w = bmesh::buildWheelchair(0, 0, true, plateZ); const double az = -bmesh::CH_WHEEL_BACK, R = bmesh::CH_WHEEL_R; auto wheel = [&](double x, double y, double z) { return std::fabs(x) > bmesh::CH_WHEEL_X - .025 && std::hypot(y - R, z - az) < R + .02; }; auto rest = [&](double x, double y, double z) { return !wheel(x, y, z); };
+  add(o.chairWheels, w.frame, {.62f, .63f, .65f, 0}, wheel, R, az); add(o.chairWheels, w.dark, dark, wheel, R, az); add(o.chair, w.frame, own, rest); add(o.chair, w.dark, dark, rest);
+  const bmesh::SkateboardMeshes b = bmesh::buildSkateboard(); add(o.board, b.deck, own); add(o.board, b.gear, gear); return o;
 }
 
 }  // namespace cityport

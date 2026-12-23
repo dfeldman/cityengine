@@ -265,7 +265,20 @@ Made by `port/tools/poi-bake.py`, read by `port/geo/pois.hpp`; `geo/signs.hpp` h
 | Overture places: Foursquare OS Places | Apache-2.0 | 20,395 / 6,698 | Ship or link the licence, keep the Foursquare notice, say the data was changed |
 | Overture places: AllThePlaces | CC0-1.0 | 2,160 / 112 | nothing |
 
-Not used: DataSF "Registered Business Locations" (PDDL; many home and sole-trader registrations), APUR BDCOM (ODbL; a survey of activities by address, to my knowledge without trading names, not fetched), Foursquare's own download (Overture already carries it). The game's About page does not yet credit Overture or Foursquare.
+### With the public registers added: `port/assets/poi/<city>.bin` (2026-12-23)
+
+Made by `tools/poi/build.py` (standard library; `--fetch` downloads again into `build/poi`) from the files above plus the sources below; same format; the game reads it first, `pois.bin` if it is missing. `geo/poi_bays.hpp` says what the bays nobody claimed show. `GP_NOPOI=1` turns all of it off. The files are ODbL databases (`assets/poi/LICENSE.txt`).
+
+| Source | Licence | Use |
+|---|---|---|
+| BDCOM 2023, Apur / Ville de Paris / CCI Paris Île-de-France: every ground-floor shop, walked, with its sign and activity (empty shops are not in the published file) | ODbL 1.0 | new shops; the trade and address side of known ones; an Overture place of one source that the survey did not find is dropped |
+| DataSF, Registered Business Locations | PDDL 1.0 | shops with a front's licence, or on a business corridor |
+| DataSF, Taxable Commercial Spaces | PDDL 1.0 | fronts filed as vacant |
+| INSEE, first names 1900-2022 | Licence Ouverte 2.0 | only to leave private names out |
+
+Private names: a name that reads as a person's, or is a registered owner's, is dropped unless OpenStreetMap or a chain's own list has it, or it is at three places or more; the shop keeps its trade ("Coiffure"). Owners' names are compared while fetching and kept only as hashes in `build/poi`.
+
+Not used: SIRENE (BDCOM has the sign itself), the terrace permits of opendata.paris.fr (company and family names), Foursquare's own download (Overture already carries it).
 
 ## People on foot (`assets/people/`, made by `tools/people/`)
 

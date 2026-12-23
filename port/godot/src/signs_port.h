@@ -21,7 +21,7 @@
 #include <vector>
 
 namespace lmk { struct Output; }
-namespace geo { struct CityData; class City; struct DrawnWall; namespace ride { struct RideGraph; } namespace shop_interiors { struct Registry; } }
+namespace geo { struct CityData; class City; struct DrawnWall; namespace ride { struct RideGraph; } namespace shop_interiors { struct Registry; } namespace poi_fronts { struct Decider; } }
 
 namespace gp {
 struct TileGround;
@@ -39,6 +39,8 @@ struct SignsBuilder {
    *  in the owner tile's TileGround: mat "lmSign:<c|n>:<cut m>", the glyph page "signGlyphsLm". GP_NOLMSIGNS=1 off (landmarks_port.cpp), GP_DEBUG logs a line per landmark. */
   void landmarkSigns(const std::string& name, int tx, int tz, const lmk::Output& lm, TileGround& out);
   bool on() const;
+  /** the real places, for the buildings' ground floors (geo::BuildingsEnv::poi, geo/poi_fronts.hpp); null without them (GP_NOPOI=1, no city file) */
+  geo::poi_fronts::Decider* decider() const;
   /** signs.ts:633 registerShopFront: where each tile's signed shops go (shop_interiors_port.h; null = nobody wants them); set once, before the first tile */
   void setShopRegistry(geo::shop_interiors::Registry* r);
   /** the glyph page's texture key and its path under the repo root */

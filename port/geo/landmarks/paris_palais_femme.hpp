@@ -59,7 +59,10 @@ inline void dress(const palaces::Wall& w, double u0, double u1, const Tones& t, 
   for (int i = 0; i < (u1 - u0) * 4; i++) {
     const double x = u0 + rnd() * (u1 - u0 - 0.6);
     const double y = 0.1 + rnd() * 5.5;
-    w.rect(x, x + 0.25 + rnd() * 0.4, y, y + 0.16 + rnd() * 0.22, shade(t.rubble, 0.72 + rnd() * 0.5), d + 0.03);
+    const double x1 = x + 0.25 + rnd() * 0.4;  // one draw a statement: g++ reads arguments right to left
+    const double y1 = y + 0.16 + rnd() * 0.22;
+    const Rgb col = shade(t.rubble, 0.72 + rnd() * 0.5);
+    w.rect(x, x1, y, y1, col, d + 0.03);
   }
   const palaces::Bays bb = palaces::baysOf(u1 - u0, pav ? 5.6 : 5.2, 0.9);
   for (const double m : bb.mids) {

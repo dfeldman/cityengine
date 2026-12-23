@@ -113,7 +113,7 @@ vec4 tr_probeAt(int w, vec3 p, vec3 n) {
   return vec4(tr_probeTile(w, n.x < 0.0 ? 1 : 0, lev, at) * q.x + tr_probeTile(w, n.y < 0.0 ? 3 : 2, lev, at) * q.y + tr_probeTile(w, n.z < 0.0 ? 5 : 4, lev, at) * q.z, k);
 }
 const float TR_FILL = 1.55;   // shade is lifted as an eye (or a camera's picture) lifts it
-const float TR_LEAST = 0.15;   // of the open sky's light: what gets in under a bridge by way of everything the probes are too coarse to see
+const float TR_LEAST = 0.24;   // of the open sky's light: what gets in under a bridge by way of everything the probes are too coarse to see
 vec3 tr_ambient(vec3 p, vec3 n) {
   vec4 a = tr_probeAt(0, p + n * 1.3, n); vec3 l = a.rgb; if (a.w < 1.0) { vec4 b = tr_probeAt(1, p + n * 3.0, n); vec3 far_ = mix(tr_open(n), b.rgb, b.w); l = mix(far_, a.rgb, a.w); }
   return max(l, tr_open(vec3(0.0, 1.0, 0.0)) * TR_LEAST) * TR_FILL;
@@ -134,7 +134,10 @@ float tr_occ(vec2 xz, int l, float y) {   // how much of a solid is here, smooth
   for (int k = 0; k < 4; k++) { ivec2 o = ivec2(k & 1, k >> 1), q = c + o; float w = (o.x == 1 ? f.x : 1.0 - f.x) * (o.y == 1 ? f.y : 1.0 - f.y); a += w * step(y, tr_y(texelFetch(tr_H, ivec3(q & 1023, l), 0).y)); }
   return a;
 }
-vec3 tr_hitLight(vec3 o, vec3 d, TrHit h, bool fineLook) {
+#ifndef TR_WIDE_MAX
+#define TR_WIDE_MAX 0.25    // a mirror's rays part by at most this much from one pixel to the next (curved glass, ripples): the windows seen in it blur by it
+#endif
+vec3 tr_hitLight(vec3 o, vec3 d, TrHit h, bool fineLook, float wide) {
   if (h.kind == 0 || h.kind == 4) return tr_skyAt(d, fineLook ? 0.0 : 5.0);
   uvec4 H = texelFetch(tr_H, h.at, 0); uvec4 C = texelFetch(tr_C, h.at, 0); int l = h.at.z; vec3 q = o + d * h.t, n = vec3(0.0, 1.0, 0.0), alb = tr_565(h.kind == 1 ? C.x : h.kind == 3 ? C.x : C.y), shine_ = vec3(0.0); float s = tr_cell(l), g = tr_y(H.x);
   if (h.kind == 3) { if (d.y > 0.0) n = vec3(0.0, -1.0, 0.0); }
@@ -145,9 +148,9 @@ vec3 tr_hitLight(vec3 o, vec3 d, TrHit h, bool fineLook) {
     e = dot(e, e) < 1e-3 ? d.xz : e; n = vec3(-e.x, 0.0, -e.y) / max(length(e), 1e-4); if (dot(n, d) > 0.0) n = -n;
     float tall = tr_y(H.y) - g, v = q.y - g;
     if (tall > 5.0) {   // windows: a guess at what the front looks like, floor by floor
-      float u = q.x * -n.z + q.z * n.x, fl = floor((v - 4.2) / 3.1), w = v - 4.2 - fl * 3.1, b = floor(u / 2.5), fu = abs(u - (b + 0.5) * 2.5), sf = 0.03 + h.t * 0.004, in_, r2 = tr_hash(floor(q.xz * 0.4) + fl * 13.0);
+      float u = q.x * -n.z + q.z * n.x, fl = floor((v - 4.2) / 3.1), w = v - 4.2 - fl * 3.1, b = floor(u / 2.5), fu = abs(u - (b + 0.5) * 2.5), sf = 0.03 + h.t * max(0.004, wide), in_, r2 = tr_hash(floor(q.xz * 0.4) + fl * 13.0);
       if (v < 4.0) in_ = smoothstep(sf, -sf, fu - 1.05) * smoothstep(0.4, 0.6, v) * smoothstep(3.3, 3.0, v); else in_ = smoothstep(sf, -sf, fu - 0.55) * smoothstep(0.2 - sf, 0.2 + sf, w) * smoothstep(2.5 + sf, 2.5 - sf, w);
-      if (!fineLook) in_ = v < 4.0 ? 0.45 : 0.3;
+      in_ = mix(in_, v < 4.0 ? 0.45 : 0.3, fineLook ? smoothstep(0.25, 1.1, sf) : 1.0);
       alb = mix(alb, vec3(0.03), in_); shine_ = in_ * (tr_skyAt(vec3(n.x * 0.6, 0.55, n.z * 0.6), 5.0) * 0.08 + step(v < 4.0 ? 0.3 : 0.55, fineLook ? r2 : 0.7) * tr_warm(fract(r2 * 7.0)) * tr_night * (v < 4.0 ? (fineLook ? 0.7 : TR_SHOPGLOW) : (fineLook ? 0.35 : TR_ROOMGLOW * 0.4)));
     }
   }
@@ -157,8 +160,9 @@ vec3 tr_hitLight(vec3 o, vec3 d, TrHit h, bool fineLook) {
 vec3 tr_fogOf(vec3 d) { return tr_skyAt(normalize(vec3(d.x, 0.07, d.z)), 5.0); }
 // what a mirror at p sees along d
 vec3 tr_mirror(vec3 p, vec3 d) {
+  float wide = min(0.6 * length(fwidth(d)), TR_WIDE_MAX);
   if (tr_mirrors < 0.5 || !tr_on || length(p - tr_eye) > tr_reach) return d.y > 0.02 ? tr_skyAt(d, 0.0) : tr_skyLow * 0.5;
-  TrHit h = tr_march(p, d, 320.0); vec3 c = tr_hitLight(p, d, h, true);
+  TrHit h = tr_march(p, d, 320.0); vec3 c = tr_hitLight(p, d, h, true, wide);
   if (h.thru < 0.99) { vec3 q = p + d * h.leaf; float n = tr_noise(q.xz * 2.2 + q.y * 3.1), T = clamp(h.thru + (n - 0.5) * 0.5 * (1.0 - h.thru), 0.0, 1.0); c = mix((0.5 + n) * vec3(0.055, 0.085, 0.03) * (tr_sun * 0.5 + tr_ambient(q, vec3(0.0, 1.0, 0.0))), c, T); }
   return h.kind == 0 || h.kind == 4 ? c : mix(c, tr_fogOf(d), 1.0 - exp(-h.t * tr_fogD));
 }

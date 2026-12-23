@@ -64,7 +64,8 @@ float beat(float t) { float i = floor(t), f = t - i; return mix(fract(sin(i * 12
 vec3 tvLight(float t) { float shot = floor(t * 0.45 + beat(t * 0.3)), a = fract(sin(shot * 78.233) * 43758.5453), b = fract(a * 57.3); return mix(vec3(0.42, 0.62, 1.0), vec3(0.85, 0.80, 0.95), b * b) * (0.25 + 0.75 * a) * (0.75 + 0.5 * beat(t * 5.0)) * TV_LIGHT; }
 // a fire: low in the room, never still
 vec3 fireLight(float t, float up) { float f = 0.55 + 0.3 * beat(t * 6.0) + 0.25 * beat(t * 13.0) - 0.2 * beat(t * 1.7); return vec3(1.0, 0.42, 0.12) * f * mix(1.15, 0.45, clamp(up, 0.0, 1.0)) * FIRE_LIGHT; }
-const float NIGHT_ROOM = 1.7;   // how bright a lit room is after dark (port/tune/shaders.conf)
+const float ROOM_GLOW = 0.42;     // of a lit room's light comes evenly from its walls, the rest from what the pane shows (curtains, furniture)
+const float NIGHT_ROOM = 1.9;   // how bright a lit room is after dark (port/tune/shaders.conf)
 uniform vec3 camPos;
 varying vec2 vUV;
 varying vec3 vNormal;
@@ -77,7 +78,10 @@ varying vec2 vFoot; // height above the building's foot, its seed
 // how deep the building runs behind this wall, + 1 in metres, packed as uv2.y's integer part (0 = not known): shop rooms skip shallow ones
 varying float vRoomD;
 // a pane too near a corner to show a room (geo/buildings.hpp CORNER_CLEAR): the wall round the corner shows its own, and two false rooms cannot meet
-bool paneClosed() { return vRoomD > 99.5; }
+// buildings.hpp: metres of building behind the wall + 1, + 100 for a pane too near a corner, + 256 x the window's own number
+float windowNo() { return floor((vRoomD + 0.5) / 256.0); }
+float roomD() { return vRoomD - 256.0 * windowNo(); }
+bool paneClosed() { return roomD() > 99.5; }
 // facade-material.ts:63
 #if PAGE_ARRAY > 0
 // (2026-12-09) a page set's glass looks, by layer: the layer rides in color.a, PAGE_STRIDE a step (facadePagesMaterial)
@@ -567,7 +571,7 @@ void fragment() {
     ? vWorld - ((wpx * wuy.y - wpy * wux.y) * duv.x + (wpy * wux.x - wpx * wuy.x) * duv.y) / wdet : vWorld;
   // which way the pane's u runs in the world (interior mapping's across-axis), from the same Jacobian
   vec3 paneU = abs(wdet) > 1e-14 ? (wpx * wuy.y - wpy * wux.y) / wdet : vec3(1.0, 0.0, 0.0);
-  float winR = kindInt > 0.5 ? fHash(floor(wc.xz * 2.0) + floor(wc.y * 2.0) * vec2(17.0, 31.0))
+  float winR = windowNo() > 0.5 ? fHash(vec2(windowNo(), 7.0)) : kindInt > 0.5 ? fHash(floor(wc.xz * 2.0) + floor(wc.y * 2.0) * vec2(17.0, 31.0))
                              : fHash(floor(vUV) + vFoot.y * 97.0);
 #if FACADE_DETAIL > 1
   {
@@ -705,7 +709,7 @@ void fragment() {
         vec3 rm = roomMap(view, n, paneU, vec2(wf.x, pv), winR) * behind * 2.4;
         // after dark the room is lit or not as a whole; by day it is the daylight behind the glass
         rm *= mix(1.0, 0.45, night * (1.0 - step(0.58, fract(winR * 23.7))));
-        room = mix(room, rm * mix(vec3(1.0), glassTint, 0.5), IM_AMT * (1.0 - shopLow) * step(fract(winR * 41.3), OFFICE_ROOMS) * (paneClosed() || (vRoomD < 0.5 && abs(n.x) < abs(n.z)) ? 0.0 : 1.0));   // (a landmark's wall does not know its corners: only its two opposite sides have rooms)
+        room = mix(room, rm * mix(vec3(1.0), glassTint, 0.5), IM_AMT * (1.0 - shopLow) * step(fract(winR * 41.3), OFFICE_ROOMS) * (paneClosed() || (roomD() < 0.5 && abs(n.x) < abs(n.z)) ? 0.0 : 1.0));   // (a landmark's wall does not know its corners: only its two opposite sides have rooms)
       }
 #endif
       interior = mix(room, dress * behind, cover_l);
@@ -766,8 +770,8 @@ void fragment() {
        * position to roughly a bay and a storey gives one answer per window that holds still, and gives
        * neighbouring windows different answers, which is what a lit building looks like.
        */
-      vec3 cell = floor(vec3(vWorld.x, vWorld.y, vWorld.z) / vec3(2.7, 3.1, 2.7));
-      float r = fract(sin(dot(cell, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+      // (port: winR is that one random now, a number the window's four corners carry)
+      float r = fract(winR * 19.37);
       float on = step(0.58, r) * night * (1.0 - shopIMk);
       vec3 warm = vec3(1.0, 0.85, 0.60) * (0.5 + 0.5 * fract(r * 7.3));
       vec3 lamp = tr_warm(fract(r * 5.7)) * (0.16 + 0.34 * fract(r * 11.3)) * NIGHT_ROOM;
@@ -775,11 +779,11 @@ void fragment() {
       float who = fract(winR * 83.3); vec3 glim = vec3(0.0);
       if (who < TV_SHARE) glim = tvLight(TIME + winR * 500.0) * NIGHT_ROOM; else if (who > 1.0 - FIRE_SHARE) glim = fireLight(TIME + winR * 500.0, kindInt > 0.5 ? 1.0 - wf.y : wf.y) * NIGHT_ROOM;
       if (glim.r > 0.0) { lamp = glim; on = night * (1.0 - shopIMk); }
-      inL = mix(inL, lamp * (0.12 + 1.1 * tr_lin(interior * 1.5)) * (1.0 - 0.45 * smoothstep(0.5, 1.0, abs(wf.x - 0.5) * 2.0)), on * (1.0 - shopP));
+      inL = mix(inL, lamp * (ROOM_GLOW + 1.1 * tr_lin(interior * 1.5)) * (1.0 - 0.45 * smoothstep(0.5, 1.0, abs(wf.x - 0.5) * 2.0)), on * (1.0 - shopP));
     }
 #if SHOP_IM > 0
     // a photographed room carries its own light: its lamps as painted at this exposure, its window by the daylight on this face
-    if (shopIMk > 0.0) inL = mix(inL, (imLamp * tr_unexpose + imDay * (tr_ambient(vWorld, n) * SHOP_DAY_SKY + tr_sun * max(dot(n, tr_sunDir), 0.0) * SHOP_DAY_SUN)) * imTint, shopIMk);
+    if (shopIMk > 0.0) inL = mix(inL, (imLamp * tr_unexpose + imDay * (tr_ambient(vWorld, n) * SHOP_DAY_SKY + tr_sun * max(dot(n, tr_sunDir), 0.0) * SHOP_DAY_SUN) * mix(1.0, SHOP_DAY_NIGHT, night)) * imTint, shopIMk);
 #endif
     lit = tr_pane(vWorld, n, nj, toEye, inL, tgl, max(f0, 0.085));
   } else {

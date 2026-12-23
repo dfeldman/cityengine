@@ -217,6 +217,7 @@ void BoatFleet::update(double dt, double x, double z) {
   }
   m.drawnMaxV = std::max(m.drawnMaxV, m.drawn);
   static const bool LOG = envOn("GP_BOATLOG");
+  if (LOG && (m.frames % 600) == 60) for (Impl::Path& p : m.paths) for (const rt::Boat& b : p.tr->boats) std::fprintf(stderr, "BOATAT %s %.0f,%.0f\n", b.kind.c_str(), b.x, b.z);   // where every one of them is
   if (LOG && (++m.frames % 120) == 0) for (Impl::Path& p : m.paths) {
     int best = -1; double bd = 1e18;
     for (size_t i = 0; i < p.tr->boats.size(); i++) { const double d = std::hypot(p.tr->boats[i].x - x, p.tr->boats[i].z - z); if (d < bd) { bd = d; best = (int)i; } }

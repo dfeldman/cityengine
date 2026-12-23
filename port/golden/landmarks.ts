@@ -1411,13 +1411,16 @@ import * as mst from '../../src/render/landmarks/paris/monuments/statues.ts'
 import * as mps from '../../src/render/landmarks/paris/monuments/plaza-statues.ts'
 import * as mld from '../../src/render/landmarks/paris/monuments/la-defense.ts'
 import * as mbe from '../../src/render/landmarks/paris/monuments/minor/monument-bicyclette-ensevelie.ts'
-for (const [mod, keys] of [[mst, ['triompheRepublique', 'troneColumnSaintLouis', 'troneColumnPhilippeAuguste', 'lionDeBelfort']], [mps, ['statueLiberte', 'monumentMoncey', 'monumentPasteur', 'washingtonIena']], [mld, ['cnitVault', 'domeImax', 'araigneeRouge', 'lePouce']], [mbe, ['bicycletteSelle', 'bicyclettePedale', 'bicycletteGuidon', 'bicycletteRoue']]] as [any, string[]][]) for (const k of keys) for (const fit of F3(30, 25, 25)) lm(k, mod[k], fit)
-for (const fit of [{ hx: 263.3, hz: 102.3, height: 30, gk: [0.5, 0.01, 0.02] }, { hx: 150, hz: 120, height: 30, gk: [1.5, -0.02, 0.015] }, { hx: 263.3, hz: 102.3, height: 30 }]) lm('quatreTemps', mld.quatreTemps, frameFit(fit))
+for (const [mod, keys] of [[mst, ['triompheRepublique', 'troneColumnSaintLouis', 'troneColumnPhilippeAuguste', 'lionDeBelfort']], [mps, ['statueLiberte', 'monumentMoncey', 'monumentPasteur', 'washingtonIena']], [mld, ['domeImax', 'araigneeRouge', 'lePouce']], [mbe, ['bicycletteSelle', 'bicyclettePedale', 'bicycletteGuidon', 'bicycletteRoue']]] as [any, string[]][]) for (const k of keys) for (const fit of F3(30, 25, 25)) lm(k, mod[k], fit)
+for (const fit of [{ hx: 263.3, hz: 102.3, height: 30, gk: [0.5, 0.01, 0.02] }, { hx: 150, hz: 120, height: 30, gk: [1.5, -0.02, 0.015] }, { hx: 263.3, hz: 102.3, height: 30 }]) lm('quatreTemps', qt4, frameFit(fit))
+for (const fit of F3(107.7, 93.9, 46)) lm('cnitVault', cnit4, fit)
 // lmR21: racecourses, parks, roland-garros, extras, malletstevens, olympiades, rive-gauche, zoo (paris_lmr21.hpp)
 import { longchampGrandstand, auteuilStand } from '../../src/render/landmarks/paris/venues/racecourses.ts'
 import { sibylleTemple, chateauBagatelle, rotondeChartres, citroenGreenhouse } from '../../src/render/landmarks/paris/venues/parks.ts'
 import { rgChatrier, rgLenglen, rgSimonneMathieu, rgCourts } from '../../src/render/landmarks/paris/venues/roland-garros.ts'
 import { barriereEnfer, railPortal, roadPortal, fontaineGambetta, ecoleDeDroit } from '../../src/render/landmarks/paris/extras.ts'
+import { quatreTemps as qt4 } from '../../src/render/landmarks/paris/defense-famous/quatreTemps.ts'
+import { cnitVault as cnit4 } from '../../src/render/landmarks/paris/defense-famous/cnitVault.ts'
 import { villaAllatini, villaDreyfus, hotelMartel, villaReifenberg, hotelMalletStevens } from '../../src/render/landmarks/paris/batch12/malletstevens.ts'
 import { olympiadesDalle, olympiadesTower, olympiadesPale, olympiadesRust } from '../../src/render/landmarks/paris/batch3/olympiades.ts'
 import { mk2Bibliotheque, lesFrigos, halleAuxFarines, ugcBercy, bercyVillageNorth, bercyVillageSouth } from '../../src/render/landmarks/paris/rivegauche/rive-gauche.ts'

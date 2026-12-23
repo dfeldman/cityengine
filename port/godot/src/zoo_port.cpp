@@ -21,6 +21,7 @@ namespace gz = geo::zoo;
 
 namespace gp {
 namespace {
+const bool DEER_ON = (geo::zoo::marinDeer = true);   // San Francisco's deer (geo/zoo.hpp allHerds)
 TUNE(double, ZOO_FPS, 30); TUNE(double, LOG_EVERY, 5);      // poses a second in the bone texture (TS: 60 fps clips sampled each frame); RIDE-ZOO line
 TUNE(double, BEHIND, 25);                      // an animal further than this behind the camera's plane is not drawn
 TUNE(int, TEX_MAX, 1024);                      // an animal's skin at most this wide (tunable)
@@ -56,8 +57,6 @@ void vertex() {
 void fragment() {
   vec3 lin = texture(tex, UV).rgb * tint;
   ALBEDO = lin; ROUGHNESS = 0.85; SPECULAR = 0.15;
-  vec3 b = pow(lin, vec3(1.0 / 2.2)) + lift;
-  EMISSION = max(pow(b, vec3(2.2)) - lin, vec3(0.0)) * (1.0 - 0.9 * night);
 })";
 
 struct Model { geo::SkinnedGlb g; Ref<Image> skin; std::vector<geo::SkinnedGlb::Clip> all; std::string species, err; };

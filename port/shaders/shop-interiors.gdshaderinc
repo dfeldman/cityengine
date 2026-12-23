@@ -38,7 +38,7 @@ const float SHOP_MIRROR = 1.0;
 const float SHOP_LOD_K = 0.13;
 // the lamps: by day, after dark, and what is left on in a closed shop
 const float SHOP_LAMP_DAY = 0.42;
-const float SHOP_LAMP_NIGHT = 1.0;
+const float SHOP_LAMP_NIGHT = 0.42;
 const float SHOP_CLOSED = 0.05;
 // by day a shop's lamps burn at a level in this range, and this share of shops is dark
 const float SHOP_LIT_MIN = 0.65;
@@ -47,6 +47,7 @@ const float SHOP_DARK_DAY = 0.08;
 // what comes in at the window: of the sky's light on the face, and of the sun's
 const float SHOP_DAY_SKY = 2.4;
 const float SHOP_DAY_SUN = 0.35;
+const float SHOP_DAY_NIGHT = 0.25;   // what is left of the two after dark: the lit street in a shop's mirrors must not outshine its lamps
 // odds a shop is open after dark
 const float SHOP_OPEN_NIGHT = 0.7;
 // odds a flat's light is on after dark, and how bright (a living room, not a shop)
@@ -119,11 +120,11 @@ float shopHash(float a, float b) {
   return float(h_l & 0xffffffu) / 16777216.0;
 }
 // shop-interiors.ts:151
-// a room needs a building at least this wide behind the glass (vRoomD - 1, the depth behind this wall; 0 = not known)
-float shopFits(float need) { return paneClosed() ? 0.0 : vRoomD < 0.5 || vRoomD - 1.0 >= need ? 1.0 : 0.0; }
+// a room needs a building at least this wide behind the glass (roomD() - 1, the depth behind this wall; 0 = not known)
+float shopFits(float need) { return paneClosed() ? 0.0 : roomD() < 0.5 || roomD() - 1.0 >= need ? 1.0 : 0.0; }
 // shop-interiors.ts:153
 // how deep a room is drawn: the traced depth, squashed to fit a shallower building (less SHOP_BACK for its back wall)
-float shopRoomD() { return vRoomD < 0.5 ? SHOP_ROOM_D : clamp(vRoomD - 1.0 - SHOP_BACK, 0.5 * SHOP_ROOM_D, SHOP_ROOM_D); }
+float shopRoomD() { return roomD() < 0.5 ? SHOP_ROOM_D : clamp(roomD() - 1.0 - SHOP_BACK, 0.5 * SHOP_ROOM_D, SHOP_ROOM_D); }
 // shop-interiors.ts:154
 float shopFade() { return (1.0 - smoothstep(SHOP_IM_FAR * 0.75, SHOP_IM_FAR, vDepth)) * shopFits(SHOP_MIN_D); }
 // shop-interiors.ts:155

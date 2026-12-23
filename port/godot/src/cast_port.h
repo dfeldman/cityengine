@@ -2,6 +2,7 @@
 // CrowdFleet (crowd_port.h) still draws everyone who rides, sits, pushes or plays; it also stands in for the walkers until the cast is loaded.
 #pragma once
 #include "cast_sitting.hpp"
+#include "cast_riding.hpp"
 #include <functional>
 #include <memory>
 #include <string>
@@ -24,6 +25,14 @@ class CastFleet {
   /** a shop dummy: a dressed, still figure without a face, hair or colour of its own, for behind a clothes shop's glass. seed picks body, clothes, colours and stance; y: the floor under its feet. Stands until dropped */
   int mannequin(double x, double y, double z, double heading, uint32_t seed);
   void dropMannequins(const std::vector<int>& ids);
+  /** anybody else, posed by the caller (cast_riders.cpp), between begin() and end(). basis: the rows of the turn (and size) from the figure's own frame; hairCut > 0: a helmet, no hair above that height; < 0: the arms alone (first person) */
+  void figure(int person, const geo::cast::Figure& f, const geo::cast::Dress& d, const double at[3], const float basis[9], float seed, float head = 1, float hairCut = 0);
+  const geo::cast::Cast* cast() const;      // null until everything is loaded
+  struct Head { geo::cast::Vec mid, half; };      // the bare head at rest: its middle and half its size
+  const Head& head(int person) const;
+  double away(double x, double z) const;      // from the eye
+  const geo::sim::Stroller* walk(const geo::sim::Walker& w, double groundY, const Ground& ground);      // as draw(), for people who push something: posed, not drawn
+  static CastFleet* now();      // the one that is up, or null
   void end(const Ground& ground);
   bool ready() const;
   std::function<void(const geo::sim::Shove&)> onShove;      // the rider touched someone (hit), or someone jumped out of the way

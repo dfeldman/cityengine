@@ -3,18 +3,19 @@
 // Used by godot/src/ground_port.h GroundMats for the "shopSign:" parts (godot/src/signs_port.cpp). Colour in CUSTOM0 (BJS_COLOR): rgb the board's tint,
 // a the lettering's ink code; UV the glyph page (a board's plain face samples its black block); UV2 the tile (tx, tz).
 
+#define TRACED_DONE 1
 #include "./bjs-common.gdshaderinc"
 
 varying vec2 vUV;
 varying vec3 vTint;
 varying float vInk;
-varying float vDepth;
+varying vec3 tW;
 uniform sampler2D glyphs : filter_linear_mipmap, repeat_disable;
 uniform vec3 fogColour;
 uniform float fogDensity;
 uniform vec3 ink;
 uniform float night;
-const float LIT_GAIN = 1.25;   // sign-plates.ts:100 `g.rgb * 1.25`
+const float SIGN_SHINE = 1.9;
 uniform vec3 camPos;           // the camera in the TS frame (GroundMats::frame)
 uniform float tileSize = 200.0;
 uniform float range = 2.0;     // signs.ts:399 `range = 2`: tiles from the camera's tile
@@ -27,7 +28,7 @@ void vertex() {
   vUV = UV;
   vTint = CUSTOM0.rgb;
   vInk = CUSTOM0.a;
-  vDepth = p.w;
+  tW = (world * vec4(VERTEX, 1.0)).xyz;
   vec2 d = abs(UV2 - floor(camPos.xz / tileSize));
   bool gone = cut > 0.0 ? distance(UV2, camPos.xz) >= cut : max(d.x, d.y) > range + 0.5;  // landmarks.ts:2015 `d < cut` (stateless: no 5 % band)
   if (gone) p = vec4(2.0, 2.0, 2.0, 1.0);  // the whole tile outside the clip volume
@@ -37,7 +38,7 @@ void vertex() {
 void fragment() {
   float t = texture(glyphs, vUV).r;
   // the board is the tint, the lettering the glyph page's coverage; after dark the board falls away and the letters do not
-  vec3 board = vTint * (1.0 - 0.7 * night);
+  vec3 board = vTint;
   // a landmark sign's lettering (geo/landmark_signs.hpp): ink code 2 + (r6 << 12 | g6 << 6 | b6), cut out of the wall (no panel behind a painted name)
   // the mode digit (landmark_signs.hpp LIT_STEP): 1 self, 2 back, 3 front: this quad emits after dark (sign-plates.ts glow picture)
   float litM = floor(vInk / 1048576.0);
@@ -47,8 +48,9 @@ void fragment() {
   float lmc = code - 2.0;
   vec3 own = lm ? vec3(floor(mod(lmc / 4096.0, 64.0)), floor(mod(lmc / 64.0, 64.0)), mod(lmc, 64.0)) / 63.0 : code < 0.05 ? ink : code < 0.3 ? vec3(0.83, 0.68, 0.34) : code < 0.55 ? vec3(0.07, 0.07, 0.08) : code < 0.8 ? vec3(0.95, 0.91, 0.8) : vec3(0.97, 0.97, 0.96);
   vec3 c = mix(board, own, t);
-  // after dark a lit quad shows itself at full strength instead of falling with the wall: sign-plates.ts:98-101 mix(lit, glow * 1.25, night) (its glow picture's alpha is the quad's coverage)
-  if (litM > 0.5) c = mix(c, (lm ? own : vTint) * LIT_GAIN, clamp(night, 0.0, 1.0));
-  float fog = 1.0 - exp(-vDepth * fogDensity);
-  ALBEDO = bjs_lin(mix(c, fogColour, clamp(fog, 0.0, 1.0))) * (1.0 + (EMIT_GAIN_SIGN - 1.0) * (litM > 0.5 ? clamp(night, 0.0, 1.0) * (1.0 - clamp(fog, 0.0, 1.0)) : 0.0));
+  vec3 fn = normalize(cross(dFdy(tW), dFdx(tW))); if (dot(fn, tr_eye - tW) < 0.0) fn = -fn; vec3 v = normalize(tr_eye - tW);
+  vec3 lit = tr_lit(tr_mat(tr_lin(c), 0.4), tW, fn, fn, v);
+  if (litM > 0.5) lit = mix(lit, tr_lin(lm ? own : vTint) * SIGN_SHINE, clamp(night, 0.0, 1.0));   // a lit quad shows itself after dark
+  else if (!lm) { float k = fract(dot(vTint, vec3(17.3, 31.7, 57.1)) + floor(dot(tW.xz, vec2(0.13, 0.17)))); lit += night * step(0.25, k) * (t * tr_lin(max(mix(own, vec3(1.0, 0.93, 0.8), 0.35), vec3(0.35))) * SIGN_SHINE + (1.0 - t) * tr_lin(board) * (k > 0.7 ? 0.9 : 0.12)); }   // shops: as signs.gdshaderinc
+  ALBEDO = tr_air(lit, tW);
 }

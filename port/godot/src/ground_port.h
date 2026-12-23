@@ -59,6 +59,7 @@
 #include "boats_port.h"
 #include "road_signs_port.h"
 #include "terraces_port.h"
+#include "furniture_port.h"
 #include "entertainers_port.h"
 #include "people_port.h"
 #include "cemeteries_port.h"
@@ -193,6 +194,12 @@ struct TileGround {
   std::string error;
 };
 
+
+/** the street and park furniture noted by the builders (furniture_port.h): a part for each kind */
+inline void addFurniture(TileGround& out, const std::string& name, const std::vector<geo::fine::Mark>& marks) {
+  static const bool log = std::getenv("GP_FURNLOG") != nullptr; if (log) for (const auto& q : marks) std::fprintf(stderr, "FURN %d %.2f %.2f %.2f %.3f %s\n", q.kind, q.x, q.y, q.z, q.yaw, name.c_str());
+  furn::parts(marks, [&](int kind, Ref<ArrayMesh> mesh, Ref<MultiMesh> mm, int64_t nv, int64_t nt) { Part p; p.name = "furniture:" + name + ":" + std::to_string(kind); p.mat = "furniture"; p.tag = "solid"; p.pri = kind; p.mesh = mesh; p.mm = mm; p.nv = nv; p.nt = nt; p.ninst = mm->get_instance_count(); out.parts.push_back(std::move(p)); });
+}
 
 // ---- instancing of repeated named models (BUILDSTEPS-MAP.md section 8) -----------------------------------------------------------------
 // placeModel pushes every placement into geo::INSTANCES[&furniture] as {Model*, x, y, z, heading, first vertex, vertex count, has affiches} (native-only
@@ -585,7 +592,7 @@ struct GroundBuilder {
   static double ringArea(const std::vector<geo::XZ>& r) { double a = 0; for (size_t i = 0; i < r.size(); i++) { const auto& p = r[i]; const auto& q = r[(i + 1) % r.size()]; a += p.x * q.z - q.x * p.z; } return std::fabs(a) / 2; }
   static std::vector<geo::XZ> xzOf(const geo::Flat& f) { std::vector<geo::XZ> o; for (size_t i = 0; i + 1 < f.size(); i += 2) o.push_back({f[i], f[i + 1]}); return o; }
   void resolve(const geo::Json& j, int ord = 0) {
-    LM m; m.name = j["name"].s; lmk::Input& I = m.in; I.proc = j["procedural"].s;
+    LM m; m.name = j["name"].s; lmk::Input& I = m.in; I.proc = j["procedural"].s; I.paris = paris;
     if (j.has("stone") && j["stone"].type == geo::Json::Bool) m.stone = j["stone"].b;
     if (j.has("front") && j["front"].type == geo::Json::Num) { I.hasFront = true; I.front = j["front"].n; }  // 'street' (the frontage lookup) is not ported: fitted to the footprint instead
     if (j.has("exactFront") && j["exactFront"].b) I.exactFront = true;
@@ -694,7 +701,7 @@ struct GroundBuilder {
     out.positions = std::move(o.positions); out.normals = std::move(o.normals); out.uvs = std::move(o.uvs); out.colors = std::move(o.colors); out.indices = std::move(o.indices);
     if (clocks) *clocks = std::move(o.clocks);
     if (rotors) *rotors = std::move(o.rotors);
-    if (side) { side->grounds = std::move(o.grounds); side->decks = std::move(o.decks); side->water = std::move(o.water); side->signs = std::move(o.signs); std::memcpy(side->waterAt, o.waterAt, sizeof(o.waterAt)); side->plants = std::move(o.plants); }
+    if (side) { side->fine = std::move(o.fine); side->grounds = std::move(o.grounds); side->decks = std::move(o.decks); side->water = std::move(o.water); side->signs = std::move(o.signs); std::memcpy(side->waterAt, o.waterAt, sizeof(o.waterAt)); side->plants = std::move(o.plants); }
     return true;
   }
 
@@ -716,6 +723,7 @@ struct GroundBuilder {
       std::vector<double> lmClocks;
       std::vector<lmk::Output::Rotor> lmRotors;
       lmk::Output lmSide;
+      geo::fine::Collect fineOn(furn::on());   // furniture_port.h
       if (!buildLandmark(m, mb, &lmHard, &lmSoft, &lmClocks, &lmRotors, &lmSide) || mb.indices.empty()) return;
       // landmarks.ts:1813 its raised decks, planted by this job's vegetation pass (game.ts:4183 trees/plants.addDeck)
       const size_t nDeck0 = lmSide.decks.size();
@@ -759,6 +767,7 @@ struct GroundBuilder {
       p.d = pack(mb, true);
       const std::string lmMat = p.mat;
       out.parts.push_back(std::move(p)); out.landmarks++;
+      { std::vector<geo::fine::Mark> q; const std::vector<double>& f = lmSide.fine; for (size_t i = 0; i + 11 < f.size(); i += 12) q.push_back({(int)f[i], f[i + 1], f[i + 2], f[i + 3], f[i + 4], {f[i + 5], f[i + 6], f[i + 7]}, {f[i + 8], f[i + 9], f[i + 10]}, f[i + 11]}); addFurniture(out, m.name, q); }
       // landmarks.ts:1855 rotors.ts Rotors.raise: each turning part its own node in the model's material, spun about its hub (RotorSpin)
       if (gq::cfg().rotors != 0 && !std::getenv("GP_NOROTORS")) for (const lmk::Output::Rotor& r : lmRotors) {
         geo::MeshBuilder rb; rb.positions = r.positions; rb.normals = r.normals; rb.uvs = r.uvs; rb.colors = r.colors; rb.indices = r.indices;
@@ -806,9 +815,11 @@ struct GroundBuilder {
       geo::FurnitureOut F;
       geo::INSTANCES.erase(&F.furniture);  // a stale table from an earlier tile that had this builder's address
       std::string furnErr;
-      geo::LAMP_NIGHT = lamps::wanted();  // facade-material.ts NIGHT as lamp-glow.ts reads it (0: day, or GP_NOLAMPS=1)
+      geo::LAMP_NIGHT = lamps::wanted(); geo::LAMP_PLACES = true;  // facade-material.ts NIGHT as lamp-glow.ts reads it (0: day, or GP_NOLAMPS=1)
       geo::GRASS_DETAIL = gq::cfg().grass;  // grass-glsl.ts getGrassDetail: 0 lays no grass codes in the areas' colour alpha (city.ts:381 grassKind)
+      std::vector<geo::fine::Mark> fineOnes; geo::fine::Collect fineOn(furn::on());   // furniture_port.h
       geo::TileBuild T = geo::buildTileFull(*city, key, F, &furnErr);
+      if (furnErr.empty()) { fineOnes = geo::fine::take(F.furniture); for (auto& q : fineOnes) q.y += city->terrain->heightAt(q.x, q.z); addFurniture(out, key, fineOnes); }
       for (double id : city->lightsIn(key)) out.lit.push_back(id);
       out.heads = std::move(F.heads); out.benches = std::move(F.benches);   // people
       // clocks.ts Clocks.raise (city.ts:6806): each street clock's two hands, baked at their dial on the same ground; clock-hands-port.gdshaderinc turns them with the time
@@ -1069,6 +1080,7 @@ struct GroundMats {
   }
 
   Ref<ShaderMaterial> get(const Part& p) {
+    if (p.mat == "furniture") return Ref<ShaderMaterial>();   // (its own: furniture_port.cpp)
     if (p.special) { if (p.sh && !L) L = p.sh; if (p.special == 2) return Ref<ShaderMaterial>(); }
     const std::string ckey = p.mat + "|" + p.tag;
     auto it = mats.find(ckey);
@@ -1180,7 +1192,7 @@ struct GroundMats {
       look(m);
     } else if (p.mat == "courtGlass") {  // city.ts:172 courtGlassMaterial: white vertex colours at alpha 0.32, double sided (daytime: unshaded)
       Ref<Shader> sh; sh.instantiate();
-      sh->set_code("shader_type spatial;\nrender_mode unshaded, blend_mix, cull_disabled, depth_draw_never, fog_disabled;\nvoid fragment() { ALBEDO = COLOR.rgb; ALPHA = 0.32; }\n");
+      sh->set_code("shader_type spatial;\nrender_mode unshaded, blend_mix, cull_disabled, depth_draw_never, fog_disabled;\n#define TRACED_DONE 1\nvarying vec3 tW; void vertex() { tW = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz * vec3(1.0, 1.0, -1.0); }\nvoid fragment() { vec3 fn = normalize(cross(dFdy(tW), dFdx(tW))), v = normalize(tr_eye - tW); if (dot(fn, v) < 0.0) fn = -fn; float F = 0.05 + 0.95 * pow(1.0 - max(dot(fn, v), 0.0), 5.0); ALBEDO = tr_air(mix(tr_ambient(tW, fn) * 0.6, tr_mirror(tW + fn * 0.1, reflect(-v, fn)), F / max(F, 0.14)), tW); ALPHA = max(F, 0.14); }\n");
       m->set_shader(sh);
     } else if (p.mat == "tunnelUnlit") {  // render/tunnels.ts:561 the tunnel's own lamplight: the baked vertex colours, as written (display space)
       Ref<Shader> sh; sh.instantiate();
@@ -1238,6 +1250,7 @@ struct GroundMats {
 /** the node that draws a part: a MeshInstance3D, or a MultiMeshInstance3D for an instanced model */
 inline Node3D* makeNode(const Part& pt, const Ref<ShaderMaterial>& mat, const String& name) {
   if (pt.special == 2) return layersNode(pt, name);  // the grass mask's holder: no mesh, ties the tile's raster to the tile's lifetime
+  if (pt.mat == "furniture") return furn::node(pt.mm, pt.pri, name);
   if (pt.mm.is_valid()) {
     MultiMeshInstance3D* mi = memnew(MultiMeshInstance3D);
     mi->set_name(name); mi->set_multimesh(pt.mm); mi->set_material_override(mat);

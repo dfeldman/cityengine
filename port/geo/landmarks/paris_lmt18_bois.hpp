@@ -226,7 +226,7 @@ inline void pavillonBagatelle(MeshBuilder& out, const Fit&) {
 inline void ediculeDauphine(MeshBuilder& out, const Fit&) {
   using namespace bois_gates_ts;
   const double halfW = 2.8, halfL = 5.2, kerb = 0.3, panel = 1.45, frieze = 2.55, ridge = 3.25, awning = 1.7, wing = 4.0, flare = 0.4, postGap = 1.3;
-  const Rgb LAVA = hex("#c98a3e"), LAVA_DARK = hex("#8e5a2a"), PANE = {0.55, 0.68, 0.66}, DARK = {0.05, 0.05, 0.06}, STONE = STONE_C, IRON = IRON_C;
+  const Rgb LAVA = hex("#c98a3e"), LAVA_DARK = hex("#8e5a2a"), PANE = {0.62, 0.74, 0.71}, DARK = {0.05, 0.05, 0.06}, STONE = STONE_C, IRON = {0.24, 0.38, 0.32};   // (port: Guimard's green, and pale wired glass: the landmarks' clear glass was black under the trees)
   const double W = halfW, L = halfL, R = W, zApse = L - R;
   std::vector<std::array<double, 2>> ring = {{-W, -L}};
   for (double z = -L + postGap; z < zApse - 0.2; z += postGap) ring.push_back({-W, z});
@@ -242,7 +242,7 @@ inline void ediculeDauphine(MeshBuilder& out, const Fit&) {
     sheet(out, {V3{a[0], kerb, a[2]}, V3{b[0], kerb, b[2]}, V3{b[0], panel, b[2]}, V3{a[0], panel, a[2]}}, LAVA);
     strut(out, V3{ax, panel, az}, V3{bx, panel, bz}, 0.06, 0.08, LAVA_DARK);
     strut(out, V3{ax, kerb + 0.35, az}, V3{bx, kerb + 0.35, bz}, 0.03, 0.03, LAVA_DARK);
-    sheet(out, {V3{a[0], panel, a[2]}, V3{b[0], panel, b[2]}, V3{b[0], frieze, b[2]}, V3{a[0], frieze, a[2]}}, PANE, GLASS_TAG);
+    sheet(out, {V3{a[0], panel, a[2]}, V3{b[0], panel, b[2]}, V3{b[0], frieze, b[2]}, V3{a[0], frieze, a[2]}}, PANE, FIXED);
     strut(out, V3{ax, frieze, az}, V3{bx, frieze, bz}, 0.1, 0.14, IRON);
     geo::prism(out, ax, az, 0, frieze + 0.1, 0.06, 6, IRON, FIXED);
   }
@@ -250,7 +250,7 @@ inline void ediculeDauphine(MeshBuilder& out, const Fit&) {
   const double ribs = jsRound((zApse + L) / postGap);
   for (int i = 0; i < ribs; i++) {
     const double z0 = -L + (i / ribs) * (zApse + L), z1 = -L + ((i + 1) / ribs) * (zApse + L);
-    for (const int s : {-1, 1}) sheet(out, {V3{s * W, frieze, z0}, V3{0, ridge, z0}, V3{0, ridge, z1}, V3{s * W, frieze, z1}}, PANE, GLASS_TAG);
+    for (const int s : {-1, 1}) sheet(out, {V3{s * W, frieze, z0}, V3{0, ridge, z0}, V3{0, ridge, z1}, V3{s * W, frieze, z1}}, PANE, FIXED);
     for (const int s : {-1, 1}) strut(out, V3{s * W, frieze, z0}, V3{0, ridge, z0}, 0.05, 0.05, IRON);
   }
   strut(out, V3{0, ridge, -L}, V3{0, ridge, zApse}, 0.07, 0.07, IRON);
@@ -258,7 +258,7 @@ inline void ediculeDauphine(MeshBuilder& out, const Fit&) {
     const double a0 = M_PI + (double(i) / nA) * M_PI, a1 = M_PI + (double(i + 1) / nA) * M_PI;
     const V3 p0 = {jsCos(a0) * R, frieze, zApse - jsSin(a0) * R}, p1 = {jsCos(a1) * R, frieze, zApse - jsSin(a1) * R};
     const V3 top = {0, ridge, zApse};
-    sheet(out, {p0, p1, top, top}, PANE, GLASS_TAG);
+    sheet(out, {p0, p1, top, top}, PANE, FIXED);
     strut(out, p0, top, 0.04, 0.04, IRON);
   }
   const double F = -L - awning; const int nF = 5;
@@ -266,7 +266,7 @@ inline void ediculeDauphine(MeshBuilder& out, const Fit&) {
   const V3 root = {0, frieze + 0.2, -L};
   for (int i = -nF; i < nF; i++) {
     const V3 a = edge(double(i) / nF), b = edge(double(i + 1) / nF);
-    sheet(out, {root, a, b, root}, PANE, GLASS_TAG);
+    sheet(out, {root, a, b, root}, PANE, FIXED);
     strut(out, root, a, 0.045, 0.045, IRON);
     strut(out, a, b, 0.06, 0.06, IRON);
   }

@@ -8,6 +8,7 @@
 #include "text.hpp"
 using namespace godot;
 namespace app {
+bool rush = false, resting = false;   // ENGINE_LIVE (src/window.inl script(), main.cpp): a script waits for tiles; a game with no steps to do
 constexpr double LONGEST_S = 60, FADE_S = 0.45, TIP_S = 5, JUMP_AFTER_S = 0.15, JUMP_M = 100; constexpr int BAR_W = 420, BAR_H = 6;   // JUMP_AFTER_S: a jump to streets already there shows nothing
 constexpr uint8_t BACK_TOP[3] = {22, 32, 46}, BACK_LOW[3] = {52, 74, 96}, BAR[3] = {255, 190, 70}, INK[3] = {240, 244, 248}, DIM[3] = {168, 182, 198};
 static const char* const TIPS[] = {"Left and right turn at the next junction", "Up and down change your power", "M opens the map: click a street to go there", "H looks through the rider's eyes", "Space stops the ride and lets you look round",
@@ -31,7 +32,7 @@ void loadingStep(RidePort* r, double dt) {
   if (at >= 1) L.waited = 0; else L.waited += dt;
   if (at >= 1) L.jumped = false; if (!L.up && L.jumped && wait && L.waited > JUMP_AFTER_S && !mapOn()) { L.up = true; L.jumped = false; L.shown = L.bar = 0; L.fade = 0; }
   if (L.up) { L.shown += dt; L.bar = std::max(L.bar, L.bar + (at - L.bar) * std::min(1.0, dt * 8)); if (!wait) { L.fade += dt; if (L.fade > FADE_S) L.up = L.first = false; } }
-  r->loadingScreen = L.up && !L.fade; if (L.up) loadingDraw();
+  r->loadingScreen = (L.up && !L.fade) || rush; if (L.up) loadingDraw();
 }
 void loadingDraw() {
   const Args& A = args(); const float W = (float)A.w, H = (float)A.h, d = std::max(1.f, std::min(W, H) / 640.f), a = (float)std::clamp(1 - L.fade / FADE_S, 0.0, 1.0); hudOff(); box(0, 0, W, H, BACK_TOP, BACK_LOW, a);

@@ -44,21 +44,18 @@ double nowMs() { return std::chrono::duration<double, std::milli>(std::chrono::s
 // never hides a helicopter. Display colours -> linear before ALBEDO (bjs_lin).
 const char* CRAFT_SHADER = R"(shader_type spatial;
 render_mode unshaded, cull_disabled, fog_disabled;
+#define TRACED_DONE 1
 uniform float night = 0.0;
-uniform vec3 sunG = vec3(0.4, 0.8, 0.4);
-varying vec3 tint; varying float vKind; varying float shade;
-vec3 lin(vec3 c) { c = clamp(c, 0.0, 1.0); return c * (c * (c * 0.305306011 + 0.682171111) + 0.012522878); }   // display -> linear (bjs_lin)
-void vertex() {
-  tint = INSTANCE_CUSTOM.rgb; vKind = COLOR.a;
-  vec3 n = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
-  float sun = dot(n, normalize(sunG)) * 0.5 + 0.5;
-  shade = mix(1.0, 0.28, night) * (0.58 + 0.42 * sun);
-}
+varying vec3 tint; varying vec3 tW; varying vec3 tN;
+const float TRAIL_SUN = 0.3, TRAIL_SKY = 0.5, TRAIL_WHITE = 0.75;
+const float CRAFT_AIR = 0.12;   // of the city's haze: they fly above most of it (and the far ones are drawn nearer than they are)
+void vertex() { tint = INSTANCE_CUSTOM.rgb; tW = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz * vec3(1.0, 1.0, -1.0); tN = (MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz * vec3(1.0, 1.0, -1.0); }
 void fragment() {
-  float body = step(0.9, vKind);
-  float lamp = step(0.4, vKind) * (1.0 - body);
-  vec3 c = lin(mix(COLOR.rgb, tint, body));
-  ALBEDO = mix(c * shade, c * 1.6, lamp * (0.3 + 0.7 * night));
+  float body = step(0.9, COLOR.a), lamp = step(0.4, COLOR.a) * (1.0 - body); vec3 c = tr_lin(mix(COLOR.rgb, tint, body)), e = tr_eye - tW, v = normalize(e), n = normalize(tN); if (dot(n, v) < 0.0) n = -n;
+  float nl = max(dot(n, tr_sunDir), 0.0); vec3 col = c * (tr_open(n) * TR_FILL + tr_sun * nl);   // nothing up there shades it
+  if (step(0.2, COLOR.a) * step(COLOR.a, 0.3) > 0.5) { ALBEDO = mix(tr_fogOf(-v), tr_sun * TRAIL_SUN + tr_open(vec3(0.0, 1.0, 0.0)) * TRAIL_SKY, TRAIL_WHITE); } else {   // ice: the light goes through it, so it has no dark side
+  float F = 0.045 + 0.955 * pow(1.0 - max(dot(n, v), 0.02), 5.0); col = mix(col, tr_skyAt(reflect(-v, n), 3.0), F * 0.6) + tr_sun * pow(max(dot(n, normalize(v + tr_sunDir)), 0.0), 120.0) * 0.5;
+  col = mix(col, c * tr_unexpose * 1.6, lamp * (0.3 + 0.7 * night)); ALBEDO = mix(tr_fogOf(-v), col, exp(-length(e) * tr_fogD * CRAFT_AIR)); }
 })";
 
 Ref<ArrayMesh> toMesh(const geo::MeshBuilder& body, const Ref<ShaderMaterial>& mat) {
@@ -84,19 +81,14 @@ Ref<ArrayMesh> toMesh(const geo::MeshBuilder& body, const Ref<ShaderMaterial>& m
 
 // The birds: per-vertex plumage colour times the bird's tint, a hemisphere + sun shade (two-sided: the wing sheets are single-skinned), the city's fog left on. Display colours -> linear.
 const char* BIRD_SHADER = R"(shader_type spatial;
-render_mode unshaded, cull_disabled;
-uniform float night = 0.0;
-uniform vec3 sunG = vec3(0.4, 0.8, 0.4);
-varying vec3 tint; varying float shade;
-vec3 lin(vec3 c) { c = clamp(c, 0.0, 1.0); return c * (c * (c * 0.305306011 + 0.682171111) + 0.012522878); }   // display -> linear (bjs_lin)
-void vertex() {
-  tint = INSTANCE_CUSTOM.rgb;
-  vec3 n = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
-  float sun = dot(n, normalize(sunG)) * 0.5 + 0.5;
-  shade = mix(1.0, 0.28, night) * (0.5 + 0.5 * sun);
-}
+render_mode unshaded, cull_disabled, fog_disabled;
+#define TRACED_DONE 1
+varying vec3 tint; varying vec3 tW; varying vec3 tN;
+const float PLUME_ROUGH = 0.7;
+void vertex() { tint = INSTANCE_CUSTOM.rgb; tW = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz * vec3(1.0, 1.0, -1.0); tN = (MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz * vec3(1.0, 1.0, -1.0); }
 void fragment() {
-  ALBEDO = lin(COLOR.rgb * tint) * shade;
+  vec3 v = normalize(tr_eye - tW), n = normalize(tN); if (dot(n, v) < 0.0) n = -n; vec3 c = tr_lin(COLOR.rgb * tint);
+  ALBEDO = tr_air(tr_lit(tr_mat(c, PLUME_ROUGH), tW, n, n, v), tW);
 })";
 
 template <class G> Ref<ArrayMesh> toBirdMesh(const G& g, const Ref<ShaderMaterial>& mat) {   // br:: and cr:: PartGeometry alike
@@ -357,7 +349,7 @@ struct SkyLife::Impl {
     constexpr double ENGINE_X = 6, TAIL_Z = -14, LONG = 900, HALF = 3, SIDE = 0.12; constexpr struct { double t, w; } CUT[] = {{0, 0.25}, {0.12, 1}, {0.45, 0.8}, {1, 0.02}};
     for (const double x : {-ENGINE_X, ENGINE_X}) for (int up = 0; up < 2; up++) for (int i = 0; i < 3; i++) {
       const double z0 = TAIL_Z - LONG * CUT[i].t, z1 = TAIL_Z - LONG * CUT[i + 1].t, w0 = HALF * CUT[i].w, w1 = HALF * CUT[i + 1].w; auto at = [&](double w, double z) { return up ? geo::V3{x, w, z} : geo::V3{x + w, 0, z}; };
-      mb.quad({at(-w0, z0), at(w0, z0), at(w1, z1), at(-w1, z1)}, up ? geo::V3{SIDE, 1, 0} : geo::V3{0, 1, 0}, {{{0, 0}, {1, 0}, {1, 1}, {0, 1}}}, {1, 1, 1}, 0);
+      mb.quad({at(-w0, z0), at(w0, z0), at(w1, z1), at(-w1, z1)}, up ? geo::V3{SIDE, 1, 0} : geo::V3{0, 1, 0}, {{{0, 0}, {1, 0}, {1, 1}, {0, 1}}}, {1, 1, 1}, 0.25);   // 0.25: the shader's mark for a trail
     }
   }
   void makeAircraft() {

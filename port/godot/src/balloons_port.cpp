@@ -4,7 +4,10 @@
 #include "game/balloon_ride.hpp"
 #include "balloons_geo.h"
 #include "quality.h"
+#include "look_port.h"
 
+#include <algorithm>
+#include <cmath>
 #include <cstdlib>
 #include <godot_cpp/classes/mesh_instance3d.hpp>
 #include <godot_cpp/classes/node3d.hpp>
@@ -14,6 +17,7 @@
 namespace cityport {
 using namespace godot;
 namespace {
+constexpr double VASQUE_LIT = 0.6;   // the Tuileries balloon after dark: how brightly its foot glows
 bool envOn(const char* n) { const char* v = std::getenv(n); return v && *v && std::string(v) != "0"; }
 Transform3D xf(const double* m) {  // Babylon row-major (row vectors): the images of the axes are the rows; Godot's Basis takes them as columns
   return Transform3D(Basis(Vector3((real_t)m[0], (real_t)m[1], (real_t)m[2]), Vector3((real_t)m[4], (real_t)m[5], (real_t)m[6]), Vector3((real_t)m[8], (real_t)m[9], (real_t)m[10])), Vector3((real_t)m[12], (real_t)m[13], (real_t)m[14]));
@@ -28,6 +32,17 @@ struct BalloonPort::Impl {
 
   MeshInstance3D* addPart(Node3D* to, const std::string& name, const bln::Mesh& m) {
     geo::MeshBuilder mb; mb.positions = m.positions; mb.normals = m.normals; mb.uvs = m.uvs; mb.colors = m.colors; mb.indices = m.indices;
+    if (name == "vasque:float") {   // PORT-ONLY: a round envelope (the builder's bands are flat), and after dark the ring of light, the balloon lit from below by it
+      const float night = (float)lk::state().NIGHT; constexpr double CY = 19;   // geo/balloons.hpp vasqueFloat: 8 + 11
+      for (size_t i = 0, k = 0; i + 2 < mb.positions.size(); i += 3, k += 4) {
+        double* c = &mb.colors[k]; const double x = mb.positions[i], y = mb.positions[i + 1] - CY, z = mb.positions[i + 2], l = std::sqrt(x * x + y * y + z * z);
+        if (c[0] > 0.99 && c[2] < 0.3) c[3] = geo::EMIT;   // the flame
+        else if (c[0] > 0.94 && c[1] > 0.94 && l > 5) {
+          mb.normals[i] = x / l; mb.normals[i + 1] = y / l; mb.normals[i + 2] = z / l;
+          if (night > 0.3f) { const double up = std::clamp(0.5 - 0.5 * y / 11, 0.0, 1.0), g = VASQUE_LIT * (0.12 + 0.88 * up * up); c[0] = g; c[1] = g * 0.72; c[2] = g * 0.38; c[3] = 0.42; }
+        }
+      }
+    }
     gp::Part pt; pt.name = name; pt.mat = "cartoonStatic"; pt.tag = "solid"; pt.pri = 0;  // balloons.ts:104 cartoonMaterial(scene), group 3
     pt.d = gp::pack(mb, true); pt.mesh = gp::toMesh(pt.d, false); pt.d = gp::PackedMesh();
     tris += (long)m.indices.size() / 3;

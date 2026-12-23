@@ -112,7 +112,7 @@ void ExtrasBuilder::appendLandmarkWater(TileGround& out, const lmk::Output& lm, 
   for (const lmk::Output::Water& w : lm.water) {
     geo::water::Feature f; f.kind = (geo::water::Feature::Kind)w.kind; f.hasLand = w.hasLand; f.land = w.land; f.width = w.width; f.spread = w.spread; f.out = w.out; f.drop = w.drop; f.y = w.y; f.r = w.r;
     for (int i = 0; i < 3; i++) { f.at[i] = w.at[i]; f.v[i] = w.v[i]; f.a[i] = w.a[i]; f.b[i] = w.b[i]; f.colour[i] = w.colour[i]; }
-    for (size_t i = 0; i + 1 < w.ring.size(); i += 2) f.ring.push_back({w.ring[i], w.ring[i + 1]});
+    for (size_t i = 0; i + 1 < w.ring.size(); i += 2) f.ring.push_back({w.ring[i], w.ring[i + 1], i / 2 < w.ringUp.size() ? w.ringUp[i / 2] : 0.0});
     fs.push_back(std::move(f));
   }
   if (std::getenv("GP_LMWATERLOG")) std::fprintf(stderr, "[extras] landmark water %s: %zu features at %.1f,%.1f,%.1f\n", name.c_str(), fs.size(), lm.waterAt[0], lm.waterAt[1], lm.waterAt[2]);

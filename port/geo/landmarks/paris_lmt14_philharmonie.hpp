@@ -1,4 +1,4 @@
-// lmT14: paris/museums/philharmonie.ts (philharmonie). `// philharmonie.ts:N` tags. Names in geo::lmt14. out.grounds.push is the documented grounds no-op.
+// lmT14: paris/museums/philharmonie.ts (philharmonie). `// philharmonie.ts:N` tags. Names in geo::lmt14. out.grounds is real.
 #pragma once
 #include <algorithm>
 #include <array>
@@ -450,7 +450,15 @@ inline void philharmonie(MeshBuilder& out, const Fit& fit) {
     }
   }
   for (double e : {-88.0, -72.0, -56.0}) prismP({{e - 0.5, -82.5}, {e + 0.5, -82.5}, {e + 0.5, -81.5}, {e - 0.5, -81.5}}, BASE, [&](double ee, double n) { return leftH(ee, n) - 1.0; }, CONCRETE, std::nullopt);
-  // philharmonie.ts:619 the plaza: out.grounds.push (a draped-paving side channel) is a documented no-op
+  // philharmonie.ts:619 the plaza, paved at street level (MeshBuilder::grounds)
+  {
+    std::vector<P2> g;
+    for (const Pr& c : {along(-70, HALF + 2), along(72, HALF + 2), along(72, HALF + 97), along(-70, HALF + 97)}) {
+      const V3 q = P(c[0], c[1], 0);
+      g.push_back({q[0], q[2]});
+    }
+    out.grounds.push_back(g);
+  }
   {
     const Pr gs[3][2] = {{{-40, -62}, {-33, -78}}, {{-33, -78}, {-25, -86}}, {{-6, -86}, {4, -74}}};
     for (const auto& ab : gs) {

@@ -6214,7 +6214,8 @@
         2.3138091
       ]
     ],
-    "note": "on the drawn pylon's cap (render/bridge-structures.ts Pont Alexandre III probe: s 153.4, o 19.0, cap top 17.02); replaces the generated paris-statues-img2glb.json entry of la-renommee-au-combat, which floated 4–11 m off the shaft. Height 4.5 m as the img2glb override; \"raise\" (the cap is its pedestal) keeps the index's 2.5 m plinth off: the group's top then stands 19.9 m over the deck, the lidar's 19.3 m"
+    "note": "on the drawn pylon's cap (render/bridge-structures.ts Pont Alexandre III probe: s 153.4, o 19.0, cap top 17.02); replaces the generated paris-statues-img2glb.json entry of la-renommee-au-combat, which floated 4–11 m off the shaft. Height 4.5 m as the img2glb override; \"raise\" (the cap is its pedestal) keeps the index's 2.5 m plinth off: the group's top then stands 19.9 m over the deck, the lidar's 19.3 m",
+    "shader": "gilt"
   },
   {
     "id": "alex3-renommee-guerre",
@@ -6233,7 +6234,8 @@
         2.31314
       ]
     ],
-    "note": "on the drawn pylon's cap (render/bridge-structures.ts Pont Alexandre III probe: s 153.4, o -19.0, cap top 17.02); replaces the generated paris-statues-img2glb.json entry of la-renommee-de-la-guerre, which floated 4–11 m off the shaft. Height 4.5 m as the img2glb override; \"raise\" (the cap is its pedestal) keeps the index's 2.5 m plinth off: the group's top then stands 19.9 m over the deck, the lidar's 19.3 m"
+    "note": "on the drawn pylon's cap (render/bridge-structures.ts Pont Alexandre III probe: s 153.4, o -19.0, cap top 17.02); replaces the generated paris-statues-img2glb.json entry of la-renommee-de-la-guerre, which floated 4–11 m off the shaft. Height 4.5 m as the img2glb override; \"raise\" (the cap is its pedestal) keeps the index's 2.5 m plinth off: the group's top then stands 19.9 m over the deck, the lidar's 19.3 m",
+    "shader": "gilt"
   },
   {
     "id": "alex3-renommee-arts",
@@ -6252,7 +6254,8 @@
         2.3139283
       ]
     ],
-    "note": "on the drawn pylon's cap (render/bridge-structures.ts Pont Alexandre III probe: s 2.6, o 19.0, cap top 17.95); replaces the generated paris-statues-img2glb.json entry of la-renommee-des-arts, which floated 4–11 m off the shaft. Height 4.5 m as the img2glb override; \"raise\" (the cap is its pedestal) keeps the index's 2.5 m plinth off: the group's top then stands 19.9 m over the deck, the lidar's 19.3 m"
+    "note": "on the drawn pylon's cap (render/bridge-structures.ts Pont Alexandre III probe: s 2.6, o 19.0, cap top 17.95); replaces the generated paris-statues-img2glb.json entry of la-renommee-des-arts, which floated 4–11 m off the shaft. Height 4.5 m as the img2glb override; \"raise\" (the cap is its pedestal) keeps the index's 2.5 m plinth off: the group's top then stands 19.9 m over the deck, the lidar's 19.3 m",
+    "shader": "gilt"
   },
   {
     "id": "alex3-renommee-sciences",
@@ -6271,7 +6274,8 @@
         2.3132603
       ]
     ],
-    "note": "on the drawn pylon's cap (render/bridge-structures.ts Pont Alexandre III probe: s 2.6, o -19.0, cap top 17.95); replaces the generated paris-statues-img2glb.json entry of la-renommee-des-arts, which floated 4–11 m off the shaft; the Sciences has no model of its own: the Arts model (same sculptor, same composition) stands in. Height 4.5 m as the img2glb override; \"raise\" (the cap is its pedestal) keeps the index's 2.5 m plinth off: the group's top then stands 19.9 m over the deck, the lidar's 19.3 m"
+    "note": "on the drawn pylon's cap (render/bridge-structures.ts Pont Alexandre III probe: s 2.6, o -19.0, cap top 17.95); replaces the generated paris-statues-img2glb.json entry of la-renommee-des-arts, which floated 4–11 m off the shaft; the Sciences has no model of its own: the Arts model (same sculptor, same composition) stands in. Height 4.5 m as the img2glb override; \"raise\" (the cap is its pedestal) keeps the index's 2.5 m plinth off: the group's top then stands 19.9 m over the deck, the lidar's 19.3 m",
+    "shader": "gilt"
   },
   {
     "id": "alex3-fillette-coquille",
@@ -7419,7 +7423,7 @@
     ],
     "plinthColour": "#d6cfc2",
     "range": 400,
-    "shader": "whitestone",
+    "shader": "concrete",
     "clear": [
       [
         48.8629782,
@@ -7457,7 +7461,7 @@
     ],
     "plinthColour": "#d6cfc2",
     "range": 400,
-    "shader": "whitestone",
+    "shader": "concrete",
     "note": "stone group on its pedestal at the head of the quay stairs; no OSM node: placed where the drawn west stairs' head is, on the drawn quay pavement beside the drawn stairs (ground 1.7 m there: look-at --ray), facing east along the quai towards the bridge's axis (Commons photos geotagged at each corner show the walking lion side-on from the south); pedestal procedural, its base course sunk 1.1 m into the uneven pavement, top 2.65 m over it, group 3.5 m without its rocky base (photo ratios: pedestal 0.71 of the group's height, 0.93 of its length, an assumed 2.6 m pedestal; the IGN MNS has no return off it). The owner-supplied photo is of this group: Hunyuan made a flat card from it as it stands, so the model is alex4-lion-dalou-own (made from that photo mirrored) mirrored back (alex2/mirror.ts): owner-supplied photo; whitestone shader (limestone; the texture read near-black against the sky)"
   },
   {
@@ -7695,5 +7699,181 @@
     ],
     "range": 280,
     "note": "High relief in the spandrel of the viaduct's stone arch over the Île aux Cygnes (bridge_structures.hpp MA_*). From \"Paris Viaduc de Passy (Pont de Bir-Hakeim) 20151119.jpg\" (Guilhem Vellut, CC BY 2.0)."
+  },
+  {
+    "id": "mir2-abondance",
+    "name": "Pont Mirabeau: L'Abondance (Jean-Antoine Injalbert, 1896), prow of the 15e bank's boat, upstream",
+    "asset": "mir2-abondance",
+    "lat": 48.8464839,
+    "lon": 2.2762256,
+    "y": -6.4,
+    "height": 5.6,
+    "bearing": 32.5,
+    "pylon": [
+      {
+        "h": 1.35,
+        "base": [
+          8.8,
+          11.2
+        ],
+        "top": [
+          8.8,
+          11.2
+        ],
+        "sides": 28,
+        "colour": "#a9a393"
+      },
+      {
+        "h": 1.1,
+        "base": [
+          7.4,
+          9.6
+        ],
+        "top": [
+          7.2,
+          9.4
+        ],
+        "sides": 28,
+        "colour": "#b4ae9e"
+      }
+    ],
+    "lodRanges": [
+      90,
+      450
+    ],
+    "range": 450,
+    "note": "Bronze on the round stepped stone of the river pier; place from the IGN 2018 aerial, height from photographs (up to the parapet). Trellis 2 from \"Paris 15e - Pont Mirabeau - L'Abondance (Jean-Antoine Injalbert) 01.jpg\" (Romainbehar, CC0)."
+  },
+  {
+    "id": "mir2-commerce",
+    "name": "Pont Mirabeau: Le Commerce (Jean-Antoine Injalbert, 1896), stern of the 15e bank's boat, downstream",
+    "asset": "mir2-commerce",
+    "lat": 48.8463399,
+    "lon": 2.2760863,
+    "y": -6.4,
+    "height": 5.6,
+    "bearing": 212.5,
+    "pylon": [
+      {
+        "h": 1.35,
+        "base": [
+          8.8,
+          11.2
+        ],
+        "top": [
+          8.8,
+          11.2
+        ],
+        "sides": 28,
+        "colour": "#a9a393"
+      },
+      {
+        "h": 1.1,
+        "base": [
+          7.4,
+          9.6
+        ],
+        "top": [
+          7.2,
+          9.4
+        ],
+        "sides": 28,
+        "colour": "#b4ae9e"
+      }
+    ],
+    "lodRanges": [
+      90,
+      450
+    ],
+    "range": 450,
+    "note": "Bronze on the round stepped stone of the river pier; place from the IGN 2018 aerial, height from photographs (up to the parapet). Trellis 2 from \"Paris 15e - Pont Mirabeau - Le Commerce (Jean-Antoine Injalbert) 02.jpg\" (Romainbehar, CC0)."
+  },
+  {
+    "id": "mir2-navigation",
+    "name": "Pont Mirabeau: La Navigation (Jean-Antoine Injalbert, 1896), stern of the 16e bank's boat, upstream",
+    "asset": "mir2-navigation",
+    "lat": 48.8469654,
+    "lon": 2.275076,
+    "y": -6.4,
+    "height": 5.6,
+    "bearing": 32.5,
+    "pylon": [
+      {
+        "h": 1.35,
+        "base": [
+          8.8,
+          11.2
+        ],
+        "top": [
+          8.8,
+          11.2
+        ],
+        "sides": 28,
+        "colour": "#a9a393"
+      },
+      {
+        "h": 1.1,
+        "base": [
+          7.4,
+          9.6
+        ],
+        "top": [
+          7.2,
+          9.4
+        ],
+        "sides": 28,
+        "colour": "#b4ae9e"
+      }
+    ],
+    "lodRanges": [
+      90,
+      450
+    ],
+    "range": 450,
+    "note": "Bronze on the round stepped stone of the river pier; place from the IGN 2018 aerial, height from photographs (up to the parapet). Trellis 2 from \"Paris 16e - Pont Mirabeau - La Navigation (Jean-Antoine Injalbert) 01.jpg\" (Romainbehar, CC0)."
+  },
+  {
+    "id": "mir2-ville",
+    "name": "Pont Mirabeau: La Ville de Paris (Jean-Antoine Injalbert, 1896), prow of the 16e bank's boat, downstream",
+    "asset": "mir2-ville",
+    "lat": 48.846826,
+    "lon": 2.2749411,
+    "y": -6.4,
+    "height": 5.6,
+    "bearing": 212.5,
+    "pylon": [
+      {
+        "h": 1.35,
+        "base": [
+          8.8,
+          11.2
+        ],
+        "top": [
+          8.8,
+          11.2
+        ],
+        "sides": 28,
+        "colour": "#a9a393"
+      },
+      {
+        "h": 1.1,
+        "base": [
+          7.4,
+          9.6
+        ],
+        "top": [
+          7.2,
+          9.4
+        ],
+        "sides": 28,
+        "colour": "#b4ae9e"
+      }
+    ],
+    "lodRanges": [
+      90,
+      450
+    ],
+    "range": 450,
+    "note": "Bronze on the round stepped stone of the river pier; place from the IGN 2018 aerial, height from photographs (up to the parapet). Trellis 2 from \"Paris 16e - Pont Mirabeau - La Ville de Paris (Jean-Antoine Injalbert) 01.jpg\" (Romainbehar, CC0)."
   }
 ]

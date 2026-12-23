@@ -29,14 +29,16 @@ static Ref<Mesh> meshOf(const cgltf_mesh* m, std::map<const cgltf_image*, Ref<Te
       else if (at.type == cgltf_attribute_type_color) { PackedColorArray v; v.resize((int64_t)n); Color* c = v.ptrw(); for (cgltf_size i = 0; i < n; i++) c[i] = Color(f[i * nc], f[i * nc + 1], f[i * nc + 2], nc > 3 ? f[i * nc + 3] : 1); a[Mesh::ARRAY_COLOR] = v; }
     }
     if (!nv) continue;
+    if (!a[Mesh::ARRAY_COLOR].as<PackedColorArray>(Variant::PACKED_COLOR_ARRAY)) { PackedColorArray v; v.resize((int64_t)nv); Color* c = v.ptrw(); for (size_t i = 0; i < nv; i++) c[i] = Color(1, 1, 1, 1); a[Mesh::ARRAY_COLOR] = v; }   // (no colours in the file: white, as glTF says; the shaders multiply by them, and every statue was black)
     PackedInt32Array I; const cgltf_size ni = pr.indices ? pr.indices->count : nv; I.resize((int64_t)ni); int32_t* ix = I.ptrw(); for (cgltf_size i = 0; i < ni; i++) ix[i] = pr.indices ? (int32_t)cgltf_accessor_read_index(pr.indices, i) : (int32_t)i;
     if (!haveN) { PackedVector3Array N; N.resize((int64_t)nv); Vector3* q = N.ptrw(); const Vector3* pp = P.ptr(); for (cgltf_size i = 0; i + 2 < ni; i += 3) { const Vector3 c = (pp[ix[i + 1]] - pp[ix[i]]).cross(pp[ix[i + 2]] - pp[ix[i]]); for (int k = 0; k < 3; k++) q[ix[i + k]] += c; } for (size_t i = 0; i < nv; i++) q[i].normalize(); a[Mesh::ARRAY_NORMAL] = N; }
     for (cgltf_size i = 0; i + 2 < ni; i += 3) std::swap(ix[i + 1], ix[i + 2]);   // glTF fronts are counter-clockwise, Godot's clockwise
     a[Mesh::ARRAY_INDEX] = I; out->addSurface(a);
     Ref<StandardMaterial3D> mt; mt.instantiate();
     if (const cgltf_material* g = pr.material) {
-      if (g->has_pbr_metallic_roughness) { const auto& r = g->pbr_metallic_roughness; mt->set_albedo(Color(r.base_color_factor[0], r.base_color_factor[1], r.base_color_factor[2], r.base_color_factor[3]).linear_to_srgb()); mt->set_metallic(r.metallic_factor); mt->set_roughness(r.roughness_factor);
-        if (Ref<Texture2D> t = texOf(r.base_color_texture, seen); t.is_valid()) mt->set_texture(BaseMaterial3D::TEXTURE_ALBEDO, t); if (Ref<Texture2D> t = texOf(r.metallic_roughness_texture, seen); t.is_valid()) mt->set_texture(BaseMaterial3D::TEXTURE_METALLIC, t); }
+      if (g->has_pbr_metallic_roughness) { const auto& r = g->pbr_metallic_roughness; mt->set_albedo(Color(r.base_color_factor[0], r.base_color_factor[1], r.base_color_factor[2], r.base_color_factor[3]).linear_to_srgb()); mt->set_metallic(r.metallic_roughness_texture.texture && !texOf(r.metallic_roughness_texture, seen).is_valid() ? 0.f : r.metallic_factor); /* (a metal map it cannot read: not all metal, which drew black) */ mt->set_roughness(r.roughness_factor);
+        if (Ref<Texture2D> t = texOf(r.base_color_texture, seen); t.is_valid()) mt->set_texture(BaseMaterial3D::TEXTURE_ALBEDO, t); else if (r.base_color_texture.texture) mt->set_albedo(Color(0.62f, 0.60f, 0.54f));   /* a KTX2 picture, which this engine cannot read yet: a plain weathered stone instead of white */
+        if (Ref<Texture2D> t = texOf(r.metallic_roughness_texture, seen); t.is_valid()) mt->set_texture(BaseMaterial3D::TEXTURE_METALLIC, t); }
       if (g->double_sided) mt->set_cull_mode(BaseMaterial3D::CULL_DISABLED);
       if (g->alpha_mode == cgltf_alpha_mode_mask) { mt->set_transparency(BaseMaterial3D::TRANSPARENCY_ALPHA_SCISSOR); mt->set_alpha_scissor_threshold(g->alpha_cutoff); } else if (g->alpha_mode == cgltf_alpha_mode_blend) mt->set_transparency(BaseMaterial3D::TRANSPARENCY_ALPHA);
     }
