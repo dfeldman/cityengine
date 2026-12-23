@@ -3,6 +3,8 @@
 #define UL_BLOCK vec2(1.15, 0.52)
 #define UL_FOOT 0.85        // the smooth course at the foot, m
 #define UL_JOINT 0.014
+#define UL_CONC vec3(0.53, 0.52, 0.49)   // cast concrete is never darker than this (the builder's piers are nearly as dark as tar)
+#define UL_CONC_STREAK 0.45 // cast concrete: the streaks at this share (at full strength a freeway's piers looked like brown planks)
 void ulLook(float kind_, vec3 c, vec3 p, vec3 n, vec2 uv, vec2 ux, vec2 uy, vec3 gx, vec3 gy, inout TrMat m, inout vec3 nb) {
   float lum = dot(c, vec3(0.3, 0.59, 0.11)), big = tr_noise(p.xz * 0.23 + p.y * 0.31), mid = tr_noise(p.xz * 1.1 + vec2(p.y * 0.9, 3.0)), rough = 0.9; vec3 alb = tr_lin(c), T, B; tr_face(n, T, B);
   bool vault = uv.x > 50.0, up = n.y > 0.6, iron = !up && c.b > c.r * 1.03 && lum < 0.62, under_ = n.y < -0.5 || vault, pale = !iron && c.r > c.b * 1.08 && (lum > 0.44 || vault);
@@ -18,8 +20,8 @@ void ulLook(float kind_, vec3 c, vec3 p, vec3 n, vec2 uv, vec2 ux, vec2 uy, vec3
   float h = p.y - tr_ground(p.xz + n.xz * 0.8, p.y - 3.0), near_ = 1.0 - smoothstep(0.02, 0.12, max(length(gx), length(gy)));
   if (pale && h > UL_FOOT) { TrGround g = tr_blocks(M_LIME_WORN, UL_BLOCK, 1, UL_JOINT, q, qx, qy, 0.2); tr_onto(g, 1.0, 1.0, T, B, alb, nb, rough); }
   else if (pale) { tr_lay(M_LIME, 0.0, 0.8, 0.5, 0.0, 0.4, p, gx, gy, n, alb, nb, rough); alb *= 1.0 - 0.5 * tr_line(abs(UL_FOOT - h), 0.02, fwidth(h)); }
-  else { tr_lay(M_CONC_FORM, 0.0, 1.0, 0.9, 0.0, 0.2, p, gx, gy, n, alb, nb, rough); alb *= 1.0 - 0.3 * tr_line(abs((fract(q.y / 1.25) - 0.5) * 1.25), 0.012, max(abs(qx.y) + abs(qy.y), 1e-4)); vec2 hole = (fract(q / 1.25) - 0.5) * 1.25 - vec2(0.3, 0.3); alb *= 1.0 - 0.6 * near_ * smoothstep(0.026, 0.014, length(hole)); }
-  float s1 = tr_noise(vec2(q.x * 2.1, p.y * 0.10)), s2 = tr_noise(vec2(q.x * 7.0 + 3.0, p.y * 0.22)); alb *= 1.0 - 0.40 * smoothstep(0.42, 0.75, s1 * 0.6 + s2 * 0.45);   // streaks from above: dark, some of rust, some of lime
-  alb = mix(alb, vec3(0.19, 0.085, 0.04), 0.5 * smoothstep(0.62, 0.8, s2) * smoothstep(0.5, 0.75, tr_noise(vec2(q.x * 0.5, 7.0)))); alb = mix(alb, vec3(0.44, 0.42, 0.38), 0.3 * smoothstep(0.66, 0.85, tr_noise(vec2(q.x * 4.0 + 40.0, p.y * 0.15))));
+  else { alb = tr_lin(max(c, UL_CONC)); tr_lay(M_CONC_FORM, 0.0, 1.0, 0.9, 0.0, 0.2, p, gx, gy, n, alb, nb, rough); alb *= 1.0 - 0.3 * tr_line(abs((fract(q.y / 1.25) - 0.5) * 1.25), 0.012, max(abs(qx.y) + abs(qy.y), 1e-4)); vec2 hole = (fract(q / 1.25) - 0.5) * 1.25 - vec2(0.3, 0.3); alb *= 1.0 - 0.6 * near_ * smoothstep(0.026, 0.014, length(hole)); }
+  float s1 = tr_noise(vec2(q.x * 2.1, p.y * 0.10)), s2 = tr_noise(vec2(q.x * 7.0 + 3.0, p.y * 0.22)); float str_ = pale ? 1.0 : UL_CONC_STREAK; alb *= 1.0 - 0.40 * str_ * smoothstep(0.42, 0.75, s1 * 0.6 + s2 * 0.45);   // streaks from above: dark, some of rust, some of lime
+  alb = mix(alb, vec3(0.19, 0.085, 0.04), 0.5 * str_ * smoothstep(0.62, 0.8, s2) * smoothstep(0.5, 0.75, tr_noise(vec2(q.x * 0.5, 7.0)))); alb = mix(alb, vec3(0.44, 0.42, 0.38), 0.3 * smoothstep(0.66, 0.85, tr_noise(vec2(q.x * 4.0 + 40.0, p.y * 0.15))));
   alb *= mix(vec3(0.52, 0.52, 0.46), vec3(1.0), smoothstep(0.0, 1.0, h + 0.5 * (mid - 0.5))); m.alb = alb * (0.86 + 0.26 * big); m.rough = rough;
 }

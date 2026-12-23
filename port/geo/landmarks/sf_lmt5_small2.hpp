@@ -13,6 +13,7 @@
 #include "sf_lmt2_common.hpp"
 #include "fit.hpp"
 #include "signage.hpp"
+#include "../harbour.hpp"
 #include "../jsnum.hpp"
 #include "../js_trig.hpp"
 #include "../js_atrig.hpp"
@@ -460,6 +461,17 @@ inline void sausalitoHouseboatDocks(MeshBuilder& out, const Fit&) {
       turned(out, cx, 0.08, cz, 1.1, 0.08, L / 2 + 0.55, h, DECK, surfaceTag("planks"));
     }
   }
+  if (!harbour::SINK) return;
+  // the port's own: homes and yachts in rows down both sides of each dock, stern to it, clear of each other, of every dock and of the houseboats OSM has (geo/boat_fleet4.hpp)
+  const double PITCH = 8.8, R = 3.5, HOMES = .72; std::vector<P2> taken; std::vector<std::pair<P2, P2>> legs;
+  for (const auto& line : DOCKS) for (size_t i = 1; i < line.size(); i++) legs.push_back({{(line[i - 1][1] - ANCHOR_LON) * KX, (line[i - 1][0] - ANCHOR_LAT) * KZ}, {(line[i][1] - ANCHOR_LON) * KX, (line[i][0] - ANCHOR_LAT) * KZ}});
+  for (const P2& c : {P2{-3, -2}, P2{-7.6, -8.5}, P2{1.6, 4.5}, P2{-114, -143}, P2{-85, -98}}) for (int k = 0; k < 2; k++) taken.push_back({c.x + k * 2.0, c.z});
+  const auto off = [](P2 p, P2 a, P2 b) { const double dx = b.x - a.x, dz = b.z - a.z, t = std::clamp(((p.x - a.x) * dx + (p.z - a.z) * dz) / std::max(dx * dx + dz * dz, 1e-9), 0.0, 1.0); return std::hypot(p.x - a.x - t * dx, p.z - a.z - t * dz); };
+  for (const auto& g : legs) { const double dx = g.second.x - g.first.x, dz = g.second.z - g.first.z, L = std::hypot(dx, dz); if (L < 12) continue; const int n = (int)(L / PITCH); for (int k = 0; k < n; k++) for (int s : {-1, 1}) {
+    const double nx = s * dz / L, nz = -s * dx / L, t = (k + .5) / n, X = g.first.x + dx * t, Z = g.first.z + dz * t; const auto h = [&](double a) { const double v = std::sin(X * a + Z * 78.233 + s) * 43758.5453; return v - std::floor(v); };
+    const bool home = h(12.9898) < HOMES; const int kind = home ? 4 + (int)(h(3.71) * 5) % 5 : h(5.13) < .7 ? 0 : 1; const double len = kind == 8 ? 16 : home ? 12 + 2.5 * h(9.2) : 10 + 3 * h(9.2), out_ = 1.6 + len / 2; P2 c[3]; bool ok = true;
+    for (int q = 0; q < 3; q++) { const double r = out_ + (q - 1) * (len / 2 - R); c[q] = {X + nx * r, Z + nz * r}; for (const P2& o : taken) ok &= std::hypot(o.x - c[q].x, o.z - c[q].z) > 2 * R; for (const auto& e : legs) if (&e != &g) ok &= off(c[q], e.first, e.second) > R + 1.2; }
+    if (!ok) continue; for (const P2& q : c) taken.push_back(q); harbour::SINK->push_back({kind, len, X + nx * out_, Z + nz * out_, std::atan2(nx, nz), std::floor(h(7.77) * 1e6)}); } }
 }
 
 inline bool build(const std::string& k, MeshBuilder& out, const Fit& f) {

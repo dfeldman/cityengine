@@ -162,7 +162,7 @@ inline void wall(const WallPlan& w, const FacadePlan& plan, double ax, double az
     double at = 0; const auto gap = [&](double a, double b) {
       if (b - a < .16) return; const double top = g.y1 - (w.spans.empty() ? .3 : .34);
       if (sf && fam == BRICK && b - a < .75) { put(COLUMN, 0, (a + b) / 2 - .13, (a + b) / 2 + .13, 0, top, .16, stone); return; }
-      put(PLINTH, 0, a, b, -.6, .5, .09, own2); if (fam == STONE || (fam == BRICK && !sf) || (fam == RENDER && b - a < 1.2 && rQuoin < .5)) put(RUSTIC, 0, a, b, .5, top, .055, stone); else if (b - a < 1.4 && b - a > .3) { put(BOARD, 0, a + .04, b - .04, .5, top - .3, .05, stone); put(CROWN, 0, a, b, top - .3, top, .12, stone); }
+      put(PLINTH, 0, a, b, -.6, .5, .09, own2); if (fam == STONE || (fam == BRICK && !sf) || (fam == RENDER && !sf && b - a < 1.2 && rQuoin < .5)) put(RUSTIC, 0, a, b, .5, top, .055, stone); else if (b - a < 1.4 && b - a > .3) { put(BOARD, 0, a + .04, b - .04, .5, top - .3, .05, stone); put(CROWN, 0, a, b, top - .3, top, .12, stone); }
     };
     for (const auto& s : shut) { gap(at, std::min(len, s.first)); at = std::max(at, s.second); } gap(at, len);
     bool has = false; for (const Feature& f : w.features) has = has || f.kind == "stringCourse"; if (!has && n > 1 && fam != WOOD) put(STRING, 0, 0, len, g.y1 - .16, g.y1 + .08, .16, stone);

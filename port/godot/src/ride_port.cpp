@@ -1335,7 +1335,7 @@ void RidePort::_process(double delta) {
     m.shader = ResourceLoader::get_singleton()->load("res://shaders/port/facade-material.gdshader");
     if (m.atlasImage.is_valid()) m.atlasTex = ImageTexture::create_from_image(m.atlasImage);
     if (m.litter.on) m.gmats.litter = &m.litter;
-    m.gmats.atlas = m.atlasTex; m.gmats.paris = m.ground.paris;
+    m.gmats.atlas = m.atlasTex; m.gmats.paris = m.ground.paris; m.gmats.houses = [this](const std::string& s) { return I->facadeMat(s); };
     if (!m.simpleGround) if (Node3D* sea = gp::distantSeaNode(m.rideCity, m.gmats)) add_child(sea);  // city.ts:2597 distantSea: the open sea, owned by the city (ground_port.h)
     if (m.farGrid) { m.farGround.reset(new gp::FarGround(std::move(*m.farGrid), m.TILE, gq::cfg().farGroundChunk)); m.farGrid.reset(); if (m.farGround->empty()) m.farGround.reset(); }  // city.ts:2596 distantGround past the tiles
     // the placeholder rider (TS frame, child of this node): a box bike and a capsule body

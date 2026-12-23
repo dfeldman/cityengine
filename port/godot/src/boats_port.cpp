@@ -37,7 +37,7 @@ int ownKind(const std::string& k, double L, double seed) {
   if (k == "cruiser") return L < 6 ? SPEEDBOAT : L > 15.5 ? LUXEMOTOR : CRUISER;
   if (k == "venue") return L < 27 ? FLOATHOME : VENUE;
   if (k == "floatHome") return FLOATHOME; if (k == "pontoon") return PONTOON; if (k == "pusher") return PUSHER; if (k == "police" || k == "launch") return POLICE;
-  if (k == "motorYacht" || k == "motor yacht") return MOTORYACHT; if (k == "speedboat") return SPEEDBOAT; if (k == "houseboat") return odd ? HOUSEBOAT_B : HOUSEBOAT; if (k == "tug") return TUG; if (k == "kayak") return KAYAK; if (k == "rowboat") return ROWBOAT; if (k == "sailboat") return SLOOP_BERTH;
+  if (k == "motorYacht" || k == "motor yacht") return MOTORYACHT; if (k == "speedboat") return SPEEDBOAT; if (k == "houseboat") { static const int H[5] = {HOUSEBOAT, HOUSEBOAT_B, SHINGLED, MODERN, ARK}; return L > 17 ? ARK : H[(int64_t)std::llround(std::fabs(seed)) % 5]; } if (k == "tug") return TUG; if (k == "kayak") return KAYAK; if (k == "rowboat") return ROWBOAT; if (k == "sailboat") return SLOOP_BERTH;
   return -1;
 }
 /** its own length and beam and the height of its deck, metres, and how far it may be stretched: what a boat is fitted from */
@@ -47,7 +47,7 @@ Own ownSize(int k) {
   switch (k) {
     case LUXEMOTOR: return {24, 4.6, .9}; case TRIPBOAT: return {40, 7.6, 1.0}; case RIVERBUS: return {25, 5.6, 1.0}; case WORKBARGE: return {38.5, 5.05, .8}; case SLOOP: case SLOOP_BERTH: return {11, 3.5, 1.0}; case KETCH: return {14.1, 4.2, 1.2}; case FERRY: return {40, 10, 2.4};
     case MOTORYACHT: return {14, 4.3, 1.35}; case SPEEDBOAT: return {6.8, 2.35, .7}; case CRUISER: return {10.5, 3.4, 1.05, .7, 1.5}; case POLICE: return {10.5, 3.4, .95}; case ROWBOAT: return {4.3, 1.45, .4}; case KAYAK: return {4.3, .64, .2}; case FISHER: return {12.6, 4.0, .6}; case TUG: return {26, 9.4, 1.4}; case PUSHER: return {20, 7.2, .7, .5, 1.45, .7, 1.4};
-    case VENUE: return {40, 11, 1.05, .67, 1.5, .8, 1.55}; case FLOATHOME: return {19, 8, .62, .65, 2.0, .7, 1.5}; case HOUSEBOAT: case HOUSEBOAT_B: return {13, 6, .62, .75, 1.5, .75, 1.4}; case PONTOON: return {30, 6, .75, .4, 1.8, .7, 1.6};
+    case VENUE: return {40, 11, 1.05, .67, 1.5, .8, 1.55}; case FLOATHOME: return {19, 8, .62, .65, 2.0, .7, 1.5}; case HOUSEBOAT: case HOUSEBOAT_B: return {13, 6, .62, .75, 1.5, .75, 1.4}; case SHINGLED: return {14, 7, .62, .7, 1.4, .7, 1.4}; case MODERN: return {14, 6.6, .62, .7, 1.4, .7, 1.4}; case ARK: return {18, 5.4, 1.0, .7, 1.5, .7, 1.5}; case TAJ: return {10.2, 18.2, .7}; case PONTOON: return {30, 6, .75, .4, 1.8, .7, 1.6};
   }
   return {38.5, 5.05, 1.38};
 }
@@ -107,7 +107,10 @@ void BoatsBuilder::tile(const std::string& key, int tx, int tz, TileGround& out)
   if (terrain.walls()) in.wallLandSide = [&terrain](double x, double z) { return terrain.walls()->side(x, z, terrain.stepAt(x, z)) == 1; };
   std::vector<cityport::OwnBoat> mine;
   if (ownBoats()) in.take = [&mine](const geo::boats::LayerIn::Berth& q) -> std::optional<double> {
-    const int k = ownKind(q.kind, q.L, q.seed); if (k < 0) return std::nullopt;
+    std::string kd = q.kind; if (m.cd && m.cd->proj && m.cd->regionId == "san-francisco") {
+      for (const auto& s : geo::boatfleet::shipBerths()) { const geo::Point p = m.cd->proj->toLocal(geo::LatLon{s.lat, s.lon}); if (std::hypot(p.x - q.x, p.z - q.z) < (s.kind == geo::boatfleet::TAJ ? 9 : 25)) return 1.0; }   // OSM's outline of a ship shipBerths() has
+      const geo::Point w = m.cd->proj->toLocal(geo::LatLon{37.862, -122.4905}); if (q.x < w.x && q.z > w.z && (kd == "sailboat" || kd == "motorYacht") && (int64_t)std::llround(std::fabs(q.seed)) % 7) kd = "houseboat"; }   // Waldo Point: narrow outlines too are homes
+    const int k = ownKind(kd, q.L, q.seed); if (k < 0) return std::nullopt;
     cityport::OwnBoat b; b.kind = k; b.x = q.x; b.y = q.level; b.z = q.z; b.heading = q.angle; b.seed = q.seed; stretch(b, q.L, q.B);
     const double off = q.qx * std::cos(q.angle) - q.qz * std::sin(q.angle), gap = std::fabs(off) - ownSize(k).B * b.sx / 2, deck = ownDeck(k);   // (+x of the boat is (cos, -sin))
     if (q.quay && gap > -1 && gap < 7 && q.rise - deck > -.6 && q.rise - deck < 6) { b.side = off > 0 ? 1 : 2; b.gap = std::max(0.0, gap); b.rise = std::max(0.0, q.rise - deck); }
@@ -165,7 +168,7 @@ struct BoatFleet::Impl {
   /** harbour.hpp's berths, once the tile under each is here and says how high the water stands; what lies on a breakwater is dropped */
   void moor() {
     { std::lock_guard<std::mutex> l(geo::harbour::MU); for (auto& f : geo::harbour::FRESH) { bool had = waiting.count(f.first); for (auto& h : harbours) had |= h.key == f.first; if (had) continue; auto& w = waiting[f.first];
-      for (const auto& b : f.second) { static const int K[4] = {geo::boatfleet::SLOOP_BERTH, geo::boatfleet::MOTORYACHT, geo::boatfleet::SPEEDBOAT, geo::boatfleet::FISHER}; OwnBoat o; o.kind = K[b.kind & 3]; o.x = b.x; o.z = b.z; o.heading = b.angle; o.seed = b.seed; const Own s = ownSize(o.kind); stretch(o, b.L, s.B * std::clamp(b.L / s.L, .85, 1.2)); o.keen = HARBOUR_KEEN; w.push_back(o); } } geo::harbour::FRESH.clear(); }
+      for (const auto& b : f.second) { static const int K[9] = {geo::boatfleet::SLOOP_BERTH, geo::boatfleet::MOTORYACHT, geo::boatfleet::SPEEDBOAT, geo::boatfleet::FISHER, geo::boatfleet::HOUSEBOAT, geo::boatfleet::HOUSEBOAT_B, geo::boatfleet::SHINGLED, geo::boatfleet::MODERN, geo::boatfleet::ARK}; OwnBoat o; o.kind = K[std::clamp(b.kind, 0, 8)]; o.x = b.x; o.z = b.z; o.heading = b.angle; o.seed = b.seed; const Own s = ownSize(o.kind); stretch(o, b.L, s.B * std::clamp(b.L / s.L, .85, 1.2)); o.keen = HARBOUR_KEEN; w.push_back(o); } } geo::harbour::FRESH.clear(); }
     for (auto it = waiting.begin(); it != waiting.end();) {
       auto& w = it->second; size_t left = 0; for (OwnBoat& o : w) {
         const int tx = (int)std::floor(o.x / TILE), tz = (int)std::floor(o.z / TILE); if (!water.count({tx, tz})) { w[left++] = o; continue; } const auto y = waterAt(o.x, o.z); if (!y) continue; const double q = 5, s = std::sin(o.heading), c = std::cos(o.heading); if (!waterAt(o.x + s * q, o.z + c * q) || !waterAt(o.x - s * q, o.z - c * q)) { if (water.count({(int)std::floor((o.x + s * q) / TILE), (int)std::floor((o.z + c * q) / TILE)}) && water.count({(int)std::floor((o.x - s * q) / TILE), (int)std::floor((o.z - c * q) / TILE)})) continue; }

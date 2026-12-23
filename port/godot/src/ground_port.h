@@ -799,7 +799,7 @@ struct GroundBuilder {
           b.quad({geo::V3{q.a[0], q.a[1], q.a[2]}, geo::V3{q.b[0], q.b[1], q.b[2]}, geo::V3{q.b[0], q.b[1] + q.h, q.b[2]}, geo::V3{q.a[0], q.a[1] + q.h, q.a[2]}}, {q.n[0], 0, q.n[1]}, {uv, uv, uv, uv}, geo::V3{0, 0, 0}, 1);
           for (size_t k = 0; k < 4; k++) { b.colors[(v + k) * 4] = geo::shopfront::PANE_CODE + room; b.colors[(v + k) * 4 + 1] = k == 0 || k == 3 ? -w / 2 : w / 2; b.colors[(v + k) * 4 + 2] = q.a[1] - q.foot + (k < 2 ? 0 : q.h); }
         }
-        if (!b.indices.empty()) { Part g; g.name = "lmshops:" + m.name; g.mat = "facade:brutalist"; g.pri = 0; g.d = pack(b, false); out.parts.push_back(std::move(g)); need(out, "walls/" + geo::wallPageOf("brutalist"), "/public/facades/walls/" + geo::wallPageOf("brutalist") + ".png"); }
+        if (!b.indices.empty()) { Part g; g.name = "lmshops:" + m.name; g.mat = "facade:rooms"; g.pri = 0; g.d = pack(b, false); out.parts.push_back(std::move(g)); need(out, "walls/" + geo::wallPageOf("brutalist"), "/public/facades/walls/" + geo::wallPageOf("brutalist") + ".png"); }
       }
       // landmarks.ts:1852 its signs (signage.ts sign() -> render/sign-plates.ts): panel and lettering quads through the signs material (signs_port.cpp landmarkSigns)
       if (!lmSide.signs.empty()) { const size_t n0 = out.parts.size(); signs.landmarkSigns(m.name, tx, tz, lmSide, out); if (out.parts.size() > n0) need(out, SignsBuilder::atlasKeyLm(), SignsBuilder::atlasPathLm()); }
@@ -1165,7 +1165,9 @@ struct GroundMats {
   }
 
   static std::string settsDef() { return "#define SETTS " + std::to_string(gq::cfg().setts) + "\n"; }
+  std::function<Ref<ShaderMaterial>(const std::string&)> houses;   // the buildings' own material (ride_port.cpp facadeMat): the only one that has the shops' rooms
   Ref<ShaderMaterial> get(const Part& p) {
+    if (p.mat == "facade:rooms" && houses) return houses("brutalist");
     if (p.mat == "goods") return Ref<ShaderMaterial>();   // (its own: goods_port.cpp)
     if (p.mat == "furniture") return Ref<ShaderMaterial>();   // (its own: furniture_port.cpp)
     if (p.special) { if (p.sh && !L) L = p.sh; if (p.special == 2) return Ref<ShaderMaterial>(); }

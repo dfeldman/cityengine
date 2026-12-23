@@ -5,6 +5,7 @@
 #include "gallery_near.hpp"
 #include "harbour.hpp"
 #include "landmarks/finish.hpp"
+#include "landmarks/fountain_dress.hpp"
 #include "landmarks/relief.hpp"
 #include "landmark_sides.hpp"
 #include "landmarks/paris_colonne_vendome.hpp"
@@ -1138,7 +1139,7 @@ static bool buildInner(const Input& in, const HeightAt& h, Output& out) {
     const double paved = geo::apart::settleGround(mb, over, wheels, whole); if (flog) std::fprintf(stderr, "FLICKERDRAPE\t%s\t%.1f\n", in.proc.c_str(), paved);
     geo::painted_water::drape(mb, [&](double px, double pz) { return (g(p.cx + p.ox + (px * cr + pz * sr) * p.scale, p.cz + p.oz + (-px * sr + pz * cr) * p.scale) - p.y) / p.scale; });
   }
-  { const int made = geo::painted_water::wet(in.proc) ? geo::painted_water::toPools(mb) : 0;   // basins lidded with paint become water (geo/painted_water.hpp)
+  { const int made = geo::painted_water::wet(in.proc) ? geo::painted_water::toPools(mb) : 0; if (made > 0) geo::fountain_dress::dress(mb, in.proc, (size_t)made);   // basins lidded with paint become water (geo/painted_water.hpp)
     static const bool log = std::getenv("GP_LMWATERLOG") != nullptr; if (log && made) std::fprintf(stderr, "[painted water] %s: %d faces (%.2f %.2f %.2f), draped=%d, foot %.2f, ground there %.2f\n", in.proc.c_str(), made, mb.water.back().colour[0] / geo::painted_water::DEEP, mb.water.back().colour[1] / geo::painted_water::DEEP, mb.water.back().colour[2] / geo::painted_water::DEEP, (int)in.drape, p.y, h(p.cx + p.ox, p.cz + p.oz)); }
   out.positions = mb.positions; out.normals = mb.normals; out.uvs = mb.uvs; out.colors = mb.colors; out.indices = mb.indices;
   for (size_t i = 0; i + 2 < mb.positions.size(); i += 3) {

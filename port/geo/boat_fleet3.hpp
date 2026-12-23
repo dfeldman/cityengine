@@ -11,7 +11,8 @@ inline const std::vector<ShipBerth>& shipBerths() {
   static const std::vector<ShipBerth> v = {
     {BALCLUTHA, "balclutha", "Balclutha", 37.809648, -122.421786, 134}, {THAYER, "ca-thayer", "C.A. Thayer", 37.809182, -122.421719, 134}, {EUREKA, "eureka", "Eureka", 37.809758, -122.42252, 134},
     {HERCULES, "hercules", "Hercules", 37.810137, -122.422457, 134}, {ALMA, "alma", "Alma", 37.8089, -122.42127, 134}, {PAMPANITO, "pampanito", "USS Pampanito", 37.809943, -122.416375, 128.8},
-    {OBRIEN, "jeremiah-obrien", "SS Jeremiah O'Brien", 37.808672, -122.406935, 177}};
+    {OBRIEN, "jeremiah-obrien", "SS Jeremiah O'Brien", 37.808672, -122.406935, 177},
+    {TAJ, "taj-mahal-houseboat", "Taj Mahal Houseboat", 37.861109, -122.481716, 305}};
   return v;
 }
 

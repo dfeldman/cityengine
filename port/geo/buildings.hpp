@@ -147,6 +147,7 @@ inline std::vector<DrawnWall>* wallSink = nullptr;
 // buildings.ts:333 BURIED STOREYS
 TUNE(double, BURY_TOL, 0.35);      // a cell whose foot is more than this under the ground in front of it is drawn as plain wall
 TUNE(double, BURY_SHOP, 0.8);      // (port) ... more than this where a real shop is known: it is there, a street that climbs hides the foot of its window
+TUNE(double, BURY_SILL, 0.05); TUNE(double, BURY_GARAGE, 0.9);   // (port) m: a window stays whose sill is this far over the ground; a garage up to this deep
 TUNE(double, BURY_OUT, 0.8);       // how far out from the wall the ground is read (m): clear of the building's own flattening
 TUNE(double, BURY_STEP, 1.5);      // samples along a cell, at least two
 // buildings.ts:338
@@ -174,6 +175,9 @@ inline std::vector<Cell> burySunk(const std::vector<Cell>& cells, const P2& a, d
     for (double i = 0; i < n; i++) top = jsMax(top, grade(c.x0 + (c.x1 - c.x0) * i / (n - 1)));
     if (c.y0 >= top - BURY_TOL) { out.push_back(c); continue; }
     if (!shops.empty() && c.y0 >= top - BURY_SHOP) { bool shop = false; for (const auto& s : shops) shop = shop || ((c.x0 + c.x1) / 2 > s.t0 && (c.x0 + c.x1) / 2 < s.t1); if (shop) { out.push_back(c); continue; } }
+    // (port) a street that climbs a little hides the foot of a ground storey, not the storey: a window whose sill is clear stays, and a garage, whose door then stands at the pavement (door_side.hpp)
+    if (FRONTS && c.y0 < .5) { const Opening* o = facade_fine::openingOf(c.element); const bool garage = c.element.size() > 7 && c.element.compare(c.element.size() - 7, 7, "/garage") == 0, window = c.element.size() > 7 && c.element.compare(c.element.size() - 7, 7, "/window") == 0;
+      if ((window && o && c.y1 - (c.y1 - c.y0) * o->y1 >= top + BURY_SILL) || (garage && top < BURY_GARAGE)) { out.push_back(c); continue; } }
     any = true;
     Cell d = c;
     d.element = "buried";

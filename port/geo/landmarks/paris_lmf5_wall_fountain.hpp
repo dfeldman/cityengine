@@ -1,6 +1,7 @@
 // lmF5: landmarks/paris/wall-fountain.ts — Paris's wall fountains (fontaines murales), one parametric builder over `kit` {kind, p}.
 // Line-by-line; `// wall-fountain.ts:N`. Names in geo::lmf5_wf.
 #pragma once
+#include "fountain_kit.hpp"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -47,7 +48,9 @@ inline void pedimentWF(MeshBuilder& q, double x0, double x1, double y, double h,
 }
 
 // :57
+inline void urnFine(MeshBuilder& q, double x, double y, double z, double h);
 inline void urnWF(MeshBuilder& q, double x, double y, double z, double h) {
+  if (fkit::on()) return urnFine(q, x, y, z, h);   // (port)
   block(q, x - h * 0.22, x + h * 0.22, z - h * 0.22, z + h * 0.22, y, y + h * 0.25, STONE);
   prism(q, x, z, y + h * 0.25, y + h * 0.4, h * 0.1, 8, STONE, 0, h * 0.22);
   plaza_common_ts::blob(q, x, y + h * 0.58, z, h * 0.24, h * 0.2, h * 0.24, PALE, 8, 4);
@@ -55,13 +58,42 @@ inline void urnWF(MeshBuilder& q, double x, double y, double z, double h) {
 }
 
 // :65
+inline void spoutWF(MeshBuilder& q, double x, double y, double zf, double front, double w, double g);
+inline void spoutFine(MeshBuilder& q, double x, double y, double zf, double front, double w, double g);
 inline void spoutWF(MeshBuilder& q, double x, double y, double zf, double front, double w, double g) {
+  if (fkit::on()) return spoutFine(q, x, y, zf, front, w, g);   // (port)
   plaza_common_ts::blob(q, x, y, zf - 0.06, 0.2, 0.22, 0.1, BRONZE, 8, 4);
   block(q, x - 0.03, x + 0.03, zf - 0.32, zf - 0.08, y - 0.12, y - 0.07, BRONZE);
   const double hw = jsMax(0.35, w / 2);
   block(q, x - hw, x + hw, front, zf, g, g + TROUGH_H, STONE);
   block(q, x - hw + 0.08, x + hw - 0.08, front + 0.08, zf - 0.02, g + TROUGH_H - 0.08, g + TROUGH_H + 0.005, WATER);
   block(q, x - 0.02, x + 0.02, zf - 0.32, zf - 0.28, g + TROUGH_H, y - 0.1, WATER);
+}
+
+// PORT-ONLY (fkit::on()): the same wall fountains with turned urns, a bearded mask under a shell, a moulded half-round bowl on a foot, real water.
+inline turned::V tv(const Rgb& c, double k = 1) { return {c[0] * k, c[1] * k, c[2] * k}; }
+inline void urnFine(MeshBuilder& q, double x, double y, double z, double h) {
+  block(q, x - h * 0.2, x + h * 0.2, z - h * 0.2, z + h * 0.2, y, y + h * 0.12, STONE); const double p[][2] = {{.17, .12}, {.17, .16}, {.09, .2}, {.06, .27}, {.1, .31}, {.19, .4}, {.26, .55}, {.27, .64}, {.2, .7}, {.17, .74}, {.24, .79}, {.25, .82}, {.14, .86}, {.06, .9}, {.05, .94}, {.02, 1}, {0, 1}};
+  turned::Prof f; for (const auto& a : p) f.push_back({a[0] * h, y + a[1] * h}); turned::lathe(q, x, z, f, 20, tv(PALE), 0, 10, 0.05); for (double s : {-1.0, 1.0}) turned::rod(q, {{x + s * h * .2, y + h * .5, z}, {x + s * h * .36, y + h * .62, z}, {x + s * h * .3, y + h * .76, z}, {x + s * h * .2, y + h * .76, z}}, h * .025, h * .02, 7, tv(PALE));
+}
+inline void spoutFine(MeshBuilder& q, double x, double y, double zf, double front, double w, double g) {
+  const turned::V B = tv(BRONZE), P = tv(PALE), S = tv(STONE); const double MT = surfaceTag("copper");
+  for (int i = -4; i <= 4; i++) { const double a = i * 0.3; turned::rod(q, {{x, y + 0.12, zf - 0.03}, {x + std::sin(a) * 0.22, y + 0.12 + std::cos(a) * 0.22, zf - 0.09}, {x + std::sin(a) * 0.42, y + 0.12 + std::cos(a) * 0.4, zf - 0.05}}, 0.03, 0.06, 7, P); }   // the shell
+  turned::ball(q, x, y, zf - 0.06, 0.13, 0.17, 0.12, B, MT, 12); turned::ball(q, x, y - 0.01, zf - 0.18, 0.028, 0.045, 0.04, B, MT, 8); for (double s : {-1.0, 1.0}) { turned::ball(q, x + s * 0.055, y + 0.05, zf - 0.155, 0.032, 0.02, 0.03, B, MT, 8); turned::ball(q, x + s * 0.075, y - 0.03, zf - 0.14, 0.045, 0.04, 0.04, B, MT, 8); }
+  for (int i = -3; i <= 3; i++) turned::rod(q, {{x + i * 0.035, y - 0.1, zf - 0.13}, {x + i * 0.05, y - 0.2, zf - 0.12}, {x + i * 0.045, y - 0.3 + std::abs(i) * 0.025, zf - 0.06}}, 0.03, 0.012, 6, B, MT);   // his beard
+  turned::rod(q, {{x, y - 0.09, zf - 0.1}, {x, y - 0.09, zf - 0.26}}, 0.026, 0.032, 10, B, MT);
+  const double D = std::max(0.4, zf - front), hw = std::max(0.35, w / 2), t = g + TROUGH_H, m = 0.05; Ring r, in; for (int i = 0; i <= 24; i++) { const double a = M_PI * i / 24, c = std::cos(a), s = std::sin(a); const double e = 0.62; const auto pw = [&](double v) { return (v < 0 ? -1 : 1) * std::pow(std::abs(v), e); }; r.push_back({x - pw(c) * (hw - m), zf + 0.01 - pw(s) * (D - m)}); in.push_back({x - pw(c) * (hw - 0.12), zf - 0.02 - pw(s) * (D - 0.14)}); }
+  const double p[][2] = {{m, g}, {m, g + 0.12}, {0.01, g + 0.17}, {-0.02, g + 0.24}, {0, t - 0.2}, {m * .6, t - 0.12}, {m, t - 0.07}, {m, t - 0.02}, {m * .6, t}};
+  for (int i = 0; i < 8; i++) fkit::band(q, r, p[i][0], p[i][1], p[i + 1][0], p[i + 1][1], shade(STONE, i < 3 ? 0.88 : 1), 0);
+  Ring o2; for (const P2& a : r) { const double cx = x, cz = zf - D * 0.45, l = std::max(1e-6, std::hypot(a.x - cx, a.z - cz)); o2.push_back({a.x + (a.x - cx) / l * m * .6, a.z + (a.z - cz) / l * m * .6}); }
+  for (size_t i = 0; i + 1 < r.size(); i++) q.quad({V3{o2[i].x, t, o2[i].z}, V3{o2[i + 1].x, t, o2[i + 1].z}, V3{in[i + 1].x, t, in[i + 1].z}, V3{in[i].x, t, in[i].z}}, {0, 1, 0}, WUV, shade(PALE, 0.96), 0);
+  fkit::band(q, in, 0, t - 0.12, 0, t, shade(STONE, 0.52), 0, true); q.water.push_back(water::poolF(in, t - 0.09, {0.14, 0.19, 0.17}));
+  const double zl = zf - 0.26 - std::min(0.16, D * 0.2); fkit::spray(q, {x, y - 0.09, zf - 0.27}, {x, t - 0.09, zl}, 0, 0.016); q.water.push_back(water::splashF({x, t - 0.078, zl}, std::min(0.28, D * 0.4)));
+}
+/** a cornice of five members along the front, over the plain one */
+inline void corniceFine(MeshBuilder& q, double hx, double y, double z) {
+  const double p[][3] = {{0.03, -0.2, -0.15}, {0.06, -0.15, -0.1}, {0.1, -0.05, 0.0}, {0.19, CORNICE_H * 0.35, CORNICE_H * 0.75}, {0.23, CORNICE_H * 0.75, CORNICE_H + 0.02}}; for (const auto& a : p) block(q, -hx - a[0], hx + a[0], z - a[0] - (a[1] >= 0 ? CORNICE_OUT : 0), z + 0.02, y + a[1], y + a[2], PALE);
+  for (double x = -hx + 0.08; x < hx - 0.06; x += 0.17) block(q, x, x + 0.09, z - 0.13, z, y - 0.1, y - 0.03, STONE);
 }
 
 // :73
@@ -82,10 +114,12 @@ inline void draw(MeshBuilder& q, const Fit& fit, const std::string& kind, double
   block(q, -hx - 0.1, hx + 0.1, zf - CORNICE_OUT, back, top, top + CORNICE_H, PALE);
   const double crown = top + CORNICE_H;
   const double rest = g + H - crown;
+  if (fkit::on() && !portico) corniceFine(q, hx, top, zf);   // (port)
 
   if (kind == "niche") {
     const double nw = jsMin(W * 0.42, 2.6);
     archAlong(q, 0, zf - 0.01, 1, 0, 0, -1, g + SPOUT_Y + 0.45, nw, (top - g) - SPOUT_Y - 0.9, DARK);
+    if (p >= 3 && fkit::on()) { const double fy = g + SPOUT_Y + 0.72; block(q, -0.4, 0.4, zf - 0.34, zf, fy - 0.12, fy, PALE); turned::draped(q, 0, fy, zf - 0.17, std::min(1.9, (top - fy) * 0.62), M_PI, tv(FIGURE), 0, 2, 18); } else   // (port)
     if (p >= 3) plaza_common_ts::blob(q, 0, g + SPOUT_Y + 0.45 + (top - g - SPOUT_Y) * 0.32, zf - 0.15, nw * 0.2, (top - g - SPOUT_Y) * 0.3, 0.14, FIGURE, 7, 4);
     spoutWF(q, 0, g + SPOUT_Y, zf, front, W * TROUGH_W, g);
     if (std::fmod(p, 2.0) == 1) pedimentWF(q, -hx - 0.1, hx + 0.1, crown, jsMin(rest, W * 0.22), zf - CORNICE_OUT, back, STONE);
