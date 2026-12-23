@@ -77,6 +77,7 @@
 #include "ride/ridebin.hpp"
 #include "sim/crowd.hpp"
 #include "sim/traffic.hpp"
+#include "sim/bridge_cars.hpp"
 #include "trams_port.h"
 #include "sim/track_run.hpp"
 #include "boats_port.h"
@@ -483,6 +484,7 @@ struct RidePort::Impl {
   std::unique_ptr<cityport::BoatFleet> boatFleet;  // boats_port.cpp: the boats going to and fro on the Seine / the Bay (null with GP_NOBOATS=1)
   std::unique_ptr<cityport::SkyLife> skyLife;  // sky_life_port.cpp: aircraft.ts's sky and birds.ts's scenery birds (null with GP_NOAIRCRAFT=1 and GP_NOBIRDS=1)
   std::unique_ptr<cityport::TramFleet> trams;  // trams_port.cpp: the streetcars / cable cars / light rail (null with GP_NOTRAMS=1)
+  geo::sim::bridgecars::Cars bridgeCars;
   std::unique_ptr<cityport::CarFleet> cars;  // cars_port.cpp: real carkit bodies for the traffic (null with GP_CARBOXES=1: the box placeholders)
   double camY = 2, camFx = 0, camFy = 0, camFz = 1;  // (and its height and forward, for the sky's life)
   int lastAxis = 0; bool fpvOn = false, fpvStaged = false; Transform3D stagedEye; double fpvHeading = 0; float chaseFov = 0, chaseNear = 0;   // first person, and the chase camera's lens to put back
@@ -594,6 +596,7 @@ void drawSims(RidePort::Impl& m, double dtDraw) {
     putInstance(machineFleet(m, q.kind, q.look, d < PARKED_TWO_NEAR), q.x, y, q.z, q.yaw, std::atan2(yf - yb, 1.3), 1, 1, 1, (float)q.paint[0], (float)q.paint[1], (float)q.paint[2], -1, q.roll); if (m.blobs.on() && nearCam(q.x, q.z)) m.blobs.push(q.x, q.z, q.yaw, 1.8, .6, 1.1, blobGround);
   }
   DSM("traffic");
+  if (m.cars && !m.ground.paris) m.bridgeCars.each(dtDraw, m.camX, m.camZ, [&](Vehicle& v) { m.cars->draw(v, [&v](double, double) { return *v.y; }); });   // the Golden Gate's lanes
   if (m.cars) { m.cars->drawParked([rc](double x, double z) { return rc->heightAt(x, z); }, m.haveOut ? m.out.at.x : m.camX, m.haveOut ? m.out.at.z : m.camZ); m.cars->end(); }
   DSM("parked");
   if (m.crowdF) m.crowdF->begin(dtDraw, m.haveOut ? m.out.at.x : m.camX, m.haveOut ? m.out.at.z : m.camZ);

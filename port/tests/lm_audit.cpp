@@ -12,6 +12,8 @@
 #include "game/tours_data.hpp"
 #include "landmarks_port.h"
 #include "prepare.hpp"
+#include "shop_interiors.hpp"
+#include "landmarks/shop_glass.hpp"
 using namespace geo;
 static V3 sub(const V3& a, const V3& b) { return {a[0] - b[0], a[1] - b[1], a[2] - b[2]}; }
 static V3 cross(const V3& a, const V3& b) { return {a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]}; }
@@ -55,6 +57,17 @@ int main(int argc, char** argv) {
     else if (j.has("lat")) { const Point p = cd.proj->toLocal({j["lat"].n, j["lon"].n}); x = I.pointX = p.x; z = I.pointZ = p.z; I.atPoint = I.hasSize; } else continue;
     double dr = 1e9, dt = 1e9; const int cx = (int)std::floor(x / 100), cz = (int)std::floor(z / 100); for (int a = -2; a <= 2; a++) for (int b = -2; b <= 2; b++) if (auto it = road.find({cx + a, cz + b}); it != road.end()) for (auto& q : it->second) dr = std::min(dr, std::hypot(q.first - x, q.second - z)); for (auto& q : stops) dt = std::min(dt, std::hypot(q.first - x, q.second - z));
     lmk::Output o; bool ok = false; try { ok = lmk::build(I, [&](double, double) { return 20.0; }, o); } catch (...) {} 
+    if (std::getenv("PANES")) {   // PANES=1: the rooms behind its shop glass (geo/landmarks/shop_glass.hpp), against what the shader and an ordinary shop (geo/shopfront.hpp) take for granted: one line a pane and one a landmark, no colours
+      const auto R = paris ? shop_interiors::Region::Paris : shop_interiors::Region::Sf; int bad[7] = {0, 0, 0, 0, 0, 0, 0}, any = 0, lit = 0;
+      for (const auto& q : o.shopPanes) { const double ux = q.b[0] - q.a[0], uz = q.b[2] - q.a[2], w = std::hypot(ux, uz), nl = std::hypot(q.n[0], q.n[1]), lo = q.a[1] - q.foot, nx = q.n[0], nz = q.n[1], mx = (q.a[0] + q.b[0]) / 2, mz = (q.a[2] + q.b[2]) / 2;
+        // open: is there a wall of the model within 1.5 m in front of the pane (a pane that faces another part of the building)?
+        bool shut = false; for (size_t t = 0; t + 2 < o.indices.size() && !shut; t += 3) { V3 v[3]; for (int k = 0; k < 3; k++) for (int c = 0; c < 3; c++) v[k][c] = o.positions[o.indices[t + k] * 3 + c]; const V3 O{mx, q.a[1] + q.h / 2, mz}, D{nx, 0, nz}, e1 = sub(v[1], v[0]), e2 = sub(v[2], v[0]), pv = cross(D, e2); const auto dot = [](const V3& a, const V3& b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; };
+          const double det = dot(e1, pv); if (std::fabs(det) < 1e-9) continue; const V3 tv = sub(O, v[0]); const double u = dot(tv, pv) / det; if (u < 0 || u > 1) continue; const V3 qv = cross(tv, e1); const double vv = dot(D, qv) / det; if (vv < 0 || u + vv > 1) continue; const double d = dot(e2, qv) / det; shut = d > .001 && d < 1.5; }
+        const uint32_t h = shop_interiors::mix32((uint32_t)(int64_t)std::lround(q.seed * 100)); const int room = shop_interiors::roomOfKind(R, shop_interiors::kindSaid(R, q.name, q.kind), h);
+        const bool f[7] = {std::fabs(nl - 1) > .001 || std::fabs(q.a[1] - q.b[1]) > .001 || std::fabs(ux * nx + uz * nz) > .01 * w, ux * -nz + uz * nx <= 0, w < 2 || w > 5, q.h < 2 || q.h > 5, lo < -.05 || lo + q.h > 3.45, shut, room < 0}; bool b = false; for (int k = 0; k < 7; k++) { bad[k] += f[k]; b |= f[k]; } any += b; lit += !shut && room >= 0;
+        if (only) std::fprintf(stderr, "PANE\t%s\t%.2f %.2f %.2f\tn %.3f %.3f\tw %.2f h %.2f over floor %.2f\t%s room %d\t%d%d%d%d%d%d%d\n", I.proc.c_str(), q.a[0], q.a[1], q.a[2], nx, nz, w, q.h, lo, q.kind.c_str(), room, f[0], f[1], f[2], f[3], f[4], f[5], f[6]); }
+      const auto ll = cd.proj->toLatLon({x, z}); if (!o.shopPanes.empty() || shop_glass::kinds().count(I.proc)) std::fprintf(stderr, "PANES\t%s\t%.5f,%.5f\tpanes %zu\tseen %d\tfail any %d: skew %d  backwards %d  width %d  height %d  over the ceiling %d  shut in %d  no room %d\n", I.proc.c_str(), ll.lat, ll.lon, o.shopPanes.size(), lit, any, bad[0], bad[1], bad[2], bad[3], bad[4], bad[5], bad[6]);
+      continue; }
     std::map<std::tuple<int, int, int, int, std::string>, Sum> by; if (ok) for (size_t t = 0; t + 2 < o.indices.size(); t += 3) { const uint32_t* v = &o.indices[t]; V3 p[3]; for (int k = 0; k < 3; k++) p[k] = {o.positions[v[k] * 3], o.positions[v[k] * 3 + 1], o.positions[v[k] * 3 + 2]};
       const V3 u = sub(p[1], p[0]), w = sub(p[2], p[0]), e = sub(p[2], p[1]), n = cross(u, w); const double nl = std::sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]); if (nl < 1e-9) continue; const auto len = [](const V3& q) { return std::sqrt(q[0] * q[0] + q[1] * q[1] + q[2] * q[2]); };
       const double up = std::fabs(n[1] / nl) * (o.normals[v[0] * 3 + 1] < 0 ? -1 : 1), least = std::min({len(u), len(w), len(e)}), r = o.colors[v[0] * 4], g = o.colors[v[0] * 4 + 1], b = o.colors[v[0] * 4 + 2], al = o.colors[v[0] * 4 + 3];
