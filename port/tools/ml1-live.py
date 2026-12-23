@@ -116,7 +116,7 @@ while True:
 os.remove(me); p = subprocess.Popen(sys.argv[6:], close_fds=True); time.sleep(4); fcntl.flock(lock, fcntl.LOCK_UN); sys.exit(p.wait())
 """
 def box(what, *cmd, env=''):
-    r = subprocess.run(['ssh', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=15', '-o', 'ServerAliveInterval=20', '-o', 'ServerAliveCountMax=6', HOST, f'mkdir -p {R}; echo {MAX_GAMES} {NEED_MB} > {R}/limits; LIVE_NAME={name} {env} exec python3 - ' + ' '.join(shlex.quote(str(x)) for x in (R, MAX_GAMES, IDLE_MIN, NEED_MB, what, *cmd))], input=BOX, text=True)
+    r = subprocess.run(['ssh', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=15', '-o', 'ServerAliveInterval=20', '-o', 'ServerAliveCountMax=6', HOST, f'mkdir -p {R}; echo {MAX_GAMES} {NEED_MB} > {R}/limits; export LIVE_NAME={name}; {env} exec python3 - ' + ' '.join(shlex.quote(str(x)) for x in (R, MAX_GAMES, IDLE_MIN, NEED_MB, what, *cmd))], input=BOX, text=True)
     if r.returncode: sys.exit(r.returncode)
 def live(args, quiet=False):
     at = [f'--at={opt["city"]}'] if opt.get('city') else []; return ssh(f'{ENV}; export LIVE_BIN={P}/build/traced/run; cd {P} && python3 tools/live.py ' + ' '.join(shlex.quote(x) for x in args + at), quiet)
