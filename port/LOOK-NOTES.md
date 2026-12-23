@@ -60,3 +60,9 @@ Matters more for us than for them: they show the rider only here, we show him th
 - [ ] Ground: big pale concrete slabs with thin joints, each slab its own tone, dark damp stains across joints, dots of old chewing gum; then a band of tan stone, then smaller grey slabs: three pavings in one view.
 - [ ] The rider's own shadow with the bike falls ahead on the ground; lamp and sign shadows too.
 - [ ] Four pigeons, one of them brown, pecking 10 m off; a chalk board at the door; a person standing with a bag looking at a phone.
+
+## Bus shelter with see-through glass (the owner: "super interesting")
+- [ ] Panes truly transparent: the street behind shows through with a slight green tint, stronger at the edge-on side pane; no mirror picture worth mentioning. Drawn last, blended over the finished picture; casts only a faint shadow.
+- [ ] Grey metal frame with thickness, dark rails, flat roof with a light strip under it, bench of steel with arm loops, a lit poster box with an invented funny advert, a sun edge falling across it.
+- [ ] Asphalt behind: a darker rectangular trench patch, a wandering crack, stains. Building behind: green iron front with a lit lamp in every arch by day.
+- [ ] Their miss: the timetable panel is blank. Ours should show a map and lines.
