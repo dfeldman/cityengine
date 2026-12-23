@@ -41,3 +41,12 @@ Leaves break into black blots close up; grass is flat; people far off are dark s
 
 ## Method for buildings (the owner, 23 December)
 Outline in true mesh; small relief (under about 10 cm: joints, surrounds, dentils, carving, panels) drawn by the shader with relief and its own shadow, from a few numbers per building. Carved pieces may come from a photo model baked to a relief picture (SPIKE-BUILDINGS.md, way C).
+
+## Rider and bike close up (docking scene; the owner: "look how good quality that is")
+Matters more for us than for them: they show the rider only here, we show him the whole ride.
+- [ ] Rider: hair in real strands-like clumps, short beard, ear and skin with soft colour changes; black hooded top with cloth folds at elbow and waist, jeans, canvas shoes with white soles and laces, brown gloves.
+- [ ] Hands really hold: one on the grip, one on the saddle; head looks at what he does; weight on one leg.
+- [ ] Bike: thick pearl-white frame with a seam, small screws, rubber boot under the saddle, grey basket with a rim, chain case, hub motor, spokes, tread and dusty tyre walls, blue stripe on the rear guard; slightly dirty.
+- [ ] Docks: grey metal posts, rounded, scuffed, small green lamp on top. (Ours: Velib' and Bay Wheels stations.)
+- [ ] Ground: six-sided concrete pavers with worn edges and dark joints, granite kerb with grain; leaves heaped in the gutter.
+- [ ] Behind: dark brick, each brick its own tone, brick teeth under the cornice, pale window arches, iron fence with spear tips and real shadows.

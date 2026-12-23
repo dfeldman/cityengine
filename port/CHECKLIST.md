@@ -87,3 +87,4 @@ How bikenyc does it (read from its code; write our own, copy nothing). It simula
 - Colonnades and arcades (geo arcades: rue de Rivoli, Palais Royal, place des Vosges): never very good; NOT started, next free helper.
 - Lumpy slope instead of a quay wall by the river road SW of Concorde (x -828, z 592); with the hills helper.
 - Signs (owner, 2026-12-23): better looking, never over windows, frames and differing shapes; second look at the POI matching (shops helper, same piece as the shopfronts).
+- IDEA, not decided (the owner, 23 December: "I don't know if we need or want this feature, but it's really really well done"): dock the bike at Velib' / Bay Wheels stations, get off with a proper animation, walk about (slower, no handlebars), get on again. Would also serve deliveries (carry the parcel to the door) and looking at landmarks on foot. Must never hold up a ride with no input: off by default there, and he gets back on by himself.
