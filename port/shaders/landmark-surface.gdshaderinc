@@ -11,6 +11,8 @@ const float LM_JOINT_WIDE = 0.055;
 const float LM_JOINT_DARK = 0.52;   // how much darker a joint is
 const float LM_BEVEL = 0.022;       // the worn edge of a block, m, and how far it leans
 const float LM_LEAN = 0.34;
+const float LM_RENDER_SCAN = 0.60;   // render and stucco: the scan's marks, its relief
+const float LM_RENDER_BUMP = 0.7;
 const float LM_BLOCK_MARKS = 0.62;   // how strongly blocks differ and are marked
 const float LM_BRICK_OWN = 0.40;      // how much of a brick scan's own colour comes through
 const float LM_STONE_TONE = 0.22;   // a block's own tone, ±half
@@ -88,6 +90,8 @@ const float LM_BOARD_SHADE = 0.50;
 const float LM_CONCRETE_RUN = 0.12; // runs below the joints of concrete
 
 // the face: its side and two ways along it; metres along them; metres a pixel; its quad: size, place in it 0..1 (up is up), middle
+float lmWear = 1.0;   // how worn this building is: 0.5 new, 1 as most, 1.5 old (geo/landmarks/finish.hpp finishWear; it comes in the surface id's fraction)
+vec3 lV = vec3(0.0, 1.0, 0.0);   // to the eye (set before lmLook)
 vec3 lN = vec3(0.0), lT = vec3(0.0), lB = vec3(0.0);
 vec2 lP = vec2(0.0), lF = vec2(0.0), lS = vec2(0.0), lQ = vec2(0.0), lC = vec2(0.0);
 float lPx = 0.0, lUp = 0.0;
@@ -126,7 +130,7 @@ void lmScan(int k, float size, float amount, float bump, float rk, vec2 off, vec
 }
 // years of weather on a wall: broad drifts, rain runs, dirt at the foot, unwashed undersides. dirt: how much this stuff takes on
 vec3 lmWeather(vec3 c, float dirt, float runs) {
-  if (!lLand) return c;
+  if (!lLand) return c; dirt *= lmWear; runs *= lmWear;
   float broad = vnoise(lP / vec2(5.3, 7.9) + 3.0) * 0.6 + vnoise(lP / vec2(1.7, 2.3) + 17.0) * 0.4 - 0.5; c *= 1.0 + 2.0 * LM_DRIFT * dirt * broad;
   if (lWall) {
     float s = vnoise(vec2(lP.x * 2.6, lP.y * 0.11 + 5.0)) * (0.45 + 0.55 * vnoise(vec2(lP.x * 0.6, lP.y * 0.35))) * lmFar(0.4, 0.4, 1.4); c *= 1.0 - LM_STREAK * runs * smoothstep(0.34, 0.75, s);
@@ -149,7 +153,7 @@ void lmArris(inout vec3 c, inout vec2 lean) {
 // ---- stone ----
 // a layer of the library laid on the face (scan.gdshaderinc)
 void lmLay(int k, float amount, float bump, float own, vec3 gx, vec3 gy, inout vec3 c, inout vec2 lean, inout float rough) {
-  if (lMoves) return; vec3 nn = lN; tr_lay(k, 0.0, amount, bump, own, 0.0, lT * lP.x + lB * lP.y, gx, gy, lN, c, nn, rough); float d = max(dot(nn, lN), 0.2); lean += vec2(dot(nn, lT), dot(nn, lB)) / d;
+  if (lMoves) return; vec3 nn = lN; tr_lay(k, 0.0, amount * mix(0.7, 1.0, clamp(lmWear, 0.0, 1.0)), bump, own, 0.0, lT * lP.x + lB * lP.y, gx, gy, lN, c, nn, rough); float d = max(dot(nn, lN), 0.2); lean += vec2(dot(nn, lT), dot(nn, lB)) / d;
 }
 void lmStone(inout TrMat m, inout vec2 lean, vec3 gx, vec3 gy, float white, float size) {
   vec3 c = m.alb * mix(LM_STONE_ALB, 1.0, white) * vec3(1.0 + (1.0 - white) * LM_STONE_HUE * vec3(0.6, -0.1, -1.4)); m.rough = 0.86; float which = hash2(floor(m.alb.rg * 90.0) + 3.0);   // one house, one quarry
@@ -174,7 +178,7 @@ void lmGranite(inout TrMat m, inout vec2 lean, vec3 gx, vec3 gy, float gloss) {
 }
 void lmTerracotta(inout TrMat m, inout vec2 lean, vec3 gx, vec3 gy) {
   vec3 c = m.alb; if (lWall) { LmB b = lmBlocks(vec2(0.60, 0.45), 0.5, 0.0, 0.006, 0.02); float k = lmFar(0.45, 0.35, 1.1), up = step(0.3, min(lS.x, lS.y)); c *= 1.0 + 0.09 * (hash2(b.cell + 2.0) - 0.5) * k; c *= 1.0 - 0.45 * b.joint * up; lean += b.lean * 0.3 * up; }
-  m.rough = 0.42; lmScan(1, 0.9, 0.18, 0.25, 0.0, vec2(0.0), gx, gy, c, lean, m.rough); lmArris(c, lean); m.f0 = 0.05; m.alb = lmWeather(c, 0.7, 0.8);
+  m.rough = 0.42; lmLay(M_PLASTER, 0.25, 0.25, 0.0, gx, gy, c, lean, m.rough); m.rough = min(m.rough, 0.5); lmArris(c, lean); m.f0 = 0.05; m.alb = lmWeather(c, 0.7, 0.8);
 }
 void lmConcrete(inout TrMat m, inout vec2 lean, vec3 gx, vec3 gy) {
   vec3 c = m.alb; m.rough = 0.88; vec2 off = vec2(0.0); float s = min(lS.x, lS.y);
@@ -185,10 +189,24 @@ void lmConcrete(inout TrMat m, inout vec2 lean, vec3 gx, vec3 gy) {
     vec2 h_ = abs(abs(b.at - vec2(1.5, 0.9)) - vec2(0.75, 0.45)); float hole = 1.0 - smoothstep(0.012, 0.018, length(h_)); c *= 1.0 - 0.6 * hole * lmFar(0.03, 0.2, 0.7);
 #endif
   }
-  lmLay(lWall && s > 1.0 ? (hash2(floor(m.alb.rg * 90.0) + 3.0) < 0.5 ? M_CONC_FORM : M_CONC_STAIN) : M_CONCRETE, 0.8, 0.7, 0.0, gx, gy, c, lean, m.rough); lmArris(c, lean); m.alb = lmWeather(c, 0.9, 1.2);
+  lmLay(lWall && s > 1.0 ? (hash2(floor(m.alb.rg * 90.0) + 3.0) < 0.5 ? M_CONC_FORM : lmWear > 1.2 ? M_CONC_OLD : M_CONC_STAIN) : M_CONCRETE, 0.65, 0.7, 0.0, gx, gy, c, lean, m.rough); lmArris(c, lean); m.alb = lmWeather(c, 0.9, 1.2);
 }
 void lmPlaster(inout TrMat m, inout vec2 lean, vec3 gx, vec3 gy, float amount) {
-  vec3 c = m.alb; m.rough = mix(0.62, 0.9, amount); lmScan(1, 2.3, LM_PLASTER_SCAN * amount, LM_PLASTER_BUMP * amount, 0.1, vec2(0.0), gx, gy, c, lean, m.rough); lmArris(c, lean); m.alb = lmWeather(c, 0.75 * amount, amount);
+  vec3 c = m.alb; m.rough = mix(0.62, 0.9, amount);
+  if (lWall && amount > 0.7 && min(lS.x, lS.y) > 0.8 && !lMoves) {   // render on a wall: one of five kinds a house, joints where the storeys were cast or the plasterer stopped
+    float which = hash2(floor(m.alb.rg * 90.0) + 7.0); lmLay(which < 0.30 ? M_STUCCO : which < 0.52 ? M_PLASTER_OLD : which < 0.76 ? M_PLASTER_DIRTY : which < 0.90 ? M_PLASTER_PATCH : M_PLASTER_CRACK, LM_RENDER_SCAN * amount, LM_RENDER_BUMP * amount, 0.0, gx, gy, c, lean, m.rough);
+    if (lS.y > 3.4) { LmB b = lmBlocks(vec2(5.4, 3.1), 0.0, 0.0, 0.012, 0.018); c *= 1.0 - 0.38 * b.joint; lean += b.lean * 0.3; c *= 1.0 + 0.05 * (hash2(b.cell + 1.0) - 0.5) * lmFar(3.1, 0.35, 1.1); }
+  } else lmScan(1, 2.3, LM_PLASTER_SCAN * amount, LM_PLASTER_BUMP * amount, 0.1, vec2(0.0), gx, gy, c, lean, m.rough);
+  lmArris(c, lean); m.alb = lmWeather(c, 0.75 * amount, amount);
+}
+// a flat near-black face stands for an open arch or a passage: the ray goes on into a vaulted place of stone, daylight on its floor, dark at the back
+const float LM_CAVE = 4.0;          // how deep, m; how far the daylight reaches in; the darkness left
+const float LM_CAVE_LIGHT = 1.7;
+const float LM_CAVE_LEFT = 0.09;
+void lmCave(inout TrMat m, inout vec2 lean) {
+  float h = vDepth < 160.0 ? max(vWorld.y - tr_ground(vWorld.xz + lN.xz * 1.2, vWorld.y - 99.0), 0.02) : 3.0, vn = max(dot(lV, lN), 0.06), t = LM_CAVE / vn, tf = lV.y > 0.01 ? h / lV.y : 1e4; bool floor_ = tf < t; t = min(t, tf);
+  vec3 at = vWorld - lV * t; float in_ = vn * t; vec2 q = floor_ ? at.xz : vec2(dot(at, lT), at.y); vec2 sz = floor_ ? vec2(0.6, 0.6) : vec2(LM_BLOCK, LM_COURSE), g = q / sz; g.x += 0.5 * mod(floor(g.y), 2.0); vec2 d = min(fract(g), 1.0 - fract(g)) * sz;
+  float joint = (1.0 - smoothstep(0.004, 0.012 + lPx, min(d.x, d.y))) * lmFar(0.2, 0.3, 1.2), light = LM_CAVE_LEFT + (floor_ ? 0.75 : 0.40) * exp(-in_ / LM_CAVE_LIGHT); m.alb = (floor_ ? vec3(0.25, 0.24, 0.225) : vec3(0.40, 0.37, 0.31)) * (1.0 - 0.4 * joint) * (0.88 + 0.24 * hash2(floor(g))) * light; m.rough = 0.95; m.ao = 0.8; lean = vec2(0.0);
 }
 // ---- roofs ----
 void lmSlate(inout TrMat m, inout vec2 lean, vec3 gx, vec3 gy) {
@@ -204,12 +222,12 @@ void lmSeams(inout float edge, inout vec2 lean, float wide, float cross_) {   //
 void lmZinc(inout TrMat m, inout vec2 lean, vec3 gx, vec3 gy) {
   vec3 c = m.alb; float e = 0.0; if (min(lS.x, lS.y) > 0.9) lmSeams(e, lean, LM_SEAM, 2.0); float k = lmFar(LM_SEAM, 0.35, 1.1); c *= 1.0 + 0.10 * (hash2(vec2(floor(lP.x / LM_SEAM), floor(lP.y / 2.0) + 3.0)) - 0.5) * k; c *= 1.0 - 0.32 * e;
   c *= 1.0 + LM_ZINC_DRIFT * (vnoise(lP / vec2(2.1, 3.3) + 8.0) * 0.6 + vnoise(lP / vec2(0.5, 1.6)) * 0.4 - 0.5); c = mix(c, vec3(dot(c, vec3(0.333))) * 1.25, LM_ZINC_RUN * smoothstep(0.55, 0.85, vnoise(vec2(lP.x * 3.0, lP.y * 0.35) + 12.0)) * lmFar(0.35, 0.4, 1.3));
-  m.rough = 0.46; m.metal = LM_ZINC_METAL; lmScan(3, 1.3, 0.6, 0.3, 0.3, vec2(0.0), gx, gy, c, lean, m.rough); m.rough = max(m.rough, 0.36); m.alb = c;
+  m.rough = 0.46; m.metal = LM_ZINC_METAL; lmLay(lmWear > 1.2 ? M_ZINC_OLD : M_ZINC, 0.6, 0.35, 0.0, gx, gy, c, lean, m.rough); m.rough = max(m.rough, 0.36); m.alb = c;
 }
 void lmCopper(inout TrMat m, inout vec2 lean, vec3 gx, vec3 gy) {
   vec3 c = m.alb; float e = 0.0; if (min(lS.x, lS.y) > 0.9) lmSeams(e, lean, LM_SEAM, 1.8); float run = vnoise(vec2(lP.x * 3.4, lP.y * 0.28)) * lmFar(0.3, 0.4, 1.4), blot = vnoise(lP / vec2(1.1, 1.5) + 6.0) * 0.6 + vnoise(lP * 2.7) * 0.4;
   float dark = clamp(smoothstep(0.52, 0.9, run) * 0.7 + smoothstep(0.56, 0.86, blot) * 0.8 + e * 0.5, 0.0, 1.0) * LM_PATINA; vec3 brown = vec3(0.10, 0.085, 0.062) * (0.6 + dot(c, vec3(1.0)));
-  c = mix(c * (1.0 + 0.24 * (vnoise(lP / vec2(0.6, 2.4) + 2.0) - 0.4)), brown, dark); m.rough = 0.66; m.metal = 0.25 * dark; lmScan(3, 1.1, 0.7, 0.4, 0.1, vec2(0.0), gx, gy, c, lean, m.rough); m.alb = c;
+  c = mix(c * (1.0 + 0.24 * (vnoise(lP / vec2(0.6, 2.4) + 2.0) - 0.4)), brown, dark); m.rough = 0.66; m.metal = 0.25 * dark; lmLay(M_BRONZE, 0.6, 0.4, 0.0, gx, gy, c, lean, m.rough); m.rough = max(m.rough, 0.45); m.alb = c;
 }
 void lmTile(inout TrMat m, inout vec2 lean, vec3 gx, vec3 gy) {
   vec3 c = m.alb; LmB b = lmBlocks(vec2(LM_TILE_W, LM_TILE_H), 0.5, 0.0, 0.006, 0.03); float r = hash2(b.cell + 1.0), k = lmFar(LM_TILE_H, 0.4, 1.4), x = b.at.x / LM_TILE_W - 0.5; c *= 1.0 + LM_TILE_TONE * (r - 0.5) * k; c = mix(c, c * vec3(1.1, 0.82, 0.68), step(0.82, hash2(b.cell + 9.0)) * k); c *= 1.0 - 0.5 * b.joint * k; c *= 1.0 - 0.3 * k * smoothstep(0.75, 1.0, b.at.y / LM_TILE_H);
@@ -219,13 +237,13 @@ void lmTile(inout TrMat m, inout vec2 lean, vec3 gx, vec3 gy) {
 void lmMetal(inout TrMat m, inout vec2 lean, vec3 gx, vec3 gy, vec3 paint) {
   float hi = max(paint.r, max(paint.g, paint.b)), lo = min(paint.r, min(paint.g, paint.b)), sat = (hi - lo) / max(hi, 0.01), L = dot(paint, vec3(0.3, 0.59, 0.11)); vec3 c = m.alb; float big = min(lS.x, lS.y), e = 0.0;
   if (paint.r > 0.6 && paint.b < 0.47 * paint.r && paint.g > 0.62 * paint.r && paint.g < 0.9 * paint.r) {   // gilding
-    m.metal = 1.0; m.rough = LM_GILT_ROUGH; m.alb = mix(vec3(0.80, 0.58, 0.26), c * 1.2, 0.35) * (0.92 + 0.16 * vnoise(lP * 3.0)); lmScan(3, 0.7, 0.35, 0.5, 0.15, vec2(0.0), gx, gy, m.alb, lean, m.rough); m.mirror = vDepth < 80.0 ? LM_GILT_MIRROR : 0.0; return;
+    m.metal = 1.0; m.rough = LM_GILT_ROUGH; m.alb = mix(vec3(0.80, 0.58, 0.26), c * 1.2, 0.35) * (0.92 + 0.16 * vnoise(lP * 3.0)); lmLay(M_ZINC, 0.3, 0.35, 0.0, gx, gy, m.alb, lean, m.rough); m.rough = min(m.rough, LM_GILT_ROUGH * 1.4); m.mirror = vDepth < 80.0 ? LM_GILT_MIRROR : 0.0; return;
   }
   if (lLand && lWall && big > 2.2 && L > 0.3) { LmB b = lmBlocks(vec2(1.2, 2.4), 0.0, 0.0, 0.010, 0.014); float k = lmFar(1.2, 0.35, 1.1); c *= 1.0 + 0.07 * (hash2(b.cell) - 0.5) * k; c *= 1.0 - 0.55 * b.joint; lean += b.lean * 0.3 + (vec2(hash2(b.cell + 4.0), hash2(b.cell + 6.0)) - 0.5) * 0.02 * k; e = b.joint; }   // cladding sheets
   if (sat > 0.22 || L < 0.24 || L > 0.80) {   // paint on iron or steel: runs of rust and dust, a soft gloss
-    m.rough = L < 0.24 ? 0.46 : 0.5; m.f0 = 0.045; lmScan(3, 1.0, 0.4, 0.35, 0.15, vec2(0.0), gx, gy, c, lean, m.rough); m.alb = lmWeather(c, 0.45, 0.6);
+    m.rough = L < 0.24 ? 0.46 : 0.5; m.f0 = 0.045; lmLay(lmWear > 1.2 ? M_METAL_FLAKE : M_METAL_PAINT, 0.6, 0.4, 0.0, gx, gy, c, lean, m.rough); m.rough = clamp(m.rough, 0.34, 0.7); m.alb = lmWeather(c, 0.45, 0.6);
     if (lLand) { float rust = smoothstep(0.70, 0.86, vnoise(lP * vec2(2.3, 0.9) + 3.0) * 0.55 + vnoise(lP * 7.0) * 0.45) * lmFar(0.14, 0.4, 1.4); m.alb = mix(m.alb, vec3(0.16, 0.06, 0.025), LM_RUST * rust); m.rough = mix(m.rough, 0.9, rust); } lmArris(m.alb, lean);
-  } else { m.metal = LM_BARE_METAL; m.rough = 0.36; lmScan(3, 1.4, 0.5, 0.2, 0.2, vec2(0.0), gx, gy, c, lean, m.rough); m.alb = lmWeather(c, 0.35, 0.5); lmArris(m.alb, lean); }
+  } else { m.metal = LM_BARE_METAL; m.rough = 0.36; lmLay(M_IRON, 0.5, 0.25, 0.0, gx, gy, c, lean, m.rough); m.rough = clamp(m.rough, 0.28, 0.6); m.alb = lmWeather(c, 0.35, 0.5); lmArris(m.alb, lean); }
 }
 void lmBoards(inout TrMat m, inout vec2 lean, vec3 gx, vec3 gy) {   // clapboard: each board leans out over the one below
   vec3 c = m.alb; float v = lP.y / LM_BOARD, row = floor(v), f = fract(v), k = lmFar(LM_BOARD, 0.35, 1.2); float seg = floor(lP.x / 3.4 + hash2(vec2(row, 2.0))); vec2 off = vec2(hash2(vec2(row, seg)), hash2(vec2(row, seg + 5.0))) * k;
@@ -235,7 +253,7 @@ void lmBoards(inout TrMat m, inout vec2 lean, vec3 gx, vec3 gy) {   // clapboard
 void lmPlanks(inout TrMat m, inout vec2 lean, vec3 gx, vec3 gy) {
   vec3 c = m.alb; bool door = lWall && lS.x < 3.5; float W = door ? 0.14 : 0.20; vec2 p = door ? lP.yx : lP; vec2 f = door ? lF.yx : lF; float v = p.y / W, row = floor(v), k = lmFar(W, 0.35, 1.2), seg = door ? 0.0 : floor(p.x / 2.6 + hash2(vec2(row, 3.1))); vec2 off = vec2(hash2(vec2(row, seg)), hash2(vec2(row, seg + 7.0))) * k;
   c *= 1.0 + LM_PLANK_TONE * (off.x - 0.5) * k; c *= 1.0 - 0.7 * lmLine(v, 0.008 / W, f.y / W); if (!door) c *= 1.0 - 0.6 * lmLine(p.x / 2.6 + hash2(vec2(row, 3.1)), 0.003, f.x / 2.6); float g = vnoise(vec2(p.x * 1.3, p.y * 38.0) + off * 9.0); c *= 1.0 + 0.30 * (g - 0.5) * lmFar(0.03, 0.4, 1.4);
-  m.rough = 0.72; lmScan(4, 1.0, 0.55, 0.7, 0.2, off, gx, gy, c, lean, m.rough); m.alb = lmWeather(c, 0.5, 0.5);
+  m.rough = 0.72; lmLay(lmWear > 1.2 ? M_WOOD_GREY : M_WOOD_OAK, 0.6, 0.6, 0.0, gx, gy, c, lean, m.rough); m.rough = max(m.rough, 0.5); m.alb = lmWeather(c, 0.5, 0.5);
 }
 
 // a plain room behind a lit pane: its box is met by the eye's ray; how bright the place is that it meets. rel: from the room's middle, m
@@ -351,6 +369,7 @@ int lmLook(float sid, vec3 paint, bool monument, bool stony, vec3 gx, vec3 gy, i
     if (lUp > 0.2 && sat < 0.36 && L > 0.14) { if (lUp > 0.93) lmConcrete(m, lean, gx, gy); else if (L < 0.44) lmSlate(m, lean, gx, gy); else lmZinc(m, lean, gx, gy); return 1; }
     if (lUp > 0.2 && paint.r > 1.35 * paint.b && paint.g < 0.8 * paint.r && L > 0.2) { lmTile(m, lean, gx, gy); return 1; }
     if (lWall && paint.r > 1.5 * paint.b && paint.g < 0.74 * paint.r && L > 0.2 && L < 0.6 && lS.x > 2.6 && lS.y > 1.2 && sat < 0.75) { lmBrick(m, lean, gx, gy); return 1; }
+    if (abs(lUp) < 0.05 && L < 0.13 && sat < 0.6 && min(lS.x, lS.y) > 0.7 && lLand && !lBent) { lmCave(m, lean); return 1; }
     if (lWall && L < 0.29 && sat < 0.3) { lmPlaster(m, lean, gx, gy, 0.25); return 1; }   // the dark inside an arch or a doorway
     if (L < 0.14) { m.rough = 0.45; lmMetal(m, lean, gx, gy, paint); return 1; }
     if (sat < 0.3) { lmConcrete(m, lean, gx, gy); return 1; }

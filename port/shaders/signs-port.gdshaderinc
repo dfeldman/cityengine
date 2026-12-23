@@ -162,7 +162,8 @@ vec3 shopSignLit(vec3 fn) {
   vec3 lit = tr_lit(tr_mat(base, rough), tW, fn, fn, v);
   float edge = 1.0 - 0.35 * dot(vUV, vUV);
   if (mode == 5.0) lit = lit * (1.0 - 0.9 * on) + col * SIGN_TUBE_DAY * (1.0 - night) * tr_unexpose * 0.5 + on * tr_unexpose * SIGN_TUBE * mix(1.0, 0.18, far) * t * mix(col, vec3(1.0), word ? 0.35 * smoothstep(0.55, 0.75, vv) : 0.05);
-  else if (mode == 6.0) lit += on * tr_unexpose * SIGN_HALO * light * mix(exp(-2.2 * vUV.y * vUV.y) * (1.0 - 0.6 * vUV.x * vUV.x), 1.25, far);
+  if (mode == 5.0 && c > 0.5 && !word) lit += col * tr_unexpose * 0.7 * (1.0 - on);   // (the chemist's cross: lamps that burn by day too)
+  if (mode == 6.0) lit += on * tr_unexpose * SIGN_HALO * light * mix(exp(-2.2 * vUV.y * vUV.y) * (1.0 - 0.6 * vUV.x * vUV.x), 1.25, far);
   else if (mode == 4.0) lit += on * tr_unexpose * SIGN_BOX * col * edge;
   else if (mode == 3.0) lit += on * tr_unexpose * SIGN_SPOT * (col + 0.02) * light * (0.35 + 0.65 * smoothstep(-1.0, 1.0, vUV.y));
   else if (mode == 2.0) lit += on * tr_unexpose * SIGN_WORD * max(col, vec3(0.03)) * t;

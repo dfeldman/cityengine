@@ -36,7 +36,7 @@ inline const Rgb3 WEAVE[13] = {{0.5, 0.36, 0.2}, {0.44, 0.3, 0.17}, {0.16, 0.24,
   {0.82, 0.78, 0.68}, {0.12, 0.12, 0.13}, {0.62, 0.16, 0.14}, {0.2, 0.36, 0.52}, {0.78, 0.62, 0.22}, {0.3, 0.45, 0.3},
   {0.55, 0.2, 0.35}, {0.9, 0.88, 0.84}};
 /** terraces.ts:41 the share of tables with somebody at them */
-TUNE(double, SCREEN_SHARE, 0.45); TUNE(double, SCREEN_LEAST, 4.0);   // (port) terraces with glass wings at their ends, and the shortest that has them
+TUNE(double, WING_SHARE, 0.45); TUNE(double, WING_LEAST, 4.0);   // (port) terraces with glass wings at their ends, and the shortest that has them
 TUNE(double, OCCUPANCY, 0.5);
 /** :61 the chair seat's centre height; :63 the share of a taken table's chairs that are sat in */
 TUNE(double, SEAT_Y, 0.49);
@@ -237,7 +237,7 @@ inline Result buildTerraces(const std::vector<const PackedBuilding*>& buildings,
     }
     const double edge = 0.9 + (rows - 1) * 1.45 + 0.9;
     // (port) glass wings at the ends, their dice their own: the TS's stay in step
-    if (fine::collecting && along >= SCREEN_LEAST && fine::pick(seedC + 17, 100) < SCREEN_SHARE * 100) {
+    if (fine::collecting && along >= WING_LEAST && fine::pick(seedC + 17, 100) < WING_SHARE * 100) {
       static const fine::Tint FRAME[5] = {{.035, .038, .04}, {.05, .13, .09}, {.20, .035, .035}, {.17, .095, .05}, {.05, .08, .15}}; const fine::Tint f = FRAME[fine::pick(seedC + 23, 5)], brass{.55, .40, .16};
       for (double sd : {-1.0, 1.0}) for (int r = 0; r < rows; r++) { const double a = sd * (along / 2 + 0.08), o = 0.22 + r * 1.31, x = B.x + B.ux * a + B.nx * o, z = B.z + B.uz * a + B.nz * o; fine::mark(out, fine::TERRACE_SCREEN, x, ground(x, z), z, face, f, brass); }
     }

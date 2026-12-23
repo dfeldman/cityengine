@@ -29,7 +29,7 @@ uniform float night;
 uniform float stone;
 uniform float flood;
 uniform float marine;
-uniform float deckLook = 0.0;   // 1: a deck, a pier (under.gdshaderinc)
+uniform float deckLook = 0.0;   // 1: a deck, a pier; 2: a landmark bridge of steel (under.gdshaderinc)
 uniform sampler2D rockTex : filter_linear_mipmap_anisotropic, repeat_enable;
 // cartoon-material.ts:97
 // a hash that stays uniform at world coordinates in the thousands (sin-based ones do not, on a GPU)
@@ -740,7 +740,7 @@ void vertex() {
   vDepth = bjs_pos.w;
   // a surface from the landmark library (SURFACES below), carried as a small alpha: id / 64, ids up to 24 (0.39
   // stays clear of the 0.4 that marks a light, models.ts EMIT)
-  vSurface = color.a < 0.39 ? floor(color.a * 64.0 + 0.5) : 0.0;
+  vSurface = color.a < 0.39 ? floor(color.a * 64.0 + 0.5) : 0.0; { float w_ = color.a * 64.0 - vSurface; if (color.a < 0.39 && abs(w_) > 0.15) vSurface += w_ > 0.0 ? 0.3 : -0.3; }   // (the fraction: how worn a landmark is, finish.hpp finishWear)
 
   
   POSITION = bjs_pos;
@@ -780,9 +780,9 @@ void fragment() {
   bool carved = sid > 0.5 && sid < 1.5 && vUV.x < -900.0 && vUV.x > -5000.0; if (carved) { lmFace(n, gx_, gy_, ux_, uy_, bend_); lr_look(vColour.rgb, n, v, gx_, gy_, ux_, uy_, m, lean); kind = 1; }   // ... and the carved one of paris_louvre_rich.hpp
   bool turf = land && sid < 0.5 && n.y > 0.8 && vColour.g > 0.24 && vColour.g < 0.62 && vColour.r > 0.5 * vColour.g && vColour.r < 0.85 * vColour.g && vColour.b < 0.66 * vColour.g;   // a landmark's own lawn
   if (turf) { vec3 thru; vec3 keep_ = tr_lin(vColour.rgb); lw_look(1.0, vColour.rgb, vWorld, n, v, gx_, gy_, lw_dither(FRAGCOORD.xy), m, nb, thru); m.alb = mix(m.alb, keep_, 0.15); kind = 9; }
-  bool deck_ = deckLook > 0.5 && sid < 0.5 && vColour.a < 0.02 && !turf; if (deck_) { ulLook(vColour.rgb, vWorld, n, vUV, ux_, uy_, gx_, gy_, m, nb); kind = 9; }
+  bool deck_ = deckLook > 0.5 && sid < 0.5 && vColour.a < 0.02 && !turf; if (deck_) { ulLook(deckLook, vColour.rgb, vWorld, n, vUV, ux_, uy_, gx_, gy_, m, nb); kind = 9; }
   if (!turf && !clipped && !bed && !carved && marine < 0.5 && !palace && (land || sid > 0.5)) { lmFace(n, gx_, gy_, ux_, uy_, bend_); 
-    int rk = vUV.x < -98.5 && vUV.x > -130.0 ? int(floor((-vUV.x - 98.5) / 4.0)) : -1; if (rk >= 0 && rk != 6) lmRelief(rk, v, m, lean);
+    { float w_ = sid - floor(sid + 0.5); lmWear = w_ > 0.15 ? 1.5 : w_ < -0.15 ? 0.5 : 1.0; } lV = v; int rk = vUV.x < -98.5 && vUV.x > -130.0 ? int(floor((-vUV.x - 98.5) / 4.0)) : -1; if (rk >= 0 && rk != 6) lmRelief(rk, v, m, lean);
     m.alb = tr_stone(m.alb); bool brickish = rk >= 0 && lmHigh > 0.5 && (sid > 1.5 && sid < 2.5); if (brickish) m.alb = vec3(0.36, 0.325, 0.26);
     if (rk == 5 && lmHigh > 0.5) { m.alb = vec3(0.16, 0.17, 0.165); m.rough = 0.5; kind = 1; }   // a pipe of painted zinc
     else if (rk == 6) { lmDoor(v, gx_, gy_, m, lean); kind = 1; }

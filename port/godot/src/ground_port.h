@@ -315,6 +315,10 @@ inline bool startsWith(const std::string& s, const char* p) { return s.rfind(p, 
 inline bool endsWith(const std::string& s, const std::string& e) { return s.size() >= e.size() && s.compare(s.size() - e.size(), e.size(), e) == 0; }
 // tunables: the flat carriageways (city.ts walk group, drawn over everything) sit a little above the draped roads
 TUNE(double, LIFT_FLATROAD, 0.07); TUNE(double, LIFT_COURTS, 0.05);
+/** the bridges that are landmarks: painted steel and cast concrete, not a house's stone (under.gdshaderinc) */
+inline bool steelBridge(const std::string& name) {
+  static const char* B[] = {"goldenGateBridge", "bayBridge", "orangeBridge", "canalPasserelle", "beaugrenellePont"}; if (!startsWith(name, "landmark_")) return false; for (const char* b : B) if (name.compare(9, std::strlen(b), b) == 0) return true; return false;
+}
 inline Kind classify(const std::string& name, const std::string& mat) {
   Kind k;
   if (mat == "occluder") { k.skip = true; return k; }
@@ -1154,7 +1158,7 @@ struct GroundMats {
     if (p.mat == "goods") return Ref<ShaderMaterial>();   // (its own: goods_port.cpp)
     if (p.mat == "furniture") return Ref<ShaderMaterial>();   // (its own: furniture_port.cpp)
     if (p.special) { if (p.sh && !L) L = p.sh; if (p.special == 2) return Ref<ShaderMaterial>(); }
-    const std::string ckey = p.mat + "|" + p.tag;
+    const std::string ckey = p.mat + "|" + p.tag + (steelBridge(p.name) ? "|steel" : p.name == "landmark_monceauBridge" ? "|deck" : "");
     auto it = mats.find(ckey);
     if (it != mats.end()) return it->second;
     const Kind k = classify(p.name, p.mat);
@@ -1292,7 +1296,7 @@ struct GroundMats {
     } else {  // cartoonStatic / cartoonDeck / cartoonLandmark / cartoonLandmarkPlain / cartoonBridge / cartoonQuay / cartoonTunnelFace
       const bool lm = p.mat == "cartoonLandmark" || p.mat == "cartoonLandmarkPlain" || p.mat == "cartoonBridge";
       m->set_shader(shaderFor("cartoon-material-static", "", k.layer, false, p.mat != "cartoonDeck"));  // the decks are double sided (city.ts:6396)
-      m->set_shader_parameter("deckLook", p.mat == "cartoonDeck" || p.mat == "cartoonBridge" ? 1.0f : 0.0f);
+      m->set_shader_parameter("deckLook", steelBridge(p.name) ? 2.0f : p.mat == "cartoonDeck" || p.mat == "cartoonBridge" || p.name == "landmark_monceauBridge" ? 1.0f : 0.0f);
       m->set_shader_parameter("stone", (p.mat == "cartoonLandmark" || p.mat == "cartoonBridge" || p.mat == "cartoonQuay") ? 1.0f : 0.0f);
       m->set_shader_parameter("flood", lm ? 1.0f : 0.0f);
       m->set_shader_parameter("marine", p.mat == "cartoonBoat" ? 1.0f : 0.0f);

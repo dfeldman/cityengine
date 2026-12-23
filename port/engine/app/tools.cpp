@@ -206,7 +206,10 @@ bool rideKey(int k, bool down, int mods) {
     case SAPP_KEYCODE_ESCAPE: if (look3.on) pause(false); else menu::open(); return true;
     case SAPP_KEYCODE_M: mapOpen(false); return true; case SAPP_KEYCODE_SLASH: if (mods & 2) { menu::openKeys(); return true; } [[fallthrough]]; case SAPP_KEYCODE_G: mapOpen(true); swallow = true; return true;
     case SAPP_KEYCODE_J: paths = !paths; note(paths ? "Paths: blue ride, green foot, red no bikes, orange the route" : "Paths off"); return true;
-    case SAPP_KEYCODE_C: { const auto p = ride->place(); if (!p.ok) return true; const std::string t = placeText(p.lat, p.lon); if (clip) clip(t); note("Copied " + t); return true; }
+    case SAPP_KEYCODE_C: {   // where the camera is, not the rider: one looks round for faults and copies the spot (its height over the rider's and its bearing too, as tools/live.py shot takes them)
+      const auto p = ride->place(); Camera3D* c = SceneTree::get()->root->cam; if (!p.ok) return true; double lat = p.lat, lon = p.lon; std::string more;
+      if (c) { const Vector3 q = c->get_global_position(), d = -c->get_global_transform().basis.get_column(2); if (ride->to_ll(q.x, -q.z, lat, lon)) more = f("  up %.0f m, facing %.0f", q.y - p.y, std::fmod(std::atan2(d.x, -d.z) * 180 / 3.14159265 + 360, 360.0)); else { lat = p.lat; lon = p.lon; } }
+      const std::string t = placeText(lat, lon) + more; if (clip) clip(t); note("Copied " + t); return true; }
     case SAPP_KEYCODE_F3: case SAPP_KEYCODE_GRAVE_ACCENT: dev = !dev; settings::set("dev", (double)dev); if (!dev) eng::hudPlace(SLOT_DEV, 0, 0, false); return true;
     default: if (k >= SAPP_KEYCODE_1 && k <= SAPP_KEYCODE_9) if (const double e = hudExitEdge(k - SAPP_KEYCODE_0)) { ride->take_exit(e); return true; } return false;
   }

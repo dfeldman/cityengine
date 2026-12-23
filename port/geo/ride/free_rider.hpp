@@ -261,7 +261,9 @@ class FreeRider {
         for (int a = 0; a < 12; a++) { const double sx = std::sin(a * JS_PI / 6), sz = std::cos(a * JS_PI / 6), px = bx + sx * 0.7, pz = bz + sz * 0.7; if (stands(px, pz, y) && !world.solid(px, pz, y) && !steepAt(px, pz, y) && (!deckNow || world.ground(px, pz, y).y > y - 0.6)) { nx += sx; nz += sz; } }
         const double L = std::hypot(nx, nz); if (L > 0.5) { nx /= L; nz /= L; } else { nx = -std::sin(heading) * (v < 0 ? -1 : 1); nz = -std::cos(heading) * (v < 0 ? -1 : 1); }
         const double kx = x, kz = z; meet(nx, nz, 0.01, 0, 0, 2, false); if (!good(x, z, heading)) { x = kx; z = kz; if (!good(x, z, heading)) heading = oh; }
-        if (turned && std::fabs(v) < 1 && std::fabs(wrap(heading - oh)) < 1e-9) { const double want = turnedTo, bx1 = x + nx * STEP_BACK, bz1 = z + nz * STEP_BACK; if (good(bx1, bz1, want)) { x = bx1; z = bz1; heading = want; } else if (good(bx1, bz1, oh)) { x = bx1; z = bz1; } }   // (nose to the wall and the bars turned: the foot down, a little back, until it comes round)
+        if (turned && std::fabs(v) < 1 && std::fabs(wrap(heading - oh)) < 1e-9) {   // (nose to the wall and the bars turned: the foot down, a little back, or to whatever side has room, until it comes round)
+          const double bx1 = x, bz1 = z, n0 = std::atan2(nx, nz); bool come = false; for (double s : {1.0, 3.0}) for (int a = 0; a < 8 && !come; a++) { const double b = n0 + (a % 2 ? 1 : -1) * ((a + 1) / 2) * JS_PI / 4, px = bx1 + std::sin(b) * STEP_BACK * s, pz = bz1 + std::cos(b) * STEP_BACK * s; if (good(px, pz, turnedTo)) { x = px; z = pz; heading = turnedTo; come = true; } }
+          for (int a = 0; a < 5 && !come; a++) { const double b = a == 1 ? oh + JS_PI : n0 + (a > 2 ? 1 : a > 1 ? -1 : 0) * JS_PI / 4 * (a > 3 ? 2 : 1), px = bx1 + std::sin(b) * STEP_BACK, pz = bz1 + std::cos(b) * STEP_BACK; if (good(px, pz, oh)) { x = px; z = pz; come = true; } } }
       }
     }
     // never inside anything: whatever pushed it there, back out; and out of what has come to stand round it

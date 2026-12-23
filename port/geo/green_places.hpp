@@ -12,7 +12,7 @@
 namespace geo { namespace greens {
 TUNE(double, SHOP_POTS, 0.42); TUNE(double, FOOD_POTS, 0.62);   // of the shops, of the cafés and restaurants: have something green by the front
 TUNE(double, PAIR, 0.45);        // of those: one at either side
-TUNE(double, WALL_WEEDS, 0.13);  // weeds a metre of wall foot
+TUNE(double, WALL_WEEDS, 0.13); TUNE(double, WALL_BACK, 2.4);  // weeds a metre of wall foot
 TUNE(double, POT_OUT, 0.34);     // a pot's middle from the wall, m
 TUNE(double, BALCONY_GREEN, 0.05);   // of the balconies: have flower boxes or pots
 struct Places { std::vector<fine::Mark> marks; int pots = 0, weeds = 0, boxes = 0; };
@@ -42,7 +42,7 @@ inline int onBalconies(std::vector<fine::Mark>& out, const std::vector<Balcony>&
 inline Places places(const TileData& td, const std::vector<const PackedEdge*>& edges, const std::function<double(double, double)>& h) {
   using leaffall::toSeg; Places out; if (!lib().ok) return out; std::vector<leaffall::Seg> S; leaffall::Index si;
   for (const PackedEdge* e : edges) { if (e->foot || e->bridge || e->tunnel || e->bore || e->passage) continue; const double half = e->width / 2, walk = std::max(0.0, e->walk); if (walk < 1.2) continue; for (size_t i = 3; i < e->points.size(); i += 2) { S.push_back({(float)e->points[i - 3], (float)e->points[i - 2], (float)e->points[i - 1], (float)e->points[i], (float)half, (float)walk, false}); const auto& s = S.back(); si.put((uint32_t)S.size() - 1, s.ax, s.az, s.bx, s.bz, half + walk + 1.5); } }
-  const auto pavement = [&](double x, double z) { double w = -1; for (uint32_t i : si.of(x, z)) { const auto& s = S[i]; double t; const double d = toSeg(x, z, s.ax, s.az, s.bx, s.bz, t); if (d < s.half + 0.1) return -1.0; if (d < s.half + s.walk + 1.2) w = std::max(w, d - s.half); } return w; };   // metres from the kerb; -1: no pavement
+  const auto pavement = [&](double x, double z) { double w = -1; for (uint32_t i : si.of(x, z)) { const auto& s = S[i]; double t; const double d = toSeg(x, z, s.ax, s.az, s.bx, s.bz, t); if (d < s.half + 0.1) return -1.0; if (d < s.half + s.walk + WALL_BACK) w = std::max(w, d - s.half); } return w; };   // metres from the kerb; -1: no pavement
   struct W { double ax, az, bx, bz, nx, nz, L; }; std::vector<W> walls; leaffall::Index wi;
   for (const PackedBuilding& b : td.buildings) {
     const size_t n = b.ring.size() / 2; if (n < 3 || b.minHeight.value_or(0) > 1.5) continue; double A = 0; for (size_t i = 0, j = n - 1; i < n; j = i++) A += b.ring[2 * j] * b.ring[2 * i + 1] - b.ring[2 * i] * b.ring[2 * j + 1];
@@ -54,7 +54,7 @@ inline Places places(const TileData& td, const std::vector<const PackedEdge*>& e
     const int look = food ? (const int[]){0, 1, 5, 6, 2, 3, 5, 1}[(int)(r() * 7.99)] : (const int[]){2, 4, 7, 0, 3, 6, 7, 2}[(int)(r() * 7.99)]; const double yaw = std::atan2(w->nx, w->nz), side = r() < 0.5 ? -1 : 1, off = 1.25 + 0.9 * r(); const bool two = r() < PAIR;
     for (int k = 0; k < (two ? 2 : 1); k++) { const double at = t * w->L + (k ? -side : side) * off, reach = look == 5 || look == 6 ? 0.62 : 0.36; if (at < reach || at > w->L - reach) continue; const double x = w->ax + (w->bx - w->ax) * at / w->L + w->nx * POT_OUT, z = w->az + (w->bz - w->az) * at / w->L + w->nz * POT_OUT; if (pavement(x + w->nx * 0.3, z + w->nz * 0.3) < 1.1) continue; bool hit = false; for (auto& q : taken) hit |= std::hypot(q[0] - x, q[1] - z) < q[2] + reach + 0.15; if (hit) continue; taken.push_back({x, z, reach}); potted(out.marks, look, x, up(x, z), z, yaw, r); out.pots++; }
   }
-  for (const W& w : walls) { leaffall::Rnd r = leaffall::seeded(w.ax * 31.7 + w.bz * 477.1); const int n = (int)(w.L * WALL_WEEDS * (0.3 + 1.4 * r()) + r()); for (int k = 0; k < n; k++) { const double at = 0.1 + r() * (w.L - 0.2), o = 0.015 + 0.05 * r() * r(), x = w.ax + (w.bx - w.ax) * at / w.L + w.nx * o, z = w.az + (w.bz - w.az) * at / w.L + w.nz * o, u = r(), q = 0.55 + 0.7 * r(); const int g = u < 0.30 ? WEED : u < 0.55 ? WEED_B : u < 0.75 ? SORREL : u < 0.90 ? DANDELION : u < 0.96 ? NETTLE : FERN_B; const double f = g == FERN_B ? 0.4 : g == SORREL ? 1.8 : 1; out.marks.push_back({fine::GREEN + g, x, up(x, z), z, r() * 6.2832, {1, 1, 1}, {1, 1, 1}, q * f, q * f}); out.weeds++; } }
+  for (const W& w : walls) { leaffall::Rnd r = leaffall::seeded(w.ax * 31.7 + w.bz * 477.1); const int n = (int)(w.L * WALL_WEEDS * (0.3 + 1.4 * r()) + r()); for (int k = 0; k < n; k++) { const double at = 0.1 + r() * (w.L - 0.2), o = 0.015 + 0.05 * r() * r(), x = w.ax + (w.bx - w.ax) * at / w.L + w.nx * o, z = w.az + (w.bz - w.az) * at / w.L + w.nz * o, u = r(), q = 0.55 + 0.7 * r(); const int g = u < 0.30 ? WEED : u < 0.55 ? WEED_B : u < 0.75 ? SORREL : u < 0.90 ? DANDELION : u < 0.96 ? NETTLE : FERN_B; const double f = g == FERN_B ? 0.4 : g == SORREL ? 3.4 : g == WEED ? 2.2 : g == WEED_B ? 2.6 : g == NETTLE ? 2.0 : 1.3; out.marks.push_back({fine::GREEN + g, x, up(x, z) + 0.01, z, r() * 6.2832, {1, 1, 1}, {1, 1, 1}, q * f, q * f}); out.weeds++; } }
   return out;
 }
 } }

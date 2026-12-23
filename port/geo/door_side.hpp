@@ -42,7 +42,8 @@ inline void wall(const WallPlan& w, const FacadePlan& plan, double seed, double 
     if (paris) { const double at = wallAt(e) ? e : q; if (wallAt(at)) put(fine::NUMBER_PARIS, at, y + 2.15, .03, {no / 1000, 0, 0}); if (wallAt(e)) put(fine::DOOR_PHONE, e, y + 1.22, .03); if (gate) for (double k : {-1.0, 1.0}) if (r() < .75) put(r() < .5 ? fine::GUARD_IRON : fine::GUARD_STONE, t + k * (hw + .04), foot(t + k * hw), .05); if (r() < DS_SCRAPER && wallAt(q)) put(fine::SCRAPER, q, foot(q), .02); }
     else { if (wallAt(e)) { put(fine::NUMBER_SF, e, y + 1.85, .03, {no / 1000, 0, 0}); put(fine::DOOR_PHONE, e, y + 1.15, .03); } if (r() < DS_BOX && wallAt(q)) put(fine::LETTER_BOX, q, y + 1.0, .03, one(BOXES)); }
     if (r() < (paris ? DS_LAMP * .5 : DS_LAMP * 2)) for (double k : {-1.0, 1.0}) if (wallAt(t + k * (hw + .30))) put(fine::DOOR_LAMP, t + k * (hw + .30), y + (paris ? 2.45 : 2.10), .04);
-    if (r() < (paris ? DS_POTS : DS_POTS * 2) && y - foot(t) < .3 && !gate) { const int k = r() < .5 ? fine::DOOR_POT : fine::DOOR_BUSH; const fine::Tint p = r() < .5 ? fine::Tint{.48, .24, .14} : fine::Tint{.16, .17, .18}; for (double q2 : {-1.0, 1.0}) if (wallAt(t + q2 * (hw + .42))) put(k, t + q2 * (hw + .42), foot(t + q2 * (hw + .42)), .27, p, p, .9 + .3 * r()); }
+    if (const double up = y - foot(t), aside = up < .3 ? .42 : .80; r() < (paris ? DS_POTS : DS_POTS * 2) && up < (paris ? .3 : 1.7) && !gate) {   // (San Francisco: beside the steps)
+      const int k = r() < .5 ? fine::DOOR_POT : fine::DOOR_BUSH; const fine::Tint p = r() < .5 ? fine::Tint{.48, .24, .14} : fine::Tint{.16, .17, .18}; for (double q2 : {-1.0, 1.0}) if (wallAt(t + q2 * (hw + aside))) put(k, t + q2 * (hw + aside), foot(t + q2 * (hw + aside)), .27, p, p, .9 + .3 * r()); }
     taken.push_back({t - hw - .7, t + hw + .7});
   }
   // the rain pipe, near one end of the front, as high as the wall

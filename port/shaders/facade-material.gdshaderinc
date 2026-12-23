@@ -552,6 +552,7 @@ void fragment() {
   float gcode = floor((kindV - kindInt) * 8192.0 + 0.5) - 1.0;
   vec3 glassTint = gcode < 0.0 ? vec3(1.0)
     : vec3(floor(gcode / 256.0), mod(floor(gcode / 16.0), 16.0), mod(gcode, 16.0)) / 15.0;
+  float foSide = 0.0, foAO = 1.0, foSun = 1.0, foSill = 0.0; vec3 foN = vec3(0.0), foP = vec3(0.0);   // (from the pixel's place on the wall to where its light is asked)
   vec4 albedo = mix(w, a, step(0.5, kindInt));
   bool told = vTint.r > 8.5 && kindInt > 0.5 && kindInt < 1.5;   // a pane of a drawn shopfront (geo/shopfront.hpp): its colour says which room is behind it
 #if GRASS_AREAS > 0
@@ -605,8 +606,7 @@ void fragment() {
   vec3 paneU = abs(wdet) > 1e-14 ? (wpx * wuy.y - wpy * wux.y) / wdet : vec3(1.0, 0.0, 0.0);
   float winR = windowNo() > 0.5 ? fHash(vec2(windowNo(), 7.0)) : kindInt > 0.5 ? fHash(floor(wc.xz * 2.0) + floor(wc.y * 2.0) * vec2(17.0, 31.0))
                              : fHash(floor(vUV) + vFoot.y * 97.0);
-  float foSide = 0.0, foAO = 1.0, foSun = 1.0, foSill = 0.0; vec3 foN = vec3(0.0), foP = vec3(0.0);   // (from the pixel's place on the wall to where its light is asked)
-#if FACADE_DETAIL > 1 && PAGE_ARRAY == 0
+#if FACADE_DETAIL > 0 && PAGE_ARRAY == 0
   // WINDOW DEPTH: every painted window, shop front and gate stands back in the wall (facade-openings.gdshaderinc: where its opening is, how deep). The eye's ray goes in through the opening:
   // it meets a jamb, the head or the sill, which are the wall's own stuff turned to their own side, or the window at the back. The sun comes in the same way, so the reveal throws its shadow.
   vec2 foC = vec2(0.0); { vec2 q = clamp(floor(gcell), vec2(0.0), G_ATLAS - 1.0); foC = foCell(int(q.y * G_ATLAS.x + q.x)); }
@@ -779,7 +779,7 @@ void fragment() {
           float cover = clamp(0.62 + 0.75 * (mix(s1, s2, patch_) - 0.35), 0.0, 1.0);
           interior = mix(vec3(0.20, 0.20, 0.19), vec3(0.74, 0.73, 0.69), cover); 
           float pr = vUV.y; vec2 sheet = vec2(vTint.g / 0.62 + pr * 5.0, vTint.b / 0.85), si = floor(sheet), sq = fract(sheet); float sh = fract(sin(dot(si, vec2(12.9898, 78.233)) + pr * 40.0) * 43758.5), lap = min(min(sq.x, 1.0 - sq.x) * 0.62, min(sq.y, 1.0 - sq.y) * 0.85);
-          if (pr > 0.72) { vec2 bq = vec2(vTint.g / 1.22 + pr * 5.0, vTint.b); float gr = fNoise(vec2(bq.y * 1.3 + floor(bq.x) * 7.0, fract(bq.x) * 34.0 + 4.0 * fNoise(vec2(bq.y * 0.8, bq.x)))); interior = vec3(0.60, 0.45, 0.28) * (0.72 + 0.42 * gr) * smoothstep(0.0, 0.012, min(fract(bq.x), 1.0 - fract(bq.x))) * mix(1.0, 0.86, step(0.5, fract(sin(floor(bq.x) * 91.7) * 437.5))); }   // boards: it is being fitted out
+          if (pr > 0.72) { vec2 bq = vec2(vTint.g / 1.22 + pr * 5.0, vTint.b); float gr = fNoise(vec2(bq.y * 1.3 + floor(bq.x) * 7.0, fract(bq.x) * 34.0 + 4.0 * fNoise(vec2(bq.y * 0.8, bq.x)))); gr = 0.45 * gr + 0.55 * fNoise(vec2(bq.y * 3.1 + 5.0, fract(bq.x) * 120.0 + 6.0 * gr)); interior = vec3(0.54, 0.43, 0.29) * (0.80 + 0.26 * gr) * smoothstep(0.0, 0.012, min(fract(bq.x), 1.0 - fract(bq.x))) * mix(1.0, 0.86, step(0.5, fract(sin(floor(bq.x) * 91.7) * 437.5))); }   // boards: it is being fitted out
           else if (pr > 0.38) interior = (pr > 0.58 ? vec3(0.66, 0.65, 0.60) * (0.86 + 0.14 * step(0.45, fNoise(vec2(sheet.x * 40.0, floor(vTint.b * 70.0))))) : vec3(0.55, 0.40, 0.25)) * (0.80 + 0.22 * sh) * (0.90 + 0.16 * fNoise(vTint.gb * vec2(9.0, 5.0) + sh * 20.0)) * (0.72 + 0.28 * smoothstep(0.0, 0.02, lap));   // brown paper, or old newspapers
 shopIMk = 0.0;
         } else {
@@ -818,7 +818,8 @@ shopIMk = 0.0;
     // the room by day is lit through its own pane, a shop by its lamps as well; both then stand behind a mirror of the street
     vec3 toEye = -view, tgl = gcode < 0.0 ? vec3(1.0) : mix(vec3(1.0), glassTint * GLASS_SKY_GAIN, GLASS_SKY_MIX);
     float shopOn = max(shopP, shopIMk * step(paneY, 5.0));
-    vec3 inL = tr_lin(interior) * (tr_ambient(vWorld, n) * 2.6 + tr_sun * 0.25 * max(dot(n, tr_sunDir), 0.0) + shopOn * tr_unexpose * mix(0.30, 0.62, night)) * mix(1.0, step(0.5, shopOn) * (told && vTint.r < 9.5 ? 0.12 : 1.0), night);
+    bool deadPane = told && vTint.r < 9.5;   // paper, boards, whitewash: a surface in the street's light, no room with lamps
+    vec3 inL = tr_lin(interior) * (tr_ambient(vWorld, n) * (deadPane ? 1.2 : 2.6) + tr_sun * (deadPane ? 0.8 : 0.25) * max(dot(n, tr_sunDir), 0.0) + (deadPane ? night : 1.0) * shopOn * tr_unexpose * mix(0.30, 0.62, night)) * mix(1.0, step(0.5, shopOn) * (told && vTint.r < 9.5 ? 0.12 : 1.0), night);
 
     /*
      * After dark, some of the windows are on.

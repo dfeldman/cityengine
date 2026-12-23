@@ -16,7 +16,7 @@ namespace conform {
 TUNE(bool, ON, true);
 TUNE(double, NEAR, 0.05);    // metres a layer may leave the ground beside and on a street
 TUNE(double, WIDE, 0.2);     // the same away from streets
-TUNE(double, PAVED, 0.1);    // and the pavement, whose layer is wide and lies .17 over it
+TUNE(double, PAVED, 0.05);    // and the pavement, whose layer is wide and lies .17 over it
 TUNE(double, LEAST, 1.5);     // no edge shorter than this is cut (the crease of an embankment would be cut for ever)
 TUNE(int, PASSES, 5);
 TUNE(double, STEEP, 1.6);     // an edge steeper than this is a bank's or a wall's face (refine_walls.hpp made it): left alone

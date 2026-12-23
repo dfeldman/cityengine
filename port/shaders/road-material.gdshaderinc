@@ -731,7 +731,7 @@ void fragment() {
     puddle = smoothstep(0.52, 0.74, vnoise(vWorld.xz * 0.45) + tWorn * 0.18 - tVerge * 0.25);
     base *= mix(1.0, mix(0.52, 0.34, puddle), wetness);
 #else
-    puddle = wet_puddle(vWorld.xz, gutter);
+    puddle = wet_puddle(vWorld.xz, gutter - 0.35 * (1.0 - marked));   // (less on a pavement: it is laid to drain)
     // wet asphalt is darker than dry asphalt everywhere, and darkest where it is deepest
     base *= mix(1.0, mix(0.60, 0.38, puddle), wetness);
 #endif

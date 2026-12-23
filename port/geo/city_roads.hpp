@@ -113,11 +113,13 @@ inline std::function<bool(double, double, double, double, double)> kerbTest(City
   };
 }
 
+TUNE(bool, BAYS_BY_PIECE, true);
 struct KerbBay { double side; double s; std::vector<CityPoint> pts; };
 // city.ts:2157 PARIS'S KERB BAYS
 inline std::vector<KerbBay> kerbBays(City& c, const PackedEdge& e) {
+  // BAYS_BY_PIECE false: the pieces of a street cut at tile edges all got the bays of whichever was built first, and their cars stood at the height of the other pieces' nearest end: a flat row in the air where the street dips (Quai de Bercy)
   // (the TS caches by e.id, empty results too, set BEFORE the early returns: a long way's later pieces get the first built piece's bays)
-  auto& slot = c.bayCache[e.id];
+  auto& slot = c.bayCache[e.id][BAYS_BY_PIECE && e.points.size() > 1 ? std::array<double, 3>{e.points[0], e.points[1], (double)e.points.size()} : std::array<double, 3>{}];
   if (slot) return *std::static_pointer_cast<std::vector<KerbBay>>(slot);
   slot = std::make_shared<std::vector<KerbBay>>();
   auto& out = *std::static_pointer_cast<std::vector<KerbBay>>(slot);

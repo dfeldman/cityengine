@@ -3,11 +3,13 @@
 #define UL_BLOCK vec2(1.15, 0.52)
 #define UL_FOOT 0.85        // the smooth course at the foot, m
 #define UL_JOINT 0.014
-void ulLook(vec3 c, vec3 p, vec3 n, vec2 uv, vec2 ux, vec2 uy, vec3 gx, vec3 gy, inout TrMat m, inout vec3 nb) {
+void ulLook(float kind_, vec3 c, vec3 p, vec3 n, vec2 uv, vec2 ux, vec2 uy, vec3 gx, vec3 gy, inout TrMat m, inout vec3 nb) {
   float lum = dot(c, vec3(0.3, 0.59, 0.11)), big = tr_noise(p.xz * 0.23 + p.y * 0.31), mid = tr_noise(p.xz * 1.1 + vec2(p.y * 0.9, 3.0)), rough = 0.9; vec3 alb = tr_lin(c), T, B; tr_face(n, T, B);
   bool vault = uv.x > 50.0, iron = c.b > c.r * 1.03 && lum < 0.62, up = n.y > 0.6, under_ = n.y < -0.5 || vault, pale = !iron && c.r > c.b * 1.08 && (lum > 0.44 || vault);
+  bool big_ = kind_ > 1.5; float hue = max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b)), rust_ = under_ ? 0.55 : 0.4;   // a landmark bridge: every colour is paint on steel (Golden Gate orange, the Bay Bridge's silver, green footbridges), its warm grey is cast concrete
+  if (big_) { pale = false; iron = !up && (hue > 0.16 || c.b > c.r * 1.03); rust_ = c.r > c.b * 1.5 && lum < 0.42 ? 0.75 : under_ ? 0.3 : 0.14; }
   vec2 q = vec2(dot(p, T), dot(p, B)), qx = vec2(dot(gx, T), dot(gx, B)), qy = vec2(dot(gy, T), dot(gy, B));
-  if (iron) { TrGround g = tr_steel(under_ ? vec2(2.4, 1.6) : vec2(2.4, 1.1), under_ ? 0.55 : 0.4, q, qx, qy, 0.3); tr_onto(g, 1.0, 1.0, T, B, alb, nb, rough); m.alb = alb * (0.85 + 0.25 * big); m.rough = rough; return; }
+  if (iron) { TrGround g = tr_steel(under_ ? vec2(2.4, 1.6) : vec2(2.4, 1.1), rust_, q, qx, qy, 0.3); tr_onto(g, 1.0, 1.0, T, B, alb, nb, rough); m.alb = alb * (0.85 + 0.25 * big); m.rough = rough; return; }
   if (up) { bool tar = lum < 0.27; tr_lay(tar ? M_ASPHALT_COARSE : M_CONC_STAIN, 0.0, 0.8, 0.5, 0.0, 0.0, p, gx, gy, n, alb, nb, rough); m.alb = alb * (0.85 + 0.25 * big); m.rough = rough; return; }
   if (under_) {   // from below: soot, water marks with a rim of lime, rust under them
     if (vault) { vec2 v = vec2(uv.y, uv.x - 100.0); TrGround g = tr_blocks(M_LIME_WORN, UL_BLOCK, 1, UL_JOINT, v, vec2(ux.y, ux.x), vec2(uy.y, uy.x), 0.7); vec3 side = normalize(cross(n, vec3(0.0, 1.0, 0.0)) + vec3(1e-4, 0.0, 0.0)); tr_onto(g, 1.0, 0.9, side, normalize(cross(side, n)), alb, nb, rough); }

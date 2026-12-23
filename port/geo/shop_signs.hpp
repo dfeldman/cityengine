@@ -174,9 +174,10 @@ inline bool blade(MeshBuilder& out, const letters::Glyphs& G, const Place& W, co
   const V3 iron{0.07, 0.07, 0.075}; const uint32_t h = s.seed; const auto dice = [&](uint32_t k) { return shop_wish::chance(h, k * 7919u + 13u); };
   // a plate: its outline in (out, up) about the middle, two faces and a rim
   const auto plate = [&](const std::vector<std::array<double, 2>>& o, const V3& c, const V3& rim, double k, double th) {
+    const bool tube = std::floor((-k - 1) / 262144) == TUBE;   // (a tube whose uv runs is taken for a letter and cut out: the chemist's cross was black)
     for (size_t i = 0; i < o.size(); i++) { const auto& a = o[i]; const auto& b = o[(i + 1) % o.size()];
       if (i % 2 == 0) { const auto& e = i + 1 < o.size() ? o[(i + 2) % o.size()] : o[0]; const std::array<V2, 4> U{V2{0, 0}, V2{a[0] / r, a[1] / r}, V2{b[0] / r, b[1] / r}, V2{e[0] / r, e[1] / r}};
-        for (const double sd : {th, -th}) out.quad({P(xc, yc, sd), P(xc + a[0], yc + a[1], sd), P(xc + b[0], yc + b[1], sd), P(xc + e[0], yc + e[1], sd)}, sd > 0 ? u : mu, U, c, k); }
+        for (const double sd : {th, -th}) out.quad({P(xc, yc, sd), P(xc + a[0], yc + a[1], sd), P(xc + b[0], yc + b[1], sd), P(xc + e[0], yc + e[1], sd)}, sd > 0 ? u : mu, tube ? UV0 : U, c, k); }
       const double ex = b[0] - a[0], ey = b[1] - a[1], l = std::hypot(ex, ey); if (l < 1e-6) continue; out.quad({P(xc + a[0], yc + a[1], -th), P(xc + b[0], yc + b[1], -th), P(xc + b[0], yc + b[1], th), P(xc + a[0], yc + a[1], th)}, {W.nx * ey / l, -ex / l, W.nz * ey / l}, UV0, rim, code(PAINT)); }
   };
   V3 behind{0.75, 0.05, 0.05};   // (the plate's colour, for the letters' edges)
@@ -186,7 +187,7 @@ inline bool blade(MeshBuilder& out, const letters::Glyphs& G, const Place& W, co
     return true;
   };
   if (cross) { const double a = r * 0.36; const auto one = [&](double f, const V3& c, double k, double th) { const double R = r * f, A = a * f; plate({{-A, -R}, {A, -R}, {A, R}, {-A, R}}, c, iron, k, th); plate({{-R, -A}, {-A, -A}, {-A, A}, {-R, A}}, c, iron, k, th); plate({{A, -A}, {R, -A}, {R, A}, {A, A}}, c, iron, k, th); };
-    one(1, V3{0.03, 0.10, 0.06}, code(HALO_FACE, V3{0.1, 1, 0.35}), 0.05); one(0.86, V3{0.10, 0.85, 0.32}, code(TUBE), 0.058); one(0.66, V3{0.03, 0.16, 0.08}, code(PAINT), 0.063); }
+    one(1, V3{0.03, 0.10, 0.06}, code(HALO_FACE, V3{0.1, 1, 0.35}), 0.05); one(0.86, V3{0.10, 0.85, 0.32}, code(TUBE, V3{0.1, 1, 0.35}), 0.058); one(0.66, V3{0.03, 0.16, 0.08}, code(PAINT), 0.063); }
   else if (carotte) { const double w = r * 0.5; plate({{0, -r}, {w, 0}, {0, r}, {-w, 0}}, V3{0.75, 0.05, 0.05}, iron, code(BOX_FACE), 0.06); plate({{0, -r * 0.86}, {w * 0.82, 0}, {0, r * 0.86}, {-w * 0.82, 0}}, V3{0.80, 0.07, 0.06}, iron, code(BOX_FACE), 0.064); word("TABAC", w * 1.35, 0.16, V3{0.97, 0.95, 0.9}, LIT_LETTER, 0.066, NARROW); }
   else {
     std::vector<std::array<double, 2>> o; const double pick = dice(33); const bool neon = s.sign.shape == shop_wish::Sign::Neon;

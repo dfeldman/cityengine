@@ -109,7 +109,7 @@ inline shop_wish::Sign signOf(const shop_wish::Span& s, const Design& d, bool pa
   if (d.awn > 0.6 && b - a > 1.8 && dice(h, 34) < VALANCE_NAME) g.valance = VALANCE_H;
   if (!s.shut && !paris && b - a > 2.4 && dice(h, 35) < (isTheatre(s) ? 1.0 : s.trade == "hall-lobby" ? (double)TALL_HOTEL : isOf(s.trade, {"bar", "diner", "chinese", "pizza", "liquor"}) ? (double)TALL_SF : 0.0)) { g.tall = 1; g.blade = false; }
   if (d.hood > 0) { const auto f = hoodFront(lo - 0.07, hi + 0.12); const bool pale = d.cloth[1] > 0.5; g = S(); g.shape = S::Cloth; g.hood = d.hood; g.t = (a + b) / 2; g.y = (lo - 0.05 + f[1] - 0.03) / 2; g.hh = (f[1] - 0.03 - (lo - 0.05)) / 2; g.hw = (b - a) / 2 - 0.12; g.back = d.cloth; g.face = faceOf(s, paris);
-    g.ink = pale ? brandInk(h) : dice(h, 21) < 0.35 ? V3d{0.83, 0.68, 0.34} : V3d{0.95, 0.93, 0.88}; g.glow = false; return g; }
+    g.ink = pale ? mul(brandInk(h), 0.5) : dice(h, 21) < 0.35 ? V3d{0.83, 0.68, 0.34} : V3d{0.95, 0.93, 0.88}; g.glow = false; return g; }
   if (isTheatre(s) && !s.shut && b - a > 2.3 && band > 0.45) { g.marquee = 1; g.blade = false; return g; }   // (it carries the name: no other sign under it)
   a += SIGN_IN; b -= SIGN_IN + (g.blade || g.tall > 0 ? 0.2 : 0); if (b - a < 0.8 || band < 0.26) return g;
   static const V3d gold{0.83, 0.68, 0.34}, white{0.95, 0.93, 0.88}, black{0.06, 0.06, 0.065};

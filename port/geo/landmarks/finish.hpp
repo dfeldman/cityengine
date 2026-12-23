@@ -105,6 +105,18 @@ inline void finishLandmark(const std::string& proc, MeshBuilder& mb) {
   }
 }
 
+/** how worn a building is, in the surface id's fraction: +0.3 of a step old, -0.3 new, nothing as most (shaders/cartoon-material-static.gdshaderinc vSurface, lmWear). Last of all, after reliefLandmark: the ids are compared exactly before.
+ *  A new wall whose material is only guessed (id 0) cannot say so. */
+TUNE(double, FINISH_WEAR, 0.3);
+inline void finishWear(const std::string& proc, MeshBuilder& mb) {
+  static const std::unordered_map<std::string, int> W = [] { std::unordered_map<std::string, int> w; const auto put = [&](int k, std::initializer_list<const char*> names) { for (const char* n : names) w[n] = k; };
+    put(1, {"notreDameFull", "conciergerie", "hotelDeCluny", "saintGervais", "saintMerri", "saintPaul", "sainteChapelle", "tourSaintJacques", "hotelDeSens", "saintDenysPortico", "flamelHouse", "placeVosges", "hotelLambert", "saintSulpice", "carmesChurch", "saintMedard", "saintPierreMontmartre", "collegeDesBernardins", "chapelleVincennes",
+            "valDeGrace", "salpetriere", "chapelleSalpetriere", "menagerieHouse", "bateauLavoir", "arenesWestWall", "lesFrigos", "sutroParapet", "municipalPier", "torpedoAssembly_YBI", "portalsOfThePast", "coitTower", "graceCathedral", "pier31", "pier48", "pier26", "fortMasonBlock", "orguesDeFlandre", "orguesBloc", "moulinRouge"});
+    put(-1, {"operaBastille", "fondationLouisVuitton", "louvrePyramid", "louvreInverted", "millenniumTower", "salesforceTower", "mosconeWest", "fremont181", "parc55", "bnfTower", "institutMondeArabe", "tribunal", "daviesWard", "visaMissionRock", "fourFiftySixMontgomery", "curialTower", "mobilierNational", "oneOhOneCalifornia", "fiveFiveFiveCalifornia"});
+    return w; }();
+  const auto it = W.find(proc); if (it == W.end()) return; for (size_t i = 3; i < mb.colors.size(); i += 4) { double& a = mb.colors[i]; if (a >= 0.38 || (it->second < 0 && a < 1e-6)) continue; a += it->second * FINISH_WEAR / 64.0; }
+}
+
 /** a bridge has no windows: its cool dark faces are painted iron, not glass (the shader would take an upright one for a pane) */
 inline void finishBridge(MeshBuilder& mb) {
   static const bool off = std::getenv("GP_NOFINISH") != nullptr; if (off) return;

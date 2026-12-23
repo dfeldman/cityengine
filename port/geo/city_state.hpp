@@ -379,7 +379,7 @@ class City {
   std::vector<WaterBody> water;                       // pkg.water = wholeWater(pkg)
   std::set<std::string> off;                          // omit(): sections to leave out ('grade' is read here)
   std::vector<Retype> retypes;                        // city.ts:2753
-  std::map<double, std::shared_ptr<void>> bayCache;   // city.ts:2155 bayCache, keyed by edge id: SHARED by every piece of a split way, across tiles (type-erased: city_roads.hpp)
+  std::map<double, std::map<std::array<double, 3>, std::shared_ptr<void>>> bayCache;   // (the port keeps each piece's own: BAYS_BY_PIECE)   // city.ts:2155 bayCache, keyed by edge id: SHARED by every piece of a split way, across tiles (type-erased: city_roads.hpp)
   // city.ts:2138,2278: what the game / landmarks set (empty on a fresh City, as in the tile-section golden)
   struct PavedGround { std::vector<XZ> ring; double x0 = 0, x1 = 0, z0 = 0, z1 = 0; };
   std::vector<PavedGround> pavedGrounds;

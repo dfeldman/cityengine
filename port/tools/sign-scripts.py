@@ -28,6 +28,11 @@ WORDS = {
 ASIA = {'chinese', 'noodle', 'noodles', 'dumpling', 'dumplings', 'cantonese', 'sichuan', 'bubble_tea', 'fondue', 'asian', 'vietnamese', 'japanese', 'sushi', 'ramen', 'udon', 'korean', 'thai', 'taiwanese', 'dim_sum', 'hotpot', 'hot_pot'}
 QUARTERS = {'san-francisco': [(37.7955, -122.4070, 420), (37.7826, -122.4650, 900), (37.7638, -122.4750, 1100), (37.7535, -122.4900, 1500), (37.7424, -122.4850, 1200), (37.7853, -122.4297, 260), (37.7240, -122.4350, 900)],     # Chinatown, Clement, Irving, Noriega, Taraval, Japantown, the outer Mission
             'paris-centre': [(48.8235, 2.3640, 750), (48.8718, 2.3785, 420), (48.8650, 2.3570, 260), (48.8672, 2.3355, 330), (48.8722, 2.3550, 380), (48.8835, 2.3590, 420), (48.8850, 2.3510, 420)]}       # Ivry and Choisy, Belleville, Arts et Métiers, Sainte-Anne, Faubourg Saint-Denis, la Chapelle, Goutte d'Or
+# shops of the Chinese quarters that the map does not name in Chinese: a trade word where the Latin name itself reads as Chinese (traditional characters, as they stand there)
+TRADE_ZH = {'chinese': ['酒家', '餐廳', '餐館'], 'asian': ['餐館'], 'diner': ['餐廳', '小食'], 'restaurant': ['餐館', '酒家'], 'corner': ['雜貨', '海味', '參茸海味'], 'epicerie': ['雜貨', '食品'], 'bakery': ['餅家'], 'patisserie': ['餅家'], 'pharmacy': ['藥房'], 'pharmacie': ['藥房'], 'boutique': ['禮品', '百貨'], 'gallery': ['藝術'],
+  'books': ['書局'], 'laundromat': ['洗衣'], 'coffee': ['茶餐廳', '咖啡'], 'cafe': ['咖啡'], 'florist': ['花店'], 'fleuriste': ['花店'], 'mode': ['時裝'], 'optician': ['眼鏡'], 'liquor': ['酒莊'], 'salon-the': ['茶莊']}   # restaurant, dining hall, eating house, snacks, groceries, dried seafood, ginseng and dried seafood, foods, cakes, chemist, gifts, general goods, art, books, washing, tea-restaurant, coffee, flowers, clothes, glasses, wine, tea
+READS_ZH = re.compile(r"\\b(china|chinese|chinatown|golden|dragon|jade|lucky|hong|kong|canton\\w*|lee|li|wong|wang|wing|wah|fat|lai|sun|fung|yee|ming|tai|shing|cheng|chan|chang|chow|chin|chung|dim|sum|ginseng|herbs?|oriental|orient\\w*|asian?|pearl|bamboo|phoenix|lotus|panda|peking|beijing|shanghai|taiwan|wo|ho|hing|hang|kee|sang|yuen|yin|fong|kwong|man|mow|kwan|lung|tung|ping|king|great wall|new hop|hop|sing|tong|tang|chen|yi|wei|loi|went|sam|ying|mei|hua|fook|fu|tsing|trading|import\\w*|gem|empress|imperial|pagoda|wok|noodle\\w*|dumpling\\w*|tea)\\b".replace('\\\\', '\\'), re.I)
+ZH_QUARTERS = {'san-francisco': [(0, .9), (1, .6), (2, .6), (3, .6), (4, .5)], 'paris-centre': [(0, .75), (1, .5)]}   # (which of QUARTERS, what share)
 def norm(s): s = unicodedata.normalize('NFKD', s.lower()); return re.sub(r'[^a-z0-9]', '', ''.join(c for c in s if not unicodedata.combining(c)))
 def chance(*k): return int(hashlib.md5('|'.join(map(str, k)).encode()).hexdigest()[:8], 16) / 2**32
 def shops(f):
@@ -111,6 +116,12 @@ def main():
             s = min(c)[1]; k = (s[0], s[1]); lang = 'zhs' if t[0] == 'zh' and chance(q['name'], 's') < .45 else t[0]
             if k in got and got[k][1] >= t[2]: continue
             got[k] = ((lang, t[1]), t[2]); listing.append((city, q['name'], *t))
+        for sx, sz, trade, name in S:       # (after the map's: only who has no line yet)
+            if (sx, sz) in got or trade not in TRADE_ZH or name and not READS_ZH.search(name): continue
+            x, y = sx / 100 / kx + lo, la - sz / 100 / kz
+            for qi, share in ZH_QUARTERS[city]:
+                a, b, r = QUARTERS[city][qi]
+                if math.hypot((x - b) * kx, (y - a) * kz) < r and chance(name, sx, sz, 'zh') < share * (1 if name else .5): W = TRADE_ZH[trade]; t = W[int(chance(name, sx, 'tw') * len(W))]; got[sx, sz] = (('zh', t), 1); listing.append((city, name, 'zh', t, 1)); stats[city, 'by its Latin name', 'zh'] += 1; break
         cities[city] = [[*k, lines.setdefault(v[0], len(lines)), v[1]] for k, v in sorted(got.items())]
     # the page: single characters, then strips; rows by height
     pics, need = {}, {}

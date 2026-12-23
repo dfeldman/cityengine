@@ -107,3 +107,11 @@ San Francisco: red and blue OPEN neon, common. Paris: NO neon OUVERT except now 
 - [ ] Kerb of granite blocks with joints, asphalt patch lighter than the rest, bits of dirt at the foot of the kerb.
 - Theirs is weak: the left window is a grey smear; people stand in dark suits.
 Where: San Francisco: Stockton and Grant in Chinatown, Clement, Irving, also Spanish on Mission and 24th, Japanese on Post and Buchanan. Paris: avenue d'Ivry and de Choisy, Belleville, rue Sainte-Anne (Japanese), rue du Faubourg Saint-Denis (Turkish, Indian), Barbes and la Goutte d'Or (Arabic, African shops). Fruit stands before ordinary Paris grocers everywhere (striped awning over them, wooden crates, slates with the price in chalk).
+
+## How bikenyc does landmarks (read in its code, 23 December 2026; ideas only)
+- 66 named places built by hand in code, in files per neighbourhood loaded as one rides near: about 20 real buildings (World Trade Center 3, 4, 7, performing arts centre, Oculus, spiral museum, great museum in the park, St Paul's Chapel, a white marble church, the Times Square ball tower, a few slabs), the rest small places: gardens, playgrounds, courts, bridges in the park, piers.
+- Not in the list, no name found in the code: Empire State, Chrysler, Flatiron. They seem to go through the ordinary house rules (footprint parts, heights, year, use, wall colour from open data). Not checked in a picture.
+- Each: position, turn, radius, height, the building numbers it replaces, and one build function with three levels. The function speaks a small kit: prism with taper, dome, spire, lathe, sweep, cornice by profile, arched wall openings with thickness, railing, roof by kind.
+- **Every part names a surface from the same scanned library as streets and furniture (stone.sandstone, stone.marble, bronze, gold...) with a tint and a "wear" number.** That is why they do not look like toys: same materials, same light, same dirt as the house next door.
+- Far away: a separate file, 12 squares, 472,000 triangles, only position, facing, paint and window bays.
+- For us: our builders have more landmarks and more shape; give each part a named scanned surface + wear (relief.hpp goes that way), and spend care on small places at street level, not only monuments.

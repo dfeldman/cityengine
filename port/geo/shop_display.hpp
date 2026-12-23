@@ -41,9 +41,10 @@ inline void glass(MeshBuilder& out, const letters::Glyphs& G, const shop_signs::
 
   // ---- behind the glass, the farthest first: a card's quad is the part of the pane it can be seen through
   { const size_t m0 = out.vertexCount();
+    int cards = 0;   // (each card a hair before the last: in one plane they flickered through each other)
     const auto near = [&](const std::array<double, 2>& w, double t, double foot, int id, double depth) {
       const Thing& T = THINGS()[(size_t)id]; const double r = T.size / 2 + depth * 1.3, x0 = std::max(w[0], t - r), x1 = std::min(w[1], t + r), y0 = std::max(s.sill, foot - depth * 0.7), y1 = T.hangs ? s.head : std::min(s.head, foot + T.size + depth * 0.7); if (x1 - x0 < 0.15 || y1 - y0 < 0.1) return;
-      quad(x0, x1, y0, y1, 0.003, V3{1, 1, 1}, -(1 + (double)NEAR * 262144 + id + 32 * std::lround(T.size * 20) + 2048 * std::lround(depth * 20) + (T.hangs ? 65536 : 0)), x0 - t, x1 - t, y0 - foot, y1 - foot); };
+      quad(x0, x1, y0, y1, 0.0026 + 0.0004 * (cards++ % 8), V3{1, 1, 1}, -(1 + (double)NEAR * 262144 + id + 32 * std::lround(T.size * 20) + 2048 * std::lround(depth * 20) + (T.hangs ? 65536 : 0)), x0 - t, x1 - t, y0 - foot, y1 - foot); };
     size_t nth = (size_t)(dice(96) * 7);
     for (const auto& w : part) { const double L = w[1] - w[0]; if (L < 0.7) continue; const double mid = (w[0] + w[1]) / 2;
       if (D.lamp >= 0) { const int n = L > 3.4 ? 2 : 1; for (int i = 0; i < n; i++) near(w, w[0] + L * (i + 0.5) / n, F + 1.9, D.lamp, 0.7); }

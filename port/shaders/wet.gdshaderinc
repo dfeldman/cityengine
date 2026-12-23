@@ -10,7 +10,7 @@ const float WET_LAMP = 1.5;        // the streaks under lamps and headlights
 const float WET_ROUGH = 0.30;      // the film's roughness, for those streaks; a puddle's
 const float WET_ROUGH_PUD = 0.10;
 const float WET_LAMP_MOST = 5.0;
-const float WET_LOW = 0.58;        // where water stands: the height of the noise at which a puddle begins, and how soon it is full
+const float WET_LOW = 0.61;        // where water stands: the height of the noise at which a puddle begins, and how soon it is full
 const float WET_BANK = 0.09;
 
 // how much water stands at a place, 0..1; gutter: 1 at the kerb
