@@ -7967,7 +7967,7 @@
   {
     "id": "concorde-city-marseille",
     "name": "Place de la Concorde: Marseille",
-    "asset": "lyon",
+    "asset": "concorde-body-lyon",
     "attach": {
       "to": "Place de la Concorde",
       "at": [
@@ -7978,12 +7978,30 @@
       "bearing": 50.7,
       "draped": true
     },
-    "height": 7.8,
+    "height": 4.68,
     "lodRanges": [
       70,
       650
     ],
-    "note": "Lyon, by the same sculptor, stands in for Marseille (no good model of its own); at the place landmark's own point, facing the obelisk; its height from that of its door."
+    "note": "The pavilion cut from Lyon's model, under Marseille's own figure (the row below); at the place landmark's own point, facing the obelisk; its height from that of its door."
+  },
+  {
+    "id": "concorde-city-marseille-figure",
+    "name": "Marseille (Petitot), Place de la Concorde",
+    "asset": "concorde-marseille",
+    "height": 2.75,
+    "range": 900,
+    "attach": {
+      "to": "Place de la Concorde",
+      "at": [
+        68,
+        4.66,
+        -121
+      ],
+      "bearing": 330.7,
+      "draped": true
+    },
+    "note": "the real figure (img2glb marseille) on the pavilion of its neighbour Lyon, whose own figure is cut off"
   },
   {
     "id": "concorde-city-lyon",
@@ -8030,7 +8048,7 @@
   {
     "id": "concorde-city-nantes",
     "name": "Place de la Concorde: Nantes",
-    "asset": "bordeaux",
+    "asset": "concorde-body-bordeaux",
     "attach": {
       "to": "Place de la Concorde",
       "at": [
@@ -8041,11 +8059,29 @@
       "bearing": 44.3,
       "draped": true
     },
-    "height": 7.8,
+    "height": 4.9,
     "lodRanges": [
       70,
       650
     ],
-    "note": "Bordeaux, by the same sculptor, stands in for Nantes (no good model of its own); at the place landmark's own point, facing the obelisk; its height from that of its door."
+    "note": "The pavilion cut from Bordeaux's model, under Nantes's own figure (the row below); at the place landmark's own point, facing the obelisk; its height from that of its door."
+  },
+  {
+    "id": "concorde-city-nantes-figure",
+    "name": "Nantes (Caillouette), Place de la Concorde",
+    "asset": "concorde-nantes",
+    "height": 2.75,
+    "range": 900,
+    "attach": {
+      "to": "Place de la Concorde",
+      "at": [
+        -85,
+        4.88,
+        -87
+      ],
+      "bearing": 44.3,
+      "draped": true
+    },
+    "note": "the real figure (img2glb nantes) on the pavilion of its neighbour Bordeaux, whose own figure is cut off"
   }
 ]

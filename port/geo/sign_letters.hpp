@@ -41,8 +41,10 @@ struct Glyphs {
   }
   /** a glyph of `style`, else of the plain sans (7), else null */
   const Glyph* get(int style, uint32_t cp) const {
+    if (style < 0 || style >= (int)styles.size()) { if (styles.size() < 8) return nullptr; style = 7; }   // (a page with fewer letterings, or none loaded)
     auto it = styles[(size_t)style].find(cp);
     if (it != styles[(size_t)style].end()) return &it->second;
+    if (styles.size() < 8) return nullptr;
     it = styles[7].find(cp);
     return it != styles[7].end() ? &it->second : nullptr;
   }

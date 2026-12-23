@@ -278,7 +278,9 @@ def main():
     shared |= {'port/assets/signs/letters.json'}  # the large name signs of both cities: also when no logged ride came by after they were added
     shared |= {'port/assets/credits/credits.html', 'docs/credits/paris-img2glb-statues.md'}  # the menu's credits page: no ride opens it
     lists['shared'] = shared
+    shared = lists['shared'] = {r for r in shared if not not_free(r)}
     for k in lists:
+        lists[k] = {r for r in lists[k] if not not_free(r)}
         if k != 'shared':
             lists[k] -= shared
     for k, v in sorted(lists.items()):

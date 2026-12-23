@@ -203,7 +203,7 @@ inline bool extras(MeshBuilder& out, const letters::Glyphs& G, const Place& W, c
   static const std::array<V3, 4> PLATE{V3{0.32, 0.04, 0.05}, V3{0.05, 0.10, 0.22}, V3{0.05, 0.20, 0.15}, V3{0.09, 0.08, 0.09}};
   const V3 tube = TUBES[(size_t)(shop_wish::chance(s.seed, 81) * 4) % 4], back = PLATE[(size_t)(shop_wish::chance(s.seed, 82) * 4) % 4];
   if (g.tall > 1) {   // the letters one under the other between two tubes
-    std::string w = s.trade == "hall-lobby" && s.kind != "theatre" ? "HOTEL" : signs::toUpper(name); if (w.rfind("THE ", 0) == 0) w = w.substr(4);
+    std::string w = s.trade == "hall-lobby" && s.kind != "theatre" && signs::toUpper(name).find("HOTEL") != std::string::npos ? "HOTEL" : signs::toUpper(name); if (w.rfind("THE ", 0) == 0) w = w.substr(4);
     std::vector<uint32_t> cs; for (const uint32_t c : signs::codepoints(w)) { if (cs.size() >= 4 && c == ' ') break; cs.push_back(c); }
     const double t = s.t1 - 0.17, lo = std::max(s.band - 0.3, W.floor + BLADE_FOOT), hi = g.tall, o0 = s.out + 0.16, o1 = o0 + 0.62, oc = (o0 + o1) / 2, em = std::min(0.46, (hi - lo - 0.3) / (double)std::max<size_t>(1, cs.size()) / 0.98), th = 0.07;
     if (cs.size() >= 3 && cs.size() <= 11 && em > 0.2) {

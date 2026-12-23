@@ -11,6 +11,7 @@
 #include "paris_lmt12_e.hpp"
 #include "paris_lmt12_f.hpp"
 #include "paris_lmt12_g.hpp"
+#include "paris_saint_michel.hpp"
 #include "paris_lmt12_h.hpp"
 #include "paris_lmt12_i.hpp"
 //@@INCLUDES
@@ -48,7 +49,7 @@ inline const std::unordered_map<std::string, Fn>& tbl() {
     {"marlyPedestal", &geo::marlyPedestal},
     {"flammeLiberte", &geo::flammeLiberte},
     {"fontaineInnocents", &geo::fontaineInnocents},
-    {"fontaineSaintMichel", &geo::fontaineSaintMichel},
+    {"fontaineSaintMichel", &geo::fontaineSaintMichelBuilt},
     {"castelBeranger", &geo::castelBeranger},
     {"hotelMezzara", &geo::hotelMezzara},
     {"eauxMinerales", &geo::eauxMinerales},

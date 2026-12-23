@@ -702,6 +702,7 @@ inline void anchorCourtLife(MeshBuilder& out, const Fit&) {
   for (const auto& xz : std::array<std::array<double, 2>, 4>{{{-3.5, -9.5}, {3.5, -9.5}, {-3.5, 9.5}, {3.5, 9.5}}}) planter(out, xz[0], xz[1], 0, 0.8);  // :800
   for (const auto& xz : std::array<std::array<double, 2>, 2>{{{-2.8, 0}, {2.8, 0}}}) {  // :801
     const double x = xz[0], z = xz[1];
+    if (fine::mark(out, fine::PLANK_BENCH, x, 0, z, M_PI / 2)) continue;   // (port)
     box(out, x, 0.42, z, 0.25, 0.04, 1.0, {0.55, 0.38, 0.22}, WT);  // :802
     for (double dz : {-0.8, 0.8}) box(out, x, 0.2, z + dz, 0.22, 0.2, 0.05, IRON, MT);  // :803
   }

@@ -1174,7 +1174,7 @@ struct Signs {
 
   /** the shops of a decided building's walls: who hangs what (shop_signs.hpp draws them), and the count */
   static void hangSpans(const PackedBuilding& b, const std::vector<DrawnWall>& walls, bool french, Result& R, Counts& c, int& placed) {
-    static const double WALL_NAMES = 0.5; std::string painted;
+    std::string painted; int blanks = 0;
     for (const DrawnWall& w : walls) {
       const Frame f = wallFrame(w);
       for (size_t i = 0; i < w.spans.size(); i++) {
@@ -1198,7 +1198,7 @@ struct Signs {
         R.hung.push_back(h); if (named && !french && painted.empty() && signs::jsLength(name) <= 22) painted = name;
       }
     }
-    if (!painted.empty()) for (const DrawnWall& w : walls) if (w.blank && w.len > 7 && w.top - w.base > 7 && shop_wish::chance((uint32_t)(int64_t)b.id, 93) < WALL_NAMES) { R.painted.push_back({&w, painted, (uint32_t)(int64_t)b.id * 2654435761u}); break; }
+    if (!painted.empty()) for (const DrawnWall& w : walls) if (w.blank && blanks++ < 3) R.painted.push_back({&w, painted, (uint32_t)(int64_t)b.id * 2654435761u});
   }
 
   // signs.ts:468

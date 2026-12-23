@@ -403,6 +403,7 @@ class City {
 
   // ingest state (city.ts:2085-2440, 2610-2640)
   OMap<std::string, std::vector<PackedEdge>> edgesIn;
+  std::map<double, PackedEdge> boresSeen;   // the tunnels in tubes (tunnels.hpp), not among the surface streets above: their mouths are holes in the ground (bore_cut.hpp)
   OMap<std::string, std::vector<XZ>> shopsIn;
   OMap<std::string, std::vector<PackedFurniture>> pointsIn;
   OMap<std::string, std::vector<double>> plantingsIn;
@@ -660,6 +661,7 @@ class City {
     for (const PackedPoi& p : t.pois) if (p.kind == "shop" || p.kind == "food") { bucket(shopsIn, p.x, p.z, XZ{p.x, p.z}); if (mine) mine->shops.push_back({keyAt(p.x, p.z), XZ{p.x, p.z}}); }
     for (const PackedEdge& whole : t.edges) {
       if (mine && onSurface(whole)) { mine->edges.push_back(whole.id); edgeRefs[whole.id]++; }
+      if (whole.bore && !whole.foot) boresSeen.emplace(whole.id, whole);
       if (!onSurface(whole) || edgeSeen.has(whole.id)) continue;
       edgeSeen.add(whole.id);
       const bool raised = isRaised(whole) && !(FLUSH_FOOT_RAMPS && parisViaduct && whole.foot && whole.ramp && !whole.bridge && whole.kind != "steps" && flushRamp(whole, false));

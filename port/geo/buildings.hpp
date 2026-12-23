@@ -631,6 +631,7 @@ inline void feature(MeshBuilder& out, const Feature& f, const P2& a, const P2& /
 // and the other's panes within CORNER_CLEAR of it are closed (blinds, a display's back board): facade-material.gdshaderinc paneClosed.
 TUNE(double, CORNER_CLEAR, 7);       // metres of wall
 TUNE(double, CORNER_TURN, 0.94);     // cosine: walls that turn less than this are one front
+TUNE(double, BLIND_WALLS, 0.35); TUNE(double, BLIND_LEN, 8); TUNE(double, BLIND_HEIGHT, 7);   // San Francisco: this share of the shop buildings have side walls so long and high without windows
 constexpr double CORNER_CODE = 100;  // added to uv2.y's integer part
 constexpr double WINDOW_CODE = 256;  // times 1..WINDOW_KINDS, added to the same: one number a window (worked out per pixel from where the window stands, it broke into speckle)
 constexpr uint32_t WINDOW_KINDS = room_slots::FIRST - 1;   // (from FIRST on the number says which room is behind: room_slots.hpp)
@@ -669,6 +670,12 @@ inline void wall(MeshBuilder& out, const P2& a, const P2& b, const FacadePlan& p
     }
   }
   WallPlan w = planWall(plan, len, seed, street ? &st : nullptr, prole);
+  // (port) San Francisco: some shop buildings' side walls have no windows, and an old name painted across them (shop_signs.hpp painted)
+  const bool blind = plan.shops && !wish.paris && !street && len >= BLIND_LEN && plan.height >= BLIND_HEIGHT && wish.shops.empty() && plan.shops->shops.size() > 0 && shop_wish::chance((uint32_t)(int64_t)(std::fabs(plan.shops->shops[0].x) * 16), 93) < BLIND_WALLS;
+  if (blind) {
+    std::string stone; for (const Cell& c : w.cells) if (stone.empty() && c.element.size() > 5 && c.element.compare(c.element.size() - 5, 5, "/wall") == 0) stone = c.element;
+    if (!stone.empty()) { w.cells.clear(); for (const auto& s : plan.storeys) { Cell c; c.x0 = 0; c.x1 = len; c.y0 = s.y0; c.y1 = s.y1; c.element = stone; w.cells.push_back(c); } std::vector<Feature> f; for (const Feature& q : w.features) if (!q.x0) f.push_back(q); w.features = f; w.spans.clear(); w.door.reset(); }
+  }
   if (wallGround) w.cells = burySunk(w.cells, a, ux, uz, nx, nz, baseY, wallGround, w.spans);
   // (port) the shops of a decided wall are drawn by shopfront.hpp: their cells go, and what low thing of the facade crosses them is cut there
   std::vector<Cell> kept; double shopLow = INFINITY, shopY0 = 0, shopY1 = 0;
@@ -827,7 +834,7 @@ inline void wall(MeshBuilder& out, const P2& a, const P2& b, const FacadePlan& p
     }
   }
   if (w.door && !w.cells.empty()) houseDoor(out, w, plan, seed, at, nx, nz);
-  if (wallSink) { recordWall(*wallSink, a, b, len, baseY, plan, w.cells, w.features, runs, arches); wallSink->back().decided = plan.shops != nullptr; wallSink->back().spans = w.spans; wallSink->back().shopY0 = shopY0; wallSink->back().blank = plan.shops && w.cells.empty() && w.spans.empty() && !street; }
+  if (wallSink) { recordWall(*wallSink, a, b, len, baseY, plan, w.cells, w.features, runs, arches); wallSink->back().decided = plan.shops != nullptr; wallSink->back().spans = w.spans; wallSink->back().shopY0 = shopY0; wallSink->back().blank = blind; }
 }
 
 // buildings.ts:956 A glass tint as a fraction under 0.5 added to every vertex alpha (the page kind, an integer): 4 bits a channel,

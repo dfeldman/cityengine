@@ -10,22 +10,23 @@
 namespace geo {
 namespace borecut {
 TUNE(bool, ON, true); TUNE(double, CELL, 0.3); TUNE(double, OUT, 0.4); TUNE(double, BELOW, 0.12); TUNE(double, OVER, 0.1);   // (metres: how fine the edge, how far before the mouth, from how far under the floor, how far into the vault)
-struct Bore { std::vector<tunnels::Pt> line; std::vector<double> cum, ys; tunnels::Section s; double x0, z0, x1, z1; };
+struct Bore { std::vector<tunnels::Pt> line; std::vector<double> cum, ys; tunnels::Section s; double x0, z0, x1, z1; bool mouth[2] = {true, true}; };
 /** the tubes round a tile. Those that fork have none (Tunnels::rebuild), nor a hole */
-inline std::vector<Bore> around(const std::vector<const PackedEdge*>& edges, bool sf) {
+inline std::vector<Bore> around(const std::map<double, PackedEdge>& bores, double tx, double tz, double T, bool sf) {
+  std::vector<const PackedEdge*> edges; for (auto& q : bores) edges.push_back(&q.second); if (edges.empty()) return {};
   static const std::map<std::string, tunnels::TunnelStyle> SFS = sftunnels::SF_TUNNELS(), NONE; const auto& styles = sf ? SFS : NONE; std::map<double, int> ends; std::set<double> seen; std::vector<Bore> out;
   for (const PackedEdge* e : edges) if (e->bore && !e->foot && seen.insert(e->id).second) { ends[e->a]++; ends[e->b]++; } seen.clear();
   for (const PackedEdge* e : edges) { if (!e->bore || e->foot || !e->heights || !seen.insert(e->id).second || ends[e->a] > 2 || ends[e->b] > 2) continue; Bore b; b.line = unpackPoints(e->points); b.ys = *e->heights; if (b.line.size() < 2 || b.ys.size() != b.line.size()) continue;
     const std::string name = e->name ? *e->name : ""; tunnels::TunnelStyle st; if (auto s = styles.find(name + "#" + jsNumberToString(e->layer.value_or(0))); s != styles.end()) st = s->second; else if (auto s2 = styles.find(name); s2 != styles.end()) st = s2->second;
     b.s = tunnels::sectionFor(st, e->width / 2, std::min(1.8, e->walk));
-    for (int w = 0; w < 2; w++) { const size_t i = w ? b.line.size() - 1 : 0, j = w ? i - 1 : 1; if (ends[w ? e->b : e->a] > 1) continue; const double L = std::hypot(b.line[i].x - b.line[j].x, b.line[i].z - b.line[j].z); if (L > 0) { b.line[i].x += (b.line[i].x - b.line[j].x) / L * OUT; b.line[i].z += (b.line[i].z - b.line[j].z) / L * OUT; } }
+    for (int w = 0; w < 2; w++) { const size_t i = w ? b.line.size() - 1 : 0, j = w ? i - 1 : 1; if (ends[w ? e->b : e->a] > 1) { b.mouth[w] = false; continue; } const double L = std::hypot(b.line[i].x - b.line[j].x, b.line[i].z - b.line[j].z); if (L > 0) { b.line[i].x += (b.line[i].x - b.line[j].x) / L * OUT; b.line[i].z += (b.line[i].z - b.line[j].z) / L * OUT; } }
     b.cum = {0}; b.x0 = b.z0 = 1e9; b.x1 = b.z1 = -1e9; for (size_t i = 0; i < b.line.size(); i++) { const auto& p = b.line[i]; if (i) b.cum.push_back(b.cum.back() + std::hypot(p.x - b.line[i - 1].x, p.z - b.line[i - 1].z)); b.x0 = std::min(b.x0, p.x - b.s.half); b.x1 = std::max(b.x1, p.x + b.s.half); b.z0 = std::min(b.z0, p.z - b.s.half); b.z1 = std::max(b.z1, p.z + b.s.half); }
-    out.push_back(std::move(b)); }
+    if (b.x1 > tx - 40 && b.x0 < tx + T + 40 && b.z1 > tz - 40 && b.z0 < tz + T + 40) out.push_back(std::move(b)); }   // (a tile's streets and squares reach over its edge)
   return out;
 }
 /** in the tube: `low` = from how far over its floor */
 inline bool inside(const Bore& b, double x, double y, double z, double low) {
-  const auto n = tunnels::nearest(b.line, b.cum, {x, z}); if (n.off > b.s.half) return false; const size_t last = b.line.size() - 1; for (int w = 0; w < 2; w++) { const auto &p = b.line[w ? last : 0], &q = b.line[w ? last - 1 : 1]; if ((x - p.x) * (p.x - q.x) + (z - p.z) * (p.z - q.z) > 0) return false; }   // (past its end)
+  const auto n = tunnels::nearest(b.line, b.cum, {x, z}); if (n.off > b.s.half) return false; const size_t last = b.line.size() - 1; for (int w = 0; w < 2; w++) { if (!b.mouth[w]) continue; const auto &p = b.line[w ? last : 0], &q = b.line[w ? last - 1 : 1]; if ((x - p.x) * (p.x - q.x) + (z - p.z) * (p.z - q.z) > 0) return false; }   // (past its end)
   const double h = y - tunnels::interp(b.cum, b.ys, n.along); if (h < low) return false; double top = 0; for (double o : {n.off, -n.off}) if (auto t = b.s.top(o)) top = std::max(top, *t); return h < top + OVER;
 }
 /** @return triangles taken out or cut */

@@ -76,8 +76,7 @@ inline Counts tile(TileBuild& T, City& c) {
   for (TileMesh& m : T.meshes) if (lies(m) && !m.b.indices.empty()) {
     const double near = nearOf(m); const bool base = bare(m); const Counts q = mesh(m.b, c, near, base); n.before += q.before; if (whole) { n.after += q.after; continue; }
     R.tol = [&, near, base](double x, double z) { return base && c.grade.deckAt(x, z) ? near + SINK * 0.6 : c.gradeAt(x, z) ? near : WIDE; }; n.after += thin::mesh(m.b, R); }
-  if (std::getenv("BORE_LOG")) { int q = 0; for (auto* e : T.aroundEdges) q += e->bore; std::printf("[bore] tile %s: %zu edges near, %d bores, %zu tubes\n", T.k.c_str(), T.aroundEdges.size(), q, borecut::around(T.aroundEdges, true).size()); }
-  if (borecut::ON) if (const auto bores = borecut::around(T.aroundEdges, c.regionId == "san-francisco"); !bores.empty()) for (TileMesh& m : T.meshes) if (lies(m)) { const size_t k = borecut::mesh(m.b, bores, bare(m) || m.mat.rfind("facade:", 0) == 0 ? -borecut::BELOW : 0.4); static const bool say = std::getenv("BORE_LOG"); if (say && k) std::printf("[bore] %s %s: %zu triangles opened, %zu tubes\n", T.k.c_str(), m.name.c_str(), k, bores.size()); }   // (the pavement before the mouth runs in a little way)
+  if (borecut::ON) if (const auto bores = borecut::around(c.boresSeen, T.tx * c.TILE, T.tz * c.TILE, c.TILE, c.regionId == "san-francisco"); !bores.empty()) for (TileMesh& m : T.meshes) if (lies(m)) { const size_t k = borecut::mesh(m.b, bores, bare(m) || m.mat.rfind("facade:", 0) == 0 ? -borecut::BELOW : 0.4); static const bool say = std::getenv("BORE_LOG"); if (say && k) std::printf("[bore] %s %s: %zu triangles opened, %zu tubes\n", T.k.c_str(), m.name.c_str(), k, bores.size()); }   // (the pavement before the mouth runs in a little way)
   return n;
 }
 }  // namespace conform

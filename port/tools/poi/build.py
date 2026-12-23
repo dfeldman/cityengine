@@ -251,7 +251,9 @@ def chain_key(name):
 
 def kinds(rec, osm, paris, st):
     """the finer kind of each shop, and the trade of a guessed one whose name or chain says better"""
-    tags = pb.Grid(12.0)
+    tags = pb.Grid(12.0); osm = list(osm)
+    halls = [p for p in osm if re.search(r'amenity=(cinema|theatre)', p['key'])]   # (a register's second entry for a theatre by the way in: gone)
+    rec[:] = [r for r in rec if not (r['trade'] == 'hall-lobby' and r['src'] != 0 and any(math.hypot(p['x'] - r['x'], p['z'] - r['z']) < 60 and chain_key(r['name']) and chain_key(r['name']) in chain_key(p['name']) for p in halls))]
     for p in osm: tags.add(p['x'], p['z'], p)
     for r in rec:
         if r['src'] not in (0, 5) and r.get('seen') and 'code' in r: r['sure'] = True

@@ -13,7 +13,7 @@ HOST = os.environ.get('ML1', 'ml1.internal'); R = '/scratch/ce/game'; TOOLS = '/
 JOBS = 5            # compilers at once on ml1 itself, over all callers; ten more run on builder.internal (FAR)
 NEED_MB = 2600       # graphics memory that must be free for one more game
 IDLE_MIN = 4         # a game nobody asked anything for that long is closed by the next caller who needs the place
-MAX_GAMES = 5        # open at once, over all folders
+MAX_GAMES = 6        # open at once, over all folders
 PORT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); W = os.path.dirname(PORT); KITS = os.path.expanduser('~')
 a, opt = [], {}
 for x in sys.argv[1:]:
