@@ -55,7 +55,6 @@ TUNE(double, FAR_HYST, 8);                 // street-fleet.ts:131 metres either 
 TUNE(double, BOX_HEIGHT, 1.95);            // street-fleet.ts:137 taller than this the stand-in is the bus box
 TUNE(double, TURN_RATE, 3.141592653589793);  // street-fleet.ts:176 rad/s a standing car swings round at
 TUNE(double, SLIDE_RATE, 4);               // street-fleet.ts:177 m/s across
-constexpr double POSE_TAU = 0.12;              // carkit pose.ts PoseSmoother tau
 constexpr double PI = 3.141592653589793;
 TUNE(double, BESIDE, 0.34); TUNE(double, BEHIND, 0.12);   // the share of moving cars with a passenger in front, behind
 TUNE(int, CAP_SHAPE, 96);                  // instances per shape (near cars only: FAR_M keeps a street well under)
@@ -634,9 +633,7 @@ bool CarFleet::draw(geo::sim::Vehicle& v, const ck::HeightFn& groundAt) {
     // carkit Car.place with dt: groundPose, eased by PoseSmoother (tau POSE_TAU), the wheels dropped from where the body IS
     ck::GroundPose g = ck::groundPose(L, px, pz, poseHeading, ground);
     if (t.hasLast && dt > 0) {
-      const double k = 1 - std::exp(-dt / POSE_TAU);
-      t.last.y -= std::tan(t.last.pitch) * ((v.at.x - t.x) * std::sin(poseHeading) + (v.at.z - t.z) * std::cos(poseHeading));   // the way it has climbed since: only what is left is eased (on 30 % at 40 km/h it hung 0.4 m behind, in the road uphill, over it downhill)
-      g.y = t.last.y + (g.y - t.last.y) * k; g.pitch = t.last.pitch + (g.pitch - t.last.pitch) * k; g.roll = t.last.roll + (g.roll - t.last.roll) * k;
+      ck::Pose e = t.last; ck::easePose(e, g, dt, (v.at.x - t.x) * std::sin(poseHeading) + (v.at.z - t.z) * std::cos(poseHeading)); g.y = e.y; g.pitch = e.pitch; g.roll = e.roll;   // carkit/car_ground.hpp
       g.drops = ck::wheelDrops(L, g, ground);
     }
     t.last = g; t.hasLast = true;

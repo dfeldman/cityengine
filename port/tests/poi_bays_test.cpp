@@ -63,7 +63,7 @@ static Faults faults(const sg::Result& r, bool paris) {
       if (meets(q[0], q[1], 0, gt * 0.85)) g = true; }
     for (const auto& q : w.obstacles) if (meets(q.t0, q.t1, q.y0 - w.base, q.y1 - w.base)) t = true;
     for (size_t j = 0; j < all.size(); j++) if (j != i && all[j].w == s.w && meets(all[j].t0, all[j].t1, all[j].y0, all[j].y1)) o2 = true;
-    for (const auto& q : plates) { const double d = std::fabs((q[0] - w.ax) * f.nx + (q[1] - w.az) * f.nz), qt = (q[0] - w.ax) * f.ux + (q[1] - w.az) * f.uz; if (d < 0.6 && meets(qt - 0.5, qt + 0.5, q[2] - w.base, q[3] - w.base)) p = true; }
+    for (const auto& q : plates) { const double d = std::fabs((q[0] - w.ax) * f.nx + (q[1] - w.az) * f.nz), qt = (q[0] - w.ax) * f.ux + (q[1] - w.az) * f.uz; if (d < 0.35 && meets(qt - 0.5, qt + 0.5, q[2] - w.base, q[3] - w.base)) p = true; }
     const bool over = s.y1 > gt + e, plot = s.t0 < s.p0 - e || s.t1 > s.p1 + e, corner = s.t0 < -e || s.t1 > w.len + e;
     if (std::getenv("SHOWBAD") && (g || t || o2 || p)) { std::string k; for (const auto& q : w.obstacles) if (meets(q.t0, q.t1, q.y0 - w.base, q.y1 - w.base)) k += q.kind + " "; std::printf("  %.2f..%.2f y %.2f..%.2f of len %.2f top %.2f: glass %d each %d plate %d %s\n", s.t0, s.t1, s.y0, s.y1, w.len, gt, g, o2, p, k.c_str()); }
     F.glass += g; F.over += over; F.plot += plot; F.corner += corner; F.each += o2; F.plate += p; F.thing += t; F.any += g || over || plot || corner || o2 || p || t;
@@ -120,6 +120,16 @@ int main(int argc, char** argv) {
   loadStyles("src/city/styles.json"); loadSpecials(slurp("data/appearance/specials.json")); loadHandLooks(slurp("src/city/paris-looks.json"));
   if (argc > 3 && std::string(argv[1]) == "count") return count(argv[2], std::atoi(argv[3]), argc > 4 ? std::atoi(argv[4]) : 0, argc > 5 ? std::atoi(argv[5]) : 1);
 
+#ifndef BASE
+  if (argc > 4 && std::string(argv[1]) == "list") {  // list CITY lat lon [reach]: the shops round there: where to stand to look at each
+    const std::string city = argv[2]; const pois::Index now = places("port/assets/poi/" + city + ".bin"); Area a(city, std::atof(argv[3]), std::atof(argv[4]), argc > 5 ? std::atoi(argv[5]) : 0, &now); const int n = argc > 5 ? std::atoi(argv[5]) : 0;
+    const sg::Signs S(city, a.reg, {}, {}, {}, {}, a.city.TILE); static const char* SH[] = {"none", "painted", "board", "round", "arch", "notch", "oval", "raised", "enamel", "glass", "lit", "brass", "neon"};
+    for (int dz = -n; dz <= n; dz++) for (int dx = -n; dx <= n; dx++) { const sg::Result r = a.signs(S, a.centreX + dx, a.centreZ + dz, &now);
+      for (const auto& f : r.fascias) { const sg::Frame q = sg::wallFrame(*f.wall); const double t = (f.span.t0 + f.span.t1) / 2; const LatLon g = a.city.proj->toLatLon({f.wall->ax + q.ux * t, f.wall->az + q.uz * t});
+        std::printf("%.6f,%.6f n %.0f w %.1f %s %s%s%s %s%s | %s\n", g.lat, g.lon, std::atan2(q.nx, q.nz) * 180 / M_PI, f.span.t1 - f.span.t0, f.span.trade.c_str(), SH[f.span.sign.shape], f.span.sign.glow ? "*" : "", f.span.sign.blade ? "+blade" : "", f.span.shut ? "SHUT" : "", f.span.awning[1] > 0 ? "awn" : "", f.name.c_str()); } }
+    return 0;
+  }
+#endif
   // the rules: a wall of ten 3.5 m bays, a shop on the third, a vacancy filing by the ninth
   std::vector<pb::Bay> bays;
   for (int i = 0; i < 10; i++) bays.push_back({0, i * 4.0, i * 4.0 + 3.5, 1000 + i * 4.0 + 1.75, 50, 0, 1, i == 2 ? 7 : -1});

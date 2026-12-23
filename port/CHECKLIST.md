@@ -83,5 +83,5 @@ How bikenyc does it (read from its code; write our own, copy nothing). It simula
 - Shop interiors must be SEEN: restaurant, bakery, clothes shop (shops helper: bigger panes, goods at the glass); homes, offices, mall, theatre lobby, classroom (rooms helper).
 - Very steep San Francisco hills: layers, cars; tunnels, overpasses, decks (hills helper). Sports courts (audit helper). Children in some groups (people helper).
 - Colonnades and arcades (geo arcades: rue de Rivoli, Palais Royal, place des Vosges): never very good; NOT started, next free helper.
-- Tuileries terrace wall towards Concorde is a lumpy slope instead of a wall; NOT started.
+- Lumpy slope instead of a quay wall by the river road SW of Concorde (x -828, z 592); with the hills helper.
 - Signs (owner, 2026-12-23): better looking, never over windows, frames and differing shapes; second look at the POI matching (shops helper, same piece as the shopfronts).

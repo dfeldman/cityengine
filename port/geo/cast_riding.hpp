@@ -48,9 +48,10 @@ inline float leanFor(const Cast& C, const Person& P, Vec hip, Vec grip, float pe
 // ---- who rides ---------------------------------------------------------------------------------------------------------------------------
 inline bool longCoat(const Person& P) { return P.name == "winter coat" || P.name == "grandmother in a coat"; }
 inline bool flared(const Person& P) { return P.name == "wide-leg trousers" || P.name == "navy_blue_casual_suit_"; }      // trousers that would hang into the wheels
-inline bool canRide(const Person& P) { return canSit(P) && !longCoat(P) && !flared(P) && P.age < .85f && legLong(P) > .742f && legLong(P) < .965f; }
-inline bool canDrive(const Person& P) { return canSit(P) && !longCoat(P) && !flared(P) && P.age < .85f && legLong(P) > .815f && legLong(P) < .945f && !P.is('F'); }      // a motorcycle's seat is one height for all
-inline bool canPush(const Person& P) { return canSit(P) && !longCoat(P) && legLong(P) > .76f && legLong(P) < .95f && handSize(P) > .95f; }      // arms long enough for the rims of a wheelchair
+inline bool looseCuffs(const Person& P) { return P.name == "sweatshirt_and_jacket_" || P.name == "long-sleeved_jacket_pa"; }      // a cuff that stays behind when the arms come forward
+inline bool canRide(const Person& P) { return canSit(P) && !longCoat(P) && !flared(P) && !looseCuffs(P) && P.age < .85f && legLong(P) > .742f && legLong(P) < .965f; }
+inline bool canDrive(const Person& P) { return canSit(P) && !longCoat(P) && !flared(P) && !looseCuffs(P) && P.age < .85f && legLong(P) > .815f && legLong(P) < .945f && !P.is('F'); }      // a motorcycle's seat is one height for all
+inline bool canPush(const Person& P) { return canSit(P) && !longCoat(P) && !looseCuffs(P) && legLong(P) > .76f && legLong(P) < .95f && handSize(P) > .95f; }      // arms long enough for the rims of a wheelchair
 
 // ---- bicycle -----------------------------------------------------------------------------------------------------------------------------
 /** a town bicycle for somebody with 0.87 m legs; others get it larger or smaller (bikeSize) */

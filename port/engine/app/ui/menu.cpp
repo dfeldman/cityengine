@@ -4,6 +4,7 @@
 #include <cmath>
 #include <vector>
 #include "app.hpp"
+#include "../../../geo/datafs.hpp"
 #include "jobs.hpp"
 #include "options.hpp"
 #include "ride_port.h"
@@ -52,7 +53,29 @@ static Items sessionPage() {
   const auto h = ride->hud(); const auto& s = jobs::session(); const bool im = options::imperial(h.region); const auto p = ride->place(); char ll[64]; std::snprintf(ll, sizeof ll, "%.5f, %.5f", p.lat, p.lon); char sp[32]; std::snprintf(sp, sizeof sp, im ? "%.1f mph" : "%.1f km/h", s.seconds > 0 ? s.metres / s.seconds * (im ? 2.23694 : 3.6) : 0.0); char d[32]; std::snprintf(d, sizeof d, im ? "%.2f mi" : "%.2f km", s.metres / (im ? 1609.344 : 1000));
   Items v = {info("Riding time", jobs::clock(s.seconds)), info("Distance", d)}; if (s.seconds > 10) v.push_back(info("Average speed", sp)); if (h.energyOn) v.push_back(info("Energy", std::to_string((int)std::lround(h.energy * 100)) + " %")); v.push_back(info("Delivered here", std::to_string(jobs::delivered()))); v.push_back(info("Earned here", jobs::money(jobs::earned()))); v.push_back(info("Level", std::to_string(h.level))); v.push_back(info("Street", p.street.empty() ? "\u2014" : p.street)); v.push_back(info("Where", ll)); return v;
 }
-static Items aboutPage() { return {info("Map data", "\u00a9 OpenStreetMap contributors, ODbL"), info("Order pictures", "Noto Emoji, Google, OFL / Apache 2.0"), info("Letters", "Open Sans, OFL"), info("Graphics", "sokol, zlib licence")}; }
+/** everybody whose work is in the game: assets/credits/credits.html and the statue photographers' list, as plain lines */
+static Items creditLines(const std::string& t, bool html, float wide) {
+  Items v; std::string line; auto put = [&] {
+    size_t a = line.find_first_not_of(" |-#"); std::string l = a == std::string::npos ? "" : line.substr(a); line.clear(); while (!l.empty() && (l.back() == ' ' || l.back() == '|')) l.pop_back();
+    for (const char* const* e : {(const char* const[]){"&amp;", "&"}, (const char* const[]){"&nbsp;", " "}, (const char* const[]){"&#39;", "'"}, (const char* const[]){"&quot;", "\""}, (const char* const[]){"&lt;", "<"}, (const char* const[]){"&gt;", ">"}}) for (size_t i; (i = l.find(e[0])) != std::string::npos;) l.replace(i, std::string(e[0]).size(), e[1]);
+    for (size_t i; (i = l.find("(http")) != std::string::npos;) { const size_t e = l.find("), ", i); l.erase(i ? i - 1 : 0, e == std::string::npos ? std::string::npos : e + 1 - (i ? i - 1 : 0)); }   // (the addresses are in the file)
+    if (l.empty() || l.find_first_not_of("-:| ") == std::string::npos) return; for (auto& w : wrap(l, 13 * u(), false, wide, 400)) v.push_back(info(w, "")); v.push_back(info("", ""));
+  };
+  bool tag = false, head = false; std::string name;
+  for (char c : t) {
+    if (html && c == '<') { tag = true; name.clear(); continue; }
+    if (tag) { if (c != '>') { name += c; continue; } tag = false; if (name.rfind("style", 0) == 0 || name.rfind("title", 0) == 0) head = true; else if (name == "/style" || name == "/title") { head = false; line.clear(); } else if (name == "p" || name == "/p" || name == "br" || name == "li" || name == "/h1" || name == "/h2") put(); continue; }
+    if (head) continue; if (c == '\n' && !html) { put(); continue; } line += c == '\n' ? ' ' : c;
+  }
+  put(); return v;
+}
+static Items creditsPage() {
+  static Items v; static float at = 0; const float wide = std::min(screen().w - 24 * u(), WIDE * u()) - 48 * u(); if (!v.empty() && std::fabs(at - wide) < 1) return v; v.clear(); at = wide;
+  const std::string r = geo::datafs::root(); std::string t; if (geo::datafs::read(r + "/port/assets/credits/credits.html", t)) v = creditLines(t, true, wide);
+  if (geo::datafs::read(r + "/docs/credits/paris-img2glb-statues.md", t)) for (auto& i : creditLines(t, false, wide)) v.push_back(i);
+  if (v.empty()) v.push_back(info("The credits are missing from this copy", "")); return v;
+}
+static Items aboutPage() { return {info("Map data", "\u00a9 OpenStreetMap contributors, ODbL"), info("Order pictures", "Noto Emoji, Google, OFL / Apache 2.0"), info("Letters", "Open Sans, OFL"), info("Graphics", "sokol, zlib licence"), sub("Everybody's work", "", creditsPage)}; }
 static Items cityPage() { Items v; for (auto& c : CITIES) { const std::string id = c.id; const bool here = ride->get_city().s == id; v.push_back(act(c.name, here ? "you are here" : "", [id, here] { if (!here) restartRide(id); })); } return v; }
 static Items root() {
   const auto h = ride->hud(); Items v;

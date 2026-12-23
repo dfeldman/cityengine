@@ -35,6 +35,12 @@ inline GroundPose carInStall(const CarLayout& L, const Stall& s, const HeightFn&
   if (!s.y) return groundPose(L, s.x, s.z, s.heading, groundAt);
   return groundPose(L, s.x, s.z, s.heading, [&](double x, double z) { return *s.y + (s.grade ? *s.grade : 0) * ((x - s.x) * s.ux + (z - s.z) * s.uz); });   // a kerb bay's car on its street's profile (parking.ts Stall.y)
 }
+TUNE(double, POSE_TAU, 0.12);              // s: carkit pose.ts PoseSmoother tau
+/** last eased towards g; `went`: metres driven along the nose since. What it has climbed on the way is taken at once and only the rest is eased (else, on 30 % at 40 km/h, it hung 0.4 m behind: in the road uphill, over it downhill) */
+inline void easePose(Pose& last, const Pose& g, double dt, double went) {
+  const double k = 1 - std::exp(-dt / POSE_TAU); last.y -= std::tan(last.pitch) * went;
+  last.x = g.x; last.z = g.z; last.yaw = g.yaw; last.y += (g.y - last.y) * k; last.pitch += (g.pitch - last.pitch) * k; last.roll += (g.roll - last.roll) * k;
+}
 /** how far each tyre of the body so placed stands over the ground (minus: in it), before its spring gives */
 inline std::vector<double> wheelsOff(const CarLayout& L, const Pose& p, const HeightFn& groundAt) { return wheelDrops(L, p, groundAt, 9); }
 inline CarLayout plainLayout(double wheelbase, double track) {
