@@ -14,7 +14,7 @@ uniform float exposure = 1.0;
 uniform vec4 fx;   // a pixel's size in uv; z 1 = FXAA (Lottes' short form, on the colours as shown): what MSAA leaves, the edges of cut-out leaves and of shaded detail
 // film: the bright ends roll off, colours keep their hue (Stephen Hill's fit of the ACES curves)
 vec3 film(vec3 c) { c = mat3(vec3(0.59719, 0.076, 0.0284), vec3(0.35458, 0.90834, 0.13383), vec3(0.04823, 0.01566, 0.83777)) * c; c = (c * (c + 0.0245786) - 0.000090537) / (c * (0.983729 * c + 0.4329510) + 0.238081); return clamp(mat3(vec3(1.60475, -0.10208, -0.00327), vec3(-0.53108, 1.10813, -0.07276), vec3(-0.07367, -0.00605, 1.07602)) * c, 0.0, 1.0); }
-float gain() { return texelFetch(eye, ivec2(0), 0).r * exposure * 1.55; }
+float gain() { return texelFetch(eye, ivec2(0), 0).r * exposure * 1.05; }
 vec3 lit(vec2 uv) { return film(max(textureLod(hdr, uv, 0.0).rgb * gain(), vec3(0.0))); }
 float lum(vec3 c) { return sqrt(min(dot(c, vec3(0.299, 0.587, 0.114)), 1.0)); }
 vec3 smoothed(vec2 uv, vec3 m) {

@@ -176,10 +176,13 @@ vec3 tr_mirror(vec3 p, vec3 d) {
 struct TrMat { vec3 alb; float rough; float metal; float f0; float mirror; float coat; vec3 shine; float ao; };
 TrMat tr_mat(vec3 alb, float rough) { TrMat m; m.alb = alb; m.rough = rough; m.metal = 0.0; m.f0 = 0.04; m.mirror = 0.0; m.coat = 0.0; m.shine = vec3(0.0); m.ao = 1.0; return m; }
 float tr_selfSun = 1.0;   // what a relief lets by of the sun (louvre-stone.gdshaderinc: its own shadow on itself)
+// no wall is whiter than chalk: the old palettes were picked on a screen and are lighter than any stone. Above TR_PALE the brightness is squeezed, the hue stays
+const float TR_PALE = 0.42, TR_PALE_KEEP = 0.42;
+vec3 tr_stone(vec3 a) { float m = max(a.r, max(a.g, a.b)); return m > TR_PALE ? a * ((TR_PALE + (m - TR_PALE) * TR_PALE_KEEP) / m) : a; }
 // p, ng: the place and its true side; n: the side with its relief; v: toward the eye
 vec3 tr_lit(TrMat m, vec3 p, vec3 ng, vec3 n, vec3 v) {
   float nv = max(dot(n, v), 0.02), nl = dot(n, tr_sunDir); if (dot(ng, tr_sunDir) <= 0.0) nl = 0.0; nl = max(nl, 0.0);
-  float sh = nl > 0.0 && dot(tr_sun, vec3(1.0)) > 0.003 ? tr_sunSeen(p, ng, true) * tr_selfSun : 0.0; vec3 dif = m.alb * (1.0 - m.metal), f0 = mix(vec3(m.f0), m.alb, m.metal), hv = normalize(v + tr_sunDir);
+  float sh = nl > 0.0 && dot(tr_sun, vec3(1.0)) > 0.003 ? tr_sunSeen(p, ng, true) * tr_selfSun : 0.0; vec3 dif = tr_stone(m.alb) * (1.0 - m.metal), f0 = mix(vec3(m.f0), m.alb, m.metal), hv = normalize(v + tr_sunDir);
   vec3 amb = tr_ambient(p, normalize(mix(n, ng, 0.3))) * m.ao; if (tr_lampN > 0.5) amb += tr_lamps(p, n);
   float a = max(m.rough * m.rough, 0.002), a2 = a * a, nh = max(dot(n, hv), 0.0), dd = nh * nh * (a2 - 1.0) + 1.0, D = a2 / (dd * dd), vis = 0.25 / mix(2.0 * nl * nv + 1e-4, nl + nv + 1e-4, a); vec3 F = f0 + (1.0 - f0) * pow(1.0 - max(dot(v, hv), 0.0), 5.0);
   vec3 rad = dif * amb + tr_sun * nl * sh * (dif + min(D * vis, 60.0) * F), r = reflect(-v, n), k = f0 + (max(vec3(1.0 - m.rough), f0) - f0) * pow(1.0 - nv, 5.0);
