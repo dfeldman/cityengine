@@ -25,7 +25,7 @@ struct Layer { Kind kind; unsigned where; double d0, d1, per100, drift; bool low
 struct Rule { unsigned style; double family, big, open, shingle, reeds, pads; std::vector<Layer> layers; };   // family: metres between families of stones; big: size of the lead stone; open, shingle, reeds, pads: share of the shore
 inline const Rule& rule(unsigned style) {
   static const Rule J{JAPANESE, 2.6, 0.80, 0.18, 0.16, 0.22, 0.30, {{GROUND, EDGE | BANK, 0.15, 2.5, 26, 5, true}, {FERN, EDGE | BANK, 0.5, 7, 7, 4, false}, {DOME, BANK, 0.9, 3.5, 5, 9, false}, {SHRUB, BANK, 2, 10, 8, 6, false}, {ROCK, BANK, 1, 8, 3, 5, true}, {ACCENT, BANK, 1.6, 8, 1.2, 9, false}, {TREE, BANK, 7, 13, 0.5, 20, false}}};
-  static const Rule E{ENGLISH, 3.4, 0.72, 0.30, 0.14, 0.30, 0.34, {{GROUND, EDGE | BANK, 0.15, 2.2, 30, 5, true}, {FERN, EDGE | BANK, 0.4, 5, 11, 4, false}, {FLOWER, EDGE | BANK, 0.2, 1.8, 13, 4, false}, {SHRUB, EDGE | BANK, 1.4, 6.5, 11, 6, false}, {ROCK, BANK, 0.9, 4, 3, 5, false}, {ACCENT, BANK, 3, 8, 0.25, 20, false}, {TREE, BANK, 1.3, 3.2, 1.0, 18, false}}};
+  static const Rule E{ENGLISH, 3.4, 0.72, 0.30, 0.14, 0.30, 0.34, {{GROUND, EDGE | BANK, 0.15, 2.2, 30, 5, true}, {FERN, EDGE | BANK, 0.4, 5, 11, 4, false}, {FLOWER, EDGE | BANK, 0.2, 1.8, 13, 4, false}, {SHRUB, EDGE | BANK, 1.4, 6.5, 11, 6, false}, {ROCK, BANK, 0.9, 4, 3, 5, false}, {ACCENT, BANK, 3, 8, 0.4, 20, false}, {TREE, BANK, 1.3, 3.4, 1.5, 18, false}}};
   static const Rule W{WOODLAND, 3.0, 0.78, 0.16, 0.10, 0.34, 0.26, {{GROUND, EDGE | BANK, 0.15, 3, 20, 5, true}, {FERN, EDGE | BANK, 0.3, 9, 18, 4, false}, {FLOWER, EDGE | BANK, 0.3, 3, 9, 5, false}, {SHRUB, EDGE | BANK, 1.4, 9, 9, 6, false}, {ROCK, BANK, 0.9, 6, 4, 5, false}, {ACCENT, BANK, 3, 8, 0.3, 20, false}, {TREE, BANK, 1.5, 7, 0.9, 14, false}}};
   static const Rule A{ALPINE, 1.7, 1.05, 0.12, 0.26, 0.10, 0.06, {{ROCK, BANK, 0.8, 9, 14, 4, true}, {GROUND, BANK, 0.4, 9, 20, 4, true}, {SHRUB, BANK, 1.5, 10, 9, 5, false}, {TREE, BANK, 5, 13, 0.4, 18, false}}};
   return style & JAPANESE ? J : style & ALPINE ? A : style & WOODLAND ? W : E;
@@ -84,34 +84,35 @@ inline std::vector<Item> lay(const Water& w, unsigned style, const Site& site, C
   for (size_t ri = 0; ri < w.rings.size(); ri++) {
     const RingF& ring = w.rings[ri]; const size_t n = ring.size() / 2; if (n < 3) continue; const double seed = ring[0] * 0.37 + ring[1] * 0.71; double s = 0, nextFamily = 0;
     std::vector<double> len(n); double all = 0; for (size_t i = 0; i < n; i++) { const size_t j = (i + 1) % n; len[i] = std::hypot(ring[j * 2] - ring[i * 2], ring[j * 2 + 1] - ring[i * 2 + 1]); all += len[i]; }
-    size_t i = 0; double before = 0;
+    for (int pass = 0; pass < 2; pass++) {   // stones and trees have the first choice of the ground, the rest grows round them
+    size_t i = 0; double before = 0; nextFamily = 0;
     for (s = STEP / 2; s < all; s += STEP) {
       while (i + 1 < n && s > before + len[i]) before += len[i++];
       const size_t j = (i + 1) % n; if (len[i] < 1e-6) continue; const double t = std::min(1.0, (s - before) / len[i]), ax = ring[i * 2], az = ring[i * 2 + 1], ux = (ring[j * 2] - ax) / len[i], uz = (ring[j * 2 + 1] - az) / len[i], px = ax + ux * len[i] * t, pz = az + uz * len[i] * t;
       double nx = uz, nz = -ux; if (w.wet(px + nx * 0.12, pz + nz * 0.12)) { nx = -nx; nz = -nz; }   // n: to the land
       if (px < site.x0 - REACH - 8 || px > site.x1 + REACH + 8 || pz < site.z0 - REACH - 8 || pz > site.z1 + REACH + 8) { if (s > nextFamily) nextFamily = s + R.family * (0.55 + 0.9 * seeded(px, pz, 1)()); continue; }
-      Rnd r = seeded(px, pz, 2); if (px >= site.x0 && px < site.x1 && pz >= site.z0 && pz < site.z1) { C.shore += STEP; banks.push_back(site.ground(px + nx * 0.6, pz + nz * 0.6) - site.level); }
+      Rnd r = seeded(px, pz, 2); if (!pass && px >= site.x0 && px < site.x1 && pz >= site.z0 && pz < site.z1) { C.shore += STEP; banks.push_back(site.ground(px + nx * 0.6, pz + nz * 0.6) - site.level); }
       const bool open = noise1(s, 9, seed) < R.open * 0.82 + 0.06, pebbly = noise1(s, 5, seed + 31) < R.shingle * 0.9 + 0.04, reedy = noise1(s, 6, seed + 67) > 1.0 - R.reeds * 0.95;
       const auto at = [&](double along, double d, double& x, double& z) { x = px + ux * along + nx * d; z = pz + uz * along + nz * d; };
       double x, z;
-      if (s > nextFamily) {   // a family of stones: the lead one half in the water, smaller ones leaning on it, now and then one standing off in the water
+      if (!pass && s > nextFamily) {   // a family of stones: the lead one half in the water, smaller ones leaning on it, now and then one standing off in the water
         nextFamily = s + R.family * (0.55 + 0.9 * seeded(px, pz, 1)()) / std::max(0.2, STONES * std::min(1.0, 0.4 + 0.6 * DENSITY)); const double lead = R.big * (0.7 + 0.65 * r()) * (open ? 0.65 : 1);
         at(0, -0.05 + 0.25 * r(), x, z); stone(ROCKS, x, z, lead, r, true); const int kin = 2 + (int)(r() * 3); double side = r() < 0.5 ? -1 : 1;
         for (int k = 0; k < kin; k++, side = -side) { const double h = std::max(0.2, lead * (0.35 + 0.35 * r())); at(side * (lead * 0.75 + h * 0.5 + 0.35 * k * r()), -0.2 + 0.55 * r(), x, z); stone(ROCKS, x, z, h, r, true); }
         if (r() < 0.3) { at((r() - 0.5) * 1.5, -0.9 - r() * 0.9, x, z); if (w.wet(x, z)) stone(ROCKS, x, z, lead * 0.6, r, false); }
       }
-      if (pebbly) for (double k = 5 * STEP * DENSITY * 2; k > r(); k--) { at((r() - 0.5) * STEP, -0.35 + 0.95 * r() * r() + 0.25 * r(), x, z); const Part& p = T[(size_t)PEBBLES[0]]; stone(PEBBLES, x, z, p.h0 + (p.h1 - p.h0) * r() * r(), r, true); }
-      if (reedy && !pebbly && !REEDS.empty()) for (double k = 2.6 * STEP * DENSITY; k > r(); k--) {
+      if (pass && pebbly) for (double k = 5 * STEP * DENSITY * 2; k > r(); k--) { at((r() - 0.5) * STEP, -0.35 + 0.95 * r() * r() + 0.25 * r(), x, z); const Part& p = T[(size_t)PEBBLES[0]]; stone(PEBBLES, x, z, p.h0 + (p.h1 - p.h0) * r() * r(), r, true); }
+      if (pass && reedy && !pebbly && !REEDS.empty()) for (double k = 2.6 * STEP * DENSITY; k > r(); k--) {
         const int p = REEDS[(size_t)(noise1(s, 5, seed + 11) * 1.4 * REEDS.size()) % REEDS.size()]; const Part& P = T[(size_t)p]; at((r() - 0.5) * STEP, P.where & WATER ? 0.1 - 0.95 * r() : -0.1 + 0.5 * r(), x, z);
         const double h = P.h0 + (P.h1 - P.h0) * r(); if (site.onPath(x, z, 1.2) || site.keepOff(x, z) || !free(x, z, 0.09)) continue; put({p, x, std::max(site.level - 0.04, w.wet(x, z) ? -1e9 : site.ground(x, z) - 0.03), z, h, r() * 6.2832, 0, 0, 1}, 0.09);
       }
-      if (!PADS.empty() && noise1(s, 7, seed + 93) > 1.0 - R.pads * 0.95) for (double k = 2.4 * STEP * DENSITY; k > r(); k--) {   // rafts of pads, thin towards the middle
+      if (pass && !PADS.empty() && noise1(s, 7, seed + 93) > 1.0 - R.pads * 0.95) for (double k = 2.4 * STEP * DENSITY; k > r(); k--) {   // rafts of pads, thin towards the middle
         const double d = 0.9 + 3.6 * r() * r() + 0.5 * r(); at((r() - 0.5) * 1.2, -d, x, z); if (!w.wet(x, z) || w.off(x, z) < 0.45 || site.onPath(x, z, 0.6)) continue; const int p = PADS[0]; const Part& P = T[(size_t)p]; const double b = P.h0 + (P.h1 - P.h0) * r(); if (!free(x, z, b * 0.42)) continue;
         put({p, x, site.level + 0.012 + 0.012 * r(), z, b, r() * 6.2832, 0, 0, 1}, b * 0.42);
       }
-      for (size_t li = 0; li < R.layers.size(); li++) { const Layer& L = R.layers[li]; if (open && !L.lowInOpen) continue; Rnd q = seeded(px, pz, 100 + (int)li);
+      for (size_t li = 0; li < R.layers.size(); li++) { const Layer& L = R.layers[li]; if ((open && !L.lowInOpen) || (L.kind == TREE || L.kind == ACCENT) == (pass == 1)) continue; Rnd q = seeded(px, pz, 100 + (int)li);
         const double thick = 0.45 + 1.1 * noise1(s, 8, seed + 200 + li * 17);   // some stretches fuller than others
-        for (double k = L.per100 / 100 * STEP * (L.d1 - L.d0) * DENSITY * thick * (L.kind == TREE || L.kind == ACCENT ? 1 : 1); k > 0; k--) { if (k < 1 && q() > k) break;
+        for (double k = L.per100 / 100 * STEP * (L.d1 - L.d0) * DENSITY * thick; k > 0; k--) { if (k < 1 && q() > k) break;
           const double d = L.d0 + (L.d1 - L.d0) * q(); at((q() - 0.5) * STEP, d, x, z); const double off = w.off(x, z); if (w.wet(x, z) || off < std::min(L.d0, d) * 0.8) continue;
           const std::vector<int> can = choose(L.kind, style, off < 1 ? EDGE : BANK); if (can.empty()) continue;
           const double cx = std::floor(x / L.drift + 0.5 * noise1(z, 6, seed)), cz = std::floor(z / L.drift + 0.5 * noise1(x, 6, seed)); const int p = can[(size_t)(seeded(cx * 5.1 + seed, cz * 5.3, 300 + (int)li)() * can.size()) % can.size()]; const Part& P = T[(size_t)p];   // a drift: neighbours are the same
@@ -121,7 +122,7 @@ inline std::vector<Item> lay(const Water& w, unsigned style, const Site& site, C
           Item it{p, x, g - 0.03, z, h, q() * 6.2832, 0, 0, 0.92 + 0.2 * q()}; if (P.kind == TREE && off < 5) { it.lean = 0.07 + 0.13 * q(); it.leanTo = std::atan2(-nx, -nz) + (q() - 0.5) * 0.8; it.y -= 0.12; } else if (P.kind == ACCENT) { it.lean = 0.04 + 0.05 * q(); it.leanTo = std::atan2(-nx, -nz); }
           put(it, room);
         } }
-    }
+    } }
   }
   if (count) { if (!banks.empty()) { std::sort(banks.begin(), banks.end()); C.bankLow = banks.front(); C.bankMid = banks[banks.size() / 2]; C.bankHigh = banks.back(); } *count = C; }
   return out;

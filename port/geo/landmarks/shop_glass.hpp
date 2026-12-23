@@ -21,6 +21,18 @@ inline const std::map<std::string, std::vector<const char*>>& kinds() { static c
     {"galeriesLafayette", store}, {"galeriesHomme", store}, {"galeriesMaison", store}, {"printempsMain", store}, {"printempsWest", store}, {"printempsNorth", store}, {"samaritaine", store}, {"samaritaineRivoli", store}, {"bhv", store}, {"bonMarche", store}, {"passagePanoramas", arcade}, {"passageJouffroy", arcade}, {"galerieVivienne", arcade}};
   return m; }
 inline bool is(const double* c, double r, double g, double b) { return std::fabs(c[0] - r) < .004 && std::fabs(c[1] - g) < .004 && std::fabs(c[2] - b) < .004; }
+/** is this pane behind something: at a quarter, the middle and three quarters of its width, a face of the model within 0.6 m in front of it */
+template <class Pos, class Ix> inline bool hidden(const Pos& P, const Ix& I, const V3& a, const V3& b, double h, double nx, double nz) {
+  const double HIDE = 0.6, x0 = std::min(a[0], b[0]) - HIDE, x1 = std::max(a[0], b[0]) + HIDE, z0 = std::min(a[2], b[2]) - HIDE, z1 = std::max(a[2], b[2]) + HIDE, y = a[1] + h * 0.5; const double ks[3] = {0.23, 0.46, 0.79}; bool hit[3] = {false, false, false};
+  for (size_t t = 0; t + 2 < I.size(); t += 3) {
+    const size_t i = (size_t)I[t] * 3, j = (size_t)I[t + 1] * 3, k = (size_t)I[t + 2] * 3; if (std::max({P[i + 1], P[j + 1], P[k + 1]}) < y || std::min({P[i + 1], P[j + 1], P[k + 1]}) > y) continue;
+    if (std::max({P[i], P[j], P[k]}) < x0 || std::min({P[i], P[j], P[k]}) > x1 || std::max({P[i + 2], P[j + 2], P[k + 2]}) < z0 || std::min({P[i + 2], P[j + 2], P[k + 2]}) > z1) continue;
+    const V3 u{P[j] - P[i], P[j + 1] - P[i + 1], P[j + 2] - P[i + 2]}, v{P[k] - P[i], P[k + 1] - P[i + 1], P[k + 2] - P[i + 2]}, n{u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]}; const double dn = n[0] * nx + n[2] * nz; if (std::fabs(dn) < 1e-9) continue;
+    for (int q = 0; q < 3; q++) if (!hit[q]) { const double ox = a[0] + (b[0] - a[0]) * ks[q], oz = a[2] + (b[2] - a[2]) * ks[q], d = (n[0] * (P[i] - ox) + n[1] * (P[i + 1] - y) + n[2] * (P[i + 2] - oz)) / dn; if (d < .002 || d > HIDE) continue;
+      const V3 p{ox + nx * d - P[i], y - P[i + 1], oz + nz * d - P[i + 2]}; const double nn = n[0] * n[0] + n[1] * n[1] + n[2] * n[2], g = (n[0] * (u[1] * p[2] - u[2] * p[1]) + n[1] * (u[2] * p[0] - u[0] * p[2]) + n[2] * (u[0] * p[1] - u[1] * p[0])) / nn, e = (n[0] * (p[1] * v[2] - p[2] * v[1]) + n[1] * (p[2] * v[0] - p[0] * v[2]) + n[2] * (p[0] * v[1] - p[1] * v[0])) / nn; hit[q] = g >= 0 && e >= 0 && g + e <= 1; }
+    if (hit[0] && hit[1] && hit[2]) return true;
+  }
+  return false; }
 /** returns the panes asked for (0: not listed, or its own builder has asked already) */
 inline size_t behind(MeshBuilder& mb, const std::string& name) {
   const auto k = kinds().find(name); if (k == kinds().end() || !mb.shopPanes.empty()) return 0;

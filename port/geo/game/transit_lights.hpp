@@ -14,9 +14,10 @@ struct TransitLights {
     const auto& t = T.trains[(size_t)train]; const auto& rail = T.rails[(size_t)t.rail]; if (rail.kind < 2 || rail.kind > 4 || rail.dead) return clear();
     const double eta0 = std::max(0.0, t.wait), v = std::max(+TL_SPEED, t.v);
     if (of != train || (wait -= dt) <= 0) {
-      of = train; wait = TL_EVERY; lights.clear(); const double far = std::clamp(v * sim::GW_SOON, +sim::GW_LEAST, +sim::GW_FAR); auto was = sim::Trains::along(rail.points, t.s);
+      of = train; wait = TL_EVERY; lights.clear(); const double far = std::clamp(v * sim::GW_SOON, +sim::GW_LEAST, +sim::GW_FAR); auto was = T.ahead(train, 0).value_or(sim::Trains::along(rail.points, t.s));
       for (double d = TL_STEP; d <= far; d += TL_STEP) {
-        const double s = t.s + t.dir * d; if (s < 0 || s > rail.length) break; const auto q = sim::Trains::along(rail.points, s); const double bearing = std::atan2(q.x - was.x, q.z - was.z); was = q;
+        const auto on_ = T.ahead(train, d); if (!on_) break; const auto q = *on_;   // (on over the joins)
+        const double bearing = std::atan2(q.x - was.x, q.z - was.z); was = q;
         const auto on = ride::nearestOnGraph(map, {q.x, q.z}); if (!on || on->d > TL_NEAR) continue; const ride::RideEdge* e = map.findEdge(on->edgeId); if (!e || e->points.empty()) continue;
         for (int k = 0; k < 2; k++) { const Point p = k ? e->points.back() : e->points.front(); const auto n = k ? e->b : e->a; if (std::hypot(p.x - q.x, p.z - q.z) > TL_NEAR || std::any_of(lights.begin(), lights.end(), [&](const sim::LightAhead& l) { return l.node == n; })) continue; lights.push_back({n, bearing, d}); }
       }

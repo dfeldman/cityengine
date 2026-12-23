@@ -654,7 +654,7 @@ void drawSims(RidePort::Impl& m, double dtDraw) {
   DSM("flush");
   if (m.trams) {  // game.ts:4167 life.update(dt, traffic.all.filter(!tunnels.hides), crowd.all, at, ..., focus): the trains step and draw (trams_port.cpp)
     static std::vector<Obst> vs, ws; vs.clear(); ws.clear();
-    for (auto& vp : m.traffic->all()) { const Vehicle& v = *vp; if (m.gmats.L && gp::layersHides(*m.gmats.L, v.edgeId)) continue; vs.push_back({v.at.x, v.at.z, v.size ? v.size->len : 4.4, v.size ? v.size->wid : 1.9}); }
+    for (auto& vp : m.traffic->all()) { const Vehicle& v = *vp; if (m.gmats.L && gp::layersHides(*m.gmats.L, v.edgeId)) continue; vs.push_back({v.at.x, v.at.z, v.size ? v.size->len : 4.4, v.size ? v.size->wid : 1.9, v.speed, v.heading}); }
     for (auto& wp : m.crowd->all()) { const Walker& w = *wp; if (m.gmats.L && gp::layersHides(*m.gmats.L, w.edgeId)) continue; ws.push_back({w.at.x, w.at.z}); }
     const geo::Point at = m.haveOut ? m.out.at : geo::Point{m.camX, m.camZ};
     if (m.haveCam) m.trams->setEye(m.camX, m.camZ);
@@ -1208,6 +1208,7 @@ void RidePort::_job() {
         if (m.veg.ready) {
           const geo::TileData* td = city.tileAt(key);
           geo::CityData* bc = &city;
+          if (!m.veg.waterAt && m.ground.city) { geo::City* gc = m.ground.city.get(); m.veg.waterAt = [gc](double x, double z) { return gc->waterLevelAt(x, z); }; }
           if (td) out->veg = m.veg.tile(*td, k.first, k.second, m.TILE, [bc](double x, double z) { return bc->heightAt(x, z); }, &out->extra.decks, &out->extra.lmPlants, &out->extra.quayTrees, &out->extra.boulders);
           sp::addLeafPart(out->extra, out->veg.leaf, key);  // vegetation.ts:180 the tile's tree shade
         }

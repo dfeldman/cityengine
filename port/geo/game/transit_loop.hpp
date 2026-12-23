@@ -80,6 +80,7 @@ class TransitLoop {
     if (aboard() || frames % 6 == 0) {   // game.ts:3532
       transit.update(at.x, at.z, views()); if (transit.vehicleLost()) { letGo(); ban("Off the transit", "the vehicle is no longer running"); }
     }
+    if (trains) { const bool rail = aboard() && transit.aboard()->kind != TransitKind::wheel; trains->riderCar = rail ? std::atoi(transit.aboard()->id.c_str()) : -1; trains->askOff = rail && aboardFor > AUTO_OFF_S; }
     offFor += dt; if (!autoBoard.empty() && transit.boardable() && !aboard() && offFor > AUTOBOARD_AFTER_S && (autoBoard == "1" || autoBoard == kindName(transit.boardable()->kind) || transit.boardable()->id.rfind(autoBoard + ":", 0) == 0)) action();
     // THE GONDOLA (game.ts:3547): a rider who reaches its way waits at the station and is put aboard the cabin when it is there
     const bool runs = trains && gondolaTop(at.x, at.z).has_value();   // (no cabin: the way is ridden, nobody waits for ever)
