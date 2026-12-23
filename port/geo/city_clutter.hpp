@@ -11,6 +11,7 @@
 #include "street_extras.hpp"
 #include "frontage.hpp"
 #include "steel_rows.hpp"
+#include "street_small.hpp"
 
 namespace geo {
 
@@ -361,7 +362,7 @@ inline void furnitureS12(City& c, TileBuild& T, FurnitureOut& F) {
     }
   }
   // ---- (port) rows of steel posts on the broad pavements
-  if (fine::collecting) { const Carriageways road(kerbEdges); steel::rows(c, T, !truthy(R["furniture"]["bollards"]), road, [&](double x, double z, double yaw) { fine::mark(furniture, fine::STEEL_BOLLARD, x, 0.15, z, yaw); }); }
+  if (fine::collecting) { const Carriageways road(kerbEdges); steel::rows(c, T, !truthy(R["furniture"]["bollards"]), road, [&](double x, double z, double yaw) { fine::mark(furniture, fine::STEEL_BOLLARD, x, 0.15, z, yaw); }); street_small::lay(c, T, furniture, !truthy(R["furniture"]["bollards"]), road); }
   // ---- bollards (5516)
   const Json& bol = R["furniture"]["bollards"];
   if (truthy(bol)) {

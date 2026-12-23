@@ -275,7 +275,7 @@ def main():
                 lists[f'{city}-basic'].add(rel); shared.discard(rel); lists[f'{city}-advanced'].discard(rel)
     if os.path.isfile(os.path.join(REPO, 'port/assets/poi/LICENSE.txt')):
         shared.add('port/assets/poi/LICENSE.txt')
-    shared |= {'port/assets/signs/letters.json'}  # the large name signs of both cities: also when no logged ride came by after they were added
+    shared |= {'port/assets/signs/letters.json', 'port/assets/signs/scripts.json', 'port/assets/signs/scripts.png'}  # the large name signs of both cities: also when no logged ride came by after they were added
     shared |= {'port/assets/credits/credits.html', 'docs/credits/paris-img2glb-statues.md'}  # the menu's credits page: no ride opens it
     lists['shared'] = shared
     shared = lists['shared'] = {r for r in shared if not not_free(r)}

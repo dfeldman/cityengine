@@ -62,7 +62,7 @@ def data(city):
     rsync('-aL', '--exclude=/public/img2glb/test*', f'{KITS}/assetkit/public', f'{HOST}:{SH}/kits/assetkit/'); rsync('-aL', f'{KITS}/avatarkit/public', f'{HOST}:{SH}/kits/avatarkit/'); rsync('-aL', f'{KITS}/avatarkit/src/body', f'{HOST}:{SH}/kits/avatarkit/src/')
     if city: rsync('-aL', f'{W}/public/cities/{city}', f'{HOST}:/scratch/ce/public/cities/')
 FAR = f'ssh -i {TOOLS}/builder_key -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=5 -o ServerAliveInterval=15 -o UserKnownHostsFile={TOOLS}/builder_known dfeldman@builder.internal'   # takes files to compile (tools/far-cc.sh, tools/cc.py)
-ENV = f'export CC_FAR="{FAR}" PATH={TOOLS}/bin:$PATH CC_DIR={R}/cc CC_JOBS={JOBS} SOKOL_SHDC={TOOLS}/shdc/sokol-shdc ENGINE_KITS={SH}/kits GP_TEXCACHE={R}/texcache GP_TEXROOT={D}'   # (one cache of packed pictures for all folders: a first start need not pack them again)
+ENV = f'export __GL_SHADER_DISK_CACHE_SKIP_CLEANUP=1 CC_FAR="{FAR}" PATH={TOOLS}/bin:$PATH CC_DIR={R}/cc CC_JOBS={JOBS} SOKOL_SHDC={TOOLS}/shdc/sokol-shdc ENGINE_KITS={SH}/kits GP_TEXCACHE={R}/texcache GP_TEXROOT={D}'   # (one cache of packed pictures for all folders: a first start need not pack them again; the driver keeps every compiled shader: at its usual 1 GB it threw away what other folders still used, and a start then took 1 to 4 min of compiling)
 def build():
     out = ssh(f'''{ENV}; cd {P} && mkdir -p build/traced && {TOOLS}/cmake/bin/cmake -S engine -B build/traced -DGL_SYS={TOOLS}/sys -DENGINE_NOREPO=ON -DCMAKE_C_COMPILER={TOOLS}/bin/clang -DCMAKE_CXX_COMPILER={TOOLS}/bin/clang++ > build/cmake.txt 2>&1 || {{ tail -20 build/cmake.txt; exit 1; }}
 printf '#!/bin/sh\\nexec {P}/build/traced/cityride --repo={D} "$@"\\n' > build/traced/run && chmod +x build/traced/run
@@ -75,7 +75,7 @@ R, MAX, IDLE, NEED, what = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), int(
 def games():
     out = []
     for p in filter(str.isdigit, os.listdir('/proc')):
-        try: exe = os.readlink(f'/proc/{p}/exe'); arg = open(f'/proc/{p}/cmdline').read().split('\0'); live = next(x[12:] for x in open(f'/proc/{p}/environ').read().split('\0') if x.startswith('ENGINE_LIVE='))
+        try: exe = os.readlink(f'/proc/{p}/exe'); arg = open(f'/proc/{p}/cmdline').read().split('\0'); E = open(f'/proc/{p}/environ').read().split('\0'); live = next((x[12:] for x in E if x.startswith('ENGINE_LIVE=')), None) or next('studio' for x in E if x.startswith('GP_STUDIO'))   # (a studio takes a place too: tools/studio.py)
         except (OSError, StopIteration): continue
         if not exe.startswith(R + '/') or 'cityride' not in exe: continue
         d = live + '/done'; now = time.time(); idle = now - os.stat(d).st_mtime if os.path.exists(d) and not os.path.exists(live + '/cmd') else 0

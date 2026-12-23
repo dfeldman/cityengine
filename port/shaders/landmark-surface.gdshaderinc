@@ -253,7 +253,7 @@ const float LM_SHEET = 30.0;        // a pane taller than this is a whole wall, 
 vec3 lmTower(vec3 paint, float lum, vec2 N, vec3 v, float night_) {
   GlWall w; w.n = lN; w.T = lT; w.B = lB; w.f = lF; w.cell = lS / N; vec2 told = floor(vUV / 128.0); bool coded = told.x > 0.5 && told.x < 16.5; w.p = coded ? mod(vUV, 128.0) * lS : lQ * lS; w.glass = tr_lin(paint); w.key = coded ? 0.0 : floor((lP.x - w.p.x) * 0.5 + 0.137); w.house = fract(dot(paint, vec3(7.31, 3.17, 5.93))); w.up = 99.0; w.hall = false; w.sheet = coded || lS.y > LM_SHEET; w.blinds = GL_BLIND; w.blind = vec3(0.46, 0.45, 0.42);
   w.coat = mix(LM_COAT_LO, LM_COAT_HI, smoothstep(0.12, 0.62, lum)); if (!coded) { w.metal = vec3(0.10); w.mull = lS.x < 3.0 && lS.y < 6.0 ? 0.6 : 0.0; w.span = 0.0; }
-  else { float g = (told.x - 1.0) / 15.0; w.hall = told.y > 3.5; float tone = mod(told.y, 4.0); w.metal = tr_lin(g * (tone < 0.5 ? vec3(1.0) : tone < 1.5 ? vec3(1.08, 0.97, 0.80) : tone < 2.5 ? vec3(0.94, 1.0, 1.08) : vec3(1.0))); w.mull = 1.0; w.span = GL_SPAN; if (tone > 2.5) { w.blinds = GL_SHUTTERS; w.blind = vec3(0.56, 0.36, 0.18); w.span = 0.0; } }
+  else { float g = (told.x - 1.0) / 15.0; w.hall = told.y > 3.5; float tone = mod(told.y, 4.0); w.metal = tr_lin(g * (tone < 0.5 ? vec3(1.0) : tone < 1.5 ? vec3(1.08, 0.97, 0.80) : tone < 2.5 ? vec3(0.94, 1.0, 1.08) : vec3(1.0))); w.mull = 1.0; w.span = GL_SPAN; if (tone > 2.5) { w.blinds = GL_SHUTTERS; w.coat = 0.12; w.blind = vec3(0.56, 0.36, 0.18); w.span = 0.0; } }
   if (w.sheet) w.up = vWorld.y - tr_ground(vWorld.xz + lN.xz * 1.6, vWorld.y - 99.0);
   return gw_wall(w, vWorld, v, night_);
 }

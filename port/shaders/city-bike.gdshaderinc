@@ -23,7 +23,7 @@ void fragment() {
   TrMat m = tr_mat(a, 0.5);
   if (k < 1.5) {        // lacquer: flakes under a clear coat, a little orange peel, chips where stones hit
     float fl = near * tr_hash(floor(vec2(p.x + p.y, p.z - p.x) * 1500.0)); m.alb = a * (0.93 + 0.08 * big + 0.10 * (fl - 0.5)); m.rough = 0.28 + 0.10 * big; m.metal = 0.10; m.coat = 1.0; h += (grain - 0.5) * 0.00012;
-    float chip = smoothstep(0.76, 0.79, cb_n3(p * 95.0)) * big; m.alb = mix(m.alb, vec3(0.16, 0.155, 0.15), chip * 0.7); m.coat *= 1.0 - chip; }
+    float chip = smoothstep(0.78, 0.81, cb_n3(p * 210.0)) * big; m.alb = mix(m.alb, vec3(0.16, 0.155, 0.15), chip * 0.7); m.coat *= 1.0 - chip; }
   else if (k < 2.5) {   // the tyre: blocks in the middle, a ribbed shoulder, a reflecting line and grey dust on the wall
     float y = vC.y - 0.0503, ay = abs(y), tr = smoothstep(0.0185, 0.0165, ay), x = vC.x, g = max(smoothstep(0.0016, 0.0008, abs(fract((x + ay * 0.9) / 0.016) - 0.5) * 0.016), smoothstep(0.0013, 0.0006, abs(ay - 0.0055))) * tr * near;
     m.alb = mix(vec3(0.020), vec3(0.006), g); h -= g * 0.0011; h += (0.5 + 0.5 * sin(x * 900.0)) * 0.0002 * (1.0 - tr); m.rough = 0.88; float dust = clamp(0.25 + 0.5 * big + 0.35 * (grain - 0.5), 0.0, 1.0); m.alb = mix(m.alb, vec3(0.105, 0.098, 0.088), dust * DIRT * mix(0.75, 0.5, tr) * (1.0 - 0.7 * g));
@@ -45,7 +45,7 @@ void fragment() {
     m.alb = vec3(0.010, 0.016, 0.014); m.rough = 0.08; m.coat = 1.0; shine = vec3(0.55, 0.95, 0.80) * (dig * 0.35 + bar * 0.18) * mix(0.8, 0.35, tr_night); }
   else { m.alb = vec3(0.006); m.rough = 0.9; }
   // the street on it: a film of dust below, splashes thrown up behind the wheels
-  if (k < 1.5 || (k > 2.5 && k < 8.5) || (k > 11.5 && k < 13.5)) { float low = smoothstep(0.78, 0.12, up), sp = smoothstep(0.60, 0.68, cb_n3(p * 130.0 + 5.0)) * smoothstep(0.85, 0.3, up), d = clamp((low * (0.12 + 0.5 * big) + sp * 0.5 + 0.06 * big) * DIRT, 0.0, 0.7); m.alb = mix(m.alb, vec3(0.12, 0.108, 0.09), d); m.rough = mix(m.rough, 0.85, d); m.metal *= 1.0 - d; m.mirror *= 1.0 - d; m.coat *= 1.0 - d; }
+  if (k < 1.5 || (k > 2.5 && k < 8.5) || (k > 11.5 && k < 13.5)) { float low = smoothstep(0.78, 0.12, up), sp = smoothstep(0.64, 0.74, cb_n3(p * 290.0 + 5.0)) * smoothstep(0.85, 0.3, up), d = clamp((low * (0.12 + 0.5 * big) + sp * 0.4 + 0.06 * big) * DIRT, 0.0, 0.7); m.alb = mix(m.alb, vec3(0.12, 0.108, 0.09), d); m.rough = mix(m.rough, 0.85, d); m.metal *= 1.0 - d; m.mirror *= 1.0 - d; m.coat *= 1.0 - d; }
   if (near > 0.0) n = cb_bump(vP, ng, h * near);
   m.ao = mix(0.55, 1.0, smoothstep(0.0, 0.55, up)) * mix(0.75, 1.0, smoothstep(-0.7, 0.3, ng.y));
   ALBEDO = tr_air(tr_lit(m, vP, ng, n, v) + shine * tr_unexpose * LAMP_GAIN, vP);

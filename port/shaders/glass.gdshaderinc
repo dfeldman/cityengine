@@ -21,8 +21,8 @@ const float GL_PLANT = 17.0;       // one storey in so many is louvres (a sheet 
 const float GL_PLANT_UP = 25.0;    // none lower than this, m
 const float GL_HALL = 5.4;         // the street level: its height, a pane's width there, m; its light by day and night
 const float GL_HALL_W = 2.7;
-const float GL_HALL_DAY = 0.24;
-const float GL_HALL_NIGHT = 0.16;
+const float GL_HALL_DAY = 0.15;
+const float GL_HALL_NIGHT = 0.13;
 const float GL_FAR_MIRROR = 900.0; // beyond this a pane mirrors the sky alone, m
 #define gw_level b_tr[23].y
 
@@ -79,12 +79,12 @@ vec3 gw_wall(GlWall w, vec3 P, vec3 v, float night_) {
   vec3 through = (w.glass / gm * 0.55 + 0.25) * clamp(0.2 + 5.0 * gm, 0.3, 1.0), in_ = w.glass * amb * 0.16 + 0.018 * amb; vec2 mid = (q - 0.5) * cell;
   if (hall) {
     float lit = mix(GL_HALL_DAY, GL_HALL_NIGHT, night_) * tr_unexpose; vec2 rm = vec2(0.6, 0.12); if (full && k > 0.0) { float bay = floor(u.x / 4.0); rm = mix(rm, gw_room(v, w.n, w.T, w.B, vec2(pos.x - (bay * 4.0 + 2.0) * cell.x, mid.y), vec2(2.0 * cell.x, 0.5 * cell.y), 9.0, tr_hash(vec2(bay, w.key + face))), k); }
-    in_ = vec3(1.0, 0.86, 0.68) * lit * (rm.x + 5.0 * rm.y) + rm.x * 0.12 * amb; through = vec3(0.9);
+    in_ = mix(vec3(1.0, 0.86, 0.68), vec3(0.85, 0.50, 0.26), step(0.62, tr_hash(vec2(floor(u.x / 4.0), face + 9.0))) * k) * lit * (rm.x + 5.0 * rm.y) + rm.x * 0.12 * amb; through = vec3(0.9);
   } else {
     float down = h1 < 0.5 ? h3 : h0, whole = step(0.35, w.blinds), bl = step(h2, w.blinds) * max(whole, smoothstep(-0.02, 0.02, q.y - (0.95 - 0.75 * floor(down * 5.0) / 4.0))); bl = mix(w.blinds * mix(0.55, 1.0, whole), bl, k);
     float late = mix(0.25, 1.7, h4 * h4) * GL_LATE, on_ = mix(late, step(fract(h3 * 7.31), late), k) * night_, day = mix(GL_DAYLIT, step(fract(h3 * 3.7), GL_DAYLIT), k) * (1.0 - night_); vec2 rm = vec2(0.55, 0.13);
     if (full && k > 0.0 && on_ + day > 0.01) rm = mix(rm, gw_room(v, w.n, w.T, w.B, mid, vec2(1.6 * cell.x, 0.5 * cell.y), 5.5, h3), k);
-    vec3 lamp = mix(vec3(1.0, 0.78, 0.52), vec3(0.86, 0.94, 1.0), step(0.45, fract(h4 * 5.1 + 0.3 * step(0.8, h3)))) * tr_unexpose * (0.6 + 0.8 * fract(h3 * 13.0));
+    vec3 lamp = mix(vec3(1.0, 0.78, 0.52), vec3(0.86, 0.94, 1.0), step(0.6, fract(h4 * 5.1 + 0.3 * step(0.8, h3)))) * tr_unexpose * (0.6 + 0.8 * fract(h3 * 13.0));
     in_ = in_ * (1.0 - bl) + bl * w.blind * (amb * 0.62 + tr_sun * sunN * 0.22) + lamp * (on_ * GL_LAMP + day * GL_DAYLAMP) * mix(rm.x + 5.0 * rm.y, 0.55, bl);
   }
   vec3 c = in_ * through * (1.0 - F) + mir * F; if (max(dot(r, tr_sunDir), 0.0) > 0.999) c += tr_sun * tr_sunSeen(P, w.n, false) * smoothstep(0.9993, 0.9999, dot(r, tr_sunDir)) * 40.0 * F * k;

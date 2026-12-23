@@ -5,6 +5,7 @@
 #include "statues_port.h"
 #include "boats_own.h"
 #include "cast_port.h"
+#include "crowd_port.h"
 #include "lamp_port.h"
 #include "shadows_port.h"
 #include "trace_grid_port.h"
@@ -67,6 +68,7 @@ struct StudioPort::Impl {
   std::thread th; std::mutex mu; std::condition_variable cv; std::deque<Job> todo; std::deque<std::unique_ptr<Made>> done; std::atomic<bool> stop{false}, up{false}, failed{false}; std::string error; double openMs = 0;
   // main thread
   std::unique_ptr<Made> cur; Node3D *stage = nullptr, *sims = nullptr; StatuePool* pool = nullptr; bool dressed = false; int asked = 0, shown = 0, quiet = 0; Job last; Cam cam; bool person = true; int who = 0; std::string level; double clock = 0, waitAt = 0; std::string waits;
+  Node3D* bike = nullptr;      // the player's, for rider:
   std::unique_ptr<cityport::OwnBoats> boats; std::unique_ptr<geo::ride::RideGraph> map; std::unique_ptr<geo::sim::Crowd> crowd; std::unique_ptr<cityport::CastFleet> cast;
   ~Impl() { stop = true; cv.notify_all(); if (th.joinable()) th.join(); }
 
@@ -141,8 +143,8 @@ struct StudioPort::Impl {
       else if (j.kind == "boat") {
         for (int k = 0; k < geo::boatfleet::KINDS; k++) if (plain(geo::boatfleet::nameOf(k)) == plain(j.name)) o->boat = k; if (o->boat < 0) o->error = "no boat \"" + j.name + "\"; there are: " + nearest(j.name, names("boat"));
         else { const auto b = geo::boatfleet::build(o->boat, 2); for (const auto& v : b.v) { const Vector3 p(v.p[0], v.p[1], v.p[2]); o->lo = o->box ? o->lo.min(p) : p; o->hi = o->box ? o->hi.max(p) : p; o->box = true; } if (gr.empty()) gr = "water"; }
-      } else if (j.kind == "person") { o->lo = Vector3(-.4f, 0, -.4f); o->hi = Vector3(.4f, 1.8f, .4f); o->box = true; }
-      else o->error = "the studio knows landmark: statue: boat: person:, not \"" + j.kind + ":\"";
+      } else if (j.kind == "rider") { o->lo = Vector3(-.45f, 0, -.75f); o->hi = Vector3(.45f, 1.75f, .95f); o->box = true; } else if (j.kind == "person" || j.kind == "runner") { o->lo = Vector3(-.4f, 0, -.4f); o->hi = Vector3(.4f, 1.8f, .4f); o->box = true; }
+      else o->error = "the studio knows landmark: statue: boat: person: runner: rider:, not \"" + j.kind + ":\"";
       if (o->error.empty()) {
         floor(*o, gr); for (gp::Part& p : o->g->parts) if (p.name.rfind("landmark:shadow", 0) == 0) p.d = gp::PackedMesh();
         auto far = std::make_shared<geo::trace::FarField>(); for (float& v : flatY) v = (float)o->y; auto fy = std::make_shared<std::vector<float>>(4, (float)o->y); far->x0 = far->z0 = -1e6; far->step = 2e6; far->cols = far->rows = 2; far->posts(fy->data(), fy);
@@ -190,7 +192,7 @@ bool StudioPort::set(const std::string& spec) {
     const std::string a = t.substr(0, e), v = t.substr(e + 1); const double n = std::atof(v.c_str());
     if (a == "bearing") c.bearing = n; else if (a == "dist") c.dist = n; else if (a == "up") c.up = n; else if (a == "aim") c.aim = n; else if (a == "fov") c.fov = n; else if (a == "x") c.x = n; else if (a == "z") c.z = n; else if (a == "person") person = n != 0; else if (a == "who") who = (int)n; else if (a == "ground") j.ground = v; else if (a == "level") level = v; else return false;
   }
-  if (j.kind.empty()) return false; if (j.kind == "person") who = std::atoi(j.name.c_str()); m.cam = c; m.person = person || j.kind == "person"; m.who = who; m.level = level; m.quiet = 0;
+  if (j.kind.empty()) return false; if (j.kind == "person" || j.kind == "runner" || j.kind == "rider") who = std::atoi(j.name.c_str()); m.cam = c; m.person = person || j.kind == "person" || j.kind == "runner" || j.kind == "rider"; m.who = who; m.level = level; m.quiet = 0;
   if (m.asked && j.kind == m.last.kind && j.name == m.last.name && j.ground == m.last.ground) { m.levels(); if (m.pool) m.pool->ask(); m.shown = -1; return true; }
   j.n = ++m.asked; m.last = j; { std::lock_guard<std::mutex> l(m.mu); m.todo.push_back(j); } m.cv.notify_all(); return true;
 }
@@ -218,9 +220,11 @@ void StudioPort::_process(double delta) {
   if (m.cast) {
     m.cast->begin(delta, ex, ez, *m.crowd, {}, {}); if (!m.cast->ready()) wait = "people";
     else if (m.person) {
-      const auto& C = *m.cast->cast(); const int w = std::abs(m.who) % (int)C.people.size(); const auto& P = C.people[(size_t)w]; geo::cast::Figure f; f.p = C.stand(P, std::max(0, C.clip("standa")), .1f); f.j = geo::cast::Cast::place(P, f.p); const bool alone = o.kind == "person";
+      const auto& C = *m.cast->cast(); const int w = std::abs(m.who) % (int)C.people.size(); const auto& P = C.people[(size_t)w]; geo::cast::Figure f; f.p = C.stand(P, std::max(0, C.clip("standa")), .1f); f.j = geo::cast::Cast::place(P, f.p); const bool rides = o.kind == "rider", runs = o.kind == "runner", alone = o.kind == "person" || rides || runs; geo::cast::Dress dress = geo::cast::dress(P, 7u + (uint32_t)m.who);
+      if (runs) { f.p = C.stand(P, std::max(0, C.clip("jog")), .1f); geo::sim::Strollers::running(f.p, P, .31f, 3.1f); f.j = geo::cast::Cast::place(P, f.p); geo::cast::sporty(dress, P, 7u + (uint32_t)m.who); }
+      if (rides) { static geo::cast::Ride r; r = {}; r.city = true; r.crank = 1.1f; r.steer = .12f; f = geo::cast::cycle(C, P, r, 77, 1.0); dress.gloves = true; static int whose = -1; if (m.bike && whose != w) { m.sims->remove_child(m.bike); memdelete(m.bike); m.bike = nullptr; } if (!m.bike) { whose = w; m.bike = memnew(Node3D); m.sims->add_child(m.bike); cityport::CrowdFleet::showBike(m.bike, m.ground.paris, geo::cast::bikeSize(P), r.crank, r.steer); } m.bike->set_position(Vector3((float)o.x, (float)(o.y + gp::LIFT_AREAS), (float)o.z)); } if (m.bike) m.bike->set_visible(rides);
       const double s = std::sin(b), q = std::cos(b), side = alone ? 0 : wide < SMALL_M ? wide + PERSON_BESIDE : dist * .12, fore = alone || wide < SMALL_M ? 0 : std::min({s != 0 ? (o.hi.x - o.lo.x) / 2 / std::fabs(s) : 1e9, q != 0 ? (o.hi.z - o.lo.z) / 2 / std::fabs(q) : 1e9, dist * .6}) + 2;
-      const double at[3] = {o.x + s * fore + q * side, o.y + gp::LIFT_AREAS, o.z + q * fore - s * side}; const float z = alone ? 1.f : (float)(PERSON_M / P.height), a = (float)b, B[9] = {std::cos(a) * z, 0, std::sin(a) * z, 0, z, 0, -std::sin(a) * z, 0, std::cos(a) * z}; m.cast->figure(w, f, geo::cast::dress(P, 7u + (uint32_t)m.who), at, B, .3f);
+      const double at[3] = {o.x + s * fore + q * side, o.y + gp::LIFT_AREAS, o.z + q * fore - s * side}; const float z = alone ? 1.f : (float)(PERSON_M / P.height), a = rides ? 0.f : runs ? 0.f : (float)b, B[9] = {std::cos(a) * z, 0, std::sin(a) * z, 0, z, 0, -std::sin(a) * z, 0, std::cos(a) * z}; m.cast->figure(w, f, dress, at, B, .3f);
     }
     m.cast->end([y = o.y](double, double) { return y; });
   }

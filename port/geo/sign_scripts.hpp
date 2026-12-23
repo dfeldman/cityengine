@@ -39,7 +39,7 @@ inline bool wants(const shop_wish::Span& s) { return of(s) != nullptr; }
 /** base: the building's foot; the wall runs from (ax, az) along (ux, uz), out of it (nx, nz) */
 inline bool lay(MeshBuilder& o, const shop_wish::Span& s, double ax, double az, double ux, double uz, double nx, double nz, double base) {
   const Line* l = of(s); if (!l) return false; const auto& g = s.sign; const Lib& L = lib();
-  const double room = 2 * g.hw * SHARE, out = std::max(g.d, g.shape == shop_wish::Sign::Cloth ? g.hood : 0.) + LIFT + std::max(0., s.out), rx = -nz, rz = nx, along = rx * ux + rz * uz > 0 ? 1 : -1;   // r: to the reader's right
+  const double room = 2 * g.hw * SHARE, out = LIFT + (g.shape == shop_wish::Sign::Cloth ? std::max(g.hood, g.d) : g.d + std::max(0., s.out)), rx = -nz, rz = nx, along = rx * ux + rz * uz > 0 ? 1 : -1;   // r: to the reader's right
   double h = 2 * g.hh * TALL; if (l->wide * h > room * .88) h = room * .88 / l->wide; const double mid = g.t - g.hw + room / 2, x0 = -l->wide * h / 2, y0 = base + g.y - h * .38;   // (a character stands from .12 under the line to .88 over it)
   for (const Quad& q : l->q) { const double w = q.w / L.em * h, t = q.h / L.em * h, a = x0 + q.left * h, y = y0 + q.up * h; const auto P = [&](double r, double yy) { const double k = mid + along * r; return V3{ax + ux * k + nx * out, yy, az + uz * k + nz * out}; };
     const double u0 = q.x / L.pw, u1 = (q.x + q.w) / L.pw, v0 = q.y / L.ph, v1 = (q.y + q.h) / L.ph; o.quad({P(a, y), P(a + w, y), P(a + w, y + t), P(a, y + t)}, {nx, 0, nz}, {V2{u0, v1}, V2{u1, v1}, V2{u1, v0}, V2{u0, v0}}, V3{g.ink[0], g.ink[1], g.ink[2]}, g.glow ? 1 : 0); }

@@ -170,6 +170,7 @@ class Strollers {
     if (s.react) { const float t = s.reactT, f = std::exp(-t / .35f) * smooth(0, .12f, t) * (s.react == 1 ? .75f : .4f), px = s.pushX, pz = s.pushZ, n = std::hypot(s.fromX - s.x, s.fromZ - s.z) + .01f, bx = (float)(s.x - s.fromX) / n, bz = (float)(s.z - s.fromZ) / n; (void)px; (void)pz; const float c = std::cos(s.yaw), q = std::sin(s.yaw), lx = bx * c - bz * q, lz = bx * q + bz * c; from(SPINE, axis(norm(Vec{lz, 0, -lx}), f)); }
     const Q ny = yawQ(s.lookYaw * .34f), hy = yawQ(s.lookYaw * .5f); p.q[NECK] = norm(ny * axis(X, s.lookPitch * .4f) * p.q[NECK]); p.q[HEAD] = norm(ny * hy * p.q[HEAD]); if (std::fabs(s.lookPitch) > .01f) { const Vec side = turn(yawQ(s.lookYaw * .84f), X); p.q[HEAD] = norm(axis(side, s.lookPitch * .7f) * p.q[HEAD]); } (void)m;
   }
+ public:
   /** where a leg is in its two steps: 0 the foot comes down, RUN_STANCE it leaves the ground */
   static float cycle(float phase, int leg) { const float c = phase - stroll::RUN_AT + (leg ? .5f : 0) + 2; return c - std::floor(c); }
   static float keys(const float (*k)[2], int n, float t) { int i = 0; while (i < n - 2 && t >= k[i + 1][0]) i++; auto at = [&](int j) { return k[j < 0 ? n - 2 : j >= n ? 1 : j][1]; }; auto when = [&](int j) { return j < 0 ? k[n - 2][0] - 1 : j >= n ? k[1][0] + 1 : k[j][0]; }; const float h = when(i + 1) - when(i), u = (t - when(i)) / h, a = (at(i + 1) - at(i - 1)) / (when(i + 1) - when(i - 1)) * h, b = (at(i + 2) - at(i)) / (when(i + 2) - when(i)) * h, u2 = u * u, u3 = u2 * u; return at(i) * (2 * u3 - 3 * u2 + 1) + a * (u3 - 2 * u2 + u) + at(i + 1) * (3 * u2 - 2 * u3) + b * (u3 - u2); }
@@ -182,6 +183,7 @@ class Strollers {
     // the arms: elbows at a right angle, each hand from beside the hip to the breastbone, against the leg of its side
     Placed h = Cast::place(P, p); const float u = H / .95f; for (int a = 0; a < 2; a++) { const int up = a ? UPPERARM_B : UPPERARM_A; const float out = P.joint[up].x > 0 ? 1.f : -1.f, w = -std::cos(6.2831853f * (cycle(phase, a) - .87f)) * amp * stroll::RUN_ARMS; const Vec to = h.p[up] + Vec{out * (.03f - .09f * w), -.215f + .10f * w, .055f + .185f * w} * u, pole{out * .35f, -.35f, -1}; Cast::reach(P, p, h, up, to, &pole); p.q[up + 2] = p.q[up + 1]; }
   }
+ private:
   /** round the bollards, posts and tables in the way */
   void goRound(Stroller& s, float dt) {
     if (posts.empty()) return; const float fx = std::sin(s.yaw), fz = std::cos(s.yaw), see = std::max(.7f, s.v * stroll::POST_SEES); const int cx = (int)std::floor(s.x / POST_CELL), cz = (int)std::floor(s.z / POST_CELL);

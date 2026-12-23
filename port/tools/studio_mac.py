@@ -3,7 +3,7 @@
     keys: bearing dist up aim fov x z (as in `shot`, heights over the thing's own ground), ground=paving|grass|water  person=0  level=near|mid|far  turn=8 (that many bearings)  city=…
     without dist, up, aim the thing fills the picture.   --keep=NAME keeps the pictures; --against=NAME shows before, after and the difference (times DIFF_GAIN), with a number
     "tile:48.8606,2.3376 bearing=170 dist=60 up=1.7 aim=9 ring=1": the true place, only ring x ring tiles round it (0: one tile), no traffic, crowd or far city; heights over the ground there
-    --no-build: what was built last
+    --no-build: what was built last   --on=rent: on the rented machine
   list landmark|statue|boat [word]"""
 import difflib, json, os, re, subprocess, sys, tempfile, textwrap, unicodedata
 DIFF_GAIN, SEEN = 8, 10          # the difference picture is this much stronger; a pixel counts as changed from this much (of 255)
@@ -35,9 +35,9 @@ def names(W, kind):     # {plain name: (name, city)}
                 if n: out.setdefault(plain(n), (n, city))
     return out
 def find(W, kind, name, cache={}):
-    if kind == 'person': return name or '0', None
+    if kind in ('person', 'runner', 'rider'): return name or '0', None
     if kind == 'tile': return name, 'paris-centre' if float(name.split(',')[0]) > 45 else 'san-francisco'
-    if kind not in ('landmark', 'statue', 'boat'): sys.exit(f'the studio knows landmark: statue: boat: person: tile:, not {kind}:')
+    if kind not in ('landmark', 'statue', 'boat'): sys.exit(f'the studio knows landmark: statue: boat: person: runner: rider: tile:, not {kind}:')
     if kind not in cache: cache[kind] = names(W, kind)
     N, w = cache[kind], plain(name)
     if w in N: return N[w]
@@ -49,6 +49,8 @@ def main(g):
         if len(a) < 2 or a[1] not in ('landmark', 'statue', 'boat'): sys.exit('list landmark|statue|boat [word]')
         for n, c in sorted({v for v in names(W, a[1]).values() if len(a) < 3 or plain(a[2]) in plain(v[0])}, key=str): print(f'{n}' + (f'   ({c})' if c else ''))
         return
+    g['goto'](False); rent = opt.get('on') == 'rent'
+    if rent and not g['RENT']: sys.exit('no rented machine')
     env = dict(x.split('=', 1) for x in a[2:] if re.match(r'[A-Z][A-Z0-9_]*=', x)); hours = env.pop('GP_TIME', 'day').split(','); specs = [x for x in a[2:] if not re.match(r'[A-Z][A-Z0-9_]*=', x)]
     if not specs: sys.exit(__doc__)
     want = []      # (label, city, spec for the engine)
@@ -64,11 +66,12 @@ def main(g):
     for city, ring in dict.fromkeys((w[1], w[3]) for w in want):
         for h in hours: runs.append(dict(city=city, hour=h, ring=ring, shots=['\t'.join([n, *(f'{k}={v}' for k, v in kv.items())]) for n, c, kv, g_ in want if (c, g_) == (city, ring)]))
     for n, c, kv, ring in want:
-        for h in hours: r = next(i for i, x in enumerate(runs) if (x['city'], x['ring'], x['hour']) == (c, ring, h)); back.append((n, kv, h, r, sum(1 for b in back if b[3] == r)))
+        for h in hours: r = next(i for i, x in enumerate(runs) if (x['city'], x['ring'], x['hour']) == (c, ring, h)); back.append((n, kv if ring in (None, 1) else dict(kv, ring=ring), h, r, sum(1 for b in back if b[3] == r)))
     if 'no-build' not in opt:
         g['send'](); g['rsync']('-aL', f'{W}/public/landmarks', f"{g['HOST']}:{g['SH']}/public/"); g['build']()
+    if rent: g['carry'](); g['goto'](True)      # (the finished build, as `start` does)
     job = dict(bin=f"{g['P']}/build/traced/run", dir=f"{g['P']}/build/live/studio", size=opt.get('size', '800x500'), env=env, runs=runs, frames=int(opt.get('frames', 0)))
-    r = subprocess.run(['ssh', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=15', '-o', 'ServerAliveInterval=20', g['HOST'], f"{g['ENV']}; cd {g['P']} && exec python3 tools/studio.py"], input=json.dumps(job), stdout=subprocess.PIPE, text=True)
+    r = subprocess.run(['ssh', '-p', g['PORTNO'], '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=15', '-o', 'ServerAliveInterval=20', g['HOST'], f"{g['ENV']}; cd {g['P']} && exec python3 tools/studio.py"], input=json.dumps(job), stdout=subprocess.PIPE, text=True)
     if r.returncode or not r.stdout.strip(): sys.exit(f'studio: no answer ({r.returncode})')
     res = json.loads(r.stdout.splitlines()[-1]); bad = False
     for x, run in zip(res['runs'], runs):

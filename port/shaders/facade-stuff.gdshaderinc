@@ -15,7 +15,8 @@ const float FS_BUMP = 0.8;
 const float FS_SOFT_OWN = 0.22;     // render: how much of the scan's own colour
 const float FS_TONE = 0.26;         // a house's own tone and warmth, ±half
 const float FS_WARM = 0.10;
-const float FS_STAIN = 0.75;        // broad stains: an old wall's picture laid many metres wide, taller than wide; its size, m
+const float FS_CLEAN = 0.18;        // dirt on the cleanest house
+const float FS_STAIN = 0.70;        // broad stains: an old wall's picture laid many metres wide, taller than wide; its size, m
 const float FS_STAIN_W = 6.5;
 const float FS_STAIN_H = 11.0;
 const float FS_FOOT = 0.42;         // splashed and damp at the foot: how dark, how high, m
@@ -28,9 +29,10 @@ const int FS_STONE[8] = int[8](M_LIME, M_LIME_WORN, M_LIME, M_LIME_BEDDED, M_LIM
 const int FS_RENDER[8] = int[8](M_PLASTER, M_PLASTER_OLD, M_PLASTER_DIRTY, M_PLASTER_OLD, M_PLASTER_CRACK, M_PLASTER_PATCH, M_PLASTER_DIRTY, M_PAINT_PEEL);
 const int FS_BRICK[8] = int[8](M_BRICK_RED, M_BRICK_OLD, M_BRICK_MIXED, M_BRICK_BROWN, M_BRICK_RED, M_BRICK_MIXED, M_BRICK_OLD, M_BRICK_RED);
 const int FS_CONC[4] = int[4](M_CONCRETE, M_CONC_FORM, M_CONC_STAIN, M_CONC_BOARD);
+float fs_age(float seed) { float a = fract(seed * 311.7); return mix(FS_CLEAN, 1.0, a * a); }   // how long since the last cleaning: most are fairly clean, a few black
 // what the years leave on any wall: broad stains, runs, the foot. q: metres along and up from the foot
 vec3 fs_years(vec2 q, vec2 qx, vec2 qy, float seed) {
-  float how = 0.35 + 0.65 * fract(seed * 311.7); vec3 c = vec3(1.0); vec2 s = vec2(FS_STAIN_W, FS_STAIN_H), u = q / s + vec2(fract(seed * 37.1), 0.0); vec3 t = textureGrad(tr_matC, vec3(u, float(M_PLASTER_OLD)), qx / s, qy / s).rgb; t = t * t * (0.3 + 0.7 * t) / TR_M[M_PLASTER_OLD].rgb;
+  float how = fs_age(seed); vec3 c = vec3(1.0); vec2 s = vec2(FS_STAIN_W, FS_STAIN_H), u = q / s + vec2(fract(seed * 37.1), 0.0); vec3 t = textureGrad(tr_matC, vec3(u, float(M_PLASTER_OLD)), qx / s, qy / s).rgb; t = t * t * (0.3 + 0.7 * t) / TR_M[M_PLASTER_OLD].rgb;
   c *= mix(vec3(1.0), clamp(t, 0.45, 1.35), FS_STAIN * how); float px = max(length(qx), length(qy)), fine = 1.0 - smoothstep(0.05, 0.25, px);
   float r = tr_noise(vec2(q.x * 3.1 + seed * 90.0, q.y * 0.16)) * tr_noise(vec2(q.x * 9.0, q.y * 0.35 + 5.0)); c *= 1.0 - FS_RUNS * how * smoothstep(0.30, 0.62, r) * fine;
   float h = FS_FOOT_H * (0.35 + 1.1 * tr_noise(vec2(q.x * 0.9 + seed * 50.0, 2.0)) + 0.25 * tr_noise(vec2(q.x * 7.0, 9.0))), f = (1.0 - smoothstep(0.0, h, q.y)) * step(-1.5, q.y); vec3 wet = fract(seed * 77.7) < FS_MOSSY ? vec3(0.80, 1.0, 0.70) : vec3(0.98, 0.95, 0.90); c *= mix(vec3(1.0), wet * (1.0 - FS_FOOT), f * how);
@@ -39,7 +41,7 @@ vec3 fs_years(vec2 q, vec2 qx, vec2 qy, float seed) {
 // the dark and rusty runs below a window: much 0..1 as sampled from the drawn cell
 float fs_sill(float much, vec3 p, vec3 ng, float high, float seed) {
   vec3 T, B; tr_face(ng, T, B); float x = dot(p, T), r = 0.35 * tr_noise(vec2(x * 2.3, seed * 40.0)) + 0.65 * smoothstep(0.35, 0.75, tr_noise(vec2(x * 8.0 + seed * 9.0, high * 0.25)));
-  return 1.0 - FS_SILL * clamp(much, 0.0, 1.0) * r * (0.4 + 0.6 * fract(seed * 311.7));
+  return 1.0 - FS_SILL * clamp(much, 0.0, 1.0) * r * (0.25 + 0.75 * fs_age(seed));
 }
 // high: metres above the house's foot; seed 0..1; tint: the wall's colour as painted
 void fs_wall(float stuff, float high, float seed, vec3 tint, vec3 p, vec3 gx, vec3 gy, vec3 ng, inout vec3 alb, inout vec3 n, inout float rough) {

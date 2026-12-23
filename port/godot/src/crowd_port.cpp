@@ -661,6 +661,7 @@ void CrowdFleet::setDinerSeats(long key, const std::vector<gp::DinerSeat>& seats
   m.dDirty = true;
 }
 void CrowdFleet::dropDinerSeats(long key) { if (I->seatsByTile.erase(key)) I->dDirty = true; }
+void CrowdFleet::showBike(Node3D* on, bool paris, double size, double crank, double steer) { Impl* m = new Impl(); m->riderNode = on; m->buildBike(Impl::cityBike(paris, size)); m->animateBike(crank, 0, steer); }      // (kept as long as the studio is open)
 void CrowdFleet::castUp() { I->cast = true; }   // people
 void CrowdFleet::riderElsewhere(double size, const double eye[3]) {   // people
   Impl& m = *I; if (!m.riderOk) return; for (int i = 0; i < 3; i++) m.rEye[i] = eye[i]; if (m.rAway) return; m.rAway = true; for (auto* n : m.rb.nodes) n->set_visible(false);

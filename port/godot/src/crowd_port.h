@@ -38,6 +38,7 @@ class CrowdFleet {
   bool draw(const geo::sim::Walker& w, double groundY);
   void dog(const geo::sim::Walker& w, double groundY);   // people: the dog of a walker drawn elsewhere (cast_port.cpp)
   void castUp();   // people: cast_port.cpp and cast_riders.cpp draw everybody now: the bodies not baked yet are left out
+  static void showBike(godot::Node3D* on, bool paris, double size, double crank, double steer);      // the player's bicycle by itself (the studio)
   void riderElsewhere(double bikeSize, const double eye[3]);   // people: the player's body is drawn by cast_riders.cpp; his bike stays here, built to his size
   void end();
   // the rider's body (game.ts rider avatar): crank 0..2pi picks the baked pedalling frame; `speed` m/s

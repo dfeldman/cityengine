@@ -31,11 +31,13 @@ bool envSet(const char* k) { const char* v = std::getenv(k); return v && *v && *
 double msNow() { return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
 
 // instance: transform (with the animal's size), COLOR = (this clip's row, the last clip's row, how far the change has gone, 1)
+const float GIRAFFE_SAT = 0.52f, LION_SAT = 0.75f;   // the models' skins are orange; a giraffe is buff with brown patches
 const char* ZOO_SHADER = R"(shader_type spatial;
 render_mode cull_back;
 uniform sampler2D bake : filter_nearest, repeat_disable;
 uniform sampler2D tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec3 tint = vec3(1.0);
+uniform float sat = 1.0;
 uniform vec3 lift = vec3(0.05, 0.047, 0.044);   // the shade's floor, as the street crowd's (display space)
 uniform float night = 0.0;
 mat4 bone(float b, int f) {
@@ -58,7 +60,7 @@ void vertex() {
 }
 void fragment() {
   vec3 lin = texture(tex, UV).rgb * tint;
-  ALBEDO = lin; ROUGHNESS = 0.85; SPECULAR = 0.15;
+  ALBEDO = mix(vec3(dot(lin, vec3(0.2126, 0.7152, 0.0722))), lin, sat); ROUGHNESS = 0.85; SPECULAR = 0.15;
 })";
 
 struct Model { geo::SkinnedGlb g; Ref<Image> skin; std::vector<geo::SkinnedGlb::Clip> all; std::string species, err; };
@@ -90,7 +92,7 @@ struct Menagerie {
     Ref<ArrayMesh> mesh; mesh.instantiate(); mesh->add_surface_from_arrays(Mesh::PRIMITIVE_TRIANGLES, a, Array(), Dictionary(), flags);
     PackedByteArray bytes; const int64_t texels = (int64_t)g.nFrames * g.nJoints * 3; bytes.resize(texels * 16); std::memcpy(bytes.ptrw(), g.bones.data(), (size_t)texels * 16);
     if (shader.is_null()) { shader.instantiate(); shader->set_code(ZOO_SHADER); } k.mat.instantiate(); k.mat->set_shader(shader); k.mat->set_shader_parameter("bake", ImageTexture::create_from_image(Image::create_from_data(g.nJoints * 3, g.nFrames, false, Image::FORMAT_RGBAF, bytes)));
-    k.mat->set_shader_parameter("tex", ImageTexture::create_from_image(m->skin)); k.mat->set_shader_parameter("tint", Vector3((float)g.baseColour[0], (float)g.baseColour[1], (float)g.baseColour[2])); k.mat->set_shader_parameter("night", (float)lk::state().NIGHT); mesh->surface_set_material(0, k.mat);
+    k.mat->set_shader_parameter("tex", ImageTexture::create_from_image(m->skin)); k.mat->set_shader_parameter("tint", Vector3((float)g.baseColour[0], (float)g.baseColour[1], (float)g.baseColour[2])); k.mat->set_shader_parameter("sat", m->species == "giraffe" ? GIRAFFE_SAT : m->species == "lion" ? LION_SAT : 1.0f); k.mat->set_shader_parameter("night", (float)lk::state().NIGHT); mesh->surface_set_material(0, k.mat);
     for (const auto& c : g.clips) { const int i = gz::Zoo::clipOf(c.name); k.at[i] = c.at; k.frames[i] = c.frames; k.secs[i] = c.secs; } auto& cs = zoo->clips[m->species]; cs.clear(); for (const auto& c : m->all) cs.push_back({c.name, c.secs});
     k.f.open(node, mesh, false, ("zoo." + m->species).c_str()); k.f.tris = (long)g.indices.size() / 3; k.ok = true; built++;
   }

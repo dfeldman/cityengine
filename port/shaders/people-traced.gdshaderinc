@@ -10,7 +10,7 @@ const float SKIN_SAT = 0.84, SKIN_F0 = 0.028, FOLDS = 0.07, PORES = 0.75, PORE_N
 const float FOOT_M = 0.0011;        // metres a pixel covers, a metre away (about right for 60 degrees and 1000 lines: what the near detail fades by)
 const float FACE_DARK = 0.86, SKIN_LIT = 0.86, CLOTH_MOST = 0.58, CLOTH_SAT = 0.86;      // the last two: no cloth throws back more light than white linen does, nor is any as pure a colour as a lamp's       // how far eyes, brows and mouth are deepened where a pixel is wider than they are: their colour is then mixed with the skin round them, and a face from across the street went blank
 const vec3 BAGS[5] = vec3[5](vec3(0.02, 0.07, 0.24), vec3(0.42, 0.04, 0.05), vec3(0.03, 0.22, 0.16), vec3(0.07, 0.07, 0.09), vec3(0.40, 0.10, 0.26));      // school bags
-const float CREASE = 0.0075, SLACK = 0.0065;      // depth of the folds at a bent joint, and of the slack ones (m)
+const float CREASE = 0.0055, SLACK = 0.0050;      // depth of the folds at a bent joint, and of the slack ones (m)
 const vec3 GLOVE = vec3(0.105, 0.058, 0.030);      // brown leather
 const vec3 DUMMY = vec3(0.78, 0.77, 0.75);
 
@@ -19,7 +19,7 @@ varying flat vec3 vLay;     // layer, dummy, helmet or first person
 varying float vArm;         // how much of it is arm
 varying vec4 vRest;         // where it is on the body at rest, oil
 varying vec2 vMore;         // flush, ao
-varying vec2 vBend;         // cloth: how near a joint it is, and how far along its limb (m)
+varying float vBend;        // cloth: how near a joint it is
 varying float vFace;        // -1: a glove. Else how much of an eye, a brow or the mouth this spot is (dress-bake.cpp puts it where the head's openness was)
 
 void vertex() {
@@ -29,8 +29,8 @@ void vertex() {
   float z = floor(COLOR.w * 255.0 + 0.5); vRest = vec4(VERTEX, mod(z, 16.0) / 15.0); vMore = vec2(floor(z / 16.0) / 15.0, COLOR.z); vFace = 0.0; if (kind == P_SKIN) { float hd = 0.0; for (int i = 0; i < 3; i++) if (((b >> (5 * i)) & 31) == 4) hd += w[i]; if (hd > 0.5) { vFace = clamp((1.0 - COLOR.z) * 2.0, 0.0, 1.0); vMore.y = 1.0; } }
   vec3 tint = vec3(1.0); if (kind == P_BAG) tint = BAGS[int(INSTANCE_CUSTOM.y * 4.99)]; else if (kind >= P_DYE) tint = texelFetch(pose, ivec2(P_COLOURS + kind - P_DYE, row), 0).rgb; else if (kind == P_HAIR) tint = texelFetch(pose, ivec2(P_COLOURS + 5, row), 0).rgb; else if (kind == P_SKIN) tint = texelFetch(pose, ivec2(P_COLOURS + 6, row), 0).rgb;
   vTint = vec4(tint, float(kind)); vLay = vec3(float(k >> 6), INSTANCE_CUSTOM.zw); if (kind == P_SKIN && texelFetch(pose, ivec2(P_COLOURS + 6, row), 0).a < 0.5) vLay.y += 0.25;      // (a quarter: a child's skin)
-  vBend = vec2(1.0 - smoothstep(0.55, 0.98, max(w.x, max(w.y, w.z))), 0.0); if (kind == P_SKIN && texelFetch(pose, ivec2(P_COLOURS + 6, row), 0).a > 1.5) { float hd = 0.0; for (int i = 0; i < 3; i++) if (jj[i] == 8 || jj[i] == 12 || jj[i] > 20) hd += w[i]; if (hd > 0.0) vFace = -hd; }
-  vArm = 0.0; for (int i = 0; i < 3; i++) if (jj[i] == 6 || jj[i] == 7 || jj[i] == 8 || (jj[i] > 9 && jj[i] < 13) || jj[i] > 20) vArm += w[i]; vBend.y = vArm > 0.5 ? dot(VERTEX, vec3(sign(VERTEX.x) * 0.62, -0.78, 0.0)) : VERTEX.y;
+  vBend = 1.0 - smoothstep(0.55, 0.98, max(w.x, max(w.y, w.z))); if (kind == P_SKIN && texelFetch(pose, ivec2(P_COLOURS + 6, row), 0).a > 1.5) { float hd = 0.0; for (int i = 0; i < 3; i++) if (jj[i] == 8 || jj[i] == 12 || jj[i] > 20) hd += w[i]; if (hd > 0.0) vFace = -hd; }
+  vArm = 0.0; for (int i = 0; i < 3; i++) if (jj[i] == 6 || jj[i] == 7 || jj[i] == 8 || (jj[i] > 9 && jj[i] < 13) || jj[i] > 20) vArm += w[i];
   vec4 p = vec4(VERTEX, 1.0), n = vec4(NORMAL, 0.0); VERTEX = vec3(dot(r0, p), dot(r1, p), dot(r2, p)); NORMAL = normalize(vec3(dot(r0, n), dot(r1, n), dot(r2, n)));
 }
 
@@ -57,7 +57,7 @@ void fragment() {
   bool glove = vFace < -0.42 && m == P_SKIN; if (glove) { vec3 r = vRest.xyz; float g = p_noise(r * 260.0), wear = p_noise(r * 60.0); alb = GLOVE * (0.75 + 0.35 * g + 0.3 * wear) * (vFace > -0.52 ? 0.45 : 1.0); lum = 0.35 + 0.3 * g; m = P_CLOTH; N = p_bumped(wp, N, 0.0007 * g * near); }      // (its cuff: the darker edge)
   bool dummy = vLay.y > 0.5 && m != P_CLOTH; if (dummy) { m = P_CLOTH; alb = DUMMY; }
   if (m == P_CLOTH && !dummy && !glove && near > 0.0) {      // folds: short ones across a bent elbow or knee and at the waist, long slack ones elsewhere
-    vec3 r = vRest.xyz; float s = vBend.y, warp = p_noise(r * 11.0) * 2.2 + p_noise(r * 27.0) * 0.8, f1 = p_noise(vec3(s * 46.0 + warp, r.z * 7.0 + 3.0, r.x * 5.0)), f2 = p_noise(vec3(s * 17.0 + warp * 1.4, r.z * 9.0, r.x * 9.0 + 7.0)); f1 = 1.0 - abs(2.0 * f1 - 1.0); f2 = 1.0 - abs(2.0 * f2 - 1.0); float waist = smoothstep(0.16, 0.02, abs(r.y - 1.0)) * (1.0 - vArm), bend = clamp(vBend.x + 0.55 * waist, 0.0, 1.0), h = f1 * f1 * bend * CREASE + f2 * f2 * SLACK; N = p_bumped(wp, N, h * near); alb *= 1.0 - near * (0.22 * bend * smoothstep(0.45, 0.05, f1) + 0.12 * smoothstep(0.4, 0.05, f2)); }
+    vec3 r = vRest.xyz; float s = vArm > 0.5 ? dot(r, vec3(sign(r.x) * 0.62, -0.78, 0.0)) : r.y, warp = p_noise(r * 11.0) * 2.2 + p_noise(r * 27.0) * 0.8, f1 = p_noise(vec3(s * 46.0 + warp, r.z * 7.0 + 3.0, r.x * 5.0)), f2 = p_noise(vec3(s * 12.0 + warp * 1.7, r.z * 12.0, r.x * 11.0 + 7.0)); f1 = 1.0 - abs(2.0 * f1 - 1.0); f2 = 1.0 - abs(2.0 * f2 - 1.0); float waist = smoothstep(0.16, 0.02, abs(r.y - 1.0)) * (1.0 - vArm), bend = clamp(vBend + 0.30 * waist, 0.0, 1.0), h = f1 * f1 * bend * CREASE + f2 * f2 * SLACK; h *= smoothstep(0.04, 0.30, abs(vArm - 0.5)); N = p_bumped(wp, N, h * near); alb *= 1.0 - near * (0.22 * bend * smoothstep(0.45, 0.05, f1) + 0.12 * smoothstep(0.4, 0.05, f2)); }
   if (m == P_CLOTH && !dummy && !glove) { vec2 w = UV * 1024.0; float weave = near > 0.0 && foot < 0.0025 ? sin(w.x * 3.1) * sin(w.y * 3.1) * (1.0 - smoothstep(0.0008, 0.0025, foot)) : 0.0; N = p_bumped(wp, N, FOLD * sqrt(clamp(lum, 0.0, 1.0)) * near / (0.35 + sqrt(lum)) + WEAVE * weave * 0.3); }
   vec3 pore = N, q = vRest.xyz; float rough = 0.5, cav = 1.0, flush = vMore.x * (young ? 0.6 : 1.0);
   if (m == P_SKIN) { float blot = p_noise(q * 38.0), fine = near > 0.0 ? p_noise(q * 170.0) : 0.5, pale = smoothstep(0.04, 0.30, lum), oil = vRest.w * (0.75 + 0.5 * blot);
