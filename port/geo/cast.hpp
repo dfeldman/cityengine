@@ -124,16 +124,16 @@ inline float unit(uint32_t id, uint32_t salt) { return (hash(id * 2654435761u ^ 
 struct Scheme { const char* name; std::vector<uint32_t> outer, under, below, denim, shoes; };
 inline const std::vector<Scheme>& schemes() {
   static const std::vector<Scheme> S = {
-    {"navy and camel", {0x1f2a44, 0x26324f, 0xb08a5b, 0xc2a077}, {0xf1ede3, 0xdcd3c0, 0xa9bfd6}, {0xb59d78, 0x2a3350, 0xd8ccb4, 0x5a4a3a}, {0x2b3d5e, 0x1e2a40}, {0x5b3a22, 0x7a4e2c, 0x2a1b12}},
-    {"greys", {0x3a3c40, 0x55585d, 0x7b7e83, 0x26272a}, {0xf4f4f1, 0xc9cbce, 0x8b9099, 0x1c1c1e}, {0x2d2e31, 0x4c4f54, 0x8a8c90, 0x17171a}, {0x1c1d21, 0x6d7077}, {0x151515, 0x2b2b2b, 0xe9e8e4}},
-    {"black", {0x121214, 0x1a1a1d, 0x17181c}, {0x121214, 0xeeece6, 0x77787c, 0x5d1f2a}, {0x121214, 0x1b1c20, 0x2a2a2e}, {0x14151a, 0x202229}, {0x101010, 0x141210}},
+    {"navy and camel", {0x2c3c63, 0x3d5688, 0xb08a5b, 0xc2a077}, {0xf1ede3, 0xdcd3c0, 0xa9bfd6}, {0xb59d78, 0x2a3350, 0xd8ccb4, 0x5a4a3a}, {0x2b3d5e, 0x1e2a40}, {0x5b3a22, 0x7a4e2c, 0x2a1b12}},
+    {"greys", {0x3a3c40, 0x55585d, 0x7b7e83, 0x9aa0a6}, {0xf4f4f1, 0xc9cbce, 0x8b9099, 0x1c1c1e}, {0x2d2e31, 0x4c4f54, 0x8a8c90, 0x17171a}, {0x1c1d21, 0x6d7077}, {0x151515, 0x2b2b2b, 0xe9e8e4}},
+    {"black", {0x2e2e33, 0x3b3a44, 0x4a4a50}, {0xb3a48c, 0xeeece6, 0x8b8c92, 0x9c3a48}, {0x2a2a2e, 0x4a4c55, 0x6a6660}, {0x14151a, 0x202229}, {0x101010, 0x141210}},
     {"earth", {0x6b4a2f, 0x8a5a34, 0x4a3626, 0x9c7a4e}, {0xe9ddc4, 0xc98f4e, 0xa8623a, 0xd9c49b}, {0x5b4632, 0x3b3027, 0x8c7450, 0x6b6248}, {0x46597a, 0x2e3a50}, {0x4a2c18, 0x6b4226, 0x2b1a10}},
-    {"olive", {0x4b5134, 0x5d6340, 0x3a4030}, {0xe8e2d2, 0xb9a67c, 0x8f9a74, 0x2a2d26}, {0x3a3b31, 0x7a6f52, 0xb8a988, 0x23241f}, {0x2f3a4a, 0x1b1d22}, {0x3a2616, 0x1a1512, 0xdad6cc}},
-    {"burgundy", {0x5c1f2b, 0x6e2734, 0x481a26}, {0xefe6da, 0xc7b5a3, 0x9aa0a8, 0xd9a7a0}, {0x2b2b30, 0x47434a, 0x1e2233, 0x6a5b52}, {0x26324a, 0x16181e}, {0x2a1512, 0x141212, 0x4e2a1c}},
+    {"olive", {0x5b6340, 0x717a4e, 0x8a8f63}, {0xe8e2d2, 0xb9a67c, 0x8f9a74, 0x2a2d26}, {0x3a3b31, 0x7a6f52, 0xb8a988, 0x23241f}, {0x2f3a4a, 0x1b1d22}, {0x3a2616, 0x1a1512, 0xdad6cc}},
+    {"burgundy", {0x7a2a39, 0x93384a, 0xa85560}, {0xefe6da, 0xc7b5a3, 0x9aa0a8, 0xd9a7a0}, {0x2b2b30, 0x47434a, 0x1e2233, 0x6a5b52}, {0x26324a, 0x16181e}, {0x2a1512, 0x141212, 0x4e2a1c}},
     {"blues", {0x2f4a6d, 0x5b7ea3, 0x20304c, 0x86a3bf}, {0xf3f2ee, 0xb7cbe0, 0x3b5a80, 0xe4dccb}, {0x232a38, 0xcfc5b0, 0x45536b, 0x8f8a80}, {0x3e5a82, 0x6f8fb5, 0x24314a}, {0xf0efeb, 0x4b3320, 0x20232b}},
     {"cream", {0xe6dcc6, 0xd9c9ab, 0xf0ebde, 0xcdb894}, {0xf5f2ea, 0xb99b74, 0x8d7a66, 0xc4cdbd}, {0xd8ccb5, 0x8a7961, 0x4d4238, 0xf0ece2}, {0x9fb4cc, 0xe9e6dd, 0x4a6186}, {0xa77b50, 0xe8e0d0, 0x5c3d26}},
     {"soft", {0xb7a6b5, 0x9fb0a1, 0xc9a7a0, 0x9db1c4}, {0xf3eee8, 0xd9cfd8, 0xe3d3c4}, {0x5d5964, 0x7d8a86, 0xe0d8cc, 0x39404d}, {0x7f9cbd, 0xb9c9da}, {0xe9e5de, 0xb08d78, 0x3a322e}},
-    {"forest", {0x1f3d31, 0x2c4f43, 0x173029}, {0xeee7d7, 0xc6ad7d, 0xa3b1a0}, {0x2b2f33, 0x6a5a45, 0xb5a582}, {0x2b3b55, 0x1a1f2a}, {0x4a2e1b, 0x1c1714}},
+    {"forest", {0x2f5c4a, 0x3f7a62, 0x5f9179}, {0xeee7d7, 0xc6ad7d, 0xa3b1a0}, {0x2b2f33, 0x6a5a45, 0xb5a582}, {0x2b3b55, 0x1a1f2a}, {0x4a2e1b, 0x1c1714}},
     // about one in five: something bright, the rest kept quiet
     {"red", {0xb3262b, 0xc7382f}, {0xf3f0ea, 0x1c1c20, 0xb3262b}, {0x1d1e24, 0x2b3550, 0xe5ddcd}, {0x24324e, 0x15161b}, {0x151313, 0xf0eeea}},
     {"yellow", {0xd9a21f, 0xe6bb3c}, {0xf4f1e8, 0x2b2e38, 0xd9a21f}, {0x2a3044, 0x3b3b3e, 0xe9e2d3}, {0x2c4367, 0x6d8db3}, {0xf0eee8, 0x3a2818}},
@@ -142,9 +142,11 @@ inline const std::vector<Scheme>& schemes() {
     {"pink and orange", {0xd0587e, 0xe07a3f, 0xc94f8a, 0xe58fa5}, {0xf6f0ea, 0xd0587e, 0x3a3c46}, {0x2a2c38, 0xede4d6, 0x5a6172}, {0x5b7ea8, 0xa8bfd6, 0x23304a}, {0xf3f0ec, 0x2a1d18}}};
   return S;
 }
-constexpr int QUIET = 10; TUNE(float, BRIGHT_SHARE, .2f); TUNE(float, OWN_SHARE, .1f); TUNE(float, SHADE_LO, .86f); TUNE(float, SHADE_HI, 1.14f); TUNE(float, HAIR_KEPT, .3f); TUNE(float, SKIN_LO, .84f); TUNE(float, SKIN_HI, 1.06f); TUNE(float, SKIN_DARK_LO, .8f); TUNE(float, SKIN_DARK_HI, 1.3f);      // how many wear something bright, or the clothes as they came; how light a cloth may come out; ...
+constexpr int QUIET = 10; TUNE(float, BRIGHT_SHARE, .32f); TUNE(float, CLOTH_DARK, .034f); TUNE(float, OWN_SHARE, .1f); TUNE(float, SHADE_LO, .86f); TUNE(float, SHADE_HI, 1.14f); TUNE(float, HAIR_KEPT, .3f); TUNE(float, SKIN_LO, .84f); TUNE(float, SKIN_HI, 1.06f); TUNE(float, SKIN_DARK_LO, .8f); TUNE(float, SKIN_DARK_HI, 1.3f);      // how many wear something bright, or the clothes as they came; how light a cloth may come out; ...
 TUNE(float, PALE, .34f);      // a cloth lighter than this is pale
 inline float lum(const float* c) { return .3f * c[0] + .6f * c[1] + .1f * c[2]; }
+/** black cloth sends back three or four per cent of the light, not half of one: below that a figure in the shade is a hole */
+inline void lift(float* c, float least) { const float l = lum(c); if (l < least) for (int e = 0; e < 3; e++) c[e] += least - l; }
 /** A colouring for id: one scheme for the whole person, each garment its own colour from it. Prints, stripes, buttons and soles are left alone (the picture says where dye takes). */
 inline Dress dress(const Person& w, uint32_t id) {
   static const float HAIRS[7][3] = {{.012f, .009f, .007f}, {.03f, .018f, .011f}, {.075f, .04f, .02f}, {.16f, .085f, .04f}, {.34f, .22f, .105f}, {.15f, .045f, .018f}, {.40f, .39f, .37f}}; static const uint32_t DENIMS[7] = {0x2b3d5e, 0x3f5b85, 0x7393b8, 0x16171b, 0x5f646b, 0xe8e6df, 0x1d2940};
@@ -161,7 +163,14 @@ inline Dress dress(const Person& w, uint32_t id) {
   // nobody all in white or cream from neck to ankle: from across the street that is a figure without clothes or face. Two light garments: the lower one goes dark; a single one is toned down
   { int seen = 0, low = -1; bool pale = true; for (int k = 0; k < SLOTS; k++) { const int t = (int)w.wear[k].type; if (t == W_NONE || t == W_SHOES || t == W_HAT) continue; seen++; pale = pale && lum(o.dye[k]) > PALE; if (low < 0 || t == W_SKIRT || t == W_DENIM || (t == W_SUIT && (int)w.wear[low].type != W_SKIRT && (int)w.wear[low].type != W_DENIM)) low = k; }
     if (seen && pale) { const uint32_t h = seen > 1 ? *std::min_element(c.below.begin(), c.below.end(), [](uint32_t a, uint32_t b) { return (a & 0xff00) < (b & 0xff00); }) : c.outer[(size_t)(unit(id, 14) * c.outer.size())]; float q[3]; for (int e = 0; e < 3; e++) q[e] = std::pow((h >> (16 - 8 * e) & 255) / 255.f, 2.2f); const float l = lum(q), most = seen > 1 ? .16f : PALE; for (int e = 0; e < 3; e++) o.dye[low][e] = std::max(.006f, q[e] * std::min(1.f, most / std::max(.01f, l))); } }
+  for (int k = 0; k < SLOTS; k++) lift(o.dye[k], (int)w.wear[k].type == W_SHOES ? CLOTH_DARK * .6f : CLOTH_DARK * (.8f + .5f * unit(id, 91 + (uint32_t)k)));
   float base[3]; for (int e = 0; e < 3; e++) base[e] = std::pow(std::max(.05f, w.hair[e]), 2.2f); const float r = unit(id, 41); int h = (int)(unit(id, 42) * (w.african > .5f ? 1.99f : 5.99f)); if (w.age > .65f) h = 6; const bool keep = r < HAIR_KEPT; for (int e = 0; e < 3; e++) o.hair[e] = keep ? 1 : std::clamp(HAIRS[h][e] / base[e], .1f, 12.f);
   const float light = w.african > .5f ? SKIN_DARK_LO + (SKIN_DARK_HI - SKIN_DARK_LO) * unit(id, 51) : SKIN_LO + (SKIN_HI - SKIN_LO) * unit(id, 51), warm = (unit(id, 52) - .5f) * .1f; o.skin[0] = light * (1 + warm * .3f); o.skin[1] = light; o.skin[2] = light * (1 - warm); return o;
+}
+/** what people run in: a clear, strong colour above, something quiet or matching below, light shoes */
+inline void sporty(Dress& o, const Person& w, uint32_t id) {
+  static const uint32_t TOP[14] = {0xd8432f, 0xf07a2a, 0xf2c230, 0x9ccc3c, 0x2fa866, 0x1fa5a8, 0x2f86d6, 0x4a5fd0, 0x8a55c0, 0xd44a8e, 0xf08aa0, 0xe8e8e4, 0x7fb6e0, 0xb9c0c6}, LOW[8] = {0x3a3d46, 0x2f4468, 0x55606e, 0x6b7078, 0x34586a, 0x4a4468, 0x3f5a4c, 0x8a8f96}, SHOE[5] = {0xe9e8e4, 0xd8553a, 0x5a9bd0, 0xb8d65a, 0xc9cbce};
+  const auto put = [&](int k, uint32_t h, float v) { for (int e = 0; e < 3; e++) o.dye[k][e] = std::clamp(std::pow((h >> (16 - 8 * e) & 255) / 255.f, 2.2f) * v, .006f, .75f); }; const uint32_t top = TOP[(int)(unit(id, 301) * 13.99f)], low = LOW[(int)(unit(id, 302) * 7.99f)]; bool above = false; const bool one = w.name.find("outfit") != std::string::npos || w.name.find("suit") != std::string::npos;      // (a track suit: one cloth, its shirt only shows in slivers)
+  for (int k = 0; k < SLOTS; k++) { const int t = (int)w.wear[k].type; if (t == W_NONE) continue; if (t == W_SHOES) put(k, SHOE[(int)(unit(id, 303) * 4.99f)], 1); else if (t == W_HAT) put(k, top, .9f); else if (one && t == W_DENIM) put(k, above ? low : top, 1), above = true; else if (one) put(k, top, .8f); else if (!above && t != W_DENIM && t != W_SKIRT) { put(k, top, 1); above = true; } else if (t == W_SHIRT || t == W_COAT) put(k, 0xdfe2e4, .9f); else put(k, low, 1); }
 }
 }  // namespace geo::cast

@@ -46,6 +46,7 @@
 #include "veg/park_planting.hpp"
 #include "landmarks_port.h"
 #include "litter_port.h"
+#include "../../geo/leaf_fall.hpp"
 #include "../../geo/boulders.hpp"
 #include "shadows.hpp"
 #include "look_port.h"
@@ -89,6 +90,7 @@ struct Group {
 struct VegTile {
   std::vector<Group> groups;
   long trees = 0, palms = 0, plants = 0, inst = 0, tris = 0, ms = 0;
+  geo::leaffall::Tile leaves;      // leaves_port.h: the fallen leaves themselves, near the rider
   std::vector<gp::LeafFall> fall;  // leaf-map.ts: what the tile's trees drop (litter_port.h)
   geo::MeshBuilder leaf;  // vegetation.ts:180 castShadows: the tile's tree shade (draped; the caller adds it as a ground part, shadows_port.h addLeafPart)
 };
@@ -512,6 +514,11 @@ class VegShared {
       }
       if (litter) out.fall = litter->fall(ps);
       const geo::veg::Seated s = veg.seat(ps);
+      if (!std::getenv("GP_NOLEAVES")) {
+        std::vector<geo::leaffall::Tree> lt; lt.reserve(ps.size());
+        for (size_t i = 0; i < ps.size(); i++) { const auto& p = ps[i]; if (p.y) continue; const double f = litter ? litter->fallOfForm(p.form) : 0.6; if (f <= 0) continue; const int q = i < s.model.size() ? s.model[i] : -1; const std::string n = q >= 0 && (size_t)q < veg.models.size() ? veg.models[(size_t)q].file : geo::veg::formOf(p.form); lt.push_back({(float)p.x, (float)p.z, (float)(geo::veg::crownRadius(p.form, p.height) * 1.35), (float)f, (uint8_t)geo::leaffall::kindOf(n)}); }
+        out.leaves = geo::leaffall::scatter(td, lt, tx * TILE, tz * TILE, TILE, std::min(1.0, (litter ? litter->leafSeason() : 0.4) * 1.6), h);
+      }
       if (gq::cfg().leafShade && !std::getenv("GP_NOLEAFSHADE")) {
         // vegetation.ts:726 castShadows: the models average about twelve metres, and the crown is roughly a fifth of that across (shadows.ts:624 addLeafShade)
         const auto& sun = lk::state().d.sun;

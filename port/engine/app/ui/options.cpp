@@ -40,6 +40,7 @@ static const std::vector<Switch>& switches() {
     {"mirrors_far", "Performance", "Reflections far away", false, {{"rayMirrorFar", 1}}, ON(c.rayMirrorFar)},
     {"bounce", "Graphics", "Bounced light", false, {{"rayBounce", 1}}, ON(c.rayBounce)},
     {"scans", "Graphics", "Scanned stone and paving", false, {{"rayScans", 1}}, ON(c.rayScans)},
+    {"glasswalls", "Graphics", "Rooms and frames in glass towers", false, {{"rayGlass", 2}}, ON(c.rayGlass > 1)},
     {"lamplight", "Graphics", "Lamps light the street", false, {{"rayLamps", 1}}, ON(c.rayLamps)},
     {"fxaa", "Performance", "Smooth edges, extra (FXAA)", false, {{"fxaa", 1}}, ON(c.fxaa)},
     {"glow", "Graphics", "Glow of bright lights", false, {{"glow", 1}}, ON(c.glow)},
@@ -49,6 +50,7 @@ static const std::vector<Switch>& switches() {
     {"grain", "Graphics", "Film grain (needs grading)", false, {{"grain", 1}}, ON(c.grain)},
     {"grass", "Graphics", "Detailed grass", true, {{"grass", 2}}, ON(c.grass > 1)},
     {"grass_near", "Graphics", "Blades of grass by the road", true, {{"grassNear", 2}}, ON(c.grassNear > 0 || (c.grassNear < 0 && c.grass > 1))},
+    {"setts", "Graphics", "Deep cobblestones", true, {{"setts", 2}}, ON(c.setts)},
     {"interiors", "Graphics", "Rooms behind shop windows", true, {{"shopInteriors", 1}}, ON(c.shopInteriors)},
     {"trees", "World", "Trees", true, {{"trees", 1}}, ON(c.trees)},
     {"plants", "World", "Plants and flower beds", true, {{"plants", 1}}, ON(c.plants)},
@@ -139,7 +141,7 @@ int traffic(int usual) { const double v = num("traffic"); return v < 0 ? usual :
 /** the fields read every frame, into the running ride; the rest wait for the restart (the tile workers read them) */
 static void live() {
   const gq::Cfg w = wanted(); gq::Cfg& c = gq::cfg(); c.glow = w.glow; c.grade = w.grade; c.film = w.film; c.vignette = w.vignette; c.grain = w.grain; c.msaa = w.msaa; c.fxaa = w.fxaa; c.crowdRange = w.crowdRange; c.carFar = w.carFar; c.carFarNight = w.carFarNight; c.parkedRange = w.parkedRange; c.lodThreshold = w.lodThreshold;
-  c.rayShadows = w.rayShadows; c.rayFar = w.rayFar; c.rayMirrors = w.rayMirrors; c.rayMirrorFar = w.rayMirrorFar; c.rayMirrorReach = w.rayMirrorReach; c.rayMirrorSteps = w.rayMirrorSteps; c.rayBounce = w.rayBounce; c.rayScans = w.rayScans; c.rayLamps = w.rayLamps; for (auto& [k, v] : scripted) gq::setField(c, k, v);
+  c.rayShadows = w.rayShadows; c.rayFar = w.rayFar; c.rayMirrors = w.rayMirrors; c.rayMirrorFar = w.rayMirrorFar; c.rayMirrorReach = w.rayMirrorReach; c.rayMirrorSteps = w.rayMirrorSteps; c.rayBounce = w.rayBounce; c.rayScans = w.rayScans; c.rayLamps = w.rayLamps; c.rayGlass = w.rayGlass; c.raySkyPx = w.raySkyPx; for (auto& [k, v] : scripted) gq::setField(c, k, v);
   if (sky) sky->post(); applyViewportAA(root()); if (ride && ride->get_lod()) { ride->set_lod_threshold(c.lodThreshold); root()->set_mesh_lod_threshold((float)c.lodThreshold); }
 }
 void script(const std::string& kv) { const size_t e = kv.find('='); if (e == std::string::npos) return; scripted.push_back({kv.substr(0, e), std::atof(kv.c_str() + e + 1)}); live(); if (kv.rfind("scale3d", 0) == 0) root()->set_scaling_3d_scale((float)scripted.back().second); }

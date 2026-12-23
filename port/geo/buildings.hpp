@@ -31,6 +31,9 @@ namespace geo {
 /** How a vertex says which page it wants; written into the alpha of the colour attribute. */
 TUNE(double, KIND_WALL, 0);
 TUNE(double, KIND_ATLAS, 1);
+TUNE(double, KIND_CURTAIN, 0.5);   // (port) a glass wall in one piece, uv in panes and storeys: shaders/glass.gdshaderinc draws the panes, frames and rooms
+TUNE(double, CURTAIN_PANE, 1.5); TUNE(double, CURTAIN_LEAST, 2);   // a pane's width, m; storeys above the street's that make it worth one
+
 /** a wrought-iron rail, its openwork cut in the shader */
 TUNE(double, KIND_RAIL, 2);
 
@@ -747,7 +750,17 @@ inline void wall(MeshBuilder& out, const P2& a, const P2& b, const FacadePlan& p
   std::map<int, int> bayOf;   // (how many windows of each storey so far)
   const auto storeyAt = [&](double y0) { int i = 0; for (size_t q = 0; q < plan.storeys.size(); q++) if (plan.storeys[q].y0 <= y0 + 0.6) i = (int)q; return i; };
   auto closeFrom = [&](size_t v) { for (; v < out.vertexCount(); v++) out.closed.push_back((uint32_t)v); };
+  // (port) a modern tower is one sheet of glass above its street level
+  double curtainFrom = INFINITY;
+  if (plan.style == "skyscraper" && !blind && CURTAIN_PANE > 0 && !(plan.dress && plan.dress->blank) && !(plan.dress && plan.dress->balconies)) {
+    size_t i0 = 0; while (i0 < plan.storeys.size() && (plan.storeys[i0].kind == "ground" || plan.storeys[i0].y0 < 0.5)) i0++;
+    if ((double)(plan.storeys.size() - i0) >= CURTAIN_LEAST) {
+      const double y0 = plan.storeys[i0].y0, y1 = plan.storeys.back().y1, nb = jsMax(1, jsRound(len / CURTAIN_PANE)), nf = (double)(plan.storeys.size() - i0); bool hit = false; for (const Arch& h : arches) hit = hit || h.top > y0;
+      if (!hit && y1 - y0 > 3) { curtainFrom = y0; out.quad({at(0, y0), at(len, y0), at(len, y1), at(0, y1)}, {nx, 0, nz}, {{{0, 0}, {nb, 0}, {nb, nf}, {0, nf}}}, tint, KIND_WALL + KIND_CURTAIN); }
+    }
+  }
   for (const Cell& c : wallCells) {
+    if (c.y0 > curtainFrom - 0.05) continue;
     const int h = cut(c);
     if (h >= 0) {
       Hole* got = nullptr;
@@ -1141,7 +1154,7 @@ inline void buildBuilding(MeshBuilder& out, const Ring& ring, const FacadePlan& 
   if (!truthy(hex)) return;
   const double f = glassCode(*hex) / GLASS_SCALE;
   auto& c = out.colors;
-  for (size_t i = c0 + 3; i < c.size(); i += 4) c[i] = std::floor(c[i] + 1e-6) + f;
+  for (size_t i = c0 + 3; i < c.size(); i += 4) c[i] = std::floor(c[i] + 1e-6) + (c[i] - std::floor(c[i] + 1e-6) > 0.49 ? KIND_CURTAIN : 0) + jsMin(f, 4095 / GLASS_SCALE);
 }
 
 }  // namespace geo

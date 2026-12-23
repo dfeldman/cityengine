@@ -32,6 +32,7 @@
 #include <mutex>
 #include <sstream>
 #include <string>
+#include <unistd.h>
 #include <sys/stat.h>
 
 namespace eng { bool astcOk(); bool bcOk(); }   // engine/src/render.hpp: what this card can sample
@@ -112,7 +113,7 @@ inline void writeCache(const std::string& file, const Ref<Image>& im) {
     std::string b((const char*)&h, sizeof h); b.append((const char*)d.ptr(), (size_t)d.size()); webTexWrite(file.substr(file.rfind('/') + 1), b); return; }
 #endif
   mkdirs(file.substr(0, file.rfind('/')));
-  const std::string tmp = file + ".tmp" + std::to_string((long)(uintptr_t)&im);
+  const std::string tmp = file + ".tmp" + std::to_string((long)(uintptr_t)&im) + "_" + std::to_string((long)getpid());   // (games may share a cache)
   { std::ofstream f(tmp, std::ios::binary);
     PackedByteArray d = im->get_data();
     Hdr h{MAGIC, (uint32_t)im->get_width(), (uint32_t)im->get_height(), (uint32_t)im->get_format(), im->has_mipmaps() ? 1u : 0u, (uint32_t)d.size()};
@@ -147,7 +148,8 @@ inline Ref<Image> load(const std::string& path, bool flipY = false) {
   st.files++;
   std::string file;
   if (fmt != RAW) {
-    const std::string key = path + "|" + std::to_string((long long)sb.mtime) + "|" + std::to_string((long long)sb.size) + "|" + (flipY ? "f" : "n") + "|" + name(fmt) + "|" + q.name + "|s" + std::to_string(skip);
+    static const std::string base = std::getenv("GP_TEXROOT") ? std::getenv("GP_TEXROOT") : "";   // (tools/ml1-live.py: one cache for the copies of the game in several folders, so not by the folder's own name)
+    const std::string key = (!base.empty() && path.compare(0, base.size(), base) == 0 ? path.substr(base.size()) : path) + "|" + std::to_string((long long)sb.mtime) + "|" + std::to_string((long long)sb.size) + "|" + (flipY ? "f" : "n") + "|" + name(fmt) + "|" + q.name + "|s" + std::to_string(skip);
     char hx[24]; std::snprintf(hx, sizeof hx, "%016llx", (unsigned long long)fnv(key));
     file = cacheDir() + "/" + name(fmt) + "/" + hx + ".tex";
     Ref<Image> c = readCache(file);

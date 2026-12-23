@@ -6,6 +6,7 @@
 #include "kit.hpp"
 #include "fit.hpp"
 #include "models.hpp"
+#include "tower.hpp"
 #include "parts.hpp"
 #include "paris_palaces_common.hpp"
 #include "paris_monuments_common.hpp"
@@ -36,13 +37,17 @@ inline void tower(MeshBuilder& out) {
   monuments::walls(out, inner, 0, 7, {0.32, 0.36, 0.38});
   for (size_t i = 0; i < r.size(); i += 2) prism(out, r[i].x * 0.97, r[i].z * 0.97, 0, 7, 0.45, 8, mull, FIXED_);
   const Rgb gl8 = shade(glass, 0.8);
-  monuments::walls(out, r, 7, top, glass, &gl8);
+  // (port) the bronze glass is one sheet a side, its mullions drawn by shaders/glass.gdshaderinc
+  if (TOWER_SHEETS) for (size_t i = 0; i < r.size(); i++) {
+    const EdgeAt e = edgeAt(r, (int)i); if (e.L < 0.05) continue; const V2 k = glassCode({0.40, 0.35, 0.29}, false); const double nb = std::max(1.0, jsRound(e.L / 1.6)), nf = jsRound((top - 7) / 3.55);
+    out.quad({{{e.a.x, 7, e.a.z}, {e.a.x + e.tx * e.L, 7, e.a.z + e.tz * e.L}, {e.a.x + e.tx * e.L, top, e.a.z + e.tz * e.L}, {e.a.x, top, e.a.z}}}, {e.nx, 0, e.nz}, {{{k[0], k[1]}, {k[0] + nb, k[1]}, {k[0] + nb, k[1] + nf}, {k[0], k[1] + nf}}}, {0.17, 0.165, 0.16}, surfaceTag("glass"));
+  } else monuments::walls(out, r, 7, top, glass, &gl8);
   block(out, -12, 12, -20, 20, 6.6, 7.2, mull);
   for (size_t i = 0; i < r.size(); i++) {
     const EdgeAt e = edgeAt(r, (int)i);
     if (e.L < 0.8) continue;
     const double n = std::max(1.0, jsRound(e.L / 1.6));
-    for (int k = 0; k <= (int)n; k++) {
+    if (!TOWER_SHEETS) for (int k = 0; k <= (int)n; k++) {
       const double u = (e.L * k) / n;
       const double x = e.a.x + e.tx * u + e.nx * 0.08;
       const double z = e.a.z + e.tz * u + e.nz * 0.08;

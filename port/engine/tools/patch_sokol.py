@@ -2,7 +2,12 @@
 """patch_sokol.py : our changes to third_party/sokol/sokol_gfx.h: ASTC 8x8 textures (the packed textures of the mobile profile), and GL instance step rates over 127. Run again after updating sokol."""
 import os, re
 p = os.path.dirname(os.path.abspath(__file__)) + '/../third_party/sokol/sokol_gfx.h'; s = open(p).read()
-if 'ASTC_8x8_RGBA' in s: raise SystemExit('already patched')
+def six(s):   # ASTC 6x6 beside every 8x8 (engine/src/materials.inl)
+    if 'ASTC_6x6_RGBA' in s: raise SystemExit('already patched')
+    s = re.sub(r'(?m)^([^\n]*ASTC_8x8_RGBA[^\n{]*)\n(?!\s*return 0x93B7)', lambda m: m[0] + m[1].replace('8x8', '6x6').replace('0x93B7', '0x93B4') + '\n', s)
+    s = s.replace('        case SG_PIXELFORMAT_ASTC_8x8_RGBA:\n            return 0x93B7;', '        case SG_PIXELFORMAT_ASTC_6x6_RGBA:\n            return 0x93B4;\n        case SG_PIXELFORMAT_ASTC_8x8_RGBA:\n            return 0x93B7;')
+    return s.replace('    if (fmt == SG_PIXELFORMAT_ASTC_8x8_RGBA) {\n        return 8;', '    if (fmt == SG_PIXELFORMAT_ASTC_8x8_RGBA) {\n        return 8;\n    } else if (fmt == SG_PIXELFORMAT_ASTC_6x6_RGBA) {\n        return 6;')
+if 'ASTC_8x8_RGBA' in s: open(p, 'w').write(six(s)); raise SystemExit('6x6 added')
 def sub(a, b, n=1):
     global s
     assert s.count(a) >= n, a; s = s.replace(a, b)
@@ -20,4 +25,4 @@ i = s.index('return MTLPixelFormatBC7_RGBAUnorm_sRGB;\n') + len('return MTLPixel
 s = s[:i] + '        case SG_PIXELFORMAT_ASTC_4x4_RGBA:          return MTLPixelFormatASTC_4x4_LDR;   // (cityride)\n        case SG_PIXELFORMAT_ASTC_4x4_SRGBA:         return MTLPixelFormatASTC_4x4_sRGB;\n        case SG_PIXELFORMAT_ASTC_8x8_RGBA:          return MTLPixelFormatASTC_8x8_LDR;\n' + s[i:]
 sub('    int8_t divisor;         // -1', '    int divisor;            // (cityride: was int8_t, a large step_rate wrapped to 0) -1')
 sub('gl_attr->divisor = (int8_t) step_rate;', 'gl_attr->divisor = step_rate;')
-open(p, 'w').write(s); print('patched')
+open(p, 'w').write(six(s)); print('patched')

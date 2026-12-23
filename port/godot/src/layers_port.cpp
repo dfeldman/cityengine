@@ -227,13 +227,14 @@ struct LayersShared {
 };
 
 // ================================================================================================================================ worker
+TUNE(bool, TUBES_OPEN, true);   // the whole tube is always drawn, with its traffic. The TS drew 16 m of it fading to black until the camera was inside: its ground hung in the mouth (bore_cut.hpp took that out)
 struct LayerBuilder::Impl {
   const geo::CityData* cd = nullptr; geo::City* city = nullptr; double TILE = 200; bool paris = false; std::string root;
   const geo::TileData* tileAt(const std::string& k) const { return cd->tileAt(k); }  // the streamed tiles held now (CityData::tileAt)
   std::unique_ptr<geo::tunnels::Tunnels> T;  // game.ts:1765 onTile(tunnels.add(edges)): every bore seen so far
   std::unique_ptr<geo::quays::QuaysLayer> quays; std::unique_ptr<geo::bridges::BridgeStructuresLayer> bridges; std::unique_ptr<geo::stairs::StairsLayer> stairs;
   bool doLayers = true, doTunnels = true, doGrass = true, debug = false;
-  struct TunPart { std::string key, tile; geo::MeshBuilder b; bool unlit = false; };
+  struct TunPart { std::string key, tile; geo::MeshBuilder b; bool unlit = false; std::string lamps; std::vector<geo::LampAt> at; };
   std::vector<TunPart> tunParts;
   long nQuays = 0, nBridges = 0, nStairs = 0, nTunnels = 0, grassTiles = 0, ms[4] = {0, 0, 0, 0};
 
@@ -346,15 +347,24 @@ std::vector<std::string> LayerBuilder::addTile(const geo::TileData& td) {
             probes++; if (T.contains(t, c) != v.contains(c.x, c.y, c.z)) bad++;
           }
         }
+        // (port) where every corner lies in the tube, for its own light (shaders/tunnel-port.gdshaderinc), and the vault round instead of in flats
+        std::string hang; { double oa = -1, ob = -1, lh = 1.3; for (const auto& lp : t.section.lamps) { const double o = std::fabs(lp.o); if (oa < 0) oa = o; ob = o; lh = lp.y; } char w[96]; std::snprintf(w, sizeof w, "%.2f,%.2f,%.2f,%d", std::max(0., oa), std::max(0., ob), lh, t.section.tops.size() > 1 ? 1 : 0); hang = w; }
+        std::map<std::string, std::vector<geo::LampAt>> glow; for (double s = 0; s < t.cum.back(); s += 6) for (const auto& lp : t.section.lamps) { const geo::XZ p = geo::tunnels::along(t.line, t.cum, s), q = geo::tunnels::along(t.line, t.cum, std::min(t.cum.back(), s + .5)), r = geo::tunnels::along(t.line, t.cum, std::max(0., s - .5)); const double dx = q.x - r.x, dz = q.z - r.z, l = std::max(1e-6, std::hypot(dx, dz)), o = lp.o * .9; const double x = p.x - dz / l * o, z = p.z + dx / l * o; glow[m.tileOf(x, z)].push_back({(float)x, (float)(geo::tunnels::interp(t.cum, t.ys, s) + lp.y - .1), (float)z, 0, .8f, true}); }   // for what drives and rides in it
+        for (geo::MeshBuilder* b : {&t.tube}) { const size_t nv = b->positions.size() / 3; b->uvs.assign(nv * 2, 0); b->uvs2.assign(nv * 2, 0); const double L = t.cum.back(); size_t at = 0;
+          for (size_t i = 0; i < nv; i++) { const double x = b->positions[i * 3], z = b->positions[i * 3 + 2]; double best = 1e18, u = 0, o = 0, nx = 0, nz = 0; const size_t n = t.line.size();
+            const auto tryAt = [&](size_t k) { const geo::XZ &p = t.line[k - 1], &q = t.line[k]; const double dx = q.x - p.x, dz = q.z - p.z, l2 = dx * dx + dz * dz; if (l2 <= 0) return; const double w = std::clamp(((x - p.x) * dx + (z - p.z) * dz) / l2, 0., 1.), ex = x - p.x - dx * w, ez = z - p.z - dz * w, d = ex * ex + ez * ez; if (d < best) { best = d; at = k; const double l = std::sqrt(l2); u = t.cum[k - 1] + w * l; nx = -dz / l; nz = dx / l; o = ex * nx + ez * nz; } };
+            if (at) for (size_t k = at > 1 ? at - 1 : 1; k <= std::min(n - 1, at + 1); k++) tryAt(k); if (best > (t.section.half + 1.5) * (t.section.half + 1.5)) for (size_t k = 1; k < n; k++) tryAt(k);
+            const double h = b->positions[i * 3 + 1] - geo::tunnels::interp(t.cum, t.ys, u); b->uvs[i * 2] = u; b->uvs[i * 2 + 1] = std::min(u, L - u); b->uvs2[i * 2] = o; b->uvs2[i * 2 + 1] = h;
+            for (const auto& V : t.section.tops) if (o > V.a - .2 && o < V.b + .2 && h > V.spring + .05 && b->normals[i * 3 + 1] < -.02) { const double gx = -(o - V.c) / (V.r * V.r), gy = -(h - V.spring) / (V.rise * V.rise), l = std::hypot(gx, gy); if (l < 1e-9) continue; const double qx = nx * gx / l, qy = gy / l, qz = nz * gx / l; if (qx * b->normals[i * 3] + qy * b->normals[i * 3 + 1] + qz * b->normals[i * 3 + 2] > .75) { b->normals[i * 3] = qx; b->normals[i * 3 + 1] = qy; b->normals[i * 3 + 2] = qz; } } } }
         // the geometry, each piece assigned to the tile it stands in (the tube and the mass: the middle of the bore; a portal and an entry: its mouth)
         double lo = INFINITY; for (double id : t.edges) lo = std::min(lo, id);
         const std::string tk = "t" + geo::jsNumberToString(lo);
         v.key = tk;
         const geo::tunnels::Pt mid = geo::tunnels::along(t.line, t.cum, t.cum.back() / 2);
-        auto add = [&](const std::string& key, const std::string& tile, geo::MeshBuilder& b, bool unlit) { if (!b.indices.empty()) parts.push_back({key, tile, std::move(b), unlit}); };
+        auto add = [&](const std::string& key, const std::string& tile, geo::MeshBuilder& b, bool unlit) { if (!b.indices.empty() && (!TUBES_OPEN || key.find(":entry") == std::string::npos)) parts.push_back({key, tile, std::move(b), unlit, unlit ? hang : ""}); };
         // the tube and the mass are one mesh in the TS (tunnels.ts:353); here a piece per tile (by triangle centroid), so the bore stands wherever the rider is, not
         // only while the tile under the bore's middle is loaded (an 850 m Tuileries tunnel): every piece takes the tunnel's one state (tunnelFrame: key before '@')
-        for (auto& pc : splitByTile(t.tube, [&](double x, double z) { return m.tileOf(x, z); })) add(tk + ":tube@" + pc.first, pc.first, pc.second, true);
+        for (auto& pc : splitByTile(t.tube, [&](double x, double z) { return m.tileOf(x, z); })) { add(tk + ":tube@" + pc.first, pc.first, pc.second, true); if (!parts.empty()) if (auto g = glow.find(pc.first); g != glow.end()) parts.back().at = std::move(g->second); }
         if (t.mass) for (auto& pc : splitByTile(*t.mass, [&](double x, double z) { return m.tileOf(x, z); })) add(tk + ":mass@" + pc.first, pc.first, pc.second, false);
         (void)mid;
         for (size_t mi = 0; mi < t.mouths.size(); mi++) {
@@ -419,8 +429,9 @@ void LayerBuilder::tile(const std::string& key, int tx, int tz, TileGround& out)
   // ---- tunnels: the meshes assigned to this tile
   if (m.doTunnels) for (Impl::TunPart& tp : m.tunParts) {
     if (tp.tile != key) continue;
-    Part p; p.name = "tunnel:" + tp.key; p.mat = tp.unlit ? "tunnelUnlit" : "cartoonTunnelFace"; p.special = 1; p.key = tp.key; p.sh = sh;
+    Part p; p.name = "tunnel:" + tp.key; p.mat = tp.unlit ? "tunnelUnlit" : "cartoonTunnelFace"; p.special = 1; p.key = tp.key; p.sh = sh; p.tag = tp.lamps;
     p.d = pack(tp.b, true);
+    if (!tp.at.empty()) { geo::LampBook& B = geo::lampBook(); std::lock_guard<std::mutex> g(B.mu); B.tiles["tube:" + tp.key] = tp.at; B.version++; }
     out.parts.push_back(std::move(p));
   }
   // ---- the grass mask's raster for this tile and the ground heights under it (worker: the terrain is the worker's)
@@ -483,7 +494,6 @@ void layersRegister(const Part& p, Node* node) {
   else if (n3 && p.mat == "tunnelUnlit") n3->set_visible(false);  // tubes and entries start hidden (tunnels.ts:353, 369)
 }
 
-TUNE(bool, TUBES_OPEN, true);   // the whole tube is always drawn, with its traffic. The TS drew 16 m of it fading to black until the camera was inside: its ground hung in the mouth (bore_cut.hpp took that out)
 std::atomic<bool> g_tunnelInside{false};
 
 bool layersCameraInside() { return g_tunnelInside.load(); }

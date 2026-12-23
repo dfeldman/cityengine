@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+"""studio.py — runs on ml1 for `ml1-live.py studio`: one game a city and hour, at the same time, each with a list of things to photograph (GP_STUDIO=1, godot/src/studio_port.cpp), and closes them.
+Reads a JSON job on stdin: {bin, dir, size, env, runs: [{city, hour, shots: [spec, …]}]}; prints one JSON line with what every shot's state line said. Studios have a limit of their own:
+they do not take a place among the games of ml1-live.py, only graphics memory that is free."""
+import fcntl, json, os, re, signal, subprocess, sys, time, xml.etree.ElementTree as X
+NEED_MB, MAX, FRAMES, LONGEST_S = 700, 8, 160, 300     # graphics memory free for one more; studios at once, over all callers; pictures the light gathers over (the eye and the bounced light move a little a picture); the longest a run may take
+job = json.load(sys.stdin); R = '/scratch/ce/game'
+def free(): return int(X.fromstring(subprocess.run(['nvidia-smi', '-q', '-x'], capture_output=True, text=True).stdout).find('gpu/fb_memory_usage/free').text.split()[0])
+def used(pid):
+    for p in X.fromstring(subprocess.run(['nvidia-smi', '-q', '-x'], capture_output=True, text=True).stdout).find('gpu').iter('process_info'):
+        if p.find('pid').text == str(pid): return int(p.find('used_memory').text.split()[0])
+    return 0
+def open_now():
+    n = 0
+    for p in filter(str.isdigit, os.listdir('/proc')):
+        try: n += 'cityride' in os.readlink(f'/proc/{p}/exe') and b'\0GP_STUDIO' in b'\0' + open(f'/proc/{p}/environ', 'rb').read()
+        except OSError: pass
+    return n
+TILE_MB, TILE_ENV = 1100, dict(GP_STUDIO_TILE='1', GP_FARMASS='0', GP_NOBIRDS='1', GP_NOTRAMS='1')      # tile: the ride itself with only the tiles asked for, nobody about, no far city
+def tile_steps(run, d):
+    import math
+    ix = json.load(open(f"{os.path.dirname(os.path.dirname(job['bin']))}/../../public/cities/{run['city']}/v3/index.json")); o, T = ix['origin'], ix.get('tileSize') or ix.get('tile'); K = math.radians(1) * 6378137; steps, last = [], None
+    for k, s in enumerate(run['shots']):
+        at, *kv = s.split('\t'); la, lo = map(float, at.split(':')[1].split(',')); q = dict(dist=60, up=1.7, aim=6, bearing=200, fov=60); q.update(x=(lo - o['lon']) * K * math.cos(math.radians(o['lat'])), z=(la - o['lat']) * K); q.update(p.split('=') for p in kv)
+        steps.append('0:look ' + ' '.join(f'{a}={float(b):.3f}' for a, b in q.items())); t = math.floor(float(q['x']) / T), math.floor(float(q['z']) / T)
+        if t != last: steps += [f'0:focus {t[0]},{t[1]}', '0:frames 8', '0:until idle=1']; last = t
+        steps += [f"0:frames {job.get('frames') or FRAMES}", f'0:shot {d}/{k}.png']
+    return steps
+procs = []
+def bye(*_):
+    for r in procs:
+        if r['p'].poll() is None: r['p'].terminate()
+    sys.exit(1)
+for s in (signal.SIGTERM, signal.SIGHUP, signal.SIGINT): signal.signal(s, bye)
+t0 = time.time(); waiting = list(enumerate(job['runs'])); out = [None] * len(waiting); said = False
+while waiting or any(r['p'].poll() is None for r in procs):
+    if waiting:
+        with open(R + '/studio.lock', 'w') as l:
+            fcntl.flock(l, fcntl.LOCK_EX)
+            if open_now() < MAX and free() >= (NEED_MB if waiting[0][1].get('ring') is None else TILE_MB):
+                i, run = waiting.pop(0); d = f"{job['dir']}/{i}"; os.makedirs(d, exist_ok=True); steps = []; ring = run.get('ring')
+                if ring is not None: steps = tile_steps(run, d)
+                else:
+                    for k, s in enumerate(run['shots']): steps += [f'0:studio {s}', '0:until idle=1', f'0:frames {job.get("frames") or FRAMES}', f'0:shot {d}/{k}.png']
+                env = dict(os.environ, **job['env'], **(dict(GP_STUDIO='1') if ring is None else TILE_ENV), ENGINE_DO=';'.join(steps + ['0:frames 2', '0:end']), ENGINE_USER_DIR=d + '/user'); env.pop('ENGINE_LIVE', None)
+                if run['hour'] != 'day': env['GP_TIME'] = run['hour']
+                p = subprocess.Popen([job['bin'], '--offscreen', '--fresh', f"--city={run['city']}", '--power=0', f"--size={job['size']}", '--traffic=0', '--crowd=0', *([] if ring is None else [f'--view={ring}'])], env=env, stdout=open(d + '/log', 'w'), stderr=subprocess.STDOUT)
+                procs.append(dict(p=p, i=i, d=d, t=time.time(), gpu=0, ram=0)); time.sleep(0.6)     # (its memory shows before the next one asks)
+            elif not said: said = True; print(f'waiting: {open_now()} studios open, {free()} MB of graphics memory free', file=sys.stderr, flush=True)
+    for r in procs:
+        if r['p'].poll() is None:
+            if time.time() - r['t'] > LONGEST_S: r['p'].kill()
+            try: r['ram'] = max(r['ram'], next(int(l.split()[1]) >> 10 for l in open(f"/proc/{r['p'].pid}/status") if l.startswith('VmRSS')))
+            except (OSError, StopIteration): pass
+            r['gpu'] = max(r['gpu'], used(r['p'].pid))
+        elif 'end' not in r: r['end'] = time.time()
+    time.sleep(0.1 if not waiting else 0.5)
+for r in procs:
+    log = open(r['d'] + '/log', errors='replace').read(); shots = {}
+    for m in re.finditer(r'^DO [\d.]+ shot (\S+)/(\d+)\.png \| (.*)$', log, re.M): shots[int(m[2])] = m[3]
+    out[r['i']] = dict(dir=r['d'], shots=shots, code=r['p'].returncode, s=round(r.get('end', time.time()) - r['t'], 1), gpu=r['gpu'], ram=r['ram'], said=[l for l in log.splitlines() if l.startswith(('STUDIO', 'CRASH'))], tail=log.splitlines()[-12:] if r['p'].returncode else [])
+print(json.dumps(dict(runs=out, s=round(time.time() - t0, 1))))

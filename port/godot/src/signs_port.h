@@ -47,6 +47,9 @@ struct SignsBuilder {
   static const char* atlasKey() { return "signGlyphs"; }
   static const char* atlasPath() { return "/port/assets/signs/glyphs.png"; }
   /** the landmark signs' glyph page (port/tools/sign-glyphs-lm.mjs) */
+  /** the shopfronts' page of free fonts (tools/sign-fonts.py) */
+  static const char* atlasKeyShop() { return "signGlyphsShop"; }
+  static const char* atlasPathShop() { return "/port/assets/signs/glyphs-shop.png"; }
   static const char* atlasKeyLm() { return "signGlyphsLm"; }
   static const char* atlasPathLm() { return "/port/assets/signs/glyphs-lm.png"; }
   long builtSigns() const;

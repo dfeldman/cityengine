@@ -5,7 +5,7 @@ uniform usampler2DArray tr_H : engine_tex, filter_nearest, repeat_disable;   // 
 uniform usampler2DArray tr_V : engine_tex, filter_nearest, repeat_disable;   // crown bottom, crown top, density | kind, covers
 uniform usampler2DArray tr_C : engine_tex, filter_nearest, repeat_disable;   // colours, 5-6-5
 uniform usampler2DArray tr_M : engine_tex, filter_nearest, repeat_disable;   // the highest of each block, 10 levels
-uniform sampler2D tr_sky : engine_tex, filter_linear_mipmap, repeat_enable;     // the sky as seen, longitude and latitude; level 5 is blurred
+uniform sampler2D tr_sky : engine_tex, filter_linear_mipmap, repeat_enable;     // the sky as seen, longitude and latitude (tr_skyUv); a = how much is cloud; read it by tr_skyAt
 uniform sampler2D tr_probe : engine_tex, filter_linear, repeat_disable;         // bounced light: 6 faces x 2 windows across, 8 heights down
 uniform sampler2DArray tr_matC : engine_tex, filter_linear_mipmap_anisotropic, repeat_enable;   // scanned materials (CC0): colour
 uniform sampler2DArray tr_matN : engine_tex, filter_linear_mipmap_anisotropic, repeat_enable;   // normal x y, roughness
@@ -31,7 +31,7 @@ uniform sampler2DArrayShadow tr_shadow : engine_tex, filter_linear, repeat_disab
 #define tr_steps b_tr[87].y
 #define tr_scans (b_tr[87].z > 0.5)
 #define tr_grass b_tr[87].w         // lawn.gdshaderinc: 0 one flat picture, 1 tufts, 2 blades too
-#define tr_lampN b_tr[23].x
+#define tr_lampN b_tr[23].x       // (.y the glass's level, .z the sky picture's further levels, .w the clouds' clock)
 #define tr_lamp(i) b_tr[24 + (i) * 2]      // x y z of a lamp, reach
 #define tr_lampC(i) b_tr[25 + (i) * 2]     // its colour
 
@@ -44,7 +44,9 @@ vec3 tr_lin(vec3 c) { c = clamp(c, 0.0, 1.0); return c * (c * (c * 0.305306011 +
 vec3 tr_565(uint v) { return tr_lin(vec3(float(v >> 11u), float((v >> 5u) & 63u), float(v & 31u)) / vec3(31.0, 63.0, 31.0)); }
 float tr_hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float tr_noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(tr_hash(i), tr_hash(i + vec2(1.0, 0.0)), f.x), mix(tr_hash(i + vec2(0.0, 1.0)), tr_hash(i + vec2(1.0, 1.0)), f.x), f.y); }
-vec3 tr_skyAt(vec3 d, float lod) { return textureLod(tr_sky, vec2(atan(d.x, d.z) / 6.2831853, acos(clamp(d.y, -1.0, 1.0)) / 3.14159265), lod).rgb; }
+const float TR_SKYHOR = 0.875;   // the share of the sky's picture above the horizon (traced-sky.gdshaderinc SK_HOR)
+vec2 tr_skyUv(vec3 d) { float th = acos(clamp(d.y, -1.0, 1.0)) / 1.57079633; return vec2(atan(d.x, d.z) / 6.2831853, th < 1.0 ? th * TR_SKYHOR : TR_SKYHOR + (th - 1.0) * (1.0 - TR_SKYHOR)); }
+vec3 tr_skyAt(vec3 d, float lod) { return textureLod(tr_sky, tr_skyUv(d), lod + min(lod, 1.0) * b_tr[23].z).rgb; }   // lod: 0 sharp .. 5 a tenth of the sky round (whatever the picture's size: b_tr[23].z more levels)
 float tr_y(uint v) { return float(v) * TR_YK + TR_Y0; }
 bool tr_in(int l, ivec2 c) { vec4 v = tr_valid(l); return float(c.x) >= v.x && float(c.y) >= v.y && float(c.x) < v.z && float(c.y) < v.w; }
 float tr_cell(int l) { return l == 0 ? 0.5 : 4.0; }
@@ -202,12 +204,6 @@ vec3 tr_pane(vec3 p, vec3 ng, vec3 n, vec3 v, vec3 inside, vec3 tint, float f0) 
   vec3 c = inside * (1.0 - F) + tr_mirror(p + ng * 0.15, r) * tint * F; float s = max(dot(r, tr_sunDir), 0.0); if (s > 0.999) c += tr_sun * tr_sunSeen(p, ng, false) * smoothstep(0.9993, 0.9999, s) * 40.0 * F; return c;
 }
 
-// ---- scanned materials: 0 limestone 1 plaster 2 paving 3 zinc 4 painted wood 5 asphalt 6 concrete, slate 7 bark; 8 lawn, 9 fine gravel (drawn by tools/lawn-bake.py, read by lawn.gdshaderinc)
-const vec3 TR_MEAN[8] = vec3[8](vec3(0.746, 0.608, 0.422), vec3(0.688, 0.664, 0.642), vec3(0.322, 0.302, 0.253), vec3(0.116, 0.121, 0.122), vec3(0.036, 0.199, 0.083), vec3(0.191), vec3(0.490), vec3(0.098, 0.067, 0.048));
-// lay layer k over the surface at p (true side ng), one picture every `size` metres: the colour keeps its own hue and takes the scan's marks; n takes its relief. gx, gy: dFdx(p), dFdy(p), taken where every pixel runs
-void tr_scan(int k, float size, float amount, float bump, vec3 p, vec3 gx, vec3 gy, vec3 ng, inout vec3 alb, inout vec3 n, inout float rough) {
-  if (!tr_scans) return;
-  vec3 T, B; if (abs(ng.y) > 0.75) { T = vec3(1.0, 0.0, 0.0); B = vec3(0.0, 0.0, 1.0); } else { T = normalize(vec3(-ng.z, 0.0, ng.x)); B = normalize(cross(ng, T)); if (B.y < 0.0) B = -B; }
-  vec2 u = vec2(dot(p, T), dot(p, B)) / size, ux = vec2(dot(gx, T), dot(gx, B)) / size, uy = vec2(dot(gy, T), dot(gy, B)) / size; vec3 c = textureGrad(tr_matC, vec3(u, float(k)), ux, uy).rgb, r = textureGrad(tr_matN, vec3(u, float(k)), ux, uy).rgb;
-  vec3 m = c * c * (0.3 + 0.7 * c) / TR_MEAN[k]; m = mix(vec3(dot(m, vec3(0.333))), m, 0.5); alb *= mix(vec3(1.0), clamp(m, 0.35, 1.7), amount); vec2 d = (r.xy - 0.5) * 2.0 * bump; n = normalize(n + T * d.x + B * d.y); rough = mix(rough, clamp(r.z, 0.15, 1.0), 0.6);
-}
+// ---- scanned materials ----
+#include "./materials.gdshaderinc"
+#include "./scan.gdshaderinc"

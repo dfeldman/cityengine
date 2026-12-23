@@ -351,7 +351,7 @@ inline BirdGeometry buildBird(const BirdSpec& spec) {
 // ============================================================ pose.ts
 struct Pose {
   double x = 0, y = 0, z = 0, heading = 0, pitch = 0, lift = 0, step = 0, stride = 0; bool hop = false;
-  double bob = 0, peck = 0, look = 0, open = 0, flap = 0, tuck = 0, fan = 0, size = 1;
+  double bob = 0, peck = 0, look = 0, open = 0, flap = 0, tuck = 0, fan = 0, size = 1, puff = 0;
 };
 constexpr double PECK_FWD = 0.35, PECK_PITCH = 1.1, PECK_REACH = 0.85, PECK_BODY = 0.4;
 constexpr double FOLD_YAW = M_PI / 2, FOLD_ROLL = -M_PI / 2 * 0.92, FOLD_CHORD = 0.55, FOLD_CROSS = 0.1, FOLD_TUCK = 0.12;
@@ -426,6 +426,7 @@ TUNE(double, PERCH_ON_FLUSH, 0.25); TUNE(double, PERCH_ON_FLUSH_SHY, 0.7); TUNE(
 TUNE(double, FLUTTER_SPEED, 5.5); TUNE(double, FLUTTER_MIN_T, 0.7); TUNE(double, ARC, 0.35); TUNE(double, ARC_K, 0.15);
 TUNE(double, TAKEOFF, 0.12); TUNE(double, BEAT_SHARE, 0.75); TUNE(double, LAND, 0.22); TUNE(double, FLAP_AMP, 0.95); TUNE(double, GLIDE_FLAP, 0.1); TUNE(double, SETTLE, 1.2); TUNE(double, PERCH_WARY, 2.5);
 TUNE(double, WALK_MAX, 1.6); TUNE(double, PECK_RATE, 0.9); TUNE(double, PECK_T, 0.38); TUNE(double, TURN, 5); TUNE(double, TURN_AIR, 9); TUNE(double, LOOK_MAX, 0.9); TUNE(double, LOOK_RATE, 0.6); TUNE(double, BOB_HOLD, 0.7);
+TUNE(double, PUFF_MOST, 1); TUNE(double, PUFF_IN, .7); TUNE(double, PUFF_OUT, 7);   // (port) puffed-up birds on their perch
 enum class Mode { Ground, Flutter, Perch };
 
 struct Bird {
@@ -450,6 +451,7 @@ class Flock {
     const Habits& h = spec->habits;
     for (Bird& b : birds) {
       Pose& p = b.pose;
+      { const double q = b.tint[0] * 977.0, f = q - std::floor(q), want = b.mode == Mode::Perch ? clamp(f * PUFF_MOST * 1.3 - .3, 0, 1) : 0; p.puff += (want - p.puff) * std::min(1.0, dt * (want > p.puff ? PUFF_IN : PUFF_OUT)); }   // (port) sitting up there, some puff themselves up; no draw of rnd_, the TS's order stays
       if (b.mode == Mode::Ground) {
         const Threat* worst = nullptr;
         for (const Threat& t : threats) {
@@ -634,13 +636,14 @@ class Flock {
 TUNE(int, START_CAP, 32);
 struct Kind {
   const BirdSpec* spec = nullptr; Dims dims; std::vector<float> mats[P_COUNT]; std::vector<float> colors; int cap = 0; int n = 0;
+  std::vector<const Bird*> who;   // (port) the n birds drawn this frame: bird_skin.hpp bends its own mesh by their poses
 };
 class Drawer {
  public:
   int drawn = 0;
   /** draw these flocks' birds (only those `show` keeps, when given), and nothing else; `maxDraw` caps the total (mobile) */
   void draw(const std::vector<Flock*>& flocks, const std::function<double(double, double)>& show = nullptr, int maxDraw = 1 << 30) {
-    for (auto& kv : kinds_) kv.second.n = 0;
+    for (auto& kv : kinds_) kv.second.n = 0, kv.second.who.clear();
     drawn = 0;
     for (Flock* f : flocks) for (Bird& b : f->birds) {
       if (drawn >= maxDraw) goto done;
@@ -653,7 +656,7 @@ class Drawer {
         float* o[P_COUNT]; for (int i = 0; i < P_COUNT; i++) o[i] = k.mats[i].data();
         writePose(k.dims, b.pose, b.spec->shape.stance, o, (size_t)k.n);
         k.colors[(size_t)k.n * 4] = (float)b.tint[0]; k.colors[(size_t)k.n * 4 + 1] = (float)b.tint[1]; k.colors[(size_t)k.n * 4 + 2] = (float)b.tint[2]; k.colors[(size_t)k.n * 4 + 3] = 1;
-        k.n++; drawn++;
+        k.who.push_back(&b); k.n++; drawn++;
       }
     }
   done:;
@@ -687,6 +690,7 @@ constexpr double TREE_UP[2] = {0.5, 0.85}, TREE_OUT[2] = {0.6, 2.2}, ROOF_MAX = 
 TUNE(int, COLONY_TRIES, 30);
 constexpr double COLONY_TREE[2] = {2, 7}, BRIDGE_OFF = 1.5;
 TUNE(int, SITE_TRIES, 16);
+TUNE(int, TOWN_TRIES, 5); TUNE(double, TOWN_APART, 14); TUNE(double, TOWN_GULLS, .12); TUNE(double, TOWN_CRUMBS, .6); TUNE(double, TOWN_LOW, .7);
 
 struct Colony { const char* region; double lat, lon, r; const char* kind; int flocksLo, flocksHi; };
 inline const std::vector<Colony>& colonies() {   // birds.ts:68 the wild parrots of San Francisco
@@ -741,6 +745,8 @@ struct City {
   std::function<bool(double, double)> dryAt;
   std::function<std::vector<std::string>(double, double)> areaKindsAt;
   std::function<double(double, double)> heightAt;   // terrain.heightAt
+  struct Low { double x, y, z; bool perch; };   // (port) y above the ground; a bench's back to sit on (perch), or a taken cafe chair, where crumbs fall
+  std::function<std::vector<Low>(double, double, double)> lowNear;
   std::function<bool(double, double)> loaded;       // (port) is the tile at (x, z) in? A square is not decided (and cached empty) before its tile arrives; empty = always
 };
 
@@ -780,6 +786,7 @@ class Birds {
   // knobs (the port's mobile caps; the defaults are the TS's)
   double drawR = DRAW;
   int maxDraw = 1 << 30;
+  double town = 0;   // (port, beyond the TS; the game sets it) small parties of pigeons on the pavements, and gulls by the bay: the chance of each of TOWN_TRIES a square
   int cellsPerUpdate = 1 << 30;   // squares decided per update (the Godot side decides one a frame)
 
   void update(double dt, double atx, double atz) {
@@ -864,6 +871,26 @@ class Birds {
 
   /** birds.ts:293 a square's flocks (often none): the same every time the square is decided */
   std::vector<Flock> site(int cx, int cz) {
+    std::vector<Flock> out = siteTS(cx, cz); if (town <= 0 || !asked().empty()) return out;
+    Rng r((double)((uint32_t)imul(cx, 83492791) ^ (uint32_t)imul(cz, 41729377) ^ 0x7091u)); const double x0 = cx * CELL, z0 = cz * CELL; const std::vector<const Edge*> near = city_.edgeObjectsNear(x0 + CELL / 2, z0 + CELL / 2); if (near.empty()) return out;
+    for (int k = 0, tries = 0; k < TOWN_TRIES && tries < 60; tries++) {
+      const Edge& e = *near[(size_t)std::floor(r() * (double)near.size())]; const size_t np = e.points.size() / 2; const double t = r(), sd = r() < .5 ? 1 : -1, go = r(), off = r(), which = r(), size = r(), lowU = r(), lowV = r(); if (np < 2 || e.onModel) continue;
+      const size_t j = (size_t)std::floor(off * (double)(np - 1)); const double ax = e.points[j * 2], az = e.points[j * 2 + 1], dx = e.points[j * 2 + 2] - ax, dz = e.points[j * 2 + 3] - az, l = jsOr1(jsHypot({dx, dz})), x = ax + dx * t, z = az + dz * t; if (x < x0 || x >= x0 + CELL || z < z0 || z >= z0 + CELL) continue;
+      const bool path = e.foot || e.park; if (!path && e.walk < MIN_WALK) continue; if (e.hasHeights && std::fabs(e.heights[j] - city_.heightAt(ax, az)) > BRIDGE_OFF) continue; k++; if (go > town) continue;
+      const double o = path ? e.width / 2 + 1 + off * 3 : e.width / 2 + e.walk * .5; double hx = x - dz / l * o * sd, hz = z + dx / l * o * sd;
+      if (city_.lowNear && lowU < TOWN_CRUMBS) { const auto low = city_.lowNear(hx, hz, 30); if (!low.empty()) { const auto& q = low[(size_t)std::floor(lowV * (double)low.size())]; hx = q.x; hz = q.z; } }   // rather by a bench or a cafe
+      const Site zn = zone(e, hx, hz); if (zn == Site::Forest || zn == Site::Scrub) continue;
+      bool close = false; for (const Flock& f : out) if (jsHypot({f.x - hx, f.z - hz}) < TOWN_APART) close = true; if (close) continue; BirdWorld w = path ? parkWorld(hx, hz) : streetWorld(e, hx, hz); if (!w.ground(hx, hz)) continue;
+      if (city_.lowNear) w.perch = [this, high = w.perch](double px, double pz, double r, int kind, const std::function<double()>& rnd) -> std::optional<Spot> {
+        if (rnd() < TOWN_LOW) { std::vector<City::Low> q; for (const auto& s : city_.lowNear(px, pz, 14)) if (s.perch) q.push_back(s); if (!q.empty()) { const auto& s = q[(size_t)std::floor(rnd() * (double)q.size())]; return Spot{s.x, city_.heightAt(s.x, s.z) + s.y, s.z}; } }
+        return high(px, pz, r, kind, rnd); };
+     
+      const bool gull = !paris() && which < (zn == Site::Water || zn == Site::Coast ? .6 : TOWN_GULLS); std::vector<std::pair<const BirdSpec*, double>> v; for (const auto& kv : variantsOf(gull ? "gullWestern" : "pigeon")) v.push_back({preset(kv.first), kv.second});
+      out.emplace_back(v[0].first, hx, hz, r() * 4e9, std::move(w), gull ? 1 + (int)(size * 4) : 3 + (int)(size * size * 12), v);
+    }
+    return out;
+  }
+  std::vector<Flock> siteTS(int cx, int cz) {
     const uint32_t seed = (uint32_t)imul(cx, 73856093) ^ (uint32_t)imul(cz, 19349663) ^ (paris() ? 0x5eedu : 0xb1d5u);
     Rng r((double)seed);
     const double x0 = cx * CELL, z0 = cz * CELL;

@@ -11,6 +11,7 @@ const float LM_JOINT_WIDE = 0.055;
 const float LM_JOINT_DARK = 0.52;   // how much darker a joint is
 const float LM_BEVEL = 0.022;       // the worn edge of a block, m, and how far it leans
 const float LM_LEAN = 0.34;
+const float LM_BRICK_OWN = 0.40;      // how much of a brick scan's own colour comes through
 const float LM_STONE_TONE = 0.22;   // a block's own tone, ±half
 const float LM_STONE_WARM = 0.055;  // ... and its warmth
 const float LM_STONE_ALB = 0.87;    // the builders' creams are paler than cut limestone
@@ -24,13 +25,6 @@ const float LM_ARRIS_PALE = 0.07;
 const float LM_SOOT = 0.34;         // rain runs, black crust under ledges
 const float LM_STREAK = 0.22;
 const float LM_DRIFT = 0.17;        // broad drifts of tone over a front, metres wide
-const float LM_FOOT = 0.34;         // splashed dirt at the foot of a wall, and its height, m
-const float LM_FOOT_H = 1.1;
-const float LM_LEDGE = 0.26;        // the shade and soot right under the ledge a wall ends at, and its height, m; the dirt the rain draws down from there, and how far, m
-const float LM_LEDGE_H = 0.38;
-const float LM_DRIP = 0.34;
-const float LM_DRIP_H = 1.5;
-const float LM_ROUGH_SIZE = 0.62;   // old walls of undressed stone: lower courses, shorter stones
 const float LM_UNDER = 0.24;        // undersides are never washed
 const float LM_WHITE_VEIN = 0.30;   // veins in white marble
 const float LM_BRICK_W = 0.225;     // brick with its joint, m
@@ -127,7 +121,7 @@ LmB lmBlocks(vec2 sz, float shift, float vary, float jw, float bevel) {
 void lmScan(int k, float size, float amount, float bump, float rk, vec2 off, vec3 gx, vec3 gy, inout vec3 alb, inout vec2 lean, inout float rough) {
   float far_ = lmFar(size, 0.03, 0.12); if (lMoves || !tr_scans || far_ < 0.02) return;
   vec2 u = (lP + off * 7.0) / size, ux = vec2(dot(gx, lT), dot(gx, lB)) / size, uy = vec2(dot(gy, lT), dot(gy, lB)) / size; vec3 c = textureGrad(tr_matC, vec3(u, float(k)), ux, uy).rgb, r = textureGrad(tr_matN, vec3(u, float(k)), ux, uy).rgb;
-  float g = dot(c * c * (0.3 + 0.7 * c), vec3(0.333)) / dot(TR_MEAN[k], vec3(0.333)); alb *= mix(1.0, clamp(g, 0.35, LM_MARK), amount * far_); lean += (r.xy - 0.5) * 2.0 * bump; rough = mix(rough, clamp(r.z, 0.2, 1.0), rk * far_);
+  float g = dot(c * c * (0.3 + 0.7 * c), vec3(0.333)) / dot(TR_M[k].rgb, vec3(0.333)); alb *= mix(1.0, clamp(g, 0.35, LM_MARK), amount * far_); lean += (r.xy - 0.5) * 2.0 * bump; rough = mix(rough, clamp(r.z, 0.2, 1.0), rk * far_);
 }
 // years of weather on a wall: broad drifts, rain runs, dirt at the foot, unwashed undersides. dirt: how much this stuff takes on
 vec3 lmWeather(vec3 c, float dirt, float runs) {
@@ -135,14 +129,11 @@ vec3 lmWeather(vec3 c, float dirt, float runs) {
   float broad = vnoise(lP / vec2(5.3, 7.9) + 3.0) * 0.6 + vnoise(lP / vec2(1.7, 2.3) + 17.0) * 0.4 - 0.5; c *= 1.0 + 2.0 * LM_DRIFT * dirt * broad;
   if (lWall) {
     float s = vnoise(vec2(lP.x * 2.6, lP.y * 0.11 + 5.0)) * (0.45 + 0.55 * vnoise(vec2(lP.x * 0.6, lP.y * 0.35))) * lmFar(0.4, 0.4, 1.4); c *= 1.0 - LM_STREAK * runs * smoothstep(0.34, 0.75, s);
-    if (lS.y > 1.1 && lS.x > 0.5 && lS.y < 60.0) {   // under the ledge the face ends at: soot, and what the rain draws down from it
-      float d = (1.0 - lQ.y) * lS.y, k = min(1.0, lS.y * 0.4); c *= 1.0 - LM_LEDGE * k * dirt * (1.0 - smoothstep(0.0, LM_LEDGE_H, d));
-      float x = vnoise(vec2(lP.x * 3.7, 11.0)) * 0.6 + vnoise(vec2(lP.x * 11.0, 4.0)) * 0.4, len = LM_DRIP_H * (0.3 + 1.6 * vnoise(vec2(lP.x * 1.9, 7.0))); c *= 1.0 - LM_DRIP * k * runs * smoothstep(0.42, 0.72, x) * exp(-d / len) * lmFar(0.25, 0.4, 1.6);
-    }
+    bool open_ = lS.y > 1.1 && lS.x > 0.5 && lS.y < 60.0; float k_ = min(1.0, lS.y * 0.4);
+    c *= wr_years(lP, lPx, vDepth < 140.0 && lPx < 0.3 ? vWorld.y - tr_ground(vWorld.xz + lN.xz * 1.2, vWorld.y - 99.0) : 99.0, open_ ? (1.0 - lQ.y) * lS.y : 99.0, dirt * (open_ ? k_ : 1.0), runs * k_);   // (wall-relief.gdshaderinc)
 #if FACADE_DETAIL > 1
     float crust = smoothstep(0.60, 0.82, vnoise(lP / vec2(3.1, 4.7) + 23.0)) * (0.3 + 0.7 * vnoise(vec2(lP.x * 1.6, lP.y * 0.3) + 9.0)); c = mix(c, vec3(dot(c, vec3(0.333))) * vec3(1.0, 0.97, 0.92), 0.45 * crust * dirt) * (1.0 - LM_SOOT * dirt * crust);
 #endif
-    if (vDepth < 140.0 && lPx < 0.3) { float h_ = vWorld.y - tr_ground(vWorld.xz + lN.xz * 1.2, vWorld.y - 99.0), e = LM_FOOT_H * (0.55 + 0.9 * vnoise(vec2(lP.x * 1.4, 2.0))); if (h_ > -1.0) c *= 1.0 - LM_FOOT * dirt * (1.0 - smoothstep(0.0, e, h_)); }
   } else if (lUp < -0.3) c *= 1.0 - LM_UNDER * dirt;
   return c;
 }
@@ -155,25 +146,21 @@ void lmArris(inout vec3 c, inout vec2 lean) {
 }
 
 // ---- stone ----
+// a layer of the library laid on the face (scan.gdshaderinc)
+void lmLay(int k, float amount, float bump, float own, vec3 gx, vec3 gy, inout vec3 c, inout vec2 lean, inout float rough) {
+  if (lMoves) return; vec3 nn = lN; tr_lay(k, 0.0, amount, bump, own, 0.0, lT * lP.x + lB * lP.y, gx, gy, lN, c, nn, rough); float d = max(dot(nn, lN), 0.2); lean += vec2(dot(nn, lT), dot(nn, lB)) / d;
+}
 void lmStone(inout TrMat m, inout vec2 lean, vec3 gx, vec3 gy, float white, float size) {
-  vec3 c = m.alb * mix(LM_STONE_ALB, 1.0, white) * vec3(1.0 + (1.0 - white) * LM_STONE_HUE * vec3(0.6, -0.1, -1.4)); m.rough = 0.86; vec2 off = vec2(0.0);
-  if (lWall) {
-    LmB b = lmBlocks(vec2(LM_BLOCK, LM_COURSE) * size, 0.5, 0.35, LM_JOINT, LM_BEVEL); float up = step(0.5 * LM_COURSE * size, lS.y), across = step(0.8, lS.x); if (across < 0.5) { b.joint = lmLine(lP.y / (LM_COURSE * size), LM_JOINT / (LM_COURSE * size), lF.y / (LM_COURSE * size)); b.lean.x = 0.0; b.cell.x = 0.0; }
-    b.joint *= up; b.lean *= up; float r = hash2(b.cell + 7.3), k = lmFar(LM_COURSE, 0.35, 1.1) * up; off = vec2(r, hash2(b.cell + 1.9)) * k;
-    c *= 1.0 + LM_STONE_TONE * (r - 0.5) * k; c *= 1.0 + vec3(1.0, 0.1, -1.0) * LM_STONE_WARM * (hash2(b.cell * 1.7 + 3.1) - 0.5) * 2.0 * k; c *= 1.0 - LM_JOINT_DARK * b.joint; lean += b.lean * LM_LEAN;
-    c *= 1.0 - LM_JOINT_HALO * up * lmLine(lP.y / (LM_COURSE * size), LM_JOINT_WIDE / (LM_COURSE * size), lF.y / (LM_COURSE * size)) * (0.5 + vnoise(lP * vec2(1.3, 2.0) + 40.0));
-  }
-  if (white > 0.5) { lmScan(0, 2.6, LM_WHITE_VEIN, 0.0, 0.0, off, gx, gy, c, lean, m.rough); m.rough = 0.55; }
-  else lmScan(off.x > 0.55 ? 6 : 2, off.x > 0.55 ? 1.1 : 1.5, LM_STONE_SCAN, LM_STONE_BUMP, 0.15, off, gx, gy, c, lean, m.rough);
-  lmArris(c, lean); m.alb = lmWeather(c, white > 0.5 ? 0.75 : 1.0, 1.0);
+  vec3 c = m.alb * mix(LM_STONE_ALB, 1.0, white) * vec3(1.0 + (1.0 - white) * LM_STONE_HUE * vec3(0.6, -0.1, -1.4)); m.rough = 0.86; float which = hash2(floor(m.alb.rg * 90.0) + 3.0);   // one house, one quarry
+  int k = white > 0.5 ? M_MARBLE : which < 0.40 ? M_LIME_WORN : which < 0.62 ? M_LIME_BEDDED : which < 0.78 ? M_LIME_CRACK : M_LIME;
+  if (lWall && lS.y > 0.5 * LM_COURSE * size && lS.x > 0.35 && !lMoves) {
+    TrGround g = tr_blocks(k, vec2(LM_BLOCK, LM_COURSE) * size, 1, LM_JOINT, lP, vec2(dot(gx, lT), dot(gx, lB)), vec2(dot(gy, lT), dot(gy, lB)), 0.0); c = mix(c * g.rel, g.own, g.bare * 0.7); lean += g.lean; m.rough = mix(m.rough, g.rough, 0.6);
+  } else lmLay(k, 0.8, 0.8, 0.0, gx, gy, c, lean, m.rough);
+  if (white > 0.5) m.rough = 0.55; lmArris(c, lean); m.alb = lmWeather(c, white > 0.5 ? 0.75 : 1.0, 1.0);
 }
 void lmBrick(inout TrMat m, inout vec2 lean, vec3 gx, vec3 gy) {
-  vec3 c = mix(m.alb, vec3(dot(m.alb, vec3(0.3, 0.59, 0.11))) * vec3(1.35, 0.95, 0.72), LM_BRICK_DULL); m.rough = 0.88; vec2 off = vec2(0.0);
-  if (lWall) {
-    LmB b = lmBlocks(vec2(LM_BRICK_W, LM_BRICK_H), 0.5, 0.0, LM_BRICK_JOINT, 0.012); float r = hash2(b.cell), r2 = hash2(b.cell + 31.0), k = lmFar(LM_BRICK_H, 0.5, 1.6); off = vec2(r, r2) * k;
-    vec3 br = c * (1.0 + LM_BRICK_TONE * (r - 0.5) * k); br = mix(br, br * vec3(0.52, 0.5, 0.58), step(0.94, r2) * k); br = mix(br, br * vec3(1.12, 1.0, 0.84), step(r2, 0.18) * k); lmScan(1, 0.55, 0.55, 0.7, 0.1, off, gx, gy, br, lean, m.rough);
-    c = mix(br, mix(vec3(0.40, 0.37, 0.32), c, 0.25) * (0.9 + 0.2 * vnoise(lP * 9.0)), b.joint * mix(0.45, 1.0, k) * LM_MORTAR); lean += b.lean * 0.5 * (1.0 - b.joint * 0.5);
-  }
+  vec3 c = mix(m.alb, vec3(dot(m.alb, vec3(0.3, 0.59, 0.11))) * vec3(1.35, 0.95, 0.72), LM_BRICK_DULL); m.rough = 0.88; float L = dot(m.alb, vec3(0.3, 0.59, 0.11)), which = hash2(floor(m.alb.rg * 90.0) + 3.0);
+  if (lWall) lmLay(m.alb.g > 0.62 * m.alb.r ? M_BRICK_YELLOW : L < 0.055 ? M_BRICK_DARK : which < 0.35 ? M_BRICK_OLD : which < 0.6 ? M_BRICK_BROWN : M_BRICK_RED, 1.0, 1.0, LM_BRICK_OWN, gx, gy, c, lean, m.rough);
   m.alb = lmWeather(c, 0.85, 0.9);
 }
 void lmGranite(inout TrMat m, inout vec2 lean, vec3 gx, vec3 gy, float gloss) {
@@ -258,10 +245,22 @@ float lmRoom(vec3 v, vec2 rel, vec2 half_, float key) {
   float w = (0.55 + 0.45 * low), u = q.x + key * 9.0, h_ = q.y + half_.y; w *= 1.0 - 0.6 * step(h_, 0.75 + 0.9 * step(0.55, hash2(vec2(floor(u / 0.8), key * 31.0)))) * step(0.3, hash2(vec2(floor(u / 0.8), key * 57.0)));   // cupboards, sofas, tables against the back wall
   return w * (1.0 - 0.45 * step(abs(q.x - 0.7 + 1.4 * fract(key * 3.3)), 0.45) * step(abs(h_ - 1.75), 0.28));   // a picture
 }
+// ---- a tower's glass wall (glass.gdshaderinc). A builder may tell the frames' colour and that this is a lobby with the whole numbers of its uv (geo/landmarks/tower.hpp glassCode)
+const float LM_COAT_LO = 0.13, LM_COAT_HI = 0.34;   // what a tower's glass throws back square on, dark glass .. pale
+const float LM_SHEET = 30.0;        // a pane taller than this is a whole wall, m
+vec3 lmTower(vec3 paint, float lum, vec2 N, vec3 v, float night_) {
+  GlWall w; w.n = lN; w.T = lT; w.B = lB; w.f = lF; w.cell = lS / N; w.p = lQ * lS; w.glass = tr_lin(paint); w.key = floor((lP - w.p) * 0.5 + 0.137); w.house = fract(dot(paint, vec3(7.31, 3.17, 5.93))); w.up = 99.0; w.hall = false; w.sheet = lS.y > LM_SHEET;
+  w.coat = mix(LM_COAT_LO, LM_COAT_HI, smoothstep(0.12, 0.62, lum)); vec2 told = floor(vUV / 128.0); if (told.x < 1.0 || told.x > 16.0) { w.metal = vec3(0.10); w.mull = lS.x < 3.0 && lS.y < 6.0 ? 0.6 : 0.0; w.span = 0.0; }
+  else { float g = (told.x - 1.0) / 15.0; w.hall = told.y > 3.5; float tone = mod(told.y, 4.0); w.metal = tr_lin(g * (tone < 0.5 ? vec3(1.0) : tone < 1.5 ? vec3(1.08, 0.97, 0.80) : vec3(0.94, 1.0, 1.08))); w.mull = 1.0; w.span = GL_SPAN; }
+  if (w.sheet) w.up = vWorld.y - tr_ground(vWorld.xz + lN.xz * 1.6, vWorld.y - 99.0);
+  return gw_wall(w, vWorld, v, night_);
+}
 // ---- windows: a frame, bars, what is behind, and the street in the pane ----
+const vec3 LM_PALACE_FRAME = vec3(0.40, 0.375, 0.32);
 vec3 lmGlass(vec3 paint, bool tagged, vec3 v, float night_, out vec3 frame, out float framed) {
   if (max(lS.x, lS.y) > 300.0) { lS = vec2(1.5, 3.6); lQ = fract(lP / lS); lC = lP + (0.5 - lQ) * lS; }   // no quad of its own: a plain grid
   float lum = dot(paint, vec3(0.3, 0.59, 0.11)); bool tower = tagged && !(lS.x < 2.3 && lS.y < 3.6 && lS.x > 0.5 && lum < 0.42); vec2 N = vec2(1.0); if (lS.x > 2.4) N.x = floor(lS.x / LM_PANE_W + 0.5); else if (lS.x > 0.85 && !tower) N.x = 2.0; if (tower && lS.y > 5.2) N.y = floor(lS.y / 3.6 + 0.5);
+  if (tower && abs(lUp) < 0.2) { framed = 0.0; frame = vec3(0.0); return lmTower(paint, lum, max(N, vec2(1.0)), v, night_); }
   if (!tower && min(lS.x, lS.y) > 0.45) {   // the pane lies back in the wall: seen from the side a jamb, the lintel or the sill is in the way
     float deep = min(LM_DEEP, 0.3 * min(lS.x, lS.y)); vec2 to = -vec2(dot(v, lT), dot(v, lB)) / max(dot(v, lN), 0.12) * deep, at = lQ * lS + to, over = max(-at, at - lS);
     if (max(over.x, over.y) > 0.0) { bool side = over.x * abs(to.y) > over.y * abs(to.x); framed = 1.0; float in_ = clamp(1.0 - (side ? over.x / max(abs(to.x), 1e-3) : over.y / max(abs(to.y), 1e-3)), 0.0, 1.0); frame = vec3(0.36, 0.33, 0.27) * (side ? 0.80 : at.y < 0.0 ? 1.0 : 0.45) * (1.0 - 0.45 * in_); return vec3(0.0); }
@@ -272,17 +271,20 @@ vec3 lmGlass(vec3 paint, bool tagged, vec3 v, float night_, out vec3 frame, out 
   vec2 d = min(q, 1.0 - q) * sz, o = min(lQ, 1.0 - lQ) * lS; float wf = tower ? 0.03 : LM_FRAME * 0.75, a = 0.0; bool grand = lS.y > 4.2 && !tower; vec2 h2 = max(lF, vec2(1e-3));
   framed = max(clamp((wf - d.x) / h2.x + 0.5, 0.0, 1.0), clamp((wf - d.y) / h2.y + 0.5, 0.0, 1.0)) * min(1.0, 2.5 * wf / max(lPx, 1e-3)); if (min(lS.x, lS.y) < 0.35) framed = 0.0;
   if (!tower && lS.y > 0.9) { float n = max(floor(lS.y / (grand ? 0.9 : 0.62) + 0.5), 1.0); framed = max(framed, lmLine(lQ.y * n, LM_BAR * n / lS.y, lF.y * n / lS.y)); }
+  bool pal = !tower && paint.r < 0.15 && paint.g > 1.1 * paint.b && lS.y > 1.0;   // a palace's windows (paris_louvre_rich.hpp GL): pale joinery of small panes, linen blinds against the sun
+  if (pal) { float n = floor(lS.x / 0.52 + 0.5), r = floor(lS.y / 0.66 + 0.5); framed = max(framed, max(lmLine(lQ.x * n, LM_BAR * 1.2 * n / lS.x, lF.x * n / lS.x), lmLine(lQ.y * r, LM_BAR * 1.2 * r / lS.y, lF.y * r / lS.y))); }
   vec2 room_ = tower ? vec2(floor(mid.x / 4.2 + hash2(vec2(floor(mid.y / 1.7 + 0.5), 2.0))), floor(mid.y / 1.7 + 0.5)) : floor(mid / vec2(2.2, 3.4) + 0.5);   // (a tower's room is a few panes wide)
   float key = hash2(room_ + floor(lN.xz * 5.0) * 7.0), k2 = fract(key * 17.3), k3 = fract(key * 91.7);
-  frame = tower || grand ? vec3(LM_FRAME_DARK) : vec3(tagged ? LM_FRAME_MID : LM_FRAME_PALE) * vec3(1.0, 0.98, 0.93) * (0.8 + 0.25 * k3);
+  frame = tower || grand ? vec3(LM_FRAME_DARK) : vec3(tagged ? LM_FRAME_MID : LM_FRAME_PALE) * vec3(1.0, 0.98, 0.93) * (0.8 + 0.25 * k3); if (pal) frame = LM_PALACE_FRAME;
   // inside by day: the dark of a room, now and then a curtain at the sides or a blind part way down
   vec3 amb = tr_ambient(vWorld, lN), room = (tower ? tr_lin(paint) * 0.10 + 0.012 : vec3(0.030, 0.026, 0.022)) * amb; float cloth = 0.0;
   if (key < (tower ? LM_BLIND : LM_CURTAIN)) { if (tower) cloth = smoothstep(-0.02, 0.02, q.y - (0.35 + 0.6 * k2)) * 0.4; else if (!grand) { float w = 0.12 + 0.22 * k2; cloth = (1.0 - smoothstep(w - 0.03, w, min(lQ.x, 1.0 - lQ.x))) * (0.82 + 0.18 * sin(lQ.x * lS.x * 46.0) * lmFar(0.14, 0.2, 0.7)); } }
+  if (pal) cloth = smoothstep(-0.01, 0.01, lQ.y - 1.0 + (key < 0.62 ? 0.25 + 0.75 * k2 : 0.0)) * (0.9 + 0.1 * k3);
   vec3 inside = room + cloth * vec3(0.42, 0.40, 0.35) * amb * 0.55;
   float lit = step(1.0 - (tower ? LM_LIT_TOWER : LM_LIT), k3) * night_; if (tower && abs(lUp) > 0.2) { lit = 0.0; inside += night_ * vec3(1.0, 0.74, 0.44) * LM_ROOF_GLOW * exp(-max(vWorld.y - tr_ground(vWorld.xz, vWorld.y - 6.0), 0.0) / 9.0); }   // a glass roof glows from the hall below it
   if (lit > 0.0) { vec2 half_ = tower ? vec2(2.1, max(sz.y, 2.6) * 0.5) : vec2(1.9, max(lS.y * 0.5 + 0.45, 1.4)), at = tower ? vec2((room_.x + 0.5 - hash2(vec2(room_.y, 2.0))) * 4.2, mid.y) : lC; inside += lit * lmRoom(v, lP - at, half_, key) * mix(tr_warm(tower ? 0.40 + 0.49 * k2 : k2 * 0.86), vec3(1.0, 0.76, 0.48), 0.45) * LM_LIT_POWER * (0.45 + 0.75 * fract(key * 37.1)) * (0.8 + 0.6 * cloth); }
   float shade_ = 1.0 - 0.55 * (1.0 - smoothstep(0.0, LM_REVEAL * 2.0, (1.0 - lQ.y) * lS.y)) - 0.25 * (1.0 - smoothstep(0.0, LM_REVEAL, o.x)); if (tower) shade_ = 1.0; inside *= shade_;
-  vec3 np = normalize(lN + (vec3(hash2(cell + mid), hash2(cell + mid + 3.0), hash2(cell + mid + 6.0)) - 0.5) * (tower ? 0.010 : 0.022)), tint = mix(vec3(1.0), paint / max(max(paint.r, max(paint.g, paint.b)), 0.05), tower ? 0.55 : 0.1);
+  vec3 np = normalize(lN + (vec3(hash2(cell + mid), hash2(cell + mid + 3.0), hash2(cell + mid + 6.0)) - 0.5) * (tower ? 0.010 : 0.012)), tint = mix(vec3(1.0), paint / max(max(paint.r, max(paint.g, paint.b)), 0.05), tower ? 0.55 : 0.1);
   frame *= shade_; return tr_pane(vWorld, lN, np, v, inside, tint, tower ? mix(LM_GLASS_F0, LM_GLASS_COAT, smoothstep(0.2, 0.6, lum)) : LM_GLASS_F0);
 }
 
@@ -292,10 +294,17 @@ float lmFlood(bool grand, float side) {
 }
 void lmFlat(inout TrMat m, inout vec2 lean, vec3 gx, vec3 gy) { vec3 c = m.alb; m.rough = 0.9; lmScan(5, 1.6, LM_FLAT_SCAN, 0.4, 0.1, vec2(0.0), gx, gy, c, lean, m.rough); m.alb = lmWeather(c, 0.8, 0.0); }   // dark and level: a deck's asphalt, a flat roof's felt
 // what a face is: 0 leave it, 1 done (m and lean are set), 2 a pane of clear glass, 3 a tower's. sid: the builder's surface id; paint: its colour as painted
+// a carrier of geo/landmarks/relief.hpp: the ornament's shape first, then the wall it is cut from
+float lmHigh = 0.0, lmDirt = 0.0;
+void lmRelief(int k, vec3 v, inout TrMat m, inout vec2 lean) {
+  vec2 S = lS, p = lQ * lS; vec3 l = vec3(dot(tr_sunDir, lT), dot(tr_sunDir, lB), dot(tr_sunDir, lN)); WrOut o = wr_look(k, k == 4 ? vec2(lP.x, p.y) : p, S, vec3(dot(v, lT), dot(v, lB), max(dot(v, lN), 0.02)), l, lPx);
+  lP += o.shift; lean += o.lean; tr_selfSun = o.sun; m.ao *= o.ao; lmHigh = smoothstep(0.004, 0.016, o.high); lmDirt = o.dirt; lS = vec2(9.0, 90.0); lQ = vec2(0.5);
+}
 int lmLook(float sid, vec3 paint, bool monument, bool stony, vec3 gx, vec3 gy, inout TrMat m, inout vec2 lean) {
   lLand = monument; float hi = max(paint.r, max(paint.g, paint.b)), lo = min(paint.r, min(paint.g, paint.b)), sat = (hi - lo) / max(hi, 0.01), L = dot(paint, vec3(0.3, 0.59, 0.11)), cool = paint.b / max(paint.r, 0.004); int s = int(sid + 0.5); lMoves = !monument && (s == 7 || s == 8);
   if (s == 0) {
     if (!monument) return 0;
+    if (stony && flood < 0.5 && (sat < 0.08 || sat > 0.4 || L < 0.3)) { lmPlaster(m, lean, gx, gy, 0.35); return 1; }   // on the quays only the parapets are stone: parasols, loungers, lamp posts, book boxes are paint
     if (paint.r > 0.6 && paint.b < 0.45 * paint.r && paint.g > 0.66 * paint.r && paint.g < 0.86 * paint.r) { lmMetal(m, lean, gx, gy, paint); return 1; }
     if (paint.g > 1.08 * paint.r && paint.g > 1.08 * paint.b && L > 0.12 && L < 0.36 && sat < 0.45) { lmMetal(m, lean, gx, gy, paint); return 1; }   // bronze is greenest in the green, a window is not
     if (cool > 1.03 && L > 0.125 && (L < 0.34 || (cool > 1.10 && L < 0.62)) && sat < 0.5 && paint.g > 0.92 * paint.r && abs(lUp) < 0.93) {   // a window, or slate, lead or iron of the same colour: the shape tells
@@ -316,7 +325,6 @@ int lmLook(float sid, vec3 paint, bool monument, bool stony, vec3 gx, vec3 gy, i
     lmPlaster(m, lean, gx, gy, 0.35); return 1;
   }
   if (s == 1) { lmStone(m, lean, gx, gy, L > 0.90 && sat < 0.06 ? 1.0 : 0.0, flood > 0.5 ? 1.0 : 1.35); return 1; }   // (a quay's blocks are bigger)
-  if (s == 12 && monument && abs(lUp) < 0.08 && min(lS.x, lS.y) > 0.6 && sat < 0.45 && L > 0.25) { lmStone(m, lean, gx, gy, 0.0, LM_ROUGH_SIZE); return 1; }   // a wall of undressed stone (a rubble scan is to come: ask the materials helper)
   if (s == 2) { lmBrick(m, lean, gx, gy); return 1; }
   if (s == 3) { lmGranite(m, lean, gx, gy, L < 0.5 ? 1.0 : 0.25); return 1; }
   if (s == 4) { lmTerracotta(m, lean, gx, gy); return 1; }

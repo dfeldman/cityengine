@@ -20,6 +20,7 @@ const float SIGN_SHINE = 1.9;
 uniform vec3 camPos;           // the camera in the TS frame (GroundMats::frame)
 uniform float tileSize = 200.0;
 uniform float range = 2.0;     // signs.ts:399 `range = 2`: tiles from the camera's tile
+uniform float sdf = 0.0;       // the page holds distances, so many texels from black to white (assets/signs/glyphs-shop.png); 0: coverage
 uniform float cut = 0.0;       // landmarks.ts:2015 signCut(h, cap) metres: > 0 = a landmark sign, UV2 is then its anchor (x, z) in the TS frame and the tile range is not used
 
 void vertex() {
@@ -46,14 +47,73 @@ const float SIGN_SPOT = 0.75;      // a board under its lamps
 const float SIGN_WORD = 1.1;       // letters lit
 const float SIGN_FLICKER = 0.033;  // the share of tubes that are failing
 
+// ---- drawn on the glass: pictures of a trade and papers, all by formula, so they stay sharp however close
+float sgSeg(vec2 p, vec2 a, vec2 b) { vec2 q = p - a, d = b - a; return length(q - d * clamp(dot(q, d) / dot(d, d), 0.0, 1.0)); }
+float sgBox(vec2 p, vec2 h) { vec2 q = abs(p) - h; return max(q.x, q.y); }
+void sgLay(inout vec4 c, float d, vec3 k, float w) { float t = clamp(0.5 - d / w, 0.0, 1.0); c.rgb = mix(c.rgb, k, t); c.a = max(c.a, t); }
+vec4 shopPicture(vec2 p, int id, vec3 ink, float w) {
+  vec4 c = vec4(ink, 0.0);
+  if (id == 0) { sgLay(c, max(max(p.y - 0.5, -p.y - 1.0), abs(p.x) * 0.888 - p.y * 0.46 - 0.40), vec3(0.90, 0.66, 0.22), w); sgLay(c, sgSeg(p, vec2(-0.72, 0.6), vec2(0.72, 0.6)) - 0.15, vec3(0.62, 0.36, 0.13), w);
+    sgLay(c, min(min(length(p - vec2(-0.3, 0.22)), length(p - vec2(0.27, 0.12))), length(p - vec2(-0.02, -0.28))) - 0.14, vec3(0.70, 0.10, 0.07), w); }
+  else if (id == 1) { float d = max(abs(p.x + 0.12) - 0.5 - 0.14 * p.y, abs(p.y + 0.2) - 0.38); d = min(d, abs(length((p - vec2(0.46, -0.14)) * vec2(1.0, 0.9)) - 0.2) - 0.06); d = min(d, sgBox(p + vec2(0.1, 0.72), vec2(0.7, 0.05)));
+    for (float k = -1.0; k < 2.0; k++) d = min(d, max(abs(p.x + 0.12 - k * 0.27 - 0.06 * sin(p.y * 9.0)) - 0.045, abs(p.y - 0.52) - 0.24)); sgLay(c, d, ink, w); }
+  else if (id == 2) { float d = max(length(p - vec2(0.0, -0.25)) - 0.85, 0.52 - length(p - vec2(0.0, -0.62))); d = max(d, -p.y - 0.62); sgLay(c, d, mix(vec3(0.80, 0.50, 0.17), vec3(0.50, 0.24, 0.07), smoothstep(0.35, 0.5, abs(fract(atan(p.x, p.y + 0.5) * 1.7 + 0.5) - 0.5))), w); }
+  else if (id == 3) { vec2 q = p - vec2(0.0, 0.28); sgLay(c, sgSeg(p, vec2(0.0, 0.1), vec2(0.06, -0.95)) - 0.05, vec3(0.10, 0.36, 0.14), w); sgLay(c, length((p - vec2(0.28, -0.48)) * vec2(1.0, 2.0)) - 0.24, vec3(0.10, 0.36, 0.14), w); sgLay(c, (length(q) - 0.36 - 0.22 * abs(cos(atan(q.y, q.x) * 3.0))) * 0.7, ink, w); sgLay(c, length(q) - 0.16, vec3(0.88, 0.66, 0.14), w); }
+  else if (id == 4) { float d = min(sgSeg(p, vec2(-0.42, 0.85), vec2(0.26, -0.3)), sgSeg(p, vec2(0.42, 0.85), vec2(-0.26, -0.3))) - 0.07; d = min(d, abs(length(vec2(abs(p.x) - 0.38, p.y + 0.56)) - 0.23) - 0.065); sgLay(c, d, ink, w); }
+  else if (id == 5) { vec2 q = p + vec2(0.35, 0.0); float d = min(sgBox(q + vec2(0.0, 0.35), vec2(0.2, 0.52)), sgBox(q - vec2(0.0, 0.45), vec2(0.075, 0.42))); d = min(d, length(q - vec2(0.0, 0.17)) - 0.2); sgLay(c, d, ink, w); sgLay(c, sgBox(q + vec2(0.0, 0.35), vec2(0.2, 0.17)), vec3(0.86, 0.83, 0.74), w);
+    q = p - vec2(0.42, 0.0); d = max(length(q * vec2(1.0, 0.8)) - 0.3, q.y - 0.22); d = min(d, min(sgBox(q + vec2(0.0, 0.55), vec2(0.035, 0.28)), sgBox(q + vec2(0.0, 0.83), vec2(0.22, 0.035)))); sgLay(c, d, ink, w); sgLay(c, max(length(q * vec2(1.0, 0.8)) - 0.24, q.y), vec3(0.45, 0.04, 0.09), w); }
+  else if (id == 6) { float d = length((p + vec2(0.15, 0.0)) * vec2(1.0, 1.9)) - 0.68; d = min(d, max(abs(p.y) - (p.x - 0.36) * 0.75, p.x - 0.92)); sgLay(c, d, ink, w); sgLay(c, length(p - vec2(-0.55, 0.08)) - 0.055, vec3(0.05), w); }
+  else if (id == 7) { vec2 q = vec2(abs(p.x), p.y - 0.1 * sin(abs(p.x) * 3.4)); sgLay(c, sgBox(q - vec2(0.44, 0.0), vec2(0.42, 0.5)), ink, w); sgLay(c, max(sgBox(q - vec2(0.44, 0.05), vec2(0.34, 0.36)), abs(fract(q.y * 7.0) - 0.5) / 7.0 - 0.022), vec3(0.12, 0.10, 0.09), w); }
+  else if (id == 8) { float x = abs(p.x); float d = abs(length(vec2(x - 0.46, p.y)) - 0.33) - 0.06; d = min(d, abs(length(p - vec2(0.0, -0.04)) - 0.15) - 0.045 + max(0.0, -p.y) * 2.0); d = min(d, sgSeg(vec2(x, p.y), vec2(0.78, 0.08), vec2(0.97, 0.28)) - 0.05); sgLay(c, d, ink, w); }
+  else if (id == 9) { float d = max(length(p - vec2(0.0, 0.0)) - 0.78, p.y); d = min(d, sgBox(p + vec2(0.0, 0.8), vec2(0.3, 0.07))); d = min(d, min(sgSeg(p, vec2(-0.1, 0.05), vec2(0.72, 0.85)), sgSeg(p, vec2(0.1, 0.05), vec2(0.88, 0.7))) - 0.035); sgLay(c, d, ink, w); sgLay(c, max(abs(p.y + 0.2 + 0.05 * sin(p.x * 16.0)) - 0.03, length(p) - 0.7), vec3(0.88, 0.84, 0.74), w); }
+  else if (id == 10) { float d = min(sgSeg(p, vec2(0.0, 0.42), vec2(-0.85, -0.25)), sgSeg(p, vec2(0.0, 0.42), vec2(0.85, -0.25))); d = min(d, sgSeg(p, vec2(-0.85, -0.25), vec2(0.85, -0.25))); d = min(d, sgSeg(p, vec2(0.0, 0.42), vec2(0.0, 0.55))); d = min(d, max(abs(length(p - vec2(0.0, 0.7)) - 0.15), -0.6 - p.x + (0.7 - p.y) * 3.0)); sgLay(c, d - 0.055, ink, w); }
+  else { float x = abs(p.x), d = max(max(p.y - 0.5, x * 0.62 + p.y * 0.78 - 0.80), x * 0.70 - p.y * 0.71 - 0.55); sgLay(c, d, ink, w); sgLay(c, min(min(abs(p.y - 0.12), max(abs(x - 0.3 - p.y * 0.25), -p.y - 0.7)), 1.0) - 0.022 + step(0.0, d), vec3(0.05, 0.08, 0.1), w); }
+  return c;
+}
+// rows of writing: n lines a unit, from x0 to x1, ragged on the right by `rag`
+float sgLines(vec2 p, float n, float x0, float x1, float rag, float seed) { float r = floor(p.y * n), e = x1 - rag * tr_hash(vec2(r, seed)), f = abs(fract(p.y * n) - 0.5), fw = fwidth(p.y * n), gap = step(0.16, tr_hash(vec2(floor(p.x * 13.0), r + seed)));
+  float t = 1.0 - smoothstep(0.17 - fw, 0.17 + fw, f); return mix(t * gap, 0.3, clamp(fw * 1.6 - 0.4, 0.0, 1.0)) * step(x0, p.x) * step(p.x, e); }
+vec4 shopPaper(vec2 p, int id, vec3 k, float w) {
+  float n = vNum * 97.0; vec3 c = vec3(0.86, 0.84, 0.77), dark = vec3(0.10, 0.09, 0.09); float edge = max(abs(p.x), abs(p.y));
+  if (id > 4) {   // two shelves of boxes, jars and tins: id = 5 + 8 * tenths of a metre
+    float m = floor(float(id) / 8.0) * 0.1; vec2 q = vec2((p.x * 0.5 + 0.5) * m, (p.y * 0.5 + 0.5) * 2.0); float r = floor(q.y), x = q.x / 0.075 + r * 3.7 + n, i = floor(x), run = floor(i / (2.0 + floor(3.0 * tr_hash(vec2(floor(i / 5.0), r + n))))), y = fract(q.y), hi = 0.52 + 0.36 * tr_hash(vec2(run, r + 7.0 + n));
+    vec3 h = 0.5 + 0.5 * cos(6.2832 * (tr_hash(vec2(run, r + n)) + vec3(0.0, 0.33, 0.67) + k.r)); h = k.b > 0.5 ? mix(vec3(0.84, 0.86, 0.85), h, 0.45) : mix(h, vec3(0.6, 0.35, 0.12), 0.2); float fx = abs(fract(x) - 0.5);
+    c = h * (0.75 + 0.25 * step(fx, 0.34)) * (1.0 - 0.3 * step(0.28, y) * step(y, 0.36)); c = mix(c, vec3(0.88, 0.86, 0.80), step(abs(y - 0.24), 0.07) * step(fx, 0.3)); c *= step(fx, 0.45); if (y > hi) return vec4(vec3(0.05), 0.0); if (y < 0.06) c = vec3(0.45, 0.42, 0.38); return vec4(c * 0.8, 1.0);
+  }
+  if (id == 0) { c = mix(c, k, smoothstep(0.86 - w, 0.86 + w, abs(p.x)) + smoothstep(0.90 - w, 0.90 + w, abs(p.y)) > 0.5 ? 1.0 : 0.0); c = mix(c, k, sgLines(vec2(p.x, p.y - 0.70) + vec2(0.0, 0.10), 5.0, -0.5, 0.5, 0.0, n) * step(abs(p.y - 0.68), 0.1));
+    c = mix(c, dark, 0.8 * step(p.y, 0.48) * step(-0.8, p.y) * max(sgLines(p, 6.5, -0.72, 0.42, 0.6, n), sgLines(p, 6.5, 0.55, 0.74, 0.0, n + 3.0))); }
+  else if (id == 1) {   // a poster: a ground, a shape or two, a title and a line
+    vec3 g = tr_lin(0.25 + 0.6 * k), h = tr_lin(fract(k.gbr + 0.45) * 0.8 + 0.1); g = pow(g, vec3(0.4545)); h = pow(h, vec3(0.4545)); int v = int(fract(n) * 4.0); c = g;
+    if (v == 0) c = mix(c, h, step(length(p * vec2(0.7, 1.0) - vec2(0.05, 0.12)), 0.45)); else if (v == 1) c = mix(c, h, step(0.5, fract((p.x * 0.7 + p.y) * 2.2)) * step(-0.25, p.y)); else if (v == 2) c = mix(c, h, step(p.y, 0.15 + 0.25 * sin(p.x * 3.0 + n)) * step(-0.35, p.y)); else { c = mix(c, h, step(sgBox(p - vec2(-0.2, 0.2), vec2(0.45, 0.4)), 0.0)); c = mix(c, vec3(0.88, 0.84, 0.74), step(length(p * vec2(0.7, 1.0) - vec2(0.25, 0.0)), 0.28)); }
+    vec3 t = dot(g, vec3(0.333)) > 0.5 ? dark : vec3(0.92, 0.90, 0.84); c = mix(c, t, sgLines(p + vec2(0.0, 0.01), 4.5, -0.8, 0.75, 0.5, n) * step(p.y, -0.44) * step(-0.67, p.y)); c = mix(c, t, 0.8 * sgLines(p, 12.0, -0.8, 0.5, 0.5, n) * step(p.y, -0.72) * step(-0.9, p.y)); if (edge > 0.955) c = vec3(0.86); }
+  else if (id == 2) { float t = max(sgLines(p, 4.0, -0.95, 0.1, 0.35, n), sgLines(p, 4.0, 0.3, 0.95, 0.12, n + 5.0)); if (p.y > 0.75) t = sgLines(p, 4.0, -0.6, 0.6, 0.0, n + 7.0); return vec4(k, t); }   // (white letters straight on the glass)
+  else if (id == 3) { float i = floor((p.x * 0.5 + 0.5) * 4.0); vec2 q = vec2(fract((p.x * 0.5 + 0.5) * 4.0) - 0.5, p.y * 0.5); if (max(abs(q.x) - 0.44, abs(q.y) - 0.46) > 0.0) return vec4(0.0); c = i < 0.5 ? vec3(0.08, 0.15, 0.42) : i < 1.5 ? vec3(0.88) : i < 2.5 ? vec3(0.10, 0.40, 0.42) : vec3(0.80, 0.36, 0.08);
+    c = mix(c, i < 0.5 || i > 2.5 ? vec3(0.9) : i < 1.5 ? vec3(0.10, 0.20, 0.50) : vec3(0.90, 0.75, 0.2), i < 1.5 ? step(abs(q.y + 0.1 - q.x * 0.2), 0.11) : step(length(q * vec2(1.0, 0.75)), 0.2)); return vec4(c, 1.0); }
+  else { c = vec3(0.88); if (p.y > 0.45) c = mix(k, vec3(0.92), sgLines(p + vec2(0.0, 0.0), 3.4, -0.7, 0.7, 0.2, n)); else c = mix(c, dark, 0.8 * sgLines(p, 5.0, -0.75, 0.75, 0.6, n) * step(-0.8, p.y)); }
+  if (abs(p.y) > 0.90 && abs(p.x) > 0.62 && id != 3) c = mix(c, vec3(0.80, 0.76, 0.60), 0.7);   // (tape on its corners)
+  return vec4(c, 1.0);
+}
 vec3 signNormal() { vec3 c = cross(dFdy(tW), dFdx(tW)); float l = dot(c, c); c = l > 1e-24 ? c * inversesqrt(l) : normalize(tr_eye - tW); return dot(c, tr_eye - tW) < 0.0 ? -c : c; }   // (before any discard: past one the neighbours it is worked out from may be gone, and it was no number at all: black specks in the letters, a smear round the sign)
 vec3 shopSignLit(vec3 fn) {
+  // far off a tube is thinner than a pixel and would break into sparks as one rides: it fades, and the board behind takes over its light, evenly. far: 0 near .. 1 (a pixel is 4 cm wide, about 70 m)
+  float far = smoothstep(0.010, 0.040, length(fwidth(tW)) * 0.7);
   vec3 v = normalize(tr_eye - tW);
   float c = floor(-vInk - 1.0 + 0.5), mode = floor(c / 262144.0); c -= mode * 262144.0;
   vec3 light = tr_lin(vec3(floor(c / 4096.0), floor(mod(c, 4096.0) / 64.0), mod(c, 64.0)) / 63.0);
-  bool word = mode == 1.0 || mode == 2.0 || mode == 8.0 || (mode == 5.0 && fwidth(vUV.x) + fwidth(vUV.y) > 4e-6);
-  float t = 1.0;
-  if (word) { float px = length(fwidth(vUV) * vec2(textureSize(glyphs, 0))), w = clamp(px * 0.4, 0.14, 0.5); t = smoothstep(0.5 - w, 0.5 + w, texture(glyphs, vUV).r); if (t < (c > 0.5 ? 0.03 : 0.5)) discard; }   // (cut out: a letter's box laid the board's colour over its neighbour)
+  bool word = mode == 12.0 || mode == 1.0 || mode == 2.0 || mode == 8.0 || (mode == 5.0 && fwidth(vUV.x) + fwidth(vUV.y) > 4e-6);
+  if (mode == 9.0 || mode == 10.0) {
+    float w = max(fwidth(vUV.x), fwidth(vUV.y)); vec4 q = mode == 9.0 ? shopPicture(vUV, int(c + 0.5), vTint, w * 1.2) : shopPaper(vUV, int(c + 0.5), vTint, w); if (q.a < 0.5) discard;
+    return tr_lit(tr_mat(tr_lin(q.rgb), 0.5), tW, fn, fn, v) + tr_lin(q.rgb) * tr_unexpose * (0.05 + 0.10 * night);   // (the shop's own light comes through it a little)
+  }
+  float shut = mode > 10.5 && vNum > 0.7 ? night : 0.0;   // (a shop that has closed for the night switches it off: SHOP_OPEN_NIGHT)
+  if (mode == 11.0) {   // OPEN: a tube round a dark plate. c: how much wider than high, in eighths
+    vec2 p = vUV * vec2(c / 8.0, 1.0), h = vec2(c / 8.0, 1.0) - 0.62; float d = length(max(abs(p) - h, 0.0)) - 0.42, w = fwidth(p.y) * 1.2; if (d > 0.18) discard;
+    float tube = smoothstep(0.10 + w, 0.10 - w, abs(d)), glow = exp(-abs(d) * 5.0); vec3 col = tr_lin(vTint);
+    return vec3(0.004) + (1.0 - shut) * tr_unexpose * (col * glow * 0.22 + mix(mix(col, vec3(1.0), 0.25 * smoothstep(0.06, 0.0, abs(d))) * tube * 1.3, col * 0.30, far));
+  }
+  float t = 1.0, vv = 1.0;
+  if (word) { float px = length(fwidth(vUV) * vec2(textureSize(glyphs, 0))), w = clamp(px * 0.4, 0.14, 0.5); vv = texture(glyphs, vUV).r; t = sdf > 0.5 ? clamp((vv - 0.5) * sdf / max(px * 0.75, 0.35) + 0.5, 0.0, 1.0) : smoothstep(0.5 - w, 0.5 + w, vv); if (t < (c > 0.5 ? 0.03 : 0.5)) discard; }   // (cut out: a letter's box laid the board's colour over its neighbour)
+  if (mode == 12.0) { vec3 k = tr_lin(vTint); return (1.0 - shut) * tr_unexpose * mix(1.5, 0.35, far) * mix(k, vec3(1.0), 0.3 * smoothstep(0.56, 0.72, vv)) * t; }
   // dusk: each comes on at its own moment
   float at = 0.15 + 0.6 * vNum, on = smoothstep(at, at + 0.04, night);
   if (mode == 5.0 || mode == 6.0) if (fract(vNum * 57.3) < SIGN_FLICKER) on *= step(0.35, fract(sin(floor(TIME * 17.0) * 12.9898 + vNum * 78.0) * 43758.5)) * 0.8 + 0.2;
@@ -67,12 +127,12 @@ vec3 shopSignLit(vec3 fn) {
   }
   vec3 lit = tr_lit(tr_mat(base, rough), tW, fn, fn, v);
   float edge = 1.0 - 0.35 * dot(vUV, vUV);
-  if (mode == 5.0) lit = lit * (1.0 - 0.9 * on) + col * SIGN_TUBE_DAY * (1.0 - night) * tr_unexpose * 0.5 + on * tr_unexpose * SIGN_TUBE * t * mix(col, vec3(1.0), word ? 0.10 * smoothstep(0.75, 1.0, t) : 0.05);
-  else if (mode == 6.0) lit += on * tr_unexpose * SIGN_HALO * light * exp(-2.2 * vUV.y * vUV.y) * (1.0 - 0.6 * vUV.x * vUV.x);
+  if (mode == 5.0) lit = lit * (1.0 - 0.9 * on) + col * SIGN_TUBE_DAY * (1.0 - night) * tr_unexpose * 0.5 + on * tr_unexpose * SIGN_TUBE * mix(1.0, 0.18, far) * t * mix(col, vec3(1.0), word ? 0.35 * smoothstep(0.55, 0.75, vv) : 0.05);
+  else if (mode == 6.0) lit += on * tr_unexpose * SIGN_HALO * light * mix(exp(-2.2 * vUV.y * vUV.y) * (1.0 - 0.6 * vUV.x * vUV.x), 1.25, far);
   else if (mode == 4.0) lit += on * tr_unexpose * SIGN_BOX * col * edge;
   else if (mode == 3.0) lit += on * tr_unexpose * SIGN_SPOT * (col + 0.02) * light * (0.35 + 0.65 * smoothstep(-1.0, 1.0, vUV.y));
   else if (mode == 2.0) lit += on * tr_unexpose * SIGN_WORD * max(col, vec3(0.03)) * t;
-  else if (mode == 7.0) lit += on * tr_unexpose * 2.0 * col;
+  else if (mode == 7.0) lit += on * tr_unexpose * mix(2.0, 0.5, far) * col;
   return lit;
 }
 void fragment() {

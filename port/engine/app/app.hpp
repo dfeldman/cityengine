@@ -29,6 +29,7 @@ void toolsInit(godot::RidePort* r, bool dev); void toolsStep(double dt); std::st
 // hud.cpp: the display; hudTop, hudFoot: how much of the top left and of the bottom it took last frame (what stacks over or under it asks); hudExitEdge: the nth exit of the junction on show, 0 none
 void who(godot::RidePort* r, const std::string& spec); void followNamed(const std::string& word, int n); void followStep(godot::RidePort* r);   // find.cpp: what is drawn near by, and a camera that stays on it
 void whoStep(const std::string& spec); void goStep(double x, double z);
+void studioStep(const std::string& spec);
 bool look(const std::string& spec);   // "x=1 z=2 bearing=90 dist=30 up=6 aim=5 fov=50": the picture's camera ("off": the ride's again)
 void ridesRelease(); void pad(double bars, double brake); bool padRides(), padMenus();   // free rider: held values
 void effort(double watts);   // the effort outright (a pad's trigger)

@@ -33,14 +33,17 @@ TUNE(double, PERSON_M, 1.75);       // the person for scale
 TUNE(double, PERSON_BESIDE, 0.9);   // m from a small thing's side
 TUNE(double, SMALL_M, 4);           // a thing narrower than this from its middle: the person stands beside it, else before its front
 TUNE(double, FILL, 0.72);           // share of the picture's height or width a thing fills when no dist is given
+TUNE(double, CLOCK_S, 100);         // the hour glass of everything that moves
 TUNE(int, DATA_RING, 2);            // tiles read round a landmark (its buildings)
+TUNE(double, WAIT_SAY_MS, 300);     // a wait longer than this is named in the log
 TUNE(int, NEAREST, 8);              // names offered for an unknown one
 constexpr double PI = 3.14159265358979;
+double ms() { return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
 
 struct Cam { double bearing = 200, dist = NAN, up = NAN, aim = NAN, fov = 50, x = NAN, z = NAN; };
 struct Job { int n = 0; std::string kind, name, ground, level; };
 struct Made {   // what the worker hands over
-  int n = 0; std::string kind, name, error; double x = 0, z = 0, y = 0; Vector3 lo, hi; bool box = false; std::unique_ptr<gp::TileGround> g; int64_t tris[3] = {0, 0, 0}; int boat = -1; double lodAt[3] = {0, 1e9, 1e9};
+  int n = 0; std::string kind, name, error; double x = 0, z = 0, y = 0; Vector3 lo, hi; bool box = false; std::unique_ptr<gp::TileGround> g; int64_t tris[3] = {0, 0, 0}; int boat = -1; int64_t model = 0; double lodAt[3] = {0, 1e9, 1e9};
 };
 std::string lower(std::string s) { for (char& c : s) c = (char)std::tolower((unsigned char)c); return s; }
 /** letters and figures only, so that "City Hall", "cityHall" and "city-hall" are one name */
@@ -63,7 +66,7 @@ struct StudioPort::Impl {
   std::set<std::pair<int, int>> avail; double pin = NAN; float flatY[4] = {0, 0, 0, 0};
   std::thread th; std::mutex mu; std::condition_variable cv; std::deque<Job> todo; std::deque<std::unique_ptr<Made>> done; std::atomic<bool> stop{false}, up{false}, failed{false}; std::string error; double openMs = 0;
   // main thread
-  std::unique_ptr<Made> cur; Node3D *stage = nullptr, *sims = nullptr; StatuePool* pool = nullptr; bool dressed = false; int asked = 0, shown = 0, quiet = 0; Job last; Cam cam; bool person = true; int who = 0; std::string level; double clock = 0;
+  std::unique_ptr<Made> cur; Node3D *stage = nullptr, *sims = nullptr; StatuePool* pool = nullptr; bool dressed = false; int asked = 0, shown = 0, quiet = 0; Job last; Cam cam; bool person = true; int who = 0; std::string level; double clock = 0, waitAt = 0; std::string waits;
   std::unique_ptr<cityport::OwnBoats> boats; std::unique_ptr<geo::ride::RideGraph> map; std::unique_ptr<geo::sim::Crowd> crowd; std::unique_ptr<cityport::CastFleet> cast;
   ~Impl() { stop = true; cv.notify_all(); if (th.joinable()) th.join(); }
 
@@ -93,7 +96,7 @@ struct StudioPort::Impl {
     if (kind == "water") { geo::MeshBuilder b; geo::capPolygonWithHoles(b, {ring}, 0, {1, 1, 1}, 0, 2.4, GROUND_STEP); lift(b, o.y); gp::Part p; p.name = "water:studio"; p.mat = "water"; p.tag = "sea"; p.pri = gp::PRI_WATER; p.d = gp::pack(b, false); g.parts.push_back(std::move(p)); return; }
     { geo::MeshBuilder b; geo::capPolygonWithHoles(b, {ring}, -0.03, {1, 1, 1}, 0, 6, GROUND_STEP); lift(b, o.y); gp::Part p; p.name = "ground:studio"; p.mat = "road:grass"; p.pri = gp::PRI_BASE; p.d = gp::pack(b, false); g.parts.push_back(std::move(p)); ground.need(g, "roads/grass", "/public/roads/grass.png"); }
     if (kind == "grass") return;
-    geo::MeshBuilder b; const double pz = geo::plazaType(ground.paris, ring); const auto* t = geo::AREA_TINT("paved"); geo::capPolygonWithHoles(b, {ring}, 0, *t, pz != 0 ? geo::plazaCode(pz) : 0, 2.4, GROUND_STEP); if (pz != 0) geo::layPlazaUvs(b, 0, ring); lift(b, o.y + gp::LIFT_AREAS);
+    geo::MeshBuilder b; const double pz = ground.paris ? geo::plazaType(true, ring) : 0;   /* San Francisco's squares have red bands: too much under a thing to be judged */ const auto* t = geo::AREA_TINT("paved"); geo::capPolygonWithHoles(b, {ring}, 0, *t, pz != 0 ? geo::plazaCode(pz) : 0, 2.4, GROUND_STEP); if (pz != 0) geo::layPlazaUvs(b, 0, ring); lift(b, o.y + gp::LIFT_AREAS);
     gp::Part p; p.name = "areas:studio"; p.mat = "facade:brutalist:ground"; p.pri = gp::PRI_AREAS; p.d = gp::pack(b, false); g.parts.push_back(std::move(p)); ground.need(g, "walls/" + geo::wallPageOf("brutalist"), "/public/facades/walls/" + geo::wallPageOf("brutalist") + ".png");
   }
   void landmark(const std::string& name, Made& o) {
@@ -188,11 +191,11 @@ bool StudioPort::set(const std::string& spec) {
     if (a == "bearing") c.bearing = n; else if (a == "dist") c.dist = n; else if (a == "up") c.up = n; else if (a == "aim") c.aim = n; else if (a == "fov") c.fov = n; else if (a == "x") c.x = n; else if (a == "z") c.z = n; else if (a == "person") person = n != 0; else if (a == "who") who = (int)n; else if (a == "ground") j.ground = v; else if (a == "level") level = v; else return false;
   }
   if (j.kind.empty()) return false; if (j.kind == "person") who = std::atoi(j.name.c_str()); m.cam = c; m.person = person || j.kind == "person"; m.who = who; m.level = level; m.quiet = 0;
-  if (m.asked && j.kind == m.last.kind && j.name == m.last.name && j.ground == m.last.ground) { m.levels(); if (m.pool) m.pool->ask(); return true; }
+  if (m.asked && j.kind == m.last.kind && j.name == m.last.name && j.ground == m.last.ground) { m.levels(); if (m.pool) m.pool->ask(); m.shown = -1; return true; }
   j.n = ++m.asked; m.last = j; { std::lock_guard<std::mutex> l(m.mu); m.todo.push_back(j); } m.cv.notify_all(); return true;
 }
 std::string StudioPort::state() const {
-  const Impl& m = *I; char b[700]; const Made* c = m.cur.get(); const int l = std::max(0, m.levelOf()); const long long own = c ? (long long)(c->tris[l] ? c->tris[l] : c->tris[0]) : 0;
+  const Impl& m = *I; char b[700]; const Made* c = m.cur.get(); const int l = std::max(0, m.levelOf()); const long long own = c ? (long long)((c->tris[l] ? c->tris[l] : c->tris[0]) + c->model) : 0;
   std::snprintf(b, sizeof b, "ready=%d stage=%d shown=%d idle=%d failed=%d own=%lld draws=%d prims=%lld tex=%.0f buf=%.0f x=%.1f z=%.1f y=%.1f h=%.1f r=%.1f open=%.0f", (int)m.up.load(), m.asked, m.shown, (int)(m.shown == m.asked), (int)(m.failed || (c && !c->error.empty())), own, eng::stats.draws, (long long)eng::stats.prims, eng::stats.texBytes / 1048576.0, eng::stats.bufBytes / 1048576.0, c ? c->x : 0, c ? c->z : 0, c ? c->y : 0, c ? c->hi.y - c->lo.y : 0, m.half(), m.openMs); return b;
 }
 void StudioPort::_process(double delta) {
@@ -206,11 +209,14 @@ void StudioPort::_process(double delta) {
   cam->set_fov((float)c.fov); cam->look_at_from_position(Vector3((float)ex, (float)(o.y + up), (float)-ez), Vector3((float)tx, (float)(o.y + aim), (float)-tz), Vector3(0, 1, 0));
   // statues: the pool ranks and loads by where the eye is; level= puts it where that model is used
   if (m.pool) { const int w = m.levelOf(); double sx = ex, sz = ez; if (w >= 0) { const double at = w == 0 ? 0 : w == 1 ? o.lodAt[0] * 1.1 : o.lodAt[1] * 1.1; sx = o.x + std::min(at, 5e3); sz = o.z; } if (!m.pool->settled()) m.pool->ask(); m.pool->tick(delta, sx, sz); }
-  bool wait = m.pool && !m.pool->settled();
-  if (o.boat >= 0 && m.boats) { if (m.boats->ready(m.sims)) { m.boats->begin(); cityport::OwnBoat q; q.kind = o.boat; q.x = o.x; q.y = o.y; q.z = o.z; q.seed = 3 + m.who; const int w = m.levelOf(); q.keen = w == 0 ? 50 : w == 2 ? .02 : 1; m.boats->put(q, 0, ex, ez, 0, 0); m.boats->end(); } else wait = true; } else if (m.boats && m.boats->ready(m.sims)) { m.boats->begin(); m.boats->end(); }
+  if (o.kind == "statue" && m.pool && m.pool->settled()) {   // its true size, once the model is there
+    Made& w = *m.cur; double top = 0, half = 0; int64_t t = 0; if (m.pool->sizeOf(w.name.substr(0, w.name.find(" on ")), top, half, t)) { const float h = (float)half; w.hi = w.hi.max(Vector3((float)w.x + h, (float)top, (float)w.z + h)); w.lo = w.lo.min(Vector3((float)w.x - h, (float)w.y, (float)w.z - h)); w.model = t; }
+  }
+  const char* wait = m.pool && !m.pool->settled() ? "statue model" : nullptr;
+  if (o.boat >= 0 && m.boats) { if (m.boats->ready(m.sims)) { m.boats->begin(); cityport::OwnBoat q; q.kind = o.boat; q.x = o.x; q.y = o.y; q.z = o.z; q.seed = 3 + m.who; const int w = m.levelOf(); q.keen = w == 0 ? 50 : w == 2 ? .02 : 1; m.boats->put(q, 0, ex, ez, 0, 0); m.boats->end(); } else wait = "boats"; } else if (m.boats && m.boats->ready(m.sims)) { m.boats->begin(); m.boats->end(); }
   if (m.person && !m.cast) { m.map.reset(new geo::ride::RideGraph()); m.crowd.reset(new geo::sim::Crowd(*m.map, geo::sim::CROWD_none)); m.cast.reset(new cityport::CastFleet(m.sims, m.root, *m.map)); m.cast->inParis(m.ground.paris); }
   if (m.cast) {
-    m.cast->begin(delta, ex, ez, *m.crowd, {}, {}); if (!m.cast->ready()) wait = true;
+    m.cast->begin(delta, ex, ez, *m.crowd, {}, {}); if (!m.cast->ready()) wait = "people";
     else if (m.person) {
       const auto& C = *m.cast->cast(); const int w = std::abs(m.who) % (int)C.people.size(); const auto& P = C.people[(size_t)w]; geo::cast::Figure f; f.p = C.stand(P, std::max(0, C.clip("standa")), .1f); f.j = geo::cast::Cast::place(P, f.p); const bool alone = o.kind == "person";
       const double s = std::sin(b), q = std::cos(b), side = alone ? 0 : wide < SMALL_M ? wide + PERSON_BESIDE : dist * .12, fore = alone || wide < SMALL_M ? 0 : std::min({s != 0 ? (o.hi.x - o.lo.x) / 2 / std::fabs(s) : 1e9, q != 0 ? (o.hi.z - o.lo.z) / 2 / std::fabs(q) : 1e9, dist * .6}) + 2;
@@ -218,9 +224,9 @@ void StudioPort::_process(double delta) {
     }
     m.cast->end([y = o.y](double, double) { return y; });
   }
-  const Vector3 ts((float)ex, (float)(o.y + up), (float)ez); m.gmats.frame(ts, m.clock); sp::tick(m.clock);
-  m.trace->update(tx, tz); eng::traceGrid(m.trace.get()); lamps::feed(tx, tz); if (!m.trace->idle()) wait = true;
-  constexpr int QUIET = 4; m.quiet = wait ? 0 : m.quiet + 1; if (m.quiet >= QUIET) m.shown = o.n;
+  const Vector3 ts((float)ex, (float)(o.y + up), (float)ez); m.gmats.frame(ts, CLOCK_S); sp::tick(CLOCK_S);   // (water, grass and flags stand still: two pictures of the same thing are the same)
+  m.trace->update(tx, tz); eng::traceGrid(m.trace.get()); lamps::feed(tx, tz); if (!m.trace->idle()) wait = "light grid";
+  constexpr int QUIET = 4; m.quiet = wait ? 0 : m.quiet + 1; if (const std::string w = wait ? wait : ""; w != m.waits) { const double t = ms(); if (!m.waits.empty() && t - m.waitAt > WAIT_SAY_MS) std::printf("STUDIO waited %.1f s for: %s\n", (t - m.waitAt) / 1000, m.waits.c_str()); m.waits = w; m.waitAt = t; } if (m.quiet >= QUIET) m.shown = o.n;
 }
 namespace studio {
 bool on() { static const bool v = [] { const char* e = std::getenv("GP_STUDIO"); return e && *e && *e != '0'; }(); return v; }

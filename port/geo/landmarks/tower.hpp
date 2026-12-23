@@ -113,8 +113,14 @@ inline Ring insetRing(const Ring& ring, double d) {
 
 using tower_ts::wallTag;
 
+// (port) what the shader is told of a glass wall in the whole numbers of its uv (shaders/landmark-surface.gdshaderinc lmTower): how light its frames are, in sixteenths, and their tone; whether it is a lobby's
+TUNE(bool, TOWER_SHEETS, true);   // curtain walls are one sheet, their frames drawn by shaders/glass.gdshaderinc; false: frames of flat strips, as the TS has them
+inline V2 glassCode(const Rgb& frame, bool lobby) {
+  const double hi = std::max({frame[0], frame[1], frame[2]}), g = std::clamp(std::floor(hi * 15 + 0.5), 0.0, 15.0), warm = frame[0] / std::max(frame[2], 0.02); return {128 * (1 + g), 128.0 * ((warm > 1.12 ? 1 : warm < 0.93 ? 2 : 0) + (lobby ? 4 : 0))};
+}
+
 // tower.ts:166 — One face between y0 and y1 on every edge of the ring, or (given `edges`) only the named ones.
-inline void faceBand(MeshBuilder& out, const Ring& ring, double y0, double y1, const TowerFace& f, const std::vector<int>* edges = nullptr) {
+inline void faceBand(MeshBuilder& out, const Ring& ring, double y0, double y1, const TowerFace& f, const std::vector<int>* edges = nullptr, bool lobby = false) {
   using tower_ts::quadAt;
   const Rgb glass = f.glass ? *f.glass : tower_ts::DARK_GLASS;
   const double floorH = f.floor ? *f.floor : 3.6;
@@ -282,10 +288,13 @@ inline void faceBand(MeshBuilder& out, const Ring& ring, double y0, double y1, c
       }
       case FaceKind::curtain:
       case FaceKind::xbrace: {  // tower.ts:358
-        rect(0, L, y0, y1, glass, 0, GL);
-        const Rgb m = f.wall;
-        for (int k = 1; k < bays; k++) rect(k * bw - 0.06, k * bw + 0.06, y0, y1, m, 0.04, f.glassIsWall ? GL : W);
-        for (int fl = 1; fl < floors; fl++) rect(0, L, y0 + fl * fh - 0.1, y0 + fl * fh + 0.1, m, 0.04, f.glassIsWall ? GL : W);
+        const Rgb m = f.wall; const bool sheet = TOWER_SHEETS && !f.glassIsWall && bays < 127 && floors < 127;
+        if (sheet) {
+          const V2 k = glassCode(m, lobby); auto P = [&](double u, double y) -> V3 { return {a.x + tx * u, y, a.z + tz * u}; };
+          quadAt(out, {{P(0, y0), P(L, y0), P(L, y1), P(0, y1)}}, n, glass, GL, {{{k[0], k[1]}, {k[0] + bays, k[1]}, {k[0] + bays, k[1] + floors}, {k[0], k[1] + floors}}});
+        } else rect(0, L, y0, y1, glass, 0, GL);
+        if (!sheet) for (int k = 1; k < bays; k++) rect(k * bw - 0.06, k * bw + 0.06, y0, y1, m, 0.04, f.glassIsWall ? GL : W);
+        if (!sheet) for (int fl = 1; fl < floors; fl++) rect(0, L, y0 + fl * fh - 0.1, y0 + fl * fh + 0.1, m, 0.04, f.glassIsWall ? GL : W);
         if (f.kind == FaceKind::xbrace) {
           const double span = (f.brace ? *f.brace : 6) * fh;
           const double w = jsMax(bw * 1.5, span * 0.9);
@@ -585,7 +594,7 @@ inline void tower(MeshBuilder& out, const Fit& fit, const TowerSpec& spec) {
   struct Band { double from, to; Ring ring; };
   std::vector<Band> bands;
   if (spec.base) {
-    faceBand(out, ring, 0, spec.base->height, spec.base->face);
+    faceBand(out, ring, 0, spec.base->height, spec.base->face, nullptr, true);
     if (spec.base->canopy) cornice(out, ring, spec.base->height - 0.4, spec.base->canopy->depth, 0.3, spec.base->canopy->colour);
     bands.push_back({0, spec.base->height, ring});
     y = spec.base->height;

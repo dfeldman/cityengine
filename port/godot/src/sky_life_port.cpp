@@ -5,6 +5,7 @@
 #include "look_port.h"
 #include "aircraft.hpp"
 #include "birds_presets.hpp"
+#include "bird_skin.hpp"
 #include "critters_presets.hpp"
 
 #include <algorithm>
@@ -32,6 +33,7 @@
 using namespace godot;
 namespace ac = geo::aircraft;
 namespace br = geo::birds;
+TUNE(double, PAVED, .15); TUNE(double, BIRD_TOWN, .3); TUNE(double, BIRD_NEAR, 20); TUNE(double, BIRD_FAR_FINE, .45);   // the fine skin (with a shadow) to here, metres from the rider; what is left of its triangles beyond
 namespace cr = geo::critters;
 
 namespace cityport {
@@ -89,6 +91,38 @@ void vertex() { tint = INSTANCE_CUSTOM.rgb; tW = (MODEL_MATRIX * vec4(VERTEX, 1.
 void fragment() {
   vec3 v = normalize(tr_eye - tW), n = normalize(tN); if (dot(n, v) < 0.0) n = -n; vec3 c = tr_lin(COLOR.rgb * tint);
   ALBEDO = tr_air(tr_lit(tr_mat(c, PLUME_ROUGH), tW, n, n, v), tW);
+})";
+
+// The birds' skin (geo/bird_skin.hpp): body, neck, head, tail and folded wings in one mesh with a painted picture. INSTANCE_CUSTOM: x packs open wings (16384), puff (0..63 x 256), brightness (0..255)
+// and the bird's own number (the fraction); y z where the head goes; w pitch (0..511 over 4 rad) + yaw (the fraction). COLOR: follows the head, folded wing, sky it sees.
+const char* BIRD_SKIN_SHADER = R"(shader_type spatial;
+render_mode unshaded, cull_disabled, fog_disabled;
+#define TRACED_DONE 1
+uniform sampler2D plume : filter_linear_mipmap_anisotropic, repeat_disable;
+uniform vec3 headRest = vec3(0.0);
+uniform float pigeon = 0.0;
+varying vec3 tW; varying vec3 tN; varying vec3 vB; varying vec2 vUv; varying vec4 vI;
+const vec3 GREEN = vec3(0.030, 0.150, 0.090), PURPLE = vec3(0.150, 0.050, 0.150);
+vec3 turnHead(vec3 p, float pitch, float yaw) { float c = cos(pitch), s = sin(pitch); p.yz = vec2(p.y * c - p.z * s, p.y * s + p.z * c); c = cos(yaw); s = sin(yaw); p.xz = vec2(p.x * c + p.z * s, -p.x * s + p.z * c); return p; }
+void vertex() {
+  float q = floor(INSTANCE_CUSTOM.x), open = floor(q / 16384.0), puff = floor(mod(q, 16384.0) / 256.0) / 63.0, lum = mod(q, 256.0) / 128.0, pw = floor(INSTANCE_CUSTOM.w), w = COLOR.r;
+  float pitch = pw / 128.0 - 2.0, yaw = (INSTANCE_CUSTOM.w - pw) * 4.0 - 2.0; vec3 v = VERTEX, n = NORMAL; vB = VERTEX;
+  if (open > 0.5 && COLOR.g > 0.5) v = vec3(0.0);
+  v.x *= 1.0 + 0.16 * puff * (1.0 - w); v.y *= 1.0 + 0.10 * puff * (1.0 - w);
+  v = mix(v, turnHead(v - headRest, pitch, yaw) + headRest + vec3(0.0, INSTANCE_CUSTOM.y, INSTANCE_CUSTOM.z), w); n = mix(n, turnHead(n, pitch, yaw), w);
+  VERTEX = v; NORMAL = n; vUv = UV; vI = vec4(lum, INSTANCE_CUSTOM.x - q, COLOR.b, w);
+  tW = (MODEL_MATRIX * vec4(v, 1.0)).xyz * vec3(1.0, 1.0, -1.0); tN = (MODEL_MATRIX * vec4(n, 0.0)).xyz * vec3(1.0, 1.0, -1.0);
+}
+void fragment() {
+  vec3 v = normalize(tr_eye - tW), n = normalize(tN); if (dot(n, v) < 0.0) n = -n; vec4 t = texture(plume, vUv); vec3 c = tr_lin(t.rgb) * vI.x; float sh = t.a;
+  if (pigeon > 0.5 && vUv.y < 0.8 || pigeon > 0.5 && vUv.x < 0.5) {
+    if (vI.y > 0.80) { vec3 b = vec3(abs(vB.x), vB.yz) * 24.0 + vI.y * 91.0; float m = tr_noise(b.yz) * 0.6 + tr_noise(b.xz * 1.9) * 0.4, k = smoothstep(0.50, 0.56, m + (vI.y - 0.9) * 1.2); c = mix(c, vec3(0.74, 0.73, 0.70) * (0.7 + 0.6 * dot(c, vec3(0.33))), k); sh *= 1.0 - k; }   // splashed with white
+    else if (vI.y > 0.72) { float g = dot(c, vec3(0.3, 0.6, 0.1)); c = mix(c, vec3(1.45, 0.78, 0.52) * (g * 0.8 + 0.03), 0.8); }   // the red ones
+  }
+  float nv = max(dot(n, v), 0.0), hue = clamp((nv - 0.35) * 2.0 + 0.15 * n.y + (tr_noise(vB.yz * 60.0) - 0.5) * 0.5, 0.0, 1.0);
+  c = mix(c, mix(PURPLE, GREEN, hue) * (0.75 + 0.5 * vI.x), sh * 0.62);
+  TrMat m = tr_mat(c, mix(0.72, 0.42, sh)); m.ao = mix(0.45, 1.0, vI.z); m.f0 = mix(0.03, 0.09, sh); if (vUv.x > 0.79 && vUv.y > 0.81) { m.rough = 0.25; m.f0 = 0.05; }
+  ALBEDO = tr_air(tr_lit(m, tW, n, n, v), tW);
 })";
 
 template <class G> Ref<ArrayMesh> toBirdMesh(const G& g, const Ref<ShaderMaterial>& mat) {   // br:: and cr:: PartGeometry alike
@@ -152,6 +186,12 @@ SkyTile skyOf(const geo::TileData& t, bool wantBirds) {
   return s;
 }
 
+void SkyTile::bench(const std::string& model, double x, double z, double h) {   // the top of its back (geo/furniture_fine.hpp), five places along it
+  const bool paris = model.rfind("paris", 0) == 0, sf = model == "bench"; const double top = paris ? .93 : sf ? .875 : 0, lz = paris ? -.222 : -.322;
+  if (!top) { low.push_back({x, 0, z, false}); return; }
+  for (int k = -2; k <= 2; k++) { const double lx = k * .30 + .06; low.push_back({x + lx * std::cos(h) + lz * std::sin(h), top + PAVED, z - lx * std::sin(h) + lz * std::cos(h), true}); }
+}
+
 struct SkyLife::Impl {
   Node3D* parent = nullptr; geo::CityData* cd = nullptr; Node3D* root = nullptr;
   bool wantAir = false, wantBirds = false;
@@ -168,8 +208,9 @@ struct SkyLife::Impl {
   std::string region;
   // ---- the birds
   std::unique_ptr<br::Birds> birds;
-  struct BKind { Ref<MultiMesh> mm[br::P_COUNT]; MultiMeshInstance3D* node[br::P_COUNT] = {}; PackedFloat32Array buf[br::P_COUNT]; int cap = 0; };
-  std::map<std::string, BKind> bkinds; Ref<Shader> bshader; Ref<ShaderMaterial> bmat;
+  struct BKind { Ref<MultiMesh> mm[br::P_COUNT]; MultiMeshInstance3D* node[br::P_COUNT] = {}; PackedFloat32Array buf[br::P_COUNT]; int cap = 0;
+    Ref<MultiMesh> smm[2]; MultiMeshInstance3D* snode[2] = {}; PackedFloat32Array sbuf[2]; std::unique_ptr<br::skin::Line> line; };   // the skin, near and far
+  std::map<std::string, BKind> bkinds; Ref<Shader> sshader; Ref<Shader> bshader; Ref<ShaderMaterial> bmat;
   int birdsShownV = 0, birdsMaxV = 0, flocksV = 0;
   // ---- the critters (critters.ts + critterkit): squirrels, rabbits, foxes, coyotes, the cemetery cats; twenty part MultiMeshes per coat
   bool wantCritters = false;
@@ -212,6 +253,7 @@ struct SkyLife::Impl {
       return out;
     };
     c.buildingsNear = [this](double x, double z) { std::vector<const br::Building*> out; near9(x, z, [&](const SkyBirdData& d) { for (const br::Building& b : d.buildings) out.push_back(&b); }); return out; };
+    c.lowNear = [this](double x, double z, double r) { std::vector<br::City::Low> out; const int tx = (int)std::floor(x / TILE), tz = (int)std::floor(z / TILE); for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) { const auto it = tiles.find({tx + a, tz + b}); if (it != tiles.end()) for (const SkyTile::Low& q : it->second.low) if (std::hypot(q.x - x, q.z - z) < r) out.push_back({q.x, q.y, q.z, q.perch}); } return out; };
     c.dryAt = [this](double x, double z) {
       const auto it = tiles.find({(int)std::floor(x / TILE), (int)std::floor(z / TILE)});
       if (it == tiles.end() || !it->second.bird) return true;
@@ -234,7 +276,7 @@ struct SkyLife::Impl {
   void makeBirds() {
     const geo::LatLon origin = cd->proj ? cd->proj->origin : geo::LatLon{};
     birds.reset(new br::Birds(birdCity(), region, origin, envOn("GP_BIRDSDENSE")));
-    birds->drawR = gq::cfg().birdDraw; birds->maxDraw = gq::cfg().birdCap; birds->cellsPerUpdate = 1;   // one square decided a frame
+    birds->drawR = gq::cfg().birdDraw; birds->maxDraw = gq::cfg().birdCap; birds->cellsPerUpdate = 1; birds->town = BIRD_TOWN;   // one square decided a frame
     birdsMaxV = gq::cfg().birdCap;
     bshader.instantiate(); bshader->set_code(BIRD_SHADER);
     bmat.instantiate(); bmat->set_shader(bshader);
@@ -243,19 +285,47 @@ struct SkyLife::Impl {
   }
   /** one species' ten part meshes (built the first frame it is drawn: at most one a frame) */
   bool makeKind(const std::string& name, const br::Kind& k, BKind& b) {
-    const br::BirdGeometry g = br::buildBird(*k.spec);
-    for (int p = 0; p < br::P_COUNT; p++) {
+    br::BirdGeometry g = br::buildBird(*k.spec); g[br::P_LEG_L] = g[br::P_LEG_R] = br::skin::legOf(*k.spec); makeSkin(name, k, b);
+    for (int p = br::P_TAIL; p < br::P_COUNT; p++) {   // body, neck and head: the skin has them
       b.mm[p].instantiate();
       b.mm[p]->set_transform_format(MultiMesh::TRANSFORM_3D); b.mm[p]->set_use_colors(false); b.mm[p]->set_use_custom_data(true);
       b.mm[p]->set_mesh(toBirdMesh(g[(size_t)p], bmat));
       b.mm[p]->set_custom_aabb(AABB(Vector3(-20000, -500, -20000), Vector3(40000, 6000, 40000)));
       b.node[p] = memnew(MultiMeshInstance3D); b.node[p]->set_name(String((std::string("bird_") + name + "_" + br::partName(p)).c_str())); b.node[p]->set_multimesh(b.mm[p]);
-      b.node[p]->set_cast_shadows_setting(GeometryInstance3D::SHADOW_CASTING_SETTING_OFF);
+      if (p == br::P_TAIL) b.node[p]->set_cast_shadows_setting(GeometryInstance3D::SHADOW_CASTING_SETTING_OFF);
       b.node[p]->set_visible(false);
       root->add_child(b.node[p]);
     }
     return true;
   }
+  void makeSkin(const std::string& name, const br::Kind& k, BKind& b) {
+    const int N = br::skin::SKIN_TEX; const std::vector<uint8_t> px = br::skin::paintOf(*k.spec, N); PackedByteArray d; d.resize((int64_t)px.size()); std::memcpy(d.ptrw(), px.data(), px.size());
+    Ref<Image> img = Image::create_from_data(N, N, false, Image::FORMAT_RGBA8, d); img->generate_mipmaps();
+    if (sshader.is_null()) { sshader.instantiate(); sshader->set_code(BIRD_SKIN_SHADER); }
+    Ref<ShaderMaterial> mat; mat.instantiate(); mat->set_shader(sshader); mat->set_shader_parameter("plume", ImageTexture::create_from_image(img)); mat->set_shader_parameter("pigeon", name.rfind("pigeon", 0) == 0 && name != "pigeonPale" ? 1.0f : 0.0f);
+    b.line.reset(new br::skin::Line(*k.spec));
+    for (int lod = 0; lod < 2; lod++) {
+      const br::skin::Skin s = br::skin::skinOf(*k.spec, lod ? BIRD_FAR_FINE : 1.0); if (!lod) mat->set_shader_parameter("headRest", Vector3((float)s.headRest[0], (float)s.headRest[1], (float)s.headRest[2]));
+      PackedVector3Array P, Q; PackedVector2Array U; PackedColorArray C; PackedInt32Array I; const size_t n = s.pos.size() / 3; P.resize((int64_t)n); Q.resize((int64_t)n); U.resize((int64_t)n); C.resize((int64_t)n); I.resize((int64_t)s.idx.size());
+      for (size_t i = 0; i < n; i++) { P[(int64_t)i] = Vector3(s.pos[i * 3], s.pos[i * 3 + 1], s.pos[i * 3 + 2]); Q[(int64_t)i] = Vector3(s.nrm[i * 3], s.nrm[i * 3 + 1], s.nrm[i * 3 + 2]); U[(int64_t)i] = Vector2(s.uv[i * 2], s.uv[i * 2 + 1]); C[(int64_t)i] = Color(s.col[i * 4], s.col[i * 4 + 1], s.col[i * 4 + 2], 1); }
+      for (size_t i = 0; i < s.idx.size(); i++) I[(int64_t)i] = (int32_t)s.idx[i];
+      Array arr; arr.resize(Mesh::ARRAY_MAX); arr[Mesh::ARRAY_VERTEX] = P; arr[Mesh::ARRAY_NORMAL] = Q; arr[Mesh::ARRAY_TEX_UV] = U; arr[Mesh::ARRAY_COLOR] = C; arr[Mesh::ARRAY_INDEX] = I;
+      Ref<ArrayMesh> mesh; mesh.instantiate(); mesh->add_surface_from_arrays(Mesh::PRIMITIVE_TRIANGLES, arr); mesh->surface_set_material(0, mat);
+      b.smm[lod].instantiate(); b.smm[lod]->set_transform_format(MultiMesh::TRANSFORM_3D); b.smm[lod]->set_use_colors(false); b.smm[lod]->set_use_custom_data(true); b.smm[lod]->set_mesh(mesh); b.smm[lod]->set_custom_aabb(AABB(Vector3(-20000, -500, -20000), Vector3(40000, 6000, 40000)));
+      auto* nd = b.snode[lod] = memnew(MultiMeshInstance3D); nd->set_name(String((std::string(lod ? "birdfar_" : "bird_") + name).c_str())); nd->set_multimesh(b.smm[lod]); if (lod) nd->set_cast_shadows_setting(GeometryInstance3D::SHADOW_CASTING_SETTING_OFF); nd->set_visible(false); root->add_child(nd);
+    }
+  }
+  static void rowsOf(const float* s, float* q) { q[0] = s[0]; q[1] = s[4]; q[2] = s[8]; q[3] = s[12]; q[4] = s[1]; q[5] = s[5]; q[6] = s[9]; q[7] = s[13]; q[8] = s[2]; q[9] = s[6]; q[10] = s[10]; q[11] = s[14]; }
+  void drawSkins(const br::Kind& k, BKind& b) {
+    int n[2] = {0, 0}; float* o[2] = {b.sbuf[0].ptrw(), b.sbuf[1].ptrw()};
+    for (int i = 0; i < k.n; i++) {
+      const br::Bird& w = *k.who[(size_t)i]; const br::skin::Bend d = br::skin::bendOf(*b.line, w.pose, k.spec->shape.stance); const int lod = std::hypot(w.pose.x - atX, w.pose.z - atZ) > BIRD_NEAR ? 1 : 0; float* q = o[lod] + (int64_t)n[lod]++ * 16; rowsOf(d.at.data(), q);
+      const auto bits = [](double v, double most) { return std::floor(std::max(0.0, std::min(most, v))); }; const double own = w.tint[1] * 613.0; double pw = bits((d.pitch + 2) * 128, 511), yw = std::max(0.0, std::min(.999, (d.yaw + 2) / 4.0));
+      q[12] = (float)((d.open ? 16384 : 0) + bits(d.puff * 63, 63) * 256 + bits((w.tint[0] + w.tint[1] + w.tint[2]) / 3 * 128, 255) + std::min(.99, own - std::floor(own))); q[13] = d.dy; q[14] = d.dz; q[15] = (float)(pw + yw);
+    }
+    for (int l = 0; l < 2; l++) { if (n[l]) b.smm[l]->set_buffer(b.sbuf[l]); b.smm[l]->set_visible_instance_count(n[l]); if (b.snode[l]->is_visible() != (n[l] > 0)) b.snode[l]->set_visible(n[l] > 0); }
+  }
+  double atX = 0, atZ = 0, birdLog = 0;
   void drawBirds() {
     int shown = 0, built = 0;
     for (const auto& kv : birds->drawer().kinds()) {
@@ -265,23 +335,24 @@ struct SkyLife::Impl {
       if (it == bkinds.end()) { if (built >= 1) continue; built++; it = bkinds.emplace(kv.first, BKind()).first; makeKind(kv.first, k, it->second); }
       BKind& b = it->second;
       if (b.cap < k.cap) {   // the drawer's cap doubled: more instances
-        for (int p = 0; p < br::P_COUNT; p++) { b.mm[p]->set_instance_count(k.cap); b.mm[p]->set_visible_instance_count(0); b.buf[p].resize((int64_t)k.cap * 16); }
+        for (int l = 0; l < 2; l++) { b.smm[l]->set_instance_count(k.cap); b.smm[l]->set_visible_instance_count(0); b.sbuf[l].resize((int64_t)k.cap * 16); }
+        for (int p = br::P_TAIL; p < br::P_COUNT; p++) { b.mm[p]->set_instance_count(k.cap); b.mm[p]->set_visible_instance_count(0); b.buf[p].resize((int64_t)k.cap * 16); }
         b.cap = k.cap;
       }
-      for (int p = 0; p < br::P_COUNT; p++) {
+      drawSkins(k, b);
+      for (int p = br::P_TAIL; p < br::P_COUNT; p++) {
+        const bool leg = p >= br::P_LEG_L; int n = 0;
         if (k.n > 0) {
           float* o = b.buf[p].ptrw(); const float* m = k.mats[p].data();
-          for (int i = 0; i < k.n; i++) {   // the Babylon row-vector matrix -> the MultiMesh's 3x4 rows, the tint as custom data
-            const float* s = m + (size_t)i * 16; float* q = o + (int64_t)i * 16;
-            q[0] = s[0]; q[1] = s[4]; q[2] = s[8]; q[3] = s[12];
-            q[4] = s[1]; q[5] = s[5]; q[6] = s[9]; q[7] = s[13];
-            q[8] = s[2]; q[9] = s[6]; q[10] = s[10]; q[11] = s[14];
+          for (int i = 0; i < k.n; i++) {
+            if (!leg && k.who[(size_t)i]->pose.open <= .05) continue;   // folded: the skin has wings and tail   // the Babylon row-vector matrix -> the MultiMesh's 3x4 rows, the tint as custom data
+            const float* s = m + (size_t)i * 16; float* q = o + (int64_t)n++ * 16; rowsOf(s, q);
             q[12] = k.colors[(size_t)i * 4]; q[13] = k.colors[(size_t)i * 4 + 1]; q[14] = k.colors[(size_t)i * 4 + 2]; q[15] = 0;
           }
-          b.mm[p]->set_buffer(b.buf[p]);
+          if (n) b.mm[p]->set_buffer(b.buf[p]);
         }
-        b.mm[p]->set_visible_instance_count(k.n);
-        if (b.node[p]->is_visible() != (k.n > 0)) b.node[p]->set_visible(k.n > 0);
+        b.mm[p]->set_visible_instance_count(n);
+        if (b.node[p]->is_visible() != (n > 0)) b.node[p]->set_visible(n > 0);
       }
       shown += k.n;
     }
@@ -455,7 +526,11 @@ void SkyLife::update(double dt, double x, double z, const SkyCam& cam) {
     m.air->update(dt, {x, z}, c);
     m.drawAircraft();
   }
-  if (m.birds) { m.birds->update(dt, x, z); m.drawBirds(); }
+  if (m.birds) {
+    m.birds->update(dt, x, z); m.atX = x; m.atZ = z; m.drawBirds();
+    if (envOn("GP_BIRDPOS") && (m.birdLog -= dt) < 0) { m.birdLog = 2;   // where the nearest of each kind stand, for pictures
+      for (const auto& kv : m.birds->drawer().kinds()) { const br::Bird* w = nullptr; double best = 1e9; for (const br::Bird* b : kv.second.who) { const double d = std::hypot(b->pose.x - x, b->pose.z - z); if (d < best) best = d, w = b; } if (w) std::fprintf(stderr, "BIRDPOS %s n=%d x=%.2f y=%.2f z=%.2f dist=%.0f mode=%d heading=%.0f\n", kv.first.c_str(), kv.second.n, w->pose.x, w->pose.y, w->pose.z, best, (int)w->mode, w->pose.heading * 57.3); } }
+  }
   if (m.critters) { m.critters->update(dt, x, z); m.drawCritters(); }
   m.updMax = std::max(m.updMax, nowMs() - t0);
   m.frames++;

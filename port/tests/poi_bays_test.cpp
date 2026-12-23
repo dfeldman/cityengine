@@ -31,7 +31,7 @@ static const std::vector<sg::SignedJunction>& junctionsOf(const std::string& id)
 /** a tile's signs against the openings, corners, plots, plates and one another: how many break the rule, by which. Openings of a painted bay: to 0.85 of the storey */
 struct Faults { long signs = 0, glass = 0, over = 0, plot = 0, corner = 0, each = 0, plate = 0, thing = 0, any = 0, letters = 0, quads = 0, canopies = 0, talls = 0, walls = 0;
   void add(const Faults& o) { signs += o.signs; glass += o.glass; over += o.over; plot += o.plot; corner += o.corner; each += o.each; plate += o.plate; thing += o.thing; any += o.any; letters += o.letters; quads += o.quads; canopies += o.canopies; talls += o.talls; walls += o.walls; } };
-static const geo::letters::Glyphs& glyphs() { static const geo::letters::Glyphs G = geo::letters::Glyphs::fromJson(Json::parse(slurp("port/assets/signs/glyphs-lm.json"))); return G; }
+static const geo::letters::Glyphs& glyphs() { static const geo::letters::Glyphs G = geo::letters::Glyphs::fromJson(Json::parse(slurp("port/assets/signs/glyphs-shop.json"))); return G; }
 static Faults faults(const sg::Result& r, bool paris) {
   struct R4 { const DrawnWall* w; double t0, t1, y0, y1, p0, p1; const void* own; }; std::vector<R4> all; Faults F;
   for (const sg::Hung& h : r.hung) {
@@ -125,7 +125,7 @@ int main(int argc, char** argv) {
 #ifndef BASE
   if (argc > 4 && std::string(argv[1]) == "list") {  // list CITY lat lon [reach]: the shops round there: where to stand to look at each
     const std::string city = argv[2]; const pois::Index now = places("port/assets/poi/" + city + ".bin"); Area a(city, std::atof(argv[3]), std::atof(argv[4]), argc > 5 ? std::atoi(argv[5]) : 0, &now); const int n = argc > 5 ? std::atoi(argv[5]) : 0;
-    const sg::Signs S(city, a.reg, {}, {}, {}, {}, a.city.TILE); static const char* SH[] = {"none", "painted", "board", "round", "arch", "notch", "oval", "raised", "enamel", "glass", "lit", "brass", "neon"};
+    const sg::Signs S(city, a.reg, {}, {}, {}, {}, a.city.TILE); static const char* SH[] = {"none", "painted", "board", "round", "arch", "notch", "oval", "raised", "enamel", "glass", "lit", "brass", "neon", "wall", "cloth"};
     for (int dz = -n; dz <= n; dz++) for (int dx = -n; dx <= n; dx++) { const sg::Result r = a.signs(S, a.centreX + dx, a.centreZ + dz, &now);
       for (const auto& f : r.fascias) { const sg::Frame q = sg::wallFrame(*f.wall); const double t = (f.span.t0 + f.span.t1) / 2; const LatLon g = a.city.proj->toLatLon({f.wall->ax + q.ux * t, f.wall->az + q.uz * t});
         std::printf("%.6f,%.6f n %.0f w %.1f %s %s%s%s %s%s | %s\n", g.lat, g.lon, std::atan2(q.nx, q.nz) * 180 / M_PI, f.span.t1 - f.span.t0, f.span.trade.c_str(), SH[f.span.sign.shape], f.span.sign.glow ? "*" : "", f.span.sign.blade ? "+blade" : "", f.span.shut ? "SHUT" : "", f.span.awning[1] > 0 ? f.span.sign.valance > 0 ? "awn+name" : "awn" : "", (std::string(f.span.sign.tall > 1 ? "TALL " : "") + (f.span.sign.marquee > 0 ? "MARQUEE " : "") + f.name).c_str()); }

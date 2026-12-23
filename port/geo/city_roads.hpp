@@ -15,6 +15,7 @@ namespace geo {
 
 // ---- constants ----
 inline const V3c PAVEMENT_{0.52, 0.51, 0.485};                       // city.ts:475
+TUNE(double, BUMPS_DEEP, 0.60);                               // m: the bumped slabs at a crossing
 inline const V3c YELLOW{0.72, 0.52, 0.10};                           // city.ts:432
 TUNE(double, WALL_FOOT_PAVE, 2.5);                               // city.ts:7436
 TUNE(bool, WT_OCCLUDE, true); constexpr double WT_OCC_SINK = 0.05, WT_OCC_GRADE = 1.0;  // city.ts:7365
@@ -315,8 +316,9 @@ inline void buildGroundEdges(City& c, TileBuild& T, RoadCtx& X) {
     if (pts.size() < 2) continue;
     if (!e.park && !e.inSquare) {  // (a foot way across a paved square is the square's own stone: park-area.ts squareWalks)
       const size_t i0 = T.corridor.indices.size();
-      if (ribbon::ON) ribbon::strip(T.corridor, pts, e.width + 2 * e.walk + (e.foot ? 1 : 4.5), 0.15, PAVEMENT_, false, e.foot ? 0 : e.width / 2); else   // (port: ribbon.hpp)
-      quadStrip(T.corridor, pts, e.width + 2 * e.walk + (e.foot ? 1 : 4.5), 0.15, PAVEMENT_, ground, false, e.foot ? 0 : e.width / 2);
+      const V3c ped = e.foot ? setts::walk(c, e.surface, pointOn(pts, lengthOf(pts) / 2), PAVEMENT_) : PAVEMENT_;   // a cobbled lane without cars
+      if (ribbon::ON) ribbon::strip(T.corridor, pts, e.width + 2 * e.walk + (e.foot ? 1 : 4.5), 0.15, ped, false, e.foot ? 0 : e.width / 2); else   // (port: ribbon.hpp)
+      quadStrip(T.corridor, pts, e.width + 2 * e.walk + (e.foot ? 1 : 4.5), 0.15, ped, ground, false, e.foot ? 0 : e.width / 2);
       seamClip(T, X.seams, T.corridor, i0, e.id);
     } else if (e.foot && e.kind != "steps" && !e.inSquare) {
       const bool stabilise = c.regionId == "paris" && (e.kind == "footway" || e.kind == "path" || e.kind == "pedestrian") && (e.surface == "gravel" || e.surface == "asphalt" || e.surface == "concrete");
@@ -366,6 +368,12 @@ inline void buildGroundEdges(City& c, TileBuild& T, RoadCtx& X) {
           for (const auto& q : X.zebras) if (same(q)) { dup = true; break; }
           if (dup) continue;
           X.zebras.push_back({cm.x, cm.z, a0, a1});
+          if (setts::ON) {   // bumps for the blind where the crossing meets the pavement, both ends
+            const double L = jsOr1(jsHypot({a1.x - a0.x, a1.z - a0.z})), ux = (a1.x - a0.x) / L, uz = (a1.z - a0.z) / L, half = jsMax(0.8, jsMin(3.2, e.width) / 2); const V3c dots = X.parisPaint ? V3c{0.70, 0.69, 0.66} : V3c{0.72, 0.56, 0.12};
+            for (int s : {-1, 1}) { const CityPoint p = s < 0 ? a0 : a1; const double d0 = s * 0.12, d1 = s * (0.12 + BUMPS_DEEP); const auto at = [&](double d, double o) { return V3{p.x + ux * d - uz * o, 0.064, p.z + uz * d + ux * o}; };
+              const bool turn = s < 0; const V3 A = at(d0, -half), B = at(d1, -half), C = at(d1, half), D = at(d0, half); const V2 a{-half, 0}, b{-half, BUMPS_DEEP}, cc_{half, BUMPS_DEEP}, d{half, 0};
+              if (turn) T.markings.quad({A, D, C, B}, {0, 1, 0}, {a, d, cc_, b}, dots, 20); else T.markings.quad({A, B, C, D}, {0, 1, 0}, {a, b, cc_, d}, dots, 20); }
+          }
         }
         if (inner.size() >= 2) {
           const CityPoint mid = inner[inner.size() / 2];
@@ -397,8 +405,9 @@ inline void buildGroundEdges(City& c, TileBuild& T, RoadCtx& X) {
     const std::string drawn = stripe ? "cobblestone" : drawnSurface(e);
     MeshBuilder& out = T.roads.getOrAdd(drawn);
     const size_t i0 = out.indices.size();
-    if (ribbon::ON) ribbon::strip(out, pts, e.width, 0.05, V3c{0.5, 0.5, 0.5}, true, std::nullopt, kerbTest(c, X.kerbRoads, e, pts)); else
-    quadStrip(out, pts, e.width, 0.05, V3c{0.5, 0.5, 0.5}, nullptr, true, std::nullopt, kerbTest(c, X.kerbRoads, e, pts));
+    V3c grey{0.5, 0.5, 0.5}; if (drawn == "cobblestone" && setts::ON) { const CityPoint m = pointOn(pts, lengthOf(pts) / 2); grey[2] = setts::code(setts::street(c, m.x, m.z)); }
+    if (ribbon::ON) ribbon::strip(out, pts, e.width, 0.05, grey, true, std::nullopt, kerbTest(c, X.kerbRoads, e, pts)); else
+    quadStrip(out, pts, e.width, 0.05, grey, nullptr, true, std::nullopt, kerbTest(c, X.kerbRoads, e, pts));
     seamClip(T, X.seams, out, i0, e.id);
     if (stripe && e.width > stripe->cobbles + 2) {
       const double side = (e.width - stripe->cobbles) / 2, off = stripe->cobbles / 2 + side / 2;
@@ -441,7 +450,10 @@ inline void buildPads(City& c, TileBuild& T, RoadCtx& X) {
     auto toJ = [](const std::vector<const Arm*>& v) { std::vector<JunctionArm> o; for (const Arm* a : v) o.push_back({a->ux, a->uz, a->half, a->foot, a->surface, a->raised, a->edgeId}); return o; };
     std::vector<const Arm*> all, drive;
     for (const Arm& a : n.arms) { all.push_back(&a); if (!a.foot) drive.push_back(&a); }
-    if (!n.park) capPolygon(T.corridor, junctionHull(toJ(all), {n.at.x, n.at.z}, n.walk + 3), 0.15, PAVEMENT_, -0.75, 2.4);
+    if (!n.park) {
+      int laid = 0; for (const Arm* a : all) if (a->foot && a->surface == "cobblestone") laid++;   // where cobbled lanes meet, the stones go on
+      capPolygon(T.corridor, junctionHull(toJ(all), {n.at.x, n.at.z}, n.walk + 3), 0.15, drive.size() < 2 && laid * 2 > (int)(all.size() - drive.size()) ? setts::walk(c, "cobblestone", {n.at.x, n.at.z}, PAVEMENT_) : PAVEMENT_, -0.75, 2.4);
+    }
     if (drive.size() < 2) continue;
     if (drive.size() == 2 && n.edges <= 2) {
       const double dot = drive[0]->ux * -drive[1]->ux + drive[0]->uz * -drive[1]->uz;
@@ -456,7 +468,25 @@ inline void buildPads(City& c, TileBuild& T, RoadCtx& X) {
     }
     std::stable_sort(tally.begin(), tally.end(), [](const auto& x, const auto& y) { return y.second < x.second; });
     MeshBuilder& out = T.roads.getOrAdd(tally[0].first);
-    capPolygon(out, junctionHull(toJ(drive), {n.at.x, n.at.z}, 0), 0.05, V3c{0.5, 0.5, 0.5}, 0, 1);
+    capPolygon(out, junctionHull(toJ(drive), {n.at.x, n.at.z}, 0), 0.05, V3c{0.5, 0.5, tally[0].first == "cobblestone" && setts::ON ? setts::code(setts::street(c, n.at.x, n.at.z)) : 0.5}, 0, 1);
+  }
+}
+
+// paint knows the street under it (shaders/road-paint.gdshaderinc): each mark gets the street's own metres across and along as its uv, and as its alpha 1 + the kind of setts, or on tar less the street's half-width (wheels wear it
+// in their tracks). Narrow lines on tar keep theirs: 0 .. 1 from edge to edge. An alpha of 20: the bumped slabs for the blind.
+inline void paintOnSetts(City& c, TileBuild& T) {
+  if (!setts::ON) return; MeshBuilder& m = T.markings; const size_t quads = m.positions.size() / 12; if (m.positions.size() % 12 != 0) return;
+  for (const PackedEdge* ep : T.groundEdges) {
+    const PackedEdge& e = *ep; if (e.foot) continue; const bool stones = drawnSurface(e) == "cobblestone";
+    const auto pts = pts2(e.points); if (pts.size() < 2) continue; const double h = e.width / 2; double x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const CityPoint& p : pts) { x0 = jsMin(x0, p.x - h); x1 = jsMax(x1, p.x + h); z0 = jsMin(z0, p.z - h); z1 = jsMax(z1, p.z + h); }
+    const CityPoint mid = pointOn(pts, lengthOf(pts) / 2); const double kind = stones ? 1 + setts::street(c, mid.x, mid.z) : -h;
+    for (size_t q = 0; q < quads; q++) {
+      const double mx = (m.positions[q * 12] + m.positions[q * 12 + 6]) / 2, mz = (m.positions[q * 12 + 2] + m.positions[q * 12 + 8]) / 2; if (mx < x0 || mx > x1 || mz < z0 || mz > z1 || std::fabs(m.colors[q * 16 + 3]) > 0.5) continue;
+      if (!stones) { const double w0 = std::hypot(m.positions[q * 12] - m.positions[q * 12 + 3], m.positions[q * 12 + 2] - m.positions[q * 12 + 5]), w1 = std::hypot(m.positions[q * 12 + 3] - m.positions[q * 12 + 6], m.positions[q * 12 + 5] - m.positions[q * 12 + 8]); if (jsMin(w0, w1) < 0.38) continue; }
+      double run = 0, best = h, at = 0; size_t seg = 0; for (size_t i = 1; i < pts.size(); i++) { const double dx = pts[i].x - pts[i - 1].x, dz = pts[i].z - pts[i - 1].z, L = std::hypot(dx, dz); if (L < 1e-6) continue; const double t = std::clamp(((mx - pts[i - 1].x) * dx + (mz - pts[i - 1].z) * dz) / (L * L), 0.0, 1.0), d = std::hypot(mx - pts[i - 1].x - dx * t, mz - pts[i - 1].z - dz * t); if (d < best) { best = d; seg = i; at = run; } run += L; }
+      if (seg == 0) continue; const CityPoint a = pts[seg - 1], b = pts[seg]; const double L = std::hypot(b.x - a.x, b.z - a.z), ux = (b.x - a.x) / L, uz = (b.z - a.z) / L;
+      for (int k = 0; k < 4; k++) { const size_t v = q * 4 + (size_t)k; const double px = m.positions[v * 3] - a.x, pz = m.positions[v * 3 + 2] - a.z; m.uvs[v * 2] = -px * uz + pz * ux; m.uvs[v * 2 + 1] = at + px * ux + pz * uz; m.colors[v * 4 + 3] = kind; }
+    }
   }
 }
 
@@ -615,6 +645,7 @@ inline void finishMarkings(City& c, TileBuild& T) {
     }
   }
   if (T.markings.indices.size() / 3 > 0 && !c.off.count("roads")) {
+    paintOnSetts(c, T);
     { auto d = c.terrain->drapeSteps(T.markings.positions); while (d.step()) {} }
     T.push("markings:" + T.k, GROUP::road, "cartoonStatic", std::move(T.markings));  // (m.position.y = 0.06: a transform, not in the vertex data)
   }

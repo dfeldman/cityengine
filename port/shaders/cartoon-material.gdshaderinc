@@ -769,10 +769,12 @@ void fragment() {
   TrMat m = tr_mat(tr_lin(base), marine > 0.5 ? 0.35 : rough); if (hide) m.f0 = 0.03;
   if (flood > 0.5 && night > 0.0) m.shine += m.alb * vec3(1.0, 0.76, 0.46) * (0.55 * (1.0 - abs(n.y)) * (0.45 + 0.55 * max(dot(n, v), 0.0)) * night) * tr_unexpose;   // monuments are floodlit
   if (stone > 0.5 || flood > 0.5 || sid > 0.5) {
-    float hi = max(vColour.r, max(vColour.g, vColour.b)), sat = (hi - min(vColour.r, min(vColour.g, vColour.b))) / max(hi, 0.01); int k = -1; float size = 1.8, much = 0.6, bump = 0.6;
-    if (sid > 0.5) { if (sid < 1.5) k = 0; else if (sid > 7.5 && sid < 8.5) { k = 1; size = 2.6; } else if (sid > 4.5 && sid < 5.5) { k = 6; size = 3.0; } else if (sid > 13.5 && sid < 14.5) { k = 4; much = 0.35; } else if (sid > 8.5 && sid < 10.5 || sid > 6.5 && sid < 7.5) { k = 3; bump = 0.35; } }
-    else if (lum > 0.42 && sat < 0.35) k = 0; else if (abs(n.y) > 0.25 && sat < 0.35 && lum > 0.2) { k = 3; bump = 0.4; m.rough = 0.5; } else if (sat < 0.35 && lum > 0.26) k = 6;
-    if (k >= 0) tr_scan(k, size, much, bump, vWorld, gx_, gy_, n, m.alb, nb, m.rough);
+    float hi = max(vColour.r, max(vColour.g, vColour.b)), sat = (hi - min(vColour.r, min(vColour.g, vColour.b))) / max(hi, 0.01); int k = -1, id = int(sid + 0.5); float much = 0.7, bump = 0.6, own = 0.0;
+    if (id > 0) {
+      if (id == 1) k = M_LIME; else if (id == 2) { k = lum < 0.25 ? M_BRICK_DARK : sat < 0.2 && lum > 0.6 ? M_BRICK_PAINTED : vColour.g > 0.76 * vColour.r ? M_BRICK_YELLOW : M_BRICK_RED; own = 0.35; } else if (id == 3) { k = lum > 0.5 ? M_GRANITE : M_GRANITE_FACE; much = 0.5; } else if (id == 4) k = M_LIME_WORN;
+      else if (id == 5) k = M_CONCRETE; else if (id == 7) { k = M_METAL_PAINT; much = 0.5; bump = 0.35; } else if (id == 8) k = M_PLASTER; else if (id == 9) { k = M_BRONZE; much = 0.5; bump = 0.35; } else if (id == 10) { k = M_LIME_ROUGH; bump = 0.35; } else if (id == 11) k = M_CLAPBOARD; else if (id == 14) { k = lum > 0.5 ? M_WOOD_PAINT : M_WOOD_OAK; much = 0.5; }
+    } else if (lum > 0.42 && sat < 0.35) k = M_LIME; else if (abs(n.y) > 0.25 && sat < 0.35 && lum > 0.2) { k = M_ZINC; bump = 0.4; m.rough = 0.5; } else if (sat < 0.35 && lum > 0.26) k = M_CONCRETE;
+    if (k >= 0) tr_lay(k, 0.0, much, bump, own, 0.0, vWorld, gx_, gy_, n, m.alb, nb, m.rough);
   }
   // a builder's window: a dark, cool pane painted on a landmark is glass, with a dim room or a lit one behind it
   float pane = (stone > 0.5 || flood > 0.5) && vSurface < 0.5 && vColour.a < 0.01 ? smoothstep(0.30, 0.20, lum) * smoothstep(0.98, 1.06, vColour.b / max(vColour.r, 0.004)) * smoothstep(0.7, 0.4, abs(n.y)) : 0.0;

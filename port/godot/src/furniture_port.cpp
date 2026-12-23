@@ -1,6 +1,8 @@
 // furniture_port.cpp — see furniture_port.h
 #include "furniture_port.h"
 #include "furniture_fine.hpp"
+#include "greens.hpp"
+#include "tex_compress.h"
 #include <cstdlib>
 #include <cstring>
 #include <map>
@@ -15,39 +17,53 @@ using namespace godot;
 namespace furn {
 TUNE(double, FURN_NEAR, 18); TUNE(double, FURN_NEAR_BIG, 28); TUNE(double, FURN_NEAR_TALL, 45); TUNE(double, FURN_FAR, 420); TUNE(double, DISH_NEAR, 7); TUNE(double, DISH_FAR, 45);   // m from the camera: small pieces in full; benches, shelters, planters, boxes in full; nothing at all beyond
 bool on() { static const bool q = [] { const char* e = std::getenv("GP_OLDFURN"); return !(e && *e && std::string(e) != "0"); }(); return q; }
+TUNE(double, GREEN_NEAR, 9); TUNE(double, GREEN_FAR, 75);   // the scanned plants: in full, at all
+static bool isGreen(int k) { return k >= geo::fine::GREEN && k < geo::fine::KINDS; }
 static bool isDish(int k) { return k >= geo::fine::DISH && k < geo::fine::NEWS_LOW; }
-static double nearOf(int k) { using namespace geo::fine; return k == PARIS_BENCH || k == SF_BENCH || k == PARIS_SHELTER || k == SF_SHELTER || (k >= PLANTER && k < CAGE_BIN) || k == SF_BIN || k == USPS_BOX || k == HORODATEUR || k == POSTE_BOX || k == CANNON ? FURN_NEAR_BIG : isDish(k) ? DISH_NEAR : k == BILLBOARD || k == RUGBY || k == GRIDIRON ? FURN_NEAR_TALL : (k >= PICNIC && k <= SENIOR) || k == SANISETTE || (k >= TREE_GUARD && k <= NET_POST && k != SPRING_RIDER) ? FURN_NEAR_BIG : FURN_NEAR; }
+static double nearOf(int k) { using namespace geo::fine; return isGreen(k) ? GREEN_NEAR : k == PARIS_BENCH || k == SF_BENCH || k == PARIS_SHELTER || k == SF_SHELTER || (k >= PLANTER && k < CAGE_BIN) || k == SF_BIN || k == USPS_BOX || k == HORODATEUR || k == POSTE_BOX || k == CANNON ? FURN_NEAR_BIG : isDish(k) ? DISH_NEAR : k == BILLBOARD || k == RUGBY || k == GRIDIRON ? FURN_NEAR_TALL : (k >= PICNIC && k <= SENIOR) || k == SANISETTE || (k >= TREE_GUARD && k <= NET_POST && k != SPRING_RIDER) ? FURN_NEAR_BIG : FURN_NEAR; }
 static Ref<ArrayMesh> meshOf(const geo::fine::Piece& b) {   // the surface and its colour in the vertex colour
   const int64_t n = (int64_t)b.v.size(); PackedVector3Array P, N; PackedColorArray C; PackedInt32Array I; P.resize(n); N.resize(n); C.resize(n); I.resize((int64_t)b.i.size());
   for (int64_t i = 0; i < n; i++) { const auto& q = b.v[(size_t)i]; const auto& l = b.looks[q.mat]; P.set(i, Vector3(q.p[0], q.p[1], q.p[2])); N.set(i, Vector3(q.n[0], q.n[1], q.n[2])); C.set(i, Color((float)l.surface / 255.f, l.r, l.g, l.b)); } for (size_t i = 0; i < b.i.size(); i++) I.set((int64_t)i, (int32_t)b.i[i]);
   Array a; a.resize(Mesh::ARRAY_MAX); a[Mesh::ARRAY_VERTEX] = P; a[Mesh::ARRAY_NORMAL] = N; a[Mesh::ARRAY_COLOR] = C; a[Mesh::ARRAY_INDEX] = I; Ref<ArrayMesh> m; m.instantiate(); m->add_surface_from_arrays(Mesh::PRIMITIVE_TRIANGLES, a); return m;
 }
+static Ref<ArrayMesh> greenMesh(int kind, int level) {   // geo/greens.hpp; the layer and whether it is cut in the vertex colour
+  const auto& L = geo::greens::lib(); Ref<ArrayMesh> m; if (!L.ok || kind - geo::fine::GREEN >= (int)L.items.size()) return m; const auto& l = L.items[(size_t)(kind - geo::fine::GREEN)].level[level]; PackedVector3Array P, N; PackedVector2Array U; PackedColorArray C; PackedInt32Array I; P.resize(l.nv); N.resize(l.nv); U.resize(l.nv); C.resize(l.nv); I.resize(l.ni);
+  for (uint32_t i = 0; i < l.nv; i++) { const auto& q = L.v[l.base + i]; P.set(i, Vector3(q.x, q.y, q.z)); N.set(i, Vector3(q.n[0] / 127.f, q.n[1] / 127.f, q.n[2] / 127.f)); U.set(i, Vector2(q.u / 32767.f, q.v / 32767.f)); C.set(i, Color((float)q.layer / 255.f, L.cut[q.layer] ? 1.f : 0.f, 0, 1)); } for (uint32_t i = 0; i < l.ni; i++) I.set(i, L.i[l.first + i]);
+  Array a; a.resize(Mesh::ARRAY_MAX); a[Mesh::ARRAY_VERTEX] = P; a[Mesh::ARRAY_NORMAL] = N; a[Mesh::ARRAY_TEX_UV] = U; a[Mesh::ARRAY_COLOR] = C; a[Mesh::ARRAY_INDEX] = I; m.instantiate(); m->add_surface_from_arrays(Mesh::PRIMITIVE_TRIANGLES, a); return m;
+}
+static std::vector<Ref<Image>> greenPages[2];
+static void greenPictures() {   // on a worker, once: the main thread only hands them to the card
+  static std::once_flag f; std::call_once(f, [] { const auto& L = geo::greens::lib(); if (!L.ok) return; for (int k = 0; k < 2; k++) { const Ref<Image> im = tc::load(geo::greens::root() + "/port/assets/greens/greens-" + (k ? "n" : "c") + ".png", false); if (im.is_null()) return; im->convert(Image::FORMAT_RGBA8); const PackedByteArray d = im->get_data(); const int w = im->get_width(); const int64_t one = (int64_t)w * w * 4;
+    for (int i = 0; i < L.layers && (i + 1) * one <= d.size(); i++) { PackedByteArray e; e.resize(one); std::memcpy(e.ptrw(), d.ptr() + i * one, (size_t)one); Ref<Image> q = Image::create_from_data(w, w, false, Image::FORMAT_RGBA8, e); q->generate_mipmaps(); greenPages[k].push_back(q); } } });
+}
+static Ref<ShaderMaterial> greenMaterial() { static Ref<ShaderMaterial> m; if (!m.is_valid()) { m.instantiate(); m->set_shader(ResourceLoader::get_singleton()->load("res://shaders/port/greens.gdshader")); for (int k = 0; k < 2; k++) { TypedArray<Ref<Image>> a; for (const auto& q : greenPages[k]) a.push_back(q); Ref<Texture2DArray> t; t.instantiate(); if (!greenPages[k].empty() && t->create_from_images(a) == OK) m->set_shader_parameter(k ? "grN" : "grC", t); greenPages[k].clear(); } } return m; }
 static const geo::fine::Piece& farPiece(int kind) { static std::mutex mu; static std::map<int, geo::fine::Piece> q; std::lock_guard<std::mutex> l(mu); auto it = q.find(kind); if (it == q.end()) it = q.emplace(kind, geo::fine::build(kind, false)).first; return it->second; }
 void parts(const std::vector<geo::fine::Mark>& marks, const std::function<void(int, Ref<ArrayMesh>, Ref<MultiMesh>, int64_t, int64_t)>& make) {
   std::map<int, std::vector<const geo::fine::Mark*>> by; for (const auto& q : marks) if (q.kind >= 0 && q.kind < geo::fine::KINDS) by[q.kind].push_back(&q);
   for (auto& [kind, v] : by) {
-    const geo::fine::Piece& b = farPiece(kind); Ref<ArrayMesh> mesh = meshOf(b); Ref<MultiMesh> mm; mm.instantiate(); mm->set_transform_format(MultiMesh::TRANSFORM_3D); mm->set_use_custom_data(true); mm->set_mesh(mesh); mm->set_instance_count((int32_t)v.size());
+    static const geo::fine::Piece none(false); const bool gr = isGreen(kind); if (gr) greenPictures(); const geo::fine::Piece& b = gr ? none : farPiece(kind); Ref<ArrayMesh> mesh = gr ? greenMesh(kind, 1) : meshOf(b); if (mesh.is_null()) continue; const auto* gl = gr ? &geo::greens::lib().items[(size_t)(kind - geo::fine::GREEN)].level[1] : nullptr; Ref<MultiMesh> mm; mm.instantiate(); mm->set_transform_format(MultiMesh::TRANSFORM_3D); mm->set_use_custom_data(true); mm->set_mesh(mesh); mm->set_instance_count((int32_t)v.size());
     PackedFloat32Array buf; buf.resize((int64_t)v.size() * 16); float* d = buf.ptrw(); for (const auto* q : v) { const double c = std::cos(q->yaw), s = std::sin(q->yaw); const auto bits = [](double x, int n) { return std::floor(std::min(1.0, std::max(0.0, x)) * n + .5); }; const double w = q->wide; const float t[16] = {(float)(c * w), 0, (float)(s * w), (float)q->x, 0, (float)q->tall, 0, (float)q->y, (float)(-s * w), 0, (float)(c * w), (float)q->z, (float)q->a[0], (float)q->a[1], (float)q->a[2], (float)(bits(q->b[0], 31) * 2048 + bits(q->b[1], 63) * 32 + bits(q->b[2], 31))}; std::memcpy(d, t, sizeof t); d += 16; }
-    mm->set_buffer(buf); make(kind, mesh, mm, (int64_t)b.v.size(), (int64_t)b.i.size() / 3);
+    mm->set_buffer(buf); make(kind, mesh, mm, gl ? gl->nv : (int64_t)b.v.size(), gl ? gl->ni / 3 : (int64_t)b.i.size() / 3);
   }
 }
 static Ref<ShaderMaterial> material() { static Ref<ShaderMaterial> m; if (!m.is_valid()) { m.instantiate(); m->set_shader(ResourceLoader::get_singleton()->load("res://shaders/port/furniture.gdshader")); } return m; }
-static Ref<ArrayMesh> nearMesh(int kind) { static std::map<int, Ref<ArrayMesh>> q; Ref<ArrayMesh>& m = q[kind]; if (!m.is_valid()) { m = meshOf(geo::fine::build(kind, true)); m->surface_set_material(0, material()); } return m; }
+static Ref<ShaderMaterial> materialOf(int kind) { return isGreen(kind) ? greenMaterial() : material(); }
+static Ref<ArrayMesh> nearMesh(int kind) { static std::map<int, Ref<ArrayMesh>> q; Ref<ArrayMesh>& m = q[kind]; if (!m.is_valid()) { m = isGreen(kind) ? greenMesh(kind, 0) : meshOf(geo::fine::build(kind, true)); m->surface_set_material(0, materialOf(kind)); } return m; }
 Node3D* node(const Ref<MultiMesh>& far, int kind, const String& name) { FurnField* f = memnew(FurnField); f->set_name(name); f->setup(far, kind); return f; }
 }  // namespace furn
 
 namespace godot {
 void FurnField::setup(const Ref<MultiMesh>& far, int k) {
   kind = k; count = far->get_instance_count(); all = far->get_buffer(); farM.instantiate(); farM->set_transform_format(MultiMesh::TRANSFORM_3D); farM->set_use_custom_data(true); farM->set_mesh(far->get_mesh()); farM->set_instance_count(count); farM->set_buffer(all);   // (its own: the part's stays whole for whoever else reads it)
-  isNear.assign((size_t)count, 0); farN = memnew(MultiMeshInstance3D); farN->set_name("far"); farN->set_multimesh(farM); farN->set_material_override(furn::material()); add_child(farN);
+  isNear.assign((size_t)count, 0); farN = memnew(MultiMeshInstance3D); farN->set_name("far"); farN->set_multimesh(farM); farN->set_material_override(furn::materialOf(k)); add_child(farN);
   const float* d = all.ptr(); double x0 = 1e18, x1 = -1e18, z0 = 1e18, z1 = -1e18; for (int i = 0; i < count; i++) { const double x = d[i * 16 + 3], z = d[i * 16 + 11]; x0 = std::min(x0, x); x1 = std::max(x1, x); z0 = std::min(z0, z); z1 = std::max(z1, z); } cx = (x0 + x1) / 2; cz = (z0 + z1) / 2; reach = std::hypot(x1 - x0, z1 - z0) / 2; set_process(true);
 }
 void FurnField::_process(double) {
   Camera3D* cam = get_viewport() ? get_viewport()->get_camera_3d() : nullptr; if (!cam || !count) return; const Vector3 e = cam->get_global_position(); const double x = e.x, z = -e.z; if (std::hypot(x - lastX, z - lastZ) < wait) return; lastX = x; lastZ = z;   // (the camera stands in the engine's frame, the furniture in the city's)
-  const double far = std::hypot(x - cx, z - cz) - reach, R = furn::nearOf(kind), F = furn::isDish(kind) ? furn::DISH_FAR : furn::FURN_FAR; farN->set_visible(far < F); wait = far > R ? std::max(.25, std::min(far - R, std::fabs(far - F))) : .25;   // (nothing can change before the camera has gone that far)
+  const double far = std::hypot(x - cx, z - cz) - reach, R = furn::nearOf(kind), F = furn::isGreen(kind) ? furn::GREEN_FAR : furn::isDish(kind) ? furn::DISH_FAR : furn::FURN_FAR; farN->set_visible(far < F); wait = far > R ? std::max(.25, std::min(far - R, std::fabs(far - F))) : .25;   // (nothing can change before the camera has gone that far)
   if (far > R && !any) return;
   const float* d = all.ptr(); bool changed = false; int n = 0; for (int i = 0; i < count; i++) { const uint8_t q = std::hypot(d[i * 16 + 3] - x, d[i * 16 + 11] - z) < R; changed |= q != isNear[(size_t)i]; isNear[(size_t)i] = q; n += q; } if (!changed) return; any = n > 0;
-  if (!nearN) { nearM.instantiate(); nearM->set_transform_format(MultiMesh::TRANSFORM_3D); nearM->set_use_custom_data(true); nearM->set_mesh(furn::nearMesh(kind)); nearM->set_instance_count(count); nearN = memnew(MultiMeshInstance3D); nearN->set_name("near"); nearN->set_multimesh(nearM); nearN->set_material_override(furn::material()); add_child(nearN); }
+  if (!nearN) { nearM.instantiate(); nearM->set_transform_format(MultiMesh::TRANSFORM_3D); nearM->set_use_custom_data(true); nearM->set_mesh(furn::nearMesh(kind)); nearM->set_instance_count(count); nearN = memnew(MultiMeshInstance3D); nearN->set_name("near"); nearN->set_multimesh(nearM); nearN->set_material_override(furn::materialOf(kind)); add_child(nearN); }
   PackedFloat32Array a, b; a.resize((int64_t)count * 16); b.resize((int64_t)count * 16); float *pa = a.ptrw(), *pb = b.ptrw(); std::memset(pa, 0, (size_t)count * 64); std::memset(pb, 0, (size_t)count * 64); int na = 0, nb = 0; for (int i = 0; i < count; i++) std::memcpy(isNear[(size_t)i] ? pa + 16 * na++ : pb + 16 * nb++, d + i * 16, 64);
   nearM->set_buffer(a); nearM->set_visible_instance_count(na); farM->set_buffer(b); farM->set_visible_instance_count(nb); nearN->set_visible(na > 0);
 }

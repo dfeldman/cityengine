@@ -48,7 +48,7 @@ struct SignsBuilder::Impl {
   std::unique_ptr<sg::Signs> signs;
   geo::poi_fronts::Decider fronts;  // which building each fronts: asked by the buildings' step, read again here
   geo::pois::Index places;  // the real shops (pois.bin, port/tools/poi-bake.py); empty without the file
-  geo::letters::Glyphs glyphs, glyphsLm;  // glyphsLm: the landmark signs' page (glyphs-lm.json)
+  geo::letters::Glyphs glyphs, glyphsLm, glyphsShop;  // glyphsLm: the landmark signs' page (glyphs-lm.json)
   std::atomic<long> nLmSigns{0}, nLmQuads{0}, nLmSkipped{0};
   std::vector<sg::Destination> destinations;
   std::vector<std::vector<geo::XZ>> districts;
@@ -118,7 +118,7 @@ void SignsBuilder::init(const geo::CityData& cd, geo::City& city, const std::str
     if (cd.regionId == "paris" && cd.proj)
       for (const geo::Json& s : g["stations"].a) { const geo::Point p = cd.proj->toLocal({s["lat"].n, s["lon"].n}); m.destinations.push_back({s["name"].s, p.x, p.z}); }
   } catch (const std::exception& e) { UtilityFunctions::printerr(String("signs glyphs: ") + e.what()); m.letters = false; }
-  try { m.glyphsLm = geo::letters::Glyphs::fromJson(geo::Json::parse(geo::cityReadFile(root + "/port/assets/signs/glyphs-lm.json"))); }
+  try { m.glyphsLm = geo::letters::Glyphs::fromJson(geo::Json::parse(geo::cityReadFile(root + "/port/assets/signs/glyphs-lm.json"))); m.glyphsShop = geo::letters::Glyphs::fromJson(geo::Json::parse(geo::cityReadFile(root + "/port/assets/signs/glyphs-shop.json"))); }
   catch (const std::exception& e) { UtilityFunctions::printerr(String("landmark sign glyphs: ") + e.what()); }
   // game.ts:1260 Chinatown's rings (region shopDistricts), projected
   const geo::Json* own = cd.regions.find(cd.regionId);
@@ -332,10 +332,10 @@ void SignsBuilder::tile(const std::string& key, int tx, int tz, TileGround& out)
   }
   // the shops the walls were built for (geo/shopfront.hpp): their signs and blades, each with its letters fitted to it (geo/shop_signs.hpp)
   geo::MeshBuilder fascia, gleam;   // gleam: their light on the pavement after dark
-  const geo::letters::Glyphs& L = m.glyphsLm;   // (the landmarks' page has the most letterings)
+  const geo::letters::Glyphs& L = m.glyphsShop;   // (tools/sign-fonts.py)
   if (m.letters && L.ok()) for (const auto& f : r.fascias) {
     const geo::DrawnWall& w = *f.wall; const sg::Frame q = sg::wallFrame(w); const geo::shop_signs::Place at{w.ax, w.az, q.ux, q.uz, q.nx, q.nz, w.base, w.shopY0}; geo::shop_signs::Rect box; const bool paris = m.reg.roadPaint == "paris";
-    geo::shop_signs::build(fascia, L, at, f.span, f.name, paris, box); geo::shop_signs::blade(fascia, L, at, f.span, f.name, paris, w.shopY0, box); geo::shop_signs::extras(fascia, L, at, f.span, f.name, paris, box);
+    geo::shop_signs::build(fascia, L, at, f.span, f.name, paris, box); geo::shop_signs::blade(fascia, L, at, f.span, f.name, paris, w.shopY0, box); geo::shop_signs::extras(fascia, L, at, f.span, f.name, paris, box); geo::shop_signs::glass(fascia, L, at, f.span, f.name, paris);
     if (geo::glowWanted()) geo::shop_signs::gleam(gleam, at, f.span, hAt);
   }
   if (m.letters && L.ok()) for (const auto& f : r.painted) { const sg::Frame q = sg::wallFrame(*f.wall); geo::shop_signs::painted(fascia, L, {f.wall->ax, f.wall->az, q.ux, q.uz, q.nx, q.nz, f.wall->base, 0}, f.wall->len, f.wall->top - f.wall->base, f.name, f.seed); }

@@ -5,7 +5,7 @@ namespace eng {
 Stats stats; std::string userHome() { return "/tmp"; }
 void freeTexture(godot::GpuTexture*) {} void freeMaterial(godot::MaterialGpu*) {} void freeInstances(godot::GpuInstances*) {}
 bool renderInit(const std::string&, bool) { return true; } void renderFrame(int, int, double) {} bool capture(const std::string&) { return false; } void renderShutdown() {}
-bool astcOk() { return true; } bool bcOk() { return true; }
+bool matsReady() { return true; } bool astcOk() { return true; } bool bcOk() { return true; }
 void hudImage(int, int, int, const std::vector<uint8_t>&) {} void hudPlace(int, int, int, bool) {} void draw2D(const std::vector<Vert2D>&, godot::Texture2D*, Clip2D) {} void cover3D(bool) {}
 }
 namespace godot { Texture2D::~Texture2D() {} void Texture2DArray::update_layer(const Ref<Image>&, int) {} }

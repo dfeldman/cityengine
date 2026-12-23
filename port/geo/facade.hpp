@@ -23,6 +23,7 @@
 
 #include "json.hpp"
 #include "jsnum.hpp"
+#include "room_slots.hpp"
 #include "shop_wish.hpp"
 
 namespace geo {
@@ -272,6 +273,13 @@ inline std::string wallPageOf(const std::string& page) {
   bool far = page.size() >= 4 && page.compare(page.size() - 4, 4, "-far") == 0;
   std::string id = far ? page.substr(0, page.size() - 4) : page;
   return BY_ID.count(id) ? artOf(id) + (far ? "-far" : "") : page;
+}
+
+// what the plain wall of a page is made of (shaders/facade-stuff.gdshaderinc): 1 cut stone, 2 render, 3 brick, 4 boards, 5 shingles, 6 concrete, 7 smooth panels, 0 as the page has it
+inline float wallStuffOf(const std::string& page) {
+  static const std::map<std::string, float> m = {{"haussmann", 1.f}, {"classical", 1.f}, {"brownstone", 1.f}, {"opera", 1.f}, {"chicago", 1.f}, {"marais", 2.f}, {"stucco", 2.f}, {"presidioStucco", 2.f}, {"sfapartment", 2.f}, {"bauhaus", 2.f},
+    {"brick", 3.f}, {"chinatown", 3.f}, {"presidioBrick", 3.f}, {"vosges", 3.f}, {"tenement", 3.f}, {"edwardian", 4.f}, {"presidio", 4.f}, {"victorian", 4.f}, {"wharf", 4.f}, {"capecod", 5.f}, {"brutalist", 6.f}, {"towerblock", 6.f}, {"skyscraper", 7.f}};
+  auto it = m.find(page); return it == m.end() ? 0.f : it->second;
 }
 
 // ---------------------------------------------------------------- randomness
@@ -1364,7 +1372,8 @@ inline WallPlan planWall(const FacadePlan& plan, double wallLength, double seed,
   // (port) the real shops of this wall: `mine` a bay one has (or an empty shop), `none` a bay that is not one
   std::vector<int> own;
   if (role.wish) { own = shop_wish::allot(*role.wish, bays, margin, bayW); }
-  const bool only = role.wish && (role.wish->only || (!role.wish->shops.empty() && plan.dress && plan.dress->shops != "all"));
+  const bool grand = role.wish && street && !street->alley && room_slots::grand(plan.use, wallLength, plan.ground);   // (a mall, a department store, a theatre, an office's lobby: glass, no blank wall)
+  const bool only = !grand && role.wish && (role.wish->only || (!role.wish->shops.empty() && plan.dress && plan.dress->shops != "all"));
   auto mine = [&](int b) -> bool { return b >= 0 && b < (int)own.size() && own[(size_t)b] != shop_wish::NOBODY; };
   auto none = [&](int b) -> bool { return only && !mine(b); };
   auto inCorner = [&](int b) -> bool {
@@ -1392,7 +1401,7 @@ inline WallPlan planWall(const FacadePlan& plan, double wallLength, double seed,
   auto blockBay = [&](int b) -> bool { return d && d->blocks && street != nullptr && std::fmod(b + off, period) < width; };
   // (never on an alley — a way a few metres between the walls is a passage, not a shopping street)
   auto shopBay = [&](int b) -> bool {
-    if (mine(b)) return true;
+    if (mine(b) || grand) return true;
     return !none(b) && !(street && street->alley) &&
            (inCorner(b) || !d || (street != nullptr && (shops == "all" || (shops == "one" && b >= one0 && b < one0 + oneN))));
   };
@@ -1406,7 +1415,7 @@ inline WallPlan planWall(const FacadePlan& plan, double wallLength, double seed,
   for (int b = 0; hasMix && role.wish && b < (int)mix.size(); b++) if (mine(b)) mix[(size_t)b] = "shop"; else if (none(b) && mix[(size_t)b] == "shop") mix[(size_t)b] = "window";
   // (port) the house's own door on its front, where the ground floor is windows and shops and has no carriage door: the free bay nearest a shop, or the middle one
   int doorBay = -1;
-  if (role.wish && role.wish->only && role.front && !hasMix && carriageBay < 0 && plan.ground != "plain" && plan.storeys[0].kind == "ground") {
+  if (!grand && role.wish && role.wish->only && role.front && !hasMix && carriageBay < 0 && plan.ground != "plain" && plan.storeys[0].kind == "ground") {
     const double aim = bays / 2.0 - 0.5;
     for (int b = 0; b < bays; b++) if (!mine(b) && (doorBay < 0 || std::fabs(b - aim) < std::fabs(doorBay - aim))) doorBay = b;
     if (doorBay >= 0) out.door = margin + (doorBay + 0.5) * bayW;
@@ -1655,7 +1664,7 @@ inline WallPlan planWall(const FacadePlan& plan, double wallLength, double seed,
   std::vector<char> shopAt;
   if (role.wish) for (int b = 0; b < bays; b++) shopAt.push_back(hasMix ? mixAt(b) == "shop" : mine(b) || (plan.ground != "plain" && b != carriageBay && shopBay(b)));
   if (role.wish && plan.storeys[0].kind == "ground" && plan.storeys[0].y0 < 0.5) {
-    std::vector<char> guess = shopAt; if (!hasMix && plan.ground != "shopfront") guess.assign((size_t)bays, 0);   // (a lobby's glass is no shop)
+    std::vector<char> guess = shopAt; if (grand || (!hasMix && plan.ground != "shopfront")) guess.assign((size_t)bays, 0);   // (a lobby's glass is no shop)
     out.spans = shop_wish::spansOf(*role.wish, own, guess, margin, bayW);
     shopAt.assign((size_t)bays, 0);   // (their awnings and canopies are the shopfront's: shopfront.hpp)
   }

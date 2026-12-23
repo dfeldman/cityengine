@@ -103,6 +103,7 @@ uniform float night;
 uniform float flatGround; // 1 for the ground variant: parks and pavements, drawn without culling
 uniform float weathering; // 0..1, Menu → Settings → Graphics → Weathering
 uniform float stoneKind; // what the style's wall is, for FACADE_DETAIL: 0 other, 1 dressed stone, 2 render (STONE_PAGES)
+uniform float wallStuff;   // what the plain wall is made of (facade-stuff.gdshaderinc), 0: as the page has it
 uniform float pageCourses; // stone courses in one wall page, 0 = none painted
 // facade-material.ts:63
 #if PAGE_ARRAY > 0
@@ -288,8 +289,8 @@ bool underside(vec3 p, vec3 e) {
 #define G_F0_COAT 0.14
 #define G_F0_BLUE 0.20
 #define G_TINT_SAT 0.62     // how much of a glass tint's chroma survives (1 = as the hex says)
-#define G_JITTER 0.07       // per-pane normal jitter, curtain-wall tiles; and the (smaller) atlas windows'
-#define G_JITTER_ATLAS 0.035
+#define G_JITTER 0.012       // per-pane normal jitter, curtain-wall tiles; and the (smaller) atlas windows'
+#define G_JITTER_ATLAS 0.010   // (was 0.035: windows leant so far that no two showed the same cloud)
 #define G_F0_MIRROR 0.38
 #define G_ATLAS vec2(8.0, 21.0)  // atlas cells across and down (tools/facadegen/paint.py COLS, ROWS)
 #define G_ART 0.9375        // a cell's painted part, ART / CELL (240 / 256)
@@ -457,8 +458,12 @@ vec3 roomMap(vec3 view, vec3 n, vec3 uAxis, vec2 pf, float r) {
 #if SHOP_IM > 0
 #include "./shop-interiors.gdshaderinc"
 // facade-material.ts:67
+#else
+const float SHOP_OPEN_NIGHT = 0.7;   // (as in shop-interiors.gdshaderinc: shutters by night need it without the rooms)
 #endif
+#include "./facade-stuff.gdshaderinc"
 
+#include "./glass.gdshaderinc"
 void vertex() {
   vec4 bjs_pos = vec4(0.0);
   vec3 position = VERTEX;
@@ -496,6 +501,9 @@ void vertex() {
   POSITION = bjs_pos;
 }
 
+#if PLAZA_AREAS > 0
+#include "./setts.gdshaderinc"
+#endif
 #if GRASS_AREAS > 0
 #include "./lawn.gdshaderinc"   // what lawns, meadows and verges are made of
 #endif
@@ -527,6 +535,10 @@ void fragment() {
   // 3.0.6 = a ROOF surface drawn procedurally (roofs.ts ROOF_KIND_*): zinc, slate, tile, flat. It samples the wall page like kind 0.0
   float roofK = kindRaw > 2.5 ? kindRaw - 2.0 : 0.0;
   float kindInt = kindRaw > 2.5 ? 0.0 : kindRaw;
+  bool curtain = false;   // a glass wall in one piece (geo/buildings.hpp curtainWall): glass.gdshaderinc draws it; half a kind above the wall's, the glass tint beyond that
+#if GRASS_AREAS == 0 && PLAZA_AREAS == 0 && PAGE_ARRAY == 0
+  curtain = flatGround < 0.5 && kindRaw < 0.5 && kindV > 0.4999; if (curtain) kindV -= 0.5;
+#endif
   float gcode = floor((kindV - kindInt) * 8192.0 + 0.5) - 1.0;
   vec3 glassTint = gcode < 0.0 ? vec3(1.0)
     : vec3(floor(gcode / 256.0), mod(floor(gcode / 16.0), 16.0), mod(gcode, 16.0)) / 15.0;
@@ -546,7 +558,7 @@ void fragment() {
   // are metres along the square. The pixel size here, in uniform flow
   float pT = floor((vKind - kindInt - 0.8000) / 0.0500 + 0.5);
   pT = (flatGround > 0.5 && vKind - kindInt > 0.8250 && pT > 0.5 && pT < 3.5) ? pT : 0.0;
-  vec2 pFw = fwidth(vUV);
+  vec2 pFw = fwidth(vUV), pUx = dFdx(vUV), pUy = dFdy(vUV); StOut pSo; vec3 pU = vec3(1.0, 0.0, 0.0), pV = vec3(0.0, 0.0, 1.0); bool pSett = pT > 1.5 && pT < 2.5;   // (setts: setts.gdshaderinc, the kind in the colour's blue)
 #endif
 #if LITTER > 0
   // (render/litter-glsl.ts: its pixel size here, in uniform flow)
@@ -640,9 +652,17 @@ void fragment() {
   vec3 lit;
 
   // A reserved alpha band marks GLASS. Everything else uses alpha as a tint mask.
-  bool slats = told && vTint.r < 9.5 && vUV.y > 1.0; if (told) albedo = slats ? vec4(vec3(0.5), 0.0) : vec4(vec3(0.2), 0.02);   // (slats: a roller shutter)
+  bool slats = told && (vTint.r < 9.5 && vUV.y > 1.0 || night > 0.5 && vTint.r > 9.5 && vUV.y >= SHOP_OPEN_NIGHT && fract(vUV.y * 37.3) < 0.5); if (told) albedo = slats ? vec4(vec3(0.5), 0.0) : vec4(vec3(0.2), 0.02);   // (slats: a roller shutter)
   float isGlass = step(0.004, albedo.a) * step(albedo.a, 0.035);
 
+#if FACADE_DETAIL > 0
+  if (curtain) {
+    float house = vFoot.y > 0.0005 ? fract(vFoot.y) : fract(dot(vTint, vec3(7.31, 3.17, 5.93))), kc = floor(fract(house * 11.31) * 6.0); vec3 gc = gcode < 0.0 ? coatColour(kc) : glassTint, pV = abs(wdet) > 1e-14 ? (wpy * wux.x - wpx * wuy.x) / wdet : vec3(0.0, 1.0, 0.0); float up_ = pV.y < 0.0 ? -1.0 : 1.0;
+    GlWall gw; gw.n = n; gw.cell = max(vec2(length(paneU), length(pV)), vec2(0.05)); gw.T = paneU / gw.cell.x; gw.B = pV * up_ / gw.cell.y; vec2 uu = vec2(vUV.x, vUV.y * up_); gw.p = uu * gw.cell; gw.f = fwidth(vUV) * gw.cell; gw.key = vec2(0.0); gw.house = house;
+    float gw_ = dot(gc, vec3(0.3, 0.59, 0.11)); gw.glass = tr_lin(mix(vec3(gw_), gc, 0.8)); gw.metal = tr_lin(mix(vTint, vec3(0.80, 0.82, 0.84), 0.75 * step(0.5, fract(house * 5.3)))); gw.coat = gcode >= 0.0 ? mix(0.14, 0.32, smoothstep(0.15, 0.6, gw_)) : kc > 3.5 && kc < 4.5 ? 0.38 : kc > 0.5 && kc < 1.5 ? 0.30 : 0.22;
+    gw.up = 99.0; gw.span = fract(house * 3.7) < 0.7 ? GL_SPAN : 0.0; gw.mull = 0.7 + 0.8 * fract(house * 9.1); gw.sheet = true; gw.hall = false; lit = gw_wall(gw, vWorld, -view, night);
+  } else
+#endif
   if (isGlass > 0.5) {
     // Schlick fresnel: glass seen square on is a window, glass seen at a grazing angle is a mirror. This one
     // term is most of why real glass reads as glass — a flat gradient never does, however well painted.
@@ -676,7 +696,7 @@ void fragment() {
 
     // the painted pixel becomes the room behind the glass: darkened, and tinted slightly by the sky so an
     // unlit interior is cold rather than black
-    vec3 interior = albedo.rgb * 0.34 + skyColour * 0.06;
+    vec3 interior = albedo.rgb * 0.34 + mix(skyColour, vec3(0.80, 0.74, 0.66) * dot(skyColour, vec3(0.4)), 0.8) * 0.09;   // (a room is seldom blue: the panes in the shade were)
     // a tinted pane: the room behind it takes the tint (scaled up, a #3d5c70 is a dark colour) and the reflection some
     float glassLum = dot(glassTint, vec3(0.299, 0.587, 0.114));
     glassTint = mix(bjs_v3(glassLum), glassTint, G_TINT_SAT);   // a glass tint's chroma, pulled toward its grey (it read as blue paint)
@@ -744,7 +764,11 @@ void fragment() {
           vec2 wq = vTint.gb + vUV.y * 31.0; wq += 0.35 * vec2(fNoise(wq * 1.7), fNoise(wq * 1.7 + 9.0));
           float s1 = fNoise(vec2(dot(wq, vec2(0.8, 0.6)) * 1.3, dot(wq, vec2(-0.6, 0.8)) * 15.0)), s2 = fNoise(vec2(dot(wq, vec2(0.5, -0.87)) * 1.6, dot(wq, vec2(0.87, 0.5)) * 19.0)), patch_ = smoothstep(0.35, 0.65, fNoise(wq * 1.1));
           float cover = clamp(0.62 + 0.75 * (mix(s1, s2, patch_) - 0.35), 0.0, 1.0);
-          interior = mix(vec3(0.20, 0.20, 0.19), vec3(0.74, 0.73, 0.69), cover); shopIMk = 0.0;
+          interior = mix(vec3(0.20, 0.20, 0.19), vec3(0.74, 0.73, 0.69), cover); 
+          float pr = vUV.y; vec2 sheet = vec2(vTint.g / 0.62 + pr * 5.0, vTint.b / 0.85), si = floor(sheet), sq = fract(sheet); float sh = fract(sin(dot(si, vec2(12.9898, 78.233)) + pr * 40.0) * 43758.5), lap = min(min(sq.x, 1.0 - sq.x) * 0.62, min(sq.y, 1.0 - sq.y) * 0.85);
+          if (pr > 0.72) { vec2 bq = vec2(vTint.g / 1.22 + pr * 5.0, vTint.b); float gr = fNoise(vec2(bq.y * 1.3 + floor(bq.x) * 7.0, fract(bq.x) * 34.0 + 4.0 * fNoise(vec2(bq.y * 0.8, bq.x)))); interior = vec3(0.60, 0.45, 0.28) * (0.72 + 0.42 * gr) * smoothstep(0.0, 0.012, min(fract(bq.x), 1.0 - fract(bq.x))) * mix(1.0, 0.86, step(0.5, fract(sin(floor(bq.x) * 91.7) * 437.5))); }   // boards: it is being fitted out
+          else if (pr > 0.38) interior = (pr > 0.58 ? vec3(0.66, 0.65, 0.60) * (0.86 + 0.14 * step(0.45, fNoise(vec2(sheet.x * 40.0, floor(vTint.b * 70.0))))) : vec3(0.55, 0.40, 0.25)) * (0.80 + 0.22 * sh) * (0.90 + 0.16 * fNoise(vTint.gb * vec2(9.0, 5.0) + sh * 20.0)) * (0.72 + 0.28 * smoothstep(0.0, 0.02, lap));   // brown paper, or old newspapers
+shopIMk = 0.0;
         } else {
 #if SHOP_IM > 0
           vec3 sd; imLamp = shopTold(view, n, vTint, vUV.x, vUV.y, sd); imDay = sd; shopIMk = 1.0;
@@ -823,12 +847,21 @@ void fragment() {
     // serve every palette — and a near-white page lit by a strong sun lands on 1.0 and stays there. The
     // whole city came out high-key and flat: pale stone, pale render, pale concrete, no material reading as
     // darker than any other. This is the exposure the painted pages are actually meant to be seen at.
+    bool scanned = false;
+#if PAGE_ARRAY > 0
+#else
+    scanned = tr_scans && wallStuff > 0.5 && kindInt < 0.5 && roofK < 0.5 && flatGround < 0.5;   // near walls: the scan brings joints, bricks and boards, the page only its mean tone
+    if (scanned) albedo.rgb = textureLod(wallTex, vec2(0.5), 20.0).rgb;
+#if FACADE_DETAIL > 1
+    if (scanned) above = albedo;
+#endif
+#endif
     vec3 base = albedo.rgb * mix(vec3(1.0), vTint, albedo.a) * 0.80;
     float roofSheen = 0.0;
 #if FACADE_DETAIL > 0
     // (roofSurface takes the RAW kind, 3.0.6: handing it roofK drew flat roofs as slate and slate and tile as zinc)
     if (slats) {   // a roller shutter: slats every 9 cm, each round, dents and rain marks, dust at the foot, now and then painted over
-      float sr = vUV.y - 1.0, sy = vTint.b / 0.09, sf = fract(sy), nearS = 1.0 - smoothstep(6.0, 16.0, vDepth);
+      float sr = fract(vUV.y), sy = vTint.b / 0.09, sf = fract(sy), nearS = 1.0 - smoothstep(6.0, 16.0, vDepth);
       vec3 cs = sr < 0.4 ? vec3(0.62, 0.63, 0.63) : sr < 0.6 ? vec3(0.50, 0.49, 0.46) : sr < 0.75 ? vec3(0.27, 0.34, 0.40) : sr < 0.88 ? vec3(0.24, 0.33, 0.28) : vec3(0.40, 0.20, 0.17);
       float rib = mix(0.80, 0.62 + 0.45 * sin(sf * 3.14159) - 0.35 * smoothstep(0.90, 1.0, sf), nearS);
       float dent = fNoise(vTint.gb * vec2(1.7, 2.6) + sr * 40.0), run = fNoise(vec2(vTint.g * 7.0 + sr * 90.0, vTint.b * 0.5)), foot = exp(-max(vTint.b, 0.0) * 2.6);
@@ -839,7 +872,10 @@ void fragment() {
     if (roofK > 0.5) base = roofSurface(roofK + 2.0, vTint, vWorld, n, vDepth, vUV.y, vFoot.y, roofSheen);
 #endif
 #if PLAZA_AREAS > 0
-    if (pT > 0.5) base = plazaSurface(pT, vUV, pFw, vTint, base);
+    if (pSett) {
+      float det = pUx.x * pUy.y - pUy.x * pUx.y, kc = (vTint.b - 0.46) / 0.004, kr = floor(kc + 0.5); det = abs(det) < 1e-12 ? 1e-12 : det; pU = normalize((gx_ * pUy.y - gy_ * pUx.y) / det + vec3(1e-7, 0.0, 0.0)); pV = normalize((gy_ * pUx.x - gx_ * pUy.x) / det + vec3(0.0, 0.0, 1e-7));
+      pSo = st_look(kr > -0.5 && kr < 7.5 && abs(kc - kr) < 0.2 ? int(kr) : 2, vUV, pUx, pUy, vec3(dot(-view, pU), dot(-view, pV), dot(-view, n)), vec3(dot(tr_sunDir, pU), dot(tr_sunDir, pV), dot(tr_sunDir, n)), 0.35 * smoothstep(0.4, 0.7, tr_noise(vUV * 0.13)), 0.0); base = pow(pSo.alb, vec3(1.0 / 2.2));
+    } else if (pT > 0.5) base = plazaSurface(pT, vUV, pFw, vTint, base);
 #endif
 #if GRASS_AREAS > 0
     TrMat lwM = tr_mat(vec3(0.0), 0.7); vec3 lwN = n, lwT = vec3(0.0); if (gT > 0.5) { lw_look(gT, vTint, vWorld, n, -view, gx_, gy_, lw_dither(FRAGCOORD.xy), lwM, lwN, lwT); base = pow(lwM.alb, vec3(1.0 / 2.2)); }   // lawn.gdshaderinc
@@ -882,7 +918,7 @@ void fragment() {
       base *= 1.0 + 2.0 * F_MOTTLE * bed * amt;
       base *= 1.0 + vec3(1.0, 0.2, -1.0) * (2.0 * F_HUE * (fNoise(q / 4.3 + seed * 3.0) - 0.5) * amt);
       // the page's own painted courses, each a slightly different stone (a joint every 1/pageCourses of the page)
-      if (kindInt < 0.5 && pageCourses > 0.0) {
+      if (kindInt < 0.5 && pageCourses > 0.0 && !scanned) {
         float row = floor(fract(vUV.y) * pageCourses) + floor(vUV.y) * 17.0;
         float t = (fHash(vec2(row, seed * 101.0)) - 0.5) * 2.0 * F_COURSE + (fNoise(vec2(q.x / 1.1, row * 3.1)) - 0.5) * 2.0 * F_BLOCK;
         base *= 1.0 + t * kStone * near;
@@ -929,11 +965,20 @@ void fragment() {
 #endif
     vec3 nm = n; bool wall = abs(n.y) < 0.5;
     if (flatGround < 0.5 && kindInt < 1.5) {
-      if (roofK > 0.5) tr_scan(roofK < 1.5 ? 3 : 6, 2.2, 0.55, 0.5, vWorld, gx_, gy_, n, m.alb, nm, m.rough);
-      else if (wall) tr_scan(stoneKind > 0.5 && stoneKind < 1.5 ? 0 : stoneKind > 1.5 ? 1 : 6, stoneKind > 0.5 && stoneKind < 1.5 ? 1.7 : 2.6, 0.6, 0.55, vWorld, gx_, gy_, n, m.alb, nm, m.rough);
+      float sd = fract(vFoot.y * 1000.0 + vFoot.y);
+      if (roofK > 0.5) tr_lay(roofK < 1.5 ? (fract(sd * 7.7) < 0.6 ? M_ZINC : M_ZINC_OLD) : roofK < 2.5 ? M_PLASTER_OLD : roofK < 3.5 ? M_LIME_ROUGH : M_ROOF_GRAVEL, 0.0, 0.6, 0.5, 0.0, sd, vWorld, gx_, gy_, n, m.alb, nm, m.rough);
+      else if (scanned && wall) fs_wall(wallStuff, vFoot.x, sd, vTint, vWorld, gx_, gy_, n, m.alb, nm, m.rough);
+      else if (wall || scanned) tr_lay(stoneKind > 0.5 && stoneKind < 1.5 ? M_LIME : stoneKind > 1.5 ? M_PLASTER : M_CONCRETE, 0.0, 0.55, 0.5, 0.0, sd, vWorld, gx_, gy_, n, m.alb, nm, m.rough);
     }
 #if GRASS_AREAS > 0
     else if (gT > 0.5) { m.ao = lwM.ao; m.f0 = lwM.f0; m.rough = min(m.rough, lwM.rough); nm = lwN; }
+#endif
+#if PLAZA_AREAS > 0
+    else if (pSett) {
+      float pud = smoothstep(0.52, 0.74, tr_noise(vWorld.xz * 0.22)), under = smoothstep(-0.10, 0.06, tr_wet * (0.34 + 0.75 * pud) - pSo.high) * step(0.02, tr_wet); m.alb *= mix(1.0, mix(0.42, 0.18, pud), tr_wet);
+      m.rough = mix(pSo.rough, 0.42, tr_wet * 0.8); m.ao = pSo.ao; tr_selfSun = pSo.sun; m.coat = clamp(tr_wet * mix(0.14, 1.0, under), 0.0, 1.0); vec2 l = pSo.lean * (1.0 - under); nm = normalize(n + pU * l.x + pV * l.y);
+      float st = (1.0 - pSo.tar) * (1.0 - under); tr_lay(M_GRANITE_FACE, 0.0, ST_FACE * st, 0.7 * st, 0.0, 0.0, vWorld + vec3(pSo.off.x, 0.0, pSo.off.y) * 9.0 * pSo.near_, gx_, gy_, n, m.alb, nm, m.rough);
+    }
 #endif
     else if (flatGround > 0.5) tr_scan(6, 2.4, 0.4, 0.4, vWorld, gx_, gy_, n, m.alb, nm, m.rough);
     lit = tr_lit(m, vWorld, n, nm, -view);

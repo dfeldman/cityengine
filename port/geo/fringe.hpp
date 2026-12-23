@@ -90,7 +90,7 @@ inline std::vector<NamedMesh> massing(const std::vector<Massing>& list, const Re
       const double u1 = u0 + len / BAY;
       const double v = f.height / STOREY;
       out->quad({{{a.x, foot, a.z}, {b.x, foot, b.z}, {b.x, top, b.z}, {a.x, top, a.z}}}, {uz, 0, -ux}, {{{u0, v}, {u1, v}, {u1, 0}, {u0, 0}}}, tint,
-                wallLayer >= 0 ? wallLayer * PAGE_STRIDE + KIND_WALL_ : KIND_WALL_);
+                wallLayer >= 0 ? wallLayer * PAGE_STRIDE + KIND_WALL_ : KIND_WALL_ + (f.style == "skyscraper" ? 0.5 : 0));   // (port) half a kind more: a glass wall (buildings.hpp KIND_CURTAIN)
       run += len;
     }
     const int roofLayer = merge ? pageLayer("roof", f.style) : -1;

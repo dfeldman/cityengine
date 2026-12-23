@@ -29,6 +29,9 @@ struct SkyTile {
   std::vector<SkyWater> waters;
   std::vector<SkyRoof> roofs;
   std::shared_ptr<SkyBirdData> bird;
+  struct Low { double x, y, z; bool perch; };   // benches' backs to sit on and taken cafe chairs to look for crumbs under (ride_port.cpp fills it when the tile comes in)
+  std::vector<Low> low;
+  void bench(const std::string& model, double x, double z, double heading);
 };
 /** copies the tile's sky data; `wantBirds` false leaves the (bigger) bird data out */
 SkyTile skyOf(const geo::TileData& t, bool wantBirds);

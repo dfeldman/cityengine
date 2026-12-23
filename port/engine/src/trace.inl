@@ -1,18 +1,18 @@
 // engine/trace.inl — the traced light's passes and textures (part of render.cpp, namespace eng). Shader side: port/shaders/traced.gdshaderinc, whose b_tr[] is Tr below.
-// Each frame: the grid's changes go up -> the sky's picture (every SKY_EVERY frames) -> the sun's shadow pictures -> a share of the bounced light -> the scene reads them all.
+// Each frame: the grid's changes go up -> the sky's picture (a strip of the next one each frame, SKY_STRIPS in all; SKY_HURRY at once when the light has changed; at the start the whole of it) -> the sun's shadow pictures -> a share of the bounced light -> the scene reads them all.
 // ---- tunables ----
-static int SHADOW_PX = 2048; constexpr int CASCADES = 3, SKY_W = 512, SKY_H = 256, SKY_MIPS = 6, SKY_EVERY = 6, TR_VEC4 = 88, TR_LAMP0 = 24;
+static int SHADOW_PX = 2048; constexpr int CASCADES = 3, SKY_MIPS = 6, SKY_STRIPS = 16, SKY_HURRY = 4, TR_VEC4 = 88, TR_LAMP0 = 24;
 constexpr int PROBE_W = 792, PROBE_H = 528, PROBE_EVERY = 6, PROBE_RAYS = 6, PROBE_KEEP = 40; constexpr double PROBE_CELL[2] = {3, 16};
 constexpr float CAS_R[CASCADES] = {13, 52, 210}, CAS_AHEAD = 0.55f, CAS_DEPTH = 700; constexpr int CAS_EVERY[CASCADES] = {1, 2, 5};
 constexpr float CAS_SMALL[CASCADES] = {0, 0.12f, 0.5f};      // boxes smaller than this (m) throw no shadow there
-constexpr int MAT_N = 16, MAT_PX = 512;   // 8 9 the lawn (tools/lawn-bake.py), 10-15 the Louvre's carving (tools/louvre-bake.py)
 constexpr size_t STAGE_MIN = 4 << 20;
 TUNE(float, EYE_KEY, 0.17f); TUNE(float, EYE_LEAST, 0.62f); TUNE(float, EYE_MOST, 2.2f); TUNE(float, EYE_MOST_NIGHT, 1.f); TUNE(float, EYE_RATE, 0.03f);   // the eye: how far it moves the hour's exposure, and how fast
 static Light light_; Light& light() { return light_; } static TraceOpts topts; TraceOpts& traceOpts() { return topts; }
 static std::vector<Lamp> lampsNow; void lamps(std::vector<Lamp> v) { lampsNow = std::move(v); }
 static_assert(sizeof Tr == TR_VEC4 * 16, "bake_shaders.py TRACE_N");
 struct EngTex { sg_image img{}; sg_view view{}; };
-static EngTex tH, tV, tC, tM, tSky, tShadow, tMatC, tMatN; static sg_view skyAtt[SKY_MIPS], skyLvl[SKY_MIPS], casAtt[CASCADES]; static RT probe[2], eyeRT[2]; static int probeAt = 0, eyeAt = 0; static float probeOld[4] = {}; 
+static int SKY_W = 2048, SKY_H = 1024, skyMore = 2, skyFront = 0; static double skyBegun[2] = {};   // skyMore: levels beyond a 512 picture's
+static EngTex tH, tV, tC, tM, tSky[2], tShadow, tMatC, tMatN; static sg_view skyAtt[2][SKY_MIPS + 3], skyLvl[2][SKY_MIPS + 3], casAtt[CASCADES]; static RT probe[2], eyeRT[2]; static int probeAt = 0, eyeAt = 0; static float probeOld[4] = {}; 
 struct UpRect { int layer; geo::trace::Rect r; }; static std::vector<UpRect> ups; static bool mipUp[2] = {}, gridUp = false; static geo::trace::TraceGrid* tgrid = nullptr;
 static sg_buffer stage{}; static size_t stageCap = 0; static bool traceMade = false; static double casC[CASCADES][3]; static bool casDrawn[CASCADES] = {}; static float lightRot[9];
 
@@ -25,24 +25,14 @@ static void traceMake() {
   if (traceMade) return; traceMade = true;
   auto grid = [](sg_pixel_format f, int n, int mips, const char* s) { sg_image_desc d{}; d.type = SG_IMAGETYPE_ARRAY; d.width = d.height = n; d.num_slices = 2; d.num_mipmaps = mips; d.pixel_format = f; d.usage.copy_dst = true; return texOf(d, s); };
   tH = grid(SG_PIXELFORMAT_RGBA16UI, 1024, 1, "grid heights"); tV = grid(SG_PIXELFORMAT_RGBA8UI, 1024, 1, "grid crowns"); tC = grid(SG_PIXELFORMAT_RG16UI, 1024, 1, "grid colours"); tM = grid(SG_PIXELFORMAT_R16UI, 512, 10, "grid mips");
-  { sg_image_desc d{}; d.width = SKY_W; d.height = SKY_H; d.num_mipmaps = SKY_MIPS; d.pixel_format = HDR; d.usage.color_attachment = true; tSky = texOf(d, "sky"); for (int i = 0; i < SKY_MIPS; i++) { sg_view_desc v{}; v.color_attachment.image = tSky.img; v.color_attachment.mip_level = i; skyAtt[i] = sg_make_view(&v); v = {}; v.texture.image = tSky.img; v.texture.mip_levels = {i, 1}; skyLvl[i] = sg_make_view(&v); } }
+  SKY_W = std::clamp(topts.skyPx, 512, 4096); SKY_H = SKY_W / 2; skyMore = 0; while (512 << skyMore < SKY_W) skyMore++; SKY_W = 512 << skyMore; SKY_H = SKY_W / 2;
+  for (int t = 0; t < 2; t++) { sg_image_desc d{}; d.width = SKY_W; d.height = SKY_H; d.num_mipmaps = SKY_MIPS + skyMore; d.pixel_format = HDR; d.usage.color_attachment = true; tSky[t] = texOf(d, "sky"); for (int i = 0; i < SKY_MIPS + skyMore; i++) { sg_view_desc v{}; v.color_attachment.image = tSky[t].img; v.color_attachment.mip_level = i; skyAtt[t][i] = sg_make_view(&v); v = {}; v.texture.image = tSky[t].img; v.texture.mip_levels = {i, 1}; skyLvl[t][i] = sg_make_view(&v); } }
   SHADOW_PX = topts.shadowPx; { sg_image_desc d{}; d.type = SG_IMAGETYPE_ARRAY; d.width = d.height = SHADOW_PX; d.num_slices = CASCADES; d.pixel_format = SG_PIXELFORMAT_DEPTH; d.usage.depth_stencil_attachment = true; tShadow = texOf(d, "sun shadows"); for (int i = 0; i < CASCADES; i++) { sg_view_desc v{}; v.depth_stencil_attachment.image = tShadow.img; v.depth_stencil_attachment.slice = i; casAtt[i] = sg_make_view(&v); } }
   { sg_sampler_desc d{}; d.min_filter = d.mag_filter = SG_FILTER_LINEAR; d.compare = SG_COMPAREFUNC_GREATER_EQUAL; d.wrap_u = d.wrap_v = SG_WRAP_CLAMP_TO_EDGE; cmpSmp = sg_make_sampler(&d); }
 }
-/** the scanned materials (public/traced/m<layer>_c.jpg colour, _n.jpg normal x y + roughness), MAT_N layers of MAT_PX, with their smaller sizes */
-static sg_view matView(const std::string& n) {
-  if (!tMatC.img.id) for (int k = 0; k < 2; k++) {
-    std::vector<std::vector<uint8_t>> lv; for (int w = MAT_PX; w; w >>= 1) lv.emplace_back((size_t)w * w * 4 * MAT_N, (uint8_t)128);
-    for (int i = 0; i < MAT_N; i++) {
-      Ref<Image> im = Image::load_from_file(String((geo::datafs::root() + "/public/traced/m" + std::to_string(i) + (k ? "_n.jpg" : "_c.jpg")).c_str())); if (im.is_null() || im->get_width() != MAT_PX || im->get_height() != MAT_PX) { std::fprintf(stderr, "engine: no material %d\n", i); continue; } im->convert(Image::FORMAT_RGBA8); const PackedByteArray d = im->get_data(); std::memcpy(&lv[0][(size_t)i * MAT_PX * MAT_PX * 4], d.ptr(), (size_t)MAT_PX * MAT_PX * 4);
-      for (size_t l = 1; l < lv.size(); l++) { const int w = MAT_PX >> l, W = w * 2; const uint8_t* a = &lv[l - 1][(size_t)i * W * W * 4]; uint8_t* o = &lv[l][(size_t)i * w * w * 4]; for (int y = 0; y < w; y++) for (int x = 0; x < w; x++) for (int c = 0; c < 4; c++) o[(y * w + x) * 4 + c] = (uint8_t)((a[(y * 2 * W + x * 2) * 4 + c] + a[(y * 2 * W + x * 2 + 1) * 4 + c] + a[((y * 2 + 1) * W + x * 2) * 4 + c] + a[((y * 2 + 1) * W + x * 2 + 1) * 4 + c] + 2) / 4); }
-    }
-    sg_image_desc d{}; d.type = SG_IMAGETYPE_ARRAY; d.width = d.height = MAT_PX; d.num_slices = MAT_N; d.num_mipmaps = (int)lv.size(); d.pixel_format = SG_PIXELFORMAT_RGBA8; std::vector<uint8_t> all; for (auto& q : lv) all.insert(all.end(), q.begin(), q.end()); d.data = {all.data(), all.size()}; (k ? tMatN : tMatC) = texOf(d, "scanned materials");
-  }
-  return n == "tr_matN" ? tMatN.view : tMatC.view;
-}
+#include "materials.inl"
 static sg_view engView(const std::string& n) {
-  if (n == "tr_H") return tH.view; if (n == "tr_V") return tV.view; if (n == "tr_C") return tC.view; if (n == "tr_M") return tM.view; if (n == "tr_sky") return tSky.view; if (n == "tr_shadow") return tShadow.view; if (n == "tr_probe") return probe[probeAt].tex; return matView(n);
+  if (n == "tr_H") return tH.view; if (n == "tr_V") return tV.view; if (n == "tr_C") return tC.view; if (n == "tr_M") return tM.view; if (n == "tr_sky") return tSky[skyFront].view; if (n == "tr_shadow") return tShadow.view; if (n == "tr_probe") return probe[probeAt].tex; return matView(n);
 }
 /** the grid's changes: through one staging buffer, whole blocks */
 static void gridUpload() {
@@ -90,14 +80,25 @@ static void traceValues(double time) {
   set4(19, L.fog, 1 / L.exposure, (float)std::fmod(time, 3600.0), L.wet); const float dim = 1 - 0.45f * L.cover, sy = std::max(0.f, Tr[0][1]);
   for (int c = 0; c < 3; c++) { const float up = 0.55f * L.zenith[c] + 0.45f * L.horizon[c]; Tr[20][c] = up; Tr[21][c] = 0.17f * (L.sun[c] * sy * 0.5f + up * 0.7f); Tr[86][c] = 0.16f * (L.sun[c] * sy * dim + up); }
   set4(22, eye.x, eye.y, -eye.z, (float)topts.mirrors); set4(87, (float)topts.mirrorReach, (float)topts.mirrorSteps, topts.scans ? 1.f : 0.f, std::getenv("ENGINE_GRASS") ? (float)std::atof(std::getenv("ENGINE_GRASS")) : (float)topts.grass); set4(84, L.zenith[0], L.zenith[1], L.zenith[2], L.cover); set4(85, L.horizon[0], L.horizon[1], L.horizon[2], (float)std::fmod(time, 36000.0));
-  const Vector3 e(eye.x, eye.y, -eye.z); std::vector<std::pair<float, const Lamp*>> q; for (auto& p : lampsNow) { if (!topts.lamps) break; const float d = (Vector3(p.x, p.y, p.z) - e).length(); if (d < 140) q.push_back({d - p.reach, &p}); } const size_t m = std::min(q.size(), (size_t)MAX_LAMPS); std::partial_sort(q.begin(), q.begin() + (long)m, q.end(), [](auto& a, auto& b) { return a.first < b.first; }); set4(23, (float)m, 0, 0, 0);
+  const Vector3 e(eye.x, eye.y, -eye.z); std::vector<std::pair<float, const Lamp*>> q; for (auto& p : lampsNow) { if (!topts.lamps) break; const float d = (Vector3(p.x, p.y, p.z) - e).length(); if (d < 140) q.push_back({d - p.reach, &p}); } const size_t m = std::min(q.size(), (size_t)MAX_LAMPS); std::partial_sort(q.begin(), q.begin() + (long)m, q.end(), [](auto& a, auto& b) { return a.first < b.first; }); set4(23, (float)m, (float)topts.glass, (float)skyMore, (float)std::fmod(time, 36000.0));
   for (size_t i = 0; i < m; i++) { const Lamp& p = *q[i].second; set4(TR_LAMP0 + (int)i * 2, p.x, p.y, p.z, p.reach); const float far_ = std::clamp((140 - q[i].first - p.reach) / 40, 0.f, 1.f); set4(TR_LAMP0 + 1 + (int)i * 2, p.r * far_, p.g * far_, p.b * far_, 0); }
 }
 static void vpOf(int w, int h) { F.vp[0] = (float)w; F.vp[1] = (float)h; F.vp[2] = 1.f / w; F.vp[3] = 1.f / h; }
-static void skyPass() {
-  static float was[24]; float now[24]; std::memcpy(now, Tr[0], 32); std::memcpy(now + 8, Tr[84], 12); now[11] = Tr[84][3]; std::memcpy(now + 12, Tr[85], 12); now[15] = 0; std::memcpy(now + 16, Tr[86], 16); now[3] = 0; now[20] = now[21] = now[22] = now[23] = 0;
-  const bool same = !std::memcmp(was, now, sizeof now); if (same && frameNo % SKY_EVERY) return; std::memcpy(was, now, sizeof now);
-  for (int i = 0; i < SKY_MIPS; i++) { sg_pass p{}; p.action = LOAD_NONE(); p.attachments.colors[0] = skyAtt[i]; p.label = "sky"; const int w = SKY_W >> i, h = SKY_H >> i; vpOf(w, h); sg_begin_pass(&p); if (!i) blit(canvasShader("skymap"), {HDR, SG_PIXELFORMAT_NONE, 1}, {}, {}); else blit(canvasShader("skydown"), {HDR, SG_PIXELFORMAT_NONE, 1}, {{"px", {0.5f / w, 0.5f / h, i > 3 ? 2.f : 1.f, 0}}}, {{"src", skyLvl[i - 1]}}); sg_end_pass(); }
+/** the sky's picture: the next one is drawn a strip a frame while the last is shown (its clouds are marched through, traced-sky.gdshaderinc: too dear for one frame) */
+static void skyPass(double time) {
+  static float was[16]; float now[16]; std::memcpy(now, Tr[0], 32); std::memcpy(now + 8, Tr[84], 16); std::memcpy(now + 12, Tr[85], 16); now[3] = now[15] = 0;
+  static int strip = 0, late = 0; static bool first = true, hurry = false; const float all = Tr[85][3]; time = std::fmod(time, 36000.0);
+  if (std::memcmp(was, now, sizeof now)) { std::memcpy(was, now, sizeof now); if (!hurry) { strip = 0; hurry = true; late = 0; } else late = 1; }   // (light that changes all the time still gets its pictures done)
+  const int back = skyFront ^ 1, n = first ? SKY_STRIPS : hurry ? SKY_HURRY : 1; if (!strip) skyBegun[back] = time; Tr[85][3] = (float)skyBegun[back];
+  if (strip < SKY_STRIPS) {
+    sg_pass p{}; p.action.colors[0].load_action = first ? SG_LOADACTION_CLEAR : SG_LOADACTION_LOAD; p.action.colors[0].store_action = SG_STOREACTION_STORE; p.attachments.colors[0] = skyAtt[back][0]; p.label = "sky"; vpOf(SKY_W, SKY_H); sg_begin_pass(&p);
+    const int h = SKY_H / SKY_STRIPS; sg_apply_scissor_rect(0, strip * h, SKY_W, n * h, true); blit(canvasShader("skymap"), {HDR, SG_PIXELFORMAT_NONE, 1}, {}, {}); sg_end_pass(); strip += n;
+  }
+  if (strip >= SKY_STRIPS) {
+    for (int i = 1; i < SKY_MIPS + skyMore; i++) { sg_pass p{}; p.action = LOAD_NONE(); p.attachments.colors[0] = skyAtt[back][i]; p.label = "sky"; const int w = SKY_W >> i, h = SKY_H >> i; vpOf(w, h); sg_begin_pass(&p); blit(canvasShader("skydown"), {HDR, SG_PIXELFORMAT_NONE, 1}, {{"px", {0.5f / w, 0.5f / h, i > 3 + skyMore ? 2.f : 1.f, 0}}}, {{"src", skyLvl[back][i - 1]}}); sg_end_pass(); }
+    skyFront = back; strip = 0; first = false; hurry = late; late = 0;
+  }
+  Tr[85][3] = all; Tr[86][3] = (float)std::max(0.0, time - skyBegun[skyFront]);
 }
 static void probePass() {
   const bool fresh = !probe[0].img.id; for (auto& r : probe) makeRT(r, PROBE_W, PROBE_H, HDR, 1, false);

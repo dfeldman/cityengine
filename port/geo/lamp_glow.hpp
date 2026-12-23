@@ -84,7 +84,7 @@ inline MeshBuilder lampGlowMesh(const std::vector<LampLight>& lights, HeightAt&&
 }
 
 /** The lamps of the tiles near the rider, for the traced light (godot/src/lamp_port.h feed()): world x, height, z, warm 0..1. Workers put, the main thread reads. */
-struct LampAt { float x, y, z, warm; float part = 1; };   // part: of a street lamp; under 1 a lantern in a covered walk
+struct LampAt { float x, y, z, warm; float part = 1; bool always = false; };   // part: of a street lamp; under 1 a lantern in a covered walk
 struct LampBook { std::mutex mu; std::map<std::string, std::vector<LampAt>> tiles; int version = 0; };
 inline LampBook& lampBook() { static LampBook b; return b; }
 /** city.ts:6798-6803 the call site: after the `street:k` mesh, the tile's lamps (LAMP_SINK of the furniture builder) become one `lampglow:k` mesh (group building, material lampGlow). */

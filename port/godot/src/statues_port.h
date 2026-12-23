@@ -84,6 +84,7 @@ class StatuePool : public Node3D {
   void _vases();
   bool settled() const;      // at the last look every statue in range stood there, or has no file
   void ask();                // look again at the next tick
+  bool sizeOf(const std::string& id, double& top, double& half, int64_t& tris) const;   // of a statue that stands there now: its top (world), half its width, its triangles
   int copies() const;        // GLB statues in the scene now
   int copiesMax() const;
   int files() const;         // distinct model files held

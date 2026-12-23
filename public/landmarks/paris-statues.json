@@ -820,6 +820,12 @@
   },
   {
     "id": "moliere-seated",
+    "clear": [
+      [
+        48.865544,
+        2.336672
+      ]
+    ],
     "name": "Fontaine Molière: Molière seated",
     "attach": {
       "to": "Fontaine Molière",
@@ -1762,6 +1768,12 @@
   },
   {
     "id": "russe-soldat-cheval",
+    "clear": [
+      [
+        48.864433,
+        2.310729
+      ]
+    ],
     "name": "Monument du corps expéditionnaire russe: soldier and horse",
     "attach": {
       "to": "Monument du corps expéditionnaire russe",

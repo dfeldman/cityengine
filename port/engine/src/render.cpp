@@ -3,13 +3,17 @@
 #include "render.hpp"
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <chrono>
 #include <cstring>
 #include <fstream>
 #include <map>
 #include <sstream>
+#include <thread>
 #include <unordered_map>
 #include <unordered_set>
+#include "astcenc.h"
+#include "stb_dxt.h"
 #include "datafs.hpp"
 #include "tune.hpp"
 #include "engine/gd.hpp"
@@ -383,7 +387,7 @@ void renderFrame(int W, int H, double time) {
     for (auto& [id, q] : by) std::fprintf(stderr, "SHADER %d %s draws=%d inst=%.0f ktri=%.0f <50=%.0f <150=%.0f <400=%.0f <1000=%.0f far=%.0f full=%.0f shadow=%.0f stride=%d trans=%d\n", id, hex(q.sh->key).c_str(), q.n, q.inst, (q.b[0] + q.b[1] + q.b[2] + q.b[3] + q.b[4]) / 1e3, q.b[0] / 1e3, q.b[1] / 1e3, q.b[2] / 1e3, q.b[3] / 1e3, q.b[4] / 1e3, q.full / 1e3, q.s / 1e3, q.stride, q.sh->trans);
   }
   // 0. the light: the grid's changes, the sky, the sun's shadows, what has bounced
-  gridUpload(); traceValues(time); { const Frame keep = F; skyPass(); F = keep; }
+  gridUpload(); traceValues(time); { const Frame keep = F; skyPass(time); F = keep; }
   for (int k = 0; k < CASCADES; k++) if (casNow[k] && !dbg[5]) { sg_pass q{}; q.action.depth.load_action = SG_LOADACTION_CLEAR; q.action.depth.clear_value = 0; q.action.depth.store_action = SG_STOREACTION_STORE; q.attachments.depth_stencil = casAtt[k]; q.label = "sun shadow"; sg_begin_pass(&q); drawList(casts[k], shadowFrame(F, k), true); sg_end_pass(); }
   { const Frame keep = F; probePass(); F = keep; }
   // 1. the scene

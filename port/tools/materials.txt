@@ -1,0 +1,95 @@
+# The scanned surfaces of the traced renderer: public/traced/lib/m<layer>_c.jpg … made by tools/materials-bake.py from CC0 scans. P Poly Haven, A ambientCG; - an own picture, public/traced/m<layer>_c.jpg (lawn-bake.py, louvre-bake.py).
+# layer NAME source metres [words]   metres: how wide one picture is in the world.   grid: it holds courses, boards or tiles, so no second shifted sample is mixed in
+# flat=0..1 how far blotches are evened out (0.85)   grey=0..1 how much of its own hue is taken out   paint: the paint becomes neutral, what shows where it is gone keeps its true colour (mask)   gain= contrast   nrm= relief
+0 LIME A:Marble026 1.2
+1 PLASTER P:plastered_wall 2.0
+2 PAVE P:concrete_floor_worn_001 2.6
+3 ZINC A:Metal032 1.6 gain=1.6
+4 WOOD_PAINT P:white_planks_clean 1.8 grid
+5 ASPHALT A:Asphalt031 2.0
+6 CONCRETE P:concrete_wall_008 2.7
+7 BARK P:bark_brown_01 1.0
+8 LAWN - 1.0
+9 GRAVEL_FINE - 0.8
+10 LV_RINCEAU - 1.0 grid
+11 LV_SWAG - 1.0 grid
+12 LV_COFFER - 1.0 grid
+13 LV_VERMI - 1.0
+14 LV_CAPITAL - 1.0 grid
+15 LV_MOULD - 1.0 grid
+16 LIME_BEDDED P:sandstone_blocks_04 2.2
+17 LIME_WORN P:grey_plaster_03 1.4
+18 LIME_SOOT P:grey_plaster_02 1.8 flat=0.6
+19 LIME_CRACK P:sandstone_cracks 2.0
+20 LIME_ROUGH A:Rock042S 1.2
+21 GRANITE_FACE A:Rock042S 0.55 grey=0.8 flat=0.95
+22 GRANITE A:Granite002A 0.6
+23 GRANITE_PINK A:Granite001A 0.6
+24 MARBLE A:Marble012 1.6
+25 RUBBLE P:medieval_blocks_05 2.0 grid
+26 STONE_OLD P:white_sandstone_bricks_03 2.0 grid
+27 PLASTER_OLD P:grey_plaster 1.8 flat=0.6
+28 PLASTER_CRACK A:Plaster007 2.2 flat=0.7
+29 PLASTER_PEEL P:damaged_plaster 1.85 paint
+30 STUCCO P:white_stucco_02 1.8
+31 PLASTER_DIRTY P:white_plaster_02 1.6 flat=0.6
+32 PAINT_PEEL P:peeling_painted_wall 1.8 paint
+33 PLASTER_PATCH P:plastered_wall_03 4.0 flat=0.6
+34 BRICK_RED P:red_brick 1.39 grid
+35 BRICK_OLD P:brick_wall_006 3.0 grid
+36 BRICK_BROWN P:brick_wall_07 1.7 grid
+37 BRICK_DARK P:brick_wall_10 1.89 grid
+38 BRICK_YELLOW P:yellow_brick 2.0 grid
+39 BRICK_PAINTED P:painted_brick 1.8 paint grid
+40 BRICK_WHITEWASH P:whitewashed_brick 2.0 grid
+41 BRICK_MIXED P:brick_wall_09 2.0 grid
+42 TILE_GLAZED P:long_white_tiles 1.26 grid
+43 SLATE P:grey_roof_tiles_02 1.5 grid
+44 SLATE_OLD P:grey_roof_tiles 3.0 grid
+45 ZINC_OLD A:Metal063 1.8 grey=0.4 grid
+46 TILE_FLAT P:roof_3 2.0 grid
+47 TILE_OLD P:roof_07 2.0 grid
+48 TILE_RED P:clay_roof_tiles_03 2.59 grid
+49 TILE_ROUND P:roof_09 4.0 grid
+50 ROOF_GRAVEL P:tarred_gravel 2.2
+51 WOOD_FLAKE P:green_rough_planks 1.5 paint grid
+52 WOOD_FLAKE2 P:blue_painted_planks 1.0 paint grid
+53 WOOD_DARK P:wood_table_001 1.5
+54 WOOD_OAK P:oak_veneer_01 1.83
+55 WOOD_GREY P:weathered_planks 2.0 grid
+56 CLAPBOARD A:WoodSiding009 1.6 grey=0.7 grid
+57 CLAPBOARD_OLD P:weathered_plank_siding 1.57 grey=0.5 grid
+58 SHINGLE P:roof_slates_02 2.4 grid
+59 METAL_PAINT P:blue_metal_plate 2.5 grey=0.9 flat=0.7
+60 METAL_FLAKE A:PaintedMetal006 1.6 paint flat=0.3
+61 RUST P:rust_coarse_01 2.19
+62 IRON P:metal_plate_02 1.2 grey=0.6
+63 BRONZE P:rusty_metal_sheet 1.99
+64 SHUTTER P:painted_metal_shutter 2.0 grey=0.6 grid
+65 CORRUGATED P:corrugated_iron_02 2.7 grid
+66 CONC_BOARD P:concrete_layers 1.54 grid
+67 CONC_STAIN P:dirty_concrete 3.0 flat=0.6
+68 CONC_OLD P:concrete_floor_02 2.0
+69 CONC_FORM P:concrete_wall_009 1.8
+70 TERRAZZO A:Terrazzo019M 0.65
+71 ASPHALT_COARSE P:worn_asphalt 1.5 grey=0.6
+72 ASPHALT_CRACK P:asphalt_02 3.0 flat=0.7
+73 ASPHALT_FINE P:clean_asphalt 2.0
+74 ASPHALT_PATCH P:asphalt_04 4.0 flat=0.6
+75 FOOT_BITUMEN A:Asphalt030 2.2
+76 PAVE_CONC P:garage_floor 1.88 grey=0.5
+77 PAVE_STONE P:stone_floor 1.84 grid
+78 SAND_PARK P:sandy_gravel 2.09
+79 SAND_WARM P:stadium_limestone_gravel_floor 2.0
+80 GRAVEL P:gravel_floor_02 2.0
+81 SOIL P:brown_mud_02 1.29
+82 MULCH P:wood_chips 2.0
+83 LEAVES P:forest_leaves_04 1.5
+84 LEAVES_DRY P:dry_decay_leaves 2.0
+85 GRASS P:leafy_grass 2.0
+86 MOSS A:Moss001 1.2
+87 BARK_PLANE P:japanese_sycamore 1.09
+88 BARK_FURROW P:bark_willow_02 2.15
+89 BARK_LIME P:trident_maple_bark 1.8
+90 BARK_PALM P:palm_bark 1.86
+91 BARK_GUM P:bark_bluegum 1.82

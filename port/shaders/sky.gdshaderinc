@@ -66,7 +66,7 @@ void vertex() {
 }
 
 void fragment() {
-  vec3 d = normalize(vDir), c = tr_skyFn(d); float k = dot(d, tr_sunDir), up = smoothstep(-0.01, 0.01, d.y);
-  c = mix(c, tr_sun * mix(9.0, 14.0, tr_night), smoothstep(0.99997, 0.999985, k) * up * (1.0 - 0.95 * b_tr[84].w * b_tr[84].w));   // the disc itself
+  vec3 d = normalize(vDir), c; vec4 pic = textureLod(tr_sky, tr_skyUv(sk_from(d)), 0.0); c = tr_skyDome(d, pic); float k = dot(d, tr_sunDir), up = smoothstep(-0.01, 0.01, d.y);
+  c = mix(c, tr_sun * mix(9.0, 14.0, tr_night), smoothstep(0.99997, 0.999985, k) * up * (1.0 - 0.95 * b_tr[84].w * b_tr[84].w) * (1.0 - pic.a));   // the disc itself
   ALBEDO = c;
 }

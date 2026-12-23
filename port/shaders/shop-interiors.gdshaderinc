@@ -58,7 +58,7 @@ const float SHOP_HOME_DAY = 0.25;
 // odds of sheers at a flat's window, and how much of the room they hide
 const float SHOP_HOME_SHEER = 0.35;
 const float SHOP_HOME_SHEER_K = 0.6;
-const float SHOP_HOME_LIT = 0.34;      // of the windows with a room (shopSlots): homes with the light on after dark
+const float SHOP_HOME_LIT = 0.55;      // of the windows with a room (shopSlots): homes with the light on after dark
 const float SHOP_WORK_LIT = 0.5;       // offices, gyms
 const float SHOP_SCHOOL_LIT = 0.12;    // schools, libraries, museums
 const float SHOP_NIGHT_SHEER = 0.45;   // the soft curtain drawn before a lit home
@@ -204,8 +204,9 @@ vec3 shopTold(vec3 view, vec3 n, vec3 told, float wide, float rid, out vec3 day)
     float x = told.y, side = 1.0, w = wide; if (dot(t, vec3(-nh.z, 0.0, nh.x)) < 0.0) x = -x;   // (told.y runs along the wall, t may run against it)
     if (w > SHOP_W_SPLIT) { side = x < 0.0 ? -1.0 : 1.0; w *= 0.5; x -= side * w * 0.5; }
     w = max(w, SHOP_W_KEEP);
-    vec3 o = vec3(clamp(x * side / (w * 0.5), -0.99, 0.99), clamp(told.z / SHOP_ROOM_H * 2.0 - 1.0, -0.99, 0.99), 0.0);
-    vec3 v = vec3(dot(view, t) * side / (w * 0.5), view.y / (SHOP_ROOM_H * 0.5), max(dot(view, -nh), 0.02) / shopRoomD());
+    float hh = SHOP_ROOM_H, dd = shopRoomD(); if (shopHalls.y > 0.5 && room > shopHalls.x - 0.5 && room < shopHalls.x + shopHalls.y - 0.5) { x = told.y * (dot(t, vec3(-nh.z, 0.0, nh.x)) < 0.0 ? -1.0 : 1.0); side = 1.0; w = SHOP_HALL_W; hh = SHOP_HALL_H; dd = SHOP_HALL_D; }   // (a lobby keeps its true size, however small the door one looks through)
+    vec3 o = vec3(clamp(x * side / (w * 0.5), -0.99, 0.99), clamp(told.z / hh * 2.0 - 1.0, -0.99, 0.99), 0.0);
+    vec3 v = vec3(dot(view, t) * side / (w * 0.5), view.y / (hh * 0.5), max(dot(view, -nh), 0.02) / dd);
     vec3 d2; vec3 l2 = shopRoomRay(o, v, room, rid, shopLod(), d2); lamp = mix(lamp, l2, k); day = mix(day, d2, k);
   }
   return lamp * lev;

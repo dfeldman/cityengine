@@ -102,6 +102,7 @@ inline Info wallInfo(const std::string& style) {
 inline Info partInfo(const std::string& name, const std::string& mat) {
   Info i;
   if (starts(name, "ground:distant") || starts(name, "ground:far") || starts(name, "markings:") || starts(name, "overhead:") || starts(name, "rotor:") || starts(name, "clockhands") || starts(name, "tunnel:") || starts(name, "wake:") || starts(name, "arcades:fine:")) return i;
+  if (starts(name, "landmark_") && name.find('~') != std::string::npos) return i;   // a landmark's coarser models (geo/lm_level.hpp)
   if (starts(mat, "road:")) {
     i = roadInfo(mat);
     if (starts(name, "lidroad:") || mat.find(":lidtop") != std::string::npos) i.cls = DECK; else if (starts(name, "flatroad:")) i.pri = PRI_WAY;

@@ -6,6 +6,10 @@
 #include "tune.hpp"
 namespace geo {
 TUNE(double, CAFE_TABLE_TAKEN, .55); TUNE(double, CAFE_CHAIR_TAKEN, .8); TUNE(double, CAFE_DISH_IN, .15);      // how many tables have guests; how many chairs of those; the dish from the table's middle, m
+/** how thick a piece of furniture is for somebody walking past it; 0: he need not mind it */
+inline float postRadius(int k) {
+  using namespace fine; switch (k) { case POTELET: return .07f; case METER: return .12f; case HYDRANT: return .20f; case BISTRO_TABLE: return .31f; case BISTRO_CHAIR: case METAL_CHAIR: return .26f; case CHAIR: case ARMCHAIR: case RECLINER: return .32f; case CAGE_BIN: case HOOP_BIN: case SF_BIN: case POSTE_BOX: case USPS_BOX: case HORODATEUR: return .32f; default: return k >= PLANTER && k < CAGE_BIN ? .45f : 0; }
+}
 /** seat(x, y, z, yaw, table x, y, z) for each guest; the dishes join the marks */
 template <class Seat> inline int cafeGuests(std::vector<fine::Mark>& marks, const Seat& seat) {
   const size_t n = marks.size(); int seated = 0; const auto dice = [](double a, double b) { const double q = std::sin(a * 12.9898 + b * 78.233) * 43758.5453; return q - std::floor(q); };

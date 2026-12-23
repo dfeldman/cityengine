@@ -1,11 +1,11 @@
 // setts.gdshaderinc — cobbled ground: streets, squares, courts (road-material.gdshaderinc, COBBLE). Every stone is worked out where it is seen: which stone of which row, how far to its edge, its worn crown,
 // its own colour; near by the eye's ray and the sun's are walked through the heights, so a joint is deep and a crown shades the next. No picture, so no repeat. Each part fades to its own mean once a pixel
 // covers it (across and along apart: rows blur long before columns do), and what is lost of the relief goes into the roughness, so nothing crawls far off.
-// What kind of paving a place has: colour blue of the ground's mesh / ST_CODE (geo/setts.hpp picks it). Strengths: tune/shaders.conf, shader.setts.NAME.
+// What kind of paving a place has: colour blue of the ground's mesh (geo/setts.hpp picks it). Strengths: tune/shaders.conf, shader.setts.NAME.
 #ifndef SETTS
 #define SETTS 2   // quality.h `setts`: 0 colour, joints and leaning light only, 2 real depth and own shadows near by
 #endif
-#define ST_CODE 0.02
+// (the code: blue = 0.46 + 0.004 x kind)
 //                              0 street 16x10, 1 old street 20x14, 2 arcs, 3 slantwise, 4 the king's courts, 5 basalt blocks (SF), 6 brick, 7 fans
 const vec4 ST_SIZE[8] = vec4[8](vec4(0.165, 0.105, 0.012, 0.015), vec4(0.205, 0.145, 0.019, 0.024), vec4(0.098, 0.098, 0.012, 0.013), vec4(0.145, 0.145, 0.013, 0.015), vec4(0.245, 0.195, 0.026, 0.030), vec4(0.250, 0.115, 0.016, 0.015), vec4(0.205, 0.102, 0.008, 0.005), vec4(0.098, 0.098, 0.012, 0.013));   // m: length, depth of a row, joint, how deep a joint is
 const vec4 ST_WAY[8] = vec4[8](vec4(0.22, 0.0022, 0.016, 0.026), vec4(0.34, 0.0045, 0.028, 0.044), vec4(0.24, 0.0026, 0.016, 0.022), vec4(0.14, 0.0022, 0.016, 0.026), vec4(0.42, 0.0080, 0.042, 0.060), vec4(0.24, 0.0030, 0.018, 0.026), vec4(0.03, 0.0008, 0.006, 0.009), vec4(0.24, 0.0026, 0.016, 0.022));   // how unlike in size; ragged outline, m; corner, m; the rounded edge, m
@@ -41,9 +41,9 @@ vec3 st_split(float u, float j, float s) {
 StS st_cell(int K, vec2 p) {
   vec4 z = ST_SIZE[K]; float j = ST_WAY[K].x; StS s; s.ax = vec2(1.0, 0.0); float sq = 1.0, bd = 0.0;
   if (K == 2) { float w = ST_ARC, R = w * 0.72; bd = floor(p.x / w); float x = p.x - (bd + 0.5) * w, c = sqrt(R * R - x * x); p.y -= c - R; p.x = R * asin(x / R); s.ax = vec2(c, -x) / R; sq = c / R; }   // the same arc again and again up the band: its flanks take smaller stones
-  else if (K == 7) {   // fans: scales, each one's rings round its foot
+  else if (K == 7) {   // fans: scales, rings round the middle of each, the next row over its foot
     float w = ST_FAN, hh = w * 0.5, r0 = floor(p.y / hh); vec2 c = vec2(0.0);
-    for (int k = 0; k < 2; k++) { float r1 = r0 - float(k), o1 = 0.5 * mod(r1, 2.0); c = vec2((floor(p.x / w - o1) + o1 + 0.5) * w, r1 * hh); if (k == 0 && distance(p, c) < hh) break; }
+    for (int k = 0; k < 2; k++) { float r1 = r0 + float(k), o1 = 0.5 * mod(r1, 2.0); c = vec2((floor(p.x / w - o1) + o1 + 0.5) * w, r1 * hh); if (k == 0 && distance(p, c) < hh) break; }
     vec2 e = p - c; float r = max(length(e), 1e-3), n = floor(r / z.y), rm = (n + 0.5) * z.y; bd = floor(tr_hash(floor(c * 7.0)) * 90.0); s.ax = vec2(e.y, -e.x) / r; p = vec2(atan(e.x, e.y) * rm, r);
   }
   else if (K == 3) { p = vec2(p.x + p.y, p.y - p.x) * 0.70710678; s.ax = vec2(0.70710678); }

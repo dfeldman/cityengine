@@ -22,6 +22,7 @@ class CastFleet {
   /** where people sit in a tile (TS frame): the taken cafe chairs and benches (cast_sitting.hpp); an empty list clears them */
   using Seat = geo::cast::Place;
   void setDinerSeats(long tileKey, const std::vector<Seat>& seats);
+  void setPosts(long tileKey, const std::vector<geo::sim::StrollPost>& posts);      // bollards, posts and tables people walk round
   /** a shop dummy: a dressed, still figure without a face, hair or colour of its own, for behind a clothes shop's glass. seed picks body, clothes, colours and stance; y: the floor under its feet. Stands until dropped */
   int mannequin(double x, double y, double z, double heading, uint32_t seed);
   void dropMannequins(const std::vector<int>& ids);

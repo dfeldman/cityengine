@@ -11,6 +11,7 @@
 #include "models.hpp"
 #include "paris_furniture.hpp"
 #include "us_furniture.hpp"
+#include "stand_in_statue.hpp"
 #include "js_trig.hpp"
 
 namespace geo {
@@ -463,6 +464,7 @@ inline void plinth(MeshBuilder& out, double w, double h, const Rgb& c = STONE) {
 }
 inline std::function<void(MeshBuilder&)> statue(double seed) {  // :159
   return [seed](MeshBuilder& out) {
+    if (fine::collecting) { stand_in::statue(out, seed); return; }   // (port)
     Picker r = picker(seed);
     const bool white = r() < 0.3;
     const double h = 2.1 + r() * 0.9;
@@ -474,6 +476,7 @@ inline std::function<void(MeshBuilder&)> statue(double seed) {  // :159
 }
 inline std::function<void(MeshBuilder&)> bust(double seed) {  // :171
   return [seed](MeshBuilder& out) {
+    if (fine::collecting) { stand_in::bust(out, seed); return; }   // (port)
     const Rgb c = std::fmod(seed, 3.0) == 0 ? MARBLE : BRONZE;
     prism(out, 0, 0, 0, 0.2, 0.55, 4, DARK_STONE);
     prism(out, 0, 0, 0.2, 1.45, 0.3, 4, STONE, FIXED, 0.36);
@@ -487,8 +490,8 @@ inline std::function<void(MeshBuilder&)> sculpture(double seed) {  // :183
   return [seed](MeshBuilder& out) {
     Picker r = picker(seed);
     static const Rgb cs[5] = {BRONZE, {0.56, 0.57, 0.58}, MARBLE, {0.42, 0.26, 0.18}, {0.72, 0.16, 0.12}};
-    const Rgb c = cs[(int)std::floor(r() * 5)];
-    prism(out, 0, 0, 0, 0.5, 1.0, 4, STONE);
+    const int hue = (int)std::floor(r() * 5); const Rgb c = fine::collecting && hue == 2 ? stand_in::GREY_STONE : cs[hue];   // (port: no white blocks)
+    prism(out, 0, 0, 0, 0.5, 1.0, 4, fine::collecting ? stand_in::BASE : STONE);
     const int kind = (int)std::floor(r() * 3);
     if (kind == 0) {
       double y = 0.5;

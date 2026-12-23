@@ -251,7 +251,7 @@ struct StatuePool::Impl {
   std::string assetLog;
   std::set<std::string> logged;
   // one slot per entry that has a place
-  struct Slot { Node3D* holder = nullptr; int lod = 0; bool failed = false; std::string key, pending; };
+  struct Slot { double top = 0, half = 0; Node3D* holder = nullptr; int lod = 0; bool failed = false; std::string key, pending; };
   std::vector<Slot> slots;
   struct Model { Node3D* proto = nullptr; bool loading = false; int refs = 0; geo::V3 mn{0, 0, 0}, mx{0, 0, 0}; };
   std::map<std::string, Model> models;
@@ -553,7 +553,7 @@ void StatuePool::tick(double dt, double x, double z) {
     add_child(holder);
     s.pending.clear();
     if (s.holder) { const std::string old = s.key; s.holder->queue_free(); s.holder = nullptr; s.key.clear(); release(s, old); }
-    s.holder = holder; s.key = k; s.lod = lod;
+    s.holder = holder; s.key = k; s.lod = lod; s.top = po.y + md.mx[1] * po.scale; s.half = std::hypot(std::max(-md.mn[0], md.mx[0]), std::max(-md.mn[2], md.mx[2])) * po.scale;
   }
   for (const auto& s : m.slots) placedNow += s.holder != nullptr;
   m.settled = std::all_of(ranked.begin(), ranked.end(), [&](size_t i) { const auto k = wantKey.find(i); return m.slots[i].failed || k == wantKey.end() || (m.slots[i].holder && m.slots[i].key == k->second); });
@@ -564,6 +564,12 @@ void StatuePool::tick(double dt, double x, double z) {
 }
 
 bool StatuePool::settled() const { return !I || !I->on || I->settled; }
+#if __has_include("engine/gd.hpp")
+static int64_t trisUnder(Node* n) { int64_t t = 0; if (auto* mi = Object::cast_to<MeshInstance3D>(n)) { const Ref<Mesh> me = mi->get_mesh(); if (me.is_valid()) for (const auto& q : me->surfaces) t += q.ni / 3; } for (int i = 0; i < n->get_child_count(); i++) t += trisUnder(n->get_child(i)); return t; }
+#else
+static int64_t trisUnder(Node*) { return 0; }
+#endif
+bool StatuePool::sizeOf(const std::string& id, double& top, double& half, int64_t& tris) const { if (!I || !I->sh) return false; for (size_t i = 0; i < I->slots.size(); i++) if (const auto& s = I->slots[i]; s.holder && I->sh->entries[i].id == id) { top = s.top; half = s.half; tris = trisUnder(s.holder); return true; } return false; }
 void StatuePool::ask() { I->acc = 1; I->settled = false; }
 int StatuePool::copies() const { int n = 0; if (I) for (const auto& s : I->slots) n += s.holder != nullptr; return n; }
 int StatuePool::copiesMax() const { return I ? I->copiesMaxV : 0; }

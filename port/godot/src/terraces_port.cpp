@@ -1,4 +1,5 @@
 // terraces_port.cpp — see terraces_port.h. Counterpart: render/terraces.ts terracesLayer.build (geo/terraces.hpp).
+#include "../../geo/green_places.hpp"
 #include "ground_port.h"  // first: the geo headers behind it (see layers_port.cpp)
 #include "terraces_port.h"
 #include "quality.h"
@@ -40,6 +41,11 @@ void TerracesBuilder::tile(const std::string& key, int tx, int tz, TileGround& o
   Impl& m = *I;
   const geo::TileData* own = m.tileAt(key);
   if (!own) return;
+  if (furn::on() && !envOn("GP_NOGREENS")) {   // pots before shops, weeds at the walls: both cities
+    std::vector<const geo::PackedEdge*> near; std::set<double> once; for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) if (const geo::TileData* t = m.tileAt(geo::tileKeyStr(tx + dx, tz + dz))) for (const geo::PackedEdge& e : t->edges) if (once.insert(e.id).second) near.push_back(&e);
+    geo::Terrain& te = *m.city->terrain; const geo::greens::Places g = geo::greens::places(*own, near, [&te](double x, double z) { return te.heightAt(x, z); }); if (!g.marks.empty()) addFurniture(out, "greens:" + key, g.marks);
+    if (m.debug || envOn("GP_TERDEBUG")) std::fprintf(stderr, "[greens] %s: %d pots, %d weeds\n", key.c_str(), g.pots, g.weeds);
+  }
   bool food = false;
   for (const geo::PackedPoi& p : own->pois) if (p.kind == "food") { food = true; break; }
   if (!food) return;

@@ -75,6 +75,7 @@
 #include "quickmarks_port.h"
 #include "lamp_port.h"
 #include "ground_distant.h"
+#include "underpass.hpp"
 #include "lm_shadows.hpp"
 #include "quality.h"
 #include "rotors_port.h"
@@ -193,6 +194,7 @@ struct TileGround {
   std::shared_ptr<PeopleTile> people;  // beach-crowd.ts, buskers.ts, sports courts: who stands in the tile (people_port.cpp)
   std::vector<EntSpot> entSpots;  // street-entertainers.ts: the tile's acts (entertainers_port.cpp); the ride hands them to the entertainers while the tile stands
   std::vector<geo::BenchAt> benches;  // people: the tile's benches (cast_sitting.hpp puts people on some)
+  std::vector<std::array<float, 3>> posts;  // people: what they walk round: x, z, radius
   std::vector<DinerSeat> seats;  // terraces.ts / cafe-diners.ts: the tile's taken chairs; the ride hands them to the CrowdFleet's diners while the tile stands
   std::vector<lmk::Output::Plant> lmPlants;  // landmarks.ts:1820 the library plants the landmarks this tile owns place themselves (plants.ts addPlants), planted by the same veg job
   std::vector<double> quayTrees;  // quays.ts:307 plantWith: the lower quays' trees (x, z, height, spin, park) x n, planted by the same veg job as `quays:<key>`
@@ -207,7 +209,8 @@ struct TileGround {
 
 /** the street and park furniture noted by the builders (furniture_port.h): a part for each kind */
 inline void addFurniture(TileGround& out, const std::string& name, std::vector<geo::fine::Mark> marks) {
-  geo::cafeGuests(marks, [&](double x, double y, double z, double yaw, double tx, double ty, double tz) { out.seats.push_back({x, y, z, yaw, tx, ty, tz}); });   // people: San Francisco's pavement tables
+  geo::cafeGuests(marks, [&](double x, double y, double z, double yaw, double tx, double ty, double tz) { out.seats.push_back({x, y, z, yaw, tx, ty, tz}); });
+  for (const auto& q : marks) if (const float r = geo::postRadius(q.kind); r > 0) out.posts.push_back({(float)q.x, (float)q.z, r});   // people: San Francisco's pavement tables
   static const bool log = std::getenv("GP_FURNLOG") != nullptr; if (log) for (const auto& q : marks) std::fprintf(stderr, "FURN %d %.2f %.2f %.2f %.3f %s\n", q.kind, q.x, q.y, q.z, q.yaw, name.c_str());
   furn::parts(marks, [&](int kind, Ref<ArrayMesh> mesh, Ref<MultiMesh> mm, int64_t nv, int64_t nt) { Part p; p.name = "furniture:" + name + ":" + std::to_string(kind); p.mat = "furniture"; p.tag = "solid"; p.pri = kind; p.mesh = mesh; p.mm = mm; p.nv = nv; p.nt = nt; p.ninst = mm->get_instance_count(); out.parts.push_back(std::move(p)); });
 }
@@ -319,7 +322,7 @@ inline Kind classify(const std::string& name, const std::string& mat) {
   if (startsWith(mat, "shopSign:") || startsWith(mat, "shopLm:") || startsWith(mat, "lmSign:")) return k;  // signs.ts: boards, blades, plaques and plates, lettered (signs_port.cpp)
   if (mat == "lampGlow") { k.tag = "glow"; return k; }  // lamp-glow.ts: additive pools + halos after dark (lamp_port.h)
   if (mat == "cartoonStatic") {
-    if (startsWith(name, "markings:")) { k.layer = true; k.lift = LIFT_MARKINGS; k.pri = PRI_MARK; return k; }
+    if (startsWith(name, "markings:")) { k.layer = true; k.lift = LIFT_MARKINGS; k.pri = PRI_MARK; k.tag = "paint"; return k; }
     if (startsWith(name, "courts:")) { k.layer = true; k.lift = LIFT_COURTS; k.pri = PRI_ROAD; k.tag = "court"; return k; }  // the flat sports surface: paint
     k.tag = "solid"; return k;  // street:k furniture, courtsUp: ordinary opaque geometry
   }
@@ -746,6 +749,16 @@ struct GroundBuilder {
 
   /** one landmark's parts (landmarks.ts:1760 place): the model, its shadows, water, signs, rotors, clock hands, and its paving handed to the city once.
    *  job: drawn by its own job (LM::ring): its decks and plants are stashed for its owning tile's build */
+  /** a landmark's mesh cut where its builder called lmPiece (geo/lm_level.hpp); no cuts: one piece */
+  static std::vector<Part> lmPieces(const geo::MeshBuilder& b, const std::vector<std::array<size_t, 2>>& cuts, const std::string& name, const std::string& mat) {
+    std::vector<Part> r; const size_t n = std::max<size_t>(1, cuts.size()), nv = b.positions.size() / 3;
+    for (size_t i = 0; i < n; i++) {
+      const size_t v0 = i ? cuts[i][0] : 0, v1 = i + 1 < n ? cuts[i + 1][0] : nv, i0 = i ? cuts[i][1] : 0, i1 = i + 1 < n ? cuts[i + 1][1] : b.indices.size(); geo::MeshBuilder q; auto cut = [&](const auto& from, auto& to, size_t k) { if (from.size() == nv * k) to.assign(from.begin() + (long)(v0 * k), from.begin() + (long)(v1 * k)); };
+      cut(b.positions, q.positions, 3); cut(b.normals, q.normals, 3); cut(b.uvs, q.uvs, 2); cut(b.colors, q.colors, 4); q.indices.reserve(i1 - i0); for (size_t j = i0; j < i1; j++) q.indices.push_back(b.indices[j] - (uint32_t)v0);
+      Part p; p.name = name + (n > 1 && i ? "#" + std::to_string(i) : ""); p.mat = mat; p.pri = 0; p.d = pack(q, true); if (p.d.P.size()) { Vector3 lo = p.d.P[0], hi = lo; for (int64_t j = 1; j < p.d.P.size(); j++) { lo = lo.min(p.d.P[j]); hi = hi.max(p.d.P[j]); } p.box = AABB(lo, hi - lo); } r.push_back(std::move(p));
+    }
+    return r;
+  }
   void lmParts(LM& m, int tx, int tz, TileGround& out, bool job) {
     try {
       geo::MeshBuilder mb, lmHard, lmSoft;
@@ -753,9 +766,9 @@ struct GroundBuilder {
       std::vector<lmk::Output::Rotor> lmRotors;
       lmk::Output lmSide;
       geo::fine::Collect fineOn(furn::on());   // furniture_port.h
-      geo::LM_LEVEL = 0; geo::LM_LEVELS = 1;
+      geo::LM_LEVEL = 0; geo::LM_LEVELS = 1; geo::LM_CUTS.clear();
       if (!buildLandmark(m, mb, &lmHard, &lmSoft, &lmClocks, &lmRotors, &lmSide) || mb.indices.empty()) return;
-      const int levels = geo::LM_LEVELS;
+      const int levels = geo::LM_LEVELS; const std::vector<std::array<size_t, 2>> cuts = std::move(geo::LM_CUTS); geo::LM_CUTS.clear();
       // landmarks.ts:1813 its raised decks, planted by this job's vegetation pass (game.ts:4183 trees/plants.addDeck)
       const size_t nDeck0 = lmSide.decks.size();
       if (lmSide.close) arcades.nearParts(*lmSide.close, m.name, out);   // what is drawn near by only
@@ -798,18 +811,15 @@ struct GroundBuilder {
       Part p; p.name = "landmark_" + m.name; p.mat = m.stone ? "cartoonLandmark" : "cartoonLandmarkPlain"; p.pri = 0;
       p.d = pack(mb, true);
       const std::string lmMat = p.mat;
-      if (levels > 1 && LM_NEAR_M > 0 && !std::getenv("GP_LMFULL")) {   // its coarser models: the same builder told to leave out what is too small to see from there
-        Vector3 lo = p.d.P[0], hi = lo; for (int64_t i = 1; i < p.d.P.size(); i++) { lo = lo.min(p.d.P[i]); hi = hi.max(p.d.P[i]); }
-        const float half = (hi - lo).length() * 0.5f; p.box = AABB(lo, hi - lo); float from = 0;
-        std::vector<Part> more; const bool keep = m.in.keepLocal; m.in.keepLocal = false;
+      if (levels > 1 && LM_NEAR_M > 0 && !std::getenv("GP_LMFULL")) {   // its coarser models: the same builder told to leave out what is too small to see from there; a long one in pieces (lmPiece), each with its own levels
+        std::vector<Part> near = lmPieces(mb, cuts, "landmark_" + m.name, lmMat); const size_t n = near.size(); std::vector<Part> more; std::vector<int> last(n, -1); const bool keep = m.in.keepLocal; m.in.keepLocal = false; size_t tri[3] = {mb.indices.size() / 3, 0, 0};
         for (int l = 1; l < std::min(levels, 3); l++) {
-          geo::LM_LEVEL = l; lmk::Output o; const bool ok = lmk::build(m.in, [this](double x, double z) { return city->terrain->heightAt(x, z); }, o) && !o.indices.empty(); geo::LM_LEVEL = 0; if (!ok) break;
-          geo::MeshBuilder b; b.positions = std::move(o.positions); b.normals = std::move(o.normals); b.uvs = std::move(o.uvs); b.colors = std::move(o.colors); b.indices = std::move(o.indices);
-          const float at = half + (l == 1 ? LM_NEAR_M : LM_MID_M); (more.empty() ? p : more.back()).r1 = at; from = at;
-          Part q; q.name = "landmark_" + m.name + "~" + std::to_string(l); q.mat = p.mat; q.pri = 0; q.r0 = from; q.box = p.box; q.d = pack(b, true); more.push_back(std::move(q));
-          static const bool lg = std::getenv("GP_LMLEVELS") != nullptr; if (lg) std::fprintf(stderr, "[levels] %s: level %d %zu triangles (full %zu), from %.0f m\n", m.name.c_str(), l, b.indices.size() / 3, mb.indices.size() / 3, at);
+          geo::LM_LEVEL = l; geo::LM_CUTS.clear(); lmk::Output o; const bool ok = lmk::build(m.in, [this](double x, double z) { return city->terrain->heightAt(x, z); }, o) && !o.indices.empty(); geo::LM_LEVEL = 0; const auto cl = std::move(geo::LM_CUTS); geo::LM_CUTS.clear(); if (!ok || cl.size() != cuts.size()) break;
+          geo::MeshBuilder b; b.positions = std::move(o.positions); b.normals = std::move(o.normals); b.uvs = std::move(o.uvs); b.colors = std::move(o.colors); b.indices = std::move(o.indices); tri[l] = b.indices.size() / 3;
+          std::vector<Part> q = lmPieces(b, cl, "landmark_" + m.name, lmMat); for (size_t i = 0; i < n; i++) { if (q[i].d.I.size() == 0 || near[i].d.I.size() == 0) continue; const float at = near[i].box.size.length() * 0.5f + (l == 1 ? LM_NEAR_M : LM_MID_M); (last[i] < 0 ? near[i] : more[(size_t)last[i]]).r1 = at; q[i].r0 = at; q[i].box = near[i].box; q[i].name += "~" + std::to_string(l); last[i] = (int)more.size(); more.push_back(std::move(q[i])); }
         }
-        m.in.keepLocal = keep; for (Part& q : more) out.parts.push_back(std::move(q));
+        static const bool lg = std::getenv("GP_LMLEVELS") != nullptr; if (lg) std::fprintf(stderr, "[levels] %s: %zu pieces, %zu / %zu / %zu triangles\n", m.name.c_str(), n, tri[0], tri[1], tri[2]);
+        m.in.keepLocal = keep; for (Part& q : more) out.parts.push_back(std::move(q)); for (size_t i = 1; i < n; i++) if (near[i].d.I.size()) out.parts.push_back(std::move(near[i])); p = std::move(near[0]);
       }
       out.parts.push_back(std::move(p)); out.landmarks++;
       try { lettering.host(m.name, out); } catch (const std::exception& e) { out.error += std::string(" letters ") + m.name + ": " + e.what(); }
@@ -982,11 +992,13 @@ struct GroundBuilder {
         else if (startsWith(mat, "facade:")) need(out, "walls/" + geo::wallPageOf("brutalist"), "/public/facades/walls/" + geo::wallPageOf("brutalist") + ".png");
         if (startsWith(mat, "cartoon")) need(out, "rock", "/public/rocks/textures/rock_grey_diff.jpg", true);
       }
+      if (geo::MeshBuilder ub = geo::underpass::lamps(*city, tx, tz, key); !ub.indices.empty()) { Part p; p.name = "underlamps:" + key; p.mat = "underLamp"; p.pri = 0; p.d = pack(ub, false); out.parts.push_back(std::move(p)); }   // the lamps of the underpasses, lit by day as well
       // city.ts:2596 distantGround: the coarse ground under the tile's own (fills the holes the wall-face hiding leaves; ground_distant.h)
       if (distantWanted()) {
         std::vector<const geo::MeshBuilder*> drawn;  // (the ground the tile draws: the backing goes under all of it)
         for (const geo::TileMesh& gm : T.meshes) if (!gm.b.indices.empty() && (startsWith(gm.mat, "road:") || startsWith(gm.mat, "facade:brutalist:")) && !classify(gm.name, gm.mat).skip) drawn.push_back(&gm.b);
         geo::MeshBuilder db = distantTile(*city, tx, tz, TILE, &drawn);
+        if (const auto bores = geo::borecut::around(city->boresSeen, tx * TILE, tz * TILE, TILE, city->regionId == "san-francisco"); !bores.empty()) geo::borecut::mesh(db, bores, -1e9);   // (it hung in the tubes)
         if (!db.indices.empty()) { Part p; p.name = "ground:distant:" + key; p.mat = "road:grass"; p.pri = PRI_DISTANT; p.d = pack(db, false); out.parts.push_back(std::move(p)); need(out, "roads/grass", "/public/roads/grass.png"); }
       }
       int gi = 0;
@@ -1047,7 +1059,7 @@ struct GroundBuilder {
     try { people.tile(key, tx, tz, out); } catch (const std::exception& e) { out.error += std::string(" people ") + key + ": " + e.what(); }
     try { entertainers.tile(key, tx, tz, out); } catch (const std::exception& e) { out.error += std::string(" entertainers ") + key + ": " + e.what(); }
     LMS("entertainers");
-    try { const size_t n0 = out.parts.size(); signs.tile(key, tx, tz, out); if (out.parts.size() > n0) need(out, SignsBuilder::atlasKey(), SignsBuilder::atlasPath()); for (size_t i = n0; i < out.parts.size(); i++) if (startsWith(out.parts[i].mat, "shopLm:")) { need(out, SignsBuilder::atlasKeyLm(), SignsBuilder::atlasPathLm()); break; } } catch (const std::exception& e) { out.error += std::string(" signs ") + key + ": " + e.what(); }
+    try { const size_t n0 = out.parts.size(); signs.tile(key, tx, tz, out); if (out.parts.size() > n0) need(out, SignsBuilder::atlasKey(), SignsBuilder::atlasPath()); for (size_t i = n0; i < out.parts.size(); i++) if (startsWith(out.parts[i].mat, "shopLm:")) { need(out, SignsBuilder::atlasKeyShop(), SignsBuilder::atlasPathShop()); break; } } catch (const std::exception& e) { out.error += std::string(" signs ") + key + ": " + e.what(); }
     LMS("signs");
     try { const size_t n0 = out.parts.size(); quick.tile(key, out); for (size_t i = n0; i < out.parts.size(); i++) if (out.parts[i].mat == "metroSign") { need(out, "metrosign", "/port/assets/metrosign.png", true); break; } } catch (const std::exception& e) { out.error += std::string(" quickmarks ") + key + ": " + e.what(); }
     LMS("quickmarks");
@@ -1128,6 +1140,7 @@ struct GroundMats {
     return "";
   }
 
+  static std::string settsDef() { return "#define SETTS " + std::to_string(gq::cfg().setts) + "\n"; }
   Ref<ShaderMaterial> get(const Part& p) {
     if (p.mat == "furniture") return Ref<ShaderMaterial>();   // (its own: furniture_port.cpp)
     if (p.special) { if (p.sh && !L) L = p.sh; if (p.special == 2) return Ref<ShaderMaterial>(); }
@@ -1146,8 +1159,11 @@ struct GroundMats {
       if (trail) defs += trailDefs(surface);
       if (variant == "layer:corridor") defs += paris ? "#define PAVE 2\n" : "#define PAVE 1\n";
       if (carriage) defs += paris ? "#define KERB 2\n" : "#define KERB 1\n";
-      if (surface == "asphalt" && carriage) defs += "#define ASPHALT 1\n";
-      if (surface == "cobblestone" && (variant.empty() || carriage)) defs += "#define COBBLE 1\n";
+      if (surface == "asphalt" && carriage) defs += gq::cfg().mobile ? "#define ASPHALT 1\n" : "#define ASPHALT 1\n#define ROAD_DETAIL 2\n";
+      if (variant == "layer:corridor") defs += settsDef() + (gq::cfg().mobile ? "" : "#define ROAD_DETAIL 2\n");
+      const bool square_ = variant.rfind("layer:square-", 0) == 0;
+      if (surface == "cobblestone" && variant != "layer:corridor") defs += "#define COBBLE 1\n" + settsDef();
+      if (surface == "brick" && (variant.empty() || carriage || square_ || trail)) defs += "#define COBBLE 1\n#define ST_KIND 6\n" + settsDef();
       // road-material.ts:939 GRASS_DETAIL / GRASS_GROUND: the base ground (surface grass, no variant; the distant ground's too) is grass-glsl.ts unkempt grass
       const int gd = gq::cfg().grass;
       const bool grassGround = surface == "grass" && variant.empty() && gd > 0;
@@ -1169,7 +1185,7 @@ struct GroundMats {
       const int gd = gq::cfg().grass;
       const std::string gdef = "#define GRASS_DETAIL " + std::to_string(gd) + "\n";
       const int ltSite = ground ? -1 : 2; const std::string lt = litter ? litter->defines(ltSite, false) : "#define LITTER_SITE " + std::to_string(ltSite) + "\n"; if (litter) litter->bind(m, ltSite, false);
-      m->set_shader(shaderFor("facade-material", ground ? gdef + (gd > 0 ? "#define GRASS_AREAS 1\n" : "") + "#define PLAZA_AREAS 1\n" + lt : gdef + lt, k.layer, false, false));
+      m->set_shader(shaderFor("facade-material", ground ? gdef + (gd > 0 ? "#define GRASS_AREAS 1\n" : "") + "#define PLAZA_AREAS 1\n" + settsDef() + lt : gdef + lt, k.layer, false, false));
       m->set_shader_parameter("wallTex", texOf("walls/" + geo::wallPageOf("brutalist")));
       if (atlas.is_valid()) m->set_shader_parameter("atlasTex", atlas);
       m->set_shader_parameter("stoneKind", 0.0f); m->set_shader_parameter("pageCourses", 0.0f);
@@ -1235,7 +1251,7 @@ struct GroundMats {
       look(m);
     } else if (startsWith(p.mat, "shopLm:")) {  // the drawn shopfronts' signs (geo/shop_signs.hpp): the same shader on the landmarks' glyph page, which has more letterings
       m->set_shader(shaderRaw("signs-port", "unshaded, cull_back, depth_draw_opaque, fog_disabled"));
-      m->set_shader_parameter("glyphs", texOf(SignsBuilder::atlasKeyLm())); m->set_shader_parameter("ink", Vector3(1, 1, 1)); m->set_shader_parameter("range", (float)gq::cfg().signRange);
+      m->set_shader_parameter("glyphs", texOf(SignsBuilder::atlasKeyShop())); m->set_shader_parameter("sdf", 10.0f); m->set_shader_parameter("ink", Vector3(1, 1, 1)); m->set_shader_parameter("range", (float)gq::cfg().signRange);
       look(m);
     } else if (startsWith(p.mat, "shopSign:")) {  // signs.ts: the board's tint and the lettering's ink (shaders/port/signs-port.gdshaderinc; signs_port.cpp)
       const bool cull = p.mat.back() == 'c';
@@ -1249,10 +1265,11 @@ struct GroundMats {
       Ref<Shader> sh; sh.instantiate();
       sh->set_code("shader_type spatial;\nrender_mode unshaded, blend_mix, cull_disabled, depth_draw_never, fog_disabled;\n#define TRACED_DONE 1\nvarying vec3 tW; void vertex() { tW = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz * vec3(1.0, 1.0, -1.0); }\nvoid fragment() { vec3 fn = normalize(cross(dFdy(tW), dFdx(tW))), v = normalize(tr_eye - tW); if (dot(fn, v) < 0.0) fn = -fn; float F = 0.05 + 0.95 * pow(1.0 - max(dot(fn, v), 0.0), 5.0); ALBEDO = tr_air(mix(tr_ambient(tW, fn) * 0.6, tr_mirror(tW + fn * 0.1, reflect(-v, fn)), F / max(F, 0.14)), tW); ALPHA = max(F, 0.14); }\n");
       m->set_shader(sh);
-    } else if (p.mat == "tunnelUnlit") {  // render/tunnels.ts:561 the tunnel's own lamplight: the baked vertex colours, as written (display space)
-      Ref<Shader> sh; sh.instantiate();
-      sh->set_code("shader_type spatial;\nrender_mode unshaded, cull_back, fog_disabled;\nvoid fragment() { vec3 c = clamp(COLOR.rgb, 0.0, 1.0); ALBEDO = c * (c * (c * 0.305306011 + 0.682171111) + 0.012522878); }\n");
-      m->set_shader(sh);
+    } else if (p.mat == "underLamp") {
+      m->set_shader(shaderRaw("under-lamp-port", "unshaded, cull_back, fog_disabled"));
+    } else if (p.mat == "tunnelUnlit") {  // the inside of a tunnel's tube lights itself (shaders/tunnel-port.gdshaderinc); the tag: where its lamps hang
+      m->set_shader(shaderRaw("tunnel-port", "unshaded, cull_back, fog_disabled"));
+      float a = 4, b = 4, h = 1.3f, w = 0; std::sscanf(p.tag.c_str(), "%f,%f,%f,%f", &a, &b, &h, &w); m->set_shader_parameter("tunLamps", Vector4(a, b, h, w));
     } else if (p.mat == "lampGlow") {  // render/lamp-glow.ts material(): additive, no depth write
       lamps::material(m);
     } else if (p.mat == "cartoonInst") {  // cemeteries.ts: cartoonMaterial (instanced): INSTANCE_CUSTOM is instColor (recolour where the vertex alpha is 1)
@@ -1260,9 +1277,12 @@ struct GroundMats {
       m->set_shader_parameter("stone", 0.0f); m->set_shader_parameter("flood", 0.0f); m->set_shader_parameter("marine", 0.0f);
       m->set_shader_parameter("rockTex", texOf("rock"));
       look(m);
+    } else if (p.tag == "paint") {  // the marks on the street: they wear off, and lie on the setts (shaders/road-paint.gdshaderinc)
+      m->set_shader(shaderFor("road-paint", layerPullDefs() + settsDef(), true, true, false)); m->set_shader_parameter("wetness", (float)lk::state().WETNESS); look(m);
     } else {  // cartoonStatic / cartoonDeck / cartoonLandmark / cartoonLandmarkPlain / cartoonBridge / cartoonQuay / cartoonTunnelFace
       const bool lm = p.mat == "cartoonLandmark" || p.mat == "cartoonLandmarkPlain" || p.mat == "cartoonBridge";
       m->set_shader(shaderFor("cartoon-material-static", "", k.layer, false, p.mat != "cartoonDeck"));  // the decks are double sided (city.ts:6396)
+      m->set_shader_parameter("deckLook", p.mat == "cartoonDeck" || p.mat == "cartoonBridge" ? 1.0f : 0.0f);
       m->set_shader_parameter("stone", (p.mat == "cartoonLandmark" || p.mat == "cartoonBridge" || p.mat == "cartoonQuay") ? 1.0f : 0.0f);
       m->set_shader_parameter("flood", lm ? 1.0f : 0.0f);
       m->set_shader_parameter("marine", p.mat == "cartoonBoat" ? 1.0f : 0.0f);

@@ -6,6 +6,8 @@
   python3 port/tools/ml1-live.py shaders --at=NAME       sends the shaders, bakes and swaps them in
   python3 port/tools/ml1-live.py do|go|who|log … --at=NAME   as live.py          … build --at=NAME: only send and build
   python3 port/tools/ml1-live.py stop --at=NAME | status | clean --at=NAME (removes the folder)
+  python3 port/tools/ml1-live.py studio out.jpg "landmark:cityHall bearing=90" "statue:…" "boat:peniche" --at=NAME [GP_TIME=day,night]   one thing on a plain ground, in seconds (tools/studio_mac.py)
+  python3 port/tools/ml1-live.py list landmark|statue|boat [word]     what they are called
 NAME is a folder of your own there (/scratch/ce/game/NAME: sources, build, games), so nobody else's edits reach a build before you send them again. Two cities open in one folder: say --city=.
 --only=geo/a.hpp,godot/src/b.cpp sends just those files (someone else's half-made edit then stays out); --no-build starts what is built."""
 import os, re, shlex, subprocess, sys, tempfile
@@ -29,8 +31,8 @@ def rsync(*args):
     r = subprocess.run(['rsync', '-e', 'ssh -o BatchMode=yes', *args], capture_output=True, text=True)
     if r.returncode not in (0, 23, 24): sys.exit('rsync: ' + r.stderr[-800:])   # (23, 24: a file went away meanwhile, someone is editing)
 name = opt.get('at') or os.environ.get('ML1_NAME', '')
-if a[0] != 'status' and not re.fullmatch(r'[A-Za-z0-9_-]+', name): sys.exit('say --at=NAME: your own folder on ml1')
-if name in ('share', 'cc', 'shaders'): sys.exit('that name is taken')
+if a[0] not in ('status', 'list') and not re.fullmatch(r'[A-Za-z0-9_-]+', name): sys.exit('say --at=NAME: your own folder on ml1')
+if name in ('share', 'cc', 'shaders', 'texcache', 'line'): sys.exit('that name is taken')
 D = f'{R}/{name}'; P = f'{D}/port'
 SRC = ['geo', 'godot', 'engine', 'shaders', 'tune', 'tools', 'assets']
 def send():
@@ -51,7 +53,7 @@ def data(city):
     rsync('-aL', '--exclude=/public/img2glb/test*', f'{KITS}/assetkit/public', f'{HOST}:{SH}/kits/assetkit/'); rsync('-aL', f'{KITS}/avatarkit/public', f'{HOST}:{SH}/kits/avatarkit/'); rsync('-aL', f'{KITS}/avatarkit/src/body', f'{HOST}:{SH}/kits/avatarkit/src/')
     if city: rsync('-aL', f'{W}/public/cities/{city}', f'{HOST}:/scratch/ce/public/cities/')
 FAR = f'ssh -i {TOOLS}/builder_key -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=5 -o ServerAliveInterval=15 -o UserKnownHostsFile={TOOLS}/builder_known dfeldman@builder.internal'   # takes files to compile (tools/far-cc.sh, tools/cc.py)
-ENV = f'export CC_FAR="{FAR}" PATH={TOOLS}/bin:$PATH CC_DIR={R}/cc CC_JOBS={JOBS} SOKOL_SHDC={TOOLS}/shdc/sokol-shdc ENGINE_KITS={SH}/kits'
+ENV = f'export CC_FAR="{FAR}" PATH={TOOLS}/bin:$PATH CC_DIR={R}/cc CC_JOBS={JOBS} SOKOL_SHDC={TOOLS}/shdc/sokol-shdc ENGINE_KITS={SH}/kits GP_TEXCACHE={R}/texcache GP_TEXROOT={D}'   # (one cache of packed pictures for all folders: a first start need not pack them again)
 def build():
     out = ssh(f'''{ENV}; cd {P} && mkdir -p build/traced && {TOOLS}/cmake/bin/cmake -S engine -B build/traced -DGL_SYS={TOOLS}/sys -DENGINE_NOREPO=ON -DCMAKE_C_COMPILER={TOOLS}/bin/clang -DCMAKE_CXX_COMPILER={TOOLS}/bin/clang++ > build/cmake.txt 2>&1 || {{ tail -20 build/cmake.txt; exit 1; }}
 printf '#!/bin/sh\\nexec {P}/build/traced/cityride --repo={D} "$@"\\n' > build/traced/run && chmod +x build/traced/run
@@ -119,6 +121,7 @@ def box(what, *cmd, env=''):
 def live(args, quiet=False):
     at = [f'--at={opt["city"]}'] if opt.get('city') else []; return ssh(f'{ENV}; export LIVE_BIN={P}/build/traced/run; cd {P} && python3 tools/live.py ' + ' '.join(shlex.quote(x) for x in args + at), quiet)
 if a[0] == 'status': box('status')
+elif a[0] in ('studio', 'list'): import studio_mac; studio_mac.main(globals())
 elif a[0] == 'build': send(); build()
 elif a[0] == 'start':
     if 'no-build' not in opt: send(); data(a[1]); build()

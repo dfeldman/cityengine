@@ -31,6 +31,7 @@
 #include "rotors_port.h"
 #include "sky_port.h"
 #include "statues_port.h"
+#include "studio_port.h"
 #ifdef __EMSCRIPTEN__
 #include <emscripten.h>
 #endif
@@ -80,7 +81,7 @@ static void startRide(const std::map<std::string, std::string>& o) {
   if (has("no-lod")) r->set_lod(false); if (has("lod")) { r->set_lod(true); r->set_lod_threshold(num(o.at("lod"))); }
   r->set_traffic_level(has("traffic") ? (int)num(o.at("traffic")) : options::traffic(r->get_traffic_level())); r->set_crowd_level(has("crowd") ? (int)num(o.at("crowd")) : options::crowd(r->get_crowd_level()));
   r->set_steering((int)settings::get("steering", 0.0)); r->set_energy(!A.test && mode_ == "couch"); ui::size(settings::get("hud.size", 1.0)); ui::opacity(settings::get("hud.opacity", 0.8)); jobs::init(r); menu::init(r); toursInit(r, has("tour") ? o.at("tour") : "");
-  s.sky->set_city(r->get_city()); s.sky->build(); s.wall0 = now(); r->start(); options::started();
+  s.sky->set_city(r->get_city()); s.sky->build(); s.wall0 = now(); if (studio::on()) { auto* st = new StudioPort(); st->set_name("StudioPort"); s.main->add_child(st); st->start(s.port->get_repo_root().s, r->get_city().s); s.noHud = true; } else r->start(); options::started();   // (GP_STUDIO=1: one thing on a plain ground, studio_port.h)
 }
 std::string playMode() { return mode_; }
 void setPlayMode(const std::string& m) { mode_ = m; settings::set("mode", m); if (s.ride) { s.ride->set_mode(m); s.ride->set_energy(!A.test && m == "couch"); } }
@@ -165,6 +166,7 @@ static void begin() {
 static bool again = false; static std::string againCity;
 void whoStep(const std::string& spec) { if (s.ride) who(s.ride, spec); }
 void goStep(double x, double z) { if (s.ride) std::printf("GO %.0f,%.0f %s\n", x, z, s.ride->go_to_xz(x, z) ? "ok" : "no street"); }
+void studioStep(const std::string& spec) { A.uncap = true; if (!studio::now() || !studio::now()->set(spec)) std::printf("STUDIO-ERROR cannot read \"%s\"\n", spec.c_str()); }
 bool look(const std::string& spec) {
   if (!s.ride) return false; auto& L = s.ride->lookCam; if (spec == "off") { L.on = false; return true; } L.car = 0; L.y = NAN; std::stringstream in(spec); std::string kv, named; int nth = 0;
   const std::map<std::string, double*> K = {{"x", &L.x}, {"y", &L.y}, {"z", &L.z}, {"aim", &L.aim}, {"dist", &L.dist}, {"bearing", &L.bearing}, {"up", &L.up}, {"fov", &L.fov}, {"car", &L.car}};
@@ -228,7 +230,7 @@ void start(int argc, char** argv) {
 bool step(double dt) {
   { static int n = 0; if (++n % 30 == 0) tune::poll(tuneRead); }
   if (film::on()) dt = film::before(s.ride, dt); if (again) renew(); followStep(s.ride); ui::frame(); SceneTree* t = SceneTree::get(); t->root->set_size(Vector2i(A.w, A.h)); const uint64_t u0 = Time::get_singleton()->get_ticks_usec(); t->process(dt); const double stepMs = (Time::get_singleton()->get_ticks_usec() - u0) / 1000.0;
-  frameTimes(dt, stepMs, s.rideSmoke > 0 && s.n > 1); if (A.mode != HEADLESS) { toolsStep(dt); if (s.rideMode && !A.test && !packing) loadingStep(s.ride, dt); }
+  frameTimes(dt, stepMs, s.rideSmoke > 0 && s.n > 1); if (A.mode != HEADLESS) { toolsStep(dt); if (s.rideMode && !A.test && !packing && !studio::on()) loadingStep(s.ride, dt); }
   if (packing) packStep(); else if (s.rideMode) rideStep(); else flyStep(dt); settings::step(); if (s.rideMode && s.ride) options::tick(dt, stepMs + eng::stats.cpuMs, s.ride->is_ready() && !loadingUp() && !mapOn() && !s.ride->get_paused() && !film::on());
   if (s.framesAfter > 0 && ++s.framesAfter == 8) s.pendingShot = s.shot;
   return !t->quitting;

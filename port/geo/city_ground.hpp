@@ -13,6 +13,7 @@
 #include "city_state.hpp"
 #include "clip_mesh.hpp"
 #include "refine_walls.hpp"
+#include "setts.hpp"
 #include "shore.hpp"
 #include "tile_build.hpp"
 
@@ -308,7 +309,10 @@ inline void buildAreas(City& c, TileBuild& T) {
     else if (wet) tint = WET_ROCK;
     else { tintId = AREA_TINT(a.kind); tint = *tintId; }
     double pz = 0;
-    if (a.kind == "paved" && !hasSurface && !a.brick && !walkInGarden) pz = a.tint && FACADE_DETAIL != 0 ? PLAZA_TYPE_slabs : plazaType(paris, aring);
+    const int laid = a.kind == "paved" && !hasSurface && !a.brick ? setts::square(c, aring) : -1;   // setts, as OpenStreetMap has them (setts.hpp)
+    if (laid >= 0) { pz = PLAZA_TYPE_setts; tint = PARIS_SQUARE; tint[2] = setts::code(laid); }
+    else if (setts::ON && FACADE_DETAIL != 0 && a.kind == "paved" && a.brick && !hasSurface) { pz = PLAZA_TYPE_setts; tint[2] = setts::code(6); }
+    else if (a.kind == "paved" && !hasSurface && !a.brick && !walkInGarden) pz = a.tint && FACADE_DETAIL != 0 ? PLAZA_TYPE_slabs : plazaType(paris, aring);
     GrassArea ga; ga.kind = a.kind; ga.beds = a.beds; ga.brick = a.brick; ga.surface = a.surface;
     double kind = grassKind(ga, tintId);
     if (kind == 0) kind = pz != 0 ? plazaCode(pz) : 0;
@@ -316,7 +320,11 @@ inline void buildAreas(City& c, TileBuild& T) {
     for (const Flat& h : a.holes) rings.push_back(ringOf(h));
     capPolygonWithHoles(*into, rings, 0.02, tint, kind, a.kind == "sand" || hasSurface ? 1 : a.kind == "paved" && paris ? 24 : 2.4,
                         a.kind == "sand" ? jsMin(AREA_MAX_EDGE, SAND_MAX_EDGE) : AREA_MAX_EDGE);
+    if (pz == PLAZA_TYPE_setts && laid < 0 && !a.brick && setts::ON) { const int k = std::fmod(std::fabs(aring[0].x * 0.37 + aring[0].z * 0.73), 1.0) < setts::ARC_SHARE ? 2 : 3; for (size_t v = base; v < into->positions.size() / 3; v++) into->colors[v * 4 + 2] = setts::code(k); }
+    if (hasSurface && *a.surface == "cobblestone" && setts::ON) { layPlazaUvs(*into, base, aring); for (size_t v = base; v < into->positions.size() / 3; v++) into->colors[v * 4 + 2] = setts::code(setts::street(c, aring[0].x, aring[0].z)); }
+    if (hasSurface && *a.surface == "brick" && setts::ON) layPlazaUvs(*into, base, aring);
     if (pz != 0) layPlazaUvs(*into, base, aring);
+    if (pz == PLAZA_TYPE_setts && setts::ON) setts::nearUvs(*into, base);
     // DRY GROUND (city.ts:4117): dryZones are set by the game
     if ((a.kind == "grass" || a.kind == "park" || a.kind == "wood") && !c.dryZones.empty()) {
       const size_t n = into->positions.size() / 3;
@@ -360,9 +368,12 @@ inline void buildAreas(City& c, TileBuild& T) {
     const Ring piece = clipToBox(gr, bx0, bz0, bx0 + TILE, bz0 + TILE);
     if (piece.size() < 3) continue;
     const size_t pb = T.areas.positions.size() / 3;
-    const double pz = plazaType(paris, gr);
+    double pz = plazaType(paris, gr);
+    const int laid = pz != 0 ? setts::square(c, piece) : -1;
+    if (laid >= 0) pz = PLAZA_TYPE_setts;
     capPolygonWithHoles(T.areas, {piece}, 0.035, *AREA_TINT("paved"), pz != 0 ? plazaCode(pz) : 0, 2.4, AREA_MAX_EDGE);
     if (pz != 0) layPlazaUvs(T.areas, pb, gr);
+    if (pz == PLAZA_TYPE_setts && setts::ON) { for (size_t v = pb; v < T.areas.positions.size() / 3; v++) T.areas.colors[v * 4 + 2] = setts::code(laid >= 0 ? laid : 2); setts::nearUvs(T.areas, pb); }
   }
   // S3 (city.ts:4171): BAND 1, the rip-rap revetment along a mapped seawall, only in a tile that has SAND in it
   {

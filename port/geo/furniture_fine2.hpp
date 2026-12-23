@@ -156,6 +156,17 @@ inline void treePit(Piece& m, bool guard) {
   if (!guard) return; const double r = .36; for (int k = 0; k < 6; k++) { const double a = 2 * M_PI * k / 6 + M_PI / 6, c = std::sin(a), s = std::cos(a); m.bar({{c * r, .01, s * r}, {c * r, .8, s * r}, {c * r, 1.55, s * r}, {c * (r + .05), 1.66, s * (r + .05)}, {c * (r + .11), 1.70, s * (r + .11)}}, {s, 0, -c}, .024, .010, ir, 3); if (m.near()) for (int j = 0; j < 2; j++) { const double b = a + (j + 1) * M_PI / 9; m.tube({{std::sin(b) * r, .35, std::cos(b) * r}, {std::sin(b) * r, 1.52, std::cos(b) * r}}, .006, ir, 6, 1); } }
   for (double y : {.35, 1.0, 1.52}) m.bar(round({0, y, 0}, {0, 1, 0}, r + .008, m.near() ? 24 : 8), {0, 1, 0}, .028, .008, ir, 1);
 }
+/** a street tree's open bed: earth and bark chips, a little heaped, in an edge that stands over the paving: a steel angle (0), granite setts (1) or bricks on end (2); half: its half side, m */
+inline void treeBed(Piece& m, int edge, double half) {
+  Dice d{0x7e1u + (uint32_t)edge * 5501u}; const Mat soil = m.look(SOIL, .115, .082, .058); const int n = m.near() ? 10 : 3; std::vector<P3> g; for (int j = 0; j <= n; j++) for (int i = 0; i <= n; i++) { const double x = 2. * i / n - 1, z = 2. * j / n - 1; g.push_back({x * half, .014 + .040 * (1 - x * x) * (1 - z * z) + (m.near() ? .012 * d() : 0), z * half}); }
+  m.sheet(g, n + 1, n + 1, false, soil);
+  if (m.near()) { const double C[5][3] = {{.24, .15, .09}, {.33, .21, .13}, {.17, .11, .075}, {.42, .29, .19}, {.28, .20, .15}}; Mat k[5]; for (int i = 0; i < 5; i++) k[i] = m.look(SOIL, C[i][0], C[i][1], C[i][2]);
+    for (int i = 0; i < 420; i++) { const double x = (d() * 2 - 1) * .96, z = (d() * 2 - 1) * .96, a = d() * 6.2832, l = .014 + .026 * d(), w = .006 + .009 * d(), y = .026 + .040 * (1 - x * x) * (1 - z * z) + .010 * d(), t = (d() - .5) * .7; const P3 c{x * half, y, z * half}, u{std::cos(a) * l, t * l, std::sin(a) * l}, s{-std::sin(a) * w, (d() - .5) * w, std::cos(a) * w}; m.face(c - u - s, c + u - s * .7, c + u * .9 + s, c - u + s * .8, moto::unit(P3{-std::cos(a) * t, 1, -std::sin(a) * t}), k[i % 5]); } }
+  for (int q = 0; q < 4; q++) { const size_t k0 = m.v.size();
+    if (edge == 0) m.block({0, .022, half}, half + .006, .030, .006, .002, m.look(IRON, .085, .075, .070));
+    else { const double w = edge == 1 ? .13 : .075; const int c = m.near() ? (int)std::round(2 * half / w) : 1; for (int i = 0; i < c; i++) { const double s = 2 * half / c, v = d(); const Mat st = edge == 1 ? m.look(STONE, .46 + .12 * v, .45 + .12 * v, .43 + .11 * v) : m.look(STONE, .42 + .14 * v, .20 + .07 * v, .14 + .05 * v); m.block({-half + s * (i + .5), .018 + .008 * d(), half + .045}, s / 2 - (m.near() ? .004 : 0), .034, .048, m.near() ? .006 : 0, st); } }
+    m.turn(k0, q * M_PI / 2); }
+}
 /** the glass bank's bell, 1.5 m across and 1.75 high: moulded green, two round mouths with their brushes, a white notice on +x, lifting eyes; the foot is concrete */
 inline void glassBell(Piece& m) {
   const Mat g = m.look(PLASTIC, .085, .22, .145), dk = m.look(PLASTIC, .015, .015, .015), w = m.look(PAINTED, .85, .86, .82), st = m.look(STEEL, .5, .5, .5), gn = m.look(PAINTED, .15, .42, .20); m.turned({0, 0, 0}, {{0, .74}, {.06, .76}, {.10, .76}, {.12, .72}}, 32, g); m.turned({0, 0, 0}, {{.12, .715}, {.14, .73}, {.45, .725}, {.48, .705}, {1.02, .69}, {1.05, .71}, {1.12, .71}, {1.15, .685}, {1.35, .665}, {1.50, .60}, {1.62, .48}, {1.70, .30}, {1.73, .16}, {1.75, .10}, {1.76, 0}}, 32, g);

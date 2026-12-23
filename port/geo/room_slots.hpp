@@ -27,6 +27,8 @@ TUNE(double, HALL_WALL, 8.0);          // m of wall a hall needs, and a mall's o
 TUNE(double, STORE_WALL, 12.0);
 TUNE(double, STORE_AREA, 900.0);       // m2 of ground: less, and what the map calls a mall is a shop in one; a theatre
 TUNE(double, THEATRE_AREA, 200.0);
+/** a wall whose ground storey keeps its style's own tall glass between the real shops (facade.hpp planWall): a hall is behind it */
+inline bool grand(uint8_t use, double wall, const std::string& ground) { using namespace building_use; return use == Mall || use == Store ? wall >= STORE_WALL : use == Theatre ? wall >= HALL_WALL : use == Office && ground == "glazed" && wall >= HALL_WALL; }
 /** the use, where the building is large enough for it */
 inline uint8_t fitting(uint8_t use, double area) { using namespace building_use; return ((use == Mall || use == Store) && area < STORE_AREA) || (use == Theatre && area < THEATRE_AREA) ? (uint8_t)Unknown : use; }
 TUNE(double, OPEN_BAY, 0.24);          // San Francisco's bay windows
@@ -65,7 +67,7 @@ struct Wall {
     stairs = use == building_use::Homes && storeys >= 3 && bays >= 4 && !s->stairs.empty() && unit(seed ^ 0x51u) < STAIRS; stairBay = 1 + (int)(unit(seed ^ 0x52u) * std::max(1, bays - 2));
   }
   static int of(const std::vector<int>& v, uint32_t h) { return v.empty() ? -1 : v[mix(h) % v.size()]; }
-  int hall(double wall) const { if (wall < (use == building_use::Mall || use == building_use::Store ? STORE_WALL : HALL_WALL)) return -1; const auto& v = s->halls[use < 14 ? use : 0]; return v.empty() || unit(seed ^ 0x61u) > HALLS ? -1 : of(v, seed ^ 0x62u); }
+  int hall(double wall) const { if (wall < (use == building_use::Mall || use == building_use::Store ? STORE_WALL : HALL_WALL)) return -1; const auto& v = s->halls[use < 14 ? use : 0]; return v.empty() || (use != building_use::Mall && use != building_use::Store && use != building_use::Theatre && unit(seed ^ 0x61u) > HALLS) ? -1 : of(v, seed ^ 0x62u); }
   /** is glass this tall at the foot a hall's? */
   bool tall(double h) const { using namespace building_use; return h >= HALL_CELL || (h >= HALL_CELL_USE && (use == Theatre || use == Mall || use == Store || use == Hotel || use == Church || use == Museum)); }
   /** a window from x0 to x1 on this storey, the b-th of it; ground: on the ground storey; shut: too near a corner */

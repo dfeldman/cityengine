@@ -22,6 +22,8 @@ class Litter {
   static double num(const geo::Json& j, const char* k, double d) { const geo::Json* v = j.find(k); return v && v->type == geo::Json::Num ? v->n : d; }
  public:
   bool on = false; long splats = 0;
+  double leafSeason() const { return on ? base.z : 0.4; }   // the city's share of leaves x the month's
+  double fallOfForm(int form) const { const auto it = fallOf.find(geo::veg::formOf(form)); return it == fallOf.end() ? 0.6 : it->second; }
   /** `tagSheet` as painted (row 0 at v 0) */
   void init(const geo::Json& j, const std::string& region, const geo::LatLon& origin, const godot::Ref<godot::Image>& tagSheet, int month = -1) {
     using namespace godot; if (month < 0) { const std::time_t t = std::time(nullptr); month = std::localtime(&t)->tm_mon; }

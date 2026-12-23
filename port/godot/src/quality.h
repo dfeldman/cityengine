@@ -54,7 +54,11 @@ struct Cfg {
   int rayFar = 1;               // 0: no third ring of shadow
   int rayMirrorFar = 1;         // 0: mirrors show the city only within RAY_NEAR metres, by short rays
   int rayBounce = 1;            // light bounced between the houses (0: one open sky everywhere)
+  int setts = 2;                // cobbles (shaders/setts.gdshaderinc): 2 real depth and own shadows near by, 0 the stones' colour, joints and leaning light only
   int rayScans = 1;             // scanned stone, plaster, zinc and paving on the surfaces
+  int rayScanPx = 1024;         // ... their pictures; read once, at the start
+  int rayGlass = 2;             // glass walls (shaders/glass.gdshaderinc): 2 all of it, 1 no rooms and no depth of frames, 0 also only the sky in them
+  int raySkyPx = 2048;          // the sky's picture, which mirrors and the eye read: how wide; read once, at the start
   int rayLamps = 1;             // lamps light what is round them at night (0: painted pools only)
   int msaa = 4;                 // Viewport.msaa_3d sample count: 0 off, 2, 4, 8 (mobile() overrides)
   int fxaa = 1;                 // Viewport.screen_space_aa FXAA after the 3D pass (0 off; owner 2026-12-18: on with MSAA, both tiers): catches what MSAA misses (shader discards, thin wires); costs a full-screen pass
@@ -191,9 +195,11 @@ inline Cfg mobile() {
   c.tramCap = 48; c.tramRange = 220; c.tramMainLine = 0;  // a Citadis is 4 cars, an LRV 2: ~10 trains' worth; the street cars are the ones the rider meets
   c.scale3d = 0.8;
   c.msaa = 2;                   // a tiler resolves MSAA in tile memory: 2x is nearly free on an iPhone GPU, 4x costs a wider tile (re-measure on device)
-  c.rayFar = 0; c.rayShadowPx = 1024; c.rayMirrorFar = 0;  // (guesses until measured on a phone)
+  c.rayGlass = 0; c.raySkyPx = 1024;
+  c.rayFar = 0; c.rayShadowPx = 1024; c.rayScanPx = 512; c.rayMirrorFar = 0;  // (guesses until measured on a phone)
   c.glowLevels = 0x0C;          // two mid levels only: 2 blur chains instead of 4
   c.shopInteriors = false;
+  c.setts = 0;
   c.grass = 1; c.grassNear = 0; // game.ts:513 the ultra tier's grass detail 1 (the simple set), and no near-field grass (game.ts:1180 desktop only)
   c.cliffBlockShare = 0.4;      // half the crags (10 tris each): the rock cells stay
   c.blobRange = 70;
@@ -228,8 +234,8 @@ inline bool setField(Cfg& c, const std::string& k, double v) {
   else if (k == "tramCap") c.tramCap = (int)v; else if (k == "tramRange") c.tramRange = v; else if (k == "tramMainLine") c.tramMainLine = (int)v;
   else if (k == "scale3d") c.scale3d = v; else if (k == "msaa") c.msaa = (int)v;
   else if (k == "steam") c.steam = v != 0; else if (k == "bags") c.bags = v != 0;
-  else if (k == "rayShadows") c.rayShadows = (int)v; else if (k == "rayShadowPx") c.rayShadowPx = (int)v; else if (k == "rayMirrors") c.rayMirrors = (int)v; else if (k == "rayMirrorReach") c.rayMirrorReach = v;
-  else if (k == "rayMirrorSteps") c.rayMirrorSteps = (int)v; else if (k == "rayFar") c.rayFar = (int)v; else if (k == "rayMirrorFar") c.rayMirrorFar = (int)v; else if (k == "rayBounce") c.rayBounce = (int)v; else if (k == "rayScans") c.rayScans = (int)v; else if (k == "rayLamps") c.rayLamps = (int)v;
+  else if (k == "rayShadows") c.rayShadows = (int)v; else if (k == "rayShadowPx") c.rayShadowPx = (int)v; else if (k == "rayScanPx") c.rayScanPx = (int)v; else if (k == "rayMirrors") c.rayMirrors = (int)v; else if (k == "rayMirrorReach") c.rayMirrorReach = v;
+  else if (k == "rayMirrorSteps") c.rayMirrorSteps = (int)v; else if (k == "rayFar") c.rayFar = (int)v; else if (k == "rayMirrorFar") c.rayMirrorFar = (int)v; else if (k == "rayBounce") c.rayBounce = (int)v; else if (k == "rayScans") c.rayScans = (int)v; else if (k == "rayLamps") c.rayLamps = (int)v; else if (k == "rayGlass") c.rayGlass = (int)v; else if (k == "raySkyPx") c.raySkyPx = (int)v;
   else if (k == "fxaa") c.fxaa = (int)v; else if (k == "alphaCover") c.alphaCover = (int)v; else if (k == "glow") c.glow = (int)v; else if (k == "grade") c.grade = (int)v; else if (k == "film") c.film = (int)v; else if (k == "vignette") c.vignette = (int)v; else if (k == "grain") c.grain = (int)v; else if (k == "glowIntensity") c.glowIntensity = v; else if (k == "glowStrength") c.glowStrength = v;
   else if (k == "glowThreshold") c.glowThreshold = v; else if (k == "glowThresholdNight") c.glowThresholdNight = v; else if (k == "glowBloom") c.glowBloom = v; else if (k == "glowRamp") c.glowRamp = v; else if (k == "glowLevels") c.glowLevels = (int)v;
   else if (k == "blobs") c.blobs = (int)v; else if (k == "blobRange") c.blobRange = v;
@@ -241,6 +247,7 @@ inline bool setField(Cfg& c, const std::string& k, double v) {
   else if (k == "murals") c.murals = v != 0;
   else if (k == "farClusters") c.farClusters = v != 0; else if (k == "farClusterMinH") c.farClusterMinH = v; else if (k == "balloons") c.balloons = v != 0; else if (k == "balloonRange") c.balloonRange = v; else if (k == "ferris") c.ferris = v != 0; else if (k == "ferrisRange") c.ferrisRange = v; else if (k == "ivy") c.ivy = v != 0; else if (k == "ivyRange") c.ivyRange = v;
   else if (k == "mosaicLift") c.mosaicLift = v;
+  else if (k == "setts") c.setts = (int)v;
   else if (k == "shopInteriors") c.shopInteriors = v != 0;
   else if (k == "grass") c.grass = (int)v; else if (k == "grassNear") c.grassNear = (int)v;
   else if (k == "boulders") c.boulders = v != 0;

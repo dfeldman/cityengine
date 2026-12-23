@@ -30,6 +30,8 @@
 #include "street_rules.h"
 #include "rain_port.h"
 #include "air_port.h"
+#include "leaves_port.h"
+#include "../../geo/greens.hpp"
 #include "eiffel_night_port.h"
 #include "beacon_port.h"
 #include "lamps_port.h"
@@ -422,7 +424,7 @@ struct RidePort::Impl {
   geo::twowheel::LeanTracks lean;  // two-wheelers.ts:121 each two-wheeler's heading and roll, for the lean into its turns
   std::vector<RideAt> ridePending;  // this frame's two-wheelers, their riders drawn after CrowdFleet::begin (which zeroes the frame's instances)
   bool ridersFitted = false;  // the machines rebuilt round the first rider body of each pose (two-wheelers.ts:153), once those bodies are baked
-  gp::Litter litter; Ref<Shader> litterSh;
+  gp::Litter litter; gp::Leaves leaves; Ref<Shader> litterSh;
   Ref<Shader> litterShader() { if (litterSh.is_null()) { litterSh.instantiate(); litterSh->set_code(String(("shader_type spatial;\nrender_mode unshaded, cull_back, depth_draw_opaque, fog_disabled;\n" + litter.defines(0, true) + "#include \"res://shaders/port/facade-material.gdshaderinc\"\n").c_str())); } return litterSh; }
   double feltFov = 0;   // speedlines.ts fovFor: the view opens with speed (degrees more)
   gp::Rain rain; gp::Air air; gp::SignalLamps lamps; gp::Beacon beacon; gp::EiffelNight eiffelNight; Node3D* simRoot = nullptr;
@@ -909,6 +911,7 @@ void RidePort::_job() {
       const std::string reg = idx["region"].type == geo::Json::Str && idx["region"].s == "paris" ? "paris" : "san-francisco";
       m.litter.init(geo::Json::parse(geo::cityReadFile(m.root + "/port/assets/litter/litter.json")), reg, {idx["origin"]["lat"].n, idx["origin"]["lon"].n}, tc::load(m.root + "/port/assets/litter/tags-" + reg + ".png", false));
     } catch (const std::exception& e) { UtilityFunctions::printerr(String("litter: ") + e.what()); }
+    geo::greens::root() = m.root;
     if (!m.simpleGround) { geo::ProfTimer pt("veg.init"); m.veg.init(m.buildCity, m.root); if (m.litter.on) m.veg.litter = &m.litter; if (!m.veg.error.empty()) UtilityFunctions::printerr(String("RidePort veg: ") + m.veg.error.c_str()); }
     // memory: the index's `legacy` block (quay walls, garden, water, walls: ~85% of a big index) is read at setup (terrain walls) and by the ground City, which
     // holds its own copy; the two CityData copies let theirs go
@@ -1324,8 +1327,8 @@ void RidePort::_process(double delta) {
       w.heightAt = [rc](double x, double z) { return rc->heightAt(x, z); };
       w.clearBehind = [rc](double x, double z, double dx, double dz, double want) {   // city.ts clearBehind: the chase camera stops short of a wall behind the rider
         const auto [cx, cz] = rc->tileOf(x, z); constexpr double STEP = 0.6, MARGIN = 0.9, LEAST = 2.2;
-        for (double d = STEP; d <= want; d += STEP) for (int tz = -1; tz <= 1; tz++) for (int tx = -1; tx <= 1; tx++) { const auto it = rc->buildingsIn.find(geo::tileKeyStr(cx + tx, cz + tz)); if (it == rc->buildingsIn.end()) continue;
-          for (const geo::PackedBuilding& b : it->second) if (!b.vault && b.minHeight.value_or(0) < 3 && geo::withinRing(b.ring, x + dx * d, z + dz * d, MARGIN)) return std::max(LEAST, d - STEP - 0.3); }
+        for (double d = STEP; d <= want; d += STEP) for (int tz = -1; tz <= 1; tz++) for (int tx = -1; tx <= 1; tx++) { const geo::TileData* td = rc->tileAt(geo::tileKeyStr(cx + tx, cz + tz)); if (!td) continue;   // (the rider's copy has no buildingsIn)
+          for (const geo::PackedBuilding& b : td->buildings) if (!b.vault && b.minHeight.value_or(0) < 3 && geo::withinRing(b.ring, x + dx * d, z + dz * d, MARGIN)) return std::max(LEAST, d - STEP - 0.3); }
         return want;
       };
       w.loading = [mp, this]() {
@@ -1488,6 +1491,7 @@ void RidePort::_process(double delta) {
     const Vector3 cp = cam->get_global_position(); m.rain.step(paused ? 0 : delta, cp.x, cp.y, -cp.z, lk::state().d.horizon, lk::state().NIGHT);
   }
   if (cam) { const Vector3 cp = cam->get_global_position(); m.litter.step(cp.x, -cp.z); }   // game.ts updateLeafMap
+  if (cam && m.simRoot) { const Vector3 cp = cam->get_global_position(); const double hd = m.haveOut ? m.out.pose.heading : 0; m.leaves.step(m.simRoot, paused ? 0 : delta, cp.x, -cp.z, m.haveOut, m.haveOut ? m.out.at.x : 0, m.haveOut ? m.out.at.z : 0, std::sin(hd), std::cos(hd), m.haveOut ? m.out.state.speed : 0, [&m](double x, double z) { return m.rideCity.heightAt(x, z); }); }   // fallen leaves (leaves_port.h)
   if (m.simRoot) { geo::CityData* rc = &m.rideCity; m.beacon.step(m.simRoot, jobs ? m.ddrv.get() : nullptr, [rc](double x, double z) { return rc->heightAt(x, z); }, paused ? 0 : delta); }   // game.ts:2183, :4062
   if (cam && m.simRoot && m.signals && m.traffic) { const Vector3 cp = cam->get_global_position(); m.lamps.step(m.simRoot, *m.signals, m.traffic->clock(), (double)Time::get_singleton()->get_ticks_usec() / 1e6, cp.x, -cp.z); }   // game.ts:1540
   if (m.traffic && steps > 0) {
@@ -1558,12 +1562,12 @@ void RidePort::_process(double delta) {
         if (m.boatFleet) m.boatFleet->tileOut((long)it->first.first * 100003L + it->first.second);
         if (m.skyLife) m.skyLife->tileOut((long)it->first.first * 100003L + it->first.second);
         if (m.trams) m.trams->tileOut((long)it->first.first * 100003L + it->first.second);
-        if (m.castF) m.castF->setDinerSeats((long)it->first.first * 100003L + it->first.second, {});   // people
+        if (m.castF) { m.castF->setDinerSeats((long)it->first.first * 100003L + it->first.second, {}); m.castF->setPosts((long)it->first.first * 100003L + it->first.second, {}); }   // people
         if (m.crowdF) m.crowdF->dropDinerSeats((long)it->first.first * 100003L + it->first.second);  // cafe-diners.ts dropTile
         gp::peopleDropTile(m.simRoot, (long)it->first.first * 100003L + it->first.second);
         gp::entDropTile(m.simRoot, (long)it->first.first * 100003L + it->first.second);  // street-entertainers.ts layer release
         if (m.farGround) m.farGround->tileOut(it->first.first, it->first.second);  // the far ground's cells come back where the tile's own ground went
-        m.lamps.drop(it->first.first, it->first.second); m.litter.drop(it->first.first, it->first.second); m.tiles.erase(it); m.unloaded++;
+        m.lamps.drop(it->first.first, it->first.second); m.litter.drop(it->first.first, it->first.second); m.leaves.drop(it->first.first, it->first.second); m.tiles.erase(it); m.unloaded++;
         break;
       }
     }
@@ -1582,7 +1586,7 @@ void RidePort::_process(double delta) {
         if (dist(k) > view_ring + gq::cfg().viewKeep) { std::lock_guard<std::mutex> lk(m.mu); m.claimed.erase(k); m.dropped++; continue; }
         for (auto& pg : t->pages) m.pageTex[pg.first] = ImageTexture::create_from_image(pg.second);
         m.gmats.addImages(t->extra.images);
-        m.litter.put(k.first, k.second, std::move(t->veg.fall)); m.lamps.put(k.first, k.second, std::move(t->extra.heads)); m.litTiles.insert(k); for (double id : t->extra.lit) m.litIds.insert(id);  // city.lit / litTiles: published for the signals (city.ts:3893)
+        m.leaves.put(k.first, k.second, std::move(t->veg.leaves), t->veg.fall); m.litter.put(k.first, k.second, std::move(t->veg.fall)); m.lamps.put(k.first, k.second, std::move(t->extra.heads)); m.litTiles.insert(k); for (double id : t->extra.lit) m.litIds.insert(id);  // city.lit / litTiles: published for the signals (city.ts:3893)
         m.curRoot = memnew(Node3D);
         m.curRoot->set_name(String::num_int64(k.first) + "_" + String::num_int64(k.second));
         add_child(m.curRoot);
@@ -1604,7 +1608,7 @@ void RidePort::_process(double delta) {
             const std::string page = geo::wallPageOf(md.style);
             std::string stone = page; if (stone.size() > 4 && stone.compare(stone.size() - 4, 4, "-far") == 0) stone.resize(stone.size() - 4);
             const Vector2 sp = stonePage(stone); const auto gl = glassLook(stone);
-            nm->set_shader_parameter("stoneKind", sp.x); nm->set_shader_parameter("pageCourses", sp.y);
+            nm->set_shader_parameter("stoneKind", sp.x); nm->set_shader_parameter("pageCourses", sp.y); nm->set_shader_parameter("wallStuff", geo::wallStuffOf(stone));
             nm->set_shader_parameter("glassMix", Vector4(gl[0], gl[1], gl[2], gl[3])); nm->set_shader_parameter("glassCoat", gl[4]);
             auto pt = m.pageTex.find(page);
             if (pt != m.pageTex.end()) nm->set_shader_parameter("wallTex", pt->second);
@@ -1643,9 +1647,10 @@ void RidePort::_process(double delta) {
         if (m.cars) m.cars->parkTile((long)k.first * 100003L + k.second, t.stalls);
         m.parkedTwos[(long)k.first * 100003L + k.second] = std::move(t.twos);
         if (m.boatFleet) m.boatFleet->tileIn((long)k.first * 100003L + k.second, k.first, k.second, std::move(t.waters));
+        if (m.skyLife) { for (const auto& b : t.extra.benches) t.sky.bench(b.model, b.x, b.z, b.heading); for (const auto& s : t.extra.seats) t.sky.low.push_back({s.x, 0, s.z, false}); }   // the pigeons' benches and cafes
         if (m.skyLife) m.skyLife->tileIn((long)k.first * 100003L + k.second, k.first, k.second, std::move(t.sky));
         if (m.trams) m.trams->tileIn((long)k.first * 100003L + k.second, t.rails, t.tramStops);
-        if (m.castF) { std::vector<cityport::CastFleet::Seat> q; for (const auto& s : t.extra.seats) { cityport::CastFleet::Seat p; p.x = s.x; p.y = s.y; p.z = s.z; p.yaw = s.yaw; p.seat = (float)geo::terraces::SEAT_Y + .02f; p.front = .2f; p.back = -.178f; p.table = true; p.tx = s.tx; p.tz = s.tz; p.ty = (float)(s.ty - s.y) + .735f; q.push_back(p); } for (const auto& b : t.extra.benches) geo::cast::sitOn(b.model, b.x, b.z, b.heading, q); m.castF->setDinerSeats((long)k.first * 100003L + k.second, q); }   // people
+        if (m.castF) { std::vector<cityport::CastFleet::Seat> q; for (const auto& s : t.extra.seats) { cityport::CastFleet::Seat p; p.x = s.x; p.y = s.y; p.z = s.z; p.yaw = s.yaw; p.seat = (float)geo::terraces::SEAT_Y + .02f; p.front = .2f; p.back = -.178f; p.table = true; p.tx = s.tx; p.tz = s.tz; p.ty = (float)(s.ty - s.y) + .735f; q.push_back(p); } for (const auto& b : t.extra.benches) geo::cast::sitOn(b.model, b.x, b.z, b.heading, q); m.castF->setDinerSeats((long)k.first * 100003L + k.second, q); std::vector<geo::sim::StrollPost> ps; for (const auto& b : t.extra.posts) ps.push_back({b[0], b[1], b[2]}); m.castF->setPosts((long)k.first * 100003L + k.second, ps); }   // people
         if (m.crowdF) m.crowdF->setDinerSeats((long)k.first * 100003L + k.second, t.extra.seats);  // cafe-diners.ts setTile: the tile's taken chairs (an empty list clears a rebuilt tile's)
         gp::peopleSetTile(m.simRoot, (long)k.first * 100003L + k.second, t.extra.people);
         gp::entSetTile(m.simRoot, (long)k.first * 100003L + k.second, t.extra.entSpots);  // street-entertainers.ts layer build: the tile's acts

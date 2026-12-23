@@ -32,6 +32,9 @@
 #ifndef TRAIL
 #define TRAIL 0   // road-material.ts trailDefines: 0 none, else TRAIL_LOOK kind 1 asphalt, 2 earth, 3 gravel, 4 sand; with the TR_* looks below
 #endif
+const float LEAF_BAND = 0.30;   // m: leaves swept to the kerb lie this wide; how dense
+const float LEAF_MUCH = 0.75;
+const float LANE_GUTTER = 0.29;   // m: half the gutter down the middle of an old lane
 #ifndef TR_RAG
 #define TR_RAG 0.0   // TRAIL_LOOK.rag
 #endif
@@ -218,7 +221,7 @@ void vertex() {
 #if KERB > 0
   // (a carriageway's green carries whether its edge here is a real kerb, render/city.ts kerbFlag: g = r none, r + 0.25 kerb)
   vKerb = clamp((color.g - color.r) * 4.0, 0.0, 1.0);
-  vTint = bjs_v3(color.r);
+  vTint = vec3(color.r, color.r, color.b);   // (blue: the kind of setts, setts.gdshaderinc)
 #endif
 
   #if LAYER_PULL > 0
@@ -231,6 +234,15 @@ void vertex() {
   POSITION = bjs_pos;
 }
 
+#if COBBLE > 0 || PAVE > 0
+#include "./setts.gdshaderinc"
+#endif
+#if ASPHALT > 0 || PAVE > 0
+#include "./asphalt.gdshaderinc"
+#endif
+#if PAVE > 0
+#include "./pavement.gdshaderinc"
+#endif
 #if GRASS_GROUND > 0
 #include "./lawn.gdshaderinc"   // what lawns, meadows and verges are made of
 #ifndef COURTS
@@ -242,6 +254,9 @@ void vertex() {
 #endif
 void fragment() {
   vec3 gx_ = dFdx(vWorld), gy_ = dFdy(vWorld);
+#if COBBLE > 0 || ASPHALT > 0
+  vec2 ux_ = dFdx(vAcross), uy_ = dFdy(vAcross); vec2 rdLean = vec2(0.0), rdOff = vec2(0.0); float rdRough = 0.9, rdAo = 1.0, rdSun = 1.0, rdHigh = 1.0, rdOn = 1.0, rdStone = 0.0; vec3 rdU = vec3(1.0, 0.0, 0.0), rdV = vec3(0.0, 0.0, 1.0);
+#endif
   vec4 bjs_out = vec4(0.0);
 
   /*
@@ -475,6 +490,24 @@ void fragment() {
     }
   }
 
+#if COBBLE > 0 || ASPHALT > 0
+  {   // what the street is made of (setts.gdshaderinc, asphalt.gdshaderinc); all that follows lies on it
+    float det = ux_.x * uy_.y - uy_.x * ux_.y; det = abs(det) < 1e-12 ? 1e-12 : det; rdU = normalize((gx_ * uy_.y - gy_ * ux_.y) / det + vec3(1e-7, 0.0, 0.0)); rdV = normalize((gy_ * ux_.x - gx_ * uy_.x) / det + vec3(0.0, 0.0, 1e-7));
+    float hw = lanes > 0.5 && vHalf > 0.5 ? vHalf : 0.0, tk = 0.0, oily = 0.0, kb = 0.0;
+    if (hw > 0.0) { float rl = abs(across) / hw, n_ = max(1.0, floor(hw / 3.4 + 0.35)), lx = fract(rl * n_); tk = (1.0 - smoothstep(0.05, 0.16, min(abs(lx - 0.27), abs(lx - 0.73)))) * (0.45 + 0.55 * tr_noise(vec2(along * 0.13, floor(rl * n_) * 5.0 + 23.0))); oily = 1.0 - smoothstep(0.03, 0.13, abs(lx - 0.5)); kb = 1.0 - smoothstep(0.15, 1.1, hw - abs(across) - (KERB == 2 ? 0.5 : 0.3)); }
+#if COBBLE > 0
+#ifdef ST_KIND
+    int stK = ST_KIND;
+#else
+    float kc = (vTint.b - 0.46) / 0.004, kr = floor(kc + 0.5); int stK = kr > -0.5 && kr < 7.5 && abs(kc - kr) < 0.2 ? int(kr) : 0;
+#endif
+    vec3 en = normalize(vNormal), ev = normalize(eye - vWorld); StOut so = st_look(stK, vec2(across, along), ux_, uy_, vec3(dot(ev, rdU), dot(ev, rdV), dot(ev, en)), vec3(dot(tr_sunDir, rdU), dot(tr_sunDir, rdV), dot(tr_sunDir, en)), tk, kb);
+    base = pow(so.alb, vec3(1.0 / 2.2)); rdLean = so.lean; rdRough = so.rough; rdAo = so.ao; rdSun = so.sun; rdHigh = so.high; rdOff = so.off * so.near_; rdStone = 1.0 - so.tar;
+#else
+    AsOut ao_ = as_look(vec2(across, along), hw, 0.7 * length(fwidth(vRel.xz)), tk, oily, kb, vWorld.xz); base = pow(ao_.alb, vec3(1.0 / 2.2)); rdLean = ao_.lean; rdRough = ao_.rough;
+#endif
+  }
+#endif
 #if ROAD_DETAIL > 0
   if (lanes > 0.5 && vHalf > 0.5) {
     float rel = abs(across) / vHalf;
@@ -484,9 +517,8 @@ void fragment() {
     polish = 1.0 - smoothstep(0.05, 0.15, min(abs(lx - 0.27), abs(lx - 0.73)));
     float oil = (1.0 - smoothstep(0.03, 0.11, abs(lx - 0.5))) * (0.4 + 0.6 * vnoise(vec2(along * 0.4, rel * 3.0 + 5.0))) * marked;
     float gutter = smoothstep(0.78, 1.0, rel);
-#if ASPHALT > 0
-    polish *= 0.55 + 0.45 * vnoise(vec2(along * 0.13, floor(rel * lanes_l) * 5.0 + 23.0));   // (worn here more, there less)
-    base *= 1.0 + polish * 0.1300 - oil * 0.1600 - gutter * 0.2000;
+#if ASPHALT > 0 || COBBLE > 0
+    polish = 0.0;   // (as_look, st_look have it)
 #else
     base *= 1.0 + polish * 0.0700 - oil * 0.1400 - gutter * 0.2000;
 #endif
@@ -502,7 +534,11 @@ void fragment() {
       float kd = vHalf - abs(across);
       float kfw = fwidth(kd) + 0.002;
       float kside = step(0.0, across);
+#if ASPHALT > 0 || COBBLE > 0
+      float g = 1.0 + 0.5 * (tr_noise(vWorld.xz * 31.0) - 0.5) + 0.4 * (tr_noise(vWorld.xz * 3.0) - 0.5);
+#else
       float g = dot(base, vec3(0.333)) / max(dot(mean, vec3(0.333)), 0.02);
+#endif
       vec3 k = base;
 #if KERB == 1
       float e1 = 0.1600, e2 = e1 + 0.1000, e3 = e2 + 0.4500;
@@ -517,32 +553,49 @@ void fragment() {
       k = mix(k, top, 1.0 - smoothstep(e1 - kfw, e1 + kfw, kd));
 #else
       // Paris: the granite bordure, its face, and the caniveau of granite setts the water runs down
-      float e1 = 0.3000, e2 = e1 + 0.0600, e3 = e2 + 0.4200;
+      float e1 = 0.3000, e2 = e1 + 0.0600, e3 = e2 + 0.4200, afw = fwidth(along);
       float cu = (kd - e2) / 0.1400;
       float row = floor(cu);
       float cv = along / 0.2000 + 0.5 * mod(row, 2.0);
-      vec3 sett = vec3(0.4400, 0.4300, 0.4100) * mix(1.0, g, 0.35) * (0.85 + 0.3 * hashc(vec2(row, floor(cv)) + 91.0 * kside));
-      float sj = clamp(line((fract(cu) - 0.5) * 0.1400, 0.012, kfw) + line((fract(cv) - 0.5) * 0.2000, 0.012, fwidth(along)), 0.0, 1.0);
-      sett *= 1.0 - sj * 0.4000;
-      sett *= 1.0 - 0.2500 * (1.0 - smoothstep(0.0, 0.2520, kd - e2)) * (0.5 + 0.5 * vnoise(vec2(along * 0.3, kside * 7.0)));
+      float sh_ = hashc(vec2(row, floor(cv)) + 91.0 * kside), snear = 1.0 - smoothstep(0.06, 0.16, max(kfw, afw));
+      vec3 sett = vec3(0.4300, 0.4200, 0.4000) * mix(1.0, g, 0.6) * (1.0 + 0.34 * (sh_ - 0.5) * snear) * (1.0 + vec3(1.0, 0.0, -1.0) * 0.10 * (fract(sh_ * 7.0) - 0.5) * snear);
+      vec2 cq = vec2((fract(cu) - 0.5) * 0.14, (fract(cv) - 0.5) * 0.20);
+      float ju = (1.0 - smoothstep(0.005, 0.009 + kfw, 0.07 - abs(cq.x))) * min(1.0, 0.014 / kfw), jv = (1.0 - smoothstep(0.005, 0.009 + afw, 0.10 - abs(cq.y))) * min(1.0, 0.014 / afw), sj = clamp(ju + jv, 0.0, 1.0);
+      sett *= 1.0 - sj * 0.5500;
+      sett *= 1.0 - 0.3800 * (1.0 - smoothstep(0.0, 0.2520, kd - e2)) * (0.4 + 0.6 * vnoise(vec2(along * 0.7, kside * 7.0)));   // what the water leaves
       k = mix(k, sett, 1.0 - smoothstep(e3 - kfw, e3 + kfw, kd));
-      k = mix(k, vec3(0.6200, 0.6100, 0.5900) * 0.4500, 1.0 - smoothstep(e2 - kfw, e2 + kfw, kd));
-      float bu = along / 1.0000;
-      vec3 gran = vec3(0.6200, 0.6100, 0.5900) * (0.9 + 0.2 * hashc(vec2(floor(bu), 71.0 + kside)));
-#if ROAD_DETAIL > 1
-      gran *= 1.0 + (hashc(floor(vWorld.xz / 0.015)) - 0.5) * 0.3 * (1.0 - smoothstep(0.006, 0.018, length(fwidth(vRel.xz))));
-#endif
-      gran *= 1.0 - line((fract(bu + 0.5) - 0.5) * 1.0000, 0.012, fwidth(along)) * 0.45;
-      gran *= 1.0 - smoothstep(e1 - 0.03 - kfw, e1, kd) * 0.35;
+      k = mix(k, vec3(0.6000, 0.5900, 0.5700) * 0.4500 * (0.8 + 0.4 * vnoise(vec2(along * 1.3, 5.0))), 1.0 - smoothstep(e2 - kfw, e2 + kfw, kd));
+      float bu = along / 1.0000 + 0.25 * hashc(vec2(floor(along * 0.31), 7.0)) * 0.0;
+      float bh = hashc(vec2(floor(bu), 71.0 + kside)), bj = (fract(bu + 0.5) - 0.5);
+      vec3 gran = mix(vec3(0.5900, 0.5800, 0.5600), vec3(0.6000, 0.5650, 0.5300), step(0.75, bh)) * (0.88 + 0.22 * fract(bh * 9.0)) * mix(1.0, g, 0.55);
+      gran *= 1.0 + (hashc(floor(vWorld.xz / 0.006)) - 0.5) * 0.42 * (1.0 - smoothstep(0.004, 0.012, length(fwidth(vRel.xz))));   // its grain, black and white
+      gran *= 1.0 - 0.28 * smoothstep(0.45, 0.8, vnoise(vec2(along * 1.9, kd * 6.0 + 3.0)));   // dirt, drips
+      gran *= 1.0 - line(bj, 0.012, afw) * 0.62;
+      gran *= 1.0 - smoothstep(e1 - 0.03 - kfw, e1, kd) * 0.25;
+      gran *= 1.0 - (1.0 - smoothstep(0.0, 0.03 + kfw, kd)) * 0.35;   // where the pavement meets it
       k = mix(k, gran, 1.0 - smoothstep(e1 - kfw, e1 + kfw, kd));
+#if ASPHALT > 0 || COBBLE > 0
+      rdOn = 1.0 - kOn * (1.0 - smoothstep(e3 - kfw, e3 + kfw, kd));
+      { float on = (1.0 - rdOn), gut = on * smoothstep(e2 - kfw, e2 + kfw, kd) * snear, top = on * (1.0 - smoothstep(e1 - kfw, e1 + kfw, kd)); float si = across > 0.0 ? 1.0 : -1.0;
+        vec2 l = vec2(-si * cq.x * 7.0 * smoothstep(0.35, 1.0, abs(cq.x) / 0.07), cq.y * 5.0 * smoothstep(0.5, 1.0, abs(cq.y) / 0.10)) * gut; l.x -= si * 0.55 * top * smoothstep(e1 - 0.035, e1, kd); l.y += sign(bj) * 0.5 * top * (1.0 - smoothstep(0.0, 0.02, abs(bj) - 0.004)) * (1.0 - smoothstep(0.01, 0.03, afw));
+        rdLean = rdLean * rdOn + l; rdRough = mix(0.80, rdRough, rdOn); rdAo = mix(1.0 - 0.4 * sj * gut, rdAo, rdOn); rdSun = mix(1.0, rdSun, rdOn); rdStone *= rdOn; }
+#endif
 #endif
       base = mix(base, k, kOn);
+#if LITTER > 0 && LITTER_SITE == 1
+      if (kd < LEAF_BAND * 2.2 && kOn > 0.5 && vDepth < 34.0) {   // the leaves the wind has swept to the kerb: a dense ragged band, and stragglers
+        float e0 = KERB == 1 ? 0.26 : 0.36, u_ = (kd - e0) / LEAF_BAND, drift = smoothstep(0.30, 0.62, vnoise(vec2(along * 0.16, 7.0 + kside * 31.0)) * 0.7 + 0.3 * vnoise(vec2(along * 1.1, 3.0)));
+        float dens = LEAF_MUCH * drift * (u_ < 0.0 ? 0.10 : (1.0 - smoothstep(0.35, 1.5 + 0.7 * vnoise(vec2(along * 2.3, 9.0)), u_)));
+        float px_ = length(fwidth(vRel.xz)); if (dens > 0.02) { base = mix(base, vec3(0.31, 0.24, 0.15), 0.55 * dens * smoothstep(0.02, 0.07, px_)); for (int i = 0; i < 4; i++) ltFine(vWorld.xz + float(i) * vec2(3.17, 7.73), 0.085, 0.9, 0.018, 0.040, 40.0 + float(i) * 13.0, dens, 0.0, px_, base); }
+      }
+#endif
     }
 #endif
 #if ROAD_DETAIL > 1
     if (marked > 0.5) {
       float lc = abs(across);
       float side = step(0.0, across);
+#if ASPHALT == 0
       // UTILITY PATCHES: a rectangle in some cells, each side of the crown on its own; mostly newer and blacker
       float pc = floor(along / 17.0000);
       float ph = hashc(vec2(pc, side * 3.0 + 7.0));
@@ -576,6 +629,7 @@ void fragment() {
       float sealant = clamp(crack + seam, 0.0, 1.0);
       base *= 1.0 - sealant * 0.4500;
       gloss += sealant;
+#endif
       // MANHOLES: an iron disc in some cells, in a lane
       float hc = floor(along / 31.0000);
       float hh = hashc(vec2(hc, 91.0));
@@ -619,6 +673,7 @@ void fragment() {
 #endif
 
 #if PAVE > 0
+  vec2 pvLean = vec2(0.0), pvUx = dFdx(vAcross), pvUy = dFdy(vAcross); float pvRough = 0.88, pvTar = 0.0, pvOn = 0.0, pvStone = 0.0, pvAo = 1.0, pvSun = 1.0, pvHigh = 1.0; bool pvAlong = false; vec2 pvOff = vec2(0.0); vec3 pvU = vec3(1.0, 0.0, 0.0), pvV = vec3(0.0, 0.0, 1.0);
   {
     float pOn = step(vHalf, -0.6);
     bool pStrip = vHalf < -0.95;
@@ -629,47 +684,14 @@ void fragment() {
     float pFar = max(pfw.x, pfw.y);
     float pwf = length(fwidth(vRel.xz));
     vec3 pv;
-#if PAVE == 1
-    float pNear = 1.0 - smoothstep(0.2, 0.6, pFar / 1.5200);
-    vec2 sc = vec2(pc.x - pk * 0.1600, pc.y) / 1.5200;
-    vec2 cell = floor(sc);
-    vec2 fr = (fract(sc + 0.5) - 0.5) * 1.5200;
-    float jt = clamp(line(fr.x, 0.0140, pfw.x) + line(fr.y, 0.0140, pfw.y), 0.0, 1.0);
-    float ex = (fract(sc.y / 4.0000 + 0.5) - 0.5) * 6.0800;
-    float je = line(ex, 0.0250, pfw.y);
-    pv = base * (1.0 + (hashc(cell + 3.0 * step(0.0, across)) - 0.5) * 0.0350 * pNear);
-#if ROAD_DETAIL > 1
-    pv *= 1.0 + (vnoise(pc * 1.9 + cell * 7.3) - 0.5) * 0.0700 * pNear;
-    float st = smoothstep(0.58, 0.9, vnoise(vWorld.xz * 0.3846 + 41.0)) * (0.6 + 0.4 * vnoise(vWorld.xz * 1.3));
-    pv *= mix(vec3(1.0), vec3(0.8000, 0.7800, 0.7400), st * 0.4000);
-#endif
-    pv *= 1.0 - jt * 0.2000 - je * 0.3400;
-    // (the kerb itself is the carriageway's, KERB below: drawn here it ran on through other streets' pavements)
-#else
-    float pNear = 1.0 - smoothstep(0.15, 0.5, pFar / 1.0000);
-    float g = dot(base, vec3(0.333)) / max(dot(mean * vTint * 1.25, vec3(0.333)), 0.02);
-    pv = vec3(0.3600, 0.3500, 0.3350) * mix(1.0, g, 0.7500);
-#if ROAD_DETAIL > 1
-    // fine aggregate, gone before a chip is a pixel
-    pv *= 1.0 + (hashc(floor(vWorld.xz / 0.0220)) - 0.5) * 0.2200 * (1.0 - smoothstep(0.0088, 0.0264, pwf));
-    // patches: a trench filled with newer (darker) or an old (paler) square of asphalt, each side on its own
-    float pcy = floor(pc.y / 11.0000);
-    float ph = hashc(vec2(pcy, 13.0 + step(0.0, across)));
-    if (ph < 0.3500) {
-      float la = pc.y - pcy * 11.0000;
-      float a0 = fract(ph * 7.31) * 0.5 * 11.0000;
-      float a1 = a0 + (0.12 + 0.3 * fract(ph * 3.17)) * 11.0000;
-      float c0 = pk * 0.3000 + fract(ph * 11.7) * 2.0;
-      float c1 = c0 + 0.6 + 1.8 * fract(ph * 5.93);
-      float d = max(max(a0 - la, la - a1), max(c0 - pc.x, pc.x - c1));
-      float fw = pfw.x + pfw.y;
-      float shade_l = fract(ph * 23.1) < 0.6 ? 0.8600 : 1.1200;
-      pv *= mix(1.0, shade_l, 1.0 - smoothstep(-fw, fw, d));
-      pv *= 1.0 - line(d, 0.04, fw) * 0.25;
+    pvOn = pOn; pvAlong = pStrip; if (pStrip) { float det = pvUx.x * pvUy.y - pvUy.x * pvUx.y; det = abs(det) < 1e-12 ? 1e-12 : det; pvU = normalize((gx_ * pvUy.y - gy_ * pvUx.y) / det + vec3(1e-7, 0.0, 0.0)); pvV = normalize((gy_ * pvUx.x - gx_ * pvUy.x) / det + vec3(0.0, 0.0, 1e-7)); }
+    float kc = (vTint.b - 0.46) / 0.004, kr = floor(kc + 0.5);
+    if (kr > -0.5 && kr < 7.5 && abs(kc - kr) < 0.2) {   // a cobbled lane: an old one with its gutter of long stones down the middle
+      vec2 sp = pStrip ? vec2(across, along) : vWorld.xz, sx = pStrip ? pvUx : gx_.xz, sy = pStrip ? pvUy : gy_.xz; vec3 en = normalize(vNormal), ev = normalize(eye - vWorld), ve = vec3(dot(ev, pvU), dot(ev, pvV), dot(ev, en)), vs = vec3(dot(tr_sunDir, pvU), dot(tr_sunDir, pvV), dot(tr_sunDir, en)); int K = int(kr); bool gut = K == 1 && pStrip && abs(across) < LANE_GUTTER;
+      if (gut) { sp = sp.yx + vec2(0.0, 0.435); sx = sx.yx; sy = sy.yx; ve = ve.yxz; vs = vs.yxz; } StOut so = st_look(K, sp, sx, sy, ve, vs, 0.25, 0.0); pvLean = gut ? so.lean.yx + vec2(-0.10 * sign(across), 0.0) : so.lean; pv = pow(so.alb * (gut ? 0.86 : 1.0), vec3(1.0 / 2.2)); pvRough = so.rough; pvAo = so.ao; pvSun = so.sun; pvHigh = so.high; pvOff = so.off * so.near_; pvStone = 1.0 - so.tar;
+    } else {
+    PvOut po = pv_look(pc - vec2(PAVE == 1 ? pk * 0.16 : pk * 0.02, 0.0), pfw, vWorld.xz, step(0.0, across)); pv = pow(po.alb, vec3(1.0 / 2.2)); pvLean = po.lean * pOn; if (pStrip && across < 0.0) pvLean.x = -pvLean.x; pvRough = mix(0.88, po.rough, pOn); pvTar = po.tar;
     }
-#endif
-    // (the granite kerb is the carriageway's now, KERB below)
-#endif
     base = mix(base, pv, pOn);
   }
 #endif
@@ -715,10 +737,34 @@ void fragment() {
 #endif
   if (wetness > 0.01) m.coat = clamp(wetness * mix(mix(0.12, 0.3, marked), 1.0, puddle), 0.0, 1.0);
   vec3 nm = n;
+#if COBBLE > 0 || ASPHALT > 0
+  {
+    float under = 0.0; m.rough = clamp(mix(rdRough, 0.42, wetness * 0.8) - 0.28 * gloss, 0.2, 1.0);
+#if COBBLE > 0
+    float lv = wetness * (0.34 + 0.75 * puddle); under = smoothstep(-0.10, 0.06, lv - rdHigh) * step(0.02, wetness) * rdOn; m.coat = clamp(wetness * mix(0.14, 1.0, under), 0.0, 1.0);   // the water stands in the joints first
+#endif
+    m.ao = rdAo; tr_selfSun = rdSun; vec2 l = rdLean * (1.0 - under); nm = normalize(n + rdU * l.x + rdV * l.y);
+#if COBBLE > 0
+    tr_lay(M_GRANITE_FACE, 0.0, ST_FACE * rdStone, 0.7 * rdStone * (1.0 - under), 0.0, 0.0, vWorld + vec3(rdOff.x, 0.0, rdOff.y) * 9.0, gx_, gy_, n, m.alb, nm, m.rough);
+#else
+    tr_lay(M_ASPHALT_PATCH, 0.0, AS_SCAN_BROAD * rdOn, 0.3 * rdOn * (1.0 - puddle * wetness), 0.0, 0.3, vWorld, gx_, gy_, n, m.alb, nm, m.rough);
+    tr_lay(M_ASPHALT_COARSE, 0.0, AS_SCAN * rdOn, 0.7 * rdOn * (1.0 - puddle * wetness), 0.0, 0.0, vWorld, gx_, gy_, n, m.alb, nm, m.rough);
+#endif
+  }
+#endif
 #if GRASS_GROUND > 0
   if (lwOn > 0.5) { m.ao = lwM.ao; m.f0 = lwM.f0; m.rough = min(m.rough, lwM.rough); nm = lwN; }
 #endif
-#if TRAIL == 0 && GRASS_GROUND == 0
+#if PAVE > 0
+  {
+    float under = 0.0; m.rough = mix(pvRough, 0.42, wetness * 0.8);
+    if (pvStone > 0.0) { under = smoothstep(-0.10, 0.06, wetness * (0.34 + 0.75 * puddle) - pvHigh) * step(0.02, wetness); m.coat = clamp(wetness * mix(0.14, 1.0, under), 0.0, 1.0); m.ao = pvAo; tr_selfSun = pvSun; }
+    vec2 l = pvLean * (1.0 - under); nm = normalize(n + pvU * l.x + pvV * l.y);
+    if (pvStone > 0.0) tr_lay(M_GRANITE_FACE, 0.0, ST_FACE * pvStone, 0.7 * pvStone * (1.0 - under), 0.0, 0.0, vWorld + vec3(pvOff.x, 0.0, pvOff.y) * 9.0, gx_, gy_, n, m.alb, nm, m.rough);
+    else tr_lay(pvTar > 0.5 ? M_FOOT_BITUMEN : PAVE == 1 ? M_PAVE_CONC : M_GRANITE_FACE, 0.0, 0.6, 0.5 * (1.0 - puddle), 0.0, 0.0, vWorld, gx_, gy_, n, m.alb, nm, m.rough);
+  }
+#endif
+#if TRAIL == 0 && GRASS_GROUND == 0 && COBBLE == 0 && ASPHALT == 0 && PAVE == 0
   tr_scan(marked > 0.5 ? 5 : 2, marked > 0.5 ? 2.6 : 2.2, 0.5 * (1.0 - 0.6 * wetness), 0.6 * (1.0 - puddle), vWorld, gx_, gy_, n, m.alb, nm, m.rough);
 #endif
   vec3 lit = tr_lit(m, vWorld, n, nm, toEye);

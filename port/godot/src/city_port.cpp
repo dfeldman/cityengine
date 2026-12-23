@@ -298,7 +298,7 @@ void CityPort::_process(double dt) {
       std::string stone = page; if (stone.size() > 4 && stone.compare(stone.size() - 4, 4, "-far") == 0) stone.resize(stone.size() - 4);
       const Vector2 sp = stonePage(stone);
       const auto gl = glassLook(stone);
-      m->set_shader_parameter("stoneKind", sp.x); m->set_shader_parameter("pageCourses", sp.y);
+      m->set_shader_parameter("stoneKind", sp.x); m->set_shader_parameter("pageCourses", sp.y); m->set_shader_parameter("wallStuff", geo::wallStuffOf(stone));
       m->set_shader_parameter("glassMix", Vector4(gl[0], gl[1], gl[2], gl[3])); m->set_shader_parameter("glassCoat", gl[4]);
       auto pt = pageTex.find(page);
       if (pt != pageTex.end()) m->set_shader_parameter("wallTex", pt->second);

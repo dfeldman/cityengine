@@ -21,7 +21,7 @@ TUNE(double, SHOP_W, 8.5);          // m: a named shop grows over free bays besi
 TUNE(double, JOIN, 0.75);           // ... this often
 TUNE(double, PLAIN_W, 6.5);         // m: a nameless shop takes bays up to this
 TUNE(double, CLOSED_PARIS, 0.10);   // share of the nameless fronts that are shut for good (the survey's published file leaves empty shops out: an estimate)
-TUNE(double, CLOSED_SF, 0.12);      // (of the commercial spaces filed for 2024 5 % say vacant, before those that did not file: an estimate)
+TUNE(double, CLOSED_SF, 0.18);      // (of the commercial spaces filed for 2024 5 % say vacant, before those that did not file: an estimate)
 TUNE(double, CLOSED_EMPTY, 0.6);     // share of the fronts the survey found nobody at and that stayed shops all the same (shop_wish.hpp VACANT_*) that are shut
 TUNE(double, SIGNED_PARIS, 0.3);    // share of the open ones with their trade over the door: few, for the Paris survey walked every street and found no shop there
 TUNE(double, SIGNED_SF, 0.5);

@@ -29,14 +29,15 @@ struct WallWish {
 };
 /** a shop's sign on its fascia: a flat thing d deep (0: letters alone on what is behind), its middle (t, y) along the wall and over the building's foot, half sizes */
 struct Sign {
-  enum Shape { None, Painted, Board, Round, Arch, Notch, Oval, Raised, Enamel, Glass, Lit, Brass, Neon, Wall } shape = None;   // Wall: big letters painted on a blank wall
+  enum Shape { None, Painted, Board, Round, Arch, Notch, Oval, Raised, Enamel, Glass, Lit, Brass, Neon, Wall, Cloth } shape = None;   // Wall: big letters painted on a blank wall
   double t = 0, y = 0, hw = 0, hh = 0, d = 0; std::array<double, 3> back{0.1, 0.1, 0.1}, rim{0.8, 0.7, 0.4}, ink{0.95, 0.93, 0.88}; int face = 7; bool glow = false, blade = false;
-  double valance = 0, tall = 0, marquee = 0;   // the name on the awning's hanging edge, so high; a tall blade up the wall to here (over the building's foot); a theatre's lit canopy, so far out
+  double hood = 0, valance = 0, tall = 0, marquee = 0;   // Cloth: on the front of a deep awning that stands so far out (hood);   // the name on the awning's hanging edge, so high; a tall blade up the wall to here (over the building's foot); a theatre's lit canopy, so far out
 };
 struct Span {
   double t0 = 0, t1 = 0; const void* who = nullptr;   // who null: an empty shop, or one the style guessed
   int bays = 1; bool shut = false; int room = -1; std::string trade, kind; uint32_t seed = 0;   // shopfront.hpp: closed for good; the room behind the glass
   double head = 0, band = 0, top = 0, out = 0; Sign sign;       // over the building's foot: the glass ends, the ground storey ends; how far the fascia stands off the wall
+  double g0 = 0, g1 = 0, d0 = 0, d1 = 0, sill = 0, lintel = 0; bool leaf = false;   // the glass from end to end, the door in it (d1 0: none), where the panes begin and what crosses them near the top; the door stands open
   std::array<double, 2> awning{0, 0};                 // lowest edge, how far out; 0: none
 };
 constexpr int NOBODY = -1, EMPTY = -2;
