@@ -24,6 +24,31 @@ Grand Theft Bicycle is left out. The older audit against the TypeScript game is 
 | Gondola, funicular | no | no | |
 | Sound | none | none | not built |
 
+## Small life, one by one (audit of 23 December)
+
+"seen" = in a picture today, not forced unless said. "-" = not photographed; it may well work. Sheets build/live/parity.jpg, pigeons.jpg, audit-paris.jpg, audit-sf.jpg (the audit sheets are from before the 10:55 light change).
+
+| Feature | Paris | San Francisco |
+|---|---|---|
+| fire truck, bus | bus seen, fire truck - | seen |
+| police, garbage truck, ambulance | - | drawn nearby by the log, no picture |
+| wheelchair, pram, skater | - | seen |
+| dog on a lead | seen | logged, no picture |
+| pigeons | seen (earlier skin) | seen |
+| gulls | - | seen |
+| steam, bag | seen | seen |
+| heron (forced), jackdaws, fox | seen | - |
+| parrots | - | seen (forced) |
+| helicopter, balloon (forced) | seen | balloon seen, helicopter - |
+| fixed balloon, zoo animals | seen | - |
+| volleyball, basketball, tennis | seen | seen |
+| soccer, rugby, padel, handball | seen | padel seen |
+| American football | none here | seen, ball not close up |
+| table tennis, petanque players | - | - |
+| scooters, cyclists, joggers, buskers, cats, squirrels, rats, murals, graffiti, playgrounds, markets, open doors, curtains | - | - (murals: logged, no picture) |
+
+Numbers against the TypeScript: 698 constants share a name, 47 differ, nearly all unrelated; vehicle mixes and dog shares are equal. On purpose different: BIRD_TOWN .5 adds small parties of pigeons (and gulls in San Francisco) in streets; two-wheelers are drawn to 120 m, not 200.
+
 ## Open, seen in the game
 
 - **White trees and leaves (ml1 only, likely the same on any Linux desktop GL):** ASTC textures are not supported there. Not seen on the Mac.

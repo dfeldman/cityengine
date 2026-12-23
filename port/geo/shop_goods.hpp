@@ -66,6 +66,8 @@ struct Streets {
     double got = want; const auto kerb = pavementDepth(kerbs, x, z, nx, nz); bool street = kerb.has_value(); if (kerb) got = std::min(got, *kerb - WALK_FREE);
     for (const Way& w : ways) { const double sx = w.bx - w.ax, sz = w.bz - w.az, l2 = std::max(1e-6, sx * sx + sz * sz), t = std::clamp(((x - w.ax) * sx + (z - w.az) * sz) / l2, 0., 1.), qx = w.ax + sx * t - x, qz = w.az + sz * t - z, d = std::hypot(qx, qz); if (d > 14) continue; street = true; if ((qx * nx + qz * nz) < -.2) { continue; } got = std::min(got, d - std::max((double)LANE_FREE, 1.3)); }
     return street ? std::max(0., got) : 0; }
+  /** (for the tests) every line within 14 m of a wall: how far, half its width, its pavement */
+  std::string why(double x, double z, double nx, double nz) const { std::string o; char b[80]; const auto k = pavementDepth(kerbs, x, z, nx, nz); std::snprintf(b, sizeof b, "kerb %.1f |", k ? *k : -1.); o = b; for (const Way& w : ways) { const double sx = w.bx - w.ax, sz = w.bz - w.az, l2 = std::max(1e-6, sx * sx + sz * sz), t = std::clamp(((x - w.ax) * sx + (z - w.az) * sz) / l2, 0., 1.), qx = w.ax + sx * t - x, qz = w.az + sz * t - z, d = std::hypot(qx, qz); if (d > 14) continue; std::snprintf(b, sizeof b, " %.1f%s/%.1f", d, qx * nx + qz * nz < -.2 ? "behind" : "", w.half); o += b; } return o; }
 };
 
 struct Site { double x, z, ux, uz, nx, nz; };         // the wall's beginning, along it (left to right as t runs), out of it

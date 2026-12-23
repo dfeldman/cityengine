@@ -10,6 +10,7 @@
 #ifndef BASE
 #include "shop_signs.hpp"
 #include "shop_display.hpp"
+#include "shop_goods.hpp"
 #endif
 namespace pb = geo::poi_bays;
 
@@ -128,6 +129,17 @@ int main(int argc, char** argv) {
   if (argc > 3 && std::string(argv[1]) == "count") return count(argv[2], std::atoi(argv[3]), argc > 4 ? std::atoi(argv[4]) : 0, argc > 5 ? std::atoi(argv[5]) : 1);
 
 #ifndef BASE
+  if (argc > 4 && std::string(argv[1]) == "goods") {  // goods CITY lat lon [reach] [why]: which shops put goods out, and what stops the others
+    namespace gg = geo::goods; const std::string city = argv[2]; const pois::Index now = places("port/assets/poi/" + city + ".bin"); const int n = argc > 5 ? std::atoi(argv[5]) : 0; Area a(city, std::atof(argv[3]), std::atof(argv[4]), n, &now); const bool why = argc > 6;
+    const sg::Signs S(city, a.reg, {}, {}, {}, {}, a.city.TILE); std::map<std::string, std::array<int, 3>> sum; std::set<const DrawnWall*> once;
+    for (int dz = -n; dz <= n; dz++) for (int dx = -n; dx <= n; dx++) { a.signs(S, a.centreX + dx, a.centreZ + dz, &now); const std::string key = tileKeyStr(a.centreX + dx, a.centreZ + dz); const TileData* own = a.city.tileAt(key); if (!own) continue;
+      std::vector<PackedEdge> edges; std::set<double> seen; for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) if (const TileData* t = a.city.tileAt(tileKeyStr(a.centreX + dx + i, a.centreZ + dz + j))) for (const PackedEdge& e : t->edges) if (seen.insert(e.id).second) edges.push_back(e);
+      const gg::Streets st(edges); for (const auto& b : own->buildings) { const auto w = a.walls.find(b.id); if (w == a.walls.end()) continue; for (const auto& d : w->second) { if (d.spans.empty() || d.len < 1 || !once.insert(&d).second) continue; const sg::Frame q = sg::wallFrame(d); const gg::Site s{d.ax, d.az, q.ux, q.uz, q.nx, q.nz};
+        for (const auto& sp : d.spans) { gg::Laid L; gg::before(sp, s, st, a.city.regionId == "paris", [](double, double) { return 0.; }, {}, L); if (!L.wanted) continue; auto& c = sum[(sp.kind.empty() ? sp.trade : sp.kind)]; c[0]++; const bool got = !L.marks.empty(); c[1] += got; c[2] += (int)L.marks.size(); const double t = (sp.t0 + sp.t1) / 2, x = d.ax + q.ux * t, z = d.az + q.uz * t; const LatLon g = a.city.proj->toLatLon({x, z});
+          if (why || got) std::printf("%s %.6f,%.6f n %.0f %s/%s %s\n", got ? "GOODS" : "none ", g.lat, g.lon, std::atan2(q.nx, q.nz) * 57.2958, sp.trade.c_str(), sp.kind.c_str(), st.why(x, z, q.nx, q.nz).c_str()); } } } }
+    for (const auto& [k, c] : sum) std::printf("%-14s %d of %d, %d pieces\n", k.c_str(), c[1], c[0], c[2]);
+    return 0;
+  }
   if (argc > 4 && std::string(argv[1]) == "list") {  // list CITY lat lon [reach]: the shops round there: where to stand to look at each
     const std::string city = argv[2]; const pois::Index now = places("port/assets/poi/" + city + ".bin"); Area a(city, std::atof(argv[3]), std::atof(argv[4]), argc > 5 ? std::atoi(argv[5]) : 0, &now); const int n = argc > 5 ? std::atoi(argv[5]) : 0;
     const sg::Signs S(city, a.reg, {}, {}, {}, {}, a.city.TILE); static const char* SH[] = {"none", "painted", "board", "round", "arch", "notch", "oval", "raised", "enamel", "glass", "lit", "brass", "neon", "wall", "cloth"};
