@@ -1172,9 +1172,9 @@
       24
     ],
     "height": 12.9,
-    "front": 23,
+    "front": 42,
     "sign": false,
-    "note": "French and Potter's bronze, dedicated 3 July 1900, the sword raised. OSM node 570349020, at the centre of the ring of 21 m the bake found, so the generic place monument gives way. Pedestal and pose from a 1913 autochrome on Commons; the bearing, up the Avenue d'Iéna, is read from the same picture's background and not confirmed."
+    "note": "French and Potter's bronze, dedicated 3 July 1900, the sword raised. OSM node 570349020, at the centre of the ring of 21 m the bake found, so the generic place monument gives way. Pedestal from a 1913 autochrome and the 2018-2023 Commons photographs; the horse and rider are the GLB wash-washington (paris-statues.json) attached on the pedestal. Front 42 (to ±10°), toward the corner between the Avenue d'Iéna and the Avenue Pierre-Ier-de-Serbie: from the Commons rear views (his back to the camera, that corner dead ahead), side views with the Musée Guimet (bearing 336) behind, and the 1913 autochrome toward the Rue Boissière (2026-12-09; was 23, read from a misplaced Guimet)."
   },
   {
     "name": "CNIT",
@@ -2433,6 +2433,26 @@
     "note": "Stone curb round OSM's way/5013340 water (centred on its bbox; the spike in the mapped ring is kept), on the Ile royale beside the Tapis vert; no structure on the lawn itself. Vases skipped. Curb size guessed; the bake draws the water."
   },
   {
+    "name": "Monument à Claude Debussy",
+    "procedural": "monumentDebussy",
+    "kind": "monument",
+    "osm": [
+      "way/81130655"
+    ],
+    "lat": 48.8671563,
+    "lon": 2.2704547,
+    "front": 120,
+    "size": [
+      9.92,
+      1.72
+    ],
+    "height": 7.6,
+    "sign": false,
+    "stone": false,
+    "madeBy": "claude-opus-5-5",
+    "note": "Jan and Joël Martel's portico (1932, Q23593768) at the head of the Jardin Claude-Debussy's pool, on OSM way/81130655 (the cadastre's 9.9 x 1.7 m block, claimed; −z faces the pool, bearing 120). Heights scaled by eye against that width off Commons 'Fontaine Debussy dans le jardin Debussy (Paris).jpg' (pool side) and the owner's photo of the garden side (2026-12-11). Both reliefs, the inscriptions and the stave are procedural; the two figures are Modly debussy-violinist and debussy-lyre (paris-statues.json). Replaces the img2glb statue monument-a-debussy. monuments/minor/monument-debussy.ts."
+  },
+  {
     "name": "Monument à Komitas",
     "procedural": "monumentKomitas",
     "kind": "monument",
@@ -2447,6 +2467,61 @@
     "sign": false,
     "madeBy": "claude-sonnet-5-5",
     "note": "Bronze Komitas by David Erevantsi (2003, Q3323366) on a plain limestone cube at the west end of the Cours Albert-1er, placed on Wikidata's coordinates (no OSM building there). Pedestal ~1.6 x 1.4 x 1.5 m and statue ~2.8 m estimated off Commons photos, not surveyed; the inscription face toward the south is a guess. The statue is Modly komitas-statue (paris-statues.json)."
+  },
+  {
+    "name": "Monument à Lamarck (Fagel)",
+    "procedural": "monumentLamarck",
+    "kind": "monument",
+    "lat": 48.84402,
+    "lon": 2.36354,
+    "rotateDeg": -112,
+    "size": [3.2, 3.2],
+    "height": 5.7,
+    "sign": false,
+    "osm": ["way/83976069"],
+    "madeBy": "claude-opus-5-5",
+    "note": "Léon Fagel 1909 (Q18177095), Jardin des Plantes by the place Valhubert gate. Route: both. Procedural limestone pedestal (step on the OSM way 83976069 footprint, moulded plinth, shaft with shallow relief panels, cornice); the seated bronze Lamarck is Modly lamarck-fagel-statue (paris-statues.json). Heights by eye off Commons photos (step 0.4, plinth 0.75, shaft 1.55, cornice 0.38, figure ~2.1 m); front faces the gate (bearing ~68), judged from photos with the Grande Galerie behind."
+  },
+  {
+    "name": "Monument Maréchal Leclerc (Boulogne)",
+    "procedural": "monumentLeclercBoulogne",
+    "kind": "monument",
+    "lat": 48.8296139,
+    "lon": 2.2291124,
+    "rotateDeg": -90,
+    "size": [3.2, 1.0],
+    "height": 3.6,
+    "sign": false,
+    "madeBy": "claude-opus-5-5",
+    "note": "OSM node 3574923487 (historic=memorial, war_memorial), Boulogne by the Pont de Saint-Cloud approach. Route: procedural only. A stone stele (~1.25 x 0.6 x 3 m) with a round bronze portrait medallion and an inscription, a lower wall to its side; read off one blurred Panoramax frame (~35 m), so all sizes, the stone colour and the face's bearing (east, toward the approaching road) are guesses. No Wikidata or Commons photos found."
+  },
+  {
+    "name": "Le Grand Assistant (Max Ernst)",
+    "procedural": "monumentGrandAssistant",
+    "kind": "monument",
+    "lat": 48.8614861,
+    "lon": 2.3526185,
+    "rotateDeg": 0,
+    "size": [1.5, 1.5],
+    "height": 5.8,
+    "sign": false,
+    "madeBy": "claude-opus-5-5",
+    "note": "Max Ernst 1967 (cast 1974, Centre Pompidou), Q3223171, OSM node 11177101369, rue Rambuteau at the rue Brantôme corner. Route: both. Procedural pillar of stacked rough slate slabs (~1.1 m square, ~4.1 m, by eye off a 2024 Panoramax frame with a passer-by); the winged bronze is Modly grand-assistant-ernst, made from the Berlin cast's Commons photo (same 1967 model), ~1.6 m by eye. Facing south to the street is a guess."
+  },
+  {
+    "name": "Monument au maréchal Leclerc (Porte d'Orléans)",
+    "procedural": "monumentLeclercOrleans",
+    "drape": true,
+    "kind": "monument",
+    "lat": 48.821214,
+    "lon": 2.325028,
+    "rotateDeg": 15,
+    "size": [25, 48],
+    "height": 22,
+    "sign": false,
+    "osm": ["way/162670438", "way/2000000254024"],
+    "madeBy": "claude-opus-5-5",
+    "note": "Raymond Martin and Raymond Subes 1969 (Q23448415), place du 25-Août-1944. Route: both. Rebuilt 2026-12-12 from the owner's aerial and photos: one axis ~15° east of north (centre = axis midpoint, the statue 17 m south of it on OSM way 162670438's lawn): north stairs (6 risers, 0.9 m) with the memorial slab on the axis (1.6 m wide, steel rails, wavy steel field, gilt map and Cross of Lorraine, the GENERAL LECLERC DE HAVTECLOCQVE heading and the Serment de Koufra quote in the owner's words on its north face), red-brown esplanade, lawn with a grey platform and 6 risers, coursed black-granite pedestal 2 x 3.7 x 4.7 m (shield, inscription, side niches), two 20 m tapered flagpoles with tricolours. Sizes by eye against the OSM lawn (25 x 19 m). The bronze Leclerc (~2.9 m) is Modly leclerc-orleans-statue-b, from the owner's three-quarter pedestal photo."
   },
   {
     "name": "Monument aux combattants de la campagne de Tunisie",
@@ -2499,6 +2574,12 @@
     "madeBy": "claude-sonnet-5-5",
     "note": "Urs Fischer's cast-aluminium arch (OSM node tourism=artwork 'L'Arc', artist Q503641, unveiled Feb 2022; plaque on Commons says 2016) on the parvis Alan-Turing by Station F; no OSM building under it. Height ~9 m and span ~8 m scaled by eye off Panoramax 2026 and one Commons 2022 photo against the Halle Freyssinet facade, not surveyed; its heading is a guess. The sculpture is Modly l-arc-sculpture (paris-statues.json); the builder lays only a thin aluminium footing plate."
   },
+  {"name": "L'Arbre des voyelles (Penone, Tuileries)", "procedural": "sculptureArbreDesVoyelles", "kind": "sculpture", "lat": 48.862935, "lon": 2.326117, "rotateDeg": 28, "size": [22, 6.8], "height": 6, "sign": false, "osm": ["way/96156151"], "madeBy": "claude-opus-5-5", "note": "Penone's bronze fallen oak (1999, Q2859769), builder only (owner's era rule: modern work). Placed and sized on OSM's area way/96156151 (21.9 x 6.7 m, long axis turned 28 deg); 6 m overall height from Wikidata P2048; root plate form off assetkit statues_to_model/paris/l-arbre-des-voyelles/1.jpg. Which end the roots are at is a guess; branching generated."},
+  {"name": "Idee di pietra (Penone, jardin Nelson-Mandela)", "procedural": "sculptureIdeeDiPietra", "kind": "sculpture", "lat": 48.8629781, "lon": 2.3422263, "rotateDeg": 0, "size": [6.4, 6.4], "height": 9.5, "sign": false, "madeBy": "claude-opus-5-5", "note": "Penone's bronze tree holding a granite boulder (2010, set up 2024-05; OSM n11102224211). Builder only. No photo of the Paris cast reachable (Commons rate-limited): form after the Kassel cast; ~9 m height and the boulder at ~6 m are from memory, guessed."},
+  {"name": "L'Oiseau lunaire (Miró, square Blomet)", "procedural": "sculptureOiseauLunaire", "kind": "sculpture", "lat": 48.841886, "lon": 2.305579, "rotateDeg": -38, "size": [3.1, 2.6], "height": 3.4, "sign": false, "osm": ["way/80236949"], "madeBy": "claude-opus-5-5", "note": "Miró's bronze bird with a crescent head (1966, Q23459543) on a white cube, OSM way/80236949 (3.1 x 2.6 m, turned 38 deg). Builder only. Plinth and bird (~2.4 m) scaled by eye off one distant photo (statues_to_model/paris/l-oiseau-lunaire/1.jpg); the plaque face is a guess."},
+  {"name": "Horizontal (Calder, piazza Beaubourg)", "procedural": "sculptureHorizontalCalder", "kind": "sculpture", "lat": 48.860448, "lon": 2.351724, "rotateDeg": 56, "size": [6.4, 6.4], "height": 7.6, "sign": false, "osm": ["way/203827172"], "madeBy": "claude-opus-5-5", "note": "Calder's black stabile-mobile (1974, Q3140573) on OSM's 6.4 m square way/203827172. Builder only. ~7.6 m from memory; leg shapes, arm lengths and the red/yellow leaves are guessed (no photo reachable)."},
+  {"name": "Vent des batailles (Féraud, place du Général-Kœnig)", "procedural": "monumentVentDesBatailles", "kind": "monument", "lat": 48.8765437, "lon": 2.2814723, "rotateDeg": 180, "size": [12.8, 8.4], "height": 4.6, "sign": false, "madeBy": "claude-opus-5-5", "note": "Albert Féraud's stainless-steel heap over a planted mound behind an inscribed granite wall, Kœnig memorial (OSM n12025332853). Builder only. Two close Commons photos (Monument Vent Batailles - Paris XVI, 2026-07-20): wall ~0.95 m scaled off its letters; its 12 m length, the heap's 4 m height and the wall's facing (turned 180 to face the park path to the north) are guessed."},
+  {"name": "Figure couchée (Henry Moore, Tuileries)", "procedural": "sculptureFigureCoucheeMoore", "kind": "sculpture", "lat": 48.863782, "lon": 2.323597, "rotateDeg": 29, "size": [2.9, 1.3], "height": 1.8, "sign": false, "osm": ["way/92316097"], "madeBy": "claude-opus-5-5", "note": "Moore's Reclining Figure: Festival (1951, LH 293, Q3422002), bronze on a stone block; OSM maps the block as building way/92316097 (claimed; 2.9 x 1.3 m, turned 29 deg). Builder only (modern work). Form off the Tate plaster (Commons 'Reclining Figure Festival - Henry Moore in Tate Britain 02'); ~2.3 m length from memory; plinth height and head end guessed."},
   {
     "name": "Le Kiosque des Noctambules (bouche de métro Palais-Royal)",
     "procedural": "kiosqueNoctambules",
@@ -2659,7 +2740,35 @@
     "height": 5.85,
     "sign": false,
     "madeBy": "claude-sonnet-5-5",
-    "note": "Q3333171, 2002 (Gérard Collin-Thiébaut): three pale columns 5.85 m high (Wikipedia) with scrolling-name displays in blue, white and red on both broad faces. Placed on the centre of OSM way 814263041 (18.3 x 10.7 m, long axis NE-SW along the quai). Column width 0.85, depth 0.42, spacing 2.7 m and the display strip are estimated off a Commons photo; the displays are static lit dashes."
+    "note": "Q3333171, 2002 (Gérard Collin-Thiébaut): three pale concrete columns 5.85 m high (Wikipedia) standing in a ~31 m screen of free-standing vertical bars painted red, white and blue, a see-through French flag, red at the west end. Placed on the centre of OSM way 814263041 (long axis along the quai); column width/spacing, bar height (6.6 m) and pitch (0.3 m) read off the owner's street photo from the quai, 2026-12-04."
+  },
+  {
+    "name": "Monument aux morts de la guerre de 1870 (place de Fontenoy)",
+    "procedural": "monument1870Fontenoy",
+    "kind": "monument",
+    "lat": 48.850845,
+    "lon": 2.306062,
+    "rotateDeg": 0,
+    "osm": ["way/68906600"],
+    "size": [4.8, 4.7],
+    "height": 7.8,
+    "sign": false,
+    "madeBy": "claude-sonnet-5-5",
+    "note": "Q23640002: a pale stone obelisk on a stepped base, placed on OSM way 68906600 (a ~4.8 m square). Procedural stand-in; no photo seen, so the shaft height (5.2 m) and base proportions are estimates (constants in monument-1870-fontenoy.ts). Added 2026-12-04 (Champ de Mars area audit): OSM maps it as a memorial=obelisk way, which the street-statue filter does not draw."
+  },
+  {
+    "name": "Buste de Lucien Guitry",
+    "procedural": "busteLucienGuitry",
+    "kind": "monument",
+    "lat": 48.857568,
+    "lon": 2.298710,
+    "rotateDeg": 0,
+    "osm": ["way/69034522"],
+    "size": [1.0, 0.9],
+    "height": 2.5,
+    "sign": false,
+    "madeBy": "claude-sonnet-5-5",
+    "note": "Bronze bust (OSM sculpture_type=bronze) of the actor, unveiled by Sacha Guitry 10 Nov 1931, on a pale stone pedestal; placed on OSM way 69034522 (~0.9 m). Procedural stand-in (boxes and a prism for the head); no photo seen, sizes estimated. A GLB (guided) would be better: no usable Commons photo found (KNOWN_MISSING_STATUES.md). Added 2026-12-04."
   },
   {
     "name": "Monument du corps expéditionnaire russe",
@@ -2822,6 +2931,57 @@
     "sign": false,
     "madeBy": "claude-sonnet-5-5",
     "note": "Obelisk of 1731 (Q3411287, Slodtz brothers) on the central island of the carrefour de la Pyramide, Wikidata coordinates; no OSM building there. Three round steps, rusticated square pedestal with banded courses, tapering shaft, rocaille cartouche on each face (shallow relief, procedural), ball and gilt spike. No height is written anywhere: ~17 m total, pedestal ~5 m, steps ~11 m across are scaled by eye off Commons Paris - Pyramide du bois de Vincennes - 020. No Modly pieces: only shallow reliefs."
+  },
+  {
+    "name": "Obélisque d'Aguesseau",
+    "procedural": "obelisqueAguesseau",
+    "kind": "obelisque",
+    "lat": 48.8474446,
+    "lon": 2.2686224,
+    "rotateDeg": 0,
+    "size": [
+      6.8,
+      6.8
+    ],
+    "height": 12.4,
+    "sign": false,
+    "madeBy": "claude-opus-5-5",
+    "note": "Tomb-obelisk of the chancellor d'Aguesseau, 1753 (Q22922266, MH 1929), place de l'Église-d'Auteuil; OSM node n4681878945, no building way. Route: procedural only. Pale limestone pedestal (step, moulded foot, die with a plaque on each face, cornice, two shoulder blocks), red-marble obelisk, iron cross, low railing. Nothing measured: ~12 m total and ~4.4 m pedestal scaled by eye off Commons 'Monument Aguesseau - Paris XVI - 2025-09-15 - 1' and 'Paris Auteuil Obélisque 590'; the railing square (6.4 m) and the facing (rotateDeg 0) are guesses."
+  },
+  {
+    "name": "Colonne Daubenton",
+    "procedural": "colonneDaubenton",
+    "kind": "colonne",
+    "lat": 48.8431737,
+    "lon": 2.3562619,
+    "rotateDeg": 0,
+    "size": [
+      2.4,
+      3.2
+    ],
+    "height": 5.7,
+    "sign": false,
+    "madeBy": "claude-opus-5-5",
+    "note": "Tomb column of the naturalist Daubenton (d. 1800), Jardin des Plantes by the grand labyrinth; OSM node n1125740344 (memorial=column), no building way. Route: procedural only. Square die, plain Tuscan column, small urn, inscribed slab lying in front. From Commons 'Daubentombe.jpg' only: the top is hidden by foliage there, so the capital and urn are guesses; heights (~5.7 m total) are by eye; the facing (rotateDeg 0, slab to the south) is a guess."
+  },
+  {
+    "name": "Physichromie double face (Cruz-Diez)",
+    "procedural": "monumentPhysichromieCruzDiez",
+    "kind": "monument",
+    "osm": [
+      "way/80300399"
+    ],
+    "lat": 48.871701,
+    "lon": 2.286705,
+    "rotateDeg": 0,
+    "size": [
+      17.2,
+      17.2
+    ],
+    "height": 2.7,
+    "sign": false,
+    "madeBy": "claude-opus-5-5",
+    "note": "Carlos Cruz-Diez's Physichromie double face (Q23593649) on the north rim of the round place du Venezuela, 16e. Route: procedural only (thin colour fins). Plan from OSM barrier=wall way/80300399 (claimed): an arc of ~7.9 m radius about the place's centre (the entry's lat/lon), ~17 m long. Height ~2.6 m, fin pitch and the colour runs (rust-orange to grey-blue on the south face, blue to red on the north) are by eye off Commons 'Place Vénézuela - Paris XVI (FR75) - 2021-08-17 - 1/2' and 'Place du Venezuela Paris'; the north face's colours are a guess."
   },
   {
     "name": "Mausolée de Gaspard Monge",
@@ -3834,5 +3994,179 @@
     "sign": false,
     "madeBy": "claude-sonnet-5-5",
     "note": "Philolaos, L'Oiseau mécanique (1972, OSM node 14108166301). PHOTO-CORRECTED 2026-11-24 (parisladefense.com, stainless steel): a cluster of six big tilted stainless cones/sails, 2.4-4.3 m, on a low planter, not a bird body."
+  },
+  {
+    "name": "L'Équilibre (André Hogommat)",
+    "procedural": "equilibreHogommat",
+    "kind": "sculpture",
+    "lat": 48.8969666,
+    "lon": 2.3098333,
+    "front": 284,
+    "size": [
+      3.4,
+      3.4
+    ],
+    "height": 4.9,
+    "sign": false,
+    "madeBy": "claude-opus-5-5",
+    "note": "André Hogommat's dancer welded from thin strips of weathered brown steel (owner, 2026-12-09; OSM says bronze) (2003, OSM node/8397836795, Clichy side of the Porte de Clichy, inside the paris-centre box) on a tall dark pedestal in a square planter. Procedural only (owner 2026-12-09: stylised modern works get a builder): monuments/minor/equilibre-hogommat.ts, figure as cages of thin strips round slim cores, its joints traced off ONE side-on Commons photo (L'Equilibre_-_Place_Jacques_Chirac,_Clichy.jpg, CC BY-SA 4.0). Figure 2.9 m on a 2.0 m pedestal from photo ratios (no lidar return). Front 284 is a guess from the photo's compass heading (14°) with the figure seen side-on facing image-left; check against a second photo."
+  },
+  {
+    "name": "La Bicyclette ensevelie: la selle",
+    "procedural": "bicycletteSelle",
+    "kind": "monument",
+    "lat": 48.8932914,
+    "lon": 2.3919862,
+    "rotateDeg": 30,
+    "size": [9.7, 3.9],
+    "height": 3.3,
+    "sign": false,
+    "madeBy": "claude-opus-5-5",
+    "note": "Oldenburg & van Bruggen 1990 (Q3206679), Parc de la Villette; OSM node/2353461268. Procedural only (modern work): minor/monument-bicyclette-ensevelie.ts. Navy saddle ~7.2 m long rising to ~3 m, two white springs out of its back; sizes by eye off Commons photos (01a, panoramio), not surveyed. Axis read off the IGN ortho (back toward ESE, bearing 120); which end is the back is a guess."
+  },
+  {
+    "name": "La Bicyclette ensevelie: la pédale",
+    "procedural": "bicyclettePedale",
+    "kind": "monument",
+    "lat": 48.8932228,
+    "lon": 2.391764,
+    "rotateDeg": 30,
+    "size": [3.64, 2.0],
+    "height": 6.3,
+    "sign": false,
+    "madeBy": "claude-opus-5-5",
+    "note": "OSM node/2353461269. Upright pedal: grey cage, orange-red panel, black rubber teeth, on a white crank block; ~6 m by eye off a panoramio photo. Under trees in the ortho: its bearing is a guess (broad face across the wheel's plane)."
+  },
+  {
+    "name": "La Bicyclette ensevelie: le guidon",
+    "procedural": "bicycletteGuidon",
+    "kind": "monument",
+    "lat": 48.8933479,
+    "lon": 2.3918352,
+    "rotateDeg": 30,
+    "size": [8.8, 2.4],
+    "height": 6.2,
+    "sign": false,
+    "madeBy": "claude-opus-5-5",
+    "note": "OSM node/2353476034. White bar out of the lawn bending to a black grip at ~4.9 m, blue bell with its lever over the bend; by eye off a panoramio photo. Under trees in the ortho: grip direction (WNW, square to the wheel) is a guess."
+  },
+  {
+    "name": "La Bicyclette ensevelie: la roue",
+    "procedural": "bicycletteRoue",
+    "kind": "monument",
+    "lat": 48.8933602,
+    "lon": 2.3914926,
+    "rotateDeg": 300,
+    "size": [16, 2.4],
+    "height": 2.8,
+    "sign": false,
+    "madeBy": "claude-opus-5-5",
+    "note": "OSM node/2353476941. Arc of the front wheel: navy tyre, white rim, tangent spokes into the lawn; 14 m chord and 2.8 m rise (round doc says ~13 m; height by eye). Arc axis NNE-SSW (bearing 30) read off the pale arc at the wood's edge in the IGN ortho, partly hidden by trees."
+  },
+  {
+    "name": "La Forêt de Candélabres",
+    "procedural": "foretCandelabres",
+    "kind": "monument",
+    "lat": 48.8894335,
+    "lon": 2.3949686,
+    "rotateDeg": 0,
+    "size": [8.4, 4.4],
+    "height": 11.5,
+    "sign": false,
+    "madeBy": "claude-opus-5-5",
+    "note": "Inges Idee, tram T3b art at Porte de la Villette (Q23638031, OSM node/8096262772). Procedural only: minor/monument-foret-candelabres.ts, nine dark-grey lamp posts of different families (double paddle, cone shade, globe, cobra, box lantern, crook, plain) 6-11 m, some leaning, from one Commons photo (Foret_de_candelables_Paris_19.jpg). Count and heights by eye; spacing and orientation guessed."
+  },
+  {
+    "name": "Twisted Lamppost Star",
+    "procedural": "twistedLamppostStar",
+    "kind": "monument",
+    "lat": 48.8645274,
+    "lon": 2.4086524,
+    "rotateDeg": 0,
+    "size": [8.8, 2.4],
+    "height": 14.5,
+    "sign": false,
+    "madeBy": "claude-opus-5-5",
+    "note": "Mark Handforth, tram T3b art on the place de la Porte de Bagnolet roundabout (Q3542568, OSM node/8200131075). Procedural only: minor/monument-twisted-lamppost-star.ts, a magenta lamp post bent into an upright pentagram with the lamp arm out of the top-left tip. Post ~6 m, star ~6.5 m across, top ~14 m estimated off two Commons photos; the star's facing (plane east-west) is a guess."
+  },
+  {
+    "name": "Le Bel Costumé (Jean Dubuffet), Tuileries",
+    "procedural": "sculptureBelCostume",
+    "kind": "sculpture",
+    "lat": 48.8655591,
+    "lon": 2.323571,
+    "front": 180,
+    "size": [
+      3.2,
+      2.0
+    ],
+    "height": 4.2,
+    "sign": false,
+    "madeBy": "claude-opus-5-5",
+    "note": "Dubuffet's Hourloupe figure (1973, cast 1998; Q3220400), 4.05 x 2.55 m (Wikidata), white with black outlines and red/blue cells. Procedural (era rule: modern stylised figure; flat painted lobes beat img2glb): monuments/minor/sculpture-bel-costume.ts, strokes traced off one frontal Flickr photo (52633957653); the cell pattern is invented. Position: OSM node/2165181090 and Wikidata agree, and the IGN ortho shows a white figure with a long shadow ~3 m west of it (within ortho error; the node is kept so its generic figure is cleared). The second OSM node n5341890380 (48.86428, 2.32609, cadastre import) is not this work: the ortho there shows a dark figure on a white slab. Front 180 is a guess (photos show its front with the path behind it)."
+  },
+  {
+    "name": "L'Échiquier, grand (Germaine Richier), Tuileries",
+    "procedural": "sculptureEchiquierRichier",
+    "kind": "sculpture",
+    "lat": 48.86337,
+    "lon": 2.32649,
+    "front": 25,
+    "size": [
+      20,
+      3.2
+    ],
+    "height": 3.5,
+    "sign": false,
+    "madeBy": "claude-opus-5-5",
+    "note": "Richier's five bronze chess pieces (1959; Q3205132), each on a tall dark pedestal in a row across a lawn. Procedural (thin rods: round rule): monuments/minor/sculpture-echiquier-richier.ts. Placed on OSM way/69289032 (a small artwork polygon); the node n13607744842 60 m NE is a duplicate (the IGN ortho there shows a white slab with a dark figure: another work). Heads read off Flickr photos (5203051983, 5203052583, 5203650404, 33442915104); figure 2.2 m and pedestal 1.1 m are photo ratios; the row's spacing (4.6 m), its line along the garden axis and the front toward the axis are guessed."
+  },
+  {
+    "name": "La Naissance des formes (Ossip Zadkine), boulevard Edgar-Quinet",
+    "procedural": "sculptureNaissanceFormes",
+    "kind": "sculpture",
+    "lat": 48.8394585,
+    "lon": 2.3300121,
+    "front": 0,
+    "size": [
+      3.2,
+      2.4
+    ],
+    "height": 3.4,
+    "sign": false,
+    "madeBy": "claude-opus-5-5",
+    "note": "Zadkine's 1958 bronze (Q23448433, OSM way/169987897, allée Georges-Besse, put up 2012): a dense knot of bent interlocking planes on a pale battered stone pedestal. Procedural massing (monuments/minor/sculpture-zadkine-groups.ts): no freely licensed photo exists for a Modly model (Zadkine d. 1967; Flickr has none under CC), so seeded random bronze planes fill an envelope read off all-rights-reserved Flickr photos (form only). Knot 2.3 m on a 1.05 m pedestal: photo ratios, guessed. Front 0 (toward the boulevard) is a guess."
+  },
+  {
+    "name": "Le Retour du fils prodigue (Ossip Zadkine), place d'Italie",
+    "procedural": "sculptureFilsProdigue",
+    "kind": "sculpture",
+    "lat": 48.8321029,
+    "lon": 2.3554652,
+    "front": 0,
+    "size": [
+      3.2,
+      2.4
+    ],
+    "height": 3.3,
+    "sign": false,
+    "madeBy": "claude-opus-5-5",
+    "note": "Zadkine's 1964 bronze group (Q23385498, OSM node/8930105478), in the garden by the mairie of the 13e: standing figures in faceted slabs, the father's arms raised. Procedural massing (monuments/minor/sculpture-zadkine-groups.ts) for the same reason as La Naissance des formes (no CC photo for Modly); form from one all-rights-reserved Flickr photo. 2.7 m group on a 0.55 m pedestal and front 0 (toward the place) are guesses."
+  },
+  {
+    "name": "Vénus des Arts (Arman), rue Jacques-Callot",
+    "procedural": "sculptureVenusDesArts",
+    "kind": "sculpture",
+    "lat": 48.8553087,
+    "lon": 2.3370177,
+    "front": 0,
+    "size": [
+      1.6,
+      1.4
+    ],
+    "height": 3.6,
+    "sign": false,
+    "madeBy": "claude-opus-5-5",
+    "note": "Arman's sliced green-patina Venus with a cello (1992; Q3564171, OSM node/4546850480) on a square stone pedestal. Procedural STAND-IN after three failed Modly attempts (Hunyuan x2, trellis2 x1: a flat card each time; id venus-des-arts-arman rejected) from the only CC photo (Commons 'Rue Jacques-Callot Paris, Île-de-France, France - panoramio.jpg'). monuments/minor/sculpture-venus-des-arts.ts: three offset slices of a blob figure and a cello. Figure 2.3 m on a 1.2 m pedestal from photo ratios; front 0 (facing up the rue de Seine) is a guess."
   }
 ]

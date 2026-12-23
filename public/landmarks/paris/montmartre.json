@@ -1,0 +1,196 @@
+[
+  {
+    "osm": [
+      "way/49071402"
+    ],
+    "name": "École élémentaire Gustave Rouanet",
+    "procedural": "gustaveRouanet",
+    "height": 15,
+    "note": "montmartre/index.ts → schools/gustave-rouanet.ts: 4 storeys, punched-window facade, zinc mansard. OSM way 49071402 (building=school, the long thin ring). Shape unchecked in a render.",
+    "madeBy": "claude-sonnet-5-5"
+  },
+  {
+    "name": "Carrousel de Montmartre",
+    "procedural": "carrouselMontmartre",
+    "lat": 48.8846906,
+    "lon": 2.3432279,
+    "size": [
+      11,
+      11
+    ],
+    "front": 0,
+    "height": 9,
+    "note": "montmartre/index.ts → carrousel-montmartre.ts: fairground carousel, striped tent roof, horses on three rings. OSM way 163689495 (roughly round, 11 m). Placed by lat/lon + size (2026-12-09): OSM way 163689495 is leisure=carousel, not a building, so the bake audit's stage 2 refused it as an osm entry.",
+    "madeBy": "claude-sonnet-5-5"
+  },
+  {
+    "osm": [
+      "way/36855293"
+    ],
+    "name": "Église Notre-Dame de Clignancourt",
+    "procedural": "notreDameDeClignancourt",
+    "height": 27,
+    "note": "montmartre/index.ts → catholic/notre-dame-clignancourt.ts: nave, transept, apse, two west towers. Footprint is the whole parcel (way 36855293). Heights and orientation are estimates; front vs apse may need flipping.",
+    "madeBy": "claude-sonnet-5-5"
+  },
+  {
+    "name": "Lycée des métiers de l'hôtellerie Belliard",
+    "procedural": "lyceeBelliard",
+    "lat": 48.8960404,
+    "lon": 2.3343733,
+    "size": [
+      33,
+      38
+    ],
+    "front": 0,
+    "height": 20,
+    "note": "montmartre/index.ts → schools/lycee-belliard.ts: five storeys, punched windows, zinc mansard. OSM way 77670181 (no building:levels, 5 assumed). Placed by lat/lon + size (2026-12-09): OSM way 77670181 is the school grounds (amenity=school); OSM has no building for the lycée, so the bake audit's stage 2 refused it as an osm entry.",
+    "madeBy": "claude-sonnet-5-5"
+  },
+  {
+    "osm": [
+      "way/76031756"
+    ],
+    "name": "Hôtel Mercure Paris Montmartre Sacré-Cœur",
+    "procedural": "hotelMercureMontmartre",
+    "height": 37,
+    "note": "montmartre/index.ts → schools/hotel-mercure-montmartre.ts: ten storeys, punched windows, mansard. OSM way 76031756 (building=hotel, 10 levels). Not yet rendered.",
+    "madeBy": "claude-sonnet-5-5"
+  },
+  {
+    "osm": [
+      "way/45073393"
+    ],
+    "name": "Halle Saint-Pierre",
+    "procedural": "halleSaintPierre",
+    "height": 10,
+    "note": "montmartre/index.ts → schools/halle-saint-pierre.ts: stone front and glazed iron-ribbed hall. OSM way 45073393 (38 × 80 m). Uses a rectangle, not the rounded north end. Not yet rendered.",
+    "madeBy": "claude-sonnet-5-5"
+  },
+  {
+    "osm": [
+      "way/77780351"
+    ],
+    "name": "Maison de Tristan Tzara",
+    "procedural": "maisonTzara",
+    "height": 13,
+    "note": "montmartre/index.ts → schools/maison-tzara.ts: four storeys, flat roof, off-white render (OSM tags it as Adolf Loos's 1926 house). OSM way 77780351. Not yet rendered.",
+    "madeBy": "claude-sonnet-5-5"
+  },
+  {
+    "osm": [
+      "way/77780855"
+    ],
+    "name": "Iconic House Villa Junot",
+    "procedural": "villaJunot",
+    "height": 13,
+    "note": "montmartre/index.ts → schools/villa-junot.ts: four storeys, white stucco, ribbon windows. OSM way 77780855 (levels tagged 6; four used). Not yet rendered.",
+    "madeBy": "claude-sonnet-5-5"
+  },
+  {
+    "osm": [
+      "way/77784680"
+    ],
+    "name": "La Maison Rose",
+    "procedural": "maisonRose",
+    "height": 9,
+    "note": "montmartre/maison-rose.ts: pink two-storey corner house, green shutters, tiled gable roof, café terrace; on way 77784680, the 42 m² footprint holding the café node 1904540725 (2 rue de l'Abreuvoir).",
+    "madeBy": "claude-sonnet-5-5"
+  },
+  {
+    "name": "Place du Tertre — painters and terraces",
+    "procedural": "placeDuTertre",
+    "height": 3,
+    "note": "montmartre/place-du-tertre.ts: easels, stools and painters across the cobbles, red-umbrella café terraces at the OSM restaurant nodes, a low stone kerb on the outline of area way 23369825. Furniture only; claims no building. Point entry at the area's centroid, x east, z north.",
+    "madeBy": "claude-sonnet-5-5",
+    "lat": 48.886497,
+    "lon": 2.340726,
+    "size": [
+      2,
+      2
+    ],
+    "front": 180,
+    "kind": "plaza",
+    "shadow": false
+  },
+  {
+    "name": "Statue de Dalida",
+    "procedural": "dalidaBust",
+    "height": 2.6,
+    "note": "montmartre/dalida-bust.ts: dark bronze bust, gold chest, long hair, on a 1.6 m ashlar plinth, Place Dalida; faces down Rue de l'Abreuvoir (ESE). OSM node 5133346044.",
+    "madeBy": "claude-sonnet-5-5",
+    "lat": 48.888545,
+    "lon": 2.3380676,
+    "size": [
+      1,
+      1
+    ],
+    "front": 110,
+    "kind": "statue"
+  },
+  {
+    "name": "Fontaine Alfred Stevens",
+    "procedural": "fontaineAlfredStevens",
+    "height": 7,
+    "note": "montmartre/index.ts → fountains/fontaine-alfred-stevens.ts: wall fountain at the west dead end of Rue Alfred Stevens, facing down the street (bearing 104). Cream screen wall, pink panels, arched aedicule, masked fountain block in an oval basin (Commons photos, 2026-12-07). OSM node 8878311069 is gone from live OSM, so placed by lat/lon.",
+    "madeBy": "claude-sonnet-5-5",
+    "lat": 48.88174,
+    "lon": 2.33856,
+    "size": [
+      10,
+      3
+    ],
+    "front": 104,
+    "kind": "fountain"
+  },
+  {
+    "osm": [
+      "way/77807494"
+    ],
+    "name": "Curved terraced apartments (way 77807494)",
+    "procedural": "curvedTerraces",
+    "height": 25,
+    "note": "montmartre/curved-terraces.ts: arc-plan cream slab, 8 storeys, continuous black-railed balconies, top three floors stepping back, ground-floor arcade (Panoramax, survey 2026-12-07). OSM way 77807494, 110 × 55 m. Front assumed at local −z; check against the street.",
+    "madeBy": "claude-sonnet-5-5"
+  },
+  {
+    "osm": [
+      "way/77725812"
+    ],
+    "name": "Modern apartments (way 77725812)",
+    "procedural": "modernApartments77725812",
+    "height": 31,
+    "note": "montmartre/index.ts → apartments-77725812.ts: 1960s-70s concrete block, white rounded podium with dark glazing, ribbon windows between brown/ochre spandrels, flat roof. OSM way 77725812 (building:levels=10).",
+    "madeBy": "claude-sonnet-5-5"
+  },
+  {
+    "osm": [
+      "way/68925699"
+    ],
+    "name": "Modern apartments (way 68925699)",
+    "procedural": "modernApartments68925699",
+    "height": 32,
+    "note": "montmartre/index.ts → apartments-68925699.ts: 1960s-70s cream block with a curved street front, dark glazed shop base, ribbon windows, set-back top storey. OSM way 68925699 (building:levels=10).",
+    "madeBy": "claude-sonnet-5-5"
+  },
+  {
+    "osm": [
+      "way/77757523"
+    ],
+    "name": "Curved cream apartments (way 77757523)",
+    "procedural": "modernApartments77757523",
+    "height": 31,
+    "note": "montmartre/index.ts → apartments-77757523.ts: long curved 1960s cream block with balcony ribbons, dark ground floor, set-back top storey (Panoramax). OSM way 77757523 (building:levels=10).",
+    "madeBy": "claude-sonnet-5-5"
+  },
+  {
+    "osm": [
+      "way/78006277"
+    ],
+    "name": "Art-deco brick apartments (way 78006277)",
+    "procedural": "artDecoApartments78006277",
+    "height": 34,
+    "note": "montmartre/index.ts → apartments-78006277.ts: rounded art-deco block, white curved base, red-brick punched upper floors (Panoramax). OSM way 78006277 (building:levels=11).",
+    "madeBy": "claude-sonnet-5-5"
+  }
+]

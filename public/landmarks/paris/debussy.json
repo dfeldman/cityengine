@@ -1,0 +1,52 @@
+[
+  {
+    "osm": [
+      "way/713960146"
+    ],
+    "name": "Curvy apartments, Av. du Maréchal Fayolle, block 1",
+    "procedural": "debussyBlob",
+    "height": 19,
+    "note": "debussy/blocks.ts: curvy white blocks on pilotis, off-grid French windows with sliding shutters; owner's aerial + Street View",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/713960147"
+    ],
+    "name": "Curvy apartments, Av. du Maréchal Fayolle, block 2",
+    "procedural": "debussyBlob",
+    "height": 19,
+    "note": "debussy/blocks.ts: curvy white blocks on pilotis, off-grid French windows with sliding shutters; owner's aerial + Street View",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/713960148"
+    ],
+    "name": "Curvy apartments, Av. du Maréchal Fayolle, block 3",
+    "procedural": "debussyBlob",
+    "height": 19,
+    "note": "debussy/blocks.ts: curvy white blocks on pilotis, off-grid French windows with sliding shutters; owner's aerial + Street View",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/713960149"
+    ],
+    "name": "Curvy apartments, Av. du Maréchal Fayolle, block 4",
+    "procedural": "debussyBlob",
+    "height": 19,
+    "note": "debussy/blocks.ts: curvy white blocks on pilotis, off-grid French windows with sliding shutters; owner's aerial + Street View",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/353950121"
+    ],
+    "name": "Piscine-Gymnase Henry de Montherlant",
+    "procedural": "montherlantGym",
+    "height": 10.5,
+    "note": "debussy/blocks.ts: fluted beige concrete, brown ribbed-metal fascia; Street View",
+    "madeBy": "claude-opus-5-5"
+  }
+]

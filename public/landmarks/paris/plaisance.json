@@ -1,0 +1,92 @@
+[
+  {
+    "osm": [
+      "way/79687038"
+    ],
+    "name": "Moulin de la Vierge - A",
+    "procedural": "plaisanceTower",
+    "height": 63,
+    "note": "plaisance/towers.ts: OSM levels x3.3; Commons Jardin du Moulin-de-la-Vierge photos: cream punched slabs",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/79687763"
+    ],
+    "name": "Moulin de la Vierge - B",
+    "procedural": "plaisanceTower",
+    "height": 63,
+    "note": "plaisance/towers.ts: OSM levels x3.3; Commons Jardin du Moulin-de-la-Vierge photos: cream punched slabs",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/79688383"
+    ],
+    "name": "Tower, Rue Vercingétorix (Moulin de la Vierge C)",
+    "procedural": "plaisanceTower",
+    "height": 53,
+    "note": "plaisance/towers.ts: OSM levels x3.3; Commons Jardin du Moulin-de-la-Vierge photos: cream punched slabs",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/79718429"
+    ],
+    "name": "Tower, Rue Vercingétorix (west)",
+    "procedural": "plaisanceTower",
+    "height": 60,
+    "note": "plaisance/towers.ts: OSM levels x3.3; Commons Jardin du Moulin-de-la-Vierge photos: cream punched slabs",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/79719817"
+    ],
+    "name": "Slab, Rue Vercingétorix (centre)",
+    "procedural": "plaisanceTower",
+    "height": 56,
+    "note": "plaisance/towers.ts: OSM levels x3.3; Commons Jardin du Moulin-de-la-Vierge photos: cream punched slabs",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/79719470"
+    ],
+    "name": "Slab, Place du Lt Stéphane Piobetta",
+    "procedural": "plaisanceTowerGrey",
+    "height": 60,
+    "note": "plaisance/towers.ts: OSM levels x3.3; Commons Jardin du Moulin-de-la-Vierge photos: cream punched slabs",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/79719625"
+    ],
+    "name": "Résidence Bardinet",
+    "procedural": "plaisanceTowerGrey",
+    "height": 63,
+    "note": "plaisance/towers.ts: OSM levels x3.3; Commons Jardin du Moulin-de-la-Vierge photos: cream punched slabs",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/79717629"
+    ],
+    "name": "Tower, Plaisance (east)",
+    "procedural": "plaisanceTowerGrey",
+    "height": 50,
+    "note": "plaisance/towers.ts: OSM levels x3.3; Commons Jardin du Moulin-de-la-Vierge photos: cream punched slabs",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/79718284"
+    ],
+    "name": "Tower, Plaisance (west)",
+    "procedural": "plaisanceTower",
+    "height": 60,
+    "note": "plaisance/towers.ts: OSM levels x3.3; Commons Jardin du Moulin-de-la-Vierge photos: cream punched slabs",
+    "madeBy": "claude-opus-5-5"
+  }
+]

@@ -19,7 +19,7 @@ struct J6State {
   std::vector<std::vector<P2>> touristRings;                                   // city.ts:2273 (set by the game)
   std::vector<LanternStretch> lanternStretches;                                // :2281
   std::vector<FigureFree> figureFree;                                          // :3070
-  std::function<bool(double, double)> guimardAt, ediculeAt, railGapAt;         // :2103 ... (null in a bare City)
+  std::function<bool(double, double)> guimardAt, ediculeAt, railGapAt, canopyAt;         // :2103 ... (null in a bare City)
   std::optional<std::map<std::string, std::vector<RailPiece>>> railingIn;      // :3333
   std::map<std::string, std::array<double, 3>> metroSpot;                      // :2105
   std::optional<P2> redWallace;                                                // :2107
@@ -777,8 +777,9 @@ inline void furnitureS16S17(City& c, TileBuild& T, FurnitureOut& F) {
           if (!found) continue;
         }
       }
-      if (f.kind == "metro") S.metroSpot[jsNumberToString(f.x) + "," + jsNumberToString(f.z)] = {px, pz, heading + turn};
-      if (isGuimardEntrance && S.ediculeAt && S.ediculeAt(px, pz)) continue;
+      if (isGuimardEntrance && S.ediculeAt && S.ediculeAt(px, pz)) continue;   // (a landmark stands there, its name on it)
+      if (f.kind == "metro") S.metroSpot[jsNumberToString(f.x) + "," + jsNumberToString(f.z)] = {px, pz, heading + turn};   // (port: after the line above; before it, the sign hung over Porte Dauphine by itself)
+      if (isGuimardEntrance && S.canopyAt && S.canopyAt(f.x, f.z)) model = PlaceFn(guimardOpenEdiculeM);
       placeAny(furniture, model, px, 0.15, pz, heading + turn);
       if (f.kind == "metro" && metroS == "guimard" && !(S.guimardAt && S.guimardAt(f.x, f.z))) {
         const double th = stair ? heading + turn + M_PI : heading, tr = stair ? 3.4 : 2.5;

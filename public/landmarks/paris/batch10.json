@@ -55,10 +55,38 @@
     ],
     "name": "Tower, Place des Fêtes",
     "procedural": "tourFetes",
-    "height": 85,
-    "note": "batch10/towers.ts: OSM/priority height; frame g2-20: tan fine grid, glass podium",
-    "madeBy": "claude-sonnet-5-5"
+    "height": 80,
+    "note": "batch10/fetes.ts: 27 levels; Commons photos: white piers, tan panels",
+    "madeBy": "claude-opus-5-5"
   },
+  {
+    "osm": [
+      "way/63240634"
+    ],
+    "name": "Tower north-east, Place des Fêtes",
+    "procedural": "fetesNord",
+    "height": 58,
+    "note": "batch10/fetes.ts: 19 levels; shares Tour Occident's piers",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/63242386"
+    ],
+    "name": "Tower west, Place des Fêtes",
+    "procedural": "fetesOuest",
+    "height": 47,
+    "note": "batch10/fetes.ts: 15 levels; plain sand slab, Commons P1200479",
+    "madeBy": "claude-opus-5-5"
+  },
+  {"osm": ["way/63213603"], "name": "D1, Place des Fêtes", "procedural": "fetesCream19", "height": 58, "note": "batch10/fetes.ts: 19 levels; cream/grey punched grid, Commons 'Place Fêtes - Paris XIX (FR75) - 2021-07-22'", "madeBy": "claude-opus-5-5"},
+  {"osm": ["way/63237978"], "name": "Tower south, Place des Fêtes", "procedural": "fetesCream19", "height": 58, "note": "batch10/fetes.ts: 19 levels; cream/grey punched grid, Commons 'Place Fêtes - Paris XIX (FR75) - 2021-07-22'", "madeBy": "claude-opus-5-5"},
+  {"osm": ["way/63234536"], "name": "Tower south-west, Place des Fêtes", "procedural": "fetesCream18", "height": 55, "note": "batch10/fetes.ts: 18 levels; cream/grey punched grid, Commons 'Place Fêtes - Paris XIX (FR75) - 2021-07-22'", "madeBy": "claude-opus-5-5"},
+  {"osm": ["way/63225046"], "name": "Grey tower, Place des Fêtes", "procedural": "fetesGrey", "height": 55, "note": "batch10/fetes.ts: 18 levels; cream/grey punched grid, Commons 'Place Fêtes - Paris XIX (FR75) - 2021-07-22'", "madeBy": "claude-opus-5-5"},
+  {"osm": ["way/63244075"], "name": "A4, Place des Fêtes", "procedural": "fetesCream17", "height": 52, "note": "batch10/fetes.ts: 17 levels; cream/grey punched grid, Commons 'Place Fêtes - Paris XIX (FR75) - 2021-07-22'", "madeBy": "claude-opus-5-5"},
+  {"osm": ["way/63233194"], "name": "B, Place des Fêtes", "procedural": "fetesCream17", "height": 52, "note": "batch10/fetes.ts: 17 levels; cream/grey punched grid, Commons 'Place Fêtes - Paris XIX (FR75) - 2021-07-22'", "madeBy": "claude-opus-5-5"},
+  {"osm": ["way/63224704"], "name": "Slab north-east, Place des Fêtes", "procedural": "fetesCream16", "height": 49, "note": "batch10/fetes.ts: 16 levels; cream/grey punched grid, Commons 'Place Fêtes - Paris XIX (FR75) - 2021-07-22'", "madeBy": "claude-opus-5-5"},
+  {"osm": ["way/63236352"], "name": "Slab east, Place des Fêtes", "procedural": "fetesCream15", "height": 46, "note": "batch10/fetes.ts: 15 levels; cream/grey punched grid, Commons 'Place Fêtes - Paris XIX (FR75) - 2021-07-22'", "madeBy": "claude-opus-5-5"},
   {
     "osm": [
       "way/79626702"

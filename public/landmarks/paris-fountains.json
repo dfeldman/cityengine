@@ -3379,35 +3379,6 @@
  },
  {
   "source": "tools/versailles-fountains.py",
-  "lat": 48.8073544,
-  "lon": 2.1107024,
-  "onWater": true,
-  "probe": 0,
-  "pieces": [
-   {
-    "kind": "jet",
-    "at": [
-     0.0,
-     0.1,
-     0.0
-    ],
-    "height": 15,
-    "r": 0.144
-   },
-   {
-    "kind": "foam",
-    "at": [
-     0.0,
-     0.05,
-     0.0
-    ],
-    "r": 1.7999999999999998
-   }
-  ],
-  "name": "Bassin d'Apollon"
- },
- {
-  "source": "tools/versailles-fountains.py",
   "lat": 48.8013662,
   "lon": 2.1251619,
   "onWater": true,
@@ -4070,34 +4041,6 @@
  },
  {
   "source": "tools/versailles-fountains.py",
-  "lat": 48.8075073,
-  "lon": 2.1172399,
-  "onWater": true,
-  "probe": 0,
-  "pieces": [
-   {
-    "kind": "jet",
-    "at": [
-     0.0,
-     0.1,
-     0.0
-    ],
-    "height": 5,
-    "r": 0.09
-   },
-   {
-    "kind": "foam",
-    "at": [
-     0.0,
-     0.05,
-     0.0
-    ],
-    "r": 0.6
-   }
-  ]
- },
- {
-  "source": "tools/versailles-fountains.py",
   "lat": 48.8054043,
   "lon": 2.1144598,
   "onWater": true,
@@ -4169,196 +4112,6 @@
      0.0
     ],
     "height": 3.5,
-    "r": 0.09
-   },
-   {
-    "kind": "foam",
-    "at": [
-     0.0,
-     0.05,
-     0.0
-    ],
-    "r": 0.6
-   }
-  ]
- },
- {
-  "source": "tools/versailles-fountains.py",
-  "lat": 48.8082084,
-  "lon": 2.1220679,
-  "onWater": true,
-  "probe": 0,
-  "pieces": [
-   {
-    "kind": "jet",
-    "at": [
-     0.0,
-     0.1,
-     0.0
-    ],
-    "height": 27,
-    "r": 0.144
-   },
-   {
-    "kind": "foam",
-    "at": [
-     0.0,
-     0.05,
-     0.0
-    ],
-    "r": 3.2399999999999998
-   },
-   {
-    "kind": "jet",
-    "at": [
-     4.37,
-     0.1,
-     -0.45
-    ],
-    "height": 4,
-    "r": 0.09
-   },
-   {
-    "kind": "foam",
-    "at": [
-     4.37,
-     0.05,
-     -0.45
-    ],
-    "r": 0.6
-   },
-   {
-    "kind": "jet",
-    "at": [
-     -3.15,
-     0.1,
-     -3.19
-    ],
-    "height": 4,
-    "r": 0.09
-   },
-   {
-    "kind": "foam",
-    "at": [
-     -3.15,
-     0.05,
-     -3.19
-    ],
-    "r": 0.6
-   },
-   {
-    "kind": "jet",
-    "at": [
-     -3.1,
-     0.1,
-     -7.57
-    ],
-    "height": 4,
-    "r": 0.09
-   },
-   {
-    "kind": "foam",
-    "at": [
-     -3.1,
-     0.05,
-     -7.57
-    ],
-    "r": 0.6
-   },
-   {
-    "kind": "jet",
-    "at": [
-     0.15,
-     0.1,
-     -10.32
-    ],
-    "height": 4,
-    "r": 0.09
-   },
-   {
-    "kind": "foam",
-    "at": [
-     0.15,
-     0.05,
-     -10.32
-    ],
-    "r": 0.6
-   },
-   {
-    "kind": "jet",
-    "at": [
-     7.67,
-     0.1,
-     -3.19
-    ],
-    "height": 4,
-    "r": 0.09
-   },
-   {
-    "kind": "foam",
-    "at": [
-     7.67,
-     0.05,
-     -3.19
-    ],
-    "r": 0.6
-   },
-   {
-    "kind": "jet",
-    "at": [
-     4.37,
-     0.1,
-     -10.23
-    ],
-    "height": 4,
-    "r": 0.09
-   },
-   {
-    "kind": "foam",
-    "at": [
-     4.37,
-     0.05,
-     -10.23
-    ],
-    "r": 0.6
-   },
-   {
-    "kind": "jet",
-    "at": [
-     7.52,
-     0.1,
-     -7.37
-    ],
-    "height": 4,
-    "r": 0.09
-   },
-   {
-    "kind": "foam",
-    "at": [
-     7.52,
-     0.05,
-     -7.37
-    ],
-    "r": 0.6
-   }
-  ],
-  "name": "Bassin du Dragon"
- },
- {
-  "source": "tools/versailles-fountains.py",
-  "lat": 48.8081936,
-  "lon": 2.1146838,
-  "onWater": true,
-  "probe": 0,
-  "pieces": [
-   {
-    "kind": "jet",
-    "at": [
-     0.0,
-     0.1,
-     0.0
-    ],
-    "height": 5,
     "r": 0.09
    },
    {
@@ -4566,92 +4319,8 @@
  },
  {
   "source": "tools/versailles-fountains.py",
-  "lat": 48.8049397,
-  "lon": 2.1126889,
-  "onWater": true,
-  "probe": 0,
-  "pieces": [
-   {
-    "kind": "jet",
-    "at": [
-     0.0,
-     0.1,
-     0.0
-    ],
-    "height": 5,
-    "r": 0.09
-   },
-   {
-    "kind": "foam",
-    "at": [
-     0.0,
-     0.05,
-     0.0
-    ],
-    "r": 0.6
-   }
-  ]
- },
- {
-  "source": "tools/versailles-fountains.py",
-  "lat": 48.8153866,
-  "lon": 2.1084843,
-  "onWater": true,
-  "probe": 0,
-  "pieces": [
-   {
-    "kind": "jet",
-    "at": [
-     0.0,
-     0.1,
-     0.0
-    ],
-    "height": 3.5,
-    "r": 0.09
-   },
-   {
-    "kind": "foam",
-    "at": [
-     0.0,
-     0.05,
-     0.0
-    ],
-    "r": 0.6
-   }
-  ]
- },
- {
-  "source": "tools/versailles-fountains.py",
   "lat": 48.8154759,
   "lon": 2.1073854,
-  "onWater": true,
-  "probe": 0,
-  "pieces": [
-   {
-    "kind": "jet",
-    "at": [
-     0.0,
-     0.1,
-     0.0
-    ],
-    "height": 3.5,
-    "r": 0.09
-   },
-   {
-    "kind": "foam",
-    "at": [
-     0.0,
-     0.05,
-     0.0
-    ],
-    "r": 0.6
-   }
-  ]
- },
- {
-  "source": "tools/versailles-fountains.py",
-  "lat": 48.8149174,
-  "lon": 2.1076325,
   "onWater": true,
   "probe": 0,
   "pieces": [
@@ -4762,34 +4431,6 @@
  },
  {
   "source": "tools/versailles-fountains.py",
-  "lat": 48.8042455,
-  "lon": 2.1152322,
-  "onWater": true,
-  "probe": 0,
-  "pieces": [
-   {
-    "kind": "jet",
-    "at": [
-     0.0,
-     0.1,
-     0.0
-    ],
-    "height": 5,
-    "r": 0.09
-   },
-   {
-    "kind": "foam",
-    "at": [
-     0.0,
-     0.05,
-     0.0
-    ],
-    "r": 0.6
-   }
-  ]
- },
- {
-  "source": "tools/versailles-fountains.py",
   "lat": 48.8168274,
   "lon": 2.1046436,
   "onWater": true,
@@ -4842,6 +4483,404 @@
      0.0
     ],
     "r": 0.6
+   }
+  ]
+ },
+ {
+  "source": "tools/versailles-fountains.py",
+  "landmark": "Versailles: Bassin du Dragon",
+  "pieces": [
+   {
+    "kind": "jet",
+    "at": [
+     0,
+     3.0,
+     0
+    ],
+    "height": 24,
+    "r": 0.144
+   },
+   {
+    "kind": "arc",
+    "from": [
+     6.01,
+     2.0,
+     6.01
+    ],
+    "to": [
+     2.52,
+     0.05,
+     2.52
+    ],
+    "rise": 2.2,
+    "r": 0.045
+   },
+   {
+    "kind": "arc",
+    "from": [
+     6.01,
+     2.0,
+     -6.01
+    ],
+    "to": [
+     2.52,
+     0.05,
+     -2.52
+    ],
+    "rise": 2.2,
+    "r": 0.045
+   },
+   {
+    "kind": "arc",
+    "from": [
+     -6.01,
+     2.0,
+     -6.01
+    ],
+    "to": [
+     -2.52,
+     0.05,
+     -2.52
+    ],
+    "rise": 2.2,
+    "r": 0.045
+   },
+   {
+    "kind": "arc",
+    "from": [
+     -6.01,
+     2.0,
+     6.01
+    ],
+    "to": [
+     -2.52,
+     0.05,
+     2.52
+    ],
+    "rise": 2.2,
+    "r": 0.045
+   }
+  ]
+ },
+ {
+  "source": "tools/versailles-fountains.py",
+  "landmark": "Versailles: Bassin de Bacchus (Automne)",
+  "pieces": [
+   {
+    "kind": "jet",
+    "at": [
+     1.8369701987210297e-16,
+     0.05,
+     3.0
+    ],
+    "height": 3.0,
+    "r": 0.072
+   },
+   {
+    "kind": "jet",
+    "at": [
+     -2.598076211353316,
+     0.05,
+     -1.5000000000000004
+    ],
+    "height": 3.0,
+    "r": 0.072
+   },
+   {
+    "kind": "jet",
+    "at": [
+     2.598076211353315,
+     0.05,
+     -1.5000000000000013
+    ],
+    "height": 3.0,
+    "r": 0.072
+   }
+  ]
+ },
+ {
+  "source": "tools/versailles-fountains.py",
+  "landmark": "Versailles: Bassin de Cérès (Été)",
+  "pieces": [
+   {
+    "kind": "jet",
+    "at": [
+     1.8369701987210297e-16,
+     0.05,
+     3.0
+    ],
+    "height": 3.0,
+    "r": 0.072
+   },
+   {
+    "kind": "jet",
+    "at": [
+     -2.598076211353316,
+     0.05,
+     -1.5000000000000004
+    ],
+    "height": 3.0,
+    "r": 0.072
+   },
+   {
+    "kind": "jet",
+    "at": [
+     2.598076211353315,
+     0.05,
+     -1.5000000000000013
+    ],
+    "height": 3.0,
+    "r": 0.072
+   }
+  ]
+ },
+ {
+  "source": "tools/versailles-fountains.py",
+  "landmark": "Versailles: Bassin de Flore (Printemps)",
+  "pieces": [
+   {
+    "kind": "jet",
+    "at": [
+     1.8369701987210297e-16,
+     0.05,
+     3.0
+    ],
+    "height": 3.0,
+    "r": 0.072
+   },
+   {
+    "kind": "jet",
+    "at": [
+     -2.598076211353316,
+     0.05,
+     -1.5000000000000004
+    ],
+    "height": 3.0,
+    "r": 0.072
+   },
+   {
+    "kind": "jet",
+    "at": [
+     2.598076211353315,
+     0.05,
+     -1.5000000000000013
+    ],
+    "height": 3.0,
+    "r": 0.072
+   }
+  ]
+ },
+ {
+  "source": "tools/versailles-fountains.py",
+  "landmark": "Versailles: Bassin de Saturne (Hiver)",
+  "pieces": [
+   {
+    "kind": "jet",
+    "at": [
+     1.8369701987210297e-16,
+     0.05,
+     3.0
+    ],
+    "height": 3.0,
+    "r": 0.072
+   },
+   {
+    "kind": "jet",
+    "at": [
+     -2.598076211353316,
+     0.05,
+     -1.5000000000000004
+    ],
+    "height": 3.0,
+    "r": 0.072
+   },
+   {
+    "kind": "jet",
+    "at": [
+     2.598076211353315,
+     0.05,
+     -1.5000000000000013
+    ],
+    "height": 3.0,
+    "r": 0.072
+   }
+  ]
+ },
+ {
+  "source": "tools/versailles-fountains.py",
+  "landmark": "Versailles: Bassin d'Apollon",
+  "pieces": [
+   {
+    "kind": "jet",
+    "at": [
+     -8.5,
+     0.05,
+     0
+    ],
+    "height": 15,
+    "r": 0.144
+   },
+   {
+    "kind": "arc",
+    "from": [
+     4.5,
+     2.4,
+     -4.5
+    ],
+    "to": [
+     5.3,
+     0.05,
+     -7.5
+    ],
+    "rise": 1.4,
+    "r": 0.045
+   },
+   {
+    "kind": "arc",
+    "from": [
+     4.5,
+     2.4,
+     4.5
+    ],
+    "to": [
+     5.3,
+     0.05,
+     7.5
+    ],
+    "rise": 1.4,
+    "r": 0.045
+   },
+   {
+    "kind": "arc",
+    "from": [
+     -4.5,
+     2.4,
+     -4.0
+    ],
+    "to": [
+     -3.7,
+     0.05,
+     -7.0
+    ],
+    "rise": 1.4,
+    "r": 0.045
+   },
+   {
+    "kind": "arc",
+    "from": [
+     -4.5,
+     2.4,
+     4.0
+    ],
+    "to": [
+     -3.7,
+     0.05,
+     7.0
+    ],
+    "rise": 1.4,
+    "r": 0.045
+   }
+  ]
+ },
+ {
+  "source": "tools/versailles-fountains.py",
+  "landmark": "Fontaine des Trois enfants jouant avec des oiseaux (Petit Trianon)",
+  "pieces": [
+   {
+    "kind": "arc",
+    "from": [
+     0.3,
+     1.5,
+     0.17
+    ],
+    "to": [
+     2.08,
+     0.05,
+     1.2
+    ],
+    "rise": 0.45,
+    "r": 0.045
+   },
+   {
+    "kind": "arc",
+    "from": [
+     -0.3,
+     1.5,
+     0.17
+    ],
+    "to": [
+     -2.08,
+     0.05,
+     1.2
+    ],
+    "rise": 0.45,
+    "r": 0.045
+   },
+   {
+    "kind": "arc",
+    "from": [
+     -0.0,
+     1.5,
+     -0.35
+    ],
+    "to": [
+     -0.0,
+     0.05,
+     -2.4
+    ],
+    "rise": 0.45,
+    "r": 0.045
+   }
+  ]
+ },
+ {
+  "source": "tools/versailles-fountains.py",
+  "landmark": "Fontaine des Trois enfants jouant avec des poissons (Petit Trianon)",
+  "pieces": [
+   {
+    "kind": "arc",
+    "from": [
+     0.3,
+     1.5,
+     0.17
+    ],
+    "to": [
+     2.08,
+     0.05,
+     1.2
+    ],
+    "rise": 0.45,
+    "r": 0.045
+   },
+   {
+    "kind": "arc",
+    "from": [
+     -0.3,
+     1.5,
+     0.17
+    ],
+    "to": [
+     -2.08,
+     0.05,
+     1.2
+    ],
+    "rise": 0.45,
+    "r": 0.045
+   },
+   {
+    "kind": "arc",
+    "from": [
+     -0.0,
+     1.5,
+     -0.35
+    ],
+    "to": [
+     -0.0,
+     0.05,
+     -2.4
+    ],
+    "rise": 0.45,
+    "r": 0.045
    }
   ]
  }

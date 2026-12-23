@@ -1,5 +1,73 @@
 [
  {
+  "id": "a-la-memoire-des-sapeurs-pompiers-de-la-ville-de-paris-morts",
+  "name": "À la mémoire des Sapeurs-Pompiers de la Ville de Paris morts au feu",
+  "asset": "a-la-memoire-des-sapeurs-pompiers-de-la-ville-de-paris-morts",
+  "lat": 48.8371,
+  "lon": 2.32969,
+  "bearing": 195,
+  "lodRanges": [
+   30,
+   104
+  ],
+  "note": "img2glb paris-006; facing towards the camera of its photo (10 m)",
+  "beside": "Aux victimes du devoir de la Garde républicaine"
+ },
+ {
+  "id": "achelous",
+  "name": "Achéloüs",
+  "asset": "achelous",
+  "lat": 48.80547,
+  "lon": 2.11594,
+  "bearing": 293,
+  "lodRanges": [
+   30,
+   104
+  ],
+  "note": "img2glb paris-016; facing towards the nearest footway, 5 m",
+  "beside": "Castor et Pollux"
+ },
+ {
+  "id": "achille-a-scyros",
+  "name": "Achille à Scyros",
+  "asset": "achille-a-scyros",
+  "lat": 48.80681,
+  "lon": 2.112,
+  "bearing": 22,
+  "lodRanges": [
+   30,
+   120
+  ],
+  "note": "img2glb paris-016; facing towards the nearest footway (Allée Royale), 3 m"
+ },
+ {
+  "id": "acis",
+  "name": "Acis",
+  "asset": "acis",
+  "lat": 48.80744,
+  "lon": 2.11322,
+  "bearing": 67,
+  "lodRanges": [
+   30,
+   120
+  ],
+  "note": "img2glb paris-006; facing towards the nearest footway, 4 m",
+  "beside": "L'Aurore"
+ },
+ {
+  "id": "albert-ernest-carrier-belleuse",
+  "name": "Albert-Ernest Carrier-Belleuse",
+  "asset": "albert-ernest-carrier-belleuse",
+  "lat": 48.82484,
+  "lon": 2.21654,
+  "bearing": 305,
+  "lodRanges": [
+   30,
+   104
+  ],
+  "note": "img2glb paris-016; facing towards the camera of its photo (7 m)"
+ },
+ {
   "id": "alexandre-combattant",
   "name": "Alexandre Combattant",
   "asset": "alexandre-combattant",
@@ -8,9 +76,17 @@
   "bearing": 116,
   "lodRanges": [
    30,
-   90
+   250
   ],
-  "note": "img2glb paris-002; facing towards the nearest footway, 10 m"
+  "plinth": [
+   2.4,
+   1.4,
+   1.6
+  ],
+  "plinthColour": "#cfc8b8",
+  "height": 2,
+  "shader": "marble",
+  "note": "img2glb paris-002; facing towards the nearest footway, 10 m; Grand Carré of the Tuileries (2026-12-09): white marble on a tall stone pedestal as in its photos, seen across the open garden"
  },
  {
   "id": "alexandre-dumas",
@@ -65,6 +141,113 @@
   "note": "img2glb paris-006; facing towards the nearest footway (Allée Marcel Proust), 17 m"
  },
  {
+  "id": "amazone",
+  "name": "Amazone",
+  "asset": "amazone",
+  "lat": 48.80672,
+  "lon": 2.11236,
+  "bearing": 22,
+  "lodRanges": [
+   30,
+   120
+  ],
+  "note": "img2glb paris-016; facing towards the nearest footway (Allée Royale), 2 m"
+ },
+ {
+  "id": "amours",
+  "name": "Amours",
+  "asset": "amours",
+  "lat": 48.81649,
+  "lon": 2.10154,
+  "bearing": 66,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-016; facing towards the nearest footway, 11 m",
+  "beside": "Bassin de la Petite Gerbe (rebord)"
+ },
+ {
+  "id": "amours-girardon",
+  "name": "Amours",
+  "asset": "amours-girardon",
+  "lat": 48.81623,
+  "lon": 2.10028,
+  "bearing": 359,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-016; facing towards the nearest footway, 13 m"
+ },
+ {
+  "id": "amphitrite",
+  "name": "Amphitrite",
+  "asset": "amphitrite",
+  "lat": 48.80768,
+  "lon": 2.11354,
+  "bearing": 193,
+  "lodRanges": [
+   30,
+   116
+  ],
+  "note": "img2glb paris-006; facing towards the nearest footway, 3 m",
+  "beside": "Galatée"
+ },
+ {
+  "id": "andre-honnorat",
+  "name": "André Honnorat",
+  "asset": "andre-honnorat",
+  "lat": 48.81966,
+  "lon": 2.33858,
+  "bearing": 339,
+  "lodRanges": [
+   30,
+   96
+  ],
+  "note": "img2glb paris-006; facing towards the camera of its photo (5 m)"
+ },
+ {
+  "id": "andre-le-notre",
+  "name": "André Le Nôtre",
+  "asset": "andre-le-notre",
+  "lat": 48.86508,
+  "lon": 2.32286,
+  "bearing": 206,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-005; facing towards the nearest footway, 16 m"
+ },
+ {
+  "id": "andres-bello",
+  "name": "Andrés Bello",
+  "asset": "andres-bello",
+  "lat": 48.88608,
+  "lon": 2.28998,
+  "bearing": 14,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-005; facing towards the camera of its photo (4 m)",
+  "beside": "Juan Montalvo"
+ },
+ {
+  "id": "andrieu-d-andres",
+  "name": "Andrieu d'Andres",
+  "asset": "andrieu-d-andres",
+  "lat": 48.85444,
+  "lon": 2.31617,
+  "bearing": 157,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-005; facing towards the camera of its photo (11 m)"
+ },
+ {
   "id": "anne-d-autriche",
   "name": "Anne d'Autriche",
   "asset": "anne-d-autriche",
@@ -101,7 +284,47 @@
    35,
    140
   ],
-  "note": "img2glb paris-002; facing towards the nearest footway, 6 m"
+  "note": "img2glb paris-002; facing towards the nearest footway, 6 m",
+  "beside": "Marguerite de Provence"
+ },
+ {
+  "id": "antinous-du-belvedere",
+  "name": "Antinoüs du Belvédère",
+  "asset": "antinous-du-belvedere",
+  "lat": 48.80468,
+  "lon": 2.12013,
+  "bearing": 292,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-006; facing away from the wall 0.8 m behind"
+ },
+ {
+  "id": "antoine-parmentier",
+  "name": "Antoine Parmentier",
+  "asset": "antoine-parmentier",
+  "lat": 48.88445,
+  "lon": 2.26941,
+  "bearing": 27,
+  "lodRanges": [
+   30,
+   92
+  ],
+  "note": "img2glb paris-016; facing towards the nearest footway, 4 m"
+ },
+ {
+  "id": "aphrodite",
+  "name": "Aphrodite",
+  "asset": "aphrodite",
+  "lat": 48.85513,
+  "lon": 2.31522,
+  "bearing": 131,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-016; facing towards the camera of its photo (60 m)"
  },
  {
   "id": "apollon",
@@ -117,6 +340,32 @@
   "note": "img2glb paris-002; facing towards the camera of its photo (16 m)"
  },
  {
+  "id": "apollon-488040-21132",
+  "name": "Apollon",
+  "asset": "apollon-488040-21132",
+  "lat": 48.80401,
+  "lon": 2.11324,
+  "bearing": 270,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-006; facing towards the nearest footway, 4 m"
+ },
+ {
+  "id": "apollon-a-la-lyre",
+  "name": "Apollon à la Lyre",
+  "asset": "apollon-a-la-lyre",
+  "lat": 48.80826,
+  "lon": 2.11024,
+  "bearing": 295,
+  "lodRanges": [
+   30,
+   96
+  ],
+  "note": "img2glb paris-016; facing towards the nearest footway, 32 m"
+ },
+ {
   "id": "apollon-belmondo",
   "name": "Apollon",
   "asset": "apollon-belmondo",
@@ -130,17 +379,31 @@
   "note": "img2glb paris-004; facing towards the nearest footway, 25 m"
  },
  {
-  "id": "apollon-musagete",
-  "name": "Apollon Musagète",
-  "asset": "apollon-musagete",
-  "lat": 48.86246,
-  "lon": 2.28891,
-  "bearing": 274,
+  "id": "apollon-du-belvedere",
+  "name": "Apollon du Belvédère",
+  "asset": "apollon-du-belvedere",
+  "lat": 48.805,
+  "lon": 2.12033,
+  "bearing": 292,
   "lodRanges": [
-   52,
-   208
+   30,
+   90
   ],
-  "note": "img2glb paris-002; facing towards the camera of its photo (7 m)"
+  "note": "img2glb paris-006; facing away from the wall 0.6 m behind"
+ },
+ {
+  "id": "appolonius",
+  "name": "Appolonius",
+  "asset": "appolonius",
+  "lat": 48.80678,
+  "lon": 2.1195,
+  "bearing": 61,
+  "lodRanges": [
+   30,
+   114
+  ],
+  "note": "img2glb paris-006; facing towards the camera of its photo (29 m)",
+  "beside": "Le Poéme pastoral"
  },
  {
   "id": "archidamas",
@@ -156,17 +419,57 @@
   "note": "img2glb paris-002; facing towards the camera of its photo (65 m)"
  },
  {
+  "id": "arion",
+  "name": "Arion",
+  "asset": "arion",
+  "lat": 48.80757,
+  "lon": 2.11372,
+  "bearing": 249,
+  "lodRanges": [
+   30,
+   120
+  ],
+  "note": "img2glb paris-006; facing towards the nearest footway, 3 m",
+  "beside": "Callisto"
+ },
+ {
+  "id": "aristee-et-protee",
+  "name": "Aristée et Protée",
+  "asset": "aristee-et-protee",
+  "lat": 48.80733,
+  "lon": 2.11164,
+  "bearing": 111,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-006; facing towards the nearest footway, 7 m"
+ },
+ {
   "id": "aristide-briand",
   "name": "Aristide Briand",
   "asset": "aristide-briand",
   "lat": 48.86268,
   "lon": 2.31672,
-  "bearing": 9,
+  "bearing": 38,
   "lodRanges": [
    30,
    100
   ],
-  "note": "img2glb paris-004; facing towards the camera of its photo (15 m)"
+  "note": "img2glb paris-004; facing towards the camera of its photo (8 m)"
+ },
+ {
+  "id": "artemise",
+  "name": "Artemise",
+  "asset": "artemise",
+  "lat": 48.80714,
+  "lon": 2.11221,
+  "bearing": 203,
+  "lodRanges": [
+   32,
+   128
+  ],
+  "note": "img2glb paris-016; facing towards the nearest footway (Allée Royale), 3 m"
  },
  {
   "id": "atalante",
@@ -195,6 +498,19 @@
   "note": "img2glb paris-002; facing towards the nearest footway, 14 m"
  },
  {
+  "id": "auguste-comte",
+  "name": "Auguste Comte",
+  "asset": "auguste-comte",
+  "lat": 48.84877,
+  "lon": 2.3421,
+  "bearing": 200,
+  "lodRanges": [
+   30,
+   96
+  ],
+  "note": "img2glb paris-005; facing towards the nearest footway, 7 m"
+ },
+ {
   "id": "auschwitz-birkenau",
   "name": "Auschwitz-Birkenau",
   "asset": "auschwitz-birkenau",
@@ -221,6 +537,73 @@
   "note": "img2glb paris-004; facing towards the nearest footway, 9 m"
  },
  {
+  "id": "aux-victimes-du-devoir-de-la-garde-republicaine",
+  "name": "Aux victimes du devoir de la Garde républicaine",
+  "asset": "aux-victimes-du-devoir-de-la-garde-republicaine",
+  "lat": 48.83707,
+  "lon": 2.32953,
+  "bearing": 91,
+  "lodRanges": [
+   30,
+   120
+  ],
+  "note": "img2glb paris-006; facing towards the camera of its photo (6 m)",
+  "beside": "À la mémoire des Sapeurs-Pompiers de la Ville de Paris morts au feu"
+ },
+ {
+  "id": "bacchante",
+  "name": "Bacchante",
+  "asset": "bacchante",
+  "lat": 48.80648,
+  "lon": 2.11657,
+  "bearing": 292,
+  "lodRanges": [
+   30,
+   112
+  ],
+  "note": "img2glb paris-006; facing towards the nearest footway, 6 m"
+ },
+ {
+  "id": "bacchante-dite-aussi-pomone",
+  "name": "BACCHANTE, DITE AUSSI POMONE",
+  "asset": "bacchante-dite-aussi-pomone",
+  "lat": 48.80559,
+  "lon": 2.11495,
+  "bearing": 159,
+  "lodRanges": [
+   30,
+   120
+  ],
+  "note": "img2glb paris-016; facing towards the nearest footway, 6 m"
+ },
+ {
+  "id": "bacchus",
+  "name": "Bacchus",
+  "asset": "bacchus",
+  "lat": 48.80656,
+  "lon": 2.11054,
+  "bearing": 6,
+  "lodRanges": [
+   30,
+   95
+  ],
+  "note": "img2glb paris-006; facing towards the nearest footway, 3 m",
+  "beside": "Pomone"
+ },
+ {
+  "id": "bacchus-au-repos",
+  "name": "Bacchus au repos",
+  "asset": "bacchus-au-repos",
+  "lat": 48.80524,
+  "lon": 2.12047,
+  "bearing": 289,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-006; facing away from the wall 0.8 m behind"
+ },
+ {
   "id": "baigneuse-se-coiffant",
   "name": "Baigneuse se coiffant",
   "asset": "baigneuse-se-coiffant",
@@ -235,6 +618,46 @@
   "beside": "Vénus"
  },
  {
+  "id": "balzac",
+  "name": "Balzac",
+  "asset": "balzac",
+  "lat": 48.85542,
+  "lon": 2.31532,
+  "bearing": 326,
+  "lodRanges": [
+   30,
+   108
+  ],
+  "note": "img2glb paris-016; facing towards the camera of its photo (8 m)"
+ },
+ {
+  "id": "baron-haussmann",
+  "name": "Baron Haussmann",
+  "asset": "baron-haussmann",
+  "lat": 48.87532,
+  "lon": 2.31641,
+  "bearing": 279,
+  "lodRanges": [
+   30,
+   112
+  ],
+  "note": "img2glb paris-016; facing towards the camera of its photo (8 m)"
+ },
+ {
+  "id": "bassin-de-l-encelade",
+  "name": "Bassin de l'Encelade",
+  "asset": "bassin-de-l-encelade",
+  "lat": 48.8082,
+  "lon": 2.11258,
+  "bearing": 264,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-006; facing towards the camera of its photo (16 m)",
+  "beside": "Versailles: the treillage of the Bosquet de l'Encelade"
+ },
+ {
   "id": "benjamin-franklin",
   "name": "Benjamin Franklin",
   "asset": "benjamin-franklin",
@@ -246,6 +669,20 @@
    140
   ],
   "note": "img2glb paris-002; facing towards the nearest footway, 11 m"
+ },
+ {
+  "id": "benjamin-vicuna-mackenna",
+  "name": "Benjamín Vicuña Mackenna",
+  "asset": "benjamin-vicuna-mackenna",
+  "lat": 48.88616,
+  "lon": 2.29009,
+  "bearing": 46,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-005; facing towards the nearest footway, 15 m",
+  "beside": "Général Francisco de Miranda"
  },
  {
   "id": "bernardin-de-saint-pierre-avec-paul-et-virginie",
@@ -275,6 +712,19 @@
   "beside": "La Reine Mathilde"
  },
  {
+  "id": "berty-albrecht-1893-1943",
+  "name": "Berty Albrecht (1893-1943)",
+  "asset": "berty-albrecht-1893-1943",
+  "lat": 48.84025,
+  "lon": 2.37971,
+  "bearing": 259,
+  "lodRanges": [
+   32,
+   128
+  ],
+  "note": "img2glb paris-005; facing towards the camera of its photo (38 m)"
+ },
+ {
   "id": "blanche-de-castille",
   "name": "Blanche de Castille",
   "asset": "blanche-de-castille",
@@ -293,12 +743,12 @@
   "asset": "bordeaux",
   "lat": 48.86476,
   "lon": 2.31958,
-  "bearing": 238,
+  "bearing": 110,
   "lodRanges": [
    38,
    152
   ],
-  "note": "img2glb paris-004; facing towards the nearest primary (Place de la Concorde), 13 m"
+  "note": "img2glb paris-004; facing towards the camera of its photo (39 m)"
  },
  {
   "id": "bouquet-of-tulips",
@@ -319,12 +769,12 @@
   "asset": "brest",
   "lat": 48.86652,
   "lon": 2.32059,
-  "bearing": 98,
+  "bearing": 80,
   "lodRanges": [
    30,
    90
   ],
-  "note": "img2glb paris-004; facing towards the camera of its photo (133 m)"
+  "note": "img2glb paris-004; facing towards the nearest footway, 9 m"
  },
  {
   "id": "buffon",
@@ -338,6 +788,19 @@
    128
   ],
   "note": "img2glb paris-002; facing towards the nearest footway, 10 m"
+ },
+ {
+  "id": "buste-de-carlo-goldoni",
+  "name": "Buste de Carlo Goldoni",
+  "asset": "buste-de-carlo-goldoni",
+  "lat": 48.85252,
+  "lon": 2.35085,
+  "bearing": 88,
+  "lodRanges": [
+   30,
+   100
+  ],
+  "note": "img2glb paris-016; facing towards the camera of its photo (8 m)"
  },
  {
   "id": "buste-de-frederick-lemaitre",
@@ -379,6 +842,33 @@
   "note": "img2glb paris-004; facing towards the nearest footway, 5 m"
  },
  {
+  "id": "buste-de-marc-seguin",
+  "name": "Buste de Marc Seguin",
+  "asset": "buste-de-marc-seguin",
+  "lat": 48.86709,
+  "lon": 2.35428,
+  "bearing": 319,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-005; facing towards the camera of its photo (4 m)"
+ },
+ {
+  "id": "buste-general-henri-gouraud",
+  "name": "Buste Général Henri Gouraud",
+  "asset": "buste-general-henri-gouraud",
+  "lat": 48.8578,
+  "lon": 2.31478,
+  "bearing": 79,
+  "lodRanges": [
+   30,
+   104
+  ],
+  "note": "img2glb paris-006; facing towards the nearest footway, 4 m",
+  "beside": "Square d'Ajaccio: Gouraud"
+ },
+ {
   "id": "cain-venant-de-tuer-son-frere-abel",
   "name": "Caïn venant de tuer son frère Abel",
   "asset": "cain-venant-de-tuer-son-frere-abel",
@@ -386,10 +876,12 @@
   "lon": 2.32991,
   "bearing": 275,
   "lodRanges": [
-   30,
-   92
+   33,
+   250
   ],
-  "note": "img2glb paris-002; facing towards the nearest footway, 14 m"
+  "height": 3.3,
+  "shader": "marble",
+  "note": "img2glb paris-002; facing towards the nearest footway, 14 m; Grand Carré of the Tuileries (2026-12-09): white marble on a tall stone pedestal as in its photos, seen across the open garden (its own pedestal is in the model)"
  },
  {
   "id": "calliope",
@@ -403,6 +895,60 @@
    90
   ],
   "note": "img2glb paris-002; facing towards the nearest footway, 6 m"
+ },
+ {
+  "id": "callisto",
+  "name": "Callisto",
+  "asset": "callisto",
+  "lat": 48.8075,
+  "lon": 2.11374,
+  "bearing": 267,
+  "lodRanges": [
+   31,
+   124
+  ],
+  "note": "img2glb paris-006; facing towards the nearest footway, 3 m",
+  "beside": "Arion"
+ },
+ {
+  "id": "cariatide-a-l-urne",
+  "name": "Cariatide à l'urne",
+  "asset": "cariatide-a-l-urne",
+  "lat": 48.8551929,
+  "lon": 2.315534,
+  "bearing": 126,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "clear": [
+   [
+    48.855034,
+    2.3154813
+   ]
+  ],
+  "note": "img2glb paris-005; facing towards the camera of its photo (47 m); onto its named OSM node/13667364119, 19 m from the model's own point (Musée Rodin garden; 2026-12-04); the older node/6796052296 of the same name and sculptor, 18 m off, gives way",
+  "beside": "La Muse Whistler"
+ },
+ {
+  "id": "cariatide-a-la-pierre",
+  "name": "Cariatide à la pierre",
+  "asset": "cariatide-a-la-pierre",
+  "lat": 48.8551249,
+  "lon": 2.3161051,
+  "bearing": 205,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "clear": [
+   [
+    48.8549647,
+    2.3160667
+   ]
+  ],
+  "note": "img2glb paris-005; facing towards the camera of its photo (23 m); onto its named OSM node/13667335742, 19 m from the model's own point (Musée Rodin garden; 2026-12-04); the older node/6796052297 of the same name and sculptor, 18 m off, gives way",
+  "beside": "Cybele"
  },
  {
   "id": "casimir-perier",
@@ -425,23 +971,46 @@
   "lon": 2.32988,
   "bearing": 249,
   "lodRanges": [
-   38,
-   152
+   39,
+   250
   ],
-  "note": "img2glb paris-002; facing towards the nearest footway, 13 m"
+  "height": 3.9,
+  "shader": "marble",
+  "note": "img2glb paris-002; facing towards the nearest footway, 13 m; Grand Carré of the Tuileries (2026-12-09): white marble on a tall stone pedestal as in its photos, seen across the open garden (its own pedestal is in the model)"
+ },
+ {
+  "id": "castor-et-pollux",
+  "name": "Castor et Pollux",
+  "asset": "castor-et-pollux",
+  "lat": 48.80557,
+  "lon": 2.11594,
+  "bearing": 216,
+  "lodRanges": [
+   36,
+   144
+  ],
+  "note": "img2glb paris-016; facing towards the nearest footway, 3 m",
+  "beside": "Achéloüs"
  },
  {
   "id": "cavalier-arabe",
   "name": "Cavalier Arabe",
   "asset": "cavalier-arabe",
-  "lat": 48.8604411,
-  "lon": 2.2914707,
-  "bearing": 155,
+  "lat": 48.8604399,
+  "lon": 2.2914769,
+  "bearing": 159,
   "lodRanges": [
-   30,
-   112
+   45,
+   180
   ],
-  "note": "img2glb paris-002; facing towards the camera of its photo (5 m); moved 1.4 m off the service"
+  "plinth": [
+   4,
+   4,
+   3.5
+  ],
+  "plinthColour": "#c9c2b2",
+  "height": 4.5,
+  "note": "img2glb paris-002; facing towards the camera of its photo (5 m); moved 1.9 m off the service; moved 0.9 m off the tertiary (Avenue de New York); Pont d'Iéna horseman group: 4.5 m on a 3.5 m stone pedestal (the sizing guess of 2.8 m on 1.2 m read as a generic figure; owner, 2026-12-04)"
  },
  {
   "id": "cavalier-gaulois",
@@ -449,25 +1018,39 @@
   "asset": "cavalier-gaulois",
   "lat": 48.85944,
   "lon": 2.29301,
-  "bearing": 224,
+  "bearing": 189,
   "lodRanges": [
-   30,
-   104
+   45,
+   180
   ],
-  "note": "img2glb paris-004; facing towards the nearest footway, 4 m"
+  "plinth": [
+   4,
+   4,
+   3.5
+  ],
+  "plinthColour": "#c9c2b2",
+  "height": 4.5,
+  "note": "img2glb paris-004; facing towards the camera of its photo (5 m); CHECK: on or by the bridge footway (it stands on the ground under it); Pont d'Iéna horseman group: 4.5 m on a 3.5 m stone pedestal (the sizing guess of 2.8 m on 1.2 m read as a generic figure; owner, 2026-12-04)"
  },
  {
   "id": "cavalier-grec",
   "name": "Cavalier Grec",
   "asset": "cavalier-grec",
-  "lat": 48.8601815,
-  "lon": 2.2911295,
-  "bearing": 130,
+  "lat": 48.8601845,
+  "lon": 2.2911245,
+  "bearing": 47,
   "lodRanges": [
-   30,
-   112
+   45,
+   180
   ],
-  "note": "img2glb paris-002; facing towards the nearest service, 5 m; moved 3.4 m off the primary (Avenue de New York); moved 3.6 m off the service"
+  "plinth": [
+   4,
+   4,
+   3.5
+  ],
+  "plinthColour": "#c9c2b2",
+  "height": 4.5,
+  "note": "img2glb paris-002; facing towards the nearest footway, 5 m; moved 3.9 m off the primary (Avenue de New York); moved 4.6 m off the service; Pont d'Iéna horseman group: 4.5 m on a 3.5 m stone pedestal (the sizing guess of 2.8 m on 1.2 m read as a generic figure; owner, 2026-12-04)"
  },
  {
   "id": "cavalier-romain",
@@ -477,10 +1060,31 @@
   "lon": 2.29265,
   "bearing": 46,
   "lodRanges": [
-   30,
-   112
+   45,
+   180
   ],
-  "note": "img2glb paris-004; facing towards the nearest footway, 4 m"
+  "plinth": [
+   4,
+   4,
+   3.5
+  ],
+  "plinthColour": "#c9c2b2",
+  "height": 4.5,
+  "note": "img2glb paris-004; facing towards the nearest footway, 4 m; CHECK: on or by the bridge footway (it stands on the ground under it); Pont d'Iéna horseman group: 4.5 m on a 3.5 m stone pedestal (the sizing guess of 2.8 m on 1.2 m read as a generic figure; owner, 2026-12-04)"
+ },
+ {
+  "id": "ceres",
+  "name": "Cérès",
+  "asset": "ceres",
+  "lat": 48.80673,
+  "lon": 2.11683,
+  "bearing": 257,
+  "lodRanges": [
+   30,
+   117
+  ],
+  "note": "img2glb paris-006; facing towards the nearest footway, 3 m; Versailles: 14 m from vp-faune-houzeau, a different statue; DOUBLE_M dropped it on distance alone (2026-12-13)",
+  "beside": "Versailles: Faune (Jacques Houzeau)"
  },
  {
   "id": "ceres-ou-l-ete",
@@ -493,7 +1097,35 @@
    34,
    136
   ],
-  "note": "img2glb paris-004; facing towards the nearest footway, 8 m"
+  "note": "img2glb paris-004; facing towards the nearest footway, 8 m",
+  "beside": "L'hiver"
+ },
+ {
+  "id": "cesar-franck",
+  "name": "César Franck",
+  "asset": "cesar-franck",
+  "lat": 48.85897,
+  "lon": 2.31987,
+  "bearing": 116,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-005; facing towards the nearest footway, 8 m"
+ },
+ {
+  "id": "champollion",
+  "name": "Champollion",
+  "asset": "champollion",
+  "lat": 48.84893,
+  "lon": 2.34545,
+  "bearing": 22,
+  "lodRanges": [
+   30,
+   96
+  ],
+  "note": "img2glb paris-016; facing towards the nearest footway, 21 m",
+  "beside": "Collège de France"
  },
  {
   "id": "charles-baudelaire",
@@ -509,6 +1141,32 @@
   "note": "img2glb paris-005; facing towards the nearest footway, 8 m, turned 180° (review)"
  },
  {
+  "id": "chateaubriand",
+  "name": "Chateaubriand",
+  "asset": "chateaubriand",
+  "lat": 48.85256,
+  "lon": 2.32404,
+  "bearing": 303,
+  "lodRanges": [
+   30,
+   100
+  ],
+  "note": "img2glb paris-016; facing towards the camera of its photo (19 m)"
+ },
+ {
+  "id": "chevre-et-enfants",
+  "name": "Chèvre et Enfants",
+  "asset": "chevre-et-enfants",
+  "lat": 48.8282,
+  "lon": 2.3401,
+  "bearing": 267,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-006; facing towards the camera of its photo (4 m)"
+ },
+ {
   "id": "cincinnatus",
   "name": "Cincinnatus",
   "asset": "cincinnatus",
@@ -516,10 +1174,12 @@
   "lon": 2.3287,
   "bearing": 71,
   "lodRanges": [
-   30,
-   120
+   39,
+   250
   ],
-  "note": "img2glb paris-002; facing towards the nearest footway, 14 m"
+  "height": 3.9,
+  "shader": "marble",
+  "note": "img2glb paris-002; facing towards the nearest footway, 14 m; Grand Carré of the Tuileries (2026-12-09): white marble on a tall stone pedestal as in its photos, seen across the open garden (its own pedestal is in the model)"
  },
  {
   "id": "clemence-isaure",
@@ -532,7 +1192,22 @@
    36,
    144
   ],
-  "note": "img2glb paris-002; facing towards the nearest footway, 5 m"
+  "note": "img2glb paris-002; facing towards the nearest footway, 5 m",
+  "beside": "Mademoiselle de Montpensier"
+ },
+ {
+  "id": "cleopatre-du-belvedere",
+  "name": "Cléopâtre du Belvédère",
+  "asset": "cleopatre-du-belvedere",
+  "lat": 48.8045,
+  "lon": 2.11839,
+  "bearing": 292,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-006; facing towards the nearest footway, 7 m",
+  "beside": "L'Eau"
  },
  {
   "id": "clotilde-de-vaux",
@@ -579,12 +1254,12 @@
   "asset": "comte-de-rochambeau",
   "lat": 48.86634,
   "lon": 2.2967,
-  "bearing": 73,
+  "bearing": 91,
   "lodRanges": [
    45,
    180
   ],
-  "note": "img2glb paris-004; facing towards the camera of its photo (18 m), turned 180° (review)"
+  "note": "img2glb paris-004; facing towards the camera of its photo (10 m), turned 180° (review)"
  },
  {
   "id": "comtesse-de-segur",
@@ -592,12 +1267,12 @@
   "asset": "comtesse-de-segur",
   "lat": 48.8452,
   "lon": 2.33477,
-  "bearing": 278,
+  "bearing": 308,
   "lodRanges": [
    30,
    100
   ],
-  "note": "img2glb paris-004; facing towards the camera of its photo (13 m)"
+  "note": "img2glb paris-004; facing towards the nearest footway, 9 m"
  },
  {
   "id": "consigne-a-vie",
@@ -623,7 +1298,21 @@
    30,
    90
   ],
-  "note": "img2glb paris-005; facing towards the camera of its photo (11 m)"
+  "note": "img2glb paris-005; facing towards the camera of its photo (11 m)",
+  "beside": "Cariatide à la pierre"
+ },
+ {
+  "id": "cyparisse",
+  "name": "Cyparisse",
+  "asset": "cyparisse",
+  "lat": 48.80704,
+  "lon": 2.11256,
+  "bearing": 203,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-016; facing towards the nearest footway (Allée Royale), 2 m"
  },
  {
   "id": "dante",
@@ -691,6 +1380,46 @@
   "note": "img2glb paris-004; facing towards the nearest footway, 31 m"
  },
  {
+  "id": "didon",
+  "name": "Didon",
+  "asset": "didon",
+  "lat": 48.80644,
+  "lon": 2.11339,
+  "bearing": 78,
+  "lodRanges": [
+   32,
+   128
+  ],
+  "note": "img2glb paris-006; facing towards the camera of its photo (33 m)"
+ },
+ {
+  "id": "dieu-pan-et-un-tigre",
+  "name": "Dieu Pan et un tigre",
+  "asset": "dieu-pan-et-un-tigre",
+  "lat": 48.86561,
+  "lon": 2.29721,
+  "bearing": 86,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-006; facing towards the nearest footway, 19 m"
+ },
+ {
+  "id": "diogene",
+  "name": "Diogène",
+  "asset": "diogene",
+  "lat": 48.80676,
+  "lon": 2.11673,
+  "bearing": 90,
+  "lodRanges": [
+   30,
+   114
+  ],
+  "note": "img2glb paris-007; facing towards the nearest footway (Allée de l'Été), 3 m; Versailles: 12 m from vp-faune-houzeau, a different statue; DOUBLE_M dropped it on distance alone (2026-12-13)",
+  "beside": "Versailles: Faune (Jacques Houzeau)"
+ },
+ {
   "id": "drame-au-desert",
   "name": "Drame au désert",
   "asset": "drame-au-desert",
@@ -730,6 +1459,47 @@
   "note": "img2glb paris-002; facing towards the nearest footway (Allée Saint-John Perse), 7 m"
  },
  {
+  "id": "edmond-rostand",
+  "name": "Edmond Rostand",
+  "asset": "edmond-rostand",
+  "lat": 48.8822,
+  "lon": 2.3106,
+  "bearing": 51,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-007; facing towards the nearest footway, 7 m",
+  "beside": "Sarah Bernhardt"
+ },
+ {
+  "id": "edouard-pailleron",
+  "name": "Édouard Pailleron",
+  "asset": "edouard-pailleron",
+  "lat": 48.87932,
+  "lon": 2.3117,
+  "bearing": 301,
+  "lodRanges": [
+   30,
+   116
+  ],
+  "note": "img2glb paris-016; facing towards the nearest footway (Allée Jacques Garnerin), 9 m"
+ },
+ {
+  "id": "emile-decroix",
+  "name": "Émile Decroix",
+  "asset": "emile-decroix",
+  "lat": 48.8302013,
+  "lon": 2.3017909,
+  "bearing": 36,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-007; facing towards the camera of its photo (12 m); moved 1.7 m off the service (Allée Alexis Grüss); moved 0.8 m off the service (Allée Alexis Grüss)",
+  "beside": "François Barbaud"
+ },
+ {
   "id": "ernest-rousselle",
   "name": "Ernest Rousselle",
   "asset": "ernest-rousselle",
@@ -741,6 +1511,19 @@
    90
   ],
   "note": "img2glb paris-005; facing away from the wall 3.3 m behind"
+ },
+ {
+  "id": "escultura-homenaje-a-un-paisaje",
+  "name": "Escultura homenaje a un paisaje",
+  "asset": "escultura-homenaje-a-un-paisaje",
+  "lat": 48.8188,
+  "lon": 2.341,
+  "bearing": 246,
+  "lodRanges": [
+   35,
+   140
+  ],
+  "note": "img2glb paris-007; facing away from the wall 5.7 m behind"
  },
  {
   "id": "etudiants-morts-dans-la-resistance",
@@ -756,6 +1539,19 @@
   "note": "img2glb paris-002; facing towards the nearest footway, 12 m"
  },
  {
+  "id": "eustache-de-saint-pierre",
+  "name": "Eustache de Saint-Pierre",
+  "asset": "eustache-de-saint-pierre",
+  "lat": 48.85466,
+  "lon": 2.31639,
+  "bearing": 150,
+  "lodRanges": [
+   30,
+   92
+  ],
+  "note": "img2glb paris-005; facing towards the camera of its photo (10 m)"
+ },
+ {
   "id": "eve-488640-23227",
   "name": "Ève",
   "asset": "eve-488640-23227",
@@ -767,7 +1563,7 @@
    90
   ],
   "note": "img2glb paris-004; facing towards the nearest footway, 10 m",
-  "beside": "La Grande Ombre (L'Ombre)"
+  "beside": "Meditation Avec Bras"
  },
  {
   "id": "eve-au-rocher",
@@ -783,6 +1579,32 @@
   "note": "img2glb paris-005; facing towards the camera of its photo (61 m)"
  },
  {
+  "id": "faune-au-chevreau-488063-21138",
+  "name": "Faune au Chevreau",
+  "asset": "faune-au-chevreau-488063-21138",
+  "lat": 48.80634,
+  "lon": 2.11377,
+  "bearing": 22,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-016; facing towards the nearest footway (Allée Royale), 3 m"
+ },
+ {
+  "id": "faustine",
+  "name": "Faustine",
+  "asset": "faustine",
+  "lat": 48.80649,
+  "lon": 2.11778,
+  "bearing": 202,
+  "lodRanges": [
+   30,
+   120
+  ],
+  "note": "img2glb paris-016; facing towards the nearest footway, 2 m"
+ },
+ {
   "id": "femme-aux-pommes",
   "name": "Femme aux Pommes",
   "asset": "femme-aux-pommes",
@@ -794,6 +1616,32 @@
    116
   ],
   "note": "img2glb paris-002; facing towards the camera of its photo (6 m)"
+ },
+ {
+  "id": "femme-drapee",
+  "name": "Femme drapée",
+  "asset": "femme-drapee",
+  "lat": 48.80359,
+  "lon": 2.11269,
+  "bearing": 349,
+  "lodRanges": [
+   35,
+   140
+  ],
+  "note": "img2glb paris-007; facing towards the nearest footway, 4 m"
+ },
+ {
+  "id": "femme-drapee-488043-21131",
+  "name": "Femme drapée",
+  "asset": "femme-drapee-488043-21131",
+  "lat": 48.80429,
+  "lon": 2.1131,
+  "bearing": 230,
+  "lodRanges": [
+   33,
+   132
+  ],
+  "note": "img2glb paris-007; facing towards the nearest footway, 5 m"
  },
  {
   "id": "ferdinand-fabre",
@@ -809,6 +1657,32 @@
   "note": "img2glb paris-004; facing towards the camera of its photo (11 m)"
  },
  {
+  "id": "figura",
+  "name": "Figura",
+  "asset": "figura",
+  "lat": 48.8189,
+  "lon": 2.3412,
+  "bearing": 35,
+  "lodRanges": [
+   30,
+   116
+  ],
+  "note": "img2glb paris-007; facing away from the wall 4.5 m behind"
+ },
+ {
+  "id": "flegmatique",
+  "name": "Flegmatique",
+  "asset": "flegmatique",
+  "lat": 48.80631,
+  "lon": 2.12189,
+  "bearing": 217,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-007; facing towards the camera of its photo (189 m)"
+ },
+ {
   "id": "flore",
   "name": "Flore",
   "asset": "flore",
@@ -820,6 +1694,32 @@
    108
   ],
   "note": "img2glb paris-004; facing towards the camera of its photo (10 m)"
+ },
+ {
+  "id": "flore-arcis",
+  "name": "Flore",
+  "asset": "flore-arcis",
+  "lat": 48.80672,
+  "lon": 2.1111,
+  "bearing": 329,
+  "lodRanges": [
+   30,
+   115
+  ],
+  "note": "img2glb paris-007; facing towards the camera of its photo (8 m)"
+ },
+ {
+  "id": "flore-lacroix",
+  "name": "Flore",
+  "asset": "flore-lacroix",
+  "lat": 48.80719,
+  "lon": 2.11578,
+  "bearing": 327,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-007; facing towards the camera of its photo (133 m)"
  },
  {
   "id": "flore-maillol",
@@ -861,6 +1761,58 @@
   "note": "img2glb paris-007; facing towards the camera of its photo (50 m)"
  },
  {
+  "id": "fontaine-de-la-rue-de-l-ermitage",
+  "name": "Fontaine de la rue de l'Ermitage",
+  "asset": "fontaine-de-la-rue-de-l-ermitage",
+  "lat": 48.81632,
+  "lon": 2.12174,
+  "bearing": 326,
+  "lodRanges": [
+   32,
+   128
+  ],
+  "note": "img2glb paris-007; facing away from the wall 3.9 m behind"
+ },
+ {
+  "id": "fontaine-de-neptune",
+  "name": "Fontaine de Neptune",
+  "asset": "fontaine-de-neptune",
+  "lat": 48.84855,
+  "lon": 2.32203,
+  "bearing": 195,
+  "lodRanges": [
+   30,
+   120
+  ],
+  "note": "img2glb paris-005; facing away from the wall 0.2 m behind"
+ },
+ {
+  "id": "fontaine-des-mers",
+  "name": "Fontaine des Mers",
+  "asset": "fontaine-des-mers",
+  "lat": 48.86496,
+  "lon": 2.32075,
+  "bearing": 254,
+  "lodRanges": [
+   52,
+   208
+  ],
+  "note": "img2glb paris-005; facing towards the nearest cycleway (Place de la Concorde), 18 m"
+ },
+ {
+  "id": "fontaine-des-mers-488657-23211",
+  "name": "Fontaine des Mers",
+  "asset": "fontaine-des-mers-488657-23211",
+  "lat": 48.8657,
+  "lon": 2.3211,
+  "bearing": 192,
+  "lodRanges": [
+   55,
+   220
+  ],
+  "note": "img2glb paris-005; facing towards the camera of its photo (91 m)"
+ },
+ {
   "id": "francis-garnier",
   "name": "Francis Garnier",
   "asset": "francis-garnier",
@@ -884,7 +1836,21 @@
    35,
    140
   ],
-  "note": "img2glb paris-007; facing towards the camera of its photo (6 m)"
+  "note": "img2glb paris-007; facing towards the camera of its photo (6 m)",
+  "beside": "Émile Decroix"
+ },
+ {
+  "id": "francois-coppee",
+  "name": "François Coppée",
+  "asset": "francois-coppee",
+  "lat": 48.85164,
+  "lon": 2.31422,
+  "bearing": 2,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-007; facing towards the camera of its photo (4 m)"
  },
  {
   "id": "francois-villon",
@@ -898,6 +1864,19 @@
    104
   ],
   "note": "img2glb paris-002; facing towards the nearest footway (Allée Pierre Hadot), 3 m"
+ },
+ {
+  "id": "frederic-chopin-syrewicz",
+  "name": "Frédéric Chopin",
+  "asset": "frederic-chopin-syrewicz",
+  "lat": 48.84585,
+  "lon": 2.33345,
+  "bearing": 306,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-007; facing towards the nearest footway, 4 m"
  },
  {
   "id": "gabriel-de-mortillet",
@@ -926,6 +1905,20 @@
   "note": "img2glb paris-007; facing towards the camera of its photo (163 m)"
  },
  {
+  "id": "galatee",
+  "name": "Galatée",
+  "asset": "galatee",
+  "lat": 48.80769,
+  "lon": 2.11343,
+  "bearing": 175,
+  "lodRanges": [
+   30,
+   120
+  ],
+  "note": "img2glb paris-007; facing towards the nearest footway, 4 m",
+  "beside": "Amphitrite"
+ },
+ {
   "id": "general-diego-brosset",
   "name": "Général Diego Brosset",
   "asset": "general-diego-brosset",
@@ -950,7 +1943,21 @@
    152
   ],
   "note": "img2glb paris-007; facing towards the nearest footway, 12 m",
-  "beside": "Justo Sierra"
+  "beside": "Benjamín Vicuña Mackenna"
+ },
+ {
+  "id": "geoffroy-saint-hilaire",
+  "name": "Geoffroy Saint-Hilaire",
+  "asset": "geoffroy-saint-hilaire",
+  "lat": 48.84221,
+  "lon": 2.35669,
+  "bearing": 69,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-016; facing away from the wall 0.3 m behind",
+  "beside": "Georges Cuvier"
  },
  {
   "id": "george-sand",
@@ -967,6 +1974,33 @@
   "beside": "La Bocca de la Verita"
  },
  {
+  "id": "georges-courteline",
+  "name": "Georges Courteline",
+  "asset": "georges-courteline",
+  "lat": 48.84469,
+  "lon": 2.40215,
+  "bearing": 116,
+  "lodRanges": [
+   30,
+   104
+  ],
+  "note": "img2glb paris-008; facing towards the camera of its photo (11 m)"
+ },
+ {
+  "id": "georges-cuvier",
+  "name": "Georges Cuvier",
+  "asset": "georges-cuvier",
+  "lat": 48.84217,
+  "lon": 2.35671,
+  "bearing": 69,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-016; facing away from the wall 0.1 m behind",
+  "beside": "Geoffroy Saint-Hilaire"
+ },
+ {
   "id": "groupe-de-baigneuses",
   "name": "Groupe de baigneuses",
   "asset": "groupe-de-baigneuses",
@@ -978,6 +2012,19 @@
    90
   ],
   "note": "img2glb paris-008; facing towards the nearest footway (Sentier du Chemin de Fer), 16 m"
+ },
+ {
+  "id": "gustave-flaubert",
+  "name": "Gustave Flaubert",
+  "asset": "gustave-flaubert",
+  "lat": 48.84613,
+  "lon": 2.33928,
+  "bearing": 52,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-016; facing towards the camera of its photo (10 m)"
  },
  {
   "id": "gutenberg",
@@ -993,6 +2040,32 @@
   "note": "img2glb paris-003; facing towards the camera of its photo (21 m)"
  },
  {
+  "id": "guy-de-maupassant",
+  "name": "Guy de Maupassant",
+  "asset": "guy-de-maupassant",
+  "lat": 48.87995,
+  "lon": 2.30991,
+  "bearing": 291,
+  "lodRanges": [
+   36,
+   144
+  ],
+  "note": "img2glb paris-008; facing towards the camera of its photo (11 m)"
+ },
+ {
+  "id": "hannibal-barca",
+  "name": "Hannibal Barca",
+  "asset": "hannibal-barca",
+  "lat": 48.8644,
+  "lon": 2.3249,
+  "bearing": 206,
+  "lodRanges": [
+   30,
+   104
+  ],
+  "note": "img2glb paris-008; facing towards the nearest footway (Allée Centrale), 13 m"
+ },
+ {
   "id": "hector-berlioz",
   "name": "Hector Berlioz",
   "asset": "hector-berlioz",
@@ -1004,6 +2077,85 @@
    140
   ],
   "note": "img2glb paris-008; facing towards the camera of its photo (9 m), turned 180° (review)"
+ },
+ {
+  "id": "henri-murger",
+  "name": "Henri Mürger",
+  "asset": "henri-murger",
+  "lat": 48.84864,
+  "lon": 2.33869,
+  "bearing": 336,
+  "lodRanges": [
+   30,
+   120
+  ],
+  "note": "img2glb paris-008; facing towards the camera of its photo (38 m)"
+ },
+ {
+  "id": "hercule",
+  "name": "Hercule",
+  "asset": "hercule",
+  "lat": 48.80631,
+  "lon": 2.11646,
+  "bearing": 292,
+  "lodRanges": [
+   30,
+   114
+  ],
+  "note": "img2glb paris-008; facing towards the nearest footway, 6 m",
+  "beside": "Paetus et Arria Ludovisi"
+ },
+ {
+  "id": "hercule-au-serpent",
+  "name": "Hercule au serpent",
+  "asset": "hercule-au-serpent",
+  "lat": 48.80523,
+  "lon": 2.1149,
+  "bearing": 158,
+  "lodRanges": [
+   30,
+   120
+  ],
+  "note": "img2glb paris-016; facing towards the nearest footway, 6 m"
+ },
+ {
+  "id": "hercule-commode",
+  "name": "Hercule Commode",
+  "asset": "hercule-commode",
+  "lat": 48.80655,
+  "lon": 2.11753,
+  "bearing": 203,
+  "lodRanges": [
+   32,
+   128
+  ],
+  "note": "img2glb paris-016; facing towards the nearest footway, 11 m"
+ },
+ {
+  "id": "hercule-farnese-cornu",
+  "name": "Hercule Farnèse",
+  "asset": "hercule-farnese-cornu",
+  "lat": 48.80511,
+  "lon": 2.11042,
+  "bearing": 157,
+  "lodRanges": [
+   34,
+   136
+  ],
+  "note": "img2glb paris-008; facing towards the nearest footway, 2 m"
+ },
+ {
+  "id": "hommage-a-cezanne",
+  "name": "Hommage à Cézanne",
+  "asset": "hommage-a-cezanne",
+  "lat": 48.8628,
+  "lon": 2.33142,
+  "bearing": 296,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-016; facing towards the nearest footway, 9 m"
  },
  {
   "id": "hommage-au-capitaine-dreyfus",
@@ -1032,6 +2184,32 @@
   "note": "img2glb paris-003; facing towards the camera of its photo (12 m)"
  },
  {
+  "id": "ino-et-melicerte",
+  "name": "Ino et Mélicerte",
+  "asset": "ino-et-melicerte",
+  "lat": 48.80693,
+  "lon": 2.11139,
+  "bearing": 289,
+  "lodRanges": [
+   33,
+   131
+  ],
+  "note": "img2glb paris-008; facing towards the camera of its photo (7 m)"
+ },
+ {
+  "id": "j-h-mansart",
+  "name": "J. H. Mansart",
+  "asset": "j-h-mansart",
+  "lat": 48.85444,
+  "lon": 2.31186,
+  "bearing": 39,
+  "lodRanges": [
+   30,
+   120
+  ],
+  "note": "img2glb paris-016; facing towards the nearest pedestrian, 37 m"
+ },
+ {
   "id": "j-j-rousseau",
   "name": "J.J. Rousseau",
   "asset": "j-j-rousseau",
@@ -1043,6 +2221,20 @@
    140
   ],
   "note": "img2glb paris-008; facing towards the camera of its photo (5 m)"
+ },
+ {
+  "id": "jacques-cartier",
+  "name": "Jacques Cartier",
+  "asset": "jacques-cartier",
+  "lat": 48.86501,
+  "lon": 2.31058,
+  "bearing": 271,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-008; facing towards the camera of its photo (31 m)",
+  "beside": "Samuel Champlain"
  },
  {
   "id": "jacques-de-wissant",
@@ -1071,6 +2263,19 @@
   "note": "img2glb paris-008; facing towards the nearest footway, 5 m"
  },
  {
+  "id": "jean-baptiste-carpeaux",
+  "name": "Jean Baptiste Carpeaux",
+  "asset": "jean-baptiste-carpeaux",
+  "lat": 48.89179,
+  "lon": 2.33142,
+  "bearing": 104,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-017; facing towards the camera of its photo (9 m)"
+ },
+ {
   "id": "jean-baptiste-colbert-l-organisateur",
   "name": "Jean-Baptiste Colbert - L'organisateur",
   "asset": "jean-baptiste-colbert-l-organisateur",
@@ -1082,6 +2287,33 @@
    128
   ],
   "note": "img2glb paris-008; facing towards the camera of its photo (54 m)"
+ },
+ {
+  "id": "jean-d-aire",
+  "name": "Jean d'Aire",
+  "asset": "jean-d-aire",
+  "lat": 48.85416,
+  "lon": 2.31609,
+  "bearing": 189,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-008; facing towards the camera of its photo (7 m)",
+  "beside": "Monument à Victor Hugo"
+ },
+ {
+  "id": "jean-de-fiennes",
+  "name": "Jean de Fiennes",
+  "asset": "jean-de-fiennes",
+  "lat": 48.85476,
+  "lon": 2.31623,
+  "bearing": 163,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-008; facing towards the camera of its photo (26 m)"
  },
  {
   "id": "jean-leclaire",
@@ -1110,6 +2342,19 @@
   "note": "img2glb paris-008; facing away from the wall 1.1 m behind; moved 1.8 m off the primary (Rue de la Chapelle); the Basilique Sainte-Jeanne-d’Arc is a generic parisCivic church (kit eglise), which draws no statue"
  },
  {
+  "id": "jeune-elephant-pris-au-piege",
+  "name": "Jeune éléphant pris au piège",
+  "asset": "jeune-elephant-pris-au-piege",
+  "lat": 48.86048,
+  "lon": 2.32509,
+  "bearing": 290,
+  "lodRanges": [
+   36,
+   144
+  ],
+  "note": "img2glb paris-008; facing away from the wall 3.9 m behind"
+ },
+ {
   "id": "jeune-fille-allongee",
   "name": "Jeune Fille allongée",
   "asset": "jeune-fille-allongee",
@@ -1122,6 +2367,33 @@
   ],
   "note": "img2glb paris-003; facing towards the camera of its photo (66 m)",
   "beside": "La Douleur"
+ },
+ {
+  "id": "jose-enrique-rodo",
+  "name": "José Enrique Rodó",
+  "asset": "jose-enrique-rodo",
+  "lat": 48.88612,
+  "lon": 2.29023,
+  "bearing": 336,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-008; facing towards the camera of its photo (8 m)",
+  "beside": "Ricardo Palma"
+ },
+ {
+  "id": "jose-gervasio-artigas",
+  "name": "José Gervasio Artigas",
+  "asset": "jose-gervasio-artigas",
+  "lat": 48.86981,
+  "lon": 2.2959,
+  "bearing": 267,
+  "lodRanges": [
+   30,
+   100
+  ],
+  "note": "img2glb paris-008; facing towards the nearest footway, 5 m"
  },
  {
   "id": "jose-maria-de-heredia",
@@ -1137,6 +2409,34 @@
   "note": "img2glb paris-003; facing towards the camera of its photo (15 m)"
  },
  {
+  "id": "jose-marti",
+  "name": "José Martí",
+  "asset": "jose-marti",
+  "lat": 48.88609,
+  "lon": 2.29026,
+  "bearing": 46,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-008; facing towards the nearest footway, 11 m",
+  "beside": "Justo Sierra"
+ },
+ {
+  "id": "juan-montalvo",
+  "name": "Juan Montalvo",
+  "asset": "juan-montalvo",
+  "lat": 48.88611,
+  "lon": 2.29,
+  "bearing": 191,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-008; facing towards the nearest footway, 14 m",
+  "beside": "Andrés Bello"
+ },
+ {
   "id": "jules-bastien-lepage-488544-23164",
   "name": "Jules Bastien-Lepage",
   "asset": "jules-bastien-lepage-488544-23164",
@@ -1148,6 +2448,19 @@
    90
   ],
   "note": "img2glb paris-008; facing towards the camera of its photo (118 m)"
+ },
+ {
+  "id": "jules-cesar-d-apres-l-antique",
+  "name": "Jules César d'après l'antique",
+  "asset": "jules-cesar-d-apres-l-antique",
+  "lat": 48.8642,
+  "lon": 2.32475,
+  "bearing": 26,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-008; facing towards the nearest footway (Allée Centrale), 12 m"
  },
  {
   "id": "jules-ferry",
@@ -1176,6 +2489,19 @@
   "note": "img2glb paris-003; facing towards the nearest footway (Allée de Diane), 7 m"
  },
  {
+  "id": "junon",
+  "name": "Junon",
+  "asset": "junon",
+  "lat": 48.80775,
+  "lon": 2.11159,
+  "bearing": 63,
+  "lodRanges": [
+   30,
+   113
+  ],
+  "note": "img2glb paris-008; facing towards the nearest footway, 6 m"
+ },
+ {
   "id": "junon-reine-du-ciel",
   "name": "Junon, Reine du Ciel",
   "asset": "junon-reine-du-ciel",
@@ -1189,6 +2515,19 @@
   "note": "img2glb paris-008; facing towards the nearest footway, 5 m"
  },
  {
+  "id": "jupiter",
+  "name": "Jupiter",
+  "asset": "jupiter",
+  "lat": 48.80762,
+  "lon": 2.11165,
+  "bearing": 77,
+  "lodRanges": [
+   30,
+   112
+  ],
+  "note": "img2glb paris-008; facing towards the nearest footway, 7 m"
+ },
+ {
   "id": "justo-sierra",
   "name": "Justo Sierra",
   "asset": "justo-sierra",
@@ -1200,7 +2539,20 @@
    120
   ],
   "note": "img2glb paris-008; facing towards the camera of its photo (10 m)",
-  "beside": "Général Francisco de Miranda"
+  "beside": "José Martí"
+ },
+ {
+  "id": "l-abondance-l-abondance",
+  "name": "L'Abondance",
+  "asset": "l-abondance-l-abondance",
+  "lat": 48.80416,
+  "lon": 2.1222,
+  "bearing": 350,
+  "lodRanges": [
+   30,
+   100
+  ],
+  "note": "img2glb paris-008; facing towards the camera of its photo (121 m)"
  },
  {
   "id": "l-acteur-grec",
@@ -1216,6 +2568,46 @@
   "note": "img2glb paris-003; facing towards the nearest footway, 8 m"
  },
  {
+  "id": "l-action-enchainee",
+  "name": "L'Action enchaînée",
+  "asset": "l-action-enchainee",
+  "lat": 48.86247,
+  "lon": 2.33405,
+  "bearing": 129,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-008; facing towards the nearest footway, 11 m"
+ },
+ {
+  "id": "l-afrique",
+  "name": "L'Afrique",
+  "asset": "l-afrique",
+  "lat": 48.86003,
+  "lon": 2.325,
+  "bearing": 205,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-008; facing towards the nearest service, 4 m",
+  "beside": "L'Asie"
+ },
+ {
+  "id": "l-afrique-cornu",
+  "name": "L'Afrique",
+  "asset": "l-afrique-cornu",
+  "lat": 48.80621,
+  "lon": 2.11925,
+  "bearing": 14,
+  "lodRanges": [
+   30,
+   120
+  ],
+  "note": "img2glb paris-008; facing towards the camera of its photo (64 m)"
+ },
+ {
   "id": "l-age-d-airain",
   "name": "L'Âge d'airain",
   "asset": "l-age-d-airain",
@@ -1227,6 +2619,60 @@
    90
   ],
   "note": "img2glb paris-001; facing towards the nearest residential (Place Rodin), 11 m"
+ },
+ {
+  "id": "l-air",
+  "name": "L'Air",
+  "asset": "l-air",
+  "lat": 48.86242,
+  "lon": 2.33147,
+  "bearing": 296,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-008; facing towards the nearest footway, 11 m"
+ },
+ {
+  "id": "l-air-hongre",
+  "name": "L'Air",
+  "asset": "l-air-hongre",
+  "lat": 48.80581,
+  "lon": 2.11885,
+  "bearing": 129,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-008; facing towards the camera of its photo (163 m)",
+  "beside": "Versailles: Fontaine du Soir"
+ },
+ {
+  "id": "l-amerique",
+  "name": "L'Amérique",
+  "asset": "l-amerique",
+  "lat": 48.80674,
+  "lon": 2.12029,
+  "bearing": 178,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-008; facing towards the camera of its photo (219 m)"
+ },
+ {
+  "id": "l-amerique-488168-21041",
+  "name": "L'Amérique",
+  "asset": "l-amerique-488168-21041",
+  "lat": 48.81677,
+  "lon": 2.10409,
+  "bearing": 136,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-017; facing towards the nearest footway, 3 m",
+  "beside": "Vitellius"
  },
  {
   "id": "l-amerique-du-nord",
@@ -1283,6 +2729,20 @@
   "note": "img2glb paris-003; facing towards the camera of its photo (12 m)"
  },
  {
+  "id": "l-amour-se-taillant-un-arc-dans-la-massue-d-hercule",
+  "name": "L'amour se taillant un arc dans la massue d'Hercule",
+  "asset": "l-amour-se-taillant-un-arc-dans-la-massue-d-hercule",
+  "lat": 48.81609,
+  "lon": 2.11212,
+  "bearing": 241,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-009; facing towards the camera of its photo (14 m)",
+  "beside": "Temple de l'Amour"
+ },
+ {
   "id": "l-art",
   "name": "L'Art",
   "asset": "l-art",
@@ -1297,6 +2757,33 @@
   "beside": "La Science"
  },
  {
+  "id": "l-asie",
+  "name": "L'Asie",
+  "asset": "l-asie",
+  "lat": 48.86002,
+  "lon": 2.32503,
+  "bearing": 205,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-017; facing towards the nearest service, 4 m",
+  "beside": "L'Afrique"
+ },
+ {
+  "id": "l-asie-roger",
+  "name": "L'Asie",
+  "asset": "l-asie-roger",
+  "lat": 48.80637,
+  "lon": 2.12166,
+  "bearing": 285,
+  "lodRanges": [
+   30,
+   116
+  ],
+  "note": "img2glb paris-009; facing towards the camera of its photo (167 m)"
+ },
+ {
   "id": "l-aurore",
   "name": "L'Aurore",
   "asset": "l-aurore",
@@ -1308,6 +2795,47 @@
    104
   ],
   "note": "img2glb paris-009; facing towards the camera of its photo (7 m)"
+ },
+ {
+  "id": "l-aurore-magnier",
+  "name": "L'Aurore",
+  "asset": "l-aurore-magnier",
+  "lat": 48.80751,
+  "lon": 2.1132,
+  "bearing": 85,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-009; facing towards the nearest footway, 4 m",
+  "beside": "Acis"
+ },
+ {
+  "id": "l-automne",
+  "name": "L'Automne",
+  "asset": "l-automne",
+  "lat": 48.8068,
+  "lon": 2.12005,
+  "bearing": 270,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-009; facing towards the camera of its photo (10 m)"
+ },
+ {
+  "id": "l-eau",
+  "name": "L'Eau",
+  "asset": "l-eau",
+  "lat": 48.80457,
+  "lon": 2.11825,
+  "bearing": 70,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-009; facing towards the camera of its photo (4 m)",
+  "beside": "Versailles: Fontaine du Point du Jour"
  },
  {
   "id": "l-education-maternelle",
@@ -1349,6 +2877,20 @@
   "note": "img2glb paris-009; facing towards the nearest footway, 20 m"
  },
  {
+  "id": "l-enlevement-de-proserpine-par-pluton",
+  "name": "L'Enlèvement de Proserpine par Pluton",
+  "asset": "l-enlevement-de-proserpine-par-pluton",
+  "lat": 48.80616,
+  "lon": 2.1124,
+  "bearing": 243,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-009; facing towards the camera of its photo (19 m)",
+  "beside": "Versailles: the Bosquet de la Colonnade"
+ },
+ {
   "id": "l-epopee-de-defense-polonaise",
   "name": "L'Épopée de Défense Polonaise",
   "asset": "l-epopee-de-defense-polonaise",
@@ -1376,6 +2918,19 @@
   "beside": "Pomone, dite aussi Pomone nue"
  },
  {
+  "id": "l-ete-hutinot",
+  "name": "L'été",
+  "asset": "l-ete-hutinot",
+  "lat": 48.80667,
+  "lon": 2.12052,
+  "bearing": 203,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-017; facing towards the nearest footway, 5 m"
+ },
+ {
   "id": "l-europe",
   "name": "L'Europe",
   "asset": "l-europe",
@@ -1387,7 +2942,20 @@
    90
   ],
   "note": "img2glb paris-009; facing towards the camera of its photo (10 m)",
-  "beside": "L'Amérique du Nord"
+  "beside": "L'Asie"
+ },
+ {
+  "id": "l-europe-mazeline",
+  "name": "L'Europe",
+  "asset": "l-europe-mazeline",
+  "lat": 48.80607,
+  "lon": 2.11916,
+  "bearing": 144,
+  "lodRanges": [
+   30,
+   100
+  ],
+  "note": "img2glb paris-009; facing towards the camera of its photo (162 m)"
  },
  {
   "id": "l-histoire",
@@ -1416,6 +2984,33 @@
   "note": "img2glb paris-003; facing towards the camera of its photo (217 m)"
  },
  {
+  "id": "l-hiver-girardon",
+  "name": "L'hiver",
+  "asset": "l-hiver-girardon",
+  "lat": 48.80661,
+  "lon": 2.12074,
+  "bearing": 186,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-017; facing towards the camera of its photo (202 m)"
+ },
+ {
+  "id": "l-hiver-raon",
+  "name": "L'hiver",
+  "asset": "l-hiver-raon",
+  "lat": 48.86464,
+  "lon": 2.32479,
+  "bearing": 250,
+  "lodRanges": [
+   31,
+   124
+  ],
+  "note": "img2glb paris-017; facing towards the nearest footway, 8 m",
+  "beside": "Cérès ou l'Été"
+ },
+ {
   "id": "l-ile-de-france",
   "name": "L'Île-de-France",
   "asset": "l-ile-de-france",
@@ -1441,6 +3036,33 @@
   ],
   "note": "img2glb paris-009; facing towards the camera of its photo (9 m)",
   "beside": "L'Amérique du Sud"
+ },
+ {
+  "id": "l-ombre",
+  "name": "L'ombre",
+  "asset": "l-ombre",
+  "lat": 48.85399,
+  "lon": 2.31568,
+  "bearing": 20,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-017; facing towards the nearest footway, 9 m"
+ },
+ {
+  "id": "l-ombre-488640-23228",
+  "name": "L'Ombre",
+  "asset": "l-ombre-488640-23228",
+  "lat": 48.86401,
+  "lon": 2.32278,
+  "bearing": 132,
+  "lodRanges": [
+   30,
+   96
+  ],
+  "note": "img2glb paris-017; facing towards the camera of its photo (36 m)",
+  "beside": "La Grande Ombre (L'Ombre)"
  },
  {
   "id": "la-baigneuse-drapee",
@@ -1471,6 +3093,19 @@
   "beside": "George Sand"
  },
  {
+  "id": "la-clarte",
+  "name": "La Clarté",
+  "asset": "la-clarte",
+  "lat": 48.80833,
+  "lon": 2.10994,
+  "bearing": 295,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-017; facing towards the nearest footway, 9 m"
+ },
+ {
   "id": "la-comedie",
   "name": "La Comedie",
   "asset": "la-comedie",
@@ -1478,10 +3113,18 @@
   "lon": 2.3291,
   "bearing": 167,
   "lodRanges": [
-   32,
-   128
+   30,
+   250
   ],
-  "note": "img2glb paris-003; facing towards the nearest footway, 14 m"
+  "plinth": [
+   1.3,
+   1.1,
+   1.8
+  ],
+  "plinthColour": "#cfc8b8",
+  "height": 2.3,
+  "shader": "marble",
+  "note": "img2glb paris-003; facing towards the nearest footway, 14 m; Grand Carré of the Tuileries (2026-12-09): white marble on a tall stone pedestal as in its photos, seen across the open garden"
  },
  {
   "id": "la-douleur",
@@ -1538,61 +3181,6 @@
   "beside": "Palais de Tokyo — the parvis"
  },
  {
-  "id": "la-france-a-la-renaissance",
-  "name": "La France à la Renaissance",
-  "asset": "la-france-a-la-renaissance",
-  "lat": 48.86303,
-  "lon": 2.31381,
-  "bearing": 262,
-  "lodRanges": [
-   30,
-   100
-  ],
-  "note": "img2glb paris-009; facing towards the camera of its photo (54 m)",
-  "beside": "La renommée au combat"
- },
- {
-  "id": "la-france-de-charlemagne",
-  "name": "La France de Charlemagne",
-  "asset": "la-france-de-charlemagne",
-  "lat": 48.8643,
-  "lon": 2.31394,
-  "bearing": 280,
-  "lodRanges": [
-   30,
-   90
-  ],
-  "note": "img2glb paris-009; facing towards the camera of its photo (21 m)",
-  "beside": "La renommée des arts"
- },
- {
-  "id": "la-france-moderne",
-  "name": "La France moderne",
-  "asset": "la-france-moderne",
-  "lat": 48.86431,
-  "lon": 2.31328,
-  "bearing": 174,
-  "lodRanges": [
-   30,
-   120
-  ],
-  "note": "img2glb paris-009; facing towards the nearest footway (Cours Albert-Iᵉʳ), 9 m, turned 180° (review)"
- },
- {
-  "id": "la-france-sous-louis-xiv",
-  "name": "La France sous Louis XIV",
-  "asset": "la-france-sous-louis-xiv",
-  "lat": 48.86302,
-  "lon": 2.31315,
-  "bearing": 176,
-  "lodRanges": [
-   30,
-   100
-  ],
-  "note": "img2glb paris-009; facing towards the camera of its photo (5 m)",
-  "beside": "La Renommée de la guerre"
- },
- {
   "id": "la-france-victorieuse",
   "name": "La France Victorieuse",
   "asset": "la-france-victorieuse",
@@ -1617,7 +3205,7 @@
    120
   ],
   "note": "img2glb paris-009; facing towards the nearest footway, 8 m",
-  "beside": "Ève"
+  "beside": "L'Ombre"
  },
  {
   "id": "la-grisette-de-1830",
@@ -1718,10 +3306,18 @@
   "lon": 2.32976,
   "bearing": 26,
   "lodRanges": [
-   33,
-   132
+   30,
+   250
   ],
-  "note": "img2glb paris-003; facing towards the nearest footway (Allée Centrale), 12 m"
+  "plinth": [
+   1.4,
+   1.2,
+   1.7
+  ],
+  "plinthColour": "#cfc8b8",
+  "height": 2.2,
+  "shader": "marble",
+  "note": "img2glb paris-003; facing towards the nearest footway (Allée Centrale), 12 m; Grand Carré of the Tuileries (2026-12-09): white marble on a tall stone pedestal as in its photos, seen across the open garden"
  },
  {
   "id": "la-montagne",
@@ -1774,7 +3370,8 @@
    30,
    90
   ],
-  "note": "img2glb paris-009; facing towards the nearest footway, 8 m"
+  "note": "img2glb paris-009; facing towards the nearest footway, 8 m",
+  "beside": "Cariatide à l'urne"
  },
  {
   "id": "la-navigation",
@@ -1801,6 +3398,32 @@
    90
   ],
   "note": "img2glb paris-003; facing towards the nearest footway, 5 m, turned: its photo shows the back"
+ },
+ {
+  "id": "la-nuit-488439-23370",
+  "name": "La Nuit",
+  "asset": "la-nuit-488439-23370",
+  "lat": 48.84395,
+  "lon": 2.337,
+  "bearing": 345,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-009; facing towards the camera of its photo (19 m)"
+ },
+ {
+  "id": "la-nuit-raon",
+  "name": "La Nuit",
+  "asset": "la-nuit-raon",
+  "lat": 48.80636,
+  "lon": 2.11933,
+  "bearing": 12,
+  "lodRanges": [
+   30,
+   108
+  ],
+  "note": "img2glb paris-010; facing towards the camera of its photo (47 m)"
  },
  {
   "id": "la-nymphe",
@@ -1830,6 +3453,19 @@
   "note": "img2glb paris-003; facing towards the nearest footway (Allée des Becquerel), 3 m"
  },
  {
+  "id": "la-paix",
+  "name": "La Paix",
+  "asset": "la-paix",
+  "lat": 48.80441,
+  "lon": 2.12235,
+  "bearing": 334,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-010; facing towards the camera of its photo (21 m)"
+ },
+ {
   "id": "la-peinture",
   "name": "La Peinture",
   "asset": "la-peinture",
@@ -1841,6 +3477,19 @@
    96
   ],
   "note": "img2glb paris-003; facing away from the wall 0.3 m behind"
+ },
+ {
+  "id": "la-porte-de-l-enfer",
+  "name": "La Porte de l'Enfer",
+  "asset": "la-porte-de-l-enfer",
+  "lat": 48.85547,
+  "lon": 2.31673,
+  "bearing": 258,
+  "lodRanges": [
+   63,
+   252
+  ],
+  "note": "img2glb paris-010; facing towards the camera of its photo (5 m)"
  },
  {
   "id": "la-reconciliation",
@@ -1870,49 +3519,17 @@
   "beside": "Berthe"
  },
  {
-  "id": "la-renommee-au-combat",
-  "name": "La renommée au combat",
-  "asset": "la-renommee-au-combat",
-  "lat": 48.86307,
-  "lon": 2.31381,
-  "bearing": 358,
-  "lodRanges": [
-   30,
-   120
-  ],
-  "raise": 17,
-  "note": "img2glb paris-003; facing towards the nearest pedestrian (Promenade des Berges de la Seine — Port des Invalides), 6 m; on top of the 17 m structure way/64959941 under it",
-  "beside": "La France à la Renaissance"
- },
- {
-  "id": "la-renommee-de-la-guerre",
-  "name": "La Renommée de la guerre",
-  "asset": "la-renommee-de-la-guerre",
-  "lat": 48.86306,
-  "lon": 2.31314,
-  "bearing": 358,
+  "id": "la-renommee-du-roi",
+  "name": "La Renommée du Roi",
+  "asset": "la-renommee-du-roi",
+  "lat": 48.80959,
+  "lon": 2.12296,
+  "bearing": 49,
   "lodRanges": [
    30,
    112
   ],
-  "raise": 17,
-  "note": "img2glb paris-003; facing towards the nearest pedestrian (Promenade des Berges de la Seine — Port des Invalides), 6 m; on top of the 17 m structure way/230227015 under it",
-  "beside": "La France sous Louis XIV"
- },
- {
-  "id": "la-renommee-des-arts",
-  "name": "La renommée des arts",
-  "asset": "la-renommee-des-arts",
-  "lat": 48.86425,
-  "lon": 2.31393,
-  "bearing": 163,
-  "lodRanges": [
-   30,
-   112
-  ],
-  "raise": 17,
-  "note": "img2glb paris-003; facing towards the nearest service (Port des Champs-Élysées), 5 m; on top of the 17 m structure way/230227014 under it",
-  "beside": "La France de Charlemagne"
+  "note": "img2glb paris-010; facing towards the camera of its photo (36 m)"
  },
  {
   "id": "la-renommee-montee-sur-pegase",
@@ -1996,6 +3613,32 @@
   "note": "img2glb paris-003; facing towards the nearest footway (Fer à Cheval), 12 m"
  },
  {
+  "id": "la-terre-massou",
+  "name": "La Terre",
+  "asset": "la-terre-massou",
+  "lat": 48.8065,
+  "lon": 2.11942,
+  "bearing": 158,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-010; facing towards the camera of its photo (186 m)"
+ },
+ {
+  "id": "la-victoire-du-droit",
+  "name": "La Victoire du droit",
+  "asset": "la-victoire-du-droit",
+  "lat": 48.84316,
+  "lon": 2.31807,
+  "bearing": 346,
+  "lodRanges": [
+   30,
+   96
+  ],
+  "note": "img2glb paris-017; facing away from the wall 2.9 m behind"
+ },
+ {
   "id": "la-ville-de-paris-injalbert",
   "name": "La Ville de Paris",
   "asset": "la-ville-de-paris-injalbert",
@@ -2022,6 +3665,45 @@
   "note": "img2glb paris-010; facing towards the nearest cycleway (Piste Pierre et Ernest Michaux), 11 m"
  },
  {
+  "id": "lafayette-and-washington",
+  "name": "Lafayette and Washington",
+  "asset": "lafayette-and-washington",
+  "lat": 48.86832,
+  "lon": 2.29303,
+  "bearing": 295,
+  "lodRanges": [
+   36,
+   144
+  ],
+  "note": "img2glb paris-010; facing towards the nearest footway, 10 m"
+ },
+ {
+  "id": "lamartine",
+  "name": "Lamartine",
+  "asset": "lamartine",
+  "lat": 48.86455,
+  "lon": 2.27494,
+  "bearing": 28,
+  "lodRanges": [
+   30,
+   96
+  ],
+  "note": "img2glb paris-010; facing towards the nearest footway, 2 m"
+ },
+ {
+  "id": "laocoon",
+  "name": "Laocoon",
+  "asset": "laocoon",
+  "lat": 48.81633,
+  "lon": 2.1052,
+  "bearing": 206,
+  "lodRanges": [
+   35,
+   140
+  ],
+  "note": "img2glb paris-017; facing towards the nearest footway, 9 m"
+ },
+ {
   "id": "laure-de-noves",
   "name": "Laure de Noves",
   "asset": "laure-de-noves",
@@ -2035,6 +3717,33 @@
   "note": "img2glb paris-003; facing towards the nearest footway, 5 m"
  },
  {
+  "id": "lazare-hoche",
+  "name": "Lazare Hoche",
+  "asset": "lazare-hoche",
+  "lat": 48.80606,
+  "lon": 2.12785,
+  "bearing": 258,
+  "lodRanges": [
+   48,
+   192
+  ],
+  "note": "img2glb paris-010; facing towards the camera of its photo (5 m)"
+ },
+ {
+  "id": "le-baiser-rodin",
+  "name": "Le Baiser",
+  "asset": "le-baiser-rodin",
+  "lat": 48.86397,
+  "lon": 2.32179,
+  "bearing": 208,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-010; facing towards the nearest footway, 7 m",
+  "beside": "Lion"
+ },
+ {
   "id": "le-bon-samaritain",
   "name": "Le Bon Samaritain",
   "asset": "le-bon-samaritain",
@@ -2043,9 +3752,17 @@
   "bearing": 18,
   "lodRanges": [
    30,
-   92
+   250
   ],
-  "note": "img2glb paris-010; facing towards the nearest footway, 10 m"
+  "plinth": [
+   2.2,
+   1.6,
+   1.7
+  ],
+  "plinthColour": "#cfc8b8",
+  "height": 2.3,
+  "shader": "marble",
+  "note": "img2glb paris-010; facing towards the nearest footway, 10 m; Grand Carré of the Tuileries (2026-12-09): white marble on a tall stone pedestal as in its photos, seen across the open garden"
  },
  {
   "id": "le-botteleur",
@@ -2069,9 +3786,49 @@
   "bearing": 197,
   "lodRanges": [
    43,
-   172
+   250
   ],
-  "note": "img2glb paris-010; facing towards the nearest footway, 11 m"
+  "shader": "marble",
+  "note": "img2glb paris-010; facing towards the nearest footway, 11 m; Grand Carré of the Tuileries (2026-12-09): white marble on a tall stone pedestal as in its photos, seen across the open garden (its own pedestal is in the model)"
+ },
+ {
+  "id": "le-charmeur-de-serpent",
+  "name": "Le Charmeur de Serpent",
+  "asset": "le-charmeur-de-serpent",
+  "lat": 48.86427,
+  "lon": 2.33742,
+  "bearing": 19,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-010; facing towards the nearest footway, 3 m"
+ },
+ {
+  "id": "le-charmeur-de-serpent-bourgeois",
+  "name": "Le Charmeur de serpent",
+  "asset": "le-charmeur-de-serpent-bourgeois",
+  "lat": 48.84534,
+  "lon": 2.35911,
+  "bearing": 157,
+  "lodRanges": [
+   30,
+   104
+  ],
+  "note": "img2glb paris-010; facing away from the wall 1.6 m behind"
+ },
+ {
+  "id": "le-chasseur-de-crocodiles",
+  "name": "Le chasseur de crocodiles",
+  "asset": "le-chasseur-de-crocodiles",
+  "lat": 48.84388,
+  "lon": 2.35966,
+  "bearing": 159,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-010; facing towards the nearest footway, 15 m"
  },
  {
   "id": "le-cheval-a-la-herse",
@@ -2084,7 +3841,21 @@
    35,
    140
   ],
-  "note": "img2glb paris-010; facing towards the nearest footway, 10 m"
+  "note": "img2glb paris-010; facing towards the nearest footway, 10 m",
+  "beside": "Rhinocéros"
+ },
+ {
+  "id": "le-colerique",
+  "name": "Le colérique",
+  "asset": "le-colerique",
+  "lat": 48.80684,
+  "lon": 2.12108,
+  "bearing": 163,
+  "lodRanges": [
+   36,
+   144
+  ],
+  "note": "img2glb paris-010; facing towards the nearest footway, 6 m"
  },
  {
   "id": "le-combat-du-centaure",
@@ -2099,6 +3870,19 @@
   ],
   "note": "img2glb paris-010; facing away from the wall 2.8 m behind; moved 2.4 m off the service",
   "beside": "Mairie du 6e arrondissement"
+ },
+ {
+  "id": "le-commerce",
+  "name": "Le Commerce",
+  "asset": "le-commerce",
+  "lat": 48.8463,
+  "lon": 2.2761,
+  "bearing": 203,
+  "lodRanges": [
+   30,
+   96
+  ],
+  "note": "img2glb paris-010; facing towards the camera of its photo (34 m)"
  },
  {
   "id": "le-crepuscule",
@@ -2127,6 +3911,19 @@
   "note": "img2glb paris-010; facing towards the nearest footway, 6 m"
  },
  {
+  "id": "le-faune-aux-enfants",
+  "name": "Le Faune aux Enfants",
+  "asset": "le-faune-aux-enfants",
+  "lat": 48.88279,
+  "lon": 2.36234,
+  "bearing": 328,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-010; facing towards the camera of its photo (25 m)"
+ },
+ {
   "id": "le-faune-dansant",
   "name": "Le Faune dansant",
   "asset": "le-faune-dansant",
@@ -2138,6 +3935,20 @@
    128
   ],
   "note": "img2glb paris-010; facing towards the nearest footway, 7 m"
+ },
+ {
+  "id": "le-festin-des-lions",
+  "name": "Le Festin des Lions",
+  "asset": "le-festin-des-lions",
+  "lat": 48.84366,
+  "lon": 2.35543,
+  "bearing": 289,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-010; facing towards the nearest footway (Allée Marcellin Boule), 7 m",
+  "beside": "Fontaine aux lions du Jardin des plantes"
  },
  {
   "id": "le-fruit",
@@ -2167,6 +3978,19 @@
   "note": "img2glb paris-010; facing towards the camera of its photo (11 m)"
  },
  {
+  "id": "le-guet",
+  "name": "Le Guet",
+  "asset": "le-guet",
+  "lat": 48.8293,
+  "lon": 2.3409,
+  "bearing": 216,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-010; facing towards the camera of its photo (16 m)"
+ },
+ {
   "id": "le-jeune-faune",
   "name": "Le jeune faune",
   "asset": "le-jeune-faune",
@@ -2191,6 +4015,19 @@
    116
   ],
   "note": "img2glb paris-010; facing towards the nearest footway, 8 m"
+ },
+ {
+  "id": "le-jour",
+  "name": "Le Jour",
+  "asset": "le-jour",
+  "lat": 48.84222,
+  "lon": 2.33689,
+  "bearing": 272,
+  "lodRanges": [
+   32,
+   128
+  ],
+  "note": "img2glb paris-010; facing towards the nearest footway (Allée Denise Vernay), 17 m"
  },
  {
   "id": "le-marchand-de-masques",
@@ -2245,6 +4082,47 @@
   "note": "img2glb paris-011; facing towards the nearest footway, 10 m"
  },
  {
+  "id": "le-poeme-heroique",
+  "name": "Le Poème Héroïque",
+  "asset": "le-poeme-heroique",
+  "lat": 48.80625,
+  "lon": 2.12212,
+  "bearing": 201,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-011; facing towards the nearest footway, 6 m"
+ },
+ {
+  "id": "le-poeme-lyrique",
+  "name": "Le Poème Lyrique",
+  "asset": "le-poeme-lyrique",
+  "lat": 48.80476,
+  "lon": 2.11804,
+  "bearing": 318,
+  "lodRanges": [
+   30,
+   120
+  ],
+  "note": "img2glb paris-017; facing towards the nearest footway, 4 m",
+  "beside": "Versailles: Fontaine du Point du Jour"
+ },
+ {
+  "id": "le-poeme-pastoral",
+  "name": "Le Poéme pastoral",
+  "asset": "le-poeme-pastoral",
+  "lat": 48.80665,
+  "lon": 2.11951,
+  "bearing": 112,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-017; facing towards the nearest footway, 4 m",
+  "beside": "Appolonius"
+ },
+ {
   "id": "le-poete-chevauchant-pegase",
   "name": "Le poète chevauchant Pégase",
   "asset": "le-poete-chevauchant-pegase",
@@ -2271,6 +4149,20 @@
   "note": "img2glb paris-011; facing away from the wall 3.6 m behind"
  },
  {
+  "id": "le-printemps-magnier",
+  "name": "Le Printemps",
+  "asset": "le-printemps-magnier",
+  "lat": 48.80469,
+  "lon": 2.11833,
+  "bearing": 113,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-017; facing towards the nearest footway, 5 m",
+  "beside": "Versailles: Fontaine du Point du Jour"
+ },
+ {
   "id": "le-repit-du-travailleur",
   "name": "Le Répit du Travailleur",
   "asset": "le-repit-du-travailleur",
@@ -2284,6 +4176,32 @@
   "note": "img2glb paris-011; facing towards the nearest footway, 2 m"
  },
  {
+  "id": "le-repos-du-soir",
+  "name": "Le Repos du Soir",
+  "asset": "le-repos-du-soir",
+  "lat": 48.82938,
+  "lon": 2.27943,
+  "bearing": 66,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-017; facing towards the camera of its photo (7 m)"
+ },
+ {
+  "id": "le-sanguin",
+  "name": "Le sanguin",
+  "asset": "le-sanguin",
+  "lat": 48.80674,
+  "lon": 2.12142,
+  "bearing": 212,
+  "lodRanges": [
+   30,
+   96
+  ],
+  "note": "img2glb paris-011; facing towards the camera of its photo (142 m)"
+ },
+ {
   "id": "le-serment-de-spartacus",
   "name": "Le Serment de Spartacus",
   "asset": "le-serment-de-spartacus",
@@ -2292,9 +4210,17 @@
   "bearing": 137,
   "lodRanges": [
    30,
-   104
+   250
   ],
-  "note": "img2glb paris-011; facing towards the nearest footway, 14 m"
+  "plinth": [
+   1.5,
+   1.2,
+   1.7
+  ],
+  "plinthColour": "#cfc8b8",
+  "height": 2.6,
+  "shader": "marble",
+  "note": "img2glb paris-011; facing towards the nearest footway, 14 m; Grand Carré of the Tuileries (2026-12-09): white marble on a tall stone pedestal as in its photos, seen across the open garden"
  },
  {
   "id": "le-silence",
@@ -2428,6 +4354,19 @@
   "beside": "La Montagne"
  },
  {
+  "id": "leucothee",
+  "name": "Leucothée",
+  "asset": "leucothee",
+  "lat": 48.80733,
+  "lon": 2.11351,
+  "bearing": 357,
+  "lodRanges": [
+   30,
+   120
+  ],
+  "note": "img2glb paris-017; facing towards the nearest footway, 4 m"
+ },
+ {
   "id": "lille",
   "name": "Lille",
   "asset": "lille",
@@ -2451,7 +4390,8 @@
    30,
    90
   ],
-  "note": "img2glb paris-011; facing towards the camera of its photo (10 m)"
+  "note": "img2glb paris-011; facing towards the camera of its photo (10 m)",
+  "beside": "Le Baiser"
  },
  {
   "id": "lion-au-serpent",
@@ -2507,6 +4447,19 @@
   "note": "img2glb paris-011; facing towards the camera of its photo (6 m)"
  },
  {
+  "id": "lion-franchi",
+  "name": "Lion",
+  "asset": "lion-franchi",
+  "lat": 48.86618,
+  "lon": 2.32333,
+  "bearing": 107,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-017; facing towards the camera of its photo (16 m)"
+ },
+ {
   "id": "louis-ratisbonne",
   "name": "Louis Ratisbonne",
   "asset": "louis-ratisbonne",
@@ -2543,7 +4496,8 @@
    30,
    90
   ],
-  "note": "img2glb paris-011; facing towards the camera of its photo (8 m)"
+  "note": "img2glb paris-011; facing towards the camera of its photo (8 m)",
+  "beside": "Marguerite d'Anjou"
  },
  {
   "id": "louve-romaine-allaitant-remus-et-romulus",
@@ -2572,6 +4526,60 @@
   "note": "img2glb paris-011; facing towards the nearest footway (Allée Claude Mademba-Sy), 11 m"
  },
  {
+  "id": "ludwig-van-beethoven",
+  "name": "Ludwig Van Beethoven",
+  "asset": "ludwig-van-beethoven",
+  "lat": 48.84858,
+  "lon": 2.3332,
+  "bearing": 339,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-011; facing towards the nearest footway, 8 m"
+ },
+ {
+  "id": "lyon",
+  "name": "Lyon",
+  "asset": "lyon",
+  "lat": 48.86444,
+  "lon": 2.32166,
+  "bearing": 116,
+  "lodRanges": [
+   46,
+   184
+  ],
+  "note": "img2glb paris-011; facing towards the nearest pedestrian (Place de la Concorde), 12 m"
+ },
+ {
+  "id": "lysias",
+  "name": "Lysias",
+  "asset": "lysias",
+  "lat": 48.807,
+  "lon": 2.11965,
+  "bearing": 127,
+  "lodRanges": [
+   30,
+   116
+  ],
+  "note": "img2glb paris-012; facing towards the camera of its photo (18 m)",
+  "beside": "Théophraste"
+ },
+ {
+  "id": "mademoiselle-de-montpensier",
+  "name": "Mademoiselle de Montpensier",
+  "asset": "mademoiselle-de-montpensier",
+  "lat": 48.84621,
+  "lon": 2.33793,
+  "bearing": 273,
+  "lodRanges": [
+   30,
+   112
+  ],
+  "note": "img2glb paris-012; facing towards the nearest footway, 5 m",
+  "beside": "Clémence Isaure"
+ },
+ {
   "id": "manus-ultimus",
   "name": "Manus Ultimus",
   "asset": "manus-ultimus",
@@ -2583,6 +4591,19 @@
    140
   ],
   "note": "img2glb paris-012; facing towards the nearest footway (Allée Centrale), 25 m"
+ },
+ {
+  "id": "marechal-fayolle",
+  "name": "Maréchal Fayolle",
+  "asset": "marechal-fayolle",
+  "lat": 48.85363,
+  "lon": 2.31308,
+  "bearing": 286,
+  "lodRanges": [
+   67,
+   268
+  ],
+  "note": "img2glb paris-012; facing towards the camera of its photo (17 m)"
  },
  {
   "id": "marguerite-boucicaut-1816-1887",
@@ -2598,6 +4619,47 @@
   "note": "img2glb paris-012; facing towards the camera of its photo (15 m)"
  },
  {
+  "id": "marguerite-d-angouleme",
+  "name": "Marguerite d'Angoulême",
+  "asset": "marguerite-d-angouleme",
+  "lat": 48.84622,
+  "lon": 2.33636,
+  "bearing": 330,
+  "lodRanges": [
+   30,
+   104
+  ],
+  "note": "img2glb paris-012; facing towards the camera of its photo (7 m)"
+ },
+ {
+  "id": "marguerite-d-anjou",
+  "name": "Marguerite d'Anjou",
+  "asset": "marguerite-d-anjou",
+  "lat": 48.84584,
+  "lon": 2.33791,
+  "bearing": 2,
+  "lodRanges": [
+   37,
+   148
+  ],
+  "note": "img2glb paris-012; facing towards the nearest footway, 5 m",
+  "beside": "Louise de Savoie"
+ },
+ {
+  "id": "marguerite-de-provence",
+  "name": "Marguerite de Provence",
+  "asset": "marguerite-de-provence",
+  "lat": 48.8475,
+  "lon": 2.33634,
+  "bearing": 177,
+  "lodRanges": [
+   30,
+   104
+  ],
+  "note": "img2glb paris-012; facing towards the camera of its photo (5 m)",
+  "beside": "Anne de Bretagne"
+ },
+ {
   "id": "marie-de-medicis",
   "name": "Marie de Médicis",
   "asset": "marie-de-medicis",
@@ -2607,6 +4669,58 @@
   "lodRanges": [
    32,
    128
+  ],
+  "note": "img2glb paris-012; facing towards the nearest footway, 5 m"
+ },
+ {
+  "id": "marie-stuart",
+  "name": "Marie Stuart",
+  "asset": "marie-stuart",
+  "lat": 48.84665,
+  "lon": 2.33858,
+  "bearing": 92,
+  "lodRanges": [
+   31,
+   124
+  ],
+  "note": "img2glb paris-012; facing towards the nearest footway, 7 m"
+ },
+ {
+  "id": "marius-dans-les-ruines-de-carthage",
+  "name": "Marius dans les ruines de Carthage",
+  "asset": "marius-dans-les-ruines-de-carthage",
+  "lat": 48.84726,
+  "lon": 2.33788,
+  "bearing": 276,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-012; facing towards the camera of its photo (4 m)"
+ },
+ {
+  "id": "marseille",
+  "name": "Marseille",
+  "asset": "marseille",
+  "lat": 48.86423,
+  "lon": 2.32123,
+  "bearing": 207,
+  "lodRanges": [
+   32,
+   128
+  ],
+  "note": "img2glb paris-012; facing towards the nearest cycleway (Place de la Concorde), 15 m"
+ },
+ {
+  "id": "massenet",
+  "name": "Massenet",
+  "asset": "massenet",
+  "lat": 48.84597,
+  "lon": 2.33272,
+  "bearing": 239,
+  "lodRanges": [
+   37,
+   148
   ],
   "note": "img2glb paris-012; facing towards the nearest footway, 5 m"
  },
@@ -2647,9 +4761,72 @@
   "bearing": 26,
   "lodRanges": [
    30,
-   91
+   250
   ],
-  "note": "img2glb paris-012; facing towards the nearest footway (Allée Centrale), 12 m"
+  "plinth": [
+   1.3,
+   1.1,
+   1.7
+  ],
+  "plinthColour": "#cfc8b8",
+  "height": 2.28,
+  "shader": "marble",
+  "note": "img2glb paris-012; facing towards the nearest footway (Allée Centrale), 12 m; Grand Carré of the Tuileries (2026-12-09): white marble on a tall stone pedestal as in its photos, seen across the open garden"
+ },
+ {
+  "id": "meditation-avec-bras",
+  "name": "Meditation Avec Bras",
+  "asset": "meditation-avec-bras",
+  "lat": 48.86397,
+  "lon": 2.32281,
+  "bearing": 129,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-017; facing towards the camera of its photo (32 m)",
+  "beside": "Ève"
+ },
+ {
+  "id": "mediterranee",
+  "name": "Méditerranée",
+  "asset": "mediterranee",
+  "lat": 48.86226,
+  "lon": 2.3333,
+  "bearing": 248,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-012; facing towards the camera of its photo (107 m)"
+ },
+ {
+  "id": "mercure-et-la-musique",
+  "name": "Mercure et la Musique",
+  "asset": "mercure-et-la-musique",
+  "lat": 48.86705,
+  "lon": 2.35375,
+  "bearing": 199,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-012; facing towards the nearest pedestrian (Rue Papin), 20 m",
+  "beside": "Fontaine des Arts-et-Métiers"
+ },
+ {
+  "id": "mercure-monte-sur-pegase",
+  "name": "Mercure monté sur Pégase",
+  "asset": "mercure-monte-sur-pegase",
+  "lat": 48.86519,
+  "lon": 2.32256,
+  "bearing": 53,
+  "lodRanges": [
+   32,
+   126
+  ],
+  "note": "img2glb paris-012; facing towards the camera of its photo (19 m)",
+  "beside": "Concorde: the Mercure pier of the Tuileries gate"
  },
  {
   "id": "michel-de-l-hospital-le-conciliateur",
@@ -2664,6 +4841,19 @@
   ],
   "note": "img2glb paris-012; facing towards the nearest footway, 2 m",
   "beside": "Maximilien de Sully - Le réformateur"
+ },
+ {
+  "id": "milon-de-crotone",
+  "name": "Milon de Crotone",
+  "asset": "milon-de-crotone",
+  "lat": 48.8058,
+  "lon": 2.11571,
+  "bearing": 292,
+  "lodRanges": [
+   30,
+   108
+  ],
+  "note": "img2glb paris-012; facing towards the nearest footway, 5 m"
  },
  {
   "id": "minerve",
@@ -2692,6 +4882,19 @@
   "note": "img2glb paris-001; facing towards the nearest secondary (Boulevard Raspail), 6 m; moved 1.4 m off the secondary (Boulevard Raspail); moved 2.8 m off the secondary (Boulevard Raspail)"
  },
  {
+  "id": "monument-a-charles-garnier",
+  "name": "monument à Charles Garnier",
+  "asset": "monument-a-charles-garnier",
+  "lat": 48.87186,
+  "lon": 2.33099,
+  "bearing": 15,
+  "lodRanges": [
+   36,
+   144
+  ],
+  "note": "img2glb paris-012; facing towards the camera of its photo (109 m)"
+ },
+ {
   "id": "monument-a-charles-perrault",
   "name": "Monument à Charles Perrault",
   "asset": "monument-a-charles-perrault",
@@ -2705,15 +4908,41 @@
   "note": "img2glb paris-012; facing towards the nearest footway, 28 m"
  },
  {
-  "id": "monument-a-debussy",
-  "name": "Monument à Debussy",
-  "asset": "monument-a-debussy",
-  "lat": 48.8672,
-  "lon": 2.2705,
-  "bearing": 30,
+  "id": "monument-a-emile-levassor",
+  "name": "Monument à Émile Levassor",
+  "asset": "monument-a-emile-levassor",
+  "lat": 48.8766,
+  "lon": 2.28034,
+  "bearing": 120,
+  "lodRanges": [
+   40,
+   160
+  ],
+  "note": "img2glb paris-012; facing towards the nearest footway, 8 m"
+ },
+ {
+  "id": "monument-a-eugene-flachat",
+  "name": "Monument à Eugène Flachat",
+  "asset": "monument-a-eugene-flachat",
+  "lat": 48.88696,
+  "lon": 2.30078,
+  "bearing": 53,
+  "lodRanges": [
+   38,
+   152
+  ],
+  "note": "img2glb paris-012; facing towards the camera of its photo (8 m)"
+ },
+ {
+  "id": "monument-a-garibaldi",
+  "name": "Monument à Garibaldi",
+  "asset": "monument-a-garibaldi",
+  "lat": 48.84858,
+  "lon": 2.30202,
+  "bearing": 5,
   "lodRanges": [
    30,
-   90
+   104
   ],
   "note": "img2glb paris-012; facing towards the nearest footway, 4 m"
  },
@@ -2754,7 +4983,47 @@
    30,
    90
   ],
-  "note": "img2glb paris-012; facing towards the camera of its photo (120 m)"
+  "note": "img2glb paris-012; facing towards the camera of its photo (120 m)",
+  "beside": "Jean d'Aire"
+ },
+ {
+  "id": "monument-a-waldeck-rousseau",
+  "name": "Monument à Waldeck Rousseau",
+  "asset": "monument-a-waldeck-rousseau",
+  "lat": 48.86545,
+  "lon": 2.32503,
+  "bearing": 117,
+  "lodRanges": [
+   50,
+   198
+  ],
+  "note": "img2glb paris-012; facing towards the nearest footway, 4 m"
+ },
+ {
+  "id": "monument-a-watteau",
+  "name": "Monument à Watteau",
+  "asset": "monument-a-watteau",
+  "lat": 48.84518,
+  "lon": 2.33425,
+  "bearing": 240,
+  "lodRanges": [
+   30,
+   96
+  ],
+  "note": "img2glb paris-012; facing towards the nearest footway, 8 m"
+ },
+ {
+  "id": "monument-au-pape-jean-paul-ii",
+  "name": "Monument au Pape Jean-Paul II",
+  "asset": "monument-au-pape-jean-paul-ii",
+  "lat": 48.85248,
+  "lon": 2.3496,
+  "bearing": 209,
+  "lodRanges": [
+   36,
+   144
+  ],
+  "note": "img2glb paris-012; facing towards the nearest footway (Promenade Maurice Carême), 9 m"
  },
  {
   "id": "monument-aux-combattants-polonais-pour-la-defense-et-la-libe",
@@ -2770,6 +5039,32 @@
   "note": "img2glb paris-012; facing towards the camera of its photo (7 m)"
  },
  {
+  "id": "monument-aux-fusilles-de-la-cascade-du-bois-de-boulogne",
+  "name": "Monument aux fusillés de la cascade du bois de Boulogne",
+  "asset": "monument-aux-fusilles-de-la-cascade-du-bois-de-boulogne",
+  "lat": 48.8617,
+  "lon": 2.2447,
+  "bearing": 265,
+  "lodRanges": [
+   30,
+   96
+  ],
+  "note": "img2glb paris-013; facing towards the nearest track (Allée Albert Ouzoulias), 36 m"
+ },
+ {
+  "id": "monument-de-la-reconnaissance-de-la-belgique-a-la-france",
+  "name": "Monument de la reconnaissance de la Belgique à la France",
+  "asset": "monument-de-la-reconnaissance-de-la-belgique-a-la-france",
+  "lat": 48.86493,
+  "lon": 2.30292,
+  "bearing": 178,
+  "lodRanges": [
+   30,
+   120
+  ],
+  "note": "img2glb paris-013; facing towards the nearest footway, 10 m"
+ },
+ {
   "id": "nantes",
   "name": "Nantes",
   "asset": "nantes",
@@ -2781,20 +5076,6 @@
    90
   ],
   "note": "img2glb paris-013; facing towards the camera of its photo (131 m)"
- },
- {
-  "id": "nereide",
-  "name": "Néréide",
-  "asset": "nereide",
-  "lat": 48.86312,
-  "lon": 2.31316,
-  "bearing": 137,
-  "lodRanges": [
-   30,
-   90
-  ],
-  "note": "img2glb paris-013; facing towards the camera of its photo (6 m)",
-  "beside": "La Renommée de la guerre"
  },
  {
   "id": "nicolas-de-condorcet",
@@ -2821,6 +5102,32 @@
    90
   ],
   "note": "img2glb paris-013; facing towards the nearest footway (Allée Centrale), 14 m"
+ },
+ {
+  "id": "nymphe-a-la-coquille-borghese",
+  "name": "Nymphe à la coquille Borghèse",
+  "asset": "nymphe-a-la-coquille-borghese",
+  "lat": 48.80657,
+  "lon": 2.11693,
+  "bearing": 23,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-013; facing towards the nearest footway, 4 m"
+ },
+ {
+  "id": "onu-coree",
+  "name": "ONU Corée",
+  "asset": "onu-coree",
+  "lat": 48.85394,
+  "lon": 2.35662,
+  "bearing": 208,
+  "lodRanges": [
+   36,
+   144
+  ],
+  "note": "img2glb paris-013; facing towards the nearest footway, 5 m"
  },
  {
   "id": "orphee",
@@ -2850,6 +5157,33 @@
   "beside": "Lion couché"
  },
  {
+  "id": "paetus-et-arria-ludovisi",
+  "name": "Paetus et Arria Ludovisi",
+  "asset": "paetus-et-arria-ludovisi",
+  "lat": 48.80625,
+  "lon": 2.11636,
+  "bearing": 350,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-013; facing towards the nearest footway, 2 m",
+  "beside": "Hercule"
+ },
+ {
+  "id": "pajaro-xiii",
+  "name": "PAJARO XIII",
+  "asset": "pajaro-xiii",
+  "lat": 48.81858,
+  "lon": 2.34083,
+  "bearing": 211,
+  "lodRanges": [
+   30,
+   96
+  ],
+  "note": "img2glb paris-013; facing towards the nearest service, 8 m"
+ },
+ {
   "id": "pan",
   "name": "Pan",
   "asset": "pan",
@@ -2861,6 +5195,45 @@
    90
   ],
   "note": "img2glb paris-001; facing towards the nearest path, 3 m"
+ },
+ {
+  "id": "pan-maziere",
+  "name": "Pan",
+  "asset": "pan-maziere",
+  "lat": 48.80681,
+  "lon": 2.11126,
+  "bearing": 134,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-013; facing towards the nearest footway, 5 m"
+ },
+ {
+  "id": "pandore",
+  "name": "Pandore",
+  "asset": "pandore",
+  "lat": 48.8053,
+  "lon": 2.11584,
+  "bearing": 293,
+  "lodRanges": [
+   30,
+   96
+  ],
+  "note": "img2glb paris-017; facing towards the nearest footway, 6 m"
+ },
+ {
+  "id": "parmentier",
+  "name": "Parmentier",
+  "asset": "parmentier",
+  "lat": 48.84289,
+  "lon": 2.3361,
+  "bearing": 51,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-017; facing towards the camera of its photo (22 m)"
  },
  {
   "id": "paul-deroulede",
@@ -2889,6 +5262,32 @@
   "note": "img2glb paris-013; facing towards the nearest footway, 14 m"
  },
  {
+  "id": "pecheur-ramenant-la-tete-d-orphee-dans-ses-filets",
+  "name": "Pêcheur ramenant la tête d'Orphée dans ses filets",
+  "asset": "pecheur-ramenant-la-tete-d-orphee-dans-ses-filets",
+  "lat": 48.85932,
+  "lon": 2.26938,
+  "bearing": 128,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-013; facing towards the nearest footway, 8 m"
+ },
+ {
+  "id": "pelletier-et-caventou",
+  "name": "Pelletier et Caventou",
+  "asset": "pelletier-et-caventou",
+  "lat": 48.8440456,
+  "lon": 2.3391989,
+  "bearing": 309,
+  "lodRanges": [
+   45,
+   180
+  ],
+  "note": "img2glb paris-017; facing away from the wall 1.8 m behind; moved 1.5 m off the primary (Boulevard Saint-Michel)"
+ },
+ {
   "id": "pericles-distribuant-les-couronnes-aux-artistes",
   "name": "Pericles Distribuant les Couronnes aux Artistes",
   "asset": "pericles-distribuant-les-couronnes-aux-artistes",
@@ -2897,9 +5296,30 @@
   "bearing": 342,
   "lodRanges": [
    30,
-   95
+   250
   ],
-  "note": "img2glb paris-013; facing towards the nearest footway, 14 m"
+  "plinth": [
+   1.1,
+   1,
+   1.8
+  ],
+  "plinthColour": "#cfc8b8",
+  "height": 2.37,
+  "shader": "marble",
+  "note": "img2glb paris-013; facing towards the nearest footway, 14 m; Grand Carré of the Tuileries (2026-12-09): white marble on a tall stone pedestal as in its photos, seen across the open garden"
+ },
+ {
+  "id": "persee-et-andromede",
+  "name": "Persée et Andromède",
+  "asset": "persee-et-andromede",
+  "lat": 48.80619,
+  "lon": 2.11593,
+  "bearing": 292,
+  "lodRanges": [
+   45,
+   180
+  ],
+  "note": "img2glb paris-013; facing towards the nearest footway, 3 m"
  },
  {
   "id": "personnage-iii",
@@ -2913,6 +5333,45 @@
    120
   ],
   "note": "img2glb paris-013; facing towards the camera of its photo (14 m)"
+ },
+ {
+  "id": "personnage-romain",
+  "name": "Personnage romain",
+  "asset": "personnage-romain",
+  "lat": 48.80841,
+  "lon": 2.1097,
+  "bearing": 202,
+  "lodRanges": [
+   30,
+   96
+  ],
+  "note": "img2glb paris-017; facing towards the nearest footway, 3 m"
+ },
+ {
+  "id": "personnage-romain-488068-21100",
+  "name": "Personnage romain",
+  "asset": "personnage-romain-488068-21100",
+  "lat": 48.80676,
+  "lon": 2.11,
+  "bearing": 112,
+  "lodRanges": [
+   30,
+   96
+  ],
+  "note": "img2glb paris-017; facing towards the nearest footway, 2 m"
+ },
+ {
+  "id": "phidias",
+  "name": "Phidias",
+  "asset": "phidias",
+  "lat": 48.84825,
+  "lon": 2.33396,
+  "bearing": 225,
+  "lodRanges": [
+   30,
+   92
+  ],
+  "note": "img2glb paris-013; facing towards the camera of its photo (4 m)"
  },
  {
   "id": "pierre-corneille",
@@ -2931,14 +5390,59 @@
   "id": "pierre-de-wissant",
   "name": "Pierre de Wissant",
   "asset": "pierre-de-wissant",
-  "lat": 48.85486,
-  "lon": 2.31644,
-  "bearing": 353,
+  "lat": 48.8549318,
+  "lon": 2.3164424,
+  "bearing": 10,
   "lodRanges": [
    30,
    90
   ],
-  "note": "img2glb paris-013; facing towards the camera of its photo (6 m)"
+  "clear": [
+   [
+    48.8548619,
+    2.3164438
+   ]
+  ],
+  "note": "img2glb paris-013; facing towards the nearest footway, 7 m; onto OSM way/279114996 (8 m from the model's own point, whose generic figure stood beside it; 2026-12-04); its duplicate OSM node(s) node/2833641428 cleared of the generic figure (2026-12-04)"
+ },
+ {
+  "id": "pierre-puvis-de-chavannes",
+  "name": "Pierre Puvis de Chavannes",
+  "asset": "pierre-puvis-de-chavannes",
+  "lat": 48.85018,
+  "lon": 2.34416,
+  "bearing": 152,
+  "lodRanges": [
+   30,
+   100
+  ],
+  "note": "img2glb paris-017; facing towards the camera of its photo (11 m)"
+ },
+ {
+  "id": "platon",
+  "name": "Platon",
+  "asset": "platon",
+  "lat": 48.80503,
+  "lon": 2.11567,
+  "bearing": 145,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-017; facing towards the nearest footway, 4 m"
+ },
+ {
+  "id": "poeme-satyrique",
+  "name": "Poème satyrique",
+  "asset": "poeme-satyrique",
+  "lat": 48.80643,
+  "lon": 2.12144,
+  "bearing": 202,
+  "lodRanges": [
+   30,
+   104
+  ],
+  "note": "img2glb paris-017; facing towards the nearest footway, 5 m"
  },
  {
   "id": "polypheme-surprenant-acis-et-galatee",
@@ -2964,7 +5468,8 @@
    30,
    90
   ],
-  "note": "img2glb paris-013; facing towards the nearest footway, 8 m"
+  "note": "img2glb paris-013; facing towards the nearest footway, 8 m",
+  "beside": "Vertumne"
  },
  {
   "id": "pomone-488583-23631",
@@ -3008,6 +5513,33 @@
   "beside": "Jeune Fille allongée"
  },
  {
+  "id": "pomone-hongre",
+  "name": "Pomone",
+  "asset": "pomone-hongre",
+  "lat": 48.80663,
+  "lon": 2.11068,
+  "bearing": 174,
+  "lodRanges": [
+   30,
+   111
+  ],
+  "note": "img2glb paris-014; facing towards the nearest footway, 5 m",
+  "beside": "Bacchus"
+ },
+ {
+  "id": "pomone-poussin",
+  "name": "Pomone",
+  "asset": "pomone-poussin",
+  "lat": 48.80545,
+  "lon": 2.11487,
+  "bearing": 67,
+  "lodRanges": [
+   30,
+   104
+  ],
+  "note": "img2glb paris-017; facing towards the nearest footway, 6 m"
+ },
+ {
   "id": "premier-artiste",
   "name": "Premier Artiste",
   "asset": "premier-artiste",
@@ -3021,6 +5553,19 @@
   "note": "img2glb paris-014; facing towards the camera of its photo (8 m)"
  },
  {
+  "id": "protee",
+  "name": "Protée",
+  "asset": "protee",
+  "lat": 48.80824,
+  "lon": 2.12301,
+  "bearing": 202,
+  "lodRanges": [
+   30,
+   120
+  ],
+  "note": "img2glb paris-017; facing towards the nearest footway, 33 m"
+ },
+ {
   "id": "psyche-sous-l-emprise-du-mystere",
   "name": "Psyché sous l'emprise du mystère",
   "asset": "psyche-sous-l-emprise-du-mystere",
@@ -3032,6 +5577,113 @@
    90
   ],
   "note": "img2glb paris-014; facing towards the camera of its photo (28 m)"
+ },
+ {
+  "id": "raoul-follereau",
+  "name": "Raoul Follereau",
+  "asset": "raoul-follereau",
+  "lat": 48.87634,
+  "lon": 2.364,
+  "bearing": 15,
+  "lodRanges": [
+   30,
+   104
+  ],
+  "note": "img2glb paris-014; facing towards the camera of its photo (9 m)"
+ },
+ {
+  "id": "renzo-piano-richard-rogers",
+  "name": "Renzo Piano & Richard Rogers",
+  "asset": "renzo-piano-richard-rogers",
+  "lat": 48.86011,
+  "lon": 2.3508,
+  "bearing": 110,
+  "lodRanges": [
+   30,
+   120
+  ],
+  "note": "img2glb paris-014; facing towards the nearest pedestrian (Rue Saint-Martin), 5 m"
+ },
+ {
+  "id": "rhinoceros",
+  "name": "Rhinocéros",
+  "asset": "rhinoceros",
+  "lat": 48.86052,
+  "lon": 2.32548,
+  "bearing": 114,
+  "lodRanges": [
+   30,
+   114
+  ],
+  "note": "img2glb paris-014; facing away from the wall 1.4 m behind",
+  "beside": "Le Cheval à la Herse"
+ },
+ {
+  "id": "rhinoceros-attaque-par-un-tigre",
+  "name": "Rhinocéros attaqué par un tigre",
+  "asset": "rhinoceros-attaque-par-un-tigre",
+  "lat": 48.8652,
+  "lon": 2.32699,
+  "bearing": 117,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-014; facing towards the nearest footway, 2 m"
+ },
+ {
+  "id": "ricardo-palma",
+  "name": "Ricardo Palma",
+  "asset": "ricardo-palma",
+  "lat": 48.88614,
+  "lon": 2.2902,
+  "bearing": 46,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-014; facing towards the nearest footway, 10 m",
+  "beside": "José Enrique Rodó"
+ },
+ {
+  "id": "riviere",
+  "name": "Rivière",
+  "asset": "riviere",
+  "lat": 48.86204,
+  "lon": 2.33119,
+  "bearing": 316,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-014; facing towards the camera of its photo (10 m)"
+ },
+ {
+  "id": "rouen",
+  "name": "Rouen",
+  "asset": "rouen",
+  "lat": 48.86672,
+  "lon": 2.32101,
+  "bearing": 277,
+  "lodRanges": [
+   43,
+   172
+  ],
+  "note": "img2glb paris-014; facing towards the nearest footway, 6 m"
+ },
+ {
+  "id": "ruben-dario",
+  "name": "Rubén Darío",
+  "asset": "ruben-dario",
+  "lat": 48.88614,
+  "lon": 2.29004,
+  "bearing": 165,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-014; facing towards the camera of its photo (5 m)",
+  "beside": "Benjamín Vicuña Mackenna"
  },
  {
   "id": "sainte-bathilde",
@@ -3048,6 +5700,19 @@
   "beside": "Berthe"
  },
  {
+  "id": "sainte-beuve",
+  "name": "Sainte-Beuve",
+  "asset": "sainte-beuve",
+  "lat": 48.84469,
+  "lon": 2.33312,
+  "bearing": 227,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-014; facing towards the camera of its photo (4 m)"
+ },
+ {
   "id": "sainte-clotilde",
   "name": "Sainte-Clotilde",
   "asset": "sainte-clotilde",
@@ -3058,7 +5723,8 @@
    30,
    120
   ],
-  "note": "img2glb paris-014; facing towards the camera of its photo (8 m)"
+  "note": "img2glb paris-014; facing towards the camera of its photo (8 m)",
+  "beside": "Marguerite de Provence"
  },
  {
   "id": "sainte-genevieve-mercier",
@@ -3074,6 +5740,46 @@
   "note": "img2glb paris-014; facing towards the nearest footway, 6 m"
  },
  {
+  "id": "sainte-germaine",
+  "name": "Sainte-Germaine",
+  "asset": "sainte-germaine",
+  "lat": 48.83634,
+  "lon": 2.28711,
+  "bearing": 133,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-014; facing towards the nearest footway, 57 m"
+ },
+ {
+  "id": "sainte-suzanne",
+  "name": "Sainte-Suzanne",
+  "asset": "sainte-suzanne",
+  "lat": 48.8481,
+  "lon": 2.33789,
+  "bearing": 97,
+  "lodRanges": [
+   34,
+   136
+  ],
+  "note": "img2glb paris-014; facing towards the camera of its photo (29 m)"
+ },
+ {
+  "id": "samuel-champlain",
+  "name": "Samuel Champlain",
+  "asset": "samuel-champlain",
+  "lat": 48.86503,
+  "lon": 2.31057,
+  "bearing": 253,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-014; facing towards the camera of its photo (12 m)",
+  "beside": "Jacques Cartier"
+ },
+ {
   "id": "sarah-bernhardt",
   "name": "Sarah Bernhardt",
   "asset": "sarah-bernhardt",
@@ -3084,7 +5790,48 @@
    30,
    100
   ],
-  "note": "img2glb paris-014; facing towards the camera of its photo (6 m)"
+  "note": "img2glb paris-014; facing towards the camera of its photo (6 m)",
+  "beside": "Edmond Rostand"
+ },
+ {
+  "id": "scheurer-kestner",
+  "name": "Scheurer-Kestner",
+  "asset": "scheurer-kestner",
+  "lat": 48.84648,
+  "lon": 2.33717,
+  "bearing": 2,
+  "lodRanges": [
+   48,
+   192
+  ],
+  "note": "img2glb paris-014; facing towards the nearest footway, 14 m"
+ },
+ {
+  "id": "science-et-mystere",
+  "name": "Science et Mystère",
+  "asset": "science-et-mystere",
+  "lat": 48.84245,
+  "lon": 2.35915,
+  "bearing": 339,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-014; facing towards the nearest footway (Allée Buffon), 11 m"
+ },
+ {
+  "id": "sergent-jules-bobillot",
+  "name": "Sergent Jules Bobillot",
+  "asset": "sergent-jules-bobillot",
+  "lat": 48.82771,
+  "lon": 2.35254,
+  "bearing": 304,
+  "lodRanges": [
+   30,
+   104
+  ],
+  "note": "img2glb paris-017; facing towards the nearest footway, 6 m",
+  "beside": "Puits artésien de la Butte-aux-Cailles"
  },
  {
   "id": "solitude",
@@ -3113,6 +5860,59 @@
   "note": "img2glb paris-014; facing towards the nearest footway, 3 m"
  },
  {
+  "id": "standing-woman",
+  "name": "Standing Woman",
+  "asset": "standing-woman",
+  "lat": 48.86365,
+  "lon": 2.32562,
+  "bearing": 296,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-014; facing towards the nearest footway, 24 m"
+ },
+ {
+  "id": "statue-d-alphonse-juin-courbevoie",
+  "name": "Statue d'Alphonse Juin, Courbevoie",
+  "asset": "statue-d-alphonse-juin-courbevoie",
+  "lat": 48.89531,
+  "lon": 2.25703,
+  "bearing": 161,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-017; facing towards the nearest footway, 10 m",
+  "beside": "Statue de Jean Jaurès, Courbevoie"
+ },
+ {
+  "id": "statue-d-eugene-chevreul",
+  "name": "Statue d'Eugène Chevreul",
+  "asset": "statue-d-eugene-chevreul",
+  "lat": 48.84399,
+  "lon": 2.35629,
+  "bearing": 100,
+  "lodRanges": [
+   38,
+   152
+  ],
+  "note": "img2glb paris-014; facing towards the nearest footway, 17 m"
+ },
+ {
+  "id": "statue-de-beaumarchais",
+  "name": "Statue de Beaumarchais",
+  "asset": "statue-de-beaumarchais",
+  "lat": 48.85355,
+  "lon": 2.36712,
+  "bearing": 55,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-014; facing towards the nearest footway, 4 m"
+ },
+ {
   "id": "statue-de-bela-bartok",
   "name": "Statue de Bela Bartok",
   "asset": "statue-de-bela-bartok",
@@ -3126,6 +5926,32 @@
   "note": "img2glb paris-014; facing away from the wall 3.6 m behind"
  },
  {
+  "id": "statue-de-bernard-palissy-barrias",
+  "name": "Statue de Bernard Palissy",
+  "asset": "statue-de-bernard-palissy-barrias",
+  "lat": 48.8287386,
+  "lon": 2.2233228,
+  "bearing": 216,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-017; facing towards the nearest footway, 2 m; moved 2.2 m off the service; moved 2.4 m off the service"
+ },
+ {
+  "id": "statue-de-fremiet",
+  "name": "Statue de Frémiet",
+  "asset": "statue-de-fremiet",
+  "lat": 48.84356,
+  "lon": 2.364,
+  "bearing": 114,
+  "lodRanges": [
+   40,
+   160
+  ],
+  "note": "img2glb paris-015; facing towards the nearest footway, 17 m"
+ },
+ {
   "id": "statue-de-jean-jaures-courbevoie",
   "name": "Statue de Jean Jaurès, Courbevoie",
   "asset": "statue-de-jean-jaures-courbevoie",
@@ -3136,7 +5962,73 @@
    30,
    90
   ],
-  "note": "img2glb paris-015; facing towards the nearest footway, 10 m"
+  "note": "img2glb paris-015; facing towards the nearest footway, 10 m",
+  "beside": "Statue d'Alphonse Juin, Courbevoie"
+ },
+ {
+  "id": "statue-de-jose-de-san-martin",
+  "name": "Statue de José de San Martín",
+  "asset": "statue-de-jose-de-san-martin",
+  "lat": 48.82069,
+  "lon": 2.33818,
+  "bearing": 136,
+  "lodRanges": [
+   50,
+   200
+  ],
+  "note": "img2glb paris-015; facing towards the camera of its photo (37 m)"
+ },
+ {
+  "id": "statue-de-jules-hardouin-mansart",
+  "name": "Statue de Jules Hardouin-Mansart",
+  "asset": "statue-de-jules-hardouin-mansart",
+  "lat": 48.80589,
+  "lon": 2.14119,
+  "bearing": 338,
+  "lodRanges": [
+   34,
+   136
+  ],
+  "note": "img2glb paris-015; facing towards the nearest path (Place Alexandre 1er de Yougoslavie), 9 m"
+ },
+ {
+  "id": "statue-de-jules-simon",
+  "name": "Statue de Jules Simon",
+  "asset": "statue-de-jules-simon",
+  "lat": 48.87656,
+  "lon": 2.31813,
+  "bearing": 253,
+  "lodRanges": [
+   34,
+   136
+  ],
+  "note": "img2glb paris-015; facing towards the camera of its photo (9 m)"
+ },
+ {
+  "id": "statue-de-l-abbe-de-l-epee",
+  "name": "statue de l'Abbé de l'Epée",
+  "asset": "statue-de-l-abbe-de-l-epee",
+  "lat": 48.79863,
+  "lon": 2.124,
+  "bearing": 115,
+  "lodRanges": [
+   38,
+   152
+  ],
+  "note": "img2glb paris-017; facing towards the nearest pedestrian (Place Saint-Louis), 10 m"
+ },
+ {
+  "id": "statue-de-la-madone",
+  "name": "statue de la Madone",
+  "asset": "statue-de-la-madone",
+  "lat": 48.8931821,
+  "lon": 2.3613357,
+  "bearing": 76,
+  "lodRanges": [
+   30,
+   100
+  ],
+  "note": "img2glb paris-015; facing towards the camera of its photo (14 m); moved 1.8 m off the residential (Rue de la Madone)"
  },
  {
   "id": "statue-de-louis-xiv",
@@ -3165,6 +6057,19 @@
   "note": "img2glb paris-015; facing towards the nearest footway, 2 m"
  },
  {
+  "id": "statue-de-valentin-hauy",
+  "name": "Statue de Valentin Haüy",
+  "asset": "statue-de-valentin-hauy",
+  "lat": 48.8474273,
+  "lon": 2.3157663,
+  "bearing": 161,
+  "lodRanges": [
+   42,
+   168
+  ],
+  "note": "img2glb paris-018; facing towards the nearest service, 4 m; moved 0.9 m off the service"
+ },
+ {
   "id": "statue-du-docteur-philippe-pinel",
   "name": "Statue du Docteur Philippe Pinel",
   "asset": "statue-du-docteur-philippe-pinel",
@@ -3188,7 +6093,48 @@
    35,
    140
   ],
-  "note": "img2glb paris-015; facing towards the nearest footway, 7 m"
+  "note": "img2glb paris-015; facing towards the nearest footway, 7 m",
+  "beside": "statue équestre de Louis IX"
+ },
+ {
+  "id": "statue-equestre-de-louis-ix",
+  "name": "statue équestre de Louis IX",
+  "asset": "statue-equestre-de-louis-ix",
+  "lat": 48.8863,
+  "lon": 2.343,
+  "bearing": 82,
+  "lodRanges": [
+   50,
+   200
+  ],
+  "note": "img2glb paris-015; facing towards the nearest footway, 6 m",
+  "beside": "statue équestre de Jeanne d'Arc"
+ },
+ {
+  "id": "statue-equestre-de-louis-xiv-cartellier",
+  "name": "Statue équestre de Louis XIV",
+  "asset": "statue-equestre-de-louis-xiv-cartellier",
+  "lat": 48.80329,
+  "lon": 2.12598,
+  "bearing": 260,
+  "lodRanges": [
+   50,
+   200
+  ],
+  "note": "img2glb paris-015; facing towards the nearest pedestrian, 7 m"
+ },
+ {
+  "id": "statue-equestre-de-louis-xiv-sous-les-traits-de-marcus-curti",
+  "name": "Statue équestre de Louis XIV sous les traits de Marcus Curtius",
+  "asset": "statue-equestre-de-louis-xiv-sous-les-traits-de-marcus-curti",
+  "lat": 48.79391,
+  "lon": 2.1133,
+  "bearing": 16,
+  "lodRanges": [
+   30,
+   120
+  ],
+  "note": "img2glb paris-015; facing towards the nearest path, 15 m"
  },
  {
   "id": "statue-equestre-du-duc-d-orleans",
@@ -3204,6 +6150,58 @@
   "note": "img2glb paris-015; facing towards the camera of its photo (9 m)"
  },
  {
+  "id": "statue-les-naufrages",
+  "name": "Statue les Naufrages",
+  "asset": "statue-les-naufrages",
+  "lat": 48.82213,
+  "lon": 2.33963,
+  "bearing": 118,
+  "lodRanges": [
+   38,
+   152
+  ],
+  "note": "img2glb paris-015; facing towards the camera of its photo (41 m)"
+ },
+ {
+  "id": "stegosaure",
+  "name": "Stégosaure",
+  "asset": "stegosaure",
+  "lat": 48.84354,
+  "lon": 2.36355,
+  "bearing": 69,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-015; facing towards the nearest footway, 13 m"
+ },
+ {
+  "id": "strasbourg",
+  "name": "Strasbourg",
+  "asset": "strasbourg",
+  "lat": 48.86585,
+  "lon": 2.32269,
+  "bearing": 279,
+  "lodRanges": [
+   64,
+   256
+  ],
+  "note": "img2glb paris-015; facing towards the camera of its photo (8 m)"
+ },
+ {
+  "id": "syrinx",
+  "name": "Syrinx",
+  "asset": "syrinx",
+  "lat": 48.80748,
+  "lon": 2.11169,
+  "bearing": 90,
+  "lodRanges": [
+   30,
+   118
+  ],
+  "note": "img2glb paris-015; facing towards the nearest footway, 6 m"
+ },
+ {
   "id": "theodore-de-banville",
   "name": "Théodore de Banville",
   "asset": "theodore-de-banville",
@@ -3217,6 +6215,33 @@
   "note": "img2glb paris-015; facing towards the nearest footway, 4 m"
  },
  {
+  "id": "theophile-roussel",
+  "name": "Théophile Roussel",
+  "asset": "theophile-roussel",
+  "lat": 48.83813,
+  "lon": 2.33633,
+  "bearing": 6,
+  "lodRanges": [
+   30,
+   100
+  ],
+  "note": "img2glb paris-015; facing towards the camera of its photo (6 m)"
+ },
+ {
+  "id": "theophraste",
+  "name": "Théophraste",
+  "asset": "theophraste",
+  "lat": 48.80695,
+  "lon": 2.11952,
+  "bearing": 102,
+  "lodRanges": [
+   30,
+   118
+  ],
+  "note": "img2glb paris-015; facing towards the camera of its photo (24 m)",
+  "beside": "Lysias"
+ },
+ {
   "id": "thesee-combattant-le-minotaure",
   "name": "Thesee Combattant le Minotaure",
   "asset": "thesee-combattant-le-minotaure",
@@ -3225,9 +6250,30 @@
   "bearing": 216,
   "lodRanges": [
    30,
-   90
+   250
   ],
-  "note": "img2glb paris-015; facing towards the camera of its photo (6 m)"
+  "plinth": [
+   2.6,
+   1.6,
+   1.7
+  ],
+  "plinthColour": "#cfc8b8",
+  "height": 2.08,
+  "shader": "marble",
+  "note": "img2glb paris-015; facing towards the camera of its photo (6 m); Grand Carré of the Tuileries (2026-12-09): white marble on a tall stone pedestal as in its photos, seen across the open garden"
+ },
+ {
+  "id": "thomas-jefferson",
+  "name": "Thomas Jefferson",
+  "asset": "thomas-jefferson",
+  "lat": 48.86123,
+  "lon": 2.32417,
+  "bearing": 248,
+  "lodRanges": [
+   34,
+   136
+  ],
+  "note": "img2glb paris-015; facing towards the nearest footway, 3 m"
  },
  {
   "id": "thomas-paine",
@@ -3256,6 +6302,19 @@
   "note": "img2glb paris-015; facing towards the camera of its photo (8 m)"
  },
  {
+  "id": "tigre-terrassant-un-crocodile",
+  "name": "Tigre Terrassant un Crocodile",
+  "asset": "tigre-terrassant-un-crocodile",
+  "lat": 48.86304,
+  "lon": 2.3308,
+  "bearing": 187,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-015; facing towards the camera of its photo (4 m)"
+ },
+ {
   "id": "tigresse-portant-un-paon-a-ses-petits",
   "name": "Tigresse portant un paon à ses petits",
   "asset": "tigresse-portant-un-paon-a-ses-petits",
@@ -3267,6 +6326,45 @@
    90
   ],
   "note": "img2glb paris-015; facing towards the nearest footway, 4 m"
+ },
+ {
+  "id": "ugolin-et-ses-enfants",
+  "name": "Ugolin et ses Enfants",
+  "asset": "ugolin-et-ses-enfants",
+  "lat": 48.85409,
+  "lon": 2.31554,
+  "bearing": 358,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-015; facing towards the nearest footway, 12 m"
+ },
+ {
+  "id": "uranie-488066-21173",
+  "name": "Uranie",
+  "asset": "uranie-488066-21173",
+  "lat": 48.80662,
+  "lon": 2.11727,
+  "bearing": 203,
+  "lodRanges": [
+   34,
+   136
+  ],
+  "note": "img2glb paris-018; facing towards the nearest footway, 11 m"
+ },
+ {
+  "id": "valentine-de-milan",
+  "name": "Valentine de Milan",
+  "asset": "valentine-de-milan",
+  "lat": 48.84637,
+  "lon": 2.3364,
+  "bearing": 342,
+  "lodRanges": [
+   35,
+   140
+  ],
+  "note": "img2glb paris-015; facing towards the camera of its photo (10 m)"
  },
  {
   "id": "vauban",
@@ -3320,5 +6418,151 @@
   ],
   "note": "img2glb paris-015; facing towards the camera of its photo (47 m)",
   "beside": "Baigneuse se coiffant"
+ },
+ {
+  "id": "venus-488037-21131",
+  "name": "Vénus",
+  "asset": "venus-488037-21131",
+  "lat": 48.80372,
+  "lon": 2.11306,
+  "bearing": 310,
+  "lodRanges": [
+   30,
+   108
+  ],
+  "note": "img2glb paris-015; facing towards the nearest footway, 4 m"
+ },
+ {
+  "id": "venus-488469-23364",
+  "name": "Venus",
+  "asset": "venus-488469-23364",
+  "lat": 48.84694,
+  "lon": 2.33643,
+  "bearing": 191,
+  "lodRanges": [
+   55,
+   220
+  ],
+  "note": "img2glb paris-015; facing towards the camera of its photo (25 m)"
+ },
+ {
+  "id": "venus-accroupie",
+  "name": "Vénus accroupie",
+  "asset": "venus-accroupie",
+  "lat": 48.80565,
+  "lon": 2.12039,
+  "bearing": 21,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-018; facing towards the nearest footway, 6 m"
+ },
+ {
+  "id": "venus-au-dauphin",
+  "name": "Vénus au Dauphin",
+  "asset": "venus-au-dauphin",
+  "lat": 48.84683,
+  "lon": 2.33606,
+  "bearing": 45,
+  "lodRanges": [
+   30,
+   112
+  ],
+  "note": "img2glb paris-018; facing towards the camera of its photo (11 m)"
+ },
+ {
+  "id": "venus-genitrix",
+  "name": "Vénus genitrix",
+  "asset": "venus-genitrix",
+  "lat": 48.84225,
+  "lon": 2.35863,
+  "bearing": 160,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-018; facing towards the nearest footway, 3 m"
+ },
+ {
+  "id": "venus-richelieu",
+  "name": "Vénus Richelieu",
+  "asset": "venus-richelieu",
+  "lat": 48.80611,
+  "lon": 2.11466,
+  "bearing": 102,
+  "lodRanges": [
+   30,
+   96
+  ],
+  "note": "img2glb paris-018; facing towards the camera of its photo (161 m)"
+ },
+ {
+  "id": "vertumne",
+  "name": "Vertumne",
+  "asset": "vertumne",
+  "lat": 48.86414,
+  "lon": 2.32453,
+  "bearing": 341,
+  "lodRanges": [
+   30,
+   104
+  ],
+  "note": "img2glb paris-018; facing towards the nearest footway, 8 m",
+  "beside": "Pomone"
+ },
+ {
+  "id": "vertumne-hongre",
+  "name": "Vertumne",
+  "asset": "vertumne-hongre",
+  "lat": 48.80786,
+  "lon": 2.11147,
+  "bearing": 48,
+  "lodRanges": [
+   30,
+   110
+  ],
+  "note": "img2glb paris-018; facing towards the nearest footway, 7 m"
+ },
+ {
+  "id": "veturie",
+  "name": "Véturie",
+  "asset": "veturie",
+  "lat": 48.86488,
+  "lon": 2.32471,
+  "bearing": 275,
+  "lodRanges": [
+   30,
+   100
+  ],
+  "note": "img2glb paris-018; facing towards the camera of its photo (153 m)",
+  "beside": "Cérès ou l'Été"
+ },
+ {
+  "id": "vitellius",
+  "name": "Vitellius",
+  "asset": "vitellius",
+  "lat": 48.81685,
+  "lon": 2.10423,
+  "bearing": 146,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-018; facing towards the nearest footway, 4 m",
+  "beside": "L'Amérique"
+ },
+ {
+  "id": "vulcain",
+  "name": "Vulcain",
+  "asset": "vulcain",
+  "lat": 48.84678,
+  "lon": 2.33832,
+  "bearing": 12,
+  "lodRanges": [
+   30,
+   100
+  ],
+  "note": "img2glb paris-018; facing towards the camera of its photo (8 m)"
  }
 ]

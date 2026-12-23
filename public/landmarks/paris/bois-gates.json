@@ -1,0 +1,98 @@
+[
+  {
+    "osm": [
+      "way/999482346"
+    ],
+    "name": "Édicule Guimard, Porte Dauphine",
+    "procedural": "ediculeDauphine",
+    "lat": 48.872145,
+    "lon": 2.27704,
+    "front": 278,
+    "size": [
+      7.4,
+      12.1
+    ],
+    "height": 4.2,
+    "sign": false,
+    "note": "bois-gates/edicule.ts: Guimard's glass-roofed type B entrance (1900, MH), the last in place. On OSM way 999482346 (building=roof, 10.4 x 5.6 m, rounded ends), open front west (the stair climbs that way); the street furniture's open railing is skipped there (guimard-sites.ts GUIMARD_EDICULES). Heights estimated from Commons photos and a ~3 m lidar MNS return, not surveyed.",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "name": "Jardin des Serres d'Auteuil: grille d'honneur",
+    "procedural": "grilleAuteuil",
+    "lat": 48.847802,
+    "lon": 2.25226,
+    "front": 2,
+    "size": [
+      46,
+      3
+    ],
+    "height": 7,
+    "sign": false,
+    "note": "bois-gates/auteuil.ts: Formigé's gate (1895-98, MH) on the Avenue de la Porte d'Auteuil, on OSM entrance node 4095848942 moved 3 m north onto the pavilions' front line; carriage gate, two pedestrian gates on the side footway 6.7 m off the axis, four draped figures, railings out to the Pavillons Ouest/Est. Sizes estimated from Commons photos, not surveyed.",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "name": "Parc de Bagatelle: Grille d'Honneur",
+    "procedural": "grilleBagatelle",
+    "lat": 48.8689075,
+    "lon": 2.2480657,
+    "front": 84,
+    "size": [
+      6.8,
+      3
+    ],
+    "height": 6.3,
+    "sign": false,
+    "note": "bois-gates/bagatelle.ts: the park's ceremonial east gate (1835), on OSM node 1745794555; the 6 m pedestrian way passes at bearing 84. Sizes estimated, not surveyed or checked against a photograph.",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "name": "Parc de Bagatelle: the east gate by the Pavillon Louis XV",
+    "procedural": "grilleBagatelle",
+    "lat": 48.8690557,
+    "lon": 2.2482867,
+    "front": 187,
+    "size": [
+      6.8,
+      3
+    ],
+    "height": 6.3,
+    "sign": false,
+    "madeBy": "claude-opus-5-5",
+    "note": "The second of the entrance's two gates, ~16 m east of the pavilion's centre where the park wall (OSM way 489240050) runs east-west along the forecourt's north edge; facing south into the forecourt. Not in OSM: placed from the wall's line, an IGN ortho and Commons photos read by a subagent (2026-12-12). The drawn wall is opened here by render/paris/rail-gaps.ts. Same builder as the Grille d'Honneur."
+  },
+  {
+    "name": "Parc de Bagatelle: le Pavillon Louis XV",
+    "procedural": "pavillonBagatelle",
+    "osm": [
+      "way/83065012"
+    ],
+    "lat": 48.869064,
+    "lon": 2.248063,
+    "front": 84,
+    "size": [
+      9.2,
+      9.2
+    ],
+    "height": 10.4,
+    "sign": false,
+    "madeBy": "claude-opus-5-5",
+    "note": "The round domed lodge between the two gates of Bagatelle's east entrance (OSM way 83065012, claimed). Drum, slate dome, lantern and teal-framed arched windows read off Commons photos by a subagent (2026-12-12); ~9 m across, dome top ~10.4 m; lidar 7-8 m over the drum. Not surveyed."
+  },
+  {
+    "name": "Palais de l'Élysée: la Grille du Coq",
+    "procedural": "grilleCoq",
+    "lat": 48.8684576,
+    "lon": 2.3152392,
+    "front": 205,
+    "size": [
+      10.6,
+      1.6
+    ],
+    "height": 7.4,
+    "sign": false,
+    "madeBy": "claude-opus-5-5",
+    "note": "Adrien Chancel's gate of 1900 at the foot of the Élysée garden on the Avenue Gabriel (OSM way 67109668, barrier=gate, 10.9 m; centred on its node 2871805621; line bearing 115, front toward the avenue 205). Five bays, dark iron and gilt, the cockerel crest; proportions from one Commons photo, not surveyed. Drawn closed. Nothing claimed."
+  }
+]

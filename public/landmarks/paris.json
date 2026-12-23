@@ -475,11 +475,41 @@
     "note": "Drawn wing by wing on OSM's outline and IGN's aerial (2026-10-30), in plan metres about this point: not fitted, and on its own datum, because the ground runs from -3 m in the Colonnade's moat to +2.4 in the Cour Carrée and an entry's base is otherwise the lowest of it. OSM's outline stays in the bake for the passages' vaults (TileData.claimedBuildings)."
   },
   {
+    "name": "Louvre moat: flagstones over the drainage grates",
+    "procedural": "louvreMoat",
+    "lat": 48.86084,
+    "lon": 2.33107,
+    "baseY": 1.4,
+    "stone": false,
+    "note": "The levelled moat (regions.json terrainTweaks, +1.4 m) paved with flagstones and drainage grates (owner, 2026-12-06: the cyclist must not fall in). Frame in louvre-moat.ts."
+  },
+  {
+    "name": "Louvre pyramid basins: seven low granite rims a few inches above the plaza, water inside (owner, 2026-12-07)",
+    "procedural": "louvrePyramidBasins",
+    "lat": 48.860963,
+    "lon": 2.335911,
+    "baseY": 0.95,
+    "stone": false,
+    "note": "The OSM fountain basins beside the pyramid, on beds levelled to the court (regions.json terrainTweaks, 0.95 m) with the baked water retyped to paving. Frame and kerb in louvre-basins.ts."
+  },
+  {
+    "name": "Cour Carrée fountain: the round basin, its broad low rim and the jets",
+    "procedural": "courCarreeFountain",
+    "lat": 48.860362,
+    "lon": 2.338532,
+    "baseY": 2.4,
+    "stone": false,
+    "note": "OSM's fountain ring (r ~9 m) given its rim and jets off Commons 'Louvre Cour Carree.jpg' (2026-12-07); the bed levelled to the court and the baked water retyped to paving (regions.json). Frame in cour-carree-fountain.ts."
+  },
+  {
     "name": "Pyramide inversée",
     "procedural": "louvreInverted",
     "lat": 48.8614474,
     "lon": 2.3341126,
-    "size": [23, 23],
+    "size": [
+      23,
+      23
+    ],
     "rotateDeg": 110,
     "baseY": 1.6,
     "stone": false,
@@ -496,6 +526,7 @@
     ],
     "lat": 48.861014,
     "lon": 2.335852,
+    "baseY": 0.95,
     "size": [
       36,
       36
@@ -651,12 +682,12 @@
     "lon": 2.3198951,
     "rotateDeg": 25.7,
     "size": [
-      5,
-      3
+      2.8,
+      3.9
     ],
     "stone": false,
     "madeBy": "claude-opus-5-5",
-    "note": "Coustou's horse and groom (copy) at the Champs-Élysées end, OSM way/553416270; a stand-in until its GLB."
+    "note": "Coustou's horse and groom (copy) at the Champs-Élysées end, OSM way/553416270: the pedestal (cadastre 3.8 × 2.7 m, its long side along the frame's z); the group is a GLB attached in paris-statues.json (msc-marly-nord)."
   },
   {
     "name": "Concorde: Chevaux de Marly, south",
@@ -665,12 +696,12 @@
     "lon": 2.3197107,
     "rotateDeg": 25.7,
     "size": [
-      5,
-      3
+      2.8,
+      3.9
     ],
     "stone": false,
     "madeBy": "claude-opus-5-5",
-    "note": "Coustou's horse and groom (copy), OSM way/553416271; a stand-in until its GLB."
+    "note": "Coustou's horse and groom (copy) at the Champs-Élysées end, OSM way/553416271: the pedestal (cadastre 3.8 × 2.7 m, its long side along the frame's z); the group is a GLB attached in paris-statues.json (msc-marly-sud)."
   },
   {
     "name": "Monument à la République",
@@ -686,6 +717,13 @@
       "way/62505817"
     ],
     "note": "Placeholder: OSM maps Danton's plinth as a 4 m building; the statue pool builds the pedestal."
+  },
+  {
+    "name": "Monument Mangin — OSM square",
+    "osm": [
+      "way/68893293"
+    ],
+    "note": "Placeholder: OSM maps the Mangin monument's 7 m paved square as building=yes, so the bake drew a small house; the statue pool builds the pedestal (pl-mangin, paris-statues.json)."
   },
   {
     "name": "Palais de Chaillot",
@@ -951,8 +989,10 @@
     "lat": 48.8636002,
     "lon": 2.3370683,
     "rotateDeg": 0,
+    "drape": true,
     "stone": false,
-    "note": "Les Deux Plateaux: ~260 black-and-white striped octagonal columns on a grid across the Cour d'Honneur, stepping in height."
+    "madeBy": "claude-sonnet-5-5",
+    "note": "Les Deux Plateaux (Buren, 1986; fr Wikipedia): 13 x 20 = 260 truncated octagonal marble columns, 8.7 cm black/white stripes, 3.19 m grid, three heights 8.7-62 cm, three grille trenches with sunken columns. Drawn as a 16-gon with alternating black/white facets, 0.6 m across, on a raised asphalt slab (baked ground cannot be cut). GUESSED: trench lines, height pattern, 0.6 m width."
   },
   {
     "name": "Palais-Royal — galleries",
@@ -1133,7 +1173,10 @@
     "lat": 48.8377287,
     "lon": 2.3796483,
     "rotateDeg": 0,
-    "size": [42, 42],
+    "size": [
+      42,
+      42
+    ],
     "height": 5,
     "stone": false,
     "sign": false,
@@ -1422,6 +1465,9 @@
     "madeBy": "claude-sonnet-5-5"
   },
   {
+    "include": "paris/audit.json"
+  },
+  {
     "include": "paris/stations.json"
   },
   {
@@ -1498,6 +1544,39 @@
   },
   {
     "include": "paris/issy.json"
+  },
+  {
+    "include": "paris/ivry.json"
+  },
+  {
+    "include": "paris/fds2.json"
+  },
+  {
+    "include": "paris/champ.json"
+  },
+  {
+    "include": "paris/montsud.json"
+  },
+  {
+    "include": "paris/belleville.json"
+  },
+  {
+    "include": "paris/montmartre.json"
+  },
+  {
+    "include": "paris/plaisance.json"
+  },
+  {
+    "include": "paris/jda.json"
+  },
+  {
+    "include": "paris/curial.json"
+  },
+  {
+    "include": "paris/debussy.json"
+  },
+  {
+    "include": "paris/bois-gates.json"
   },
   {
     "include": "paris/ceinture.json"
@@ -1809,6 +1888,58 @@
     "stone": false,
     "madeBy": "claude-sonnet-5-5",
     "note": "Hôtel de Brienne (Ministry of the Armed Forces), 14-16 rue Saint-Dominique: the street front with the Duret block and its great arched gate at no. 16, the low street wing with its carriage gate, the open court with the pedimented main block (nine arched bays), and the garden front. Street frame turned -28.2 degrees. docs/landmarks/MODEL-HOTEL-BRIENNE.md",
+    "shadow": false,
+    "sign": false
+  },
+  {
+    "osm": [
+      "way/64658247",
+      "way/64658259"
+    ],
+    "name": "Sciences Po (27 rue Saint-Guillaume)",
+    "procedural": "sciencesPoGuillaume",
+    "lat": 48.85401,
+    "lon": 2.328586,
+    "rotateDeg": 0,
+    "size": [
+      110,
+      90
+    ],
+    "height": 23,
+    "stone": false,
+    "madeBy": "claude-opus-5-5",
+    "note": "Sciences Po's main building, 27 rue Saint-Guillaume: the street front with three round-arched portals behind black scroll grilles, 'SciencesPo' on the centre transom, iron balconies, flags and a slate mansard; two glass-roofed light courts; the tall west wing and the arcaded gallery on the garden; the garden wing (way/64658259). Frame turned 48.7 degrees. docs/landmarks/MODEL-SCIENCES-PO.md",
+    "shadow": false,
+    "sign": false
+  },
+  {
+    "osm": [
+      "relation/1002118",
+      "way/148485099",
+      "way/338610244",
+      "way/338610246",
+      "way/338610248",
+      "way/338610249",
+      "way/338610250",
+      "way/338613289",
+      "way/338613290",
+      "way/338613291",
+      "way/338613292",
+      "way/338613293"
+    ],
+    "name": "Sciences Po (1 Saint-Thomas)",
+    "procedural": "sciencesPoSaintThomas",
+    "lat": 48.856141,
+    "lon": 2.32845,
+    "rotateDeg": 0,
+    "size": [
+      120,
+      125
+    ],
+    "height": 20,
+    "stone": false,
+    "madeBy": "claude-opus-5-5",
+    "note": "Sciences Po's 1 Saint-Thomas campus, the former Dominican novitiate and Hotel de l'Artillerie (reopened 2022): the pavilion on place Saint-Thomas-d'Aquin with its arched door, lettering, quoins and curved pediment; the mansard wings; the cloister arcade of the Cour Sebastopol and its parterre; the big court with the dug-out garden's skylights and planted strips and the Pavillon de l'Innovation. Frame turned 56.5 degrees. docs/landmarks/MODEL-SCIENCES-PO.md",
     "shadow": false,
     "sign": false
   },

@@ -48,6 +48,7 @@ constexpr double STAND = 1.2;                                // a span whose und
 constexpr double STAND_LM = 3.0;                             // ... for a landmark outside its tile, whose ground is only known roughly
 constexpr double FOLD = 0.35;                                // a solid no higher than this is paving: it becomes the ground
 constexpr double GAP = 0.4;                                  // floating spans nearer than this are one
+constexpr double SPANDREL = 8;                             // a deck and what carries it, this far apart, are one body
 constexpr double TWO_LEVELS = 2.5;                          // this much of anything above a road deck is another level
 constexpr double DECK_THICK = 0.8;                           // a bridge deck drawn without an underside
 constexpr double HANG = 6, HANG_STEP = 4;                    // float_(): a landmark's body whose walls end this far over the ground; the step between cells of one body
@@ -401,6 +402,7 @@ class TileRaster {
       }
       // a bridge on two levels (Bir-Hakeim's metro over its road): the lower one, solid; both as one were a mist one saw through, with the posts between them as pillars in the river
       if (roadLo < 1e8f && dt - roadHi > TWO_LEVELS && fill < 0.5f * 15.f * (dt - du)) { dt = roadHi; du = std::min(roadLo, dt - 0.15f); fill = 15.f * (dt - du); }
+      if (roadLo < 1e8f && dt > du && dt - du <= SPANDREL) fill = 15.f * (dt - du);   // the ribs and arches under a deck, and the deck: one body (averaged with the air between them, rays went through)
       if (top > gy + 0.03f) { b.h[1][k] = encY(top); b.c[1][k] = tcol; }
       int dc = 0;
       if (dt > -1e8f) { b.h[2][k] = encY(dt); b.h[3][k] = encY(du); dc = std::max(1, std::min(15, (int)std::lround(fill / std::max(0.05f, dt - du)))); b.c[0][k] = dcol; }

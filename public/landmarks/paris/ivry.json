@@ -1,0 +1,62 @@
+[
+  {
+    "osm": [
+      "way/79147666"
+    ],
+    "name": "Centre Jeanne-Hachette",
+    "procedural": "ivryJeanneHachette",
+    "height": 21,
+    "note": "ivry/etoiles.ts: Renaudie/Gailhoustet stepped terraces; heights estimated from photos (OSM has none except 79148358)",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/79148358"
+    ],
+    "name": "Les Étoiles d'Ivry (Casanova)",
+    "procedural": "ivryEtoile",
+    "height": 22,
+    "note": "ivry/etoiles.ts: Renaudie/Gailhoustet stepped terraces; heights estimated from photos (OSM has none except 79148358)",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/79151132"
+    ],
+    "name": "Les Étoiles d'Ivry (north)",
+    "procedural": "ivryEtoile",
+    "height": 15,
+    "note": "ivry/etoiles.ts: Renaudie/Gailhoustet stepped terraces; heights estimated from photos (OSM has none except 79148358)",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/79155090"
+    ],
+    "name": "Les Étoiles d'Ivry (west)",
+    "procedural": "ivryEtoile",
+    "height": 15,
+    "note": "ivry/etoiles.ts: Renaudie/Gailhoustet stepped terraces; heights estimated from photos (OSM has none except 79148358)",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/79147852"
+    ],
+    "name": "Les Étoiles d'Ivry (Voltaire)",
+    "procedural": "ivryEtoile",
+    "height": 15,
+    "note": "ivry/etoiles.ts: Renaudie/Gailhoustet stepped terraces; heights estimated from photos (OSM has none except 79148358)",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/79154895"
+    ],
+    "name": "Tour Raspail",
+    "procedural": "ivryTourRaspail",
+    "height": 54,
+    "note": "ivry/etoiles.ts: Renaudie/Gailhoustet stepped terraces; heights estimated from photos (OSM has none except 79148358)",
+    "madeBy": "claude-opus-5-5"
+  }
+]

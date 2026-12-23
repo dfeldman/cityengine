@@ -1,0 +1,42 @@
+[
+  {
+    "osm": [
+      "way/64800213"
+    ],
+    "name": "Levallois: Rue Victor Hugo slab (20 fl.)",
+    "procedural": "champSlab",
+    "height": 60,
+    "note": "champ/towers.ts: white balcony bands, sawtooth plan",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/64799869"
+    ],
+    "name": "Levallois: Rue Victor Hugo tower (20 fl.)",
+    "procedural": "champSlab",
+    "height": 60,
+    "note": "champ/towers.ts",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/64800173"
+    ],
+    "name": "Levallois: 5-9 Rue Victor Hugo (16 fl.)",
+    "procedural": "champSlab",
+    "height": 48,
+    "note": "champ/towers.ts",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/976635980"
+    ],
+    "name": "Levallois: Parc d'Alsace slab (21 fl.)",
+    "procedural": "champSlab",
+    "height": 66,
+    "note": "champ/towers.ts: 21 floors over min_level 1",
+    "madeBy": "claude-opus-5-5"
+  }
+]

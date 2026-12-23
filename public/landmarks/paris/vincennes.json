@@ -97,10 +97,11 @@
       23,
       30
     ],
-    "height": 24,
+    "height": 22.5,
     "front": 283.5,
     "noShops": true,
-    "madeBy": "opus"
+    "note": "Cameroun pavilion 1931. Plan OSM; apex 22 m, slopes, arm roofs from IGN lidar MNS; bow posts, bay, wheel, gate from Commons photos (sizes guessed). docs/landmarks/MODEL-PAGODE-VINCENNES.md",
+    "madeBy": "claude-opus-5-5"
   },
   {
     "name": "Kagyu-Dzong",

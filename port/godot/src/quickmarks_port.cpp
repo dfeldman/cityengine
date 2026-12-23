@@ -23,6 +23,7 @@ void QuickMarksBuilder::init(const geo::CityData& d, geo::City& c) {
   if (gq::cfg().guimardSites != 0 && !getenv("GP_NOGUIMARDSITES") && d.proj && metro.type == geo::Json::Str && metro.s == "guimard") {
     geo::J6State& S = geo::j6(c);
     S.guimardAt = geo::guimard::guimardTest(*d.proj);
+    S.canopyAt = geo::guimard::guimardTest(*d.proj, 30, geo::guimard::GUIMARD_CANOPIES());
     S.ediculeAt = geo::guimard::guimardTest(*d.proj, 8, geo::guimard::GUIMARD_EDICULES());
     std::fprintf(stderr, "[guimard] %d Guimard sites, %d edicule\n", (int)geo::guimard::GUIMARD_SITES().size(), (int)geo::guimard::GUIMARD_EDICULES().size());
   }

@@ -114,6 +114,10 @@ int main(int argc, char** argv) {
     if (!way.empty() && !off.empty()) { const double p99 = off[(size_t)(off.size() * 0.99)], wp = way[(size_t)(way.size() * 0.95)]; CHECK(p99 < 0.02, "borders: the grid is %.3f m off the drawn ground (p99)", p99); CHECK(wp < 0.05, "ways break by %.3f m at tile borders", wp);
       std::printf("tile borders: grid against the drawn ground, %zu cells: median %.3f m, p99 %.3f, worst %.3f; carriageways across them, %zu places: median break %.3f m, p95 %.3f, worst %.3f\n", off.size(), off[off.size() / 2], p99, off.back(), way.size(), way[way.size() / 2], wp, way.back()); } }
 
+  if (const char* pr = std::getenv("PROBE")) {   // PROBE=x,z: what stands there, a letter a 1 m cell: . ground or water, d a deck, s solid from the ground up, b both; then the solid ones' heights
+    double px, pz; std::sscanf(pr, "%lf,%lf", &px, &pz); while (lacking(px, pz, k)) { build(k); g.put(tileKeyStr(k.first, k.second), live[k]); } while (g.update(px, pz), !g.idle()) {}
+    int said = 0; for (int j = 30; j >= -30; j--) { for (int i = -60; i < 60; i++) { const TraceGrid::Cell c = g.at(px + i, pz + j); const bool s = c.solid > c.ground + 2, dk = c.deckTop > c.ground + 2; std::putchar(s && dk ? 'b' : s ? 's' : dk ? 'd' : '.'); } std::putchar('\n'); }
+    for (int j = 30; j >= -30 && said < 24; j -= 3) for (int i = -60; i < 60 && said < 24; i += 3) { const TraceGrid::Cell c = g.at(px + i, pz + j); if (c.solid > c.ground + 2) { said++; std::printf("%d,%d ground %.1f solid %.1f deck %.1f..%.1f\n", i, j, c.ground, c.solid, c.deckUnder, c.deckTop); } } return 0; }
   // over and under a bridge: real ones, with a way crossing beneath
   x = paris ? -2255 : -352; z = paris ? 333 : -2594;   // the pont de l'Alma over the quay's expressway; the Central Freeway over Folsom Street
   { while (lacking(x, z, k)) { build(k); g.put(tileKeyStr(k.first, k.second), live[k]); } while (g.update(x, z), !g.idle()) {}

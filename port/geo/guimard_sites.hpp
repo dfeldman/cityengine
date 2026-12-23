@@ -34,6 +34,8 @@ inline const std::vector<std::pair<double, double>>& GUIMARD_SITES() {
   };
   return v;
 }
+// (port) the open glass canopies: Abbesses (from the Hôtel de Ville, 1974) and the place Sainte-Opportune (Châtelet, built in 2000 to the 1900 drawings)
+inline const std::vector<std::pair<double, double>>& GUIMARD_CANOPIES() { static const std::vector<std::pair<double, double>> v = {{48.884444, 2.338889}, {48.86006, 2.34703}}; return v; }
 // guimard-sites.ts:104 GUIMARD_EDICULES: Porte Dauphine's
 inline const std::vector<std::pair<double, double>>& GUIMARD_EDICULES() {
   static const std::vector<std::pair<double, double>> v = {{48.872145, 2.27704}};

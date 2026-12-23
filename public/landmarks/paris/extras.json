@@ -35,24 +35,6 @@
     "note": "extras.ts: from the owner's street view, 2026-10-30, at OSM's fountain and sculpture nodes. OSM gives it no name; this is a description of where it stands, not its title."
   },
   {
-    "name": "Bibliothèque François-Mitterrand",
-    "procedural": "bnfEsplanade",
-    "osm": [
-      "way/73247228"
-    ],
-    "lat": 48.83362,
-    "lon": 2.37572,
-    "size": [
-      330,
-      170
-    ],
-    "front": 50,
-    "height": 22,
-    "shadow": false,
-    "sign": false,
-    "note": "extras.ts: the timber esplanade and glass cloister of Dominique Perrault's library (1996). The lidar has the deck and the sunken garden as ground, so nothing here makes the hill; the four towers are in museums.json. way/73247228 was the kit's generic block."
-  },
-  {
     "name": "École de Droit (Université Paris 1 Panthéon-Sorbonne)",
     "procedural": "ecoleDeDroit",
     "osm": [

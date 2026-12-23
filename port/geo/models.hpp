@@ -503,7 +503,43 @@ inline void bench(MeshBuilder& out) {
 inline const Rgb PARIS_GREEN = {0.16, 0.27, 0.21};  // models.ts:871
 
 // models.ts:879 — A Métro entrance in Hector Guimard's cast iron
-inline void guimardEntrance(MeshBuilder& out) {
+// canopy (port): the open glass roof on iron posts of Abbesses and the place Sainte-Opportune (Guimard's édicule, type A): the same railing, no lamps, a hipped glass roof with its
+// front thrown up like a fan. The METROPOLITAIN panel hangs where the lamp posts' does (metrosigns.hpp).
+inline void guimardCanopy(MeshBuilder& out) {
+  const Rgb iron = {0.24, 0.38, 0.32}, pane = {0.55, 0.68, 0.66};
+  const double X = 1.12, Z0 = -2.35, Z1 = 2.25, eave = 2.72, ridge = 3.3, over = 0.42, glassKind = -72;   // -72: the landmarks' clear glass (landmarks/kit)
+  const auto pane4 = [&](const V3& a, const V3& b, const V3& c, const V3& d) {
+    const V3 u = {b[0] - a[0], b[1] - a[1], b[2] - a[2]}, v = {c[0] - a[0], c[1] - a[1], c[2] - a[2]}; V3 n = {u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]};
+    const double l = std::max(1e-9, std::sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2])); n = {n[0] / l, n[1] / l, n[2] / l};
+    out.quad({a, b, c, d}, n, UVQ, pane, FIXED); out.quad({d, c, b, a}, {-n[0], -n[1], -n[2]}, UVQ, pane, FIXED); (void)glassKind;
+  };
+  for (double s : {-1.0, 1.0}) {
+    for (int i = 0; i < 4; i++) {   // posts, forked under the eaves like stems
+      const double z = Z0 + (Z1 - Z0) * i / 3;
+      prism(out, s * X, z, 0.0, eave, 0.055, 8, iron, FIXED, 0.035);
+      strut(out, {s * X, 2.15, z}, {s * (X + over * 0.9), eave + 0.02, z}, 0.035, 0.035, iron);
+      strut(out, {s * X, 2.05, z}, {s * (X - 0.55), eave + 0.2, z}, 0.035, 0.035, iron);
+      if (i < 3) for (double q : {-1.0, 1.0}) { const double zz = q < 0 ? z : z + (Z1 - Z0) / 3; strut(out, {s * X, 2.3, zz}, {s * X, eave - 0.02, zz - q * 0.42}, 0.03, 0.03, iron); }
+    }
+    strut(out, {s * X, eave, Z0}, {s * X, eave, Z1}, 0.07, 0.09, iron);
+    strut(out, {s * (X + over), eave - 0.06, Z0 - 0.2}, {s * (X + over), eave - 0.06, Z1}, 0.045, 0.045, iron);
+    const int n = 7;
+    for (int i = 0; i < n; i++) {
+      const double a = Z0 - 0.2 + (Z1 - Z0 + 0.2) * i / n, b = Z0 - 0.2 + (Z1 - Z0 + 0.2) * (i + 1) / n;
+      pane4({s * (X + over), eave - 0.05, a}, {s * (X + over), eave - 0.05, b}, {0, ridge, std::max(b, Z0 + 0.6)}, {0, ridge, std::max(a, Z0 + 0.6)});
+      strut(out, {s * (X + over), eave - 0.04, b}, {0, ridge + 0.01, std::max(b, Z0 + 0.6)}, 0.03, 0.03, iron);
+    }
+  }
+  strut(out, {0, ridge, Z0 + 0.6}, {0, ridge, Z1}, 0.05, 0.05, iron);
+  pane4({-(X + over), eave - 0.05, Z0 - 0.2}, {X + over, eave - 0.05, Z0 - 0.2}, {0, ridge, Z0 + 0.6}, {0, ridge, Z0 + 0.6});
+  // the fan over the stairs' mouth: up and out from the lintel, highest at the corners
+  const int nf = 8; const auto edge = [&](double t) -> V3 { const double u = std::fabs(t); return {t * (X + over + 0.18), ridge + 0.12 + 0.5 * u * u, Z1 + 1.0 - 0.25 * u * u}; };
+  const auto root = [&](double t) -> V3 { return {t * (X + 0.05), eave + (ridge - eave) * (1 - std::fabs(t)), Z1}; };
+  for (int i = 0; i < nf; i++) { const double a = -1 + 2.0 * i / nf, b = -1 + 2.0 * (i + 1) / nf; pane4(root(a), root(b), edge(b), edge(a)); strut(out, root(a), edge(a), 0.035, 0.035, iron); strut(out, edge(a), edge(b), 0.05, 0.05, iron); }
+  strut(out, root(1), edge(1), 0.035, 0.035, iron); strut(out, {-X, eave, Z1}, {X, eave, Z1}, 0.07, 0.09, iron);
+  for (double s : {-1.0, 1.0}) strut(out, {s * 0.6, 2.46, 2.05}, {s * 0.6, eave, Z1}, 0.025, 0.025, iron);   // the panel's hangers
+}
+inline void guimardRailing(MeshBuilder& out, bool lamps) {
   const Rgb iron = {0.24, 0.38, 0.32}, stone = {0.84, 0.76, 0.64};
   const double W = 0.95, L = 2.05;
   box(out, 0, 0.17, 0, 0.75, 0.01, L, {0.05, 0.05, 0.06}, FIXED);
@@ -538,6 +574,7 @@ inline void guimardEntrance(MeshBuilder& out) {
   }
   panel(-W, -L, 0, -L, false);
   panel(0, -L, W, -L, true);
+  if (lamps) {
   const std::vector<V2> path = {{W, 0.62}, {W, 1.3}, {W - 0.02, 2.0}, {W - 0.06, 2.6}, {W - 0.14, 3.1}, {W - 0.28, 3.45}, {W - 0.45, 3.55}, {W - 0.56, 3.45}};
   for (double s : {-1.0, 1.0}) {
     prism(out, s * W, L, 0.15, 0.62, 0.24, 8, stone, FIXED, 0.17);
@@ -551,8 +588,9 @@ inline void guimardEntrance(MeshBuilder& out) {
     prism(out, lx, L, 3.12, 3.42, 0.06, 6, iron, FIXED, 0.1);
     prism(out, lx, L, 3.0, 3.3, 0.06, 8, {0.95, 0.12, 0.08}, EMIT, 0.1);
   }
+  }
   auto cb = [&](double t) -> V3 { return {(t * 2 - 1) * (W - 0.03), 2.62 + 0.12 * std::sin(t * M_PI), L}; };
-  for (int i = 0; i < 8; i++) strut(out, cb((double)i / 8), cb((double)(i + 1) / 8), 0.06, 0.06, iron);
+  if (lamps) for (int i = 0; i < 8; i++) strut(out, cb((double)i / 8), cb((double)(i + 1) / 8), 0.06, 0.06, iron);
   const int n = 16;
   for (int i = 0; i < n; i++) {
     const double a0 = ((double)i / n) * M_PI * 2, a1 = ((double)(i + 1) / n) * M_PI * 2;
@@ -571,6 +609,9 @@ inline void guimardEntrance(MeshBuilder& out) {
     }
   }
 }
+
+inline void guimardEntrance(MeshBuilder& out) { guimardRailing(out, true); }
+inline void guimardOpenEdicule(MeshBuilder& out) { guimardRailing(out, false); guimardCanopy(out); }
 
 // models.ts:957
 inline void parisEntrance(MeshBuilder& out) {
@@ -975,6 +1016,7 @@ GEO_MODEL(parisNewsstand, parisNewsstand);
 GEO_MODEL(parisKiosk, parisKiosk);
 GEO_MODEL(kiosk, kiosk);
 GEO_MODEL(guimardEntrance, guimardEntrance);
+GEO_MODEL(guimardOpenEdicule, guimardOpenEdicule);
 GEO_MODEL(parisEntrance, parisEntrance);
 GEO_MODEL(nycSubwayEntrance, nycSubwayEntrance);
 GEO_MODEL(ctaEntrance, ctaEntrance);

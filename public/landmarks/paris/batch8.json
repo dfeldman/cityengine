@@ -34,7 +34,7 @@
       "way/5722255"
     ],
     "name": "High-rise: Tour Palerme",
-    "procedural": "brutWarm",
+    "procedural": "massenaWhite",
     "height": 102,
     "note": "batch8/highrises.ts: OSM outline, APUR height; skin from the aerial and memory, street-view check listed.",
     "madeBy": "claude-sonnet-5-5"
@@ -74,7 +74,7 @@
       "way/5722183"
     ],
     "name": "High-rise: Tour Ancône",
-    "procedural": "brutBand",
+    "procedural": "massenaWhite",
     "height": 102,
     "note": "batch8/highrises.ts: OSM outline, APUR height; skin from the aerial and memory, street-view check listed.",
     "madeBy": "claude-sonnet-5-5"
@@ -144,7 +144,7 @@
       "way/5722242"
     ],
     "name": "High-rise: Tour Verdi",
-    "procedural": "brutBand",
+    "procedural": "massenaBeige",
     "height": 95,
     "note": "batch8/highrises.ts: OSM outline, APUR height; skin from the aerial and memory, street-view check listed.",
     "madeBy": "claude-sonnet-5-5"
@@ -164,7 +164,7 @@
       "way/5722216"
     ],
     "name": "High-rise: Tour Puccini",
-    "procedural": "brutWarm",
+    "procedural": "massenaBeige",
     "height": 95,
     "note": "batch8/highrises.ts: OSM outline, APUR height; skin from the aerial and memory, street-view check listed.",
     "madeBy": "claude-sonnet-5-5"

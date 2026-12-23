@@ -1,4 +1,7 @@
 {
+ "monument-a-debussy": {
+  "skip": "drawn as a landmark: monuments/minor/monument-debussy.ts with Modly debussy-violinist and debussy-lyre (owner, 2026-12-11: the old model was an unintelligible twist)"
+ },
  "fontaine-des-fleuves": {
   "skip": "drawn already: place-concorde.ts builds both Concorde fountains (des Fleuves and des Mers)"
  },
@@ -148,7 +151,8 @@
   "skip": "a Fontaine Stravinsky piece: one photo of the whole fountain made the same model for all six, and the landmark \"Fontaine Stravinsky\" stands there"
  },
  "la-france-moderne": {
-  "turn": 180
+  "turn": 180,
+  "skip": "placed by hand in paris-statues.json as alex3-france-moderne, on the drawn Pont Alexandre III structure (its OSM node is 4–11 m off the drawn deck/pylon; 2026-12-09)"
  },
  "la-garonne": {
   "skip": "photo shows something else (sizes reader)"
@@ -266,5 +270,273 @@
  },
  "uranie": {
   "skip": "the same model as antinous, antinous-gros, apollon-du-belvedere-mazeline (one photo for several works): which it shows is unchecked"
+ },
+ "retour-de-chasse": {
+  "skip": "bad model (sizes read 2026-12-04: a broken flat slab)"
+ },
+ "statue-du-marechal-ney": {
+  "skip": "bad model (sizes read 2026-12-04: only the pedestal ring, no figure)"
+ },
+ "monument-commemoratif-a-paul-huet": {
+  "skip": "bad model (sizes read 2026-12-04: a broken slab)"
+ },
+ "la-dordogne": {
+  "skip": "attached to its pedestal on render/landmarks/paris/versailles/minor/parterre-basins.ts (paris-statues.json parterre-*, 2026-12-04)"
+ },
+ "nymphe-et-amour": {
+  "skip": "made from the photo of 'Nymphe et Amour tenant une guirlande de fleurs' (same image as that model): not this work (2026-12-04)"
+ },
+ "nymphe-et-amour-tenant-une-guirlande-de-fleurs": {
+  "skip": "attached to its pedestal on render/landmarks/paris/versailles/minor/parterre-basins.ts (paris-statues.json parterre-*, 2026-12-04)"
+ },
+ "nymphe-et-enfant-a-la-conque": {
+  "skip": "attached to its pedestal on render/landmarks/paris/versailles/minor/parterre-basins.ts (paris-statues.json parterre-*, 2026-12-04)"
+ },
+ "nymphe-et-zephyr": {
+  "skip": "attached to its pedestal on render/landmarks/paris/versailles/minor/parterre-basins.ts (paris-statues.json parterre-*, 2026-12-04)"
+ },
+ "limier-terrassant-un-cerf": {
+  "skip": "attached to its pedestal on render/landmarks/paris/versailles/minor/parterre-basins.ts (paris-statues.json parterre-*, 2026-12-04)"
+ },
+ "tigre-terrassant-un-ours": {
+  "skip": "attached to its pedestal on render/landmarks/paris/versailles/minor/parterre-basins.ts (paris-statues.json parterre-*, 2026-12-04)"
+ },
+ "bassin-d-encelade": {
+  "skip": "the same work as bassin-de-l-encelade, at the same point (2026-12-04)"
+ },
+ "apollon-488058-21114": {
+  "skip": "photo shows the Bassin d'Apollon's chariot group (modelled there as apollon-god and its horses), not this Apollon; the model is a flat 13 m slab (2026-12-04)"
+ },
+ "pierre-de-wissant": {
+  "lat": 48.8549318,
+  "lon": 2.3164424,
+  "note": "onto OSM way/279114996 (8 m from the model's own point, whose generic figure stood beside it; 2026-12-04); its duplicate OSM node(s) node/2833641428 cleared of the generic figure (2026-12-04)",
+  "clear": [
+   [
+    48.8548619,
+    2.3164438
+   ]
+  ]
+ },
+ "cariatide-a-l-urne": {
+  "keep": true,
+  "note": "onto its named OSM node/13667364119, 19 m from the model's own point (Musée Rodin garden; 2026-12-04); the older node/6796052296 of the same name and sculptor, 18 m off, gives way",
+  "lat": 48.8551929,
+  "lon": 2.315534,
+  "clear": [
+   [
+    48.855034,
+    2.3154813
+   ]
+  ]
+ },
+ "cariatide-a-la-pierre": {
+  "keep": true,
+  "note": "onto its named OSM node/13667335742, 19 m from the model's own point (Musée Rodin garden; 2026-12-04); the older node/6796052297 of the same name and sculptor, 18 m off, gives way",
+  "lat": 48.8551249,
+  "lon": 2.3161051,
+  "clear": [
+   [
+    48.8549647,
+    2.3160667
+   ]
+  ]
+ },
+ "cavalier-arabe": {
+  "height": 4.5,
+  "plinth": [
+   4.0,
+   4.0,
+   3.5
+  ],
+  "plinthColour": "#c9c2b2",
+  "note": "Pont d'Iéna horseman group: 4.5 m on a 3.5 m stone pedestal (the sizing guess of 2.8 m on 1.2 m read as a generic figure; owner, 2026-12-04)"
+ },
+ "cavalier-gaulois": {
+  "height": 4.5,
+  "plinth": [
+   4.0,
+   4.0,
+   3.5
+  ],
+  "plinthColour": "#c9c2b2",
+  "note": "Pont d'Iéna horseman group: 4.5 m on a 3.5 m stone pedestal (the sizing guess of 2.8 m on 1.2 m read as a generic figure; owner, 2026-12-04)"
+ },
+ "cavalier-grec": {
+  "height": 4.5,
+  "plinth": [
+   4.0,
+   4.0,
+   3.5
+  ],
+  "plinthColour": "#c9c2b2",
+  "note": "Pont d'Iéna horseman group: 4.5 m on a 3.5 m stone pedestal (the sizing guess of 2.8 m on 1.2 m read as a generic figure; owner, 2026-12-04)"
+ },
+ "cavalier-romain": {
+  "height": 4.5,
+  "plinth": [
+   4.0,
+   4.0,
+   3.5
+  ],
+  "plinthColour": "#c9c2b2",
+  "note": "Pont d'Iéna horseman group: 4.5 m on a 3.5 m stone pedestal (the sizing guess of 2.8 m on 1.2 m read as a generic figure; owner, 2026-12-04)"
+ },
+ "apollon-musagete": {
+  "skip": "bad model: made from a view of the whole Palais de Chaillot, illegible in game (owner, 2026-12-04); the generic figure stands in"
+ },
+ "la-renommee-au-combat": {
+  "height": 4.5,
+  "note": "Pont Alexandre III gilded Renommée group: 4.5 m (the sizing guess of 2.8–3 m read small on its 17 m pylon; 2026-12-04)",
+  "skip": "placed by hand in paris-statues.json as alex3-renommee-combat, on the drawn Pont Alexandre III structure (its OSM node is 4–11 m off the drawn deck/pylon; 2026-12-09)"
+ },
+ "la-renommee-de-la-guerre": {
+  "height": 4.5,
+  "note": "Pont Alexandre III gilded Renommée group: 4.5 m (the sizing guess of 2.8–3 m read small on its 17 m pylon; 2026-12-04)",
+  "skip": "placed by hand in paris-statues.json as alex3-renommee-guerre, on the drawn Pont Alexandre III structure (its OSM node is 4–11 m off the drawn deck/pylon; 2026-12-09)"
+ },
+ "la-renommee-des-arts": {
+  "height": 4.5,
+  "note": "Pont Alexandre III gilded Renommée group: 4.5 m (the sizing guess of 2.8–3 m read small on its 17 m pylon; 2026-12-04)",
+  "skip": "placed by hand in paris-statues.json as alex3-renommee-arts (and alex3-renommee-sciences), on the drawn Pont Alexandre III structure (its OSM node is 4–11 m off the drawn deck/pylon; 2026-12-09)"
+ },
+ "la-france-a-la-renaissance": {
+  "skip": "placed by hand in paris-statues.json as alex3-france-renaissance, on the drawn Pont Alexandre III structure (its OSM node is 4–11 m off the drawn deck/pylon; 2026-12-09)"
+ },
+ "la-france-sous-louis-xiv": {
+  "skip": "placed by hand in paris-statues.json as alex3-france-louis-xiv, on the drawn Pont Alexandre III structure (its OSM node is 4–11 m off the drawn deck/pylon; 2026-12-09)"
+ },
+ "la-france-de-charlemagne": {
+  "skip": "placed by hand in paris-statues.json as alex3-france-charlemagne, on the drawn Pont Alexandre III structure (its OSM node is 4–11 m off the drawn deck/pylon; 2026-12-09)"
+ },
+ "nereide": {
+  "skip": "placed by hand in paris-statues.json as alex3-nereide, on the drawn Pont Alexandre III structure (its OSM node is 4–11 m off the drawn deck/pylon; 2026-12-09)"
+ },
+ "alexandre-combattant": {
+  "height": 2.0,
+  "plinth": [
+   2.4,
+   1.4,
+   1.6
+  ],
+  "shader": "marble",
+  "lod1": 250,
+  "plinthColour": "#cfc8b8",
+  "note": "Grand Carré of the Tuileries (2026-12-09): white marble on a tall stone pedestal as in its photos, seen across the open garden"
+ },
+ "cain-venant-de-tuer-son-frere-abel": {
+  "height": 3.3,
+  "shader": "marble",
+  "lod1": 250,
+  "note": "Grand Carré of the Tuileries (2026-12-09): white marble on a tall stone pedestal as in its photos, seen across the open garden (its own pedestal is in the model)"
+ },
+ "cassandre-se-met-sous-la-protection-de-pallas": {
+  "height": 3.9,
+  "shader": "marble",
+  "lod1": 250,
+  "note": "Grand Carré of the Tuileries (2026-12-09): white marble on a tall stone pedestal as in its photos, seen across the open garden (its own pedestal is in the model)"
+ },
+ "cincinnatus": {
+  "height": 3.9,
+  "shader": "marble",
+  "lod1": 250,
+  "note": "Grand Carré of the Tuileries (2026-12-09): white marble on a tall stone pedestal as in its photos, seen across the open garden (its own pedestal is in the model)"
+ },
+ "la-comedie": {
+  "height": 2.3,
+  "plinth": [
+   1.3,
+   1.1,
+   1.8
+  ],
+  "shader": "marble",
+  "lod1": 250,
+  "plinthColour": "#cfc8b8",
+  "note": "Grand Carré of the Tuileries (2026-12-09): white marble on a tall stone pedestal as in its photos, seen across the open garden"
+ },
+ "la-misere": {
+  "height": 2.2,
+  "plinth": [
+   1.4,
+   1.2,
+   1.7
+  ],
+  "shader": "marble",
+  "lod1": 250,
+  "plinthColour": "#cfc8b8",
+  "note": "Grand Carré of the Tuileries (2026-12-09): white marble on a tall stone pedestal as in its photos, seen across the open garden"
+ },
+ "le-bon-samaritain": {
+  "height": 2.3,
+  "plinth": [
+   2.2,
+   1.6,
+   1.7
+  ],
+  "shader": "marble",
+  "lod1": 250,
+  "plinthColour": "#cfc8b8",
+  "note": "Grand Carré of the Tuileries (2026-12-09): white marble on a tall stone pedestal as in its photos, seen across the open garden"
+ },
+ "le-centaur-nessus-enlevant-dejanire": {
+  "shader": "marble",
+  "lod1": 250,
+  "note": "Grand Carré of the Tuileries (2026-12-09): white marble on a tall stone pedestal as in its photos, seen across the open garden (its own pedestal is in the model)"
+ },
+ "le-serment-de-spartacus": {
+  "height": 2.6,
+  "plinth": [
+   1.5,
+   1.2,
+   1.7
+  ],
+  "shader": "marble",
+  "lod1": 250,
+  "plinthColour": "#cfc8b8",
+  "note": "Grand Carré of the Tuileries (2026-12-09): white marble on a tall stone pedestal as in its photos, seen across the open garden"
+ },
+ "medee": {
+  "height": 2.28,
+  "plinth": [
+   1.3,
+   1.1,
+   1.7
+  ],
+  "shader": "marble",
+  "lod1": 250,
+  "plinthColour": "#cfc8b8",
+  "note": "Grand Carré of the Tuileries (2026-12-09): white marble on a tall stone pedestal as in its photos, seen across the open garden"
+ },
+ "pericles-distribuant-les-couronnes-aux-artistes": {
+  "height": 2.37,
+  "plinth": [
+   1.1,
+   1.0,
+   1.8
+  ],
+  "shader": "marble",
+  "lod1": 250,
+  "plinthColour": "#cfc8b8",
+  "note": "Grand Carré of the Tuileries (2026-12-09): white marble on a tall stone pedestal as in its photos, seen across the open garden"
+ },
+ "thesee-combattant-le-minotaure": {
+  "height": 2.08,
+  "plinth": [
+   2.6,
+   1.6,
+   1.7
+  ],
+  "shader": "marble",
+  "lod1": 250,
+  "plinthColour": "#cfc8b8",
+  "note": "Grand Carré of the Tuileries (2026-12-09): white marble on a tall stone pedestal as in its photos, seen across the open garden"
+ },
+ "ceres": {
+  "keep": true,
+  "note": "Versailles: 14 m from vp-faune-houzeau, a different statue; DOUBLE_M dropped it on distance alone (2026-12-13)"
+ },
+ "diogene": {
+  "keep": true,
+  "note": "Versailles: 12 m from vp-faune-houzeau, a different statue; DOUBLE_M dropped it on distance alone (2026-12-13)"
  }
 }

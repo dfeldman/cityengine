@@ -1,0 +1,123 @@
+[
+  {
+    "osm": [
+      "way/1078512495"
+    ],
+    "name": "Immeuble Vaugirard (offices) and Amundi",
+    "procedural": "amundiVaugirard",
+    "height": 56,
+    "note": "montsud/atlantique.ts: batch11 DubuissonSlab clipped, the Amundi tower on its SW 30 m (owner photo 6, lidar 60 m)",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/1078512496"
+    ],
+    "name": "Immeuble Vaugirard (housing)",
+    "procedural": "montsudVaugirardSlab",
+    "height": 56,
+    "note": "batch11 DubuissonSlab MONTSUD_VAUGIRARD",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "relation/1666789"
+    ],
+    "name": "Ilot Pasteur curved offices",
+    "procedural": "atlantiqueTwinEast",
+    "height": 38,
+    "note": "montsud/atlantique.ts: Bd Pasteur twin, owner photos 11-12, lidar 36-40 m",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/79687603"
+    ],
+    "name": "Place de Catalogne tower",
+    "procedural": "montsudCatalogneTower",
+    "height": 60,
+    "note": "montsud: pale punched tower",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/80266009"
+    ],
+    "name": "Place Renaud-Barrault tower",
+    "procedural": "montsudCatalogneTower",
+    "height": 60,
+    "note": "montsud: pale punched tower",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/79687850"
+    ],
+    "name": "Ilot Pasteur offices (west, Sud Pont)",
+    "procedural": "atlantiqueTwinWest",
+    "height": 37,
+    "note": "montsud/atlantique.ts: owner photo 13, lidar 37-38 m; OSM tags it train_station",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "relation/899534"
+    ],
+    "name": "SNCF Campus Île-de-France",
+    "procedural": "sncfCampus",
+    "height": 58,
+    "note": "montsud/atlantique.ts: owner photos 7-8, lidar 56-59 m",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/57959932"
+    ],
+    "name": "SNCF Campus Île-de-France (inner wing)",
+    "procedural": "sncfCampusCourt",
+    "height": 34,
+    "note": "montsud/atlantique.ts: lidar 34 m",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "relation/1200137"
+    ],
+    "name": "Hôtel Mercure Paris Gare Montparnasse",
+    "procedural": "mercureDrum",
+    "height": 27,
+    "note": "montsud/atlantique.ts: owner photo 9, lidar 25-29 m",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "relation/18110347",
+      "way/79687439"
+    ],
+    "name": "Échelles du Baroque (Bofill)",
+    "procedural": "bofillCatalogne",
+    "height": 24,
+    "note": "montsud/atlantique.ts: owner photo 10; relation and its duplicate outer way both carry building",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/79687165"
+    ],
+    "name": "Place de Catalogne crescent (Bofill, south)",
+    "procedural": "bofillCatalogneSouth",
+    "height": 24,
+    "note": "montsud/atlantique.ts: owner photo 10",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/79688233"
+    ],
+    "name": "Place de Catalogne offices (Bofill, glazed)",
+    "procedural": "bofillCatalogneGlazed",
+    "height": 24,
+    "note": "montsud/atlantique.ts: owner photo 10, the flatter glazed block",
+    "madeBy": "claude-opus-5-5"
+  }
+]

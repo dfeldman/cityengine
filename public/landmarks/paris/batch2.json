@@ -822,7 +822,6 @@
   {
     "name": "Sciences Po: Saint-Guillaume",
     "osm": [
-      "way/64658247",
       "way/64658211",
       "relation/1492296"
     ],
@@ -886,7 +885,10 @@
     "procedural": "unescoSiege",
     "osm": [
       "way/249680748",
-      "way/249680750"
+      "way/249680750",
+      "way/560033530",
+      "way/701276331",
+      "way/560033528"
     ],
     "lat": 48.849729,
     "lon": 2.306379,
@@ -898,6 +900,40 @@
     "front": 180,
     "kind": "plaza",
     "stone": false,
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "name": "UNESCO: the enclosure",
+    "procedural": "unescoEnclosure",
+    "lat": 48.849729,
+    "lon": 2.306379,
+    "size": [
+      260,
+      240
+    ],
+    "height": 4,
+    "front": 180,
+    "kind": "garden",
+    "drape": true,
+    "shadow": false,
+    "note": "Rubble wall with white pickets on the avenues, tall grey bars across the Place de Fontenoy front (OSM way/105940447, way/105940418, and the Ségur run before the hall, owner's photos).",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "name": "UNESCO: the Fontenoy lawn's sunken patios",
+    "procedural": "unescoPatios",
+    "lat": 48.849468,
+    "lon": 2.304969,
+    "size": [
+      74,
+      64
+    ],
+    "height": 4,
+    "front": 180,
+    "kind": "garden",
+    "drape": true,
+    "shadow": false,
+    "note": "Six courts in the lawn round the Globe symbolique, a 3 x 2 grid at 45 degrees read off the IGN ortho; drawn at lawn level (PATIO_DEPTH 0) until the ground can be cut.",
     "madeBy": "claude-opus-5-5"
   },
   {

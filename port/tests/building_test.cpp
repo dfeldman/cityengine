@@ -143,6 +143,7 @@ int main(int argc, char** argv) {
     cmpStream("U", m["U"], out.uvs, 2);
     cmpStream("C", m["C"], out.colors, 4);
     cmpIdx(m["I"], out.indices);
+    for (size_t k = 1; k < out.uvs2.size(); k += 2) if (out.uvs2[k] >= 100) out.uvs2[k] -= 100;   // (port) CORNER_CODE: the TS has no closed corner panes
     cmpStream("U2", m["U2"], out.uvs2, 2);
     if (bFailed) F++;
   }

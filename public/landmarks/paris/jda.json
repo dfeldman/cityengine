@@ -1,0 +1,102 @@
+[
+  {
+    "osm": [
+      "way/79083048"
+    ],
+    "name": "Secteur Italie tower (Nationale – Jeanne-d'Arc) 3048",
+    "procedural": "jdaTowerSand",
+    "height": 79,
+    "note": "jda/towers.ts: Opération Italie 13 towers, colours from Commons street photos",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/78534463"
+    ],
+    "name": "Secteur Italie tower (Nationale – Jeanne-d'Arc) 4463",
+    "procedural": "jdaTowerSand",
+    "height": 66,
+    "note": "jda/towers.ts: Opération Italie 13 towers, colours from Commons street photos",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/79083925"
+    ],
+    "name": "Secteur Italie tower (Nationale – Jeanne-d'Arc) 3925",
+    "procedural": "jdaTowerPink",
+    "height": 72,
+    "note": "jda/towers.ts: Opération Italie 13 towers, colours from Commons street photos",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/79084729"
+    ],
+    "name": "Secteur Italie tower (Nationale – Jeanne-d'Arc) 4729",
+    "procedural": "jdaTowerSand",
+    "height": 69,
+    "note": "jda/towers.ts: Opération Italie 13 towers, colours from Commons street photos",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/79083525"
+    ],
+    "name": "Secteur Italie tower (Nationale – Jeanne-d'Arc) 3525",
+    "procedural": "jdaTowerWhite",
+    "height": 66,
+    "note": "jda/towers.ts: Opération Italie 13 towers, colours from Commons street photos",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/79082866"
+    ],
+    "name": "Secteur Italie tower (Nationale – Jeanne-d'Arc) 2866",
+    "procedural": "jdaTowerSand",
+    "height": 69,
+    "note": "jda/towers.ts: Opération Italie 13 towers, colours from Commons street photos",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/79084613"
+    ],
+    "name": "Secteur Italie tower (Nationale – Jeanne-d'Arc) 4613",
+    "procedural": "jdaTowerPink",
+    "height": 63,
+    "note": "jda/towers.ts: Opération Italie 13 towers, colours from Commons street photos",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/79083043"
+    ],
+    "name": "Secteur Italie tower (Nationale – Jeanne-d'Arc) 3043",
+    "procedural": "jdaTowerWhite",
+    "height": 63,
+    "note": "jda/towers.ts: Opération Italie 13 towers, colours from Commons street photos",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/79084443"
+    ],
+    "name": "Secteur Italie tower (Nationale – Jeanne-d'Arc) 4443",
+    "procedural": "jdaTowerSand",
+    "height": 53,
+    "note": "jda/towers.ts: Opération Italie 13 towers, colours from Commons street photos",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/79084911"
+    ],
+    "name": "Secteur Italie tower (Nationale – Jeanne-d'Arc) 4911",
+    "procedural": "jdaTowerWhite",
+    "height": 47,
+    "note": "jda/towers.ts: Opération Italie 13 towers, colours from Commons street photos",
+    "madeBy": "claude-opus-5-5"
+  }
+]

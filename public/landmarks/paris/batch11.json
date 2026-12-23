@@ -10,6 +10,14 @@
     "madeBy": "claude-sonnet-5-5"
   },
   {
+    "osm": ["way/229412474"],
+    "name": "Gare Montparnasse office slab",
+    "procedural": "gareMontparnasseSlab",
+    "height": 78,
+    "note": "batch11/buildings.ts: the 78 m Dubuisson slab over Hall 1 (building:part, level 4, no min_height, so grounded); the Mouchotte builder with a 16 m dark plinth behind the hall glass. Photo Commons Paris Place Raoul-Dautry traffic bollards.jpg.",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
     "osm": [
       "way/137884643"
     ],

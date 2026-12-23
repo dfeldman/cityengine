@@ -1,0 +1,22 @@
+[
+  {
+    "osm": [
+      "way/115878593"
+    ],
+    "name": "Hachette Livre",
+    "procedural": "fdsHachette",
+    "height": 44,
+    "note": "batch3/towers.ts fds2: curved glass on pilotis, from Commons photo",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "relation/540848"
+    ],
+    "name": "Groupe Le Parisien Les Echos",
+    "procedural": "fdsParisien",
+    "height": 56,
+    "note": "batch3/towers.ts fds2: white ribbon windows, 17 floors",
+    "madeBy": "claude-opus-5-5"
+  }
+]

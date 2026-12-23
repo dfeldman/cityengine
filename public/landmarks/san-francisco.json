@@ -657,5 +657,8 @@
  },
  {
   "include": "san-francisco/mission-tenth.json"
+ },
+ {
+  "include": "san-francisco/monuments-minor.json"
  }
 ]
