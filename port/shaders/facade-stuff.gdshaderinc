@@ -47,7 +47,7 @@ float fs_sill(float much, vec3 p, vec3 ng, float high, float seed) {
 void fs_wall(float stuff, float high, float seed, vec3 tint, vec3 p, vec3 gx, vec3 gy, vec3 ng, inout vec3 alb, inout vec3 n, inout float rough) {
   float a = fract(seed * 57.31), b = fract(seed * 191.7), hi = max(tint.r, max(tint.g, tint.b)), sat = (hi - min(tint.r, min(tint.g, tint.b))) / max(hi, 0.01), lum = dot(tint, vec3(0.3, 0.59, 0.11)); int i = int(a * 7.99);
   vec3 T, B; tr_face(ng, T, B); vec2 q = vec2(dot(p, T), high), qx = vec2(dot(gx, T), gx.y), qy = vec2(dot(gy, T), gy.y); alb *= (1.0 + FS_TONE * (fract(seed * 23.9) - 0.5)) * (1.0 + vec3(1.0, 0.1, -1.0) * (FS_WARM * (fract(seed * 143.3) - 0.5)));
-  if (tr_scans) alb *= stuff > 5.5 ? mix(vec3(1.0), fs_years(q, qx, qy, seed), 0.6) : fs_years(q, qx, qy, seed);
+  if (tr_scans) alb *= stuff > 3.5 ? mix(vec3(1.0), fs_years(q, qx, qy, seed), 0.6) : fs_years(q, qx, qy, seed);
   if (stuff < 1.5 && b < FS_TO_RENDER) stuff = 2.0; else if (stuff > 1.5 && stuff < 2.5 && b < FS_TO_STONE) stuff = 1.0;
   if (stuff < 1.5) {
     bool low = high < FS_BASE_H && fract(b * 13.7) < FS_BASE_ODDS;

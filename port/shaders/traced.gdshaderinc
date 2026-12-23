@@ -128,7 +128,7 @@ bool tr_roofed(vec3 p) { ivec2 c = ivec2(floor(p.xz / tr_cell(0))); if (!tr_on |
 const float TR_LAMPIN = 0.2;   // what a lamp out in the street sends into a covered walk, between its piers
 vec3 tr_lamps(vec3 p, vec3 n) {
   vec3 s = vec3(0.0); int N = int(tr_lampN); bool in_ = N > 0 && tr_roofed(p + n * 0.6);
-  for (int i = 0; i < N; i++) { vec4 L = tr_lamp(i); vec3 v = L.xyz - p; float d2 = dot(v, v); if (d2 > L.w * L.w) continue; float hid = in_ && !tr_roofed(L.xyz) ? TR_LAMPIN : 1.0; float d = sqrt(d2), k = 1.0 - d2 / (L.w * L.w); s += tr_lampC(i).rgb * max(dot(n, v) / d * 0.85 + 0.15, 0.0) * smoothstep(-0.25, 0.35, v.y / d) * k * k * hid / (1.0 + d2 * TR_LAMPFALL); }
+  for (int i = 0; i < N; i++) { vec4 L = tr_lamp(i); vec3 v = L.xyz - p; float d2 = dot(v, v); if (d2 > L.w * L.w) continue; float hid = in_ && !tr_roofed(L.xyz) ? TR_LAMPIN : 1.0; float d = sqrt(d2), k = 1.0 - d2 / (L.w * L.w); s += tr_lampC(i).rgb * max(dot(n, v) / d * 0.85 + 0.15, 0.0) * (L.w < 0.0 ? 1.0 : smoothstep(-0.25, 0.35, v.y / d)) * k * k * hid / (1.0 + d2 * TR_LAMPFALL); }
   return s;
 }
 
