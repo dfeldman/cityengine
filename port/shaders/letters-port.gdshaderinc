@@ -5,7 +5,8 @@
 #include "./bjs-common.gdshaderinc"
 const float FINE_CUT = 160.0;     // bulbs and thin braces are drawn this near (metres)
 const float DAY_SHARE = 0.16;     // how much of its light a tube shows by day
-const float GLOW = 1.7;           // a lit letter after dark, over its painted brightness
+const float GLOW = 0.95;          // a lit letter after dark: 1 = its colour at full on the screen (more burns it white)
+const float LIT_DIM = 0.3;        // how much of the street's light a shining letter still shows
 const float CHASE = 1.1;          // turns a second of the running bulbs
 const float BLINK = 0.35;         // turns a second of a blinking sign
 varying vec3 tW;
@@ -26,6 +27,8 @@ void fragment() {
   float beat = mode < 0.5 ? 1.0 : mode < 1.5 ? 0.25 + 0.95 * smoothstep(0.35, 0.65, abs(fract(vPhase - time * CHASE) * 2.0 - 1.0)) : mode < 2.5 ? 0.12 + 0.88 * smoothstep(0.1, 0.16, fract(time * BLINK)) : (fract(sin(floor(time * 11.0)) * 4375.5) > 0.93 ? 0.45 : 1.0);
   TrMat m = tr_mat(tr_lin(vC.rgb) * (k > 0.05 ? 0.8 : 0.9), k > 0.05 ? 0.25 : 0.4);
   vec3 lit = tr_lit(m, tW, fn, fn, v);
-  lit += tr_show(vC.rgb) * k * beat * mix(DAY_SHARE, GLOW, clamp(tr_night, 0.0, 1.0));
+  float dark = clamp(tr_night, 0.0, 1.0), on = min(k, 1.0); vec3 hue = vC.rgb * vC.rgb / max(max(vC.r, max(vC.g, vC.b)), 0.05);   // (a tube is purer in colour than the paint)
+  lit *= mix(1.0, LIT_DIM, dark * on);
+  lit += tr_show(mix(vC.rgb, hue, dark)) * k * beat * mix(DAY_SHARE, GLOW, dark);
   ALBEDO = tr_air(lit, tW);
 }

@@ -108,9 +108,13 @@ inline double line(MeshBuilder& o, const Font& f, const std::vector<uint32_t>& t
 }
 /** one letter over the other, centred on u = 0 and v = 0. Returns the height drawn */
 inline double column(MeshBuilder& o, const Font& f, const std::vector<uint32_t>& t, double h, double step, const Look& k, const Map& map) {
-  double H = -(step - 1) * h; for (uint32_t c : t) H += (c == ' ' ? 0.6 : 1) * step * h;
-  double v = H / 2 - h;
-  for (uint32_t c : t) { if (c == ' ') { v -= 0.6 * step * h; continue; } auto i = f.g.find(c); if (i != f.g.end()) letter(o, i->second, -(i->second.x0 + i->second.x1) / 2 * h, v, h, 1, k, map); v -= step * h; }
+  const auto small = [](uint32_t c) { return c == '\'' || c == 0x2019; };   // (an apostrophe hangs beside the letter over it: BIG AL'S)
+  double H = -(step - 1) * h; for (uint32_t c : t) H += (c == ' ' ? 0.6 : small(c) ? 0 : 1) * step * h;
+  double v = H / 2 - h, w = 0;
+  for (uint32_t c : t) { if (c == ' ') { v -= 0.6 * step * h; continue; }
+    if (small(c)) { auto i = f.g.find(c); if (i != f.g.end()) letter(o, i->second, w + 0.06 * h - i->second.x0 * h, v + step * h, h, 1, k, map); continue; }
+    if (auto q = f.g.find(c); q != f.g.end()) w = (q->second.x1 - q->second.x0) / 2 * h;
+    auto i = f.g.find(c); if (i != f.g.end()) letter(o, i->second, -(i->second.x0 + i->second.x1) / 2 * h, v, h, 1, k, map); v -= step * h; }
   return H;
 }
 

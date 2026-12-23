@@ -1,0 +1,65 @@
+// lm_audit — what the landmarks are made of: every manifest entry of a city built once as the game builds it, its faces sorted by the material the shader gives them (shaders/landmark-surface.gdshaderinc
+// lmLook; the guesses for faces with no surface id are repeated here), with how far the nearest road and the nearest tour stop are. One line per builder and colour, tab separated:
+//   builder  entries  road m  tour m  area m2 (upright, sloped, level)  r g b  tag  guess
+//   lm_audit paris-centre|san-francisco  > out.tsv        (ENGINE_REPO=<checkout with the city data>; linked with the pieces of landmarks_port.cpp: tools in build/live/HELPERS.md)
+#include <cstdio>
+#include <cstdlib>
+#include <map>
+#include <mutex>
+#include <set>
+#include <thread>
+#include "city_data.hpp"
+#include "game/tours_data.hpp"
+#include "landmarks_port.h"
+#include "prepare.hpp"
+using namespace geo;
+static V3 sub(const V3& a, const V3& b) { return {a[0] - b[0], a[1] - b[1], a[2] - b[2]}; }
+static V3 cross(const V3& a, const V3& b) { return {a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]}; }
+static const char* guess(double r, double g, double b, double up, double least) {
+  const double hi = std::max({r, g, b}), lo = std::min({r, g, b}), sat = (hi - lo) / std::max(hi, .01), L = .3 * r + .59 * g + .11 * b, cool = b / std::max(r, .004), au = std::fabs(up);
+  if (r > .6 && b < .45 * r && g > .66 * r && g < .86 * r) return "gilt";
+  if (g > 1.08 * r && g > 1.08 * b && L > .12 && L < .36 && sat < .45) return "bronze";
+  if (cool > 1.03 && L > .125 && (L < .34 || (cool > 1.10 && L < .62)) && sat < .5 && g > .92 * r && au < .93) return least < .3 ? "iron" : au < .35 ? "PANE" : up > 0 && sat < .36 ? (L < .44 ? "slate" : "zinc") : "plaster3";
+  if (up > .93 && sat < .36 && L < .42) return "felt";
+  if (g > 1.12 * r && b > .82 * g && b < 1.12 * g && L > .3 && sat > .12) return "copper";
+  if (sat < .36 && L > .42 && cool < 1.03) return "STONE";
+  if (up > .2 && sat < .36 && L > .14) return up > .93 ? "concrete" : L < .44 ? "slate" : "zinc";
+  if (up > .2 && r > 1.35 * b && g < .8 * r && L > .2) return "tile";
+  if (au < .7 && r > 1.5 * b && g < .74 * r && L > .2 && L < .6 && least > 1.2 && sat < .75) return "brick";
+  if (au < .7 && L < .29 && sat < .3) return "dark";
+  if (L < .14) return "darkmetal";
+  if (sat < .3) return "CONCRETE";
+  return "PLASTER";
+}
+struct Sum { double a[3] = {0, 0, 0}, rgb[3] = {0, 0, 0}, w = 0; };
+struct Proc { int n = 0, failed = 0; double road = 1e9, tour = 1e9; std::string name; std::map<std::tuple<int, int, int, int, std::string>, Sum> by; };
+int main(int argc, char** argv) {
+  const std::string root = std::getenv("ENGINE_REPO") ? std::getenv("ENGINE_REPO") : "..", city = argc > 1 ? argv[1] : "paris-centre"; CityData cd; cd.setup(root, city); const bool paris = city != "san-francisco";
+  std::vector<std::pair<int, int>> ks; for (const Json& t : cd.index["tiles"].a) ks.push_back({(int)t["tx"].n, (int)t["ty"].n});
+  std::unordered_map<double, PackedBuilding> ring; std::map<std::pair<int, int>, std::vector<std::pair<double, double>>> road;
+  for (size_t i = 0; i < ks.size(); i += 64) for (auto& lt : cd.readSome({ks.begin() + i, ks.begin() + std::min(ks.size(), i + 64)}, 6)) if (lt.present) {
+    for (auto* v : {&lt.t.buildings, &lt.t.claimedBuildings}) for (auto& b : *v) { auto it = ring.find(b.id); if (it == ring.end() || it->second.ring.size() < b.ring.size()) ring[b.id] = b; }
+    for (auto& e : lt.t.edges) if (!e.foot && !e.tunnel) for (size_t k = 0; k + 1 < e.points.size(); k += 2) road[{(int)std::floor(e.points[k] / 100), (int)std::floor(e.points[k + 1] / 100)}].push_back({e.points[k], e.points[k + 1]});
+    cd.terrain->addTile(lt.tx, lt.ty, lt.t.terrain);
+  }
+  std::vector<std::pair<double, double>> stops; const auto& T = paris ? game::parisTours() : game::sfTours(); for (auto& t : T.tours) for (auto& s : t.stops) { const Point p = cd.proj->toLocal({s.lat, s.lon}); stops.push_back({p.x, p.z}); } for (auto& s : T.sights) { const Point p = cd.proj->toLocal({s.lat, s.lon}); stops.push_back({p.x, p.z}); }
+  std::fprintf(stderr, "%zu tiles, %zu buildings, %zu stops\n", ks.size(), ring.size(), stops.size());
+  std::vector<Json> want; std::function<void(const std::string&, int)> rd = [&](const std::string& f, int d) { if (d > 4) return; Json a; try { a = Json::parse(cityReadFile(root + "/public/landmarks/" + f)); } catch (...) { return; }
+    if (a.type == Json::Arr) for (const Json& e : a.a) { if (e.has("include")) rd(e["include"].s, d + 1); else if (e.has("procedural") && lmk::isPorted(e["procedural"].s)) want.push_back(e); } }; rd(cd.regionId + ".json", 0);
+  std::map<std::string, Proc> P; std::mutex mu; std::atomic<size_t> next{0}; const char* only = std::getenv("ONLY");
+  auto work = [&] { for (;;) { const size_t i = next++; if (i >= want.size()) return; const Json& j = want[i]; lmk::Input I; I.proc = j["procedural"].s; I.paris = paris; if (only && I.proc != only) continue;
+    if (j.has("front") && j["front"].type == Json::Num) { I.hasFront = true; I.front = j["front"].n; } if (j.has("size")) { I.hasSize = true; I.sx = j["size"][0].n; I.sz = j["size"][1].n; } if (j.has("height")) { I.hasHeight = true; I.height = j["height"].n; }
+    if (j.has("kit") && j["kit"].type == Json::Obj) I.kitJson = j["kit"].dump(); if (j.has("scale")) I.scale = j["scale"].n;
+    double x = 0, z = 0; const PackedBuilding* best = nullptr; size_t bn = 0; for (double id : lm::packedIds(j)) if (auto it = ring.find(id); it != ring.end() && it->second.ring.size() > bn) { best = &it->second; bn = it->second.ring.size(); }
+    if (best && !(j.has("lat") && I.hasSize)) { I.hasRing = true; I.ring = best->ring; I.buildingHeight = best->height ? *best->height : 30; for (size_t k = 0; k + 1 < bn; k += 2) { x += I.ring[k] * 2 / bn; z += I.ring[k + 1] * 2 / bn; } }
+    else if (j.has("lat")) { const Point p = cd.proj->toLocal({j["lat"].n, j["lon"].n}); x = I.pointX = p.x; z = I.pointZ = p.z; I.atPoint = I.hasSize; } else continue;
+    double dr = 1e9, dt = 1e9; const int cx = (int)std::floor(x / 100), cz = (int)std::floor(z / 100); for (int a = -2; a <= 2; a++) for (int b = -2; b <= 2; b++) if (auto it = road.find({cx + a, cz + b}); it != road.end()) for (auto& q : it->second) dr = std::min(dr, std::hypot(q.first - x, q.second - z)); for (auto& q : stops) dt = std::min(dt, std::hypot(q.first - x, q.second - z));
+    lmk::Output o; bool ok = false; try { ok = lmk::build(I, [&](double, double) { return 20.0; }, o); } catch (...) {} 
+    std::map<std::tuple<int, int, int, int, std::string>, Sum> by; if (ok) for (size_t t = 0; t + 2 < o.indices.size(); t += 3) { const uint32_t* v = &o.indices[t]; V3 p[3]; for (int k = 0; k < 3; k++) p[k] = {o.positions[v[k] * 3], o.positions[v[k] * 3 + 1], o.positions[v[k] * 3 + 2]};
+      const V3 u = sub(p[1], p[0]), w = sub(p[2], p[0]), e = sub(p[2], p[1]), n = cross(u, w); const double nl = std::sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]); if (nl < 1e-9) continue; const auto len = [](const V3& q) { return std::sqrt(q[0] * q[0] + q[1] * q[1] + q[2] * q[2]); };
+      const double up = std::fabs(n[1] / nl) * (o.normals[v[0] * 3 + 1] < 0 ? -1 : 1), least = std::min({len(u), len(w), len(e)}), r = o.colors[v[0] * 4], g = o.colors[v[0] * 4 + 1], b = o.colors[v[0] * 4 + 2], al = o.colors[v[0] * 4 + 3];
+      const int tag = al > .5 ? 99 : (int)(al * 64 + .5); auto& s = by[{(int)(r * 20), (int)(g * 20), (int)(b * 20), tag, tag ? "" : guess(r, g, b, up, least)}]; const double A = nl / 2; s.a[std::fabs(up) < .35 ? 0 : std::fabs(up) < .93 ? 1 : 2] += A; s.w += A; s.rgb[0] += r * A; s.rgb[1] += g * A; s.rgb[2] += b * A; }
+    std::lock_guard<std::mutex> lk(mu); Proc& q = P[I.proc]; q.n++; q.failed += !ok; q.road = std::min(q.road, dr); q.tour = std::min(q.tour, dt); if (q.name.empty()) q.name = j["name"].s; for (auto& kv : by) { auto& s = q.by[kv.first]; for (int k = 0; k < 3; k++) { s.a[k] += kv.second.a[k]; s.rgb[k] += kv.second.rgb[k]; } s.w += kv.second.w; } } };
+  std::vector<std::thread> th; for (int i = 0; i < 6; i++) th.emplace_back(work); for (auto& t : th) t.join();
+  for (auto& [n, q] : P) { if (q.by.empty()) std::printf("%s\t%d\tfailed\t%s\n", n.c_str(), q.n, q.name.c_str()); for (auto& [k, s] : q.by) std::printf("%s\t%d\t%.0f\t%.0f\t%.0f\t%.0f\t%.0f\t%.3f\t%.3f\t%.3f\t%d\t%s\t%s\n", n.c_str(), q.n, q.road, q.tour, s.a[0], s.a[1], s.a[2], s.rgb[0] / s.w, s.rgb[1] / s.w, s.rgb[2] / s.w, std::get<3>(k), std::get<4>(k).c_str(), q.name.c_str()); }
+}

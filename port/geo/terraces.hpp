@@ -47,6 +47,7 @@ inline const Rgb3 FOOD[4] = {{0.72, 0.5, 0.22}, {0.36, 0.55, 0.22}, {0.62, 0.28,
 
 /** :71 What is on the table in front of a diner, at the origin on a table top 0.735 m up: a cup, a glass or a plate. */
 inline void dish(MeshBuilder& out, double h) {
+  if (fine::mark(out, fine::DISH + (h < .35 ? 0 : h < .5 ? 1 : h < .6 ? 2 : std::fmod(h * 97, 1.0) < .5 ? 3 : 4))) return;   // (port) furniture_fine.hpp
   const double y = 0.735;
   if (h < 0.35) {
     prism(out, 0, 0, y, y + 0.008, 0.07, 10, CHINA);
@@ -207,7 +208,7 @@ inline Result buildTerraces(const std::vector<const PackedBuilding*>& buildings,
       const double u = std::fabs(hh);
       if (u > CHAIR_TAKEN) return;
       R.seats.push_back({cx, y, cz, yaw, tx, ty, tz});
-      MeshBuilder dishPart;
+      MeshBuilder dishPart; fine::fresh(dishPart);
       dish(dishPart, std::fmod(u / CHAIR_TAKEN * 7.13, 1.0));
       // :378 on the table, a hand's reach in from its edge toward the chair
       const double dx = cx - tx, dz = cz - tz, d = jsOr1(jsHypot({dx, dz}));

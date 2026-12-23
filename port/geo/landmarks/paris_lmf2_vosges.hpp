@@ -176,8 +176,8 @@ inline void house(MeshBuilder& q, const House& h, const walks::Ground& street, c
   const double y0 = -1.0;
   // the covered walk (port: geo/gallery.hpp; the TS paints flat soffits and a dark back)
   {
-    using namespace walks; Spec sp = specOf(Kind::VOSGES); sp.stone = STONE; const Frame f{0, 0, 1, 0, 0, -1}; MeshBuilder near; const Out o{&q, LM_NEAR ? &near : &q, nullptr};
-    const Ground flat = [&](double t, double d) { return std::max(-1.6, std::min(1.4, street(t, -d) - FLOOR)); }; const Mine all = [](double, double) { return true; };
+    using namespace walks; Spec sp = specOf(Kind::VOSGES); sp.stone = STONE; const Frame f{0, 0, 1, 0, 0, -1}; MeshBuilder near; const Out o{&q, LM_NEAR ? &near : &q, nullptr}; const size_t was = q.vertexCount();
+    const walks::Ground flat = [&](double t, double d) { return std::max(-1.6, std::min(1.4, street(t, -d) - FLOOR)); }; const Mine all = [](double, double) { return true; };
     const double D = sp.pier, c = W / 2, big = 1.9, crown = G - sp.crown; std::vector<Pier> ps; std::vector<double> mids;
     if (!pav) for (int i = 0; i <= nb; i++) mids.push_back(i * b); else mids = {0, c - big - D / 2, c + big + D / 2, W};
     for (size_t i = 0; i < mids.size(); i++) { double m = mids[i]; const bool l = i == 0 && h.endL, r = i + 1 == mids.size() && h.endR; if (l) m += D / 2; if (r) m -= D / 2; ps.push_back({m - D / 2 - (l ? 0.12 : 0), m + D / 2 + (r ? 0.12 : 0), i + 1 < mids.size() || h.endR, l, r}); }
@@ -188,6 +188,7 @@ inline void house(MeshBuilder& q, const House& h, const walks::Ground& street, c
       if (!through) backWall(o, f, sp, mids[i], mids[i + 1], -ARC_D, flat((mids[i] + mids[i + 1]) / 2, -ARC_D) + GAL_FLOOR, G, (unsigned)std::lround(h.tone * 9973) + (unsigned)i * 7u);
     }
     for (int e = 0; e < 2; e++) if (e ? h.endR : h.endL) archWall(o, Frame{e ? W : 0, 0, 0, 1, e ? 1.0 : -1.0, 0}, sp, {{0, D, false}, {ARC_D - 0.4, ARC_D + 0.02, true}}, D, impost, rise, G, yc, flat, all);
+    nightLight(q, was, f, 0.6); nightLight(near, 0, f, 0.6);
     if (LM_NEAR) nearQ(near);
   }
   cornice(q, 0, W, G - 0.05, G + 0.3, 0.3, STONE);

@@ -28,9 +28,11 @@ struct FreeWorld {
   virtual ~FreeWorld() = default;
   std::function<bool(double x, double z, double most, double& y)> level;   // the decks and tunnels of the rider's own streets, as high as `most`: the map may not have them
   std::function<bool(double x, double z, double y, double shrink, double widest)> open;   // the rider's own streets (the ride graph has lines the map's streets do not: two carriageways as one), open like any street
+  std::function<bool(double x, double z, double y)> covered;   // y is inside a real tunnel or passage of the ride graph
   virtual FreeGround ground(double x, double z, double nearY) = 0;             // the surface a wheel at nearY rests on
   virtual bool solid(double x, double z, double y) = 0;                        // inside a wall (or in the water) at this height
   virtual bool contact(double x, double z, double y, double r, FreeContact& c) = 0;   // the deepest thing standing in this circle
+  virtual double floorAt(double, double, double) { return -1e9; }              // (x, y, z) the lowest a camera at y may be here: the ground, or the floor of the tunnel it is in
   virtual bool blocks(double x, double y, double z) = 0;                       // the camera's question: is this point inside a wall, a crown, a deck or the ground
 };
 
@@ -122,7 +124,7 @@ class CityFreeWorld : public FreeWorld {
       const double off = lat - e.half; if (off < low) { low = off; under = &e; }
       if (!e.heights) continue; double y = e.ya + (e.yb - e.ya) * u + pastEnd(e.ax, e.az, e.bx, e.bz, e.ya, e.yb, x, z); if (y > nearY + GROUND_STEP + DECK_GAP) continue;
       bool deck = false;
-      if (e.deck || std::fabs(y - T) > DECK_GAP) { const double Tc = height(e.ax + (e.bx - e.ax) * u, e.az + (e.bz - e.az) * u); deck = std::fabs(y - Tc) > DECK_GAP || (e.deck && std::fabs(y - Tc) > 0.3); if (!deck && std::fabs(T - Tc) < 0.5) y += T - Tc; }   // a street on the ground follows it across its width (frame.hpp groundY)
+      if (e.deck || std::fabs(y - T) > DECK_GAP) { const double Tc = height(e.ax + (e.bx - e.ax) * u, e.az + (e.bz - e.az) * u); deck = std::fabs(y - Tc) > DECK_GAP || (e.deck && std::fabs(y - Tc) > 0.3); if (!deck && std::fabs(T - Tc) < 0.5) y += T - Tc; else if (!deck && T < y && lat > e.half) y = T; }   // a street on the ground follows it across its width (frame.hpp groundY)
       else y = T;
       if (!deck && T > y && T - y < DECK_GAP) y = T;
       if (y > nearY + STEP_STREET) continue;
@@ -152,6 +154,11 @@ class CityFreeWorld : public FreeWorld {
     bool post = false; FreeContact b; for (auto& q : c->posts) { const FreeTile::Post& p = *q.second; const double d = std::hypot(x - p.x, z - p.z), R = r + p.r; if (d >= R || R - d <= b.depth) continue; const double y0 = std::isfinite(p.y) ? p.y : height(p.x, p.z); if (y > y0 + p.h || y < y0 - 2) continue; b = d > 1e-4 ? FreeContact{(x - p.x) / d, (z - p.z) / d, R - d} : FreeContact{1, 0, R}; post = true; }
     if (post && b.depth > best.depth && !street(x - b.nx * r, z - b.nz * r, y, POST_CLEAR, POST_NARROW)) { best = b; any = true; }
     return any;
+  }
+  double floorAt(double x, double y, double z) override {
+    const double T = height(x, z); if (y >= T) return T; const Cell* c = at(x, z);
+    if (c) for (auto& q : c->edges) { const FreeTile::Edge& e = *q.second; if (!e.deck || !e.heights) continue; double u, lat; along(e, x, z, u, lat); if (lat > e.half + e.walk + 0.5) continue; const double Y = e.ya + (e.yb - e.ya) * u; if (Y < T - 2 && y > Y - 1 && y < Y + TUNNEL_HIGH + 2) return Y; }
+    return covered && covered(x, z, y) ? y - 1 : T;
   }
   bool blocks(double x, double y, double z) override {
     const double T = height(x, z); const Cell* c = at(x, z); bool shut = false, under = false;

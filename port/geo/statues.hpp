@@ -68,6 +68,7 @@ inline Entry parseEntry(const Json& j) {
   str("plinthColour", e.plinthColour);
   num("height", e.height); num("lat", e.lat); num("lon", e.lon); num("bearing", e.bearing); num("y", e.y); num("deckAbove", e.deckAbove); num("raise", e.raise);
   num("range", e.range); num("pedestalBearing", e.pedestalBearing);
+  if (j.has("portGround") && j["portGround"].b) e.y.reset();   // (port: "y" is a roof only the old game draws; here the statue stands on the ground)
   if (j.has("lodRanges")) for (const Json& v : j["lodRanges"].a) e.lodRanges.push_back(v.n);
   e.float_ = j.has("float") && j["float"].b;
   if (j.has("plinth")) e.plinth = arr3(j["plinth"]);

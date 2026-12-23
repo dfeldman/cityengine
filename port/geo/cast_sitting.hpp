@@ -7,13 +7,16 @@ namespace geo::cast {
 TUNE(float, SIT_PAD, .088f); TUNE(float, SIT_BACK_GAP, .150f); TUNE(float, SIT_FRONT_GAP, .30f);      // m on a 1.75 m body: hip joint above the seat; hip joint in front of the backrest; ... behind the front edge where there is no back
 TUNE(float, SIT_TILT, .24f); TUNE(float, SIT_RECLINE, .13f); TUNE(float, SIT_FORWARD, .20f);           // rad: the pelvis rolled back; the trunk against the backrest; the trunk over the table
 TUNE(float, SIT_KNEES, 1.25f); TUNE(float, SIT_KNEES_CLOSE, .80f);                                     // feet apart, times the hips' own width; for skirts
-TUNE(float, SIT_TABLE_SHARE, .72f); TUNE(float, SIT_CROSS_SHARE, .22f); TUNE(float, SIT_FOREARM, .05f); // who has a hand on the table; who crosses the ankles; the wrist above a table top
+TUNE(float, SIT_TABLE_SHARE, .72f); TUNE(float, SIT_CROSS_SHARE, .22f); TUNE(float, SIT_FOREARM, .05f); TUNE(float, SIT_RIM, .29f); TUNE(float, SIT_BESIDE, .185f); // who has a hand on the table; who crosses the ankles; the wrist above a table top
 TUNE(float, SIT_GESTURE_EVERY, 9.f); TUNE(float, SIT_GLANCE_EVERY, 3.4f);                              // s
 /** a place to sit: x, y (the ground), z, facing yaw; seat: its top above the ground; front, back: where the seat ends and the backrest stands, ahead of the middle (back = 0: none); a table's middle and top */
 struct Place { double x = 0, y = 0, z = 0, yaw = 0; float seat = .45f, front = .2f, back = 0; bool table = false; double tx = 0, tz = 0; float ty = .735f; bool onGround = false; int who = -1; mutable int hands = -1; };      // onGround: y is to be looked up where it stands; who: the person (seatAll); hands: which of them lie on the table (bits; settled the first time)
 
 /** whose clothes bend well enough to sit in: no long skirts */
-inline bool canSit(const Person& P) { return !P.is('D') && !P.is('B') && !P.is('K') && P.name != "brown_jacket_coat"; }      // (the last: a cape that flies up when the arms come forward)
+inline bool canSit(const Person& P) {
+  static const char* STAND[] = {"brown_jacket_coat", "black_business_suit_se", "white_suit_set", "long-sleeved_jacket_pa", "sweatshirt_and_jacket_", "navy_blue_casual_suit_", "outwear-_look-3", "brown_outwear", "khaki_woven_symmetrica"};      // short skirts and shorts that a jacket hides once she sits; loose coats that tear open at the shoulders when the arms come forward
+  if (P.is('D') || P.is('B') || P.is('K')) return false; for (const char* n : STAND) if (P.name == n) return false; return true;
+}
 
 /** how far P's thighs slope down to flat feet on a seat so high (rad): 0 level */
 TUNE(float, SIT_SLOPE_MOST, .42f); TUNE(float, SIT_SLOPE_FLAT, .24f); TUNE(float, SIT_HEEL_UP, .075f);      // steepest anyone may sit; beyond the second the heels come up, by the third (m) at most
@@ -47,9 +50,9 @@ inline Pose sit(const Cast& C, const Person& P, const Place& s, uint32_t id, dou
   const double gt = now / SIT_GESTURE_EVERY + unit(id, 80) * 5; const float g = (float)(gt - std::floor(gt)), says = unit(id, 4000u + (uint32_t)(long)std::floor(gt)) < .5f ? smooth(0, .12f, g) * (1 - smooth(.26f, .40f, g)) : 0; const int near = T.x * side >= 0 ? 0 : 1; const bool settle = s.hands < 0; if (settle) s.hands = 0;
   for (int f = 0; f < 2; f++) { const int up = f ? UPPERARM_B : UPPERARM_A, th = f ? THIGH_B : THIGH_A; const float sg = f ? -side : side; const Vec sh = j.p[up]; const float reachL = len(P.joint[up + 1] - P.joint[up]) + len(P.joint[up + 2] - P.joint[up + 1]); const Vec knee = j.p[th + 1], thigh = knee - j.p[th];
     Vec to = j.p[th] + thigh * (.60f + .12f * unit(id, 81 + (uint32_t)f)) + Vec{-sg * .035f * S, .088f * S, 0}, pole{sg * .8f, -.5f, -.7f}; bool flat = false;
-    if (atTable && (both || f == near)) { const Vec e{T.x, 0, T.z}; const float d = len(e); Vec q = e * (std::max(0.f, d - .20f) / (d + 1e-4f)) + Vec{sg * (both ? .09f : .05f) * S, s.ty + SIT_FOREARM * S, 0}; const Vec w = q - sh; if (settle && len(w) < reachL * .95f && q.z > hip.z + .16f * S) s.hands |= 1 << f; if (s.hands >> f & 1) { to = q; flat = true; pole = {sg * .9f, -.6f, -.3f}; } }
+    if (atTable && (both || f == near)) { const Vec e{T.x, 0, T.z}; const float d = len(e); Vec q = e * (std::max(0.f, d - SIT_RIM) / (d + 1e-4f)) + Vec{sg * SIT_BESIDE, s.ty + SIT_FOREARM * S, 0}; const Vec w = q - sh; if (settle && len(w) < reachL * .95f && q.z > hip.z + .16f * S) s.hands |= 1 << f; if (s.hands >> f & 1) { to = q; flat = true; pole = {sg * .9f, -.6f, -.3f}; } }
     if (says > 0 && f == (near ^ 1)) { const Vec raised = sh + Vec{sg * .10f, -.20f + .03f * (float)std::sin(now * 5.1), .34f} * S; to = to + (raised - to) * says; }
-    to = to + Vec{0, breath * .3f, 0}; Cast::reach(P, p, j, up, to, &pole); const Vec down = norm(flat ? Vec{(T.x - to.x) * .5f, -.02f, std::max(.15f, T.z - to.z)} : norm(thigh) + Vec{-sg * .25f, -.10f, 0}); const Vec hand = turn(p.q[up + 1], P.joint[up + 2] - P.joint[up + 1]); p.q[up + 2] = norm(arc(hand, norm(hand) * .35f + down * .65f) * p.q[up + 1]); }
+    to = to + Vec{0, breath * .3f, 0}; Cast::reach(P, p, j, up, to, &pole); const Vec down = norm(flat ? Vec{(T.x - to.x) * .16f, -.02f, std::max(.15f, T.z - to.z)} : norm(thigh) + Vec{-sg * .25f, -.10f, 0}); const Vec hand = turn(p.q[up + 1], P.joint[up + 2] - P.joint[up + 1]); p.q[up + 2] = norm(arc(hand, norm(hand) * .35f + down * .65f) * p.q[up + 1]); }
   j = Cast::place(P, p); return p;
 }
 

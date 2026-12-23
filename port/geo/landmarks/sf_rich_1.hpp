@@ -254,10 +254,10 @@ inline void draw(MB& m, double cx, double cz, double phase, const std::vector<do
 
 inline Beam cityHallBeam(const V3& p, const V3&, const Rgb& c) {
   const double lum = .3 * c[0] + .59 * c[1] + .11 * c[2]; const bool gilt = c[0] > .6 && c[2] < c[0] * .45, lead = c[2] > c[0] * 1.03 && lum > .3; if (!gilt && !lead && lum < .30) return {};
-  const double y = p[1], s = gilt ? 1.9 : lead ? 2.6 : y < ch::B ? .75 : y < ch::E0 ? 1.15 : y < ch::AT + 1 ? .85 : y < 39 ? .8 : y < 54.5 ? 1.45 : 1.15; return {s * CH_FLOOD, .75};
+  const double y = p[1], s = gilt ? 1.9 : lead ? 2.6 : y < ch::B ? .75 : y < ch::E0 ? 1.15 : y < ch::AT + 1 ? .85 : y < 39 ? .8 : y < 54.5 ? 1.45 : 1.15; return {s * .85 * CH_FLOOD, .75};
 }
 /** the Palace's rotunda and peristyle: amber from the lagoon, brighter inside the arches, the rose columns held back (they went salmon) */
-inline Beam palaceBeam(const V3&, const V3&, const Rgb& c) { if (c[0] < .25) return {}; const bool rose = c[1] < c[0] * .78 && c[2] > c[1] * .82, inner = !rose && c[0] < .62; return {(rose ? .55 : inner ? 1.35 : .95) * PFA_FLOOD, rose ? .55 : .15}; }
+inline Beam palaceBeam(const V3& p, const V3& n, const Rgb& c) { if (c[0] < .25) return {}; const double shape = (n[1] < -.5 ? 1.15 : .80) * (.72 + .28 * std::exp(-std::max(p[1], 0.0) / 14)); const bool rose = c[1] < c[0] * .78 && c[2] > c[1] * .82, inner = !rose && c[0] < .62; return {(rose ? .55 : inner ? 1.35 : .95) * shape * PFA_FLOOD, rose ? .55 : .15}; }
 
 inline void cityHallRich(MB& out, const Fit& fit) { if (!SF_RICH) { cityHall(out, fit); return; } if (!lv()) LM_LEVELS = 3; palaces::fitted(out, fit, ch::HX, ch::HZ, [](MB& m) { ch::draw(m); floodlights(m, cityHallBeam); }); }
 inline void palaceOfFineArtsRich(MB& out, const Fit& fit) {

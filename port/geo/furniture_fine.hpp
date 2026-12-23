@@ -164,6 +164,27 @@ inline void metalChair(Piece& m) {
   for (int k = 0; k < 8; k++) { const double x = -.154 + k * .044; m.bar({{x, .458, -.165}, {x, .463, -.05}, {x, .463, .10}, {x, .465, .17}, {x, .445, .198}}, {1, 0, 0}, .034, .004, s, 2); } for (double y : {.62, .72, .82}) m.bar({{-.176, y, -.188 - (y - .62) * .12}, {0, y, -.212 - (y - .62) * .12}, {.176, y, -.188 - (y - .62) * .12}}, {0, 1, 0}, .055, .004, s, 4);
 }
 
+/** what stands before a guest at a cafe table, he sits toward -z: 0 coffee, 1 a glass of wine, 2 a beer, 3 a salad, 4 a steak with chips; the plates with fork, knife, napkin and a glass of water or wine */
+inline void dish(Piece& m, int what) {
+  const double y = .7355; const int s = m.near() ? 24 : 8; const Mat china = m.look(PAINTED, .86, .85, .82), steel = m.look(STEEL, .62, .62, .61), glass = m.look(CLEAR, .80, .84, .84), wine = m.look(PAINTED, .16, .012, .022), water = m.look(CLEAR, .70, .78, .80), beer = m.look(PAINTED, .62, .30, .035), foam = m.look(PAINTED, .86, .82, .72), coffee = m.look(PAINTED, .055, .026, .012);
+  const auto stem = [&](double x, double z) { m.turned({x, y, z}, {{0, .031}, {.002, .031}, {.006, .005}, {.075, .0035}, {.082, .010}, {.100, .030}, {.125, .036}, {.150, .033}, {.172, .029}}, s, glass); m.turned({x, y, z}, {{.084, .009}, {.100, .028}, {.120, .0335}, {.1205, 0}}, s, wine); };
+  if (what == 0) { m.turned({0, y, 0}, {{0, .035}, {.003, .045}, {.010, .070}, {.012, .071}, {.0125, .069}, {.006, .042}, {.006, 0}}, s, china); m.turned({0, y + .006, 0}, {{0, .022}, {.004, .024}, {.020, .034}, {.045, .040}, {.058, .041}, {.0585, .039}, {.048, .037}}, s, china); m.turned({0, y + .006, 0}, {{.048, .0375}, {.0482, 0}}, s, coffee);
+    if (m.near()) { m.tube({{.038, y + .052, 0}, {.056, y + .050, 0}, {.058, y + .034, 0}, {.036, y + .026, 0}}, .0035, china, 7, 4); m.bar({{-.055, y + .014, -.035}, {-.050, y + .014, .01}, {-.046, y + .015, .045}}, {1, 0, 0}, .007, .0015, steel, 3); m.block({.045, y + .016, -.030}, .013, .004, .009, .002, china); } }
+  else if (what == 1) stem(0, 0);
+  else if (what == 2) { m.turned({0, y, 0}, {{0, .030}, {.003, .031}, {.020, .030}, {.090, .036}, {.150, .038}, {.151, .0365}}, s, glass); m.turned({0, y, 0}, {{.008, .028}, {.020, .0285}, {.090, .0345}, {.125, .0358}}, s, beer); m.turned({0, y, 0}, {{.125, .0358}, {.143, .0363}, {.147, .025}, {.148, 0}}, s, foam); m.turned({0, y, 0}, {{0, .045}, {.0015, .045}, {.0016, 0}}, s, china); }
+  else {
+    m.turned({0, y, 0}, {{0, .060}, {.004, .075}, {.015, .118}, {.017, .121}, {.0175, .118}, {.009, .080}, {.006, .070}, {.006, 0}}, m.near() ? 32 : 10, china); uint32_t seed = what == 3 ? 0x51ed270bu : 0x2c1b3c6du; const auto d = [&] { seed ^= seed << 13; seed ^= seed >> 17; seed ^= seed << 5; return seed / 4294967296.0; }; for (int k = 0; k < 6; k++) d();
+    if (what == 3) { const Mat g[3] = {m.look(LEAF, .16, .30, .06), m.look(LEAF, .26, .40, .10), m.look(LEAF, .10, .20, .04)}, red = m.look(PAINTED, .55, .045, .02), egg = m.look(PAINTED, .84, .80, .68); const int n = m.near() ? 34 : 6;
+      for (int k = 0; k < n; k++) { const double a = d() * 6.283, r = std::sqrt(d()) * .062, h = y + .012 + (1 - r / .062) * .026 + d() * .008, b = d() * 6.283, w = m.near() ? .016 + d() * .012 : .034; const P3 c{std::cos(a) * r, h, std::sin(a) * r}, u{std::cos(b) * w, (d() - .4) * .012, std::sin(b) * w}, v{-std::sin(b) * w * .7, (d() - .4) * .012, std::cos(b) * w * .7}; m.face(c - u - v, c + u - v, c + u + v, c - u + v, {(d() - .5) * .7, .85, (d() - .5) * .7}, g[k % 3]); }
+      if (m.near()) for (int k = 0; k < 5; k++) { const double a = k * 1.257 + .4, r = .048; m.turned({std::cos(a) * r, y + .014, std::sin(a) * r}, {{0, .008}, {.007, .0125}, {.016, .010}, {.021, 0}}, 10, k % 2 ? egg : red); } }
+    else { const Mat meat = m.look(PAINTED, .13, .052, .024), chip = m.look(PAINTED, .74, .46, .13), sauce = m.look(PAINTED, .10, .035, .012); m.block({-.030, y + .016, .012}, {.92, 0, .39}, {0, 1, 0}, .048, .009, .030, .008, meat); m.turned({-.020, y + .0066, -.025}, {{0, .040}, {.0008, .036}, {.001, 0}}, 14, sauce);
+      const int n = m.near() ? 26 : 5; for (int k = 0; k < n; k++) { const double a = d() * 6.283, h = y + .012 + d() * .020; const P3 c{.042 + (d() - .5) * .050, h, (d() - .5) * .085}; m.block(c, {std::cos(a), (d() - .5) * .5, std::sin(a)}, {0, 1, 0}, m.near() ? .024 : .036, .0035, .0035, 0, chip); } }
+    if (m.near()) { const Mat paper = m.look(PAINTED, .80, .79, .76); m.block({-.150, y + .002, 0}, .022, .0018, .062, .001, paper); m.bar({{-.150, y + .0055, -.085}, {-.150, y + .008, .02}, {-.150, y + .007, .045}}, {1, 0, 0}, .008, .0018, steel, 3); for (int k = -1; k < 3; k++) m.bar({{-.1535 + k * .004 - .0015, y + .007, .044}, {-.1535 + k * .004 - .0015, y + .010, .080}}, {1, 0, 0}, .0018, .0014, steel, 2);
+      m.bar({{.145, y + .003, -.085}, {.145, y + .004, .005}}, {1, 0, 0}, .009, .004, steel, 2); m.bar({{.145, y + .003, .005}, {.146, y + .003, .060}, {.142, y + .003, .098}}, {1, 0, 0}, .014, .0012, steel, 3); }
+    if (what == 4) stem(.105, .125); else { m.turned({.105, y, .125}, {{0, .026}, {.003, .027}, {.095, .034}, {.096, .0325}}, s, glass); m.turned({.105, y, .125}, {{.004, .025}, {.070, .031}, {.0702, 0}}, s, water); }
+  }
+}
+
 // ---- planters --------------------------------------------------------------------------------------------------------------------------------------------------
 struct Dice { uint32_t h; double operator()() { h ^= h << 13; h ^= h >> 17; h ^= h << 5; return h / 4294967296.0; } };
 /** a bush of single leaves on a round body; petals: the share of them that are flowers */
@@ -291,12 +312,12 @@ inline Piece build(int kind, bool near) {
     case STEEL_BENCH: steelBench(m, false); break; case STEEL_BACK_BENCH: steelBench(m, true); break; case STONE_BENCH: stoneBench(m); break; case BISTRO_CHAIR: bistroChair(m); break; case BISTRO_TABLE: bistroTable(m); break; case METAL_CHAIR: metalChair(m); break;
     case CAGE_BIN: cageBin(m); break; case HOOP_BIN: hoopBin(m); break; case SF_BIN: sfBin(m); break; case POSTE_BOX: posteBox(m); break; case USPS_BOX: uspsBox(m); break; case HORODATEUR: horodateur(m); break; case METER: meter(m); break;
     case PARIS_SHELTER: parisShelter(m); break; case SF_SHELTER: sfShelter(m); break; case POTELET: potelet(m); break; case HYDRANT: hydrant(m); break; case CANNON: cannon(m); break;
-    default: if (kind >= PLANTER && kind < FLOWER_BOX) planter(m, kind - PLANTER); else if (kind >= FLOWER_BOX && kind < CAGE_BIN) flowerBox(m, kind - FLOWER_BOX);
+    default: if (kind >= DISH) dish(m, kind - DISH); else if (kind >= PLANTER && kind < FLOWER_BOX) planter(m, kind - PLANTER); else if (kind >= FLOWER_BOX && kind < CAGE_BIN) flowerBox(m, kind - FLOWER_BOX);
   }
   return m;
 }
 inline const char* nameOf(int kind) {
-  static const char* N[KINDS] = {"chair", "armchair", "recliner", "paris bench", "sf bench", "plank bench", "steel bench", "steel bench, back", "stone bench", "bistro chair", "bistro table", "metal chair", "planter 0", "planter 1", "planter 2", "planter 3", "flower box 0", "flower box 1", "flower box 2", "flower box 3", "cage bin", "hoop bin", "sf bin", "la poste", "usps", "horodateur", "meter", "paris shelter", "sf shelter", "potelet", "hydrant", "cannon"}; return N[kind];
+  static const char* N[KINDS] = {"chair", "armchair", "recliner", "paris bench", "sf bench", "plank bench", "steel bench", "steel bench, back", "stone bench", "bistro chair", "bistro table", "metal chair", "planter 0", "planter 1", "planter 2", "planter 3", "flower box 0", "flower box 1", "flower box 2", "flower box 3", "cage bin", "hoop bin", "sf bin", "la poste", "usps", "horodateur", "meter", "paris shelter", "sf shelter", "potelet", "hydrant", "cannon", "coffee", "wine", "beer", "salad", "steak"}; return N[kind];
 }
 }  // namespace fine
 }  // namespace geo

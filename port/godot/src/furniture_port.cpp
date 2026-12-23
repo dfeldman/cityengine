@@ -13,9 +13,9 @@
 
 using namespace godot;
 namespace furn {
-TUNE(double, FURN_NEAR, 18); TUNE(double, FURN_NEAR_BIG, 28); TUNE(double, FURN_FAR, 420);   // m from the camera: small pieces in full; benches, shelters, planters, boxes in full; nothing at all beyond
+TUNE(double, FURN_NEAR, 18); TUNE(double, FURN_NEAR_BIG, 28); TUNE(double, FURN_FAR, 420); TUNE(double, DISH_NEAR, 7); TUNE(double, DISH_FAR, 45);   // m from the camera: small pieces in full; benches, shelters, planters, boxes in full; nothing at all beyond
 bool on() { static const bool q = [] { const char* e = std::getenv("GP_OLDFURN"); return !(e && *e && std::string(e) != "0"); }(); return q; }
-static double nearOf(int k) { using namespace geo::fine; return k == PARIS_BENCH || k == SF_BENCH || k == PARIS_SHELTER || k == SF_SHELTER || (k >= PLANTER && k < CAGE_BIN) || k == SF_BIN || k == USPS_BOX || k == HORODATEUR || k == POSTE_BOX || k == CANNON ? FURN_NEAR_BIG : FURN_NEAR; }
+static double nearOf(int k) { using namespace geo::fine; return k == PARIS_BENCH || k == SF_BENCH || k == PARIS_SHELTER || k == SF_SHELTER || (k >= PLANTER && k < CAGE_BIN) || k == SF_BIN || k == USPS_BOX || k == HORODATEUR || k == POSTE_BOX || k == CANNON ? FURN_NEAR_BIG : k >= DISH ? DISH_NEAR : FURN_NEAR; }
 static Ref<ArrayMesh> meshOf(const geo::fine::Piece& b) {   // the surface and its colour in the vertex colour
   const int64_t n = (int64_t)b.v.size(); PackedVector3Array P, N; PackedColorArray C; PackedInt32Array I; P.resize(n); N.resize(n); C.resize(n); I.resize((int64_t)b.i.size());
   for (int64_t i = 0; i < n; i++) { const auto& q = b.v[(size_t)i]; const auto& l = b.looks[q.mat]; P.set(i, Vector3(q.p[0], q.p[1], q.p[2])); N.set(i, Vector3(q.n[0], q.n[1], q.n[2])); C.set(i, Color((float)l.surface / 255.f, l.r, l.g, l.b)); } for (size_t i = 0; i < b.i.size(); i++) I.set((int64_t)i, (int32_t)b.i[i]);
@@ -43,7 +43,7 @@ void FurnField::setup(const Ref<MultiMesh>& far, int k) {
 }
 void FurnField::_process(double) {
   Camera3D* cam = get_viewport() ? get_viewport()->get_camera_3d() : nullptr; if (!cam || !count) return; const Vector3 e = cam->get_global_position(); const double x = e.x, z = -e.z; if (std::hypot(x - lastX, z - lastZ) < .25) return; lastX = x; lastZ = z;   // (the camera stands in the engine's frame, the furniture in the city's)
-  const double far = std::hypot(x - cx, z - cz) - reach, R = furn::nearOf(kind); farN->set_visible(far < furn::FURN_FAR); if (far > R && !any) return;
+  const double far = std::hypot(x - cx, z - cz) - reach, R = furn::nearOf(kind); farN->set_visible(far < (kind >= geo::fine::DISH ? furn::DISH_FAR : furn::FURN_FAR)); if (far > R && !any) return;
   const float* d = all.ptr(); bool changed = false; int n = 0; for (int i = 0; i < count; i++) { const uint8_t q = std::hypot(d[i * 16 + 3] - x, d[i * 16 + 11] - z) < R; changed |= q != isNear[(size_t)i]; isNear[(size_t)i] = q; n += q; } if (!changed) return; any = n > 0;
   if (!nearN) { nearM.instantiate(); nearM->set_transform_format(MultiMesh::TRANSFORM_3D); nearM->set_use_custom_data(true); nearM->set_mesh(furn::nearMesh(kind)); nearM->set_instance_count(count); nearN = memnew(MultiMeshInstance3D); nearN->set_name("near"); nearN->set_multimesh(nearM); nearN->set_material_override(furn::material()); add_child(nearN); }
   PackedFloat32Array a, b; a.resize((int64_t)count * 16); b.resize((int64_t)count * 16); float *pa = a.ptrw(), *pb = b.ptrw(); std::memset(pa, 0, (size_t)count * 64); std::memset(pb, 0, (size_t)count * 64); int na = 0, nb = 0; for (int i = 0; i < count; i++) std::memcpy(isNear[(size_t)i] ? pa + 16 * na++ : pb + 16 * nb++, d + i * 16, 64);

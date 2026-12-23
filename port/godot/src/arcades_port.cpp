@@ -13,6 +13,7 @@ namespace gp {
 using namespace godot;
 
 namespace {
+TUNE(double, GAL_LIGHT, 0.16);   // a lantern's light, of a street lamp's (lamp_port.h)
 TUNE(double, GAL_CELL, 25);       // m: the fine parts of the walks (floor pattern, mouldings, balusters) in squares of this size, each drawn within quality.h galleryRange
 bool envOn(const char* n) { const char* v = std::getenv(n); return v && *v && std::string(v) != "0"; }
 }
@@ -60,6 +61,7 @@ void ArcadesBuilder::tile(const std::string& key, int tx, int tz, TileGround& ou
     }
   }
   for (const auto& q : lit) { geo::LampLight l; l.x = q.x; l.z = q.z; l.h = q.h; l.r = q.r; r.lights.push_back(l); }
+  if (!r.lights.empty()) { std::vector<geo::LampAt> at; for (const auto& L : r.lights) at.push_back({(float)L.x, (float)(terrain.heightAt(L.x, L.z) + L.h), (float)L.z, 0, (float)GAL_LIGHT}); geo::LampBook& b = geo::lampBook(); std::lock_guard<std::mutex> g(b.mu); b.tiles["walks:" + key] = std::move(at); b.version++; }
   if (!r.drew && walks.indices.empty() && r.lights.empty()) return;
   if (r.drew) { Part p; p.name = "arcades:" + key; p.mat = "cartoonLandmark"; p.pri = 0;  // arcades.ts:158 renderingGroupId 3, cartoonMaterial 'cartoonLandmark'
   p.d = pack(r.mesh, true);

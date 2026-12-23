@@ -122,9 +122,11 @@ vec3 tr_ambient(vec3 p, vec3 n) {
 
 // ---- the lamps of the street after dark (engine: the nearest ones) ----
 const float TR_LAMPFALL = 0.018, TR_SHOPGLOW = 1.5, TR_ROOMGLOW = 0.45;   // the fall with distance; what lit shop fronts and rooms give the street
+bool tr_roofed(vec3 p) { ivec2 c = ivec2(floor(p.xz / tr_cell(0))); if (!tr_on || !tr_in(0, c)) return false; uvec4 h = texelFetch(tr_H, ivec3(c & 1023, 0), 0); return h.z > 0u && tr_y(h.w) > p.y; }   // under a deck: a covered walk, a bridge
+const float TR_LAMPIN = 0.2;   // what a lamp out in the street sends into a covered walk, between its piers
 vec3 tr_lamps(vec3 p, vec3 n) {
-  vec3 s = vec3(0.0); int N = int(tr_lampN);
-  for (int i = 0; i < N; i++) { vec4 L = tr_lamp(i); vec3 v = L.xyz - p; float d2 = dot(v, v); if (d2 > L.w * L.w) continue; float d = sqrt(d2), k = 1.0 - d2 / (L.w * L.w); s += tr_lampC(i).rgb * max(dot(n, v) / d * 0.85 + 0.15, 0.0) * smoothstep(-0.25, 0.35, v.y / d) * k * k / (1.0 + d2 * TR_LAMPFALL); }
+  vec3 s = vec3(0.0); int N = int(tr_lampN); bool in_ = N > 0 && tr_roofed(p + n * 0.6);
+  for (int i = 0; i < N; i++) { vec4 L = tr_lamp(i); vec3 v = L.xyz - p; float d2 = dot(v, v); if (d2 > L.w * L.w) continue; float hid = in_ && !tr_roofed(L.xyz) ? TR_LAMPIN : 1.0; float d = sqrt(d2), k = 1.0 - d2 / (L.w * L.w); s += tr_lampC(i).rgb * max(dot(n, v) / d * 0.85 + 0.15, 0.0) * smoothstep(-0.25, 0.35, v.y / d) * k * k * hid / (1.0 + d2 * TR_LAMPFALL); }
   return s;
 }
 
@@ -149,7 +151,7 @@ vec3 tr_hitLight(vec3 o, vec3 d, TrHit h, bool fineLook, float wide) {
     e = dot(e, e) < 1e-3 ? d.xz : e; n = vec3(-e.x, 0.0, -e.y) / max(length(e), 1e-4); if (dot(n, d) > 0.0) n = -n;
     float tall = tr_y(H.y) - g, v = q.y - g;
     bool own = (C.y & 32u) != 0u && alb.b < alb.r * 1.08;   // a landmark's stone (geo/trace_grid.hpp whose()): its true colour with no windows guessed on it, and at night its floodlights
-    if (own) shine_ = alb * vec3(1.0, 0.76, 0.46) * 0.30 * (0.45 + 0.55 * exp(-max(v, 0.0) / 15.0)) * smoothstep(0.6, 1.0, tr_night) * tr_unexpose;
+    if (own) shine_ = alb * vec3(1.0, 0.76, 0.46) * 0.30 * (0.45 + 0.55 * exp(-max(v, 0.0) / 15.0)) * smoothstep(0.6, 1.0, tr_night) * tr_unexpose * (tr_night > 0.6 && tr_roofed(q + n * s * 1.6) ? 0.12 : 1.0);   // (no floodlight in a covered walk)
     if (tall > 5.0 && !own) {   // windows: a guess at what the front looks like, floor by floor
       float u = q.x * -n.z + q.z * n.x, fl = floor((v - 4.2) / 3.1), w = v - 4.2 - fl * 3.1, b = floor(u / 2.5), fu = abs(u - (b + 0.5) * 2.5), sf = 0.03 + h.t * max(0.004, wide), in_, r2 = tr_hash(floor(q.xz * 0.4) + fl * 13.0);
       if (v < 4.0) in_ = smoothstep(sf, -sf, fu - 1.05) * smoothstep(0.4, 0.6, v) * smoothstep(3.3, 3.0, v); else in_ = smoothstep(sf, -sf, fu - 0.55) * smoothstep(0.2 - sf, 0.2 + sf, w) * smoothstep(2.5 + sf, 2.5 - sf, w);

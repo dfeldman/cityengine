@@ -5,6 +5,7 @@
 // (stallsIn + parking.hpp are here for the stall lines of S8; the stall CACHE and parkedNear are not.)
 // TODO: lid tops (lidtop:*) have no golden in cite-mini (no lids) and their material name is a guess; trails likewise (no trails in cite-mini).
 #pragma once
+#include "ribbon.hpp"
 #include "tune.hpp"
 #include <regex>
 #include "city_ground.hpp"
@@ -314,6 +315,7 @@ inline void buildGroundEdges(City& c, TileBuild& T, RoadCtx& X) {
     if (pts.size() < 2) continue;
     if (!e.park && !e.inSquare) {  // (a foot way across a paved square is the square's own stone: park-area.ts squareWalks)
       const size_t i0 = T.corridor.indices.size();
+      if (ribbon::ON) ribbon::strip(T.corridor, pts, e.width + 2 * e.walk + (e.foot ? 1 : 4.5), 0.15, PAVEMENT_, false, e.foot ? 0 : e.width / 2); else   // (port: ribbon.hpp)
       quadStrip(T.corridor, pts, e.width + 2 * e.walk + (e.foot ? 1 : 4.5), 0.15, PAVEMENT_, ground, false, e.foot ? 0 : e.width / 2);
       seamClip(T, X.seams, T.corridor, i0, e.id);
     } else if (e.foot && e.kind != "steps" && !e.inSquare) {
@@ -395,6 +397,7 @@ inline void buildGroundEdges(City& c, TileBuild& T, RoadCtx& X) {
     const std::string drawn = stripe ? "cobblestone" : drawnSurface(e);
     MeshBuilder& out = T.roads.getOrAdd(drawn);
     const size_t i0 = out.indices.size();
+    if (ribbon::ON) ribbon::strip(out, pts, e.width, 0.05, V3c{0.5, 0.5, 0.5}, true, std::nullopt, kerbTest(c, X.kerbRoads, e, pts)); else
     quadStrip(out, pts, e.width, 0.05, V3c{0.5, 0.5, 0.5}, nullptr, true, std::nullopt, kerbTest(c, X.kerbRoads, e, pts));
     seamClip(T, X.seams, out, i0, e.id);
     if (stripe && e.width > stripe->cobbles + 2) {

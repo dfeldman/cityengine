@@ -213,7 +213,7 @@ template <class H> inline RowStats buildRows(const std::function<MeshBuilder*(do
     }
     const double hs = (step - D) / 2, floor = base, rise = std::max(0.4, std::min(hs * s.rise, crown - floor - s.minImpost)), impost = crown - rise;
     // (each piece goes to the mesh of the square it stands in)
-    const auto piece = [&](double t0, double t1, auto&& draw) { const double tm = (t0 + t1) / 2; if (!mine(tm, -D / 2)) return; const V3 p = f.P(tm, -D / 2, 0); const Out o{bodyAt(p[0], p[2]), fineAt(p[0], p[2]), &lights}; draw(o); };
+    const auto piece = [&](double t0, double t1, auto&& draw) { const double tm = (t0 + t1) / 2; if (!mine(tm, -D / 2)) return; const V3 p = f.P(tm, -D / 2, 0); const Out o{bodyAt(p[0], p[2]), fineAt(p[0], p[2]), &lights}; const size_t a0 = o.body->vertexCount(), b0 = o.fine->vertexCount(); draw(o); nightLight(*o.body, a0, f, palais ? 0.55 : GAL_NIGHT_OUT); if (o.fine != o.body) nightLight(*o.fine, b0, f, palais ? 0.55 : GAL_NIGHT_OUT); };
     for (int k = 0; k <= n; k++) piece(piers[(size_t)k].t0, piers[(size_t)k].t1, [&](const Out& o) { archWall(o, f, s, {piers[(size_t)k]}, D, impost, rise, top, yc, ground, mine); if (palais) palaisPilaster(o, f, s, mids[(size_t)k], base, ground(mids[(size_t)k], 0)); if (palais) palaisUrn(o, f, s, mids[(size_t)k], base); });
     const double m0 = l.j0 == Joint::OUTER ? 1 : l.j0 == Joint::INNER ? -1 : r.endWalls ? 1 : 0, m1 = l.j1 == Joint::OUTER ? 1 : l.j1 == Joint::INNER ? -1 : r.endWalls ? 1 : 0;
     const double in0 = l.j0 == Joint::OUTER ? depth : -1e9, open1 = l.j1 == Joint::OUTER ? len - depth : 1e9;   // (round an outer corner the first stretch has the corner's square, round an inner one its floor runs on)
@@ -231,10 +231,10 @@ template <class H> inline RowStats buildRows(const std::function<MeshBuilder*(do
     // the ends: an arch across the walk
     for (int e = 0; e < 2; e++) {
       if ((e ? l.j1 : l.j0) != Joint::END || !r.endWalls) continue; const V3 c = f.P(e ? len : 0, 0, 0); if (!mineXZ(c[0], c[2])) continue;
-      const Frame q{c[0], c[2], -f.nx, -f.nz, (e ? 1 : -1) * f.ux, (e ? 1 : -1) * f.uz}; const Out o{bodyAt(c[0], c[2]), fineAt(c[0], c[2]), &lights}; const double rsp = 0.32, h2 = (depth - rsp - D) / 2, r2 = std::min(h2 * s.rise, rise);
+      const Frame q{c[0], c[2], -f.nx, -f.nz, (e ? 1 : -1) * f.ux, (e ? 1 : -1) * f.uz}; const Out o{bodyAt(c[0], c[2]), fineAt(c[0], c[2]), &lights}; const size_t a0 = o.body->vertexCount(), b0 = o.fine->vertexCount(); const double rsp = 0.32, h2 = (depth - rsp - D) / 2, r2 = std::min(h2 * s.rise, rise);
       const Ground g2 = [&](double t, double d) { const V3 p = q.P(t, d, 0); return heightAt(p[0], p[2]); };
       archWall(o, q, s, {{0, D, false}, {depth - rsp, depth + 0.05, true}}, D, impost, r2, top, yc, g2, [](double, double) { return true; });
-      rivoliBalcony(o, q, s, 0, depth, top, 1, 0);
+      rivoliBalcony(o, q, s, 0, depth, top, 1, 0); nightLight(*o.body, a0, q); if (o.fine != o.body) nightLight(*o.fine, b0, q);
     }
   }
   return st;

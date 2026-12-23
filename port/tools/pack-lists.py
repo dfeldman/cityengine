@@ -267,6 +267,7 @@ def main():
                 lists[f'{city}-basic'].add(rel); shared.discard(rel); lists[f'{city}-advanced'].discard(rel)
     if os.path.isfile(os.path.join(REPO, 'port/assets/poi/LICENSE.txt')):
         shared.add('port/assets/poi/LICENSE.txt')
+    shared |= {'port/assets/signs/letters.json'}  # the large name signs of both cities: also when no logged ride came by after they were added
     shared |= {'port/assets/credits/credits.html', 'docs/credits/paris-img2glb-statues.md'}  # the menu's credits page: no ride opens it
     lists['shared'] = shared
     for k in lists:

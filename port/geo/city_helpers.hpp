@@ -310,7 +310,7 @@ struct AfficheFace {  // render/affiches.ts:25
   std::string family; bool lit = true; double seed = 0, k = 0;
   std::optional<std::string> kind; std::optional<double> tilt, ax, az;
 };
-struct LampLight { double x = 0, z = 0, h = 0; std::optional<double> r, warm; };  // lamp-glow.ts:23
+struct LampLight { double x = 0, z = 0, h = 0; std::optional<double> r, warm; double part = 1; };  // lamp-glow.ts:23; part (port): how strong, of a street lamp
 struct ModelLight { std::array<double, 3> at{}; std::optional<double> r, warm; }; // models.ts:173 LAMP_LIGHTS entry
 // A model: `(b: MeshBuilder) => void` with its name and its LAMP_LIGHTS entry (hasLights = LAMP_LIGHTS.has(model))
 struct Model { std::string name; std::function<void(MeshBuilder&)> build; bool hasLights = false; std::vector<ModelLight> lights; };

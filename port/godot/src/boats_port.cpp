@@ -316,7 +316,7 @@ void BoatFleet::update(double dt, double x, double z, double fx, double fz) {
   m.drawnMaxV = std::max(m.drawnMaxV, m.drawn);
   static const bool LOG = envOn("GP_BOATLOG");
   if (LOG && (m.frames % 120) == 1) std::fprintf(stderr, "BOATLOG %s\n", tally().c_str());
-  if (LOG && (m.frames % 600) == 60) { for (const Impl::Lake& l : m.lakes) for (const OwnBoat& b : l.boats) std::fprintf(stderr, "BOATAT rowing %.0f,%.0f heading %.0f\n", b.x, b.z, b.heading * 57.3); for (const auto& t : m.lying) for (const OwnBoat& b : t.second) std::fprintf(stderr, "BOATLIES %s %.0f,%.0f\n", geo::boatfleet::nameOf(b.kind), b.x, b.z); }
+  if (LOG && (m.frames % 600) == 60) { for (const Impl::Lake& l : m.lakes) for (const OwnBoat& b : l.boats) std::fprintf(stderr, "BOATAT rowing %.0f,%.0f heading %.0f\n", b.x, b.z, b.heading * 57.3); for (const OwnHarbour& h : m.harbours) std::fprintf(stderr, "BOATHARB %s %zu, first %s %.0f,%.0f\n", h.key.c_str(), h.boats.size(), geo::boatfleet::nameOf(h.boats[0].kind), h.boats[0].x, h.boats[0].z); for (const auto& t : m.lying) for (const OwnBoat& b : t.second) std::fprintf(stderr, "BOATLIES %s %.0f,%.0f\n", geo::boatfleet::nameOf(b.kind), b.x, b.z); }
   if (LOG && (m.frames % 600) == 60) for (Impl::Path& p : m.paths) for (const rt::Boat& b : p.tr->boats) std::fprintf(stderr, "BOATAT %s %.0f,%.0f\n", b.kind.c_str(), b.x, b.z);   // where every one of them is
   if (LOG && (++m.frames % 120) == 0) for (Impl::Path& p : m.paths) {
     int best = -1; double bd = 1e18;

@@ -97,6 +97,14 @@ struct Pen {
 struct Light { double x, z, h, r; };
 struct Pier { double t0 = 0, t1 = 0; bool draw = true, closeL = false, closeR = false; };
 struct Out { MeshBuilder* body; MeshBuilder* fine; std::vector<Light>* lights; };
+TUNE(double, GAL_NIGHT_OUT, 0.30);   // how bright the arches' street side and the walk's inside are at night, of a monument's foot (landmarks/floodlights.hpp says how it is written)
+TUNE(double, GAL_NIGHT_IN, 0.16);
+/** the night's light on what was drawn since `from` for the front f: the lanterns inside, little outside */
+inline void nightLight(MeshBuilder& m, size_t from, const Frame& f, double out = GAL_NIGHT_OUT) {
+  if (m.uvs.size() < m.vertexCount() * 2) m.uvs.resize(m.vertexCount() * 2, 0);
+  for (size_t i = from; i < m.vertexCount(); i++) { if (m.colors[i * 4 + 3] == EMIT) continue; const double d = (m.positions[i * 3] - f.ax) * f.nx + (m.positions[i * 3 + 2] - f.az) * f.nz, up = std::fabs(m.normals[i * 3 + 1]), o = m.normals[i * 3] * f.nx + m.normals[i * 3 + 2] * f.nz;
+    m.uvs[i * 2] = -7020; m.uvs[i * 2 + 1] = d > -0.2 && o > -0.3 ? out : GAL_NIGHT_IN * (1 + 2.2 * up); }
+}
 using Ground = std::function<double(double t, double d)>;
 using Mine = std::function<bool(double t, double d)>;
 

@@ -44,7 +44,7 @@ void loadLibrary(const std::string& repo, const std::string& kit, const std::map
   }
 }
 
-static void fill(GenMesh& o, const geo::treekit::MeshData& m) {
+static void fill(GenMesh& o, const geo::treekit::MeshData& m, bool bark) {
   const size_t nv = m.positions.size();
   o.pos.resize(nv * 3); o.nrm.resize(nv * 3); o.uv.resize(nv * 2); o.col.resize(nv * 3);
   for (size_t i = 0; i < nv; i++) {  // Blender z-up (x, y, z) -> glTF (x, z, -y) -> the TS frame (x, z, y)
@@ -55,7 +55,7 @@ static void fill(GenMesh& o, const geo::treekit::MeshData& m) {
     o.col[i * 3] = (float)c[0]; o.col[i * 3 + 1] = (float)c[1]; o.col[i * 3 + 2] = (float)c[2];
   }
   o.idx.resize(m.indices.size() * 3);
-  for (size_t i = 0; i < m.indices.size(); i++) for (size_t c = 0; c < 3; c++) o.idx[i * 3 + c] = (int32_t)m.indices[i][c];
+  for (size_t i = 0; i < m.indices.size(); i++) for (size_t c = 0; c < 3; c++) o.idx[i * 3 + c] = (int32_t)m.indices[i][bark && c ? 3 - c : c];   // (treekit's tubes are wound the other way: unturned, a trunk showed the inside of its far wall)
 }
 
 bool generate(const GenIn& gi, GenTree& out) {
@@ -68,7 +68,7 @@ bool generate(const GenIn& gi, GenTree& out) {
     const std::string page = spec.has("leaves_page") ? spec["leaves_page"].s : std::string(gi.gen == 1 ? "fir" : "broad");
     out.barkTex = findTex(gi.texDir, "bark_" + key + "_diff_512_");
     out.leafTex = findTex(gi.texDir, std::string(conifer ? "needle_" : "leaf_") + page + "_atlas_");
-    for (size_t k = 0; k < 3 && k < bt.lods.size(); k++) { if (k < 2) geo::treefoot::round(bt.lods[k].bark, (uint64_t)gi.seed, k ? 0.55 : 1.0); fill(out.lod[k][0], bt.lods[k].bark); fill(out.lod[k][1], bt.lods[k].leaves); }
+    for (size_t k = 0; k < 3 && k < bt.lods.size(); k++) { if (k < 2) geo::treefoot::round(bt.lods[k].bark, (uint64_t)gi.seed, k ? 0.55 : 1.0); fill(out.lod[k][0], bt.lods[k].bark, true); fill(out.lod[k][1], bt.lods[k].leaves, false); }
     return true;
   } catch (...) { return false; }
 }

@@ -909,6 +909,7 @@ class Birds {
       std::vector<std::pair<const BirdSpec*, double>> v;
       if (kind == "cormorant" && !paris()) v.push_back({preset("cormorantSF"), 1});
       else for (const auto& kv : variantsOf(kind)) v.push_back({preset(kv.first), kv.second});
+      if (v.empty() || !v[0].first) { const BirdSpec* one = preset(kind); if (!one) continue; v = {{one, 1}}; }   // (a colony bird asked for by GP_BIRD has no variants)
       const double fseed = (double)((int32_t)(seed ^ 0x9e3779b9u)) + i;
       out.emplace_back(v[0].first, hx, hz, fseed, std::move(world), -1, v);
     }

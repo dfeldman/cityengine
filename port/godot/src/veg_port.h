@@ -285,7 +285,10 @@ class Assets {
         }
         const size_t ni = hasI ? I.size() : nv;
         ia.resize((int64_t)ni);
-        for (size_t i = 0; i < ni; i++) ia.set((int64_t)i, hasI ? (int32_t)I[i] : (int32_t)i);
+        // our own tree files have their bark wound the wrong way (treekit's tubes): a part whose faces look against its own normals is turned, or its near side is not drawn
+        long out_ = 0, in_ = 0; if (cn == 3 && N.size() >= nv * 3) for (size_t i = 0; i + 2 < ni; i += 3) { const size_t A = hasI ? (size_t)I[i] : i, B = hasI ? (size_t)I[i + 1] : i + 1, D = hasI ? (size_t)I[i + 2] : i + 2; if (std::max(A, std::max(B, D)) >= nv) continue; const double* p = &P[A * 3]; const double *q = &P[B * 3], *r = &P[D * 3], *m = &N[A * 3], u[3] = {q[0] - p[0], q[1] - p[1], q[2] - p[2]}, w[3] = {r[0] - p[0], r[1] - p[1], r[2] - p[2]}; ((u[1] * w[2] - u[2] * w[1]) * m[0] + (u[2] * w[0] - u[0] * w[2]) * m[1] + (u[0] * w[1] - u[1] * w[0]) * m[2] >= 0 ? out_ : in_)++; }
+        const bool turn = in_ > out_ * 4;   // (cards, half and half, stay as they are)
+        for (size_t i = 0; i < ni; i++) { const size_t k = turn && i / 3 * 3 + 2 < ni && i % 3 ? i / 3 * 3 + 3 - i % 3 : i; ia.set((int64_t)i, hasI ? (int32_t)I[k] : (int32_t)k); }
         Array arr; arr.resize(Mesh::ARRAY_MAX);
         arr[Mesh::ARRAY_VERTEX] = pa; arr[Mesh::ARRAY_NORMAL] = na; arr[Mesh::ARRAY_TEX_UV] = ua; arr[Mesh::ARRAY_COLOR] = ca; arr[Mesh::ARRAY_INDEX] = ia;
         am->add_surface_from_arrays(Mesh::PRIMITIVE_TRIANGLES, arr);

@@ -165,7 +165,7 @@ inline bool part(const Json& p, const Host& H, double ax, double az, double bear
 
   if (kind == "wall") {
     double d = o0; const double R = num(p, "round", 0), A = num(p, "arc", 0);
-    if (shape != "none") { const double th = num(p, "thick", 0.16), bw = num(p, "wide", W + 2 * pad + (shape == "round" ? T * 0.6 : 0)), bh = num(p, "high", T + 2 * pad); Frame g = f; g.y += y - (bh - T) / 2; const auto q = outline(shape, bw, bh); B.board(g, q, o0, o0 + th, board, edge, free);
+    if (shape != "none") { const double th = num(p, "thick", 0.16), bw = num(p, "wide", W + 2 * pad + (shape == "round" ? T * 0.6 : 0)), bh = num(p, "high", T * (shape == "arch" ? 1.35 : 1) + 2 * pad); Frame g = f; g.y += shape == "arch" ? y - pad : y - (bh - T) / 2; const auto q = outline(shape, bw, bh); B.board(g, q, o0, o0 + th, board, edge, free);
       if (free) for (double e : {-1.0, 1.0}) B.box(f, e * bw * 0.36 - 0.13, e * bw * 0.36 + 0.13, -0.3, y - (bh - T) / 2 + 0.1, o0 + th * 0.2, o0 + th * 0.8, steel);
       if (p.find("border")) B.border(g, q, 0.05, 0.07, o0 + th + 0.03, rim, code(mode, 1.3));
       if (p.find("bulbs")) for (size_t i = 0; i < q.size(); i++) { const V2 a = q[i], e = q[(i + 1) % q.size()]; auto in = [&](const V2& s) { return g.at(s[0] * (1 - 0.12 / std::max(0.2, bw / 2)), bh / 2 + (s[1] - bh / 2) * (1 - 0.12 / std::max(0.2, bh / 2)), o0 + th); }; B.bulbs(in(a), in(e), f.n(), bulbC, code("chase", 1.4), run); }
@@ -194,7 +194,7 @@ inline bool part(const Json& p, const Host& H, double ax, double az, double bear
     B.bar(g.at(-W / 2, base + rise * 0.6, -set - 0.14), g.at(W / 2, base + rise * 0.6, -set - 0.14), 0.08, steel);
   } else if (kind == "blade") {
     const double h = hs[0], step = num(p, "step", letters3d::SPACE_VERT), wide = num(p, "wide", h * 1.7), th = num(p, "thick", 0.35), so = num(p, "off", 0.35); const bool turned = p.find("turned") != nullptr;
-    double col = 0; if (!tx.empty()) { if (turned) col = lw[0]; else { col = -(step - 1) * h; for (uint32_t c : tx[0]) col += (c == ' ' ? 0.6 : 1) * step * h; } }
+    double col = 0; if (!tx.empty()) { if (turned) col = lw[0]; else { col = -(step - 1) * h; for (uint32_t c : tx[0]) col += (c == ' ' ? 0.6 : c == '\'' || c == 0x2019 ? 0 : 1) * step * h; } }
     const std::vector<std::string> head = lines(p, "head"), foot = lines(p, "foot"); const double sm = num(p, "small", h * 0.42); const double hx = head.size() * sm * 1.6, fx = foot.size() * sm * 1.6;
     const double tip = shape == "point" || shape == "step" || shape == "disc" ? wide * 0.6 : shape == "round" ? wide * 0.3 : 0, high = std::max(num(p, "high", 0), col + 2 * pad + tip * 1.4 + hx + fx), s0 = o0 + so; const double mid = pad + tip * 0.4 + fx + col / 2;
     const auto q = outline(shape == "disc" ? "rect" : shape, wide, high);

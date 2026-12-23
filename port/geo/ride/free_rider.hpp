@@ -59,6 +59,7 @@ TUNE(double, LEVEL_GAP, 2.2);   // metres: a street further over or under is ano
 struct CamRig { double back, up, ahead, aim; };
 inline CamRig CAM_CLOSE{3.4, 1.95, 7, 1.45}, CAM_FAR{7.5, 3.5, 9, 1.9};
 TUNE_AT(CAM_CLOSE, back); TUNE_AT(CAM_CLOSE, up); TUNE_AT(CAM_CLOSE, ahead); TUNE_AT(CAM_CLOSE, aim); TUNE_AT(CAM_FAR, back); TUNE_AT(CAM_FAR, up); TUNE_AT(CAM_FAR, ahead); TUNE_AT(CAM_FAR, aim);   // the close view and the far one: metres behind, up, how far ahead it looks and how high
+TUNE(double, CAM_FLOOR, 0.45); TUNE(double, MAP_WINS, 2.5);   // metres: the camera over the ground at least; the ride graph's height off the map's street by less than this is an error, by more a deck
 TUNE(double, CAM_CLEAR_S, 2); TUNE(double, CAM_CLEAR_MOST_S, 30); TUNE(double, CAM_FORGET_S, 60); TUNE(double, CAM_EASE, 3.2); TUNE(double, CAM_BLOCK_S, 0.12); TUNE(double, CAM_PROBE, 0.35); TUNE(double, CAM_SKIN, 0.35); TUNE(double, CAM_HEAD, 1.5); TUNE(double, CAM_TIGHT, 1.1);
 
 struct MovingBox { sim::Box box; double vx = 0, vz = 0; };
@@ -93,9 +94,10 @@ class FreeCamera {
     { const Vec3 far = eye; double p = std::min(pull, upTo); auto put = [&] { eye = {head.x + (far.x - head.x) * p, head.y + (far.y - head.y) * p, head.z + (far.z - head.z) * p}; }; put(); while (p > 0 && w.blocks(eye.x, eye.y, eye.z)) { p = p > 0.06 ? p - 0.05 : 0; pull = p; put(); } if (!headIn && w.blocks(eye.x, eye.y, eye.z)) insideS += dt;
       const double off = p * std::sqrt((far.x - head.x) * (far.x - head.x) + (far.y - head.y) * (far.y - head.y) + (far.z - head.z) * (far.z - head.z)); roomy = off > CAM_TIGHT * 1.6 ? roomy + dt : 0; if (off < CAM_TIGHT) tight = true; else if (roomy > CAM_CLEAR_S / 2) tight = false;
       const int now = seen(); if (now != wasSeen) { if (wasSeen >= 0 && !picked) changes++; wasSeen = now; } }   // (tight: so near the head that only the rider's own eyes will do)
+    { const double low = w.floorAt(eye.x, eye.y, eye.z) + CAM_FLOOR; if (eye.y < low) { eye.y = low; lifts++; } }   // the last guard, whatever went wrong before: never under the ground
     target = {at.x + fx * r.ahead, aimY + r.aim, at.z + fz * r.ahead}; k_ = k;
   }
-  bool tight = false, picked = false; int wasSeen = -1; double roomy = 0; long changes = 0;   // changes: of what is drawn, but for those asked for
+  bool tight = false, picked = false; int wasSeen = -1; double roomy = 0; long changes = 0, lifts = 0;   // changes: of what is drawn, but for those asked for
   int seen() const { return tight ? 0 : view; }   // what to draw
   double back() const { return CAM_CLOSE.back + (CAM_FAR.back - CAM_CLOSE.back) * k_; }
  private:
@@ -120,6 +122,7 @@ class FreeRider {
   struct Stats { long hits = 0, falls = 0, seats = 0, searches = 0, notFound = 0, backs = 0, walks = 0, handovers = 0, reverts = 0, rescues = 0; double personS = 0, joinS = 0, stuckMax = 0, airMax = 0; } stats;
 
   FreeRider(Navigator& n, const RideGraph& g, RiderFrame& f, FreeWorld& w) : nav(n), rides(g), frame(f), world(w), grid(rideGrid(g.columns)) { w.open = [this](double px, double pz, double py, double shrink, double widest) { return onStreet(px, pz, py, shrink, widest); };
+    w.covered = [this](double px, double pz, double py) { for (const Raised& r : raised) { if (!r.in) continue; const double dx = r.bx - r.ax, dz = r.bz - r.az, L2 = dx * dx + dz * dz, u = L2 > 0 ? std::clamp(((px - r.ax) * dx + (pz - r.az) * dz) / L2, 0.0, 1.0) : 0, q = r.ya + (r.yb - r.ya) * u; if (std::hypot(px - r.ax - dx * u, pz - r.az - dz * u) < r.half + 1 && py > q - 1 && py < q + 6) return true; } return false; };
     w.level = [this](double px, double pz, double most, double& y) { bool got = false; for (const Raised& r : raised) { const double dx = r.bx - r.ax, dz = r.bz - r.az, L2 = dx * dx + dz * dz, u = L2 > 0 ? std::clamp(((px - r.ax) * dx + (pz - r.az) * dz) / L2, 0.0, 1.0) : 0; if (std::hypot(px - r.ax - dx * u, pz - r.az - dz * u) > r.half) continue; const double q = r.ya + (r.yb - r.ya) * u + pastEnd(r.ax, r.az, r.bx, r.bz, r.ya, r.yb, px, pz); if (q <= most && (!got || q > y)) { y = q; got = true; } } return got; }; }
   bool person() const { return mode == Person; }
   /** the Navigator on a piece as good as upright (Salesforce Park's lift: 18 m up in 2) */
@@ -303,11 +306,13 @@ class FreeRider {
     for (long a = std::max(0L, x0); a <= std::min(grid.nx - 1, x1); a++) for (long b = std::max(0L, z0); b <= std::min(grid.nz - 1, z1); b++) { const long cell = b * grid.nx + a; for (uint32_t q = grid.start[cell]; q < grid.start[cell + 1]; q++) {
       const size_t i = grid.seg[q]; const double ax = c.px[i - 1], az = c.pz[i - 1], bx = c.px[i], bz = c.pz[i]; if (std::min(ax, bx) > px + R || std::max(ax, bx) < px - R || std::min(az, bz) > pz + R || std::max(az, bz) < pz - R) continue; fn(i, ax, az, bx, bz); } }
   }
-  struct Raised { double ax, az, bx, bz, ya, yb, half; }; std::vector<Raised> raised; double raisedX = 1e18, raisedZ = 0;
+  struct Raised { double ax, az, bx, bz, ya, yb, half; bool in; }; std::vector<Raised> raised; double raisedX = 1e18, raisedZ = 0;
   void raise() {   // the decks and tunnels near, once every few metres
     if (std::hypot(x - raisedX, z - raisedZ) < 8) return; raisedX = x; raisedZ = z; raised.clear(); const RideColumns& c = rides.columns;
-    segments(x, z, 45, [&](size_t i, double ax, double az, double bx, double bz) { const size_t ei = edgeOfPoint(c, i); const RideEdge* e = rides.findEdge((Id)c.ids[ei]); if (!e || !e->hasHeights) return; const size_t j = i - c.pOff[ei]; if (j >= e->heights.size()) return; auto off = [&](double px, double pz, double h) { return !heightAt || std::fabs(heightAt(px, pz) - h) > 0.8; };
-      if (e->bridge || e->tunnel || e->passage || off(ax, az, e->heights[j - 1]) || off(bx, bz, e->heights[j]) || off((ax + bx) / 2, (az + bz) / 2, (e->heights[j - 1] + e->heights[j]) / 2)) raised.push_back({ax, az, bx, bz, e->heights[j - 1], e->heights[j], std::max(1.0, (std::isfinite(e->width) ? e->width : 2) / 2 + 0.3)}); });
+    segments(x, z, 45, [&](size_t i, double ax, double az, double bx, double bz) { const size_t ei = edgeOfPoint(c, i); const RideEdge* e = rides.findEdge((Id)c.ids[ei]); if (!e || !e->hasHeights) return; const size_t j = i - c.pOff[ei]; if (j >= e->heights.size()) return; auto off = [&](double px, double pz, double h) { if (!heightAt) return true; const double T = heightAt(px, pz); if (std::fabs(T - h) <= 0.8) return false;
+        if (std::fabs(T - h) < MAP_WINS) { const FreeGround g = world.ground(px, pz, T + 0.2); if (g.ok && g.street && !g.deck && std::fabs(g.y - T) < 0.3) return false; }   // the map has a street on the ground just here: the ride graph's own height is off (Taylor Street, 1.5 m at a joint)
+        return true; };
+      if (e->bridge || e->tunnel || e->passage || off(ax, az, e->heights[j - 1]) || off(bx, bz, e->heights[j]) || off((ax + bx) / 2, (az + bz) / 2, (e->heights[j - 1] + e->heights[j]) / 2)) raised.push_back({ax, az, bx, bz, e->heights[j - 1], e->heights[j], std::max(1.0, (std::isfinite(e->width) ? e->width : 2) / 2 + 0.3), e->tunnel || e->passage}); });
   }
   bool onStreet(double px, double pz, double py, double shrink, double widest) const {
     const RideColumns& c = rides.columns; bool yes = false; segments(px, pz, 8, [&](size_t i, double ax, double az, double bx, double bz) {
