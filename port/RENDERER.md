@@ -41,11 +41,12 @@ Measured on the owner's MacBook (1512 x 982, central Paris, riding by itself, ci
 | Old C++ renderer | 4.1 | 245 |
 | New, everything on | 24.1 | 41 |
 | New, reflections of the city off | 20.1 | 50 |
-| New, bounced light off | 3.6 | 275 |
 
-So the new renderer is **not faster than the old C++ one yet**. Everything except the bounced light together costs less than the old renderer. The bounced light costs some 20 ms, apparently more in *reading* the measuring points at every pixel than in the rays. That is being worked on; the target is under 8 ms. The picture is new, so any price at all buys something the old one did not have.
+So the new renderer is **not faster than the old C++ one**: on these runs it takes several times as long. The numbers are rough: runs differ by a few ms, and a faster build rides through a city that has loaded less, which flatters it.
 
-**Why this method can be fast at all.** The cost of a ray depends on how many cells it crosses, not on how many triangles the city has. Bounced light is spread over many frames and shared by all pixels near a point. And reflections and far shadows need no second drawing of the city.
+Where the time goes is **not known yet**. An earlier version of this page blamed the bounced light, from a run with it switched off that took 3.6 ms. That was wrong: with the switch off most of the city was not drawn at all (a bug). With the bounced light's reading or writing taken out properly, the frame takes about as long as before. A fairer test (standing still, city loaded, time per drawing step) is being made. The target is under 8 ms.
+
+**Why this method should be able to be fast.** The cost of a ray depends on how many cells it crosses, not on how many triangles the city has. Bounced light is spread over many frames and shared by all pixels near a point. And reflections and far shadows need no second drawing of the city.
 
 **Why the old browser game was slow** is a different matter: there the processor was the limit, preparing thousands of draws in JavaScript. The C++ engine had solved that before this renderer.
 
@@ -54,7 +55,7 @@ All in Settings > Graphics and on the command line (`godot/src/quality.h`):
 
 | Switch | What it does |
 |---|---|
-| `--q.rayBounce=0` | no bounced light: flat sky light instead |
+| `--q.rayBounce=0` | meant to give flat sky light instead of bounced light; at present it empties the picture (bug) |
 | `--q.rayMirrors=0` | mirrors show the sky only |
 | `--q.rayMirrorFar=0` | mirrors show the city only within 30 m |
 | `--q.rayShadows=0..3` | how many shadow pictures |

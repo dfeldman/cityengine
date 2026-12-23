@@ -260,7 +260,7 @@ inline void concordeGatePier(MeshBuilder& out, const Fit&) {  // :213
   monuments::horseman(out, 0, pedestal(out, GP_w, GP_d, GP_h), 0, -PI / 2, {0.84, 0.81, 0.74}, 1, true);
 }
 inline void marlyPedestal(MeshBuilder& out, const Fit&) {  // :217
-  const Rgb MARLY_STONE{0.6, 0.62, 0.67};
+  const Rgb MARLY_STONE{0.70, 0.67, 0.60};   // (the TS's 0.6, 0.62, 0.67 reads as glass here)
   const double MARLY_SINK = 0.5;
   struct Part { double sx, sz, top; };
   const Part parts[7] = {{2.8, 3.9, 0.45}, {2.6, 3.7, 1.7}, {2.45, 3.5, 1.95}, {2.2, 3.2, 5.15}, {2.45, 3.45, 5.75}, {2.8, 3.8, 6.15}, {2.3, 3.2, 6.6}};

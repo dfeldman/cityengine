@@ -279,6 +279,7 @@ int lmLook(float sid, vec3 paint, bool monument, bool stony, vec3 gx, vec3 gy, i
   if (s == 0) {
     if (!monument) return 0;
     if (paint.r > 0.6 && paint.b < 0.45 * paint.r && paint.g > 0.66 * paint.r && paint.g < 0.86 * paint.r) { lmMetal(m, lean, gx, gy, paint); return 1; }
+    if (paint.g > 1.08 * paint.r && paint.g > 1.08 * paint.b && L > 0.12 && L < 0.36 && sat < 0.45) { lmMetal(m, lean, gx, gy, paint); return 1; }   // bronze is greenest in the green, a window is not
     if (cool > 1.03 && L > 0.125 && (L < 0.34 || (cool > 1.10 && L < 0.62)) && sat < 0.5 && paint.g > 0.92 * paint.r && abs(lUp) < 0.93) {   // a window, or slate, lead or iron of the same colour: the shape tells
       if (min(lS.x, lS.y) < LM_PANE_LEAST) { lmMetal(m, lean, gx, gy, paint); return 1; }
       if (abs(lUp) < LM_PANE_LEAN && !lBent) return 2;
