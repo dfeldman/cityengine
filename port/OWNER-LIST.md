@@ -60,3 +60,5 @@ Tick when seen right in a picture. Pictures: build/live/owner/*.webp (on the Mac
 - [ ] F8 Golden Gate Bridge from the saddle: fine striped shimmer on the roadway, no cars or people, bare deck; Marin's cliffs look like cut steps (bridges, land)
 - [ ] F9 Ocean Beach: the trail across the sand is a dark asphalt line; should be trodden sand (ground)
 - [ ] F10 Narrow alley near 37.7896,-122.4079 almost black at noon from the saddle; sleeves of the pink rider swollen in first person (light, clothes)
+- [ ] F11 Owner: "The hands are purple?": in first person the sleeves cover the hands, no skin, cuffs closed (clothes; perhaps from the mending of 23 Dec)
+- [ ] F12 Owner: "It would be nice if transit were actually faster than biking": streetcars, cable cars, buses, metro, trams, ferries: door to door faster than 150 W on the bike when aboard (after the tram helper)
