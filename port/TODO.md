@@ -1,3 +1,39 @@
+# To do, new renderer (branch port-traced). Written 23 December 2026, evening, before the usage limit
+
+Details per subject: build/live/notes/*.md (not in git, on the Mac). Everything decided and found: CHECKLIST.md. Differences to bikenyc: LOOK-NOTES.md.
+
+## 1. Collect the long jobs
+- ml1, one after another (log /scratch/bh/evening.txt, "END" when over; while /scratch/ce/game/gpu-busy exists no game or studio starts there; if END is there and the file still is, delete it and run `mlmode off`):
+  - statue and fountain models: /scratch/bh/photo-batch.txt, meshes /scratch/bh/raw; then notes/statues.md "Fit and check"
+  - building parts test: /scratch/ce/spike/jobs/DONE and gpu.txt; then the buildings spike goes on
+  - FLUX, 80 pictures: /scratch/bh/flux/out, log.txt; surface textures (notes/materials.md 3) and 48 posters and billboards without words (CHECKLIST: headlines in our fonts, atlas by tools/affiches, backlit at night)
+- Rented machine (address: build/live/rent): 19 tour films, /scratch/ce/films-*.txt and /scratch/ce/game/soak/films/<city>-<tour>/f*.jpg with time and place on each. Fetch, make mp4 (ffmpeg on the Mac, 10 a second) and contact sheets, look through for faults, send the owner the films
+- Mac: long rides build/live/me/soak.txt; all tests build/live/me/check.txt (worktree ../port-test, remove afterwards; landmarks_test did not compile there only because geo/wall_taken.hpp was not yet committed)
+
+## 2. Helpers at work when this was written (each writes a note and reports)
+facade parts (haus) | facade styles and detail (odds) | colonnades, thin arcades, flickering plazas and glass (arcades) | fountains, first 48.869214,2.309089 (fountains) | empty land (land) | torn clothes (clothes) | landmarks, Louvre, cemeteries (materials) | bridges, quay walls, tunnels, floating cars, no motorways (bridges) | plants and street furniture (greens) | people and animals pictures
+
+## 3. Next helpers
+1. Shops (notes/shops.md): Fisherman's Wharf doubled signs, old rooms in landmark models, streaks behind glass, pharmacy cross, Paris at night
+2. Posters and billboards, once the pictures are there
+3. Roads (notes/roads.md): Powell St track and sunk car, skid marks and grates, Lombard's edge
+4. Walls (notes/walls.md): bike stuck at a wall, landmarks whose walls differ from the map, park railings
+5. Play test (notes/play.md): metro, tram, funicular, streetcar; Ferry Building camera
+6. Colonnade system, boats, statues still without a model
+
+## 4. Main
+- A new ~/CityRide (tools/try-build.sh) once the tree compiles and Paris and San Francisco look right; tell the owner time and what to look for: C key, set-back windows, walls that stop the bike, tracks, ground resistance
+- C key, menu bar, map jump buttons: try them; sign fix on a long ride
+- Speed on the Mac (owner, 23 December: fine): facades detail, rain, rayScans
+- Linux, iOS and web builds; dusk and night look-over; RENDERER.md; final test run
+
+## 5. For the owner
+- Statues by Landowski (Montaigne, Briand, Edward VII) and the Hunyuan licence, before a public release
+- Fonts for large 3D lettering; somebody who reads Chinese for the signs
+
+---
+# Older list
+
 # To do: C++ port (paused by the owner 2026-12-22, about 17:30)
 
 Aim: feature parity with the TypeScript game (no Grand Theft Bicycle), then measure the browser build with everything on; if it is fast enough, C++ becomes the primary version.
