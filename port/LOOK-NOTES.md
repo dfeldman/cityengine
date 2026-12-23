@@ -76,3 +76,12 @@ Matters more for us than for them: they show the rider only here, we show him th
 - [ ] Across the road: five houses in a row, all different (dark brick with fire stairs, white painted cast iron, brown stone), a dark blue corner bar with gold letters, white parasols and a red and white one over a food cart, a waiting group at the crossing.
 - [ ] Lamps lit by day with a warm globe.
 - Their fault, do not copy: orange sparks beside the small brick house, probably a neon sign breaking up at a distance. OUR neon and glowing signs must fade to a plain soft colour far away: check at 60 to 150 m.
+
+## Shop interior that belongs to its shop (the owner: "the inside is coordinated with the shop type and window decoration")
+- [ ] One THEME per shop decides everything: Thai lunch place = red door and window frames, red benches inside, black and white tiled floor, white tiles under the window, white script name on the glass with "Lunch & Catering" below, OPEN neon, framed menu on the pier, hygiene card on the door. Next door: yellow room, long tables and wire chairs, wood floor, dark blue base, the same purple event poster three times on the glass.
+- [ ] Depth in layers: right behind the glass a few separate things (a pedestal table with cloth, candle and glasses; one black hanging lamp, lit; a small plant on the sill), then the room as a picture with depth. The near things hide where the picture is weak. (Theirs smears too, at the right side and round the chairs: same method as ours, better hidden.)
+- [ ] The room is LIT brighter than the street in shade: warm wall, ceiling strips. Glass almost clear when seen square on, faint sky at a slant. So a room reads from 5 m by day.
+- [ ] Two clay pots with small clipped shrubs either side of the door; a box fan over the door; three gooseneck lamps over the yellow sign.
+- [ ] Paving: grey granite slabs in shifted rows, each its own tone from blue-grey to pinkish, fine grain, dark stains.
+- Their faults: name lettering runs over a poster (right window). Ours: one zone each for name, posters and stickers.
+- Idea, not decided: a passer-by's remark as a caption at the foot of the screen ("What, you waitin' for an invitation?"). Fits our no-sound rule.
