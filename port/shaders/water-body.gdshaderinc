@@ -2,15 +2,15 @@
 // Shared by water-material.gdshaderinc (the water) and boat-water.gdshader (the square round a boat): place and uniforms only, so the two always match. Colours as on a display (sRGB), numbers for port/tune/shaders.conf (shader.water-body.<NAME>).
 // Include after bjs-common.gdshaderinc (tr_*); in fragment() only.
 uniform vec2 waterKind;   // 0 the Seine, 1 the Bay; the height of its surface: whatever lies higher is a pond or a canal
-const float RIVER_R = 0.285; const float RIVER_G = 0.305; const float RIVER_B = 0.225;
-const float SILT_R = 0.400; const float SILT_G = 0.375; const float SILT_B = 0.275;      // along the quays and banks
-const float BAY_R = 0.165; const float BAY_G = 0.255; const float BAY_B = 0.265;
-const float SHOAL_R = 0.300; const float SHOAL_G = 0.345; const float SHOAL_B = 0.295;   // the Bay along the shore
-const float POND_R = 0.180; const float POND_G = 0.215; const float POND_B = 0.120;
+const float RIVER_R = 0.285, RIVER_G = 0.305, RIVER_B = 0.225;
+const float SILT_R = 0.400, SILT_G = 0.375, SILT_B = 0.275;      // along the quays and banks
+const float BAY_R = 0.165, BAY_G = 0.255, BAY_B = 0.265;
+const float SHOAL_R = 0.300, SHOAL_G = 0.345, SHOAL_B = 0.295;   // the Bay along the shore
+const float POND_R = 0.180, POND_G = 0.215, POND_B = 0.120;
 const float SILT_REACH = 11.0;    // m from the bank over which it clears; the Bay three times that
 const float SILT_FAR = 450.0;     // m from the eye beyond which no banks are looked for
 const float CLOUDS = 0.16;        // how much the drifting patches darken and lighten it
-const float RIVER_MIRROR = 0.72; const float BAY_MIRROR = 0.55; const float POND_MIRROR = 0.86;   // the most it reflects, seen flat: what waves too small to draw leave of it
+const float RIVER_MIRROR = 0.72, BAY_MIRROR = 0.55, POND_MIRROR = 0.86;   // the most it reflects, seen flat: what waves too small to draw leave of it
 
 bool water_pond(vec3 p) { return p.y > waterKind.y + 0.4; }
 float water_most(vec3 p) { return water_pond(p) ? POND_MIRROR : waterKind.x > 0.5 ? BAY_MIRROR : RIVER_MIRROR; }

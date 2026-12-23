@@ -165,9 +165,21 @@ struct BoatFleet::Impl {
   int adoptedBoats = 0; double adoptMax = 0;
 };
 
+/** which water this is and how high it stands (water_kind.h): the sea's level, or the Seine's where its middle line crosses the first of these tiles that has it */
+static void whichWater(const geo::CityData& cd) {
+  WATER_BAY = cd.regionId == "san-francisco" ? 1.f : 0.f; WATER_TOP = 1e5f;
+  if (cd.regionId != "paris") { if (cd.index["sea"].type == geo::Json::Num) WATER_TOP = (float)cd.index["sea"].n; return; }
+  try {
+    const geo::Json rj = geo::Json::parse(geo::cityReadFile(cd.root + "/public/cities/" + cd.city + "/v3/river.json")); const auto& q = rj["points"].a; const size_t n = q.size() / 2;
+    for (int k = 0; k < 9 && n; k++) {
+      const size_t i = n * (size_t)(k * 4 % 9 + 1) / 11; const double x = q[i * 2].n, z = q[i * 2 + 1].n; const geo::TileData* t = cd.tileAt(std::to_string((int)std::floor(x / cd.TILE)) + "_" + std::to_string((int)std::floor(z / cd.TILE)));
+      if (t) for (const geo::TileArea& a : t->areas) if (a.kind == "water" && a.level && geo::boats::inside(a.ring, x, z)) { WATER_TOP = (float)*a.level; return; }
+    }
+  } catch (const std::exception&) {}
+}
 BoatFleet::BoatFleet(Node3D* parent, gp::GroundMats* mats, const geo::CityData& cd) : I(new Impl()) {
   Impl& m = *I; m.parent = parent; m.mats = mats; m.TILE = cd.TILE; m.city = cd.city;
-  m.on = gq::cfg().boats && !envOn("GP_NOBOATS");
+  m.on = gq::cfg().boats && !envOn("GP_NOBOATS"); whichWater(cd); if (envOn("GP_BOATLOG")) std::fprintf(stderr, "BOATWATER bay %.0f, level %.2f\n", WATER_BAY.load(), WATER_TOP.load());
   if (!m.on) return;
   m.root = memnew(Node3D); m.root->set_name("river_traffic"); parent->add_child(m.root);
   if (ownBoats()) { m.own.reset(new OwnBoats()); m.own->start(); }
@@ -202,16 +214,17 @@ BoatFleet::BoatFleet(Node3D* parent, gp::GroundMats* mats, const geo::CityData& 
   Impl* mp = &m;
   const int dense = std::getenv("GP_BOATDENSE") ? std::atoi(std::getenv("GP_BOATDENSE")) : 0;  // test aid: this many boats on the path (so one is over loaded water)
   m.worker = std::thread([mp, specs = std::move(specs), cap, dense]() mutable {
-    int left = cap;
-    for (Spec& s : specs) {
-      if (left <= 0) break;
-      auto tr = std::make_unique<rt::Traffic>(s.pts, s.fleet, true, dense);
-      if ((int)tr->boats.size() > left) tr->boats.resize((size_t)left);  // mobile: fewer movers (the cap is across all paths)
-      left -= (int)tr->boats.size();
-      Impl::Path p; p.tr = std::move(tr); p.name = s.name;
-      for (rt::Boat& b : p.tr->boats) { if (ownBoats() && (b.kind == "sailboat" || ownKind(b.kind, b.bodyL * 2, 0) >= 0)) { p.packed.push_back({}); b.body = geo::MeshBuilder(); b.wake = geo::MeshBuilder(); continue; } p.packed.push_back({gp::pack(b.body, true), gp::pack(b.wake, false)}); b.body = geo::MeshBuilder(); b.wake = geo::MeshBuilder(); }  // (packed here: the main thread only uploads)
-      mp->total += (int)p.tr->boats.size();
-      mp->paths.push_back(std::move(p));
+    // our own bodies are instances and cost nothing here; the others are dealt out one a path a round until `cap` are given (mobile: fewer movers), so no path goes without
+    std::vector<std::unique_ptr<rt::Traffic>> trs; std::vector<std::vector<char>> keep; size_t most = 0; int left = cap;
+    const auto ours = [](const rt::Boat& b) { return ownBoats() && (b.kind == "sailboat" || ownKind(b.kind, b.bodyL * 2, 0) >= 0); };
+    for (Spec& s : specs) { trs.push_back(std::make_unique<rt::Traffic>(s.pts, s.fleet, true, dense)); keep.emplace_back(trs.back()->boats.size(), 0); most = std::max(most, keep.back().size()); }
+    for (size_t r = 0; r < most; r++) for (size_t k = 0; k < trs.size(); k++) if (r < keep[k].size()) { if (ours(trs[k]->boats[r])) keep[k][r] = 1; else if (left > 0) { keep[k][r] = 1; left--; } }
+    for (size_t k = 0; k < trs.size(); k++) {
+      auto& bs = trs[k]->boats; size_t w = 0; for (size_t i = 0; i < bs.size(); i++) if (keep[k][i]) { if (w != i) bs[w] = std::move(bs[i]); w++; } bs.resize(w); if (!w) continue;
+      Impl::Path p; p.tr = std::move(trs[k]); p.name = specs[k].name;
+      for (rt::Boat& b : p.tr->boats) { if (ours(b)) p.packed.push_back({}); else p.packed.push_back({gp::pack(b.body, true), gp::pack(b.wake, false)}); b.body = geo::MeshBuilder(); b.wake = geo::MeshBuilder(); }
+      if (envOn("GP_BOATLOG")) { std::string l; for (const rt::Boat& b : p.tr->boats) l += " " + b.kind + (ours(b) ? "*" : ""); std::fprintf(stderr, "BOATPATH %s:%s\n", p.name.c_str(), l.c_str()); }
+      mp->total += (int)p.tr->boats.size(); mp->paths.push_back(std::move(p));
     }
     mp->built = true;
   });

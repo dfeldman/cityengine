@@ -34,17 +34,17 @@ Windows, car paint, water and wet roads send one ray through the grid and show w
 Scanned materials (CC0) with their relief, rooms behind glass, lamps (the nearest 30 or so), haze in the colour of the sky, an eye that adapts to light and dark, a soft glow, and the film curve.
 
 ## Speed
-Measured on the owner's MacBook (1512 x 982, central Paris, riding by itself, city fully loaded, 2026-12-23):
+Measured on the owner's MacBook, 1512 x 982, standing still, city fully loaded, a picture checked for each (2026-12-23; one session, and the Mac slows by up to 20 % as it warms up):
 
-| | ms a frame | frames a second |
+| Place in Paris | Old C++ renderer | New renderer |
 |---|---|---|
-| Old C++ renderer | 4.1 | 245 |
-| New, everything on | 24.1 | 41 |
-| New, reflections of the city off | 20.1 | 50 |
+| a street | 8.2 ms | 24 ms |
+| Pont Alexandre III | 9.5 ms | 25 to 31 ms |
+| Luxembourg garden | 8.4 ms | 21 ms |
 
-So the new renderer is **not faster than the old C++ one**: on these runs it takes several times as long. The numbers are rough: runs differ by a few ms, and a faster build rides through a city that has loaded less, which flatters it.
+So the new renderer is **not faster than the old C++ one**: it takes two and a half to three times as long. Rough shares at the bridge: triangles 10 ms (5 to 8 million a frame, among them distant facades drawn in full detail), 4x edge smoothing 5, the light's own code 7, materials 6. Earlier versions of this page gave 4.1 ms for the old renderer and blamed the bounced light: both came from unfair runs.
 
-Where the time goes is **not known yet**. An earlier version of this page blamed the bounced light, from a run with it switched off that took 3.6 ms. That was wrong: with the switch off most of the city was not drawn at all (a bug). With the bounced light's reading or writing taken out properly, the frame takes about as long as before. A fairer test (standing still, city loaded, time per drawing step) is being made. The target is under 8 ms.
+First target: 12 ms, a steady 60 frames a second on a warm Mac. Then towards the old renderer's speed.
 
 **Why this method should be able to be fast.** The cost of a ray depends on how many cells it crosses, not on how many triangles the city has. Bounced light is spread over many frames and shared by all pixels near a point. And reflections and far shadows need no second drawing of the city.
 

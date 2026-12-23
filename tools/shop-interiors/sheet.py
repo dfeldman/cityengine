@@ -7,7 +7,7 @@ def comp(p,ls):
     for l in ls: b.alpha_composite(Image.open(f'{d}/{p}_{l}.png').convert('RGBA'))
     return b.convert('RGB')
 for p in sys.argv[4:]:
-    hall=any(k in p for k in('mall','lobby','theatre')); h=int(w*(8.5/12 if hall else .68)); m=comp(p,'12' if hall else '1').resize((w,h),Image.LANCZOS)
+    hall=any(k in p for k in('mall','lobby','theatre','store','hotel','church')); h=int(w*(8.5/12 if hall else .68)); m=comp(p,'12' if hall else '1').resize((w,h),Image.LANCZOS)
     if not hall:
         c=comp(p,'12'); W,H=c.size; c=c.crop((int(W*(.5-.75/5)),int(H*(1-2.75/3.4)),int(W*(.5+.75/5)),int(H*(1-.88/3.4)))); q=int(w*.23); c=c.resize((q,int(q*1.87/1.2)),Image.LANCZOS); f=Image.new('RGB',(c.width+8,c.height+8),(245,243,238)); f.paste(c,(4,4)); m.paste(f,(w-f.width-8,h-f.height-8))
     ims.append(m)
