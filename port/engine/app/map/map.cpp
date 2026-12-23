@@ -119,6 +119,8 @@ void flyTo(double x, double z, double s) {
   S.fly.T = std::clamp(0.35 + std::hypot(x - S.cur.cx, z - S.cur.cz) * std::min(S.cur.s, S.fly.s1) / std::max(1, S.cur.w) * 0.4, FLY_MIN_S, FLY_MAX_S);
 }
 void choose(double x, double z, const std::string& name, const std::string& detail) { S.sel = {true, x, z, name, detail}; S.copied = 0; }
+constexpr double FAR_M = 3000, RIDE_MS = 5, DETOUR = 1.3;   // farther than this the jump comes first (and is what Enter does); the ride's minutes are a guess: 18 km/h, streets a third longer than the straight line
+bool farOff() { return S.rider.valid && std::hypot(S.sel.x - S.rider.x, S.sel.z - S.rider.z) > FAR_M; }
 void goThere(bool jump = false) {
   if (!S.sel.on) return; geo::LatLon o; { std::lock_guard<std::mutex> l(S.sh->mu); if (!S.sh->haveOrigin) return; o = S.sh->origin; }
   const geo::LatLon ll = geo::Projection(o).toLatLon({S.sel.x, S.sel.z}); S.go = {true, S.sel.x, S.sel.z, ll.lat, ll.lon, S.sel.name, jump}; open(false);
@@ -283,9 +285,10 @@ void drawUI(bool loading, bool failed) {
     if (S.rider.valid) { const double km = std::hypot(S.sel.x - S.rider.x, S.sel.z - S.rider.z); char t[32]; std::snprintf(t, sizeof t, km < 1000 ? "%.0f m" : "%.1f km", km < 1000 ? km : km / 1000); sub += std::string("  \xC2\xB7  ") + t; }
     label(o, sub, c.x + 16 * d, c.y + 49 * d, 12 * d, false, MUTED, w - 24 * d);
     S.bCardX = {c.x + w - 36 * d, c.y + 8 * d, 28 * d, 28 * d}; bar(S.bCardX, 12 * d, 1.8f * d, 0.785398f); bar(S.bCardX, 12 * d, 1.8f * d, -0.785398f);
-    S.bGo = {c.x + 16 * d, c.y + 66 * d, 108 * d, 36 * d}; button(o, S.bGo, "Go here", true);
-    S.bJump = {S.bGo.x + S.bGo.w + 8 * d, S.bGo.y, 108 * d, 36 * d}; button(o, S.bJump, "Jump there", false);
-    S.bCopy = {S.bJump.x + S.bJump.w + 8 * d, S.bGo.y, 80 * d, 36 * d}; button(o, S.bCopy, S.time - S.copied < 1.6 && S.copied > 0 ? "Copied" : "Copy", false);
+    const bool far = farOff(); std::string ride = "Ride there"; if (S.rider.valid) ride += ", " + std::to_string(std::max(1, (int)std::lround(std::hypot(S.sel.x - S.rider.x, S.sel.z - S.rider.z) * DETOUR / RIDE_MS / 60))) + " min";
+    const Rect a{c.x + 16 * d, c.y + 66 * d, (far ? 96 : 140) * d, 36 * d}, b{a.x + a.w + 8 * d, a.y, (far ? 140 : 96) * d, 36 * d};
+    S.bGo = far ? b : a; S.bJump = far ? a : b; button(o, S.bGo, ride, !far); button(o, S.bJump, "Jump there", far);
+    S.bCopy = {b.x + b.w + 8 * d, S.bGo.y, 76 * d, 36 * d}; button(o, S.bCopy, S.time - S.copied < 1.6 && S.copied > 0 ? "Copied" : "Copy", false);
   }
 }
 /** the results, in their own batch so the list clips */
@@ -391,7 +394,7 @@ bool key(int k, bool down, int mods) {
   const float cx = S.cur.w / 2.f, cy = S.cur.h / 2.f;
   if (k == SAPP_KEYCODE_ESCAPE) { if (S.sel.on) S.sel.on = false; else open(false); }
   else if (k == SAPP_KEYCODE_M) open(false);
-  else if (k == SAPP_KEYCODE_ENTER || k == SAPP_KEYCODE_KP_ENTER) goThere();
+  else if (k == SAPP_KEYCODE_ENTER || k == SAPP_KEYCODE_KP_ENTER) goThere(farOff());
   else if (k == SAPP_KEYCODE_EQUAL || k == SAPP_KEYCODE_KP_ADD) zoomBy(KEY_ZOOM, cx, cy);
   else if (k == SAPP_KEYCODE_MINUS || k == SAPP_KEYCODE_KP_SUBTRACT) zoomBy(1 / KEY_ZOOM, cx, cy);
   else if (k == SAPP_KEYCODE_C) { if (S.rider.valid) flyTo(S.rider.x, S.rider.z, S.cur.s); }

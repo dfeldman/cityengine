@@ -437,7 +437,7 @@ void fragment() {
     gg = (gg + dot(texture(surfaceTex, gruv).rgb - gmean, vec3(0.333))) * 0.7;
 #endif
     float gfw = length(fwidth(vRel.xz));
-    float dry_ = smoothstep(0.35, 0.65, clamp(-vHalf / 0.3, 0.0, 1.0) + (tr_noise(vWorld.xz * 0.11) - 0.5) * 0.5) * step(0.01, -vHalf);   // San Francisco's hills
+    float dry_ = smoothstep(0.35, 0.65, clamp(-vHalf / 0.3, 0.0, 1.0) + (tr_noise(vWorld.xz * 0.11) - 0.5) * 0.5) * step(0.01, -vHalf) * step(-vHalf, 0.5);   // San Francisco's hills (under -0.5 the alpha is a bank's steepness, not drought: green, quai de la Tournelle)
     lw_look(dry_ > 0.5 ? 4.0 : 3.0, dry_ > 0.5 ? vec3(0.47, 0.46, 0.29) : vec3(0.33, 0.44, 0.26), vWorld, normalize(vNormal), normalize(eye - vWorld), gx_, gy_, lw_dither(FRAGCOORD.xy), lwM, lwN, lwT);
 #if COURTS > 0
     { float street, yard = ct_yard(vWorld, street); if (yard > 0.01) ct_look(yard, street, vWorld, normalize(vNormal), gx_, gy_, lwM, lwN, lwT); }

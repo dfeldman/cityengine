@@ -4,7 +4,7 @@ Written from the owner's three pictures and one ride (Perry Street, West Village
 ## An ordinary street, from the saddle
 - [ ] Asphalt: mid grey with visible grain; a dark oil stain, two thin wandering cracks, a worn white line with ragged edges. Ours: even, nearly black, no grain at 3 m.
 - [ ] Leaves: a dense yellow-brown band about 30 cm wide along the kerb and in the tree pits, single leaves scattered on the road, each a different size and turn. Ours: a few flat dark spots, evenly spread.
-- [ ] Kerb: pale stone, own thickness, a joint every metre or two, slightly dirty at the foot. Pavement of big slabs with joints and patches of damp.
+- [x] Kerb: pale stone, own thickness, a joint every metre or two, slightly dirty at the foot. Pavement of big slabs with joints and patches of damp.
 - [ ] Tree feet: a sunk pit with brown mulch and a low dark iron edge; bark with deep furrows. Ours: trunk goes straight into the ground or a grille.
 - [ ] Walls: neighbouring houses differ in MATERIAL (white painted brick, red brick, brown stone, orange stone), not only in colour. Ours: one cream stone everywhere.
 - [ ] Doors: steps, iron posts with ball tops, handrails, a lamp by the door, a number above, curtains behind the door glass, one or two pots of small shrubs. Ours: flat door on a flat wall.
@@ -69,7 +69,7 @@ Matters more for us than for them: they show the rider only here, we show him th
 
 ## Busy crossing (the owner: "the traffic lights look great")
 - [ ] Traffic lights: yellow boxes with hoods, rounded edges, a bright lens with a small halo; several sizes at once (one right above the rider, others across the road). Pedestrian light: an orange hand made of small lamps on black glass, box with thickness. Grey eight-sided post, wide cast foot with bolts, a yellow push button. Ours: same care for the Paris kind (slim dark post, small repeater at eye height, green and red man) and San Francisco's.
-- [ ] Crossing paint: thick white, worn through to the asphalt in flakes, most where wheels pass; the far stripes less worn. Best single thing in this picture, and it fills the foreground.
+- [x] Crossing paint: thick white, worn through to the asphalt in flakes, most where wheels pass; the far stripes less worn. Best single thing in this picture, and it fills the foreground.
 - [ ] Kerb corner: metal-edged kerb curving round, dirt line and bits of rubbish in the gutter, two iron drain grates at the corner, a red ramp with bumps for the blind (Paris: white or grey), a long dark skid mark.
 - [ ] Pavement: green spray marks from the utility works, arrows and dashes; stains; grey slabs of three tones.
 - [ ] Red bus lane, worn; concrete strip across the road.
