@@ -16,7 +16,7 @@ const float FS_SOFT_OWN = 0.22;     // render: how much of the scan's own colour
 const float FS_TONE = 0.26;         // a house's own tone and warmth, ±half
 const float FS_WARM = 0.10;
 const float FS_CLEAN = 0.18;        // dirt on the cleanest house
-const float FS_STAIN = 0.70;        // broad stains: an old wall's picture laid many metres wide, taller than wide; its size, m
+const float FS_STAIN = 0.60;        // broad stains: an old wall's picture laid many metres wide, taller than wide; its size, m
 const float FS_STAIN_W = 6.5;
 const float FS_STAIN_H = 11.0;
 const float FS_FOOT = 0.42;         // splashed and damp at the foot: how dark, how high, m
@@ -26,7 +26,7 @@ const float FS_SILL = 0.55;         // the runs below a window
 const float FS_RUNS = 0.20;         // rain runs
 const float FS_OWN = 0.38;          // brick, tile, bare wood: how much of the scan's own colour
 const int FS_STONE[8] = int[8](M_LIME, M_LIME_WORN, M_LIME, M_LIME_BEDDED, M_LIME_SOOT, M_LIME, M_LIME_WORN, M_LIME_CRACK);
-const int FS_RENDER[8] = int[8](M_PLASTER, M_PLASTER_OLD, M_PLASTER_DIRTY, M_PLASTER_OLD, M_PLASTER_CRACK, M_PLASTER_PATCH, M_PLASTER_DIRTY, M_PAINT_PEEL);
+const int FS_RENDER[8] = int[8](M_PLASTER, M_STUCCO, M_PLASTER, M_PLASTER_PATCH, M_PLASTER, M_PLASTER_CRACK, M_PLASTER_OLD, M_PLASTER_DIRTY);   // from clean to old: the house's age picks
 const int FS_BRICK[8] = int[8](M_BRICK_RED, M_BRICK_OLD, M_BRICK_MIXED, M_BRICK_BROWN, M_BRICK_RED, M_BRICK_MIXED, M_BRICK_OLD, M_BRICK_RED);
 const int FS_CONC[4] = int[4](M_CONCRETE, M_CONC_FORM, M_CONC_STAIN, M_CONC_BOARD);
 float fs_age(float seed) { float a = fract(seed * 311.7); return mix(FS_CLEAN, 1.0, a * a); }   // how long since the last cleaning: most are fairly clean, a few black
@@ -54,7 +54,7 @@ void fs_wall(float stuff, float high, float seed, vec3 tint, vec3 p, vec3 gx, ve
     TrGround g = tr_blocks(FS_STONE[i], low ? vec2(FS_BASE_BLOCK, FS_BASE_COURSE) : vec2(FS_BLOCK, FS_COURSE), low ? 0 : 1, low ? FS_BASE_JOINT : FS_JOINT, q, qx, qy, seed); tr_onto(g, FS_AMOUNT, FS_BUMP, T, B, alb, n, rough); return;
   }
   int k = M_CONCRETE; float own = 0.0, size = 0.0, much = FS_AMOUNT;
-  if (stuff < 2.5) { k = fract(b * 29.3) < 0.05 ? M_PLASTER_PEEL : FS_RENDER[i]; own = lum > 0.5 ? FS_SOFT_OWN : 0.0; }
+  if (stuff < 2.5) { k = fract(b * 29.3) < 0.05 ? M_PLASTER_PEEL : FS_RENDER[int(fract(seed * 311.7) * 7.99)]; own = lum > 0.5 ? FS_SOFT_OWN * fs_age(seed) : 0.0; much *= 0.55 + 0.45 * fs_age(seed); }
   else if (stuff < 3.5) { if (sat < 0.2 && lum > 0.6) k = a < 0.5 ? M_BRICK_PAINTED : M_BRICK_WHITEWASH; else { own = FS_OWN; if (lum < 0.28) k = M_BRICK_DARK; else if (tint.g > 0.76 * tint.r) k = a < 0.6 ? M_BRICK_YELLOW : M_BRICK_BROWN; else k = FS_BRICK[i]; } }
   else if (stuff < 4.5) { k = a < 0.7 ? M_CLAPBOARD : M_CLAPBOARD_OLD; size = 1.15; }
   else if (stuff < 5.5) { k = M_SHINGLE; own = 0.2; size = 1.7; }

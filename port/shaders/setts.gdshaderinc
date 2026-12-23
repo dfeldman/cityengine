@@ -23,8 +23,8 @@ const float ST_HOLLOW = 0.62;     // how dark a joint's foot is
 const float ST_DIP = 0.016;       // the street's own waves, slope
 const float ST_NEW = 0.13;        // share of 4 x 5 m pieces with a mend laid anew; with tar
 const float ST_TAR = 0.035;
-const float ST_EYE_STEPS = 5.0;
-const float ST_SUN_STEPS = 3.0;
+const float ST_EYE_STEPS = 4.0;
+const float ST_SUN_STEPS = 2.0;
 const float ST_ARC = 1.42;        // a band of arcs, a fan: m wide
 const float ST_FAN = 1.30;
 const float ST_HUE = 0.50;       // how strong the blue, pink and tan are
@@ -63,27 +63,31 @@ float st_high(int K, StS s, float h4, out float e, out vec2 g) {
   float t = clamp(-e / bv, 0.0, 1.0), rim = 1.0 - (1.0 - t) * (1.0 - t); vec2 tilt = (vec2(fract(h4 * 17.3), fract(h4 * 41.9)) - 0.5) * ST_TILT * 2.0 / ST_SIZE[K].w, u = q / a; float dome = 1.0 - ST_CROWN * 0.5 * dot(u, u), top = 1.0 - ST_LEVEL * fract(h4 * 7.7), lv = dome * top + dot(tilt, q);
   g = e < 0.0 ? -ge * 2.0 * (1.0 - t) / bv * lv + rim * (tilt - ST_CROWN * q / (a * a) * top) : vec2(0.0); return clamp(rim * lv, 0.0, 1.0);
 }
-float st_at(int K, vec2 p) { StS s = st_cell(K, p); float e; vec2 g; return st_high(K, s, tr_hash(s.id), e, g); }
+// a step further on: the stone known already unless the step leaves it (finding a stone is most of the work)
+struct StHere { StS s; vec2 p; float h4; };
+StHere st_first(int K, vec2 p) { StHere w; w.s = st_cell(K, p); w.p = p; w.h4 = tr_hash(w.s.id); return w; }
+void st_step(int K, inout StHere w, vec2 p) { vec2 d = p - w.p, q = w.s.q + vec2(dot(d, w.s.ax), dot(d, vec2(-w.s.ax.y, w.s.ax.x))); if (abs(q.x) > w.s.a.x || abs(q.y) > w.s.a.y) { w.s = st_cell(K, p); w.h4 = tr_hash(w.s.id); } else w.s.q = q; w.p = p; }
+float st_only(int K, StHere w) { float e; vec2 g; return st_high(K, w.s, w.h4, e, g); }
 
 struct StOut { vec3 alb; vec2 lean; float rough; float ao; float sun; float high; vec2 off; float tar; float near_; };   // lean: in p's two ways; high: the height met; off: a place of its own in the scan for each stone
 // p: metres across and along; px, py: its change from pixel to pixel; ve, vs: toward the eye and the sun, in p's two ways and up; worn: a wheel track; kerb_: how near the kerb
 StOut st_look(int K, vec2 p, vec2 px, vec2 py, vec3 ve, vec3 vs, float worn, float kerb_) {
   vec4 z = ST_SIZE[K], tone = ST_TONE[K], hues = ST_HUES[K]; StOut o; vec2 f = abs(px) + abs(py), fs = K == 2 || K == 3 || K == 7 ? vec2(max(f.x, f.y) * 0.8 + 0.2 * min(f.x, f.y)) : f;
   // pieces laid anew; mended with tar
-  vec2 pc = p / vec2(3.7, 5.3) + 0.13 * sin(p.yx * 0.9), pe = abs(fract(pc) - 0.5) * vec2(3.7, 5.3); float ph = tr_hash(floor(pc) + 57.0), fm = max(f.x, f.y), rag = tr_noise(p * 6.0) - 0.5; vec2 hs = vec2(0.55 + 0.9 * fract(ph * 91.0), 0.5 + 1.3 * fract(ph * 37.0)); float mend = max(pe.x - hs.x, pe.y - hs.y), fresh = ph < ST_NEW ? 1.0 - smoothstep(-0.05, 0.05 + fm, mend + 0.2 * rag) : 0.0;
+  vec2 pc = p / vec2(3.7, 5.3) + 0.13 * sin(p.yx * 0.9), pe = abs(fract(pc) - 0.5) * vec2(3.7, 5.3); float ph = tr_hash(floor(pc) + 57.0), fm = max(f.x, f.y), rag = ph < ST_NEW || ph > 1.0 - ST_TAR ? tr_noise(p * 6.0) - 0.5 : 0.0; vec2 hs = vec2(0.55 + 0.9 * fract(ph * 91.0), 0.5 + 1.3 * fract(ph * 37.0)); float mend = max(pe.x - hs.x, pe.y - hs.y), fresh = ph < ST_NEW ? 1.0 - smoothstep(-0.05, 0.05 + fm, mend + 0.2 * rag) : 0.0;
   float tar = ph > 1.0 - ST_TAR && K != 4 && K != 6 ? 1.0 - smoothstep(-0.5 * fm - 0.004, 0.5 * fm + 0.004, mend + 0.10 * rag) : 0.0;
   worn = clamp(worn, 0.0, 1.0) * (1.0 - 0.7 * fresh); float deep = z.w * ST_DEEP * (1.0 - ST_WORN * worn);
   // what is still wider than a pixel: rows; columns (they stand staggered, so they go when the rows are gone for good)
-  float nr = 1.0 - smoothstep(0.35, 1.35, fs.y / z.y), nc = (1.0 - smoothstep(0.35, 1.2, fs.x / z.x)) * (1.0 - smoothstep(0.8, 1.8, fs.y / z.y)), nb = min(nc, nr), near_ = SETTS > 1 ? (1.0 - smoothstep(0.10, 0.34, max(fs.x, fs.y) / z.y)) * step(tar, 0.99) : 0.0;
-  vec2 q = p; float sun = 1.0, h = 0.0;
+  float nr = 1.0 - smoothstep(0.35, 1.35, fs.y / z.y), nc = (1.0 - smoothstep(0.35, 1.2, fs.x / z.x)) * (1.0 - smoothstep(0.8, 1.8, fs.y / z.y)), nb = min(nc, nr), near_ = SETTS > 1 ? (1.0 - smoothstep(0.08, 0.26, max(fs.x, fs.y) / z.y)) * step(tar, 0.99) : 0.0;
+  vec2 q = p; float sun = 1.0, h = 0.0; StHere w_ = st_first(K, p);
   if (near_ > 0.01) {   // the eye's ray
-    vec2 go = -ve.xy * deep * near_ / max(ve.z, 0.22); float t0 = 0.0, t = 0.0; h = st_at(K, p); float h0 = h;
-    for (float i = 1.0; i <= ST_EYE_STEPS; i += 1.0) { if (1.0 - h <= t) break; t0 = t; h0 = h; t = i / ST_EYE_STEPS; h = st_at(K, p + go * t); }
+    vec2 go = -ve.xy * deep * near_ / max(ve.z, 0.22); float t0 = 0.0, t = 0.0; h = st_only(K, w_); float h0 = h;
+    for (float i = 1.0; i <= ST_EYE_STEPS; i += 1.0) { if (1.0 - h <= t) break; t0 = t; h0 = h; t = i / ST_EYE_STEPS; st_step(K, w_, p + go * t); h = st_only(K, w_); }
     float a = max(1.0 - h0 - t0, 0.0), b = max(t - 1.0 + h, 0.0); q = p + go * mix(t0, t, a / max(a + b, 1e-4));
   }
-  StS s = st_cell(K, q); float h4 = tr_hash(s.id), h5 = tr_hash(s.id + 113.0), e; vec2 g; h = st_high(K, s, h4, e, g);
+  st_step(K, w_, q); StS s = w_.s; float h4 = w_.h4, h5 = tr_hash(s.id + 113.0), e; vec2 g; h = st_high(K, s, h4, e, g);
   float share = clamp(z.z * (1.0 / z.x + 1.0 / z.y) * 1.15, 0.0, 0.6), w = max(0.5 * (f.x + f.y) * 0.7, 0.0015), stone_ = mix(1.0 - share, 1.0 - smoothstep(-w, w, e), nb);
-  if (near_ > 0.01 && vs.z > 0.02) { vec2 to = vs.xy * deep / max(vs.z, 0.10); float dark = 0.0; for (float i = 1.0; i <= ST_SUN_STEPS; i += 1.0) { float k = (i - 0.35) / ST_SUN_STEPS * (1.0 - h); dark = max(dark, st_at(K, q + to * k) - h - k); } sun = 1.0 - smoothstep(0.02, 0.22, dark); }
+  if (near_ > 0.01 && vs.z > 0.02) { vec2 to = vs.xy * deep / max(vs.z, 0.10); float dark = 0.0; for (float i = 1.0; i <= ST_SUN_STEPS; i += 1.0) { float k = (i - 0.35) / ST_SUN_STEPS * (1.0 - h); st_step(K, w_, q + to * k); dark = max(dark, st_only(K, w_) - h - k); } sun = 1.0 - smoothstep(0.02, 0.22, dark); }
   float cast_ = vs.z > 0.0 ? clamp(length(vs.xy) * deep * 0.5 / max(vs.z, 0.08) / z.y, 0.0, 0.34) : 0.0; sun = mix(1.0 - cast_ * (0.6 + 0.4 * share), sun, near_);   // (further off: what the crowns hide on the whole)
   // its colour: grey, some blue, pink, tan; what lies in the joints
   vec3 hue = h5 < hues.x ? vec3(0.88, 0.99, 1.16) : h5 < hues.x + hues.y ? vec3(1.18, 0.96, 0.90) : h5 < hues.x + hues.y + hues.z ? vec3(1.16, 1.01, 0.76) : vec3(1.0);

@@ -60,6 +60,9 @@ inline const std::unordered_map<std::string, FinishGroup>& finishGroups() {
     put({"metal", "metal", "glass"}, {"millenniumTower", "mosconeWest", "theLink", "cbx", "majunga", "bnfTower", "lumiereBercy", "boatWings", "tribunal", "franceTelevisions"});
     // painted or bare metal: masts, ships, sheds, enamelled panels
     put({"metal", "metal", ""}, {"maisonRadio", "sutroTowerNear", "sfBelle", "jeremiahOBrien", "eureka", "ferryGatesEFG", "citeDesSciences", "institutMondeArabe", "samaritaine"});
+    // cut stone, though their manifest entries say stone: false (that kept the TypeScript game's printed courses off them; it left them smooth plaster here)
+    put({"ashlar", "", ""}, {"placeVendome", "gabrielPalaces", "conciergerie", "grandHotel", "hotelBehague", "hotelBrienne", "hotelCastries", "hotelColbertTorcy", "hotelGaillard", "hotelGunsburg", "hotelLambert", "hotelLandolfoCarcano", "hotelMatignon", "hotelMercyArgenteau", "hotelMiramion",
+      "hotelPaiva", "hotelPotocki", "hotelRohan", "hotelRoquelaure", "hotelSaintFlorentin", "hotelSoubise", "hotelVendome", "palaisChaillot", "palaisJusticeHarlay", "palaisJusticeMai", "placeVosges", "sciencesPoGuillaume", "sciencesPoSaintThomas", "cloudFronton", "cloudRond", "mobilierNational"});
     put({"clapboard", "", ""}, {"haskellHouse", "sausalitoHouseboatDocks"});
     return g;
   }();

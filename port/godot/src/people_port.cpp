@@ -60,7 +60,7 @@ void PeopleBuilder::tile(const std::string& key, int tx, int tz, TileGround& out
       for (const auto& b : all) { double p[5][2]; gpl::busk::clearPoints(b, p); rays.prepare(b.x, b.z, 1.2); bool ok = true; for (auto& q : p) { const double g = terrain.heightAt(q[0], q[1]), y = rays.top(q[0], q[1], g - 30, g + 30); ok = ok && !(y > g + gpl::busk::CLEAR_H); } if (ok) t->busks.push_back(b); }
     }
   }
-  if (gq::cfg().courtPlayers) t->courts = own->courts;
+  if (gq::cfg().courtPlayers) { geo::TileData q; q.key = own->key; q.courts = own->courts; if (m.cd->proj) geo::extra_courts::add(q, T, m.region == "paris", [&](double la, double lo) { return m.cd->proj->toLocal({la, lo}); }); t->courts = std::move(q.courts); }   // (the mapped tables, boules and skate courts: in the drawn tile already, not always in this one)
   if (m.debug) {
     if (!t->life.people.empty()) { int n[9] = {}; for (const auto& a : t->life.people) n[a.what]++; const auto& p = t->life.people[t->life.people.size() / 2]; std::fprintf(stderr, "BEACHLIFE %s people=%zu (back %d front %d sit %d knees %d chair %d lounger %d stand %d walk %d ball %d) props=%zu balls=%zu x=%.1f z=%.1f\n", key.c_str(), t->life.people.size(), n[0], n[1], n[2], n[3], n[4], n[5], n[6], n[7], n[8], t->life.props.size(), t->life.balls.size(), p.x, p.z); }
     for (const auto& b : t->busks) std::fprintf(stderr, "BUSK %d x=%.1f y=%.1f z=%.1f yaw=%.2f\n", b.what, b.x, b.y, b.z, b.yaw);

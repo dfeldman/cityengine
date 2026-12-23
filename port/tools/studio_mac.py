@@ -78,6 +78,8 @@ def main(g):
         print(f"{run['city']} {run['hour']}: {len(x['shots'])} of {len(run['shots'])} pictures in {x['s']} s, {x['ram'] / 1024:.1f} GB memory, {x['gpu']} MB graphics")
         for l in x['said']:
             if 'ERROR' in l or 'CRASH' in l: print('  ' + l); bad = True
+        slow = [l for l in x['said'] if ' to compile; ' in l]
+        if slow: print('  the driver compiled:', slow[-1].split('compile; ')[1], '(new to its cache; the next run is quick)')
         if x['code']: print('  ended with', x['code'], *x['tail'], sep='\n  '); bad = True
     from PIL import Image, ImageChops, ImageDraw
     keep, was = opt.get('keep'), opt.get('against'); store = lambda n: f"{g['PORT']}/build/live/studio-kept/{n}"; rows = []

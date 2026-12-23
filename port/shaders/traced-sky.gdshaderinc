@@ -62,7 +62,7 @@ vec4 sk_clouds(vec3 d) {   // light x cover, cover
       if (body < -0.06) was = body; float in_ = smoothstep(-0.02, 0.05, body) * smoothstep(0.0, 0.035, foot);
       dt = clamp(abs(body) * SK_THICK * 0.45, least, dt);
       if (in_ > 0.0) {
-        dt = max(least, min(dt, 0.09)); float over1 = max(sqrt(sk_cell(q + sd)) * SK_SWELL - SK_EAT * ero - h - sy, 0.0), over2 = max(sqrt(sk_cell(q + sd * 2.8)) * SK_SWELL - SK_EAT * 0.45 - h - sy * 2.8, 0.0), sun = exp(-SK_DIM * (0.7 * body + 0.6 * over1 + 0.8 * over2)), k = 1.0 - exp(-in_ * dt * 30.0);
+        dt = max(least, min(dt, 0.09)); float over1 = max(sqrt(max(sk_cell(q + sd) - clear_, 0.0)) * SK_SWELL - SK_EAT * ero - h - sy, 0.0), over2 = max(sqrt(max(sk_cell(q + sd * 2.8) - clear_, 0.0)) * SK_SWELL - SK_EAT * 0.45 - h - sy * 2.8, 0.0), sun = exp(-SK_DIM * (0.7 * body + 0.6 * over1 + 0.8 * over2)), k = 1.0 - exp(-in_ * dt * 30.0);
         vec3 c = sunL * (0.06 + 0.94 * sun) * (1.15 - 0.75 * ero) * mix(1.0, glow, T * T) + mix(base, top_, clamp(0.7 * smoothstep(0.0, 0.7, h) + 0.5 * exp(-4.0 * body), 0.0, 1.0)); L += T * k * c; T *= 1.0 - k; if (T < 0.02) { T = 0.0; break; }
       }
     }

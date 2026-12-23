@@ -440,7 +440,7 @@ struct RidePort::Impl {
   std::unique_ptr<cityport::TramFleet> trams;  // trams_port.cpp: the streetcars / cable cars / light rail (null with GP_NOTRAMS=1)
   std::unique_ptr<cityport::CarFleet> cars;  // cars_port.cpp: real carkit bodies for the traffic (null with GP_CARBOXES=1: the box placeholders)
   double camY = 2, camFx = 0, camFy = 0, camFz = 1;  // (and its height and forward, for the sky's life)
-  int lastAxis = 0; bool fpvOn = false; double fpvHeading = 0; float chaseFov = 0, chaseNear = 0;   // first person, and the chase camera's lens to put back
+  int lastAxis = 0; bool fpvOn = false, fpvStaged = false; Transform3D stagedEye; double fpvHeading = 0; float chaseFov = 0, chaseNear = 0;   // first person, and the chase camera's lens to put back
   double camX = 0, camZ = 0; bool haveCam = false;  // the camera in the TS frame, for the cars' near/far split
   // stats
   long built = 0, unloaded = 0, dropped = 0, nanFrames = 0, stalls = 0, frames = 0;
@@ -1496,9 +1496,12 @@ void RidePort::_process(double delta) {
   if (cam && m.simRoot) { const Vector3 cp = cam->get_global_position(); const double hd = m.haveOut ? m.out.pose.heading : 0; m.leaves.step(m.simRoot, paused ? 0 : delta, cp.x, -cp.z, m.haveOut, m.haveOut ? m.out.at.x : 0, m.haveOut ? m.out.at.z : 0, std::sin(hd), std::cos(hd), m.haveOut ? m.out.state.speed : 0, [&m](double x, double z) { return m.rideCity.heightAt(x, z); }); }   // fallen leaves (leaves_port.h)
   if (m.simRoot) { geo::CityData* rc = &m.rideCity; m.beacon.step(m.simRoot, jobs ? m.ddrv.get() : nullptr, [rc](double x, double z) { return rc->heightAt(x, z); }, paused ? 0 : delta); }   // game.ts:2183, :4062
   if (cam && m.simRoot && m.signals && m.traffic) { const Vector3 cp = cam->get_global_position(); m.lamps.step(m.simRoot, *m.signals, m.traffic->clock(), (double)Time::get_singleton()->get_ticks_usec() / 1e6, cp.x, -cp.z); }   // game.ts:1540
-  if (m.traffic && steps > 0) {
+  bool restage = steps > 0;   // paused, with the camera taken round: everybody is put up again where they stand for the new eye (the rider whole, no longer only his arms), and once more after coming back
+  if (!restage && cam && m.traffic && (freeCamera || m.fpvOn != m.fpvStaged)) { const Transform3D now = cam->get_global_transform(); restage = m.fpvOn != m.fpvStaged || now.origin.distance_to(m.stagedEye.origin) > 0.01f || now.basis.get_column(2).distance_to(m.stagedEye.basis.get_column(2)) > 0.001f; }
+  if (m.traffic && restage) {
+    m.fpvStaged = m.fpvOn; if (cam) m.stagedEye = cam->get_global_transform();
     if (cam) { const Vector3 cp = cam->get_global_position(); m.camX = cp.x; m.camZ = -cp.z; m.haveCam = true; const Vector3 cf = -cam->get_global_transform().basis.get_column(2); m.camY = cp.y; m.camFx = cf.x; m.camFy = cf.y; m.camFz = -cf.z; }  // (root flip: TS z = -Godot z)
-    { const double d0 = nowMs(); drawSims(m, dt * steps); m.fDraw = nowMs() - d0; }
+    { const double d0 = nowMs(); drawSims(m, std::max(dt * steps, 1e-4)); m.fDraw = nowMs() - d0; }
   }
 
   // ---- streaming: wanted ring around the rider's tile, adopt finished tiles, drop far ones (city.ts:3659 / :3689) ----
