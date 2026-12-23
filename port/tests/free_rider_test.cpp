@@ -18,6 +18,7 @@
 #include "game/tour.hpp"
 #include "game/tours_data.hpp"
 #include "ride/ridebin.hpp"
+#include "ride/roof_slabs.hpp"
 #ifndef ENGINE_REPO
 #define ENGINE_REPO "/Users/dfeldman/cityengine"
 #endif
@@ -77,7 +78,7 @@ struct Town {
     tp.install(cd, root, id); cd.setup(root, id); cd.forgets = true; const std::string dir = root + "/public/cities/" + id + "/v3"; rides = ride::loadRide(dir);
     if (cd.proj) ride::liftRideWalks(rides, ride::modelWalkSpecs(regionField(cd.regions, cd.regionId, "modelWalks")), *cd.proj);
     for (auto& t : cd.index["tiles"].a) have.insert({(int)t["tx"].n, (int)t["ty"].n});
-    world.reset(new ride::CityFreeWorld([this](double x, double z) { return cd.heightAt(x, z); })); world->walls(cd);
+    world.reset(new ride::CityFreeWorld([this](double x, double z) { return cd.heightAt(x, z); })); world->walls(cd); if (!std::getenv("NO_SLABS")) ride::roofSlabs(*world, cd);
     ride::Position at{(ride::Id)cd.index["start"]["edgeId"].n, cd.index["start"]["s"].n, false}; if (!rides.edgeIdx.count(at.edgeId)) at = {rides.edgeList[rides.edgeList.size() / 2].id, 0, false};
     nav.reset(new ride::Navigator(rides, at, ride::rideExitsOf)); nav->fast = false; frame.reset(new ride::RiderFrame(rides, *nav)); stream(nav->at());
     signals.reset(new sim::Signals(map, [](ride::Id i) { return i % 3 == 0; })); sim::TrafficOptions o; o.signals = signals.get(); o.twoWheelers = cd.regionId == "paris" ? sim::SHARES_PARIS : sim::SHARES_SF;
@@ -299,12 +300,38 @@ static int graphTest(const std::string& city, int step) {
       if (o == 0) { n++; st += s; ct += k; const double hh = c.cd.heightAt(x, z); raw += std::fabs(c.cd.heightAt(x + 1.2, z) - c.cd.heightAt(x - 1.2, z)) > 1.44 || std::fabs(c.cd.heightAt(x, z + 1.2) - c.cd.heightAt(x, z - 1.2)) > 1.44; (void)hh; if (std::isfinite(lx) && c.world->barred(lx, lz, x, z, y)) { br++; k = true; } lx = x; lz = z; if (s || k) { char at[64]; std::snprintf(at, 64, " %.0f,%.0f", x, z); if (who.size() < 400) who[(e->name.empty() ? e->kind : e->name) + (s ? " steep" : " line") + at]++; } } else { sideN++; sideSt += s; sideCt += k; } } } }
   std::printf("%s graph: %zu streets, %ld m; middle: steep %ld, touches a line %ld, a line across it %ld (terrain steep under it, open because it is a street: %ld); sides, of %ld: steep %ld, line %ld\n", city.c_str(), es.size(), n, st, ct, br, raw, sideN, sideSt, sideCt); int k = 0; for (auto& w : who) if (k++ < 12) std::printf("   %s x%d\n", w.first.c_str(), w.second); check(st + ct + br <= n / 5000, "the walls shut no street"); return bad;
 }
+/** every deck a rider can stand on, ridden by hand both ways: along it, and off its path with the bars held, hopping and stopping: no falling through, the camera's aim along the slope, the eye over the deck */
+struct DeckSite { const char *city, *name; double lat, lon, r; };
+static const DeckSite DECK_SITES[] = {{"san-francisco", "Golden Gate Bridge", 37.8199, -122.4783, 1500}, {"san-francisco", "Bay Bridge", 37.7985, -122.3770, 1800}, {"san-francisco", "Salesforce Park", 37.7891166, -122.3968718, 260}, {"san-francisco", "Coit Tower", 37.80239, -122.40582, 160}, {"san-francisco", "Pier 39", 37.8095, -122.4103, 260}, {"san-francisco", "Pier 7", 37.7992, -122.3962, 220}, {"san-francisco", "Municipal Pier", 37.8093, -122.4260, 330},
+  {"paris-centre", "Bir-Hakeim", 48.8556, 2.2875, 220}, {"paris-centre", "Promenade Plantee", 48.8475, 2.3760, 1200}, {"paris-centre", "La Defense", 48.8905, 2.2400, 800}, {"paris-centre", "Passerelle Debilly", 48.8627, 2.2968, 120}, {"paris-centre", "Pont des Arts", 48.8583, 2.3375, 140}, {"paris-centre", "Simone de Beauvoir", 48.8353, 2.3783, 220}, {"paris-centre", "Trocadero", 48.8620, 2.2885, 200}};
+static int deckTest(const std::string& city, const std::string& only, int most) {
+  Town c(city, 0); logTo(c); const double DEG = 57.2957795;
+  for (const DeckSite& S : DECK_SITES) { if (city != S.city || (!only.empty() && std::string(S.name).find(only) == std::string::npos)) continue; const auto at = c.cd.proj->toLocal({S.lat, S.lon}); std::vector<const ride::RideEdge*> es; double metres = 0;
+    std::vector<const ride::RideEdge*> nearBy; for (auto& e : c.rides.edgeList) { const Point p = ride::pointAlong(e.points, e.length / 2); if (std::hypot(p.x - at.x, p.z - at.z) < S.r && e.hasHeights && !e.tunnel && !e.passage && e.length > 6) nearBy.push_back(&e); }
+    for (auto* e : nearBy) { const Point p = ride::pointAlong(e->points, e->length / 2); c.stream(p); std::vector<ProfPt> q; for (auto& w : e->points) q.push_back({w.x, w.z}); if (profileAt(q, &e->heights, e->length / 2).y - c.cd.heightAt(p.x, p.z) > 1.5) { es.push_back(e); metres += e->length; } }
+    std::sort(es.begin(), es.end(), [](auto* a, auto* b) { return a->length > b->length; }); if ((int)es.size() > most) es.resize(most);
+    int rides = 0, fell = 0, through = 0; double secs[2] = {0, 0}, aimBad[2] = {0, 0}, eyeLow = 0, closer = 0, noGround = 0, worst = 0, off = 0; const long res0 = c.rider->stats.rescues; const double in0 = c.rider->cam.insideS;
+    for (size_t k = 0; k < es.size(); k++) for (int way = 0; way < 4; way++) { const auto* e = es[k]; const bool back = way & 1, wild = way & 2; std::mt19937 g(k * 4 + way); auto rnd = [&](double a, double b) { return a + (b - a) * (g() % 10007) / 10006.0; };
+      c.nav->placeAt({e->id, back ? e->length - 1 : 1, back}); c.frame->clearRoute(); c.stream(c.nav->at()); c.step(); rides++; const double y0 = c.rider->y; double hold = 0, st = 0, br = 0; bool hop = false, told = false; std::deque<double> ys; const double T = wild ? 60 : std::min(700., e->length / 5 + 8);
+      for (double t = 0; t < T; t += 0.05) {
+        if (wild && t > 40) { c.rider->steer = c.rider->brake = 0; c.rider->hop = false; } else if (wild) { if ((hold -= 0.05) <= 0) { hold = rnd(0.5, 4); st = rnd(0, 1) < 0.25 ? 0.02 : rnd(-1, 1); br = rnd(0, 1) < 0.2 ? rnd(0.3, 1) : 0; hop = rnd(0, 1) < 0.35; } c.rider->steer = st; c.rider->brake = br; c.rider->hop = hop && std::fmod(t, 1.5) < 0.4; }
+        else { const auto s = c.nav->smoothed(); const double tx = s.point.x + std::sin(s.heading) * 6 - c.rider->x, tz = s.point.z + std::cos(s.heading) * 6 - c.rider->z; double a = std::remainder(std::atan2(tx, tz) - c.rider->heading, 2 * JS_PI); c.rider->steer = std::clamp(a * 1.5, -1., 1.) + 0.001; c.rider->brake = 0; c.rider->hop = false; }
+        const auto& o = c.step(); auto& r = *c.rider; secs[wild] += 0.05; const ride::FreeGround gr = c.world->ground(r.x, r.z, r.y + 0.05); const double T0 = c.cd.heightAt(r.x, r.z); if (!gr.ok) noGround += 0.05; const bool on = r.y - T0 > 1.5;
+        ys.push_back(r.y); if (ys.size() > 10) ys.pop_front(); if (ys.front() - r.y > 1.7 + 0.35 * 0.5 * std::fabs(r.v)) { fell++; if (LOG || fell < 4) std::printf("  FELL %s: %.1f,%.1f from %.1f to %.1f, terrain %.1f, %s way %d mode %d\n", S.name, r.x, r.z, ys.front(), r.y, T0, e->name.c_str(), way, (int)r.mode); ys.clear(); }
+        if (T0 - r.y > 1.5 && !gr.ok) through++;
+        if (t < 1 || r.air || !on) continue; const double d = DEG * std::fabs(std::atan2(r.cam.aimY - r.y, 12.0) - r.slope); if (d > 8) { aimBad[wild] += 0.05; if (!told && (LOG || aimBad[wild] < 0.3)) { told = true; std::printf("  AIM %s: %.1f,%.1f,%.1f slope %.0f aim %.0f deg, terrain %.1f, view %d, %s way %d\n", S.name, r.x, r.y, r.z, r.slope * DEG, DEG * std::atan2(r.cam.aimY - r.y, 12.0), T0, o.view, e->name.c_str(), way); } } worst = std::max(worst, d);
+        if (o.eye.y - r.y < 0.4) eyeLow += 0.05; if (o.view < 2) closer += 0.05; if (!on) off += 0.05; }
+      (void)y0; c.rider->steer = c.rider->brake = 0; c.rider->hop = false; }
+    std::printf("DECK %-20s %3zu edges %6.0f m %3d rides | fell %d, under the ground %d steps, no ground %.1f s, put back %ld | aim off by >8 deg: along %.1f of %.0f s, by hand %.1f of %.0f s, worst %.0f | eye low %.1f s, closer view %.0f s, inside %.1f s, down on the ground %.0f s\n", S.name, es.size(), metres, rides, fell, through, noGround, c.rider->stats.rescues - res0, aimBad[0], secs[0], aimBad[1], secs[1], worst, eyeLow, closer, c.rider->cam.insideS - in0, off);
+    check(fell == 0 && through == 0, "nobody falls through a deck"); check(aimBad[0] + aimBad[1] < 0.02 * (secs[0] + secs[1]), "the camera looks along the deck"); check(eyeLow < 0.5, "the eye over the deck"); }
+  return bad;
+}
 int main(int argc, char** argv) {
   std::setvbuf(stdout, nullptr, _IOLBF, 0);
   { const char* r = std::getenv("ENGINE_REPO"); tune::load(std::string(r ? r : "../..") + "/port/tune", [](const std::string& p, std::string& o) { std::ifstream f(p); if (!f) return false; std::stringstream t; t << f.rdbuf(); o = t.str(); return true; }); }   // the numbers the game rides with, and TUNE_section_NAME=v
   const std::string what = argc > 1 ? argv[1] : ""; const std::string city = argc > 2 ? argv[2] : "paris-centre"; const double minutes = argc > 3 ? std::atof(argv[3]) : 30; const int seed = argc > 4 ? std::atoi(argv[4]) : 0;
   if (what == "body") { bodyTests(); return bad != 0; } if (what == "ride") return rideTest(city, minutes, seed) != 0;
-  if (what == "person") return personTest(city, minutes, seed) != 0; if (what == "tunnels") return tunnelTest(city); if (what == "stairs") return stairsTest(city); if (what == "walls") return wallTest(city, argc > 3 ? std::atoi(argv[3]) : 300, seed) != 0;  if (what == "houses") return houseTest(city, argc > 3 ? std::atoi(argv[3]) : 1000, seed) != 0; if (what == "graph") return graphTest(city, argc > 3 ? std::atoi(argv[3]) : 10) != 0; if (what == "point") return pointTest(city, argc - 3, argv + 3); if (what == "profile") return profileTest(city, argv[3]); if (what == "hills") return hillTest(city) != 0; if (what == "bridge") return bridgeTest(city) != 0; if (what == "tour") return tourTest(city, argc > 3 ? std::atoi(argv[3]) : 0) != 0; if (what == "delivery") return deliveryTest(city, minutes) != 0;
+  if (what == "person") return personTest(city, minutes, seed) != 0; if (what == "decks") return deckTest(city, argc > 3 ? argv[3] : "", argc > 4 ? std::atoi(argv[4]) : 12) != 0; if (what == "tunnels") return tunnelTest(city); if (what == "stairs") return stairsTest(city); if (what == "walls") return wallTest(city, argc > 3 ? std::atoi(argv[3]) : 300, seed) != 0;  if (what == "houses") return houseTest(city, argc > 3 ? std::atoi(argv[3]) : 1000, seed) != 0; if (what == "graph") return graphTest(city, argc > 3 ? std::atoi(argv[3]) : 10) != 0; if (what == "point") return pointTest(city, argc - 3, argv + 3); if (what == "profile") return profileTest(city, argv[3]); if (what == "hills") return hillTest(city) != 0; if (what == "bridge") return bridgeTest(city) != 0; if (what == "tour") return tourTest(city, argc > 3 ? std::atoi(argv[3]) : 0) != 0; if (what == "delivery") return deliveryTest(city, minutes) != 0;
   if (what.empty()) { bodyTests(); return everything(argv[0]) != 0; }
   return 1;
 }

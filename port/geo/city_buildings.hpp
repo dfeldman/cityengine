@@ -27,6 +27,7 @@
 #include "paris_grade.hpp"
 #include "passages.hpp"
 #include "passage_solid.hpp"
+#include "apart.hpp"
 #include "roofs.hpp"
 #include "sliver.hpp"
 
@@ -356,6 +357,7 @@ inline std::optional<BuildingCall> planBuildingCall(BuildingsEnv& env, const std
     RoofIn r;
     if (!b.roof.empty()) r.shape = b.roof;
     r.height = b.roofHeight; r.direction = b.roofDirection; r.colour = parisRoof; r.walled = paris;
+    if (FRONTS && !paris && (b.roof.empty() || b.roof == "flat")) { double up = 0; const std::string s = sf_houses::roofOf(c.plan.style, c.ring, c.plan.height, b.id, up); if (!s.empty()) { r.shape = s; r.height = up; r.direction.reset(); } }   // (port)
     c.roofSpec = r;
   }
   // (a label's dormers, or none where it saw none)
@@ -467,6 +469,7 @@ inline void buildingsStep(BuildingsEnv& env, const std::string& k, std::map<std:
     }
     // TODO city.ts:7005 look.sign: a label's sign mesh over the ground floor of its street walls (flatSignMesh, `fronts`)
   }
+  if (env.galleries && !env.off.count("apart")) apart::houses(byStyle);   // (port) no two faces in one place (apart.hpp)
 }
 
 }  // namespace geo

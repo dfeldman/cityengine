@@ -575,7 +575,7 @@ inline Ring simplifyRing(const Ring& ring, double min = 1.5, double bend = 0.06)
 // tower.ts:627 — The footprint, anticlockwise in (x, z) so each edge's (dz, −dx) is its outward normal.
 inline Ring towerRing(const Fit& fit) {
   Ring given;
-  if (fit.ring && fit.ring->size() >= 3) given = simplifyRing(*fit.ring);
+  if (fit.ring && fit.ring->size() >= 3) given = simplifyRing(*fit.ring, 1.5, 0.06);
   else given = {{-fit.hx, -fit.hz}, {fit.hx, -fit.hz}, {fit.hx, fit.hz}, {-fit.hx, fit.hz}};
   double area = 0;
   for (size_t i = 0; i < given.size(); i++) { const P2 a = given[i]; const P2 b = given[(i + 1) % given.size()]; area += a.x * b.z - b.x * a.z; }

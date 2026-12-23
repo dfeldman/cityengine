@@ -3,6 +3,7 @@
 // numbers; the JS semantics that matter (ToInt32, Math.round, Math.imul, ?? / || truthiness, stable sort) are reproduced.
 // Compile with -ffp-contract=off.
 #pragma once
+#include "sf_houses.hpp"
 #include "tune.hpp"
 #include "datafs.hpp"
 #include <algorithm>
@@ -1424,6 +1425,12 @@ inline WallPlan planWall(const FacadePlan& plan, double wallLength, double seed,
     for (int b = 0; b < bays; b++) if (!mine(b) && (doorBay < 0 || std::fabs(b - aim) < std::fabs(doorBay - aim))) doorBay = b;
     if (doorBay >= 0) out.door = margin + (doorBay + 0.5) * bayW;
   }
+  // (port) a San Francisco house's foot by rule: one garage and a door on the street front, windows elsewhere (sf_houses.hpp)
+  std::vector<std::string> footOf;
+  if (FRONTS && !grand && !hasMix && (plan.ground == "garage" || plan.ground == "stoop" || (plan.ground == "recessed" && plan.style == "sfapartment"))) {
+    footOf = sf_houses::groundOf(bays, plan.style, plan.ground, seed, role.front && !(street && street->alley)); doorBay = -1; out.door.reset();
+    for (int b = 0; b < bays; b++) if (footOf[(size_t)b] == "door" && !mine(b)) out.door = margin + (b + 0.5) * bayW;
+  }
   auto mixAt = [&](int i) -> const std::string& { static const std::string none; return i >= 0 && i < (int)mix.size() ? mix[i] : none; };
 
   for (auto& s : plan.storeys) {
@@ -1448,6 +1455,7 @@ inline WallPlan planWall(const FacadePlan& plan, double wallLength, double seed,
       std::string element;
       if (s.kind == "ground" && mine(b))
         element = plan.ground == "shopfront" || plan.ground == "glazed" ? groundArt + "/" + plan.ground : groundElement("shop", art, groundArt, std::nullopt);
+      else if (s.kind == "ground" && !footOf.empty()) { const std::string& k = footOf[(size_t)b]; element = k == "garage" ? groundElement(k, art, groundArt, std::nullopt) : k == "door" ? art + "/wall" : k == "window" ? art + "/window" : groundArt + "/" + k; }
       else if (s.kind == "ground" && b == doorBay) element = art + "/wall";
       else if (s.kind == "ground" && hasMix) element = mixAt(b) == "window" ? art + "/" + (d->blank && *d->blank ? "wall" : "window") : groundElement(mixAt(b), art, groundArt, d->shopGlass);
       else if ((s.kind != "ground" || (d && d->solid && *d->solid)) &&

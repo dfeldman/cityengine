@@ -317,6 +317,7 @@ inline void cannon(Piece& m) {
 }  // namespace geo
 #include "furniture_fine2.hpp"
 #include "furniture_fine3.hpp"
+#include "garage_doors.hpp"
 #include "furniture_signals.hpp"
 #include "land_shapes.hpp"
 namespace geo {
@@ -332,6 +333,7 @@ inline Piece build(int kind, bool near) {
     case BILLBOARD: billboard(m); break; case HUT: kiosk(m); break; case NEWSSTAND: parisKiosk(m); break; case MORRIS: morris(m); break; case SUCETTE: sucette(m, false); break; case SUCETTE_TALL: sucette(m, true); break; case SENIOR: senior(m); break; case CAFE_SLATE: cafeBoard(m, true); break; case CAFE_PAINTED: cafeBoard(m, false); break;
     case TAP: tap(m); break; case SANISETTE: sanisette(m); break; case TREE_PIT: treePit(m, false); break; case TREE_GUARD: treePit(m, true); break; case BED_STEEL: treeBed(m, 0, .72); break; case BED_SETTS: treeBed(m, 1, .62); break; case BED_BRICK: treeBed(m, 2, .58); break; case GLASS_BELL: glassBell(m); break; case PLAY_TOWER: playTower(m); break; case SWINGS: swings(m, 2); break; case SWINGS3: swings(m, 3); break; case SWINGS4: swings(m, 4); break;
     case CLIMB_NET: climbNet(m); break; case SPRING_RIDER: springRider(m); break; case GOAL: goal(m, 3.66, 2.44, false); break; case HANDBALL: goal(m, 1.5, 2.0, true); break; case RUGBY: rugbyPosts(m); break; case GRIDIRON: gridiron(m); break; case BASKET: basket(m); break; case NET_POST: netPost(m); break;
+    case GARAGE_DOOR: case GARAGE_DOOR + 1: case GARAGE_DOOR + 2: case GARAGE_DOOR + 3: case GARAGE_DOOR + 4: case GARAGE_DOOR + 5: case GARAGE_DOOR + 6: case GARAGE_DOOR + 7: garageDoor(m, kind - GARAGE_DOOR); break;
     case FRONT_DOOR: frontDoor(m, false); break; case FRONT_DOOR_GLASS: frontDoor(m, true); break; case PORTE: porte(m); break; case DOOR_STEP: doorStep(m); break; case STOOP_IRON: stoop(m, false); break; case STOOP_WOOD: stoop(m, true); break; case LETTER_BOX: letterBox(m); break; case METER_BOX: meterBox(m); break;
     case METER_HATCH: meterHatch(m); break; case DOOR_PHONE: doorPhone(m); break; case NUMBER_PARIS: number(m, true); break; case NUMBER_SF: number(m, false); break; case SCRAPER: scraper(m); break; case GUARD_IRON: guardStone(m, true); break; case GUARD_STONE: guardStone(m, false); break; case DOWNPIPE: downpipe(m); break;
     case CELLAR: cellar(m, false); break; case CELLAR_GLASS: cellar(m, true); break; case DOOR_LAMP: doorLamp(m); break; case DOOR_POT: doorPot(m, true); break; case DOOR_BUSH: doorPot(m, false); break; case LAMP_COLUMN: lampColumn(m); break; case LANTERN: parisLantern(m); break;

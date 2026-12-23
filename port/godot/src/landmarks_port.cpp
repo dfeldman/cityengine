@@ -1,6 +1,7 @@
 #include <unordered_map>
 #include "landmarks_port.h"
 #include "painted_water.hpp"
+#include "apart.hpp"
 #include "gallery_near.hpp"
 #include "harbour.hpp"
 #include "landmarks/finish.hpp"
@@ -1117,6 +1118,9 @@ static bool buildInner(const Input& in, const HeightAt& h, Output& out) {
     for (auto& b : berths.got) { const geo::V3 w = geo::worldPosition(p, b.x, 0, b.z); b.x = w[0]; b.z = w[2]; b.angle += p.rotation; }
     geo::harbour::give(in.proc + "@" + std::to_string(std::lround(p.cx + p.ox)) + "," + std::to_string(std::lround(p.cz + p.oz)), std::move(berths.got));
   }
+  const auto over = [&](double x, double z) { const geo::V3 w = geo::worldPosition(p, x, 0, z); return (h(w[0], w[2]) - p.y) / p.scale; }; const std::function<bool(double, double)> wheels = geo::apart::ROAD ? std::function<bool(double, double)>([&](double x, double z) { const geo::V3 w = geo::worldPosition(p, x, 0, z); return geo::apart::ROAD(w[0], w[2]); }) : std::function<bool(double, double)>(); const bool whole = geo::LM_CUTS.empty(); static const bool flog = std::getenv("GP_FLICKERLOG") != nullptr;
+  { const auto t0 = std::chrono::steady_clock::now(); const geo::apart::Count c = geo::apart::settle({&mb}, !whole); const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count(), paved = in.drape ? 0 : geo::apart::settleGround(mb, over, wheels, whole);   // no two faces in one place, and its paving over the street's (geo/apart.hpp)
+    if (flog) { geo::apart::Count a; std::vector<geo::apart::Face> F; geo::apart::fights({&mb}, F, a); std::fprintf(stderr, "FLICKER\t%s\t%.2f\t%ld\t%.2f\t%ld\t%ld\t%ld\t%.1f\t%.1f\t%zu\t%.1f,%.1f,%.1f\n", in.proc.c_str(), c.fights, c.pairs, a.fights, a.pairs, c.gone, c.moved, paved, ms, mb.indices.size() / 3, a.at[0], a.at[1], a.at[2]); } }
   geo::finishLandmark(in.proc, mb);   // what the famous ones are made of (geo/landmarks/finish.hpp)
   { const geo::wallwork::Count c = geo::reliefLandmark(in.proc, mb); static const bool log = std::getenv("GP_RELIEFLOG") != nullptr; if (log && c.panes) std::fprintf(stderr, "RELIEF\t%s\t%ld\t%ld\t%ld\t%ld\t%ld\t%ld\t%ld\t%zu\n", in.proc.c_str(), c.panes, c.framed, c.own, c.nowall, c.strings, c.dentils, c.pipes, mb.indices.size() / 3); }   // window surrounds, string courses, pipes: thin carriers the shader carves (geo/landmarks/relief.hpp)
   geo::finishWear(in.proc, mb);
@@ -1130,6 +1134,7 @@ static bool buildInner(const Input& in, const HeightAt& h, Output& out) {
       const double wx = p.cx + p.ox + (px * cr + pz * sr) * p.scale, wz = p.cz + p.oz + (-px * sr + pz * cr) * p.scale;
       mb.positions[i + 1] += (g(wx, wz) - p.y) / p.scale;
     }
+    const double paved = geo::apart::settleGround(mb, over, wheels, whole); if (flog) std::fprintf(stderr, "FLICKERDRAPE\t%s\t%.1f\n", in.proc.c_str(), paved);
     geo::painted_water::drape(mb, [&](double px, double pz) { return (g(p.cx + p.ox + (px * cr + pz * sr) * p.scale, p.cz + p.oz + (-px * sr + pz * cr) * p.scale) - p.y) / p.scale; });
   }
   { const int made = geo::painted_water::wet(in.proc) ? geo::painted_water::toPools(mb) : 0;   // basins lidded with paint become water (geo/painted_water.hpp)

@@ -21,7 +21,7 @@ TUNE(double, SMOKE_FAR, 190); TUNE(double, SMOKE_RISE, 0.9); TUNE(double, SMOKE_
 TUNE(double, VENT_SHARE, 0.09);      // of the street lamps that have a steaming vent by them
 TUNE(double, VENT_FAR, 110); TUNE(double, VENT_RISE, 0.75); TUNE(double, VENT_LIFE, 4.2); TUNE(double, VENT_ALPHA, 0.20); TUNE(double, VENT_SIZE, 1.1);
 TUNE(double, WIND, 1.7);             // metres a second, between gusts
-TUNE(double, GUST, 3.4); TUNE(double, BAG_COUNT, 4); TUNE(double, BAG_NEAR, 45); TUNE(double, BAG_SIZE, 0.21); TUNE(double, BAG_FALL, 1.1); TUNE(double, BAG_LIFT, 1.5);
+TUNE(double, GUST, 3.4); TUNE(double, BAG_COUNT, 2); TUNE(double, BAG_EVERY_S, 260); TUNE(double, BAG_FOR_S, 40); TUNE(double, BAG_NEAR, 45); TUNE(double, BAG_SIZE, 0.21); TUNE(double, BAG_FALL, 1.1); TUNE(double, BAG_LIFT, 1.5);
 class Air {
   static constexpr int PUFFS = 12, PLUMES = 60, BAGS = 12;
   struct Plume { double x, y, z, d, seed; bool vent; }; struct Bag { double x = 0, y = 0, z = 0, vx = 0, vy = 0, vz = 0, a = 0, b = 0, wa = 1, wb = 1, seed = 0; bool on = false; };
@@ -63,7 +63,8 @@ class Air {
     if (n) { const int64_t full = (int64_t)PUFFS * PLUMES * 16; const int64_t had = B.size(); B.resize(full); float* q = B.ptrw(); std::fill(q + had, q + full, 0.f); puffM->set_buffer(B); } puffM->set_visible_instance_count(n);
     PackedFloat32Array C; int m = 0; const int want = gq::cfg().bags ? std::min((int)BAG_COUNT, BAGS) : 0;
     for (int i = 0; i < want; i++) { Bag& b = bags[i];
-      if (!b.on || std::hypot(b.x - x, b.z - z) > BAG_NEAR * 1.5) { const double a = r() * 6.2831853, d = b.on ? BAG_NEAR * (0.6 + 0.4 * r()) : BAG_NEAR * (0.2 + 0.8 * r()); b = Bag(); b.x = x + std::cos(a) * d; b.z = z + std::sin(a) * d; b.y = ground(b.x, b.z) + 0.2; b.seed = r(); b.a = a; b.wa = r() * 2 - 1; b.on = !grid || grid->solid(b.x, b.z, b.y, b.y + 0.4) == 0; if (!b.on) continue; }
+      if (!b.on || std::hypot(b.x - x, b.z - z) > BAG_NEAR * 1.5) { if (std::fmod(t + i * BAG_EVERY_S * 0.45, BAG_EVERY_S) > BAG_FOR_S) { b.on = false; continue; }   // a rare sight: each may come up for BAG_FOR_S in every BAG_EVERY_S, and stays until it is left behind
+        const double a = r() * 6.2831853, d = b.on ? BAG_NEAR * (0.6 + 0.4 * r()) : BAG_NEAR * (0.2 + 0.8 * r()); b = Bag(); b.x = x + std::cos(a) * d; b.z = z + std::sin(a) * d; b.y = ground(b.x, b.z) + 0.2; b.seed = r(); b.a = a; b.wa = r() * 2 - 1; b.on = !grid || grid->solid(b.x, b.z, b.y, b.y + 0.4) == 0; if (!b.on) continue; }
       const double fl = std::sin(t * (0.9 + b.seed) + b.seed * 50), gx = wx * (0.75 + 0.35 * fl) + 1.3 * std::sin(t * 0.8 + b.seed * 90), gz = wz * (0.75 + 0.35 * fl) + 1.3 * std::cos(t * 0.67 + b.seed * 70), gy = ground(b.x, b.z), up = b.y - gy, hold = up < 0.25 && w < WIND + 0.9 ? 0.12 : 1.0, k = std::min(1.0, 1.7 * dt);
       b.vx += (gx * hold - b.vx) * k; b.vz += (gz * hold - b.vz) * k; b.vy += ((g > 0.35 && up < 7 ? BAG_LIFT * (0.4 + 1.3 * g) * (1 + fl) : 0) - BAG_FALL - b.vy) * k; double nx = b.x + b.vx * dt, nz = b.z + b.vz * dt; b.y += b.vy * dt;
       if (grid && grid->solid(nx, nz, b.y, b.y + 0.3) > 5) { b.vx *= -0.35; b.vz *= -0.35; b.vy += 0.5; nx = b.x; nz = b.z; } b.x = nx; b.z = nz; const double fl0 = ground(b.x, b.z) + BAG_SIZE * 0.75; const double sp = std::hypot(b.vx, b.vz); if (b.y < fl0) { b.y = fl0; b.vy = std::max(b.vy, 0.0); }

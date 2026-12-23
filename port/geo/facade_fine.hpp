@@ -169,7 +169,8 @@ inline void wall(const WallPlan& w, const FacadePlan& plan, double ax, double az
     double yh = -1, ys = -1; std::vector<std::pair<double, double>> no; for (const Win& q : W) if (q.storey == i) { yh = q.y1; ys = q.y0; no.push_back({q.x0 - .13, q.x1 + .13}); } if (no.empty()) continue; for (const Feature& f : w.features) if (f.x0 && (f.kind == "bay" || f.kind == "turret" || f.kind == "pilaster") && f.y1 > ys && f.y0 < yh) no.push_back({*f.x0, *f.x1}); std::sort(no.begin(), no.end());
     for (double y : {ys - .13, yh - .02, (ys + yh) / 2}) { if (y > yh - .1 ? false : y > ys && rBand > .3) continue; double at = 0; for (auto& e : no) { if (e.first - at > .1) put(BAND, 0, at, e.first, y, y + .11, .02, stone); at = std::max(at, e.second); } if (len - at > .1) put(BAND, 0, at, len, y, y + .11, .02, stone); }
   }
-  if (rQuoin < FF_QUOINS && n > 2 && len > 4 && (fam == STONE || (fam == BRICK && !sf) || fam == RENDER)) for (int e = 0; e < 2; e++) if ((e ? NOW.k1 : NOW.k0) > -.2) put(QUOINS, (uint8_t)e, e ? len - .5 : 0, e ? len : .5, g.y1 + .15, (eaveY > 0 ? eaveY : H) - .25, .05, stone);
+  // cornerstones only where the house turns a true corner: at a party wall they read as two heaps of loose stones
+  if (rQuoin < FF_QUOINS && n > 2 && len > 4 && (fam == STONE || (fam == BRICK && !sf) || fam == RENDER)) for (int e = 0; e < 2; e++) if ((e ? NOW.k1 : NOW.k0) > .3) put(QUOINS, (uint8_t)e, e ? len - .5 : 0, e ? len : .5, g.y1 + .15, (eaveY > 0 ? eaveY : H) - .25, .05, stone);
   // the top
   if (eaveY > 0 && fam != MODERN) {
     const double d = std::max(eaveD, fam == STONE ? (double)FF_CORNICE : fam == WOOD ? .4 : .34);

@@ -71,6 +71,7 @@ class RidePort : public Node3D {
   geo::game::TransitLoop* transit() const;
   /** looking from a viewpoint (app/viewpoints.cpp): the rider is held, the world runs, the city streams round (x, z). air: the thin air of a top */
   void observe(bool on, double x = 0, double z = 0, bool air = false); bool observing() const { return obsOn; }
+  void observeAhead(double x, double z) { leadX = x; leadZ = z; }   // flying: the streets are asked for round here, further on in the flight's direction (observe() puts it back)
   void banner(const std::string& title, const std::string& sub, double ms = 0);   // hud.banner; ms 0 = the usual time
   double ground(double x, double z) const; std::string region() const;
   std::function<void(const std::string&)> onNote;         // hud.note: the shell shows it
@@ -125,7 +126,7 @@ class RidePort : public Node3D {
  private:
   bool freeOn = true, fastWanted = false; int viewWanted = 2; double barsHeld = 0, barsS = 0;   // free rider
   void fastFrom() { fastWanted = steering ? steering == 1 : play == "couch"; }
-  Timing times; bool obsOn = false, obsAir = false; double obsX = 0, obsZ = 0;
+  Timing times; bool obsOn = false, obsAir = false; double obsX = 0, obsZ = 0, leadX = 0, leadZ = 0;
   String repo_root = "/Users/dfeldman/cityengine", city = "cite-mini";
   int view_ring = 3;        // render/city.ts:163 VIEW
   double power = 180;       // controls.ts LocalControls `watts` (the default with no input)

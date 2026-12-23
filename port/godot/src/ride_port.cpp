@@ -109,7 +109,7 @@ namespace {
 // two-wheelers.ts:34 RANGE (tunable): a two-wheeler further than this from the camera is not drawn at all (the TS has no impostor; crowd_port.cpp RIDE_RANGE is the same number)
 TUNE(double, RIDE_RANGE, 120);
 constexpr double SIM_DT = 1.0 / 60;         // real-time mode: sim step (the golden uses 0.05; any dt works, the frame loop takes the dt of the frame)
-TUNE(double, ADOPT_MS, 3); TUNE(double, ADOPT_HOLD_MS, 3); TUNE(double, ADOPT_SKIP_DRAW_MS, 10);  // main thread: stop adopting finished tiles after this much in one frame (ADOPT_HOLD_MS while the start hold waits on the tile under the rider)
+TUNE(double, ADOPT_MS, 3); TUNE(double, ADOPT_FLY_MS, 9); TUNE(double, ADOPT_HOLD_MS, 3); TUNE(double, ADOPT_SKIP_DRAW_MS, 10);  // main thread: stop adopting finished tiles after this much in one frame (ADOPT_HOLD_MS while the start hold waits on the tile under the rider)
 // TEST-ONLY watchdog (not the game's): tools/trainer-soak.ts's own criterion, a rider under 0.3 m/s for more than 20 s while not held
 TUNE(double, WATCHDOG_SPEED, 0.3); TUNE(double, WATCHDOG_STILL_S, 20);
 // game.ts:3765 START_HOLD: the one hold at the start, until the tile under the rider is drawn (released after this many sim s so a missing tile cannot hold forever)
@@ -763,7 +763,7 @@ bool RidePort::streaming_idle() const {
   if (!I || !ready) return false;
   std::lock_guard<std::mutex> lk(I->mu);
   if (!I->pending.empty() || I->busy || I->cur) return false;
-  if (I->haveOut && I->lastWantedAt != geo::datafs::focusOr({(int)std::floor((obsOn ? obsX : I->out.at.x) / I->TILE), (int)std::floor((obsOn ? obsZ : I->out.at.z) / I->TILE)})) return false;   // (a new place, not asked for yet)
+  if (I->haveOut && I->lastWantedAt != geo::datafs::focusOr({(int)std::floor((obsOn ? leadX : I->out.at.x) / I->TILE), (int)std::floor((obsOn ? leadZ : I->out.at.z) / I->TILE)})) return false;   // (a new place, not asked for yet)
   for (const TKey& k : I->wanted) if (!I->claimed.count(k)) return false;
   return true;
 }
@@ -1550,7 +1550,7 @@ void RidePort::_process(double delta) {
 
   // ---- streaming: wanted ring around the rider's tile, adopt finished tiles, drop far ones (city.ts:3659 / :3689) ----
   if (m.haveOut) {
-    const TKey rt = geo::datafs::focusOr({(int)std::floor((obsOn ? obsX : m.out.at.x) / m.TILE), (int)std::floor((obsOn ? obsZ : m.out.at.z) / m.TILE)});  // PACK SWEEP hook (datafs.hpp focusOr; main.gd --pack-sweep): the rider's tile unless a sweep moves the focus
+    const TKey rt = geo::datafs::focusOr({(int)std::floor((obsOn ? leadX : m.out.at.x) / m.TILE), (int)std::floor((obsOn ? leadZ : m.out.at.z) / m.TILE)});  // PACK SWEEP hook (datafs.hpp focusOr; main.gd --pack-sweep): the rider's tile unless a sweep moves the focus
     if (rt != m.lastWantedAt) {
       m.lastWantedAt = rt;
       // game.ts:880 ASK FOR WHAT IS AHEAD FIRST: the ring is the rider's; its order is by distance to a point AHEAD_TILES ahead along where the rider has gone
@@ -1689,7 +1689,7 @@ void RidePort::_process(double delta) {
         m.tiles[k] = m.curRoot; m.built++; m.sumTileMs += t.ms; m.maxTileMs = std::max(m.maxTileMs, t.ms);
         m.cur.reset(); m.curRoot = nullptr;
       }
-      if (nowMs() - a0 > (loadingScreen ? ADOPT_SCREEN_MS : m.startReleased ? ADOPT_MS : ADOPT_HOLD_MS)) break;  // (during the start hold the rider waits on this tile: a bigger budget)
+      if (nowMs() - a0 > (loadingScreen ? ADOPT_SCREEN_MS : obsOn ? ADOPT_FLY_MS : m.startReleased ? ADOPT_MS : ADOPT_HOLD_MS)) break;  // (during the start hold the rider waits on this tile: a bigger budget)
     }
     // game.ts:838 the ring landmarks' own builds and drops: at least one a frame, then while the adopt budget lasts
     for (int n = 0; n < 64; n++) {
@@ -1703,7 +1703,7 @@ void RidePort::_process(double delta) {
         for (const gp::Part& pt : e.g->parts) r->add_child(gp::makeNode(pt, sp::isShadowPart(pt) ? sp::material(pt.mat) : m.gmats.get(pt), String(pt.name.c_str())));
         m.lmNodes[e.id] = r;
       }
-      if (n > 0 && nowMs() - a0 > (loadingScreen ? ADOPT_SCREEN_MS : m.startReleased ? ADOPT_MS : ADOPT_HOLD_MS)) break;
+      if (n > 0 && nowMs() - a0 > (loadingScreen ? ADOPT_SCREEN_MS : obsOn ? ADOPT_FLY_MS : m.startReleased ? ADOPT_MS : ADOPT_HOLD_MS)) break;
     }
     m.fAdopt = nowMs() - a0; m.fStream = nowMs() - f0; m.maxAdoptMs = std::max(m.maxAdoptMs, m.fAdopt);
     if (m.trace) { const double ax = lookCam.on ? lookCam.x : obsOn ? obsX : m.out.at.x, az = lookCam.on ? lookCam.z : obsOn ? obsZ : m.out.at.z; m.trace->update(ax, az); eng::traceGrid(m.trace.get()); { lamps::BikeLights b; b.on = m.haveOut && !m.out.riding && lamps::bikeLit(); b.x = m.out.at.x; b.y = m.out.groundY; b.z = m.out.at.z; b.heading = m.out.pose.heading; b.slope = m.freeRider ? std::tan(m.freeRider->slope) : 0; lamps::feed(ax, az, b); }   // bike lights
@@ -1919,7 +1919,7 @@ std::vector<RidePort::PathLine> RidePort::turn_lines(double within, double lengt
 geo::game::TransitLoop* RidePort::transit() const { return I && ready ? I->transit.get() : nullptr; }
 void RidePort::observe(bool on, double x, double z, bool air) {
   if (!I || !ready || !I->loop) return; if (obsOn && !on) { I->startReleased = false; I->holdFrom = I->loop->simT; I->stillFor = 0; }   // back to the rider: held until their own tile is in, when the look had left it
-  obsOn = on; obsX = x; obsZ = z; obsAir = air;
+  obsOn = on; obsX = leadX = x; obsZ = leadZ = z; obsAir = air;
 }
 void RidePort::banner(const std::string& title, const std::string& sub, double ms) { if (!I) return; I->bumpSeq++; I->bumpTitle = title; I->bumpSub = sub; I->bannerMs = ms > 0 ? ms : geo::game::BANNER_MS; if (std::getenv("GP_DEBUG")) std::fprintf(stderr, "RIDE-BANNER sim=%.1f %s | %s\n", I->simT(), title.c_str(), sub.c_str()); }
 double RidePort::ground(double x, double z) const { return I && ready ? I->rideCity.heightAt(x, z) : 0; }

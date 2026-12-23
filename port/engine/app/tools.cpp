@@ -118,6 +118,7 @@ bool lookZoom(float k) { if (viewZoom(k)) return true; if (!look3.on) return fal
 
 // ---- flying: V lifts the camera off the bike. The city goes on (the rider waits), and its streets load round the camera ----
 constexpr float FLY_SPEED = 14, FLY_FAST = 7, FLY_HIGH = 0.5f, FLY_EASE = 5, FLY_LOW = 0.6f, FLY_TOP = 1500; constexpr double FLY_REFOCUS = 40, FLY_ALONE = 180;   // m/s, times this with shift, plus this much a second for every metre up; how soon it gets going (1/s); metres; seconds with no key before it lands by itself
+constexpr double FLY_LEAD_S = 4, FLY_LEAD_M = 380;   // the streets are asked for so far ahead: seconds of flight, at most metres
 constexpr float FLY_CLEAR = 1.5f, FLY_BACK = 3.5f, FLY_RISE = 1.0f;   // metres: nearer to the rider than this it starts so far behind and above instead
 static struct { bool on = false; Vector3 at, v; float yaw = 0, pitch = 0; bool keys[6] = {}; double fx = 0, fz = 0, alone = 0; } fly_;
 bool flying() { return fly_.on; }
@@ -136,7 +137,9 @@ static void flyStep(double dt) {
   const bool* k = fly_.keys; bool any = false; for (int i = 0; i < 6; i++) any |= k[i]; fly_.alone = any ? 0 : fly_.alone + dt; if (fly_.alone > FLY_ALONE) { fly(false); return; }
   const float gy = (float)ride->ground(fly_.at.x, -fly_.at.z), sp = (FLY_SPEED + std::max(0.f, fly_.at.y - gy) * FLY_HIGH) * (look3.fast ? FLY_FAST : 1), cp = std::cos(fly_.pitch); const Vector3 f(std::sin(fly_.yaw) * cp, std::sin(fly_.pitch), std::cos(fly_.yaw) * cp), side(-std::cos(fly_.yaw), 0, std::sin(fly_.yaw));
   const Vector3 want = (f * (float)(k[0] - k[1]) + side * (float)(k[3] - k[2]) + Vector3(0, 1, 0) * (float)(k[5] - k[4])) * sp; fly_.v = fly_.v + (want - fly_.v) * (float)(1 - std::exp(-FLY_EASE * dt)); fly_.at = fly_.at + fly_.v * (float)dt; fly_.at.y = std::clamp(fly_.at.y, gy + FLY_LOW, gy + FLY_TOP);
-  if (std::hypot(fly_.at.x - fly_.fx, -fly_.at.z - fly_.fz) > FLY_REFOCUS) { fly_.fx = fly_.at.x; fly_.fz = -fly_.at.z; ride->observe(true, fly_.fx, fly_.fz, false); } flyPlace();
+  if (std::hypot(fly_.at.x - fly_.fx, -fly_.at.z - fly_.fz) > FLY_REFOCUS) { fly_.fx = fly_.at.x; fly_.fz = -fly_.at.z; ride->observe(true, fly_.fx, fly_.fz, false); }
+  { double lx = fly_.v.x * FLY_LEAD_S, lz = -fly_.v.z * FLY_LEAD_S; const double l = std::hypot(lx, lz); if (l > FLY_LEAD_M) { lx *= FLY_LEAD_M / l; lz *= FLY_LEAD_M / l; } ride->observeAhead(fly_.at.x + lx, -fly_.at.z + lz); }   // the streets ahead first
+  flyPlace();
 }
 
 // ---- going to a place ----

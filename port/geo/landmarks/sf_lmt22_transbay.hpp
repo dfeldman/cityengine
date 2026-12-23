@@ -201,6 +201,11 @@ inline void boardwalk(MeshBuilder& out, double x0, double x1, double z) {
   }
 }
 
+// (port) for the free rider: what of the roof carries a wheel. kind 0 paving, 1 lawn, 2 gravel; wall: a house up to y
+struct RoofPiece { std::vector<P2> ring; double y; int kind; bool wall; };
+inline thread_local std::vector<RoofPiece>* roofPieces = nullptr;
+inline void roofPiece(const std::vector<P2>& ring, double y, int kind = 0, bool wall = false) { if (roofPieces) roofPieces->push_back({ring, y, kind, wall}); }
+
 // transbay.ts:245
 inline void park(MeshBuilder& out, const Fit& fit) {
   const double hx = std::max(60.0, fit.hx);
@@ -209,6 +214,7 @@ inline void park(MeshBuilder& out, const Fit& fit) {
   const std::vector<P2> deck = skinRing(hx, hz, 2.2);
 
   capPolygon(out, deck, DECK, PLAZA_PAVING, STONE());  // transbay.ts:252
+  roofPiece(skinRing(hx, hz, 2.7), DECK);   // (half a metre inside its balustrade)
   faceBand(out, deck, DECK, DECK + 1.3, blank(PALE_GLASS, "glass"));
   for (size_t i = 0; i < deck.size(); i += 2) box(out, deck[i].x, DECK + 1.32, deck[i].z, 0.06, 0.03, 0.06, STEEL, METAL());
 
@@ -227,7 +233,7 @@ inline void park(MeshBuilder& out, const Fit& fit) {
     const double cx = (x0 + x1) / 2;
     const std::vector<P2> ring = lozenge(cx, off * core(cx), (x1 - x0) / 2, core(cx) * fill);
     if (raise > 0) faceBand(out, ring, DECK, DECK + raise, blank(CURB, "concrete"));
-    capPolygon(out, ring, DECK + std::max(0.06, raise - 0.05), c, tag);
+    capPolygon(out, ring, DECK + std::max(0.06, raise - 0.05), c, tag); roofPiece(ring, DECK + std::max(0.06, raise - 0.05), &c == &GRAVEL ? 2 : 1);
     if (plant != 2) {
       DeckReq d; d.ring = ring; d.y = DECK + std::max(0.06, raise - 0.05);
       d.hasKeepOff = true; d.keepOff = plant == 0 ? 1.2 : 0.6; d.hasTrees = true; d.trees = plant == 0;
@@ -267,7 +273,7 @@ inline void park(MeshBuilder& out, const Fit& fit) {
       for (double x = x1; x >= x0 - 0.01; x -= 2) strip.push_back({x, side * (w(x) - 10.9)});
       if (side > 0) std::reverse(strip.begin(), strip.end());
       faceBand(out, strip, DECK, DECK + 0.5, blank(CURB, "concrete"));
-      capPolygon(out, strip, DECK + 0.45, BED, STONE());
+      capPolygon(out, strip, DECK + 0.45, BED, STONE()); roofPiece(strip, DECK + 0.45, 1);
       DeckReq d; d.ring = strip; d.y = DECK + 0.45; d.hasKeepOff = true; d.keepOff = 0.5; d.hasTrees = true; d.trees = true; d.hasSpacing = true; d.spacing = 7;
       out.decks.push_back(d);
     }
@@ -277,12 +283,12 @@ inline void park(MeshBuilder& out, const Fit& fit) {
     const double r = 16 - k * 3.2;
     const double y = DECK + 0.12 + k * 0.62;
     const std::vector<P2> ringK = oval(-45, 0, r, std::min(r, core(-45)), 16);
-    capPolygon(out, ringK, y, k == 3 ? LAWN : CONCRETE, STONE());
+    capPolygon(out, ringK, y, k == 3 ? LAWN : CONCRETE, STONE()); roofPiece(ringK, y, k == 3);
     faceBand(out, ringK, y - 0.62, y, blank(CONCRETE, "concrete"));
   }
 
   box(out, -96, DECK + 2.4, 0, 11, 2.4, 7, PALE_GLASS, GLASS());  // transbay.ts:343 the café
-  box(out, -96, DECK + 5.0, 0, 13.5, 0.3, 9.5, SKIN, METAL());
+  box(out, -96, DECK + 5.0, 0, 13.5, 0.3, 9.5, SKIN, METAL()); roofPiece({{-107, -7}, {-85, -7}, {-85, 7}, {-107, 7}}, DECK + 4.8, 0, true);
   for (double sx : {-1.0, 1.0}) for (double sz : {-1.0, 1.0}) box(out, -96 + sx * 13, DECK + 2.4, sz * 9, 0.15, 2.4, 0.15, SKIN, METAL());
 
   pergola(out, -104, MISSION * 12, 14, 6);  // transbay.ts:348
@@ -292,7 +298,7 @@ inline void park(MeshBuilder& out, const Fit& fit) {
     const double x = wl[0], rx = wl[1], rz = wl[2];
     const std::vector<P2> r = oval(x, 0, std::min(rx, 11.0), std::min(rz, core(x) * 0.45), 14);
     faceBand(out, r, DECK + 0.05, DECK + 0.32, blank(PLAZA_PAVING, "concrete"));
-    capPolygon(out, r, DECK + 0.62, {0.24, 0.30, 0.34}, GLASS());
+    capPolygon(out, r, DECK + 0.62, {0.24, 0.30, 0.34}, GLASS()); roofPiece(oval(x, 0, std::min(rx, 11.0) + 0.6, std::min(rz, core(x) * 0.45) + 0.6, 12), DECK + 1.45, 0, true);
     for (const P2& p : oval(x, 0, std::min(rx, 11.0) + 0.6, std::min(rz, core(x) * 0.45) + 0.6, 12)) {
       box(out, p.x, DECK + 0.9, p.z, 0.07, 0.55, 0.07, STEEL, METAL());
     }

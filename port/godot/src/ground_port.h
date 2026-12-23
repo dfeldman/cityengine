@@ -721,6 +721,7 @@ struct GroundBuilder {
     if (statues.replaces(m.name)) return false;   // a model stands there
     lmk::Output o;
     m.in.keepLocal = shHard && shSoft;
+    geo::apart::ROAD = [this](double x, double z) { return city->grade.deckAt(x, z).has_value(); };   // no paving is laid over a carriageway
     if (!lmk::build(m.in, hAt, o)) return false;
     { gp::Placed q; q.name = m.name; q.x = o.cx; q.z = o.cz; q.y = o.y; q.height = o.modelH; gp::placedModels().add(q); }
     // landmarks.ts:1879 its baked shadow: from the footprint it STANDS ON and the height it reaches, so a model with its own datum (baseY), on piles over the water

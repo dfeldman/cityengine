@@ -7,6 +7,7 @@ Tick when seen right in a picture. Pictures: build/live/owner/*.webp (on the Mac
 - [ ] A2 Golden Gate Bridge: the camera keeps pointing down; the owner's guess: the deck is not solid and the bike "sinks" (decks)
 - [ ] A3 Salesforce Park: camera points down as well, and one can go underground (decks)
 - [ ] A4 A quick way to back up when against a wall: "-" or the down arrow (decks)
+- [x] A6 (written, to be seen) Flying: streets should keep up, so large areas can be searched for faults quickly: load ahead in the direction of flight, also with shift (decks -> stream)
 - [ ] A5 Tram tracks still not showing, trams?; a streetcar could be boarded but did not move (decks -> transit)
 
 ## B. Ground and water
@@ -33,6 +34,7 @@ Tick when seen right in a picture. Pictures: build/live/owner/*.webp (on the Mac
 - [ ] D6 The garden's Buddha: made with an older program, very low quality: redo from photos (photo models)
 - [ ] D7 Golden Gate Park bandshell: another pass (bandshell-real is a real photo) (sf-landmarks)
 - [ ] D8 Fisherman's Wharf: another pass on the unique buildings; Francisco's Crab Restaurant is accurate-ish but cartoony (sf-landmarks, after shops)
+- [ ] D9 The Louvre's stonework is really unique, ours looks generic, like Haussmann (louvre-real is a real photo of the Cour Carree) (louvre)
 - LIKED: the Japanese Garden "looks incredible": copy that approach for other fine park areas (greens, later)
 
 ## E. People, vehicles, small things
@@ -43,3 +45,4 @@ Tick when seen right in a picture. Pictures: build/live/owner/*.webp (on the Mac
 - [x] E5 Too many floating plastic bags (main)
 - [x] E6 Flags should wave a little faster (main)
 - [ ] E7 Posters: many SF posters and billboards are really funny and must NOT be replaced; the Paris ones are not as good (posters: new art for Paris, only additions in SF)
+- [ ] E8 Posters: words stay (the jokes are good, type is ours), the simple drawn symbols and cartoon people give way to FLUX pictures; example: the Philharmik poster in San Francisco (posters)

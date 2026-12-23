@@ -15,12 +15,13 @@ uniform vec3 fogColour;
 uniform float fogDensity;
 uniform float gust = 1.0;      // 0 = a still cloth (the TS's)
 
+const float FLAG_PACE = 4.6;   // radians a second (3.1 looked slow: owner)
 void vertex() {
   vec3 p = VERTEX;
   float sway = CUSTOM0.r;
   if (sway > 0.0) {
     // a wave running down the cloth, out of step from one pole to the next (the world position seeds it)
-    float ph = TIME * 3.1 - (p.x + p.z) * 1.7;
+    float ph = TIME * FLAG_PACE - (p.x + p.z) * 1.7;
     p += NORMAL * sway * gust * (0.6 * sin(ph) + 0.4 * sin(ph * 1.9 + 1.3));
   }
   mat4 world = bjs_F * MODEL_MATRIX;

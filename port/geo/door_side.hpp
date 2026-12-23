@@ -28,6 +28,9 @@ inline void wall(const WallPlan& w, const FacadePlan& plan, double seed, double 
   for (const Cell& c : w.cells) if (c.element == "buried" && c.y0 < .5) taken.push_back({c.x0, c.x1});
   for (const auto& s : w.spans) taken.push_back({s.t0 - .15, s.t1 + .15});
   std::vector<double> piers; std::vector<const Cell*> low; for (const Cell& c : w.cells) if (c.y0 < .5 && c.element != "buried") { low.push_back(&c); const auto& e = c.element; const auto is = [&](const char* q) { return e.find(q) != std::string::npos; }; if (is("/shop") || is("/glazed") || is("/garage") || is("/arcade") || is("/recessed")) taken.push_back({c.x0, c.x1}); else if (c.x0 > .5) piers.push_back(c.x0); }
+  // San Francisco's garage doors, one kind and colour a house (garage_doors.hpp), over the painted one
+  if (!paris) { const double h1 = sf_houses::hash01(seed, 0x6a71), h2 = sf_houses::hash01(seed, 0x6a72); const int k = (int)(h1 * 8); const fine::Tint paint = h2 < .45 ? fine::Tint{.70, .68, .62} : h2 < .55 ? fine::Tint{.42, .40, .36} : SF_DOORS[(size_t)((h2 - .55) / .4501 * (double)SF_DOORS.size())];
+    for (const Cell* c : low) if (c->element.find("/garage") != std::string::npos && !c->tint) { const double w1 = c->x1 - c->x0, h = std::min(2.45, (c->y1 - c->y0) * .80); if (w1 > 1.7 && h > 1.7) put(fine::GARAGE_DOOR + k, (c->x0 + c->x1) / 2, baseY + .02, .02, k == 6 ? fine::Tint{.55, .56, .57} : paint, {.70, .68, .62}, h / 2.33, std::min(3.0, w1 * .92) / 2.72); } }
   // the door: t its middle, hw half its breadth, y its sill
   double t = -1, hw = 0, y = 0, top = 0; bool gate = false; const fine::Tint trim{.62, .60, .55};
   if (w.porte) { t = (w.porte->x0 + w.porte->x1) / 2; hw = (w.porte->x1 - w.porte->x0) / 2; top = w.porte->y1; gate = true; y = foot(t); put(fine::PORTE, t, baseY + .02, .02, one(PARIS_DOORS), trim, top / 2.9, hw / 1.2); }
