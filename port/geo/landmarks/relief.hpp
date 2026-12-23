@@ -16,11 +16,11 @@
 #include "models.hpp"
 namespace geo {
 namespace wallwork {
-enum Kind : int { PLAIN = 0, MOULDED, HOODED, STRING, DENTILS, PIPE };   // surrounds: lintel and sill; architrave with keystone; ... with a hood; the rest are strips
+enum Kind : int { PLAIN = 0, MOULDED, HOODED, STRING, DENTILS, PIPE, DOOR };   // surrounds: lintel and sill; architrave with keystone; ... with a hood; then strips; a door's leaves (drawn by lmDoor of landmark-surface.gdshaderinc)
 constexpr double SIDE = 0.34, HEAD = 0.52, FOOT = 0.42, STRING_H = 0.50, DENTIL_H = 0.55, PIPE_W = 0.36;   // the shader's WR_SIDE ...
 TUNE(double, RELIEF_OUT, 0.012);   // how far a carrier stands before its wall, m
 TUNE(double, RELIEF_TOP, 45.0);   // windows higher over the foot than this get none: nobody sees a sill up there
-TUNE(double, RELIEF_PIPE_EVERY, 16.0); TUNE(double, RELIEF_STRING_LEAST, 3.0);
+TUNE(double, RELIEF_PIPE_EVERY, 16.0); TUNE(double, RELIEF_STRING_LEAST, 3.0); TUNE(double, DOOR_LOW, 1.7); TUNE(double, DOOR_FRONT, 6.0);   // a door's foot is no higher than this over the ground; a front narrower than this gets no door of its own
 /** what one building gets: the surround of its windows (-1 none), string courses (0 none, 1 over the ground floor, 2 at every floor), dentils under the eaves, rainwater pipes */
 struct Style { int window = PLAIN, strings = 0; bool dentils = false, pipes = true, sashes = true; };
 struct Rect { double t0, t1, y0, y1, d; double c[4]; bool pane; uint32_t v[4]; };
@@ -56,9 +56,42 @@ inline void carrier(MeshBuilder& mb, const Face& f, const Rect& wall, int kind, 
   const double d = wall.d + RELIEF_OUT, U = -(100.0 + 4 * kind); auto P = [&](double t, double y) { return V3{f.nx * d + f.nz * t, y, f.nz * d - f.nx * t}; };
   mb.quad({P(t0, y0), P(t1, y0), P(t1, y1), P(t0, y1)}, {f.nx, 0, f.nz}, {V2{U + u0, v0}, V2{U + u1, v0}, V2{U + u1, v1}, V2{U + u0, v1}}, {wall.c[0], wall.c[1], wall.c[2]}, wall.c[3]);
 }
-struct Count { long panes = 0, framed = 0, own = 0, nowall = 0, strings = 0, dentils = 0, pipes = 0; };
+struct Count { long doors = 0, given = 0, panes = 0, framed = 0, own = 0, nowall = 0, strings = 0, dentils = 0, pipes = 0; };
+/** the doors: what the builder painted as one flat dark board becomes panelled leaves back in the wall; a front of windows with no door gets one, in place of a window down to the ground or on bare wall near its middle */
+inline void doors(MeshBuilder& mb, std::map<int, Face>& F, const Style& s, Count& n) {
+  static const double PLANKS = surfaceTag("planks"), METAL = surfaceTag("metal"); const double U = -(100.0 + 4 * DOOR);
+  static const double PAINT[6][3] = {{.13, .22, .18}, {.14, .19, .28}, {.30, .10, .09}, {.36, .24, .15}, {.36, .41, .38}, {.11, .11, .12}};
+  const auto paint = [&](double t, double d) { const double h = std::sin(std::floor(t * 2) * 12.9898 + std::floor(d * 2) * 78.233) * 43758.5453; return PAINT[(int)((h - std::floor(h)) * 5.999)]; };
+  const auto leaf = [&](Rect& r, const double* c) { for (int k = 0; k < 4; k++) { const uint32_t v = r.v[k]; const double* p = &mb.positions[v * 3]; const double t = p[0] * mb.normals[v * 3 + 2] - p[2] * mb.normals[v * 3]; mb.uvs[v * 2] = U + (t - r.t0 > (r.t1 - r.t0) / 2 ? 1 : 0); mb.uvs[v * 2 + 1] = p[1] - r.y0 > (r.y1 - r.y0) / 2 ? 1 : 0; if (c) for (int q = 0; q < 3; q++) mb.colors[v * 4 + (size_t)q] = r.c[q] = c[q]; mb.colors[v * 4 + 3] = r.c[3] = PLANKS; } r.pane = false; };
+  const auto round = [&](const Face& f, const Look& look, const Rect& r) {   // the moulded surround, where the wall is bare
+    if (s.window < 0) return; const double m = (r.y0 + r.y1) / 2, c = (r.t0 + r.t1) / 2; const Rect* W = look.at(r.t0 - .2, m, r.d - .3, r.d + .6); if (!W || W->pane) return;
+    for (const auto& q : {std::pair<double, double>{r.t0 - .3, m}, {r.t1 + .06, m}, {r.t1 + .3, m}, {r.t0 - .06, m}, {c, r.y1 + .06}, {c, r.y1 + .45}, {r.t0 - .3, r.y1 + .45}, {r.t1 + .3, r.y1 + .45}}) { const Rect* g = look.at(q.first, q.second, r.d - .3, r.d + .6); if (!g || g->pane || std::fabs(g->d - W->d) > .02) return; }
+    const double t0 = r.t0 - SIDE, t1 = r.t1 + SIDE, y0 = r.y0 - FOOT, y1 = r.y1 + HEAD, a = SIDE / (t1 - t0), lo = FOOT / (y1 - y0), hi = 1 - HEAD / (y1 - y0); const int k = s.window == PLAIN ? PLAIN : MOULDED;
+    carrier(mb, f, *W, k, t0, t1, r.y1, y1, 0, 1, hi, 1); carrier(mb, f, *W, k, t0, r.t0, r.y0, r.y1, 0, a, lo, hi); carrier(mb, f, *W, k, r.t1, t1, r.y0, r.y1, 1 - a, 1, lo, hi); };
+  std::vector<std::pair<int, int>> bare;   // fronts with windows and no door: windows, key
+  for (auto& [key_, f] : F) {
+    const Look look(f); int panes = 0, gates = 0, had = 0; double t0 = 1e18, t1 = -1e18; std::vector<Rect*> hit;
+    for (Rect& r : f.r) { const double w = r.t1 - r.t0, h = r.y1 - r.y0; if (r.pane) { panes++; t0 = std::min(t0, r.t0); t1 = std::max(t1, r.t1); continue; }
+      if (w < .7 || w > 4.6 || h < 1.9 || h > 7 || h < .75 * w || h > 5.5 * w || r.y0 > DOOR_LOW || r.y0 < -1.5) continue; const double hi = std::max({r.c[0], r.c[1], r.c[2]}), lo = std::min({r.c[0], r.c[1], r.c[2]}), sat = (hi - lo) / std::max(hi, .01), L = .3 * r.c[0] + .59 * r.c[1] + .11 * r.c[2];
+      if (L > .38 || !(r.c[3] == 0 || std::fabs(r.c[3] - PLANKS) < 1e-6 || std::fabs(r.c[3] - METAL) < 1e-6)) continue; const double m = (r.y0 + r.y1) / 2; const Rect *a = look.at(r.t0 - .5, m, r.d - .8, r.d + 1.2), *b = look.at(r.t1 + .5, m, r.d - .8, r.d + 1.2);
+      const auto wall = [&](const Rect* q) { return q && !q->pane && .3 * q->c[0] + .59 * q->c[1] + .11 * q->c[2] > L + .08; }; if (!wall(a) || !wall(b)) continue; if (sat < .2 && L < .24) { if (w > 2.7) continue; gates++; } hit.push_back(&r); }
+    for (Rect* r : hit) { const double hi = std::max({r->c[0], r->c[1], r->c[2]}), lo = std::min({r->c[0], r->c[1], r->c[2]}); const bool dull = (hi - lo) < .2 * hi && hi < .3; if (dull && gates > 3) continue;   // a row of dark openings is an arcade
+      leaf(*r, dull ? paint(r->t0, r->d) : nullptr); round(f, look, *r); n.doors++; had++; }
+    if (!had && panes >= 2 && t1 - t0 > DOOR_FRONT) bare.push_back({panes, key_});
+  }
+  if (s.window < 0 || n.doors) return; std::sort(bare.rbegin(), bare.rend()); if (bare.size() > 2) bare.resize(2);
+  for (const auto& [np, key_] : bare) {
+    Face& f = F[key_]; const Look look(f); double t0 = 1e18, t1 = -1e18; for (const Rect& r : f.r) if (r.pane) { t0 = std::min(t0, r.t0); t1 = std::max(t1, r.t1); } const double mid = (t0 + t1) / 2; Rect* best = nullptr;
+    for (Rect& r : f.r) { const double w = r.t1 - r.t0, h = r.y1 - r.y0; if (!r.pane || r.y0 > .6 || r.y0 < -1 || h < 2 || h > 5 || w < .8 || w > 2.8) continue; const Rect *a = look.at(r.t0 - .2, (r.y0 + r.y1) / 2, r.d - .4, r.d + .8), *b = look.at(r.t1 + .2, (r.y0 + r.y1) / 2, r.d - .4, r.d + .8); if (!a || !b || a->pane || b->pane) continue; if (!best || std::fabs((r.t0 + r.t1) / 2 - mid) < std::fabs((best->t0 + best->t1) / 2 - mid)) best = &r; }
+    if (best) { leaf(*best, paint(best->t0, best->d)); round(f, look, *best); n.given++; continue; }
+    for (double off = 0; off < (t1 - t0) / 2 - 1; off = off <= 0 ? .25 - off : -off) for (double w : {1.9, 1.2}) { const double t = mid + off; const Rect* W = look.at(t, 1.5, -1e9, 1e9); if (!W || W->pane) continue; const double foot = std::max(W->y0, 0.0), h = w > 1.5 ? 3.0 : 2.5; if (foot > .8) continue; bool ok = true;
+      for (int i = 0; i <= 6 && ok; i++) for (int k = 0; k <= 7 && ok; k++) { const Rect* q = look.at(t + (i / 6.0 - .5) * (w + 2 * SIDE), foot + .05 + k / 7.0 * (h + HEAD - .05), -1e9, 1e9); ok = q && !q->pane && std::fabs(q->d - W->d) < .03; } if (!ok) continue;
+      const double d = W->d + .02; const double* c = paint(t, d); Rect r{t - w / 2, t + w / 2, foot, foot + h, d, {c[0], c[1], c[2], PLANKS}, false, {0, 0, 0, 0}}; auto P = [&](double a, double y) { return V3{f.nx * d + f.nz * a, y, f.nz * d - f.nx * a}; };
+      mb.quad({P(r.t0, r.y0), P(r.t1, r.y0), P(r.t1, r.y1), P(r.t0, r.y1)}, {f.nx, 0, f.nz}, {V2{U, 0}, V2{U + 1, 0}, V2{U + 1, 1}, V2{U, 1}}, {c[0], c[1], c[2]}, PLANKS); round(f, look, r); f.r.push_back(r); n.given++; off = 1e9; break; }
+  }
+}
 inline Count lay(MeshBuilder& mb, const Style& s) {
-  Count n; const std::map<int, Face> F = faces(mb); double base = 1e18; for (const auto& [k, f] : F) for (const Rect& q : f.r) base = std::min(base, q.y0);
+  Count n; std::map<int, Face> F = faces(mb); doors(mb, F, s, n); if (s.window < 0 && !s.strings && !s.dentils && !s.pipes) return n; double base = 1e18; for (const auto& [k, f] : F) for (const Rect& q : f.r) base = std::min(base, q.y0);
   for (const auto& [key_, f] : F) {
     const Look look(f); std::map<int, std::vector<std::pair<double, double>>> rows;   // pane rows by the wall's depth, dm: sill, head
     double wide = 0; for (const Rect& r : f.r) wide = std::max(wide, r.t1 - r.t0);
@@ -121,7 +154,6 @@ inline wallwork::Style reliefOf(const std::string& proc, const MeshBuilder& mb) 
 /** lays the carriers; called after finishLandmark() */
 inline wallwork::Count reliefLandmark(const std::string& proc, MeshBuilder& mb) {
   static const bool off = std::getenv("GP_NORELIEF") != nullptr; if (off || mb.indices.size() > 720000) return {};
-  const wallwork::Style s = reliefOf(proc, mb); if (s.window < 0 && !s.strings && !s.dentils && !s.pipes) return {};
-  return wallwork::lay(mb, s);
+  const wallwork::Style s = reliefOf(proc, mb);   return wallwork::lay(mb, s);
 }
 }  // namespace geo

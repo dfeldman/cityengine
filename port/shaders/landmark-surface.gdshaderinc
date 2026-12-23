@@ -302,6 +302,36 @@ void lmRelief(int k, vec3 v, inout TrMat m, inout vec2 lean) {
   vec2 S = lS, p = lQ * lS; vec3 l = vec3(dot(tr_sunDir, lT), dot(tr_sunDir, lB), dot(tr_sunDir, lN)); WrOut o = wr_look(k, k == 4 ? vec2(lP.x, p.y) : p, S, vec3(dot(v, lT), dot(v, lB), max(dot(v, lN), 0.02)), l, lPx);
   lP += o.shift; lean += o.lean; tr_selfSun = o.sun; m.ao *= o.ao; lmHigh = smoothstep(0.004, 0.016, o.high); lmDirt = o.dirt; lS = vec2(9.0, 90.0); lQ = vec2(0.5);
 }
+// a door (relief.hpp DOOR): one or two leaves of three panels back in the wall, a light over them when it is tall, glass behind iron in some; paint, knob, letter plate, a stone step. The quad is the opening
+const float LM_DOOR_DEEP = 0.26;     // how far it lies back, m
+const float LM_DOOR_STILE = 0.115;   // the frame round the panels, the moulding's width, how far it leans
+const float LM_DOOR_MOULD = 0.035;
+const float LM_DOOR_LEAN = 0.75;
+const float LM_DOOR_GLASS = 0.38;    // the share of doors with glass in their upper panels
+float lmIn(vec2 p, vec2 a, vec2 b) { vec2 d = min(p - a, b - p); return min(d.x, d.y); }   // metres inside a box, less than 0 outside
+void lmDoor(vec3 v, vec3 gx, vec3 gy, inout TrMat m, inout vec2 lean) {
+  vec2 S = lS, p0 = lQ * lS; float e = max(0.004, 0.6 * lPx), vn = max(dot(v, lN), 0.12), deep = min(LM_DOOR_DEEP, 0.22 * S.x), step_ = S.y > 2.3 ? 0.15 : 0.05; vec2 to = -vec2(dot(v, lT), dot(v, lB)) / vn * deep, p = p0 + to;
+  float seed = hash2(floor(lC * 1.7) + floor(lN.xz * 5.0)), s2 = fract(seed * 37.3);
+  if (p.x < 0.0 || p.x > S.x || p.y > S.y || p0.y < step_ || p.y < step_) {   // the jamb, the head, the step
+    bool foot = p0.y < step_ || p.y < step_; m.alb = foot ? vec3(0.27, 0.26, 0.24) : vec3(0.36, 0.33, 0.27) * (p.y > S.y ? 0.55 : 0.85); m.rough = 0.85; vec2 l0 = vec2(0.0); lmScan(2, 1.2, 0.5, 0.5, 0.15, vec2(seed), gx, gy, m.alb, l0, m.rough); lean += l0; if (!foot) m.ao *= 0.75; else if (p0.y >= step_) m.alb *= 0.8; else m.alb *= 1.0 - 0.35 * smoothstep(step_ - 0.02, step_ - 0.05, p0.y); return; }
+  float ln = dot(tr_sunDir, lN); if (ln > 0.02) { vec2 q = p + vec2(dot(tr_sunDir, lT), dot(tr_sunDir, lB)) / max(ln, 0.1) * deep; tr_selfSun = smoothstep(-0.01, 0.03, lmIn(q, vec2(0.0, -9.0), S)); }
+  m.ao *= mix(0.55, 1.0, smoothstep(0.0, 0.22, min(min(p.x, S.x - p.x), S.y - p.y)));
+  p.y -= step_; float H = S.y - step_, top = H > 2.75 ? (S.x > 2.4 ? 0.74 * H : min(2.4, 0.80 * H)) : H; vec3 paint = max(m.alb, vec3(0.012)); m.rough = 0.42; m.f0 = 0.045; vec2 l1 = vec2(0.0); float glass = 0.0, dark = 0.0;
+  bool two = S.x > 1.25; float W = two ? 0.5 * S.x : S.x, x = two && p.x > W ? S.x - p.x : p.x, side = two && p.x > W ? -1.0 : 1.0;   // x: from the hinge
+  if (p.y > top) {   // the light over the door: a rail, then panes
+    float n = max(floor(S.x / 0.45 + 0.5), 1.0), w = S.x / n, a = min(lmIn(p, vec2(0.07, top + 0.09), vec2(S.x - 0.07, H - 0.06)), abs(fract(p.x / w + 0.0) * w - 0.0)); a = min(a, w - fract(p.x / w) * w); glass = smoothstep(0.012 - e, 0.012 + e, a); dark = 0.5 * (1.0 - smoothstep(0.0, 0.02 + e, abs(p.y - top)));
+  } else {
+    bool pane = seed < LM_DOOR_GLASS && S.x < 2.4; float d = -1.0, field = 0.0; vec2 dir = vec2(0.0);
+    for (int i = 0; i < 3; i++) { vec2 a = vec2(LM_DOOR_STILE, top * (i == 0 ? 0.085 : i == 1 ? 0.345 : 0.50)), b = vec2(W - LM_DOOR_STILE, top * (i == 0 ? 0.30 : i == 1 ? 0.455 : 0.945)); vec2 q = vec2(x, p.y); float k = lmIn(q, a, b); if (k > d) { d = k; field = float(i); vec2 c = min(q - a, b - q); dir = c.x < c.y ? vec2(q.x - a.x < b.x - q.x ? 1.0 : -1.0, 0.0) : vec2(0.0, q.y - a.y < b.y - q.y ? 1.0 : -1.0); } }
+    if (pane && field > 1.5) { glass = smoothstep(0.02 - e, 0.02 + e, d); float g = abs(fract(x / 0.105) - 0.5) * 0.105, ring = abs(length(vec2(x - 0.5 * W, p.y - 0.72 * top)) - 0.15); float bar = max(1.0 - smoothstep(0.008 - e, 0.008 + e, min(g, ring)), 1.0 - smoothstep(0.01 - e, 0.01 + e, abs(abs(p.y - 0.72 * top) - 0.155))) * min(1.0, 0.02 / e); glass *= 1.0 - bar; if (bar > 0.5 && d > 0.02) paint = vec3(0.02); }
+    float in_ = smoothstep(-e, e, d) * (1.0 - smoothstep(LM_DOOR_MOULD - e, LM_DOOR_MOULD + e, d)), raise = smoothstep(0.075 - e, 0.075 + e, d) * (1.0 - smoothstep(0.115 - e, 0.115 + e, d)), near_ = clamp(1.6 - e / 0.02, 0.0, 1.0); l1 = dir * (in_ - 0.6 * raise) * LM_DOOR_LEAN * near_ * vec2(side, 1.0);
+    dark = max(0.55 * (1.0 - smoothstep(0.0, 0.007 + e, abs(d))), 0.35 * (1.0 - smoothstep(0.0, 0.006 + e, abs(d - LM_DOOR_MOULD)))); if (two) dark = max(dark, 0.8 * (1.0 - smoothstep(0.004, 0.008 + e, W - x))); dark = max(dark, 0.8 * (1.0 - smoothstep(0.006, 0.012 + e, p.y)));
+    vec2 kn = vec2(x - (W - 0.058), p.y - 1.02); float brass = 1.0 - smoothstep(0.030 - e, 0.030 + e, length(kn)); if (side > 0.0) brass = max(brass, smoothstep(-e, e, lmIn(vec2(x, p.y), vec2(0.5 * W - 0.13, 1.10), vec2(0.5 * W + 0.13, 1.155)))); if (top > 2.6 && S.x > 2.4) brass = max(brass, 1.0 - smoothstep(0.018, 0.018 + e, abs(length(vec2(x - 0.5 * W, p.y - 1.45)) - 0.09)));
+    if (brass > 0.5) { m.alb = vec3(0.62, 0.44, 0.19); m.metal = 1.0; m.rough = 0.28; lean += kn * 12.0 * vec2(side, 1.0) * step(length(kn), 0.04); return; }
+  }
+  if (glass > 0.5) { m.alb = vec3(0.022, 0.021, 0.020); m.rough = 0.10; m.f0 = 0.05; m.alb += vec3(0.16, 0.15, 0.13) * step(0.45, s2) * (0.7 + 0.3 * sin(p.x * 60.0)) * (p.y > top ? 0.0 : 1.0); return; }   // some with a net curtain behind
+  m.alb = paint * (1.0 - dark); vec2 l2 = vec2(0.0); lmScan(M_WOOD_PAINT, 1.1, 0.35, 0.35, 0.2, vec2(seed, s2), gx, gy, m.alb, l2, m.rough); m.alb *= 1.0 - 0.45 * (1.0 - smoothstep(0.0, 0.35, p.y)) * (0.4 + 0.6 * vnoise(p * 9.0)); lean += l1 + l2;
+}
 int lmLook(float sid, vec3 paint, bool monument, bool stony, vec3 gx, vec3 gy, inout TrMat m, inout vec2 lean) {
   lLand = monument; float hi = max(paint.r, max(paint.g, paint.b)), lo = min(paint.r, min(paint.g, paint.b)), sat = (hi - lo) / max(hi, 0.01), L = dot(paint, vec3(0.3, 0.59, 0.11)), cool = paint.b / max(paint.r, 0.004); int s = int(sid + 0.5); lMoves = !monument && (s == 7 || s == 8);
   if (s == 0) {

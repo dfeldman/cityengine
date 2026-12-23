@@ -10,22 +10,23 @@ const float FS_BASE_COURSE = 0.48;
 const float FS_BASE_BLOCK = 1.25;
 const float FS_BASE_JOINT = 0.022;
 const float FS_BASE_ODDS = 0.65;
-const float FS_AMOUNT = 1.0;        // strength of the marks, of the relief
+const float FS_AMOUNT = 0.6;        // strength of the marks, of the relief
 const float FS_BUMP = 0.8;
 const float FS_SOFT_OWN = 0.22;     // render: how much of the scan's own colour
-const float FS_TONE = 0.26;         // a house's own tone and warmth, ±half
+const float FS_TONE = 0.18;         // a house's own tone and warmth, ±half
 const float FS_WARM = 0.10;
-const float FS_CLEAN = 0.18;        // dirt on the cleanest house
-const float FS_STAIN = 0.60;        // broad stains: an old wall's picture laid many metres wide, taller than wide; its size, m
+const vec3 FS_CREAM = vec3(1.20, 1.15, 1.05);   // cleaned limestone and pale render: lifted and warmed (owner: the natural Haussmann cream); dark or coloured fronts keep theirs
+const float FS_CLEAN = 0.05;        // dirt on the cleanest house
+const float FS_STAIN = 0.28;        // broad stains: an old wall's picture laid many metres wide, taller than wide; its size, m
 const float FS_STAIN_W = 6.5;
 const float FS_STAIN_H = 11.0;
-const float FS_FOOT = 0.42;         // splashed and damp at the foot: how dark, how high, m
+const float FS_FOOT = 0.30;         // splashed and damp at the foot: how dark, how high, m
 const float FS_FOOT_H = 0.75;
 const float FS_MOSSY = 0.25;        // share of houses whose damp foot is green
-const float FS_SILL = 0.55;         // the runs below a window
-const float FS_RUNS = 0.20;         // rain runs
+const float FS_SILL = 0.38;         // the runs below a window
+const float FS_RUNS = 0.12;         // rain runs
 const float FS_OWN = 0.38;          // brick, tile, bare wood: how much of the scan's own colour
-const int FS_STONE[8] = int[8](M_LIME, M_LIME_WORN, M_LIME, M_LIME_BEDDED, M_LIME_SOOT, M_LIME, M_LIME_WORN, M_LIME_CRACK);
+const int FS_STONE[8] = int[8](M_LIME, M_LIME_WORN, M_LIME, M_LIME_BEDDED, M_LIME, M_LIME, M_LIME_WORN, M_LIME_CRACK);
 const int FS_RENDER[8] = int[8](M_PLASTER, M_STUCCO, M_PLASTER, M_PLASTER_PATCH, M_PLASTER, M_PLASTER_CRACK, M_PLASTER_OLD, M_PLASTER_DIRTY);   // from clean to old: the house's age picks
 const int FS_BRICK[8] = int[8](M_BRICK_RED, M_BRICK_OLD, M_BRICK_MIXED, M_BRICK_BROWN, M_BRICK_RED, M_BRICK_MIXED, M_BRICK_OLD, M_BRICK_RED);
 const int FS_CONC[4] = int[4](M_CONCRETE, M_CONC_FORM, M_CONC_STAIN, M_CONC_BOARD);
@@ -47,6 +48,7 @@ float fs_sill(float much, vec3 p, vec3 ng, float high, float seed) {
 void fs_wall(float stuff, float high, float seed, vec3 tint, vec3 p, vec3 gx, vec3 gy, vec3 ng, inout vec3 alb, inout vec3 n, inout float rough) {
   float a = fract(seed * 57.31), b = fract(seed * 191.7), hi = max(tint.r, max(tint.g, tint.b)), sat = (hi - min(tint.r, min(tint.g, tint.b))) / max(hi, 0.01), lum = dot(tint, vec3(0.3, 0.59, 0.11)); int i = int(a * 7.99);
   vec3 T, B; tr_face(ng, T, B); vec2 q = vec2(dot(p, T), high), qx = vec2(dot(gx, T), gx.y), qy = vec2(dot(gy, T), gy.y); alb *= (1.0 + FS_TONE * (fract(seed * 23.9) - 0.5)) * (1.0 + vec3(1.0, 0.1, -1.0) * (FS_WARM * (fract(seed * 143.3) - 0.5)));
+  if (stuff < 2.5) alb *= mix(vec3(1.0), FS_CREAM, smoothstep(0.35, 0.6, lum));
   if (tr_scans) alb *= stuff > 3.5 ? mix(vec3(1.0), fs_years(q, qx, qy, seed), 0.6) : fs_years(q, qx, qy, seed);
   if (stuff < 1.5 && b < FS_TO_RENDER) stuff = 2.0; else if (stuff > 1.5 && stuff < 2.5 && b < FS_TO_STONE) stuff = 1.0;
   if (stuff < 1.5) {

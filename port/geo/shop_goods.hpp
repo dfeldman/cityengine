@@ -10,12 +10,17 @@
 
 namespace geo {
 namespace goods {
-TUNE(double, WALK_FREE, 1.6);     // m of pavement left between the goods and the kerb
-TUNE(double, LANE_FREE, 2.6);     // ... between the goods and the middle of a street without a pavement of its own (a foot street, a yard)
+TUNE(double, WALK_FREE, 1.6);     // m of pavement left between the goods and the kerb where there is plenty
+TUNE(double, WALK_LEAST, 1.2);    // ... and on a narrow pavement (the least a town asks for)
+TUNE(double, NARROW_DEEP, 0.85);  // up to a pavement of this and WALK_FREE the goods take what WALK_LEAST leaves
+TUNE(double, BESIDE, 6.5);        // a foot way this near to a carriageway's edge and along it is its pavement
+TUNE(double, LANE_WIDE, 4.6);     // a foot way this wide is a street of its own
+TUNE(double, SEES, 12);           // how far a shop's wall looks for a kerb
+TUNE(double, LANE_FREE, 1.9);     // ... between the goods and the middle of a street without a pavement of its own (a foot street, a yard)
 TUNE(double, OFF_WALL, 0.05);     // the goods' back from the wall, over what the front itself sticks out
 TUNE(double, DOOR_FREE, 0.22);    // beside the door
 TUNE(double, MOST_LEAN, 0.09);    // a street steeper than this along the wall has no stands
-TUNE(double, P_FRUIT, 0.92); TUNE(double, P_CORNER, 0.55); TUNE(double, P_SUPER, 0.30); TUNE(double, P_FLOWERS, 0.96); TUNE(double, P_BOOKS, 0.72); TUNE(double, P_CARDS, 0.75); TUNE(double, P_PAPERS, 0.35);   // which share of the shops of a trade puts something out
+TUNE(double, P_FRUIT, 0.92); TUNE(double, P_CORNER, 0.55); TUNE(double, P_SUPER, 0.30); TUNE(double, P_FLOWERS, 0.96); TUNE(double, P_BOOKS, 0.72); TUNE(double, P_CARDS, 0.42); TUNE(double, P_PAPERS, 0.35);   // which share of the shops of a trade puts something out
 TUNE(double, P_RAIL, 0.26); TUNE(double, P_THRIFT, 0.80); TUNE(double, P_BREAD, 0.22); TUNE(double, P_WINE, 0.45);
 constexpr int MOST_STANDS = 7;    // stands in a row before one shop
 
@@ -57,17 +62,27 @@ inline const std::vector<Ware>& wares() {
 }
 
 struct Way { double ax, az, bx, bz, half; };          // a line people ride or walk along whose edge is no kerb
-/** the streets round a tile as the goods see them */
+/** the streets round a tile as the goods see them. Most Paris pavements are mapped twice: as the street's own width and as a foot way of its own along it; the second is no street but the pavement
+    itself, and goods may stand on it. */
 struct Streets {
-  StreetIndex kerbs; std::vector<Way> ways;
-  template <class Edges> explicit Streets(const Edges& edges) : kerbs(streetIndex(edges)) { for (const auto& e : edges) { if (e.tunnel || e.bridge || !(e.foot || e.walk < 0.8)) continue; const std::vector<XZ> p = unpackPoints(e.points); for (size_t i = 1; i < p.size(); i++) ways.push_back({p[i - 1].x, p[i - 1].z, p[i].x, p[i].z, e.width / 2}); } }
+  StreetIndex roads, lanes; std::vector<Way> ways; int pavements = 0;
+  template <class Edges> explicit Streets(const Edges& edges) {
+    std::vector<typename Edges::value_type> r; for (const auto& e : edges) if (!e.foot && !e.tunnel && !e.bridge) r.push_back(e); roads = streetIndex(r); r.clear();
+    for (const auto& e : edges) if (e.foot && !e.tunnel && !e.bridge && e.width >= LANE_WIDE) { r.push_back(e); r.back().foot = false; } lanes = streetIndex(r);   // foot streets have pavements mapped beside them too
+    for (const auto& e : edges) { if (e.tunnel || e.bridge || !e.foot || e.crossing) continue; const std::vector<XZ> p = unpackPoints(e.points);
+      for (size_t i = 1; i < p.size(); i++) { const double l = std::hypot(p[i].x - p[i - 1].x, p[i].z - p[i - 1].z); if (l < .05) continue; if (beside((p[i - 1].x + p[i].x) / 2, (p[i - 1].z + p[i].z) / 2, (p[i].x - p[i - 1].x) / l, (p[i].z - p[i - 1].z) / l, e.width / 2)) { pavements++; continue; } ways.push_back({p[i - 1].x, p[i - 1].z, p[i].x, p[i].z, e.width / 2}); } } }
+  template <class F> static void near(const StreetIndex& roads, double x, double z, const F& f) { const double gx = std::floor(x / FRONTAGE_CELL), gz = std::floor(z / FRONTAGE_CELL); for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) if (const auto* v = roads.get(frontageKey(gx + dx, gz + dz))) for (const StreetSeg& g : *v) { const double sx = g.bx - g.ax, sz = g.bz - g.az, l2 = std::max(1e-6, sx * sx + sz * sz), t = std::clamp(((x - g.ax) * sx + (z - g.az) * sz) / l2, 0., 1.); f(g, g.ax + sx * t - x, g.az + sz * t - z, sx / std::sqrt(l2), sz / std::sqrt(l2)); } }
+  /** does a line at (x, z) along (ux, uz) run beside a carriageway: a pavement */
+  bool beside(double x, double z, double ux, double uz, double half) const { bool yes = false; const auto f = [&](double more) { return [&yes, more, ux, uz, half](const StreetSeg& g, double qx, double qz, double sx, double sz) { yes = yes || (g.half >= half + more && std::hypot(qx, qz) < g.half + BESIDE && std::fabs(ux * sx + uz * sz) > .88); }; }; near(roads, x, z, f(-99)); near(lanes, x, z, f(.8)); return yes; }
+  /** from the wall out to the kerb of the carriageway before it; below 0: none */
+  double kerb(double x, double z, double nx, double nz) const { double best = 1e9; near(roads, x, z, [&](const StreetSeg& g, double qx, double qz, double, double) { const double d = std::hypot(qx, qz); if (d < g.half + SEES && qx * nx + qz * nz > .7 * d) best = std::min(best, std::max(0., d - g.half)); }); return best < 1e8 ? best : -1; }
   /** how far from the wall at (x, z) goods may reach, at most `want`: 0 none */
   double room(double x, double z, double nx, double nz, double want) const {
-    double got = want; const auto kerb = pavementDepth(kerbs, x, z, nx, nz); bool street = kerb.has_value(); if (kerb) got = std::min(got, *kerb - WALK_FREE);
-    for (const Way& w : ways) { const double sx = w.bx - w.ax, sz = w.bz - w.az, l2 = std::max(1e-6, sx * sx + sz * sz), t = std::clamp(((x - w.ax) * sx + (z - w.az) * sz) / l2, 0., 1.), qx = w.ax + sx * t - x, qz = w.az + sz * t - z, d = std::hypot(qx, qz); if (d > 14) continue; street = true; if ((qx * nx + qz * nz) < -.2) { continue; } got = std::min(got, d - std::max((double)LANE_FREE, 1.3)); }
+    double got = want; const double k = kerb(x, z, nx, nz); bool street = k >= 0; if (street) got = std::min(got, k - std::clamp(k - NARROW_DEEP, (double)WALK_LEAST, (double)WALK_FREE));
+    for (const Way& w : ways) { const double sx = w.bx - w.ax, sz = w.bz - w.az, l2 = std::max(1e-6, sx * sx + sz * sz), t = std::clamp(((x - w.ax) * sx + (z - w.az) * sz) / l2, 0., 1.), qx = w.ax + sx * t - x, qz = w.az + sz * t - z, d = std::hypot(qx, qz); if (d > 14) continue; street = true; if ((qx * nx + qz * nz) < -.2) continue; got = std::min(got, d - (double)LANE_FREE); }
     return street ? std::max(0., got) : 0; }
-  /** (for the tests) every line within 14 m of a wall: how far, half its width, its pavement */
-  std::string why(double x, double z, double nx, double nz) const { std::string o; char b[80]; const auto k = pavementDepth(kerbs, x, z, nx, nz); std::snprintf(b, sizeof b, "kerb %.1f |", k ? *k : -1.); o = b; for (const Way& w : ways) { const double sx = w.bx - w.ax, sz = w.bz - w.az, l2 = std::max(1e-6, sx * sx + sz * sz), t = std::clamp(((x - w.ax) * sx + (z - w.az) * sz) / l2, 0., 1.), qx = w.ax + sx * t - x, qz = w.az + sz * t - z, d = std::hypot(qx, qz); if (d > 14) continue; std::snprintf(b, sizeof b, " %.1f%s/%.1f", d, qx * nx + qz * nz < -.2 ? "behind" : "", w.half); o += b; } return o; }
+  /** (for the tests) every line within 14 m of a wall: how far, half its width */
+  std::string why(double x, double z, double nx, double nz) const { char b[80]; std::snprintf(b, sizeof b, "kerb %.1f |", kerb(x, z, nx, nz)); std::string o = b; for (const Way& w : ways) { const double sx = w.bx - w.ax, sz = w.bz - w.az, l2 = std::max(1e-6, sx * sx + sz * sz), t = std::clamp(((x - w.ax) * sx + (z - w.az) * sz) / l2, 0., 1.), qx = w.ax + sx * t - x, qz = w.az + sz * t - z, d = std::hypot(qx, qz); if (d > 14) continue; std::snprintf(b, sizeof b, " %.1f%s/%.1f", d, qx * nx + qz * nz < -.2 ? "behind" : "", w.half); o += b; } return o; }
 };
 
 struct Site { double x, z, ux, uz, nx, nz; };         // the wall's beginning, along it (left to right as t runs), out of it
@@ -103,7 +118,7 @@ inline void before(const shop_wish::Span& s, const Site& w, const Streets& st, b
         else if (greens::lib().ok) { const int g[4] = {greens::BUSH_POT, greens::PALM_POT, greens::SUCCULENT_POT, greens::BUSH_POT}; for (int k = 0; k < 2; k++) put(p, fine::GREEN + g[(int)(r() * 3.99)], (k - .5) * .5, 0, .2, r() * 6.283, {1, 1, 1}, {1, 1, 1}, .8 + .5 * r(), .8 + .2 * r()); if (deep) for (int k = 0; k < 4; k++) pail(p, (k - 1.5) * .25, 0, .6); }
         else for (int k = 0; k < 4; k++) pail(p, (k - 1.5) * .25, 0, .17); });
       if (n) out.flowers++; break; }
-    case Trade::Books: { const int n = row(1.02, .50, .48, 3, [&](const Place& p, int) { put(p, BOOKS, 0, 0, 0, r() < .5 ? 0 : (r() - .5) * .04); post(p, .5, .52); }); if (n) out.books++; break; }
+    case Trade::Books: { const int n = row(1.02, .50, .42, 3, [&](const Place& p, int) { put(p, BOOKS, 0, 0, 0, r() < .5 ? 0 : (r() - .5) * .04); post(p, .5, .52); }); if (n) out.books++; break; }
     case Trade::Cards: { const int n = row(.62, .56, .52, 2, [&](const Place& p, int) { put(p, SPINNER, 0, 0, 0, 0); post(p, .56, .3); }); if (n) out.cards++; break; }
     case Trade::Clothes: { const int n = row(1.36, .58, .55, 1, [&](const Place& p, int) { put(p, RAIL, 0, 0, 0, (r() - .5) * .06, {r(), r(), r()}); post(p, .58, .66); }); if (n) out.clothes++; break; }
     case Trade::Bread: { const int n = row(paris ? .56 : PITCH, .46, .44, 1, [&](const Place& p, int) { if (paris) put(p, BAGUETTES, 0, 0, 0); else { put(p, SHELF_WOOD, 0, 0, 0); for (double q : {-1., 1.}) put(p, CRATE_LOAF, q * PITCH / 4, HIGH_Y, HIGH_Z); } post(p, .46, paris ? .3 : .5); }); if (n) out.bread++; break; }

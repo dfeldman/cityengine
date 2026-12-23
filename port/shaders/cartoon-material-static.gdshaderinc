@@ -782,9 +782,10 @@ void fragment() {
   if (turf) { vec3 thru; vec3 keep_ = tr_lin(vColour.rgb); lw_look(1.0, vColour.rgb, vWorld, n, v, gx_, gy_, lw_dither(FRAGCOORD.xy), m, nb, thru); m.alb = mix(m.alb, keep_, 0.15); kind = 9; }
   bool deck_ = deckLook > 0.5 && sid < 0.5 && vColour.a < 0.02 && !turf; if (deck_) { ulLook(vColour.rgb, vWorld, n, vUV, ux_, uy_, gx_, gy_, m, nb); kind = 9; }
   if (!turf && !clipped && !bed && !carved && marine < 0.5 && !palace && (land || sid > 0.5)) { lmFace(n, gx_, gy_, ux_, uy_, bend_); 
-    int rk = vUV.x < -98.5 && vUV.x > -130.0 ? int(floor((-vUV.x - 98.5) / 4.0)) : -1; if (rk >= 0) lmRelief(rk, v, m, lean);
+    int rk = vUV.x < -98.5 && vUV.x > -130.0 ? int(floor((-vUV.x - 98.5) / 4.0)) : -1; if (rk >= 0 && rk != 6) lmRelief(rk, v, m, lean);
     m.alb = tr_stone(m.alb); bool brickish = rk >= 0 && lmHigh > 0.5 && (sid > 1.5 && sid < 2.5); if (brickish) m.alb = vec3(0.36, 0.325, 0.26);
     if (rk == 5 && lmHigh > 0.5) { m.alb = vec3(0.16, 0.17, 0.165); m.rough = 0.5; kind = 1; }   // a pipe of painted zinc
+    else if (rk == 6) { lmDoor(v, gx_, gy_, m, lean); kind = 1; }
     else kind = lmLook(brickish ? 1.0 : sid, vColour.rgb, land, stone > 0.5, gx_, gy_, m, lean);
     if (rk >= 0 && kind == 1) { if (rk != 5) m.alb *= mix(1.0, WR_ALB, lmHigh); m.alb *= 1.0 - lmDirt; }
     if (kind == 1) m.alb = tr_unstone(m.alb); }   // (the squeeze of pale stone is taken off the ground tone alone, or it would take the joints and stains with it)

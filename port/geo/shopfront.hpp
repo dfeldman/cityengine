@@ -26,7 +26,9 @@ TUNE(double, BAND_MIN, 0.5);     // the fascia is at least this high
 TUNE(double, BAND_MAX, 0.78);
 TUNE(double, POST_W, 0.2); TUNE(double, OUT, 0.12); TUNE(double, CORNICE_OUT, 0.24); TUNE(double, MULLION, 0.028); TUNE(double, PANE_W, 1.7);
 TUNE(double, DOOR, 1.0);
-TUNE(double, STONE_SHARE, 0.42); // Paris: fronts of plain stone, an awning and letters
+TUNE(double, STONE_SHARE, 0.70); // Paris: fronts of the house's own cream stone, an awning and letters (the owner: most of them)
+TUNE(double, STONE_EAT, 0.45); TUNE(double, STONE_BAKE, 0.40);   // ... of the eating places, of the bakers
+TUNE(double, STONE_COLOUR, 0.45);   // of the stone fronts: frames and door in a colour, not black or brown
 TUNE(double, SIGN_IN, 0.1);      // a sign keeps this far inside its fascia's ends
 TUNE(double, SHUT_SHARE, 0.4);   // of the empty shops: behind a roller shutter; the rest behind whitened or papered glass, or boards while it is fitted out (facade-material.gdshaderinc)
 TUNE(double, SIGN_LIT, 0.55);    // of the painted, raised and board signs: lit after dark (a third of all are not)
@@ -57,13 +59,14 @@ inline Design design(const shop_wish::Span& s, bool paris) {
   Design d; const uint32_t h = s.seed; const double a = dice(h, 1);
   const auto of = [&](const auto& v, uint32_t use) { return v[(size_t)(dice(h, use) * (double)v.size()) % v.size()]; };
   const bool eat = isOf(s.trade, {"cafe", "cafe-zinc", "bistrot", "restaurant", "tabac"}), bake = isOf(s.trade, {"boulangerie", "patisserie", "bakery", "salon-the"});
-  if (paris) d.style = bake ? (a < 0.75 ? Style::Bakery : Style::Wood) : eat ? (a < 0.6 ? Style::Brasserie : Style::Wood) : a < STONE_SHARE ? Style::Stone : Style::Wood;
+  if (paris) d.style = bake ? (a < STONE_BAKE ? Style::Stone : a < 0.88 ? Style::Bakery : Style::Wood) : eat ? (a < STONE_EAT ? Style::Stone : a < 0.8 ? Style::Brasserie : Style::Wood) : a < STONE_SHARE ? Style::Stone : Style::Wood;
   else d.style = a < 0.6 ? Style::Tile : Style::Metal;
   d.paint = paris ? of(PARIS, 2) : of(SF, 2); d.cloth = of(CLOTH, 3);
   if (d.style == Style::Brasserie) { const size_t k = (size_t)(dice(h, 3) * 5) % 5; d.cloth = dice(h, 4) < 0.5 ? CLOTH[0] : CLOTH[k == 3 ? 6 : k]; d.paint = dice(h, 5) < 0.5 ? PARIS[11] : mul(d.cloth, 0.8); }
   if (d.style == Style::Bakery) { static const std::array<V3d, 4> B{V3d{0.06, 0.12, 0.09}, V3d{0.80, 0.75, 0.62}, V3d{0.17, 0.08, 0.04}, V3d{0.36, 0.52, 0.55}}; d.paint = of(B, 2); }
   if (s.trade == "pharmacie") d.paint = dice(h, 2) < 0.6 ? V3d{0.06, 0.30, 0.16} : V3d{0.80, 0.80, 0.77};
-  if (d.style == Style::Stone) d.paint = dice(h, 2) < 0.5 ? V3d{0.10, 0.10, 0.11} : V3d{0.24, 0.17, 0.11};
+  if (d.style == Style::Stone && s.trade != "pharmacie") { static const std::array<V3d, 7> K{V3d{0.07, 0.20, 0.15}, V3d{0.38, 0.07, 0.08}, V3d{0.08, 0.15, 0.30}, V3d{0.24, 0.37, 0.41}, V3d{0.44, 0.52, 0.44}, V3d{0.42, 0.27, 0.11}, V3d{0.30, 0.13, 0.22}};
+    d.paint = dice(h, 15) < STONE_COLOUR ? of(K, 16) : dice(h, 2) < 0.5 ? V3d{0.10, 0.10, 0.11} : V3d{0.24, 0.17, 0.11}; }
   { const double l = 0.2126 * d.paint[0] + 0.7152 * d.paint[1] + 0.0722 * d.paint[2]; if (l < 0.3) d.paint = mul(d.paint, PAINT_UP); }
   d.dark = mul(d.paint, 0.7); d.base = d.style == Style::Tile ? of(TILES, 6) : d.paint;
   d.sill = d.style == Style::Brasserie ? (double)SILL_LOW : d.style == Style::Stone ? 0.38 : (double)SILL;

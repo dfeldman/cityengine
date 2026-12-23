@@ -3,6 +3,7 @@
 #define TRACED_DONE 1
 #include "./bjs-common.gdshaderinc"
 #include "./setts.gdshaderinc"
+#include "./wet.gdshaderinc"
 #ifndef LAYER_PULL
 #define LAYER_PULL 0
 #endif
@@ -40,6 +41,6 @@ void fragment() {
     cov = smoothstep(-soft, soft, flake - at_); cov = mix(1.0 - smoothstep(0.12, 0.98, wear) * 0.92, cov, 1.0 - smoothstep(0.03, 0.12, px)); cov *= 1.0 - 0.35 * fine * smoothstep(0.62, 0.8, tr_hash(floor(pW.xz / 0.0085))) * smoothstep(0.1, 0.5, wear);
     float w = 1.0 / max(length(vec2(ux.x, uy.x)) / max(px * 1.4, 1e-5), 1e-3); if (pC.a > -0.5 && w < 0.40) { float d = min(pU.x, 1.0 - pU.x) * w; cov *= smoothstep(0.0, RP_EDGE * 0.4 + px * 0.3, d - RP_EDGE * mix(0.5, n2, fine) * 1.3 - RP_EDGE * (mid - 0.4)); }   // a line's own edges
   }
-  m.alb = paint; m.rough = mix(0.66, 0.30, wetness); m.coat = wetness * 0.12; if (wetness > 0.01) m.alb *= mix(1.0, 0.7, wetness);
-  ALBEDO = tr_air(tr_lit(m, pW, n, nm, v), pW); ALPHA = clamp(cov, 0.0, 1.0);
+  m.alb = paint; m.rough = mix(0.66, 0.45, wetness); if (wetness > 0.01) m.alb *= mix(1.0, 0.7, wetness);
+  ALBEDO = tr_air(wet_lit(m, pW, n, nm, v, wetness * 0.8, wetness > 0.01 ? wet_puddle(pW.xz, 0.0) * wetness * 0.7 : 0.0, px), pW); ALPHA = clamp(cov, 0.0, 1.0);
 }

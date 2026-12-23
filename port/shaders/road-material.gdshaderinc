@@ -234,6 +234,7 @@ void vertex() {
   POSITION = bjs_pos;
 }
 
+#include "./wet.gdshaderinc"
 #if COBBLE > 0 || PAVE > 0
 #include "./setts.gdshaderinc"
 #endif
@@ -730,7 +731,7 @@ void fragment() {
     puddle = smoothstep(0.52, 0.74, vnoise(vWorld.xz * 0.45) + tWorn * 0.18 - tVerge * 0.25);
     base *= mix(1.0, mix(0.52, 0.34, puddle), wetness);
 #else
-    puddle = smoothstep(0.48, 0.74, vnoise(vWorld.xz * 0.22) + gutter * 0.24);
+    puddle = wet_puddle(vWorld.xz, gutter);
     // wet asphalt is darker than dry asphalt everywhere, and darkest where it is deepest
     base *= mix(1.0, mix(0.60, 0.38, puddle), wetness);
 #endif
@@ -743,13 +744,13 @@ void fragment() {
 #if LITTER > 0
   m.rough = mix(m.rough, 0.25, clamp(ltGloss, 0.0, 1.0));
 #endif
-  if (wetness > 0.01) m.coat = clamp(wetness * mix(mix(0.12, 0.3, marked), 1.0, puddle), 0.0, 1.0);
+  float film = clamp(wetness * (0.45 + 0.55 * marked), 0.0, 1.0), pool = puddle;   // wet.gdshaderinc
   vec3 nm = n;
 #if COBBLE > 0 || ASPHALT > 0
   {
     float under = 0.0; m.rough = clamp(mix(rdRough, 0.42, wetness * 0.8) - 0.28 * gloss, 0.2, 1.0);
 #if COBBLE > 0
-    float lv = wetness * (0.34 + 0.75 * puddle); under = smoothstep(-0.10, 0.06, lv - rdHigh) * step(0.02, wetness) * rdOn; m.coat = clamp(wetness * mix(0.14, 1.0, under), 0.0, 1.0);   // the water stands in the joints first
+    float lv = wetness * (0.34 + 0.75 * puddle); under = smoothstep(-0.10, 0.06, lv - rdHigh) * step(0.02, wetness) * rdOn; pool = under;   // the water stands in the joints first
 #endif
     m.ao = rdAo; tr_selfSun = rdSun; vec2 l = rdLean * (1.0 - under); nm = normalize(n + rdU * l.x + rdV * l.y);
 #if KERB > 0
@@ -769,7 +770,7 @@ void fragment() {
 #if PAVE > 0
   {
     float under = 0.0; m.rough = mix(pvRough, 0.42, wetness * 0.8);
-    if (pvStone > 0.0) { under = smoothstep(-0.10, 0.06, wetness * (0.34 + 0.75 * puddle) - pvHigh) * step(0.02, wetness); m.coat = clamp(wetness * mix(0.14, 1.0, under), 0.0, 1.0); m.ao = pvAo; tr_selfSun = pvSun; }
+    if (pvStone > 0.0) { under = smoothstep(-0.10, 0.06, wetness * (0.34 + 0.75 * puddle) - pvHigh) * step(0.02, wetness); pool = under; m.ao = pvAo; tr_selfSun = pvSun; }
     vec2 l = pvLean * (1.0 - under); nm = normalize(n + pvU * l.x + pvV * l.y);
     if (pvStone > 0.0) tr_lay(M_GRANITE_FACE, 0.0, ST_FACE * pvStone, 0.7 * pvStone * (1.0 - under), 0.0, 0.0, vWorld + vec3(pvOff.x, 0.0, pvOff.y) * 9.0, gx_, gy_, n, m.alb, nm, m.rough);
     else tr_lay(pvTar > 0.5 ? M_FOOT_BITUMEN : PAVE == 1 ? M_PAVE_CONC : M_GRANITE_FACE, 0.0, 0.6, 0.5 * (1.0 - puddle), 0.0, 0.0, vWorld, gx_, gy_, n, m.alb, nm, m.rough);
@@ -778,7 +779,7 @@ void fragment() {
 #if TRAIL == 0 && GRASS_GROUND == 0 && COBBLE == 0 && ASPHALT == 0 && PAVE == 0
   tr_scan(marked > 0.5 ? 5 : 2, marked > 0.5 ? 2.6 : 2.2, 0.5 * (1.0 - 0.6 * wetness), 0.6 * (1.0 - puddle), vWorld, gx_, gy_, n, m.alb, nm, m.rough);
 #endif
-  vec3 lit = tr_lit(m, vWorld, n, nm, toEye);
+  vec3 lit = wet_lit(m, vWorld, n, nm, toEye, film, pool, 0.7 * length(fwidth(vWorld.xz)));
 #if GRASS_GROUND > 0
   if (lwOn > 0.5 && lwT.g > 0.0005) lit += lwT * tr_sunSeen(vWorld, n, true);
 #endif

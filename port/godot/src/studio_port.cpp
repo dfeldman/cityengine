@@ -15,6 +15,7 @@
 #include "../../geo/sim/crowd.hpp"
 #include "../../engine/include/engine/trace.hpp"
 #include "../../engine/src/render.hpp"
+#include <array>
 #include <atomic>
 #include <cmath>
 #include <condition_variable>
@@ -41,10 +42,10 @@ TUNE(int, NEAREST, 8);              // names offered for an unknown one
 constexpr double PI = 3.14159265358979;
 double ms() { return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
 
-struct Cam { double bearing = 200, dist = NAN, up = NAN, aim = NAN, fov = 50, x = NAN, z = NAN; };
+struct Cam { double bearing = 200, dist = NAN, up = NAN, aim = NAN, fov = 50, x = NAN, z = NAN, close = NAN; };   // close: that many metres before a door (else a window) low on a front that looks towards the bearing
 struct Job { int n = 0; std::string kind, name, ground, level; };
 struct Made {   // what the worker hands over
-  int n = 0; std::string kind, name, error; double x = 0, z = 0, y = 0; Vector3 lo, hi; bool box = false; std::unique_ptr<gp::TileGround> g; int64_t tris[3] = {0, 0, 0}; int boat = -1; int64_t model = 0; double lodAt[3] = {0, 1e9, 1e9};
+  int n = 0; std::string kind, name, error; double x = 0, z = 0, y = 0; Vector3 lo, hi; bool box = false; std::unique_ptr<gp::TileGround> g; int64_t tris[3] = {0, 0, 0}; int boat = -1; int64_t model = 0; double lodAt[3] = {0, 1e9, 1e9}; std::vector<std::array<float, 6>> spots;   // spots: x y z, the way it faces x z, 2 a door 1 a framed window 0 a wall
 };
 std::string lower(std::string s) { for (char& c : s) c = (char)std::tolower((unsigned char)c); return s; }
 /** letters and figures only, so that "City Hall", "cityHall" and "city-hall" are one name */
@@ -120,8 +121,11 @@ struct StudioPort::Impl {
     flatten(y); std::vector<std::string> re; gp::GroundBuilder::Pending copy = *q; ground.lmPlace(copy, re); if (ground.lms.empty()) { o.error = "\"" + name + "\": its building is not in the tiles round its place"; return; }
     gp::LM& L = ground.lms.back(); if (ground.statues.replaces(L.name)) { o.error = "\"" + L.name + "\" is not built in the game: a statue model stands there (statue:…)"; return; }
     ground.groundRe.clear(); ground.lmParts(L, L.tx, L.tz, *o.g, true); o.name = L.name; o.x = at.x; o.z = at.z; o.y = y; if (!o.g->error.empty()) std::fprintf(stderr, "STUDIO %s\n", o.g->error.c_str());
-    for (const gp::Part& p : o.g->parts) { if (p.name.rfind("landmark_", 0)) continue; const int l = p.name.size() > 2 && p.name[p.name.size() - 2] == '~' ? p.name.back() - '0' : 0; if (l < 3) o.tris[l] += p.d.I.size() / 3; if (!l) span(o, p.d); }
+    for (const gp::Part& p : o.g->parts) { if (p.name.rfind("landmark_", 0)) continue; const int l = p.name.size() > 2 && p.name[p.name.size() - 2] == '~' ? p.name.back() - '0' : 0; if (l < 3) o.tris[l] += p.d.I.size() / 3; if (!l) { span(o, p.d); spots(o, p.d); } }
     if (!o.box) { o.error = "\"" + L.name + "\": the builder drew nothing"; return; } o.x = (o.lo.x + o.hi.x) / 2; o.z = (o.lo.z + o.hi.z) / 2; const std::string nm = o.name; statueOnly([nm](const gp::StatueName& s) { return s.host == nm; });
+  }
+  static void spots(Made& o, const gp::PackedMesh& d) {
+    for (int64_t i = 0; i + 2 < d.P.size() && i < d.U.size(); i++) { const Vector3 p = d.P[i], n = d.N[i]; const float u = d.U[i].x; if (std::abs(n.y) > .1f || p.y < o.y - 1 || p.y > o.y + 5) continue; const float k = u < -122.5f && u > -126.5f ? 2.f : u < -98.9f && u > -108.5f ? 1.f : 0.f; if (k == 0 && i % 7) continue; const Vector3 m = (p + d.P[std::min(i + 2, d.P.size() - 1)]) * .5f; o.spots.push_back({k > 0 && i % 4 == 0 ? m.x : p.x, p.y, k > 0 && i % 4 == 0 ? m.z : p.z, n.x, n.z, k}); }
   }
   static void span(Made& o, const gp::PackedMesh& d) { for (int64_t i = 0; i < d.P.size(); i++) { const Vector3 p = d.P[i]; o.lo = o.box ? o.lo.min(p) : p; o.hi = o.box ? o.hi.max(p) : p; o.box = true; } }
   void statueOnly(std::function<bool(const gp::StatueName&)> f) { auto s = std::make_shared<std::set<size_t>>(); size_t i = 0; for (const auto& n : ground.statues.names()) { if (f && f(n)) s->insert(i); i++; } ground.statues.only(s); }
@@ -190,7 +194,7 @@ bool StudioPort::set(const std::string& spec) {
   while (std::getline(in, t, '\t')) {   // tab between the words: a name may have spaces
     if (t.empty()) continue; const size_t e = t.find('='), k = t.find(':'); if (k != std::string::npos && (e == std::string::npos || k < e)) { j.kind = lower(t.substr(0, k)); j.name = t.substr(k + 1); continue; } if (e == std::string::npos) return false;
     const std::string a = t.substr(0, e), v = t.substr(e + 1); const double n = std::atof(v.c_str());
-    if (a == "bearing") c.bearing = n; else if (a == "dist") c.dist = n; else if (a == "up") c.up = n; else if (a == "aim") c.aim = n; else if (a == "fov") c.fov = n; else if (a == "x") c.x = n; else if (a == "z") c.z = n; else if (a == "person") person = n != 0; else if (a == "who") who = (int)n; else if (a == "ground") j.ground = v; else if (a == "level") level = v; else return false;
+    if (a == "bearing") c.bearing = n; else if (a == "dist") c.dist = n; else if (a == "up") c.up = n; else if (a == "aim") c.aim = n; else if (a == "fov") c.fov = n; else if (a == "x") c.x = n; else if (a == "z") c.z = n; else if (a == "close") c.close = n; else if (a == "person") person = n != 0; else if (a == "who") who = (int)n; else if (a == "ground") j.ground = v; else if (a == "level") level = v; else return false;
   }
   if (j.kind.empty()) return false; if (j.kind == "person" || j.kind == "runner" || j.kind == "rider") who = std::atoi(j.name.c_str()); m.cam = c; m.person = person || j.kind == "person" || j.kind == "runner" || j.kind == "rider"; m.who = who; m.level = level; m.quiet = 0;
   if (m.asked && j.kind == m.last.kind && j.name == m.last.name && j.ground == m.last.ground) { m.levels(); if (m.pool) m.pool->ask(); m.shown = -1; return true; }
@@ -206,7 +210,13 @@ void StudioPort::_process(double delta) {
   if (!m.cur) return; const Made& o = *m.cur; if (!o.error.empty()) { m.shown = o.n; return; }
   Viewport* vp = get_viewport(); Camera3D* cam = vp ? vp->get_camera_3d() : nullptr; if (!cam) return;
   // the camera: as the game's own (ride_port.cpp lookCam), bearing from the thing to the eye; what is not said is chosen so that the thing fills the picture
-  const Cam& c = m.cam; const double tall = o.hi.y - o.y, sb = std::abs(std::sin(c.bearing * PI / 180)), cb = std::abs(std::cos(c.bearing * PI / 180)), hx = (o.hi.x - o.lo.x) / 2, hz = (o.hi.z - o.lo.z) / 2, wide = hx * cb + hz * sb, deep = hx * sb + hz * cb, k = std::tan(c.fov * PI / 360) * FILL; const double dist = std::isnan(c.dist) ? deep + std::max(tall / 2 / k, wide / k / 1.6) : c.dist, aim = std::isnan(c.aim) ? tall / 2 : c.aim, up = std::isnan(c.up) ? std::max(1.7, tall * .25) : c.up;
+  Cam c = m.cam;
+  if (!std::isnan(c.close) && !o.spots.empty()) {
+    const double bx = std::sin(c.bearing * PI / 180), bz = std::cos(c.bearing * PI / 180), mx = (o.lo.x + o.hi.x) / 2, mz = (o.lo.z + o.hi.z) / 2; const std::array<float, 6>* best = nullptr; double most = -1e18;
+    for (const auto& q : o.spots) { const double t = (q[0] - mx) * q[3] + (q[2] - mz) * q[4], side = std::abs((q[0] - mx) * q[4] - (q[2] - mz) * q[3]), v = 40 * (q[3] * bx + q[4] * bz) + t - .1 * side + 12 * q[5]; if (v > most) { most = v; best = &q; } }
+    const double a = std::atan2((*best)[3], (*best)[4]), off = c.close > 5 ? .35 : .2; c.x = (*best)[0]; c.z = (*best)[2]; c.dist = c.close; c.bearing = (a + off) * 180 / PI; if (std::isnan(c.up)) c.up = 1.7; if (std::isnan(c.aim)) c.aim = c.close * .3 + .6; if (m.cam.fov == 50) c.fov = 65;
+  }
+  const double tall = o.hi.y - o.y, sb = std::abs(std::sin(c.bearing * PI / 180)), cb = std::abs(std::cos(c.bearing * PI / 180)), hx = (o.hi.x - o.lo.x) / 2, hz = (o.hi.z - o.lo.z) / 2, wide = hx * cb + hz * sb, deep = hx * sb + hz * cb, k = std::tan(c.fov * PI / 360) * FILL; const double dist = std::isnan(c.dist) ? deep + std::max(tall / 2 / k, wide / k / 1.6) : c.dist, aim = std::isnan(c.aim) ? tall / 2 : c.aim, up = std::isnan(c.up) ? std::max(1.7, tall * .25) : c.up;
   const double b = c.bearing * PI / 180, tx = std::isnan(c.x) ? o.x : c.x, tz = std::isnan(c.z) ? o.z : c.z, ex = tx + std::sin(b) * dist, ez = tz + std::cos(b) * dist;
   cam->set_fov((float)c.fov); cam->look_at_from_position(Vector3((float)ex, (float)(o.y + up), (float)-ez), Vector3((float)tx, (float)(o.y + aim), (float)-tz), Vector3(0, 1, 0));
   // statues: the pool ranks and loads by where the eye is; level= puts it where that model is used

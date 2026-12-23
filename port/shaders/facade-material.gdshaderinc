@@ -128,6 +128,13 @@ uniform float glassCoat; // per style: odds a building with no glass tint of its
 #define W_BOUNCE 0.20      // sunlight the street throws back up on the lowest storeys
 #define W_BOUNCE_H 4.0     // metres it fades over
 // facade-material.ts:141
+#include "./facade-openings.gdshaderinc"
+const float FO_DEEP = 1.0;         // times each family's own depth (tools/facade-openings.py DEPTH)
+const float FO_FAR = 170.0;        // m: windows are flat from here on, and less and less deep from 0.6 of it
+const float FO_FRAME = 0.055;      // m: how far the glass is behind its frame
+const float FO_FRAME_FAR = 45.0;
+const float FO_SILL = 0.075;       // m: a sill's height, and how far it stands out (its shadow)
+const float FO_SILL_OUT = 0.09;
 float wHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 // facade-material.ts:142
 float wNoise(vec2 p) {
@@ -180,7 +187,8 @@ float wNoise(vec2 p) {
 #define W_RECESS_STONE 0.20   // window depth, metres: dressed stone (Haussmann), render (SF stucco, sash), anything else
 #define W_RECESS_RENDER 0.10
 #define W_RECESS_OTHER 0.10
-#define W_CELL_PLAIN 0.75  // drawn cells: how much of their own wall paint gives way to the page's mean tone, so that they match the wall beside them
+#define W_PAGE_GONE 0.45
+#define W_CELL_PLAIN 0.5  // drawn cells: how much of their own wall paint gives way to the page's mean tone, so that they match the wall beside them
 #define W_REVEAL_SHADE 0.62   // the exposed side of the opening, against the lit wall
 #define F_NEAR 40.0        // the fine terms (courses, grain, relief) are gone by here, metres
 // facade-material.ts:191
@@ -502,6 +510,7 @@ void vertex() {
   POSITION = bjs_pos;
 }
 
+#include "./wet.gdshaderinc"
 #if PLAZA_AREAS > 0
 #include "./setts.gdshaderinc"
 #endif
@@ -596,29 +605,32 @@ void fragment() {
   vec3 paneU = abs(wdet) > 1e-14 ? (wpx * wuy.y - wpy * wux.y) / wdet : vec3(1.0, 0.0, 0.0);
   float winR = windowNo() > 0.5 ? fHash(vec2(windowNo(), 7.0)) : kindInt > 0.5 ? fHash(floor(wc.xz * 2.0) + floor(wc.y * 2.0) * vec2(17.0, 31.0))
                              : fHash(floor(vUV) + vFoot.y * 97.0);
-#if FACADE_DETAIL > 1
-  {
-    /*
-     * WINDOW DEPTH (item 4): an atlas window is a hole in the wall with the glass set back by a per-style depth. The glass seen at this
-     * pixel is the one the eye ray reaches W_RECESS metres behind, so its lookup is the same cell shifted along the view (parallax); if that
-     * lands off the glass the ray has hit the side of the opening, painted in the wall's own colour, shaded. Fetches stay in uniform flow:
-     * the offset is a select, never a branch. Gone by F_NEAR.
-     */
-    vec3 rn = normalize(vNormal), rv = normalize(vWorld - eye);
-    float rcos = max(dot(rv, -rn), 0.2);
-    float rd = (stoneKind > 1.5 ? W_RECESS_RENDER : stoneKind > 0.5 ? W_RECESS_STONE : W_RECESS_OTHER) * (1.0 - smoothstep(F_NEAR * 0.5, F_NEAR, vDepth));
-    vec3 dT = rv * (rd / rcos) + rn * rd;
-    vec3 pV = abs(wdet) > 1e-14 ? (wpy * wux.x - wpx * wuy.x) / wdet : vec3(0.0, 1.0, 0.0);
-    vec2 roff = vec2(dot(dT, paneU) / (dot(paneU, paneU) + 1e-6), dot(dT, pV) / (dot(pV, pV) + 1e-6));
-    vec2 cc = (floor(gcell) + 0.5) / G_ATLAS;
-    vec2 ruv2 = clamp(vUV + roff, cc - 0.5 * G_ART / G_ATLAS, cc + 0.5 * G_ART / G_ATLAS);
-#if PAGE_ARRAY > 0
-    vec4 a2 = a;   // (no atlas bound: a sampler2D on the array's unit would fail the draw)
-#else
-    vec4 a2 = texture(atlasTex, kindInt > 0.5 && kindInt < 1.5 ? ruv2 : vUV);
-#endif
-    bool g0 = a.a > 0.004 && a.a < 0.035, g2 = a2.a > 0.004 && a2.a < 0.035;
-    if (kindInt > 0.5 && kindInt < 1.5 && g0) albedo = g2 ? a2 : vec4(a2.rgb * W_REVEAL_SHADE, max(a2.a, 0.5));
+  float foSide = 0.0, foAO = 1.0, foSun = 1.0, foSill = 0.0; vec3 foN = vec3(0.0), foP = vec3(0.0);   // (from the pixel's place on the wall to where its light is asked)
+#if FACADE_DETAIL > 1 && PAGE_ARRAY == 0
+  // WINDOW DEPTH: every painted window, shop front and gate stands back in the wall (facade-openings.gdshaderinc: where its opening is, how deep). The eye's ray goes in through the opening:
+  // it meets a jamb, the head or the sill, which are the wall's own stuff turned to their own side, or the window at the back. The sun comes in the same way, so the reveal throws its shadow.
+  vec2 foC = vec2(0.0); { vec2 q = clamp(floor(gcell), vec2(0.0), G_ATLAS - 1.0); foC = FO_CELLS[int(q.y * G_ATLAS.x + q.x)]; }
+  float foD = floor(foC.y / 65536.0) * 0.01 * FO_DEEP;
+  if (kindInt > 0.5 && kindInt < 1.5 && !told && foD > 0.0 && flatGround < 0.5 && vDepth < FO_FAR && abs(wdet) > 1e-14) {
+    float fy = mod(foC.y, 65536.0); vec4 r = vec4(mod(foC.x, 256.0), floor(foC.x / 256.0), mod(fy, 256.0), floor(fy / 256.0)) / 240.0;
+    vec3 rn = normalize(vNormal), rv = normalize(vWorld - tr_eye), U = paneU * (G_ART / G_ATLAS.x), V = (wpy * wux.x - wpx * wuy.x) / wdet * (G_ART / G_ATLAS.y);
+    float lu = max(length(U), 1e-3), lv = max(length(V), 1e-3), sn = dot(tr_sunDir, rn), rd = foD * (1.0 - smoothstep(FO_FAR * 0.6, FO_FAR, vDepth)), c = max(-dot(rv, rn), 0.04); vec2 si = vec2(dot(tr_sunDir, U) / (lu * lu), dot(tr_sunDir, V) / (lv * lv)) / max(sn, 0.03);
+    float px = clamp(max(length(wpx), length(wpy)), 0.002, 0.2);
+    if (wf.x > r.x && wf.x < r.y && wf.y > r.z && wf.y < r.w && a.a < 0.6) {
+      vec2 q = vec2(dot(rv, U) / (lu * lu), dot(rv, V) / (lv * lv)) / c + vec2(1e-5), t = vec2((q.x > 0.0 ? r.y : r.x) - wf.x, (q.y > 0.0 ? r.w : r.z) - wf.y) / q; float te = min(t.x, t.y), h = min(te, rd); bool side = te < rd;
+      vec2 cc = (floor(gcell) + 0.5) / G_ATLAS, at = wf + q * h; vec4 a2 = textureGrad(atlasTex, cc + (at - 0.5) * G_ART / G_ATLAS, wux, wuy);
+      if (!side && a2.a > 0.6) { side = true; t.x = 9.0; h = rd * 0.5; }   // (an arched head's own curve)
+      if (side) { foSide = 1.0; foN = t.x < t.y ? -sign(q.x) * U / lu : -sign(q.y) * V / lv; albedo = vec4(textureLod(wallTex, vec2(0.5), 20.0).rgb, 1.0); foAO = mix(0.92, 0.55, h / max(rd, 0.01)); }
+      else {
+        albedo = a2; vec2 e = min(at - r.xz, r.yw - at) * vec2(lu, lv); foAO = mix(0.55, 1.0, smoothstep(0.0, 0.25, min(e.x, e.y)));
+        if (a2.a > 0.004 && a2.a < 0.035 && vDepth < FO_FRAME_FAR) { vec4 a3 = textureGrad(atlasTex, cc + (wf + q * (rd + FO_FRAME) - 0.5) * G_ART / G_ATLAS, wux, wuy); if (a3.a > 0.035 || a3.a < 0.004) { if (a3.a < 0.6) albedo = vec4(a3.rgb * 0.5, 0.0); } else { albedo = a3; wf = at; } }   // the frame's own thickness
+      }
+      vec2 b = at + si * h, w = vec2(0.015 + px) / vec2(lu, lv); vec2 k = smoothstep(r.xz - w, r.xz + w * 0.2, b) * (1.0 - smoothstep(r.yw - w * 0.2, r.yw + w, b)); foSun = sn > 0.0 ? k.x * k.y : 0.0; if (foSun > 0.0) foP = rv * (h / c) + tr_sunDir * (h / max(sn, 0.12)) + rn * 0.03;   // (on the wall's face, where the sun came in)
+    } else if (r.w < 0.92 && a.a > 0.6 && r.y - r.x < 0.8) {   // the sill: a stone ledge under the opening and the shadow it throws
+      float d = (wf.y - r.w) * lv, x = max(r.x - wf.x, wf.x - r.y) * lu, fade = 1.0 - smoothstep(FO_FAR * 0.4, FO_FAR * 0.7, vDepth), on = (1.0 - smoothstep(0.10 - px, 0.10 + px, x)) * fade;
+      float shade = FO_SILL_OUT * clamp(-dot(tr_sunDir, V) / lv / max(sn, 0.08), 0.0, 5.0), top = 1.0 - smoothstep(0.0, 0.02 + px, d), face = smoothstep(-px, px, d) * (1.0 - smoothstep(FO_SILL - px, FO_SILL + px, d)), under = smoothstep(FO_SILL - px, FO_SILL + px, d);
+      float slip = (d - FO_SILL) / max(shade, 0.02); foSun = 1.0 - on * under * (1.0 - smoothstep(0.85, 1.05, slip)) * step(0.0, sn); foAO = 1.0 - on * under * 0.45 * exp(-(d - FO_SILL) / 0.10); foSill = on * face * (1.0 + 0.6 * top);
+    }
   }
 #endif
 #endif
@@ -852,7 +864,7 @@ shopIMk = 0.0;
 #if PAGE_ARRAY > 0
 #else
     scanned = tr_scans && wallStuff > 0.5 && kindInt < 0.5 && roofK < 0.5 && flatGround < 0.5;   // near walls: the scan brings joints, bricks and boards, the page only its mean tone
-    if (scanned) albedo.rgb = textureLod(wallTex, vec2(0.5), 20.0).rgb;
+    if (scanned) albedo.rgb = mix(albedo.rgb, textureLod(wallTex, vec2(0.5), 20.0).rgb, wallStuff < 1.5 ? 1.0 : W_PAGE_GONE);   // (cut stone: the scan lays its own courses, two sets would cross)
     if (tr_scans && wallStuff > 0.5 && kindInt > 0.5 && kindInt < 1.5 && !told && flatGround < 0.5 && roofK < 0.5) {   // the wall round a drawn window: the same stuff as the plain wall beside it
       cellWall = smoothstep(0.88, 0.99, albedo.a); albedo.rgb = mix(albedo.rgb, textureLod(wallTex, vec2(0.5), 20.0).rgb, cellWall * W_CELL_PLAIN);
       if (cellWall > 0.0 && vDepth < 60.0) for (int i = 1; i < 4; i++) { float up = float(i) * 0.085; if (wf.y > up) sillRun += (1.0 - textureLod(atlasTex, vUV - vec2(0.0, up * G_ART / G_ATLAS.y), 3.0).a) * (0.62 - 0.14 * float(i)); }
@@ -968,7 +980,7 @@ shopIMk = 0.0;
 #if LITTER > 0
     m.rough = mix(m.rough, 0.25, clamp(ltGloss, 0.0, 1.0));
 #endif
-    vec3 nm = n; bool wall = abs(n.y) < 0.5;
+    vec3 nm = n; bool wall = abs(n.y) < 0.5; float film = 0.0, pool = 0.0;
     if (flatGround < 0.5 && kindInt < 1.5) {
       float sd = fract(vFoot.y * 1000.0 + vFoot.y);
       if (roofK > 0.5) tr_lay(roofK < 1.5 ? (fract(sd * 7.7) < 0.6 ? M_ZINC : M_ZINC_OLD) : roofK < 2.5 ? M_PLASTER_OLD : roofK < 3.5 ? M_LIME_ROUGH : M_ROOF_GRAVEL, 0.0, 0.6, 0.5, 0.0, sd, vWorld, gx_, gy_, n, m.alb, nm, m.rough);
@@ -981,13 +993,14 @@ shopIMk = 0.0;
 #endif
 #if PLAZA_AREAS > 0
     else if (pSett) {
-      float pud = smoothstep(0.52, 0.74, tr_noise(vWorld.xz * 0.22)), under = smoothstep(-0.10, 0.06, tr_wet * (0.34 + 0.75 * pud) - pSo.high) * step(0.02, tr_wet); m.alb *= mix(1.0, mix(0.42, 0.18, pud), tr_wet);
-      m.rough = mix(pSo.rough, 0.42, tr_wet * 0.8); m.ao = pSo.ao; tr_selfSun = pSo.sun; m.coat = clamp(tr_wet * mix(0.14, 1.0, under), 0.0, 1.0); vec2 l = pSo.lean * (1.0 - under); nm = normalize(n + pU * l.x + pV * l.y);
+      float pud = wet_puddle(vWorld.xz, 0.0), under = smoothstep(-0.10, 0.06, tr_wet * (0.34 + 0.75 * pud) - pSo.high) * step(0.02, tr_wet); m.alb *= mix(1.0, mix(0.42, 0.18, pud), tr_wet);
+      m.rough = mix(pSo.rough, 0.42, tr_wet * 0.8); m.ao = pSo.ao; tr_selfSun = pSo.sun; film = tr_wet; pool = under; vec2 l = pSo.lean * (1.0 - under); nm = normalize(n + pU * l.x + pV * l.y);
       float st = (1.0 - pSo.tar) * (1.0 - under); tr_lay(M_GRANITE_FACE, 0.0, ST_FACE * st, 0.7 * st, 0.0, 0.0, vWorld + vec3(pSo.off.x, 0.0, pSo.off.y) * 9.0 * pSo.near_, gx_, gy_, n, m.alb, nm, m.rough);
     }
 #endif
     else if (flatGround > 0.5) tr_scan(6, 2.4, 0.4, 0.4, vWorld, gx_, gy_, n, m.alb, nm, m.rough);
-    lit = tr_lit(m, vWorld, n, nm, -view);
+    m.alb *= 1.0 + 0.10 * foSill; m.ao *= foAO; tr_selfSun *= foSun; vec3 ng = n; if (foSide > 0.5) { nm = normalize(foN + (nm - n) * 0.6); ng = foN; }
+    lit = film > 0.0 ? wet_lit(m, vWorld, n, nm, -view, film, pool, 0.7 * length(fwidth(vWorld.xz))) : tr_lit(m, vWorld + foP, ng, nm, -view);
 #if GRASS_AREAS > 0
     if (gT > 0.5 && lwT.g > 0.0005) lit += lwT * tr_sunSeen(vWorld, n, true);
 #endif

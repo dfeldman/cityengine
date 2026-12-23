@@ -87,7 +87,7 @@ def games():
         except (OSError, StopIteration): continue
         if not exe.startswith(R + '/') or 'cityride' not in exe: continue
         d = live + '/done'; now = time.time(); idle = now - os.stat(d).st_mtime if os.path.exists(d) and not os.path.exists(live + '/cmd') else 0
-        rss = next((int(l.split()[1]) >> 10 for l in open(f'/proc/{p}/status') if l.startswith('VmRSS')), 0); out.append(dict(pid=int(p), name=exe[len(R) + 1:].split('/')[0], city=os.path.basename(live), idle=idle, age=now - os.stat(f'/proc/{p}').st_mtime, rss=rss))
+        rss = next((int(l.split()[1]) >> 10 for l in open(f'/proc/{p}/status') if l.startswith('VmRSS')), 0); out.append(dict(pid=int(p), studio=any(x.startswith('GP_STUDIO') for x in E), name=exe[len(R) + 1:].split('/')[0], city=os.path.basename(live), idle=idle, age=now - os.stat(f'/proc/{p}').st_mtime, rss=rss))
     return out
 def card():
     g = X.fromstring(subprocess.run(['nvidia-smi', '-q', '-x'], capture_output=True, text=True).stdout).find('gpu'); mb = lambda e: int(e.text.split()[0]) if e is not None and e.text[0].isdigit() else 0
@@ -95,18 +95,19 @@ def card():
 def status():
     free, use, by = card(); G = games(); m = {l.split(':')[0]: int(l.split()[1]) >> 20 for l in open('/proc/meminfo')}
     for g in sorted(G, key=lambda g: g['name']): print(f"{g['name']:12} {g['city']:14} open {g['age'] / 60:.0f} min, " + (f"unused {g['idle'] / 60:.0f} min" if g['idle'] else 'working') + f", {g['rss'] / 1024:.1f} GB memory, {by.get(g['pid'], 0)} MB graphics")
-    print(f"{len(G)} of {MAX} games; load {os.getloadavg()[0]:.0f} of {os.cpu_count()}; memory free {m['MemAvailable']} of {m['MemTotal']} GB; graphics memory free {free} MB, card {use} busy")
+    print(f"{sum(not g['studio'] for g in G)} of {MAX} games; {sum(g['studio'] for g in G)} studios; load {os.getloadavg()[0]:.0f} of {os.cpu_count()}; memory free {m['MemAvailable']} of {m['MemTotal']} GB; graphics memory free {free} MB, card {use} busy")
 if what == 'status': status(); sys.exit()
-said = False; t0 = time.time(); lock = open(R + '/start.lock', 'w'); mine = sys.argv[6][len(R) + 1:].split('/')[0] if sys.argv[6].startswith(R + '/') else os.environ.get('LIVE_NAME', '')
+STUDIO = any(k.startswith('GP_STUDIO') for k in os.environ); STUDIOS, STUDIO_MB = 2, 1400   # studios (seconds each) have their own line and places, beside the games: they never wait for a city
+said = False; t0 = time.time(); lock = open(R + ('/studio.lock' if STUDIO else '/start.lock'), 'w'); mine = sys.argv[6][len(R) + 1:].split('/')[0] if sys.argv[6].startswith(R + '/') else os.environ.get('LIVE_NAME', '')
 def say(why):
     global said
     if not said: print(f'waiting for a place: {why} (games unused for {IDLE} min are closed; status shows them)', flush=True); said = True
 # the line: one file a caller, named by the time it came. First come, first served, but who has no game open goes before who has one. A caller that has gone away leaves the line
-Q = R + '/line'; os.makedirs(Q, exist_ok=True); me = f'{Q}/{time.time_ns()}-{os.getpid()}'; open(me, 'w').write(mine)
+Q = R + ('/line-studio' if STUDIO else '/line'); os.makedirs(Q, exist_ok=True); me = f'{Q}/{time.time_ns()}-{os.getpid()}'; open(me, 'w').write(mine)
 import atexit; atexit.register(lambda: os.path.exists(me) and os.remove(me)); FROM = os.getppid()
 for sig in (signal.SIGTERM, signal.SIGHUP): signal.signal(sig, lambda *_: sys.exit('stopped'))
 def first():
-    have = {g['name'] for g in games()}; L = []
+    have = {g['name'] for g in games() if g['studio'] == STUDIO}; L = []
     try: vip = open(R + '/urgent').read().split()   # (names main has put first)
     except OSError: vip = []
     for n in os.listdir(Q):
@@ -126,7 +127,8 @@ while True:
     if os.getppid() != FROM: sys.exit('the caller has gone')
     try: MAX, NEED = map(int, open(R + '/limits').read().split())   # (the newest numbers, also for who waits already)
     except (OSError, ValueError): pass
-    G = games(); full = len(G) >= MAX; free = card()[0]
+    if STUDIO: MAX, NEED = STUDIOS, STUDIO_MB
+    G = [g for g in games() if g['studio'] == STUDIO]; full = len(G) >= MAX; free = card()[0]
     if not full and free >= NEED: break
     old = [g for g in G if g['idle'] > IDLE * 60]
     if old: g = max(old, key=lambda g: g['idle']); print(f"closed {g['name']} {g['city']}, unused for {g['idle'] / 60:.0f} min", flush=True); os.kill(g['pid'], signal.SIGTERM); time.sleep(4); continue

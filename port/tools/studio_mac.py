@@ -1,6 +1,6 @@
 """studio_mac.py — the near half of `ml1-live.py studio` and `list` (its far half is tools/studio.py): finds each thing in the cities' lists, sends the job, labels the pictures, compares them.
   studio out.jpg "landmark:cityHall bearing=90 dist=120 up=3 aim=25" "statue:…" "boat:peniche" "person:3" --at=NAME [GP_TIME=day,dusk,night] [--w=1100] [--size=800x500]
-    keys: bearing dist up aim fov x z (as in `shot`, heights over the thing's own ground), ground=paving|grass|water  person=0  level=near|mid|far  turn=8 (that many bearings)  city=…
+    keys: bearing dist up aim fov x z (as in `shot`, heights over the thing's own ground) close=9 (that many metres before a door or window low on the front that looks to the bearing), ground=paving|grass|water  person=0  level=near|mid|far  turn=8 (that many bearings)  city=…
     without dist, up, aim the thing fills the picture.   --keep=NAME keeps the pictures; --against=NAME shows before, after and the difference (times DIFF_GAIN), with a number
     "tile:48.8606,2.3376 bearing=170 dist=60 up=1.7 aim=9 ring=1": the true place, only ring x ring tiles round it (0: one tile), no traffic, crowd or far city; heights over the ground there
     --no-build: what was built last   --on=rent: on the rented machine
