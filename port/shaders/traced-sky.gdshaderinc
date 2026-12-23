@@ -36,9 +36,17 @@ float sk_fbm(vec2 p) { float v = 0.0, a = 0.5; for (int k = 0; k < 6; k++) { v +
 float sk_noise3(vec3 p) { float z = floor(p.z), f = p.z - z; f = f * f * (3.0 - 2.0 * f); vec2 q = vec2(p.x, p.y) + z * vec2(37.0, 17.0); return mix(sk_noise(q), sk_noise(q + vec2(37.0, 17.0)), f); }
 vec2 sk_uv(vec3 d) { float th = acos(clamp(d.y, -1.0, 1.0)) / 1.57079633; return vec2(atan(d.x, d.z) / 6.2831853, th < 1.0 ? th * SK_HOR : SK_HOR + (th - 1.0) * (1.0 - SK_HOR)); }
 vec3 sk_dir(vec2 uv) { float th = 1.57079633 * (uv.y < SK_HOR ? uv.y / SK_HOR : 1.0 + (uv.y - SK_HOR) / (1.0 - SK_HOR)), a = uv.x * 6.2831853; return vec3(sin(th) * sin(a), cos(th), sin(th) * cos(a)); }
+// the fire of a low sun is only on its own side: elsewhere the air near the horizon, and the clouds, are blue to violet (what walls in shade look at). engine/src/trace.inl has the same for the sky's mean
+const vec3 SK_SHADE = vec3(0.80, 0.94, 1.62);   // that colour, for a brightness of 1
+const float SK_COOL = 1.7, SK_FIRE_FROM = 0.50, SK_AWAY_DIM = 0.72, SK_AWAY_SUN = 0.70;   // how fully; from how near the sun's side; how much darker; what the clouds there lose of the sun
+float sk_away(vec3 d) {
+  float side = dot(normalize(vec2(d.x, d.z) + 1e-4), normalize(vec2(b_tr[0].x, b_tr[0].z) + 1e-4)) * 0.5 + 0.5, fire = clamp(1.0 - b_tr[85].b / max(b_tr[85].r, 1e-4), 0.0, 1.0) * (1.0 - smoothstep(0.05, 0.55, b_tr[0].y)) * (1.0 - smoothstep(0.6, 1.0, sk_night));
+  return clamp(fire * SK_COOL, 0.0, 1.0) * (1.0 - smoothstep(SK_FIRE_FROM, 1.0, side) * (1.0 - smoothstep(0.35, 0.9, max(d.y, 0.0))));
+}
+vec3 sk_low(float away) { return mix(b_tr[85].rgb, dot(b_tr[85].rgb, vec3(0.2126, 0.7152, 0.0722)) * SK_SHADE * SK_AWAY_DIM, away); }
 // the air alone: deeper blue overhead, paler and warmer toward the horizon, brightest round the sun
 vec3 sk_air(vec3 d) {
-  float up = max(d.y, 0.0), c = dot(d, sk_sun), cp = max(c, 0.0), grey = smoothstep(0.5, 0.95, sk_cover), day = (1.0 - grey) * (1.0 - sk_night); vec3 z = b_tr[84].rgb, h = b_tr[85].rgb; float zm = dot(z, vec3(0.3, 0.59, 0.11));
+  float up = max(d.y, 0.0), c = dot(d, sk_sun), cp = max(c, 0.0), grey = smoothstep(0.5, 0.95, sk_cover), day = (1.0 - grey) * (1.0 - sk_night); vec3 z = b_tr[84].rgb, h = sk_low(sk_away(d)); float zm = dot(z, vec3(0.3, 0.59, 0.11));
   vec3 deep = max(mix(vec3(zm), z, SK_BLUE_SAT), vec3(0.0)) * SK_BLUE; z = mix(z, deep, day);
   vec3 col = mix(h, z, 1.0 - exp(-up * mix(3.4, SK_PALE, day))); float side = dot(normalize(vec2(d.x, d.z) + 1e-4), normalize(vec2(b_tr[0].x, b_tr[0].z) + 1e-4)) * 0.5 + 0.5, lowSun = 1.0 - smoothstep(0.05, 0.55, b_tr[0].y);
   col *= mix(1.0, 0.55 + 0.75 * side, lowSun * exp(-up * 1.6)); col += h * vec3(1.0, 0.55, 0.28) * lowSun * pow(side, 5.0) * exp(-up * 7.0) * 0.9 * (1.0 - sk_night);
@@ -50,7 +58,7 @@ float sk_cell(vec2 p) { p /= SK_CELL; float n = 0.56 * sk_noise(p) + 0.28 * sk_n
 vec4 sk_clouds(vec3 d) {   // light x cover, cover
   float R = 6371.0, y = max(d.y, 0.0), t0 = R * (sqrt(y * y + 2.0 * SK_LOW / R) - y), t1 = R * (sqrt(y * y + 2.0 * (SK_LOW + SK_THICK) / R) - y); if (t0 > SK_FAR * 3.0) return vec4(0.0);
   float T = 1.0, t = t0, cp = max(dot(d, sk_sun), 0.0), glow = 1.0 + 1.2 * pow(cp, 6.0) + 2.5 * pow(cp, 40.0), least = 0.022 + 0.004 * t0, dt = least; vec3 L = vec3(0.0); vec2 wind = vec2(SK_WIND_X, SK_WIND_Z) * sk_time, sd = vec2(b_tr[0].x, b_tr[0].z) * 0.16; float sy = 0.16 * max(b_tr[0].y, 0.12) / SK_THICK;
-  vec3 sunL = sk_sunCol * SK_TOP_SUN, top_ = mix(b_tr[84].rgb, b_tr[85].rgb, 0.6) * SK_TOP_SKY, base = mix(b_tr[84].rgb, b_tr[85].rgb, 0.75) * SK_BASE_SKY; float seen = exp(-t0 / SK_FAR), clear_ = smoothstep(SK_SUN_FAR, SK_SUN_NEAR, cp + SK_SUN_RAGGED * (sk_noise(vec2(d.x, d.z) * 7.0) - 0.5)), was = -1.0, step_ = 0.0;
+  float away = sk_away(d); vec3 low = sk_low(away), sunL = sk_sunCol * SK_TOP_SUN * (1.0 - SK_AWAY_SUN * away), top_ = mix(b_tr[84].rgb, low, 0.6) * SK_TOP_SKY, base = mix(b_tr[84].rgb, low, 0.75) * SK_BASE_SKY; float seen = exp(-t0 / SK_FAR), clear_ = smoothstep(SK_SUN_FAR, SK_SUN_NEAR, cp + SK_SUN_RAGGED * (sk_noise(vec2(d.x, d.z) * 7.0) - 0.5)), was = -1.0, step_ = 0.0;
   for (int i = 0; i < SK_STEPS; i++) {
     if (t > t1) break;
     vec2 q = vec2(d.x, d.z) * t - wind; float h = (y * t + t * t / (2.0 * R) - SK_LOW) / SK_THICK, m = max(sk_cell(q) - clear_, 0.0); dt = max(least * 2.0, SK_STRIDE + 0.03 * t0);
