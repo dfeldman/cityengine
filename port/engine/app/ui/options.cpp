@@ -33,7 +33,13 @@ struct Switch { const char *key, *group, *label; bool ride; std::vector<std::pai
 #define ON(e) [](const gq::Cfg& c) { return (bool)(e); }
 static const std::vector<Switch>& switches() {
   static const std::vector<Switch> s = {
-    {"shadows", "Graphics", "Shadows on the ground", true, {{"blobs", 1}, {"leafShade", 1}, {"lmShadow", 1}}, ON(c.leafShade || c.lmShadow)},
+    {"shadows", "Graphics", "Sun shadows", false, {{"rayShadows", 3}}, ON(c.rayShadows)},
+    {"shadows_far", "Performance", "Shadows far away", false, {{"rayFar", 1}}, ON(c.rayFar)},
+    {"mirrors", "Graphics", "Reflections of the city", false, {{"rayMirrors", 1}}, ON(c.rayMirrors)},
+    {"mirrors_far", "Performance", "Reflections far away", false, {{"rayMirrorFar", 1}}, ON(c.rayMirrorFar)},
+    {"bounce", "Graphics", "Bounced light", false, {{"rayBounce", 1}}, ON(c.rayBounce)},
+    {"scans", "Graphics", "Scanned stone and paving", false, {{"rayScans", 1}}, ON(c.rayScans)},
+    {"lamplight", "Graphics", "Lamps light the street", false, {{"rayLamps", 1}}, ON(c.rayLamps)},
     {"fxaa", "Performance", "Smooth edges, extra (FXAA)", false, {{"fxaa", 1}}, ON(c.fxaa)},
     {"glow", "Graphics", "Glow of bright lights", false, {{"glow", 1}}, ON(c.glow)},
     {"grade", "Graphics", "Colour grading", false, {{"grade", 1}}, ON(c.grade)},

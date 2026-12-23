@@ -56,3 +56,5 @@ How bikenyc does it (read from its code; write our own, copy nothing). It simula
 | Traffic: green wave, calm start, filter gap, overtaking, yielding, stuck cars removed (both cities) | P | |
 | Signals: realistic heads. Paris: slim dark poles, near side, small repeater at eye level; SF: mast arms, black backplates, yellow-framed or green heads. Built by the traffic helper (geo/signal_heads.hpp); judge in the new light, by day and night | P | |
 | Shop interiors: a much better variety, high quality (owner, 2026-12-22: "looking a bit out of place" next to the new street). Several rooms per trade, real depth, own lamps, goods in the window, the new light's exposure by day, dusk, night | P | next free helper |
+| Write-up: how the new rendering works and how its speed compares with the old one, with measured numbers (owner, 2026-12-22) | P | needs old/new frame times, same place, idle machine |
+| Switches for every costly part of the new light (mirrors, shadow size/reach, bounced light, scanned walls, rooms behind glass, lamps, leaves), with an iPhone preset (owner, 2026-12-22) | P | quality.h + options menu + engine TraceOptions; each measured on its own |

@@ -255,13 +255,13 @@ Licence: at that commit the repository's `LICENSE` file is the SIL Open Font Lic
 
 ## Real shops: `public/cities/<city>/pois.bin` (2026-12-22)
 
-Made by `port/tools/poi-bake.py`, read by `port/geo/pois.hpp`; `geo/signs.hpp` hangs each place's name over a street-front bay. Paris 2.9 MB (113,675 places), San Francisco 0.65 MB (23,368). Each folder also gets `pois.LICENSE.txt`, which travels with the file into the data packs.
+Made by `port/tools/poi-bake.py`, read by `port/geo/pois.hpp`; `geo/signs.hpp` hangs each place's name over a street-front bay. Paris 2.9 MB (113,585 places), San Francisco 0.65 MB (23,348). Each folder also gets `pois.LICENSE.txt`, which travels with the file into the data packs.
 
 | Source | Licence | Records kept (Paris / SF) | What it asks |
 |---|---|---|---|
-| OpenStreetMap (the city's tiles; tags and streets from the Geofabrik extracts in `tools/cache/osm`) | ODbL 1.0 | 57,782 / 7,380 | Credit "© OpenStreetMap contributors"; the merged `pois.bin` is an ODbL database and must be offered under ODbL |
-| Overture Maps places, release 2026-12-16.0: records from Meta, Microsoft and several sources together | CDLA-Permissive-2.0 | 21,707 / 5,911 | Ship or link the licence with the data |
-| Overture places: BrightQuery alone | CDLA-Permissive-2.0 | 11,631 / 3,267 | as above |
+| OpenStreetMap (the city's tiles; tags and streets from the Geofabrik extracts in `tools/cache/osm`) | ODbL 1.0 | 57,733 / 7,382 | Credit "© OpenStreetMap contributors"; the merged `pois.bin` is an ODbL database and must be offered under ODbL |
+| Overture Maps places, release 2026-12-16.0: records from Meta, Microsoft and several sources together | CDLA-Permissive-2.0 | 21,688 / 5,897 | Ship or link the licence with the data |
+| Overture places: BrightQuery alone | CDLA-Permissive-2.0 | 11,609 / 3,259 | as above |
 | Overture places: Foursquare OS Places | Apache-2.0 | 20,395 / 6,698 | Ship or link the licence, keep the Foursquare notice, say the data was changed |
 | Overture places: AllThePlaces | CC0-1.0 | 2,160 / 112 | nothing |
 
@@ -269,7 +269,7 @@ Not used: DataSF "Registered Business Locations" (PDDL; many home and sole-trade
 
 ## People on foot (`assets/people/`, made by `tools/people/`)
 
-55 dressed bodies: MakeHuman shapes and faces, dressed from the files below, cut to 11,000 / 4,000 / 1,300 triangles and packed. The colours of the clothes are changed in the game.
+54 dressed bodies: MakeHuman shapes and faces, dressed from the files below, cut to 11,000 / 4,000 / 1,300 triangles and packed. The colours of the clothes are changed in the game.
 
 | Source | Maker | Licence | Credit |
 |---|---|---|---|
@@ -277,7 +277,6 @@ Not used: DataSF "Registered Business Locations" (PDDL; many home and sole-trade
 | Winter coat, jeans, half boots, knee boots, tennis, running and comfortable sneakers (MakeHuman community) | punkduck | CC BY 4.0 | as above |
 | Knitted sweaters 1 and 2, trousers 2, knitted hat, oxford and monk strap shoes (MakeHuman community) | Mindfront (Sweden) | CC BY 4.0 | as above |
 | Sneakers (MakeHuman community) | culturalibre | CC BY 4.0 | as above |
-| Striped shirt (MakeHuman community) | EWS | CC BY 4.0 | as above |
 | T-shirt, fisherman sweater, wool trousers, suits, shift dress, full skirt, ankle boots, ballet flats (MakeHuman community) | MRT / toigo | CC0 | nothing |
 | Body shapes, hair, brows, eyes, fedora, casual and elegant suit | MakeHuman team | CC0 | nothing |
 | Skins | MakeHuman team, toigo, onlytheghosts, mindfront, callharvey3d, cutoff3d, skalldyrssuppe, jartur69 | CC0 | nothing |

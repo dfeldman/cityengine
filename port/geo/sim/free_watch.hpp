@@ -28,6 +28,7 @@ constexpr double TRAM_RELEASE = 45, TRAM_PAST = 5;               // a tram held 
 struct FreePose { Point at; double heading = 0, speed = 0; std::optional<double> y; bool on = true; };   // speed: along the heading (negative: rolling back); y: his ground's height; on = false: nobody rides (aboard a tram, a film)
 /** a thing that moves, for the rider's own collisions */
 struct MovingBox { double x = 0, z = 0, halfLen = 0, halfWid = 0, heading = 0, vx = 0, vz = 0; std::optional<double> bottom; double height = 0; int kind = 0; uint64_t id = 0; };   // bottom: nullopt = on the ground there; kind 0 car, 1 bus, 2 two-wheeler, 3 tram, 4 parked, 5 on foot
+constexpr double BOX_PAD = 6;   // m, added to the reach: half a long vehicle
 constexpr double BOX_HEIGHT[6] = {1.5, 3.1, 1.7, 3.4, 1.5, 1.75};
 
 struct PathPoint { double x = 0, z = 0, d = 0; };                 // d: along the path

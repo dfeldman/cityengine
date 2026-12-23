@@ -34,7 +34,8 @@ int main(int argc, char** argv) {
 #ifdef ENGINE_NULL
     frame();
 #else
-    if (a.mode == app::OFFSCREEN) platformScript();   // (works with the screen locked, when a window gets no frames)
+    static const bool acts = std::getenv("ENGINE_DO") || std::getenv("ENGINE_PAD"); if (a.mode == app::OFFSCREEN || acts) platformScript();   // (free rider: a headless ride can be steered by a script too)
+      // (works with the screen locked, when a window gets no frames)
     platformPool(frame);
 #endif
     if (!on) break;

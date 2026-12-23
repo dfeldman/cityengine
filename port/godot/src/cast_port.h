@@ -17,13 +17,16 @@ class CastFleet {
   void begin(double dt, double camX, double camZ, geo::sim::Crowd& crowd, const std::vector<geo::sim::StrollCar>& cars, const geo::sim::StrollRider& rider);
   /** this walker's body, or null: not one of ours (or not loaded), use CrowdFleet. x, z of what comes back: where the body really stands */
   const geo::sim::Stroller* draw(const geo::sim::Walker& w, double groundY, const Ground& ground);
+  /** a tile's taken cafe chairs (TS frame), as CrowdFleet::setDinerSeats takes them; an empty list clears them */
+  struct Seat { double x, y, z, yaw; };
+  void setDinerSeats(long tileKey, const std::vector<Seat>& seats);
   /** a shop dummy: a dressed, still figure without a face, hair or colour of its own, for behind a clothes shop's glass. seed picks body, clothes, colours and stance; y: the floor under its feet. Stands until dropped */
   int mannequin(double x, double y, double z, double heading, uint32_t seed);
   void dropMannequins(const std::vector<int>& ids);
   void end();
   bool ready() const;
   std::function<void(const geo::sim::Shove&)> onShove;      // the rider touched someone (hit), or someone jumped out of the way
-  struct Stats { int people = 0, drawn = 0, dummies = 0; long tris = 0; double ms = 0, msMean = 0, msMost = 0; long shoves = 0, dodges = 0; double textureMB = 0, meshMB = 0; };
+  struct Stats { int people = 0, drawn = 0, dummies = 0, diners = 0; long tris = 0; double ms = 0, msMean = 0, msMost = 0; long shoves = 0, dodges = 0; double textureMB = 0, meshMB = 0; };
   Stats stats() const;
  private:
   struct Impl; std::unique_ptr<Impl> I;

@@ -47,6 +47,7 @@ class CrowdFleet {
   // cafe-diners.ts setTile / dropTile: a tile's taken chairs (TS frame) while the tile stands; the diners within quality.h cafeDinerRange of the eye are drawn, re-picked as the eye moves
   void setDinerSeats(long tileKey, const std::vector<gp::DinerSeat>& seats);
   void dropDinerSeats(long tileKey);
+  void dinersElsewhere();   // people: cast_port.cpp seats them now
   int dinersPlaced() const;
   int dinersDrawn() const;
   int dinerVariants() const;

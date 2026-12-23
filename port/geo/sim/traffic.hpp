@@ -50,6 +50,7 @@ struct Vehicle {
   Driver driver;
   // PORT-ONLY, a free rider (updateFree): how far the car is off its lane's middle to go round somebody, where it wants to be, until when it looks past people on foot, how it stands to its street
   /* held: s behind the rider, creeping counts as standing (`still` starts again at every creep) */ double dev = 0, devWant = 0, slot = 0, footOff = 0, tryAt = 0, yaw = 0, held = 0, seenAt = -9; bool rounding = false;
+  /* rider_favour.hpp: how far it keeps off the kerb for him; s it has been stuck, since where; a red light at the head of its queue */ double keep = 0, jam = 0; Point jamAt; bool redAhead = false; int roomBy = -1;   // (roomBy: who fills the street it wants to turn into)
 };
 
 struct TrafficConfig { double density = 0, range = 0; };
@@ -157,7 +158,7 @@ class Traffic {
   /** `walkers`: the crowd (Crowd::all()), of whom those near the rider are looked for in the road; null = none */
   template <class W = std::vector<int>>
   std::vector<Collision> updateFree(double dt, const FreePose& pose, const std::vector<const RideEdge*>& edgesNear, const W* walkers = nullptr) {
-    free = true;
+    free = true; calmFree(pose);
     if (dt > 0) watch.set(pose, dt);
     watch.feet.clear();
     if constexpr (!std::is_same<W, std::vector<int>>::value) if (walkers) for (auto& wp : *walkers) {
@@ -167,14 +168,46 @@ class Traffic {
       watch.feet.push_back({w.at.x, w.at.z, std::sin(w.heading) * v, std::cos(w.heading) * v, w.y ? w.y : w.level});
     }
     RiderNow r; r.at = pose.at; r.heading = pose.heading; r.speed = jsMax(0, jsMin(pose.speed, jsHypot({watch.vx, watch.vz}) * 1.1 + 0.2)); r.edgeId = -1; r.box = watch.box; r.y = pose.y;
-    return update(dt, pose.on ? &r : nullptr, pose.at, edgesNear);
+    if (favour && signals && pose.on && dt > 0) for (const LightAhead& l : ahead.lights) { const double d = l.dist - aheadGone(); if (d > -8) signals->favour(l.node, l.bearing, jsMax(0, d) / jsMax(2, pose.speed), t, dt); }
+    auto hits = update(dt, pose.on ? &r : nullptr, pose.at, edgesNear); if (dt > 0) jamFree(dt); return hits;
   }
-  /** what a free rider can run into, within `reach` of p: cars, buses, two-wheelers, trams and parked cars; not those that let him through (`passed`) */
+  // ---- in the rider's favour (rider_favour.hpp)
+  bool favour = true; RiderAhead ahead; double calmUntil = -1, fillUntil = -1; Point wasAt{1e9, 1e9}; struct FavourStats { long turned = 0, sorted = 0, gone = 0; } favourStats;
+  bool helps() const { return free && favour; }
+  /** how far he has come since `ahead` was looked up */
+  double aheadGone() const { return ahead.path.empty() ? 0 : distance(ahead.path[0], watch.rider.at); }
+  /** started, or put somewhere else: the cars close to him go */
+  void calmFree(const FreePose& pose) {
+    const bool jumped = distance(pose.at, wasAt) > CALM_JUMP; wasAt = pose.at; if (!jumped || !favour) return; calmUntil = t + CALM_S; fillUntil = t + CALM_FILL; ahead.clear();
+    vehicles.erase(std::remove_if(vehicles.begin(), vehicles.end(), [&](const std::unique_ptr<Vehicle>& v) { return calmAt(v->at, pose.at, pose.heading); }), vehicles.end());
+  }
+  bool calmAt(Point p, Point at, double heading) const { const double dx = p.x - at.x, dz = p.z - at.z, f = dx * std::sin(heading) + dz * std::cos(heading), l = dx * std::cos(heading) - dz * std::sin(heading); if (dx * dx + dz * dz < CALM_R * CALM_R || (f > 0 && f < CALM_AHEAD && std::fabs(l) < CALM_SIDE)) return true; for (const Point& q : ahead.path) if (distance(p, q) < CALM_SIDE) return true; return false; }
+  /** who is stuck, for how long: standing, and no red light at the head of the queue */
+  void jamFree(double dt) {
+    std::unordered_map<int, Vehicle*> by; for (auto& v : vehicles) by[v->id] = v.get();
+    for (int i = (int)vehicles.size() - 1; i >= 0; i--) {
+      Vehicle& v = *vehicles[i]; bool red = false;
+      if (v.why == "may not enter") { red = v.refused.rfind("light", 0) == 0; if (v.refused == "no room beyond") { auto it = by.find(v.roomBy); red = it != by.end() && it->second->redAhead; } } else if (const size_t k = v.why.rfind("car "); k != std::string::npos && k + 4 < v.why.size() && std::isdigit((unsigned char)v.why[k + 4])) { auto it = by.find(std::atoi(v.why.c_str() + k + 4)); red = it != by.end() && it->second->redAhead; }
+      v.redAhead = red; if (distance(v.at, v.jamAt) > JAM_MOVED) { v.jamAt = v.at; v.jam = 0; }
+      if (v.speed < JAM_STAND && !red) v.jam += dt;
+      if (favour && v.jam > JAM_GONE && hidden(v.at, JAM_FAR)) { by.erase(v.id); vehicles.erase(vehicles.begin() + i); favourStats.gone++; }
+    }
+  }
+  /** cars going his way keep off the kerb, so that he can ride past them when they queue */
+  double keepFree(const Vehicle& v, const RideEdge& e) {
+    if (!favour || !watch.rider.on || (v.inBox && v.inBox->turn != Turn::Straight)) return 0;
+    const double dx = v.at.x - watch.rider.at.x, dz = v.at.z - watch.rider.at.z, rs = std::sin(watch.rider.heading), rc = std::cos(watch.rider.heading), f = dx * rs + dz * rc, l = dx * rc - dz * rs, hw = halfWid(v);
+    if (f > FILTER_FAR || f < -FILTER_BACK || std::fabs(l) > FILTER_SIDE || std::cos(v.heading - watch.rider.heading) < 0.7) return 0;
+    const double base = laneOf(e) + v.slot, right = base + hw; double edge = e.width / 2; const double hs = std::sin(v.heading), hc = std::cos(v.heading);
+    for (Vehicle* p : parkedList()) { const double px = p->at.x - v.at.x, pz = p->at.z - v.at.z; if (px * px + pz * pz > 64) continue; const double lat = v.lane + px * hc - pz * hs - halfWid(*p); if (lat > base) edge = jsMin(edge, lat); }
+    return clamp(right + FILTER_GAP - edge, 0, jsMax(0, jsMin(FILTER_MOST, e.oneway ? base + e.width / 2 - hw - 0.2 : base - hw - FILTER_LEFT)));
+  }
+  /** what a free rider can run into, within `reach` of p: cars, buses, two-wheelers, trams and parked cars; not those that let him through (`passed`, `bumped`) */
   void movingBoxes(Point p, double reach, std::vector<MovingBox>& out) {
     std::vector<Vehicle*> list = withTrams(); const size_t moving = list.size(); for (Vehicle* q : parkedList()) if (std::find(list.begin(), list.end(), q) == list.end()) list.push_back(q);
     for (size_t k = 0; k < list.size(); k++) {
       Vehicle& v = *list[k];
-      if (v.passed || std::fabs(v.at.x - p.x) > reach + 8 || std::fabs(v.at.z - p.z) > reach + 8) continue;
+      if (v.passed || v.bumped || std::fabs(v.at.x - p.x) > reach + BOX_PAD || std::fabs(v.at.z - p.z) > reach + BOX_PAD) continue;   // (one he has just been knocked down by is gone through until he is clear of it)
       const Box b = boxOfV(v); MovingBox m; m.x = b.x; m.z = b.z; m.halfLen = b.halfLen; m.halfWid = b.halfWid; m.heading = b.heading; m.vx = std::sin(b.heading) * v.speed; m.vz = std::cos(b.heading) * v.speed;
       m.bottom = v.y ? v.y : v.level; m.kind = !v.transit.empty() ? 3 : k >= moving ? 4 : v.kind == VehicleKind::Bus ? 1 : v.ride != TwoWheel::None ? 2 : 0; m.height = BOX_HEIGHT[m.kind]; m.id = v.uid; out.push_back(m);
     }
@@ -643,9 +676,11 @@ class Traffic {
   double toGo(const Vehicle& v, const RideEdge& e) const { return v.dir > 0 ? e.length - v.s : v.s; }
 
   // :1030 populate
+  std::unordered_set<Id> jammed;   // streets where somebody is stuck
   void populate(Point at, const std::vector<const RideEdge*>& edgesNear) {
     std::unordered_map<Id, int> count;
     for (auto& v : vehicles) count[v->edgeId]++;
+    if (helps()) { jammed.clear(); for (auto& v : vehicles) if (v->jam > JAM_FEED) jammed.insert(v->edgeId); }
     bool refill = t >= refillAt;
     if (refill) refillAt = t + 1;
     double wanted = 0;
@@ -677,13 +712,15 @@ class Traffic {
       auto ch = count.find(e.id);
       const int have = ch == count.end() ? 0 : ch->second;
       if (have >= want || (!first && !refill)) continue;
+      if (helps() && !first && jammed.count(e.id)) continue;
       Rng rr((double)(toInt32((double)e.id) ^ imul(std::floor(t), (double)0x9e3779b1)));
       for (int k = have, tries = 0; k < want && tries < want * 3; tries++) {
         const int dir = e.oneway ? 1 : rr() < 0.5 ? 1 : -1;
         if (!allowed(e, dir)) continue;
         const double s = 3 + rr() * jsMax(0, e.length - 6);
         const Point p = pointAlong(e.points, s);
-        if (t > 1.5 ? !hidden(p) : distance(p, at) < 25) continue;
+        if (helps() && t < calmUntil && calmAt(p, at, watch.rider.heading)) continue;
+        if (t > 1.5 && !(helps() && t < fillUntil) ? !hidden(p) : distance(p, at) < 25) continue;
         const bool free_ = carFree(e);
         const bool bus = (free_ ? rr() < BUS_SHARE_CARFREE : (rr() < BUS_SHARE && e.width >= 8)) && busRun(e, dir) >= cfg.range * BUS_RUN;
         const bool taxi = !bus && (free_ || (toUint32((double)nextId * 2654435761.0) % 100) < 8);
@@ -900,7 +937,7 @@ class Traffic {
       }
       if (out) {
         const double room = last ? (last->dir > 0 ? last->s : out->length - last->s) - halfLen(*last) : roomThrough(*out, v.next->dir, 0);
-        if (room - taken < rad + 2 * halfLen(v) + v.driver.s0 + 2 && v.still.value_or(0) < 20) { v.refused = "no room beyond"; return false; }
+        if (room - taken < rad + 2 * halfLen(v) + v.driver.s0 + 2 && v.still.value_or(0) < 20 && !(helps() && v.jam > JAM_SORT)) { v.refused = "no room beyond"; v.roomBy = last ? last->id : -1; return false; }
       }
     }
     if (rider && v.next && !(free && (v.passed || v.still.value_or(0) > (watch.standing() ? FREE_WAIT_SLOW : FREE_WAIT_KERB))) && !otherLevel(*rider, v) && !(rider->edgeId == e.id && rider->dir == v.dir)) {
@@ -910,7 +947,7 @@ class Traffic {
       const double toNode = nd ? distance(rider->at, nd->at) : INFINITY;
       const double clearIn = (jsMax(0, stopDist) + 2 * cr + 2 * halfLen(v)) / jsMax(v.speed, 2.5) + 1;
       const double reach = jsMin(rider->speed * clearIn, toNode + cr);
-      if (nd && out && toNode < cr + 1.5 + reach && crossesRider(v, e, *out, node, *rider, reach)) { v.refused = toNode < cr + 1.5 ? "rider in junction" : "rider arriving"; return false; }
+      if (nd && out && toNode < cr + 1.5 + reach && !(helps() && followsFree(v, *rider)) && crossesRider(v, e, *out, node, *rider, reach)) { v.refused = toNode < cr + 1.5 ? "rider in junction" : "rider arriving"; return false; }
     }
     if (free && signals && v.next && linkLight(v, node) < radiusAt(node) + 2 * halfLen(v) + 1 && v.still.value_or(0) < 60) { v.refused = "light beyond"; return false; }
     bool clear = true;
@@ -1067,7 +1104,7 @@ class Traffic {
     }
     const bool hasBoxNode = v.inBox || toGo_ < 8;
     const Id boxNode = v.inBox ? v.inBox->nodeId : node;
-    if (v.still.value_or(0) > LOOK_PATIENCE) v.lookOff = t + 4;
+    if (v.still.value_or(0) > LOOK_PATIENCE || (helps() && v.jam > JAM_SORT)) v.lookOff = t + 4;
     const bool contactOnly = t < v.lookOff.value_or(0);
     if (lookAhead && hasBoxNode) {
       const Box box = boxOfV(v);
@@ -1124,7 +1161,7 @@ class Traffic {
         for (Vehicle* o : laneOfKey(e.id, back)) if (std::fabs(o->s - v.s) < halfLen(v) + halfLen(*o) + BUMPER + 6) { room = false; break; }
         bool trueDeadEnd = true;
         if (U_TURN_ONLY_AT_DEAD_END) { const Node* nd = g.findNode(node); bool other = false; if (nd) for (Id id : nd->edges) if (id != e.id) { other = true; break; } trueDeadEnd = !other; }
-        if (v.kind != VehicleKind::Bus && trueDeadEnd && toGo_ - halfLen(v) < 2.5 && v.speed < 0.3 && room && allowed(e, back)) {
+        if (v.kind != VehicleKind::Bus && (trueDeadEnd || (helps() && v.jam > JAM_SORT)) && toGo_ - halfLen(v) < 2.5 && v.speed < 0.3 && room && allowed(e, back)) {
           v.dir = back;
           towardAdd(endNode(v, e), &v);
           v.next.reset();
@@ -1134,6 +1171,7 @@ class Traffic {
         atLine("may not enter");
         refusedNow = true;
         if (v.refused == "no room beyond" && v.still.value_or(0) > 8 && rechooseOn) rechoose(v, e, node);
+        else if (helps() && v.jam > JAM_TURN && !v.inBox && v.refused == "no room beyond") { rechoose(v, e, node); if (v.refused.empty()) favourStats.turned++; }
       } else if (stopSign && !v.stoppedAt) {
         atLine("stop sign");
       } else if (stopDist < (v.speed * v.speed) / (2 * d.b) + 1.5) {
@@ -1159,6 +1197,7 @@ class Traffic {
       const double a = d.a * (1 - std::pow(vv / jsMax(0.5, v0), 4) - std::pow(q, 2));
       if (a < acc) { acc = a; v.why = whys[k]; }
     }
+    if (helps() && v.rounding && acc > 0) acc *= PASS_ACC;
     acc = jsMax(-9, acc);
     v.speed = jsMax(0, vv + acc * dt);
     v.waiting = acc < -1.2 || v.speed < 0.3;
@@ -1194,12 +1233,18 @@ class Traffic {
       riderPath.push_back(bend);
       riderPath.push_back({bend.x + std::sin(h) * (reach - abeam), bend.z + std::cos(h) * (reach - abeam)});
     } else riderPath.push_back({r0.x + fx * reach, r0.z + fz * reach});
+    if (helps() && ahead.path.size() > 1) { riderPath = {r0}; double left = reach; const double gone = aheadGone(); double done = 0; for (size_t i = 1; i < ahead.path.size() && left > 0; i++) { done += distance(ahead.path[i - 1], ahead.path[i]); if (done <= gone) continue; Point q = ahead.path[i]; const double d = distance(riderPath.back(), q); if (d > left) { const Point a = riderPath.back(); q = {a.x + (q.x - a.x) * left / d, a.z + (q.z - a.z) * left / d}; } riderPath.push_back(q); left -= d; } if (riderPath.size() < 2) riderPath.push_back({r0.x + fx * 0.1, r0.z + fz * 0.1}); }
     const double nearD = halfWid(v) + SIZE_bike.wid / 2 + 1;
     for (size_t i = 1; i < path.size(); i++) for (size_t j = 1; j < riderPath.size(); j++)
       if (segmentDistance(path[i - 1], path[i], riderPath[j - 1], riderPath[j]) < nearD) return true;
     return false;
   }
 
+  /** he comes from behind, and the vehicle does not turn across him: he follows, it need not wait for him */
+  bool followsFree(const Vehicle& v, const RiderNow& r) const {
+    const double dx = r.at.x - v.at.x, dz = r.at.z - v.at.z, fx = std::sin(v.heading), fz = std::cos(v.heading), f = dx * fx + dz * fz, l = dx * fz - dz * fx; if (f > 0 || std::cos(r.heading - v.heading) < 0.7) return false;
+    const Turn k = v.next->turn; return std::fabs(l) < halfWid(v) + 0.3 || k == Turn::Straight || (k == Turn::Right ? l < 0 : l > 0);
+  }
   struct Curve { Point E, C, X; };
   double curveRadius(Id n, const RideEdge* along) { return jsMin(radiusAt(n), along ? along->length / 2 : INFINITY); }
 
@@ -1289,13 +1334,14 @@ class Traffic {
   int slotsOf(const RideEdge& e) { return abreast && e.oneway && e.width >= SLOT_MIN_WIDTH ? (int)jsMax(0, std::floor((laneOf(e) + e.width / 2 - SLOT_KERB) / SLOT_WIDE)) : 0; }
   bool sameTrack(const Vehicle& v, const Vehicle& o) { const double a = jsMin(v.dev, v.slot), b = jsMax(v.dev, v.slot), hw = halfWid(v) + halfWid(o) + 0.15; return o.dev > a - hw && o.dev < b + hw; }
   void slotFree(Vehicle& v, const RideEdge& e, double toGo_) {
+    v.keep = keepFree(v, e);
     if (v.inBox && v.inBox->from == e.id && v.inBox->turn != Turn::Straight) { v.slot = 0; return; }   // turning: into the lane of the street it turns into
     int n = slotsOf(e); double want = 0;
     if (v.next && toGo_ < SLOT_AHEAD) { const Turn turn = v.next->turn; const RideEdge* o = g.findEdge(v.next->edgeId); if (turn == Turn::Right) n = 0; else if (turn == Turn::Left) want = -SLOT_WIDE * n; else if (o) n = std::min(n, slotsOf(*o)); }
     if (n > 0 && want == 0 && v.kind != VehicleKind::Bus) want = -SLOT_WIDE * (double)(v.uid * 2654435761u % 1000003 % (uint64_t)(n + 1));
     if (want == v.slot) return;
     if (std::fabs(want) < std::fabs(v.slot) && v.slot < -SLOT_WIDE * n - 0.1) { v.slot = want; return; }   // (its lane ends: whoever is ahead goes first)
-    if (std::fabs(v.dev - v.slot) < 0.1 && stripFree(v, want - v.dev, 5, 2)) v.slot = want;
+    if (std::fabs(v.dev - v.slot + v.keep) < 0.1 + v.keep && stripFree(v, want - v.dev, 5, 2)) v.slot = want;
   }
   /** the next street is a short link to a light that is not green: how far into it the stop line is (else INFINITY) */
   double linkLight(const Vehicle& v, Id node) {
@@ -1336,16 +1382,17 @@ class Traffic {
   void heldFree(Vehicle& v, double dt) { if (t - v.seenAt > 3 || v.speed > 2.5) v.held = 0; else if (v.speed < 0.6) v.held += dt; }
   void lookFree(Vehicle& v, const RideEdge& e, Id node, std::vector<std::pair<double, double>>& obstacles, std::vector<std::string>& whys, double& v0) {
     const double dx = watch.rider.at.x - v.at.x, dz = watch.rider.at.z - v.at.z, off = jsHypot({dx, dz}), hl = halfLen(v), hw = halfWid(v), still = jsMax(v.held, v.still.value_or(0)); (void)node;
-    if (off > FREE_SEE + 20) { v.rounding = false; v.devWant = v.slot; return; }
+    if (off > FREE_SEE + 20) { v.rounding = false; v.devWant = v.slot - v.keep; return; }
     const auto lv = levelOf(v); const bool rider = watch.rider.on && !v.passed && !v.bumped && watch.level(lv, LEVELS), people = !watch.feet.empty() && t >= v.footOff && off < FREE_SEE;
     if (v.rounding) {   // past him by now?
-      const double f = dx * std::sin(v.heading) + dz * std::cos(v.heading); if (f < -(hl + 2) || off > 40 || !rider) { v.rounding = false; v.devWant = v.slot; }
+      const double f = dx * std::sin(v.heading) + dz * std::cos(v.heading); if (f < -(hl + 2) || off > 40 || !rider) { v.rounding = false; v.devWant = v.slot - v.keep; }
     }
-    if (!rider && !people) { if (!v.rounding) v.devWant = v.slot; return; }
+    if (!rider && !people) { if (!v.rounding) v.devWant = v.slot - v.keep; return; }
     const double reach = jsMin(45, hl + 8 + v.speed * 1.5 + v.speed * v.speed / 4); const Way w = wayOf(v, e); PathPoint p[24]; int n = 0; double h = v.heading; const double from = hl * 0.6, step = jsMax(1.2, (reach - from) / 22);
     for (double d = from; d <= reach && n < 24; d += step) { const Point q = onWay(v, w, d, devAt(v, d - from), h); p[n++] = {q.x, q.z, d}; }
+    if (v.rounding && rider && favour) v0 = jsMax(v0, watch.rider.speed + PASS_LEAST);
     if (v.rounding && rider) v0 = jsMin(v0, jsMax(3.5, jsMax(0, watch.rider.speed) + FREE_PASS_MORE));
-    if (!v.rounding) v.devWant = v.slot;
+    if (!v.rounding) v.devWant = v.slot - v.keep;
     const Sight a = watch.look(p, n, hw + (still > FREE_WAIT_LAST ? 0.1 : 0.3), rider, false);
     if (a.any()) {
       if (a.gap - hl < 12) v.seenAt = t;
@@ -1353,7 +1400,7 @@ class Traffic {
       if (t >= v.tryAt && gap < 32 && (slow || coming || a.speed < v.cruise * FREE_SLOW_SHARE)) { v.tryAt = t + 0.25; roundFree(v, e, w, a, gap, slow, coming); }
       const bool clearing = v.rounding && gap > 0.6 && slow;   // pulling out: at walking pace, as far as the nose is clear
       obstacles.push_back({clearing ? gap + 1.2 : gap - (slow && still < FREE_WAIT_LAST ? FREE_STAND_OFF : 0.3), clearing ? 1.0 : jsMax(coming ? -6 : 0, a.speed)}); whys.push_back("rider in lane");
-      if (still > FREE_RELEASE && gap < 12) { v.passed = true; v.rounding = false; v.devWant = v.slot; freeStats.releases++; }
+      if (still > FREE_RELEASE && gap < 12) { v.passed = true; v.rounding = false; v.devWant = v.slot - v.keep; freeStats.releases++; }
     }
     if (people) {
       const Sight f = watch.look(p, n, hw + 0.15, false, true);
@@ -1386,7 +1433,7 @@ class Traffic {
   bool blockedFree(Vehicle& v, const RideEdge& e, double dt) {
     const double off = jsHypot({watch.rider.at.x - v.at.x, watch.rider.at.z - v.at.z}); const double reach = halfLen(v) + 3; const bool rider = watch.rider.on && !v.passed && off < reach && watch.level(levelOf(v), LEVELS); bool foot = false;
     if (t >= v.footOff && off < FREE_SEE + 10) for (const auto& f : watch.feet) if (std::fabs(f.x - v.at.x) < reach && std::fabs(f.z - v.at.z) < reach) { foot = true; break; }
-    const bool cars = v.still.value_or(0) < CAR_CLAMP; if (!rider && !foot && !cars) return false;
+    const bool cars = v.still.value_or(0) < CAR_CLAMP && !(helps() && v.jam > JAM_SORT); if (!rider && !foot && !cars) return false;
     double h = v.heading; const Point q = onWay(v, wayOf(v, e), v.speed * dt, v.dev, h); const Box now = boxOfV(v), then = boxOf(q.x, q.z, h + v.yaw, sizeOf(v));
     auto runs = [&](Box o, double grow) { if (overlap(then, o) && !overlap(now, o)) return true; o.halfLen += grow; o.halfWid += grow; if (!overlap(then, o)) return false; return !overlap(now, o) || jsHypot({o.x - q.x, o.z - q.z}) <= jsHypot({o.x - v.at.x, o.z - v.at.z}); };
     if (cars) {   // nor into another vehicle (two arms of a tight crossing overlap); after CAR_CLAMP standing it squeezes by

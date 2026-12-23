@@ -911,6 +911,7 @@ struct Hung {  // signs.ts:865
   Spot spot; const DrawnWall* wall = nullptr; BoardSlot slot; std::string name; Tint tint{}; double ink = 0; double ground = 0, fascia = 0;
   std::string kind; bool real = false;
   std::string trade;  // a claimed real place's trade (pois.hpp); empty: not known
+  bool oldWay = false;  // a name hung as before pois.bin (any wall by it)
 };
 // signs.ts:902
 inline uint32_t hashSpot(const Spot& s) {
@@ -1425,7 +1426,7 @@ struct Signs {
       board(pages.on(cell->page), at->spot, look.tint, cell->u0, cell->v0, 0, at->slot.y, look.ink);
       Hung h; h.spot = at->spot; h.wall = got0->w; h.slot = at->slot; h.name = poi->name; h.tint = look.tint; h.ink = look.ink; h.ground = got0->w->base;
       h.fascia = at->slot.y - got0->w->base; h.kind = poi->kind; h.real = true;
-      if (filed) { h.trade = filed->trade; spoken.insert(filed); c.fallback++; }
+      if (filed) { h.trade = filed->trade; h.oldWay = true; spoken.insert(filed); c.fallback++; }
       hung.push_back(h);
       placed++;
     }

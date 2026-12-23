@@ -27,6 +27,9 @@ uniform sampler2DArrayShadow tr_shadow : engine_tex, filter_linear, repeat_disab
 #define tr_skyLow b_tr[21].rgb      // ... and what comes back up from the ground
 #define tr_eye b_tr[22].xyz
 #define tr_mirrors b_tr[22].w       // 0: the sky only, 1: the city too
+#define tr_reach b_tr[87].x         // metres from the eye within which a mirror shows the city
+#define tr_steps b_tr[87].y
+#define tr_scans (b_tr[87].z > 0.5)
 #define tr_lampN b_tr[23].x
 #define tr_lamp(i) b_tr[24 + (i) * 2]      // x y z of a lamp, reach
 #define tr_lampC(i) b_tr[25 + (i) * 2]     // its colour
@@ -59,7 +62,7 @@ TrHit tr_march(vec3 o, vec3 d, float tmax) {
   d.x = abs(d.x) < 1e-5 ? 1e-5 : d.x; d.z = abs(d.z) < 1e-5 ? 1e-5 : d.z; vec2 up = step(vec2(0.0), d.xz);
   float t = 0.0; int l = 0, L = 1; bool out_ = false; float wleaf = 0.0;
   for (int i = 0; i < TR_STEPS; i++) {
-    if (t >= tmax) break;
+    if (t >= tmax || float(i) >= tr_steps) break;
     float s = tr_cell(l); vec2 q = (o.xz + d.xz * t) / s; ivec2 c = ivec2(floor(q));
     if (!tr_in(l, c)) { if (l == 0) { l = 1; L = 1; continue; } r.kind = 4; r.t = t; break; }
     float y = o.y + d.y * t; if (y > 420.0 && d.y > 0.0) break;
@@ -151,7 +154,7 @@ vec3 tr_hitLight(vec3 o, vec3 d, TrHit h, bool fineLook) {
 vec3 tr_fogOf(vec3 d) { return tr_skyAt(normalize(vec3(d.x, 0.07, d.z)), 5.0); }
 // what a mirror at p sees along d
 vec3 tr_mirror(vec3 p, vec3 d) {
-  if (tr_mirrors < 0.5 || !tr_on) return d.y > 0.02 ? tr_skyAt(d, 0.0) : tr_skyLow * 0.5;
+  if (tr_mirrors < 0.5 || !tr_on || length(p - tr_eye) > tr_reach) return d.y > 0.02 ? tr_skyAt(d, 0.0) : tr_skyLow * 0.5;
   TrHit h = tr_march(p, d, 320.0); vec3 c = tr_hitLight(p, d, h, true);
   if (h.thru < 0.99) { vec3 q = p + d * h.leaf; float n = tr_noise(q.xz * 2.2 + q.y * 3.1), T = clamp(h.thru + (n - 0.5) * 0.5 * (1.0 - h.thru), 0.0, 1.0); c = mix((0.5 + n) * vec3(0.055, 0.085, 0.03) * (tr_sun * 0.5 + tr_ambient(q, vec3(0.0, 1.0, 0.0))), c, T); }
   return h.kind == 0 || h.kind == 4 ? c : mix(c, tr_fogOf(d), 1.0 - exp(-h.t * tr_fogD));
@@ -186,6 +189,7 @@ vec3 tr_pane(vec3 p, vec3 ng, vec3 n, vec3 v, vec3 inside, vec3 tint, float f0) 
 const vec3 TR_MEAN[8] = vec3[8](vec3(0.746, 0.608, 0.422), vec3(0.688, 0.664, 0.642), vec3(0.322, 0.302, 0.253), vec3(0.116, 0.121, 0.122), vec3(0.036, 0.199, 0.083), vec3(0.191), vec3(0.490), vec3(0.098, 0.067, 0.048));
 // lay layer k over the surface at p (true side ng), one picture every `size` metres: the colour keeps its own hue and takes the scan's marks; n takes its relief. gx, gy: dFdx(p), dFdy(p), taken where every pixel runs
 void tr_scan(int k, float size, float amount, float bump, vec3 p, vec3 gx, vec3 gy, vec3 ng, inout vec3 alb, inout vec3 n, inout float rough) {
+  if (!tr_scans) return;
   vec3 T, B; if (abs(ng.y) > 0.75) { T = vec3(1.0, 0.0, 0.0); B = vec3(0.0, 0.0, 1.0); } else { T = normalize(vec3(-ng.z, 0.0, ng.x)); B = normalize(cross(ng, T)); if (B.y < 0.0) B = -B; }
   vec2 u = vec2(dot(p, T), dot(p, B)) / size, ux = vec2(dot(gx, T), dot(gx, B)) / size, uy = vec2(dot(gy, T), dot(gy, B)) / size; vec3 c = textureGrad(tr_matC, vec3(u, float(k)), ux, uy).rgb, r = textureGrad(tr_matN, vec3(u, float(k)), ux, uy).rgb;
   vec3 m = c * c * (0.3 + 0.7 * c) / TR_MEAN[k]; m = mix(vec3(dot(m, vec3(0.333))), m, 0.5); alb *= mix(vec3(1.0), clamp(m, 0.35, 1.7), amount); vec2 d = (r.xy - 0.5) * 2.0 * bump; n = normalize(n + T * d.x + B * d.y); rough = mix(rough, clamp(r.z, 0.15, 1.0), 0.6);

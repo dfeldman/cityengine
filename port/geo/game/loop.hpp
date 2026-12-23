@@ -22,6 +22,7 @@
 #include "../sim/crowd.hpp"
 #include "../sim/traffic.hpp"
 #include "../parking.hpp"
+#include "rider_ahead.hpp"
 
 namespace geo {
 namespace game {
@@ -152,6 +153,7 @@ class GameLoop {
   struct Held { int id = 0; double since = 0; };
   std::optional<Held> cyclistHeld;
   std::string holdWhy;
+  double aheadT = 0;
   std::function<FrameOut(const FrameIn&)> freeStep;  // the free rider (ride/free_rider.hpp) in place of the ride along the graph; unset: the rail
   FrameOut out;
 
@@ -326,6 +328,7 @@ class GameLoop {
     } else nav.capHome(std::nullopt);
     const double ps3 = profNow();
     if (beforeTraffic) beforeTraffic();
+    if (freeStep && traffic.favour && (aheadT -= dt) <= 0) { aheadT = AHEAD_EVERY; lookOn(nav, frame.route.has_value(), graph, frame.lastState ? frame.lastState->speed : 0, traffic.ahead); }   // where he goes next: the green wave, who yields
     // (the free rider: the traffic sees a pose, not a place on the graph: sim/free_watch.hpp)
     const auto hits = freeStep ? traffic.updateFree(dt, sim::FreePose{at, heading, out.state.speed, out.groundY, !aboard}, near, &crowd.all()) : traffic.update(dt, riderNow ? &*riderNow : nullptr, at, near);
     const double ps4 = profNow();

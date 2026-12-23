@@ -13,6 +13,7 @@ struct Lamp { float x, y, z, reach, r, g, b; };
 void lamps(std::vector<Lamp> near);               // the nearest ones, at most MAX_LAMPS are used
 constexpr int MAX_LAMPS = 30;
 void traceGrid(geo::trace::TraceGrid* g);         // main thread, after each TraceGrid::update (it keeps that frame's dirty rectangles); null: the grid is gone
-struct TraceOpts { int shadows = 3, mirrors = 1; bool probes = true, on = true; };   // the graphics settings' part
+// shadows: how many of the three rings (13, 52, 210 m) are drawn; shadowPx: each ring's picture (read once, at the start); mirrorReach: metres from the eye within which glass and lacquer show the city, further they show the sky; mirrorSteps: how far a mirror's ray looks
+struct TraceOpts { int shadows = 3, shadowPx = 2048, mirrors = 1, mirrorSteps = 110; double mirrorReach = 1e4; bool probes = true, scans = true, lamps = true, on = true; };   // the graphics settings' part
 TraceOpts& traceOpts();
 }

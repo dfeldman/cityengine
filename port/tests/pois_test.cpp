@@ -188,7 +188,7 @@ static int find(int argc, char** argv) {
     for (const auto& kv : ix.tiles) for (const pois::Poi& p : kv.second) if (p.name.find(name) != std::string::npos) all.push_back(&p);
     int shown = 0; std::string rest;
     for (const pois::Poi* at : all) {
-      if (all.size() > 12) break;
+      if (all.size() > 40) break;
       const LatLon g = frame.proj->toLatLon({at->x, at->z});
       Area a(city, g.lat, g.lon, 0);
       const sg::Signs S(city, a.reg, {}, {}, {}, {}, a.city.TILE);
@@ -245,7 +245,7 @@ int main(int argc, char** argv) {
       if (!h.real) { check(h.trade.empty(), "an invented shop has no trade"); continue; }
       claimed++;
       check(!h.trade.empty(), "a real place has its trade");
-      if (h.kind != pois::kindOf(h.trade)) continue;  // (hung the old way: the tile's kind, any wall)
+      if (h.oldWay) continue;  // (no promise of side)
       for (const sg::Hung& o : r.hung)
         if (&o != &h && o.wall == h.wall) check(std::fabs(o.slot.t - h.slot.t) >= (o.slot.width + h.slot.width) / 2 - 1e-6 || std::fabs(o.slot.y - h.slot.y) > 0.5, "boards do not overlap: " + h.name);
       // one place a board, and near where it is

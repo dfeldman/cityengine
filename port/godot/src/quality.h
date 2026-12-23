@@ -45,6 +45,17 @@ struct Cfg {
   double crowdVisEnd = 0;       // GeometryInstance3D.visibility_range_end for the crowd and car MultiMeshes; 0 = off
   // 4. rendering
   double scale3d = 1.0;         // Viewport.scaling_3d_scale
+  // the traced light (engine/trace.hpp TraceOpts), each part on its own
+  int rayShadows = 3;           // 0 none, 1..3: the rings of sun shadow (13, 52, 210 m)
+  int rayShadowPx = 2048;       // each ring's picture; read once, at the start
+  int rayMirrors = 1;           // glass, lacquer and water mirror the city (0: the sky only)
+  double rayMirrorReach = 1e4;  // ... within this many metres of the eye
+  int rayMirrorSteps = 110;     // how far a mirror's ray may look
+  int rayFar = 1;               // 0: no third ring of shadow
+  int rayMirrorFar = 1;         // 0: mirrors show the city only within RAY_NEAR metres, by short rays
+  int rayBounce = 1;            // light bounced between the houses (0: one open sky everywhere)
+  int rayScans = 1;             // scanned stone, plaster, zinc and paving on the surfaces
+  int rayLamps = 1;             // lamps light what is round them at night (0: painted pools only)
   int msaa = 4;                 // Viewport.msaa_3d sample count: 0 off, 2, 4, 8 (mobile() overrides)
   int fxaa = 1;                 // Viewport.screen_space_aa FXAA after the 3D pass (0 off; owner 2026-12-18: on with MSAA, both tiers): catches what MSAA misses (shader discards, thin wires); costs a full-screen pass
   int alphaCover = 1;           // alpha-scissor foliage / cutouts also use alpha-to-coverage (smooth leaf and fence edges; only has an effect with msaa > 0)
@@ -175,6 +186,7 @@ inline Cfg mobile() {
   c.tramCap = 48; c.tramRange = 220; c.tramMainLine = 0;  // a Citadis is 4 cars, an LRV 2: ~10 trains' worth; the street cars are the ones the rider meets
   c.scale3d = 0.8;
   c.msaa = 2;                   // a tiler resolves MSAA in tile memory: 2x is nearly free on an iPhone GPU, 4x costs a wider tile (re-measure on device)
+  c.rayFar = 0; c.rayShadowPx = 1024; c.rayMirrorFar = 0;  // (guesses until measured on a phone)
   c.glowLevels = 0x0C;          // two mid levels only: 2 blur chains instead of 4
   c.shopInteriors = false;
   c.grass = 1; c.grassNear = 0; // game.ts:513 the ultra tier's grass detail 1 (the simple set), and no near-field grass (game.ts:1180 desktop only)
@@ -210,6 +222,8 @@ inline bool setField(Cfg& c, const std::string& k, double v) {
   else if (k == "wheelSides") c.wheelSides = (int)v; else if (k == "crowdLod") c.crowdLod = v != 0; else if (k == "crowdVisEnd") c.crowdVisEnd = v;
   else if (k == "tramCap") c.tramCap = (int)v; else if (k == "tramRange") c.tramRange = v; else if (k == "tramMainLine") c.tramMainLine = (int)v;
   else if (k == "scale3d") c.scale3d = v; else if (k == "msaa") c.msaa = (int)v;
+  else if (k == "rayShadows") c.rayShadows = (int)v; else if (k == "rayShadowPx") c.rayShadowPx = (int)v; else if (k == "rayMirrors") c.rayMirrors = (int)v; else if (k == "rayMirrorReach") c.rayMirrorReach = v;
+  else if (k == "rayMirrorSteps") c.rayMirrorSteps = (int)v; else if (k == "rayFar") c.rayFar = (int)v; else if (k == "rayMirrorFar") c.rayMirrorFar = (int)v; else if (k == "rayBounce") c.rayBounce = (int)v; else if (k == "rayScans") c.rayScans = (int)v; else if (k == "rayLamps") c.rayLamps = (int)v;
   else if (k == "fxaa") c.fxaa = (int)v; else if (k == "alphaCover") c.alphaCover = (int)v; else if (k == "glow") c.glow = (int)v; else if (k == "grade") c.grade = (int)v; else if (k == "film") c.film = (int)v; else if (k == "vignette") c.vignette = (int)v; else if (k == "grain") c.grain = (int)v; else if (k == "glowIntensity") c.glowIntensity = v; else if (k == "glowStrength") c.glowStrength = v;
   else if (k == "glowThreshold") c.glowThreshold = v; else if (k == "glowThresholdNight") c.glowThresholdNight = v; else if (k == "glowBloom") c.glowBloom = v; else if (k == "glowRamp") c.glowRamp = v; else if (k == "glowLevels") c.glowLevels = (int)v;
   else if (k == "blobs") c.blobs = (int)v; else if (k == "blobRange") c.blobRange = v;

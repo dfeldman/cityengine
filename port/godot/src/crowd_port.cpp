@@ -355,7 +355,7 @@ struct CrowdFleet::Impl {
   }
   int drawn = 0, drawnMax = 0;
   long trisAll = 0;
-  void updateDiners();
+  void updateDiners(); bool dAway = false;   // (dAway: people)
 
   Ref<Texture2D> bakeTexture(const std::vector<float>& bake) {   // BakedVertexAnimationManager.texture: RGBA32F, 88 x 33
     const int w = (int)(bake.size() / (FRAMES + 1) / 4), h = FRAMES + 1;
@@ -617,13 +617,14 @@ void CrowdFleet::setDinerSeats(long key, const std::vector<gp::DinerSeat>& seats
   m.dDirty = true;
 }
 void CrowdFleet::dropDinerSeats(long key) { if (I->seatsByTile.erase(key)) I->dDirty = true; }
+void CrowdFleet::dinersElsewhere() { if (I->dAway) return; I->dAway = true; for (auto& v : I->dvars) { v.n = 0; v.mm->set_visible_instance_count(0); } I->dDrawn = 0; }   // people
 int CrowdFleet::dinersPlaced() const { int n = 0; for (const auto& kv : I->seatsByTile) n += (int)kv.second.size(); return n; }
 int CrowdFleet::dinersDrawn() const { return I->dDrawn; }
 int CrowdFleet::dinerVariants() const { return (int)I->dvars.size(); }
 
 // cafe-diners.ts:176 update: the instance buffers, when the seats changed or the eye moved on
 void CrowdFleet::Impl::updateDiners() {
-  if (dvars.empty()) return;
+  if (dvars.empty() || dAway) return;   // people
   if (!dHaveAt || std::hypot(rx - dAtX, rz - dAtZ) > DINER_REPICK) { dAtX = rx; dAtZ = rz; dHaveAt = true; dDirty = true; }
   if (!dDirty) return;
   dDirty = false;

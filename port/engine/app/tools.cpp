@@ -204,7 +204,7 @@ static std::string mapQuery() {
 extern double uiUs;
 std::string toolsState() {   // for the scripted window test
   if (!ride) return "no ride"; const auto p = ride->place(); char b[600]; std::snprintf(b, sizeof b, "ready=%d idle=%d paused=%d map=%d paths=%d panel=%d place=%.5f,%.5f look=%.0f,%.0f,%.0f dist=%.0f yaw=%.2f power=%.0f first=%d q=[%s]", (int)ride->is_ready(), (int)ride->streaming_idle(), (int)look3.on, (int)mapOn(), (int)paths, (int)dev, p.lat, p.lon, look3.at.x, look3.at.y, look3.at.z, look3.dist, look3.yaw, ride->get_power(), (int)ride->firstPerson, mapQuery().c_str()); const auto h = ride->hud(); char c[300]; std::snprintf(c, sizeof c, " | hidden=%d job=%d energy=%.2f%s money=%.2f done=%d speed=%.1f mode=%s scale=%.2f draws=%d tris=%d people=%d cars=%d parked=%d mb=%.0f exits=%d ahead=%.0f phase_s=%.0f ui_us=%.0f loading=%d", (int)hidden(), h.phase, h.energyOn ? h.energy : -1.0, h.bonked ? "(spent)" : "", jobs::earned(), jobs::delivered(), h.speed, playMode().c_str(), options::scaleNow(), (int)eng::stats.draws, (int)eng::stats.prims, (int)ride->get_stats().get("walkers", 0).num(), (int)ride->get_stats().get("cars", 0).num(), (int)ride->get_stats().get("parked_now", 0).num(), geo::footprintMB(), (int)h.exits.size(), h.ahead, h.jobS, uiUs, (int)loadingUp());
-  return b + transitState() + viewState() + toursState() + c + menu::state();
+  return b + ride->freeState() + transitState() + viewState() + toursState() + c + menu::state();
 }
 /** free rider: nothing stays held when the keys go elsewhere: another window, the map, the menu, up a tower */
 void ridesRelease() { leftKey = rightKey = false; if (ride && ride->is_ready()) { ride->hold(0); ride->bars(0); ride->brake(0); ride->hop(false); } }

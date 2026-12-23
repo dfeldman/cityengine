@@ -96,24 +96,26 @@ uint32_t hashId(int n) {
 // per-instance custom: x = paint (24-bit rgb), y = paint2, z = light bits (1 brake, 2*indicator 0-3, 8 head, 16 reverse, 32 beacon, 64 sign), w = bands*100 + phase
 const char* CAR_SHADER = R"(shader_type spatial;
 render_mode unshaded, cull_back, fog_disabled;
-// carkit render/material.ts lighting (a wrapped flat sun, a sky/ground hemisphere, a clear coat, opaque glass reflecting the
-// sky), in display colours then converted once (bjs-common.gdshaderinc bjs_lin). Lit in Godot's world frame: the TS look's
-// directions are in the TS frame, z flipped at the root (bjs_F), so sunDir is flipped here; everything else is frame-free.
-uniform vec3 sunDir = vec3(-0.44, 0.69, -0.33);
-uniform vec3 sunColour = vec3(0.72, 0.69, 0.63);
-uniform vec3 skyColour = vec3(0.56, 0.6, 0.68);
-uniform vec3 groundColour = vec3(0.4, 0.38, 0.35);
-uniform vec3 fogColour = vec3(0.8, 0.84, 0.9);
-uniform float fogDensity = 0.0015;
+// lit by shaders/traced.gdshaderinc: lacquer that mirrors the street, panes with a cabin behind them, bright trim
+#define TRACED_DONE 1
+const float PAINT_COAT = 1.0, GLASS_F0 = 0.09, GLASS_TINT = 0.75, GLASS_BOW_X = 0.22, GLASS_BOW_Y = 0.45, GLASS_BOW_Z = 0.07, SEAT_FRONT = 0.15, SEAT_BACK = -0.75, LAMP_GAIN = 1.6;
+varying vec4 vPackA; varying vec2 vPackB;   // (16 varyings is all a stage has, and shdc crashes past them)
+#define vLetter vPackA.x
+#define vGlass vPackA.y
+#define vAO vPackA.z
+#define vBands vPackA.w
+#define vPainted vPackB.x
+#define vChecker vPackB.y
+varying vec3 vToX; varying vec3 vToY; varying vec3 vToZ;
 varying vec3 vWPos; varying vec3 vWN;
 //LETTERS_DEFINE
 uniform float night = 0.0;
 #ifdef LETTERS
 uniform sampler2D letters : filter_linear;
 #endif
-varying vec2 vUV2; varying float vLetter;
-varying vec3 vBase; varying vec3 vEmit; varying float vGlass; varying float vAO;
-varying vec3 vLocal; varying vec3 vLocalN; varying float vBands; varying float vPainted; varying float vChecker; varying vec3 vPaint2;
+varying vec2 vUV2; 
+varying vec3 vBase; varying vec3 vEmit; 
+varying vec3 vLocal; varying vec3 vLocalN;  varying vec3 vPaint2;
 vec3 unpack(float v) { float r = floor(v / 65536.0); float g = floor((v - r * 65536.0) / 256.0); float b = v - r * 65536.0 - g * 256.0; return vec3(r, g, b) / 255.0; }
 float flash(float t, float hz) { return step(0.5, fract(t * hz)); }
 bool isr(float r, float k) { return abs(r - k) < 0.5; }
@@ -133,6 +135,7 @@ void vertex() {
   float phase = fract(w);
   vLocal = VERTEX; vLocalN = NORMAL; vPaint2 = paint2;
   vWPos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; vWN = normalize(mat3(MODEL_MATRIX) * NORMAL);
+  vToX = MODEL_MATRIX[0].xyz; vToY = MODEL_MATRIX[1].xyz; vToZ = MODEL_MATRIX[2].xyz;
   vPainted = (isr(role, 1.0) || isr(role, 2.0) || isr(role, 3.0)) ? 1.0 : 0.0;
   vChecker = isr(role, 12.0) ? 1.0 : 0.0;
   vUV2 = UV2;
@@ -182,42 +185,30 @@ void fragment() {
     if (top || skirt) { base = vec3(0.8, 0.1, 0.09); glass = 0.0; }
     else if (y >= 0.87 * H && glass > 0.5) { base = vec3(0.7, 0.71, 0.72); glass = 0.0; }
   }
-  vec3 N = normalize(vWN);
-  if (!FRONT_FACING) N = -N;
-  vec3 eyeW = CAMERA_POSITION_WORLD;
-  vec3 V = normalize(eyeW - vWPos);
-  vec3 L = normalize(vec3(sunDir.x, sunDir.y, -sunDir.z));
-  float ndv = max(dot(N, V), 0.0);
-  float nl = dot(N, L);
-  float diffuse = max(nl, 0.0) * 0.8 + (nl * 0.5 + 0.5) * 0.2;   // material.ts: a wrapped sun
-  vec3 hemi = mix(groundColour, skyColour, N.y * 0.5 + 0.5);
-  vec3 light = sunColour * diffuse + hemi;
-  vec3 R = reflect(-V, N);
-  float glint = max(dot(R, L), 0.0);
-  float fres = pow(1.0 - ndv, 3.0);
-  vec3 horizon = mix(skyColour, vec3(1.0), 0.15);
-  vec3 envUp = mix(horizon, skyColour * 0.9, smoothstep(0.0, 0.6, R.y));
-  vec3 env = mix(groundColour * 0.45, envUp, smoothstep(-0.02, 0.02, R.y));   // material.ts environment()
+  const vec3 Z = vec3(1.0, 1.0, -1.0);   // (the traced light's frame)
+  vec3 p = vWPos * Z, ng = normalize(vWN) * Z, v = normalize(tr_eye - p); if (!FRONT_FACING) ng = -ng;
   vec3 col;
-  if (glass > 0.5) {   // (port: more than material.ts, whose glass was one flat blue) the street in the window: a skyline of house fronts, the sky with a few clouds over it, and a dim seat line inside
-    vec3 Q = normalize(vec3(R.x, R.y * 0.8 + 0.4, R.z)); vec3 up = mix(horizon, skyColour * 0.9, smoothstep(0.0, 0.6, Q.y));   // (bowed glass: it shows more sky than a flat pane, and the rider looks down on it)
-    float az = atan(Q.x, Q.z) * 9.0 + (vWPos.x + vWPos.z) * 0.05, house = floor(az), h1 = fract(sin(house * 12.9898) * 43758.5453), h2 = fract(sin((house + 1.0) * 12.9898) * 43758.5453), k = smoothstep(0.9, 1.0, fract(az));
-    float roof = 0.2 + 0.24 * mix(h1, h2, k), aa = 0.02 + fwidth(Q.y);
-    vec2 cu = Q.xz / max(Q.y + 0.25, 0.1) * 2.2 + vWPos.xz * 0.02; float cloud = smoothstep(0.35, 0.95, 0.5 + 0.25 * sin(cu.x * 1.7 + sin(cu.y * 1.3)) + 0.25 * sin(cu.y * 2.3 + 1.7 * sin(cu.x * 0.9)));
-    vec3 front = mix(groundColour, vec3(0.62, 0.57, 0.5), 0.55 + 0.35 * mix(h1, h2, k)) * (0.5 + 0.5 * dot(skyColour, vec3(0.333))); front *= 0.86 + 0.14 * step(0.45, fract(az * 4.0)) * step(0.4, fract(Q.y * 22.0));
-    vec3 sky = mix(up, vec3(1.0) * dot(skyColour, vec3(0.45)) + 0.1, cloud * 0.6);
-    vec3 world = mix(groundColour * 0.8, mix(front, sky, smoothstep(roof - aa, roof + aa, Q.y)), smoothstep(-0.03, 0.03, Q.y));
-    float mirror = 0.34 + 0.6 * pow(1.0 - ndv, 4.0); vec3 inside = vec3(0.1, 0.115, 0.135) * light;
-    col = mix(inside, world, mirror) + sunColour * pow(glint, 220.0) * 1.4;
+  if (glass > 0.5) {   // a bowed pane that mirrors the street, over what is inside: seats, a dash, and the light of the far windows
+    vec3 bow = vec3(vLocal.x * GLASS_BOW_X, (vLocal.y - 1.0) * GLASS_BOW_Y, vLocal.z * GLASS_BOW_Z); vec3 ln = normalize(vLocalN); bow -= ln * dot(bow, ln);
+    vec3 n = normalize(ng + (vToX * bow.x + vToY * bow.y + vToZ * bow.z) * Z);
+    vec3 e = (tr_eye - p) * Z, d = -normalize(vec3(dot(vToX, e), dot(vToY, e), dot(vToZ, e))), o = vLocal, amb = tr_ambient(p, ng); vec3 inside = vec3(0.012) * amb;
+    float hw = 0.78, tx = d.x > 0.0 ? (hw - o.x) / max(d.x, 1e-3) : (-hw - o.x) / min(d.x, -1e-3); vec3 q = o + d * tx;
+    if (tx > 0.25 && q.y > 0.95) inside = (tr_ambient(p, normalize(-v + vec3(0.0, 0.25, 0.0))) * 0.42) * smoothstep(0.95, 1.0, q.y);   // clean through and out of the other side
+    if (d.y < -0.02) { float t = (0.78 - o.y) / d.y; vec3 s = o + d * t; if (t > 0.0 && t < tx) inside = vec3(0.035, 0.034, 0.034) * amb * (0.6 + 0.4 * tr_noise(s.xz * 9.0)); }
+    for (int i = 0; i < 2; i++) {   // the seats' backs and headrests, front row and back row
+      float t = ((i == 0 ? SEAT_FRONT : SEAT_BACK) - o.z) / (abs(d.z) < 1e-3 ? 1e-3 : d.z); vec3 s = o + d * t; float x = abs(s.x) - 0.37;
+      if (t > 0.02 && t < tx + 0.1 && ((abs(x) < 0.23 && s.y < 1.02) || (abs(x) < 0.12 && s.y < 1.22))) inside = vec3(0.045, 0.043, 0.042) * amb * (0.55 + 0.5 * smoothstep(0.7, 1.2, s.y));
+    }
+    col = tr_pane(p, ng, n, v, inside * GLASS_TINT + vEmit * tr_unexpose, vec3(1.0), GLASS_F0);
+  } else {
+    TrMat m = tr_mat(tr_lin(base), 0.45); m.ao = vAO; float hi = max(base.r, max(base.g, base.b)), lo = min(base.r, min(base.g, base.b));
+    if (vPainted > 0.5) { m.coat = PAINT_COAT; m.rough = 0.4; m.metal = 0.18; }
+    else if (hi > 0.6 && hi - lo < 0.08 && vLetter < 0.5) { m.metal = 0.85; m.rough = 0.28; m.mirror = 0.6; }   // bright trim and alloy wheels
+    else if (hi < 0.2) m.rough = 0.8;   // tyres, grilles
+    col = tr_lit(m, p, ng, ng, v);
   }
-  else col = base * light + env * (0.03 + 0.22 * fres) + sunColour * pow(glint, 40.0) * 0.28;
-  col *= vAO;
-  col *= 1.0 - night * 0.68;
-  col += vEmit;
-  float d = length(eyeW - vWPos) * fogDensity;
-  col = mix(fogColour, col, exp(-d * d));
-  col = clamp(col, 0.0, 1.0);
-  ALBEDO = col * (col * (col * 0.305306011 + 0.682171111) + 0.012522878);   // bjs_lin
+  col += tr_lin(min(vEmit, vec3(1.0))) * tr_unexpose * max(1.0, max(vEmit.r, vEmit.g)) * LAMP_GAIN;
+  ALBEDO = tr_air(col, p);
 })";
 
 float packRgb(const ck::Rgb& c) {  // 24-bit, float-exact (as PERSON_SHADER's unpack)

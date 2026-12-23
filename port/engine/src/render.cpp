@@ -7,6 +7,7 @@
 #include <fstream>
 #include <sstream>
 #include <unordered_map>
+#include <unordered_set>
 #include "datafs.hpp"
 #include "engine/gd.hpp"
 #include "json.hpp"
@@ -118,7 +119,8 @@ static GpuShader* shaderOf(const std::string& code, uint64_t key) {
 static void bakeMissed() {}   // (a phone cannot start a program)
 #else
 static void bakeMissed() {
-  if (missed.empty()) return; missed.clear(); std::fputs("engine: baking the missing shaders\n", stderr);
+  if (missed.empty()) return; static std::unordered_set<std::string> tried; bool fresh = false; for (auto& k : missed) fresh |= tried.insert(k).second; missed.clear(); if (!fresh) return;   // (one that will not bake is asked for once, not every frame)
+  std::fputs("engine: baking the missing shaders\n", stderr);
   if (std::system(("python3 '" + geo::datafs::root() + "/port/engine/tools/bake_shaders.py' 1>&2").c_str()) != 0) std::fputs("engine: the bake reported failures\n", stderr);
   if (loadBundle()) for (auto it = shaders.begin(); it != shaders.end();) { if (!it->second->sh.id) { stats.missingShaders--; it = shaders.erase(it);   /* (the placeholder stays: shaders and materials still point at it) */ } else ++it; }
 }

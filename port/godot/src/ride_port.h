@@ -98,7 +98,7 @@ class RidePort : public Node3D {
   Hud hud() const;
   struct Sight { std::string name; double x, z; };
   /** a picture's camera (tools/look.py): looking at the point (x, z), `aim` over its ground, from `dist` away on the compass side `bearing` (degrees from north: 90 = seen from the east), `up` over the ground there */
-  struct Look { bool on = false; double x = 0, z = 0, aim = 5, dist = 30, bearing = 180, up = 6, fov = 50; };
+  struct Look { bool on = false; double car = 0, x = 0, z = 0, aim = 5, dist = 30, bearing = 180, up = 6, fov = 50; };
   Look lookCam;
   std::string dataRoot() const;
   std::vector<Sight> landmarkPlaces() const;               // the landmarks placed so far
@@ -113,7 +113,7 @@ class RidePort : public Node3D {
   bool freeCamera = false;                                // the shell holds the camera
   // free rider: a bike with a body of its own (geo/ride/free_rider.hpp) or, off, the ride on rails; set_view: 0 the rider's eyes, 1 close behind, 2 far behind
   void set_free(bool on); bool get_free() const { return freeOn; } void set_view(int v); int get_view() const { return viewWanted; }
-  void bars(double x); void brake(double x); void hop(bool down); bool picking() const;   // held values: -1..1, 0..1, down or up
+  void bars(double x); void brake(double x); void hop(bool down); bool picking() const; std::string freeState() const;   // held values: -1..1, 0..1, down or up
   bool firstPerson = false;                               // game.ts:3170 H: the camera at the rider's eyes, once the body is there to look out of
   void _process(double dt) override;
   void _job();

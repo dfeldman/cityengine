@@ -1,7 +1,7 @@
 // engine/trace.inl — the traced light's passes and textures (part of render.cpp, namespace eng). Shader side: port/shaders/traced.gdshaderinc, whose b_tr[] is Tr below.
 // Each frame: the grid's changes go up -> the sky's picture (every SKY_EVERY frames) -> the sun's shadow pictures -> a share of the bounced light -> the scene reads them all.
 // ---- tunables ----
-constexpr int SHADOW_PX = 2048, CASCADES = 3, SKY_W = 512, SKY_H = 256, SKY_MIPS = 6, SKY_EVERY = 6, TR_VEC4 = 88, TR_LAMP0 = 24;
+static int SHADOW_PX = 2048; constexpr int CASCADES = 3, SKY_W = 512, SKY_H = 256, SKY_MIPS = 6, SKY_EVERY = 6, TR_VEC4 = 88, TR_LAMP0 = 24;
 constexpr int PROBE_W = 792, PROBE_H = 528, PROBE_EVERY = 6, PROBE_RAYS = 6, PROBE_KEEP = 40; constexpr double PROBE_CELL[2] = {3, 16};
 constexpr float CAS_R[CASCADES] = {13, 52, 210}, CAS_AHEAD = 0.55f, CAS_DEPTH = 700; constexpr int CAS_EVERY[CASCADES] = {1, 2, 5};
 constexpr float CAS_SMALL[CASCADES] = {0, 0.12f, 0.5f};      // boxes smaller than this (m) throw no shadow there
@@ -26,7 +26,7 @@ static void traceMake() {
   auto grid = [](sg_pixel_format f, int n, int mips, const char* s) { sg_image_desc d{}; d.type = SG_IMAGETYPE_ARRAY; d.width = d.height = n; d.num_slices = 2; d.num_mipmaps = mips; d.pixel_format = f; d.usage.copy_dst = true; return texOf(d, s); };
   tH = grid(SG_PIXELFORMAT_RGBA16UI, 1024, 1, "grid heights"); tV = grid(SG_PIXELFORMAT_RGBA8UI, 1024, 1, "grid crowns"); tC = grid(SG_PIXELFORMAT_RG16UI, 1024, 1, "grid colours"); tM = grid(SG_PIXELFORMAT_R16UI, 512, 10, "grid mips");
   { sg_image_desc d{}; d.width = SKY_W; d.height = SKY_H; d.num_mipmaps = SKY_MIPS; d.pixel_format = HDR; d.usage.color_attachment = true; tSky = texOf(d, "sky"); for (int i = 0; i < SKY_MIPS; i++) { sg_view_desc v{}; v.color_attachment.image = tSky.img; v.color_attachment.mip_level = i; skyAtt[i] = sg_make_view(&v); v = {}; v.texture.image = tSky.img; v.texture.mip_levels = {i, 1}; skyLvl[i] = sg_make_view(&v); } }
-  { sg_image_desc d{}; d.type = SG_IMAGETYPE_ARRAY; d.width = d.height = SHADOW_PX; d.num_slices = CASCADES; d.pixel_format = SG_PIXELFORMAT_DEPTH; d.usage.depth_stencil_attachment = true; tShadow = texOf(d, "sun shadows"); for (int i = 0; i < CASCADES; i++) { sg_view_desc v{}; v.depth_stencil_attachment.image = tShadow.img; v.depth_stencil_attachment.slice = i; casAtt[i] = sg_make_view(&v); } }
+  SHADOW_PX = topts.shadowPx; { sg_image_desc d{}; d.type = SG_IMAGETYPE_ARRAY; d.width = d.height = SHADOW_PX; d.num_slices = CASCADES; d.pixel_format = SG_PIXELFORMAT_DEPTH; d.usage.depth_stencil_attachment = true; tShadow = texOf(d, "sun shadows"); for (int i = 0; i < CASCADES; i++) { sg_view_desc v{}; v.depth_stencil_attachment.image = tShadow.img; v.depth_stencil_attachment.slice = i; casAtt[i] = sg_make_view(&v); } }
   { sg_sampler_desc d{}; d.min_filter = d.mag_filter = SG_FILTER_LINEAR; d.compare = SG_COMPAREFUNC_GREATER_EQUAL; d.wrap_u = d.wrap_v = SG_WRAP_CLAMP_TO_EDGE; cmpSmp = sg_make_sampler(&d); }
 }
 /** the scanned materials (public/traced/m<layer>_c.jpg colour, _n.jpg normal x y + roughness), MAT_N layers of MAT_PX, with their smaller sizes */
@@ -89,8 +89,8 @@ static void traceValues(double time) {
   for (int k = 0; k < CASCADES; k++) { const float* R = lightRot; const float s[3] = {1 / CAS_R[k], 1 / CAS_R[k], 0.5f / CAS_DEPTH}; float* m = Tr[6 + k * 4]; for (int r = 0; r < 3; r++) { m[r] = R[r * 3] * s[r]; m[4 + r] = R[r * 3 + 1] * s[r]; m[8 + r] = -R[r * 3 + 2] * s[r]; m[12 + r] = -casBox[k][r] * s[r] + (r == 2 ? 0.5f : 0.f); } m[3] = m[7] = m[11] = 0; m[15] = 1; Tr[18][k] = casDrawn[k] ? 2 * CAS_R[k] / SHADOW_PX : 0; }
   set4(19, L.fog, 1 / L.exposure, (float)std::fmod(time, 3600.0), L.wet); const float dim = 1 - 0.45f * L.cover, sy = std::max(0.f, Tr[0][1]);
   for (int c = 0; c < 3; c++) { const float up = 0.55f * L.zenith[c] + 0.45f * L.horizon[c]; Tr[20][c] = up; Tr[21][c] = 0.17f * (L.sun[c] * sy * 0.5f + up * 0.7f); Tr[86][c] = 0.16f * (L.sun[c] * sy * dim + up); }
-  set4(22, eye.x, eye.y, -eye.z, (float)topts.mirrors); set4(84, L.zenith[0], L.zenith[1], L.zenith[2], L.cover); set4(85, L.horizon[0], L.horizon[1], L.horizon[2], (float)std::fmod(time, 36000.0));
-  const Vector3 e(eye.x, eye.y, -eye.z); std::vector<std::pair<float, const Lamp*>> q; for (auto& p : lampsNow) { const float d = (Vector3(p.x, p.y, p.z) - e).length(); if (d < 140) q.push_back({d - p.reach, &p}); } const size_t m = std::min(q.size(), (size_t)MAX_LAMPS); std::partial_sort(q.begin(), q.begin() + (long)m, q.end(), [](auto& a, auto& b) { return a.first < b.first; }); set4(23, (float)m, 0, 0, 0);
+  set4(22, eye.x, eye.y, -eye.z, (float)topts.mirrors); set4(87, (float)topts.mirrorReach, (float)topts.mirrorSteps, topts.scans ? 1.f : 0.f, 0); set4(84, L.zenith[0], L.zenith[1], L.zenith[2], L.cover); set4(85, L.horizon[0], L.horizon[1], L.horizon[2], (float)std::fmod(time, 36000.0));
+  const Vector3 e(eye.x, eye.y, -eye.z); std::vector<std::pair<float, const Lamp*>> q; for (auto& p : lampsNow) { if (!topts.lamps) break; const float d = (Vector3(p.x, p.y, p.z) - e).length(); if (d < 140) q.push_back({d - p.reach, &p}); } const size_t m = std::min(q.size(), (size_t)MAX_LAMPS); std::partial_sort(q.begin(), q.begin() + (long)m, q.end(), [](auto& a, auto& b) { return a.first < b.first; }); set4(23, (float)m, 0, 0, 0);
   for (size_t i = 0; i < m; i++) { const Lamp& p = *q[i].second; set4(TR_LAMP0 + (int)i * 2, p.x, p.y, p.z, p.reach); const float far_ = std::clamp((140 - q[i].first - p.reach) / 40, 0.f, 1.f); set4(TR_LAMP0 + 1 + (int)i * 2, p.r * far_, p.g * far_, p.b * far_, 0); }
 }
 static void vpOf(int w, int h) { F.vp[0] = (float)w; F.vp[1] = (float)h; F.vp[2] = 1.f / w; F.vp[3] = 1.f / h; }

@@ -2,6 +2,7 @@
 #pragma once
 #include <memory>
 #include "common.hpp"
+#include "rider_favour.hpp"
 
 namespace geo {
 namespace sim {
@@ -80,7 +81,7 @@ class Signals {
     auto it = c->group.find(edgeId);
     if (it == c->group.end()) return Aspect::None;
     const double half = GREEN + AMBER + ALL_RED;
-    const double u = std::fmod(std::fmod(t + c->offset, CYCLE) + CYCLE, CYCLE);
+    const double u = std::fmod(std::fmod(t + c->offset + (waves_.empty() ? 0.0 : shift(nodeId)), CYCLE) + CYCLE, CYCLE);
     const double w = it->second == 0 ? u : std::fmod(u + half, CYCLE);
     return w < GREEN ? Aspect::Green : w < GREEN + AMBER ? Aspect::Amber : Aspect::Red;
   }
@@ -89,7 +90,7 @@ class Signals {
     auto c = control(nodeId);
     auto it = c->group.find(edgeId);
     if (c->kind != ControlKind::Lights || it == c->group.end()) return false;
-    const double u = std::fmod(std::fmod(t + c->offset, CYCLE) + CYCLE, CYCLE);
+    const double u = std::fmod(std::fmod(t + c->offset + (waves_.empty() ? 0.0 : shift(nodeId)), CYCLE) + CYCLE, CYCLE);
     const double w = it->second == 0 ? u : std::fmod(u + GREEN + AMBER + ALL_RED, CYCLE);
     return w >= GREEN + AMBER && w < GREEN + AMBER + ALL_RED;
   }
@@ -101,7 +102,7 @@ class Signals {
     auto it = c->group.find(edgeId);
     if (c->kind != ControlKind::Lights || it == c->group.end()) return std::nullopt;
     const double half = GREEN + AMBER + ALL_RED;
-    const double u = std::fmod(std::fmod(t + c->offset, CYCLE) + CYCLE, CYCLE);
+    const double u = std::fmod(std::fmod(t + c->offset + (waves_.empty() ? 0.0 : shift(nodeId)), CYCLE) + CYCLE, CYCLE);
     const double w = it->second == 1 ? u : std::fmod(u + half, CYCLE);
     const double clear = GREEN + AMBER;
     if (w < clear - PED_CLEAR) return Walk{0, clear - w};
@@ -109,7 +110,21 @@ class Signals {
     return Walk{2, 0};
   }
 
+  /** PORT-ONLY, the green wave (rider_favour.hpp): the rider reaches the light in `eta` s, riding along `bearing`; call it once a step. Slows or hurries the light's clock */
+  void favour(Id nodeId, double bearing, double eta, double t, double dt) {
+    auto c = control(nodeId); if (c->kind != ControlKind::Lights) return;
+    const Arm* mine = nullptr; double best = 0.7; for (const Arm& a : c->arms) if (const double k = std::fabs(std::cos(a.bearing - bearing)); k > best) { best = k; mine = &a; }   // (he may be on a path beside the street)
+    if (!mine) return;
+    Wave& w = waves_[nodeId]; if (t < w.restUntil) return;
+    const double half = GREEN + AMBER + ALL_RED, u = std::fmod(std::fmod(t + c->offset + w.shift, CYCLE) + CYCLE, CYCLE), g = c->group.at(mine->edgeId) == 0 ? u : std::fmod(u + half, CYCLE);
+    if (g < GREEN) { if (g >= GW_KEEP && eta + GW_SLACK > GREEN - g) { w.shift -= dt; w.held += dt; if (w.held > GW_HOLD) { w.held = 0; w.restUntil = t + GW_REST; } } }
+    else { w.held = 0; if (g >= half && g < half + GREEN) w.shift += dt * ((g - half < GREEN + AMBER - PED_CLEAR ? GW_FAST : GW_CLEAR) - 1); }
+  }
+  double shift(Id nodeId) const { auto it = waves_.find(nodeId); return it == waves_.end() ? 0 : it->second.shift; }
+
  private:
+  struct Wave { double shift = 0, held = 0, restUntil = -1; };
+  std::unordered_map<Id, Wave> waves_;
   const RideGraph& g_;
   NodePred lit_, decided_;
   std::unordered_map<Id, std::shared_ptr<const Control>> cache_;
