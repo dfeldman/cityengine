@@ -19,7 +19,9 @@ uniform vec3 horizon;
 uniform float fogDensity;
 uniform float time;
 uniform vec3 eye;
-uniform vec3 deep;
+#include "./water-body.gdshaderinc"
+const float GLINT = 7.0;          // how bright the sun breaks on the near ripples (one round blot without them)
+const float CHOP = 0.045;         // the small ripples' slope, near
 // water-material.ts:53
 // Two crossed wave trains at different scales and speeds. Summing two is the cheapest thing that stops the
 // surface reading as one repeating ripple.
@@ -63,8 +65,12 @@ void fragment() {
   vec3 n = normalize(vec3(waves(p + vec2(e, 0.0)) - h_l, 6.0, waves(p + vec2(0.0, e)) - h_l));
 
   vec3 view = normalize(vWorld - eye);
-  float far_ = clamp(vDepth / 260.0, 0.0, 1.0); n = normalize(mix(n, vec3(0.0, 1.0, 0.0), 0.8 * far_)); vec3 up = vec3(0.0, 1.0, 0.0), r = reflect(view, n); r.y = max(abs(r.y), 0.015);
-  float F = 0.02 + 0.98 * pow(1.0 - clamp(dot(-view, n), 0.0, 1.0), 5.0), seen = tr_sunSeen(vWorld, up, true);
-  vec3 body = tr_lin(deep) * (tr_sun * max(tr_sunDir.y, 0.0) * seen + tr_ambient(vWorld, up)), sun_l = tr_sun * seen * pow(max(dot(normalize(r), tr_sunDir), 0.0), mix(900.0, 220.0, far_)) * mix(18.0, 5.0, far_);
-  ALBEDO = tr_air(mix(body, tr_mirror(vWorld + up * 0.1, normalize(r)), clamp(F, 0.0, 0.96)) + sun_l * (0.1 + F), vWorld); ALPHA = 1.0;
+  float away = distance(vWorld, eye), far_ = clamp(vDepth / 260.0, 0.0, 1.0), near = smoothstep(150.0, 20.0, away); n = normalize(mix(n, vec3(0.0, 1.0, 0.0), 0.8 * far_));
+  vec3 chop = vec3(0.0);
+  if (near > 0.0) { vec2 a = vWorld.xz * 1.9 + vec2(time * 0.55, -time * 0.35), b = vWorld.xz * 5.3 + vec2(-time * 0.8, time * 0.6); chop = vec3(tr_noise(a) + 0.6 * tr_noise(b) - 0.8, 0.0, tr_noise(a.yx + 19.0) + 0.6 * tr_noise(b.yx + 7.0) - 0.8); n = normalize(n + chop * CHOP * near); }
+  vec3 up = vec3(0.0, 1.0, 0.0), r = reflect(view, n); r.y = max(abs(r.y), 0.015); r = normalize(r);
+  float F = 0.02 + 0.98 * pow(1.0 - clamp(dot(-view, n), 0.0, 1.0), 5.0), seen = tr_sunSeen(vWorld, up, true); F = min(F, water_most(vWorld));
+  vec3 body = water_body(vWorld, away) * (tr_sun * max(tr_sunDir.y, 0.0) * seen + tr_ambient(vWorld, up)), rs = reflect(view, normalize(n + chop * 0.22 * near)); rs.y = abs(rs.y);
+  vec3 sun_l = tr_sun * seen * pow(max(dot(normalize(rs), tr_sunDir), 0.0), mix(700.0, 220.0, far_)) * mix(GLINT, 5.0, far_);
+  ALBEDO = tr_air(mix(body, tr_mirror(vWorld + up * 0.1, r), F) + sun_l * (0.1 + F), vWorld); ALPHA = 1.0;
 }

@@ -61,6 +61,8 @@ static Items creditLines(const std::string& t, bool html, float wide) {
     static const char* const SIGNS[][2] = {{"&amp;", "&"}, {"&nbsp;", " "}, {"&#39;", "'"}, {"&#x27;", "'"}, {"&quot;", "\""}, {"&lt;", "<"}, {"&gt;", ">"}, {" | ", " \u00b7 "}};
     for (auto& e : SIGNS) for (size_t i; (i = l.find(e[0])) != std::string::npos;) l.replace(i, std::strlen(e[0]), e[1]);
     for (size_t i; (i = l.find("(http")) != std::string::npos;) { const size_t e = l.find("), ", i); l.erase(i ? i - 1 : 0, e == std::string::npos ? std::string::npos : e + 1 - (i ? i - 1 : 0)); }   // (the addresses are in the file)
+    static const char* const NOTES[][2] = {{"Written by tools/", "do not edit. "}, {" (see tools/", ")"}}; for (auto& c : NOTES) if (const size_t i = l.find(c[0]); i != std::string::npos) { const size_t e = l.find(c[1], i); if (e != std::string::npos) l.erase(i, e + std::strlen(c[1]) - i); }   // (notes for whoever edits the files)
+    for (size_t i = 0; i < l.size();) { const unsigned char c = (unsigned char)l[i]; if (c >= 0xE3 && c <= 0xED) l.erase(i, 3); else i++; }   // (Chinese, Japanese and Korean letters are not in the game's font: they showed as holes)
     if (l.empty() || l.find_first_not_of("-:| ") == std::string::npos) return; for (auto& w : wrap(l, 13 * u(), false, wide, 400)) v.push_back(info(w, "")); v.push_back(info("", ""));
   };
   bool tag = false, head = false; std::string name;
@@ -72,7 +74,7 @@ static Items creditLines(const std::string& t, bool html, float wide) {
   put(); return v;
 }
 static Items creditsPage() {
-  static Items v; static float at = 0; const float wide = std::min(screen().w - 24 * u(), WIDE * u()) - 48 * u(); if (!v.empty() && std::fabs(at - wide) < 1) return v; v.clear(); at = wide;
+  static Items v; static float at = 0; const float wide = std::min(screen().w - 20 * u(), WIDE * u()) - 54 * u();   // (as a note row has room, draw() below: wider and the lines were cut with dots) if (!v.empty() && std::fabs(at - wide) < 1) return v; v.clear(); at = wide;
   const std::string r = geo::datafs::root(); std::string t; if (geo::datafs::read(r + "/port/assets/credits/credits.html", t)) v = creditLines(t, true, wide);
   if (geo::datafs::read(r + "/docs/credits/paris-img2glb-statues.md", t)) for (auto& i : creditLines(t, false, wide)) v.push_back(i);
   if (v.empty()) v.push_back(info("The credits are missing from this copy", "")); return v;

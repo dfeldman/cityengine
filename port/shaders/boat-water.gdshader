@@ -4,6 +4,7 @@ shader_type spatial;
 render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, fog_disabled;
 #define TRACED_DONE 1
 #include "./bjs-common.gdshaderinc"
+#include "./water-body.gdshaderinc"
 const float WAKE_LEN = 5.0;     // s of way: how long the churned water stays white
 const float FOAM = 0.85;
 const float RIPPLE = 0.045;     // how the small waves tear her picture
@@ -49,7 +50,7 @@ void fragment() {
     s += B * 0.25;
   }
   if (hit < 0.5 && sail > 0.5 && abs(dir.x) > 0.02) { float t = -q.x / dir.x; vec2 c = q + dir * t; float y = t * rise, H = L * 2.55, f = (y - 1.6) / H; float in_ = min(mix(L * 0.95, L * 0.2, f) - c.y, c.y - mix(-L * 0.65, L * 0.15, f)); if (t > 0.0 && f > 0.0 && f < 0.7 && in_ > 0.0) { much = 0.55 * smoothstep(0.7, 0.1, f) * smoothstep(0.0, 0.8, in_); seen = vec3(0.72, 0.71, 0.66) * light; if (sail > 1.5) seen *= vec3(0.55, 0.14, 0.06); hit = 1.0; } }
-  float F = 0.02 + 0.98 * pow(1.0 - clamp(dot(-view, n), 0.0, 1.0), 5.0), sun = tr_sunSeen(vP, up, true); F = clamp(F, 0.0, 0.96); vec3 lit = tr_sun * max(tr_sunDir.y, 0.0) * sun + tr_ambient(vP, up), body = tr_lin(vec3(0.07, 0.11, 0.12)) * lit;
+  float F = 0.02 + 0.98 * pow(1.0 - clamp(dot(-view, n), 0.0, 1.0), 5.0), sun = tr_sunSeen(vP, up, true); F = clamp(F, 0.0, water_most(vP)); vec3 lit = tr_sun * max(tr_sunDir.y, 0.0) * sun + tr_ambient(vP, up), body = water_body(vP, away) * lit;
   vec3 rr = reflect(view, n); rr.y = max(abs(rr.y), 0.015); if (hit < 0.5) seen = kel > 0.02 ? tr_mirror(vP + up * 0.1, normalize(rr)) : vec3(0.0); a = max(a, hit * much);
   vec3 c = mix(body, seen, F); float shade_ = d < 0.8 && w > 0.1 ? 0.45 * smoothstep(0.8, 0.0, d) : 0.0; if (shade_ > a) { a = shade_; c = body * 0.4; } c = mix(c, vec3(0.80, 0.84, 0.86) * lit, foam);
   if (a < 0.01) discard; ALBEDO = tr_air(c, vP); ALPHA = a;

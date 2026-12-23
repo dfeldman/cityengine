@@ -8,6 +8,7 @@
 // "occluder" copies exist only to undo that clear, so they are dropped here.
 // The base grass ground is road-material.ts GRASS_GROUND, the areas' lawns facade-material.ts GRASS_AREAS, at gq::cfg().grass (grass-glsl.ts GRASS_DETAIL). TODO(city.ts): litter off (tier).
 #pragma once
+#include "water_kind.h"
 #include "tune.hpp"
 #include "placed_models.h"
 #include "look_port.h"
@@ -1139,7 +1140,6 @@ struct GroundMats {
     } else if (p.mat == "water") {
       // (tag "sea": city.ts:1276 distantSea's plane, the same material but writing depth, so the sky dome does not paint over it past the tiles)
       m->set_shader(p.tag == "sea" ? shaderRaw("water-material", "unshaded, blend_mix, cull_disabled, depth_draw_always, fog_disabled") : shaderFor("water-material", "", true, true, false));
-      m->set_shader_parameter("deep", Vector3(0.07f, 0.11f, 0.12f));
       m->set_shader_parameter("time", 0.0f);
       look(m);
     } else if (p.mat == "rockFace") {  // cliffs.ts: rock-material.ts (triplanar photographed rock; plain COLOR = the builder's tint)
@@ -1241,7 +1241,7 @@ struct GroundMats {
         using namespace std::chrono;
         const int64_t ms = duration_cast<milliseconds>(system_clock::now().time_since_epoch()).count();
         if (ms - clockLast >= 1000) { clockLast = ms; const geo::clocks::Angles a = geo::clocks::handAngles(geo::clocks::clockTime(ms, kv.first.substr(11))); kv.second->set_shader_parameter("angles", Vector2((float)a.hour, (float)a.minute)); }
-      } else if (kv.first == "water|" || kv.first == "water|sea") kv.second->set_shader_parameter("time", (float)seconds);
+      } else if (kv.first == "water|" || kv.first == "water|sea") { kv.second->set_shader_parameter("time", (float)seconds); kv.second->set_shader_parameter("waterKind", Vector2(cityport::WATER_BAY.load(), cityport::WATER_TOP.load())); }
       else if (startsWith(kv.first, "beachSurf|") || startsWith(kv.first, "rockSpray|")) {  // beach-surf.ts:349 (the TS clock is performance.now() / 1000; GP_SURF_TIME = window.__surfTime)
         static const char* fixed = std::getenv("GP_SURF_TIME");
         kv.second->set_shader_parameter("time", fixed && *fixed ? (float)std::atof(fixed) : (float)std::fmod(seconds, 3600.0));

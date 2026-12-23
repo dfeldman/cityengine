@@ -40,7 +40,7 @@ TUNE(double, GROUND_STEP, 0.6);   // a surface this much over the asked height s
 TUNE(double, STEP_STREET, 1.1); TUNE(double, STEP_RAISED, 2.2);   // the same on a street: where two streets' levels cross, the ground jumps up to this much in one pace
 TUNE(double, WATER_HIGH, 30); TUNE(double, LEVEL_OVER, 0.8);
 TUNE(double, DECK_GAP, 1.5);   // a street this far off the terrain is a deck or a tunnel floor (as frame.hpp's own rule)
-TUNE(double, SIDE_STEEP, 0.6);   // a street along a slope is the slope across its width too, up to this steep; more is a wall's edge
+TUNE(double, SIDE_STEEP, 0.3);   // a street along a slope is the slope across its width too, up to this steep; more is a wall's edge
 TUNE(double, DECK_THICK, 0.5);   // metres of structure under a deck's top, for the camera
 TUNE(double, WALL_FROM, 0.4); TUNE(double, WALL_TO, 1.7);   // the heights over the ground that a bike and its rider fill
 TUNE(double, WALK_USED, 1.0);   // how much of the pavement beside a street belongs to its surface, at least

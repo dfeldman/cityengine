@@ -23,6 +23,7 @@ const float LR_SOOT = 0.52;         // black under ledges, and how far down it h
 const float LR_SOOT_H = 1.0;
 const float LR_RUNS = 0.22;         // the long thin runs below it
 const float LR_TOPS = 0.42;         // crust on what lies open to the rain
+const float LR_LAMP_LEAST = 0.22;    // by night: what the lamps do not reach
 const vec3 LR_BLACK = vec3(0.105, 0.098, 0.088);
 
 vec3 lr_u = vec3(0.0), lr_v = vec3(0.0); float lr_h = 1.0;   // the module's two ways in the world, metres; the height met (0..1)
@@ -75,3 +76,5 @@ void lr_look(vec3 paint, vec3 n, vec3 v, vec3 gx, vec3 gy, vec2 ux, vec2 uy, ino
   float ro = m.rough; lmScan(off.x > 0.55 ? 6 : 2, off.x > 0.55 ? 1.1 : 1.5, LM_STONE_SCAN, LM_STONE_BUMP * 0.8, 0.15, off, gx, gy, c, lean, ro); m.rough = max(ro, 0.7);
   m.alb = lr_weather(c, ledge, much); m.ao = ao; tr_selfSun = sun;
 }
+// the floodlights stand at the wall's foot: what leans down is bright, what lies on top of a moulding or deep in the carving is dark. 1 on a plain wall
+float lr_lamps(vec3 n, vec3 nb, float ao) { vec2 h = n.xz / max(length(n.xz), 1e-3) * 0.62; if (abs(n.y) > 0.9) h *= 0.0; float d = dot(nb, vec3(h.x, -0.78, h.y)) / 0.62; return ao * ao * mix(LR_LAMP_LEAST, 1.0, clamp(d, 0.0, 1.35)); }

@@ -3,6 +3,7 @@
 #include <cctype>
 
 #include "treekit.hpp"
+#include "tree_foot.hpp"
 
 namespace vg {
 static geo::treekit::SpeciesRoots g_roots[3];
@@ -67,7 +68,7 @@ bool generate(const GenIn& gi, GenTree& out) {
     const std::string page = spec.has("leaves_page") ? spec["leaves_page"].s : std::string(gi.gen == 1 ? "fir" : "broad");
     out.barkTex = findTex(gi.texDir, "bark_" + key + "_diff_512_");
     out.leafTex = findTex(gi.texDir, std::string(conifer ? "needle_" : "leaf_") + page + "_atlas_");
-    for (size_t k = 0; k < 3 && k < bt.lods.size(); k++) { fill(out.lod[k][0], bt.lods[k].bark); fill(out.lod[k][1], bt.lods[k].leaves); }
+    for (size_t k = 0; k < 3 && k < bt.lods.size(); k++) { if (k < 2) geo::treefoot::round(bt.lods[k].bark, (uint64_t)gi.seed, k ? 0.55 : 1.0); fill(out.lod[k][0], bt.lods[k].bark); fill(out.lod[k][1], bt.lods[k].leaves); }
     return true;
   } catch (...) { return false; }
 }
