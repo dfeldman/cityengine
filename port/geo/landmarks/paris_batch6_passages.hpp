@@ -61,6 +61,7 @@ inline void mouth(MeshBuilder& out, const Fit& fit, const Mouth& o) {
   if (o.round) {
     block(out, -hw, hw, z - o.proud, z + 0.1, y + o.h - hw, top, p.stone);
     archOn(out, Face::mz, z - o.proud, 0, y, o.open, o.h, dark, 0.04);
+    for (int s : {0, 1}) { ShopPane q; q.ax = s ? -hw * .04 : hw * .96; q.bx = s ? -hw * .96 : hw * .04; q.az = q.bz = z - o.proud - 0.09; q.y = y + 0.12; q.h = o.h - hw - 0.12; q.nz = -1; q.foot = y; q.seed = 3 + s * 8; q.kind = s ? "gallery" : "gifts"; out.shopPanes.push_back(q); }   // (port) the lit gallery behind its glazed doors, under the round head
     // passages.ts:50 — the voussoirs: a band of deeper stone about the arch
     for (int s : {-1, 1}) block(out, s < 0 ? -hw - 0.15 : hw - 0.02, s < 0 ? -hw + 0.02 : hw + 0.15, z - o.proud - 0.08, z - o.proud, y + o.h - hw, y + o.h, p.deep);
   } else {

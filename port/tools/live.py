@@ -3,6 +3,7 @@
 
   python3 port/tools/live.py start paris-centre [--size=800x500] [--build=port/build/traced] [--view=1] [K=V …]     --view=1: only the tiles next to the place (default 3 round it): far places come quicker. --q.rayBounce=0 and the like go on to the game. K=V: environment (GP_TIME=dusk)
   python3 port/tools/live.py shot out.jpg "ll=48.8606,2.3376 bearing=170 dist=60 up=1.7 aim=9" ["…" …]    several views: one sheet. x= z= instead of ll=; from=lat,lon instead of bearing/dist
+  python3 port/tools/live.py ride out.jpg "37.8199,-122.4786 wait=16 power=6 keys=U,V" […]    from the saddle: the place is pasted into the game as a player would, power put on, then a picture (keys: pressed first; no place: goes on from where he is)
   python3 port/tools/live.py shaders            bake and swap in what changed under port/shaders and port/engine/shaders (then: shot)
   python3 port/tools/live.py do "env GP_TIME=night" "wait 1" …    raw steps (engine/src/window.inl script())
   python3 port/tools/live.py stop | log
@@ -55,11 +56,14 @@ elif a[0] == 'go':    # go lat,lon: the rider himself moves there (birds, animal
 elif a[0] == 'who':   # who "bird_|critter_" 300 [ll=lat,lon]: what is drawn within 300 m of there (or of the last picture)
     d = folder(); n0 = len(open(f'{d}/log', errors='replace').read()); send(d, [f'who {a[1]} {a[2] if len(a) > 2 else 300}', 'wait 0.1']); time.sleep(0.3); print('\n'.join(l for l in open(f'{d}/log', errors='replace').read()[n0:].splitlines() if l.startswith(('WHO', '  '))))
 elif a[0] == 'do': send(folder(), a[1:])
-elif a[0] == 'shot':
+elif a[0] in ('shot', 'ride'):
     d = folder(); city = json.load(open(f'{d}/city')); ix = index(city); o = ix['origin']; KX, KZ = math.radians(1) * 6378137 * math.cos(math.radians(o['lat'])), math.radians(1) * 6378137; T = ix.get('tileSize') or ix.get('tile') or 512
     loc = lambda s: (lambda la, lo: ((lo - o['lon']) * KX, (la - o['lat']) * KZ))(*map(float, s.split(','))); steps, pics, last = [], [], None; settle = float(opt.get('settle', 0.6))
     last_xz = 0, 0
-    for i, v in enumerate(a[2:]):
+    for i, v in enumerate(a[2:] if a[0] == 'ride' else []):
+        w = v.split(); q = {'wait': 16, 'power': 6, 'keys': '', **dict(x.split('=', 1) for x in w if '=' in x)}; ll = [x for x in w if '=' not in x]
+        steps += ['look off'] + ([f'paste {ll[0]}', 'wait 2', 'until ready=1', 'until idle=1'] if ll else []) + [f'key {k}' for k in q['keys'].split(',') if k] + ['key ='] * (int(q['power']) if ll else 0) + [f'wait {q["wait"]}']; pics.append(f'{d}/{i}.png'); steps += [f'shot {pics[-1]}']
+    for i, v in enumerate(a[2:] if a[0] == 'shot' else []):
         q = {'dist': 40, 'up': 1.7, 'aim': 4, 'bearing': 180, 'fov': 60, **dict(kv.split('=', 1) for kv in v.split())}
         if 'll' in q: q['x'], q['z'] = loc(q.pop('ll'))
         if 'from' in q: fx, fz = loc(q.pop('from')); dx, dz = fx - float(q['x']), fz - float(q['z']); q['dist'] = math.hypot(dx, dz); q['bearing'] = math.degrees(math.atan2(dx, dz))

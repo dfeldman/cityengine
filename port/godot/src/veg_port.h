@@ -227,6 +227,8 @@ class Assets {
     if (!vg::generate(gi, gt)) { glbs.erase(file); return glb(file); }  // anything the generator cannot do: the shipped GLB
     Ref<Material> mBark = barkMaterial(gt.barkTex, gi.species);
     Ref<Material> mLeaf = material(gt.leafTex, true, true, Color(1, 1, 1), 0.75, true);
+    { bool needles = false; for (const char* w : {"pine", "cypress", "cedar", "fir", "spruce", "redwood", "sequoia", "palm"}) if (file.find(w) != std::string::npos || gi.species.find(w) != std::string::npos) needles = true;
+      if (ShaderMaterial* sm = dynamic_cast<ShaderMaterial*>(mLeaf.ptr()); sm && !std::getenv("GP_PLANTOLD")) sm->set_shader_parameter("leaf_cut", needles ? 0.5f : 1.0f); }   // foliage_lit.h: 1 small leaves near by, 0.5 only the softer light
     for (int k = 0; k < 3; k++) {
       Ref<ArrayMesh> am; am.instantiate(); int tri = 0;
       for (int pi = 0; pi < 2; pi++) {

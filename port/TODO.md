@@ -104,3 +104,6 @@ Cause: where the bare ground is steeper than about 39 degrees, `finishRoads` (ge
 - Seen in pictures: Tuileries terrace x -657, z 362 (teeth along the top); 48.86375,2.29467 (wavy wall); small heaps by the Concorde underpass ramp, x -950, z 518.
 - `tests/wall_check.cpp` (FAR_OFF=4): 111 places of 25 m, about 16,000 m2, lie within 45 m of a quay wall and more than 4 m from it. By area, not looked at unless named above: x -5320..-5190, z 3576..3777; x -3033..-2973, z -57..25; x -2275..-2169, z 402..439; -2734,362 (seen); 1090,-424 (looks like a proper wall); -3324,-447; -4776,3681; -1350,415 (lumpy under the bridge); 754,-239; -5551,2875.
 - The exact place in build/live/mv1.jpg was not found again, so the cause above is inferred for it. The new layer fit (ground_conform.hpp) is not to blame: the eight largest places round Concorde are the same with and without it.
+
+## Tests left (23 Dec, 17:45): build/live/notes/tests.md
+Street meshes with normals 2.46 long (city_street, lampglow); some 30 shop rooms no trade draws; garden_roses 1,1; city_furniture -3,2; Concorde statues; 149 landmark cases; a rule test for houses seated at their street front; one full round before the end.

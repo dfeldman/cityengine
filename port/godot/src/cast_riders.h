@@ -38,7 +38,7 @@ class CastRiders {
   void posed(int kind, int person, const geo::cast::Figure& f, const geo::cast::Dress& d, double x, double y, double z, double yaw, uint32_t id, float size = 1, float head = 1);
   struct Stats { int cyclists = 0, drivers = 0, rolling = 0, acts = 0, helmets = 0; double ms = 0, msMost = 0; };
   Stats stats() const;
-  /** (test: live.py car=11 a cyclist, 12 a driver, 13 a wheelchair, 14 a skater, 15 a pram, 16 an entertainer or onlooker, 17 on the beach, 18 on a cable car's bench, 19 a dog walker) the one of a kind nearest a point, last frame */
+  /** (test: live.py car=11 a cyclist, 12 a driver, 13 a wheelchair, 14 a skater, 15 a pram, 16 an entertainer or onlooker, 17 on the beach, 18 on a cable car's bench, 19 a dog walker, 20 a tram, 21 a cable car, 22 and 23 the same standing at a stop: trams_port.h) the one of a kind nearest a point, last frame */
   bool nearest(int kind, double& x, double& z, double& heading) const;
  private:
   struct Impl; std::unique_ptr<Impl> I;

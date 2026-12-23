@@ -19,7 +19,7 @@ inline void netting(Piece& m, P3 a, P3 b, P3 c, P3 d, Mat q) { m.face(a, b, c, d
 // ---- the pavement of San Francisco -------------------------------------------------------------------------------------------------------------------------------------
 /** a newspaper box: a steel cabinet on a post and foot, a window door with its paper, the coin box on top (tall: a second shelf); TINT. .46 wide, 1.10 or 1.30 high; it faces +z */
 inline void newsBox(Piece& m, bool tall) {
-  const Mat c = m.look(TINT), dk = m.look(PLASTIC, .03, .03, .035), gl = m.look(PANE, .10, .12, .13), st = m.look(STEEL, .58, .59, .60), pa = m.look(PAINTED, .84, .83, .78), ink = m.look(PAINTED, .20, .20, .21), ph = m.look(PAINTED, .42, .40, .38), foot = m.look(PAINTED, .11, .115, .12);
+  const Mat c = m.look(STUCK), dk = m.look(PLASTIC, .03, .03, .035), gl = m.look(PANE, .10, .12, .13), st = m.look(STEEL, .58, .59, .60), pa = m.look(PAINTED, .84, .83, .78), ink = m.look(PAINTED, .20, .20, .21), ph = m.look(PAINTED, .42, .40, .38), foot = m.look(PAINTED, .11, .115, .12);
   const double y0 = tall ? .30 : .34, y1 = tall ? 1.13 : .95; m.cabinet({0, 0, 0}, .19, .17, .03, {{0, .008}, {.008, 0}, {.022, 0}, {.03, .02}}, foot, true, 3); m.block({0, y0 / 2 + .01, 0}, .055, y0 / 2 - .01, .055, .008, foot);
   m.cabinet({0, 0, 0}, .222, .195, .022, {{y0, .012}, {y0 + .012, 0}, {y1, 0}, {y1 + .015, .010}}, c, true, 4);
   const double dy0 = y0 + .06, dy1 = y1 - .07, cy = (dy0 + dy1) / 2, hy = (dy1 - dy0) / 2; m.block({0, cy, .197}, .200, hy + .03, .010, .006, c); m.block({0, cy, .2075}, .168, hy, .002, 0, gl);
@@ -166,6 +166,17 @@ inline void treeBed(Piece& m, int edge, double half) {
     if (edge == 0) m.block({0, .022, half}, half + .006, .030, .006, .002, m.look(IRON, .085, .075, .070));
     else { const double w = edge == 1 ? .13 : .075; const int c = m.near() ? (int)std::round(2 * half / w) : 1; for (int i = 0; i < c; i++) { const double s = 2 * half / c, v = d(); const Mat st = edge == 1 ? m.look(STONE, .46 + .12 * v, .45 + .12 * v, .43 + .11 * v) : m.look(STONE, .42 + .14 * v, .20 + .07 * v, .14 + .05 * v); m.block({-half + s * (i + .5), .018 + .008 * d(), half + .045}, s / 2 - (m.near() ? .004 : 0), .034, .048, m.near() ? .006 : 0, st); } }
     m.turn(k0, q * M_PI / 2); }
+}
+/** a metre of a lawn's border along x, the lawn at +z: worn soil with a ragged rim over the painted edge, blades that thin out across it, a few tufts leaning over the kerb. y falls by TURF_DROP into the lawn */
+TUNE(double, TURF_DROP, .07);
+inline void turfEdge(Piece& m, int look) {
+  Dice d{0x3a7u + (uint32_t)look * 7331u}; const Mat soil = m.look(SOIL, .135, .102, .068); const int n = m.near() ? 14 : 4; const auto top = [&](double z) { return .012 - TURF_DROP * std::min(1., std::max(0., (z + .02) / .20)); };
+  std::vector<P3> g; for (int j = 0; j < 4; j++) for (int i = 0; i <= n; i++) { const double e = i == 0 || i == n ? .5 : d(), z = j == 0 ? -.035 - .055 * e : j == 1 ? -.01 : j == 2 ? .09 : .17 + .12 * e; g.push_back({-.51 + 1.02 * i / n, j == 0 ? -.004 : j == 3 ? top(z) - .02 : top(z) + (i && i < n ? .008 * d() : 0), z}); }
+  m.sheet(g, n + 1, 4, false, soil);
+  const double C[5][3] = {{.070, .118, .026}, {.092, .140, .034}, {.115, .150, .042}, {.058, .100, .024}, {.200, .165, .080}}; Mat k[5]; for (int i = 0; i < 5; i++) k[i] = m.look(LEAF, C[i][0], C[i][1], C[i][2]);
+  const int tufts = m.near() ? 34 : 14, each = m.near() ? 7 : 2; for (int t = 0; t < tufts; t++) { const double q = d(), z = -.03 + .40 * std::sqrt(q), x = d() - .5, big = .55 + .75 * d(); for (int b = 0; b < each; b++) {
+      const double a = d() * 6.2832, l = (.030 + .045 * d()) * big, w = (m.near() ? .0022 : .007) + .0016 * d(), r = .018 * d(), out = l * (.25 + .7 * d()); const P3 f{x + std::cos(a) * r, top(z) - .004, z + std::sin(a) * r}, s{-std::sin(a) * w, 0, std::cos(a) * w}, h{std::cos(a) * out, 0, std::sin(a) * out}; const P3 mid = f + h * .35 + P3{0, l * .68, 0}, tip = f + h + P3{0, l * .95, 0}; const P3 up{std::cos(a) * .35, .92, std::sin(a) * .35}; const Mat c = k[d() < .07 ? 4 : (int)(d() * 3.99)];
+      m.face(f - s, f + s, mid + s * .8, mid - s * .8, up, c); m.face(mid - s * .8, mid + s * .8, tip + s * .1, tip - s * .1, up, c); } }
 }
 /** the glass bank's bell, 1.5 m across and 1.75 high: moulded green, two round mouths with their brushes, a white notice on +x, lifting eyes; the foot is concrete */
 inline void glassBell(Piece& m) {

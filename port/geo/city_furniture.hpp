@@ -109,6 +109,8 @@ inline const LampRule* lampRuleFor(City& c, const PackedEdge& e, const std::vect
 inline double jsMod(double a, double b) { return std::fmod(a, b); }  // JS `%`
 inline bool truthy(const Json& j) { return j.type == Json::Bool ? j.b : j.type == Json::Num ? (j.n != 0 && !std::isnan(j.n)) : j.type == Json::Str ? !j.s.empty() : (j.type == Json::Arr || j.type == Json::Obj); }
 inline std::string fkey(double a, double b) { return jsNumberToString(a) + "," + jsNumberToString(b); }
+TUNE(double, BED_IN_ROAD, 2.6); TUNE(double, BED_ROAD_Y, 0.04); TUNE(double, TURF_PUSH, 5.0); TUNE(double, TURF_Y, 0.06); TUNE(int, TURF_MOST, 3000);   // m into the carriageway a bed may stand; its height there; lawn borders: pushed back off the paving at most, height, pieces a tile
+inline bool plantOld() { static const bool o = std::getenv("GP_PLANTOLD") != nullptr; return o; }   // (A/B)
 TUNE(double, BED_REACH, 3.2); TUNE(double, PIT_LIFT, 0.02);   // (port) m behind the mapped pavement where a street tree still has its bed
 TUNE(double, SEPARATE_WALK, 2.4); TUNE(double, SF_ARTERIAL_WIDTH, 13);  // city.ts:575 :587 :591
 inline double poleHash(double a, double b) { return (double)((uint32_t)imul(toInt32(a) ^ imul(b, 0x27d4eb2d), 0x9e3779b1) % 1000) / 1000; }  // city.ts:583
@@ -315,21 +317,36 @@ inline void furnitureS10S11(City& c, TileBuild& T, FurnitureOut& F) {
     const bool paris = truthy(PF["parisStreet"]); const auto* pl = c.plantingsIn.find(T.k);
     if (pl) for (size_t i = 0; i + 4 < pl->size(); i += 5) {
       if ((*pl)[i + 4] != 0) continue;
-      const double x = (*pl)[i], z = (*pl)[i + 1];
+      const double x = (*pl)[i], z = (*pl)[i + 1]; bool inRoad = false;
       if (!kerbside.onPavement(x, z)) {   // (port) a boulevard's planes stand behind the mapped 1.8 m: a bed or grille there too, unless the tree is on grass
-        static const bool wide = std::getenv("GP_NOGREENS") == nullptr; bool ok = false; if (!wide || !fine::collecting || !paris || kerbside.inside(x, z, 0.9)) continue;
+        static const bool wide = std::getenv("GP_NOGREENS") == nullptr; bool ok = false; if (!wide || !fine::collecting) continue;
+        if (!plantOld()) { ok = !kerbside.inside(x, z, -BED_IN_ROAD); inRoad = kerbside.inside(x, z, 0.0); }   // every tree on hard ground: squares, wide paving, San Francisco's setbacks, trees in the parking lane; none in the driven middle
+        else if (!paris || kerbside.inside(x, z, 0.9)) continue;
         for (const CwNear& n : kerbside.near(x, z)) if (n.s->walk >= 1.2 && n.d <= n.s->half + n.s->walk + BED_REACH) ok = true;
         if (const auto* l = c.areasIn.find(T.k); ok && l) for (const auto& a : *l) if ((a.kind == "grass" || a.kind == "park" || a.kind == "wood" || a.kind == "garden" || a.kind == "sand") && pointInFlatRing(a.ring, x, z)) { ok = false; break; }
         if (!ok) continue; }
       const double h = (double)((uint32_t)imul(toInt32(jsRound(x * 7 + z * 13)) ^ toInt32(0x9e3779b9), 0x85ebca6b) % 1000) / 1000;
       // (port) a third have the cast grille, some with its guard; the rest an open bed, planted here and there. San Francisco has beds only
-      const double h2 = (double)((uint32_t)imul(toInt32(jsRound(x * 31 + z * 5)), 0x85ebca6b) % 1000) / 1000; static const bool old = std::getenv("GP_NOGREENS") != nullptr; const bool grille = paris && h < 0.40;
+      const double h2 = (double)((uint32_t)imul(toInt32(jsRound(x * 31 + z * 5)), 0x85ebca6b) % 1000) / 1000; static const bool old = std::getenv("GP_NOGREENS") != nullptr; const bool grille = paris && h < 0.40 && !inRoad;
       if (grille || old || !fine::collecting) { if (paris) placeModel(furniture, treePit(h < (old ? 0.33 : 0.16)), x, PIT_Y(), z, c.streetBearing(x, z)); continue; }
       placeClosure(furniture, "treeBed", [=](MeshBuilder& o) {
-        fine::mark(o, paris ? (h < 0.75 ? fine::BED_STEEL : fine::BED_SETTS) : h < 0.65 ? fine::BED_BRICK : fine::BED_STEEL); const int n = h2 < 0.34 ? 5 + (int)(h2 * 20) : (int)(h2 * 3.4);
+        fine::mark(o, inRoad ? (paris ? fine::BED_SETTS : fine::BED_BRICK) : paris ? (h < 0.75 ? fine::BED_STEEL : fine::BED_SETTS) : h < 0.65 ? fine::BED_BRICK : fine::BED_STEEL); const int n = h2 < 0.34 ? 5 + (int)(h2 * 20) : (int)(h2 * 3.4);
         for (int k = 0; k < n; k++) { const double a = h * 40 + k * 2.4, d = 0.34 + 0.16 * std::fmod(h2 * 7 + k * 0.37, 1.0), q = std::fmod(h * 13 + k * 0.61, 1.0); const int g = h2 < 0.34 ? (const int[]){greens::PERIWINKLE, greens::FERN_B, greens::SHRUB_C, greens::PERIWINKLE_B, greens::GAZANIA}[(k + (int)(h * 50)) % 5] : (const int[]){greens::WEED, greens::DANDELION, greens::SORREL, greens::WEED_B}[(int)(q * 3.99)]; const double s = g == greens::FERN_B ? 0.6 : g == greens::GAZANIA ? 2.0 : g == greens::SHRUB_C ? 0.8 : 1.3; greens::put(o, g, std::cos(a) * d, 0.035, std::sin(a) * d, a * 3, s * (0.8 + 0.5 * q), s * (0.8 + 0.5 * q)); }
-      }, x, PIT_Y(), z, c.streetBearing(x, z));
+      }, x, inRoad ? BED_ROAD_Y : PIT_Y(), z, c.streetBearing(x, z));
     }
+  }
+  // (port) the lawns' borders near the rider: a metre of ragged turf at a time (furniture_fine2.hpp turfEdge)
+  if (const auto* l = c.areasIn.find(T.k); l && fine::collecting && !offFurniture && !plantOld()) {
+    const double tile = c.index["tile"].n; int made = 0; const auto lawn = [](const AreaIn& a) { return a.kind == "grass" || a.kind == "park" || a.kind == "garden"; };
+    const auto seam = [&](double a, double b) { return std::fabs(a - b) < 0.02 && std::fabs(a - std::round(a / tile) * tile) < 0.05; };   // the cut between two tiles is no border
+    for (const AreaIn& a : *l) { if (!lawn(a)) continue; const auto r = unpackPoints(a.ring);
+      for (size_t i = 0; i < r.size() && made < TURF_MOST; i++) { const auto &p = r[i], &q = r[(i + 1) % r.size()]; const double dx = q.x - p.x, dz = q.z - p.z, len = std::hypot(dx, dz); if (len < 0.4 || seam(p.x, q.x) || seam(p.z, q.z)) continue;
+        const int n = (int)jsMax(1, std::round(len)); double nx = -dz / len, nz = dx / len; if (!pointInFlatRing(a.ring, p.x + dx / 2 + nx * 0.2, p.z + dz / 2 + nz * 0.2)) { nx = -nx; nz = -nz; }
+        for (int k = 0; k < n && made < TURF_MOST; k++) { double x = p.x + dx * (k + 0.5) / n, z = p.z + dz * (k + 0.5) / n; double in = 0; bool paved = kerbside.onPaving(x - nx * 0.3, z - nz * 0.3, 0.0); while (in < TURF_PUSH && kerbside.onPaving(x + nx * in, z + nz * in, 0.0)) { in += 0.15; paved = true; }
+          if (in >= TURF_PUSH) continue; x += nx * in; z += nz * in; if (!pointInFlatRing(a.ring, x + nx * 0.25, z + nz * 0.25)) continue;
+          bool twice = false; for (const AreaIn& b : *l) if (&b != &a && lawn(b) && pointInFlatRing(b.ring, x - nx * 0.4, z - nz * 0.4)) { twice = true; break; } if (twice) continue;   // green on both sides
+          const int kind = made++ & 1 ? fine::TURF_EDGE_B : fine::TURF_EDGE; placeClosure(furniture, "turfEdge", [=](MeshBuilder& o) { fine::mark(o, kind); }, x, paved ? PIT_Y() : TURF_Y, z, std::atan2(nx, nz)); } } }
+    if (made && std::getenv("GP_TERDEBUG")) std::fprintf(stderr, "TURF %s: %d m\n", T.k.c_str(), made);
   }
   // the squares' benches (5156)
   if (truthy(PF["parisStreet"]) && !offFurniture && c.proj) {

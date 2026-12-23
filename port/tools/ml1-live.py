@@ -3,6 +3,7 @@
 
   python3 port/tools/ml1-live.py start paris-centre --at=NAME [--size=800x500] [--view=1] [K=V …]     sends the sources, builds, opens the game
   python3 port/tools/ml1-live.py shot out.jpg "ll=48.8606,2.3376 bearing=170 dist=60 up=1.7 aim=9" ["…" …] --at=NAME [--w=1200]
+  python3 port/tools/ml1-live.py ride out.jpg "37.8199,-122.4786 wait=16 power=6" --at=NAME     from the saddle (live.py)
   python3 port/tools/ml1-live.py shaders --at=NAME       sends the shaders, bakes and swaps them in
   python3 port/tools/ml1-live.py do|go|who|log … --at=NAME   as live.py          … build --at=NAME: only send and build
   python3 port/tools/ml1-live.py stop --at=NAME | status | clean --at=NAME (removes the folder)
@@ -168,7 +169,9 @@ elif a[0] == 'start':
     here = places(False) if RENT and not opt.get('on') else 1; on = opt.get('on') or ('rent' if here <= 0 and places(True) > here else 'ml1'); goto(False)   # (both full: where fewer wait)
     STOP = f'p=$(cat {P}/build/live/*/pid 2>/dev/null); for i in $p; do case "$(readlink /proc/$i/exe)" in {D}/*) kill $i;; esac; done'   # one game a name, over both machines
     if on == 'rent': ssh(STOP, check=False)
-    if far_: goto(True); ssh(STOP, check=False); goto(False); os.remove(f'{WHERE}/{name}')
+    # (the same folder's other city stays open if it stays on that machine: this line used to close it without a word, 23 December)
+    SAME = STOP.replace('live/*/pid', f'live/{a[1]}/pid')
+    if far_: goto(True); ssh(SAME if on == 'rent' else STOP, check=False); goto(False); os.remove(f'{WHERE}/{name}')
     if on == 'rent': print('on the rented machine', flush=True); carry(); goto(True); os.makedirs(WHERE, exist_ok=True); open(f'{WHERE}/{name}', 'w').write('rent')
     box('start', 'python3', f'{P}/tools/live.py', *a, *[f'--{k}={v}' for k, v in opt.items() if k in ('size', 'view')], env=f'{ENV}; export LIVE_BIN={P}/build/traced/run; cd {P};')
 elif a[0] == 'shaders':
@@ -176,10 +179,10 @@ elif a[0] == 'shaders':
     else:
         for d in ('shaders', 'engine/shaders'): rsync('-rlpc', '--exclude=/variants', f'{PORT}/{d}/', f'{HOST}:{P}/{d}/')
     live(['shaders'])
-elif a[0] == 'shot':
+elif a[0] in ('shot', 'ride'):   # (ride: from the saddle, live.py)
     from PIL import Image
     import math
-    out = live(['shot', 'x', *a[2:], '--parts'] + [f'--{k}={v}' for k, v in opt.items() if k in ('settle', 'arrive')], True).split(); s, pics = out[0], out[1:]
+    out = live([a[0], 'x', *a[2:], '--parts'] + [f'--{k}={v}' for k, v in opt.items() if k in ('settle', 'arrive')], True).split(); s, pics = out[0], out[1:]
     with tempfile.TemporaryDirectory() as td:
         rsync('-a', f'{HOST}:{os.path.dirname(pics[0])}/[0-9]*.png', td + '/'); ims = [Image.open(f'{td}/{os.path.basename(p)}').convert('RGB') for p in pics]
     w, h = ims[0].size; n = 1 if len(ims) == 1 else 2; sheet = Image.new('RGB', (w * n, h * math.ceil(len(ims) / n)))

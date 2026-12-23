@@ -8,7 +8,7 @@ Tick when seen right in a picture. Pictures: build/live/owner/*.webp (on the Mac
 - [x] A3 (by test, not yet seen) Salesforce Park: camera points down as well, and one can go underground (decks)
 - [x] A4 (rider by test, keys not yet pressed) A quick way to back up when against a wall: "-" or the down arrow (decks)
 - [x] A6 (written, to be seen) Flying: streets should keep up, so large areas can be searched for faults quickly: load ahead in the direction of flight, also with shift (decks -> stream)
-- [ ] A5 Tram tracks still not showing, trams?; a streetcar could be boarded but did not move (decks -> transit)
+- [x] A5 Tram tracks still not showing, trams?; a streetcar could be boarded but did not move (decks -> transit) — seen: streetcar running on its rails on the Embarcadero, cable car with rails and slot, Paris T3; ridden 78 s down Market Street (build/live/trams.jpg)
 
 ## B. Ground and water
 - [x] B1 37.749966,-122.453181: road covered in grass on a steep hill (ground) — 24 m of road were cut off at a tile seam; drawn again, measured

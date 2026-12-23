@@ -2,6 +2,7 @@
 //   nameAt(lat, lon, trade, label)   the name (and in Chinatown its characters) for a front nobody knows. No name comes twice within 500 m, without any memory: the ground is a grid of K x K
 //                                    numbered cells over and over, each number one name, so that the same number is K cells away. Within a cell the spot itself (3.5 m squares, 4 m in Chinatown: smaller than any
 //                                    front) adds a first name, a word or a character: two fronts side by side never share. No neighbour is asked, so the order the tiles load in does not matter.
+//   Namer                           what the signs of a tile ask (signs.hpp build): the witty names first (these lists and shop_names_wit.hpp), then those of the quarter, nameAt and parisAt only at the end
 //   christen(index)                  the listed places whose name is only their trade (pois::Poi::sign), the witty names first, looking 500 m round
 // In a pattern % is a family or a person, @ something of the city or of the neighbourhood.
 #pragma once
@@ -15,6 +16,7 @@
 #include <string>
 #include <vector>
 #include "pois.hpp"
+#include "shop_names_wit.hpp"
 
 namespace geo {
 namespace shop_names_sf {
@@ -152,6 +154,60 @@ inline std::string parisAt(double lat, double lon, const std::string& label, dou
   if (const size_t a = s.find('L'); a != std::string::npos) s.replace(a, 1, label);
   s.replace(s.find('%'), 1, first[(size_t)spotOf(x, z, CELL, 4)] + who[(n / ps.size() + n % ps.size() * 37) % who.size()] + KIN[(size_t)quarterOf(x, z, wide)]); return s;
 }
+/** made-up names already hung on listed places (christen), in the index's own metres: a tile's names keep away from them */
+inline std::map<std::string, std::vector<std::array<double, 2>>>& hung() { static std::map<std::string, std::vector<std::array<double, 2>>> m; return m; }
+/** Paris has nothing to christen, but its real names must be known all the same: before any tile is built */
+inline void know(const pois::Index& ix) { for (const auto& t : ix.tiles) for (const auto& p : t.second) if (p.source != 8 && !p.name.empty()) real().insert(p.name); }
+struct Pool { List puns, things, tails; };
+inline const Pool& poolOf(bool french, const std::string& key) {
+  static const std::array<std::map<std::string, Pool>, 2> all = [] { std::array<std::map<std::string, Pool>, 2> m; using shop_names_wit::split;
+    for (int fr = 0; fr < 2; fr++) { std::set<std::string> seen; const auto add = [&](Pool& q, const List& v) { for (const auto& s : v) if (seen.insert(s).second) q.puns.push_back(s); };   // (a name in two trades' lists would come twice in one street)
+      if (!fr) for (const auto& [k, t] : trades()) { Pool& q = m[0][k]; add(q, t.wits); }
+      for (const auto& [k, s] : fr ? shop_names_wit::paris() : shop_names_wit::sf()) { Pool& q = m[(size_t)fr][k]; add(q, split(s.puns)); q.things = split(s.things); q.tails = split(fr ? shop_names_wit::parisTails() : shop_names_wit::sfTails()); } }
+    return m; }();
+  static const Pool none; const auto i = all[french].find(key); return i == all[french].end() ? none : i->second;
+}
+/** the patterns with something of the city in them, for a quarter (the Mission's in Spanish) */
+inline List localPatterns(const Trade& T, const std::string& hood) { if (hood == "mission") { const std::string w = T.es; return {w + " @", w + " Nueva @", "@ " + w, w + " y Algo Más @", w + " Económica @"}; } List v; for (const auto& p : T.patterns) if (p.find('@') != std::string::npos) v.push_back(p); return v; }
+/** The names of one tile's fronts: a witty one first, then a thing with a tail ("Le Peigne de Minuit") or something of the quarter, and only when these run out a family's name (nameAt, parisAt).
+ *  Every list is dealt out to 4 x 4 tiles, over and over: the same share is 600 m away at the least, so a tile needs to know only its own fronts, and the order the tiles load in does not matter. */
+struct Namer {
+  static constexpr int M = 4; size_t share = 0; uint32_t salt = 0; bool french = false; std::set<std::string> here;
+  Namer(bool fr, long tx, long tz) : french(fr) { const auto m = [](long v) { return (size_t)(((v % M) + M) % M); }; share = m(tx) + M * m(tz); salt = (uint32_t)(tx * 73856093) ^ (uint32_t)(tz * 19349663); salt ^= salt >> 13; }
+  static uint32_t hash(const std::string& s) { uint32_t h = 2166136261u; for (unsigned char c : s) h = (h ^ c) * 16777619u; return h; }
+  static size_t letters(const std::string& s) { size_t n = 0; for (unsigned char c : s) n += (c & 0xc0) != 0x80; return n; }
+  bool free(const std::string& s, double x, double z) const { if (here.count(s) || real().count(s)) return false; const auto i = hung().find(s); if (i != hung().end()) for (const auto& q : i->second) if (std::hypot(q[0] - x, q[1] - z) < APART * 1.04) return false; return true; }
+  /** this tile's share of N names, the short ones only at first */
+  template <class F> std::string deal(size_t N, uint32_t h, double x, double z, size_t fit, const F& name) const {
+    const size_t off = (share + h) % (M * M); if (N <= off) return ""; const size_t n = (N - 1 - off) / (M * M) + 1; std::string longer;
+    for (size_t i = 0; i < n; i++) { const std::string s = name(off + M * M * ((i + salt) % n)); if (!free(s, x, z)) continue; if (letters(s) <= fit) return s; if (longer.empty() || letters(s) < letters(longer)) longer = s; }
+    return longer;
+  }
+  static std::string pair(const List& a, const List& b, size_t j) { const size_t N = a.size() * b.size(), k = j * (N % 7919 ? 7919 : 7907) % N, p = k % a.size(); return a[p] + '\n' + b[(k / a.size() + p * 7) % b.size()]; }   // (each pair once)
+  Name at(double lat, double lon, double x, double z, const std::string& trade, const std::string& label, double wide) {
+    const std::string hood = french ? "" : hoodOf(lat, lon); const Trade* T = french ? nullptr : tradeOf(trade, label); if (!french && !T) return {label, ""}; if (hood == "chinatown") return nameAt(lat, lon, trade, label, false, wide);
+    std::string key = label; if (T) for (const auto& [k, t] : trades()) if (&t == T) key = k; const Pool& P = poolOf(french, key); const uint32_t h = hash(key); const size_t fit = (size_t)std::min(30.0, std::max(14.0, wide * 3.6)); std::string s;
+    const auto pun = [&] { return deal(P.puns.size(), h, x, z, fit, [&](size_t j) { return P.puns[j]; }); };
+    const auto thing = [&]() -> std::string { static const List tails = shop_names_wit::split(shop_names_wit::parisTails()); const List own1{label}; const List &a = P.things.empty() ? own1 : P.things, &b = P.tails.empty() ? tails : P.tails; if (!french && P.things.empty()) return "";
+      return deal(a.size() * b.size(), h, x, z, fit, [&](size_t j) { std::string q = pair(a, b, j); q[q.find('\n')] = ' '; return q; }); };
+    const auto quarter = [&](const std::string& hd) -> std::string { if (french) return ""; const List ps = localPatterns(*T, hd); const List& w = hd.empty() ? local() : hoodLocal(hd); if (w.empty()) return "";
+      return deal(ps.size() * w.size(), h, x, z, fit, [&](size_t j) { const std::string q = pair(ps, w, j); const size_t c = q.find('\n'); return put(q.substr(0, c), q.substr(c + 1), ""); }); };
+    const uint32_t c = hash(std::to_string(std::lround(x * 2)) + "," + std::to_string(std::lround(z * 2))) >> 7;
+    if (!hood.empty() && c % 2) s = quarter(hood); else if (hood.empty() && !french && c % 5 == 0) s = quarter("");
+    if (s.empty()) s = pun(); if (s.empty() && !hood.empty()) s = quarter(hood); if (s.empty()) s = thing(); if (s.empty()) s = quarter("");
+    if (!s.empty()) { here.insert(s); return {s, ""}; }
+    return french ? Name{parisAt(lat, lon, label, wide), ""} : nameAt(lat, lon, trade, label, false, wide);
+  }
+};
+/** for the count: 'w' as written, 't' a thing with a tail, 'l' of the quarter or the city, 'f' a family's */
+inline char kindOfName(bool french, const std::string& s) {
+  static const std::array<std::map<std::string, char>, 2> all = [] { std::array<std::map<std::string, char>, 2> m; for (int fr = 0; fr < 2; fr++) { const auto tails = shop_names_wit::split(fr ? shop_names_wit::parisTails() : shop_names_wit::sfTails());
+      List keys; for (const auto& t : fr ? shop_names_wit::paris() : shop_names_wit::sf()) keys.push_back(t.first); if (!fr) for (const auto& t : trades()) keys.push_back(t.first);
+      for (const auto& k : keys) { const Pool& P = poolOf(fr, k); for (const auto& a : P.puns) m[(size_t)fr].emplace(a, 'w'); for (const auto& a : P.things) for (const auto& b : tails) m[(size_t)fr].emplace(a + " " + b, 't'); }
+      if (!fr) for (const auto& [k, t] : trades()) { List hs{""}; for (const Hood& h : hoods()) hs.push_back(h.key); for (const auto& h : hs) for (const auto& p : localPatterns(t, h)) for (const auto& w : h.empty() ? local() : hoodLocal(h)) m[0].emplace(put(p, w, ""), 'l'); } }
+    return m; }();
+  if (const auto i = all[french].find(s); i != all[french].end()) return i->second; if (french) for (const auto& b : shop_names_wit::split(shop_names_wit::parisTails())) if (s.size() > b.size() + 1 && s.compare(s.size() - b.size() - 1, b.size() + 1, " " + b) == 0) return 't'; return 'f';
+}
 /** has this name nothing but the trade in it? */
 inline bool bare(const std::string& name) {
   static const std::set<std::string> more{"dry cleaners", "barbershop", "barber", "laundromat", "real estate", "liquor", "nail salon", "beauty salon", "salon", "coffee shop", "deli", "florist", "grocery", "bar", "hardware store", "donuts", "tailor", "spa", "massage", "optometry", "jewelry", "furniture", "clothing", "dentist", "store", "shop", "smoke shop", "corner store"};
@@ -165,10 +221,10 @@ inline int christen(pois::Index& ix) {
   const auto free = [&](const std::string& s, const pois::Poi* p) { const auto i = on.find(s); if (i != on.end()) for (const auto* q : i->second) if (std::hypot(q->x - p->x, q->z - p->z) < APART * 1.04) return false; return true; };
   for (pois::Poi* p : v) {
     const double lat = ix.originLat - p->z / 110990, lon = ix.originLon + p->x / (111320 * std::cos(ix.originLat * 0.017453292519943295)); const Trade* T = tradeOf(p->trade, p->name); Name n; const std::string hood = hoodOf(lat, lon);
-    if (hood != "chinatown" && hood != "mission") for (size_t k = 0, from = (size_t)std::abs(std::lround(p->x * 3 + p->z * 7)), half = (T->wits.size() + 1) / 2; k < half && n.text.empty(); k++) if (const std::string& s = T->wits[(from + k) % half * 2]; free(s, p)) n.text = s;
+    if (hood != "chinatown" && hood != "mission") for (size_t k = 0, from = (size_t)std::abs(std::lround(p->x * 3 + p->z * 7)), many = T->wits.size(); k < many && n.text.empty(); k++) if (const std::string& s = T->wits[(from + k) % many]; free(s, p)) n.text = s;
     if (n.text.empty()) n = nameAt(lat, lon, p->trade, p->name, false);
     if (const std::string first = n.text; !free(first, p)) for (int k = 2; k < 9 && !free(n.text = first + " No. " + std::to_string(k), p); k++) {}
-    p->sign = n.text; p->han = n.han; on[n.text].push_back(p); did++;
+    p->sign = n.text; p->han = n.han; on[n.text].push_back(p); hung()[n.text].push_back({p->x, p->z}); did++;
   }
   for (auto& t : ix.tiles) std::stable_sort(t.second.begin(), t.second.end(), pois::Index::less);   // (two of one name on one spot now differ)
   return did;

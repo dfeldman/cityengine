@@ -17,7 +17,7 @@ namespace pb = geo::poi_bays;
 
 static pois::Index places(const std::string& p) { pois::Index i; i.parse(slurp(p));
 #ifndef BASE
-  if (p.find("san-francisco") != std::string::npos && !std::getenv("BARE_NAMES")) shop_names_sf::christen(i);   // (as signs_port.cpp)
+  if (p.find("san-francisco") != std::string::npos && !std::getenv("BARE_NAMES")) shop_names_sf::christen(i); else shop_names_sf::know(i);   // (as signs_port.cpp)
 #endif
   return i; }
 
@@ -194,7 +194,7 @@ int main(int argc, char** argv) {
     for (int dz = -n; dz <= n; dz++) for (int dx = -n; dx <= n; dx++) { const sg::Result r = a.signs(S, a.centreX + dx, a.centreZ + dz, &now);
       for (const auto& f : r.fascias) { const sg::Frame q = sg::wallFrame(*f.wall); const double t = (f.span.t0 + f.span.t1) / 2; const LatLon g = a.city.proj->toLatLon({f.wall->ax + q.ux * t, f.wall->az + q.uz * t});
         const auto* who = static_cast<const pois::Poi*>(f.span.who); const bool made = !f.span.shut && (!who || who->source == 8 || !who->sign.empty());
-        std::printf("%.6f,%.6f n %.0f w %.1f %s%s %s%s%s %s%s | %s\n", g.lat, g.lon, std::atan2(q.nx, q.nz) * 180 / M_PI, f.span.t1 - f.span.t0, f.span.trade.c_str(), made ? " MADE" : "", SH[f.span.sign.shape], f.span.sign.glow ? "*" : "", f.span.sign.blade ? "+blade" : "", f.span.shut ? "SHUT" : "", f.span.awning[1] > 0 ? f.span.sign.valance > 0 ? "awn+name" : "awn" : "", (std::string(f.span.sign.tall > 1 ? "TALL " : "") + (f.span.sign.marquee > 0 ? "MARQUEE " : "") + f.name).c_str()); }
+        std::printf("%.6f,%.6f n %.0f w %.1f %s%s %s%s%s %s%s | %s\n", g.lat, g.lon, std::atan2(q.nx, q.nz) * 180 / M_PI, f.span.t1 - f.span.t0, f.span.trade.c_str(), (made ? std::string(" MADE:") + (f.span.han.empty() ? shop_names_sf::kindOfName(a.reg.roadPaint == "paris", f.name) : 'c') : std::string()).c_str(), SH[f.span.sign.shape], f.span.sign.glow ? "*" : "", f.span.sign.blade ? "+blade" : "", f.span.shut ? "SHUT" : "", f.span.awning[1] > 0 ? f.span.sign.valance > 0 ? "awn+name" : "awn" : "", (std::string(f.span.sign.tall > 1 ? "TALL " : "") + (f.span.sign.marquee > 0 ? "MARQUEE " : "") + f.name).c_str()); }
       for (const auto& f : r.painted) { const sg::Frame q = sg::wallFrame(*f.wall); const LatLon g = a.city.proj->toLatLon({f.wall->ax + q.ux * f.wall->len / 2, f.wall->az + q.uz * f.wall->len / 2}); std::printf("%.6f,%.6f n %.0f w %.1f PAINTED %.1f high | %s\n", g.lat, g.lon, std::atan2(q.nx, q.nz) * 180 / M_PI, f.wall->len, f.wall->top - f.wall->base, f.name.c_str()); } }
     return 0;
   }

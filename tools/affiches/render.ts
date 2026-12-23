@@ -94,6 +94,34 @@ const REJECT = new Set(['fs2-g3', 'fs2-g9', 'p2-doigts', 'p2-sonnette', 'f2-g1',
 const LOW = new Set(['po_film2_0'])
 /** pictures with a line of made-up letters at the foot: this share is cut off */
 const CUT_FOOT: Record<string, number> = { po_film1_0: 0.1 }
+/** share of the width over which a picture runs into the plain side; a step this strong (0..255) in all but SEAM_SURE of the rows is such an edge; SEAM_ROWS: over which share of the height, up and down, its strength is evened out */
+const SEAM_FADE = 0.3, SEAM_STEP = 4, SEAM_ROWS = 0.3, SEAM_SURE = 0.2
+/** many pictures came as two halves, a plain one and one with the thing: the hard edge between them goes, the thing's side taking the plain side's colour at the edge and losing it by degrees */
+async function softSeam(png: Buffer): Promise<Buffer> {
+  const { data: d, info } = await sharp(png).removeAlpha().raw().toBuffer({ resolveWithObject: true }), W = info.width, H = info.height, N = 3
+  const med = (a: number[]): number => a.sort((p, q) => p - q)[a.length >> 1], sure = (a: number[]): number => a.sort((p, q) => p - q)[Math.floor(a.length * SEAM_SURE)]
+  const at = (x: number, y: number, c: number): number => d[(y * W + x) * 3 + c]
+  const side = (x: number, y: number, c: number, s: number): number => { let t = 0; for (let i = 0; i < N; i++) t += at(x + s * (i + 2), y, c); return t / N }
+  const step: number[] = []
+  const lo = Math.round(W * 0.2), hi = Math.round(W * 0.8)
+  for (let x = lo; x < hi; x++) step.push(sure([...Array(H).keys()].map((y) => Math.max(...[0, 1, 2].map((c) => Math.abs(side(x, y, c, 1) - side(x, y, c, -1)))))))
+  let k = 0; for (let i = 1; i < step.length; i++) if (step[i] > step[k]) k = i
+  if (step[k] < SEAM_STEP || step[k] < 3 * med([...step])) return png
+  // (the middle of the ridge) which side is plain: the one that changes less along its rows
+  let a = k, b = k; while (a > 0 && step[a - 1] > step[k] * 0.9) a--; while (b < step.length - 1 && step[b + 1] > step[k] * 0.9) b++
+  const x0 = lo + ((a + b) >> 1), rough = (s: number): number => { let t = 0, n = 0; for (let y = 0; y < H; y += 2) for (let i = 8; i < W * 0.2; i += 2) { t += Math.abs(at(x0 + s * i, y, 1) - at(x0 + s * (i + 2), y, 1)); n++ } return t / n }
+  const s = rough(1) > rough(-1) ? 1 : -1, F = Math.round(W * SEAM_FADE), out = Buffer.from(d)
+  for (let c = 0; c < 3; c++) {
+    const diff = [...Array(H).keys()].map((y) => side(x0, y, c, -s) - side(x0, y, c, s))
+    for (let y = 0; y < H; y++) {
+      const near = med(diff.slice(Math.max(0, y - Math.round(H * SEAM_ROWS)), y + Math.round(H * SEAM_ROWS) + 1)), plain = side(x0, y, c, -s)
+      for (let i = -3; i < F; i++) { const x = x0 + s * i; if (x < 0 || x >= W) break; const t = 1 - Math.max(0, i) / F, f = t * t * (3 - 2 * t); out[(y * W + x) * 3 + c] = i < 3 ? Math.round(plain) : Math.max(0, Math.min(255, Math.round(at(x, y, c) + near * f))) }
+    }
+  }
+  seams++
+  return sharp(out, { raw: { width: W, height: H, channels: 3 } }).png().toBuffer()
+}
+let seams = 0
 const lumOf = (r: number, g: number, b: number): number => 0.299 * r + 0.587 * g + 0.114 * b
 async function loadPhotos(entries: Entry[]): Promise<void> {
   PHOTOS.clear()
@@ -107,6 +135,7 @@ async function loadPhotos(entries: Entry[]): Promise<void> {
     const wish = wishes.get(e.id) ?? ''
     const src = await sharp(file).metadata(), cut = CUT_FOOT[e.photo ?? ''] ?? 0
     let base = await sharp(file).extract({ left: 0, top: 0, width: src.width!, height: Math.round(src.height! * (1 - cut)) }).resize(W, H, { fit: 'cover', position: 'centre' }).png().toBuffer()
+    if (w > h) base = await softSeam(base)
     // (a wish without a plain place: how busy each part is decides where the words go; a wide one is mirrored if its right is the plainer)
     const busy = async (left: number, top: number, width: number, height: number): Promise<number> =>
       (await sharp(await sharp(base).extract({ left, top, width, height }).png().toBuffer()).resize(Math.max(8, Math.round(width / 4))).greyscale().convolve({ width: 3, height: 3, kernel: [-1, -1, -1, -1, 8, -1, -1, -1, -1], offset: 0 }).stats()).channels[0].mean
@@ -127,7 +156,7 @@ async function loadPhotos(entries: Entry[]): Promise<void> {
     const ft = await mean(0, Math.round(H * 0.86), W, H - Math.round(H * 0.86))
     PHOTOS.set(e.id, { uri: `data:image/jpeg;base64,${jpg.toString('base64')}`, zone, ground: m.join(','), foot: ft.join(','), dark: lumOf(...m) < 140, footDark: lumOf(...ft) < 140 })
   }
-  console.log(`${PHOTOS.size} of ${entries.length} ads have their picture`)
+  console.log(`${PHOTOS.size} of ${entries.length} ads have their picture, ${seams} with a hard edge softened`)
 }
 /** the palette's colour that reads best on a ground; plain white or near-black if none is far enough from it */
 function inkOn(e: Entry, ground: string, dark: boolean): string {
