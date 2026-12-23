@@ -328,7 +328,7 @@ inline void rochFrontZ(MeshBuilder& out) {
 // churches.ts:176
 inline void roch(MeshBuilder& out) {
   // (drawn long along z with its front at -z, and turned to the first attempt's frame)
-  turned(out, [](MeshBuilder& q) { rochFrontZ(q); });
+  gothic::turned(out, [](MeshBuilder& q) { rochFrontZ(q); });
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -369,7 +369,7 @@ inline void auxerrois(MeshBuilder& out) {
   }
   // the apse at +x, its chapels' ring and the high choir, drawn long along z and turned to the frame
   const size_t v0 = out.positions.size();
-  turned(out, [&](MeshBuilder& q) {
+  gothic::turned(out, [&](MeshBuilder& q) {
     ChevetOpts c1 = chev(11, 2.2, 7.6, Head::pointed, 3);
     c1.lean = true;
     c1.butt = 0.9;

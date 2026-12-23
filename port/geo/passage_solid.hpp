@@ -20,8 +20,10 @@ TUNE(double, BAND_OUT, 0.06);
 TUNE(double, ROW_BAY, 4.4);        // a walk behind a street wall: from pier to pier
 TUNE(double, ROW_PIER, 0.80);
 TUNE(double, ROW_FAR, 5.0);        // ... and how far behind the wall its middle may run
-TUNE(double, ROW_LEAST, 7.0);      // ... for at least this long
+TUNE(double, ROW_LEAST, 10.0);      // ... for at least this long
 TUNE(double, SHADE, 0.80);         // the walls inside, of the front's colour
+TUNE(double, CORNER, 0.35);         // a hole keeps this much of its wall at a corner
+TUNE(double, HOLE_LEAST, 1.3);      // what is left narrower is no hole
 constexpr int COURT = 1000;        // wall i of court k is number COURT * (k + 1) + i
 constexpr int ARC = 10;
 
@@ -41,6 +43,11 @@ inline std::shared_ptr<Plan> plan(const Ring& ring, const std::vector<Ring>& cou
   auto P = std::make_shared<Plan>(); P->ring = ring; P->courts = courts; if (ring.size() < 3 || edges.empty()) return nullptr;
   for (auto& kv : passageArches(ring, height, edges)) P->holes[kv.first] = kv.second;
   for (size_t k = 0; k < courts.size(); k++) for (auto& kv : passageArches(courts[k], height, edges)) P->holes[COURT * (int)(k + 1) + kv.first] = kv.second;
+  for (auto it = P->holes.begin(); it != P->holes.end();) {   // a hole that runs past its wall's end ends before the corner; a way that only clips one makes none
+    const Ring& r = it->first >= COURT ? courts[(size_t)(it->first / COURT - 1)] : ring; const size_t i = (size_t)(it->first % COURT); const double L = std::hypot(r[(i + 1) % r.size()].x - r[i].x, r[(i + 1) % r.size()].z - r[i].z); std::vector<Arch> k;
+    for (Arch h : it->second) { const double lo = std::max(CORNER + 0.0, h.t - h.half), hi = std::min(L - CORNER, h.t + h.half); if (hi - lo < HOLE_LEAST) continue; h.t = (lo + hi) / 2; h.half = (hi - lo) / 2; k.push_back(h); }
+    if (k.empty()) it = P->holes.erase(it); else { it->second = k; ++it; }
+  }
   std::vector<std::pair<Way, bool>> all;
   for (const PassageEdge& e : edges) {
     std::vector<XZ> r = unpackPoints(e.points); std::vector<P2> q; for (const XZ& v : r) if (q.empty() || std::hypot(v.x - q.back().x, v.z - q.back().z) > 0.05) q.push_back({v.x, v.z}); if (q.size() < 2) continue;

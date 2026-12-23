@@ -1,32 +1,45 @@
-# Owner's list, 2026-12-22 (x: done and seen, native and web; n: seen native, web still to check)
+# The owner's finds, riding, 23 December 2026 (second list)
 
-Aim: feature parity with the TypeScript game (without Grand Theft Bicycle), then judge the browser build with everything on. If it is fast enough, C++ becomes the primary version.
+Tick when seen right in a picture. Pictures: build/live/owner/*.webp (on the Mac). In brackets: who takes it.
 
-- [n] Rider's face; first person (H); simple faces (brows, lips) for the crowd
-- [x] Ground near the camera changes shape and texture as the ride moves
-- [n] Map search box: arrow keys and clicking move the cursor
-- [n] Paste coordinates with cmd-V / ctrl-V, everywhere
-- [n] Highlighted lines on the road for the coming turn
-- [n] Up / down arrows change the power (+ and - already do)
-- [n] Cars: glass is flat shaded; too little traffic compared with the TS game
-- [n] Graphics options, on/off, to experiment; resolution setting
-- [n] Shift with WASD (paused look round) faster
-- [n] Decline a delivery; free ride
-- [n] Tours (final checks left, see TODO.md)
-- [n] Statues not loading?  Posters?  3D signs?  Critters and birds?  Planes and other things in the air?
-- [n] Transit: board trains, trams, funicular, cable car, ferris wheel, tethered balloons
-- [n] Observation points on tall buildings
-- [n] Loading screen: first load and jumps (matters most in the browser)
-- [n] RIDE-DOGS / RIDE-ENTERTAINERS lines out of an ordinary run
-- [ ] Saves on the web, pack downloader, iOS build
-- [ ] Parity audit: PARITY.md
-- [n] HUD: a portrait layout for phones; nicer, with different font sizes; small pictures for the order
-- [n] km/h or mph as a setting; elapsed time (for real trainers)
-- [n] A covered window must keep loading and riding (macOS gives it no drawables)
-- [n] A quick look tool (`port/tools/look.py`): change a building, road or terrain, build, small picture of that place, as the TS edition had
-- [ ] Trailers, as the TS edition shoots them (captions, transitions; reuse its code); needs tours
-- [ ] Dev tools: port the few used often (look, ride photo sheet, soak); list the rest for archiving, ask before moving any
-- [n] Settings screen with groups: graphics, performance, world (people, traffic, animals, boats, aircraft...), weather and time of day, HUD layout (owner, 2026-12-22)
-- [n] Traffic lights light up; rain; litter, leaves, graffiti; FXAA; private cars kept off Market Street
-- [n] Sound cues; gamepad (keys and effort trigger); speed streaks and widening view; landmark notes (I); boulders on the cliffs; coast (Z), clear the route (N)
-- [n] Buildings a few hundred metres off: windows smear over the facade (automatic detail reduction), found with the look tool 2026-12-22
+## A. Breaks the ride
+- [ ] A1 Beach: a big step, water in the middle of the sand (well inside it) at 37.763946,-122.511047; people floating between two patches of beach at 37.762061,-122.510873 (ground)
+- [ ] A2 Golden Gate Bridge: the camera keeps pointing down; the owner's guess: the deck is not solid and the bike "sinks" (decks)
+- [ ] A3 Salesforce Park: camera points down as well, and one can go underground (decks)
+- [ ] A4 A quick way to back up when against a wall: "-" or the down arrow (decks)
+- [ ] A5 Tram tracks still not showing, trams?; a streetcar could be boarded but did not move (decks -> transit)
+
+## B. Ground and water
+- [ ] B1 37.749966,-122.453181: road covered in grass on a steep hill (ground)
+- [ ] B2 37.808582,-122.410484: road in the air (ground)
+- [ ] B3 37.808615,-122.410432: a hole in the side of a hill near the Wharf's buildings (ground)
+- [ ] B4 37.797871,-122.395049: a whole parking lot partly under water; there is code that lifts docks above water (ground)
+- [ ] B5 Salesforce Park: water floating above the deck (salesforce-water, salesforce-under) (decks)
+- [ ] B6 37.780588,-122.514184: much flicker in the cliff's water; the cubical boulders there look bad with the new renderer (ground)
+
+## C. Houses
+- [ ] C1 SF houses: better, more varied garage doors in logical places (often two face each other inches apart); most have no ordinary door; all flat roofs? "we should revise these generic models" (sf-houses)
+- [ ] C2 Marin and Sausalito: house style too uniform and cartoony (sf-houses)
+- [ ] C3 Doors placed in the middle of windows (doors-before-windows); doors in glass fronts should be glass doors (doors-in-glass) (shops)
+- [ ] C4 Extremely small buildings with a room far bigger than the house: no interior there (tiny-building) (shops)
+- [ ] C5 Shimmering, z-fighting building at 37.819444,-122.372336 (arcades)
+
+## D. Landmarks and sights
+- [ ] D1 Houseboats: only a few, should be dozens, and the Taj Mahal houseboat among them (boats)
+- [ ] D2 Aircraft carrier too primitive (carrier) (boats)
+- [ ] D3 Salesforce gondola could look a lot better (sf-landmarks)
+- [ ] D4 Japanese Garden: footbridge at 37.770368,-122.470508 floats without ends (sf-landmarks)
+- [ ] D5 "Press O to observe from the three gems" is offered far too far away, in the Japanese garden; there should be a view from the pagoda (sf-landmarks)
+- [ ] D6 The garden's Buddha: made with an older program, very low quality: redo from photos (photo models)
+- [ ] D7 Golden Gate Park bandshell: another pass (bandshell-real is a real photo) (sf-landmarks)
+- [ ] D8 Fisherman's Wharf: another pass on the unique buildings; Francisco's Crab Restaurant is accurate-ish but cartoony (sf-landmarks, after shops)
+- LIKED: the Japanese Garden "looks incredible": copy that approach for other fine park areas (greens, later)
+
+## E. People, vehicles, small things
+- [ ] E1 Torn clothes: torn-1-coat, torn-2-sweater, torn-3-suit (clothes)
+- [ ] E2 Runners should wear sports clothes (clothes)
+- [ ] E3 Truck sides: good pictures of bread, fruit, flowers, and better type (posters)
+- [ ] E4 Power lines between the poles in San Francisco: cheap way to draw them (greens / furniture)
+- [x] E5 Too many floating plastic bags (main)
+- [x] E6 Flags should wave a little faster (main)
+- [ ] E7 Posters: many SF posters and billboards are really funny and must NOT be replaced; the Paris ones are not as good (posters: new art for Paris, only additions in SF)

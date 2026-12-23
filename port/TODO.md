@@ -2,6 +2,8 @@
 
 Details per subject: build/live/notes/*.md (not in git, on the Mac). Everything decided and found: CHECKLIST.md. Differences to bikenyc: LOOK-NOTES.md.
 
+**The owner's second list of 23 December: OWNER-LIST.md, first of all its part A.**
+
 ## 1. Collect the long jobs
 - ml1, one after another (log /scratch/bh/evening.txt, "END" when over; while /scratch/ce/game/gpu-busy exists no game or studio starts there; if END is there and the file still is, delete it and run `mlmode off`):
   - statue and fountain models: /scratch/bh/photo-batch.txt, meshes /scratch/bh/raw; then notes/statues.md "Fit and check"
@@ -15,7 +17,7 @@ facade parts (haus) | facade styles and detail (odds) | colonnades, thin arcades
 
 ## 3. Next helpers
 1. Shops (notes/shops.md): Fisherman's Wharf doubled signs, old rooms in landmark models, streaks behind glass, pharmacy cross, Paris at night
-2. Posters and billboards, once the pictures are there
+2. Posters and billboards, once the pictures are there: Paris; keep San Francisco's funny ones
 3. Ocean Beach (owner): around 37.763946,-122.511047 a big step with water in the middle of the beach, and odd things drawn there. Owner: "it's well inside the sand area though", so not the waterline: start with the ground heights inside the beach at that spot (terrain samples, tile edges, sea bed carved or seaClamp applied too far inland, coastline ring). Compare with the TypeScript cures of late December (main checkout, read only: src/render/beach-surf.ts seaClamp/seaShore SEABED_*, tools/seabed.ts carveSeabed); check the whole beach and other sands by calculation (ground against sea level, steps between tiles)
 3. Roads (notes/roads.md): Powell St track and sunk car, skid marks and grates, Lombard's edge
 4. Walls (notes/walls.md): bike stuck at a wall, landmarks whose walls differ from the map, park railings

@@ -30,11 +30,11 @@ Grand Theft Bicycle is left out. The older audit against the TypeScript game is 
 
 | Feature | Paris | San Francisco |
 |---|---|---|
-| fire truck, bus | bus seen, fire truck - | seen |
+| fire truck, bus | both seen | seen |
 | police, garbage truck, ambulance | - | drawn nearby by the log, no picture |
 | wheelchair, pram, skater | - | seen |
 | dog on a lead | seen | logged, no picture |
-| pigeons | seen (earlier skin) | seen |
+| pigeons | seen at 2 m (new skin) | seen |
 | gulls | - | seen |
 | steam, bag | seen | seen |
 | heron (forced), jackdaws, fox | seen | - |
@@ -42,10 +42,15 @@ Grand Theft Bicycle is left out. The older audit against the TypeScript game is 
 | helicopter, balloon (forced) | seen | balloon seen, helicopter - |
 | fixed balloon, zoo animals | seen | - |
 | volleyball, basketball, tennis | seen | seen |
-| soccer, rugby, padel, handball | seen | padel seen |
+| soccer, rugby, padel, handball | seen; bushes stand on the rugby pitch at 48.81979,2.33103 | padel seen |
 | American football | none here | seen, ball not close up |
-| table tennis, petanque players | - | - |
-| scooters, cyclists, joggers, buskers, cats, squirrels, rats, murals, graffiti, playgrounds, markets, open doors, curtains | - | - (murals: logged, no picture) |
+| table tennis, petanque, skate park players | tables and grounds seen EMPTY: likely because sim/extra_games.hpp was not included (now in people_port.cpp; not built or seen) | the same |
+| runners (arms: hands held together in front, little swing) | seen | seen |
+| cyclists, motorcycles | seen | cyclist seen |
+| player's rider, his own view | rider seen (older build); own view not seen | dark jacket, not brown (pick 5 not proven applied); rider's eyes seen |
+| squirrels, zoo (giraffe, lion, swan) | zoo seen; squirrel drawn by the log, not made out | - (zoo: nothing named found at 37.7321,-122.5015) |
+| children, sea lions, beach people on sand | - | - (walkers by Aquatic Park: ordinary clothes) |
+| scooters, buskers, cats, rats, murals, graffiti, playgrounds, markets, open doors, curtains | - (buskers: camera on them, none to be made out) | - (murals: logged, no picture) |
 
 Numbers against the TypeScript: 698 constants share a name, 47 differ, nearly all unrelated; vehicle mixes and dog shares are equal. On purpose different: BIRD_TOWN .5 adds small parties of pigeons (and gulls in San Francisco) in streets; two-wheelers are drawn to 120 m, not 200.
 
