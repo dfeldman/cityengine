@@ -17,3 +17,43 @@ p ad_wall_soap | 4.0 | 1 | a faded painted wall advertisement from the 1930s for
 p ad_wall_drink | 4.0 | 1 | a faded painted wall advertisement from the 1930s for an invented aperitif called "VERMARINE", ochre and green, flaking paint
 p ghost_sign_sf | 4.0 | 1 | a faded painted brick wall sign from 1920 for an invented hardware store "HALLORAN & SONS", white on dark red
 p stickers | 0.5 | 2 | a cluster of small worn round and square stickers on a grey steel box, abstract drawings, no brands
+
+# posters and billboards (owner, 23 December: "quite primitive now"): art without words, our fonts set the text; po_ 2:3 columns and shelters, bw_ metro 4 x 3 m, bb_ San Francisco billboards, wp_ pasted on hoardings
+p po_perfume | 832x1216 | 1 | Luxury perfume poster: an amber glass bottle on wet black stone, golden side light, drifting smoke.
+p po_opera | 832x1216 | 1 | Opera season poster, painted: a red velvet curtain parting on a moonlit staircase, bold flat shapes, 1930s lithograph style.
+p po_jazz | 832x1216 | 1 | Jazz festival poster, screen print in three colours: a double bass and a trumpet as cut paper shapes, cobalt, orange and cream.
+p po_expo | 832x1216 | 1 | Museum exhibition poster: a still life of lemons and a blue jug in thick oil paint, large calm background.
+p po_expo2 | 832x1216 | 1 | Exhibition poster for ancient sculpture: a marble horse head against a plain vermilion background, studio photograph.
+p po_film1 | 832x1216 | 1 | French film poster: an empty seaside road at dusk with one small yellow car, soft grain, melancholy blue.
+p po_film2 | 832x1216 | 1 | Thriller film poster: a lit window in a dark apartment block in the rain, teal and red, cinematic.
+p po_film3 | 832x1216 | 1 | Animated family film poster: a fox and a hedgehog in a rowing boat under paper lanterns, warm painted style.
+p po_circus | 832x1216 | 1 | Circus poster in vintage lithograph style: acrobat silhouettes and a striped tent, red, yellow and night blue.
+p po_ballet | 832x1216 | 1 | Dance poster: long exposure of swirling white fabric on black, elegant, abstract.
+p po_train | 832x1216 | 1 | Railway travel poster, flat 1930s style: a train crossing a stone viaduct in the Alps, bold simplified colour.
+p po_sea | 832x1216 | 1 | Travel poster, flat style: a white harbour town, turquoise sea, pine trees, strong shadows.
+p po_coffee | 832x1216 | 1 | Coffee advertisement: an espresso cup from above on a deep green table, crema swirl, hard sunlight.
+p po_chocolate | 832x1216 | 1 | Chocolate advertisement: broken dark chocolate and falling cocoa, close-up, rich brown background.
+p po_yoghurt | 832x1216 | 1 | Fresh fruit yoghurt advertisement: raspberries splashing into white cream, bright pink background.
+p po_cheese | 832x1216 | 1 | Food market poster: a wheel of cheese, figs and a knife on blue paper, overhead, crisp light.
+p po_watch | 832x1216 | 1 | Wristwatch advertisement: a plain steel watch without markings on grey slate, precise studio light.
+p po_sneaker | 832x1216 | 1 | Running shoe advertisement: a plain unbranded orange running shoe in mid air, dust cloud, sky blue background.
+p po_bag | 832x1216 | 1 | Fashion accessory advertisement: a cognac leather handbag on a pink plinth, sharp shadow.
+p po_phone | 832x1216 | 1 | Phone advertisement: a thin plain smartphone floating at an angle, abstract colour waves on its screen, violet background.
+p po_bike | 832x1216 | 1 | City cycling campaign poster: a red city bicycle leaning on a yellow wall, simple graphic composition.
+p po_garden | 832x1216 | 1 | Garden festival poster: oversized painted poppies and irises, gouache, cream background.
+p po_theatre | 832x1216 | 1 | Theatre poster: two empty chairs and one hanging lamp on a bare stage, minimal, ochre and black.
+p po_book | 832x1216 | 1 | Book fair poster: a paper boat folded from a printed page on a painted sea, collage style.
+p bw_metro1 | 1216x832 | 1 | Wide metro platform advertisement: a table laid for lunch in a vineyard, late summer light, wide empty sky.
+p bw_metro2 | 1216x832 | 1 | Wide furniture shop advertisement: a mustard sofa in a bright white room, one large plant.
+p bw_metro3 | 1216x832 | 1 | Wide zoo and nature park advertisement: a giraffe looking over a hedge against a plain pale blue sky.
+p bw_metro4 | 1216x832 | 1 | Wide supermarket advertisement: a row of vegetables in rainbow order on white, crisp shadows.
+p bb_road | 1536x512 | 2 | Very wide roadside billboard artwork: an electric car without badges on a coastal road at sunrise, large empty sky on the left.
+p bb_burger | 1536x512 | 2 | Very wide billboard artwork: a huge juicy hamburger on the right, flat red background on the left.
+p bb_juice | 1536x512 | 2 | Very wide billboard artwork: oranges and a splash of juice, flat teal background.
+p bb_tech | 1536x512 | 2 | Very wide billboard artwork in San Francisco startup style: simple 3D pastel shapes, spheres and stairs, soft gradient.
+p bb_mountain | 1536x512 | 2 | Very wide outdoor clothing billboard artwork: a small orange tent under a snowy mountain at blue hour.
+p bb_music | 1536x512 | 2 | Very wide music festival billboard artwork: psychedelic 1960s flowing shapes in orange, pink and purple.
+p bb_beer | 1536x512 | 2 | Very wide billboard artwork: a cold glass of lemonade with condensation on a beach table, fog and a red bridge far behind.
+p wp_band | 832x1216 | 2 | Punk concert flyer art, photocopied black and white collage of guitars, lightning and halftone dots on neon paper.
+p wp_abstract | 832x1216 | 2 | Wheat-paste street poster art: bold abstract faces in black brush on yellow paper, wrinkled.
+p wp_wood | 832x1216 | 2 | Letterpress style poster art: large wood-block shapes of a cable car and hills in two overprinted inks.
