@@ -50,7 +50,7 @@ Tick when seen right in a picture. Pictures: build/live/owner/*.webp (on the Mac
 - [x] C6 San Francisco shops with bare names (cleaners, restaurant, barber shop, laundry, realty): better, more interesting ones as in Paris (names) — done: signs saying only their trade 6,229 of 13,349 -> 2 (geo/shop_names_sf.hpp, tests/shop_names_test.cpp)
 
 ## F. Found in the 19 tour films (list with places: build/live/notes/films.md)
-- [ ] F1 City missing, flat grass on Seine, Eiffel-Louvre, Right Bank tours: check in a normal ride whether tiles are only late (main)
+- [x] F1 City missing on three Paris films: only the filming (it raced at 6x once its wait ran out; fixed in film.cpp, films to be made again later)
 - [ ] F2 Sausalito 37.84656,-122.47838: rider sunk under a white slab, stopped
 - [ ] F3 Longchamp 48.85831,2.24588: flat green structure fills the view; canal 48.87836,2.37065: flat dark green wedge
 - [ ] F4 Tour on rail tracks and inside a station, 48.8827,2.3553 to 48.8807,2.3543
