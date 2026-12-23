@@ -14,6 +14,7 @@
 #include <memory>
 #include <unordered_set>
 #include <vector>
+#include "../tune.hpp"
 #include "jsnum.hpp"
 #include "projection.hpp"
 
