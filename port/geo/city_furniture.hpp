@@ -109,7 +109,7 @@ inline const LampRule* lampRuleFor(City& c, const PackedEdge& e, const std::vect
 inline double jsMod(double a, double b) { return std::fmod(a, b); }  // JS `%`
 inline bool truthy(const Json& j) { return j.type == Json::Bool ? j.b : j.type == Json::Num ? (j.n != 0 && !std::isnan(j.n)) : j.type == Json::Str ? !j.s.empty() : (j.type == Json::Arr || j.type == Json::Obj); }
 inline std::string fkey(double a, double b) { return jsNumberToString(a) + "," + jsNumberToString(b); }
-TUNE(double, BED_IN_ROAD, 2.6); TUNE(double, BED_ROAD_Y, 0.04); TUNE(double, TURF_PUSH, 5.0); TUNE(double, TURF_Y, 0.06); TUNE(int, TURF_MOST, 3000);   // m into the carriageway a bed may stand; its height there; lawn borders: pushed back off the paving at most, height, pieces a tile
+TUNE(double, BED_IN_ROAD, 2.6); TUNE(double, BED_PARK, 4.0); TUNE(double, BED_ROAD_Y, 0.04); TUNE(double, TURF_PUSH, 5.0); TUNE(double, TURF_Y, 0.06); TUNE(int, TURF_MOST, 3000);   // m into the carriageway a bed may stand; its height there; lawn borders: pushed back off the paving at most, height, pieces a tile
 inline bool plantOld() { static const bool o = std::getenv("GP_PLANTOLD") != nullptr; return o; }   // (A/B)
 TUNE(double, BED_REACH, 3.2); TUNE(double, PIT_LIFT, 0.02);   // (port) m behind the mapped pavement where a street tree still has its bed
 TUNE(double, SEPARATE_WALK, 2.4); TUNE(double, SF_ARTERIAL_WIDTH, 13);  // city.ts:575 :587 :591
@@ -323,7 +323,7 @@ inline void furnitureS10S11(City& c, TileBuild& T, FurnitureOut& F) {
         if (!plantOld()) { ok = !kerbside.inside(x, z, -BED_IN_ROAD); inRoad = kerbside.inside(x, z, 0.0); }   // every tree on hard ground: squares, wide paving, San Francisco's setbacks, trees in the parking lane; none in the driven middle
         else if (!paris || kerbside.inside(x, z, 0.9)) continue;
         for (const CwNear& n : kerbside.near(x, z)) if (n.s->walk >= 1.2 && n.d <= n.s->half + n.s->walk + BED_REACH) ok = true;
-        if (const auto* l = c.areasIn.find(T.k); ok && l) for (const auto& a : *l) if ((a.kind == "grass" || a.kind == "park" || a.kind == "wood" || a.kind == "garden" || a.kind == "sand") && pointInFlatRing(a.ring, x, z)) { ok = false; break; }
+        if (const auto* l = c.areasIn.find(T.k); ok && l) for (const auto& a : *l) if ((a.kind == "grass" || (a.kind == "park" && (plantOld() || !kerbside.onPaving(x, z, BED_PARK))) || a.kind == "wood" || a.kind == "garden" || a.kind == "sand") && pointInFlatRing(a.ring, x, z)) { ok = false; break; }
         if (!ok) continue; }
       const double h = (double)((uint32_t)imul(toInt32(jsRound(x * 7 + z * 13)) ^ toInt32(0x9e3779b9), 0x85ebca6b) % 1000) / 1000;
       // (port) a third have the cast grille, some with its guard; the rest an open bed, planted here and there. San Francisco has beds only
@@ -337,7 +337,7 @@ inline void furnitureS10S11(City& c, TileBuild& T, FurnitureOut& F) {
   }
   // (port) the lawns' borders near the rider: a metre of ragged turf at a time (furniture_fine2.hpp turfEdge)
   if (const auto* l = c.areasIn.find(T.k); l && fine::collecting && !offFurniture && !plantOld()) {
-    const double tile = c.index["tile"].n; int made = 0; const auto lawn = [](const AreaIn& a) { return a.kind == "grass" || a.kind == "park" || a.kind == "garden"; };
+    const double tile = c.index["tile"].n; int made = 0; const auto lawn = [](const AreaIn& a) { return (a.kind == "grass" || a.kind == "garden") && !(a.surface && !a.surface->empty()) && !a.brick; };   // (a park's ring is often drawn as paving: no turf along it)
     const auto seam = [&](double a, double b) { return std::fabs(a - b) < 0.02 && std::fabs(a - std::round(a / tile) * tile) < 0.05; };   // the cut between two tiles is no border
     for (const AreaIn& a : *l) { if (!lawn(a)) continue; const auto r = unpackPoints(a.ring);
       for (size_t i = 0; i < r.size() && made < TURF_MOST; i++) { const auto &p = r[i], &q = r[(i + 1) % r.size()]; const double dx = q.x - p.x, dz = q.z - p.z, len = std::hypot(dx, dz); if (len < 0.4 || seam(p.x, q.x) || seam(p.z, q.z)) continue;

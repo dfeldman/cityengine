@@ -42,7 +42,7 @@ constexpr double CELL = 5, SLAB = 0.1;
 constexpr int GRIDS = 3; constexpr double GRID[GRIDS] = {1, 6, 36};
 
 struct Face { uint32_t mesh, t, own, seen; float n[3], area, lo[3], hi[3]; };   // seen: the last one that looked at it
-struct Count { double looks = 0; double fights = 0; long pairs = 0, faces = 0, gone = 0, moved = 0; double at[3] = {0, 0, 0}, worst = 0; };   // fights: m2 of overlap; at: the largest one
+struct Count { double looks = 0, quiet = 0; double fights = 0; long pairs = 0, faces = 0, gone = 0, moved = 0; double at[3] = {0, 0, 0}, worst = 0; };   // fights: m2 of overlap; quiet: those of faces that look alike, nothing to see (houses(.., true) only); at: the largest one
 inline int64_t down(double v) { const int64_t i = (int64_t)v; return i - (v < (double)i); }
 using Meshes = std::vector<MeshBuilder*>;
 
@@ -172,7 +172,7 @@ inline Count settleModel(MeshBuilder& m, bool keep) { const Count c = settle({&m
 /** the houses of a tile, all styles together: whose a face is, its foot and seed say (uvs2) */
 inline Count houses(std::map<std::string, MeshBuilder>& by, bool count = false) {
   std::vector<MeshBuilder*> ms; for (auto& kv : by) if (!kv.second.indices.empty()) ms.push_back(&kv.second); const auto own = [&](uint32_t m, uint32_t v) -> uint32_t { const auto& u = ms[m]->uvs2; if (u.size() < v * 2 + 2) return m; const uint64_t a = (uint64_t)(int64_t)std::llround(u[v * 2] * 512) * 0x9e3779b97f4a7c15ull ^ (uint64_t)(int64_t)std::llround((u[v * 2 + 1] - std::floor(u[v * 2 + 1])) * 65536) * 0xc2b2ae3d27d4eb4full; return (uint32_t)(a >> 32) | 1; };
-  if (!count) return settle(ms, false, own); Count c; std::vector<Face> F; fights(ms, F, c, own); return c;
+  if (!count) return settle(ms, false, own); Count c; std::vector<Face> F; for (const Pair& p : fights(ms, F, c, own)) if (alike(ms, F[p.a], F[p.b], true)) c.quiet += p.m2; return c;
 }
 
 /** a model's paving over the street's layers. `over(x, z)`: the ground there in the model's own height. Returns the square metres laid higher */
