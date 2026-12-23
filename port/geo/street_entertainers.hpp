@@ -3,6 +3,7 @@
 // The bake (Babylon BakedVertexAnimation of the avatarkit body per act), the thin-instance pools and the CPU clear-ground rays (clear/TriGrid: scene meshes) belong to the caller:
 // godot/src/entertainers_port.cpp. Line-by-line port, `// street-entertainers.ts:N` tags, TS names kept. Compile with -ffp-contract=off.
 #pragma once
+#include "tune.hpp"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -35,15 +36,15 @@ enum Kind { K_MIME = 0, K_JUGGLER, K_PAINTER, K_STATUE, K_SLACKLINE, K_UNICYCLE,
 constexpr int NKINDS = 7;
 
 // ---- tunables: placement (:53..)
-constexpr double MIN_AREA = 1500;       // :55
-constexpr double ACT_ODDS = 0.15;       // :56
-constexpr double EXTRA_PER_M2 = 8000;   // :57
+TUNE(double, MIN_AREA, 1500);       // :55
+TUNE(double, ACT_ODDS, 0.15);       // :56
+TUNE(double, EXTRA_PER_M2, 8000);   // :57
 constexpr double MAX_PER_PIECE = 2;     // :58
-constexpr double INSET = 4;             // :60
-constexpr double SPACING = 18;          // :61
-constexpr double HOT_SPACING = 10;      // :62
-constexpr double HOT_STEP = 1.5;        // :64
-constexpr double ROAD_CLEAR = 2.5;      // :66
+TUNE(double, INSET, 4);             // :60
+TUNE(double, SPACING, 18);          // :61
+TUNE(double, HOT_SPACING, 10);      // :62
+TUNE(double, HOT_STEP, 1.5);        // :64
+TUNE(double, ROAD_CLEAR, 2.5);      // :66
 // :68 WEIGHTS by region, in ACTS order
 inline const double* weightsOf(const std::string& region) {
   static const double paris[NACTS] = {3, 2, 1, 3, 0, 1};
@@ -52,24 +53,24 @@ inline const double* weightsOf(const std::string& region) {
 }
 // :73 CROWD (min, max) per act; :74 the arc
 inline const double CROWD[NACTS][2] = {{2, 5}, {3, 7}, {0, 2}, {1, 4}, {1, 4}, {3, 7}};
-constexpr double CROWD_R0 = 3.2, CROWD_R1 = 4.6, CROWD_ARC = 1.1;
+TUNE(double, CROWD_R0, 3.2); TUNE(double, CROWD_R1, 4.6); TUNE(double, CROWD_ARC, 1.1);
 constexpr double CLEAR_H = 0.35;        // :76
-constexpr double FLOOR_TOL = 1.2;       // :80 the ground near an act is the terrain within this of the act's floor, else that floor (floorAt)
+TUNE(double, FLOOR_TOL, 1.2);       // :80 the ground near an act is the terrain within this of the act's floor, else that floor (floorAt)
 constexpr double STAND_RISE = CLEAR_H, STAND_DROP = 0.6;   // :87 an onlooker's footing: its top surface at most this over / under the act's floor
-constexpr double RANGE = 140;           // :78
+TUNE(double, RANGE, 140);           // :78
 constexpr double REPICK = 15;           // :79
 
 // ---- tunables: look (:112..)
 inline const int FRAMES[NKINDS] = {24, 64, 48, 2, 16, 48, 16};   // :113, in Kind order (mime, juggler, painter, statue, slackline, unicycle, crowd)
-constexpr int CAP = 96;                                          // :114
+TUNE(int, CAP, 96);                                          // :114
 constexpr double PLINTH[3] = {0.34, 0.27, 0.34};                 // :116
-constexpr double EASEL_AT = 0.7;                                 // :117
-constexpr double GALLERY_AT = 1.5;                               // :118
-constexpr double SLACK_LEN = 6, SLACK_H = 0.45, SLACK_PACE = 0.45, WALK_PACE = 1.3;   // :120
-constexpr double UNI_WHEEL = 0.25, UNI_TURNS = 2, UNI_R = 3.2, UNI_LEAN = 0.09;      // :122
-constexpr double UNI_HUB = 0.78, UNI_CRANK = 0.17;               // :124
-constexpr double JUGGLE_RATE = 0.85, JUGGLE_H = 0.6;             // :126
-constexpr double BERET_UP = 0.2, BERET_R = 0.12;                 // :128
+TUNE(double, EASEL_AT, 0.7);                                 // :117
+TUNE(double, GALLERY_AT, 1.5);                               // :118
+TUNE(double, SLACK_LEN, 6); TUNE(double, SLACK_H, 0.45); TUNE(double, SLACK_PACE, 0.45); TUNE(double, WALK_PACE, 1.3);   // :120
+TUNE(double, UNI_WHEEL, 0.25); TUNE(double, UNI_TURNS, 2); TUNE(double, UNI_R, 3.2); TUNE(double, UNI_LEAN, 0.09);      // :122
+TUNE(double, UNI_HUB, 0.78); TUNE(double, UNI_CRANK, 0.17);               // :124
+TUNE(double, JUGGLE_RATE, 0.85); TUNE(double, JUGGLE_H, 0.6);             // :126
+TUNE(double, BERET_UP, 0.2); TUNE(double, BERET_R, 0.12);                 // :128
 
 // :130 palettes
 inline const Rgb SKINS[6] = {{0.96, 0.8, 0.69}, {0.92, 0.72, 0.58}, {0.82, 0.6, 0.45}, {0.66, 0.45, 0.32}, {0.48, 0.32, 0.22}, {0.36, 0.23, 0.16}};
@@ -528,7 +529,7 @@ inline bool standsOn(double floor, double top, double ground) {
 struct ClearResult { bool ok = true; double floor = 0; std::array<double, 9> tops{}; uint32_t drop = 0; };
 using TopFn = std::function<double(double x, double z, double lo, double hi)>;
 using PrepareFn = std::function<void(double x, double z, double reach)>;
-constexpr double CLEAR_RAY_UP = 30, CLEAR_RAY_LEN = 60, CLEAR_CUT = 3, CLEAR_RISE = 12;   // :866 ground + 30; Ray(..., 60); :896 ground - 3; :920 floor - y0 < 12
+TUNE(double, CLEAR_RAY_UP, 30); TUNE(double, CLEAR_RAY_LEN, 60); TUNE(double, CLEAR_CUT, 3); TUNE(double, CLEAR_RISE, 12);   // :866 ground + 30; Ray(..., 60); :896 ground - 3; :920 floor - y0 < 12
 inline ClearResult clear(Spot& s, const HeightFn& heightAt, const PrepareFn& prepare, const TopFn& topAt) {
   const double reach = reachOf(s.act);
   std::array<std::array<double, 2>, 9> pts; pts[0] = {0, 0};   // :862

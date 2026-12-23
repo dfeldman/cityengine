@@ -55,6 +55,20 @@ How bikenyc does it (read from its code; write our own, copy nothing). It simula
 - A car that has waited 50 s away from a light is removed when nobody sees it.
 | Traffic: green wave, calm start, filter gap, overtaking, yielding, stuck cars removed (both cities) | P | |
 | Signals: realistic heads. Paris: slim dark poles, near side, small repeater at eye level; SF: mast arms, black backplates, yellow-framed or green heads. Built by the traffic helper (geo/signal_heads.hpp); judge in the new light, by day and night | P | |
-| Shop interiors: a much better variety, high quality (owner, 2026-12-22: "looking a bit out of place" next to the new street). Several rooms per trade, real depth, own lamps, goods in the window, the new light's exposure by day, dusk, night | P | next free helper |
+| Shop interiors: a much better variety, high quality (owner, 2026-12-22: "looking a bit out of place" next to the new street). Several rooms per trade, real depth, own lamps, goods in the window, the new light's exposure by day, dusk, night | P | 138 rooms in (tools/shop-interiors, public/shop-interiors); seen by day and at night in both cities. Open: GPU cost not measured; the flat goods painted in SF's shopfront atlas stand in front of them |
 | Write-up: how the new rendering works and how its speed compares with the old one, with measured numbers (owner, 2026-12-22) | P | needs old/new frame times, same place, idle machine |
 | Switches for every costly part of the new light (mirrors, shadow size/reach, bounced light, scanned walls, rooms behind glass, lamps, leaves), with an iPhone preset (owner, 2026-12-22) | P | quality.h + options menu + engine TraceOptions; each measured on its own |
+| Numbers and feature flags in text files (port/tune/*.conf), read at start and again when saved; used by generic buildings, light, traffic, people… (owner, 2026-12-22) | P | geo/tune.hpp |
+| Front and back lights on the rider's bike at night, lighting the road (owner) | P | |
+| People sitting on café chairs look off: pose, height, feet (owner) | P | |
+
+## Asked for on 22 December, evening
+- Murals: 100 own pictures (tools/murals-gen.py on ml1, FLUX.2 klein; checked by eye, five redone), 28 of them abstract. Side walls beside a street front, or above a lower neighbour. Rates `murals.MURAL_RATE*` in tune/city.conf (first try was far too many). *Judgement: the painted wall's windows are covered; nobody will miss them.*
+- Rooms behind windows: every shop has one, a flat or an office only now and then (`shader.facade-material.OFFICE_ROOMS`, `HALL_ROOMS`, `shader.shop-interiors.SHOP_UPPER*`).
+- After dark a few windows flicker: televisions (`TV_SHARE`), fires (`FIRE_SHARE`).
+- Pont de Bir-Hakeim: statues never existed in our data (being made from photographs); reflections of its colonnade ran down to the river as black pillars (trace_grid.hpp: what stands on a deck ends there).
+- Heavy work goes to ml1: tools/ml1.sh (tests), /scratch/blender (rooms).
+- Statues of all the other custom bridges, the same way as Bir-Hakeim's (asked 22 December; after it). 
+- Real car bodies: 20 vehicles of the two downloaded packs (tools/cars, godot/src/cars_real.h, `carModels`): fire engine, ambulance, police car, yellow cab, garbage and tow trucks, buses in each city's colours. Every private car is a model; the generator (its proportions remeasured, `carkit::realShapes`) does vans, trucks and France's police and ambulances (the owner's idea, 22 December). *Credit Comrade1280 (CC BY 4.0) on the credits page.*
+- Far water at all times, and the far city from hilltops (`farmass_port.h` HILL_ON); the ocean runs to the horizon.
+- No two see-through rooms meet round a building's corner (`buildings.CORNER_CLEAR`); on landmark glass only two opposite sides have rooms.

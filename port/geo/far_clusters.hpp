@@ -4,6 +4,7 @@
 // Port-only: `minH` (default 0 = the TS) skips buildings under that height (quality.h farClusterMinH: mobile draws only the tall ones); the building's index in the hash stays
 // the file's own, so the survivors keep their looks.
 #pragma once
+#include "tune.hpp"
 #include <algorithm>
 #include <cmath>
 #include <string>
@@ -17,7 +18,7 @@ namespace geo {
 namespace farclusters {
 
 // far-clusters.ts:21 tunables, shared by every cluster
-constexpr double HEIGHT_X = 1.3, BOOST = 1.4, HAZE_MAX = 0.55, LIFT = 0, BAY = 3, STOREY = 3.6;
+TUNE(double, HEIGHT_X, 1.3); TUNE(double, BOOST, 1.4); TUNE(double, HAZE_MAX, 0.55); TUNE(double, LIFT, 0); TUNE(double, BAY, 3); TUNE(double, STOREY, 3.6);
 constexpr double TRIBUNE_CROWN = 14, CITY_HALL_CUPOLA = 16, CAMPANILE_SPIRE = 20, CAMPANILE_BELFRY = 10;
 
 struct Look { Rgb wall; std::string mat; };

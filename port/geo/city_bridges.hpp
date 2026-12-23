@@ -3,6 +3,7 @@
 // `decks:k` (building group, cartoonDeck). Golden: tests/city_bridges_test.cpp (config only-bridges).
 // TODO (J10, landmark covers): `coveredDecks`/`outsideCovers` (always empty without landmarks), `deckWalk` (filled by coverEdges).
 #pragma once
+#include "tune.hpp"
 #include <cmath>
 #include <functional>
 #include "city_roads.hpp"
@@ -11,7 +12,7 @@
 namespace geo {
 namespace br {
 
-constexpr double FIXED_ = 0;
+TUNE(double, FIXED_, 0);
 inline const Rgb ASPHALT{0.2, 0.2, 0.21};
 inline const Rgb PAVING_DEFAULT{0.6, 0.58, 0.54};
 inline const Rgb STONE_DEFAULT{0.72, 0.68, 0.6};
@@ -21,16 +22,16 @@ inline const Rgb UNDER{0.36, 0.35, 0.33};
 
 struct Frame { double x, z, y, nx, nz, s; };
 
-constexpr double LAND_END_DY = 0.4, LAND_END_SINK = 0.3;
-constexpr bool DECK_TRIM_ENDS_ONLY = true;
-constexpr double EMBANKMENT = 3.5;
-constexpr double WALK_POST_EVERY = 1.5, WALK_GLAZED_H = 2.6;
+TUNE(double, LAND_END_DY, 0.4); TUNE(double, LAND_END_SINK, 0.3);
+TUNE(bool, DECK_TRIM_ENDS_ONLY, true);
+TUNE(double, EMBANKMENT, 3.5);
+TUNE(double, WALK_POST_EVERY, 1.5); TUNE(double, WALK_GLAZED_H, 2.6);
 inline const Rgb WALK_GLASS{0.55, 0.68, 0.72};
 inline const Rgb WALK_IRON{0.17, 0.2, 0.19};
 constexpr double FOOT_SLAB_CLEAR = 1.2, FOOT_PIER_EVERY = 10;
-constexpr bool PLAIN_FOOT_RAILING = true; constexpr double FOOT_FASCIA = 0.45;
+TUNE(bool, PLAIN_FOOT_RAILING, true); constexpr double FOOT_FASCIA = 0.45;
 inline const Rgb FOOT_EDGE{0.3, 0.31, 0.3};
-constexpr double RAIL_BANK_SLOPE = 1.5, RAIL_BANK_MAX = 9;
+TUNE(double, RAIL_BANK_SLOPE, 1.5); TUNE(double, RAIL_BANK_MAX, 9);
 inline const Rgb TURF{0.2, 0.29, 0.15};
 
 // /Petite Ceinture|^Ligne d[e'’]|Raccordement|Coulée Verte/
@@ -635,11 +636,11 @@ inline void parisViaduct(MeshBuilder& out, const std::vector<Frame>& f, Terrain&
 
 // bridges.ts:~920 METRO
 namespace METRO {
-constexpr double twinMin = 2.0, twinMax = 6.0, outer = 2.25, span = 20, girderDepth = 1.05, rail = 1.15, panel = 1.25, girderT = 0.25;
-constexpr int pierEvery = 6; constexpr double pierLen = 1.7;
-constexpr double colR = 0.3, colTopR = 0.26; constexpr int colSides = 16;
-constexpr double plinthH = 0.9, plinthHalf = 0.45, capH = 0.35, capR = 0.44, abacusHalf = 0.5, line2Z = 1500;
-constexpr double stHalf = 36, stPlatform = 2.9, stWallIron = 1.1, stWallTop = 3.4, stRoof = 4.6, stRoofRise = 1.3;
+TUNE(double, twinMin, 2.0); TUNE(double, twinMax, 6.0); TUNE(double, outer, 2.25); TUNE(double, span, 20); TUNE(double, girderDepth, 1.05); TUNE(double, rail, 1.15); TUNE(double, panel, 1.25); TUNE(double, girderT, 0.25);
+TUNE(int, pierEvery, 6); constexpr double pierLen = 1.7;
+TUNE(double, colR, 0.3); TUNE(double, colTopR, 0.26); constexpr int colSides = 16;
+TUNE(double, plinthH, 0.9); TUNE(double, plinthHalf, 0.45); TUNE(double, capH, 0.35); TUNE(double, capR, 0.44); TUNE(double, abacusHalf, 0.5); TUNE(double, line2Z, 1500);
+TUNE(double, stHalf, 36); TUNE(double, stPlatform, 2.9); TUNE(double, stWallIron, 1.1); TUNE(double, stWallTop, 3.4); TUNE(double, stRoof, 4.6); TUNE(double, stRoofRise, 1.3);
 }
 struct MetroLook { Rgb iron, col, stone; };
 inline const MetroLook& metroLook(bool l2) {

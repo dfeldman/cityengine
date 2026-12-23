@@ -1,6 +1,7 @@
 #pragma once
 // street_rules.h — who may drive where and how thick traffic and people are (game.ts:1310-1435): the city's zones (ZoneProps.traffic / .crowd), and San Francisco's own rules:
 // Market Street without private cars, Sunset Dunes and passages with none, slow streets and service lanes with a few.
+#include "tune.hpp"
 #include <algorithm>
 #include <map>
 #include <memory>
@@ -13,7 +14,7 @@
 
 namespace gp::rules {
 using Edge = geo::ride::RideEdge;
-constexpr double MARKET_CAR_FREE_X = -490, SLOW_SHARE = 0.15, SERVICE_SHARE = 0.25, SLOW_OFF_M = 60;   // 10th Street, where Market Street's private cars end, in the city's metres
+TUNE(double, MARKET_CAR_FREE_X, -490); TUNE(double, SLOW_SHARE, 0.15); TUNE(double, SERVICE_SHARE, 0.25); TUNE(double, SLOW_OFF_M, 60);   // 10th Street, where Market Street's private cars end, in the city's metres
 inline geo::Point middle(const Edge& e) { return e.points[e.points.size() / 2]; }
 /** game.ts:1308 zoneProp: the factor of the first zone, highest priority first, that holds a point */
 inline std::function<double(geo::Point)> zoneProp(const geo::Json& index, const char* key) {

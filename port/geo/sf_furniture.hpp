@@ -3,6 +3,7 @@
 // (LAMP_LIGHTS carried); sfMast(reach) is a memoised Model; signalFor returns the stable Model of the chosen post/mast/paris model.
 // Golden: golden/us-furniture.ts, test tests/us_furniture_test.cpp.
 #pragma once
+#include "tune.hpp"
 #include <optional>
 #include <string>
 #include <vector>
@@ -15,15 +16,15 @@ namespace geo {
 // ============================== sf/street-lights.ts ==============================
 namespace sfl {
 // street-lights.ts:17-27 tunables
-constexpr double HEAD_LEN = 0.72, HEAD_W = 0.32, HEAD_T = 0.12;
+TUNE(double, HEAD_LEN, 0.72); TUNE(double, HEAD_W, 0.32); TUNE(double, HEAD_T, 0.12);
 inline const Rgb HEAD_GREY = {0.46, 0.48, 0.5};
 inline const Rgb HEAD_TOP = {0.56, 0.58, 0.6};
 inline const Rgb LENS = {0.98, 0.9, 0.76};
 inline const Rgb GALV = {0.52, 0.54, 0.56};
 inline const Rgb CONCRETE = {0.66, 0.66, 0.64};
 inline const Rgb STEEL = {0.54, 0.56, 0.58};
-constexpr int ARM_SIDES = 5;
-constexpr double HEAD_DROP = 0.04;
+TUNE(int, ARM_SIDES, 5);
+TUNE(double, HEAD_DROP, 0.04);
 // street-lights.ts:32
 inline const std::array<std::array<double, 2>, 8> SEC = {{{-0.85, -1}, {0.85, -1}, {1, -0.35}, {0.78, 0.55}, {0.3, 1}, {-0.3, 1}, {-0.78, 0.55}, {-1, -0.35}}};
 // street-lights.ts:34
@@ -78,8 +79,8 @@ inline std::vector<V3> armPath(double x0, double y0, double len, double rise, do
 }
 
 // street-lights.ts:100-111
-constexpr double POLE_R = 0.125;
-constexpr double COBRA_ARM_Y = 8.3, COBRA_ARM_LEN = 2.2, COBRA_ARM_RISE = 0.34;
+TUNE(double, POLE_R, 0.125);
+TUNE(double, COBRA_ARM_Y, 8.3); TUNE(double, COBRA_ARM_LEN, 2.2); TUNE(double, COBRA_ARM_RISE, 0.34);
 inline const V3 COBRA_ON_POLE_LIGHT = [] {
   const double x = -POLE_R - COBRA_ARM_LEN;
   return V3{x - sfl::HEAD_LEN * 0.5, COBRA_ARM_Y + COBRA_ARM_RISE + 0.01 - sfl::HEAD_DROP - sfl::HEAD_T / 2 * 1.0 - 0.003, 0};
@@ -134,7 +135,7 @@ inline const Rgb DRAGON_PAINT = {0.09, 0.2, 0.14};
 inline const Rgb GILT = {0.86, 0.66, 0.2};
 inline const Rgb ROOF_RED = {0.62, 0.1, 0.08};
 inline const Rgb AMBER = {1.0, 0.82, 0.5};
-constexpr double DRAGON_POLE_H = 3.9, DRAGON_TURNS = 2.25, DRAGON_Y0 = 0.9, DRAGON_Y1 = 3.5, DRAGON_COIL_R = 0.17;
+TUNE(double, DRAGON_POLE_H, 3.9); TUNE(double, DRAGON_TURNS, 2.25); TUNE(double, DRAGON_Y0, 0.9); TUNE(double, DRAGON_Y1, 3.5); TUNE(double, DRAGON_COIL_R, 0.17);
 constexpr int DRAGON_PTS = 13;
 }  // namespace sfl
 
@@ -181,21 +182,21 @@ inline const Model dragonLampM{"dragonLamp", [](MeshBuilder& o) { dragonLamp(o);
 
 // ============================== signal-models.ts ==============================
 // signal-models.ts:25-61 tunables
-constexpr double LENS_DY = 0.29, LENS_R = 0.1, LENS_Z = 0.121;
-constexpr double VISOR_DEPTH = 0.2, VISOR_WRAP = 0.75;
-constexpr double SF_MAST_MIN_HALF = 5.5;
+TUNE(double, LENS_DY, 0.29); TUNE(double, LENS_R, 0.1); TUNE(double, LENS_Z, 0.121);
+TUNE(double, VISOR_DEPTH, 0.2); TUNE(double, VISOR_WRAP, 0.75);
+TUNE(double, SF_MAST_MIN_HALF, 5.5);
 inline const Rgb SF_POLE = {0.3, 0.31, 0.32};
 inline const Rgb SF_HEAD = {0.07, 0.075, 0.08};
 inline const Rgb SF_BACKPLATE = {0.05, 0.05, 0.055};
 inline const std::optional<Rgb> SF_BORDER = Rgb{0.85, 0.72, 0.18};
-constexpr double SF_POST_HEIGHT = 3.7, SF_POST_HEAD_Y = 3.15, SF_MAST_POLE_HEAD_Y = 3.3;
-constexpr double US_PED_Y = 2.55, US_PED_HALF = 0.2;
+TUNE(double, SF_POST_HEIGHT, 3.7); TUNE(double, SF_POST_HEAD_Y, 3.15); TUNE(double, SF_MAST_POLE_HEAD_Y, 3.3);
+TUNE(double, US_PED_Y, 2.55); TUNE(double, US_PED_HALF, 0.2);
 inline const Rgb PARIS_POST = {0.15, 0.17, 0.16};
 inline const Rgb PARIS_HEAD = {0.06, 0.065, 0.07};
-constexpr double PARIS_HEAD_Y = 2.6, PARIS_HEAD_SCALE = 0.8;
+TUNE(double, PARIS_HEAD_Y, 2.6); TUNE(double, PARIS_HEAD_SCALE, 0.8);
 inline const V3 PARIS_REPEATER = {0.14, 1.55, 0.05};
-constexpr double PARIS_REPEATER_SCALE = 0.35;
-constexpr double FR_PED_Y = 2.0, FR_PED_DY = 0.13, FR_PED_R = 0.085;
+TUNE(double, PARIS_REPEATER_SCALE, 0.35);
+TUNE(double, FR_PED_Y, 2.0); TUNE(double, FR_PED_DY, 0.13); TUNE(double, FR_PED_R, 0.085);
 
 // signal-models.ts:~87 — A lamp set, in the model's frame (kind 'traffic' | 'ped'; look "us" | "fr" | "" for undefined)
 struct Lamp { std::string kind; std::string look; double scale = 1, facing = 0; std::vector<V3> at; };

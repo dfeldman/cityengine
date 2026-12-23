@@ -2,6 +2,7 @@
 // `// roses.ts:N`; Math.sin/cos/hypot/round per js_trig.hpp / jsnum.hpp. Builders are `void name(MeshBuilder&, ...)`. `y(x, z)` the bed top's height.
 // Golden: golden/roses.ts; test: tests/roses_test.cpp.
 #pragma once
+#include "tune.hpp"
 #include <cmath>
 #include <functional>
 #include "landmarks/models.hpp"
@@ -31,7 +32,7 @@ inline const std::array<Rgb, 13> ROSE_VARIETIES = {{  // roses.ts:66
   {0.45, 0.22, 0.42}, {0.55, 0.06, 0.26}, {0.75, 0.6, 0.45}}};
 inline const Rgb ROSE_LEAF{0.035, 0.085, 0.03}, STEM{0.1, 0.085, 0.05}, TRELLIS{0.03, 0.07, 0.05};  // :71-74
 inline const double FOLIAGE = surfaceTag("foliage"), BLOSSOM = surfaceTag("blossom");  // :76-77
-constexpr double FIXED = 0;
+TUNE(double, FIXED, 0);
 
 inline double roseNoise(double a, double b) {  // :80
   const double v = jsSin(a * 12.9898 + b * 78.233) * 43758.5453;

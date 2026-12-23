@@ -3,6 +3,7 @@
 // the maths runs in doubles through js_trig / js_atrig (V8's sin, cos, atan2, acos, asin). Names and structure follow the TS; every rnd() call keeps its JS order.
 // Golden: golden/critters.ts (critterkit's geometry, poses, Group behaviour, and render/critters.ts's own site decisions over a synthetic city), test tests/critters_test.cpp.
 #pragma once
+#include "tune.hpp"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -61,10 +62,10 @@ using CritterGeometry = std::array<PartGeometry, P_COUNT>;
 using V3 = std::array<double, 3>;
 
 constexpr int BODY_SEG = 14, BODY_RINGS = 10, HEAD_SEG = 12, HEAD_RINGS = 8, LATHE_SEG = 8, EAR_GRID[2] = {4, 6};
-constexpr double BODY_REACH = 0.6, HIP_TAPER = 0.18;
+TUNE(double, BODY_REACH, 0.6); TUNE(double, HIP_TAPER, 0.18);
 constexpr double SHOULDER[3] = {0.5, -0.35, 0.3}, HIP[3] = {0.55, -0.15, -0.3};
 constexpr double NECK_BASE[2] = {0.35, 0.72}, TAIL_ROOT[2] = {0.4, -0.9};
-constexpr double FRONT_STRAIGHT = 0.94, HIND_STRAIGHT = 0.84, TIP_ROOT = 0.45, TIP_BUSH = 0.25;
+TUNE(double, FRONT_STRAIGHT, 0.94); TUNE(double, HIND_STRAIGHT, 0.84); TUNE(double, TIP_ROOT, 0.45); TUNE(double, TIP_BUSH, 0.25);
 
 struct Dims {
   double L = 0; V3 chest{}; double chestZ = 0; V3 hips{}; double hipsZ = 0; V3 neckAt{}; double neckLen = 0, neckR = 0, headR = 0; V3 earAt{}, shoulder{}, hip{};
@@ -169,7 +170,7 @@ inline double blobs(double x, double y, double z, double seed) {
 }
 }  // namespace gm
 
-constexpr double MOTTLE = 0.05, PATCH_EDGE = 0.1;
+TUNE(double, MOTTLE, 0.05); TUNE(double, PATCH_EDGE, 0.1);
 // geometry.ts:154 buildCritter
 inline CritterGeometry buildCritter(const CritterSpec& spec) {
   using namespace gm;
@@ -343,15 +344,15 @@ struct Pose {
   double x = 0, y = 0, z = 0, heading = 0, surface = 0, spin = 0; GaitName gait = GaitName::walk; double phase = 0, stride = 0, move = 0, lift = 0, pitch = 0;
   double crouch = 0, sit = 0, up = 0, lie = 0, sniff = 0, look = 0, lookUp = 0, chew = 0, groom = 0, dig = 0, ears = 0, earTurn = 0, tailUp = 0, tailWave = 0, air = 0, clock = 0, size = 1;
 };
-constexpr double STRIDE_GROW = 0.45;
+TUNE(double, STRIDE_GROW, 0.45);
 // pose.ts:90 the distance a cycle of this gait covers at v (m)
 inline double strideFor(const CritterSpec& spec, GaitName gait, double v) {
   const Gait& g = *spec.gait(gait);
   return g.cycle * spec.length * std::pow(std::max(0.2, v / g.speed), STRIDE_GROW);
 }
-constexpr double CROUCH_DROP = 0.38, SIT_HIPS = 1.1, SIT_RUMP = 0.92, SIT_HIP_Y = 0.6, SIT_HOCK = 0.3, UP_HIP_Y = 0.55, SIT_NECK = 0.55, SNIFF_Y = 0.65, CHEW_NOD = 0.12, CHEW_HZ = 5;
-constexpr double EAR_PRICK = 0.3, EAR_FLAT = 1.25, EAR_SPLAY = 0.5, TAIL_HZ = 1.4, TAIL_LAG = 0.9, TAIL_LIFT_STEP = 0.2;
-constexpr int TAIL_LIFT_TRIES = 8;
+TUNE(double, CROUCH_DROP, 0.38); TUNE(double, SIT_HIPS, 1.1); TUNE(double, SIT_RUMP, 0.92); TUNE(double, SIT_HIP_Y, 0.6); TUNE(double, SIT_HOCK, 0.3); TUNE(double, UP_HIP_Y, 0.55); TUNE(double, SIT_NECK, 0.55); TUNE(double, SNIFF_Y, 0.65); TUNE(double, CHEW_NOD, 0.12); TUNE(double, CHEW_HZ, 5);
+TUNE(double, EAR_PRICK, 0.3); TUNE(double, EAR_FLAT, 1.25); TUNE(double, EAR_SPLAY, 0.5); TUNE(double, TAIL_HZ, 1.4); TUNE(double, TAIL_LAG, 0.9); TUNE(double, TAIL_LIFT_STEP, 0.2);
+TUNE(int, TAIL_LIFT_TRIES, 8);
 constexpr double TOE_FWD = 0.85, SWING_FLEX = 0.55, HANDS[2] = {0.5, 0.42}, LEAP_FRONT[2] = {0.55, 0.7}, LEAP_HIND[2] = {0.45, -0.75}, DIG_REACH = 0.3, DIG_HZ = 6;
 constexpr double LEGS_SIDE[4] = {-1, 1, -1, 1};
 constexpr bool LEGS_FRONT[4] = {true, true, false, false};
@@ -909,7 +910,7 @@ class Group {
 };
 
 // ============================================================ draw.ts (the bookkeeping: each species' per-part matrices and colours, written every frame)
-constexpr int START_CAP = 8;
+TUNE(int, START_CAP, 8);
 struct Kind { const CritterSpec* spec = nullptr; Dims dims; std::vector<float> mats[P_COUNT]; std::vector<float> colors; int cap = 0; int n = 0; };
 class Drawer {
  public:
@@ -951,12 +952,12 @@ class Drawer {
 inline const CritterSpec* preset(const std::string& key);   // defined in critters_presets.hpp (generated)
 inline const std::vector<std::pair<std::string, double>>& catCoats();   // likewise
 enum class Site { street, park, forest, scrub };
-constexpr double CELL = 140;
+TUNE(double, CELL, 140);
 constexpr double CHANCE[4] = {0.35, 0.65, 0.85, 0.75};
 constexpr int GROUPS_LO[4] = {1, 1, 1, 1}, GROUPS_HI[4] = {2, 3, 3, 2};
-constexpr double ACTIVE = 130, FORGET = 380, DRAW = 75, GROW = 10, MIN_WALK = 1.6, KERB = 0.3, WALL = 0.3, ROAD_CLEAR = 3, SQUIRREL_TREE = 35, SQUIRREL_BARE = 0.35, TRUNK_R = 0.12, TRUNK_K = 0.012;
-constexpr double WORLD_PAD = 10, BRIDGE_OFF = 1.5, APART = 25;
-constexpr int SITE_TRIES = 16, COLONY_TRIES = 40;
+TUNE(double, ACTIVE, 130); TUNE(double, FORGET, 380); TUNE(double, DRAW, 75); TUNE(double, GROW, 10); TUNE(double, MIN_WALK, 1.6); TUNE(double, KERB, 0.3); TUNE(double, WALL, 0.3); TUNE(double, ROAD_CLEAR, 3); TUNE(double, SQUIRREL_TREE, 35); TUNE(double, SQUIRREL_BARE, 0.35); TUNE(double, TRUNK_R, 0.12); TUNE(double, TRUNK_K, 0.012);
+TUNE(double, WORLD_PAD, 10); TUNE(double, BRIDGE_OFF, 1.5); TUNE(double, APART, 25);
+TUNE(int, SITE_TRIES, 16); TUNE(int, COLONY_TRIES, 40);
 using Weights = std::vector<std::pair<std::string, double>>;   // insertion order matters (Object.entries)
 inline bool isSquirrel(const std::string& k) { return k == "squirrelSF" || k == "squirrelParis"; }
 /** critters.ts:82 WEIGHTS[region][site] */

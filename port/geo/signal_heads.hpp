@@ -3,6 +3,7 @@
 // tunnel visors, a backplate, the 16-inch countdown head and the push button. One model per kind in the tile's furniture mesh (no draw call of its own); the lit lenses are lamps_port.h's.
 // On with `fineSignals = true` (ride_port.cpp); off = the TS's models, which the goldens are made of. Included by sf_furniture.hpp. Picture: tests/signal_sheet.cpp
 #pragma once
+#include "tune.hpp"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -14,11 +15,11 @@ namespace sgf {
 // ---- tunables (m)
 struct HeadSize { double lens, dy, hx, hz, chamfer, visor; };                    // lens radius, between lens middles, half width, half depth, the housing's rounding, the visor's length at the top
 constexpr HeadSize US12{0.142, 0.352, 0.172, 0.105, 0.035, 0.27}, FR200{0.098, 0.255, 0.132, 0.085, 0.032, 0.17}, FR_SMALL{0.036, 0.094, 0.05, 0.036, 0.013, 0.05};
-constexpr int LENS_SIDES = 12, VISOR_SEGS = 8, POLE_SIDES = 10;
-constexpr double DOME = 0.16, GAP = 0.004, LAMP_OUT = 0.006, QUAD_R = 0.105;     // the lens' bulge (of its radius); between the sections; the lit quad before the lens; lamps_port.h's LIGHT_R
+TUNE(int, LENS_SIDES, 12); TUNE(int, VISOR_SEGS, 8); TUNE(int, POLE_SIDES, 10);
+TUNE(double, DOME, 0.16); TUNE(double, GAP, 0.004); TUNE(double, LAMP_OUT, 0.006); TUNE(double, QUAD_R, 0.105);     // the lens' bulge (of its radius); between the sections; the lit quad before the lens; lamps_port.h's LIGHT_R
 constexpr double VISOR_OPEN = 128 * M_PI / 180;                                  // the tunnel visor goes this far down either side
-constexpr double ARM_Y = 5.75, ARM_RISE = 0.35, ARM_FOOT = 5.05, MAST_TOP = 5.6, POST_TOP = 3.95, SF_HEAD_POST_Y = 3.2, SF_PED = 0.232, SF_PED_AT = 2.42, SF_BUTTON_Y = 1.07;
-constexpr double FR_TOP = 3.12, FR_HEAD = 2.6, FR_EYE = 1.55, FR_PED = 2.02, FR_PED_D = 0.118, FR_PED_LENS = 0.1;
+TUNE(double, ARM_Y, 5.75); TUNE(double, ARM_RISE, 0.35); TUNE(double, ARM_FOOT, 5.05); TUNE(double, MAST_TOP, 5.6); TUNE(double, POST_TOP, 3.95); TUNE(double, SF_HEAD_POST_Y, 3.2); TUNE(double, SF_PED, 0.232); TUNE(double, SF_PED_AT, 2.42); TUNE(double, SF_BUTTON_Y, 1.07);
+TUNE(double, FR_TOP, 3.12); TUNE(double, FR_HEAD, 2.6); TUNE(double, FR_EYE, 1.55); TUNE(double, FR_PED, 2.02); TUNE(double, FR_PED_D, 0.118); TUNE(double, FR_PED_LENS, 0.1);
 inline const Rgb STEEL{0.42, 0.44, 0.45}, STEEL_DARK{0.27, 0.28, 0.29}, BLACK{0.045, 0.048, 0.05}, INSIDE{0.018, 0.018, 0.02}, YELLOW{0.66, 0.40, 0.035}, BORDER{0.9, 0.74, 0.12}, FR_POLE{0.115, 0.15, 0.135}, FR_HOUSING{0.04, 0.047, 0.045}, PLATE{0.82, 0.82, 0.8};
 inline const Rgb UNLIT[3] = {{0.17, 0.022, 0.02}, {0.2, 0.115, 0.016}, {0.015, 0.115, 0.065}};
 

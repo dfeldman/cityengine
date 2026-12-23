@@ -9,6 +9,7 @@
 //    bike is on after a person has ridden it (`seat`); off the streets a way back is looked for on the ground (`search`).
 // Frame: x east, z north, y up, metres; heading 0 = +z, growing to +x (right); lean and curvature here are positive to the right.
 #include <algorithm>
+#include "../tune.hpp"
 #include <cmath>
 #include <functional>
 #include <optional>
@@ -24,39 +25,40 @@ namespace geo {
 namespace ride {
 
 // ---- the bike
-constexpr double BIKE_BASE = 1.02, WHEEL_R = 0.342;        // metres between the axles; the wheel
-constexpr double CG_BEHIND_FRONT = 0.70, CG_HIGH = 0.80;   // the weight with the rider back and low under braking: goes over the bars at CG_BEHIND_FRONT / CG_HIGH = 0.87 g
-constexpr double MU_DRY = 0.92, WET_PART = 0.60;           // tyre grip; what rain leaves of it
-constexpr double MU_COBBLES = 0.78, MU_GRAVEL = 0.62, MU_GRASS = 0.55;   // parts of it on other ground
-constexpr double BRAKE_BUILD_S = 0.25, BRAKE_LET_GO_S = 0.12;   // seconds for the brakes to bite fully, and to let go
-constexpr double BRAKE_FRONT = 0.75, BRAKE_REAR = 0.35;    // g, both levers pulled right in
-constexpr double FEATHER = 0.95, SLIDE_PART = 0.8;         // the front is eased this near its grip; a locked tyre's share of its grip
-constexpr double AIR_K = 0.5 * 1.225 * 0.36 / 84;          // drag over mass (ride_model.hpp RideConfig)
-constexpr double LEAN_MOST = 0.66, LEAN_K = 60, LEAN_D = 14;    // radians; the lean's spring
-constexpr double TIGHTEST = 1 / 1.7, WALK_V = 1.4, LEAN_V = 3.0;   // 1/m, bars right over; under WALK_V the bars steer, over LEAN_V the lean does
-constexpr double COBBLE_BUMP = 0.007;                      // metres
-constexpr double KERB_LOSS = 0.9, STEP_MOST = 0.32, SEAM = 0.16, DROP_MOST = 1.5;   // speed lost per metre of kerb climbed; higher is a wall; (a street's own pieces do not always meet: STEP_STREET, taken as a slope from SEAM up); deeper has a rail or is not ridden off
-constexpr double HOP_LEAST = 1.7, HOP_MOST = 3.1, HOP_CROUCH_S = 0.35;     // m/s upwards, by how long the hop was held back
-constexpr double DIVE = 0.07, DIVE_K = 90, DIVE_D = 13, BOB_K = 150, BOB_D = 14;   // radians a g; the springs of the arms and legs
+TUNE(double, BIKE_BASE, 1.02); TUNE(double, WHEEL_R, 0.342);   // metres between the axles; the wheel
+TUNE(double, CG_BEHIND_FRONT, 0.70); TUNE(double, CG_HIGH, 0.80);   // the weight with the rider back and low under braking: goes over the bars at CG_BEHIND_FRONT / CG_HIGH = 0.87 g
+TUNE(double, MU_DRY, 0.92); TUNE(double, WET_PART, 0.60);   // tyre grip; what rain leaves of it
+TUNE(double, MU_COBBLES, 0.78); TUNE(double, MU_GRAVEL, 0.62); TUNE(double, MU_GRASS, 0.55);   // parts of it on other ground
+TUNE(double, BRAKE_BUILD_S, 0.25); TUNE(double, BRAKE_LET_GO_S, 0.12);   // seconds for the brakes to bite fully, and to let go
+TUNE(double, BRAKE_FRONT, 0.75); TUNE(double, BRAKE_REAR, 0.35);   // g, both levers pulled right in
+TUNE(double, FEATHER, 0.95); TUNE(double, SLIDE_PART, 0.8);   // the front is eased this near its grip; a locked tyre's share of its grip
+constexpr double AIR_K = 0.5 * 1.225 * 0.36 / 84;   // drag over mass (ride_model.hpp RideConfig)
+TUNE(double, LEAN_MOST, 0.66); TUNE(double, LEAN_K, 60); TUNE(double, LEAN_D, 14);   // radians; the lean's spring
+TUNE(double, TIGHTEST, 0.588); TUNE(double, WALK_V, 1.4); TUNE(double, LEAN_V, 3.0);   // 1/m, bars right over; under WALK_V the bars steer, over LEAN_V the lean does
+TUNE(double, COBBLE_BUMP, 0.007);   // metres
+TUNE(double, KERB_LOSS, 0.9); TUNE(double, STEP_MOST, 0.32); TUNE(double, SEAM, 0.16); TUNE(double, DROP_MOST, 1.5);   // speed lost per metre of kerb climbed; higher is a wall; (a street's own pieces do not always meet: STEP_STREET, taken as a slope from SEAM up); deeper has a rail or is not ridden off
+TUNE(double, HOP_LEAST, 1.7); TUNE(double, HOP_MOST, 3.1); TUNE(double, HOP_CROUCH_S, 0.35);   // m/s upwards, by how long the hop was held back
+TUNE(double, DIVE, 0.07); TUNE(double, DIVE_K, 90); TUNE(double, DIVE_D, 13); TUNE(double, BOB_K, 150); TUNE(double, BOB_D, 14);   // radians a g; the springs of the arms and legs
 // ---- walls
-constexpr double BODY_R = 0.28, SWEEP = 0.12;              // three circles along the bike; the longest step between two looks
-constexpr double HEAD_ON = 0.70, REBOUND = 0.15, SCRAPE = 0.35;   // sine of the angle from which a wall stops the bike; what comes back; the friction along it
-constexpr double FALL_AT = 4.5, SHOVE_AT = 2.5, SHOVED_S = 3;                            // m/s into a wall: over it goes
+TUNE(double, BODY_R, 0.28); TUNE(double, SWEEP, 0.12);   // three circles along the bike; the longest step between two looks
+TUNE(double, HEAD_ON, 0.70); TUNE(double, REBOUND, 0.15); TUNE(double, SCRAPE, 0.35);   // sine of the angle from which a wall stops the bike; what comes back; the friction along it
+TUNE(double, FALL_AT, 4.5); TUNE(double, SHOVE_AT, 2.5); TUNE(double, SHOVED_S, 3);   // m/s into a wall: over it goes
 // ---- the hands
-constexpr double HANDS_OFF_S = 2.5, HANDS_EASE_S = 0.8, BARS_IN = 5, BARS_BACK = 7;   // seconds to the bike's own steering, and into it; the bars' speed, 1/s
-constexpr double PERSON_LEAN = 0.55, PIVOT = 1.5;           // radians at full steering; rad/s, a foot down and the bike turned round it
+TUNE(double, HANDS_OFF_S, 2.5); TUNE(double, HANDS_EASE_S, 0.8); TUNE(double, BARS_IN, 5); TUNE(double, BARS_BACK, 7);   // seconds to the bike's own steering, and into it; the bars' speed, 1/s
+TUNE(double, BARS_DRAWN, 0.3); TUNE(double, PERSON_LEAN, 0.55); TUNE(double, PIVOT, 1.5);   // radians at full steering; rad/s, a foot down and the bike turned round it
 // ---- steering itself
-constexpr double LOOK_S = 0.95, LOOK_LEAST = 3.2, LOOK_MOST = 13, LOOK_STEP = 1.5, PILOT_SIDE = 2.6;   // the point chased: seconds and metres ahead; m/s2 sideways it takes
-constexpr double FAR_OFF = 3.5, NAV_WAIT = 9;               // metres from its line: look again where the streets are; behind the Navigator: set it down again
-constexpr double STUCK_S = 1.6, BACK_S = 1.3, BACK_V = 0.9, UNSTUCK_M = 8; constexpr int SEARCH_AFTER = 2, WALK_AFTER = 5; constexpr double WALK_S = 5, JOIN_V = 3.4, JOIN_MOST_S = 40, RESCUE_S = 45, STEEPEST = 0.32, OFF_LEVEL = 1.3, LIFT_V = 3, CIRCLED = 9;
-constexpr double SEARCH_CELL = 1.0; constexpr int SEARCH_NEAR = 40, SEARCH_FAR = 110;   // cells either way
-constexpr double ROUND_R = 0.5, ROUND_MOST = 5, SEE_S = 1.5, PASS_R = 0.75, WAIT_S = 4, STOP_G = 3.2;               // metres kept from what stands in the way, and how far aside it goes for it
-constexpr double LEVEL_GAP = 2.2;                          // metres: a street further over or under is another level
+TUNE(double, LOOK_S, 0.95); TUNE(double, LOOK_LEAST, 3.2); TUNE(double, LOOK_MOST, 13); TUNE(double, LOOK_STEP, 1.5); TUNE(double, PILOT_SIDE, 2.6);   // the point chased: seconds and metres ahead; m/s2 sideways it takes
+TUNE(double, FAR_OFF, 3.5); TUNE(double, NAV_WAIT, 9);   // metres from its line: look again where the streets are; behind the Navigator: set it down again
+TUNE(double, STUCK_S, 1.6); TUNE(double, BACK_S, 1.3); TUNE(double, BACK_V, 0.9); TUNE(double, UNSTUCK_M, 8); TUNE(int, SEARCH_AFTER, 2); TUNE(int, WALK_AFTER, 5); TUNE(double, WALK_S, 5); TUNE(double, JOIN_V, 3.4); TUNE(double, JOIN_MOST_S, 40); TUNE(double, RESCUE_S, 45); TUNE(double, STEEPEST, 0.32); TUNE(double, SHAFT, 1); TUNE(double, SUNK, 1); TUNE(double, SUNK_S, 0.3); TUNE(double, TRAP_S, 0.5); TUNE(double, OFF_LEVEL, 1.3); TUNE(double, LIFT_V, 3); TUNE(double, CIRCLED, 9);
+TUNE(double, SEARCH_CELL, 1.0); constexpr int SEARCH_NEAR = 40, SEARCH_FAR = 110;   // cells either way
+TUNE(double, ROUND_R, 0.5); TUNE(double, ROUND_MOST, 5); TUNE(double, SEE_S, 1.5); TUNE(double, PASS_R, 0.75); TUNE(double, WAIT_S, 4); TUNE(double, STOP_G, 3.2);   // metres kept from what stands in the way, and how far aside it goes for it
+TUNE(double, LEVEL_GAP, 2.2);   // metres: a street further over or under is another level
 
 // ---- the camera: 0 the rider's eyes, 1 close behind, 2 far behind
 struct CamRig { double back, up, ahead, aim; };
-constexpr CamRig CAM_CLOSE{3.4, 1.95, 7, 1.45}, CAM_FAR{7.5, 3.5, 9, 1.9};
-constexpr double CAM_CLEAR_S = 2, CAM_CLEAR_MOST_S = 30, CAM_FORGET_S = 60, CAM_EASE = 3.2, CAM_BLOCK_S = 0.12, CAM_PROBE = 0.35, CAM_SKIN = 0.35, CAM_HEAD = 1.5, CAM_TIGHT = 1.1;
+inline CamRig CAM_CLOSE{3.4, 1.95, 7, 1.45}, CAM_FAR{7.5, 3.5, 9, 1.9};
+TUNE_AT(CAM_CLOSE, back); TUNE_AT(CAM_CLOSE, up); TUNE_AT(CAM_CLOSE, ahead); TUNE_AT(CAM_CLOSE, aim); TUNE_AT(CAM_FAR, back); TUNE_AT(CAM_FAR, up); TUNE_AT(CAM_FAR, ahead); TUNE_AT(CAM_FAR, aim);   // the close view and the far one: metres behind, up, how far ahead it looks and how high
+TUNE(double, CAM_CLEAR_S, 2); TUNE(double, CAM_CLEAR_MOST_S, 30); TUNE(double, CAM_FORGET_S, 60); TUNE(double, CAM_EASE, 3.2); TUNE(double, CAM_BLOCK_S, 0.12); TUNE(double, CAM_PROBE, 0.35); TUNE(double, CAM_SKIN, 0.35); TUNE(double, CAM_HEAD, 1.5); TUNE(double, CAM_TIGHT, 1.1);
 
 struct MovingBox { sim::Box box; double vx = 0, vz = 0; };
 struct Passer { double x = 0, z = 0, vx = 0, vz = 0; };
@@ -65,7 +67,7 @@ struct FreeHit { double speed = 0; int side = 1; bool vehicle = false; };
 /** the view that is fit to be seen: the chosen one or a closer one, back to it when it has been clear for a while */
 class FreeCamera {
  public:
-  int chosen = 2, view = 2; long switches = 0; double blockedS = 0, insideS = 0;
+  int chosen = 2, view = 2; long switches = 0; double blockedS = 0, insideS = 0, headS = 0;   /* headS: his own head in the leaves: no view is better */ 
   double heading = 0, blend = 1, y = 0, side = 0, aimY = 0; bool set = false;
   Vec3 eye, target;
   static bool open(FreeWorld& w, const Vec3& a, const Vec3& b, double* upTo = nullptr) {   // from a to b, the end with some air round it
@@ -76,7 +78,7 @@ class FreeCamera {
   void step(double dt, FreeWorld& w, Point at, double groundY, double bikeHeading, double aheadY) {
     if (!set) { heading = bikeHeading; y = groundY; aimY = aheadY; view = chosen; blend = chosen == 2 ? 1 : 0; set = true; }
     heading += wrap(bikeHeading - heading) * std::min(1.0, dt * 4.5); y += (groundY - y) * std::min(1.0, dt * 6); aimY += (aheadY - aimY) * std::min(1.0, dt * 6); if (std::fabs(groundY - y) > 3) y = groundY;
-    const double fx = std::sin(heading), fz = std::cos(heading); Vec3 head{at.x, y + CAM_HEAD, at.z}; for (int i = 0; i < 5 && w.blocks(head.x, head.y, head.z); i++) head.y += 0.4;   // (climbing out of a step in the ground)
+    const double fx = std::sin(heading), fz = std::cos(heading); Vec3 head{at.x, y + CAM_HEAD, at.z}; for (int i = 0; i < 5 && w.blocks(head.x, head.y, head.z); i++) head.y += 0.4; const bool headIn = w.blocks(head.x, head.y, head.z); if (headIn) { head.y = y + CAM_HEAD; headS += dt; }   // (climbing out of a step in the ground)
     auto eyeOf = [&](const CamRig& r) { return Vec3{at.x - fx * r.back, y + r.up, at.z - fz * r.back}; };
     const bool farOk = chosen >= 2 && open(w, head, eyeOf(CAM_FAR)), closeOk = chosen >= 1 && (farOk || open(w, head, eyeOf(CAM_CLOSE)));
     const int fit = farOk ? 2 : closeOk ? 1 : 0, want = std::min(chosen, fit); clock += dt;
@@ -87,7 +89,7 @@ class FreeCamera {
     const double goal = view >= 2 ? 1 : 0; blend += (goal - blend) * std::min(1.0, dt * CAM_EASE); const double k = blend * blend * (3 - 2 * blend);
     auto mix = [&](double a, double b) { return a + (b - a) * k; }; const CamRig r{mix(CAM_CLOSE.back, CAM_FAR.back), mix(CAM_CLOSE.up, CAM_FAR.up), mix(CAM_CLOSE.ahead, CAM_FAR.ahead), mix(CAM_CLOSE.aim, CAM_FAR.aim)};
     eye = eyeOf(r); double upTo = 1; if (!open(w, head, eye, &upTo)) { pull = std::min(pull, upTo); } else pull += (1 - pull) * std::min(1.0, dt * CAM_EASE);   // while the view changes, and between two looks: along the line to the head, at once
-    { const Vec3 far = eye; double p = std::min(pull, upTo); auto put = [&] { eye = {head.x + (far.x - head.x) * p, head.y + (far.y - head.y) * p, head.z + (far.z - head.z) * p}; }; put(); while (p > 0 && w.blocks(eye.x, eye.y, eye.z)) { p = p > 0.06 ? p - 0.05 : 0; pull = p; put(); } if (w.blocks(eye.x, eye.y, eye.z)) insideS += dt;
+    { const Vec3 far = eye; double p = std::min(pull, upTo); auto put = [&] { eye = {head.x + (far.x - head.x) * p, head.y + (far.y - head.y) * p, head.z + (far.z - head.z) * p}; }; put(); while (p > 0 && w.blocks(eye.x, eye.y, eye.z)) { p = p > 0.06 ? p - 0.05 : 0; pull = p; put(); } if (!headIn && w.blocks(eye.x, eye.y, eye.z)) insideS += dt;
       const double off = p * std::sqrt((far.x - head.x) * (far.x - head.x) + (far.y - head.y) * (far.y - head.y) + (far.z - head.z) * (far.z - head.z)); roomy = off > CAM_TIGHT * 1.6 ? roomy + dt : 0; if (off < CAM_TIGHT) tight = true; else if (roomy > CAM_CLEAR_S / 2) tight = false;
       const int now = seen(); if (now != wasSeen) { if (wasSeen >= 0 && !picked) changes++; wasSeen = now; } }   // (tight: so near the head that only the rider's own eyes will do)
     target = {at.x + fx * r.ahead, aimY + r.aim, at.z + fz * r.ahead}; k_ = k;
@@ -119,6 +121,9 @@ class FreeRider {
   FreeRider(Navigator& n, const RideGraph& g, RiderFrame& f, FreeWorld& w) : nav(n), rides(g), frame(f), world(w), grid(rideGrid(g.columns)) { w.open = [this](double px, double pz, double py, double shrink, double widest) { return onStreet(px, pz, py, shrink, widest); };
     w.level = [this](double px, double pz, double most, double& y) { bool got = false; for (const Raised& r : raised) { const double dx = r.bx - r.ax, dz = r.bz - r.az, L2 = dx * dx + dz * dz, u = L2 > 0 ? std::clamp(((px - r.ax) * dx + (pz - r.az) * dz) / L2, 0.0, 1.0) : 0; if (std::hypot(px - r.ax - dx * u, pz - r.az - dz * u) > r.half) continue; const double q = r.ya + (r.yb - r.ya) * u; if (q <= most && (!got || q > y)) { y = q; got = true; } } return got; }; }
   bool person() const { return mode == Person; }
+  /** the Navigator on a piece as good as upright (Salesforce Park's lift: 18 m up in 2) */
+  bool shaft() const { const RideEdge& e = nav.edge(); return e.hasHeights && e.heights.size() > 1 && std::fabs(e.heights.back() - e.heights.front()) > SHAFT * std::max(0.5, e.length); }
+  bool carried = false;
   void touch() { quiet = 0; }                    // (a hand on the bars with nothing to steer: pedalling harder does not count, it is what a trainer does all the time)
 
   /** the body set down where the Navigator is (the start, a jump, off a tram) */
@@ -132,6 +137,8 @@ class FreeRider {
     const double dt = f.dt; hits_ = 0; bump_ = 0;
     if (!seated || moved()) place();
     if (f.onBoard) { FrameOut o = frame.step(f); seated = false; o.view = -1; return o; }   // aboard: the rail's own frame and camera; the body is set down where they get off
+    if (shaft() && quiet >= HANDS_OFF_S && mode != Person) { FrameOut o = frame.step(f); v = o.state.speed; o.view = -1; carried = true; if (!shaft()) { place(); carried = false; } return o; }   // a lift: carried like aboard, no wheel climbs it
+    if (carried) { place(); carried = false; }
     const Junction junction = nav.next(); frame.guide(f.now, junction);
     Ride& ride = frame.ride; if (v > 0.01 && ride.speed() == 0) v = 0; else if (v > ride.speed() * ride.speedup + 0.02) v = ride.speed() * ride.speedup;   // (halted by a collision; capped beside a car let through)
 
@@ -178,7 +185,7 @@ class FreeRider {
     mine();
 
     ride.set(std::max(0.0, v)); state.speed = std::max(0.0, v); state.reverse = v < 0 ? -v : 0; state.braking = press > 0.05 && v > 0.1; if (state.braking) state.coasting = false; frame.lastState = state;
-    FrameOut o; o.crossed = std::move(crossed); o.state = state; o.limit = ride.limit; o.at = {x, z}; o.heading = heading; o.lean = -lean; o.groundY = y; o.pose = {wrap(heading + slip), -lean, std::clamp(2.0 * std::atan(BIKE_BASE * (std::fabs(v) > 0.3 ? yaw / std::max(std::fabs(v), 1.5) : k)), -0.6, 0.6)};
+    FrameOut o; o.crossed = std::move(crossed); o.state = state; o.limit = ride.limit; o.at = {x, z}; o.heading = heading; o.lean = -lean; o.groundY = y; o.pose = {wrap(heading + slip), -lean, std::clamp(2.0 * std::atan(BIKE_BASE * (std::fabs(v) > 0.3 ? yaw / std::max(std::fabs(v), 1.5) : k)), -BARS_DRAWN, +BARS_DRAWN)};
     o.pitch = slope + dive; o.bob = bob; o.skid = skid; o.airborne = air; o.bump = bump_; o.walled = hits_ > 0; if (std::isfinite(radius)) o.radius = radius;
     const double fx = std::sin(cam.heading), fz = std::cos(cam.heading); const FreeGround ag = world.ground(x + fx * 12, z + fz * 12, y + 2); cam.step(dt, world, {x, z}, y, heading, ag.ok ? ag.y : y + 12 * std::tan(slope));
     o.eye = cam.eye; o.target = cam.target; o.camHeading = cam.heading; o.camBack = cam.back(); o.camHeight = cam.eye.y; o.tuck = 0; o.view = cam.seen();
@@ -249,14 +256,17 @@ class FreeRider {
       }
     }
     // never inside anything: whatever pushed it there, back out; and out of what has come to stand round it
-    if (!world.solid(x, z, y) && world.ground(x, z, y + 0.05).ok) { goodX = x; goodZ = z; goodY = y; walledT = 0; }
+    const FreeGround here = world.ground(x, z, y + 0.05);
+    if (!world.solid(x, z, y) && here.ok) { if (here.y > y - DROP_MOST) { goodX = x; goodZ = z; goodY = std::min(y, here.y + 0.02); } walledT = 0; }   // (a place to stand, not one in the air over a drop)
     else if (mode != Walk) {
-      if (std::hypot(goodX - x, goodZ - z) < 3 && !world.solid(goodX, goodZ, goodY) && world.ground(goodX, goodZ, goodY).ok) { x = goodX; z = goodZ; y = yF = yR = goodY; vF = vR = 0; walledT = 0; v *= 0.5; }
+      if (std::hypot(goodX - x, goodZ - z) < 3 && !world.solid(goodX, goodZ, goodY) && world.ground(goodX, goodZ, goodY).ok) { x = goodX; z = goodZ; y = yF = yR = goodY; vF = vR = 0; air = false; walledT = 0; v *= 0.5; }
       else if ((walledT += h) > 0.4) { walledT = 0; path.clear(); if (note) note("walled in"); buried = true; }
     } else if (world.solid(x, z, y)) { x = goodX; z = goodZ; buried = true; }   // (on foot into a wall: straight onto the line)
+    if (heightAt && !world.ground(x, z, y + 0.05).ok && heightAt(x, z) > y + SUNK) { if ((sunkT += h) > SUNK_S || mode == Walk) { sunkT = 0; path.clear(); if (mode != Walk && goodX < 1e17 && std::hypot(goodX - x, goodZ - z) < 12 && !world.solid(goodX, goodZ, goodY)) { x = goodX; z = goodZ; y = yF = yR = goodY; vF = vR = 0; air = false; v = 0; if (note) note("up again"); } else buried = true; } } else sunkT = 0;   // off a quay's edge, with nothing under him and the terrain over him
     wheels(h);
+    { const bool sunk = heightAt && !world.ground(x, z, y + 0.05).ok && heightAt(x, z) > y + SUNK; trapT = world.solid(x, z, y) || sunk ? trapT + h : std::max(0.0, trapT - h / 2); if (trapT > TRAP_S) { trapT = 0; path.clear(); if (note) note("trapped"); buried = true; } }   // set back again and again to a place it cannot stay in
   }
-  double gone = 0, goneX = 0, goneZ = 0; bool buried = false; double liftY = 0, awayT = 0; double goodX = 1e18, goodZ = 0, goodY = 0, walledT = 0;
+  double gone = 0, goneX = 0, goneZ = 0; bool buried = false; double liftY = 0, awayT = 0; double goodX = 1e18, goodZ = 0, goodY = 0, walledT = 0, sunkT = 0, trapT = 0;
 
   /** the bike against something: pushed out, its speed into it gone; a slanting wall turns it along, a square one stops it. c: which circle, 1 the front */
   void meet(double nx, double nz, double depth, double wx, double wz, int c, bool vehicle) {

@@ -32,8 +32,27 @@ def res(p, base):
     if p.startswith('res://'): return PORT + '/godot/' + p[6:]
     return os.path.join(base, p)
 def strip(s): return re.sub(r'"[^"\n]*"|//[^\n]*|/\*.*?\*/', lambda m: m[0] if m[0][0] == '"' else '\n' * m[0].count('\n'), s, flags=re.S)
+TUNED = None
+def tuned(text, f):
+    """port/tune/*.conf: shader.<file>.<CONST> = v takes the place of the number in `const float CONST = …` (geo/tune.hpp)"""
+    global TUNED
+    if TUNED is None:
+        TUNED = {}; d = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))) + '/tune'
+        for n in sorted(os.listdir(d)) if os.path.isdir(d) else []:
+            if not n.endswith('.conf'): continue
+            sec = ''
+            for l in open(d + '/' + n):
+                l = l.split('#')[0].strip()
+                if l.startswith('['): sec = l[1:-1].strip(); sec += '.' if sec else ''
+                elif '=' in l and (sec + l).startswith('shader.'): k, v = (sec + l).split('=', 1); _, file, c = k.strip().split('.'); TUNED.setdefault(file, {})[c] = v.strip()
+    for c, v in TUNED.get(os.path.basename(f).split('.')[0], {}).items():
+        num = v if 'vec' in v or '.' in v or 'e' in v else v + '.0'
+        text, n = re.subn(r'(?m)^([ \t]*const (float|int)\b[^;\n]*?\b%s\s*=\s*)[^,;]+' % re.escape(c), lambda m: m[1] + (str(int(float(v))) if m[2] == 'int' else num), text)
+        if not n and f.endswith('inc'): print('tune: no constant %s in %s' % (c, os.path.basename(f)))
+    return text
+
 def expand(s, base):
-    return re.sub(r'^[ \t]*#include[ \t]+"([^"]+)".*$', lambda m: (lambda f: expand(open(f).read(), os.path.dirname(f)))(res(m[1], base)), strip(s), flags=re.M)
+    return re.sub(r'^[ \t]*#include[ \t]+"([^"]+)".*$', lambda m: (lambda f: expand(tuned(open(f).read(), f), os.path.dirname(f)))(res(m[1], base)), strip(s), flags=re.M)
 def preprocess(s):
     r = subprocess.run(['clang', '-E', '-P', '-undef', '-x', 'c', '-w', '-'], input=s, capture_output=True, text=True)
     if r.returncode: raise Exception('preprocess: ' + r.stderr[:400])

@@ -3,6 +3,7 @@
 // plus lamp-rules.ts / city.ts lampRuleFor (2765) and traffic-islands.ts islandSpot. Everything writes into ONE furniture builder in source order;
 // the J6/J7 sections that sit between S11 and S13 (lanterns, clutter, tourist strip, bollards, railings, garden) are NOT here, so S13 is compared on its own range.
 #pragma once
+#include "tune.hpp"
 #include "carriageways.hpp"
 #include "lamp_glow.hpp"
 #include "city_state.hpp"
@@ -17,7 +18,7 @@ namespace geo {
 
 // ---- traffic-islands.ts:120-189 ----
 namespace islands {
-constexpr double SNAP_REACH = 3.5, POST_INSET = 0.45, CELL = 50;  // :120 :124 :127
+TUNE(double, SNAP_REACH, 3.5); TUNE(double, POST_INSET, 0.45); TUNE(double, CELL, 50);  // :120 :124 :127
 struct Ring { std::vector<P2> pts; double x0, z0, x1, z1; };
 inline std::map<std::string, std::vector<std::shared_ptr<Ring>>>& grid() { static std::map<std::string, std::vector<std::shared_ptr<Ring>>> g; return g; }
 inline std::string gk(double a, double b) { return jsNumberToString(a) + "," + jsNumberToString(b); }
@@ -107,7 +108,7 @@ inline const LampRule* lampRuleFor(City& c, const PackedEdge& e, const std::vect
 inline double jsMod(double a, double b) { return std::fmod(a, b); }  // JS `%`
 inline bool truthy(const Json& j) { return j.type == Json::Bool ? j.b : j.type == Json::Num ? (j.n != 0 && !std::isnan(j.n)) : j.type == Json::Str ? !j.s.empty() : (j.type == Json::Arr || j.type == Json::Obj); }
 inline std::string fkey(double a, double b) { return jsNumberToString(a) + "," + jsNumberToString(b); }
-constexpr double SEPARATE_WALK = 2.4, SF_ARTERIAL_WIDTH = 13;  // city.ts:575 :587 :591
+TUNE(double, SEPARATE_WALK, 2.4); TUNE(double, SF_ARTERIAL_WIDTH, 13);  // city.ts:575 :587 :591
 inline double poleHash(double a, double b) { return (double)((uint32_t)imul(toInt32(a) ^ imul(b, 0x27d4eb2d), 0x9e3779b1) % 1000) / 1000; }  // city.ts:583
 inline bool streetHasPoles(const PackedEdge& e, double total) { return e.kind == "residential" && total > 40 && poleHash(e.id, 11) < 0.7; }
 
@@ -122,8 +123,10 @@ inline void placeClosure(MeshBuilder& out, const std::string& name, std::functio
 struct FSeg { XZ a, b; double clear; };
 struct FTwin { double id; std::vector<XZ> pts; };
 struct SignalHeadOut { double nodeId = 0, edgeId = 0, facing = 0, scale = 1; std::vector<V3> at; std::string ped; };
+struct BenchAt { std::string model; double x, z, heading; };      // people: where the benches stand, for those who sit on them (cast_sitting.hpp)
 struct FurnitureOut {
   MeshBuilder furniture;
+  std::vector<BenchAt> benches;
   size_t lanternsNv = 0, lanternsNi = 0;  // after S10+S11 (`yield 'lanterns'`)
   size_t padsNv = 0, padsNi = 0;          // before S13's signals (`yield 'pads'`), after the kerb barriers
   size_t endNv = 0, endNi = 0;            // after S13
@@ -269,7 +272,7 @@ inline void furnitureS10S11(City& c, TileBuild& T, FurnitureOut& F) {
           acc += rule ? rule->pitch : market ? 15 : 22 + jsMod(e.id + n, 9); n++; continue;
         }
         if (jsMod(e.id + n, parisSeats ? 10 : 14) == 0 && walk >= 2.5) {
-          if (truthy(RF["benches"]) && !nearStairMouth(px, pz)) placeModel(furniture, parisSeats ? parisBenchM : benchM, px, 0.15, pz, std::atan2(dz * side, -dx * side));
+          if (truthy(RF["benches"]) && !nearStairMouth(px, pz)) { const double h = std::atan2(dz * side, -dx * side); placeModel(furniture, parisSeats ? parisBenchM : benchM, px, 0.15, pz, h); F.benches.push_back({parisSeats ? "parisBench" : "bench", px, pz, h}); }   // people
         } else if (rule && (truthy(RF["lampPosts"]) || truthy(RF["boulevardLamps"])) && !nearStairMouth(px, pz)) {
           placeModel(furniture, *rule->model, px, 0.15, pz, heading);
           const double ox = pts[i - 1].x + dx * t + (dz / seg) * off * side, oz = pts[i - 1].z + dz * t - (dx / seg) * off * side;
@@ -334,7 +337,7 @@ inline void furnitureS10S11(City& c, TileBuild& T, FurnitureOut& F) {
       for (auto& r : houses) if (insideRing(r, x, z)) return false;
       for (auto& r : holes) if (insideRing(r, x, z)) return false;
       return !onTree(x, z);
-    }, [&](const Model& m, double x, double z, double heading) { placeModel(furniture, m, x, 0.15, z, heading); });
+    }, [&](const Model& m, double x, double z, double heading) { placeModel(furniture, m, x, 0.15, z, heading); F.benches.push_back({m.name, x, z, heading}); });   // people
   }
   // hydrants (5173)
   if (truthy(R["hydrants"])) {

@@ -87,7 +87,8 @@ Every block carries `// <file>.ts:<line>` (a `~` means the line was approximated
 | surfaceTex | road | linear mip aniso, repeat | `roads/<surface>.png`, invertY=false; tiny placeholder first (PAGE_THUMB) |
 | rockTex | cartoon | linear mip aniso, repeat | rocks/textures/rock_grey_diff.jpg; Babylon default **invertY=true**: flip V on import (or here) |
 | tagTex, leafTex | litter (High) | clamp / repeat | tag atlas (TAG_ATLAS cols x rows); leaf-map.ts wrapping fall map |
-| shopTex (2D array) | shop interiors (High) | linear mipmap, clamp | shop-interiors/<REGION>.webp cut into layers (godot/src/shop_interiors_port.h) |
+| shopTex (2D array) | shop interiors | linear mipmap, clamp | shop-interiors/<region>.webp: three layers a room (godot/src/shop_interiors_port.h) |
+| shopAux (2D array) | shop interiors | linear mipmap, clamp | shop-interiors/<region>-depth.webp: a room's three depths and the daylight's share of its middle layer |
 | uMask | grass-near | nearest, clamp | grass-mask.ts type map (R = type*50, read as floor(r*255/50+.5)); must not be filtered |
 | uHeight | grass-near | linear, clamp | mask.heightTexture (float terrain window); use nearest + R32F/RF if the platform cannot filter floats |
 | uTex | grass-near card | linear mip, clamp | blade canvas (drawBladeTexture, 256 px), Babylon default invertY=true |
@@ -134,11 +135,10 @@ Values read as 0 by Godot default are wrong for most of these: every one must be
 | `leafTex` | sampler2D | texture: litter-glsl.ts:182 `leafTexture(scene)` |
 | `shopTex` | sampler2DArray | texture: shop-interiors.ts:276 `TEX`<br>shop-interiors.ts:308 `TEX ?? placeholder(scene)` |
 | `shopFronts` | vec4 | shop-interiors.ts:305 `EMPTY`<br>shop-interiors.ts:325 `arr` |
-| `shopMix` | float | shop-interiors.ts:300 `cum` |
-| `shopTradeN` | float | shop-interiors.ts:301 `mix.length` |
-| `shopHome0` | float | shop-interiors.ts:302 `HOME0[REGION] < 0 ? 99 : HOME0[REGION]` |
-| `shopOffice` | float | shop-interiors.ts:303 `OFFICE[REGION]` |
-| `shopHall0` | float | shop-interiors.ts:304 `HALL[REGION]` |
+| `shopAux` | sampler2DArray | texture: shop_interiors_port.h `auxTex` |
+| `shopPick` | vec4[32] | geo/shop_interiors.hpp `pickTable` (the draw for nameless shops) |
+| `shopHomes` | vec4 | geo/shop_interiors.hpp `groupsOf` (first flat, flats, first office, offices) |
+| `shopHalls` | vec4 | geo/shop_interiors.hpp `groupsOf` (first hall, halls) |
 
 ### road-material  (src/render/road-material.ts)
 

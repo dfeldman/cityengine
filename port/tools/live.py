@@ -38,7 +38,7 @@ if a[0] == 'start':
     for f in ('cmd', 'done'):
         if os.path.exists(f'{d}/{f}'): os.remove(f'{d}/{f}')
     env = dict(os.environ, ENGINE_LIVE=d, **dict(x.split('=', 1) for x in a[2:])); env.setdefault('ENGINE_USER_DIR', d + '/user'); b = os.path.abspath(opt.get('build') or f'{PORT}/build/traced'); json.dump(city, open(f'{d}/city', 'w'))
-    p = subprocess.Popen([f'{b}/cityride', '--offscreen', '--fresh', f'--city={city}', '--power=0', f'--size={opt.get("size", "800x500")}'], env=env, stdout=open(f'{d}/log', 'w'), stderr=subprocess.STDOUT, start_new_session=True); open(f'{d}/pid', 'w').write(str(p.pid))
+    p = subprocess.Popen([os.environ.get('LIVE_BIN') or f'{b}/cityride', '--offscreen', '--fresh', f'--city={city}', '--power=0', f'--size={opt.get("size", "800x500")}'], env=env, stdout=open(f'{d}/log', 'w'), stderr=subprocess.STDOUT, start_new_session=True); open(f'{d}/pid', 'w').write(str(p.pid))
     t = time.time(); time.sleep(1); send(d, ['until ready=1', 'until idle=1']); print(f'{city} open after {time.time() - t:.0f} s')
 elif a[0] == 'stop': d = folder(); os.kill(int(open(f'{d}/pid').read()), signal.SIGTERM); print('closed')
 elif a[0] == 'log': print(tail(folder(), int(opt.get('n', 25))))

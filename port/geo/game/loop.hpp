@@ -330,7 +330,7 @@ class GameLoop {
     if (beforeTraffic) beforeTraffic();
     if (freeStep && traffic.favour && (aheadT -= dt) <= 0) { aheadT = AHEAD_EVERY; lookOn(nav, frame.route.has_value(), graph, frame.lastState ? frame.lastState->speed : 0, traffic.ahead); }   // where he goes next: the green wave, who yields
     // (the free rider: the traffic sees a pose, not a place on the graph: sim/free_watch.hpp)
-    const auto hits = freeStep ? traffic.updateFree(dt, sim::FreePose{at, heading, out.state.speed, out.groundY, !aboard}, near, &crowd.all()) : traffic.update(dt, riderNow ? &*riderNow : nullptr, at, near);
+    const auto hits = freeStep ? traffic.updateFree(dt, sim::FreePose{at, heading, out.state.speed, out.groundY, !aboard, asking && !hold}, near, &crowd.all()) : traffic.update(dt, riderNow ? &*riderNow : nullptr, at, near);
     const double ps4 = profNow();
     const double pd0 = profNow();
     if (deliver) deliver(dt, at, hold, now);  // game.ts:4041

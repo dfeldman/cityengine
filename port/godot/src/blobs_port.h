@@ -4,6 +4,7 @@
 // Also pushed from cars_port.cpp (the carkit's own spec-sized blob, street-fleet.ts:381, and one under each parked car, life.ts:510) and trams_port.cpp (life.ts:742);
 // the box stand-ins' and two-wheelers' blobs are laid from ride_port.cpp with the vehicle's size. Env: GP_NOBLOBS=1 turns them off; quality.h blobs / blobRange.
 #pragma once
+#include "tune.hpp"
 #include <functional>
 #include <godot_cpp/classes/array_mesh.hpp>
 #include <godot_cpp/classes/multi_mesh.hpp>
@@ -23,10 +24,10 @@ namespace bp {
 using namespace godot;
 
 // tunables: render priority (after shadows_port.h PRI_SHADOW_SOFT -3), the lift over the ground (life.ts:493), the stretch per metre of the sun's reach (life.ts:490), the fog constant (shadows.ts:410)
-constexpr int PRI_BLOB = -2;
-constexpr double LIFT = 0.185, STRETCH = 0.55, FOG_DENSITY = 0.0016;
+TUNE(int, PRI_BLOB, -2);
+TUNE(double, LIFT, 0.185); TUNE(double, STRETCH, 0.55); TUNE(double, FOG_DENSITY, 0.0016);
 constexpr double SHADE[3] = {0.74, 0.76, 0.81};  // shadows.ts:411
-constexpr int START_CAP = 256;
+TUNE(int, START_CAP, 256);
 
 inline bool enabled() { const char* e = std::getenv("GP_NOBLOBS"); return gq::cfg().blobs && !(e && *e && std::string(e) != "0"); }
 

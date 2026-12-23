@@ -5,6 +5,7 @@
 // The TS layer's Babylon tail (new Mesh, the atlas ShaderMaterial, renderingGroupId 3) is the caller's: build() returns the MeshBuilder, the counts and the posts.
 // The junction control is geo::sim::Signals (sim/signals.ts) over `graph`, handed in as `control(nodeId)` (null = lights not decided yet).
 #pragma once
+#include "tune.hpp"
 #include <algorithm>
 #include <cmath>
 #include <functional>
@@ -30,25 +31,25 @@ namespace roadsigns {
 
 // ---- tunables ---- (road-signs.ts:46)
 /** a block shorter than this gets no midblock sign; longer than MID_LONG may get MID_MAX */
-constexpr double MID_MIN = 35;
-constexpr double MID_LONG = 140;
-constexpr int MID_MAX = 2;
+TUNE(double, MID_MIN, 35);
+TUNE(double, MID_LONG, 140);
+TUNE(int, MID_MAX, 2);
 /** the chance each midblock slot is filled */
-constexpr double MID_CHANCE = 0.7;
+TUNE(double, MID_CHANCE, 0.7);
 /** grade (rise over run, end to end) from which a block gets its hill warning */
-constexpr double HILL_GRADE = 0.1;
+TUNE(double, HILL_GRADE, 0.1);
 /** how far past the junction's box a junction sign stands, metres */
-constexpr double JUNCTION_BACK = 1.6;
+TUNE(double, JUNCTION_BACK, 1.6);
 /** how far in from the kerb line a post stands, metres */
-constexpr double KERB_IN = 0.45;
+TUNE(double, KERB_IN, 0.45);
 /** no two posts closer than this */
-constexpr double POST_GAP = 6;
+TUNE(double, POST_GAP, 6);
 /** no sign of ours within this of a mapped stop sign's junction */
-constexpr double MAPPED_STOP_REACH = 14;
+TUNE(double, MAPPED_STOP_REACH, 14);
 /** the narrowest carriageway that counts as a street for signs */
-constexpr double MIN_WIDTH = 2.8;
+TUNE(double, MIN_WIDTH, 2.8);
 /** the post's foot over the ground */
-constexpr double FOOT = 0.15;
+TUNE(double, FOOT, 0.15);
 
 // ---- the catalogue (signkit spec.ts SignCatalogue / SignFace, as baked) ----
 struct UV { double u0 = 0, v0 = 0, u1 = 0, v1 = 0; };

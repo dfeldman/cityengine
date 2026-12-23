@@ -1,9 +1,9 @@
-// shop_interiors_port.h — render/shop-interiors.ts: the runtime around the facade shader's SHOP_IM block (shaders/shop-interiors.gdshaderinc).
-//   - the room sheet public/shop-interiors/<region>.webp cut into one 512 px layer per cell (layout: geo/shop_interiors.hpp cellOf), mipmapped and VRAM compressed
-//     per layer through the texture cache (tex_compress.h: <repo>/port/build/texcache, a download cache keyed on the sheet's path/mtime/size), on a background thread;
-//     until it is in, a 1x1 warm room per layer (shop-interiors.ts placeholder);
-//   - the per-material uniforms (bindShopInteriors): the region's cumulative trade odds and its first home / office / hall trade;
-//   - the per-frame list of the nearest 24 signed shopfronts (updateShopFronts), fed by signs_port.cpp's registerShopFront (geo::shop_interiors::Registry), sent to every
+// shop_interiors_port.h — the runtime around the facade shader's shop rooms (shaders/shop-interiors.gdshaderinc).
+//   - the sheets of photographed rooms public/shop-interiors/<region>.webp (three layers a room) and <region>-depth.webp (how deep each layer lies), made by tools/shop-interiors,
+//     cut into one layer a cell (geo/shop_rooms.hpp); the colour is mipmapped and VRAM compressed per layer through the texture cache (tex_compress.h: <repo>/port/build/texcache,
+//     a download cache keyed on the sheet's path/mtime/size), on a background thread; a phone takes the half-size -m sheets. Until they are in, a plain warm room;
+//   - the per-material uniforms: the draw for nameless shops, where the flats, offices and halls are;
+//   - the per-frame list of the nearest 24 signed shopfronts and their rooms, fed by signs_port.cpp's registerShopFront (geo::shop_interiors::Registry), sent to every
 //     building material when the eye has moved 2 m or a tile came or went. Cost: a hypot per registered front (~1.5 k) and 24 vec4 per material: well under 0.2 ms.
 // The building materials of ride_port.cpp use shader() (the facade shader with SHOP_IM 1) in place of the plain one.
 // Tunables: quality.h shopInteriors (--q.shopInteriors=0/1; mobile off); env GP_NOINTERIORS=1 kills it. The facade-detail gate of the TS (FACADE_DETAIL 2, WebGL2) has no
@@ -28,25 +28,29 @@
 #include "datafs_godot.h"
 #include "quality.h"
 #include "tex_compress.h"
+#include "../../geo/tune.hpp"
 #include "../../geo/shop_interiors.hpp"
 
 namespace gp {
 using namespace godot;
 namespace si = geo::shop_interiors;
 
+TUNE(bool, SHOP_SHARP, false);   // 1: ASTC 4x4 on a computer (115 MB for the 78 Paris rooms); 0: 8x8, a little softer (50 MB); a phone: always 8x8, from the half-size sheets
+
 struct ShopInteriorsPort {
   si::Registry reg;
   bool on = false;
   std::string root;
   Ref<Shader> sh;
-  Ref<Texture2DArray> placeholderTex, roomTex;
+  Ref<Texture2DArray> placeholderTex, farTex, roomTex, auxTex;
   std::thread th;
   std::atomic<bool> done{false};
-  std::vector<Ref<Image>> layers;  // the worker's result, read by the main thread once `done`
+  std::vector<Ref<Image>> layers, depths;  // the worker's result, read by the main thread once `done`
+  int nRooms = 0;
   bool applied = false;
   bool dbg = envOn("GP_SHOPDEBUG"), magenta = envOn("GP_SHOPMAGENTA");  // (a test: the placeholder rooms magenta and the real sheet never applied: where the interiors draw)
   long loadMs = 0; int cached = 0, encoded = 0;
-  std::array<double, si::SHOP_N * 4> arr{};
+  std::array<double, si::SHOP_N * 4> arr{}; std::array<int, si::SHOP_N> rooms{};
 
   ~ShopInteriorsPort() { if (th.joinable()) th.join(); }
   static bool envOn(const char* n) { const char* v = std::getenv(n); return v && *v && std::string(v) != "0"; }
@@ -56,6 +60,7 @@ struct ShopInteriorsPort {
     if (!gq::cfg().shopInteriors || envOn("GP_NOINTERIORS")) return;
     root = root_;
     reg.region = paris ? si::Region::Paris : si::Region::Sf;
+    nRooms = si::roomCount((int)reg.region);
     on = true;
     if (!magenta) th = std::thread([this] { load(); }); else done = true;
   }
@@ -74,93 +79,79 @@ struct ShopInteriorsPort {
     return on && !(style.size() >= 4 && style.compare(style.size() - 4, 4, "-far") == 0);
   }
 
-  // ---- the sheet (worker thread) ----
+  // ---- the sheets (worker thread) ----
+  /** cell i of a sheet `cols` across, as its own mipmapped picture */
+  static Ref<Image> cellOf(const PackedByteArray& src, int W, int cols, int cw, int ch, int i) {
+    PackedByteArray dst; dst.resize((int64_t)cw * ch * 4); const uint8_t* s = src.ptr(); uint8_t* d = dst.ptrw(); const int x0 = i % cols * cw, y0 = i / cols * ch;
+    for (int y = 0; y < ch; y++) std::memcpy(d + (size_t)y * cw * 4, s + ((size_t)(y0 + y) * W + x0) * 4, (size_t)cw * 4);
+    Ref<Image> im = Image::create_from_data(cw, ch, false, Image::FORMAT_RGBA8, dst); im->generate_mipmaps(); return im;
+  }
+  static Ref<Image> sheetOf(const std::string& path, int cols, int rows, int& cw, int& ch) {
+    Ref<Image> s = gp::dfImage(path); if (s.is_null() || s->is_empty()) return Ref<Image>();   // (pack or loose file)
+    if (s->get_format() != Image::FORMAT_RGBA8) s->convert(Image::FORMAT_RGBA8);
+    cw = s->get_width() / cols; ch = s->get_height() / rows;
+    if (std::abs((double)cw / ch - (double)si::ROOM_PX_W / si::ROOM_PX_H) > 0.02) { UtilityFunctions::printerr(String("shop interiors: the sheet and geo/shop_rooms.hpp are not of the same making (tools/shop-interiors/pack.py)")); return Ref<Image>(); }
+    return s;
+  }
   void load() {
     const long t0 = tc::nowMs();
-    const si::Region r = reg.region;
-    const int n = (int)si::TRADES(r).size() * 2, px = si::LAYER_PX;
-    const std::string path = root + "/public/shop-interiors/" + si::regionName(r) + ".webp";
-    geo::datafs::Info sb;
-    if (!geo::datafs::stat(path, sb)) { UtilityFunctions::printerr(String("shop interiors: no sheet ") + path.c_str() + "; plain rooms"); done = true; return; }
+    const int n = nRooms * si::ROOM_LAYERS, rows = (n + si::ROOM_COLS - 1) / si::ROOM_COLS, arows = (nRooms + si::AUX_COLS - 1) / si::AUX_COLS;
+    const std::string base = root + "/public/shop-interiors/" + si::regionName(reg.region); geo::datafs::Info sb;
+    std::string kind = gq::cfg().mobile ? "-m" : ""; if (!geo::datafs::stat(base + kind + ".webp", sb)) { kind = kind.empty() ? "-m" : ""; if (!geo::datafs::stat(base + kind + ".webp", sb)) { UtilityFunctions::printerr(String("shop interiors: no sheet ") + base.c_str() + ".webp; plain rooms"); done = true; return; } }
+    const std::string path = base + kind + ".webp"; int cw = 0, ch = 0;
+    Ref<Image> dsheet = sheetOf(base + kind + "-depth.webp", si::AUX_COLS, arows, cw, ch); if (dsheet.is_null()) { UtilityFunctions::printerr(String("shop interiors: no depth sheet; plain rooms")); done = true; return; }
+    std::vector<Ref<Image>> out, aux; { const PackedByteArray src = dsheet->get_data(); for (int i = 0; i < nRooms; i++) aux.push_back(cellOf(src, dsheet->get_width(), si::AUX_COLS, cw, ch, i)); } dsheet.unref();   // (plain RGBA8: four unlike channels)
     tc::Fmt fmt = tc::format();
-    if (gq::cfg().mobile && fmt == tc::ASTC4) fmt = tc::ASTC8;  // a phone: 2 bit/px (50 layers of 512 px: 4 MB)
-    Ref<Image> sheet;
-    std::vector<Ref<Image>> out;
+    if (fmt == tc::ASTC4 && (gq::cfg().mobile || !SHOP_SHARP)) fmt = tc::ASTC8;
+    Ref<Image> sheet; PackedByteArray src;
     for (int i = 0; i < n; i++) {
       std::string file;
       if (fmt != tc::RAW) {
-        const std::string key = path + "|" + std::to_string((long long)sb.mtime) + "|" + std::to_string((long long)sb.size) + "|shop" + std::to_string(i) + "|" + tc::name(fmt) + "|" + std::to_string(px);
+        const std::string key = path + "|" + std::to_string((long long)sb.mtime) + "|" + std::to_string((long long)sb.size) + "|room" + std::to_string(i) + "of" + std::to_string(n) + "|" + tc::name(fmt);
         char hx[24]; std::snprintf(hx, sizeof hx, "%016llx", (unsigned long long)tc::fnv(key));
         file = tc::cacheDir() + "/" + tc::name(fmt) + "/" + hx + ".tex";
         Ref<Image> c = tc::readCache(file);
         if (c.is_valid() && !c->is_empty()) { out.push_back(c); cached++; continue; }
       }
-      if (sheet.is_null()) {
-        sheet = gp::dfImage(path);  // (pack or loose file)
-        if (sheet.is_null() || sheet->is_empty()) { UtilityFunctions::printerr(String("shop interiors: sheet failed to load; plain rooms")); done = true; return; }
-        if (sheet->get_format() != Image::FORMAT_RGBA8) sheet->convert(Image::FORMAT_RGBA8);
-      }
-      // shop-interiors.ts:253 the cell's pixels, nearest sampled into px x px
-      const int W = sheet->get_width(), cell = W / si::SHEET_COLS;
-      const auto cr = si::cellOf(i >> 1, (i & 1) == 1);
-      const PackedByteArray src = sheet->get_data();
-      PackedByteArray dst; dst.resize((int64_t)px * px * 4);
-      const uint8_t* s = src.ptr(); uint8_t* d = dst.ptrw();
-      for (int y = 0; y < px; y++) {
-        const int sy = (int)((long long)y * cell / px) + cr.second * cell;
-        for (int x = 0; x < px; x++) {
-          const int sx = (int)((long long)x * cell / px) + cr.first * cell;
-          std::memcpy(d + ((size_t)y * px + x) * 4, s + ((size_t)sy * W + sx) * 4, 4);
-        }
-      }
-      Ref<Image> im = Image::create_from_data(px, px, false, Image::FORMAT_RGBA8, dst);
-      im->generate_mipmaps();
+      if (sheet.is_null()) { sheet = sheetOf(path, si::ROOM_COLS, rows, cw, ch); if (sheet.is_null()) { UtilityFunctions::printerr(String("shop interiors: sheet failed to load; plain rooms")); done = true; return; } src = sheet->get_data(); }
+      Ref<Image> im = cellOf(src, sheet->get_width(), si::ROOM_COLS, cw, ch, i);
       if (fmt != tc::RAW) {
         const Error er = fmt == tc::ETC2 ? im->compress(Image::COMPRESS_ETC2, Image::COMPRESS_SOURCE_GENERIC)
                                          : im->compress(Image::COMPRESS_ASTC, Image::COMPRESS_SOURCE_GENERIC, fmt == tc::ASTC8 ? Image::ASTC_FORMAT_8x8 : Image::ASTC_FORMAT_4x4);
         if (er == OK && im->is_compressed()) { tc::writeCache(file, im); encoded++; }
-        else { im = Image::create_from_data(px, px, false, Image::FORMAT_RGBA8, dst); im->generate_mipmaps(); }
+        else im = cellOf(src, sheet->get_width(), si::ROOM_COLS, cw, ch, i);
       }
       out.push_back(im);
     }
     // one format for the whole array (an encoder refusal on a layer would leave a mixed set): any mismatch stays plain
-    for (const Ref<Image>& im : out) if (im->get_format() != out[0]->get_format() || im->get_width() != px || im->get_height() != px) { UtilityFunctions::printerr(String("shop interiors: mixed layer formats; plain rooms")); done = true; return; }
-    layers = std::move(out);
+    for (const Ref<Image>& im : out) if (im->get_format() != out[0]->get_format() || im->get_width() != out[0]->get_width() || im->get_height() != out[0]->get_height()) { UtilityFunctions::printerr(String("shop interiors: mixed layer formats; plain rooms")); done = true; return; }
+    layers = std::move(out); depths = std::move(aux);
     loadMs = tc::nowMs() - t0;
     done = true;
   }
 
   // ---- main thread ----
-  Ref<Texture2DArray> placeholder() {
-    if (placeholderTex.is_null()) {
-      TypedArray<Ref<Image>> a;
-      const int n = (int)si::TRADES(reg.region).size() * 2;
-      for (int i = 0; i < n; i++) {
-        Ref<Image> im = Image::create(1, 1, false, Image::FORMAT_RGBA8);
-        im->set_pixel(0, 0, i % 2 ? Color(0, 0, 0, 0) : (magenta ? Color(1, 0, 1, 1) : Color(150 / 255.f, 128 / 255.f, 100 / 255.f, 1)));  // shop-interiors.ts:295 a warm room, a clear front
-        a.push_back(im);
-      }
-      placeholderTex.instantiate();
-      placeholderTex->create_from_images(a);
-    }
-    return placeholderTex;
+  /** one pixel a layer: rooms: a warm shell with nothing in front; else: everything at the back wall */
+  Ref<Texture2DArray> flat(bool rooms_) {
+    TypedArray<Ref<Image>> a; const int per = rooms_ ? si::ROOM_LAYERS : 1;
+    for (int i = 0; i < nRooms * per; i++) { Ref<Image> im = Image::create(1, 1, false, Image::FORMAT_RGBA8); im->set_pixel(0, 0, !rooms_ ? Color(1, 1, 1, 0) : i % per ? Color(0, 0, 0, 0) : magenta ? Color(1, 0, 1, 0) : Color(150 / 255.f, 128 / 255.f, 100 / 255.f, 0.3f)); a.push_back(im); }
+    Ref<Texture2DArray> t; t.instantiate(); t->create_from_images(a); return t;
   }
+  Ref<Texture2DArray> placeholder() { if (placeholderTex.is_null()) { placeholderTex = flat(true); farTex = flat(false); } return placeholderTex; }
   /** a facade material that draws interiors: its sampler, odds and an empty list (shop-interiors.ts bindShopInteriors) */
   void bind(const Ref<ShaderMaterial>& m) {
-    const si::Mix mx = si::mixOf(reg.region);
-    PackedFloat32Array cum; cum.resize(24);
-    for (int i = 0; i < 24; i++) cum.set(i, (float)mx.cum[i]);
-    m->set_shader_parameter("shopMix", cum);
-    m->set_shader_parameter("shopTradeN", (float)mx.tradeN);
-    m->set_shader_parameter("shopHome0", (float)mx.home0);
-    m->set_shader_parameter("shopOffice", (float)mx.office);
-    m->set_shader_parameter("shopHall0", (float)mx.hall0);
+    const auto pick = si::pickTable(reg.region); PackedVector4Array pk; pk.resize(si::PICK_N / 4);
+    for (int i = 0; i < si::PICK_N / 4; i++) pk.set(i, Vector4((float)pick[(size_t)i * 4], (float)pick[(size_t)i * 4 + 1], (float)pick[(size_t)i * 4 + 2], (float)pick[(size_t)i * 4 + 3]));
+    m->set_shader_parameter("shopPick", pk);
+    const si::Groups g = si::groupsOf(reg.region);
+    m->set_shader_parameter("shopHomes", Vector4((float)g.home0, (float)g.homes, (float)g.desk0, (float)g.desks));
+    m->set_shader_parameter("shopHalls", Vector4((float)g.hall0, (float)g.halls, 0, 0));
     PackedVector4Array e; e.resize(si::SHOP_N);
     const auto em = si::Registry::empty();
     for (int i = 0; i < si::SHOP_N; i++) e.set(i, Vector4((float)em[i * 4], (float)em[i * 4 + 1], (float)em[i * 4 + 2], (float)em[i * 4 + 3]));
     m->set_shader_parameter("shopFronts", e);
     // (the array as itself: a Ref<Texture2D> of a Texture2DArray casts to null, and a null sampler2DArray samples white — every shop read 1.0, clipped at night)
-    m->set_shader_parameter("shopTex", roomTex.is_valid() ? roomTex : placeholder());
+    m->set_shader_parameter("shopTex", roomTex.is_valid() ? roomTex : placeholder()); m->set_shader_parameter("shopAux", auxTex.is_valid() ? auxTex : farTex);
     reg.shopFrontsChanged();  // a new material has the empty list: the next frame sends the real one
   }
   /** each frame (the eye in the TS frame): the sheet once it is in, and the nearest signed shops to every material that draws interiors */
@@ -170,21 +161,22 @@ struct ShopInteriorsPort {
       applied = true;
       if (th.joinable()) th.join();
       if (!layers.empty()) {
-        TypedArray<Ref<Image>> a;
-        for (const Ref<Image>& im : layers) a.push_back(im);
-        roomTex.instantiate();
-        if (roomTex->create_from_images(a) == OK) {
-          for (const auto& kv : mats) if (wants(kv.first)) kv.second->set_shader_parameter("shopTex", roomTex);
-          std::fprintf(stderr, "shop interiors: %zu layers (%d cached, %d encoded) in %ld ms\n", layers.size(), cached, encoded, loadMs);
-        } else roomTex.unref();
+        const auto stack = [](const std::vector<Ref<Image>>& v) { TypedArray<Ref<Image>> a; for (const Ref<Image>& im : v) a.push_back(im); Ref<Texture2DArray> t; t.instantiate(); if (t->create_from_images(a) != OK) t.unref(); return t; };
+        roomTex = stack(layers); auxTex = stack(depths);
+        if (roomTex.is_valid() && auxTex.is_valid()) {
+          for (const auto& kv : mats) if (wants(kv.first)) { kv.second->set_shader_parameter("shopTex", roomTex); kv.second->set_shader_parameter("shopAux", auxTex); }
+          size_t mem = 0; for (const auto* v : {&layers, &depths}) for (const Ref<Image>& im : *v) mem += (size_t)im->get_data().size();
+          std::fprintf(stderr, "shop interiors: %d rooms, %d x %d, %.1f MB on the GPU (%d layers cached, %d encoded) in %ld ms\n", nRooms, layers[0]->get_width(), layers[0]->get_height(), (double)mem / 1e6, cached, encoded, loadMs);
+        } else { roomTex.unref(); auxTex.unref(); }
       }
+      depths.clear();
       layers.clear(); layers.shrink_to_fit();
     }
-    if (!reg.update((double)ts.x, (double)ts.z, arr)) return;
+    if (!reg.update((double)ts.x, (double)ts.z, arr, &rooms)) return;
     if (dbg) { int used = 0; for (int i = 0; i < si::SHOP_N; i++) if (arr[i * 4 + 2] >= 0) used++; size_t nf = 0; { std::lock_guard<std::mutex> g(reg.mu); for (auto& kv : reg.fronts) nf += kv.second.size(); }
       std::fprintf(stderr, "shop interiors: eye %.0f,%.0f: %d of %zu fronts listed, %zu materials, sheet %s\n", ts.x, ts.z, used, nf, mats.size(), roomTex.is_valid() ? "in" : "pending"); }
     PackedVector4Array v; v.resize(si::SHOP_N);
-    for (int i = 0; i < si::SHOP_N; i++) v.set(i, Vector4((float)arr[i * 4], (float)arr[i * 4 + 1], (float)arr[i * 4 + 2], (float)arr[i * 4 + 3]));
+    for (int i = 0; i < si::SHOP_N; i++) v.set(i, Vector4((float)arr[i * 4], (float)arr[i * 4 + 1], arr[i * 4 + 2] < 0 ? -1.f : (float)rooms[(size_t)i], (float)arr[i * 4 + 3]));
     for (const auto& kv : mats) if (wants(kv.first)) kv.second->set_shader_parameter("shopFronts", v);
   }
 };

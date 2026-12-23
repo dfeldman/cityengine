@@ -1,6 +1,7 @@
 #pragma once
 // affiches_port.h — the street ads: render/affiches.ts (the furniture's faces, geo::AFFICHES) and render/posters.ts (the Morris columns), one textured mesh a tile for the lit and one
 // for the paper. The pages are public/affiches/<set>.webp, their cells packed as affiches-layout.ts packs them. On by GP / quality `affiches`.
+#include "tune.hpp"
 #include <cmath>
 #include <map>
 #include <string>
@@ -10,11 +11,11 @@
 #include "../../geo/mesh_builder.hpp"
 
 namespace gp::affiches {
-constexpr int PAGE_W = 2048, GUTTER = 6;
+TUNE(int, PAGE_W, 2048); TUNE(int, GUTTER, 6);
 struct Family { const char* name; int w, h; };
 constexpr Family FAMILIES[] = {{"portrait", 214, 315}, {"landscape", 328, 246}, {"wide", 500, 147}, {"flyer", 112, 146}};
-constexpr double LIT_DAY = 0.9, LIT_NIGHT = 1.0, PAPER_DAY = 0.7, PAPER_NIGHT = 0.22, RIGHT = -1;
-constexpr double DRUM_R = 0.625, DRUM_FOOT = 0.65, POSTER_H = 0.93; constexpr int ROUND = 6, FACETS = 4;   // posters.ts: six posters a tier, two tiers, bent in four
+TUNE(double, LIT_DAY, 0.9); TUNE(double, LIT_NIGHT, 1.0); TUNE(double, PAPER_DAY, 0.7); TUNE(double, PAPER_NIGHT, 0.22); TUNE(double, RIGHT, -1);
+TUNE(double, DRUM_R, 0.625); TUNE(double, DRUM_FOOT, 0.65); TUNE(double, POSTER_H, 0.93); constexpr int ROUND = 6, FACETS = 4;   // posters.ts: six posters a tier, two tiers, bent in four
 
 struct Page {
   struct Rect { double x, y, w, h; }; std::map<std::string, std::vector<Rect>> rects; std::map<std::string, std::vector<int>> byKind; double height = 1;

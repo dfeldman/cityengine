@@ -2,6 +2,7 @@
 // The NAMED / quay stairs (stairs.ts:150-180) are built whole by landmarks/stairway.hpp (+ the SF Lyon Street decorator, sf_lyon_steps.hpp) through the `special` hook:
 // parts.hpp clashes with the layer headers (ClockOpts, simplifyRing), so the host (landmarks_port.cpp / stairs_test.cpp) supplies it.
 #pragma once
+#include "tune.hpp"
 #include <algorithm>
 #include <cmath>
 #include <functional>
@@ -19,18 +20,18 @@ namespace stairs {
 
 using Rgb = std::array<double, 3>;
 constexpr Rgb CONCRETE{0.68, 0.67, 0.64}, NOSING{0.58, 0.57, 0.55}, RAIL{0.2, 0.22, 0.2};
-constexpr double TREAD = 0.32, RISER = 0.17;
+TUNE(double, TREAD, 0.32); TUNE(double, RISER, 0.17);
 constexpr bool STONE_STEPS = true;
 constexpr Rgb STONE_TREAD{0.42, 0.41, 0.39}, STONE_NOSE{0.33, 0.32, 0.31}, SETTS_TREAD{0.38, 0.36, 0.33};
 constexpr Rgb ASHLAR_CHEEK{0.52, 0.5, 0.46}, ASHLAR_COPE{0.58, 0.56, 0.52};
-constexpr double CROSS_LIFT_MAX = 0.9, CHEEK_PROBE = 0.8, CHEEK_RETAIN_MAX = 2.5;
+TUNE(double, CROSS_LIFT_MAX, 0.9); TUNE(double, CHEEK_PROBE, 0.8); TUNE(double, CHEEK_RETAIN_MAX, 2.5);
 constexpr double PITCH_MIN = 0.26, PITCH_MAX = 2.4, RISER_MIN = 0.06, RISER_MAX = 0.2;
-constexpr double RAMP_SHARE = 0.45, RAMP_MAX = 1.5, PAS_DANE_MIN = 0.7;
+TUNE(double, RAMP_SHARE, 0.45); TUNE(double, RAMP_MAX, 1.5); TUNE(double, PAS_DANE_MIN, 0.7);
 constexpr Rgb TRAIL_EARTH{0.34, 0.28, 0.2}, TRAIL_TIMBER{0.33, 0.24, 0.16};
 constexpr Rgb RAINBOW[8] = {{0.62, 0.16, 0.5}, {0.85, 0.15, 0.15}, {0.93, 0.45, 0.12}, {0.95, 0.8, 0.15}, {0.6, 0.8, 0.15}, {0.15, 0.6, 0.3}, {0.15, 0.7, 0.7}, {0.15, 0.35, 0.85}};
 constexpr Rgb PAINTED_TREAD{0.5, 0.26, 0.2};
-constexpr bool QUAY_STAIRS = true;
-constexpr double QUAY_STAIR_NEAR = 0.6, QUAY_STAIR_STEP = 4;
+TUNE(bool, QUAY_STAIRS, true);
+TUNE(double, QUAY_STAIR_NEAR, 0.6); TUNE(double, QUAY_STAIR_STEP, 4);
 
 struct Road { double half; std::vector<XZ> pts; };
 struct Pt { double x, z; };

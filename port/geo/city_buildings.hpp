@@ -8,10 +8,12 @@
 // Not here (each a `// TODO city.ts:<line>` where it would sit): hand-placed sign meshes of a label (flatSignMesh), ivy (building-ivy.ts),
 // recordWalls/DRAWN_WALLS (signs.ts slotFor), the pickable spans, ZCHECK, `coversBuilding` (landmarks' claimed buildings), the parishouses layer.
 #pragma once
+#include "tune.hpp"
 #include <functional>
 #include <set>
 #include "appearance.hpp"
 #include "building_ivy.hpp"
+#include "murals.hpp"
 #include "city_helpers.hpp"
 #include "buildings.hpp"
 #include "city_data.hpp"
@@ -32,7 +34,7 @@ inline bool isMainStreet(const std::string& kind) { return kind == "primary" || 
 
 // appearance.ts:228 `LOOKS_ON = LOOKS_MODE !== 'generic'`: the game's default is generic (the owner's `?looks` switch is off), so lookFor is never asked.
 // TODO city.ts:6882 lookFor(b.id, b.style) (appearance.ts:100, the experimental labels/haiku data) is not ported; LOOKS_ON stays false.
-constexpr bool LOOKS_ON = false;
+TUNE(bool, LOOKS_ON, false);
 
 // ---- city.ts:7291 the mansard storey ---------------------------------------------------------------------------------------
 struct AtticTable {
@@ -119,6 +121,7 @@ struct BuildingsEnv {
   std::map<double, std::vector<DrawnWall>>* drawn = nullptr;
   /** city.ts:6817 `const ivy = new MeshBuilder()`: when set, the tile's ivy (building-ivy.ts) is built into it (absolute heights); null = no ivy (the TS `off.has('ivy')`) */
   MeshBuilder* ivyOut = nullptr;
+  murals::Out* muralOut = nullptr;   // when set, the wall paintings (murals.hpp) go in here, by picture
 
   double heightAt(double x, double z) const { return city->terrain->heightAt(x, z); }
 
@@ -350,6 +353,7 @@ inline void buildingsStep(BuildingsEnv& env, const std::string& k, std::map<std:
   auto it = city.buildingsIn.find(k);
   if (it == city.buildingsIn.end()) return;
   std::optional<std::vector<std::vector<CityPoint>>> blockRings;  // (ivy's, above)
+  std::vector<double> blockTops;   // ... and how high each reaches (the murals')
   for (const PackedBuilding& b0 : it->second) {
     if (b0.ring.size() < 6) continue;  // (not a polygon)
     std::optional<BuildingCall> c = planBuildingCall(env, k, b0);
@@ -390,21 +394,30 @@ inline void buildingsStep(BuildingsEnv& env, const std::string& k, std::map<std:
         buildBuilding(out, Ring{{px - r, pz - r}, {px + r, pz - r}, {px + r, pz + r}, {px - r, pz + r}}, col, city.atlas, jsXor(b.id, kk), c->baseY, rf);
       }
     }
-    // city.ts:6995 ivy over select buildings' walls (render/building-ivy.ts), in the cartoon foliage surface, at absolute heights
-    if (env.ivyOut && !env.off.count("ivy") && !c->special && (c->minHeight ? *c->minHeight : 0) < 0.5 && ivy::hasIvy(b.id, c->styleId)) {
-      if (!blockRings) {  // city.ts:6426 blockRings(): the 3x3 tiles' low buildings' rings, built on the first need
-        blockRings.emplace();
-        const size_t comma = k.find(',');
-        const double ktx = std::strtod(k.substr(0, comma).c_str(), nullptr), ktz = std::strtod(k.substr(comma + 1).c_str(), nullptr);
-        for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) {
-          auto bi = city.buildingsIn.find(tileKeyStr(ktx + dx, ktz + dz));
-          if (bi == city.buildingsIn.end()) continue;
-          for (const PackedBuilding& nb : bi->second) if ((nb.minHeight ? *nb.minHeight : 0) < 3) {
-            std::vector<CityPoint> r; for (const XZ& p : unpackPoints(nb.ring)) r.push_back({p.x, p.z});
-            blockRings->push_back(std::move(r));
-          }
+    auto needRings = [&] {  // city.ts:6426 blockRings(): the 3x3 tiles' low buildings' rings, built on the first need
+      if (blockRings) return;
+      blockRings.emplace();
+      const size_t comma = k.find(',');
+      const double ktx = std::strtod(k.substr(0, comma).c_str(), nullptr), ktz = std::strtod(k.substr(comma + 1).c_str(), nullptr);
+      for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) {
+        auto bi = city.buildingsIn.find(tileKeyStr(ktx + dx, ktz + dz));
+        if (bi == city.buildingsIn.end()) continue;
+        for (const PackedBuilding& nb : bi->second) if ((nb.minHeight ? *nb.minHeight : 0) < 3) {
+          std::vector<CityPoint> r; for (const XZ& p : unpackPoints(nb.ring)) r.push_back({p.x, p.z});
+          blockTops.push_back((nb.baseY ? *nb.baseY : env.heightAt(r[0].x, r[0].z)) + (nb.height ? *nb.height : (nb.levels ? *nb.levels : 2) * 3.2 + nb.roofHeight));
+          blockRings->push_back(std::move(r));
         }
       }
+    };
+    if (env.muralOut && !c->special && c->streetOf && (c->minHeight ? *c->minHeight : 0) < 0.5 && !c->ring.empty() && !(env.ivyOut && ivy::hasIvy(b.id, c->styleId))) {
+      const FacesStreetFn& so = c->streetOf; bool hot = false;
+      if (city.proj) for (const murals::Hot& h : murals::hots()) { const auto q = city.proj->toLocal({h.lat, h.lon}); hot = hot || std::hypot(q.x - c->ring[0].x, q.z - c->ring[0].z) < h.r; }
+      murals::paint(*env.muralOut, b.id, c->ring, c->baseY, c->plan.height, hot, [&so](int i) { return so(i).has_value(); }, [&env](double x, double z) { return env.heightAt(x, z); },
+                    [&](double x, double z) { needRings(); double t = -1e9; for (size_t q = 0; q < blockRings->size(); q++) if (blockTops[q] > t && insideRing((*blockRings)[q], x, z)) t = blockTops[q]; return t; });
+    }
+    // city.ts:6995 ivy over select buildings' walls (render/building-ivy.ts), in the cartoon foliage surface, at absolute heights
+    if (env.ivyOut && !env.off.count("ivy") && !c->special && (c->minHeight ? *c->minHeight : 0) < 0.5 && ivy::hasIvy(b.id, c->styleId)) {
+      needRings();
       const FacesStreetFn& so = c->streetOf;
       ivy::buildingIvy(*env.ivyOut, b.id, c->styleId, c->ring, c->baseY, c->plan.height, b.noShops, [&so](int i) { return so(i).has_value(); },
                        [&env](double x, double z) { return env.heightAt(x, z); },

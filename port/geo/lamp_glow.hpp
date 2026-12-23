@@ -3,6 +3,7 @@
 // No time-of-day fade and no distance/count culling exist in the TS: NIGHT is fixed before the city is built, the mesh is built once per tile and drawn additively with the
 // `night` and `fogDensity` uniforms set once from the look (godot: look_port.h / ground_port.h, shaders/lamp-glow.gdshader).
 #pragma once
+#include "tune.hpp"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -17,14 +18,14 @@
 namespace geo {
 namespace lampglow {
 // tunables (lamp-glow.ts:26-36)
-constexpr double POOL_PER_HEIGHT = 0.72;  // the pool's radius as a share of the head's height
-constexpr double POOL_MIN = 2.6, POOL_MAX = 7.5;
-constexpr double POOL_LIFT = 0.2;         // above the terrain
+TUNE(double, POOL_PER_HEIGHT, 0.72);  // the pool's radius as a share of the head's height
+TUNE(double, POOL_MIN, 2.6); TUNE(double, POOL_MAX, 7.5);
+TUNE(double, POOL_LIFT, 0.2);         // above the terrain
 constexpr int POOL_SIDES = 14;
-constexpr double POOL_CENTRE = 0.5;       // additive brightness at the pool's centre at full night
-constexpr double POOL_MID = 0.26;         // ... at half the radius
-constexpr double HALO_R = 0.85;           // the halo quad's half-size, metres
-constexpr double HALO_GAIN = 0.55;
+TUNE(double, POOL_CENTRE, 0.5);       // additive brightness at the pool's centre at full night
+TUNE(double, POOL_MID, 0.26);         // ... at half the radius
+TUNE(double, HALO_R, 0.85);           // the halo quad's half-size, metres
+TUNE(double, HALO_GAIN, 0.55);
 constexpr std::array<double, 3> WARM_WHITE{1.0, 0.84, 0.62};  // ~3000 K LED
 constexpr std::array<double, 3> SODIUM{1.0, 0.62, 0.28};
 }  // namespace lampglow

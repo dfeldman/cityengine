@@ -92,6 +92,8 @@ struct Cfg {
   double farClusterMinH = 0;    // metres: the stand-ins' buildings under this are left out (far_clusters.hpp minH; mobile 60: only the towers)
   bool balloons = true;         // paris/balloons.ts: the Ballon de Paris and the Vasque rising on their cables (balloons_port.h); GP_NOBALLOONS=1 kills it
   double balloonRange = 3000;   // metres: a balloon is built / moved only within this of the rider (mobile 1200)
+  bool carModels = true;        // cars_real.h: the packs' bodies for most vehicles; false: carkit's own
+  bool murals = true;           // geo/murals.hpp: paintings on blank side walls
   bool ivy = true;              // building-ivy.ts: ivy over chosen walls of generic buildings (city_buildings.hpp, ground_port.h part "ivy:<tile>"); GP_NOIVY=1 kills it
   double ivyRange = 0;           // metres: visibility_range_end on the ivy meshes; 0 = always drawn. mobile 140
   bool boulders = true;         // boulders.ts: the rock library on the cliffs and their shore
@@ -163,6 +165,8 @@ struct Cfg {
   bool parked = true;                 // the parked cars
   bool trams = true;                  // trams_port.cpp: streetcars, cable cars, trains (off: nothing to board either)
   bool lamps = true;                  // lamp_port.h: the street lamps' light after dark
+  bool steam = true;                  // air_port.h: smoke from chimneys, steam from the street
+  bool bags = true;                   // air_port.h: plastic bags blown about
   bool surf = true;                   // extras_port.cpp: the waves on the beaches
   double critterDraw = 75;      // critters.ts DRAW: animals further than this from the rider are not drawn (they grow in over the last 10 m); mobile 45
 };
@@ -222,6 +226,7 @@ inline bool setField(Cfg& c, const std::string& k, double v) {
   else if (k == "wheelSides") c.wheelSides = (int)v; else if (k == "crowdLod") c.crowdLod = v != 0; else if (k == "crowdVisEnd") c.crowdVisEnd = v;
   else if (k == "tramCap") c.tramCap = (int)v; else if (k == "tramRange") c.tramRange = v; else if (k == "tramMainLine") c.tramMainLine = (int)v;
   else if (k == "scale3d") c.scale3d = v; else if (k == "msaa") c.msaa = (int)v;
+  else if (k == "steam") c.steam = v != 0; else if (k == "bags") c.bags = v != 0;
   else if (k == "rayShadows") c.rayShadows = (int)v; else if (k == "rayShadowPx") c.rayShadowPx = (int)v; else if (k == "rayMirrors") c.rayMirrors = (int)v; else if (k == "rayMirrorReach") c.rayMirrorReach = v;
   else if (k == "rayMirrorSteps") c.rayMirrorSteps = (int)v; else if (k == "rayFar") c.rayFar = (int)v; else if (k == "rayMirrorFar") c.rayMirrorFar = (int)v; else if (k == "rayBounce") c.rayBounce = (int)v; else if (k == "rayScans") c.rayScans = (int)v; else if (k == "rayLamps") c.rayLamps = (int)v;
   else if (k == "fxaa") c.fxaa = (int)v; else if (k == "alphaCover") c.alphaCover = (int)v; else if (k == "glow") c.glow = (int)v; else if (k == "grade") c.grade = (int)v; else if (k == "film") c.film = (int)v; else if (k == "vignette") c.vignette = (int)v; else if (k == "grain") c.grain = (int)v; else if (k == "glowIntensity") c.glowIntensity = v; else if (k == "glowStrength") c.glowStrength = v;
@@ -231,6 +236,8 @@ inline bool setField(Cfg& c, const std::string& k, double v) {
   else if (k == "lmShadow") c.lmShadow = (int)v; else if (k == "lmShadowMaxParts") c.lmShadowMaxParts = (int)v;
   else if (k == "cliffs") c.cliffs = (int)v; else if (k == "cliffBlockShare") c.cliffBlockShare = v; else if (k == "fountains") c.fountains = (int)v; else if (k == "wallace") c.wallace = v != 0; else if (k == "arcades") c.arcades = v != 0; else if (k == "parisHouses") c.parisHouses = v != 0; else if (k == "boats") c.boats = v != 0; else if (k == "riverTraffic") c.riverTraffic = v != 0; else if (k == "boatCap") c.boatCap = (int)v; else if (k == "boatRange") c.boatRange = v; else if (k == "roadSigns") c.roadSigns = v != 0; else if (k == "terraces") c.terraces = v != 0; else if (k == "shopSigns") c.shopSigns = v != 0; else if (k == "signRange") c.signRange = v; else if (k == "signLetters") c.signLetters = (int)v; else if (k == "cafeDiners") c.cafeDiners = v != 0; else if (k == "cafeDinerBodies") c.cafeDinerBodies = (int)v; else if (k == "cafeDinerMax") c.cafeDinerMax = (int)v; else if (k == "cafeDinerRange") c.cafeDinerRange = v; else if (k == "entertainers") c.entertainers = v != 0; else if (k == "entertainerRange") c.entertainerRange = v; else if (k == "farMass") c.farMass = (int)v; else if (k == "groundStride") c.groundStride = (int)v; else if (k == "farGroundChunk") c.farGroundChunk = (int)v;
   else if (k == "cemeteries") c.cemeteries = v != 0; else if (k == "cemeteryRange") c.cemeteryRange = v; else if (k == "overhead") c.overhead = v != 0; else if (k == "fringe") c.fringe = v != 0;
+  else if (k == "carModels") c.carModels = v != 0;
+  else if (k == "murals") c.murals = v != 0;
   else if (k == "farClusters") c.farClusters = v != 0; else if (k == "farClusterMinH") c.farClusterMinH = v; else if (k == "balloons") c.balloons = v != 0; else if (k == "balloonRange") c.balloonRange = v; else if (k == "ferris") c.ferris = v != 0; else if (k == "ferrisRange") c.ferrisRange = v; else if (k == "ivy") c.ivy = v != 0; else if (k == "ivyRange") c.ivyRange = v;
   else if (k == "mosaicLift") c.mosaicLift = v;
   else if (k == "shopInteriors") c.shopInteriors = v != 0;

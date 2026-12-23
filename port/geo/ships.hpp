@@ -1,6 +1,7 @@
 // ships.hpp — src/render/ships.ts (containerShip, cruiseShip, SHIP_SIZES) and src/render/sf/big-ships.ts (queenMary2, destroyer, carrier, amphib, BIG_SIZES).
 // Line-by-line port, TS names kept. Local +z forward, waterline y = 0, fitted to the L x B given; varieties by seed (moored.ts's Rnd).
 #pragma once
+#include "tune.hpp"
 #include "moored.hpp"
 
 namespace geo {
@@ -15,7 +16,7 @@ inline const Livery LINER_LIVERIES[5] = {{{0.12, 0.2, 0.42}, {0.55, 0.12, 0.1}, 
   {{0.55, 0.62, 0.68}, {0.55, 0.12, 0.1}, WHITE}, {{0.6, 0.1, 0.08}, {0.25, 0.25, 0.27}, WHITE}};  // ships.ts:22
 inline const HullShape OCEAN_HULL = {30, 1.6, 0.04, 14, 2.4, 0.6, 2, 0};
 inline const HullShape LINER_HULL = {40, 1.5, 0.03, 16, 2.6, 0.55, 1.5, 0};
-constexpr double CL = 12.2, CW = 2.44, CH = 2.59;  // ships.ts:36 a 40 ft box
+TUNE(double, CL, 12.2); TUNE(double, CW, 2.44); TUNE(double, CH, 2.59);  // ships.ts:36 a 40 ft box
 
 /** A CONTAINER SHIP (ships.ts:44) */
 inline void containerShip(MeshBuilder& out, double L, double B, double seed) {
@@ -153,7 +154,7 @@ struct BigSz { double L, B; };
 inline const BigSz BIG_QM2{345, 41}, BIG_DESTROYER{155, 20}, BIG_CARRIER{333, 41}, BIG_AMPHIB{257, 32};
 struct CarrierT { double deck = 77, angle = 0.16, aircraft = 22, deckY = 19; };
 inline const CarrierT CARRIER{};
-constexpr double MARK_LIFT = 0.12, AMPHIB_DECKY = 17, AMPHIB_AIRCRAFT = 12;
+TUNE(double, MARK_LIFT, 0.12); TUNE(double, AMPHIB_DECKY, 17); TUNE(double, AMPHIB_AIRCRAFT, 12);
 
 /** a flat slab over a convex polygon (x, z), from y0 to y1 (big-ships.ts:61) */
 inline void slab(MeshBuilder& out, const std::vector<std::array<double, 2>>& poly, double y0, double y1, const Rgb& top, const Rgb& side) {

@@ -1,6 +1,7 @@
 // sports.hpp — src/render/sports.ts (the sports-pitch kit: court, padel, football, field) and src/render/playground.ts (playStructure, swingSet, climbingNet,
 // playground), line by line. Same names; the court is built in its own frame and mapped out through `Frame`. CourtFit = geo::PackedCourt (tile.hpp).
 #pragma once
+#include "tune.hpp"
 #include <array>
 #include <functional>
 #include "landmarks/models.hpp"
@@ -9,7 +10,7 @@
 namespace geo {
 namespace sports {
 
-constexpr double LINE_W = 0.10, SURFACE_Y = 0.05, LINE_Y = 0.075, DRAPE_CELL = 3;  // sports.ts:46-49, :67
+TUNE(double, LINE_W, 0.10); TUNE(double, SURFACE_Y, 0.05); TUNE(double, LINE_Y, 0.075); TUNE(double, DRAPE_CELL, 3);  // sports.ts:46-49, :67
 inline const Rgb LINE{0.88, 0.88, 0.85}, CLAY{0.56, 0.26, 0.19};
 inline Rgb SURFACE(const std::string& s) {  // sports.ts:30
   static const std::map<std::string, Rgb> T = {{"tennis", {0.16, 0.33, 0.26}}, {"pickleball", {0.17, 0.30, 0.42}}, {"padel", {0.20, 0.45, 0.27}}, {"american_football", {0.16, 0.35, 0.17}},

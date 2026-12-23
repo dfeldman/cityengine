@@ -4,6 +4,7 @@
 // Line-by-line, tagged `// file.ts:N`. Models handed to placeModel bare are `inline const Model <name>M`; the ones the TS builds as a fresh
 // closure per call (marketStall(seed), glassBell(seed), ...) are `std::function`s the caller places with placeClosure (the memo never hits).
 #pragma once
+#include "tune.hpp"
 #include <functional>
 #include <set>
 #include "models.hpp"
@@ -129,10 +130,10 @@ inline void clockFace(MeshBuilder& out, double x, double y, double z, double nx,
 
 // ---------------------------------------------------------------- station-panels.ts
 namespace sp {
-constexpr double EVERY_PARIS = 2, EVERY_SF = 2;                                   // :20
-constexpr double HW = 0.6, HH = 0.88, Y = 1.5, BORDER = 0.06, DEPTH = 0.07, PARIS_Z = -2.45, BART_Z = -7.0;  // :22
-constexpr bool TRAM_ON = true;                                                    // TRAM_SHELTER (:66)
-constexpr double REACH = 9, PARALLEL = 0.9, CLEAR = 2.4, FAR = 9, STEP = 0.5, HALF = 1.9, KERB = 0.3, TRACK = 2.0, APART = 10;
+TUNE(double, EVERY_PARIS, 2); TUNE(double, EVERY_SF, 2);                                   // :20
+TUNE(double, HW, 0.6); TUNE(double, HH, 0.88); TUNE(double, Y, 1.5); TUNE(double, BORDER, 0.06); TUNE(double, DEPTH, 0.07); TUNE(double, PARIS_Z, -2.45); TUNE(double, BART_Z, -7.0);  // :22
+TUNE(bool, TRAM_ON, true);                                                    // TRAM_SHELTER (:66)
+TUNE(double, REACH, 9); TUNE(double, PARALLEL, 0.9); TUNE(double, CLEAR, 2.4); TUNE(double, FAR, 9); TUNE(double, STEP, 0.5); TUNE(double, HALF, 1.9); TUNE(double, KERB, 0.3); TUNE(double, TRACK, 2.0); TUNE(double, APART, 10);
 inline void stationPanel(MeshBuilder& out, double x, double z, const Rgb& frame, bool mapBack, double seed) {  // :32
   const double hw = HW, hh = HH, y = Y, b = BORDER, d = DEPTH;
   box(out, x, y, z, hw + b, hh + b, d, frame, FIXED);
@@ -208,10 +209,10 @@ inline std::vector<std::array<double, 3>> tramShelterSpots(double x, double z, c
 // ---------------------------------------------------------------- market-stalls.ts
 namespace ms {
 enum class Style { Paris, Sf };
-constexpr double TABLE_X = 0.55, TABLE_HX = 0.5, TABLE_HZ = 1.4, TABLE_Y = 0.8;  // :19
+TUNE(double, TABLE_X, 0.55); TUNE(double, TABLE_HX, 0.5); TUNE(double, TABLE_HZ, 1.4); TUNE(double, TABLE_Y, 0.8);  // :19
 constexpr int CRATES_Z = 6, CRATES_X = 2, BUCKETS = 6, STEPS = 3;
-constexpr double CRATE_TILT = 0.07;
-constexpr double SELLER_X = -0.45, SELLER_Z = 0;
+TUNE(double, CRATE_TILT, 0.07);
+TUNE(double, SELLER_X, -0.45); TUNE(double, SELLER_Z, 0);
 inline const std::array<std::array<double, 2>, 3> CUSTOMERS = {{{1.75, -0.85}, {1.8, 0.4}, {2.3, 1.2}}};
 constexpr double ROW_GAP = 5.0, ROW_PITCH = 3.4, CUSTOMER_CHANCE = 0.45, SELLER_YAW = 0;
 struct Picker { uint32_t h; double operator()() { h = (uint32_t)imul((double)(h ^ (h >> 15)), 0x2c1b3c6d) + 0x9e3779b9u; return (double)h / 4294967296.0; } };
@@ -581,10 +582,10 @@ inline StreetModel parisStreetModel(const std::string& kind, double seed) {
 
 // ---------------------------------------------------------------- wild-posting.ts
 namespace wp {
-constexpr double RATE = 0.035, RATE_BLANK = 0.12, SF_BOOST = 2.5, MIN_WALL = 6, MARGIN = 0.22;
-constexpr double BILL_HW = 0.3, BILL_HH = 0.44, BILL_Y = 1.45, FLYER_HW = 0.108, FLYER_HH = 0.14, FLYER_Y0 = 1.05, FLYER_Y1 = 1.7, FLYER_SPREAD = 1.4;
-constexpr double LIFT = 0.03, LAYER = 0.005, TILT = 0.16, ROW_TILT = 0.025, JITTER = 0.025, OVERLAP = 0.04;
-constexpr int VARIANTS = 12;
+TUNE(double, RATE, 0.035); TUNE(double, RATE_BLANK, 0.12); TUNE(double, SF_BOOST, 2.5); TUNE(double, MIN_WALL, 6); TUNE(double, MARGIN, 0.22);
+TUNE(double, BILL_HW, 0.3); TUNE(double, BILL_HH, 0.44); TUNE(double, BILL_Y, 1.45); TUNE(double, FLYER_HW, 0.108); TUNE(double, FLYER_HH, 0.14); TUNE(double, FLYER_Y0, 1.05); TUNE(double, FLYER_Y1, 1.7); TUNE(double, FLYER_SPREAD, 1.4);
+TUNE(double, LIFT, 0.03); TUNE(double, LAYER, 0.005); TUNE(double, TILT, 0.16); TUNE(double, ROW_TILT, 0.025); TUNE(double, JITTER, 0.025); TUNE(double, OVERLAP, 0.04);
+TUNE(int, VARIANTS, 12);
 inline const std::set<std::string> WILD_STYLES = {"haussmann", "marais", "brick", "tenement", "bauhaus", "brutalist", "towerblock", "stucco", "sfapartment", "victorian", "edwardian", "chinatown"};
 inline double h01(double v, double i) { return (double)((uint32_t)imul((double)(toInt32(v * 2654435761.0) ^ imul(i + 1, 0x9e3779b1)), 0x85ebca6b) % 1000) / 1000; }
 inline void wildPosting(MeshBuilder& out, int v) {  // :36 (affiche faces only: no geometry)

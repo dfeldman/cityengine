@@ -1,5 +1,6 @@
 // Port of src/city/grade.ts: the streets' own level (BUGS.md #38). Code frame: x east, z north, metres.
 #pragma once
+#include "tune.hpp"
 #include <cmath>
 #include <memory>
 #include <optional>
@@ -12,13 +13,13 @@
 namespace geo {
 
 // grade.ts:28 A carriageway covering a point sets its level over any nearer footway's
-constexpr bool FOOT_YIELDS = true;
+TUNE(bool, FOOT_YIELDS, true);
 // grade.ts:31 how far past a corridor a park's grass is still held under the street (m)
-constexpr double GRASS_MARGIN = 8;
+TUNE(double, GRASS_MARGIN, 8);
 // grade.ts:33 how far under the street's level the grass is held inside its corridor (m)
-constexpr double GRASS_DROP = 0.12;
+TUNE(double, GRASS_DROP, 0.12);
 // grade.ts:35 how fast the cap rises away from the corridor (m per m)
-constexpr double GRASS_SLOPE = 0.5;
+TUNE(double, GRASS_SLOPE, 0.5);
 
 // grade.ts:16 a 10 m cell's key, as a number (15 bits each)
 inline int32_t gradeCellKey(double gx, double gz) { return ((toInt32(gx) & 0x7fff) << 15) | (toInt32(gz) & 0x7fff); }

@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <functional>
+#include <map>
 #include <optional>
 #include <string>
 #include <utility>
@@ -126,6 +127,34 @@ inline const ArchetypeDef& archetypeDef(const std::string& name) {
   return none;
 }
 
+// (port) The same kinds measured off real cars: the TS set had bonnets at knee height, beltlines at the hip and roofs too tall over them. Bonnet edges stand .73-.8 m up on a car
+// (1.0 on a pickup), its beltline .95-1.0, roofs 1.42-1.47. Fractions are of the height (nose, belt, deck) or the length (wheelbase, overhang, bonnet, roof); rakes in metres.
+// `realShapes` off gives the TS's, which the golden tests compare with.
+inline bool realShapes = false;
+inline const ArchetypeDef& realDef(const std::string& name) {
+  static const std::map<std::string, ArchetypeDef> defs = [] {
+    std::map<std::string, ArchetypeDef> m;
+    for (const auto& n : ARCHETYPES()) m[n] = archetypeDef(n);
+    const auto shape = [&](const char* n, Range len, Range wid, Range hgt, Range nose, Range belt, Range deck, Range hood, Range roof, Range wind, Range rear) {
+      ArchetypeDef& d = m[n]; d.length = len; d.width = wid; d.height = hgt; d.noseF = nose; d.beltF = belt; d.deckF = deck; d.hoodF = hood; d.cabinF = roof; d.windscreenRake = wind; d.rearRake = rear; };
+    //                     length         width         height        nose          belt          deck          bonnet          roof          windscreen    rear glass
+    shape("convertible", {4.0, 4.4},   {1.76, 1.84}, {1.28, 1.34}, {0.55, 0.58}, {0.69, 0.72}, {0.70, 0.73}, {0.27, 0.30}, {0.20, 0.24}, {0.60, 0.72}, {0.20, 0.28});
+    shape("smart",       {2.6, 2.7},   {1.60, 1.66}, {1.52, 1.56}, {0.53, 0.56}, {0.62, 0.65}, {0.56, 0.60}, {0.12, 0.14}, {0.44, 0.47}, {0.72, 0.80}, {0.16, 0.22});
+    shape("hatchback",   {3.75, 4.2},  {1.72, 1.80}, {1.42, 1.48}, {0.52, 0.55}, {0.67, 0.70}, {0.70, 0.73}, {0.22, 0.24}, {0.38, 0.42}, {0.80, 0.92}, {0.32, 0.44});
+    shape("sedan",       {4.4, 4.75},  {1.79, 1.86}, {1.41, 1.46}, {0.53, 0.56}, {0.68, 0.70}, {0.72, 0.75}, {0.24, 0.26}, {0.28, 0.31}, {0.85, 0.98}, {0.60, 0.75});
+    shape("coupe",       {4.2, 4.5},   {1.80, 1.88}, {1.27, 1.35}, {0.52, 0.55}, {0.68, 0.71}, {0.72, 0.76}, {0.27, 0.30}, {0.20, 0.24}, {0.80, 0.92}, {0.85, 1.05});
+    shape("suv",         {4.25, 4.7},  {1.82, 1.92}, {1.58, 1.70}, {0.57, 0.61}, {0.66, 0.69}, {0.66, 0.69}, {0.22, 0.24}, {0.42, 0.46}, {0.70, 0.82}, {0.22, 0.34});
+    shape("pickup",      {5.1, 5.6},   {1.92, 2.02}, {1.78, 1.88}, {0.60, 0.64}, {0.66, 0.69}, {0.62, 0.66}, {0.24, 0.27}, {0.22, 0.27}, {0.62, 0.74}, {0.06, 0.10});
+    shape("minivan",     {4.5, 4.9},   {1.84, 1.94}, {1.66, 1.75}, {0.52, 0.56}, {0.62, 0.65}, {0.62, 0.65}, {0.17, 0.19}, {0.50, 0.54}, {0.85, 1.00}, {0.20, 0.30});
+    shape("van",         {4.9, 5.5},   {1.92, 2.02}, {1.97, 2.35}, {0.46, 0.50}, {0.55, 0.58}, {0.55, 0.58}, {0.14, 0.17}, {0.60, 0.66}, {0.65, 0.80}, {0.05, 0.08});
+    shape("postvan",     {4.2, 4.5},   {1.80, 1.86}, {1.80, 1.92}, {0.47, 0.51}, {0.57, 0.60}, {0.57, 0.60}, {0.18, 0.20}, {0.55, 0.60}, {0.65, 0.80}, {0.05, 0.08});
+    return m;
+  }();
+  if (!realShapes) return archetypeDef(name);
+  const auto it = defs.find(name);
+  return it == defs.end() ? archetypeDef(name) : it->second;
+}
+
 // spec.ts:251
 constexpr Rgb TAXI_YELLOW{1.0, 0.72, 0.02};
 constexpr Rgb SCHOOL_YELLOW{0.98, 0.66, 0.06};
@@ -180,7 +209,7 @@ inline CarSpec applyLivery(const CarSpec& spec, const std::string& livery);
 
 // spec.ts:306
 inline CarSpec randomSpec(const std::string& archetype, double seed = 1, const std::string& livery = "none") {
-  const ArchetypeDef& d = archetypeDef(archetype);
+  const ArchetypeDef& d = realDef(archetype);
   Rng r = rng(seed * 7919 + archetypeIndex(archetype) * 104729 + 17);
   auto pick = [&](Range g) { return g.a + (g.b - g.a) * r(); };
   double length = pick(d.length);

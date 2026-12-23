@@ -1,4 +1,5 @@
 // crowd_port.cpp — see crowd_port.h. Mirrors src/render/crowd-baked.ts; `// crowd-baked.ts:N` tags the TS line each block follows.
+#include "tune.hpp"
 #include "datafs_godot.h"
 #include "crowd_port.h"
 #include "dogs_port.h"
@@ -216,6 +217,8 @@ float packRgbF(const double* c) {
 
 }  // namespace
 
+TUNE(double, LAMP_GLOW, 5); TUNE(double, TAIL_GLOW, 0.35); TUNE(double, LAMP_HAZE_GLOW, 0.5); TUNE(double, TAIL_HAZE_GLOW, 0.35);   // how bright the lenses of the bike's lamps are (red much over 0.5 is drawn pale), and the haze round them
+TUNE(double, LIGHT_HAZE, 0.16);   // metres: the haze round the bike's front lamp (the red one: 0.7 of it)
 struct CrowdFleet::Impl {
   struct Variant {
     int index = 0, gait = G_WALK;
@@ -302,6 +305,33 @@ struct CrowdFleet::Impl {
   double time = 0, dt = 0, rx = 0, rz = 0, buildMs = 0;
   // the rider's bike (rider.ts: bike.update(crank, speed * dt) + bike.steer(steer)): Node3D per moving part, bike_model from crowd_bake
   struct KitBike { bool ok = false; Node3D* n[7] = {}; BikeModel model; double wheelAngle = 0; } bk;
+  // the bike's own lights: a white lamp on the bar, a red one under the saddle: a little box, its lens, and the haze round it seen from in front of the lens
+  std::vector<Ref<ShaderMaterial>> bikeLights; float bikeLit = -1;
+  void bikeLight(Node3D* on, const float at[3], bool front) {
+    static const char* LENS = R"(shader_type spatial;
+render_mode unshaded, cull_disabled;
+uniform float lit = 0.0; uniform float glow = 5.0;
+void fragment() { ALBEDO = COLOR.rgb * (COLOR.a > 0.5 ? mix(0.35, glow, lit) : 1.0); }
+)";
+    static const char* HAZE = R"(shader_type spatial;
+render_mode unshaded, blend_add, cull_disabled, depth_draw_never, fog_disabled;
+uniform float lit = 0.0; uniform float glow = 0.5;
+varying float face;
+void vertex() { vec3 n = (MODELVIEW_MATRIX * vec4(NORMAL, 0.0)).xyz, v = (MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz; face = max(-dot(normalize(n), normalize(v)), 0.0); }
+void fragment() { float r = clamp(1.0 - length(UV * 2.0 - 1.0), 0.0, 1.0); ALBEDO = COLOR.rgb * (r * r * r * face * glow * lit); }
+)";
+    const float d = front ? 1.f : -1.f, hw = front ? 0.022f : 0.021f, hh = front ? 0.022f : 0.032f, dz = front ? 0.03f : 0.012f, R = front ? (float)LIGHT_HAZE : (float)LIGHT_HAZE * 0.7f; const Color lens = front ? Color(1.f, 0.93f, 0.80f, 1.f) : Color(1.f, 0.04f, 0.02f, 1.f), box(0.02f, 0.02f, 0.022f, 0.f);
+    for (int k = 0; k < 2; k++) {
+      PackedVector3Array P, N; PackedColorArray C; PackedVector2Array U; PackedInt32Array I;
+      auto quad = [&](Vector3 c, Vector3 u, Vector3 v, Vector3 n, Color col) { const int b = (int)P.size(); for (int i = 0; i < 4; i++) { const float a = i == 1 || i == 2 ? 1.f : -1.f, e = i > 1 ? 1.f : -1.f; P.push_back(c + u * a + v * e); N.push_back(n); C.push_back(col); U.push_back(Vector2(a * 0.5f + 0.5f, e * 0.5f + 0.5f)); } for (int q : {0, 1, 2, 0, 2, 3}) I.push_back(b + q); };
+      const Vector3 X(1, 0, 0), Y(0, 1, 0), Z(0, 0, 1);
+      if (!k) { quad(Z * (dz * d), X * hw, Y * hh, Z * d, box); quad(Z * (-dz * d), X * hw, Y * hh, Z * -d, box); for (float s : {-1.f, 1.f}) { quad(X * (hw * s), Z * dz, Y * hh, X * s, box); quad(Y * (hh * s), X * hw, Z * dz, Y * s, box); } quad(Z * ((dz + 0.002f) * d), X * (hw * 0.86f), Y * (hh * 0.86f), Z * d, lens); }
+      else quad(Z * ((dz + 0.02f) * d), X * R, Y * R, Z * d, lens);
+      Array arr; arr.resize(Mesh::ARRAY_MAX); arr[Mesh::ARRAY_VERTEX] = P; arr[Mesh::ARRAY_NORMAL] = N; arr[Mesh::ARRAY_COLOR] = C; arr[Mesh::ARRAY_TEX_UV] = U; arr[Mesh::ARRAY_INDEX] = I;
+      Ref<ArrayMesh> am; am.instantiate(); am->add_surface_from_arrays(Mesh::PRIMITIVE_TRIANGLES, arr); Ref<Shader> sh; sh.instantiate(); sh->set_code(String(k ? HAZE : LENS)); Ref<ShaderMaterial> mt; mt.instantiate(); mt->set_shader(sh); mt->set_shader_parameter("lit", 0.f); mt->set_shader_parameter("glow", (float)(k ? (front ? LAMP_HAZE_GLOW : TAIL_HAZE_GLOW) : front ? LAMP_GLOW : TAIL_GLOW)); am->surface_set_material(0, mt); bikeLights.push_back(mt);
+      MeshInstance3D* mi = memnew(MeshInstance3D); mi->set_name(k ? "bikeHaze" : "bikeLamp"); mi->set_mesh(am); mi->set_cast_shadows_setting(GeometryInstance3D::SHADOW_CASTING_SETTING_OFF); mi->set_position(Vector3(at[0], at[1], at[2])); on->add_child(mi);
+    }
+  }
   void buildBike(const BikeModel& bm) {
     bk.model = bm;
     Node3D* root = memnew(Node3D); root->set_name("kitBike"); riderNode->add_child(root);
@@ -337,7 +367,7 @@ struct CrowdFleet::Impl {
       mi->set_cast_shadows_setting(GeometryInstance3D::SHADOW_CASTING_SETTING_ON);
       bk.n[p.node]->add_child(mi);
     }
-    bk.ok = true;
+    bikeLight(bk.n[1], bm.lampAt, true); bikeLight(bk.n[0], bm.tailAt, false); bk.ok = true;
   }
   // bike.ts:157 update(crank, distance) and :171 steer(angle), on the nodes
   void animateBike(double crank, double distance, double steer) {
@@ -563,6 +593,7 @@ void CrowdFleet::riderView(bool first, bool faceSeen) {
   }
   if (faceSeen != r.faceOn) { r.faceOn = faceSeen; for (size_t i = 0; i < r.nodes.size(); i++) if (r.face[i]) r.nodes[i]->set_visible(faceSeen); }
 }
+void CrowdFleet::bikeLights(float lit) { Impl& m = *I; if (!m.bk.ok || lit == m.bikeLit) return; m.bikeLit = lit; for (auto& mt : m.bikeLights) mt->set_shader_parameter("lit", lit); }
 void CrowdFleet::riderStanding(bool on) {
   Impl& m = *I; Impl::RiderBody& r = m.rb; if (!m.riderOk || r.standBake.is_null() || on == r.standing) return; if (on) riderView(false, true);
   r.standing = on; for (auto& mt : r.mats) mt->set_shader_parameter("bake", on ? r.standBake : r.bake); if (m.bk.ok) m.bk.n[0]->set_visible(!on);

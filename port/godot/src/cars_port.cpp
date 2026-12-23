@@ -1,3 +1,4 @@
+#include "tune.hpp"
 #include "cars_port.h"
 #include "quality.h"
 #include "look_port.h"
@@ -44,23 +45,23 @@ namespace cityport {
 namespace {
 
 // ---- tunables ---------------------------------------------------------------------------------------------------------------
-constexpr int SEEDS = 4;                       // street-fleet.ts:106 seeds per archetype: each a different shape, i.e. a draw call
+TUNE(int, SEEDS, 4);                       // street-fleet.ts:106 seeds per archetype: each a different shape, i.e. a draw call
 // street-fleet.ts:127 FAR_M (70): beyond this from the camera a car is the caller's box stand-in; quality.h carFar
 // street-fleet.ts:235 `headlights = NIGHT > 0.3`: the lamps lit (the look is fixed for the run), and after dark (:99 FAR_M_NIGHT) carkit reaches farther: the stand-ins have no lamps
 inline bool lightsOn() { return gq::cfg().carLights && lk::state().NIGHT > 0.3; }
 #define FAR_M (lightsOn() ? gq::cfg().carFarNight : gq::cfg().carFar)
-constexpr double FAR_HYST = 8;                 // street-fleet.ts:131 metres either side of FAR_M before a car changes over
-constexpr double BOX_HEIGHT = 1.95;            // street-fleet.ts:137 taller than this the stand-in is the bus box
-constexpr double ROLL = 0.08;                  // street-fleet.ts:87 metres a wheel may stand above or below the car's centreline
-constexpr double LIFT = 0.35;                  // street-fleet.ts:89
+TUNE(double, FAR_HYST, 8);                 // street-fleet.ts:131 metres either side of FAR_M before a car changes over
+TUNE(double, BOX_HEIGHT, 1.95);            // street-fleet.ts:137 taller than this the stand-in is the bus box
+TUNE(double, ROLL, 0.08);                  // street-fleet.ts:87 metres a wheel may stand above or below the car's centreline
+TUNE(double, LIFT, 0.35);                  // street-fleet.ts:89
 constexpr double PITCH_LIFT = 0.12;            // street-fleet.ts:90
-constexpr double TURN_RATE = 3.141592653589793;  // street-fleet.ts:176 rad/s a standing car swings round at
-constexpr double SLIDE_RATE = 4;               // street-fleet.ts:177 m/s across
+TUNE(double, TURN_RATE, 3.141592653589793);  // street-fleet.ts:176 rad/s a standing car swings round at
+TUNE(double, SLIDE_RATE, 4);               // street-fleet.ts:177 m/s across
 constexpr double POSE_TAU = 0.12;              // carkit pose.ts PoseSmoother tau
 constexpr double PI = 3.141592653589793;
-constexpr int CAP_SHAPE = 96;                  // instances per shape (near cars only: FAR_M keeps a street well under)
-constexpr int CAP_WHEELS = 1200;               // instances of the shared wheel mesh
-constexpr bool SWAP_WINDING = true;            // carkit build() lists a, c, b (Babylon, left-handed); Godot under the (1,1,-1) root flip wants this checked by eye
+TUNE(int, CAP_SHAPE, 96);                  // instances per shape (near cars only: FAR_M keeps a street well under)
+TUNE(int, CAP_WHEELS, 1200);               // instances of the shared wheel mesh
+TUNE(bool, SWAP_WINDING, true);            // carkit build() lists a, c, b (Babylon, left-handed); Godot under the (1,1,-1) root flip wants this checked by eye
 
 // ---- the mixes: street-fleet.ts:45 MIX (SF), paris/cars.ts:25 PARIS_CARS.mix ---------------------------------------------------
 struct MixRow { const char* arch; int w; const char* livery; };
@@ -217,6 +218,9 @@ float packRgb(const ck::Rgb& c) {  // 24-bit, float-exact (as PERSON_SHADER's un
 }
 
 }  // namespace
+}  // namespace cityport
+#include "cars_real.h"
+namespace cityport {
 
 // ---- state ------------------------------------------------------------------------------------------------------------------
 // ---- the lettering page: carkit render/letters.ts LetterAtlas. One page of CW x CH cells; the text is drawn by Godot's own font (Labels in a transparent SubViewport,
@@ -283,7 +287,7 @@ struct CarFleet::Impl {
     std::string key;
     Shape* shape = nullptr;
     ck::Rgb paint{}, paint2{};
-    bool beacon = false, sign = false;
+    bool beacon = false, sign = false; int real = -1;   // cars_real.h: which body, -1 carkit's
     double phase = 0, bands = 0;
     double x = 0, z = 0, heading = 0;
     std::optional<double> y;
@@ -295,6 +299,7 @@ struct CarFleet::Impl {
   };
   Node3D* parent = nullptr;
   bool paris = false;
+  RealFleet real;
   Ref<Shader> shader;
   Ref<ShaderMaterial> mat;
   std::unique_ptr<Letters> letters;   // null: no lettering (gq carLetters 0)
@@ -437,6 +442,7 @@ struct CarFleet::Impl {
     }
     t.spec = ck::sanitize(spec);
     t.key = ck::shapeKey(t.spec);
+    if (gq::cfg().carModels && real.on()) t.real = RealFleet::pick(v.kind == geo::sim::VehicleKind::Bus ? "bus" : t.spec.archetype, livery, paris, h);
     t.paint = spec.paint; t.paint2 = spec.paint2;
     t.bands = livery == "transit" ? t.spec.height : livery == "ratp" ? t.spec.height + 10 : 0;  // fleet.ts:84
     t.phase = (double)(h % 66) / 100.0;  // fleet.ts:87 (Math.random() * 0.66 there)
@@ -445,7 +451,7 @@ struct CarFleet::Impl {
   // ---- parked cars: static, from the tile's stalls (street-fleet.ts:423 park) ----
   struct Parked {
     ck::CarSpec spec; std::string key; ck::Rgb paint{};
-    geo::Stall st;
+    geo::Stall st; int real = -1; double phase = 0;
     Shape* shape = nullptr;
     bool placed = false;
     Transform3D body; std::vector<Transform3D> wheels;   // placed once: the body, and each wheel in the body's frame at rest
@@ -469,16 +475,17 @@ struct CarFleet::Impl {
     for (int i = 0; i < nmix; i++) { if (!ok(mix[i])) continue; if (!pick) pick = &mix[i]; x -= mix[i].w; if (x < 0) { pick = &mix[i]; break; } }
     ck::CarSpec spec = ck::randomSpec(pick->arch, 1 + (int)(h % SEEDS), "none");
     if (std::string(pick->arch) != "convertible") spec.paint = PARKED_PAINT[(h >> 4) % (sizeof PARKED_PAINT / sizeof PARKED_PAINT[0])];   // a convertible keeps its loud colour
-    p.spec = ck::sanitize(spec); p.key = ck::shapeKey(p.spec); p.paint = spec.paint; p.packedPaint = packRgb(p.paint);
+    p.spec = ck::sanitize(spec); p.key = ck::shapeKey(p.spec); p.paint = spec.paint; p.packedPaint = packRgb(p.paint); p.phase = (double)(h % 97) / 100.0;
+    if (gq::cfg().carModels && real.on()) p.real = RealFleet::pick(pick->arch, "none", paris, h);
   }
   void placeParked(Parked& p, const ck::HeightFn& groundAt) {
-    const ck::CarLayout& L = p.shape->layout;
+    const ck::CarLayout& L = p.real >= 0 ? real.body[p.real].L : p.shape->layout;
     const geo::Stall& s = p.st;
     const ck::HeightFn ground = s.y ? ck::HeightFn([&](double x, double z) { return *s.y + (s.grade ? *s.grade : 0) * ((x - s.x) * s.ux + (z - s.z) * s.uz); }) : groundAt;   // a kerb bay's car on its street's profile (parking.ts Stall.y)
     const ck::GroundPose g = ck::groundPose(L, s.x, s.z, s.heading, ground);
     const Basis B = Basis(Vector3(0, 1, 0), (float)g.yaw) * Basis(Vector3(1, 0, 0), (float)g.pitch) * Basis(Vector3(0, 0, 1), (float)g.roll);
     p.body = Transform3D(B, Vector3((float)g.x, (float)g.y, (float)g.z));
-    p.wheels.clear();
+    p.wheels.clear(); if (p.real >= 0) { p.placed = true; return; }
     for (size_t k = 0; k < L.wheels.size(); k++) {
       const ck::WheelSlot& ws = L.wheels[k];
       const Basis wb = Basis(Vector3(0, 1, 0), (float)(ws.side < 0 ? PI : 0)) * Basis::from_scale(Vector3((float)ws.width, (float)ws.radius, (float)ws.radius));
@@ -522,11 +529,12 @@ CarFleet::CarFleet(Node3D* parent, bool paris) : I(new Impl) {
   if (letters) { I->letters.reset(new Letters()); I->letters->init(parent); I->mat->set_shader_parameter("letters", I->letters->texture()); }
   I->mat->set_shader_parameter("night", (float)lk::state().NIGHT);
   lk::apply(I->mat);   // carkit CarLook from the ride's daylight (street-fleet.ts passes the game's SkyLook)
+  ck::realShapes = true;
   ck::wheelSides = gq::cfg().wheelSides;
   I->wheelMesh = I->toMesh(ck::buildWheel().build());
   I->makeNode("car_wheels", I->wheelMesh, CAP_WHEELS, I->wheelMM, I->wheelNode);
   I->wheelBuf.resize((int64_t)CAP_WHEELS * 16);
-  I->startWorker();
+  I->startWorker(); if (gq::cfg().carModels) I->real.start(geo::datafs::root()); else I->real.stage = -1;
 }
 CarFleet::~CarFleet() { I->stopWorker(); }
 
@@ -534,7 +542,7 @@ void CarFleet::begin(double dt, double camX, double camZ, bool have) {
   Impl& m = *I;
   m.frame++; m.dt = dt; m.camX = camX; m.camZ = camZ; m.haveCam = have;
   m.nearN = 0; m.wheelN = 0; m.haveNear = false;
-  m.drainShapes();
+  m.drainShapes(); m.real.ready(m.parent); m.real.begin();
   for (auto& kv : m.shapes) kv.second->n = 0;
 }
 
@@ -559,6 +567,8 @@ bool CarFleet::draw(geo::sim::Vehicle& v, const ck::HeightFn& groundAt) {
     t.x = v.at.x; t.z = v.at.z; t.heading = v.heading; t.y = v.y; t.far = d0 > FAR_M;
   }
   t.seen = m.frame;
+  if (t.real >= 0 && !m.real.up) { if (!m.real.on()) t.real = -1; else return false; }
+  if (t.real >= 0 && t.spec.length != m.real.body[t.real].length) { const auto& b = m.real.body[t.real]; t.spec.length = b.length; t.spec.width = b.width; t.spec.height = b.height; v.size = geo::sim::Size{b.length, b.width}; }
   const double dt = m.dt;
   // the footprint drawn, for the traffic sim's boxes (collisions, being held behind it): sim/traffic.ts `size`  (street-fleet.ts:340)
   if (!v.size) v.size = geo::sim::Size{t.spec.length, t.spec.width};
@@ -583,7 +593,7 @@ bool CarFleet::draw(geo::sim::Vehicle& v, const ck::HeightFn& groundAt) {
   const double ds = std::hypot(v.at.x - t.x, v.at.z - t.z);
   // near or far (FAR_M), with hysteresis
   const double dc = m.haveCam ? std::hypot(px - m.camX, pz - m.camZ) : 0;
-  t.far = t.far ? dc > FAR_M - FAR_HYST : dc > FAR_M + FAR_HYST;
+  const double reach = FAR_M * (t.real >= 0 ? (double)REAL_FAR : 1.0); t.far = t.far ? dc > reach - FAR_HYST : dc > reach + FAR_HYST;
   auto done = [&](bool drawn) {
     t.x = v.at.x; t.z = v.at.z; t.heading = v.heading; t.y = v.y;
     return drawn;
@@ -592,12 +602,13 @@ bool CarFleet::draw(geo::sim::Vehicle& v, const ck::HeightFn& groundAt) {
   if (m.blobs && m.blobs->on() && dc < gq::cfg().blobRange) m.blobs->push(px, pz, poseHeading, t.spec.length, t.spec.width, t.spec.height, groundAt);
   if (t.far) { t.hasLast = false; return done(false); }
   const size_t nw = 6;  // (the most wheels a body has; checked against the pool before the layout is known)
-  if (m.wheelN + (int)nw > CAP_WHEELS) { m.wheelCapHits++; return done(false); }
-  if (!t.shape) t.shape = m.shapeFor(t);
-  if (!t.shape) return done(false);   // its body is still on the worker
-  Impl::Shape& sh = *t.shape;
-  if (sh.n >= CAP_SHAPE) { m.shapeCapHits++; return done(false); }
-  const ck::CarLayout& L = sh.layout;
+  if (t.real < 0 && m.wheelN + (int)nw > CAP_WHEELS) { m.wheelCapHits++; return done(false); }
+  if (t.real < 0) {
+    if (!t.shape) t.shape = m.shapeFor(t);
+    if (!t.shape) return done(false);   // its body is still on the worker
+    if (t.shape->n >= CAP_SHAPE) { m.shapeCapHits++; return done(false); }
+  }
+  const ck::CarLayout& L = t.real >= 0 ? m.real.body[t.real].L : t.shape->layout;
 
   // ---- the pose (street-fleet.ts:350) ----
   ck::Pose pose;
@@ -655,11 +666,11 @@ bool CarFleet::draw(geo::sim::Vehicle& v, const ck::HeightFn& groundAt) {
   // ---- the instances: the body (Ry * Rx * Rz = Babylon's RotationYawPitchRoll), then each wheel (fleet.ts:321) ----
   const Basis B = Basis(Vector3(0, 1, 0), (float)pose.yaw) * Basis(Vector3(1, 0, 0), (float)pose.pitch) * Basis(Vector3(0, 0, 1), (float)pose.roll);
   const Transform3D body(B, Vector3((float)pose.x, (float)pose.y, (float)pose.z));
-  putXf(sh.buf.ptrw() + (int64_t)sh.n * 16, body, packRgb(t.paint), packRgb(t.paint2), (float)bits, w);
-  sh.n++;
+  if (t.real >= 0) m.real.put(t.real, dc, body, packRgb(t.paint), t.steer, t.spin, bits, t.real == CITYBUS ? (m.paris ? 2 : 1) : 0, t.phase);
+  else { Impl::Shape& sh = *t.shape; putXf(sh.buf.ptrw() + (int64_t)sh.n * 16, body, packRgb(t.paint), packRgb(t.paint2), (float)bits, w); sh.n++; }
   double steerL, steerR; ackermann(L, t.steer, steerL, steerR);
   float* wd = m.wheelBuf.ptrw();
-  for (size_t k = 0; k < L.wheels.size() && m.wheelN < CAP_WHEELS; k++) {
+  if (t.real < 0) for (size_t k = 0; k < L.wheels.size() && m.wheelN < CAP_WHEELS; k++) {
     const ck::WheelSlot& ws = L.wheels[k];
     const double st = ws.steers ? (ws.side < 0 ? steerL : steerR) : 0;
     const Basis wb = Basis(Vector3(0, 1, 0), (float)(st + (ws.side < 0 ? PI : 0))) * Basis(Vector3(1, 0, 0), (float)(ws.side < 0 ? -t.spin : t.spin))
@@ -708,6 +719,11 @@ void CarFleet::drawParked(const ck::HeightFn& groundAt, double focusX, double fo
   for (auto& kv : m.parked) for (Impl::Parked& p : kv.second) {
     const double dx = p.st.x - m.camX, dz = p.st.z - m.camZ;
     if (dx * dx + dz * dz > R2) continue;
+    if (p.real >= 0) {
+      if (!m.real.up) { if (!m.real.on()) p.real = -1; continue; }
+      if (!p.placed) m.placeParked(p, groundAt);
+      m.real.put(p.real, std::sqrt(dx * dx + dz * dz), p.body, p.packedPaint, 0, p.phase * 6, 0, 0, p.phase); m.parkedNowN++; continue;
+    }
     if (!p.shape) { p.shape = m.shapeFor(p.key, p.spec); if (!p.shape) continue; }   // its body is still on the worker
     Impl::Shape& sh = *p.shape;
     if (sh.n >= CAP_SHAPE) { m.shapeCapHits++; continue; }
@@ -732,7 +748,7 @@ void CarFleet::end() {
     }
     s.lastN = s.n;
   }
-  m.wheelFlush();
+  m.wheelFlush(); m.real.end();
   m.nearMax = std::max(m.nearMax, m.nearN);
   m.wheelsMax = std::max(m.wheelsMax, m.wheelN);
   for (auto it = m.tracks.begin(); it != m.tracks.end();) {  // gone from the traffic: gone from the street (street-fleet.ts:442)

@@ -3,6 +3,7 @@
 // city/park-area.ts (parkMask, parkEdge, parkTile, gardenWalks, squareWalks). Line-by-line; `// file.ts:line` tags are against the TS.
 // ParkMap (the rider's "am I in the park" registry) is not geometry and is not ported.
 #pragma once
+#include "tune.hpp"
 #include "datafs.hpp"
 #include <cstring>
 #include <algorithm>
@@ -242,7 +243,7 @@ inline bool inRing(const Flat& r, double x, double z) {
     if ((r[i + 1] > z) != (r[j + 1] > z) && x < ((r[j] - r[i]) * (z - r[i + 1])) / (r[j + 1] - r[i + 1]) + r[i]) o = !o;
   return o;
 }
-constexpr int BUILT_UP = 8;
+TUNE(int, BUILT_UP, 8);
 inline Mask maskOfRings(std::vector<Flat> rings) {  // park-area.ts:155
   struct Box { double x0 = INFINITY, x1 = -INFINITY, z0 = INFINITY, z1 = -INFINITY; };
   std::vector<Box> boxes;
@@ -282,7 +283,8 @@ inline std::map<std::string, std::vector<RoadFix>>& FIXES() { static std::map<st
 /** park-roads.json (src/city/park-roads.json), indexed by normalised name (park-area.ts:268) */
 inline void loadParkRoads(const std::string& json) {
   FIXES().clear();
-  for (const Json& r : Json::parse(json)["roads"].a) {
+  const Json all = Json::parse(json);   // (kept: the loop below would read it after it was freed)
+  for (const Json& r : all["roads"].a) {
     RoadFix f; f.match = r["match"].s; f.kind = optStr(r, "kind"); f.width = optNum(r, "width");
     FIXES()[norm(f.match)].push_back(f);
   }
@@ -356,7 +358,7 @@ inline TileData squareWalks(TileData t, const Bounds& bounds) {  // park-area.ts
 }  // namespace park
 
 // ---- prepare.ts ------------------------------------------------------------------------------------------------------------------------
-constexpr double PARK_PAVILION_M2 = 2500, PARK_PAVILION_LEVELS = 2, PARK_PAVILION_H = 8;  // prepare.ts:20
+TUNE(double, PARK_PAVILION_M2, 2500); TUNE(double, PARK_PAVILION_LEVELS, 2); TUNE(double, PARK_PAVILION_H, 8);  // prepare.ts:20
 inline const std::regex& VAULT_BUILDERS() { static const std::regex r("^d3"); return r; }  // prepare.ts:15
 
 // (hexRgb: city_helpers.hpp)

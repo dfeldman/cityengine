@@ -4,6 +4,7 @@
 // interface: anything else that knows the ground and the walls (geo/trace_grid.hpp) can stand behind it instead.
 // Frame: x east, z north, y up, metres. Not thread safe (the terrain's height cache is not); makeFreeTile is pure and may run on a worker.
 #include <algorithm>
+#include "../tune.hpp"
 #include <cmath>
 #include <functional>
 #include <memory>
@@ -30,17 +31,17 @@ struct FreeWorld {
 };
 
 // ---- the port's tiles behind it
-constexpr double FREE_CELL = 16;             // metres: the index
-constexpr double GROUND_STEP = 0.6;          // a surface this much over the asked height still counts as the one there
-constexpr double STEP_STREET = 1.1, STEP_RAISED = 2.2;          // the same on a street: where two streets' levels cross, the ground jumps up to this much in one pace
-constexpr double WATER_HIGH = 30, LEVEL_OVER = 0.8;
-constexpr double DECK_GAP = 1.5;             // a street this far off the terrain is a deck or a tunnel floor (as frame.hpp's own rule)
-constexpr double DECK_THICK = 0.5;           // metres of structure under a deck's top, for the camera
-constexpr double WALL_FROM = 0.4, WALL_TO = 1.7;   // the heights over the ground that a bike and its rider fill
-constexpr double WALK_USED = 1.0;            // how much of the pavement beside a street belongs to its surface, at least
-constexpr double POST_R = 0.12, TRUNK_R = 0.22, STALL_R = 0.8;
-constexpr double CROWN_FROM = 0.38, CROWN_R = 0.24, CROWN_LEAST = 2.3;   // a crown's underside and radius, of the tree's height (drawn trees differ by model: this is their middle)
-constexpr double POST_CLEAR = 0.1, POST_NARROW = 1.6;   // a post or a trunk inside a street this narrow (half its width) does not stand in the rider's way; in a wider one it is ridden round
+constexpr double FREE_CELL = 16;   // metres: the index
+TUNE(double, GROUND_STEP, 0.6);   // a surface this much over the asked height still counts as the one there
+TUNE(double, STEP_STREET, 1.1); TUNE(double, STEP_RAISED, 2.2);   // the same on a street: where two streets' levels cross, the ground jumps up to this much in one pace
+TUNE(double, WATER_HIGH, 30); TUNE(double, LEVEL_OVER, 0.8);
+TUNE(double, DECK_GAP, 1.5);   // a street this far off the terrain is a deck or a tunnel floor (as frame.hpp's own rule)
+TUNE(double, DECK_THICK, 0.5);   // metres of structure under a deck's top, for the camera
+TUNE(double, WALL_FROM, 0.4); TUNE(double, WALL_TO, 1.7);   // the heights over the ground that a bike and its rider fill
+TUNE(double, WALK_USED, 1.0);   // how much of the pavement beside a street belongs to its surface, at least
+TUNE(double, POST_R, 0.12); TUNE(double, TRUNK_R, 0.22); TUNE(double, STALL_R, 0.8);
+TUNE(double, CROWN_FROM, 0.38); TUNE(double, CROWN_R, 0.24); TUNE(double, CROWN_LEAST, 2.3);   // a crown's underside and radius, of the tree's height (drawn trees differ by model: this is their middle)
+TUNE(double, POST_CLEAR, 0.1); TUNE(double, POST_NARROW, 1.6);   // a post or a trunk inside a street this narrow (half its width) does not stand in the rider's way; in a wider one it is ridden round
 
 struct FreeTile {
   struct Edge { float ax, az, bx, bz, ya, yb, half, walk; bool deck, heights; Footing foot; };

@@ -92,6 +92,7 @@ struct MeshBuilder {
   std::vector<PlantReq> plants;  // buildings.ts:109 single library plants the landmark places (render/plants.ts addPlants); not geometry
   /** the weathering channel (buildings.ts:99 uvs2): per vertex the building's foot and seed; written by buildBuilding, padded with NO_FOOT */
   std::vector<double> uvs2;
+  std::vector<uint32_t> closed;  // (port) corners of panes too near a building's corner to show a room: the wall round the corner shows its own (buildings.hpp cornerPanes)
   std::vector<uint32_t> indices;
 
   size_t vertexCount() const { return positions.size() / 3; }

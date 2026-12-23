@@ -5,6 +5,7 @@
 // (stallsIn + parking.hpp are here for the stall lines of S8; the stall CACHE and parkedNear are not.)
 // TODO: lid tops (lidtop:*) have no golden in cite-mini (no lids) and their material name is a guess; trails likewise (no trails in cite-mini).
 #pragma once
+#include "tune.hpp"
 #include <regex>
 #include "city_ground.hpp"
 #include "parking.hpp"
@@ -14,12 +15,12 @@ namespace geo {
 // ---- constants ----
 inline const V3c PAVEMENT_{0.52, 0.51, 0.485};                       // city.ts:475
 inline const V3c YELLOW{0.72, 0.52, 0.10};                           // city.ts:432
-constexpr double WALL_FOOT_PAVE = 2.5;                               // city.ts:7436
-constexpr bool WT_OCCLUDE = true; constexpr double WT_OCC_SINK = 0.05, WT_OCC_GRADE = 1.0;  // city.ts:7365
-constexpr bool WT_OCC_BANKS = true, WT_WALL_FACE_HIDE = true;        // city.ts:7362
-constexpr double CLIFF_GRADE_FROM = 0.8, CLIFF_GRADE_TO = 1.4, CLIFF_GRADE_RUN = 0.8;  // road-material.ts:79
+TUNE(double, WALL_FOOT_PAVE, 2.5);                               // city.ts:7436
+TUNE(bool, WT_OCCLUDE, true); constexpr double WT_OCC_SINK = 0.05, WT_OCC_GRADE = 1.0;  // city.ts:7365
+TUNE(bool, WT_OCC_BANKS, true); TUNE(bool, WT_WALL_FACE_HIDE, true);        // city.ts:7362
+TUNE(double, CLIFF_GRADE_FROM, 0.8); TUNE(double, CLIFF_GRADE_TO, 1.4); TUNE(double, CLIFF_GRADE_RUN, 0.8);  // road-material.ts:79
 inline bool CLIFF_SURFACES(const std::string& s) { return s == "grass" || s == "dirt" || s == "sand"; }
-constexpr int ROAD_DETAIL = 2;                                       // road-material.ts:123
+TUNE(int, ROAD_DETAIL, 2);                                       // road-material.ts:123
 inline double trailPad(const std::string& page) { return ROAD_DETAIL > 0 ? (page == "dirt" ? 0.18 : page == "gravel" ? 0.13 : page == "sand" ? 0.05 : 0.0) : 0.0; }  // :171 TRAIL_LOOK pad
 inline bool trailDetail() { return ROAD_DETAIL > 0; }
 inline std::string TRAIL_PAGE(const std::string& s) {                // city.ts:490
@@ -154,7 +155,7 @@ inline std::vector<KerbBay> kerbBays(City& c, const PackedEdge& e) {
 
 
 // ---- city.ts:2195 stallsIn: the stalls of the car parks (PackedArea `parking`) in one tile, and the kerb bays' cars ----
-constexpr double PATH_STALL_CLEAR = 3.4, BAY_JUNCTION_CLEAR = 2.5;  // city.ts:458-462
+TUNE(double, PATH_STALL_CLEAR, 3.4); TUNE(double, BAY_JUNCTION_CLEAR, 2.5);  // city.ts:458-462
 inline std::vector<Stall> stallsIn(City& c, const std::string& k) {
   std::vector<Stall> stalls;
   std::vector<const AreaIn*> lots;

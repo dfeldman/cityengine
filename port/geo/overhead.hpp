@@ -3,6 +3,7 @@
 // overheadRails() returns one MeshBuilder per rail that drew anything, in the rail order (the TS makes one mesh per rail: `overhead:<id>|<tile>`).
 // `ground` = terrain.heightAt; `blocked` = OverheadLines.blocked (a pole may not stand at x, z), or empty.
 #pragma once
+#include "tune.hpp"
 #include <functional>
 #include <string>
 #include <utility>
@@ -19,8 +20,8 @@ namespace overhead {
 
 inline const Rgb WIRE{0.1, 0.1, 0.11};   // overhead.ts:20
 inline const Rgb POLE{0.3, 0.34, 0.32};  // :21
-constexpr double WIRE_Y = 5.8;           // :22
-constexpr double SPAN = 38;              // :23
+TUNE(double, WIRE_Y, 5.8);           // :22
+TUNE(double, SPAN, 38);              // :23
 
 struct RailMesh { double id = 0; MeshBuilder mesh; };
 

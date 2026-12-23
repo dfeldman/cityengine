@@ -14,16 +14,15 @@
 #include <godot_cpp/classes/shader_material.hpp>
 #include <godot_cpp/classes/texture2d_array.hpp>
 #include <godot_cpp/variant/utility_functions.hpp>
-#include "cafe_diners.hpp"
 #include "datafs_godot.h"
 #include "quality.h"
 #include "tex_compress.h"
 using namespace godot;
 namespace cityport {
 namespace {
-constexpr double LOD_NEAR = 9, LOD_FAR = 27, LOD_KEEP = 1.5;      // m from the eye: full body, middle body, far body; and how far past the line before it changes back
-constexpr double FEET = 32;                                        // m: nearer than this the feet are set down exactly
-constexpr int DINERS = 160;                                        // most guests at the cafes at once, nearest first
+TUNE(double, LOD_NEAR, 9); TUNE(double, LOD_FAR, 27); TUNE(double, LOD_KEEP, 1.5);      // m from the eye: full body, middle body, far body; and how far past the line before it changes back
+TUNE(double, FEET, 32);                                        // m: nearer than this the feet are set down exactly
+TUNE(int, SITTERS, 160);                                        // most people sitting at cafes and on benches at once, nearest first
 constexpr int COLS = 70, STRIDE = 16, GROW = 8, ROWS0 = 192;       // the pose texture's width: 63 bone texels, 5 garments, hair, skin
 double nowMs() { return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
 }
@@ -33,7 +32,7 @@ struct CastFleet::Impl {
   Node3D* parent; std::string root; geo::cast::Cast cast; std::unique_ptr<geo::sim::Strollers> S; const geo::ride::RideGraph& map; Ref<ShaderMaterial> mat; Ref<ImageTexture> poseTex; PackedByteArray poseBuf; int rows = ROWS0, row = 0;
   std::thread worker; std::atomic<int> stage{0}; std::atomic<bool> stop{false}; std::vector<Array> arrays; std::vector<Ref<Image>> layers; std::vector<char> layerOk; size_t made = 0; bool up = false, failed = false;      // stage: 1 loaded, -1 no cast
   std::vector<Batch> batches; std::vector<char> lodWas; std::map<int, Dummy> dummies; int nextDummy = 1; std::unordered_map<int, int> lods; double dt = 0, cx = 0, cz = 0, t0 = 0, spent = 0, sum = 0; long frames = 0; Stats st;
-  std::unordered_map<long, std::vector<Seat>> seats; std::vector<std::pair<double, Seat>> sat; double satX = 1e9, satZ = 1e9, clock = 0; bool satDirty = false; std::vector<int> sitters;
+  std::unordered_map<long, std::vector<Seat>> seats; std::vector<std::pair<double, Seat>> sat; double satX = 1e9, satZ = 1e9, clock = 0; bool satDirty = false;
 
   // ---- loading (its own thread)
   Ref<Image> layer(int l, bool& ok) {
@@ -92,19 +91,19 @@ int CastFleet::mannequin(double x, double y, double z, double heading, uint32_t 
   Impl::Dummy d; d.person = person; d.p = m.cast.stand(P, c, geo::cast::unit(seed, 3)); d.j = geo::cast::Cast::place(P, d.p); d.d = geo::cast::dress(P, seed); d.x = x; d.y = y; d.z = z; d.heading = heading; m.dummies[m.nextDummy] = d; return m.nextDummy++;
 }
 void CastFleet::dropMannequins(const std::vector<int>& ids) { for (int i : ids) I->dummies.erase(i); }
-void CastFleet::end() {
+void CastFleet::end(const Ground& ground) {
   Impl& m = *I; if (!m.up) return; const double t = nowMs(); m.S->end(); m.clock += m.dt;
-  if (!m.seats.empty() || !m.sat.empty()) {      // the cafes' guests: the nearest chairs, picked again as the eye moves on
-    if (m.satDirty || std::hypot(m.cx - m.satX, m.cz - m.satZ) > 4) { m.satDirty = false; m.satX = m.cx; m.satZ = m.cz; m.sat.clear(); for (auto& kv : m.seats) for (auto& s : kv.second) if (const double d = std::hypot(s.x - m.cx, s.z - m.cz); d < gq::cfg().cafeDinerRange) m.sat.push_back({d, s}); std::sort(m.sat.begin(), m.sat.end(), [](auto& a, auto& b) { return a.first < b.first; }); if (m.sat.size() > (size_t)std::clamp(gq::cfg().cafeDinerMax, 0, DINERS)) m.sat.resize((size_t)std::clamp(gq::cfg().cafeDinerMax, 0, DINERS)); }
-    if (m.sitters.empty()) for (size_t k = 0; k < m.cast.people.size(); k++) if (!m.cast.people[k].is('D')) m.sitters.push_back((int)k);      // (long skirts do not fold over a chair)
-    static const int sit = m.cast.clip("sit"), talk = m.cast.clip("sittalk"); if (sit >= 0 && talk >= 0) for (auto& q : m.sat) { const Seat& s = q.second; const uint32_t id = (uint32_t)(long)std::floor(s.x * 10) * 73856093u ^ (uint32_t)(long)std::floor(s.z * 10) * 19349663u; const int who = m.sitters[(size_t)(geo::cast::unit(id, 1) * m.sitters.size() * .9999f)]; const auto& P = m.cast.people[(size_t)who]; const auto L = geo::cafe_diners::look(s.x, s.z, s.yaw, 1);
-      auto ph = [&](int c, uint32_t n) { const double v = m.clock / m.cast.clips[(size_t)c].secs * (.85 + .3 * geo::cast::unit(id, n)) + geo::cast::unit(id, n + 1); return (float)(v - std::floor(v)); }; geo::cast::Pose p = m.cast.stand(P, sit, ph(sit, 3)); const float u = geo::cast::smooth(.45f, .62f, .5f + .5f * (float)std::sin(m.clock * .23 + 6.28 * geo::cast::unit(id, 7))); geo::cast::Cast::blend(p, m.cast.stand(P, talk, ph(talk, 5)), u);
-      m.put(who, q.first < LOD_NEAR ? 0 : q.first < LOD_FAR ? 1 : 2, p, geo::cast::Cast::place(P, p), geo::cast::dress(P, id), L.bx, s.y, L.bz, (float)s.yaw, 1, 1, geo::cast::unit(id, 9), false); }
+  for (auto& kv : m.seats) if (!kv.second.empty() && kv.second[0].who < 0) { geo::cast::seatAll(m.cast, kv.second); m.satDirty = true; }
+  if (!m.seats.empty() || !m.sat.empty()) {      // the cafes' guests and people on benches: the nearest seats, picked again as the eye moves on
+    if (m.satDirty || std::hypot(m.cx - m.satX, m.cz - m.satZ) > 4) { m.satDirty = false; m.satX = m.cx; m.satZ = m.cz; m.sat.clear(); for (auto& kv : m.seats) for (auto& s : kv.second) if (const double d = std::hypot(s.x - m.cx, s.z - m.cz); d < gq::cfg().cafeDinerRange) m.sat.push_back({d, s}); std::sort(m.sat.begin(), m.sat.end(), [](auto& a, auto& b) { return a.first < b.first; }); if (m.sat.size() > (size_t)std::clamp(gq::cfg().cafeDinerMax, 0, SITTERS)) m.sat.resize((size_t)std::clamp(gq::cfg().cafeDinerMax, 0, SITTERS)); }
+    for (auto& q : m.sat) { const Seat& s = q.second; const uint32_t id = geo::cast::seatId(s); const int who = s.who; if (who < 0) continue; const auto& P = m.cast.people[(size_t)who];
+      const double e = std::hypot(s.x - m.cx, s.z - m.cz); if (e > gq::cfg().cafeDinerRange) continue; geo::cast::Placed j; const auto p = geo::cast::sit(m.cast, P, s, id, m.clock, j); m.put(who, e < LOD_NEAR ? 0 : e < LOD_FAR ? 1 : 2, p, j, geo::cast::dress(P, id), s.x, s.onGround ? ground(s.x, s.z) + .15 : s.y, s.z, (float)s.yaw, 1, 1, geo::cast::unit(id, 9), false); }
     m.st.diners = (int)m.sat.size(); }
   for (auto& kv : m.dummies) { auto& d = kv.second; const double e = std::hypot(d.x - m.cx, d.z - m.cz); if (e < 60) m.put(d.person, e < LOD_NEAR ? 0 : e < LOD_FAR ? 1 : 2, d.p, d.j, d.d, d.x, d.y, d.z, (float)d.heading, 1, 1, 0, true); }
   if (m.row) { Ref<Image> im = Image::create_from_data(COLS, m.rows, false, Image::FORMAT_RGBAF, m.poseBuf); m.poseTex->update(im); }
   for (auto& b : m.batches) { if (b.n) { b.mm->set_buffer(b.buf); b.mm->set_custom_aabb(AABB(b.lo, b.hi - b.lo)); b.mm->set_visible_instance_count(b.n); } if ((b.n > 0) != (b.shown > 0)) b.node->set_visible(b.n > 0); b.shown = b.n; }
   if (m.lods.size() > 2000) m.lods.clear(); m.spent += nowMs() - t; m.st.ms = m.spent; m.sum += m.spent; m.frames++; if (m.frames > 120) m.st.msMost = std::max(m.st.msMost, m.spent);
-  static const bool log = std::getenv("GP_CROWDLOG") != nullptr; if (log) { static double sum = 0, most = 0; static int n = 0; sum += m.spent; most = std::max(most, m.spent); if (++n == 300) { UtilityFunctions::print(String("cast: ") + String::num_int64(m.st.drawn) + " drawn, " + String::num(sum / n, 2) + " ms a frame, most " + String::num(most, 2) + ", touched " + String::num_int64(m.S->shoves) + ", dodged " + String::num_int64(m.S->dodges)); sum = most = 0; n = 0; } }
+  static const bool log = std::getenv("GP_CROWDLOG") != nullptr; if (log) { static double sum = 0, most = 0; static int n = 0; sum += m.spent; most = std::max(most, m.spent); if (++n == 300) { String near; for (bool tb : {true, false}) { const Seat* q = nullptr; double e = 1e9; int k = 0; for (auto& kv : m.seats) for (auto& z : kv.second) if (z.table == tb) { k++; if (const double f = std::hypot(z.x - m.cx, z.z - m.cz); f < e) { e = f; q = &z; } } if (q) near += String(tb ? ", cafe seats " : ", bench seats ") + String::num_int64(k) + " (x=" + String::num(q->x, 1) + " z=" + String::num(q->z, 1) + " yaw " + String::num(q->yaw, 1) + ")"; }
+    UtilityFunctions::print(String("cast: ") + String::num_int64(m.st.drawn) + " drawn, " + String::num(sum / n, 2) + " ms a frame, most " + String::num(most, 2) + ", touched " + String::num_int64(m.S->shoves) + ", dodged " + String::num_int64(m.S->dodges) + ", guests " + String::num_int64(m.st.diners) + near); sum = most = 0; n = 0; } }
 }
 }  // namespace cityport

@@ -5,17 +5,19 @@
 #include <functional>
 #include <unordered_map>
 #include "../cast.hpp"
+#include "../tune.hpp"
 #include "crowd.hpp"
 namespace geo::sim {
 namespace stroll {   // tunables
-constexpr double OLD_SHARE = .13, HURRY_SHARE = .22, STROLL_SHARE = .27;            // of people alone; the rest walk at an ordinary pace
-constexpr double PACE_OLD[2] = {.72, .95}, PACE_STROLL[2] = {.88, 1.12}, PACE_PLAIN[2] = {1.12, 1.42}, PACE_HURRY[2] = {1.45, 1.92}, PACE_GROUP[2] = {.84, 1.42};      // m/s
-constexpr double PAUSE_SHARE = .5, PAUSE_EVERY[2] = {20, 80}, PAUSE_FOR[2] = {5, 15};      // s: who stops now and then, how often, for how long
-constexpr double KERB_FOR = 11, KERB_AGAIN = 25, KERB_SEES = 15, KERB_CAR = 1.6;           // s at most for a car; s before the next; m; m/s
-constexpr float LAG_HOLD = 2.4f, LAG_FREE = 1.f, BACK = 1.9f, LOST = 12;                                 // m: the walker waits for a body this far behind it, until so near; further off it is put there
-constexpr float ACC = 1.25f, BRAKE = 2.1f, TURN = 2.f, TURN_ACC = 8.f, AIM = 1.5f;          // m/s², rad/s, rad/s², m looked ahead
-constexpr float STRETCH[2] = {.62f, 1.2f}, STEP_S = .33f, STEP_OFF = .10f, STEP_YAW = .42f, LEASH = .17f, SETTLE = .09f;      // how far a stride is drawn in or out; a step on the spot: s, m, rad; how far a planted foot may be from where the walk has it
-constexpr float BIKE_LONG = .95f, BIKE_WIDE = .30f, BODY = .24f, DODGE_S = .8f, DODGE_MISS = .72f, REACT_S = 3.f;
+template <class T> struct Two { const T &lo, &hi; const T& operator[](int i) const { return i ? hi : lo; } };
+TUNE(double, OLD_SHARE, .13); TUNE(double, HURRY_SHARE, .22); TUNE(double, STROLL_SHARE, .27);      // of people alone; the rest walk at an ordinary pace
+TUNE(double, PACE_OLD_LO, .72); TUNE(double, PACE_OLD_HI, .95); inline const Two<double> PACE_OLD{PACE_OLD_LO, PACE_OLD_HI}; TUNE(double, PACE_STROLL_LO, .88); TUNE(double, PACE_STROLL_HI, 1.12); inline const Two<double> PACE_STROLL{PACE_STROLL_LO, PACE_STROLL_HI}; TUNE(double, PACE_PLAIN_LO, 1.12); TUNE(double, PACE_PLAIN_HI, 1.42); inline const Two<double> PACE_PLAIN{PACE_PLAIN_LO, PACE_PLAIN_HI}; TUNE(double, PACE_HURRY_LO, 1.45); TUNE(double, PACE_HURRY_HI, 1.92); inline const Two<double> PACE_HURRY{PACE_HURRY_LO, PACE_HURRY_HI}; TUNE(double, PACE_GROUP_LO, .84); TUNE(double, PACE_GROUP_HI, 1.42); inline const Two<double> PACE_GROUP{PACE_GROUP_LO, PACE_GROUP_HI};      // m/s
+TUNE(double, PAUSE_SHARE, .5); TUNE(double, PAUSE_EVERY_LO, 20); TUNE(double, PAUSE_EVERY_HI, 80); inline const Two<double> PAUSE_EVERY{PAUSE_EVERY_LO, PAUSE_EVERY_HI}; TUNE(double, PAUSE_FOR_LO, 5); TUNE(double, PAUSE_FOR_HI, 15); inline const Two<double> PAUSE_FOR{PAUSE_FOR_LO, PAUSE_FOR_HI};      // s: who stops now and then, how often, for how long
+TUNE(double, KERB_FOR, 11); TUNE(double, KERB_AGAIN, 25); TUNE(double, KERB_SEES, 15); TUNE(double, KERB_CAR, 1.6);      // s at most for a car; s before the next; m; m/s
+TUNE(float, LAG_HOLD, 2.4f); TUNE(float, LAG_FREE, 1.f); TUNE(float, BACK, 1.9f); TUNE(float, LOST, 12);      // m: the walker waits for a body this far behind it, until so near; further off it is put there
+TUNE(float, ACC, 1.25f); TUNE(float, BRAKE, 2.1f); TUNE(float, TURN, 2.f); TUNE(float, TURN_ACC, 8.f); TUNE(float, AIM, 1.5f);      // m/s², rad/s, rad/s², m looked ahead
+TUNE(float, STRETCH_LO, .62f); TUNE(float, STRETCH_HI, 1.2f); inline const Two<float> STRETCH{STRETCH_LO, STRETCH_HI}; TUNE(float, STEP_S, .33f); TUNE(float, STEP_OFF, .10f); TUNE(float, STEP_YAW, .42f); TUNE(float, LEASH, .17f); TUNE(float, SETTLE, .09f);      // how far a stride is drawn in or out; a step on the spot: s, m, rad; how far a planted foot may be from where the walk has it
+TUNE(float, BIKE_LONG, .95f); TUNE(float, BIKE_WIDE, .30f); TUNE(float, BODY, .24f); TUNE(float, DODGE_S, .8f); TUNE(float, DODGE_MISS, .72f); TUNE(float, REACT_S, 3.f);
 }
 struct StrollCar { double x, z, vx, vz; };
 struct StrollRider { double x = 0, z = 0, heading = 0, speed = 0; bool on = true; };
@@ -48,7 +50,7 @@ class Strollers {
     now += dt; frame++; groups.clear(); for (auto& p : crowd.all()) if (p->kind == WalkerKind::Walk) groups[p->leader ? *p->leader : p->id].push_back(p.get());
     for (auto& kv : groups) {
       Walker* w = nullptr; for (Walker* m : kv.second) if (m->id == kv.first) w = m; if (!w || w->chair || w->pram) continue; const int n = (int)kv.second.size(); auto [it, isNew] = leads.try_emplace(w->id); Lead& L = it->second; L.seen = frame;
-      if (isNew) { const uint32_t id = (uint32_t)w->id; const double r = cast::unit(id, 1), q = cast::unit(id, 2); L.old = n == 1 ? r < stroll::OLD_SHARE : r < stroll::OLD_SHARE * .7 && n == 2; const double* p = L.old ? stroll::PACE_OLD : n > 1 || w->dog ? stroll::PACE_GROUP : r < stroll::OLD_SHARE + stroll::HURRY_SHARE ? stroll::PACE_HURRY : r < stroll::OLD_SHARE + stroll::HURRY_SHARE + stroll::STROLL_SHARE ? stroll::PACE_STROLL : stroll::PACE_PLAIN; L.cruise = p[0] + (p[1] - p[0]) * q; L.across = w->across; L.pauses = cast::unit(id, 3) < stroll::PAUSE_SHARE && L.cruise < 1.4; L.next = now + 4 + cast::unit(id, 4) * stroll::PAUSE_EVERY[1]; L.kerbNext = 0; }
+      if (isNew) { const uint32_t id = (uint32_t)w->id; const double r = cast::unit(id, 1), q = cast::unit(id, 2); L.old = n == 1 ? r < stroll::OLD_SHARE : r < stroll::OLD_SHARE * .7 && n == 2; const stroll::Two<double>& p = L.old ? stroll::PACE_OLD : n > 1 || w->dog ? stroll::PACE_GROUP : r < stroll::OLD_SHARE + stroll::HURRY_SHARE ? stroll::PACE_HURRY : r < stroll::OLD_SHARE + stroll::HURRY_SHARE + stroll::STROLL_SHARE ? stroll::PACE_STROLL : stroll::PACE_PLAIN; L.cruise = p[0] + (p[1] - p[0]) * q; L.across = w->across; L.pauses = cast::unit(id, 3) < stroll::PAUSE_SHARE && L.cruise < 1.4; L.next = now + 4 + cast::unit(id, 4) * stroll::PAUSE_EVERY[1]; L.kerbNext = 0; }
       const bool was = L.until > now;
       if (!was && L.kind) { L.kind = 0; w->across = L.across; }
       if (!was && !L.kind && L.pauses && now > L.next && !w->yielding) { const uint32_t id = (uint32_t)w->id * 31u + (uint32_t)++L.count; const RideEdge* e = g.findEdge(w->edgeId); L.next = now + range(stroll::PAUSE_EVERY, cast::unit(id, 5)); if (e && w->s > 9 && w->s < e->length - 9 && e->kind != "steps") { L.until = now + range(stroll::PAUSE_FOR, cast::unit(id, 6)); const double r = cast::unit(id, 7); L.kind = n > 1 ? (r < .55 ? 3 : 1) : r < .5 ? 1 : 2; if (n == 1 && !e->foot && !w->dog) w->across = L.across + w->side * w->dir * 1.6; } }      // (to the shops' side: the crowd keeps it on the pavement)
@@ -101,7 +103,7 @@ class Strollers {
  private:
   struct Lead { double cruise = 1.2, across = 0, until = 0, next = 0, kerbNext = 0, kerb = 0; int kind = 0, count = 0; long seen = 0; bool old = false, pauses = false, waits = false; };
   const cast::Cast& C; const RideGraph& g; std::unordered_map<int, Stroller> live; std::unordered_map<int, Lead> leads; std::unordered_map<int, std::vector<Walker*>> groups; std::unordered_map<Id, double> corners; std::vector<int> plain, slow, fast, olds, stands; int talkClip = -1, jog = -1; double now = 0; long frame = 0; StrollRider rider;
-  static double range(const double* r, double u) { return r[0] + (r[1] - r[0]) * u; }
+  static double range(const stroll::Two<double>& r, double u) { return r[0] + (r[1] - r[0]) * u; }
 
   // how far before a junction's middle the kerb is: half the widest other street; 0 = nothing to cross
   double corner(Id node, Id from) { auto it = corners.find(node); if (it != corners.end()) return it->second; double k = 0; if (const Node* n = g.findNode(node)) if (n->edges.size() > 2) for (Id id : n->edges) if (id != from) if (const RideEdge* e = g.findEdge(id)) if (!e->foot && e->width >= 2.8) k = std::max(k, e->width / 2 + .7); return corners[node] = k; }

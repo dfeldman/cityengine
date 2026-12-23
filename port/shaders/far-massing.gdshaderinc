@@ -25,6 +25,7 @@ uniform vec2 ringCentre;
 uniform float ringHalf;
 uniform float tile;
 
+const vec3 FAR_DEEP = vec3(0.012, 0.035, 0.042);   // what the water itself throws back
 void vertex() {
   vec4 bjs_pos = vec4(0.0);
   vec3 position = VERTEX;
@@ -44,7 +45,11 @@ void fragment() {
   vec3 n = normalize(vN);
   vec3 base = tr_lin(n.y > 0.5 ? vC : mix(vC, vec3(0.220, 0.250, 0.280), 0.300)), v = normalize(eye - vW);
   vec3 c = base * (tr_sun * max(dot(n, tr_sunDir), 0.0) * (n.y > 0.5 ? 0.6 : 0.85) + tr_open(n));
-  if (vA < 0.5) { float F = 0.02 + 0.98 * pow(1.0 - clamp(v.y, 0.0, 1.0), 5.0); c = mix(vec3(0.006, 0.014, 0.016), tr_skyAt(vec3(-v.x, max(v.y, 0.02), -v.z), 2.0), clamp(F, 0.0, 0.96)); }
+if (vA < 0.5) {   // far water: the sky in it, roughened by wind so that it is darker than a mirror, long cat's-paws, and the sun's path
+    float wd = tr_noise(vW.xz * 0.0021) * 0.6 + tr_noise(vW.xz * vec2(0.013, 0.006)) * 0.4, up = clamp(v.y + 0.05 + 0.05 * wd, 0.0, 1.0), F = 0.02 + 0.98 * pow(1.0 - up, 5.0);
+    c = mix(FAR_DEEP * (tr_sun * max(tr_sunDir.y, 0.0) + tr_open(vec3(0.0, 1.0, 0.0))), tr_skyAt(normalize(vec3(-v.x, max(v.y, 0.02) + 0.12, -v.z)), 3.0), clamp(F, 0.0, 0.9));
+    vec3 h_s = normalize(v + tr_sunDir); c += tr_sun * pow(max(h_s.y, 0.0), 260.0) * (0.5 + wd) * 1.6;
+  }
   else if (n.y < 0.5 && tr_night > 0.01) { vec3 k = floor(vec3(vW.xz * 0.28, vW.y * 0.31)); float h_l = tr_hash(k.xy + k.z * 17.0); c += tr_warm(fract(h_l * 9.0)) * step(0.72, h_l) * tr_night * 0.22; }   // lit windows
   ALBEDO = debug > 0.5 ? vec3(1.0, 0.1, 0.1) : tr_air(c, vW);
 }

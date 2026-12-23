@@ -16,7 +16,7 @@ namespace gp {
 struct TileGround;
 
 /** cafe-diners.ts:30 Seat: a taken chair's foot point (TS frame, y absolute) and the way it faces */
-struct DinerSeat { double x = 0, y = 0, z = 0, yaw = 0; };
+struct DinerSeat { double x = 0, y = 0, z = 0, yaw = 0, tx = 0, ty = 0, tz = 0; };   // people: and the foot of its table
 
 struct TerracesBuilder {
   TerracesBuilder();

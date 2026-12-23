@@ -1,6 +1,7 @@
 // sliver.hpp — src/render/sliver.ts: OSM slivers drawn as low sheds (minRect, sliverTamed) and floating stacked parts (snappedMinHeight).
 // `// sliver.ts:<line>` marks where each piece starts in the TS.
 #pragma once
+#include "tune.hpp"
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -16,15 +17,15 @@ namespace geo {
 
 // sliver.ts:10
 /** a footprint narrower than this (metres, its minimum-area rectangle's short side) is a sliver */
-constexpr double SLIVER_width = 8;
+TUNE(double, SLIVER_width, 8);
 /** and a long one: its long side over its short one at least this */
-constexpr double SLIVER_aspect = 3;
+TUNE(double, SLIVER_aspect, 3);
 /** a sliver's wall height, at most */
-constexpr double SLIVER_height = 3.2;
+TUNE(double, SLIVER_height, 3.2);
 /** a TINY footprint (its rectangle's area under this, m²) of a guessed height is a stair tower, a lift shaft or an annex */
-constexpr double SLIVER_tinyArea = 30;
+TUNE(double, SLIVER_tinyArea, 30);
 /** a tiny footprint's height, at most this many times its short side */
-constexpr double SLIVER_tinyRatio = 1.6;
+TUNE(double, SLIVER_tinyRatio, 1.6);
 
 struct MinRect { double w = std::numeric_limits<double>::infinity(), l = std::numeric_limits<double>::infinity(); };
 
@@ -72,7 +73,7 @@ inline PackedBuilding sliverTamed(const PackedBuilding& b, const Ring& ring) {
 }
 
 // sliver.ts:73
-constexpr double STACK_SNAP = 8;
+TUNE(double, STACK_SNAP, 8);
 
 namespace sliver_detail {
 // sliver.ts:90

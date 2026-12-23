@@ -6,6 +6,7 @@
 //   Order matters (the alley RNG is seeded by the segment index): worldFor() fixes it - tiles that touch the outline's box +/- WAYS_PAD ascending in tx then tz, an edge once (first wins), in tile order.
 //   (the TS's live order is the streaming order of game.ts's graph: not reproducible.) `paved` is empty for a v3 city (game.ts reads pkg.areas, which a tile city leaves empty).
 #pragma once
+#include "tune.hpp"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -31,13 +32,13 @@ namespace geo {
 namespace cemeteries {
 
 // ── tunables (cemeteries.ts:28) ──
-constexpr double NEAR = 450, FAR = 750, CLEAR = 0.9, EDGE = 1.5;
+TUNE(double, NEAR, 450); TUNE(double, FAR, 750); TUNE(double, CLEAR, 0.9); TUNE(double, EDGE, 1.5);
 struct KeepOff { double lat, lon, r; };
 inline const std::vector<KeepOff>& KEEP_OFF() { static const std::vector<KeepOff> k = {{48.8382112, 2.3261303, 12.5}}; return k; }  // :36
-constexpr double PLATE = 0.13;  // :37
-constexpr double ROW_HALF = 0.45, ROW_FACE = 0.15, ROW_END = 0.6, OCC = 0.5;  // :46-50
-constexpr double WAYS_PAD = 20;  // the `x0 - 20` window layout() keeps ways in; worldFor() reads the tiles that window touches
-constexpr double GROUND_SINK = 0.03;  // place(): t.set(p.x, ground - 0.03, p.z)
+TUNE(double, PLATE, 0.13);  // :37
+TUNE(double, ROW_HALF, 0.45); TUNE(double, ROW_FACE, 0.15); TUNE(double, ROW_END, 0.6); TUNE(double, OCC, 0.5);  // :46-50
+TUNE(double, WAYS_PAD, 20);  // the `x0 - 20` window layout() keeps ways in; worldFor() reads the tiles that window touches
+TUNE(double, GROUND_SINK, 0.03);  // place(): t.set(p.x, ground - 0.03, p.z)
 
 using RGB = std::array<double, 3>;
 enum Proto { P_CHAPEL = 0, P_SLAB, P_STELE, P_CROSS, P_OBELISK, P_TABLET, P_STATUE, P_RAILING, P_LATIN, N_PROTOS };  // :56 PROTOS order
@@ -109,7 +110,7 @@ inline const Style* styleOf(const std::string& id) { for (auto& kv : STYLES()) i
 // ── the library (:128) ──
 using UVq = std::array<V2, 4>;
 inline const UVq UV = {{{0, 0}, {1, 0}, {1, 1}, {0, 1}}};
-constexpr double SINK = -0.6, RECOLOUR = 1, KEEP = 0;
+TUNE(double, SINK, -0.6); TUNE(double, RECOLOUR, 1); TUNE(double, KEEP, 0);
 inline void cbox(MeshBuilder& o, double x0, double x1, double y0, double y1, double z0, double z1, const RGB& t, double k, bool top = true) {  // :132 box
   o.quad({{{x0, y0, z1}, {x1, y0, z1}, {x1, y1, z1}, {x0, y1, z1}}}, {0, 0, 1}, UV, t, k);
   o.quad({{{x1, y0, z0}, {x0, y0, z0}, {x0, y1, z0}, {x1, y1, z0}}}, {0, 0, -1}, UV, t, k);

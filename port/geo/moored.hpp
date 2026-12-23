@@ -4,6 +4,7 @@
 // evaluation, so a call that draws r() in several arguments has them hoisted into locals, left to right).
 // Namespaces: geo::boatkit (moored.ts, paris/moored.ts, named-boats.ts), geo::sfmoored (sf/moored.ts). Their DARK/GLASS/LIGHT hide geo's models.hpp ones.
 #pragma once
+#include "tune.hpp"
 #include <array>
 #include <cmath>
 #include <cstdint>
@@ -22,7 +23,7 @@ namespace geo {
 namespace boatkit {
 
 using Rgb = geo::Rgb;
-constexpr double F = 0;  // moored.ts:21 FIXED
+TUNE(double, F, 0);  // moored.ts:21 FIXED
 inline const Rgb DARK = {0.1, 0.11, 0.13}, GLASS = {0.15, 0.22, 0.28}, WHITE = {0.93, 0.93, 0.9}, WOOD = {0.5, 0.33, 0.2}, VARNISH = {0.58, 0.36, 0.18}, STEEL = {0.42, 0.44, 0.46},
   PLANT = {0.22, 0.44, 0.2}, PLANT2 = {0.32, 0.52, 0.22}, POT = {0.62, 0.34, 0.22}, LIGHT = {1, 0.85, 0.55};  // moored.ts:23-31
 
@@ -235,7 +236,7 @@ inline void planTier(MeshBuilder& out, double L, double B, const HullShape& s, d
   }
 }
 
-constexpr double MARINE_ROOM = 3;  // moored.ts:~330 metres of glass per lit-or-dark room after dark
+TUNE(double, MARINE_ROOM, 3);  // moored.ts:~330 metres of glass per lit-or-dark room after dark
 /** moored.ts marineFinish: every vertex's uv becomes (run along the boat / MARINE_ROOM, height above the waterline); the shared GLASS is tagged as the glass surface */
 inline void marineFinish(MeshBuilder& out) {
   const size_t n = out.positions.size() / 3;
@@ -254,7 +255,7 @@ inline const std::map<std::string, Size> MOORED_SIZES = {  // paris/moored.ts:18
   {"peniche", {30, 38.5, 5.05}}, {"dutch", {16, 27, 4.4}}, {"cruiser", {8, 14, 3.4}}, {"venue", {32, 50, 6.5}}, {"tourBoat", {28, 45, 7}}, {"hotel", {100, 125, 11.4}},
   {"workBarge", {38, 60, 6.6}}, {"pusher", {12, 18, 6.5}}, {"pontoon", {18, 30, 6}}, {"police", {10, 14, 3.6}}, {"floatHome", {18, 30, 9}}};
 
-constexpr double FREEBOARD = 1.05, CABIN_H = 2.15, OLD_HOLD_H = 1.25;  // paris/moored.ts:32-34
+TUNE(double, FREEBOARD, 1.05); TUNE(double, CABIN_H, 2.15); TUNE(double, OLD_HOLD_H, 1.25);  // paris/moored.ts:32-34
 inline const std::vector<Rgb> FR_FLAG = {{0.1, 0.25, 0.6}, {0.95, 0.95, 0.95}, {0.8, 0.12, 0.15}};
 inline const std::vector<Rgb> NL_FLAG = {{0.12, 0.25, 0.55}, {0.95, 0.95, 0.95}, {0.75, 0.12, 0.15}};
 

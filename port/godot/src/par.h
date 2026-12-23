@@ -1,6 +1,7 @@
 #pragma once
 // par.h — each(n, f): f(0) … f(n - 1) over a few helper threads and the caller's own, back when all are done. For the tile worker's independent pieces (a mesh's distance models).
 // The helpers are made once, at the first call. One caller at a time (a second waits its turn).
+#include "tune.hpp"
 #include <algorithm>
 #include <atomic>
 #include <condition_variable>
@@ -8,7 +9,7 @@
 #include <mutex>
 #include <thread>
 namespace gp::par {
-constexpr int HELPERS_MAX = 3;   // beside the caller: the game's own thread, the GPU driver and the other workers want cores too
+TUNE(int, HELPERS_MAX, 3);   // beside the caller: the game's own thread, the GPU driver and the other workers want cores too
 struct Crew { std::mutex turn, mu; std::condition_variable go, end; const std::function<void(int)>* f = nullptr; int n = 0, in = 0; std::atomic<int> next{0}; uint64_t round = 0; int helpers = 0; };
 inline Crew& crew() { static Crew& c = *new Crew; return c; }   // (never destroyed: the helpers outlive main)
 inline void each(int n, const std::function<void(int)>& f) {

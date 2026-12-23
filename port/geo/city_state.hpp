@@ -4,6 +4,7 @@
 // Babylon-only parts (scene, materials, distantGround, groundOccluder, plog) are comments. Landmark covers (coverEdges, takeEdge, ...) and the
 // layers' callbacks are TODOs for J10; names follow the TS. Includes city_data.hpp (read only) for splitLong / tileKeyStr / cityReadFile.
 #pragma once
+#include "tune.hpp"
 #include <algorithm>
 #include <cmath>
 #include <functional>
@@ -30,22 +31,22 @@ namespace geo {
 
 // ---- constants (city.ts:100,7329-7424; tiles.ts:25) ----
 constexpr double CITY_TILE_M = 200;                // tiles.ts:25 TILE
-constexpr bool GRADE_FORGETS = true;               // city.ts:100
+TUNE(bool, GRADE_FORGETS, true);               // city.ts:100
 #ifndef GEO_HAVE_BTP
 #define GEO_HAVE_BTP
-constexpr double BRIDGE_TREE_PAD = 4;              // city.ts:7329
+TUNE(double, BRIDGE_TREE_PAD, 4);              // city.ts:7329
 #endif
-constexpr double RIVER_LIFT = 0.2;                 // city.ts:7354
-constexpr double RIVER_CLAMP = 0.3;                // city.ts:7356 (null: off)
-constexpr double WATER_WALL_STEP = 4;              // city.ts:7358
-constexpr double WT_WALL_FACE_RAISE = 0.6;         // city.ts:7364
-constexpr bool FLUSH_FOOT_RAMPS = true;            // city.ts:7408
-constexpr double FLUSH_FOOT_DH = 0.4;
-constexpr double LID_FLUSH_PAD = 15, LID_FLUSH_DH = 0.3;  // city.ts:7406
-constexpr bool LID_FLUSH_RAMPS = true;
-constexpr double WATER_WALL_LAND = 30;             // city.ts:7424
-constexpr double POND = 8000, POND_DROP = 0.3;     // package.ts:558-561
-constexpr double WATER_JOIN_STEP = 2;              // package.ts:595
+TUNE(double, RIVER_LIFT, 0.2);                 // city.ts:7354
+TUNE(double, RIVER_CLAMP, 0.3);                // city.ts:7356 (null: off)
+TUNE(double, WATER_WALL_STEP, 4);              // city.ts:7358
+TUNE(double, WT_WALL_FACE_RAISE, 0.6);         // city.ts:7364
+TUNE(bool, FLUSH_FOOT_RAMPS, true);            // city.ts:7408
+TUNE(double, FLUSH_FOOT_DH, 0.4);
+TUNE(double, LID_FLUSH_PAD, 15); TUNE(double, LID_FLUSH_DH, 0.3);  // city.ts:7406
+TUNE(bool, LID_FLUSH_RAMPS, true);
+TUNE(double, WATER_WALL_LAND, 30);             // city.ts:7424
+TUNE(double, POND, 8000); TUNE(double, POND_DROP, 0.3);     // package.ts:558-561
+TUNE(double, WATER_JOIN_STEP, 2);              // package.ts:595
 
 // ---- insertion-ordered containers (JS Map / Set) ----
 template <class K, class V>

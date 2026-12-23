@@ -3,6 +3,7 @@
 // The rider is not avatarkit's body here (the native crowd has no seated / standing ride poses yet), so the mount is avatarkit's own fallback fit (`fit = null`
 // in mountFor), the one the TS uses until a rider's pose is measured. Line-by-line, `// two-wheeler.ts:<line>` (avatarkit) / `// two-wheelers.ts:<line>`.
 #pragma once
+#include "tune.hpp"
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
@@ -25,7 +26,7 @@ struct KickC { double deck = 0.13, deckHalf = 0.36, wheelR = 0.1, axle = 0.42, r
 struct VespaC { double seat = 0.8, seatZ = -0.25, floor = 0.3, wheelR = 0.2, rearAxle = -0.62, shieldAhead = 0.1, axleAhead = 0.24, shieldThick = 0.08; };
 struct MotoC { double seat = 0.8, seatZ = -0.18, wheelR = 0.31, tyre = 0.065, rake = 0.44, rearBehind = 0.6, tank = 0.12; };
 struct CruiserC { double seat = 0.7, seatZ = -0.3, wheelR = 0.34, tyre = 0.09, rake = 0.55, rearBehind = 0.72, tank = 0.17; };
-constexpr double HIP_UP = 0.1, GRIP_AHEAD = 0.06;  // two-wheeler.ts:49 :51
+TUNE(double, HIP_UP, 0.1); TUNE(double, GRIP_AHEAD, 0.06);  // two-wheeler.ts:49 :51
 
 // two-wheeler.ts:79 mountFor(kind, fit): `fit` null = the fallback fit (a rider not yet measured)
 inline Mount mountFor(Kind kind, const Fit* fit) {
@@ -60,7 +61,7 @@ struct RiderLook { const double *skin, *top, *bottom, *hair; };
 inline RiderLook riderLook(double seed) { return {pick(RIDER_SKINS, hash01(seed, 1)), pick(RIDER_TOPS, hash01(seed, 2)), pick(RIDER_BOTTOMS, hash01(seed, 3)), pick(RIDER_HAIRS, hash01(seed, 4))}; }
 
 // two-wheelers.ts:36-38 lean into a turn: roll = LEAN * speed * turn rate / g, at most LEAN_MAX (tunable)
-constexpr double LEAN = 0.7, LEAN_MAX = 0.25, LEAN_EASE = 4;   // :37 :38; :241 `dt * 4`
+TUNE(double, LEAN, 0.7); TUNE(double, LEAN_MAX, 0.25); TUNE(double, LEAN_EASE, 4);   // :37 :38; :241 `dt * 4`
 // two-wheelers.ts:39-45 paints per type, by vehicle id
 inline const double PAINT_KICK[4][3] = {{0.12, 0.12, 0.13}, {0.2, 0.6, 0.35}, {0.85, 0.85, 0.82}, {0.9, 0.35, 0.1}};
 inline const double PAINT_VESPA[6][3] = {{0.62, 0.82, 0.72}, {0.85, 0.1, 0.1}, {0.94, 0.92, 0.86}, {0.2, 0.3, 0.55}, {0.14, 0.14, 0.15}, {0.95, 0.75, 0.2}};

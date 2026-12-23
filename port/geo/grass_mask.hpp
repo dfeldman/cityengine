@@ -3,6 +3,7 @@
 // v3 tile areas never carry `garden` / `meadow` (adapt.ts:166 copies neither; only the pre-v3 tiles.ts:282 path set them), so they are false here, as in the running game;
 // `fullArea` is not passed by game.ts:1189 (area 0). Line by line, `// grass-mask.ts:<line>`.
 #pragma once
+#include "tune.hpp"
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -21,16 +22,16 @@ namespace grassmask {
 
 // grass-mask.ts:29
 namespace GM {
-constexpr double cell = 1, meadowArea = 1000000, pathClear = 0.25;
-constexpr int window = 128;
-constexpr double recentre = 8;
-constexpr int heightCells = 65;
-constexpr double lift = 0.02, liftSlope = 0.8, liftMax = 0.8, shellLiftKeep = 0.15;
+TUNE(double, cell, 1); TUNE(double, meadowArea, 1000000); TUNE(double, pathClear, 0.25);
+TUNE(int, window, 128);
+TUNE(double, recentre, 8);
+TUNE(int, heightCells, 65);
+TUNE(double, lift, 0.02); TUNE(double, liftSlope, 0.8); TUNE(double, liftMax, 0.8); TUNE(double, shellLiftKeep, 0.15);
 }  // namespace GM
 
 constexpr uint8_t GRASS_NONE = 0, GRASS_MANICURED = 1, GRASS_LAWN = 2, GRASS_UNKEMPT = 3, GRASS_MEADOW = 4;
 // grass-mask.ts:121
-constexpr double COURT_CLEAR = 0.6;
+TUNE(double, COURT_CLEAR, 0.6);
 
 // grass-mask.ts:51
 inline double rankOf(const TileArea& a) {

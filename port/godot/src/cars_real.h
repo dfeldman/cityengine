@@ -1,0 +1,77 @@
+// cars_real.h — real-looking bodies for the traffic's and the parked cars (Comrade1280's two packs, CC BY 4.0, baked by tools/cars into assets/cars): carkit (geo/carkit) still says what each
+// vehicle is, its colour, pose and lights; this draws most of them. Every private car is one of these; carkit's generator does the working vehicles the packs lack (vans, box trucks, France's police and ambulances). Included by cars_port.cpp only.
+#pragma once
+#include <zlib.h>
+#include <cstring>
+#include <godot_cpp/classes/resource_loader.hpp>
+#include <godot_cpp/classes/texture2d_array.hpp>
+#include "datafs_godot.h"
+#include "tex_compress.h"
+#include "tune.hpp"
+namespace cityport { namespace {
+TUNE(double, REAL_LOD0, 16); TUNE(double, REAL_LOD1, 48);   // metres: the full body, then the simpler ones (7,000 / 2,400 / 420 triangles)
+TUNE(double, REAL_FAR, 1.6);                                // x carFar: a simple body costs little more than the box stand-in, so they reach farther
+enum RealCar { COMPACT, COUPE, HATCH, MINIVAN, OFFROAD, PICKUP, SEDAN, SPORT, SUV, WAGON, AMBULANCE, CITYBUS, FIRETRUCK, GARBAGE, POLICE, SERVICE, SCHOOLBUS, YELLOWCAB, TOWTRUCK, POSTVAN, NREAL };
+struct RealFleet {
+  static constexpr int LODS = 3, LAYERS = 24, SIZE = 768;
+  struct Lod { Ref<MultiMesh> mm; MultiMeshInstance3D* node = nullptr; PackedFloat32Array buf; int n = 0, last = 0, cap = 0; };
+  struct Body { ck::CarLayout L; double length = 0, width = 0, height = 0; Lod lod[LODS]; };
+  Body body[NREAL]; std::vector<Array> arrays; std::vector<Ref<Image>> pages; std::thread th; std::atomic<int> stage{0}; std::atomic<bool> stop{false}; bool up = false; int made = 0; Ref<ShaderMaterial> mat; Ref<Texture2DArray> skins;
+  bool on() const { return stage.load() >= 0; }
+
+  void start(const std::string& root) { th = std::thread([this, root] { load(root); }); }
+  ~RealFleet() { stop = true; if (th.joinable()) th.join(); }
+  Ref<Image> page(const std::string& f) {
+    std::string b; if (!geo::datafs::read(f, b)) return {}; const int size = gq::cfg().mobile ? SIZE / 2 : SIZE; const tc::Fmt fmt = tc::format(); const std::string key = tc::cacheDir() + "/cars/" + std::to_string(tc::fnv(b + std::to_string(size) + tc::name(fmt))) + ".tex";
+    if (Ref<Image> im = tc::readCache(key); im.is_valid()) return im;
+    Ref<Image> im = gp::dfImage(f); if (im.is_null()) return im; im->convert(Image::FORMAT_RGBA8); if (size != im->get_width()) im->resize(size, size); im->generate_mipmaps();
+    if (fmt == tc::ETC2) im->compress(Image::COMPRESS_ETC2, Image::COMPRESS_SOURCE_GENERIC); else if (fmt != tc::RAW) im->compress(Image::COMPRESS_ASTC, Image::COMPRESS_SOURCE_GENERIC, fmt == tc::ASTC8 ? Image::ASTC_FORMAT_8x8 : Image::ASTC_FORMAT_4x4);
+    tc::writeCache(key, im); return im;
+  }
+  void load(const std::string& root) {
+    const std::string dir = root + "/port/assets/cars/"; std::string z; uint32_t raw = 0; if (!geo::datafs::read(dir + "cars.bin", z) || z.size() < 8) { stage = -1; return; }
+    std::memcpy(&raw, z.data(), 4); std::string b(raw, 0); uLongf n = raw; if (raw > 200u << 20 || uncompress((Bytef*)&b[0], &n, (const Bytef*)z.data() + 4, z.size() - 4) != Z_OK || n != raw) { stage = -1; return; }
+    size_t at = 0; bool ok = true; auto get = [&](void* o, size_t k) { if (at + k > b.size()) { ok = false; std::memset(o, 0, k); return; } std::memcpy(o, b.data() + at, k); at += k; };
+    struct In { float p[3], uv[2]; int8_t n[4]; uint8_t c[4]; float ax[2]; }; static_assert(sizeof(In) == 36, "cars.bin's corner"); uint32_t cars = 0; get(&cars, 4); if (cars != NREAL) { stage = -1; return; }
+    for (int c = 0; c < NREAL && ok && !stop; c++) { float e[5]; get(e, 20); Body& B = body[c]; float mx[3] = {0, 0, 0}; std::map<std::pair<int, int>, std::array<float, 5>> wheels;   // axle z, side -> y, radius, inner and outer x, z
+      for (int l = 0; l < LODS && ok; l++) { uint32_t h[2]; get(h, 8); if (!ok || h[0] > 200000 || h[1] > 600000) { ok = false; break; } std::vector<In> v(h[0]); std::vector<uint32_t> ix(h[1]); get(v.data(), h[0] * sizeof(In)); get(ix.data(), h[1] * 4);
+        PackedVector3Array P, N; PackedColorArray C; PackedVector2Array U, U2; PackedInt32Array I; P.resize(h[0]); N.resize(h[0]); C.resize(h[0]); U.resize(h[0]); U2.resize(h[0]); I.resize(h[1]);
+        for (uint32_t i = 0; i < h[0]; i++) { const In& q = v[i]; P.set(i, Vector3(q.p[0], q.p[1], q.p[2])); N.set(i, Vector3(q.n[0], q.n[1], q.n[2]).normalized()); C.set(i, Color(q.c[0] / 255.f, q.c[1] / 255.f, q.c[2] / 255.f, q.c[3] / 255.f)); U.set(i, Vector2(q.uv[0], q.uv[1])); U2.set(i, Vector2(q.ax[0], q.ax[1]));
+          if (!l) { for (int j = 0; j < 3; j++) mx[j] = std::max(mx[j], j == 1 ? q.p[1] : std::fabs(q.p[j])); if (q.c[2]) { auto& w = wheels.try_emplace({(int)std::lround(q.ax[1] * 10), q.p[0] < 0 ? -1 : 1}, std::array<float, 5>{q.ax[0], 0, 9, 0, q.ax[1]}).first->second; w[1] = std::max(w[1], std::fabs(q.p[1] - q.ax[0])); w[2] = std::min(w[2], std::fabs(q.p[0])); w[3] = std::max(w[3], std::fabs(q.p[0])); } } }
+        for (uint32_t i = 0; i < h[1]; i++) { if (ix[i] >= h[0]) { ok = false; break; } I.set(i, (int32_t)ix[i]); }
+        Array a; a.resize(Mesh::ARRAY_MAX); a[Mesh::ARRAY_VERTEX] = P; a[Mesh::ARRAY_NORMAL] = N; a[Mesh::ARRAY_COLOR] = C; a[Mesh::ARRAY_TEX_UV] = U; a[Mesh::ARRAY_TEX_UV2] = U2; a[Mesh::ARRAY_INDEX] = I; arrays.push_back(a); }
+      B.length = e[1] - e[0]; B.width = 2 * mx[0] - 0.12; B.height = mx[1]; double f = -9, r = 9, tr = 0;
+      for (auto& [k, w] : wheels) { ck::WheelSlot s; s.side = k.second; s.x = k.second * (w[2] < 0.3 ? w[3] - 0.13 : (w[2] + w[3]) / 2); s.y = w[0]; s.z = w[4]; s.radius = std::max(0.2f, w[1]); s.width = 0.24; s.steers = s.z > 0; B.L.wheels.push_back(s); f = std::max(f, s.z); r = std::min(r, s.z); tr = std::max(tr, 2 * std::fabs(s.x)); }
+      if (B.L.wheels.size() < 4) { ok = false; break; } B.L.wheelbase = f - r; B.L.track = tr; B.L.frontAxleZ = f; B.L.rearAxleZ = r; B.L.maxSteer = 0.62; B.L.min = {-mx[0], 0, e[0]}; B.L.max = {mx[0], mx[1], e[1]}; }
+    for (int l = 0; l < LAYERS && ok && !stop; l++) { char f[24]; std::snprintf(f, sizeof f, "skin_%02d.webp", l); pages.push_back(page(dir + f)); ok = pages.back().is_valid(); }
+    if (!ok && !stop) UtilityFunctions::printerr("cars: assets/cars is damaged; carkit draws them all"); stage = ok && !stop ? 1 : -1;
+  }
+  bool ready(Node* parent) {   // main thread, once a frame: a few meshes at a time
+    if (up || stage.load() != 1) return up;
+    if (!made) { th.join(); Ref<Shader> sh = ResourceLoader::get_singleton()->load("res://shaders/port/car-real.gdshader"); if (sh.is_null()) { stage = -1; return false; } mat.instantiate(); mat->set_shader(sh); Array ims; for (auto& p : pages) ims.push_back(p); skins.instantiate(); skins->create_from_images(ims); mat->set_shader_parameter("skins", skins); pages.clear(); }
+    for (int k = 0; k < 6 && made < NREAL * LODS; k++, made++) { Lod& d = body[made / LODS].lod[made % LODS]; Ref<ArrayMesh> m; m.instantiate(); m->add_surface_from_arrays(Mesh::PRIMITIVE_TRIANGLES, arrays[(size_t)made]); m->surface_set_material(0, mat); arrays[(size_t)made] = Array();
+      d.mm.instantiate(); d.mm->set_transform_format(MultiMesh::TRANSFORM_3D); d.mm->set_use_custom_data(true); d.mm->set_mesh(m); d.mm->set_custom_aabb(AABB(Vector3(-20000, -500, -20000), Vector3(40000, 2000, 40000))); room(d, 8); d.mm->set_visible_instance_count(0);
+      d.node = memnew(MultiMeshInstance3D); d.node->set_name(("real_car_" + std::to_string(made)).c_str()); d.node->set_multimesh(d.mm); if (made % LODS == 2) d.node->set_cast_shadows_setting(GeometryInstance3D::SHADOW_CASTING_SETTING_OFF); d.node->set_visible(false); parent->add_child(d.node); }
+    if (made == NREAL * LODS) { up = true; arrays.clear(); } return up;
+  }
+  void room(Lod& d, int cap) { PackedFloat32Array was = d.buf; d.cap = cap; d.mm->set_instance_count(cap); d.buf.resize((int64_t)cap * 16); std::memset(d.buf.ptrw(), 0, (size_t)d.buf.size() * 4); if (!was.is_empty()) std::memcpy(d.buf.ptrw(), was.ptr(), (size_t)std::min(was.size(), d.buf.size()) * 4); }
+  void begin() { if (up) for (auto& b : body) for (auto& d : b.lod) d.n = 0; }
+  void end() { if (up) for (auto& b : body) for (auto& d : b.lod) { if (d.n || d.last) { d.mm->set_buffer(d.buf); d.mm->set_visible_instance_count(d.n); d.node->set_visible(d.n > 0); } d.last = d.n; } }
+  /** steer in rad, spin in rad */
+  void put(int c, double dist, const Transform3D& x, float paint, double steer, double spin, int bits, int tint, double phase) {
+    Lod& d = body[c].lod[dist < REAL_LOD0 ? 0 : dist < REAL_LOD1 ? 1 : 2]; if (d.n >= d.cap) room(d, d.cap * 2);
+    double s = std::fmod(spin / (2 * PI), 1.0); if (s < 0) s += 1; const float turn = (float)(std::floor((std::clamp(steer, -0.9, 0.9) + 1) * 1000) * 1024 + std::min(1023.0, std::floor(s * 1024)));
+    float* o = d.buf.ptrw() + (int64_t)d.n * 16; for (int r = 0; r < 3; r++) { for (int k = 0; k < 3; k++) o[r * 4 + k] = (float)x.basis.rows[r][k]; o[r * 4 + 3] = (float)x.origin[r]; } o[12] = paint; o[13] = turn; o[14] = (float)bits; o[15] = (float)(tint + std::clamp(phase, 0.0, 0.99)); d.n++;
+  }
+  /** which body carkit's archetype and livery become, or -1 (carkit draws it) */
+  static int pick(const std::string& arch, const std::string& livery, bool paris, uint32_t h) {
+    const uint32_t k = (h >> 9) % 12;
+    if (arch == "bus") return CITYBUS; if (arch == "firetruck") return FIRETRUCK; if (arch == "boxambulance") return AMBULANCE;
+    if (livery == "police") return POLICE; if (livery == "mail") return POSTVAN; if (livery == "taxi") return arch == "minivan" ? (paris ? MINIVAN : -1) : paris ? (k < 5 ? WAGON : SEDAN) : YELLOWCAB;
+    if (livery != "none") return -1;
+    if (arch == "sedan") return k < (paris ? 4u : 2u) ? WAGON : SEDAN; if (arch == "hatchback") return k < 5 ? COMPACT : HATCH; if (arch == "coupe") return k < 4 ? SPORT : COUPE; if (arch == "suv") return k < 3 ? OFFROAD : SUV;
+    if (arch == "convertible") return SPORT; if (arch == "smart") return COMPACT;   // (every private car is a model; carkit does the working vehicles: vans, trucks, France's police and ambulances)
+    if (arch == "minivan") return MINIVAN; if (arch == "pickup") return PICKUP; if (arch == "truckus" || arch == "trucheu") return k < 6 ? GARBAGE : k < 9 && !paris ? TOWTRUCK : -1; return -1;
+  }
+};
+}}  // namespace cityport

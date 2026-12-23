@@ -4,6 +4,7 @@
 // would build, named as it names them, in its order; the caller gives each its material (see `kind`). facade-material.ts's page layers are the `pageLayer` callback (merge = the TS MERGE
 // flag: `?fringemerge=0` / WebGL1 draw the per-style way, which is what the native build uses: walls in `<style>-far`, roofs in `<style>`).
 #pragma once
+#include "tune.hpp"
 #include <functional>
 #include <map>
 #include <optional>
@@ -22,9 +23,9 @@
 namespace geo {
 namespace fringe {
 
-constexpr double BAY = 3, STOREY = 3.3;  // fringe.ts:41 the far page is one bay by one storey
-constexpr double KIND_WALL_ = 0;          // facade-material.ts KIND_WALL
-constexpr double PAGE_STRIDE = 8;         // facade-material.ts:1164
+TUNE(double, BAY, 3); TUNE(double, STOREY, 3.3);  // fringe.ts:41 the far page is one bay by one storey
+TUNE(double, KIND_WALL_, 0);          // facade-material.ts KIND_WALL
+TUNE(double, PAGE_STRIDE, 8);         // facade-material.ts:1164
 
 /** fringe.ts:`PackedFringe & { minHeight?: number }` */
 struct Massing : PackedFringe { std::optional<double> minHeight; };

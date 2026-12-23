@@ -1,6 +1,7 @@
 // beach_surf.hpp — src/render/beach-surf.ts: the coastline runs inside the beach zones (beachRuns, :366) and the beach face they give the ground
 // (shoreRamp, :432, set as Terrain::shore; game.ts:661). The surf strip itself (beachSurfLayer, shader) is not here. Line by line, TS names kept.
 #pragma once
+#include "tune.hpp"
 #include <algorithm>
 #include <cmath>
 #include <functional>
@@ -21,7 +22,7 @@ struct Run { std::vector<P> pts; std::vector<double> nx, nz; double u0 = 0; bool
 struct Zone { std::vector<double> ring; double bbox[4] = {0, 0, 0, 0}; std::string water; };  // zones.ts: local metres, flat x,z ring; props.water
 struct SeaRing { std::vector<P> ring; std::vector<std::vector<P>> holes; };
 struct Box { double x0, x1, z0, z1; };
-constexpr double STEP = 4;  // :54
+TUNE(double, STEP, 4);  // :54
 
 inline bool inRingFlat(const std::vector<double>& r, double x, double z) {  // zones.ts:53
   bool o = false;
@@ -158,13 +159,13 @@ inline Ramp shoreRamp(const std::vector<Run>& runs, double sea) {
 
 // beach-surf.ts:490 THE SEABED: inside the sea's rings, off the sandy beaches, the ground held at least SEABED_DEPTH under the sea
 // (the data's offshore sandbars stood dry, and the water is not drawn over dry ground: city.ts dropDryWater). Never raises.
-constexpr double SEABED_DEPTH = 2.5;   // :499 m under the sea the seabed is held, once SEABED_BLEND m out
-constexpr double SEABED_BLEND = 60;    // :500 m in from the coastline over which the allowance falls to the full depth
-constexpr double SEABED_LIFT = 4;      // :501 m over the sea the ground may stand at the coastline itself
-constexpr double SEABED_REACH = 400;   // :502 m from a beach's coastline the seabed is held, at most
-constexpr double SEABED_FADE = 100;    // :503 the last stretch of the reach, where the hold fades back to the data
-constexpr double SEABED_END = 150;     // :504 along each end of a beach's run, the hold fades out
-constexpr double SEABED_CELL = 32;
+TUNE(double, SEABED_DEPTH, 2.5);   // :499 m under the sea the seabed is held, once SEABED_BLEND m out
+TUNE(double, SEABED_BLEND, 60);    // :500 m in from the coastline over which the allowance falls to the full depth
+TUNE(double, SEABED_LIFT, 4);      // :501 m over the sea the ground may stand at the coastline itself
+TUNE(double, SEABED_REACH, 400);   // :502 m from a beach's coastline the seabed is held, at most
+TUNE(double, SEABED_FADE, 100);    // :503 the last stretch of the reach, where the hold fades back to the data
+TUNE(double, SEABED_END, 150);     // :504 along each end of a beach's run, the hold fades out
+TUNE(double, SEABED_CELL, 32);
 
 // beach-surf.ts:605 even-odd test of a ring
 inline bool insideRing(const std::vector<P>& r, double x, double z) {
@@ -287,7 +288,7 @@ inline const std::vector<double>& rockRows() {
   static const std::vector<double> r = [] { std::vector<double> o; for (double d : surfRows()) if (d >= 0 && d <= 62) o.push_back(d); return o; }();
   return r;
 }
-constexpr double SPRAY_H = 7, SPRAY_OUT = 0.6, SPRAY_LEAN = 2.5;  // :49-51
+TUNE(double, SPRAY_H, 7); TUNE(double, SPRAY_OUT, 0.6); TUNE(double, SPRAY_LEAN, 2.5);  // :49-51
 struct SurfMesh { std::vector<double> pos, uvs, cols; std::vector<uint32_t> idx; };
 struct SurfTile { SurfMesh surf, spray; };  // surf: 'beachSurf:<x0>,<z0>' (group 3, alphaIndex 1); spray: 'rockSpray:<x0>,<z0>' (group 3, alphaIndex 2)
 inline SurfTile surfTile(const std::vector<Run>& runs, double rx0, double rz0, double rx1, double rz1, const std::function<double(double, double)>& rawHeightAt, double sea) {

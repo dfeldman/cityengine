@@ -4,6 +4,7 @@
 // FLOWER_GARDENS (flower_gardens.hpp / roses.hpp: rose, dahlia, tulip and iris beds inside the hand-listed rings: Musee Rodin, Bagatelle, the Parc
 // Floral de Vincennes) are planted by rose::flowerBed / flowerBorder (garden.ts:445-515, 828-838); the others by `flowers`.
 #pragma once
+#include "tune.hpp"
 #include <algorithm>
 #include <map>
 #include "city_clutter.hpp"
@@ -28,8 +29,8 @@ inline Rgb toned(const Rgb& c, double f) { return {c[0] * f, c[1] * f, c[2] * f}
 inline double plantingOf(double seed) { return std::fmod(std::floor(noise(seed, 7) * PLANTINGS.size()), (double)PLANTINGS.size()); }
 inline const double CLIPPED_T = surfaceTag("clipped"), BLOSSOM_T = surfaceTag("blossom"), FOLIAGE_T = surfaceTag("foliage");
 
-constexpr double HEDGE_SINK = 0.06, HEDGE_MITRE_MAX = 2.4;  // :96 :112
-constexpr double TRUNK_R0 = 0.17, TRUNK_R1 = 0.12, TRUNK_INTO = 0.6, TRUNK_SIDES = 7;
+TUNE(double, HEDGE_SINK, 0.06); TUNE(double, HEDGE_MITRE_MAX, 2.4);  // :96 :112
+TUNE(double, TRUNK_R0, 0.17); TUNE(double, TRUNK_R1, 0.12); TUNE(double, TRUNK_INTO, 0.6); TUNE(double, TRUNK_SIDES, 7);
 struct HedgeLook { std::vector<V2> profile; double step, cell, wobbleW, wobbleH, tone, sky, lift, bump, bumpCell; };
 inline const HedgeLook& BOX_LOOK() {
   static const HedgeLook l{{{0.8, 0}, {1, 0.45}, {0.93, 0.84}, {0.6, 0.97}, {0, 1}}, 2.2, 1.7, 0.07, 0.06, 0.1, 0.7, 0, 0, 1};
@@ -223,7 +224,7 @@ inline void hoops(MeshBuilder& out, const Point& a, const Point& b) {  // :321
 }
 
 // rasters (garden.ts:360)
-constexpr int RASTER = 200;
+TUNE(int, RASTER, 200);
 struct Rasters { std::vector<uint8_t> park, free; std::vector<float> far; Rasters() : park(RASTER * RASTER), free(RASTER * RASTER), far(RASTER * RASTER) {} };
 inline Rasters& rasters() { static Rasters r; return r; }
 inline void fillRing(const std::vector<Point>& ring, double x0, double z0, int N, uint8_t v, std::vector<uint8_t>& into) {  // :368

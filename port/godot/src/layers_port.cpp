@@ -4,6 +4,7 @@
 // tunnels.ts in Godot (one depth buffer, no depth-cleared groups): `hides` is applied in ride_port.cpp's draw loop (layersHides); the ground occluders and the portals' draw order
 //   (metadata.first) need nothing (the depth test is the occluder: a hill hides a portal seen from behind, a tube's faces are nearer than the ground over them); the ground's shadow
 //   decals are hidden while inside (gp_tun_hide group); the tube and mass are split per tile so they exist wherever the rider is; the SF styles' hand-built portals (sf/tunnels.ts) come from sf_tunnels.hpp.
+#include "tune.hpp"
 #include "ground_port.h"  // first: city_bridges.hpp (through it) must be parsed before layers.hpp declares geo::Rect
 #include "layers_port.h"
 
@@ -48,7 +49,7 @@ namespace {
 bool envOn(const char* n) { const char* v = std::getenv(n); return v && *v && std::string(v) != "0"; }
 
 // the grass height lattice of one tile: integer metres, [x0, x0 + nx) x [z0, z0 + nz), the tile's rect plus LAT_MARGIN on every side
-constexpr int LAT_MARGIN = 4;
+TUNE(int, LAT_MARGIN, 4);
 struct Lat {
   int x0 = 0, z0 = 0, nx = 0, nz = 0; std::vector<float> h;
   bool has(int x, int z) const { return x >= x0 && x < x0 + nx && z >= z0 && z < z0 + nz; }

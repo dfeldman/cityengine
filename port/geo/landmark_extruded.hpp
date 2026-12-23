@@ -2,6 +2,7 @@
 // optionally with bulbs); here port/tools/sign-extruded.mjs bakes that GLB into port/assets/signs/ext-<name>.bin and this places it like the TS does (the mesh at the
 // sign's x, y, z, turned by its heading, scaled with the host; the GLB faces +z, its front at z = 0, its depth behind). The lettering is plain geometry; the bulbs carry the EMIT tag.
 #pragma once
+#include "tune.hpp"
 #include <cmath>
 #include <cstdint>
 #include <cstring>
@@ -13,8 +14,8 @@
 namespace geo {
 namespace landmark_extruded {
 
-constexpr double EMIT_KIND = 0.5;     // mesh_builder / bridge_structures EMIT: the vertex alpha the lit materials read as "glows at night"
-constexpr bool MIRROR_X = true;       // glTF is right-handed, the TS frame left-handed: the GLB's x runs the other way (set false if a shot reads backwards)
+TUNE(double, EMIT_KIND, 0.5);     // mesh_builder / bridge_structures EMIT: the vertex alpha the lit materials read as "glows at night"
+TUNE(bool, MIRROR_X, true);       // glTF is right-handed, the TS frame left-handed: the GLB's x runs the other way (set false if a shot reads backwards)
 
 /** the file name a spec's `model` ("signs/ghirardelli.glb") bakes to */
 inline std::string assetOf(const std::string& model) {

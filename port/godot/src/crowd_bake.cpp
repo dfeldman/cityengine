@@ -71,6 +71,7 @@ BikeModel riderBike(const BikeFit& fit) {
     m.parts.push_back(std::move(bp));
   }
   for (int i = 0; i < 7; i++) { const Vector3& p = bike.t.nodes[ids[i]].position; m.pos[i][0] = (float)p.x; m.pos[i][1] = (float)p.y; m.pos[i][2] = (float)p.z; }
+  { const auto &g = fit.grip, &q = fit.saddle; const double l[3] = {0, g.y + 0.035, g.z + 0.02}, t[3] = {0, q.y - 0.10, q.z - 0.07}; for (int i = 0; i < 3; i++) { m.lampAt[i] = (float)l[i]; m.tailAt[i] = (float)t[i]; } }   // bike lights
   const Matrix& pv = bike.t.nodes[bike.steerNode].pivot;   // the pivot matrix is the translation by -headTop
   m.steerPivot[0] = -pv.m[12]; m.steerPivot[1] = -pv.m[13]; m.steerPivot[2] = -pv.m[14];
   m.steerAxis[0] = (float)bike.steerAxis.x; m.steerAxis[1] = (float)bike.steerAxis.y; m.steerAxis[2] = (float)bike.steerAxis.z;

@@ -14,6 +14,7 @@
 #include <string>
 #include <utility>
 #include <vector>
+#include "shop_rooms.hpp"
 
 namespace geo {
 namespace shop_interiors {
@@ -152,6 +153,81 @@ inline int tradeOf(Region r, const std::string& name, const std::string& tag = "
   return -1;
 }
 
+// ---------------------------------------------------------------------------------------------------------------- the photographed rooms (tools/shop-interiors, shop_rooms.hpp)
+// A trade (above) is coarse: "mode" is clothes, shoes and jewels, "boutique" anything. A room has a kind, finer: a shop's name may say it; else the trade's odds do.
+struct KindOdds { const char* kind; double w; };
+/** what may stand behind a trade's window, and how often */
+inline const std::vector<KindOdds>& kindsOf(Region r, const std::string& t) {
+  using K = std::vector<KindOdds>;
+  static const std::vector<std::pair<std::string, K>> paris{
+    {"boutique", {{"hair", 24}, {"gifts", 26}, {"clothes", 18}, {"phone", 7}, {"hardware", 6}, {"laundry", 6}, {"toys", 4}, {"shoes", 4}, {"agency", 3}, {"jewels", 2}}},
+    {"boulangerie", {{"boulangerie", 1}}}, {"patisserie", {{"patisserie", 1}}}, {"cafe", {{"cafe", 7}, {"bar", 3}}}, {"cafe-zinc", {{"cafe", 6}, {"bar", 2}}}, {"salon-the", {{"coffee", 1}, {"patisserie", 1}, {"cafe", 1}}}, {"coffee-shop", {{"coffee", 3}, {"cafe", 1}}},
+    {"bistrot", {{"restaurant", 3}, {"cafe", 1}}}, {"restaurant", {{"restaurant", 1}}}, {"asian", {{"asian", 1}}}, {"tabac", {{"tabac", 1}}}, {"pharmacie", {{"pharmacy", 1}}}, {"opticien", {{"optician", 1}}},
+    {"epicerie", {{"grocer", 50}, {"supermarket", 20}, {"butcher", 12}, {"cheese", 12}, {"fish", 6}}}, {"fleuriste", {{"florist", 1}}}, {"librairie", {{"books", 1}}}, {"mode", {{"clothes", 66}, {"shoes", 14}, {"jewels", 14}, {"gifts", 6}}},
+    {"galerie", {{"gallery", 1}}}, {"caviste", {{"wine", 1}}}, {"office", {{"agency", 1}}}, {"hall-lobby", {{"lobby", 1}}}, {"hall-mall", {{"mall", 1}}}, {"home-cuisine", {{"kitchen", 1}}}, {"home-salon", {{"living", 1}}}, {"home-chambre", {{"bedroom", 1}}}};
+  static const std::vector<std::pair<std::string, K>> sf{
+    {"boutique", {{"clothes", 26}, {"hair", 24}, {"gifts", 20}, {"thrift", 8}, {"hardware", 6}, {"phone", 6}, {"shoes", 5}, {"jewels", 3}, {"florist", 2}}},
+    {"coffee", {{"coffee", 5}, {"boba", 1}}}, {"coffee-mod", {{"coffee", 1}}}, {"diner", {{"diner", 5}, {"restaurant", 4}}}, {"taqueria", {{"taqueria", 1}}}, {"chinese", {{"asian", 1}}}, {"pizza", {{"pizza", 1}}}, {"corner", {{"corner", 6}, {"grocer", 3}, {"supermarket", 1}}},
+    {"pharmacy", {{"pharmacy", 1}}}, {"laundromat", {{"laundry", 1}}}, {"bakery", {{"bakery", 3}, {"sweets", 1}}}, {"bar", {{"bar", 1}}}, {"books", {{"books", 3}, {"records", 1}}}, {"gallery", {{"gallery", 1}}}, {"smoke", {{"corner", 1}}}, {"optician", {{"optician", 1}}},
+    {"liquor", {{"wine", 1}, {"corner", 1}}}, {"office", {{"agency", 1}}}, {"hall-lobby", {{"lobby", 1}}}, {"hall-mall", {{"mall", 1}}}, {"home-kitchen", {{"kitchen", 1}}}, {"home-living", {{"living", 1}}}, {"home-bedroom", {{"bedroom", 1}}}};
+  static const K none;
+  for (const auto& kv : r == Region::Paris ? paris : sf) if (kv.first == t) return kv.second;
+  return none;
+}
+/** a kind a shop's name gives away within a coarse trade; "" when it says nothing */
+inline std::string kindNamed(Region r, const std::string& trade, const std::string& name) {
+  static const std::vector<std::pair<std::string, detail::Word>> all{
+    {"boutique", detail::W(LR"(coiff|barb(er|ier)|\bhair|\bsalon\b|\bnails?\b|onglerie|beaut|esth[ée]ti|\bspa\b)", "hair")}, {"boutique", detail::W(LR"(pressing|laverie|laund|blanchisserie|cleaners)", "laundry")},
+    {"boutique", detail::W(LR"(quincaill|droguerie|bricol|serrur|cordonn|hardware|outils?\b|\btools?\b)", "hardware")}, {"boutique", detail::W(LR"(phone|mobile|t[ée]l[ée]com|\bsfr\b|informatique|computer|electron|wireless)", "phone")},
+    {"boutique", detail::W(LR"(jouet|\btoys?\b|\bjeux\b|\bgames?\b)", "toys")}, {"boutique", detail::W(LR"(fleur|florist|flower|floral)", "florist")}, {"boutique", detail::W(LR"(thrift|vintage|friperie|goodwill|second ?hand)", "thrift")},
+    {"boutique", detail::W(LR"(record|vinyl|disque)", "records")}, {"boutique", detail::W(LR"(d[ée]co\b|maison|\bhome\b|\bgifts?\b|cadeau|souvenir|concept|parfum|cosm[ée]ti|bougie)", "gifts")},
+    {"mode", detail::W(LR"(chauss|\bshoes?\b|bott(e|ier)|sneaker|soulier|footwear)", "shoes")}, {"mode", detail::W(LR"(bijou|joaill|jewel|diamant|diamond|\bor\b|\bgold\b|horlog|montre|\bwatch)", "jewels")},
+    {"epicerie", detail::W(LR"(boucher|charcut|butcher|triperie|volaill|\bviandes?\b|\bmeat)", "butcher")}, {"epicerie", detail::W(LR"(fromag|cr[èe]merie|cheese)", "cheese")}, {"epicerie", detail::W(LR"(poisson|mar[ée]e|seafood|\bfish)", "fish")},
+    {"epicerie", detail::W(LR"(primeur|fruit|l[ée]gume|\bbio\b|produce|[ée]picerie)", "grocer")}, {"epicerie", detail::W(LR"(supermarch|march[ée]\b|\bcity\b|express|supermarket|\bfoods\b)", "supermarket")},
+    {"cafe", detail::W(LR"(\bbar\b|\bpub\b|cocktail|\bclub\b)", "bar")}, {"coffee", detail::W(LR"(boba|\btea\b|bubble|\bmilk)", "boba")}, {"bakery", detail::W(LR"(sweet|candy|chocolat|ice cream|cream(ery)?\b|dessert|cake)", "sweets")}, {"books", detail::W(LR"(record|vinyl|music)", "records")},
+  };
+  const std::string group = trade == "boutique" || trade == "mode" ? "boutique" : trade == "corner" ? "epicerie" : trade == "cafe-zinc" ? "cafe" : trade == "coffee-mod" ? "coffee" : trade;
+  const std::wstring w = detail::foldLower(name);
+  for (const auto& kv : all) if ((kv.first == group || (group == "boutique" && kv.first == "mode")) && std::regex_search(w, kv.second.re) && roomsOf((int)r, kv.second.trade).second > 0) return kv.second.trade;
+  return "";
+}
+inline uint32_t mix32(uint32_t h) { h ^= h >> 16; h *= 2246822519u; h ^= h >> 13; h *= 3266489917u; return h ^ (h >> 16); }
+/** one of a kind's rooms by a hash; -1 when the city has none */
+inline int roomOfKind(Region r, const std::string& kind, uint32_t h) { const auto k = roomsOf((int)r, kind); return k.second ? k.first + (int)(h % (uint32_t)k.second) : -1; }
+/** a trade's room for a hash: its kind by the odds, then one of that kind's rooms */
+inline int roomOfTrade(Region r, const std::string& trade, uint32_t h) {
+  const auto& k = kindsOf(r, trade); double sum = 0; for (const KindOdds& o : k) if (roomsOf((int)r, o.kind).second) sum += o.w;
+  double at = (double)(mix32(h ^ 0x9e3779b9u) & 0xffffff) / 16777216.0 * sum;
+  for (const KindOdds& o : k) if (roomsOf((int)r, o.kind).second && (at -= o.w) < 0) return roomOfKind(r, o.kind, mix32(h));
+  return 0;
+}
+/** the room of a named shop at a place (cm): the same one every time it loads */
+inline int roomFor(Region r, int trade, const std::string& name, double x, double z) {
+  const auto& T = TRADES(r); const std::string t = trade >= 0 && trade < (int)T.size() ? T[(size_t)trade] : "boutique";
+  uint32_t h = 2166136261u; for (const unsigned char c : name) h = (h ^ c) * 16777619u; h = mix32(h ^ (uint32_t)(int32_t)std::floor(x) * 73856093u ^ (uint32_t)(int32_t)std::floor(z) * 19349663u);
+  const std::string k = kindNamed(r, t, name); return k.empty() ? roomOfTrade(r, t, h) : roomOfKind(r, k, h);
+}
+constexpr int PICK_N = 128;
+/** the shader's draw for a nameless shop: PICK_N rooms, each trade as often as TRADE_MIX has it (never a hall or a flat), its kinds by their odds, its rooms in turn */
+inline std::array<int, PICK_N> pickTable(Region r) {
+  std::array<int, PICK_N> out{}; std::vector<double> w((size_t)std::max(roomCount((int)r), 1), 0.0); const auto& T = TRADES(r); const auto& M = TRADE_MIX(r); double sum = 0;
+  for (size_t t = 0; t < T.size(); t++) {
+    if (T[t].compare(0, 5, "home-") == 0 || T[t].compare(0, 5, "hall-") == 0) continue;
+    const auto& k = kindsOf(r, T[t]); double s = 0; for (const KindOdds& o : k) if (roomsOf((int)r, o.kind).second) s += o.w;
+    for (const KindOdds& o : k) { const auto q = roomsOf((int)r, o.kind); for (int i = 0; i < q.second; i++) w[(size_t)(q.first + i)] += M[t] * o.w / s / q.second; }
+  }
+  for (double v : w) sum += v;
+  double acc = 0; size_t at = 0;   // evenly through the sum, so every room with a fair share is in
+  for (int i = 0; i < PICK_N; i++) { const double want = (i + 0.5) / PICK_N * sum; while (at + 1 < w.size() && acc + w[at] <= want) acc += w[at++]; out[(size_t)i] = (int)at; }
+  return out;
+}
+/** first room and count of the flats, the open offices, the halls */
+struct Groups { int home0 = 0, homes = 0, desk0 = 0, desks = 0, hall0 = 0, halls = 0; };
+inline Groups groupsOf(Region r) {
+  Groups g; const auto k = roomsOf((int)r, "kitchen"), l = roomsOf((int)r, "living"), b = roomsOf((int)r, "bedroom"), d = roomsOf((int)r, "desks"), o = roomsOf((int)r, "lobby"), m = roomsOf((int)r, "mall");
+  g.home0 = k.first; g.homes = k.second + l.second + b.second; g.desk0 = d.first; g.desks = d.second; g.hall0 = o.first; g.halls = o.second + m.second; return g;   // (pack.py keeps each of these runs together)
+}
+
 // ---------------------------------------------------------------------------------------------------------------- the registry (:130-:181)
 /** fronts sent to the shader (:21) */
 constexpr int SHOP_N = 24;
@@ -159,7 +235,7 @@ constexpr int SHOP_N = 24;
 constexpr double SHOP_LIST_R = 90;
 constexpr double SHOP_IM_FAR = 70;  // :23
 
-struct Front { double x = 0, z = 0; int trade = 0; double hw = 0, nx = 0, nz = 0; };
+struct Front { double x = 0, z = 0; int trade = 0; double hw = 0, nx = 0, nz = 0; int room = 0; };
 
 /** the shader's cumulative trade odds and the region's first-of-kind trade indices (bindShopInteriors :293) */
 struct Mix {
@@ -196,11 +272,12 @@ struct Registry {
   void registerShopFront(const std::string& tile, double x, double z, const std::string& name, double halfWidth, double nx = 0, double nz = 0, const std::string& tag = "") {
     const int known = tag.size() > 1 && tag[0] == '=' ? tradeNamed(region, tag.substr(1), name) : -1;  // "=trade": a real place's (signs.hpp Hung::trade)
     const int trade = std::max(0, known >= 0 ? known : tradeOf(region, name, tag));
+    const int room = roomFor(region, trade, name, x, z);
     std::lock_guard<std::mutex> g(mu);
     std::vector<Front>* l = nullptr;
     for (auto& kv : fronts) if (kv.first == tile) { l = &kv.second; break; }
     if (!l) { fronts.emplace_back(tile, std::vector<Front>()); l = &fronts.back().second; }
-    l->push_back({x, z, trade, halfWidth, nx, nz});
+    l->push_back({x, z, trade, halfWidth, nx, nz, room});
     version++;
   }
   void dropShopFronts(const std::string& tile) {
@@ -217,8 +294,8 @@ struct Registry {
     for (int i = 0; i < SHOP_N * 4; i++) a[i] = i % 4 == 2 ? -1 : 0;
     return a;
   }
-  /** each frame (:316 updateShopFronts): false while the eye has moved under 2 m since the last list and nothing changed; else `out` is the nearest signed shops */
-  bool update(double ex, double ez, std::array<double, SHOP_N * 4>& out) {
+  /** each frame (:316 updateShopFronts; rooms: the room of each listed front): false while the eye has moved under 2 m since the last list and nothing changed; else `out` is the nearest signed shops */
+  bool update(double ex, double ez, std::array<double, SHOP_N * 4>& out, std::array<int, SHOP_N>* rooms = nullptr) {
     std::lock_guard<std::mutex> g(mu);
     if (std::hypot(ex - lastX, ez - lastZ) < 2) return false;
     lastX = ex; lastZ = ez;
@@ -232,7 +309,7 @@ struct Registry {
     out = empty();
     for (size_t i = 0; i < near.size() && i < (size_t)SHOP_N; i++) {
       const Front& f = *near[i].f;
-      out[i * 4] = f.x; out[i * 4 + 1] = f.z; out[i * 4 + 2] = f.trade; out[i * 4 + 3] = f.hw;
+      out[i * 4] = f.x; out[i * 4 + 1] = f.z; out[i * 4 + 2] = f.trade; out[i * 4 + 3] = f.hw; if (rooms) (*rooms)[i] = f.room;
     }
     return true;
   }

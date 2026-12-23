@@ -5,6 +5,7 @@
 // Port-only: the TS draws it in a group of its own (depth cleared before the painted layers); with one depth buffer a coarse cell standing over a dip of
 // the fine ground would hide the roads painted on it, so the whole backing is sunk DISTANT_PORT_SINK m (tunable; GP_DISTANT=0 turns it off).
 #pragma once
+#include "tune.hpp"
 #include <algorithm>
 #include <chrono>
 #include <optional>
@@ -17,18 +18,18 @@
 
 namespace gp {
 
-constexpr double DISTANT_PORT_SINK = 0.4;
+TUNE(double, DISTANT_PORT_SINK, 0.4);
 // Port-only: a post is also taken down to the lowest ground the tile draws in the cells round it (every vertex of every base-ground / painted-layer mesh, a
 // coarse triangle then never stands over drawn ground whatever the slope or the lowered street: a trench, a lower quay), so the backing is seen only through holes
-constexpr int PRI_DISTANT = -16;  // before the base ground (ground_port.h PRI_BASE)
+TUNE(int, PRI_DISTANT, -16);  // before the base ground (ground_port.h PRI_BASE)
 
 // ground_port.h SEA_PORT_SINK: the base ground's draw inside a sea area is held this far (m) under the sea, so the water shows over it as the TS's group
 // depth clear has it (tunable; GP_SEASINK=0 off)
-constexpr double SEA_PORT_SINK = 0.4;
+TUNE(double, SEA_PORT_SINK, 0.4);
 inline bool seaSinkWanted() { const char* e = std::getenv("GP_SEASINK"); return !(e && *e && std::string(e) == "0"); }
 // the SEA_PORT_SINK cap inside every sea ring (ground_port.h tile: city.ts:1583 wetAt), on top of the drawn-water test; GP_SEARING=0 turns it off
 inline const bool SEA_RING_SINK_ON = [] { const char* e = std::getenv("GP_SEARING"); return !(e && *e && std::string(e) == "0"); }();
-constexpr double SEA_RING_SINK_MAX = 2.0;  // (m over the sea) only base ground at most this high inside a sea ring is capped: the surf-burying shelf is ~1 m, higher is real rock
+TUNE(double, SEA_RING_SINK_MAX, 2.0);  // (m over the sea) only base ground at most this high inside a sea ring is capped: the surf-burying shelf is ~1 m, higher is real rock
 inline const bool SEA_RING_SINK_LOG = [] { const char* e = std::getenv("GP_SEARING"); return e && std::string(e) == "log"; }();  // GP_SEARING=log: per tile, how many were capped and how high
 inline bool distantWanted() { const char* e = std::getenv("GP_DISTANT"); return !(e && *e && std::string(e) == "0"); }
 
@@ -152,7 +153,7 @@ struct FarGrid {
   float at(long c, long r) const { return y[(size_t)((r - ra) * (nc + 1) + (c - ca))]; }
 };
 
-constexpr double FAR_SKIRT = 3000;  // city.ts:1487 `far`: the skirt's reach past the grid's edge (m)
+TUNE(double, FAR_SKIRT, 3000);  // city.ts:1487 `far`: the skirt's reach past the grid's edge (m)
 
 /** city.ts:1358 distantGround's posts over contentBounds(pkg) at `stride` terrain steps, and its skirt; nullopt with no coarse grid */
 inline std::optional<FarGrid> farGrid(geo::City& city, int stride, double TILE) {

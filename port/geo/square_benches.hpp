@@ -4,6 +4,7 @@
 // plank, steel, steelBack: names "stoneBench"/"parisBench"/"plankBench"/"steelBench"; steel and steelBack differ by object, not by name).
 // Golden: golden/square-benches.ts, test tests/square_benches_test.cpp.
 #pragma once
+#include "tune.hpp"
 #include <functional>
 #include "json.hpp"
 #include "paris_furniture.hpp"
@@ -15,8 +16,7 @@ struct SquareArea { std::vector<P2> ring; };  // `{ ring: Point[] }`
 
 namespace sb {
 // square-benches.ts:22-32 the tunables
-constexpr double EDGE_IN = 2, EDGE_STEP = 16, EDGE_KEEP = 0.5, ROW_STEP = 11, ROW_ASPECT = 2.5, RING_MIN_AREA = 2500, RING_FRAC = 0.32,
-                 RING_STEP = 9, PAIR_GAP = 3.2, MIN_FILL_AREA = 300;
+TUNE(double, EDGE_IN, 2); TUNE(double, EDGE_STEP, 16); TUNE(double, EDGE_KEEP, 0.5); TUNE(double, ROW_STEP, 11); TUNE(double, ROW_ASPECT, 2.5); TUNE(double, RING_MIN_AREA, 2500); TUNE(double, RING_FRAC, 0.32); TUNE(double, RING_STEP, 9); TUNE(double, PAIR_GAP, 3.2); TUNE(double, MIN_FILL_AREA, 300);
 
 struct LocalSquare { double x, z; std::string type, pattern; };
 struct LocalBench { double x, z; std::string type; double heading; };

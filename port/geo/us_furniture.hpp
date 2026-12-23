@@ -3,6 +3,7 @@
 // Builders are `void f(MeshBuilder&)` / `void f(MeshBuilder&, double seed = 0)`; the ones city.ts places bare are `inline const Model <name>M`.
 // Ads: affiches go to affichesOf(out) through afficheFace (render/affiches.ts:41 `affiche`), the face returned so a caller can set .tilt.
 #pragma once
+#include "tune.hpp"
 #include <cmath>
 #include <optional>
 #include <string>
@@ -13,7 +14,7 @@
 namespace geo {
 
 // render/affiches.ts:56 — how far an ad stands off the panel behind it, metres (named for this header: another may define AFFICHE_LIFT)
-constexpr double US_AFFICHE_LIFT = 0.012;
+TUNE(double, US_AFFICHE_LIFT, 0.012);
 // render/affiches.ts:41 — Record an ad face in a model's frame; returns the face (valid until the next push to the same builder)
 #ifndef GEO_AFFICHE_FACE_DEFINED
 #define GEO_AFFICHE_FACE_DEFINED

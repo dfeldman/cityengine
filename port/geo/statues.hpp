@@ -3,6 +3,7 @@
 // The TS Babylon tail (new Mesh, cartoonMaterial, SceneLoader / AssetContainer / the pool's bookkeeping) is the caller's: here the plinth is a MeshBuilder with the
 // mesh's own position and yaw, and the model's facts (assets.ts modelInfo) are a ModelInfo read from port/assets/statue-models-<region>.json (tools/statue-index.py).
 #pragma once
+#include "tune.hpp"
 #include <algorithm>
 #include <cmath>
 #include <functional>
@@ -115,7 +116,7 @@ inline void readModelIndex(const Json& root, ModelIndex& out) {
 
 // ---- the pedestal ------------------------------------------------------------------------------------------------------------------------------------------
 
-constexpr int ARCH_SEGMENTS = 10;  // statues.ts:155
+TUNE(int, ARCH_SEGMENTS, 10);  // statues.ts:155
 
 inline Rgb3 hexc(const std::string& h) {  // kit.ts:22 hex
   std::string s; for (char ch : h) if (ch != '#') s += ch;
@@ -317,9 +318,9 @@ inline Placement attachPlace(const Entry& e, const Host& host, const std::functi
 
 // ---- LOD, files, size --------------------------------------------------------------------------------------------------------------------------------------
 
-constexpr double LOD_HYSTERESIS = 0.12;  // statues.ts:308
-constexpr double PLINTH_RANGE = 350;     // statues.ts:211 (the plinths are per-tile parts in the port: kept for the record)
-constexpr int MAX_LOADED = 40, MAX_PLACED = 200, PLACE_PER_TICK = 8;  // statues.ts:197 :201 :204
+TUNE(double, LOD_HYSTERESIS, 0.12);  // statues.ts:308
+TUNE(double, PLINTH_RANGE, 350);     // statues.ts:211 (the plinths are per-tile parts in the port: kept for the record)
+TUNE(int, MAX_LOADED, 40); TUNE(int, MAX_PLACED, 200); TUNE(int, PLACE_PER_TICK, 8);  // statues.ts:197 :201 :204
 
 /** statues.ts:493 how far away a slot is loaded */
 inline double rangeOf(const Entry& e) { return !e.lodRanges.empty() ? e.lodRanges.back() : e.range ? *e.range : 300; }
@@ -384,7 +385,7 @@ inline const Rgb3* cartoonShader(const std::string& name) {  // statues.ts:279 C
 // ---- roundabout-monuments.ts -------------------------------------------------------------------------------------------------------------------------------
 
 namespace rb {
-constexpr double FIXED_ = 0;
+TUNE(double, FIXED_, 0);
 inline const Rgb3 STONE = {0.84, 0.81, 0.74}, DARK_STONE = {0.66, 0.63, 0.57}, BRONZE = {0.3, 0.34, 0.28}, GILT = {0.78, 0.62, 0.26};
 inline const Rgb3 GRASS = {0.24, 0.36, 0.19}, WATER = {0.34, 0.48, 0.56};  // :17 :19
 

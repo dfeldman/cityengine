@@ -3,6 +3,7 @@
 // zcheck, the window debug hooks; groundOccluder (needs waterLookup/waterLevels/wholeWater, not ported). Module-level state
 // (MODEL_MEMO, RIGID, LAMP_SINK, SKIPPED, distantChunks, offDeck, GROUND_STRIDE) is inline globals; WeakMaps keyed by builder address.
 #pragma once
+#include "tune.hpp"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -24,39 +25,39 @@
 namespace geo {
 
 // ---- constants (city.ts names) ----
-constexpr double AREA_FINE_BELOW = 2, AREA_FINE_EDGE = 1.5;                     // city.ts:194
-constexpr int SUBDIVIDE_SLICE = 64;                                            // city.ts:197
-constexpr int GROUND_PASS_SLICE = 256;                                         // city.ts:200
-constexpr double OVERLAY_MAX_GRADE = 1.5;                                      // city.ts:235
-constexpr double STREET_LAYER_MAX_GRADE = 0.6;                                 // city.ts:243
-constexpr double ROAD_MAX_GRADE = 1.0;                                         // city.ts:245
-constexpr double TRAIL_BOW_SPAN = 4, TRAIL_BOW_GAIN = 1.25, TRAIL_SLOPE_GAIN = 0.12, TRAIL_LIFT_MAX = 0.6;  // city.ts:269
-constexpr double COURT_FLAT_Y = 0.2;                                           // city.ts:361
-constexpr double PLAZA_SLAB_M2 = 1500, PLAZA_SETT_ODDS = 0.45, PLAZA_SEED_CELL = 150;  // city.ts:399
-constexpr double KERB_FLAG = 0.25;                                             // city.ts:762
-constexpr double KERB_PROBE = 0.7;                                             // city.ts:769
-constexpr double KERB_INSIDE = 0.2;                                            // city.ts:771
-constexpr double VIADUCT_CLEAR = 6.5;                                          // city.ts:575
-constexpr double DISTANT_BANK_LIFT = 0;                                        // city.ts:1309
-constexpr bool DISTANT_CUT = true;                                             // city.ts:1312
-constexpr double DISTANT_CUT_MIN = 0.5, DISTANT_CUT_REACH = 8, DISTANT_CUT_SINK = 0.5;
-constexpr double STAND_GAP_BIKE = 9, STAND_GAP_MOTO = 7;                       // city.ts:2012
+TUNE(double, AREA_FINE_BELOW, 2); TUNE(double, AREA_FINE_EDGE, 1.5);                     // city.ts:194
+TUNE(int, SUBDIVIDE_SLICE, 64);                                            // city.ts:197
+TUNE(int, GROUND_PASS_SLICE, 256);                                         // city.ts:200
+TUNE(double, OVERLAY_MAX_GRADE, 1.5);                                      // city.ts:235
+TUNE(double, STREET_LAYER_MAX_GRADE, 0.6);                                 // city.ts:243
+TUNE(double, ROAD_MAX_GRADE, 1.0);                                         // city.ts:245
+TUNE(double, TRAIL_BOW_SPAN, 4); TUNE(double, TRAIL_BOW_GAIN, 1.25); TUNE(double, TRAIL_SLOPE_GAIN, 0.12); TUNE(double, TRAIL_LIFT_MAX, 0.6);  // city.ts:269
+TUNE(double, COURT_FLAT_Y, 0.2);                                           // city.ts:361
+TUNE(double, PLAZA_SLAB_M2, 1500); TUNE(double, PLAZA_SETT_ODDS, 0.45); TUNE(double, PLAZA_SEED_CELL, 150);  // city.ts:399
+TUNE(double, KERB_FLAG, 0.25);                                             // city.ts:762
+TUNE(double, KERB_PROBE, 0.7);                                             // city.ts:769
+TUNE(double, KERB_INSIDE, 0.2);                                            // city.ts:771
+TUNE(double, VIADUCT_CLEAR, 6.5);                                          // city.ts:575
+TUNE(double, DISTANT_BANK_LIFT, 0);                                        // city.ts:1309
+TUNE(bool, DISTANT_CUT, true);                                             // city.ts:1312
+TUNE(double, DISTANT_CUT_MIN, 0.5); TUNE(double, DISTANT_CUT_REACH, 8); TUNE(double, DISTANT_CUT_SINK, 0.5);
+TUNE(double, STAND_GAP_BIKE, 9); TUNE(double, STAND_GAP_MOTO, 7);                       // city.ts:2012
 constexpr double PIECE = 120;                                                  // city.ts:2040
-constexpr double ROOF_OVER_MIN = 2.2, ROOF_OVER_MAX = 9, ROOF_OVER_PAD = 0.5;  // city.ts:2072
+TUNE(double, ROOF_OVER_MIN, 2.2); TUNE(double, ROOF_OVER_MAX, 9); TUNE(double, ROOF_OVER_PAD, 0.5);  // city.ts:2072
 #ifndef GEO_HAVE_BTP
 #define GEO_HAVE_BTP
-constexpr double BRIDGE_TREE_PAD = 4;
+TUNE(double, BRIDGE_TREE_PAD, 4);
 #endif
-constexpr double BRIDGE_CROWN_REACH = 0.5;                // city.ts:7329
-constexpr double WATER_DRY_RISE = 1.5;                                         // city.ts:7352
-constexpr double LID_GROW = 6, LID_GROW_EDGE = 25, LID_GROW_DH = 1;            // city.ts:7385
-constexpr double WATER_SAMPLES = 5, WATER_CLIP_EDGE = 2;                       // city.ts:7428
-constexpr int WATER_CLIP_ITERS = 6;
-constexpr double WATER_BED_WET = 0.8;                                          // city.ts:7432
-constexpr int WATER_CLIP_SLICE = 64;                                           // city.ts:7447
-constexpr double PLAZA_TYPE_slabs = 1, PLAZA_TYPE_setts = 2, PLAZA_TYPE_concrete = 3;  // plaza-glsl.ts:14
-constexpr double GRASS_TYPE_manicured = 1, GRASS_TYPE_lawn = 2, GRASS_TYPE_unkempt = 3, GRASS_TYPE_meadow = 4;  // grass-glsl.ts:118
-constexpr double GRASS_CODE_BASE = 0.5, GRASS_CODE_STEP = 0.05;                // grass-glsl.ts:120
+TUNE(double, BRIDGE_CROWN_REACH, 0.5);                // city.ts:7329
+TUNE(double, WATER_DRY_RISE, 1.5);                                         // city.ts:7352
+TUNE(double, LID_GROW, 6); TUNE(double, LID_GROW_EDGE, 25); TUNE(double, LID_GROW_DH, 1);            // city.ts:7385
+TUNE(double, WATER_SAMPLES, 5); TUNE(double, WATER_CLIP_EDGE, 2);                       // city.ts:7428
+TUNE(int, WATER_CLIP_ITERS, 6);
+TUNE(double, WATER_BED_WET, 0.8);                                          // city.ts:7432
+TUNE(int, WATER_CLIP_SLICE, 64);                                           // city.ts:7447
+TUNE(double, PLAZA_TYPE_slabs, 1); TUNE(double, PLAZA_TYPE_setts, 2); TUNE(double, PLAZA_TYPE_concrete, 3);  // plaza-glsl.ts:14
+TUNE(double, GRASS_TYPE_manicured, 1); TUNE(double, GRASS_TYPE_lawn, 2); TUNE(double, GRASS_TYPE_unkempt, 3); TUNE(double, GRASS_TYPE_meadow, 4);  // grass-glsl.ts:118
+TUNE(double, GRASS_CODE_BASE, 0.5); TUNE(double, GRASS_CODE_STEP, 0.05);                // grass-glsl.ts:120
 inline double grassCode(double type) { return GRASS_CODE_BASE + GRASS_CODE_STEP * type; }
 
 // ---- module state ----

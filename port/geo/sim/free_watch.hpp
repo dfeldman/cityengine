@@ -25,7 +25,7 @@ constexpr double CAR_CLAMP = 12, CAR_SKIN = 0.08;                 // s a car sta
 constexpr double TRAM_RELEASE = 45, TRAM_PAST = 5;               // a tram held by the rider this long goes on through him for this long
 
 /** the rider as the world sees him: all that the traffic takes from ride/free_rider.hpp */
-struct FreePose { Point at; double heading = 0, speed = 0; std::optional<double> y; bool on = true; };   // speed: along the heading (negative: rolling back); y: his ground's height; on = false: nobody rides (aboard a tram, a film)
+struct FreePose { Point at; double heading = 0, speed = 0; std::optional<double> y; bool on = true; bool asking = false; };   // speed: along the heading (negative: rolling back); y: his ground's height; on = false: nobody rides (aboard a tram, a film)
 /** a thing that moves, for the rider's own collisions */
 struct MovingBox { double x = 0, z = 0, halfLen = 0, halfWid = 0, heading = 0, vx = 0, vz = 0; std::optional<double> bottom; double height = 0; int kind = 0; uint64_t id = 0; };   // bottom: nullopt = on the ground there; kind 0 car, 1 bus, 2 two-wheeler, 3 tram, 4 parked, 5 on foot
 constexpr double BOX_PAD = 6;   // m, added to the reach: half a long vehicle

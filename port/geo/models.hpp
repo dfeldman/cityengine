@@ -3,6 +3,7 @@
 // Models handed to placeModel are `Model` objects (city_helpers.hpp): see the *M constants / factories at the end.
 // Golden: golden/models.ts (every exported builder, varied args), test tests/models_test.cpp.
 #pragma once
+#include "tune.hpp"
 #include <functional>
 #include <map>
 #include <memory>
@@ -744,12 +745,12 @@ inline void kiosk(MeshBuilder& out) {
 }
 
 // models.ts:1178-1186 — ONE PARKED BICYCLE
-constexpr int BIKE_TYRE_SEG = 10;
-constexpr double BIKE_WHEEL_R = 0.33;
-constexpr double BIKE_TYRE = 0.03;
-constexpr double BIKE_TYRE_W = 0.036;
-constexpr double BIKE_TUBE = 0.03;
-constexpr double BIKE_BASE = 1.05;
+TUNE(int, BIKE_TYRE_SEG, 10);
+TUNE(double, BIKE_WHEEL_R, 0.33);
+TUNE(double, BIKE_TYRE, 0.03);
+TUNE(double, BIKE_TYRE_W, 0.036);
+TUNE(double, BIKE_TUBE, 0.03);
+TUNE(double, BIKE_BASE, 1.05);
 constexpr V3 BIKE_BASKET = {0.12, 0.06, 0.13};
 struct BikeLook { Rgb colour{}; double bars = 0; std::optional<Rgb> basket; bool step = false; std::optional<Rgb> tyre; };
 inline const Rgb BIKE_METAL = {0.55, 0.55, 0.57};

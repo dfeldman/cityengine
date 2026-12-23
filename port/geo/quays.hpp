@@ -2,6 +2,7 @@
 // Line-by-line, `// quays.ts:<line>`; same names as the TS. The TileLayer `quaysLayer(...)` of the TS is `QuaysLayer`; `build()` = buildQuays run to the end
 // (the generator's pauses only time-slice, they change no geometry). Output: the tile's meshes, children after their parent (see layers.hpp).
 #pragma once
+#include "tune.hpp"
 #include <algorithm>
 #include <cmath>
 #include <map>
@@ -20,47 +21,47 @@ namespace geo {
 namespace quays {
 
 using Rgb = std::array<double, 3>;
-constexpr double FIXED = 0;
+TUNE(double, FIXED, 0);
 constexpr Rgb STONE{0.72, 0.66, 0.56};
 constexpr Rgb CAP{0.76, 0.7, 0.6};
 constexpr Rgb GREEN{0.13, 0.29, 0.2};
 constexpr Rgb BERGE_WALL{0.74, 0.68, 0.57};
 constexpr Rgb STONE_TOP{0.36, 0.34, 0.29};
 constexpr Rgb CORDON{0.58, 0.53, 0.44};
-constexpr double QW_CORDON_OUT = 0.15, QW_CORDON_H = 0.35;
+TUNE(double, QW_CORDON_OUT, 0.15); TUNE(double, QW_CORDON_H, 0.35);
 constexpr Rgb STAIN{0.4, 0.38, 0.33};
-constexpr double QW_STAIN_H = 1.2;
+TUNE(double, QW_STAIN_H, 1.2);
 constexpr double QW_COPING_HW = 0.32, QW_COPING_H = 0.16;
 constexpr Rgb SETTS{0.56, 0.55, 0.53};
-constexpr double ASHLAR = 1, SETT = 22;
+TUNE(double, ASHLAR, 1); TUNE(double, SETT, 22);
 constexpr Rgb PAVE{0.4, 0.38, 0.35};
-constexpr double BERGE_TOP_FALL = 0.8, BERGE_FOOT_FLAT = 0.12, BERGE_MIN_DROP = 2, BERGE_WALL_INSET = 0.3, BERGE_MAX_SLOPE = 15;
-constexpr double BERGE_REACH = 45;
+TUNE(double, BERGE_TOP_FALL, 0.8); TUNE(double, BERGE_FOOT_FLAT, 0.12); TUNE(double, BERGE_MIN_DROP, 2); TUNE(double, BERGE_WALL_INSET, 0.3); TUNE(double, BERGE_MAX_SLOPE, 15);
+TUNE(double, BERGE_REACH, 45);
 constexpr double BERGE_MIN_RUN = 16, BERGE_MIN_GAP = 24;
 constexpr double QUAY_STEP_WINDOW = 2 * (BERGE_MIN_RUN + BERGE_MIN_GAP);
 constexpr double BERGE_STAIR_PITCH = 90, BERGE_STAIR_W = 1.8, BERGE_STAIR_RISE = 0.17, BERGE_STAIR_TREAD = 0.32;
 constexpr double BERGE_TREE_PITCH = 40, BERGE_TREE_MIN_W = 9, BERGE_TREE_SHARE = 0.45;
 constexpr double BERGE_TREE_H[2] = {11, 16};
-constexpr bool PLAGES = true;
+TUNE(bool, PLAGES, true);
 constexpr double PLAGES_X0 = 650, PLAGES_X1 = 1950, PLAGES_W = 4.5, PARASOL_PITCH = 7;
 constexpr Rgb SAND{0.86, 0.76, 0.55};
 constexpr Rgb PARASOLS[4] = {{0.95, 0.95, 0.92}, {0.2, 0.45, 0.8}, {0.95, 0.75, 0.2}, {0.9, 0.35, 0.3}};
-constexpr double BERGE_APRON = 14;
-constexpr bool BERGE_BOXES = false;
-constexpr double QW_THICK = WG_THICK, QW_DECK_TOE = WG_TOE, QW_CAP_UP = 0.08;
-constexpr double QW_STRAY_PROBE = 3, QW_STRAY_LEVEL = 0.5, QW_STRAY_RISE = 2;
-constexpr double QW_CAP_T = 0.3;
-constexpr double QW_CAP_PROUD = 0.04, QW_CAP_SINK = 0.1;
-constexpr bool QW_CAP_WIDE = false;
-constexpr double QW_OVERLAP = 0.02;
-constexpr bool QW_MITRE = true;
-constexpr double QW_MITRE_MAX = 2;
-constexpr bool QW_SLOPE = true;
-constexpr double QW_SLOPE_MAX = 1.5;
-constexpr double QW_PARAPET_IN = 0.3, QW_PARAPET_DROP = 3.2, QW_SHELF_PROBE = 3, QW_TREE_OUT = 5, QW_TREE_CLEAR = 1.5;
-constexpr double QW_FIND = 0.5, QW_RING_SKIP = 25, QW_FACING = 0.5;
-constexpr double WALL_TOP_REACH = 2.5;
-constexpr double RING_BAND = 8;
+TUNE(double, BERGE_APRON, 14);
+TUNE(bool, BERGE_BOXES, false);
+inline const double &QW_THICK = WG_THICK, &QW_DECK_TOE = WG_TOE; constexpr double QW_CAP_UP = 0.08;
+TUNE(double, QW_STRAY_PROBE, 3); TUNE(double, QW_STRAY_LEVEL, 0.5); TUNE(double, QW_STRAY_RISE, 2);
+TUNE(double, QW_CAP_T, 0.3);
+TUNE(double, QW_CAP_PROUD, 0.04); TUNE(double, QW_CAP_SINK, 0.1);
+TUNE(bool, QW_CAP_WIDE, false);
+TUNE(double, QW_OVERLAP, 0.02);
+TUNE(bool, QW_MITRE, true);
+TUNE(double, QW_MITRE_MAX, 2);
+TUNE(bool, QW_SLOPE, true);
+TUNE(double, QW_SLOPE_MAX, 1.5);
+TUNE(double, QW_PARAPET_IN, 0.3); TUNE(double, QW_PARAPET_DROP, 3.2); TUNE(double, QW_SHELF_PROBE, 3); TUNE(double, QW_TREE_OUT, 5); TUNE(double, QW_TREE_CLEAR, 1.5);
+TUNE(double, QW_FIND, 0.5); TUNE(double, QW_RING_SKIP, 25); TUNE(double, QW_FACING, 0.5);
+TUNE(double, WALL_TOP_REACH, 2.5);
+TUNE(double, RING_BAND, 8);
 
 // quays.ts:180
 inline double hash01(double a, double b) {

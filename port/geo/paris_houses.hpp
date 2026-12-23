@@ -5,6 +5,7 @@
 // The generic building loop skips these buildings when the layer is on (city_buildings.hpp BuildingsEnv::housesLayer, city.ts:6825).
 // `terrain.heightAt` is the HeightFn std::function<double(double x, double z)>.
 #pragma once
+#include "tune.hpp"
 #include <algorithm>
 #include <cmath>
 #include <functional>
@@ -81,7 +82,7 @@ inline const std::vector<Rgb> GATE_IRON{{0.12, 0.13, 0.14}, {0.2, 0.21, 0.23}, {
 inline const std::vector<Rgb> GARAGE_GATE{{0.22, 0.23, 0.25}, {0.9, 0.9, 0.88}, {0.5, 0.52, 0.54}, {0.16, 0.26, 0.21}};
 inline const std::vector<Rgb> TILE_COLOURS{{0.6, 0.32, 0.23}, {0.66, 0.38, 0.26}, {0.52, 0.28, 0.22}};
 inline const Rgb SLATE{0.27, 0.29, 0.33};
-constexpr double TILE_SHARE = 50;  // :99
+TUNE(double, TILE_SHARE, 50);  // :99
 inline const Rgb CHIMNEY{0.6, 0.38, 0.3};
 inline const Rgb ROOF_RGB_TILE{0.6, 0.32, 0.23}, ROOF_RGB_SLATE{0.27, 0.29, 0.33};  // city/paris/materials.ts:26 ROOF_RGB.tile / .slate
 

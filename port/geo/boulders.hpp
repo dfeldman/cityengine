@@ -1,10 +1,11 @@
 #pragma once
 // boulders.hpp — src/render/boulders.ts: the kit's boulders on the shore and the steep ground of the zones with props.cliffs; where each stands (the models are the rock library's).
 // Port-only: MODELS of them, evenly picked, not all hundred: each is a draw call a tile.
+#include "tune.hpp"
 #include "cliffs.hpp"
 namespace geo {
 namespace boulders {
-constexpr double STEP = 5, STEEP = 0.5; constexpr size_t MODELS = 20;
+TUNE(double, STEP, 5); TUNE(double, STEEP, 0.5); constexpr size_t MODELS = 20;
 struct Rock { std::string file; double radius = 0, bottom = 0; };
 struct Placed { int rock = 0; double x = 0, y = 0, z = 0, sx = 1, sy = 1, yaw = 0; };
 inline double hash(double a, double b, double k) { const double v = jsSin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return v - std::floor(v); }

@@ -1,6 +1,7 @@
 // paris_grade.hpp — src/render/paris-grade.ts: the Paris colour grade of walls, roofs and palettes.
 // `// paris-grade.ts:<line>` marks where each piece starts in the TS.
 #pragma once
+#include "tune.hpp"
 #include <array>
 #include <cmath>
 #include <string>
@@ -15,15 +16,15 @@ using GradeRgb = std::array<double, 3>;
 /** walls of these hues (degrees) are the tan/ochre/yellow family pulled toward cream */
 constexpr double GRADE_wallHues[2] = {22, 62};
 /** lightness they are lifted toward, and how far (0 none, 1 all the way) */
-constexpr double GRADE_wallL = 0.9, GRADE_wallLift = 0.7;
+TUNE(double, GRADE_wallL, 0.9); TUNE(double, GRADE_wallLift, 0.7);
 /** saturation kept: cream with some life in it, not paper */
-constexpr double GRADE_wallSat = 0.7, GRADE_wallSatMax = 0.3;
+TUNE(double, GRADE_wallSat, 0.7); TUNE(double, GRADE_wallSatMax, 0.3);
 /** slate/zinc: blue-grey roofs (these hues, saturation under satMax) lifted toward roofL */
 constexpr double GRADE_roofHues[2] = {180, 250}, GRADE_roofSatMax = 0.3, GRADE_roofL = 0.62, GRADE_roofLift = 0.6;
 /** pale beige/cream flat-ish roofs (hue range, above this lightness) pulled toward a light warm grey */
 constexpr double GRADE_beigeHues[2] = {25, 65}, GRADE_beigeMinL = 0.55, GRADE_beigeGrey[3] = {0.7, 0.7, 0.68}, GRADE_beigePull = 0.55;
 /** terracotta tile (hues under tileHueMax, saturation over tileMinSat): saturation kept */
-constexpr double GRADE_tileHueMax = 25, GRADE_tileMinSat = 0.35, GRADE_tileSat = 0.85;
+TUNE(double, GRADE_tileHueMax, 25); TUNE(double, GRADE_tileMinSat, 0.35); TUNE(double, GRADE_tileSat, 0.85);
 
 // paris-grade.ts:30
 inline GradeRgb gradeToHsl(const GradeRgb& c) {

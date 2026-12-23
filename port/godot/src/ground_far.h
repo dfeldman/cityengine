@@ -4,6 +4,7 @@
 // buffer here, where the TS clears depth between its groups): tileIn / tileOut mark the chunk dirty and frame() rebuilds dirty chunks within a budget.
 // Owned by the ride (not a tile). GP_FARGROUND=0 turns it off; GP_DEBUG prints its size.
 #pragma once
+#include "tune.hpp"
 #include <chrono>
 #include <map>
 #include <set>
@@ -13,7 +14,7 @@
 
 namespace gp {
 
-constexpr double FAR_BUILD_MS = 2.0;  // main-thread budget a frame for (re)building far chunks (at least one is built when any is dirty)
+TUNE(double, FAR_BUILD_MS, 2.0);  // main-thread budget a frame for (re)building far chunks (at least one is built when any is dirty)
 
 inline bool farWanted() { const char* e = std::getenv("GP_FARGROUND"); return !(e && *e && std::string(e) == "0"); }
 

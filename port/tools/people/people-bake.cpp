@@ -10,7 +10,7 @@
 #include <zlib.h>
 #include "meshoptimizer.h"
 namespace ak = geo::avatarkit; using geo::Json; using mocap::M3; using mocap::P3;
-static const std::string SRC = "/Users/dfeldman/cityengine/research/teststreet/", DRESS = "build/people-dress/", OUT = "assets/people/";
+static const std::string SRC = getenv("PEOPLE_SRC") ? getenv("PEOPLE_SRC") : "/Users/dfeldman/cityengine/research/teststreet/", DRESS = "build/people-dress/", OUT = "assets/people/";
 struct Who { const char* name; double male, age, afr, asi, muscle, weight, height; const char *skin, *hair, *hairCol, *brow, *eyes; std::vector<std::array<const char*, 2>> wear; std::vector<const char*> style; };
 static const std::vector<Who> ALL = {
 #include "dressed.inc"
@@ -80,7 +80,7 @@ template <class V> static void thinner(const std::vector<V>& v, const std::vecto
   size_t k = meshopt_simplifyWithAttributes(to.data(), ix.data(), ix.size(), v[0].p, v.size(), sizeof(V), n.data(), 12, wt, 3, nullptr, FAR_TRIS * 3, 1.f, meshopt_SimplifyPermissive, &err); to.resize(k);
   std::vector<int> nu(v.size(), -1); ov.clear(); oi.clear(); for (auto i : to) { if (nu[i] < 0) nu[i] = (int)ov.size(), ov.push_back(v[i]); oi.push_back((uint32_t)nu[i]); } printf("  far body: %zu triangles, %zu corners, off by %.3f\n", k / 3, ov.size(), err);
 }
-int main() {
+int main() { if (getenv("PEOPLE_MH")) ak::assetRootRef() = getenv("PEOPLE_MH"), ak::mhBaseRef() = ak::assetRootRef() + "mhbase.json";
   { std::vector<int> gone; if (FILE* f = fopen((DRESS + "gone.txt").c_str(), "r")) { int i; while (fscanf(f, "%d", &i) == 1) gone.push_back(i); fclose(f); } for (size_t i = 0; i < ALL.size(); i++) if (std::find(gone.begin(), gone.end(), (int)i) == gone.end()) CAST.push_back(ALL[i]); }
   std::vector<uint8_t> raw; { FILE* f = fopen((DRESS + "people.bin").c_str(), "rb"); uint32_t z[2]; if (!f || fread(z, 4, 2, f) != 2) return 1; std::vector<uint8_t> in(z[1]); fread(in.data(), 1, z[1], f); fclose(f); raw.resize(z[0]); uLongf n = z[0]; if (uncompress(raw.data(), &n, in.data(), z[1]) != Z_OK) return 1; }
   const uint8_t* at = raw.data(); auto get = [&](void* d, size_t n) { memcpy(d, at, n); at += n; }; uint32_t h[5]; get(h, 20); at += 4 * h[1]; if (h[0] != CAST.size() || h[3] != NB) { printf("the cast has changed: %u people\n", h[0]); return 1; }

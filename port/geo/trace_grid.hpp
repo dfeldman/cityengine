@@ -48,6 +48,7 @@ constexpr double STAND = 1.2;                                // a span whose und
 constexpr double STAND_LM = 3.0;                             // ... for a landmark outside its tile, whose ground is only known roughly
 constexpr double FOLD = 0.35;                                // a solid no higher than this is paving: it becomes the ground
 constexpr double GAP = 0.4;                                  // floating spans nearer than this are one
+constexpr double TWO_LEVELS = 2.5;                          // this much of anything above a road deck is another level
 constexpr double DECK_THICK = 0.8;                           // a bridge deck drawn without an underside
 constexpr double HANG = 6, HANG_STEP = 4;                    // float_(): a landmark's body whose walls end this far over the ground; the step between cells of one body
 constexpr double PAINT = 0.6;                                // layers of ground this near one another: the one painted last shows, else the highest
@@ -374,9 +375,13 @@ class TileRaster {
           if (h->up) { if (depth++ == 0) { topY = h->y; col = h->col; lm = h->pri == LANDMARK; } }
           else if (depth > 0 && --depth == 0) sp.push_back({h->y, topY, col, cov});
         }
-        if (depth > 0) { sp.push_back({(float)floor, topY, col, cov}); if (cls == SOLID && lm && topY > gy + HANG) opens.push_back({cx, cz, topY, (float)gy}); }
+        if (depth > 0) {   // (what stands on a bridge, a lamp or a viaduct's column, ends at its deck: down to the river it was a black pillar in every reflection)
+          float deckY = -1e9f, low = topY; for (Hit* h = h0; h < h1; h++) { if (h->cls == DECK && h->up && h->y < topY + 0.3f && h->y > stand) deckY = std::max(deckY, h->y); if (h->cls == cls && h->up) low = std::min(low, h->y); }
+          const bool onDeck = deckY > -1e8f && low > deckY - 0.4f; if (onDeck) sp.push_back({std::min(deckY, topY - 0.1f), topY, col, cov}); else sp.push_back({(float)floor, topY, col, cov});
+          if (!onDeck) if (cls == SOLID && lm && topY > gy + HANG) opens.push_back({cx, cz, topY, (float)gy}); }
       }
       // decks: any underside closes; without one they are DECK_THICK thick
+      const size_t firstDeck = sp.size();
       { bool open = false; float topY = 0; uint16_t col = 0;
         for (Hit* h = h0; h < h1; h++) {
           if (h->cls != DECK) continue;
@@ -384,6 +389,7 @@ class TileRaster {
           else if (open) { sp.push_back({std::min(h->y, topY - 0.15f), topY, col, 15}); open = false; }
         }
         if (open) sp.push_back({topY - (float)DECK_THICK, topY, col, 15}); }
+      float roadLo = 1e9f, roadHi = 0; for (size_t q = firstDeck; q < sp.size(); q++) if (sp[q].lo >= stand && sp[q].lo < roadLo) { roadLo = sp[q].lo; roadHi = sp[q].hi; }
       if (sp.empty()) continue;
       std::sort(sp.begin(), sp.end(), [](const Span& a, const Span& b) { return a.hi != b.hi ? a.hi > b.hi : a.lo < b.lo; });
       float top = -1e9f; uint16_t tcol = 0; int tcov = 0; float du = 1e9f, dt = -1e9f, fill = 0; uint16_t dcol = 0;
@@ -393,6 +399,8 @@ class TileRaster {
         if (a.lo < stand) { if (a.hi > top || (a.cov > tcov && a.hi > top - 0.5f)) { if (a.hi > top) top = a.hi; tcol = a.col; tcov = a.cov; } }
         else { if (a.hi > dt) { dt = a.hi; dcol = a.col; } const float hi = std::min(a.hi, last); if (hi > a.lo) { fill += (hi - a.lo) * a.cov; last = a.lo; } du = std::min(du, a.lo); }
       }
+      // a bridge on two levels (Bir-Hakeim's metro over its road): the lower one, solid; both as one were a mist one saw through, with the posts between them as pillars in the river
+      if (roadLo < 1e8f && dt - roadHi > TWO_LEVELS && fill < 0.5f * 15.f * (dt - du)) { dt = roadHi; du = std::min(roadLo, dt - 0.15f); fill = 15.f * (dt - du); }
       if (top > gy + 0.03f) { b.h[1][k] = encY(top); b.c[1][k] = tcol; }
       int dc = 0;
       if (dt > -1e8f) { b.h[2][k] = encY(dt); b.h[3][k] = encY(du); dc = std::max(1, std::min(15, (int)std::lround(fill / std::max(0.05f, dt - du)))); b.c[0][k] = dcol; }

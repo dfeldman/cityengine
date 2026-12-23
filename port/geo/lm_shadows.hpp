@@ -3,6 +3,7 @@
 // them; the corner joins use the model's own coordinates when `local` is given, as the TS does). `// landmarks.ts:N` marks each piece.
 // Drawn by shadows_port.* with the building shadows' materials.
 #pragma once
+#include "tune.hpp"
 #include <cmath>
 #include <cstdint>
 #include <functional>
@@ -16,18 +17,18 @@ using shadows::XZv;
 using shadows::XZw;
 
 // landmarks.ts:42 a landmark's shadow from its own vertices over this height (m), from at most this many of them
-constexpr double LM_SHADOW_MIN_H = 1.5, LM_SHADOW_GROUND_CELL = 2;
+TUNE(double, LM_SHADOW_MIN_H, 1.5); TUNE(double, LM_SHADOW_GROUND_CELL, 2);
 constexpr size_t LM_SHADOW_PTS = 6000;
 // landmarks.ts:51 chunks of a part, a model of more than LM_SHADOW_MAX_PARTS chunks casts one hull; :51 the shadow's triangles are split to LM_SHADOW_EDGE m
-constexpr double LM_SHADOW_CHUNK = 8, LM_SHADOW_EDGE = 3;
-constexpr int LM_SHADOW_MAX_PARTS = 500;  // (quality.h lmShadowMaxParts overrides)
+TUNE(double, LM_SHADOW_CHUNK, 8); TUNE(double, LM_SHADOW_EDGE, 3);
+TUNE(int, LM_SHADOW_MAX_PARTS, 500);  // (quality.h lmShadowMaxParts overrides)
 // landmarks.ts:54 about this many triangles at most; a model of more than LM_SHADOW_MAX_VERTS vertices casts the one hull of a sample of them
-constexpr int LM_SHADOW_MAX_TRIS = 300;
+TUNE(int, LM_SHADOW_MAX_TRIS, 300);
 constexpr size_t LM_SHADOW_MAX_VERTS = 150000;
 // landmarks.ts:96 the union area is counted on a grid of about this many cells; the hulls kept at most; the spread past which the footprint wins
-constexpr double LM_SHADOW_AREA_CELLS = 40000, LM_SHADOW_SPREAD = 3;
+TUNE(double, LM_SHADOW_AREA_CELLS, 40000); TUNE(double, LM_SHADOW_SPREAD, 3);
 constexpr size_t LM_SHADOW_STACK_MAX = 100;
-constexpr double LM_SHADOW_GRID_MAX = 4194304;  // landmarks.ts:138 1 << 22
+TUNE(double, LM_SHADOW_GRID_MAX, 4194304);  // landmarks.ts:138 1 << 22
 
 // landmarks.ts:55 a shadow's triangles are split (longest edge first) to minEdge m, or coarser so that it has about LM_SHADOW_MAX_TRIS or fewer
 inline void bisectLong(MeshBuilder& mb, double minEdge) {

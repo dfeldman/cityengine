@@ -5,6 +5,7 @@
 // getAbsolutePosition(body) is its translation through the body's world matrix (root TransformNode: heading about Y, scaled by `grow`).
 // The golden (golden/dogs.ts) runs the real DogWalks over a NullEngine scene; the test is tests/dogs_test.cpp.
 #pragma once
+#include "tune.hpp"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -106,7 +107,7 @@ struct Rng {   // spec.ts rng (mulberry32)
 };
 
 // ============================================================ rig.ts
-constexpr int TAIL_SEGMENTS = 6;
+TUNE(int, TAIL_SEGMENTS, 6);
 inline const std::vector<std::string>& BONES() {
   static const std::vector<std::string> B = [] {
     std::vector<std::string> v = {"root", "pelvis", "spine1", "spine2", "spine3", "neck1", "neck2", "head", "jaw", "tongue1", "tongue2"};
@@ -443,13 +444,13 @@ class DogAnimator {
 
 // ============================================================ dog-walks.ts
 namespace dw {
-constexpr int MAX_DOGS = 20;
-constexpr double RANGE = 70, GROW = 8, LEASH = 1.3, LEASH_R = 0.01;
-constexpr int LEASH_N = 12;
-constexpr double LEASH_MIN_SPAN = 0.12, LEASH_A_MAX = 60, COLLAR = 0.35;
+TUNE(int, MAX_DOGS, 20);
+TUNE(double, RANGE, 70); TUNE(double, GROW, 8); TUNE(double, LEASH, 1.3); TUNE(double, LEASH_R, 0.01);
+TUNE(int, LEASH_N, 12);
+TUNE(double, LEASH_MIN_SPAN, 0.12); TUNE(double, LEASH_A_MAX, 60); TUNE(double, COLLAR, 0.35);
 struct Hand { double up, out, fwd; };
 constexpr Hand HAND = {0.8, 0.24, 0.12};
-constexpr double AHEAD = 0.25, WANDER_ALONG = 0.35, WANDER_ACROSS = 0.12, WANDER_RATE = 0.45, SNIFF_BACK = 0.9, SNIFF_RATE = 0.09, FEET = 0.155, FOLLOW = 3.2, TURN = 5;
+TUNE(double, AHEAD, 0.25); TUNE(double, WANDER_ALONG, 0.35); TUNE(double, WANDER_ACROSS, 0.12); TUNE(double, WANDER_RATE, 0.45); TUNE(double, SNIFF_BACK, 0.9); TUNE(double, SNIFF_RATE, 0.09); TUNE(double, FEET, 0.155); TUNE(double, FOLLOW, 3.2); TUNE(double, TURN, 5);
 }  // namespace dw
 
 /** the bits of sim/crowd.ts's Walker that dog-walks reads */

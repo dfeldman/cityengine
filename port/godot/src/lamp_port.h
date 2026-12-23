@@ -4,6 +4,7 @@
 // Mobile tier: like the web, ONE additive draw per tile and no real lights (src/tier.ts has no lamp light; lamp-glow.ts "no per-frame work at all").
 // The lamp heads' own glow (models.ts EMIT, vertex alpha 0.4..0.9) is the cartoon-material-static shader's `night` term, already ported.
 #pragma once
+#include "tune.hpp"
 #include <cstdlib>
 #include <godot_cpp/classes/shader.hpp>
 #include <godot_cpp/classes/shader_material.hpp>
@@ -31,10 +32,18 @@ inline void material(const Ref<ShaderMaterial>& m) {
   m->set_shader_parameter("fogDensity", (float)s.d.fogDensity);
 }
 /** the lamps within LAMP_NEAR of the rider go to the traced light (engine: the nearest MAX_LAMPS shine on things). Called each frame, works when the rider has moved or tiles came */
-constexpr double LAMP_NEAR = 170; constexpr float LAMP_REACH = 19, LAMP_POWER = 9.5f;   // x its colour, over the square of the distance
-inline void feed(double x, double z) {
-  static double ax = 1e9, az = 1e9; static int seen = -1; geo::LampBook& b = geo::lampBook(); std::lock_guard<std::mutex> g(b.mu); if (seen == b.version && std::hypot(x - ax, z - az) < 5) return; seen = b.version; ax = x; az = z; std::vector<eng::Lamp> out;
-  for (auto it = b.tiles.begin(); it != b.tiles.end();) { bool near = it->second.empty(); for (auto& L : it->second) { const double d = std::hypot(L.x - x, L.z - z); near |= d < 1500; if (d > LAMP_NEAR) continue; const float w = L.warm; out.push_back({L.x, L.y, L.z, LAMP_REACH, LAMP_POWER, LAMP_POWER * (0.72f - 0.30f * w), LAMP_POWER * (0.42f - 0.32f * w)}); } it = near ? std::next(it) : b.tiles.erase(it); }
-  eng::lamps(std::move(out));
+TUNE(double, LAMP_NEAR, 170); TUNE(float, LAMP_REACH, 27); TUNE(float, LAMP_POWER, 2.6f);   // x its colour, over the square of the distance
+/** the lights of the rider's own bike: on from dusk to dawn, a warm white pool ahead and a weak red one behind; `y` the road under him, `slope` its rise */
+struct BikeLights { bool on = false; double x = 0, y = 0, z = 0, heading = 0, slope = 0; };
+TUNE(double, BIKE_FROM_NIGHT, 0.3); TUNE(double, BIKE_AHEAD, 2.6); TUNE(double, BIKE_UP, 0.8); TUNE(double, BIKE_REACH, 12); TUNE(double, BIKE_POWER, 1.5);   // from which NIGHT they are lit; where the white pool's middle hangs, metres; how far it goes; how bright (a street lamp: 3.4)
+TUNE(double, TAIL_BEHIND, 0.9); TUNE(double, TAIL_REACH, 5); TUNE(double, TAIL_POWER, 0.5);   // the red one
+inline bool bikeLit() { return lk::state().NIGHT > BIKE_FROM_NIGHT; }
+inline void feed(double x, double z, const BikeLights& bike = {}) {
+  static std::vector<eng::Lamp> street; static bool had = false;
+  static double ax = 1e9, az = 1e9; static int seen = -1; geo::LampBook& b = geo::lampBook(); std::lock_guard<std::mutex> g(b.mu); const bool same = seen == b.version && std::hypot(x - ax, z - az) < 5; if (same && !bike.on && !had) return; had = bike.on; if (!same) { seen = b.version; ax = x; az = z; std::vector<eng::Lamp>& out = street; out.clear();
+  for (auto it = b.tiles.begin(); it != b.tiles.end();) { bool near = it->second.empty(); for (auto& L : it->second) { const double d = std::hypot(L.x - x, L.z - z); near |= d < 1500; if (d > LAMP_NEAR) continue; const float w = L.warm; out.push_back({L.x, L.y, L.z, LAMP_REACH, LAMP_POWER, LAMP_POWER * (0.72f - 0.30f * w), LAMP_POWER * (0.42f - 0.32f * w)}); } it = near ? std::next(it) : b.tiles.erase(it); } }
+  std::vector<eng::Lamp> all; all.reserve(street.size() + 2); const double s = std::sin(bike.heading), c = std::cos(bike.heading); const float p = (float)BIKE_POWER, r = (float)TAIL_POWER;
+  if (bike.on) { all.push_back({(float)(bike.x + s * BIKE_AHEAD), (float)(bike.y + bike.slope * BIKE_AHEAD + BIKE_UP), (float)(bike.z + c * BIKE_AHEAD), (float)BIKE_REACH, p, p * 0.86f, p * 0.62f}); all.push_back({(float)(bike.x - s * TAIL_BEHIND), (float)(bike.y - bike.slope * TAIL_BEHIND + BIKE_UP), (float)(bike.z - c * TAIL_BEHIND), (float)TAIL_REACH, r, r * 0.05f, r * 0.03f}); }
+  all.insert(all.end(), street.begin(), street.end()); eng::lamps(std::move(all));
 }
 }  // namespace lamps

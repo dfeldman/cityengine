@@ -3,6 +3,7 @@
 //   main thread:    sp::material(part.mat) -> the multiply-blend ShaderMaterial (port/godot/shaders/port/shadows.gdshader, shadows-soft.gdshader)
 // Env: GP_NOBAKEDSHADOWS=1 turns them off (this is city.ts `off.has('shadows')`).
 #pragma once
+#include "tune.hpp"
 #include <string>
 #include "ground_port.h"
 #include "city_buildings.hpp"
@@ -13,12 +14,12 @@ using namespace godot;
 
 // tunables. Render priority: after the painted ground layers (ground_port.h PRI_*; the shadows are transparent, so after every opaque anyway) and the
 // penumbra after every hard core (city.ts:1964 SHADOW_RANK: shadowSoft 2 after the hard shadow 0)
-constexpr int PRI_SHADOW = -4, PRI_SHADOW_SOFT = -3;
+TUNE(int, PRI_SHADOW, -4); TUNE(int, PRI_SHADOW_SOFT, -3);
 // shadows.ts:107 the fog fade is exp(-depth * fogDensity * 1.6) with the material's own constant density (the daylight fog does not reach it)
-constexpr float FOG_DENSITY = 0.0016f;
+TUNE(float, FOG_DENSITY, 0.0016f);
 // shadows.ts:374 HARD_SHADE, and softened(): shadows.ts:166 lerp toward white by 0.78 * OVERCAST
 constexpr double HARD_SHADE[3] = {0.62, 0.645, 0.72};
-constexpr double OVERCAST_LIFT = 0.78;
+TUNE(double, OVERCAST_LIFT, 0.78);
 // shadows.ts:376 under leaves the light is a little greener than under a wall
 constexpr double LEAF_SHADE[3] = {0.63, 0.67, 0.7};
 

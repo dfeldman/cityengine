@@ -2,6 +2,7 @@
 // one `bridges:<tile>` mesh per tile, each outline built whole by the tile its centre is in. Line-by-line, `// bridge-structures.ts:<line>`; same names as the TS.
 // Not ported: render/bridge-rouelle.ts (Pont Rouelle; in no mini).
 #pragma once
+#include "tune.hpp"
 #include <algorithm>
 #include <cmath>
 #include <functional>
@@ -22,12 +23,12 @@ namespace bridges {
 
 using Rgb = std::array<double, 3>;
 using quays::Water;
-constexpr double FIXED = 0, EMIT = 0.5;
+TUNE(double, FIXED, 0); TUNE(double, EMIT, 0.5);
 inline const std::array<V2, 4> UV = {V2{0, 0}, V2{1, 0}, V2{1, 1}, V2{0, 1}};
 
 // bridge-structures.ts:46
-constexpr bool PYLON_GROUPS = false;
-constexpr double PYLON_END_LAMPS_OFF = 17;
+TUNE(bool, PYLON_GROUPS, false);
+TUNE(double, PYLON_END_LAMPS_OFF, 17);
 
 struct StructureStyle {
   std::string kind;  // 'stone' | 'iron' | 'girder'
@@ -85,19 +86,19 @@ inline const StructureStyle* findStyle(const Styles& st, const std::string& name
 constexpr Rgb LIMESTONE{0.82, 0.78, 0.69}, IRON_GREEN{0.2, 0.26, 0.23}, GOLD{0.86, 0.68, 0.28}, BRONZE{0.27, 0.3, 0.26}, CONCRETE{0.62, 0.61, 0.58}, STEEL{0.38, 0.41, 0.42};
 constexpr double BANK_PIER = 2.5, DRY_CLEAR = 2.6, BANK_PIER_OUT = 5;
 // bridge-structures.ts:~310 METRO_ARCH
-constexpr double MA_length = 15, MA_span = 6.2, MA_spring = 3.8, MA_passW = 4.4, MA_passH = 3.4, MA_attic = 2.2, MA_atticT = 0.5, MA_cornice = 0.35, MA_crest0 = 3, MA_crest1 = 1.8, MA_ring = 0.9, MA_proud = 0.12;
-constexpr double BR_WAY_CLEAR = 2.2, BR_WAY_PAD = 0.5, BR_WAY_HEAD = 2.4;
+TUNE(double, MA_length, 15); TUNE(double, MA_span, 6.2); TUNE(double, MA_spring, 3.8); TUNE(double, MA_passW, 4.4); TUNE(double, MA_passH, 3.4); TUNE(double, MA_attic, 2.2); TUNE(double, MA_atticT, 0.5); TUNE(double, MA_cornice, 0.35); TUNE(double, MA_crest0, 3); TUNE(double, MA_crest1, 1.8); TUNE(double, MA_ring, 0.9); TUNE(double, MA_proud, 0.12);
+TUNE(double, BR_WAY_CLEAR, 2.2); TUNE(double, BR_WAY_PAD, 0.5); TUNE(double, BR_WAY_HEAD, 2.4);
 inline StructureStyle mkDefault(const char* kind, const char* parapet, const char* lamps, std::optional<Rgb> iron) { StructureStyle s; s.kind = kind; s.parapet = parapet; s.lamps = lamps; s.iron = iron; return s; }
 inline StructureStyle DEFAULT_OVER_WATER() { StructureStyle s; s.kind = "stone"; s.span = 28; s.rise = 0.55; s.shape = "segment"; s.cutwater = "round"; s.parapet = "stone"; s.lamps = "lantern"; return s; }
 inline StructureStyle DEFAULT_OVER_LAND() { return mkDefault("girder", "stone", "none", Rgb{0.66, 0.62, 0.55}); }
 inline StructureStyle FOOT_OVER_LAND() { StructureStyle s = mkDefault("girder", "iron", "none", Rgb{0.24, 0.29, 0.27}); s.depth = 1.1; return s; }
 inline StructureStyle STEEL_OVER_WATER() { return mkDefault("girder", "iron", "none", Rgb{0.55, 0.57, 0.58}); }
 inline const std::set<std::string>& RAIL_ARCHES() { static const std::set<std::string> s = {"Viaduc d'Austerlitz", "Pont Rouelle"}; return s; }
-constexpr double DECK_MEDIAN = 3, DECK_MEAN = 0, DECK_LOW_TOL = 1.2;
-constexpr bool OUTLINE_CAP = false;
-constexpr double LID_SLAB_T = 0.5, LID_TOP_SINK = 0.06;
-constexpr bool LID_TOP_GROUND = true;
-constexpr double LID_PARAPET = 1.0, LID_PARAPET_T = 0.3;
+TUNE(double, DECK_MEDIAN, 3); TUNE(double, DECK_MEAN, 0); TUNE(double, DECK_LOW_TOL, 1.2);
+TUNE(bool, OUTLINE_CAP, false);
+TUNE(double, LID_SLAB_T, 0.5); TUNE(double, LID_TOP_SINK, 0.06);
+TUNE(bool, LID_TOP_GROUND, true);
+TUNE(double, LID_PARAPET, 1.0); TUNE(double, LID_PARAPET_T, 0.3);
 constexpr Rgb LID_CONCRETE{0.5, 0.49, 0.47}, LID_SOFFIT{0.36, 0.36, 0.35}, LID_TOP{0.312, 0.312, 0.29};
 constexpr Rgb DECK_TOP{0.33, 0.33, 0.31};
 constexpr double ALONG_WAYS_DEG = 25, ALONG_ROAD_WEIGHT = 2, ALONG_PAD = 3;
@@ -238,7 +239,7 @@ inline Rgb lighter(const Rgb& c, double k) { return {jsMin(1, c[0] * k), jsMin(1
 // ---- render/rail-overbridge.ts (railOverbridge and what it needs) ----
 namespace rob {
 constexpr Rgb PLATE{0.27, 0.31, 0.3}, FLANGE{0.21, 0.24, 0.23}, RAILING{0.17, 0.2, 0.19}, DARK{0.05, 0.05, 0.055}, ABUTMENT{0.41, 0.39, 0.35}, PAVING{0.312, 0.312, 0.29}, SOFFIT{0.2, 0.2, 0.2};
-constexpr double GIRDER = 1.25, DROP = 2, LOOK_OUT = 3, LOOK_IN = 4.5, FILL = 0.15, TRACK_NEAR = 9, POST_EVERY = 9, POST_CLEAR = 1.7, CLEAR = 3, ON_IT = 1.2;
+TUNE(double, GIRDER, 1.25); TUNE(double, DROP, 2); TUNE(double, LOOK_OUT, 3); TUNE(double, LOOK_IN, 4.5); TUNE(double, FILL, 0.15); TUNE(double, TRACK_NEAR, 9); TUNE(double, POST_EVERY, 9); TUNE(double, POST_CLEAR, 1.7); TUNE(double, CLEAR, 3); TUNE(double, ON_IT, 1.2);
 
 inline bool nearRing(const std::vector<XZ>& r, double x, double z, double pad) {
   if (insideP(r, x, z)) return true;

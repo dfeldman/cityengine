@@ -3,6 +3,7 @@
 // element rounded on store as the TS does; the maths itself runs in doubles through js_trig (V8's sin/cos). Names and structure follow the TS.
 // Golden: golden/birds.ts (birdkit's geometry, poses, behaviour, and render/birds.ts's own site decisions over a synthetic city), test tests/birds_test.cpp.
 #pragma once
+#include "tune.hpp"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -104,18 +105,18 @@ inline const char* partName(int p) { static const char* n[] = {"body", "neck", "
 struct PartGeometry { std::vector<float> positions, normals, colors; std::vector<uint32_t> indices; };
 using BirdGeometry = std::array<PartGeometry, P_COUNT>;
 
-constexpr int BODY_SEG = 14, BODY_RINGS = 11, HEAD_SEG = 12, HEAD_RINGS = 9, NECK_SEG = 10, NECK_RINGS = 6, EYE_SEG = 5, EYE_RINGS = 3, BEAK_SIDES = 5;
-constexpr double BODY_TAPER = 0.3, HEAD_LONG = 1.12;
+TUNE(int, BODY_SEG, 14); TUNE(int, BODY_RINGS, 11); TUNE(int, HEAD_SEG, 12); TUNE(int, HEAD_RINGS, 9); TUNE(int, NECK_SEG, 10); TUNE(int, NECK_RINGS, 6); TUNE(int, EYE_SEG, 5); TUNE(int, EYE_RINGS, 3); TUNE(int, BEAK_SIDES, 5);
+TUNE(double, BODY_TAPER, 0.3); TUNE(double, HEAD_LONG, 1.12);
 constexpr double EYE_AT[3] = {0.7, 0.3, 0.55};
-constexpr double EYE_R = 0.2;
+TUNE(double, EYE_R, 0.2);
 constexpr double BARS[2][2] = {{0.46, 0.55}, {0.68, 0.78}};
 constexpr double HAND[4][3] = {{0, 0, 1}, {0.55, 0.06, 0.9}, {0.85, 0.16, 0.7}, {1, 0.34, 0.48}};
-constexpr double PRIMARIES_FROM = 0.5;
-constexpr double FOLD_ARM = 0.6, FOLD_TIP = 0.75, WRIST_CHORD = 0.88, TAIL_ROOT = 0.7, TAIL_BAND = 0.78;
-constexpr double LEG_R = 0.012, LEG_MIN = 0.0022, TOE = 0.09;
-constexpr double MOTTLE = 0.05;
+TUNE(double, PRIMARIES_FROM, 0.5);
+TUNE(double, FOLD_ARM, 0.6); TUNE(double, FOLD_TIP, 0.75); TUNE(double, WRIST_CHORD, 0.88); TUNE(double, TAIL_ROOT, 0.7); TUNE(double, TAIL_BAND, 0.78);
+TUNE(double, LEG_R, 0.012); TUNE(double, LEG_MIN, 0.0022); TUNE(double, TOE, 0.09);
+TUNE(double, MOTTLE, 0.05);
 constexpr int WING_GRID[2] = {5, 12}, HAND_STATIONS = 15, HAND_CHORD = 4, TAIL_GRID[2] = {6, 6};
-constexpr double NOTCH = 0.06, FINGER = 0.22, NOTCHED_FROM = 0.35;
+TUNE(double, NOTCH, 0.06); TUNE(double, FINGER, 0.22); TUNE(double, NOTCHED_FROM, 0.35);
 
 struct Dims {
   double L = 0, bodyY = 0, bodyRx = 0, bodyRy = 0, bodyRz = 0, headR = 0;
@@ -353,7 +354,7 @@ struct Pose {
 };
 constexpr double PECK_FWD = 0.35, PECK_PITCH = 1.1, PECK_REACH = 0.85, PECK_BODY = 0.4;
 constexpr double FOLD_YAW = M_PI / 2, FOLD_ROLL = -M_PI / 2 * 0.92, FOLD_CHORD = 0.55, FOLD_CROSS = 0.1, FOLD_TUCK = 0.12;
-constexpr double SPREAD_SWEEP = 0.12, HAND_FLAP = 0.6, LEG_SWING = 0.5, TUCK_SWING = 1.25, TUCK_LEN = 0.55, FAN_LIFT = 0.25, FAN_WIDE = 0.7;
+TUNE(double, SPREAD_SWEEP, 0.12); TUNE(double, HAND_FLAP, 0.6); TUNE(double, LEG_SWING, 0.5); TUNE(double, TUCK_SWING, 1.25); TUNE(double, TUCK_LEN, 0.55); TUNE(double, FAN_LIFT, 0.25); TUNE(double, FAN_WIDE, 0.7);
 
 /** a matrix taking the unit tube (along +z, radius 1) from a to b, radius r */
 inline M4 tubeM(double ax, double ay, double az, double bx, double by, double bz, double r) {
@@ -419,11 +420,11 @@ struct BirdWorld {
 };
 struct Threat { double x, z, speed; };
 
-constexpr double FLUSH_REF = 5, FLUSH_MIN = 0.35, FLUSH_MAX = 1.6, FLUSH_TOUCH = 1.1, ALARM_REACH = 2.5, ALARM_LAG = 0.45;
-constexpr double PERCH_ON_FLUSH = 0.25, PERCH_ON_FLUSH_SHY = 0.7, FLEE_LO = 4, FLEE_HI = 11, FLEE_SPREAD = 0.7, PERCH_R = 22;
-constexpr double FLUTTER_SPEED = 5.5, FLUTTER_MIN_T = 0.7, ARC = 0.35, ARC_K = 0.15;
-constexpr double TAKEOFF = 0.12, BEAT_SHARE = 0.75, LAND = 0.22, FLAP_AMP = 0.95, GLIDE_FLAP = 0.1, SETTLE = 1.2, PERCH_WARY = 2.5;
-constexpr double WALK_MAX = 1.6, PECK_RATE = 0.9, PECK_T = 0.38, TURN = 5, TURN_AIR = 9, LOOK_MAX = 0.9, LOOK_RATE = 0.6, BOB_HOLD = 0.7;
+TUNE(double, FLUSH_REF, 5); TUNE(double, FLUSH_MIN, 0.35); TUNE(double, FLUSH_MAX, 1.6); TUNE(double, FLUSH_TOUCH, 1.1); TUNE(double, ALARM_REACH, 2.5); TUNE(double, ALARM_LAG, 0.45);
+TUNE(double, PERCH_ON_FLUSH, 0.25); TUNE(double, PERCH_ON_FLUSH_SHY, 0.7); TUNE(double, FLEE_LO, 4); TUNE(double, FLEE_HI, 11); TUNE(double, FLEE_SPREAD, 0.7); TUNE(double, PERCH_R, 22);
+TUNE(double, FLUTTER_SPEED, 5.5); TUNE(double, FLUTTER_MIN_T, 0.7); TUNE(double, ARC, 0.35); TUNE(double, ARC_K, 0.15);
+TUNE(double, TAKEOFF, 0.12); TUNE(double, BEAT_SHARE, 0.75); TUNE(double, LAND, 0.22); TUNE(double, FLAP_AMP, 0.95); TUNE(double, GLIDE_FLAP, 0.1); TUNE(double, SETTLE, 1.2); TUNE(double, PERCH_WARY, 2.5);
+TUNE(double, WALK_MAX, 1.6); TUNE(double, PECK_RATE, 0.9); TUNE(double, PECK_T, 0.38); TUNE(double, TURN, 5); TUNE(double, TURN_AIR, 9); TUNE(double, LOOK_MAX, 0.9); TUNE(double, LOOK_RATE, 0.6); TUNE(double, BOB_HOLD, 0.7);
 enum class Mode { Ground, Flutter, Perch };
 
 struct Bird {
@@ -629,7 +630,7 @@ class Flock {
 };
 
 // ============================================================ draw.ts (the bookkeeping: each species' per-part matrices and colours, written every frame)
-constexpr int START_CAP = 32;
+TUNE(int, START_CAP, 32);
 struct Kind {
   const BirdSpec* spec = nullptr; Dims dims; std::vector<float> mats[P_COUNT]; std::vector<float> colors; int cap = 0; int n = 0;
 };
@@ -675,16 +676,16 @@ class Drawer {
 // ============================================================ render/birds.ts
 inline const BirdSpec* preset(const std::string& key);   // defined in birds_presets.hpp (generated)
 // the city's squares, each with at most one flock (m)
-constexpr double CELL = 160;
+TUNE(double, CELL, 160);
 enum class Site { Street, Park, Water, Forest, Scrub, Coast };
 constexpr double CHANCE[6] = {0.28, 0.45, 0.5, 0.9, 0.85, 0.85};              // birds.ts:30 by Site
 constexpr int FLOCKS_LO[6] = {1, 1, 1, 2, 2, 2}, FLOCKS_HI[6] = {1, 1, 2, 4, 4, 3};
-constexpr double ACTIVE = 150, FORGET = 420, DRAW = 95, GROW = 12, MIN_WALK = 1.4, KERB = 0.35, WALL = 0.4, RANGE = 28, ROAD_CLEAR = 2.5, WATERSIDE = 70;
-constexpr int WATER_RAYS = 8;
+TUNE(double, ACTIVE, 150); TUNE(double, FORGET, 420); TUNE(double, DRAW, 95); TUNE(double, GROW, 12); TUNE(double, MIN_WALK, 1.4); TUNE(double, KERB, 0.35); TUNE(double, WALL, 0.4); TUNE(double, RANGE, 28); TUNE(double, ROAD_CLEAR, 2.5); TUNE(double, WATERSIDE, 70);
+TUNE(int, WATER_RAYS, 8);
 constexpr double TREE_UP[2] = {0.5, 0.85}, TREE_OUT[2] = {0.6, 2.2}, ROOF_MAX = 32;
-constexpr int COLONY_TRIES = 30;
+TUNE(int, COLONY_TRIES, 30);
 constexpr double COLONY_TREE[2] = {2, 7}, BRIDGE_OFF = 1.5;
-constexpr int SITE_TRIES = 16;
+TUNE(int, SITE_TRIES, 16);
 
 struct Colony { const char* region; double lat, lon, r; const char* kind; int flocksLo, flocksHi; };
 inline const std::vector<Colony>& colonies() {   // birds.ts:68 the wild parrots of San Francisco

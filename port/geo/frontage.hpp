@@ -1,6 +1,7 @@
 // frontage.hpp — src/city/frontage.ts: which walls face a street (streetIndex, facesStreet, centreDistance, pavementDepth).
 // `// frontage.ts:<line>` marks where each piece starts in the TS. The StreetIndex is a JS Map: insertion order is kept.
 #pragma once
+#include "tune.hpp"
 #include <cmath>
 #include <optional>
 #include <string>
@@ -29,7 +30,7 @@ struct StreetIndex {
 };
 
 // frontage.ts:14
-constexpr double FRONTAGE_CELL = 50;  // (CELL in the TS)
+TUNE(double, FRONTAGE_CELL, 50);  // (CELL in the TS)
 
 // `${Math.floor(x)},${Math.floor(z)}`
 inline std::string frontageKey(double gx, double gz) { return jsNumberToString(gx) + "," + jsNumberToString(gz); }

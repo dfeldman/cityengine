@@ -2,6 +2,7 @@
 // skirt). `// shadows.ts:<line>` marks where each piece starts in the TS. Not ported here: the materials (port/godot/shaders/port/shadows*.gdshader),
 // the moving blobs (life.ts). city.ts:7018 call site: shadows_port.h.
 #pragma once
+#include "tune.hpp"
 #include <algorithm>
 #include <cmath>
 #include <vector>
@@ -16,16 +17,16 @@ struct XZv { double x, z; };
 struct XZw { double x, z, w; };
 
 // shadows.ts:454 stencil bit the static shadows mark; shadows.ts:458 the one height every static shadow is drawn at
-constexpr double SHADOW_STENCIL = 2, SHADOW_Y = 0.172;
+TUNE(double, SHADOW_STENCIL, 2); TUNE(double, SHADOW_Y, 0.172);
 // shadows.ts:462 `?softshadows=0` off switch (a constant here)
-constexpr bool SOFT_SHADOWS = true;
+TUNE(bool, SOFT_SHADOWS, true);
 // shadows.ts:466 how dark the hard core of a static shadow is (red channel × shade)
-constexpr double SHADOW_DARK = 0.85;
+TUNE(double, SHADOW_DARK, 0.85);
 // shadows.ts:468 penumbra width, metres, at the caster's foot, and per metre the edge lies from its caster, and the most
-constexpr double PENUMBRA_MIN = 0.35, PENUMBRA_PER_M = 0.05, PENUMBRA_MAX = 4.5;
+TUNE(double, PENUMBRA_MIN, 0.35); TUNE(double, PENUMBRA_PER_M, 0.05); TUNE(double, PENUMBRA_MAX, 4.5);
 // shadows.ts:472 segments in each rounded penumbra corner; :474 at most this fraction of the narrowest width goes to penumbra; :476 cap on the inset at a sharp corner
 constexpr int PENUMBRA_CORNER = 3;
-constexpr double PENUMBRA_NARROW = 0.7, PENUMBRA_MITER = 2.2;
+TUNE(double, PENUMBRA_NARROW, 0.7); TUNE(double, PENUMBRA_MITER, 2.2);
 
 // shadows.ts:497 shadowOffset: how far and which way a shadow runs per metre of height (sun = the TS-frame sun direction)
 inline XZv shadowOffset(double sx, double sy, double sz) {
@@ -148,7 +149,7 @@ inline void addShadow(MeshBuilder& out, const Ring& ring, double height, const X
 
 // shadows.ts:484 tree shade: how dark (red channel), the crown's centre as a fraction of the tree's height, its rim x the crown; :488 segments; :490 the trunk's shade
 // runs to this fraction of the height, and is this fraction of the height wide
-constexpr double LEAF_DARK = 0.8, LEAF_CROWN_Y = 0.62, LEAF_RIM = 1.25, LEAF_TRUNK_TOP = 0.42, LEAF_TRUNK_W = 0.03;
+TUNE(double, LEAF_DARK, 0.8); TUNE(double, LEAF_CROWN_Y, 0.62); TUNE(double, LEAF_RIM, 1.25); TUNE(double, LEAF_TRUNK_TOP, 0.42); TUNE(double, LEAF_TRUNK_W, 0.03);
 constexpr int LEAF_SEGS = 10;
 constexpr double LEAF_PI = 3.141592653589793;  // Math.PI
 // shadows.ts:497 the dapple (the leaf shader's leafA = clump, gap, cover, coreEdge; leafB = near, far, farDim, sway)

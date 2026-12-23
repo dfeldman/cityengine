@@ -5,11 +5,38 @@
 //   port/build/shop_interiors_test cite-mini        (from the repo root; paris-centre too)
 #include <cstdio>
 #include <fstream>
+#include <memory>
+#include <set>
 #include "compare.hpp"
 #include "shop_interiors.hpp"
 
 using namespace geo;
 namespace si = geo::shop_interiors;
+
+// the photographed rooms (shop_rooms.hpp, no golden: ours): every trade finds a room in its city, names steer, the draw is fair and never a flat or a hall
+static long roomChecks(long& bad) {
+  long n = 0; const auto check = [&](bool ok, const std::string& what) { n++; if (!ok && ++bad <= 20) std::printf("  FAIL rooms: %s\n", what.c_str()); };
+  for (const si::Region r : {si::Region::Paris, si::Region::Sf}) {
+    const std::string c = si::regionName(r); const int N = si::roomCount((int)r); std::vector<int> seen((size_t)std::max(N, 1), 0);
+    if (!N) { std::printf("  (%s has no rooms yet)\n", c.c_str()); continue; }
+    int at = 0; for (const auto& run : si::roomRuns((int)r)) { check(run.first == at && run.count > 0, c + " runs are in order at " + run.kind); at += run.count; }
+    for (const std::string& t : si::TRADES(r)) {
+      check(!si::kindsOf(r, t).empty(), c + " kinds of " + t); for (const auto& o : si::kindsOf(r, t)) check(si::roomsOf((int)r, o.kind).second > 0, c + " has a " + o.kind);
+      for (int i = 0; i < 400; i++) { const int q = si::roomFor(r, si::indexOf(r, t), "Chez " + std::to_string(i), i * 7.3, i * -3.1); check(q >= 0 && q < N, c + " room in range"); if (q >= 0 && q < N) seen[(size_t)q]++; check(q == si::roomFor(r, si::indexOf(r, t), "Chez " + std::to_string(i), i * 7.3, i * -3.1), "same shop, same room"); }
+    }
+    const si::Groups g = si::groupsOf(r); check(g.homes > 0 && g.desks > 0 && g.halls > 0, c + " has flats, offices, halls");
+    const auto pick = si::pickTable(r); std::set<int> drawn(pick.begin(), pick.end());
+    for (int q : pick) check(q >= 0 && q < N && !(q >= g.home0 && q < g.home0 + g.homes) && !(q >= g.hall0 && q < g.hall0 + g.halls), c + " the draw is of shops");
+    int unused = 0; for (int q = 0; q < N; q++) if (!seen[(size_t)q]) {   // (upper floors and halls take theirs by group, in the shader)
+      const auto in = [&](int a, int k) { return q >= a && q < a + k; }; const bool group = in(g.home0, g.homes) || in(g.desk0, g.desks) || in(g.hall0, g.halls); unused += !group; std::printf("  %s room %d: not by a trade%s\n", c.c_str(), q, group ? ", by its group" : ""); }
+     std::printf("  %s: %d rooms, %d never chosen, %zu in the nameless draw\n", c.c_str(), N, unused, drawn.size()); check(unused == 0, c + " every room is used");
+    const auto kindAt = [&](int q) { for (const auto& run : si::roomRuns((int)r)) if (q >= run.first && q < run.first + run.count) return std::string(run.kind); return std::string(); };
+    const std::vector<std::array<std::string, 3>> named = r == si::Region::Paris ? std::vector<std::array<std::string, 3>>{{"boutique", "Coiffure Élégance", "hair"}, {"epicerie", "Boucherie du Marché", "butcher"}, {"epicerie", "Fromagerie Laurent", "cheese"}, {"epicerie", "Poissonnerie", "fish"}, {"mode", "Chaussures Léon", "shoes"}, {"mode", "Bijouterie d'Or", "jewels"}, {"boutique", "Pressing Rapide", "laundry"}}
+                                                                                 : std::vector<std::array<std::string, 3>>{{"boutique", "Mission Barber", "hair"}, {"coffee", "Boba Time", "boba"}, {"boutique", "Valencia Vintage", "thrift"}, {"books", "Vinyl Records", "records"}, {"corner", "Hill Meat Co", "butcher"}};
+    for (const auto& q : named) if (si::roomsOf((int)r, q[2]).second) check(kindAt(si::roomFor(r, si::indexOf(r, q[0]), q[1], 5, 9)) == q[2], c + " \"" + q[1] + "\" is a " + q[2] + ", got " + kindAt(si::roomFor(r, si::indexOf(r, q[0]), q[1], 5, 9)));
+  }
+  return n;
+}
 
 int main(int argc, char** argv) {
   const std::string city = argc > 1 ? argv[1] : "cite-mini";
@@ -73,6 +100,7 @@ int main(int argc, char** argv) {
       for (int i = 0; i < si::SHOP_N; i++) if (arr[i * 4 + 2] >= 0) lists++;
     }
   }
+  checks += roomChecks(bad);
   std::printf("shop-interiors %s: %ld checks, %ld failed (%ld names, %ld fronts, %ld eyes of which %ld gated, %ld listed)\n", city.c_str(), checks, bad, names, regs, eyes, gated, lists);
   return bad || checks == 0 || eyes == 0 || lists == 0 ? 1 : 0;
 }

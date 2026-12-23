@@ -8,6 +8,7 @@
 // "occluder" copies exist only to undo that clear, so they are dropped here.
 // The base grass ground is road-material.ts GRASS_GROUND, the areas' lawns facade-material.ts GRASS_AREAS, at gq::cfg().grass (grass-glsl.ts GRASS_DETAIL). TODO(city.ts): litter off (tier).
 #pragma once
+#include "tune.hpp"
 #include "placed_models.h"
 #include "look_port.h"
 #include "litter_port.h"
@@ -73,16 +74,16 @@ namespace gp {
 using namespace godot;
 
 // tunables (metres): the painted layers' lift over the base ground, standing in for Babylon's per-group depth clear
-constexpr double LIFT_BEACH = 0.25;  // (tunable: the sand layer on a sloped shore: 2 cm hid it under the ground's own chords)
-constexpr double LIFT_AREAS = 0.02, LIFT_ROAD = 0.04, LIFT_MARKINGS = 0.10;
-constexpr int PRI_SHADOW_LM = -4, PRI_SHADOW_SOFT_LM = -3;  // = shadows_port.h PRI_SHADOW / PRI_SHADOW_SOFT
+TUNE(double, LIFT_BEACH, 0.25);  // (tunable: the sand layer on a sloped shore: 2 cm hid it under the ground's own chords)
+TUNE(double, LIFT_AREAS, 0.02); TUNE(double, LIFT_ROAD, 0.04); TUNE(double, LIFT_MARKINGS, 0.10);
+TUNE(int, PRI_SHADOW_LM, -4); TUNE(int, PRI_SHADOW_SOFT_LM, -3);  // = shadows_port.h PRI_SHADOW / PRI_SHADOW_SOFT
 // Port-only LAYER_PULL (road-material / facade-material vertexPost, port/shaders/tools/config.mjs): Babylon clears depth before the areas, road and walk
 // groups (city.ts:1206 setupGroundLayers), so a painted layer always covers the base ground; here the layers are depth-tested against the base ground,
 // whose coarse triangles stand over the layers' draped ones in places by more than LIFT_AREAS (Republique's square and a pedestrian street showed
 // lawn through the paving, 2026-12-19). A painted layer (depth_draw_never: it hides nothing itself) is drawn nearer along its own eye ray by
 // LAYER_PULL_K x its depth + LAYER_PULL_C m: the same pixels, so it beats the base ground under it but not a hill or a building in front. The water
 // is left out (a bank over the river stays a bank). Tunable: GP_LAYER_PULL=k,c (0,0 off).
-constexpr double LAYER_PULL_K = 0.02, LAYER_PULL_C = 0.2;
+TUNE(double, LAYER_PULL_K, 0.02); TUNE(double, LAYER_PULL_C, 0.2);
 inline std::string layerPullDefs() {
   double k = LAYER_PULL_K, c = LAYER_PULL_C;
   if (const char* e = std::getenv("GP_LAYER_PULL"); e && *e) { k = std::atof(e); if (const char* q = std::strchr(e, ',')) c = std::atof(q + 1); }
@@ -91,11 +92,11 @@ inline std::string layerPullDefs() {
   return b;
 }
 inline bool sp_lm_enabled() { const char* e = std::getenv("GP_NOBAKEDSHADOWS"); return !(e && *e && std::string(e) != "0"); }
-constexpr int PRI_BASE = -15, PRI_AREAS = -14, PRI_ROAD = -8, PRI_MARK = -7, PRI_WALK = -6, PRI_WATER = -5;
+TUNE(int, PRI_BASE, -15); TUNE(int, PRI_AREAS, -14); TUNE(int, PRI_ROAD, -8); TUNE(int, PRI_MARK, -7); TUNE(int, PRI_WALK, -6); TUNE(int, PRI_WATER, -5);
 // the areas group in the TS draw order (city.ts:1955 rank: 'areas:' then 'corridor:' then the rest, ties in creation order: the plain areas,
 // then the sand, then the paged squares, city.ts:4684/4711/4725): Godot sorts one priority's opaque draws by shader and depth, not by node
 // order, so each gets its own (one priority for all let the lawn of the areas mesh paint over Ocean Beach's sand, 2026-12-18)
-constexpr int PRI_AREAS_SAND = -13, PRI_AREAS_PAGED = -12, PRI_CORRIDOR = -11, PRI_TRAIL = -10;
+TUNE(int, PRI_AREAS_SAND, -13); TUNE(int, PRI_AREAS_PAGED, -12); TUNE(int, PRI_CORRIDOR, -11); TUNE(int, PRI_TRAIL, -10);
 // a painted layer's priority by its material (`road:<surface>:layer:<kind>`)
 inline int areaLayerPri(const std::string& mat) {
   if (mat.find(":layer:beach") != std::string::npos) return PRI_AREAS_SAND;
@@ -180,6 +181,7 @@ struct TileGround {
   long ms = 0, landmarks = 0, nParts = 0, clockHands = 0;  // clockHands: the tile's street clocks
   std::shared_ptr<PeopleTile> people;  // beach-crowd.ts, buskers.ts, sports courts: who stands in the tile (people_port.cpp)
   std::vector<EntSpot> entSpots;  // street-entertainers.ts: the tile's acts (entertainers_port.cpp); the ride hands them to the entertainers while the tile stands
+  std::vector<geo::BenchAt> benches;  // people: the tile's benches (cast_sitting.hpp puts people on some)
   std::vector<DinerSeat> seats;  // terraces.ts / cafe-diners.ts: the tile's taken chairs; the ride hands them to the CrowdFleet's diners while the tile stands
   std::vector<lmk::Output::Plant> lmPlants;  // landmarks.ts:1820 the library plants the landmarks this tile owns place themselves (plants.ts addPlants), planted by the same veg job
   std::vector<double> quayTrees;  // quays.ts:307 plantWith: the lower quays' trees (x, z, height, spin, park) x n, planted by the same veg job as `quays:<key>`
@@ -276,12 +278,12 @@ struct Kind { bool skip = false, layer = false; double lift = 0; int pri = 0; st
 inline bool startsWith(const std::string& s, const char* p) { return s.rfind(p, 0) == 0; }
 inline bool endsWith(const std::string& s, const std::string& e) { return s.size() >= e.size() && s.compare(s.size() - e.size(), e.size(), e) == 0; }
 // tunables: the flat carriageways (city.ts walk group, drawn over everything) sit a little above the draped roads
-constexpr double LIFT_FLATROAD = 0.07, LIFT_COURTS = 0.05;
+TUNE(double, LIFT_FLATROAD, 0.07); TUNE(double, LIFT_COURTS, 0.05);
 inline Kind classify(const std::string& name, const std::string& mat) {
   Kind k;
   if (mat == "occluder") { k.skip = true; return k; }
   if (mat == "water") { k.layer = true; k.pri = PRI_WATER; return k; }
-  if (startsWith(mat, "affiche:")) return k;  // affiches.ts, posters.ts: the street ads (affiches_port.h)
+  if (startsWith(mat, "affiche:") || startsWith(mat, "mural:")) return k;  // affiches.ts, posters.ts: the street ads (affiches_port.h)
   if (mat == "mosaics") return k;  // street-mosaics.ts: the pavement tiles (mosaics_port.cpp)
   if (mat == "flags") return k;  // flags.ts: the cloth (flags_port.cpp)
   if (startsWith(mat, "roadSign:")) return k;  // road-signs.ts: opaque plates and posts (alpha-tested atlas)
@@ -369,6 +371,7 @@ struct GroundBuilder {
   SignsBuilder signs;  // signs.ts: shop fascias, hanging blades, corner plaques / street blades, landmark plates: signs_port.cpp
   std::atomic<long> ivyTris{0}, ivyTiles{0};  // the ivy parts built so far (the smoke line)
   std::mutex placesMu; std::vector<LmPlace> lmPlaces;
+  geo::murals::Out pendingMurals;   // murals.hpp, handed over as the ivy is
   geo::MeshBuilder pendingIvy;  // building-ivy.ts: the tile's ivy, built by the buildings loop (city_buildings.hpp env.ivyOut) just before tile() on the same worker; tile() turns it into the part "ivy:<key>"
   affiches::Page affichePage; const geo::CityData* afficheCd = nullptr; std::string afficheSet; std::atomic<long> afficheFaces{0};  // the region's page of street ads; empty: none
   MosaicsBuilder mosaicsB;  // street-mosaics.ts: the tiled tricolore / cocarde inlays in the Paris pavement: mosaics_port.cpp
@@ -807,7 +810,7 @@ struct GroundBuilder {
       geo::GRASS_DETAIL = gq::cfg().grass;  // grass-glsl.ts getGrassDetail: 0 lays no grass codes in the areas' colour alpha (city.ts:381 grassKind)
       geo::TileBuild T = geo::buildTileFull(*city, key, F, &furnErr);
       for (double id : city->lightsIn(key)) out.lit.push_back(id);
-      out.heads = std::move(F.heads);
+      out.heads = std::move(F.heads); out.benches = std::move(F.benches);   // people
       // clocks.ts Clocks.raise (city.ts:6806): each street clock's two hands, baked at their dial on the same ground; clock-hands-port.gdshaderinc turns them with the time
       if (!F.furniture.clocks.empty() && gq::cfg().clockHands != 0 && !std::getenv("GP_NOCLOCKS")) {
         if (std::getenv("GP_CLOCKLOG")) std::fprintf(stderr, "GP_CLOCK %s n=%zu first=%.1f,%.1f,%.1f n=%.2f,%.2f\n", key.c_str(), F.furniture.clocks.size(), F.furniture.clocks[0].x, F.furniture.clocks[0].y, F.furniture.clocks[0].z, F.furniture.clocks[0].nx, F.furniture.clocks[0].nz);  // (test aid: where to aim a shot)
@@ -990,6 +993,11 @@ struct GroundBuilder {
     LMS("quickmarks");
     try { const size_t n0 = out.parts.size(); flagsB.tile(key, tx, tz, out); if (out.parts.size() > n0) need(out, FlagsBuilder::atlasKey(), FlagsBuilder::atlasPath(), true); } catch (const std::exception& e) { out.error += std::string(" flags ") + key + ": " + e.what(); }
     LMS("flags");
+    for (auto& [n, mb] : pendingMurals) if (!mb.indices.empty()) {
+      char id[24]; std::snprintf(id, sizeof id, "mural:%02d", n); Part p; p.name = std::string(id) + ":" + key; p.mat = id; p.tag = "solid"; p.pri = 0; p.d = pack(mb, true); out.parts.push_back(std::move(p));
+      need(out, id, std::string("/public/murals/") + (id + 6) + ".webp");
+    }
+    pendingMurals.clear();
     if (!pendingIvy.indices.empty()) {  // city.ts:7043 `ivy:${k}`: cartoonMaterial('cartoonStatic', false), group building (the foliage surface in the vertex alpha)
       Part p; p.name = "ivy:" + key; p.mat = "cartoonStatic"; p.tag = "solid"; p.pri = 0; p.d = pack(pendingIvy, true);
       out.parts.push_back(std::move(p)); ivyTris += (long)pendingIvy.indices.size() / 3; ivyTiles++;
@@ -1131,8 +1139,10 @@ struct GroundMats {
       m->set_shader_parameter("skyTop", lk::v3(lk::state().d.zenith)); m->set_shader_parameter("skyLow", lk::v3(lk::state().d.horizon));
       m->set_shader_parameter("light", 1.0f); m->set_shader_parameter("time", 0.0f); m->set_shader_parameter("cameraPosition", Vector3(0, 1e5f, 0));
     } else if (startsWith(p.mat, "affiche:")) {
-      const double N = lk::state().NIGHT; const bool lit = p.mat == "affiche:lit"; m->set_shader(shaderRaw("affiches-port", "unshaded, cull_disabled, depth_draw_opaque, fog_disabled")); m->set_shader_parameter("page", texOf("affiches"));
+      const double N = lk::state().NIGHT; const bool lit = p.mat == "affiche:lit"; m->set_shader(shaderRaw("affiches-port", "unshaded, cull_disabled, depth_draw_opaque, fog_disabled")); m->set_shader_parameter("page", texOf("affiches")); m->set_shader_parameter("litBox", lit ? 1.0f : 0.0f);
       m->set_shader_parameter("glow", (float)(lit ? affiches::LIT_DAY + (affiches::LIT_NIGHT - affiches::LIT_DAY) * N : affiches::PAPER_DAY + (affiches::PAPER_NIGHT - affiches::PAPER_DAY) * N)); look(m);
+    } else if (startsWith(p.mat, "mural:")) {
+      m->set_shader(shaderRaw("mural", "unshaded, cull_back, depth_draw_opaque, fog_disabled")); m->set_shader_parameter("page", texOf(p.mat)); look(m);
     } else if (p.mat == "mosaics") {  // street-mosaics.ts mosaicTile: the atlas, unlit, alpha-cut, both faces, nudged toward the eye (shaders/street-mosaics.gdshaderinc BJS_ZBIAS)
       m->set_shader(shaderRaw("street-mosaics", "unshaded, cull_disabled, depth_draw_opaque, fog_disabled"));
       m->set_shader_parameter("tiles", texOf(MosaicsBuilder::atlasKey()));

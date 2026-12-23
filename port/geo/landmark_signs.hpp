@@ -6,6 +6,7 @@
 // `lit` (sign-plates.ts paint 'glow' + the plate shader's night mix) rides the ink code's mode digit (LIT_STEP below): self = the letters, back = the panel (letters stay dark), front = panel and letters.
 // `extruded` signs (GLBs from tools/signgen; 2 uses) are drawn by landmark_extruded.hpp (port/tools/sign-extruded.mjs bakes them). signCut's distance gate (landmarks.ts:2015) is ported in the shader: signs_port.cpp groups a landmark's signs by cut metres (mat "lmSign:<c|n>:<cut>"), UV2 carries each sign's anchor, signs-port.gdshaderinc drops it past `cut` (stateless: no 5 % hysteresis band).
 #pragma once
+#include "tune.hpp"
 #include <cmath>
 #include <string>
 #include <vector>
@@ -17,11 +18,11 @@ namespace geo {
 namespace landmark_signs {
 
 // tunables
-constexpr double STANDOFF = 0.06;     // signage.ts SignSpec.standoff default (m)
-constexpr double LIFT_RING = 0.003;   // the disc's line and a halo sit this far over the panel, the lettering LIFT_TEXT, in model metres (scaled with the model)
-constexpr double LIFT_TEXT = 0.006;
-constexpr int DISC_SEGS = 48;
-constexpr double LIT_STEP = 1048576.0;  // sign-plates.ts spec.lit as a code offset: floor(a / LIT_STEP) = 0 none, 1 self, 2 back, 3 front (signs-port.gdshaderinc); 4 * 2^20 stays exact in a float32
+TUNE(double, STANDOFF, 0.06);     // signage.ts SignSpec.standoff default (m)
+TUNE(double, LIFT_RING, 0.003);   // the disc's line and a halo sit this far over the panel, the lettering LIFT_TEXT, in model metres (scaled with the model)
+TUNE(double, LIFT_TEXT, 0.006);
+TUNE(int, DISC_SEGS, 48);
+TUNE(double, LIT_STEP, 1048576.0);  // sign-plates.ts spec.lit as a code offset: floor(a / LIT_STEP) = 0 none, 1 self, 2 back, 3 front (signs-port.gdshaderinc); 4 * 2^20 stays exact in a float32
 
 /** the ink code of a colour: 2 + (r6 << 12 | g6 << 6 | b6): 18 bits, exact in a float32 vertex channel (the shop signs' codes are all under 1) */
 inline double inkCode(const V3& c) {

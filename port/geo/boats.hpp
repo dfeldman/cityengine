@@ -3,6 +3,7 @@
 // The TS layer's Babylon tail (new Mesh, cartoonMaterial 'cartoonBoat', renderingGroupId 3) is the caller's: build() returns the MeshBuilder and counters.
 // Not ported: plainPeniche (the no-library fallback; both regions have a library).
 #pragma once
+#include "tune.hpp"
 #include <algorithm>
 #include <cmath>
 #include <functional>
@@ -23,9 +24,9 @@ using boatkit::Rnd;
 using boatkit::rnd;
 
 // ── tunables (boats.ts:34) ──
-constexpr double HAND_BANK = 60, BEAM_TRUST = 0.4, PUSH_MAX = 12, PUSH_STEP = 0.5;
+TUNE(double, HAND_BANK, 60); TUNE(double, BEAM_TRUST, 0.4); TUNE(double, PUSH_MAX, 12); TUNE(double, PUSH_STEP, 0.5);
 inline const std::array<std::array<double, 2>, 7> HULL_SAMPLES = {{{0, 0}, {0.47, 0.5}, {0.47, -0.5}, {-0.47, 0.5}, {-0.47, -0.5}, {0, 0.5}, {0, -0.5}}};
-constexpr double HUT_RISE0 = 0.4, HUT_RISE1 = 4.8, HUT_SETBACK = 1.6, GANGWAY_MAX_RISE = 5.5, HAND_WALL_CLEAR = 1.5;
+TUNE(double, HUT_RISE0, 0.4); TUNE(double, HUT_RISE1, 4.8); TUNE(double, HUT_SETBACK, 1.6); TUNE(double, GANGWAY_MAX_RISE, 5.5); TUNE(double, HAND_WALL_CLEAR, 1.5);
 
 /** a hand-placed boat in local metres: stern (a) to bow (b), its beam, its kind, its seed (boats.ts:50) */
 struct LocalHandBoat { double ax = 0, az = 0, bx = 0, bz = 0, w = 0; std::string kind; double seed = 0; };

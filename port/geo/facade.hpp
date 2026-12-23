@@ -3,6 +3,7 @@
 // numbers; the JS semantics that matter (ToInt32, Math.round, Math.imul, ?? / || truthiness, stable sort) are reproduced.
 // Compile with -ffp-contract=off.
 #pragma once
+#include "tune.hpp"
 #include "datafs.hpp"
 #include <algorithm>
 #include <array>
@@ -640,7 +641,7 @@ inline Palette pickPalette(Rng& r, const std::vector<Palette>& list) {
 inline Palette paletteFor(double seed, const std::vector<Palette>& list) { Rng r = rng(seed); return pickPalette(r, list); }
 
 // facade.ts:753
-inline constexpr double MIN_BAY = 1.3;
+TUNE(double, MIN_BAY, 1.3);
 
 // facade.ts:764
 struct CityStyle { StyleId id; double weight; };
@@ -869,7 +870,7 @@ inline FacadePlan planFacade(const StyleId& styleId, double seed, const Osm& osm
 }
 
 // facade.ts:950 (CornerShop above)
-inline constexpr double CORNER_SHOP = 9;
+TUNE(double, CORNER_SHOP, 9);
 
 // facade.ts:1415  a hex colour scaled toward black
 inline std::string shadeHex(const std::string& hex, double k) {

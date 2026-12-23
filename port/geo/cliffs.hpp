@@ -3,6 +3,7 @@
 // Drawn with the rock-material shader (triplanar photographed rock; plain COLOR = the builder's tint, alpha unused).
 // Every tunable is cliffs.ts's own constant (STEP, STEEP, SHORE, BLOCK_STEP, BLOCK_SHARE, ROCK).
 #pragma once
+#include "tune.hpp"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -21,7 +22,7 @@
 namespace geo {
 namespace cliffs {
 using Rgb3 = std::array<double, 3>;
-constexpr double STEP = 2, STEEP = 0.36, SHORE = 18, BLOCK_STEP = 2.4, BLOCK_SHARE = 0.8;  // cliffs.ts:27-47
+TUNE(double, STEP, 2); TUNE(double, STEEP, 0.36); TUNE(double, SHORE, 18); TUNE(double, BLOCK_STEP, 2.4); TUNE(double, BLOCK_SHARE, 0.8);  // cliffs.ts:27-47
 constexpr Rgb3 ROCK{0.6, 0.59, 0.57};
 constexpr double ROCK_TAG = 3.0 / 64.0;  // cliffs.ts:91 surfaceTag('granite') = SURFACES.granite / 64
 

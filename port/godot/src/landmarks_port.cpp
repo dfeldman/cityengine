@@ -413,7 +413,7 @@ bool host(const Input& in, const HeightAt& h, double& x, double& y, double& z, d
   x = p.cx + p.ox; z = p.cz + p.oz; y = p.y; rotation = p.rotation;
   return true;
 }
-constexpr double DRAPE_EDGE = 4;  // landmarks.ts:1769 subdivideLong(mb, 4)
+TUNE(double, DRAPE_EDGE, 4);  // landmarks.ts:1769 subdivideLong(mb, 4)
 // coplanar.ts:190 subdivideLong: every triangle with an edge (in plan) longer than `max` split into four, up to 8 passes
 static void subdivideLong(geo::MeshBuilder& mb, double max) {
   auto& P = mb.positions; auto& N = mb.normals; auto& U = mb.uvs; auto& C = mb.colors;

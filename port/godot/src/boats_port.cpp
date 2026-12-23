@@ -1,4 +1,5 @@
 // boats_port.cpp — see boats_port.h. Counterparts: render/boats.ts boatsLayer (geo/boats.hpp), render/river-traffic.ts RiverTraffic (geo/river_traffic.hpp).
+#include "tune.hpp"
 #include "ground_port.h"  // first: the geo headers behind it (see layers_port.cpp)
 #include "boats_port.h"
 #include "quality.h"
@@ -82,7 +83,7 @@ void BoatsBuilder::tile(const std::string& key, int tx, int tz, TileGround& out)
 // ============================================================ the moving boats (main thread)
 namespace cityport {
 using namespace godot;
-constexpr int BOATS_PER_FRAME = 1;  // tunable: boats whose meshes are uploaded per frame while the fleet is adopted
+TUNE(int, BOATS_PER_FRAME, 1);  // tunable: boats whose meshes are uploaded per frame while the fleet is adopted
 namespace rt = geo::rivertraffic;
 
 std::vector<WaterRing> waterOf(const geo::TileData& t) {

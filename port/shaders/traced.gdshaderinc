@@ -113,14 +113,17 @@ vec4 tr_probeAt(int w, vec3 p, vec3 n) {
   return vec4(tr_probeTile(w, n.x < 0.0 ? 1 : 0, lev, at) * q.x + tr_probeTile(w, n.y < 0.0 ? 3 : 2, lev, at) * q.y + tr_probeTile(w, n.z < 0.0 ? 5 : 4, lev, at) * q.z, k);
 }
 const float TR_FILL = 1.55;   // shade is lifted as an eye (or a camera's picture) lifts it
+const float TR_LEAST = 0.15;   // of the open sky's light: what gets in under a bridge by way of everything the probes are too coarse to see
 vec3 tr_ambient(vec3 p, vec3 n) {
-  vec4 a = tr_probeAt(0, p + n * 1.3, n); if (a.w >= 1.0) return a.rgb * TR_FILL; vec4 b = tr_probeAt(1, p + n * 3.0, n); vec3 far_ = mix(tr_open(n), b.rgb, b.w); return mix(far_, a.rgb, a.w) * TR_FILL;
+  vec4 a = tr_probeAt(0, p + n * 1.3, n); vec3 l = a.rgb; if (a.w < 1.0) { vec4 b = tr_probeAt(1, p + n * 3.0, n); vec3 far_ = mix(tr_open(n), b.rgb, b.w); l = mix(far_, a.rgb, a.w); }
+  return max(l, tr_open(vec3(0.0, 1.0, 0.0)) * TR_LEAST) * TR_FILL;
 }
 
 // ---- the lamps of the street after dark (engine: the nearest ones) ----
+const float TR_LAMPFALL = 0.018, TR_SHOPGLOW = 1.5, TR_ROOMGLOW = 0.45;   // the fall with distance; what lit shop fronts and rooms give the street
 vec3 tr_lamps(vec3 p, vec3 n) {
   vec3 s = vec3(0.0); int N = int(tr_lampN);
-  for (int i = 0; i < N; i++) { vec4 L = tr_lamp(i); vec3 v = L.xyz - p; float d2 = dot(v, v); if (d2 > L.w * L.w) continue; float d = sqrt(d2), k = 1.0 - d2 / (L.w * L.w); s += tr_lampC(i).rgb * max(dot(n, v) / d * 0.85 + 0.15, 0.0) * smoothstep(-0.25, 0.35, v.y / d) * k * k / (1.0 + d2 * 0.08); }
+  for (int i = 0; i < N; i++) { vec4 L = tr_lamp(i); vec3 v = L.xyz - p; float d2 = dot(v, v); if (d2 > L.w * L.w) continue; float d = sqrt(d2), k = 1.0 - d2 / (L.w * L.w); s += tr_lampC(i).rgb * max(dot(n, v) / d * 0.85 + 0.15, 0.0) * smoothstep(-0.25, 0.35, v.y / d) * k * k / (1.0 + d2 * TR_LAMPFALL); }
   return s;
 }
 
@@ -142,10 +145,10 @@ vec3 tr_hitLight(vec3 o, vec3 d, TrHit h, bool fineLook) {
     e = dot(e, e) < 1e-3 ? d.xz : e; n = vec3(-e.x, 0.0, -e.y) / max(length(e), 1e-4); if (dot(n, d) > 0.0) n = -n;
     float tall = tr_y(H.y) - g, v = q.y - g;
     if (tall > 5.0) {   // windows: a guess at what the front looks like, floor by floor
-      float u = q.x * -n.z + q.z * n.x, fl = floor((v - 4.2) / 3.1), w = v - 4.2 - fl * 3.1, b = floor(u / 2.5), fu = abs(u - (b + 0.5) * 2.5), sf = 0.03 + h.t * 0.004, in_, r2 = tr_hash(vec2(b * 1.7 + fl * 13.0, floor(dot(q.xz, n.xz) * 0.25)));
+      float u = q.x * -n.z + q.z * n.x, fl = floor((v - 4.2) / 3.1), w = v - 4.2 - fl * 3.1, b = floor(u / 2.5), fu = abs(u - (b + 0.5) * 2.5), sf = 0.03 + h.t * 0.004, in_, r2 = tr_hash(floor(q.xz * 0.4) + fl * 13.0);
       if (v < 4.0) in_ = smoothstep(sf, -sf, fu - 1.05) * smoothstep(0.4, 0.6, v) * smoothstep(3.3, 3.0, v); else in_ = smoothstep(sf, -sf, fu - 0.55) * smoothstep(0.2 - sf, 0.2 + sf, w) * smoothstep(2.5 + sf, 2.5 - sf, w);
       if (!fineLook) in_ = v < 4.0 ? 0.45 : 0.3;
-      alb = mix(alb, vec3(0.03), in_); shine_ = in_ * (tr_skyAt(vec3(n.x * 0.6, 0.55, n.z * 0.6), 5.0) * 0.08 + step(v < 4.0 ? 0.3 : 0.55, fineLook ? r2 : 0.7) * tr_warm(fract(r2 * 7.0)) * tr_night * (v < 4.0 ? 0.55 : 0.3) * (fineLook ? 1.0 : 0.45));
+      alb = mix(alb, vec3(0.03), in_); shine_ = in_ * (tr_skyAt(vec3(n.x * 0.6, 0.55, n.z * 0.6), 5.0) * 0.08 + step(v < 4.0 ? 0.3 : 0.55, fineLook ? r2 : 0.7) * tr_warm(fract(r2 * 7.0)) * tr_night * (v < 4.0 ? (fineLook ? 0.7 : TR_SHOPGLOW) : (fineLook ? 0.35 : TR_ROOMGLOW * 0.4)));
     }
   }
   q += n * 0.15; float nl = max(dot(n, tr_sunDir), 0.0); if (nl > 0.0 && dot(tr_sun, vec3(1.0)) > 0.02) nl *= tr_sunSeen(q, n, false); else nl = 0.0;

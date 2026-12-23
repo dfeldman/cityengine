@@ -1,4 +1,5 @@
 // people_port.cpp — see people_port.h
+#include "tune.hpp"
 #include "ground_port.h"  // first: the geo headers behind it (see layers_port.cpp)
 #include "people_port.h"
 #include "baked_people.h"
@@ -27,7 +28,7 @@ namespace {
 bool envOn(const char* n) { const char* v = std::getenv(n); return v && *v && std::string(v) != "0"; }
 double nowMs() { return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
 constexpr double REPICK = 15;       // the people in range are picked again when the rider has moved this far (buskers.ts:72)
-constexpr double LOG_S = 5, COURTS_NEAR = 160;   // game.ts:4157 city.courtsNear(at, 160)
+TUNE(double, LOG_S, 5); TUNE(double, COURTS_NEAR, 160);   // game.ts:4157 city.courtsNear(at, 160)
 }  // namespace
 
 // ================================================================ worker side

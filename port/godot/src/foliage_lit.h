@@ -10,6 +10,7 @@
 // Lighting, as Babylon PBR with no environment texture computes it (linear): albedo * (1 - metallic) * (hemi + sun * max(N.L, 0)),
 //   hemi = mix(ground, sky, N.y * 0.5 + 0.5)  (HemisphericLight, up (0,1,0)); back faces of two-sided cards use the flipped normal (twoSidedLighting).
 #pragma once
+#include "tune.hpp"
 #include <algorithm>
 #include <cstdlib>
 #include <map>
@@ -25,11 +26,11 @@ namespace fl {
 using namespace godot;
 
 // vegetation.ts:852..868 foliageLights (tunable)
-constexpr double HEMI_SKY = 1.5;          // sky.diffuse = skyColour.scale(1.5)
-constexpr double HEMI_GROUND = 1.6;       // sky.groundColor = groundColour.scale(1.6)
-constexpr double HEMI_OVERCAST = 0.35;    // sky.intensity = 1 - 0.35 * OVERCAST
-constexpr double SUN_GAIN = 1.6;          // sun.intensity = 1.6 * (0.2 + 0.8 * min(1, sunColour.r))
-constexpr float ALPHA_CUTOFF = 0.45f;     // vegetation.ts:432 alphaCutOff
+TUNE(double, HEMI_SKY, 1.5);          // sky.diffuse = skyColour.scale(1.5)
+TUNE(double, HEMI_GROUND, 1.6);       // sky.groundColor = groundColour.scale(1.6)
+TUNE(double, HEMI_OVERCAST, 0.35);    // sky.intensity = 1 - 0.35 * OVERCAST
+TUNE(double, SUN_GAIN, 1.6);          // sun.intensity = 1.6 * (0.2 + 0.8 * min(1, sunColour.r))
+TUNE(float, ALPHA_CUTOFF, 0.45f);     // vegetation.ts:432 alphaCutOff
 
 inline bool off() { static const bool o = std::getenv("GP_FOLIAGE_STD") && std::atoi(std::getenv("GP_FOLIAGE_STD")) != 0; return o; }  // A/B: the old StandardMaterial3D path
 constexpr const char* FOLIAGE_DEF = "#define FOLIAGE_GAIN 1.6\n";   // the leaf pictures were painted for the old, brighter lights

@@ -2,6 +2,7 @@
 // buildShore indexes the sea's rings (segments along the rideable box dropped), shoreDistance asks it, beachTint is the colour of a point of sand,
 // riprapTint / revetmentBand lay the mapped seawall's rubble ribbon. Line by line, TS names kept; yields dropped. Golden: golden/shore.ts -> tests/shore_test.cpp.
 #pragma once
+#include "tune.hpp"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -28,8 +29,8 @@ struct ShoreIndex {
   double cap = 0;
 };
 
-constexpr double SHORE_CAP = 140;                                                    // shore.ts:63
-constexpr double SHORE_CELL = 72;                                                    // shore.ts:65
+TUNE(double, SHORE_CAP, 140);                                                    // shore.ts:63
+TUNE(double, SHORE_CELL, 72);                                                    // shore.ts:65
 
 // shore.ts:72 buildShore (nullopt = TS null)
 inline std::optional<ShoreIndex> buildShore(const std::vector<std::vector<ShorePoint>>& rings, const ShoreBox* box = nullptr) {
@@ -105,11 +106,11 @@ inline double shoreDistance(const ShoreIndex& ix, double x, double z) {
 
 // ---- the bands, as colours (shore.ts:152) ----
 inline constexpr C3 WET{0.50, 0.455, 0.385};                                         // :158
-constexpr double WET_BAND = 9;                                                       // :164
-constexpr double WET_EDGE = 2.5;                                                     // :166
+TUNE(double, WET_BAND, 9);                                                       // :164
+TUNE(double, WET_EDGE, 2.5);                                                     // :166
 inline constexpr C3 DUNE{0.47, 0.51, 0.33};                                          // :168
-constexpr double DUNE_START = 100;                                                   // :177
-constexpr double DUNE_FULL = 138;                                                    // :178
+TUNE(double, DUNE_START, 100);                                                   // :177
+TUNE(double, DUNE_FULL, 138);                                                    // :178
 
 // shore.ts:181 a cheap hash in [0,1)
 inline double mottle(double x, double z, double scale) {
@@ -141,7 +142,7 @@ inline C3 beachTint(const C3& dry, double d, double x, double z) {
 
 // ---- band 1: the revetment (shore.ts:233) ----
 inline constexpr C3 RIPRAP{0.42, 0.405, 0.385};                                      // :246
-constexpr double RIPRAP_HALF = 4.5;                                                  // :248
+TUNE(double, RIPRAP_HALF, 4.5);                                                  // :248
 
 // shore.ts:252
 inline C3 riprapTint(double x, double z, double t) {
@@ -189,7 +190,7 @@ inline void revetmentBand(const std::vector<ShorePoint>& points, double y,
 }
 
 // ---- city.ts:3354 `revetments`: the mapped walls that are sea defences, cut by the tile each piece falls in (a long wall is drawn in all of them, once each) ----
-constexpr double REVETMENT_OF_SHORE = 250;                                           // city.ts:3358
+TUNE(double, REVETMENT_OF_SHORE, 250);                                           // city.ts:3358
 struct ShoreWall { std::vector<double> points; bool sea = false, railing = false; };  // PackedWall: points flat x,z; `sea`; `railing`
 using RevetmentMap = std::map<std::string, std::vector<std::vector<ShorePoint>>>;
 inline RevetmentMap revetmentFiling(const std::optional<ShoreIndex>& shore, const std::vector<ShoreWall>& walls,

@@ -3,6 +3,7 @@
 // (city_furniture.hpp), in source order: furnitureS10S11 -> furnitureS12 -> gardenSection (garden_plant.hpp) -> furnitureS13 -> furnitureS16S17.
 // State the game wires into City (touristRings, lanternStretches, figureFree, guimardAt, ediculeAt, railGapAt) lives in `j6(c)`: empty in the golden.
 #pragma once
+#include "tune.hpp"
 #include <map>
 #include <set>
 #include "city_furniture.hpp"
@@ -28,7 +29,7 @@ struct J6State {
 inline J6State& j6(City& c) { static std::map<const City*, J6State> m; return m[&c]; }
 
 constexpr double FIGURE_PAD = 6, WALL_LAMP_Y = 5.0, WALL_LAMP_PITCH = 22, METRO_STAIR_SNAP = 6;  // city.ts:21 :588 :589 :605
-constexpr double RETAIN_PROBE = 2.2, RETAIN_PARAPET = 0.9, RETAIN_HALF = 0.3, RETAIN_QUAY_SKIP = 3;
+TUNE(double, RETAIN_PROBE, 2.2); TUNE(double, RETAIN_PARAPET, 0.9); TUNE(double, RETAIN_HALF, 0.3); TUNE(double, RETAIN_QUAY_SKIP, 3);
 inline const Rgb RETAIN_RUBBLE{0.66, 0.6, 0.5}, RETAIN_COPING{0.8, 0.77, 0.7};
 
 // city.ts:3333 railingsOf

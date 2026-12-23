@@ -1,6 +1,7 @@
 // baked_people.h — main-thread pieces for people who are placed, not simulated (people_port.cpp): one baked body drawn as a MultiMesh under the street crowd's shader (crowd_port.cpp), and a small
 // prop drawn as a MultiMesh in vertex colours. Same buffers as crowd_port's variants: 20 floats a body, 16 a prop.
 #pragma once
+#include "tune.hpp"
 #include "crowd_bake.h"
 #include "crowd_port.h"
 #include "datafs_godot.h"
@@ -35,7 +36,7 @@
 #include <godot_cpp/variant/packed_vector3_array.hpp>
 
 namespace gp {
-constexpr int BODY_FLOATS = 20, PROP_FLOATS = 16, FIRST_CAP = 16;
+TUNE(int, BODY_FLOATS, 20); TUNE(int, PROP_FLOATS, 16); TUNE(int, FIRST_CAP, 16);
 
 inline float packTint(const std::array<double, 3>& c) { auto q = [](double x) { return std::round(std::min(1.0, std::max(0.0, x)) * 255.0); }; return (float)(q(c[0]) + 256 * q(c[1]) + 65536 * q(c[2])); }
 

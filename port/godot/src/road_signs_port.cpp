@@ -1,4 +1,5 @@
 // road_signs_port.cpp — see road_signs_port.h. Counterparts: render/road-signs.ts RoadSigns.build (geo/road_signs.hpp), game.ts:1302 its wiring.
+#include "tune.hpp"
 #include "ground_port.h"  // first: the geo headers behind it (see layers_port.cpp)
 #include "road_signs_port.h"
 #include "quality.h"
@@ -17,7 +18,7 @@ namespace {
 bool envOn(const char* n) { const char* v = std::getenv(n); return v && *v && std::string(v) != "0"; }
 /** how many rings of tiles round the built one the street graph is made from: a street is filed in every tile it crosses, and the far end of a long one has its own
  *  streets (the junction counts that decide dead ends and one-way entries) two tiles off. The game's graph holds every full tile; this is what one tile's build needs. */
-constexpr int GRAPH_R = 2;
+TUNE(int, GRAPH_R, 2);
 }
 
 struct RoadSignsBuilder::Impl {

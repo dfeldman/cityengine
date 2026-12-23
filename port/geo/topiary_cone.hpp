@@ -1,5 +1,6 @@
 // topiary.ts cone/box (tp::topiaryCone, tp::topiaryBox), moved verbatim out of garden_plant.hpp so landmarks can include it without garden_plant's other includes.
 #pragma once
+#include "tune.hpp"
 #include <algorithm>
 #include <cmath>
 #include <vector>
@@ -9,7 +10,7 @@ namespace geo {
 
 // ---------------------------------------------------------------- topiary.ts (cone, box)
 namespace tp {
-constexpr double CONE_FOOT = 0.09, CONE_FOOT_IN = 0.86, CONE_TIP = 0.07, CONE_TIP_R = 0.1, BOX_ROUND = 0.28;  // :41 :43 :45
+TUNE(double, CONE_FOOT, 0.09); TUNE(double, CONE_FOOT_IN, 0.86); TUNE(double, CONE_TIP, 0.07); TUNE(double, CONE_TIP_R, 0.1); TUNE(double, BOX_ROUND, 0.28);  // :41 :43 :45
 // :214
 inline void topiaryCone(MeshBuilder& out, double x, double y0, double z, double h, double r, const Rgb& colour, const TopiaryOpts& o = {}) {
   const double sink = o.sink ? *o.sink : TOPIARY_SINK, seed = o.seed ? *o.seed : 0;

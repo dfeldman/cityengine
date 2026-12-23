@@ -1,6 +1,7 @@
 // garden_hedge.hpp — garden.ts boxHedge/clippedHedgeRow, copied verbatim (lmT7) from garden_plant.hpp into a header that can sit in one
 // translation unit with the landmark headers (garden_plant.hpp pulls city_clutter.hpp, whose ClockOpts collides with parts.hpp's). Names live in geo::gh.
 #pragma once
+#include "tune.hpp"
 #include <algorithm>
 #include <cmath>
 #include <functional>
@@ -17,7 +18,7 @@ inline const Rgb HEDGE{0.035, 0.085, 0.03}, HEDGE_FOOT{0.02, 0.045, 0.018}, HEDG
 inline double noise(double a, double b) { const double v = jsSin(a * 12.9898 + b * 78.233) * 43758.5453; return v - std::floor(v); }
 inline Rgb toned(const Rgb& c, double f) { return {c[0] * f, c[1] * f, c[2] * f}; }
 inline const double CLIPPED_T = surfaceTag("clipped");
-constexpr double HEDGE_SINK = 0.06, HEDGE_MITRE_MAX = 2.4;
+TUNE(double, HEDGE_SINK, 0.06); TUNE(double, HEDGE_MITRE_MAX, 2.4);
 struct HedgeLook { std::vector<V2> profile; double step, cell, wobbleW, wobbleH, tone, sky, lift, bump, bumpCell; };
 inline const HedgeLook& BOX_LOOK() {
   static const HedgeLook l{{{0.8, 0}, {1, 0.45}, {0.93, 0.84}, {0.6, 0.97}, {0, 1}}, 2.2, 1.7, 0.07, 0.06, 0.1, 0.7, 0, 0, 1};

@@ -6,6 +6,7 @@
 //   src/render/photo.ts            PBR_FOG 47;   src/game.ts 500 (Settings fog off), 459-463 (OBSERVE_FOG, placeAir);   far-massing.ts 35 FAR_FOG
 // Pure math, doubles, no Godot. The game's order: setTimeOfDay -> applyCityLook -> setWeather -> (fog setting).
 #pragma once
+#include "tune.hpp"
 #include <cmath>
 #include <cstring>
 #include <string>
@@ -117,8 +118,8 @@ inline State ride(const std::string& city, TimeOfDay when = TimeOfDay::day, Weat
 }
 
 // ---- sky.ts: the dome's per-ride uniforms (constructor, 202-213) ----
-constexpr double CLOUD_COVER_CLEAR = 0.45, CLOUD_COVER_OVERCAST = 0.85, CLOUD_COVER_NIGHT = 0.25;  // sky.ts:280-282
-constexpr double SKY_RADIUS = 520;  // sky.ts:260
+TUNE(double, CLOUD_COVER_CLEAR, 0.45); TUNE(double, CLOUD_COVER_OVERCAST, 0.85); TUNE(double, CLOUD_COVER_NIGHT, 0.25);  // sky.ts:280-282
+TUNE(double, SKY_RADIUS, 520);  // sky.ts:260
 struct Dome { double night, cover, time; V3 zenith, horizon, sunDir, sunColour, shade; };
 inline Dome dome(const State& s, double t = 0) {
   Dome o;
@@ -132,10 +133,10 @@ inline Dome dome(const State& s, double t = 0) {
 }
 
 // photo.ts:47 PBR_FOG: Babylon's own fog on the PBR trees is a quarter of the shaders' (game.ts:613)
-constexpr double PBR_FOG = 0.25;
+TUNE(double, PBR_FOG, 0.25);
 inline double pbrFogDensity(const State& s) { return s.d.fogDensity * PBR_FOG; }
 // game.ts:459,463 + far-massing.ts:35: the place's air overrides (observe table, the far city); <0 = none (the hour's own)
-constexpr double OBSERVE_FOG = 0.00012, FAR_FOG = 0.00022;
+TUNE(double, OBSERVE_FOG, 0.00012); TUNE(double, FAR_FOG, 0.00022);
 inline double placeAir(const State& s, bool observeAir, bool farShown, double parkDensity /* <0: not in a park */) {
   if (observeAir) return OBSERVE_FOG;
   if (farShown) return FAR_FOG;

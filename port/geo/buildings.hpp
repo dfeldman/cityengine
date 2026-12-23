@@ -2,6 +2,7 @@
 // wall, features, awnings, shop doors, buildBuilding. `// buildings.ts:<line>` marks where each piece starts in the TS. Doubles
 // everywhere JS uses numbers; ToInt32 for every bitwise op; Math.round = jsRound; Math.hypot = jsHypot. Compile with -ffp-contract=off.
 #pragma once
+#include "tune.hpp"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -26,13 +27,13 @@ namespace geo {
 
 // ---- constants from facade-material.ts:862-865 ------------------------------------------------------------------------
 /** How a vertex says which page it wants; written into the alpha of the colour attribute. */
-constexpr double KIND_WALL = 0;
-constexpr double KIND_ATLAS = 1;
+TUNE(double, KIND_WALL, 0);
+TUNE(double, KIND_ATLAS, 1);
 /** a wrought-iron rail, its openwork cut in the shader */
-constexpr double KIND_RAIL = 2;
+TUNE(double, KIND_RAIL, 2);
 
 // buildings.ts:28 a deep (>=1 m) concrete balcony slab's thickness, m: thin ones read as a line across the front
-constexpr double BALCONY_SLAB_DEEP = 0.28;
+TUNE(double, BALCONY_SLAB_DEEP, 0.28);
 
 using Q4 = std::array<V3, 4>;
 using UV4 = std::array<V2, 4>;
@@ -55,7 +56,7 @@ struct AtlasManifest {
 };
 
 // buildings.ts:162 the weathering channel's "not a building": far below any foot, so the shader leaves the pixel as it was
-constexpr double NO_FOOT = -10000;
+TUNE(double, NO_FOOT, -10000);
 inline void padFoot(MeshBuilder& out, size_t vertices) {
   while (out.uvs2.size() < vertices * 2) { out.uvs2.push_back(NO_FOOT); out.uvs2.push_back(0); }
 }
@@ -135,9 +136,9 @@ struct DrawnWall {
 inline std::vector<DrawnWall>* wallSink = nullptr;
 
 // buildings.ts:333 BURIED STOREYS
-constexpr double BURY_TOL = 0.35;      // a cell whose foot is more than this under the ground in front of it is drawn as plain wall
-constexpr double BURY_OUT = 0.8;       // how far out from the wall the ground is read (m): clear of the building's own flattening
-constexpr double BURY_STEP = 1.5;      // samples along a cell, at least two
+TUNE(double, BURY_TOL, 0.35);      // a cell whose foot is more than this under the ground in front of it is drawn as plain wall
+TUNE(double, BURY_OUT, 0.8);       // how far out from the wall the ground is read (m): clear of the building's own flattening
+TUNE(double, BURY_STEP, 1.5);      // samples along a cell, at least two
 // buildings.ts:338
 inline std::function<double(double, double)> wallGround;  // empty = none
 // buildings.ts:340 City: the terrain, while it draws its buildings; empty for none (the showcase, landmarks)
@@ -171,7 +172,7 @@ inline std::vector<Cell> burySunk(const std::vector<Cell>& cells, const P2& a, d
 }
 
 // buildings.ts:362 how far over the ground storey's top a sign can reach (a hanging blade): obstacles above it are not recorded
-constexpr double SIGN_REACH = 2.5;
+TUNE(double, SIGN_REACH, 2.5);
 // buildings.ts:364 City: collect the walls of the building it is about to draw into `into`, or stop (nullptr)
 inline void recordWalls(std::vector<DrawnWall>* into) { wallSink = into; }
 
@@ -368,11 +369,11 @@ inline const std::vector<V3> AWNING_COLOURS{{0.62, 0.14, 0.12}, {0.14, 0.34, 0.2
 inline const V3 CREAM{0.92, 0.89, 0.8};
 inline const std::vector<V3> TRICOLOUR{{0.16, 0.25, 0.58}, {0.93, 0.92, 0.9}, {0.78, 0.14, 0.17}};
 
-// buildings.ts:585 SHOP DOORS: along each run of street-level shopfront cells, one door every DOOR_EVERY metres (at least one a run, DOOR_RATE of the time)
-constexpr double DOOR_EVERY = 5, DOOR_RATE = 0.85, DOOR_W = 0.95, DOOR_H = 2.25, DOOR_OUT = 0.03, DOOR_FRAME = 0.07;
+// (the wooden shopfronts of shopFrames below, and doors that stand open)
+TUNE(bool, SHOP_FRAMES, false); TUNE(double, SHOP_OPEN, 0.16);
+TUNE(double, DOOR_EVERY, 5); TUNE(double, DOOR_RATE, 0.85); TUNE(double, DOOR_W, 0.95); TUNE(double, DOOR_H, 2.25); TUNE(double, DOOR_OUT, 0.03); TUNE(double, DOOR_FRAME, 0.07);
 inline const std::vector<V3> DOOR_COLOURS{{0.08, 0.08, 0.09}, {0.1, 0.22, 0.16}, {0.35, 0.1, 0.09}, {0.32, 0.22, 0.13}, {0.1, 0.14, 0.26}, {0.55, 0.55, 0.53}};
 inline const V3 DOOR_GLASS{0.1, 0.12, 0.14};
-// buildings.ts:588
 inline void shopDoors(MeshBuilder& out, const std::vector<Cell>& cells, double seed, const AtFn& at, double nx, double nz) {
   std::vector<Cell> shop;
   for (const Cell& c : cells) if (c.y0 <= 0.5 && c.y1 - c.y0 > DOOR_H + 0.2 && endsShopGlazedRecessed(c.element)) shop.push_back(c);
@@ -404,7 +405,13 @@ inline void shopDoors(MeshBuilder& out, const std::vector<Cell>& cells, double s
       const double t0 = r() < 0.5 ? c->x0 + 0.12 : c->x1 - 0.12 - DOOR_W, t1 = t0 + DOOR_W;
       const double y0 = c->y0 + 0.02, top = y0 + DOOR_H;
       const V3 col = DOOR_COLOURS[(size_t)std::floor(r() * (double)DOOR_COLOURS.size())];
-      const bool glass = r() < 0.75;
+      const bool glass = r() < 0.75, open = SHOP_FRAMES && r() < SHOP_OPEN;
+      if (open) {   // the leaf stands out over the step, the doorway behind it dark and warm
+        face(t0 - DOOR_FRAME, t0, y0, top + DOOR_FRAME, DOOR_OUT, col); face(t1, t1 + DOOR_FRAME, y0, top + DOOR_FRAME, DOOR_OUT, col); face(t0, t1, top, top + DOOR_FRAME, DOOR_OUT, col); face(t0, t1, y0, top, DOOR_OUT * 0.5, {0.13, 0.10, 0.075}); face(t0, t1, y0, y0 + 0.5, DOOR_OUT * 0.6, {0.26, 0.21, 0.16});
+        const bool left = r() < 0.5; const double h = left ? t0 : t1, lean = (left ? -1 : 1) * 0.22; auto o = [&](double e, double y) -> V3 { const V3 p = at(h + lean * e, y); return {p[0] + nx * e * DOOR_W * 0.97, p[1], p[2] + nz * e * DOOR_W * 0.97}; }; const V3 q0 = o(0, y0), q1 = o(1, y0); const double lx = q1[0] - q0[0], lz = q1[2] - q0[2], ll = std::hypot(lx, lz);
+        auto leaf = [&](double e0, double e1, double a, double b, const V3& c) { out.quad({o(e0, a), o(e1, a), o(e1, b), o(e0, b)}, {lz / ll, 0, -lx / ll}, FLAT, c, KIND_WALL); out.quad({o(e1, a), o(e0, a), o(e0, b), o(e1, b)}, {-lz / ll, 0, lx / ll}, FLAT, c, KIND_WALL); };
+        leaf(0, 1, y0, y0 + 0.4, col); leaf(0, 0.1, y0 + 0.4, top, col); leaf(0.9, 1, y0 + 0.4, top, col); leaf(0.1, 0.9, top - 0.12, top, col); leaf(0.1, 0.9, y0 + 0.4, top - 0.12, glass ? V3{0.34, 0.38, 0.40} : shadeRgb(col, 0.85)); continue;
+      }
       // the frame (sides and head), then the leaf: a kick panel, the glass or a solid panel, a rail, a push bar
       face(t0 - DOOR_FRAME, t0, y0, top + DOOR_FRAME, DOOR_OUT, col);
       face(t1, t1 + DOOR_FRAME, y0, top + DOOR_FRAME, DOOR_OUT, col);
@@ -416,6 +423,36 @@ inline void shopDoors(MeshBuilder& out, const std::vector<Cell>& cells, double s
       face(t0 + 0.09, t1 - 0.09, y0 + 0.4, top - 0.12, DOOR_OUT * 0.4, glass ? DOOR_GLASS : shadeRgb(col, 0.85));
       face(t0 + 0.15, t1 - 0.15, y0 + 1.0, y0 + 1.05, DOOR_OUT * 1.6, {0.6, 0.6, 0.58});
     }
+  }
+}
+
+// ---- wooden shopfronts (this port's own): each shop's bays set in joinery that stands off the wall: a plinth, a post at each end and slim ones between, a head board, a moulding.
+// Off in the code, so that the meshes the tests compare stay the web game's; port/tune/city.conf turns it on.
+TUNE(double, SHOP_CREAM, 0.58);   // the share left in the street's cream; the rest are painted
+TUNE(double, SHOP_POST, 0.2); TUNE(double, SHOP_OUT, 0.11); TUNE(double, SHOP_PLINTH, 0.42); TUNE(double, SHOP_MULLION, 0.055); TUNE(double, SHOP_MOULD, 0.1);   // SHOP_OPEN: doors standing open
+// buildings.ts:585 SHOP DOORS: along each run of street-level shopfront cells, one door every DOOR_EVERY metres (at least one a run, DOOR_RATE of the time)
+// buildings.ts:588
+inline const std::vector<V3> SHOP_CREAMS{{0.86, 0.81, 0.69}, {0.90, 0.87, 0.78}, {0.82, 0.77, 0.66}, {0.88, 0.84, 0.72}};
+inline const std::vector<V3> SHOP_PAINTS{{0.10, 0.20, 0.15}, {0.36, 0.07, 0.08}, {0.10, 0.15, 0.28}, {0.07, 0.07, 0.08}, {0.24, 0.36, 0.40}, {0.45, 0.30, 0.12}, {0.32, 0.16, 0.24}, {0.55, 0.62, 0.55}, {0.72, 0.42, 0.12}, {0.16, 0.34, 0.36}, {0.62, 0.70, 0.76}, {0.30, 0.17, 0.10}};
+inline void shopFrames(MeshBuilder& out, const std::vector<Cell>& cells, const FacadePlan& plan, double seed, const AtFn& at, double ux, double uz, double nx, double nz) {
+  std::vector<Cell> shop; const std::string suf = "/shopfront"; for (const Cell& c : cells) if (c.y0 <= 0.5 && c.element.size() >= suf.size() && c.element.compare(c.element.size() - suf.size(), suf.size(), suf) == 0) shop.push_back(c);
+  std::stable_sort(shop.begin(), shop.end(), [](const Cell& a, const Cell& b) { return a.x0 < b.x0; }); Rng r = rng(jsXor(seed, 0x5f7a3)); const UV4 FLAT{{{0.02, 0.02}, {0.03, 0.02}, {0.03, 0.03}, {0.02, 0.03}}};
+  auto bar = [&](double t0, double t1, double y0, double y1, double d, const V3& c) {   // a board on the wall, d proud of it
+    auto o = [&](double t, double y, double e) -> V3 { const V3 p = at(t, y); return {p[0] + nx * e, p[1], p[2] + nz * e}; };
+    out.quad({o(t0, y0, d), o(t1, y0, d), o(t1, y1, d), o(t0, y1, d)}, {nx, 0, nz}, FLAT, c, KIND_WALL); out.quad({o(t0, y1, d), o(t1, y1, d), o(t1, y1, 0), o(t0, y1, 0)}, {0, 1, 0}, FLAT, c, KIND_WALL); out.quad({o(t0, y0, 0), o(t1, y0, 0), o(t1, y0, d), o(t0, y0, d)}, {0, -1, 0}, FLAT, c, KIND_WALL);
+    out.quad({o(t0, y0, 0), o(t0, y0, d), o(t0, y1, d), o(t0, y1, 0)}, {-ux, 0, -uz}, FLAT, c, KIND_WALL); out.quad({o(t1, y0, d), o(t1, y0, 0), o(t1, y1, 0), o(t1, y1, d)}, {ux, 0, uz}, FLAT, c, KIND_WALL);
+  };
+  for (size_t i = 0; i < shop.size();) {
+    size_t j = i + 1; const double want = 1 + std::floor(r() * 3); while (j < shop.size() && (double)(j - i) < want && std::fabs(shop[j].x0 - shop[j - 1].x1) < 0.3) j++;
+    const bool cream = r() < SHOP_CREAM; const auto& P = cream ? SHOP_CREAMS : SHOP_PAINTS; const V3 c = P[(size_t)std::floor(r() * (double)P.size())], dark = {c[0] * 0.86, c[1] * 0.86, c[2] * 0.86}; const double x0 = shop[i].x0 + 0.02, x1 = shop[j - 1].x1 - 0.02, y0 = shop[i].y0 + 0.02, y1 = shop[i].y1; const bool panels = r() < 0.6;
+    if (x1 - x0 > 1.2 && y1 - y0 > 2.6) {
+      const double head = jsMax(y0 + 2.35, y1 - 0.85), O = SHOP_OUT, W = SHOP_POST;
+      bar(x0, x0 + W, y0, head, O, c); bar(x1 - W, x1, y0, head, O, c); bar(x0 - 0.02, x0 + W + 0.03, y0, y0 + 0.16, O + 0.03, dark); bar(x1 - W - 0.03, x1 + 0.02, y0, y0 + 0.16, O + 0.03, dark);
+      bar(x0, x1, head, y1 - SHOP_MOULD, O, c); bar(x0 - 0.05, x1 + 0.05, y1 - SHOP_MOULD, y1 - 0.01, O + 0.1, c); bar(x0, x1, head - 0.05, head, O + 0.03, dark);
+      if (panels) { const double m = 0.09; for (const double e : {x0, x1 - W}) bar(e + W * 0.28, e + W * 0.72, y0 + 0.3, head - m * 2, O + 0.018, dark); }
+      for (size_t q = i; q < j; q++) { if (q > i) bar(shop[q].x0 - SHOP_MULLION, shop[q].x0 + SHOP_MULLION, y0, head, O * 0.7, c); }
+    }
+    i = j;
   }
 }
 
@@ -555,7 +592,12 @@ inline void feature(MeshBuilder& out, const Feature& f, const P2& a, const P2& /
 }
 
 // buildings.ts:200 Build one wall of a building, from corner `a` to corner `b`, at the plan's storey heights.
-struct WallRole { bool front = false, face = false; };
+// (port) Two false rooms that meet at a building's corner would show a line of sight no real room has. So at every outward corner one wall keeps its rooms
+// and the other's panes within CORNER_CLEAR of it are closed (blinds, a display's back board): facade-material.gdshaderinc paneClosed.
+TUNE(double, CORNER_CLEAR, 7);       // metres of wall
+TUNE(double, CORNER_TURN, 0.94);     // cosine: walls that turn less than this are one front
+constexpr double CORNER_CODE = 100;  // added to uv2.y's integer part
+struct WallRole { bool front = false, face = false; bool shutStart = false, shutEnd = false; };
 inline void wall(MeshBuilder& out, const P2& a, const P2& b, const FacadePlan& plan, const AtlasManifest& atlas, double seed, double baseY,
                  const std::optional<StreetFacing>& street = std::nullopt,
                  /** where a passage goes through this wall: its centre `t` along it, half-width, and the arch's height */
@@ -608,6 +650,8 @@ inline void wall(MeshBuilder& out, const P2& a, const P2& b, const FacadePlan& p
   };
   struct Hole { int arch; double x0, x1, y1; };
   std::vector<Hole> holes;  // a Map<Arch, …>: insertion order
+  const bool shut = role.shutStart || role.shutEnd;
+  auto closeFrom = [&](size_t v) { for (; v < out.vertexCount(); v++) out.closed.push_back((uint32_t)v); };
   for (const Cell& c : w.cells) {
     const int h = cut(c);
     if (h >= 0) {
@@ -623,6 +667,7 @@ inline void wall(MeshBuilder& out, const P2& a, const P2& b, const FacadePlan& p
     if (uv) {
       out.quad({at(c.x0, c.y0), at(c.x1, c.y0), at(c.x1, c.y1), at(c.x0, c.y1)}, {nx, 0, nz},
                {{{uv->u0, uv->v1}, {uv->u1, uv->v1}, {uv->u1, uv->v0}, {uv->u0, uv->v0}}}, truthy(c.tint) ? rgb(*c.tint) : tintOf(c.element), KIND_ATLAS);
+      if (shut && ((role.shutStart && c.x0 < CORNER_CLEAR) || (role.shutEnd && len - c.x1 < CORNER_CLEAR))) closeFrom(out.vertexCount() - 4);
     } else {
       // No painting for this element: fall back to the seamless wall page, in metres so it tiles honestly.
       const double s = WALL_PAGE_METRES;
@@ -661,14 +706,18 @@ inline void wall(MeshBuilder& out, const P2& a, const P2& b, const FacadePlan& p
     for (const Arch& h : arches) if (f.y0 < h.top && (f.x1 ? *f.x1 : len) > h.t - h.half && (f.x0 ? *f.x0 : 0) < h.t + h.half) { skip = true; break; }
     if (skip) continue;
     traceMark(out, "feature:" + f.kind);
+    const size_t fv0 = out.vertexCount();
     if (f.kind == "bay") bay(out, f, at, ux, uz, nx, nz, plan, atlas, seed, tint);
     else if (f.kind == "turret") turret(out, f, at, ux, uz, nx, nz, plan, atlas, seed, tint);
     else if (f.kind == "fireEscape") fireEscape(out, f, at, nx, nz);
     else if (f.kind == "gable") gable(out, f, at, nx, nz, len, rgb(plan.palette.trim), depth);
     else feature(out, f, a, b, ux, uz, nx, nz, len, baseY, plan);
+    if (f.kind == "bay" || f.kind == "turret") for (size_t v = fv0; v < out.vertexCount(); v++)   // a bay's cheeks and a turret's sides stand round a corner from its front
+      if (f.kind == "turret" || out.normals[v * 3] * nx + out.normals[v * 3 + 2] * nz < CORNER_TURN) out.closed.push_back((uint32_t)v);
   }
   traceMark(out, "awnings");
   std::vector<AwningRun> runs;
+  if (SHOP_FRAMES && street && arches.empty()) shopFrames(out, w.cells, plan, seed, at, ux, uz, nx, nz);
   if (street && arches.empty()) runs = awnings(out, w.cells, plan, seed, at, ux, uz, nx, nz, *street);
   traceMark(out, "shopDoors");
   if (street && !street->alley && arches.empty()) shopDoors(out, w.cells, seed, at, nx, nz);
@@ -677,7 +726,7 @@ inline void wall(MeshBuilder& out, const P2& a, const P2& b, const FacadePlan& p
 
 // buildings.ts:956 A glass tint as a fraction under 0.5 added to every vertex alpha (the page kind, an integer): 4 bits a channel,
 // code + 1 over GLASS_SCALE, so 0 means none. facade-material.ts decodes it; tune GLASS_SCALE in both together.
-constexpr double GLASS_SCALE = 8192;
+TUNE(double, GLASS_SCALE, 8192);
 inline double glassCode(const std::string& hex0) {
   std::string hex = hex0;
   const size_t p = hex.find('#');
@@ -689,7 +738,7 @@ inline double glassCode(const std::string& hex0) {
 }
 
 // buildings.ts:964 the deepest a wall's depth behind it is told to the shader as (uv2.y's integer part, facade-material vRoomD)
-constexpr double ROOM_WIDTH_MAX = 60;
+TUNE(double, ROOM_WIDTH_MAX, 60);
 
 // buildings.ts:1115
 inline const std::vector<std::string> CORNER_PAINT{"#1f2a44", "#22272b", "#5a1f22", "#24382d", "#2e3f52", "#6b2232", "#141516", "#3d2f24"};
@@ -866,7 +915,14 @@ inline void buildBuildingRaw(MeshBuilder& out, const Ring& ring, const FacadePla
     streets0.push_back(s);
   }
   const Streets streets = cornerShops(ring, streets0, plan, seed);
-  const std::vector<WallRole> roles = fronts(ring, streets);
+  std::vector<WallRole> roles = fronts(ring, streets);
+  for (size_t i = 0, n = ring.size(); i < n && n > 2; i++) {   // which wall keeps its rooms at the corner between i and i + 1: the street's, then a cut corner, then the longer
+    const size_t j = (i + 1) % n; const P2 &p = ring[i], &q = ring[j], &t = ring[(j + 1) % n];
+    const double lx = q.x - p.x, lz = q.z - p.z, mx = t.x - q.x, mz = t.z - q.z, L = jsHypot({lx, lz}), M = jsHypot({mx, mz});
+    if (L < 0.4 || M < 0.4 || (lx * mx + lz * mz) / (L * M) > CORNER_TURN || lz * mx - lx * mz > 0) continue;   // straight on, or an inward corner
+    const auto rank = [&](size_t k, double len) { const auto& s = streets[k]; return (s ? s->alley ? 1000.0 : 2000.0 : 0.0) + (len > 2.5 && len < 8 ? 500 : jsMin(len, 400)); };
+    if (rank(i, L) >= rank(j, M)) roles[j].shutStart = true; else roles[i].shutEnd = true;
+  }
   for (size_t i = 0; i < ring.size(); i++) {
     std::vector<Arch> as;
     if (arches) as = arches((int)i);
@@ -960,6 +1016,8 @@ inline void buildBuilding(MeshBuilder& out, const Ring& ring, const FacadePlan& 
     out.uvs2.push_back(foot);
     out.uvs2.push_back(sd + dq);
   }
+  for (const uint32_t v : out.closed) if (v >= v0 && v < nv) out.uvs2[(size_t)v * 2 + 1] += CORNER_CODE;
+  out.closed.clear();
   const std::optional<std::string> hex = (plan.dress && plan.dress->glassTint) ? plan.dress->glassTint : plan.glassTint;
   if (!truthy(hex)) return;
   const double f = glassCode(*hex) / GLASS_SCALE;

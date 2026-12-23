@@ -1,4 +1,5 @@
 // app/ui/options.cpp — see options.hpp
+#include "tune.hpp"
 #include "options.hpp"
 #include <algorithm>
 #include <cmath>
@@ -51,6 +52,8 @@ static const std::vector<Switch>& switches() {
     {"interiors", "Graphics", "Rooms behind shop windows", true, {{"shopInteriors", 1}}, ON(c.shopInteriors)},
     {"trees", "World", "Trees", true, {{"trees", 1}}, ON(c.trees)},
     {"plants", "World", "Plants and flower beds", true, {{"plants", 1}}, ON(c.plants)},
+    {"car_models", "Performance", "Detailed cars", true, {{"carModels", 1}}, ON(c.carModels)},
+    {"murals", "World", "Murals", true, {{"murals", 1}}, ON(c.murals)},
     {"ivy", "World", "Ivy on walls", true, {{"ivy", 1}}, ON(c.ivy)},
     {"parked", "World", "Parked cars", true, {{"parked", 1}}, ON(c.parked)},
     {"trams", "World", "Trams, cable cars and trains", true, {{"trams", 1}}, ON(c.trams)},
@@ -101,6 +104,7 @@ static gq::Cfg wanted() {
   }
   preset = c;
   for (auto& s : switches()) { const double v = num(s.key); if (v < 0 || (v > 0 && s.on(c))) continue; for (auto& f : s.fields) gq::setField(c, f.first, v > 0 ? f.second : 0); }
+  for (auto& [k, v] : tune::state().set) if (k.rfind("quality.", 0) == 0) gq::setField(c, k.substr(8), v);   // port/tune/flags.conf
   if (const double v = num("msaa"); v >= 0) c.msaa = (int)v; if (const double v = num("view_ring"); v > 0) c.viewRing = (int)v; if (const double v = num("detail"); v > 0) c.lodThreshold = v;
   if (const double v = num("distance"); v > 0) { c.crowdRange *= v; c.carFar *= v; c.carFarNight *= v; c.parkedRange *= v; }
   for (const String& a : OS::get_singleton()->args) if (a.s.rfind("--q.", 0) == 0) { const size_t e = a.s.find('='); if (e != std::string::npos) gq::setField(c, a.s.substr(4, e - 4), std::atof(a.s.c_str() + e + 1)); }

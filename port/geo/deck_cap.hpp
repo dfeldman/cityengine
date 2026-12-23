@@ -1,6 +1,7 @@
 // deck_cap.hpp — src/render/deck-cap.ts: a raised deck through a generic building's footprint caps the building under it.
 // `// deck-cap.ts:<line>` marks where each piece starts in the TS.
 #pragma once
+#include "tune.hpp"
 #include <cmath>
 #include <limits>
 #include <vector>
@@ -10,15 +11,15 @@
 namespace geo {
 
 // deck-cap.ts:11 a deck's slab, under its surface (m): the building stops this far under the lowest deck vertex in its ring
-constexpr double DECK_CAP_THICKNESS = 1.5;
+TUNE(double, DECK_CAP_THICKNESS, 1.5);
 // deck-cap.ts:13 at least this many deck vertices must fall in the ring (a deck clipping a corner is left)
-constexpr double DECK_CAP_MIN_VERTS = 2;
+TUNE(double, DECK_CAP_MIN_VERTS, 2);
 // deck-cap.ts:15 a building this tall or taller is never capped
-constexpr double DECK_CAP_MAX_HEIGHT = 40;
+TUNE(double, DECK_CAP_MAX_HEIGHT, 40);
 // deck-cap.ts:17 …and never capped below this (m above its foot)
-constexpr double DECK_CAP_MIN_ROOM = 3;
+TUNE(double, DECK_CAP_MIN_ROOM, 3);
 // deck-cap.ts:19
-constexpr bool DECK_CAP_ON = true;
+TUNE(bool, DECK_CAP_ON, true);
 
 // deck-cap.ts:21 The height a generic building may have under the decks that cross it, or `height` itself when none does.
 inline double capUnderDecks(const std::vector<double>& ring, double height, double minHeight, double foot, const std::vector<PackedEdge>& edges) {

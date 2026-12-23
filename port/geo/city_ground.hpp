@@ -5,6 +5,7 @@
 // shore.ts is ported (shore.hpp): shoreIndex() (city.ts:3392), the sand's beach bands (city.ts:4079, 4136) and S3's revetment band (city.ts:4171) are here.
 // TODO (garden.ts FLOWER_GARDENS): see garden_tiles.hpp.
 #pragma once
+#include "tune.hpp"
 #include <algorithm>
 #include <cmath>
 #include <functional>
@@ -18,7 +19,7 @@
 namespace geo {
 
 // ---- constants (city.ts:455-490, garden.ts:34, plaza-glsl.ts:15, bridge-structures.ts:441, city.ts:7375-7383) ----
-constexpr double SAND_MAX_EDGE = 4;                                   // city.ts:463
+TUNE(double, SAND_MAX_EDGE, 4);                                   // city.ts:463
 inline const V3c BEDS{0.47, 0.44, 0.37};                              // city.ts:469
 inline const V3c MOSS{0.27, 0.36, 0.18};                              // city.ts:471
 inline const V3c WET_ROCK{0.22, 0.21, 0.2};                           // city.ts:473
@@ -26,16 +27,16 @@ inline const V3c PARIS_SQUARE{0.545, 0.53, 0.495};                    // city.ts
 inline const V3c SAND_ON_PAGE{0.64, 0.65, 0.72};                      // city.ts:479
 inline V3c SURFACE_ON_PAGE(const std::string& s) { return s == "wood" ? V3c{0.6, 0.76, 1.0} : s == "cobblestone" ? V3c{0.82, 0.8, 0.78} : V3c{0.5, 0.72, 0.88}; }  // city.ts:483
 inline V3c GARDEN_TINT(const std::string& k) { return k == "gravel" ? V3c{0.72, 0.67, 0.55} : k == "lawn" ? V3c{0.3, 0.45, 0.2} : V3c{0.2, 0.17, 0.11}; }  // garden.ts:34
-constexpr double PLAZA_CODE_BASE = 0.8, PLAZA_CODE_STEP = 0.05;       // plaza-glsl.ts:15
+TUNE(double, PLAZA_CODE_BASE, 0.8); TUNE(double, PLAZA_CODE_STEP, 0.05);       // plaza-glsl.ts:15
 inline double plazaCode(double type) { return PLAZA_CODE_BASE + PLAZA_CODE_STEP * type; }
-constexpr double WATER_SHORE_MAX_EDGE = 16;                           // city.ts:4037
-constexpr bool LID_TOP_GROUND = true;                                 // bridge-structures.ts:443
-constexpr double LID_TOP_SINK = 0.06;                                 // bridge-structures.ts:441
-constexpr double LID_LAYER_LIFT = 0.03, LID_OCC_SINK = 0.05;          // city.ts:7375
-constexpr double LID_STREET_DH = 4, LID_ON_SHARE = 0.8;               // city.ts:7381-7383
-constexpr double LID_ROAD_LIFT = 0.05, LID_TOP_EDGE = 2;
-constexpr bool TILE_CLIP = true;                                      // city.ts:7434
-constexpr double AREA_FINE_BELOW_ = AREA_FINE_BELOW;
+TUNE(double, WATER_SHORE_MAX_EDGE, 16);                           // city.ts:4037
+TUNE(bool, LID_TOP_GROUND, true);                                 // bridge-structures.ts:443
+TUNE(double, LID_TOP_SINK, 0.06);                                 // bridge-structures.ts:441
+TUNE(double, LID_LAYER_LIFT, 0.03); TUNE(double, LID_OCC_SINK, 0.05);          // city.ts:7375
+TUNE(double, LID_STREET_DH, 4); TUNE(double, LID_ON_SHARE, 0.8);               // city.ts:7381-7383
+TUNE(double, LID_ROAD_LIFT, 0.05); TUNE(double, LID_TOP_EDGE, 2);
+TUNE(bool, TILE_CLIP, true);                                      // city.ts:7434
+inline const double& AREA_FINE_BELOW_ = AREA_FINE_BELOW;
 
 inline Ring ringOf(const Flat& f) { Ring r; for (size_t i = 0; i + 1 < f.size(); i += 2) r.push_back({f[i], f[i + 1]}); return r; }
 inline std::vector<XZ> xzOf(const Ring& r) { std::vector<XZ> o; for (const P2& p : r) o.push_back({p.x, p.z}); return o; }
@@ -149,7 +150,7 @@ inline std::string pkgGround(City& c) { return c.index["ground"].type == Json::S
 // the brick and hid the fountain's basin. A cell whose raw error passes baseSubErr() is cut BASE_SUB_FINE ways a side.
 // Off here (the TS's 1 / 4 / 8, which the goldens test); the Godot shell turns it on (ground_port.h GroundBuilder::init:
 // BASE_SUB_ERR_ON = BASE_SUB_ERR). Tunable: GP_BASE_SUB_ERR=metres (a big number turns it off).
-constexpr double BASE_SUB_ERR = 0.2, BASE_SUB_FINE = 4;
+TUNE(double, BASE_SUB_ERR, 0.2); TUNE(double, BASE_SUB_FINE, 4);
 inline bool BASE_SUB_ERR_ON = false;
 inline double baseSubErr() {
   static const double env = [] { const char* e = std::getenv("GP_BASE_SUB_ERR"); return e && *e ? std::atof(e) : -1.0; }();

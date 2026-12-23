@@ -9,6 +9,7 @@
 #include <unordered_map>
 #include <unordered_set>
 #include "datafs.hpp"
+#include "tune.hpp"
 #include "engine/gd.hpp"
 #include "json.hpp"
 #include "platform.hpp"

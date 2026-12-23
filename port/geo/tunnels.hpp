@@ -3,6 +3,7 @@
 // below; no Babylon objects: a Babylon mesh's isEnabled() is a bool here. The mesh kinds ('unlit' / 'face') and group are the TS ones; materials are the shell's job.
 // Not ported: the SF styles' portal builders (render/landmarks/sf/tunnels.ts): `TunnelStyle::portal` is the hook; with it empty the generic portal is built.
 #pragma once
+#include "tune.hpp"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -26,12 +27,12 @@ using Rgb = std::array<double, 3>;
 using Pt = XZ;
 
 // tunnels.ts:36
-constexpr double TUN_GROUND_RING = 4, TUN_ABOVE_GROUND = 0.3;
-constexpr int OCCLUDED_GROUP = 3;
+TUNE(double, TUN_GROUND_RING, 4); TUNE(double, TUN_ABOVE_GROUND, 0.3);
+TUNE(int, OCCLUDED_GROUP, 3);
 constexpr Rgb ROAD{0.24, 0.24, 0.25}, PAINT{0.95, 0.8, 0.2}, KERB{0.55, 0.54, 0.51}, RAIL{0.35, 0.33, 0.3}, LID{0.3, 0.29, 0.27}, LAMP{1, 0.96, 0.82},
   CONCRETE{0.66, 0.64, 0.6}, RING{0.74, 0.72, 0.67}, DARK{0.02, 0.02, 0.025};
 inline const std::array<V2, 4> UV = {{{0, 0}, {1, 0}, {1, 1}, {0, 1}}};
-constexpr double ENTRY = 16, ENTRY_SEEN = 120, PORTAL_SEEN = 250, MOUTH_ROOF = 12, BAND = 1.0, TALLEST = 4, WING = 7, LID_RISE = 1.2, LID_SLAB = 0.5;
+TUNE(double, ENTRY, 16); TUNE(double, ENTRY_SEEN, 120); TUNE(double, PORTAL_SEEN, 250); TUNE(double, MOUTH_ROOF, 12); TUNE(double, BAND, 1.0); TUNE(double, TALLEST, 4); TUNE(double, WING, 7); TUNE(double, LID_RISE, 1.2); TUNE(double, LID_SLAB, 0.5);
 constexpr double SPLAY = (35 * M_PI) / 180;
 
 struct PortalContext {

@@ -1,4 +1,5 @@
 // zoo_port.cpp — see zoo_port.h
+#include "tune.hpp"
 #include "zoo_port.h"
 #include "baked_people.h"
 #include "quality.h"
@@ -20,9 +21,9 @@ namespace gz = geo::zoo;
 
 namespace gp {
 namespace {
-constexpr double ZOO_FPS = 30, LOG_EVERY = 5;      // poses a second in the bone texture (TS: 60 fps clips sampled each frame); RIDE-ZOO line
-constexpr double BEHIND = 25;                      // an animal further than this behind the camera's plane is not drawn
-constexpr int TEX_MAX = 1024;                      // an animal's skin at most this wide (tunable)
+TUNE(double, ZOO_FPS, 30); TUNE(double, LOG_EVERY, 5);      // poses a second in the bone texture (TS: 60 fps clips sampled each frame); RIDE-ZOO line
+TUNE(double, BEHIND, 25);                      // an animal further than this behind the camera's plane is not drawn
+TUNE(int, TEX_MAX, 1024);                      // an animal's skin at most this wide (tunable)
 bool envSet(const char* k) { const char* v = std::getenv(k); return v && *v && *v != '0'; }
 double msNow() { return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
 

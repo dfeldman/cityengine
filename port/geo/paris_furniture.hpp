@@ -4,13 +4,14 @@
 // (LAMP_LIGHTS carried in the Model). Seeded variants (sucette, jardiniere, parisPanel, cafeBoard, stoneBench, boxwoodPot,
 // parisBusStop) stay plain functions: the caller wraps them. Golden: golden/paris-furniture.ts; test: tests/paris_furniture_test.cpp.
 #pragma once
+#include "tune.hpp"
 #include "models.hpp"
 #include "js_trig.hpp"
 
 namespace geo {
 
 // ---- render/affiches.ts:60 affiche() — records a face in the builder's affiches (the model's own frame); AFFICHE_LIFT :80
-constexpr double AFFICHE_LIFT = 0.012;
+TUNE(double, AFFICHE_LIFT, 0.012);
 inline AfficheFace& affiche(MeshBuilder& out, const std::string& family, double x, double y, double z, double nx, double nz,
                             double hw, double hh, double seed, bool lit = true, const std::optional<std::string>& kind = std::nullopt) {
   auto& v = affichesOf(out);
@@ -24,11 +25,11 @@ inline AfficheFace& affiche(MeshBuilder& out, const std::string& family, double 
 // ---- topiary.ts (only what topiaryBall needs)
 namespace tp {
 constexpr double TOPIARY_SINK = 0.12;                                      // topiary.ts:27
-constexpr double SIDES_PER_M = 16, SIDES_MIN = 10, SIDES_MAX = 22;         // :29
-constexpr double BANDS_PER_M = 10, BANDS_MIN = 8, BANDS_MAX = 14;          // :31
-constexpr double BALL_SQUASH = 0.93;                                       // :33
-constexpr double WOBBLE = 0.035, WOBBLE_CELL = 0.55;                       // :35
-constexpr double TONE_FOOT = 0.7, TONE_CROWN = 1.22, MOTTLE = 0.07;        // :37
+TUNE(double, SIDES_PER_M, 16); TUNE(double, SIDES_MIN, 10); TUNE(double, SIDES_MAX, 22);         // :29
+TUNE(double, BANDS_PER_M, 10); TUNE(double, BANDS_MIN, 8); TUNE(double, BANDS_MAX, 14);          // :31
+TUNE(double, BALL_SQUASH, 0.93);                                       // :33
+TUNE(double, WOBBLE, 0.035); TUNE(double, WOBBLE_CELL, 0.55);                       // :35
+TUNE(double, TONE_FOOT, 0.7); TUNE(double, TONE_CROWN, 1.22); TUNE(double, MOTTLE, 0.07);        // :37
 inline const double CLIPPED = surfaceTag("clipped");                       // :22
 
 inline double hash3(double x, double y, double z) {                        // :47
@@ -219,7 +220,7 @@ inline void parisLampConsole(MeshBuilder& out) {
   }
 }
 // :132
-inline constexpr double WALL_S = 1.3;
+TUNE(double, WALL_S, 1.3);
 inline void parisWallLamp(MeshBuilder& out) {
   using namespace pf;
   const double S = WALL_S, ls = 0.78 * S, out1 = 0.8 * S;

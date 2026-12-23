@@ -3,6 +3,7 @@
 // The Babylon tail (Mesh, cartoonMaterial, thin instances) is the caller's (godot/src/ferris_port.cpp). Boarding (views / boarded / askOff / cameraAboard) is the
 // transit sim's and is not ported: the game is hands-off, the wheel only turns.
 #pragma once
+#include "tune.hpp"
 #include <algorithm>
 #include <cmath>
 #include <string>
@@ -26,7 +27,7 @@ inline const WheelSpec ROUE_DE_PARIS{"roue", "Grande Roue de Paris", 48.86568, 2
 inline constexpr double PIVOT_OUT = 3.4;    // ferris.ts:62
 inline constexpr double ZR_TRAD = 1.9;      // ferris.ts:64
 inline double pivotOf(const WheelSpec& W) { return W.rim + (W.traditional ? 0 : PIVOT_OUT); }  // ferris.ts:65
-inline constexpr double DECK_Y = 1.2;       // ferris.ts:67 DECK.y
+TUNE(double, DECK_Y, 1.2);       // ferris.ts:67 DECK.y
 
 namespace detail {
 inline const Rgb WHITE{0.93, 0.93, 0.92}, STEELW{0.86, 0.87, 0.88}, LED{1.0, 0.18, 0.22}, GLASS_C{0.22, 0.27, 0.32}, DARK{0.18, 0.19, 0.2};  // ferris.ts:72-73

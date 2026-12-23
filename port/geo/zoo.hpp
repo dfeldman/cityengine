@@ -2,6 +2,7 @@
 // HERDS and SPECIES); here where each animal goes, what it does, how deep it wades, its fence, and where its enclosure's boulders stand. The models and the draw: godot/src/zoo_port.cpp.
 // TS names kept, `// zoo.ts:N` tags. Golden: port/golden/zoo.ts.
 #pragma once
+#include "tune.hpp"
 #include <functional>
 #include <map>
 #include <memory>
@@ -15,7 +16,7 @@
 
 namespace geo {
 namespace zoo {
-constexpr double LOAD = 1200, DRAW = 700, FADE = 0.7, POST_EVERY = 3, FENCE_H = 1.9, MESH_EVERY = 3, MESH_H = 3.6, MESH_ALPHA = 0.28, ROCK_FOOT = 0.85, DRESS_EDGE = 1.5, DRESS_GAP = 0.6, ROCK_CLEAR = 0.5, SET_OFF = 0.5, WADE = 0.8;
+TUNE(double, LOAD, 1200); TUNE(double, DRAW, 700); TUNE(double, FADE, 0.7); TUNE(double, POST_EVERY, 3); TUNE(double, FENCE_H, 1.9); TUNE(double, MESH_EVERY, 3); TUNE(double, MESH_H, 3.6); TUNE(double, MESH_ALPHA, 0.28); TUNE(double, ROCK_FOOT, 0.85); TUNE(double, DRESS_EDGE, 1.5); TUNE(double, DRESS_GAP, 0.6); TUNE(double, ROCK_CLEAR, 0.5); TUNE(double, SET_OFF, 0.5); TUNE(double, WADE, 0.8);
 constexpr double RAILS[3] = {0.55, 1.15, 1.8}, WOOD[3] = {0.42, 0.31, 0.2}, STEEL[3] = {0.2, 0.22, 0.2}, ROCK_H[2] = {1.3, 3.0}, SHRUB_H[2] = {0.9, 2.2};
 enum Clip { IDLE = 0, BROWSE, WALK, NCLIPS };
 struct ClipInfo { std::string name; double secs = 0; };   // a model's clips in file order (each draws a random start)

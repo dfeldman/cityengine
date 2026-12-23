@@ -3,6 +3,7 @@
 // and a deck zone's wall (parapet set) WG_TOE more on the low side.
 // TODO wall-ground.ts:212 refineAtWalls (mesh refinement; needs Mesh3 + Terrain, not ported yet)
 #pragma once
+#include "tune.hpp"
 #include <array>
 #include <cmath>
 #include <cstdint>
@@ -22,19 +23,19 @@ struct QuayWall {
 };
 
 // wall-ground.ts:19 off: the ground read as shipped
-constexpr bool WG_ON = true;
+TUNE(bool, WG_ON, true);
 // wall-ground.ts:21 the stone's thickness on the high side, and a deck zone's toe on the low side
-constexpr double WG_THICK = 0.6, WG_TOE = 1.1;
+TUNE(double, WG_THICK, 0.6); TUNE(double, WG_TOE, 1.1);
 // wall-ground.ts:23 a point this far past the stone (m, and at least WG_CLEAR_CELLS post cells) reads the ground as shipped
-constexpr double WG_CLEAR = 1.5, WG_CLEAR_CELLS = 1.45;
+TUNE(double, WG_CLEAR, 1.5); TUNE(double, WG_CLEAR_CELLS, 1.45);
 // wall-ground.ts:25 not over ground shipped coarser than this (m)
-constexpr double WG_MAX_STEP = 4;
+TUNE(double, WG_MAX_STEP, 4);
 // wall-ground.ts:27 a piece reaches this far past its ends along its line (m)
-constexpr double WG_END = 0.3;
+TUNE(double, WG_END, 0.3);
 // wall-ground.ts:29 the index's cell (m): at least this, and at least the reach / WG_CELL_REACH
-constexpr double WG_CELL = 8, WG_CELL_REACH = 1;
+TUNE(double, WG_CELL, 8); TUNE(double, WG_CELL_REACH, 1);
 // wall-ground.ts:38 per piece: ax, az, ux, uz, len, toe
-constexpr int PF = 6;
+TUNE(int, PF, 6);
 
 // wall-ground.ts:44 the pieces of a set of walls (PF numbers each). (The TS caches them per walls array in a WeakMap; here each
 // WallGround builds its own.)

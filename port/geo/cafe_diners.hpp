@@ -2,6 +2,7 @@
 // phase and its four colours). The bake (Babylon BakedVertexAnimation) and the thin-instance buffers are the caller's: crowd_port.cpp (godot) draws through the crowd's
 // baked bodies. Line-by-line port, `// cafe-diners.ts:N` tags, TS names kept.
 #pragma once
+#include "tune.hpp"
 #include <cmath>
 #include <cstddef>
 #include "js_trig.hpp"
@@ -10,12 +11,12 @@ namespace geo {
 namespace cafe_diners {
 
 // cafe-diners.ts:28 frames baked over the clip's loop; :32 RANGE and :33 REPICK
-constexpr int FRAMES = 16;
-constexpr double RANGE = 140;
+TUNE(int, FRAMES, 16);
+TUNE(double, RANGE, 140);
 constexpr double REPICK = 20;
 // :37 the body's root from the chair's foot point: back along the chair's facing, and up
-constexpr double SEAT_BACK = -0.38;
-constexpr double SEAT_UP = -0.03;
+TUNE(double, SEAT_BACK, -0.38);
+TUNE(double, SEAT_UP, -0.03);
 
 // :40 Paris dresses dark
 inline const double SKINS[6][3] = {{0.96, 0.8, 0.69}, {0.92, 0.72, 0.58}, {0.82, 0.6, 0.45}, {0.66, 0.45, 0.32}, {0.48, 0.32, 0.22}, {0.36, 0.23, 0.16}};

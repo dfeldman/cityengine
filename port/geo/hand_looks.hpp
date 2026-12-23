@@ -4,6 +4,7 @@
 // NOT ported: restyleInfo (the inspector), namedAreaPalettes (the showcase preview; needs Unicode NFD).
 // Sub-ulp caveat: DEFENSE_RING uses std::sin/std::cos where V8 uses fdlibm; it only decides which side of a ring edge a point is on.
 #pragma once
+#include "tune.hpp"
 #include <array>
 #include <cmath>
 #include <initializer_list>
@@ -79,7 +80,7 @@ inline const std::vector<HandEntry>& ENTRIES() {
 }
 
 // hand-looks.ts:107 Haiku's labels of tall/modern Paris generics from Panoramax; the labels with fewer 'confidence' than this are not drawn
-constexpr double MIN_CONFIDENCE = 2;
+TUNE(double, MIN_CONFIDENCE, 2);
 
 namespace hand_detail {
 // /^#[0-9a-f]{6}$/i

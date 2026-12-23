@@ -2,6 +2,7 @@
 // two concrete portals, the Yerba Buena Tunnel's mouths) and SF_TUNNELS, the TunnelStyle table tunnels.hpp's Tunnels takes (`styles`). Line by line, `// sf/tunnels.ts:<line>`.
 // Portals are built in the portal's own frame (tunnels.hpp PortalContext): x across, y up from the road at the mouth, z towards the viewer; the face is z = 0.
 #pragma once
+#include "tune.hpp"
 #include <cmath>
 #include <map>
 #include "tunnels.hpp"
@@ -20,7 +21,7 @@ constexpr Rgb STONE{0.8, 0.79, 0.75}, PAVEMENT{0.3, 0.3, 0.31}, STONE_DARK{0.66,
   TEAL{0.1, 0.52, 0.58}, SIGN_YELLOW{0.92, 0.72, 0.1}, CONCRETE{0.8, 0.77, 0.7}, CONCRETE_LIGHT{0.86, 0.84, 0.79}, ROCK{0.5, 0.46, 0.4}, SCRUB{0.22, 0.3, 0.15},
   GLASS{0.2, 0.23, 0.27}, RELIEF{0.26, 0.26, 0.27};
 // sf/tunnels.ts:313-329
-constexpr double YBI_BETWEEN = 9.5, YBI_ARCH = 8;
+TUNE(double, YBI_BETWEEN, 9.5); TUNE(double, YBI_ARCH, 8);
 constexpr Rgb YBI_GREY{0.63, 0.63, 0.6}, YBI_LIGHT{0.7, 0.7, 0.67}, YBI_JOINT{0.47, 0.47, 0.45};
 
 using Quad = std::array<V3, 4>;

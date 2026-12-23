@@ -1,4 +1,5 @@
 // DogsPort — see dogs_port.h. dog-walks.ts: DogWalks.update / step (geo/dogs.hpp) plus the draw: Dog.create meshes (body, eyes, mouth), the skeleton, the lead tube.
+#include "tune.hpp"
 #include "dogs_port.h"
 #include "dogs.hpp"
 #include "dogkit/geometry.hpp"
@@ -32,10 +33,10 @@ using namespace godot;
 namespace gd = geo::dogs;
 
 namespace {
-constexpr int LEASH_SIDES = 5;                 // dog-walks.ts CreateTube tessellation: 5
-constexpr double LOG_EVERY_S = 5.0;
+TUNE(int, LEASH_SIDES, 5);                 // dog-walks.ts CreateTube tessellation: 5
+TUNE(double, LOG_EVERY_S, 5.0);
 const char* const LEASH_COLOURS[7] = {"#c0262d", "#1b1b1b", "#1d4fa0", "#2f7d3a", "#d97a1a", "#6b3a1e", "#7a2a8a"};   // dog-walks.ts LEASH_COLOURS
-constexpr float MESH_PAD = 0.7f;               // the skinned mesh's bounds, padded: the pose swings legs, tail and head beyond the bind box
+TUNE(float, MESH_PAD, 0.7f);               // the skinned mesh's bounds, padded: the pose swings legs, tail and head beyond the bind box
 
 // a Babylon row-vector matrix (p' = p * M, translation in m[12..14]) as a Godot transform (columns = the images of x, y, z)
 Transform3D toTransform(const geo::avatarkit::bjs::Matrix& M) {

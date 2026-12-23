@@ -1,4 +1,6 @@
 // app/app.cpp — main.gd in C++: the command line, the scene, the static build with its shot, the ride with its smoke, shots and pack sweep
+#include "tune.hpp"
+#include "light_port.h"
 #include "sound.hpp"
 #include "app.hpp"
 #include "pills.hpp"
@@ -172,6 +174,15 @@ bool padRides() { return s.ride && s.ride->is_ready() && s.ride->get_free(); }
 void effort(double w) { if (s.ride && s.ride->is_ready()) s.ride->set_power(w); }
 void restartRide(const std::string& city) { again = true; againCity = city; }
 static void addNodes() { s.ride = memnew(RidePort); s.sky = memnew(SkyPort); s.ride->set_name("RidePort"); s.sky->set_name("SkyPort"); s.main->add_child(s.ride); s.main->add_child(s.sky); }
+/** the numbers in port/tune/*.conf: at the start, and in a development build whenever a file is saved */
+static bool tuneRead(const std::string& f, std::string& t) { return geo::datafs::read(f, t); }
+static void tuneStart(const std::string& repo) {
+  tune::load(repo + "/port/tune", tuneRead); if (PHONE) tune::state().times.clear();
+  tune::onChange([](const std::set<std::string>& c) {
+    bool shaders = false, tiles = false, flags = false; for (auto& k : c) { const std::string sec = k.substr(0, k.find('.')); const bool light = sec == "light_port" || sec == "trace" || sec == "lamp_port" || sec == "sky_port"; shaders |= sec == "shader"; flags |= sec == "quality"; tiles |= sec != "shader" && !light && tune::builds(sec); }
+    { const auto f = lk::relight; f(); }   // (a copy: setLight sets it anew while it runs) if (shaders) std::printf("tune: %d shaders\n", eng::reloadShaders()); if (tiles || flags) restartRide("");
+  });
+}
 static void renew() {
   again = false; if (!s.rideMode || !s.ride || packing) return; const double t0 = now(); const std::string was = s.ride->get_city().s, city = againCity.empty() ? was : againCity; saveNow(); SceneTree* t = SceneTree::get();
   toolsInit(nullptr, false); transitInit(s.ride, false, false); viewInit(s.ride, false); toursInit(nullptr, ""); options::bind(nullptr, nullptr); for (Node* n : {(Node*)s.ride, (Node*)s.sky}) { s.main->remove_child(n); delete n; } s.ride = nullptr; s.sky = nullptr; t->flush(); addNodes();
@@ -206,13 +217,14 @@ void start(int argc, char** argv) {
   for (Node* n : {(Node*)s.port, (Node*)s.ride, (Node*)s.sky, (Node*)s.cam}) s.main->add_child(n);
   s.cam->set_position(Vector3(0, 120, 160)); s.cam->set_far(3000); s.cam->set_rotation(Vector3(-0.5f, 0, 0)); t->root->add_child(s.main);
   s.port->set_repo_root(String(repo.c_str())); if (has("city")) s.port->set_city(String(o["city"].c_str())); if (has("tx")) s.port->set_tx((int)num(o["tx"])); if (has("tz")) s.port->set_tz((int)num(o["tz"])); if (has("radius")) s.port->set_radius((int)num(o["radius"])); s.port->set_simple_shader(has("simple")); if (has("no-landmarks")) s.port->set_landmarks(false);
-  DataPacks::set_root(String(repo.c_str())); if (s.rideMode && !has("city")) s.port->set_city(String(settings::get("city", "paris-centre").c_str())); opts = o;
+  DataPacks::set_root(String(repo.c_str())); tuneStart(repo); if (s.rideMode && !has("city")) s.port->set_city(String(settings::get("city", "paris-centre").c_str())); opts = o;
   std::vector<std::string> want = split(o["download"], ','); s.fetchOnly = !want.empty() && !(has("ride") || A.test);   // --download alone fetches and quits; with --ride or a test the game follows
   if (s.fetchOnly && !PHONE) A.mode = HEADLESS;
   if (want.empty() && PHONE && s.packsOnly && s.packs.empty() && !packs::haveCity(cityWanted())) want = {"city:" + cityWanted()};   // the first start on a phone
   if (want.empty()) begin(); else { packWant = want; fetchPacks(); }
 }
 bool step(double dt) {
+  { static int n = 0; if (++n % 30 == 0) tune::poll(tuneRead); }
   if (film::on()) dt = film::before(s.ride, dt); if (again) renew(); ui::frame(); SceneTree* t = SceneTree::get(); t->root->set_size(Vector2i(A.w, A.h)); const uint64_t u0 = Time::get_singleton()->get_ticks_usec(); t->process(dt); const double stepMs = (Time::get_singleton()->get_ticks_usec() - u0) / 1000.0;
   frameTimes(dt, stepMs, s.rideSmoke > 0 && s.n > 1); if (A.mode != HEADLESS) { toolsStep(dt); if (s.rideMode && !A.test && !packing) loadingStep(s.ride, dt); }
   if (packing) packStep(); else if (s.rideMode) rideStep(); else flyStep(dt); settings::step(); if (s.rideMode && s.ride) options::tick(dt, stepMs + eng::stats.cpuMs, s.ride->is_ready() && !loadingUp() && !mapOn() && !s.ride->get_paused() && !film::on());

@@ -1,4 +1,5 @@
 // signs_port.cpp — see signs_port.h. Counterparts: render/signs.ts Signs.build (geo/signs.hpp), game.ts:1250-1273 its wiring, the lettering geo/sign_letters.hpp.
+#include "tune.hpp"
 #include <map>
 #include "ground_port.h"  // first: the geo headers behind it (see layers_port.cpp)
 #include "signs_port.h"
@@ -27,8 +28,8 @@ bool envOn(const char* n) { const char* v = std::getenv(n); return v && *v && st
 /** how many built tiles' drawn walls are kept (a tile's signs read its own buildings' walls and its neighbours') */
 constexpr size_t WALL_TILES = 160;
 /** the lettering's lift off its board along the board's normal (m): over the board in depth, under anything a metre off */
-constexpr double LETTER_LIFT = 0.006;
-constexpr double CAP_RING = 6;  // city.ts:150 MID (the far ring, tiles): signCut's cap is MID * TILE
+TUNE(double, LETTER_LIFT, 0.006);
+TUNE(double, CAP_RING, 6);  // city.ts:150 MID (the far ring, tiles): signCut's cap is MID * TILE
 
 std::string fmtInk(const sg::Tint& t, bool cull) {
   char b[96]; std::snprintf(b, sizeof b, "shopSign:%.4f,%.4f,%.4f:%c", t[0], t[1], t[2], cull ? 'c' : 'n');

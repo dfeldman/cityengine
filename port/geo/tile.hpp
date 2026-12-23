@@ -2,6 +2,7 @@
 // Field names follow src/city/package.ts / tiles.ts. Rarely-read nested records (palette, form, lid…) stay geo::Json.
 // FRAME: v3 {x, y} cm from the tile corner → {x, z} metres; v3 z (cm above zFloor) → metres.
 #pragma once
+#include "tune.hpp"
 #include <array>
 #include <cmath>
 #include <optional>
@@ -16,7 +17,7 @@ namespace geo {
 namespace SF { enum : int { foot = 1, oneway = 2, bridge = 4, tunnel = 8, passage = 16, ramp = 32, crossing = 64, park = 128, bore = 256, cut = 512,
   authored = 1024, busRight = 2048, busLeft = 4096, paintTransit = 8192, paintBike = 16384, trench = 32768 }; }
 namespace RF { enum : int { bridge = 1, cable = 2, light = 4, funicular = 8, disused = 16 }; }
-constexpr int ITEM_STRIDE = 8;
+TUNE(int, ITEM_STRIDE, 8);
 namespace IF { enum : int { park = 1 }; }
 
 // tree-forms.ts:9

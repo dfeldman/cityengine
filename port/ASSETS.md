@@ -269,11 +269,11 @@ Not used: DataSF "Registered Business Locations" (PDDL; many home and sole-trade
 
 ## People on foot (`assets/people/`, made by `tools/people/`)
 
-54 dressed bodies: MakeHuman shapes and faces, dressed from the files below, cut to 11,000 / 4,000 / 1,300 triangles and packed. The colours of the clothes are changed in the game.
+52 dressed bodies: MakeHuman shapes and faces, dressed from the files below, cut to 11,000 / 4,000 / 1,300 triangles and packed. The colours of the clothes are changed in the game.
 
 | Source | Maker | Licence | Credit |
 |---|---|---|---|
-| Outfits, "A deep grey-green loose hooded sweatshirt", "Beige Business Suit with Short Skirt", "Black Acetate Loose-Fit Blouse", "Black Denim Overall Dress", "Black Drawstring Skirt", "Black Dress", "Black Floor-Length Wide-Leg Pants", "Black Leather Belted Skirt", "Black Loose-Fitting Patched Hoodie", "Black Sleeveless Cotton Dress With Chain", "Black and White Woven Bubble Sleeve Dress", "Black business suit set", "Black jacket coat", "Black simple outfit", "Brown jacket coat", "Chiffon Dress", "Color Block Zip-up Hoodie", "Cowboy Shirt", "Dark Blue Irregular Pleated Loose Midi Skirt", "Distressed Denim Suit", "Green and white hoodie", "Jacket Coat", "Khaki short-sleeved shorts sports suit", "Khaki woven symmetrical loose jacket", "Knitted Hooded Short Sweater/hoodie", "Long-Sleeved Jacket Paired with Shorts", "Man Black Business Suit", "Navy Blue Casual Suit With White Jeans", "Outwear- Look-3", "Patchwork floral dress", "Pink Short Leather Jacket", "Polka Dot Dress", "Purple Down Coat", "Red and black plaid Christmas suit", "Sweatshirt and jacket and workwear pants", "White Suit Set", "White shirt black leather skirt outfit", "Wide-Shoulder Blazer and Skirt Ensemble", "Women's form-fitting waist dress", "brown outwear" (Sketchfab) | Style3D CG | CC BY 4.0 | name, maker and licence in the credits; changed (simplified, refitted, recoloured) |
+| Outfits, "A deep grey-green loose hooded sweatshirt", "Beige Business Suit with Short Skirt", "Black Denim Overall Dress", "Black Drawstring Skirt", "Black Dress", "Black Floor-Length Wide-Leg Pants", "Black Leather Belted Skirt", "Black Loose-Fitting Patched Hoodie", "Black Sleeveless Cotton Dress With Chain", "Black and White Woven Bubble Sleeve Dress", "Black business suit set", "Black jacket coat", "Black simple outfit", "Brown jacket coat", "Chiffon Dress", "Color Block Zip-up Hoodie", "Cowboy Shirt", "Dark Blue Irregular Pleated Loose Midi Skirt", "Distressed Denim Suit", "Green and white hoodie", "Jacket Coat", "Khaki short-sleeved shorts sports suit", "Khaki woven symmetrical loose jacket", "Knitted Hooded Short Sweater/hoodie", "Long-Sleeved Jacket Paired with Shorts", "Man Black Business Suit", "Navy Blue Casual Suit With White Jeans", "Outwear- Look-3", "Patchwork floral dress", "Pink Short Leather Jacket", "Polka Dot Dress", "Purple Down Coat", "Sweatshirt and jacket and workwear pants", "White Suit Set", "White shirt black leather skirt outfit", "Wide-Shoulder Blazer and Skirt Ensemble", "Women's form-fitting waist dress", "brown outwear" (Sketchfab) | Style3D CG | CC BY 4.0 | name, maker and licence in the credits; changed (simplified, refitted, recoloured) |
 | Winter coat, jeans, half boots, knee boots, tennis, running and comfortable sneakers (MakeHuman community) | punkduck | CC BY 4.0 | as above |
 | Knitted sweaters 1 and 2, trousers 2, knitted hat, oxford and monk strap shoes (MakeHuman community) | Mindfront (Sweden) | CC BY 4.0 | as above |
 | Sneakers (MakeHuman community) | culturalibre | CC BY 4.0 | as above |
@@ -283,4 +283,16 @@ Not used: DataSF "Registered Business Locations" (PDDL; many home and sole-trade
 | Walks and stands: 100STYLE motion capture (Neutral, HandsInPockets, Rushed, Old) | Ian Mason, Sebastian Starke, Taku Komura | CC BY 4.0 | "100STYLE dataset, Mason, Starke and Komura, 2022"; changed (cut to loops, moved to another skeleton) |
 | Talking, waiting, sitting, jogging: Universal Animation Library | Quaternius | CC0 | nothing |
 
-Left out because no maker is recorded in the library: scailman_low-heeled_boots ("Unknown"), cortu_cargo_pants and namuhekam_male_polo_shirt (no author field). Left out because they came out badly: Black Casual Business Suit, Dark gray vest pleated long skirt suit (refused by the undressed check), Sheepskin Wool Patchwork Coat Set, Shirt sweater jeans suit, Red pleated sleeveless dress.
+Left out because no maker is recorded in the library: scailman_low-heeled_boots ("Unknown"), cortu_cargo_pants and namuhekam_male_polo_shirt (no author field). Left out because they came out badly: Black Acetate Loose-Fit Blouse, Red and black plaid Christmas suit, Black Casual Business Suit, Dark gray vest pleated long skirt suit (refused by the undressed check), Sheepskin Wool Patchwork Coat Set, Shirt sweater jeans suit, Red pleated sleeveless dress.
+
+## Rooms behind the shop windows (`public/shop-interiors/`, made by `tools/shop-interiors/`)
+
+138 rooms (Paris 78, San Francisco 60): `<city>.webp` (three layers a room), `<city>-depth.webp`, and the half-size `-m` pair for phones; `geo/shop_rooms.hpp` lists them. Paris 10.9 MB (phone 3.6), San Francisco 8.1 MB (phone 2.8).
+All furniture, goods, lamps, pictures and labels are our own, modelled in Python and rendered with Blender Cycles; no brands, no readable names, no people, nothing downloaded for it.
+
+| Source | Maker | Licence | Credit |
+|---|---|---|---|
+| Models, painted textures, layouts | this project | ours | nothing |
+| Some wood, plaster, stone and brick surfaces: the scans already in `public/traced` | ambientCG | CC0 | nothing |
+
+To make them again: `tools/shop-interiors/make.sh DIR` (render and tone; the notes in it say how on ml1), then `python3 tools/shop-interiors/pack.py DIR`; rebuild, since the header changes with the sheets. A sheet and a header that do not match are refused (plain rooms).

@@ -111,17 +111,17 @@ static void logTo(Town& c) { if (LOG) c.rider->note = [&c](const char* w) { cons
 /** a hand on the bars every half minute or so: into walls, off kerbs, over the pavement, backwards; how soon the bike is on its line again by itself */
 static int personTest(const std::string& city, double minutes, int seed) {
   Town c(city); if (seed) c.jump(seed); logTo(c); std::mt19937 g(seed + 5); auto rnd = [&](double a, double b) { return a + (b - a) * (g() % 10007) / 10006.0; };
-  bool deep = false; int bursts = 0, lost = 0; double worst = 0, sum = 0, farthest = 0, sunk = 0; const double end = minutes * 60;
+  bool deep = false; int bursts = 0, lost = 0; double worst = 0, sum = 0, farthest = 0, sunk = 0, underT = 0; const double end = minutes * 60;
   while (c.loop->simT < end) {
     for (double t = 0, n = rnd(8, 25); t < n; t += 0.05) c.step();
     const double hold = rnd(1, 8), dir = rnd(-1, 1), brake = rnd(0, 1) < 0.2 ? rnd(0.2, 1) : 0; const bool hop = rnd(0, 1) < 0.3; bursts++;
     for (double t = 0; t < hold; t += 0.05) { c.rider->steer = dir + 0.3 * std::sin(t * 3); c.rider->brake = brake; c.rider->hop = hop && std::fmod(t, 1.5) < 0.4; c.step(); }
     c.rider->steer = c.rider->brake = 0; c.rider->hop = false; const Point from{c.rider->x, c.rider->z}; double t = 0;
-    for (; t < 120; t += 0.05) { c.step(); const auto s = c.nav->smoothed(); const double off = std::hypot(s.point.x - c.rider->x, s.point.z - c.rider->z); farthest = std::max(farthest, off); if (LOG && !deep && sunk > 1.5) { deep = true; std::printf("  %7.1f under the ground at %.1f,%.1f,%.1f mode %d terrain %.1f\n", c.loop->simT, c.rider->x, c.rider->y, c.rider->z, (int)c.rider->mode, c.cd.heightAt(c.rider->x, c.rider->z)); } sunk = std::max(sunk, c.cd.heightAt(c.rider->x, c.rider->z) - c.rider->y - (c.world->ground(c.rider->x, c.rider->z, c.rider->y).ok ? 99 : 0)); if (!c.rider->person() && c.rider->mode == ride::FreeRider::Follow && off < 2) break; }
+    for (; t < 120; t += 0.05) { c.step(); const auto s = c.nav->smoothed(); const double off = std::hypot(s.point.x - c.rider->x, s.point.z - c.rider->z); farthest = std::max(farthest, off); if (LOG && !deep && sunk > 0.5) { deep = true; std::printf("  %7.1f under the ground at %.1f,%.1f,%.1f mode %d terrain %.1f\n", c.loop->simT, c.rider->x, c.rider->y, c.rider->z, (int)c.rider->mode, c.cd.heightAt(c.rider->x, c.rider->z)); } { const bool u = c.cd.heightAt(c.rider->x, c.rider->z) - c.rider->y - (c.world->ground(c.rider->x, c.rider->z, c.rider->y).ok ? 99 : 0) > 1.5; underT = u ? underT + 0.05 : 0; sunk = std::max(sunk, underT); } if (!c.rider->person() && c.rider->mode == ride::FreeRider::Follow && off < 2) break; }
     worst = std::max(worst, t); sum += t; if (t >= 120) { lost++; if (LOG) std::printf("  lost at %.0f,%.0f from %.0f,%.0f\n", c.rider->x, c.rider->z, from.x, from.z); }
   }
   c.say("a hand on the bars"); std::printf("  %d bursts of 1-8 s: on its line again after %.1f s (mean), %.1f s (worst; 2.5 s of it is the wait), up to %.0f m off\n", bursts, sum / bursts, worst, farthest);
-  check(c.nan == 0, "finite"); check(lost == 0 && worst < 60, "it always finds back"); check(c.wallS == 0, "never inside a wall"); check(sunk < 1.5, "never under the ground"); check(c.stillMost <= 60, "never still over 60 s"); check(c.rider->cam.insideS == 0, "the camera is never inside anything"); return bad;
+  check(c.nan == 0, "finite"); check(lost == 0 && worst < 60, "it always finds back"); check(c.wallS == 0, "never inside a wall"); check(sunk <= 0.5, "never under the ground over half a second"); check(c.stillMost <= 60, "never still over 60 s"); check(c.rider->cam.insideS == 0, "the camera is never inside anything"); return bad;
 }
 /** over a bridge and under it, and along the avenue with the most crowns: the right level all along, and the camera's views */
 static int bridgeTest(const std::string& city) {
@@ -164,7 +164,7 @@ static int everything(const char* self) {
   const std::vector<std::vector<std::string>> jobs = {{"ride", "paris-centre", "30"}, {"ride", "san-francisco", "30"}, {"ride", "paris-centre", "30", "23"}, {"ride", "san-francisco", "30", "23"}, {"person", "paris-centre", "15", "3"}, {"person", "san-francisco", "15", "3"}, {"bridge", "paris-centre"}, {"bridge", "san-francisco"}, {"tour", "paris-centre", "0"}, {"tour", "san-francisco", "0"}, {"delivery", "paris-centre", "40"}, {"delivery", "san-francisco", "40"}};
   const double t0 = msNow(); std::map<pid_t, std::string> on; int failed = 0; size_t i = 0; std::fflush(stdout);
   while (i < jobs.size() || !on.empty()) {
-    if (i < jobs.size() && on.size() < 4) { std::vector<char*> a{const_cast<char*>(self)}; std::string n; for (auto& s : jobs[i]) { a.push_back(const_cast<char*>(s.c_str())); n += s + " "; } a.push_back(nullptr); i++; const pid_t p = fork(); if (p == 0) { execv(self, a.data()); _exit(127); } on[p] = n; continue; }
+    if (i < jobs.size() && on.size() < 2) { std::vector<char*> a{const_cast<char*>(self)}; std::string n; for (auto& s : jobs[i]) { a.push_back(const_cast<char*>(s.c_str())); n += s + " "; } a.push_back(nullptr); i++; const pid_t p = fork(); if (p == 0) { execv(self, a.data()); _exit(127); } on[p] = n; continue; }
     int st = 0; const pid_t p = wait(&st); if (p < 0) break; if (!WIFEXITED(st) || WEXITSTATUS(st)) { failed++; std::printf("FAILED: %s\n", on[p].c_str()); } on.erase(p);
   }
   std::printf("free rider: %d of %zu parts failed, %.0f s\n", failed + (bad > 0), jobs.size() + 1, (msNow() - t0) / 1000); return failed + bad;

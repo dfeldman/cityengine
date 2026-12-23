@@ -6,6 +6,7 @@
 // Frame: the builder's own (local, base at 0); the caller moves the vertices into the world (Water.raise parents the meshes to the placed landmark).
 // MeshBuilder.water (the landmark builders' out.water pushes) is the feed; the golden emits it as W, landmarks_test cmpSide checks it.
 #pragma once
+#include "tune.hpp"
 #include <array>
 #include <cmath>
 #include <cstdint>
@@ -20,7 +21,7 @@ namespace geo {
 namespace water {
 // V3w, XZp and Feature (water.ts:41 WaterFeature) live in mesh_builder.hpp: MeshBuilder.water holds them.
 
-constexpr double G = 9.81;  // water.ts:56
+TUNE(double, G, 9.81);  // water.ts:56
 
 struct Geo {  // water.ts:178 class Geo
   MeshBuilder m;

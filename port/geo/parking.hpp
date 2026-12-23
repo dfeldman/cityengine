@@ -1,5 +1,6 @@
 // Port of src/city/parking.ts (whole file): the layout of a surface car park's stalls, anchored to the world grid.
 #pragma once
+#include "tune.hpp"
 #include <cmath>
 #include <functional>
 #include <vector>
@@ -18,7 +19,7 @@ struct Stall {
 };
 
 constexpr double PK_W = 2.6, PK_D = 5.2, PK_A = 6.6, PK_P = 2 * PK_D + PK_A;  // parking.ts:41-44
-constexpr double PK_TILE = 200;                                              // tiles.ts TILE
+TUNE(double, PK_TILE, 200);                                              // tiles.ts TILE
 
 inline bool pkInside(const std::vector<P2>& ring, double x, double z) {
   bool c = false;

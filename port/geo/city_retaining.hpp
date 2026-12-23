@@ -3,13 +3,14 @@
 // (render/depth-copies.ts wallsFirst). Same names and order as the TS; yields dropped. Golden: tests/city_roads_test.cpp (config only-roads).
 // TODO: `inCover` (landmark cover areas: always false on a fresh City, as in the tile-section golden).
 #pragma once
+#include "tune.hpp"
 #include "city_roads.hpp"
 #include "landmarks/models.hpp"  // surfaceTag
 #include "sports.hpp"
 
 namespace geo {
 
-constexpr bool RW_SEEK = true; constexpr double RW_SEEK_STEP = 4, RW_SEEK_CELLS = 1.5, RW_SEEK_MAX = 6, RW_FOOT_DH = 0.3, RW_FOOT_PAD = 0.1, RW_STEP_GRADE = 0.6;  // city.ts:7422
+TUNE(bool, RW_SEEK, true); constexpr double RW_SEEK_STEP = 4, RW_SEEK_CELLS = 1.5, RW_SEEK_MAX = 6, RW_FOOT_DH = 0.3, RW_FOOT_PAD = 0.1, RW_STEP_GRADE = 0.6;  // city.ts:7422
 
 // ---- S8 (city.ts:4738-4790): the sports courts (render/sports.ts), draped raw: the flat part (surface, lines) in the road group, the nets and posts up in the walk group ----
 // (COURT_FLAT_Y, splitFlat: city_helpers.hpp)

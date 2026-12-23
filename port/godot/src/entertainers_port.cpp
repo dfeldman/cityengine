@@ -1,4 +1,5 @@
 // entertainers_port.cpp — see entertainers_port.h. Counterpart: render/street-entertainers.ts (the layer's build, update's draw; the bake is crowd_bake.cpp bakeEntertainerBody).
+#include "tune.hpp"
 #include "ground_port.h"  // first: the geo headers behind it (see layers_port.cpp)
 #include "entertainers_port.h"
 #include "../../geo/street_entertainers.hpp"
@@ -117,13 +118,13 @@ void EntertainersBuilder::tile(const std::string& key, int tx, int tz, TileGroun
 
 // ================================================================================================ main side: the bodies and the draw
 namespace {
-constexpr int STRIDE_BODY = 20, STRIDE_PROP = 16;   // floats per instance: transform 12, colour 4 (, custom 4)
-constexpr double BAKE_LOG_S = 5;                    // RIDE-ENTERTAINERS every this many seconds
+TUNE(int, STRIDE_BODY, 20); TUNE(int, STRIDE_PROP, 16);   // floats per instance: transform 12, colour 4 (, custom 4)
+TUNE(double, BAKE_LOG_S, 5);                    // RIDE-ENTERTAINERS every this many seconds
 constexpr int NBAKE = 7;                            // crowd, statue, mime, painter, juggler, unicycle, slackline (:299)
 constexpr int KIND_OF_ORDER[NBAKE] = {se::K_CROWD, se::K_STATUE, se::K_MIME, se::K_PAINTER, se::K_JUGGLER, se::K_UNICYCLE, se::K_SLACKLINE};
 constexpr int PROP_CAP[se::NPROPS] = {64, 64, 64, 128, 192, 32, 32, 96, 64};   // :388..: plinth easel gallery hat ball slack wheel beret torch
-constexpr int FRAME_CAP = 32;
-constexpr double MERGE_HAIR_ALPHA = 0.4;
+TUNE(int, FRAME_CAP, 32);
+TUNE(double, MERGE_HAIR_ALPHA, 0.4);
 const char* KIND_NAME[se::NKINDS] = {"mime", "juggler", "painter", "statue", "slackline", "unicycle", "crowd"};
 
 float packRgbF(const se::Rgb& c) {   // crowd-baked.ts:655 packRgb

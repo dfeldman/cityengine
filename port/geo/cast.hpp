@@ -10,6 +10,7 @@
 #include <string>
 #include <vector>
 #include <zlib.h>
+#include "tune.hpp"
 namespace geo::cast {
 constexpr int BONES = 21, LODS = 3;
 enum Bone { HIPS, SPINE, CHEST, NECK, HEAD, SHOULDER_A, UPPERARM_A, FOREARM_A, HAND_A, SHOULDER_B, UPPERARM_B, FOREARM_B, HAND_B, THIGH_A, SHIN_A, FOOT_A, TOES_A, THIGH_B, SHIN_B, FOOT_B, TOES_B };
@@ -125,20 +126,20 @@ inline const std::vector<Scheme>& schemes() {
     {"pink and orange", {0xd0587e, 0xe07a3f, 0xc94f8a, 0xe58fa5}, {0xf6f0ea, 0xd0587e, 0x3a3c46}, {0x2a2c38, 0xede4d6, 0x5a6172}, {0x5b7ea8, 0xa8bfd6, 0x23304a}, {0xf3f0ec, 0x2a1d18}}};
   return S;
 }
-constexpr int QUIET = 10; constexpr float BRIGHT_SHARE = .2f, OWN_SHARE = .1f;
+constexpr int QUIET = 10; TUNE(float, BRIGHT_SHARE, .2f); TUNE(float, OWN_SHARE, .1f); TUNE(float, SHADE_LO, .86f); TUNE(float, SHADE_HI, 1.14f); TUNE(float, HAIR_KEPT, .3f); TUNE(float, SKIN_LO, .84f); TUNE(float, SKIN_HI, 1.06f); TUNE(float, SKIN_DARK_LO, .8f); TUNE(float, SKIN_DARK_HI, 1.3f);      // how many wear something bright, or the clothes as they came; how light a cloth may come out; ...
 inline float lum(const float* c) { return .3f * c[0] + .6f * c[1] + .1f * c[2]; }
 /** A colouring for id: one scheme for the whole person, each garment its own colour from it. Prints, stripes, buttons and soles are left alone (the picture says where dye takes). */
 inline Dress dress(const Person& w, uint32_t id) {
   static const float HAIRS[7][3] = {{.012f, .009f, .007f}, {.03f, .018f, .011f}, {.075f, .04f, .02f}, {.16f, .085f, .04f}, {.34f, .22f, .105f}, {.15f, .045f, .018f}, {.40f, .39f, .37f}}; static const uint32_t DENIMS[7] = {0x2b3d5e, 0x3f5b85, 0x7393b8, 0x16171b, 0x5f646b, 0xe8e6df, 0x1d2940};
   Dress o; const auto& S = schemes(); o.bright = unit(id, 10) < BRIGHT_SHARE * 1.25f && !w.is('F') && w.wear[0].type != W_SUIT && w.wear[1].type != W_SUIT;      // (no yellow business suits)
    o.scheme = o.bright ? QUIET + (int)(unit(id, 12) * (S.size() - QUIET)) : (int)(unit(id, 12) * QUIET); const Scheme& c = S[o.scheme]; bool outer = false; const bool own = unit(id, 13) < OWN_SHARE;
-  for (int k = 0; k < SLOTS; k++) { const Slot& s = w.wear[k]; const int t = (int)s.type; const float r = unit(id, 21 + (uint32_t)k), v = .86f + .28f * unit(id, 31 + (uint32_t)k); if (own || t == W_NONE) { for (int e = 0; e < 3; e++) o.dye[k][e] = std::min(.8f, s.c[e]); if (t && t != W_SHOES) outer = true; continue; }
+  for (int k = 0; k < SLOTS; k++) { const Slot& s = w.wear[k]; const int t = (int)s.type; const float r = unit(id, 21 + (uint32_t)k), v = SHADE_LO + (SHADE_HI - SHADE_LO) * unit(id, 31 + (uint32_t)k); if (own || t == W_NONE) { for (int e = 0; e < 3; e++) o.dye[k][e] = std::min(.8f, s.c[e]); if (t && t != W_SHOES) outer = true; continue; }
     auto from = [&](const std::vector<uint32_t>& l) { return l[(size_t)(r * l.size())]; }; uint32_t h; const bool top = t == W_COAT || t == W_DRESS || t == W_SUIT || t == W_SHIRT;
     if (t == W_SHOES) h = from(c.shoes); else if (t == W_DENIM) h = r < .55f ? c.denim[(size_t)(r / .55f * c.denim.size())] : DENIMS[(int)((r - .55f) / .45f * 6.99f)]; else if (t == W_HAT) h = r < .5f ? from(c.outer) : from(c.below); else if (t == W_SKIRT || (t == W_SUIT && outer)) h = from(c.below); else if (t == W_SHIRT && outer) h = from(c.under); else if (top && !outer) h = from(t == W_SHIRT && !o.bright && r > .45f ? c.under : c.outer); else h = from(c.below);
     const float now[3] = {(h >> 16 & 255) / 255.f, (h >> 8 & 255) / 255.f, (h & 255) / 255.f}; for (int e = 0; e < 3; e++) o.dye[k][e] = std::clamp(std::pow(now[e], 2.2f) * v, .006f, .8f);
     if (t == W_SUIT && k && (int)w.wear[k - 1].type == W_SUIT && w.is('F')) for (int e = 0; e < 3; e++) o.dye[k][e] = o.dye[k - 1][e];      // a suit is one cloth
     if (top) outer = true; }
-  float base[3]; for (int e = 0; e < 3; e++) base[e] = std::pow(std::max(.05f, w.hair[e]), 2.2f); const float r = unit(id, 41); int h = (int)(unit(id, 42) * (w.african > .5f ? 1.99f : 5.99f)); if (w.age > .65f) h = 6; const bool keep = r < .3f; for (int e = 0; e < 3; e++) o.hair[e] = keep ? 1 : std::clamp(HAIRS[h][e] / base[e], .1f, 12.f);
-  const float light = w.african > .5f ? .8f + .5f * unit(id, 51) : .84f + .22f * unit(id, 51), warm = (unit(id, 52) - .5f) * .1f; o.skin[0] = light * (1 + warm * .3f); o.skin[1] = light; o.skin[2] = light * (1 - warm); return o;
+  float base[3]; for (int e = 0; e < 3; e++) base[e] = std::pow(std::max(.05f, w.hair[e]), 2.2f); const float r = unit(id, 41); int h = (int)(unit(id, 42) * (w.african > .5f ? 1.99f : 5.99f)); if (w.age > .65f) h = 6; const bool keep = r < HAIR_KEPT; for (int e = 0; e < 3; e++) o.hair[e] = keep ? 1 : std::clamp(HAIRS[h][e] / base[e], .1f, 12.f);
+  const float light = w.african > .5f ? SKIN_DARK_LO + (SKIN_DARK_HI - SKIN_DARK_LO) * unit(id, 51) : SKIN_LO + (SKIN_HI - SKIN_LO) * unit(id, 51), warm = (unit(id, 52) - .5f) * .1f; o.skin[0] = light * (1 + warm * .3f); o.skin[1] = light; o.skin[2] = light * (1 - warm); return o;
 }
 }  // namespace geo::cast

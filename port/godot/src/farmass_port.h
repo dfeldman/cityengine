@@ -33,10 +33,11 @@ using namespace godot;
 
 struct FarMassPort {
   static constexpr double CHUNK = 1000, Q_XZ = 0.1, Q_Y = 0.05;  // farmass-format.ts
-  static constexpr double SHOW_AGL = 30, FAR_Z = 16000, FAR_FOG = 0.00022, FAR_HAZE_MAX = 0.85, LOD_M = 3500;  // far-massing.ts:57-67
+  static constexpr double SHOW_AGL = 30, FAR_Z = 16000, FAR_SEA = 60000, FAR_FOG = 0.00022, FAR_HAZE_MAX = 0.85, LOD_M = 3500;  // far-massing.ts:57-67
   struct Chunk { int level = 0; double x = 0, z = 0; MeshInstance3D* mi = nullptr; bool on = false; };
   std::vector<Chunk> chunks; Ref<ShaderMaterial> mat; double tile = 200; bool shown = false, thin = false, loaded = false; float baseFar = 0;
-  long quads = 0;
+  bool hill = false; static constexpr double HILL_ON = 45, HILL_OFF = 35;
+  long quads = 0; bool seaW = false; float seaY = 0; int seaX0 = 0, seaZ0 = 0, seaZ1 = 0; bool wet = false;
 
   static float f32(const uint8_t* p) { float v; std::memcpy(&v, p, 4); return v; }
   static int32_t i32(const uint8_t* p) { int32_t v; std::memcpy(&v, p, 4); return v; }
@@ -100,7 +101,12 @@ struct FarMassPort {
         nn[k] = Vector3(0, 1, 0); cc[k] = Color(0, 0, 0, 0); ii[k] = (int32_t)k;
       }
       if (t) emit(ci, cj, 2, P, N, C, I);
+      if (yMin < -50 && t > 20) { if (!seaW || ci < seaX0) { seaX0 = ci; seaW = true; seaY = (float)yMin; } seaZ0 = std::min(seaZ0, cj); seaZ1 = std::max(seaZ1, cj); }
     }
+    // the open ocean past the data's edge (San Francisco): out to the horizon on the sides where the sheet of water reaches the edge
+    if (seaW) { const float y = seaY, x1 = (float)(seaX0 * CHUNK), x0 = x1 - 60000, z0 = (float)(seaZ0 * CHUNK) - 60000, z1 = (float)((seaZ1 + 1) * CHUNK) + 60000;
+      PackedVector3Array P, N; PackedColorArray C; PackedInt32Array I; for (const Vector3& p : {Vector3(x0, y, z0), Vector3(x0, y, z1), Vector3(x1, y, z1), Vector3(x1, y, z0)}) { P.push_back(p); N.push_back(Vector3(0, 1, 0)); C.push_back(Color(0, 0, 0, 0)); }
+      for (int k : {0, 1, 2, 0, 2, 3}) I.push_back(k); emit(0, 0, 2, P, N, C, I); }
     loaded = true;
     UtilityFunctions::print("far massing: ", (int64_t)chunks.size(), " chunks, ", (int64_t)quads, " quads");
     return true;
@@ -108,12 +114,14 @@ struct FarMassPort {
 
   /** camTS: the camera in the TS frame; groundY: the ground under the eye (far-massing.ts:190 groundAt(e.x, e.z)); force: show at street level (?farmass);
    *  ringI/ringJ: the rider's streaming tile (game.ts:1143 city.ringAt), ringHalf: tiles kept round it (the hole); fogMul: quality.h (the env fog's multiplier) */
-  void update(Camera3D* cam, const Vector3& camTS, double groundY, int ringI, int ringJ, int ringHalf, bool force, double fogMul = 1, bool observeAir = false) {
+  void update(Camera3D* cam, const Vector3& camTS, double groundY, int ringI, int ringJ, int ringHalf, bool force, double fogMul = 1, bool observeAir = false, double lowAround = 1e9) {
     if (!loaded || !cam) return;
-    const bool show = force || camTS.y - groundY > SHOW_AGL;
+    // from a tower or the air (SHOW_AGL), and from the top of a hill: high over the land around (HILL_*, with some hold so that it does not come and go)
+    const double over = camTS.y - lowAround; hill = hill ? over > HILL_OFF : over > HILL_ON;
+    const bool show = force || hill || camTS.y - groundY > SHOW_AGL;
     if (show != shown || observeAir != thin) {
       const bool turned = show != shown; shown = show; thin = observeAir;   // (observeAir: looking from a tower's top, game.ts:3089 setRegionFog(scene, placeAir()))
-      const bool air = show || observeAir; if (!turned) {} else if (show) { baseFar = cam->get_far(); cam->set_far(std::max(baseFar, (float)FAR_Z)); } else if (baseFar > 0) cam->set_far(baseFar);  // far-massing.ts:238 the far plane out while it shows
+      const bool air = show || observeAir; if (!turned) {}   // far-massing.ts:238 the far plane out while it shows
       // game.ts:1142 onShow -> setRegionFog(scene, placeAir()): the city's own air thins to FAR_FOG with it (daylight.hpp placeAir; no park / observe air in the port)
       const geo::daylight::State& st = lk::state();
       const double airD = st.d.fogDensity > 0 ? geo::daylight::placeAir(st, observeAir, show, -1) : 0;  // (fog off stays off: photo.ts fogOff)
@@ -122,10 +130,11 @@ struct FarMassPort {
         env->set_fog_density((float)((air ? airD : st.d.fogDensity) * geo::daylight::PBR_FOG * fogMul));  // photo.ts:98 scene.fogDensity = density * PBR_FOG (sky_port.cpp:108 x fogMul)
     }
     for (Chunk& c : chunks) {
-      const bool on = show && (c.level == 2 || (c.level == 0) == (std::hypot(c.x - camTS.x, c.z - camTS.z) < LOD_M));
+      const bool on = c.level == 2 || show && ((c.level == 0) == (std::hypot(c.x - camTS.x, c.z - camTS.z) < LOD_M));
       if (on != c.on) { c.on = on; c.mi->set_visible(on); }
     }
-    if (!show) return;
+    if (!wet) { wet = true; baseFar = cam->get_far(); }
+    { const float far_ = std::max(baseFar, show || over > 12 ? (float)FAR_SEA : (float)FAR_Z); if (cam->get_far() != far_) cam->set_far(far_); }   // (the water shows at all times: at the end of a street, too)
     lk::apply(mat);
     mat->set_shader_parameter("eye", camTS);
     mat->set_shader_parameter("fogDensity", (float)FAR_FOG);  // far-massing.ts:236 regionFog() ?? FAR_FOG (no region air set in the port)

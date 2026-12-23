@@ -5,6 +5,7 @@
 // Godot side (sky_life_port.cpp) turns them into MultiMesh transforms. The camera, the ground and the roofs are injected (Cam, surfaceAt, roofAt).
 // Golden: golden/aircraft.ts (patched mirror of aircraft.ts + the models), test tests/aircraft_test.cpp.
 #pragma once
+#include "tune.hpp"
 #include <array>
 #include <cmath>
 #include <functional>
@@ -78,7 +79,7 @@ inline void rotor(MeshBuilder& out, double r = 5.3) {
 }
 
 // aircraft-models.ts:93 the light plane's fuselage centre over its wheels
-constexpr double LIGHT_PLANE_Y = 1.25;
+TUNE(double, LIGHT_PLANE_Y, 1.25);
 
 // aircraft-models.ts:99
 inline void highWingPlane(MeshBuilder& out, bool floats) {
@@ -215,51 +216,51 @@ inline void mulToRef(const float* a, const float* b, float* out) {
 }
 
 // ---- drawing ----
-constexpr double FAR_DRAW_R = 470;      // aircraft.ts:38 high craft further than this from the camera are drawn here instead, scaled down to match
-constexpr double FAR_FOG = 0.00012;     // :40 fog on the far material
-constexpr double NEAR_FOG = 0.0005;     // :42 fog on the helicopters and float planes
+TUNE(double, FAR_DRAW_R, 470);      // aircraft.ts:38 high craft further than this from the camera are drawn here instead, scaled down to match
+TUNE(double, FAR_FOG, 0.00012);     // :40 fog on the far material
+TUNE(double, NEAR_FOG, 0.0005);     // :42 fog on the helicopters and float planes
 
 // ---- airliners ----
 constexpr double JET_GAP[2] = {35, 80};
-constexpr int JET_MAX = 3;
-constexpr double JET_LATERAL = 2600, JET_HALF = 9000;
+TUNE(int, JET_MAX, 3);
+TUNE(double, JET_LATERAL, 2600); TUNE(double, JET_HALF, 9000);
 constexpr double JET_SPEED[2] = {75, 105};
 inline double JET_SCALE = 1.3;
 // ---- helicopters ----
 inline double HELI_GAP[2] = {2400, 4800}, HELI_FIRST[2] = {300, 2400};
-constexpr int HELI_MAX = 2;
+TUNE(int, HELI_MAX, 2);
 constexpr double HELI_ALT[2] = {120, 300}, HELI_SPEED[2] = {40, 60}, HELI_LATERAL[2] = {250, 1000};
-constexpr double HELI_SIGHT = 1350, HELI_CLOSE = 0.3;
-constexpr double HELIPORT_NEAR = 2500, HELIPORT_BOOST = 4, HELIPORT_SHARE = 0.7, HELIPORT_CLIMB = 0.3, HELIPORT_SLOW = 350;
+TUNE(double, HELI_SIGHT, 1350); TUNE(double, HELI_CLOSE, 0.3);
+TUNE(double, HELIPORT_NEAR, 2500); TUNE(double, HELIPORT_BOOST, 4); TUNE(double, HELIPORT_SHARE, 0.7); TUNE(double, HELIPORT_CLIMB, 0.3); TUNE(double, HELIPORT_SLOW, 350);
 constexpr double HELI_FLYBY_MISS[2] = {60, 160};
-constexpr double HELI_FLYBY_AHEAD = 0.95, HELI_FLYBY_SIDE = 0.3;
+TUNE(double, HELI_FLYBY_AHEAD, 0.95); TUNE(double, HELI_FLYBY_SIDE, 0.3);
 constexpr double HELI_FLYBY_ALT[2] = {40, 110};
-constexpr double HELI_FLYBY_ELEV = 0.36, HELI_FLYBY_HEADON = 0.4, HELI_FLYBY_LEG = 900, HELI_FLYBY_SPEED = 45, HELI_FLYBY_SCALE = 1.3, HELI_ROOF_CLEAR = 20;
+TUNE(double, HELI_FLYBY_ELEV, 0.36); TUNE(double, HELI_FLYBY_HEADON, 0.4); TUNE(double, HELI_FLYBY_LEG, 900); TUNE(double, HELI_FLYBY_SPEED, 45); TUNE(double, HELI_FLYBY_SCALE, 1.3); TUNE(double, HELI_ROOF_CLEAR, 20);
 // ---- flocks and lone birds ----
 constexpr double FLOCK_GAP[2] = {45, 110}, FLOCK_FIRST[2] = {15, 40}, FLOCK_MISS[2] = {15, 110}, FLOCK_ALT[2] = {35, 110};
-constexpr double FLOCK_ELEV = 0.5, FLOCK_HEADON = 0.3, FLOCK_LEG = 650, FLOCK_ROOF_CLEAR = 12;
-constexpr int FLOCK_MAX = 3, FLOCK_BIRDS = 16;
-constexpr double FLOCK_SCALE = 1.25, WING_FLAP = 0.65;
+TUNE(double, FLOCK_ELEV, 0.5); TUNE(double, FLOCK_HEADON, 0.3); TUNE(double, FLOCK_LEG, 650); TUNE(double, FLOCK_ROOF_CLEAR, 12);
+TUNE(int, FLOCK_MAX, 3); TUNE(int, FLOCK_BIRDS, 16);
+TUNE(double, FLOCK_SCALE, 1.25); TUNE(double, WING_FLAP, 0.65);
 struct FlockKind { std::string name; int nLo, nHi; std::vector<Col> colour; double scale, speed, flap; bool vee; };
 // ---- soaring birds ----
 constexpr double SOAR_GAP[2] = {120, 300}, SOAR_FIRST[2] = {10, 40};
-constexpr int SOAR_MAX = 2;
+TUNE(int, SOAR_MAX, 2);
 constexpr double SOAR_BIRDS[2] = {1, 4}, SOAR_ALT[2] = {50, 200}, SOAR_R[2] = {30, 75}, SOAR_DIST[2] = {120, 550}, SOAR_LIFE[2] = {100, 260};
-constexpr double SOAR_LEAVE = 14, SOAR_LEAVE_T = 70, SOAR_SCALE = 2.1;
+TUNE(double, SOAR_LEAVE, 14); TUNE(double, SOAR_LEAVE_T, 70); TUNE(double, SOAR_SCALE, 2.1);
 inline const std::vector<Col> SOAR_COLOUR = {{0.07, 0.07, 0.08}, {0.1, 0.09, 0.09}};
 constexpr double ROTOR_SPIN = 28, ROTOR_Y = 2.95;
 // ---- float planes ----
 constexpr double SEA_CRUISE = 48, SEA_TAXI = 9, SEA_FLARE = 45, PROP_SPIN = 60, PROP_Z = 4.25, PROP_Y = 2.3;
 // ---- light planes ----
 inline double PROP_GAP[2] = {420, 900}, PROP_FIRST[2] = {60, 400};
-constexpr int PROP_MAX = 2;
+TUNE(int, PROP_MAX, 2);
 inline double PROP_SCALE = 1.6;
 constexpr double PROP_SPEED[2] = {50, 65}, PROP_LATERAL[2] = {150, 1800}, PROP_HALF = 4000, LIGHT_PROP_Z = 4.25 * 0.78;
 /** port-only (the glue asks for it, the goldens do not): a sky with more in it. The TS's jets are true to size, a few pixels long, and its helicopters 40 to 80 minutes apart. */
 inline void livelySky() { JET_SCALE = 3; PROP_SCALE = 2.4; HELI_GAP[0] = 240; HELI_GAP[1] = 600; HELI_FIRST[0] = 40; HELI_FIRST[1] = 240; PROP_GAP[0] = 150; PROP_GAP[1] = 400; PROP_FIRST[0] = 20; PROP_FIRST[1] = 120; }
 // ---- hot-air balloons ----
 constexpr double BALLOON_GAP[2] = {3000, 6000}, BALLOON_FIRST[2] = {120, 2400};
-constexpr int BALLOON_MAX = 4;
+TUNE(int, BALLOON_MAX, 4);
 constexpr double BALLOON_GROUP[2] = {1, 3.6}, BALLOON_LAUNCH[2] = {450, 1100}, BALLOON_LAUNCH_ARC = 1.0, BALLOON_ALT[2] = {180, 480}, BALLOON_CLIMB = 1.6,
   BALLOON_FLIGHT[2] = {420, 900}, BALLOON_GONE = 4000, WIND[2] = {1.6, -0.9};
 // ---- airship ----

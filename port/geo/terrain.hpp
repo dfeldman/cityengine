@@ -1,6 +1,7 @@
 // Port of src/city/terrain.ts: the ground. A coarse grid from the index, FINE per-tile blocks added as tiles stream in, bilinear
 // height lookup, the streets' levelling (`grade`/`cut` hooks), quay walls, profileAt/walk/nearLevel.
 #pragma once
+#include "tune.hpp"
 #include <cmath>
 #include <cstdint>
 #include <cstdlib>
@@ -21,9 +22,9 @@
 namespace geo {
 
 // terrain.ts:26 how many vertices `Terrain.drapeSteps` drapes between pauses
-constexpr int DRAPE_SLICE = 128;
+TUNE(int, DRAPE_SLICE, 128);
 // terrain.ts:28 a ground block coarser than this that a terrain tweak reaches is resampled to it before the tweak is applied (metres)
-constexpr double TWEAK_STEP = 4;
+TUNE(double, TWEAK_STEP, 4);
 
 // terrain.ts:30
 struct PackedTerrain {
@@ -50,7 +51,7 @@ struct Block {
 
 // terrain.ts:108 NO STREET LIFTS THE GROUND OVER A WALL'S FOOT: on a quay wall's low side a street's level or cut may lower the
 // ground but never lift it. false: the old rule.
-constexpr bool WALL_LOW_NO_LIFT = true;
+TUNE(bool, WALL_LOW_NO_LIFT, true);
 
 // terrain.ts:111 each height cache's size, log2 of its entries
 constexpr int HEIGHT_CACHE_BITS = 16;

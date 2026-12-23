@@ -49,6 +49,22 @@
 #endif
 
 // facade-material.ts:53
+// the atlas cells that are shopfronts (buildings.ts /shopfront|glazed|recessed/), a bit a cell, three rows a number: only these are shops. From public/facades/atlas.json; tests/atlas_shops.py checks it
+const vec4 SHOP_CELLS_A = vec4(504.0, 798968.0, 4067267.0, 3145740.0);
+const vec4 SHOP_CELLS_B = vec4(3194892.0, 768.0, 4063232.0, 0.0);
+const float HALL_ROOMS = 0.3;      // ... and of the tall glass at a tower's foot, a lobby
+const float OFFICE_ROOMS = 0.14;   // the share of office and tower panes with a room to be seen behind them; the rest are plain glass, blinds and sky
+float shopCell(vec2 g) { float r = clamp(floor(g.y), 0.0, 20.0), k = floor(r / 3.0), m = k < 4.0 ? dot(SHOP_CELLS_A, vec4(equal(vec4(k), vec4(0.0, 1.0, 2.0, 3.0)))) : dot(SHOP_CELLS_B, vec4(equal(vec4(k), vec4(4.0, 5.0, 6.0, 7.0)))); return mod(floor(m / exp2((r - k * 3.0) * 8.0 + floor(g.x))), 2.0); }
+const float TV_SHARE = 0.018;     // after dark: the share of windows with a television on
+const float FIRE_SHARE = 0.005;   // ... with a fire in the grate
+const float TV_LIGHT = 0.42;
+const float FIRE_LIGHT = 0.5;
+float beat(float t) { float i = floor(t), f = t - i; return mix(fract(sin(i * 12.9898) * 43758.5453), fract(sin((i + 1.0) * 12.9898) * 43758.5453), f * f * (3.0 - 2.0 * f)); }
+// a television: each shot has its own brightness and tint, held for a second or three and cut hard, with movement inside it
+vec3 tvLight(float t) { float shot = floor(t * 0.45 + beat(t * 0.3)), a = fract(sin(shot * 78.233) * 43758.5453), b = fract(a * 57.3); return mix(vec3(0.42, 0.62, 1.0), vec3(0.85, 0.80, 0.95), b * b) * (0.25 + 0.75 * a) * (0.75 + 0.5 * beat(t * 5.0)) * TV_LIGHT; }
+// a fire: low in the room, never still
+vec3 fireLight(float t, float up) { float f = 0.55 + 0.3 * beat(t * 6.0) + 0.25 * beat(t * 13.0) - 0.2 * beat(t * 1.7); return vec3(1.0, 0.42, 0.12) * f * mix(1.15, 0.45, clamp(up, 0.0, 1.0)) * FIRE_LIGHT; }
+const float NIGHT_ROOM = 1.7;   // how bright a lit room is after dark (port/tune/shaders.conf)
 uniform vec3 camPos;
 varying vec2 vUV;
 varying vec3 vNormal;
@@ -60,6 +76,8 @@ varying vec3 vRel;   // port-only: from the eye (glsl2gd.mjs eyeRelative)
 varying vec2 vFoot; // height above the building's foot, its seed
 // how deep the building runs behind this wall, + 1 in metres, packed as uv2.y's integer part (0 = not known): shop rooms skip shallow ones
 varying float vRoomD;
+// a pane too near a corner to show a room (geo/buildings.hpp CORNER_CLEAR): the wall round the corner shows its own, and two false rooms cannot meet
+bool paneClosed() { return vRoomD > 99.5; }
 // facade-material.ts:63
 #if PAGE_ARRAY > 0
 // (2026-12-09) a page set's glass looks, by layer: the layer rides in color.a, PAGE_STRIDE a step (facadePagesMaterial)
@@ -624,7 +642,8 @@ void fragment() {
 #endif
     float fresnel = f0 + (1.0 - f0) * pow(1.0 - cosine, 5.0);
     float shopP = 0.0, paneY = 9.0;
-    float shopIMk = 0.0;   // how much of the pane is a traced shop interior (render/shop-interiors.ts)
+    float shopIMk = 0.0;   // how much of the pane is a photographed room (shop-interiors.gdshaderinc)
+    vec3 imLamp = vec3(0.0), imDay = vec3(0.0), imTint = vec3(1.0);   // what its lamps give, what its window gives
 
 #if FACADE_DETAIL > 0
     // each pane a touch off the plane of the next, so neighbours reflect different bits of sky (real glazing is never coplanar)
@@ -676,8 +695,7 @@ void fragment() {
       // below the pavement, so its shop windows stood above G_SHOP_H and got sheers)
       float paneH = vFoot.x + wc.y - vWorld.y; paneY = paneH;
       float cellH = abs(wdet) > 1e-14 ? length((wpy * wux.x - wpx * wuy.x) / wdet) / G_ATLAS.y : 0.0;
-      float shopLow = step(0.5, kindInt) * step(kindInt, 1.5) * max(1.0 - step(G_SHOP_H, paneH), step(SHOP_CELL_H, cellH) * (1.0 - step(G_SHOP_H + SHOP_SLOPE_H, paneH)));
-      shopLow = max(shopLow, 1.0 - step(G_SHOP_H, paneH));
+      float shopLow = step(0.5, kindInt) * step(kindInt, 1.5) * shopCell(gcell) * (1.0 - step(G_SHOP_H + SHOP_SLOPE_H, paneH));   // (it was every pane near the pavement: flats' and offices' ground floors were all shops)
       cover_l *= 1.0 - shopLow;
       vec3 room = interior * (1.0 + glassMix.w);
 #if FACADE_DETAIL > 1
@@ -687,7 +705,7 @@ void fragment() {
         vec3 rm = roomMap(view, n, paneU, vec2(wf.x, pv), winR) * behind * 2.4;
         // after dark the room is lit or not as a whole; by day it is the daylight behind the glass
         rm *= mix(1.0, 0.45, night * (1.0 - step(0.58, fract(winR * 23.7))));
-        room = mix(room, rm * mix(vec3(1.0), glassTint, 0.5), IM_AMT * (1.0 - shopLow));
+        room = mix(room, rm * mix(vec3(1.0), glassTint, 0.5), IM_AMT * (1.0 - shopLow) * step(fract(winR * 41.3), OFFICE_ROOMS) * (paneClosed() || (vRoomD < 0.5 && abs(n.x) < abs(n.z)) ? 0.0 : 1.0));   // (a landmark's wall does not know its corners: only its two opposite sides have rooms)
       }
 #endif
       interior = mix(room, dress * behind, cover_l);
@@ -695,13 +713,9 @@ void fragment() {
       // now and then an upper window is someone's flat: a traced home room behind it (render/shop-interiors.ts shopUpper)
       // (and on tinted or coated glass, an office: the odd pane whose blinds are up); a tall cell at the base is a hall's glass
       if (shopLow < 0.5 && kindInt > 0.5 && kindInt < 1.5 && abs(n.y) < 0.4) {
-        bool hall = cellH >= SHOP_HALL_CELL && paneH - 0.5 * cellH < SHOP_HALL_BASE;
-        vec4 su = hall ? shopHall(view, n, vFoot.x, wc) : shopUpper(view, n, wc, 1.0 - wf.y, cellH * G_ART, winR, gcode >= 0.0);
-        if (hall) su.rgb *= gcode < 0.0 ? vec3(1.0) : mix(vec3(1.0), glassTint, 0.3);
-        if (su.w > 0.0) {
-          interior = mix(interior, su.rgb * mix(SHOP_GAIN + SHOP_DAY_IN * behind, vec3(1.0), night), su.w);
-          shopIMk = su.w;
-        }
+        bool hall = fract(winR * 29.7) < HALL_ROOMS && cellH >= SHOP_HALL_CELL && paneH - 0.5 * cellH < SHOP_HALL_BASE;
+        vec3 sd; vec4 su; if (hall) su = shopHall(view, n, vFoot.x, wc, sd); else su = shopUpper(view, n, wc, 1.0 - wf.y, cellH * G_ART, winR, gcode >= 0.0, sd);
+        if (su.w > 0.0) { imLamp = su.rgb; imDay = sd; imTint = gcode < 0.0 ? vec3(1.0) : mix(vec3(1.0), glassTint, 0.3); shopIMk = su.w; }
       }
 #endif
       // a shop window: a lit shop behind (its back and sides, goods along the bottom of the display) and the street in the glass
@@ -713,14 +727,16 @@ void fragment() {
         float gm = fNoise(vec2(wf.x * 16.0, sv * 7.0) + winR * 40.0);
         float band_l = (1.0 - smoothstep(SHOP_GOODS_TOP - 0.06, SHOP_GOODS_TOP, sv)) * smoothstep(0.2, 0.28, sv);
         shopRoom = mix(shopRoom, gc * (0.35 + 0.65 * gm) * SHOP_LIGHT * (SHOP_LIGHT_AMT + 0.25), band_l * SHOP_GOODS);
+        if (paneClosed()) {   // a display with its back board up, lit from over the glass, and the goods in front
+          vec3 board = mix(vec3(0.62, 0.56, 0.47), 0.22 + 0.16 * cos(6.2832 * (fract(winR * 5.17) + vec3(0.0, 0.3, 0.6))), step(0.45, fract(winR * 9.7)));
+          shopRoom = mix(board * (0.45 + 0.75 * smoothstep(0.1, 0.95, sv)), gc * (0.35 + 0.65 * gm), band_l * SHOP_GOODS) * (SHOP_LIGHT * SHOP_LIGHT_AMT + behind * 0.4);
+        }
         interior = shopRoom * (gcode < 0.0 ? vec3(1.0) : mix(vec3(1.0), glassTint, 0.3));
 #if SHOP_IM > 0
         // (a hall where the building is deep enough for one, else a shop room)
-        vec4 si = cellH >= SHOP_HALL_CELL ? shopHall(view, n, vFoot.x, wc) : vec4(0.0);
-        if (si.w <= 0.0) si = shopInterior(view, n, vFoot.x, wc);
-        vec3 im = si.rgb * mix(SHOP_GAIN + SHOP_DAY_IN * behind, vec3(1.0), night);
-        interior = mix(interior, im * (gcode < 0.0 ? vec3(1.0) : mix(vec3(1.0), glassTint, 0.3)), si.w);
-        shopIMk = si.w;
+        vec3 sd = vec3(0.0); vec4 si = vec4(0.0); if (cellH >= SHOP_HALL_CELL) si = shopHall(view, n, vFoot.x, wc, sd);
+        if (si.w <= 0.0) si = shopInterior(view, n, vFoot.x, wc, sd);
+        imLamp = si.rgb; imDay = sd; imTint = gcode < 0.0 ? vec3(1.0) : mix(vec3(1.0), glassTint, 0.3); shopIMk = si.w;
 #endif
         vec3 street = SHOP_REFL * (mix(groundColour, skyColour, 0.5) + sunColour * 0.3);
         sky = mix(street, sky, smoothstep(0.15, 0.6, reflected.y));
@@ -754,8 +770,17 @@ void fragment() {
       float r = fract(sin(dot(cell, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
       float on = step(0.58, r) * night * (1.0 - shopIMk);
       vec3 warm = vec3(1.0, 0.85, 0.60) * (0.5 + 0.5 * fract(r * 7.3));
-      vec3 lamp = tr_warm(fract(r * 5.7)) * (0.22 + 0.5 * fract(r * 11.3)); inL = mix(inL, lamp * (0.35 + 0.65 * tr_lin(interior * 2.2)) * (1.0 - 0.45 * smoothstep(0.5, 1.0, abs(wf.x - 0.5) * 2.0)), on * (1.0 - shopP));
+      vec3 lamp = tr_warm(fract(r * 5.7)) * (0.16 + 0.34 * fract(r * 11.3)) * NIGHT_ROOM;
+      // now and then the only light in a room is a television's, or a fire's
+      float who = fract(winR * 83.3); vec3 glim = vec3(0.0);
+      if (who < TV_SHARE) glim = tvLight(TIME + winR * 500.0) * NIGHT_ROOM; else if (who > 1.0 - FIRE_SHARE) glim = fireLight(TIME + winR * 500.0, kindInt > 0.5 ? 1.0 - wf.y : wf.y) * NIGHT_ROOM;
+      if (glim.r > 0.0) { lamp = glim; on = night * (1.0 - shopIMk); }
+      inL = mix(inL, lamp * (0.12 + 1.1 * tr_lin(interior * 1.5)) * (1.0 - 0.45 * smoothstep(0.5, 1.0, abs(wf.x - 0.5) * 2.0)), on * (1.0 - shopP));
     }
+#if SHOP_IM > 0
+    // a photographed room carries its own light: its lamps as painted at this exposure, its window by the daylight on this face
+    if (shopIMk > 0.0) inL = mix(inL, (imLamp * tr_unexpose + imDay * (tr_ambient(vWorld, n) * SHOP_DAY_SKY + tr_sun * max(dot(n, tr_sunDir), 0.0) * SHOP_DAY_SUN)) * imTint, shopIMk);
+#endif
     lit = tr_pane(vWorld, n, nj, toEye, inL, tgl, max(f0, 0.085));
   } else {
     // The tint mask: alpha says how much of the building's palette colour multiplies this pixel.

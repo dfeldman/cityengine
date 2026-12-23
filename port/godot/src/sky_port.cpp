@@ -1,3 +1,4 @@
+#include "tune.hpp"
 #include "engine/trace.hpp"
 #include "sky_port.h"
 #include "quality.h"
@@ -22,19 +23,19 @@ using namespace geo::daylight;
 
 namespace {
 // ---- tunables (the Godot-lit things only: cars, people, GLB trees; every ported shader lights itself) ----
-constexpr float AMBIENT_SKY_MIX = 0.70f;      // ambient = mix(groundColour, skyColour, this): the hemispheric light the TS shaders average to
-constexpr float AMBIENT_ENERGY = 1.0f;
-constexpr float SUN_ENERGY = 1.0f;            // x the largest component of sunColour (the colour is normalised into 0..1)
+TUNE(float, AMBIENT_SKY_MIX, 0.70f);      // ambient = mix(groundColour, skyColour, this): the hemispheric light the TS shaders average to
+TUNE(float, AMBIENT_ENERGY, 1.0f);
+TUNE(float, SUN_ENERGY, 1.0f);            // x the largest component of sunColour (the colour is normalised into 0..1)
 // Sun shadow map (a Godot-side addition: web Medium has NONE, its shadows are baked multiply polygons, shadows.ts). Mobile-sized.
-constexpr int   SHADOW_SPLITS = 2;            // PSSM 2 splits
-constexpr float SHADOW_MAX_DIST = 140.0f;     // m: the street the rider is in
-constexpr float SHADOW_SPLIT1 = 0.30f;
-constexpr float SHADOW_BIAS = 0.05f, SHADOW_NORMAL_BIAS = 1.2f, SHADOW_BLUR = 1.0f;
-constexpr int   SHADOW_ATLAS = 2048;
+TUNE(int, SHADOW_SPLITS, 2);            // PSSM 2 splits
+TUNE(float, SHADOW_MAX_DIST, 140.0f);     // m: the street the rider is in
+TUNE(float, SHADOW_SPLIT1, 0.30f);
+TUNE(float, SHADOW_BIAS, 0.05f); TUNE(float, SHADOW_NORMAL_BIAS, 1.2f); TUNE(float, SHADOW_BLUR, 1.0f);
+TUNE(int, SHADOW_ATLAS, 2048);
 // grade.ts: GRADE (with AO) and GRADE_NO_AO (exposure, saturation, contrast), FILM strengths; GRADE_LAYER sits under the Hud (layer 1)
 constexpr float GRADE_AO[3] = {1, 1.04f, 1.03f}, GRADE_NO_AO[3] = {1, 1.04f, 1.03f};
-constexpr float FILM_VIBRANCE = 0.05f, FILM_CURVE = 0.38f, FILM_SPLIT = 0.0f, FILM_VIGNETTE = 0.12f, FILM_GRAIN = 0.012f;
-constexpr int GRADE_LAYER = 0;
+TUNE(float, FILM_VIBRANCE, 0.05f); TUNE(float, FILM_CURVE, 0.38f); TUNE(float, FILM_SPLIT, 0.0f); TUNE(float, FILM_VIGNETTE, 0.12f); TUNE(float, FILM_GRAIN, 0.012f);
+TUNE(int, GRADE_LAYER, 0);
 // grade.ts:43 FRAGMENT, as written (vUV = SCREEN_UV, gl_FragCoord = FRAGCOORD, time = TIME)
 const char* GRADE_SHADER = R"(shader_type canvas_item;
 render_mode unshaded;

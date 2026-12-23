@@ -4,6 +4,7 @@
 // found by picking the scene's meshes) are the caller's: `ground(x, z)` is a template parameter (the golden and the C++ test pass terrain.heightAt + 0.15, which is what the TS
 // returns when no ground mesh answers). `seats` is optional as in the TS: with none there are no dishes on the tables.
 #pragma once
+#include "tune.hpp"
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -26,7 +27,7 @@ namespace terraces {
 using Rgb3 = Rgb;  // landmarks/models.hpp Rgb = V3
 
 /** cafe-diners.ts:30 a taken chair: where its seat is (the chair's foot point), and the way the chair faces */
-struct Seat { double x = 0, y = 0, z = 0, yaw = 0; };
+struct Seat { double x = 0, y = 0, z = 0, yaw = 0, tx = 0, ty = 0, tz = 0; };      // people: and the foot of its table
 
 // terraces.ts:26 mostly pale marble tops; the weave mostly natural rattan, some in a café's colour
 inline const Rgb3 TOP[3] = {{0.82, 0.81, 0.77}, {0.82, 0.81, 0.77}, {0.2, 0.2, 0.22}};
@@ -34,10 +35,10 @@ inline const Rgb3 WEAVE[13] = {{0.5, 0.36, 0.2}, {0.44, 0.3, 0.17}, {0.16, 0.24,
   {0.82, 0.78, 0.68}, {0.12, 0.12, 0.13}, {0.62, 0.16, 0.14}, {0.2, 0.36, 0.52}, {0.78, 0.62, 0.22}, {0.3, 0.45, 0.3},
   {0.55, 0.2, 0.35}, {0.9, 0.88, 0.84}};
 /** terraces.ts:41 the share of tables with somebody at them */
-constexpr double OCCUPANCY = 0.5;
+TUNE(double, OCCUPANCY, 0.5);
 /** :61 the chair seat's centre height; :63 the share of a taken table's chairs that are sat in */
-constexpr double SEAT_Y = 0.49;
-constexpr double CHAIR_TAKEN = 0.85;
+TUNE(double, SEAT_Y, 0.49);
+TUNE(double, CHAIR_TAKEN, 0.85);
 inline const Rgb3 CHINA = {0.94, 0.94, 0.92};
 inline const Rgb3 WINE = {0.42, 0.06, 0.1};
 inline const Rgb3 BEER = {0.86, 0.62, 0.18};
@@ -202,7 +203,7 @@ inline Result buildTerraces(const std::vector<const PackedBuilding*>& buildings,
       const double hh = std::fmod(jsSin(cx * 91.7 + cz * 47.3) * 43758.5453, 1.0);
       const double u = std::fabs(hh);
       if (u > CHAIR_TAKEN) return;
-      R.seats.push_back({cx, y, cz, yaw});
+      R.seats.push_back({cx, y, cz, yaw, tx, ty, tz});
       MeshBuilder dishPart;
       dish(dishPart, std::fmod(u / CHAIR_TAKEN * 7.13, 1.0));
       // :378 on the table, a hand's reach in from its edge toward the chair

@@ -1,3 +1,4 @@
+#include "tune.hpp"
 #include "trams_port.h"
 #include "quality.h"
 #include "look_port.h"
@@ -32,7 +33,7 @@ namespace gs = geo::sim;
 
 namespace cityport {
 namespace {
-constexpr int MAIN_LINE_MAX = 2;   // kinds 0 (main line) and 1 (metro) are drawn only when gq trams.mainLine is on
+TUNE(int, MAIN_LINE_MAX, 2);   // kinds 0 (main line) and 1 (metro) are drawn only when gq trams.mainLine is on
 
 const char* TRAM_SHADER = R"(shader_type spatial;
 render_mode cull_disabled;

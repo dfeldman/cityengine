@@ -6,6 +6,8 @@
 // Math.sign keeps NaN/zero, Math.round via jsnum.hpp, `%` = fmod, `^`/`>>>`/Math.imul are 32-bit, `||` treats 0/NaN
 // as falsy, `??` only null/undefined (std::optional).
 #pragma once
+#include "smoke_book.hpp"
+#include "tune.hpp"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -244,9 +246,9 @@ inline void skirt(MeshBuilder& out, const Ring& lower, const Ring& upper, double
 }
 
 // roofs.ts:238  ROOF MATERIAL: every roof surface is tagged, in the vertex alpha's integer part, with a roof kind.
-constexpr int ROOF_KIND_ZINC = 3, ROOF_KIND_SLATE = 4, ROOF_KIND_TILE = 5, ROOF_KIND_FLAT = 6;
-constexpr double ROOF_TILE_RED = 1.18;    // a roof whose r exceeds g by this ratio (and b by 1.3x) is clay tile
-constexpr double ROOF_SLATE_ODDS = 0.35;  // of the grey pitched roofs, the share that is slate rather than zinc
+TUNE(int, ROOF_KIND_ZINC, 3); TUNE(int, ROOF_KIND_SLATE, 4); TUNE(int, ROOF_KIND_TILE, 5); TUNE(int, ROOF_KIND_FLAT, 6);
+TUNE(double, ROOF_TILE_RED, 1.18);    // a roof whose r exceeds g by this ratio (and b by 1.3x) is clay tile
+TUNE(double, ROOF_SLATE_ODDS, 0.35);  // of the grey pitched roofs, the share that is slate rather than zinc
 // roofs.ts:241
 inline int roofKindOf(const Ring& ring, const RoofSpec& spec) {
   if (spec.shape == "flat" || spec.height < 0.3) return ROOF_KIND_FLAT;
@@ -472,8 +474,8 @@ inline std::vector<uint32_t> earcutRing(const Ring& ring) {
   return earcut(flat, {});
 }
 
-constexpr double KIND_WALL_PAGE = 0;
-constexpr double KIND_ATLAS_CELL = 1;
+TUNE(double, KIND_WALL_PAGE, 0);
+TUNE(double, KIND_ATLAS_CELL, 1);
 
 // roofs.ts:507  Where a roof's slope is, `yo` metres above the eaves: how far in from the wall it has come.
 struct SlopeRun { double run, rise; };
@@ -548,7 +550,7 @@ inline RoofscapeResult addRoofscape(MeshBuilder& out, const Ring& ring, const Ro
         const double along = ((j + 0.5) / pots - 0.5) * 0.7;
         cylinder(out, cx + w->ux * along, cz + w->uz * along, stackTop + 0.08, stackTop + 0.58, 0.125, pot);
       }
-      stacks.push_back({cx, cz, stackTop + 0.58});
+      stacks.push_back({cx, cz, stackTop + 0.58}); smokeAt(cx, stackTop + 0.58, cz);
     }
   }
 

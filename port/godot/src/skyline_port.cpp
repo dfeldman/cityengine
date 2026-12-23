@@ -1,4 +1,5 @@
 // skyline_port.cpp — see skyline_port.h. Counterpart: render/landmarks.ts constructor's skyline loop (skyMaterial, mesh) and placeSkyline; game.ts withRuntimeSkyline.
+#include "tune.hpp"
 #include "ground_port.h"  // first: the geo headers behind it (see layers_port.cpp)
 #include "skyline_port.h"
 #include "skyline_geo.h"
@@ -15,11 +16,11 @@ namespace cityport {
 using namespace godot;
 namespace {
 bool envOn(const char* n) { const char* v = std::getenv(n); return v && *v && std::string(v) != "0"; }
-constexpr double SKYLINE_PLACE_R = 800, SKYLINE_SINK = 3;  // landmarks.ts:969-973 (SKYLINE_R = 80 is the TS's own final radius: here R = frac x the far plane)
-constexpr double FAR_FRAC = 0.8;
-constexpr double SKYLINE_HAZE_MAX = 0.8;  // landmarks.ts:971 the most haze a stand-in takes, unless its entry says
-constexpr double SKYLINE_SWAP = 1300;     // landmarks.ts:975 within this many metres of a landmark the stand-in gives way to the landmark's own model
-constexpr double SKYLINE_FIT = 20;        // landmarks.ts:1272 build(mb, { hx: s.hx ?? 20, hz: s.hz ?? 20, height: s.heightM })
+TUNE(double, SKYLINE_PLACE_R, 800); TUNE(double, SKYLINE_SINK, 3);  // landmarks.ts:969-973 (SKYLINE_R = 80 is the TS's own final radius: here R = frac x the far plane)
+TUNE(double, FAR_FRAC, 0.8);
+TUNE(double, SKYLINE_HAZE_MAX, 0.8);  // landmarks.ts:971 the most haze a stand-in takes, unless its entry says
+TUNE(double, SKYLINE_SWAP, 1300);     // landmarks.ts:975 within this many metres of a landmark the stand-in gives way to the landmark's own model
+TUNE(double, SKYLINE_FIT, 20);        // landmarks.ts:1272 build(mb, { hx: s.hx ?? 20, hz: s.hz ?? 20, height: s.heightM })
 // landmarks.ts:989 skylineBoost: far landmarks drawn larger than true, 1x inside 1.5 km, 1.8x by 5 km
 double skylineBoost(double d) { return 1 + 0.8 * std::min(1.0, std::max(0.0, (d - 1500) / 3500)); }
 // landmarks.ts:1000 distanceToPlaced: how far a point is from a placed model's footprint rectangle (0 inside it)

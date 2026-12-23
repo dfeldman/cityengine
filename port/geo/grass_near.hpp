@@ -3,6 +3,7 @@
 // uniform vectors `setRange` sets, and the blade texture's drawing list (drawBladeTexture: the canvas calls, as text, for a native rasteriser). The shaders are already
 // translated (port/shaders); materials, textures and `update`'s per-frame uniforms (light, camera, mask origin, time) belong to the shell. `// grass-near.ts:<line>`.
 #pragma once
+#include "tune.hpp"
 #include <array>
 #include <cmath>
 #include <cstdint>
@@ -22,12 +23,12 @@ namespace GN {
 constexpr V4 cardH{0.045, 0.07, 0.16, 0.75}, shellH{0.04, 0.065, 0.07, 0.14};
 constexpr V4 cardW{0.16, 0.2, 0.3, 0.6}, wind{0, 0.15, 0.35, 0.8}, straw{0, 0.02, 0.22, 0.4};
 constexpr V4 aR0{1, 1, 14, 10}, aR1{1, 1, 20, 15}, aKeep{0, 0, 1, 0.31};
-constexpr double bIn0 = 10, bIn1 = 14, bR0 = 22, bR1 = 30, bKeep = 0.85;
-constexpr double shellRadius = 9;
-constexpr int shells = 8;
+TUNE(double, bIn0, 10); TUNE(double, bIn1, 14); TUNE(double, bR0, 22); TUNE(double, bR1, 30); TUNE(double, bKeep, 0.85);
+TUNE(double, shellRadius, 9);
+TUNE(int, shells, 8);
 constexpr V4 shellDens{180, 140, 90, 50};
 constexpr Quality high{8, 9, 1, 1}, medium{4, 6, 0.5, 0.6};
-constexpr double hmin = 0.35;
+TUNE(double, hmin, 0.35);
 }  // namespace GN
 
 struct Mesh { std::vector<double> positions, uvs; std::vector<uint32_t> indices; std::vector<float> instances; int matrixStride = 16; };

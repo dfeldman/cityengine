@@ -1,6 +1,7 @@
 // Port of src/city/carriageways.ts: where the carriageways are, bucketed, for "is this point in the road?" and
 // "which street's pavement is this on?".
 #pragma once
+#include "tune.hpp"
 #include <deque>
 #include <optional>
 #include <string>
@@ -17,11 +18,11 @@ struct CwSeg { double ax = 0, az = 0, bx = 0, bz = 0, half = 0, walk = 0, edge =
 struct CwNear { const CwSeg* s; double d, t, side; };
 
 // carriageways.ts:13
-constexpr double CW_CELL = 24;
+TUNE(double, CW_CELL, 24);
 // carriageways.ts:22 How far across a median the other carriageway of the SAME street is looked for
-constexpr double TWIN_REACH = 24;
+TUNE(double, TWIN_REACH, 24);
 // carriageways.ts:24 how far past the kerb line `toRoadside` stands a sign where the street has no pavement, metres
-constexpr double VERGE_OUT = 0.8;
+TUNE(double, VERGE_OUT, 0.8);
 
 struct CwPoint { double x, z; };
 

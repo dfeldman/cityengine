@@ -10,6 +10,7 @@
 // Not ported (TS side effects with no geometry): registerShopFront / dropShopFronts (shop-interiors.ts), the debugging arrays
 // (UNRECORDED, NO_ROOM, SIGN_SPOTS), `probe`, `stale()` rebuilds (the caller decides), lookFor (LOOKS_ON is false in the port).
 #pragma once
+#include "tune.hpp"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -476,16 +477,16 @@ inline std::array<V2, 4> quadUV(const Cell& c) { return {V2{c.u0, c.v1}, V2{c.u1
 
 // ---------------------------------------------------------------------------------------------------------------- constants
 // signs.ts:86
-constexpr double PAGE = 2048, PAGE_H = 2048, CELL_W = 256, CELL_H = 64;
-constexpr int INVENTED = 400;
-constexpr double REPEAT = 450;
+TUNE(double, PAGE, 2048); TUNE(double, PAGE_H, 2048); TUNE(double, CELL_W, 256); TUNE(double, CELL_H, 64);
+TUNE(int, INVENTED, 400);
+TUNE(double, REPEAT, 450);
 inline Tint BOARD(const std::string& kind) {  // signs.ts:107
   if (kind == "culture") return {0.16, 0.20, 0.34};
   if (kind == "food") return {0.42, 0.13, 0.12};
   if (kind == "service") return {0.16, 0.28, 0.26};
   return {0.14, 0.16, 0.18};
 }
-constexpr int PER_TILE = 48;  // signs.ts:389
+TUNE(int, PER_TILE, 48);  // signs.ts:389
 // signs.ts:324 by trade, how often each lettering
 inline const std::vector<int>& BY_KIND(const std::string& k) {
   static const std::vector<int> food{0, 0, 0, 1, 1, 2, 3, 5, 5, 6, 7}, shop{0, 1, 2, 2, 3, 4, 4, 5, 6, 7, 7}, culture{1, 1, 3, 3, 4, 5, 7}, service{2, 4, 4, 6, 7, 7, 7};
@@ -514,7 +515,7 @@ inline Look frenchSign(const std::string& name, const std::string& kind) {
   const auto& tc = c[(h >> 8) % c.size()];
   return {std::to_string(l[h % l.size()]) + "|" + name, tc.first, tc.second};
 }
-constexpr double SIGN_STANDOFF = 0.45, PLATE_STANDOFF = 0.12, CONTRAST_LUM = 0.5;  // signs.ts:1500
+TUNE(double, SIGN_STANDOFF, 0.45); TUNE(double, PLATE_STANDOFF, 0.12); TUNE(double, CONTRAST_LUM, 0.5);  // signs.ts:1500
 // signs.ts:1504
 inline double contrastInk(const Tint& tint, double own) {
   if (own != 0) return own;
@@ -538,12 +539,12 @@ inline Tint hexColour(const std::string& h) {  // Color3.FromHexString
 }
 
 // ---------------------------------------------------------------------------------------------------------------- atlases
-constexpr double PLAQUE_PAGE = 2048, PLAQUE_W = 256, PLAQUE_H = 128;  // signs.ts:666
+TUNE(double, PLAQUE_PAGE, 2048); TUNE(double, PLAQUE_W, 256); TUNE(double, PLAQUE_H, 128);  // signs.ts:666
 inline const Tint PLAQUE_BLUE{0x1f / 255.0, 0x4c / 255.0, 0x9a / 255.0};
-constexpr double WAY_W = 512, WAY_H = 128;  // signs.ts:716
-constexpr double WORD_PAGE_W = 4096, WORD_PAGE_H = 2048, WORD_W = 128, WORD_H = 256, BLADE_GAP = 12;  // signs.ts:884
-constexpr double PLATE_PAGE = 3072, PLATE_W = 384, PLATE_H = 96;  // signs.ts:1048
-constexpr double BLADE_PAGE = 2048, BLADE_W = 512, BLADE_H = 128;  // signs.ts:1172
+TUNE(double, WAY_W, 512); TUNE(double, WAY_H, 128);  // signs.ts:716
+TUNE(double, WORD_PAGE_W, 4096); TUNE(double, WORD_PAGE_H, 2048); TUNE(double, WORD_W, 128); TUNE(double, WORD_H, 256); TUNE(double, BLADE_GAP, 12);  // signs.ts:884
+TUNE(double, PLATE_PAGE, 3072); TUNE(double, PLATE_W, 384); TUNE(double, PLATE_H, 96);  // signs.ts:1048
+TUNE(double, BLADE_PAGE, 2048); TUNE(double, BLADE_W, 512); TUNE(double, BLADE_H, 128);  // signs.ts:1172
 inline TextAtlas shopAtlas() { return TextAtlas(Draw::Shop, PAGE, PAGE_H, CELL_W, CELL_H, 8, {0.96, 0.95, 0.92}, true); }  // signs.ts:461
 inline TextAtlas wayfindingAtlas() { return TextAtlas(Draw::Wayfinding, 2048, 1024, WAY_W, WAY_H, 3, {0.12, 0.28, 0.62}, true); }  // signs.ts:747
 inline TextAtlas plaqueAtlas() { return TextAtlas(Draw::Plaque, PLAQUE_PAGE, PLAQUE_PAGE, PLAQUE_W, PLAQUE_H, 4, {0.96, 0.95, 0.92}, true); }  // signs.ts:752
