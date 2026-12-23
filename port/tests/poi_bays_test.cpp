@@ -14,7 +14,11 @@
 #endif
 namespace pb = geo::poi_bays;
 
-static pois::Index places(const std::string& p) { pois::Index i; i.parse(slurp(p)); return i; }
+static pois::Index places(const std::string& p) { pois::Index i; i.parse(slurp(p));
+#ifndef BASE
+  if (p.find("san-francisco") != std::string::npos && !std::getenv("BARE_NAMES")) shop_names_sf::christen(i);   // (as signs_port.cpp)
+#endif
+  return i; }
 
 /** the junctions that carry street names (game.ts:1250, as signs_test.cpp) */
 static const std::vector<sg::SignedJunction>& junctionsOf(const std::string& id) {

@@ -48,3 +48,12 @@ Tick when seen right in a picture. Pictures: build/live/owner/*.webp (on the Mac
 - [ ] E7 Posters: many SF posters and billboards are really funny and must NOT be replaced; the Paris ones are not as good (posters: new art for Paris, only additions in SF)
 - [ ] E8 Posters and billboards, a lot of variety as in murals and graffiti; no ad twice within about 300 m: words stay (the jokes are good, type is ours), the simple drawn symbols and cartoon people give way to FLUX pictures; example: the Philharmik poster in San Francisco (posters)
 - [ ] C6 San Francisco shops with bare names (cleaners, restaurant, barber shop, laundry, realty): better, more interesting ones as in Paris (names)
+
+## F. Found in the 19 tour films (list with places: build/live/notes/films.md)
+- [ ] F1 City missing, flat grass on Seine, Eiffel-Louvre, Right Bank tours: check in a normal ride whether tiles are only late (main)
+- [ ] F2 Sausalito 37.84656,-122.47838: rider sunk under a white slab, stopped
+- [ ] F3 Longchamp 48.85831,2.24588: flat green structure fills the view; canal 48.87836,2.37065: flat dark green wedge
+- [ ] F4 Tour on rail tracks and inside a station, 48.8827,2.3553 to 48.8807,2.3543
+- [ ] F5 Camera in walls: Geary underpass 37.78501,-122.43147; Palace of Fine Arts 37.80201,-122.44816; also trees and trucks
+- [ ] F6 Mount Sutro 37.75696,-122.45756: torn brown shards in the ground
+- [x] F7 Flat purple/orange lines across roads: no fault, the ribbons of the turn choices (seen in canal-8)

@@ -108,6 +108,7 @@ void SignsBuilder::init(const geo::CityData& cd, geo::City& city, const std::str
     try { m.places.parse(geo::cityReadFile(root + "/port/assets/poi/" + cd.city + ".bin")); } catch (const std::exception&) {}
     if (m.places.empty()) try { m.places.parse(geo::cityReadFile(root + "/public/cities/" + cd.city + "/pois.bin")); } catch (const std::exception&) {}
     if (!m.places.empty() && std::fabs(m.places.originLat - cd.index["origin"]["lat"].n) + std::fabs(m.places.originLon - cd.index["origin"]["lon"].n) > 1e-7) m.places = geo::pois::Index();  // another bake's frame
+    if (m.reg.roadPaint != "paris" && !m.places.empty()) { const int n = geo::shop_names_sf::christen(m.places); if (m.debug) std::fprintf(stderr, "[signs] %d places with only their trade for a name got one\n", n); }
     if (m.debug) std::fprintf(stderr, "[signs] %zu real places (assets/poi, else pois.bin)\n", m.places.count);
   }
   m.fronts.init(m.places, m.reg.roadPaint == "paris", m.reg.palettes);

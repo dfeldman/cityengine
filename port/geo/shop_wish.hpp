@@ -34,6 +34,7 @@ struct Sign {
   double hood = 0, valance = 0, tall = 0, marquee = 0;   // Cloth: on the front of a deep awning that stands so far out (hood);   // the name on the awning's hanging edge, so high; a tall blade up the wall to here (over the building's foot); a theatre's lit canopy, so far out
 };
 struct Span {
+  std::string han;  // a made-up name in Chinese characters (shop_names_sf.hpp), written beside the Latin one by sign_scripts.hpp
   double t0 = 0, t1 = 0; const void* who = nullptr;   // who null: an empty shop, or one the style guessed
   int bays = 1; bool shut = false; int room = -1; std::string trade, kind; uint32_t seed = 0;   // shopfront.hpp: closed for good; the room behind the glass
   double head = 0, band = 0, top = 0, out = 0; Sign sign;       // over the building's foot: the glass ends, the ground storey ends; how far the fascia stands off the wall

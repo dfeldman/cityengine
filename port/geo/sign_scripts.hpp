@@ -31,7 +31,15 @@ inline const Lib& lib() {
     for (const char* c : {"paris-centre", "san-francisco"}) for (const Json& e : j["cities"][c].a) L.at[c][{(long)e.a[0].n, (long)e.a[1].n}] = (int)e.a[2].n;
     L.ok = true; } catch (const std::exception&) {} }); return L;
 }
+/** characters put together from those on the page (a made-up Chinatown name); empty if one is not there */
+inline const Line* made(const std::string& t) {
+  static std::mutex m; static std::map<std::string, Line> all; const std::lock_guard<std::mutex> g(m); if (const auto i = all.find(t); i != all.end()) return i->second.q.empty() ? nullptr : &i->second;
+  static const std::map<std::string, std::pair<Quad, double>> chars = [] { std::map<std::string, std::pair<Quad, double>> c; for (const Line& l : lib().lines) if (l.lang == "zh" && l.text.size() == 3 * l.q.size()) for (size_t i = 0; i < l.q.size(); i++) { Quad q = l.q[i]; const double adv = l.wide / (double)l.q.size(); q.left -= adv * (double)i; c.insert({l.text.substr(3 * i, 3), {q, adv}}); } return c; }();
+  Line l; l.lang = "zh"; l.text = t; l.wide = 0; for (size_t i = 0; i + 3 <= t.size(); i += 3) { const auto c = chars.find(t.substr(i, 3)); if (c == chars.end()) { l.q.clear(); break; } Quad q = c->second.first; q.left += l.wide; l.wide += c->second.second; l.q.push_back(q); }
+  const Line& r = all[t] = l; return r.q.empty() ? nullptr : &r;
+}
 inline const Line* of(const shop_wish::Span& s) {
+  if (!s.han.empty() && !s.shut && s.sign.shape != shop_wish::Sign::None && s.sign.hw >= .5 && lib().ok) if (const Line* l = made(s.han)) return l;
   if (!s.who || s.shut || s.sign.shape == shop_wish::Sign::None || s.sign.hw < .5) return nullptr; const Lib& L = lib(); if (!L.ok) return nullptr; const auto c = L.at.find(where().city); if (c == L.at.end()) return nullptr;
   const auto& p = *(const pois::Poi*)s.who; const auto it = c->second.find({std::lround(p.x * 100), std::lround(p.z * 100)}); if (it == c->second.end() || it->second < 0 || it->second >= (int)L.lines.size()) return nullptr; const Line& l = L.lines[(size_t)it->second]; return l.q.empty() ? nullptr : &l;
 }

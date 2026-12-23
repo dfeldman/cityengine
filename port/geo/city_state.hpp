@@ -497,7 +497,7 @@ class City {
     if (!quayWalls.empty()) waterWalls.reset(new WallGround(quayWalls, WATER_WALL_LAND));
     // game.ts:655 the sandy beaches' coastline and the beach face it gives the ground (the elevation data has the sand 3 m over the sea at the waterline),
     // and the seabed off those beaches held under the sea (game.ts:662 seaShore: beach-surf.ts seaClamp, the data's offshore sandbars)
-    if (auto ramp = beachsurf::shoreFromIndex(index)) terrain->setShore(std::move(ramp));
+    if (auto ramp = shoreland::fromIndex(index).all) terrain->setShore(std::move(ramp));  // (shore_land.hpp: and the dry land over the sea)
     // RIVER_CLAMP (city.ts:2592): inside a river's outline the ground is held RIVER_CLAMP under the sheet, except on a quay wall's land side
     {
       std::vector<size_t> riv;

@@ -36,6 +36,7 @@
 #include "poi_bays.hpp"
 #include "poi_fronts.hpp"
 #include "pois.hpp"
+#include "shop_names_sf.hpp"
 #include "tile.hpp"
 #include "wall_taken.hpp"
 
@@ -1174,8 +1175,13 @@ struct Signs {
     for (const SignedJunction& j : junctions) junctionsIn[jsNumberToString(std::floor(j.at.x / TILE)) + "," + jsNumberToString(std::floor(j.at.z / TILE))].push_back(j);
   }
 
+  /** San Francisco: a name for the front nobody knows (shop_names_sf.hpp) */
+  static shop_names_sf::Name inventedAt(const pois::Index& ix, double x, double z, const std::string& trade, const std::string& label) {
+    static const bool off = std::getenv("BARE_NAMES") != nullptr; if (off) return {label, ""};   // (as before, to compare)
+    return shop_names_sf::nameAt(ix.originLat - z / 110990, ix.originLon + x / (111320 * std::cos(ix.originLat * 0.017453292519943295)), trade, label);
+  }
   /** the shops of a decided building's walls: who hangs what (shop_signs.hpp draws them), and the count */
-  static void hangSpans(const PackedBuilding& b, const std::vector<DrawnWall>& walls, bool french, Result& R, Counts& c, int& placed) {
+  static void hangSpans(const PackedBuilding& b, const std::vector<DrawnWall>& walls, bool french, Result& R, Counts& c, int& placed, const pois::Index* ix = nullptr) {
     std::string painted; int blanks = 0;
     for (const DrawnWall& w : walls) {
       const Frame f = wallFrame(w);
@@ -1183,8 +1189,9 @@ struct Signs {
         shop_wish::Span s = w.spans[i]; const pois::Poi* p = static_cast<const pois::Poi*>(s.who); c.bays += s.bays;
         std::string name; bool named = false;
         if (s.shut) { c.bayShut += s.bays; if (shop_wish::chance(s.seed, 51) < poi_bays::LET) name = french ? "À louer" : "For Lease"; }
-        else if (p) { name = p->name; named = p->source != 8; (named ? c.bayShop : c.bayTrade)++; c.bayJoined += s.bays - 1; c.onBay++; c.bySource[(size_t)std::min(8, p->source)]++; }
-        else { c.bayPlain += s.bays; for (const auto& k : poi_bays::kinds(french)) if (k.trade == s.trade) name = k.labels[(size_t)(shop_wish::chance(s.seed, 52) * (double)k.labels.size()) % k.labels.size()]; }
+        else if (p) { name = p->shown(); s.han = p->han; named = p->source != 8; (named ? c.bayShop : c.bayTrade)++; c.bayJoined += s.bays - 1; c.onBay++; c.bySource[(size_t)std::min(8, p->source)]++; }
+        else { c.bayPlain += s.bays; for (const auto& k : poi_bays::kinds(french)) if (k.trade == s.trade) name = k.labels[(size_t)(shop_wish::chance(s.seed, 52) * (double)k.labels.size()) % k.labels.size()];
+          if (!french && ix && !name.empty()) { const double t = (s.t0 + s.t1) / 2; const auto n = inventedAt(*ix, w.ax + f.ux * t, w.az + f.uz * t, s.trade, name); name = n.text; s.han = n.han; } }
         for (const PlateAt& q : R.plates) {  // a street name plate on this fascia: the sign gives way
           const double t = (q.x - w.ax) * f.ux + (q.z - w.az) * f.uz; if (q.building != b.id || q.nx * f.nx + q.nz * f.nz < 0.99 || t + 0.6 < s.t0 || t - 0.6 > s.t1) continue;
           double a = s.sign.t - s.sign.hw, e = s.sign.t + s.sign.hw; if (t < (s.t0 + s.t1) / 2) a = std::max(a, t + 0.6); else e = std::min(e, t - 0.6);
@@ -1407,12 +1414,13 @@ struct Signs {
         at = Settled{Spot{w.ax + f.ux * slot->t, w.az + f.uz * slot->t, f.nx, f.nz, slot->width, own->building, 0, 0}, *slot};
       } else at = settle(*got0->w, got0->t, std::min(3.2, got0->w->len * 0.8), own->building);
       if (!at) continue;
-      const Look look = french ? frenchSign(poi->name, poi->kind) : Look{poi->name, BOARD(poi->kind), 0};
+      const std::string shown = filed ? filed->shown() : poi->name;
+      const Look look = french ? frenchSign(shown, poi->kind) : Look{shown, BOARD(poi->kind), 0};
       const std::optional<Cell> cell = A.shops.acquire(look.key, k);
       if (!cell) continue;
       signed_.insert(at->spot.building);
       board(pages.on(cell->page), at->spot, look.tint, cell->u0, cell->v0, 0, at->slot.y, look.ink, real ? (double)LOW_BOARD : 0.42, real ? (double)LOW_OUT : (double)SIGN_STANDOFF);
-      Hung h; if (real) h.hh = LOW_BOARD; h.spot = at->spot; h.wall = got0->w; h.slot = at->slot; h.name = poi->name; h.tint = look.tint; h.ink = look.ink; h.ground = got0->w->base;
+      Hung h; if (real) h.hh = LOW_BOARD; h.spot = at->spot; h.wall = got0->w; h.slot = at->slot; h.name = shown; h.tint = look.tint; h.ink = look.ink; h.ground = got0->w->base;
       h.fascia = at->slot.y - got0->w->base; h.kind = poi->kind; h.real = true;
       if (filed) { h.trade = filed->trade; h.oldWay = true; spoken.insert(filed); c.fallback++; }
       hung.push_back(h);
@@ -1429,7 +1437,7 @@ struct Signs {
         const std::vector<DrawnWall>* walls = wallsOf(b.id);
         bool any = false; if (walls) for (const DrawnWall& w : *walls) any = any || !w.spans.empty();
         const auto guessed = [&] { const FacadePlan* pl = planOf(b.id); return pl && pl->ground == "shopfront" && !(pl->dress && pl->dress->shops == "none"); };
-        if (walls && !walls->empty() && (*walls)[0].decided) { if (any) signed_.insert(b.id); if (hungFor.insert(b.id).second) hangSpans(b, *walls, french, R, c, placed); continue; }  // (a building on a tile's edge can be in two tiles' lists)
+        if (walls && !walls->empty() && (*walls)[0].decided) { if (any) signed_.insert(b.id); if (hungFor.insert(b.id).second) hangSpans(b, *walls, french, R, c, placed, near.places); continue; }  // (a building on a tile's edge can be in two tiles' lists)
         const bool guess = guessed();
         if (!guess && !any) continue;
         if (!walls) { if (waitFor.insert(b.id).second) c.unrecorded++; continue; }
@@ -1450,7 +1458,7 @@ struct Signs {
         if (!signed_.count(b.id)) c.bayNobody += (int)bays.size();  // a building with shop windows and no known shop
         static const std::vector<const pois::Poi*> noneShut;
         const auto sh = shutAt.find(b.id);
-        for (const poi_bays::Fill& f : poi_bays::fill(bays, french, sh == shutAt.end() ? noneShut : sh->second, POI_CLAIM.maxLot + POI_CLAIM.wallSlack)) {
+        for (poi_bays::Fill f : poi_bays::fill(bays, french, sh == shutAt.end() ? noneShut : sh->second, POI_CLAIM.maxLot + POI_CLAIM.wallSlack)) {
           const int n = (int)(f.bay1 - f.bay0 + 1);
           if (f.what == poi_bays::Fill::Joined) { c.bayJoined += n; continue; }
           const auto room = [&](const std::string& name, double t0, double t1) {
@@ -1481,6 +1489,7 @@ struct Signs {
           const std::optional<BoardSlot> slot = fasciaSlot(w, at - width / 2 - 0.1, at + width / 2 + 0.1, extra, R.plates);
           if (!slot || std::fabs(slot->t - at) > POI_CLAIM.maxSlide) { c.noRoom++; continue; }
           const std::string kind = pois::kindOf(f.trade);
+          if (!french && !shut && near.places) f.label = inventedAt(*near.places, (y0.x + y1.x) / 2, (y0.z + y1.z) / 2, f.trade, f.label).text;
           Look look = french ? frenchSign(f.label, kind) : Look{f.label, BOARD(kind), 0};
           // (the same word in other colours at the next place: by where it is)
           if (!shut) { const auto& cs = COLOURS(kind); const auto& tc = cs[(size_t)(poi_bays::chance(y0.x, y0.z, 8) * (double)cs.size()) % cs.size()]; look.tint = tc.first; look.ink = tc.second; }
