@@ -50,3 +50,13 @@ Matters more for us than for them: they show the rider only here, we show him th
 - [ ] Docks: grey metal posts, rounded, scuffed, small green lamp on top. (Ours: Velib' and Bay Wheels stations.)
 - [ ] Ground: six-sided concrete pavers with worn edges and dark joints, granite kerb with grain; leaves heaped in the gutter.
 - [ ] Behind: dark brick, each brick its own tone, brick teeth under the cornice, pale window arches, iron fence with spear tips and real shadows.
+
+## Plain modern block with a row of shops (the owner: good bollards, shops of different colours in one building)
+- [ ] One plain pale concrete building, FOUR shopfronts, each its own whole: a blue curved awning with matching blue blade sign (pharmacy); an all-red front, frames, door and sign band in one red (burgers); an empty shop, white board RETAIL SPACE AVAILABLE, the glass covered inside with brown card and COMING SOON; a closed one with a grey roller shutter, small tags sprayed on it, four little lamps over the sign.
+- [ ] So: colour belongs to the shop, not to the building. The building stays quiet and the shops carry the colour. In Paris: painted wooden fronts (dark green, wine red, navy, black, cream), some pale stone.
+- [ ] Share of shops: some empty (A LOUER, BAIL A CEDER / FOR LEASE), some being fitted out, some shuttered, more at night and on Sundays.
+- [ ] Shelves right behind the glass, low, full of small coloured packets, with posters stuck on: reads at once as a pharmacy. A small green plant either side of a door.
+- [ ] Bollards: plain brushed steel posts, 1 m high, 1.5 m apart, in a row across the square, each with a highlight and a sharp long shadow. They may not exist in reality; they give rhythm and depth. Ours may be placed freely too where a square is empty.
+- [ ] Ground: big pale concrete slabs with thin joints, each slab its own tone, dark damp stains across joints, dots of old chewing gum; then a band of tan stone, then smaller grey slabs: three pavings in one view.
+- [ ] The rider's own shadow with the bike falls ahead on the ground; lamp and sign shadows too.
+- [ ] Four pigeons, one of them brown, pecking 10 m off; a chalk board at the door; a person standing with a bag looking at a phone.
