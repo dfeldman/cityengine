@@ -30,6 +30,32 @@ def turn(kind, many):   # one of `many` places on this machine
             try: fcntl.flock(h, fcntl.LOCK_EX | fcntl.LOCK_NB); return h
             except OSError: h.close()
         time.sleep(0.05)
+FAR = os.environ.get('CC_FAR', '').split(); FAR_JOBS = 10; FAR_WAIT = 900   # another machine that takes compiling (tools/far-cc.sh): the ssh command that reaches it, how many files at once, seconds before we give up on it
+def far(text, flags, to):
+    """compile the preprocessed text there; False: no place there, or it failed: then it is done here, which also shows the real errors"""
+    if not FAR or prog or '-march=native' in flags: return False
+    down = os.path.join(C, 'far.down')   # it did not answer a short while ago
+    if os.path.exists(down) and time.time() - os.path.getmtime(down) < 60: return False
+    h = None
+    for k in range(FAR_JOBS):
+        h = open(os.path.join(C, 'far%d' % k), 'w')
+        try: fcntl.flock(h, fcntl.LOCK_EX | fcntl.LOCK_NB); break
+        except OSError: h.close(); h = None
+    if not h: return False
+    keep, skip = [], False
+    for x in flags[1:]:
+        if skip: skip = False; continue
+        if x in ('-I', '-isystem', '-include', '-D', '-U', '-iquote'): skip = True; continue
+        if x == '-c' or x in src or x.startswith(('-I', '-D', '-U', '-isystem')): continue
+        keep.append(x)
+    if any(' ' in x or "'" in x or '"' in x for x in keep): return False
+    lang = 'cpp-output' if src[0].endswith('.c') else 'c++-cpp-output'
+    try: r = subprocess.run(FAR + [os.path.basename(flags[0]), lang] + keep, input=text, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=FAR_WAIT); code, o = r.returncode, r.stdout
+    except subprocess.TimeoutExpired: code, o = 255, b''
+    h.close()
+    if code == 255: open(down, 'w').close()
+    if code or o[:4] != b'\x7fELF': return False
+    open(to + '.t', 'wb').write(o); os.replace(to + '.t', to); return True
 place = turn('pre', JOBS)   # (several builds at once: their preprocessors would pile up)
 pp = subprocess.run([x for x in clean if x != '-c' and x not in libs] + ['-E'] + (['-MD', '-MF', dep, '-MT', out] if dep else []), stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
 place.close()
@@ -39,6 +65,7 @@ f = os.path.join(C, hashlib.sha1(key + b''.join(hashlib.sha1(open(x, 'rb').read(
 with open(f + '.lock', 'w') as l:   # someone else may be on the same file: wait for theirs
     fcntl.flock(l, fcntl.LOCK_EX)
     if os.path.exists(f): shutil.copyfile(f, out); prog and os.chmod(out, 0o755); os.utime(f); sys.exit(0)
+    if far(pp.stdout, clean, f): shutil.copyfile(f, out); sys.exit(0)
     slot = None
     while slot is None:
         for k in range(JOBS if room() >= ROOM else 1):

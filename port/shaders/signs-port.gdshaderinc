@@ -49,7 +49,7 @@ const float SIGN_PAGE = 2048.0;    // the glyph page (px)
 vec3 shopSignLit() {
   float c = floor(-vInk - 1.0 + 0.5), mode = floor(c / 262144.0); c -= mode * 262144.0;
   vec3 light = tr_lin(vec3(floor(c / 4096.0), floor(mod(c, 4096.0) / 64.0), mod(c, 64.0)) / 63.0);
-  bool word = mode == 1.0 || mode == 2.0 || (mode == 5.0 && fwidth(vUV.x) + fwidth(vUV.y) > 4e-6);
+  bool word = mode == 1.0 || mode == 2.0 || mode == 8.0 || (mode == 5.0 && fwidth(vUV.x) + fwidth(vUV.y) > 4e-6);
   float t = 1.0;
   if (word) { float px = length(fwidth(vUV)) * SIGN_PAGE, w = clamp(px * 0.4, 0.14, 0.5); t = smoothstep(0.5 - w, 0.5 + w, texture(glyphs, vUV).r); if (t < (c > 0.5 ? 0.03 : 0.5)) discard; }   // (cut out: a letter's box laid the board's colour over its neighbour)
   // dusk: each comes on at its own moment
@@ -57,7 +57,14 @@ vec3 shopSignLit() {
   if (mode == 5.0 || mode == 6.0) if (fract(vNum * 57.3) < SIGN_FLICKER) on *= step(0.35, fract(sin(floor(TIME * 17.0) * 12.9898 + vNum * 78.0) * 43758.5)) * 0.8 + 0.2;
   vec3 col = tr_lin(vTint), base = mode == 5.0 ? mix(col, vec3(0.75), 0.45) : col; if (word && c > 0.5) base = mix(light, base, t);   // (a letter's soft edge runs into the board's colour, which it carries)
   vec3 fn = normalize(cross(dFdy(tW), dFdx(tW))); if (dot(fn, tr_eye - tW) < 0.0) fn = -fn; vec3 v = normalize(tr_eye - tW);
-  vec3 lit = tr_lit(tr_mat(base, mode == 5.0 ? 0.15 : 0.42), tW, fn, fn, v);
+  // wear: a third of the signs are old: paint bleached and thin in spots, rain marks down from the top; what was painted on a wall is always old
+  float old = mode == 8.0 ? 1.0 : smoothstep(0.66, 1.0, fract(vNum * 31.7)) * 0.7, rough = mode == 5.0 ? 0.15 : 0.42;
+  if (old > 0.0 && mode != 5.0 && mode != 7.0) {
+    vec2 wq = vec2(dot(tW.xz, normalize(vec2(-fn.z, fn.x) + 1e-5)), tW.y); float bl = tr_noise(wq * 3.1 + vNum * 50.0) * 0.6 + tr_noise(wq * 11.0) * 0.4, run = tr_noise(vec2(wq.x * 9.0, wq.y * 0.7 + vNum * 20.0));
+    if (mode == 8.0 && bl * 0.75 + tr_noise(wq * 37.0) * 0.25 < 0.36) discard;   // (the wall shows through)
+    base = mix(base, vec3(dot(base, vec3(0.333))) * 0.8 + 0.06, old * 0.34 * bl) * (1.0 - old * 0.30 * smoothstep(0.5, 0.85, run)); rough = mix(rough, 0.85, old);
+  }
+  vec3 lit = tr_lit(tr_mat(base, rough), tW, fn, fn, v);
   float edge = 1.0 - 0.35 * dot(vUV, vUV);
   if (mode == 5.0) lit = lit * (1.0 - 0.9 * on) + col * SIGN_TUBE_DAY * (1.0 - night) * tr_unexpose * 0.5 + on * tr_unexpose * SIGN_TUBE * t * mix(col, vec3(1.0), word ? 0.10 * smoothstep(0.75, 1.0, t) : 0.05);
   else if (mode == 6.0) lit += on * tr_unexpose * SIGN_HALO * light * exp(-2.2 * vUV.y * vUV.y) * (1.0 - 0.6 * vUV.x * vUV.x);

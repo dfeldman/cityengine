@@ -13,11 +13,13 @@
 #include "../../geo/shop_signs.hpp"
 #include "../../geo/prepare.hpp"
 #include "../../geo/ride/graph.hpp"
+#include "../../geo/ride/stairs.hpp"
 #include "../../geo/shop_interiors.hpp"
 
 #include <cstdio>
 #include <cstdlib>
 #include <deque>
+#include "lamp_glow.hpp"
 #include <mutex>
 #include <set>
 
@@ -329,12 +331,16 @@ void SignsBuilder::tile(const std::string& key, int tx, int tz, TileGround& out)
     }
   }
   // the shops the walls were built for (geo/shopfront.hpp): their signs and blades, each with its letters fitted to it (geo/shop_signs.hpp)
-  geo::MeshBuilder fascia;
-  if (m.letters) for (const auto& f : r.fascias) {
-    const geo::DrawnWall& w = *f.wall; const sg::Frame q = sg::wallFrame(w); const geo::shop_signs::Place at{w.ax, w.az, q.ux, q.uz, q.nx, q.nz, w.base}; geo::shop_signs::Rect box; const bool paris = m.reg.roadPaint == "paris";
-    geo::shop_signs::build(fascia, G, at, f.span, f.name, paris, box); geo::shop_signs::blade(fascia, G, at, f.span, f.name, paris, w.shopY0, box);
+  geo::MeshBuilder fascia, gleam;   // gleam: their light on the pavement after dark
+  const geo::letters::Glyphs& L = m.glyphsLm;   // (the landmarks' page has the most letterings)
+  if (m.letters && L.ok()) for (const auto& f : r.fascias) {
+    const geo::DrawnWall& w = *f.wall; const sg::Frame q = sg::wallFrame(w); const geo::shop_signs::Place at{w.ax, w.az, q.ux, q.uz, q.nx, q.nz, w.base, w.shopY0}; geo::shop_signs::Rect box; const bool paris = m.reg.roadPaint == "paris";
+    geo::shop_signs::build(fascia, L, at, f.span, f.name, paris, box); geo::shop_signs::blade(fascia, L, at, f.span, f.name, paris, w.shopY0, box); geo::shop_signs::extras(fascia, L, at, f.span, f.name, paris, box);
+    if (geo::glowWanted()) geo::shop_signs::gleam(gleam, at, f.span, hAt);
   }
-  if (!fascia.indices.empty()) looks.push_back({fmtInk(sg::Tint{1, 1, 1}, true), std::move(fascia)});
+  if (m.letters && L.ok()) for (const auto& f : r.painted) { const sg::Frame q = sg::wallFrame(*f.wall); geo::shop_signs::painted(fascia, L, {f.wall->ax, f.wall->az, q.ux, q.uz, q.nx, q.nz, f.wall->base, 0}, f.wall->len, f.wall->top - f.wall->base, f.name, f.seed); }
+  if (!gleam.indices.empty()) { Part g; g.name = "shops:gleam:" + key; g.mat = "lampGlow"; g.pri = 0; g.d = pack(gleam, false); out.parts.push_back(std::move(g)); }
+  if (!fascia.indices.empty()) looks.push_back({"shopLm:c", std::move(fascia)});
   long tris = 0;
   for (auto& l : looks) {
     geo::MeshBuilder& mb = l.second;

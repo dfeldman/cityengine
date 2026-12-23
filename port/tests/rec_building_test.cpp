@@ -21,7 +21,7 @@ int main(int argc, char** argv) {
   const AtlasManifest atlas = AtlasManifest::fromJson(Json::parse(readFile("public/facades/atlas.json")));
   // the planFacade records, by seed
   std::vector<Json> pfs = recLoad(file, "city/facade.ts:planFacade");
-  int N = 0, F = 0, viaPf = 0, viaDress = 0, balconyMismatch = 0, balconyMismatchWithDress = 0;
+  int N = 0, F = 0, viaPf = 0, viaDress = 0, balconyMismatch = 0, balconyMismatchWithDress = 0; long coded = 0;
   recEach(file, {"render/buildings.ts:buildBuilding"}, [&](const std::string&, const Json& rec) {
     N++;
     const Json& a = rec["args"];
@@ -133,7 +133,9 @@ int main(int argc, char** argv) {
       if (d.empty()) {  // U2 (recMbDiff leaves it out)
         const std::vector<double> w = recNums(rec["mb"][(size_t)0]["U2"]);
         if (w.size() != out.uvs2.size()) d = "U2 length want " + std::to_string(w.size()) + " got " + std::to_string(out.uvs2.size());
-        else for (size_t i = 0; i < w.size(); i++) if (!numEq(w[i], out.uvs2[i], 1e-9)) { d = "U2[" + std::to_string(i) + "] want " + jsNumberToString(w[i]) + " got " + jsNumberToString(out.uvs2[i]); break; }
+        // (port) the codes the recorded web version does not know, whole numbers on top of its value: the window's number and the closed corner (buildings.hpp WINDOW_CODE, CORNER_CODE)
+        else for (size_t i = 1; i < w.size(); i += 2) if (out.uvs2[i] >= CORNER_CODE) { double& v = out.uvs2[i]; v -= WINDOW_CODE * std::floor(v / WINDOW_CODE); if (v >= CORNER_CODE) v -= CORNER_CODE; coded++; }
+        if (d.empty()) for (size_t i = 0; i < w.size(); i++) if (!numEq(w[i], out.uvs2[i], 1e-9)) { d = "U2[" + std::to_string(i) + "] want " + jsNumberToString(w[i]) + " got " + jsNumberToString(out.uvs2[i]); break; }
       }
       if (!d.empty()) throw std::runtime_error(d);
     } catch (const std::exception& e) { err = e.what(); }

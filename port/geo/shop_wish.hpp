@@ -18,7 +18,7 @@ TUNE(double, VACANT_W, 6.5);       // m: such a front takes bays up to this
 TUNE(double, REACH_BAYS, 2.6);     // a place takes a bay at most so many bays from where it stands
 TUNE(double, OFF_WALL, 2.6);       // m: a wall this far off the building's line still has its shops (a set-back ground floor)
 
-struct Shop { double x = 0, z = 0, nx = 0, nz = 0, width = 5.5; const void* who = nullptr; std::string trade; int room = -1; bool shut = false; };  // x, z: on the wall; n: the wall's outward normal; who: the pois::Poi
+struct Shop { double x = 0, z = 0, nx = 0, nz = 0, width = 5.5; const void* who = nullptr; std::string trade, kind; int room = -1; bool shut = false; };  // x, z: on the wall; n: the wall's outward normal; who: the pois::Poi
 /** one building: its shops, the surest first; only: the survey has been here, so a bay no shop has is not one */
 struct Front { std::vector<Shop> shops; bool only = false, paris = false; uint32_t seed = 0; };
 
@@ -29,12 +29,13 @@ struct WallWish {
 };
 /** a shop's sign on its fascia: a flat thing d deep (0: letters alone on what is behind), its middle (t, y) along the wall and over the building's foot, half sizes */
 struct Sign {
-  enum Shape { None, Painted, Board, Round, Arch, Notch, Oval, Raised, Enamel, Glass, Lit, Brass, Neon } shape = None;
+  enum Shape { None, Painted, Board, Round, Arch, Notch, Oval, Raised, Enamel, Glass, Lit, Brass, Neon, Wall } shape = None;   // Wall: big letters painted on a blank wall
   double t = 0, y = 0, hw = 0, hh = 0, d = 0; std::array<double, 3> back{0.1, 0.1, 0.1}, rim{0.8, 0.7, 0.4}, ink{0.95, 0.93, 0.88}; int face = 7; bool glow = false, blade = false;
+  double valance = 0, tall = 0, marquee = 0;   // the name on the awning's hanging edge, so high; a tall blade up the wall to here (over the building's foot); a theatre's lit canopy, so far out
 };
 struct Span {
   double t0 = 0, t1 = 0; const void* who = nullptr;   // who null: an empty shop, or one the style guessed
-  int bays = 1; bool shut = false; int room = -1; std::string trade; uint32_t seed = 0;   // shopfront.hpp: closed for good; the room behind the glass
+  int bays = 1; bool shut = false; int room = -1; std::string trade, kind; uint32_t seed = 0;   // shopfront.hpp: closed for good; the room behind the glass
   double head = 0, band = 0, top = 0, out = 0; Sign sign;       // over the building's foot: the glass ends, the ground storey ends; how far the fascia stands off the wall
   std::array<double, 2> awning{0, 0};                 // lowest edge, how far out; 0: none
 };
@@ -98,7 +99,7 @@ inline std::vector<Span> spansOf(const WallWish& w, const std::vector<int>& own,
     if (k != NOBODY) {
       Span s; s.t0 = margin + (double)b * bayW; s.t1 = margin + (double)(e + 1) * bayW; s.bays = (int)(e + 1 - b);
       s.seed = w.seed * 31u + (uint32_t)b * 2654435761u; s.seed ^= s.seed >> 15;
-      if (k >= 0) { const WallWish::At& a = w.shops[(size_t)k]; s.who = a.who; if (a.shop) { s.trade = a.shop->trade; s.room = a.shop->room; s.shut = a.shop->shut; } }
+      if (k >= 0) { const WallWish::At& a = w.shops[(size_t)k]; s.who = a.who; if (a.shop) { s.trade = a.shop->trade; s.kind = a.shop->kind; s.room = a.shop->room; s.shut = a.shop->shut; } }
       out.push_back(s);
     }
     b = e + 1;

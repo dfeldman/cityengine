@@ -10,7 +10,7 @@ NAME is a folder of your own there (/scratch/ce/game/NAME: sources, build, games
 --only=geo/a.hpp,godot/src/b.cpp sends just those files (someone else's half-made edit then stays out); --no-build starts what is built."""
 import os, re, shlex, subprocess, sys, tempfile
 HOST = os.environ.get('ML1', 'ml1.internal'); R = '/scratch/ce/game'; TOOLS = '/scratch/ce/tools'; SH = R + '/share'
-JOBS = 9            # compilers at once over all callers
+JOBS = 5            # compilers at once on ml1 itself, over all callers; ten more run on builder.internal (FAR)
 NEED_MB = 2600       # graphics memory that must be free for one more game
 IDLE_MIN = 4         # a game nobody asked anything for that long is closed by the next caller who needs the place
 MAX_GAMES = 5        # open at once, over all folders
@@ -50,11 +50,12 @@ def data(city):
         if os.path.isdir(f'{KITS}/assetkit/tools/{g}'): rsync(*J, f'{KITS}/assetkit/tools/{g}', f'{HOST}:{SH}/kits/assetkit/tools/')
     rsync('-aL', '--exclude=/public/img2glb/test*', f'{KITS}/assetkit/public', f'{HOST}:{SH}/kits/assetkit/'); rsync('-aL', f'{KITS}/avatarkit/public', f'{HOST}:{SH}/kits/avatarkit/'); rsync('-aL', f'{KITS}/avatarkit/src/body', f'{HOST}:{SH}/kits/avatarkit/src/')
     if city: rsync('-aL', f'{W}/public/cities/{city}', f'{HOST}:/scratch/ce/public/cities/')
-ENV = f'export PATH={TOOLS}/bin:$PATH CC_DIR={R}/cc CC_JOBS={JOBS} SOKOL_SHDC={TOOLS}/shdc/sokol-shdc ENGINE_KITS={SH}/kits'
+FAR = f'ssh -i {TOOLS}/builder_key -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=5 -o ServerAliveInterval=15 -o UserKnownHostsFile={TOOLS}/builder_known dfeldman@builder.internal'   # takes files to compile (tools/far-cc.sh, tools/cc.py)
+ENV = f'export CC_FAR="{FAR}" PATH={TOOLS}/bin:$PATH CC_DIR={R}/cc CC_JOBS={JOBS} SOKOL_SHDC={TOOLS}/shdc/sokol-shdc ENGINE_KITS={SH}/kits'
 def build():
     out = ssh(f'''{ENV}; cd {P} && mkdir -p build/traced && {TOOLS}/cmake/bin/cmake -S engine -B build/traced -DGL_SYS={TOOLS}/sys -DENGINE_NOREPO=ON -DCMAKE_C_COMPILER={TOOLS}/bin/clang -DCMAKE_CXX_COMPILER={TOOLS}/bin/clang++ > build/cmake.txt 2>&1 || {{ tail -20 build/cmake.txt; exit 1; }}
 printf '#!/bin/sh\\nexec {P}/build/traced/cityride --repo={D} "$@"\\n' > build/traced/run && chmod +x build/traced/run
-s=$(date +%s); nice make -C build/traced -j {JOBS} > build/make.txt 2>&1; r=$?; grep -E "error|undefined|Error " build/make.txt | head -12; [ $r = 0 ] && echo "built in $(( $(date +%s) - s )) s"; python3 engine/tools/bake_shaders.py | tail -4; exit $r''', check=False)
+s=$(date +%s); nice make -C build/traced -j {JOBS + 10} > build/make.txt 2>&1; r=$?; grep -E "error|undefined|Error " build/make.txt | head -12; [ $r = 0 ] && echo "built in $(( $(date +%s) - s )) s"; python3 engine/tools/bake_shaders.py | tail -4; exit $r''', check=False)
     if 'built in' not in out: sys.exit('the build failed')
 # runs there: the games of all folders, told by their program's place; nothing else on the box is looked at, let alone touched
 BOX = r"""

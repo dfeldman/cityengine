@@ -708,6 +708,7 @@ float laceKeep(vec2 uv) {
 
 #include "./clipped-leaves.gdshaderinc"   // what clipped hedges and topiary are made of, and loose bushes
 #include "./flower-bed.gdshaderinc"
+#include "./lawn.gdshaderinc"
 #include "./landmark-surface.gdshaderinc"   // what the custom buildings are made of
 #include "./louvre-stone.gdshaderinc"   // the Louvre's carved stone
 
@@ -765,7 +766,9 @@ void fragment() {
   bool bed = sid > 16.5 && sid < 17.5 && vUV.x < -29.0; if (bed) { fb_look(vColour.rgb, vUV, vWorld, n, v, gx_, gy_, bayer4(FRAGCOORD.xy), m, nb); kind = 9; }
   bool palace = sid > 0.5 && sid < 1.5 && vUV.x < -5000.0;   // the Louvre's own carving (louvre())
   bool carved = sid > 0.5 && sid < 1.5 && vUV.x < -900.0 && vUV.x > -5000.0; if (carved) { lmFace(n, gx_, gy_, ux_, uy_, bend_); lr_look(vColour.rgb, n, v, gx_, gy_, ux_, uy_, m, lean); kind = 1; }   // ... and the carved one of paris_louvre_rich.hpp
-  if (!clipped && !bed && !carved && marine < 0.5 && !palace && (land || sid > 0.5)) { lmFace(n, gx_, gy_, ux_, uy_, bend_); kind = lmLook(sid, vColour.rgb, land, stone > 0.5, gx_, gy_, m, lean); }
+  bool turf = land && sid < 0.5 && n.y > 0.8 && vColour.g > 0.24 && vColour.g < 0.62 && vColour.r > 0.5 * vColour.g && vColour.r < 0.85 * vColour.g && vColour.b < 0.66 * vColour.g;   // a landmark's own lawn
+  if (turf) { vec3 thru; vec3 keep_ = tr_lin(vColour.rgb); lw_look(1.0, vColour.rgb, vWorld, n, v, gx_, gy_, lw_dither(FRAGCOORD.xy), m, nb, thru); m.alb = mix(m.alb, keep_, 0.15); kind = 9; }
+  if (!turf && !clipped && !bed && !carved && marine < 0.5 && !palace && (land || sid > 0.5)) { lmFace(n, gx_, gy_, ux_, uy_, bend_); kind = lmLook(sid, vColour.rgb, land, stone > 0.5, gx_, gy_, m, lean); }
   if (kind == 1) { nb = normalize(n + lT * lean.x + lB * lean.y); polish = m.coat; m.coat = 0.0; }
   else if (kind == 0) {   // planting, rock, mosaics, nets, boats, the Louvre: as the builders' library has them
     vec3 base = sid > 0.5 ? surfaceLook(vColour.rgb, n, sid, gEmit, gBump) : marine > 0.5 ? marineLook(vColour.rgb, n, vUV.y) : vColour.rgb;
@@ -774,9 +777,9 @@ void fragment() {
   }
   bool beams = vUV.x < -6900.0 && vUV.x > -7200.0 && (sid < 0.5 || sid > 1.5);   // a builder that sets its own floodlights (geo/landmarks/floodlights.hpp): how strong in uv.y, how white in uv.x
   if (beams && flood > 0.5 && night > 0.0) m.shine += m.alb * mix(vec3(1.0, 0.76, 0.46), vec3(1.0, 0.90, 0.74), clamp((-vUV.x - 7000.0) / 100.0, 0.0, 1.0)) * (LM_FLOOD * vUV.y * (1.0 - 0.8 * abs(n.y)) * (0.55 + 0.45 * max(dot(nb, v), 0.0)) * smoothstep(0.6, 1.0, night)) * tr_unexpose;
-  else if (flood > 0.5 && night > 0.0) m.shine += m.alb * vec3(1.0, 0.76, 0.46) * (lmFlood(sid < 0.5 || palace || carved, (1.0 - abs(n.y)) * (0.55 + 0.45 * max(dot(nb, v), 0.0)) * (carved ? lr_lamps(n, nb, m.ao) : 1.0)) * smoothstep(0.6, 1.0, night)) * tr_unexpose;   // monuments are floodlit
+  else if (flood > 0.5 && night > 0.0 && !turf) m.shine += m.alb * vec3(1.0, 0.76, 0.46) * (lmFlood(sid < 0.5 || palace || carved, (1.0 - abs(n.y)) * (0.55 + 0.45 * max(dot(nb, v), 0.0)) * (carved ? lr_lamps(n, nb, m.ao) : 1.0)) * smoothstep(0.6, 1.0, night)) * tr_unexpose;   // monuments are floodlit
   vec3 lit;
-  if (kind > 1 && !clipped && !bed) { vec3 fr; float framed; lit = lmGlass(vColour.rgb, kind == 3, v, night, fr, framed); if (framed > 0.003) { m.alb = fr; m.rough = 0.5; m.shine = vec3(0.0); lit = mix(lit, tr_lit(m, vWorld, n, n, v), framed); } }
+  if (kind > 1 && !clipped && !bed && !turf) { vec3 fr; float framed; lit = lmGlass(vColour.rgb, kind == 3, v, night, fr, framed); if (framed > 0.003) { m.alb = fr; m.rough = 0.5; m.shine = vec3(0.0); lit = mix(lit, tr_lit(m, vWorld, n, n, v), framed); } }
   else { lit = tr_lit(m, vWorld, n, nb, v); if (polish > 0.02) { float F = polish * (0.05 + 0.95 * pow(1.0 - max(dot(n, v), 0.0), 5.0)); vec3 np = normalize(mix(n, nb, 0.15)), r = reflect(-v, np); if (dot(r, n) < 0.02) r = normalize(r + n * (0.04 - dot(r, n))); lit = lit * (1.0 - F) + tr_mirror(vWorld + n * 0.15, r) * F; } }
   if (tMir > 0.003) { vec3 r = reflect(-v, tMirN); if (dot(r, n) < 0.02) r = normalize(r + n * (0.04 - dot(r, n))); lit += tMir * tMirC * tr_mirror(vWorld + n * 0.15, r); }
   lit = mix(lit, tr_show(vColour.rgb) * mix(1.0, EMIT_GAIN_BULB, night), vColour.a * (0.35 + 0.65 * night));   // a lamp head, a headlight, a signal

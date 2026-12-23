@@ -29,7 +29,7 @@ inline void material(const Ref<ShaderMaterial>& m) {
   m->set_shader(sh);
   const geo::daylight::State& s = lk::state();
   m->set_shader_parameter("night", (float)s.NIGHT);
-  m->set_shader_parameter("fogDensity", (float)s.d.fogDensity);
+  m->set_shader_parameter("fogDensity", (float)s.d.fogDensity); m->set_shader_parameter("wetness", (float)s.WETNESS);
 }
 /** the lamps within LAMP_NEAR of the rider go to the traced light (engine: the nearest MAX_LAMPS shine on things). Called each frame, works when the rider has moved or tiles came */
 TUNE(double, LAMP_NEAR, 170); TUNE(float, LAMP_REACH, 27); TUNE(float, LAMP_POWER, 2.6f);   // x its colour, over the square of the distance

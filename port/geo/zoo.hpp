@@ -16,10 +16,12 @@
 
 namespace geo {
 namespace zoo {
-TUNE(double, LOAD, 1200); TUNE(double, DRAW, 700); TUNE(double, FADE, 0.7); TUNE(double, POST_EVERY, 3); TUNE(double, FENCE_H, 1.9); TUNE(double, MESH_EVERY, 3); TUNE(double, MESH_H, 3.6); TUNE(double, MESH_ALPHA, 0.28); TUNE(double, ROCK_FOOT, 0.85); TUNE(double, DRESS_EDGE, 1.5); TUNE(double, DRESS_GAP, 0.6); TUNE(double, ROCK_CLEAR, 0.5); TUNE(double, SET_OFF, 0.5); TUNE(double, WADE, 0.8);
+TUNE(double, HELD_MAX, 3); TUNE(double, LOAD, 1200); TUNE(double, DRAW, 700); TUNE(double, FADE, 0.7); TUNE(double, POST_EVERY, 3); TUNE(double, FENCE_H, 1.9); TUNE(double, MESH_EVERY, 3); TUNE(double, MESH_H, 3.6); TUNE(double, MESH_ALPHA, 0.28); TUNE(double, ROCK_FOOT, 0.85); TUNE(double, DRESS_EDGE, 1.5); TUNE(double, DRESS_GAP, 0.6); TUNE(double, ROCK_CLEAR, 0.5); TUNE(double, SET_OFF, 0.5); TUNE(double, WADE, 0.8);
 constexpr double RAILS[3] = {0.55, 1.15, 1.8}, WOOD[3] = {0.42, 0.31, 0.2}, STEEL[3] = {0.2, 0.22, 0.2}, ROCK_H[2] = {1.3, 3.0}, SHRUB_H[2] = {0.9, 2.2};
 /** PORT-ONLY: deer on the hills across the Golden Gate (the TS has none outside Paris). The game turns them on; the golden test keeps to the TS's herds */
 inline bool marinDeer = false;
+/** PORT-ONLY: an animal another one blocks gives up after HELD_MAX s and does something else; the TS's walks on the spot, for good when both block each other. The game turns it on */
+inline bool giveWay = false;
 inline const std::vector<Herd>& allHerds() {
   static const std::vector<Herd> all = [] {
     std::vector<Herd> h = herds(); if (!marinDeer) return h; struct At { const char* name; double lat, lon; };
@@ -42,7 +44,7 @@ inline double edgeDist(const Point& p, const std::vector<Point>& poly) { double 
 inline bool roomy(const Point& p, const std::vector<Point>& poly, double margin) { return inside(p, poly) && edgeDist(p, poly) > margin; }
 inline bool clearPath(const Point& a, const Point& b, const std::vector<Point>& poly, double margin) { const double n = std::ceil(dist(a, b)); for (int i = 1; i <= n; i++) { const Point p{a.x + ((b.x - a.x) * i) / n, a.z + ((b.z - a.z) * i) / n}; if (!inside(p, poly) || edgeDist(p, poly) < margin - 0.5) return false; } return true; }
 
-struct Beast { Clip clip = IDLE; int from = -1; double fade = 1, until = 0; bool walking = false; Point target, at; double heading = 0, size = 1, sink = 0, y = 0; double t[NCLIPS] = {}, rate[NCLIPS] = {1, 1, 1}; };
+struct Beast { Clip clip = IDLE; int from = -1; double fade = 1, until = 0; bool walking = false; Point target, at; double heading = 0, size = 1, sink = 0, y = 0, held = 0; double t[NCLIPS] = {}, rate[NCLIPS] = {1, 1, 1}; };
 struct Rock { double x, z, r, h, spin; std::string kind; };
 struct Pen { const Herd* herd; const Species* sp; std::vector<Point> poly; Point centre; std::vector<Beast> beasts; bool ready = false; Mulberry rand; std::vector<Rock> rocks, shrubs; double x0, x1, z0, z1; };
 struct Box { double sx, sy, sz, x, y, z, yaw, pitch; };   // a unit box: scaled, turned (yaw then pitch as RotationYawPitchRoll), placed
@@ -109,6 +111,7 @@ struct Zoo {
       for (const Beast& o : pen.beasts) if (&o != &b && dist(o.at, ahead) < sp.spacing / 2) { speed = 0; break; }
       const Point n{b.at.x + jsSin(b.heading) * speed * dt, b.at.z + jsCos(b.heading) * speed * dt};
       if (jsHypot({dx, dz}) < 1.5 || ((!roomy(n, pen.poly, sp.margin) || !fits(pen, n)) && speed > 0)) { b.walking = false; play(b, IDLE); b.until = time + 2 + pen.rand() * 4; } else b.at = n;
+      b.held = speed > 0 || std::fabs(turn) > SET_OFF ? 0 : b.held + dt; if (giveWay && b.held > HELD_MAX) { b.held = 0; b.walking = false; play(b, IDLE); b.until = time + 1 + pen.rand() * 5; }
       b.rate[WALK] = speed > 0 ? jsMax(0.3, speed / pace) : 0.35;
     } else if (time > b.until) next(pen, b);
     b.fade = jsMin(1, b.fade + dt / FADE); const double sink = sinkAt(pen, b.at); b.sink += jsMax(-WADE * dt, jsMin(WADE * dt, sink - b.sink)); b.y = rawHeightAt(b.at.x, b.at.z) - b.sink;

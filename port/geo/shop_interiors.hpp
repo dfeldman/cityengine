@@ -177,11 +177,11 @@ inline const std::vector<KindOdds>& kindsOf(Region r, const std::string& t) {
 /** a kind a shop's name gives away within a coarse trade; "" when it says nothing */
 inline std::string kindNamed(Region r, const std::string& trade, const std::string& name) {
   static const std::vector<std::pair<std::string, detail::Word>> all{
-    {"boutique", detail::W(LR"(coiff|barb(er|ier)|\bhair|\bsalon\b|\bnails?\b|onglerie|beaut|esth[ée]ti|\bspa\b)", "hair")}, {"boutique", detail::W(LR"(pressing|laverie|laund|blanchisserie|cleaners)", "laundry")},
+    {"boutique", detail::W(LR"(coiff|barb(er|ier)|\bhair|\bsalon\b|\bnails?\b|onglerie|beaut|esth[ée]ti|\bspa\b|skin ?care|\b(eye)?brows?\b|\blash|wellness|tatou|tattoo|massage)", "hair")}, {"boutique", detail::W(LR"(pressing|laverie|laund|blanchisserie|cleaners)", "laundry")},
     {"boutique", detail::W(LR"(quincaill|droguerie|bricol|serrur|cordonn|hardware|outils?\b|\btools?\b)", "hardware")}, {"boutique", detail::W(LR"(phone|mobile|t[ée]l[ée]com|\bsfr\b|informatique|computer|electron|wireless)", "phone")},
     {"boutique", detail::W(LR"(jouet|\btoys?\b|\bjeux\b|\bgames?\b)", "toys")}, {"boutique", detail::W(LR"(fleur|florist|flower|floral)", "florist")}, {"boutique", detail::W(LR"(thrift|vintage|friperie|goodwill|second ?hand)", "thrift")},
     {"boutique", detail::W(LR"(record|vinyl|disque)", "records")}, {"boutique", detail::W(LR"(d[ée]co\b|maison|\bhome\b|\bgifts?\b|cadeau|souvenir|concept|parfum|cosm[ée]ti|bougie)", "gifts")},
-    {"mode", detail::W(LR"(chauss|\bshoes?\b|bott(e|ier)|sneaker|soulier|footwear)", "shoes")}, {"mode", detail::W(LR"(bijou|joaill|jewel|diamant|diamond|\bor\b|\bgold\b|horlog|montre|\bwatch)", "jewels")},
+    {"mode", detail::W(LR"(chauss|\bshoes?\b|bott(e|ier)|sneaker|soulier|footwear|birkenstock|foot ?locker|minelli|\baldo\b|salamander|\bandr[ée]$|courir$)", "shoes")}, {"mode", detail::W(LR"(bijou|joaill|jewel|diamant|diamond|\bor\b|\bgold\b|horlog|montre|\bwatch)", "jewels")},
     {"epicerie", detail::W(LR"(boucher|charcut|butcher|triperie|volaill|\bviandes?\b|\bmeat)", "butcher")}, {"epicerie", detail::W(LR"(fromag|cr[èe]merie|cheese)", "cheese")}, {"epicerie", detail::W(LR"(poisson|mar[ée]e|seafood|\bfish)", "fish")},
     {"epicerie", detail::W(LR"(primeur|fruit|l[ée]gume|\bbio\b|produce|[ée]picerie)", "grocer")}, {"epicerie", detail::W(LR"(supermarch|march[ée]\b|\bcity\b|express|supermarket|\bfoods\b)", "supermarket")},
     {"cafe", detail::W(LR"(\bbar\b|\bpub\b|cocktail|\bclub\b)", "bar")}, {"coffee", detail::W(LR"(boba|\btea\b|bubble|\bmilk)", "boba")}, {"bakery", detail::W(LR"(sweet|candy|chocolat|ice cream|cream(ery)?\b|dessert|cake)", "sweets")}, {"books", detail::W(LR"(record|vinyl|music)", "records")},

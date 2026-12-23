@@ -138,6 +138,7 @@ class People:
         full = [w for w in t if len(w) > 1]
         if not 2 <= len(t) <= 4 or not full or len(full) > 3 or '&' in name: return False
         if WORDS.search(fold(name)) or any(c.isdigit() for c in name): return False
+        if t[0] in ('el', 'al', 'ben', 'bin', 'de', 'da', 'di', 'dos', 'van', 'von', 'ait') and len(t) >= 3 and (t[-1] in self.given or t[1] in self.given and not (set(t[1:]) & self.common)): return True   # (El ... Mohamed)
         if t[0] in SMALL or any(w in SMALL - {'de', 'du', 'd', 'da', 'a', 'o', 'n', 'l', 'le', 'la', 'el'} for w in t): return False
         return any(w in self.given for w in full) or len(full) >= 2 and any(w in self.rare for w in full) and not any(w in self.common for w in full)
 
@@ -226,13 +227,13 @@ LEGAL_LEFT = re.compile(r'(?i)\b(llc|inc|corp|bldg|operations|holdings|enterpris
 
 # which shop of its trade it is, for the room behind its glass (geo/shop_interiors.hpp, a kind of shop_rooms.hpp): the file's trade is then "trade/kind"; none: nobody said, a neutral room
 KIND_BD = [(r'CA10[17]|CA114|CA30[14]', 'grocer'), (r'CA108', 'grocer'), (r'CA109', 'butcher'), (r'CA110', 'fish'), (r'CA112', 'cheese'), (r'CA2|CA30[23]', 'supermarket'), (r'CB20[1-4]', 'shoes'), (r'CB30', 'jewels'), (r'CB', 'clothes'),
-           (r'SA20', 'hair'), (r'SA10[45]', 'laundry'), (r'CF10[12]|SA101|SA30[3-7]', 'hardware'), (r'CE40[2347]|CD30|SB303|SA512', 'phone'), (r'CE503', 'toys'), (r'CC202|CD|CE50[245]|CE105|CF103|SA30[12]|CE40[16]|CE20|CE508', 'gifts'), (r'CH403', 'cafe')]
-KIND_TAG = [(r'shop=butcher', 'butcher'), (r'shop=(cheese|dairy)', 'cheese'), (r'shop=(seafood|fishmonger)', 'fish'), (r'shop=(greengrocer|farm|health_food|deli|spices|pasta|frozen_food|organic)', 'grocer'), (r'shop=supermarket', 'supermarket'),
+           (r'SA20', 'hair'), (r'SA10[45]', 'laundry'), (r'CF10[12]|SA101|SA30[3-7]', 'hardware'), (r'CE40[2347]|CD30|SB303|SA512', 'phone'), (r'CE503', 'toys'), (r'CC202|CD|CE50[245]|CE105|CF103|SA30[12]|CE40[16]|CE20|CE508', 'gifts'), (r'CH403', 'cafe'), (r'SA408|CH501', 'theatre')]
+KIND_TAG = [(r'amenity=(cinema|theatre)', 'theatre'), (r'shop=butcher', 'butcher'), (r'shop=(cheese|dairy)', 'cheese'), (r'shop=(seafood|fishmonger)', 'fish'), (r'shop=(greengrocer|farm|health_food|deli|spices|pasta|frozen_food|organic)', 'grocer'), (r'shop=supermarket', 'supermarket'),
             (r'shop=(shoes)', 'shoes'), (r'shop=(jewel|watches)', 'jewels'), (r'shop=(second_hand|charity)', 'thrift'), (r'shop=(clothes|boutique|bag|leather|fashion|fashion_accessories)$', 'clothes'),
             (r'shop=(hairdresser|beauty|massage|tattoo)', 'hair'), (r'shop=(laundry|dry_cleaning)', 'laundry'), (r'shop=(hardware|doityourself|paint|locksmith|trade|electrical|shoe_repair)', 'hardware'), (r'shop=(mobile_phone|electronics|computer|telecommunication|hifi)', 'phone'),
             (r'shop=(toys|games|video_games|model)', 'toys'), (r'shop=(florist|garden_centre)', 'florist'), (r'shop=(music|records?)$', 'records'), (r'amenity=(bar|pub|nightclub)', 'bar'), (r'shop=(chocolate|confectionery|pastry)|amenity=ice_cream', 'sweets'),
             (r'shop=(gift|houseware|interior_decoration|furniture|craft|variety_store|perfumery|cosmetics|kitchen|bed|curtain|fabric|candles|art|frame|sports|bicycle|pet|e-cigarette|outdoor|lighting|antiques)$', 'gifts')]
-KIND_OF = {'grocer': 'epicerie corner', 'butcher': 'epicerie corner', 'fish': 'epicerie corner', 'cheese': 'epicerie corner', 'supermarket': 'epicerie corner', 'cafe': 'cafe', 'bar': 'cafe bar', 'sweets': 'bakery', 'records': 'books librairie boutique'}   # (the rest: of a boutique or a clothes shop)
+KIND_OF = {'theatre': 'hall-lobby', 'grocer': 'epicerie corner', 'butcher': 'epicerie corner', 'fish': 'epicerie corner', 'cheese': 'epicerie corner', 'supermarket': 'epicerie corner', 'cafe': 'cafe', 'bar': 'cafe bar', 'sweets': 'bakery', 'records': 'books librairie boutique'}   # (the rest: of a boutique or a clothes shop)
 NAMED = [(r'conserverie|sardin', ('epicerie', 'corner'), 'grocer'), (r'boucherie|charcuterie|triperie', ('epicerie', 'corner'), 'butcher'), (r'fromager', ('epicerie', 'corner'), 'cheese'), (r'poissonnerie', ('epicerie', 'corner'), 'fish'),
          (r'primeur', ('epicerie', 'corner'), 'grocer'), (r'coiffure|coiffeur|barber ?shop|hair salon|onglerie|nail (salon|spa|bar)', ('boutique', 'boutique'), 'hair'), (r'pressing|laverie', ('boutique', 'laundromat'), 'laundry'),
          (r'librairie|bookstore', ('librairie', 'books'), ''), (r'pharmacie|pharmacy', ('pharmacie', 'pharmacy'), ''), (r'fleuriste|florist', ('fleuriste', 'boutique'), 'florist'), (r'opticien|optometr', ('opticien', 'optician'), ''),

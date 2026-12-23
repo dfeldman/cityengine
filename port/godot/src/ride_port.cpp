@@ -61,6 +61,7 @@
 #include "shadows_port.h"
 #include "veg_port.h"
 #include "city_buildings.hpp"
+#include "city_helpers.hpp"   // withinRing
 #include "city_data.hpp"
 #include "tile_full.hpp"
 #include "game/loop.hpp"

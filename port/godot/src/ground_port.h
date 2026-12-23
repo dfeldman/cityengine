@@ -313,7 +313,7 @@ inline Kind classify(const std::string& name, const std::string& mat) {
   if (mat == "mosaics") return k;  // street-mosaics.ts: the pavement tiles (mosaics_port.cpp)
   if (mat == "flags") return k;  // flags.ts: the cloth (flags_port.cpp)
   if (startsWith(mat, "roadSign:")) return k;  // road-signs.ts: opaque plates and posts (alpha-tested atlas)
-  if (startsWith(mat, "shopSign:") || startsWith(mat, "lmSign:")) return k;  // signs.ts: boards, blades, plaques and plates, lettered (signs_port.cpp)
+  if (startsWith(mat, "shopSign:") || startsWith(mat, "shopLm:") || startsWith(mat, "lmSign:")) return k;  // signs.ts: boards, blades, plaques and plates, lettered (signs_port.cpp)
   if (mat == "lampGlow") { k.tag = "glow"; return k; }  // lamp-glow.ts: additive pools + halos after dark (lamp_port.h)
   if (mat == "cartoonStatic") {
     if (startsWith(name, "markings:")) { k.layer = true; k.lift = LIFT_MARKINGS; k.pri = PRI_MARK; return k; }
@@ -1027,7 +1027,7 @@ struct GroundBuilder {
     try { people.tile(key, tx, tz, out); } catch (const std::exception& e) { out.error += std::string(" people ") + key + ": " + e.what(); }
     try { entertainers.tile(key, tx, tz, out); } catch (const std::exception& e) { out.error += std::string(" entertainers ") + key + ": " + e.what(); }
     LMS("entertainers");
-    try { const size_t n0 = out.parts.size(); signs.tile(key, tx, tz, out); if (out.parts.size() > n0) need(out, SignsBuilder::atlasKey(), SignsBuilder::atlasPath()); } catch (const std::exception& e) { out.error += std::string(" signs ") + key + ": " + e.what(); }
+    try { const size_t n0 = out.parts.size(); signs.tile(key, tx, tz, out); if (out.parts.size() > n0) need(out, SignsBuilder::atlasKey(), SignsBuilder::atlasPath()); for (size_t i = n0; i < out.parts.size(); i++) if (startsWith(out.parts[i].mat, "shopLm:")) { need(out, SignsBuilder::atlasKeyLm(), SignsBuilder::atlasPathLm()); break; } } catch (const std::exception& e) { out.error += std::string(" signs ") + key + ": " + e.what(); }
     LMS("signs");
     try { const size_t n0 = out.parts.size(); quick.tile(key, out); for (size_t i = n0; i < out.parts.size(); i++) if (out.parts[i].mat == "metroSign") { need(out, "metrosign", "/port/assets/metrosign.png", true); break; } } catch (const std::exception& e) { out.error += std::string(" quickmarks ") + key + ": " + e.what(); }
     LMS("quickmarks");
@@ -1212,6 +1212,10 @@ struct GroundMats {
       m->set_shader_parameter("ink", Vector3(1, 1, 1));
       m->set_shader_parameter("range", (float)gq::cfg().signRange);
       { const size_t c = p.mat.find(':', 7); if (c != std::string::npos) m->set_shader_parameter("cut", (float)std::atof(p.mat.c_str() + c + 1)); }  // "lmSign:<c|n>:<cut m>" landmarks.ts signCut
+      look(m);
+    } else if (startsWith(p.mat, "shopLm:")) {  // the drawn shopfronts' signs (geo/shop_signs.hpp): the same shader on the landmarks' glyph page, which has more letterings
+      m->set_shader(shaderRaw("signs-port", "unshaded, cull_back, depth_draw_opaque, fog_disabled"));
+      m->set_shader_parameter("glyphs", texOf(SignsBuilder::atlasKeyLm())); m->set_shader_parameter("ink", Vector3(1, 1, 1)); m->set_shader_parameter("range", (float)gq::cfg().signRange);
       look(m);
     } else if (startsWith(p.mat, "shopSign:")) {  // signs.ts: the board's tint and the lettering's ink (shaders/port/signs-port.gdshaderinc; signs_port.cpp)
       const bool cull = p.mat.back() == 'c';

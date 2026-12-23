@@ -14,7 +14,7 @@
 namespace gp {
 namespace l3 = geo::letters3d; namespace ls = geo::letter_signs;
 namespace {
-TUNE(double, FLAT_MIN, 0.55);     // a landmark's flat name gets depth from this cap height on (metres)
+TUNE(double, FLAT_MIN, 0.9);     // a landmark's flat name gets depth from this cap height on (metres)
 TUNE(double, FLAT_DEPTH, 0.13);   // its depth, share of the cap height
 TUNE(double, FLAT_GLOW, 1.0);
 bool on() { static const bool v = !std::getenv("GP_NOLETTERS"); return v; }
@@ -53,7 +53,7 @@ struct LettersBuilder::Impl {
     bool any = false; int i = 0;
     for (const geo::Json& p : r.j["parts"].a) {
       ls::Report q; const bool ok = ls::part(p, h, r.x, r.z, ls::num(p, "face", r.face), [&](double x, double z) { return city->terrain->heightAt(x, z); }, mb, q); any = any || ok;
-      if (logOn()) std::fprintf(stderr, "[letters] %s #%d %s '%s' %s x=%.2f y=%.2f z=%.2f over_street=%.1f gap=%.2f rough=%.2f face=%.0f tris=%zu\n", r.name.c_str(), i, q.kind.c_str(), q.text.c_str(), ok ? "placed" : "NO-HOST", q.x, q.y, q.z, q.y - city->terrain->heightAt(q.x, q.z), q.gap, q.rough, ls::num(p, "face", r.face), mb.indices.size() / 3);
+      if (logOn()) std::fprintf(stderr, "[letters] %s #%d %s '%s' %s x=%.2f y=%.2f z=%.2f over_street=%.1f gap=%.2f rough=%.2f face=%.0f tris=%zu hold=%.2f over=%.1f\n", r.name.c_str(), i, q.kind.c_str(), q.text.c_str(), ok ? "placed" : "NO-HOST", q.x, q.y, q.z, q.y - city->terrain->heightAt(q.x, q.z), q.gap, q.rough, ls::num(p, "face", r.face), mb.indices.size() / 3, q.hold, q.over);
       i++;
     }
     return any;

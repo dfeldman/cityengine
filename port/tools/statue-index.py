@@ -7,6 +7,7 @@ Copy of downloads, not a bake stage. Run:  python3 port/tools/statue-index.py [a
 import json, os, shutil, sys
 kit = next((a.split('=', 1)[1] for a in sys.argv[1:] if a.startswith('assetkit=')), '/Users/dfeldman/assetkit')
 out = os.path.join(os.path.dirname(__file__), '..', 'assets')
+blocked = json.load(open(os.path.join(os.path.dirname(__file__), 'not-free-models.json')))['blocked']   # made from photographs that are not free: never in the index
 for region in ('paris', 'sf'):
     idx = json.load(open(f'{kit}/indexes/asset-index-assetkit-models-{region}.json'))['assets']
     res, missing = {}, 0
@@ -14,6 +15,7 @@ for region in ('paris', 'sf'):
         m = (a.get('extra') or {}).get('model')
         if a.get('isDeleted') or a.get('isTemp') or not a.get('id') or not m: continue
         i = a['id']
+        if i in blocked: print('left out, source not free:', i); continue
         path = None
         for f in a.get('assetFiles', []) if region == 'sf' else []:
             q = f"{kit}/assets/models/sf/{f['filename']}"
@@ -30,5 +32,6 @@ for region in ('paris', 'sf'):
         if isinstance(p, list): e['plinthArr'] = p
         elif isinstance(p, dict): e['plinth'] = {k: p[k] for k in ('state', 'size', 'colour') if k in p}
         res[i] = e
+    res.update({k: v for k, v in json.load(open(os.path.join(os.path.dirname(__file__), 'own-models.json'))).get(region, {}).items() if k not in blocked})
     json.dump({'region': region, 'models': res}, open(f'{out}/statue-models-{region}.json', 'w'), separators=(',', ':'))
     print(region, len(res), 'models,', missing, 'without a file on disk')

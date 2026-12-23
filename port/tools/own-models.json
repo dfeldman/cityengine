@@ -1,0 +1,49 @@
+{
+ "note": "Statue models the asset kit has no record of: parts cut from its own (build/statues-recipe/pav.py). Added to assets/statue-models-paris.json by tools/statue-index.py.",
+ "paris": {
+  "concorde-body-bordeaux": {
+   "front": "+z",
+   "axis": "y",
+   "metres": 4.9,
+   "material": "textured",
+   "lods": 2,
+   "path": "public/img2glb/webp/concorde-body-bordeaux/concorde-body-bordeaux.lod{lod}.glb",
+   "plinth": {
+    "state": "none"
+   }
+  },
+  "concorde-body-lyon": {
+   "front": "+z",
+   "axis": "y",
+   "metres": 4.68,
+   "material": "textured",
+   "lods": 2,
+   "path": "public/img2glb/webp/concorde-body-lyon/concorde-body-lyon.lod{lod}.glb",
+   "plinth": {
+    "state": "none"
+   }
+  },
+  "concorde-nantes": {
+   "front": "+z",
+   "axis": "y",
+   "metres": 2.75,
+   "material": "textured",
+   "lods": 2,
+   "path": "public/img2glb/webp/concorde-nantes/concorde-nantes.lod{lod}.glb",
+   "plinth": {
+    "state": "none"
+   }
+  },
+  "concorde-marseille": {
+   "front": "+z",
+   "axis": "y",
+   "metres": 2.75,
+   "material": "textured",
+   "lods": 2,
+   "path": "public/img2glb/webp/concorde-marseille/concorde-marseille.lod{lod}.glb",
+   "plinth": {
+    "state": "none"
+   }
+  }
+ }
+}

@@ -29,9 +29,9 @@ static const std::vector<sg::SignedJunction>& junctionsOf(const std::string& id)
   return all[id] = std::move(out);
 }
 /** a tile's signs against the openings, corners, plots, plates and one another: how many break the rule, by which. Openings of a painted bay: to 0.85 of the storey */
-struct Faults { long signs = 0, glass = 0, over = 0, plot = 0, corner = 0, each = 0, plate = 0, thing = 0, any = 0, letters = 0, quads = 0;
-  void add(const Faults& o) { signs += o.signs; glass += o.glass; over += o.over; plot += o.plot; corner += o.corner; each += o.each; plate += o.plate; thing += o.thing; any += o.any; letters += o.letters; quads += o.quads; } };
-static const geo::letters::Glyphs& glyphs() { static const geo::letters::Glyphs G = geo::letters::Glyphs::fromJson(Json::parse(slurp("port/assets/signs/glyphs.json"))); return G; }
+struct Faults { long signs = 0, glass = 0, over = 0, plot = 0, corner = 0, each = 0, plate = 0, thing = 0, any = 0, letters = 0, quads = 0, canopies = 0, talls = 0, walls = 0;
+  void add(const Faults& o) { signs += o.signs; glass += o.glass; over += o.over; plot += o.plot; corner += o.corner; each += o.each; plate += o.plate; thing += o.thing; any += o.any; letters += o.letters; quads += o.quads; canopies += o.canopies; talls += o.talls; walls += o.walls; } };
+static const geo::letters::Glyphs& glyphs() { static const geo::letters::Glyphs G = geo::letters::Glyphs::fromJson(Json::parse(slurp("port/assets/signs/glyphs-lm.json"))); return G; }
 static Faults faults(const sg::Result& r, bool paris) {
   struct R4 { const DrawnWall* w; double t0, t1, y0, y1, p0, p1; const void* own; }; std::vector<R4> all; Faults F;
   for (const sg::Hung& h : r.hung) {
@@ -42,10 +42,12 @@ static Faults faults(const sg::Result& r, bool paris) {
 #endif
     all.push_back({h.wall, h.slot.t - h.slot.width / 2, h.slot.t + h.slot.width / 2, h.slot.y - h.wall->base - hh, h.slot.y - h.wall->base + hh, h.t1 > h.t0 ? h.t0 : -1e9, h.t1 > h.t0 ? h.t1 : 1e9, &h}); }
 #ifndef BASE
-  for (const auto& f : r.fascias) { const DrawnWall& w = *f.wall; const sg::Frame q = sg::wallFrame(w); geo::shop_signs::Rect at; MeshBuilder m; const geo::shop_signs::Place P{w.ax, w.az, q.ux, q.uz, q.nx, q.nz, w.base};
+  for (const auto& f : r.fascias) { const DrawnWall& w = *f.wall; const sg::Frame q = sg::wallFrame(w); geo::shop_signs::Rect at; MeshBuilder m; const geo::shop_signs::Place P{w.ax, w.az, q.ux, q.uz, q.nx, q.nz, w.base, w.shopY0};
     if (geo::shop_signs::build(m, glyphs(), P, f.span, f.name, paris, at)) all.push_back({&w, at.t0, at.t1, at.y0, at.y1, f.span.t0, f.span.t1, &f}); else if (!f.name.empty()) F.letters++;
     F.quads += (long)m.vertexCount() / 4;
-    if (geo::shop_signs::blade(m, glyphs(), P, f.span, f.name, paris, w.shopY0, at)) all.push_back({&w, at.t0, at.t1, at.y0, at.y1, f.span.t0, f.span.t1, &f}); }
+    if (geo::shop_signs::blade(m, glyphs(), P, f.span, f.name, paris, w.shopY0, at)) all.push_back({&w, at.t0, at.t1, at.y0, at.y1, f.span.t0, f.span.t1, &f});
+    const size_t b4 = m.vertexCount(); at = {0, 0, 0, 0}; if (geo::shop_signs::extras(m, glyphs(), P, f.span, f.name, paris, at) && at.t1 > at.t0) { all.push_back({&w, at.t0, at.t1, at.y0, at.y1, f.span.t0, f.span.t1, nullptr}); (f.span.sign.marquee > 0 ? F.canopies : F.talls)++; } F.quads += (long)(m.vertexCount() - b4) / 4; }
+  F.walls += (long)r.painted.size();
 #endif
   std::vector<std::array<double, 4>> plates;   // x, z, y0, y1
   for (const auto& sm : r.meshes) if (sm.name.rfind("plaques:", 0) == 0) for (size_t v = 0; v + 3 < sm.mesh.vertexCount(); v += 4) plates.push_back({(sm.mesh.positions[v * 3] + sm.mesh.positions[v * 3 + 3]) / 2, (sm.mesh.positions[v * 3 + 2] + sm.mesh.positions[v * 3 + 5]) / 2, sm.mesh.positions[v * 3 + 1], sm.mesh.positions[v * 3 + 7]});
@@ -61,10 +63,10 @@ static Faults faults(const sg::Result& r, bool paris) {
       if (geo::spanAt(w.spans, (q[0] + q[1]) / 2) >= 0) continue;
 #endif
       if (meets(q[0], q[1], 0, gt * 0.85)) g = true; }
-    for (const auto& q : w.obstacles) if (meets(q.t0, q.t1, q.y0 - w.base, q.y1 - w.base)) t = true;
+    for (const auto& q : w.obstacles) if ((s.own || q.d > 0.18) && meets(q.t0, q.t1, q.y0 - w.base, q.y1 - w.base)) t = true;   // (a tall blade or a canopy, own null, stands clear of a flat band)
     for (size_t j = 0; j < all.size(); j++) if (j != i && all[j].w == s.w && meets(all[j].t0, all[j].t1, all[j].y0, all[j].y1)) o2 = true;
     for (const auto& q : plates) { const double d = std::fabs((q[0] - w.ax) * f.nx + (q[1] - w.az) * f.nz), qt = (q[0] - w.ax) * f.ux + (q[1] - w.az) * f.uz; if (d < 0.35 && meets(qt - 0.5, qt + 0.5, q[2] - w.base, q[3] - w.base)) p = true; }
-    const bool over = s.y1 > gt + e, plot = s.t0 < s.p0 - e || s.t1 > s.p1 + e, corner = s.t0 < -e || s.t1 > w.len + e;
+    const bool over = s.own && s.y1 > gt + e, plot = s.t0 < s.p0 - e || s.t1 > s.p1 + e, corner = s.t0 < -e || s.t1 > w.len + e;
     if (std::getenv("SHOWBAD") && (g || t || o2 || p)) { std::string k; for (const auto& q : w.obstacles) if (meets(q.t0, q.t1, q.y0 - w.base, q.y1 - w.base)) k += q.kind + " "; std::printf("  %.2f..%.2f y %.2f..%.2f of len %.2f top %.2f: glass %d each %d plate %d %s\n", s.t0, s.t1, s.y0, s.y1, w.len, gt, g, o2, p, k.c_str()); }
     F.glass += g; F.over += over; F.plot += plot; F.corner += corner; F.each += o2; F.plate += p; F.thing += t; F.any += g || over || plot || corner || o2 || p || t;
   }
@@ -111,7 +113,7 @@ static int count(const std::string& city, int N, int part, int parts) {
     for (int q = 0; q < 9; q++) std::printf(" %d", c.bySource[(size_t)q]);
     std::printf(" %d %d %d %d\n", c.bayShop, c.bayNobody, c.bayUnsigned, c.bayless);
   }
-  std::printf("FAULTS %ld %ld %ld %ld %ld %ld %ld %ld %ld %ld %ld\n", bad4.signs, bad4.any, bad4.glass, bad4.over, bad4.plot, bad4.corner, bad4.each, bad4.plate, bad4.thing, bad4.letters, bad4.quads); (void)signMs; (void)signTris;
+  std::printf("FAULTS %ld %ld %ld %ld %ld %ld %ld %ld %ld %ld %ld %ld %ld %ld\n", bad4.signs, bad4.any, bad4.glass, bad4.over, bad4.plot, bad4.corner, bad4.each, bad4.plate, bad4.thing, bad4.letters, bad4.quads, bad4.canopies, bad4.talls, bad4.walls); (void)signMs; (void)signTris;
   std::printf("BUILD %.0f %.0f %ld %ld\n", build[0], build[1], verts[0], verts[1]);
   return 0;
 }

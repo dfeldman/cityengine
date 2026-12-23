@@ -70,6 +70,7 @@ TUNE(double, FINISH_ROOF, 0.70); TUNE(double, FINISH_ROOF_SAT, 0.13);   // a lev
 inline const char* finishOf(const FinishGroup* g, double r, double gr, double b, double up) {
   const double hi = std::max({r, gr, b}), lo = std::min({r, gr, b}), sat = (hi - lo) / std::max(hi, 0.01), L = 0.3 * r + 0.59 * gr + 0.11 * b, cool = b / std::max(r, 0.004), a = std::fabs(up);
   if (r > 0.6 && b < 0.45 * r && gr > 0.66 * r && gr < 0.86 * r) return "";   // gilding
+  if (gr > 0.14 && gr < 0.55 && r > 0.5 * gr && r < 0.8 * gr && b < 0.66 * gr && sat > 0.38 && a < 0.8) return "foliage";   // hedges, climbers, banks; the level ones are lawn (cartoon-material-static.gdshaderinc `turf`)
   if (up > 0.93) return sat < FINISH_ROOF_SAT && L > 0.42 && L < FINISH_ROOF && cool < 1.03 ? "concrete" : "";
   if (a > 0.7) return "";
   if (cool > 1.03 && sat < 0.5 && gr > 0.92 * r) {

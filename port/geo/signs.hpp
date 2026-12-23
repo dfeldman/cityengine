@@ -1131,7 +1131,7 @@ struct Result {
   Counts c;
   std::vector<Hung> hung;
   struct Room { double x, z, half, nx, nz; std::string name, trade; }; std::vector<Room> rooms;  // shop windows with no board whose trade is known all the same: the room behind the glass is theirs
-  struct Fascia { const DrawnWall* wall; shop_wish::Span span; std::string name; bool named; }; std::vector<Fascia> fascias;  // the decided walls' shops, each with what its sign says (shop_signs.hpp draws it)
+  struct Fascia { const DrawnWall* wall; shop_wish::Span span; std::string name; bool named; }; struct Painted { const DrawnWall* wall; std::string name; uint32_t seed; }; std::vector<Painted> painted; std::vector<Fascia> fascias;  // the decided walls' shops, each with what its sign says (shop_signs.hpp draws it)
   std::vector<PlateAt> plates;  // street name plates
   std::set<double> waitFor;  // buildings with no drawn walls yet (signs.ts stale())
   long bladeDrops = 0;
@@ -1174,6 +1174,7 @@ struct Signs {
 
   /** the shops of a decided building's walls: who hangs what (shop_signs.hpp draws them), and the count */
   static void hangSpans(const PackedBuilding& b, const std::vector<DrawnWall>& walls, bool french, Result& R, Counts& c, int& placed) {
+    static const double WALL_NAMES = 0.5; std::string painted;
     for (const DrawnWall& w : walls) {
       const Frame f = wallFrame(w);
       for (size_t i = 0; i < w.spans.size(); i++) {
@@ -1194,9 +1195,10 @@ struct Signs {
         if (s.shut) continue;
         Hung h; const double t = (s.t0 + s.t1) / 2; h.spot = Spot{w.ax + f.ux * t, w.az + f.uz * t, f.nx, f.nz, s.sign.hw * 2, b.id, 0, 0}; h.wall = &w; h.slot = {s.sign.t, w.base + s.sign.y, s.sign.hw * 2}; h.hh = s.sign.hh;
         h.name = name; h.ground = w.base; h.fascia = s.sign.y; h.kind = pois::kindOf(s.trade); h.real = named; h.trade = s.trade; h.source = p ? p->source : -1; h.t0 = s.t0; h.t1 = s.t1; h.span = (int)i;
-        R.hung.push_back(h);
+        R.hung.push_back(h); if (named && !french && painted.empty() && signs::jsLength(name) <= 22) painted = name;
       }
     }
+    if (!painted.empty()) for (const DrawnWall& w : walls) if (w.blank && w.len > 7 && w.top - w.base > 7 && shop_wish::chance((uint32_t)(int64_t)b.id, 93) < WALL_NAMES) { R.painted.push_back({&w, painted, (uint32_t)(int64_t)b.id * 2654435761u}); break; }
   }
 
   // signs.ts:468

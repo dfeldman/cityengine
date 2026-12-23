@@ -632,7 +632,7 @@ void fragment() {
   vec3 lit;
 
   // A reserved alpha band marks GLASS. Everything else uses alpha as a tint mask.
-  if (told) albedo = vec4(vec3(0.2), 0.02);
+  bool slats = told && vTint.r < 9.5 && vUV.y > 1.0; if (told) albedo = slats ? vec4(vec3(0.5), 0.0) : vec4(vec3(0.2), 0.02);   // (slats: a roller shutter)
   float isGlass = step(0.004, albedo.a) * step(albedo.a, 0.035);
 
   if (isGlass > 0.5) {
@@ -817,6 +817,15 @@ void fragment() {
     float roofSheen = 0.0;
 #if FACADE_DETAIL > 0
     // (roofSurface takes the RAW kind, 3.0.6: handing it roofK drew flat roofs as slate and slate and tile as zinc)
+    if (slats) {   // a roller shutter: slats every 9 cm, each round, dents and rain marks, dust at the foot, now and then painted over
+      float sr = vUV.y - 1.0, sy = vTint.b / 0.09, sf = fract(sy), nearS = 1.0 - smoothstep(6.0, 16.0, vDepth);
+      vec3 cs = sr < 0.4 ? vec3(0.62, 0.63, 0.63) : sr < 0.6 ? vec3(0.50, 0.49, 0.46) : sr < 0.75 ? vec3(0.27, 0.34, 0.40) : sr < 0.88 ? vec3(0.24, 0.33, 0.28) : vec3(0.40, 0.20, 0.17);
+      float rib = mix(0.80, 0.62 + 0.45 * sin(sf * 3.14159) - 0.35 * smoothstep(0.90, 1.0, sf), nearS);
+      float dent = fNoise(vTint.gb * vec2(1.7, 2.6) + sr * 40.0), run = fNoise(vec2(vTint.g * 7.0 + sr * 90.0, vTint.b * 0.5)), foot = exp(-max(vTint.b, 0.0) * 2.6);
+      base = cs * rib * (0.86 + 0.24 * dent) * (1.0 - 0.22 * smoothstep(0.55, 0.85, run));
+      base = mix(base, vec3(0.36, 0.31, 0.25) * rib, 0.45 * foot * (0.5 + 0.5 * run));
+      base = mix(base, vec3(0.38, 0.22, 0.13) * rib, 0.6 * smoothstep(0.80, 0.92, fNoise(vTint.gb * vec2(5.0, 9.0) + sr * 13.0)) * smoothstep(0.35, 0.0, vTint.b));
+    }
     if (roofK > 0.5) base = roofSurface(roofK + 2.0, vTint, vWorld, n, vDepth, vUV.y, vFoot.y, roofSheen);
 #endif
 #if PLAZA_AREAS > 0

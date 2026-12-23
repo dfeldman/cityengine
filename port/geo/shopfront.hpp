@@ -30,6 +30,8 @@ TUNE(double, SHUT_SHARE, 0.6);   // of the empty shops: behind a roller shutter;
 TUNE(double, SIGN_LIT, 0.55);    // of the painted, raised and board signs: lit after dark (a third of all are not)
 TUNE(double, NEON_SF, 0.55); TUNE(double, NEON_PARIS, 0.12);   // of the bars, diners, noodle places ...
 TUNE(double, PAINT_UP, 1.55);    // the dark paints, this much lighter: a street's shade made them all black
+TUNE(double, VALANCE_NAME, 0.32); TUNE(double, VALANCE_H, 0.27);   // of the deep awnings: the name on their hanging edge, so high
+TUNE(double, TALL_SF, 0.22); TUNE(double, TALL_HOTEL, 0.5);       // San Francisco: of the bars, diners, noodle houses / the hotels: a tall blade up the wall
 TUNE(double, PANE_CODE, 10);     // a pane's red: this + the room; one less: whitened glass (facade-material SHOP_TOLD)
 
 using V3d = std::array<double, 3>;
@@ -40,6 +42,8 @@ enum class Style { Wood, Stone, Brasserie, Bakery, Tile, Metal };
 struct Design { Style style = Style::Wood; V3d paint{}, dark{}, base{}, cloth{}; bool stripes = false, transom = false, open = false; int door = 0; double sill = 0.45, awn = 0; };
 
 inline bool isOf(const std::string& t, std::initializer_list<const char*> l) { for (const char* k : l) if (t == k) return true; return false; }
+/** a theatre or a cinema (tools/poi/build.py: the map says so): a lit canopy over the pavement */
+inline bool isTheatre(const shop_wish::Span& s) { return s.kind == "theatre"; }
 inline Design design(const shop_wish::Span& s, bool paris) {
   static const std::array<V3d, 12> PARIS{V3d{0.07, 0.17, 0.13}, V3d{0.33, 0.06, 0.07}, V3d{0.08, 0.13, 0.26}, V3d{0.055, 0.055, 0.06}, V3d{0.21, 0.33, 0.37}, V3d{0.40, 0.26, 0.11}, V3d{0.27, 0.13, 0.21},
     V3d{0.47, 0.55, 0.47}, V3d{0.80, 0.76, 0.66}, V3d{0.62, 0.36, 0.10}, V3d{0.55, 0.62, 0.68}, V3d{0.16, 0.10, 0.07}};
@@ -61,7 +65,7 @@ inline Design design(const shop_wish::Span& s, bool paris) {
   d.sill = d.style == Style::Brasserie ? (double)SILL_LOW : d.style == Style::Stone ? 0.38 : (double)SILL;
   d.transom = !paris || dice(h, 7) < 0.3; d.door = (int)(dice(h, 8) * 3) % 3; d.open = dice(h, 9) < 0.14 && !s.shut;
   const double want = d.style == Style::Brasserie ? 0.95 : d.style == Style::Stone ? 0.7 : d.style == Style::Bakery ? 0.45 : paris ? 0.2 : 0.42;
-  d.awn = dice(h, 10) < want && !s.shut ? (dice(h, 11) < 0.18 ? 0.45 : 0.95 + 0.45 * dice(h, 12)) : 0; d.stripes = dice(h, 13) < 0.35 && d.style != Style::Brasserie;   // (a few half rolled up)
+  d.awn = dice(h, 10) < want && !s.shut && !isTheatre(s) ? (dice(h, 11) < 0.18 ? 0.45 : 0.95 + 0.45 * dice(h, 12)) : 0; d.stripes = dice(h, 13) < 0.35 && d.style != Style::Brasserie;   // (a few half rolled up)
   return d;
 }
 
@@ -69,7 +73,10 @@ inline Design design(const shop_wish::Span& s, bool paris) {
 inline shop_wish::Sign signOf(const shop_wish::Span& s, const Design& d, bool paris, double a, double b, double lo, double hi) {
   using S = shop_wish::Sign; S g; const uint32_t h = s.seed; const double r = dice(h, 20), band = hi - lo;
   g.blade = !s.shut && (s.trade == "pharmacie" || (paris && s.trade == "tabac") || (d.awn == 0 && dice(h, 31) < 0.33)); if (d.awn > 0.6) g.blade = false;
-  a += SIGN_IN; b -= SIGN_IN + (g.blade ? 0.2 : 0); if (b - a < 0.8 || band < 0.26) return g;
+  if (d.awn > 0.6 && b - a > 1.8 && dice(h, 34) < VALANCE_NAME) g.valance = VALANCE_H;
+  if (!s.shut && !paris && b - a > 2.4 && dice(h, 35) < (isTheatre(s) ? 1.0 : s.trade == "hall-lobby" ? (double)TALL_HOTEL : isOf(s.trade, {"bar", "diner", "chinese", "pizza", "liquor"}) ? (double)TALL_SF : 0.0)) { g.tall = 1; g.blade = false; }
+  if (isTheatre(s) && !s.shut) { g.marquee = 1; g.blade = false; }
+  a += SIGN_IN; b -= SIGN_IN + (g.blade || g.tall > 0 ? 0.2 : 0); if (b - a < 0.8 || band < 0.26) return g;
   static const V3d gold{0.83, 0.68, 0.34}, white{0.95, 0.93, 0.88}, black{0.06, 0.06, 0.065};
   const double lum = 0.2126 * d.paint[0] + 0.7152 * d.paint[1] + 0.0722 * d.paint[2];
   g.back = d.paint; g.rim = lum > 0.45 ? mul(d.paint, 0.6) : gold; g.ink = lum > 0.45 ? black : dice(h, 21) < 0.45 ? gold : white; g.t = (a + b) / 2; g.y = (lo + hi) / 2;
@@ -97,9 +104,9 @@ inline shop_wish::Sign signOf(const shop_wish::Span& s, const Design& d, bool pa
     case S::Oval: g.d = 0.045; g.back = e; g.ink = pale ? black : dice(h, 26) < 0.5 ? gold : white; g.rim = pale ? V3d{0.3, 0.2, 0.08} : gold; w = std::min(w, 8.4 * hh); break;
     default: { g.d = 0.05; g.back = dice(h, 27) < 0.5 ? mul(d.dark, 0.9) : e; const bool p = g.back[1] > 0.4; g.ink = p ? black : dice(h, 26) < 0.4 ? gold : white; g.rim = p ? V3d{0.35, 0.24, 0.10} : gold; w = std::min(w, 3.0 + 1.6 * dice(h, 28)); break; }
   }
-  static const std::vector<int> SERIF{1, 3, 5, 6, 1}, PLAIN{4, 7, 4, 3}, SOFT{0, 5, 1, 0, 3}, AM{4, 7, 6, 3, 0, 7};
+  static const std::vector<int> SERIF{1, 3, 5, 13, 20, 2, 9}, PLAIN{7, 9, 6, 21}, SOFT{15, 17, 20, 5, 14}, AM{7, 9, 11, 13, 17, 1, 21, 15};   // (the landmarks' page, assets/signs/glyphs-lm.json)
   const std::vector<int>& F = !paris ? AM : isOf(s.trade, {"boulangerie", "patisserie", "fleuriste", "salon-the", "cafe", "bistrot"}) ? SOFT : isOf(s.trade, {"pharmacie", "opticien", "office", "coffee-shop", "asian"}) ? PLAIN : SERIF;
-  g.face = F[(size_t)(dice(h, 29) * (double)F.size()) % F.size()]; if (g.shape == S::Neon) g.face = dice(h, 29) < 0.5 ? 0 : 4;
+  g.face = F[(size_t)(dice(h, 29) * (double)F.size()) % F.size()]; if (g.shape == S::Neon) g.face = dice(h, 29) < 0.4 ? 15 : dice(h, 29) < 0.7 ? 7 : 17;
   g.glow = !s.shut && (g.shape == S::Neon || g.shape == S::Lit || dice(h, 30) < SIGN_LIT); g.hw = w / 2; g.hh = hh;
   return g;
 }
@@ -133,6 +140,7 @@ inline void build(MeshBuilder& out, shop_wish::Span& s, bool paris, const At& at
     out.quad({P(a, lo, 0), P(a, lo, d), P(a, hi, d), P(a, hi, 0)}, {-ux, 0, -uz}, FLAT, c, 0); out.quad({P(b, lo, d), P(b, lo, 0), P(b, hi, 0), P(b, hi, d)}, {ux, 0, uz}, FLAT, c, 0);
     if (under) out.quad({P(a, lo, 0), P(b, lo, 0), P(b, lo, d), P(a, lo, d)}, {0, -1, 0}, FLAT, c, 0);
   };
+  const auto face = [&](double a, double b, double lo, double hi, double d, const V3& c) { out.quad({P(a, lo, d), P(b, lo, d), P(b, hi, d), P(a, hi, d)}, {nx, 0, nz}, FLAT, c, 0); };   // (a panel so thin that its edges are not seen)
   const double a = s.t0, b = s.t1, i0 = a + 0.06, i1 = b - 0.06, head = s.head, W = WALL_PAGE_METRES;
   const auto stone = [&](double p, double q, double lo, double hi) { if (q - p > 0.01 && hi - lo > 0.01) out.quad({P(p, lo, 0), P(q, lo, 0), P(q, hi, 0), P(p, hi, 0)}, {nx, 0, nz}, {{{p / W, hi / W}, {q / W, hi / W}, {q / W, lo / W}, {p / W, lo / W}}}, wallTint, 0); };
   const bool plainStone = D.style == Style::Stone;
@@ -141,14 +149,14 @@ inline void build(MeshBuilder& out, shop_wish::Span& s, bool paris, const At& at
   // the fascia, its cornice, the posts
   const double bandTop = std::min(std::min(s.top - 0.06, low) - 0.01, head + 0.07 + BAND_MAX);
   if (!plainStone) {
-    for (const double x : {i0, i1 - post}) { box(x, x + post, y0, head + 0.02, OUT, D.paint, false, false); box(x - 0.02, x + post + 0.02, y0, y0 + 0.18, OUT + 0.03, D.dark); if (paris) box(x + 0.05, x + post - 0.05, y0 + 0.4, head - 0.25, OUT + 0.015, D.style == Style::Bakery ? V3{0.70, 0.55, 0.25} : D.dark); }
+    for (const double x : {i0, i1 - post}) { box(x, x + post, y0, head + 0.02, OUT, D.paint, false, false); box(x - 0.02, x + post + 0.02, y0, y0 + 0.18, OUT + 0.03, D.dark); if (paris) face(x + 0.05, x + post - 0.05, y0 + 0.4, head - 0.25, OUT + 0.015, D.style == Style::Bakery ? V3{0.70, 0.55, 0.25} : D.dark); }
     box(i0, i1, head, bandTop - 0.06, OUT, D.paint, true); box(i0 - 0.04, i1 + 0.04, bandTop - 0.06, bandTop, CORNICE_OUT, D.paint, true); box(i0, i1, head, head + 0.05, OUT + 0.03, D.dark, true);
   } else { box(g0 - 0.03, g1 + 0.03, head - 0.03, head + 0.03, 0.04, D.paint, true); for (const double x : {g0 - 0.03, g1 - 0.03}) box(x, x + 0.06, y0, head, 0.04, D.paint); box(g0 - 0.12, g1 + 0.12, head + 0.03, head + 0.07, 0.06, trim, true); }
-  if (s.shut && dice(s.seed, 42) < SHUT_SHARE) {   // a roller shutter: slats, each two faces, so the light makes the ribs
-    static const std::array<V3, 5> steel{V3{0.42, 0.43, 0.44}, V3{0.55, 0.55, 0.53}, V3{0.30, 0.32, 0.34}, V3{0.24, 0.30, 0.27}, V3{0.50, 0.46, 0.40}}; const V3 c = steel[(size_t)(dice(s.seed, 43) * 5) % 5];
-    const int n = std::max(6, (int)std::lround((head - y0) / 0.13)); const double h = (head - y0) / n;
-    for (int k = 0; k < n; k++) { const double lo = y0 + k * h, m = lo + h * 0.62;
-      out.quad({P(g0, lo, 0.02), P(g1, lo, 0.02), P(g1, m, 0.042), P(g0, m, 0.042)}, {nx, 0, nz}, FLAT, c, 0); out.quad({P(g0, m, 0.042), P(g1, m, 0.042), P(g1, lo + h, 0.02), P(g0, lo + h, 0.02)}, {nx, 0, nz}, FLAT, mul(c, 0.8), 0); }
+  if (s.shut && dice(s.seed, 42) < SHUT_SHARE) {   // a roller shutter
+    const size_t v = out.vertexCount(); const double rid = 1 + dice(s.seed, 43);   // (facade-material.gdshaderinc shopShutter draws the slats: a pane of whitened glass whose number is over 1)
+    out.quad({P(g0, y0, 0.03), P(g1, y0, 0.03), P(g1, head, 0.03), P(g0, head, 0.03)}, {nx, 0, nz}, {V2{g1 - g0, rid}, V2{g1 - g0, rid}, V2{g1 - g0, rid}, V2{g1 - g0, rid}}, V3{0, 0, 0}, 1);
+    for (size_t k = 0; k < 4; k++) { out.colors[(v + k) * 4] = PANE_CODE - 1; out.colors[(v + k) * 4 + 1] = (k == 0 || k == 3 ? g0 : g1) - (g0 + g1) / 2; out.colors[(v + k) * 4 + 2] = k < 2 ? 0 : head - y0; }
+    const V3 c{0.36, 0.36, 0.36};
     box(g0, g1, y0, y0 + 0.09, 0.06, mul(c, 0.7)); return;
   }
   // ---- the glass: one pane from post to post beside the door, and the door's own; each corner says which room, and how far from the shop's middle it is
@@ -167,8 +175,8 @@ inline void build(MeshBuilder& out, shop_wish::Span& s, bool paris, const At& at
   const auto base = [&](double p, double q) {   // panelled wood, or tiles
     if (q - p < 0.1) return;
     const double si = y0 + D.sill; box(p, q, y0, si, 0.07, D.base); box(p - 0.01, q + 0.01, si - 0.04, si, 0.11, plainStone ? D.paint : D.style == Style::Tile ? mul(D.base, 0.6) : D.dark);
-    if (D.style == Style::Tile) { for (const double k : {0.36, 0.68}) box(p, q, y0 + D.sill * k - 0.008, y0 + D.sill * k + 0.008, 0.074, mul(D.base, 0.55)); }
-    else if (!plainStone && D.sill > 0.3) { const int n = std::max(1, (int)std::lround((q - p) / 1.3)); for (int k = 0; k < n; k++) box(p + (q - p) * k / n + 0.1, p + (q - p) * (k + 1) / n - 0.1, y0 + 0.12, si - 0.11, 0.085, D.dark); }
+    if (D.style == Style::Tile) { for (const double k : {0.36, 0.68}) face(p, q, y0 + D.sill * k - 0.008, y0 + D.sill * k + 0.008, 0.074, mul(D.base, 0.55)); }
+    else if (!plainStone && D.sill > 0.3) { const int n = std::max(1, (int)std::lround((q - p) / 1.3)); for (int k = 0; k < n; k++) face(p + (q - p) * k / n + 0.1, p + (q - p) * (k + 1) / n - 0.1, y0 + 0.12, si - 0.11, 0.085, D.dark); }
   };
   const double sill = y0 + D.sill;
   if (!door) { pane(g0, g1, sill, head); base(g0, g1); }
@@ -184,20 +192,21 @@ inline void build(MeshBuilder& out, shop_wish::Span& s, bool paris, const At& at
     } else {
       box(e + 0.07, f - 0.07, y0 + 0.05, kick, 0.05, D.dark); for (const double x : {e + 0.07, f - 0.15}) box(x, x + 0.08, kick, dt, 0.045, D.paint, false, false);
       const double hx = D.door == 1 ? e + 0.1 : f - 0.13; box(hx, hx + 0.03, y0 + 0.85, y0 + 1.35, 0.1, V3{0.62, 0.52, 0.30});                         // the handle
-      const double cx = (e + f) / 2; box(cx - 0.085, cx + 0.085, y0 + 1.42, y0 + 1.66, 0.012, V3{0.86, 0.85, 0.80}); for (int k = 0; k < 4; k++) box(cx - 0.06, cx + 0.05 - 0.02 * (k % 2), y0 + 1.46 + k * 0.045, y0 + 1.472 + k * 0.045, 0.014, V3{0.15, 0.15, 0.16});   // the hours
+      const double cx = (e + f) / 2; face(cx - 0.085, cx + 0.085, y0 + 1.42, y0 + 1.66, 0.012, V3{0.86, 0.85, 0.80}); for (int k = 0; k < 4; k++) face(cx - 0.06, cx + 0.05 - 0.02 * (k % 2), y0 + 1.46 + k * 0.045, y0 + 1.472 + k * 0.045, 0.014, V3{0.15, 0.15, 0.16});   // the hours
     }
   }
-  // ---- the awning: segments of cloth with a rounded edge each
+  if (s.sign.marquee > 0) s.sign.marquee = std::max(0.9, std::min(2.4, pavement - 0.5));
+  // ---- the awning: cloth with a rounded edge every half metre
   const double reach = std::min(D.awn, std::max(0.0, pavement - 0.35)); if (reach < 0.4) return;
-  const double top = head + 0.05, drop = reach * 0.4, off = OUT + 0.02, x0 = i0 + 0.04, x1 = i1 - 0.04, val = 0.15; const int n = std::max(3, (int)std::lround((x1 - x0) / 0.36)); const V3 cream{0.80, 0.76, 0.66};
+  const bool named = s.sign.valance > 0;
+  const double top = head + 0.05, drop = reach * 0.4, off = OUT + 0.02, x0 = i0 + 0.04, x1 = i1 - 0.04, val = named ? s.sign.valance : 0.15, solid = named ? val : val * 0.55; const int n = std::max(3, (int)std::lround((x1 - x0) / 0.48)); const V3 cream{0.80, 0.76, 0.66};
   s.awning = {top - drop - val, reach};
-  const V3 up{nx * 0.37, 0.93, nz * 0.37}, down{-up[0], -0.93, -up[2]};
-  for (int k = 0; k < n; k++) {
-    const double p = x0 + (x1 - x0) * k / n, q = x0 + (x1 - x0) * (k + 1) / n, m = (p + q) / 2, y = top - drop, w = (q - p) * 0.28; const V3 c = D.stripes && k % 2 ? cream : D.cloth, u = mul(c, 0.55);
-    out.quad({P(p, y, reach), P(q, y, reach), P(q, top, off), P(p, top, off)}, up, FLAT, c, 0); out.quad({P(p, top, off), P(q, top, off), P(q, y, reach), P(p, y, reach)}, down, FLAT, u, 0);
-    const V3 A = P(p, y - val * 0.55, reach), B = P(q, y - val * 0.55, reach), C = P(q, y, reach), E = P(p, y, reach), F = P(m - w, y - val, reach), G = P(m + w, y - val, reach), nf{nx, 0, nz}, nb{-nx, 0, -nz};
-    out.quad({A, B, C, E}, nf, FLAT, c, 0); out.quad({F, G, B, A}, nf, FLAT, c, 0); out.quad({B, A, E, C}, nb, FLAT, u, 0); out.quad({G, F, A, B}, nb, FLAT, u, 0);
-  }
+  const V3 up{nx * 0.37, 0.93, nz * 0.37}, down{-up[0], -0.93, -up[2]}, nf{nx, 0, nz}, nb{-nx, 0, -nz}, u = mul(D.cloth, 0.55); const double y = top - drop;
+  const auto cloth = [&](double p, double q, const V3& c) {   // the slope and the straight part of its hanging edge
+    out.quad({P(p, y, reach), P(q, y, reach), P(q, top, off), P(p, top, off)}, up, FLAT, c, 0); out.quad({P(p, y - solid, reach), P(q, y - solid, reach), P(q, y, reach), P(p, y, reach)}, nf, FLAT, named ? D.cloth : c, 0); };
+  if (D.stripes) for (int k = 0; k < n; k++) cloth(x0 + (x1 - x0) * k / n, x0 + (x1 - x0) * (k + 1) / n, k % 2 ? cream : D.cloth); else cloth(x0, x1, D.cloth);
+  out.quad({P(x0, top, off), P(x1, top, off), P(x1, y, reach), P(x0, y, reach)}, down, FLAT, u, 0); out.quad({P(x1, y - solid, reach), P(x0, y - solid, reach), P(x0, y, reach), P(x1, y, reach)}, nb, FLAT, u, 0);   // (from below, one sheet)
+  if (!named) for (int k = 0; k < n; k++) { const double p = x0 + (x1 - x0) * k / n, q = x0 + (x1 - x0) * (k + 1) / n, m = (p + q) / 2, w = (q - p) * 0.28; out.quad({P(m - w, y - val, reach), P(m + w, y - val, reach), P(q, y - solid, reach), P(p, y - solid, reach)}, nf, FLAT, D.stripes && k % 2 ? cream : D.cloth, 0); }
   for (const int side : {0, 1}) { const double x = side ? x1 : x0, sg = side ? 1 : -1; const V3 nn{ux * sg, 0, uz * sg}, no{-nn[0], 0, -nn[2]}, A = P(x, top, off), B = P(x, top - drop, reach), C = P(x, top - drop - 0.1, reach);
     out.quad({A, B, C, A}, nn, FLAT, D.cloth, 0); out.quad({A, C, B, A}, no, FLAT, D.cloth, 0); }
 }

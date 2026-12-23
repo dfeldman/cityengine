@@ -4,8 +4,10 @@
 #pragma once
 #include <array>
 #include <cmath>
+#include <functional>
 #include <string>
 #include <vector>
+#include "shop_interiors.hpp"
 #include "shop_wish.hpp"
 #include "sign_letters.hpp"
 
@@ -16,18 +18,22 @@ TUNE(double, EM_MIN, 0.17);     // m: smaller letters are no use from the street
 TUNE(double, EM_MAX, 0.46);
 TUNE(double, EM_OF, 0.68);      // of the board's height
 TUNE(double, LIFT, 0.007);
-enum Mode { PAINT = 0, LETTER = 1, LIT_LETTER = 2, SPOT_FACE = 3, BOX_FACE = 4, TUBE = 5, HALO_FACE = 6, LAMP = 7 };
+enum Mode { PAINT = 0, LETTER = 1, LIT_LETTER = 2, SPOT_FACE = 3, BOX_FACE = 4, TUBE = 5, HALO_FACE = 6, LAMP = 7, WALL_PAINT = 8 };
 inline double code(Mode m, const V3& c = V3{0, 0, 0}) {
   const auto q = [](double v) { return std::floor(std::min(1.0, std::max(0.0, v)) * 63 + 0.5); };
   return -(1 + (double)m * 262144 + q(c[0]) * 4096 + q(c[1]) * 64 + q(c[2]));
 }
 
+// the letterings (assets/signs/glyphs-lm.json): roman, its bold, engraved, didone, grotesque, condensed, block, slab, script, brush and the slanted ones; which are all capitals, and spaced
+inline bool upperOf(int style) { static const bool U[22] = {false, true, true, true, false, true, false, true, true, true, true, true, false, true, false, false, false, false, false, false, false, false}; return style >= 0 && style < 22 && U[style]; }
+inline double trackOf(int style) { return style == 2 || style == 3 ? 0.07 : upperOf(style) ? 0.035 : 0; }   // of the letters' size
+
 struct Text { std::vector<std::string> lines; double em = 0, track = 0, width = 0; };
 /** the name in at most two lines of a w x h m field; empty: it cannot be read there */
 inline Text fit(const letters::Glyphs& G, int style, std::string name, double w, double h) {
   std::vector<letters::GQuad> none; letters::Pen P{G, none}; Text t;
-  if (style < 8 && letters::UPPER[style]) name = signs::toUpper(name);
-  const auto widthOf = [&](const std::string& s, double em) { return P.width(style, s, em, letters::TRACK[style] * em / 40); };
+  if (upperOf(style)) name = signs::toUpper(name);
+  const auto widthOf = [&](const std::string& s, double em) { return P.width(style, s, em, trackOf(style) * em); };
   for (const char* cut : {"", " (", " - ", " – ", " / ", ", "}) {   // whole; then without what is only added
     if (*cut) { const size_t p = name.find(cut); if (p == std::string::npos || p < 4) continue; name.resize(p); }
     const double one = std::min({(double)EM_MAX, h * EM_OF, w / std::max(1e-6, widthOf(name, 1))});
@@ -47,19 +53,35 @@ inline Text fit(const letters::Glyphs& G, int style, std::string name, double w,
       const double em = std::min({(double)EM_MAX, h * EM_OF, w / widthOf(s, 1)}); if (em >= EM_MIN) { t.lines = {s}; t.em = em; break; }
     }
   }
-  t.track = letters::TRACK[style < 8 ? style : 7] * t.em / 40;
+  t.track = trackOf(style) * t.em;
   for (const std::string& s : t.lines) t.width = std::max(t.width, widthOf(s, t.em));
   return t;
 }
 
-struct Place { double ax = 0, az = 0, ux = 0, uz = 0, nx = 0, nz = 0, base = 0; };   // the wall: its start, along, outward; y 0
+/** the small line under some names: the trade; on a shop nobody knows, now and then a year (never on a real one) */
+inline std::string secondOf(const shop_wish::Span& s, const std::string& name, bool paris) {
+  static const std::vector<std::array<const char*, 2>> fr{{"boulangerie", "Boulangerie Pâtisserie"}, {"patisserie", "Pâtisserie Chocolats"}, {"cafe", "Café"}, {"cafe-zinc", "Café Tabac"}, {"bistrot", "Brasserie"}, {"restaurant", "Restaurant"}, {"asian", "Cuisine d'Asie"},
+    {"pharmacie", "Pharmacie"}, {"opticien", "Opticien"}, {"fleuriste", "Fleurs et plantes"}, {"librairie", "Librairie"}, {"caviste", "Vins et spiritueux"}, {"coffee-shop", "Café torréfié"}, {"salon-the", "Salon de thé"}, {"galerie", "Galerie d'art"}};
+  static const std::vector<std::array<const char*, 2>> us{{"coffee", "Coffee"}, {"diner", "Restaurant"}, {"bakery", "Bakery"}, {"bar", "Cocktails"}, {"books", "Books"}, {"laundromat", "Laundry"}, {"liquor", "Wine & Spirits"}, {"pizza", "Pizza"}, {"optician", "Optometry"}, {"pharmacy", "Pharmacy"}, {"gallery", "Gallery"}};
+  static const std::vector<std::array<const char*, 2>> kinds{{"butcher", "Boucherie"}, {"cheese", "Fromagerie"}, {"fish", "Poissonnerie"}, {"hair", "Coiffure"}, {"shoes", "Chaussures"}, {"jewels", "Bijouterie"}};
+  if (!s.who && shop_wish::chance(s.seed, 62) < 0.4) return (paris ? "Depuis " : "Since ") + std::to_string(1899 + (int)(shop_wish::chance(s.seed, 63) * 85));
+  std::string t; for (const auto& k : paris ? fr : us) if (s.trade == k[0]) t = k[1]; if (paris) for (const auto& k : kinds) if (s.kind == k[0]) t = k[1];
+  return t.empty() || shop_interiors::detail::foldLower(name).find(shop_interiors::detail::foldLower(t).substr(0, 4)) != std::wstring::npos ? "" : t;
+}
+
+struct Place { double ax = 0, az = 0, ux = 0, uz = 0, nx = 0, nz = 0, base = 0, floor = 0; };   // the wall: its start, along, outward; y 0; the pavement over it
 struct Rect { double t0, t1, y0, y1; };
 /** the sign of span s with this name; returns whether there is one, and in `at` the rectangle it takes of the wall */
 inline bool build(MeshBuilder& out, const letters::Glyphs& G, const Place& W, const shop_wish::Span& s, const std::string& name, bool paris, Rect& at) {
   using S = shop_wish::Sign; const S& g = s.sign; if (g.shape == S::None || name.empty()) return false;
   const bool alone = g.shape == S::Painted || g.shape == S::Raised, oval = g.shape == S::Oval, neon = g.shape == S::Neon, lit = g.glow;
   double hw = g.hw, hh = g.hh; const double inX = oval ? 0.72 : alone ? 0.94 : 0.88, inY = oval ? 0.8 : g.shape == S::Arch ? 0.8 : 0.88;
-  const Text T = fit(G, g.face, name, 2 * hw * inX, 2 * hh * inY); if (T.lines.empty()) return false;
+  Text T = fit(G, g.face, name, 2 * hw * inX, 2 * hh * inY); if (T.lines.empty()) return false;
+  std::string second; const double room = 2 * hh * inY; double small = 0; const int plain = upperOf(g.face) ? 18 : 7;   // (its lettering: slanted under capitals, capitals under the rest)
+  if (T.lines.size() == 1 && room > 0.4 && g.shape != S::Oval && !neon && shop_wish::chance(s.seed, 61) < 0.4) {
+    second = secondOf(s, name, paris); if (upperOf(plain)) second = signs::toUpper(second); small = std::max(0.085, room * 0.19); std::vector<letters::GQuad> none; letters::Pen p{G, none};
+    if (!second.empty() && p.width(plain, second, small, trackOf(plain) * small) < 2 * hw * inX) { const double k = std::min(1.0, room * 0.55 / T.em); T.em *= k; T.track *= k; T.width = std::max(T.width * k, p.width(plain, second, small, trackOf(plain) * small)); } else second.clear();
+  }
   if (!alone) hw = std::min(hw, std::max(hh * (oval ? 1.7 : 1.3), T.width / 2 / inX + 0.06)); else hw = std::min(hw, T.width / 2 + 0.05);
   at = {g.t - hw, g.t + hw, g.y - hh, g.y + hh};
   const size_t v0 = out.vertexCount();
@@ -75,7 +97,7 @@ inline bool build(MeshBuilder& out, const letters::Glyphs& G, const Place& W, co
     // the outline, counter-clockwise from the lower left
     std::vector<std::array<double, 2>> o; const double r = std::min(hh, hw) * 0.42; const auto arc = [&](double cx, double cy, double rr, double a0, double a1, int n) { for (int k = 0; k <= n; k++) { const double a = (a0 + (a1 - a0) * k / n) * M_PI / 180; o.push_back({cx + rr * std::cos(a), cy + rr * std::sin(a)}); } };
     switch (g.shape) {
-      case S::Oval: for (int k = 0; k < 28; k++) { const double a = 2 * M_PI * k / 28; o.push_back({hw * std::cos(a), hh * std::sin(a)}); } break;
+      case S::Oval: for (int k = 0; k < 22; k++) { const double a = 2 * M_PI * k / 22; o.push_back({hw * std::cos(a), hh * std::sin(a)}); } break;
       case S::Round: arc(-hw + r, -hh + r, r, 180, 270, 4); arc(hw - r, -hh + r, r, 270, 360, 4); arc(hw - r, hh - r, r, 0, 90, 4); arc(-hw + r, hh - r, r, 90, 180, 4); break;
       case S::Notch: arc(-hw, -hh, r * 0.7, 90, 0, 3); arc(hw, -hh, r * 0.7, 180, 90, 3); arc(hw, hh, r * 0.7, 270, 180, 3); arc(-hw, hh, r * 0.7, 360, 270, 3); break;
       case S::Arch: o = {{-hw, -hh}, {hw, -hh}}; for (int k = 0; k <= 14; k++) { const double x = hw - 2 * hw * k / 14, q = x / hw; o.push_back({x, hh * 0.45 + hh * 0.55 * (1 - q * q)}); } break;
@@ -88,7 +110,10 @@ inline bool build(MeshBuilder& out, const letters::Glyphs& G, const Place& W, co
       const double mx = ey / l, my = -ex / l; const V3 side{W.ux * mx, my, W.uz * mx}, bev{(W.nx + W.ux * mx * 0.6) * 0.857, my * 0.514, (W.nz + W.uz * mx * 0.6) * 0.857};
       out.quad({P(a[0], a[1], 0), P(b[0], b[1], 0), P(b[0], b[1], d), P(a[0], a[1], d)}, side, UV0, dark, k0);
       out.quad({P(a[0], a[1], d), P(b[0], b[1], d), P(b[0] * fx, b[1] * fy, d + 0.012), P(a[0] * fx, a[1] * fy, d + 0.012)}, bev, UV0, g.rim, neon && lit ? code(TUBE, g.rim) : k0);
-      out.quad({P(a[0] * fx, a[1] * fy, d + 0.002), P(b[0] * fx, b[1] * fy, d + 0.002), P(0, 0, d + 0.002), P(0, 0, d + 0.002)}, nf, {V2{a[0] / hw, a[1] / hh}, V2{b[0] / hw, b[1] / hh}, V2{0, 0}, V2{0, 0}}, g.back, kf);
+    }
+    for (size_t i = 0; i < o.size(); i += 2) {   // (the face, two sides of the outline to a quad)
+      const auto& a = o[i]; const auto& b = o[(i + 1) % o.size()]; const auto& c = i + 1 < o.size() ? o[(i + 2) % o.size()] : o[0]; const double q = d + 0.002;
+      out.quad({P(0, 0, q), P(a[0] * fx, a[1] * fy, q), P(b[0] * fx, b[1] * fy, q), P(c[0] * fx, c[1] * fy, q)}, nf, {V2{0, 0}, V2{a[0] / hw, a[1] / hh}, V2{b[0] / hw, b[1] / hh}, V2{c[0] / hw, c[1] / hh}}, g.back, kf);
     }
     if (g.shape == S::Brass || g.shape == S::Enamel) for (const int q : {0, 1, 2, 3}) { const double x = (q & 1 ? 1 : -1) * (hw - 0.055), y = (q & 2 ? 1 : -1) * (hh - 0.05); box(x - 0.009, x + 0.009, y - 0.009, y + 0.009, d, d + 0.009, V3{0.35, 0.34, 0.32}, k0); }
     front = d + 0.002;
@@ -106,6 +131,7 @@ inline bool build(MeshBuilder& out, const letters::Glyphs& G, const Place& W, co
   std::vector<letters::GQuad> q; letters::Pen pen{G, q};
   const double base = T.lines.size() > 1 ? T.em * 0.52 : 0, down = g.shape == S::Arch ? hh * 0.14 : 0;
   for (size_t i = 0; i < T.lines.size(); i++) pen.fill(g.face, T.lines[i], 0, down + (T.lines.size() > 1 ? (i ? base : -base) : 0) + T.em * 0.03, T.em, T.track);
+  if (!second.empty()) { for (auto& e : q) for (auto& p : e.p) p[1] -= room * 0.13; pen.fill(plain, second, 0, down + room * 0.31, small, trackOf(plain) * small); }
   const bool raised = g.shape == S::Raised || (alone && !paris); const double lift = raised ? 0.032 : LIFT;
   const auto lay = [&](double d, double sx, double sy, const V3& c, double k) { for (const auto& e : q) out.quad({P(e.p[0][0] + sx, -e.p[0][1] + sy, d), P(e.p[1][0] + sx, -e.p[1][1] + sy, d), P(e.p[2][0] + sx, -e.p[2][1] + sy, d), P(e.p[3][0] + sx, -e.p[3][1] + sy, d)}, nf, {V2{e.uv[0][0], e.uv[0][1]}, V2{e.uv[1][0], e.uv[1][1]}, V2{e.uv[2][0], e.uv[2][1]}, V2{e.uv[3][0], e.uv[3][1]}}, c, k); };
   if (raised) lay(front + 0.004, 0.014, -0.02, lit ? V3{1.0, 0.85, 0.6} : V3{g.back[0] * 0.35, g.back[1] * 0.35, g.back[2] * 0.35}, code(lit ? LIT_LETTER : LETTER));   // (its shadow; lit: the light behind it)
@@ -129,7 +155,8 @@ inline bool blade(MeshBuilder& out, const letters::Glyphs& G, const Place& W, co
   // a plate: its outline in (out, up) about the middle, two faces and a rim
   const auto plate = [&](const std::vector<std::array<double, 2>>& o, const V3& c, const V3& rim, double k, double th) {
     for (size_t i = 0; i < o.size(); i++) { const auto& a = o[i]; const auto& b = o[(i + 1) % o.size()];
-      out.quad({P(xc + a[0], yc + a[1], th), P(xc + b[0], yc + b[1], th), P(xc, yc, th), P(xc, yc, th)}, u, {V2{a[0] / r, a[1] / r}, V2{b[0] / r, b[1] / r}, V2{0, 0}, V2{0, 0}}, c, k); out.quad({P(xc + b[0], yc + b[1], -th), P(xc + a[0], yc + a[1], -th), P(xc, yc, -th), P(xc, yc, -th)}, mu, {V2{b[0] / r, b[1] / r}, V2{a[0] / r, a[1] / r}, V2{0, 0}, V2{0, 0}}, c, k);
+      if (i % 2 == 0) { const auto& e = i + 1 < o.size() ? o[(i + 2) % o.size()] : o[0]; const std::array<V2, 4> U{V2{0, 0}, V2{a[0] / r, a[1] / r}, V2{b[0] / r, b[1] / r}, V2{e[0] / r, e[1] / r}};
+        for (const double sd : {th, -th}) out.quad({P(xc, yc, sd), P(xc + a[0], yc + a[1], sd), P(xc + b[0], yc + b[1], sd), P(xc + e[0], yc + e[1], sd)}, sd > 0 ? u : mu, U, c, k); }
       const double ex = b[0] - a[0], ey = b[1] - a[1], l = std::hypot(ex, ey); if (l < 1e-6) continue; out.quad({P(xc + a[0], yc + a[1], -th), P(xc + b[0], yc + b[1], -th), P(xc + b[0], yc + b[1], th), P(xc + a[0], yc + a[1], th)}, {W.nx * ey / l, -ex / l, W.nz * ey / l}, UV0, rim, code(PAINT)); }
   };
   V3 behind{0.75, 0.05, 0.05};   // (the plate's colour, for the letters' edges)
@@ -158,6 +185,82 @@ inline bool blade(MeshBuilder& out, const letters::Glyphs& G, const Place& W, co
   out.uvs2.resize(out.vertexCount() * 2, 0); const double num = 0.02 + 0.96 * shop_wish::chance(s.seed, 991); for (size_t v = v0; v < out.vertexCount(); v++) out.uvs2[v * 2] = num;
   at = {t - 0.03, t + 0.03, lo, top + 0.042};
   return true;
+}
+
+/** what stands out further, San Francisco mostly: the name on an awning's hanging edge, a tall blade up the wall, a theatre's lit canopy over the pavement. `at`: the blade's or the canopy's place on the wall */
+inline bool extras(MeshBuilder& out, const letters::Glyphs& G, const Place& W, const shop_wish::Span& s, const std::string& name, bool paris, Rect& at) {
+  const auto& g = s.sign; if (name.empty() || s.shut) return false; const size_t v0 = out.vertexCount(); bool did = false;
+  const V3 nf{W.nx, 0, W.nz}, nb{-W.nx, 0, -W.nz}, u{W.ux, 0, W.uz}, mu{-W.ux, 0, -W.uz}, white{0.95, 0.93, 0.88}, iron{0.07, 0.07, 0.075}; const std::array<V2, 4> UV0{}, FULL{V2{-1, -1}, V2{1, -1}, V2{1, 1}, V2{-1, 1}};
+  const auto P = [&](double t, double y, double o) -> V3 { return {W.ax + W.ux * t + W.nx * o, W.base + y, W.az + W.uz * t + W.nz * o}; };
+  // letters about (c, y): facing out at depth o, or along the wall (side +1 / -1) at place t with c the depth
+  const auto lay = [&](const std::vector<letters::GQuad>& q, const std::function<V3(double, double)>& X, const V3& n, const V3& ink, double k) { for (const auto& e : q) out.quad({X(e.p[0][0], -e.p[0][1]), X(e.p[1][0], -e.p[1][1]), X(e.p[2][0], -e.p[2][1]), X(e.p[3][0], -e.p[3][1])}, n, {V2{e.uv[0][0], e.uv[0][1]}, V2{e.uv[1][0], e.uv[1][1]}, V2{e.uv[2][0], e.uv[2][1]}, V2{e.uv[3][0], e.uv[3][1]}}, ink, k); };
+  std::vector<letters::GQuad> q; letters::Pen pen{G, q};
+  if (g.valance > 0 && s.awning[1] > 0) {   // on the awning
+    const double h = g.valance, wide = s.t1 - s.t0 - 0.5; const int st = g.face == 15 || g.face == 17 ? 20 : g.face; const Text T = [&] { Text t = fit(G, st, name, wide * 2, h * 2); if (t.lines.size() > 1) t.lines = {t.lines[0] + " " + t.lines[1]}; return t; }();
+    if (!T.lines.empty()) { const double em = std::min(h * 0.62, wide / std::max(1e-6, pen.width(st, T.lines[0], 1, trackOf(st)))); if (em > 0.1) { pen.fill(st, T.lines[0], 0, 0, em, trackOf(st) * em); const double t = (s.t0 + s.t1) / 2, y = s.awning[0] + h / 2; lay(q, [&](double x, double v) { return P(t + x, y + v, s.awning[1] + 0.006); }, nf, white, code(LETTER)); did = true; } }
+  }
+  static const std::array<V3, 4> TUBES{V3{1.0, 0.16, 0.20}, V3{0.20, 0.75, 1.0}, V3{1.0, 0.50, 0.10}, V3{0.25, 1.0, 0.40}};
+  static const std::array<V3, 4> PLATE{V3{0.32, 0.04, 0.05}, V3{0.05, 0.10, 0.22}, V3{0.05, 0.20, 0.15}, V3{0.09, 0.08, 0.09}};
+  const V3 tube = TUBES[(size_t)(shop_wish::chance(s.seed, 81) * 4) % 4], back = PLATE[(size_t)(shop_wish::chance(s.seed, 82) * 4) % 4];
+  if (g.tall > 1) {   // the letters one under the other between two tubes
+    std::string w = s.trade == "hall-lobby" && s.kind != "theatre" ? "HOTEL" : signs::toUpper(name); if (w.rfind("THE ", 0) == 0) w = w.substr(4);
+    std::vector<uint32_t> cs; for (const uint32_t c : signs::codepoints(w)) { if (cs.size() >= 4 && c == ' ') break; cs.push_back(c); }
+    const double t = s.t1 - 0.17, lo = std::max(s.band - 0.3, W.floor + BLADE_FOOT), hi = g.tall, o0 = s.out + 0.16, o1 = o0 + 0.62, oc = (o0 + o1) / 2, em = std::min(0.46, (hi - lo - 0.3) / (double)std::max<size_t>(1, cs.size()) / 0.98), th = 0.07;
+    if (cs.size() >= 3 && cs.size() <= 11 && em > 0.2) {
+      const double H = std::min(hi - lo, em * 0.98 * (double)cs.size() + 0.3), y1 = lo + H, step = (H - 0.3) / (double)cs.size();
+      for (const int sd : {1, -1}) { const V3& n = sd > 0 ? u : mu; const double a = t + sd * th;
+        out.quad({P(a, lo, o0), P(a, lo, o1), P(a, y1, o1), P(a, y1, o0)}, n, FULL, back, code(HALO_FACE, tube));
+        for (const double o : {o0 + 0.035, o1 - 0.055}) out.quad({P(a + sd * 0.012, lo + 0.05, o), P(a + sd * 0.012, lo + 0.05, o + 0.02), P(a + sd * 0.012, y1 - 0.05, o + 0.02), P(a + sd * 0.012, y1 - 0.05, o)}, n, UV0, tube, code(TUBE));
+        for (size_t i = 0; i < cs.size(); i++) { std::vector<letters::GQuad> one; letters::Pen p{G, one}; const letters::Glyph* gl = G.get(7, cs[i]); if (!gl || !gl->box) continue; const double e = std::min(em, 0.44 / std::max(0.3, gl->w / G.base)), k = e / G.base; const double x0 = -gl->w * k / 2, yy = gl->oy * k;
+          const double U0 = gl->x / G.W, V0 = gl->y / G.H, U1 = (gl->x + gl->w) / G.W, V1 = (gl->y + gl->h) / G.H; one.push_back({{std::array<double, 2>{x0, yy + gl->h * k}, {x0 + gl->w * k, yy + gl->h * k}, {x0 + gl->w * k, yy}, {x0, yy}}, {{{U0, V1}, {U1, V1}, {U1, V0}, {U0, V0}}}});
+          const double cy = y1 - 0.15 - step * ((double)i + 0.5); lay(one, [&](double x, double v) { return P(a + sd * 0.012, cy + v, oc - sd * x); }, n, white, code(LIT_LETTER, back)); } }
+      out.quad({P(t + th, lo, o1), P(t - th, lo, o1), P(t - th, y1, o1), P(t + th, y1, o1)}, nf, UV0, iron, code(PAINT)); out.quad({P(t - th, y1, o0), P(t + th, y1, o0), P(t + th, y1, o1), P(t - th, y1, o1)}, {0, 1, 0}, UV0, iron, code(PAINT)); out.quad({P(t - th, lo, o0), P(t + th, lo, o0), P(t + th, lo, o1), P(t - th, lo, o1)}, {0, -1, 0}, UV0, iron, code(PAINT));
+      for (const double y : {lo + 0.3, y1 - 0.3}) for (const int sd : {1, -1}) out.quad({P(t + sd * 0.02, y - 0.025, 0), P(t + sd * 0.02, y - 0.025, o0), P(t + sd * 0.02, y + 0.025, o0), P(t + sd * 0.02, y + 0.025, 0)}, sd > 0 ? u : mu, UV0, iron, code(PAINT));
+      at = {t - th, t + th, lo, y1}; did = true;
+    }
+  }
+  if (g.marquee > 0) {   // a lit box with the name on three sides, tubes along its edges, bulbs under it
+    const double x0 = std::max(s.t0 + 0.1, (s.t0 + s.t1) / 2 - 4.5), x1 = std::min(s.t1 - 0.45, (s.t0 + s.t1) / 2 + 4.5), y0 = s.head + 0.05, y1 = std::min(s.band - 0.04, y0 + 0.95), R = g.marquee, m = (x0 + x1) / 2, h = y1 - y0; const V3 pale{0.93, 0.90, 0.80}, ink{0.10, 0.05, 0.05};
+    if (h > 0.35 && x1 - x0 > 1.5) {
+      const double kb = code(BOX_FACE), kt = code(TUBE);
+      out.quad({P(x0, y0, R), P(x1, y0, R), P(x1, y1, R), P(x0, y1, R)}, nf, FULL, pale, kb);
+      for (const int sd : {1, -1}) { const double x = sd > 0 ? x1 : x0; out.quad({P(x, y0, 0), P(x, y0, R), P(x, y1, R), P(x, y1, 0)}, sd > 0 ? u : mu, FULL, pale, kb); }
+      out.quad({P(x0, y1, 0), P(x1, y1, 0), P(x1, y1, R), P(x0, y1, R)}, {0, 1, 0}, UV0, back, code(PAINT)); out.quad({P(x0, y0, 0), P(x1, y0, 0), P(x1, y0, R), P(x0, y0, R)}, {0, -1, 0}, UV0, V3{0.75, 0.62, 0.42}, code(BOX_FACE));
+      for (const double y : {y0, y1 - 0.07}) { out.quad({P(x0 - 0.02, y, R + 0.02), P(x1 + 0.02, y, R + 0.02), P(x1 + 0.02, y + 0.07, R + 0.02), P(x0 - 0.02, y + 0.07, R + 0.02)}, nf, UV0, tube, kt); for (const int sd : {1, -1}) { const double x = sd > 0 ? x1 + 0.02 : x0 - 0.02; out.quad({P(x, y, 0), P(x, y, R + 0.02), P(x, y + 0.07, R + 0.02), P(x, y + 0.07, 0)}, sd > 0 ? u : mu, UV0, tube, kt); } }
+      for (int i = 0; i < (int)((x1 - x0) / 0.5); i++) { const double x = x0 + 0.25 + i * 0.5, o = R - 0.18; out.quad({P(x - 0.04, y0 - 0.012, o - 0.04), P(x + 0.04, y0 - 0.012, o - 0.04), P(x + 0.04, y0 - 0.012, o + 0.04), P(x - 0.04, y0 - 0.012, o + 0.04)}, {0, -1, 0}, UV0, V3{1.0, 0.86, 0.6}, code(LAMP)); }
+      const Text T = fit(G, 9, name, (x1 - x0) * 0.92, h * 0.95); q.clear(); for (size_t i = 0; i < T.lines.size(); i++) pen.fill(9, T.lines[i], 0, T.lines.size() > 1 ? (i ? 0.52 : -0.52) * T.em : 0, T.em, T.track);
+      lay(q, [&](double x, double v) { return P(m + x, (y0 + y1) / 2 + v, R + 0.008); }, nf, ink, code(LETTER, pale));
+      const Text T2 = fit(G, 9, name, R * 0.9, h * 0.95); q.clear(); for (size_t i = 0; i < T2.lines.size(); i++) pen.fill(9, T2.lines[i], 0, T2.lines.size() > 1 ? (i ? 0.52 : -0.52) * T2.em : 0, T2.em, T2.track);
+      for (const int sd : {1, -1}) lay(q, [&](double x, double v) { return P(sd > 0 ? x1 + 0.008 : x0 - 0.008, (y0 + y1) / 2 + v, R / 2 - sd * x); }, sd > 0 ? u : mu, ink, code(LETTER, pale));
+      if (!(g.tall > 1)) at = {x0, x1, y0, y1}; did = true;
+    }
+  }
+  out.uvs2.resize(out.vertexCount() * 2, 0); const double num = 0.02 + 0.96 * shop_wish::chance(s.seed, 991); for (size_t v = v0; v < out.vertexCount(); v++) out.uvs2[v * 2] = num; (void)nb; (void)paris;
+  return did;
+}
+
+/** big letters painted long ago on a wall with no windows (San Francisco): the name of a shop of the building */
+inline bool painted(MeshBuilder& out, const letters::Glyphs& G, const Place& W, double len, double top, const std::string& name, uint32_t seed) {
+  const double hh = std::min(1.3, (top - 4.5) / 2), y = top - 1.0 - hh; if (hh < 0.6 || len < 6) return false; const int st = shop_wish::chance(seed, 91) < 0.5 ? 13 : 9; const size_t v0 = out.vertexCount();
+  std::vector<letters::GQuad> q; letters::Pen pen{G, q}; const std::string w = signs::toUpper(name); const std::vector<std::string> words = letters::splitSpace(w); const size_t k = words.size() > 1 ? letters::evenSplit(words) : words.size();
+  std::vector<std::string> L{letters::joinRange(words, 0, k)}; if (k < words.size()) L.push_back(letters::joinRange(words, k, words.size())); double em = 1.5 * hh / (double)L.size();
+  for (const auto& l : L) em = std::min(em, std::min(len * 0.8, 9.0) / std::max(1e-6, pen.width(st, l, 1, 0.03))); if (em < 0.35) return false;
+  static const std::array<V3, 3> INK{V3{0.88, 0.85, 0.77}, V3{0.16, 0.20, 0.30}, V3{0.45, 0.13, 0.09}}; const V3 ink = INK[(size_t)(shop_wish::chance(seed, 92) * 3) % 3];
+  for (size_t i = 0; i < L.size(); i++) pen.fill(st, L[i], 0, ((double)i - ((double)L.size() - 1) / 2) * em * 1.15, em, 0.03 * em);
+  for (const auto& e : q) { const auto X = [&](size_t i) -> V3 { const double t = len / 2 + e.p[i][0]; return {W.ax + W.ux * t + W.nx * 0.02, W.base + y - e.p[i][1], W.az + W.uz * t + W.nz * 0.02}; }; out.quad({X(0), X(1), X(2), X(3)}, {W.nx, 0, W.nz}, {V2{e.uv[0][0], e.uv[0][1]}, V2{e.uv[1][0], e.uv[1][1]}, V2{e.uv[2][0], e.uv[2][1]}, V2{e.uv[3][0], e.uv[3][1]}}, ink, code(WALL_PAINT)); }
+  out.uvs2.resize(out.vertexCount() * 2, 0); for (size_t v = v0; v < out.vertexCount(); v++) out.uvs2[v * 2] = 0.02 + 0.96 * shop_wish::chance(seed, 991);
+  return true;
+}
+
+/** the light a lit shop throws on the pavement before it: warm from the window, or its neon's colour. For shaders/lamp-glow.gdshaderinc (alpha -1); by night only, nothing for a shut one or one whose lamps are out */
+TUNE(double, GLEAM_OUT, 3.6); TUNE(double, GLEAM_LIFT, 0.2);
+template <class HeightAt> inline void gleam(MeshBuilder& m, const Place& W, const shop_wish::Span& s, HeightAt&& heightAt) {
+  const auto& g = s.sign; const bool neon = g.glow && g.shape == shop_wish::Sign::Neon, tube = g.tall > 1 || g.marquee > 0; if (s.shut || (!neon && !tube && shop_wish::chance(s.seed, 95) < 0.35)) return;
+  static const std::array<V3, 4> TUBES{V3{1.0, 0.16, 0.20}, V3{0.20, 0.75, 1.0}, V3{1.0, 0.50, 0.10}, V3{0.25, 1.0, 0.40}}; const V3 warm{0.62, 0.44, 0.24}; V3 c = warm;
+  if (neon || tube) { const V3 t = neon ? V3{g.ink[0], g.ink[1], g.ink[2]} : TUBES[(size_t)(shop_wish::chance(s.seed, 81) * 4) % 4]; for (int k = 0; k < 3; k++) c[k] = 0.35 * warm[k] + 0.75 * t[k]; }
+  const double t0 = s.t0 - 0.8, t1 = s.t1 + 0.8, out = GLEAM_OUT + (tube ? 1.2 : 0); const int nt = 4, no = 3; const uint32_t b = (uint32_t)(m.positions.size() / 3);
+  for (int j = 0; j <= no; j++) for (int i = 0; i <= nt; i++) { const double t = t0 + (t1 - t0) * i / nt, o = 0.05 + out * j / no, x = W.ax + W.ux * t + W.nx * o, z = W.az + W.uz * t + W.nz * o; m.positions.insert(m.positions.end(), {x, heightAt(x, z) + GLEAM_LIFT, z}); m.colors.insert(m.colors.end(), {c[0], c[1], c[2], -1.0}); m.uvs.insert(m.uvs.end(), {2.0 * i / nt - 1, (double)j / no}); }
+  for (int j = 0; j < no; j++) for (int i = 0; i < nt; i++) { const uint32_t a = b + (uint32_t)(j * (nt + 1) + i), d = a + nt + 1; m.indices.insert(m.indices.end(), {a, a + 1, d + 1, a, d + 1, d}); }
 }
 }  // namespace shop_signs
 }  // namespace geo

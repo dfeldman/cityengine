@@ -1,0 +1,133 @@
+{
+ "note": "Statue models by licence of the photograph they were made from. blocked: never indexed, never packed (tools/statue-index.py, tools/pack-lists.py). review: still used; the owner decides. Checked 2026-12-23 against Commons and Flickr.",
+ "blocked": {
+  "inv-messager": {
+   "licence": "all rights reserved",
+   "source": [],
+   "why": "made from an all-rights-reserved photograph; the index says CC BY-SA 4.0 by default. msc-messager (CC BY 2.0, Amaury Laporte) stands in the game."
+  }
+ },
+ "review": {
+  "enfants-dores-recliner": {
+   "licence": "CC BY-NC-SA 2.0",
+   "source": [
+    "https://www.flickr.com/photos/kongniffe/52648243384/"
+   ],
+   "why": "non-commercial"
+  },
+  "enfants-dores-swimmer": {
+   "licence": "CC BY-NC-SA 2.0",
+   "source": [
+    "https://www.flickr.com/photos/kongniffe/52648243384/"
+   ],
+   "why": "non-commercial"
+  },
+  "enfants-dores-standing": {
+   "licence": "CC BY-NC-SA 2.0",
+   "source": [
+    "https://www.flickr.com/photos/kongniffe/52648243384/"
+   ],
+   "why": "non-commercial"
+  },
+  "enfants-dores-seated": {
+   "licence": "CC BY-NC-SA 2.0",
+   "source": [
+    "https://www.flickr.com/photos/kongniffe/52648243384/"
+   ],
+   "why": "non-commercial"
+  },
+  "centaure-cesar": {
+   "licence": "CC BY-NC-SA 2.0, CC BY-NC-ND 2.0",
+   "source": [
+    "https://www.flickr.com/photos/henkbekker/54496570788/",
+    "https://www.flickr.com/photos/oeil-de-verre/14229072135/",
+    "https://www.flickr.com/photos/henkbekker/54495446322/"
+   ],
+   "why": "non-commercial, one no derivatives; the index says CC BY-SA 4.0"
+  },
+  "musicienne-laurens": {
+   "licence": "CC BY-NC 2.0, CC BY-NC-SA 2.0, CC BY-NC-ND 2.0",
+   "source": [
+    "https://www.flickr.com/photos/mastababa/5019942077/",
+    "https://www.flickr.com/photos/l_escargot/39327976802/",
+    "https://www.flickr.com/photos/hoppenbrouwers/33870812578/"
+   ],
+   "why": "non-commercial, one no derivatives; the index says CC BY-SA 4.0"
+  },
+  "promethee-zadkine": {
+   "licence": "CC BY-NC 2.0, CC BY-NC-ND 2.0",
+   "source": [
+    "https://www.flickr.com/photos/carolyn_gifford/43121177584/",
+    "https://www.flickr.com/photos/wallyg/1387667844/"
+   ],
+   "why": "non-commercial, one no derivatives; the index says CC BY-SA 4.0"
+  },
+  "poete-zadkine": {
+   "licence": "CC BY-NC-ND 2.0",
+   "source": [
+    "https://www.flickr.com/photos/gabrilu/1815585276/",
+    "https://www.flickr.com/photos/airelle-info/5900868442/"
+   ],
+   "why": "non-commercial, no derivatives; the index says CC BY-SA 4.0"
+  },
+  "droits-group": {
+   "licence": "unknown",
+   "source": [
+    "de.wikipedia 'Monuments de Droits d'Homme'"
+   ],
+   "why": "photo licence never recorded"
+  },
+  "droits-toga": {
+   "licence": "unknown",
+   "source": [
+    "de.wikipedia 'Monuments de Droits d'Homme'"
+   ],
+   "why": "photo licence never recorded"
+  },
+  "parterre-loiret-nymph": {
+   "licence": "unknown",
+   "source": [],
+   "why": "photo name not recorded or cut short; the index says CC BY-SA 4.0 by default"
+  },
+  "parterre-rhone-god": {
+   "licence": "unknown",
+   "source": [],
+   "why": "photo name not recorded or cut short; the index says CC BY-SA 4.0 by default"
+  },
+  "parterre-lion-boar": {
+   "licence": "unknown",
+   "source": [],
+   "why": "photo name not recorded or cut short; the index says CC BY-SA 4.0 by default"
+  },
+  "parterre-lion-wolf": {
+   "licence": "unknown",
+   "source": [],
+   "why": "photo name not recorded or cut short; the index says CC BY-SA 4.0 by default"
+  },
+  "parterre-couronnes-siren": {
+   "licence": "unknown",
+   "source": [],
+   "why": "photo name not recorded or cut short; the index says CC BY-SA 4.0 by default"
+  },
+  "parterre-flambeau": {
+   "licence": "unknown",
+   "source": [],
+   "why": "photo name not recorded or cut short; the index says CC BY-SA 4.0 by default"
+  },
+  "delacroix-group": {
+   "licence": "unknown",
+   "source": [],
+   "why": "photo name not recorded or cut short; the index says CC BY-SA 4.0 by default"
+  },
+  "coloniale-femme": {
+   "licence": "unknown",
+   "source": [],
+   "why": "photo name not recorded or cut short; the index says CC BY-SA 4.0 by default"
+  },
+  "coloniale-coq": {
+   "licence": "unknown",
+   "source": [],
+   "why": "photo name not recorded or cut short; the index says CC BY-SA 4.0 by default"
+  }
+ }
+}

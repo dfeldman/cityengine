@@ -197,6 +197,14 @@ def statue_models(city):
     return out
 
 
+BLOCKED = set(json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'not-free-models.json')))['blocked'])
+
+
+def not_free(rel):
+    """A file of a model made from a photograph that is not free (tools/not-free-models.json): in no pack, whatever asks for it."""
+    return not BLOCKED.isdisjoint(p.split('.lod')[0].removesuffix('.glb') for p in rel.split('/'))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--logs', required=True)

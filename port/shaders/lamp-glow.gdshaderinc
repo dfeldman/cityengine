@@ -11,6 +11,8 @@ varying vec2 vUV;
 varying float vDepth;
 uniform float night;
 uniform float fogDensity;
+uniform float wetness;
+const float GLEAM_DRY = 0.30, GLEAM_WET = 1.0, GLEAM_FAR = 60.0;   // a shop's light on the pavement (colour alpha -1, geo/shop_signs.hpp gleam): dry, wet, and drawn to here (m)
 
 void vertex() {
   vec4 bjs_pos = vec4(0.0);
@@ -30,10 +32,10 @@ void vertex() {
   }
   bjs_pos = viewProjection * wp;
   vColour = color;
-  vUV = color.a > 0.0 ? uv : vec2(0.0);
+  vUV = color.a != 0.0 ? uv : vec2(0.0);
   vDepth = bjs_pos.w;
 
-  
+  if (color.a < -0.5 && bjs_pos.w > GLEAM_FAR + 12.0) bjs_pos = vec4(2.0, 2.0, 2.0, 1.0);
   POSITION = bjs_pos;
 }
 
@@ -42,6 +44,10 @@ void fragment() {
 
   float k = 1.0;
   if (vColour.a <= 0.0) k = smoothstep(50.0, 110.0, vDepth);   // near by the lamps really shine (traced.gdshaderinc tr_lamps)
+  if (vColour.a < -0.5) {   // strongest before the glass, gone at the sides and a few metres out; on wet ground longer and brighter
+    float a = max(0.0, 1.0 - vUV.x * vUV.x), o = vUV.y;
+    k = a * a * smoothstep(0.0, 0.06, o) * exp(-o * mix(4.2, 2.4, wetness)) * (1.0 - smoothstep(0.7, 1.0, o)) * mix(GLEAM_DRY, GLEAM_WET, wetness) * (1.0 - smoothstep(GLEAM_FAR * 0.6, GLEAM_FAR, vDepth));
+  }
   if (vColour.a > 0.0) { float d = length(vUV); k = pow(max(0.0, 1.0 - d), 2.2); }
   float fog = exp(-vDepth * fogDensity);
   bjs_out = vec4(vColour.rgb * k * night * fog, 1.0);

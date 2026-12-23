@@ -133,7 +133,7 @@ struct DrawnWall {
   double top = 0;                   // the wall's top (its eaves), absolute
   std::vector<std::array<double, 2>> shops;  // the shopfront bays along the ground storey, [t0, t1]
   std::vector<WallObstacle> obstacles;
-  bool decided = false; std::vector<shop_wish::Span> spans; double shopY0 = 0;  // (port) the places decided this building's fronts: whose each stretch is
+  bool decided = false; std::vector<shop_wish::Span> spans; bool blank = false; double shopY0 = 0;  // (port) blank: a wall with no window; the places decided this building's fronts: whose each stretch is
 };
 // buildings.ts:325
 inline std::vector<DrawnWall>* wallSink = nullptr;
@@ -700,6 +700,11 @@ inline void wall(MeshBuilder& out, const P2& a, const P2& b, const FacadePlan& p
     }
     w.features = feats;
     shopfront::plan(w.spans, wish.paris, wish.only, shopY0, shopY1, shopLow);
+    for (shop_wish::Span& s : w.spans) if (s.sign.tall > 0) {   // a tall blade: as high as nothing deep stands out of the wall beside the shop's end
+      const double t = s.t1 - 0.17, foot = s.band - 0.3; double top = std::min(plan.height - 0.5, foot + 3.4 + 1.8 * shop_wish::chance(s.seed, 71));
+      for (const Feature& f : w.features) if (f.depth > 0.18 && f.y1 > foot - 0.1 && (f.x0 ? *f.x0 : 0) < t + 0.4 && (f.x1 ? *f.x1 : len) > t - 0.4) top = std::min(top, f.y0 - 0.15);
+      s.sign.tall = top - foot > 1.9 ? top : 0;
+    }
   }
   const std::vector<Cell>& wallCells = w.spans.empty() ? w.cells : kept;
   const V3 tint = rgb(plan.palette.wall);
@@ -822,7 +827,7 @@ inline void wall(MeshBuilder& out, const P2& a, const P2& b, const FacadePlan& p
     }
   }
   if (w.door && !w.cells.empty()) houseDoor(out, w, plan, seed, at, nx, nz);
-  if (wallSink) { recordWall(*wallSink, a, b, len, baseY, plan, w.cells, w.features, runs, arches); wallSink->back().decided = plan.shops != nullptr; wallSink->back().spans = w.spans; wallSink->back().shopY0 = shopY0; }
+  if (wallSink) { recordWall(*wallSink, a, b, len, baseY, plan, w.cells, w.features, runs, arches); wallSink->back().decided = plan.shops != nullptr; wallSink->back().spans = w.spans; wallSink->back().shopY0 = shopY0; wallSink->back().blank = plan.shops && w.cells.empty() && w.spans.empty() && !street; }
 }
 
 // buildings.ts:956 A glass tint as a fraction under 0.5 added to every vertex alpha (the page kind, an integer): 4 bits a channel,

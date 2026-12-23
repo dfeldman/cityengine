@@ -1,0 +1,49 @@
+// bore_cut.hpp: the mouths of the street tunnels (tunnels.hpp) as holes in the ground. The hill's surface runs through a tube's first metres between its floor and its vault, a sheet of grass across the way; the old renderer
+// painted the tube over it (depth-cleared groups), the traced one draws what is there. What of the ground lies inside the tube is taken out, cut to `CELL` along the tube's outline. Run after the layers are fitted (ground_conform.hpp).
+#pragma once
+#include "tune.hpp"
+#include "city_roads.hpp"
+#include "tile_build.hpp"
+#include "tunnels.hpp"
+#include "sf_tunnels.hpp"
+
+namespace geo {
+namespace borecut {
+TUNE(bool, ON, true); TUNE(double, CELL, 0.3); TUNE(double, OUT, 0.4); TUNE(double, BELOW, 0.12); TUNE(double, OVER, 0.1);   // (metres: how fine the edge, how far before the mouth, from how far under the floor, how far into the vault)
+struct Bore { std::vector<tunnels::Pt> line; std::vector<double> cum, ys; tunnels::Section s; double x0, z0, x1, z1; };
+/** the tubes round a tile. Those that fork have none (Tunnels::rebuild), nor a hole */
+inline std::vector<Bore> around(const std::vector<const PackedEdge*>& edges, bool sf) {
+  static const std::map<std::string, tunnels::TunnelStyle> SFS = sftunnels::SF_TUNNELS(), NONE; const auto& styles = sf ? SFS : NONE; std::map<double, int> ends; std::set<double> seen; std::vector<Bore> out;
+  for (const PackedEdge* e : edges) if (e->bore && !e->foot && seen.insert(e->id).second) { ends[e->a]++; ends[e->b]++; } seen.clear();
+  for (const PackedEdge* e : edges) { if (!e->bore || e->foot || !e->heights || !seen.insert(e->id).second || ends[e->a] > 2 || ends[e->b] > 2) continue; Bore b; b.line = unpackPoints(e->points); b.ys = *e->heights; if (b.line.size() < 2 || b.ys.size() != b.line.size()) continue;
+    const std::string name = e->name ? *e->name : ""; tunnels::TunnelStyle st; if (auto s = styles.find(name + "#" + jsNumberToString(e->layer.value_or(0))); s != styles.end()) st = s->second; else if (auto s2 = styles.find(name); s2 != styles.end()) st = s2->second;
+    b.s = tunnels::sectionFor(st, e->width / 2, std::min(1.8, e->walk));
+    for (int w = 0; w < 2; w++) { const size_t i = w ? b.line.size() - 1 : 0, j = w ? i - 1 : 1; if (ends[w ? e->b : e->a] > 1) continue; const double L = std::hypot(b.line[i].x - b.line[j].x, b.line[i].z - b.line[j].z); if (L > 0) { b.line[i].x += (b.line[i].x - b.line[j].x) / L * OUT; b.line[i].z += (b.line[i].z - b.line[j].z) / L * OUT; } }
+    b.cum = {0}; b.x0 = b.z0 = 1e9; b.x1 = b.z1 = -1e9; for (size_t i = 0; i < b.line.size(); i++) { const auto& p = b.line[i]; if (i) b.cum.push_back(b.cum.back() + std::hypot(p.x - b.line[i - 1].x, p.z - b.line[i - 1].z)); b.x0 = std::min(b.x0, p.x - b.s.half); b.x1 = std::max(b.x1, p.x + b.s.half); b.z0 = std::min(b.z0, p.z - b.s.half); b.z1 = std::max(b.z1, p.z + b.s.half); }
+    out.push_back(std::move(b)); }
+  return out;
+}
+/** in the tube: `low` = from how far over its floor */
+inline bool inside(const Bore& b, double x, double y, double z, double low) {
+  const auto n = tunnels::nearest(b.line, b.cum, {x, z}); if (n.off > b.s.half) return false; const size_t last = b.line.size() - 1; for (int w = 0; w < 2; w++) { const auto &p = b.line[w ? last : 0], &q = b.line[w ? last - 1 : 1]; if ((x - p.x) * (p.x - q.x) + (z - p.z) * (p.z - q.z) > 0) return false; }   // (past its end)
+  const double h = y - tunnels::interp(b.cum, b.ys, n.along); if (h < low) return false; double top = 0; for (double o : {n.off, -n.off}) if (auto t = b.s.top(o)) top = std::max(top, *t); return h < top + OVER;
+}
+/** @return triangles taken out or cut */
+inline size_t mesh(MeshBuilder& m, const std::vector<Bore>& bores, double low) {
+  const size_t nv = m.positions.size() / 3; const bool uv = m.uvs.size() == nv * 2, col = m.colors.size() == nv * 4, uv2 = !m.uvs2.empty(), nor = m.normals.size() == nv * 3; std::vector<uint32_t> out; size_t cut = 0; out.reserve(m.indices.size());
+  const auto P = [&](uint32_t v, int k) { return m.positions[v * 3 + k]; };
+  const auto half = [&](uint32_t a, uint32_t b) { const uint32_t n = (uint32_t)(m.positions.size() / 3); const auto mid = [&](std::vector<double>& v, int k) { for (int i = 0; i < k; i++) { const double q = (v[a * k + i] + v[b * k + i]) / 2; v.push_back(q); } }; mid(m.positions, 3); if (nor) mid(m.normals, 3); if (uv) mid(m.uvs, 2); if (col) mid(m.colors, 4); if (uv2) mid(m.uvs2, 2); return n; };
+  struct T3 { uint32_t a, b, c; };
+  for (size_t i = 0; i + 2 < m.indices.size(); i += 3) { std::vector<T3> todo{{(uint32_t)m.indices[i], (uint32_t)m.indices[i + 1], (uint32_t)m.indices[i + 2]}}; const T3 t0 = todo[0]; double x0 = std::min({P(t0.a, 0), P(t0.b, 0), P(t0.c, 0)}), x1 = std::max({P(t0.a, 0), P(t0.b, 0), P(t0.c, 0)}), z0 = std::min({P(t0.a, 2), P(t0.b, 2), P(t0.c, 2)}), z1 = std::max({P(t0.a, 2), P(t0.b, 2), P(t0.c, 2)});
+    std::vector<const Bore*> by; for (auto& b : bores) if (x0 < b.x1 && x1 > b.x0 && z0 < b.z1 && z1 > b.z0) by.push_back(&b); if (by.empty()) { out.insert(out.end(), {t0.a, t0.b, t0.c}); continue; }
+    std::vector<uint32_t> kept; bool any = false; const auto in = [&](double x, double y, double z) { for (auto* b : by) if (inside(*b, x, y, z, low)) return true; return false; };
+    while (!todo.empty()) { const T3 t = todo.back(); todo.pop_back(); const double l[3] = {std::hypot(P(t.a, 0) - P(t.b, 0), P(t.a, 2) - P(t.b, 2)), std::hypot(P(t.b, 0) - P(t.c, 0), P(t.b, 2) - P(t.c, 2)), std::hypot(P(t.c, 0) - P(t.a, 0), P(t.c, 2) - P(t.a, 2))}; const int k = l[0] >= l[1] && l[0] >= l[2] ? 0 : l[1] >= l[2] ? 1 : 2; const double most = l[k];
+      double cx = (P(t.a, 0) + P(t.b, 0) + P(t.c, 0)) / 3, cy = (P(t.a, 1) + P(t.b, 1) + P(t.c, 1)) / 3, cz = (P(t.a, 2) + P(t.b, 2) + P(t.c, 2)) / 3; if (most <= CELL) { if (in(cx, cy, cz)) any = true; else kept.insert(kept.end(), {t.a, t.b, t.c}); continue; }
+      bool near = false; for (auto* b : by) near |= tunnels::nearest(b->line, b->cum, {cx, cz}).off < b->s.half + most; if (!near) { kept.insert(kept.end(), {t.a, t.b, t.c}); continue; }
+      const int pts = 1 + (int)in(P(t.a, 0), P(t.a, 1), P(t.a, 2)) + (int)in(P(t.b, 0), P(t.b, 1), P(t.b, 2)) + (int)in(P(t.c, 0), P(t.c, 1), P(t.c, 2)) + (int)in(cx, cy, cz) - 1; if (most < 2 && (pts == 0 || pts == 4)) { if (pts) any = true; else kept.insert(kept.end(), {t.a, t.b, t.c}); continue; }
+      if (k == 0) { const uint32_t n = half(t.a, t.b); todo.push_back({t.a, n, t.c}); todo.push_back({n, t.b, t.c}); } else if (k == 1) { const uint32_t n = half(t.b, t.c); todo.push_back({t.a, t.b, n}); todo.push_back({t.a, n, t.c}); } else { const uint32_t n = half(t.c, t.a); todo.push_back({t.a, t.b, n}); todo.push_back({n, t.b, t.c}); } }
+    if (!any) out.insert(out.end(), {t0.a, t0.b, t0.c}); else { out.insert(out.end(), kept.begin(), kept.end()); cut++; } }
+  if (cut) m.indices.assign(out.begin(), out.end()); return cut;
+}
+}  // namespace borecut
+}  // namespace geo

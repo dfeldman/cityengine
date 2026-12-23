@@ -4,6 +4,7 @@
 import bpy, bmesh, json, os
 HERE = os.path.dirname(os.path.abspath(__file__)); F = json.load(open(os.path.join(HERE, '../../tools/signgen/signs.json')))['fonts']
 RES = 2        # curve steps between two control points (more = rounder, heavier)
+FEW = {'didone', 'script', 'brush'}   # their outlines have so many points already that one step is enough
 # name: font, extra weight (share of the em, both ways), italic
 STYLES = [('grotesque', 'grotesque', 0), ('grotesqueB', 'grotesque', .016), ('condensed', 'condensed', 0), ('block', 'block', 0), ('roman', 'roman', 0), ('romanB', 'roman', .012), ('serif', 'serif', 0),
           ('slab', 'slab', 0), ('engraved', 'engraved', 0), ('didone', 'didone', .004), ('script', 'script', .012), ('brush', 'brush', 0), ('bolditalic', 'bolditalic', 0)]
@@ -15,7 +16,7 @@ out = []; index = []
 for name, face, fat in STYLES:
     font = bpy.data.fonts.load(F[face]); font2 = font
     def mesh(s, off=0.0):
-        c = bpy.data.curves.new('t', 'FONT'); c.body = s; c.font = font; c.resolution_u = RES; c.fill_mode = 'FRONT'; c.offset = off
+        c = bpy.data.curves.new('t', 'FONT'); c.body = s; c.font = font; c.resolution_u = 1 if name in FEW else RES; c.fill_mode = 'FRONT'; c.offset = off
         o = bpy.data.objects.new('t', c); bpy.context.collection.objects.link(o); bpy.context.view_layer.update()
         m = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(o); return m
     def box(m): xs = [v.co.x for v in m.vertices]; ys = [v.co.y for v in m.vertices]; return min(xs), max(xs), min(ys), max(ys)
