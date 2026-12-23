@@ -49,7 +49,7 @@ const float SIGN_PAGE = 2048.0;    // the glyph page (px)
 vec3 shopSignLit() {
   float c = floor(-vInk - 1.0 + 0.5), mode = floor(c / 262144.0); c -= mode * 262144.0;
   vec3 light = tr_lin(vec3(floor(c / 4096.0), floor(mod(c, 4096.0) / 64.0), mod(c, 64.0)) / 63.0);
-  bool word = mode == 1.0 || mode == 2.0 || (mode == 5.0 && fwidth(vUV.x) + fwidth(vUV.y) > 0.0);
+  bool word = mode == 1.0 || mode == 2.0 || (mode == 5.0 && fwidth(vUV.x) + fwidth(vUV.y) > 4e-6);
   float t = 1.0;
   if (word) { float px = length(fwidth(vUV)) * SIGN_PAGE, w = clamp(px * 0.4, 0.14, 0.5); t = smoothstep(0.5 - w, 0.5 + w, texture(glyphs, vUV).r); if (t < 0.3) discard; }   // (cut out: a letter's box laid the board's colour over its neighbour)
   // dusk: each comes on at its own moment
@@ -70,7 +70,7 @@ vec3 shopSignLit() {
 void fragment() {
   if (vInk < -0.5) { ALBEDO = tr_air(shopSignLit(), tW); return; }
   float t = texture(glyphs, vUV).r;
-  if (cut <= 0.0 && t < 0.12 && fwidth(vUV.x) + fwidth(vUV.y) > 0.0) discard;   // a letter's box is not drawn: it covered the letter before it
+  if (cut <= 0.0 && t < 0.12 && fwidth(vUV.x) + fwidth(vUV.y) > 4e-6) discard;   // a letter's box is not drawn: it covered the letter before it
   // the board is the tint, the lettering the glyph page's coverage; after dark the board falls away and the letters do not
   vec3 board = vTint;
   // a landmark sign's lettering (geo/landmark_signs.hpp): ink code 2 + (r6 << 12 | g6 << 6 | b6), cut out of the wall (no panel behind a painted name)

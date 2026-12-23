@@ -12,7 +12,7 @@ struct Hands { Vec grip{.12f, .98f, .36f}, shaft{-.5f, .55f, .65f}, face{0, .5f,
 struct Racket { bool on = false; Vec at, along, face; };
 inline Vec lerpV(Vec a, Vec b, float u) { return a + (b - a) * u; }
 inline Figure sport(const Person& P, const Pose& pose, const sim::players::Do& d, Vec ball, float dt, Hands& H, Racket& R) {
-  using namespace sim::players; Figure f; f.p = pose; const int right = P.joint[UPPERARM_B].x > P.joint[UPPERARM_A].x ? 1 : 0; const float S = P.scale; R.on = false; if (!d.what) { H.on = 0; H.offOn = 0; return f; }
+  using namespace sim::players; Figure f; f.p = pose; const int right = P.joint[UPPERARM_B].x > P.joint[UPPERARM_A].x ? 1 : 0; const float S = P.scale; R.on = false; if (!d.what) { H.on = 0; H.offOn = 0; f.j = Cast::place(P, f.p); return f; }
   const float e = H.born ? 1 - std::exp(-dt / HAND_EASE) : 1; H.born = true; float twist = 0, offOn = 0; const Vec up{0, 1, 0};
   auto turned = [&](float w) { H.twist += (w - H.twist) * e; auto put = [&](int k, float y) { f.p.q[k] = norm(yawQ(y) * f.p.q[k]); }; put(SPINE, H.twist * .5f); for (int k = CHEST; k < THIGH_A; k++) if (k != NECK && k != HEAD) put(k, H.twist); put(NECK, H.twist * .4f); f.j = Cast::place(P, f.p); };
   if (d.what == RACKET) {

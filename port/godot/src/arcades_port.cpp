@@ -3,6 +3,8 @@
 #include "arcades_port.h"
 #include "quality.h"
 #include "../../geo/arcades.hpp"
+#include "../../geo/gallery_rows.hpp"
+#include "../../geo/tune.hpp"
 
 #include <cstdlib>
 #include <set>
@@ -11,6 +13,7 @@ namespace gp {
 using namespace godot;
 
 namespace {
+TUNE(double, GAL_CELL, 25);       // m: the fine parts of the walks (floor pattern, mouldings, balusters) in squares of this size, each drawn within quality.h galleryRange
 bool envOn(const char* n) { const char* v = std::getenv(n); return v && *v && std::string(v) != "0"; }
 }
 
@@ -45,11 +48,22 @@ void ArcadesBuilder::tile(const std::string& key, int tx, int tz, TileGround& ou
   }
   geo::Terrain& terrain = *m.city->terrain;
   const geo::arcades::Rect4 rect{tx * m.TILE, tz * m.TILE, (tx + 1) * m.TILE, (tz + 1) * m.TILE};
-  geo::arcades::Result r = geo::arcades::buildArcades(buildings, edges, [&terrain](double x, double z) { return terrain.heightAt(x, z); }, m.cd->region, rect);
-  if (!r.drew) return;
-  Part p; p.name = "arcades:" + key; p.mat = "cartoonLandmark"; p.pri = 0;  // arcades.ts:158 renderingGroupId 3, cartoonMaterial 'cartoonLandmark'
+  geo::arcades::Result r = geo::arcades::buildArcades(buildings, edges, [&terrain](double x, double z) { return terrain.heightAt(x, z); }, m.cd->region, rect, gq::cfg().galleryRange > 0 ? std::function<bool(const geo::arcades::ArcadeFront&)>(geo::walks::onRow) : nullptr);
+  // the walks of gallery_rows.hpp: a plain mesh for the tile, the fine parts in squares
+  geo::MeshBuilder walks; std::map<std::pair<int, int>, geo::MeshBuilder> fine; std::vector<geo::walks::Light> lit;
+  if (gq::cfg().galleryRange > 0) {
+    const auto st = geo::walks::buildRows([&](double, double) { return &walks; }, [&](double x, double z) { return &fine[{(int)std::floor(x / GAL_CELL), (int)std::floor(z / GAL_CELL)}]; }, lit, edges, [&terrain](double x, double z) { return terrain.heightAt(x, z); }, rect);
+    if (st.bays) {
+      long ft = 0; Part p; p.name = "arcades:walk:" + key; p.mat = "cartoonLandmark"; p.pri = 0; p.d = pack(walks, true); out.parts.push_back(std::move(p));
+      for (auto& c : fine) { if (c.second.indices.empty()) continue; ft += (long)c.second.indices.size() / 3; Part q; q.name = "arcades:fine:" + key + ":" + std::to_string(c.first.first) + "_" + std::to_string(c.first.second); q.mat = "cartoonLandmark"; q.pri = 0; q.d = pack(c.second, true); out.parts.push_back(std::move(q)); }
+      if (m.debug || envOn("GP_ARCDEBUG")) std::fprintf(stderr, "[walks] %s: %d bays %d piers %d moved %zu tris near by %ld in %zu squares\n", key.c_str(), st.bays, st.piers, st.slid, walks.indices.size() / 3, ft, fine.size());
+    }
+  }
+  for (const auto& q : lit) { geo::LampLight l; l.x = q.x; l.z = q.z; l.h = q.h; l.r = q.r; r.lights.push_back(l); }
+  if (!r.drew && walks.indices.empty() && r.lights.empty()) return;
+  if (r.drew) { Part p; p.name = "arcades:" + key; p.mat = "cartoonLandmark"; p.pri = 0;  // arcades.ts:158 renderingGroupId 3, cartoonMaterial 'cartoonLandmark'
   p.d = pack(r.mesh, true);
-  out.parts.push_back(std::move(p));
+  out.parts.push_back(std::move(p)); }
   if (geo::glowWanted() && !r.lights.empty()) {  // arcades.ts:164 lampGlowMesh(`${name}:glow`, ...)
     geo::MeshBuilder g = geo::lampGlowMesh(r.lights, [&terrain](double x, double z) { return terrain.heightAt(x, z); });
     if (!g.indices.empty()) { Part gp_; gp_.name = "arcades:glow:" + key; gp_.mat = "lampGlow"; gp_.pri = 0; gp_.d = pack(g, false); out.parts.push_back(std::move(gp_)); }
@@ -57,5 +71,14 @@ void ArcadesBuilder::tile(const std::string& key, int tx, int tz, TileGround& ou
   m.nTiles++; m.nArcades += r.stats.arcades; m.nPiers += r.stats.piers; m.nLanterns += r.stats.lanterns; m.nTris += (long)r.mesh.indices.size() / 3;
   if (m.debug || envOn("GP_ARCDEBUG"))
     std::fprintf(stderr, "[arcades] %s: %d arcades %d piers %d lanterns %ld tris (total %ld arcades, %ld tiles)\n", key.c_str(), r.stats.arcades, r.stats.piers, r.stats.lanterns, (long)r.mesh.indices.size() / 3, m.nArcades.load(), m.nTiles.load());
+}
+/** a mesh of small things, in squares each drawn near by only: "arcades:fine:…" (ground_port.h makeNode, trace_grid.hpp partInfo) */
+void ArcadesBuilder::nearParts(const geo::MeshBuilder& m, const std::string& name, TileGround& out) {
+  std::map<std::pair<int, int>, geo::MeshBuilder> cells; std::map<std::pair<int, int>, std::vector<int64_t>> at; const size_t nv = m.vertexCount();
+  for (size_t i = 0; i + 2 < m.indices.size(); i += 3) {
+    const uint32_t a = m.indices[i]; const std::pair<int, int> c{(int)std::floor(m.positions[a * 3] / GAL_CELL), (int)std::floor(m.positions[a * 3 + 2] / GAL_CELL)}; geo::MeshBuilder& b = cells[c]; auto& to = at[c]; if (to.empty()) to.assign(nv, -1);
+    for (int k = 0; k < 3; k++) { const uint32_t v = m.indices[i + (size_t)k]; if (to[v] < 0) { to[v] = (int64_t)b.vertexCount(); for (int j = 0; j < 3; j++) { b.positions.push_back(m.positions[v * 3 + (size_t)j]); b.normals.push_back(m.normals[v * 3 + (size_t)j]); } for (int j = 0; j < 2; j++) b.uvs.push_back(m.uvs[v * 2 + (size_t)j]); for (int j = 0; j < 4; j++) b.colors.push_back(m.colors[v * 4 + (size_t)j]); } b.indices.push_back((uint32_t)to[v]); }
+  }
+  for (auto& c : cells) { Part q; q.name = "arcades:fine:" + name + ":" + std::to_string(c.first.first) + "_" + std::to_string(c.first.second); q.mat = "cartoonLandmark"; q.pri = 0; q.d = pack(c.second, true); out.parts.push_back(std::move(q)); }
 }
 }  // namespace gp

@@ -19,7 +19,7 @@ TUNE(double, PED, 1.55);        // the columns' pedestals, m
 TUNE(double, CHIMNEYS, 7.1);    // from chimney to chimney, m
 TUNE(double, MAN_H, 3.0);       // the worthies, m
 constexpr double LOW = -5, T1 = 10.4, T2 = 20.6;   // the wall's foot, the terrace, the cornice's top
-constexpr Rgb ST{.850, .770, .615}, TR{.875, .805, .665}, FIG{.80, .775, .705}, GL{.16, .18, .20}, IN{.62, .55, .43};
+constexpr Rgb ST{.850, .770, .615}, TR{.875, .805, .665}, FIG{.83, .765, .635}, GL{.12, .205, .205}, IN{.62, .55, .43};
 enum Kind { ASHLAR, RINCEAU, SWAG, COFFER, BOSS, CAPITAL, MOULD, FLUTE, BANDS, PLAIN };
 constexpr double WIDE[10] = {1, 2, 2, 1, 1, .42, .8, 1, 1, 1};   // a module's width in its heights (tools/louvre-bake.py)
 inline double TAG() { static const double t = surfaceTag("ashlar"); return t; }
@@ -44,8 +44,9 @@ inline void run(MB& m, const Fr& f, double t0, double t1, double y, double d, co
   for (size_t i = 0; i + 1 < p.size(); i++) {
     const double ya = y + p[i].y, yb = y + p[i + 1].y, da = d + p[i].d, db = d + p[i + 1].d, l = std::hypot(ya - yb, da - db); if (l < 1e-4) continue; const int k = p[i].k; const double H = l / (p[i].v1 - p[i].v0), v0 = p[i].v0, v1 = p[i].v1; auto N = [&](double L) { return std::max(.5, std::round(2 * L / (H * WIDE[k])) / 2); };
     const double n = k == PLAIN ? 0 : N(t1 - t0); auto uv = [&](double u, double v) { return k == PLAIN ? V2{0, 30} : V2{u, v}; };
-    put(m, f, {t0 - m0 * da, ya, da}, {t1 + m1 * da, ya, da}, {t1 + m1 * db, yb, db}, {t0 - m0 * db, yb, db}, {0, da - db, yb - ya}, c, k, uv(0, v0), uv(n, v0), uv(n, v1), uv(0, v1));
-    for (int s = 0; s < 2; s++) if ((s ? m1 : m0) != 0 && std::fabs(yb - ya) > 1e-4 && std::max(da, db) > back + 1e-3) { const double q = s ? 1 : -1, t = s ? t1 : t0, nn = k == PLAIN ? 0 : N(std::max(.2, std::max(da, db) - back)); put(m, f, {t + q * da, ya, da}, {t + q * da, ya, back}, {t + q * db, yb, back}, {t + q * db, yb, db}, {q * (yb - ya), da - db, 0}, c, k, uv(0, v0), uv(nn, v0), uv(nn, v1), uv(0, v1)); }
+    const double qa = std::max(0.0, p[i].d), qb = std::max(0.0, p[i + 1].d);   // how far past the corner
+    put(m, f, {t0 - m0 * qa, ya, da}, {t1 + m1 * qa, ya, da}, {t1 + m1 * qb, yb, db}, {t0 - m0 * qb, yb, db}, {0, da - db, yb - ya}, c, k, uv(0, v0), uv(n, v0), uv(n, v1), uv(0, v1));
+    for (int s = 0; s < 2; s++) if ((s ? m1 : m0) != 0 && std::fabs(yb - ya) > 1e-4 && std::max(da, db) > back + 1e-3) { const double q = s ? 1 : -1, t = s ? t1 : t0, nn = k == PLAIN ? 0 : N(std::max(.2, std::max(da, db) - back)); put(m, f, {t + q * qa, ya, da}, {t + q * qa, ya, back}, {t + q * qb, yb, back}, {t + q * qb, yb, db}, {q * (yb - ya), da - db, 0}, c, k, uv(0, v0), uv(nn, v0), uv(nn, v1), uv(0, v1)); }
   }
 }
 constexpr double EGG0 = .21, EGG1 = .60, LEAF0 = .61, LEAF1 = .99;
@@ -93,7 +94,7 @@ inline void entablature(MB& m, const Fr& f, double t0, double t1, double y, doub
   const double a = h * .20, z = h * .56; run(m, f, t0, t1, y, d, {{0, back - d}, {0, 0}, {a * .42, 0}, {a * .42, .035}, {a * .80, .035}, {a * .80, .06, MOULD, LEAF0, LEAF1}, {a, .10}, {a, 0}}, m0, m1, back);
   run(m, f, t0, t1, y + a, d, {{0, 0, RINCEAU}, {z - a, 0}}, m0, m1, back);
   run(m, f, t0, t1, y + z, d, {{0, 0}, {0, .05, MOULD, EGG0, EGG1}, {h * .075, .15}, {h * .075, out * .22}, {h * .20, out * .22}, {h * .20, out * .82}, {h * .29, out * .84}, {h * .29, out * .84, MOULD, LEAF0, LEAF1}, {h * .39, out}, {h * .44, out}, {h * .44, back - d}}, m0, m1, back);
-  const double T0 = t0 - m0 * (d + out * .8), T1 = t1 + m1 * (d + out * .8); const int n = std::max(1, (int)std::lround((T1 - T0) / pitch)); for (int i = 0; i < n; i++) { const double t = T0 + (T1 - T0) * (i + .5) / n, w = pitch * .19; slab(m, f, t - w, t + w, y + z + h * .10, y + z + h * .20, d + out * .2, d + out * .74); }
+  const double T0 = t0 - m0 * out * .8, T1 = t1 + m1 * out * .8; const int n = std::max(1, (int)std::lround((T1 - T0) / pitch)); for (int i = 0; i < n; i++) { const double t = T0 + (T1 - T0) * (i + .5) / n, w = pitch * .19; slab(m, f, t - w, t + w, y + z + h * .10, y + z + h * .20, d + out * .2, d + out * .74); }
 }
 /** one bay of the front that stands back: the tall window with its pediment, the small arched one over it. y from the terrace up */
 inline void upper(MB& m, const Fr& g, double t, double a, double b, bool round) {
@@ -217,6 +218,12 @@ inline void corner(MB& out, Cast& k, const P& at, const P& dir, const P0::RoofOp
   P0::placePav(out, q, at, dir);
 }
 
+/** the blind end of one of the old wings, seen from the court: a flank's windows and belts, plain above; at: the end's middle, dir: outward */
+inline void endWall(MB& m, const P& at, const P& dir, double hw, double top) {
+  const double l = std::hypot(dir[0], dir[1]), x = dir[0] / l, z = dir[1] / l; const Fr f{at[0] + x * .5, at[1] + z * .5, x, z}; flank(m, f, hw); wall(m, f, -hw, hw, yF - .1, top, -.1, ASHLAR, top - .6); run(m, f, -hw, hw, top - .6, -.1, {{0, 0}, {0, .06, MOULD, EGG0, EGG1}, {.2, .2}, {.2, .45}, {.45, .5}, {.6, .5}, {.6, 0}}, 1, 1, -.5);
+  for (double s : {-1.0, 1.0}) put(m, f, {s * hw, LOW, -.5}, {s * hw, top, -.5}, {s * hw, top, .12}, {s * hw, LOW, .12}, {s, 0, 0}, ST, PLAIN, {0, 30}, {0, 30}, {0, 30}, {0, 30});
+}
+
 /** the ground plans of what stands about, to know which part of a front another part hides */
 struct Box { P at, along; double l0, l1, half; };   // a point, a way, how far along it, half its breadth
 inline Box wingBox(const P& A, const P& B, double D) { const double L = std::hypot(B[0] - A[0], B[1] - A[1]); return {A, {(B[0] - A[0]) / L, (B[1] - A[1]) / L}, 0, L, D / 2}; }
@@ -257,10 +264,11 @@ inline void louvrePalace(MB& out) {
   for (const auto& w : {std::array<double, 5>{73.5, -103, 108.5, 1.5, 19}, {-95.7, 96.4, 60.3, 34.4, 18}, {55.7, -115.4, -142.3, -40.4, 18}, {-87, 92, -70, 150, 16}, {-160, -93, -140, -39, 16}, {-70, -70, -84, -122, 24}, {18, -93, -2, -160, 48}, {62, 25, 84, 88, 10}}) all.push_back(wingBox({w[0], w[1]}, {w[2], w[3]}, w[4]));
 
   // ---- the Cour Carrée: W, N, S and E
-  louvre_rich::wing(out, k, all, {73.5, -103}, {108.5, 1.5}, 19, {false, ccW}, {true}, 20.6, 7, 4.5, {Gate{56.5, 5, 8.6}});
+  louvre_rich::wing(out, k, all, {73.5, -103}, {108.5, 1.5}, 19, {false, ccW}, {true}, 20.6, 5.4, 4.4, {Gate{56.5, 5, 8.6}});
   P0::wing(out, {107, 15}, {255, -36}, 25, mkWing(ccN, perrault, 27, 7, 3.6, 0, {Gate{76.2, 5, 8.6}}, true, 27, true));
   P0::wing(out, {57.7, -113.5}, {213.7, -167.5}, 33, mkWing(perrault, ccS, 27, 7, 3.6, 0, {Gate{82.2, 5, 8.6}}, true, 27, true));
   P0::wing(out, {194.8, -178.4}, {251.8, -13.4}, 28, mkWing(P0::colonnade, ccE, 28, 7, 3.6, 0, {Gate{87, 5, 8}}, true, 28, true, 0.25));
+  endWall(out, {107, 15}, {-148, 51}, 12.5, 27); endWall(out, {57.7, -113.5}, {-156, 54}, 16.5, 27);
   // ---- the Cour Napoléon: the Richelieu and Denon ranges, their flanks
   louvre_rich::wing(out, k, all, {-95.7, 96.4}, {60.3, 34.4}, 18, {true}, {false, inn}, 20.6, 5.4, 4.4, {Gate{79.9, 4.4, 8.8}, Gate{RICHELIEU_PASSAGE_S, 4.4, 8.8}, Gate{92.9, 4.4, 8.8}});
   louvre_rich::wing(out, k, all, {55.7, -115.4}, {-142.3, -40.4}, 18, {true}, {false, inn}, 20.6, 5.4, 4.4, {});

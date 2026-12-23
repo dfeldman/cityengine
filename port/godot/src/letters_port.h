@@ -5,6 +5,7 @@
 //   main thread:    ground_port.h GroundMats builds the material and gives it the time
 // GP_NOLETTERS=1 off; GP_LETTERLOG=1 one line a sign: its place, gap to the host, height, facing (tests/letters_check.py reads them).
 #pragma once
+#include <map>
 #include <memory>
 #include <string>
 namespace geo { struct CityData; class City; struct MeshBuilder; struct PlacedSign; }
@@ -14,7 +15,7 @@ struct LettersBuilder {
   LettersBuilder(); ~LettersBuilder();
   void init(const geo::CityData& cd, geo::City& city, const std::string& root);
   void host(const std::string& landmark, TileGround& out);   // the landmark's mesh is the last part of `out`
-  void tile(const std::string& key, int tx, int tz, TileGround& out);
+  void tile(const std::string& key, int tx, int tz, const std::map<std::string, geo::MeshBuilder>& walls, TileGround& out);
   struct Impl; std::unique_ptr<Impl> I;
 };
 namespace letters {

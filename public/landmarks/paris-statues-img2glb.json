@@ -1183,12 +1183,12 @@
   "asset": "cleopatre-du-belvedere",
   "lat": 48.8045,
   "lon": 2.11839,
-  "bearing": 292,
+  "bearing": 112,
   "lodRanges": [
    30,
    90
   ],
-  "note": "img2glb paris-006; facing towards the nearest footway, 7 m",
+  "note": "img2glb paris-006; facing towards the nearest footway, 7 m, turned: its photo shows the back",
   "beside": "L'Eau"
  },
  {
@@ -2169,14 +2169,21 @@
   "id": "jean-baptiste-colbert-l-organisateur",
   "name": "Jean-Baptiste Colbert - L'organisateur",
   "asset": "jean-baptiste-colbert-l-organisateur",
-  "lat": 48.86252,
-  "lon": 2.3185,
-  "bearing": 82,
+  "lat": 48.8625247,
+  "lon": 2.3185027,
+  "bearing": 28,
   "lodRanges": [
-   32,
-   128
+   45,
+   260
   ],
-  "note": "img2glb paris-008; facing towards the camera of its photo (54 m)"
+  "note": "img2glb paris-008; on its 3 m stone block before the Palais Bourbon, facing the quay",
+  "height": 3.0,
+  "plinth": [
+   3.1,
+   3.2,
+   3.0
+  ],
+  "plinthColour": "#d3cbb8"
  },
  {
   "id": "jean-d-aire",
@@ -2265,12 +2272,12 @@
   "asset": "jose-gervasio-artigas",
   "lat": 48.86981,
   "lon": 2.2959,
-  "bearing": 267,
+  "bearing": 87,
   "lodRanges": [
    30,
    100
   ],
-  "note": "img2glb paris-008; facing towards the nearest footway, 5 m"
+  "note": "img2glb paris-008; facing towards the nearest footway, 5 m, turned: its photo shows the back"
  },
  {
   "id": "jose-maria-de-heredia",
@@ -4560,15 +4567,21 @@
   "id": "maximilien-de-sully-le-reformateur",
   "name": "Maximilien de Sully - Le réformateur",
   "asset": "maximilien-de-sully-le-reformateur",
-  "lat": 48.86228,
-  "lon": 2.31925,
+  "lat": 48.8622849,
+  "lon": 2.3192509,
   "bearing": 28,
   "lodRanges": [
-   30,
-   104
+   45,
+   260
   ],
-  "note": "img2glb paris-012; facing towards the nearest footway, 3 m",
-  "beside": "Michel de L'Hospital - Le conciliateur"
+  "note": "img2glb paris-012; as jean-baptiste-colbert-l-organisateur",
+  "height": 2.9,
+  "plinth": [
+   3.1,
+   3.2,
+   3.0
+  ],
+  "plinthColour": "#d3cbb8"
  },
  {
   "id": "medee",
@@ -4637,16 +4650,22 @@
  {
   "id": "michel-de-l-hospital-le-conciliateur",
   "name": "Michel de L'Hospital - Le conciliateur",
-  "asset": "michel-de-l-hospital-le-conciliateur",
-  "lat": 48.86233,
-  "lon": 2.31913,
+  "asset": "jean-baptiste-colbert-l-organisateur",
+  "lat": 48.8623265,
+  "lon": 2.3191267,
   "bearing": 28,
   "lodRanges": [
-   30,
-   90
+   45,
+   260
   ],
-  "note": "img2glb paris-012; facing towards the nearest footway, 2 m",
-  "beside": "Maximilien de Sully - Le réformateur"
+  "note": "Colbert's model stands in: the model made for L'Hospital is a 0.75 m bust of another monument",
+  "height": 3.0,
+  "plinth": [
+   3.1,
+   3.2,
+   3.0
+  ],
+  "plinthColour": "#d3cbb8"
  },
  {
   "id": "milon-de-crotone",
@@ -5836,12 +5855,12 @@
   "asset": "statue-de-valentin-hauy",
   "lat": 48.8474273,
   "lon": 2.3157663,
-  "bearing": 161,
+  "bearing": 341,
   "lodRanges": [
    42,
    168
   ],
-  "note": "img2glb paris-018; facing towards the nearest service, 4 m; moved 0.9 m off the service"
+  "note": "img2glb paris-018; facing towards the nearest service, 4 m; moved 0.9 m off the service, turned: its photo shows the back"
  },
  {
   "id": "statue-du-docteur-philippe-pinel",
@@ -6332,5 +6351,25 @@
    100
   ],
   "note": "img2glb paris-018; facing towards the camera of its photo (8 m)"
+ },
+ {
+  "id": "henri-francois-d-aguesseau",
+  "name": "Henri-François d'Aguesseau - L'unificateur",
+  "asset": "maximilien-de-sully-le-reformateur",
+  "lat": 48.8624839,
+  "lon": 2.3186317,
+  "bearing": 28,
+  "lodRanges": [
+   45,
+   260
+  ],
+  "note": "Sully's model stands in for d'Aguesseau (no model yet); OSM n2387435776",
+  "height": 2.9,
+  "plinth": [
+   3.1,
+   3.2,
+   3.0
+  ],
+  "plinthColour": "#d3cbb8"
  }
 ]

@@ -156,24 +156,28 @@ inline void trunk(MeshBuilder& out, const Point& p, double y1, double seed = 0) 
   LatheOpts lo; lo.phase = seed;
   lathe(out, p.x + lean, p.z - lean, prof, (int)TRUNK_SIDES, toned(TRUNK, 0.85 + noise(seed, 12) * 0.3), 0, lo);
 }
+// LOOSE BUSHES (2026-12-23, the TS's were seven flat sides): a round body of soft lobes with smooth normals; its leaves, its ragged outline and the light in it are shaders/clipped-leaves.gdshaderinc
+// (surface "clipped", uv.x = SHRUB_UV: loose, uv.y: the kind of leaf, 0 small .. 1 large)
+TUNE(int, SHRUB_SIDES, 16); TUNE(int, SHRUB_RINGS, 8); TUNE(double, SHRUB_LOBE, 0.20); TUNE(double, SHRUB_FAT, 0.60); constexpr double SHRUB_UV = -30;
+inline void bodyVertex(MeshBuilder& out, const V3& p, const V3& n, const Rgb& c, double u, double v, double kind) {
+  out.positions.insert(out.positions.end(), {p[0], p[1], p[2]}); out.normals.insert(out.normals.end(), {n[0], n[1], n[2]}); out.uvs.insert(out.uvs.end(), {u, v}); out.colors.insert(out.colors.end(), {c[0], c[1], c[2], kind});
+}
 inline void shrub(MeshBuilder& out, double x, double z, double h, double seed) {  // :260
-  const int sides = 7;
-  const double pick = noise(seed, 3);
-  const Rgb& leaf = pick < 0.1 ? SHRUB[SHRUB.size() - 1] : SHRUB[(size_t)std::fmod(std::floor(((pick - 0.1) / 0.9) * (SHRUB.size() - 1)), (double)(SHRUB.size() - 1))];
-  const double levels[4][2] = {{0, 0.62}, {h * 0.38, 0.82}, {h * 0.75, 0.56}, {h, 0.12}};
-  const double R = h * (0.62 + noise(seed, 5) * 0.28);
-  auto corner = [&](double k, int l) -> V3 {
-    const double a = (std::fmod(k, (double)sides) / sides) * M_PI * 2 + seed * 0.7;
-    const double m = levels[l][1] * R * (0.78 + noise(seed + std::fmod(k, (double)sides), l + 2) * 0.44);
-    return {x + jsSin(a) * m, levels[l][0], z + jsCos(a) * m};
+  const double pick = noise(seed, 3), form = noise(seed, 9), spin = seed * 0.7, R = h * (SHRUB_FAT + noise(seed, 5) * 0.26), widest = 0.30 + 0.22 * form, p1 = noise(seed, 21) * 6.28, p2 = noise(seed, 22) * 6.28, p3 = noise(seed, 23) * 6.28;
+  const Rgb leaf = toned(pick < 0.1 ? SHRUB[SHRUB.size() - 1] : SHRUB[(size_t)std::fmod(std::floor(((pick - 0.1) / 0.9) * (SHRUB.size() - 1)), (double)(SHRUB.size() - 1))], 0.85 + 0.35 * noise(seed, 6));
+  const int S = SHRUB_SIDES, K = SHRUB_RINGS; const size_t base = out.positions.size() / 3;
+  const auto at = [&](double u, double a) -> V3 {   // u 0 foot .. 1 crown
+    const double y = u < widest ? u / widest : (u - widest) / (1 - widest), r = u < widest ? 0.74 + 0.26 * std::sin(y * M_PI / 2) : std::pow(std::max(0.0, 1 - std::pow(y, 2.3)), 0.52);
+    const double lobe = 1 + SHRUB_LOBE * (0.55 * std::sin(a * 2 + p1 + u * 1.7) + 0.45 * std::sin(a * 3 + p2 - u * 3.1) + 0.35 * std::sin(a * 5 + p3 + u * 5)) * (0.35 + 0.65 * r);
+    return {x + std::sin(a + spin) * R * r * lobe, u <= 0 ? -0.12 : u * h * (1 + 0.10 * std::sin(a * 2 + p3) * (1 - r) * r * 4), z + std::cos(a + spin) * R * r * lobe};
   };
-  for (int l = 0; l + 1 < 4; l++) {
-    const Rgb tone = toned(leaf, 0.72 + (0.42 * (l + 1)) / 4);
-    for (int k = 0; k < sides; k++) {
-      const double a = ((k + 0.5) / sides) * M_PI * 2 + seed * 0.7;
-      out.quad({{corner(k, l), corner(k + 1, l), corner(k + 1, l + 1), corner(k, l + 1)}}, {jsSin(a) * 0.5, 0.86, jsCos(a) * 0.5}, UVQ, toned(tone, 0.9 + noise(k + seed, l) * 0.22), FOLIAGE_T);
-    }
+  for (int l = 0; l <= K; l++) for (int k = 0; k <= S; k++) {
+    const double u = std::sin((double)l / K * M_PI / 2), a = (double)(k % S) / S * 2 * M_PI, e = 0.04; const V3 p = at(u, a), q0 = at(u, a - e), q1 = at(u, a + e), v0 = at(std::max(0.001, u - e), a), v1 = at(std::min(0.999, u + e), a);
+    const V3 A = {q1[0] - q0[0], q1[1] - q0[1], q1[2] - q0[2]}, B = {v1[0] - v0[0], v1[1] - v0[1], v1[2] - v0[2]}; V3 n = {B[1] * A[2] - B[2] * A[1], B[2] * A[0] - B[0] * A[2], B[0] * A[1] - B[1] * A[0]};
+    if (n[0] * (p[0] - x) + n[1] * (p[1] - h * 0.4) + n[2] * (p[2] - z) < 0) n = {-n[0], -n[1], -n[2]}; const double m = jsHypot({n[0], n[1], n[2]}); if (l == K || m < 1e-7) n = {0, 1, 0}; else n = {n[0] / m, n[1] / m, n[2] / m};
+    bodyVertex(out, p, n, toned(leaf, 0.70 + 0.42 * u), SHRUB_UV, form, CLIPPED_T);
   }
+  for (int l = 0; l < K; l++) for (int k = 0; k < S; k++) { const uint32_t a = (uint32_t)(base + l * (S + 1) + k), b = a + 1, c = a + S + 1, d = c + 1; out.indices.insert(out.indices.end(), {a, d, b}); out.indices.insert(out.indices.end(), {a, c, d}); }
 }
 inline void topiary(MeshBuilder& out, double x, double z, double h, double shape, double seed) {  // :244
   if (shape == 3) return shrub(out, x, z, h, seed);
@@ -188,24 +192,20 @@ inline bool ringHas(const std::vector<Point>& r, double x, double z) {  // :290
   for (size_t i = 0, j = r.size() - 1; i < r.size(); j = i++) if ((r[i].z > z) != (r[j].z > z) && x < ((r[j].x - r[i].x) * (z - r[i].z)) / (r[j].z - r[i].z) + r[i].x) c = !c;
   return c;
 }
-inline void flowers(MeshBuilder& out, const std::vector<Point>& ring, double seed, double step, double x0, double z0, double x1, double z1) {  // :298
-  const auto& palette = PLANTINGS[(size_t)plantingOf(seed)];
-  for (double x = std::ceil(x0 / step) * step; x < x1; x += step) {
-    for (double z = std::ceil(z0 / step) * step; z < z1; z += step) {
-      const double px = x + (noise(x, z + 3) - 0.5) * step * 0.5, pz = z + (noise(x + 3, z) - 0.5) * step * 0.5;
-      if (!ringHas(ring, px, pz)) continue;
-      const double n = noise(x, z);
-      const Rgb f = toned(palette[n < 0.7 ? 0 : 1], 0.9 + noise(z, x + 9) * 0.3);
-      const double h = 0.14 + noise(z, x) * 0.1;
-      const double w = step * (0.42 + noise(x + 5, z) * 0.2);
-      const V3 P[4] = {{px - w, 0.06, pz - w}, {px + w, 0.06, pz - w}, {px + w, 0.06, pz + w}, {px - w, 0.06, pz + w}};
-      const double t = w * 0.62;
-      const V3 Q[4] = {{px - t, h, pz - t}, {px + t, h, pz - t}, {px + t, h, pz + t}, {px - t, h, pz + t}};
-      const V3 normals[4] = {{0, 0.7, -0.7}, {0.7, 0.7, 0}, {0, 0.7, 0.7}, {-0.7, 0.7, 0}};
-      const Rgb sides = toned(LEAF, 0.8);
-      for (int i = 0; i < 4; i++) out.quad({{P[(i + 1) % 4], P[i], Q[i], Q[(i + 1) % 4]}}, normals[i], UVQ, n < 0.25 ? sides : f, n < 0.25 ? CLIPPED_T : BLOSSOM_T);
-      out.quad({{Q[3], Q[2], Q[1], Q[0]}}, {0, 1, 0}, UVQ, f, BLOSSOM_T);
-    }
+// FLOWER BEDS (2026-12-23, the TS's were loose blocks under blots): one closed body over the bed, low at its edge; blossoms, leaves and soil are shaders/flower-bed.gdshaderinc, which walks the eye's ray
+// down into it (surface "blossom", uv.x = BED_UV - planting, uv.y: metres over the soil)
+TUNE(double, BED_CELL, 0.4); TUNE(double, BED_H, 0.24); TUNE(double, BED_EDGE, 0.11); constexpr double BED_UV = -30; constexpr int BED_KINDS = 4;   // 0 mixed bedding, 1 low carpet, 2 tall and loose, 3 daisies
+inline void flowers(MeshBuilder& out, const std::vector<Point>& ring, double seed, double, double x0, double z0, double x1, double z1) {  // :298
+  const auto& palette = PLANTINGS[(size_t)plantingOf(seed)]; const int kind = (int)std::floor(noise(seed, 17) * BED_KINDS) % BED_KINDS; const double s = BED_CELL, tall = BED_H * (kind == 1 ? 0.6 : kind == 2 ? 1.35 : 1.0);
+  const auto in = [&](double i, double j) { return ringHas(ring, (i + 0.5) * s, (j + 0.5) * s); };
+  const auto rise = [&](double i, double j) { const int n = in(i, j) + in(i - 1, j) + in(i, j - 1) + in(i - 1, j - 1); return n == 4 ? tall * (0.86 + 0.28 * noise(i, j)) : BED_EDGE; };   // (a corner's height: its own alone, so neighbours and tiles meet)
+  for (double i = std::ceil(x0 / s - 0.5); (i + 0.5) * s < x1; i++) for (double j = std::ceil(z0 / s - 0.5); (j + 0.5) * s < z1; j++) {
+    if (!in(i, j)) continue; const double X0 = i * s, X1 = X0 + s, Z0 = j * s, Z1 = Z0 + s, G = 0.06; const double h[4] = {rise(i, j), rise(i + 1, j), rise(i + 1, j + 1), rise(i, j + 1)};
+    const Rgb c = palette[noise(std::floor(i / 3), std::floor(j / 3)) < 0.7 ? 0 : 1]; const V3 T[4] = {{X0, G + h[0], Z0}, {X1, G + h[1], Z0}, {X1, G + h[2], Z1}, {X0, G + h[3], Z1}};
+    { const uint32_t b = (uint32_t)(out.positions.size() / 3); for (int q = 0; q < 4; q++) bodyVertex(out, T[q], {0, 1, 0}, c, BED_UV - kind, h[q], BLOSSOM_T); out.indices.insert(out.indices.end(), {b, b + 1, b + 2, b, b + 2, b + 3}); }
+    const double D[4][2] = {{0, -1}, {1, 0}, {0, 1}, {-1, 0}};
+    for (int q = 0; q < 4; q++) if (!in(i + D[q][0], j + D[q][1])) { const int r = (q + 1) % 4; const V3 P[4] = {{T[q][0], 0.0, T[q][2]}, {T[r][0], 0.0, T[r][2]}, T[r], T[q]}; const uint32_t b = (uint32_t)(out.positions.size() / 3); const double yy[4] = {-G, -G, h[r], h[q]};
+      for (int w = 0; w < 4; w++) bodyVertex(out, P[w], {D[q][0] * 0.8, 0.6, D[q][1] * 0.8}, c, BED_UV - kind, yy[w], BLOSSOM_T); out.indices.insert(out.indices.end(), {b, b + 1, b + 2, b, b + 2, b + 3}); }
   }
 }
 inline void hoops(MeshBuilder& out, const Point& a, const Point& b) {  // :321

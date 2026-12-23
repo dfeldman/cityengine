@@ -5,6 +5,7 @@
 #pragma once
 #include <algorithm>
 #include <cmath>
+#include <functional>
 #include <limits>
 #include <map>
 #include <optional>
@@ -423,9 +424,11 @@ inline bool frontArcade(MeshBuilder& out, std::vector<LampLight>& lights, Stats&
 
 /** :56 buildArcades up to the Babylon tail: the tile's arcades from its 3x3 neighbourhood (`buildings`, `edges` = near.around), the tile's rect `rect` */
 template <class HeightAt>
-inline Result buildArcades(const std::vector<const PackedBuilding*>& buildings, const std::vector<const PackedEdge*>& edges, HeightAt&& heightAt, const RegionLite& region, const Rect4& rect) {
+inline Result buildArcades(const std::vector<const PackedBuilding*>& buildings, const std::vector<const PackedEdge*>& edges, HeightAt&& heightAt, const RegionLite& region, const Rect4& rect,
+                           /** (port) strips some other builder draws */ const std::function<bool(const ArcadeFront&)>& skip = {}) {
   Result res;
-  const std::vector<Arcade> arcs = findArcades(buildings, edges);
+  std::vector<Arcade> arcs = findArcades(buildings, edges);
+  if (skip) arcs.erase(std::remove_if(arcs.begin(), arcs.end(), [&](const Arcade& a) { for (const ArcadeFront& f : a.fronts) if (skip(f)) return true; return false; }), arcs.end());
   if (arcs.empty()) return res;
   auto mine = [&](double x, double z) -> bool { return x >= rect.x0 && x < rect.x1 && z >= rect.z0 && z < rect.z1; };
   std::map<double, const PackedBuilding*> byId;

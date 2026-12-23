@@ -19,6 +19,7 @@ struct ArcadesBuilder {
   ~ArcadesBuilder();
   void init(const geo::CityData& cd, geo::City& city);
   void tile(const std::string& key, int tx, int tz, TileGround& out);
+  void nearParts(const geo::MeshBuilder& m, const std::string& name, TileGround& out);
   struct Impl;
   std::unique_ptr<Impl> I;
 };

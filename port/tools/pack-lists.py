@@ -262,9 +262,9 @@ def main():
             shared.add(rel)
     # the real shops (tools/poi/build.py): each city's in its basic pack, their licences with everything
     for city in CITIES:
-        rel = f'port/assets/poi/{city}.bin'
-        if os.path.isfile(os.path.join(REPO, rel)):
-            lists[f'{city}-basic'].add(rel); shared.discard(rel); lists[f'{city}-advanced'].discard(rel)
+        for rel in (f'port/assets/poi/{city}.bin', f'port/assets/poi/{city}-use.bin'):   # (and what each building is for, tools/building-use.py)
+            if os.path.isfile(os.path.join(REPO, rel)):
+                lists[f'{city}-basic'].add(rel); shared.discard(rel); lists[f'{city}-advanced'].discard(rel)
     if os.path.isfile(os.path.join(REPO, 'port/assets/poi/LICENSE.txt')):
         shared.add('port/assets/poi/LICENSE.txt')
     shared |= {'port/assets/credits/credits.html', 'docs/credits/paris-img2glb-statues.md'}  # the menu's credits page: no ride opens it

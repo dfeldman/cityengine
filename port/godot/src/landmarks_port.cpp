@@ -1,6 +1,7 @@
 #include <unordered_map>
 #include "landmarks_port.h"
 #include "painted_water.hpp"
+#include "gallery_near.hpp"
 #include "landmarks/finish.hpp"
 #include "landmarks/paris_colonne_vendome.hpp"
 #include "landmarks/paris_flamel_house.hpp"
@@ -1078,6 +1079,7 @@ static bool buildInner(const Input& in, const HeightAt& h, Output& out) {
   const geo::Placement p = place(in, h);
   geo::painted_water::GROUND = [&h, p](double px, double pz) { const double c = std::cos(p.rotation), s = std::sin(p.rotation); return (h(p.cx + p.ox + (px * c + pz * s) * p.scale, p.cz + p.oz + (-px * s + pz * c) * p.scale) - p.y) / p.scale; };
   geo::MeshBuilder mb;
+  auto close = std::make_shared<geo::MeshBuilder>(); struct Near { geo::MeshBuilder* was; explicit Near(geo::MeshBuilder* m) : was(geo::walks::LM_NEAR) { geo::walks::LM_NEAR = m; } ~Near() { geo::walks::LM_NEAR = was; } } nearOn(in.drape ? nullptr : close.get());
   const auto it = table().find(in.proc);
   if (it == table().end()) {
     try { if (in.paris && in.proc == "notreDameDesVictoires") geo::paris_audit::notreDameDesVictoires(mb, p.built);  // else SF's church (lmf5)
@@ -1124,6 +1126,11 @@ static bool buildInner(const Input& in, const HeightAt& h, Output& out) {
     out.positions[i] = w[0]; out.positions[i + 1] = w[1]; out.positions[i + 2] = w[2];
     const double nx = mb.normals[i], nz = mb.normals[i + 2];
     out.normals[i] = nx * cr + nz * sr; out.normals[i + 2] = -nx * sr + nz * cr;
+  }
+  if (!close->indices.empty()) {
+    for (size_t i = 0; i + 2 < close->positions.size(); i += 3) { const geo::V3 w = geo::worldPosition(p, close->positions[i], close->positions[i + 1], close->positions[i + 2]); const double nx = close->normals[i], nz = close->normals[i + 2];
+      for (size_t a = 0; a < 3; a++) close->positions[i + a] = w[a]; close->normals[i] = nx * cr + nz * sr; close->normals[i + 2] = -nx * sr + nz * cr; }
+    out.close = close;
   }
   for (const geo::fine::Mark& k : geo::fine::take(mb)) { const geo::V3 w = geo::worldPosition(p, k.x, k.y, k.z); out.fine.insert(out.fine.end(), {(double)k.kind, w[0], in.drape ? h(w[0], w[2]) + k.y * p.scale : w[1], w[2], k.yaw + p.rotation, k.a[0], k.a[1], k.a[2], k.b[0], k.b[1], k.b[2], k.tall}); }   // furniture_port.h
   for (const geo::ClockReq& k : mb.clocks) {  // landmarks.ts:1854: the hands are parented to the placed model (its turn, its scale)

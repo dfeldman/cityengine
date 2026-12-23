@@ -7,6 +7,8 @@
 #include <sys/wait.h>
 #include <unistd.h>
 #include <cstdio>
+#include <fstream>
+#include <sstream>
 #include <random>
 #include "city_data.hpp"
 #include "tile_full.hpp"
@@ -175,16 +177,19 @@ static int hillTest(const std::string& city) {
   for (auto& e : c.rides.edgeList) if (!e.foot && !e.bridge && e.hasHeights && e.length > 60 && !e.name.empty()) xs.push_back({&e, (e.heights.back() - e.heights[0]) / e.length});
   std::sort(xs.begin(), xs.end(), [](const X& a, const X& b) { return std::fabs(a.g) > std::fabs(b.g); }); int n = 0; double tiltMost = 0, offMost = 0, lowMost = 9, upLeast = 99, downMost = 0, hidden = 0, all = 0;
   for (const X& q : xs) { if (!names.insert(q.e->name).second) continue; if (n++ >= 16) break; for (int down = 0; down < 2; down++) {
-    const bool rev = (q.g < 0) != (down != 0); c.nav->placeAt({q.e->id, rev ? q.e->length - 2 : 2, rev}); c.frame->clearRoute(); c.stream(c.nav->at()); double tilt = 0, off = 0, low = 9, slow = 99, fast = 0; int k = 0, hid = 0, on = 0;
+    const bool rev = (q.g < 0) != (down != 0); c.nav->placeAt({q.e->id, rev ? q.e->length - 2 : 2, rev}); c.frame->clearRoute(); c.stream(c.nav->at()); double tilt = 0, off = 0, low = 9, slow = 99, fast = 0; int k = 0, hid = 0, on = 0, apart = 0;
     for (; k < 60 * 25; k++) { const auto& o = c.step(1. / 60); if (k < 180) continue; if (c.nav->edge().id != q.e->id) break; on++; const auto& r = *c.rider; const double fx = std::sin(r.heading) * .51, fz = std::cos(r.heading) * .51, yf = c.cd.heightAt(r.x + fx, r.z + fz), yb = c.cd.heightAt(r.x - fx, r.z - fz);
-      tilt = std::max(tilt, std::fabs(o.pitch - std::atan2(yf - yb, 1.02))); if (LOG && !r.air && std::fabs(r.y - (yf + yb) / 2) > .3 && k % 6 == 0) std::printf("    %.2f s %.1f,%.1f y %.2f ground %.2f %.2f street %.2f grade %.2f, %.1f m from its line, v %.1f mode %d\n", k / 60., r.x, r.z, r.y, yf, yb, c.nav->elevation().y, c.nav->elevation().grade, std::hypot(c.nav->smoothed().point.x - r.x, c.nav->smoothed().point.z - r.z), r.v, (int)r.mode); if (!r.air) off = std::max(off, std::fabs(r.y - (yf + yb) / 2)); low = std::min(low, o.eye.y - c.cd.heightAt(o.eye.x, o.eye.z)); slow = std::min(slow, r.v); fast = std::max(fast, r.v);
-      for (int i = 1; i < 12; i++) { const double u = i / 12., x = o.eye.x + (o.at.x - o.eye.x) * u, z = o.eye.z + (o.at.z - o.eye.z) * u, y = o.eye.y + (o.groundY + 1.2 - o.eye.y) * u; if (y < c.cd.heightAt(x, z)) { hid++; break; } } }
-    if (!on) { std::printf("  %-28s left it at once\n", q.e->name.c_str()); continue; } std::printf("  %-28s %s %3.0f %%  %4.1f s on it, %4.1f to %4.1f km/h, tilt off by %.1f deg, height by %.2f m, camera at least %.1f m up, rider hidden by the ground %d of %d\n", q.e->name.c_str(), down ? "down" : "up  ", std::fabs(q.g) * 100, on / 60., slow * 3.6, fast * 3.6, tilt * 57.3, off, low, hid, on);
+      tilt = std::max(tilt, std::fabs(o.pitch - std::atan2(yf - yb, 1.02))); const double hs = c.nav->elevation().y, err = std::min(std::fabs(r.y - (yf + yb) / 2), std::fabs(r.y - hs)); const bool level = std::fabs(hs - (yf + yb) / 2) > .6; apart += level;   // (a deck, a cut: its own height counts, not the ground's)
+      if (LOG && !r.air && err > .3 && k % 6 == 0) std::printf("    %.2f s %.1f,%.1f y %.2f ground %.2f %.2f street %.2f, v %.1f mode %d\n", k / 60., r.x, r.z, r.y, yf, yb, hs, r.v, (int)r.mode);
+      if (!r.air && !level) tilt = std::max(tilt, std::fabs(o.pitch - std::atan2(yf - yb, 1.02))); if (!r.air) off = std::max(off, err); if (!level) low = std::min(low, o.eye.y - c.cd.heightAt(o.eye.x, o.eye.z)); slow = std::min(slow, r.v); fast = std::max(fast, r.v);
+      if (!level) for (int i = 1; i < 12; i++) { const double u = i / 12., x = o.eye.x + (o.at.x - o.eye.x) * u, z = o.eye.z + (o.at.z - o.eye.z) * u, y = o.eye.y + (o.groundY + 1.2 - o.eye.y) * u; if (y < c.cd.heightAt(x, z)) { hid++; break; } } }
+    if (!on) { std::printf("  %-28s left it at once\n", q.e->name.c_str()); continue; } std::printf("  %-28s %s %3.0f %%  %4.1f s on it, %4.1f to %4.1f km/h, tilt off by %.1f deg, height by %.2f m, camera at least %.1f m up, rider hidden by the ground %d of %d, on a level of its own %d\n", q.e->name.c_str(), down ? "down" : "up  ", std::fabs(q.g) * 100, on / 60., slow * 3.6, fast * 3.6, tilt * 57.3, off, low, hid, on, apart);
     tiltMost = std::max(tiltMost, tilt); offMost = std::max(offMost, off); lowMost = std::min(lowMost, low); hidden += hid; all += on; if (down) downMost = std::max(downMost, fast); else upLeast = std::min(upLeast, slow); } }
   std::printf("%s hills: slowest up %.1f km/h, fastest down %.1f\n", city.c_str(), upLeast * 3.6, downMost * 3.6); check(offMost < .12, "both wheels on the ground"); check(lowMost > .4, "the camera over the ground"); check(hidden < all * .01, "the ground does not hide the rider"); check(c.wallS == 0, "never inside a wall"); return bad;
 }
 int main(int argc, char** argv) {
   std::setvbuf(stdout, nullptr, _IOLBF, 0);
+  { const char* r = std::getenv("ENGINE_REPO"); tune::load(std::string(r ? r : "../..") + "/port/tune", [](const std::string& p, std::string& o) { std::ifstream f(p); if (!f) return false; std::stringstream t; t << f.rdbuf(); o = t.str(); return true; }); }   // the numbers the game rides with, and TUNE_section_NAME=v
   const std::string what = argc > 1 ? argv[1] : ""; const std::string city = argc > 2 ? argv[2] : "paris-centre"; const double minutes = argc > 3 ? std::atof(argv[3]) : 30; const int seed = argc > 4 ? std::atoi(argv[4]) : 0;
   if (what == "body") { bodyTests(); return bad != 0; } if (what == "ride") return rideTest(city, minutes, seed) != 0;
   if (what == "person") return personTest(city, minutes, seed) != 0; if (what == "hills") return hillTest(city) != 0; if (what == "bridge") return bridgeTest(city) != 0; if (what == "tour") return tourTest(city, argc > 3 ? std::atoi(argv[3]) : 0) != 0; if (what == "delivery") return deliveryTest(city, minutes) != 0;

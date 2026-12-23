@@ -719,6 +719,41 @@
     "note": "Placeholder: OSM maps Danton's plinth as a 4 m building; the statue pool builds the pedestal."
   },
   {
+    "name": "Monument de la Belgique — OSM plinth",
+    "osm": [
+      "way/69325365"
+    ],
+    "note": "Placeholder: OSM maps the monument's own base as building=yes, so the bake drew a shop round it; the model (monument-de-la-reconnaissance-de-la-belgique-a-la-france) has its base."
+  },
+  {
+    "name": "Palais Bourbon: L'Hospital — OSM plinth",
+    "osm": [
+      "way/64959898"
+    ],
+    "note": "Placeholder: OSM maps the 3 m stone block under the seated statue as a building, so the bake drew a house round it; the statue pool builds the pedestal."
+  },
+  {
+    "name": "Palais Bourbon: d'Aguesseau — OSM plinth",
+    "osm": [
+      "way/64959901"
+    ],
+    "note": "Placeholder: OSM maps the 3 m stone block under the seated statue as a building, so the bake drew a house round it; the statue pool builds the pedestal."
+  },
+  {
+    "name": "Palais Bourbon: Colbert — OSM plinth",
+    "osm": [
+      "way/64959908"
+    ],
+    "note": "Placeholder: OSM maps the 3 m stone block under the seated statue as a building, so the bake drew a house round it; the statue pool builds the pedestal."
+  },
+  {
+    "name": "Palais Bourbon: Sully — OSM plinth",
+    "osm": [
+      "way/64959931"
+    ],
+    "note": "Placeholder: OSM maps the 3 m stone block under the seated statue as a building, so the bake drew a house round it; the statue pool builds the pedestal."
+  },
+  {
     "name": "Monument Mangin — OSM square",
     "osm": [
       "way/68893293"

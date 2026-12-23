@@ -32,7 +32,7 @@ namespace {
 bool envOn(const char* n) { const char* v = std::getenv(n); return v && *v && std::string(v) != "0"; }
 double nowMs() { return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
 constexpr double REPICK = 15;       // the people in range are picked again when the rider has moved this far (buskers.ts:72)
-TUNE(double, LOG_S, 5); TUNE(double, COURTS_NEAR, 160);   // game.ts:4157 city.courtsNear(at, 160)
+TUNE(double, LOG_S, 5); TUNE(double, COURTS_NEAR, 160); TUNE(double, LAG_S, 0.4);   // game.ts:4157 city.courtsNear(at, 160)
 }  // namespace
 
 // ================================================================ worker side
@@ -81,6 +81,11 @@ geo::MeshBuilder ballModel() {
   geo::MeshBuilder o; const int SEG = 8, RINGS = 4; auto pt = [&](int i, int j) { const double a = ((double)i / SEG) * M_PI * 2, b = ((double)j / RINGS) * M_PI; return geo::V3{std::sin(b) * std::cos(a) * 0.5, std::cos(b) * 0.5, std::sin(b) * std::sin(a) * 0.5}; };
   for (int j = 0; j < RINGS; j++) for (int i = 0; i < SEG; i++) { const geo::V3 q[4] = {pt(i, j + 1), pt(i + 1, j + 1), pt(i + 1, j), pt(i, j)}; geo::V3 c = {0, 0, 0}; for (auto& v : q) for (int k = 0; k < 3; k++) c[(size_t)k] += v[(size_t)k]; const double l = std::hypot(std::hypot(c[0], c[1]), c[2]); for (double& x : c) x /= l; o.quad({q[0], q[1], q[2], q[3]}, c, gpl::busk::QUV, {1, 1, 1}, 1); }
   return o;
+}
+
+geo::MeshBuilder roundBall() {   // a metre across, smooth
+  geo::MeshBuilder o; const int SEG = 16, RINGS = 10; auto pt = [&](int i, int j) { const double a = ((double)i / SEG) * M_PI * 2, b = ((double)j / RINGS) * M_PI; return geo::V3{std::sin(b) * std::cos(a) * 0.5, std::cos(b) * 0.5, std::sin(b) * std::sin(a) * 0.5}; };
+  for (int j = 0; j < RINGS; j++) for (int i = 0; i < SEG; i++) o.quad({{pt(i, j + 1), pt(i + 1, j + 1), pt(i + 1, j), pt(i, j)}}, pt(i, j), {{{0, 0}, {1, 0}, {1, 1}, {0, 1}}}, {1, 1, 1}, 1); for (size_t i = 0; i < o.positions.size(); i++) o.normals[i] = o.positions[i] * 2; return o;
 }
 
 struct Fleet {
@@ -185,9 +190,13 @@ struct Fleet {
     geo::MeshBuilder o; const double cy = 0.50, a = 0.128, b = 0.168; const int N = 16; auto rim = [&](int i) { const double t = (double)i / N * 2 * M_PI; return geo::V3{std::sin(t) * a, cy - std::cos(t) * b, 0}; };
     if (!strings) { beam(o, {0, -0.12, 0}, {0, 0.17, 0}, 0.015); beam(o, {0, 0.17, 0}, rim(1), 0.008); beam(o, {0, 0.17, 0}, rim(N - 1), 0.008); for (int i = 0; i < N; i++) beam(o, rim(i), rim(i + 1), 0.010); return o; }
     for (int i = -3; i <= 3; i++) { const double q = i / 4.0, w = std::sqrt(1 - q * q); beam(o, {q * a, cy - w * b, 0}, {q * a, cy + w * b, 0}, 0.0016); beam(o, {-w * a, cy + q * b, 0}, {w * a, cy + q * b, 0}, 0.0016); } return o; }
-  bool athlete(const geo::sim::Walker& w, const geo::sim::players::Do& d, double dt, const HeightAt& h) {
+  bool athlete(const geo::sim::Walker& w, geo::sim::players::Do d, double dt, const HeightAt& h) {
     using namespace geo::cast; auto* F = cityport::CastFleet::now(); if (!F) return false; const double g = h(w.at.x, w.at.z); const geo::sim::Stroller* s = F->walk(w, g, [&h](double a, double b) { return h(a, b); }); if (!s) return F->away(w.at.x, w.at.z) > gq::cfg().crowdRange + 5; const Person& P = F->cast()->people[(size_t)s->person];
-    const float c = std::cos(s->yaw), q = std::sin(s->yaw), k = s->size; const double dx = d.x - s->x, dz = d.z - s->z; const Vec ball{(float)(dx * c - dz * q) / (k * P.scale), (float)d.y / (k * P.scale), (float)(dx * q + dz * c) / (k * P.scale)}; Racket R; const Figure f = sport(P, s->pose, d, ball, (float)dt, hands[w.id], R);
+    const float c = std::cos(s->yaw), q = std::sin(s->yaw), k = s->size;
+    // the body follows its place in the game with a lag: what it holds is where the body is, what it is about to hit or catch comes to it
+    geo::sim::players::Ball* b = d.ball >= 0 && (size_t)d.ball < players.shown.size() ? &players.shown[(size_t)d.ball] : nullptr; if (b && d.held()) { b->x = d.x = s->x + q * d.hz + c * d.hx; b->z = d.z = s->z + c * d.hz - q * d.hx; }
+    else if (d.what && std::fabs(d.tau) < 1) { const double lx = s->x - w.at.x, lz = s->z - w.at.z, u = std::clamp(1.3 - std::fabs(d.tau) / LAG_S, 0., 1.); if (std::hypot(lx, lz) < 1.5) { d.x += lx; d.z += lz; if (b) { b->x += lx * u; b->z += lz * u; } } }
+    const double dx = d.x - s->x, dz = d.z - s->z; const Vec ball{(float)(dx * c - dz * q) / (k * P.scale), (float)d.y / (k * P.scale), (float)(dx * q + dz * c) / (k * P.scale)}; Racket R; const Figure f = sport(P, s->pose, d, ball, (float)dt, hands[w.id], R);
     Dress dr = s->dress; bool top = false; const uint32_t cols[2] = {d.kit ? d.kit : (uint32_t)std::strtol(w.look.top.c_str() + 1, nullptr, 16), (uint32_t)std::strtol(w.look.bottom.c_str() + 1, nullptr, 16)}; for (int e = 0; e < SLOTS; e++) { const int t = (int)P.wear[e].type; if (t == W_NONE || t == W_SHOES || t == W_HAT) continue; const uint32_t col = cols[top ? 1 : 0]; top = true; for (int a = 0; a < 3; a++) dr.dye[e][a] = std::clamp((float)std::pow((col >> (16 - 8 * a) & 255) / 255., 2.2), .006f, .8f); }
     const double at[3] = {s->x, s->y, s->z}; const float B[9] = {c * k, 0, q * k, 0, k, 0, -q * k, 0, c * k}; F->figure(s->person, f, dr, at, B, unit((uint32_t)w.id, 5), s->head, 0);
     if (R.on && F->away(s->x, s->z) < 60) { const Vec X = cross(R.along, R.face); auto put = [&](Fleetlet& fl, std::array<double, 3> col) { float* o = fl.add(); const Vec ax[3] = {X, R.along, R.face}; for (int j = 0; j < 3; j++) { o[j] = (ax[j].x * c + ax[j].z * q) * k; o[4 + j] = ax[j].y * k; o[8 + j] = (-ax[j].x * q + ax[j].z * c) * k; } o[3] = (float)(s->x + (R.at.x * c + R.at.z * q) * k); o[7] = (float)(s->y + R.at.y * k); o[11] = (float)(s->z + (-R.at.x * q + R.at.z * c) * k); tintProp(o, col); };
@@ -198,7 +207,7 @@ struct Fleet {
     const auto ws = players.update(dt, {x, z}, cs); nPlayers = (int)ws.size(); if (!racketOpen && !players.balls.empty()) { racketOpen = true; frames.open(node, propArrayMesh(racketMesh(false), sh.props), false, "court.rackets"); rackets.open(node, propArrayMesh(racketMesh(true), sh.props), false, "court.strings"); }
     if (racketOpen) frames.used = rackets.used = 0; for (size_t i = 0; i < ws.size(); i++) { const geo::sim::players::Do& d = players.acts[i]; if (!racketOpen || !cityport::CastFleet::now() || !athlete(*ws[i], d, dt, h)) draw(*ws[i]); } if (racketOpen) { frames.flush(); rackets.flush(); } if (hands.size() > 400) hands.clear();
     if (auto* sp = shotSpots()) { auto& v = (*sp)["player"]; v.clear(); for (const auto* w : ws) v.push_back({w->at.x, h(w->at.x, w->at.z), w->at.z, w->heading}); }
-    if (players.shown.empty() && !ballOpen) return; if (!ballOpen) { ballOpen = true; balls.open(node, propArrayMesh(ballModel(), sh.props), false, "court.balls"); }
+    if (players.shown.empty() && !ballOpen) return; if (!ballOpen) { ballOpen = true; balls.open(node, propArrayMesh(roundBall(), sh.props), false, "court.balls"); }
     balls.used = 0; for (const auto& b : players.shown) { float* d = balls.add(); yawAt(d, b.x, h(b.x, b.z) + b.y, b.z, 0); d[0] = d[5] = d[10] = (float)b.d; tintProp(d, b.colour); } balls.flush();
   }
 };
@@ -215,5 +224,5 @@ bool off() { static const bool o = envOn("GP_NOPEOPLE") || envOn("GP_NOEXTRAS");
 void peopleSetTile(Node3D* root, long key, const std::shared_ptr<PeopleTile>& t) { if (!root || off()) return; Fleet* f = fleetFor(root); f->guests.clear(); f->thrown.clear(); f->dirty = true; if (t) f->tiles[key] = t; else f->tiles.erase(key); }
 void peopleDropTile(Node3D* root, long key) { if (!root || !g_fleet || g_fleet->rootId != (uint64_t)root->get_instance_id()) return; if (g_fleet->tiles.erase(key)) { g_fleet->dirty = true; g_fleet->guests.clear(); g_fleet->thrown.clear(); } }
 void peopleTick(Node3D* root, double dt, double x, double z, const std::vector<CableCar>& cars, const HeightAt& h) { if (root && !off()) fleetFor(root)->tick(dt, x, z, cars, h); }
-void courtPlayersTick(Node3D* root, double dt, double x, double z, const std::function<void(const geo::sim::Walker&)>& draw, const HeightAt& h) { if (root && !off() && gq::cfg().courtPlayers) fleetFor(root)->courts(dt, x, z, draw, h); }
+void courtPlayersTick(Node3D* root, double dt, double x, double z, const std::function<void(const geo::sim::Walker&)>& draw, const HeightAt& h) { geo::sim::players::GUARDIANS = true; if (root && !off() && gq::cfg().courtPlayers) fleetFor(root)->courts(dt, x, z, draw, h); }
 }  // namespace gp

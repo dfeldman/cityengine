@@ -30,6 +30,7 @@
 #include "tex_compress.h"
 #include "../../geo/tune.hpp"
 #include "../../geo/shop_interiors.hpp"
+#include "../../geo/room_slots.hpp"
 
 namespace gp {
 using namespace godot;
@@ -60,9 +61,16 @@ struct ShopInteriorsPort {
     if (!gq::cfg().shopInteriors || envOn("GP_NOINTERIORS")) return;
     root = root_;
     reg.region = paris ? si::Region::Paris : si::Region::Sf;
+    si::phoneSheet = gq::cfg().mobile;   // (its sheets have fewer rooms: before any tile is built)
     nRooms = si::roomCount((int)reg.region);
     on = true;
     if (!magenta) th = std::thread([this] { load(); }); else done = true;
+  }
+  /** what the city's buildings are for (tools/building-use.py), for the rooms upstairs; null with the interiors off */
+  std::shared_ptr<const geo::building_use::Table> uses(const std::string& city) const {
+    if (!on || envOn("GP_NOROOMS")) return nullptr;
+    auto t = std::make_shared<geo::building_use::Table>(); try { t->parse(geo::cityReadFile(root + "/port/assets/poi/" + city + "-use.bin")); } catch (const std::exception&) {}
+    if (dbg) std::fprintf(stderr, "[rooms] %zu buildings with a use\n", t->of.size()); return t;   // (none known: by each building's style)
   }
   si::Registry* registry() { return on ? &reg : nullptr; }
 
@@ -97,7 +105,7 @@ struct ShopInteriorsPort {
     const long t0 = tc::nowMs();
     const int n = nRooms * si::ROOM_LAYERS, rows = (n + si::ROOM_COLS - 1) / si::ROOM_COLS, arows = (nRooms + si::AUX_COLS - 1) / si::AUX_COLS;
     const std::string base = root + "/public/shop-interiors/" + si::regionName(reg.region); geo::datafs::Info sb;
-    std::string kind = gq::cfg().mobile ? "-m" : ""; if (!geo::datafs::stat(base + kind + ".webp", sb)) { kind = kind.empty() ? "-m" : ""; if (!geo::datafs::stat(base + kind + ".webp", sb)) { UtilityFunctions::printerr(String("shop interiors: no sheet ") + base.c_str() + ".webp; plain rooms"); done = true; return; } }
+    std::string kind = gq::cfg().mobile ? "-m" : ""; if (!geo::datafs::stat(base + kind + ".webp", sb)) { UtilityFunctions::printerr(String("shop interiors: no sheet ") + base.c_str() + ".webp; plain rooms"); done = true; return; }
     const std::string path = base + kind + ".webp"; int cw = 0, ch = 0;
     Ref<Image> dsheet = sheetOf(base + kind + "-depth.webp", si::AUX_COLS, arows, cw, ch); if (dsheet.is_null()) { UtilityFunctions::printerr(String("shop interiors: no depth sheet; plain rooms")); done = true; return; }
     std::vector<Ref<Image>> out, aux; { const PackedByteArray src = dsheet->get_data(); for (int i = 0; i < nRooms; i++) aux.push_back(cellOf(src, dsheet->get_width(), si::AUX_COLS, cw, ch, i)); } dsheet.unref();   // (plain RGBA8: four unlike channels)
@@ -146,6 +154,9 @@ struct ShopInteriorsPort {
     const si::Groups g = si::groupsOf(reg.region);
     m->set_shader_parameter("shopHomes", Vector4((float)g.home0, (float)g.homes, (float)g.desk0, (float)g.desks));
     m->set_shader_parameter("shopHalls", Vector4((float)g.hall0, (float)g.halls, 0, 0));
+    PackedVector4Array sl; sl.resize(geo::room_slots::MOST / 4); const auto& slots = geo::room_slots::setOf((int)reg.region).slots; const auto sc = [&](int i) { return i < (int)slots.size() ? slots[(size_t)i].code() : -1.0f; };
+    for (int i = 0; i < geo::room_slots::MOST / 4; i++) sl.set(i, Vector4(sc(i * 4), sc(i * 4 + 1), sc(i * 4 + 2), sc(i * 4 + 3)));
+    m->set_shader_parameter("shopSlots", sl);
     PackedVector4Array e; e.resize(si::SHOP_N);
     const auto em = si::Registry::empty();
     for (int i = 0; i < si::SHOP_N; i++) e.set(i, Vector4((float)em[i * 4], (float)em[i * 4 + 1], (float)em[i * 4 + 2], (float)em[i * 4 + 3]));

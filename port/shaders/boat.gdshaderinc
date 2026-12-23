@@ -5,7 +5,7 @@
 #include "./bjs-common.gdshaderinc"
 const float LAMP_GAIN = 1.7;
 const float RUST = 0.55;        // how far the steel hulls have rusted
-const float CABIN_LIT = 0.85;   // the light in a saloon by night
+const float CABIN_LIT = 0.38;   // the light in a saloon by night
 varying vec4 vA;    // local place, material
 varying vec4 vB;    // its colour, phase
 varying vec4 vC;    // indoors, the window's own number, under way

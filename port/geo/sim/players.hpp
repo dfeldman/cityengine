@@ -28,6 +28,7 @@ struct Frame {
   double yaw(double du, double dv) const { const double h = c.heading; return jsAtan2(jsCos(h) * du - jsSin(h) * dv, jsSin(h) * du + jsCos(h) * dv); }
 };
 // :106 makeWalker; crowd.ts:943 dressed(r, true)
+inline bool GUARDIANS = false;      // PORT-ONLY, set by the game: a grown-up at every playground (off, the players are those of the recording)
 inline Walker makeWalker(int id, const PackedCourt& c, Rng& r, bool child = false) {
   Walker w; w.id = id; w.edgeId = -1; w.kind = WalkerKind::Run; w.height = child ? 0.62 + r() * 0.12 : 0.95 + r() * 0.15; w.phase = r() * JS_PI * 2; w.at = {c.x, c.z};
   w.look.skin = pick(r, SKIN); w.look.hair = pick(r, HAIR); w.look.top = jitter(r, pick(r, SPORT_TOPS)); w.look.bottom = jitter(r, pick(r, SPORT_BOTTOMS)); return w;
@@ -61,7 +62,7 @@ struct Flight {
 // ---- PORT-ONLY: what is seen of a game (geo/cast_sport.hpp moves arms, rackets and legs by it). Nothing here draws a random number or moves a player: the golden rows stay as they are.
 enum What { NONE, RACKET, DRIBBLE, HOLD, CATCH, SHOT, THROW, SPIKE, GUARD, REACH, KICK };
 /** tau: s until the ball is met, less than 0 since; back: a backhand, or a throw with both hands; over: a serve; high: where a ball is waited for, m */
-struct Do { int what = NONE; double tau = 9, high = 1.3, r = 0.12; bool over = false, back = false, ballInHand = false; uint32_t kit = 0; double x = 0, y = 0, z = 0; };
+struct Do { int what = NONE; double tau = 9, high = 1.3, r = 0.12; bool over = false, back = false, ballInHand = false; uint32_t kit = 0; double x = 0, y = 0, z = 0; int ball = -1; double hx = 0, hz = 0; bool held() const { return ballInHand || what == DRIBBLE || what == HOLD; } };   // ball: which of the drawn balls; hx, hz: where it is held, to the right and ahead of the body
 inline Point ahead(const Walker& w, double on, double right) { const double s = jsSin(w.heading), c = jsCos(w.heading); return {w.at.x + s * on + c * right, w.at.z + c * on - s * right}; }
 
 struct Game {
@@ -96,7 +97,7 @@ struct Wander : Game {
       const int n = c.sport == "handball" ? 8 : 10; for (int k = 0; k < n; k++) { const int side = k % 2 ? 1 : -1; const double s0 = side * L * (0.12 + 0.62 * r()), s1 = (r() - 0.5) * W * 1.3, rate = 0.35 + r() * 0.35; spots.push_back({s0, s1, L * 0.10, W * 0.16, rate, false}); }
     } else if (c.sport == "playground") {
       const double n = 2 + std::floor(r() * 2);
-      for (int k = 0; k < n; k++) { const double s0 = (r() - 0.5) * L, s1 = (r() - 0.5) * W, rate = 0.5 + r() * 0.4; spots.push_back({s0, s1, L * 0.4, W * 0.4, rate, true}); }
+      for (int k = 0; k < n; k++) { const double s0 = (r() - 0.5) * L, s1 = (r() - 0.5) * W, rate = 0.5 + r() * 0.4; if (k == 0 && GUARDIANS) spots.push_back({s0 * 0.8, W * 0.45, 0.5, 0.3, rate * 0.4, false}); else spots.push_back({s0, s1, L * 0.4, W * 0.4, rate, true}); }      // PORT: the first is a grown-up who stays at the edge: no child is there alone
     }
     for (const S& s : spots) { Walker w = makeWalker(nextId++, c, r, s.child); ps.push_back(std::make_unique<P>(P{std::move(w), {s.s0, s.s1}, {s.a0, s.a1}, s.rate, r() * 100})); P& p = *ps.back(); p.w.at = at(p); walkers.push_back(&p.w); }
   }
@@ -127,7 +128,7 @@ struct Passing : Wander {
     Ball b; b.d = K.d; b.colour = K.colour;
     if (flying) { const double s = jsMin(1, t / T); const Point a = hand(gave), e = hand(to); b.x = a.x + (e.x - a.x) * s; b.z = a.z + (e.z - a.z) * s; const double y0 = K.y0, y1 = K.y1; if (f.c.sport == "four_square") { const double q = s < 0.55 ? s / 0.55 : (s - 0.55) / 0.45; b.y = s < 0.55 ? y0 * (1 - q * q) + K.r : K.r + (y1 - K.r) * (1 - (1 - q) * (1 - q)); } else b.y = y0 + (y1 - y0) * s + 4 * K.apex * jsMin(1, jsHypot({a.x - e.x, a.z - e.z}) / 12 + 0.4) * s * (1 - s);
       Do& d = acts[(size_t)to]; if (T - t < 0.6) { d.what = K.take; d.tau = T - t; d.high = y1; } }
-    else { const Point a = hand(from); b.x = a.x; b.z = a.z; b.y = K.give == KICK ? K.y0 : K.give == SPIKE ? K.y0 : 1.12; Do& d = acts[(size_t)from]; d.what = K.give == KICK ? (keep < 0.22 ? KICK : NONE) : K.give == SPIKE ? SPIKE : HOLD; d.tau = keep; }
+    else { const Point a = hand(from); b.x = a.x; b.z = a.z; b.y = K.give == KICK ? K.y0 : K.give == SPIKE ? K.y0 : 1.12; Do& d = acts[(size_t)from]; d.what = K.give == KICK ? (keep < 0.22 ? KICK : NONE) : K.give == SPIKE ? SPIKE : HOLD; d.tau = keep; d.hz = 0.4; }
     if (gave >= 0 && since < 0.45 && (gave != to || !flying)) { Do& d = acts[(size_t)gave]; if (gave != from || flying) { d.what = K.give; d.tau = -since; } }
     shown.push_back(b); eased(dt, K.speed * 2.5);
   }
@@ -155,7 +156,7 @@ struct TennisGame : Game {
     for (size_t i = 0; i < players.size(); i++) { Do& d = acts[i]; const Player* p = players[i].get(); d.what = RACKET; d.r = 0.035; if (p == struck && since < 1.2) { d.tau = -since; d.over = struckOver; d.back = struckBack; }
       if (flight && phase == TOSS && p == &serverBy(false)) { d.tau = flight->T - flight->t; d.over = true; d.back = false; }
       else if (flight && p == hitter && (phase == BOUNCE || phase == FLIGHT)) { const double left = flight->T - flight->t + (phase == FLIGHT && !volley ? 0.3 + 0.15 * jsMin(1, k) : 0); if (left < 1.0 && !(p == struck && since < 0.4)) { d.tau = left; d.over = false; d.back = backhand(p); } }
-      if ((phase == SERVE || phase == RESET) && p == sv) d.ballInHand = true; }
+      if ((phase == SERVE || phase == RESET) && p == sv) { d.ballInHand = true; d.hx = -0.24; d.hz = 0.40; } }
     if (flight && (phase == FLIGHT || phase == BOUNCE)) { const double s = jsMin(1, flight->t / flight->T); if (phase == FLIGHT && struck && std::fabs(since - flight->t) < 0.1) { const UV o = beside(struck, struckOver, struckBack); du += o.u * (1 - s); dv += o.v * (1 - s); }
       if (hitter && (phase == BOUNCE || volley)) { const UV o = beside(hitter, false, backhand(hitter)); du += (hitter->u + o.u - flight->b.u) * s; dv += (hitter->v + o.v - flight->b.v) * s; } }
     else if (phase == TOSS) { const UV o = beside(sv, true, false); du = o.u; dv = o.v; } else if (phase == SERVE || phase == RESET) { du = -sv->side * 0.55; dv = -sv->side * 0.24 - 0.3; }
@@ -235,7 +236,7 @@ struct BasketballGame : Game {
       if (p == holder) d.what = phase == CHECK || !p->there() ? DRIBBLE : HOLD; else if (p == gone && since < (shot ? 0.7 : 0.35)) { d.what = shot ? SHOT : THROW; d.back = true; d.tau = -since; }
       else if (p == target && phase == PASS) { d.what = CATCH; d.high = 1.3; d.tau = flight ? flight->T - flight->t : 0; } else if (flies && (phase == MISS || phase == SHOOT) && ball.y > 1.7 && p->dist(R.u, R.v) < 2.2 && (phase == MISS || p->team != offence)) d.what = REACH;
       else if (p->team != offence && holder && p->mark == holder && p->dist(holder->u, holder->v) < 2.6) d.what = GUARD; }
-    if (holder && !shown.empty()) { const bool dr = phase == CHECK || !holder->there(); const Point q = ahead(holder->w, dr ? 0.34 : 0.38, dr ? 0.36 : 0); shown[0].x = q.x; shown[0].z = q.z; }
+    if (holder && !shown.empty()) { const bool dr = phase == CHECK || !holder->there(); for (Do& d : acts) if (d.held()) { d.hx = dr ? 0.36 : 0; d.hz = dr ? 0.34 : 0.38; } const Point q = ahead(holder->w, dr ? 0.34 : 0.38, dr ? 0.36 : 0); shown[0].x = q.x; shown[0].z = q.z; }
     eased(dt, 10);
   }
   UV rim() const { return {end * (L - 0.3), 0}; }
@@ -322,7 +323,7 @@ struct CourtPlayers {
       const std::string key = std::to_string((long)jsRound(c.x * 10)) + "," + std::to_string((long)jsRound(c.z * 10)); seen[key] = true; auto& g = byCourt[key]; if (!g) g = spawn(c);
       for (int i = 0; i < steps; i++) g->update(dt / steps);
       out.insert(out.end(), g->walkers.begin(), g->walkers.end()); balls.insert(balls.end(), g->balls.begin(), g->balls.end());
-      g->view(dt); g->acts.resize(g->walkers.size()); acts.insert(acts.end(), g->acts.begin(), g->acts.end()); shown.insert(shown.end(), g->shown.begin(), g->shown.end());
+      g->view(dt); g->acts.resize(g->walkers.size()); if (!g->shown.empty()) for (Do& d : g->acts) d.ball = (int)shown.size(); acts.insert(acts.end(), g->acts.begin(), g->acts.end()); shown.insert(shown.end(), g->shown.begin(), g->shown.end());
     }
     for (auto it = byCourt.begin(); it != byCourt.end();) { if (seen.count(it->first)) ++it; else it = byCourt.erase(it); }
     return out;

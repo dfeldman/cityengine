@@ -8,6 +8,7 @@
 // Not here (each a `// TODO city.ts:<line>` where it would sit): hand-placed sign meshes of a label (flatSignMesh), ivy (building-ivy.ts),
 // recordWalls/DRAWN_WALLS (signs.ts slotFor), the pickable spans, ZCHECK, `coversBuilding` (landmarks' claimed buildings), the parishouses layer.
 #pragma once
+#include "gallery_rows.hpp"
 #include "tune.hpp"
 #include <functional>
 #include <set>
@@ -114,6 +115,7 @@ struct BuildingsEnv {
 
   // per tile, set by beginTile (city.ts:3898-3908)
   std::vector<PackedEdge> nearEdges;            // this.nearEdges: the ways of the 3x3 tiles round the tile
+  bool galleries = false;  // (port) the covered walks of gallery_rows.hpp are cut out of the houses (the game; the goldens keep the TS's)
   std::optional<StreetIndex> awningStreets, mainStreets;  // this.awningStreets / this.mainStreets, built on the first streetOf
   // city.ts:7127 this.passageGrid: nearEdges' passages by 50 m cell
   std::map<std::string, std::vector<const PackedEdge*>> passageGrid;
@@ -124,6 +126,7 @@ struct BuildingsEnv {
   MeshBuilder* ivyOut = nullptr;
   poi_fronts::Decider* poi = nullptr;  // when set (and it has places): the real shops decide the ground floors (poi_fronts.hpp); null = every front as the style guesses it, as the TS
   std::shared_ptr<const poi_fronts::Tile> poiTile;  // ... this tile's
+  std::shared_ptr<const building_use::Table> uses;  // when set: rooms behind the windows upstairs, by what each building is for (building_use.hpp); null: none, as the TS
   murals::Out* muralOut = nullptr;   // when set, the wall paintings (murals.hpp) go in here, by picture
 
   double heightAt(double x, double z) const { return city->terrain->heightAt(x, z); }
@@ -321,6 +324,11 @@ inline std::optional<BuildingCall> planBuildingCall(BuildingsEnv& env, const std
   Look pl; const Look* plp = nullptr;
   if (look) { pl.palette = look->palette; pl.dress = look->dress; plp = &pl; }
   c.plan = planFacade(styleId, b.id, osm, palp, plp);
+  // what it is for, by the map's tags or by its style: the rooms upstairs (room_slots.hpp)
+  if (env.uses) {
+    uint8_t u = env.uses->at(b.id); if (!u && b.partOf) u = env.uses->at(*b.partOf);
+    c.plan.use = u ? u : building_use::guess(styleId, truthy(c.plan.glassTint), c.plan.institution.value_or(false)); c.plan.sf = !paris;
+  }
   // the real shops of the building (not a hand-made front, a recipe's, a school's, or a storey in the air: those stay as they are)
   if (env.poiTile && !look && !special && !b.noShops && b.minHeight.value_or(0) < 1.5 && ring.size() > 2) c.plan.shops = env.poi->front(b, ring, *env.poiTile);
   // Paris has no outside fire escapes (owner, 2026-11-16, PARIS_BUGS #169): the brick and tenement draws are San Francisco's
@@ -377,6 +385,13 @@ inline void buildingsStep(BuildingsEnv& env, const std::string& k, std::map<std:
     // (each wall as drawn, for the shop signs: city.ts:6956)
     if (env.drawn) { std::vector<DrawnWall>& dw = (*env.drawn)[b.id]; dw.clear(); recordWalls(&dw); }
     try {
+      // (port) a house over a covered walk (gallery_rows.hpp): the storeys under the arches' foot stand back, those above on the whole footprint
+      std::optional<walks::Cut> walk; if (env.galleries && !c->special && b.minHeight.value_or(0) < 1) walk = walks::cutOf(c->ring, c->baseY, [&](double x, double z) { return env.heightAt(x, z); });
+      if (walk) {
+        walks::Halves h = walks::halve(c->plan, walk->raise); h.low.shops = walks::shopsIn(c->plan.shops, *walk);
+        buildBuilding(out, walk->inner, h.low, city.atlas, b.id, c->baseY, std::nullopt, nullptr, walks::streetsIn(c->streetOf, c->ring, walk->inner), {}, archesFor(env, b, walk->inner, walk->raise));
+        buildBuilding(out, c->ring, h.high, city.atlas, b.id, c->baseY, c->roofSpec, &c->roofscape, FacesStreetFn(), c->holes, ArchesFn());
+      } else
       buildBuilding(out, c->ring, c->plan, city.atlas, b.id, c->baseY, c->roofSpec, &c->roofscape, c->streetOf, c->holes, c->arches);
     } catch (const std::exception& e) { recordWalls(nullptr); setWallGround(nullptr); if (!onError) throw; onError(*c, e); continue; }
     recordWalls(nullptr);

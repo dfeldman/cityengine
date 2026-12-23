@@ -20,6 +20,14 @@ namespace geo {
 
 /** render/prepare.ts tilePreparer as game.ts:465 builds it: the city's landmark manifest (else its region's), the park rules, the restyles. Owns what the
  * preparer points into (`manifest`). Call installPreparer BEFORE CityData::load (load applies `prepare` to each tile after adaptTile). */
+/** PORT-ONLY. Sausalito's floating homes are mapped as plain buildings (building=yes) out on the water: three-storey stone houses standing in the bay. The small ones of
+ * unknown height whose ground is under the sea go to the moored boats instead, where geo/boats.hpp gives them a houseboat of their size. sea: the water's height; north: m from the city's origin */
+TUNE(double, AFLOAT_NORTH, 5000); TUNE(double, AFLOAT_UNDER, 0.4); TUNE(double, AFLOAT_MOST, 250);
+inline int setAfloat(TileData& t, double sea) {
+  int n = 0; auto& B = t.buildings; for (size_t i = 0; i < B.size();) { const PackedBuilding& b = B[i]; bool go = b.baseY && *b.baseY < sea - AFLOAT_UNDER && b.levelsInferred && b.ring.size() >= 6 && b.ring[1] > AFLOAT_NORTH; if (go) { double a = 0; for (size_t k = 0, m = b.ring.size(); k < m; k += 2) a += b.ring[k] * b.ring[(k + 3) % m] - b.ring[(k + 2) % m] * b.ring[k + 1]; go = std::fabs(a) / 2 < AFLOAT_MOST; }
+    if (!go) { i++; continue; } PackedBoat q; q.id = Json(b.id); q.ring = b.ring; t.boats.push_back(std::move(q)); B.erase(B.begin() + (long)i); n++; } return n;
+}
+
 struct TilePrep {
   std::vector<Json> manifest;
   TilePreparer prep;
@@ -37,7 +45,8 @@ struct TilePrep {
     installed = true;
     golfOn = index["region"].type == Json::Str && index["region"].s == "san-francisco" && !(std::getenv("GP_NOGOLF") && *std::getenv("GP_NOGOLF") && std::string(std::getenv("GP_NOGOLF")) != "0");
     if (golfOn) golfCourse = golf::inGolfCourse(Projection({index["origin"]["lat"].n, index["origin"]["lon"].n}));
-    cd.prepare = [this](const TileData& t) { TileData r = prep(t); if (golfOn) { const int d = golf::conformGolf(r, golfCourse); if (d) { golfDropped += d; std::fprintf(stderr, "[golf] %s: %d tree(s) off the Presidio course\n", r.key.c_str(), d); } } return r; };
+    const double sea = index["datumMsl"].type == Json::Num ? -index["datumMsl"].n : -1e9;
+    cd.prepare = [this, sea](const TileData& t) { TileData r = prep(t); if (golfOn) { setAfloat(r, sea); const int d = golf::conformGolf(r, golfCourse); if (d) { golfDropped += d; std::fprintf(stderr, "[golf] %s: %d tree(s) off the Presidio course\n", r.key.c_str(), d); } } return r; };
   }
 };
 

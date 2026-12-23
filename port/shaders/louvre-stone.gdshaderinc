@@ -3,7 +3,7 @@
 // Carved kinds (1 2 3 5 6): u v run through a module of tools/louvre-bake.py (public/traced m10 ..): its lean, its height, the light in its hollows. Near by the eye's ray and the sun's are walked through the heights, so the
 // carving stands out and shades itself; where a pixel is wider than the carving is deep the smaller pictures give its mean. Others: v = metres below the ledge above (the soot hangs from there); joints, channels and flutes are drawn
 // by formula, averaged over the pixel. Strengths: port/tune/shaders.conf, shader.louvre-stone.NAME. TUNE_paris_louvre_rich_RICH=0: the old palace, none of this.
-const float LR_ALB = 0.90;          // the builders' cream against cut limestone
+const float LR_ALB = 1.06;          // the builders' cream against cut limestone
 const float LR_DEPTH = 1.0;         // the carving's depth, against how it was carved
 const float LR_SUN_STEPS = 6.0;     // places looked at toward the sun; along the eye's ray
 const float LR_EYE_STEPS = 7.0;
@@ -19,9 +19,9 @@ const float LR_CHAN_D = 0.050;
 const float LR_WORM = 0.85;         // metres a picture of worm tracks covers
 const float LR_MARGIN = 0.055;      // the smooth border of a vermiculated block, m
 const float LR_FILLET = 0.13;       // half the ridge between two flutes, in flutes
-const float LR_SOOT = 0.62;         // black under ledges, and how far down it hangs, m
+const float LR_SOOT = 0.52;         // black under ledges, and how far down it hangs, m
 const float LR_SOOT_H = 1.0;
-const float LR_RUNS = 0.30;         // the long thin runs below it
+const float LR_RUNS = 0.22;         // the long thin runs below it
 const float LR_TOPS = 0.42;         // crust on what lies open to the rain
 const vec3 LR_BLACK = vec3(0.105, 0.098, 0.088);
 

@@ -43,6 +43,12 @@ struct LettersBuilder::Impl {
       if (std::max({a.x, b.x, c.x}) < x - r || std::min({a.x, b.x, c.x}) > x + r || std::max({a.z, b.z, c.z}) < z - r || std::min({a.z, b.z, c.z}) > z + r) continue;
       h.t.push_back({geo::V3{a.x, a.y, a.z}, geo::V3{b.x, b.y, b.z}, geo::V3{c.x, c.y, c.z}}); }
   }
+  static void take(const geo::MeshBuilder& b, double x, double z, double r, ls::Host& h) {
+    const auto& P = b.positions; const auto at = [&](uint32_t i) { return geo::V3{P[i * 3], P[i * 3 + 1], P[i * 3 + 2]}; };
+    for (size_t t = 0; t + 2 < b.indices.size(); t += 3) { const geo::V3 a = at(b.indices[t]), c = at(b.indices[t + 1]), d = at(b.indices[t + 2]);
+      if (std::max({a[0], c[0], d[0]}) < x - r || std::min({a[0], c[0], d[0]}) > x + r || std::max({a[2], c[2], d[2]}) < z - r || std::min({a[2], c[2], d[2]}) > z + r) continue;
+      h.t.push_back({a, c, d}); }
+  }
   bool place(const Row& r, const ls::Host& h, geo::MeshBuilder& mb) {
     bool any = false; int i = 0;
     for (const geo::Json& p : r.j["parts"].a) {
@@ -81,12 +87,12 @@ void LettersBuilder::host(const std::string& landmark, TileGround& out) {
   }
 }
 
-void LettersBuilder::tile(const std::string& key, int tx, int tz, TileGround& out) {
+void LettersBuilder::tile(const std::string& key, int tx, int tz, const std::map<std::string, geo::MeshBuilder>& walls, TileGround& out) {
   if (!I) return; const double T = I->tile;
   for (const Impl::Row& r : I->rows) {
     if (!r.host.empty() || r.x < tx * T - 40 || r.x > (tx + 1) * T + 40 || r.z < tz * T - 40 || r.z > (tz + 1) * T + 40) continue;
     { std::lock_guard<std::mutex> g(I->mu); auto it = I->by.find(r.name); if (it != I->by.end() && it->second != key) continue; }
-    ls::Host h; for (const Part& p : out.parts) if (p.special != 2 && !p.mm.is_valid() && p.rotor.empty() && p.d.I.size() >= 3 && geo::trace::partInfo(p.name, p.mat).cls == geo::trace::SOLID) Impl::take(p, r.x, r.z, 30, h);
+    ls::Host h; for (const auto& w : walls) Impl::take(w.second, r.x, r.z, 30, h);
     if (h.t.empty()) continue;
     geo::MeshBuilder mb; if (!I->place(r, h, mb)) continue;
     { std::lock_guard<std::mutex> g(I->mu); I->by[r.name] = key; }
@@ -99,6 +105,7 @@ bool flat(const std::string& landmark, const geo::PlacedSign& p, double scale, g
   const geo::SignSpec& s = p.spec; if (!on() || s.type != "flat" || s.text.empty()) return false;
   if (g_gone.count(landmark + "|" + s.text)) return true;
   if (s.h * scale < FLAT_MIN || s.panel || s.hasRing) return false;
+  if (s.lit != "self" && s.lit != "front" && (s.face == "roman" || s.face == "engraved" || s.face == "serif")) return false;   // cut into the stone, or painted on it (Panthéon, Porte Saint-Denis): no depth
   std::string face = s.face.empty() ? "grotesque" : s.face; if (s.weight == "bold" && (face == "grotesque" || face == "roman")) face += "B";
   const auto& F = l3::fonts(); auto it = F.find(face); if (it == F.end()) return false; const l3::Font& f = it->second; const auto t = l3::cps(s.text); if (!l3::has(f, t)) return false;
   const double track = s.tracking ? *s.tracking : 0; double h = s.h; const bool vert = s.vertical && *s.vertical; double w = l3::length(f, t, track) * h; if (!vert && s.w && w > *s.w) { h *= *s.w / w; w = *s.w; }

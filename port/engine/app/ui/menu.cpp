@@ -1,5 +1,6 @@
 // app/ui/menu.cpp — see menu.hpp. A list with one row lit: up, down, Enter and Esc are enough for all of it, and a mouse or a finger does as expected. The ride is held while it is up, and it puts itself away when nobody answers.
 #include "menu.hpp"
+#include <cstring>
 #include <algorithm>
 #include <cmath>
 #include <vector>
@@ -57,7 +58,8 @@ static Items sessionPage() {
 static Items creditLines(const std::string& t, bool html, float wide) {
   Items v; std::string line; auto put = [&] {
     size_t a = line.find_first_not_of(" |-#"); std::string l = a == std::string::npos ? "" : line.substr(a); line.clear(); while (!l.empty() && (l.back() == ' ' || l.back() == '|')) l.pop_back();
-    for (const char* const* e : {(const char* const[]){"&amp;", "&"}, (const char* const[]){"&nbsp;", " "}, (const char* const[]){"&#39;", "'"}, (const char* const[]){"&quot;", "\""}, (const char* const[]){"&lt;", "<"}, (const char* const[]){"&gt;", ">"}}) for (size_t i; (i = l.find(e[0])) != std::string::npos;) l.replace(i, std::string(e[0]).size(), e[1]);
+    static const char* const SIGNS[][2] = {{"&amp;", "&"}, {"&nbsp;", " "}, {"&#39;", "'"}, {"&#x27;", "'"}, {"&quot;", "\""}, {"&lt;", "<"}, {"&gt;", ">"}, {" | ", " \u00b7 "}};
+    for (auto& e : SIGNS) for (size_t i; (i = l.find(e[0])) != std::string::npos;) l.replace(i, std::strlen(e[0]), e[1]);
     for (size_t i; (i = l.find("(http")) != std::string::npos;) { const size_t e = l.find("), ", i); l.erase(i ? i - 1 : 0, e == std::string::npos ? std::string::npos : e + 1 - (i ? i - 1 : 0)); }   // (the addresses are in the file)
     if (l.empty() || l.find_first_not_of("-:| ") == std::string::npos) return; for (auto& w : wrap(l, 13 * u(), false, wide, 400)) v.push_back(info(w, "")); v.push_back(info("", ""));
   };

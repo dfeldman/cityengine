@@ -182,6 +182,7 @@ struct FacadePlan {
   std::optional<Dress> dress;
   std::optional<bool> noFireEscape;
   std::shared_ptr<const shop_wish::Front> shops;  // (port) the real shops of this building (poi_fronts.hpp); null: the style's guess, as the TS
+  uint8_t use = 0; bool sf = false;  // (port) what the building is for (building_use.hpp) and in which city: the rooms upstairs (room_slots.hpp); 0: none
 };
 
 // facade.ts:746

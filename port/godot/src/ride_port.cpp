@@ -899,9 +899,9 @@ void RidePort::_job() {
     if (idx["origin"].type == geo::Json::Obj) geo::setHandOrigin({idx["origin"]["lat"].n, idx["origin"]["lon"].n});
     delete pStyles;
     m.env.city = &m.buildCity;
-    if (!m.simpleGround) { geo::ProfTimer pt("ground.init"); m.ground.init(m.buildCity, m.root); m.env.coversBuilding = m.ground.coversBuildingFn(); m.env.housesLayer = m.ground.houses.on(); m.env.poi = m.ground.signs.decider(); m.ground.city->streetsForget = !std::getenv("GP_NOSTREETFORGET"); }
+    if (!m.simpleGround) { geo::ProfTimer pt("ground.init"); m.ground.init(m.buildCity, m.root); m.env.coversBuilding = m.ground.coversBuildingFn(); m.env.housesLayer = m.ground.houses.on(); m.env.galleries = gq::cfg().arcades && gq::cfg().galleryRange > 0; m.env.poi = m.ground.signs.decider(); m.ground.city->streetsForget = !std::getenv("GP_NOSTREETFORGET"); }
     if (!m.simpleGround) m.ground.midRing = std::getenv("GP_NOLMRING") ? 0 : gq::cfg().midRing;  // game.ts:838 (before the start tiles: their point entries are ring landmarks)
-    if (!m.simpleGround) { m.shop.init(m.ground.paris, m.root); m.ground.signs.setShopRegistry(m.shop.registry()); }  // shop-interiors.ts: the facade shader's SHOP_IM (quality.h shopInteriors; GP_NOINTERIORS=1 off)
+    if (!m.simpleGround) { m.shop.init(m.ground.paris, m.root); m.ground.signs.setShopRegistry(m.shop.registry()); m.env.uses = m.shop.uses(m.buildCity.city); }  // shop-interiors.ts: the facade shader's SHOP_IM (quality.h shopInteriors; GP_NOINTERIORS=1 off)
     if (!m.simpleGround && gq::cfg().litter && !std::getenv("GP_NOLITTER") && idx["origin"].type == geo::Json::Obj) try {   // litter-glsl.ts setLitterPlace
       const std::string reg = idx["region"].type == geo::Json::Str && idx["region"].s == "paris" ? "paris" : "san-francisco";
       m.litter.init(geo::Json::parse(geo::cityReadFile(m.root + "/port/assets/litter/litter.json")), reg, {idx["origin"]["lat"].n, idx["origin"]["lon"].n}, tc::load(m.root + "/port/assets/litter/tags-" + reg + ".png", false));
@@ -1100,6 +1100,7 @@ void RidePort::_job() {
           }
         }
         if (!drawn.empty()) m.ground.signs.addWalls(key, std::move(drawn));
+        if (!m.simpleGround) m.ground.lettering.tile(key, k.first, k.second, byStyle, out->extra);   // the famous name signs on ordinary buildings (letters_port.cpp)
         if (!m.simpleGround) shadows.finish(city, key, out->extra); }
       th::Acc hacc;
       if (th::on()) for (auto& kv : byStyle) if (!kv.second.indices.empty()) hacc.add("b:" + kv.first, kv.second.positions.data(), kv.second.positions.size(), kv.second.indices.data(), kv.second.indices.size());

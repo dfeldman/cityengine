@@ -71,7 +71,7 @@ inline void street(MeshBuilder& q, double L) {
 }
 
 // palais-chaillot.ts:65 A curved gallery between its two polylines, going the same way.
-inline void gallery(MeshBuilder& out, const std::vector<P>& gardenLine, const std::vector<P>& streetLine, bool gardenRight) {
+inline void chaillotGallery(MeshBuilder& out, const std::vector<P>& gardenLine, const std::vector<P>& streetLine, bool gardenRight) {
   auto walk = [&](const std::vector<P>& line, const std::function<void(MeshBuilder&, double)>& draw, bool right) {
     std::vector<P> l = line;
     if (!right) std::reverse(l.begin(), l.end());
@@ -201,10 +201,10 @@ inline void palaisChaillot(MeshBuilder& out) {
   head(out, 27.5, 70, 27.5);
   head(out, -70, -27.5, -27.5);
   // north-east: garden line and street line, both walked from the head out (the garden is on the right)
-  gallery(out, {{70, -21.6}, {116.3, -26.4}, {148, -37.4}, {162, -47.5}, {172.5, -59.6}, {177.9, -76.7}, {178, -93.6}},
+  chaillotGallery(out, {{70, -21.6}, {116.3, -26.4}, {148, -37.4}, {162, -47.5}, {172.5, -59.6}, {177.9, -76.7}, {178, -93.6}},
           {{70, 7.4}, {121.6, 1.1}, {147, -6.3}, {165.3, -15}, {182.8, -27.2}, {194.6, -40.8}, {202.2, -55.7}, {206.2, -74.2}}, true);
   // south-west, the same out the other way: walked from the head the garden is on the left
-  gallery(out, {{-70.3, -21.2}, {-108.5, -24.9}, {-140.5, -35.1}, {-162.5, -48.3}, {-171.9, -58.8}, {-177, -72.1}, {-179.4, -96.9}},
+  chaillotGallery(out, {{-70.3, -21.2}, {-108.5, -24.9}, {-140.5, -35.1}, {-162.5, -48.3}, {-171.9, -58.8}, {-177, -72.1}, {-179.4, -96.9}},
           {{-70.5, 13.5}, {-108.1, 3.4}, {-133.7, -2}, {-157.1, -12.3}, {-179.2, -25.4}, {-195, -40.8}, {-205.2, -67.5}}, false);
   endPavilion(out, 178, 212.5, -100.4, -73.6);
   endPavilion(out, -213.5, -179, -102, -72);

@@ -94,6 +94,7 @@ struct MeshBuilder {
   std::vector<double> uvs2;
   std::vector<uint32_t> closed;  // (port) corners of panes too near a building's corner to show a room: the wall round the corner shows its own (buildings.hpp cornerPanes)
   std::vector<uint32_t> panes;   // (port) the first corner of every atlas quad: each gets a number of its own (buildings.hpp WINDOW_CODE)
+  std::vector<std::array<uint32_t, 2>> rooms;   // (port) ... and of the panes with a room behind them: first corner, slot (room_slots.hpp)
   std::vector<uint32_t> indices;
 
   size_t vertexCount() const { return positions.size() / 3; }

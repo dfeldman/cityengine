@@ -13,6 +13,7 @@ uniform vec4 shopPick[32];
 // first room and how many: flats; offices; lobbies and malls (first, count; count 0 = none)
 uniform vec4 shopHomes;
 uniform vec4 shopHalls;
+uniform vec4 shopSlots[20];   // geo/room_slots.hpp: the room behind a window numbered SLOT_FIRST and up: room * 16 + who lights it * 4 + side
 const float SHOP_IM_FAR = 70.0;
 const float SHOP_ROOM_H = 3.400;
 const float SHOP_ROOM_D = 6.000;
@@ -57,6 +58,13 @@ const float SHOP_HOME_DAY = 0.25;
 // odds of sheers at a flat's window, and how much of the room they hide
 const float SHOP_HOME_SHEER = 0.35;
 const float SHOP_HOME_SHEER_K = 0.6;
+const float SHOP_HOME_LIT = 0.34;      // of the windows with a room (shopSlots): homes with the light on after dark
+const float SHOP_WORK_LIT = 0.5;       // offices, gyms
+const float SHOP_SCHOOL_LIT = 0.12;    // schools, libraries, museums
+const float SHOP_NIGHT_SHEER = 0.45;   // the soft curtain drawn before a lit home
+const float SHOP_HALF = 0.5;           // a room seen by two windows: how far each stands from its middle (of half the room)
+const float SHOP_WIN_Z = 0.03;         // the curtain at the glass: this far in (of the room's depth)
+const float SLOT_FIRST = 48.0;
 const float SHOP_HALL_W = 12.0;
 const float SHOP_HALL_H = 8.5;
 const float SHOP_HALL_D = 15.0;
@@ -80,7 +88,7 @@ float shopPart(vec3 a, int l) { return l == 0 ? a.x : l == 1 ? a.y : a.z; }
 vec2 shopUV(vec3 p) { float w = 0.5 / (1.0 + SHOP_K * p.z); return vec2(0.5 + p.x * w, 0.5 - p.y * w); }
 // The room along a view ray: box in its own units (x, y -1..1, z 0..1), from o at the glass. Linear light: what the lamps give, and in `day` what the window gives,
 // each as the picture stores it; shopLevel says how strong the lamps are.
-vec3 shopRoomRay(vec3 o, vec3 v, float room, float rid, float lod, out vec3 day) {
+vec3 shopRoomRayN(vec3 o, vec3 v, float room, float rid, float lod, int top, out vec3 day) {
   float flip = fract(rid * 29.7) < 0.5 ? -1.0 : 1.0; o.x *= flip; v.x *= flip;
   float sx = v.x > 0.0 ? (1.0 - o.x) / v.x : v.x < 0.0 ? (-1.0 - o.x) / v.x : 1e9;
   float sy = v.y > 0.0 ? (1.0 - o.y) / v.y : v.y < 0.0 ? (-1.0 - o.y) / v.y : 1e9;
@@ -90,7 +98,7 @@ vec3 shopRoomRay(vec3 o, vec3 v, float room, float rid, float lod, out vec3 day)
   for (int i = 1; i <= n; i++) {
     float z = zEnd * pow(float(i) / float(n), SHOP_STEP_POW);
     vec3 s = vec3(z) - textureLod(shopAux, vec3(shopUV(o + dir * z), room), alod).rgb;
-    for (int l = 2; l >= 0; l--) {
+    for (int l = top; l >= 0; l--) {
       float a = shopPart(sp, l), b = shopPart(s, l); if (a > 0.0 || b <= 0.0 || left < 0.02) continue;
       float zc = mix(zp, z, a / (a - b)); vec2 uv = shopUV(o + dir * zc); vec4 q = textureLod(shopAux, vec3(uv, room), alod); float off = zc - shopPart(q.rgb, l);   // where it goes behind the surface, if that is a surface and not an edge
       float zd = clamp(zc - off, zp, z); if (abs(off) > SHOP_HIT) { uv = shopUV(o + dir * zd); q = textureLod(shopAux, vec3(uv, room), alod); if (abs(zd - shopPart(q.rgb, l)) > SHOP_HIT) continue; }
@@ -102,6 +110,13 @@ vec3 shopRoomRay(vec3 o, vec3 v, float room, float rid, float lod, out vec3 day)
   }
   if (left > 0.02) { vec4 c = textureLod(shopTex, vec3(shopUV(o + dir * z0), room * 3.0), lod); vec3 k = tr_lin(c.rgb) * left; lamp += k * (1.0 - c.a); day += k * c.a; }
   return lamp;
+}
+vec3 shopRoomRay(vec3 o, vec3 v, float room, float rid, float lod, out vec3 day) { return shopRoomRayN(o, v, room, rid, lod, 2, day); }
+// the room behind this window by its number: x the room (-1: none), y who lights it, z the side (0 middle, 1 and 2 its halves, 3 a hall)
+vec3 shopSlot() {
+  int s = int(windowNo() - SLOT_FIRST + 0.5); if (windowNo() < SLOT_FIRST - 0.5 || s >= 80) return vec3(-1.0, 0.0, 0.0);
+  vec4 q = shopSlots[s / 4]; int c = s % 4; float a = c == 0 ? q.x : c == 1 ? q.y : c == 2 ? q.z : q.w; if (a < 0.0) return vec3(-1.0, 0.0, 0.0);
+  float r = floor(a / 16.0), b = a - r * 16.0, w = floor(b / 4.0); return vec3(r, w, b - w * 4.0);
 }
 // how strong a room's lamps burn: by day most shops are lit, after dark open ones
 float shopLevel(float rid) { return mix(fract(rid * 13.3) < SHOP_DARK_DAY ? 0.0 : SHOP_LAMP_DAY * mix(SHOP_LIT_MIN, SHOP_LIT_MAX, fract(rid * 7.7)), rid < SHOP_OPEN_NIGHT ? SHOP_LAMP_NIGHT * (0.9 + 0.2 * fract(rid * 7.7)) : SHOP_CLOSED, night); }
@@ -207,7 +222,8 @@ vec4 shopHall(vec3 view, vec3 n, float footH, vec3 pc, out vec3 day) {
   float seg = floor(sc / SHOP_HALL_W);
   float centre = (seg + 0.5) * SHOP_HALL_W;
   float r = shopHash(seg, wallId);
-  float trade = shopHalls.x + floor(r * shopHalls.y * 0.999);
+  vec3 slot = shopSlot(); if (slot.z < 2.5 && windowNo() > 0.5) return vec4(0.0);   // (only a landmark's glass, which has no number, draws by lot)
+  float trade = slot.z > 2.5 ? slot.x : shopHalls.x + floor(r * shopHalls.y * 0.999);
   float rid = fract(r * 7.13 + 0.21);
   vec3 o = vec3(clamp((s - centre) / (SHOP_HALL_W * 0.5), -0.99, 0.99), clamp(footH / SHOP_HALL_H * 2.0 - 1.0, -0.99, 0.99), 0.0);
   vec3 v = vec3(dot(view, t) / (SHOP_HALL_W * 0.5), view.y / (SHOP_HALL_H * 0.5), max(dot(view, -nh), 0.02) / SHOP_HALL_D);
@@ -218,8 +234,31 @@ vec4 shopHall(vec3 view, vec3 n, float footH, vec3 pc, out vec3 day) {
 // An upper-storey window that is a flat's (SHOP_UPPER of them, by its seed winR; office: SHOP_UPPER_OFFICE of the office panes): the room behind it, its floor SHOP_SILL under the
 // pane's foot, the pane looking into the middle SHOP_UPPER_W of the room. up: 0..1 up the pane, paneM its height (m; worked
 // out by the caller, outside any branch, from the derivatives). w = 0 for the rest.
+// a window with a room of its own (shopSlots): as below, but one of two may show half the room, the curtain is one flat sheet at the glass and stands before each window,
+// and all the windows of a flat agree on the room's hand and lamps (its dice: the room, the storey, the building)
+vec4 shopNumbered(vec3 slot, vec3 view, vec3 n, vec3 pc, float up, float paneM, out vec3 day) {
+  day = vec3(0.0); float k = shopFade(); if (k <= 0.0) return vec4(0.0);
+  vec3 nh, t; shopFrame(n, nh, t); paneM = clamp(paneM, 0.6, 3.0);
+  float rid = shopHash(slot.x * 31.0 + floor(pc.y / 2.9), floor(vFoot.y * 64.0 + 0.5)), hw = SHOP_UPPER_W * 0.5, lod = shopLod();
+  float x = clamp((dot(vWorld.xz, t.xz) - dot(pc.xz, t.xz)) / hw, -0.49, 0.49), y = clamp((SHOP_SILL + up * paneM) / SHOP_ROOM_H * 2.0 - 1.0, -0.99, 0.99);
+  vec3 o = vec3(x + (slot.z < 0.5 ? 0.0 : slot.z < 1.5 ? -SHOP_HALF : SHOP_HALF), y, 0.0);
+  vec3 v = vec3(dot(view, t) / hw, view.y / (SHOP_ROOM_H * 0.5), max(dot(view, -nh), 0.02) / shopRoomD());
+  vec3 lamp = shopRoomRayN(o, v, slot.x, rid, lod, 1, day);
+  vec3 w = vec3(x, y, 0.0) + v / v.z * SHOP_WIN_Z; if (fract(rid * 29.7) < 0.5) w.x = -w.x;
+  vec4 c = textureLod(shopTex, vec3(shopUV(w), slot.x * 3.0 + 2.0), lod); vec3 kk = tr_lin(c.rgb) * c.a;
+  lamp = lamp * (1.0 - c.a) + kk * (1.0 - SHOP_SHARE2); day = day * (1.0 - c.a) + kk * SHOP_SHARE2;
+  float lit = step(rid, slot.y < 0.5 ? SHOP_HOME_LIT : slot.y < 1.5 ? SHOP_WORK_LIT : slot.y < 2.5 ? SHOP_SCHOOL_LIT : SHOP_OPEN_NIGHT);
+  if (slot.y < 0.5) {
+    lamp *= mix(SHOP_HOME_DAY * step(fract(rid * 17.3), SHOP_HOME_ON), mix(SHOP_CLOSED, SHOP_HOME_NIGHT, lit), night);
+    float sh = max(fract(rid * 31.3) < SHOP_HOME_SHEER ? SHOP_HOME_SHEER_K : 0.0, SHOP_NIGHT_SHEER * night * lit); vec3 f = vec3(0.72, 0.69, 0.62) * (0.8 + 0.2 * sin(x * 28.0 + rid * 20.0)) * sh;
+    day = day * (1.0 - sh) + f * 0.35; lamp = lamp * (1.0 - sh) + f * 0.3 * SHOP_HOME_NIGHT * lit * night;
+  } else lamp *= mix(SHOP_LAMP_DAY * mix(SHOP_LIT_MIN, SHOP_LIT_MAX, fract(rid * 7.7)), mix(SHOP_CLOSED, SHOP_LAMP_NIGHT, lit), night);
+  return vec4(lamp, k);
+}
 vec4 shopUpper(vec3 view, vec3 n, vec3 pc, float up, float paneM, float winR, bool office, out vec3 day) {
   day = vec3(0.0);
+  vec3 slot = shopSlot(); if (slot.x > -0.5 && slot.z < 2.5) return shopNumbered(slot, view, n, pc, up, paneM, day);
+  if (!office || windowNo() > 0.5) return vec4(0.0);   // (no other window has a room but a landmark's office glass)
   if (paneClosed() || fract(winR * 61.7) > (office ? SHOP_UPPER_OFFICE : SHOP_UPPER) || (office ? shopHomes.w : shopHomes.y) < 0.5) return vec4(0.0);
   float k = shopFade();
   if (k <= 0.0) return vec4(0.0);

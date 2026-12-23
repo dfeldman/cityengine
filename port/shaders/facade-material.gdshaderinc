@@ -721,8 +721,8 @@ void fragment() {
 #if SHOP_IM > 0
       // now and then an upper window is someone's flat: a traced home room behind it (render/shop-interiors.ts shopUpper)
       // (and on tinted or coated glass, an office: the odd pane whose blinds are up); a tall cell at the base is a hall's glass
-      if (shopLow < 0.5 && kindInt > 0.5 && kindInt < 1.5 && abs(n.y) < 0.4) {
-        bool hall = fract(winR * 29.7) < HALL_ROOMS && cellH >= SHOP_HALL_CELL && paneH - 0.5 * cellH < SHOP_HALL_BASE;
+      if (!told && shopLow < 0.5 && kindInt > 0.5 && kindInt < 1.5 && abs(n.y) < 0.4) {
+        bool hall = shopSlot().z > 2.5 || windowNo() < 0.5 && fract(winR * 29.7) < HALL_ROOMS && cellH >= SHOP_HALL_CELL && paneH - 0.5 * cellH < SHOP_HALL_BASE;
         vec3 sd; vec4 su; if (hall) su = shopHall(view, n, vFoot.x, wc, sd); else su = shopUpper(view, n, wc, 1.0 - wf.y, cellH * G_ART, winR, gcode >= 0.0, sd);
         if (su.w > 0.0) { imLamp = su.rgb; imDay = sd; imTint = gcode < 0.0 ? vec3(1.0) : mix(vec3(1.0), glassTint, 0.3); shopIMk = su.w; }
       }
@@ -757,7 +757,7 @@ void fragment() {
         interior = shopRoom * (gcode < 0.0 ? vec3(1.0) : mix(vec3(1.0), glassTint, 0.3));
 #if SHOP_IM > 0
         // (a hall where the building is deep enough for one, else a shop room)
-        vec3 sd = vec3(0.0); vec4 si = vec4(0.0); if (cellH >= SHOP_HALL_CELL) si = shopHall(view, n, vFoot.x, wc, sd);
+        vec3 sd = vec3(0.0); vec4 si = vec4(0.0); if (cellH >= SHOP_HALL_CELL || shopSlot().z > 2.5) si = shopHall(view, n, vFoot.x, wc, sd);
         if (si.w <= 0.0) si = shopInterior(view, n, vFoot.x, wc, sd);
         imLamp = si.rgb; imDay = sd; imTint = gcode < 0.0 ? vec3(1.0) : mix(vec3(1.0), glassTint, 0.3); shopIMk = si.w;
 #endif

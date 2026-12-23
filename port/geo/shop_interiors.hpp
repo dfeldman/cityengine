@@ -224,8 +224,8 @@ inline std::array<int, PICK_N> pickTable(Region r) {
 /** first room and count of the flats, the open offices, the halls */
 struct Groups { int home0 = 0, homes = 0, desk0 = 0, desks = 0, hall0 = 0, halls = 0; };
 inline Groups groupsOf(Region r) {
-  Groups g; const auto k = roomsOf((int)r, "kitchen"), l = roomsOf((int)r, "living"), b = roomsOf((int)r, "bedroom"), d = roomsOf((int)r, "desks"), o = roomsOf((int)r, "lobby"), m = roomsOf((int)r, "mall");
-  g.home0 = k.first; g.homes = k.second + l.second + b.second; g.desk0 = d.first; g.desks = d.second; g.hall0 = o.first; g.halls = o.second + m.second; return g;   // (pack.py keeps each of these runs together)
+  Groups g; const auto k = roomsOf((int)r, "kitchen"), d = roomsOf((int)r, "desks"), o = roomsOf((int)r, "lobby");
+  g.home0 = k.first; g.homes = k.second; g.desk0 = d.first; g.desks = d.second; g.hall0 = o.first; g.halls = o.second; return g;   // (a landmark's glass only; every other window: room_slots.hpp)
 }
 
 // ---------------------------------------------------------------------------------------------------------------- the registry (:130-:181)

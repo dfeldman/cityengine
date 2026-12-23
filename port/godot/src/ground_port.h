@@ -707,7 +707,7 @@ struct GroundBuilder {
     out.positions = std::move(o.positions); out.normals = std::move(o.normals); out.uvs = std::move(o.uvs); out.colors = std::move(o.colors); out.indices = std::move(o.indices);
     if (clocks) *clocks = std::move(o.clocks);
     if (rotors) *rotors = std::move(o.rotors);
-    if (side) { side->fine = std::move(o.fine); side->grounds = std::move(o.grounds); side->decks = std::move(o.decks); side->water = std::move(o.water); side->signs = std::move(o.signs); std::memcpy(side->waterAt, o.waterAt, sizeof(o.waterAt)); side->plants = std::move(o.plants); }
+    if (side) { side->close = o.close; side->fine = std::move(o.fine); side->grounds = std::move(o.grounds); side->decks = std::move(o.decks); side->water = std::move(o.water); side->signs = std::move(o.signs); std::memcpy(side->waterAt, o.waterAt, sizeof(o.waterAt)); side->plants = std::move(o.plants); }
     return true;
   }
 
@@ -733,6 +733,7 @@ struct GroundBuilder {
       if (!buildLandmark(m, mb, &lmHard, &lmSoft, &lmClocks, &lmRotors, &lmSide) || mb.indices.empty()) return;
       // landmarks.ts:1813 its raised decks, planted by this job's vegetation pass (game.ts:4183 trees/plants.addDeck)
       const size_t nDeck0 = lmSide.decks.size();
+      if (lmSide.close) arcades.nearParts(*lmSide.close, m.name, out);   // what is drawn near by only
       if (job) {  // (a ring landmark: its owning tile's build plants them, built again if it is already in)
         const bool had = !m.decks.empty() || !m.plants.empty();
         m.decks.clear(); m.plants.clear();
@@ -1008,8 +1009,6 @@ struct GroundBuilder {
     LMS("entertainers");
     try { const size_t n0 = out.parts.size(); signs.tile(key, tx, tz, out); if (out.parts.size() > n0) need(out, SignsBuilder::atlasKey(), SignsBuilder::atlasPath()); } catch (const std::exception& e) { out.error += std::string(" signs ") + key + ": " + e.what(); }
     LMS("signs");
-    try { lettering.tile(key, tx, tz, out); } catch (const std::exception& e) { out.error += std::string(" letters ") + key + ": " + e.what(); }
-    LMS("letters");
     try { const size_t n0 = out.parts.size(); quick.tile(key, out); for (size_t i = n0; i < out.parts.size(); i++) if (out.parts[i].mat == "metroSign") { need(out, "metrosign", "/port/assets/metrosign.png", true); break; } } catch (const std::exception& e) { out.error += std::string(" quickmarks ") + key + ": " + e.what(); }
     LMS("quickmarks");
     try { const size_t n0 = out.parts.size(); flagsB.tile(key, tx, tz, out); if (out.parts.size() > n0) need(out, FlagsBuilder::atlasKey(), FlagsBuilder::atlasPath(), true); } catch (const std::exception& e) { out.error += std::string(" flags ") + key + ": " + e.what(); }
@@ -1274,6 +1273,7 @@ inline Node3D* makeNode(const Part& pt, const Ref<ShaderMaterial>& mat, const St
   if (!pt.rotor.empty()) { RotorSpin* rs = memnew(RotorSpin); rs->set_name(name); rs->set_mesh(pt.mesh); rs->setup(pt.rotor); return rs; }  // rotors.ts: a landmark's turning part
   MeshInstance3D* mi = memnew(MeshInstance3D);
   mi->set_name(name); mi->set_mesh(pt.mesh);
+  if (startsWith(pt.name, "arcades:fine:")) mi->set_visibility_range_end((float)gq::cfg().galleryRange);
   if (startsWith(pt.name, "ivy:") && gq::cfg().ivyRange > 0) mi->set_visibility_range_end((float)gq::cfg().ivyRange);  // building-ivy.ts: mobile draws the ivy of the walls near only
   if (pt.mat == "shadow" || pt.mat == "shadowSoft" || pt.mat == "shadowLeaf") { mi->add_to_group("gp_tun_hide"); mi->set_visible(false)  /* traced: the sun casts real shadows */; }  // tunnels.ts:265: no ground shadow decals while inside a bore
   if (pt.special == 1) layersRegister(pt, mi);  // a tunnel mesh: the visibility state machine toggles it

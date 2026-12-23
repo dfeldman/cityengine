@@ -4,8 +4,10 @@
 #include <cmath>
 #include <cstdint>
 #include <functional>
+#include <memory>
 #include <string>
 #include <vector>
+namespace geo { struct MeshBuilder; }
 namespace lmk {
 struct Input {
   std::string proc;
@@ -31,6 +33,7 @@ struct Output {
   std::vector<double> under, local; double modelH = 0, y = 0, rotation = 0;  // rotation: the placement's turn about y (landmarks.ts:1858 rec.rotation)  // local: the builder's own positions (landmarks.ts:140 modelShadowHullsSteps reads these), only with Input::keepLocal
   /** landmarks.ts:1854 the model's clock dials (parts.ts clockFace requests) placed like its vertices: 10 numbers each (x, y, z, nx, nz, r, hasHands, hands r g b), the city frame */
   std::vector<double> clocks;
+  std::shared_ptr<geo::MeshBuilder> close;   // (port) what is drawn near by only (geo/gallery.hpp LM_NEAR), the city frame; null: nothing
   std::vector<double> fine;   // the park furniture its builder noted (geo/furniture_marks.hpp), the city frame, 12 numbers each: kind, x, y, z, yaw, two colours, height
   /** landmarks.ts:1855 rotors.ts Rotors.raise: each turning part, its own mesh in its own frame (hub at the origin), the hub placed like a vertex
    *  (`pivot`, the city frame), the placement's turn and scale, the axis in the model's frame and turns a minute; `k` its index (the TS phase) */

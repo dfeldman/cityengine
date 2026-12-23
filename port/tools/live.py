@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """live.py — photographs from a game that stays open: the city loads once (about a minute), a picture then takes a second or two, and shader edits reload in place.
 
-  python3 port/tools/live.py start paris-centre [--size=800x500] [--build=port/build/traced] [--view=1] [K=V …]     --view=1: only the tiles next to the place (default 3 round it): far places come quicker. K=V: environment (GP_TIME=dusk)
+  python3 port/tools/live.py start paris-centre [--size=800x500] [--build=port/build/traced] [--view=1] [K=V …]     --view=1: only the tiles next to the place (default 3 round it): far places come quicker. --q.rayBounce=0 and the like go on to the game. K=V: environment (GP_TIME=dusk)
   python3 port/tools/live.py shot out.jpg "ll=48.8606,2.3376 bearing=170 dist=60 up=1.7 aim=9" ["…" …]    several views: one sheet. x= z= instead of ll=; from=lat,lon instead of bearing/dist
   python3 port/tools/live.py shaders            bake and swap in what changed under port/shaders and port/engine/shaders (then: shot)
   python3 port/tools/live.py do "env GP_TIME=night" "wait 1" …    raw steps (engine/src/window.inl script())
@@ -44,7 +44,7 @@ if a[0] == 'start':
     for f in ('cmd', 'done'):
         if os.path.exists(f'{d}/{f}'): os.remove(f'{d}/{f}')
     env = dict(os.environ, ENGINE_LIVE=d, **dict(x.split('=', 1) for x in a[2:])); env.setdefault('ENGINE_USER_DIR', d + '/user'); b = os.path.abspath(opt.get('build') or f'{PORT}/build/traced'); json.dump(city, open(f'{d}/city', 'w'))
-    p = subprocess.Popen([os.environ.get('LIVE_BIN') or f'{b}/cityride', '--offscreen', '--fresh', f'--city={city}', '--power=0', f'--size={opt.get("size", "800x500")}', *([f'--view={opt["view"]}'] if 'view' in opt else [])], env=env, stdout=open(f'{d}/log', 'w'), stderr=subprocess.STDOUT, start_new_session=True); open(f'{d}/pid', 'w').write(str(p.pid))
+    p = subprocess.Popen([os.environ.get('LIVE_BIN') or f'{b}/cityride', '--offscreen', '--fresh', f'--city={city}', '--power=0', f'--size={opt.get("size", "800x500")}', *([f'--view={opt["view"]}'] if 'view' in opt else []), *[f'--{k}={v}' for k, v in opt.items() if k.startswith('q.')]], env=env, stdout=open(f'{d}/log', 'w'), stderr=subprocess.STDOUT, start_new_session=True); open(f'{d}/pid', 'w').write(str(p.pid))
     t = time.time(); time.sleep(1); send(d, ['until ready=1', 'until idle=1']); print(f'{city} open after {time.time() - t:.0f} s')
 elif a[0] == 'stop': d = folder(); os.kill(int(open(f'{d}/pid').read()), signal.SIGTERM); print('closed')
 elif a[0] == 'log': print(tail(folder(), int(opt.get('n', 25))))

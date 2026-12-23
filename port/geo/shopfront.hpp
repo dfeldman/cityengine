@@ -29,6 +29,7 @@ TUNE(double, SIGN_IN, 0.1);      // a sign keeps this far inside its fascia's en
 TUNE(double, SHUT_SHARE, 0.6);   // of the empty shops: behind a roller shutter; the rest behind whitened glass
 TUNE(double, SIGN_LIT, 0.55);    // of the painted, raised and board signs: lit after dark (a third of all are not)
 TUNE(double, NEON_SF, 0.55); TUNE(double, NEON_PARIS, 0.12);   // of the bars, diners, noodle places ...
+TUNE(double, PAINT_UP, 1.55);    // the dark paints, this much lighter: a street's shade made them all black
 TUNE(double, PANE_CODE, 10);     // a pane's red: this + the room; one less: whitened glass (facade-material SHOP_TOLD)
 
 using V3d = std::array<double, 3>;
@@ -55,6 +56,7 @@ inline Design design(const shop_wish::Span& s, bool paris) {
   if (d.style == Style::Bakery) { static const std::array<V3d, 4> B{V3d{0.06, 0.12, 0.09}, V3d{0.80, 0.75, 0.62}, V3d{0.17, 0.08, 0.04}, V3d{0.36, 0.52, 0.55}}; d.paint = of(B, 2); }
   if (s.trade == "pharmacie") d.paint = dice(h, 2) < 0.6 ? V3d{0.06, 0.30, 0.16} : V3d{0.80, 0.80, 0.77};
   if (d.style == Style::Stone) d.paint = dice(h, 2) < 0.5 ? V3d{0.10, 0.10, 0.11} : V3d{0.24, 0.17, 0.11};
+  { const double l = 0.2126 * d.paint[0] + 0.7152 * d.paint[1] + 0.0722 * d.paint[2]; if (l < 0.3) d.paint = mul(d.paint, PAINT_UP); }
   d.dark = mul(d.paint, 0.7); d.base = d.style == Style::Tile ? of(TILES, 6) : d.paint;
   d.sill = d.style == Style::Brasserie ? (double)SILL_LOW : d.style == Style::Stone ? 0.38 : (double)SILL;
   d.transom = !paris || dice(h, 7) < 0.3; d.door = (int)(dice(h, 8) * 3) % 3; d.open = dice(h, 9) < 0.14 && !s.shut;

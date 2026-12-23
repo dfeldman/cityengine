@@ -13,6 +13,8 @@
 #include "paris_palaces_common.hpp"
 #include "paris_louvre_palace.hpp"
 #include "paris_lmf2_plans.hpp"
+#include "../gallery.hpp"
+#include "../painted_water.hpp"
 
 namespace geo {
 namespace lmf2 {
@@ -31,8 +33,6 @@ constexpr double OVER = 0.55;
 constexpr double FLOOR = 0.5;
 constexpr double G = 5.3;
 constexpr double ARC_D = 4.8;
-constexpr double ARCH_FRAC = 0.64;
-constexpr double ARCH_H = 4.35;
 constexpr double EAVES = 14.6;
 constexpr double RIDGE = 24.6;
 constexpr double PAV_EAVES = 16.3;
@@ -165,7 +165,7 @@ inline double roof(MeshBuilder& q, const House& h, double eaves, double ridge) {
 }
 
 // place-vosges.ts:183
-inline void house(MeshBuilder& q, const House& h) {
+inline void house(MeshBuilder& q, const House& h, const walks::Ground& street, const std::function<void(MeshBuilder&)>& nearQ) {
   const double W = h.W; const bool pav = h.pav;
   const int nb = pav ? PAV_BAYS : BAYS;
   const double b = W / nb;
@@ -174,21 +174,22 @@ inline void house(MeshBuilder& q, const House& h) {
   const double lift = eaves - EAVES;
   const Rgb brick = shade(BRICK, h.tone);
   const double y0 = -1.0;
-  const Rgb archSoffit = shade(STONE, 0.7);
-  if (!pav) {
-    std::vector<double> centres;
-    for (int i = 0; i < nb; i++) centres.push_back((i + 0.5) * b);
-    palaces::arcade(q, 0, 0, W, y0, G, centres, b * ARCH_FRAC, ARCH_H - y0, ARC_D, STONE, archSoffit, DARK, 5);
-  } else {
-    const double c = W / 2;
-    const double big = 3.8;
-    palaces::arcade(q, 0, 0, c - big / 2, y0, G, {1.5 * b}, 1.4, 3.2 - y0, ARC_D, STONE, archSoffit, DARK, 4);
-    palaces::arcade(q, 0, c - big / 2, c + big / 2, y0, G, {c}, big, 4.7 - y0, ARC_D, STONE, archSoffit, std::nullopt, 8);
-    palaces::arcade(q, 0, c + big / 2, W, y0, G, {3.5 * b}, 1.4, 3.2 - y0, ARC_D, STONE, archSoffit, DARK, 4);
-    palaces::archRing(q, 0, c, 4.7 - big / 2 + 0.0, big / 2, big / 2 + 0.3, 0.12, STONE, STONE, 8);
+  // the covered walk (port: geo/gallery.hpp; the TS paints flat soffits and a dark back)
+  {
+    using namespace walks; Spec sp = specOf(Kind::VOSGES); sp.stone = STONE; const Frame f{0, 0, 1, 0, 0, -1}; MeshBuilder near; const Out o{&q, LM_NEAR ? &near : &q, nullptr};
+    const Ground flat = [&](double t, double d) { return std::max(-1.6, std::min(1.4, street(t, -d) - FLOOR)); }; const Mine all = [](double, double) { return true; };
+    const double D = sp.pier, c = W / 2, big = 1.9, crown = G - sp.crown; std::vector<Pier> ps; std::vector<double> mids;
+    if (!pav) for (int i = 0; i <= nb; i++) mids.push_back(i * b); else mids = {0, c - big - D / 2, c + big + D / 2, W};
+    for (size_t i = 0; i < mids.size(); i++) { double m = mids[i]; const bool l = i == 0 && h.endL, r = i + 1 == mids.size() && h.endR; if (l) m += D / 2; if (r) m -= D / 2; ps.push_back({m - D / 2, m + D / 2, i + 1 < mids.size() || h.endR, l, r}); }
+    const double rise = std::min((W / nb - D) / 2 * sp.rise, crown - 2.6), impost = crown - rise, yc = G - sp.ceil;
+    archWall(o, f, sp, ps, D, impost, rise, G, yc, flat, all);
+    for (size_t i = 0; i + 1 < mids.size(); i++) {
+      const bool through = pav && i == 1; interior(o, f, sp, mids[i], mids[i + 1], D, ARC_D, yc, flat, i > 0 || !h.endL, true, true, false, (int)i);
+      if (!through) backWall(o, f, sp, mids[i], mids[i + 1], -ARC_D, flat((mids[i] + mids[i + 1]) / 2, -ARC_D) + GAL_FLOOR, G, (unsigned)std::lround(h.tone * 9973) + (unsigned)i * 7u);
+    }
+    for (int e = 0; e < 2; e++) if (e ? h.endR : h.endL) archWall(o, Frame{e ? W : 0, 0, 0, 1, e ? 1.0 : -1.0, 0}, sp, {{0, D, false}, {ARC_D - 0.4, ARC_D + 0.02, true}}, D, impost, rise, G, yc, flat, all);
+    if (LM_NEAR) nearQ(near);
   }
-  q.quad({{V3{0, G - 0.05, 0}, V3{W, G - 0.05, 0}, V3{W, G - 0.05, ARC_D}, V3{0, G - 0.05, ARC_D}}}, {0, -1, 0}, UVQ, shade(STONE, 0.6), FIXED_);
-  for (double y = 0.7; y < ARCH_H - 1.2; y += 0.9) face(q, 0, W, y, y + 0.05, 0.02, STONE_D);
   cornice(q, 0, W, G - 0.05, G + 0.3, 0.3, STONE);
 
   face(q, 0, W, G + 0.3, eaves, 0, brick);
@@ -231,7 +232,8 @@ inline void house(MeshBuilder& q, const House& h) {
     const double x = e == 0 ? 0 : W;
     const double nx = e == 0 ? -1 : 1;
     if (!end) continue;
-    q.quad({{V3{x, y0, 0}, V3{x, y0, DEPTH}, V3{x, eaves, DEPTH}, V3{x, eaves, 0}}}, {nx, 0, 0}, UVQ, brick, FIXED_);
+    q.quad({{V3{x, y0, ARC_D}, V3{x, y0, DEPTH}, V3{x, G, DEPTH}, V3{x, G, ARC_D}}}, {nx, 0, 0}, UVQ, brick, FIXED_);   // (the walk's end is open, above)
+    q.quad({{V3{x, G, 0}, V3{x, G, DEPTH}, V3{x, eaves, DEPTH}, V3{x, eaves, 0}}}, {nx, 0, 0}, UVQ, brick, FIXED_);
     if (!pav) tri(q, {x, eaves, -OVER}, {x, eaves, DEPTH + OVER}, {x, ridge, rz}, {nx, 0, 0}, brick);
     for (int yi = 1; yi < 4; yi++) for (double zz : {3.2, 9.6}) {
       const double y = BACK_ROWS[yi];
@@ -299,7 +301,7 @@ inline void backs(MeshBuilder& out, const std::vector<FrontLine>& lines) {
 // place-vosges.ts:329
 inline void placeVosges(MeshBuilder& out, const Fit&) {
   using namespace vosges_ts;
-  const size_t first = out.positions.size() / 3;
+  const size_t first = out.positions.size() / 3, first2 = walks::LM_NEAR ? walks::LM_NEAR->vertexCount() : 0;
   std::vector<FrontLine> lines;
   for (int k = 0; k < N_SIDE; k++) {
     const double* A = plan_ts::VOSGES_CORNERS[k];
@@ -307,6 +309,7 @@ inline void placeVosges(MeshBuilder& out, const Fit&) {
     const double L = jsHypot({B[0] - A[0], B[1] - A[1]});
     const double t[2] = {(B[0] - A[0]) / L, (B[1] - A[1]) / L};
     lines.push_back({A[0], A[1], t[0], t[1], L});
+    const double in[2] = {-t[1], t[0]};   // into the houses: how along() lays z
     const double t0 = plan_ts::VOSGES_RUNS[k][0], t1 = plan_ts::VOSGES_RUNS[k][1];
     const double W = (t1 - t0) / HOUSES;
     bool pas = false;
@@ -316,11 +319,12 @@ inline void placeVosges(MeshBuilder& out, const Fit&) {
       auto P = [&](double s) -> louvre_palace_ts::P { return {A[0] + t[0] * s, A[1] + t[1] * s}; };
       const bool pav = pas && i == PAVILION;
       const House hs = {W, pav, 0.93 + 0.14 * hash(k * HOUSES + i), i == 0, i == HOUSES - 1};
-      louvre_palace_ts::along(out, P(a), P(c), [&](MeshBuilder& q, double) { house(q, hs); });
+      louvre_palace_ts::along(out, P(a), P(c), [&](MeshBuilder& q, double) { house(q, hs, [&](double x, double z) { return painted_water::GROUND ? painted_water::GROUND(A[0] + t[0] * (a + x) + in[0] * z, A[1] + t[1] * (a + x) + in[1] * z) : 0.0; }, [&](MeshBuilder& n) { louvre_palace_ts::into(*walks::LM_NEAR, n, P(a), t[0], t[1]); }); });
     }
   }
   backs(out, lines);
   for (size_t i = first; i < out.positions.size() / 3; i++) out.positions[i * 3 + 1] += FLOOR;
+  if (walks::LM_NEAR) for (size_t i = first2; i < walks::LM_NEAR->vertexCount(); i++) walks::LM_NEAR->positions[i * 3 + 1] += FLOOR;
 }
 }  // namespace lmf2
 }  // namespace geo
