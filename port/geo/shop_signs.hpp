@@ -110,7 +110,8 @@ inline bool build(MeshBuilder& out, const letters::Glyphs& G, const Place& W, co
   const auto lay = [&](double d, double sx, double sy, const V3& c, double k) { for (const auto& e : q) out.quad({P(e.p[0][0] + sx, -e.p[0][1] + sy, d), P(e.p[1][0] + sx, -e.p[1][1] + sy, d), P(e.p[2][0] + sx, -e.p[2][1] + sy, d), P(e.p[3][0] + sx, -e.p[3][1] + sy, d)}, nf, {V2{e.uv[0][0], e.uv[0][1]}, V2{e.uv[1][0], e.uv[1][1]}, V2{e.uv[2][0], e.uv[2][1]}, V2{e.uv[3][0], e.uv[3][1]}}, c, k); };
   if (raised) lay(front + 0.004, 0.014, -0.02, lit ? V3{1.0, 0.85, 0.6} : V3{g.back[0] * 0.35, g.back[1] * 0.35, g.back[2] * 0.35}, code(lit ? LIT_LETTER : LETTER));   // (its shadow; lit: the light behind it)
   if (neon) lay(front + 0.004, 0.012, -0.016, black, code(LETTER));
-  lay(front + lift, 0, 0, g.ink, code(neon ? (lit ? TUBE : LETTER) : lit && !raised ? LIT_LETTER : LETTER));
+  const V3 on = alone && s.out < 0.05 ? V3{0, 0, 0} : V3{std::max(0.02, g.back[0]), std::max(0.02, g.back[1]), std::max(0.02, g.back[2])};   // (what is behind the letters; none said on bare stone: cut out hard)
+  lay(front + lift, 0, 0, g.ink, code(neon ? (lit ? TUBE : LETTER) : lit && !raised ? LIT_LETTER : LETTER, on));
   out.uvs2.resize(out.vertexCount() * 2, 0); const double num = 0.02 + 0.96 * shop_wish::chance(s.seed, 991);
   for (size_t v = v0; v < out.vertexCount(); v++) out.uvs2[v * 2] = num;   // (the tile is added by the caller)
   return true;
@@ -131,9 +132,10 @@ inline bool blade(MeshBuilder& out, const letters::Glyphs& G, const Place& W, co
       out.quad({P(xc + a[0], yc + a[1], th), P(xc + b[0], yc + b[1], th), P(xc, yc, th), P(xc, yc, th)}, u, {V2{a[0] / r, a[1] / r}, V2{b[0] / r, b[1] / r}, V2{0, 0}, V2{0, 0}}, c, k); out.quad({P(xc + b[0], yc + b[1], -th), P(xc + a[0], yc + a[1], -th), P(xc, yc, -th), P(xc, yc, -th)}, mu, {V2{b[0] / r, b[1] / r}, V2{a[0] / r, a[1] / r}, V2{0, 0}, V2{0, 0}}, c, k);
       const double ex = b[0] - a[0], ey = b[1] - a[1], l = std::hypot(ex, ey); if (l < 1e-6) continue; out.quad({P(xc + a[0], yc + a[1], -th), P(xc + b[0], yc + b[1], -th), P(xc + b[0], yc + b[1], th), P(xc + a[0], yc + a[1], th)}, {W.nx * ey / l, -ex / l, W.nz * ey / l}, UV0, rim, code(PAINT)); }
   };
+  V3 behind{0.75, 0.05, 0.05};   // (the plate's colour, for the letters' edges)
   const auto word = [&](const std::string& w, double wide, double high, const V3& ink, Mode m, double th, int face) {
     std::vector<letters::GQuad> q; letters::Pen pen{G, q}; const double em = std::min(high, wide / std::max(1e-6, pen.width(face, w, 1))); if (em < 0.075) return false; pen.fill(face, w, 0, em * 0.03, em);
-    for (const int side : {1, -1}) for (const auto& e : q) { const auto X = [&](int i) { return P(xc - side * e.p[(size_t)i][0], yc - e.p[(size_t)i][1], side * (th + 0.006)); }; out.quad({X(0), X(1), X(2), X(3)}, side > 0 ? u : mu, {V2{e.uv[0][0], e.uv[0][1]}, V2{e.uv[1][0], e.uv[1][1]}, V2{e.uv[2][0], e.uv[2][1]}, V2{e.uv[3][0], e.uv[3][1]}}, ink, code(m)); }
+    for (const int side : {1, -1}) for (const auto& e : q) { const auto X = [&](int i) { return P(xc - side * e.p[(size_t)i][0], yc - e.p[(size_t)i][1], side * (th + 0.006)); }; out.quad({X(0), X(1), X(2), X(3)}, side > 0 ? u : mu, {V2{e.uv[0][0], e.uv[0][1]}, V2{e.uv[1][0], e.uv[1][1]}, V2{e.uv[2][0], e.uv[2][1]}, V2{e.uv[3][0], e.uv[3][1]}}, ink, code(m, behind)); }
     return true;
   };
   if (cross) { const double a = r * 0.36; const auto one = [&](double f, const V3& c, double k, double th) { const double R = r * f, A = a * f; plate({{-A, -R}, {A, -R}, {A, R}, {-A, R}}, c, iron, k, th); plate({{-R, -A}, {-A, -A}, {-A, A}, {-R, A}}, c, iron, k, th); plate({{A, -A}, {R, -A}, {R, A}, {A, A}}, c, iron, k, th); };
@@ -145,7 +147,7 @@ inline bool blade(MeshBuilder& out, const letters::Glyphs& G, const Place& W, co
     else if (pick < 0.65) o = {{-r * 0.8, r * 0.85}, {-r * 0.8, -r * 0.1}, {-r * 0.5, -r * 0.65}, {0, -r}, {r * 0.5, -r * 0.65}, {r * 0.8, -r * 0.1}, {r * 0.8, r * 0.85}, {0, r}};
     else o = {{-r, -r * 0.72}, {r, -r * 0.72}, {r, r * 0.72}, {-r, r * 0.72}};
     const V3 back = neon ? V3{0.05, 0.05, 0.06} : s.sign.shape == shop_wish::Sign::Raised ? V3{0.10, 0.10, 0.11} : s.sign.back, ink = s.sign.shape == shop_wish::Sign::Raised ? V3{0.95, 0.93, 0.88} : s.sign.ink;
-    std::vector<std::array<double, 2>> in; for (const auto& p : o) in.push_back({p[0] * 0.9, p[1] * 0.9});
+    behind = {std::max(0.02, back[0]), std::max(0.02, back[1]), std::max(0.02, back[2])}; std::vector<std::array<double, 2>> in; for (const auto& p : o) in.push_back({p[0] * 0.9, p[1] * 0.9});
     const std::string w = signs::firstWord(name); const size_t mark = out.vertexCount(), im = out.indices.size();
     plate(o, s.sign.rim, iron, neon ? code(TUBE) : code(PAINT), 0.018); plate(in, back, iron, code(neon ? HALO_FACE : s.sign.glow ? SPOT_FACE : PAINT, neon ? s.sign.ink : V3{1, 0.9, 0.72}), 0.022);
     if (!word(w, r * 1.62, r * 0.75, ink, neon ? TUBE : s.sign.glow ? LIT_LETTER : LETTER, 0.022, s.sign.face)) { out.positions.resize(mark * 3); out.normals.resize(mark * 3); out.uvs.resize(mark * 2); out.colors.resize(mark * 4); out.indices.resize(im); return false; }

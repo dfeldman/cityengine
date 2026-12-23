@@ -2,6 +2,7 @@
 // ENGINE_GPU=<n>: that EGL device (default: the first of NVIDIA's); ENGINE_SOFT=1 lets a software renderer do.
 #include <EGL/egl.h>
 #include <EGL/eglext.h>
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -69,4 +70,11 @@ bool platformRead(sg_image img, int w, int h, uint8_t* out) {
 }
 void platformAudioMix() {}
 static bool platformHidden() { return false; }
+// ENGINE_GPUTIME=1: the graphics card's own time for a picture, every 60 pictures: the least (nobody else on the card then) and the middle one
+#define ENGINE_GPU_TIME 1
+static void gpuTime(bool begin) {
+  static const bool on = std::getenv("ENGINE_GPUTIME") != nullptr; if (!on) return; static GLuint q[8] = {}; static int64_t n = 0; static std::vector<double> v; if (!q[0]) glGenQueries(8, q);
+  if (begin) { if (n >= 8) { GLuint64 t = 0; glGetQueryObjectui64v(q[n % 8], GL_QUERY_RESULT, &t); v.push_back(t / 1e6); } glBeginQuery(GL_TIME_ELAPSED, q[n % 8]); return; } glEndQuery(GL_TIME_ELAPSED); n++;
+  if (v.size() >= 60) { std::sort(v.begin(), v.end()); const char* g = std::getenv("ENGINE_GRASS"); std::printf("GPUTIME least=%.2f middle=%.2f ms grass=%s\n", v[0], v[30], g ? g : "-"); std::fflush(stdout); v.clear(); }
+}
 #include "window.inl"

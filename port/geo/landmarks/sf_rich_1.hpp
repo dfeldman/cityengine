@@ -193,7 +193,7 @@ inline void draw(MB& m) {
 // ---------------------------------------------------------------- the Palace of Fine Arts, the rotunda
 namespace pf {
 constexpr double P1 = 5.0, C1 = 26.6, F1 = 31.2, A1 = 40.4;   // the pedestals' top, the columns' head, the cornice's top, the attic's
-constexpr Rgb ST{.785, .70, .555}, TR{.83, .75, .605}, RO{.745, .53, .478}, IN{.60, .505, .385}, CF{.40, .31, .235}, CP{.72, .64, .50}, DM{.83, .77, .66};
+constexpr Rgb ST{.785, .70, .555}, TR{.83, .75, .605}, RO{.735, .525, .462}, IN{.60, .505, .385}, CF{.40, .31, .235}, CP{.72, .64, .50}, DM{.83, .77, .66};
 struct Kit { Columns out{C1 - P1, 1.02, RO, TR, true, 20}, in{16.4, .72, IN, IN, true, 14}; MB man[4], horse; };
 
 /** one of the carved panels: men, women and horses struggling along the wall */

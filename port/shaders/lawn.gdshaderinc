@@ -29,7 +29,7 @@ const float LW_ROOT = 0.30;         // light left at the root
 const float LW_THROUGH = 0.55;      // sun through the tips
 const float LW_STRIPE = 0.045, LW_STRIPE_W = 1.8; // mowing stripes, ± and width in m: formal lawns only
 const float LW_RELIEF = 0.55;       // how much the tufts turn the light
-const int LW_STEPS = 14, LW_TUFT_STEPS = 6;
+const int LW_STEPS = 14, LW_TUFT_STEPS = 5;
 
 float lw_dither(vec2 f) { return fract(52.9829189 * fract(dot(f, vec2(0.06711056, 0.00583715)))); }
 float lw_pick(vec4 v, float k) { return k < 1.5 ? v.x : k < 2.5 ? v.y : k < 3.5 ? v.z : v.w; }
@@ -58,15 +58,14 @@ bool lw_blade(float x, float up, float cell, float row, float lean, float even, 
 void lw_look(float k, vec3 tint, vec3 p, vec3 n, vec3 v, vec3 gx3, vec3 gy3, float dither, inout TrMat m, out vec3 nb, out vec3 through) {
   vec2 gx = gx3.xz, gy = gy3.xz; float px = max(min(length(gx), length(gy)), 0.0004), gold = k > 3.5 ? smoothstep(0.80, 0.92, tint.r / max(tint.g, 0.01)) : 0.0; lw_cut(gx, gy);
   LwPlace w = lw_place(k, gold, p.xz, gx, gy); float nv = clamp(v.y, 0.05, 1.0); vec2 run = -v.xz / nv;   // metres along the ground for a metre down
-  float near = 0.0, mid = 1.0 - smoothstep(LW_MID0, LW_MID1, px), rise = lw_pick(LW_TUFT, k); vec2 q = p.xz; float tuft = 0.5, slope = 0.0; vec2 bend = vec2(0.0);
+  float near = tr_grass > 1.5 ? 1.0 - smoothstep(LW_NEAR0, LW_NEAR1, px) : 0.0, mid = 1.0 - smoothstep(LW_MID0, LW_MID1, px), rise = lw_pick(LW_TUFT, k); vec2 q = p.xz; float tuft = 0.5, slope = 0.0; vec2 bend = vec2(0.0);
   if (mid > 0.0) {   // over the tufts: from their tops down until the ray is under one
-    if (tr_grass > 0.5) { float dt = rise / float(LW_TUFT_STEPS); for (int i = 0; i < LW_TUFT_STEPS; i++) { float down = (float(i) + dither) * dt; q = p.xz + run * down; tuft = lw_clump(LW_R1 * q, 3.1, LW_R1 * gx, LW_R1 * gy); if (1.0 - down / rise < clamp((tuft - 0.5) * 1.7 + 0.5, 0.0, 1.0)) break; } }
+    if (tr_grass > 0.5 && near < 1.0) { float dt = rise / float(LW_TUFT_STEPS); for (int i = 0; i < LW_TUFT_STEPS; i++) { float down = (float(i) + dither) * dt; q = p.xz + run * down; tuft = lw_clump(LW_R1 * q, 3.1, LW_R1 * gx, LW_R1 * gy); if (1.0 - down / rise < clamp((tuft - 0.5) * 1.7 + 0.5, 0.0, 1.0)) break; } }
     else tuft = lw_clump(LW_R1 * q, 3.1, LW_R1 * gx, LW_R1 * gy);
-    float e = max(0.05, px * 1.5); bend = vec2(lw_clump(LW_R1 * (q + vec2(e, 0.0)), 3.1, LW_R1 * gx, LW_R1 * gy), lw_clump(LW_R1 * (q + vec2(0.0, e)), 3.1, LW_R1 * gx, LW_R1 * gy)) - tuft; bend *= rise * 3.0 / e;
+    if (near < 1.0) { float e = max(0.05, px * 1.5); bend = vec2(lw_clump(LW_R1 * (q + vec2(e, 0.0)), 3.1, LW_R1 * gx, LW_R1 * gy), lw_clump(LW_R1 * (q + vec2(0.0, e)), 3.1, LW_R1 * gx, LW_R1 * gy)) - tuft; bend *= rise * 3.0 / e; }
   }
-  vec3 pic = textureGrad(tr_matC, vec3(LW_R2 * q / LW_SIZE, 8.0), LW_R2 * gx / LW_SIZE, LW_R2 * gy / LW_SIZE).rgb, pic2 = textureGrad(tr_matC, vec3(q / (LW_SIZE * 2.7), 8.0), gx / (LW_SIZE * 2.7), gy / (LW_SIZE * 2.7)).rgb;
+  vec3 pic = textureGrad(tr_matC, vec3(LW_R2 * q / LW_SIZE, 8.0), LW_R2 * gx / LW_SIZE, LW_R2 * gy / LW_SIZE).rgb, pic2 = near < 1.0 ? textureGrad(tr_matC, vec3(q / (LW_SIZE * 2.7), 8.0), gx / (LW_SIZE * 2.7), gy / (LW_SIZE * 2.7)).rgb : pic;
   float grain = dot(pic * pic + pic2 * pic2, vec3(0.1667)) / LW_MEAN; vec3 g = w.col * mix(1.0, clamp(grain, 0.35, 1.8), 0.85) * (1.0 + (tuft - 0.5) * 1.9 * mid * (0.5 + lw_pick(LW_UNEVEN, k))); float ao = LW_FILL * mix(1.0, 0.72 + 0.56 * tuft, mid), tip = 0.55; vec2 lie = -bend * LW_RELIEF * mid;
-  near = tr_grass > 1.5 ? 1.0 - smoothstep(LW_NEAR0, LW_NEAR1, px) : 0.0;
   if (near > 0.0) {
     float cell = lw_pick(LW_CELL, k), oct = floor(max(log2(px * LW_PIXELS / cell), 0.0) + dither), H = lw_pick(LW_H, k) * (1.0 - 0.75 * w.thin); cell *= exp2(oct); float s = cell * 2.6, lean = lw_pick(LW_LEAN, k), rows = 0.0;
     float even = mix(1.0, clamp(0.25 + 1.4 * tuft, 0.3, 1.0), lw_pick(LW_UNEVEN, k)), gust = tr_noise(p.xz * 0.35 + tr_time * vec2(0.9, 0.5)); vec2 sway = vec2(0.8, 0.6) * lw_pick(LW_WIND, k) * H * (gust * 2.0 - 0.6 + 0.35 * sin(tr_time * 5.0 + p.x * 3.0 + p.z * 2.3));

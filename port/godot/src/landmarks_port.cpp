@@ -2,6 +2,7 @@
 #include "landmarks_port.h"
 #include "painted_water.hpp"
 #include "gallery_near.hpp"
+#include "harbour.hpp"
 #include "landmarks/finish.hpp"
 #include "landmarks/paris_colonne_vendome.hpp"
 #include "landmarks/paris_flamel_house.hpp"
@@ -1078,6 +1079,7 @@ static bool buildInner(const Input& in, const HeightAt& h, Output& out) {
   geo::painted_water::ON = true;
   const geo::Placement p = place(in, h);
   geo::painted_water::GROUND = [&h, p](double px, double pz) { const double c = std::cos(p.rotation), s = std::sin(p.rotation); return (h(p.cx + p.ox + (px * c + pz * s) * p.scale, p.cz + p.oz + (-px * s + pz * c) * p.scale) - p.y) / p.scale; };
+  static const bool ownBoats = [] { const char* v = std::getenv("GP_BOXBOATS"); return !(v && *v && std::string(v) != "0"); }(); geo::harbour::Catch berths(ownBoats);   // a harbour's boats: boats_own.h
   geo::MeshBuilder mb;
   auto close = std::make_shared<geo::MeshBuilder>(); struct Near { geo::MeshBuilder* was; explicit Near(geo::MeshBuilder* m) : was(geo::walks::LM_NEAR) { geo::walks::LM_NEAR = m; } ~Near() { geo::walks::LM_NEAR = was; } } nearOn(in.drape ? nullptr : close.get());
   const auto it = table().find(in.proc);
@@ -1106,6 +1108,10 @@ static bool buildInner(const Input& in, const HeightAt& h, Output& out) {
     if (nb % 100 == 0 || nb <= 2) std::fprintf(stderr, "[parisCivic] built %ld, failed %ld, %.3f ms/entry\n", nb, g_civicFailed.load(), g_civicNs.load() / 1e6 / nb);
   }
   else return false;
+  if (!berths.got.empty()) {
+    for (auto& b : berths.got) { const geo::V3 w = geo::worldPosition(p, b.x, 0, b.z); b.x = w[0]; b.z = w[2]; b.angle += p.rotation; }
+    geo::harbour::give(in.proc + "@" + std::to_string(std::lround(p.cx + p.ox)) + "," + std::to_string(std::lround(p.cz + p.oz)), std::move(berths.got));
+  }
   geo::finishLandmark(in.proc, mb);   // what the famous ones are made of (geo/landmarks/finish.hpp)
   const double cr = std::cos(p.rotation), sr = std::sin(p.rotation);
   if (in.drape) {  // landmarks.ts:1768 DRAPED: split to DRAPE_EDGE m (coplanar.ts subdivideLong), then every vertex lifted by the ground under it, relative to the placement's y

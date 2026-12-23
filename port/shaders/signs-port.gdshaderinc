@@ -51,19 +51,19 @@ vec3 shopSignLit() {
   vec3 light = tr_lin(vec3(floor(c / 4096.0), floor(mod(c, 4096.0) / 64.0), mod(c, 64.0)) / 63.0);
   bool word = mode == 1.0 || mode == 2.0 || (mode == 5.0 && fwidth(vUV.x) + fwidth(vUV.y) > 4e-6);
   float t = 1.0;
-  if (word) { float px = length(fwidth(vUV)) * SIGN_PAGE, w = clamp(px * 0.4, 0.14, 0.5); t = smoothstep(0.5 - w, 0.5 + w, texture(glyphs, vUV).r); if (t < 0.3) discard; }   // (cut out: a letter's box laid the board's colour over its neighbour)
+  if (word) { float px = length(fwidth(vUV)) * SIGN_PAGE, w = clamp(px * 0.4, 0.14, 0.5); t = smoothstep(0.5 - w, 0.5 + w, texture(glyphs, vUV).r); if (t < (c > 0.5 ? 0.03 : 0.5)) discard; }   // (cut out: a letter's box laid the board's colour over its neighbour)
   // dusk: each comes on at its own moment
   float at = 0.15 + 0.6 * vNum, on = smoothstep(at, at + 0.04, night);
   if (mode == 5.0 || mode == 6.0) if (fract(vNum * 57.3) < SIGN_FLICKER) on *= step(0.35, fract(sin(floor(TIME * 17.0) * 12.9898 + vNum * 78.0) * 43758.5)) * 0.8 + 0.2;
-  vec3 col = tr_lin(vTint), base = mode == 5.0 ? mix(col, vec3(0.75), 0.45) : col;
+  vec3 col = tr_lin(vTint), base = mode == 5.0 ? mix(col, vec3(0.75), 0.45) : col; if (word && c > 0.5) base = mix(light, base, t);   // (a letter's soft edge runs into the board's colour, which it carries)
   vec3 fn = normalize(cross(dFdy(tW), dFdx(tW))); if (dot(fn, tr_eye - tW) < 0.0) fn = -fn; vec3 v = normalize(tr_eye - tW);
   vec3 lit = tr_lit(tr_mat(base, mode == 5.0 ? 0.15 : 0.42), tW, fn, fn, v);
   float edge = 1.0 - 0.35 * dot(vUV, vUV);
-  if (mode == 5.0) lit += col * SIGN_TUBE_DAY * (1.0 - night) * tr_unexpose * 0.5 + on * tr_unexpose * SIGN_TUBE * mix(col, vec3(1.0), word ? 0.28 * smoothstep(0.75, 1.0, t) : 0.12);
+  if (mode == 5.0) lit += col * SIGN_TUBE_DAY * (1.0 - night) * tr_unexpose * 0.5 + on * tr_unexpose * SIGN_TUBE * t * mix(col, vec3(1.0), word ? 0.28 * smoothstep(0.75, 1.0, t) : 0.12);
   else if (mode == 6.0) lit += on * tr_unexpose * SIGN_HALO * light * exp(-2.2 * vUV.y * vUV.y) * (1.0 - 0.6 * vUV.x * vUV.x);
   else if (mode == 4.0) lit += on * tr_unexpose * SIGN_BOX * col * edge;
   else if (mode == 3.0) lit += on * tr_unexpose * SIGN_SPOT * (col + 0.02) * light * (0.35 + 0.65 * smoothstep(-1.0, 1.0, vUV.y));
-  else if (mode == 2.0) lit += on * tr_unexpose * SIGN_WORD * max(col, vec3(0.03));
+  else if (mode == 2.0) lit += on * tr_unexpose * SIGN_WORD * max(col, vec3(0.03)) * t;
   else if (mode == 7.0) lit += on * tr_unexpose * 2.0 * col;
   return lit;
 }

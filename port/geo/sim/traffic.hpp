@@ -165,7 +165,7 @@ class Traffic {
       const auto& w = *wp;
       if (w.kind == std::decay_t<decltype(w.kind)>::Cycle || std::fabs(w.at.x - pose.at.x) > FREE_SEE || std::fabs(w.at.z - pose.at.z) > FREE_SEE) continue;
       const double v = w.speed;
-      watch.feet.push_back({w.at.x, w.at.z, std::sin(w.heading) * v, std::cos(w.heading) * v, w.y ? w.y : w.level});
+      watch.feet.push_back({w.at.x, w.at.z, std::sin(w.heading) * v, std::cos(w.heading) * v, w.y ? w.y : w.level, w.small});
     }
     RiderNow r; r.at = pose.at; r.heading = pose.heading; r.speed = jsMax(0, jsMin(pose.speed, jsHypot({watch.vx, watch.vz}) * 1.1 + 0.2)); r.edgeId = -1; r.box = watch.box; r.y = pose.y;
     if (favour && signals && pose.on && dt > 0) for (const LightAhead& l : ahead.lights) { const double d = l.dist - aheadGone(), eta = jsMax(0, d) / jsMax(2, pose.speed); if (d > -8 && eta < GW_SOON) signals->favour(l.node, l.bearing, eta, t, dt); }
@@ -1404,7 +1404,7 @@ class Traffic {
   void lookFree(Vehicle& v, const RideEdge& e, Id node, std::vector<std::pair<double, double>>& obstacles, std::vector<std::string>& whys, double& v0) {
     const double dx = watch.rider.at.x - v.at.x, dz = watch.rider.at.z - v.at.z, off = jsHypot({dx, dz}), hl = halfLen(v), hw = halfWid(v), still = jsMax(v.held, v.still.value_or(0)); (void)node;
     if (off > FREE_SEE + 20) { v.rounding = false; v.devWant = v.slot - v.keep; return; }
-    const auto lv = levelOf(v); const bool rider = watch.rider.on && !v.passed && !v.bumped && watch.level(lv, LEVELS), people = !watch.feet.empty() && t >= v.footOff && off < FREE_SEE;
+    const auto lv = levelOf(v); const bool rider = watch.rider.on && !v.passed && !v.bumped && watch.level(lv, LEVELS), people = !watch.feet.empty() && off < FREE_SEE;
     if (v.rounding) {   // past him by now?
       const double f = dx * std::sin(v.heading) + dz * std::cos(v.heading); if (f < -(hl + 2) || off > 40 || !rider) { v.rounding = false; v.devWant = v.slot - v.keep; }
     }
@@ -1424,7 +1424,7 @@ class Traffic {
       if (still > FREE_RELEASE && gap < 12) { v.passed = true; v.rounding = false; v.devWant = v.slot - v.keep; freeStats.releases++; }
     }
     if (people) {
-      const Sight f = watch.look(p, n, hw + 0.15, false, true);
+      const Sight f = watch.look(p, n, hw + 0.15, false, true, t < v.footOff);      // (out of patience it looks past grown-ups, never past a child)
       if (f.any()) { obstacles.push_back({f.gap - hl - 0.2, jsMax(0, f.speed)}); whys.push_back("on foot"); if (still > FOOT_PATIENCE && f.gap - hl < 4) v.footOff = t + FOOT_OFF; }
     }
   }
@@ -1453,7 +1453,7 @@ class Traffic {
   /** the last word: a vehicle never drives into the rider or somebody on foot */
   bool blockedFree(Vehicle& v, const RideEdge& e, double dt) {
     const double off = jsHypot({watch.rider.at.x - v.at.x, watch.rider.at.z - v.at.z}); const double reach = halfLen(v) + 3; const bool rider = watch.rider.on && !v.passed && off < reach && watch.level(levelOf(v), LEVELS); bool foot = false;
-    if (t >= v.footOff && off < FREE_SEE + 10) for (const auto& f : watch.feet) if (std::fabs(f.x - v.at.x) < reach && std::fabs(f.z - v.at.z) < reach) { foot = true; break; }
+    if (off < FREE_SEE + 10) for (const auto& f : watch.feet) if ((t >= v.footOff || f.child) && std::fabs(f.x - v.at.x) < reach && std::fabs(f.z - v.at.z) < reach) { foot = true; break; }
     const bool cars = helps() ? v.jam < (off > JAM_LOOK ? CAR_CLAMP : JAM_SORT) && v.still.value_or(0) < JAM_STILL : v.still.value_or(0) < CAR_CLAMP; if (!rider && !foot && !cars) return false;
     double h = v.heading; const Point q = onWay(v, wayOf(v, e), v.speed * dt, v.dev, h); const Box now = boxOfV(v), then = boxOf(q.x, q.z, h + v.yaw, sizeOf(v));
     auto runs = [&](Box o, double grow) { if (overlap(then, o) && !overlap(now, o)) return true; o.halfLen += grow; o.halfWid += grow; if (!overlap(then, o)) return false; return !overlap(now, o) || jsHypot({o.x - q.x, o.z - q.z}) <= jsHypot({o.x - v.at.x, o.z - v.at.z}); };
@@ -1464,7 +1464,7 @@ class Traffic {
         Box c = boxOfV(*o); c.halfLen -= CAR_SKIN; c.halfWid -= CAR_SKIN; if (overlap(a, c) && (!overlap(b, c) || (favour && CLAMP_CLOSER > 0 && distance(o->at, q) < distance(o->at, v.at) - 1e-4))) { if (favour) v.why = "touching car " + std::to_string(o->id); return true; } } }
     }
     if (rider && runs(watch.box, 0.2)) return true;
-    if (foot) for (const auto& f : watch.feet) if (std::fabs(f.x - v.at.x) < reach && std::fabs(f.z - v.at.z) < reach && runs(Box{f.x, f.z, 0, FOOT_R, FOOT_R}, 0.02)) return true;
+    if (foot) for (const auto& f : watch.feet) if ((t >= v.footOff || f.child) && std::fabs(f.x - v.at.x) < reach && std::fabs(f.z - v.at.z) < reach && runs(Box{f.x, f.z, 0, FOOT_R, FOOT_R}, 0.02)) return true;
     return false;
   }
 

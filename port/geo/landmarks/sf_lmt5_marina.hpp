@@ -6,6 +6,7 @@
 #include "kit.hpp"
 #include "fit.hpp"
 #include "../moored.hpp"
+#include "../harbour.hpp"
 #include "../jsnum.hpp"
 #include "../js_trig.hpp"
 
@@ -47,6 +48,12 @@ inline void boat(MeshBuilder& out, double bx, double bz, double angle, double se
 }
 inline void boat(MeshBuilder& out, double bx, double bz, double angle) { boat(out, bx, bz, angle, std::floor(hash(bx, bz) * 1e6)); }
 
+/** a berth of a harbour: handed over (harbour.hpp) or, with nobody there to take it, built */
+inline void berth(MeshBuilder& out, double bx, double bz, double angle) {
+  if (!harbour::SINK) return boat(out, bx, bz, angle);
+  const double k = hash(bx + 7, bz), L = MARINA_LEN0 + hash(bz, bx) * (MARINA_LEN1 - MARINA_LEN0); harbour::SINK->push_back({k < MARINA_SAIL ? 0 : k < MARINA_MOTOR ? 1 : 2, k < MARINA_MOTOR ? L : jsMin(L, 8), bx, bz, angle, std::floor(hash(bx, bz) * 1e6)});
+}
+
 // marina.ts:30
 inline void marina(MeshBuilder& out, const Fit& fit) {
   const double hx = jsMax(30, fit.hx) * 0.88;
@@ -66,7 +73,7 @@ inline void marina(MeshBuilder& out, const Fit& fit) {
       for (double side : {-1.0, 1.0}) {
         const double h = hash(x + side * 0.37, z);
         if (h > take) continue;
-        boat(out, x + SLIP / 2, z + side * 7.5, side > 0 ? 0 : M_PI);
+        berth(out, x + SLIP / 2, z + side * 7.5, side > 0 ? 0 : M_PI);
       }
     }
     for (double e : {-1.0, 1.0}) box(out, e * hx, 0.8, z, 0.3, 1.6, 0.3, {0.36, 0.32, 0.28}, wood);
@@ -81,7 +88,7 @@ inline void mooringField(MeshBuilder& out, const Fit& fit) {
   for (int i = 0; i < n; i++) {
     const double x = (hash(i, 1.7) * 2 - 1) * hx;
     const double z = (hash(i, 5.3) * 2 - 1) * hz;
-    boat(out, x, z, hash(i, 9.1) * M_PI * 2);
+    berth(out, x, z, hash(i, 9.1) * M_PI * 2);
   }
 }
 

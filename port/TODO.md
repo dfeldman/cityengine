@@ -44,3 +44,9 @@ After any new source file, run the first of those two again (files are listed at
 - Paris packs untested; 20 people seen from packs against 118 from loose files
 - Browser memory rose from 1526 to 1782 MB over restarts
 - Noto Emoji licence files disagree with each other (noted in `ASSETS.md`)
+
+## Steep hills in San Francisco (2026-12-23): what is left
+Checks: `tests/hills_check.cpp` (layers, cars), `free_rider_test hills san-francisco` (rider, camera). Causes below are guesses unless they say otherwise.
+- Rider still leaves the ground, or the camera goes under it, on the way down: Cable Roadway (x -6584, z 6436; camera 2.3 m under), South Street (-6126, 6011; 1.8 m under), Locust Street (-6783, 7140), Macalla Road (3679, 2147), Glendale Street. At Locust and South the street's own heights are 2 to 4 m off the terrain next to it; whether the bake or the runtime is wrong was not settled.
+- Ground over the road by more than 0.6 m: 37.80357,-122.47080 (1.85), 37.87508,-122.53379 (1.36), Guerrero 37.75659,-122.42331, Market 37.75660,-122.44192, 37.76122,-122.39267, Crossover Drive 37.76919,-122.47844. Mostly ramps, cuts and tunnel mouths: look at them with part B and C.
+- Streets leaning more than 0.3 m edge to edge: service 37.80207,-122.41899 (2.0 m), Larkin 37.80349,-122.42162 (0.58).

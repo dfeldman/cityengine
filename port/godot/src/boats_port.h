@@ -31,7 +31,7 @@ struct BoatsBuilder {
 
 namespace cityport {
 /** a water area's outline (flat x, z) and level, copied off a tile on the worker */
-struct WaterRing { std::vector<double> ring; double level = 0; };
+struct WaterRing { std::vector<double> ring; double level = 0; std::vector<std::vector<double>> holes; };
 std::vector<WaterRing> waterOf(const geo::TileData& t);
 
 class BoatFleet {

@@ -28,7 +28,8 @@ static void load(char w) {
   std::printf("%c %zu triangles, %zu vertices, %d bad numbers, %zu clocks\n", w, total[(int)w], m.vertexCount(), bad, m.clocks.size()); if (total[(int)w] > 250000) std::printf("OVER 250000\n");
   for (size_t i = 0; i + 2 < m.indices.size(); i += 3) { T3 t; for (int k = 0; k < 3; k++) { const uint32_t v = m.indices[i + (size_t)k]; for (int a = 0; a < 3; a++) { t.p[k][a] = (float)m.positions[v * 3 + (size_t)a]; t.n[k][a] = (float)m.normals[v * 3 + (size_t)a]; t.c[a] = (float)m.colors[v * 4 + (size_t)a]; } } tris[(int)w].push_back(t); }
 }
-int main(int c, char** v) {
+int main(int c, char** v) { tune::apply({});   // (TUNE_... in the environment, as in the game)
+ 
   const int W = std::atoi(v[2]), H = std::atoi(v[3]); std::vector<Shot> S; for (int i = 4; i < c; i++) { Shot s; std::sscanf(v[i], "%c,%lf,%lf,%lf,%lf,%lf,%lf", &s.who, &s.x, &s.y, &s.z, &s.yaw, &s.pit, &s.fov); S.push_back(s); load(s.who); }
   const int n = (int)S.size(), per = std::min(n, n > 4 ? 3 : 2), rows = (n + per - 1) / per; std::vector<unsigned char> im((size_t)(W * per * H * rows * 3), 0); std::vector<std::thread> th;
   for (int s = 0; s < n; s++) th.emplace_back([&, s] {

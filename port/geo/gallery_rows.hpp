@@ -42,6 +42,7 @@ enum class Joint { END, OUTER, INNER, STRAIGHT };
 /** one straight stretch of a row, in the city's own metres */
 struct Leg {
   const RowT* row = nullptr; Frame f; double len = 0, depth = 0; Joint j0 = Joint::END, j1 = Joint::END; double x0, x1, z0, z1;
+  bool behind(double x, double z) const { const double t = (x - f.ax) * f.ux + (z - f.az) * f.uz, d = (x - f.ax) * f.nx + (z - f.az) * f.nz; return t > -0.5 && t < len + 0.5 && d < -2.2 && d > -depth - 1; }
   bool near(double ax, double az, double bx, double bz, double m) const { return bx > x0 - m && ax < x1 + m && bz > z0 - m && az < z1 + m; }
 };
 /** the stretches, for a city with this origin (`paris`: the origin the table is in) */
@@ -112,6 +113,7 @@ inline Halves halve(const FacadePlan& plan, double raise) {
   for (size_t i = 0; i < p.storeys.size(); i++) { Storey& s = p.storeys[i]; const auto m = [&](double v) { return v <= y + 1e-6 ? v * lo : raise + (v - y) * hi; }; s.y0 = m(s.y0); s.y1 = m(s.y1); }
   p.height = top; h.low = p; h.high = p; h.low.storeys.resize(k); h.low.height = raise; h.low.levels = (double)k; h.high.storeys.erase(h.high.storeys.begin(), h.high.storeys.begin() + (long)k); h.high.shops = nullptr;
   if (h.low.dress) h.low.dress->parapet = 0;
+  h.low.hasBalconyAt = [](int) { return false; };
   return h;
 }
 /** the shops of the row's wall, moved in to the back of the walk */
@@ -121,6 +123,18 @@ inline std::shared_ptr<const shop_wish::Front> shopsIn(const std::shared_ptr<con
     if (q.nx * f.nx + q.nz * f.nz > 0.98 && std::fabs(d) < 1 && t > -1 && t < l->len + 1) { q.x -= f.nx * (l->depth + d); q.z -= f.nz * (l->depth + d); break; } }
   return r;
 }
+/** a front at the back of a walk: a street's, without room for an awning */
+inline void under(StreetFacing& s) { s.alley = false; s.rate = 0; s.pavement = 0.3; s.corner = std::nullopt; }
+/** the same for a house that stands behind a raised strip of its own (OSM's building parts): its wall is the back of the walk as it is */
+inline bool standsBehind(const Ring& ring) {
+  for (const Leg& l : legs()) for (size_t i = 0; i < ring.size(); i++) { const P2 &p = ring[i], &q = ring[(i + 1) % ring.size()]; if (!l.near(std::min(p.x, q.x), std::min(p.z, q.z), std::max(p.x, q.x), std::max(p.z, q.z), 5)) continue; if (l.behind((p.x + q.x) / 2, (p.z + q.z) / 2)) return true; }
+  return false;
+}
+inline FacesStreetFn behindStrip(const FacesStreetFn& of, const Ring& ring) {
+  if (!of || !standsBehind(ring)) return of;
+  return [of, ring](int i) -> std::optional<StreetFacing> { auto s = of(i); const P2 &p = ring[(size_t)i], &q = ring[((size_t)i + 1) % ring.size()]; const double mx = (p.x + q.x) / 2, mz = (p.z + q.z) / 2, w = std::hypot(q.x - p.x, q.z - p.z);
+    if (w > 0.4) for (const Leg& l : legs()) if (l.behind(mx, mz) && std::fabs((q.x - p.x) * l.f.ux + (q.z - p.z) * l.f.uz) / w > 0.98) { if (!s) s.emplace(); under(*s); break; } return s; };
+}
 /** what each wall of the cut footprint looks on: the old wall's street, under the walk without room for an awning */
 inline FacesStreetFn streetsIn(const FacesStreetFn& of, const Ring& ring, const Ring& inner) {
   if (!of) return of;
@@ -128,7 +142,7 @@ inline FacesStreetFn streetsIn(const FacesStreetFn& of, const Ring& ring, const 
     const P2 a = inner[(size_t)i], b = inner[((size_t)i + 1) % inner.size()]; const double mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2, l = std::hypot(b.x - a.x, b.z - a.z); if (l < 1e-6) return std::nullopt;
     int at = -1; double best = 6; for (size_t j = 0; j < ring.size(); j++) { const P2 &p = ring[j], &q = ring[(j + 1) % ring.size()]; const double w = std::hypot(q.x - p.x, q.z - p.z); if (w < 0.2 || ((q.x - p.x) * (b.x - a.x) + (q.z - p.z) * (b.z - a.z)) / (w * l) < 0.98) continue;
       const double t = std::max(0.0, std::min(1.0, ((mx - p.x) * (q.x - p.x) + (mz - p.z) * (q.z - p.z)) / (w * w))), d = std::hypot(p.x + (q.x - p.x) * t - mx, p.z + (q.z - p.z) * t - mz); if (d < best) { best = d; at = (int)j; } }
-    if (at < 0) return std::nullopt; auto s = of(at); if (best > 0.4) { if (!s) s.emplace(); s->alley = false; s->pavement = 0.7; s->corner = std::nullopt; } return s;
+    if (at < 0) return std::nullopt; auto s = of(at); if (best > 0.4) { if (!s) s.emplace(); under(*s); } return s;
   };
 }
 
@@ -180,7 +194,7 @@ template <class H> inline RowStats buildRows(const std::function<MeshBuilder*(do
       if (hi - lo > 0.3) interior(o, f, s, lo, hi, D, depth, yc, ground, beam, k + 1 < n && b < open1 + 0.2, hi - lo > step * 0.6, k % 2 == 0, k, open1);
       if (k + 1 == n && l.j1 == Joint::INNER) interior(o, f, s, len, len + depth, 0, depth, yc, ground, true, false, true, true, 0);
       if (palais) { palaisBay(o, f, s, wa, wb, top, base, k); palaisTop(o, f, s, wa, wb, base, k ? 1e-9 : m0, k + 1 < n ? 1e-9 : m1);
-        Pen b2{o.body, &f, s.stone, tagOf("ashlar")}; if (k == 0 && l.j0 == Joint::END) b2.side(0, -depth, 0, yc, base + PT.top, -1); if (k + 1 == n && l.j1 == Joint::END) b2.side(len, -depth, 0, yc, base + PT.top, 1); }
+        Pen b2{o.body, &f, s.stone, tagOf("ashlar")}; b2.flat(wa, wb, -depth - 0.1, 0.02, base + PT.top - 0.06, 1); if (k == 0 && l.j0 == Joint::END) b2.side(0, -depth, 0, yc, base + PT.top, -1); if (k + 1 == n && l.j1 == Joint::END) b2.side(len, -depth, 0, yc, base + PT.top, 1); }
       else rivoliBalcony(o, f, s, wa, wb, top, k ? 1e-9 : m0, k + 1 < n ? 1e-9 : m1);
       st.bays++;
     });

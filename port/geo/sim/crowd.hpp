@@ -33,6 +33,7 @@ struct Walker {
   Point dogAt;
   double dogLead = 0;
   bool chair = false, pram = false, skate = false;
+  bool small = false;      // PORT-ONLY, set by strollers.hpp: a child. A car never stops looking out for one
 };
 
 struct CrowdConfig { double perKm = 0, range = 0; };

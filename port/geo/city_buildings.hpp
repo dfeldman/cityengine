@@ -392,7 +392,7 @@ inline void buildingsStep(BuildingsEnv& env, const std::string& k, std::map<std:
         buildBuilding(out, walk->inner, h.low, city.atlas, b.id, c->baseY, std::nullopt, nullptr, walks::streetsIn(c->streetOf, c->ring, walk->inner), {}, archesFor(env, b, walk->inner, walk->raise));
         buildBuilding(out, c->ring, h.high, city.atlas, b.id, c->baseY, c->roofSpec, &c->roofscape, FacesStreetFn(), c->holes, ArchesFn());
       } else
-      buildBuilding(out, c->ring, c->plan, city.atlas, b.id, c->baseY, c->roofSpec, &c->roofscape, c->streetOf, c->holes, c->arches);
+      buildBuilding(out, c->ring, c->plan, city.atlas, b.id, c->baseY, c->roofSpec, &c->roofscape, env.galleries ? walks::behindStrip(c->streetOf, c->ring) : c->streetOf, c->holes, c->arches);
     } catch (const std::exception& e) { recordWalls(nullptr); setWallGround(nullptr); if (!onError) throw; onError(*c, e); continue; }
     recordWalls(nullptr);
     setWallGround(nullptr);

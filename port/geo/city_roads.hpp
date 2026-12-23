@@ -155,7 +155,7 @@ inline std::vector<KerbBay> kerbBays(City& c, const PackedEdge& e) {
 
 
 // ---- city.ts:2195 stallsIn: the stalls of the car parks (PackedArea `parking`) in one tile, and the kerb bays' cars ----
-TUNE(double, ZEBRA_LAP, 1.0); TUNE(double, COURT_STALL_CLEAR, 1.6); TUNE(double, PATH_STALL_CLEAR, 3.4); TUNE(double, BAY_JUNCTION_CLEAR, 2.5);  // city.ts:458-462
+TUNE(double, COURT_STALL_CLEAR, 1.6); TUNE(double, PATH_STALL_CLEAR, 3.4); TUNE(double, BAY_JUNCTION_CLEAR, 2.5);  // city.ts:458-462
 inline std::vector<Stall> stallsIn(City& c, const std::string& k) {
   std::vector<Stall> stalls;
   std::vector<const AreaIn*> lots;
@@ -358,7 +358,7 @@ inline void buildGroundEdges(City& c, TileBuild& T, RoadCtx& X) {
             const double ux = a1.x - a0.x, uz = a1.z - a0.z, vx = q.b.x - q.a.x, vz = q.b.z - q.a.z;
             const double den = jsHypot({ux, uz}) * jsHypot({vx, vz});
             const double cos = std::fabs(ux * vx + uz * vz) / (den == 0 ? 1 : den);
-            return cos > 0.7 && jsMin(jsMin(segD(a0, q.a, q.b), segD(a1, q.a, q.b)), jsMin(segD(cm, q.a, q.b), segD({q.x, q.z}, a0, a1))) < (ZEBRA_LAP > 0 && cos > 0.9 ? jsMax(2, jsMax(2.2, jsMin(4, e.width)) * ZEBRA_LAP) : 2);   // ZEBRA_LAP: PORT-ONLY, two side by side whose bars would lie across each other (Alma: a chequerboard)
+            return cos > 0.7 && jsMin(jsMin(segD(a0, q.a, q.b), segD(a1, q.a, q.b)), jsMin(segD(cm, q.a, q.b), segD({q.x, q.z}, a0, a1))) < 2;
           };
           bool dup = false;
           for (const auto& q : X.zebras) if (same(q)) { dup = true; break; }

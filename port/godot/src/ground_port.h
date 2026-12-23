@@ -53,6 +53,7 @@
 #include "layers_port.h"
 #include "extras_port.h"
 #include "arcades_port.h"
+#include "../../geo/gallery_rows.hpp"
 #include "letters_port.h"
 #include "houses_port.h"
 #include "flags_port.h"
@@ -659,6 +660,10 @@ struct GroundBuilder {
       I.hasRing = true; I.isUnion = true; I.ring = std::move(hull); I.buildingHeight = hullH;
     } else if (best && !atPoint) {
       I.hasRing = true; I.ring = best->ring; I.buildingHeight = best->height ? *best->height : 30;
+      if (I.proc == "parisCivic" && gq::cfg().arcades && gq::cfg().galleryRange > 0) {   // (a theatre in the row of the Palais-Royal: it stands back behind the walk)
+        geo::Ring r; for (size_t i = 0; i + 1 < I.ring.size(); i += 2) r.push_back({I.ring[i], I.ring[i + 1]});
+        if (const auto c = geo::walks::cutOf(r, 0, [this](double x, double z) { return city->terrain->heightAt(x, z); })) { I.ring.clear(); for (const auto& p : c->inner) { I.ring.push_back(p.x); I.ring.push_back(p.z); } }
+      }
       for (const geo::Flat& h : best->holes) I.holes.push_back(h);
     } else if (j.has("lat") && j.has("lon") && proj) {
       const geo::Point p = proj->toLocal({j["lat"].n, j["lon"].n});

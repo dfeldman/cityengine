@@ -37,7 +37,7 @@ struct Sight { double gap = INFINITY, speed = 0, side = 0, half = 0; bool foot =
 class FreeWatch {
  public:
   FreePose rider; double vx = 0, vz = 0; Box box;
-  struct Foot { double x, z, vx, vz; std::optional<double> y; };
+  struct Foot { double x, z, vx, vz; std::optional<double> y; bool child = false; };
   std::vector<Foot> feet;
   void set(const FreePose& p, double dt) {
     const double px = std::sin(p.heading) * p.speed, pz = std::cos(p.heading) * p.speed;
@@ -50,7 +50,7 @@ class FreeWatch {
   bool standing() const { return jsHypot({vx, vz}) < 0.8; }
   bool level(const std::optional<double>& y, double apart = 3.5) const { return !y || !rider.y || std::fabs(*y - *rider.y) <= apart; }
   /** the first thing a body 2*half wide touches along the path: the rider (now and in a moment) and, with `people`, those on foot */
-  Sight look(const PathPoint* p, int n, double half, bool withRider, bool people) const {
+  Sight look(const PathPoint* p, int n, double half, bool withRider, bool people, bool onlyChildren = false) const {
     Sight best;
     if (n < 2) return best;
     auto touch = [&](double x, double z, double hl, double hw, double sn, double cs, double ux, double uz, bool foot, bool now) {
@@ -65,7 +65,7 @@ class FreeWatch {
       }
     };
     if (withRider && rider.on) { const double sn = std::sin(rider.heading), cs = std::cos(rider.heading); for (double t : FREE_LOOK_T) { if (t > 0 && standing()) break; touch(rider.at.x + vx * t, rider.at.z + vz * t, box.halfLen, box.halfWid, sn, cs, vx, vz, false, t == 0); } }
-    if (people) for (const Foot& f : feet) for (double t : {0.0, 0.6, 1.2}) touch(f.x + f.vx * t, f.z + f.vz * t, FOOT_R, FOOT_R, 0, 1, f.vx, f.vz, true, t == 0);
+    if (people) for (const Foot& f : feet) if (!onlyChildren || f.child) for (double t : {0.0, 0.6, 1.2}) touch(f.x + f.vx * t, f.z + f.vz * t, FOOT_R, FOOT_R, 0, 1, f.vx, f.vz, true, t == 0);
     return best;
   }
  private:

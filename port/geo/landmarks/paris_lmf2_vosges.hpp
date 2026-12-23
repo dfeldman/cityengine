@@ -180,7 +180,7 @@ inline void house(MeshBuilder& q, const House& h, const walks::Ground& street, c
     const Ground flat = [&](double t, double d) { return std::max(-1.6, std::min(1.4, street(t, -d) - FLOOR)); }; const Mine all = [](double, double) { return true; };
     const double D = sp.pier, c = W / 2, big = 1.9, crown = G - sp.crown; std::vector<Pier> ps; std::vector<double> mids;
     if (!pav) for (int i = 0; i <= nb; i++) mids.push_back(i * b); else mids = {0, c - big - D / 2, c + big + D / 2, W};
-    for (size_t i = 0; i < mids.size(); i++) { double m = mids[i]; const bool l = i == 0 && h.endL, r = i + 1 == mids.size() && h.endR; if (l) m += D / 2; if (r) m -= D / 2; ps.push_back({m - D / 2, m + D / 2, i + 1 < mids.size() || h.endR, l, r}); }
+    for (size_t i = 0; i < mids.size(); i++) { double m = mids[i]; const bool l = i == 0 && h.endL, r = i + 1 == mids.size() && h.endR; if (l) m += D / 2; if (r) m -= D / 2; ps.push_back({m - D / 2 - (l ? 0.12 : 0), m + D / 2 + (r ? 0.12 : 0), i + 1 < mids.size() || h.endR, l, r}); }
     const double rise = std::min((W / nb - D) / 2 * sp.rise, crown - 2.6), impost = crown - rise, yc = G - sp.ceil;
     archWall(o, f, sp, ps, D, impost, rise, G, yc, flat, all);
     for (size_t i = 0; i + 1 < mids.size(); i++) {

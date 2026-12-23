@@ -732,8 +732,9 @@ void fragment() {
       if (told) {
         shopP = 1.0; paneY = 1.0;
         if (vTint.r < 9.5) {   // whitened glass, brushed on in swirls, a slip of paper on it
-          float sw = fNoise(vTint.gb * vec2(5.0, 9.0) + winR * 40.0) * 0.6 + fNoise(vTint.gb * vec2(23.0, 17.0)) * 0.4;
-          interior = vec3(0.62, 0.61, 0.57) * (0.55 + 0.6 * sw) * step(-1.0, sw); shopIMk = 0.0;
+          vec2 wq = vTint.gb * 2.1 + vUV.y * 9.0, wi = floor(wq), wf2 = fract(wq) - 0.5; float ph = fract(sin(dot(wi, vec2(12.9898, 78.233))) * 43758.5);
+          float sw = 0.5 + 0.5 * sin(length(wf2 + (ph - 0.5) * 0.3) * 38.0 + atan(wf2.y, wf2.x) + ph * 6.28), thin = fNoise(vTint.gb * 1.3 + vUV.y * 31.0);
+          interior = vec3(0.70, 0.69, 0.65) * (0.80 + 0.10 * sw * (1.0 - smoothstep(4.0, 14.0, vDepth)) + 0.16 * thin); shopIMk = 0.0;
         } else {
 #if SHOP_IM > 0
           vec3 sd; imLamp = shopTold(view, n, vTint, vUV.x, vUV.y, sd); imDay = sd; shopIMk = 1.0;

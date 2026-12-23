@@ -2,7 +2,7 @@
 // Shared by water-material.gdshaderinc (the water) and boat-water.gdshader (the square round a boat): place and uniforms only, so the two always match. Colours as on a display (sRGB), numbers for port/tune/shaders.conf (shader.water-body.<NAME>).
 // Include after bjs-common.gdshaderinc (tr_*); in fragment() only.
 uniform vec2 waterKind;   // 0 the Seine, 1 the Bay; the height of its surface: whatever lies higher is a pond or a canal
-const float RIVER_R = 0.285, RIVER_G = 0.305, RIVER_B = 0.225;
+const float RIVER_R = 0.290, RIVER_G = 0.302, RIVER_B = 0.240;
 const float SILT_R = 0.400, SILT_G = 0.375, SILT_B = 0.275;      // along the quays and banks
 const float BAY_R = 0.165, BAY_G = 0.255, BAY_B = 0.265;
 const float SHOAL_R = 0.300, SHOAL_G = 0.345, SHOAL_B = 0.295;   // the Bay along the shore

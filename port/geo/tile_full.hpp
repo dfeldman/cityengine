@@ -28,6 +28,14 @@ inline int setAfloat(TileData& t, double sea) {
     if (!go) { i++; continue; } PackedBoat q; q.id = Json(b.id); q.ring = b.ring; t.boats.push_back(std::move(q)); B.erase(B.begin() + (long)i); n++; } return n;
 }
 
+/** PORT-ONLY. No tree stands on a sports court (the planted woods of the bake run through some). COURT_TREE_CLEAR: metres kept free round it */
+TUNE(double, COURT_TREE_CLEAR, 0.8);
+inline int clearCourts(TileData& t) {
+  if (t.courts.empty()) return 0; auto on = [&](double x, double z) { for (const PackedCourt& q : t.courts) { const double c = std::cos(q.heading), s = std::sin(q.heading), dx = x - q.x, dz = z - q.z; if (q.sport != "playground" && std::fabs(dx * c + dz * s) < q.len / 2 + COURT_TREE_CLEAR && std::fabs(-dx * s + dz * c) < q.wid / 2 + COURT_TREE_CLEAR) return true; } return false; };
+  int n = 0; std::vector<double> p, y; const bool hasY = t.plantingY && t.plantingY->size() * 5 >= t.plantings.size(); for (size_t i = 0; i + 4 < t.plantings.size(); i += 5) { if (on(t.plantings[i], t.plantings[i + 1])) { n++; continue; } p.insert(p.end(), t.plantings.begin() + (long)i, t.plantings.begin() + (long)i + 5); if (hasY) y.push_back((*t.plantingY)[i / 5]); }
+  if (n) { t.plantings = std::move(p); if (hasY) t.plantingY = std::move(y); } return n;
+}
+
 struct TilePrep {
   std::vector<Json> manifest;
   TilePreparer prep;
@@ -46,7 +54,7 @@ struct TilePrep {
     golfOn = index["region"].type == Json::Str && index["region"].s == "san-francisco" && !(std::getenv("GP_NOGOLF") && *std::getenv("GP_NOGOLF") && std::string(std::getenv("GP_NOGOLF")) != "0");
     if (golfOn) golfCourse = golf::inGolfCourse(Projection({index["origin"]["lat"].n, index["origin"]["lon"].n}));
     const double sea = index["datumMsl"].type == Json::Num ? -index["datumMsl"].n : -1e9;
-    cd.prepare = [this, sea](const TileData& t) { TileData r = prep(t); if (golfOn) { setAfloat(r, sea); const int d = golf::conformGolf(r, golfCourse); if (d) { golfDropped += d; std::fprintf(stderr, "[golf] %s: %d tree(s) off the Presidio course\n", r.key.c_str(), d); } } return r; };
+    cd.prepare = [this, sea](const TileData& t) { TileData r = prep(t); clearCourts(r); if (golfOn) { setAfloat(r, sea); const int d = golf::conformGolf(r, golfCourse); if (d) { golfDropped += d; std::fprintf(stderr, "[golf] %s: %d tree(s) off the Presidio course\n", r.key.c_str(), d); } } return r; };
   }
 };
 

@@ -1,5 +1,5 @@
 // boat-water.gdshader: the water round one of the port's own boats (godot/src/boats_own.h): her picture in it, the foam at her stem and the wake behind. The water's own shader mirrors only the city's grid.
-// The mesh is a square, -1 to 1. custom: x the hull's colour, y what stands on deck, 24 bits each; z length x 10 + 2048 x (beam x 10) + 524288 x shape (0 barge, 1 trip boat, 2 yacht, 3 catamaran); w speed x 10 + 256 x (freeboard x 10) + 16384 x (roof's height x 5) + 2097152 with sails up
+// The mesh is a square, -1 to 1. custom: x the hull's colour, y what stands on deck, 24 bits each; z length x 10 + 2048 x (beam x 10) + 524288 x shape (0 barge, 1 trip boat, 2 yacht, 3 catamaran, 4 a square float); w speed x 10 + 256 x (freeboard x 10) + 16384 x (roof's height x 5) + 2097152 with sails up
 shader_type spatial;
 render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, fog_disabled;
 #define TRACED_DONE 1
@@ -23,7 +23,7 @@ void vertex() {
 }
 float waves(vec2 p) { return sin(p.x * 0.7 + TIME * 0.9) * 0.5 + sin(p.y * 0.53 - TIME * 0.7) * 0.35 + sin((p.x + p.y) * 1.7 + TIME * 1.6) * 0.15; }   // (water-material.gdshaderinc's)
 float plan(float z) {   // how wide she is there: 0 past her ends
-  float u = z / vA.z, k = vB.w, a, w; if (abs(u) >= 1.0) return 0.0;
+  float u = z / vA.z, k = vB.w, a, w; if (abs(u) >= 1.0) return 0.0; if (k > 3.5) return vA.w;
   if (u > 0.0) { a = k < 0.5 ? 0.80 : k < 1.5 ? 0.62 : k < 2.5 ? 0.0 : 0.62; a = clamp((u - a) / (1.0 - a), 0.0, 1.0); w = pow(1.0 - pow(a, k < 0.5 ? 2.5 : 1.9), k < 0.5 ? 0.45 : k < 1.5 ? 0.65 : 0.95); }
   else { a = k < 0.5 ? 0.76 : k < 2.5 ? 0.6 : 0.95; float s = k < 0.5 ? 0.0 : k < 1.5 ? 0.8 : k < 2.5 ? 0.6 : 1.0; a = clamp((-u - a) / (1.0 - a), 0.0, 1.0); w = s + (1.0 - s) * pow(1.0 - a * a, 0.45); }
   return w * vA.w;
@@ -45,7 +45,7 @@ void fragment() {
   float reach_ = min(max(top, fb) / rise, L * 2.0 + B * 4.0), s = max(max(d, abs(q.y) - L), 0.02) * 0.8, much = 0.94;
   for (int i = 0; i < 26; i++) {   // along the mirrored ray, over the water, to her side: each step as long as the way is surely clear
     if (s > reach_) break; vec2 c = q + dir * s; float gap = max(abs(c.x) - plan(c.y), abs(c.y) - L); if (gap > 0.04) { s += max(gap * 0.8, 0.04); continue; }
-    float y = s * rise, z = c.y / L; bool house = vB.w < 0.5 ? (z < -0.44 && z > -0.60) : vB.w < 1.5 ? z < 0.56 && z > -0.70 : vB.w < 2.5 ? z > -0.4 && z < 0.4 : z < 0.55 && z > -0.72; float roof = house ? top : vB.w < 0.5 ? fb + 0.45 : fb;
+    float y = s * rise, z = c.y / L; bool house = vB.w < 0.5 ? (z < -0.44 && z > -0.60) : vB.w < 1.5 ? z < 0.56 && z > -0.70 : vB.w < 2.5 ? z > -0.4 && z < 0.4 : vB.w < 3.5 ? z < 0.55 && z > -0.72 : z < 0.68 && z > -0.88; float roof = house ? top : vB.w < 0.5 ? fb + 0.45 : fb;
     if (y < roof) { seen = y < 0.12 ? vC * 0.3 : y < fb ? vC : vD.rgb; seen *= light; hit = 1.0; if (y > fb && house && vB.w > 0.5) { float win = vB.w > 2.5 ? 0.45 : vB.w < 1.5 ? 1.0 : 0.0; seen = mix(seen, vec3(0.03) * light + tr_show(vec3(1.0, 0.72, 0.42)) * tr_night * (0.12 + 0.16 * tr_noise(vec2(z * 40.0, y * 3.0))), win); if (vB.w < 1.5) much = (0.35 + 0.4 * tr_night) * smoothstep(0.0, 0.06, min(0.56 - z, z + 0.70)) * smoothstep(1.0, 0.8, (y - fb) / (top - fb)); } if (y > fb && vB.w > 1.5) much = 0.75 * smoothstep(1.0, 0.45, (y - fb) / max(top - fb, 0.1)) * smoothstep(0.0, 0.10, min(0.55 - z, z + 0.72)); break; }
     s += B * 0.25;
   }

@@ -65,6 +65,7 @@ struct Cast {
     for (uint32_t c = 0; c < nc && !bad; c++) { Clip k; k.name = text(16); k.kind = (int)u32(); k.frames = (int)u32(); k.secs = f32(); k.stride = f32(); if (k.frames < 1 || k.frames > 4096) { bad = true; break; } const auto q = plane16((size_t)k.frames * BONES * 4); k.q.resize((size_t)k.frames * BONES); for (int b = 0; b < BONES; b++) for (int e = 0; e < 4; e++) for (int f = 0; f < k.frames; f++) (&k.q[(size_t)(f * BONES + b)].x)[e] = (int16_t)q[(size_t)((b * 4 + e) * k.frames + f)] / 32767.f; k.root.resize((size_t)k.frames); get(k.root.data(), k.root.size() * sizeof(Vec)); k.foot.resize((size_t)k.frames * 2); get(k.foot.data(), k.foot.size()); clips.push_back(std::move(k)); }
     // the library's waiting and talking people stand astride: they get the legs of someone who just stands
     if (const int st = clip("standa"); st >= 0 && !bad) for (const char* n : {"wait", "talk"}) if (const int c = clip(n); c >= 0) { Clip& k = clips[(size_t)c]; const Clip& l = clips[(size_t)st]; for (int f = 0; f < k.frames; f++) { const size_t g = (size_t)(f * l.frames / k.frames); k.root[(size_t)f] = l.root[g]; for (int e = 0; e < 2; e++) k.foot[(size_t)f * 2 + e] = 3; for (int b = 0; b < BONES; b++) if (b == HIPS || b >= THIGH_A) k.q[(size_t)f * BONES + b] = l.q[g * BONES + b]; } }
+    if (!bad) for (Clip& k : clips) upright(k);
     auto person = [&] {
       Person w; w.name = text(32); w.tags = text(8); w.height = f32(); w.male = f32(); w.age = f32(); w.african = f32(); get(w.hair, 12); get(w.wear, sizeof w.wear); get(w.joint.data(), sizeof w.joint);
       for (Mesh& m : w.lod) { const uint32_t nv = u32(), ni = u32(); if (bad || nv > 65536 || ni > 400000) { bad = true; break; } float lo[3], hi[3]; get(lo, 12); get(hi, 12); m.v.resize(nv); for (int e = 0; e < 3; e++) { auto a = plane16(nv); for (uint32_t i = 0; i < nv; i++) m.v[i].p[e] = lo[e] + (hi[e] - lo[e]) * a[i] / 65535.f; } for (int e = 0; e < 2; e++) { auto a = plane16(nv); for (uint32_t i = 0; i < nv; i++) m.v[i].uv[e] = a[i] / 65535.f; }
@@ -77,10 +78,19 @@ struct Cast {
     kids = (int)people.size(); if (!bad) for (const ChildFrom& f : CHILD_FROM) for (int k = 0; k < town; k++) if (people[(size_t)k].name == f.name) for (int b = 0; b <= (f.bag ? 1 : 0); b++) { Person q = asChild(people[(size_t)k], b, f.girl, f.summer); measure(q); people.push_back(std::move(q)); }      // the children, tag K, last (town <= the beach's < kids <= children)
     if (bad) { error = "a damaged cast.bin"; people.clear(); clips.clear(); return false; } return true;
   }
+  // The recorded people bend: brisk ones 10 to 17 degrees at the waist, old ones 37, and nearly all look at their feet. Each motion keeps its own sway, about a mean that ordinary people have
+  static constexpr float UPRIGHT[6] = {4, 4, 16, 11, 2, 5};      // how far the trunk leans, degrees: walking; in a hurry; old; running; standing. The last: how far down the face looks
+  void upright(Clip& c) const {
+    if (c.kind == SIT) return; const float R = 57.29578f; float lean = 0, face = 0; for (int f = 0; f < c.frames; f++) { const Q* q = &c.q[(size_t)f * BONES]; Vec at{}; for (int k = 1; k <= NECK; k++) at = at + turn(q[PARENT[k]], ref[k] - ref[PARENT[k]]); const Vec r = ref[NECK] - ref[HIPS], h = turn(q[HEAD], {0, 0, 1}); lean += (std::atan2(at.z, at.y) - std::atan2(r.z, r.y)) / c.frames; face += std::asin(std::clamp(-h.y, -1.f, 1.f)) / c.frames; }
+    const bool old = c.name.rfind("old", 0) == 0, fast = c.name.rfind("rushed", 0) == 0 || c.name.rfind("brisk", 0) == 0; const float want = UPRIGHT[old ? 2 : c.kind == RUN ? 3 : c.kind != WALK ? 4 : fast ? 1 : 0] / R, back = std::max(0.f, lean - want), up = std::max(-back, face - back - (old ? 14 : UPRIGHT[5]) / R);      // (straightening the back lifts the face too: not up to the sky)
+    const Vec X{1, 0, 0};
+    for (int f = 0; f < c.frames; f++) { Q* q = &c.q[(size_t)f * BONES]; for (int k = SPINE; k < THIGH_A; k++) q[k] = norm(axis(X, -back * (k == SPINE ? .55f : 1.f) * 1.12f) * q[k]); q[NECK] = norm(axis(X, -up * .45f) * q[NECK]); q[HEAD] = norm(axis(X, -up) * q[HEAD]); }      // (1.12: the hips keep their share)
+  }
   static float leg(const std::array<Vec, BONES>& r) { return std::hypot(r[14].y - r[13].y, r[14].x - r[13].x) + std::hypot(r[15].y - r[14].y, r[15].x - r[14].x); }
   void measure(Person& w) const {
     static const int TIP[BONES] = {-1, -1, -1, -1, -1, 6, 7, 8, -1, 10, 11, 12, -1, 14, 15, 16, -1, 18, 19, 20, -1}; for (int k = 0; k < BONES; k++) w.fit[k] = k <= HEAD ? Q{} : TIP[k] >= 0 ? arc(w.joint[TIP[k]] - w.joint[k], ref[TIP[k]] - ref[k]) : w.fit[k - 1];
-    w.scale = leg(w.joint) / leg(ref); w.sole = 1; for (auto& v : w.lod[1].v) w.sole = std::min(w.sole, v.p[1]);
+    w.scale = leg(w.joint) / leg(ref); w.sole = 1; for (auto& v : w.lod[1].v) if (v.w[0] > 128 && (v.bone[0] == FOOT_A || v.bone[0] == TOES_A || v.bone[0] == FOOT_B || v.bone[0] == TOES_B)) w.sole = std::min(w.sole, v.p[1]); if (w.sole > .5f) { w.sole = 1; for (auto& v : w.lod[1].v) w.sole = std::min(w.sole, v.p[1]); }      // (the shoe's, not a long skirt's hem)
+   
     for (auto& c : clips) { std::vector<float> l; if (c.kind == SIT) { w.low.push_back(0); continue; } for (int f = 0; f < c.frames; f += 2) { Pose p = at(w, c, (float)f / c.frames); Placed j = place(w, p); l.push_back(std::min(lowest(w, p, j, 0), lowest(w, p, j, 1))); } std::sort(l.begin(), l.end()); w.low.push_back(l[c.kind == RUN ? 0 : l.size() / 6]); }
   }
   // a clip as this body does it, phase 0..1

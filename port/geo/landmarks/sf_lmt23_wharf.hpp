@@ -175,7 +175,8 @@ inline void wharfMarina(MeshBuilder& out, const std::string& harbour) {
           const double x = ax + ux * d - uz * sd * off, z = az + uz * d + ux * sd * off;
           if (!clear(x, z, fishing ? 2.0 : 1.4) || !free_(x, z, fishing ? 8 : 3.2)) continue;
           placed.push_back({x, z});
-          if (fishing) crabBoat(out, x, z, heading, h);
+          if (harbour::SINK) harbour::SINK->push_back({fishing ? 3 : h < .5 ? 0 : h < .7 ? 1 : 2, fishing ? 10.2 : 8.5, x, z, jsAtan2(ux, uz) + (!fishing && sd < 0 ? M_PI : 0), std::floor(h * 1e6)});
+          else if (fishing) crabBoat(out, x, z, heading, h);
           else {
             MeshBuilder tmp;
             sf_lmt5_marina_ts::boat(tmp, x, z, sd > 0 ? 0 : M_PI);

@@ -25,7 +25,7 @@ inline const std::vector<EN> RING = {{-49, 7}, {-29, 14}, {-14, 28}, {-4, 38}, {
 inline const std::string A = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ+-=";
 // grand-rocher.ts:23-28
 constexpr double E0 = -50, N0 = 38, STEP = 2, SINK = 3, EDGE_K = 0.45;
-inline const Rgb ROCK = hex("#999ba3"), STREAK = hex("#6f6b6c"), RUST = hex("#8a6f5c"), MOSS = hex("#6f7262"), LEDGE = hex("#6c7556");
+inline const Rgb ROCK = hex("#7d7b7a"), STREAK = hex("#5b5756"), RUST = hex("#8a6f5c"), MOSS = hex("#6f7262"), LEDGE = hex("#6c7556");
 constexpr double STREAK_F = 0.22, RUST_F = 0.06, LEDGE_NY = 0.8, MOSS_H = 7;
 // grand-rocher.ts:31 the height grid
 inline const std::vector<std::string> HF = {

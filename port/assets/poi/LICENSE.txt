@@ -8,3 +8,4 @@ Registered Business Locations, Taxable Commercial Spaces: City and County of San
 Overture Maps places, release 2026-12-16.0, https://overturemaps.org: CDLA-Permissive-2.0 https://cdla.dev/permissive-2-0/ ;
   records from Foursquare OS Places (c) Foursquare Labs, Inc., Apache-2.0 https://www.apache.org/licenses/LICENSE-2.0 ; from AllThePlaces, CC0-1.0
 Changed here: filtered, matched, names fitted to a shop sign, mapped to the game's trades, private persons' names left out.
+<city>-use.bin (tools/building-use.py): what each building is used for, from OpenStreetMap tags only, ODbL 1.0 as above.

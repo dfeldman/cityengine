@@ -35,12 +35,12 @@ struct Spec {
   double minImpost = 2.4;   // the arch springs at least this far over the floor
   double ceil = 0.24;       // the ceiling under the upper storeys' foot
   int seg = 12;
-  V3 stone{0.86, 0.81, 0.70}, plaster{0.90, 0.88, 0.83}, floorA{0.62, 0.59, 0.53}, floorB{0.36, 0.33, 0.30}, iron{0.07, 0.075, 0.075};
+  V3 stone{0.90, 0.875, 0.81}, plaster{0.92, 0.90, 0.85}, floorA{0.68, 0.65, 0.59}, floorB{0.56, 0.52, 0.47}, iron{0.07, 0.075, 0.075};
 };
 inline Spec specOf(Kind k) {
   Spec s; s.kind = k;
-  if (k == Kind::PALAIS) { s.bay = 3.1; s.pier = 0.92; s.crown = 1.0; s.ceil = 0.30; s.stone = {0.85, 0.80, 0.69}; s.floorA = {0.70, 0.67, 0.60}; s.floorB = {0.44, 0.41, 0.37}; }
-  if (k == Kind::VOSGES) { s.bay = 3; s.pier = 0.9; s.crown = 0.85; s.rise = 0.92; s.floorA = {0.58, 0.55, 0.49}; s.floorB = {0.46, 0.43, 0.38}; }
+  if (k == Kind::PALAIS) { s.bay = 3.1; s.pier = 0.92; s.crown = 1.0; s.ceil = 0.30; s.stone = {0.90, 0.87, 0.79}; s.floorA = {0.74, 0.71, 0.65}; s.floorB = {0.57, 0.53, 0.48}; }
+  if (k == Kind::VOSGES) { s.bay = 3; s.pier = 0.9; s.crown = 0.85; s.rise = 0.92; s.floorA = {0.66, 0.63, 0.57}; s.floorB = {0.55, 0.51, 0.45}; }
   return s;
 }
 
@@ -166,14 +166,14 @@ inline void interior(const Out& o, const Frame& f, const Spec& s, double t0, dou
   const double band = 0.32, i0 = -D - 0.04, i1 = -depth + 0.02, up = 0.02;   // (a darker border along both walls and over from pier to pier, squares or lozenges between)
   n.c = s.floorB; slab(n, t0, t1, i0 - band, i0, up); slab(n, t0, t1, i1, i1 + band, up); slab(n, t0, t0 + band / 2, i1 + band, i0 - band, up); slab(n, t1 - band / 2, t1, i1 + band, i0 - band, up);
   { const double a0 = t0 + band / 2, a1 = t1 - band / 2, d0 = i1 + band, d1 = i0 - band; const int nt = 4, nd = std::max(1, (int)std::lround((d1 - d0) / ((a1 - a0) / nt)));
-    for (int i = 0; i < nt; i++) for (int j = 0; j < nd; j++) { const bool dark = (i + j) % 2; n.c = dark ? dim(s.floorA, s.kind == Kind::RIVOLI ? 0.72 : 0.86) : dim(s.floorA, 1.12); slab(n, a0 + (a1 - a0) * i / nt, a0 + (a1 - a0) * (i + 1) / nt, d0 + (d1 - d0) * j / nd, d0 + (d1 - d0) * (j + 1) / nd, up); } }
+    for (int i = 0; i < nt; i++) for (int j = 0; j < nd; j++) { const bool dark = (i + j) % 2; n.c = dark ? dim(s.floorA, 0.84) : dim(s.floorA, 1.10); slab(n, a0 + (a1 - a0) * i / nt, a0 + (a1 - a0) * (i + 1) / nt, d0 + (d1 - d0) * j / nd, d0 + (d1 - d0) * (j + 1) / nd, up); } }
   b.c = s.plaster; b.tag = tagOf("stucco"); n.c = s.plaster; n.tag = b.tag;
   if (s.kind == Kind::VOSGES) {
     // a groined vault: a barrel along the walk met by one from every arch; brick, its groins and the arches between the bays in stone
     const double in = -D, dh = (in - (-depth)) / 2, dc = (in - depth) / 2, hv = std::min(1.35, dh); const int nt = 8, nd = 8; const double foot = yc - hv, wt = w / 2;
     const auto h = [&](double t, double d) { const double a = std::min(1.0, std::fabs(t - tm) / wt), e = std::min(1.0, std::fabs(d - dc) / dh); return foot + hv * std::max(std::sqrt(std::max(0.0, 1 - a * a)), std::sqrt(std::max(0.0, 1 - e * e))); };
     const auto at = [&](int i, int n_) { return std::sin((i - n_ / 2.0) / (n_ / 2.0) * M_PI / 2); };   // (finer at the foot, where it bends)
-    b.c = {0.60, 0.33, 0.25}; b.tag = tagOf("stucco");
+    b.c = {0.58, 0.34, 0.26}; b.tag = tagOf("brick");
     for (int i = 0; i < nt; i++) for (int j = 0; j < nd; j++) {
       const double ta = tm + wt * at(i, nt), tb = tm + wt * at(i + 1, nt), da = dc + dh * at(j, nd), db = dc + dh * at(j + 1, nd); const V3 A = f.P(ta, da, h(ta, da)), B = f.P(tb, da, h(tb, da)), C = f.P(tb, db, h(tb, db)), E = f.P(ta, db, h(ta, db));
       const double x1 = C[0] - A[0], y1 = C[1] - A[1], z1 = C[2] - A[2], x2 = E[0] - B[0], y2 = E[1] - B[1], z2 = E[2] - B[2]; V3 m{y1 * z2 - z1 * y2, z1 * x2 - x1 * z2, x1 * y2 - y1 * x2}; const double l = std::sqrt(m[0] * m[0] + m[1] * m[1] + m[2] * m[2]) * (m[1] > 0 ? -1 : 1);
