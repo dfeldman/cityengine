@@ -31,6 +31,7 @@ TUNE(double, PAVE_KNEE, 0.12);   // what lay up to here (nearly all of it)
 TUNE(double, PAVE_NEAR, 0.27);   // ... comes no higher than this
 TUNE(double, PAVE_EDGE, 2.5);    // long edges of it are cut where they leave the ground by more than PAVE_OFF
 TUNE(double, PAVE_OFF, 0.02);
+constexpr int PAVE_POLISHED = 3, PAVE_STONES = 22;   // surfaceTag granite, setts
 constexpr double CELL = 5, SLAB = 0.1;
 
 struct Face { uint32_t mesh, t; double n[3], p[9], area; double lo[3], hi[3]; uint32_t own; };
@@ -50,6 +51,7 @@ inline double overlap(const Face& a, const Face& b, double& gap) {
   return std::fabs(S) / 2;
 }
 
+inline thread_local double CLOSE = 0;   // > 0: this instead of GAP, for the second look after the relief's carriers (12 mm before their walls on purpose)
 struct Pair { uint32_t a, b; double m2; };
 /** the cells (CELL wide) a face reaches: `go(key)` until it says true */
 template <class Go> inline bool cells(const Face& f, const Go& go) {
@@ -60,7 +62,7 @@ template <class Go> inline bool cells(const Face& f, const Go& go) {
 inline bool touches(const Face& f, const std::unordered_set<uint64_t>& hot) { return cells(f, [&](uint64_t k) { return hot.count(k) > 0; }); }
 /** every pair of faces that fight. `own(mesh, corner)`: whose face it is */
 inline std::vector<Pair> fights(const std::vector<MeshBuilder*>& ms, std::vector<Face>& F, Count& c, const std::function<uint32_t(uint32_t, uint32_t)>& own = {}, const std::unordered_set<uint64_t>* hot = nullptr) {
-  F.clear(); size_t total = 0; for (auto* m : ms) total += m->indices.size() / 3; F.reserve(total); std::unordered_map<uint64_t, uint32_t> first; first.reserve(total * 2); std::vector<uint32_t> face, next; face.reserve(total * 2); next.reserve(total * 2);
+  const double GAP_ = CLOSE > 0 ? CLOSE : GAP; F.clear(); size_t total = 0; for (auto* m : ms) total += m->indices.size() / 3; F.reserve(total); std::unordered_map<uint64_t, uint32_t> first; first.reserve(total * 2); std::vector<uint32_t> face, next; face.reserve(total * 2); next.reserve(total * 2);
   std::vector<Pair> out; const auto mix = [](uint64_t h, int64_t v) { h ^= (uint64_t)v + 0x9e3779b97f4a7c15ull + (h << 6) + (h >> 2); return h * 0xff51afd7ed558ccdull; };
   for (uint32_t mi = 0; mi < ms.size(); mi++) { const MeshBuilder& m = *ms[mi];
     for (uint32_t t = 0; t + 2 < m.indices.size(); t += 3) {
@@ -74,8 +76,8 @@ inline std::vector<Pair> fights(const std::vector<MeshBuilder*>& ms, std::vector
         const double cx = (a + .5) * CELL, cy = (b + .5) * CELL, cz = (e + .5) * CELL, d = (f.p[0] - cx) * f.n[0] + (f.p[1] - cy) * f.n[1] + (f.p[2] - cz) * f.n[2]; if (std::fabs(d) > CELL * (std::fabs(f.n[0]) + std::fabs(f.n[1]) + std::fabs(f.n[2])) / 2 + .02) continue;
         const int64_t s0 = (int64_t)std::floor(d / SLAB); const int64_t s1 = d / SLAB - (double)s0 > .5 ? s0 + 1 : s0 - 1;   // (its own slab and the nearer neighbour: a pair within GAP meets in one of them)
         for (int64_t sl : {s0, s1}) { const uint64_t h = mix(mix(mix(mix(hn, a), b), e), sl); auto [it, fresh] = first.try_emplace(h, UINT32_MAX);
-          for (uint32_t q = it->second; q != UINT32_MAX; q = next[q]) { const uint32_t o = face[q]; if (o == id) continue; const Face& g = F[o]; bool apart_ = false; for (int k = 0; k < 3; k++) apart_ = apart_ || g.lo[k] > f.hi[k] + GAP || g.hi[k] < f.lo[k] - GAP; if (apart_) continue; if (g.n[0] * f.n[0] + g.n[1] * f.n[1] + g.n[2] * f.n[2] < .9995) continue;
-            bool had = false; for (int k = 0; k < std::min(nm, 24) && !had; k++) had = met[(size_t)k] == o; if (had) continue; double gap = 0; const double m2 = overlap(f, g, gap); if (m2 < LEAST_M2 || std::fabs(gap) > GAP) continue; if (nm >= 24) { bool d2 = false; for (size_t k = out.size(); k-- > 0 && out[k].b == id && !d2;) d2 = out[k].a == o; if (d2) continue; }
+          for (uint32_t q = it->second; q != UINT32_MAX; q = next[q]) { const uint32_t o = face[q]; if (o == id) continue; const Face& g = F[o]; bool apart_ = false; for (int k = 0; k < 3; k++) apart_ = apart_ || g.lo[k] > f.hi[k] + GAP_ || g.hi[k] < f.lo[k] - GAP_; if (apart_) continue; if (g.n[0] * f.n[0] + g.n[1] * f.n[1] + g.n[2] * f.n[2] < .9995) continue;
+            bool had = false; for (int k = 0; k < std::min(nm, 24) && !had; k++) had = met[(size_t)k] == o; if (had) continue; double gap = 0; const double m2 = overlap(f, g, gap); if (m2 < LEAST_M2 || std::fabs(gap) > GAP_) continue; if (nm >= 24) { bool d2 = false; for (size_t k = out.size(); k-- > 0 && out[k].b == id && !d2;) d2 = out[k].a == o; if (d2) continue; }
             met[(size_t)(nm++ % 24)] = o; if (nm > 24) nm = 24; out.push_back({o, id, m2}); c.pairs++; c.fights += m2; if (m2 > c.worst) { c.worst = m2; for (int k = 0; k < 3; k++) c.at[k] = (f.p[k] + f.p[3 + k] + f.p[6 + k]) / 3; } }
           face.push_back(id); next.push_back(it->second); it->second = (uint32_t)face.size() - 1; }
       }
@@ -109,6 +111,10 @@ inline Count settle(const std::vector<MeshBuilder*>& ms, bool keep = false, cons
   return c;
 }
 
+/** once more when finish and relief have laid their thin carriers: what lies within 4 mm there */
+TUNE(double, GAP_CARRIERS, 0.004);
+inline Count settleCarriers(MeshBuilder& m, bool keep) { CLOSE = GAP_CARRIERS; const Count c = settle({&m}, keep); CLOSE = 0; return c; }
+
 /** the houses of a tile, all styles together: whose a face is, its foot and seed say (uvs2) */
 inline Count houses(std::map<std::string, MeshBuilder>& by, bool count = false) {
   std::vector<MeshBuilder*> ms; for (auto& kv : by) if (!kv.second.indices.empty()) ms.push_back(&kv.second); const auto own = [&](uint32_t m, uint32_t v) -> uint32_t { const auto& u = ms[m]->uvs2; if (u.size() < v * 2 + 2) return m; const uint64_t a = (uint64_t)(int64_t)std::llround(u[v * 2] * 512) * 0x9e3779b97f4a7c15ull ^ (uint64_t)(int64_t)std::llround((u[v * 2 + 1] - std::floor(u[v * 2 + 1])) * 65536) * 0xc2b2ae3d27d4eb4full; return (uint32_t)(a >> 32) | 1; };
@@ -126,6 +132,8 @@ inline double settleGround(MeshBuilder& m, const std::function<double(double, do
   const auto lift = [&](double o) { return o < PAVE_KNEE ? PAVE_OVER + (o - PAVE_FROM) * (PAVE_NEAR - PAVE_OVER) / (PAVE_KNEE - PAVE_FROM) : PAVE_NEAR + (o - PAVE_KNEE) * (PAVE_TO - PAVE_NEAR) / (PAVE_TO - PAVE_KNEE); };
   std::vector<char> seen(m.positions.size() / 3, 0); std::vector<double> off(m.positions.size() / 3, 0);
   // what stands on the paving or carries it goes with it: every corner a little off the ground; a wall's foot stays
+  // (builders say granite for paving; the polished kind mirrors the sky, and nobody saw it while the street's pavement hid it: out of doors on the ground it is setts)
+  for (uint32_t v : pave) if (std::lround(m.colors[v * 4 + 3] * 64) == PAVE_POLISHED) m.colors[v * 4 + 3] = PAVE_STONES / 64.0;
   for (uint32_t v : pave) if (!seen[v]) { double o; if (low(v, o)) { seen[v] = 1; off[v] = lift(o); m.positions[v * 3 + 1] += off[v] - o; } }
   for (uint32_t v : rest) if (!seen[v]) { double o; if (low(v, o) && o > .02) { seen[v] = 1; m.positions[v * 3 + 1] += lift(o) - o; } }
   if (!cuts) return m2;   // (a model in pieces: its index ranges stay)

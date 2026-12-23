@@ -1123,6 +1123,7 @@ static bool buildInner(const Input& in, const HeightAt& h, Output& out) {
     if (flog) { geo::apart::Count a; std::vector<geo::apart::Face> F; geo::apart::fights({&mb}, F, a); std::fprintf(stderr, "FLICKER\t%s\t%.2f\t%ld\t%.2f\t%ld\t%ld\t%ld\t%.1f\t%.1f\t%zu\t%.1f,%.1f,%.1f\n", in.proc.c_str(), c.fights, c.pairs, a.fights, a.pairs, c.gone, c.moved, paved, ms, mb.indices.size() / 3, a.at[0], a.at[1], a.at[2]); } }
   geo::finishLandmark(in.proc, mb);   // what the famous ones are made of (geo/landmarks/finish.hpp)
   { const geo::wallwork::Count c = geo::reliefLandmark(in.proc, mb); static const bool log = std::getenv("GP_RELIEFLOG") != nullptr; if (log && c.panes) std::fprintf(stderr, "RELIEF\t%s\t%ld\t%ld\t%ld\t%ld\t%ld\t%ld\t%ld\t%zu\n", in.proc.c_str(), c.panes, c.framed, c.own, c.nowall, c.strings, c.dentils, c.pipes, mb.indices.size() / 3); }   // window surrounds, string courses, pipes: thin carriers the shader carves (geo/landmarks/relief.hpp)
+  geo::apart::settleCarriers(mb, !whole);
   geo::finishWear(in.proc, mb);
   geo::landmarkSides(mb);   // a face wound the wrong way is seen from its front too
   const double cr = std::cos(p.rotation), sr = std::sin(p.rotation);
