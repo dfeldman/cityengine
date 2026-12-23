@@ -44,7 +44,7 @@ Grand Theft Bicycle is left out. The older audit against the TypeScript game is 
 | volleyball, basketball, tennis | seen | seen |
 | soccer, rugby, padel, handball | seen; bushes stand on the rugby pitch at 48.81979,2.33103 | padel seen |
 | American football | none here | seen, ball not close up |
-| table tennis, petanque, skate park players | tables and grounds seen EMPTY: likely because sim/extra_games.hpp was not included (now in people_port.cpp; not built or seen) | the same |
+| table tennis, petanque, skate park players | tables and grounds seen EMPTY: likely because sim/extra_games.hpp was not included (now in people_port.cpp; not built or seen) | the same | (23 Dec night: petanque players SEEN in Paris; table tennis, skate and SF still not)
 | runners (arms: hands held together in front, little swing) | seen | seen |
 | cyclists, motorcycles | seen | cyclist seen |
 | player's rider, his own view | rider seen (older build); own view not seen | dark jacket, not brown (pick 5 not proven applied); rider's eyes seen |

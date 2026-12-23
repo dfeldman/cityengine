@@ -199,6 +199,17 @@ long TramFleet::capHits() const { return I->capHitsV; }
 int TramFleet::railsLive() const { return (int)I->trains.liveRails(); }
 int TramFleet::trainsLive() const { int c = 0; for (auto& t : I->trains.trains) if (!I->trains.rails[t.rail].dead) c++; return c; }
 double TramFleet::updateMsMax() const { return I->updMax; }
+bool TramFleet::lookCar(int what, double& x, double& z, double& h) const {
+  const auto& T = I->trains; const gs::TransitBody* got = nullptr; double best = 1e18, wait = 0;
+  for (auto& b : T.transitBodies) {
+    if ((b.kind == 3) != (what == 21 || what == 23)) continue; const size_t i = (size_t)std::atoi(b.id.c_str()); const double w = i < T.trains.size() ? T.trains[i].wait : 0;
+    if (what >= 22 && w <= 1.5) continue; const double d = std::hypot(b.x - x, b.z - z); if (d < best) best = d, got = &b, wait = w;
+  }
+  static auto said = std::chrono::steady_clock::time_point(); const auto t = std::chrono::steady_clock::now(); const bool say = std::chrono::duration<double>(t - said).count() > 2; if (say) said = t;
+  if (!got) { if (say) std::fprintf(stderr, "LOOKTRAM %d none of %zu\n", what, T.transitBodies.size()); return false; }
+  x = got->x; z = got->z; h = got->heading; if (say) std::fprintf(stderr, "LOOKTRAM %d id=%s kind=%d at=(%.1f,%.1f) head=%.2f v=%.1f wait=%.0f off=%.0f\n", what, got->id.c_str(), got->kind, x, z, h, got->speed, wait, best);
+  return true;
+}
 bool TramFleet::nearestCar(double& x, double& y, double& z, double& h) const { if (!I->haveCar) return false; x = I->carX; y = I->carY; z = I->carZ; h = I->carH; return true; }
 
 void TramFleet::tileIn(long key, const std::vector<gs::TrainRailIn>& rails, const std::vector<geo::Point>& stops) {

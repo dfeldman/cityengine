@@ -14,7 +14,8 @@
    "#0b2a8c",
    "#ffe9c2"
   ],
-  "font": "black"
+  "font": "black",
+  "topic": "bike"
  },
  {
   "id": "s-nook",
@@ -31,7 +32,8 @@
    "#36443a",
    "#d97b29"
   ],
-  "font": "clarendon"
+  "font": "clarendon",
+  "topic": "home"
  },
  {
   "id": "e-foghorns",
@@ -48,7 +50,8 @@
    "#f0fbff",
    "#ff3fa4"
   ],
-  "font": "signpainter"
+  "font": "signpainter",
+  "topic": "stage"
  },
  {
   "id": "s-gutsy",
@@ -65,7 +68,8 @@
    "#0d3b36",
    "#ff6f59"
   ],
-  "font": "rounded"
+  "font": "rounded",
+  "topic": "drink"
  },
  {
   "id": "s-starter",
@@ -82,7 +86,8 @@
    "#3b2a20",
    "#c8553d"
   ],
-  "font": "bradley"
+  "font": "bradley",
+  "topic": "food"
  },
  {
   "id": "e-pitch",
@@ -99,7 +104,8 @@
    "#fbeaff",
    "#ffd23f"
   ],
-  "font": "cochin"
+  "font": "cochin",
+  "topic": "work"
  },
  {
   "id": "s-fogline",
@@ -116,7 +122,8 @@
    "#10244f",
    "#ff6b3d"
   ],
-  "font": "comic"
+  "font": "comic",
+  "topic": "work"
  },
  {
   "id": "s-zippy",
@@ -133,7 +140,8 @@
    "#fdf0d5",
    "#ff8a5b"
   ],
-  "font": "phosphate"
+  "font": "phosphate",
+  "topic": "bike"
  },
  {
   "id": "s-muse",
@@ -150,7 +158,8 @@
    "#111111",
    "#ff4d2e"
   ],
-  "font": "mono"
+  "font": "mono",
+  "topic": "work"
  },
  {
   "id": "e-founders",
@@ -167,7 +176,8 @@
    "#ffe9dc",
    "#ffc857"
   ],
-  "font": "party"
+  "font": "party",
+  "topic": "stage"
  },
  {
   "id": "s-quake",
@@ -184,7 +194,8 @@
    "#f4efe0",
    "#ffb347"
   ],
-  "font": "serif"
+  "font": "serif",
+  "topic": "home"
  },
  {
   "id": "s-love",
@@ -201,7 +212,8 @@
    "#4a1530",
    "#1f8a8a"
   ],
-  "font": "comic"
+  "font": "comic",
+  "topic": "care"
  },
  {
   "id": "e-bayhill",
@@ -218,7 +230,8 @@
    "#111111",
    "#e63946"
   ],
-  "font": "condensed"
+  "font": "condensed",
+  "topic": "trip"
  },
  {
   "id": "s-climb",
@@ -235,7 +248,8 @@
    "#2e2a4a",
    "#d9534f"
   ],
-  "font": "gill"
+  "font": "gill",
+  "topic": "trip"
  },
  {
   "id": "s-beanery",
@@ -252,7 +266,8 @@
    "#fff6e8",
    "#ff3fa4"
   ],
-  "font": "signpainter"
+  "font": "signpainter",
+  "topic": "drink"
  },
  {
   "id": "e-barista",
@@ -269,7 +284,8 @@
    "#1b1b1b",
    "#d62828"
   ],
-  "font": "copper"
+  "font": "copper",
+  "topic": "drink"
  },
  {
   "id": "s-woof",
@@ -286,7 +302,8 @@
    "#25362b",
    "#e0592a"
   ],
-  "font": "optima"
+  "font": "optima",
+  "topic": "care"
  },
  {
   "id": "s-brightline",
@@ -303,7 +320,8 @@
    "#0b2c4a",
    "#ff5d73"
   ],
-  "font": "hand"
+  "font": "hand",
+  "topic": "care"
  },
  {
   "id": "e-sourdough",
@@ -320,7 +338,8 @@
    "#3b2a20",
    "#c8553d"
   ],
-  "font": "bradley"
+  "font": "bradley",
+  "topic": "food"
  },
  {
   "id": "s-snooze",
@@ -337,7 +356,8 @@
    "#2a1a5e",
    "#ff7a45"
   ],
-  "font": "comic"
+  "font": "comic",
+  "topic": "home"
  },
  {
   "id": "s-oak",
@@ -354,7 +374,8 @@
    "#f6ecd2",
    "#ffb703"
   ],
-  "font": "didone"
+  "font": "didone",
+  "topic": "home"
  },
  {
   "id": "s-marine",
@@ -371,7 +392,8 @@
    "#1d1d1f",
    "#e4572e"
   ],
-  "font": "futura"
+  "font": "futura",
+  "topic": "style"
  },
  {
   "id": "e-quit",
@@ -388,7 +410,8 @@
    "#1b4332",
    "#e63946"
   ],
-  "font": "sans"
+  "font": "sans",
+  "topic": "home"
  },
  {
   "id": "s-hire",
@@ -405,7 +428,8 @@
    "#111111",
    "#e63946"
   ],
-  "font": "typewriter"
+  "font": "typewriter",
+  "topic": "work"
  },
  {
   "id": "s-scoop",
@@ -422,7 +446,8 @@
    "#06404a",
    "#fff3d6"
   ],
-  "font": "script"
+  "font": "script",
+  "topic": "food"
  },
  {
   "id": "s-spoke",
@@ -439,7 +464,8 @@
    "#fdf0d5",
    "#ff8a5b"
   ],
-  "font": "din"
+  "font": "din",
+  "topic": "bike"
  },
  {
   "id": "e-flea",
@@ -456,7 +482,8 @@
    "#14110f",
    "#d1362b"
   ],
-  "font": "mono"
+  "font": "mono",
+  "topic": "work"
  },
  {
   "id": "s-fiber",
@@ -473,7 +500,8 @@
    "#f4efe0",
    "#ff9f1c"
   ],
-  "font": "condensed"
+  "font": "condensed",
+  "topic": "work"
  },
  {
   "id": "s-realty",
@@ -490,7 +518,8 @@
    "#4a2c2a",
    "#2f7f79"
   ],
-  "font": "cochin"
+  "font": "cochin",
+  "topic": "home"
  },
  {
   "id": "s-ulocked",
@@ -507,7 +536,8 @@
    "#fff6e5",
    "#ffd23f"
   ],
-  "font": "black"
+  "font": "black",
+  "topic": "home"
  },
  {
   "id": "e-ocean",
@@ -524,7 +554,8 @@
    "#ffffff",
    "#ffb703"
   ],
-  "font": "futura"
+  "font": "futura",
+  "topic": "trip"
  },
  {
   "id": "s-shuttle",
@@ -541,7 +572,8 @@
    "#0d3b66",
    "#ee6c4d"
   ],
-  "font": "din"
+  "font": "din",
+  "topic": "work"
  },
  {
   "id": "s2-e-comedy",
@@ -558,7 +590,8 @@
    "#fff8e0",
    "#7cff6b"
   ],
-  "font": "script"
+  "font": "script",
+  "topic": "stage"
  },
  {
   "id": "s2-e-cablerace",
@@ -575,7 +608,8 @@
    "#3b1f0e",
    "#c8102e"
   ],
-  "font": "copper"
+  "font": "copper",
+  "topic": "show"
  },
  {
   "id": "s2-e-bikeswap",
@@ -592,7 +626,8 @@
    "#0b3d2e",
    "#f4a300"
   ],
-  "font": "rounded"
+  "font": "rounded",
+  "topic": "bike"
  },
  {
   "id": "s2-e-crit",
@@ -609,7 +644,8 @@
    "#fff8ee",
    "#14213d"
   ],
-  "font": "black"
+  "font": "black",
+  "topic": "bike"
  },
  {
   "id": "s2-e-taco",
@@ -626,7 +662,8 @@
    "#7a1f00",
    "#1b998b"
   ],
-  "font": "slab"
+  "font": "slab",
+  "topic": "food"
  },
  {
   "id": "s2-e-gallery",
@@ -643,7 +680,8 @@
    "#1a1a1a",
    "#c0392b"
   ],
-  "font": "futura"
+  "font": "futura",
+  "topic": "work"
  },
  {
   "id": "s2-e-wave",
@@ -660,7 +698,8 @@
    "#e8f6ff",
    "#ffb703"
   ],
-  "font": "condensed"
+  "font": "condensed",
+  "topic": "trip"
  },
  {
   "id": "s2-e-skate",
@@ -677,7 +716,8 @@
    "#111111",
    "#2ec4b6"
   ],
-  "font": "black"
+  "font": "black",
+  "topic": "trip"
  },
  {
   "id": "s2-e-seals",
@@ -694,7 +734,8 @@
    "#fdf0d5",
    "#e36414"
   ],
-  "font": "chalk"
+  "font": "chalk",
+  "topic": "trip"
  },
  {
   "id": "s2-e-robotslam",
@@ -711,7 +752,8 @@
    "#f2e9ff",
    "#39f3ff"
   ],
-  "font": "phosphate"
+  "font": "phosphate",
+  "topic": "work"
  },
  {
   "id": "s2-e-night",
@@ -728,7 +770,8 @@
    "#ffffff",
    "#ff7b2e"
   ],
-  "font": "party"
+  "font": "party",
+  "topic": "drink"
  },
  {
   "id": "s2-e-guitar",
@@ -745,7 +788,8 @@
    "#fff8f0",
    "#f1faee"
   ],
-  "font": "slab"
+  "font": "slab",
+  "topic": "stage"
  },
  {
   "id": "s2-hero1",
@@ -762,7 +806,8 @@
    "#f5f5f0",
    "#c9a24a"
   ],
-  "font": "didone"
+  "font": "didone",
+  "topic": "bike"
  },
  {
   "id": "s2-hero2",
@@ -779,7 +824,8 @@
    "#2b1b17",
    "#a8453c"
   ],
-  "font": "optima"
+  "font": "optima",
+  "topic": "style"
  },
  {
   "id": "s2-hero3",
@@ -796,7 +842,8 @@
    "#eaf2f8",
    "#00c2a8"
   ],
-  "font": "futura"
+  "font": "futura",
+  "topic": "work"
  },
  {
   "id": "s2-quote1",
@@ -813,7 +860,8 @@
    "#2a1608",
    "#d95d39"
   ],
-  "font": "serif"
+  "font": "serif",
+  "topic": "bike"
  },
  {
   "id": "s2-quote2",
@@ -830,7 +878,8 @@
    "#12322b",
    "#e07a1f"
   ],
-  "font": "cochin"
+  "font": "cochin",
+  "topic": "trip"
  },
  {
   "id": "s2-quote3",
@@ -847,7 +896,8 @@
    "#3b2300",
    "#c1121f"
   ],
-  "font": "bradley"
+  "font": "bradley",
+  "topic": "food"
  },
  {
   "id": "s2-photo1",
@@ -864,7 +914,8 @@
    "#0b2545",
    "#ef233c"
   ],
-  "font": "rounded"
+  "font": "rounded",
+  "topic": "trip"
  },
  {
   "id": "s2-photo2",
@@ -881,7 +932,8 @@
    "#0b2a8c",
    "#fff1d6"
   ],
-  "font": "party"
+  "font": "party",
+  "topic": "food"
  },
  {
   "id": "s2-photo3",
@@ -898,7 +950,8 @@
    "#2a3a0a",
    "#e76f51"
   ],
-  "font": "optima"
+  "font": "optima",
+  "topic": "food"
  },
  {
   "id": "s2-photo4",
@@ -915,7 +968,8 @@
    "#03045e",
    "#ff6b35"
   ],
-  "font": "slab"
+  "font": "slab",
+  "topic": "home"
  },
  {
   "id": "s2-type1",
@@ -932,7 +986,8 @@
    "#1a1a1a",
    "#d00000"
   ],
-  "font": "slab"
+  "font": "slab",
+  "topic": "home"
  },
  {
   "id": "s2-type2",
@@ -949,7 +1004,8 @@
    "#12355b",
    "#e63946"
   ],
-  "font": "phosphate"
+  "font": "phosphate",
+  "topic": "bike"
  },
  {
   "id": "s2-type3",
@@ -966,7 +1022,8 @@
    "#242423",
    "#1982c4"
   ],
-  "font": "condensed"
+  "font": "condensed",
+  "topic": "care"
  },
  {
   "id": "s2-min1",
@@ -983,7 +1040,8 @@
    "#2d2a26",
    "#7f9172"
   ],
-  "font": "serif"
+  "font": "serif",
+  "topic": "drink"
  },
  {
   "id": "s2-min2",
@@ -1000,7 +1058,8 @@
    "#f4f4f4",
    "#ffd60a"
   ],
-  "font": "gill"
+  "font": "gill",
+  "topic": "home"
  },
  {
   "id": "s2-min3",
@@ -1017,7 +1076,8 @@
    "#283618",
    "#bc6c25"
   ],
-  "font": "din"
+  "font": "din",
+  "topic": "home"
  },
  {
   "id": "s2-split1",
@@ -1034,7 +1094,8 @@
    "#3d1c18",
    "#1d7874"
   ],
-  "font": "clarendon"
+  "font": "clarendon",
+  "topic": "food"
  },
  {
   "id": "s2-split2",
@@ -1051,7 +1112,8 @@
    "#0a2e0c",
    "#ff6d00"
   ],
-  "font": "rounded"
+  "font": "rounded",
+  "topic": "bike"
  },
  {
   "id": "s2-split3",
@@ -1068,7 +1130,8 @@
    "#3a1f00",
    "#4361ee"
   ],
-  "font": "sans"
+  "font": "sans",
+  "topic": "home"
  },
  {
   "id": "w-vibe",
@@ -1085,7 +1148,8 @@
    "#2b1d4a",
    "#ff5e5b"
   ],
-  "font": "black"
+  "font": "black",
+  "topic": "work"
  },
  {
   "id": "w-lake",
@@ -1102,7 +1166,8 @@
    "#fdf0d5",
    "#ff8a5b"
   ],
-  "font": "din"
+  "font": "din",
+  "topic": "food"
  },
  {
   "id": "w-ted",
@@ -1119,7 +1184,8 @@
    "#111111",
    "#e63946"
   ],
-  "font": "clarendon"
+  "font": "clarendon",
+  "topic": "work"
  },
  {
   "id": "w-snooze",
@@ -1136,7 +1202,8 @@
    "#f5f1e6",
    "#8ee3d8"
   ],
-  "font": "optima"
+  "font": "optima",
+  "topic": "home"
  },
  {
   "id": "w-burrito",
@@ -1153,7 +1220,8 @@
    "#7a0f23",
    "#2a9d8f"
   ],
-  "font": "rounded"
+  "font": "rounded",
+  "topic": "food"
  },
  {
   "id": "w-psa",
@@ -1170,7 +1238,8 @@
    "#1b4332",
    "#e63946"
   ],
-  "font": "condensed"
+  "font": "condensed",
+  "topic": "civic"
  },
  {
   "id": "w-overseer",
@@ -1187,7 +1256,8 @@
    "#e8fff0",
    "#39f3ff"
   ],
-  "font": "mono"
+  "font": "mono",
+  "topic": "work"
  },
  {
   "id": "w-kombu",
@@ -1204,7 +1274,8 @@
    "#36443a",
    "#d97b29"
   ],
-  "font": "herculanum"
+  "font": "herculanum",
+  "topic": "drink"
  },
  {
   "id": "w-pivot",
@@ -1221,7 +1292,8 @@
    "#14110f",
    "#e63946"
   ],
-  "font": "party"
+  "font": "party",
+  "topic": "work"
  },
  {
   "id": "w-quake",
@@ -1238,7 +1310,8 @@
    "#111111",
    "#e63946"
   ],
-  "font": "din"
+  "font": "din",
+  "topic": "home"
  },
  {
   "id": "w-nook",
@@ -1255,7 +1328,8 @@
    "#12214a",
    "#ff5e5b"
   ],
-  "font": "black"
+  "font": "black",
+  "topic": "work"
  },
  {
   "id": "w-drip",
@@ -1272,7 +1346,8 @@
    "#4a1d12",
    "#0f7c8a"
   ],
-  "font": "comic"
+  "font": "comic",
+  "topic": "drink"
  },
  {
   "id": "w2-photo1",
@@ -1289,7 +1364,8 @@
    "#f4f1e6",
    "#ffb703"
   ],
-  "font": "gill"
+  "font": "gill",
+  "topic": "food"
  },
  {
   "id": "w2-photo2",
@@ -1306,7 +1382,8 @@
    "#3b2a20",
    "#c8553d"
   ],
-  "font": "copper"
+  "font": "copper",
+  "topic": "food"
  },
  {
   "id": "w2-type1",
@@ -1323,7 +1400,8 @@
    "#e9f5ff",
    "#5eead4"
   ],
-  "font": "typewriter"
+  "font": "typewriter",
+  "topic": "work"
  },
  {
   "id": "w2-type2",
@@ -1340,7 +1418,8 @@
    "#111111",
    "#d00000"
   ],
-  "font": "clarendon"
+  "font": "clarendon",
+  "topic": "bike"
  },
  {
   "id": "w2-min1",
@@ -1357,7 +1436,8 @@
    "#212529",
    "#ff6b35"
   ],
-  "font": "din"
+  "font": "din",
+  "topic": "work"
  },
  {
   "id": "w2-min2",
@@ -1374,7 +1454,8 @@
    "#14110f",
    "#e63946"
   ],
-  "font": "typewriter"
+  "font": "typewriter",
+  "topic": "food"
  },
  {
   "id": "w2-split1",
@@ -1391,7 +1472,8 @@
    "#03045e",
    "#ff5d8f"
   ],
-  "font": "sans"
+  "font": "sans",
+  "topic": "home"
  },
  {
   "id": "w2-split2",
@@ -1408,7 +1490,8 @@
    "#14213d",
    "#e76f51"
   ],
-  "font": "copper"
+  "font": "copper",
+  "topic": "drink"
  },
  {
   "id": "w2-hero1",
@@ -1425,7 +1508,8 @@
    "#f1faee",
    "#ffd166"
   ],
-  "font": "black"
+  "font": "black",
+  "topic": "bike"
  },
  {
   "id": "w2-hero2",
@@ -1442,7 +1526,8 @@
    "#3a0d0d",
    "#bc4749"
   ],
-  "font": "bradley"
+  "font": "bradley",
+  "topic": "show"
  },
  {
   "id": "w2-quote1",
@@ -1459,7 +1544,8 @@
    "#2b2d42",
    "#ef233c"
   ],
-  "font": "cochin"
+  "font": "cochin",
+  "topic": "food"
  },
  {
   "id": "w2-quote2",
@@ -1476,7 +1562,8 @@
    "#1b3a4b",
    "#ff7f51"
   ],
-  "font": "serif"
+  "font": "serif",
+  "topic": "care"
  },
  {
   "id": "fs-cat",
@@ -1493,7 +1580,8 @@
    "#1d1d1d",
    "#d62839"
   ],
-  "font": "hand"
+  "font": "hand",
+  "topic": "care"
  },
  {
   "id": "fs-band",
@@ -1510,7 +1598,8 @@
    "#2a1a2e",
    "#c2185b"
   ],
-  "font": "typewriter"
+  "font": "typewriter",
+  "topic": "stage"
  },
  {
   "id": "fs-room",
@@ -1527,7 +1616,8 @@
    "#0d2a44",
    "#e4572e"
   ],
-  "font": "mono"
+  "font": "mono",
+  "topic": "stage"
  },
  {
   "id": "fs-bike",
@@ -1544,7 +1634,8 @@
    "#1c3a6e",
    "#d6336c"
   ],
-  "font": "hand"
+  "font": "hand",
+  "topic": "bike"
  },
  {
   "id": "fs-synth",
@@ -1561,7 +1652,8 @@
    "#111111",
    "#e63946"
   ],
-  "font": "typewriter"
+  "font": "typewriter",
+  "topic": "stage"
  },
  {
   "id": "fs-roomie",
@@ -1578,7 +1670,8 @@
    "#2f6b3a",
    "#c0392b"
   ],
-  "font": "comic"
+  "font": "comic",
+  "topic": "home"
  },
  {
   "id": "fs-couch",
@@ -1595,7 +1688,8 @@
    "#7a2a8c",
    "#e4572e"
   ],
-  "font": "rounded"
+  "font": "rounded",
+  "topic": "home"
  },
  {
   "id": "fs-barter",
@@ -1612,7 +1706,8 @@
    "#7a1212",
    "#1f7a4d"
   ],
-  "font": "chalk"
+  "font": "chalk",
+  "topic": "food"
  },
  {
   "id": "fs-taichi",
@@ -1629,7 +1724,8 @@
    "#143a22",
    "#e4572e"
   ],
-  "font": "hand"
+  "font": "hand",
+  "topic": "work"
  },
  {
   "id": "fs-dog",
@@ -1646,7 +1742,8 @@
    "#8a1c1c",
    "#1c6e8c"
   ],
-  "font": "slab"
+  "font": "slab",
+  "topic": "care"
  },
  {
   "id": "fs-scooter",
@@ -1663,7 +1760,8 @@
    "#274b8f",
    "#c0392b"
   ],
-  "font": "hand"
+  "font": "hand",
+  "topic": "bike"
  },
  {
   "id": "fs-bowl",
@@ -1680,7 +1778,8 @@
    "#0a2a5a",
    "#e07a1f"
   ],
-  "font": "gill"
+  "font": "gill",
+  "topic": "home"
  },
  {
   "id": "fs-poem",
@@ -1697,7 +1796,8 @@
    "#111111",
    "#2a9d8f"
   ],
-  "font": "party"
+  "font": "party",
+  "topic": "stage"
  },
  {
   "id": "fs-python",
@@ -1714,7 +1814,8 @@
    "#1d5a3a",
    "#d6336c"
   ],
-  "font": "rounded"
+  "font": "rounded",
+  "topic": "work"
  },
  {
   "id": "fs-parking",
@@ -1731,7 +1832,8 @@
    "#3a1a08",
    "#c03221"
   ],
-  "font": "rounded"
+  "font": "rounded",
+  "topic": "home"
  },
  {
   "id": "fs-stoop",
@@ -1748,7 +1850,8 @@
    "#2a2a2a",
    "#d1362b"
   ],
-  "font": "condensed"
+  "font": "condensed",
+  "topic": "work"
  },
  {
   "id": "fs2-t1",
@@ -1765,7 +1868,8 @@
    "#2a3a10",
    "#e63946"
   ],
-  "font": "hand"
+  "font": "hand",
+  "topic": "work"
  },
  {
   "id": "fs2-t2",
@@ -1782,7 +1886,8 @@
    "#12284c",
    "#e4572e"
   ],
-  "font": "din"
+  "font": "din",
+  "topic": "home"
  },
  {
   "id": "fs2-t3",
@@ -1799,7 +1904,8 @@
    "#5a0f1f",
    "#0f766e"
   ],
-  "font": "cochin"
+  "font": "cochin",
+  "topic": "work"
  },
  {
   "id": "fs2-t4",
@@ -1816,7 +1922,8 @@
    "#12372a",
    "#e4572e"
   ],
-  "font": "futura"
+  "font": "futura",
+  "topic": "work"
  },
  {
   "id": "fs2-t5",
@@ -1833,7 +1940,8 @@
    "#3b0a2a",
    "#0a9396"
   ],
-  "font": "comic"
+  "font": "comic",
+  "topic": "trip"
  },
  {
   "id": "fs2-t6",
@@ -1850,7 +1958,8 @@
    "#222222",
    "#c1121f"
   ],
-  "font": "black"
+  "font": "black",
+  "topic": "stage"
  },
  {
   "id": "fs2-t7",
@@ -1867,7 +1976,8 @@
    "#7a1f00",
    "#1b998b"
   ],
-  "font": "party"
+  "font": "party",
+  "topic": "food"
  },
  {
   "id": "fs2-t8",
@@ -1884,7 +1994,8 @@
    "#0b2545",
    "#ef233c"
   ],
-  "font": "clarendon"
+  "font": "clarendon",
+  "topic": "trip"
  },
  {
   "id": "fs2-g1",
@@ -1901,7 +2012,8 @@
    "#111111",
    "#ffffff"
   ],
-  "font": "black"
+  "font": "black",
+  "topic": "stage"
  },
  {
   "id": "fs2-g2",
@@ -1918,7 +2030,8 @@
    "#111111",
    "#e0006f"
   ],
-  "font": "condensed"
+  "font": "condensed",
+  "topic": "home"
  },
  {
   "id": "fs2-g3",
@@ -1935,7 +2048,8 @@
    "#111111",
    "#0066ff"
   ],
-  "font": "phosphate"
+  "font": "phosphate",
+  "topic": "home"
  },
  {
   "id": "fs2-g4",
@@ -1952,7 +2066,8 @@
    "#111111",
    "#7a0019"
   ],
-  "font": "herculanum"
+  "font": "herculanum",
+  "topic": "bike"
  },
  {
   "id": "fs2-g5",
@@ -1969,7 +2084,8 @@
    "#111111",
    "#ff3d00"
   ],
-  "font": "party"
+  "font": "party",
+  "topic": "stage"
  },
  {
   "id": "fs2-g6",
@@ -1986,7 +2102,8 @@
    "#1a1a1a",
    "#d6336c"
   ],
-  "font": "hand"
+  "font": "hand",
+  "topic": "trip"
  },
  {
   "id": "fs2-g7",
@@ -2003,7 +2120,8 @@
    "#111111",
    "#7b2cbf"
   ],
-  "font": "mono"
+  "font": "mono",
+  "topic": "work"
  },
  {
   "id": "fs2-g8",
@@ -2020,7 +2138,8 @@
    "#1a0033",
    "#ffee00"
   ],
-  "font": "futura"
+  "font": "futura",
+  "topic": "show"
  },
  {
   "id": "fs2-g9",
@@ -2037,7 +2156,8 @@
    "#111111",
    "#ff006e"
   ],
-  "font": "black"
+  "font": "black",
+  "topic": "work"
  },
  {
   "id": "fs2-g10",
@@ -2054,7 +2174,8 @@
    "#111111",
    "#0066ff"
   ],
-  "font": "slab"
+  "font": "slab",
+  "topic": "trip"
  },
  {
   "id": "fs2-g11",
@@ -2071,7 +2192,8 @@
    "#1b3a00",
    "#ff3d00"
   ],
-  "font": "rounded"
+  "font": "rounded",
+  "topic": "food"
  },
  {
   "id": "fs2-g12",
@@ -2088,7 +2210,8 @@
    "#2b1a12",
    "#1e6091"
   ],
-  "font": "typewriter"
+  "font": "typewriter",
+  "topic": "stage"
  },
  {
   "id": "fs2-g13",
@@ -2105,7 +2228,8 @@
    "#111111",
    "#d90429"
   ],
-  "font": "condensed"
+  "font": "condensed",
+  "topic": "bike"
  },
  {
   "id": "fs2-g14",
@@ -2122,7 +2246,8 @@
    "#111111",
    "#ff2e93"
   ],
-  "font": "phosphate"
+  "font": "phosphate",
+  "topic": "food"
  },
  {
   "id": "fs2-l1",
@@ -2139,7 +2264,8 @@
    "#111111",
    "#d00000"
   ],
-  "font": "black"
+  "font": "black",
+  "topic": "care"
  },
  {
   "id": "fs2-l2",
@@ -2156,7 +2282,8 @@
    "#111111",
    "#e63946"
   ],
-  "font": "condensed"
+  "font": "condensed",
+  "topic": "bike"
  },
  {
   "id": "fs2-l3",
@@ -2173,7 +2300,8 @@
    "#3a0d0d",
    "#bb3e03"
   ],
-  "font": "typewriter"
+  "font": "typewriter",
+  "topic": "work"
  },
  {
   "id": "fs2-l4",
@@ -2190,7 +2318,8 @@
    "#111111",
    "#bc4749"
   ],
-  "font": "hand"
+  "font": "hand",
+  "topic": "care"
  },
  {
   "id": "fs2-l5",
@@ -2207,7 +2336,8 @@
    "#111111",
    "#3d5a80"
   ],
-  "font": "signpainter"
+  "font": "signpainter",
+  "topic": "home"
  },
  {
   "id": "fs2-l6",
@@ -2224,7 +2354,8 @@
    "#111111",
    "#c9184a"
   ],
-  "font": "party"
+  "font": "party",
+  "topic": "work"
  },
  {
   "id": "fs2-l7",
@@ -2241,7 +2372,8 @@
    "#111111",
    "#d00000"
   ],
-  "font": "comic"
+  "font": "comic",
+  "topic": "home"
  },
  {
   "id": "fs2-l8",
@@ -2258,7 +2390,8 @@
    "#111111",
    "#c1121f"
   ],
-  "font": "din"
+  "font": "din",
+  "topic": "bike"
  },
  {
   "id": "fs2-l9",
@@ -2275,7 +2408,8 @@
    "#111111",
    "#1d3557"
   ],
-  "font": "chalk"
+  "font": "chalk",
+  "topic": "work"
  },
  {
   "id": "fs2-l10",
@@ -2292,7 +2426,8 @@
    "#111111",
    "#ff6b35"
   ],
-  "font": "rounded"
+  "font": "rounded",
+  "topic": "trip"
  },
  {
   "id": "fs2-l11",
@@ -2309,7 +2444,8 @@
    "#111111",
    "#9d0208"
   ],
-  "font": "black"
+  "font": "black",
+  "topic": "home"
  },
  {
   "id": "fs2-l12",
@@ -2326,7 +2462,8 @@
    "#111111",
    "#e63946"
   ],
-  "font": "hand"
+  "font": "hand",
+  "topic": "trip"
  },
  {
   "id": "fs2-n1",
@@ -2343,7 +2480,8 @@
    "#111111",
    "#2a6f4f"
   ],
-  "font": "typewriter"
+  "font": "typewriter",
+  "topic": "civic"
  },
  {
   "id": "fs2-n2",
@@ -2360,7 +2498,8 @@
    "#111111",
    "#c0392b"
   ],
-  "font": "mono"
+  "font": "mono",
+  "topic": "home"
  },
  {
   "id": "fs2-n3",
@@ -2377,7 +2516,8 @@
    "#14102a",
    "#6b46c1"
   ],
-  "font": "typewriter"
+  "font": "typewriter",
+  "topic": "home"
  },
  {
   "id": "fs2-n4",
@@ -2394,7 +2534,8 @@
    "#a23b72",
    "#2a6f4f"
   ],
-  "font": "hand"
+  "font": "hand",
+  "topic": "care"
  },
  {
   "id": "fs2-n5",
@@ -2411,7 +2552,8 @@
    "#2b1a0a",
    "#bb3e03"
   ],
-  "font": "mono"
+  "font": "mono",
+  "topic": "stage"
  },
  {
   "id": "fs2-n6",
@@ -2428,7 +2570,8 @@
    "#13294b",
    "#c0392b"
   ],
-  "font": "typewriter"
+  "font": "typewriter",
+  "topic": "bike"
  },
  {
   "id": "fs2-n7",
@@ -2445,7 +2588,8 @@
    "#0c1f3a",
    "#1e6091"
   ],
-  "font": "typewriter"
+  "font": "typewriter",
+  "topic": "civic"
  },
  {
   "id": "fs2-n8",
@@ -2462,7 +2606,8 @@
    "#2a0f18",
    "#c9184a"
   ],
-  "font": "mono"
+  "font": "mono",
+  "topic": "civic"
  },
  {
   "id": "fs2-n9",
@@ -2479,7 +2624,8 @@
    "#154a3a",
    "#e4572e"
   ],
-  "font": "comic"
+  "font": "comic",
+  "topic": "work"
  },
  {
   "id": "fs2-n10",
@@ -2496,7 +2642,8 @@
    "#1d2a0a",
    "#4d7c0f"
   ],
-  "font": "typewriter"
+  "font": "typewriter",
+  "topic": "civic"
  },
  {
   "id": "fs2-n11",
@@ -2513,7 +2660,8 @@
    "#111111",
    "#a23b72"
   ],
-  "font": "mono"
+  "font": "mono",
+  "topic": "home"
  },
  {
   "id": "fs2-n12",
@@ -2530,7 +2678,8 @@
    "#111111",
    "#d00000"
   ],
-  "font": "typewriter"
+  "font": "typewriter",
+  "topic": "civic"
  },
  {
   "id": "fs2-n13",
@@ -2547,7 +2696,8 @@
    "#14290f",
    "#2a9d4f"
   ],
-  "font": "mono"
+  "font": "mono",
+  "topic": "civic"
  },
  {
   "id": "fs2-n14",
@@ -2564,6 +2714,786 @@
    "#111111",
    "#bb3e03"
   ],
-  "font": "typewriter"
+  "font": "typewriter",
+  "topic": "home"
+ },
+ {
+  "id": "n-po-perfume",
+  "family": "portrait",
+  "kind": "product",
+  "layout": "photo",
+  "brand": "MAISON KARL",
+  "headline": "Eau de Karl.",
+  "sub": "Top notes of fog. Base notes of more fog.",
+  "small": "3.4 oz · visibility 40 ft",
+  "art": "star",
+  "palette": [
+   "#f6efe0",
+   "#1b1b1e",
+   "#e2552c"
+  ],
+  "font": "serif",
+  "topic": "style",
+  "photo": "po_perfume_0"
+ },
+ {
+  "id": "n-po-opera",
+  "family": "portrait",
+  "kind": "event",
+  "layout": "photo",
+  "brand": "FOGHORN HALL",
+  "headline": "The Stairs",
+  "sub": "An opera in four flights.",
+  "small": "Bring water",
+  "art": "star",
+  "palette": [
+   "#fdf6e3",
+   "#14213d",
+   "#f2b134"
+  ],
+  "font": "didone",
+  "topic": "stage",
+  "photo": "po_opera_0"
+ },
+ {
+  "id": "n-po-jazz",
+  "family": "portrait",
+  "kind": "event",
+  "layout": "photo",
+  "brand": "THE LEANING BAR",
+  "headline": "Jazz on a 24% Grade",
+  "sub": "The bass rolled away twice.",
+  "small": "SUN 8 PM",
+  "art": "star",
+  "palette": [
+   "#ffffff",
+   "#20302a",
+   "#d94f70"
+  ],
+  "font": "futura",
+  "topic": "stage",
+  "photo": "po_jazz_0"
+ },
+ {
+  "id": "n-po-expo",
+  "family": "portrait",
+  "kind": "event",
+  "layout": "photo",
+  "brand": "THE THIN WALL GALLERY",
+  "headline": "Lemons, Mostly",
+  "sub": "Forty years of not painting anything else.",
+  "small": "Closed Mondays",
+  "art": "star",
+  "palette": [
+   "#f3ead7",
+   "#2a1a12",
+   "#3f8f8b"
+  ],
+  "font": "cochin",
+  "topic": "show",
+  "photo": "po_expo_0"
+ },
+ {
+  "id": "n-po-expo2",
+  "family": "portrait",
+  "kind": "event",
+  "layout": "photo",
+  "brand": "MUSEUM OF LARGE HEADS",
+  "headline": "The Rest of the Horse",
+  "sub": "Still being looked for.",
+  "small": "Free on Tuesdays",
+  "art": "star",
+  "palette": [
+   "#f6efe0",
+   "#1b1b1e",
+   "#e2552c"
+  ],
+  "font": "optima",
+  "topic": "show",
+  "photo": "po_expo2_0"
+ },
+ {
+  "id": "n-po-film1",
+  "family": "portrait",
+  "kind": "event",
+  "layout": "photo",
+  "brand": "OUTER AVENUES FILMS",
+  "headline": "Free Parking",
+  "sub": "One man found it. He can never leave.",
+  "small": "IN THEATERS",
+  "art": "star",
+  "palette": [
+   "#fdf6e3",
+   "#14213d",
+   "#f2b134"
+  ],
+  "font": "gill",
+  "topic": "show",
+  "photo": "po_film1_0"
+ },
+ {
+  "id": "n-po-film2",
+  "family": "portrait",
+  "kind": "event",
+  "layout": "photo",
+  "brand": "OUTER AVENUES FILMS",
+  "headline": "The Upstairs Neighbor",
+  "sub": "He vacuums at midnight.",
+  "small": "RATED L FOR LOUD",
+  "art": "star",
+  "palette": [
+   "#ffffff",
+   "#20302a",
+   "#d94f70"
+  ],
+  "font": "condensed",
+  "topic": "show",
+  "photo": "po_film2_0"
+ },
+ {
+  "id": "n-po-film3",
+  "family": "portrait",
+  "kind": "event",
+  "layout": "photo",
+  "brand": "PADDLE PICTURES",
+  "headline": "Fox & Hedgehog Row Home",
+  "sub": "Neither brought a map.",
+  "small": "ALL AGES",
+  "art": "star",
+  "palette": [
+   "#f3ead7",
+   "#2a1a12",
+   "#3f8f8b"
+  ],
+  "font": "rounded",
+  "topic": "show",
+  "photo": "po_film3_0"
+ },
+ {
+  "id": "n-po-circus",
+  "family": "portrait",
+  "kind": "event",
+  "layout": "photo",
+  "brand": "THE UPHILL CIRCUS",
+  "headline": "The Uphill Circus",
+  "sub": "Everything rolls to the left.",
+  "small": "TWO SHOWS DAILY",
+  "art": "star",
+  "palette": [
+   "#f6efe0",
+   "#1b1b1e",
+   "#e2552c"
+  ],
+  "font": "clarendon",
+  "topic": "stage",
+  "photo": "po_circus_0"
+ },
+ {
+  "id": "n-po-ballet",
+  "family": "portrait",
+  "kind": "event",
+  "layout": "photo",
+  "brand": "BAY WIND BALLET",
+  "headline": "Laundry Day",
+  "sub": "A dance for forty sheets and one breeze.",
+  "small": "SPRING SEASON",
+  "art": "star",
+  "palette": [
+   "#fdf6e3",
+   "#14213d",
+   "#f2b134"
+  ],
+  "font": "didone",
+  "topic": "stage",
+  "photo": "po_ballet_0"
+ },
+ {
+  "id": "n-po-train",
+  "family": "portrait",
+  "kind": "product",
+  "layout": "photo",
+  "brand": "SLOW RAIL CO.",
+  "headline": "Get There Eventually",
+  "sub": "The view is the point. It has to be.",
+  "small": "Snack car: maybe",
+  "art": "star",
+  "palette": [
+   "#ffffff",
+   "#20302a",
+   "#d94f70"
+  ],
+  "font": "futura",
+  "topic": "trip",
+  "photo": "po_train_0"
+ },
+ {
+  "id": "n-po-sea",
+  "family": "portrait",
+  "kind": "service",
+  "layout": "photo",
+  "brand": "FARAWAY & DAUGHTERS",
+  "headline": "Somewhere With a Summer",
+  "sub": "Pack the shorts you never wear here.",
+  "small": "From $389",
+  "art": "star",
+  "palette": [
+   "#f3ead7",
+   "#2a1a12",
+   "#3f8f8b"
+  ],
+  "font": "futura",
+  "topic": "trip",
+  "photo": "po_sea_0"
+ },
+ {
+  "id": "n-po-coffee",
+  "family": "portrait",
+  "kind": "product",
+  "layout": "photo",
+  "brand": "LEVEL GROUNDS",
+  "headline": "The only flat white in town.",
+  "sub": "",
+  "small": "Everything else is on a hill",
+  "art": "star",
+  "palette": [
+   "#f6efe0",
+   "#1b1b1e",
+   "#e2552c"
+  ],
+  "font": "sans",
+  "topic": "drink",
+  "photo": "po_coffee_0"
+ },
+ {
+  "id": "n-po-chocolate",
+  "family": "portrait",
+  "kind": "product",
+  "layout": "photo",
+  "brand": "SECOND SHELF CHOCOLATE",
+  "headline": "84% Dark. 16% Regret.",
+  "sub": "",
+  "small": "Hide it behind the oatmeal",
+  "art": "star",
+  "palette": [
+   "#fdf6e3",
+   "#14213d",
+   "#f2b134"
+  ],
+  "font": "serif",
+  "topic": "food",
+  "photo": "po_chocolate_0"
+ },
+ {
+  "id": "n-po-yoghurt",
+  "family": "portrait",
+  "kind": "product",
+  "layout": "photo",
+  "brand": "MOO POINT",
+  "headline": "More culture than your weekend.",
+  "sub": "",
+  "small": "Live, active, better rested than you",
+  "art": "star",
+  "palette": [
+   "#ffffff",
+   "#20302a",
+   "#d94f70"
+  ],
+  "font": "rounded",
+  "topic": "food",
+  "photo": "po_yoghurt_0"
+ },
+ {
+  "id": "n-po-cheese",
+  "family": "portrait",
+  "kind": "product",
+  "layout": "photo",
+  "brand": "THE RIND",
+  "headline": "Older Than Your Startup",
+  "sub": "Aged 24 months. Still profitable.",
+  "small": "Cut to order",
+  "art": "star",
+  "palette": [
+   "#f3ead7",
+   "#2a1a12",
+   "#3f8f8b"
+  ],
+  "font": "slab",
+  "topic": "food",
+  "photo": "po_cheese_0"
+ },
+ {
+  "id": "n-po-watch",
+  "family": "portrait",
+  "kind": "product",
+  "layout": "photo",
+  "brand": "FIVE MINUTES LATE",
+  "headline": "It's always the bus's fault.",
+  "sub": "",
+  "small": "Water resistant · excuse resistant",
+  "art": "star",
+  "palette": [
+   "#f6efe0",
+   "#1b1b1e",
+   "#e2552c"
+  ],
+  "font": "optima",
+  "topic": "style",
+  "photo": "po_watch_0"
+ },
+ {
+  "id": "n-po-sneaker",
+  "family": "portrait",
+  "kind": "product",
+  "layout": "photo",
+  "brand": "UPHILL",
+  "headline": "Down Is Also Exercise",
+  "sub": "",
+  "small": "Two soles, no brakes",
+  "art": "star",
+  "palette": [
+   "#fdf6e3",
+   "#14213d",
+   "#f2b134"
+  ],
+  "font": "condensed",
+  "topic": "style",
+  "photo": "po_sneaker_0"
+ },
+ {
+  "id": "n-po-bag",
+  "family": "portrait",
+  "kind": "product",
+  "layout": "photo",
+  "brand": "CARRYALL & CO.",
+  "headline": "Fits a baguette and three jackets.",
+  "sub": "",
+  "small": "One for each neighborhood",
+  "art": "star",
+  "palette": [
+   "#ffffff",
+   "#20302a",
+   "#d94f70"
+  ],
+  "font": "didone",
+  "topic": "style",
+  "photo": "po_bag_0"
+ },
+ {
+  "id": "n-po-phone",
+  "family": "portrait",
+  "kind": "product",
+  "layout": "photo",
+  "brand": "GLIMMER",
+  "headline": "Now even thinner than your patience.",
+  "sub": "",
+  "small": "Battery sold separately from reality",
+  "art": "star",
+  "palette": [
+   "#f3ead7",
+   "#2a1a12",
+   "#3f8f8b"
+  ],
+  "font": "sans",
+  "topic": "work",
+  "photo": "po_phone_0"
+ },
+ {
+  "id": "n-po-bike",
+  "family": "portrait",
+  "kind": "civic",
+  "layout": "photo",
+  "brand": "YELLOW WALL CYCLES",
+  "headline": "Leave the car. It was double-parked anyway.",
+  "sub": "",
+  "small": "Rentals by the hour or the hill",
+  "art": "star",
+  "palette": [
+   "#f6efe0",
+   "#1b1b1e",
+   "#e2552c"
+  ],
+  "font": "gill",
+  "topic": "bike",
+  "photo": "po_bike_0"
+ },
+ {
+  "id": "n-po-garden",
+  "family": "portrait",
+  "kind": "event",
+  "layout": "photo",
+  "brand": "SUNSET GARDEN SHOW",
+  "headline": "Things That Grew Anyway",
+  "sub": "In sand. In fog. In spite.",
+  "small": "THIS WEEKEND",
+  "art": "star",
+  "palette": [
+   "#fdf6e3",
+   "#14213d",
+   "#f2b134"
+  ],
+  "font": "cochin",
+  "topic": "show",
+  "photo": "po_garden_0"
+ },
+ {
+  "id": "n-po-theatre",
+  "family": "portrait",
+  "kind": "event",
+  "layout": "photo",
+  "brand": "THE LAST ROW",
+  "headline": "Two Chairs, One Outlet",
+  "sub": "A drama for laptop owners.",
+  "small": "90 min, no charger",
+  "art": "star",
+  "palette": [
+   "#ffffff",
+   "#20302a",
+   "#d94f70"
+  ],
+  "font": "typewriter",
+  "topic": "stage",
+  "photo": "po_theatre_0"
+ },
+ {
+  "id": "n-po-book",
+  "family": "portrait",
+  "kind": "event",
+  "layout": "photo",
+  "brand": "PIER BOOK FAIR",
+  "headline": "Read It Before It Sinks",
+  "sub": "Three hundred stalls. Two dry.",
+  "small": "SAT & SUN",
+  "art": "star",
+  "palette": [
+   "#f3ead7",
+   "#2a1a12",
+   "#3f8f8b"
+  ],
+  "font": "serif",
+  "topic": "show",
+  "photo": "po_book_0"
+ },
+ {
+  "id": "n-wp-band-0",
+  "family": "portrait",
+  "kind": "event",
+  "layout": "photo",
+  "brand": "THE LOOSE BOLT",
+  "headline": "NOISE COMPLAINT",
+  "sub": "with THE NEIGHBORS and FINAL NOTICE",
+  "small": "FRI · DOORS WHENEVER",
+  "art": "star",
+  "palette": [
+   "#f6efe0",
+   "#1b1b1e",
+   "#e2552c"
+  ],
+  "font": "black",
+  "topic": "stage",
+  "photo": "wp_band_0"
+ },
+ {
+  "id": "n-wp-abstract-1",
+  "family": "portrait",
+  "kind": "event",
+  "layout": "photo",
+  "brand": "FACES YOU KNOW",
+  "headline": "You Look Familiar",
+  "sub": "A show of strangers.",
+  "small": "MISSION ROW LOT",
+  "art": "star",
+  "palette": [
+   "#fdf6e3",
+   "#14213d",
+   "#f2b134"
+  ],
+  "font": "phosphate",
+  "topic": "show",
+  "photo": "wp_abstract_1"
+ },
+ {
+  "id": "n-wp-wood-1",
+  "family": "portrait",
+  "kind": "event",
+  "layout": "photo",
+  "brand": "HILL PRINT FAIR",
+  "headline": "All Hills. No Valleys.",
+  "sub": "Printed by hand, carried up by foot.",
+  "small": "SUNDAY",
+  "art": "star",
+  "palette": [
+   "#ffffff",
+   "#20302a",
+   "#d94f70"
+  ],
+  "font": "clarendon",
+  "topic": "trip",
+  "photo": "wp_wood_1"
+ },
+ {
+  "id": "n-bb-road-1",
+  "family": "wide",
+  "kind": "product",
+  "layout": "photo",
+  "brand": "AMPERSAND MOTORS",
+  "headline": "0 to brunch in 40 minutes.",
+  "sub": "All electric. Mostly downhill.",
+  "small": "",
+  "art": "star",
+  "palette": [
+   "#f3ead7",
+   "#2a1a12",
+   "#3f8f8b"
+  ],
+  "font": "sans",
+  "topic": "trip",
+  "photo": "bb_road_1"
+ },
+ {
+  "id": "n-bb-road-0",
+  "family": "wide",
+  "kind": "product",
+  "layout": "photo",
+  "brand": "GLIDEWAY",
+  "headline": "Range: Reno. Mood: Tahoe.",
+  "sub": "",
+  "small": "",
+  "art": "star",
+  "palette": [
+   "#f6efe0",
+   "#1b1b1e",
+   "#e2552c"
+  ],
+  "font": "futura",
+  "topic": "trip",
+  "photo": "bb_road_0"
+ },
+ {
+  "id": "n-bb-burger-0",
+  "family": "wide",
+  "kind": "product",
+  "layout": "photo",
+  "brand": "BIG SORRY BURGERS",
+  "headline": "Sorry, Salad.",
+  "sub": "",
+  "small": "",
+  "art": "star",
+  "palette": [
+   "#fdf6e3",
+   "#14213d",
+   "#f2b134"
+  ],
+  "font": "black",
+  "topic": "food",
+  "photo": "bb_burger_0"
+ },
+ {
+  "id": "n-bb-burger-1",
+  "family": "wide",
+  "kind": "product",
+  "layout": "photo",
+  "brand": "TWO HANDS DINER",
+  "headline": "Unhinge your jaw. Then your schedule.",
+  "sub": "",
+  "small": "",
+  "art": "star",
+  "palette": [
+   "#ffffff",
+   "#20302a",
+   "#d94f70"
+  ],
+  "font": "clarendon",
+  "topic": "food",
+  "photo": "bb_burger_1"
+ },
+ {
+  "id": "n-bb-juice-1",
+  "family": "wide",
+  "kind": "product",
+  "layout": "photo",
+  "brand": "SQUINT JUICE",
+  "headline": "Drink your sunshine. The sky is busy.",
+  "sub": "",
+  "small": "",
+  "art": "star",
+  "palette": [
+   "#f3ead7",
+   "#2a1a12",
+   "#3f8f8b"
+  ],
+  "font": "rounded",
+  "topic": "drink",
+  "photo": "bb_juice_1"
+ },
+ {
+  "id": "n-bb-juice-0",
+  "family": "wide",
+  "kind": "product",
+  "layout": "photo",
+  "brand": "PULP NONFICTION",
+  "headline": "Based on a true orange.",
+  "sub": "",
+  "small": "",
+  "art": "star",
+  "palette": [
+   "#f6efe0",
+   "#1b1b1e",
+   "#e2552c"
+  ],
+  "font": "futura",
+  "topic": "drink",
+  "photo": "bb_juice_0"
+ },
+ {
+  "id": "n-bb-tech-0",
+  "family": "wide",
+  "kind": "service",
+  "layout": "photo",
+  "brand": "STAIRWAY.AI",
+  "headline": "We put stairs in the cloud.",
+  "sub": "Nobody asked. Series B.",
+  "small": "",
+  "art": "star",
+  "palette": [
+   "#fdf6e3",
+   "#14213d",
+   "#f2b134"
+  ],
+  "font": "sans",
+  "topic": "work",
+  "photo": "bb_tech_0"
+ },
+ {
+  "id": "n-bb-tech-1",
+  "family": "wide",
+  "kind": "service",
+  "layout": "photo",
+  "brand": "ORB & ORB",
+  "headline": "Nobody knows what we do. We're hiring.",
+  "sub": "",
+  "small": "",
+  "art": "star",
+  "palette": [
+   "#ffffff",
+   "#20302a",
+   "#d94f70"
+  ],
+  "font": "rounded",
+  "topic": "work",
+  "photo": "bb_tech_1"
+ },
+ {
+  "id": "n-bb-mountain-0",
+  "family": "wide",
+  "kind": "product",
+  "layout": "photo",
+  "brand": "COLD FEET OUTFITTERS",
+  "headline": "The rent up here is great.",
+  "sub": "",
+  "small": "",
+  "art": "star",
+  "palette": [
+   "#f3ead7",
+   "#2a1a12",
+   "#3f8f8b"
+  ],
+  "font": "condensed",
+  "topic": "trip",
+  "photo": "bb_mountain_0"
+ },
+ {
+  "id": "n-bb-mountain-1",
+  "family": "wide",
+  "kind": "product",
+  "layout": "photo",
+  "brand": "THIN AIR TENTS",
+  "headline": "One bedroom. Views. No parking.",
+  "sub": "",
+  "small": "",
+  "art": "star",
+  "palette": [
+   "#f6efe0",
+   "#1b1b1e",
+   "#e2552c"
+  ],
+  "font": "slab",
+  "topic": "trip",
+  "photo": "bb_mountain_1"
+ },
+ {
+  "id": "n-bb-music-0",
+  "family": "wide",
+  "kind": "event",
+  "layout": "photo",
+  "brand": "THE SLOW WAVE FESTIVAL",
+  "headline": "Three days. One porta-potty.",
+  "sub": "",
+  "small": "",
+  "art": "star",
+  "palette": [
+   "#fdf6e3",
+   "#14213d",
+   "#f2b134"
+  ],
+  "font": "phosphate",
+  "topic": "stage",
+  "photo": "bb_music_0"
+ },
+ {
+  "id": "n-bb-music-1",
+  "family": "wide",
+  "kind": "event",
+  "layout": "photo",
+  "brand": "KALEIDOSCOPE HALL",
+  "headline": "The Sixties called. They're on at nine.",
+  "sub": "",
+  "small": "",
+  "art": "star",
+  "palette": [
+   "#ffffff",
+   "#20302a",
+   "#d94f70"
+  ],
+  "font": "signpainter",
+  "topic": "stage",
+  "photo": "bb_music_1"
+ },
+ {
+  "id": "n-bb-beer-1",
+  "family": "wide",
+  "kind": "product",
+  "layout": "photo",
+  "brand": "OCEAN AVE LEMONADE",
+  "headline": "Best served in a sweater.",
+  "sub": "",
+  "small": "",
+  "art": "star",
+  "palette": [
+   "#f3ead7",
+   "#2a1a12",
+   "#3f8f8b"
+  ],
+  "font": "signpainter",
+  "topic": "drink",
+  "photo": "bb_beer_1"
+ },
+ {
+  "id": "n-bb-beer-0",
+  "family": "wide",
+  "kind": "product",
+  "layout": "photo",
+  "brand": "BRR LEMONADE",
+  "headline": "Summer, in theory.",
+  "sub": "",
+  "small": "",
+  "art": "star",
+  "palette": [
+   "#f6efe0",
+   "#1b1b1e",
+   "#e2552c"
+  ],
+  "font": "cochin",
+  "topic": "drink",
+  "photo": "bb_beer_0"
  }
 ]

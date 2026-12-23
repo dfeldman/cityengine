@@ -6,7 +6,7 @@ const float WR_DOTS = 0.75;              // half the least width, dots
 const vec2 WR_FADE = vec2(110.0, 190.0);
 varying vec4 vP; varying vec3 vC; varying vec3 vT; varying vec2 vS;   // place, how much of the dot it fills; colour; the way it runs; edge
 void vertex() {
-  mat4 w = bjs_F * MODEL_MATRIX; vec3 p = (w * vec4(VERTEX, 1.0)).xyz, t = normalize(mat3(w) * NORMAL), e = tr_eye - p; float d = max(length(e), 0.1), dot_ = 2.0 * d / (abs(PROJECTION_MATRIX[1][1]) * VIEWPORT_SIZE.y);
+  mat4 w = bjs_F * MODEL_MATRIX; vec3 p = (w * vec4(VERTEX, 1.0)).xyz, t = normalize(mat3(w) * NORMAL), e = CAMERA_POSITION_WORLD * vec3(1.0, 1.0, -1.0) - p; float d = max(length(e), 0.1), dot_ = 2.0 * d / (abs(PROJECTION_MATRIX[1][1]) * VIEWPORT_SIZE.y);
   vec3 s = cross(t, e / d); s /= max(length(s), 0.05); float half_ = max(UV.y, WR_DOTS * dot_), fade = 1.0 - smoothstep(WR_FADE.x, WR_FADE.y, d); half_ += 0.5 * dot_;
   vP = vec4(p, min(1.0, UV.y / (WR_DOTS * dot_)) * fade); vS = vec2(UV.x * half_, half_ - 0.5 * dot_); vC = COLOR.rgb; vT = t; p += s * UV.x * (fade > 0.0 ? half_ : 0.0); POSITION = PROJECTION_MATRIX * VIEW_MATRIX * bjs_F * vec4(p, 1.0);
 }

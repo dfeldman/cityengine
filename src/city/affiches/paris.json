@@ -14,7 +14,8 @@
    "#1a1a1a",
    "#e5261f"
   ],
-  "font": "comic"
+  "font": "comic",
+  "topic": "home"
  },
  {
   "id": "p-sueur",
@@ -31,7 +32,8 @@
    "#1a1a1a",
    "#b4532a"
   ],
-  "font": "didone"
+  "font": "didone",
+  "topic": "style"
  },
  {
   "id": "p-beurre",
@@ -48,7 +50,8 @@
    "#3b2a20",
    "#d9482b"
   ],
-  "font": "signpainter"
+  "font": "signpainter",
+  "topic": "food"
  },
  {
   "id": "p-assur",
@@ -65,7 +68,8 @@
    "#fcebd5",
    "#f2b134"
   ],
-  "font": "din"
+  "font": "din",
+  "topic": "work"
  },
  {
   "id": "e-balcon",
@@ -82,7 +86,8 @@
    "#fcebd5",
    "#f2b134"
   ],
-  "font": "serif"
+  "font": "serif",
+  "topic": "home"
  },
  {
   "id": "p-sommeil",
@@ -99,7 +104,8 @@
    "#1a1a1a",
    "#e5261f"
   ],
-  "font": "black"
+  "font": "black",
+  "topic": "home"
  },
  {
   "id": "e-pave",
@@ -116,7 +122,8 @@
    "#1f2a44",
    "#e4572e"
   ],
-  "font": "didone"
+  "font": "didone",
+  "topic": "stage"
  },
  {
   "id": "p-filant",
@@ -133,7 +140,8 @@
    "#00685f",
    "#ff3d94"
   ],
-  "font": "rounded"
+  "font": "rounded",
+  "topic": "food"
  },
  {
   "id": "e-elegie",
@@ -150,7 +158,8 @@
    "#f2f7e8",
    "#ff6392"
   ],
-  "font": "condensed"
+  "font": "condensed",
+  "topic": "stage"
  },
  {
   "id": "p-courrier",
@@ -167,7 +176,8 @@
    "#fcebd5",
    "#f2b134"
   ],
-  "font": "clarendon"
+  "font": "clarendon",
+  "topic": "show"
  },
  {
   "id": "p-minuscule",
@@ -184,7 +194,8 @@
    "#00685f",
    "#ff3d94"
   ],
-  "font": "sans"
+  "font": "sans",
+  "topic": "home"
  },
  {
   "id": "e-pigeons",
@@ -201,7 +212,8 @@
    "#2b2540",
    "#ff4f81"
   ],
-  "font": "cochin"
+  "font": "cochin",
+  "topic": "show"
  },
  {
   "id": "p-trotti",
@@ -218,7 +230,8 @@
    "#1a1a1a",
    "#e0245e"
   ],
-  "font": "typewriter"
+  "font": "typewriter",
+  "topic": "bike"
  },
  {
   "id": "p-dimanche",
@@ -235,7 +248,8 @@
    "#fff4e0",
    "#39f3ff"
   ],
-  "font": "script"
+  "font": "script",
+  "topic": "drink"
  },
  {
   "id": "e-reve",
@@ -252,7 +266,8 @@
    "#fff4e0",
    "#ff3fa4"
   ],
-  "font": "phosphate"
+  "font": "phosphate",
+  "topic": "show"
  },
  {
   "id": "p-escalier",
@@ -269,7 +284,8 @@
    "#ffffff",
    "#ffd43b"
   ],
-  "font": "party"
+  "font": "party",
+  "topic": "style"
  },
  {
   "id": "p-sourire",
@@ -286,7 +302,8 @@
    "#06251c",
    "#fff3b0"
   ],
-  "font": "hand"
+  "font": "hand",
+  "topic": "care"
  },
  {
   "id": "e-sansfrein",
@@ -303,7 +320,8 @@
    "#f7edd6",
    "#ff9f1c"
   ],
-  "font": "bradley"
+  "font": "bradley",
+  "topic": "bike"
  },
  {
   "id": "p-silence",
@@ -320,7 +338,8 @@
    "#fcebd5",
    "#f2b134"
   ],
-  "font": "sans"
+  "font": "sans",
+  "topic": "home"
  },
  {
   "id": "p-coin",
@@ -337,7 +356,8 @@
    "#264653",
    "#e76f51"
   ],
-  "font": "clarendon"
+  "font": "clarendon",
+  "topic": "drink"
  },
  {
   "id": "e-fromage",
@@ -354,7 +374,8 @@
    "#1e3a5f",
    "#d96b3b"
   ],
-  "font": "script"
+  "font": "script",
+  "topic": "food"
  },
  {
   "id": "p-rouelibre",
@@ -371,7 +392,8 @@
    "#2a0a1a",
    "#fff3b0"
   ],
-  "font": "condensed"
+  "font": "condensed",
+  "topic": "bike"
  },
  {
   "id": "p-coeurs",
@@ -388,7 +410,8 @@
    "#fff4e0",
    "#ff7b2e"
   ],
-  "font": "signpainter"
+  "font": "signpainter",
+  "topic": "care"
  },
  {
   "id": "e-quartet",
@@ -405,7 +428,8 @@
    "#fff4e0",
    "#39f3ff"
   ],
-  "font": "bradley"
+  "font": "bradley",
+  "topic": "stage"
  },
  {
   "id": "p-majeste",
@@ -422,7 +446,8 @@
    "#2536a8",
    "#ff5a8a"
   ],
-  "font": "black"
+  "font": "black",
+  "topic": "care"
  },
  {
   "id": "e-ballet",
@@ -439,7 +464,8 @@
    "#4a1c1c",
    "#2a9d8f"
   ],
-  "font": "copper"
+  "font": "copper",
+  "topic": "style"
  },
  {
   "id": "p-tete",
@@ -456,7 +482,8 @@
    "#1f2a44",
    "#e4572e"
   ],
-  "font": "black"
+  "font": "black",
+  "topic": "bike"
  },
  {
   "id": "e-conciergerie",
@@ -473,7 +500,8 @@
    "#fbeed7",
    "#ffb627"
   ],
-  "font": "clarendon"
+  "font": "clarendon",
+  "topic": "stage"
  },
  {
   "id": "e-court",
@@ -490,7 +518,8 @@
    "#3b1e4a",
    "#0f9d9a"
   ],
-  "font": "slab"
+  "font": "slab",
+  "topic": "show"
  },
  {
   "id": "e-queue",
@@ -507,7 +536,8 @@
    "#2536a8",
    "#ff5a8a"
   ],
-  "font": "din"
+  "font": "din",
+  "topic": "work"
  },
  {
   "id": "e-regrets",
@@ -524,7 +554,8 @@
    "#1a1a1a",
    "#2d6cdf"
   ],
-  "font": "black"
+  "font": "black",
+  "topic": "bike"
  },
  {
   "id": "p-mauvais",
@@ -541,7 +572,8 @@
    "#2b2d42",
    "#2a9d8f"
   ],
-  "font": "futura"
+  "font": "futura",
+  "topic": "style"
  },
  {
   "id": "p2-voisin",
@@ -558,7 +590,8 @@
    "#fbe9d0",
    "#4fc1b0"
   ],
-  "font": "optima"
+  "font": "optima",
+  "topic": "stage"
  },
  {
   "id": "p2-critere",
@@ -575,7 +608,8 @@
    "#0b3d3a",
    "#ff5e5b"
   ],
-  "font": "herculanum"
+  "font": "herculanum",
+  "topic": "bike"
  },
  {
   "id": "p2-bal",
@@ -592,7 +626,8 @@
    "#f1f7ff",
    "#ffb400"
   ],
-  "font": "party"
+  "font": "party",
+  "topic": "stage"
  },
  {
   "id": "p2-parapluie",
@@ -609,7 +644,8 @@
    "#f6efe0",
    "#ff6f59"
   ],
-  "font": "black"
+  "font": "black",
+  "topic": "style"
  },
  {
   "id": "p2-petits",
@@ -626,7 +662,8 @@
    "#7a1f6b",
    "#14a085"
   ],
-  "font": "futura"
+  "font": "futura",
+  "topic": "home"
  },
  {
   "id": "p2-escargots",
@@ -643,7 +680,8 @@
    "#f5e9ff",
    "#ffd23f"
   ],
-  "font": "gill"
+  "font": "gill",
+  "topic": "food"
  },
  {
   "id": "p2-eclusier",
@@ -660,7 +698,8 @@
    "#12304d",
    "#ff8a3d"
   ],
-  "font": "signpainter"
+  "font": "signpainter",
+  "topic": "trip"
  },
  {
   "id": "p2-ferraille",
@@ -677,7 +716,8 @@
    "#fbeed7",
    "#ffb627"
   ],
-  "font": "gill"
+  "font": "gill",
+  "topic": "bike"
  },
  {
   "id": "p2-doigts",
@@ -694,7 +734,8 @@
    "#fdf3dc",
    "#f25c78"
   ],
-  "font": "futura"
+  "font": "futura",
+  "topic": "stage"
  },
  {
   "id": "p2-invisible",
@@ -711,7 +752,8 @@
    "#14213d",
    "#ff5d5d"
   ],
-  "font": "slab"
+  "font": "slab",
+  "topic": "stage"
  },
  {
   "id": "p2-baguette",
@@ -728,7 +770,8 @@
    "#2c3e50",
    "#e76f51"
   ],
-  "font": "bradley"
+  "font": "bradley",
+  "topic": "food"
  },
  {
   "id": "p2-tandem",
@@ -745,7 +788,8 @@
    "#6b1d1d",
    "#2a9d8f"
   ],
-  "font": "herculanum"
+  "font": "herculanum",
+  "topic": "bike"
  },
  {
   "id": "p2-roulis",
@@ -762,7 +806,8 @@
    "#fff4e0",
    "#ff3fa4"
   ],
-  "font": "script"
+  "font": "script",
+  "topic": "stage"
  },
  {
   "id": "p2-sonnette",
@@ -779,7 +824,8 @@
    "#2a1a5e",
    "#ff7a00"
   ],
-  "font": "sans"
+  "font": "sans",
+  "topic": "home"
  },
  {
   "id": "p2-gateau",
@@ -796,7 +842,8 @@
    "#7a1f6b",
    "#14a085"
   ],
-  "font": "futura"
+  "font": "futura",
+  "topic": "food"
  },
  {
   "id": "p2-escargot-express",
@@ -813,7 +860,8 @@
    "#f2f7e8",
    "#ff6392"
   ],
-  "font": "gill"
+  "font": "gill",
+  "topic": "food"
  },
  {
   "id": "p2-maison-parapluie",
@@ -830,7 +878,8 @@
    "#06251c",
    "#fff3b0"
   ],
-  "font": "rounded"
+  "font": "rounded",
+  "topic": "style"
  },
  {
   "id": "p2-echelle",
@@ -847,7 +896,8 @@
    "#1f2a44",
    "#e4572e"
   ],
-  "font": "slab"
+  "font": "slab",
+  "topic": "home"
  },
  {
   "id": "p2-deratizen",
@@ -864,7 +914,8 @@
    "#00685f",
    "#ff3d94"
   ],
-  "font": "rounded"
+  "font": "rounded",
+  "topic": "home"
  },
  {
   "id": "p2-blanccasse",
@@ -881,7 +932,8 @@
    "#f2f7e8",
    "#ff6392"
   ],
-  "font": "cochin"
+  "font": "cochin",
+  "topic": "home"
  },
  {
   "id": "p2-horloge",
@@ -898,7 +950,8 @@
    "#f2ece1",
    "#e6b422"
   ],
-  "font": "optima"
+  "font": "optima",
+  "topic": "style"
  },
  {
   "id": "p2-muet",
@@ -915,7 +968,8 @@
    "#f4f1ea",
    "#ff7f50"
   ],
-  "font": "sans"
+  "font": "sans",
+  "topic": "bike"
  },
  {
   "id": "p2-grain",
@@ -932,7 +986,8 @@
    "#12304d",
    "#ff8a3d"
   ],
-  "font": "party"
+  "font": "party",
+  "topic": "drink"
  },
  {
   "id": "p2-depanne",
@@ -949,7 +1004,8 @@
    "#1f2a44",
    "#e4572e"
   ],
-  "font": "condensed"
+  "font": "condensed",
+  "topic": "home"
  },
  {
   "id": "p2-pedale",
@@ -966,7 +1022,8 @@
    "#f2f7e8",
    "#ff6392"
   ],
-  "font": "futura"
+  "font": "futura",
+  "topic": "home"
  },
  {
   "id": "p2-montmartron",
@@ -983,7 +1040,8 @@
    "#fcebd5",
    "#f2b134"
   ],
-  "font": "didone"
+  "font": "didone",
+  "topic": "bike"
  },
  {
   "id": "p2-casque",
@@ -1000,7 +1058,8 @@
    "#f2f7e8",
    "#ff6392"
   ],
-  "font": "copper"
+  "font": "copper",
+  "topic": "bike"
  },
  {
   "id": "p2-beret",
@@ -1017,7 +1076,8 @@
    "#f6efe0",
    "#ff6f59"
   ],
-  "font": "cochin"
+  "font": "cochin",
+  "topic": "style"
  },
  {
   "id": "p2-q-selle",
@@ -1034,7 +1094,8 @@
    "#1f2a44",
    "#e4572e"
   ],
-  "font": "serif"
+  "font": "serif",
+  "topic": "bike"
  },
  {
   "id": "p2-q-pente",
@@ -1051,7 +1112,8 @@
    "#2b2540",
    "#ff4f81"
   ],
-  "font": "cochin"
+  "font": "cochin",
+  "topic": "drink"
  },
  {
   "id": "p2-q-antivol",
@@ -1068,7 +1130,8 @@
    "#3b1e4a",
    "#0f9d9a"
   ],
-  "font": "bradley"
+  "font": "bradley",
+  "topic": "home"
  },
  {
   "id": "l-bleu",
@@ -1085,7 +1148,8 @@
    "#4b2e83",
    "#e8742c"
   ],
-  "font": "cochin"
+  "font": "cochin",
+  "topic": "trip"
  },
  {
   "id": "l-yaourt",
@@ -1102,7 +1166,8 @@
    "#1f3fa8",
    "#ff6a1f"
   ],
-  "font": "slab"
+  "font": "slab",
+  "topic": "food"
  },
  {
   "id": "l-avocat",
@@ -1119,7 +1184,8 @@
    "#2b2540",
    "#ff4f81"
   ],
-  "font": "gill"
+  "font": "gill",
+  "topic": "home"
  },
  {
   "id": "l-fournil",
@@ -1136,7 +1202,8 @@
    "#2b2540",
    "#ff4f81"
   ],
-  "font": "futura"
+  "font": "futura",
+  "topic": "food"
  },
  {
   "id": "l-velocite",
@@ -1153,7 +1220,8 @@
    "#1a1209",
    "#fff6d6"
   ],
-  "font": "din"
+  "font": "din",
+  "topic": "bike"
  },
  {
   "id": "l-noir",
@@ -1170,7 +1238,8 @@
    "#a8104a",
    "#00a39a"
   ],
-  "font": "sans"
+  "font": "sans",
+  "topic": "work"
  },
  {
   "id": "l-allo",
@@ -1187,7 +1256,8 @@
    "#2536a8",
    "#ff5a8a"
   ],
-  "font": "comic"
+  "font": "comic",
+  "topic": "work"
  },
  {
   "id": "l-bonsens",
@@ -1204,7 +1274,8 @@
    "#2b2540",
    "#ff4f81"
   ],
-  "font": "slab"
+  "font": "slab",
+  "topic": "civic"
  },
  {
   "id": "l-mousse",
@@ -1221,7 +1292,8 @@
    "#fff4e0",
    "#ffe94a"
   ],
-  "font": "phosphate"
+  "font": "phosphate",
+  "topic": "drink"
  },
  {
   "id": "l-plafond",
@@ -1238,7 +1310,8 @@
    "#7a1f6b",
    "#14a085"
   ],
-  "font": "comic"
+  "font": "comic",
+  "topic": "home"
  },
  {
   "id": "l2-reveil",
@@ -1255,7 +1328,8 @@
    "#2f4a3a",
    "#e9a23b"
   ],
-  "font": "party"
+  "font": "party",
+  "topic": "style"
  },
  {
   "id": "l2-dignite",
@@ -1272,7 +1346,8 @@
    "#f7edd6",
    "#ff9f1c"
   ],
-  "font": "din"
+  "font": "din",
+  "topic": "bike"
  },
  {
   "id": "l2-seine",
@@ -1289,7 +1364,8 @@
    "#5b2a1a",
    "#e0a526"
   ],
-  "font": "slab"
+  "font": "slab",
+  "topic": "food"
  },
  {
   "id": "l2-agence",
@@ -1306,7 +1382,8 @@
    "#1d1d3a",
    "#00a896"
   ],
-  "font": "phosphate"
+  "font": "phosphate",
+  "topic": "home"
  },
  {
   "id": "l2-parapluie-greve",
@@ -1323,7 +1400,8 @@
    "#ffffff",
    "#ffe14d"
   ],
-  "font": "phosphate"
+  "font": "phosphate",
+  "topic": "style"
  },
  {
   "id": "l2-pedaler",
@@ -1340,7 +1418,8 @@
    "#14213d",
    "#e0527a"
   ],
-  "font": "copper"
+  "font": "copper",
+  "topic": "bike"
  },
  {
   "id": "l2-cafepave",
@@ -1357,7 +1436,8 @@
    "#b3290c",
    "#1a5fb4"
   ],
-  "font": "gill"
+  "font": "gill",
+  "topic": "food"
  },
  {
   "id": "l2-roue",
@@ -1374,7 +1454,8 @@
    "#f7edd6",
    "#ff9f1c"
   ],
-  "font": "gill"
+  "font": "gill",
+  "topic": "home"
  },
  {
   "id": "l2-piano",
@@ -1391,7 +1472,8 @@
    "#2a0a1a",
    "#fff3b0"
   ],
-  "font": "hand"
+  "font": "hand",
+  "topic": "stage"
  },
  {
   "id": "l2-rouedor",
@@ -1408,7 +1490,8 @@
    "#f5f3f4",
    "#d4af37"
   ],
-  "font": "signpainter"
+  "font": "signpainter",
+  "topic": "bike"
  },
  {
   "id": "l2-tour",
@@ -1425,7 +1508,8 @@
    "#0b4f8a",
    "#ff7a45"
   ],
-  "font": "din"
+  "font": "din",
+  "topic": "stage"
  },
  {
   "id": "l2-beret",
@@ -1442,7 +1526,8 @@
    "#fbeed7",
    "#ffb627"
   ],
-  "font": "serif"
+  "font": "serif",
+  "topic": "style"
  },
  {
   "id": "l2-q-libre",
@@ -1459,7 +1544,8 @@
    "#00685f",
    "#ff3d94"
   ],
-  "font": "optima"
+  "font": "optima",
+  "topic": "bike"
  },
  {
   "id": "l2-q-metro",
@@ -1476,7 +1562,8 @@
    "#12304d",
    "#ff8a3d"
   ],
-  "font": "hand"
+  "font": "hand",
+  "topic": "bike"
  },
  {
   "id": "f-chat",
@@ -1493,7 +1580,8 @@
    "#111111",
    "#d6002f"
   ],
-  "font": "hand"
+  "font": "hand",
+  "topic": "care"
  },
  {
   "id": "f-guitare",
@@ -1510,7 +1598,8 @@
    "#111111",
    "#d6002f"
   ],
-  "font": "mono"
+  "font": "mono",
+  "topic": "stage"
  },
  {
   "id": "f-coloc",
@@ -1527,7 +1616,8 @@
    "#1a1a1a",
    "#1b6ec2"
   ],
-  "font": "typewriter"
+  "font": "typewriter",
+  "topic": "food"
  },
  {
   "id": "f-vide",
@@ -1544,7 +1634,8 @@
    "#1b3a8c",
    "#d1495b"
   ],
-  "font": "hand"
+  "font": "hand",
+  "topic": "work"
  },
  {
   "id": "f-velo",
@@ -1561,7 +1652,8 @@
    "#1a1a1a",
    "#087f5b"
   ],
-  "font": "chalk"
+  "font": "chalk",
+  "topic": "bike"
  },
  {
   "id": "f-chorale",
@@ -1578,7 +1670,8 @@
    "#2b2118",
    "#c1272d"
   ],
-  "font": "chalk"
+  "font": "chalk",
+  "topic": "food"
  },
  {
   "id": "f-francais",
@@ -1595,7 +1688,8 @@
    "#1a1a1a",
    "#0a7a6e"
   ],
-  "font": "rounded"
+  "font": "rounded",
+  "topic": "style"
  },
  {
   "id": "f-pigeon",
@@ -1612,7 +1706,8 @@
    "#1c2a4a",
    "#e04a3a"
   ],
-  "font": "slab"
+  "font": "slab",
+  "topic": "food"
  },
  {
   "id": "f-demenage",
@@ -1629,7 +1724,8 @@
    "#111111",
    "#a8104a"
   ],
-  "font": "bradley"
+  "font": "bradley",
+  "topic": "home"
  },
  {
   "id": "f-yoga",
@@ -1646,7 +1742,8 @@
    "#23398f",
    "#e0525c"
   ],
-  "font": "bradley"
+  "font": "bradley",
+  "topic": "home"
  },
  {
   "id": "f-parapluie",
@@ -1663,7 +1760,8 @@
    "#1f3b7a",
    "#c94b4b"
   ],
-  "font": "chalk"
+  "font": "chalk",
+  "topic": "care"
  },
  {
   "id": "f-canape",
@@ -1680,7 +1778,8 @@
    "#1b3a8c",
    "#d1495b"
   ],
-  "font": "comic"
+  "font": "comic",
+  "topic": "home"
  },
  {
   "id": "f-maths",
@@ -1697,7 +1796,8 @@
    "#1a1a1a",
    "#c2185b"
   ],
-  "font": "comic"
+  "font": "comic",
+  "topic": "home"
  },
  {
   "id": "f-tricot",
@@ -1714,7 +1814,8 @@
    "#23398f",
    "#e0525c"
   ],
-  "font": "hand"
+  "font": "hand",
+  "topic": "home"
  },
  {
   "id": "f-petanque",
@@ -1731,7 +1832,8 @@
    "#1f3b7a",
    "#c94b4b"
   ],
-  "font": "bradley"
+  "font": "bradley",
+  "topic": "work"
  },
  {
   "id": "f-chien",
@@ -1748,7 +1850,8 @@
    "#111111",
    "#0057d9"
   ],
-  "font": "hand"
+  "font": "hand",
+  "topic": "care"
  },
  {
   "id": "f2-piano",
@@ -1765,7 +1868,8 @@
    "#222222",
    "#2b6cb0"
   ],
-  "font": "mono"
+  "font": "mono",
+  "topic": "stage"
  },
  {
   "id": "f2-peintre",
@@ -1782,7 +1886,8 @@
    "#4a1626",
    "#087f5b"
   ],
-  "font": "rounded"
+  "font": "rounded",
+  "topic": "food"
  },
  {
   "id": "f2-velo-adultes",
@@ -1799,7 +1904,8 @@
    "#111111",
    "#d9480f"
   ],
-  "font": "chalk"
+  "font": "chalk",
+  "topic": "bike"
  },
  {
   "id": "f2-montre",
@@ -1816,7 +1922,8 @@
    "#3b1d12",
    "#127a6b"
   ],
-  "font": "clarendon"
+  "font": "clarendon",
+  "topic": "drink"
  },
  {
   "id": "f2-escargots",
@@ -1833,7 +1940,8 @@
    "#111111",
    "#0057d9"
   ],
-  "font": "typewriter"
+  "font": "typewriter",
+  "topic": "civic"
  },
  {
   "id": "f2-souris",
@@ -1850,7 +1958,8 @@
    "#10304f",
    "#e8590c"
   ],
-  "font": "signpainter"
+  "font": "signpainter",
+  "topic": "food"
  },
  {
   "id": "f2-accordeon",
@@ -1867,7 +1976,8 @@
    "#17342b",
    "#e8751a"
   ],
-  "font": "party"
+  "font": "party",
+  "topic": "food"
  },
  {
   "id": "f2-echelle",
@@ -1884,7 +1994,8 @@
    "#2a1a4a",
    "#e8590c"
   ],
-  "font": "bradley"
+  "font": "bradley",
+  "topic": "trip"
  },
  {
   "id": "f2-g1",
@@ -1901,7 +2012,8 @@
    "#111111",
    "#6a00ff"
   ],
-  "font": "black"
+  "font": "black",
+  "topic": "food"
  },
  {
   "id": "f2-g2",
@@ -1918,7 +2030,8 @@
    "#111111",
    "#0033cc"
   ],
-  "font": "condensed"
+  "font": "condensed",
+  "topic": "bike"
  },
  {
   "id": "f2-g3",
@@ -1935,7 +2048,8 @@
    "#111111",
    "#d0005f"
   ],
-  "font": "phosphate"
+  "font": "phosphate",
+  "topic": "show"
  },
  {
   "id": "f2-g4",
@@ -1952,7 +2066,8 @@
    "#f5f0e1",
    "#ff4d6d"
   ],
-  "font": "herculanum"
+  "font": "herculanum",
+  "topic": "bike"
  },
  {
   "id": "f2-g5",
@@ -1969,7 +2084,8 @@
    "#111111",
    "#0b3d91"
   ],
-  "font": "party"
+  "font": "party",
+  "topic": "stage"
  },
  {
   "id": "f2-g6",
@@ -1986,7 +2102,8 @@
    "#111111",
    "#c2185b"
   ],
-  "font": "din"
+  "font": "din",
+  "topic": "style"
  },
  {
   "id": "f2-g7",
@@ -2003,7 +2120,8 @@
    "#111111",
    "#005f4a"
   ],
-  "font": "clarendon"
+  "font": "clarendon",
+  "topic": "work"
  },
  {
   "id": "f2-g8",
@@ -2020,7 +2138,8 @@
    "#111111",
    "#7b1fa2"
   ],
-  "font": "herculanum"
+  "font": "herculanum",
+  "topic": "work"
  },
  {
   "id": "f2-g9",
@@ -2037,7 +2156,8 @@
    "#111111",
    "#0b3d91"
   ],
-  "font": "black"
+  "font": "black",
+  "topic": "stage"
  },
  {
   "id": "f2-g10",
@@ -2054,7 +2174,8 @@
    "#1a1a1a",
    "#3a86ff"
   ],
-  "font": "typewriter"
+  "font": "typewriter",
+  "topic": "stage"
  },
  {
   "id": "f2-g11",
@@ -2071,7 +2192,8 @@
    "#111111",
    "#d6006f"
   ],
-  "font": "condensed"
+  "font": "condensed",
+  "topic": "stage"
  },
  {
   "id": "f2-g12",
@@ -2088,7 +2210,8 @@
    "#111111",
    "#e4002b"
   ],
-  "font": "phosphate"
+  "font": "phosphate",
+  "topic": "style"
  },
  {
   "id": "f2-g13",
@@ -2105,7 +2228,8 @@
    "#111111",
    "#00e5ff"
   ],
-  "font": "party"
+  "font": "party",
+  "topic": "home"
  },
  {
   "id": "f2-g14",
@@ -2122,7 +2246,8 @@
    "#111111",
    "#3a0ca3"
   ],
-  "font": "din"
+  "font": "din",
+  "topic": "bike"
  },
  {
   "id": "f2-l1",
@@ -2139,7 +2264,8 @@
    "#111111",
    "#d6002f"
   ],
-  "font": "black"
+  "font": "black",
+  "topic": "civic"
  },
  {
   "id": "f2-l2",
@@ -2156,7 +2282,8 @@
    "#111111",
    "#d6002f"
   ],
-  "font": "hand"
+  "font": "hand",
+  "topic": "civic"
  },
  {
   "id": "f2-l3",
@@ -2173,7 +2300,8 @@
    "#1a1a1a",
    "#1b6ec2"
   ],
-  "font": "typewriter"
+  "font": "typewriter",
+  "topic": "civic"
  },
  {
   "id": "f2-l4",
@@ -2190,7 +2318,8 @@
    "#0f0f0f",
    "#ff006e"
   ],
-  "font": "black"
+  "font": "black",
+  "topic": "civic"
  },
  {
   "id": "f2-l5",
@@ -2207,7 +2336,8 @@
    "#1a1a1a",
    "#087f5b"
   ],
-  "font": "condensed"
+  "font": "condensed",
+  "topic": "civic"
  },
  {
   "id": "f2-l6",
@@ -2224,7 +2354,8 @@
    "#1a1a1a",
    "#0a7a6e"
   ],
-  "font": "hand"
+  "font": "hand",
+  "topic": "civic"
  },
  {
   "id": "f2-l7",
@@ -2241,7 +2372,8 @@
    "#111111",
    "#a8104a"
   ],
-  "font": "black"
+  "font": "black",
+  "topic": "civic"
  },
  {
   "id": "f2-l8",
@@ -2258,7 +2390,8 @@
    "#f1faee",
    "#ffb703"
   ],
-  "font": "slab"
+  "font": "slab",
+  "topic": "civic"
  },
  {
   "id": "f2-l9",
@@ -2275,7 +2408,8 @@
    "#1a1a1a",
    "#c2185b"
   ],
-  "font": "typewriter"
+  "font": "typewriter",
+  "topic": "civic"
  },
  {
   "id": "f2-l10",
@@ -2292,7 +2426,8 @@
    "#111111",
    "#0057d9"
   ],
-  "font": "hand"
+  "font": "hand",
+  "topic": "civic"
  },
  {
   "id": "f2-l11",
@@ -2309,7 +2444,8 @@
    "#222222",
    "#2b6cb0"
   ],
-  "font": "condensed"
+  "font": "condensed",
+  "topic": "civic"
  },
  {
   "id": "f2-l12",
@@ -2326,7 +2462,8 @@
    "#111111",
    "#d9480f"
   ],
-  "font": "black"
+  "font": "black",
+  "topic": "civic"
  },
  {
   "id": "f2-n1",
@@ -2343,7 +2480,8 @@
    "#111111",
    "#d6002f"
   ],
-  "font": "mono"
+  "font": "mono",
+  "topic": "civic"
  },
  {
   "id": "f2-n2",
@@ -2360,7 +2498,8 @@
    "#111111",
    "#d6002f"
   ],
-  "font": "typewriter"
+  "font": "typewriter",
+  "topic": "civic"
  },
  {
   "id": "f2-n3",
@@ -2377,7 +2516,8 @@
    "#1b3a8c",
    "#d1495b"
   ],
-  "font": "chalk"
+  "font": "chalk",
+  "topic": "civic"
  },
  {
   "id": "f2-n4",
@@ -2394,7 +2534,8 @@
    "#23398f",
    "#e0525c"
   ],
-  "font": "hand"
+  "font": "hand",
+  "topic": "civic"
  },
  {
   "id": "f2-n5",
@@ -2411,7 +2552,8 @@
    "#1a1a1a",
    "#1b6ec2"
   ],
-  "font": "din"
+  "font": "din",
+  "topic": "civic"
  },
  {
   "id": "f2-n6",
@@ -2428,7 +2570,8 @@
    "#222222",
    "#2b6cb0"
   ],
-  "font": "rounded"
+  "font": "rounded",
+  "topic": "civic"
  },
  {
   "id": "f2-n7",
@@ -2445,7 +2588,8 @@
    "#1a1a1a",
    "#087f5b"
   ],
-  "font": "sans"
+  "font": "sans",
+  "topic": "civic"
  },
  {
   "id": "f2-n8",
@@ -2462,7 +2606,8 @@
    "#1a1a1a",
    "#0a7a6e"
   ],
-  "font": "mono"
+  "font": "mono",
+  "topic": "civic"
  },
  {
   "id": "f2-n9",
@@ -2479,7 +2624,8 @@
    "#111111",
    "#a8104a"
   ],
-  "font": "typewriter"
+  "font": "typewriter",
+  "topic": "civic"
  },
  {
   "id": "f2-n10",
@@ -2496,7 +2642,8 @@
    "#1a1a1a",
    "#c2185b"
   ],
-  "font": "gill"
+  "font": "gill",
+  "topic": "civic"
  },
  {
   "id": "f2-n11",
@@ -2513,7 +2660,8 @@
    "#111111",
    "#0057d9"
   ],
-  "font": "mono"
+  "font": "mono",
+  "topic": "civic"
  },
  {
   "id": "f2-n12",
@@ -2530,7 +2678,8 @@
    "#1a1a1a",
    "#ff5a1f"
   ],
-  "font": "condensed"
+  "font": "condensed",
+  "topic": "civic"
  },
  {
   "id": "f2-n13",
@@ -2547,7 +2696,8 @@
    "#222222",
    "#2b6cb0"
   ],
-  "font": "din"
+  "font": "din",
+  "topic": "civic"
  },
  {
   "id": "f2-n14",
@@ -2564,6 +2714,653 @@
    "#111111",
    "#d9480f"
   ],
-  "font": "typewriter"
+  "font": "typewriter",
+  "topic": "civic"
+ },
+ {
+  "id": "n-po-perfume",
+  "family": "portrait",
+  "kind": "product",
+  "layout": "photo",
+  "brand": "MAISON BRUINE",
+  "headline": "Averse Noire",
+  "sub": "Le parfum du parapluie oublié.",
+  "small": "Flacon 50 ml",
+  "art": "star",
+  "palette": [
+   "#f6efe0",
+   "#1b1b1e",
+   "#e2552c"
+  ],
+  "font": "didone",
+  "topic": "style",
+  "photo": "po_perfume_0"
+ },
+ {
+  "id": "n-po-opera",
+  "family": "portrait",
+  "kind": "event",
+  "layout": "photo",
+  "brand": "OPÉRA DES PALIERS",
+  "headline": "Le Sixième sans ascenseur",
+  "sub": "Opéra en six étages.",
+  "small": "Entracte au troisième",
+  "art": "star",
+  "palette": [
+   "#fdf6e3",
+   "#14213d",
+   "#f2b134"
+  ],
+  "font": "didone",
+  "topic": "stage",
+  "photo": "po_opera_0"
+ },
+ {
+  "id": "n-po-jazz",
+  "family": "portrait",
+  "kind": "event",
+  "layout": "photo",
+  "brand": "LE SOUS-SOL",
+  "headline": "Jazz à la cave",
+  "sub": "La contrebasse n'est jamais remontée.",
+  "small": "JEUDI 21 H",
+  "art": "star",
+  "palette": [
+   "#ffffff",
+   "#20302a",
+   "#d94f70"
+  ],
+  "font": "futura",
+  "topic": "stage",
+  "photo": "po_jazz_0"
+ },
+ {
+  "id": "n-po-expo",
+  "family": "portrait",
+  "kind": "event",
+  "layout": "photo",
+  "brand": "MUSÉE DU PETIT DÉTAIL",
+  "headline": "Encore des citrons",
+  "sub": "Rétrospective acide.",
+  "small": "Fermé le mardi",
+  "art": "star",
+  "palette": [
+   "#f3ead7",
+   "#2a1a12",
+   "#3f8f8b"
+  ],
+  "font": "cochin",
+  "topic": "show",
+  "photo": "po_expo_0"
+ },
+ {
+  "id": "n-po-expo2",
+  "family": "portrait",
+  "kind": "event",
+  "layout": "photo",
+  "brand": "MUSÉE DES MORCEAUX",
+  "headline": "Où est passé le cheval ?",
+  "sub": "Deux mille ans de recherches.",
+  "small": "Nocturne le jeudi",
+  "art": "star",
+  "palette": [
+   "#f6efe0",
+   "#1b1b1e",
+   "#e2552c"
+  ],
+  "font": "optima",
+  "topic": "show",
+  "photo": "po_expo2_0"
+ },
+ {
+  "id": "n-po-film1",
+  "family": "portrait",
+  "kind": "event",
+  "layout": "photo",
+  "brand": "LES FILMS DU DIMANCHE",
+  "headline": "La Route du retour",
+  "sub": "Ils avaient oublié le pain.",
+  "small": "AU CINÉMA MERCREDI",
+  "art": "star",
+  "palette": [
+   "#fdf6e3",
+   "#14213d",
+   "#f2b134"
+  ],
+  "font": "gill",
+  "topic": "show",
+  "photo": "po_film1_0"
+ },
+ {
+  "id": "n-po-film2",
+  "family": "portrait",
+  "kind": "event",
+  "layout": "photo",
+  "brand": "CINÉMA LE RIDEAU",
+  "headline": "Le Voisin du dessus",
+  "sub": "Il perce. Le dimanche.",
+  "small": "AU CINÉMA MERCREDI",
+  "art": "star",
+  "palette": [
+   "#ffffff",
+   "#20302a",
+   "#d94f70"
+  ],
+  "font": "condensed",
+  "topic": "show",
+  "photo": "po_film2_0"
+ },
+ {
+  "id": "n-po-film3",
+  "family": "portrait",
+  "kind": "event",
+  "layout": "photo",
+  "brand": "STUDIO LANTERNE",
+  "headline": "Renard et Hérisson rament",
+  "sub": "Aucun des deux n'a pris la carte.",
+  "small": "DÈS 4 ANS",
+  "art": "star",
+  "palette": [
+   "#f3ead7",
+   "#2a1a12",
+   "#3f8f8b"
+  ],
+  "font": "rounded",
+  "topic": "show",
+  "photo": "po_film3_0"
+ },
+ {
+  "id": "n-po-circus",
+  "family": "portrait",
+  "kind": "event",
+  "layout": "photo",
+  "brand": "CIRQUE PENCHÉ",
+  "headline": "Le Cirque penché",
+  "sub": "Ils tombent tous les soirs à 20 h.",
+  "small": "Goûter compris",
+  "art": "star",
+  "palette": [
+   "#f6efe0",
+   "#1b1b1e",
+   "#e2552c"
+  ],
+  "font": "clarendon",
+  "topic": "stage",
+  "photo": "po_circus_0"
+ },
+ {
+  "id": "n-po-ballet",
+  "family": "portrait",
+  "kind": "event",
+  "layout": "photo",
+  "brand": "BALLET DU LINGE",
+  "headline": "Jour de lessive",
+  "sub": "Pièce pour quarante draps et un courant d'air.",
+  "small": "SAISON DE PRINTEMPS",
+  "art": "star",
+  "palette": [
+   "#fdf6e3",
+   "#14213d",
+   "#f2b134"
+  ],
+  "font": "didone",
+  "topic": "stage",
+  "photo": "po_ballet_0"
+ },
+ {
+  "id": "n-po-train",
+  "family": "portrait",
+  "kind": "service",
+  "layout": "photo",
+  "brand": "CHEMINS DE FER LENTS",
+  "headline": "Partez tôt. Arrivez un jour.",
+  "sub": "",
+  "small": "Le paysage est offert",
+  "art": "star",
+  "palette": [
+   "#ffffff",
+   "#20302a",
+   "#d94f70"
+  ],
+  "font": "futura",
+  "topic": "trip",
+  "photo": "po_train_0"
+ },
+ {
+  "id": "n-po-sea",
+  "family": "portrait",
+  "kind": "service",
+  "layout": "photo",
+  "brand": "AGENCE AILLEURS",
+  "headline": "La mer sans le mois d'août.",
+  "sub": "",
+  "small": "Dès 89 €, chaise longue en sus",
+  "art": "star",
+  "palette": [
+   "#f3ead7",
+   "#2a1a12",
+   "#3f8f8b"
+  ],
+  "font": "futura",
+  "topic": "trip",
+  "photo": "po_sea_0"
+ },
+ {
+  "id": "n-po-coffee",
+  "family": "portrait",
+  "kind": "product",
+  "layout": "photo",
+  "brand": "CAFÉ SERRÉ",
+  "headline": "Petit. Noir. Direct.",
+  "sub": "",
+  "small": "Comme votre voisin de table",
+  "art": "star",
+  "palette": [
+   "#f6efe0",
+   "#1b1b1e",
+   "#e2552c"
+  ],
+  "font": "sans",
+  "topic": "drink",
+  "photo": "po_coffee_0"
+ },
+ {
+  "id": "n-po-chocolate",
+  "family": "portrait",
+  "kind": "product",
+  "layout": "photo",
+  "brand": "CHOCOLATERIE DU SOIR",
+  "headline": "Juste un carré. Puis l'autre.",
+  "sub": "",
+  "small": "84 % cacao, 16 % mauvaise foi",
+  "art": "star",
+  "palette": [
+   "#fdf6e3",
+   "#14213d",
+   "#f2b134"
+  ],
+  "font": "serif",
+  "topic": "food",
+  "photo": "po_chocolate_0"
+ },
+ {
+  "id": "n-po-yoghurt",
+  "family": "portrait",
+  "kind": "product",
+  "layout": "photo",
+  "brand": "LAITERIE DES PRÉS",
+  "headline": "Il a plus de culture que vous.",
+  "sub": "",
+  "small": "Framboise",
+  "art": "star",
+  "palette": [
+   "#ffffff",
+   "#20302a",
+   "#d94f70"
+  ],
+  "font": "rounded",
+  "topic": "food",
+  "photo": "po_yoghurt_0"
+ },
+ {
+  "id": "n-po-cheese",
+  "family": "portrait",
+  "kind": "product",
+  "layout": "photo",
+  "brand": "FROMAGERIE FILANT",
+  "headline": "Il ne sent pas. Il s'exprime.",
+  "sub": "",
+  "small": "Affiné 24 mois",
+  "art": "star",
+  "palette": [
+   "#f3ead7",
+   "#2a1a12",
+   "#3f8f8b"
+  ],
+  "font": "slab",
+  "topic": "food",
+  "photo": "po_cheese_0"
+ },
+ {
+  "id": "n-po-watch",
+  "family": "portrait",
+  "kind": "product",
+  "layout": "photo",
+  "brand": "HORLOGERIE DU PONT",
+  "headline": "En retard, mais avec élégance.",
+  "sub": "",
+  "small": "Étanche aux reproches",
+  "art": "star",
+  "palette": [
+   "#f6efe0",
+   "#1b1b1e",
+   "#e2552c"
+  ],
+  "font": "optima",
+  "topic": "style",
+  "photo": "po_watch_0"
+ },
+ {
+  "id": "n-po-sneaker",
+  "family": "portrait",
+  "kind": "product",
+  "layout": "photo",
+  "brand": "SEMELLE VIVE",
+  "headline": "Le bus est là. Courez.",
+  "sub": "",
+  "small": "Existe aussi en marche",
+  "art": "star",
+  "palette": [
+   "#fdf6e3",
+   "#14213d",
+   "#f2b134"
+  ],
+  "font": "condensed",
+  "topic": "style",
+  "photo": "po_sneaker_0"
+ },
+ {
+  "id": "n-po-bag",
+  "family": "portrait",
+  "kind": "product",
+  "layout": "photo",
+  "brand": "MAISON ANSE",
+  "headline": "Tout y est. Rien ne s'y trouve.",
+  "sub": "",
+  "small": "Cuir, clés au fond",
+  "art": "star",
+  "palette": [
+   "#ffffff",
+   "#20302a",
+   "#d94f70"
+  ],
+  "font": "didone",
+  "topic": "style",
+  "photo": "po_bag_0"
+ },
+ {
+  "id": "n-po-phone",
+  "family": "portrait",
+  "kind": "product",
+  "layout": "photo",
+  "brand": "ALLÔ MOBILE",
+  "headline": "Plus fin que vos excuses.",
+  "sub": "",
+  "small": "Chargeur non compris, vous non plus",
+  "art": "star",
+  "palette": [
+   "#f3ead7",
+   "#2a1a12",
+   "#3f8f8b"
+  ],
+  "font": "sans",
+  "topic": "work",
+  "photo": "po_phone_0"
+ },
+ {
+  "id": "n-po-bike",
+  "family": "portrait",
+  "kind": "civic",
+  "layout": "photo",
+  "brand": "VILLE À VÉLO",
+  "headline": "Il ne cherche pas de place, lui.",
+  "sub": "",
+  "small": "Location à l'heure",
+  "art": "star",
+  "palette": [
+   "#f6efe0",
+   "#1b1b1e",
+   "#e2552c"
+  ],
+  "font": "gill",
+  "topic": "bike",
+  "photo": "po_bike_0"
+ },
+ {
+  "id": "n-po-garden",
+  "family": "portrait",
+  "kind": "event",
+  "layout": "photo",
+  "brand": "FÊTE DES JARDINS",
+  "headline": "Mauvaises herbes, bonnes manières",
+  "sub": "",
+  "small": "CE WEEK-END",
+  "art": "star",
+  "palette": [
+   "#fdf6e3",
+   "#14213d",
+   "#f2b134"
+  ],
+  "font": "cochin",
+  "topic": "show",
+  "photo": "po_garden_0"
+ },
+ {
+  "id": "n-po-theatre",
+  "family": "portrait",
+  "kind": "event",
+  "layout": "photo",
+  "brand": "THÉÂTRE DU PETIT PAVÉ",
+  "headline": "Deux chaises",
+  "sub": "Une seule est confortable.",
+  "small": "1 h 30 sans dossier",
+  "art": "star",
+  "palette": [
+   "#ffffff",
+   "#20302a",
+   "#d94f70"
+  ],
+  "font": "typewriter",
+  "topic": "stage",
+  "photo": "po_theatre_0"
+ },
+ {
+  "id": "n-po-book",
+  "family": "portrait",
+  "kind": "event",
+  "layout": "photo",
+  "brand": "SALON DU LIVRE MOUILLÉ",
+  "headline": "Lire avant naufrage",
+  "sub": "Trois cents stands. Deux au sec.",
+  "small": "SAMEDI ET DIMANCHE",
+  "art": "star",
+  "palette": [
+   "#f3ead7",
+   "#2a1a12",
+   "#3f8f8b"
+  ],
+  "font": "serif",
+  "topic": "show",
+  "photo": "po_book_0"
+ },
+ {
+  "id": "n-wp-band-0",
+  "family": "portrait",
+  "kind": "event",
+  "layout": "photo",
+  "brand": "SALLE GASPARD",
+  "headline": "TAPAGE NOCTURNE",
+  "sub": "avec LES VOISINS et DERNIER AVIS",
+  "small": "VENDREDI · TARD",
+  "art": "star",
+  "palette": [
+   "#f6efe0",
+   "#1b1b1e",
+   "#e2552c"
+  ],
+  "font": "black",
+  "topic": "stage",
+  "photo": "wp_band_0"
+ },
+ {
+  "id": "n-wp-abstract-1",
+  "family": "portrait",
+  "kind": "event",
+  "layout": "photo",
+  "brand": "GALERIE LA FILE",
+  "headline": "On s'est déjà vus ?",
+  "sub": "Portraits d'inconnus.",
+  "small": "ENTRÉE LIBRE",
+  "art": "star",
+  "palette": [
+   "#fdf6e3",
+   "#14213d",
+   "#f2b134"
+  ],
+  "font": "phosphate",
+  "topic": "show",
+  "photo": "wp_abstract_1"
+ },
+ {
+  "id": "n-bw-metro1",
+  "family": "landscape",
+  "kind": "service",
+  "layout": "photo",
+  "brand": "LES TABLES DU COTEAU",
+  "headline": "Déjeuner jusqu'à dimanche.",
+  "sub": "",
+  "small": "Vignes, nappe, sieste",
+  "art": "star",
+  "palette": [
+   "#ffffff",
+   "#20302a",
+   "#d94f70"
+  ],
+  "font": "cochin",
+  "topic": "trip",
+  "photo": "bw_metro1_0"
+ },
+ {
+  "id": "n-bw-metro2",
+  "family": "landscape",
+  "kind": "product",
+  "layout": "photo",
+  "brand": "CANAPÉ & FILS",
+  "headline": "Asseyez-vous. On verra demain.",
+  "sub": "",
+  "small": "Livré par la fenêtre",
+  "art": "star",
+  "palette": [
+   "#f3ead7",
+   "#2a1a12",
+   "#3f8f8b"
+  ],
+  "font": "sans",
+  "topic": "home",
+  "photo": "bw_metro2_0"
+ },
+ {
+  "id": "n-bw-metro3",
+  "family": "landscape",
+  "kind": "service",
+  "layout": "photo",
+  "brand": "PARC DES GRANDS COUS",
+  "headline": "Elle vous a vu en premier.",
+  "sub": "",
+  "small": "Ouvert tous les jours",
+  "art": "star",
+  "palette": [
+   "#f6efe0",
+   "#1b1b1e",
+   "#e2552c"
+  ],
+  "font": "rounded",
+  "topic": "trip",
+  "photo": "bw_metro3_0"
+ },
+ {
+  "id": "n-bw-metro4",
+  "family": "landscape",
+  "kind": "product",
+  "layout": "photo",
+  "brand": "MARCHÉ DU COIN",
+  "headline": "Un arc-en-ciel. À éplucher.",
+  "sub": "",
+  "small": "Cinq légumes, zéro excuse",
+  "art": "star",
+  "palette": [
+   "#fdf6e3",
+   "#14213d",
+   "#f2b134"
+  ],
+  "font": "gill",
+  "topic": "food",
+  "photo": "bw_metro4_0"
+ },
+ {
+  "id": "n-bb-burger-0",
+  "family": "landscape",
+  "kind": "product",
+  "layout": "photo",
+  "brand": "CHEZ GROS",
+  "headline": "Pardon, la salade.",
+  "sub": "",
+  "small": "",
+  "art": "star",
+  "palette": [
+   "#ffffff",
+   "#20302a",
+   "#d94f70"
+  ],
+  "font": "black",
+  "topic": "food",
+  "photo": "bb_burger_0"
+ },
+ {
+  "id": "n-bb-juice-1",
+  "family": "landscape",
+  "kind": "product",
+  "layout": "photo",
+  "brand": "PULPE & CIE",
+  "headline": "Pressées. Pas vous.",
+  "sub": "",
+  "small": "",
+  "art": "star",
+  "palette": [
+   "#f3ead7",
+   "#2a1a12",
+   "#3f8f8b"
+  ],
+  "font": "rounded",
+  "topic": "drink",
+  "photo": "bb_juice_1"
+ },
+ {
+  "id": "n-bb-mountain-0",
+  "family": "landscape",
+  "kind": "service",
+  "layout": "photo",
+  "brand": "LE GRAND FROID",
+  "headline": "Studio, belle vue, bien aéré.",
+  "sub": "",
+  "small": "",
+  "art": "star",
+  "palette": [
+   "#f6efe0",
+   "#1b1b1e",
+   "#e2552c"
+  ],
+  "font": "condensed",
+  "topic": "trip",
+  "photo": "bb_mountain_0"
+ },
+ {
+  "id": "n-bb-road-1",
+  "family": "landscape",
+  "kind": "product",
+  "layout": "photo",
+  "brand": "AUTOS PERLUETTE",
+  "headline": "Elle est silencieuse. Vos enfants, non.",
+  "sub": "",
+  "small": "",
+  "art": "star",
+  "palette": [
+   "#fdf6e3",
+   "#14213d",
+   "#f2b134"
+  ],
+  "font": "sans",
+  "topic": "trip",
+  "photo": "bb_road_1"
  }
 ]

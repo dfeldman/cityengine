@@ -19,6 +19,8 @@ import { artSvg } from './art.ts'
 interface Entry {
   id: string; family: AfficheFamily; kind: string; layout: string; brand: string; headline: string; sub?: string; small?: string
   art: string; palette: [string, string, string]; font: string
+  /** what it is about (the game keeps neighbours apart by it), and the picture's file name when it is not ad_<id>_0 */
+  topic?: string; photo?: string
 }
 
 const FONTS: Record<string, string> = {
@@ -85,7 +87,13 @@ interface Photo { uri: string; zone: 'top' | 'topHalf' | 'low' | 'left' | 'all';
 const PHOTOS = new Map<string, Photo>()
 const PHOTO_DIR = process.env.AFFICHE_PHOTOS
 /** how strong the ground under the words is, 0..1; its share of the card's height beyond the words */
-const WASH = 0.82, WASH_FADE = 16
+const WASH = 0.82, WASH_FADE = 16, SHIFT = 0.24
+/** pictures looked at and turned down (hands, faces, letters): these ads keep their drawn symbol */
+const REJECT = new Set(['fs2-g3', 'fs2-g9', 'p2-doigts', 'p2-sonnette', 'f2-g1', 'e-reve'])
+/** upright pictures whose words stand at the foot */
+const LOW = new Set(['po_film2_0'])
+/** pictures with a line of made-up letters at the foot: this share is cut off */
+const CUT_FOOT: Record<string, number> = { po_film1_0: 0.1 }
 const lumOf = (r: number, g: number, b: number): number => 0.299 * r + 0.587 * g + 0.114 * b
 async function loadPhotos(entries: Entry[]): Promise<void> {
   PHOTOS.clear()
@@ -93,12 +101,23 @@ async function loadPhotos(entries: Entry[]): Promise<void> {
   const wishes = new Map(readFileSync('port/tools/flux-wishes.txt', 'utf8').split('\n').filter((l) => l.startsWith('w ad_'))
     .map((l) => { const c = l.split('|').map((x) => x.trim()); return [c[0].slice(5), c[3]] as [string, string] }))
   for (const e of entries) {
-    const file = resolve(PHOTO_DIR, `ad_${e.id}_0.png`)
-    if (!existsSync(file)) continue
+    const file = resolve(PHOTO_DIR, `${e.photo ?? `ad_${e.id}_0`}.png`)
+    if (REJECT.has(e.id) || !existsSync(file)) continue
     const { w, h } = CELL[e.family], W = Math.round(w * 1.5), H = Math.round(h * 1.5)
     const wish = wishes.get(e.id) ?? ''
-    const zone = /Lower third|Lower half/.test(wish) && !/upper half/i.test(wish) ? 'low' : /Left half/.test(wish) ? 'left' : /Fills the frame/.test(wish) ? 'all' : /Upper half/i.test(wish) ? 'topHalf' : w > h * 2 ? 'left' : 'top'
-    const jpg = await sharp(file).resize(W, H, { fit: 'cover' }).jpeg({ quality: 90 }).toBuffer()
+    const src = await sharp(file).metadata(), cut = CUT_FOOT[e.photo ?? ''] ?? 0
+    let base = await sharp(file).extract({ left: 0, top: 0, width: src.width!, height: Math.round(src.height! * (1 - cut)) }).resize(W, H, { fit: 'cover', position: 'centre' }).png().toBuffer()
+    // (a wish without a plain place: how busy each part is decides where the words go; a wide one is mirrored if its right is the plainer)
+    const busy = async (left: number, top: number, width: number, height: number): Promise<number> =>
+      (await sharp(await sharp(base).extract({ left, top, width, height }).png().toBuffer()).resize(Math.max(8, Math.round(width / 4))).greyscale().convolve({ width: 3, height: 3, kernel: [-1, -1, -1, -1, 8, -1, -1, -1, -1], offset: 0 }).stats()).channels[0].mean
+    const own = !!e.photo, half = Math.round(W / 2)
+    const beside = w > h * 2
+    if (beside && await busy(0, 0, half, H) > await busy(W - half, 0, half, H)) base = await sharp(base).flop().png().toBuffer()
+    // (a thing in the middle would stand behind the words: the picture moves over, its edge drawn out)
+    const q = Math.round(W / 4), shift = Math.round(W * SHIFT)
+    if (beside && await busy(q, 0, q, H) > 0.6 * await busy(W - q, 0, q, H)) base = await sharp(await sharp(base).extend({ left: shift, extendWith: 'copy' }).png().toBuffer()).extract({ left: 0, top: 0, width: W, height: H }).png().toBuffer()
+    const zone = own ? (beside ? 'left' : LOW.has(e.photo!) ? 'low' : 'top') : /Lower third|Lower half/.test(wish) && !/upper half/i.test(wish) ? 'low' : /Left half/.test(wish) ? 'left' : /Fills the frame/.test(wish) ? 'all' : /Upper half/i.test(wish) ? 'topHalf' : w > h * 2 ? 'left' : 'top'
+    const jpg = await sharp(base).jpeg({ quality: 90 }).toBuffer()
     const mean = async (left: number, top: number, width: number, height: number): Promise<[number, number, number]> => {
       const px = await sharp(await sharp(jpg).extract({ left, top, width, height }).toBuffer()).resize(1, 1, { fit: 'fill' }).removeAlpha().raw().toBuffer()
       return [px[0], px[1], px[2]]
@@ -115,7 +134,7 @@ function inkOn(e: Entry, ground: string, dark: boolean): string {
   const L = (c: string): number => { const n = parseInt(c.slice(1), 16); return lumOf(n >> 16, (n >> 8) & 255, n & 255) }
   const g = lumOf(...(ground.split(',').map(Number) as [number, number, number]))
   const best = [...e.palette].sort((a, b) => Math.abs(L(b) - g) - Math.abs(L(a) - g))[0]
-  return Math.abs(L(best) - g) > 110 ? best : dark ? '#ffffff' : '#141414'
+  return Math.abs(L(best) - g) > 125 ? best : dark ? '#ffffff' : '#141414'
 }
 /** a picture edge to edge, its own colour deepened under the words, the headline in the ad's own face but finer, the name small */
 function photoCard(e: Entry, p: Photo, wide: boolean, f: string): string {
@@ -132,13 +151,13 @@ function photoCard(e: Entry, p: Photo, wide: boolean, f: string): string {
   const wash = (dir: string, c: string, solid: number): string =>
     bx(0, 0, 100, 100, '', `background:linear-gradient(${dir},rgba(${c},${WASH}) 0%,rgba(${c},${WASH * 0.85}) ${solid}%,rgba(${c},0) ${solid + WASH_FADE}%)`)
   if (p.zone === 'left' || (wide && CELL[e.family].w > CELL[e.family].h * 2)) {
-    return pic + wash('90deg', p.ground, 42) +
-      bx(4, 9, 48, e.sub ? 48 : 60, esc(words), head.replace('text-align:center', 'text-align:left'), loud ? 46 : 30) +
-      (e.sub ? bx(4, 58, 48, 15, esc(e.sub), line.replace('text-align:center', 'text-align:left'), 11) : '') +
+    return pic + wash('90deg', p.ground, 38) +
+      bx(4, 9, 45, e.sub ? 48 : 60, esc(words), head.replace('text-align:center', 'text-align:left'), loud ? 46 : 30) +
+      (e.sub ? bx(4, 58, 45, 15, esc(e.sub), line.replace('text-align:center', 'text-align:left'), 11) : '') +
       bx(4, 76, 48, 16, esc(e.brand), `font-family:${f};font-weight:700;letter-spacing:.12em;color:${ink}`, 11)
   }
   const deep = p.zone === 'topHalf' ? 44 : 33, t0 = p.zone === 'low' ? 58 : 5, subH = e.sub ? 7.5 : 0
-  return pic + wash(p.zone === 'low' ? '0deg' : '180deg', p.ground, p.zone === 'low' ? 40 : deep - 6) + (p.zone === 'low' ? '' : wash('0deg', p.foot, 8)) +
+  return pic + wash(p.zone === 'low' ? '0deg' : '180deg', p.ground, p.zone === 'low' ? 40 : deep - 6) + (p.zone === 'low' ? '' : wash('0deg', p.foot, 11)) +
     bx(7, t0, 86, deep - subH - 4, esc(words), head, loud ? 19 : wide ? 15 : 10.5) +
     (e.sub ? bx(7, t0 + deep - subH - 3, 86, subH, esc(e.sub), line, wide ? 5 : 3.4) : '') +
     bx(6, 91, 46, 6, esc(e.brand), `font-family:${f};font-weight:700;letter-spacing:.08em;color:${p.zone === 'low' ? ink : foot}`, wide ? 5 : 3.4) +

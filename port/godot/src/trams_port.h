@@ -38,6 +38,8 @@ class TramFleet {
   double updateMsMax() const;
   // test aid (GP_TRAMCAM): the street car nearest the rider this frame, x, y, z, heading; false when none
   bool nearestCar(double& x, double& y, double& z, double& heading) const;
+  /** (test: live.py car=20 a tram or streetcar, 21 a cable car, 22 a tram standing with its doors open, 23 a cable car standing) the one nearest a point, which moves to it: the camera goes along. Says which, every 2 s */
+  bool lookCar(int what, double& x, double& z, double& heading) const;
  private:
   std::unique_ptr<Impl> I;
 };
