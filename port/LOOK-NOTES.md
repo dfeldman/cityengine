@@ -1,0 +1,40 @@
+# What the New York game does better, in words (23 December 2026)
+Written from the owner's three pictures and one ride (Perry Street, West Village), so nobody needs to open the pictures again. "Ours" is from pictures of the same morning. The pictures are in build/live/yard/. Tick a line when a picture from the bike shows it done.
+
+## An ordinary street, from the saddle
+- [ ] Asphalt: mid grey with visible grain; a dark oil stain, two thin wandering cracks, a worn white line with ragged edges. Ours: even, nearly black, no grain at 3 m.
+- [ ] Leaves: a dense yellow-brown band about 30 cm wide along the kerb and in the tree pits, single leaves scattered on the road, each a different size and turn. Ours: a few flat dark spots, evenly spread.
+- [ ] Kerb: pale stone, own thickness, a joint every metre or two, slightly dirty at the foot. Pavement of big slabs with joints and patches of damp.
+- [ ] Tree feet: a sunk pit with brown mulch and a low dark iron edge; bark with deep furrows. Ours: trunk goes straight into the ground or a grille.
+- [ ] Walls: neighbouring houses differ in MATERIAL (white painted brick, red brick, brown stone, orange stone), not only in colour. Ours: one cream stone everywhere.
+- [ ] Doors: steps, iron posts with ball tops, handrails, a lamp by the door, a number above, curtains behind the door glass, one or two pots of small shrubs. Ours: flat door on a flat wall.
+- [ ] Windows sit deep, with a pale frame and a sill that throws a shadow; the glass is dark with something faint behind.
+- [ ] Trees: thin visible branches, light shining through yellow leaves, sky between them. Ours: heavy closed lumps with big leaves.
+- [ ] Light: deep blue sky, clear bright cloud, strong but soft shade. Ours: fixed exposure today, sky still pale.
+- [ ] First person: gloved hands, cables, a speed display on the bar with the true speed.
+
+## Shopfront (pizza place)
+- [ ] A white awning with a real rounded body and closed ends; soft folds in its shading.
+- [ ] Name in a red script letter, trade line in a small plain letter beside it. Each shop its own style.
+- [ ] Red OPEN neon in a blue ring, glowing in daylight; a neon pizza slice.
+- [ ] Two menus taped inside, a rating card and card stickers on the door, opening hours in white.
+- [ ] Silver metal frames with thickness, a dark plinth panel, stone piers either side, fans and ducts on the flat roof.
+- [ ] Room behind is faint: lamps, a counter. The glass mirrors sky softly. (Theirs is no sharper than ours: the frame, sign and stickers do the work.)
+
+## Stone underpass
+- [ ] Blocks about 1.2 x 0.6 m in shifted rows, thin dark joints, every block its own tone from cream to grey; smooth plain course at the foot.
+- [ ] Mouldings and ledges that throw long straight shadows; an open row of columns above.
+- [ ] Vault: the same blocks bent along the curve, darker and stained, a single row of round warm lamps along the crown that shine by day; daylight at the far end.
+- [ ] Blue-grey steel beside it: many repeated beams below the deck.
+- [ ] Bike lane in worn green paint, tyre marks on the road, bin bags, people walking inside.
+
+## Glass tower
+- [ ] Mirrored clouds break from pane to pane (each pane tilted a little); some panes lighter, some with blinds half down, a few faint pink or violet.
+- [ ] Thin bright floor lines and thinner uprights; a dark band between lower floors and tower.
+- [ ] Lower storeys: larger panes, black frames, tall lobby windows with rows of ceiling lights and columns faintly inside.
+- [ ] Clouds: big, white, ragged edges, grey undersides, on deep blue.
+
+## Where ours is as good or better (do not spend there now)
+Cars, landmarks from our own builders, statues, tunnels and water, transit, tours and map, birds in number of kinds.
+## Weak spots of theirs (no need to copy)
+Leaves break into black blots close up; grass is flat; people far off are dark shapes; lettering on the glass is blurred.
