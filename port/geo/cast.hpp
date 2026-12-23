@@ -1,4 +1,5 @@
 #pragma once
+#include <cstdlib>
 // cast.hpp — the people of the new renderer: who they are, their bodies in clothes, and how a body stands and walks. No drawing here: godot/src/cast_port.cpp draws, sim/strollers.hpp decides what they do.
 // The file is port/assets/people/cast.bin (tools/people/people-bake.cpp). Motion is stored once, on one reference skeleton, and put on each body by its own joints; two walks can be mixed
 // because every walk starts as the left heel comes down. Frame: x to the body's right (our left-handed frame), y up, z ahead; metres.
@@ -45,6 +46,8 @@ struct Person {
   float scale = 1, sole = 0; std::array<Q, BONES> fit; std::vector<float> low;      // against the reference body: leg length; how far under the ankle's rest the shoe goes; per clip: what lifts its feet onto the ground
   bool is(char c) const { return tags.find(c) != std::string::npos; }
 };
+// outfits that stay torn after tools/people/mend.hpp: nobody on the pavement wears them (GP_CAST_ONLY=20,3,6: for a picture, only these people walk)
+inline bool leftOut(const Person& P, int k) { static const std::string only = [] { const char* e = std::getenv("GP_CAST_ONLY"); return e ? "," + std::string(e) + "," : std::string(); }(); return only.empty() ? P.name.rfind("outwear-_look-3", 0) == 0 : only.find("," + std::to_string(k) + ",") == std::string::npos; }
 }  // namespace geo::cast
 #include "cast_children.hpp"
 namespace geo::cast {

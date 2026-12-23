@@ -7,6 +7,7 @@
 #include "datafs.hpp"
 #include "tile_full.hpp"
 #include "bridge_structures.hpp"
+#include "quays.hpp"
 #include "ground_conform.hpp"
 #include "ride/ridebin.hpp"
 #include "ride/stairs.hpp"
@@ -29,6 +30,9 @@ int main(int argc, char** argv) {
   for (auto& k : want) { read(k.first, k.second, 2); FurnitureOut F; std::string err; TileBuild tb = buildTileFull(city, tileKeyStr(k.first, k.second), F, &err); if (!std::getenv("RAW")) conform::tile(tb, city);
     Tris ground; for (auto& m : tb.meshes) if (m.mat.rfind("ground", 0) == 0 || m.mat.rfind("road:", 0) == 0 || m.mat.rfind("Ground", 0) != std::string::npos || m.name.rfind("ground", 0) == 0) if (m.mat != "occluder" && m.name.find("retaining") == std::string::npos) ground.add(m.b, true);
     if (dump) for (auto& m : tb.meshes) std::printf("mesh %-34s %-26s %zu\n", m.name.c_str(), m.mat.c_str(), m.b.indices.size() / 3);
+    { static std::unique_ptr<quays::QuaysLayer> ql; if (!ql) ql = std::make_unique<quays::QuaysLayer>(*city.terrain, city.water, city.region["riverDrop"].num(0), city.region["lowerQuays"], city.quayWalls);
+      Near n; n.key = tileKeyStr(k.first, k.second); n.tile = cd.tileAt(n.key); std::set<double> ed, ra, br; if (n.tile) { for (int b = -1; b <= 1; b++) for (int a = -1; a <= 1; a++) if (const TileData* t = cd.tileAt(tileKeyStr(k.first + a, k.second + b))) { for (const PackedEdge& e : t->edges) if (ed.insert(e.id).second) n.edges.push_back(&e); for (const PackedRail& r : t->rails) if (ra.insert(r.id).second) n.rails.push_back(&r); for (const PackedBuilding& q : t->buildings) n.buildings.push_back(&q); for (const PackedBridge& q : t->bridges) if (br.insert(q.id).second) n.bridges.push_back(&q); }
+        std::vector<quays::Planting> pl; for (auto& m : ql->build(n, Rect{k.first * T, k.second * T, (k.first + 1) * T, (k.second + 1) * T}, pl)) if (m.mat == "cartoonQuay") tb.meshes.push_back(std::move(m)); } }
     for (auto& m : tb.meshes) { if (m.mat == "occluder" || m.b.uvs.empty()) continue; const MeshBuilder& b = m.b;
       for (size_t i = 0; i + 2 < b.indices.size(); i += 3) { const uint32_t a = b.indices[i], c = b.indices[i + 1], d = b.indices[i + 2]; const double u = b.uvs[a * 2]; if (u < 150 || u > 300 || std::fabs(b.normals[a * 3 + 1]) > .3) continue; const double nx = b.normals[a * 3], nz = b.normals[a * 3 + 2];
         // the triangle's lower edge: the two lowest corners

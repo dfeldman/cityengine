@@ -743,7 +743,7 @@ struct GroundBuilder {
     out.positions = std::move(o.positions); out.normals = std::move(o.normals); out.uvs = std::move(o.uvs); out.colors = std::move(o.colors); out.indices = std::move(o.indices);
     if (clocks) *clocks = std::move(o.clocks);
     if (rotors) *rotors = std::move(o.rotors);
-    if (side) { side->close = o.close; side->fine = std::move(o.fine); side->grounds = std::move(o.grounds); side->decks = std::move(o.decks); side->water = std::move(o.water); side->signs = std::move(o.signs); std::memcpy(side->waterAt, o.waterAt, sizeof(o.waterAt)); side->plants = std::move(o.plants); }
+    if (side) { side->close = o.close; side->fine = std::move(o.fine); side->grounds = std::move(o.grounds); side->decks = std::move(o.decks); side->water = std::move(o.water); side->signs = std::move(o.signs); side->shopPanes = std::move(o.shopPanes); std::memcpy(side->waterAt, o.waterAt, sizeof(o.waterAt)); side->plants = std::move(o.plants); }
     return true;
   }
 
