@@ -27,7 +27,7 @@ inline std::vector<Bore> around(const std::map<double, PackedEdge>& bores, doubl
 /** in the tube: `low` = from how far over its floor */
 inline bool inside(const Bore& b, double x, double y, double z, double low) {
   const auto n = tunnels::nearest(b.line, b.cum, {x, z}); if (n.off > b.s.half) return false; const size_t last = b.line.size() - 1; for (int w = 0; w < 2; w++) { if (!b.mouth[w]) continue; const auto &p = b.line[w ? last : 0], &q = b.line[w ? last - 1 : 1]; if ((x - p.x) * (p.x - q.x) + (z - p.z) * (p.z - q.z) > 0) return false; }   // (past its end)
-  const double h = y - tunnels::interp(b.cum, b.ys, n.along); if (h < low) return false; double top = 0; for (double o : {n.off, -n.off}) if (auto t = b.s.top(o)) top = std::max(top, *t); return h < top + OVER;
+  const double h = y - tunnels::interp(b.cum, b.ys, n.along); if (h < low) return false; double top = 0; for (double o : {n.off, -n.off}) if (auto t = b.s.top(o)) top = std::max(top, *t); if (top == 0) top = b.s.crown; return h < top + OVER;
 }
 /** @return triangles taken out or cut */
 inline size_t mesh(MeshBuilder& m, const std::vector<Bore>& bores, double low) {
