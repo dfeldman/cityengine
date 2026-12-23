@@ -30,7 +30,7 @@ def turn(kind, many):   # one of `many` places on this machine
             try: fcntl.flock(h, fcntl.LOCK_EX | fcntl.LOCK_NB); return h
             except OSError: h.close()
         time.sleep(0.05)
-FAR = os.environ.get('CC_FAR', '').split(); FAR_JOBS = 10; FAR_WAIT = 900   # another machine that takes compiling (tools/far-cc.sh): the ssh command that reaches it, how many files at once, seconds before we give up on it
+FAR = os.environ.get('CC_FAR', '').split(); FAR_JOBS = 12; FAR_WAIT = 900   # another machine that takes compiling (tools/far-cc.sh): the ssh command that reaches it, how many files at once, seconds before we give up on it
 def far(text, flags, to):
     """compile the preprocessed text there; False: no place there, or it failed: then it is done here, which also shows the real errors"""
     if not FAR or prog or '-march=native' in flags: return False
@@ -41,7 +41,7 @@ def far(text, flags, to):
         h = open(os.path.join(C, 'far%d' % k), 'w')
         try: fcntl.flock(h, fcntl.LOCK_EX | fcntl.LOCK_NB); break
         except OSError: h.close(); h = None
-    if not h: return False
+    if not h: return None   # every place there is taken just now: ask again
     keep, skip = [], False
     for x in flags[1:]:
         if skip: skip = False; continue
@@ -56,7 +56,7 @@ def far(text, flags, to):
     if code == 255: open(down, 'w').close()
     if code or o[:4] != b'\x7fELF': return False
     open(to + '.t', 'wb').write(o); os.replace(to + '.t', to); return True
-place = turn('pre', JOBS)   # (several builds at once: their preprocessors would pile up)
+place = turn('pre', 2 * JOBS if FAR else JOBS)   # (several builds at once: their preprocessors would pile up)
 pp = subprocess.run([x for x in clean if x != '-c' and x not in libs] + ['-E'] + (['-MD', '-MF', dep, '-MT', out] if dep else []), stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
 place.close()
 if pp.returncode: plain()
@@ -65,9 +65,10 @@ f = os.path.join(C, hashlib.sha1(key + b''.join(hashlib.sha1(open(x, 'rb').read(
 with open(f + '.lock', 'w') as l:   # someone else may be on the same file: wait for theirs
     fcntl.flock(l, fcntl.LOCK_EX)
     if os.path.exists(f): shutil.copyfile(f, out); prog and os.chmod(out, 0o755); os.utime(f); sys.exit(0)
-    if far(pp.stdout, clean, f): shutil.copyfile(f, out); sys.exit(0)
-    slot = None
-    while slot is None:
+    there = None; slot = None
+    while slot is None:   # whichever place comes free first, there or here
+        if there is None: there = far(pp.stdout, clean, f)
+        if there: shutil.copyfile(f, out); sys.exit(0)
         for k in range(JOBS if room() >= ROOM else 1):
             h = open(os.path.join(C, 'slot%d' % k), 'w')
             try: fcntl.flock(h, fcntl.LOCK_EX | fcntl.LOCK_NB); slot = h; break

@@ -9,26 +9,35 @@
   python3 port/tools/ml1-live.py studio out.jpg "landmark:cityHall bearing=90" "statue:…" "boat:peniche" --at=NAME [GP_TIME=day,night]   one thing on a plain ground, in seconds (tools/studio_mac.py)
   python3 port/tools/ml1-live.py list landmark|statue|boat [word]     what they are called
 NAME is a folder of your own there (/scratch/ce/game/NAME: sources, build, games), so nobody else's edits reach a build before you send them again. Two cities open in one folder: say --city=.
+A rented machine (RTX 5060 Ti, 12 GB of memory, no compiling there) takes games when ml1 has no place: `start` builds on ml1, sends the result over and opens it there; shot, do, go … then find it by themselves. --on=ml1 or --on=rent to insist. Set down as port/build/live/rent (user@host port); without that file there is none.
 --only=geo/a.hpp,godot/src/b.cpp sends just those files (someone else's half-made edit then stays out); --no-build starts what is built."""
 import os, re, shlex, subprocess, sys, tempfile
-HOST = os.environ.get('ML1', 'ml1.internal'); R = '/scratch/ce/game'; TOOLS = '/scratch/ce/tools'; SH = R + '/share'
+HOST = os.environ.get('ML1', 'ml1.internal'); PORTNO = '22'; R = '/scratch/ce/game'; TOOLS = '/scratch/ce/tools'; SH = R + '/share'
 JOBS = 5            # compilers at once on ml1 itself, over all callers; ten more run on builder.internal (FAR)
 NEED_MB = 2600       # graphics memory that must be free for one more game
 IDLE_MIN = 4         # a game nobody asked anything for that long is closed by the next caller who needs the place
 MAX_GAMES = 6        # open at once, over all folders
 PORT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); W = os.path.dirname(PORT); KITS = os.path.expanduser('~')
+LIVE_ = f'{PORT}/build/live'; WHERE = f'{LIVE_}/where'
+RENT = open(f'{LIVE_}/rent').read().split() if os.path.exists(f'{LIVE_}/rent') else None   # who@where port
+RENT_GAMES = 3       # its 12 GB of memory hold no more (a game takes 3 to 5)
+def goto(far):       # the machine the next commands speak to
+    global HOST, PORTNO, MAX_GAMES
+    if far: HOST, PORTNO, MAX_GAMES = RENT[0], RENT[1], RENT_GAMES
+    else: HOST, PORTNO, MAX_GAMES = ML1_
+ML1_ = (HOST, PORTNO, MAX_GAMES)
 a, opt = [], {}
 for x in sys.argv[1:]:
     if x.startswith('--'): k, _, v = x[2:].partition('='); opt[k] = v
     else: a.append(x)
 if not a: sys.exit(__doc__)
 def ssh(cmd, quiet=False, check=True):
-    r = subprocess.run(['ssh', '-n', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=15', '-o', 'ServerAliveInterval=20', '-o', 'ServerAliveCountMax=6', HOST, cmd], capture_output=True, text=True)
+    r = subprocess.run(['ssh', '-p', PORTNO, '-n', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=15', '-o', 'ServerAliveInterval=20', '-o', 'ServerAliveCountMax=6', HOST, cmd], capture_output=True, text=True)
     if not quiet and r.stdout.strip(): print(r.stdout.rstrip())
     if check and r.returncode: sys.exit((r.stderr or r.stdout)[-2500:].rstrip() or f'failed: {cmd[:200]}')
     return r.stdout
 def rsync(*args):
-    r = subprocess.run(['rsync', '-e', 'ssh -o BatchMode=yes', *args], capture_output=True, text=True)
+    r = subprocess.run(['rsync', '-e', f'ssh -p {PORTNO} -o BatchMode=yes', *args], capture_output=True, text=True)
     if r.returncode not in (0, 23, 24): sys.exit('rsync: ' + r.stderr[-800:])   # (23, 24: a file went away meanwhile, someone is editing)
 name = opt.get('at') or os.environ.get('ML1_NAME', '')
 if a[0] not in ('status', 'list') and not re.fullmatch(r'[A-Za-z0-9_-]+', name): sys.exit('say --at=NAME: your own folder on ml1')
@@ -118,15 +127,32 @@ while True:
 os.remove(me); p = subprocess.Popen(sys.argv[6:], close_fds=True); time.sleep(4); fcntl.flock(lock, fcntl.LOCK_UN); sys.exit(p.wait())
 """
 def box(what, *cmd, env=''):
-    r = subprocess.run(['ssh', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=15', '-o', 'ServerAliveInterval=20', '-o', 'ServerAliveCountMax=6', HOST, f'mkdir -p {R}; echo {MAX_GAMES} {NEED_MB} > {R}/limits; export LIVE_NAME={name}; {env} exec python3 - ' + ' '.join(shlex.quote(str(x)) for x in (R, MAX_GAMES, IDLE_MIN, NEED_MB, what, *cmd))], input=BOX, text=True)
+    r = subprocess.run(['ssh', '-p', PORTNO, '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=15', '-o', 'ServerAliveInterval=20', '-o', 'ServerAliveCountMax=6', HOST, f'mkdir -p {R}; echo {MAX_GAMES} {NEED_MB} > {R}/limits; export LIVE_NAME={name}; {env} exec python3 - ' + ' '.join(shlex.quote(str(x)) for x in (R, MAX_GAMES, IDLE_MIN, NEED_MB, what, *cmd))], input=BOX, text=True)
     if r.returncode: sys.exit(r.returncode)
 def live(args, quiet=False):
     at = [f'--at={opt["city"]}'] if opt.get('city') else []; return ssh(f'{ENV}; export LIVE_BIN={P}/build/traced/run; cd {P} && python3 tools/live.py ' + ' '.join(shlex.quote(x) for x in args + at), quiet)
-if a[0] == 'status': box('status')
+far_ = bool(RENT and name and os.path.exists(f'{WHERE}/{name}'))
+TO = 'ssh -i /scratch/ce/tools/vast_key -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=15 -o UserKnownHostsFile=/scratch/ce/tools/vast_known'   # from ml1
+def places(far):     # free places there now, those who wait counted; -1: no answer
+    goto(far); r = subprocess.run(['ssh', '-p', PORTNO, '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=8', HOST, f'python3 - {R} {MAX_GAMES} {IDLE_MIN} {NEED_MB} status; ls {R}/line 2>/dev/null | wc -l'], input=BOX, capture_output=True, text=True); L = r.stdout.split('\n')
+    try: g = next(l for l in L if ' games; ' in l); return MAX_GAMES - int(g.split()[0]) - int([l for l in L if l.strip()][-1])
+    except (StopIteration, ValueError, IndexError): return -1
+def carry():         # ml1's finished build to the rented machine; the program gets ml1's own C library (its system is older)
+    goto(False); T = RENT[0]; E_ = f"{TO} -p {RENT[1]}"
+    ssh(f'''set -e; {E_} {T} mkdir -p {D} {R}/texcache; cd {R}; rsync -a --delete --exclude=/build/live --exclude=CMakeFiles --exclude='*.o' --exclude='*.a' -e "{E_}" {P}/ {T}:{P}/; for l in public data src tools; do rsync -a -e "{E_}" {D}/$l {T}:{D}/; done
+rsync -a -e "{E_}" {SH} {T}:{R}/; rsync -a --ignore-existing -e "{E_}" {R}/texcache {T}:{R}/; rsync -a -e "{E_}" {TOOLS}/shdc {T}:{TOOLS}/
+{E_} {T} "patchelf --set-interpreter {TOOLS}/lib/ld-linux-x86-64.so.2 --set-rpath {TOOLS}/lib:/usr/lib/x86_64-linux-gnu {P}/build/traced/cityride"''')
+if far_ and a[0] not in ('status', 'build', 'start', 'studio', 'list'): goto(True)
+if a[0] == 'status':
+    box('status')
+    if RENT: print('-- rented machine'); goto(True); box('status')
 elif a[0] in ('studio', 'list'): import studio_mac; studio_mac.main(globals())
 elif a[0] == 'build': send(); build()
 elif a[0] == 'start':
     if 'no-build' not in opt: send(); data(a[1]); build()
+    on = opt.get('on') or ('rent' if RENT and places(False) <= 0 and places(True) > 0 else 'ml1'); goto(False)
+    if far_: goto(True); ssh(f'p=$(cat {P}/build/live/*/pid 2>/dev/null); for i in $p; do case "$(readlink /proc/$i/exe)" in {D}/*) kill $i;; esac; done', check=False); goto(False); os.remove(f'{WHERE}/{name}')
+    if on == 'rent': print('on the rented machine', flush=True); carry(); goto(True); os.makedirs(WHERE, exist_ok=True); open(f'{WHERE}/{name}', 'w').write('rent')
     box('start', 'python3', f'{P}/tools/live.py', *a, *[f'--{k}={v}' for k, v in opt.items() if k in ('size', 'view')], env=f'{ENV}; export LIVE_BIN={P}/build/traced/run; cd {P};')
 elif a[0] == 'shaders':
     if opt.get('only'): send()
