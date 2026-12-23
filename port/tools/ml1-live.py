@@ -185,7 +185,7 @@ elif a[0] == 'shot':
     w, h = ims[0].size; n = 1 if len(ims) == 1 else 2; sheet = Image.new('RGB', (w * n, h * math.ceil(len(ims) / n)))
     for i, im in enumerate(ims): sheet.paste(im, (i % n * w, i // n * h))
     if 'w' in opt: sheet = sheet.resize((int(opt['w']), int(sheet.height * int(opt['w']) / sheet.width)))
-    sheet.save(a[1], quality=88); print(f'{a[1]} {len(ims)} views {s} s')
+    import lowres; lowres.save(sheet, a[1]); print(f'{a[1]} {len(ims)} views {s} s')
 elif a[0] == 'stop': live(a)
 elif a[0] == 'clean': ssh(f'for p in {P}/build/live/*/pid; do [ -e $p ] && i=$(cat $p) && case "$(readlink /proc/$i/exe)" in {D}/*) kill $i;; esac; done; sleep 1; rm -rf {D}'); print('removed')
 else: live(a + [f'--{k}={v}' for k, v in opt.items() if k in ('n', 'wait')])

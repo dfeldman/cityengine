@@ -105,4 +105,4 @@ def main(g):
         x, y = (0, i) if was else (i % cols, i // cols)
         for j, im in enumerate(ims): sheet.paste(im.resize((cw, ch), Image.LANCZOS), ((x + j) * cw, y * (ch + bar)))
         dr.text((x * cw + 4, y * (ch + bar) + ch + 5), '\n'.join(textwrap.wrap(unicodedata.normalize('NFKD', text).encode('ascii', 'ignore').decode(), int(cw * (wide if was else 1) / 6.2))[:2]), fill=(235, 235, 235))
-    sheet.save(a[1], quality=88); print(f"{a[1]} {len(rows)} pictures, {res['s']} s there"); sys.exit(1 if bad else 0)
+    import lowres; lowres.save(sheet, a[1]); print(f"{a[1]} {len(rows)} pictures, {res['s']} s there"); sys.exit(1 if bad else 0)

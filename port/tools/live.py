@@ -76,5 +76,5 @@ elif a[0] == 'shot':
     ims = [Image.open(p).convert('RGB') for p in pics]; W, H = ims[0].size; n = 1 if len(ims) == 1 else 2; sh = Image.new('RGB', (W * n, H * math.ceil(len(ims) / n)))
     for i, im in enumerate(ims): sh.paste(im, (i % n * W, i // n * H))
     if 'w' in opt: sh = sh.resize((int(opt['w']), int(sh.height * int(opt['w']) / sh.width)))
-    sh.save(a[1], quality=88); print(f'{a[1]} {len(ims)} views {s:.1f} s')
+    import lowres; lowres.save(sh, a[1]); print(f'{a[1]} {len(ims)} views {s:.1f} s')
 else: sys.exit(__doc__)
