@@ -85,3 +85,9 @@ Matters more for us than for them: they show the rider only here, we show him th
 - [ ] Paving: grey granite slabs in shifted rows, each its own tone from blue-grey to pinkish, fine grain, dark stains.
 - Their faults: name lettering runs over a poster (right window). Ours: one zone each for name, posters and stickers.
 - Idea, not decided: a passer-by's remark as a caption at the foot of the screen ("What, you waitin' for an invitation?"). Fits our no-sound rule.
+
+## What replaces the OPEN neon in Paris (the owner: OPEN is a US thing)
+San Francisco: red and blue OPEN neon, common. Paris: NO neon OUVERT except now and then at a kebab, a late grocery or a phone shop. Instead:
+- [ ] Chalk boards (ardoise): standing on the pavement, hung by the door, or on a cafe chair: plat du jour, formule midi, vins au verre, handwritten, prices in euros.
+- [ ] Glowing trade signs: the pharmacy's green cross with moving lights, the red diamond "carotte" of the tabac, often with a lit LOTO / PMU style board (own invented marks, no real logos).
+- [ ] Framed, lit menu box by a restaurant's door; red or striped awnings with the name on the front edge; a small card "Ouvert / Fermé" on a string inside the door; opening hours in white on the glass.
