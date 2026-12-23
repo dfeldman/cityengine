@@ -52,6 +52,7 @@ static const std::vector<Switch>& switches() {
     {"grass_near", "Graphics", "Blades of grass by the road", true, {{"grassNear", 2}}, ON(c.grassNear > 0 || (c.grassNear < 0 && c.grass > 1))},
     {"setts", "Graphics", "Deep cobblestones", true, {{"setts", 2}}, ON(c.setts)},
     {"interiors", "Graphics", "Rooms behind shop windows", true, {{"shopInteriors", 1}}, ON(c.shopInteriors)},
+    {"facades", "Graphics", "Fine detail on house walls", true, {{"facadeDetail", 2}}, ON(c.facadeDetail > 1)},
     {"trees", "World", "Trees", true, {{"trees", 1}}, ON(c.trees)},
     {"plants", "World", "Plants and flower beds", true, {{"plants", 1}}, ON(c.plants)},
     {"car_models", "Performance", "Detailed cars", true, {{"carModels", 1}}, ON(c.carModels)},

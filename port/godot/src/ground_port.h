@@ -317,7 +317,7 @@ inline bool endsWith(const std::string& s, const std::string& e) { return s.size
 TUNE(double, LIFT_FLATROAD, 0.07); TUNE(double, LIFT_COURTS, 0.05);
 /** the bridges that are landmarks: painted steel and cast concrete, not a house's stone (under.gdshaderinc) */
 inline bool steelBridge(const std::string& name) {
-  static const char* B[] = {"goldenGateBridge", "bayBridge", "orangeBridge", "canalPasserelle", "beaugrenellePont"}; if (!startsWith(name, "landmark_")) return false; for (const char* b : B) if (name.compare(9, std::strlen(b), b) == 0) return true; return false;
+  static const char* B[] = {"goldenGateBridge", "bayBridge", "canalPasserelle", "beaugrenellePont"}; if (!startsWith(name, "landmark_")) return false; for (const char* b : B) if (name.compare(9, std::strlen(b), b) == 0) return true; return false;
 }
 inline Kind classify(const std::string& name, const std::string& mat) {
   Kind k;

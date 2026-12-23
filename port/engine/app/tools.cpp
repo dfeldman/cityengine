@@ -162,7 +162,7 @@ void pasted(const std::string& s) {
 #ifdef ENGINE_MAP
   if (mapOn()) { map::paste(s); return; }
 #endif
-  double a, b; if (parsePlace(s, a, b)) goTo(a, b); else note("That is not a latitude and longitude"); }
+  double a, b; if (parsePlace(s.substr(0, s.find("  up")), a, b)) goTo(a, b); else note("That is not a latitude and longitude"); }
 
 // ---- input: sokol's key codes ----
 void openMap(bool search) { if (ride && ride->is_ready()) mapOpen(search); }

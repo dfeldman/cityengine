@@ -118,6 +118,7 @@ struct Cfg {
   bool fringe = true;           // fringe.ts: the far buildings the bake packs beyond the box (`lod: far`) as plain massing (ride_port.cpp, geo/fringe.hpp); GP_NOFRINGE=1 kills it
   bool terraces = true;         // terraces.ts: café tables, chairs, pots and boards in front of every Paris café (terraces_port.cpp); both profiles
   bool shopInteriors = true;    // shop-interiors.ts: the traced room behind each ground-floor shop window (the facade shader's SHOP_IM; shop_interiors_port.h); GP_NOINTERIORS=1 kills it. mobile off (a 50-layer array, a list scan per window pixel)
+  int facadeDetail = 2;         // facade-material.gdshaderinc FACADE_DETAIL of the near walls: 2 adds soot, render grain, folds in the sheers and rooms behind office glass (one more texture read a pixel); mobile 1
   int grass = 2;                // grass-glsl.ts setGrassDetail (game.ts:513 Auto: 2, the ultra (phone) tier 1; 0 = the flat green): GRASS_DETAIL of the base grass ground (road-material.ts GRASS_GROUND) and the areas' lawns (facade-material.ts GRASS_AREAS). mobile 1
   int grassNear = -1;           // grass-near.ts cards + shells round the rider (game.ts:1176): -1 Auto (desktop at grass 2: high, medium past 3.5 MP), 0 off, 1 medium, 2 high; GP_GRASSQ=high|medium wins. mobile 0 (the TS ultra tier has none)
   bool shopSigns = true;        // signs.ts: shop fascias, blades, corner plaques / street blades, landmark plates (signs_port.cpp); both profiles
@@ -199,6 +200,7 @@ inline Cfg mobile() {
   c.rayFar = 0; c.rayShadowPx = 1024; c.rayScanPx = 512; c.rayMirrorFar = 0;  // (guesses until measured on a phone)
   c.glowLevels = 0x0C;          // two mid levels only: 2 blur chains instead of 4
   c.shopInteriors = false;
+  c.facadeDetail = 1;
   c.setts = 0;
   c.grass = 1; c.grassNear = 0; // game.ts:513 the ultra tier's grass detail 1 (the simple set), and no near-field grass (game.ts:1180 desktop only)
   c.cliffBlockShare = 0.4;      // half the crags (10 tris each): the rock cells stay
@@ -249,6 +251,7 @@ inline bool setField(Cfg& c, const std::string& k, double v) {
   else if (k == "mosaicLift") c.mosaicLift = v;
   else if (k == "setts") c.setts = (int)v;
   else if (k == "shopInteriors") c.shopInteriors = v != 0;
+  else if (k == "facadeDetail") c.facadeDetail = (int)v;
   else if (k == "grass") c.grass = (int)v; else if (k == "grassNear") c.grassNear = (int)v;
   else if (k == "boulders") c.boulders = v != 0;
   else if (k == "litter") c.litter = v != 0;

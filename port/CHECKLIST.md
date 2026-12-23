@@ -110,3 +110,12 @@ How bikenyc does it (read from its code; write our own, copy nothing). It simula
 - Roads and pavements (roads helper, 23 December; note `build/live/notes/roads.md`): setts, squares, asphalt, worn paint, kerbs, pavements by shader. Choices the owner may want otherwise: old big setts in Montmartre, Mouffetard, Versailles and a third of the other quarters; squares OpenStreetMap does not describe get arcs (70 %) or slantwise rows; stone slabs on 40 % of Paris pavements by quarter; bumped slabs for the blind at every crossing; utility spray marks. Optional later: a bake that keeps the paving of squares (now a list of 487, `tools/setts-data.py`). Rain (23 December, `shaders/wet.gdshaderinc`): a soft film, a picture only in puddles, streaks under lamps and headlights; how much water stands is WET_LOW (higher: fewer puddles), how much the film shines WET_FILM. Squares of setts shake the bike like cobbled streets. San Francisco pavements a quarter darker than before.
 - [ ] Powell St (37.791566,-122.409110): cable-car track missing and a parked car sunk to its roof: the drawn street lies above the terrain height there (next: roads or bridges helper).
 - [ ] Speed A/B on the Mac (build/live/notes/speed.md, when.sh) once CityRide is closed: light change, 92 wall layers, rayScans 1/0 at rue Mouffetard. Not landed for lack of proof: coarser shadow levels, "casts no shadow", automatic resolution.
+
+## Owner's ride, 23 December, 12:49 build
+- [x] Haussmann facades "look great" (cream walls; moulded parts still to come)
+- [ ] Modern buildings with colonnades look odd; arcades and passages with walls of no thickness, e.g. 48.872143, 2.301235 (in the old game too) (helper: arcades)
+- [ ] Empty areas: car parks, container stacks, plain sheds and offices (helper: land)
+- [ ] Cemeteries still flat materials (helper: landmarks)
+- [ ] Arc de Triomphe plaza flickers (z-fighting); other plazas at ground height likely too (helper: arcades)
+- [ ] Tears in many pedestrians' clothes (next free place: clothes)
+- [ ] Bike and camera go into buildings (helper: walls)

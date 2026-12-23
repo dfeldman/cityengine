@@ -10,15 +10,15 @@ const float WET_LAMP = 1.5;        // the streaks under lamps and headlights
 const float WET_ROUGH = 0.30;      // the film's roughness, for those streaks; a puddle's
 const float WET_ROUGH_PUD = 0.10;
 const float WET_LAMP_MOST = 5.0;
-const float WET_LOW = 0.61;        // where water stands: the height of the noise at which a puddle begins, and how soon it is full
+const float WET_LOW = 0.65;        // where water stands: the height of the noise at which a puddle begins, and how soon it is full
 const float WET_BANK = 0.09;
 
 // how much water stands at a place, 0..1; gutter: 1 at the kerb
 float wet_puddle(vec2 w, float gutter) { float h = tr_noise(w * 0.21 + 3.0) * 0.72 + tr_noise(w * 0.93 + 11.0) * 0.20 + tr_noise(w * 4.1) * 0.08 + 0.13 * gutter; return smoothstep(WET_LOW, WET_LOW + WET_BANK, h); }
 // what is seen in the water along d. soft: 1 a film, 0 a puddle
 vec3 wet_see(vec3 p, vec3 d, float soft) {
-  vec3 sky = tr_skyAt(d, mix(1.5, 5.0, soft)); if (tr_mirrors < 0.5 || !tr_on || length(p - tr_eye) > tr_reach) return sky;
-  vec3 dull = tr_ambient(p, d) * (1.0 / TR_FILL); TrHit h = tr_march(p, d, 160.0); vec3 c = sky;
+  vec3 sky = tr_skyAt(d, mix(1.5, 5.0, soft)), dull = tr_ambient(p, d) * (1.0 / TR_FILL); if (tr_mirrors < 0.5 || !tr_on || length(p - tr_eye) > tr_reach) return mix(dull, sky, 0.2);   // (no mirrors: the light of the street, not a bright sky between houses)
+  TrHit h = tr_march(p, d, 160.0); vec3 c = sky;
   if ((h.kind == 1 || h.kind == 2 || h.kind == 3) && h.thru >= 0.02) { c = tr_hitLight(p, d, h, soft < 0.5, mix(0.02, TR_WIDE_MAX, soft)); c = mix(c, tr_fogOf(d), 1.0 - exp(-h.t * tr_fogD)); c = mix(c, dull, soft * (0.35 + 0.65 * smoothstep(0.0, WET_FAR, h.t))); }
   else c = mix(sky, dull, 0.5 * soft);
   if (h.thru < 0.99) { vec3 q = p + d * h.leaf; float k = (1.0 - h.thru) * WET_LEAF * exp(-h.leaf / WET_LEAF_M) * mix(1.0, 0.55, soft) * (0.6 + 0.8 * tr_noise(q.xz * 1.3 + q.y * 1.7)); c = mix(c, vec3(0.050, 0.072, 0.030) * (tr_sun * 0.4 + tr_ambient(q, vec3(0.0, 1.0, 0.0))) + 0.25 * dull, clamp(k, 0.0, 1.0)); }

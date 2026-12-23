@@ -308,6 +308,10 @@ template <class T> const T& pick(Rng& r, const std::vector<T>& xs) {
 
 // facade.ts:159 (types above)
 
+// (port) richer Paris fronts: the odds below that lean to the full Haussmann front, and front_styles.hpp. The game switches it on (tile_full.hpp; GP_FRONTS=0 keeps
+// it off); off, every plan is the TS's, which the golden tests compare.
+inline bool FRONTS = false;
+
 // facade.ts:356
 struct SchemeOdds {
   double classic, noble, late, rich;
@@ -434,7 +438,7 @@ inline std::optional<Drawn> drawDress(const StyleId& id, Rng& r, double levels) 
   if (id == "haussmann") {
     double noble = levels >= 6 ? 2 : 1;
     double under = levels - 2;
-    S scheme = weighted<S>(r, W{{"classic", 45}, {"noble", 20}, {"late", 20}, {"rich", 15}});
+    S scheme = weighted<S>(r, FRONTS ? W{{"classic", 48}, {"noble", 10}, {"late", 10}, {"rich", 32}} : W{{"classic", 45}, {"noble", 20}, {"late", 20}, {"rich", 15}});
     std::vector<double> pair_ = under > noble ? std::vector<double>{noble, under} : std::vector<double>{noble};
     ParisDress paris;
     paris.balconies = scheme == "noble" ? std::vector<double>{noble} : scheme == "late" ? (under > noble ? std::vector<double>{under} : std::vector<double>{noble}) : pair_;
@@ -443,11 +447,11 @@ inline std::optional<Drawn> drawDress(const StyleId& id, Rng& r, double levels) 
     paris.railings = weighted<S>(r, scheme == "late" ? W{{"all", 70}, {"some", 25}, {"none", 5}} : W{{"all", 88}, {"some", 10}, {"none", 2}});
     if (scheme == "late") paris.hoods = {};
     else if (scheme == "rich") paris.hoods = {noble, noble + 1};
-    else if (r() < 0.7) paris.hoods = {noble};
+    else if (r() < (FRONTS ? 0.92 : 0.7)) paris.hoods = {noble};
     else paris.hoods = {};
     paris.deep = scheme == "rich" || r() < 0.3;
     paris.consoles = scheme != "late" && r() < 0.65;
-    paris.surrounds = scheme == "late" ? r() < 0.5 : r() < 0.85;
+    paris.surrounds = scheme == "late" ? r() < 0.5 : r() < (FRONTS ? 0.97 : 0.85);
     paris.modillions = scheme == "rich" || (scheme != "late" && r() < 0.5);
     paris.door = weighted<S>(r, W{{"#1f2a44", 5}, {"#24382d", 3}, {"#4a1f22", 2}, {"#141516", 3}, {"#5a4632", 1.5}, {"#2e3f52", 1.5}});
     paris.plants = r() < 0.45 ? 0.08 + r() * 0.2 : 0;

@@ -52,6 +52,8 @@ TUNE(double, POST_R, 0.12); TUNE(double, TRUNK_R, 0.22); TUNE(double, STALL_R, 0
 TUNE(double, CROWN_FROM, 0.38); TUNE(double, CROWN_R, 0.24); TUNE(double, CROWN_LEAST, 2.3);   // a crown's underside and radius, of the tree's height (drawn trees differ by model: this is their middle)
 TUNE(double, POST_CLEAR, 0.1); TUNE(double, POST_NARROW, 1.6);   // a post or a trunk inside a street this narrow (half its width) does not stand in the rider's way; in a wider one it is ridden round
 
+TUNE(double, HOUSE_R, 0.8); TUNE(double, LINE_R, 0.55);   // how far each of the bike's three circles stays from a house's outline (what is drawn stands up to 0.35 m proud of it: plinths, shopfronts, steps; the wheel's tip is 0.3 m before the front circle's middle) and from a retaining wall's line; less where two walls stand close
+TUNE(double, PASSAGE_CORE, 0.9);   // a street's middle this wide is open even along a house that the map draws over it
 TUNE(double, STEEP, 0.6);   // rise over run: off the streets ground steeper than this is a wall (99: off; the steepest streets of San Francisco have 0.41)
 TUNE(double, STEEP_R, 1.2); TUNE(double, STEEP_SHARE, 0.12); TUNE(double, STEEP_EDGE, 0.4);   // measured this far to both sides; at least this share of the rise on either side of the point (or it is beside a sheer wall, not on it); a street is let this much wider
 TUNE(double, WALL_LINES, 1);   // 0: the drawn retaining and quay walls are not in the way
@@ -120,7 +122,7 @@ class CityFreeWorld : public FreeWorld {
     for (auto& e : p->edges) line(e.ax, e.az, e.bx, e.bz, std::max(e.half + e.walk, e.rim > 0 ? e.rim + 1 : 0.f), [&](Cell& c) { put(c.edges, p, &e); });
     for (auto& r : p->rings) {
       over(r.x0, r.z0, r.x1, r.z1, [&](Cell& c) { put(c.rings, p, &r); });
-      auto walls = [&](const Flat& f) { const size_t n = f.size() / 2; for (size_t i = 0, j = n - 1; i < n; j = i++) line(f[2 * j], f[2 * j + 1], f[2 * i], f[2 * i + 1], 0.8, [&](Cell& c) { if (c.walls.empty() || c.walls.back().second.x1 != (float)f[2 * i] || c.walls.back().second.z1 != (float)f[2 * i + 1] || c.walls.back().second.ring != &r) c.walls.push_back({p, {(float)f[2 * j], (float)f[2 * j + 1], (float)f[2 * i], (float)f[2 * i + 1], &r}}); }); };
+      auto walls = [&](const Flat& f) { const size_t n = f.size() / 2; for (size_t i = 0, j = n - 1; i < n; j = i++) line(f[2 * j], f[2 * j + 1], f[2 * i], f[2 * i + 1], 1.5, [&](Cell& c) { if (c.walls.empty() || c.walls.back().second.x1 != (float)f[2 * i] || c.walls.back().second.z1 != (float)f[2 * i + 1] || c.walls.back().second.ring != &r) c.walls.push_back({p, {(float)f[2 * j], (float)f[2 * j + 1], (float)f[2 * i], (float)f[2 * i + 1], &r}}); }); };
       walls(r.pts); for (auto& h : r.holes) if (h.size() >= 6) walls(h);
     }
     for (auto& r : p->laid) over(r.x0, r.z0, r.x1, r.z1, [&](Cell& c) { put(c.laid, p, &r); });
@@ -171,13 +173,14 @@ class CityFreeWorld : public FreeWorld {
   bool contact(double x, double z, double y, double r, FreeContact& best) override {
     static const Cell none; const Cell* c = at(x, z); if (!c) c = &none; bool any = false; best.depth = 0;
     auto take = [&](double nx, double nz, double depth) { if (depth > best.depth) { best = {nx, nz, depth}; any = true; } };
-    for (auto& q : c->walls) {
-      const Wall& w = q.second; const double dx = w.x1 - w.x0, dz = w.z1 - w.z0, L2 = dx * dx + dz * dz, u = L2 > 0 ? std::clamp(((x - w.x0) * dx + (z - w.z0) * dz) / L2, 0.0, 1.0) : 0, px = w.x0 + dx * u, pz = w.z0 + dz * u, d = std::hypot(x - px, z - pz);
-      if (d >= r || !fills(*w.ring, x, z, y + WALL_FROM, y + WALL_TO)) continue;
-      if (d > 1e-4) take((x - px) / d, (z - pz) / d, r - d); else { const double L = std::sqrt(L2); if (L > 0) take(dz / L, -dx / L, r); }
-    }
-    if (any && street(x, z, y)) { any = false; best.depth = 0; }
-    { FreeContact w; w.depth = best.depth; bool hit = false; rims(x, z, r, y, [&](double ax, double az, double bx, double bz, double px, double pz, double d) { if (r - d <= w.depth) return; const double L = std::hypot(bx - ax, bz - az); w = d > 1e-4 ? FreeContact{(x - px) / d, (z - pz) / d, r - d} : FreeContact{(bz - az) / L, -(bx - ax) / L, r}; hit = true; }); if (hit && !street(x, z, y)) { best = w; any = true; } }
+    // houses: the nearest wall, and the nearest one facing it; between two close ones the middle is free (a passage, a gate)
+    { const double R = std::max(r, HOUSE_R); double d1 = 1e9, d2 = 1e9, nx1 = 0, nz1 = 0; struct Hit { double d, nx, nz; }; static thread_local std::vector<Hit> hits; hits.clear();
+      for (auto& q : c->walls) {
+        const Wall& w = q.second; const double dx = w.x1 - w.x0, dz = w.z1 - w.z0, L2 = dx * dx + dz * dz, u = L2 > 0 ? std::clamp(((x - w.x0) * dx + (z - w.z0) * dz) / L2, 0.0, 1.0) : 0, px = w.x0 + dx * u, pz = w.z0 + dz * u, d = std::hypot(x - px, z - pz);
+        if (d >= 2 * R || L2 <= 0 || !fills(*w.ring, x, z, y + WALL_FROM, y + WALL_TO) || passes(*c, w, px, pz, y)) continue; const double L = std::sqrt(L2); const Hit h = d > 1e-4 ? Hit{d, (x - px) / d, (z - pz) / d} : Hit{d, dz / L, -dx / L}; hits.push_back(h); if (d < d1) { d1 = d; nx1 = h.nx; nz1 = h.nz; } }
+      for (auto& h : hits) if (h.nx * nx1 + h.nz * nz1 < -0.5) d2 = std::min(d2, h.d);
+      if (d1 < 1e8) { const double keep = std::max(std::min(r, 0.28), std::min(R, (d1 + d2) / 2 - 0.02)); if (d1 < keep) take(nx1, nz1, keep - d1); } }
+    { FreeContact w; w.depth = best.depth; bool hit = false; const double R = std::max(r, LINE_R); rims(x, z, R, y, [&](double ax, double az, double bx, double bz, double px, double pz, double d) { if (R - d <= w.depth) return; const double L = std::hypot(bx - ax, bz - az); w = d > 1e-4 ? FreeContact{(x - px) / d, (z - pz) / d, R - d} : FreeContact{(bz - az) / L, -(bx - ax) / L, R}; hit = true; }); if (hit && !street(x, z, y)) { best = w; any = true; } }
     bool post = false; FreeContact b; for (auto& q : c->posts) { const FreeTile::Post& p = *q.second; const double d = std::hypot(x - p.x, z - p.z), R = r + p.r; if (d >= R || R - d <= b.depth) continue; const double y0 = std::isfinite(p.y) ? p.y : height(p.x, p.z); if (y > y0 + p.h || y < y0 - 2) continue; b = d > 1e-4 ? FreeContact{(x - p.x) / d, (z - p.z) / d, R - d} : FreeContact{1, 0, R}; post = true; }
     if (post && b.depth > best.depth && !street(x - b.nx * r, z - b.nz * r, y, POST_CLEAR, POST_NARROW)) { best = b; any = true; }
     return any;
@@ -196,6 +199,11 @@ class CityFreeWorld : public FreeWorld {
     for (const auto& q : city.quays) if (q.top - q.low >= RIM_LEAST) put1({(float)q.ax, (float)q.az, (float)q.bx, (float)q.bz, (float)q.low, (float)q.top, true});
     for (const auto& w : city.wallLines) { const double L = std::hypot(w.bx - w.ax, w.bz - w.az); const int n = std::max(1, (int)std::ceil(L / 12)); for (int i = 0; i < n; i++) { auto m = [&](float a, float b, int k) { return a + (b - a) * k / n; }; put1({m(w.ax, w.bx, i), m(w.az, w.bz, i), m(w.ax, w.bx, i + 1), m(w.az, w.bz, i + 1), 0, w.height, false}); } }
   }
+  // for the tests: a wall's place near a point with its way out, the distance to the nearest standing wall that no street passes, and a ring whatever street runs through it
+  struct WallSpot { bool ok = false; double x = 0, z = 0, nx = 0, nz = 0; };
+  WallSpot wallNear(double x, double z, double R) const { WallSpot s; double best = R; if (const Cell* c = at(x, z)) for (auto& q : c->walls) { const Wall& w = q.second; if (w.ring->water) continue; const double dx = w.x1 - w.x0, dz = w.z1 - w.z0, L2 = dx * dx + dz * dz; if (L2 < 4) continue; const double u = std::clamp(((x - w.x0) * dx + (z - w.z0) * dz) / L2, 0.1, 0.9), px = w.x0 + dx * u, pz = w.z0 + dz * u, d = std::hypot(x - px, z - pz), L = std::sqrt(L2); if (d >= best) continue; double nx = dz / L, nz = -dx / L; if (inside(w.ring->pts, px + nx * 0.2, pz + nz * 0.2)) { nx = -nx; nz = -nz; } best = d; s = {true, px, pz, nx, nz}; } return s; }
+  double wallDist(double x, double z, double y) const { double best = 9; if (const Cell* c = at(x, z)) for (auto& q : c->walls) { const Wall& w = q.second; const double dx = w.x1 - w.x0, dz = w.z1 - w.z0, L2 = dx * dx + dz * dz; if (L2 <= 0) continue; const double u = std::clamp(((x - w.x0) * dx + (z - w.z0) * dz) / L2, 0.0, 1.0), px = w.x0 + dx * u, pz = w.z0 + dz * u, d = std::hypot(x - px, z - pz); if (d >= best || w.ring->water || !fills(*w.ring, x, z, y + WALL_FROM, y + WALL_TO) || passes(*c, w, px, pz, y)) continue; best = d; } return best < 9 && ringAt(x, z, y + WALL_FROM, y + WALL_TO) ? -best : best; }
+  bool solidRing(double x, double z, double y) const { return ringAt(x, z, y + WALL_FROM, y + WALL_TO) != nullptr; }
   size_t wallCount() const { return lines.size(); }
   bool atWall(double x, double z, double y, double r) { bool hit = false; rims(x, z, r, y, [&](double, double, double, double, double, double, double) { hit = true; }); return hit && !street(x, z, y); }
   bool barred(double x0, double z0, double x1, double z1, double y) override {
@@ -233,6 +241,13 @@ class CityFreeWorld : public FreeWorld {
       const FreeTile::Edge& e = *q.second; if (!(e.rim > 0)) continue; double u, lat; along(e, x, z, u, lat); if (std::fabs(lat - e.rim) > R || lat < 0.1 || u <= 0 || u >= 1) continue; const double qx = e.ax + (e.bx - e.ax) * u, qz = e.az + (e.bz - e.az) * u, nx = (x - qx) / lat, nz = (z - qz) / lat, ox = qx + nx * (e.rim + RIM_OUT), oz = qz + nz * (e.rim + RIM_OUT), H = e.ya + (e.yb - e.ya) * u, g = height(ox, oz);
       if (H - g < RIM_LEAST || (e.park && H - g <= RIM_BANK) || !stands(g, H)) continue; bool on = false; for (auto& o : c->edges) { double v, w; along(*o.second, ox, oz, v, w); if (w <= o.second->half + o.second->walk) { on = true; break; } } if (!on) for (auto& r : q.first->paved) if (ox > r.x0 && ox < r.x1 && oz > r.z0 && oz < r.z1 && inside(r.pts, ox, oz)) { on = true; break; } if (on) continue;
       const double rx = nx * e.rim, rz = nz * e.rim; fn(e.ax + rx, e.az + rz, e.bx + rx, e.bz + rz, qx + rx, qz + rz, std::fabs(lat - e.rim)); }
+  }
+  /** is this wall open at p: a street of this level runs through it there (a passage, an arcade), as wide as it is; a street that only grazes a house is not a hole in it */
+  template <class C, class W> bool passes(const C& c, const W& w, double px, double pz, double y) const {
+    bool in = false; for (auto& q : c.edges) { const FreeTile::Edge& e = *q.second; double u, lat; along(e, px, pz, u, lat); if (lat > e.half || (e.heights && std::fabs(e.ya + (e.yb - e.ya) * u - y) >= 2)) continue; in = true; if (lat <= PASSAGE_CORE) return true;
+      const double L = std::hypot(e.bx - e.ax, e.bz - e.az); if (L < 0.01) continue; const double ex = (e.bx - e.ax) / L, ez = (e.bz - e.az) / L, ax = e.ax - ex, az = e.az - ez, bx = e.bx + ex, bz = e.bz + ez; auto s = [](double ax, double az, double bx, double bz, double x, double z) { return (bx - ax) * (z - az) - (bz - az) * (x - ax); };
+      if (s(ax, az, bx, bz, w.x0, w.z0) * s(ax, az, bx, bz, w.x1, w.z1) <= 0 && s(w.x0, w.z0, w.x1, w.z1, ax, az) * s(w.x0, w.z0, w.x1, w.z1, bx, bz) <= 0) return true; }
+    return !in && open && open(px, pz, y, 0, 1e9);
   }
   struct Wall { float x0, z0, x1, z1; const FreeTile::Ring* ring; };
   struct Cell { std::vector<std::pair<FreeTile*, const FreeTile::Edge*>> edges; std::vector<std::pair<FreeTile*, const FreeTile::Ring*>> rings; std::vector<std::pair<FreeTile*, Wall>> walls; std::vector<std::pair<FreeTile*, const FreeTile::Post*>> posts; std::vector<std::pair<FreeTile*, const FreeTile::Crown*>> crowns; std::vector<std::pair<FreeTile*, const FreeTile::Ring*>> laid; FreeTile* lastIn = nullptr; };

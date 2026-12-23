@@ -336,7 +336,7 @@ inline std::optional<BuildingCall> planBuildingCall(BuildingsEnv& env, const std
   if (paris) c.plan.noFireEscape = true;
   // Paris colour grade (render/paris-grade.ts): tan walls toward cream, slate roofs lighter, whatever the colour's source
   const V3 parisRoof = paris ? gradeRoof(V3{b.roofColour[0], b.roofColour[1], b.roofColour[2]}) : V3{b.roofColour[0], b.roofColour[1], b.roofColour[2]};
-  if (paris) c.plan.palette = gradePalette(c.plan.palette);
+  if (paris) { c.plan.palette = gradePalette(c.plan.palette); if (FRONTS && styleId != "brick") c.plan.palette.trim = stoneTrim(c.plan.palette.wall); }
   // TODO city.ts:6916 `byStyleSpans` (this.pickable): the triangle spans per building for picking
   c.streetOf = makeStreetOf(env, ring, foot);
   // (city.ts:6954 DRAWN_WALLS / recordWalls(drawn): buildingsStep, when env.drawn is set)

@@ -16,6 +16,7 @@
 #include "extra_courts.hpp"
 #include "golf.hpp"
 #include "prepare.hpp"
+#include "front_styles.hpp"
 
 namespace geo {
 
@@ -56,7 +57,9 @@ struct TilePrep {
     if (golfOn) golfCourse = golf::inGolfCourse(Projection({index["origin"]["lat"].n, index["origin"]["lon"].n}));
     const double sea = index["datumMsl"].type == Json::Num ? -index["datumMsl"].n : -1e9;
     const bool paris = index["region"].type == Json::Str && index["region"].s == "paris"; const double tile = index["tile"].n; const Projection proj({index["origin"]["lat"].n, index["origin"]["lon"].n});
-    cd.prepare = [this, sea, paris, tile, proj](const TileData& t) { TileData r = prep(t); extra_courts::add(r, tile, paris, [&](double la, double lo) { return proj.toLocal({la, lo}); }); clearCourts(r); if (golfOn) { setAfloat(r, sea); const int d = golf::conformGolf(r, golfCourse); if (d) { golfDropped += d; std::fprintf(stderr, "[golf] %s: %d tree(s) off the Presidio course\n", r.key.c_str(), d); } } return r; };
+    { const char* e = std::getenv("GP_FRONTS"); FRONTS = !(e && std::string(e) == "0"); }   // richer fronts (front_styles.hpp)
+    const auto cite = proj.toLocal({48.8550, 2.3470});
+    cd.prepare = [this, sea, paris, tile, proj, cite](const TileData& t) { TileData r = prep(t); if (paris) fronts::restyle(r, [&](double x, double z) { const auto l = proj.toLatLon({x, z}); return std::make_pair(l.lat, l.lon); }, cite.x, cite.z); extra_courts::add(r, tile, paris, [&](double la, double lo) { return proj.toLocal({la, lo}); }); clearCourts(r); if (golfOn) { setAfloat(r, sea); const int d = golf::conformGolf(r, golfCourse); if (d) { golfDropped += d; std::fprintf(stderr, "[golf] %s: %d tree(s) off the Presidio course\n", r.key.c_str(), d); } } return r; };
   }
 };
 

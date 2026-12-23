@@ -3,7 +3,7 @@
 // Carved kinds (1 2 3 5 6): u v run through a module of tools/louvre-bake.py (public/traced m10 ..): its lean, its height, the light in its hollows. Near by the eye's ray and the sun's are walked through the heights, so the
 // carving stands out and shades itself; where a pixel is wider than the carving is deep the smaller pictures give its mean. Others: v = metres below the ledge above (the soot hangs from there); joints, channels and flutes are drawn
 // by formula, averaged over the pixel. Strengths: port/tune/shaders.conf, shader.louvre-stone.NAME. TUNE_paris_louvre_rich_RICH=0: the old palace, none of this.
-const float LR_ALB = 1.06;          // the builders' cream against cut limestone
+const float LR_ALB = 0.90;          // the builders' cream against cut limestone
 const float LR_DEPTH = 1.0;         // the carving's depth, against how it was carved
 const float LR_SUN_STEPS = 6.0;     // places looked at toward the sun; along the eye's ray
 const float LR_EYE_STEPS = 7.0;
@@ -55,7 +55,7 @@ vec3 lr_weather(vec3 c, float d, float much) {
   return c;
 }
 void lr_look(vec3 paint, vec3 n, vec3 v, vec3 gx, vec3 gy, vec2 ux, vec2 uy, inout TrMat m, inout vec2 lean) {
-  float k = floor((-vUV.x - 1000.0 + 32.0) / 64.0), ledge = 30.0, much = 1.0, sun = 1.0, ao = 1.0; vec2 uv = vec2(vUV.x + 1000.0 + 64.0 * k, vUV.y), off = vec2(0.0); vec3 c = tr_lin(paint) * LR_ALB; m.rough = 0.86; lLand = true;
+  float k = floor((-vUV.x - 1000.0 + 32.0) / 64.0), ledge = 30.0, much = 1.0, sun = 1.0, ao = 1.0; vec2 uv = vec2(vUV.x + 1000.0 + 64.0 * k, vUV.y), off = vec2(0.0); float own_ = 0.0; vec3 c = tr_lin(paint) * LR_ALB; m.rough = 0.86; lLand = true;
   float ln = max(dot(tr_sunDir, n), 0.05); vec2 to = vec2(dot(tr_sunDir, lT), dot(tr_sunDir, lB)) / ln;   // how far aside a shadow falls for a metre of depth
   if ((k > 0.5 && k < 3.5) || (k > 4.5 && k < 6.5)) {   // carved
     float det = ux.x * uy.y - uy.x * ux.y; det = abs(det) < 1e-16 ? 1e-16 : det; lr_u = (gx * uy.y - gy * ux.y) / det; lr_v = (gy * ux.x - gx * uy.x) / det; float layer = k < 3.5 ? 9.0 + k : 9.0 + k; float D = k < 1.5 ? 0.170 : k < 2.5 ? 0.198 : k < 3.5 ? 0.268 : k < 5.5 ? 0.224 : 0.202;
@@ -73,11 +73,12 @@ void lr_look(vec3 paint, vec3 n, vec3 v, vec3 gx, vec3 gy, vec2 ux, vec2 uy, ino
       vec3 N = textureGrad(tr_matN, vec3(q, 13.0), wx, wy).rgb, C = textureGrad(tr_matC, vec3(q, 13.0), wx, wy).rgb; lean += (N.xy - 0.502) * 2.0 * in_; float a2 = mix(1.0, C.r, in_); ao *= a2; sun *= mix(1.0, s2, in_); c = mix(c, LR_BLACK, LR_HOLLOW * (1.0 - a2) + 0.06 * in_); }
   } else if (k < 0.5) {   // ashlar
     LmB b = lmBlocks(vec2(LR_BLOCK, LR_COURSE), 0.5, 0.40, LR_JOINT, 0.016); float r = hash2(b.cell + 7.3), kf = lmFar(LR_COURSE, 0.35, 1.1); off = vec2(r, hash2(b.cell + 1.9)) * kf; c *= 1.0 + 0.10 * (r - 0.5) * kf; c *= 1.0 + vec3(1.0, 0.1, -1.0) * 0.06 * (hash2(b.cell * 1.7 + 3.1) - 0.5) * kf;
-    c = mix(c, LR_BLACK, 0.40 * b.joint); lean = b.lean * 0.30; ao = 1.0 - 0.4 * b.joint; ledge = uv.y;
+    TrGround g = tr_blocks(M_LIME_WORN, vec2(LR_BLOCK, LR_COURSE), 1, LR_JOINT * 1.6, lP, vec2(dot(gx, lT), dot(gx, lB)), vec2(dot(gy, lT), dot(gy, lB)), 0.0); c = c * mix(vec3(1.0), g.rel, LM_BLOCK_MARKS); c = mix(c, g.own, g.bare * 0.6); b.joint = 0.0; own_ = 1.0;   // the same scanned blocks as every stone house
+    lean = g.lean; ao = 1.0 - 0.4 * b.joint; ledge = uv.y;
   } else if (k > 9.5) {   // far off: a row of windows, u counts them, v = the glass's share of the bay
     float f = max(abs(ux.x) + abs(uy.x), 1e-4), x = abs(fract(uv.x) - 0.5); c = mix(c, LR_PANE, mix(clamp((uv.y * 0.5 - x) / f + 0.5, 0.0, 1.0), uv.y, smoothstep(0.4, 0.9, f))); ledge = 3.0;
   } else { ledge = uv.y; much = 0.8; }
-  float ro = m.rough; lmScan(off.x > 0.55 ? 6 : 2, off.x > 0.55 ? 1.1 : 1.5, LM_STONE_SCAN, LM_STONE_BUMP * 0.8, 0.15, off, gx, gy, c, lean, ro); m.rough = max(ro, 0.7);
+  float ro = m.rough; if (own_ < 0.5) lmLay(M_LIME_WORN, 0.7, 0.6, 0.0, gx, gy, c, lean, ro); m.rough = max(ro, 0.7);
   m.alb = lr_weather(c, ledge, much); m.ao = ao; tr_selfSun = sun;
 }
 // the floodlights stand at the wall's foot: what leans down is bright, what lies on top of a moulding or deep in the carving is dark. 1 on a plain wall

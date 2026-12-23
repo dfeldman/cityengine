@@ -165,10 +165,12 @@ vec3 tr_hitLight(vec3 o, vec3 d, TrHit h, bool fineLook, float wide) {
   return alb * (tr_sun * nl + tr_ambient(q, n) + (tr_lampN > 0.5 ? tr_lamps(q, n) : vec3(0.0))) + shine_;
 }
 vec3 tr_fogOf(vec3 d) { return tr_skyAt(normalize(vec3(d.x, 0.07, d.z)), 5.0); }
+bool tr_within(vec3 q) { ivec2 c = ivec2(floor(q.xz / tr_cell(0))); if (!tr_in(0, c)) return false; ivec3 at = ivec3(c & 1023, 0); uvec4 h = texelFetch(tr_H, at, 0); return h.y > 0u && (texelFetch(tr_V, at, 0).w >> 4u) > 7u && q.y < tr_y(h.y); }   // in what the grid holds for a solid wall
 // what a mirror at p sees along d
 vec3 tr_mirror(vec3 p, vec3 d) {
   float wide = min(0.6 * length(fwidth(d)), TR_WIDE_MAX);
   if (tr_mirrors < 0.5 || !tr_on || length(p - tr_eye) > tr_reach) return d.y > 0.02 ? tr_skyAt(d, 0.0) : tr_skyLow * 0.5;
+  float dh = 0.5 / max(length(d.xz), 0.25); if (tr_within(p + d * dh * 1.7)) for (float i = 2.7; i < 15.0; i += 1.0) if (!tr_within(p + d * dh * i)) { p += d * dh * i; break; }   // a pane deep in a wall, or behind a gallery: the grid has no hollow there, so begin at the front (else it mirrors the wall it stands in, in specks)
   TrHit h = tr_march(p, d, 320.0); vec3 c = tr_hitLight(p, d, h, true, wide);
   if (h.thru < 0.99) { vec3 q = p + d * h.leaf; float n = tr_noise(q.xz * 2.2 + q.y * 3.1), T = clamp(h.thru + (n - 0.5) * 0.5 * (1.0 - h.thru), 0.0, 1.0); c = mix((0.5 + n) * vec3(0.055, 0.085, 0.03) * (tr_sun * 0.5 + tr_ambient(q, vec3(0.0, 1.0, 0.0))), c, T); }
   return h.kind == 0 || h.kind == 4 ? c : mix(c, tr_fogOf(d), 1.0 - exp(-h.t * tr_fogD));

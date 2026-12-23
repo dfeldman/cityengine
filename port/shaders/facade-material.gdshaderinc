@@ -179,6 +179,7 @@ float wNoise(vec2 p) {
 #define F_SOOT 0.14        // the black crust on an uncleaned front: this much darker
 #define F_SOOT_DESAT 0.3   // and this much greyer
 #define F_SOOT_COVER 0.62  // noise level the crust starts at (higher = less of it)
+#define F_SOOT_SCAN 0.45     // …the share of the crust a scanned wall still takes
 #define F_SOOT_ODDS 0.45   // the share of stone buildings never cleaned
 #define F_GRAIN 0.05       // render's trowel grain, ±
 #define F_RELIEF 1.3       // relief: shade per unit of luminance step up the wall
@@ -945,9 +946,9 @@ shopIMk = 0.0;
       // the black crust of a front never cleaned: broad grey drifts, on some buildings and not others
       float crust = smoothstep(F_SOOT_COVER, F_SOOT_COVER + 0.2, fNoise(q / vec2(3.0, 5.0) + seed * 41.0))
         * (0.35 + 0.65 * fNoise(vec2(q.x / 0.7, q.y / 6.0) + seed * 23.0))   // run down the wall in streaks
-        * kStone * step(1.0 - F_SOOT_ODDS, fract(seed * 13.7));
+        * kStone * step(1.0 - F_SOOT_ODDS, fract(seed * 13.7)) * (scanned || cellWall > 0.0 ? F_SOOT_SCAN : 1.0);   // (a scanned wall has its years already: facade-stuff fs_years)
       base = mix(base, mix(base, bjs_v3(dot(base, vec3(0.333))), F_SOOT_DESAT) * (1.0 - F_SOOT), crust);
-      base *= 1.0 + (fNoise(q / 0.12 + seed * 5.0) - 0.5) * 2.0 * F_GRAIN * kRender * near;
+      base *= 1.0 + (fNoise(q / 0.12 + seed * 5.0) - 0.5) * 2.0 * F_GRAIN * kRender * near * (scanned ? 0.0 : 1.0 - cellWall);
       // relief: luminance as height, lit from above — a joint under a block is in its shade, a block's top edge catches the light
       float rel = (dot(above.rgb, vec3(0.3, 0.59, 0.11)) - dot(albedo.rgb, vec3(0.3, 0.59, 0.11))) * F_RELIEF;
       base *= 1.0 - clamp(rel, -F_RELIEF_MAX, F_RELIEF_MAX) * near * (1.0 - isGlass);

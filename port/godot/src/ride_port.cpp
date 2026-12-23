@@ -425,7 +425,8 @@ struct RidePort::Impl {
   std::vector<RideAt> ridePending;  // this frame's two-wheelers, their riders drawn after CrowdFleet::begin (which zeroes the frame's instances)
   bool ridersFitted = false;  // the machines rebuilt round the first rider body of each pose (two-wheelers.ts:153), once those bodies are baked
   gp::Litter litter; gp::Leaves leaves; Ref<Shader> litterSh;
-  Ref<Shader> litterShader() { if (litterSh.is_null()) { litterSh.instantiate(); litterSh->set_code(String(("shader_type spatial;\nrender_mode unshaded, cull_back, depth_draw_opaque, fog_disabled;\n" + litter.defines(0, true) + "#include \"res://shaders/port/facade-material.gdshaderinc\"\n").c_str())); } return litterSh; }
+  Ref<Shader> litterShader() { if (litterSh.is_null()) { litterSh.instantiate(); litterSh->set_code(String(("shader_type spatial;\nrender_mode unshaded, cull_back, depth_draw_opaque, fog_disabled;\n" + facadeDefs() + litter.defines(0, true) + "#include \"res://shaders/port/facade-material.gdshaderinc\"\n").c_str())); } return litterSh; }
+  static std::string facadeDefs() { return gq::cfg().facadeDetail > 1 ? "#define FACADE_DETAIL 2\n" : ""; }   // near walls (quality.h)
   double feltFov = 0;   // speedlines.ts fovFor: the view opens with speed (degrees more)
   gp::Rain rain; gp::Air air; gp::SignalLamps lamps; gp::Beacon beacon; gp::EiffelNight eiffelNight; Node3D* simRoot = nullptr;
   std::unique_ptr<cityport::CastRiders> castR;   // people: cast_riders.cpp, those who ride, push or roll
@@ -1610,7 +1611,7 @@ void RidePort::_process(double delta) {
           if (it == m.mats.end()) {
             const bool shopIM = m.shop.wants(md.style);
             Ref<ShaderMaterial> nm; nm.instantiate(); const bool ltW = m.litter.on && !(md.style.size() > 4 && md.style.compare(md.style.size() - 4, 4, "-far") == 0);   // facade-material.ts:1091 litterWalls
-            nm->set_shader(shopIM ? m.shop.shader(ltW ? m.litter.defines(0, true) : "") : ltW ? m.litterShader() : m.shader); if (ltW) m.litter.bind(nm, 0, true);
+            nm->set_shader(shopIM ? m.shop.shader(Impl::facadeDefs() + (ltW ? m.litter.defines(0, true) : "")) : ltW ? m.litterShader() : m.shader); if (ltW) m.litter.bind(nm, 0, true);
             const std::string page = geo::wallPageOf(md.style);
             std::string stone = page; if (stone.size() > 4 && stone.compare(stone.size() - 4, 4, "-far") == 0) stone.resize(stone.size() - 4);
             const Vector2 sp = stonePage(stone); const auto gl = glassLook(stone);

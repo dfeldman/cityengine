@@ -102,6 +102,15 @@ inline Palette gradePalette(const Palette& p) {
   return o;
 }
 
+// (port) dressed stone on a stone or rendered front is the wall's own colour, a little lighter: the palettes' own trims, never graded, stood out mustard on cream
+TUNE(double, TRIM_LIGHTER, 1.05);
+inline std::string stoneTrim(const std::string& wall) {
+  using namespace grade_detail;
+  if (!ok(wall)) return wall;
+  GradeRgb c = hex(wall); for (auto& v : c) v = std::min(1.0, v * TRIM_LIGHTER);
+  return toHex(c);
+}
+
 // paris-grade.ts:61 …the same on a bare `{wall, roof, ground?, …}` object, whatever else it carries (the call sites pass partial palettes)
 inline Json gradePalette(const Json& p) {
   using namespace grade_detail;

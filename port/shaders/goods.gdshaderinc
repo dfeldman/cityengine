@@ -45,7 +45,7 @@ void fragment() {
     vec2 g = abs(ng.x) > 0.7 ? vec2(vA.z, vA.y) : vec2(vA.x, vA.y + vA.z * 0.9); float row = floor(g.y * 24.0), e = tr_noise(vec2(g.x * 4.0, g.y * 110.0) + vB.w * 30.0), f = tr_noise(vec2(g.x * 17.0, g.y * 380.0)), t = tr_hash(vec2(row, floor(vB.w * 90.0)));
     m.alb = c * mix(1.0, 0.62 + 0.46 * e + 0.28 * f, 0.3 + 0.7 * near) * (0.80 + 0.36 * t); m.alb = mix(m.alb, vec3(dot(m.alb, vec3(0.33))) * vec3(1.02, 1.0, 0.94), 0.35 * blot); m.rough = 0.62 + 0.2 * e;
   } else if (k < 1.5) {   // painted boards: worn to the wood along the edges and at the foot
-    vec2 g = abs(ng.x) > 0.7 ? vA.zy : vA.xy; float e = tr_noise(vec2(g.x * 5.0, g.y * 90.0) + vB.w * 20.0), wear = smoothstep(0.62, 0.80, tr_noise(g * vec2(9.0, 26.0) + vB.w * 70.0) + 0.25 * smoothstep(0.16, 0.02, vA.y));
+    vec2 g = abs(ng.x) > 0.7 ? vA.zy : vA.xy; float e = tr_noise(vec2(g.x * 5.0, g.y * 90.0) + vB.w * 20.0), wear = smoothstep(0.76, 0.92, tr_noise(g * vec2(9.0, 26.0) + vB.w * 70.0) + 0.25 * smoothstep(0.16, 0.02, vA.y));
     m.alb = mix(a * (0.80 + 0.28 * e), vec3(0.20, 0.145, 0.085) * (0.7 + 0.6 * e), wear * 0.8 * near); m.alb = mix(m.alb, vec3(0.10, 0.09, 0.075), 0.4 * smoothstep(0.22, 0.0, vA.y) * blot); m.rough = 0.45 + 0.2 * e; m.coat = 0.2 * (1.0 - wear);
   } else if (k < 2.5) {   // fruit: one colour runs into the other, each a little riper or greener; a waxy shine
     float mixd = clamp((at - 0.45) * 1.5 + (one - 0.5) * 0.7 + (tr_noise(vA.xz * 90.0 + vA.y * 60.0) - 0.5) * 0.5, 0.0, 1.0); m.alb = mix(a, b, mixd * 0.85) * (0.78 + 0.40 * fract(one * 7.0)); m.alb *= 1.0 - 0.75 * smoothstep(0.965, 0.99, at); m.rough = 0.36 + 0.12 * blot; m.coat = 0.45; m.ao = vB.b * mix(0.35, 1.0, smoothstep(-0.35, 0.65, ng.y));

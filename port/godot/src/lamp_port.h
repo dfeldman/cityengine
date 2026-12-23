@@ -35,7 +35,7 @@ inline void material(const Ref<ShaderMaterial>& m) {
 TUNE(double, LAMP_NEAR, 170); TUNE(float, LAMP_REACH, 27); TUNE(float, LAMP_POWER, 2.6f);   // x its colour, over the square of the distance
 TUNE(double, LANTERN_NEAR, 48); TUNE(float, LANTERN_REACH, 11);   // the lanterns of the covered walks: only near the rider (there is room for few lamps), and they do not reach far
 /** the lights of the rider's own bike: on from dusk to dawn, a warm white pool ahead and a weak red one behind; `y` the road under him, `slope` its rise */
-TUNE(double, UNDER_NEAR, 90); TUNE(float, UNDER_REACH, 12); TUNE(double, UNDER_DAY, 2.4); TUNE(double, UNDER_NIGHT, 0.8);   // the lamps beneath decks and in tunnels (geo/underpass.hpp): lit day and night; by day the eye is less open, so they are fed brighter
+TUNE(double, UNDER_NEAR, 90); TUNE(float, UNDER_REACH, 12); TUNE(double, UNDER_DAY, 7); TUNE(double, UNDER_NIGHT, 0.8);   // the lamps beneath decks and in tunnels (geo/underpass.hpp): lit day and night; by day the eye is less open, so they are fed brighter
 struct BikeLights { bool on = false; double x = 0, y = 0, z = 0, heading = 0, slope = 0; };
 TUNE(double, BIKE_FROM_NIGHT, 0.3); TUNE(double, BIKE_AHEAD, 2.6); TUNE(double, BIKE_UP, 0.8); TUNE(double, BIKE_REACH, 12); TUNE(double, BIKE_POWER, 1.5);   // from which NIGHT they are lit; where the white pool's middle hangs, metres; how far it goes; how bright (a street lamp: 3.4)
 TUNE(double, TAIL_BEHIND, 0.9); TUNE(double, TAIL_REACH, 5); TUNE(double, TAIL_POWER, 0.5);   // the red one

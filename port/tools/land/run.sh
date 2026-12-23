@@ -1,0 +1,4 @@
+#!/bin/bash
+# run.sh MODE CITY DIR [OUT] [env…] — builds tools/land/land-bake.cpp on ml1 and runs it there (DIR under /scratch/ce/land: l.jsonl, irc/)
+cd "$(dirname "$0")/../.." || exit 1; H=ml1.internal; R=/scratch/ce/land; rsync -a --delete geo engine/third_party/stb tools/land tune $H:$R/src/ && rsync -a engine/include engine/src $H:$R/src/engine/ 
+ssh -o BatchMode=yes $H "cd $R/src && mkdir -p engine/third_party ../bin && ln -sfn ../../stb engine/third_party/stb && mkdir -p tools && ln -sfn ../land tools/land && nice -n 10 g++ -std=c++20 -O2 -w -DENGINE_REPO='\"/scratch/ce\"' -ffp-contract=off -Igeo -Igeo/ride -Igeo/sim -Iengine/include tools/land/land-bake.cpp -o ../bin/land-bake -lpthread -lz 2>&1 | grep -E 'error|undefined' | head -20; cd $R && ENGINE_REPO=/scratch/ce ${5:-} nice -n 15 time bin/land-bake $1 $2 $R/$3 ${4:-}"
