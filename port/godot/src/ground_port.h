@@ -8,6 +8,7 @@
 // "occluder" copies exist only to undo that clear, so they are dropped here.
 // The base grass ground is road-material.ts GRASS_GROUND, the areas' lawns facade-material.ts GRASS_AREAS, at gq::cfg().grass (grass-glsl.ts GRASS_DETAIL). TODO(city.ts): litter off (tier).
 #pragma once
+#include "../../geo/lm_level.hpp"
 #include "water_kind.h"
 #include "tune.hpp"
 #include "placed_models.h"
@@ -181,8 +182,10 @@ inline String bbox(const geo::MeshBuilder& b) {
 // `tag` separates the materials one TS material name stands for here (the same cartoonStatic is a painted layer for markings, opaque for furniture).
 // `mm` set: `mesh` is one shared model drawn `ninst` times (MultiMeshInstance3D); `nt` is then the model's triangles, nt * ninst the drawn ones.
 struct Part { std::string name, mat, tag; int pri = 0; int special = 0; std::string key; std::shared_ptr<LayersShared> sh; PackedMesh d; Ref<ArrayMesh> mesh; Ref<MultiMesh> mm; int64_t nv = 0, nt = 0, ninst = 0;
+  float r0 = 0, r1 = 0; AABB box;   // drawn while the eye is this far from the middle of its box (0: no bound): a landmark's levels, geo/lm_level.hpp
   std::vector<double> rotor;  // a landmark's turning part (rotors_port.h RotorSpin::setup): pivot xyz, turn, scale, axis xyz, rate, phase; empty for everything else
 };
+TUNE(float, LM_NEAR_M, 150.f); TUNE(float, LM_MID_M, 450.f);   // metres from a landmark's outline where its middle and its far model take over (geo/lm_level.hpp)
 struct TileGround {
   std::vector<Part> parts;
   std::vector<std::pair<std::string, Ref<Image>>> images;  // textures the parts need that no earlier tile brought: "roads/<s>.png", "walls/<p>.png", "rocks"
@@ -750,7 +753,9 @@ struct GroundBuilder {
       std::vector<lmk::Output::Rotor> lmRotors;
       lmk::Output lmSide;
       geo::fine::Collect fineOn(furn::on());   // furniture_port.h
+      geo::LM_LEVEL = 0; geo::LM_LEVELS = 1;
       if (!buildLandmark(m, mb, &lmHard, &lmSoft, &lmClocks, &lmRotors, &lmSide) || mb.indices.empty()) return;
+      const int levels = geo::LM_LEVELS;
       // landmarks.ts:1813 its raised decks, planted by this job's vegetation pass (game.ts:4183 trees/plants.addDeck)
       const size_t nDeck0 = lmSide.decks.size();
       if (lmSide.close) arcades.nearParts(*lmSide.close, m.name, out);   // what is drawn near by only
@@ -793,9 +798,24 @@ struct GroundBuilder {
       Part p; p.name = "landmark_" + m.name; p.mat = m.stone ? "cartoonLandmark" : "cartoonLandmarkPlain"; p.pri = 0;
       p.d = pack(mb, true);
       const std::string lmMat = p.mat;
+      if (levels > 1 && LM_NEAR_M > 0 && !std::getenv("GP_LMFULL")) {   // its coarser models: the same builder told to leave out what is too small to see from there
+        Vector3 lo = p.d.P[0], hi = lo; for (int64_t i = 1; i < p.d.P.size(); i++) { lo = lo.min(p.d.P[i]); hi = hi.max(p.d.P[i]); }
+        const float half = (hi - lo).length() * 0.5f; p.box = AABB(lo, hi - lo); float from = 0;
+        std::vector<Part> more; const bool keep = m.in.keepLocal; m.in.keepLocal = false;
+        for (int l = 1; l < std::min(levels, 3); l++) {
+          geo::LM_LEVEL = l; lmk::Output o; const bool ok = lmk::build(m.in, [this](double x, double z) { return city->terrain->heightAt(x, z); }, o) && !o.indices.empty(); geo::LM_LEVEL = 0; if (!ok) break;
+          geo::MeshBuilder b; b.positions = std::move(o.positions); b.normals = std::move(o.normals); b.uvs = std::move(o.uvs); b.colors = std::move(o.colors); b.indices = std::move(o.indices);
+          const float at = half + (l == 1 ? LM_NEAR_M : LM_MID_M); (more.empty() ? p : more.back()).r1 = at; from = at;
+          Part q; q.name = "landmark_" + m.name + "~" + std::to_string(l); q.mat = p.mat; q.pri = 0; q.r0 = from; q.box = p.box; q.d = pack(b, true); more.push_back(std::move(q));
+          static const bool lg = std::getenv("GP_LMLEVELS") != nullptr; if (lg) std::fprintf(stderr, "[levels] %s: level %d %zu triangles (full %zu), from %.0f m\n", m.name.c_str(), l, b.indices.size() / 3, mb.indices.size() / 3, at);
+        }
+        m.in.keepLocal = keep; for (Part& q : more) out.parts.push_back(std::move(q));
+      }
       out.parts.push_back(std::move(p)); out.landmarks++;
       try { lettering.host(m.name, out); } catch (const std::exception& e) { out.error += std::string(" letters ") + m.name + ": " + e.what(); }
-      { std::vector<geo::fine::Mark> q; const std::vector<double>& f = lmSide.fine; for (size_t i = 0; i + 12 < f.size(); i += 13) q.push_back({(int)f[i], f[i + 1], f[i + 2], f[i + 3], f[i + 4], {f[i + 5], f[i + 6], f[i + 7]}, {f[i + 8], f[i + 9], f[i + 10]}, f[i + 11], f[i + 12]}); clearFurniture(*city, q, m.name, nullptr); addFurniture(out, m.name, q); }
+      { std::vector<geo::fine::Mark> q; const std::vector<double>& f = lmSide.fine; for (size_t i = 0; i + 12 < f.size(); i += 13) q.push_back({(int)f[i], f[i + 1], f[i + 2], f[i + 3], f[i + 4], {f[i + 5], f[i + 6], f[i + 7]}, {f[i + 8], f[i + 9], f[i + 10]}, f[i + 11], f[i + 12]}); clearFurniture(*city, q, m.name, nullptr);
+        for (auto& k : q) if (k.kind == geo::fine::BISTRO_TABLE || k.kind == geo::fine::METAL_CHAIR || k.kind == geo::fine::PARASOL) { const double walk = city->terrain->heightAt(k.x, k.z) + .15; if (k.y < walk && k.y > walk - .8) k.y = walk; }   // people: a house whose floor lies a little below its pavement would sink the tables outside
+        addFurniture(out, m.name, q); }
       // landmarks.ts:1855 rotors.ts Rotors.raise: each turning part its own node in the model's material, spun about its hub (RotorSpin)
       if (gq::cfg().rotors != 0 && !std::getenv("GP_NOROTORS")) for (const lmk::Output::Rotor& r : lmRotors) {
         geo::MeshBuilder rb; rb.positions = r.positions; rb.normals = r.normals; rb.uvs = r.uvs; rb.colors = r.colors; rb.indices = r.indices;
@@ -1296,7 +1316,7 @@ inline Node3D* makeNode(const Part& pt, const Ref<ShaderMaterial>& mat, const St
   pt.mesh->surface_set_material(0, mat);
   if (!pt.rotor.empty()) { RotorSpin* rs = memnew(RotorSpin); rs->set_name(name); rs->set_mesh(pt.mesh); rs->setup(pt.rotor); return rs; }  // rotors.ts: a landmark's turning part
   MeshInstance3D* mi = memnew(MeshInstance3D);
-  mi->set_name(name); mi->set_mesh(pt.mesh);
+  mi->set_name(name); mi->set_mesh(pt.mesh); if (pt.box.has_surface()) mi->set_custom_aabb(pt.box); if (pt.r0 > 0) mi->set_visibility_range_begin(pt.r0); if (pt.r1 > 0) mi->set_visibility_range_end(pt.r1);
   if (startsWith(pt.name, "arcades:fine:")) mi->set_visibility_range_end((float)gq::cfg().galleryRange);
   if (startsWith(pt.name, "ivy:") && gq::cfg().ivyRange > 0) mi->set_visibility_range_end((float)gq::cfg().ivyRange);  // building-ivy.ts: mobile draws the ivy of the walls near only
   if (pt.mat == "shadow" || pt.mat == "shadowSoft" || pt.mat == "shadowLeaf") { mi->add_to_group("gp_tun_hide"); mi->set_visible(false)  /* traced: the sun casts real shadows */; }  // tunnels.ts:265: no ground shadow decals while inside a bore

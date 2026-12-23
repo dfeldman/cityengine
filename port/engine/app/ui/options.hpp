@@ -7,6 +7,7 @@
 #include <vector>
 namespace godot { class RidePort; class SkyPort; }
 namespace app::options {
+void script(const std::string& fieldValue);   // the script's "q field=value": a graphics field, at once
 struct Choice { double v; const char* s; std::string label; };   // s: the setting is a word
 struct Option { std::string key; const char *group, *label; std::vector<Choice> choices; bool ride = false; std::function<void()> now; std::function<std::string()> autoIs; int def = 0; };   // ride: from the next start of the ride; now: puts it into effect
 std::vector<Option>& all(); const std::vector<const char*>& groups();

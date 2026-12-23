@@ -371,7 +371,7 @@ struct SkyLife::Impl {
       d.mm->set_mesh(toMesh(mb, mat)); d.mm->set_instance_count(pl.max); d.mm->set_visible_instance_count(0);
       d.mm->set_custom_aabb(AABB(Vector3(-20000, -500, -20000), Vector3(40000, 6000, 40000)));
       d.node = memnew(MultiMeshInstance3D); d.node->set_name(String((std::string("aircraft_") + ac::poolName(p)).c_str())); d.node->set_multimesh(d.mm);
-      d.node->set_cast_shadows_setting(GeometryInstance3D::SHADOW_CASTING_SETTING_OFF);
+      d.node->set_cast_shadows_setting(GeometryInstance3D::SHADOW_CASTING_SETTING_OFF); d.node->noShadow = true;   // (an airliner's trails lay as two black bands across the street)
       d.node->set_visible(false);
       root->add_child(d.node);
       d.buf.resize((int64_t)pl.max * 16);

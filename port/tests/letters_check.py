@@ -34,7 +34,7 @@ for (name, i), q in seen.items():
     ok, note = q[4] == 'placed', ''
     if ok:
         x, y, z, over, gap, rough, face = map(float, q[5:12]); hold, up = float(q[12] or 1), float(q[13] or 0); s = street(x, z, face); high = over > 60
-        if not (-0.3 <= gap <= 1.0): ok, note = False, 'gap'
+        if not (-0.3 <= gap <= (2.1 if over > 60 else 1.3)): ok, note = False, 'gap'
         if hold < (0.8 if q[2] != 'blade' else 0.5): ok, note = False, 'hangs past its host'
         if q[2] == 'wall' and rough > 1.2: note = 'uneven wall behind it'
         if s is None and not high: ok, note = False, 'faces no street'

@@ -134,7 +134,7 @@ void ImporterMesh::generate_lods(float, float, const Array&) {
   std::vector<unsigned> src((const unsigned*)I->ptr(), (const unsigned*)I->ptr() + ni), out(ni);
   // Each list is made from the last (half the work of starting over). Every attribute counts, not the place alone: a flat wall of window cells has no error of
   // place at all when merged, and its windows smeared at ten metres. Attribute seams may collapse, at the price of the jump: METRES of error for one unit of each.
-  constexpr float STEP = 0.5f, MAX_ERR_M = 6, NORMAL_M = 100, UV_M = 1, COLOUR_M = 4, KIND_M = 200; constexpr size_t MIN_INDEX = 36; constexpr unsigned OPT = meshopt_SimplifyPermissive | meshopt_SimplifySparse;
+  constexpr float STEP = 0.5f, MAX_ERR_M = 6, NORMAL_M = 100, NORMAL_FAR_M = 1.5f, UV_M = 1, COLOUR_M = 4, KIND_M = 200; constexpr size_t MIN_INDEX = 36; constexpr unsigned OPT = meshopt_SimplifyPermissive | meshopt_SimplifySparse;
   const float scale = meshopt_simplifyScale((const float*)P->ptr(), nv, 12); std::vector<float> w, at; size_t na = 0;
   { struct A { const float* p; int n; float m[4]; }; std::vector<A> as; if (N && N->size() == (int64_t)nv) as.push_back({(const float*)N->ptr(), 3, {NORMAL_M, NORMAL_M, NORMAL_M}});
     for (int k : {(int)Mesh::ARRAY_TEX_UV, (int)Mesh::ARRAY_TEX_UV2}) if (const auto* U = arr[k].as<PackedVector2Array>(Variant::PACKED_VECTOR2_ARRAY); U && U->size() == (int64_t)nv) as.push_back({(const float*)U->ptr(), 2, {UV_M, UV_M}});
@@ -152,13 +152,15 @@ void ImporterMesh::generate_lods(float, float, const Array&) {
     static const bool sharp = std::getenv("ENGINE_LODSOFT") == nullptr; if (sharp && N && N->size() == (int64_t)nv) for (size_t v = 0; v < nv; v++) if ((*N)[(int64_t)v].dot((*N)[rep[v]]) < SHARP_COS) split[rep[v]] = 1;
     for (size_t v = 0; v < nv; v++) if (split[rep[v]]) lock[v] = meshopt_SimplifyVertex_Protect;
   }
-  size_t cur = ni; float err = 0;
+  size_t cur = ni; float err = 0; bool loose = false; unsigned opt = OPT;
   while (true) {
     const size_t target = std::max<size_t>((size_t)(cur * STEP) / 3 * 3, MIN_INDEX); if (target >= cur) break;
     float e = 0; const size_t got = na
-      ? meshopt_simplifyWithAttributes(out.data(), src.data(), cur, (const float*)P->ptr(), nv, 12, at.data(), na * 4, w.data(), na, lock.data(), target, MAX_ERR_M / scale, OPT, &e)
-      : meshopt_simplify(out.data(), src.data(), cur, (const float*)P->ptr(), nv, 12, target, MAX_ERR_M / scale, OPT, &e);
-    if (got == 0 || got > cur * 0.8) break;   // (stuck, or too coarse to be of use)
+      ? meshopt_simplifyWithAttributes(out.data(), src.data(), cur, (const float*)P->ptr(), nv, 12, at.data(), na * 4, w.data(), na, lock.data(), target, MAX_ERR_M / scale, opt, &e)
+      : meshopt_simplify(out.data(), src.data(), cur, (const float*)P->ptr(), nv, 12, target, MAX_ERR_M / scale, opt, &e);
+    if (got == 0 || got > cur * 0.8) {   // stuck: once more with every corner free to go and normals worth little, for afar (what it costs in shape and colour still counts as error)
+      if (loose || !na) break; loose = true; std::fill(lock.begin(), lock.end(), (unsigned char)0); if (N && N->size() == (int64_t)nv) for (int k = 0; k < 3; k++) w[(size_t)k] = NORMAL_FAR_M / scale; opt |= meshopt_SimplifyPrune; continue;
+    }
     err += e * scale; PackedInt32Array q; q.resize((int64_t)got); std::memcpy(q.ptrw(), out.data(), got * 4); lods.push_back({err, q}); std::copy(out.begin(), out.begin() + (long)got, src.begin()); cur = got;
   }
 }
@@ -211,7 +213,7 @@ Window* Node::get_window() const { return inTree ? SceneTree::get()->root : null
 SceneTree* Node::get_tree() const { return inTree ? SceneTree::get() : nullptr; }
 Node* Node::duplicate(int f) const {
   Node* n; const Node3D* s = dynamic_cast<const Node3D*>(this);
-  auto geom = [](GeometryInstance3D* d, const GeometryInstance3D* q) { d->over = q->over; d->customBox = q->customBox; d->hasBox = q->hasBox; d->rangeBegin = q->rangeBegin; d->rangeEnd = q->rangeEnd; d->lodBias = q->lodBias; };
+  auto geom = [](GeometryInstance3D* d, const GeometryInstance3D* q) { d->over = q->over; d->customBox = q->customBox; d->hasBox = q->hasBox; d->rangeBegin = q->rangeBegin; d->rangeEnd = q->rangeEnd; d->noShadow = q->noShadow; d->lodBias = q->lodBias; };
   if (auto* m = dynamic_cast<const MeshInstance3D*>(this)) { auto* d = new MeshInstance3D(); d->mesh = m->mesh; d->surfOver = m->surfOver; geom(d, m); n = d; }
   else if (auto* m2 = dynamic_cast<const MultiMeshInstance3D*>(this)) { auto* d = new MultiMeshInstance3D(); d->mm = m2->mm; geom(d, m2); n = d; }
   else n = s ? new Node3D() : new Node();

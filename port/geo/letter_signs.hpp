@@ -183,7 +183,7 @@ inline bool part(const Json& p, const Host& H, double ax, double az, double bear
     else {   // measured, not promised: from the back of the finished sign to what stands behind it, over its whole face
       const double bw = shape != "none" ? num(p, "wide", W + 2 * pad + (shape == "round" ? T * 0.6 : 0)) : W, lo = shape != "none" ? y - pad : y, hi = y + T + (shape != "none" ? pad : 0); std::vector<double> gs; int n = 0;
       for (int j = 0; j < 4; j++) for (int i = 0; i <= 16; i++, n++) { const double u = (i / 16.0 - 0.5) * bw * 0.98, v = lo + (hi - lo) * (0.06 + 0.88 * j / 3.0); double back = o0, uu = u; if (R > 0) { const double t = u / R; uu = (R + o0) * std::sin(t); back = (R + o0) * std::cos(t) - R; } const double k = wall(uu, v); if (!std::isnan(k)) gs.push_back(back - k); }
-      std::sort(gs.begin(), gs.end()); int near = 0; for (double g : gs) near += g < 1.3 && g > -0.6; rep.hold = near / (double)n; rep.gap = gs.empty() ? NAN : gs[gs.size() / 2]; rep.rough = gs.empty() ? NAN : gs.back() - gs.front(); }
+      std::sort(gs.begin(), gs.end()); int near = 0; for (double g : gs) near += g < std::max(1.3, hs[0] * 0.7) && g > -0.6;   // (tower letters stand on rails) rep.hold = near / (double)n; rep.gap = gs.empty() ? NAN : gs[gs.size() / 2]; rep.rough = gs.empty() ? NAN : gs.back() - gs.front(); }
   } else if (kind == "roof") {
     const double set = num(p, "set", 0.7), rise = num(p, "rise", 0.35); double base = NAN, low = NAN; const int n = std::max(1, (int)std::ceil(W / STEEL_POST)); std::vector<double> feet((size_t)n + 1);
     const double hi = f.y + num(p, "below", 400);
@@ -214,8 +214,8 @@ inline bool part(const Json& p, const Host& H, double ax, double az, double bear
       auto small = [&](const std::vector<std::string>& w, double from) { for (size_t i = 0; i < w.size(); i++) { const auto c = letters3d::cps(w[i]); const double l = std::min(letters3d::length(F, c, track) * sm, wide * 0.86), v = from + (w.size() - 1 - i) * sm * 1.6; letters3d::line(out, F, c, sm, track, l, k, [&](double u, double a, double d) { return g.at(u, v + a, d); }); } };
       small(foot, pad * 0.8 + tip * 0.4); small(head, mid + col / 2 + sm * 0.8);
     }
-    for (double v : {high * 0.18, high * 0.82}) B.bar(f.at(0, y + v, -0.2), f.at(0, y + v, s0 + 0.05), 0.1, steel);
-    rep.y = f.y + y; { const double a = wall(0, y + high * 0.18), b = wall(0, y + high * 0.82); rep.gap = -(std::isnan(a) ? b : a); rep.hold = ((std::isnan(a) || a < -0.25 ? 0 : 1) + (std::isnan(b) || b < -0.25 ? 0 : 1)) / 2.0;   // (its two arms: do they reach the wall)
+    for (double v : {high * 0.18, high * 0.82}) { const double a = wall(0, y + v); if (std::isnan(a)) continue; B.bar(f.at(0, y + v, std::min(-0.05, a - 0.15)), f.at(0, y + v, s0 + 0.05), 0.1, steel); }   // (each arm as long as its wall is deep)
+    rep.y = f.y + y; { const double a = wall(0, y + high * 0.18), b = wall(0, y + high * 0.82); rep.gap = -(std::isnan(a) ? b : a); rep.hold = ((std::isnan(a) || a < -1.3 ? 0 : 1) + (std::isnan(b) || b < -1.3 ? 0 : 1)) / 2.0;   // (its two arms: do they reach the wall)
       const V3 q = f.at(0, 0, -0.6); const double t = H.top(q[0], q[2], 1e9); rep.over = std::isnan(t) ? 0 : f.y + y + high - t; }
   } else if (kind == "marquee") {
     const double w = num(p, "wide", 6), D = num(p, "deep", 2.2), hi = num(p, "high", 1.3); const Rgb white = hexOf(p.find("paper"), {0.96, 0.95, 0.9}); const double kP = code("", num(p, "paper_glow", 0.55));

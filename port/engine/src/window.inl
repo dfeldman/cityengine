@@ -6,6 +6,7 @@
 #include "settings.hpp"
 #include <fstream>
 #include "datapacks_port.h"
+#include "ui/options.hpp"
 // engine/window.inl — sokol_app's callbacks, the same on every system
 static void onInit() { eng::renderInit(app::args().bundle, false); }
 static void script(); static void onCleanup(); namespace app { extern bool rush, resting; }   // loading.cpp
@@ -30,7 +31,12 @@ static void onFrame() {
   const double t0 = app::now(); if (!app::step(frameS)) { leave(); return; } const double t1 = app::now();
   // hidden: the ride and its loading go on, one picture in HIDDEN_EVERY is made (what the renderer is owed: uploads, buffers let go)
   constexpr int HIDDEN_EVERY = 15; static int hid = 0; if (platformHidden() && !grabFrame) { if (hid++ % HIDDEN_EVERY) { eng::stats.frames++; if (godot::SceneTree::get()->quitting) leave(); return; } } else hid = 0;
-  eng::renderFrame(a.w, a.h, app::now()); app::rendered(); eng::stats.frames++; if (godot::SceneTree::get()->quitting) leave();
+#ifdef ENGINE_GPU_TIME
+  gpuTime(true); eng::renderFrame(a.w, a.h, app::now()); gpuTime(false); app::rendered();
+#else
+  eng::renderFrame(a.w, a.h, app::now()); app::rendered();
+#endif
+  eng::stats.frames++; if (godot::SceneTree::get()->quitting) leave();
   // ENGINE_WINLOG=1: what a window's frames cost, every 2 s (a drawable or the GPU held back shows in render, not step)
   static const bool log = std::getenv("ENGINE_WINLOG") != nullptr; if (log) {
     static double from = t0, st = 0, rd = 0, worst = 0; static int n = 0; const double t2 = app::now(); n++; st += t1 - t0; rd += t2 - t1; worst = std::max(worst, t2 - t0);
@@ -101,6 +107,17 @@ static void script() {
     if (steps[at].act == "frames") {   // "frames 30": that many pictures, however long they take (the light gathers over some)
       static int64_t from = -1; if (from < 0) from = eng::stats.frames; t0 = app::now() - steps[at].t; if (eng::stats.frames - from < std::atoi(steps[at].arg.c_str())) return; from = -1; at++; continue;
     }
+    if (steps[at].act == "bench") {   // "bench 200 name": that many frames of what is shown, as fast as they come: a frame's time, and on Metal the GPU's, pass by pass (vertex + fragment)
+      constexpr int WARM = 40; static int64_t from = -1; static double b0 = 0, list = 0; static bool cap = false; t0 = app::now() - steps[at].t; if (from < 0) { from = eng::stats.frames; cap = app::args().uncap; app::args().uncap = true; } const int64_t k = eng::stats.frames - from; if (k < WARM) return;
+#ifdef __OBJC__
+      if (k == WARM) profStart();
+#endif
+      if (k == WARM) b0 = app::now(), list = 0; list += eng::stats.listMs; const int want = std::max(1, std::atoi(steps[at].arg.c_str())); if (k < WARM + want) return; std::string gpu;
+#ifdef __OBJC__
+      gpu = profStop();
+#endif
+      std::printf("BENCH %s frame=%.2f list=%.2f draws=%d Mtri=%.2f %s\n", steps[at].arg.c_str(), (app::now() - b0) * 1000 / (double)(k - WARM), list / (double)(k - WARM + 1), eng::stats.draws, (double)eng::stats.prims / 1e6, gpu.c_str()); std::fflush(stdout); from = -1; app::args().uncap = cap; at++; continue;
+    }
     const Step s = steps[at++]; float v[8] = {}; const int n = std::sscanf(s.arg.c_str(), "%f,%f,%f,%f,%f,%f,%f,%f", v, v + 1, v + 2, v + 3, v + 4, v + 5, v + 6, v + 7);
     if (s.act == "key") {
       static const std::map<std::string, int> K = {{"Space", SAPP_KEYCODE_SPACE}, {"Esc", SAPP_KEYCODE_ESCAPE}, {"Enter", SAPP_KEYCODE_ENTER}, {"Left", SAPP_KEYCODE_LEFT}, {"Right", SAPP_KEYCODE_RIGHT}, {"Up", SAPP_KEYCODE_UP}, {"Down", SAPP_KEYCODE_DOWN}, {"F3", SAPP_KEYCODE_F3}};
@@ -130,6 +147,8 @@ static void script() {
     else if (s.act == "look") { if (!app::look(s.arg)) std::printf("DO look: cannot read \"%s\"\n", s.arg.c_str()); }
     else if (s.act == "who") app::whoStep(s.arg);
     else if (s.act == "go" && n >= 2) app::goStep(v[0], v[1]);   // the rider himself: birds, people and traffic live round him
+    else if (s.act == "q") app::options::script(s.arg);   // a field of the graphics settings, now (quality.h; those the tile workers read wait for new tiles)
+    else if (s.act == "dbg") { int i = 0; float x = 0; if (std::sscanf(s.arg.c_str(), "%d %f", &i, &x) == 2 && i >= 0 && i < 8) eng::dbg[i] = x; }
     else if (s.act == "shaders") { const int n = eng::reloadShaders(); std::printf("DO shaders %d\n", n); }
     else if (s.act == "focus" && n >= 2) godot::DataPacks::sweep_focus((int)v[0], (int)v[1]);   // the tiles come round this one
     else if (s.act == "env") { const size_t e = s.arg.find('='); if (e != std::string::npos) setenv(s.arg.substr(0, e).c_str(), s.arg.c_str() + e + 1, 1); }

@@ -101,6 +101,8 @@ def translate(code):
     if 'shader_type spatial' in ' '.join(src.split()): src = expand(traced(src), PORT + '/shaders')
     src = preprocess(src)
     for a, b in RENAME.items(): src = re.sub(r'\b%s\b' % a, b, src)
+    # what the engine may draw without the holes (render.cpp, Cuts): `const vec4 ENGINE_CUT_x = vec4(attribute * 4 + component, modulus or 0, lo, hi)`: triangles whose value lies there keep the whole shader; `const float ENGINE_UP = 1.0`: all face up
+    cuts = [[float(x) for x in m.split(',')] for m in re.findall(r'const\s+vec4\s+ENGINE_CUT_\w+\s*=\s*vec4\s*\(([^)]*)\)', src)]; up = bool(re.search(r'const\s+float\s+ENGINE_UP\b', src))
     fns, consts, varys, unis, texs, modes, stencil, canvas = {}, [], [], [], [], [], [], False
     for t in top_level(src):
         if t[0] == 'fn': fns.setdefault(t[1], []).append(t); continue
@@ -247,10 +249,10 @@ def translate(code):
     blend = next((m[6:] for m in modes if m.startswith('blend_')), 'mix'); trans = not canvas and (blend != 'mix' or ('ALPHA' in F['used'] and 'ALPHA_SCISSOR_THRESHOLD' not in F['used']))
     dd = next((m[11:] for m in modes if m.startswith('depth_draw_')), 'opaque')
     st = dict(read='read' in stencil, write='write' in stencil, ref=next((int(x) for x in stencil if x.isdigit()), 0), cmp=next((x[8:] for x in stencil if x.startswith('compare_')), 'always'))
-    refl['mode'] = dict(canvas=canvas, shadow=SHADOW, cull=next((m[5:] for m in modes if m.startswith('cull_')), 'back'), blend=blend, trans=trans, zwrite=dd == 'always' or (dd == 'opaque' and not trans), ztest='depth_test_disabled' not in modes, stencil=st if stencil else None, skin=SKIN)
+    refl['mode'] = dict(cuts=cuts, up=up, canvas=canvas, shadow=SHADOW, cull='back' if WHOLE and up and not SHADOW else next((m[5:] for m in modes if m.startswith('cull_')), 'back'), blend=blend, trans=trans, zwrite=dd == 'always' or (dd == 'opaque' and not trans), ztest='depth_test_disabled' not in modes, stencil=st if stencil else None, skin=SKIN)
     return '@vs vs\n%s@end\n@fs fs\n%s@end\n@program p vs fs\n' % (vs, fs), refl
 def samp(t): return 'b_s_cmp' if t['kind'] == 'cmp' else 'b_s_' + ('n' if t['nearest'] else 'l') + ('m' if t['mip'] else '') + ('a' if t['aniso'] else '') + ('_r' if t['repeat'] else '_c')
-SKIN = False; SHADOW = False; MAX_BONES = 64
+SKIN = False; SHADOW = False; WHOLE = False; MAX_BONES = 64
 # Godot's scene light on a rough dielectric or metal: a Burley-like diffuse, GGX + Schlick, the environment's flat ambient
 LIGHT = '''  { vec3 wp_ = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, n_ = mat3(INV_VIEW_MATRIX) * normalize(NORMAL), g_ = mat3(INV_VIEW_MATRIX) * normalize(cross(dFdx(VERTEX), dFdy(VERTEX))), v_ = mat3(INV_VIEW_MATRIX) * VIEW;
     wp_.z = -wp_.z; n_.z = -n_.z; g_.z = -g_.z; v_.z = -v_.z; g_ = normalize(mix(n_, dot(g_, n_) < 0.0 ? -g_ : g_, 0.5));
@@ -279,7 +281,8 @@ def yaml_glsl(txt, slang):
     flush(); return r
 
 def bake(key, code, slangs, verbose):
-    global SKIN, SHADOW
+    global SKIN, SHADOW, WHOLE
+    WHOLE = '#define ENGINE_WHOLE' in code
     SHADOW = '#define ENGINE_SHADOW' in code
     SKIN = '#define ENGINE_SKIN' in code
     glsl, refl = translate(code); glsl = '@module m\n' * 0 + glsl

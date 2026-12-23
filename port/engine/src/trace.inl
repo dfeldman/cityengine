@@ -100,10 +100,11 @@ static void skyPass() {
   for (int i = 0; i < SKY_MIPS; i++) { sg_pass p{}; p.action = LOAD_NONE(); p.attachments.colors[0] = skyAtt[i]; p.label = "sky"; const int w = SKY_W >> i, h = SKY_H >> i; vpOf(w, h); sg_begin_pass(&p); if (!i) blit(canvasShader("skymap"), {HDR, SG_PIXELFORMAT_NONE, 1}, {}, {}); else blit(canvasShader("skydown"), {HDR, SG_PIXELFORMAT_NONE, 1}, {{"px", {0.5f / w, 0.5f / h, i > 3 ? 2.f : 1.f, 0}}}, {{"src", skyLvl[i - 1]}}); sg_end_pass(); }
 }
 static void probePass() {
-  if (Tr[0][3] < 0.5f || !topts.probes) return; const bool fresh = !probe[0].img.id; for (auto& r : probe) makeRT(r, PROBE_W, PROBE_H, HDR, 1, false);
-  if (fresh) for (auto& r : probe) { sg_pass p{}; p.action.colors[0].load_action = SG_LOADACTION_CLEAR; p.action.colors[0].store_action = SG_STOREACTION_STORE; p.attachments.colors[0] = r.att; sg_begin_pass(&p); sg_end_pass(); }
+  const bool fresh = !probe[0].img.id; for (auto& r : probe) makeRT(r, PROBE_W, PROBE_H, HDR, 1, false);
+  if (fresh) for (auto& r : probe) { sg_pass p{}; p.action.colors[0].load_action = SG_LOADACTION_CLEAR; p.action.colors[0].store_action = SG_STOREACTION_STORE; p.attachments.colors[0] = r.att; sg_begin_pass(&p); sg_end_pass(); }   // (always there: a draw whose texture is missing is not drawn at all)
+  if (Tr[0][3] < 0.5f || !topts.probes || dbg[7]) return; if (!dbg[10] && !fresh && frameNo % 2) return;   // (in turns with the second ring of shadow)
   const int to = probeAt ^ 1; vpOf(PROBE_W, PROBE_H); sg_pass p{}; p.action = LOAD_NONE(); p.attachments.colors[0] = probe[to].att; p.label = "bounced light"; sg_begin_pass(&p);
-  blit(canvasShader("traceprobe"), {HDR, SG_PIXELFORMAT_NONE, 1}, {{"old0", {probeOld[0], probeOld[1], probeOld[2], probeOld[3]}}, {"step_", {(float)(frameNo % 4096), (float)PROBE_EVERY, (float)PROBE_RAYS, (float)PROBE_KEEP}}}, {{"was", probe[probeAt].tex}}); sg_end_pass(); probeAt = to;
+  blit(canvasShader("traceprobe"), {HDR, SG_PIXELFORMAT_NONE, 1}, {{"old0", {probeOld[0], probeOld[1], probeOld[2], probeOld[3]}}, {"step_", {(float)((dbg[10] ? frameNo : frameNo / 2) % 4096), (float)PROBE_EVERY, (float)PROBE_RAYS, (float)PROBE_KEEP}}}, {{"was", probe[probeAt].tex}}); sg_end_pass(); probeAt = to;
   probeOld[0] = Tr[4][0]; probeOld[1] = Tr[4][1]; probeOld[2] = Tr[5][0]; probeOld[3] = Tr[5][1];
 }
 static void eyePass(sg_view picture) {

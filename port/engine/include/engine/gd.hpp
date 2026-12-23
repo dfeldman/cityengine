@@ -207,7 +207,7 @@ struct Surface {
   int16_t off[N_ATTR]; int stride = 0; int64_t nv = 0, ni = 0; bool wide = false;
   std::vector<uint8_t> vb, ib;       // freed after the upload
   struct Lod { float error; uint32_t first, count; };   // error in metres; indices follow LOD 0's
-  std::vector<Lod> lods;
+  std::vector<Lod> lods; std::vector<uint32_t> plain;   // plain: of LOD 0 and each of lods, how many indices need no holes (render.cpp surfaceSplit)
   AABB box; Ref<Material> mat; std::shared_ptr<GpuSurface> gpu;
 };
 class Mesh : public Resource {
@@ -331,6 +331,7 @@ class GeometryInstance3D : public Node3D {
   void set_material_override(const Ref<Material>& m) { over = m; }
   Ref<Material> get_material_override() const { return over; }
   void set_custom_aabb(const AABB& b) { customBox = b; hasBox = b.has_surface(); }
+  bool noShadow = false;   // throws none. (Godot's own setting below is not read: the port says OFF for much that throws one now)
   void set_cast_shadows_setting(ShadowCastingSetting) {}
   void set_visibility_range_end(float v) { rangeEnd = v; }
   void set_visibility_range_begin(float v) { rangeBegin = v; }

@@ -155,7 +155,9 @@ struct MeshData {
   PackedVector3Array P, N; PackedVector2Array U, U2; PackedFloat32Array C; PackedInt32Array I; bool hasU2 = false;
   Ref<ArrayMesh> mesh;  // built on the worker (with LODs) when gp::lodCfg is on; else the main thread makes it
   int64_t tris = 0;
+  int level = 0;   // of a tile's houses: 1 = as built, drawn within FAR_HOUSE_M; 2 = plain walls with their windows painted on, beyond it; 0 = always
 };
+TUNE(float, FAR_HOUSE_M, 380.f);   // metres from the eye to the middle of a tile where its houses change over (a tile is 200 m)
 MeshData pack(const std::string& style, const geo::MeshBuilder& m) {
   MeshData d; d.style = style;
   const int64_t n = (int64_t)m.vertexCount();
@@ -296,7 +298,7 @@ Ref<ArrayMesh> cyclistMesh() {
 }
 struct TileOut {
   int tx = 0, tz = 0; double ms = 0;
-  std::vector<MeshData> meshes;
+  std::vector<MeshData> meshes; std::vector<MeshData> far_; AABB houses;   // houses: round all of them, one box for both levels, so both change at the same step
   tgp::Posts posts;  // trace grid: the tile's terrain, for the raster on the meshing thread
   gp::TileGround extra;  // the ported ground sections + landmarks (not with simple_ground)
   vp::VegTile veg;       // trees, palms, plants: instance buffers (veg_port.h)
@@ -1074,7 +1076,8 @@ void RidePort::_job() {
         m.env.drawn = !m.simpleGround && m.ground.signs.on() ? &drawn : nullptr;
         m.ground.pendingMurals.clear(); m.env.muralOut = !m.simpleGround && gq::cfg().murals && !std::getenv("GP_NOEXTRAS") ? &m.ground.pendingMurals : nullptr;
         m.ground.pendingIvy = geo::MeshBuilder(); m.env.ivyOut = !m.simpleGround && gq::cfg().ivy && !std::getenv("GP_NOIVY") && !std::getenv("GP_NOEXTRAS") ? &m.ground.pendingIvy : nullptr;  // building-ivy.ts
-        geo::buildingsStep(m.env, key, byStyle, [&](const geo::BuildingCall& c) { shadows.add(m.env, c); }, [](const geo::BuildingCall&, const std::exception&) {});
+        std::vector<geo::fringe::Massing> plainOnes;   // the same houses for afar (geo/fringe.hpp massing: a far page's bay by storey on flat walls, the roof kept)
+        geo::buildingsStep(m.env, key, byStyle, [&](const geo::BuildingCall& c) { shadows.add(m.env, c); if (FAR_HOUSE_M > 0) { geo::fringe::Massing f = geo::fringe::asMassing(c.b); f.baseY = c.foot; f.height = c.plan.height > 0 ? c.plan.height : f.height; f.minHeight = c.minHeight; f.style = c.styleId; plainOnes.push_back(std::move(f)); } }, [](const geo::BuildingCall&, const std::exception&) {});
         m.env.drawn = nullptr; m.env.ivyOut = nullptr; m.env.muralOut = nullptr;
         // fringe.ts massing (render/fringe.ts fringeLayer.build): the tile's `lod: far` buildings as plain walls in the style's FAR page (key "<style>-far") and the roof in the style's own;
         // the TS's non-merged fallback path (geo/fringe.hpp massing merge=false). Tile data only the bake's far ring has.
@@ -1100,22 +1103,26 @@ void RidePort::_job() {
             if (m.fringeTiles <= 3 || m.fringeTiles % 50 == 0) std::fprintf(stderr, "[fringe] %s: %zu far buildings (total %ld tiles, %ld tris)\n", key.c_str(), fr.size(), m.fringeTiles.load(), m.fringeTris.load());
           }
         }
+        if (!plainOnes.empty()) { std::map<std::string, geo::MeshBuilder> far_; for (auto& nm : geo::fringe::massing(plainOnes, city.region, [&](double x, double z) { return m.env.heightAt(x, z); }, false, [](const std::string&, const std::string&) { return -1; }, key)) far_[nm.style] = std::move(nm.mesh);
+          for (auto& kv : far_) { kv.second.uvs2.clear(); for (size_t i = 0; i < kv.second.vertexCount(); i++) { kv.second.uvs2.push_back(geo::NO_FOOT); kv.second.uvs2.push_back(0); } out->far_.push_back(pack(kv.first, kv.second)); auto& q = out->far_.back(); q.level = 2; q.tris = (int64_t)q.I.size() / 3; } }
         if (!drawn.empty()) m.ground.signs.addWalls(key, std::move(drawn));
         if (!m.simpleGround) m.ground.lettering.tile(key, k.first, k.second, byStyle, out->extra);   // the famous name signs on ordinary buildings (letters_port.cpp)
         if (!m.simpleGround) shadows.finish(city, key, out->extra); }
       th::Acc hacc;
       if (th::on()) for (auto& kv : byStyle) if (!kv.second.indices.empty()) hacc.add("b:" + kv.first, kv.second.positions.data(), kv.second.positions.size(), kv.second.indices.data(), kv.second.indices.size());
+      auto needPage = [&](const std::string& style) {
+        const std::string page = geo::wallPageOf(style); if (m.pagesSent.count(page)) return; m.pagesSent.insert(page);
+        Ref<Image> im = tc::load(m.root + "/public/facades/walls/" + page + ".png"); if (im.is_valid()) out->pages.push_back({page, im});
+      };
       for (auto& kv : byStyle) {
         if (kv.second.indices.empty()) continue;
         out->meshes.push_back(pack(kv.first, kv.second));
         out->meshes.back().tris = (int64_t)out->meshes.back().I.size() / 3;
-        const std::string page = geo::wallPageOf(kv.first);
-        if (!m.pagesSent.count(page)) {
-          m.pagesSent.insert(page);
-          Ref<Image> im = tc::load(m.root + "/public/facades/walls/" + page + ".png");
-          if (im.is_valid()) out->pages.push_back({page, im});
-        }
+        if (!out->far_.empty()) out->meshes.back().level = 1;
+        needPage(kv.first);
       }
+      for (auto& q : out->far_) { needPage(q.style); out->meshes.push_back(std::move(q)); } out->far_.clear();
+      { bool any = false; Vector3 lo, hi; for (auto& q : out->meshes) if (q.level) for (int64_t i = 0; i < q.P.size(); i++) { const Vector3 p = q.P[i]; lo = any ? lo.min(p) : p; hi = any ? hi.max(p) : p; any = true; } if (any) out->houses = AABB(lo, hi - lo); }
       if (!m.simpleGround) {
         const bool ownTwos = m.ground.city && gq::cfg().scooters != 0 && !std::getenv("GP_NOSCOOTERS"); if (ownTwos) geo::j6(*m.ground.city).motoRows.emplace();   // (the rows of parked motorcycles come back as places, not as boxes)
         m.ground.tile(key, k.first, k.second, out->extra);
@@ -1613,6 +1620,7 @@ void RidePort::_process(double delta) {
         mesh->surface_set_material(0, mat);
         m.trisBy[md.style.empty() ? "ground" : "buildings"] += md.tris;
         MeshInstance3D* mi = memnew(MeshInstance3D);
+        if (md.level) { mi->set_custom_aabb(t.houses); if (md.level == 1) mi->set_visibility_range_end(FAR_HOUSE_M); else mi->set_visibility_range_begin(FAR_HOUSE_M); }
         mi->set_mesh(mesh); mi->set_name(md.style.empty() ? String("ground") : String(("b_" + md.style).c_str()));
         m.curRoot->add_child(mi);
       } else if (m.curIdx < np) {

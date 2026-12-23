@@ -669,6 +669,8 @@ vec3 marineLook(vec3 c, vec3 n, float h_l) {
 // cartoon-material.ts:727
 float bayer2(vec2 a) { a = floor(a); return fract(dot(a, vec2(0.5, a.y * 0.75))); }
 // cartoon-material.ts:728
+const vec4 ENGINE_CUT_NET = vec4(11.0, 0.0, 0.3516, 0.3671);
+const vec4 ENGINE_CUT_CLIP = vec4(11.0, 0.0, 0.2422, 0.2577);   // surfaces 23 and 16 have holes, the rest is drawn without `discard`
 float bayer4(vec2 a) { return bayer2(0.5 * a) * 0.25 + bayer2(a); }
 // cartoon-material.ts:734
 // LACE, a NET quad whose uv.x is in [-2, -1]: Soler's stainless résille on the Ministère de la Culture (2004,
@@ -752,6 +754,7 @@ void fragment() {
    * kept, the rest discarded so what is behind shows through. Face on the mesh is mostly holes; edge on, the wires
    * close up, so the share kept rises at grazing angles, as a real net greys over where you see it slantwise.
    */
+#ifndef ENGINE_WHOLE
   if (vSurface > 22.5 && vSurface < 23.5) {
     if (vUV.x < -0.5) {
       if (bayer4(FRAGCOORD.xy) >= laceKeep(vUV)) discard;
@@ -760,9 +763,14 @@ void fragment() {
       if (bayer4(FRAGCOORD.xy) > mix(0.3, 0.8, edgeOn * edgeOn)) discard;
     }
   }
+#endif
   bool hide = vSurface > 23.5 && vSurface < 24.5, land = stone > 0.5 || flood > 0.5; vec3 v = -normalize(vView), nb = n; float lum = dot(vColour.rgb, vec3(0.3, 0.59, 0.11)), sid = vSurface;
   TrMat m = tr_mat(tr_lin(vColour.rgb), 0.62); vec2 lean = vec2(0.0); int kind = 0; float polish = 0.0;
+#ifdef ENGINE_WHOLE
+  const bool clipped = false;
+#else
   bool clipped = sid > 15.5 && sid < 16.5; if (clipped) { if (!cl_look(vColour.rgb, vWorld, n, v, gx_, gy_, bend_, bayer4(FRAGCOORD.xy), vec2(step(vUV.x, -29.0), clamp(vUV.y, 0.0, 1.0)), m, nb)) discard; kind = 9; }
+#endif
   bool bed = sid > 16.5 && sid < 17.5 && vUV.x < -29.0; if (bed) { fb_look(vColour.rgb, vUV, vWorld, n, v, gx_, gy_, bayer4(FRAGCOORD.xy), m, nb); kind = 9; }
   bool palace = sid > 0.5 && sid < 1.5 && vUV.x < -5000.0;   // the Louvre's own carving (louvre())
   bool carved = sid > 0.5 && sid < 1.5 && vUV.x < -900.0 && vUV.x > -5000.0; if (carved) { lmFace(n, gx_, gy_, ux_, uy_, bend_); lr_look(vColour.rgb, n, v, gx_, gy_, ux_, uy_, m, lean); kind = 1; }   // ... and the carved one of paris_louvre_rich.hpp

@@ -18795,6 +18795,9 @@ _SOKOL_PRIVATE void _sg_mtl_begin_render_pass(const sg_pass* pass, const _sg_att
     // render command encoder is also returned in a minimized window
     // ===
     // create a render command encoder, this might return nil if window is minimized
+    #if defined(SOKOL_MTL_PASS_HOOK)   // (cityengine: the time of each pass, platform_apple.mm)
+    SOKOL_MTL_PASS_HOOK(pass_desc, pass->label, _sg.mtl.cmd_buffer);
+    #endif
     _sg.mtl.render_cmd_encoder = [_sg.mtl.cmd_buffer renderCommandEncoderWithDescriptor:pass_desc];
     if (nil == _sg.mtl.render_cmd_encoder) {
         _sg.cur_pass.valid = false;

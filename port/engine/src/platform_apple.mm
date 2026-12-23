@@ -3,6 +3,8 @@
 #include <CommonCrypto/CommonDigest.h>
 #include <TargetConditionals.h>
 #include <map>
+#include <memory>
+#include <mutex>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -12,6 +14,8 @@
 #define SOKOL_IMPL   // (each header's implementation once: nothing below may include them again)
 #define SOKOL_METAL
 #define SOKOL_NO_ENTRY
+static void passHook(MTLRenderPassDescriptor* d, const char* label, id<MTLCommandBuffer> c);
+#define SOKOL_MTL_PASS_HOOK(d, label, c) passHook(d, label, c)
 #include "sokol_app.h"
 #include "sokol_gfx.h"
 #include "sokol_glue.h"
@@ -32,6 +36,22 @@ static bool platformHidden() {
 }
 bool platformSwapchain(sg_swapchain& s) { if (!window || grabFrame || platformHidden()) return false; s = sglue_swapchain(); return true; }
 int platformSamples(int n) { id<MTLDevice> d = (__bridge id<MTLDevice>)sg_mtl_device(); for (int k = n; k <= 4; k *= 2) if ([d supportsTextureSampleCount:(NSUInteger)k]) return k; return 1; }
+// ---- the GPU's time, pass by pass (the script's "bench" step, window.inl): vertex and fragment stages from the timestamp counters, whole frames from the command buffers
+struct PassTime { double v = 0, f = 0; int n = 0; }; static struct { std::mutex mu; std::map<std::string, PassTime> by; double gpu = 0; int frames = 0; } passTimes; static bool profOn = false;
+static void passHook(MTLRenderPassDescriptor* d, const char* label, id<MTLCommandBuffer> c) {
+  if (!profOn) return; constexpr int SLOTS = 4, MOST = 64; static id<MTLCounterSampleBuffer> sb[SLOTS]; static __unsafe_unretained id<MTLCommandBuffer> cur = nil; static int slot = 0; static std::shared_ptr<std::vector<std::string>> names; id<MTLDevice> dev = c.device; static double tick = 0;
+  static const bool can = [&] { if (![dev supportsCounterSampling:MTLCounterSamplingPointAtStageBoundary]) return false; for (id<MTLCounterSet> q in dev.counterSets) if ([q.name isEqualToString:MTLCommonCounterSetTimestamp]) { for (auto& x : sb) { MTLCounterSampleBufferDescriptor* e = [MTLCounterSampleBufferDescriptor new]; e.counterSet = q; e.sampleCount = MOST * 4; e.storageMode = MTLStorageModeShared; x = [dev newCounterSampleBufferWithDescriptor:e error:nil]; if (!x) return false; } return true; } return false; }();
+  if (can && !tick) { MTLTimestamp c0, g0, c1, g1; [dev sampleTimestamps:&c0 gpuTimestamp:&g0]; [NSThread sleepForTimeInterval:0.05]; [dev sampleTimestamps:&c1 gpuTimestamp:&g1]; tick = g1 > g0 ? (double)(c1 - c0) / (double)(g1 - g0) * 1e-6 : 1e-6; }   // ms a tick
+  if (c != cur) { cur = c; slot = (slot + 1) % SLOTS; names = std::make_shared<std::vector<std::string>>(); auto ns = names; id<MTLCounterSampleBuffer> b = can ? sb[slot] : nil;
+    [c addCompletedHandler:^(id<MTLCommandBuffer> q) {
+      std::lock_guard<std::mutex> g(passTimes.mu); passTimes.gpu += (q.GPUEndTime - q.GPUStartTime) * 1000; passTimes.frames++; if (!b || ns->empty()) return; NSData* r = [b resolveCounterRange:NSMakeRange(0, ns->size() * 4)]; if (!r) return; const auto* t = (const MTLCounterResultTimestamp*)r.bytes;
+      for (size_t i = 0; i < ns->size(); i++) { auto& o = passTimes.by[(*ns)[i]]; const auto dt = [&](size_t a) { const uint64_t x = t[i * 4 + a].timestamp, y = t[i * 4 + a + 1].timestamp; return x == MTLCounterErrorValue || y == MTLCounterErrorValue || y < x ? 0.0 : (double)(y - x) * tick; }; o.v += dt(0); o.f += dt(2); o.n++; } }]; }
+  if (!can || names->size() >= (size_t)MOST) return; const NSUInteger i = names->size() * 4; names->push_back(label ? label : "?"); MTLRenderPassSampleBufferAttachmentDescriptor* a = d.sampleBufferAttachments[0]; a.sampleBuffer = sb[slot]; a.startOfVertexSampleIndex = i; a.endOfVertexSampleIndex = i + 1; a.startOfFragmentSampleIndex = i + 2; a.endOfFragmentSampleIndex = i + 3;
+}
+static void profStart() { std::lock_guard<std::mutex> g(passTimes.mu); passTimes.by.clear(); passTimes.gpu = 0; passTimes.frames = 0; profOn = true; }
+static std::string profStop() {
+  profOn = false; std::lock_guard<std::mutex> g(passTimes.mu); const double n = std::max(1, passTimes.frames); char b[96]; std::snprintf(b, sizeof b, "gpu=%.2f", passTimes.gpu / n); std::string s = b; for (auto& p : passTimes.by) { std::snprintf(b, sizeof b, " | %s %.2f+%.2f", p.first.c_str(), p.second.v / n, p.second.f / n); s += b; } return s;
+}
 bool platformClipZeroOne() { return true; }
 bool platformRead(sg_image img, int w, int h, uint8_t* out) {
   if (!img.id) return false;

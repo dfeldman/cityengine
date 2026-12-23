@@ -367,7 +367,9 @@ inline void playground(MeshBuilder& out, const PackedCourt& fit) {
 }
 
 // sports.ts:204 court
+inline bool (*EXTRA)(MeshBuilder&, const PackedCourt&) = nullptr;   // PORT-ONLY: the courts the TS lacks (extra_courts.hpp)
 inline void court(MeshBuilder& out, const PackedCourt& fit, MeshBuilder* glass = nullptr) {
+  if (EXTRA && EXTRA(out, fit)) return;
   if (fit.sport == "playground") { playground(out, fit); return; }
   const Frame to(fit);
   const double hl = fit.len / 2, hw = fit.wid / 2;

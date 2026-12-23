@@ -94,7 +94,8 @@ static const std::vector<Switch>& switches() {
 static gq::Cfg medium() {
   gq::Cfg c; c.name = "medium"; c.viewRing = 2; c.midRing = 5; c.crowdRange = 85; c.carFar = 80; c.carFarNight = 120; c.parkedRange = 140; c.lodThreshold = 3; c.msaa = 2; c.grassNear = 0; c.shopInteriors = false; c.glowLevels = 0x1C; c.farMass = 0; c.cafeDinerRange = 90; c.entertainerRange = 100; c.blobRange = 100; c.leafNear = 25; c.leafFar = 70; c.dogMax = 12; c.birdDraw = 70; return c;
 }
-/** the preset, then the switches, then the command line's own fields */
+/** the preset, then the switches, then the command line's own fields, then the script's ("q field=value") */
+static std::vector<std::pair<std::string, double>> scripted;
 static gq::Cfg wanted() {
   gq::Cfg c = gq::build(); const std::string q = settings::get("graphics.quality", "auto"); const bool asked = given("--quality") || std::getenv("GP_QUALITY");
   if (!asked) { if (q == "low") c = gq::mobile(); else if (q == "medium") c = medium(); else if (q == "high") c = gq::Cfg();
@@ -108,6 +109,7 @@ static gq::Cfg wanted() {
   if (const double v = num("msaa"); v >= 0) c.msaa = (int)v; if (const double v = num("view_ring"); v > 0) c.viewRing = (int)v; if (const double v = num("detail"); v > 0) c.lodThreshold = v;
   if (const double v = num("distance"); v > 0) { c.crowdRange *= v; c.carFar *= v; c.carFarNight *= v; c.parkedRange *= v; }
   for (const String& a : OS::get_singleton()->args) if (a.s.rfind("--q.", 0) == 0) { const size_t e = a.s.find('='); if (e != std::string::npos) gq::setField(c, a.s.substr(4, e - 4), std::atof(a.s.c_str() + e + 1)); }
+  for (auto& [k, v] : scripted) gq::setField(c, k, v);
   return c;
 }
 // the sun over the city now, by the date and the place (NOAA's short form): "real time in the city"
@@ -137,8 +139,10 @@ int traffic(int usual) { const double v = num("traffic"); return v < 0 ? usual :
 /** the fields read every frame, into the running ride; the rest wait for the restart (the tile workers read them) */
 static void live() {
   const gq::Cfg w = wanted(); gq::Cfg& c = gq::cfg(); c.glow = w.glow; c.grade = w.grade; c.film = w.film; c.vignette = w.vignette; c.grain = w.grain; c.msaa = w.msaa; c.fxaa = w.fxaa; c.crowdRange = w.crowdRange; c.carFar = w.carFar; c.carFarNight = w.carFarNight; c.parkedRange = w.parkedRange; c.lodThreshold = w.lodThreshold;
+  c.rayShadows = w.rayShadows; c.rayFar = w.rayFar; c.rayMirrors = w.rayMirrors; c.rayMirrorFar = w.rayMirrorFar; c.rayMirrorReach = w.rayMirrorReach; c.rayMirrorSteps = w.rayMirrorSteps; c.rayBounce = w.rayBounce; c.rayScans = w.rayScans; c.rayLamps = w.rayLamps; for (auto& [k, v] : scripted) gq::setField(c, k, v);
   if (sky) sky->post(); applyViewportAA(root()); if (ride && ride->get_lod()) { ride->set_lod_threshold(c.lodThreshold); root()->set_mesh_lod_threshold((float)c.lodThreshold); }
 }
+void script(const std::string& kv) { const size_t e = kv.find('='); if (e == std::string::npos) return; scripted.push_back({kv.substr(0, e), std::atof(kv.c_str() + e + 1)}); live(); if (kv.rfind("scale3d", 0) == 0) root()->set_scaling_3d_scale((float)scripted.back().second); }
 static double cap() { return settings::get("graphics.frame_cap", 0.0); }
 constexpr double WANT_FPS = 60, LOW = 0.9, FULL = 0.975, LOOK_S = 2, SETTLE_S = 1.5, NOTCH = 0.1, UP_FIRST_S = 12, UP_MOST_S = 400, CPU_SHARE = 0.85, GAIN = 1.04;
 void tick(double dt, double cpuMs, bool playing) {

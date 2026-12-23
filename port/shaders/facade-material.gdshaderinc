@@ -231,6 +231,10 @@ vec3 skyAt(vec3 dir) {
  * made every hillside that rose above the eye transparent. The derivative normal is flipped to face the
  * eye, and if that eye-facing normal points down, the eye is under the ground.
  */
+const vec4 ENGINE_CUT_RAIL = vec4(23.0, PAGE_STRIDE, 1.9999, 2.4999);   // the balcony rails alone have holes: the rest is drawn without `discard` (bake_shaders.py), which would cost the GPU its skipping of what is hidden
+#if GRASS_AREAS > 0 || PLAZA_AREAS > 0
+const float ENGINE_UP = 1.0;   // the ground: the engine turns its triangles up and culls their backs instead
+#endif
 bool underside(vec3 p, vec3 e) {
   vec3 n = cross(dFdx(p), dFdy(p));
   float len = length(n);
@@ -502,7 +506,9 @@ void fragment() {
 
   // The ground variant is drawn with culling off, so it must refuse its own underside, or a lawn standing
   // above the eye becomes a green ceiling.
+#ifndef ENGINE_WHOLE
   if (flatGround > 0.5 && underside(vWorld, eye)) discard;
+#endif
   // vKind: 0 = the seamless wall page (uv in metres, wrapped), 1 = the element atlas (uv already a cell)
 #if PAGE_ARRAY > 0
   // a page set: the alpha is layer * PAGE_STRIDE + kind, and every kind samples the page (massing: walls 0, roofs 3.0.6)
@@ -623,7 +629,9 @@ void fragment() {
     // would otherwise count half the rail as iron — a black band down every side wall
     float fine = 1.0 - smoothstep(0.035, 0.06, fu);
     float cover_l = max(rails, max(max(bars, rings), posts) * fine);
+#ifndef ENGINE_WHOLE
     if (cover_l < 0.5) discard;
+#endif
     albedo = vec4(1.0, 1.0, 1.0, 1.0);
   }
 

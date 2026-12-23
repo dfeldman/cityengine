@@ -143,6 +143,10 @@ float vnoise(vec2 p) {
  * made every hillside that rose above the eye transparent. The derivative normal is flipped to face the
  * eye, and if that eye-facing normal points down, the eye is under the ground.
  */
+#if TRAIL > 0
+const vec4 ENGINE_CUT_ALL = vec4(0.0, 0.0, -1e9, 1e9);   // (its ragged edge is a hole)
+#endif
+const float ENGINE_UP = 1.0;   // the engine turns the ground's triangles up and culls their backs, in place of the test in fragment()
 bool underside(vec3 p, vec3 e) {
   vec3 n = cross(dFdx(p), dFdy(p));
   float len = length(n);
@@ -245,7 +249,9 @@ void fragment() {
    * not dependable, which meant that ground standing above the eye was drawn from beneath — a green
    * ceiling across the whole sky. The winding cannot say which side the eye is on, but the slope can.
    */
+#ifndef ENGINE_WHOLE
   if (underside(vWorld, eye)) discard;
+#endif
   float across = vAcross.x;
   float along  = vAcross.y;
   vec3 tex = texture(surfaceTex, vec2(across, along) / pageMetres).rgb;

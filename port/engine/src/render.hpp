@@ -7,7 +7,7 @@
 namespace godot { struct GpuTexture; struct MaterialGpu; struct GpuInstances; }
 namespace eng {
 struct Stats { int64_t frames = 0; double fps = 0; int draws = 0; int64_t prims = 0; std::atomic<int64_t> texBytes{0}, bufBytes{0}; double cpuMs = 0, listMs = 0; int missingShaders = 0, gpuErrors = 0; };
-extern Stats stats;
+extern Stats stats; extern float dbg[12];   // dbg: measuring switches, the script's "dbg i v" (render.cpp)
 std::string userDir();    // settings, packs, caches: ENGINE_USER_DIR in the environment, else the system's place (userHome)
 std::string userHome();
 // any thread: the handles go to a queue the main thread empties

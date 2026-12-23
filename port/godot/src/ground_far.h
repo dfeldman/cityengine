@@ -14,6 +14,7 @@
 
 namespace gp {
 
+TUNE(int, FAR_COARSEST, 8); TUNE(float, FAR_LEAST_ERR, 0.4f);   // posts a side of the coarsest cell; metres of error a coarse cell counts as at least, a post it leaves out
 TUNE(double, FAR_BUILD_MS, 2.0);  // main-thread budget a frame for (re)building far chunks (at least one is built when any is dirty)
 
 inline bool farWanted() { const char* e = std::getenv("GP_FARGROUND"); return !(e && *e && std::string(e) == "0"); }
@@ -88,7 +89,21 @@ struct FarGround {
       col[i * 4] = col[i * 4 + 1] = col[i * 4 + 2] = 0.5f; col[i * 4 + 3] = 0;
     }
     std::memcpy(d.I.ptrw(), idx.data(), idx.size() * sizeof(int32_t));
-    return toMesh(d, false);
+    // coarser cells for afar (2, 4, 8 posts a side) over the same posts, each list with the most its straight lines leave the ground by; a block a drawn tile bites into keeps its small cells
+    Array arr; arr.resize(Mesh::ARRAY_MAX); arr[Mesh::ARRAY_VERTEX] = d.P; arr[Mesh::ARRAY_NORMAL] = d.N; arr[Mesh::ARRAY_TEX_UV] = d.U; arr[Mesh::ARRAY_CUSTOM0] = d.C; arr[Mesh::ARRAY_INDEX] = d.I;
+    std::vector<std::pair<float, PackedInt32Array>> lods;
+    auto has = [&](long c, long r) { return drawn.empty() || !drawn.count({(int)std::floor((g.x0 + (c + 0.5) * g.step) / TILE), (int)std::floor((g.z0 + (r + 0.5) * g.step) / TILE)}); }; auto at = [&](long c, long r) { return id[(size_t)((r - ch.r0) * W + (c - ch.c0))]; };
+    for (int s = 2; s <= FAR_COARSEST; s *= 2) {
+      PackedInt32Array q; float err = 0; auto quad = [&](long c, long r, long k) { for (int32_t i : {at(c, r), at(c + k, r), at(c + k, r + k), at(c, r), at(c + k, r + k), at(c, r + k)}) q.push_back(i); };
+      for (long r = ch.r0; r < ch.r1; r += s) for (long c = ch.c0; c < ch.c1; c += s) {
+        const long c1 = std::min(c + s, ch.c1), r1 = std::min(r + s, ch.r1); bool whole = c1 == c + s && r1 == r + s; for (long j = r; j < r1 && whole; j++) for (long i = c; i < c1 && whole; i++) whole = has(i, j);
+        if (!whole) { for (long j = r; j < r1; j++) for (long i = c; i < c1; i++) if (has(i, j)) quad(i, j, 1); continue; }
+        quad(c, r, s); const float h00 = g.at(c, r), h10 = g.at(c1, r), h11 = g.at(c1, r1), h01 = g.at(c, r1);
+        for (long j = 0; j <= s; j++) for (long i = 0; i <= s; i++) { const float u = (float)i / s, w = (float)j / s, h = u > w ? h00 + (h10 - h00) * u + (h11 - h10) * w : h00 + (h11 - h01) * u + (h01 - h00) * w; err = std::max(err, std::fabs(g.at(c + i, r + j) - h)); }
+      }
+      if (q.size() < d.I.size()) lods.push_back({std::max(err, FAR_LEAST_ERR * s), q});
+    }
+    Ref<ArrayMesh> m; m.instantiate(); m->addSurface(arr, &lods); return m;
   }
 
   /** (re)build dirty chunks within FAR_BUILD_MS (at least one); waits for the grass page (the shared road:grass material is created with it) */

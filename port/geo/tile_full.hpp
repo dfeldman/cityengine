@@ -13,6 +13,7 @@
 #include "city_data.hpp"
 #include "city_roads.hpp"
 #include "garden_plant.hpp"
+#include "extra_courts.hpp"
 #include "golf.hpp"
 #include "prepare.hpp"
 
@@ -54,7 +55,8 @@ struct TilePrep {
     golfOn = index["region"].type == Json::Str && index["region"].s == "san-francisco" && !(std::getenv("GP_NOGOLF") && *std::getenv("GP_NOGOLF") && std::string(std::getenv("GP_NOGOLF")) != "0");
     if (golfOn) golfCourse = golf::inGolfCourse(Projection({index["origin"]["lat"].n, index["origin"]["lon"].n}));
     const double sea = index["datumMsl"].type == Json::Num ? -index["datumMsl"].n : -1e9;
-    cd.prepare = [this, sea](const TileData& t) { TileData r = prep(t); clearCourts(r); if (golfOn) { setAfloat(r, sea); const int d = golf::conformGolf(r, golfCourse); if (d) { golfDropped += d; std::fprintf(stderr, "[golf] %s: %d tree(s) off the Presidio course\n", r.key.c_str(), d); } } return r; };
+    const bool paris = index["region"].type == Json::Str && index["region"].s == "paris"; const double tile = index["tile"].n; const Projection proj({index["origin"]["lat"].n, index["origin"]["lon"].n});
+    cd.prepare = [this, sea, paris, tile, proj](const TileData& t) { TileData r = prep(t); extra_courts::add(r, tile, paris, [&](double la, double lo) { return proj.toLocal({la, lo}); }); clearCourts(r); if (golfOn) { setAfloat(r, sea); const int d = golf::conformGolf(r, golfCourse); if (d) { golfDropped += d; std::fprintf(stderr, "[golf] %s: %d tree(s) off the Presidio course\n", r.key.c_str(), d); } } return r; };
   }
 };
 
