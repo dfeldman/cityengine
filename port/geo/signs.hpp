@@ -1176,9 +1176,9 @@ struct Signs {
   }
 
   /** San Francisco: a name for the front nobody knows (shop_names_sf.hpp) */
-  static shop_names_sf::Name inventedAt(const pois::Index& ix, double x, double z, const std::string& trade, const std::string& label) {
+  static shop_names_sf::Name inventedAt(const pois::Index& ix, double x, double z, const std::string& trade, const std::string& label, double wide = 9) {
     static const bool off = std::getenv("BARE_NAMES") != nullptr; if (off) return {label, ""};   // (as before, to compare)
-    return shop_names_sf::nameAt(ix.originLat - z / 110990, ix.originLon + x / (111320 * std::cos(ix.originLat * 0.017453292519943295)), trade, label);
+    return shop_names_sf::nameAt(ix.originLat - z / 110990, ix.originLon + x / (111320 * std::cos(ix.originLat * 0.017453292519943295)), trade, label, true, wide);
   }
   /** the shops of a decided building's walls: who hangs what (shop_signs.hpp draws them), and the count */
   static void hangSpans(const PackedBuilding& b, const std::vector<DrawnWall>& walls, bool french, Result& R, Counts& c, int& placed, const pois::Index* ix = nullptr) {
@@ -1191,8 +1191,8 @@ struct Signs {
         if (s.shut) { c.bayShut += s.bays; if (shop_wish::chance(s.seed, 51) < poi_bays::LET) name = french ? "À louer" : "For Lease"; }
         else if (p) { name = p->shown(); s.han = p->han; named = p->source != 8; (named ? c.bayShop : c.bayTrade)++; c.bayJoined += s.bays - 1; c.onBay++; c.bySource[(size_t)std::min(8, p->source)]++; }
         else { c.bayPlain += s.bays; for (const auto& k : poi_bays::kinds(french)) if (k.trade == s.trade) name = k.labels[(size_t)(shop_wish::chance(s.seed, 52) * (double)k.labels.size()) % k.labels.size()];
-          if (!french && ix && !name.empty()) { const double t = (s.t0 + s.t1) / 2; const auto n = inventedAt(*ix, w.ax + f.ux * t, w.az + f.uz * t, s.trade, name); name = n.text; s.han = n.han; }
-          if (french && ix && !name.empty() && !std::getenv("BARE_NAMES")) { const double t = (s.t0 + s.t1) / 2; name = shop_names_sf::parisAt(ix->originLat - (w.az + f.uz * t) / 110990, ix->originLon + (w.ax + f.ux * t) / (111320 * std::cos(ix->originLat * 0.017453292519943295)), name); } }
+          if (!french && ix && !name.empty()) { const double t = (s.t0 + s.t1) / 2; const auto n = inventedAt(*ix, w.ax + f.ux * t, w.az + f.uz * t, s.trade, name, s.t1 - s.t0); name = n.text; s.han = n.han; } }
+        if (french && ix && !named && !s.shut && !name.empty() && !std::getenv("BARE_NAMES")) { const double t = (s.t0 + s.t1) / 2; name = shop_names_sf::parisAt(ix->originLat - (w.az + f.uz * t) / 110990, ix->originLon + (w.ax + f.ux * t) / (111320 * std::cos(ix->originLat * 0.017453292519943295)), name, s.t1 - s.t0); }
         for (const PlateAt& q : R.plates) {  // a street name plate on this fascia: the sign gives way
           const double t = (q.x - w.ax) * f.ux + (q.z - w.az) * f.uz; if (q.building != b.id || q.nx * f.nx + q.nz * f.nz < 0.99 || t + 0.6 < s.t0 || t - 0.6 > s.t1) continue;
           double a = s.sign.t - s.sign.hw, e = s.sign.t + s.sign.hw; if (t < (s.t0 + s.t1) / 2) a = std::max(a, t + 0.6); else e = std::min(e, t - 0.6);

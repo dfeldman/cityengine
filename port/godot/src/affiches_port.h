@@ -11,7 +11,7 @@
 #include "../../geo/mesh_builder.hpp"
 
 namespace gp::affiches {
-TUNE(int, PAGE_W, 2048); TUNE(int, GUTTER, 6);
+TUNE(int, PAGE_W, 2048); TUNE(int, GUTTER, 6); TUNE(int, PAGE_STEP, 256);
 struct Family { const char* name; int w, h; };
 constexpr Family FAMILIES[] = {{"portrait", 214, 315}, {"landscape", 328, 246}, {"wide", 500, 147}, {"flyer", 112, 146}};
 TUNE(double, LIT_DAY, 0.9); TUNE(double, LIT_NIGHT, 1.0); TUNE(double, PAPER_DAY, 0.7); TUNE(double, PAPER_NIGHT, 0.22); TUNE(double, RIGHT, -1);
@@ -25,7 +25,7 @@ struct Page {
     for (const geo::Json& e : j.a) { const std::string f = str(e, "family"); const int i = count[f]++; byKind[f].push_back(i); byKind[f + ":" + str(e, "kind")].push_back(i); }
     double y = 0;
     for (const Family& f : FAMILIES) { const int per = PAGE_W / (f.w + GUTTER * 2), n = count[f.name]; for (int i = 0; i < n; i++) rects[f.name].push_back({(double)(i % per * (f.w + GUTTER * 2) + GUTTER), y + i / per * (f.h + GUTTER * 2) + GUTTER, (double)f.w, (double)f.h}); y += (n + per - 1) / per * (f.h + GUTTER * 2); }
-    height = std::pow(2, std::ceil(std::log2(y)));
+    height = std::ceil(y / PAGE_STEP) * PAGE_STEP;
   }
   /** u0 v0 u1 v1 of the ad a face with this seed wears, v up */
   std::array<double, 4> cell(const std::string& family, double seed, const std::string& kind) const {

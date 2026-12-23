@@ -476,6 +476,7 @@ class VegShared {
     plantClear.push_back(ring);
   }
   /** `decks`: the raised decks of the landmarks this tile owns (game.ts:4183: trees.addDeck, plants.addDeck), planted at their own height with the tile */
+  std::vector<geo::PackedCourt> courts;         // PORT-ONLY: the sports courts in and round the tile being built: no bushes and flowers on them
   const gp::Litter* litter = nullptr;
   VegTile tile(const geo::TileData& td, int tx, int tz, double TILE, const std::function<double(double, double)>& h, const std::vector<lmk::Output::Deck>* decks = nullptr, const std::vector<lmk::Output::Plant>* lmPlants = nullptr,
                  const std::vector<double>* quayTrees = nullptr, const std::vector<std::pair<std::string, geo::boulders::Placed>>* boulders = nullptr) {
@@ -640,7 +641,6 @@ class VegShared {
   geo::veg::Plants plants;
   geo::veg::PlantZones zones;
   geo::Json plantIdx, treeIdx, rockIdx;  // plants/, trees/ and rocks/ index.json (loadNamed)
-  std::vector<geo::PackedCourt> courts;         // PORT-ONLY: the sports courts in and round the tile being built: no bushes and flowers on them
   std::vector<std::vector<double>> plantClear;  // plants.ts clearings: landmark paving rings (x,z pairs)
 };
 
