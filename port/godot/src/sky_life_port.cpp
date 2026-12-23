@@ -33,7 +33,7 @@
 using namespace godot;
 namespace ac = geo::aircraft;
 namespace br = geo::birds;
-TUNE(double, PAVED, .170); TUNE(double, LAND_UP, .037); TUNE(double, BIRD_TOWN, .3); TUNE(double, BIRD_NEAR, 20); TUNE(double, BIRD_FAR_FINE, .45);   // the fine skin (with a shadow) to here, metres from the rider; what is left of its triangles beyond
+TUNE(double, PAVED, .170); TUNE(double, LAND_UP, .037); TUNE(double, BIRD_TOWN, .5); TUNE(double, BIRD_NEAR, 20); TUNE(double, BIRD_FAR_FINE, .45);   // the fine skin (with a shadow) to here, metres from the rider; what is left of its triangles beyond
 namespace cr = geo::critters;
 
 namespace cityport {
@@ -325,7 +325,7 @@ struct SkyLife::Impl {
     }
     for (int l = 0; l < 2; l++) { if (n[l]) b.smm[l]->set_buffer(b.sbuf[l]); b.smm[l]->set_visible_instance_count(n[l]); if (b.snode[l]->is_visible() != (n[l] > 0)) b.snode[l]->set_visible(n[l] > 0); }
   }
-  double atX = 0, atZ = 0, birdLog = 0;
+  double atX = 0, atZ = 0, birdLog = 0, scareIn = 3;
   void drawBirds() {
     int shown = 0, built = 0;
     for (const auto& kv : birds->drawer().kinds()) {
@@ -527,6 +527,7 @@ void SkyLife::update(double dt, double x, double z, const SkyCam& cam) {
     m.drawAircraft();
   }
   if (m.birds) {
+    if (static const char* sc = std::getenv("GP_BIRDSCARE"); sc && (m.scareIn -= dt) < 0) { m.scareIn = std::atof(sc); for (const auto& kv : m.birds->drawer().kinds()) if (!kv.second.who.empty()) { const auto& p = kv.second.who[0]->pose; m.birds->scares.push_back({p.x + .5, p.z + .5, 6}); } }   // for pictures: every so many seconds something runs at them
     m.birds->update(dt, x, z); m.atX = cam.have ? cam.x : x; m.atZ = cam.have ? cam.z : z; m.drawBirds();
     if (envOn("GP_BIRDPOS") && (m.birdLog -= dt) < 0) { m.birdLog = 2;   // where the nearest of each kind stand, for pictures
       for (const auto& kv : m.birds->drawer().kinds()) { const br::Bird* w = nullptr; double best = 1e9; for (const br::Bird* b : kv.second.who) { const double d = std::hypot(b->pose.x - x, b->pose.z - z); if (d < best) best = d, w = b; } if (w) std::fprintf(stderr, "BIRDPOS %s n=%d x=%.2f y=%.2f z=%.2f dist=%.0f mode=%d heading=%.0f\n", kv.first.c_str(), kv.second.n, w->pose.x, w->pose.y, w->pose.z, best, (int)w->mode, w->pose.heading * 57.3); } }

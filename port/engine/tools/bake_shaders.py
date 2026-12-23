@@ -306,20 +306,22 @@ def job(a):
     try: return a[0], bake(*a), None
     except Exception as e: return a[0], None, '%s: %s' % (type(e).__name__, e)
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument('--slang', default='metal_macos,glsl300es' if sys.platform == 'darwin' else 'glsl430'); ap.add_argument('--key'); ap.add_argument('-v', action='store_true'); a = ap.parse_args()
-    os.makedirs(CACHE, exist_ok=True); slangs = a.slang.split(','); jobs = []
+    ap = argparse.ArgumentParser(); ap.add_argument('--slang', default='metal_macos,glsl300es' if sys.platform == 'darwin' else 'glsl430'); ap.add_argument('--key'); ap.add_argument('--add', help='only these keys (a,b), put into the bundles that are there'); ap.add_argument('-v', action='store_true'); a = ap.parse_args()
+    os.makedirs(CACHE, exist_ok=True); slangs = a.slang.split(','); jobs = []; add = set(filter(None, (a.add or '').split(',')))
+    if add and not all(os.path.exists('%s/%s.json' % (OUT, s)) for s in slangs): add = set()   # (no bundle yet: all of them)
     for f in sorted(os.listdir(VAR)):
-        if not f.endswith('.gdshader') or (a.key and not f.startswith(a.key)): continue
+        if not f.endswith('.gdshader') or (a.key and not f.startswith(a.key)) or (add and f[:-9] not in add): continue
         code = open(VAR + '/' + f).read(); k = fnv(code)
         if f[:-9] != k: print('note: %s is keyed %s' % (f, k))
         jobs.append((k, code, slangs, a.v))
     bundles = {s: [] for s in slangs}; bad = 0
-    with cf.ProcessPoolExecutor(8 if sys.platform == 'darwin' else os.cpu_count()) as ex:
+    with cf.ProcessPoolExecutor(max(1, min(len(jobs), 8 if sys.platform == 'darwin' else os.cpu_count()))) as ex:
         for k, o, err in ex.map(job, jobs):
             if err: bad += 1; print('FAIL %s %s\n     %s' % (k, ' '.join(open('%s/%s.gdshader' % (VAR, k)).read().split())[:150], err)); continue
             for s in slangs: bundles[s].append(o[s])
     if not a.key:
         for s in slangs:
+            if add: new = {o['key'] for o in bundles[s]}; bundles[s] = [o for o in json.load(open('%s/%s.json' % (OUT, s)))['shaders'] if o['key'] not in new] + bundles[s]
             tmp = '%s/%s.json.tmp' % (OUT, s); json.dump(dict(frame=FRAME_SIZE, shaders=bundles[s]), open(tmp, 'w')); os.replace(tmp, '%s/%s.json' % (OUT, s))
     print('baked %d shaders, %d failed' % (len(jobs) - bad, bad)); sys.exit(bad > 0)
 if __name__ == '__main__': main()

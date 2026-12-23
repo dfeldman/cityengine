@@ -787,6 +787,7 @@ class Birds {
   // knobs (the port's mobile caps; the defaults are the TS's)
   double drawR = DRAW;
   int maxDraw = 1 << 30;
+  std::vector<Threat> scares;   // (port) others that frighten them this frame (a test aid so far)
   double town = 0;   // (port, beyond the TS; the game sets it) small parties of pigeons on the pavements, and gulls by the bay: the chance of each of TOWN_TRIES a square
   int cellsPerUpdate = 1 << 30;   // squares decided per update (the Godot side decides one a frame)
 
@@ -796,7 +797,7 @@ class Birds {
     clock_ -= dt;
     if (clock_ <= 0) { clock_ = 1; decide(atx, atz); }
     work(atx, atz);
-    const std::vector<Threat> threats = {{atx, atz, speed_}};
+    std::vector<Threat> threats = {{atx, atz, speed_}}; threats.insert(threats.end(), scares.begin(), scares.end()); scares.clear();
     live_.clear();
     for (Flock* f : flocksList()) {
       if (jsHypot({f->x - atx, f->z - atz}) > ACTIVE + RANGE) continue;

@@ -90,6 +90,7 @@ inline void finishLandmark(const std::string& proc, MeshBuilder& mb) {
   const auto gi = finishGroups().find(proc); const FinishGroup* group = gi == finishGroups().end() ? nullptr : &gi->second;
   for (size_t i = 0; i + 3 < mb.colors.size(); i += 4) {
     if (proc == "hotelDeCluny" && std::fabs(mb.colors[i + 3] - surfaceTag("rock")) < 1e-9) mb.colors[i + 3] = surfaceTag("ashlar");   // its old walls are courses of small stones, not rock
+    if (proc == "hotelDeCluny" && mb.colors[i + 3] == 0 && std::fabs(mb.colors[i] - 0.231) < 0.02 && std::fabs(mb.colors[i + 2] - 0.122) < 0.02) mb.colors[i + 3] = surfaceTag("planks");   // its doors
     if (mb.colors[i + 3] != 0) continue;   // tagged by the builder, or a light
     const double r = mb.colors[i], g = mb.colors[i + 1], b = mb.colors[i + 2]; const FinishRow* best = nullptr; double near = FINISH_NEAR;
     for (const FinishRow& f : rows) {

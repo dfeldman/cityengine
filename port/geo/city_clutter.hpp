@@ -788,6 +788,10 @@ inline void furnitureS16S17(City& c, TileBuild& T, FurnitureOut& F) {
       if (f.kind == "metro") S.metroSpot[jsNumberToString(f.x) + "," + jsNumberToString(f.z)] = {px, pz, heading + turn};   // (port: after the line above; before it, the sign hung over Porte Dauphine by itself)
       if (isGuimardEntrance && S.canopyAt && S.canopyAt(f.x, f.z)) model = PlaceFn(guimardOpenEdiculeM);
       placeAny(furniture, model, px, 0.15, pz, heading + turn);
+      if (f.kind == "metro" && fine::collecting && !isPanel) {   // (port) the plan of the quarter beside the stairs, on whichever side has pavement: map_board.hpp
+        const double h = heading + turn, sn = jsSin(h), cs = jsCos(h); bool done = false;
+        for (double al : {4.2, -4.2, 0.0}) for (double ac : {3.1, -3.1}) { if (done) continue; const double mx = px + sn * al + cs * ac, mz = pz + cs * al - sn * ac; if (pointKerb.inside(mx, mz, 0.5) || inBlock0(mx, mz)) continue; fine::mark(furniture, fine::MAP_KIOSK, mx, 0.15, mz, h + M_PI / 2); done = true; }
+      }
       if (f.kind == "metro" && metroS == "guimard" && !(S.guimardAt && S.guimardAt(f.x, f.z)) && !(S.canopyAt && S.canopyAt(f.x, f.z))) {
         const double th = stair ? heading + turn + M_PI : heading, tr = stair ? 3.4 : 2.5;
         const double tx = px + jsSin(th) * tr, tz = pz + jsCos(th) * tr;

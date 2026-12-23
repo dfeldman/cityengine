@@ -2,6 +2,7 @@
 // relief — the small ornament of a custom building, drawn and not built (shaders/wall-relief.gdshaderinc). After a builder is done its upright rectangles are read: which are panes, which are wall behind them.
 // Round a pane goes one thin carrier (2 triangles; 8 where the pane lies back in the wall) that the shader carves into a surround, a lintel, a sill with its shadow; along a floor a string course, under
 // the eaves dentils, down the wall a rainwater pipe. Where the builder already made such a part of its own nothing is laid. A building gets it by its numbers in reliefTable(), or by the rule for its material.
+// Such panes get 60 added to uv.x.
 // The carrier: uv.x = -(100 + 4 kind) + 0..1 along, uv.y 0..1 up; its size comes from the uv's slope, so the margins below are the shader's WR_ ones too.
 #include <algorithm>
 #include <cmath>
@@ -22,7 +23,7 @@ TUNE(double, RELIEF_TOP, 45.0);   // windows higher over the foot than this get 
 TUNE(double, RELIEF_PIPE_EVERY, 16.0); TUNE(double, RELIEF_STRING_LEAST, 3.0);
 /** what one building gets: the surround of its windows (-1 none), string courses (0 none, 1 over the ground floor, 2 at every floor), dentils under the eaves, rainwater pipes */
 struct Style { int window = PLAIN, strings = 0; bool dentils = false, pipes = true; };
-struct Rect { double t0, t1, y0, y1, d; double c[4]; bool pane, flip; };
+struct Rect { double t0, t1, y0, y1, d; double c[4]; bool pane; uint32_t v[4]; };
 struct Face { double nx, nz; std::vector<Rect> r; };
 inline bool paneColour(double r, double g, double b, double tag) {
   static const double GLASS = surfaceTag("glass"); if (std::fabs(tag - GLASS) < 1e-6) return true; if (tag != 0) return false;
@@ -35,7 +36,7 @@ inline std::map<int, Face> faces(const MeshBuilder& mb) {
   for (size_t i = 0; i + 5 < mb.indices.size(); i += 3) {
     const uint32_t* q = &mb.indices[i]; const double* n = &mb.normals[q[0] * 3]; if (std::fabs(n[1]) > 0.05) continue;
     uint32_t v[4] = {q[0], q[1], q[2], 0}; int extra = 0; for (int k = 3; k < 6; k++) if (q[k] != q[0] && q[k] != q[1] && q[k] != q[2]) { v[3] = q[k]; extra++; } if (extra != 1) continue;
-    const double l = std::hypot(n[0], n[2]); if (l < 0.5) continue; const double nx = n[0] / l, nz = n[2] / l; Rect r{1e18, -1e18, 1e18, -1e18, 0, {0, 0, 0, 0}, false, false}; double T[4], Y[4];
+    const double l = std::hypot(n[0], n[2]); if (l < 0.5) continue; const double nx = n[0] / l, nz = n[2] / l; Rect r{1e18, -1e18, 1e18, -1e18, 0, {0, 0, 0, 0}, false, {v[0], v[1], v[2], v[3]}}; double T[4], Y[4];
     for (int k = 0; k < 4; k++) { const double* p = &mb.positions[v[k] * 3]; T[k] = p[0] * nz - p[2] * nx; Y[k] = p[1]; r.d += 0.25 * (p[0] * nx + p[2] * nz); r.t0 = std::min(r.t0, T[k]); r.t1 = std::max(r.t1, T[k]); r.y0 = std::min(r.y0, Y[k]); r.y1 = std::max(r.y1, Y[k]); }
     if (r.t1 - r.t0 < 0.04 || r.y1 - r.y0 < 0.04) continue; bool box = true;
     for (int k = 0; k < 4; k++) { const double* p = &mb.positions[v[k] * 3]; box = box && std::min(T[k] - r.t0, r.t1 - T[k]) < 0.01 && std::min(Y[k] - r.y0, r.y1 - Y[k]) < 0.01 && std::fabs(p[0] * nx + p[2] * nz - r.d) < 0.01; } if (!box) continue;
@@ -68,6 +69,7 @@ inline Count lay(MeshBuilder& mb, const Style& s) {
       for (const auto& q : pts) { const Rect* r = look.at(q[0], q[1], p.d - 0.6, p.d + 0.6); if (!r || r->pane) continue; if (!W) W = r; if (std::fabs(r->d - W->d) < 0.02) on++; else pre++; }
       for (double e : {0.06, 0.14}) for (const auto& q : {std::pair<double, double>{p.t0 - e, m}, {p.t1 + e, m}, {c, p.y1 + e}, {c, p.y0 - e}}) if (const Rect* r = look.at(q.first, q.second, p.d - 0.6, p.d + 0.6)) if (W && !r->pane && std::fabs(r->d - W->d) > 0.015) pre++;
       if (!W || on < 5) { if (pre) n.own++; else n.nowall++; continue; } rows[(int)std::lround(W->d * 10)].push_back({p.y0, p.y1});
+      for (uint32_t k : p.v) if (double& u = mb.uvs[k * 2]; u >= -0.01 && u <= 1.01) u += 60;   // a window in a mason's wall, not tower glass: the shader gives it sashes and bars (lmGlass `house`)
       if (pre > 1) { n.own++; continue; } if (s.window < 0 || p.y0 > base + RELIEF_TOP) continue; n.framed++;
       const double t0 = p.t0 - SIDE, t1 = p.t1 + SIDE, y0 = p.y0 - FOOT, y1 = p.y1 + HEAD, W_ = t1 - t0, H_ = y1 - y0; const int kind = s.window == MOULDED && w > 0.9 && h > 1.7 && p.y0 < 1e9 ? MOULDED : s.window;
       if (p.d > W->d + RELIEF_OUT + 0.006) { carrier(mb, f, *W, kind, t0, t1, y0, y1); continue; }

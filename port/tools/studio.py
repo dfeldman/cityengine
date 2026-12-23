@@ -2,9 +2,12 @@
 """studio.py — runs on ml1 for `ml1-live.py studio`: one game a city and hour, at the same time, each with a list of things to photograph (GP_STUDIO=1, godot/src/studio_port.cpp), and closes them.
 Reads a JSON job on stdin: {bin, dir, size, env, runs: [{city, hour, shots: [spec, …]}]}; prints one JSON line with what every shot's state line said. A studio takes a place like any game of ml1-live.py (and closes
 a game unused for IDLE_MIN if there is none), and one folder has at most MINE of them at once."""
-import fcntl, json, os, re, signal, subprocess, sys, time, xml.etree.ElementTree as X
+import fcntl, json, os, re, shutil, signal, subprocess, sys, time, xml.etree.ElementTree as X
 NEED_MB, MINE, IDLE_MIN, FRAMES, LONGEST_S = 700, 2, 4, 160, 480     # graphics memory free for one more; studios at once of one folder; a game unused for so long gives its place; pictures the light gathers over (the eye and the bounced light move a little a picture); the longest a run may take
 job = json.load(sys.stdin); R = '/scratch/ce/game'
+base = job['dir']; job['dir'] += f'/{int(time.time())}-{os.getpid()}'      # a folder a call: two calls of one helper at once wrote over each other's pictures
+for x in os.listdir(base) if os.path.isdir(base) else []:
+    if time.time() - os.stat(f'{base}/{x}').st_mtime > 3600: shutil.rmtree(f'{base}/{x}', ignore_errors=True)
 def free(): return int(X.fromstring(subprocess.run(['nvidia-smi', '-q', '-x'], capture_output=True, text=True).stdout).find('gpu/fb_memory_usage/free').text.split()[0])
 def used(pid):
     for p in X.fromstring(subprocess.run(['nvidia-smi', '-q', '-x'], capture_output=True, text=True).stdout).find('gpu').iter('process_info'):

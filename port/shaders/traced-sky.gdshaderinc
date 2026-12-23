@@ -13,19 +13,21 @@ const float SK_BLUE = 0.74;        // how much deeper the clear air is overhead 
 const float SK_BLUE_SAT = 1.65;    // ... and how much bluer
 const float SK_PALE = 6.0;         // how quickly the paleness of the horizon is left behind
 const float SK_LOW = 1.25;         // the clouds' base and thickness, km
-const float SK_THICK = 1.0;
-const float SK_CELL = 1.8;         // from one cloud to the next, about, km
+const float SK_THICK = 0.8;
+const float SK_CELL = 1.4;         // from one cloud to the next, about, km
 const float SK_FEW = 0.74;         // the noise a cloud needs at no cover, and at half
-const float SK_MANY = 0.52;
+const float SK_MANY = 0.54;
 const float SK_WIND_X = 0.0085, SK_WIND_Z = 0.0032;   // drift, km a second
 const float SK_FAR = 20.0;         // haze takes a cloud this far off, km
 const float SK_TOP_SUN = 0.80, SK_TOP_SKY = 0.42, SK_BASE_SKY = 0.44;   // what lights a cloud: the sun on its tops, the sky on them, what is left under its base
 const float SK_DIM = 3.4;          // how quickly the sun is lost inside
+const float SK_EYE = 0.84;         // what the eye gets of a fair day's sky, of what the streets get (a camera exposed for the street burns its clouds out)
 const int SK_STEPS = 64;
 const float SK_STRIDE = 0.10;      // the longest step through clear air, km (longer far off)
 const float SK_SWELL = 1.25;       // how high a cloud's middle stands, in thicknesses; how deep the creases between its heads go
 const float SK_EAT = 0.62;
 const float SK_SUN_FAR = 0.93, SK_SUN_NEAR = 0.985;   // cosines round the sun between which the clouds thin out to nothing: the street is in the sun, so none may stand before it
+const float SK_SUN_RAGGED = 0.07;  // (else they end in a circle round it)
 const float SK_CRISP = 0.30;       // the eye's clouds: how soft their edges are, how ragged
 const float SK_RAGGED = 0.62;
 float sk_hash(vec2 p) { vec3 q = fract(vec3(p.x, p.y, p.x) * 0.1031); q += dot(q, vec3(q.y, q.z, q.x) + 33.33); return fract((q.x + q.y) * q.z); }
@@ -48,7 +50,7 @@ float sk_cell(vec2 p) { p /= SK_CELL; float n = 0.56 * sk_noise(p) + 0.28 * sk_n
 vec4 sk_clouds(vec3 d) {   // light x cover, cover
   float R = 6371.0, y = max(d.y, 0.0), t0 = R * (sqrt(y * y + 2.0 * SK_LOW / R) - y), t1 = R * (sqrt(y * y + 2.0 * (SK_LOW + SK_THICK) / R) - y); if (t0 > SK_FAR * 3.0) return vec4(0.0);
   float T = 1.0, t = t0, cp = max(dot(d, sk_sun), 0.0), glow = 1.0 + 1.2 * pow(cp, 6.0) + 2.5 * pow(cp, 40.0), least = 0.022 + 0.004 * t0, dt = least; vec3 L = vec3(0.0); vec2 wind = vec2(SK_WIND_X, SK_WIND_Z) * sk_time, sd = vec2(b_tr[0].x, b_tr[0].z) * 0.16; float sy = 0.16 * max(b_tr[0].y, 0.12) / SK_THICK;
-  vec3 sunL = sk_sunCol * SK_TOP_SUN, top_ = mix(b_tr[84].rgb, b_tr[85].rgb, 0.6) * SK_TOP_SKY, base = mix(b_tr[84].rgb, b_tr[85].rgb, 0.75) * SK_BASE_SKY; float seen = exp(-t0 / SK_FAR), clear_ = smoothstep(SK_SUN_FAR, SK_SUN_NEAR, cp), was = -1.0, step_ = 0.0;
+  vec3 sunL = sk_sunCol * SK_TOP_SUN, top_ = mix(b_tr[84].rgb, b_tr[85].rgb, 0.6) * SK_TOP_SKY, base = mix(b_tr[84].rgb, b_tr[85].rgb, 0.75) * SK_BASE_SKY; float seen = exp(-t0 / SK_FAR), clear_ = smoothstep(SK_SUN_FAR, SK_SUN_NEAR, cp + SK_SUN_RAGGED * (sk_noise(vec2(d.x, d.z) * 7.0) - 0.5)), was = -1.0, step_ = 0.0;
   for (int i = 0; i < SK_STEPS; i++) {
     if (t > t1) break;
     vec2 q = vec2(d.x, d.z) * t - wind; float h = (y * t + t * t / (2.0 * R) - SK_LOW) / SK_THICK, m = max(sk_cell(q) - clear_, 0.0); dt = max(least * 2.0, SK_STRIDE + 0.03 * t0);
@@ -80,11 +82,11 @@ vec4 tr_skyMap(vec3 d) {   // the picture: colour; how much of it is cloud
 // the eye's sky. m: the picture at the place the clouds have drifted from (sk_uv(sk_from(d))), its level 0
 vec3 sk_from(vec3 d) { return d.y < 0.02 ? d : normalize(d * ((SK_LOW + 0.3 * SK_THICK) / d.y) - vec3(SK_WIND_X, 0.0, SK_WIND_Z) * sk_late); }
 vec3 tr_skyDome(vec3 d, vec4 m) {
-  vec3 col = m.rgb; float a = m.a;
+  vec3 col = m.rgb; float a = m.a; if (a <= 0.004 && sk_cover < 0.5 && d.y > 0.0) col = sk_air(d);   // (the picture's own air has drifted with its clouds, and the sun's glow with it)
   if (a > 0.004 && a < 0.996 && sk_cover < 0.9 && d.y > 0.0) {   // an edge: what is cloud in it and what is air, and how much of each a sharper eye would see
     vec3 air = sk_air(d), body = max(m.rgb - air * (1.0 - a), vec3(0.0)) / max(a, 0.02); vec2 q = vec2(d.x, d.z) / (d.y + 0.15) - vec2(SK_WIND_X, SK_WIND_Z) * sk_now / SK_LOW; float n = 0.5 * sk_noise(q * 34.0) + 0.3 * sk_noise(q * 79.0 + 5.0) + 0.2 * sk_noise(q * 170.0 + 11.0);
     float b = smoothstep(0.5 - SK_CRISP, 0.5 + SK_CRISP, a + (n - 0.5) * SK_RAGGED * min(1.0, 4.0 * a * (1.0 - a) + 0.15)); b = mix(a, b, smoothstep(0.02, 0.12, d.y)); col = air * (1.0 - b) + body * b;
   }
   if (sk_night > 0.5 && d.y > 0.0) { vec2 g = vec2(d.x, d.z) / (0.25 + d.y) * 90.0, k = floor(g); float r = sk_hash(k), s = smoothstep(0.35, 0.0, length(fract(g) - 0.5)); col += vec3(0.10, 0.11, 0.13) * step(0.992, r) * s * d.y * (1.0 - a); }
-  return col;
+  return col * mix(1.0, SK_EYE, smoothstep(0.02, 0.4, d.y) * (1.0 - sk_night) * (1.0 - sk_cover * sk_cover));
 }

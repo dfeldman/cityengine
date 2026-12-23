@@ -42,7 +42,7 @@ const float LM_SLATE_W = 0.22;      // a slate as it shows, m
 const float LM_SLATE_H = 0.15;
 const float LM_SLATE_TONE = 0.30;
 const float LM_FLAT_SCAN = 0.55;    // asphalt and roofing felt
-const float LM_PANE_LEAN = 0.04;    // a cool dark face is a window if it stands this upright and is at least this wide and high, m; if not it is slate, lead or iron
+const float LM_PANE_LEAN = 0.12;    // a cool dark face is a window if it stands this upright and is at least this wide and high, m; if not it is slate, lead or iron
 const float LM_PANE_LEAST = 0.30;
 const float LM_SEAM = 0.62;         // standing seams of zinc and copper, m
 const float LM_SEAM_LEAN = 0.55;
@@ -253,7 +253,7 @@ const float LM_SHEET = 30.0;        // a pane taller than this is a whole wall, 
 vec3 lmTower(vec3 paint, float lum, vec2 N, vec3 v, float night_) {
   GlWall w; w.n = lN; w.T = lT; w.B = lB; w.f = lF; w.cell = lS / N; vec2 told = floor(vUV / 128.0); bool coded = told.x > 0.5 && told.x < 16.5; w.p = coded ? mod(vUV, 128.0) * lS : lQ * lS; w.glass = tr_lin(paint); w.key = coded ? 0.0 : floor((lP.x - w.p.x) * 0.5 + 0.137); w.house = fract(dot(paint, vec3(7.31, 3.17, 5.93))); w.up = 99.0; w.hall = false; w.sheet = coded || lS.y > LM_SHEET; w.blinds = GL_BLIND; w.blind = vec3(0.46, 0.45, 0.42);
   w.coat = mix(LM_COAT_LO, LM_COAT_HI, smoothstep(0.12, 0.62, lum)); if (!coded) { w.metal = vec3(0.10); w.mull = lS.x < 3.0 && lS.y < 6.0 ? 0.6 : 0.0; w.span = 0.0; }
-  else { float g = (told.x - 1.0) / 15.0; w.hall = told.y > 3.5; float tone = mod(told.y, 4.0); w.metal = tr_lin(g * (tone < 0.5 ? vec3(1.0) : tone < 1.5 ? vec3(1.08, 0.97, 0.80) : tone < 2.5 ? vec3(0.94, 1.0, 1.08) : vec3(1.0))); w.mull = 1.0; w.span = GL_SPAN; if (tone > 2.5) { w.blinds = GL_SHUTTERS; w.coat = 0.12; w.blind = vec3(0.56, 0.36, 0.18); w.span = 0.0; } }
+  else { float g = (told.x - 1.0) / 15.0; w.hall = told.y > 3.5; float tone = mod(told.y, 4.0); w.metal = tr_lin(g * (tone < 0.5 ? vec3(1.0) : tone < 1.5 ? vec3(1.08, 0.97, 0.80) : tone < 2.5 ? vec3(0.94, 1.0, 1.08) : vec3(1.0))); w.mull = 1.0; w.span = GL_SPAN; if (tone > 2.5) { w.blinds = GL_SHUTTERS; w.coat = 0.12; w.blind = vec3(0.95, 0.60, 0.30); w.span = 0.0; } }
   if (w.sheet) w.up = vWorld.y - tr_ground(vWorld.xz + lN.xz * 1.6, vWorld.y - 99.0);
   return gw_wall(w, vWorld, v, night_);
 }
@@ -261,7 +261,7 @@ vec3 lmTower(vec3 paint, float lum, vec2 N, vec3 v, float night_) {
 const vec3 LM_PALACE_FRAME = vec3(0.40, 0.375, 0.32);
 vec3 lmGlass(vec3 paint, bool tagged, vec3 v, float night_, out vec3 frame, out float framed) {
   if (max(lS.x, lS.y) > 300.0) { lS = vec2(1.5, 3.6); lQ = fract(lP / lS); lC = lP + (0.5 - lQ) * lS; }   // no quad of its own: a plain grid
-  float lum = dot(paint, vec3(0.3, 0.59, 0.11)); bool coded = vUV.x > 127.5 && vUV.x < 2175.5, tower = tagged && (coded || !(lS.x < 2.3 && lS.y < 3.6 && lS.x > 0.5 && lum < 0.42)); if (tagged && coded && abs(lUp) < 0.2) { framed = 0.0; frame = vec3(0.0); return lmTower(paint, lum, vec2(1.0), v, night_); } vec2 N = vec2(1.0); if (lS.x > 2.4) N.x = floor(lS.x / LM_PANE_W + 0.5); else if (lS.x > 0.85 && !tower) N.x = 2.0; if (tower && lS.y > 5.2) N.y = floor(lS.y / 3.6 + 0.5);
+  float lum = dot(paint, vec3(0.3, 0.59, 0.11)); bool coded = vUV.x > 127.5 && vUV.x < 2175.5, house = vUV.x > 59.9 && vUV.x < 61.1, tower = tagged && !house && (coded || !(lS.x < 2.3 && lS.y < 3.6 && lS.x > 0.5 && lum < 0.42)); if (tagged && coded && abs(lUp) < 0.2) { framed = 0.0; frame = vec3(0.0); return lmTower(paint, lum, vec2(1.0), v, night_); } vec2 N = vec2(1.0); if (lS.x > 2.4) N.x = floor(lS.x / LM_PANE_W + 0.5); else if (lS.x > 0.85 && !tower) N.x = 2.0; if (tower && lS.y > 5.2) N.y = floor(lS.y / 3.6 + 0.5);
   if (tower && abs(lUp) < 0.2) { framed = 0.0; frame = vec3(0.0); return lmTower(paint, lum, max(N, vec2(1.0)), v, night_); }
   if (!tower && min(lS.x, lS.y) > 0.45) {   // the pane lies back in the wall: seen from the side a jamb, the lintel or the sill is in the way
     float deep = min(LM_DEEP, 0.3 * min(lS.x, lS.y)); vec2 to = -vec2(dot(v, lT), dot(v, lB)) / max(dot(v, lN), 0.12) * deep, at = lQ * lS + to, over = max(-at, at - lS);

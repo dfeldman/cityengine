@@ -12,7 +12,7 @@ namespace geo {
 namespace goods {
 TUNE(double, WALK_FREE, 1.6);     // m of pavement left between the goods and the kerb
 TUNE(double, LANE_FREE, 2.6);     // ... between the goods and the middle of a street without a pavement of its own (a foot street, a yard)
-TUNE(double, OFF_WALL, 0.10);     // the goods' back from the wall, over what the front itself sticks out
+TUNE(double, OFF_WALL, 0.05);     // the goods' back from the wall, over what the front itself sticks out
 TUNE(double, DOOR_FREE, 0.22);    // beside the door
 TUNE(double, MOST_LEAN, 0.09);    // a street steeper than this along the wall has no stands
 TUNE(double, P_FRUIT, 0.92); TUNE(double, P_CORNER, 0.55); TUNE(double, P_SUPER, 0.30); TUNE(double, P_FLOWERS, 0.96); TUNE(double, P_BOOKS, 0.72); TUNE(double, P_CARDS, 0.75); TUNE(double, P_PAPERS, 0.35);   // which share of the shops of a trade puts something out
@@ -22,7 +22,7 @@ constexpr int MOST_STANDS = 7;    // stands in a row before one shop
 enum class Trade { None, Fruit, Flowers, Books, Cards, Clothes, Bread, Wine };
 using fine::Mark; using fine::Tint;
 struct Spot { double x = 0, z = 0, r = 0; };          // what people walk round
-struct Laid { std::vector<Mark> marks; std::vector<Spot> posts; int fruit = 0, flowers = 0, books = 0, cards = 0, clothes = 0, bread = 0, wine = 0, narrow = 0, wanted = 0; };
+struct Laid { std::vector<Mark> marks; std::vector<Spot> posts; int fruit = 0, flowers = 0, books = 0, cards = 0, clothes = 0, bread = 0, wine = 0, narrow = 0, wanted = 0; std::vector<double> tight; };   // tight: how much room there was where it was too little
 
 inline Trade tradeOf(const shop_wish::Span& s, Rnd& r, bool& strong) {
   const std::string &t = s.trade, &k = s.kind; const double q = r(); const auto is = [&](const char* a) { return k == a || t == a; }; strong = true;
@@ -82,14 +82,14 @@ inline void before(const shop_wish::Span& s, const Site& w, const Streets& st, b
     p.room = room; const auto q = at(t, off); p.x = q[0]; p.z = q[1]; p.y = (lo + hi) / 2 - (hi - lo) * .25; p.ok = room > .3 && std::fabs(rise1 - rise0) < MOST_LEAN * std::max(.5, 2 * half) && !(taken && taken(p.x + w.nx * .3, p.z + w.nz * .3, half + .12)); return p; };
   const auto put = [&](const Place& p, int kind, double x, double y, double z, double turn = 0, Tint c = {1, 1, 1}, Tint d = {1, 1, 1}, double tall = 1, double wide = 1) { Mark m; m.kind = kind; m.x = p.x + x * cs + z * sn; m.y = p.y + y; m.z = p.z - x * sn + z * cs; m.yaw = yaw + turn; m.a = c; m.b = d; m.tall = tall; m.wide = wide; out.marks.push_back(m); };
   const auto post = [&](const Place& p, double reach, double rad) { out.posts.push_back({p.x + w.nx * reach / 2, p.z + w.nz * reach / 2, rad}); };
-  const auto row = [&](double pitch, double want, double least, int most, const std::function<void(const Place&, int)>& f) { int n = 0; for (const auto& g : free) { const double len = g[1] - g[0]; const int k = std::min(most - n, (int)std::floor((len + .06) / pitch)); if (k < 1) continue; const double lead = r() < .5 ? 0 : (len - k * pitch) * (r() < .5 ? 1 : .5); for (int i = 0; i < k; i++) { const Place p = place(g[0] + lead + pitch * (i + .5), pitch / 2 - .04, want); if (!p.ok || p.room < least) { if (p.room < least) out.narrow++; continue; } f(p, i); n++; } } return n; };
+  const auto row = [&](double pitch, double want, double least, int most, const std::function<void(const Place&, int)>& f) { int n = 0; for (const auto& g : free) { const double len = g[1] - g[0]; const int k = std::min(most - n, (int)std::floor((len + .06) / pitch)); if (k < 1) continue; const double lead = r() < .5 ? 0 : (len - k * pitch) * (r() < .5 ? 1 : .5); for (int i = 0; i < k; i++) { const Place p = place(g[0] + lead + pitch * (i + .5), pitch / 2 - .04, want); if (!p.ok || p.room < least) { if (p.room < least) { out.narrow++; out.tight.push_back(p.room); } continue; } f(p, i); n++; } } return n; };
 
   switch (tr) {
     case Trade::Fruit: {
       static const Tint SFB[4] = {{.10, .34, .18}, {.10, .34, .18}, {.58, .10, .08}, {.13, .27, .42}}; const Tint paint = paris ? Tint{.16, .27, .20} : SFB[(int)(r() * 3.99)]; const bool woods = paris ? r() < .8 : r() < .15, slate = paris ? r() < .75 : r() < .1, both = strong || r() < .5; const auto& W = wares(); std::vector<int> pile; bool green = r() < .5;
       const auto next = [&]() -> const Ware& { if (pile.empty()) { for (int i = 0; i < (int)W.size(); i++) pile.push_back(i); for (size_t i = pile.size() - 1; i > 0; i--) std::swap(pile[i], pile[(size_t)(r() * (i + 1))]); } green = !green && r() < .75; for (size_t i = pile.size(); i-- > 0;) if (W[(size_t)pile[i]].green == green) { const int q = pile[i]; pile.erase(pile.begin() + (long)i); return W[(size_t)q]; } const int q = pile.back(); pile.pop_back(); return W[(size_t)q]; };
       const Tint yellow{.95, .84, .22}, white{.94, .93, .88}, card = r() < .5 ? yellow : white;
-      const int n = row(PITCH, both ? DEEP : SHELF_DEEP, SHELF_DEEP, strong ? MOST_STANDS : 3, [&](const Place& p, int) { const bool two = both && p.room >= DEEP; put(p, two ? (woods ? STAND_WOOD : STAND) : woods ? SHELF_WOOD : SHELF, 0, 0, 0, 0, paint); post(p, two ? DEEP : SHELF_DEEP, two ? .62 : .5);
+      const int n = row(PITCH, both ? DEEP : SHELF_DEEP, SHELF_DEEP - .03, strong ? MOST_STANDS : 3, [&](const Place& p, int) { const bool two = both && p.room >= DEEP; put(p, two ? (woods ? STAND_WOOD : STAND) : woods ? SHELF_WOOD : SHELF, 0, 0, 0, 0, paint); post(p, two ? DEEP : SHELF_DEEP, two ? .62 : .5);
         for (int rw = 0; rw < (two ? 2 : 1); rw++) for (double q : {-1., 1.}) { const double y = rw ? LOW_Y : HIGH_Y, z = rw ? LOW_Z : HIGH_Z; const Ware& g = next(); put(p, g.kind, q * PITCH / 4, y, z, 0, g.a, g.b, .94 + .12 * r()); if (r() < .9) put(p, slate ? SLATE : CARD, q * PITCH / 4 + (r() - .5) * .26, y + .045, z - CR_Z * .72, (r() - .5) * .3, card, {r(), r(), paris ? 1. : 0.}); } });
       if (n > 0) out.fruit++;
       break; }

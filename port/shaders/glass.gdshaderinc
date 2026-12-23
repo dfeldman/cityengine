@@ -21,8 +21,8 @@ const float GL_PLANT = 17.0;       // one storey in so many is louvres (a sheet 
 const float GL_PLANT_UP = 25.0;    // none lower than this, m
 const float GL_HALL = 5.4;         // the street level: its height, a pane's width there, m; its light by day and night
 const float GL_HALL_W = 2.7;
-const float GL_HALL_DAY = 0.15;
-const float GL_HALL_NIGHT = 0.13;
+const float GL_HALL_DAY = 0.10;
+const float GL_HALL_NIGHT = 0.11;
 const float GL_FAR_MIRROR = 900.0; // beyond this a pane mirrors the sky alone, m
 #define gw_level b_tr[23].y
 
@@ -57,6 +57,7 @@ vec2 gw_room(vec3 v, vec3 n, vec3 T, vec3 B, vec2 rel, vec2 half_, float deep, f
   float dn = max(dot(v, n), 0.05); vec2 d = -vec2(dot(v, T), dot(v, B)); d += step(abs(d), vec2(1e-4)) * 1e-4; vec2 e = (sign(d) * half_ - rel) / d; float t = min(deep / dn, min(e.x, e.y)), z = t * dn / deep; vec2 q = rel + d * t;
   if (t == e.y) { if (d.y < 0.0) return vec2(0.30 + 0.25 * (1.0 - z), 0.0); vec2 g = vec2(q.x / 1.5, z * deep / 1.8); g = abs(fract(g + k) - 0.5); return vec2(0.75 - 0.25 * z, step(g.x, 0.36) * step(g.y, 0.09)); }
   float low = smoothstep(-half_.y, half_.y * 0.6, q.y); if (t == e.x) return vec2((0.45 + 0.4 * low) * (1.0 - 0.25 * z), 0.0);
+  if (deep > 8.0) { float j = abs(fract(q.x / 1.35 + k) - 0.5), r = q.y + half_.y, door = step(fract(k * 5.3), 0.6) * step(abs(q.x), 1.5) * step(r, 2.6), desk = step(abs(q.x - 1.8 * (k - 0.5)), 1.9) * step(r, 1.1) * (1.0 - door); return vec2((0.35 + 0.55 * low) * (1.0 - 0.35 * step(0.485, j)) * (1.0 - 0.6 * door) * (1.0 - 0.7 * desk), 0.0); }   // a lobby: panelled wall, lift doors or a desk
   float b = floor(q.x * 1.3 + k * 17.0); return vec2((0.45 + 0.35 * low) * (1.0 - 0.45 * step(q.y + half_.y, 0.8 + 1.1 * tr_hash(vec2(b, k * 9.0)))), 0.0);
 }
 vec3 gw_wall(GlWall w, vec3 P, vec3 v, float night_) {
@@ -73,7 +74,7 @@ vec3 gw_wall(GlWall w, vec3 P, vec3 v, float night_) {
   // the mirror
   vec2 lean = ((vec2(h0, h1) - 0.5) * 2.0 * GL_TILT + (q - 0.5) * 2.0 * GL_BOW * (0.35 + h2)) * k; float swing = 2.0 * (GL_TILT + GL_BOW), lod = (1.0 - k) * log2(1.0 + swing * 325.0);   // (panes too small to see: the sky they scatter, blurred that much)
   vec3 np = normalize(w.n + w.T * lean.x + w.B * lean.y), r = reflect(-v, np); if (dot(r, w.n) < 0.02) r = normalize(r + w.n * (0.03 - dot(r, w.n)));
-  float f0 = hall ? 0.07 : w.coat, F = f0 + (1.0 - f0) * pow(1.0 - nv, 5.0), gm = max(max(w.glass.r, w.glass.g), max(w.glass.b, 0.02)); vec3 tint = mix(vec3(1.0), w.glass / gm, hall ? 0.1 : GL_TINTED) * (1.0 + GL_TONE * (h2 - 0.5) * 2.0 * k);
+  float f0 = hall ? 0.10 : w.coat, F = f0 + (1.0 - f0) * pow(1.0 - nv, 5.0), gm = max(max(w.glass.r, w.glass.g), max(w.glass.b, 0.02)); vec3 tint = mix(vec3(1.0), w.glass / gm, hall ? 0.1 : GL_TINTED) * (1.0 + GL_TONE * (h2 - 0.5) * 2.0 * k);
   vec3 mir = gw_mirror(P + w.n * 0.15, r, lod, max(w.f.x, w.f.y) * 0.002 + swing * (1.0 - k)) * tint, amb = tr_ambient(P, w.n); float sunN = max(dot(w.n, tr_sunDir), 0.0);
   // what is behind it
   vec3 through = (w.glass / gm * 0.55 + 0.25) * clamp(0.2 + 5.0 * gm, 0.3, 1.0), in_ = w.glass * amb * 0.16 + 0.018 * amb; vec2 mid = (q - 0.5) * cell;

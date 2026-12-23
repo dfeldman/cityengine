@@ -51,7 +51,15 @@ def send():
         for f in opt['only'].split(','): f = f[5:] if f.startswith('port/') else f; rsync('-rlpc', f'{PORT}/{f}', f'{HOST}:{P}/{f}')
     else:
         rsync('-rlpc', '--delete', '--exclude=/engine/shaders/variants', '--exclude=__pycache__', '--exclude=.DS_Store', *[f'{PORT}/{d}' for d in SRC], f'{HOST}:{P}/')   # (the variants by themselves: what games there wrote for shaders since changed goes)
-        rsync('-rlpc', '--delete', f'{PORT}/engine/shaders/variants', f'{HOST}:{P}/engine/shaders/')
+        learn(); rsync('-rlpc', '--delete', f'{PORT}/engine/shaders/variants', f'{HOST}:{P}/engine/shaders/'); ssh(f'find {POOL} -name "*.gdshader" -mmin -1440 -exec cp -n {{}} {P}/engine/shaders/variants/ \\;', check=False)
+POOL = f'{R}/variants'   # shaders some game met that the Mac's list lacks (only ones that baked, a day long): every folder bakes them before it starts, so no game has to stop for them
+def learn():         # this folder's finds into the pool
+    ssh(f'''mkdir -p {POOL}; cd {P}/engine/shaders/variants 2>/dev/null && python3 - <<'EOF'
+import glob, os, shutil
+b = ''.join(open(f).read() for f in glob.glob('{P}/build/shaders/gl*.json'))
+for f in os.listdir('.'):
+    if f.endswith('.gdshader') and f[:-9] in b and not os.path.exists('{POOL}/' + f): shutil.copyfile(f, '{POOL}/%s.%d' % (f, os.getpid())); os.replace('{POOL}/%s.%d' % (f, os.getpid()), '{POOL}/' + f)
+EOF''', check=False)
 def data(city):
     rsync('-aL', '--exclude=/cities', '--exclude=/devmaps', '--exclude=*.mp4', '--exclude=.DS_Store', f'{W}/public/', f'{HOST}:{SH}/public/')
     rsync('-aL', '--exclude=.DS_Store', f'{W}/data/', f'{HOST}:{SH}/data/'); J = ('-aL', '--prune-empty-dirs', '--include=*/', '--include=*.json', '--exclude=*')
@@ -133,12 +141,13 @@ def live(args, quiet=False):
     at = [f'--at={opt["city"]}'] if opt.get('city') else []; return ssh(f'{ENV}; export LIVE_BIN={P}/build/traced/run; cd {P} && python3 tools/live.py ' + ' '.join(shlex.quote(x) for x in args + at), quiet)
 far_ = bool(RENT and name and os.path.exists(f'{WHERE}/{name}'))
 TO = 'ssh -i /scratch/ce/tools/vast_key -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=15 -o UserKnownHostsFile=/scratch/ce/tools/vast_known'   # from ml1
-def places(far):     # free places there now, those who wait counted; -1: no answer
+def places(far):     # free places there now, those who wait counted, less than 0: that many too many; -99: no answer
     goto(far); r = subprocess.run(['ssh', '-p', PORTNO, '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=8', HOST, f'python3 - {R} {MAX_GAMES} {IDLE_MIN} {NEED_MB} status; ls {R}/line 2>/dev/null | wc -l'], input=BOX, capture_output=True, text=True); L = r.stdout.split('\n')
     try: g = next(l for l in L if ' games; ' in l); return MAX_GAMES - int(g.split()[0]) - int([l for l in L if l.strip()][-1])
-    except (StopIteration, ValueError, IndexError): return -1
+    except (StopIteration, ValueError, IndexError): return -99
 def carry():         # ml1's finished build to the rented machine; the program gets ml1's own C library (its system is older)
     goto(False); T = RENT[0]; E_ = f"{TO} -p {RENT[1]}"
+    if T: ssh(f'''mkdir -p {POOL}; rsync -a --ignore-existing --include='*.gdshader' --exclude='*' -e "{E_}" {T}:{P}/engine/shaders/variants/ {POOL}/''', check=False)
     ssh(f'''set -e; {E_} {T} mkdir -p {D} {R}/texcache; cd {R}; rsync -a --delete --exclude=/build/live --exclude=CMakeFiles --exclude='*.o' --exclude='*.a' -e "{E_}" {P}/ {T}:{P}/; for l in public data src tools; do rsync -a -e "{E_}" {D}/$l {T}:{D}/; done
 rsync -a -e "{E_}" {SH} {T}:{R}/; rsync -a --ignore-existing -e "{E_}" {R}/texcache {T}:{R}/; rsync -a -e "{E_}" {TOOLS}/shdc {T}:{TOOLS}/
 {E_} {T} "patchelf --set-interpreter {TOOLS}/lib/ld-linux-x86-64.so.2 --set-rpath {TOOLS}/lib:/usr/lib/x86_64-linux-gnu {P}/build/traced/cityride"''')
@@ -150,8 +159,10 @@ elif a[0] in ('studio', 'list'): import studio_mac; studio_mac.main(globals())
 elif a[0] == 'build': send(); build()
 elif a[0] == 'start':
     if 'no-build' not in opt: send(); data(a[1]); build()
-    on = opt.get('on') or ('rent' if RENT and places(False) <= 0 and places(True) > 0 else 'ml1'); goto(False)
-    if far_: goto(True); ssh(f'p=$(cat {P}/build/live/*/pid 2>/dev/null); for i in $p; do case "$(readlink /proc/$i/exe)" in {D}/*) kill $i;; esac; done', check=False); goto(False); os.remove(f'{WHERE}/{name}')
+    here = places(False) if RENT and not opt.get('on') else 1; on = opt.get('on') or ('rent' if here <= 0 and places(True) > here else 'ml1'); goto(False)   # (both full: where fewer wait)
+    STOP = f'p=$(cat {P}/build/live/*/pid 2>/dev/null); for i in $p; do case "$(readlink /proc/$i/exe)" in {D}/*) kill $i;; esac; done'   # one game a name, over both machines
+    if on == 'rent': ssh(STOP, check=False)
+    if far_: goto(True); ssh(STOP, check=False); goto(False); os.remove(f'{WHERE}/{name}')
     if on == 'rent': print('on the rented machine', flush=True); carry(); goto(True); os.makedirs(WHERE, exist_ok=True); open(f'{WHERE}/{name}', 'w').write('rent')
     box('start', 'python3', f'{P}/tools/live.py', *a, *[f'--{k}={v}' for k, v in opt.items() if k in ('size', 'view')], env=f'{ENV}; export LIVE_BIN={P}/build/traced/run; cd {P};')
 elif a[0] == 'shaders':
