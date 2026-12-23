@@ -15,7 +15,8 @@ RULES = [  # first match wins; on "key=value" of each tag
     ('none', r'^(building|amenity|man_made)=(industrial|warehouse|garage|garages|parking|carport|shed|hangar|service|train_station|transportation|stadium|grandstand|greenhouse|roof|ruins|prison|fire_station|barn|storage_tank|bunker|construction|police)$'),
     ('homes', r'^building=(apartments|residential|house|detached|semidetached_house|terrace|dormitory|houseboat|bungalow)$'),
     ('office', r'^(building=(office|commercial|government|public)|office=.+|amenity=(townhall|bank|courthouse|embassy))$')]
-WEAK = {'office', 'gym', 'library', 'museum', 'theatre'}   # a point of these is one tenant: it makes the building's use only where it is small (SMALL m2) or nothing else is known
+POINTS = {'school', 'library', 'theatre', 'hotel', 'museum', 'church', 'mall', 'store'}   # a place mapped as a point can say what its building is
+WEAK = {'library', 'museum', 'school'}   # ... one of these only where the building is small (SMALL m2): else it is one tenant
 SMALL = 700.0
 def use_of(tags, skip=()):
     for use, rx in RULES:
@@ -32,10 +33,10 @@ def main():
     a = sys.argv[1:]; data = a.pop(a.index('--data') + 1) if '--data' in a else ROOT; cities = [c for c in a if not c.startswith('--')] or list(PBF)
     for city in cities:
         ix = json.load(open(f'{data}/public/cities/{city}/v3/index.json')); o = ix['origin']; import math
-        kx, ky = 111320 * math.cos(math.radians(o['lat'])), 110574; dlat, dlon = ix['radius'] / ky if ix.get('radius') else .1, ix['radius'] / kx if ix.get('radius') else .15
+        kx, ky = 111320 * math.cos(math.radians(o['lat'])), 110574; q = ix['box']
         with tempfile.TemporaryDirectory() as t:
             run = lambda *c: subprocess.run(['nice', '-n', '15', 'osmium', *c], check=True, stderr=subprocess.DEVNULL)
-            run('extract', '-b', f"{o['lon'] - dlon},{o['lat'] - dlat},{o['lon'] + dlon},{o['lat'] + dlat}", f'{data}/tools/cache/osm/{PBF[city]}', '-o', f'{t}/b.pbf')
+            run('extract', '-b', f"{o['lon'] + q['x0'] / kx},{o['lat'] - q['z1'] / ky},{o['lon'] + q['x1'] / kx},{o['lat'] - q['z0'] / ky}", f'{data}/tools/cache/osm/{PBF[city]}', '-o', f'{t}/b.pbf')
             run('tags-filter', f'{t}/b.pbf', 'nwr/building', 'nwr/amenity', 'nwr/tourism', 'nwr/office', 'nwr/shop=mall,department_store', 'nwr/leisure=fitness_centre,sports_centre,sports_hall', '-o', f'{t}/f.pbf')
             run('export', f'{t}/f.pbf', '-f', 'geojsonseq', '-x', 'print_record_separator=false', '-a', 'type,id', '-o', f'{t}/o.seq'); rows = [json.loads(l) for l in open(f'{t}/o.seq')]
         B, G, P = [], [], []; loc = lambda p: ((p[0] - o['lon']) * kx, (p[1] - o['lat']) * ky)
@@ -55,13 +56,13 @@ def main():
         pg = collections.defaultdict(list); [pg[int(p[0] // S), int(p[1] // S)].append((p, u)) for p, u in P]; out = {}; n = collections.Counter()
         for oid, r, t in B:
             u = use_of(t); own = u
-            if u in ('', 'office', 'none', 'homes') and not (u and u != 'office' and u != ''):
+            if u in ('', 'office'):
                 cx, cy = sum(p[0] for p in r) / len(r), sum(p[1] for p in r) / len(r); on = [G[i] for i in grid.get((int(cx // S), int(cy // S)), ()) if inside(G[i][0], cx, cy)]
                 if on: u = min(on, key=lambda g: area(g[0]))[1]
                 else:
                     A = area(r); xs, ys = [p[0] for p in r], [p[1] for p in r]; near = {v for x in range(int(min(xs) // S), int(max(xs) // S) + 1) for y in range(int(min(ys) // S), int(max(ys) // S) + 1) for p, v in pg.get((x, y), ()) if inside(r, *p)}
                     for v in USES[1:]:
-                        if v in near and v not in ('none', 'homes') and (v not in WEAK or A < SMALL or v in ('theatre', 'museum', 'library')): u = v; break
+                        if v in near and v in POINTS and (v not in WEAK or A < SMALL): u = v; break
                     u = u or own
             if u: out[oid] = USES.index(u); n[u] += 1
         os.makedirs(f'{ROOT}/port/assets/poi', exist_ok=True); open(f'{ROOT}/port/assets/poi/{city}-use.bin', 'wb').write(b'USE1' + struct.pack('<I', len(out)) + b''.join(struct.pack('<QB', *q) for q in sorted(out.items())))

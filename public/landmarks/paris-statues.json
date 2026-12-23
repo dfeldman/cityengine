@@ -5239,23 +5239,6 @@
     "note": "seated high-relief figure on a pedestal on the cutwater of the central river pier, under the cornice (render/bridge-structures.ts wetSpans [1,1.8,1.8,1]: pier s=78.5 m along the outline); faces from Commons photo GPS (Romainbehar 2019 \"côté amont\", Pierre André 2018, panoramio signed VICTOR VILAIN): Maritime upstream, Terrestre downstream, the reverse of fr/en Wikipedia and of Paris Musées captions; assetkit img2glb guided (Maritime trellis2 from the Romainbehar photo; Terrestre hunyuan from Paris Musées PH81863, greyscale), 2026-12-06"
   },
   {
-    "id": "inv-messager",
-    "name": "Le Messager (Ossip Zadkine, 1937; bronze cast), port du Gros-Caillou at the Pont des Invalides",
-    "asset": "inv-messager",
-    "lat": 48.8628277,
-    "lon": 2.3099141,
-    "height": 2.7,
-    "bearing": 225,
-    "plinth": [
-      1.25,
-      1.15,
-      1.7
-    ],
-    "plinthColour": "#d6cdb9",
-    "range": 300,
-    "note": "OSM node/2849998818 (Q23639903). assetkit img2glb guided (hunyuan) from Flickr 4966992962 (Ursula in Aus; Commons deleted its photos: no FoP, Zadkine d. 1967), 2026-12-06; turned to face south (bearing from an in-game check: its face points 45° left of the bearing: at 270 it looked south-west, at 180 south-east) (away from the river: guessed from photos of the inscribed plinth with the river behind); heights estimated from photos"
-  },
-  {
     "id": "stgen-sainte-genevieve",
     "name": "Sainte Geneviève (Paul Landowski, 1928) on her pylon, Pont de la Tournelle",
     "asset": "stgen-figure2",
@@ -7875,5 +7858,173 @@
     ],
     "range": 450,
     "note": "Bronze on the round stepped stone of the river pier; place from the IGN 2018 aerial, height from photographs (up to the parapet). Trellis 2 from \"Paris 16e - Pont Mirabeau - La Ville de Paris (Jean-Antoine Injalbert) 01.jpg\" (Romainbehar, CC0)."
+  },
+  {
+    "id": "concorde-city-strasbourg",
+    "name": "Place de la Concorde: Strasbourg",
+    "asset": "strasbourg",
+    "attach": {
+      "to": "Place de la Concorde",
+      "at": [
+        85,
+        0,
+        88
+      ],
+      "bearing": 224.0,
+      "draped": true
+    },
+    "height": 7.8,
+    "lodRanges": [
+      70,
+      650
+    ],
+    "note": "The pavilion with its seated city; at the place landmark's own point, facing the obelisk; its height from that of its door."
+  },
+  {
+    "id": "concorde-city-lille",
+    "name": "Place de la Concorde: Lille",
+    "asset": "strasbourg",
+    "attach": {
+      "to": "Place de la Concorde",
+      "at": [
+        68,
+        0,
+        121
+      ],
+      "bearing": 209.3,
+      "draped": true
+    },
+    "height": 7.8,
+    "lodRanges": [
+      70,
+      650
+    ],
+    "note": "Strasbourg, by the same sculptor, stands in for Lille (no good model of its own); at the place landmark's own point, facing the obelisk; its height from that of its door."
+  },
+  {
+    "id": "concorde-city-brest",
+    "name": "Place de la Concorde: Brest",
+    "asset": "brest",
+    "attach": {
+      "to": "Place de la Concorde",
+      "at": [
+        -85,
+        0,
+        88
+      ],
+      "bearing": 136.0,
+      "draped": true
+    },
+    "height": 7.8,
+    "lodRanges": [
+      70,
+      650
+    ],
+    "note": "The pavilion with its seated city; at the place landmark's own point, facing the obelisk; its height from that of its door."
+  },
+  {
+    "id": "concorde-city-rouen",
+    "name": "Place de la Concorde: Rouen",
+    "asset": "rouen",
+    "attach": {
+      "to": "Place de la Concorde",
+      "at": [
+        -68,
+        0,
+        121
+      ],
+      "bearing": 195.7,
+      "draped": true
+    },
+    "height": 7.4,
+    "lodRanges": [
+      70,
+      650
+    ],
+    "note": "The pavilion with its seated city; at the place landmark's own point, facing the obelisk; its height from that of its door."
+  },
+  {
+    "id": "concorde-city-marseille",
+    "name": "Place de la Concorde: Marseille",
+    "asset": "lyon",
+    "attach": {
+      "to": "Place de la Concorde",
+      "at": [
+        68,
+        0,
+        -121
+      ],
+      "bearing": 50.7,
+      "draped": true
+    },
+    "height": 7.8,
+    "lodRanges": [
+      70,
+      650
+    ],
+    "note": "Lyon, by the same sculptor, stands in for Marseille (no good model of its own); at the place landmark's own point, facing the obelisk; its height from that of its door."
+  },
+  {
+    "id": "concorde-city-lyon",
+    "name": "Place de la Concorde: Lyon",
+    "asset": "lyon",
+    "attach": {
+      "to": "Place de la Concorde",
+      "at": [
+        85,
+        0,
+        -88
+      ],
+      "bearing": 36.0,
+      "draped": true
+    },
+    "height": 7.8,
+    "lodRanges": [
+      70,
+      650
+    ],
+    "note": "The pavilion with its seated city; at the place landmark's own point, facing the obelisk; its height from that of its door."
+  },
+  {
+    "id": "concorde-city-bordeaux",
+    "name": "Place de la Concorde: Bordeaux",
+    "asset": "bordeaux",
+    "attach": {
+      "to": "Place de la Concorde",
+      "at": [
+        -68,
+        0,
+        -121
+      ],
+      "bearing": 29.3,
+      "draped": true
+    },
+    "height": 8.2,
+    "lodRanges": [
+      70,
+      650
+    ],
+    "note": "The pavilion with its seated city; at the place landmark's own point, facing the obelisk; its height from that of its door."
+  },
+  {
+    "id": "concorde-city-nantes",
+    "name": "Place de la Concorde: Nantes",
+    "asset": "bordeaux",
+    "attach": {
+      "to": "Place de la Concorde",
+      "at": [
+        -85,
+        0,
+        -87
+      ],
+      "bearing": 44.3,
+      "draped": true
+    },
+    "height": 8.2,
+    "lodRanges": [
+      70,
+      650
+    ],
+    "note": "Bordeaux, by the same sculptor, stands in for Nantes (no good model of its own); at the place landmark's own point, facing the obelisk; its height from that of its door."
   }
 ]
