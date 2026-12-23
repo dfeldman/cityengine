@@ -12,7 +12,7 @@
 namespace geo {
 namespace streetrails {
 inline const Rgb STEEL{0.62, 0.63, 0.64}, SLOT{0.1, 0.1, 0.1}, BALLAST{0.44, 0.42, 0.39}, SLEEPER{0.3, 0.26, 0.22}, OVERGROWN{0.36, 0.42, 0.28}, RUST{0.4, 0.3, 0.24};   // OVERGROWN, RUST: a line nothing runs on (the Petite Ceinture)
-TUNE(double, STEP_M, 4); TUNE(double, SLEEPER_GAP, 0.7); TUNE(double, TRAM_LIFT, 0.14); TUNE(double, HEAVY_LIFT, 0.34); TUNE(double, BED_LIFT, 0.08); TUNE(double, SLEEPER_LIFT, 0.2); TUNE(double, DECK_LIFT, 0.12); TUNE(double, SHOULDER_M, 0.7);
+TUNE(double, STEP_M, 4); TUNE(double, SLEEPER_GAP, 0.7); TUNE(double, TRAM_LIFT, 0.195); TUNE(double, HEAVY_LIFT, 0.34); TUNE(double, BED_LIFT, 0.08); TUNE(double, SLEEPER_LIFT, 0.2); TUNE(double, DECK_LIFT, 0.12); TUNE(double, SHOULDER_M, 0.7);
 using Ground = std::function<double(double, double)>; using In = std::function<bool(double, double)>;
 
 /** a line's pieces of at most STEP_M inside the tile: fn(a, b, across x, across z, share along the segment at a, at b, segment) */

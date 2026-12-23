@@ -199,7 +199,7 @@ struct Street { std::optional<double> pavement; bool main = false; bool alley = 
 /** planWall's `role` */
 struct Role { bool front = true, face = true; const shop_wish::WallWish* wish = nullptr; int foot = 1, up = 0; };   // foot, up: sf_houses.hpp groundOf
 /** planFacade's `osm`; `height` null in the golden JSON is read as 0 (null is falsy and null - base == 0 - base, so identical) */
-struct Osm { std::optional<double> levels, height, minHeight; bool stretch = false, noShops = false, attic = false; };
+struct Osm { std::optional<double> levels, height, minHeight; bool stretch = false, noShops = false, attic = false, tiny = false; };   // tiny (port): too small for a room behind shop glass
 /** planFacade's `look`: `palette` / `dress` are the JSON partials (`Partial<Palette>`, `Partial<Dress>`) */
 struct Look { std::optional<Json> palette, dress; };
 
@@ -876,7 +876,7 @@ inline FacadePlan planFacade(const StyleId& styleId, double seed, const Osm& osm
   plan.window.widthFrac = between(r, st.window.widthFrac);
   plan.window.heightFrac = between(r, st.window.heightFrac);
   plan.window.sill = st.window.sill;
-  plan.ground = osm.noShops && st.ground == "shopfront" ? "plain" : st.ground;
+  plan.ground = (osm.noShops && st.ground == "shopfront") || (osm.tiny && (st.ground == "shopfront" || st.ground == "glazed" || st.ground == "recessed")) ? "plain" : st.ground;
   if (osm.noShops) plan.institution = true;
   // (the roof holds the mansard storey: the wall's top is its cornice, not a second row of dormers)
   plan.top = osm.attic && st.top == "mansard" ? "cornice" : st.top;

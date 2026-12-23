@@ -2,6 +2,7 @@
 // wall, features, awnings, shop doors, buildBuilding. `// buildings.ts:<line>` marks where each piece starts in the TS. Doubles
 // everywhere JS uses numbers; ToInt32 for every bitwise op; Math.round = jsRound; Math.hypot = jsHypot. Compile with -ffp-contract=off.
 #pragma once
+#include <atomic>
 #include "balcony_spots.hpp"
 #include "room_slots.hpp"
 #include "tune.hpp"
@@ -390,6 +391,9 @@ TUNE(bool, SHOP_FRAMES, false); TUNE(double, SHOP_OPEN, 0.16);
 TUNE(double, DOOR_EVERY, 5); TUNE(double, DOOR_RATE, 0.85); TUNE(double, DOOR_W, 0.95); TUNE(double, DOOR_H, 2.25); TUNE(double, DOOR_OUT, 0.03); TUNE(double, DOOR_FRAME, 0.07);
 inline const std::vector<V3> DOOR_COLOURS{{0.08, 0.08, 0.09}, {0.1, 0.22, 0.16}, {0.35, 0.1, 0.09}, {0.32, 0.22, 0.13}, {0.1, 0.14, 0.26}, {0.55, 0.55, 0.53}};
 inline const V3 DOOR_GLASS{0.1, 0.12, 0.14};
+// (port) a door in a glass front is a glass door: it stands wholly inside the painted cell's opening and has no pane of its own, so that the room behind shows through it. Off in the code (the tests compare the web game's); tune/city.conf turns it on
+TUNE(bool, GLASS_DOORS, false); TUNE(double, GLASS_DOOR_KICK, 0.24);
+struct DoorCount { std::atomic<long> all{0}, offGlass{0}, solid{0}; }; inline DoorCount DOORS_MADE;   // (for poi_bays_test tiny)
 /** (port) which of the real shops' stretches has the middle of a cell; -1 none */
 inline int spanAt(const std::vector<shop_wish::Span>& spans, double t) { for (size_t i = 0; i < spans.size(); i++) if (t > spans[i].t0 && t < spans[i].t1) return (int)i; return -1; }
 inline void shopDoors(MeshBuilder& out, const std::vector<Cell>& cells, double seed, const AtFn& at, double nx, double nz, const std::vector<shop_wish::Span>& spans = {}) {
@@ -421,25 +425,32 @@ inline void shopDoors(MeshBuilder& out, const std::vector<Cell>& cells, double s
         if (std::fabs((x.x0 + x.x1) / 2 - want) < std::fabs((c->x0 + c->x1) / 2 - want)) c = &x;
       }
       if (c->x1 - c->x0 < DOOR_W + 0.3) continue;
-      const double t0 = r() < 0.5 ? c->x0 + 0.12 : c->x1 - 0.12 - DOOR_W, t1 = t0 + DOOR_W;
+      const Opening* op = nullptr; for (const auto& o : OPENINGS) if (c->element == o.element) { op = &o; break; }
+      const double cw = c->x1 - c->x0, gl = op ? c->x0 + op->x0 * cw : c->x0, gr = op ? c->x0 + op->x1 * cw : c->x1;   // the glass
+      if (GLASS_DOORS && gr - gl < DOOR_W + 2 * DOOR_FRAME) { r(); r(); r(); continue; }
+      const double in = GLASS_DOORS ? (double)DOOR_FRAME : 0.12, el = GLASS_DOORS ? gl : c->x0, er = GLASS_DOORS ? gr : c->x1;
+      const double t0 = r() < 0.5 ? el + in : er - in - DOOR_W, t1 = t0 + DOOR_W;
+      DOORS_MADE.all++; if (t0 - DOOR_FRAME < gl - 1e-6 || t1 + DOOR_FRAME > gr + 1e-6) DOORS_MADE.offGlass++;
       const double y0 = c->y0 + 0.02, top = y0 + DOOR_H;
       const V3 col = DOOR_COLOURS[(size_t)std::floor(r() * (double)DOOR_COLOURS.size())];
-      const bool glass = r() < 0.75, open = SHOP_FRAMES && r() < SHOP_OPEN;
+      const bool glass = r() < 0.75 || GLASS_DOORS, open = SHOP_FRAMES && r() < SHOP_OPEN;
       if (open) {   // the leaf stands out over the step, the doorway behind it dark and warm
         face(t0 - DOOR_FRAME, t0, y0, top + DOOR_FRAME, DOOR_OUT, col); face(t1, t1 + DOOR_FRAME, y0, top + DOOR_FRAME, DOOR_OUT, col); face(t0, t1, top, top + DOOR_FRAME, DOOR_OUT, col); face(t0, t1, y0, top, DOOR_OUT * 0.5, {0.13, 0.10, 0.075}); face(t0, t1, y0, y0 + 0.5, DOOR_OUT * 0.6, {0.26, 0.21, 0.16});
         const bool left = r() < 0.5; const double h = left ? t0 : t1, lean = (left ? -1 : 1) * 0.22; auto o = [&](double e, double y) -> V3 { const V3 p = at(h + lean * e, y); return {p[0] + nx * e * DOOR_W * 0.97, p[1], p[2] + nz * e * DOOR_W * 0.97}; }; const V3 q0 = o(0, y0), q1 = o(1, y0); const double lx = q1[0] - q0[0], lz = q1[2] - q0[2], ll = std::hypot(lx, lz);
         auto leaf = [&](double e0, double e1, double a, double b, const V3& c) { out.quad({o(e0, a), o(e1, a), o(e1, b), o(e0, b)}, {lz / ll, 0, -lx / ll}, FLAT, c, KIND_WALL); out.quad({o(e1, a), o(e0, a), o(e0, b), o(e1, b)}, {-lz / ll, 0, lx / ll}, FLAT, c, KIND_WALL); };
         leaf(0, 1, y0, y0 + 0.4, col); leaf(0, 0.1, y0 + 0.4, top, col); leaf(0.9, 1, y0 + 0.4, top, col); leaf(0.1, 0.9, top - 0.12, top, col); leaf(0.1, 0.9, y0 + 0.4, top - 0.12, glass ? V3{0.34, 0.38, 0.40} : shadeRgb(col, 0.85)); continue;
       }
+      if (!GLASS_DOORS) DOORS_MADE.solid++;
+      const double kick = GLASS_DOORS ? (double)GLASS_DOOR_KICK : 0.4;
       // the frame (sides and head), then the leaf: a kick panel, the glass or a solid panel, a rail, a push bar
       face(t0 - DOOR_FRAME, t0, y0, top + DOOR_FRAME, DOOR_OUT, col);
       face(t1, t1 + DOOR_FRAME, y0, top + DOOR_FRAME, DOOR_OUT, col);
       face(t0, t1, top, top + DOOR_FRAME, DOOR_OUT, col);
-      face(t0, t1, y0, y0 + 0.4, DOOR_OUT * 0.6, col);
-      face(t0, t0 + 0.09, y0 + 0.4, top, DOOR_OUT * 0.6, col);
-      face(t1 - 0.09, t1, y0 + 0.4, top, DOOR_OUT * 0.6, col);
+      face(t0, t1, y0, y0 + kick, DOOR_OUT * 0.6, col);
+      face(t0, t0 + 0.09, y0 + kick, top, DOOR_OUT * 0.6, col);
+      face(t1 - 0.09, t1, y0 + kick, top, DOOR_OUT * 0.6, col);
       face(t0 + 0.09, t1 - 0.09, top - 0.12, top, DOOR_OUT * 0.6, col);
-      face(t0 + 0.09, t1 - 0.09, y0 + 0.4, top - 0.12, DOOR_OUT * 0.4, glass ? DOOR_GLASS : shadeRgb(col, 0.85));
+      if (!GLASS_DOORS) face(t0 + 0.09, t1 - 0.09, y0 + 0.4, top - 0.12, DOOR_OUT * 0.4, glass ? DOOR_GLASS : shadeRgb(col, 0.85));
       face(t0 + 0.15, t1 - 0.15, y0 + 1.0, y0 + 1.05, DOOR_OUT * 1.6, {0.6, 0.6, 0.58});
     }
   }

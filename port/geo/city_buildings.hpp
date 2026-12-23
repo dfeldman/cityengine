@@ -329,10 +329,10 @@ inline std::optional<BuildingCall> planBuildingCall(BuildingsEnv& env, const std
   const double atticCap = attic ? jsMax(ATTIC.maxWalls, std::ceil(1 + (*height - mh - b.roofHeight - ATTIC.ground) / ATTIC.maxStorey)) : 0;
   Osm osm;
   if (attic) {
-    osm.levels = jsMin(atticN, atticCap); osm.stretch = atticN > atticCap; osm.height = *height - b.roofHeight; osm.minHeight = minHeight; osm.noShops = b.noShops; osm.attic = true;
+    osm.levels = jsMin(atticN, atticCap); osm.stretch = atticN > atticCap; osm.height = *height - b.roofHeight; osm.minHeight = minHeight; osm.noShops = b.noShops; osm.tiny = tinyHouse(b); osm.attic = true;
   } else {
     osm.levels = lv ? lv : b.levels;  // `lv ?? b.levels`
-    osm.height = height; osm.minHeight = minHeight; osm.stretch = (b.stretch && *b.stretch) || lvT; osm.noShops = b.noShops;
+    osm.height = height; osm.minHeight = minHeight; osm.stretch = (b.stretch && *b.stretch) || lvT; osm.noShops = b.noShops; osm.tiny = tinyHouse(b);
   }
   std::vector<Palette> own;
   const std::vector<Palette>* palp = nullptr;
@@ -356,7 +356,7 @@ inline std::optional<BuildingCall> planBuildingCall(BuildingsEnv& env, const std
     c.plan.use = u ? u : building_use::guess(styleId, truthy(c.plan.glassTint), c.plan.institution.value_or(false)); c.plan.sf = !paris;
   }
   // the real shops of the building (not a hand-made front, a recipe's, a school's, or a storey in the air: those stay as they are)
-  if (env.poiTile && !look && !special && !b.noShops && b.minHeight.value_or(0) < 1.5 && ring.size() > 2) c.plan.shops = env.poi->front(b, ring, *env.poiTile);
+  if (env.poiTile && !look && !special && !b.noShops && !tinyHouse(b) && b.minHeight.value_or(0) < 1.5 && ring.size() > 2) c.plan.shops = env.poi->front(b, ring, *env.poiTile);
   // Paris has no outside fire escapes (owner, 2026-11-16, PARIS_BUGS #169): the brick and tenement draws are San Francisco's
   if (paris) c.plan.noFireEscape = true;
   // Paris colour grade (render/paris-grade.ts): tan walls toward cream, slate roofs lighter, whatever the colour's source

@@ -26,7 +26,7 @@ TUNE(double, HARBOUR_KEEN, 0.6);     // a yacht harbour's boats turn simple at t
 TUNE(double, HARBOUR_WATER, 60);     // m within which one of them has her picture in the water
 TUNE(double, HARBOUR_NEAR, 130);     // m from a 200 m square of a harbour beyond which its boats are some 60 triangles each and stand still
 struct OwnBoat {   // one boat, wherever it is
-  int kind = 0; double x = 0, y = 0, z = 0, heading = 0, sz = 1, sx = 1, seed = 0, speed = 0; int side = 0; double gap = 0, rise = 0, keen = 1;   // y: the water; side: 1 the quay is to starboard, 2 to port, 0 no lines; keen: how much sooner (below 1) she is drawn simply, one of hundreds
+  int kind = 0; double x = 0, y = 0, z = 0, heading = 0, sz = 1, sx = 1, seed = 0, speed = 0; int side = 0; double gap = 0, rise = 0, keen = 1, ground = -1e9;   // y: the water; side: 1 the quay is to starboard, 2 to port, 0 no lines; keen: how much sooner (below 1) she is drawn simply, one of hundreds
 };
 struct OwnHarbour { std::string key; int tx = 0, tz = 0; double x = 0, z = 0; std::vector<OwnBoat> boats; bool stale = false; Ref<MultiMesh> mm[4]; MultiMeshInstance3D* node[4] = {nullptr, nullptr, nullptr, nullptr}; };   // a square of a yacht harbour
 inline float rgb24(double r, double g, double b) { const auto q = [](double v) { return std::floor(std::clamp(v, 0.0, 1.0) * 255 + .5); }; return (float)(q(r) * 65536 + q(g) * 256 + q(b)); }

@@ -46,6 +46,7 @@ int main(int argc, char** argv) {
   // ---- the transit (golden lines: stock, tiles, rails)
   const bool sfRegion = city.rfind("sf", 0) == 0;
   Trains life(sfRegion ? stockSF() : stockParis());
+  life.network = false;   // (life.ts as it is)
   life.heightAt = [](double x, double z) { return 0.002 * x - 0.0015 * z + (x * x + z * z) * 1e-6; };
   int bad = 0, steps = 0, vchecks = 0;
   auto check = [&](const Json& want, const Json& got, const std::string& what) {

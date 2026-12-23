@@ -122,7 +122,7 @@ How bikenyc does it (read from its code; write our own, copy nothing). It simula
 - [ ] Arc de Triomphe plaza flickers (z-fighting); other plazas at ground height likely too: overlap 1665 m2 -> 0 by count (geo/apart.hpp); its mirror-like granite now setts, to be seen in a picture before the tick
 - [ ] Tears in many pedestrians' clothes (helper: clothes)
 - [ ] Bike and camera go into buildings (helper: walls)
-- [ ] Fountains and monuments with extremely simple models, though the fountain water is good (helper: fountains)
+- [ ] Fountains and monuments with extremely simple models, though the fountain water is good (helper: fountains) — PARTLY 23 Dec: Rond-Point, 17 wall fountains and the plain-basin rule done, 8 places seen; 52 fountains outside Versailles and the monuments listed in build/live/notes/fountains.md still simple
 - [ ] Quay walls flat shaded (helper: bridges)
 - [ ] Street name plate drawn over a shop name (Galerie Nichido, rue du Faubourg Saint-Honoré): one list of taken wall places for all signs (helper: shops)
 - [ ] Roads, still open: skid marks and drain grates not readable; Lombard's bricks end jagged at a junction; Powell St; cost on the Mac (WET_ON 1/0, build/live/notes/roads.md).

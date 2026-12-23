@@ -78,6 +78,7 @@
 #include "sim/crowd.hpp"
 #include "sim/traffic.hpp"
 #include "trams_port.h"
+#include "sim/track_run.hpp"
 #include "boats_port.h"
 #include "sky_life_port.h"
 #include "ferris_port.h"
@@ -1420,45 +1421,7 @@ void RidePort::_process(double delta) {
     if (m.trams) {
       m.loop->beforeTraffic = [mp]() { if (mp->trams) { mp->traffic->setTransit(mp->trams->sim().transitBodies); mp->trams->sim().riderAboard = mp->transit && mp->transit->aboard(); mp->trams->sim().watch = mp->loop->freeStep ? &mp->traffic->watch : nullptr; } };
       // game.ts:1720 life.trackDirection: which way a street track runs, from where it lies in its street (the map graph's edges near the track's middle)
-      mp->trams->sim().trackDirection = [mp](const std::vector<geo::ProfPt>& pts) -> std::optional<geo::sim::TrackDir> {
-        using geo::jsHypot; using geo::jsMax; using geo::jsMin;
-        double n = 0;
-        for (size_t i = 1; i < pts.size(); i++) n += jsHypot({pts[i].x - pts[i - 1].x, pts[i].z - pts[i - 1].z});
-        double acc = 0; geo::Point mid{pts[0].x, pts[0].z}, dir{0, 1};
-        for (size_t i = 1; i < pts.size(); i++) {
-          const double l = jsHypot({pts[i].x - pts[i - 1].x, pts[i].z - pts[i - 1].z});
-          if (acc + l >= n / 2) { const double t = (n / 2 - acc) / geo::jsOr1(l); mid = {pts[i - 1].x + (pts[i].x - pts[i - 1].x) * t, pts[i - 1].z + (pts[i].z - pts[i - 1].z) * t}; dir = {(pts[i].x - pts[i - 1].x) / geo::jsOr1(l), (pts[i].z - pts[i - 1].z) / geo::jsOr1(l)}; break; }
-          acc += l;
-        }
-        const geo::ride::RideEdge* bestE = nullptr; double bestD = 0; geo::Point bestQ{};
-        const auto [cx, cz] = mp->rideCity.tileOf(mid.x, mid.z);
-        for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) {  // city.edgesNear(mid)
-          auto it = mp->rideCity.edgesIn.find(geo::tileKeyStr(cx + dx, cz + dz));
-          if (it == mp->rideCity.edgesIn.end()) continue;
-          for (const geo::PackedEdge& pe : it->second) {
-            const geo::ride::RideEdge* e = mp->mapGraph->findEdge((geo::ride::Id)pe.id);
-            if (!e || e->foot) continue;
-            for (size_t i = 1; i < e->points.size(); i++) {
-              const geo::Point a = e->points[i - 1], b = e->points[i];
-              const double ex = b.x - a.x, ez = b.z - a.z, dd = ex * ex + ez * ez;
-              const double t = jsMax(0, jsMin(1, ((mid.x - a.x) * ex + (mid.z - a.z) * ez) / (dd == 0 ? 1e-9 : dd)));
-              const geo::Point q{a.x + ex * t, a.z + ez * t};
-              const double d = jsHypot({mid.x - q.x, mid.z - q.z});
-              if (d < 12 && (!bestE || d < bestD)) { bestD = d; bestQ = q; bestE = e; }
-            }
-          }
-        }
-        if (!bestE) return std::nullopt;
-        if (bestD < 0.5) return geo::sim::TrackDir{std::nullopt, bestD, geo::sim::laneOf(*bestE), false};
-        if (bestE->oneway) {
-          double sx = 0, sz = 0;
-          for (size_t i = 1; i < bestE->points.size(); i++) { sx += bestE->points[i].x - bestE->points[i - 1].x; sz += bestE->points[i].z - bestE->points[i - 1].z; }
-          if (bestE->onewayBack) { sx = -sx; sz = -sz; }
-          return geo::sim::TrackDir{sx * dir.x + sz * dir.z >= 0 ? 1 : -1, bestD, bestD, true};
-        }
-        const double side = (mid.x - bestQ.x) * dir.z - (mid.z - bestQ.z) * dir.x;
-        return geo::sim::TrackDir{side > 0 ? 1 : -1, bestD, geo::sim::laneOf(*bestE), false};
-      };
+      mp->trams->sim().trackDirection = [mp](const std::vector<geo::ProfPt>& pts) { return geo::sim::trackRun(pts, [mp](double x, double z) { std::vector<const geo::ride::RideEdge*> o; const auto [cx, cz] = mp->rideCity.tileOf(x, z); for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) { auto it = mp->rideCity.edgesIn.find(geo::tileKeyStr(cx + dx, cz + dz)); if (it != mp->rideCity.edgesIn.end()) for (const geo::PackedEdge& e : it->second) if (auto* f = mp->mapGraph->findEdge((geo::ride::Id)e.id)) o.push_back(f); } return o; }); };
     }
     if (!std::getenv("GP_OLDPEOPLE")) m.castF.reset(new cityport::CastFleet(m.simRoot, m.root, *m.mapGraph)), m.castF->inParis(paris); if (m.castF && !std::getenv("GP_OLDRIDERS")) m.castR.reset(new cityport::CastRiders(m.simRoot, paris, std::getenv("GP_RIDER") ? std::atoi(std::getenv("GP_RIDER")) : cityport::riderPicked()));   // people
     { const char* cb = std::getenv("GP_CROWDBOXES"); if (!(cb && *cb && std::string(cb) != "0")) m.crowdF.reset(new cityport::CrowdFleet(m.simRoot, paris, m.rider, !m.simpleGround && m.ground.terraces.wantsDiners() ? gq::cfg().cafeDinerBodies : 0, m.scoot ? RIDE_VARIANTS : 0)); }

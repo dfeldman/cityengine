@@ -165,14 +165,23 @@ class Trains {
     std::vector<ProfPt> points; double length = 0; int kind = 0; std::optional<std::vector<double>> heights; std::vector<double> stops;
     bool dead = false;                  // PORT-ONLY: tombstoned (dropTile)
     std::set<std::string> tiles;        // PORT-ONLY: the tiles that brought a piece of it
+    int fixed = 2; double askAt = -1e9;  // PORT-ONLY (network): the way it runs: 2 not known yet, 0 either
     std::vector<double> ids;            // PORT-ONLY: every OSM way joined into it
   };
   struct Train {  // life.ts:163
     int rail = 0; double s = 0; int dir = 1; double speed = 0, v = 0, wait = 0, last = 0; int variant = 0;
     double held = 0; bool byRider = false; double seenY = NAN; int fixed = 2;     // 2 = undefined (not asked yet), 0 = null, +1/-1
     double shift = 0; std::optional<double> spin;
+    // PORT-ONLY (Trains::network): the way it came and the way it goes on, [behind, ahead]; metres since its last stop; its first line (the livery)
+    struct Link { int rail = -1; int dir = 1; double enter = 0; };   // enter: where on that rail the join lies
+    Link back, next; bool asked = false; double since = 1e9; int home = -1; double cross = 0;   // cross: metres of a crossover still to run
+    int stopsMade = 0;
   };
 
+  // PORT-ONLY: the street lines are one net. A car runs on from way to way over the joins, stops at the stops, and at a line's end stands, then goes back on the track beside (or its own); it lies on its rails (no `shift`).
+  // Off (the golden tests): life.ts as it is, a car to every way, which waits at a one-way way's end as long as somebody looks.
+  bool network = true;
+  static constexpr double JOIN_M = 2, JOIN_COS = 0.6, SPACE_M = 180, NET_MIN_M = 150, CROSS_M = 30, BESIDE_M = 16, END_WAIT = 12, STOP_GAP = 60, RAIL_Y = 0.195, NEXT_M = 60;
   RegionStock stock;
   std::vector<Rail> rails;
   std::vector<Train> trains;
@@ -200,7 +209,7 @@ class Trains {
       if (have) continue;
       tramStops.push_back(p);
       for (Rail& r : rails) {
-        if (r.dead || r.kind == 1 || r.kind == 0 || !kindOf(r.kind) || !kindOf(r.kind)->stops) continue;
+        if (r.dead || r.kind == 1 || r.kind == 0 || !kindOf(r.kind) || !stopsAt(r.kind)) continue;
         const auto s = stopAlong(r.points, p, 12);
         if (s) { r.stops.push_back(*s); std::sort(r.stops.begin(), r.stops.end()); }
       }
@@ -225,15 +234,15 @@ class Trains {
       for (size_t i = 0; i + 1 < r.points.size(); i += 2) points.push_back({r.points[i], r.points[i + 1]});
       double length = 0;
       for (size_t i = 1; i < points.size(); i++) length += jsHypot({points[i].x - points[i - 1].x, points[i].z - points[i - 1].z});
-      if (length < stock.minLine && kind != 5) continue;
+      const bool net = network && kind >= 2 && kind <= 4; if (net ? length < 0.5 : length < stock.minLine && kind != 5) continue;
       std::vector<double> stops;
       if (kind == 5) { stops.push_back(0.5); stops.push_back(length - 0.5); }
-      else if (kindOf(kind)->stops) {
+      else if (stopsAt(kind)) {
         if (kind == 1) { for (const Point& st : stations) { const auto s = stopAlong(points, st, 40); if (s) stops.push_back(*s); } }
         else { for (const Point& st : tramStops) { const auto s = stopAlong(points, st, 12); if (s) stops.push_back(*s); } }
         std::sort(stops.begin(), stops.end());
       }
-      if (!r.heights && kind >= 2 && kind <= 4 && joinRail(points, length, kind, r.id, tile)) continue;
+      if (!net && !r.heights && kind >= 2 && kind <= 4 && joinRail(points, length, kind, r.id, tile)) continue;
       Rail rr; rr.points = std::move(points); rr.length = length; rr.kind = kind; rr.heights = r.heights; rr.stops = std::move(stops);
       rr.ids.push_back(r.id);
       if (!tile.empty()) rr.tiles.insert(tile);
@@ -258,6 +267,7 @@ class Trains {
         if (beside) continue;
         trained.push_back(m);
       }
+      if (network && r.kind >= 2 && r.kind <= 4 && !roomFor((int)i)) continue;
       const TrainKind& k = *kindOf(r.kind);
       const double speed = r.kind == 0 ? k.speed * (0.8 + (double)(i % 3) * 0.2) : k.speed;
       const int n = (int)k.variants.size();
@@ -265,7 +275,7 @@ class Trains {
       const int variant = chosen ? (int)jsMax(0, jsMin(n - 1, *chosen)) : (int)(i % (size_t)n);
       Train t; t.rail = (int)i;
       t.s = std::fmod((double)i * 137.0, r.length);  // `(i * 137) % r.length` (JS % on doubles)
-      t.dir = i % 2 ? 1 : -1; t.speed = speed; t.v = speed; t.wait = 0; t.last = -1; t.variant = variant;
+      t.dir = i % 2 ? 1 : -1; t.speed = speed; t.v = speed; t.wait = 0; t.last = -1; t.variant = variant; t.home = (int)i; if (network && r.kind >= 2 && r.kind <= 4) t.s = r.length / 2;
       trains.push_back(t);
     }
   }
@@ -297,6 +307,7 @@ class Trains {
     const double s = jsMax(0, jsMin(r.length, t.s));
     const double y = r.heights ? profileAt(r.points, &*r.heights, s).y : (heightAt ? heightAt(p.x, p.z) : 0);
     const auto* kd = kindOf(r.kind);
+    if (onNet(r)) { const Point a = netAt(t, 0), b = netAt(t, -5); p = a; return TrainInfo{id, r.kind, a.x, a.z, netY(t, 0) + RAIL_Y + (kd && kd->deck ? *kd->deck : 0.9), jsAtan2(a.x - b.x, a.z - b.z), t.v, t.wait, (int)r.stops.size()}; }
     return TrainInfo{id, r.kind, p.x, p.z, y + 0.25 + (kd && kd->deck ? *kd->deck : 0.9), jsAtan2(p.x - q.x, p.z - q.z), t.v, t.wait, (int)r.stops.size()};
   }
   std::vector<TrainInfo> trainInfo() const {
@@ -321,6 +332,7 @@ class Trains {
     };
     const auto* kd = kindOf(r.kind);
     const double deck = kd && kd->deck ? *kd->deck : 0.9;
+    if (onNet(r)) return CarPoint{c->x + jsSin(h) * ahead + jsCos(h) * side, c->z + jsCos(h) * ahead - jsSin(h) * side, netY(t, ahead) + RAIL_Y + deck, h};
     return CarPoint{c->x + jsSin(h) * ahead + jsCos(h) * side, c->z + jsCos(h) * ahead - jsSin(h) * side,
                     railY(t.s + t.dir * ahead) + 0.25 + deck, h};
   }
@@ -330,7 +342,7 @@ class Trains {
   void update(double dt, const std::vector<Obst>& vehicles, const std::vector<Obst>& walkers, Point at, Point focus, double drawRange = 420) {
     // the cars as they stood last frame (life.ts:565)
     const std::vector<TransitBody> others = transitBodies;
-    transitBodies.clear();
+    transitBodies.clear(); clock += dt;
     for (size_t ti = 0; ti < trains.size(); ti++) {
       Train& t = trains[ti];
       Rail& rail = rails[t.rail];
@@ -339,10 +351,12 @@ class Trains {
       const TrainVariant& vp = k.variants[t.variant];
       const double trainLen = (k.cars - 1) * vp.pitch;
       const bool street = rail.kind >= 2 && rail.kind <= 4;
+      const bool net = onNet(rail); if (net) plan(t);
       if (t.wait > 0) {
         t.wait -= dt;
       } else {
         double brake = INFINITY;
+        if (net) brake = netStop(t, trainLen / 2); else
         for (double st : rail.stops) {
           const double atS = st + t.dir * (trainLen / 2);
           const double ahead = (atS - t.s) * t.dir;
@@ -365,7 +379,7 @@ class Trains {
           struct PP { double x, z, d; };
           std::vector<PP> path;
           for (double d = 0; d <= look + 6; d += 1) {
-            const double sd = jsMax(0, jsMin(rail.length, t.s + t.dir * d));
+            if (net) { const Point p = netAt(t, d); path.push_back({p.x, p.z, d}); continue; } const double sd = jsMax(0, jsMin(rail.length, t.s + t.dir * d));
             Point p = along(rail.points, sd);
             const Point q = along(rail.points, jsMax(0, jsMin(rail.length, sd + t.dir * 1)));
             const double qx = q.x - p.x, qz = q.z - p.z, ql = jsOr1(jsHypot({qx, qz}));
@@ -388,6 +402,7 @@ class Trains {
           const std::string pre = std::to_string(ti) + ":";
           for (const TransitBody& o : others) {
             if (o.id.compare(0, pre.size(), pre) == 0 || std::fabs(o.x - head0.x) > 60 || std::fabs(o.z - head0.z) > 60) continue;
+            if (net) { if (jsCos(o.heading - jsAtan2(ux, uz)) < -0.5) continue; consider(o.x, o.z, o.len / 2, o.wid / 2 - 0.6); continue; }   // (the one on the track beside passes)
             consider(o.x, o.z, o.len / 2, o.wid / 2);
           }
           if (gap < INFINITY) target = jsMin(target, std::sqrt(2 * A * jsMax(0, gap - 1.5)));
@@ -400,12 +415,13 @@ class Trains {
         if (brake < 0.4 && t.v < 0.5) {
           t.wait = rail.kind == 1 ? 18 + (double)(t.rail % 4) * 3 : 8 + (double)(t.rail % 3) * 3;
           t.last = t.s + t.dir * brake;
-          t.v = 0;
+          t.v = 0; t.since = 0; t.stopsMade++;
         }
-        t.s += t.dir * jsMax(t.v, brake < INFINITY && !(watch && t.held > 0 && t.held < patience) ? 0.3 : 0) * dt;
+        const double step = jsMax(t.v, brake < INFINITY && !(watch && t.held > 0 && t.held < patience) ? 0.3 : 0) * dt;
+        t.s += t.dir * step; t.since += step; t.cross = jsMax(0, t.cross - step);
       }
       // a street track runs one way
-      if (street && t.fixed == 2 && trackDirection) {
+      if (street && !net && t.fixed == 2 && trackDirection) {
         const auto d = trackDirection(rail.points);
         if (d) {
           t.fixed = d->dir ? *d->dir : 0;
@@ -414,7 +430,8 @@ class Trains {
           t.shift = d->keep ? 0 : off - d->d;
         }
       }
-      if (t.s < 0 || t.s > rail.length) {
+      if (net) { if (t.s < 0 || t.s > rail.length) netEnd(t, focus); }
+      else if (t.s < 0 || t.s > rail.length) {
         if (t.fixed == 1 || t.fixed == -1) {
           const double start = t.fixed > 0 ? 0 : rail.length;
           const Point end = along(rail.points, jsMax(0, jsMin(rail.length, t.s)));
@@ -430,9 +447,17 @@ class Trains {
         }
       }
       if (t.spin && *t.spin < 0) t.spin = jsMin(0, *t.spin + dt * M_PI / 8);
-      const Point head = along(rail.points, t.s);
+      if (rails[t.rail].dead) continue;
+      const Point head = along(rails[t.rail].points, t.s);
       if (jsHypot({head.x - focus.x, head.z - focus.z}) > drawRange) continue;
       for (int c = 0; c < k.cars; c++) {
+        if (net) {
+          const double d = -c * vp.pitch, half = vp.shadow[0] / 2; const auto f = netTry(t, d + 2), b = netTry(t, d - 2), m = netTry(t, d); if (!m) continue;
+          const Point a = b ? *b : *m, e = f ? *f : *m; const double heading = jsAtan2(e.x - a.x, e.z - a.z) + t.spin.value_or(0), yF = netY(t, d + half), yB = netY(t, d - half), pitch = -jsAtan2(yF - yB, 2 * half); t.seenY = (yF + yB) / 2;
+          transitBodies.push_back({std::to_string(ti) + ":" + std::to_string(c), m->x, m->z, (yF + yB) / 2, heading, t.wait > 0 ? 0 : t.v, vp.shadow[0], vp.shadow[1], rail.kind, pitch, (int)(ti * 31 + c)});
+          if (drawn) drawn(ti, c, *m, heading, pitch, RAIL_Y + (yF + yB) / 2, rail.kind, t.variant, t.home);
+          continue;
+        }
         const double s = t.s - t.dir * c * vp.pitch;
         if (s < 0 || s > rail.length) continue;
         Point p = along(rail.points, s);
@@ -491,6 +516,70 @@ class Trains {
   }
 
  private:
+  // ---- PORT-ONLY: the net
+  double clock = 0;
+  bool stopsAt(int kind) const { return kindOf(kind)->stops || (network && kind == 2); }   // (Paris's trams stop too)
+  bool onNet(const Rail& r) const { return network && r.kind >= 2 && r.kind <= 4; }
+  /** which way a line runs; asked again while its street is not there yet */
+  int runs(int i) { Rail& r = rails[i]; if (r.fixed == 2 && trackDirection && clock - r.askAt > 4) { r.askAt = clock; if (const auto d = trackDirection(r.points)) r.fixed = d->dir ? *d->dir : 0; } return r.fixed == 2 ? 0 : r.fixed; }
+  static Point dirAt(const Rail& r, double s, int dir) { const Point a = along(r.points, jsMax(0, s - 1.5)), b = along(r.points, jsMin(r.length, s + 1.5)); const double l = jsOr1(jsHypot({b.x - a.x, b.z - a.z})); return {dir * (b.x - a.x) / l, dir * (b.z - a.z) / l}; }
+  /** the line that goes on where this one ends (going dir), or none; the allowed ways first, then one by chance where the track forks */
+  Train::Link follow(int i, int dir, unsigned luck) {
+    const Rail& r = rails[i]; const double e = dir > 0 ? r.length : 0; const Point p = along(r.points, e), u = dirAt(r, e, dir); std::vector<std::pair<double, Train::Link>> c;
+    for (size_t j = 0; j < rails.size(); j++) {
+      const Rail& q = rails[j]; if ((int)j == i || q.dead || q.kind != r.kind) continue; const ProfPt a = q.points[0]; if (std::fabs(a.x - p.x) > q.length + JOIN_M || std::fabs(a.z - p.z) > q.length + JOIN_M) continue;
+      const auto s = stopAlong(q.points, p, JOIN_M); if (!s) continue;
+      for (int d : {1, -1}) { if ((d > 0 ? q.length - *s : *s) < 1) continue; const Point v = dirAt(q, *s, d); const double k = u.x * v.x + u.z * v.z; if (k < JOIN_COS) continue; const int f = runs((int)j); c.push_back({k + (f == -d ? -2 : 0), {(int)j, d, *s}}); }
+    }
+    if (c.empty()) return {}; double best = -9; for (auto& q : c) best = jsMax(best, q.first); std::vector<Train::Link> o; for (auto& q : c) if (q.first > best - 0.25) o.push_back(q.second); return o[luck % o.size()];
+  }
+  void plan(Train& t) {
+    if (t.fixed == 2) { const int f = runs(t.rail); if (f) t.dir = f; t.fixed = 0; }
+    const Rail& r = rails[t.rail]; if (t.next.rail >= 0 && rails[t.next.rail].dead) { t.next = {}; t.asked = false; } if (t.back.rail >= 0 && rails[t.back.rail].dead) t.back = {};
+    if (!t.asked && (t.dir > 0 ? r.length - t.s : t.s) < NEXT_M) { t.next = follow(t.rail, t.dir, (unsigned)(t.home * 7 + t.stopsMade)); t.asked = true; }
+  }
+  /** the point d metres before (behind: negative) the middle of the first car, over the joins; none where there is no track */
+  std::optional<Point> netTry(const Train& t, double d) const {
+    const Rail& r = rails[t.rail]; const double s = t.s + t.dir * d; std::optional<Point> p;
+    if (s >= 0 && s <= r.length) p = along(r.points, s);
+    else { const bool on = d > 0; const Train::Link& l = on ? t.next : t.back; const double over = s < 0 ? -s : s - r.length; if (l.rail >= 0 && !rails[l.rail].dead) { const Rail& q = rails[l.rail]; const double z = l.enter + (on ? l.dir : -l.dir) * over; if (z >= 0 && z <= q.length) p = along(q.points, z); else if (over < 60) p = along(q.points, z); } else if (over < 0.5) p = along(r.points, s); }
+    if (p && t.cross > 0 && t.shift != 0) { const Point u = dirAt(r, jsMax(0, jsMin(r.length, s)), t.dir); const double k = jsMax(0, jsMin(1, (t.cross - d) / CROSS_M)), o = t.shift * k * k * (3 - 2 * k); p->x += u.z * o; p->z -= u.x * o; }
+    return p;
+  }
+  Point netAt(const Train& t, double d) const { if (const auto p = netTry(t, d)) return *p; const Rail& r = rails[t.rail]; return along(r.points, jsMax(0, jsMin(r.length, t.s + t.dir * d))); }
+  double netY(const Train& t, double d) const {
+    const Rail& r = rails[t.rail]; const double s = t.s + t.dir * d; const Rail* q = &r; double z = jsMax(0, jsMin(r.length, s));
+    if (s < 0 || s > r.length) { const Train::Link& l = d > 0 ? t.next : t.back; if (l.rail >= 0 && !rails[l.rail].dead) { q = &rails[l.rail]; z = jsMax(0, jsMin(q->length, l.enter + (d > 0 ? l.dir : -l.dir) * (s < 0 ? -s : s - r.length))); } }
+    if (q->heights) return profileAt(q->points, &*q->heights, z).y; const Point p = along(q->points, z); return heightAt ? heightAt(p.x, p.z) : 0;
+  }
+  /** metres to the next stop, the middle of the train at the post; those within STOP_GAP of the last are the same stop */
+  double netStop(const Train& t, double mid) const {
+    double best = INFINITY; const Rail& r = rails[t.rail]; const auto see = [&](double d) { d += mid; if (d >= -0.5 && t.since + d > STOP_GAP) best = jsMin(best, jsMax(0, d)); };
+    for (double st : r.stops) see((st - t.s) * t.dir);
+    if (t.next.rail >= 0) { const double e = t.dir > 0 ? r.length - t.s : t.s; for (double st : rails[t.next.rail].stops) if ((st - t.next.enter) * t.next.dir >= 0) see(e + (st - t.next.enter) * t.next.dir); }
+    if (t.back.rail >= 0) { const double e = t.dir > 0 ? t.s : r.length - t.s; for (double st : rails[t.back.rail].stops) if ((t.back.enter - st) * t.back.dir >= 0) see(-e - (t.back.enter - st) * t.back.dir); }
+    return best;
+  }
+  /** past the end of a way: on over the join, or it is the line's end: it stands, then back on the track beside, or on its own */
+  void netEnd(Train& t, Point focus) {
+    const Rail& r = rails[t.rail]; const double e = t.s < 0 ? 0 : r.length, over = t.s < 0 ? -t.s : t.s - r.length;
+    if (!t.asked) { t.next = follow(t.rail, t.dir, (unsigned)(t.home * 7 + t.stopsMade)); t.asked = true; }
+    if (t.next.rail >= 0 && !rails[t.next.rail].dead) { const Train::Link n = t.next; t.back = {t.rail, t.dir, e}; t.rail = n.rail; t.dir = n.dir; t.s = jsMax(0, jsMin(rails[n.rail].length, n.enter + n.dir * over)); t.next = {}; t.asked = false; return; }
+    const Point p = along(r.points, e), u = dirAt(r, e, t.dir); int bi = -1, bd = 1; double bs = 0, off = 0, best = BESIDE_M;
+    for (size_t j = 0; j < rails.size(); j++) {
+      const Rail& q = rails[j]; if ((int)j == t.rail || q.dead || q.kind != r.kind || q.length < 20) continue; const auto s = stopAlong(q.points, p, best); if (!s) continue; const int f = runs((int)j);
+      for (int d : {1, -1}) { const Point v = dirAt(q, *s, d), z = along(q.points, *s); if (f == -d || u.x * v.x + u.z * v.z > -0.8 || (d > 0 ? q.length - *s : *s) < 20) continue; best = jsHypot({z.x - p.x, z.z - p.z}); bi = (int)j; bd = d; bs = *s; off = (p.x - z.x) * v.z - (p.z - z.z) * v.x; }
+    }
+    if (bi >= 0) { t.rail = bi; t.dir = bd; t.s = bs; t.shift = off; t.cross = CROSS_M; } else { t.dir = -t.dir; t.s = e; t.shift = 0; t.cross = 0; }
+    t.back = {}; t.next = {}; t.asked = false; t.v = 0; t.since = 0; const bool seen = jsHypot({p.x - focus.x, p.z - focus.z}) < 420; t.wait = seen ? END_WAIT : 1; if (r.kind == 3 && seen) t.spin = -M_PI;
+  }
+  /** a car to about SPACE_M of track, and none on a stub that leads nowhere */
+  bool roomFor(int i) {
+    const Rail& r = rails[i]; if (r.length < 12) return false; const Point p = along(r.points, r.length / 2);
+    for (const Train& t : trains) { const Rail& q = rails[t.rail]; if (q.dead || q.kind != r.kind) continue; const Point a = along(q.points, t.s); if (jsHypot({a.x - p.x, a.z - p.z}) < SPACE_M) return false; }
+    double got = r.length; for (int d : {1, -1}) { int j = i, k = d; for (int n = 0; n < 12 && got < NET_MIN_M; n++) { const auto l = follow(j, k, 0); if (l.rail < 0) break; got += l.dir > 0 ? rails[l.rail].length - l.enter : l.enter; j = l.rail; k = l.dir; } } return got >= NET_MIN_M;
+  }
+
   std::set<double> railIds;
   std::unordered_map<double, int> idRail;  // PORT-ONLY
 

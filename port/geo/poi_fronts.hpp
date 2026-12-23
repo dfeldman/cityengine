@@ -103,7 +103,7 @@ namespace poi_fronts {
 using Palettes = std::map<std::string, std::vector<Palette>>;
 /** the style's own guess: does this building have shops */
 inline bool guessShops(const PackedBuilding& b, const Palettes& palettes) {
-  Osm osm; osm.levels = b.levels; osm.height = b.height; osm.minHeight = b.minHeight; osm.noShops = b.noShops;
+  Osm osm; osm.levels = b.levels; osm.height = b.height; osm.minHeight = b.minHeight; osm.noShops = b.noShops; osm.tiny = tinyHouse(b);
   const auto pal = palettes.find(b.style);
   const FacadePlan pl = planFacade(b.style, b.id, osm, pal == palettes.end() ? nullptr : &pal->second);
   return pl.ground == "shopfront" && !(pl.dress && pl.dress->shops == "none");

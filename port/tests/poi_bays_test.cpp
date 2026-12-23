@@ -162,6 +162,12 @@ int main(int argc, char** argv) {
       std::printf("%s %s: %ld name plates (%ld named buildings with a model, %zu ids flagged sign:false, %zu with a model); %ld shop boards, %ld of them for a shop inside a landmark (%ld such shops)\n", city.c_str(), after ? "after " : "before", plates, own, flagged.size(), all.size(), boards, next, inside); }
     return 0;
   }
+  if (argc > 4 && std::string(argv[1]) == "tiny") {  // tiny CITY lat lon [reach]: doors in shop glass, and houses under 30 m2 with shop glass; compare with TUNE_GLASS_DOORS, TUNE_TINY_HOUSE
+    const std::string city = argv[2]; const pois::Index now = places("port/assets/poi/" + city + ".bin"); const int n = argc > 5 ? std::atoi(argv[5]) : 0; Area a(city, std::atof(argv[3]), std::atof(argv[4]), n, &now); long small = 0, glass = 0, real = 0;
+    for (int dz = -n; dz <= n; dz++) for (int dx = -n; dx <= n; dx++) if (const TileData* t = a.city.tileAt(tileKeyStr(a.centreX + dx, a.centreZ + dz))) for (const auto& b : t->buildings) { double s = 0; const size_t m = b.ring.size() / 2; for (size_t i = 0, j = m - 1; i < m; j = i++) s += b.ring[j * 2] * b.ring[i * 2 + 1] - b.ring[i * 2] * b.ring[j * 2 + 1]; const auto w = a.walls.find(b.id); if (b.partOf || std::fabs(s) / 2 >= 30 || w == a.walls.end()) continue;
+      small++; bool g = false, q = false; for (const DrawnWall& d : w->second) { g |= !d.shops.empty(); q |= !d.spans.empty(); } glass += g; real += q; }
+    std::printf("%s: %ld doors, %ld reach past the glass, %ld with a dark panel; %ld houses under 30 m2, %ld with shop glass, %ld with a mapped shop's front\n", city.c_str(), DOORS_MADE.all.load(), DOORS_MADE.offGlass.load(), DOORS_MADE.solid.load(), small, glass, real); return 0;
+  }
   if (argc > 4 && std::string(argv[1]) == "goods") {  // goods CITY lat lon [reach] [why]: which shops put goods out, and what stops the others
     namespace gg = geo::goods; const std::string city = argv[2]; const pois::Index now = places("port/assets/poi/" + city + ".bin"); const int n = argc > 5 ? std::atoi(argv[5]) : 0; Area a(city, std::atof(argv[3]), std::atof(argv[4]), n, &now); const bool why = argc > 6;
     const sg::Signs S(city, a.reg, {}, {}, {}, {}, a.city.TILE); std::map<std::string, std::array<int, 3>> sum; std::set<const DrawnWall*> once;

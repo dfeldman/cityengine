@@ -1281,7 +1281,7 @@ struct Signs {
       auto pi = plans.find(id);
       if (pi == plans.end()) {
         const PackedBuilding& b = *bi->second;
-        Osm osm; osm.levels = b.levels; osm.height = b.height; osm.minHeight = b.minHeight; osm.noShops = b.noShops;
+        Osm osm; osm.levels = b.levels; osm.height = b.height; osm.minHeight = b.minHeight; osm.noShops = b.noShops; osm.tiny = tinyHouse(b);
         auto pal = reg.palettes.find(b.style);
         pi = plans.emplace(id, planFacade(b.style, b.id, osm, pal == reg.palettes.end() ? nullptr : &pal->second)).first;
       }

@@ -7,7 +7,7 @@
 #include <vector>
 namespace geo {
 namespace harbour {
-struct Berth { int kind = 0; double L = 0, x = 0, z = 0, angle = 0, seed = 0; };   // kind: 0 a sailing boat, 1 a motor yacht, 2 a speedboat, 3 a crab boat, 4 to 8 a floating home; in the model's frame, then the world's
+struct Berth { int kind = 0; double L = 0, x = 0, z = 0, angle = 0, seed = 0, ground = -1e9; };   // kind: 0 a sailing boat, 1 a motor yacht, 2 a speedboat, 3 a crab boat, 4 to 8 a floating home; in the model's frame, then the world's
 inline thread_local std::vector<Berth>* SINK = nullptr;
 struct Catch { std::vector<Berth> got; std::vector<Berth>* was; explicit Catch(bool on) : was(SINK) { SINK = on ? &got : nullptr; } ~Catch() { SINK = was; } };
 // from the workers that build landmarks to the fleet: by the place of the model, so one built twice is there once
