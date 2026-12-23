@@ -263,7 +263,7 @@ vec3 lmGlass(vec3 paint, bool tagged, vec3 v, float night_, out vec3 frame, out 
   if (max(lS.x, lS.y) > 300.0) { lS = vec2(1.5, 3.6); lQ = fract(lP / lS); lC = lP + (0.5 - lQ) * lS; }   // no quad of its own: a plain grid
   float lum = dot(paint, vec3(0.3, 0.59, 0.11)); bool coded = vUV.x > 127.5 && vUV.x < 2175.5, house = vUV.x > 59.9 && vUV.x < 61.1, tower = tagged && !house && (coded || !(lS.x < 2.3 && lS.y < 3.6 && lS.x > 0.5 && lum < 0.42)); if (tagged && coded && abs(lUp) < 0.2) { framed = 0.0; frame = vec3(0.0); return lmTower(paint, lum, vec2(1.0), v, night_); } vec2 N = vec2(1.0); if (lS.x > 2.4) N.x = floor(lS.x / LM_PANE_W + 0.5); else if (lS.x > 0.85 && !tower) N.x = 2.0; if (tower && lS.y > 5.2) N.y = floor(lS.y / 3.6 + 0.5);
   if (tower && abs(lUp) < 0.2) { framed = 0.0; frame = vec3(0.0); return lmTower(paint, lum, max(N, vec2(1.0)), v, night_); }
-  if (!tower && min(lS.x, lS.y) > 0.45) {   // the pane lies back in the wall: seen from the side a jamb, the lintel or the sill is in the way
+  if (!tower && min(lS.x, lS.y) > 0.45 && !(paint.r < 0.15 && paint.g > 1.1 * paint.b)) {   // the pane lies back in the wall: seen from the side a jamb, the lintel or the sill is in the way
     float deep = min(LM_DEEP, 0.3 * min(lS.x, lS.y)); vec2 to = -vec2(dot(v, lT), dot(v, lB)) / max(dot(v, lN), 0.12) * deep, at = lQ * lS + to, over = max(-at, at - lS);
     if (max(over.x, over.y) > 0.0) { bool side = over.x * abs(to.y) > over.y * abs(to.x); framed = 1.0; float in_ = clamp(1.0 - (side ? over.x / max(abs(to.x), 1e-3) : over.y / max(abs(to.y), 1e-3)), 0.0, 1.0); frame = vec3(0.36, 0.33, 0.27) * (side ? 0.80 : at.y < 0.0 ? 1.0 : 0.45) * (1.0 - 0.45 * in_); return vec3(0.0); }
     lP += at - lQ * lS; lQ = clamp(at / lS, 0.0001, 0.9999);
