@@ -11,7 +11,7 @@ namespace cityport {
 // The rider's own bike (avatarkit render/bike.ts via rider.ts mergeBike): one mesh per part that moves, in that part's own frame, vertex colours = the materials' diffuse. Nodes (a Godot
 // Node3D each, parented as listed): 0 root, 1 steer (pivots about `steerPivot` on `steerAxis`), 2 rear wheel, 3 front wheel (child of steer), 4 crank, 5 and 6 the pedals (children of crank).
 // Babylon frame throughout (the same numbers as the body's vertices): a rotation about +x by a is Godot's Basis(X, a) on the same numbers.
-struct BikePart { int node = 0; std::vector<float> positions, normals, colours; std::vector<uint32_t> indices; };
+struct BikePart { int node = 0; std::vector<float> positions, normals, colours; std::vector<uint32_t> indices; std::vector<float> uvs; };      // uvs: only the player's own bicycle (geo/city_bike.hpp): its colours are then a material and a colour
 struct BikeModel {
   bool ok = false;
   std::vector<BikePart> parts;
@@ -19,7 +19,7 @@ struct BikeModel {
   int parent[7] = {-1, 0, 0, 1, 0, 4, 4};
   float steerPivot[3] = {}, steerAxis[3] = {};
   double wheelRadius = 0.34;
-  float lampAt[3] = {0, 1.0f, 0.5f}, tailAt[3] = {0, 0.8f, -0.2f};   // the bike's lights: on the bar (turns with it), under the saddle
+  float lampAt[3] = {0, 1.0f, 0.5f}, tailAt[3] = {0, 0.8f, -0.2f}; bool ownLamps = false;   // the bike's lights: on the bar (turns with it), under the saddle
 };
 
 // one mesh of the rider's kit body as the kit draws it (avatar.ts: the skin, the eyes, and each MakeHuman proxy with its own texture)

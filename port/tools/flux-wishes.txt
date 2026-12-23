@@ -1,0 +1,19 @@
+# name | metres | how many | what it shows. tools/flux-round.py adds the rest of the prompt. First letter: t a surface that tiles, p a flat printed or painted thing (poster, menu, sign). Invented names only.
+t stone_soot | 2.0 | 2 | smooth cream Paris limestone wall without joints, black soot crust in drifts and rain-washed pale patches
+t stone_patched | 2.0 | 2 | old cream limestone facade surface without joints, repaired with slightly different mortar patches, small chips, faint rust stains
+t render_patched | 3.0 | 2 | old Paris lime render wall, off-white, several repaired rectangles in different whites, hairline cracks, damp grey at places
+t render_painted_out | 3.0 | 2 | rendered street wall where graffiti was painted over with roller patches of slightly different beige and grey
+t render_ochre | 2.5 | 1 | weathered ochre lime wash wall, worn thin, brush marks, pale scuffs
+t meuliere | 2.0 | 2 | Paris millstone wall, pierre meuliere, irregular porous orange-brown stones with pale mortar joints
+t shutter_paint | 2.5 | 2 | closed roller shutter of narrow horizontal steel slats, grey paint, covered with colourful abstract spray paint shapes, no letters
+t door_rust | 1.5 | 1 | grey painted steel door sheet, scratches, rust at the lower part, scraps of torn paper and glue
+t poster_wall | 3.0 | 2 | wall covered in layers of old torn paper posters, faded colours, ripped edges, no readable text
+t foot_bitumen_worn | 3.0 | 2 | Paris pavement of smooth grey mastic asphalt seen from above, chewing gum spots, darker repair patches, fine cracks
+p menu_bistro | 0.6 | 3 | a hand-written French bistro menu on a black slate board with a wooden frame, chalk lettering "MENU DU JOUR", invented dishes
+p menu_card | 0.3 | 2 | a printed restaurant menu page on cream paper, two columns, title "LA CARTE"
+p notice_shop | 0.3 | 2 | a small white paper notice taped to a shop door, black letters "OUVERT"
+p notice_sale | 0.8 | 2 | a red paper sale banner for a shop window, white letters "SOLDES"
+p ad_wall_soap | 4.0 | 1 | a faded painted wall advertisement from the 1930s for an invented soap called "SAVON LUNEL", blue and cream, flaking paint
+p ad_wall_drink | 4.0 | 1 | a faded painted wall advertisement from the 1930s for an invented aperitif called "VERMARINE", ochre and green, flaking paint
+p ghost_sign_sf | 4.0 | 1 | a faded painted brick wall sign from 1920 for an invented hardware store "HALLORAN & SONS", white on dark red
+p stickers | 0.5 | 2 | a cluster of small worn round and square stickers on a grey steel box, abstract drawings, no brands

@@ -207,6 +207,14 @@ class Assets {
   }
 
 
+  /** the bark of a species: its painted picture, and near by a scan over it (shaders/materials.gdshaderinc M_BARK_*) */
+  Ref<Material> barkMaterial(const std::string& tex, const std::string& species) {
+    const auto has = [&](std::initializer_list<const char*> w) { for (const char* s : w) if (species.find(s) != std::string::npos) return true; return false; };
+    const int k = has({"birch", "aspen"}) ? -1 : has({"plane"}) ? 87 : has({"gum", "eucal"}) ? 91 : has({"maple", "lime", "linden", "beech", "ficus", "laurel", "myrtle"}) ? 89 : has({"oak", "willow", "elm", "ash", "poplar", "olive", "pepper"}) ? 88 : 7;
+    const std::string key = "bark|" + tex + "|" + std::to_string(k); auto it = matCache.find(key); if (it != matCache.end()) return it->second;
+    if (fl::off() || k < 0) return material(tex, false, false, Color(1, 1, 1), 0.85, true);
+    Ref<ShaderMaterial> m = fl::material(tex.empty() ? Ref<Texture2D>() : Ref<Texture2D>(texture(tex)), false, false, Color(1, 1, 1)); m->set_shader_parameter("bark", k); matCache[key] = m; return m;
+  }
   // treekit: the library tree rebuilt on the device (species + seed + set-list), 3 LODs, same surfaces and materials as the GLB path
   GlbLods& generated(const std::string& file) {
     auto it = glbs.find(file);
@@ -216,7 +224,7 @@ class Assets {
     vg::GenTree gt;
     const auto t0 = std::chrono::steady_clock::now();
     if (!vg::generate(gi, gt)) { glbs.erase(file); return glb(file); }  // anything the generator cannot do: the shipped GLB
-    Ref<Material> mBark = material(gt.barkTex, false, false, Color(1, 1, 1), 0.85, true);
+    Ref<Material> mBark = barkMaterial(gt.barkTex, gi.species);
     Ref<Material> mLeaf = material(gt.leafTex, true, true, Color(1, 1, 1), 0.75, true);
     for (int k = 0; k < 3; k++) {
       Ref<ArrayMesh> am; am.instantiate(); int tri = 0;

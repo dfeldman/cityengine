@@ -407,8 +407,7 @@ void LayerBuilder::tile(const std::string& key, int tx, int tz, TileGround& out)
       auto take = [&](std::vector<geo::TileMesh>&& ms, long& count) {
         for (geo::TileMesh& tm : ms) {
           if (tm.mat == "occluder" || tm.b.indices.empty()) continue;
-          const std::string mat = tm.mat == "cartoonBridge" ? "cartoonLandmark" : tm.mat;
-          if (tm.mat == "cartoonBridge") geo::finishBridge(tm.b);   // painted iron, never panes (geo/landmarks/finish.hpp)
+          const std::string mat = tm.mat;   // (cartoonBridge: shaders/under.gdshaderinc)
           gp::append(byMat[mat], tm.b, 0); count++;
         }
       };

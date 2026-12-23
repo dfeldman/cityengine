@@ -11,6 +11,7 @@
 #include "../../geo/landmark_extruded.hpp"
 #include "../../geo/sign_letters.hpp"
 #include "../../geo/shop_signs.hpp"
+#include "../../geo/shop_display.hpp"
 #include "../../geo/prepare.hpp"
 #include "../../geo/ride/graph.hpp"
 #include "../../geo/ride/stairs.hpp"
@@ -335,7 +336,7 @@ void SignsBuilder::tile(const std::string& key, int tx, int tz, TileGround& out)
   const geo::letters::Glyphs& L = m.glyphsShop;   // (tools/sign-fonts.py)
   if (m.letters && L.ok()) for (const auto& f : r.fascias) {
     const geo::DrawnWall& w = *f.wall; const sg::Frame q = sg::wallFrame(w); const geo::shop_signs::Place at{w.ax, w.az, q.ux, q.uz, q.nx, q.nz, w.base, w.shopY0}; geo::shop_signs::Rect box; const bool paris = m.reg.roadPaint == "paris";
-    geo::shop_signs::build(fascia, L, at, f.span, f.name, paris, box); geo::shop_signs::blade(fascia, L, at, f.span, f.name, paris, w.shopY0, box); geo::shop_signs::extras(fascia, L, at, f.span, f.name, paris, box); geo::shop_signs::glass(fascia, L, at, f.span, f.name, paris);
+    geo::shop_signs::build(fascia, L, at, f.span, f.name, paris, box); geo::shop_signs::blade(fascia, L, at, f.span, f.name, paris, w.shopY0, box); geo::shop_signs::extras(fascia, L, at, f.span, f.name, paris, box); geo::shop_display::glass(fascia, L, at, f.span, f.name, paris); geo::shop_display::chalk(fascia, L, at, f.span, paris);
     if (geo::glowWanted()) geo::shop_signs::gleam(gleam, at, f.span, hAt);
   }
   if (m.letters && L.ok()) for (const auto& f : r.painted) { const sg::Frame q = sg::wallFrame(*f.wall); geo::shop_signs::painted(fascia, L, {f.wall->ax, f.wall->az, q.ux, q.uz, q.nx, q.nz, f.wall->base, 0}, f.wall->len, f.wall->top - f.wall->base, f.name, f.seed); }

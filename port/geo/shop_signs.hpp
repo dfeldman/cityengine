@@ -10,6 +10,7 @@
 #include "shop_interiors.hpp"
 #include "shop_wish.hpp"
 #include "sign_letters.hpp"
+#include "shop_things.hpp"
 
 namespace geo {
 namespace shop_signs {
@@ -18,7 +19,7 @@ TUNE(double, EM_MIN, 0.17);     // m: smaller letters are no use from the street
 TUNE(double, EM_MAX, 0.46);
 TUNE(double, EM_OF, 0.68);      // of the board's height
 TUNE(double, LIFT, 0.007);
-enum Mode { PAINT = 0, LETTER = 1, LIT_LETTER = 2, SPOT_FACE = 3, BOX_FACE = 4, TUBE = 5, HALO_FACE = 6, LAMP = 7, WALL_PAINT = 8, PICTURE = 9, PAPER = 10, OPEN_FRAME = 11, OPEN_WORD = 12 };
+enum Mode { PAINT = 0, LETTER = 1, LIT_LETTER = 2, SPOT_FACE = 3, BOX_FACE = 4, TUBE = 5, HALO_FACE = 6, LAMP = 7, WALL_PAINT = 8, PICTURE = 9, PAPER = 10, OPEN_FRAME = 11, OPEN_WORD = 12, NEAR = 13, NEON_PIC = 14 };
 inline double code(Mode m, const V3& c = V3{0, 0, 0}) {
   const auto q = [](double v) { return std::floor(std::min(1.0, std::max(0.0, v)) * 63 + 0.5); };
   return -(1 + (double)m * 262144 + q(c[0]) * 4096 + q(c[1]) * 64 + q(c[2]));
@@ -76,7 +77,7 @@ inline std::string secondOf(const shop_wish::Span& s, const std::string& name, b
   return t.empty() || shop_interiors::detail::foldLower(name).find(shop_interiors::detail::foldLower(t).substr(0, 4)) != std::wstring::npos ? "" : t;
 }
 
-inline bool isOneOf(const std::string& t, std::initializer_list<const char*> l) { for (const char* k : l) if (t == k) return true; return false; }
+using shop_display::isOneOf;
 struct Place { double ax = 0, az = 0, ux = 0, uz = 0, nx = 0, nz = 0, base = 0, floor = 0; };   // the wall: its start, along, outward; y 0; the pavement over it
 struct Rect { double t0, t1, y0, y1; };
 /** the sign of span s with this name; returns whether there is one, and in `at` the rectangle it takes of the wall */
@@ -262,38 +263,6 @@ inline bool painted(MeshBuilder& out, const letters::Glyphs& G, const Place& W, 
   for (const auto& e : q) { const auto X = [&](size_t i) -> V3 { const double t = len / 2 + e.p[i][0]; return {W.ax + W.ux * t + W.nx * 0.02, W.base + y - e.p[i][1], W.az + W.uz * t + W.nz * 0.02}; }; out.quad({X(0), X(1), X(2), X(3)}, {W.nx, 0, W.nz}, {V2{e.uv[0][0], e.uv[0][1]}, V2{e.uv[1][0], e.uv[1][1]}, V2{e.uv[2][0], e.uv[2][1]}, V2{e.uv[3][0], e.uv[3][1]}}, ink, code(WALL_PAINT)); }
   out.uvs2.resize(out.vertexCount() * 2, 0); for (size_t v = v0; v < out.vertexCount(); v++) out.uvs2[v * 2] = 0.02 + 0.96 * shop_wish::chance(seed, 991);
   return true;
-}
-
-/** what hangs on the glass and in it: a glowing OUVERT / OPEN, a picture of the trade, a painted name, menus and posters, the opening hours, card stickers. Each only on some; one quad each (signs-port.gdshaderinc draws them) */
-TUNE(double, OPEN_SF, 0.45); TUNE(double, OPEN_PARIS, 0.22); TUNE(double, PICTURE_SHARE, 0.35); TUNE(double, GLASS_NAME, 0.3); TUNE(double, MENU_SHARE, 0.75); TUNE(double, POSTER_SHARE, 0.4);
-inline int pictureOf(const shop_wish::Span& s) {   // (signs-port.gdshaderinc shopPicture)
-  static const std::vector<std::pair<const char*, int>> k{{"pizza", 0}, {"coffee", 1}, {"coffee-shop", 1}, {"cafe", 1}, {"cafe-zinc", 1}, {"salon-the", 1}, {"boulangerie", 2}, {"patisserie", 2}, {"bakery", 2}, {"fleuriste", 3}, {"florist", 3}, {"hair", 4}, {"caviste", 5}, {"liquor", 5}, {"bar", 5}, {"wine", 5}, {"fish", 6}, {"librairie", 7}, {"books", 7}, {"opticien", 8}, {"optician", 8}, {"asian", 9}, {"chinese", 9}, {"clothes", 10}, {"mode", 10}, {"jewels", 11}};
-  for (const auto& q : k) if (s.kind == q.first) return q.second; for (const auto& q : k) if (s.trade == q.first) return q.second; return -1;
-}
-inline void glass(MeshBuilder& out, const letters::Glyphs& G, const Place& W, const shop_wish::Span& s, const std::string& name, bool paris) {
-  if (s.shut || s.room < 0 || s.g1 - s.g0 < 1.2) return; const size_t v0 = out.vertexCount(); const V3 nf{W.nx, 0, W.nz}; const auto dice = [&](uint32_t k) { return shop_wish::chance(s.seed, k * 7919u + 13u); };
-  const auto P = [&](double t, double y, double d) -> V3 { return {W.ax + W.ux * t + W.nx * d, W.base + y, W.az + W.uz * t + W.nz * d}; };
-  const auto put = [&](double t, double y, double hw, double hh, double d, const V3& c, Mode m, int id) { const double q = -(1 + (double)m * 262144 + id); out.quad({P(t - hw, y - hh, d), P(t + hw, y - hh, d), P(t + hw, y + hh, d), P(t - hw, y + hh, d)}, nf, {V2{-1, -1}, V2{1, -1}, V2{1, 1}, V2{-1, 1}}, c, q); };
-  size_t open0 = 0, open1 = 0; std::vector<letters::GQuad> q; letters::Pen pen{G, q};
-  const auto lay = [&](double t, double y, double d, const V3& ink, double k) { for (const auto& e : q) { const auto X = [&](size_t i) { return P(t + e.p[i][0], y - e.p[i][1], d); }; out.quad({X(0), X(1), X(2), X(3)}, nf, {V2{e.uv[0][0], e.uv[0][1]}, V2{e.uv[1][0], e.uv[1][1]}, V2{e.uv[2][0], e.uv[2][1]}, V2{e.uv[3][0], e.uv[3][1]}}, ink, k); } q.clear(); };
-  const bool door = s.d1 > s.d0; double a = s.g0, b = s.g1; if (door) { if (s.d0 - s.g0 > s.g1 - s.d1) b = s.d0; else a = s.d1; } a += 0.1; b -= 0.1;   // the widest pane, a..b
-  const double top = s.lintel - 0.08, wide = b - a, floor = s.sill - 0.4; const bool eat = isOneOf(s.trade, {"restaurant", "bistrot", "diner", "asian", "chinese", "pizza", "cafe", "cafe-zinc", "taqueria"}); double l = a + 0.12, rr = b - 0.12;
-  if (dice(70) < (paris ? (double)OPEN_PARIS : (double)OPEN_SF) && wide > 1) {   // it glows by day too
-    const double hw = paris ? 0.34 : 0.27, hh = 0.13, t = rr - hw, y = top - hh; const bool blue = dice(71) < 0.6; const V3 red{1.0, 0.14, 0.10}, ring = blue ? V3{0.15, 0.45, 1.0} : red, word = blue ? red : V3{0.2, 1.0, 0.45};
-    put(t, y, hw, hh, 0.012, ring, OPEN_FRAME, (int)std::lround(hw / hh * 8)); const size_t v1 = out.vertexCount() - 4; const std::string w = paris ? "OUVERT" : "OPEN"; const double em = std::min(0.17, 2 * hw * 0.74 / pen.width(NEON_FACE, w, 1)); pen.fill(NEON_FACE, w, 0, 0, em); lay(t, y, 0.018, word, -(1 + (double)OPEN_WORD * 262144)); rr -= 2 * hw + 0.12; open0 = v1; open1 = out.vertexCount();
-  }
-  // shelves of goods low behind the panes
-  if (isOneOf(s.trade, {"pharmacie", "pharmacy", "epicerie", "corner", "liquor"}) && dice(87) < 0.65) for (const auto& w : {std::array<double, 2>{s.g0, door ? s.d0 : s.g1}, std::array<double, 2>{door ? s.d1 : s.g1, s.g1}}) if (w[1] - w[0] > 0.5) { const double hh = 0.26; put((w[0] + w[1]) / 2, s.sill + hh, (w[1] - w[0]) / 2 - 0.05, hh, 0.004, V3{dice(88), dice(89), s.trade[0] == 'p' ? 1.0 : 0.0}, PAPER, 5 + 8 * (int)std::lround((w[1] - w[0]) * 10)); }
-  const V3 pale = dice(72) < 0.6 ? V3{0.88, 0.86, 0.80} : V3{0.80, 0.62, 0.26}; const int pic = pictureOf(s);
-  if (pic >= 0 && dice(73) < PICTURE_SHARE && rr - l > 0.6) { static const std::array<V3, 4> C{V3{0.70, 0.07, 0.07}, V3{0.05, 0.32, 0.18}, V3{0.86, 0.84, 0.78}, V3{0.80, 0.62, 0.26}}; put(l + 0.23, top - 0.24, 0.23, 0.23, 0.01, C[(size_t)(dice(74) * 4) % 4], PICTURE, pic); l += 0.6; }
-  if (!name.empty() && dice(75) < GLASS_NAME && wide > 1.3) {   // painted on the pane, where the eye is
-    const Text T = fit(G, s.sign.face, name, wide * 0.72, 0.42); if (!T.lines.empty()) { const double em = std::min(T.em, 0.2), y = std::min(top - 0.62, s.sill + (s.lintel - s.sill) * 0.56); for (size_t i = 0; i < T.lines.size(); i++) pen.fill(s.sign.face, T.lines[i], 0, T.lines.size() > 1 ? (i ? 0.62 : -0.62) * em : 0, em, trackOf(s.sign.face) * em); lay((a + b) / 2, y, 0.008, pale, code(LETTER)); }
-  }
-  const double side = door && b <= s.d0 ? b - 0.02 : a + 0.02, in = door && b <= s.d0 ? -1 : 1;   // by the door
-  if (eat && dice(76) < MENU_SHARE) { const int n = dice(77) < 0.4 ? 2 : 1; for (int k = 0; k < n; k++) put(side + in * (0.14 + 0.32 * k), floor + 1.38, 0.115, 0.165, 0.009, dice(78) < 0.5 ? V3{0.55, 0.06, 0.06} : V3{0.06, 0.25, 0.15}, PAPER, 0); }
-  else if (dice(76) < POSTER_SHARE) { const double hh = 0.26 + 0.09 * dice(79); put(side + in * (0.08 + hh * 0.7), floor + 1.22, hh * 0.7, hh, 0.009, V3{dice(80), dice(81), dice(82)}, PAPER, 1); if (dice(83) < 0.4) put(side + in * (0.28 + hh * 1.4), floor + 1.42, 0.105, 0.148, 0.009, V3{0.6, 0.08, 0.06}, PAPER, 4); }
-  if (door && !s.leaf) { const double m = (s.d0 + s.d1) / 2; if (dice(84) < 0.75) put(m, floor + 1.5, 0.12, 0.17, 0.009, dice(85) < 0.7 ? V3{0.9, 0.89, 0.85} : V3{0.8, 0.62, 0.26}, PAPER, 2); if (dice(86) < 0.6) put(m, floor + 1.08, 0.13, 0.026, 0.009, V3{1, 1, 1}, PAPER, 3); }
-  out.uvs2.resize(out.vertexCount() * 2, 0); const double num = 0.02 + 0.96 * shop_wish::chance(s.seed, 991); for (size_t v = v0; v < out.vertexCount(); v++) out.uvs2[v * 2] = v >= open0 && v < open1 ? 0.001 + 0.998 * dice(44) : num;   // (44: the number that says whether the shop is open after dark, shopLevel)
 }
 
 /** the light a lit shop throws on the pavement before it: warm from the window, or its neon's colour. For shaders/lamp-glow.gdshaderinc (alpha -1); by night only, nothing for a shut one or one whose lamps are out */

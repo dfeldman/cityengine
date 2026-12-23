@@ -1,0 +1,56 @@
+// door_side.hpp — PORT-ONLY: what stands and hangs at the foot of an ordinary house front, left as marks (furniture_marks.hpp) for godot/src/furniture_port.cpp while a tile's houses are built (SIDE set):
+// the door itself (two leaves of a Paris carriage door, a panelled front door up its steps in San Francisco), its number, bell plate, lamp, letter box, scraper and guard stones, pots beside it; along the
+// wall the rain pipe, meter boxes and hatches, cellar windows. Feet at the ground in front of the wall (wallGround), nothing in a shop's stretch, nothing where the hill buries the wall.
+#pragma once
+#include "facade.hpp"
+#include "furniture_marks.hpp"
+#include "tune.hpp"
+
+namespace geo {
+namespace door_side {
+struct Side { std::vector<fine::Mark> marks; bool paris = true; };
+inline thread_local Side* SIDE = nullptr;
+struct Collect { explicit Collect(Side* s) { SIDE = s; } ~Collect() { SIDE = nullptr; } };
+TUNE(double, DS_KERB, 0.15);        // m: a pavement over the ground
+TUNE(double, DS_PIPE, 0.75); TUNE(double, DS_CELLAR, 0.45); TUNE(double, DS_HATCH, 0.40); TUNE(double, DS_METER, 0.65); TUNE(double, DS_LAMP, 0.30); TUNE(double, DS_POTS, 0.16); TUNE(double, DS_SCRAPER, 0.25); TUNE(double, DS_BOX, 0.60);   // how many fronts have one
+TUNE(double, DS_STOOP_PAVE, 3.3); TUNE(double, DS_STOOP, 1.36); TUNE(double, DS_STEEP, 0.35);   // m: the pavement a flight of steps needs, its landing, how much a front's ground may fall over a door's width
+inline const std::vector<fine::Tint> PARIS_DOORS{{.075, .15, .12}, {.085, .12, .22}, {.24, .06, .06}, {.21, .13, .07}, {.065, .065, .07}, {.30, .19, .10}, {.19, .24, .28}, {.36, .35, .31}};
+inline const std::vector<fine::Tint> SF_DOORS{{.42, .08, .06}, {.07, .18, .16}, {.08, .11, .24}, {.30, .17, .08}, {.07, .07, .075}, {.70, .67, .58}, {.52, .33, .06}, {.24, .30, .22}};
+inline const std::vector<fine::Tint> BOXES{{.05, .05, .055}, {.45, .07, .05}, {.10, .15, .28}, {.62, .61, .57}, {.12, .20, .13}};
+/** a: the wall's start, (ux, uz) along it, (nx, nz) out of it. pave: the pavement's breadth */
+inline void wall(const WallPlan& w, const FacadePlan& plan, double seed, double ax, double az, double ux, double uz, double nx, double nz, double len, double baseY, double pave, const std::function<double(double, double)>& ground) {
+  if (!SIDE || w.cells.empty() || len < 3.5 || plan.storeys.empty() || plan.storeys[0].kind != "ground" || plan.storeys[0].y0 > 0.5) return;
+  Side& S = *SIDE; const bool paris = S.paris; const double yaw = std::atan2(nx, nz), y1 = plan.storeys[0].y1; Rng r = rng(jsXor(seed, 0x51de)); struct Gap { double a, b; }; std::vector<Gap> taken;
+  const auto foot = [&](double t) { return std::max(baseY, (ground ? ground(ax + ux * t + nx * .5, az + uz * t + nz * .5) : baseY) + DS_KERB); };
+  const auto free_ = [&](double t, double h) { if (t < h + .05 || t > len - h - .05) return false; for (const Gap& g : taken) if (t + h > g.a && t - h < g.b) return false; return true; };
+  const auto put = [&](int kind, double t, double y, double out, fine::Tint a = {1, 1, 1}, fine::Tint b = {1, 1, 1}, double tall = 1, double wide = 1) { S.marks.push_back({kind, ax + ux * t + nx * out, y, az + uz * t + nz * out, yaw, a, b, tall, wide}); };
+  const auto one = [&](const std::vector<fine::Tint>& v) { return v[(size_t)std::floor(r() * (double)v.size())]; };
+  for (const Cell& c : w.cells) if (c.element == "buried" && c.y0 < .5) taken.push_back({c.x0, c.x1});
+  for (const auto& s : w.spans) taken.push_back({s.t0 - .15, s.t1 + .15});
+  std::vector<double> piers; std::vector<const Cell*> low; for (const Cell& c : w.cells) if (c.y0 < .5 && c.element != "buried") { low.push_back(&c); const auto& e = c.element; const auto is = [&](const char* q) { return e.find(q) != std::string::npos; }; if (is("/shop") || is("/glazed") || is("/garage") || is("/arcade") || is("/recessed")) taken.push_back({c.x0, c.x1}); else if (c.x0 > .5) piers.push_back(c.x0); }
+  // the door: t its middle, hw half its breadth, y its sill
+  double t = -1, hw = 0, y = 0, top = 0; bool gate = false; const fine::Tint trim{.62, .60, .55};
+  if (w.porte) { t = (w.porte->x0 + w.porte->x1) / 2; hw = (w.porte->x1 - w.porte->x0) / 2; top = w.porte->y1; gate = true; y = foot(t); put(fine::PORTE, t, baseY + .02, .02, one(PARIS_DOORS), trim, top / 2.9, hw / 1.2); }
+  else if (w.door) { t = *w.door; hw = .75; top = std::min(2.65, y1 - 1.0) + .06; y = foot(t); if (top > 1.95 && free_(t, hw)) { if (paris) put(fine::PORTE, t, baseY + .06, .02, one(PARIS_DOORS), trim, (top - .06) / 2.9, hw / 1.2); else put(r() < .45 ? fine::FRONT_DOOR_GLASS : fine::FRONT_DOOR, t, baseY + .06, .02, one(SF_DOORS), trim, (top - .06) / 2.45, hw / .62); } else t = -1; }
+  if (t < 0) for (const Cell* c : low) { const std::string& e = c->element; const double m = (c->x0 + c->x1) / 2, cw = c->x1 - c->x0; const bool carriage = e.size() > 9 && e.compare(e.size() - 9, 9, "/carriage") == 0, stoop = !paris && e.size() > 6 && e.compare(e.size() - 6, 6, "/stoop") == 0; if (!(carriage && paris) && !stoop) continue; if (!free_(m, .7) || std::fabs(foot(m - .7) - foot(m + .7)) > DS_STEEP) continue;
+      if (carriage) { t = m; hw = std::min(1.3, cw / 2 - .3); top = std::min(y1 - .7, 3.1); gate = hw > .9; y = foot(t); if (hw < .5) { t = -1; continue; } put(fine::PORTE, t, baseY + .02, .03, one(PARIS_DOORS), trim, top / 2.9, hw / 1.2); break; }
+      if (pave < DS_STOOP_PAVE || y1 < DS_STOOP + 2.3) continue;
+      t = m; hw = .62; y = foot(t); const double land = y + DS_STOOP; if (land - baseY + 2.3 > y1) { t = -1; continue; } const bool wood = r() < .5; const fine::Tint c2 = wood ? fine::Tint{.55, .53, .49} : fine::Tint{.40, .39, .36}; put(wood ? fine::STOOP_WOOD : fine::STOOP_IRON, t, y, .02, wood ? fine::Tint{.70, .68, .62} : fine::Tint{.05, .05, .055}, c2); const double h = std::min(2.45, y1 - (land - baseY) - .12); put(r() < .5 ? fine::FRONT_DOOR_GLASS : fine::FRONT_DOOR, t, land, .03, one(SF_DOORS), trim, h / 2.45); top = land - baseY + h; y = land; taken.push_back({t - 1.0, t + 1.0}); break; }
+  if (t >= 0) {
+    taken.push_back({t - hw - .1, t + hw + .1}); const double s = r() < .5 ? 1 : -1, e = t + s * (hw + .34), q = t - s * (hw + .34); const double no = paris ? 1 + std::floor(r() * r() * 160) : 100 + std::floor(r() * 1800);   // (an invented number: the map has none)
+    const auto wallAt = [&](double x) { if (x < .15 || x > len - .15) return false; for (const auto& p : w.spans) if (x > p.t0 && x < p.t1) return false; return true; };
+    if (paris) { const double at = wallAt(e) ? e : q; if (wallAt(at)) put(fine::NUMBER_PARIS, at, y + 2.15, .03, {no / 1000, 0, 0}); if (wallAt(e)) put(fine::DOOR_PHONE, e, y + 1.22, .03); if (gate) for (double k : {-1.0, 1.0}) if (r() < .75) put(r() < .5 ? fine::GUARD_IRON : fine::GUARD_STONE, t + k * (hw + .04), foot(t + k * hw), .05); if (r() < DS_SCRAPER && wallAt(q)) put(fine::SCRAPER, q, foot(q), .02); }
+    else { if (wallAt(e)) { put(fine::NUMBER_SF, e, y + 1.85, .03, {no / 1000, 0, 0}); put(fine::DOOR_PHONE, e, y + 1.15, .03); } if (r() < DS_BOX && wallAt(q)) put(fine::LETTER_BOX, q, y + 1.0, .03, one(BOXES)); }
+    if (r() < (paris ? DS_LAMP * .5 : DS_LAMP * 2)) for (double k : {-1.0, 1.0}) if (wallAt(t + k * (hw + .30))) put(fine::DOOR_LAMP, t + k * (hw + .30), y + (paris ? 2.45 : 2.10), .04);
+    if (r() < (paris ? DS_POTS : DS_POTS * 2) && y - foot(t) < .3 && !gate) { const int k = r() < .5 ? fine::DOOR_POT : fine::DOOR_BUSH; const fine::Tint p = r() < .5 ? fine::Tint{.48, .24, .14} : fine::Tint{.16, .17, .18}; for (double q2 : {-1.0, 1.0}) if (wallAt(t + q2 * (hw + .42))) put(k, t + q2 * (hw + .42), foot(t + q2 * (hw + .42)), .27, p, p, .9 + .3 * r()); }
+    taken.push_back({t - hw - .7, t + hw + .7});
+  }
+  // the rain pipe, near one end of the front, as high as the wall
+  if (r() < DS_PIPE) { const double at = r() < .5 ? .22 : len - .22, f = foot(at), h = baseY + plan.height - .35 - f; if (h > 3.5 && h < 40 && free_(at, .1)) { put(fine::DOWNPIPE, at, f, .01, paris ? fine::Tint{.44, .43, .40} : r() < .5 ? fine::Tint{.62, .60, .56} : fine::Tint{.30, .30, .30}, {1, 1, 1}, h / 10); taken.push_back({at - .12, at + .12}); } }
+  if (paris) { const bool cellars = r() < DS_CELLAR; int n = 0; if (cellars) for (const Cell* c : low) { const double m = (c->x0 + c->x1) / 2, f = foot(m); if (n < 6 && c->x1 - c->x0 > 1.2 && f - baseY < .35 && free_(m, .45)) { put(fine::CELLAR, m, std::max(f + .06, baseY + .06), .015, {.52, .50, .46}); taken.push_back({m - .45, m + .45}); n++; } }
+    if (r() < DS_HATCH && !piers.empty()) { const double at = piers[(size_t)std::floor(r() * (double)piers.size())]; if (free_(at, .22)) put(fine::METER_HATCH, at, foot(at) + .45, .015, r() < .5 ? fine::Tint{.52, .50, .46} : fine::Tint{.36, .37, .36}); } }
+  else { if (r() < DS_METER) { const double at = r() < .5 ? .75 : len - .75; if (free_(at, .3)) { const int n = 1 + (int)(r() * 3); for (int k = 0; k < n; k++) { const double x = at < len / 2 ? at + k * .42 : at - k * .42; if (free_(x, .2)) put(fine::METER_BOX, x, foot(x) + .9, .015); } taken.push_back({at - 1.2, at + 1.2}); } }
+    if (r() < DS_CELLAR) for (const Cell* c : low) { const double m = (c->x0 + c->x1) / 2; if (c->x1 - c->x0 > 1.3 && foot(m) - baseY < .3 && free_(m, .5)) { put(fine::CELLAR_GLASS, m, foot(m) + .08, .015, {.50, .48, .44}); taken.push_back({m - .5, m + .5}); } } }
+}
+}  // namespace door_side
+}  // namespace geo

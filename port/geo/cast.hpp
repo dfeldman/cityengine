@@ -117,7 +117,7 @@ struct Cast {
 };
 
 // ---- clothes and colouring ------------------------------------------------------------------------------------------------------------
-struct Dress { float dye[SLOTS][3]; float hair[3], skin[3]; int scheme = 0; bool bright = false; };      // hair, skin: what the picture is multiplied by
+struct Dress { float dye[SLOTS][3]; float hair[3], skin[3]; int scheme = 0; bool bright = false, gloves = false; };      // hair, skin: what the picture is multiplied by
 inline uint32_t hash(uint32_t x) { x ^= x >> 16; x *= 0x7feb352du; x ^= x >> 15; x *= 0x846ca68bu; return x ^ x >> 16; }
 inline float unit(uint32_t id, uint32_t salt) { return (hash(id * 2654435761u ^ salt * 0x9e3779b9u) >> 8) / 16777216.f; }
 /** How a person's clothes go together: outer (coat, suit, dress, or the top when nothing is over it), under it, below, leather. Each list is drawn from by chance, so one scheme gives dozens of outfits. */

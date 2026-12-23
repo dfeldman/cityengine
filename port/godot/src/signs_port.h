@@ -50,6 +50,9 @@ struct SignsBuilder {
   /** the shopfronts' page of free fonts (tools/sign-fonts.py) */
   static const char* atlasKeyShop() { return "signGlyphsShop"; }
   static const char* atlasPathShop() { return "/port/assets/signs/glyphs-shop.png"; }
+  /** the things behind the glass (tools/shop-interiors/near.py) */
+  static const char* atlasKeyNear() { return "shopNear"; }
+  static const char* atlasPathNear() { return "/port/assets/signs/near.webp"; }
   static const char* atlasKeyLm() { return "signGlyphsLm"; }
   static const char* atlasPathLm() { return "/port/assets/signs/glyphs-lm.png"; }
   long builtSigns() const;

@@ -14,10 +14,11 @@
 #include "../tune.hpp"
 #include "models.hpp"
 namespace geo {
-namespace relief {
+namespace wallwork {
 enum Kind : int { PLAIN = 0, MOULDED, HOODED, STRING, DENTILS, PIPE };   // surrounds: lintel and sill; architrave with keystone; ... with a hood; the rest are strips
 constexpr double SIDE = 0.34, HEAD = 0.52, FOOT = 0.42, STRING_H = 0.50, DENTIL_H = 0.55, PIPE_W = 0.36;   // the shader's WR_SIDE ...
 TUNE(double, RELIEF_OUT, 0.012);   // how far a carrier stands before its wall, m
+TUNE(double, RELIEF_TOP, 45.0);   // windows higher over the foot than this get none: nobody sees a sill up there
 TUNE(double, RELIEF_PIPE_EVERY, 16.0); TUNE(double, RELIEF_STRING_LEAST, 3.0);
 /** what one building gets: the surround of its windows (-1 none), string courses (0 none, 1 over the ground floor, 2 at every floor), dentils under the eaves, rainwater pipes */
 struct Style { int window = PLAIN, strings = 0; bool dentils = false, pipes = true; };
@@ -56,7 +57,7 @@ inline void carrier(MeshBuilder& mb, const Face& f, const Rect& wall, int kind, 
 }
 struct Count { long panes = 0, framed = 0, own = 0, nowall = 0, strings = 0, dentils = 0, pipes = 0; };
 inline Count lay(MeshBuilder& mb, const Style& s) {
-  Count n; const std::map<int, Face> F = faces(mb);
+  Count n; const std::map<int, Face> F = faces(mb); double base = 1e18; for (const auto& [k, f] : F) for (const Rect& q : f.r) base = std::min(base, q.y0);
   for (const auto& [key_, f] : F) {
     const Look look(f); std::map<int, std::vector<std::pair<double, double>>> rows;   // pane rows by the wall's depth, dm: sill, head
     double wide = 0; for (const Rect& r : f.r) wide = std::max(wide, r.t1 - r.t0);
@@ -67,7 +68,7 @@ inline Count lay(MeshBuilder& mb, const Style& s) {
       for (const auto& q : pts) { const Rect* r = look.at(q[0], q[1], p.d - 0.6, p.d + 0.6); if (!r || r->pane) continue; if (!W) W = r; if (std::fabs(r->d - W->d) < 0.02) on++; else pre++; }
       for (double e : {0.06, 0.14}) for (const auto& q : {std::pair<double, double>{p.t0 - e, m}, {p.t1 + e, m}, {c, p.y1 + e}, {c, p.y0 - e}}) if (const Rect* r = look.at(q.first, q.second, p.d - 0.6, p.d + 0.6)) if (W && !r->pane && std::fabs(r->d - W->d) > 0.015) pre++;
       if (!W || on < 5) { if (pre) n.own++; else n.nowall++; continue; } rows[(int)std::lround(W->d * 10)].push_back({p.y0, p.y1});
-      if (pre > 1) { n.own++; continue; } if (s.window < 0) continue; n.framed++;
+      if (pre > 1) { n.own++; continue; } if (s.window < 0 || p.y0 > base + RELIEF_TOP) continue; n.framed++;
       const double t0 = p.t0 - SIDE, t1 = p.t1 + SIDE, y0 = p.y0 - FOOT, y1 = p.y1 + HEAD, W_ = t1 - t0, H_ = y1 - y0; const int kind = s.window == MOULDED && w > 0.9 && h > 1.7 && p.y0 < 1e9 ? MOULDED : s.window;
       if (p.d > W->d + RELIEF_OUT + 0.006) { carrier(mb, f, *W, kind, t0, t1, y0, y1); continue; }
       const double a = SIDE / W_, b = 1 - a, lo = FOOT / H_, hi = 1 - HEAD / H_;   // the pane lies back: four strips round the hole
@@ -90,15 +91,15 @@ inline Count lay(MeshBuilder& mb, const Style& s) {
   }
   return n;
 }
-}  // namespace relief
+}  // namespace wallwork
 
 /** the numbers per building; the ones not named here go by the rule of reliefOf() */
-inline const std::unordered_map<std::string, relief::Style>& reliefTable() {
-  using namespace relief; static const Style NONE{-1, 0, false, false};
+inline const std::unordered_map<std::string, wallwork::Style>& reliefTable() {
+  using namespace wallwork; static const Style NONE{-1, 0, false, false};
   static const std::unordered_map<std::string, Style> T = [] {
     std::unordered_map<std::string, Style> t;
     // carved by their own builders, or nothing for a mason: left alone
-    for (const char* n : {"hotelDeVille", "sacreCoeurFull", "notreDameFull", "cityHall", "palaceOfFineArts_3301_lyon", "palacePeristyle", "palaceHall", "pantheonFull", "eiffelTower", "sainteChapelle", "operaGarnierFull", "centrePompidou", "fondationLouisVuitton", "sutroTowerNear", "goldenGateBridgeNear", "bayBridgeNear"}) t[n] = NONE;
+    for (const char* n : {"hotelDeVille", "sacreCoeurFull", "notreDameFull", "cityHall", "palaceOfFineArts_3301_lyon", "palacePeristyle", "palaceHall", "pantheonFull", "eiffelTower", "sainteChapelle", "invalides", "saintSulpice", "operaGarnierFull", "centrePompidou", "fondationLouisVuitton", "sutroTowerNear", "goldenGateBridgeNear", "bayBridgeNear"}) t[n] = NONE;
     // great stone fronts: an order of storeys, dentils under the eaves
     for (const char* n : {"placeVendome", "gabrielPalaces", "hotelSaintFlorentin", "beauxArts", "legionHonneur", "institutWings", "ecoleDeDroit", "palaisAlma", "prefecturePolice", "palaisJusticeMai", "grandHotel"}) t[n] = {MOULDED, 2, true, false};
     t["hotelDeCluny"] = t["conciergerie"] = {-1, 1, false, true};
@@ -107,17 +108,17 @@ inline const std::unordered_map<std::string, relief::Style>& reliefTable() {
   return T;
 }
 /** by rule: a stone or plaster house of the old kind has moulded windows, brick has stone lintels and sills, concrete a plain sill, glass and metal nothing */
-inline relief::Style reliefOf(const std::string& proc, const MeshBuilder& mb) {
-  using namespace relief; const auto it = reliefTable().find(proc); if (it != reliefTable().end()) return it->second;
+inline wallwork::Style reliefOf(const std::string& proc, const MeshBuilder& mb) {
+  using namespace wallwork; const auto it = reliefTable().find(proc); if (it != reliefTable().end()) return it->second;
   double A[32] = {0}, pale = 0, red = 0; for (size_t i = 0; i + 2 < mb.indices.size(); i += 3) { const uint32_t* v = &mb.indices[i]; if (std::fabs(mb.normals[v[0] * 3 + 1]) > 0.1) continue; const double *a = &mb.positions[v[0] * 3], *b = &mb.positions[v[1] * 3], *c = &mb.positions[v[2] * 3], *k = &mb.colors[v[0] * 4];
     const double ar = 0.5 * std::fabs(std::hypot((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]), (b[2] - a[2]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[2] - a[2]))); const int s = k[3] > 0.5 ? 31 : (int)(k[3] * 64 + 0.5); if (paneColour(k[0], k[1], k[2], k[3])) { A[6] += ar; continue; } A[s] += ar; if (s == 0) (k[0] > 1.5 * k[2] && k[1] < 0.74 * k[0] ? red : pale) += ar; }
   A[1] += pale; A[2] += red; int m = 1; for (int s = 1; s < 31; s++) if (A[s] > A[m]) m = s;
   if (m == 1 || m == 8) return {MOULDED, 1, m == 1, true}; if (m == 2) return {PLAIN, 1, false, true}; if (m == 5 || m == 4 || m == 3) return {PLAIN, 0, false, true}; return {-1, 0, false, false};
 }
 /** lays the carriers; called after finishLandmark() */
-inline relief::Count reliefLandmark(const std::string& proc, MeshBuilder& mb) {
+inline wallwork::Count reliefLandmark(const std::string& proc, MeshBuilder& mb) {
   static const bool off = std::getenv("GP_NORELIEF") != nullptr; if (off || mb.indices.size() > 720000) return {};
-  const relief::Style s = reliefOf(proc, mb); if (s.window < 0 && !s.strings && !s.dentils && !s.pipes) return {};
-  return relief::lay(mb, s);
+  const wallwork::Style s = reliefOf(proc, mb); if (s.window < 0 && !s.strings && !s.dentils && !s.pipes) return {};
+  return wallwork::lay(mb, s);
 }
 }  // namespace geo

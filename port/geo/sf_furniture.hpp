@@ -386,6 +386,9 @@ inline void usMast(MeshBuilder& o, double arm, const Rgb& housing) {
   for (double x : mastHeads(arm)) { const double y = armY(arm, x) - 0.02; head(o, -x, y, US_ARM_Z, US12, housing, true); block(o, -x, y - 0.1, y + 0.1, 0.03, 0.05, 0.085, 0.015, STEEL_DARK); rod(o, {-x, y - 0.42, 0.09}, {-x, y + 0.42, 0.09}, 0.02, STEEL); }
   usSide(o, 0.12, housing);
 }
+inline void usArm(MeshBuilder& o, double arm) { std::vector<V3> path{{0, ARM_FOOT, 0}, {-0.12, ARM_FOOT + 0.34, 0}}; std::vector<double> r{0.085, 0.082}; for (int i = 1; i <= 6; i++) { const double x = arm * i / 6; path.push_back({-x, armY(arm, x), 0}); r.push_back(0.078 - 0.04 * i / 6); } tube(o, path, r, 8, STEEL, FIXED); }
+/** the same as marks (furniture_signals.hpp), when somebody collects: the post or the mast, the heads along its arm; the arm itself stays in the street's mesh. arm 0: a post */
+inline bool marks(MeshBuilder& o, double arm, const Rgb& housing) { const fine::Tint t = housing[0] > 0.3 ? fine::Tint{0.86, 0.60, 0.06} : fine::Tint{0.10, 0.105, 0.11}; if (!fine::mark(o, arm > 0 ? fine::SIGNAL_US_MAST : fine::SIGNAL_US, 0, 0, 0, 0, t, t)) return false; if (arm > 0) { for (double x : mastHeads(arm)) fine::mark(o, fine::SIGNAL_HEAD, x, armY(arm, x) - 0.02, 0, 0, t, t); usArm(o, arm); mirrorX(o); } return true; }
 inline void parisLight(MeshBuilder& o) {
   pole(o, 0.045, 0.042, FR_TOP, FR_POLE, 0.42); head(o, 0, FR_HEAD, FR_HEAD_Z, FR200, FR_HOUSING, false); head(o, 0, FR_EYE, FR_EYE_Z, FR_SMALL, FR_HOUSING, false);
   for (double s : {-1.0, 1.0}) { const double y = FR_HEAD + s * (FR200.dy * 1.5 + 0.02); block(o, 0, y - 0.02, y + 0.02, 0.07, 0.035, 0.11, 0.012, FR_POLE); const double q = FR_EYE + s * (FR_SMALL.dy * 1.5 + 0.008); block(o, 0, q - 0.01, q + 0.01, 0.06, 0.02, 0.085, 0.006, FR_POLE); }
@@ -396,7 +399,7 @@ inline void parisLight(MeshBuilder& o) {
 /** a junction's arms share `walk`, so its lights share a colour */
 inline bool yellowAt(double half, double reach) { return ((int)std::lround((reach - half * 1.1) * 20)) % 3 == 0; }
 }  // namespace sgf
-inline const Model finePostM{"finePost", [](MeshBuilder& o) { sgf::usPost(o, sgf::BLACK); sgf::mirrorX(o); }, false, {}}, finePostYellowM{"finePostYellow", [](MeshBuilder& o) { sgf::usPost(o, sgf::YELLOW); sgf::mirrorX(o); }, false, {}}, fineParisM{"fineParis", [](MeshBuilder& o) { sgf::parisLight(o); sgf::mirrorX(o); }, false, {}};
+inline const Model finePostM{"finePost", [](MeshBuilder& o) { if (sgf::marks(o, 0, sgf::BLACK)) return; sgf::usPost(o, sgf::BLACK); sgf::mirrorX(o); }, false, {}}, finePostYellowM{"finePostYellow", [](MeshBuilder& o) { if (sgf::marks(o, 0, sgf::YELLOW)) return; sgf::usPost(o, sgf::YELLOW); sgf::mirrorX(o); }, false, {}}, fineParisM{"fineParis", [](MeshBuilder& o) { if (fine::mark(o, fine::SIGNAL_PARIS)) return; sgf::parisLight(o); sgf::mirrorX(o); }, false, {}};
 
 // signal-models.ts:236 — The signal model for a region's style on an arm, and where its lamps are. null: nullopt.
 struct SignalFor { const Model* model; std::vector<Lamp> lamps; };
@@ -404,7 +407,7 @@ inline std::optional<SignalFor> signalFor(const std::optional<std::string>& styl
   using namespace sgm;
   if (fineSignals && style && *style == "mastArm") {
     using namespace sgf; const bool yellow = yellowAt(half, reach), mast = half >= SF_MAST_MIN_HALF; const double arm = std::round(jsMax(2.5, reach) * 4) / 4; SignalFor r{yellow ? &finePostYellowM : &finePostM, {}};   // (arms by the quarter metre: a few models, not one per street)
-    if (mast) { r.model = &memoModel(std::string("fineMast|") + (yellow ? "y" : "b") + jsNumberToString(arm), [&] { return Model{"fineMast", [arm, yellow](MeshBuilder& o) { usMast(o, arm, yellow ? sgf::YELLOW : sgf::BLACK); mirrorX(o); }, false, {}}; }); for (double x : mastHeads(arm)) r.lamps.push_back(lampsOf(-x, armY(arm, x) - 0.02, US_ARM_Z, US12)); }
+    if (mast) { r.model = &memoModel(std::string("fineMast|") + (yellow ? "y" : "b") + jsNumberToString(arm), [&] { return Model{"fineMast", [arm, yellow](MeshBuilder& o) { if (sgf::marks(o, arm, yellow ? sgf::YELLOW : sgf::BLACK)) return; usMast(o, arm, yellow ? sgf::YELLOW : sgf::BLACK); mirrorX(o); }, false, {}}; }); for (double x : mastHeads(arm)) r.lamps.push_back(lampsOf(-x, armY(arm, x) - 0.02, US_ARM_Z, US12)); }
     r.lamps.push_back(lampsOf(0, SF_HEAD_POST_Y, US_HEAD_Z, US12)); Lamp p; p.kind = "ped"; p.look = "us"; p.scale = SF_PED / US_PED_HALF; p.facing = ACROSS; for (double x : {-0.47, -0.47, 0.47}) { const V3 q = turn(US_PED_X, 0, ACROSS, {x * SF_PED, 0, 0.094}); p.at.push_back({q[0], SF_PED_AT, q[2]}); } r.lamps.push_back(p); mirrorX(r.lamps); return r;
   }
   if (fineSignals && style && *style == "paris") {

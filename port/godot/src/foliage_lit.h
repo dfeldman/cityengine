@@ -52,6 +52,7 @@ inline Ref<Shader> shader(bool cut, bool twoSided) {
     "uniform vec3 col = vec3(1.0);\n"            // linear (glTF baseColorFactor, Babylon baseColor)
     "uniform float metallic = 0.0;\n"
     "uniform vec3 hemi_sky; uniform vec3 hemi_ground; uniform vec3 sun_col; uniform vec3 sun_to;\n"  // sun_to: world, towards the sun
+    "uniform int bark = -1;\n"   // a scanned bark over the painted one, near by: the layer (materials.gdshaderinc), -1 none
     "#define TRACED_DONE 1\n"
     "varying vec3 tW; varying vec3 tN;\n"
     "void vertex() { tW = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz * vec3(1.0, 1.0, -1.0); tN = (MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz * vec3(1.0, 1.0, -1.0); }\n"
@@ -62,7 +63,10 @@ inline Ref<Shader> shader(bool cut, bool twoSided) {
   code += cut ? "  float nl = dot(n, tr_sunDir), nv = max(dot(n, v), 0.0); vec3 sun = tr_sun * tr_sunSeen(tW, tr_sunDir, true), through = base * vec3(1.15, 1.3, 0.55);\n"
                 "  vec3 amb = tr_ambient(tW, normalize(n + vec3(0.0, 0.35, 0.0))) + tr_lamps(tW, n);\n"
                 "  ALBEDO = tr_air(base * (sun * (0.18 + 0.62 * max(nl, 0.0)) + amb) + through * sun * 0.42 * max(-nl * 0.5 + 0.5, 0.0) * (0.4 + 0.6 * max(dot(-v, tr_sunDir), 0.0)) + sun * 0.02 * pow(1.0 - nv, 3.0), tW);\n"
-              : "  ALBEDO = tr_air(tr_lit(tr_mat(base, 0.9), tW, n, n, v), tW);\n";
+              : "  TrMat m = tr_mat(base, 0.9); vec3 nb = n; vec2 bu = UV * 1.3, bx = dFdx(bu), by = dFdy(bu); vec3 px = dFdx(tW), py = dFdy(tW);\n"
+                "  if (bark >= 0 && tr_scans) { float see = tr_seen(bx, by); if (see > 0.01) { TrPic q = tr_picFree(bark, bu, bx, by); vec3 a = cross(py, n), b = cross(n, px), T = a * bx.x + b * by.x, B = a * bx.y + b * by.y; float k = inversesqrt(max(max(dot(T, T), dot(B, B)), 1e-12));\n"
+                "    float dk = dot(q.rel, vec3(0.333)); m.alb *= mix(vec3(1.0), q.rel * mix(1.0, dk, 0.6), see); m.ao = mix(1.0, clamp(0.35 + 0.65 * dk, 0.3, 1.0), see); nb = normalize(n + (T * q.lean.x - B * q.lean.y) * k * 1.2 * see); m.rough = mix(m.rough, q.rough, see); } }\n"
+                "  ALBEDO = tr_air(tr_lit(m, tW, n, nb, v), tW);\n";
   if (cut) {
     code += "  ALPHA = t.a;\n  ALPHA_SCISSOR_THRESHOLD = " + std::to_string(ALPHA_CUTOFF) + ";\n";
     if (a2c) code += "  ALPHA_ANTIALIASING_EDGE = " + std::to_string(ALPHA_CUTOFF) + ";\n";

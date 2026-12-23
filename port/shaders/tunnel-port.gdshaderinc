@@ -31,7 +31,7 @@ void fragment() {
   float big = tr_noise(vec2(s * 0.21, h * 0.5 + o * 0.3)), fine = tr_noise(vec2(s * 2.3, h * 3.1 + o * 2.0));
   if (lamp) { ALBEDO = tr_air(tr_show(vec3(1.0, 0.93, 0.78)) * 1.6, tW); }
   else {
-    if (road) { alb = vec3(0.052) * (0.85 + 0.3 * big); tr_scan(5, 2.2, 0.6, 0.6, tW, gx, gy, n, alb, nb, rough); float lane = abs(fract(abs(o) / 3.3) - 0.5); alb *= 1.0 + 0.16 * smoothstep(0.32, 0.1, abs(lane - 0.25)) - 0.22 * smoothstep(0.1, 0.0, lane) * big; }
+    if (road) { alb = vec3(0.052) * (0.85 + 0.3 * big); tr_lay(M_ASPHALT_COARSE, 0.0, 0.7, 0.6, 0.0, 0.0, tW, gx, gy, n, alb, nb, rough); float lane = abs(fract(abs(o) / 3.3) - 0.5); alb *= 1.0 + 0.16 * smoothstep(0.32, 0.1, abs(lane - 0.25)) - 0.22 * smoothstep(0.1, 0.0, lane) * big; }
     else if (paint) { alb *= 0.75 + 0.2 * fine; }
     else if (wall) {   // glazed tiles, two to the metre's height five courses, each its own shade; the lowest splashed by the traffic, the joints dark
       vec2 t = vec2(s / 0.30, h / 0.15); t.x += 0.5 * mod(floor(t.y), 2.0); vec2 id = floor(t), f = fract(t) - 0.5; float near_ = 1.0 - smoothstep(0.03, 0.16, wide), k = tuHash(id);
@@ -39,7 +39,7 @@ void fragment() {
       float j = max(tuLine(abs(f.x) * 0.30 - 0.15, 0.003, fu.x), tuLine(abs(f.y) * 0.15 - 0.075, 0.003, fu.y)); alb = mix(alb, vec3(0.13, 0.12, 0.10), 0.7 * j * near_);
       float run = tr_noise(vec2(s * 1.7, 3.0)) * tr_noise(vec2(s * 5.0, h * 0.35)); alb *= 1.0 - 0.55 * smoothstep(0.28, 0.62, run); alb *= mix(vec3(0.42, 0.39, 0.35), vec3(1.0), smoothstep(0.2, 1.35, h + 0.5 * (big - 0.5))); rough = 0.35; }
     else if (vault) {   // cast concrete in rings, soot along the crown, lime where water has come through a joint
-      tr_scan(6, 2.6, 0.8, 0.5, tW, gx, gy, n, alb, nb, rough); float r = s / TUN_EVERY, d = (fract(r + 0.5) - 0.5) * TUN_EVERY, ring = floor(r + 0.5); alb *= 0.9 + 0.2 * tuHash(vec2(ring, 7.0));
+      tr_lay(M_CONC_STAIN, 0.0, 0.9, 0.5, 0.0, 0.0, tW, gx, gy, n, alb, nb, rough); float r = s / TUN_EVERY, d = (fract(r + 0.5) - 0.5) * TUN_EVERY, ring = floor(r + 0.5); alb *= 0.9 + 0.2 * tuHash(vec2(ring, 7.0));
       alb *= 1.0 - 0.6 * tuLine(d, 0.02, fu.x); float leak = exp(-abs(d) * 2.2) * smoothstep(0.45, 0.8, tr_noise(vec2(o * 1.3 + ring * 17.0, ring))); alb = mix(alb, vec3(0.5, 0.48, 0.43), 0.45 * leak * fine); alb = mix(alb, vec3(0.16, 0.075, 0.035), 0.5 * leak * smoothstep(0.5, 0.8, fine));
       alb *= 1.0 - 0.45 * smoothstep(-0.55, -1.0, n.y) * (0.5 + 0.7 * big); }
     else { tr_scan(6, 2.0, 0.7, 0.4, tW, gx, gy, n, alb, nb, rough); alb *= 0.8 + 0.3 * big; }

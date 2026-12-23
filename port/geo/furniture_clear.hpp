@@ -20,7 +20,7 @@ inline bool meet(const Block& a, const Block& b, double air) {
   for (int k = 0; k < 4; k++) { const Block& o = k < 2 ? a : b; const double c = std::cos(o.yaw), s = std::sin(o.yaw), nx = k & 1 ? s : c, nz = k & 1 ? c : -s; const auto half = [&](const Block& q) { const double C = std::cos(q.yaw), S = std::sin(q.yaw); return q.hx * std::fabs(C * nx - S * nz) + q.hz * std::fabs(S * nx + C * nz); }; if (std::fabs((a.x - b.x) * nx + (a.z - b.z) * nz) > half(a) + half(b) + air) return false; }
   return true;
 }
-inline bool carriesPoster(int k) { return k == PARIS_SHELTER || k == SF_SHELTER || k == TRIPLE_BIN || k == POSTER_BOARD || k == BILLBOARD || k == MORRIS || k == SUCETTE || k == SUCETTE_TALL || k == SENIOR; }
+inline bool carriesPoster(int k) { return k == PARIS_SHELTER || k == SF_SHELTER || k == TRIPLE_BIN || k == POSTER_BOARD || k == BILLBOARD || k == MORRIS || k == SUCETTE || k == SUCETTE_TALL || k == SENIOR || (k >= FRONT_DOOR && k < STEEL_BOLLARD); }   // (and what belongs to a wall, a junction or the road: doors, signals, covers)
 /** how many stepped aside, and how many went */
 inline std::pair<int, int> clear(std::vector<Mark>& marks, const std::vector<Block>& solid, const std::function<bool(double, double)>& road = nullptr) {
   int moved = 0, gone = 0; if (solid.empty()) return {0, 0}; const auto hit = [&](const Mark& m) { const Block b = blockOf(m); const double r = b.hx + b.hz + 4; for (const Block& s : solid) if (std::fabs(s.x - b.x) < r + s.hx + s.hz && std::fabs(s.z - b.z) < r + s.hx + s.hz && meet(b, s, CLEAR_AIR)) return true; return false; };

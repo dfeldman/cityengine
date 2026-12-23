@@ -1719,6 +1719,23 @@
     "asset": "debussy-lyre"
   },
   {
+    "id": "aristide-briand",
+    "name": "Monument à Aristide Briand (Paul Landowski and Henri Bouchard, 1937), quai d'Orsay",
+    "asset": "aristide-briand",
+    "lat": 48.862685,
+    "lon": 2.316718,
+    "height": 4.4,
+    "bearing": 0,
+    "range": 350,
+    "clear": [
+      [
+        48.862685,
+        2.316718
+      ]
+    ],
+    "note": "OSM node/3837560057, its generic figure cleared. The relief wall stands against the railings of the ministry and faces the Seine (north). Height estimated from the photograph"
+  },
+  {
     "id": "jeanne-marcel-statue",
     "name": "Jeanne d'Arc (boulevard Saint-Marcel): the standing bronze",
     "attach": {

@@ -9,6 +9,7 @@
 #undef main
 #ifndef BASE
 #include "shop_signs.hpp"
+#include "shop_display.hpp"
 #endif
 namespace pb = geo::poi_bays;
 
@@ -29,6 +30,7 @@ static const std::vector<sg::SignedJunction>& junctionsOf(const std::string& id)
   return all[id] = std::move(out);
 }
 /** a tile's signs against the openings, corners, plots, plates and one another: how many break the rule, by which. Openings of a painted bay: to 0.85 of the storey */
+static long boards = 0, onGlass = 0, stuck = 0;   // chalk boards; quads and things on and behind the glass
 struct Faults { long signs = 0, glass = 0, over = 0, plot = 0, corner = 0, each = 0, plate = 0, thing = 0, any = 0, letters = 0, quads = 0, canopies = 0, talls = 0, walls = 0;
   void add(const Faults& o) { signs += o.signs; glass += o.glass; over += o.over; plot += o.plot; corner += o.corner; each += o.each; plate += o.plate; thing += o.thing; any += o.any; letters += o.letters; quads += o.quads; canopies += o.canopies; talls += o.talls; walls += o.walls; } };
 static const geo::letters::Glyphs& glyphs() { static const geo::letters::Glyphs G = geo::letters::Glyphs::fromJson(Json::parse(slurp("port/assets/signs/glyphs-shop.json"))); return G; }
@@ -46,7 +48,9 @@ static Faults faults(const sg::Result& r, bool paris) {
     if (geo::shop_signs::build(m, glyphs(), P, f.span, f.name, paris, at)) all.push_back({&w, at.t0, at.t1, at.y0, at.y1, f.span.t0, f.span.t1, &f}); else if (!f.name.empty()) F.letters++;
     F.quads += (long)m.vertexCount() / 4;
     if (geo::shop_signs::blade(m, glyphs(), P, f.span, f.name, paris, w.shopY0, at)) all.push_back({&w, at.t0, at.t1, at.y0, at.y1, f.span.t0, f.span.t1, &f});
-    const size_t b4 = m.vertexCount(); at = {0, 0, 0, 0}; if (geo::shop_signs::extras(m, glyphs(), P, f.span, f.name, paris, at) && at.t1 > at.t0) { all.push_back({&w, at.t0, at.t1, at.y0, at.y1, f.span.t0, f.span.t1, nullptr}); (f.span.sign.marquee > 0 ? F.canopies : F.talls)++; } F.quads += (long)(m.vertexCount() - b4) / 4; }
+    const size_t b4 = m.vertexCount(); at = {0, 0, 0, 0}; if (geo::shop_signs::extras(m, glyphs(), P, f.span, f.name, paris, at) && at.t1 > at.t0) { all.push_back({&w, at.t0, at.t1, at.y0, at.y1, f.span.t0, f.span.t1, nullptr}); (f.span.sign.marquee > 0 ? F.canopies : F.talls)++; } F.quads += (long)(m.vertexCount() - b4) / 4;
+    std::vector<geo::shop_display::Zone> Z; const size_t b5 = m.vertexCount(); geo::shop_display::glass(m, glyphs(), P, f.span, f.name, paris, &Z); double ct = 0; if (geo::shop_display::chalk(m, glyphs(), P, f.span, paris, &ct)) boards++; onGlass += (long)(m.vertexCount() - b5) / 4; stuck += (long)Z.size();
+    for (size_t a = 0; a < Z.size(); a++) { if (Z[a].y0 < f.span.sill - 1e-6 || Z[a].y1 > f.span.head + 0.02 || Z[a].t0 < f.span.g0 - 1e-6 || Z[a].t1 > f.span.g1 + 1e-6) F.glass++; for (size_t b = a + 1; b < Z.size(); b++) if (geo::shop_display::touch(Z[a], Z[b], 0)) F.each++; } }
   F.walls += (long)r.painted.size();
 #endif
   std::vector<std::array<double, 4>> plates;   // x, z, y0, y1
@@ -113,6 +117,7 @@ static int count(const std::string& city, int N, int part, int parts) {
     for (int q = 0; q < 9; q++) std::printf(" %d", c.bySource[(size_t)q]);
     std::printf(" %d %d %d %d\n", c.bayShop, c.bayNobody, c.bayUnsigned, c.bayless);
   }
+  std::printf("GLASS %ld quads, %ld things on it, %ld chalk boards\n", onGlass, stuck, boards);
   std::printf("FAULTS %ld %ld %ld %ld %ld %ld %ld %ld %ld %ld %ld %ld %ld %ld\n", bad4.signs, bad4.any, bad4.glass, bad4.over, bad4.plot, bad4.corner, bad4.each, bad4.plate, bad4.thing, bad4.letters, bad4.quads, bad4.canopies, bad4.talls, bad4.walls); (void)signMs; (void)signTris;
   std::printf("BUILD %.0f %.0f %ld %ld\n", build[0], build[1], verts[0], verts[1]);
   return 0;

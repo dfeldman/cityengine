@@ -88,9 +88,36 @@ const float SHOP_SILL = 0.9;
 
 float shopPart(vec3 a, int l) { return l == 0 ? a.x : l == 1 ? a.y : a.z; }
 vec2 shopUV(vec3 p) { float w = 0.5 / (1.0 + SHOP_K * p.z); return vec2(0.5 + p.x * w, 0.5 - p.y * w); }
+// ---- a shop's own colours on a photographed room (geo/shop_theme.hpp: the palettes, the packing). What each room is made of: shopLooks[room * 2] wall, floor, panelling, seats, as 0xrrggbb + 1
+// (0: it has none); [room * 2 + 1].x the lamps' colour. A pixel takes the shop's colour where it lies on that surface and still has the surface's own colour: pictures, goods and tables stay.
+uniform vec4 shopLooks[224];
+const vec3 SHOP_WALLS[15] = vec3[](vec3(0.863, 0.761, 0.578), vec3(0.687, 0.392, 0.042), vec3(0.527, 0.144, 0.065), vec3(0.332, 0.023, 0.016), vec3(0.102, 0.010, 0.018), vec3(0.716, 0.392, 0.352), vec3(0.347, 0.434, 0.323), vec3(0.018, 0.061, 0.042), vec3(0.392, 0.631, 0.503), vec3(0.392, 0.578, 0.687), vec3(0.028, 0.133, 0.168), vec3(0.018, 0.037, 0.102), vec3(0.479, 0.468, 0.434), vec3(0.034, 0.037, 0.042), vec3(0.839, 0.823, 0.776));
+const vec3 SHOP_FLOORS[7] = vec3[](vec3(0.527, 0.296, 0.127), vec3(0.153, 0.058, 0.022), vec3(0.392, 0.102, 0.045), vec3(0.323, 0.323, 0.314), vec3(0.745, 0.687, 0.578), vec3(0.144, 0.254, 0.188), vec3(0.068, 0.080, 0.098));
+const vec3 SHOP_SEATS[15] = vec3[](vec3(0.434, 0.012, 0.012), vec3(0.102, 0.007, 0.009), vec3(0.687, 0.162, 0.023), vec3(0.687, 0.314, 0.023), vec3(0.807, 0.527, 0.030), vec3(0.144, 0.144, 0.030), vec3(0.023, 0.102, 0.051), vec3(0.254, 0.527, 0.392), vec3(0.014, 0.144, 0.162), vec3(0.023, 0.102, 0.323), vec3(0.013, 0.025, 0.080), vec3(0.687, 0.279, 0.352), vec3(0.807, 0.776, 0.716), vec3(0.392, 0.188, 0.065), vec3(0.012, 0.012, 0.013));
+const float SHOP_TINT_TOP = 1.7;   // a recoloured surface is at most this many times its new colour
+const float SHOP_CLEAR_Z = 0.16;   // a room without its window display: the floor under that was dark, so the nearest this much shows what lies behind it
+const float SHOP_TOLD_DAY = 1.35;  // by day a real shop's room is brighter than the street in shade
+vec3 shopHex(float c) { c -= 1.0; float r = floor(c / 65536.0), g = floor((c - r * 65536.0) / 256.0); return tr_lin(vec3(r, g, c - r * 65536.0 - g * 256.0) / 255.0); }
+float shopIs(vec3 c, vec3 a, vec3 l, float lo, float hi) { vec3 r = c / (a + 0.015); return 1.0 - smoothstep(lo, hi, length(r / max(max(r.r, max(r.g, r.b)), 1e-4) - l)); }
+vec3 shopDye(vec3 c, float k, vec3 to, vec3 a) { return mix(c, min(c * to / (a + 0.015), to * SHOP_TINT_TOP), k); }
+// c: a pixel of the room's picture, p where it lies in the box, shell: of its walls or what stands against them (else of what stands free)
+vec3 shopTint(vec3 c, vec3 p, float room, int theme, bool shell) {
+  int i = int(room + 0.5) * 2; if (i > 222) return c;
+  vec4 q = shopLooks[i]; int w = theme & 15, f = (theme >> 4) & 7, s = (theme >> 7) & 15;
+  vec3 l = mix(vec3(1.0, 0.86, 0.7), shopHex(shopLooks[i + 1].x), 0.6);
+  float fl = shell ? 1.0 - smoothstep(-0.96, -0.92, p.y) : 0.0, wl = shell ? max(smoothstep(0.94, 0.965, abs(p.x)), smoothstep(0.965, 0.98, p.z)) * (1.0 - fl) * (1.0 - smoothstep(0.93, 0.96, p.y)) : 0.0;
+  float low = q.z > 0.5 ? 1.0 - smoothstep(-0.36, -0.33, p.y) : 0.0; vec3 o = c;
+  if (w > 0) { vec3 a = shopHex(q.x); o = shopDye(o, wl * (1.0 - low) * shopIs(c, a, l, 0.35, 0.6), SHOP_WALLS[w - 1], a); }
+  if (f > 0) { vec3 a = shopHex(q.y); o = shopDye(o, fl * shopIs(c, a, l, 0.35, 0.6), SHOP_FLOORS[f - 1], a); }
+  if (s > 0) {
+    if (low > 0.0 && (theme & 2048) != 0) { vec3 a = shopHex(q.z); o = shopDye(o, wl * low * shopIs(c, a, l, 0.4, 0.65), SHOP_SEATS[s - 1] * 0.6, a); }
+    if (q.w > 0.5) { vec3 a = shopHex(q.w); o = shopDye(o, (1.0 - fl) * (1.0 - wl) * smoothstep(-0.92, -0.88, p.y) * (1.0 - smoothstep(-0.3, -0.25, p.y)) * shopIs(c, a, l, 0.2, 0.4), SHOP_SEATS[s - 1], a); }
+  }
+  return o;
+}
 // The room along a view ray: box in its own units (x, y -1..1, z 0..1), from o at the glass. Linear light: what the lamps give, and in `day` what the window gives,
 // each as the picture stores it; shopLevel says how strong the lamps are.
-vec3 shopRoomRayN(vec3 o, vec3 v, float room, float rid, float lod, int top, out vec3 day) {
+vec3 shopRoomRayN(vec3 o, vec3 v, float room, float rid, float lod, int top, int theme, out vec3 day) {   // theme: the shop's own colours (shopTint), 0 none
   float flip = fract(rid * 29.7) < 0.5 ? -1.0 : 1.0; o.x *= flip; v.x *= flip;
   float sx = v.x > 0.0 ? (1.0 - o.x) / v.x : v.x < 0.0 ? (-1.0 - o.x) / v.x : 1e9;
   float sy = v.y > 0.0 ? (1.0 - o.y) / v.y : v.y < 0.0 ? (-1.0 - o.y) / v.y : 1e9;
@@ -105,15 +132,17 @@ vec3 shopRoomRayN(vec3 o, vec3 v, float room, float rid, float lod, int top, out
       float zc = mix(zp, z, a / (a - b)); vec2 uv = shopUV(o + dir * zc); vec4 q = textureLod(shopAux, vec3(uv, room), alod); float off = zc - shopPart(q.rgb, l);   // where it goes behind the surface, if that is a surface and not an edge
       float zd = clamp(zc - off, zp, z); if (abs(off) > SHOP_HIT) { uv = shopUV(o + dir * zd); q = textureLod(shopAux, vec3(uv, room), alod); if (abs(zd - shopPart(q.rgb, l)) > SHOP_HIT) continue; }
       if (l == 0) { z0 = zd; i = n; break; }
-      vec4 c = textureLod(shopTex, vec3(uv, room * 3.0 + float(l)), lod); vec3 k = tr_lin(c.rgb) * c.a * left; float sh = l == 1 ? q.a : SHOP_SHARE2;
+      vec4 c = textureLod(shopTex, vec3(uv, room * 3.0 + float(l)), lod); vec3 k = tr_lin(c.rgb); if (theme > 0 && l == 1) k = shopTint(k, o + dir * zd, room, theme, false); k *= c.a * left; float sh = l == 1 ? q.a : SHOP_SHARE2;
       lamp += k * (1.0 - sh); day += k * sh; left *= 1.0 - c.a;
     }
     sp = s; zp = z;
   }
-  if (left > 0.02) { vec4 c = textureLod(shopTex, vec3(shopUV(o + dir * z0), room * 3.0), lod); vec3 k = tr_lin(c.rgb) * left; lamp += k * (1.0 - c.a); day += k * c.a; }
+  if (left > 0.02) {
+    vec3 p = o + dir * z0; if (theme >= 4096 && p.z < SHOP_CLEAR_Z) p.z = SHOP_CLEAR_Z + (SHOP_CLEAR_Z - p.z) * 0.5;
+    vec4 c = textureLod(shopTex, vec3(shopUV(p), room * 3.0), lod); vec3 k = tr_lin(c.rgb); if (theme > 0) k = shopTint(k, p, room, theme, true); k *= left; lamp += k * (1.0 - c.a); day += k * c.a; }
   return lamp;
 }
-vec3 shopRoomRay(vec3 o, vec3 v, float room, float rid, float lod, out vec3 day) { return shopRoomRayN(o, v, room, rid, lod, 2, day); }
+vec3 shopRoomRay(vec3 o, vec3 v, float room, float rid, float lod, out vec3 day) { return shopRoomRayN(o, v, room, rid, lod, 2, 0, day); }
 // the room behind this window by its number: x the room (-1: none), y who lights it, z the side (0 middle, 1 and 2 its halves, 3 a hall)
 vec3 shopSlot() {
   int s = int(windowNo() - SLOT_FIRST + 0.5); if (windowNo() < SLOT_FIRST - 0.5 || s >= 80) return vec3(-1.0, 0.0, 0.0);
@@ -196,8 +225,10 @@ vec4 shopInterior(vec3 view, vec3 n, float footH, vec3 pc, out vec3 day) {
 // over its floor (told.z, m); wide: the shop's width (m), rid: its number. Past SHOP_TOLD_FAR the room is its own mean colour.
 const float SHOP_TOLD_FAR = 90.0;
 const float SHOP_TOLD_NIGHT = 1.35;   // these are the street's lamps: brighter than the rooms upstairs
+// (wide carries the shop's colours too: geo/shop_theme.hpp themedWide)
 vec3 shopTold(vec3 view, vec3 n, vec3 told, float wide, float rid, out vec3 day) {
-  float room = floor(told.x - 10.0 + 0.5), k = 1.0 - smoothstep(SHOP_TOLD_FAR * 0.75, SHOP_TOLD_FAR, vDepth), lev = shopLevel(rid) * mix(1.0, SHOP_TOLD_NIGHT, night);
+  int theme = int(floor(wide / 32.0 + 0.001)); wide -= 32.0 * float(theme);
+  float room = floor(told.x - 10.0 + 0.5), k = 1.0 - smoothstep(SHOP_TOLD_FAR * 0.75, SHOP_TOLD_FAR, vDepth), lev = shopLevel(rid) * mix(SHOP_TOLD_DAY, SHOP_TOLD_NIGHT, night);
   vec4 m = textureLod(shopTex, vec3(0.5, 0.55, room * 3.0), 7.0); vec3 lamp = tr_lin(m.rgb) * (1.0 - m.a); day = tr_lin(m.rgb) * m.a;
   if (k > 0.0) {
     vec3 nh, t; shopFrame(n, nh, t);
@@ -207,7 +238,7 @@ vec3 shopTold(vec3 view, vec3 n, vec3 told, float wide, float rid, out vec3 day)
     float hh = SHOP_ROOM_H, dd = shopRoomD(); if (shopHalls.y > 0.5 && room > shopHalls.x - 0.5 && room < shopHalls.x + shopHalls.y - 0.5) { x = told.y * (dot(t, vec3(-nh.z, 0.0, nh.x)) < 0.0 ? -1.0 : 1.0); side = 1.0; w = SHOP_HALL_W; hh = SHOP_HALL_H; dd = SHOP_HALL_D; }   // (a lobby keeps its true size, however small the door one looks through)
     vec3 o = vec3(clamp(x * side / (w * 0.5), -0.99, 0.99), clamp(told.z / hh * 2.0 - 1.0, -0.99, 0.99), 0.0);
     vec3 v = vec3(dot(view, t) * side / (w * 0.5), view.y / (hh * 0.5), max(dot(view, -nh), 0.02) / dd);
-    vec3 d2; vec3 l2 = shopRoomRay(o, v, room, rid, shopLod(), d2); lamp = mix(lamp, l2, k); day = mix(day, d2, k);
+    vec3 d2; vec3 l2 = shopRoomRayN(o, v, room, rid, shopLod(), theme >= 4096 ? 1 : 2, theme, d2); lamp = mix(lamp, l2, k); day = mix(day, d2, k);
   }
   return lamp * lev;
 }
@@ -247,7 +278,7 @@ vec4 shopNumbered(vec3 slot, vec3 view, vec3 n, vec3 pc, float up, float paneM, 
   float x = clamp((dot(vWorld.xz, t.xz) - dot(pc.xz, t.xz)) / hw, -0.49, 0.49), y = clamp((SHOP_SILL + up * paneM) / SHOP_ROOM_H * 2.0 - 1.0, -0.99, 0.99);
   vec3 o = vec3(x + (slot.z < 0.5 ? 0.0 : slot.z < 1.5 ? -SHOP_HALF : SHOP_HALF), y, 0.0);
   vec3 v = vec3(dot(view, t) / hw, view.y / (SHOP_ROOM_H * 0.5), max(dot(view, -nh), 0.02) / shopRoomD());
-  vec3 lamp = shopRoomRayN(o, v, slot.x, rid, lod, 1, day);
+  vec3 lamp = shopRoomRayN(o, v, slot.x, rid, lod, 1, 0, day);
   vec3 w = vec3(x, y, 0.0) + v / v.z * SHOP_WIN_Z; if (fract(rid * 29.7) < 0.5) w.x = -w.x;
   vec4 c = textureLod(shopTex, vec3(shopUV(w), slot.x * 3.0 + 2.0), lod); vec3 kk = tr_lin(c.rgb) * c.a;
   lamp = lamp * (1.0 - c.a) + kk * (1.0 - SHOP_SHARE2); day = day * (1.0 - c.a) + kk * SHOP_SHARE2;

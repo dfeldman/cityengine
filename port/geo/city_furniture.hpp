@@ -317,8 +317,8 @@ inline void furnitureS10S11(City& c, TileBuild& T, FurnitureOut& F) {
       if (!kerbside.onPavement(x, z)) continue;
       const double h = (double)((uint32_t)imul(toInt32(jsRound(x * 7 + z * 13)) ^ toInt32(0x9e3779b9), 0x85ebca6b) % 1000) / 1000;
       // (port) a third have the cast grille, some with its guard; the rest an open bed, planted here and there. San Francisco has beds only
-      const double h2 = (double)((uint32_t)imul(toInt32(jsRound(x * 31 + z * 5)), 0x85ebca6b) % 1000) / 1000; const bool grille = paris && h < 0.40;
-      if (grille || !fine::collecting) { if (paris) placeModel(furniture, treePit(h < 0.16), x, 0.15, z, c.streetBearing(x, z)); continue; }
+      const double h2 = (double)((uint32_t)imul(toInt32(jsRound(x * 31 + z * 5)), 0x85ebca6b) % 1000) / 1000; static const bool old = std::getenv("GP_NOGREENS") != nullptr; const bool grille = paris && h < 0.40;
+      if (grille || old || !fine::collecting) { if (paris) placeModel(furniture, treePit(h < (old ? 0.33 : 0.16)), x, 0.15, z, c.streetBearing(x, z)); continue; }
       placeClosure(furniture, "treeBed", [=](MeshBuilder& o) {
         fine::mark(o, paris ? (h < 0.75 ? fine::BED_STEEL : fine::BED_SETTS) : h < 0.65 ? fine::BED_BRICK : fine::BED_STEEL); const int n = h2 < 0.34 ? 5 + (int)(h2 * 20) : (int)(h2 * 3.4);
         for (int k = 0; k < n; k++) { const double a = h * 40 + k * 2.4, d = 0.34 + 0.16 * std::fmod(h2 * 7 + k * 0.37, 1.0), q = std::fmod(h * 13 + k * 0.61, 1.0); const int g = h2 < 0.34 ? (const int[]){greens::PERIWINKLE, greens::FERN_B, greens::SHRUB_C, greens::PERIWINKLE_B, greens::GAZANIA}[(k + (int)(h * 50)) % 5] : (const int[]){greens::WEED, greens::DANDELION, greens::SORREL, greens::WEED_B}[(int)(q * 3.99)]; const double s = g == greens::FERN_B ? 0.6 : g == greens::GAZANIA ? 2.0 : g == greens::SHRUB_C ? 0.8 : 1.3; greens::put(o, g, std::cos(a) * d, 0.035, std::sin(a) * d, a * 3, s * (0.8 + 0.5 * q), s * (0.8 + 0.5 * q)); }

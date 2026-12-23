@@ -1059,7 +1059,7 @@ struct GroundBuilder {
     try { people.tile(key, tx, tz, out); } catch (const std::exception& e) { out.error += std::string(" people ") + key + ": " + e.what(); }
     try { entertainers.tile(key, tx, tz, out); } catch (const std::exception& e) { out.error += std::string(" entertainers ") + key + ": " + e.what(); }
     LMS("entertainers");
-    try { const size_t n0 = out.parts.size(); signs.tile(key, tx, tz, out); if (out.parts.size() > n0) need(out, SignsBuilder::atlasKey(), SignsBuilder::atlasPath()); for (size_t i = n0; i < out.parts.size(); i++) if (startsWith(out.parts[i].mat, "shopLm:")) { need(out, SignsBuilder::atlasKeyShop(), SignsBuilder::atlasPathShop()); break; } } catch (const std::exception& e) { out.error += std::string(" signs ") + key + ": " + e.what(); }
+    try { const size_t n0 = out.parts.size(); signs.tile(key, tx, tz, out); if (out.parts.size() > n0) need(out, SignsBuilder::atlasKey(), SignsBuilder::atlasPath()); for (size_t i = n0; i < out.parts.size(); i++) if (startsWith(out.parts[i].mat, "shopLm:")) { need(out, SignsBuilder::atlasKeyShop(), SignsBuilder::atlasPathShop()); need(out, SignsBuilder::atlasKeyNear(), SignsBuilder::atlasPathNear()); break; } } catch (const std::exception& e) { out.error += std::string(" signs ") + key + ": " + e.what(); }
     LMS("signs");
     try { const size_t n0 = out.parts.size(); quick.tile(key, out); for (size_t i = n0; i < out.parts.size(); i++) if (out.parts[i].mat == "metroSign") { need(out, "metrosign", "/port/assets/metrosign.png", true); break; } } catch (const std::exception& e) { out.error += std::string(" quickmarks ") + key + ": " + e.what(); }
     LMS("quickmarks");
@@ -1251,7 +1251,7 @@ struct GroundMats {
       look(m);
     } else if (startsWith(p.mat, "shopLm:")) {  // the drawn shopfronts' signs (geo/shop_signs.hpp): the same shader on the landmarks' glyph page, which has more letterings
       m->set_shader(shaderRaw("signs-port", "unshaded, cull_back, depth_draw_opaque, fog_disabled"));
-      m->set_shader_parameter("glyphs", texOf(SignsBuilder::atlasKeyShop())); m->set_shader_parameter("sdf", 10.0f); m->set_shader_parameter("ink", Vector3(1, 1, 1)); m->set_shader_parameter("range", (float)gq::cfg().signRange);
+      m->set_shader_parameter("glyphs", texOf(SignsBuilder::atlasKeyShop())); m->set_shader_parameter("near", texOf(SignsBuilder::atlasKeyNear())); m->set_shader_parameter("sdf", 10.0f); m->set_shader_parameter("ink", Vector3(1, 1, 1)); m->set_shader_parameter("range", (float)gq::cfg().signRange);
       look(m);
     } else if (startsWith(p.mat, "shopSign:")) {  // signs.ts: the board's tint and the lettering's ink (shaders/port/signs-port.gdshaderinc; signs_port.cpp)
       const bool cull = p.mat.back() == 'c';

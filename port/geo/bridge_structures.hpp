@@ -559,6 +559,7 @@ inline Axis alongWays(const Axis& ax, const std::vector<Way>& own) {
 using WetAt = std::function<std::optional<double>(double, double)>;
 
 // bridge-structures.ts:buildStructure
+TUNE(bool, ROUND_VAULTS, true); TUNE(bool, BRIDGE_BEAMS, true);   // (port) seen from below; false: as the TS
 inline void buildStructure(MeshBuilder& out, const PackedBridge& b, const std::vector<XZ>& ring, const std::vector<const PackedEdge*>& edges, Terrain& terrain,
                            const WetAt& wetAt, const Styles& styles, const StructureStyle& waterDefault) {
   const auto longAx = axisOf(ring);
@@ -816,12 +817,21 @@ inline void buildStructure(MeshBuilder& out, const PackedBridge& b, const std::v
       auto d = [&](double ss) -> double { return style.kind == "girder" ? jsMax(under(ss) - 0.5, top(ss) - depthOr24) : top(ss) - 0.95; };
       quad({at(s, -hw, d(s)), at(s1, -hw, d(s1)), at(s1, hw, d(s1)), at(s, hw, d(s))}, {0, -1, 0}, lighter(iron, 0.7));
     }
+    if (BRIDGE_BEAMS) {   // (port) the beams that carry the roadway: across every few metres, and along it
+      const auto d = [&](double ss) -> double { return style.kind == "girder" ? jsMax(under(ss) - 0.5, top(ss) - depthOr24) : top(ss) - 0.95; }; const double D = 0.42, W2 = 0.13; const Rgb c = lighter(iron, 0.8);
+      for (double s = 1.5; s < L - 1; s += 3) { const double y = d(s); quad({at(s - W2, -hw + .1, y - D), at(s + W2, -hw + .1, y - D), at(s + W2, hw - .1, y - D), at(s - W2, hw - .1, y - D)}, {0, -1, 0}, c); for (int e : {-1, 1}) quad({at(s + e * W2 * .4, -hw + .1, y - D), at(s + e * W2 * .4, hw - .1, y - D), at(s + e * W2 * .4, hw - .1, y), at(s + e * W2 * .4, -hw + .1, y)}, {ux * e, 0, uz * e}, c); }
+      const int n = std::max(2, (int)std::lround((2 * hw - 1) / 3.2) + 1); for (int k = 0; k < n; k++) { const double o = -hw + .5 + (2 * hw - 1) * k / (n - 1); for (double s = 0; s < L - 1e-6; s += step * 2) { const double s1 = jsMin(L, s + step * 2), y0 = d(s) - D * .8, y1 = d(s1) - D * .8; quad({at(s, o - W2, y0), at(s1, o - W2, y1), at(s1, o + W2, y1), at(s, o + W2, y0)}, {0, -1, 0}, c); for (int e : {-1, 1}) quad({at(s, o + e * W2 * .4, y0), at(s1, o + e * W2 * .4, y1), at(s1, o + e * W2 * .4, d(s1)), at(s, o + e * W2 * .4, d(s))}, n0(e), c); } }
+    }
   }
   if (style.kind == "stone") {
     for (const Arch& q : arches) {
+      double round_ = 0;
       for (double s = q.a; s < q.b - 1e-6; s += step / 2) {
         const double s1 = jsMin(q.b, s + step / 2);
-        quad({at(s, -hw, intrados(q, s)), at(s1, -hw, intrados(q, s1)), at(s1, hw, intrados(q, s1)), at(s, hw, intrados(q, s))}, {0, -1, 0}, lighter(stone, 0.6));
+        quad({at(s, -hw, intrados(q, s)), at(s1, -hw, intrados(q, s1)), at(s1, hw, intrados(q, s1)), at(s, hw, intrados(q, s))}, {0, -1, 0}, lighter(stone, ROUND_VAULTS ? 0.8 : 0.6));
+        if (ROUND_VAULTS) { const size_t v0 = out.positions.size() / 3 - 4; const double y0 = intrados(q, s), y1 = intrados(q, s1), l = std::hypot(s1 - s, y1 - y0);   // (port) rounded, its stones laid along the curve: shaders/under.gdshaderinc
+          const auto nr = [&](double t) { const double e = 0.05, d = (intrados(q, jsMin(q.b, t + e)) - intrados(q, jsMax(q.a, t - e))) / jsMax(1e-6, jsMin(q.b, t + e) - jsMax(q.a, t - e)), k = std::hypot(1.0, d); return V3{ux * d / k, -1 / k, uz * d / k}; };
+          for (size_t i = 0; i < 4; i++) { const double X = out.positions[(v0 + i) * 3], Z = out.positions[(v0 + i) * 3 + 2]; const V3 A = at(s, 0, 0); const double t = (X - A[0]) * ux + (Z - A[2]) * uz, o = (X - A[0]) * vx + (Z - A[2]) * vz; const bool far_ = t > (s1 - s) / 2; const V3 N = nr(far_ ? s1 : s); out.uvs[(v0 + i) * 2] = 100 + round_ + (far_ ? l : 0); out.uvs[(v0 + i) * 2 + 1] = o + 40; for (int c = 0; c < 3; c++) out.normals[(v0 + i) * 3 + c] = N[c]; } round_ += l; }
       }
     }
   }

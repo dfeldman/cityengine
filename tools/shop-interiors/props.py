@@ -301,7 +301,7 @@ def meat(k, x, y, z, kind=None):
         elif kind == 1: [k.tube('skin', [(-.1, -.06 + .03 * i, .025), (0, -.055 + .03 * i, .025), (.1, -.06 + .03 * i, .025)], .014, 7, H('b5564a'), 1) for i in range(5)]
         elif kind == 2: k.ball('skin', 0, 0, .06, .1, .07, .055, red, 12, .06); [k.box('matte', q - .002, q + .002, -.06, .06, .02, .112, H('efe6d4')) for q in (-.05, 0, .05)]
         else: k.ball('skin', 0, 0, .05, .085, .06, .05, H('e8c49a'), 12, .08); [k.ball('skin', .06, q, .04, .045, .02, .02, H('e8c49a'), 8) for q in (-.045, .045)]
-def salami(k, x, y, z, L=.35): k.tube('satin', [(x, y, z), (x, y, z - .06)], .002, 4, PINE); k.tube('leather', [(x, y, z - .06), (x, y, z - .06 - L)], .032, 9, k.pick([H('6a2a20'), H('a08a7a'), H('8c4a34')]), 0, [.2, .9, 1, 1, .9, .2])
+def salami(k, x, y, z, L=.35): k.tube('satin', [(x, y, z), (x, y, z - .06)], .002, 4, PINE); k.tube('leather', [(x, y, z - .06 - L * q) for q in (0, .06, .3, .7, .94, 1)], .032, 9, k.pick([H('6a2a20'), H('a08a7a'), H('8c4a34')]), 0, [.2, .9, 1, 1, .9, .2])
 def fish(k, x, y, z, L=.3, c=None, rot=0):
     c = k.pick([H('8a98a5'), H('d88a78'), H('5a6a78'), H('c0b8a8')]) if c is None else c
     with k.at(x, y, z, rot): k.ball('gloss', 0, 0, .025, L * .42, L * .1, .03, c, 12); k.quad('satin', (L * .38, -.005, .02), (L * .56, -L * .12, .02), (L * .5, 0, .025), (L * .56, L * .12, .02), c * .7); k.ball('gloss', -L * .33, -L * .04, .042, .006, col=BLACK, seg=6)

@@ -539,6 +539,9 @@ void fragment() {
 #else
       float g = dot(base, vec3(0.333)) / max(dot(mean, vec3(0.333)), 0.02);
 #endif
+#if ASPHALT > 0 || COBBLE > 0
+      g = 1.0;   // (the kerb has its own stone; the street's marks are not on it)
+#endif
       vec3 k = base;
 #if KERB == 1
       float e1 = 0.1600, e2 = e1 + 0.1000, e3 = e2 + 0.4500;
@@ -550,7 +553,12 @@ void fragment() {
       k = mix(k, face, 1.0 - smoothstep(e2 - kfw, e2 + kfw, kd));
       vec3 top = mix(vec3(0.6800, 0.6700, 0.6400) * mix(1.0, g, 0.4), kp.rgb, kp.a);
       top *= 1.0 - smoothstep(e1 - 0.0350 - kfw, e1, kd) * 0.4500;
+      { float jt = fract(along / 1.8288 + 0.5) - 0.5, aw = fwidth(along) / 1.8288; top *= 1.0 - (1.0 - smoothstep(0.004, 0.005 + aw, abs(jt))) * min(1.0, 0.009 / max(aw, 1e-4)) * 0.6; top *= 0.86 + 0.26 * hashc(vec2(floor(along / 1.8288 + 0.5), 31.0 + kside)); }   // poured in lengths of six feet
+      top *= 1.0 - 0.24 * smoothstep(0.45, 0.8, vnoise(vec2(along * 1.7, kd * 5.0 + 3.0)));
       k = mix(k, top, 1.0 - smoothstep(e1 - kfw, e1 + kfw, kd));
+#if ASPHALT > 0 || COBBLE > 0
+      rdOn = 1.0 - kOn * (1.0 - smoothstep(e3 - kfw, e3 + kfw, kd)); { float si = across > 0.0 ? 1.0 : -1.0; rdLean *= rdOn; rdLean.x -= si * 0.55 * (1.0 - rdOn) * smoothstep(e1 - 0.035, e1, kd) * (1.0 - smoothstep(e2 - kfw, e2 + kfw, kd)); rdRough = mix(0.84, rdRough, rdOn); rdAo = mix(1.0, rdAo, rdOn); rdSun = mix(1.0, rdSun, rdOn); rdStone *= rdOn; }
+#endif
 #else
       // Paris: the granite bordure, its face, and the caniveau of granite setts the water runs down
       float e1 = 0.3000, e2 = e1 + 0.0600, e3 = e2 + 0.4200, afw = fwidth(along);
@@ -744,6 +752,9 @@ void fragment() {
     float lv = wetness * (0.34 + 0.75 * puddle); under = smoothstep(-0.10, 0.06, lv - rdHigh) * step(0.02, wetness) * rdOn; m.coat = clamp(wetness * mix(0.14, 1.0, under), 0.0, 1.0);   // the water stands in the joints first
 #endif
     m.ao = rdAo; tr_selfSun = rdSun; vec2 l = rdLean * (1.0 - under); nm = normalize(n + rdU * l.x + rdV * l.y);
+#if KERB > 0
+    if (rdOn < 0.99) tr_lay(KERB == 1 ? M_PAVE_CONC : M_GRANITE_FACE, 0.0, 0.7 * (1.0 - rdOn), 0.4 * (1.0 - rdOn), 0.0, 0.7, vWorld, gx_, gy_, n, m.alb, nm, m.rough);
+#endif
 #if COBBLE > 0
     tr_lay(M_GRANITE_FACE, 0.0, ST_FACE * rdStone, 0.7 * rdStone * (1.0 - under), 0.0, 0.0, vWorld + vec3(rdOff.x, 0.0, rdOff.y) * 9.0, gx_, gy_, n, m.alb, nm, m.rough);
 #else

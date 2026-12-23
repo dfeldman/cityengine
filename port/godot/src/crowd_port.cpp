@@ -52,6 +52,7 @@
 #include "avatarkit/crowd_baked.hpp"
 #include "avatarkit/rider_view.hpp"
 #include "tex_compress.h"
+#include "city_bike.hpp"
 
 using namespace godot;
 
@@ -309,7 +310,7 @@ struct CrowdFleet::Impl {
   struct KitBike { bool ok = false; Node3D* n[7] = {}; BikeModel model; double wheelAngle = 0; } bk;
   // the bike's own lights: a white lamp on the bar, a red one under the saddle: a little box, its lens, and the haze round it seen from in front of the lens
   std::vector<Ref<ShaderMaterial>> bikeLights; float bikeLit = -1;
-  void bikeLight(Node3D* on, const float at[3], bool front) {
+  void bikeLight(Node3D* on, const float at[3], bool front, bool bare = false) {
     static const char* LENS = R"(shader_type spatial;
 render_mode unshaded, cull_disabled;
 uniform float lit = 0.0; uniform float glow = 5.0;
@@ -323,7 +324,7 @@ void vertex() { vec3 n = (MODELVIEW_MATRIX * vec4(NORMAL, 0.0)).xyz, v = (MODELV
 void fragment() { float r = clamp(1.0 - length(UV * 2.0 - 1.0), 0.0, 1.0); ALBEDO = COLOR.rgb * (r * r * r * face * glow * lit); }
 )";
     const float d = front ? 1.f : -1.f, hw = front ? 0.022f : 0.021f, hh = front ? 0.022f : 0.032f, dz = front ? 0.03f : 0.012f, R = front ? (float)LIGHT_HAZE : (float)LIGHT_HAZE * 0.7f; const Color lens = front ? Color(1.f, 0.93f, 0.80f, 1.f) : Color(1.f, 0.04f, 0.02f, 1.f), box(0.02f, 0.02f, 0.022f, 0.f);
-    for (int k = 0; k < 2; k++) {
+    for (int k = bare ? 1 : 0; k < 2; k++) {      // (bare: the bicycle has lamps of its own, only their glow is wanted)
       PackedVector3Array P, N; PackedColorArray C; PackedVector2Array U; PackedInt32Array I;
       auto quad = [&](Vector3 c, Vector3 u, Vector3 v, Vector3 n, Color col) { const int b = (int)P.size(); for (int i = 0; i < 4; i++) { const float a = i == 1 || i == 2 ? 1.f : -1.f, e = i > 1 ? 1.f : -1.f; P.push_back(c + u * a + v * e); N.push_back(n); C.push_back(col); U.push_back(Vector2(a * 0.5f + 0.5f, e * 0.5f + 0.5f)); } for (int q : {0, 1, 2, 0, 2, 3}) I.push_back(b + q); };
       const Vector3 X(1, 0, 0), Y(0, 1, 0), Z(0, 0, 1);
@@ -333,6 +334,13 @@ void fragment() { float r = clamp(1.0 - length(UV * 2.0 - 1.0), 0.0, 1.0); ALBED
       Ref<ArrayMesh> am; am.instantiate(); am->add_surface_from_arrays(Mesh::PRIMITIVE_TRIANGLES, arr); Ref<Shader> sh; sh.instantiate(); sh->set_code(String(k ? HAZE : LENS)); Ref<ShaderMaterial> mt; mt.instantiate(); mt->set_shader(sh); mt->set_shader_parameter("lit", 0.f); mt->set_shader_parameter("glow", (float)(k ? (front ? LAMP_HAZE_GLOW : TAIL_HAZE_GLOW) : front ? LAMP_GLOW : TAIL_GLOW)); am->surface_set_material(0, mt); bikeLights.push_back(mt);
       MeshInstance3D* mi = memnew(MeshInstance3D); mi->set_name(k ? "bikeHaze" : "bikeLamp"); mi->set_mesh(am); mi->set_cast_shadows_setting(GeometryInstance3D::SHADOW_CASTING_SETTING_OFF); mi->set_position(Vector3(at[0], at[1], at[2])); on->add_child(mi);
     }
+  }
+  /** the hire bicycle of the city (geo/city_bike.hpp), at a rider's size */
+  static BikeModel cityBike(bool paris, double size) {
+    namespace cb = geo::citybike; const auto P = cb::build(cb::look(paris)); const auto& B = geo::cast::bicycle(); const float k = (float)size; BikeModel m; m.ownLamps = true; m.wheelRadius = B.wheel * size;
+    for (int n = 0; n < 7; n++) { BikePart b; b.node = n; b.positions = P[(size_t)n].pos; for (float& v : b.positions) v *= k; b.normals = P[(size_t)n].nor; b.colours = P[(size_t)n].col; b.uvs = P[(size_t)n].uv; b.indices = P[(size_t)n].idx; m.parts.push_back(std::move(b)); }
+    const float at[7][3] = {{0, 0, 0}, {0, 0, 0}, {0, B.wheel, B.rear}, {0, B.wheel, B.front}, {0, B.bb.y, B.bb.z}, {-B.pedalX, -B.crank, 0}, {B.pedalX, B.crank, 0}}; for (int n = 0; n < 7; n++) for (int e = 0; e < 3; e++) m.pos[n][e] = at[n][e] * k;
+    const geo::cast::Vec h = cb::onAxis(.62f); for (auto [d, v, s] : {std::tuple{m.steerPivot, h, k}, std::tuple{m.steerAxis, cb::AXIS, 1.f}, std::tuple{m.lampAt, cb::LAMP_AT, k}, std::tuple{m.tailAt, cb::TAIL_AT, k}}) { d[0] = v.x * s; d[1] = v.y * s; d[2] = v.z * s; } m.ok = true; return m;
   }
   void buildBike(const BikeModel& bm) {
     bk.model = bm;
@@ -349,6 +357,7 @@ void fragment() { float r = clamp(1.0 - length(UV * 2.0 - 1.0), 0.0, 1.0); ALBED
     mat->set_flag(BaseMaterial3D::FLAG_SRGB_VERTEX_COLOR, true);   // the kit's colours are display (sRGB) values
     mat->set_cull_mode(BaseMaterial3D::CULL_DISABLED);   // the rider's parent is a handedness flip (city_port.cpp), as for the body
     mat->set_roughness(BIKE_ROUGHNESS); mat->set_metallic(0.f); mat->set_specular(BIKE_SPECULAR);
+    Ref<ShaderMaterial> lacquer; if (bm.ownLamps) if (Ref<Shader> sh = ResourceLoader::get_singleton()->load("res://shaders/port/city-bike.gdshader"); sh.is_valid()) { lacquer.instantiate(); lacquer->set_shader(sh); }
     for (const BikePart& p : bm.parts) {
       const int64_t nv = (int64_t)p.positions.size() / 3;
       PackedVector3Array P, N; PackedColorArray C; PackedInt32Array I;
@@ -356,20 +365,21 @@ void fragment() { float r = clamp(1.0 - length(UV * 2.0 - 1.0), 0.0, 1.0); ALBED
       for (int64_t i = 0; i < nv; i++) {
         P.set(i, Vector3(p.positions[i * 3], p.positions[i * 3 + 1], p.positions[i * 3 + 2]));
         N.set(i, Vector3(p.normals[i * 3], p.normals[i * 3 + 1], p.normals[i * 3 + 2]));
-        C.set(i, Color(p.colours[i * 4], p.colours[i * 4 + 1], p.colours[i * 4 + 2], 1.f));
+        C.set(i, lacquer.is_valid() ? Color(p.colours[i * 4], p.colours[i * 4 + 1], p.colours[i * 4 + 2], p.colours[i * 4 + 3]) : bm.ownLamps ? Color(p.colours[i * 4 + 1], p.colours[i * 4 + 2], p.colours[i * 4 + 3], 1.f) : Color(p.colours[i * 4], p.colours[i * 4 + 1], p.colours[i * 4 + 2], 1.f));
       }
+      PackedVector2Array U; if (lacquer.is_valid()) { U.resize(nv); for (int64_t i = 0; i < nv; i++) U.set(i, Vector2(p.uvs[i * 2], p.uvs[i * 2 + 1])); }
       int32_t* ix = I.ptrw();
       for (size_t t = 0; t < p.indices.size(); t++) ix[t] = (int32_t)p.indices[t];
       Array arr; arr.resize(Mesh::ARRAY_MAX);
-      arr[Mesh::ARRAY_VERTEX] = P; arr[Mesh::ARRAY_NORMAL] = N; arr[Mesh::ARRAY_COLOR] = C; arr[Mesh::ARRAY_INDEX] = I;
+      arr[Mesh::ARRAY_VERTEX] = P; arr[Mesh::ARRAY_NORMAL] = N; arr[Mesh::ARRAY_COLOR] = C; if (U.size()) arr[Mesh::ARRAY_TEX_UV] = U; arr[Mesh::ARRAY_INDEX] = I;
       Ref<ArrayMesh> am; am.instantiate();
       am->add_surface_from_arrays(Mesh::PRIMITIVE_TRIANGLES, arr);
-      am->surface_set_material(0, mat);
+      if (lacquer.is_valid()) { static const float LIFT[7] = {-1, -1, .42f, .42f, .40f, .3f, .3f}; Ref<ShaderMaterial> own; own.instantiate(); own->set_shader(lacquer->get_shader()); own->set_shader_parameter("lift", LIFT[p.node]); am->surface_set_material(0, own); } else am->surface_set_material(0, mat);
       MeshInstance3D* mi = memnew(MeshInstance3D); mi->set_mesh(am);
       mi->set_cast_shadows_setting(GeometryInstance3D::SHADOW_CASTING_SETTING_ON);
       bk.n[p.node]->add_child(mi);
     }
-    bikeLight(bk.n[1], bm.lampAt, true); bikeLight(bk.n[0], bm.tailAt, false); bk.ok = true;
+    bikeLight(bk.n[1], bm.lampAt, true, bm.ownLamps); bikeLight(bk.n[0], bm.tailAt, false, bm.ownLamps); bk.ok = true;
   }
   // bike.ts:157 update(crank, distance) and :171 steer(angle), on the nodes
   void animateBike(double crank, double distance, double steer) {
@@ -654,7 +664,7 @@ void CrowdFleet::dropDinerSeats(long key) { if (I->seatsByTile.erase(key)) I->dD
 void CrowdFleet::castUp() { I->cast = true; }   // people
 void CrowdFleet::riderElsewhere(double size, const double eye[3]) {   // people
   Impl& m = *I; if (!m.riderOk) return; for (int i = 0; i < 3; i++) m.rEye[i] = eye[i]; if (m.rAway) return; m.rAway = true; for (auto* n : m.rb.nodes) n->set_visible(false);
-  if (m.bk.ok) { Node3D* old = m.bk.n[0]; m.riderNode->remove_child(old); memdelete(old); m.bikeLights.clear(); m.bikeLit = -1; const auto& b = geo::cast::bicycle(); const CastBikeFit f{b.bb.y, b.crank, b.pedalX, b.saddle.y, b.saddle.z, b.grip.x, b.grip.y, b.grip.z, b.wheel, b.rear, b.front}; m.buildBike(castBike(f, size, true)); if (m.rb.first) m.bk.n[0]->set_position(Vector3(0, 0, (float)geo::avatarkit::FPV_SHIFT)); if (m.rb.standing) m.bk.n[0]->set_visible(false); }
+  if (m.bk.ok) { Node3D* old = m.bk.n[0]; m.riderNode->remove_child(old); memdelete(old); m.bikeLights.clear(); m.bikeLit = -1; const auto& b = geo::cast::bicycle(); const CastBikeFit f{b.bb.y, b.crank, b.pedalX, b.saddle.y, b.saddle.z, b.grip.x, b.grip.y, b.grip.z, b.wheel, b.rear, b.front}; (void)f; m.buildBike(std::getenv("GP_OLDBIKE") ? castBike(f, size, true) : Impl::cityBike(m.paris, size)); if (m.rb.first) m.bk.n[0]->set_position(Vector3(0, 0, (float)geo::avatarkit::FPV_SHIFT)); if (m.rb.standing) m.bk.n[0]->set_visible(false); }
 }
 void CrowdFleet::dinersElsewhere() { if (I->dAway) return; I->dAway = true; for (auto& v : I->dvars) { v.n = 0; v.mm->set_visible_instance_count(0); } I->dDrawn = 0; }   // people
 int CrowdFleet::dinersPlaced() const { int n = 0; for (const auto& kv : I->seatsByTile) n += (int)kv.second.size(); return n; }

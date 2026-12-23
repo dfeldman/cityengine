@@ -10,7 +10,7 @@ namespace geo {
 namespace fine {
 using moto::P3; using moto::Mat;
 /** what a surface is (furniture.gdshaderinc). TINT, TINT2: the instance's own colours, as painted */
-enum Surface : uint8_t { PAINTED = 0, TINT = 1, TINT2 = 2, WOOD = 3, STEEL = 4, IRON = 5, STONE = 6, PANE = 7, SOIL = 8, LEAF = 9, PLASTIC = 10, SACK = 11, CANE = 12, CLEAR = 13, TINT_IRON = 14, PETAL = 15, NET = 16 };
+enum Surface : uint8_t { PAINTED = 0, TINT = 1, TINT2 = 2, WOOD = 3, STEEL = 4, IRON = 5, STONE = 6, PANE = 7, SOIL = 8, LEAF = 9, PLASTIC = 10, SACK = 11, CANE = 12, CLEAR = 13, TINT_IRON = 14, PETAL = 15, NET = 16, ENAMEL = 17, BRASS_NO = 18, GLOW = 19, CAST = 20, LENS = 21, GALV = 22, LINEMAP = 23, BRUSHED = 24, BOARD = 25, DOOR_PAINT = 26 };
 struct Look { uint8_t surface; float r, g, b; };
 
 struct Piece : moto::Mesh {
@@ -103,7 +103,7 @@ inline void parkChair(Piece& m, const ChairShape& c) {
 /** the Paris double bench: two seats of slats back to back on cast iron, one broad board and a rail for a back between them. The seat ahead is where the TS's is: top .470, front .245, back -.165 */
 inline void parisBench(Piece& m) {
   const Mat iron = m.look(IRON, .075, .10, .085); const double L = .98, mid = -.222; const P3 X{1, 0, 0};
-  const Mat w[3] = {m.look(PAINTED, .13, .27, .19), m.look(PAINTED, .12, .25, .18), m.look(PAINTED, .14, .285, .20)};
+  const Mat w[3] = {m.look(BOARD, .13, .27, .19), m.look(BOARD, .12, .25, .18), m.look(BOARD, .14, .285, .20)};
   for (double s : {1.0, -1.0}) { const double at[4] = {.425, .330, .235, .150}; for (int k = 0; k < 4; k++) m.block({0, .458 - (k == 3 ? .004 : k == 0 ? .003 : 0), mid + s * at[k]}, X, {0, 1, 0}, L, .0125, k == 3 ? .030 : .041, .005, w[k % 3]); }
   m.block({0, .845, mid}, X, {0, 1, 0}, L, .085, .016, .007, w[0]); m.block({0, .650, mid}, X, {0, 1, 0}, L, .040, .014, .006, w[1]);
   for (double x : {-.80, .80}) {
@@ -278,10 +278,10 @@ inline void meter(Piece& m) {
 // ---- shelters: the posters on them are the TS's (affiches), at the same places --------------------------------------------------------------------------------------------
 /** the RATP's shelter by JCDecaux, 3.7 x 1.7 m, open toward +z: round posts, a thin bowed roof, panes on clips, a bench of steel tube */
 inline void parisShelter(Piece& m) {
-  const Mat a = m.look(PAINTED, .16, .17, .18), gl = m.look(CLEAR, .42, .50, .52), fr = m.look(PAINTED, .66, .69, .69), w = m.look(PAINTED, .90, .90, .88), ye = m.look(PAINTED, .93, .74, .06), st = m.look(STEEL, .55, .56, .56), mapq = m.look(PAINTED, .74, .80, .84), un = m.look(PAINTED, .72, .73, .72);
+  const Mat a = m.look(PAINTED, .16, .17, .18), gl = m.look(CLEAR, .42, .50, .52), w = m.look(PAINTED, .90, .90, .88), ye = m.look(PAINTED, .93, .74, .06), st = m.look(STEEL, .55, .56, .56), mapq = m.look(LINEMAP), un = m.look(PAINTED, .72, .73, .72);
   std::vector<P3> r; const int A = m.near() ? 10 : 3; for (int k = 0; k <= A; k++) { const double t = (double)k / A; r.push_back({0, 2.515 + .075 * std::sin(M_PI * (.10 + .75 * t)), -.98 + 1.72 * t}); } for (int k = A; k >= 0; k--) { const double t = (double)k / A; r.push_back({0, r[(size_t)k].y - .012 - .030 * std::sin(M_PI * t), -.98 + 1.72 * t}); } m.slice(r, -1.85, 1.85, {0, 2.53, -.12}, a, a); m.block({0, 2.488, -.12}, 1.76, .004, .70, 0, un);
   m.block({0, 2.655, .715}, 1.40, .115, .020, .008, a); m.block({-.3, 2.68, .737}, .65, .045, .003, 0, w); m.block({.9, 2.66, .737}, .14, .08, .003, 0, ye); for (double x : {-1.78, 0.0, 1.78}) m.tube({{x, 0, -.9}, {x, 2.50, -.9}}, .038, a, 12); for (double x : {-1.78, 1.78}) m.tube({{x, 0, .60}, {x, 2.50, .60}}, .034, a, 12); for (double x : {-1.78, 0.0, 1.78}) if (m.near()) { m.lathe({x, 0, -.9}, {0, 1, 0}, {{0, .075}, {.012, .073}, {.018, .04}}, 14, a, true); m.tube({{x, 2.42, -.88}, {x, 2.50, -.62}}, .014, a, 7); }
-  for (double x : {-.89, .89}) { m.block({x, 1.4, -.93}, .845, 1.0, .005, 0, gl); m.block({x, 1.05, -.937}, .845, .030, .001, 0, fr); if (m.near()) { m.block({x, 1.28, -.937}, .845, .008, .001, 0, fr); for (double dx : {-.82, .82}) for (double y : {.62, 1.4, 2.18}) m.lathe({x + dx, y, -.922}, {0, 0, 1}, {{-.02, .024}, {.008, .024}, {.012, .016}, {.012, 0}}, 10, st, true); } }
+  for (double x : {-.89, .89}) { m.block({x, 1.4, -.93}, .845, 1.0, .005, 0, gl); if (m.near()) { for (double dx : {-.82, .82}) for (double y : {.62, 1.4, 2.18}) m.lathe({x + dx, y, -.922}, {0, 0, 1}, {{-.02, .024}, {.008, .024}, {.012, .016}, {.012, 0}}, 10, st, true); } }
   m.block({-1.78, 1.3, -.15}, .026, .95, .68, .012, a); m.block({-1.752, 1.4, -.15}, .003, .70, .55, 0, w); m.block({-1.748, 1.4, -.15}, .002, .50, .40, 0, mapq); m.block({1.78, 1.45, -.15}, .048, .95, .68, .016, a); m.block({1.78, .30, -.15}, .035, .22, .60, .012, a);
   for (int k = 0; k < (m.near() ? 5 : 2); k++) { const double z = m.near() ? -.785 + k * .062 : -.74 + k * .16; m.tube({{-1.0, .478, z}, {1.2, .478, z}}, m.near() ? .017 : .04, st, 8); } for (double x : {-.7, .9}) { m.tube({{x, 0, -.86}, {x, .38, -.86}, {x, .447, -.79}, {x, .450, -.52}}, .020, a, 8, 4); }
 }
@@ -289,7 +289,7 @@ inline void parisShelter(Piece& m) {
 inline void sfShelter(Piece& m) {
   const Mat d = m.look(PAINTED, .20, .21, .22), red = m.look(PAINTED, .62, .13, .06), gl = m.look(CLEAR, .42, .50, .52), st = m.look(STEEL, .55, .56, .57), w = m.look(PAINTED, .88, .88, .86); const int A = m.near() ? 24 : 6; const auto y = [](double t) { return 2.52 + .075 * std::sin(t * M_PI * 3 + .5); }; for (int e = 0; e < 2; e++) { const uint32_t o = (uint32_t)m.v.size(); for (int k = 0; k <= A; k++) { const double t = (double)k / A, s = .075 * M_PI * 3 * std::cos(t * M_PI * 3 + .5) / 3.9; const P3 n = moto::unit({-s, 1, 0}) * (e ? -1 : 1); for (double z : {-.80, .80}) m.put({-1.95 + 3.9 * t, y(t) + (e ? -.014 : .014), z}, n, red); } for (uint32_t k = 0; k < (uint32_t)A; k++) { const uint32_t q = o + k * 2; m.i.insert(m.i.end(), {q, q + 1, q + 2, q + 1, q + 3, q + 2}); } } for (double z : {-.80, .80}) { std::vector<P3> p; for (int k = 0; k <= A; k++) p.push_back({-1.95 + 3.9 * k / A, y((double)k / A), z}); m.bar(p, {0, 0, 1}, .022, .046, d, 1); }
   for (double x : {-1.85, 1.85}) { const double t = (x + 1.95) / 3.9; m.tube({{x, 0, -.75}, {x, y(t), -.75}}, .036, d, 12); m.tube({{x, y(t) - .03, -.78}, {x, y(t) - .03, .78}}, .024, d, 8); if (m.near()) m.lathe({x, 0, -.75}, {0, 1, 0}, {{0, .075}, {.012, .073}, {.018, .04}}, 14, d, true); } m.tube({{0, 0, -.75}, {0, y(.5), -.75}}, .030, d, 12);
-  for (double x : {-.92, .92}) { m.block({x, 1.3, -.78}, .86, .95, .006, 0, gl); if (m.near()) for (double yy : {.42, 2.18}) for (double dx : {-.82, .82}) m.lathe({x + dx, yy, -.77}, {0, 0, 1}, {{-.02, .022}, {.008, .022}, {.012, 0}}, 10, st, true); } m.block({-1.85, 1.3, -.1}, .006, .95, .60, 0, gl); m.block({1.85, 1.3, -.1}, .055, .95, .60, .018, d); m.block({1.85, .19, -.1}, .035, .19, .45, .01, d); m.block({-.9, 1.6, -.765}, .30, .42, .004, .002, w);
+  for (double x : {-.92, .92}) { m.block({x, 1.3, -.78}, .86, .95, .006, 0, gl); if (m.near()) for (double yy : {.42, 2.18}) for (double dx : {-.82, .82}) m.lathe({x + dx, yy, -.77}, {0, 0, 1}, {{-.02, .022}, {.008, .022}, {.012, 0}}, 10, st, true); } m.block({-1.85, 1.3, -.1}, .006, .95, .60, 0, gl); m.block({1.85, 1.3, -.1}, .055, .95, .60, .018, d); m.block({1.85, .19, -.1}, .035, .19, .45, .01, d); m.block({-.9, 1.6, -.765}, .30, .42, .004, .002, w); m.block({-.9, 1.6, -.7605}, .275, .395, .001, 0, m.look(LINEMAP));
   for (int k = 0; k < 4; k++) m.block({-1.05 + k * .70, .455 , -.55}, .325, .016, .18, .010, st); m.tube({{-1.4, .425, -.55}, {1.4, .425, -.55}}, .022, d, 8); for (double x : {-1.2, 0.0, 1.2}) m.tube({{x, 0, -.60}, {x, .42, -.56}}, .020, d, 8);
 }
 
@@ -316,6 +316,8 @@ inline void cannon(Piece& m) {
 }  // namespace fine
 }  // namespace geo
 #include "furniture_fine2.hpp"
+#include "furniture_fine3.hpp"
+#include "furniture_signals.hpp"
 namespace geo {
 namespace fine {
 inline Piece build(int kind, bool near) {
@@ -329,12 +331,17 @@ inline Piece build(int kind, bool near) {
     case BILLBOARD: billboard(m); break; case HUT: kiosk(m); break; case NEWSSTAND: parisKiosk(m); break; case MORRIS: morris(m); break; case SUCETTE: sucette(m, false); break; case SUCETTE_TALL: sucette(m, true); break; case SENIOR: senior(m); break; case CAFE_SLATE: cafeBoard(m, true); break; case CAFE_PAINTED: cafeBoard(m, false); break;
     case TAP: tap(m); break; case SANISETTE: sanisette(m); break; case TREE_PIT: treePit(m, false); break; case TREE_GUARD: treePit(m, true); break; case BED_STEEL: treeBed(m, 0, .72); break; case BED_SETTS: treeBed(m, 1, .62); break; case BED_BRICK: treeBed(m, 2, .58); break; case GLASS_BELL: glassBell(m); break; case PLAY_TOWER: playTower(m); break; case SWINGS: swings(m, 2); break; case SWINGS3: swings(m, 3); break; case SWINGS4: swings(m, 4); break;
     case CLIMB_NET: climbNet(m); break; case SPRING_RIDER: springRider(m); break; case GOAL: goal(m, 3.66, 2.44, false); break; case HANDBALL: goal(m, 1.5, 2.0, true); break; case RUGBY: rugbyPosts(m); break; case GRIDIRON: gridiron(m); break; case BASKET: basket(m); break; case NET_POST: netPost(m); break;
+    case FRONT_DOOR: frontDoor(m, false); break; case FRONT_DOOR_GLASS: frontDoor(m, true); break; case PORTE: porte(m); break; case DOOR_STEP: doorStep(m); break; case STOOP_IRON: stoop(m, false); break; case STOOP_WOOD: stoop(m, true); break; case LETTER_BOX: letterBox(m); break; case METER_BOX: meterBox(m); break;
+    case METER_HATCH: meterHatch(m); break; case DOOR_PHONE: doorPhone(m); break; case NUMBER_PARIS: number(m, true); break; case NUMBER_SF: number(m, false); break; case SCRAPER: scraper(m); break; case GUARD_IRON: guardStone(m, true); break; case GUARD_STONE: guardStone(m, false); break; case DOWNPIPE: downpipe(m); break;
+    case CELLAR: cellar(m, false); break; case CELLAR_GLASS: cellar(m, true); break; case DOOR_LAMP: doorLamp(m); break; case DOOR_POT: doorPot(m, true); break; case DOOR_BUSH: doorPot(m, false); break; case LAMP_COLUMN: lampColumn(m); break; case LANTERN: parisLantern(m); break;
+    case CABINET_PARIS: utilityBox(m, false); break; case CABINET_SF: utilityBox(m, true); break; case COVER_PARIS: cover(m, false); break; case COVER_SF: cover(m, true); break; case GULLY: gully(m); break; case SIGNAL_PARIS: signalParis(m); break; case SIGNAL_US: signalUs(m, false); break; case SIGNAL_US_MAST: signalUs(m, true); break;
+    case SIGNAL_ARM: signalArm(m); break; case SIGNAL_HEAD: signalHeadHung(m); break; case STEEL_BOLLARD: steelBollard(m); break;
     default: if (kind >= DISH) dish(m, kind - DISH); else if (kind >= PLANTER && kind < FLOWER_BOX) planter(m, kind - PLANTER); else if (kind >= FLOWER_BOX && kind < CAGE_BIN) flowerBox(m, kind - FLOWER_BOX);
   }
   return m;
 }
 inline const char* nameOf(int kind) {
-  static const char* N[KINDS] = {"chair", "armchair", "recliner", "paris bench", "sf bench", "plank bench", "steel bench", "steel bench, back", "stone bench", "bistro chair", "bistro table", "metal chair", "planter 0", "planter 1", "planter 2", "planter 3", "flower box 0", "flower box 1", "flower box 2", "flower box 3", "cage bin", "hoop bin", "sf bin", "la poste", "usps", "horodateur", "meter", "paris shelter", "sf shelter", "potelet", "hydrant", "cannon", "coffee", "wine", "beer", "salad", "steak", "news low", "news tall", "hoop", "bike", "bike step", "bike basket", "bike step basket", "dock", "terminal", "velib terminal", "picnic", "parasol", "triple bin", "poster board", "map kiosk", "billboard", "hut", "newsstand", "morris", "sucette", "sucette tall", "senior", "cafe slate", "cafe painted", "tap", "sanisette", "tree pit", "tree guard", "glass bell", "play tower", "swings 2", "swings 3", "swings 4", "climb net", "spring rider", "goal", "handball", "rugby", "gridiron", "basket", "net post"}; return N[kind];
+  static const char* N[KINDS] = {"chair", "armchair", "recliner", "paris bench", "sf bench", "plank bench", "steel bench", "steel bench, back", "stone bench", "bistro chair", "bistro table", "metal chair", "planter 0", "planter 1", "planter 2", "planter 3", "flower box 0", "flower box 1", "flower box 2", "flower box 3", "cage bin", "hoop bin", "sf bin", "la poste", "usps", "horodateur", "meter", "paris shelter", "sf shelter", "potelet", "hydrant", "cannon", "coffee", "wine", "beer", "salad", "steak", "news low", "news tall", "hoop", "bike", "bike step", "bike basket", "bike step basket", "dock", "terminal", "velib terminal", "picnic", "parasol", "triple bin", "poster board", "map kiosk", "billboard", "hut", "newsstand", "morris", "sucette", "sucette tall", "senior", "cafe slate", "cafe painted", "tap", "sanisette", "tree pit", "tree guard", "glass bell", "play tower", "swings 2", "swings 3", "swings 4", "climb net", "spring rider", "goal", "handball", "rugby", "gridiron", "basket", "net post", "front door", "front door glass", "porte", "door step", "stoop iron", "stoop wood", "letter box", "meter box", "meter hatch", "door phone", "number paris", "number sf", "scraper", "guard iron", "guard stone", "downpipe", "cellar", "cellar glass", "door lamp", "door pot", "door bush", "lamp column", "lantern", "cabinet paris", "cabinet sf", "cover paris", "cover sf", "gully", "signal paris", "signal us", "signal us mast", "signal arm", "signal head", "steel bollard"}; return N[kind];
 }
 }  // namespace fine
 }  // namespace geo

@@ -20,6 +20,7 @@ const float SIGN_SHINE = 1.9;
 uniform vec3 camPos;           // the camera in the TS frame (GroundMats::frame)
 uniform float tileSize = 200.0;
 uniform float range = 2.0;     // signs.ts:399 `range = 2`: tiles from the camera's tile
+uniform sampler2D near : filter_linear_mipmap, repeat_disable;   // the things behind the glass: 8 x 4 cells (assets/signs/near.webp)
 uniform float sdf = 0.0;       // the page holds distances, so many texels from black to white (assets/signs/glyphs-shop.png); 0: coverage
 uniform float cut = 0.0;       // landmarks.ts:2015 signCut(h, cap) metres: > 0 = a landmark sign, UV2 is then its anchor (x, z) in the TS frame and the tile range is not used
 
@@ -75,6 +76,7 @@ float sgLines(vec2 p, float n, float x0, float x1, float rag, float seed) { floa
   float t = 1.0 - smoothstep(0.17 - fw, 0.17 + fw, f); return mix(t * gap, 0.3, clamp(fw * 1.6 - 0.4, 0.0, 1.0)) * step(x0, p.x) * step(p.x, e); }
 vec4 shopPaper(vec2 p, int id, vec3 k, float w) {
   float n = vNum * 97.0; vec3 c = vec3(0.86, 0.84, 0.77), dark = vec3(0.10, 0.09, 0.09); float edge = max(abs(p.x), abs(p.y));
+  if (id == 6) { c = edge > 0.93 || abs(p.x) > 0.965 ? k : vec3(0.88, 0.86, 0.80); return vec4(c, 1.0); }   // (a card: its word is lettered over it)
   if (id > 4) {   // two shelves of boxes, jars and tins: id = 5 + 8 * tenths of a metre
     float m = floor(float(id) / 8.0) * 0.1; vec2 q = vec2((p.x * 0.5 + 0.5) * m, (p.y * 0.5 + 0.5) * 2.0); float r = floor(q.y), x = q.x / 0.075 + r * 3.7 + n, i = floor(x), run = floor(i / (2.0 + floor(3.0 * tr_hash(vec2(floor(i / 5.0), r + n))))), y = fract(q.y), hi = 0.52 + 0.36 * tr_hash(vec2(run, r + 7.0 + n));
     vec3 h = 0.5 + 0.5 * cos(6.2832 * (tr_hash(vec2(run, r + n)) + vec3(0.0, 0.33, 0.67) + k.r)); h = k.b > 0.5 ? mix(vec3(0.84, 0.86, 0.85), h, 0.45) : mix(h, vec3(0.6, 0.35, 0.12), 0.2); float fx = abs(fract(x) - 0.5);
@@ -93,6 +95,23 @@ vec4 shopPaper(vec2 p, int id, vec3 k, float w) {
   if (abs(p.y) > 0.90 && abs(p.x) > 0.62 && id != 3) c = mix(c, vec3(0.80, 0.76, 0.60), 0.7);   // (tape on its corners)
   return vec4(c, 1.0);
 }
+// a neon picture: how far (of the half-width) from the tubes of three colours
+void neonPicture(vec2 p, int id, out vec3 d, out vec3 k0, out vec3 k1, out vec3 k2) {
+  const vec3 RED = vec3(1.0, 0.12, 0.08), BLUE = vec3(0.12, 0.45, 1.0), GREEN = vec3(0.12, 1.0, 0.40), GOLD = vec3(1.0, 0.62, 0.12), PINK = vec3(1.0, 0.18, 0.55), WHITE = vec3(0.80, 0.90, 1.0);
+  d = vec3(9.0); k0 = RED; k1 = GOLD; k2 = BLUE; float ax = abs(p.x);
+  if (id == 0) { d.x = min(sgSeg(vec2(ax, p.y), vec2(0.0, -0.8), vec2(0.62, 0.5)), 9.0); d.y = abs(length((p - vec2(0.0, 0.42)) * vec2(1.0, 2.6)) - 0.66) + 9.0 * step(p.y, 0.40); d.x = min(d.x, min(abs(length(p - vec2(-0.16, 0.2)) - 0.10), abs(length(p - vec2(0.12, -0.12)) - 0.09))); k1 = GOLD; }
+  else if (id == 1) { d.x = min(sgSeg(p, vec2(-0.55, 0.12), vec2(0.35, 0.12)), min(sgSeg(p, vec2(-0.55, 0.12), vec2(-0.42, -0.5)), min(sgSeg(p, vec2(0.35, 0.12), vec2(0.22, -0.5)), sgSeg(p, vec2(-0.42, -0.5), vec2(0.22, -0.5))))); d.x = min(d.x, abs(length(p - vec2(0.42, -0.14)) - 0.2) + 9.0 * step(p.x, 0.32)); d.x = min(d.x, sgSeg(p, vec2(-0.7, -0.68), vec2(0.5, -0.68)));
+    float s = 9.0; for (float i = 0.0; i < 3.0; i++) s = min(s, abs(p.x + 0.36 - i * 0.26 - 0.06 * sin(p.y * 10.0)) + 9.0 * step(0.26, abs(p.y - 0.55))); d.z = s; k0 = GOLD; k2 = BLUE; }
+  else if (id == 2) { d.x = min(abs(length(p - vec2(0.0, -0.35)) - 0.85) + 9.0 * step(p.y, -0.35), abs(length(p - vec2(0.0, -0.6)) - 0.45) + 9.0 * step(p.y, -0.42)); d.x = min(d.x, sgSeg(vec2(ax, p.y), vec2(0.44, -0.44), vec2(0.85, -0.38))); d.x = min(d.x, min(sgSeg(vec2(ax, p.y), vec2(0.18, -0.15), vec2(0.26, 0.44)), sgSeg(vec2(ax, p.y), vec2(0.38, -0.32), vec2(0.68, 0.14)))); k0 = GOLD; }
+  else if (id == 3) { vec2 q = p - vec2(0.0, 0.28); d.x = abs(length(q) - 0.34 - 0.2 * abs(cos(atan(q.y, q.x) * 2.5))) * 0.8; d.y = abs(length(q) - 0.12); d.z = min(sgSeg(p, vec2(0.0, -0.22), vec2(0.0, -0.95)), sgSeg(p, vec2(0.0, -0.75), vec2(0.36, -0.5))); k0 = PINK; k2 = GREEN; }
+  else if (id == 4) { d.x = min(sgSeg(p, vec2(-0.45, 0.85), vec2(0.24, -0.32)), sgSeg(p, vec2(0.45, 0.85), vec2(-0.24, -0.32))); d.z = abs(length(vec2(ax - 0.38, p.y + 0.56)) - 0.24); k0 = WHITE; k2 = RED; }
+  else if (id == 5) { vec2 q = p - vec2(0.0, 0.3); d.x = abs(length(q * vec2(1.0, 0.8)) - 0.44) + 9.0 * step(0.28, q.y); d.x = min(d.x, min(sgSeg(p, vec2(0.0, -0.26), vec2(0.0, -0.85)), sgSeg(p, vec2(-0.32, -0.85), vec2(0.32, -0.85)))); d.x = min(d.x, sgSeg(p, vec2(-0.37, 0.58), vec2(0.37, 0.58))); d.y = sgSeg(p, vec2(-0.40, 0.24), vec2(0.40, 0.24)); k0 = WHITE; k1 = PINK; }
+  else if (id == 6) { d.x = abs(length((p + vec2(0.15, 0.0)) * vec2(1.0, 1.9)) - 0.66) * 0.7; d.x = min(d.x, min(sgSeg(vec2(p.x, abs(p.y)), vec2(0.50, 0.03), vec2(0.90, 0.38)), sgSeg(vec2(p.x, abs(p.y)), vec2(0.90, 0.38), vec2(0.80, 0.0)))); d.y = abs(length(p - vec2(-0.5, 0.08)) - 0.05); k0 = BLUE; }
+  else if (id == 9) { d.x = abs(length(p) - 0.74) + 9.0 * step(0.0, p.y); d.x = min(d.x, min(sgSeg(p, vec2(-0.78, 0.0), vec2(0.78, 0.0)), sgSeg(p, vec2(-0.28, -0.82), vec2(0.28, -0.82)))); d.y = min(sgSeg(p, vec2(0.0, 0.1), vec2(0.72, 0.85)), sgSeg(p, vec2(0.2, 0.1), vec2(0.90, 0.72))); k0 = GREEN; k1 = RED;
+    float s = 9.0; for (float i = 0.0; i < 2.0; i++) s = min(s, abs(p.x + 0.52 - i * 0.26 - 0.06 * sin(p.y * 10.0)) + 9.0 * step(0.27, abs(p.y - 0.48))); d.z = s; k2 = BLUE; }
+  else if (id == 12) { d.x = min(sgSeg(p, vec2(-0.75, 0.4), vec2(-0.55, -0.15)), min(sgSeg(p, vec2(-0.55, -0.15), vec2(0.35, -0.42)), min(sgSeg(p, vec2(0.35, -0.42), vec2(0.85, -0.45)), sgSeg(p, vec2(-0.75, 0.4), vec2(0.75, -0.25))))); d.x = min(d.x, sgSeg(p, vec2(-0.72, 0.3), vec2(-0.66, -0.5))); k0 = PINK; }
+  else { d.x = min(sgSeg(vec2(ax, p.y), vec2(0.0, -0.75), vec2(0.75, 0.2)), min(sgSeg(vec2(ax, p.y), vec2(0.75, 0.2), vec2(0.42, 0.55)), sgSeg(vec2(ax, p.y), vec2(0.42, 0.55), vec2(0.0, 0.55)))); d.y = min(sgSeg(vec2(ax, p.y), vec2(0.0, 0.2), vec2(0.75, 0.2)), sgSeg(vec2(ax, p.y), vec2(0.0, -0.75), vec2(0.26, 0.2))); k0 = BLUE; k1 = WHITE; }
+}
 vec3 signNormal() { vec3 c = cross(dFdy(tW), dFdx(tW)); float l = dot(c, c); c = l > 1e-24 ? c * inversesqrt(l) : normalize(tr_eye - tW); return dot(c, tr_eye - tW) < 0.0 ? -c : c; }   // (before any discard: past one the neighbours it is worked out from may be gone, and it was no number at all: black specks in the letters, a smear round the sign)
 vec3 shopSignLit(vec3 fn) {
   // far off a tube is thinner than a pixel and would break into sparks as one rides: it fades, and the board behind takes over its light, evenly. far: 0 near .. 1 (a pixel is 4 cm wide, about 70 m)
@@ -105,11 +124,25 @@ vec3 shopSignLit(vec3 fn) {
     float w = max(fwidth(vUV.x), fwidth(vUV.y)); vec4 q = mode == 9.0 ? shopPicture(vUV, int(c + 0.5), vTint, w * 1.2) : shopPaper(vUV, int(c + 0.5), vTint, w); if (q.a < 0.5) discard;
     return tr_lit(tr_mat(tr_lin(q.rgb), 0.5), tW, fn, fn, v) + tr_lin(q.rgb) * tr_unexpose * (0.05 + 0.10 * night);   // (the shop's own light comes through it a little)
   }
+  if (mode == 13.0) {   // a thing standing behind the glass: c = its cell + 32 * size (20ths of a metre) + 2048 * depth (20ths) + 65536 if it hangs; vUV: metres from its foot's middle, on the pane
+    float hangs = step(65535.5, c); c -= hangs * 65536.0; float dep = floor(c / 2048.0) / 20.0; c = mod(c, 2048.0); float size = floor(c / 32.0) / 20.0, id = mod(c, 32.0);
+    vec3 u = normalize(vec3(-fn.z, 0.0, fn.x)); vec2 q = vUV + dep * vec2(dot(-v, u), -v.y) / max(dot(v, fn), 0.12); q = vec2(q.x / size + 0.5, q.y / size); vec2 gx = dFdx(q), gy = dFdy(q);
+    if (hangs > 0.5) q.y = min(q.y, 0.985); if (q.x < 0.0 || q.x > 1.0 || q.y < 0.0 || q.y > 1.0 || length(tW - tr_eye) > 48.0) discard;
+    vec2 cs = 0.9375 / vec2(8.0, 4.0); vec4 k = textureGrad(near, (vec2(mod(id, 8.0), floor(id / 8.0)) + 0.03125 + 0.9375 * vec2(q.x, 1.0 - q.y)) / vec2(8.0, 4.0), gx * cs * vec2(1.0, -1.0), gy * cs * vec2(1.0, -1.0)); if (k.a < 0.5) discard;
+    float rid = (vNum - 0.001) / 0.998, lamp = mix(fract(rid * 13.3) < 0.08 ? 0.05 : 0.60, rid < 0.7 ? 0.75 : 0.05, night); vec3 a = tr_lin(k.rgb);
+    vec3 l = a * (tr_unexpose * lamp * vec3(1.0, 0.93, 0.82) + tr_ambient(tW, fn) * 1.3 * (1.0 - 0.8 * night)); if (id > 20.5 && id < 23.5) l += a * tr_unexpose * lamp * 1.6 * smoothstep(0.80, 0.95, dot(a, vec3(0.3333))) * vec3(1.0, 0.82, 0.58);
+    return tr_pane(tW, fn, fn, v, l, vec3(1.0), 0.05);
+  }
   float shut = mode > 10.5 && vNum > 0.7 ? night : 0.0;   // (a shop that has closed for the night switches it off: SHOP_OPEN_NIGHT)
   if (mode == 11.0) {   // OPEN: a tube round a dark plate. c: how much wider than high, in eighths
     vec2 p = vUV * vec2(c / 8.0, 1.0), h = vec2(c / 8.0, 1.0) - 0.62; float d = length(max(abs(p) - h, 0.0)) - 0.42, w = fwidth(p.y) * 1.2; if (d > 0.18) discard;
     float tube = smoothstep(0.10 + w, 0.10 - w, abs(d)), glow = exp(-abs(d) * 5.0); vec3 col = tr_lin(vTint);
     return vec3(0.004) + (1.0 - shut) * tr_unexpose * (col * glow * 0.22 + mix(mix(col, vec3(1.0), 0.25 * smoothstep(0.06, 0.0, abs(d))) * tube * 1.3, col * 0.30, far));
+  }
+  if (mode == 14.0) {   // a picture in tubes
+    vec3 d, k0, k1, k2; neonPicture(vUV * 1.06, int(c + 0.5), d, k0, k1, k2); float w = max(fwidth(vUV.x), fwidth(vUV.y)) * 1.2, m = min(d.x, min(d.y, d.z)); if (m > 0.10) discard;
+    vec3 o = vec3(0.0); o += tr_lin(k0) * (smoothstep(0.036 + w, 0.036 - w, d.x) * 1.5 + exp(-d.x * 26.0) * 0.35); o += tr_lin(k1) * (smoothstep(0.036 + w, 0.036 - w, d.y) * 1.5 + exp(-d.y * 26.0) * 0.35); o += tr_lin(k2) * (smoothstep(0.036 + w, 0.036 - w, d.z) * 1.5 + exp(-d.z * 26.0) * 0.35);
+    o += vec3(0.30) * smoothstep(0.018, 0.0, m) * (1.0 - far); vec3 mean = tr_lin(d.x < min(d.y, d.z) ? k0 : d.y < d.z ? k1 : k2) * 0.45; return vec3(0.003) + (1.0 - shut) * tr_unexpose * mix(o, mean, far);
   }
   float t = 1.0, vv = 1.0;
   if (word) { float px = length(fwidth(vUV) * vec2(textureSize(glyphs, 0))), w = clamp(px * 0.4, 0.14, 0.5); vv = texture(glyphs, vUV).r; t = sdf > 0.5 ? clamp((vv - 0.5) * sdf / max(px * 0.75, 0.35) + 0.5, 0.0, 1.0) : smoothstep(0.5 - w, 0.5 + w, vv); if (t < (c > 0.5 ? 0.03 : 0.5)) discard; }   // (cut out: a letter's box laid the board's colour over its neighbour)

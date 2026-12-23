@@ -40,6 +40,7 @@ inline void addPart(tr::TileRaster& r, const gp::Part& p) {
   if (!p.mm.is_valid() || !p.mesh.is_valid()) return;   // repeated street furniture (ground_port.h splitInstances): one mesh, many places
   const int stride = p.mm->stride();
   for (const godot::Surface& s : p.mesh->surfaces) {
+    if (p.mat == "furniture" && &s != &p.mesh->surfaces[0]) break;   // (clear glass lets the light by)
     if (s.vb.empty() || s.ib.empty()) continue;
     std::vector<float> P((size_t)s.nv * 3), C; std::vector<uint32_t> I((size_t)s.ni); const int co = s.off[godot::Surface::COL]; if (co >= 0) C.resize((size_t)s.nv * 4);
     for (int64_t i = 0; i < s.nv; i++) { std::memcpy(&P[(size_t)i * 3], &s.vb[(size_t)(i * s.stride)], 12); if (co >= 0) for (int k = 0; k < 4; k++) C[(size_t)i * 4 + k] = s.vb[(size_t)(i * s.stride + co + k)] / 255.f; }

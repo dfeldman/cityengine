@@ -131,6 +131,8 @@ def cafe(k, v, paris):
         for x, y in ((-1.4, 2.2), (-1.4, 3.6), (.4, 3.9), (1.5, 3.9), (1.2, 2.2)): pendant(k, x, y, 2.3, ['globe', 'globe', 'dome', 'cone', 'paper'][v], [0, 0, H('c8752a'), BRASS, 0][v], 24)
     with k.on(2):
         for x in (-1.5, 0, 1.5): table(k, x, .6, .3); chair(k, x - .55, .6, -90, 'rattan' if paris else 'bentwood', OAK, [H('8a2f2a'), H('3a6a5a'), H('c9a24a'), H('274038'), WHITE][v]); cup(k, x + .06, .55, .73) if x else plant(k, x, .6, .73, .2)
+def _foot(k, x, y):   # a table's one leg
+    with k.at(x, y): k.cyl('satin', .04, 0, .7, 10, IRON); k.cyl('satin', .2, 0, .02, 16, IRON)
 def restaurant(k, v, paris):
     st = [dict(floor='herring', fc=OAK, wall=('paint', H('e4d6b8')), dado=('wood', CHERRY), rose=True), dict(floor='planks', fc=WALNUT, wall=('paint', H('274038')), panels=H('1e322c'), dado=('satin', H('1c2e28'))), dict(floor='planks', fc=OAK, wall=('stone', WHITE), dado=None, beams=WALNUT, cornice=False), dict(floor='concrete', fc=H('a8a49c'), wall=('paint', H('d8cfc0')), cornice=False), dict(floor='checker', fc=WHITE, wall=('paint', H('8c1f1c')), dado=('wood', EBONY)), dict(floor='terrazzo', fc=WHITE, wall=('paint', H('c98a6a')), dado=('square', H('c96a4a')), cornice=False)][v]
     shell(k, **st); wc = [CHERRY, EBONY, WALNUT, OAK, EBONY, OAK][v]; sc = [H('6a1f1c'), H('8a5a2a'), H('5a4030'), H('b8a890'), H('5a1512'), H('3a6a5a')][v]
@@ -150,7 +152,7 @@ def restaurant(k, v, paris):
         for i, y in enumerate((1.55, 2.65, 3.75)):
             for x in (-1.5, .1, 1.55) if v in (0, 4) else (-1.5, .2, 1.6) if i != 2 or v > 1 else (-1.5,):
                 bigtable(k, x, y, .72, .72, .74, wc) if not cloth else None
-                if cloth: k.rbox('fabric', x - .37, x + .37, y - .37, y + .37, .5 if v != 1 else .7, .755, .012, WHITE); k.cyl('satin', .04, 0, .7, 10, IRON); k.cyl('satin', .2, 0, .02, 16, IRON)
+                if cloth: k.rbox('fabric', x - .37, x + .37, y - .37, y + .37, .5 if v != 1 else .7, .755, .012, WHITE); _foot(k, x, y)
                 for sg in (-1, 1): 
                     with k.at(x, y + sg * .22, .756, 180 if sg > 0 else 0): setting(k, 0, 0, 0)
                     glassw(k, x + .24, y + sg * .1, .756)
@@ -273,18 +275,43 @@ def caviste(k, v, paris):
     with k.on(2): 
         for i, x in enumerate(np.linspace(-1.9, 1.9, 5)):
             h = [.6, .3, .8, .3, .5][i]; k.box('wood', x - .32, x + .32, .15, .7, 0, h, PINE if i % 2 else wc); [bottle(k, x - .22 + .11 * a, .3 + .16 * b, h, k.pick(GLASSC)) for a in range(5) for b in range(2)]
+def checked(k, x, y, w, z, c, n=8):   # a checked cloth on a table's top, hanging a hand's breadth
+    k.rbox('fabric', x - w / 2, x + w / 2, y - w / 2, y + w / 2, z - .16, z, .012, WHITE); a = w / n
+    for i in range(n):
+        for j in range(n):
+            if i % 2 or j % 2: k.quad('fabric', *[(x - w / 2 + (i + p) * a, y - w / 2 + (j + q) * a, z + .002) for p, q in ((0, 0), (1, 0), (1, 1), (0, 1))], c if i % 2 and j % 2 else np.sqrt(c * WHITE))
+        if i % 2:
+            for sg in (-1, 1): k.box('fabric', x - w / 2 + i * a, x - w / 2 + (i + 1) * a, y + sg * w / 2 - .003, y + sg * w / 2 + .003, z - .15, z - .01, c)
+def italian(k, v, paris):   # v 0 a trattoria: ochre walls, terracotta floor, checked cloths; 1 white tiles, green benches, marble tables
+    shell(k, 'square' if v == 0 else 'hex', H('b8653e') if v == 0 else WHITE, ('paint', H('d9a04e')) if v == 0 else ('metro', WHITE), ('wood', H('2f4a34')) if v == 0 else None, cornice=v == 0, beams=WALNUT if v == 0 else None); wc = WALNUT if v == 0 else OAK
+    with k.at(-1.1, k.D): k.ball('stone', 0, 0, 1.25, .95, .7, .95, WHITE, 26); k.box('stone', -1.0, 1.0, -.6, .1, 0, 1.0, WHITE); k.box('matte', -.36, .36, -.76, -.68, 1.12, 1.45, BLACK); k.box('neon', -.2, .2, -.775, -.76, 1.13, 1.21, np.array([1, .35, .06])); k.light(0, -.95, 1.3, 16, .3, [1, .4, .1])
+    with k.at(1.2, k.D): shelves_at(k, 0, 1.9, 2.5, wc, [bottles, cans, jars]); k.box('wood', -.95, .95, -.5, -.3, 0, 1.0, wc)
+    with k.wall('L', 3): banquette(k, 4.8, H('8c1f1c') if v == 0 else H('2a5a40'), 1.0, wc); [picture(k, q, 1.45, .6, .75) for q in (-1.5, -.5, .5, 1.5)]
+    with k.wall('R', -3): boards(k, 3.6, [1.5, 2.0], .24, wc, fill=[jars, cans, lambda *a: bottles(*a)]); board(k, 0, .9, 1.0, .5) if v else None
+    with k.on(1):
+        k.tube('steel', [(-2.2, 4.9, 2.5), (.2, 4.9, 2.5)], .015, 8, IRON); [salami(k, x, 4.9, 2.5, k.rnd(.25, .5)) for x in np.linspace(-2.1, .1, 11)]
+        for y in (1.75, 2.95, 4.0):
+            for x in (-1.5, .15, 1.6) if y < 3.5 else (-1.5, 1.6):
+                if v == 0: checked(k, x, y, .74, .755, H('b8241c')); _foot(k, x, y)
+                else: bigtable(k, x, y, .72, .7, .74, WHITE, 0, IRON)
+                for sg in (-1, 1): 
+                    chair(k, x, y + sg * .58, 0 if sg > 0 else 180, 'wood' if v == 0 else 'bentwood', wc if v == 0 else EBONY, H('b8a07a') if v == 0 else None)
+                    with k.at(x, y + sg * .2, .757, 180 if sg > 0 else 0): setting(k, 0, 0, 0)
+                bottle(k, x + .24, y + .02, .757, GLASSC[0]); glassw(k, x - .24, y + .06, .757)
+        [pendant(k, x, y, 2.15, 'dome', H('2f4a34') if v == 0 else BLACK, 24) for x, y in ((-1.5, 2.3), (.15, 2.3), (1.6, 2.3), (-1.5, 3.9), (1.6, 3.9))]
+    with k.on(2): stage(k, .45, .5, wc); [(bottle(k, x, .3, .45, GLASSC[0]), plant(k, x + .35, .3, .45, .35)) for x in (-2.0, -1.1, 1.0, 1.9)]
 def boucher(k, v, paris):
-    shell(k, 'square', H('d8d2c8') if v == 0 else H('b8c4c8'), ('metro', WHITE) if v == 0 else ('square', H('c8dce4')), cornice=False); fishy = v == 1; red = H('8c1f1c') if v == 0 else H('24506a')
+    shell(k, 'checker' if v == 2 else 'square', [H('d8d2c8'), H('b8c4c8'), WHITE][v], [('metro', WHITE), ('square', H('c8dce4')), ('square', H('3f6a54'))][v], cornice=False); fishy = v == 1; red = [H('8c1f1c'), H('24506a'), H('1c3428')][v]; wc = WALNUT if v == 2 else WHITE; wm = 'wood' if v == 2 else 'gloss'   # v 0 white tiles and red, 1 the fishmonger, 2 green tiles, wood and brass
     with k.at(0, k.D):
         k.box('gloss', -2.5, 2.5, -.04, 0, 2.55, 2.9, red); k.tube('steel', [(-2.3, -.3, 2.4), (2.3, -.3, 2.4)], .02, 8, STEEL)
         if not fishy: [salami(k, x, -.3, 2.4, k.rnd(.25, .5)) for x in np.linspace(-2.2, .3, 16)]; [k.ball('skin', x, -.3, 1.95, .13, .1, .3, H('b5564a'), 14, .06) for x in (.8, 1.3, 1.8)]
         else: [picture(k, x, 1.4, .8, .6) for x in (-1.5, 0, 1.5)]
-        k.box('steel', -2.3, 2.3, -.5, 0, .86, .92, STEEL); k.box('gloss', -2.3, 2.3, -.48, 0, 0, .86, WHITE)
-    with k.wall('L', 3): boards(k, 2.6, [1.4, 1.9], .24, WHITE, 'satin', [jars, bottles]); 
+        k.box('steel', -2.3, 2.3, -.5, 0, .86, .92, STEEL); k.box(wm, -2.3, 2.3, -.48, 0, 0, .86, wc)
+    with k.wall('L', 3): boards(k, 2.6, [1.4, 1.9], .24, wc, 'wood' if v == 2 else 'satin', [jars, bottles]); 
     with k.wall('R', -3): board(k, 0, 1.3, 1.2, 1.1)
     with k.on(1):
         with k.at(0, 3.5):
-            if not fishy: vitrine(k, 4.4, 1.2, .9, [rows(lambda k, x, y, z: meat(k, x, y, z), .28, .24), rows(lambda k, x, y, z: meat(k, x, y, z), .28, .22)], .5, WHITE, 'gloss', 2, True, True); till(k, 1.7, -.3, 1.225); k.lathe
+            if not fishy: vitrine(k, 4.4, 1.2, .9, [rows(lambda k, x, y, z: meat(k, x, y, z), .28, .24), rows(lambda k, x, y, z: meat(k, x, y, z), .28, .22)], .5, wc, wm, 2, True, True); till(k, 1.7, -.3, 1.225); k.lathe
             else:   # a sloping bed of ice
                 k.box('gloss', -2.2, 2.2, -1.1, 0, 0, .7, WHITE); k.quad('ice', (-2.2, -1.1, .72), (2.2, -1.1, .72), (2.2, 0, 1.0), (-2.2, 0, 1.0), H('e8f2f6'))
                 for i in range(12):
@@ -569,7 +596,7 @@ def pizza(k, v, paris):
     with k.wall('R', -3): boards(k, 3.4, [1.5, 1.95], .25, WALNUT, fill=[cans, bottles])
     with k.on(1):
         with k.at(.4, 4.5): vitrine(k, 2.6, 1.2, .7, [rows(lambda k, x, y, z: [k.at(x, y, z).__enter__(), k.cyl('crust', .17, 0, .015, 24), k.cyl('skin', .15, .015, .02, 24, H('d8602a')), [k.cyl('satin', .001, 0, .001, 3)] and [k.ball('satin', k.rnd(-.1, .1), k.rnd(-.1, .1), .02, .02, .02, .006, k.pick([H('b8241c'), WHITE, H('3a7a2a')]), 7) for _ in range(9)], k.T.pop()], .38, .4)], .6, WALNUT if v == 0 else WHITE, 'wood' if v == 0 else 'metro', 1); till(k, 1.0, -.3, 1.225)
-        for x, y in ((-1.5, 1.7), (.2, 1.8), (1.6, 1.8), (-1.5, 3.1)): bigtable(k, x, y, .8, .75, .74, OAK, 0, IRON) if v else (k.rbox('fabric', x - .4, x + .4, y - .38, y + .38, .6, .755, .012, H('b8241c')), k.cyl('satin', .04, 0, .7, 10, IRON)); [chair(k, x, y + s * .58, 0 if s > 0 else 180, 'bentwood' if v == 0 else 'metal', WALNUT if v == 0 else H('c0392b')) for s in (-1, 1)]; bottle(k, x + .1, y, .755, GLASSC[0])
+        for x, y in ((-1.5, 1.7), (.2, 1.8), (1.6, 1.8), (-1.5, 3.1)): bigtable(k, x, y, .8, .75, .74, OAK, 0, IRON) if v else (k.rbox('fabric', x - .4, x + .4, y - .38, y + .38, .6, .755, .012, H('b8241c')), _foot(k, x, y)); [chair(k, x, y + s * .58, 0 if s > 0 else 180, 'bentwood' if v == 0 else 'metal', WALNUT if v == 0 else H('c0392b')) for s in (-1, 1)]; bottle(k, x + .1, y, .755, GLASSC[0])
         [pendant(k, x, y, 2.35, 'dome', [H('b8241c'), BLACK][v], 30) for x, y in ((-1.5, 2.3), (.2, 2.2), (1.6, 2.2), (0, 4))]
     with k.on(2): [plant(k, x, .4, 0, .9, None, 1) for x in (-2.1, 2.1)]; [table(k, x, .55, .28) for x in (-.9, .9)]; [chair(k, x, .95, 0, 'bentwood', WALNUT) for x in (-.9, .9)]
 def boba(k, v, paris):
@@ -673,10 +700,10 @@ P, S = [], []
 def add(l, kind, fn, layouts, seed):
     for v in layouts: l.append((f'{kind}{sum(1 for r in l if r[1] == kind)}', kind, fn, v, seed * 97 + v * 13 + 5))
 for i, (kind, fn, vs) in enumerate((('boulangerie', boulangerie, (0, 1, 2, 3)), ('patisserie', patisserie, (0, 1, 2)), ('cafe', cafe, (0, 1, 2, 3)), ('coffee', cafe, (4,)), ('bar', bar, (0, 1)), ('restaurant', restaurant, (0, 1, 2, 3, 4, 5)), ('asian', asian, (0, 1, 2)), ('grocer', epicerie, (0, 1, 2)), ('supermarket', supermarket, (0, 1)),
-    ('cheese', fromager, (0, 1)), ('wine', caviste, (0, 1, 2)), ('butcher', boucher, (0,)), ('fish', boucher, (1,)), ('florist', fleuriste, (0, 1, 2)), ('books', librairie, (0, 1, 2)), ('clothes', clothes, (0, 1, 2, 3)), ('shoes', shoeshop, (0, 2)), ('jewels', bijou, (0, 1)), ('optician', opticien, (0, 1)), ('pharmacy', pharmacie, (0, 1, 2)), ('hair', coiffeur, (0, 1, 2)),
-    ('agency', office, (0, 1, 2)), ('tabac', tabac, (0,)), ('hardware', hardware, (0,)), ('phone', phoneshop, (0,)), ('gallery', galerie, (0, 1, 2)), ('laundry', laundry, (0,)), ('gifts', concept, (0, 2, 3)), ('toys', toys, (0,)), ('desks', office, (3,)), ('lobby', lobby, (0,)), ('mall', mall, (0,)), ('kitchen', kitchen, (0,)), ('living', salon, (0, 2)), ('bedroom', bedroom, (0,)))): add(P, kind, fn, vs, i + 1)
+    ('cheese', fromager, (0, 1)), ('wine', caviste, (0, 1, 2)), ('butcher', boucher, (0, 2)), ('fish', boucher, (1,)), ('florist', fleuriste, (0, 1, 2)), ('books', librairie, (0, 1, 2)), ('clothes', clothes, (0, 1, 2, 3)), ('shoes', shoeshop, (0, 2)), ('jewels', bijou, (0, 1)), ('optician', opticien, (0, 1)), ('pharmacy', pharmacie, (0, 1, 2)), ('hair', coiffeur, (0, 1, 2)),
+    ('agency', office, (0, 1, 2)), ('tabac', tabac, (0,)), ('hardware', hardware, (0,)), ('phone', phoneshop, (0,)), ('gallery', galerie, (0, 1, 2)), ('laundry', laundry, (0,)), ('gifts', concept, (0, 2, 3)), ('toys', toys, (0,)), ('desks', office, (3,)), ('lobby', lobby, (0,)), ('mall', mall, (0,)), ('kitchen', kitchen, (0,)), ('living', salon, (0, 2)), ('bedroom', bedroom, (0,)), ('italian', italian, (0, 1)))): add(P, kind, fn, vs, i + 1)
 for i, (kind, fn, vs) in enumerate((('coffee', roaster, (0, 1)), ('coffee', cafe, (2, 4)), ('boba', boba, (0,)), ('bakery', boulangerie, (1, 2)), ('sweets', patisserie, (2,)), ('diner', diner, (0, 1, 2)), ('restaurant', restaurant, (3, 5)), ('taqueria', taqueria, (0, 1)), ('asian', asian, (0, 1, 2)), ('pizza', pizza, (0, 1)), ('bar', bar, (0, 1, 2)), ('corner', corner, (0, 1)), ('grocer', epicerie, (3, 2)), ('supermarket', supermarket, (2,)),
     ('wine', caviste, (1,)), ('florist', fleuriste, (1,)), ('books', librairie, (1, 3)), ('records', records, (0,)), ('clothes', clothes, (1, 3, 4)), ('thrift', thrift, (0,)), ('shoes', shoeshop, (1,)), ('jewels', bijou, (1,)), ('optician', opticien, (2,)), ('pharmacy', pharmacie, (2,)), ('hair', coiffeur, (1, 2)), ('agency', office, (0, 1)), ('hardware', hardware, (1,)), ('phone', phoneshop, (1,)), ('gallery', galerie, (0, 1)),
-    ('laundry', laundry, (0, 1)), ('gifts', concept, (1, 2)), ('desks', office, (3,)), ('lobby', lobby, (1,)), ('mall', mall, (0,)), ('kitchen', kitchen, (1,)), ('living', salon, (1, 2)), ('bedroom', bedroom, (1,)))): add(S, kind, fn, vs, i + 41)
+    ('laundry', laundry, (0, 1)), ('gifts', concept, (1, 2)), ('desks', office, (3,)), ('lobby', lobby, (1,)), ('mall', mall, (0,)), ('kitchen', kitchen, (1,)), ('living', salon, (1, 2)), ('bedroom', bedroom, (1,)), ('italian', italian, (0, 1)), ('butcher', boucher, (0, 2)))): add(S, kind, fn, vs, i + 41)
 ROOMS = {'paris': P, 'sf': S}
 import rooms_more, rooms_home; rooms_more.extend(P, S, add); rooms_home.extend2(P, S, add)   # flats, offices, halls, schools

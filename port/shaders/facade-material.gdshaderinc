@@ -839,7 +839,7 @@ shopIMk = 0.0;
     // a photographed room carries its own light: its lamps as painted at this exposure, its window by the daylight on this face
     if (shopIMk > 0.0) inL = mix(inL, (imLamp * tr_unexpose + imDay * (tr_ambient(vWorld, n) * SHOP_DAY_SKY + tr_sun * max(dot(n, tr_sunDir), 0.0) * SHOP_DAY_SUN) * mix(1.0, SHOP_DAY_NIGHT, night)) * imTint, shopIMk);
 #endif
-    lit = tr_pane(vWorld, n, nj, toEye, inL, tgl, max(f0, 0.085));
+    lit = tr_pane(vWorld, n, nj, toEye, inL, tgl, told ? 0.05 : max(f0, 0.085));   // (a shop's pane is clean: hardly a mirror seen square on)
   } else {
     // The tint mask: alpha says how much of the building's palette colour multiplies this pixel.
     //
@@ -850,7 +850,7 @@ shopIMk = 0.0;
     bool scanned = false;
 #if PAGE_ARRAY > 0
 #else
-    scanned = tr_scans && wallStuff > 0.5 && kindInt < 0.5 && roofK < 0.5 && flatGround < 0.5;   // near walls: the scan brings joints, bricks and boards, the page only its mean tone
+    scanned = false && tr_scans && wallStuff > 0.5 && kindInt < 0.5 && roofK < 0.5 && flatGround < 0.5;   // near walls: the scan brings joints, bricks and boards, the page only its mean tone
     if (scanned) albedo.rgb = textureLod(wallTex, vec2(0.5), 20.0).rgb;
 #if FACADE_DETAIL > 1
     if (scanned) above = albedo;

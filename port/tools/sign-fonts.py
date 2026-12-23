@@ -10,7 +10,7 @@ BASE, UP, RANGE, W, CAP = 56, 4, 10, 2048, 0.72
 FONTS = [('lobster', 0), ('pacifico', 0), ('yellowtail', 0), ('kaushanscript', 0), ('greatvibes', 0), ('playfairdisplay', 700), ('abrilfatface', 0), ('cinzel', 700), ('limelight', 0), ('alfaslabone', 0), ('bebasneue', 0),
          ('oswald', 600), ('josefinsans', 600), ('poppins', 0), ('caveatbrush', 0), ('permanentmarker', 0), ('amaticsc', 0), ('poiretone', 0), ('righteous', 0), ('tiltneon', 0), ('rye', 0), ('cormorantgaramond', 700)]
 FAT = {'poiretone': 3, 'greatvibes': 2, 'amaticsc': 2, 'tiltneon': 1}   # (hairlines, this much thicker, of UP * BASE)
-CHARS = [chr(c) for c in range(33, 127) if chr(c) not in '<>[]\\^_`{|}~'] + list('ÀÂÄÇÈÉÊËÎÏÔÖÙÛÜŸŒÆÑÁÍÓÚàâäçèéêëîïôöùûüÿœæñáíóúß’‘“”–—…•·°½')
+CHARS = [chr(c) for c in range(33, 127) if chr(c) not in '<>[]\\^_`{|}~'] + list('ÀÂÄÇÈÉÊËÎÏÔÖÙÛÜŸŒÆÑÁÍÓÚàâäçèéêëîïôöùûüÿœæñáíóúß’‘“”–—…•·°½€')
 CPP = r'''
 #include <cstdio>
 #include <cmath>

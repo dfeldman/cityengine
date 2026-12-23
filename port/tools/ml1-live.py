@@ -90,12 +90,14 @@ import atexit; atexit.register(lambda: os.path.exists(me) and os.remove(me)); FR
 for sig in (signal.SIGTERM, signal.SIGHUP): signal.signal(sig, lambda *_: sys.exit('stopped'))
 def first():
     have = {g['name'] for g in games()}; L = []
+    try: vip = open(R + '/urgent').read().split()   # (names main has put first)
+    except OSError: vip = []
     for n in os.listdir(Q):
-        try: os.kill(int(n.split('-')[1]), 0); who = open(f'{Q}/{n}').read(); L.append((who in have, int(n.split('-')[0]), n))
+        try: os.kill(int(n.split('-')[1]), 0); who = open(f'{Q}/{n}').read(); L.append((who not in vip, who in have, int(n.split('-')[0]), n))
         except OSError:
             try: os.remove(f'{Q}/{n}')
             except OSError: pass
-    L.sort(); return not L or L[0][2] == os.path.basename(me)
+    L.sort(); return not L or L[0][-1] == os.path.basename(me)
 while True:
     if os.getppid() != FROM: sys.exit('the caller has gone')
     if time.time() - t0 > 5400: sys.exit('no place after 90 min')

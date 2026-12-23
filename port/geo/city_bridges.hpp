@@ -90,6 +90,17 @@ inline void strip(MeshBuilder& out, const std::vector<Frame>& f, double o0, doub
   }
 }
 
+// (port) What carries a slab, seen from below: beams along it and one across every BEAM_CROSS metres. dy: the slab's underside.
+TUNE(bool, BEAMS, true); TUNE(double, BEAM_EVERY, 2.3); TUNE(double, BEAM_DEEP, 0.42); TUNE(double, BEAM_WIDE, 0.36); TUNE(double, BEAM_CROSS, 7.0); TUNE(double, BEAM_CROSS_DEEP, 0.3);
+inline void beams(MeshBuilder& out, const std::vector<Frame>& f, double o0, double o1, double dy, const Rgb& tint, double wide = 0, double every = 0, double cross = 0) {
+  if (!BEAMS || f.size() < 2 || o1 - o0 < 2) return; const double w = (wide > 0 ? wide : BEAM_WIDE) / 2, in = 0.35 + w; const int n = std::max(2, (int)std::lround((o1 - o0 - 2 * in) / (every > 0 ? every : BEAM_EVERY)) + 1); const Rgb side{tint[0] * 1.06, tint[1] * 1.06, tint[2] * 1.06}; const auto at = [&](const Frame& r, double o, double y) { return V3{r.x + r.nx * o, r.y + y, r.z + r.nz * o}; };
+  for (int k = 0; k < n; k++) { const double o = o0 + in + (o1 - o0 - 2 * in) * k / (n - 1); strip(out, f, o - w, o + w, dy - BEAM_DEEP, tint, true);
+    for (size_t i = 1; i < f.size(); i++) for (int s : {-1, 1}) { const Frame &p = f[i - 1], &q = f[i]; Quad u = {{at(p, o + s * w, dy - BEAM_DEEP), at(q, o + s * w, dy - BEAM_DEEP), at(q, o + s * w, dy + .02), at(p, o + s * w, dy + .02)}}; if (s < 0) std::reverse(u.begin(), u.end()); out.quad(u, {p.nx * s, 0, p.nz * s}, UVQ, side, FIXED_); } }
+  const double C = cross > 0 ? cross : BEAM_CROSS; for (double s = C / 2; s < f.back().s; s += C) { size_t i = 1; while (i + 1 < f.size() && f[i].s < s) i++; const Frame &a = f[i - 1], &b = f[i]; const double t = b.s > a.s ? std::clamp((s - a.s) / (b.s - a.s), 0., 1.) : 0, dx = b.x - a.x, dz = b.z - a.z, l = std::max(1e-6, std::hypot(dx, dz)), hx = dx / l * w * .8, hz = dz / l * w * .8; const Frame m{a.x + dx * t, a.z + dz * t, a.y + (b.y - a.y) * t, a.nx, a.nz, s}; const double y = dy - BEAM_CROSS_DEEP;
+    const auto g = [&](double o, double e, double h) { V3 v = at(m, o, h); v[0] += hx * e; v[2] += hz * e; return v; };
+    out.quad({{g(o0 + .1, -1, y), g(o0 + .1, 1, y), g(o1 - .1, 1, y), g(o1 - .1, -1, y)}}, {0, -1, 0}, UVQ, tint, FIXED_); for (int e : {-1, 1}) { Quad u = {{g(o0 + .1, e, y), g(o1 - .1, e, y), g(o1 - .1, e, dy + .02), g(o0 + .1, e, dy + .02)}}; if (e > 0) std::reverse(u.begin(), u.end()); out.quad(u, {dx / l * e, 0, dz / l * e}, UVQ, side, FIXED_); } }
+}
+
 // bridges.ts:162
 inline void wall(MeshBuilder& out, const std::vector<Frame>& f, double o, double dy0, double dy1, const Rgb& tint, int facing, const Ground& ground = nullptr) {
   for (size_t i = 1; i < f.size(); i++) {
@@ -419,7 +430,7 @@ inline void deck(MeshBuilder& out, const PackedEdge& e, Terrain& terrain, std::o
     const Rgb PLATE{0.27, 0.31, 0.3}, IRON{0.17, 0.2, 0.19};
     wall(out, f, -outer - 0.15, -1.25, top, PLATE, -1);
     wall(out, f, outer + 0.15, -1.25, top, PLATE, 1);
-    strip(out, f, -outer - 0.15, outer + 0.15, -1.25, UNDER, true);
+    strip(out, f, -outer - 0.15, outer + 0.15, -1.25, UNDER, true); beams(out, f, -outer - 0.15, outer + 0.15, -1.25, PLATE, 0.24, 1.8, 4);
     for (int side : {-1, 1}) {
       for (const auto& run : openRuns(f, side * (outer + 0.8), beside)) {
         const double o0 = side * outer, o1 = side * (outer + 0.08);
@@ -452,7 +463,7 @@ inline void deck(MeshBuilder& out, const PackedEdge& e, Terrain& terrain, std::o
     } else {
       wall(out, f, -outer - 0.3, -0.9, top, STONE, -1);
       wall(out, f, outer + 0.3, -0.9, top, STONE, 1);
-      strip(out, f, -outer - 0.3, outer + 0.3, -0.9, UNDER, true);
+      strip(out, f, -outer - 0.3, outer + 0.3, -0.9, UNDER, true); beams(out, f, -outer - 0.3, outer + 0.3, -0.9, UNDER);
     }
     for (int side : {-1, 1}) {
       const double o0 = side * outer, o1 = side * (outer + 0.3);
@@ -582,6 +593,10 @@ inline void parisViaduct(MeshBuilder& out, const std::vector<Frame>& f, Terrain&
       out.quad(q, {a.nx * side, 0, a.nz * side}, UVQ, iron, FIXED_);
     }
     out.quad({{P(a, half, -0.5), P(a, -half, -0.5), P(b, -half, -0.5), P(b, half, -0.5)}}, {0, -1, 0}, UVQ, {iron[0] * 0.7, iron[1] * 0.7, iron[2] * 0.7}, FIXED_);
+    if (BEAMS) {   // (port) the floor beams, one every three metres, and two stringers under the rails
+      const Rgb c{iron[0] * 0.85, iron[1] * 0.85, iron[2] * 0.85}; const auto bar = [&](const V3& p0, const V3& p1, double hx, double hz, double deep) { const auto g = [&](const V3& v, double e, double h) { return V3{v[0] + hx * e, v[1] + h, v[2] + hz * e}; }; out.quad({{g(p0, -1, -deep), g(p0, 1, -deep), g(p1, 1, -deep), g(p1, -1, -deep)}}, {0, -1, 0}, UVQ, c, FIXED_); const double l = std::hypot(hx, hz); for (int e : {-1, 1}) { Quad u = {{g(p0, e * .5, -deep), g(p1, e * .5, -deep), g(p1, e * .5, .02), g(p0, e * .5, .02)}}; if (e > 0) std::reverse(u.begin(), u.end()); out.quad(u, {hx / l * e, 0, hz / l * e}, UVQ, c, FIXED_); } };
+      if ((long)std::lround(s) % 3 == 0) bar(P(a, -half, -0.5), P(a, half, -0.5), -a.nz * .15, a.nx * .15, 0.5); for (double g : {-0.72, 0.72}) bar(P(b, g, -0.5), P(a, g, -0.5), a.nx * .12, a.nz * .12, 0.36);
+    }
   }
   int k = 0;
   for (double s = SPAN; s < total - 2; s += SPAN, k++) {

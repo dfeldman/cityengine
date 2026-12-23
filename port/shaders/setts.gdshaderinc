@@ -27,6 +27,9 @@ const float ST_EYE_STEPS = 5.0;
 const float ST_SUN_STEPS = 3.0;
 const float ST_ARC = 1.42;        // a band of arcs, a fan: m wide
 const float ST_FAN = 1.30;
+const float ST_HUE = 0.50;       // how strong the blue, pink and tan are
+const float ST_FAR = 0.76;       // the whole, where single stones are no longer seen (joints and shaded flanks go into it) ...
+const float ST_CLOUD = 0.9;      // ... and how much more its dark and light places show there
 const float ST_FACE = 0.55;       // the scan on a stone's face: how much, m a picture
 const float ST_FACE_M = 0.60;
 const vec3 ST_SAND = vec3(0.150, 0.128, 0.096), ST_PITCH = vec3(0.040, 0.039, 0.038), ST_MOSS = vec3(0.060, 0.078, 0.026);
@@ -82,8 +85,8 @@ StOut st_look(int K, vec2 p, vec2 px, vec2 py, vec3 ve, vec3 vs, float worn, flo
   float cast_ = vs.z > 0.0 ? clamp(length(vs.xy) * deep * 0.5 / max(vs.z, 0.08) / z.y, 0.0, 0.34) : 0.0; sun = mix(1.0 - cast_ * (0.6 + 0.4 * share), sun, near_);   // (further off: what the crowns hide on the whole)
   // its colour: grey, some blue, pink, tan; what lies in the joints
   vec3 hue = h5 < hues.x ? vec3(0.88, 0.99, 1.16) : h5 < hues.x + hues.y ? vec3(1.18, 0.96, 0.90) : h5 < hues.x + hues.y + hues.z ? vec3(1.16, 1.01, 0.76) : vec3(1.0);
-  float spread = h4 - 0.5; spread *= 1.0 + 0.9 * abs(spread); vec3 c = tone.rgb * mix(vec3(1.02, 1.0, 0.97), (1.0 + tone.w * 1.5 * spread) * hue, nb);
-  float m1 = tr_noise(p * 0.21 + 3.0), m2 = tr_noise(p * 0.9 + 11.0), m3 = tr_noise(p * vec2(2.7, 1.9) + 29.0); c *= 1.0 + 0.30 * (m1 - 0.5) + 0.20 * (m2 - 0.5) + 0.18 * (m3 - 0.5) * (1.0 - 0.6 * nb) * (1.0 - smoothstep(0.3, 1.2, f.y));
+  float spread = h4 - 0.5; spread *= 1.0 + 0.9 * abs(spread); vec3 c = tone.rgb * mix(vec3(1.02, 1.0, 0.97), (1.0 + tone.w * 1.5 * spread) * mix(vec3(1.0), hue, ST_HUE), nb); float cl = 1.0 + ST_CLOUD * (1.0 - nb); c *= mix(ST_FAR, 1.0, nb);
+  float m1 = tr_noise(p * 0.21 + 3.0), m2 = tr_noise(p * 0.9 + 11.0), m3 = tr_noise(p * vec2(2.7, 1.9) + 29.0); c *= 1.0 + cl * (0.30 * (m1 - 0.5) + 0.22 * (m2 - 0.5) + 0.24 * (m3 - 0.5) * (1.0 - 0.6 * nb) * (1.0 - smoothstep(0.3, 1.2, f.y)));
   c *= (1.0 + 0.16 * fresh) * (1.0 - 0.13 * worn);
   float grime = smoothstep(0.35, 0.75, tr_noise(p * 0.37 + 71.0)), moss = hues.w * smoothstep(0.45, 0.75, tr_noise(p * 0.55 + 43.0) + 0.25 * kerb_) * (1.0 - worn) * (1.0 - fresh); vec3 low = mix(mix(ST_SAND, ST_PITCH, grime * 0.8), ST_MOSS, moss * 0.85);
   float hollow = mix(1.0 - ST_HOLLOW * 0.30, 1.0 - ST_HOLLOW * (1.0 - smoothstep(0.0, 0.75, h)), nb); c = mix(low, c * mix(1.0, 0.80 + 0.28 * h, nb), stone_); c *= mix(vec3(1.0), vec3(0.86, 0.90, 0.75), moss * (1.0 - 0.5 * h) * 0.6);

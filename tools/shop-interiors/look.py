@@ -14,6 +14,7 @@ def spy(name, note):   # every module that took the prop by name gets the noting
             def g(k, *a, _f=f, **kw): LOG.append(note(k, *a, **kw)); return _f(k, *a, **kw)
             setattr(m, name, g)
 arr = lambda c: np.asarray(c, float)
+BRICK = arr((.36, .13, .085))   # the bricks' own colour: the other textures are near white
 def _shell(k, floor='herring', fc=props.OAK, wall=('paint', props.H('e9e2d2')), dado=None, dh=1.05, ceil=None, cornice=True, back=None, left=None, right=None, skirting=None, panels=None, **kw): return ('shell', floor, arr(fc), (left or wall)[0], arr((left or wall)[1]), None if dado is None else arr(dado[1]), dh)
 spy('shell', _shell)
 spy('banquette', lambda k, w, c=props.H('6a1f1c'), h=1.05, wood=props.WALNUT: ('seat', 3.0 * w, arr(c)))
@@ -37,7 +38,7 @@ def look(kind, fn, v, seed, paris):
         p = arr(p[:3]); m = next((q for q in L if np.linalg.norm(q[0] - p) < .5), None)
         if m: m[1] += w
         else: L.append([p, w, arr(col)])
-    return dict(floor=sh[2], floorOf=sh[1], wall=np.minimum(sh[4], 1), wallOf=sh[3], dado=sh[5], seat=arr(max(seats, key=seats.get)) if seats else None, clear=near, display=disp, lamps=sorted(L, key=lambda q: -q[1])[:6])
+    return dict(floor=sh[2], floorOf=sh[1], wall=np.minimum(sh[4] * (BRICK if sh[3] == 'brick' else 1), 1), wallOf=sh[3], dado=sh[5], seat=arr(max(seats, key=seats.get)) if seats else None, clear=near, display=disp, light=(lambda c: c / c.max())(sum(q[1] * q[2] for q in L)) if L else arr([1, 1, 1]), lamps=sorted(L, key=lambda q: -q[1])[:6])
 src = open(f'{PORT}/geo/shop_rooms.hpp').read(); FRESH = eval(re.search(r'^FRESH = (\{.*?\})', open(HERE + '/pack.py').read(), re.M).group(1))
 runs = {n: [(a, int(b), int(c)) for a, b, c in re.findall(r'\{"(\w+)", (\d+), (\d+)\}', re.search(rf'RoomRun> {n}\{{(.*?)\}};', src).group(1))] for n in ('paris', 'sf', 'parisM', 'sfM')}
 def srgb(c): c = np.clip(c, 0, 1); return np.where(c < .0031308, c * 12.92, 1.055 * c ** (1 / 2.4) - .055)
@@ -59,7 +60,7 @@ if '--list' in sys.argv:
         for i, (rid, q) in enumerate(out[city]): print(f"{city:5} {i:3} {rid:13} wall {hx(q['wall'])} {q['wallOf']:8} floor {hx(q['floor'])} {q['floorOf']:9} base {hx(q['dado'])} seats {hx(q['seat'])} free {q['clear']:.1f} m, display to {q['display']:.1f}, lamps " + ' '.join('(%.1f %.1f %.1f)' % tuple(l[0]) for l in q['lamps'][:4]))
 def row(rid, q):
     l = ', '.join('{%.2ff, %.2ff, %.2ff}' % tuple(p[0]) for p in q['lamps'])
-    return f'    {{{code(q["wall"])}, {code(q["floor"])}, {code(q["dado"])}, {code(q["seat"])}, {q["clear"]:.2f}f, {q["display"]:.2f}f, {len(q["lamps"])}, {{{{{l}}}}}}},   // {rid}'
+    return f'    {{{code(q["wall"])}, {code(q["floor"])}, {code(q["dado"])}, {code(q["seat"])}, {q["clear"]:.2f}f, {q["display"]:.2f}f, {code(q["light"])}, {len(q["lamps"])}, {{{{{l}}}}}}},   // {rid}'
 tab = '\n'.join(f'  static const std::vector<RoomLook> {n}{{\n' + '\n'.join(row(*r) for r in out[n]) + '\n  };' for n in out)
 open(f'{PORT}/geo/shop_room_look.hpp', 'w').write(f'''// shop_room_look.hpp -- written by tools/shop-interiors/look.py: what each room of shop_rooms.hpp is made of. Do not edit.
 #pragma once
@@ -71,7 +72,7 @@ namespace geo {{
 namespace shop_interiors {{
 /** colours as 0xrrggbb (sRGB), -1: it has none. Metres: x along the shopfront from the room's middle, y into the room from the glass, z over the floor (a room is 5 wide, 6 deep, 3.4 high, and is
  *  drawn as wide as its shop; one in two stands mirrored: roomMirrored) */
-struct RoomLook {{ int wall, floor, base, seat; float clear, display; int lamps; std::array<std::array<float, 3>, 6> lamp; }};   // base: the panelling to 1.05 m; clear: free floor behind the glass without the window's display; display: how deep that is
+struct RoomLook {{ int wall, floor, base, seat; float clear, display; int light, lamps; std::array<std::array<float, 3>, 6> lamp; }};   // base: the panelling to 1.05 m; clear: free floor behind the glass without the window's display; display: how deep that is; light: the lamps' colour
 inline const RoomLook& roomLook(int city, int room) {{
 {tab}
   const auto& t = phoneSheet ? (city ? sfM : parisM) : city ? sf : paris; return t[(size_t)(room < 0 || room >= (int)t.size() ? 0 : room)];
