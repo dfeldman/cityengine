@@ -2,6 +2,7 @@
 // 3 slantwise, 4 the king's courts at Versailles, 5 San Francisco's basalt blocks, 6 brick, 7 fans. Squares laid in setts: setts_data.hpp (OpenStreetMap; the bake only says "paved").
 #pragma once
 #include "city_state.hpp"
+#include "city_helpers.hpp"
 #include "setts_data.hpp"
 
 namespace geo {
@@ -47,6 +48,12 @@ inline int square(const City& c, const Ring& r) {
 /** the paving's uvs brought near 0 by whole kilometres: metres from the middle of Paris leave no millimetres at Versailles */
 inline void nearUvs(MeshBuilder& out, size_t base) {
   const size_t n = out.positions.size() / 3; if (base >= n) return; for (int a = 0; a < 2; a++) { const double k = 1000 * std::round(out.uvs[base * 2 + a] / 1000); if (k != 0) for (size_t v = base; v < n; v++) out.uvs[v * 2 + a] -= k; }
+}
+/** does a paved piece shake a bike: laid in setts by the list or by city_ground.hpp's guess (bricks are flat) */
+inline bool underWheels(const City& c, const TileArea& a) {
+  if (!ON || a.kind != "paved" || a.brick) return false; if (a.surface) return *a.surface == "cobblestone";
+  Ring r; for (size_t i = 0; i + 1 < a.ring.size(); i += 2) r.push_back({a.ring[i], a.ring[i + 1]});
+  return square(c, r) >= 0 || (!a.tint && plazaType(paris(c), r) == PLAZA_TYPE_setts);
 }
 }  // namespace setts
 }  // namespace geo

@@ -609,7 +609,7 @@ void fragment() {
 #if FACADE_DETAIL > 1 && PAGE_ARRAY == 0
   // WINDOW DEPTH: every painted window, shop front and gate stands back in the wall (facade-openings.gdshaderinc: where its opening is, how deep). The eye's ray goes in through the opening:
   // it meets a jamb, the head or the sill, which are the wall's own stuff turned to their own side, or the window at the back. The sun comes in the same way, so the reveal throws its shadow.
-  vec2 foC = vec2(0.0); { vec2 q = clamp(floor(gcell), vec2(0.0), G_ATLAS - 1.0); foC = FO_CELLS[int(q.y * G_ATLAS.x + q.x)]; }
+  vec2 foC = vec2(0.0); { vec2 q = clamp(floor(gcell), vec2(0.0), G_ATLAS - 1.0); foC = foCell(int(q.y * G_ATLAS.x + q.x)); }
   float foD = floor(foC.y / 65536.0) * 0.01 * FO_DEEP;
   if (kindInt > 0.5 && kindInt < 1.5 && !told && foD > 0.0 && flatGround < 0.5 && vDepth < FO_FAR && abs(wdet) > 1e-14) {
     float fy = mod(foC.y, 65536.0); vec4 r = vec4(mod(foC.x, 256.0), floor(foC.x / 256.0), mod(fy, 256.0), floor(fy / 256.0)) / 240.0;

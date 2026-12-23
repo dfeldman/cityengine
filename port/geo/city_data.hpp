@@ -140,7 +140,7 @@ struct CityData {
   PackedTerrain pt;
   std::unique_ptr<Terrain> terrain;
   StreetGrade grade;
-  std::vector<QuayWall> quays;
+  std::vector<QuayWall> quays; struct WallLine { float ax, az, bx, bz, height; }; std::vector<WallLine> wallLines;   // the map's retaining walls, a piece each (the free rider's: free_world.hpp walls)
   std::unique_ptr<WallGround> wallGround;
   std::optional<Projection> proj;
   std::vector<TileData> tiles;
@@ -263,9 +263,11 @@ struct CityData {
     }
     for (const Json& w : index["legacy"]["quayWalls"].a) {
       QuayWall q; q.ax = w["ax"].n; q.az = w["az"].n; q.bx = w["bx"].n; q.bz = w["bz"].n;
-      if (w["parapet"].type == Json::Num) q.parapet = w["parapet"].n;
+      if (w["parapet"].type == Json::Num) q.parapet = w["parapet"].n; q.top = w["top"].num(0); q.low = w["low"].num(0);
       quays.push_back(q);
     }
+    for (const Json& w : index["legacy"]["walls"].a) { const Json& rl = w["railing"]; const bool drawn = rl.type == Json::Str && !rl.s.empty(); if (drawn && rl.s != "retaining") continue; if (!drawn && w["sea"].type == Json::Bool && w["sea"].b) continue; const auto& p = w["points"].a;
+      for (size_t i = 3; i < p.size(); i += 2) wallLines.push_back({(float)p[i - 3].n, (float)p[i - 2].n, (float)p[i - 1].n, (float)p[i].n, (float)(drawn && w["height"].type == Json::Num ? w["height"].n : 0)}); }
     wallGround.reset(new WallGround(quays));
     if (WG_ON && !quays.empty()) terrain->setWalls(wallGround.get());
 

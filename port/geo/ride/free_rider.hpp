@@ -207,6 +207,9 @@ class FreeRider {
   // ---- the body -----------------------------------------------------------------------------------------------------------------------------------
   double grip(Footing f) const { const double part = f == Footing::Cobbles ? MU_COBBLES : f == Footing::Gravel ? MU_GRAVEL : f == Footing::Grass ? MU_GRASS : 1; return MU_DRY * part * (1 - (1 - WET_PART) * std::clamp(wet, 0.0, 1.0)); }
   bool stands(double px, double pz, double at, bool* deck = nullptr) { const FreeGround g = world.ground(px, pz, at); if (deck) *deck = g.deck; return g.ok && g.y < at + (g.street ? STEP_STREET : STEP_MOST) && g.y > at - DROP_MOST; }
+  bool steepAt(double px, double pz, double at) { const FreeGround g = world.ground(px, pz, at); return g.ok && !g.deck && world.steep(px, pz, g.y); }
+  /** either wheel on ground too steep for anything but a wall */
+  bool onSteep(double px, double pz, double h, double at) { const double fx = std::sin(h) * BIKE_BASE / 2, fz = std::cos(h) * BIKE_BASE / 2; return steepAt(px + fx, pz + fz, at) || steepAt(px - fx, pz - fz, std::max(at, yF)); }
   /** can the bike be here: ground under both ends, no wall round its middle; off a deck only onto what continues it */
   bool fits(double px, double pz, double h, double at) {
     const double fx = std::sin(h) * BIKE_BASE / 2, fz = std::cos(h) * BIKE_BASE / 2; bool d1 = false, d0 = false; if (!stands(px + fx, pz + fz, at, &d1) || !stands(px - fx, pz - fz, std::max(at, yF), &d0)) return false;   // (the back follows where the front has climbed)
@@ -252,11 +255,12 @@ class FreeRider {
           if (d > BODY_R) continue; if (d > 1e-6) { depth = BODY_R - d; ef /= d; er /= d; } else { const double pf = b.box.halfLen - std::fabs(lf), pr = b.box.halfWid - std::fabs(lr); if (pf < pr) { ef = lf < 0 ? -1 : 1; er = 0; depth = pf + BODY_R; } else { er = lr < 0 ? -1 : 1; ef = 0; depth = pr + BODY_R; } }
           meet(ef * s + er * cc, ef * cc - er * s, std::min(depth, 0.25), b.vx, b.vz, c, true); }
       }
-      if (could && !fits(x, z, heading, at)) {   // a wall no line is drawn for: a rise, a drop, a deck's edge, the inside of a building
-        const bool turned = std::fabs(wrap(heading - oh)) > 1e-9 && !fits(ox, oz, heading, at); if (turned) heading = oh; const double bx = x, bz = z; x = ox; z = oz; double nx = 0, nz = 0; stats.reverts++;
-        for (int a = 0; a < 12; a++) { const double sx = std::sin(a * JS_PI / 6), sz = std::cos(a * JS_PI / 6), px = bx + sx * 0.7, pz = bz + sz * 0.7; if (stands(px, pz, y) && !world.solid(px, pz, y) && (!deckNow || world.ground(px, pz, y).y > y - 0.6)) { nx += sx; nz += sz; } }
+      int was = -1; const auto good = [&](double px, double pz, double hd) { if (could && !fits(px, pz, hd, at)) return false; if (!onSteep(px, pz, hd, at)) return true; if (was < 0) was = onSteep(ox, oz, oh, at); return was > 0; };   // (steep ground may be left and crossed by who is on it already, never entered: nobody is stuck there)
+      if (!good(x, z, heading)) {   // a wall no line is drawn for: a rise, a drop, a deck's edge, the inside of a building
+        const bool turned = std::fabs(wrap(heading - oh)) > 1e-9 && !good(ox, oz, heading); if (turned) heading = oh; const double bx = x, bz = z; x = ox; z = oz; double nx = 0, nz = 0; stats.reverts++;
+        for (int a = 0; a < 12; a++) { const double sx = std::sin(a * JS_PI / 6), sz = std::cos(a * JS_PI / 6), px = bx + sx * 0.7, pz = bz + sz * 0.7; if (stands(px, pz, y) && !world.solid(px, pz, y) && !steepAt(px, pz, y) && (!deckNow || world.ground(px, pz, y).y > y - 0.6)) { nx += sx; nz += sz; } }
         const double L = std::hypot(nx, nz); if (L > 0.5) { nx /= L; nz /= L; } else { nx = -std::sin(heading) * (v < 0 ? -1 : 1); nz = -std::cos(heading) * (v < 0 ? -1 : 1); }
-        const double kx = x, kz = z; meet(nx, nz, 0.01, 0, 0, 2, false); if (!fits(x, z, heading, at)) { x = kx; z = kz; if (!fits(x, z, heading, at)) heading = oh; }
+        const double kx = x, kz = z; meet(nx, nz, 0.01, 0, 0, 2, false); if (!good(x, z, heading)) { x = kx; z = kz; if (!good(x, z, heading)) heading = oh; }
       }
     }
     // never inside anything: whatever pushed it there, back out; and out of what has come to stand round it
@@ -339,7 +343,7 @@ class FreeRider {
     if (!same) { nav.placeAt(p); stats.seats++; }
     Snapshot q = nav.snapshot(); q.pos = p; const double lane = n.edge->lane.value_or(0), most = std::max(0.0, (std::isfinite(n.edge->width) ? n.edge->width : 2) / 2 - 0.8); q.offset = q.offsetTarget = std::clamp(n.across - lane, -most, most); q.shown = std::clamp(n.across, -most - std::fabs(lane), most + std::fabs(lane)); nav.restore(q); if (!same || force) nav.advance(0, 0); mine(); return true;
   }
-  bool clear(Point b, double step = 0.5) { const double L = std::hypot(b.x - x, b.z - z); double h = y; for (double d = step; d < L; d += step) { const double px = x + (b.x - x) * d / L, pz = z + (b.z - z) * d / L; const FreeGround g = world.ground(px, pz, h); FreeContact c; if (!g.ok || g.y > h + (g.street ? STEP_STREET : STEP_MOST) || g.y < h - DROP_MOST || world.solid(px, pz, h) || world.contact(px, pz, g.y, 0.4, c)) return false; h = g.y; } return true; }
+  bool clear(Point b, double step = 0.5) { const double L = std::hypot(b.x - x, b.z - z); double h = y; bool was = steepAt(x, z, y); for (double d = step; d < L; d += step) { const double px = x + (b.x - x) * d / L, pz = z + (b.z - z) * d / L; const FreeGround g = world.ground(px, pz, h); FreeContact c; if (!g.ok || g.y > h + (g.street ? STEP_STREET : STEP_MOST) || g.y < h - DROP_MOST || world.solid(px, pz, h) || world.contact(px, pz, g.y, 0.4, c)) return false; const bool st = !g.deck && world.steep(px, pz, g.y); if (st && !was) return false; was = st; h = g.y; } return true; }
   /** the hands are off: which street, which way, and is there a straight way to it */
   bool wayKept = false;
   void onward() { if (!frame.destination) return; frame.replan(); if (frame.route && frame.route->turnRound && !nav.edge().oneway && std::fabs(v) < 3) { nav.turnAround(); frame.replan(); } }
@@ -360,14 +364,14 @@ class FreeRider {
   bool search() {
     stats.searches++; path.clear(); pathI = 0; joinT = 0;
     for (int half : {SEARCH_NEAR, SEARCH_FAR}) {
-      const int N = 2 * half + 1; const double x0 = x - half * SEARCH_CELL, z0 = z - half * SEARCH_CELL; std::vector<float> goal((size_t)N * N, NAN), cost((size_t)N * N, 1e9f), lvl((size_t)N * N, NAN); std::vector<int32_t> from((size_t)N * N, -1);
+      const int N = 2 * half + 1; const double x0 = x - half * SEARCH_CELL, z0 = z - half * SEARCH_CELL; std::vector<float> goal((size_t)N * N, NAN), cost((size_t)N * N, 1e9f), lvl((size_t)N * N, NAN); std::vector<int32_t> from((size_t)N * N, -1); std::vector<int8_t> steepCell((size_t)N * N, 0); steepCell[(size_t)half * N + half] = steepAt(x, z, y);
       const RideColumns& c = rides.columns;
       segments(x, z, half * SEARCH_CELL, [&](size_t i, double ax, double az, double bx, double bz) { const size_t ei = edgeOfPoint(c, i); const RideEdge* e = rides.findEdge((Id)c.ids[ei]); if (!e || e->noBike || e->kind == "steps") return; const size_t j = i - c.pOff[ei]; const double L = std::hypot(bx - ax, bz - az); for (double d = 0; d <= L; d += SEARCH_CELL * 0.7) { const double u = L > 0 ? d / L : 0, px = ax + (bx - ax) * u, pz = az + (bz - az) * u; const int gx = (int)std::lround((px - x0) / SEARCH_CELL), gz = (int)std::lround((pz - z0) / SEARCH_CELL); if (gx < 0 || gz < 0 || gx >= N || gz >= N) continue; float& g = goal[(size_t)gz * N + gx]; const double hy = e->hasHeights && j < e->heights.size() ? e->heights[j - 1] + (e->heights[j] - e->heights[j - 1]) * u : world.ground(px, pz, y).y; if (!std::isfinite(g) || std::fabs(hy - y) < std::fabs(g - y)) g = (float)hy; } });
       std::priority_queue<std::pair<float, int>, std::vector<std::pair<float, int>>, std::greater<>> open; const int s0 = half * N + half; cost[s0] = 0; lvl[s0] = (float)y; open.push({0, s0}); int end = -1;
       while (!open.empty()) {
         const auto [cst, i] = open.top(); open.pop(); if (cst > cost[i]) continue; if (i != s0 && std::isfinite(goal[i]) && std::fabs(goal[i] - lvl[i]) < 1.2) { end = i; break; }
         const int gx = i % N, gz = i / N; for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) { if (!a && !b) continue; const int nx = gx + a, nz = gz + b; if (nx < 0 || nz < 0 || nx >= N || nz >= N) continue; const int k = nz * N + nx; const double px = x0 + nx * SEARCH_CELL, pz = z0 + nz * SEARCH_CELL; float add = a && b ? 1.414f : 1; if (cost[k] <= cst + add) continue;
-          const FreeGround g = world.ground(px, pz, lvl[i]); if (!g.ok || g.y > lvl[i] + (g.street ? STEP_STREET : STEP_MOST) || g.y < lvl[i] - 1 || world.solid(px, pz, lvl[i])) continue; FreeContact q; if (world.contact(px, pz, g.y, 0.75, q)) { if (q.depth > 0.3) continue; add += 1.5f; } if (cost[k] <= cst + add) continue; cost[k] = cst + add; lvl[k] = (float)g.y; from[k] = i; open.push({cost[k], k}); }
+          const FreeGround g = world.ground(px, pz, lvl[i]); if (!g.ok || g.y > lvl[i] + (g.street ? STEP_STREET : STEP_MOST) || g.y < lvl[i] - 1 || world.solid(px, pz, lvl[i])) continue; FreeContact q; if (world.contact(px, pz, g.y, 0.75, q)) { if (q.depth > 0.3) continue; add += 1.5f; } if (cost[k] <= cst + add) continue; const bool st = !g.deck && world.steep(px, pz, g.y); if ((st && !steepCell[i]) || world.barred(x0 + gx * SEARCH_CELL, z0 + gz * SEARCH_CELL, px, pz, g.y)) continue; steepCell[k] = st; cost[k] = cst + add; lvl[k] = (float)g.y; from[k] = i; open.push({cost[k], k}); }
       }
       if (end < 0) continue; for (int i = end; i >= 0; i = from[i]) path.push_back({x0 + (i % N) * SEARCH_CELL, z0 + (i / N) * SEARCH_CELL}); std::reverse(path.begin(), path.end()); mode = Join; if (note) note("way"); return true;
     }
@@ -385,10 +389,10 @@ class FreeRider {
   /** the point beside T that is ridden to with nothing standing or walking in the way (a post, a trunk, a wall's corner, a person); no way past: slowly, or not at all */
   Point round(Point T, double& most) {
     const double L = std::hypot(T.x - x, T.z - z); if (L < 1) return T; const double fx = (T.x - x) / L, fz = (T.z - z) / L, rx = fz, rz = -fx, far = std::max(L, v * SEE_S); walkers.clear(); stood.clear(); if (bodies) { bodies(x + fx * far / 2, z + fz * far / 2, far / 2 + 2, near); for (const MovingBox& b : near) if (b.vx * b.vx + b.vz * b.vz < 1) stood.push_back(b.box); near.clear(); } if (people) people(x + fx * far / 2, z + fz * far / 2, far / 2 + 3, walkers);
-    double hit = far; auto free = [&](double o, bool straight = false) {
+    double hit = far; int hereSteep = -1; auto free = [&](double o, bool straight = false) {
       const double fx = straight ? std::sin(heading) : (T.x - x) / L, fz = straight ? std::cos(heading) : (T.z - z) / L, rx = fz, rz = -fx, clearR = straight ? BODY_R + 0.07 : ROUND_R;
-      FreeContact c; double hy = y; for (double d = 0.6; d <= far; d += 0.7) { const double k = std::min(1.0, d / std::max(1.8, L * 0.7)), px = x + fx * d + rx * o * k, pz = z + fz * d + rz * o * k; if (world.contact(px, pz, hy, clearR, c)) { hit = d; return false; }
-        const FreeGround g = world.ground(px, pz, hy); if (!g.ok || g.y > hy + (g.street ? STEP_STREET : STEP_MOST) || g.y < hy - DROP_MOST || (d < 4 && world.solid(px, pz, hy))) { hit = d; return false; } hy = g.y;
+      FreeContact c; double hy = y; bool was = false, first = true; for (double d = 0.6; d <= far; d += 0.7) { const double k = std::min(1.0, d / std::max(1.8, L * 0.7)), px = x + fx * d + rx * o * k, pz = z + fz * d + rz * o * k; if (world.contact(px, pz, hy, clearR, c)) { hit = d; return false; }
+        const FreeGround g = world.ground(px, pz, hy); if (!g.ok || g.y > hy + (g.street ? STEP_STREET : STEP_MOST) || g.y < hy - DROP_MOST || (d < 4 && world.solid(px, pz, hy))) { hit = d; return false; } hy = g.y; { const bool st = !g.deck && world.steep(px, pz, g.y); if (st && first) { if (hereSteep < 0) hereSteep = steepAt(x, z, y); was = hereSteep > 0; } if (st && !was) { hit = d; return false; } was = st; first = false; }
         for (const sim::Box& b : stood) { const double bs = std::sin(b.heading), bc = std::cos(b.heading), dx = px - b.x, dz = pz - b.z; if (std::hypot(std::max(0.0, std::fabs(dx * bs + dz * bc) - b.halfLen), std::max(0.0, std::fabs(dx * bc - dz * bs) - b.halfWid)) < clearR) { hit = d; return false; } } }
       if (!straight) for (const Passer& w : walkers) { const double al = (w.x - x) * fx + (w.z - z) * fz, wv = w.vx * fx + w.vz * fz, t = std::clamp((al - 1) / std::max(0.6, v - wv), 0.0, SEE_S), wx = w.x + w.vx * t - x, wz = w.z + w.vz * t - z, d = wx * fx + wz * fz; if (al < 0.3 || d > far || d < 0) continue; const double k = std::min(1.0, d / std::max(1.8, L * 0.7)); if (std::fabs(wx * rx + wz * rz - o * k) < PASS_R) { hit = std::min(far, al); return false; } }
       return true; };

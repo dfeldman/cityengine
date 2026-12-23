@@ -32,7 +32,7 @@ for k, v in a["elements"].items():
         if i == 0: rows.append((k, x0 / ART, x1 / ART, y0 / ART, y1 / ART, d))
 n = 8 * (H // 256)
 open(HERE + "/shaders/facade-openings.gdshaderinc", "w").write("// written by tools/facade-openings.py: each atlas cell's opening. x: left + 256 right, y: top + 256 foot (of 240) + 65536 depth in cm; 0: none\n"
-    f"const vec2 FO_CELLS[{n}] = vec2[{n}](" + ", ".join("vec2(%d.0, %d.0)" % cells.get(i, (0, 0)) for i in range(n)) + ");\n")
+    f"vec2 foCell(int i) {{\n  const vec2 C[{n}] = vec2[{n}](" + ", ".join("vec2(%d.0, %d.0)" % cells.get(i, (0, 0)) for i in range(n)) + ");\n  return C[i];\n}\n")
 open(HERE + "/geo/facade_openings.hpp", "w").write("// facade_openings.hpp — written by tools/facade-openings.py: a painted cell's opening (shares of the cell, y from its top) and its depth in metres\n#pragma once\nnamespace geo {\n"
     "struct Opening { const char* element; double x0, x1, y0, y1, depth; };\ninline constexpr Opening OPENINGS[] = {\n" + "".join('  {"%s", %.4f, %.4f, %.4f, %.4f, %.2f},\n' % r for r in rows) + "};\n}  // namespace geo\n")
 for r in rows: print("%-26s %.2f-%.2f %.2f-%.2f %.2f" % r)

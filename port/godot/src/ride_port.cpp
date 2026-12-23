@@ -816,7 +816,7 @@ geo::trace::TraceGrid* RidePort::trace_grid() const { return I && ready ? I->tra
 static void applyRide(RidePort::Impl& m, RidePort::Impl::RideEvt& e) {
   if (e.drop) { if (m.freeWorld) m.freeWorld->forget(e.key); m.rideCity.forget(e.key); m.filer.unfileTileEdges(e.key); m.rideForgot++; return; }
   if (m.rideCity.has(e.key)) return;
-  if (e.free) { if (!m.freeWorld) { geo::CityData* rc = &m.rideCity; m.freeWorld.reset(new geo::ride::CityFreeWorld([rc](double x, double z) { return rc->heightAt(x, z); })); } e.free->key = e.key; m.freeWorld->add(std::move(e.free)); }   // free rider
+  if (e.free) { if (!m.freeWorld) { geo::CityData* rc = &m.rideCity; m.freeWorld.reset(new geo::ride::CityFreeWorld([rc](double x, double z) { return rc->heightAt(x, z); })); m.freeWorld->walls(*rc); } e.free->key = e.key; m.freeWorld->add(std::move(e.free)); }   // free rider
   geo::game::addTileEdges(*m.mapGraph, e.t);
   m.filer.fileTileEdges(e.key, e.t.edges);
   m.rideCity.ingestOne(std::move(e.t), e.tx, e.ty, e.x, e.z, false);
@@ -832,7 +832,7 @@ static void ingestBatch(RidePort::Impl& m, const std::vector<TKey>& ks, bool dir
   for (geo::CityData::LoadedTile& lt : lts) {
     m.ingested.insert({lt.x, lt.z});
     if (!lt.present) continue;
-    RidePort::Impl::RideEvt e; e.key = lt.t.key.empty() ? geo::tileKeyStr(lt.tx, lt.ty) : lt.t.key; e.free = geo::ride::makeFreeTile(lt.t); if (m.env.galleries) { const double T = m.buildCity.TILE; geo::walks::openFree(*e.free, {lt.x * T, lt.z * T, (lt.x + 1) * T, (lt.z + 1) * T}); } e.t = geo::CityData::slimCopy(lt.t); e.tx = lt.tx; e.ty = lt.ty; e.x = lt.x; e.z = lt.z;
+    RidePort::Impl::RideEvt e; e.key = lt.t.key.empty() ? geo::tileKeyStr(lt.tx, lt.ty) : lt.t.key; e.free = geo::ride::makeFreeTile(lt.t); if (m.ground.city) geo::ride::openSquares(*e.free, lt.t, [&](const geo::TileArea& a) { return geo::setts::underWheels(*m.ground.city, a); }); if (m.env.galleries) { const double T = m.buildCity.TILE; geo::walks::openFree(*e.free, {lt.x * T, lt.z * T, (lt.x + 1) * T, (lt.z + 1) * T}); } e.t = geo::CityData::slimCopy(lt.t); e.tx = lt.tx; e.ty = lt.ty; e.x = lt.x; e.z = lt.z;
     if (!m.simpleGround) { auto r = m.ground.addTile(lt.t, exists); re.insert(re.end(), r.begin(), r.end()); }
     m.buildCity.ingestOne(std::move(lt.t), lt.tx, lt.ty, lt.x, lt.z, true);
     if (direct) applyRide(m, e);
