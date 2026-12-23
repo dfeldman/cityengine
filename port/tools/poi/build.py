@@ -252,7 +252,7 @@ def chain_key(name):
 @functools.lru_cache(None)
 def marquees():
     """the theatres and cinemas whose fronts, with their signs, are modelled (public/landmarks, geo/landmarks)"""
-    t = [open(f, encoding='utf8').read() for f in glob.glob(os.path.join(ROOT, 'public/landmarks/*/*.json')) + glob.glob(os.path.join(PORT, 'geo/landmarks/*venues*.hpp'))]
+    t = [open(f, encoding='utf8').read() for f in glob.glob(os.path.join(os.path.dirname(PORT), 'public/landmarks/*/*.json')) + glob.glob(os.path.join(PORT, 'geo/landmarks/*venues*.hpp')) + [os.path.join(PORT, 'assets/signs/letters.json')]]
     return sorted({m for q in t for m in re.findall(r'"([^"\\]{3,40})"', q) if re.search(r'theat|cinema|playhouse|roxie|castro$|cin[eé]', m, re.I)})
 
 

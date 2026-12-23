@@ -13,6 +13,7 @@
 #include "jsnum.hpp"
 #include "projection.hpp"
 #include "zoo_herds.hpp"
+#include "zoo_keepouts.hpp"
 
 namespace geo {
 namespace zoo {
@@ -22,6 +23,8 @@ constexpr double RAILS[3] = {0.55, 1.15, 1.8}, WOOD[3] = {0.42, 0.31, 0.2}, STEE
 inline bool marinDeer = false;
 /** PORT-ONLY: an animal another one blocks gives up after HELD_MAX s and does something else; the TS's walks on the spot, for good when both block each other. The game turns it on */
 inline bool giveWay = false;
+/** PORT-ONLY: the buildings and motor roads inside a paddock are kept off (zoo_keepouts.hpp); the TS's giraffes stand in the laboratory with their heads through its roof. The game turns it on */
+inline bool keepOff = false;
 inline const std::vector<Herd>& allHerds() {
   static const std::vector<Herd> all = [] {
     std::vector<Herd> h = herds(); if (!marinDeer) return h; struct At { const char* name; double lat, lon; };
@@ -46,25 +49,29 @@ inline bool clearPath(const Point& a, const Point& b, const std::vector<Point>& 
 
 struct Beast { Clip clip = IDLE; int from = -1; double fade = 1, until = 0; bool walking = false; Point target, at; double heading = 0, size = 1, sink = 0, y = 0, held = 0; double t[NCLIPS] = {}, rate[NCLIPS] = {1, 1, 1}; };
 struct Rock { double x, z, r, h, spin; std::string kind; };
-struct Pen { const Herd* herd; const Species* sp; std::vector<Point> poly; Point centre; std::vector<Beast> beasts; bool ready = false; Mulberry rand; std::vector<Rock> rocks, shrubs; double x0, x1, z0, z1; };
+struct Bar { double road; std::vector<Point> pts; };   // what the paddock's animals keep off: a building's ring (road 0) or a road's line and half width
+struct Pen { std::vector<Bar> bars; const Herd* herd; const Species* sp; std::vector<Point> poly; Point centre; std::vector<Beast> beasts; bool ready = false; Mulberry rand; std::vector<Rock> rocks, shrubs; double x0, x1, z0, z1; };
 struct Box { double sx, sy, sz, x, y, z, yaw, pitch; };   // a unit box: scaled, turned (yaw then pitch as RotationYawPitchRoll), placed
 
 struct Zoo {
   std::vector<Pen> pens; double time = 0; Wet wet; Surface surface; Height rawHeightAt; std::map<std::string, std::vector<ClipInfo>> clips;
   Zoo(const Projection& proj) {
-    const auto& hs = allHerds(); for (size_t i = 0; i < hs.size(); i++) { Pen p{&hs[i], &speciesOf(hs[i].species), {}, {}, {}, false, Mulberry(0x9e3779b9u ^ (uint32_t)(i * 7919)), {}, {}, INFINITY, -INFINITY, INFINITY, -INFINITY}; double sx = 0, sz = 0;
-      for (const auto& q : hs[i].paddock) { const Point v = proj.toLocal({q[0], q[1]}); p.poly.push_back(v); sx += v.x; sz += v.z; p.x0 = jsMin(p.x0, v.x); p.x1 = jsMax(p.x1, v.x); p.z0 = jsMin(p.z0, v.z); p.z1 = jsMax(p.z1, v.z); } p.centre = {sx / (double)p.poly.size(), sz / (double)p.poly.size()}; pens.push_back(std::move(p)); }
+    const auto& hs = allHerds(); for (size_t i = 0; i < hs.size(); i++) { Pen p{{}, &hs[i], &speciesOf(hs[i].species), {}, {}, {}, false, Mulberry(0x9e3779b9u ^ (uint32_t)(i * 7919)), {}, {}, INFINITY, -INFINITY, INFINITY, -INFINITY}; double sx = 0, sz = 0;
+      for (const auto& q : hs[i].paddock) { const Point v = proj.toLocal({q[0], q[1]}); p.poly.push_back(v); sx += v.x; sz += v.z; p.x0 = jsMin(p.x0, v.x); p.x1 = jsMax(p.x1, v.x); p.z0 = jsMin(p.z0, v.z); p.z1 = jsMax(p.z1, v.z); } p.centre = {sx / (double)p.poly.size(), sz / (double)p.poly.size()}; if (keepOff) for (const KeepOut& k : keepOuts()) if (hs[i].name == k.herd) { Bar b{k.road, {}}; for (const auto& q : k.pts) b.pts.push_back(proj.toLocal({q[0], q[1]})); p.bars.push_back(std::move(b)); } pens.push_back(std::move(p)); }
   }
   static const std::string& habitat(const Pen& p) { return p.herd->habitat.empty() ? p.sp->habitat : p.herd->habitat; }
   bool fits(const Pen& pen, const Point& p) const { const std::string& h = habitat(pen); return h.empty() || wet(p.x, p.z) == (h == "water"); }
   bool fitsAlong(const Pen& pen, const Point& a, const Point& b) const { if (pen.sp->habitat.empty()) return true; const double n = std::ceil(dist(a, b) / 2); for (int i = 1; i < n; i++) if (!fits(pen, {a.x + ((b.x - a.x) * i) / n, a.z + ((b.z - a.z) * i) / n})) return false; return true; }
   bool pastRocks(const Pen& pen, const Point& a, const Point& b) const { const double dx = b.x - a.x, dz = b.z - a.z, L = jsOr1(dx * dx + dz * dz); for (const Rock& r : pen.rocks) { const double t = jsMax(0, jsMin(1, ((r.x - a.x) * dx + (r.z - a.z) * dz) / L)); if (!(jsHypot({a.x + dx * t - r.x, a.z + dz * t - r.z}) > r.r + ROCK_CLEAR)) return false; } return true; }
+  bool barred(const Pen& pen, const Point& p, double gap) const { for (const Bar& b : pen.bars) { if (!b.road) { if (inside(p, b.pts) || edgeDist(p, b.pts) < gap) return true; continue; }
+    for (size_t i = 0; i + 1 < b.pts.size(); i++) if (edgeDist(p, {b.pts[i], b.pts[i + 1]}) < b.road + gap) return true; } return false; }
+  bool barredAlong(const Pen& pen, const Point& a, const Point& b, double gap) const { if (pen.bars.empty()) return false; const double n = std::ceil(dist(a, b)); for (int i = 1; i <= n; i++) if (barred(pen, {a.x + (b.x - a.x) * i / n, a.z + (b.z - a.z) * i / n}, gap)) return true; return false; }
   double sinkAt(const Pen& pen, const Point& p) const { if (!pen.herd->sink || !wet(p.x, p.z)) return 0; const double ground = rawHeightAt(p.x, p.z); double s = ground; if (surface) surface(p.x, p.z, s); return ground - s + pen.herd->sink; }
   bool spot(Pen& pen, const Point* from, Point& out) {   // zoo.ts:573
     for (int k = 0; k < 300; k++) {
-      const double rx = pen.rand(), rz = pen.rand(); const Point p{pen.x0 + rx * (pen.x1 - pen.x0), pen.z0 + rz * (pen.z1 - pen.z0)}; if (!roomy(p, pen.poly, pen.sp->margin) || !fits(pen, p)) continue;
+      const double rx = pen.rand(), rz = pen.rand(); const Point p{pen.x0 + rx * (pen.x1 - pen.x0), pen.z0 + rz * (pen.z1 - pen.z0)}; if (!roomy(p, pen.poly, pen.sp->margin) || !fits(pen, p) || barred(pen, p, pen.sp->margin)) continue;
       bool bad = false; for (const Rock& r : pen.rocks) bad = bad || dist({r.x, r.z}, p) < r.r + ROCK_CLEAR; if (bad) continue;
-      if (from) { const double d = dist(p, *from); if (d < pen.sp->walkMin || d > pen.sp->walkMax || !clearPath(*from, p, pen.poly, pen.sp->margin) || !fitsAlong(pen, *from, p) || !pastRocks(pen, *from, p)) continue; }
+      if (from) { const double d = dist(p, *from); if (d < pen.sp->walkMin || d > pen.sp->walkMax || !clearPath(*from, p, pen.poly, pen.sp->margin) || !fitsAlong(pen, *from, p) || !pastRocks(pen, *from, p) || barredAlong(pen, *from, p, pen.sp->margin - 0.5)) continue; }
       for (const Beast& b : pen.beasts) bad = bad || dist(b.walking ? b.target : b.at, p) < pen.sp->spacing; if (bad) continue;
       out = p; return true;
     }
@@ -85,7 +92,7 @@ struct Zoo {
     const uint32_t seed = 0x51ed27u ^ (uint32_t)(pen.herd->name.size() * 104729) ^ (uint32_t)(int32_t)(int64_t)jsRound(pen.centre.x * 31); Mulberry rand(seed); std::vector<Rock> placed;
     auto scatter = [&](int n, const std::vector<std::string>& kinds, const double* H, double foot, std::vector<Rock>& to) {
       for (int k = 0, got = 0; k < n * 40 && got < n; k++) { const double h = H[0] + (H[1] - H[0]) * rand(), r = foot * h, rx = rand(), rz = rand(); const Point p{pen.x0 + rx * (pen.x1 - pen.x0), pen.z0 + rz * (pen.z1 - pen.z0)};
-        bool bad = !roomy(p, pen.poly, r + DRESS_EDGE); for (const Rock& q : placed) bad = bad || dist({q.x, q.z}, p) < q.r + r + DRESS_GAP; if (bad) continue;
+        bool bad = !roomy(p, pen.poly, r + DRESS_EDGE) || barred(pen, p, r + DRESS_EDGE); for (const Rock& q : placed) bad = bad || dist({q.x, q.z}, p) < q.r + r + DRESS_GAP; if (bad) continue;
         Rock o{p.x, p.z, r, h, 0, kinds[(size_t)got++ % kinds.size()]}; o.spin = rand() * JS_PI_Z * 2; placed.push_back(o); to.push_back(o); } };
     scatter(pen.herd->rocks, pen.herd->rockKinds, ROCK_H, ROCK_FOOT, pen.rocks); scatter(pen.herd->shrubs, pen.herd->shrubKinds, SHRUB_H, 0.4, pen.shrubs);
   }
@@ -110,7 +117,7 @@ struct Zoo {
       double speed = std::fabs(turn) > SET_OFF ? 0 : pace * jsCos(turn); const double reach = (sp.spacing * 2) / 3; const Point ahead{b.at.x + jsSin(b.heading) * reach, b.at.z + jsCos(b.heading) * reach};
       for (const Beast& o : pen.beasts) if (&o != &b && dist(o.at, ahead) < sp.spacing / 2) { speed = 0; break; }
       const Point n{b.at.x + jsSin(b.heading) * speed * dt, b.at.z + jsCos(b.heading) * speed * dt};
-      if (jsHypot({dx, dz}) < 1.5 || ((!roomy(n, pen.poly, sp.margin) || !fits(pen, n)) && speed > 0)) { b.walking = false; play(b, IDLE); b.until = time + 2 + pen.rand() * 4; } else b.at = n;
+      if (jsHypot({dx, dz}) < 1.5 || ((!roomy(n, pen.poly, sp.margin) || !fits(pen, n) || barred(pen, n, sp.margin - 1)) && speed > 0)) { b.walking = false; play(b, IDLE); b.until = time + 2 + pen.rand() * 4; } else b.at = n;
       b.held = speed > 0 || std::fabs(turn) > SET_OFF ? 0 : b.held + dt; if (giveWay && b.held > HELD_MAX) { b.held = 0; b.walking = false; play(b, IDLE); b.until = time + 1 + pen.rand() * 5; }
       b.rate[WALK] = speed > 0 ? jsMax(0.3, speed / pace) : 0.35;
     } else if (time > b.until) next(pen, b);

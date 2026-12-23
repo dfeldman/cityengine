@@ -23,6 +23,7 @@ namespace gp {
 namespace {
 const bool DEER_ON = (geo::zoo::marinDeer = true);   // San Francisco's deer (geo/zoo.hpp allHerds)
 const bool GIVE_WAY_ON = (geo::zoo::giveWay = true);   // no walking on the spot behind another animal
+const bool KEEP_OFF_ON = (geo::zoo::keepOff = true);   // no giraffe through the roof, no deer on the trunk road
 TUNE(double, ZOO_FPS, 30); TUNE(double, LOG_EVERY, 5);      // poses a second in the bone texture (TS: 60 fps clips sampled each frame); RIDE-ZOO line
 TUNE(double, BEHIND, 25);                      // an animal further than this behind the camera's plane is not drawn
 TUNE(int, TEX_MAX, 1024);                      // an animal's skin at most this wide (tunable)
