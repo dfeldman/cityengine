@@ -58,6 +58,7 @@ using namespace godot;
 inline double envNum(const char* n, double d) { const char* v = std::getenv(n); return v && *v ? std::atof(v) : d; }
 
 // ---- tunables -----------------------------------------------------------------------------------------------------------------------
+TUNE(double, COURT_PLANT_CLEAR, 1.2);      // metres round a sports court without bushes and flowers
 struct Cfg {
   bool on = true, trees = true, palms = true, plants = true, crowns = true, core = false, lod0 = true, named = true;
   double t0 = 50;           // vegetation.ts NEAR_LOD is 90; mobile: model LOD0 inside this many metres
@@ -577,6 +578,8 @@ class VegShared {
           v.erase(std::remove_if(v.begin(), v.end(), [&](const geo::veg::Planted& p) { return p.x >= x0 && p.x <= x1 && p.z >= z0 && p.z <= z1 && geo::veg::insideFlat(r, p.x, p.z); }), v.end());
         }
       }
+      if (!courts.empty()) { long gone = 0; for (auto& kv : plants.byTile) { auto& v = kv.second; const size_t was = v.size(); v.erase(std::remove_if(v.begin(), v.end(), [&](const geo::veg::Planted& p) { for (const geo::PackedCourt& q : courts) { const double c = std::cos(q.heading), s = std::sin(q.heading), dx = p.x - q.x, dz = p.z - q.z; if (std::fabs(dx * c + dz * s) < q.len / 2 + COURT_PLANT_CLEAR && std::fabs(-dx * s + dz * c) < q.wid / 2 + COURT_PLANT_CLEAR) return true; } return false; }), v.end()); gone += (long)(was - v.size()); }
+        if (gone && std::getenv("GP_DEBUG")) std::fprintf(stderr, "COURTPLANTS %d %d: %ld off the courts\n", tx, tz, gone); }
       // plants.ts:305 addDeck: plantTile over the deck's ring as one park (or bedPlanting where the deck gave keepOff), every plant at the deck's height
       if (decks) for (size_t k = 0; k < decks->size(); k++) {
         const lmk::Output::Deck& d = (*decks)[k];
@@ -637,6 +640,7 @@ class VegShared {
   geo::veg::Plants plants;
   geo::veg::PlantZones zones;
   geo::Json plantIdx, treeIdx, rockIdx;  // plants/, trees/ and rocks/ index.json (loadNamed)
+  std::vector<geo::PackedCourt> courts;         // PORT-ONLY: the sports courts in and round the tile being built: no bushes and flowers on them
   std::vector<std::vector<double>> plantClear;  // plants.ts clearings: landmark paving rings (x,z pairs)
 };
 

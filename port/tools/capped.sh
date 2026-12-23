@@ -11,7 +11,7 @@ pid=$!
 t0=$(date +%s); last=$t0; size=-1; why=""
 while kill -0 $pid 2>/dev/null; do
   sleep 2; now=$(date +%s)
-  s=$(stat -f %z "$LOG" 2>/dev/null || echo 0)
+  s=$(wc -c < "$LOG" 2>/dev/null || echo 0)
   [ "$s" != "$size" ] && { size=$s; last=$now; }
   [ $((now - t0)) -ge "$MAX" ] && why="ran ${MAX}s"
   [ "$IDLE" -gt 0 ] && [ $((now - last)) -ge "$IDLE" ] && why="log idle ${IDLE}s"

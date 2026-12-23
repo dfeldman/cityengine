@@ -5,7 +5,8 @@
 set -u
 cd "$(dirname "$0")/../.."
 J=${J:-4}
-CXX="clang++ -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests -Iport/godot/src"
+CXX="${CLANG:-clang++} -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests -Iport/godot/src"
+LIBS=${LIBS:--lz}
 mkdir -p port/build
 # test name | args (one run per line); env prefix allowed
 RUNS=(
@@ -23,6 +24,9 @@ RUNS=(
   "street_entertainers_test|spots cite-mini" "street_entertainers_test|spots paris-centre" "street_entertainers_test|spots san-francisco" "street_entertainers_test|props" "street_entertainers_test|layout" "street_entertainers_test|clips"
   "ferris_test|" "transit_test|" "tour_test|" "collide_test|" "trace_grid_test|paris-centre" "trace_grid_test|san-francisco" "free_rider_test|" "building_ivy_test|paris-centre" "building_ivy_test|sf-mini" "street_mosaics_test|paris-centre" "street_mosaics_test|cite-mini" "shop_interiors_test|cite-mini" "shop_interiors_test|paris-centre" "stairway_test|" "polygon_clipping_test|"
 )
+# Runs that no longer say anything, with the reason: "test args: why"
+RETIRED=(
+)
 fail=0
 [ -f port/build/trig.bin ] || node port/golden/trig.mjs >/dev/null 2>&1  # trig_test input (1M Math.sin/cos samples)
 [ -f port/golden/out/polygon_clipping.txt ] || npx vite-node port/golden/polygon-clipping.ts >/dev/null 2>&1  # polygon_clipping_test golden
@@ -35,25 +39,37 @@ fail=0
 [ -f port/golden/out/collide.jsonl ] || npx vite-node port/golden/collide.ts >/dev/null 2>&1  # collide_test golden (the rider's pedestrian bump)
 [ -f port/golden/out/veg-jtg-mini.jsonl ] || npx vite-node -c port/golden/veg.vite.config.ts port/golden/veg.ts -- city=jtg-mini tiles=20 >/dev/null 2>&1  # veg_test jtg-mini golden (succulent zones)
 [ -f port/golden/out/plants.jsonl ] || npx vite-node -c port/golden/veg.vite.config.ts port/golden/plants.ts >/dev/null 2>&1  # plants_test golden (landmark named plants)
+# ONLY='regex': only the runs whose line matches it. KEEP=1: do not build again what stands there (a second round). J: compilers and runs at once.
+if [ -n "${ONLY-}" ]; then R2=(); for r in "${RUNS[@]}"; do [[ "$r" =~ $ONLY ]] && R2+=("$r"); done; RUNS=("${R2[@]}"); fi
 built=()
 for r in "${RUNS[@]}"; do
   t=${r%%|*}; t=${t##* }
   [[ " ${built[*]-} " == *" $t "* ]] && continue
   built+=("$t")
   [ -f "port/tests/$t.cpp" ] || { echo "MISSING port/tests/$t.cpp"; fail=1; continue; }
+  [ -n "${KEEP-}" ] && [ -x "port/build/$t" ] && continue
   rm -f "port/build/$t"
-  ( $CXX "port/tests/$t.cpp" -lz -o "port/build/$t" 2> "port/build/$t.err" || echo "COMPILE FAIL $t" ) &
+  ( $CXX "port/tests/$t.cpp" $LIBS -o "port/build/$t" 2> "port/build/$t.err" || echo "COMPILE FAIL $t" ) &
   while [ "$(jobs -rp | wc -l)" -ge "$J" ]; do sleep 0.2; done
 done
 wait
-for r in "${RUNS[@]}"; do
-  pre=${r%%|*}; args=${r#*|}; t=${pre##* }; env=""
+one() {  # one run: its verdict goes to $2
+  local r=$1 pre args t env="" log rc out bad
+  pre=${r%%|*}; args=${r#*|}; t=${pre##* }
   [ "$pre" != "$t" ] && env=${pre% *}
-  if [ ! -x "port/build/$t" ]; then echo "FAIL  $t: did not compile ($(head -1 port/build/$t.err))"; fail=1; continue; fi
-  log=port/build/$t.run.log  # watchdog: ${CHECK_MAX:-900}s per run, or 300s with no output
+  if [ ! -x "port/build/$t" ]; then echo "FAIL  $t: did not compile ($(grep -m1 error port/build/$t.err))"; return; fi
+  log=$2.log  # watchdog: ${CHECK_MAX:-900}s per run, or 300s with no output
   bash port/tools/capped.sh "${CHECK_MAX:-900}" 300 "$log" env $env "port/build/$t" $args; rc=$?; out=$(cat "$log")
-  bad=$(echo "$out" | grep -E " 0/0 |[1-9][0-9]* (failed|failures|mismatch)|FAIL" | grep -vE " 0 (failed|failures|mismatch)" | head -3)
-  if [ $rc -ne 0 ] || [ -n "$bad" ]; then echo "FAIL  $env $t $args (rc=$rc)"; echo "$bad" | sed 's/^/      /'; fail=1
+  bad=$(echo "$out" | grep -aE " 0/0 |[1-9][0-9]* (failed|failures|mismatch)|FAIL" | grep -avE " 0 (failed|failures|mismatch)" | head -${LINES_BAD:-3})
+  if [ $rc -ne 0 ] || [ -n "$bad" ]; then echo "FAIL  $env $t $args (rc=$rc)"; echo "$bad" | sed 's/^/      /'
   else echo "ok    $env $t $args: $(echo "$out" | tail -1 | cut -c1-90)"; fi
+}
+mkdir -p port/build/check; n=0
+for r in "${RUNS[@]}"; do
+  n=$((n + 1)); ( one "$r" "port/build/check/$n" > "port/build/check/$n.txt" 2>&1 ) &
+  while [ "$(jobs -rp | wc -l)" -ge "$J" ]; do sleep 0.2; done
 done
+wait
+for i in $(seq $n); do cat "port/build/check/$i.txt"; grep -q '^FAIL' "port/build/check/$i.txt" && fail=1; done
+for r in ${RETIRED[@]+"${RETIRED[@]}"}; do echo "retired  $r"; done
 exit $fail

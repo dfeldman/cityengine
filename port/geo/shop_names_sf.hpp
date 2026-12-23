@@ -1,6 +1,7 @@
 // shop_names_sf.hpp — San Francisco: names for the shops whose sign would say only what they sell ("Cleaners", "Realty"). Invented, by place: the same spot always gives the same name.
 //   nameAt(lat, lon, trade, label)   the name (and in Chinatown its characters) for a front nobody knows. No name comes twice within 500 m, without any memory: the ground is a grid of K x K
-//                                    numbered cells over and over, each number one name, so that the same number is K cells away. (Two shops of one trade within one cell would share: rare.)
+//                                    numbered cells over and over, each number one name, so that the same number is K cells away. Within a cell the spot itself (3.5 m squares, 4 m in Chinatown: smaller than any
+//                                    front) adds a first name, a word or a character: two fronts side by side never share. No neighbour is asked, so the order the tiles load in does not matter.
 //   christen(index)                  the listed places whose name is only their trade (pois::Poi::sign), the witty names first, looking 500 m round
 // In a pattern % is a family or a person, @ something of the city or of the neighbourhood.
 #pragma once
@@ -90,17 +91,22 @@ inline std::string put(std::string p, const std::string& who, const std::string&
   if (p.compare(0, 8, "The The ") == 0) p.erase(0, 4); if (const size_t d = p.find("'s's"); d != std::string::npos) p.erase(d, 2); if (p.compare(0, 4, "The ") == 0 && p.find("'s ") != std::string::npos && p.compare(4, who.size(), who) == 0) p.erase(0, 4);
   return p;
 }
+inline const std::array<std::string, 16>& given() { static const std::array<std::string, 16> v{"", "Ada ", "Bo ", "Cy ", "Dot ", "Eve ", "Flo ", "Gus ", "Ike ", "Jo ", "Kit ", "Lou ", "May ", "Ned ", "Ola ", "Ray "}; return v; }
+inline const std::array<std::string, 16>& wordy() { static const std::array<std::string, 16> v{"", "Big ", "Blue ", "Golden ", "Green ", "Happy ", "Little ", "Lost ", "Lucky ", "Merry ", "Quiet ", "Red ", "Sunny ", "Tiny ", "Twin ", "Wild "}; return v; }
 /** the n-th name of these patterns, going through the patterns first; empty past the end */
-inline std::string nth(const List& ps, const List& who, const List& at, size_t n) {
+inline std::string nth(const List& ps, const List& who, const List& at, size_t n, int spot = 0) {
   if (who.empty() && at.empty()) return ""; size_t longest = std::max(who.size(), at.size());
   std::vector<const std::string*> use; for (const auto& p : ps) if (!(p.find('%') != std::string::npos ? who : at).empty()) use.push_back(&p); if (use.empty()) return "";
   const size_t p = n % use.size(), k = n / use.size(); if (k >= longest) return ""; const List& l = use[p]->find('%') != std::string::npos ? who : at; if (k >= l.size()) return "";
-  const size_t i = (k + p * 7) % l.size(); return put(*use[p], l[i], l[(i + 31) % l.size()] == l[i] ? l[(i + 1) % l.size()] : l[(i + 31) % l.size()]);
+  const size_t i = (k + p * 7) % l.size(); return put(*use[p], (&l == &who ? given() : wordy())[(size_t)spot] + l[i], l[(i + 31) % l.size()] == l[i] ? l[(i + 1) % l.size()] : l[(i + 31) % l.size()]);
 }
 inline int cellOf(double x, double z, double cell, int k, int step, const std::string& trade) {   // (each trade counts from another number: neighbours of different trades are not all of one family)
   uint32_t h = 2166136261u; for (unsigned char c : trade) h = (h ^ c) * 16777619u;
     // the number of the cell, neighbours far from one another
   const auto m = [k](long v) { return (int)(((v % k) + k) % k); }; return (int)(((long)(m((long)std::floor(x / cell)) + k * m((long)std::floor(z / cell))) * step + (long)(h % 9973)) % (k * k)); }
+/** which of the n x n squares of its cell a place is in */
+inline int spotOf(double x, double z, double cell, int n) { const auto f = [&](double v) { return std::min(n - 1, (int)((v / cell - std::floor(v / cell)) * n)); }; return f(x) + n * f(z); }
+inline const std::array<std::string, 16>& barrio() { static const std::array<std::string, 16> v{"", " Nº 2", " del Barrio", " Feliz", " Express", " Real", " Central", " del Sol", " del Norte", " del Sur", " Imperial", " Ideal", " del Valle", " Popular", " del Mar", " Universal"}; return v; }
 inline double metresX(double lon) { return (lon + 122.412) * 111320 * 0.79024; }   // the whole city on one plane, whatever the tile's own origin
 inline double metresZ(double lat) { return -(lat - 37.793) * 110990; }
 inline std::string hoodOf(double lat, double lon) { for (const Hood& h : hoods()) if (std::hypot(metresX(lon) - metresX(h.lon), metresZ(lat) - metresZ(h.lat)) < h.r) return h.key; return ""; }
@@ -110,23 +116,37 @@ inline std::set<std::string>& real() { static std::set<std::string> s; return s;
 inline std::string own(const std::string& s) { return real().count(s) ? s + " & Co." : s; }
 
 inline Name nameAt(double lat, double lon, const std::string& trade, const std::string& label, bool wit = true) {
-  const Trade* T = tradeOf(trade, label); if (!T) return {label, ""}; const std::string hood = hoodOf(lat, lon); const double x = metresX(lon), z = metresZ(lat);
+  const Trade* T = tradeOf(trade, label); if (!T) return {label, ""}; const std::string hood = hoodOf(lat, lon); const double x = metresX(lon), z = metresZ(lat); const std::string& key = T->patterns[0]; const int spot = spotOf(x, z, CELL, 4);
   if (hood == "chinatown") {
     static const std::vector<std::array<const char*, 2>> A{{"永", "Wing"}, {"新", "Sun"}, {"金", "Kam"}, {"福", "Fook"}, {"和", "Wo"}, {"龍", "Lung"}, {"祥", "Cheung"}, {"美", "Mei"}, {"東", "Tung"}, {"大", "Tai"}, {"中", "Chung"}, {"南", "Nam"}, {"德", "Tak"}, {"生", "Sang"}, {"華", "Wah"}},
       B{{"興", "Hing"}, {"利", "Lee"}, {"記", "Kee"}, {"發", "Fat"}, {"豐", "Fung"}, {"源", "Yuen"}, {"華", "Wah"}, {"生", "Sang"}, {"祥", "Cheung"}};
     static const List how{"% #", "% # Co.", "New % #", "Lucky % #", "% & Sons #", "Old % #"};
     static const std::vector<std::array<std::string, 2>> two = [] { std::vector<std::array<std::string, 2>> v; for (const auto& a : A) for (const auto& b : B) if (std::string(a[0]) != b[0]) v.push_back({std::string(a[0]) + b[0], std::string(a[1]) + " " + b[1]}); return v; }();
-    const size_t n = (size_t)cellOf(x, z, ZH_CELL, ZH_K, 131, label), h = n % how.size(); const auto& q = two[(n / how.size() + h * 23) % two.size()];
-    std::string s = how[h]; s.replace(s.find('%'), 1, q[1]); s.replace(s.find('#'), 1, T->noun); return {own(s), q[0] + T->han};
+    const size_t n = (size_t)cellOf(x, z, ZH_CELL, ZH_K, 131, key), h = n % how.size(); const auto& q = two[(n / how.size() + h * 23) % two.size()];
+    std::string s = how[h]; s.replace(s.find('%'), 1, q[1]); s.replace(s.find('#'), 1, T->noun); 
+    // the third character of the house, by the spot in the cell (only characters the sign sheet has)
+    static const std::vector<std::array<const char*, 2>> C{{"", ""}, {"興", "Hing"}, {"利", "Lee"}, {"記", "Kee"}, {"發", "Fat"}, {"豐", "Fung"}, {"源", "Yuen"}, {"華", "Wah"}, {"生", "Sang"}, {"祥", "Cheung"}, {"永", "Wing"}, {"新", "Sun"}, {"金", "Kam"}, {"福", "Fook"}, {"和", "Wo"}, {"龍", "Lung"}, {"美", "Mei"}, {"東", "Tung"}, {"大", "Tai"}, {"中", "Chung"}, {"南", "Nam"}, {"德", "Tak"}};
+    const size_t k = (size_t)spotOf(x, z, ZH_CELL, 5); if (k >= C.size()) return {own(s + " No. " + std::to_string(k - C.size() + 2)), q[0] + T->han};
+    if (k) s.insert(s.find(q[1]) + q[1].size(), std::string(" ") + C[k][1]); return {own(s), q[0] + C[k][0] + T->han};
   }
-  if (wit) { const size_t n = (size_t)cellOf(x, z, WIT_CELL, WIT_K, 119, label) * 2 + 1; if (n < T->wits.size()) return {T->wits[n], ""}; }   // (the odd ones; christen has the even)
-  const int c = cellOf(x, z, CELL, K, 211, label); size_t n = (size_t)c;
+  if (wit && spotOf(x, z, WIT_CELL, 5) == 12) { const size_t n = (size_t)cellOf(x, z, WIT_CELL, WIT_K, 119, key) * 2 + 1; if (n < T->wits.size()) return {T->wits[n], ""}; }   // (the odd ones; christen has the even)
+  const int c = cellOf(x, z, CELL, K, 211, key); size_t n = (size_t)c;
   if (!hood.empty()) {
     const List &who = hoodPeople(hood), &at = hoodLocal(hood); List ps = T->patterns;
     if (hood == "mission") { const std::string w = T->es; ps = {w + " %", w + " @", "%'s " + w, w + " & Más %", w + " Nueva @", w + " Donde %", "@ " + w, w + " de %", w + " y Algo Más @", "Casa %", w + " Económica @", w + " Familiar %"}; if (w == "Café") ps[9] = "Café Casa %"; }
-    std::string s = nth(ps, who, at, n); if (hood == "mission" && !s.empty() && s.compare(0, 5, "Casa ") == 0) s += " · " + std::string(T->es); if (!s.empty()) return {own(s), ""};
+    const bool es = hood == "mission"; std::string s = nth(ps, es || spot == 0 ? who : List{}, at, n, es ? 0 : spot); if (es && !s.empty()) s += barrio()[(size_t)spot]; if (hood == "mission" && !s.empty() && s.compare(0, 5, "Casa ") == 0) s += " · " + std::string(T->es); if (!s.empty()) return {own(s), ""};
   }
-  const std::string s = nth(T->patterns, people(), local(), n); return {s.empty() ? T->wits[n % T->wits.size()] : own(s), ""};
+  const std::string s = nth(T->patterns, people(), local(), n, spot); if (!s.empty()) return {own(s), ""};
+  const List& w = people(); return {own(given()[(size_t)spot] + w[n % w.size()] + " & " + w[(n * 7 + 3) % w.size()] + " " + T->noun), ""};   // (past the end of the list)
+}
+/** Paris: the front nobody knows, by the same grid: its trade with a family's name or a place's */
+inline std::string parisAt(double lat, double lon, const std::string& label) {
+  static const List ps{"L %", "L Maison %", "L Chez %", "L % & Fils", "L % et Cie", "L % Sœurs", "% L", "L Au Petit %", "L Atelier %", "L % Père"};
+  static const List who{"Aubry","Auger","Bailly","Barbier","Baron","Barre","Benoît","Berger","Bertin","Besson","Blanchet","Bodin","Bonnet","Boucher","Boulanger","Bourdon","Bouvier","Breton","Briand","Brunet","Camus","Carlier","Caron","Carpentier","Chabot","Charpentier","Chauvin","Chevalier","Clément","Colin","Collet","Cordier","Coste","Cousin","Daniel","David","Delaunay","Delmas","Denis","Descamps","Devaux","Diallo","Dumas","Dumont","Dupuis","Durand","Duval","Étienne","Fabre","Faure","Fernandez","Ferrand","Fleury","Fontaine","Fournier","Gaillard","Garnier","Gauthier","Gautier","Gilbert","Girard","Giraud","Godard","Gros","Guérin","Guichard","Guillot","Hamel","Hamon","Hardy","Hébert","Henry","Hubert","Huet","Humbert","Imbert","Jacob","Jacquet","Joly","Jourdan","Julien","Klein","Lacroix","Lambert","Langlois","Laurent","Lebon","Leclerc","Lefort","Legrand","Lejeune","Lemaire","Lenoir","Leroux","Lévêque","Louis","Maillard","Mallet","Marchal","Marchand","Marty","Masson","Mathieu","Menard","Mercier","Meunier","Meyer","Michel","Millet","Monnier","Moreau","Morel","Morin","Moulin","Nguyen","Nicolas","Noël","Olivier","Pasquier","Paul","Pelletier","Perret","Perrin","Picard","Poirier","Poulain","Prévost","Renard","Renaud","Rey","Richard","Rivière","Robin","Roche","Rolland","Roussel","Roy","Royer","Sanchez","Schmitt","Simon","Tessier","Thibault","Vasseur","Vidal","Weber"};
+  static const std::array<std::string, 16> first{"", "Ada ", "Anne ", "Cléo ", "Ève ", "Guy ", "Jean ", "Léa ", "Léon ", "Lou ", "Luc ", "Max ", "Nina ", "Paul ", "Rose ", "Zoé "};
+  const double x = (lon - 2.35) * 111320 * 0.6579, z = -(lat - 48.86) * 111200; const size_t n = (size_t)cellOf(x, z, CELL, K, 211, label); std::string s = ps[n % ps.size()];   // (K * K = 1369 numbers, 10 x 146 names)
+  if (const size_t a = s.find('L'); a != std::string::npos) s.replace(a, 1, label);
+  s.replace(s.find('%'), 1, first[(size_t)spotOf(x, z, CELL, 4)] + who[(n / ps.size() + n % ps.size() * 37) % who.size()]); return s;
 }
 /** has this name nothing but the trade in it? */
 inline bool bare(const std::string& name) {

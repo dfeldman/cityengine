@@ -26,7 +26,7 @@ Tick when seen right in a picture. Pictures: build/live/owner/*.webp (on the Mac
 - [ ] C5 Shimmering, z-fighting building at 37.819444,-122.372336 (Isle House: counted, NO faces in one place, so another cause; open, notes/arcades.md)
 
 ## D. Landmarks and sights
-- [ ] D1 Houseboats: only a few, should be dozens, and the Taj Mahal houseboat among them (boats)
+- [x] D1 Houseboats: only a few, should be dozens, and the Taj Mahal houseboat among them (boats) — 23 Dec: seen by day: the 435 real ones at Waldo Point in five shapes and 15 colours, rows down the docks round the Taj Mahal, which is built in code
 - [ ] D2 Aircraft carrier too primitive (carrier) (boats)
 - [ ] D3 Salesforce gondola could look a lot better (sf-landmarks)
 - [ ] D4 Japanese Garden: footbridge at 37.770368,-122.470508 floats without ends (sf-landmarks)
@@ -35,7 +35,7 @@ Tick when seen right in a picture. Pictures: build/live/owner/*.webp (on the Mac
 - [ ] D7 Golden Gate Park bandshell: another pass (bandshell-real is a real photo) (sf-landmarks)
 - [ ] D8 Fisherman's Wharf: another pass on the unique buildings; Francisco's Crab Restaurant is accurate-ish but cartoony (sf-landmarks, after shops)
 - [x] D9 (seen: build/live/louvre-3.jpg) The Louvre's stonework is really unique, ours looks generic, like Haussmann (louvre-real is a real photo of the Cour Carree) (louvre)
-- [ ] D10 The handful of San Francisco boats made as GLBs from pictures (tripo3d) did not work: blurry, make no physical sense (one has a whale tail). Build them in code like the other boats, then drop those GLBs (boats, together with D1 and D2) — 23 Dec: seven ships built in code and seen in the studio, the picture-made models no longer drawn; still to be seen at their piers in the city (build/live/notes/boats.md)
+- [x] D10 The handful of San Francisco boats made as GLBs from pictures (tripo3d) did not work: blurry, make no physical sense (one has a whale tail). Build them in code like the other boats, then drop those GLBs (boats, together with D1 and D2) — 23 Dec: seven ships built in code and seen in the studio, the picture-made models no longer drawn; seen at their piers by day, Alma moved out of the pier (build/live/notes/boats.md)
 - LIKED: the Japanese Garden "looks incredible": copy that approach for other fine park areas (greens, later)
 
 ## E. People, vehicles, small things

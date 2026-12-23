@@ -1116,7 +1116,7 @@ static bool buildInner(const Input& in, const HeightAt& h, Output& out) {
   }
   else return false;
   if (!berths.got.empty()) {
-    for (auto& b : berths.got) { const geo::V3 w = geo::worldPosition(p, b.x, 0, b.z); b.x = w[0]; b.z = w[2]; b.angle += p.rotation; for (int k = -1; k <= 1; k++) b.ground = std::max(b.ground, (double)h(b.x + std::sin(b.angle) * b.L * .4 * k, b.z + std::cos(b.angle) * b.L * .4 * k)); }
+    for (auto& b : berths.got) { const geo::V3 w = geo::worldPosition(p, b.x, 0, b.z); b.x = w[0]; b.z = w[2]; b.angle += p.rotation; if (in.proc == "sausalitoHouseboatDocks") for (int k = -1; k <= 1; k++) b.ground = std::max(b.ground, (double)h(b.x + std::sin(b.angle) * b.L * .4 * k, b.z + std::cos(b.angle) * b.L * .4 * k)); }
     geo::harbour::give(in.proc + "@" + std::to_string(std::lround(p.cx + p.ox)) + "," + std::to_string(std::lround(p.cz + p.oz)), std::move(berths.got));
   }
   const auto over = [&](double x, double z) { const geo::V3 w = geo::worldPosition(p, x, 0, z); return (h(w[0], w[2]) - p.y) / p.scale; }; const std::function<bool(double, double)> wheels = geo::apart::ROAD ? std::function<bool(double, double)>([&](double x, double z) { const geo::V3 w = geo::worldPosition(p, x, 0, z); return geo::apart::ROAD(w[0], w[2]); }) : std::function<bool(double, double)>(); const bool whole = geo::LM_CUTS.empty(); static const bool flog = std::getenv("GP_FLICKERLOG") != nullptr;
