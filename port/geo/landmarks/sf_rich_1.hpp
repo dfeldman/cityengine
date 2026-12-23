@@ -17,6 +17,7 @@
 namespace geo {
 namespace sfrich1 {
 using namespace rich1;
+using rich1::turned;   // (fountain_turned.hpp has a namespace of this name)
 
 TUNE(bool, SF_RICH, true);
 TUNE(double, CH_FLOOD, 1.0);      // City Hall's own floodlights (nearly white: the columns from inside the loggias, the drum, the dome and its gilding), as a whole

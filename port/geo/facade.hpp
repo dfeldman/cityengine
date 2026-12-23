@@ -197,7 +197,7 @@ struct CornerShop { bool atStart = false, atEnd = false; std::string paint; doub
 /** planWall's `street` (null = no street: pass nullptr) */
 struct Street { std::optional<double> pavement; bool main = false; bool alley = false; std::optional<CornerShop> corner; };
 /** planWall's `role` */
-struct Role { bool front = true, face = true; const shop_wish::WallWish* wish = nullptr; bool foot = true; };
+struct Role { bool front = true, face = true; const shop_wish::WallWish* wish = nullptr; int foot = 1; };   // foot: sf_houses.hpp groundOf
 /** planFacade's `osm`; `height` null in the golden JSON is read as 0 (null is falsy and null - base == 0 - base, so identical) */
 struct Osm { std::optional<double> levels, height, minHeight; bool stretch = false, noShops = false, attic = false; };
 /** planFacade's `look`: `palette` / `dress` are the JSON partials (`Partial<Palette>`, `Partial<Dress>`) */

@@ -201,6 +201,7 @@ int main(int argc, char** argv) {
     const pois::Index now = places("port/assets/poi/" + std::string(s.city) + ".bin"); pois::Index none, mixed;
     Area a(s.city, s.lat, s.lon, 0, built ? &now : nullptr);
     check(!now.empty(), "port/assets/poi/" + a.id + ".bin");
+    mixed.originLat = now.originLat; mixed.originLon = now.originLon;   // (the made-up names go by the place on the globe)
     for (auto kv : now.tiles) { std::mt19937 rng(3); std::shuffle(kv.second.begin(), kv.second.end(), rng); for (const pois::Poi& p : kv.second) mixed.add(p); }
     const sg::Signs S(s.city, a.reg, {}, {}, {}, {}, a.city.TILE);
     const sg::Result r = a.signs(S, a.centreX, a.centreZ, &now);

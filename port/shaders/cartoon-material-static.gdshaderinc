@@ -719,6 +719,7 @@ float laceKeep(vec2 uv) {
 #include "./quay.gdshaderinc"   // quay and retaining walls
 #include "./louvre-stone.gdshaderinc"   // the Louvre's carved stone
 
+const float LANDMARK_OVER = 0.0001;   // 1 cm at 100 m (geo/apart.hpp settles faces within one model; tests/flicker_check.cpp far)
 void vertex() {
   vec4 bjs_pos = vec4(0.0);
   vec3 position = VERTEX;
@@ -735,6 +736,7 @@ void vertex() {
   vWorld = wp.xyz;
   // camera-relative (owner, 2026-12-04: z-fighting on every window at Versailles, 16 km out): see bindCameraRelative
   bjs_pos = vpRel * vec4(wp.xyz - camPos, 1.0);
+  bjs_pos.z *= 1.0 + LANDMARK_OVER;   // reversed depth: nearer by this share of the distance, so where a generic house or the street has a face in the same place the landmark wins at any distance
   vNormal = normalize(mat3(world) * normal);
   vColour = vec4(color.rgb, step(0.4, color.a) * (1.0 - step(0.9, color.a)));
   vView = normalize(wp.xyz - eye);

@@ -53,9 +53,9 @@ struct Index {
       }
     return out;
   }
+  static bool less(const Poi& a, const Poi& b) { return a.x != b.x ? a.x < b.x : a.z != b.z ? a.z < b.z : a.name != b.name ? a.name < b.name : a.sign < b.sign; }
   void add(const Poi& p) {
     auto& v = tiles[{(int)std::floor(p.x / tile), (int)std::floor(p.z / tile)}];
-    auto less = [](const Poi& a, const Poi& b) { return a.x != b.x ? a.x < b.x : a.z != b.z ? a.z < b.z : a.name < b.name; };
     v.insert(std::upper_bound(v.begin(), v.end(), p, less), p);
     count++;
   }

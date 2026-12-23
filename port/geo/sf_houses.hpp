@@ -10,18 +10,20 @@ namespace geo {
 namespace sf_houses {
 TUNE(double, SFH_GARAGE_VICTORIAN, 0.40); TUNE(double, SFH_GARAGE_EDWARDIAN, 0.75); TUNE(double, SFH_GARAGE_OTHER, 0.92);   // the share of fronts with a garage
 TUNE(double, SFH_GARAGE_EVERY, 5);        // bays a garage in a front wider than a house's
-TUNE(double, SFH_STOOP_PAVE, 3.3); TUNE(double, SFH_STOOP_STOREY, 3.7);   // m: the pavement and the ground storey a flight of steps needs (door_side.hpp DS_STOOP)
+TUNE(double, SFH_STOOP_PAVE, 3.3); TUNE(double, SFH_STOOP_STOREY, 3.85);   // m: the pavement and the ground storey a flight of steps needs (door_side.hpp DS_STOOP)
 TUNE(double, SFH_ROOFS, 0);               // 1: pitched roofs on (not looked at yet: build/live/notes/odds.md PLAN)
+TUNE(double, SFH_PIECE, 5.2);              // m: a front piece shorter than this leaves the garage to the next piece
 TUNE(double, SFH_PITCH, 0.36);            // rise of a pitched roof over the house's breadth
 TUNE(double, SFH_ROOF_VICTORIAN, 0.65); TUNE(double, SFH_ROOF_EDWARDIAN, 0.22); TUNE(double, SFH_ROOF_STUCCO, 0.18);   // the share with one
 inline double hash01(double seed, uint32_t salt) { uint32_t h = (uint32_t)(int64_t)std::fmod(std::fabs(seed), 4294967296.0) ^ salt; h ^= h >> 16; h *= 0x7feb352du; h ^= h >> 15; h *= 0x846ca68bu; h ^= h >> 16; return h / 4294967296.0; }
-/** "garage", "door", "stoop", "recessed" or "window" a bay. foot: the one wall with the door; every other has windows only. street: it looks on a real one, no alley (a garage only there, so two never face each other across a gap) */
-inline std::vector<std::string> groundOf(int bays, const std::string& style, const std::string& ground, double seed, bool foot, bool street, double bayW, bool stoopFits) {
+/** "garage", "door", "stoop", "recessed" or "window" a bay. foot: 1 the one wall with the door and the garage, 2 with the door only, 3 the garage only (the two pieces of one front), 0 windows only. street: it looks on a real one, no alley (a garage only there, so two never face each other across a gap) */
+inline std::vector<std::string> groundOf(int bays, const std::string& style, const std::string& ground, double seed, int foot, bool street, double bayW, bool stoopFits) {
   std::vector<std::string> out((size_t)std::max(0, bays), "window"); if (!foot || bays < 1) return out;
   const bool left = hash01(seed, 0x51f1) < .5; const auto at = [&](int k) -> std::string& { return out[(size_t)(left ? k : bays - 1 - k)]; };
   const std::string door = ground == "stoop" ? (stoopFits ? "stoop" : "door") : ground == "recessed" ? "recessed" : "door";
   const double share = ground == "recessed" ? 0 : ground == "stoop" ? (bays >= 3 ? SFH_GARAGE_VICTORIAN : 0) : style == "edwardian" ? SFH_GARAGE_EDWARDIAN : SFH_GARAGE_OTHER;
   int n = street && bays >= 2 && bayW > 1.75 && hash01(seed, 0x51f2) < share ? std::max(1, (int)std::floor(bays / SFH_GARAGE_EVERY)) : 0;
+  if (foot == 3) { if (street && bayW > 1.75 && hash01(seed, 0x51f2) < share) at(0) = "garage"; return out; } if (foot == 2) n = 0;
   if (!n) { out[(size_t)(bays <= 3 ? (left ? 0 : bays - 1) : bays / 2)] = door; return out; }
   at(0) = "garage"; at(bays >= 3 && hash01(seed, 0x51f3) < .45 ? bays - 1 : 1) = door;      // the door beside the garage, or at the other end
   for (int k = 2; k < bays && n > 1; k += 2) if (at(k) == "window") { at(k) = "garage"; n--; }

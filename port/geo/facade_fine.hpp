@@ -15,7 +15,7 @@ inline V3 rgb(const std::string& hex);   // (buildings.hpp)
 namespace facade_fine {
 TUNE(double, FF_NEAR, 45);  TUNE(double, FF_FAR, 130); TUNE(double, FF_KEEP, 8);   // m from the eye to a cell: full parts, plain parts, how much farther before they go again
 TUNE(double, FF_CELL, 32);        // m: a cell of pieces, one mesh a style
-TUNE(double, FF_TONE, 1.07);      // the parts' tone over the wall's own
+TUNE(double, FF_TONE, 1.0);      // the parts' tone over the wall's own
 TUNE(double, FF_FRAME, 0.17);     // m: a stone surround's width ...
 TUNE(double, FF_OUT, 0.075);      // ... and how far it stands out
 TUNE(double, FF_HOOD, 0.26);      // m: a hood's depth
@@ -137,7 +137,10 @@ inline void wall(const WallPlan& w, const FacadePlan& plan, double ax, double az
     if (fam == STONE) {
       uint8_t f = 0; const bool top = q.storey == n - 1; if (!low && !top && rHood < FF_HOODED && over > .42) f |= HOOD | (q.storey == noble && side > .3 ? EARS : 0); if (rKey < FF_KEYED || low) f |= KEY; if (!under) f |= SILL;
       if ((f & HOOD) && q.storey == noble && rPed < FF_PEDIMENT && over > .75) f |= rPed < FF_PEDIMENT * .5 || (int)(m / std::max(1.0, q.x1 - q.x0 + q.left + q.right)) % 2 ? TRI : ROUND;
+      if (low && over > .24) { f &= ~KEY; put(VOUSSOIR, KEY, q.x0, q.x1, q.y1 + .02, std::min(.5, over - .05) / 1.12, .095, stone); }   // in the grooved ground storey: a flat arch of leaning stones
       put(WINDOW, f, q.x0, q.x1, q.y0, q.y1, std::min((double)FF_FRAME, side * .8), stone);
+      // little wall over the window: the hood is squeezed under the storey's line, unless a balcony hangs there
+      if (!low && !top && !(f & HOOD) && rHood < FF_HOODED && over > .17 && !balAt(m, sy1)) { const double e = std::min((double)FF_FRAME, side * .8); put(CROWN, 0, q.x0 - e - .08, q.x1 + e + .08, q.y1 + std::min(.1, over * .4), q.y1 + std::min(.34, over - .01), FF_HOOD * .8, stone); }
     } else if (fam == RENDER) {
       if (sf) put(WINDOW, SILL | (rHood < .5 && over > .4 ? HOOD : 0), q.x0, q.x1, q.y0, q.y1, std::min(.12, side * .8), stone);
       else { if (!under) put(PANEL, SILL, q.x0 - .06, q.x1 + .06, q.y0 - .12, q.y0, .11, stone); if (rHood < .55 && over > .3 && q.storey > 0) put(CROWN, 0, q.x0 - .1, q.x1 + .1, q.y1 + .02, q.y1 + .24, .15, stone); else put(BAND, 0, q.x0 - .06, q.x1 + .06, q.y1, q.y1 + .16, .035, stone); }
@@ -260,9 +263,8 @@ inline void build(MeshBuilder& out, const Set& S, const Cell& cell, int lod) {
       case PLINTH: D.mould(x0, x1, x0 < .01 ? w.k0 : 0, x1 > w.len - .01 ? w.k1 : 0, {{y0, d}, {y1 - .07, d}, {y1 - .02, d * .55}, {y1, 0}}); break;
       case RUSTIC: {
         const int k = std::max(1, (int)std::lround((y1 - y0) / FF_COURSE)); const double c = (y1 - y0) / k, b = .022; const double ka = x0 < .01 ? w.k0 : 0, kb = x1 > w.len - .01 ? w.k1 : 0;
-        if (!full) { D.box(x0, x1, y0, y1, d); break; }
         const double wide = x1 - x0; const int nb = wide > 1.3 ? (int)std::lround(wide / .85) : 1;
-        for (int i = 0; i < k; i++) { const double a = y0 + i * c + .012, e = y0 + (i + 1) * c - .012; const Pr q{{a, 0}, {a + b, d}, {e - b, d}, {e, 0}}; const double s = wide / nb, off = nb > 1 && i % 2 ? s / 2 : 0; double t = x0; for (int j = 0; j <= nb; j++) { const double u = std::min(x1, x0 + (j + 1) * s - off); if (u - t > .05) D.mould(t + (t > x0 + .01 ? .012 : 0), u - (u < x1 - .01 ? .012 : 0), t < x0 + .01 ? ka : -.3, u > x1 - .01 ? kb : -.3, q); t = u; } }
+        for (int i = 0; i < k; i++) { const double a = y0 + i * c + .012, e = y0 + (i + 1) * c - .012; const Pr q{{a, 0}, {a + b, d}, {e - b, d}, {e, 0}}; const double s = wide / nb, off = nb > 1 && i % 2 ? s / 2 : 0; double t = x0; for (int j = 0; j <= nb; j++) { const double u = std::min(x1, x0 + (j + 1) * s - off); if (u - t > .05) D.mould(t + (t > x0 + .01 ? .012 : 0), u - (u < x1 - .01 ? .012 : 0), t < x0 + .01 ? ka : -.3, u > x1 - .01 ? kb : -.3, q, full || wide < 1.3); t = u; } }
         break; }
       case QUOINS: { const double c = .4; const int k = (int)((y1 - y0) / c); const bool e = p.flags & 1; for (int i = 0; i < k; i++) { const double l = i % 2 ? .34 : .56, a = y0 + i * c + .012, b = y0 + (i + 1) * c - .012; const Pr q = full ? Pr{{a, 0}, {a + .02, d}, {b - .02, d}, {b, 0}} : Pr{{a, 0}, {a, d}, {b, d}, {b, 0}}; if (e) D.mould(w.len - l, w.len, -.3, w.k1, q); else D.mould(0, l, w.k0, -.3, q); } break; }
       case BAND: D.mould(x0, x1, x0 < .01 ? w.k0 : 0, x1 > w.len - .01 ? w.k1 : 0, {{y0, 0}, {y0, d}, {y1, d}, {y1, 0}}); break;

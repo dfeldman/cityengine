@@ -643,7 +643,7 @@ TUNE(double, BLIND_WALLS, 0.35); TUNE(double, BLIND_LEN, 8); TUNE(double, BLIND_
 constexpr double CORNER_CODE = 100;  // added to uv2.y's integer part
 constexpr double WINDOW_CODE = 256;  // times 1..WINDOW_KINDS, added to the same: one number a window (worked out per pixel from where the window stands, it broke into speckle)
 constexpr uint32_t WINDOW_KINDS = room_slots::FIRST - 1;   // (from FIRST on the number says which room is behind: room_slots.hpp)
-struct WallRole { bool front = false, face = false; bool shutStart = false, shutEnd = false; bool foot = false; };   // foot (port): the one wall with the house's door
+struct WallRole { bool front = false, face = false; bool shutStart = false, shutEnd = false; int foot = 0; };   // foot (port): the one wall with the house's door
 inline void wall(MeshBuilder& out, const P2& a, const P2& b, const FacadePlan& plan, const AtlasManifest& atlas, double seed, double baseY,
                  std::optional<StreetFacing> street = std::nullopt,
                  /** where a passage goes through this wall: its centre `t` along it, half-width, and the arch's height */
@@ -954,8 +954,11 @@ inline std::vector<WallRole> fronts(const Ring& ring, const Streets& streets) {
   // (port) the wall with a San Francisco house's door and garage: the front if it looks on a street, else the best wall that does (a front over 9.5 m has no `front`), an alley's only if there is no other
   std::vector<size_t> open, seen; for (size_t i : idx) if (streets[i] && len(i) >= 3) { seen.push_back(i); if (!streets[i]->alley) open.push_back(i); }
   const long foot = front >= 0 && streets[(size_t)front] && !streets[(size_t)front]->alley ? front : !open.empty() ? best(open) : !seen.empty() ? best(seen) : front >= 0 ? front : longest;
+  // (a front in pieces, as the real outlines have them: the door on the longest, the garage on the next one that looks the same way)
+  long twin = -1; if (foot >= 0 && streets[(size_t)foot] && !streets[(size_t)foot]->alley && len((size_t)foot) < sf_houses::SFH_PIECE) { std::vector<size_t> same; const auto dir = [&](size_t i, double& x, double& z) { x = (ring[(i + 1) % ring.size()].x - ring[i].x) / len(i); z = (ring[(i + 1) % ring.size()].z - ring[i].z) / len(i); };
+    double fx, fz; dir((size_t)foot, fx, fz); for (size_t i : open) if ((long)i != foot && len(i) <= 9.5) { double x, z; dir(i, x, z); if (x * fx + z * fz > .94) same.push_back(i); } twin = best(same); }
   std::vector<WallRole> out;
-  for (size_t i : idx) out.push_back({(long)i == front, anyStreet ? streets[i].has_value() : (long)i == longest, false, false, (long)i == foot});
+  for (size_t i : idx) out.push_back({(long)i == front, anyStreet ? streets[i].has_value() : (long)i == longest, false, false, (long)i == foot ? (twin >= 0 ? 2 : 1) : (long)i == twin ? 3 : 0});
   return out;
 }
 

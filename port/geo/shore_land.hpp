@@ -9,6 +9,9 @@
 #include <cmath>
 #include <cstdint>
 #include <memory>
+#include <mutex>
+#include <shared_mutex>
+#include <string>
 #include <unordered_map>
 #include <vector>
 #include "tune.hpp"
@@ -24,6 +27,13 @@ TUNE(double, OUT, 3);           // m past the coastline over which that falls to
 TUNE(double, CELL, 32);
 TUNE(double, DEEPEST, 8);       // m under the sea: lower than this is a pit or a tunnel, not a shore
 TUNE(double, POND_OVER, 0.3);   // m a pond's water may stand over the beach's face
+
+/** car parks and paved yards mapped out over the sea (piers): their ground stands over it too. Filed as each tile is read, before either city takes it; asked only where the ground is low and wet */
+struct Yards { std::shared_mutex mu; std::unordered_map<std::string, bool> seen; std::unordered_map<int64_t, std::vector<std::shared_ptr<const std::vector<P>>>> at; static int64_t key(double x, double z) { return ((int64_t)std::floor(x / 32) << 32) ^ (uint32_t)(int)std::floor(z / 32); }
+  void add(const TileData& t) { std::unique_lock<std::shared_mutex> l(mu); if (!seen.emplace(t.key, true).second) return; for (const TileArea& a : t.areas) { if ((a.kind != "lot" && a.kind != "paved") || a.top || a.ring.size() < 6) continue; auto q = std::make_shared<std::vector<P>>(); double x0 = 1e18, x1 = -1e18, z0 = 1e18, z1 = -1e18; for (size_t i = 0; i + 1 < a.ring.size(); i += 2) { q->push_back({a.ring[i], a.ring[i + 1]}); x0 = std::min(x0, a.ring[i]); x1 = std::max(x1, a.ring[i]); z0 = std::min(z0, a.ring[i + 1]); z1 = std::max(z1, a.ring[i + 1]); }
+      for (double x = std::floor((x0 - 1) / 32); x <= std::floor((x1 + 1) / 32); x++) for (double z = std::floor((z0 - 1) / 32); z <= std::floor((z1 + 1) / 32); z++) at[key(x * 32 + 1, z * 32 + 1)].push_back(q); } }
+  bool on(double x, double z) { std::shared_lock<std::shared_mutex> l(mu); auto it = at.find(key(x, z)); if (it == at.end()) return false; for (const auto& r : it->second) { if (beachsurf::insideRing(*r, x, z)) return true; for (size_t i = 0, j = r->size() - 1; i < r->size(); j = i++) { const P a = (*r)[j], b = (*r)[i]; const double ex = b.x - a.x, ez = b.z - a.z, L = ex * ex + ez * ez, t = L > 0 ? std::max(0., std::min(1., ((x - a.x) * ex + (z - a.z) * ez) / L)) : 0; if (std::hypot(a.x + ex * t - x, a.z + ez * t - z) < 1) return true; } } return false; } };
+inline Yards& yards() { static Yards y; return y; }
 
 struct Shore { bool has = false; double sea = 0; Ramp land, face, all; };   // land: rule 1 alone; face: the beach's face alone; all: what the terrain stands on
 
@@ -45,6 +55,7 @@ inline Ramp landFloor(const std::vector<beachsurf::SeaRing>& seaRings, std::vect
     const int k = j * g.cols + i; bool wet = g.mid[k]; double d = OUT; const double mx = (i + g.i0 + .5) * C, mz = (j + g.j0 + .5) * C, rx = x - mx, rz = z - mz;
     if (auto it = g.segs.find(k); it != g.segs.end()) for (int s : it->second) { const auto& q = g.seg[s]; const double ex = q[2] - q[0], ez = q[3] - q[1], t = std::max(0., std::min(1., ((x - q[0]) * ex + (z - q[1]) * ez) / (ex * ex + ez * ez))); d = std::min(d, std::hypot(q[0] + ex * t - x, q[1] + ez * t - z));
       const double den = rx * ez - rz * ex; if (den != 0) { const double u = ((q[0] - mx) * ez - (q[1] - mz) * ex) / den, v = ((q[0] - mx) * rz - (q[1] - mz) * rx) / den; if (u >= 0 && u < 1 && v >= 0 && v < 1) wet = !wet; } }
+    if (wet && yards().on(x, z)) return low;
     if (wet) return h + (low - h) * (1 - d / OUT);
     if (auto it = g.pondsIn.find(k); it != g.pondsIn.end()) for (int n : it->second) if (beachsurf::insideRing(g.ponds[n], x, z)) return h;
     return low;
@@ -64,6 +75,7 @@ inline bool isTrail(const PackedEdge& e) { return e.foot && (e.surface == "dirt"
 /** a read tile, before either city takes it (TilePrep) */
 inline void tile(TileData& t, const Shore& S) {
   if (!S.has) return;
+  yards().add(t);
   for (PackedEdge& e : t.edges) { if (!e.heights || e.bridge || e.tunnel || e.bore || e.cut || e.ramp || (e.layer && *e.layer != 0)) continue; const bool trail = isTrail(e); for (size_t i = 0; i < e.heights->size() && i * 2 + 1 < e.points.size(); i++) (*e.heights)[i] = edgeHeight(S, e.points[i * 2], e.points[i * 2 + 1], (*e.heights)[i], trail); }
   for (PackedBuilding& b : t.buildings) if (b.baseY && b.ring.size() >= 6) { double x = 0, z = 0; const double n = (double)(b.ring.size() / 2); for (size_t i = 0; i + 1 < b.ring.size(); i += 2) { x += b.ring[i] / n; z += b.ring[i + 1] / n; } b.baseY = S.land(x, z, *b.baseY); }
   if (t.plantingY) for (size_t i = 0; i < t.plantingY->size() && i * 5 + 1 < t.plantings.size(); i++) (*t.plantingY)[i] = S.land(t.plantings[i * 5], t.plantings[i * 5 + 1], (*t.plantingY)[i]);

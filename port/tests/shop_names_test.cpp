@@ -11,11 +11,12 @@ using namespace geo; namespace sn = geo::shop_names_sf;
 static long bad = 0; static void check(bool ok, const std::string& w) { if (!ok && ++bad <= 40) std::printf("  FAIL %s\n", w.c_str()); }
 int main(int argc, char** argv) {
   if (argc > 1) {
+    pois::Index ix; { std::ifstream f("port/assets/poi/san-francisco.bin", std::ios::binary); ix.parse(std::string(std::istreambuf_iterator<char>(f), {})); sn::christen(ix); } long far = 0;   // (real names may come twice: chains, a shop with two fronts)
     struct S { double x, z; }; std::map<std::string, std::vector<S>> on; std::set<std::string> once; long all = 0, bare = 0, twice = 0; std::map<std::string, long> which;
     for (int i = 1; i < argc; i++) { std::ifstream f(argv[i]); std::string l; while (std::getline(f, l)) {
       double la, lo; const size_t p = l.rfind("| "); if (p == std::string::npos || l.find(" SHUT") != std::string::npos || l.find("SHUT ") != std::string::npos || l.find("PAINTED") != std::string::npos || std::sscanf(l.c_str(), "%lf,%lf", &la, &lo) != 2 || !once.insert(l).second) continue;
-      std::string n = l.substr(p + 2); if (n.empty() || n == "For Lease") continue; all++; if (sn::bare(n)) { bare++; which[n]++; } const S s{sn::metresX(lo), sn::metresZ(la)}; for (const S& q : on[n]) if (std::hypot(q.x - s.x, q.z - s.z) < sn::APART) { twice++; if (twice <= 12) std::printf("  twice: %s at %.5f,%.5f\n", n.c_str(), la, lo); break; } on[n].push_back(s); } }
-    std::printf("signs %ld, only the trade %ld, a name again within 500 m %ld\n", all, bare, twice); for (const auto& [n, c] : which) std::printf(" %s %ld,", n.c_str(), c); std::printf("\n"); return 0;
+      std::string n = l.substr(p + 2); if (n.empty() || n == "For Lease") continue; all++; if (sn::bare(n)) { bare++; which[n]++; } const S s{sn::metresX(lo), sn::metresZ(la)}; for (const S& q : on[n]) if (const double d = std::hypot(q.x - s.x, q.z - s.z); d < sn::APART && !sn::real().count(n)) { twice++; far += d > 20; if (twice <= 12) std::printf("  twice: %s at %.5f,%.5f\n", n.c_str(), la, lo); break; } on[n].push_back(s); } }
+    std::printf("signs %ld, only the trade %ld, a made-up name again within 500 m %ld (%ld of them over 20 m away)\n", all, bare, twice, far); for (const auto& [n, c] : which) std::printf(" %s %ld,", n.c_str(), c); std::printf("\n"); return 0;
   }
   for (const auto& [k, t] : sn::trades()) { check(t.patterns.size() + t.wits.size() >= 25, k + ": fewer than 25"); std::set<std::string> u(t.wits.begin(), t.wits.end()); check(u.size() == t.wits.size(), k + ": a name twice"); }
   std::ifstream f("port/assets/poi/san-francisco.bin", std::ios::binary); pois::Index ix; const bool there = f && ix.parse(std::string(std::istreambuf_iterator<char>(f), {})); check(there, "no places");

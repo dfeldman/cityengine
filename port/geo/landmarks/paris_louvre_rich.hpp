@@ -24,7 +24,7 @@ TUNE(double, PIECE, 70.0);       // how long a piece of a wing is, m: each takes
 inline thread_local double SPLIT = 0;   // the length of a piece while a wing's fronts are built
 inline int lv() { return R::lv(); }   // 0 near by, 1 from about 150 m, 2 from about 450 m: every tool below leaves out what is too small then
 constexpr double LOW = -5, T1 = 10.4, T2 = 20.6;   // the wall's foot, the terrace, the cornice's top
-constexpr Rgb ST{.800, .690, .535}, TR{.825, .725, .580}, FIG{.815, .725, .590}, GL{.11, .215, .185}, IN{.60, .565, .49};
+constexpr Rgb ST{.700, .575, .415}, TR{.765, .655, .500}, FIG{.780, .680, .535}, GL{.11, .215, .185}, IN{.60, .565, .49};
 enum Kind { ASHLAR, RINCEAU, SWAG, COFFER, BOSS, CAPITAL, MOULD, FLUTE, BANDS, PLAIN };
 constexpr double WIDE[10] = {1, 2, 2, 1, 1, .42, .8, 1, 1, 1};   // a module's width in its heights (tools/louvre-bake.py)
 inline double TAG() { static const double t = surfaceTag("ashlar"); return t; }
@@ -253,9 +253,9 @@ inline void body(MB& m, double x0, double x1, double z0, double z1, double y0, d
   const double cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, hx = (x1 - x0) / 2, hz = (z1 - z0) / 2; const V2 o{0, 30}, u = code(PLAIN, 0, 30);
   for (int i = 0; i < 4; i++) { const Fr f = i == 0 ? Fr{cx, z0, 0, -1} : i == 1 ? Fr{cx, z1, 0, 1} : i == 2 ? Fr{x0, cz, -1, 0} : Fr{x1, cz, 1, 0}; const double h = i < 2 ? hx : hz; wall(m, f, -h, h, y0, y1 - band, 0, PLAIN); put(m, f, {-h, y1 - band, 0}, {h, y1 - band, 0}, {h + .8, y1, .8}, {-h - .8, y1, .8}, {0, -.4, 1}, TR, PLAIN, o, o, o, o); if (i == 0 || (i == 1 && back)) for (const R::Op& p : panes) m.quad({{f.at(p.t - p.w / 2, p.sill, .14), f.at(p.t + p.w / 2, p.sill, .14), f.at(p.t + p.w / 2, p.sill + p.h, .14), f.at(p.t - p.w / 2, p.sill + p.h, .14)}}, f.dir(0, 0, 1), p.arch ? std::array<V2, 4>{{u, u, u, u}} : P0::UV, p.arch ? Rgb{.15, .13, .10} : GL, p.arch ? TAG() : 0); }
 }
-TUNE(double, COURT_Y, 3.4);     // the Cour Carrée's paving in the model's heights, m
+TUNE(double, COURT_Y, 1.7);     // the Cour Carrée's paving in the model's heights, m
 struct Storeys { double y, y1, y2, y3, y4, y5, y6; };   // the paving; the ground order's entablature; the first floor's; the attic's cornice
-inline Storeys storeys() { const double y = COURT_Y; return {y, y + 5.9, y + 6.9, y + 13.0, y + 14.4, y + 18.5, y + 20.0}; }
+inline Storeys storeys() { const double y = COURT_Y; return {y, y + 6.3, y + 7.3, y + 13.4, y + 14.8, y + 18.9, y + 20.4}; }
 inline void horloge(MB& m, Cast& k, const Fr& f, double hw, double tw, double deep);
 inline Fr u_(const Fr& f, double T) { return f.move(0, -T); }
 inline void grand(MB& out, Cast& k, const P& at, const P& dir, const P0::PavOpts& o) {
@@ -423,12 +423,15 @@ TUNE(double, STEP, .90);        // how far it stands forward, m
 TUNE(double, COURT_BAY, 4.2);   // the bays between, about, m
 /** a tablet of black marble in a stone frame */
 inline void tablet(MB& m, const Fr& f, double t, double y, double w, double h) { if (lv() == 2) return; slab(m, f, t - w / 2 - .12, t + w / 2 + .12, y - .12, y + h + .12, 0, .07); R::q4(m, f, {t - w / 2, y, .08}, {t + w / 2, y, .08}, {t + w / 2, y + h, .08}, {t - w / 2, y + h, .08}, {0, 0, 1}, {.13, .125, .13}); }
+constexpr Rgb EYE{.10, .105, .115};   // a round window's dark
+/** the browned ground a relief stands before */
+inline void ground_(MB& m, const Fr& f, double a, double b, double y0, double y1) { if (lv() == 2 || b - a < .2) return; const V2 o{0, 30}; put(m, f, {a, y0, .03}, {b, y0, .03}, {b, y1, .03}, {a, y1, .03}, {0, 0, 1}, Rgb{.47, .355, .235}, PLAIN, o, o, o, o); }
 /** a round one: a moulded ring about a boss of carving, or about glass */
 inline void medal(MB& m, const Fr& f, double t, double y, double r, bool glass) {
-  if (lv()) { if (lv() == 1 && glass) R::q4(m, f, {t - r * .7, y - r * .7, .06}, {t + r * .7, y - r * .7, .06}, {t + r * .7, y + r * .7, .06}, {t - r * .7, y + r * .7, .06}, {0, 0, 1}, GL); return; }
+  if (lv()) { if (lv() == 1 && glass) R::q4(m, f, {t - r * .7, y - r * .7, .06}, {t + r * .7, y - r * .7, .06}, {t + r * .7, y + r * .7, .06}, {t - r * .7, y + r * .7, .06}, {0, 0, 1}, EYE); return; }
   const int n = 14; const double R1 = r * 1.42; for (int j = 0; j < n; j++) { const double p = j * 2 * M_PI / n, q = p + 2 * M_PI / n; auto P = [&](double e, double z, double x) { return C{t + std::cos(e) * z, y + std::sin(e) * z, x}; };
     put(m, f, P(p, r, .13), P(q, r, .13), P(q, R1, .13), P(p, R1, .13), {0, 0, 1}, TR, MOULD, {j * .8, EGG0}, {j * .8 + .8, EGG0}, {j * .8 + .8, EGG1}, {j * .8, EGG1}); put(m, f, P(p, R1, 0), P(q, R1, 0), P(q, R1, .13), P(p, R1, .13), {std::cos(p + .22), std::sin(p + .22), 0}, TR, PLAIN, {0, 30}, {0, 30}, {0, 30}, {0, 30}); put(m, f, P(p, r, .02), P(q, r, .02), P(q, r, .13), P(p, r, .13), {-std::cos(p + .22), -std::sin(p + .22), 0}, TR, PLAIN, {0, 30}, {0, 30}, {0, 30}, {0, 30});
-    if (glass) R::q4(m, f, {t, y, .03}, P(p, r, .03), P(q, r, .03), {t, y, .03}, {0, 0, 1}, GL); else { auto u = [&](double e) { return V2{.55 * std::cos(e), .5 + .48 * std::sin(e)}; }; put(m, f, {t, y, .17}, P(p, r, .04), P(q, r, .04), {t, y, .17}, {0, 0, 1}, TR, CAPITAL, {0, .5}, u(p), u(q), {0, .5}); } }
+    if (glass) R::q4(m, f, {t, y, .03}, P(p, r, .03), P(q, r, .03), {t, y, .03}, {0, 0, 1}, EYE); else { auto u = [&](double e) { return V2{.55 * std::cos(e), .5 + .48 * std::sin(e)}; }; put(m, f, {t, y, .17}, P(p, r, .04), P(q, r, .04), {t, y, .17}, {0, 0, 1}, TR, CAPITAL, {0, .5}, u(p), u(q), {0, .5}); } }
 }
 /** carved crests side by side along the eaves */
 inline void crestStone(MB& m, const Fr& f, double t0, double t1, double y, double d) {
@@ -444,7 +447,7 @@ inline void courtBay(MB& m, Cast& k, const Fr& f, double t0, double t1, int i, b
   const Storeys s = storeys(); const double B = t1 - t0, t = (t0 + t1) / 2, aw = std::min(2.45, B - 1.35), sill = s.y + .35, h = 4.95, sp = sill + h - aw / 2;
   wall(m, f, t0, t1, LOW, sill, 0, ASHLAR, s.y1); hole(m, f, t0, t1, sill, s.y1, {t, aw, sill, h, true}, .85, true, s.y1, ASHLAR, 10); archivolt(m, f, t, sp, aw / 2, aw / 2 + .30, .09, 10, false, true); if (!lv()) slab(m, f, t - aw / 2 - .1, t + aw / 2 + .1, sill - .2, sill, 0, .14);
   const R::Op w{t, std::min(1.8, B - 1.9), s.y2 + .95, 3.75, false}; hole(m, f, t0, t1, s.y2 - .02, s.y3, w, .5, true, s.y3); trim(m, f, w, 1 + (i & 1), .2); if (!lv()) carved(m, f, t - w.w / 2 - .2, t + w.w / 2 + .2, s.y2 + .1, s.y2 + .72, .05, SWAG, 1);
-  if (attic) { const R::Op u{t, 1.25, s.y4 + 1.0, 2.1, false}; hole(m, f, t0, t1, s.y3, s.y5, u, .4, true, s.y5); trim(m, f, u, 0, .16); carved(m, f, t - .8, t + .8, s.y4 + .06, s.y4 + .78, .05, SWAG, 1); for (double q : {-1.0, 1.0}) { Pose p; p.lean = q * (.05 + .16 * R::rnd(i, 21)); p.flat = .40; p.mirror = (i & 1) != (q > 0); p.turn = q * .5; worthy(m, f, t + q * (B / 2 - .52), s.y4 + .15, .02, 3.5, k.next++, p); } }
+  if (attic) { const R::Op u{t, 1.25, s.y4 + 1.0, 2.1, false}; hole(m, f, t0, t1, s.y3, s.y5, u, .4, true, s.y5); trim(m, f, u, 0, .16); carved(m, f, t - .8, t + .8, s.y4 + .06, s.y4 + .78, .05, SWAG, 1); for (double q : {-1.0, 1.0}) { Pose p; p.lean = q * (.05 + .16 * R::rnd(i, 21)); p.flat = .60; p.mirror = (i & 1) != (q > 0); p.turn = q * .5; const double x0 = u.w / 2 + .24, x1 = B / 2 - .06; ground_(m, f, q > 0 ? t + x0 : t - x1, q > 0 ? t + x1 : t - x0, s.y4 + .1, s.y5 - .12); worthy(m, f, t + q * (x0 + x1) / 2, s.y4 + .15, .10, 3.6, k.next++, p); } }
   else { const R::Op u{t, std::min(1.6, B - 1.9), s.y4 + .85, 2.35, false}; hole(m, f, t0, t1, s.y3, s.y5, u, .4, true, s.y5); trim(m, f, u, 2 - (i & 1), .17); carved(m, f, t - .8, t + .8, s.y4 + .06, s.y4 + .60, .05, SWAG, 1); }
 }
 inline void courtPier(MB& m, const Fr& f, double t, bool attic) { const Storeys s = storeys(); if (!lv()) slab(m, f, t - .42, t + .42, LOW, s.y + .85, 0, .32); pilaster(m, f, t, .60, s.y + .85, s.y1, .22); pilaster(m, f, t, .54, s.y2 + .1, s.y3, .20); if (!attic) pilaster(m, f, t, .48, s.y4 + .05, s.y5, .16); }
@@ -458,15 +461,15 @@ inline void corps(MB& m, Cast& k, const Fr& f, double c, double hw, bool attic, 
   medal(m, g, 0, s.y + 4.62, .56, true);
   const R::Op w{0, 1.85, s.y2 + .95, 3.75, false}; hole(m, g, -e, e, s.y2 - .02, s.y3, w, .5, true, s.y3); trim(m, g, w, 0, .22); tablet(m, g, 0, s.y2 + 5.16, 1.9, .62); carved(m, g, -1.1, 1.1, s.y2 + .1, s.y2 + .72, .05, SWAG, 1);
   for (double q : {-1.0, 1.0}) {   // the niches
-    const double a = q > 0 ? e : -hw, b = q > 0 ? hw : -e; wall(m, g, a, b, LOW, s.y + 1.0, 0, ASHLAR, s.y1); niche(m, k, g, a, b, s.y + 1.0, s.y1, {q * mid, nw, s.y + 1.25, 2.75, true}, s.y1); medal(m, g, q * mid, s.y + 4.85, .36, false); niche(m, k, g, a, b, s.y2 - .02, s.y3, {q * mid, nw, s.y2 + 1.25, 2.95, true}, s.y3); carved(m, g, q * mid - .5, q * mid + .5, s.y2 + 4.75, s.y2 + 5.75, .07, SWAG, .5);
-    slab(m, g, q * mid - (hw - e) / 2 + .02, q * mid + (hw - e) / 2 - .02, LOW, s.y + .92, 0, .52); slab(m, g, q * mid - (hw - e) / 2 + .02, q * mid + (hw - e) / 2 - .02, s.y2, s.y2 + .86, 0, .52); if (lv() < 2) for (double p : {in, out}) { column(m, g, q * p, dc, s.y + .92, s.y1, r, 1.95, 9, 20); column(m, g, q * p, dc, s.y2 + .86, s.y3, r * .92, 1.95, 9, 20); }
+    const double a = q > 0 ? e : -hw, b = q > 0 ? hw : -e; wall(m, g, a, b, LOW, s.y + 1.0, 0, ASHLAR, s.y1); niche(m, k, g, a, b, s.y + 1.0, s.y1, {q * mid, nw, s.y + 1.25, 2.75, true}, s.y1); medal(m, g, q * mid, s.y + 4.85, .36, false); niche(m, k, g, a, b, s.y2 - .02, s.y3, {q * mid, nw, s.y2 + 1.25, 2.95, true}, s.y3); carved(m, g, q * mid - .5, q * mid + .5, s.y2 + 5.0, s.y2 + 5.5, .07, SWAG, 1);
+    slab(m, g, q * mid - (hw - e) / 2 + .02, q * mid + (hw - e) / 2 - .02, LOW, s.y + .92, 0, .52); if (!lv()) { const double x0 = q * mid - (hw - e) / 2, x1 = q * mid + (hw - e) / 2; for (const auto& c : {std::array<double, 3>{.80, .93, .60}, {.0, .20, .58}}) slab(m, g, x0 - .04, x1 + .04, s.y + c[0], s.y + c[1], 0, c[2]); } slab(m, g, q * mid - (hw - e) / 2 + .02, q * mid + (hw - e) / 2 - .02, s.y2, s.y2 + .86, 0, .52); if (lv() < 2) for (double p : {in, out}) { column(m, g, q * p, dc, s.y + .92, s.y1, r, 1.95, 9, 20); column(m, g, q * p, dc, s.y2 + .86, s.y3, r * .92, 1.95, 9, 20); }
   }
   entablature(m, f, c - hw, c + hw, s.y1, s.y2 - s.y1, step + .46, .38, 1, 1, .8, .1); entablature(m, f, c - hw, c + hw, s.y3, s.y4 - s.y3, step + .46, .42, 1, 1, .7, .1);
   const V2 u0{0, 30}; for (double y : {s.y2, s.y4}) put(m, f, {c - hw, y - .02, step + .8}, {c + hw, y - .02, step + .8}, {c + hw, y + .03, step - .02}, {c - hw, y + .03, step - .02}, {0, 1, 0}, TR, PLAIN, u0, u0, u0, u0);
   const R::Op a{0, 1.35, s.y4 + .95, attic ? 2.1 : 2.6, false}; hole(m, g, -hw, hw, s.y3, s.y5, a, .4, true, s.y5); trim(m, g, a, attic ? 0 : 1, .17); carved(m, g, -.8, .8, s.y4 + .06, s.y4 + .74, .05, SWAG, 1);
-  for (double q : {-1.0, 1.0}) { if (attic) { Pose p; p.flat = .45; p.mirror = q > 0; p.lean = q * .10; worthy(m, g, q * 1.55, s.y4 + .12, .03, 3.6, k.next++, p); p.mirror = q < 0; p.lean = -q * .16; worthy(m, g, q * (hw - .72), s.y4 + .12, .03, 3.3, k.next++, p); } else { for (double p : {in, out}) pilaster(m, g, q * p, .46, s.y4 + .05, s.y5, .16); carved(m, g, q * mid - .5, q * mid + .5, s.y4 + 1.0, s.y4 + 3.4, .06, COFFER, .5); } }
+  for (double q : {-1.0, 1.0}) { if (attic) { ground_(m, g, q > 0 ? .92 : -hw + .1, q > 0 ? hw - .1 : -.92, s.y4 + .1, s.y5 - .2); Pose p; p.flat = .62; p.mirror = q > 0; p.lean = q * .10; worthy(m, g, q * 1.6, s.y4 + .12, .10, 3.6, k.next++, p); p.mirror = q < 0; p.lean = -q * .16; worthy(m, g, q * (hw - .80), s.y4 + .12, .10, 3.3, k.next++, p); } else { for (double p : {in, out}) pilaster(m, g, q * p, .46, s.y4 + .05, s.y5, .16); carved(m, g, q * mid - .5, q * mid + .5, s.y4 + 1.0, s.y4 + 3.4, .06, COFFER, .5); } }
   if (!attic) return; const double h = 2.95, y = s.y5 - .12; const size_t v = m.vertexCount(); R::pedi(m, g, -hw - .35, hw + .35, y, h, .75, TR, (i & 1) == 0 || true, .10); dress(m, v); run(m, g, -hw - .3, hw + .3, y - .3, 0, {{0, .02}, {.05, .12, MOULD, EGG0, EGG1}, {.18, .30}, {.18, .70}, {.30, .74}, {.30, 0}}, 1, 1, -.02);
-  put(m, g, {-hw * .7, y + .3, .115}, {hw * .7, y + .3, .115}, {hw * .55, y + h * .62, .115}, {-hw * .55, y + h * .62, .115}, {0, 0, 1}, TR, RINCEAU, {0, 0}, {2, 0}, {1.8, 1}, {.2, 1}); gableFolk(m, k, g, 0, y + .28, hw, h - .7, .13);
+  put(m, g, {-hw * .7, y + .3, .115}, {hw * .7, y + .3, .115}, {hw * .55, y + h * .62, .115}, {-hw * .55, y + h * .62, .115}, {0, 0, 1}, Rgb{.58, .455, .315}, RINCEAU, {0, 0}, {2, 0}, {1.8, 1}, {.2, 1}); gableFolk(m, k, g, 0, y + .28, hw, h - .7, .13);
 }
 /** a stretch of front from p to q: corps at its ends and between groups of bays */
 inline void courtRun(MB& m, Cast& k, const Fr& f, double p, double q, bool attic) {
@@ -495,7 +498,7 @@ inline void horloge(MB& m, Cast& k, const Fr& f, double hw, double tw, double de
     if (i != 1) R::q4(m, g, {t - aw / 2, LOW, -2.55}, {t + aw / 2, LOW, -2.55}, {t + aw / 2, top, -2.55}, {t - aw / 2, top, -2.55}, {0, 0, 1}, {.13, .12, .11}); archivolt(m, g, t, top - aw / 2, aw / 2, aw / 2 + .34, .10, 12, i == 1, true);
     if (i == 1) { const R::Op w{t, 2.5, s.y2 + .8, 4.6, true}; hole(m, g, a, b, s.y2 - .02, s.y3, w, .5, true, s.y3, ASHLAR, 10); archivolt(m, g, t, w.sill + w.h - 1.25, 1.25, 1.6, .1, 10, true, true); } else { const R::Op w{t, 1.8, s.y2 + .95, 3.75, false}; hole(m, g, a, b, s.y2 - .02, s.y3, w, .5, true, s.y3); trim(m, g, w, 0, .22); tablet(m, g, t, s.y2 + 5.16, 1.9, .62); }
     carved(m, g, t - 1.1, t + 1.1, s.y2 + .1, s.y2 + .72, .05, SWAG, 1);
-    if (i == 1) { wall(m, g, a, b, s.y3, s.y5, 0, ASHLAR, s.y5); medal(m, g, t, s.y4 + 2.1, 1.0, false); for (double q : {-1.0, 1.0}) { Pose p; p.flat = .45; p.lean = -q * .35; p.mirror = q > 0; worthy(m, g, t + q * 2.45, s.y4 + .12, .04, 3.6, k.next++, p); } }
+    if (i == 1) { wall(m, g, a, b, s.y3, s.y5, 0, ASHLAR, s.y5); medal(m, g, t, s.y4 + 2.1, 1.0, false); for (double q : {-1.0, 1.0}) { ground_(m, g, q > 0 ? t + 1.5 : t - e + .95, q > 0 ? t + e - .95 : t - 1.5, s.y4 + .1, s.y5 - .12); Pose p; p.flat = .62; p.lean = -q * .35; p.mirror = q > 0; worthy(m, g, t + q * 2.45, s.y4 + .12, .04, 3.6, k.next++, p); } }
     else { const R::Op w{t, 1.3, s.y4 + 1.0, 2.1, false}; hole(m, g, a, b, s.y3, s.y5, w, .4, true, s.y5); trim(m, g, w, 0, .16); carved(m, g, t - .8, t + .8, s.y4 + .06, s.y4 + .78, .05, SWAG, 1); for (double q : {-1.0, 1.0}) medal(m, g, t + q * 1.75, s.y4 + 2.1, .42, false); }
   }
   for (double t : {-tw + .95, -e, e, tw - .95}) { slab(m, g, t - .92, t + .92, LOW, s.y + .92, 0, .66); slab(m, g, t - .92, t + .92, s.y2, s.y2 + .86, 0, .66); for (double q : {-.48, .48}) { column(m, g, t + q, .26, s.y + .92, s.y1, .32, 1.95, 9, 20); column(m, g, t + q, .26, s.y2 + .86, s.y3, .29, 1.95, 9, 20); pilaster(m, g, t + q, .5, s.y4 + .05, s.y5, .2); } }
@@ -544,7 +547,7 @@ inline void wing(MB& out, Cast& k, const std::vector<Box>& all, const P& A, cons
 inline void louvrePalace(MB& out) {
   if (!RICH) { P0::louvrePalace(out); return; }
   if (!lv()) LM_LEVELS = 3; using namespace louvre_palace_ts; const size_t v0 = out.vertexCount(), i0 = out.indices.size(); Cast k;
-  auto court = [](bool front) { return FrontFn([front](MB& m, Cast& c, const Fr& f, double a, double b, double L, const std::vector<Gate>& g, double D) { louvre_rich::courCarree(m, c, f, a, b, L, g, D, front); }); }; const double ct = COURT_Y + 20.0;
+  auto court = [](bool front) { return FrontFn([front](MB& m, Cast& c, const Fr& f, double a, double b, double L, const std::vector<Gate>& g, double D) { louvre_rich::courCarree(m, c, f, a, b, L, g, D, front); }); }; const double ct = storeys().y6;
   const Side sNap{nullptr, 20.6, true}, sRiver{louvre_rich::river, 19.9}, sRivoli{louvre_rich::rivoli, 20}, sPer{louvre_rich::perrault, 26.2}, sCol{louvre_rich::colonnade, 27.6}, sCour{court(true), ct}, sLescot{court(false), ct}, sIn{plainFront, 20}; const std::vector<Gate> none;
   const P toS{-0.369, -0.929}, toN{0.369, 0.929}; struct Rp { P at, f; RoofOpts o; };
   const std::vector<Rp> pavs = {{{64, 22}, toS, {9.5, 18, 21, 9}}, {{31, -96}, toN, {9.5, 18, 21, 9}}, {{-92, 90}, toS, {9, 18, 21, 9}}, {{-134, -35}, toN, {9, 18, 21, 9}}, {{-3, 135}, {0.439, 0.899}, {9, 18, 22, 9}}, {{-52, 150}, {-0.439, -0.899}, {8, 18, 22, 8}}, {{-254, -66}, {-0.336, -0.942}, {10, 16, 22, 8}}, {{-330, -35}, {-0.336, -0.942}, {10, 16, 22, 8}}, {{-434, -16.5}, {-0.447, -0.894}, {12.5, 29, 28, 15}}, {{-311.5, 269.5}, {-0.9, 0.433}, {15, 28, 28, 15}}};

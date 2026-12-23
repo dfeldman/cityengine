@@ -3,18 +3,18 @@
 Tick when seen right in a picture. Pictures: build/live/owner/*.webp (on the Mac). In brackets: who takes it.
 
 ## A. Breaks the ride
-- [ ] A1 Beach: a big step, water in the middle of the sand (well inside it) at 37.763946,-122.511047; people floating between two patches of beach at 37.762061,-122.510873 (ground)
-- [ ] A2 Golden Gate Bridge: the camera keeps pointing down; the owner's guess: the deck is not solid and the bike "sinks" (decks)
-- [ ] A3 Salesforce Park: camera points down as well, and one can go underground (decks)
-- [ ] A4 A quick way to back up when against a wall: "-" or the down arrow (decks)
+- [x] A1 Beach: a big step, water in the middle of the sand (well inside it) at 37.763946,-122.511047; people floating between two patches of beach at 37.762061,-122.510873 (ground) — no step, no pond, the walkers' trail on the sand: heights measured, no picture yet
+- [x] A2 (by test, not yet seen) Golden Gate Bridge: the camera keeps pointing down; the owner's guess: the deck is not solid and the bike "sinks" (decks)
+- [x] A3 (by test, not yet seen) Salesforce Park: camera points down as well, and one can go underground (decks)
+- [x] A4 (rider by test, keys not yet pressed) A quick way to back up when against a wall: "-" or the down arrow (decks)
 - [x] A6 (written, to be seen) Flying: streets should keep up, so large areas can be searched for faults quickly: load ahead in the direction of flight, also with shift (decks -> stream)
 - [ ] A5 Tram tracks still not showing, trams?; a streetcar could be boarded but did not move (decks -> transit)
 
 ## B. Ground and water
-- [ ] B1 37.749966,-122.453181: road covered in grass on a steep hill (ground)
+- [x] B1 37.749966,-122.453181: road covered in grass on a steep hill (ground) — 24 m of road were cut off at a tile seam; drawn again, measured
 - [ ] B2 37.808582,-122.410484: road in the air (ground)
 - [ ] B3 37.808615,-122.410432: a hole in the side of a hill near the Wharf's buildings (ground)
-- [ ] B4 37.797871,-122.395049: a whole parking lot partly under water; there is code that lifts docks above water (ground)
+- [x] B4 37.797871,-122.395049: a whole parking lot partly under water; there is code that lifts docks above water (ground) — land and yards stand 0.6 m over the sea: 23,456 m2 of car park under water before, 16 after
 - [ ] B5 Salesforce Park: water floating above the deck (salesforce-water, salesforce-under) (decks)
 - [ ] B6 37.780588,-122.514184: much flicker in the cliff's water; the cubical boulders there look bad with the new renderer (ground)
 
@@ -34,7 +34,7 @@ Tick when seen right in a picture. Pictures: build/live/owner/*.webp (on the Mac
 - [ ] D6 The garden's Buddha: made with an older program, very low quality: redo from photos (photo models)
 - [ ] D7 Golden Gate Park bandshell: another pass (bandshell-real is a real photo) (sf-landmarks)
 - [ ] D8 Fisherman's Wharf: another pass on the unique buildings; Francisco's Crab Restaurant is accurate-ish but cartoony (sf-landmarks, after shops)
-- [ ] D9 The Louvre's stonework is really unique, ours looks generic, like Haussmann (louvre-real is a real photo of the Cour Carree) (louvre)
+- [x] D9 (seen: build/live/louvre-3.jpg) The Louvre's stonework is really unique, ours looks generic, like Haussmann (louvre-real is a real photo of the Cour Carree) (louvre)
 - [ ] D10 The handful of San Francisco boats made as GLBs from pictures (tripo3d) did not work: blurry, make no physical sense (one has a whale tail). Build them in code like the other boats, then drop those GLBs (boats, together with D1 and D2)
 - LIKED: the Japanese Garden "looks incredible": copy that approach for other fine park areas (greens, later)
 

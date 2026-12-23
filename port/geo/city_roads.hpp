@@ -5,6 +5,9 @@
 // (stallsIn + parking.hpp are here for the stall lines of S8; the stall CACHE and parkedNear are not.)
 // TODO: lid tops (lidtop:*) have no golden in cite-mini (no lids) and their material name is a guess; trails likewise (no trails in cite-mini).
 #pragma once
+#include <atomic>
+#include <functional>
+#include <map>
 #include "ribbon.hpp"
 #include "tune.hpp"
 #include <regex>
@@ -239,7 +242,14 @@ inline std::vector<Stall> stallsIn(City& c, const std::string& k) {
 }
 
 // ---- the seams (city.ts:3917-3938) ----
-struct SeamIds { std::set<double> side[4]; };
+struct SeamIds { std::set<double> side[4]; std::map<double, std::vector<const PackedEdge*>> of[4]; };
+/** port only: metres of street the seams' clip would have left undrawn (tests/ground_scan.cpp) */
+inline std::atomic<long> SEAM_HOLES{0};
+/** port only: does the neighbour really draw what this piece has over the seam? A winding street comes back over the same seam somewhere else, and its piece here was cut off for that one (Dellbrook Avenue: 24 m of bare grass) */
+inline bool seamCovered(const std::vector<const PackedEdge*>& there, const std::vector<CityPoint>& pts, const std::function<double(double, double)>& over) {
+  double hole = 0; const double len = lengthOf(pts); for (double s = 1; s < len; s += 2) { const CityPoint m = pointOn(pts, s); if (over(m.x, m.z) < 1) continue; bool near = false; for (const PackedEdge* o : there) for (size_t i = 2; i + 1 < o->points.size() && !near; i += 2) { const double ax = o->points[i - 2], az = o->points[i - 1], ex = o->points[i] - ax, ez = o->points[i + 1] - az, L = ex * ex + ez * ez, t = L > 0 ? jsMax(0, jsMin(1, ((m.x - ax) * ex + (m.z - az) * ez) / L)) : 0; near = std::hypot(ax + ex * t - m.x, az + ez * t - m.z) < 1.5; } if (!near) hole += 2; }
+  if (hole >= 4) SEAM_HOLES += (long)hole; return hole < 4;
+}
 inline SeamIds seamIdsOf(City& c, const TileBuild& T) {
   SeamIds S;
   static const int sides[4][2] = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
@@ -252,15 +262,15 @@ inline SeamIds seamIdsOf(City& c, const TileBuild& T) {
     const auto* l = c.edgesIn.find(City::key(T.tx + dx, T.tz + dz));
     if (!l) continue;
     for (const PackedEdge& o : *l)
-      for (size_t i = onX ? 0 : 1; i < o.points.size(); i += 2) if ((o.points[i] - at) * sign <= 0) { S.side[side].insert(o.id); break; }
+      for (size_t i = onX ? 0 : 1; i < o.points.size(); i += 2) if ((o.points[i] - at) * sign <= 0) { S.side[side].insert(o.id); S.of[side][o.id].push_back(&o); break; }
   }
   return S;
 }
-inline void seamClip(const TileBuild& T, const SeamIds& S, MeshBuilder& b, size_t from, double id) {
+inline void seamClip(const TileBuild& T, const SeamIds& S, MeshBuilder& b, size_t from, double id, const std::vector<CityPoint>& pts) {
   if (!TILE_CLIP || b.indices.size() <= from) return;
-  const bool w = S.side[0].count(id), e2 = S.side[1].count(id), s = S.side[2].count(id), n = S.side[3].count(id);
-  if (!w && !e2 && !s && !n) return;
-  const double TILE = City::TILE, I = INFINITY;
+  const double TILE = City::TILE, I = INFINITY; bool on[4]; const double line[4] = {T.tx * TILE, (T.tx + 1) * TILE, T.tz * TILE, (T.tz + 1) * TILE};
+  for (int q = 0; q < 4; q++) { on[q] = S.side[q].count(id) > 0; if (on[q]) on[q] = seamCovered(S.of[q].at(id), pts, [&](double x, double z) { return ((q < 2 ? x : z) - line[q]) * (q & 1 ? 1 : -1); }); }
+  const bool w = on[0], e2 = on[1], s = on[2], n = on[3]; if (!w && !e2 && !s && !n) return;
   clipMeshToRect(b, w ? T.tx * TILE : -I, s ? T.tz * TILE : -I, e2 ? (T.tx + 1) * TILE : I, n ? (T.tz + 1) * TILE : I, from);
 }
 
@@ -321,7 +331,7 @@ inline void buildGroundEdges(City& c, TileBuild& T, RoadCtx& X) {
       const V3c ped = e.foot ? setts::walk(c, e.surface, pointOn(pts, lengthOf(pts) / 2), PAVEMENT_) : PAVEMENT_;   // a cobbled lane without cars
       if (ribbon::ON) ribbon::strip(T.corridor, pts, e.width + 2 * e.walk + (e.foot ? 1 : 4.5), 0.15, ped, false, e.foot ? 0 : e.width / 2); else   // (port: ribbon.hpp)
       quadStrip(T.corridor, pts, e.width + 2 * e.walk + (e.foot ? 1 : 4.5), 0.15, ped, ground, false, e.foot ? 0 : e.width / 2);
-      seamClip(T, X.seams, T.corridor, i0, e.id);
+      seamClip(T, X.seams, T.corridor, i0, e.id, pts);
     } else if (e.foot && e.kind != "steps" && !e.inSquare) {
       const bool stabilise = c.regionId == "paris" && (e.kind == "footway" || e.kind == "path" || e.kind == "pedestrian") && (e.surface == "gravel" || e.surface == "asphalt" || e.surface == "concrete");
       const std::string page = stabilise ? "sand" : TRAIL_PAGE(e.surface);
@@ -340,7 +350,7 @@ inline void buildGroundEdges(City& c, TileBuild& T, RoadCtx& X) {
         const size_t i0 = T.corridor.indices.size();
         const Json& col = brick["colour"];
         quadStrip(T.corridor, pts, e.width + 2 * e.walk + 1.5, 0.1505, V3c{col[0].n, col[1].n, col[2].n});
-        seamClip(T, X.seams, T.corridor, i0, e.id);
+        seamClip(T, X.seams, T.corridor, i0, e.id, pts);
       }
     }
     if (e.foot) {
@@ -410,7 +420,7 @@ inline void buildGroundEdges(City& c, TileBuild& T, RoadCtx& X) {
     V3c grey{0.5, 0.5, 0.5}; if (drawn == "cobblestone" && setts::ON) { const CityPoint m = pointOn(pts, lengthOf(pts) / 2); grey[2] = setts::code(setts::street(c, m.x, m.z)); }
     if (ribbon::ON) ribbon::strip(out, pts, e.width, 0.05, grey, true, std::nullopt, kerbTest(c, X.kerbRoads, e, pts)); else
     quadStrip(out, pts, e.width, 0.05, grey, nullptr, true, std::nullopt, kerbTest(c, X.kerbRoads, e, pts));
-    seamClip(T, X.seams, out, i0, e.id);
+    seamClip(T, X.seams, out, i0, e.id, pts);
     if (stripe && e.width > stripe->cobbles + 2) {
       const double side = (e.width - stripe->cobbles) / 2, off = stripe->cobbles / 2 + side / 2;
       for (double o : {-off, off}) {
