@@ -172,7 +172,7 @@ inline void wall(const WallPlan& w, const FacadePlan& plan, double ax, double az
   // the top
   if (eaveY > 0 && fam != MODERN) {
     const double d = std::max(eaveD, fam == STONE ? (double)FF_CORNICE : fam == WOOD ? .4 : .34);
-    if (fam == BRICK) { std::swap(put.style, const_cast<std::string&>(put.own)); put(DENTILS, 0, 0, len, eaveY - .62, eaveY, d * .5, own2); std::swap(put.style, const_cast<std::string&>(put.own)); }
+    if (fam == BRICK) { Put brick = put; brick.style = own; brick(DENTILS, 0, 0, len, eaveY - .62, eaveY, d * .5, own2); }
     put(CORNICE, fam == STONE || fam == WOOD || rCorn < .4 ? 1 : 0, 0, len, eaveY, H + .08, d, stone);
   } else if (eaveY > 0) put(STRING, 0, 0, len, H - .12, H + .12, .14, own2);
 }

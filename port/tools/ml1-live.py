@@ -96,6 +96,8 @@ def status():
     free, use, by = card(); G = games(); m = {l.split(':')[0]: int(l.split()[1]) >> 20 for l in open('/proc/meminfo')}
     for g in sorted(G, key=lambda g: g['name']): print(f"{g['name']:12} {g['city']:14} open {g['age'] / 60:.0f} min, " + (f"unused {g['idle'] / 60:.0f} min" if g['idle'] else 'working') + f", {g['rss'] / 1024:.1f} GB memory, {by.get(g['pid'], 0)} MB graphics")
     print(f"{sum(not g['studio'] for g in G)} of {MAX} games; {sum(g['studio'] for g in G)} studios; load {os.getloadavg()[0]:.0f} of {os.cpu_count()}; memory free {m['MemAvailable']} of {m['MemTotal']} GB; graphics memory free {free} MB, card {use} busy")
+BUSY = os.path.exists(R + '/gpu-busy')   # the whole card is lent to something else (evening.sh): no games or studios on this machine
+if BUSY and what == 'status': print('the card is lent out, no places here: ' + open(R + '/gpu-busy').read().strip()); status(); sys.exit()
 if what == 'status': status(); sys.exit()
 STUDIO = any(k.startswith('GP_STUDIO') for k in os.environ); STUDIOS, STUDIO_MB = 2, 1400   # studios (seconds each) have their own line and places, beside the games: they never wait for a city
 said = False; t0 = time.time(); lock = open(R + ('/studio.lock' if STUDIO else '/start.lock'), 'w'); mine = sys.argv[6][len(R) + 1:].split('/')[0] if sys.argv[6].startswith(R + '/') else os.environ.get('LIVE_NAME', '')
@@ -128,6 +130,7 @@ while True:
     try: MAX, NEED = map(int, open(R + '/limits').read().split())   # (the newest numbers, also for who waits already)
     except (OSError, ValueError): pass
     if STUDIO: MAX, NEED = STUDIOS, STUDIO_MB
+    if os.path.exists(R + '/gpu-busy'): MAX = 0
     G = [g for g in games() if g['studio'] == STUDIO]; full = len(G) >= MAX; free = card()[0]
     if not full and free >= NEED: break
     old = [g for g in G if g['idle'] > IDLE * 60]
@@ -145,6 +148,7 @@ far_ = bool(RENT and name and os.path.exists(f'{WHERE}/{name}'))
 TO = 'ssh -i /scratch/ce/tools/vast_key -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=15 -o UserKnownHostsFile=/scratch/ce/tools/vast_known'   # from ml1
 def places(far):     # free places there now, those who wait counted, less than 0: that many too many; -99: no answer
     goto(far); r = subprocess.run(['ssh', '-p', PORTNO, '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=8', HOST, f'python3 - {R} {MAX_GAMES} {IDLE_MIN} {NEED_MB} status; ls {R}/line 2>/dev/null | wc -l'], input=BOX, capture_output=True, text=True); L = r.stdout.split('\n')
+    if any('lent out' in l for l in L): return -98
     try: g = next(l for l in L if ' games; ' in l); return MAX_GAMES - int(g.split()[0]) - int([l for l in L if l.strip()][-1])
     except (StopIteration, ValueError, IndexError): return -99
 def carry():         # ml1's finished build to the rented machine; the program gets ml1's own C library (its system is older)

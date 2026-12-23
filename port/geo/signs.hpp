@@ -37,6 +37,7 @@
 #include "poi_fronts.hpp"
 #include "pois.hpp"
 #include "tile.hpp"
+#include "wall_taken.hpp"
 
 namespace geo {
 namespace signs {
@@ -658,8 +659,7 @@ inline int plaques(TextAtlas& atlas, const std::string& owner, const std::vector
   int placed = 0;
   for (const SignedJunction* j : junctions) {
     for (const Arm& arm : j->arms) {
-      const std::optional<Cell> cell = atlas.acquire(arm.name, owner);
-      if (!cell) continue;
+      std::optional<Cell> cell; if (!fit) { cell = atlas.acquire(arm.name, owner); if (!cell) continue; }
       const double dx = jsSin(arm.bearing), dz = jsCos(arm.bearing);
       const double rx = dz, rz = -dx;
       const double reach = arm.width / 2 + arm.walk;
@@ -667,6 +667,8 @@ inline int plaques(TextAtlas& atlas, const std::string& owner, const std::vector
       std::optional<Spot> spot = cornerWall(index, target, dx, dz, rx, rz, j->at);
       if (!spot) continue;
       const std::optional<double> own = fit ? fit(*spot) : std::nullopt;
+      if (own && std::isnan(*own)) continue;   // (no free wall, or another tile's house)
+      if (fit) { cell = atlas.acquire(arm.name, owner); if (!cell) continue; }
       const double y = own ? *own : heightAt(spot->x, spot->z) + 2.6;
       if (placedAt) placedAt->push_back({spot->building, spot->x, spot->z, spot->nx, spot->nz, y});
       const double w = 0.5, h = 0.25;
@@ -1210,22 +1212,32 @@ struct Signs {
     std::vector<const SignedJunction*> js;
     if (auto it = junctionsIn.find(k); it != junctionsIn.end())
       for (const SignedJunction& j : it->second) if (!(inPark && inPark(j.at.x, j.at.z))) js.push_back(&j);
-    if (A.corners && !js.empty()) {
+    if (A.corners && (!js.empty() || (near.places && !near.places->empty()))) {
       if (reg.streetSigns == "plaque") {
-        // (over a decided shop the plate goes on the end of its fascia, clear of the glass; the sign beside it keeps off: hangSpans)
+        // With real shops: a tile hangs the plates of its OWN houses, whichever junction they belong to: only their walls are known for certain (a neighbour's may not be built yet, and the plate then lay on
+        // his shop). At the corner on free stone 2.4 to 3.5 m up; where a shop fills it, over the fascia; else none (wall_taken.hpp: never on glass, a sign or a ledge).
+        const bool real = near.places && !near.places->empty(); std::vector<const SignedJunction*> round = js;
+        std::set<double> mine; if (real) for (const PackedBuilding* b : near.buildings) { double cx = 0, cz = 0; const size_t n = b->ring.size() / 2; for (size_t i = 0; i < n; i++) { cx += b->ring[i * 2]; cz += b->ring[i * 2 + 1]; } const XZ m{cx / n, cz / n}; if (m.x >= rx0 && m.x < rx1 && m.z >= rz0 && m.z < rz1) mine.insert(b->id); }
+        if (real) for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) if (dx || dz) if (auto it = junctionsIn.find(tileKeyStr(std::floor(rx0 / TILE + .5) + dx, std::floor(rz0 / TILE + .5) + dz)); it != junctionsIn.end())
+          for (const SignedJunction& q : it->second) if (!(inPark && inPark(q.at.x, q.at.z))) round.push_back(&q);
         const PlateFit fit = [&](Spot& s) -> std::optional<double> {
-          const std::vector<DrawnWall>* ws = wallsOf(s.building); if (!ws) return std::nullopt;
+          const double none = std::nan(""); if (!mine.count(s.building)) return none; const std::vector<DrawnWall>* ws = wallsOf(s.building); if (!ws) return none;
           for (const DrawnWall& w : *ws) {
             const Frame f = wallFrame(w); const double t = (s.x - w.ax) * f.ux + (s.z - w.az) * f.uz;
-            if (w.spans.empty() || f.nx * s.nx + f.nz * s.nz < 0.99 || t < 0 || t > w.len || std::fabs((s.x - w.ax) * f.nx + (s.z - w.az) * f.nz) > 0.3) continue;
-            for (const auto& p : w.spans) if (t + 0.5 > p.t0 && t - 0.5 < p.t1) {
-              const double tt = std::fabs(t - p.t0) < std::fabs(t - p.t1) ? std::max(0.55, p.t0 + 0.65) : std::min(w.len - 0.55, p.t1 - 0.65), o = p.out + 0.03 - PLATE_STANDOFF;
-              s.x = w.ax + f.ux * tt + f.nx * o; s.z = w.az + f.uz * tt + f.nz * o; return w.base + p.head + 0.07 + 0.26;
+            if (f.nx * s.nx + f.nz * s.nz < 0.99 || t < 0 || t > w.len || std::fabs((s.x - w.ax) * f.nx + (s.z - w.az) * f.nz) > 0.3) continue;
+            std::vector<wall_taken::Box> all = wall_taken::of(w); double over = 0; const double side = t < w.len / 2 ? 1 : -1, e = side > 0 ? 0 : w.len, wall = w.top - w.base;
+            for (const PlateAt& q : R.plates) if (std::fabs((q.x - w.ax) * f.nx + (q.z - w.az) * f.nz) < 0.5) { const double a = (q.x - w.ax) * f.ux + (q.z - w.az) * f.uz, y = q.y - w.base; all.push_back({a - .52, a + .52, y - .27, y + .27}); }
+            for (const auto& b : all) if (b.y0 < 1 && b.t0 < std::max(e, e + side * 1.4) && b.t1 > std::min(e, e + side * 1.4) && b.y1 < 6.5) over = std::max(over, b.y1);
+            const double foot = heightAt(s.x, s.z) - w.base;
+            for (const double y : {foot + 2.6, foot + 3.0, foot + 3.4, over + .30, over + .45, over + .65}) for (const double k : {.58, .75, .95}) {
+              const double tt = e + side * k; if (y > wall - .3 || y < foot + 2.3 || tt < .52 || tt > w.len - .52 || !wall_taken::clear(all, {tt - .52, tt + .52, y - .27, y + .27})) continue;
+              const double o = .05 - PLATE_STANDOFF; s.x = w.ax + f.ux * tt + f.nx * o; s.z = w.az + f.uz * tt + f.nz * o; return w.base + y;
             }
+            return none;
           }
-          return std::nullopt;
+          return none;
         };
-        c.plaques = plaques(*A.corners, k, js, index, heightAt, R.meshes, near.places && !near.places->empty() ? fit : PlateFit{}, &R.plates);
+        c.plaques = plaques(*A.corners, k, real ? round : js, index, heightAt, R.meshes, real ? fit : PlateFit{}, &R.plates);
       } else {
         std::vector<PackedEdge> surf;
         for (const PackedEdge* e : near.edges) if (onSurface(*e)) surf.push_back(*e);

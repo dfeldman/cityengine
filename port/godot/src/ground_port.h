@@ -890,7 +890,7 @@ struct GroundBuilder {
       geo::GRASS_DETAIL = gq::cfg().grass;  // grass-glsl.ts getGrassDetail: 0 lays no grass codes in the areas' colour alpha (city.ts:381 grassKind)
       std::vector<geo::fine::Mark> fineOnes; geo::fine::Collect fineOn(furn::on());   // furniture_port.h
       geo::TileBuild T = geo::buildTileFull(*city, key, F, &furnErr);
-      if (furnErr.empty()) { fineOnes = geo::fine::take(F.furniture); fineOnes.insert(fineOnes.end(), geo::fine::COURTS.begin(), geo::fine::COURTS.end()); geo::fine::COURTS.clear(); clearFurniture(*city, fineOnes, key, F.signalKerb.get()); for (auto& q : fineOnes) q.y += city->terrain->heightAt(q.x, q.z); addFurniture(out, key, fineOnes, &*city); }
+      if (furnErr.empty()) { fineOnes = geo::fine::take(F.furniture); fineOnes.insert(fineOnes.end(), geo::fine::COURTS.begin(), geo::fine::COURTS.end()); geo::fine::COURTS.clear(); clearFurniture(*city, fineOnes, key, F.signalKerb.get()); geo::land::marks(key, fineOnes); for (auto& q : fineOnes) q.y += city->terrain->heightAt(q.x, q.z); addFurniture(out, key, fineOnes, &*city); }
       for (double id : city->lightsIn(key)) out.lit.push_back(id);
       out.heads = std::move(F.heads); out.benches = std::move(F.benches);   // people
       // clocks.ts Clocks.raise (city.ts:6806): each street clock's two hands, baked at their dial on the same ground; clock-hands-port.gdshaderinc turns them with the time

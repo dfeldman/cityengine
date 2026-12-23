@@ -74,7 +74,26 @@ inline void drawMarket(MeshBuilder& q) {
 }  // namespace champs_ts
 
 // champs-fountains.ts:67
-inline void rondPointFountain(MeshBuilder& out, const Fit& fit) { palaces::fitted(out, fit, 4.7, 4.7, champs_ts::drawFountain); }
+// PORT-ONLY. The basins of 2019 carry tall bronze masts whose lit arms turn slowly. That design is in copyright: this one is ours, in the same spirit (a turned mast, two crowns of straight bronze spokes with a rod of clear glass
+// hanging from each, the crowns turning against each other, water falling from the mast's cup and rising in a low ring).
+TUNE(double, MAST_H, 5.2); TUNE(double, MAST_RPM, 1.1);
+inline void mastFountain(MeshBuilder& out) {
+  const double y0 = mk_ts::G; const Rgb STONE = hex("#c9c3b2"), WATER = hex("#7d9aa0"); const turned::V BRONZE{0.36, 0.25, 0.13}, DARK{0.24, 0.17, 0.1}, GLASS{0.86, 0.93, 0.95}; const double MT = surfaceTag("metal"), GL = surfaceTag("glass");
+  mk_ts::RoundBasinO rb; rb.rim = 0.42; rb.depth = 0.5; rb.stone = STONE; rb.water = WATER; rb.sides = 64; mk_ts::roundBasin(out, 0, 0, y0, 4.6, rb);
+  const double w = y0 + 0.43, top = y0 + MAST_H, cup = y0 + MAST_H * 0.62;
+  turned::lathe(out, 0, 0, {{0.95, w - 0.3}, {0.95, w + 0.06}, {0.8, w + 0.12}, {0.5, w + 0.17}, {0.3, w + 0.3}, {0.19, w + 0.55}, {0.13, w + 1.0}, {0.1, cup - 0.18}, {0.16, cup - 0.12}, {0.42, cup}, {0.46, cup + 0.05}, {0.4, cup + 0.05}, {0.1, cup - 0.02}, {0.085, cup + 0.3}, {0.06, top - 0.25}, {0.1, top - 0.2}, {0.1, top - 0.12}, {0.03, top - 0.05}, {0.015, top + 0.25}, {0, top + 0.26}}, 24, BRONZE, MT);
+  for (int c = 0; c < 2; c++) {
+    Rotor rot; MeshBuilder& q = *rot.mb; const double y = c ? cup + 0.55 : top - 0.32, R = c ? 1.75 : 1.15, L = c ? 1.0 : 1.35; const int n = c ? 7 : 5;
+    turned::lathe(q, 0, 0, {{0.07, -0.07}, {0.13, -0.05}, {0.15, 0}, {0.13, 0.05}, {0.07, 0.07}}, 20, DARK, MT);
+    for (int i = 0; i < n; i++) { const double a = i * 2 * M_PI / n, s = std::sin(a), t = std::cos(a); turned::rod(q, {{s * 0.1, 0, t * 0.1}, {s * R * 0.55, 0.1, t * R * 0.55}, {s * R, 0.02, t * R}}, 0.03, 0.016, 8, BRONZE, MT);
+      turned::lathe(q, s * R, t * R, {{0.012, -L - 0.1}, {0.034, -L - 0.07}, {0.034, -L}}, 10, BRONZE, MT); turned::lathe(q, s * R, t * R, {{0.026, -L}, {0.026, -0.06}}, 10, GLASS, GL); turned::lathe(q, s * R, t * R, {{0.034, -0.06}, {0.034, 0.03}, {0.01, 0.07}}, 10, BRONZE, MT); }
+    rot.x = 0; rot.y = y; rot.z = 0; rot.nx = 0; rot.ny = 1; rot.nz = 0; rot.rpm = c ? -MAST_RPM : MAST_RPM; out.rotors.push_back(rot);
+  }
+  for (int i = 0; i < 12; i++) { const double a = i * M_PI / 6; fkit::spray(out, {std::sin(a) * 0.45, cup + 0.05, std::cos(a) * 0.45}, {std::sin(a) * 1.7, w, std::cos(a) * 1.7}, 0.12, 0.022); }
+  for (int i = 0; i < 18; i++) { const double a = (i + 0.5) * M_PI / 9; fkit::spray(out, {std::sin(a) * 3.5, w, std::cos(a) * 3.5}, {std::sin(a) * 2.3, w, std::cos(a) * 2.3}, 0.95, 0.02); }
+  for (double r : {2.0, 1.2}) out.water.push_back(water::splashF({0, w + 0.012, 0}, r));
+}
+inline void rondPointFountain(MeshBuilder& out, const Fit& fit) { if (fkit::on()) return mastFountain(out); palaces::fitted(out, fit, 4.7, 4.7, champs_ts::drawFountain); }
 // champs-fountains.ts:92
 inline void carreMarignyTimbres(MeshBuilder& out, const Fit& fit) { palaces::fitted(out, fit, 17, 7, champs_ts::drawMarket); }
 

@@ -13,6 +13,7 @@
 #include "parts.hpp"
 #include "paris_palaces_common.hpp"
 #include "paris_monuments_common.hpp"
+#include "fountain_kit.hpp"
 #include "../jsnum.hpp"
 #include "../js_trig.hpp"
 #include "../js_tan.hpp"
@@ -42,6 +43,7 @@ inline Ring octagon(double r) {
 
 // plaza-common.ts:34 A basin of any plan: wall y0..y1, a rim, water just under the rim.
 inline void basin(MeshBuilder& out, const Ring& plan, const Ring& inner, double y0, double y1, const Rgb& stone, const Rgb& water) {
+  if (fkit::on() && y1 - std::max(y0, 0.0) > 0.25) fkit::kerbWall(out, plan, inner, y0, y1, stone, y1 - 0.07); else   // (port) fountain_kit.hpp
   walls(out, plan, y0, y1, stone);
   Ring ic = ccw(inner);
   Ring ir(ic.rbegin(), ic.rend());
@@ -51,6 +53,7 @@ inline void basin(MeshBuilder& out, const Ring& plan, const Ring& inner, double 
 
 // plaza-common.ts:41 A sheet of water down a basin's wall.
 inline void falls(MeshBuilder& out, const Ring& plan, double y0, double y1, const Rgb& c) {
+  if (fkit::on()) return fkit::veil(out, plan, y0, y1);   // (port)
   const Ring r = ccw(plan);
   double sx = 0, sz = 0;
   for (const P2& p : r) sx += p.x;
@@ -64,6 +67,7 @@ inline void falls(MeshBuilder& out, const Ring& plan, double y0, double y1, cons
 
 // plaza-common.ts:48 An arc of water from a to b, rising `rise` over the straight line between them.
 inline void spout(MeshBuilder& out, const V3& a, const V3& b, double rise, double r, const Rgb& c) {
+  if (fkit::on()) return fkit::spray(out, a, b, rise, r);   // (port)
   const int n = 5;
   V3 p = a;
   for (int i = 1; i <= n; i++) {

@@ -514,6 +514,7 @@ void vertex() {
 #include "./wet.gdshaderinc"
 #if PLAZA_AREAS > 0
 #include "./setts.gdshaderinc"
+#include "./land.gdshaderinc"
 #endif
 #if GRASS_AREAS > 0
 #include "./lawn.gdshaderinc"   // what lawns, meadows and verges are made of
@@ -570,7 +571,7 @@ void fragment() {
   // are metres along the square. The pixel size here, in uniform flow
   float pT = floor((vKind - kindInt - 0.8000) / 0.0500 + 0.5);
   pT = (flatGround > 0.5 && vKind - kindInt > 0.8250 && pT > 0.5 && pT < 3.5) ? pT : 0.0;
-  vec2 pFw = fwidth(vUV), pUx = dFdx(vUV), pUy = dFdy(vUV); StOut pSo; vec3 pU = vec3(1.0, 0.0, 0.0), pV = vec3(0.0, 0.0, 1.0); bool pSett = pT > 1.5 && pT < 2.5;   // (setts: setts.gdshaderinc, the kind in the colour's blue)
+  vec2 pFw = fwidth(vUV), pUx = dFdx(vUV), pUy = dFdy(vUV); StOut pSo; vec3 pU = vec3(1.0, 0.0, 0.0), pV = vec3(0.0, 0.0, 1.0); bool pSett = pT > 1.5 && pT < 2.5, pLand = pSett && vTint.b > 0.4905 && vTint.b < 0.4975; pSett = pSett && !pLand;   // (setts: setts.gdshaderinc, the kind in the colour's blue)
 #endif
 #if LITTER > 0
   // (render/litter-glsl.ts: its pixel size here, in uniform flow)
@@ -648,8 +649,10 @@ void fragment() {
     float bw = max(0.011, 0.5 * fu);
     float bars = (1.0 - smoothstep(bw - fu, bw + fu, bu)) * step(0.62, vUV.y);
     vec2 c = vec2((fract(vUV.x / 0.44) - 0.5) * 0.44, (vUV.y - 0.36) * 0.85);
-    float ring = abs(length(c) - 0.15);
-    float rings = (1.0 - smoothstep(bw - fu, bw + fu, ring)) * step(0.07, vUV.y) * step(vUV.y, 0.62);
+    // wrought volutes: in each 44 cm two scrolls back to back, wound inwards, every other pair upside down, tied by a small ring
+    vec2 sc = vec2(abs(c.x) - 0.115, c.y * (mod(floor(vUV.x / 0.44), 2.0) < 0.5 ? 1.0 : -1.0)); float sr = length(sc), sk = sr / 0.048 - atan(sc.y, sc.x) / 6.2831853;
+    float ring = sr < 0.105 ? abs(fract(sk) - 0.5) * 0.048 : 1.0; ring = min(ring, max(abs(sr - 0.108), -sc.x - 0.09)); ring = min(ring, abs(length(c - vec2(0.0, 0.15)) - 0.032)); ring = min(ring, abs(length(c + vec2(0.0, 0.15)) - 0.032));
+    float rings = (1.0 - smoothstep(bw * 0.8 - fu, bw * 0.8 + fu, ring)) * step(0.07, vUV.y) * step(vUV.y, 0.62);
     float posts = (1.0 - smoothstep(bw - fu, bw + fu, abs(c.x))) * step(vUV.y, 0.62);
     // a bar narrower than about a pixel drops out entirely: seen edge-on, fwidth grows and the smoothstep
     // would otherwise count half the rail as iron — a black band down every side wall
@@ -894,7 +897,8 @@ shopIMk = 0.0;
     if (pSett) {
       float det = pUx.x * pUy.y - pUy.x * pUx.y, kc = (vTint.b - 0.46) / 0.004, kr = floor(kc + 0.5); det = abs(det) < 1e-12 ? 1e-12 : det; pU = normalize((gx_ * pUy.y - gy_ * pUx.y) / det + vec3(1e-7, 0.0, 0.0)); pV = normalize((gy_ * pUx.x - gx_ * pUy.x) / det + vec3(0.0, 0.0, 1e-7));
       pSo = st_look(kr > -0.5 && kr < 7.5 && abs(kc - kr) < 0.2 ? int(kr) : 2, vUV, pUx, pUy, vec3(dot(-view, pU), dot(-view, pV), dot(-view, n)), vec3(dot(tr_sunDir, pU), dot(tr_sunDir, pV), dot(tr_sunDir, n)), 0.35 * smoothstep(0.4, 0.7, tr_noise(vUV * 0.13)), 0.0); base = pow(pSo.alb, vec3(1.0 / 2.2));
-    } else if (pT > 0.5) base = plazaSurface(pT, vUV, pFw, vTint, base);
+    } else if (pLand) base.rgb = vec3(0.14);
+    else if (pT > 0.5) base = plazaSurface(pT, vUV, pFw, vTint, base);
 #endif
 #if GRASS_AREAS > 0
     TrMat lwM = tr_mat(vec3(0.0), 0.7); vec3 lwN = n, lwT = vec3(0.0); if (gT > 0.5) { lw_look(gT, vTint, vWorld, n, -view, gx_, gy_, lw_dither(FRAGCOORD.xy), lwM, lwN, lwT); base = pow(lwM.alb, vec3(1.0 / 2.2)); }   // lawn.gdshaderinc
@@ -994,6 +998,7 @@ shopIMk = 0.0;
     else if (gT > 0.5) { m.ao = lwM.ao; m.f0 = lwM.f0; m.rough = min(m.rough, lwM.rough); nm = lwN; }
 #endif
 #if PLAZA_AREAS > 0
+    else if (pLand) { ld_ground(vTint.b > 0.494 ? 9 : 8, vWorld, gx_, gy_, n, m.alb, nm, m.rough); m.alb *= mix(1.0, 0.6, tr_wet); m.rough = mix(m.rough, 0.45, tr_wet * 0.7); film = tr_wet; }   // land.gdshaderinc
     else if (pSett) {
       float pud = wet_puddle(vWorld.xz, 0.0), under = smoothstep(-0.10, 0.06, tr_wet * (0.34 + 0.75 * pud) - pSo.high) * step(0.02, tr_wet); m.alb *= mix(1.0, mix(0.42, 0.18, pud), tr_wet);
       m.rough = mix(pSo.rough, 0.42, tr_wet * 0.8); m.ao = pSo.ao; tr_selfSun = pSo.sun; film = tr_wet; pool = under; vec2 l = pSo.lean * (1.0 - under); nm = normalize(n + pU * l.x + pV * l.y);

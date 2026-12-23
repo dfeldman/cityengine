@@ -3,9 +3,9 @@ Written from the owner's three pictures and one ride (Perry Street, West Village
 
 ## An ordinary street, from the saddle
 - [x] Asphalt: mid grey with visible grain; a dark oil stain, two thin wandering cracks, a worn white line with ragged edges. Ours: even, nearly black, no grain at 3 m. (23 Dec: grain, stains, a wandering crack and worn lines seen in Valencia St and Haight St.)
-- [ ] Leaves: a dense yellow-brown band about 30 cm wide along the kerb and in the tree pits, single leaves scattered on the road, each a different size and turn. Ours: a few flat dark spots, evenly spread.
+- [x] Leaves: a dense yellow-brown band about 30 cm wide along the kerb and in the tree pits, single leaves scattered on the road, each a different size and turn. Ours: a few flat dark spots, evenly spread. (seen in both cities, 23 Dec)
 - [x] Kerb: pale stone, own thickness, a joint every metre or two, slightly dirty at the foot. Pavement of big slabs with joints and patches of damp.
-- [ ] Tree feet: a sunk pit with brown mulch and a low dark iron edge; bark with deep furrows. Ours: trunk goes straight into the ground or a grille.
+- [x] Tree feet: a sunk pit with brown mulch and a low dark iron edge; bark with deep furrows. Ours: trunk goes straight into the ground or a grille. (grilles, open beds, brick beds: seen, 23 Dec)
 - [ ] Walls: neighbouring houses differ in MATERIAL (white painted brick, red brick, brown stone, orange stone), not only in colour. Ours: one cream stone everywhere.
 - [ ] Doors: steps, iron posts with ball tops, handrails, a lamp by the door, a number above, curtains behind the door glass, one or two pots of small shrubs. Ours: flat door on a flat wall.
 - [ ] Windows sit deep, with a pale frame and a sill that throws a shadow; the glass is dark with something faint behind.
@@ -56,7 +56,7 @@ Matters more for us than for them: they show the rider only here, we show him th
 - [ ] So: colour belongs to the shop, not to the building. The building stays quiet and the shops carry the colour. In Paris: painted wooden fronts (dark green, wine red, navy, black, cream), some pale stone.
 - [ ] Share of shops: some empty (A LOUER, BAIL A CEDER / FOR LEASE), some being fitted out, some shuttered, more at night and on Sundays.
 - [ ] Shelves right behind the glass, low, full of small coloured packets, with posters stuck on: reads at once as a pharmacy. A small green plant either side of a door.
-- [ ] Bollards: plain brushed steel posts, 1 m high, 1.5 m apart, in a row across the square, each with a highlight and a sharp long shadow. They may not exist in reality; they give rhythm and depth. Ours may be placed freely too where a square is empty.
+- [x] Bollards: plain brushed steel posts, 1 m high, 1.5 m apart, in a row across the square, each with a highlight and a sharp long shadow. They may not exist in reality; they give rhythm and depth. Ours may be placed freely too where a square is empty. (written and seen: steel rows on squares and broad pavements)
 - [ ] Ground: big pale concrete slabs with thin joints, each slab its own tone, dark damp stains across joints, dots of old chewing gum; then a band of tan stone, then smaller grey slabs: three pavings in one view.
 - [ ] The rider's own shadow with the bike falls ahead on the ground; lamp and sign shadows too.
 - [ ] Four pigeons, one of them brown, pecking 10 m off; a chalk board at the door; a person standing with a bag looking at a phone.
@@ -81,14 +81,14 @@ Matters more for us than for them: they show the rider only here, we show him th
 - [ ] One THEME per shop decides everything: Thai lunch place = red door and window frames, red benches inside, black and white tiled floor, white tiles under the window, white script name on the glass with "Lunch & Catering" below, OPEN neon, framed menu on the pier, hygiene card on the door. Next door: yellow room, long tables and wire chairs, wood floor, dark blue base, the same purple event poster three times on the glass.
 - [ ] Depth in layers: right behind the glass a few separate things (a pedestal table with cloth, candle and glasses; one black hanging lamp, lit; a small plant on the sill), then the room as a picture with depth. The near things hide where the picture is weak. (Theirs smears too, at the right side and round the chairs: same method as ours, better hidden.)
 - [ ] The room is LIT brighter than the street in shade: warm wall, ceiling strips. Glass almost clear when seen square on, faint sky at a slant. So a room reads from 5 m by day.
-- [ ] Two clay pots with small clipped shrubs either side of the door; a box fan over the door; three gooseneck lamps over the yellow sign.
+- [ ] Two clay pots with small clipped shrubs either side of the door; a box fan over the door; three gooseneck lamps over the yellow sign. (the clay pots: seen; the fan and gooseneck lamps are open)
 - [ ] Paving: grey granite slabs in shifted rows, each its own tone from blue-grey to pinkish, fine grain, dark stains.
 - Their faults: name lettering runs over a poster (right window). Ours: one zone each for name, posters and stickers.
 - Idea, not decided: a passer-by's remark as a caption at the foot of the screen ("What, you waitin' for an invitation?"). Fits our no-sound rule.
 
 ## What replaces the OPEN neon in Paris (the owner: OPEN is a US thing)
 San Francisco: red and blue OPEN neon, common. Paris: NO neon OUVERT except now and then at a kebab, a late grocery or a phone shop. Instead:
-- [ ] Chalk boards (ardoise): standing on the pavement, hung by the door, or on a cafe chair: plat du jour, formule midi, vins au verre, handwritten, prices in euros.
+- [x] Chalk boards (ardoise): standing on the pavement, hung by the door, or on a cafe chair: plat du jour, formule midi, vins au verre, handwritten, prices in euros. (seen on the pavement in Paris)
 - [ ] Glowing trade signs: the pharmacy's green cross with moving lights, the red diamond "carotte" of the tabac, often with a lit LOTO / PMU style board (own invented marks, no real logos).
 - [ ] Framed, lit menu box by a restaurant's door; red or striped awnings with the name on the front edge; a small card "Ouvert / Fermé" on a string inside the door; opening hours in white on the glass.
 
@@ -102,7 +102,7 @@ San Francisco: red and blue OPEN neon, common. Paris: NO neon OUVERT except now 
 - [ ] Signs in two scripts: large Chinese name in a brush-serif letter, the English name smaller beside it, cream on a dark red awning with a cream edge. Next door only English in fat gold letters on red. Same trade, two characters of shop.
 - [ ] Neon by trade: a green bowl with red chopsticks and blue steam; beside it a small paper OPEN card. Others for us: cup, croissant, scissors, fish, wine glass, shoe, tooth.
 - [ ] In the window: roast ducks hanging in a row along the top, menus in a red-headed list on paper, words on the glass one below another (Congee, Take Out, Rice Rolls), hours on the door, a lamp and table right behind the glass, red benches, a picture wall.
-- [ ] Fruit stands before the shop: green painted base about 0.5 m, two stepped rows of slatted crates tilted to the street, each crate one kind (green, orange, red, yellow, aubergine), heaped round pieces, a small price card on a stick in every crate, yellow or white. Several in a row fill the front. Strongest colour in the whole street.
+- [x] (seen by day and night, both cities, 23 Dec) Fruit stands before the shop: green painted base about 0.5 m, two stepped rows of slatted crates tilted to the street, each crate one kind (green, orange, red, yellow, aubergine), heaped round pieces, a small price card on a stick in every crate, yellow or white. Several in a row fill the front. Strongest colour in the whole street.
 - [ ] Wall lamps over the sign, dark brick with panels above, red sills; a camera on the corner.
 - [ ] Kerb of granite blocks with joints, asphalt patch lighter than the rest, bits of dirt at the foot of the kerb.
 - Theirs is weak: the left window is a grey smear; people stand in dark suits.

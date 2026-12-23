@@ -51,6 +51,8 @@ inline void fitted(MeshBuilder& out, const Fit& fit, double hx, double hz, const
   for (double u : q.uvs) out.uvs.push_back(u);
   for (double c : q.colors) out.colors.push_back(c);
   for (uint32_t i : q.indices) out.indices.push_back(base + i);
+  for (water::Feature f : q.water) {   // (port) its water with it
+    for (water::V3w* v : {&f.at, &f.v, &f.a, &f.b}) { (*v)[0] *= sx; (*v)[2] *= sz; } for (water::XZp& c : f.ring) { c.x *= sx; c.z *= sz; } out.water.push_back(std::move(f)); }
   for (const PlacedSign& n : q.signs) { PlacedSign k = n; k.x = n.x * sx; k.z = n.z * sz; out.signs.push_back(k); }  // :62
   for (const ClockReq& c : q.clocks) { ClockReq k = c; k.x = c.x * sx; k.z = c.z * sz; out.clocks.push_back(k); }  // :63 (a clock's hands are not geometry: they go with it)
 }

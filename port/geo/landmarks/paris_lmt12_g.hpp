@@ -10,6 +10,7 @@
 #include "../jsnum.hpp"
 #include "../js_trig.hpp"
 #include "../painted_water.hpp"
+#include "paris_fountains_fine.hpp"
 
 namespace geo {
 
@@ -276,6 +277,7 @@ inline void marlyPedestal(MeshBuilder& out, const Fit&) {  // :217
 
 // ---- fountains.ts
 inline void fontaineInnocents(MeshBuilder& out, const Fit&) {  // fountains.ts:8
+  if (fkit::on()) return fine_fountains::innocents(out);   // (port)
   const Rgb stone = hex("#e3dac6");
   const Rgb water{0.4, 0.55, 0.62};
   for (int i = 0; i < 4; i++) {

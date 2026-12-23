@@ -136,7 +136,13 @@ int main(int argc, char** argv) {
 #ifndef BASE
   if (argc > 4 && std::string(argv[1]) == "plates") {  // plates CITY lat lon [reach]: how many street plates lie on a shop or on a sign
     const std::string city = argv[2]; const pois::Index now = places("port/assets/poi/" + city + ".bin"); const int n = argc > 5 ? std::atoi(argv[5]) : 0; Area a(city, std::atof(argv[3]), std::atof(argv[4]), n, &now); const sg::Signs S(city, a.reg, junctionsOf(city), {}, {}, {}, a.city.TILE); Faults F;
-    for (int dz = -n; dz <= n; dz++) for (int dx = -n; dx <= n; dx++) F.add(faults(a.signs(S, a.centreX + dx, a.centreZ + dz, &now), a.city.regionId == "paris"));
+    std::vector<sg::PlateAt> all; for (int dz = -n; dz <= n; dz++) for (int dx = -n; dx <= n; dx++) { const sg::Result r = a.signs(S, a.centreX + dx, a.centreZ + dz, &now); F.add(faults(r, a.city.regionId == "paris")); all.insert(all.end(), r.plates.begin(), r.plates.end()); }
+    long shop = 0, ledge = 0, each = 0, high = 0; double mean = 0;   // over tile borders: every plate against every wall
+    for (size_t i = 0; i < all.size(); i++) { const auto& q = all[i]; bool s1 = false, l1 = false, e1 = false;
+      for (const auto& kv : a.walls) for (const DrawnWall& w : kv.second) { const sg::Frame f = sg::wallFrame(w); if (f.nx * q.nx + f.nz * q.nz < .9 || std::fabs((q.x - w.ax) * f.nx + (q.z - w.az) * f.nz) > .4) continue; const double t = (q.x - w.ax) * f.ux + (q.z - w.az) * f.uz, y = q.y - w.base; if (t < 0 || t > w.len) continue;
+        const auto meets = [&](double t0, double t1, double y0, double y1) { return t - .5 < t1 && t0 < t + .5 && y - .25 < y1 && y0 < y + .25; }; for (const auto& p : w.spans) if (meets(p.t0, p.t1, 0, std::max(p.band, p.head))) s1 = true; for (const auto& o : w.obstacles) if (o.d > .1 && meets(o.t0, o.t1, o.y0 - w.base, o.y1 - w.base)) l1 = true; if (kv.first == q.building) { mean += y; high += y > 3.6; } }
+      for (size_t k = 0; k < i; k++) if (std::hypot(all[k].x - q.x, all[k].z - q.z) < .9 && std::fabs(all[k].y - q.y) < .5 && all[k].nx * q.nx + all[k].nz * q.nz > .9) e1 = true; shop += s1; ledge += l1; each += e1; }
+    std::printf("over tile borders: %zu plates, %ld on a shop, %ld on a ledge, awning or bracket, %ld on each other; %ld hang over 3.6 m, mean %.1f m\n", all.size(), shop, ledge, each, high, mean / std::max<size_t>(1, all.size()));
     std::printf("%s: %ld street plates, %ld on a shop; %ld signs: %ld on a plate, %ld on a ledge or bracket, %ld on each other, %ld on glass\n", city.c_str(), platesAll, platesOn, F.signs, F.plate, F.thing, F.each, F.glass); return 0;
   }
   if (argc > 4 && std::string(argv[1]) == "goods") {  // goods CITY lat lon [reach] [why]: which shops put goods out, and what stops the others

@@ -17,6 +17,7 @@
 #include "golf.hpp"
 #include "prepare.hpp"
 #include "front_styles.hpp"
+#include "land.hpp"
 
 namespace geo {
 
@@ -55,6 +56,7 @@ struct TilePrep {
     installed = true;
     golfOn = index["region"].type == Json::Str && index["region"].s == "san-francisco" && !(std::getenv("GP_NOGOLF") && *std::getenv("GP_NOGOLF") && std::string(std::getenv("GP_NOGOLF")) != "0");
     if (golfOn) golfCourse = golf::inGolfCourse(Projection({index["origin"]["lat"].n, index["origin"]["lon"].n}));
+    land::load(root + "/port/assets/land/" + cityId + ".txt", index["tile"].n);   // containers, masts (land.hpp)
     const double sea = index["datumMsl"].type == Json::Num ? -index["datumMsl"].n : -1e9;
     const bool paris = index["region"].type == Json::Str && index["region"].s == "paris"; const double tile = index["tile"].n; const Projection proj({index["origin"]["lat"].n, index["origin"]["lon"].n});
     { const char* e = std::getenv("GP_FRONTS"); FRONTS = !(e && std::string(e) == "0"); }   // richer fronts (front_styles.hpp)

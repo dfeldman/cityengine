@@ -300,7 +300,7 @@ Ref<ArrayMesh> cyclistMesh() {
 }
 struct TileOut {
   int tx = 0, tz = 0; double ms = 0;
-  std::vector<MeshData> meshes; std::vector<MeshData> far_; AABB houses;   // houses: round all of them, one box for both levels, so both change at the same step
+  std::vector<MeshData> meshes; std::vector<MeshData> far_; std::shared_ptr<geo::facade_fine::Set> fine; AABB houses;   // houses: round all of them, one box for both levels, so both change at the same step
   tgp::Posts posts;  // trace grid: the tile's terrain, for the raster on the meshing thread
   gp::TileGround extra;  // the ported ground sections + landmarks (not with simple_ground)
   vp::VegTile veg;       // trees, palms, plants: instance buffers (veg_port.h)
@@ -321,6 +321,47 @@ struct RidePort::Impl {
   geo::CityData rideCity, buildCity;  // main thread / worker: never shared (the height caches are not thread safe)
   geo::TilePrep rideTilePrep;  // render/prepare.ts tilePreparer (it points into its manifest); the read tiles are shared by both city copies
   geo::BuildingsEnv env;
+  /** the facade material of a style, made the first time it is asked for */
+  Ref<ShaderMaterial> facadeMat(const std::string& style) {
+    Impl& m = *this;
+    auto it = m.mats.find(style);
+    if (it == m.mats.end()) {
+      const bool shopIM = m.shop.wants(style);
+      Ref<ShaderMaterial> nm; nm.instantiate(); const bool ltW = m.litter.on && !(style.size() > 4 && style.compare(style.size() - 4, 4, "-far") == 0);   // facade-material.ts:1091 litterWalls
+      nm->set_shader(shopIM ? m.shop.shader(Impl::facadeDefs() + (ltW ? m.litter.defines(0, true) : "")) : ltW ? m.litterShader() : m.shader); if (ltW) m.litter.bind(nm, 0, true);
+      const std::string page = geo::wallPageOf(style);
+      std::string stone = page; if (stone.size() > 4 && stone.compare(stone.size() - 4, 4, "-far") == 0) stone.resize(stone.size() - 4);
+      const Vector2 sp = stonePage(stone); const auto gl = glassLook(stone);
+      nm->set_shader_parameter("stoneKind", sp.x); nm->set_shader_parameter("pageCourses", sp.y); nm->set_shader_parameter("wallStuff", geo::wallStuffOf(stone));
+      nm->set_shader_parameter("glassMix", Vector4(gl[0], gl[1], gl[2], gl[3])); nm->set_shader_parameter("glassCoat", gl[4]);
+      auto pt = m.pageTex.find(page);
+      if (pt != m.pageTex.end()) nm->set_shader_parameter("wallTex", pt->second);
+      if (m.atlasTex.is_valid()) nm->set_shader_parameter("atlasTex", m.atlasTex);
+      nm->set_shader_parameter("flatGround", 0.0f);
+      nm->set_shader_parameter("eye", Vector3(0, 1e5f, 0)); nm->set_shader_parameter("camPos", Vector3(0, 1e5f, 0));
+      applyLook(nm);
+      if (shopIM) m.shop.bind(nm);
+      it = m.mats.emplace(style, nm).first;
+    }
+    return it->second;
+  }
+  // facade_fine.hpp: the moulded parts of the house fronts round the eye. A tile brings its pieces; a cell of them becomes a mesh when the eye is near, in full or plain, and goes again behind it
+  struct FineCell { MeshInstance3D* mi = nullptr; int lod = -1; int64_t tris = 0; }; struct FineTile { std::shared_ptr<geo::facade_fine::Set> set; std::vector<FineCell> cells; };
+  std::map<TKey, FineTile> fine; int64_t fineTris = 0, fineMade = 0; double fineMs = 0, fineSaid = 0;
+  void fineDrop(const TKey& k) { auto it = fine.find(k); if (it == fine.end()) return; for (auto& c : it->second.cells) if (c.mi) { c.mi->queue_free(); fineTris -= c.tris; } fine.erase(it); }
+  void finePut(const TKey& k, std::shared_ptr<geo::facade_fine::Set> s) { fineDrop(k); if (s && !s->cells.empty()) { auto& t = fine[k]; t.set = std::move(s); t.cells.resize(t.set->cells.size()); } }
+  void fineFrame(Node3D* root, const Vector3& eye) {   // eye: in the TS frame
+    namespace ff = geo::facade_fine; const double q = ff::quality() < 2 ? .55 : 1, t0 = nowMs(); int made = 0; int64_t most = 0;
+    for (int pass = 0; pass < 2; pass++) for (auto& kv : fine) for (size_t i = 0; i < kv.second.cells.size(); i++) {   // the near ones first
+      FineCell& c = kv.second.cells[i]; const ff::Cell& s = kv.second.set->cells[i]; const double dx = std::max({s.x0 - eye.x, eye.x - s.x1, 0.0}), dz = std::max({s.z0 - eye.z, eye.z - s.z1, 0.0}), d = std::sqrt(dx * dx + dz * dz);
+      int want = d < (ff::FF_NEAR + (c.lod == 0 ? ff::FF_KEEP : 0)) * q ? 0 : d < (ff::FF_FAR + (c.lod >= 0 ? ff::FF_KEEP : 0)) * q ? 1 : -1; if (want == c.lod) continue;
+      if (want >= 0 && ((pass == 0) != (want == 0) || (made && nowMs() - t0 > 2.0))) continue;
+      if (c.mi) { c.mi->queue_free(); c.mi = nullptr; fineTris -= c.tris; c.tris = 0; } c.lod = want; if (want < 0) continue;
+      geo::MeshBuilder b; ff::build(b, *kv.second.set, s, want); made++; if (b.indices.empty()) continue; MeshData md = pack(s.style, b); Ref<ArrayMesh> mesh = toMesh(md); mesh->surface_set_material(0, facadeMat(s.style));
+      c.mi = memnew(MeshInstance3D); c.mi->set_mesh(mesh); c.mi->set_name("facade_fine"); root->add_child(c.mi); c.tris = (int64_t)b.indices.size() / 3; fineTris += c.tris; most = std::max(most, c.tris);
+    }
+    if (made) { fineMade += made; fineMs += nowMs() - t0; } if (made && nowMs() - fineSaid > 2000) { fineSaid = nowMs(); std::fprintf(stderr, "[fine] %lld triangles near, %lld cells made, %.2f ms a cell\n", (long long)fineTris, (long long)fineMade, fineMs / std::max<int64_t>(1, fineMade)); }
+  }
   gp::GroundBuilder ground;  // worker
   gp::GroundMats gmats;      // main thread
   vp::VegShared veg;         // worker: the ported vegetation + its asset cache; stats are atomics
@@ -1082,6 +1123,7 @@ void RidePort::_job() {
         m.ground.pendingIvy = geo::MeshBuilder(); m.env.ivyOut = !m.simpleGround && gq::cfg().ivy && !std::getenv("GP_NOIVY") && !std::getenv("GP_NOEXTRAS") ? &m.ground.pendingIvy : nullptr;  // building-ivy.ts
         std::vector<geo::fringe::Massing> plainOnes;   // the same houses for afar (geo/fringe.hpp massing: a far page's bay by storey on flat walls, the roof kept)
         geo::door_side::Side doorSide; doorSide.paris = m.ground.paris; geo::door_side::Collect doorOn(!m.simpleGround && furn::on() ? &doorSide : nullptr);   // doors, pipes, boxes at the houses' feet (furniture_port.h)
+        out->fine = std::make_shared<geo::facade_fine::Set>(); geo::facade_fine::Collect fineOn(m.simpleGround ? nullptr : out->fine.get());   // the fronts' moulded parts, as pieces
         geo::buildingsStep(m.env, key, byStyle, [&](const geo::BuildingCall& c) { shadows.add(m.env, c); if (FAR_HOUSE_M > 0) { geo::fringe::Massing f = geo::fringe::asMassing(c.b); f.baseY = c.foot; f.height = c.plan.height > 0 ? c.plan.height : f.height; f.minHeight = c.minHeight; f.style = c.styleId; plainOnes.push_back(std::move(f)); } }, [](const geo::BuildingCall&, const std::exception&) {});
         m.env.drawn = nullptr; m.env.ivyOut = nullptr; m.env.muralOut = nullptr; geo::door_side::SIDE = nullptr; if (!doorSide.marks.empty()) gp::addFurniture(out->extra, key + ":doors", std::move(doorSide.marks));
         // fringe.ts massing (render/fringe.ts fringeLayer.build): the tile's `lod: far` buildings as plain walls in the style's FAR page (key "<style>-far") and the roof in the style's own;
@@ -1127,6 +1169,7 @@ void RidePort::_job() {
         if (!out->far_.empty()) out->meshes.back().level = 1;
         needPage(kv.first);
       }
+      if (out->fine) for (const auto& c : out->fine->cells) needPage(c.style);
       for (auto& q : out->far_) { needPage(q.style); out->meshes.push_back(std::move(q)); } out->far_.clear();
       { bool any = false; Vector3 lo, hi; for (auto& q : out->meshes) if (q.level) for (int64_t i = 0; i < q.P.size(); i++) { const Vector3 p = q.P[i]; lo = any ? lo.min(p) : p; hi = any ? hi.max(p) : p; any = true; } if (any) out->houses = AABB(lo, hi - lo); }
       if (!m.simpleGround) {
@@ -1561,7 +1604,7 @@ void RidePort::_process(double delta) {
     // drop (one per frame)
     for (auto it = m.tiles.begin(); it != m.tiles.end(); ++it) {
       if (dist(it->first) > view_ring + gq::cfg().viewKeep) {
-        it->second->queue_free(); remove_child(it->second);
+        m.fineDrop(it->first); it->second->queue_free(); remove_child(it->second);
         { std::lock_guard<std::mutex> lk(m.mu); m.claimed.erase(it->first); }
         if (m.cars) m.cars->unparkTile((long)it->first.first * 100003L + it->first.second);
         m.parkedTwos.erase((long)it->first.first * 100003L + it->first.second);
@@ -1597,7 +1640,7 @@ void RidePort::_process(double delta) {
         m.curRoot = memnew(Node3D);
         m.curRoot->set_name(String::num_int64(k.first) + "_" + String::num_int64(k.second));
         add_child(m.curRoot);
-        m.cur = std::move(t); m.curIdx = 0;
+        m.finePut(k, t->fine); m.cur = std::move(t); m.curIdx = 0;
       }
       TileOut& t = *m.cur;
       const TKey k{t.tx, t.tz};
@@ -1607,26 +1650,7 @@ void RidePort::_process(double delta) {
         Ref<ArrayMesh> mesh = md.mesh.is_valid() ? md.mesh : toMesh(md);
         Ref<ShaderMaterial> mat = m.groundMat;
         if (!md.style.empty()) {
-          auto it = m.mats.find(md.style);
-          if (it == m.mats.end()) {
-            const bool shopIM = m.shop.wants(md.style);
-            Ref<ShaderMaterial> nm; nm.instantiate(); const bool ltW = m.litter.on && !(md.style.size() > 4 && md.style.compare(md.style.size() - 4, 4, "-far") == 0);   // facade-material.ts:1091 litterWalls
-            nm->set_shader(shopIM ? m.shop.shader(Impl::facadeDefs() + (ltW ? m.litter.defines(0, true) : "")) : ltW ? m.litterShader() : m.shader); if (ltW) m.litter.bind(nm, 0, true);
-            const std::string page = geo::wallPageOf(md.style);
-            std::string stone = page; if (stone.size() > 4 && stone.compare(stone.size() - 4, 4, "-far") == 0) stone.resize(stone.size() - 4);
-            const Vector2 sp = stonePage(stone); const auto gl = glassLook(stone);
-            nm->set_shader_parameter("stoneKind", sp.x); nm->set_shader_parameter("pageCourses", sp.y); nm->set_shader_parameter("wallStuff", geo::wallStuffOf(stone));
-            nm->set_shader_parameter("glassMix", Vector4(gl[0], gl[1], gl[2], gl[3])); nm->set_shader_parameter("glassCoat", gl[4]);
-            auto pt = m.pageTex.find(page);
-            if (pt != m.pageTex.end()) nm->set_shader_parameter("wallTex", pt->second);
-            if (m.atlasTex.is_valid()) nm->set_shader_parameter("atlasTex", m.atlasTex);
-            nm->set_shader_parameter("flatGround", 0.0f);
-            nm->set_shader_parameter("eye", Vector3(0, 1e5f, 0)); nm->set_shader_parameter("camPos", Vector3(0, 1e5f, 0));
-            applyLook(nm);
-            if (shopIM) m.shop.bind(nm);
-            it = m.mats.emplace(md.style, nm).first;
-          }
-          mat = it->second;
+          mat = m.facadeMat(md.style);
         }
         mesh->surface_set_material(0, mat);
         m.trisBy[md.style.empty() ? "ground" : "buildings"] += md.tris;
@@ -1764,7 +1788,7 @@ void RidePort::_process(double delta) {
   double fm0 = nowMs();
   if (cam) {  // facade shader: camPos / eye in the TS frame
     const Vector3 p = cam->get_global_position(), ts(p.x, p.y, -p.z);
-    const double q0 = nowMs();
+    const double q0 = nowMs(); m.fineFrame(this, ts);
     for (auto& kv : m.mats) { kv.second->set_shader_parameter("camPos", ts); kv.second->set_shader_parameter("eye", ts); }
     const double q1 = nowMs();
     m.gmats.frame(ts, m.clockS);

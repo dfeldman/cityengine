@@ -21,6 +21,7 @@
 
 #include "facade.hpp"
 #include "door_side.hpp"
+#include "facade_fine.hpp"
 #include "shopfront.hpp"
 #include "json.hpp"
 #include "jsnum.hpp"
@@ -819,7 +820,15 @@ inline void wall(MeshBuilder& out, const P2& a, const P2& b, const FacadePlan& p
     }
   }
 
-  for (const Feature& f : w.features) {
+  // (port) near the rider the moulded parts of facade_fine.hpp stand here; what they replace is left out, what they wrap is thinner and in the wall's own tone
+  const bool fineOn = !blind && facade_fine::on(plan, role.front || street.has_value(), len); std::optional<FacadePlan> finePlan; std::string fineTone;
+  if (fineOn) {
+    facade_fine::wall(w, plan, a.x, a.z, ux, uz, nx, nz, len, baseY, arches, curtainFrom < 1e8);
+    const auto fam = facade_fine::familyOf(artOf(plan.style)); fineTone = fam == facade_fine::WOOD ? plan.palette.trim : fam == facade_fine::BRICK ? std::string("#cdc3ab") : plan.palette.wall; finePlan = plan; finePlan->palette.trim = fineTone;
+  }
+  for (const Feature& f0 : w.features) {
+    if (fineOn && facade_fine::owns(f0)) continue;
+    std::optional<Feature> f1; if (fineOn && f0.colour == plan.palette.trim) { f1 = f0; f1->colour = fineTone; f1->depth *= facade_fine::thin(f0); } const Feature& f = f1 ? *f1 : f0;
     if (door_side::SIDE && w.porte && arches.empty() && f.kind == "panel" && f.x0 && f.x1 && *f.x0 >= w.porte->x0 - 0.01 && *f.x1 <= w.porte->x1 + 0.01 && f.y1 <= w.porte->y1 + 0.01 && (role.front || (street && !street->alley))) continue;   // (port) the carriage door stands there itself: door_side.hpp
     // nothing that sticks out may cross the opening (a sill, a string course low enough to cut it)
     bool skip = false;
@@ -831,7 +840,7 @@ inline void wall(MeshBuilder& out, const P2& a, const P2& b, const FacadePlan& p
     else if (f.kind == "turret") turret(out, f, at, ux, uz, nx, nz, plan, atlas, seed, tint);
     else if (f.kind == "fireEscape") fireEscape(out, f, at, nx, nz);
     else if (f.kind == "gable") gable(out, f, at, nx, nz, len, rgb(plan.palette.trim), depth);
-    else feature(out, f, a, b, ux, uz, nx, nz, len, baseY, plan);
+    else feature(out, f, a, b, ux, uz, nx, nz, len, baseY, finePlan ? *finePlan : plan);
     if (f.kind == "bay" && plan.use && storeyAt(f.y0) > 0 && !(role.shutStart && *f.x0 < CORNER_CLEAR) && !(role.shutEnd && len - *f.x1 < CORNER_CLEAR))   // (its front pane alone)
       if (const int slot = inside.bay(storeyAt(f.y0), (int)*f.x0); slot >= 0) for (const uint32_t q : out.panes) if (q >= fv0 && out.normals[(size_t)q * 3] * nx + out.normals[(size_t)q * 3 + 2] * nz > 0.99) { out.rooms.push_back({q, (uint32_t)slot}); break; }
     if (f.kind == "bay" || f.kind == "turret") for (size_t v = fv0; v < out.vertexCount(); v++)   // a bay's cheeks and a turret's sides stand round a corner from its front
@@ -1059,6 +1068,7 @@ inline void buildBuildingRaw(MeshBuilder& out, const Ring& ring, const FacadePla
   for (size_t i = 0; i < ring.size(); i++) {
     std::vector<Arch> as;
     if (arches) as = arches((int)i);
+    facade_fine::join(ring, i);   // (port)
     wall(out, ring[i], ring[(i + 1) % ring.size()], plan, atlas, jsXor(seed, (double)i * (double)0x9e3779b1u), baseY, streets[i], as, depthBehind(ring, i), roles[i]);
   }
   traceMark(out, "soffit/courts/roof");
@@ -1110,7 +1120,8 @@ inline void buildBuildingRaw(MeshBuilder& out, const Ring& ring, const FacadePla
     const auto d0 = uvFor(atlas, artOf(plan.style) + "/dormer", 0);
     const auto d1 = d0 ? d0 : uvFor(atlas, artOf(plan.style) + "/window", 0);
     if (d1) ctx.dormerUV = DormerUV{d1->u0, d1->v0, d1->u1, d1->v1};
-    addRoofscape(out, ring, drawn, *roofscape, ctx);
+    const auto scape = addRoofscape(out, ring, drawn, *roofscape, ctx);
+    if (facade_fine::COLLECT) for (const auto& q : scape.dormers) facade_fine::dormer(ring, plan, q.x, q.z, q.y, 1.2, 1.5);   // (port)
   }
 }
 
@@ -1121,6 +1132,7 @@ inline void buildBuilding(MeshBuilder& out, const Ring& ring, const FacadePlan& 
                           const ArchesFn& arches = ArchesFn()) {
   const size_t c0 = out.colors.size();
   const size_t v0 = out.vertexCount();
+  facade_fine::building(baseY, 0.001 + 0.998 * (double)(uint32_t)imul((double)toInt32(seed), 2654435761.0) / 4294967296.0);   // (port)
   buildBuildingRaw(out, ring, plan, atlas, seed, baseY, roofSpec, roofscape, facesStreet, holes, arches);
   // the weathering channel: this building's foot and seed on every vertex it just added
   padFoot(out, v0);

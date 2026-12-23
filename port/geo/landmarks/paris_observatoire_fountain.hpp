@@ -11,6 +11,7 @@
 #include "models.hpp"
 #include "parts.hpp"
 #include "paris_palaces_common.hpp"
+#include "paris_fountains_fine.hpp"
 #include "../js_trig.hpp"
 #include "../js_atrig.hpp"
 
@@ -45,6 +46,7 @@ inline void draw(MeshBuilder& base, const std::function<double(double, double)>&
     boxAlong(base, e.mid.x, g(e.mid.x, e.mid.z) + 0.3, e.mid.z, e.L / 2 + 0.25, 0.5, 0.3, e.heading, p.stone);
   }
   // observatoire-fountain.ts:44-47 the rock and the pedestal
+  const size_t w0 = out.water.size(); if (fkit::on()) fine_fountains::observatoire(out, p.stone); else {   // (port)
   const Rgb rock = {0.42, 0.42, 0.38};
   prism(out, 0, 0, -0.2, 1.4, 3.9, 12, rock, FIXED, 3.2);
   prism(out, 0, 0, 1.4, 4.2, 1.9, 12, p.stone, FIXED, 1.6);
@@ -101,9 +103,10 @@ inline void draw(MeshBuilder& base, const std::function<double(double, double)>&
     const double t = a + M_PI / 8;
     block(out, jsSin(t) * 4.6 - 0.45, jsSin(t) * 4.6 + 0.45, jsCos(t) * 4.6 - 0.45, jsCos(t) * 4.6 + 0.45, 0, 0.45, dark);
   }
+  }
   // observatoire-fountain.ts:97-103 the group, lifted onto the ground at the middle of the basin
   const double y = g(0, 0);
-  const size_t b0 = base.vertexCount();
+  const size_t b0 = base.vertexCount(); water::liftFrom(out.water, w0, y); for (size_t i = w0; i < out.water.size(); i++) { if (out.water[i].hasLand) out.water[i].land += y; base.water.push_back(out.water[i]); }   // (port)
   for (size_t i = 0; i < out.positions.size(); i += 3) {
     base.positions.push_back(out.positions[i]);
     base.positions.push_back(out.positions[i + 1] + y);

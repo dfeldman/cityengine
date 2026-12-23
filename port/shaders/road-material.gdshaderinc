@@ -465,27 +465,10 @@ void fragment() {
       : 1.0 - smoothstep(0.420, 0.620, abs(gn.y));
     if (steep > 0.0) {
       vec3 stone_l;
-      if (given) {
-        /*
-         * ASHLAR (2026-11-16, the plazas and bridgeheads pass; Paris, where the city gives the steepness per vertex): dressed limestone
-         * in courses of CLIFF_COURSE m, blocks CLIFF_BLOCK m long staggered by half a block, sunk mortar joints, each block its own shade
-         * and a broad weathering. Along a fixed world direction, not the face's: the face's slope from screen derivatives jitters at a
-         * lumpy bank's many triangle edges, and the blocks speckled. No texture: the grass page speckled the stone_l too.
-         */
-        float v = vWorld.y / 0.450;
-        float row = floor(v);
-        float u = dot(vWorld.xz, vec2(0.8, 0.6)) / 0.950 + 0.5 * mod(row, 2.0);
-        vec2 cell = vec2(floor(u), row);
-        float fv = fract(v), fu = fract(u);
-        float wv = fwidth(v) * 1.0 + 0.04, wu = fwidth(u) * 1.0 + 0.03;
-        float joint = smoothstep(0.0, wv, fv) * (1.0 - smoothstep(1.0 - wv, 1.0, fv)) * smoothstep(0.0, wu, fu) * (1.0 - smoothstep(1.0 - wu, 1.0, fu));
-        float shade_l = (0.88 + 0.18 * hash21(cell)) * (0.86 + 0.14 * vnoise(vWorld.xz * 0.35 + vWorld.y * 0.2));
-        stone_l = vec3(0.600, 0.575, 0.520) * shade_l * mix(0.580, 1.0, joint);
-      } else {
-        // (elsewhere, as before: limestone in courses)
-        float course = fract(vWorld.y / 0.550);
-        float joint = smoothstep(0.0, 0.07, course) * (1.0 - smoothstep(0.93, 1.0, course));
-        stone_l = vec3(0.660, 0.600, 0.500) * (0.8 + 0.2 * joint) * (0.92 + 0.08 * tex.g / max(0.001, dot(tex, vec3(0.333))));
+      {   // cut stone, every block its own (tr_blocks): laid along whichever of eight fixed directions the face runs in, so that the courses neither jitter from triangle to triangle nor swirl
+        float an = floor(atan(gn.x, -gn.z) / 0.392699 + 0.5) * 0.392699; vec3 T_ = vec3(cos(an), 0.0, sin(an)), dx_ = dFdx(vWorld), dy_ = dFdy(vWorld), al = tr_lin(vec3(0.70, 0.645, 0.55)) * (0.72 + 0.34 * vnoise(vWorld.xz * 0.35 + vWorld.y * 0.2)), nn_ = vec3(0.0, 1.0, 0.0); float ro_ = 0.9;
+        TrGround g_ = tr_blocks(M_LIME_WORN, vec2(0.98, 0.46), 1, 0.016, vec2(dot(vWorld, T_), vWorld.y), vec2(dot(dx_, T_), dx_.y), vec2(dot(dy_, T_), dy_.y), 0.4); tr_onto(g_, 1.0, 0.0, T_, vec3(0.0, 1.0, 0.0), al, nn_, ro_);
+        al *= 1.0 - 0.35 * smoothstep(0.45, 0.8, vnoise(vec2(dot(vWorld, T_) * 2.0, vWorld.y * 0.12))); stone_l = pow(max(al, vec3(0.0)), vec3(1.0 / 2.2));
       }
       base = mix(base, stone_l, steep);
     }

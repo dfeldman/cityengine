@@ -11,8 +11,8 @@ jobs = []
 for l in open(PORT + '/tools/flux-wishes.txt'):
     if l[0] in '#\n': continue
     h, m, n, what = [x.strip() for x in l.split('|')]; kind, name = h.split()
-    size = tuple(map(int, m.split('x'))) if kind == 'p' else (1024, 1024)     # p: poster art, the wish is the whole prompt, second field the size
-    if not only or name in only: jobs += [(name, i, what + ART if kind == 'p' else (TILE if kind == 't' else FLAT) % what, size) for i in range(int(n))]
+    size = tuple(map(int, m.split('x'))) if kind == 'w' else (1024, 1024)     # w: poster art, the wish is the whole prompt, second field the size
+    if not only or name in only: jobs += [(name, i, what + ART if kind == 'w' else (TILE if kind == 't' else FLAT) % what, size) for i in range(int(n))]
 if 'test' in sys.argv: jobs = jobs[:1]
 r = ssh('mlmode image'); print(r.stdout.decode()[-200:], r.stderr.decode()[-200:])
 try:

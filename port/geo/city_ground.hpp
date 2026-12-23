@@ -12,6 +12,7 @@
 #include "city_helpers.hpp"
 #include "city_state.hpp"
 #include "clip_mesh.hpp"
+#include "land.hpp"
 #include "refine_walls.hpp"
 #include "setts.hpp"
 #include "shore.hpp"
@@ -313,6 +314,7 @@ inline void buildAreas(City& c, TileBuild& T) {
     if (laid >= 0) { pz = PLAZA_TYPE_setts; tint = PARIS_SQUARE; tint[2] = setts::code(laid); }
     else if (setts::ON && FACADE_DETAIL != 0 && a.kind == "paved" && a.brick && !hasSurface) { pz = PLAZA_TYPE_setts; tint[2] = setts::code(6); }
     else if (a.kind == "paved" && !hasSurface && !a.brick && !walkInGarden) pz = a.tint && FACADE_DETAIL != 0 ? PLAZA_TYPE_slabs : plazaType(paris, aring);
+    else if (a.kind == "lot" && land::on() && setts::ON && FACADE_DETAIL != 0) { pz = PLAZA_TYPE_setts; tint[2] = setts::code(a.parking ? land::CARPARK : land::BALLAST); }   // land.hpp
     GrassArea ga; ga.kind = a.kind; ga.beds = a.beds; ga.brick = a.brick; ga.surface = a.surface;
     double kind = grassKind(ga, tintId);
     if (kind == 0) kind = pz != 0 ? plazaCode(pz) : 0;

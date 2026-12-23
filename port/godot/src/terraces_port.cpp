@@ -38,7 +38,7 @@ void TerracesBuilder::init(const geo::CityData& cd, geo::City& city) {
 
 void TerracesBuilder::tile(const std::string& key, int tx, int tz, TileGround& out) {
   std::vector<geo::greens::Balcony> rails; rails.swap(geo::greens::balconies());   // noted by this worker while it built the tile's houses
-  if (!I || !I->on) return;
+  if (!I) return;
   Impl& m = *I;
   const geo::TileData* own = m.tileAt(key);
   if (!own) return;
@@ -47,6 +47,7 @@ void TerracesBuilder::tile(const std::string& key, int tx, int tz, TileGround& o
     geo::Terrain& te = *m.city->terrain; geo::greens::Places g = geo::greens::places(*own, near, [&te](double x, double z) { return te.heightAt(x, z); }); if (geo::greens::lib().ok) g.boxes = geo::greens::onBalconies(g.marks, rails); if (!g.marks.empty()) addFurniture(out, "greens:" + key, g.marks);
     if (m.debug || envOn("GP_TERDEBUG")) std::fprintf(stderr, "[greens] %s: %d pots, %d weeds, %d boxes on %zu balconies\n", key.c_str(), g.pots, g.weeds, g.boxes, rails.size());
   }
+  if (!m.on) return;   // (San Francisco has the greens only)
   bool food = false;
   for (const geo::PackedPoi& p : own->pois) if (p.kind == "food") { food = true; break; }
   if (!food) return;

@@ -12,6 +12,7 @@
 #include "frontage.hpp"
 #include "steel_rows.hpp"
 #include "street_small.hpp"
+#include "fountain_turned.hpp"
 
 namespace geo {
 
@@ -668,7 +669,7 @@ inline void furnitureS16S17(City& c, TileBuild& T, FurnitureOut& F) {
       if (f.kind == "fountain" && f.wallace && pf["fountain"].type == Json::Str && pf["fountain"].s == "wallace" && !offFurniture) {
         bool red = S.redWallace && jsHypot({S.redWallace->x - f.x, S.redWallace->z - f.z}) < 6;
         S.wallaces.push_back({f.x, c.terrain->heightAt(f.x, f.z) + 0.15, f.z, heading, red ? 1.0 : 0.0});
-        continue;
+        if (!fine::collecting) continue;   // (port) nobody drew them: fountain_turned.hpp wallace goes into the street's mesh below
       }
       // the model: a stable Model, or a per-call closure
       PlaceFn model; bool isGuimardEntrance = false, isPanel = false;
@@ -682,6 +683,8 @@ inline void furnitureS16S17(City& c, TileBuild& T, FurnitureOut& F) {
         else if (metroS == "cta") model = PlaceFn(ctaEntranceM);
         else if (metroS == "generic") model = PlaceFn(genericEntranceM);
         else if (metroS == "bart") model = PlaceFn(bartEntranceM);
+      } else if (f.kind == "fountain" && f.wallace && fine::collecting && parisStreet) { const bool red = S.redWallace && jsHypot({S.redWallace->x - f.x, S.redWallace->z - f.z}) < 6;
+        model = PlaceFn([red](MeshBuilder& o) { turned::wallace(o, red ? turned::V{0.62, 0.07, 0.06} : turned::V{0.075, 0.15, 0.105}); });
       } else if (f.kind == "fountain") model = PlaceFn(drinkingTapM);
       else if (f.kind == "column" && fine::collecting) { const double sd = jsRound(f.x * 7 + f.z * 11); model = PlaceFn([sd](MeshBuilder& o) { morrisColumn(o); for (int k = 0; k < 6; k++) for (int r = 0; r < 2; r++) { const double a = (k + .5) * M_PI / 3, d = .5196 + US_AFFICHE_LIFT; afficheFace(o, "portrait", std::sin(a) * d, r ? 2.10 : 1.03, std::cos(a) * d, std::sin(a), std::cos(a), .285, .42, sd + k * 5 + r * 3); } }); }   // (port) its posters
       else if (f.kind == "column") model = PlaceFn(morrisColumnM);

@@ -8,6 +8,7 @@
 #include "../../geo/people.hpp"
 #include "../../geo/beach_life.hpp"
 #include "../../geo/sim/players.hpp"
+#include "../../geo/sim/extra_games.hpp"   // boules, table tennis, skating, baseball: it hooks itself into players.hpp
 #include "../../geo/cast_sport.hpp"
 #include "cast_port.h"
 

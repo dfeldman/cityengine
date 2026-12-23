@@ -4,6 +4,7 @@
 // interface: anything else that knows the ground and the walls (geo/trace_grid.hpp) can stand behind it instead.
 // Frame: x east, z north, y up, metres. Not thread safe (the terrain's height cache is not); makeFreeTile is pure and may run on a worker.
 #include <algorithm>
+#include "land.hpp"
 #include "../tune.hpp"
 #include <cmath>
 #include <functional>
@@ -93,6 +94,7 @@ inline std::unique_ptr<FreeTile> makeFreeTile(const TileData& t) {
   for (const TileArea& a : t.areas) if (a.kind == "water") ring(a.ring, a.holes, NAN, 0, 0, true); else if (a.kind == "paved") ring(a.ring, a.holes, NAN, 0, 0, false, true);
   auto tree = [&](double x, double z, double h, double y) { f.posts.push_back({(float)x, (float)z, (float)TRUNK_R, 3, y}); f.crowns.push_back({(float)x, (float)z, (float)std::max(1.0, h * CROWN_R), (float)std::max(CROWN_LEAST, h * CROWN_FROM), (float)std::max(CROWN_LEAST + 0.5, h), y}); };
   for (const veg::Planting& p : veg::unpackPlantings(t.plantings, t.plantingY ? &*t.plantingY : nullptr)) tree(p.x, p.z, p.height, p.y ? *p.y : p.ground.value_or(NAN));
+  land::solids(t.key, [&](const Flat& r, double high) { ring(r, {}, NAN, 0, high, false); });   // (port) containers and masts
   for (const PackedFurniture& q : t.furniture) {
     const bool big = q.kind == "kiosk" || q.kind == "sanisette" || q.kind == "statue" || q.kind == "fountain" || q.kind == "column" || q.kind == "recycling" || q.shelter;
     if (q.kind == "metro" || q.kind == "tramstop" || q.kind == "stop" || q.kind == "bikeparking" || q.kind == "motoparking" || q.kind == "market") continue;   // (open ground, or a thing of many parts)

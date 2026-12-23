@@ -5,7 +5,7 @@
 #define UL_JOINT 0.014
 void ulLook(float kind_, vec3 c, vec3 p, vec3 n, vec2 uv, vec2 ux, vec2 uy, vec3 gx, vec3 gy, inout TrMat m, inout vec3 nb) {
   float lum = dot(c, vec3(0.3, 0.59, 0.11)), big = tr_noise(p.xz * 0.23 + p.y * 0.31), mid = tr_noise(p.xz * 1.1 + vec2(p.y * 0.9, 3.0)), rough = 0.9; vec3 alb = tr_lin(c), T, B; tr_face(n, T, B);
-  bool vault = uv.x > 50.0, iron = c.b > c.r * 1.03 && lum < 0.62, up = n.y > 0.6, under_ = n.y < -0.5 || vault, pale = !iron && c.r > c.b * 1.08 && (lum > 0.44 || vault);
+  bool vault = uv.x > 50.0, up = n.y > 0.6, iron = !up && c.b > c.r * 1.03 && lum < 0.62, under_ = n.y < -0.5 || vault, pale = !iron && c.r > c.b * 1.08 && (lum > 0.44 || vault);
   bool big_ = kind_ > 1.5; float hue = max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b)), rust_ = under_ ? 0.55 : 0.4;   // a landmark bridge: every colour is paint on steel (Golden Gate orange, the Bay Bridge's silver, green footbridges), its warm grey is cast concrete
   if (big_) { pale = false; iron = !up && (hue > 0.16 || c.b > c.r * 1.03); rust_ = c.r > c.b * 1.5 && lum < 0.42 ? 0.75 : under_ ? 0.3 : 0.14; }
   vec2 q = vec2(dot(p, T), dot(p, B)), qx = vec2(dot(gx, T), dot(gx, B)), qy = vec2(dot(gy, T), dot(gy, B));
