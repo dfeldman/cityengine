@@ -8,6 +8,7 @@
 using namespace geo;
 
 int main(int argc, char** argv) {
+  tg::changed() = {{"areas:", "setts, slabs and dry ground in the colour stream (setts.hpp, dry_ground.hpp)"}};
   const std::string city = argc > 1 ? argv[1] : "cite-mini";
   const std::string dir = "public/cities/" + city + "/v3/";
   const Json index = Json::parse(readFile(dir + "index.json"));

@@ -67,6 +67,7 @@ int main(int argc, char** argv) {
   auto fail = [&](const std::string& tile, const char* what, const std::string& d) { bad++; if (bad <= 10) std::printf("  FAIL %s %s: %s\n", tile.c_str(), what, d.c_str()); };
 
   // ---- the junctions (game.ts:1250)
+  tune::apply({{"graph.NO_MOTORWAY", 0}});   // (as the old game counts exits; the port's own keep off motorways)
   const ride::RideGraph rides = ride::loadRide(dir.substr(0, dir.size() - 1));
   std::vector<sg::SignedJunction> junctions;
   for (const ride::Node& now : rides.nodeList) {

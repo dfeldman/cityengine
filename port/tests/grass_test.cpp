@@ -52,7 +52,7 @@ int main(int argc, char** argv) {
     const Rect rect{tx * B.TILE, tz * B.TILE, (tx + 1) * B.TILE, (tz + 1) * B.TILE};
     const TileData& td = B.tiles.at(key);
     const auto cells = rasterTile(td.areas, &td.edges, rect, base, td.courts);
-    auto count = [](const std::vector<uint8_t>& v) { std::array<int, 5> n{}; for (uint8_t x : v) n[x]++; return n; };
+    auto count = [](const std::vector<uint8_t>& v) { std::array<int, 6> n{}; for (uint8_t x : v) n[x]++; return n; };
     auto cnt = count(cells);
     bool ok = fnvBytesAll(cells.data(), cells.size()) == hexv(t["h"].s);
     for (int k = 0; k < 5; k++) ok = ok && cnt[k] == (int)t["cnt"][k].n;
@@ -60,7 +60,7 @@ int main(int argc, char** argv) {
     const double mx = (rect.x0 + rect.x1) / 2, mz = (rect.z0 + rect.z1) / 2, r = (rect.x1 - rect.x0) * 0.4;
     const std::vector<double> ring{mx - r, mz, mx, mz - r, mx + r, mz, mx, mz + r};
     Options od = base; od.dry = [&](double x, double z) { return inRing(ring, x, z); };
-    const auto dcells = rasterTile(td.areas, &td.edges, rect, od, td.courts);
+    auto dcells = rasterTile(td.areas, &td.edges, rect, od, td.courts); for (uint8_t& x : dcells) if (x == 5) x = 0;   // (5: dry grass of the port; the old game left it bare)
     auto dcnt = count(dcells);
     bool dok = fnvBytesAll(dcells.data(), dcells.size()) == hexv(t["hd"].s);
     for (int k = 0; k < 5; k++) dok = dok && dcnt[k] == (int)t["cntd"][k].n;

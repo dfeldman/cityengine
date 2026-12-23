@@ -59,3 +59,4 @@ Tick when seen right in a picture. Pictures: build/live/owner/*.webp (on the Mac
 - [x] F7 Flat purple/orange lines across roads: no fault, the ribbons of the turn choices (seen in canal-8)
 - [ ] F8 Golden Gate Bridge from the saddle: fine striped shimmer on the roadway, no cars or people, bare deck; Marin's cliffs look like cut steps (bridges, land)
 - [ ] F9 Ocean Beach: the trail across the sand is a dark asphalt line; should be trodden sand (ground)
+- [ ] F10 Narrow alley near 37.7896,-122.4079 almost black at noon from the saddle; sleeves of the pink rider swollen in first person (light, clothes)

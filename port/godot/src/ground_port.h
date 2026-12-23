@@ -453,7 +453,7 @@ struct GroundBuilder {
     try { entertainers.init(cd, *city); } catch (const std::exception& e) { UtilityFunctions::printerr(String("entertainers: ") + e.what()); }
     try { signs.init(cd, *city, root_); } catch (const std::exception& e) { UtilityFunctions::printerr(String("signs: ") + e.what()); }
     try { quick.init(cd, *city); } catch (const std::exception& e) { UtilityFunctions::printerr(String("quickmarks: ") + e.what()); }
-    afficheCd = &cd; if (gq::cfg().affiches) try { afficheSet = cd.regionId == "paris" ? "paris" : "sf"; affichePage.load(cd.root, afficheSet); } catch (const std::exception& e) { afficheSet.clear(); UtilityFunctions::printerr(String("affiches: ") + e.what()); }
+    afficheCd = &cd; if (gq::cfg().affiches) try { afficheSet = cd.regionId == "paris" ? "paris" : "sf"; affichePage.load(cd.root, afficheSet); affichePage.plan.build(affichePage.ads, afficheSet, city->index["origin"]["lat"].n, city->index["origin"]["lon"].n, cd.tiles); } catch (const std::exception& e) { afficheSet.clear(); UtilityFunctions::printerr(String("affiches: ") + e.what()); }
     try { mosaicsB.init(cd, *city); } catch (const std::exception& e) { UtilityFunctions::printerr(String("mosaics: ") + e.what()); }
     try { flagsB.init(cd, *city); } catch (const std::exception& e) { UtilityFunctions::printerr(String("flags: ") + e.what()); }
     if (landmarksOn) { try { loadLandmarks(cd); } catch (const std::exception& e) { UtilityFunctions::printerr(String("landmarks: ") + e.what()); } }

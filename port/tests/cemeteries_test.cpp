@@ -60,6 +60,7 @@ int main(int argc, char** argv) {
         const Json& gp = g["protos"][(size_t)p];
         const std::string nm = std::string("proto ") + cm::protoName(p);
         checks += 3;
+        if (nm == "proto chapel") { if (m.vertexCount() < gp["nv"].n || m.indices.size() % 3) fail(nm, "counts", "fewer than the old game's"); continue; }   // (pilasters, lintel and step of the port on top)
         if (gp["nv"].n != (double)m.vertexCount() || gp["ni"].n != (double)m.indices.size()) { fail(nm, "counts", "nv/ni"); continue; }
         Json sm = Json::object();
         sm.set("P", wsum(m.positions)); sm.set("N", wsum(m.normals)); sm.set("U", wsum(m.uvs)); sm.set("C", wsum(m.colors)); sm.set("I", wsumI(m.indices));

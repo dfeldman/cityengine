@@ -1595,6 +1595,7 @@ static std::string runPlace(const Json& c) {
 }
 
 int main(int argc, char** argv) {
+  tune::apply({{"tower.TOWER_SHEETS", 0}});   // (curtain walls of flat strips, as the old game has them)
   std::ifstream f(argc > 1 ? argv[1] : "port/golden/out/landmarks.jsonl");
   if (!f) { std::fprintf(stderr, "no golden file\n"); return 2; }
   std::string line;

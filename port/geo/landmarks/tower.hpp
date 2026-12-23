@@ -9,6 +9,7 @@
 #include <vector>
 #include "fit.hpp"
 #include "models.hpp"
+#include "../tune.hpp"
 #include "../jsnum.hpp"
 #include "../js_trig.hpp"
 #include "../js_atrig.hpp"

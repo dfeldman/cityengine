@@ -28,7 +28,9 @@ static long roomChecks(long& bad) {
     const auto pick = si::pickTable(r); std::set<int> drawn(pick.begin(), pick.end());
     for (int q : pick) check(q >= 0 && q < N && !(q >= g.home0 && q < g.home0 + g.homes) && !(q >= g.hall0 && q < g.hall0 + g.halls), c + " the draw is of shops");
     int unused = 0; for (int q = 0; q < N; q++) if (!seen[(size_t)q]) {   // (upper floors and halls take theirs by group, in the shader)
-      const auto in = [&](int a, int k) { return q >= a && q < a + k; }; const bool group = in(g.home0, g.homes) || in(g.desk0, g.desks) || in(g.hall0, g.halls); unused += !group; std::printf("  %s room %d: not by a trade%s\n", c.c_str(), q, group ? ", by its group" : ""); }
+      const auto in = [&](int a, int k) { return q >= a && q < a + k; }; const bool group = in(g.home0, g.homes) || in(g.desk0, g.desks) || in(g.hall0, g.halls); bool kind = false;   // (some rooms only a name or the map's word opens: a theatre, a mall, a hairdresser: roomFor(.., kind))
+      for (const auto& T : si::TRADES(r)) for (const auto& o : si::kindsOf(r, T)) { const auto k = si::roomsOf((int)r, o.kind); kind = kind || in(k.first, k.second); }
+      unused += !group && !kind; std::printf("  %s room %d: not by a trade%s\n", c.c_str(), q, group ? ", by its group" : kind ? ", by its kind" : ""); }
      std::printf("  %s: %d rooms, %d never chosen, %zu in the nameless draw\n", c.c_str(), N, unused, drawn.size()); check(unused == 0, c + " every room is used");
     const auto kindAt = [&](int q) { for (const auto& run : si::roomRuns((int)r)) if (q >= run.first && q < run.first + run.count) return std::string(run.kind); return std::string(); };
     const std::vector<std::array<std::string, 3>> named = r == si::Region::Paris ? std::vector<std::array<std::string, 3>>{{"boutique", "Coiffure Élégance", "hair"}, {"epicerie", "Boucherie du Marché", "butcher"}, {"epicerie", "Fromagerie Laurent", "cheese"}, {"epicerie", "Poissonnerie", "fish"}, {"mode", "Chaussures Léon", "shoes"}, {"mode", "Bijouterie d'Or", "jewels"}, {"boutique", "Pressing Rapide", "laundry"}}

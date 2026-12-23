@@ -3,6 +3,9 @@
 // no-op stubs / left as comments. Namespace sf_wharf_kit keeps the TS names clear of geo::tube, geo::slab, geo::norm etc.;
 // consumers pull names in with using-declarations.
 #pragma once
+#include "sf_philharmonik_picture.hpp"
+#include <cstdio>
+#include <cstdlib>
 #include <array>
 #include <cmath>
 #include <optional>
@@ -146,6 +149,7 @@ struct Billboard {  // wharf-loud.ts:61
   std::optional<Rgb> subInk;
   std::optional<Rgb> block;
   bool portrait = false;
+  const char* picture = nullptr; int pictureN = 0;   // (port) n x n colours in hex, on the board's right end instead of the block
 };
 
 // wharf-loud.ts:90 A ROOFTOP BILLBOARD on a steel frame
@@ -160,6 +164,17 @@ inline void billboard(MeshBuilder& out, const Edge& e, double u, double o, doubl
   for (int k = 0; k < 3; k++) slab(out, e, u, o - 0.3, y0 + 0.4 + k * (h - 0.8) / 2, w * 0.9, 0.12, 0.12, LSTEEL, MT);  // :98
   slab(out, e, u, o, y0, w + 0.3, h + 0.3, 0.3, {0.07, 0.07, 0.08}, MT);  // :100
   panel(out, e, u, o + 0.22, y0 + 0.15, w, h, b.bg, MT);  // :101
+  if (b.picture) {   // (port) one sheet, a colour a corner
+    const bool turned = e.tx * e.nz - e.tz * e.nx > 0;   // (the front as MeshBuilder::quad takes it: where the cross product looks away)
+    const int n = b.pictureN; const uint32_t base = (uint32_t)(out.positions.size() / 3); const auto hex = [](char c) { return (c <= '9' ? c - '0' : c - 'a' + 10) / 15.0; };
+    for (int j = 0; j < n; j++) for (int i = 0; i < n; i++) {
+      const V3 q = on(e, u + w / 2 - h + h * i / (n - 1), y0 + 0.15 + h - h * j / (n - 1), o + 0.26); const char* c = b.picture + (j * n + i) * 3;
+      out.positions.insert(out.positions.end(), {q[0], q[1], q[2]}); out.normals.insert(out.normals.end(), {e.nx, 0, e.nz}); out.uvs.insert(out.uvs.end(), {(double)i / n, (double)j / n});
+      for (int k = 0; k < 3; k++) out.colors.push_back(hex(c[k])); out.colors.push_back(MT);
+      if (i && j) { const uint32_t v = base + (uint32_t)(j * n + i), a = v - 1, d = v - (uint32_t)n, f = d - 1; if (turned) out.indices.insert(out.indices.end(), {v, a, d, d, a, f}); else out.indices.insert(out.indices.end(), {v, d, a, d, f, a}); }
+    }
+    if (std::getenv("GP_AFFICHELOG")) { const V3 q = on(e, u, y0 + h / 2, o); std::fprintf(stderr, "AFFICHE picture %.2f,%.2f,%.2f n=%.2f,%.2f\n", q[0], q[1], q[2], e.nx, e.nz); }
+  }
   if (b.block) {  // :102
     const double bw = b.portrait ? jsMin(w * 0.32, h * 0.9) : w * 0.12;  // :103
     panel(out, e, u + w / 2 - bw / 2, o + 0.26, y0 + 0.15, bw, h, *b.block, MT);  // :104

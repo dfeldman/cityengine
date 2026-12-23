@@ -42,7 +42,7 @@ int main(int argc, char** argv) {
   opt.edgeFactor = [](const RideEdge& e) { return std::fmod((double)e.id, 7.0) == 0 ? 0.5 : 1.0; };
   opt.twoWheelers = SHARES_SF;
   Traffic traffic(g, TRAFFIC_dense, opt);
-  Crowd crowd(g, CROWD_busy);
+  Crowd crowd(g, CROWD_busy); crowd.G.runSpread = 0;   // (the old game's paces, to compare with it)
   // ---- the transit (golden lines: stock, tiles, rails)
   const bool sfRegion = city.rfind("sf", 0) == 0;
   Trains life(sfRegion ? stockSF() : stockParis());

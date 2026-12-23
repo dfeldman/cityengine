@@ -64,10 +64,12 @@ inline std::shared_ptr<Plan> plan(const Ring& ring, const std::vector<Ring>& cou
   // walks behind a street wall: the wall opens in bays
   for (size_t i = 0; i < ring.size(); i++) {
     if (!street || !street((int)i)) continue; const P2 &a = ring[i], &b = ring[(i + 1) % ring.size()]; const double L = std::hypot(b.x - a.x, b.z - a.z); if (L < ROW_LEAST) continue; const double ux = (b.x - a.x) / L, uz = (b.z - a.z) / L;
+    // (ways come in pieces of some 7 m: pieces one after another that run along this wall are one walk)
     for (size_t w = 0; w < P->ways.size(); w++) for (size_t k = 1; k < P->ways[w].p.size(); k++) {
-      const P2 &p = P->ways[w].p[k - 1], &q = P->ways[w].p[k]; const double l = std::hypot(q.x - p.x, q.z - p.z); if (l < ROW_LEAST || std::fabs((q.x - p.x) * ux + (q.z - p.z) * uz) / l < 0.97) continue;
-      const auto T = [&](const P2& v) { return (v.x - a.x) * ux + (v.z - a.z) * uz; }; const auto D = [&](const P2& v) { return -((v.x - a.x) * uz - (v.z - a.z) * ux); }; const double d = (D(p) + D(q)) / 2;   // (in from the wall)
-      const double t0 = std::max(0.4, std::min(T(p), T(q))), t1 = std::min(L - 0.4, std::max(T(p), T(q))), m = (t0 + t1) / 2; if (d < REVEAL + 0.4 || d > ROW_FAR || t1 - t0 < ROW_LEAST || !within(*P, a.x + ux * m - uz * d, a.z + uz * m + ux * d)) continue;
+      const auto& W = P->ways[w].p; const auto T = [&](const P2& v) { return (v.x - a.x) * ux + (v.z - a.z) * uz; }; const auto D = [&](const P2& v) { return -((v.x - a.x) * uz - (v.z - a.z) * ux); };   // (in from the wall)
+      double t0 = 1e18, t1 = -1e18; for (; k < W.size(); k++) { const P2 &p = W[k - 1], &q = W[k]; const double l = std::hypot(q.x - p.x, q.z - p.z), d = (D(p) + D(q)) / 2, lo = std::max(0.4, std::min(T(p), T(q))), hi = std::min(L - 0.4, std::max(T(p), T(q))), m = (lo + hi) / 2;
+        if (l < 1e-6 || hi - lo < 0.05 || std::fabs((q.x - p.x) * ux + (q.z - p.z) * uz) / l < 0.97 || d < REVEAL + 0.4 || d > ROW_FAR || !within(*P, a.x + ux * m - uz * d, a.z + uz * m + ux * d)) break; t0 = std::min(t0, lo); t1 = std::max(t1, hi); }
+      if (t1 - t0 < ROW_LEAST) continue;
       auto& H = P->holes[(int)i]; const std::vector<Arch> had = H; const int n = std::max(1, (int)std::lround((t1 - t0) / ROW_BAY)); const double step = (t1 - t0) / n; bool some = false;
       for (int j = 0; j < n; j++) { Arch h; h.t = t0 + (j + 0.5) * step; h.half = (step - ROW_PIER) / 2; h.top = P->ways[w].top; h.flat = modern; bool ok = true; for (const Arch& o : had) ok = ok && std::fabs(o.t - h.t) > o.half + h.half + 0.5; if (ok) { H.push_back(h); some = true; } }
       if (some) P->rows.push_back({(int)i, w, t0, t1}); std::sort(H.begin(), H.end(), [](const Arch& x, const Arch& y) { return x.t < y.t; });

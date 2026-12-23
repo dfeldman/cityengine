@@ -53,7 +53,7 @@ int main() {
   expect(!read("public/roads/does-not-exist.png", s), "missing stays missing");
   expect(!exists("README.md") && exists("public/roads/grass.png"), "exists follows the packs when the disk is off");
   setDiskFallback(true);
-  expect(exists("README.md"), "disk fallback back on");
+  expect(exists("src/city/regions.json"), "disk fallback back on");
 
   // paths: ".." collapsed, kit paths keyed under kits/ (ASSETS.md)
   expect(normalize("a/b/../c") == "a/c" && normalize("/x/./y/../z") == "/x/z" && normalize("p/q") == "p/q", "normalize");

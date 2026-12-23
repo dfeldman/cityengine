@@ -212,6 +212,7 @@
 #include "landmarks/sf_market_fidi_rest.hpp"
 #include "landmarks/sf_pier39.hpp"
 #include "landmarks/sf_wharf_shops.hpp"
+#include "landmarks/shop_glass.hpp"
 #include "landmarks/sf_wharf_carnival.hpp"
 #include "landmarks/sf_wharf_landside.hpp"
 #include "landmarks/sf_small_b4.hpp"
@@ -1201,6 +1202,7 @@ static bool buildInner(const Input& in, const HeightAt& h, Output& out) {
     o.hasRing = sp.hasRing; if (sp.ringBelow) { o.hasBelow = true; o.below = *sp.ringBelow; }
     if (!std::getenv("GP_NOLMSIGNS")) out.signs.push_back(std::move(o));
   }
+  { const size_t n = geo::shop_glass::behind(mb, in.proc); static const bool say = std::getenv("GP_DEBUG") != nullptr; if (say && geo::shop_glass::kinds().count(in.proc)) std::fprintf(stderr, "[lmrooms] %s %zu\n", in.proc.c_str(), n); }   // rooms behind its shop glass
   for (const geo::ShopPane& q : mb.shopPanes) {
     const geo::V3 a = geo::worldPosition(p, q.ax, q.y, q.az), b = geo::worldPosition(p, q.bx, q.y, q.bz), n = geo::worldPosition(p, q.ax + q.nx, q.y, q.az + q.nz);
     const double L = std::max(1e-9, std::hypot(n[0] - a[0], n[2] - a[2]));

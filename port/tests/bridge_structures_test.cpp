@@ -8,6 +8,7 @@
 using namespace geo;
 
 int main(int argc, char** argv) {
+  tg::changed() = {{"bridges:", "statue piers, spandrels, stone of the port"}};
   std::unique_ptr<bridges::BridgeStructuresLayer> layer;
   auto build = [&](lt::Bake& B, const Near& near, const Rect& rect, const std::string&) {
     if (!layer) layer.reset(new bridges::BridgeStructuresLayer(*B.c->terrain, B.c->water, B.c->region["riverDrop"].num(0), B.c->regionId == "paris"));

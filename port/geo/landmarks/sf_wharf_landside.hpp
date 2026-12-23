@@ -1246,7 +1246,7 @@ inline void hoodieStore(MeshBuilder& out, const Fit& fit) {
   if (eM && eJ) {  // :1388
     const double d0 = jsHypot({eM->a.x - eJ->mid.x, eM->a.z - eJ->mid.z}), d1 = jsHypot({eM->b.x - eJ->mid.x, eM->b.z - eJ->mid.z});  // :1390
     const double u = d0 < d1 ? eJ->L * 0.5 + 5.2 : eM->L - eJ->L * 0.5 - 5.2;  // :1391
-    Billboard b; b.bg = {0.98, 0.5, 0.08}; b.text = "THE PHILHARMONIK"; b.ink = Rgb{0.1, 0.16, 0.45}; b.face = "didone"; b.sub = "NOW PLAYING \xC2\xB7"" TICKETS"; b.subInk = WHITE; b.block = Rgb{0.2, 0.45, 0.85}; b.portrait = true;
+    Billboard b; b.bg = {0.98, 0.5, 0.08}; b.text = "THE PHILHARMONIK"; b.ink = Rgb{0.1, 0.16, 0.45}; b.face = "didone"; b.sub = "NOW PLAYING \xC2\xB7"" TICKETS"; b.subInk = WHITE; b.portrait = true; b.picture = PHIL_RGB; b.pictureN = PHIL_N;
     billboard(out, *eM, u, -2.0, H, 8.4, 3.6, 3.4, b);  // :1392
   }
 }

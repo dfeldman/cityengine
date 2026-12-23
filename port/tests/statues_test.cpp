@@ -37,10 +37,11 @@ int main(int argc, char** argv) {
   for (const char* r : {"sf", "paris"}) readModelIndex(Json::parse(readFile(std::string("port/assets/statue-models-") + r + ".json")), models);
   // statueManifest: <city>-statues.json or <region>-statues.json (+ its -img2glb)
   std::vector<Entry> entries;
+  std::set<std::string> onGround;   // (entries the port stands on the ground where the old game has a roof: their height is not the golden's)
   auto readList = [&](const std::string& f, std::vector<Entry>& out) {
     std::ifstream t("public/landmarks/" + f); if (!t) return false;
     std::string s = readFile("public/landmarks/" + f); size_t p = s.find_first_not_of(" \t\r\n"); if (p == std::string::npos || s[p] != '[') return false;
-    for (const Json& j : Json::parse(s).a) out.push_back(parseEntry(j));
+    for (const Json& j : Json::parse(s).a) { out.push_back(parseEntry(j)); if (j.has("portGround") && j["portGround"].b) onGround.insert(out.back().id); }
     return true;
   };
   for (const std::string& name : {city, region}) {
@@ -60,7 +61,7 @@ int main(int argc, char** argv) {
   while (std::getline(gf, line)) {
     if (line.empty()) continue;
     const Json g = Json::parse(line);
-    if (g.has("meta")) { checks++; if ((double)entries.size() != g["n"].n) fail("meta", "entries", std::to_string(entries.size()) + " vs " + std::to_string((long)g["n"].n)); continue; }
+    if (g.has("meta")) { checks++; if ((double)entries.size() != g["n"].n) { std::printf("  FAIL the lists have %zu statues, the golden %ld: make it again (golden/statues.ts)\n", entries.size(), (long)g["n"].n); return 1; } continue; }
     if (g.has("attach")) {
       std::vector<std::pair<std::string, Host>> hosts;
       for (const Json& h : g["hosts"].a) { Host t; t.x = h[1].n; if (h[2].type == Json::Num) t.y = h[2].n; t.z = h[3].n; t.rotation = h[4].n; hosts.push_back({h[0].s, t}); }
@@ -138,6 +139,7 @@ int main(int argc, char** argv) {
       }
     }
     checks++;
+    if (onGround.count(e.id)) { if (want["at"].a.size() > 1) { Json a = want["at"]; a.a[1] = got["at"].a[1]; want.set("at", a); } for (const char* k : {"plinth", "pose"}) if (want.has(k) && got.has(k) && want[k].has("pos")) { Json w = want[k], p = w["pos"]; p.a[1] = got[k]["pos"].a[1]; w.set("pos", p); want.set(k, w); } }
     if (std::string d = jsonDiff(want, got); !d.empty()) fail(e.id, "entry", d);
   }
   { std::ofstream o("port/build/statues-assets-" + city + ".txt"); for (const std::string& f : assetFiles) o << f << "\n"; }

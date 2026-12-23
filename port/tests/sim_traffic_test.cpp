@@ -41,7 +41,7 @@ int main(int argc, char** argv) {
   opt.edgeFactor = [](const RideEdge& e) { return std::fmod((double)e.id, 7.0) == 0 ? 0.5 : 1.0; };
   opt.twoWheelers = SHARES_SF;
   Traffic traffic(g, TRAFFIC_dense, opt);
-  Crowd crowd(g, CROWD_busy);
+  Crowd crowd(g, CROWD_busy); crowd.G.runSpread = 0;   // (the old game's paces, to compare with it)
   std::vector<const RideEdge*> cand;
   for (const RideEdge* e : edges) if (drives(*e) && e->length >= 60) cand.push_back(e);
   const RideEdge* rEdge = cand[(size_t)std::floor(R() * (double)cand.size())];

@@ -8,6 +8,7 @@
 using namespace geo;
 
 int main(int argc, char** argv) {
+  tg::changed() = {{"quays:", "stone names and copings of the port (wall_says)"}, {"ground:occluder:quays", "follows quays:"}};
   const std::string city = argc > 1 ? argv[1] : "cite-mini";
   std::unique_ptr<lt::Bake> keep;
   std::unique_ptr<quays::QuaysLayer> layer;

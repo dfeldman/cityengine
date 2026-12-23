@@ -36,6 +36,7 @@ static Json resJson(const StairwayResult& r) {
 }
 
 int main(int argc, char** argv) {
+  tune::apply({{"tower.TOWER_SHEETS", 0}});   // (curtain walls of flat strips, as the old game has them)
   const std::string path = argc > 1 ? argv[1] : "port/golden/out/stairway.jsonl";
   std::ifstream gf(path);
   if (!gf) { std::printf("FAIL no golden %s\n", path.c_str()); return 1; }

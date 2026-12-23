@@ -10,6 +10,7 @@
 #include "city_roads.hpp"
 #include "ground_thin.hpp"
 #include "bore_cut.hpp"
+#include "wall_cut.hpp"
 
 namespace geo {
 namespace conform {
@@ -84,6 +85,7 @@ inline Counts tile(TileBuild& T, City& c) {
     const double near = nearOf(m); const bool base = bare(m); const Counts q = mesh(m.b, c, near, base); n.before += q.before; if (whole) { n.after += q.after; continue; }
     R.tol = [&, near, base](double x, double z) { const bool g = inGarden(c, x, z); return base && (g || c.grade.deckAt(x, z)) ? near + SINK * 0.6 : g || c.gradeAt(x, z) ? near : WIDE; }; n.after += thin::mesh(m.b, R); }
   if (borecut::ON) if (const auto bores = borecut::around(c.boresSeen, T.tx * c.TILE, T.tz * c.TILE, c.TILE, c.regionId == "san-francisco"); !bores.empty()) for (TileMesh& m : T.meshes) if (lies(m)) { const size_t k = borecut::mesh(m.b, bores, bare(m) || m.mat.rfind("facade:", 0) == 0 ? -borecut::BELOW : 0.4); static const bool say = std::getenv("BORE_LOG"); if (say && k) std::printf("[bore] %s %s: %zu triangles opened, %zu tubes\n", T.k.c_str(), m.name.c_str(), k, bores.size()); }   // (the pavement before the mouth runs in a little way)
+  wallcut::tile(T, c, [](const TileMesh& m) { return lies(m); });   // no earth through a wall's face (wall_cut.hpp)
   return n;
 }
 }  // namespace conform

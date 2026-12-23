@@ -40,6 +40,21 @@ inline std::map<GKey, std::vector<GRec>> loadGolden(const std::string& path, con
   return g;
 }
 
+// MESHES THE PORT DRAWS OTHERWISE ON PURPOSE: name prefix -> why. One that is not the old game's to the bit must then be there with its group and material and be SOUND (below);
+// everything else of the tile is still held to the golden. TS=1 in the environment: the golden alone.
+inline std::map<std::string, std::string>& changed() { static std::map<std::string, std::string> m; return m; }
+inline int& byRule() { static int n = 0; return n; }
+/** what is wrong with a mesh whatever it shows: "" when it can be drawn and lit */
+inline std::string unsound(const MeshBuilder& m) {
+  const size_t nv = m.positions.size() / 3;
+  if (!nv || m.indices.empty()) return "empty";
+  if (m.positions.size() != nv * 3 || m.normals.size() != nv * 3 || m.uvs.size() != nv * 2 || m.colors.size() != nv * 4 || m.indices.size() % 3) return "stream lengths";
+  for (const auto* s : {&m.positions, &m.normals, &m.uvs, &m.colors}) for (double v : *s) if (!std::isfinite(v)) return "not a number";
+  for (uint32_t i : m.indices) if (i >= nv) return "index past the end";
+  for (size_t v = 0; v < nv; v++) { const double l = std::hypot(m.normals[v * 3], m.normals[v * 3 + 1], m.normals[v * 3 + 2]); if (l < 0.9 || l > 1.1) return "normal " + std::to_string(v) + " of length " + std::to_string(l); }
+  return "";
+}
+
 struct Stat { int tilesOk = 0, tiles = 0, meshesOk = 0, meshes = 0, extra = 0; };
 
 // first differing element of a stream against a full dump, as text
@@ -91,6 +106,7 @@ inline bool compareTile(const std::string& tile, const std::vector<GRec>& want, 
       if (h.nv != w.nv) why += " nv(" + std::to_string(h.nv) + " vs " + std::to_string(w.nv) + ")";
       if (h.ni != w.ni) why += " ni(" + std::to_string(h.ni) + " vs " + std::to_string(w.ni) + ")";
       for (int s = 0; s < 5; s++) if (gh[s] != w.h[s]) { why += std::string(" h") + sn[s]; }
+      if (!why.empty() && m.group == w.group && m.mat == w.mat && !std::getenv("TS")) for (const auto& c : changed()) if (w.name.rfind(c.first, 0) == 0) { const std::string u = unsound(m.b); if (u.empty()) { why = ""; byRule()++; } else why += " | unsound: " + u; break; }
       if (!why.empty() && fulls) { auto f = fulls->find(w.name); if (f != fulls->end()) why += " |" + firstDiff(f->second, m.b); }
     }
     if (why.empty()) st.meshesOk++;
@@ -112,6 +128,7 @@ inline std::set<std::string> offFor(const std::string& cfg) {
 
 inline void report(const char* section, const Stat& st) {
   std::printf("%-12s tiles %d/%d  meshes %d/%d  extra %d\n", section, st.tilesOk, st.tiles, st.meshesOk, st.meshes, st.extra);
+  if (byRule()) std::printf("(%d so far not the golden's to the bit but changed on purpose, and sound)\n", byRule());
 }
 
 }  // namespace tg
