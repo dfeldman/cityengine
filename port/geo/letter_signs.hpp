@@ -183,7 +183,7 @@ inline bool part(const Json& p, const Host& H, double ax, double az, double bear
     else {   // measured, not promised: from the back of the finished sign to what stands behind it, over its whole face
       const double bw = shape != "none" ? num(p, "wide", W + 2 * pad + (shape == "round" ? T * 0.6 : 0)) : W, lo = shape != "none" ? y - pad : y, hi = y + T + (shape != "none" ? pad : 0); std::vector<double> gs; int n = 0;
       for (int j = 0; j < 4; j++) for (int i = 0; i <= 16; i++, n++) { const double u = (i / 16.0 - 0.5) * bw * 0.98, v = lo + (hi - lo) * (0.06 + 0.88 * j / 3.0); double back = o0, uu = u; if (R > 0) { const double t = u / R; uu = (R + o0) * std::sin(t); back = (R + o0) * std::cos(t) - R; } const double k = wall(uu, v); if (!std::isnan(k)) gs.push_back(back - k); }
-      std::sort(gs.begin(), gs.end()); int near = 0; for (double g : gs) near += g < std::max(1.3, hs[0] * 0.7) && g > -0.6;   // (tower letters stand on rails) rep.hold = near / (double)n; rep.gap = gs.empty() ? NAN : gs[gs.size() / 2]; rep.rough = gs.empty() ? NAN : gs.back() - gs.front(); }
+      std::sort(gs.begin(), gs.end()); int near = 0; for (double g : gs) near += g < std::max(1.3, hs[0] * 0.7) && g > -0.6;   /* (tower letters stand on rails) */ rep.hold = near / (double)n; rep.gap = gs.empty() ? NAN : gs[gs.size() / 2]; rep.rough = gs.empty() ? NAN : gs.back() - gs.front(); }
   } else if (kind == "roof") {
     const double set = num(p, "set", 0.7), rise = num(p, "rise", 0.35); double base = NAN, low = NAN; const int n = std::max(1, (int)std::ceil(W / STEEL_POST)); std::vector<double> feet((size_t)n + 1);
     const double hi = f.y + num(p, "below", 400);
