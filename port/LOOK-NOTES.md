@@ -91,3 +91,9 @@ San Francisco: red and blue OPEN neon, common. Paris: NO neon OUVERT except now 
 - [ ] Chalk boards (ardoise): standing on the pavement, hung by the door, or on a cafe chair: plat du jour, formule midi, vins au verre, handwritten, prices in euros.
 - [ ] Glowing trade signs: the pharmacy's green cross with moving lights, the red diamond "carotte" of the tabac, often with a lit LOTO / PMU style board (own invented marks, no real logos).
 - [ ] Framed, lit menu box by a restaurant's door; red or striped awnings with the name on the front edge; a small card "Ouvert / Fermé" on a string inside the door; opening hours in white on the glass.
+
+## Bike dock with a map of the city in it (the owner: "this is meta")
+- [ ] Map board: two round steel posts, thick frame, dark blue title band "Docks and bike lanes", the whole city drawn in the game's own map style: water, parks, green bike lanes, dots for docks, district names. Slight mirror and dirt on the pane.
+- [ ] Pay post beside it: grey metal with bevels, dark screen lit with a few white lines, key pad, card slot, lower panel scuffed.
+- [ ] Ours: draw it with OUR map from our own data, one picture per district (about 1.5 km round, 1024 px) with a red "Vous etes ici" / "You are here" dot at the true place, the ride's cycle ways in green. Same picture for bus shelters, metro entrances and the Paris plan boards on pavements. Made at run time from the map drawing, kept small: only the nearest one or two are sharp.
+- [ ] Around: green slatted benches with ring arms, iron fence with spear tips, lit globe lamp, green awning with gold letters, bank with ceiling light panels.
