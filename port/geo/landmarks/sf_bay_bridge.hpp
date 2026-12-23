@@ -136,6 +136,11 @@ inline void lanes(MeshBuilder& out, double half, double z0, double z1, const std
   for (double z = std::ceil(z0 / 12) * 12; z + 3 <= z1; z += 12) {
     for (double x : {-5.4, -1.8, 1.8, 5.4}) stripe(x, z, z + 3, 0.07);
   }
+  // port only: the deck's joints, a steel comb every 80 m and a tarred seam every 20
+  for (double z = std::ceil(z0 / 20) * 20; z + 0.3 <= z1; z += 20) {
+    const bool big = std::fmod(std::fabs(jsRound(z / 20)), 4) == 0; const double w = big ? 0.22 : 0.05, ya = y(z - w) + 0.03, yb = y(z + w) + 0.03, h = half - 0.1;
+    out.quad({{V3{-h, yb, z + w}, V3{h, yb, z + w}, V3{h, ya, z - w}, V3{-h, ya, z - w}}}, V3{0, 1, 0}, UVB, big ? Rgb{0.4, 0.4, 0.41} : Rgb{0.12, 0.12, 0.12}, 0);
+  }
   // the solid edge lines
   for (double z = z0; z < z1; z += 20) {
     for (int side : {-1, 1}) stripe(side * (half - 0.9), z, jsMin(z1, z + 20), 0.07);

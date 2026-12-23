@@ -152,6 +152,49 @@ inline void suspenders(MeshBuilder& out) {
   }
 }
 
+// ---- port only: the deck as a rider sees it (NEAR). The walks lie at the profile's height, where the OSM sidewalks and with them the riders are; the road lies a kerb lower.
+constexpr double ROAD_HALF = 9.5, KERB = 0.16, LANE_W = 3.05, WALK_OUT = 13.62, PAINT_UP = 0.012;   // six lanes of 10 ft between the kerbs
+constexpr double GUARD_X = 9.85, GUARD_H = 1.37, GUARD_POST = 2.54, RAIL_X = 13.5, RAIL_H = 1.22, PICKET = 0.4, PICKET_W = 0.07;
+constexpr double DASH = 3, DASH_STEP = 12, JOINT_STEP = 15.24, WALK_JOINT = 3.81;
+constexpr Rgb WALK{0.62, 0.61, 0.58}, WALK_GAP{0.34, 0.33, 0.31}, LINE_WHITE{0.86, 0.86, 0.83}, LINE_YELLOW{0.82, 0.62, 0.16}, JOINT_STEEL{0.36, 0.36, 0.37}, BARRIER{0.7, 0.69, 0.66};
+inline double roadY(double z) { return goldenGateDeckY(z) - KERB; }
+/** a flat strip on the deck, from x0 to x1 and za to zb, lying on y */
+inline void strip(MeshBuilder& out, double x0, double x1, double za, double zb, const std::function<double(double)>& y, const Rgb& c) {
+  const double ya = y(za) + PAINT_UP, yb = y(zb) + PAINT_UP;
+  out.quad({{V3{x0, yb, zb}, V3{x1, yb, zb}, V3{x1, ya, za}, V3{x0, ya, za}}}, V3{0, 1, 0}, {{V2{0, 0}, V2{1, 0}, V2{1, 1}, V2{0, 1}}}, c, F);
+}
+inline bool byTower(double z) { return std::fabs(std::fabs(z) - MAIN / 2) < 9.5; }   // the legs stand there: no rails
+inline void every(double step, double z0, double z1, const std::function<void(double)>& f) { for (double k = std::ceil(z0 / step - 1e-6); k * step < z1 - 1e-6; k++) f(k * step); }
+/** road, walks, paint, joints and rails from z0 to z1 */
+inline void rideDeck(MeshBuilder& out, double z0, double z1) {
+  slopedSlab(out, 0, ROAD_HALF, z0, z1, roadY, 0.7 - KERB, ROAD, F, NEAR_EDGE);
+  for (int s : {-1, 1}) slopedSlab(out, s * (ROAD_HALF + WALK_OUT) / 2, (WALK_OUT - ROAD_HALF) / 2, z0, z1, goldenGateDeckY, 0.7, WALK, F, NEAR_EDGE);
+  for (double z = z0; z < z1 - 1e-6; z += JOINT_STEP) {   // lines that run on, the barrier in the middle, the long rails
+    const double b = std::min(z1, z + JOINT_STEP);
+    const auto run = [&](double x, double h, double w, double t, const Rgb& c) { beam(out, V3{x, goldenGateDeckY(z) + h, z}, V3{x, goldenGateDeckY(b) + h, b}, w, t, c, false); };
+    run(0, 0.32 - KERB, 0.34, 0.64, BARRIER);
+    for (int s : {-1, 1}) {
+      strip(out, s * 0.42 - 0.06, s * 0.42 + 0.06, z, b, roadY, LINE_YELLOW); strip(out, s * 9.15 - 0.06, s * 9.15 + 0.06, z, b, roadY, LINE_WHITE);
+      if (byTower((z + b) / 2)) continue;
+      run(s * GUARD_X, GUARD_H, 0.1, 0.1, ORANGE); for (double h : {0.45, 0.9}) run(s * GUARD_X, h, 0.04, 0.04, ORANGE_DARK);
+      run(s * RAIL_X, RAIL_H, 0.14, 0.09, ORANGE); run(s * RAIL_X, 0.14, 0.08, 0.08, ORANGE);
+    }
+  }
+  every(DASH_STEP, z0, z1, [&](double z) { if (z + DASH > z1) return; for (int s : {-1, 1}) for (int k : {1, 2}) strip(out, s * k * LANE_W - 0.06, s * k * LANE_W + 0.06, z, z + DASH, roadY, LINE_WHITE); });
+  every(JOINT_STEP, z0, z1, [&](double z) { const bool big = std::fmod(std::fabs(jsRound(z / JOINT_STEP)), 4) == 0; const double w = big ? 0.22 : 0.05;
+    for (int s : {-1, 1}) { strip(out, s > 0 ? 0.55 : -ROAD_HALF, s > 0 ? ROAD_HALF : -0.55, z - w, z + w, [](double q) { return roadY(q) + 0.004; }, big ? JOINT_STEEL : WALK_GAP); if (big) strip(out, s > 0 ? ROAD_HALF : -WALK_OUT, s > 0 ? WALK_OUT : -ROAD_HALF, z - 0.15, z + 0.15, goldenGateDeckY, JOINT_STEEL); } });
+  every(WALK_JOINT, z0, z1, [&](double z) { if (std::fmod(std::fabs(jsRound(z / WALK_JOINT)), 16) == 0) return; for (int s : {-1, 1}) strip(out, s > 0 ? ROAD_HALF + 0.2 : -WALK_OUT, s > 0 ? WALK_OUT : -ROAD_HALF - 0.2, z - 0.012, z + 0.012, goldenGateDeckY, WALK_GAP); });
+  every(GUARD_POST, z0, z1, [&](double z) { if (byTower(z)) return; const double y = goldenGateDeckY(z); for (int s : {-1, 1}) { box(out, s * GUARD_X, y + GUARD_H / 2, z, 0.05, GUARD_H / 2, 0.06, ORANGE, F); box(out, s * RAIL_X, y + RAIL_H / 2, z, 0.06, RAIL_H / 2, 0.06, ORANGE, F); } });
+  every(PICKET, z0, z1, [&](double z) { if (byTower(z)) return; const double y0 = goldenGateDeckY(z) + 0.14, y1 = y0 + RAIL_H - 0.18, w = PICKET_W / 2;   // flat bars, seen from both sides
+    for (int s : {-1, 1}) for (int n : {-1, 1}) { const double x = s * RAIL_X + n * 0.012, a = z - n * w, b = z + n * w; out.quad({{V3{x, y0, b}, V3{x, y0, a}, V3{x, y1, a}, V3{x, y1, b}}}, V3{(double)n, 0, 0}, {{V2{0, 0}, V2{1, 0}, V2{1, 1}, V2{0, 1}}}, ORANGE, F); } });
+}
+/** a lamp standard of 1937 on the line of the guard rail: a stepped post, an arm over the road, the lantern under it */
+inline void lampPost(MeshBuilder& out, int side, double z) {
+  const double x = side * GUARD_X, y = goldenGateDeckY(z);
+  box(out, x, y + 0.45, z, 0.24, 0.45, 0.24, ORANGE, F); box(out, x, y + 3.2, z, 0.14, 2.4, 0.14, ORANGE, F); box(out, x, y + 7.1, z, 0.1, 1.6, 0.1, ORANGE, F);
+  beam(out, V3{x, y + 8.5, z}, V3{x - side * 1.7, y + 8.9, z}, 0.14, 0.16, ORANGE, false); box(out, x - side * 1.75, y + 8.72, z, 0.42, 0.12, 0.2, ORANGE_DARK, F); box(out, x - side * 1.75, y + 8.56, z, 0.34, 0.05, 0.16, LAMP, F);
+}
+
 // golden-gate.ts:159 the roadway and its stiffening trusses from z0 to z1, lamp standards along both edges
 inline void deck(MeshBuilder& out, double z0, double z1, bool lamps) {
   const double panel = 15.24;  // two of the real 7.6 m panels
@@ -175,9 +218,10 @@ inline void deck(MeshBuilder& out, double z0, double z1, bool lamps) {
       const bool nearShore = std::fabs(zgm) > MAIN / 2 - 20;
       const double maxEdge = NEAR ? NEAR_EDGE : (nearShore ? 6 : 16);
       // (on the profile, not level at the group's middle)
-      slopedSlab(out, 0, DECK_HALF - 0.4, za, zg + 0.02, goldenGateDeckY, 0.7, ROAD, F, maxEdge);
+      if (NEAR) rideDeck(out, za, zg);
+      else slopedSlab(out, 0, DECK_HALF - 0.4, za, zg + 0.02, goldenGateDeckY, 0.7, ROAD, F, maxEdge);
       slopedSlab(out, 0, DECK_HALF, za, zg + 0.02, [](double q) { return goldenGateDeckY(q) - 0.7; }, 0.8, ORANGE_DARK, F, maxEdge);
-      for (int side : {-1, 1}) beam(out, V3{side * (DECK_HALF + 0.1), goldenGateDeckY(za) + 0.6, za}, V3{side * (DECK_HALF + 0.1), goldenGateDeckY(zg) + 0.6, zg}, 0.12, 1.2, ORANGE, false);
+      if (!NEAR) for (int side : {-1, 1}) beam(out, V3{side * (DECK_HALF + 0.1), goldenGateDeckY(za) + 0.6, za}, V3{side * (DECK_HALF + 0.1), goldenGateDeckY(zg) + 0.6, zg}, 0.12, 1.2, ORANGE, false);
     }
     if (atTower) continue;
     for (int side : {-1, 1}) {
@@ -194,6 +238,7 @@ inline void deck(MeshBuilder& out, double z0, double z1, bool lamps) {
     if (lamps && std::fmod(jsRound(za / panel), 4) == 0) {
       for (int side : {-1, 1}) {
         // on the roadway's kerb, the sidewalk between them and the rail
+        if (NEAR) { lampPost(out, side, zm); continue; }
         const double x = side * (DECK_HALF - 3.2);
         bx(out, x, ym + 4.5, zm, 0.15, 4.5, 0.15, LAMP, F);
         bx(out, x - side * 0.8, ym + 9, zm, 0.8, 0.12, 0.2, LAMP, F);
