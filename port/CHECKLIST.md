@@ -136,3 +136,4 @@ How bikenyc does it (read from its code; write our own, copy nothing). It simula
 - NEXT HELPER (shops, from build/live/notes/shops.md): doubled signs at the Wharf (lead: signs_port.cpp:87 passes an empty list where the old game passed landmarks marked `sign: false`), old rooms in landmark models, streaks behind glass, plates above 3.6 m against windows, posters/ivy/lamps in the taken-places rule; look at job shops-p3.
 - [x] Ground under the wheels sets the rolling resistance: 150 W gives 29 km/h on tarmac, 24 setts, 23 earth, 21 gravel, 16 lawn, 6 sand (tested, not yet ridden; free_rider.hpp ROLL_*)
 - [x] V from first person started inside the rider's head: starts 3.5 m behind now (not yet seen)
+- [ ] Ocean Beach 37.763946,-122.511047: step in the ground, water in the middle of the beach
