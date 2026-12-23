@@ -739,6 +739,12 @@ inline void metroViaduct(MeshBuilder& out, double id, const std::vector<Frame>& 
       const double hi = sd.outs.size() == 2 ? jsMax(o, 0) : jsMax(sd.inner, o);
       out.quad({{P(a, lo, 0), P(a, hi, 0), P(b, hi, 0), P(b, lo, 0)}}, {0, 1, 0}, UVQ, {0.33, 0.32, 0.3}, FIXED_);
       out.quad({{P(a, hi, -M::girderDepth * 0.6), P(a, lo, -M::girderDepth * 0.6), P(b, lo, -M::girderDepth * 0.6), P(b, hi, -M::girderDepth * 0.6)}}, {0, -1, 0}, UVQ, dark, FIXED_);
+      if (BEAMS) {   // (port) under the plate: a floor beam every three metres from girder to girder, and a stringer under each rail
+        const double top = -M::girderDepth * 0.6, low = -M::girderDepth * 0.97; const Rgb face{iron[0] * 0.85, iron[1] * 0.85, iron[2] * 0.85};
+        const auto bar = [&](const V3& p0, const V3& p1, double hx, double hz, double y0, double y1, const V3& nn) { const auto g = [&](const V3& v, double e, double y) { return V3{v[0] + hx * e, v[1] + y, v[2] + hz * e}; };
+          out.quad({{g(p0, -1, y1), g(p0, 1, y1), g(p1, 1, y1), g(p1, -1, y1)}}, {0, -1, 0}, UVQ, dark, FIXED_); for (double e : {-1., 1.}) out.quad({{g(p0, e, y1), g(p1, e, y1), g(p1, e, y0), g(p0, e, y0)}}, {nn[0] * e, 0, nn[2] * e}, UVQ, face, FIXED_); };
+        if ((long)std::lround(s) % 3 == 0) bar(P(a, lo, 0), P(a, hi, 0), a.nz * .13, -a.nx * .13, top, low, {a.nz, 0, -a.nx}); for (double g : {-0.72, 0.72}) if (g > lo && g < hi) bar(P(a, g, 0), P(b, g, 0), a.nx * .10, a.nz * .10, top, top - (top - low) * .7, {a.nx, 0, a.nz});
+      }
       const double t = M::girderT / 2;
       across(a, b, o + side * t, -M::girderDepth, -M::girderDepth, 0.25, 0.25, side, iron);
       across(a, b, o - side * t, -M::girderDepth, -M::girderDepth, 0.25, 0.25, -side, dark);

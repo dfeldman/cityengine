@@ -73,7 +73,7 @@ inline void glass(MeshBuilder& out, const letters::Glyphs& G, const shop_signs::
   if (door && !s.leaf) { const double m = (s.d0 + s.d1) / 2; if (dice(84) < 0.7) paper(m, F + 1.56, 0.12, 0.17, dice(85) < 0.7 ? V3{0.9, 0.89, 0.85} : V3{0.8, 0.62, 0.26}, 2); if (dice(86) < 0.6) paper(m, F + 1.08, 0.13, 0.026, V3{1, 1, 1}, 3);
     if (dice(100) < CARD_SHARE && !(late && glows)) { const bool red = dice(101) < 0.5; const double y = F + 1.27; if (paper(m, y, 0.11, 0.055, red ? V3{0.6, 0.06, 0.05} : V3{0.06, 0.2, 0.4}, 6)) { pen.fill(NARROW, paris ? "OUVERT" : "OPEN", 0, 0, 0.055); lay(m, y, 0.013, red ? V3{0.6, 0.06, 0.05} : V3{0.06, 0.2, 0.4}, code(LETTER)); } } }
 
-  out.uvs2.resize(out.vertexCount() * 2, 0); const double num = 0.02 + 0.96 * shop_wish::chance(s.seed, 991), when = 0.001 + 0.998 * dice(44);   // (44: the number that says whether the shop is open after dark, shopLevel)
+  out.uvs2.resize(out.vertexCount() * 2, 0); const double num = 0.02 + 0.96 * shop_wish::chance(s.seed, 991), when = 0.001 + 0.998 * shopfront::openNumber(s);   // (44: the number that says whether the shop is open after dark, shopLevel)
   for (size_t v = v0; v < out.vertexCount(); v++) out.uvs2[v * 2] = num; for (const auto& o : open) for (size_t v = o[0]; v < o[1]; v++) out.uvs2[v * 2] = when;
 }
 

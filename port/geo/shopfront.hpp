@@ -89,6 +89,8 @@ inline Design design(const shop_wish::Span& s, bool paris) {
   return d;
 }
 
+/** 0..1, over 0.7 (SHOP_OPEN_NIGHT) shut after dark. Who has goods on the pavement is open late: nobody leaves fruit before a closed shutter */
+inline double openNumber(const shop_wish::Span& s) { const double q = dice(s.seed, 44); return isOf(s.trade, {"epicerie", "corner", "fleuriste", "librairie", "books"}) || s.kind == "florist" || s.kind == "grocer" ? q * 0.69 : q; }
 /** the lettering a trade goes for (numbers: shop_signs.hpp FACE) */
 inline int faceOf(const shop_wish::Span& s, bool paris) {
   using F = std::vector<int>; static const F SWEET{0, 1, 3, 4, 17, 21, 14, 0}, CAFE{8, 6, 2, 0, 5, 18, 3}, EAT{5, 0, 3, 11, 14, 6, 21}, CHIC{12, 17, 7, 13, 21, 12}, BOOK{5, 7, 21, 6}, PLAIN{13, 12, 11}, FOOD{15, 14, 9, 0, 11, 3}, ASIA{16, 15, 18, 13},
@@ -206,7 +208,7 @@ inline void build(MeshBuilder& out, shop_wish::Span& s, bool paris, const At& at
     box(g0, g1, y0, y0 + 0.09, 0.06, mul(c, 0.7)); return;
   }
   // ---- the glass: one pane from post to post beside the door, and the door's own; each corner says which room, and how far from the shop's middle it is
-  const double wide = shop_interiors::themedWide(g1 - g0, roomTheme(s, D, paris)), rid = dice(s.seed, 44);   // (a pane's uv: how wide the room is and its number, the same all over)
+  const double wide = shop_interiors::themedWide(g1 - g0, roomTheme(s, D, paris)), rid = openNumber(s);   // (a pane's uv: how wide the room is and its number, the same all over)
   const double mid = (g0 + g1) / 2, dw = std::min((double)DOOR, (g1 - g0) * 0.45); const bool door = g1 - g0 > 1.5;
   const double dx = D.door == 0 ? g0 : D.door == 1 || g1 - g0 < 4 ? g1 - dw : (g0 + g1 - dw) / 2, e = !door ? g1 + 9 : dx, f = !door ? g1 + 9 : dx + dw;
   const auto pane = [&](double p, double q, double lo, double hi) {

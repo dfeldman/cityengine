@@ -1,6 +1,6 @@
 // land-bake.cpp — what lies on the ground the bake left as lawn. Rasters a city at 2 m: what the game draws (v3 tiles), what OpenStreetMap calls each place (l.jsonl), what is green from the air (IGN colour-infrared).
-// `measure` prints hectares of lawn by use and the biggest places; `bake` writes assets/land/<city>.bin (geo/land.hpp reads it): ground outlines and things standing there.
-//   how to run: tools/land/README.txt
+// `measure` prints hectares of lawn by use and the biggest places. `bake` is NOT written yet (plan: build/live/notes/land.md).
+//   tools/land/extract.sh paris ; tools/land/run.sh measure paris-centre paris   (or: sf ; measure san-francisco sf)
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -9,7 +9,6 @@
 #include <map>
 #include <set>
 #include "city_data.hpp"
-#include "earcut.hpp"
 #define STB_IMAGE_IMPLEMENTATION
 #define STBI_NO_THREAD_LOCALS
 #include "../../engine/third_party/stb/stb_image.h"
@@ -33,6 +32,7 @@ template <class F> void stroke(const Flat& p, double half, const F& put) {
 enum Drawn : uint8_t { NONE, LAWN, GREEN, WATER, HARD, HOUSE, ROAD, WALK, COURT, LOT, RAIL };
 enum Use : uint8_t { U_NONE, U_GREEN, U_PORT, U_INDUSTRY, U_RAIL, U_DEPOT, U_BUILDING, U_BROWN, U_SHOPS, U_OFFICES, U_PARKING, U_SCHOOL, U_HOSPITAL, U_SPORT, U_MILITARY, U_WORKS, U_CIVIC, U_FAITH, U_HOMES, U_HARD, U_LOOSE, U_PLAY, U_FARM, USES };
 static const char* USE[] = {"untagged", "GREEN (park, garden, grass, wood, pitch, cemetery ...)", "port", "industrial", "railway land", "bus/train depot, bus station", "construction", "brownfield, landfill", "retail", "commercial", "parking", "school, university", "hospital", "sports centre", "military", "power, water works", "civic", "religious", "residential", "tagged hard surface, square", "tagged gravel, sand", "playground", "farm, nursery"};
+static bool inFlat(const Flat& r, double x, double z) { bool c = false; const size_t n = r.size() / 2; for (size_t i = 0, k = n - 1; i < n; k = i++) if ((r[i * 2 + 1] > z) != (r[k * 2 + 1] > z) && x < (r[k * 2] - r[i * 2]) * (z - r[i * 2 + 1]) / (r[k * 2 + 1] - r[i * 2 + 1]) + r[i * 2]) c = !c; return c; }
 static bool in(const std::string& s, const char* list) { if (s.empty()) return false; const std::string l = std::string(" ") + list + " "; return l.find(" " + s + " ") != std::string::npos; }
 struct Tags { const Json* j; std::string operator()(const char* k) const { const Json& v = (*j)[k]; return v.type == Json::Str ? v.s : std::string(); } };
 static Use useOf(const Tags& t) {
@@ -61,7 +61,9 @@ int main(int argc, char** argv) {
   LA = cd.index["origin"]["lat"].n; LO = cd.index["origin"]["lon"].n; KZ = M_PI / 180 * 6378137; KX = KZ * std::cos(LA * M_PI / 180); std::fprintf(stderr, "%s %d x %d\n", CITY.c_str(), B.w, B.h);
   drawn.init(NONE); use.init(0); veg.init(0); who.init(0);
   { // what the game draws
-    std::vector<std::pair<int, int>> ks; for (const Json& t : cd.index["tiles"].a) { int x, y; if (std::sscanf(t["key"].s.c_str(), "%d,%d", &x, &y) == 2 && x * 200 >= B.x0 && y * 200 >= B.z0 && x * 200 < B.x1 && y * 200 < B.z1) ks.push_back({x, y}); }
+    std::vector<std::pair<int, int>> ks; for (const Json& t : cd.index["tiles"].a) { int x, y; if (std::sscanf(t["key"].s.c_str(), "%d,%d", &x, &y) == 2 && x * 200 >= B.x0 && y * 200 >= B.z0 && x * 200 < B.x1 && y * 200 < B.z1) { // only where the game is built in detail (index "detail"; without it: tiles with streets or houses)
+        bool in = !cd.index.has("detail") && t["buildings"].num(0) + t["edges"].num(0) > 2; if (cd.index.has("detail")) for (const Json& d : cd.index["detail"].a) for (const Json& r : d["rings"].a) { Flat f; for (const Json& v : r.a) f.push_back(v.n); in |= inFlat(f, x * 200 + 100, y * 200 + 100); }
+        if (in) ks.push_back({x, y}); } }
     for (size_t s = 0; s < ks.size(); s += 600) { std::vector<std::pair<int, int>> part(ks.begin() + s, ks.begin() + std::min(ks.size(), s + 600)); auto L = cd.readSome(part, 6);
       for (auto& l : L) if (l.present) { const int i0 = (int)((l.x * 200 - B.x0) / PX), j0 = (int)((l.z * 200 - B.z0) / PX), n = (int)(200 / PX); tiles.insert({l.x, l.z}); for (int j = 0; j < n; j++) for (int i = 0; i < n; i++) if (drawn.at(i0 + i, j0 + j) == NONE) drawn.at(i0 + i, j0 + j) = LAWN; }
       for (int pass = 0; pass < 2; pass++) for (auto& l : L) if (l.present) for (auto& a : l.t.areas) { const bool hard = a.kind == "paved" || a.kind == "lot" || a.kind == "sand" || a.kind == "dirt"; if (hard != (pass == 0)) continue; const uint8_t d = a.kind == "water" ? WATER : a.kind == "lot" ? (a.parking ? LOT : RAIL) : hard ? HARD : GREEN; std::vector<Flat> r{a.ring}; for (auto& h : a.holes) r.push_back(h); fill(r, [&](int i, int j) { uint8_t& q = drawn.at(i, j); if (q <= HARD || q >= LOT) q = d; }); }
@@ -78,5 +80,5 @@ int main(int argc, char** argv) {
     int NX = 8, NZ = 4; double bx0 = b["x0"].n, bx1 = b["x1"].n, bz0 = b["z0"].n, bz1 = b["z1"].n; for (int a = 0; a < NX; a++) for (int c = 0; c < NZ; c++) { int w, h, n; uint8_t* p = stbi_load((dir + "/irc/" + std::to_string(a) + "_" + std::to_string(c) + ".jpg").c_str(), &w, &h, &n, 3); if (!p) continue;
       const double x0 = bx0 + (bx1 - bx0) * a / NX, x1 = bx0 + (bx1 - bx0) * (a + 1) / NX, z0 = bz0 + (bz1 - bz0) * c / NZ, z1 = bz0 + (bz1 - bz0) * (c + 1) / NZ;
       for (int j = std::max(0, (int)((z0 - B.z0) / PX)); j < std::min(B.h, (int)((z1 - B.z0) / PX)); j++) for (int i = std::max(0, (int)((x0 - B.x0) / PX)); i < std::min(B.w, (int)((x1 - B.x0) / PX)); i++) { const double x = B.x0 + (i + .5) * PX, z = B.z0 + (j + .5) * PX; const int u = std::min(w - 1, std::max(0, (int)((x - x0) / (x1 - x0) * w))), v = std::min(h - 1, std::max(0, (int)((z1 - z) / (z1 - z0) * h))); const uint8_t* q = p + (v * w + u) * 3; veg.at(i, j) = (uint8_t)std::lround(128 + 127.0 * (q[0] - q[1]) / std::max(1, q[0] + q[1])); } stbi_image_free(p); } }
-  if (mode == "measure") measure(); else bake(argc > 4 ? argv[4] : "land.bin");
+  if (mode == "measure") { measure(); probes(); } else bake(argc > 4 ? argv[4] : "land.bin");
 }

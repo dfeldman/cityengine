@@ -12,7 +12,7 @@
 #include "tile.hpp"
 #include "tune.hpp"
 
-namespace geo::fronts {
+namespace geo::front_styles {
 // the share of re-dressable houses that get a Haussmann front: on avenues and boulevards, in his quarters, in the faubourgs, in the old centre
 TUNE(double, GRAND_SHARE, 0.80); TUNE(double, QUARTER_SHARE, 0.72); TUNE(double, FAUBOURG_SHARE, 0.50); TUNE(double, OLD_SHARE, 0.34);
 TUNE(double, BRICK_SHARE, 0.09);      // the outer arrondissements' streets: apartment houses of 1900-1930 in brick (the year itself is not in a tile)
@@ -87,4 +87,4 @@ template <class LL> inline int restyle(TileData& t, const LL& latLon, double cit
   }
   return n;
 }
-}  // namespace geo::fronts
+}  // namespace geo::front_styles

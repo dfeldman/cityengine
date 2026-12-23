@@ -81,6 +81,7 @@ How bikenyc does it (read from its code; write our own, copy nothing). It simula
 
 ## Owner's wishes of 2026-12-23 (who has them: helpers, see build/live)
 - Grass much better, near to far; paved courts instead of lawn beside city houses (lawn helper). Built 23 December: `shaders/lawn.gdshaderinc` (one table of constants a kind: formal, park, verge, meadow), `shaders/court.gdshaderinc` (yards, Paris and San Francisco), pictures drawn by `tools/lawn-bake.py`, dry hills `geo/dry_ground.hpp`. Settings: "Detailed grass", "Blades of grass" (`tr_grass` 0/1/2; phones 1). San Francisco's gold (`LW_GOLD`) is a guess, not measured from a photograph. Bushes, flower beds and tree feet: `geo/garden_plant.hpp`, `shaders/flower-bed.gdshaderinc`, `geo/tree_foot.hpp`.
+- Empty ground (land helper, 23 December): MEASURED only, nothing drawn yet. Paris: 1,637 ha of default lawn left after the paved yards, about 920 of it bare on the aerial and not green on the map; 300 ha of car parks and rail land are flat grey. Choices proposed, not built: green on the aerial stays lawn; bare ground by its use; invented plain buildings marked as invented. Plan and numbers: `build/live/notes/land.md`.
 - Louvre: its real stonework (Louvre helper). Boats more realistic (boats helper).
 - Shop interiors must be SEEN: restaurant, bakery, clothes shop (shops helper: bigger panes, goods at the glass); homes, offices, mall, theatre lobby, classroom (rooms helper).
 - Very steep San Francisco hills: layers, cars; tunnels, overpasses, decks (hills helper). Sports courts (audit helper). Children in some groups (people helper).
@@ -119,3 +120,6 @@ How bikenyc does it (read from its code; write our own, copy nothing). It simula
 - [ ] Arc de Triomphe plaza flickers (z-fighting); other plazas at ground height likely too (helper: arcades)
 - [ ] Tears in many pedestrians' clothes (next free place: clothes)
 - [ ] Bike and camera go into buildings (helper: walls)
+- [ ] Fountains and monuments with extremely simple models, though the fountain water is good (helper: fountains)
+- [ ] Quay walls flat shaded (helper: bridges)
+- [ ] Street name plate drawn over a shop name (Galerie Nichido, rue du Faubourg Saint-Honoré): one list of taken wall places for all signs (helper: shops)
