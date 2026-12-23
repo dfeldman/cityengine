@@ -97,3 +97,13 @@ San Francisco: red and blue OPEN neon, common. Paris: NO neon OUVERT except now 
 - [ ] Pay post beside it: grey metal with bevels, dark screen lit with a few white lines, key pad, card slot, lower panel scuffed.
 - [ ] Ours: draw it with OUR map from our own data, one picture per district (about 1.5 km round, 1024 px) with a red "Vous etes ici" / "You are here" dot at the true place, the ride's cycle ways in green. Same picture for bus shelters, metro entrances and the Paris plan boards on pavements. Made at run time from the map drawing, kept small: only the nearest one or two are sharp.
 - [ ] Around: green slatted benches with ring arms, iron fence with spear tips, lit globe lamp, green awning with gold letters, bank with ceiling light panels.
+
+## Noodle shop and grocer (the owner: Chinese and English on signs, neon that is not OPEN, good rooms, real fruit stands)
+- [ ] Signs in two scripts: large Chinese name in a brush-serif letter, the English name smaller beside it, cream on a dark red awning with a cream edge. Next door only English in fat gold letters on red. Same trade, two characters of shop.
+- [ ] Neon by trade: a green bowl with red chopsticks and blue steam; beside it a small paper OPEN card. Others for us: cup, croissant, scissors, fish, wine glass, shoe, tooth.
+- [ ] In the window: roast ducks hanging in a row along the top, menus in a red-headed list on paper, words on the glass one below another (Congee, Take Out, Rice Rolls), hours on the door, a lamp and table right behind the glass, red benches, a picture wall.
+- [ ] Fruit stands before the shop: green painted base about 0.5 m, two stepped rows of slatted crates tilted to the street, each crate one kind (green, orange, red, yellow, aubergine), heaped round pieces, a small price card on a stick in every crate, yellow or white. Several in a row fill the front. Strongest colour in the whole street.
+- [ ] Wall lamps over the sign, dark brick with panels above, red sills; a camera on the corner.
+- [ ] Kerb of granite blocks with joints, asphalt patch lighter than the rest, bits of dirt at the foot of the kerb.
+- Theirs is weak: the left window is a grey smear; people stand in dark suits.
+Where: San Francisco: Stockton and Grant in Chinatown, Clement, Irving, also Spanish on Mission and 24th, Japanese on Post and Buchanan. Paris: avenue d'Ivry and de Choisy, Belleville, rue Sainte-Anne (Japanese), rue du Faubourg Saint-Denis (Turkish, Indian), Barbes and la Goutte d'Or (Arabic, African shops). Fruit stands before ordinary Paris grocers everywhere (striped awning over them, wooden crates, slates with the price in chalk).
