@@ -172,7 +172,8 @@ void pasted(const std::string& s) {
 // ---- input: sokol's key codes ----
 void openMap(bool search) { if (ride && ride->is_ready()) mapOpen(search); }
 void openSettings() { if (!ride || !ride->is_ready()) return; if (look3.on) pause(false); if (mapOn()) map::open(false); menu::openSettings(); }   // the Mac's menu bar, command and comma
-static bool leftKey = false, rightKey = false;
+static bool leftKey = false, rightKey = false; static double backAt = -1; constexpr double BACK_HOLD_S = 0.35;   // when the held down key begins to brake and back up; 0: it does; -1: not held
+bool backHeld() { return backAt == 0; }
 static bool swallow = false;   // the character of the key that opened the search
 /** the mouse and the letters while the map is up (true = used). kind: 0 down, 1 up, 2 move, 3 wheel, 4 pinch, 5 letter */
 bool mapInput(int kind, float x, float y, float a, float b, float c) {
@@ -198,6 +199,8 @@ bool rideKey(int k, bool down, int mods) {
   { bool &l = leftKey, &r = rightKey; const bool L = k == SAPP_KEYCODE_LEFT || k == SAPP_KEYCODE_A, R = k == SAPP_KEYCODE_RIGHT || k == SAPP_KEYCODE_D; if ((L || R) && !command) { (L ? l : r) = down; ride->hold((int)r - (int)l); if (down) ride->steer(L ? -1 : 1); return true; } }
   if (k == SAPP_KEYCODE_Z && !command) { static double was = -1; if (down && was < 0) { was = ride->get_power(); ride->set_power(0); } else if (!down && was >= 0) { if (ride->get_power() <= 0) ride->set_power(was); was = -1; } return true; }   // held: coast (controls.ts)
   if ((k == SAPP_KEYCODE_S || k == SAPP_KEYCODE_W) && !command && ride->get_free()) { if (k == SAPP_KEYCODE_S) { ride->brake(down ? 1 : 0); if (down && ride->picking()) ride->steer(0); } else ride->hop(down); return true; }   // free rider: S brakes, W hops
+  if ((k == SAPP_KEYCODE_DOWN || k == SAPP_KEYCODE_MINUS || k == SAPP_KEYCODE_KP_SUBTRACT) && ride->get_free() && (!command || !down)) {   // free rider: a tap takes power off; held it brakes, and from a standstill walks backwards
+    if (!down) { backAt = -1; ride->back(false); return true; } if (backAt >= 0) return true; const bool still = ride->standing(); backAt = still ? 0 : now() + BACK_HOLD_S; if (still) ride->back(true); else if (k == SAPP_KEYCODE_DOWN) for (int i = 0; i < (mods & 2 ? 4 : 1); i++) tap('-'); return true; }
   if (!down || command) return false; const int big = mods & 2 ? 4 : 1;
   switch (k) {
     case SAPP_KEYCODE_Y: if (!ride->accept()) note("No order waiting"); return true; case SAPP_KEYCODE_X: note(ride->decline() ? "Order declined" : "No order to decline"); return true; case SAPP_KEYCODE_E: ride->eat(); return true;
@@ -243,10 +246,11 @@ std::string toolsState() {   // for the scripted window test
   return b + ride->freeState() + transitState() + viewState() + toursState() + c + menu::state() + " draws=" + std::to_string(eng::stats.draws) + " prims=" + std::to_string(eng::stats.prims);
 }
 /** free rider: nothing stays held when the keys go elsewhere: another window, the map, the menu, up a tower */
-void ridesRelease() { leftKey = rightKey = false; if (ride && ride->is_ready()) { ride->hold(0); ride->bars(0); ride->brake(0); ride->hop(false); } }
+void ridesRelease() { leftKey = rightKey = false; backAt = -1; if (ride && ride->is_ready()) { ride->hold(0); ride->bars(0); ride->brake(0); ride->hop(false); ride->back(false); } }
 void toolsStep(double dt) {
   { static bool was = false; const bool away = viewOn() || mapOn() || menu::isOpen(); if (away && !was) ridesRelease(); was = away; }   // free rider
   if (noteUntil && now() > noteUntil) { eng::hudPlace(SLOT_NOTE, 0, 0, false); noteUntil = 0; } if (!ride || !ride->is_ready()) { if (dev) devDraw(); return; } mapStep(dt); if (dev) devDraw(); pathsUpdate(); turnsUpdate();
+  if (backAt > 0 && now() >= backAt) { backAt = 0; ride->back(true); }
   flyStep(dt);
   if (look3.on) { const bool* k = look3.keys; const float v = LOOK_SPEED * (look3.fast ? LOOK_FAST : 1) * (float)dt; if (k[0] || k[1] || k[2] || k[3]) slide((float)(k[2] - k[3]) * v, (float)(k[0] - k[1]) * v); if (k[4] || k[5]) look3.at.y += (float)(k[5] - k[4]) * std::max(look3.dist, 20.f) * (look3.fast ? LOOK_FAST : 1) * (float)dt * 0.8f; lookPlace(); }
 }

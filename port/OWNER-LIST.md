@@ -35,6 +35,7 @@ Tick when seen right in a picture. Pictures: build/live/owner/*.webp (on the Mac
 - [ ] D7 Golden Gate Park bandshell: another pass (bandshell-real is a real photo) (sf-landmarks)
 - [ ] D8 Fisherman's Wharf: another pass on the unique buildings; Francisco's Crab Restaurant is accurate-ish but cartoony (sf-landmarks, after shops)
 - [ ] D9 The Louvre's stonework is really unique, ours looks generic, like Haussmann (louvre-real is a real photo of the Cour Carree) (louvre)
+- [ ] D10 The handful of San Francisco boats made as GLBs from pictures (tripo3d) did not work: blurry, make no physical sense (one has a whale tail). Build them in code like the other boats, then drop those GLBs (boats, together with D1 and D2)
 - LIKED: the Japanese Garden "looks incredible": copy that approach for other fine park areas (greens, later)
 
 ## E. People, vehicles, small things
@@ -45,4 +46,5 @@ Tick when seen right in a picture. Pictures: build/live/owner/*.webp (on the Mac
 - [x] E5 Too many floating plastic bags (main)
 - [x] E6 Flags should wave a little faster (main)
 - [ ] E7 Posters: many SF posters and billboards are really funny and must NOT be replaced; the Paris ones are not as good (posters: new art for Paris, only additions in SF)
-- [ ] E8 Posters: words stay (the jokes are good, type is ours), the simple drawn symbols and cartoon people give way to FLUX pictures; example: the Philharmik poster in San Francisco (posters)
+- [ ] E8 Posters and billboards, a lot of variety as in murals and graffiti; no ad twice within about 300 m: words stay (the jokes are good, type is ours), the simple drawn symbols and cartoon people give way to FLUX pictures; example: the Philharmik poster in San Francisco (posters)
+- [ ] C6 San Francisco shops with bare names (cleaners, restaurant, barber shop, laundry, realty): better, more interesting ones as in Paris (names)

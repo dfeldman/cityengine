@@ -5,9 +5,11 @@
  * headless Chromium. The game only ever samples the picture.
  *
  *   npx vite-node tools/affiches/render.ts -- [paris|sf ...]        (no argument: every set)
+ *   AFFICHE_PHOTOS=<folder>  ads with a picture ad_<id>_0.png there use it (loadPhotos below)
+ *   AFFICHE_OUT=<folder>     writes there instead of public/affiches
  *   AFFICHE_PREVIEW=1 also writes a half-size PNG beside it, to look at
  */
-import { readFileSync, mkdirSync } from 'node:fs'
+import { existsSync, readFileSync, mkdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { chromium } from 'playwright'
 import sharp from 'sharp'
@@ -61,7 +63,9 @@ function bx(l: number, t: number, w: number, h: number, inner: string, style = '
   return `<div class="b${max ? ' fit' : ''}" data-max="${max}" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%;${style}">${inner}</div>`
 }
 const art = (e: Entry, l: number, t: number, w: number, h: number, colour: string, flip = false): string =>
-  bx(l, t, w, h, artSvg(e.art), `color:${colour};${flip ? 'transform:scaleX(-1);' : ''}`)
+  PHOTOS.has(e.id)
+    ? bx(l, t, w, h, '', `background:url(${PHOTOS.get(e.id)!.uri}) center/cover;${e.layout === 'gig' ? 'filter:grayscale(1) contrast(1.7);mix-blend-mode:multiply;' : e.layout === 'lost' ? 'border:3px solid #fff;outline:1px solid #999;' : 'border-radius:3%;'}`)
+    : bx(l, t, w, h, artSvg(e.art), `color:${colour};${flip ? 'transform:scaleX(-1);' : ''}`)
 
 
 /** a pictogram as a CSS background tile, in one colour, its cut-outs clear */
@@ -72,6 +76,75 @@ const burst = (n: number, inner: number): string => Array.from({ length: n * 2 }
   const a = (i / (n * 2)) * Math.PI * 2, rr = i % 2 ? inner : 1
   return `${(50 + Math.sin(a) * 50 * rr).toFixed(1)}% ${(50 - Math.cos(a) * 50 * rr).toFixed(1)}%`
 }).join(',')
+/**
+ * The painted pictures (FLUX on ml1, port/tools/flux-wishes.txt): AFFICHE_PHOTOS names a folder with ad_<id>_0.png. An ad with
+ * one is laid out by photoCard (a flyer keeps its template, the picture in the pictogram's place); one without stays as it was.
+ * Where the picture is plain — and so where the words go — is read out of its wish.
+ */
+interface Photo { uri: string; zone: 'top' | 'topHalf' | 'low' | 'left' | 'all'; ground: string; foot: string; dark: boolean; footDark: boolean }
+const PHOTOS = new Map<string, Photo>()
+const PHOTO_DIR = process.env.AFFICHE_PHOTOS
+/** how strong the ground under the words is, 0..1; its share of the card's height beyond the words */
+const WASH = 0.82, WASH_FADE = 16
+const lumOf = (r: number, g: number, b: number): number => 0.299 * r + 0.587 * g + 0.114 * b
+async function loadPhotos(entries: Entry[]): Promise<void> {
+  PHOTOS.clear()
+  if (!PHOTO_DIR) return
+  const wishes = new Map(readFileSync('port/tools/flux-wishes.txt', 'utf8').split('\n').filter((l) => l.startsWith('w ad_'))
+    .map((l) => { const c = l.split('|').map((x) => x.trim()); return [c[0].slice(5), c[3]] as [string, string] }))
+  for (const e of entries) {
+    const file = resolve(PHOTO_DIR, `ad_${e.id}_0.png`)
+    if (!existsSync(file)) continue
+    const { w, h } = CELL[e.family], W = Math.round(w * 1.5), H = Math.round(h * 1.5)
+    const wish = wishes.get(e.id) ?? ''
+    const zone = /Lower third|Lower half/.test(wish) && !/upper half/i.test(wish) ? 'low' : /Left half/.test(wish) ? 'left' : /Fills the frame/.test(wish) ? 'all' : /Upper half/i.test(wish) ? 'topHalf' : w > h * 2 ? 'left' : 'top'
+    const jpg = await sharp(file).resize(W, H, { fit: 'cover' }).jpeg({ quality: 90 }).toBuffer()
+    const mean = async (left: number, top: number, width: number, height: number): Promise<[number, number, number]> => {
+      const px = await sharp(await sharp(jpg).extract({ left, top, width, height }).toBuffer()).resize(1, 1, { fit: 'fill' }).removeAlpha().raw().toBuffer()
+      return [px[0], px[1], px[2]]
+    }
+    const third = Math.round(H / 3)
+    const m = zone === 'left' ? await mean(0, 0, Math.round(W / 2), H) : zone === 'low' ? await mean(0, H - third, W, third) : await mean(0, 0, W, third)
+    const ft = await mean(0, Math.round(H * 0.86), W, H - Math.round(H * 0.86))
+    PHOTOS.set(e.id, { uri: `data:image/jpeg;base64,${jpg.toString('base64')}`, zone, ground: m.join(','), foot: ft.join(','), dark: lumOf(...m) < 140, footDark: lumOf(...ft) < 140 })
+  }
+  console.log(`${PHOTOS.size} of ${entries.length} ads have their picture`)
+}
+/** the palette's colour that reads best on a ground; plain white or near-black if none is far enough from it */
+function inkOn(e: Entry, ground: string, dark: boolean): string {
+  const L = (c: string): number => { const n = parseInt(c.slice(1), 16); return lumOf(n >> 16, (n >> 8) & 255, n & 255) }
+  const g = lumOf(...(ground.split(',').map(Number) as [number, number, number]))
+  const best = [...e.palette].sort((a, b) => Math.abs(L(b) - g) - Math.abs(L(a) - g))[0]
+  return Math.abs(L(best) - g) > 110 ? best : dark ? '#ffffff' : '#141414'
+}
+/** a picture edge to edge, its own colour deepened under the words, the headline in the ad's own face but finer, the name small */
+function photoCard(e: Entry, p: Photo, wide: boolean, f: string): string {
+  const fw = Math.min(700, WEIGHT[e.font] ?? 700), r = hash(e.id)
+  const ink = inkOn(e, p.ground, p.dark), foot = inkOn(e, p.foot, p.footDark)
+  const loud = e.layout === 'sale' || e.headline.length < 12
+  const side = r % 3 === 0 || e.layout === 'swiss' ? 'left' : 'center'
+  const glow = e.layout === 'neon' ? `;text-shadow:0 0 .04em #fff,0 0 .18em ${e.palette[2]},0 0 .4em ${e.palette[2]}` : ''
+  const bare = e.headline.replace(/^[\s«»“”"']+|[\s«»“”"']+$/g, '')
+  const words = e.layout === 'quote' ? (LANG === 'paris' ? `« ${bare} »` : `“${bare}”`) : e.headline
+  const head = `font-family:${e.layout === 'quote' ? 'Georgia,serif;font-style:italic' : f};font-weight:${fw};line-height:1.03;letter-spacing:-.01em;color:${ink};text-align:${side}${glow}`
+  const line = `font-family:${f};font-weight:500;line-height:1.2;color:${ink};text-align:${side}`
+  const pic = bx(0, 0, 100, 100, '', `background:url(${p.uri}) center/cover`)
+  const wash = (dir: string, c: string, solid: number): string =>
+    bx(0, 0, 100, 100, '', `background:linear-gradient(${dir},rgba(${c},${WASH}) 0%,rgba(${c},${WASH * 0.85}) ${solid}%,rgba(${c},0) ${solid + WASH_FADE}%)`)
+  if (p.zone === 'left' || (wide && CELL[e.family].w > CELL[e.family].h * 2)) {
+    return pic + wash('90deg', p.ground, 42) +
+      bx(4, 9, 48, e.sub ? 48 : 60, esc(words), head.replace('text-align:center', 'text-align:left'), loud ? 46 : 30) +
+      (e.sub ? bx(4, 58, 48, 15, esc(e.sub), line.replace('text-align:center', 'text-align:left'), 11) : '') +
+      bx(4, 76, 48, 16, esc(e.brand), `font-family:${f};font-weight:700;letter-spacing:.12em;color:${ink}`, 11)
+  }
+  const deep = p.zone === 'topHalf' ? 44 : 33, t0 = p.zone === 'low' ? 58 : 5, subH = e.sub ? 7.5 : 0
+  return pic + wash(p.zone === 'low' ? '0deg' : '180deg', p.ground, p.zone === 'low' ? 40 : deep - 6) + (p.zone === 'low' ? '' : wash('0deg', p.foot, 8)) +
+    bx(7, t0, 86, deep - subH - 4, esc(words), head, loud ? 19 : wide ? 15 : 10.5) +
+    (e.sub ? bx(7, t0 + deep - subH - 3, 86, subH, esc(e.sub), line, wide ? 5 : 3.4) : '') +
+    bx(6, 91, 46, 6, esc(e.brand), `font-family:${f};font-weight:700;letter-spacing:.08em;color:${p.zone === 'low' ? ink : foot}`, wide ? 5 : 3.4) +
+    (e.small ? bx(54, 91, 40, 6, esc(e.small), `font-family:${FONTS.sans};text-align:right;opacity:.9;color:${p.zone === 'low' ? ink : foot}`, wide ? 3.4 : 2.2) : '')
+}
+
 /** ransom-note letters: each its own scrap, face, tilt */
 function ransom(text: string, seed: number): string {
   const faces = ['black', 'didone', 'slab', 'clarendon', 'typewriter', 'futura', 'phosphate', 'cochin']
@@ -88,6 +161,8 @@ function ransom(text: string, seed: number): string {
 function card(e: Entry): string {
   const wide = CELL[e.family].w > CELL[e.family].h
   const f = FONTS[e.font] ?? FONTS.sans
+  const photo = PHOTOS.get(e.id)
+  if (photo && e.family !== 'flyer') return photoCard(e, photo, wide, f)
   const fw = WEIGHT[e.font] ?? 800
   const H = `font-family:${f};font-weight:${fw};`
   const r = hash(e.id)
@@ -358,7 +433,7 @@ const FIT = `(() => {
 })()`
 
 const sets = process.argv.slice(2).filter((a) => !a.startsWith('-'))
-const out = resolve('public/affiches')
+const out = resolve(process.env.AFFICHE_OUT ?? 'public/affiches')
 mkdirSync(out, { recursive: true })
 const browser = await chromium.launch()
 for (const set of sets.length ? sets : ['paris', 'sf']) {
@@ -368,6 +443,7 @@ for (const set of sets.length ? sets : ['paris', 'sf']) {
   const entries = JSON.parse(readFileSync(trial ? resolve(set) : resolve(`src/city/affiches/${set}.json`), 'utf8')) as Entry[]
   const counts = Object.fromEntries(FAMILIES.map((f) => [f, entries.filter((e) => e.family === f).length])) as Record<AfficheFamily, number>
   const { rects, height } = packAffiches(counts)
+  await loadPhotos(entries)
   const pg = await browser.newPage({ viewport: { width: PAGE_W, height } })
   await pg.setContent(page(entries, rects, height))
   await pg.evaluate(() => document.fonts.ready)

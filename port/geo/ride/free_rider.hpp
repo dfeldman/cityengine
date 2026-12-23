@@ -344,6 +344,7 @@ class FreeRider {
     segments(x, z, 45, [&](size_t i, double ax, double az, double bx, double bz) { const size_t ei = edgeOfPoint(c, i); const RideEdge* e = rides.findEdge((Id)c.ids[ei]); if (!e || !e->hasHeights) return; const size_t j = i - c.pOff[ei]; if (j >= e->heights.size()) return; auto off = [&](double px, double pz, double h) { if (!heightAt) return true; const double T = heightAt(px, pz); if (std::fabs(T - h) <= 0.8) return false;
         if (std::fabs(T - h) < MAP_WINS) { const FreeGround g = world.ground(px, pz, T + 0.2); if (g.ok && g.street && !g.deck && std::fabs(g.y - T) < 0.3) return false; }   // the map has a street on the ground just here: the ride graph's own height is off (Taylor Street, 1.5 m at a joint)
         return true; };
+      if (isShaft(e->heights[j - 1], e->heights[j], std::hypot(bx - ax, bz - az))) return;
       if (e->bridge || e->tunnel || e->passage || off(ax, az, e->heights[j - 1]) || off(bx, bz, e->heights[j]) || off((ax + bx) / 2, (az + bz) / 2, (e->heights[j - 1] + e->heights[j]) / 2)) raised.push_back({ax, az, bx, bz, e->heights[j - 1], e->heights[j], std::max(1.0, (std::isfinite(e->width) ? e->width : 2) / 2 + 0.3), e->tunnel || e->passage}); });
   }
   bool onStreet(double px, double pz, double py, double shrink, double widest) const {

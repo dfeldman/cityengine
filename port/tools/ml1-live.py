@@ -20,7 +20,7 @@ MAX_GAMES = 6        # open at once, over all folders
 PORT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); W = os.path.dirname(PORT); KITS = os.path.expanduser('~')
 LIVE_ = f'{PORT}/build/live'; WHERE = f'{LIVE_}/where'
 RENT = open(f'{LIVE_}/rent').read().split() if os.path.exists(f'{LIVE_}/rent') else None   # who@where port
-RENT_GAMES = 4       # its 8 GB of graphics memory hold no more (a game takes 1 to 2); 9 cores, 49 GB
+RENT_GAMES = 5       # its 8 GB of graphics memory hold no more (a game takes 1 to 2); 9 cores, 49 GB
 def goto(far):       # the machine the next commands speak to
     global HOST, PORTNO, MAX_GAMES
     if far: HOST, PORTNO, MAX_GAMES = RENT[0], RENT[1], RENT_GAMES

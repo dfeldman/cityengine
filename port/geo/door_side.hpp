@@ -13,7 +13,7 @@ inline thread_local Side* SIDE = nullptr;
 struct Collect { explicit Collect(Side* s) { SIDE = s; } ~Collect() { SIDE = nullptr; } };
 TUNE(double, DS_KERB, 0.15);        // m: a pavement over the ground
 TUNE(double, DS_PIPE, 0.75); TUNE(double, DS_CELLAR, 0.45); TUNE(double, DS_HATCH, 0.40); TUNE(double, DS_METER, 0.65); TUNE(double, DS_LAMP, 0.30); TUNE(double, DS_POTS, 0.16); TUNE(double, DS_SCRAPER, 0.25); TUNE(double, DS_BOX, 0.60);   // how many fronts have one
-TUNE(double, DS_STOOP_PAVE, 3.3); TUNE(double, DS_STOOP, 1.36); TUNE(double, DS_STEEP, 0.35);   // m: the pavement a flight of steps needs, its landing, how much a front's ground may fall over a door's width
+TUNE(double, DS_STEP_PAVE, 1.7); TUNE(double, DS_STOOP_PAVE, 3.3); TUNE(double, DS_STOOP, 1.36); TUNE(double, DS_STEEP, 0.35);   // m: the pavement a flight of steps needs, its landing, how much a front's ground may fall over a door's width
 inline const std::vector<fine::Tint> PARIS_DOORS{{.075, .15, .12}, {.085, .12, .22}, {.24, .06, .06}, {.21, .13, .07}, {.065, .065, .07}, {.30, .19, .10}, {.19, .24, .28}, {.36, .35, .31}};
 inline const std::vector<fine::Tint> SF_DOORS{{.42, .08, .06}, {.07, .18, .16}, {.08, .11, .24}, {.30, .17, .08}, {.07, .07, .075}, {.70, .67, .58}, {.52, .33, .06}, {.24, .30, .22}};
 inline const std::vector<fine::Tint> BOXES{{.05, .05, .055}, {.45, .07, .05}, {.10, .15, .28}, {.62, .61, .57}, {.12, .20, .13}};
@@ -34,7 +34,10 @@ inline void wall(const WallPlan& w, const FacadePlan& plan, double seed, double 
   // the door: t its middle, hw half its breadth, y its sill
   double t = -1, hw = 0, y = 0, top = 0; bool gate = false; const fine::Tint trim{.62, .60, .55};
   if (w.porte) { t = (w.porte->x0 + w.porte->x1) / 2; hw = (w.porte->x1 - w.porte->x0) / 2; top = w.porte->y1; gate = true; y = foot(t); put(fine::PORTE, t, baseY + .02, .02, one(PARIS_DOORS), trim, top / 2.9, hw / 1.2); }
-  else if (w.door) { t = *w.door; hw = .75; top = std::min(2.65, y1 - 1.0) + .06; y = foot(t); if (top > 1.95 && free_(t, hw)) { if (paris) put(fine::PORTE, t, baseY + .06, .02, one(PARIS_DOORS), trim, (top - .06) / 2.9, hw / 1.2); else put(r() < .45 ? fine::FRONT_DOOR_GLASS : fine::FRONT_DOOR, t, baseY + .06, .02, one(SF_DOORS), trim, (top - .06) / 2.45, hw / .62); } else t = -1; }
+  else if (w.door) { t = *w.door; hw = .75; top = std::min(2.65, y1 - 1.0) + .06; y = foot(t); if (top > 1.95 && free_(t, hw)) { if (paris) put(fine::PORTE, t, baseY + .06, .02, one(PARIS_DOORS), trim, (top - .06) / 2.9, hw / 1.2); else { const int leaf = r() < .45 ? fine::FRONT_DOOR_GLASS : fine::FRONT_DOOR; const fine::Tint paint = one(SF_DOORS); double sill = baseY + .06;
+        // (a house's, not a shop's: two steps up to it, where the pavement and the storey have the room)
+        if ((plan.ground == "garage" || plan.ground == "stoop" || plan.ground == "recessed") && pave >= DS_STEP_PAVE && baseY + y1 - (y + .32) > 2.5) { put(fine::DOOR_STEPS, t, y, .02, {1, 1, 1}, {.44, .43, .40}); sill = y + .32; top = std::min(2.45, baseY + y1 - sill - .25) + .06; y = sill; }
+        put(leaf, t, sill, .02, paint, trim, (top - .06) / 2.45, hw / .62); } } else t = -1; }
   if (t < 0) for (const Cell* c : low) { const std::string& e = c->element; const double m = (c->x0 + c->x1) / 2, cw = c->x1 - c->x0; const bool carriage = e.size() > 9 && e.compare(e.size() - 9, 9, "/carriage") == 0, stoop = !paris && e.size() > 6 && e.compare(e.size() - 6, 6, "/stoop") == 0; if (!(carriage && paris) && !stoop) continue; if (!free_(m, .7) || std::fabs(foot(m - .7) - foot(m + .7)) > DS_STEEP) continue;
       if (carriage) { t = m; hw = std::min(1.3, cw / 2 - .3); top = std::min(y1 - .7, 3.1); gate = hw > .9; y = foot(t); if (hw < .5) { t = -1; continue; } put(fine::PORTE, t, baseY + .02, .03, one(PARIS_DOORS), trim, top / 2.9, hw / 1.2); break; }
       if (pave < DS_STOOP_PAVE || y1 < DS_STOOP + 2.3) continue;

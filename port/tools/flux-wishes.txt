@@ -57,3 +57,203 @@ w bb_beer | 1536x512 | 2 | Very wide billboard artwork: a cold glass of lemonade
 w wp_band | 832x1216 | 2 | Punk concert flyer art, photocopied black and white collage of guitars, lightning and halftone dots on neon paper.
 w wp_abstract | 832x1216 | 2 | Wheat-paste street poster art: bold abstract faces in black brush on yellow paper, wrinkled.
 w wp_wood | 832x1216 | 2 | Letterpress style poster art: large wood-block shapes of a cable car and hills in two overprinted inks.
+
+# street ads (../tools/affiches/render.ts, AFFICHE_PHOTOS=the folder): ad_<id>, one each. The wish says where the picture is plain ("Upper third plain ...", "Left half ...", "Fills the frame"): render.ts reads it here and sets the words there
+w ad_s-brain | 832x1216 | 1 | Studio photo of a grinning middle-aged Samoan man wearing a glossy orange bicycle helmet two sizes too big, cobalt blue backdrop. Upper third plain blue.
+w ad_s-nook | 832x1216 | 1 | Wry editorial photo of a tall woman folded into a tiny mustard-walled room, knees by her ears, tea cup on one knee, olive curtains. Upper third plain wall.
+w ad_e-foghorns | 832x1216 | 1 | Night concert photo, a four-piece rock band in dripping raincoats on a small stage, cyan and magenta light through thick mist. Upper third dark mist.
+w ad_s-gutsy | 832x1216 | 1 | Bright still life of a fizzing amber kombucha bottle bursting open on a mint green table, coral background, frozen splash. Upper third plain.
+w ad_s-starter | 832x1216 | 1 | Warm painterly photo of a huge blistered sourdough loaf wearing a tiny pair of reading glasses, flour in the air, terracotta background. Lower third plain terracotta.
+w ad_e-pitch | 832x1216 | 1 | Lavish theatre poster painting, a fairy queen in a purple forest pointing at a glowing blank screen while a donkey-headed man in a fleece vest listens. Upper third dark violet sky.
+w ad_s-fogline | 832x1216 | 1 | Cut-paper collage, a small smiling cloud wearing a bright orange rain jacket over pale blue hills. Upper third plain pale blue.
+w ad_s-zippy | 832x1216 | 1 | Comic action photo, an unbranded teal kick scooter parked halfway up a tree trunk, leaves falling, cream sky. Upper third plain cream.
+w ad_s-muse | 832x1216 | 1 | Minimal product photo, a plain cheese sandwich on a white pedestal lit like a precious computer, off-white seamless background. Upper third empty.
+w ad_e-founders | 832x1216 | 1 | Dramatic theatre photo, a young man in a hooded sweatshirt weeping into a microphone under a single golden spotlight, deep burgundy curtain. Upper third dark curtain.
+w ad_s-quake | 832x1216 | 1 | Flat midcentury illustration, a crooked navy blue house with every picture tilted, an unbothered grandmother drinking tea at its window, amber sky. Upper third plain amber.
+w ad_s-love | 832x1216 | 1 | Romantic comedy photo, two people in office shirts at a cafe table both staring at paper diaries, one rose between them, pink wall. Upper third plain pink.
+w ad_e-bayhill | 832x1216 | 1 | High contrast graphic print, exhausted cyclists pushing bicycles up an absurdly steep street, black on bright yellow, one red jersey. Upper third plain yellow.
+w ad_s-climb | 832x1216 | 1 | Seventies travel illustration, a tiny climber with ropes hanging from an ordinary steep city sidewalk, peach and plum bands of sky. Upper third plain peach.
+w ad_s-beanery | 832x1216 | 1 | Moody night photo, a barista with raised eyebrow behind a dark counter, pink and cyan neon glow, steam from one tiny cup. Upper third dark.
+w ad_e-barista | 832x1216 | 1 | Engraved opera poster style, a moustached baritone in a baker's apron singing to a steaming milk jug, ivory paper, black and scarlet ink. Upper third plain ivory.
+w ad_s-woof | 832x1216 | 1 | Portrait photo of a serious border collie in a sage green knitted vest seated at a desk behind a full bowl, soft window light. Upper third plain green wall.
+w ad_s-brightline | 832x1216 | 1 | Glossy pop photo, enormous laughing mouth with perfect teeth, pale ice blue background, pink lips. Upper third plain ice blue.
+w ad_e-sourdough | 832x1216 | 1 | Vintage woodcut style, forty tiny bakers climbing a mountain made of bread, brown ink on wheat paper, rust red flags. Upper third plain wheat.
+w ad_s-snooze | 832x1216 | 1 | Dreamlike photo, a woman in a business suit asleep on a floating mattress above lavender clouds at dawn. Upper third plain lavender.
+w ad_s-oak | 832x1216 | 1 | Quiet luxury still life, an old brass key resting on a half avocado, dark green velvet. Upper third plain dark green.
+w ad_s-marine | 832x1216 | 1 | Fashion photo in grey, a perfume bottle of clear glass half lost in rolling sea fog on wet stone. Upper third pale fog.
+w ad_e-quit | 832x1216 | 1 | Quiet painted portrait, a bearded man in a faded button shirt embracing an enormous tomato plant on a balcony, pale green flat background. Upper third plain.
+w ad_s-scoop | 832x1216 | 1 | Bright still life, an ice cream cone topped with a scoop shaped like a grey cloud raining sprinkles, hot pink background. Upper third plain pink.
+w ad_s-spoke | 832x1216 | 1 | Documentary photo, an old mechanic and his teenage granddaughter lifting a bicycle together in a teal workshop, warm lamp. Upper third dark teal wall.
+w ad_s-fiber | 832x1216 | 1 | Long exposure night photo, an orange fox running so fast it becomes a streak of light through a navy forest. Upper third dark navy.
+w ad_s-realty | 832x1216 | 1 | Pastel gouache of a narrow stucco row house almost swallowed by fog, one glowing window, salmon sky. Upper third soft fog.
+w ad_s-ulocked | 832x1216 | 1 | Stark photo, a lone bicycle front wheel locked to a pole, the rest of the bicycle missing, red wall. Upper third plain red.
+w ad_e-ocean | 832x1216 | 1 | Sixties surf poster painting, a guitarist in a thick parka on a foggy beach beside a bonfire, blue waves, yellow disc sun. Upper third plain blue.
+w ad_s-shuttle | 832x1216 | 1 | Cheerful geometric illustration, a round white bus full of nodding passengers with headphones, yellow and navy. Lower third plain yellow.
+w ad_s2-e-comedy | 832x1216 | 1 | Photo, an elderly comedian in a wet yellow oilskin laughing at a microphone, orange bulbs, brick cellar. Upper third dark brick.
+w ad_s2-e-cablerace | 832x1216 | 1 | Fifties poster painting, a woman in a red dress singing from the running board of an old cable car cresting a hill, cream sky. Upper third plain cream.
+w ad_s2-e-bikeswap | 832x1216 | 1 | Overhead photo, neat rows of bicycle bells and saddles laid on mint green cloth, brass and leather. Upper third plain mint.
+w ad_s2-e-crit | 832x1216 | 1 | Blurred speed illustration, five riders of all ages leaning round a corner, a grandmother in front, bright orange ground. Upper third plain orange.
+w ad_s2-e-taco | 832x1216 | 1 | Bold linocut, two taco trucks facing each other like boxers, yellow paper, chilli red and teal ink. Upper third plain yellow.
+w ad_s2-e-gallery | 832x1216 | 1 | Thick oil painting of nothing but fog over a bay, forty greys, a faint bridge tower at the bottom. Upper half empty fog.
+w ad_s2-e-wave | 832x1216 | 1 | Photo, an audience in an old cinema wearing wetsuits with popcorn, blue light on their faces, dark navy above. Upper third dark navy.
+w ad_s2-e-seals | 832x1216 | 1 | Storybook gouache, a sea lion in a bow tie conducting a choir of fishermen on a pier, deep teal evening. Upper third plain teal.
+w ad_s2-e-robotslam | 832x1216 | 1 | Cinematic photo, a rusty friendly tin robot reading from a tiny notebook on a stool, green spotlight, violet dark. Upper third dark.
+w ad_s2-e-night | 832x1216 | 1 | Night market photo, steam over dumpling baskets, paper lanterns in yellow and orange, an old couple cooking together. Upper third dark sky.
+w ad_s2-e-guitar | 832x1216 | 1 | Expressive ink and red wash drawing of three strangers playing one very long guitar. Upper third plain red wash.
+w ad_s2-hero1 | 832x1216 | 1 | Black studio photo, matte electric bicycle with no markings outlined by one thin line of golden light. Upper third black.
+w ad_s2-hero2 | 832x1216 | 1 | Elegant fashion photo, a very pale freckled red-haired man wrapped in a beige wool blanket on a cold beach, holding a small glass bottle. Upper third pale sky.
+w ad_s2-hero3 | 832x1216 | 1 | Clean product photo, a white household robot holding up a tiny shirt with visible disdain, dark blue background, teal light. Upper third dark blue.
+w ad_s2-quote1 | 832x1216 | 1 | Sunny portrait photo, a woman in her thirties proudly flexing one huge calf beside a commuter bicycle, cream garage door. Upper half plain cream.
+w ad_s2-quote2 | 832x1216 | 1 | Pencil and watercolour, two knees with tired little faces looking up at a green hill, pale aqua paper. Upper half plain paper.
+w ad_s2-quote3 | 832x1216 | 1 | Photo, a young Indian woman leaning back happily on a sofa, hands on belly, burrito foil beside her, butter yellow wall. Upper half plain yellow wall.
+w ad_s2-photo1 | 832x1216 | 1 | Comic wildlife photo, an outraged seagull staring at a sandwich armoured in foil, pale blue sky. Upper third plain sky.
+w ad_s2-photo2 | 832x1216 | 1 | Pop still life, a wobbling caramel pudding on a bicycle saddle, orange backdrop, blue shadow. Upper third plain orange.
+w ad_s2-photo3 | 832x1216 | 1 | Baroque still life painting, one slice of avocado toast on a golden throne, dark olive drapery. Upper third dark olive.
+w ad_s2-photo4 | 832x1216 | 1 | Photo, a tattooed old man in a bathrobe inspecting two odd socks in a laundromat, light cyan machines. Upper third plain cyan wall.
+w ad_s2-type1 | 832x1216 | 1 | Flat illustration, a proud driver polishing an empty rectangle of asphalt in the road, pale yellow. Lower third road, upper half plain yellow.
+w ad_s2-type2 | 832x1216 | 1 | Fifties illustration, passengers at a bus stop grown over with ivy and cobwebs while a cyclist rolls past, cream and navy. Upper third plain cream.
+w ad_s2-type3 | 832x1216 | 1 | Slapstick photo, a calm plumber with an umbrella under a fountain of water in a kitchen, blue tiles. Upper half pale wall.
+w ad_s2-min1 | 832x1216 | 1 | Minimal still life, three identical ceramic cups on beige linen, one with a small moss garden in it. Upper half plain beige.
+w ad_s2-min2 | 832x1216 | 1 | Black studio photo, one polished yellow bicycle bell shining like a planet. Upper half black.
+w ad_s2-min3 | 832x1216 | 1 | Isometric painting, an endless wooden stair winding up to one small victorian house on a green hill. Upper third plain pale green.
+w ad_s2-split1 | 832x1216 | 1 | Portrait photo, a dignified fisherman with a hollow bread loaf of soup worn as a hat, pale pink background. Upper third plain pink.
+w ad_s2-split2 | 832x1216 | 1 | Joyful photo, a woman of seventy-four in a flowered dress wobbling on a bicycle, a small boy running behind to hold her, light green lot. Upper third plain sky.
+w ad_s2-split3 | 832x1216 | 1 | Surreal photo, a sheep standing in a narrow storage unit stacked to the roof with lamps and chairs, peach light. Upper third plain peach.
+w ad_p-cadenas | 832x1216 | 1 | Pop illustration, a huge steel padlock with a stubborn face hugging a lamp post, bright yellow. Upper third plain yellow.
+w ad_p-sueur | 832x1216 | 1 | Black and white fashion photo, a sweating handsome man in a cycling cap leaning on a stone stair rail, warm cream tone. Upper third plain cream.
+w ad_p-beurre | 832x1216 | 1 | Belle epoque lithograph style, a plump laughing milkmaid riding a giant slab of butter over wheat fields. Upper third plain cream sky.
+w ad_p-assur | 832x1216 | 1 | Surreal painting, a man in a bowler hat opening an umbrella over a flower pot already falling on it, plum background, amber light. Upper third plain plum.
+w ad_e-balcon | 832x1216 | 1 | Theatre poster gouache, a very tall thin apartment house at night with one lit balcony where a couple argues, plum and gold. Upper third night sky.
+w ad_p-sommeil | 832x1216 | 1 | Colour block photo, a man asleep upright against a bright red door with a pillow and suitcase. Upper third plain yellow wall.
+w ad_e-pave | 832x1216 | 1 | Drawing in brown ink, a string orchestra seated in a cobbled street full of holes, one cellist sinking. Upper third plain cream.
+w ad_p-filant | 832x1216 | 1 | Still life photo, a ripe runny brie on a velvet cushion, small stage lights, blush pink background. Upper third plain blush.
+w ad_e-elegie | 832x1216 | 1 | Painted opera poster, a soprano in a green gown singing alone on an empty underground platform. Upper third dark green vault.
+w ad_p-courrier | 832x1216 | 1 | Sepia photo, a proud pigeon with a tiny leather satchel on a zinc roof, plum dusk. Upper half plain dusk.
+w ad_p-minuscule | 832x1216 | 1 | Architectural paper model, a whole apartment inside a shoebox, a little paper man lying diagonally, ivory background. Upper half plain ivory.
+w ad_e-pigeons | 832x1216 | 1 | Eighteenth century oil portrait of a disdainful pigeon in a lace collar, pale yellow wall. Upper third plain yellow.
+w ad_p-dimanche | 832x1216 | 1 | Night photo, a laughing woman of sixty pouring red wine in a vaulted cellar, pink and cyan light. Upper third dark vault.
+w ad_e-reve | 832x1216 | 1 | Film noir still, a man in a trench coat pushing a bicycle through heavy rain under one street lamp. Upper third black.
+w ad_p-escalier | 832x1216 | 1 | Dynamic photo, a panting man carrying groceries up an endless spiral stair seen from above, blue walls. Upper third plain blue.
+w ad_p-sourire | 832x1216 | 1 | Studio portrait, a severe Parisian waiter permitting half a smile, emerald background. Upper third plain emerald.
+w ad_e-sansfrein | 832x1216 | 1 | Circus lithograph style, a tightrope cyclist with no brakes, feet in the air, dark green and orange. Upper third plain dark green.
+w ad_p-silence | 832x1216 | 1 | Photo, an elegant old banker in a grey suit looking away from the camera, plum wall, one gold key. Upper third plain plum.
+w ad_p-coin | 832x1216 | 1 | Impressionist oil, a man asleep over one tiny coffee cup as seasons change outside the window, peach light. Upper third plain peach.
+w ad_e-fromage | 832x1216 | 1 | Vintage poster painting, a gentleman fainting blissfully before a mountain of cheeses, green vapours, beige. Upper third plain beige.
+w ad_p-rouelibre | 832x1216 | 1 | Photo illustration, a bent bicycle wheel wearing a sticking plaster, hot pink background. Upper third plain pink.
+w ad_p-coeurs | 832x1216 | 1 | Night photo, a couple under one umbrella both holding a paper map the wrong way round, green and orange glow. Upper third dark.
+w ad_e-quartet | 832x1216 | 1 | Jazz photo, a saxophonist sulking beside his instrument in a smoky cellar, orange backlight, cyan rim. Upper third dark smoke.
+w ad_p-majeste | 832x1216 | 1 | Royal oil portrait of a huge white cat on a throne ignoring a silver bowl, cream wall. Upper third plain cream.
+w ad_e-ballet | 832x1216 | 1 | Degas-like pastel, dancers in tutus standing on a pavement with rolled banners, stamping to keep warm. Upper third plain cream.
+w ad_p-tete | 832x1216 | 1 | Studio photo, a boiled egg wearing a minute cycling helmet in an egg cup, pale linen background. Upper third plain linen.
+w ad_e-conciergerie | 832x1216 | 1 | Painting, a choir of concierges of all ages with mops and keys singing on a staircase, deep petrol blue. Upper third plain petrol.
+w ad_e-court | 832x1216 | 1 | Collage, a very small cinema screen and one giant eye, powder pink paper, teal shapes. Upper third plain pink.
+w ad_e-queue | 832x1216 | 1 | Swiss style photo cut-outs, a long line of very different people in black and white against flat cream. Upper half plain cream.
+w ad_p-mauvais | 832x1216 | 1 | Black on black fashion photo, a woman in black, only her glasses catching light. Upper third black.
+w ad_p2-voisin | 832x1216 | 1 | Expressionist gouache, an ear pressed to a wine red wall and an elephant dancing beyond it. Upper third plain wine red.
+w ad_p2-critere | 832x1216 | 1 | Vintage race poster painting, cyclists chasing a rolling giant croissant down a hill, mint sky. Upper third plain mint.
+w ad_p2-bal | 832x1216 | 1 | Painting of two accordions pulling each other apart between furious musicians, navy and gold. Upper third plain navy.
+w ad_p2-parapluie | 832x1216 | 1 | Overhead photo, a crowd of coloured umbrellas dancing in a wet square, one trumpet poking out. Upper third dark wet ground.
+w ad_p2-petits | 832x1216 | 1 | Melancholy botanical watercolour, three drooping house plants in armchairs. Upper third plain pale green.
+w ad_p2-escargots | 832x1216 | 1 | Psychedelic violet poster painting, snails playing electric guitars on a subway stair. Upper third plain violet.
+w ad_p2-eclusier | 832x1216 | 1 | Romantic oil painting, a pale lock keeper with a lantern on a misty canal bridge. Upper third pale mist.
+w ad_p2-ferraille | 832x1216 | 1 | Museum photo, one rusted bicycle hung like a crucial sculpture, petrol blue wall, amber light. Upper third plain petrol.
+w ad_p2-doigts | 832x1216 | 1 | Humorous drawing, a small girl at a grand piano with eleven fingers flying, parents covering ears, indigo. Upper third plain indigo.
+w ad_p2-baguette | 832x1216 | 1 | Vintage illustration, villagers carrying one baguette as long as the street, wheat sky. Upper third plain wheat.
+w ad_p2-tandem | 832x1216 | 1 | Circus poster painting, two moustached acrobats on a tandem on a high wire. Upper third plain cream.
+w ad_p2-roulis | 832x1216 | 1 | Night photo, a jazz quartet under a dripping awning on a barge, yellow bulbs, pink reflections. Upper third dark.
+w ad_p2-sonnette | 832x1216 | 1 | Stage photo, one actor in tails facing a giant brass bicycle bell, pale lilac light. Upper third plain lilac.
+w ad_p2-gateau | 832x1216 | 1 | Extravagant photo, a tower cake with a single slice missing and a guilty hand leaving, pistachio background. Upper third plain pistachio.
+w ad_p2-escargot-express | 832x1216 | 1 | Heroic photo, a snail with a tiny parcel strapped on its shell on a wet road, forest green. Upper third plain green.
+w ad_p2-maison-parapluie | 832x1216 | 1 | Bright studio photo, a man perfectly dry under an umbrella while buckets of water fall round him, green. Upper third plain green.
+w ad_p2-echelle | 832x1216 | 1 | Surreal photo, a ladder leaning against a single cloud, a man in a suit climbing with his briefcase. Upper half plain cream sky.
+w ad_p2-deratizen | 832x1216 | 1 | Children's book illustration, a family of mice in berets carrying suitcases and one cheese. Upper third plain ivory.
+w ad_p2-blanccasse | 832x1216 | 1 | Photo, a painter asleep standing before a half painted wall, white meeting dark green. Upper third plain dark green.
+w ad_p2-horloge | 832x1216 | 1 | Macro photo, a gold watch movement with a sleeping ant on it, near black. Upper half black.
+w ad_p2-muet | 832x1216 | 1 | Macro photo, a golden drop of oil on a chain link, dark blue, orange glint. Upper half dark blue.
+w ad_p2-grain | 832x1216 | 1 | Minimal photo, one coffee bean on a pale blue plate as big as a plaza. Upper half plain pale blue.
+w ad_p2-depanne | 832x1216 | 1 | Photo, a woman in an evening gown sitting on a stair landing playing cards with the locksmith, warm cream wall. Upper third plain wall.
+w ad_p2-pedale | 832x1216 | 1 | Photo, a mechanic in blue overalls truing a wheel with a croissant held in his teeth, green workshop. Upper third dark green.
+w ad_p2-montmartron | 832x1216 | 1 | Car-advert style photo, a plain city bicycle on top of a steep cobbled street at purple dusk. Upper third purple sky.
+w ad_p2-casque | 832x1216 | 1 | Classical marble bust wearing a modern cycling helmet, dark green, pink light. Upper third plain dark green.
+w ad_p2-beret | 832x1216 | 1 | Fashion portrait, an old woman with magnificent wrinkles and an oversized coral beret, midnight blue. Upper third plain midnight blue.
+w ad_p2-q-selle | 832x1216 | 1 | Photo, a blissful man of fifty-four sitting on a bicycle with a saddle as fat as an armchair. Upper half plain cream.
+w ad_p2-q-pente | 832x1216 | 1 | Photo, a woman of sixty-one holding her coffee level on a violently sloping cafe terrace. Upper half pale yellow wall.
+w ad_p2-q-antivol | 832x1216 | 1 | Photo, a bicycle wrapped in absurdly many chains before an open empty doorway, powder pink facade. Upper half plain pink.
+w ad_w-vibe | 1536x512 | 1 | Dreamy photo of an office worker floating on a yellow cloud with eyes shut. Left half plain yellow.
+w ad_w-lake | 1536x512 | 1 | Deep teal illustration, a lifeguard on a tall chair watching over a lake of tiny glowing squares. Left half plain teal.
+w ad_w-ted | 1536x512 | 1 | Photo, two identical confident lawyers in fog, arms folded, yellow light. Left half yellow fog.
+w ad_w-snooze | 1536x512 | 1 | Night blue photo, a bed drifting on a calm sea, one bare foot out of the blanket. Left half dark blue.
+w ad_w-burrito | 1536x512 | 1 | Photo, a proud father cradling a baby-sized foil burrito in a shawl, golden backdrop. Left half plain gold.
+w ad_w-psa | 1536x512 | 1 | Flat illustration, a relaxed cyclist climbing while a red car boils over beside her, pale green. Left half plain green.
+w ad_w-overseer | 1536x512 | 1 | Dark photo, a row of small robots at desks watched by a slightly larger robot, green glow. Left half black.
+w ad_w-kombu | 1536x512 | 1 | Etched illustration, a man in a hammock beside enormous fermenting jars, beige and olive. Left half plain beige.
+w ad_w-quake | 1536x512 | 1 | Photo, a dining table sliding gently across a tilted white room while the family keeps eating. Left half plain white wall.
+w ad_w-nook | 1536x512 | 1 | Photo, a tired man lying under his standing desk, aqua room. Left half plain aqua.
+w ad_w-drip | 1536x512 | 1 | Pop art, one coffee drop falling, a queue of people watching it, peach. Left half plain peach.
+w ad_w2-photo1 | 1536x512 | 1 | Underwater photo, a diver offered a green wrap by an octopus, teal. Left half plain teal water.
+w ad_w2-photo2 | 1536x512 | 1 | Painting, a loaf of bread rising like the moon over foggy rooftops, wheat tones. Left half plain fog.
+w ad_w2-type1 | 1536x512 | 1 | Photo, a robot on a therapist's couch, soft navy room, mint lamp. Left half dark navy.
+w ad_w2-type2 | 1536x512 | 1 | Photo, two stern crows in neckties on a fallen kick scooter, yellow wall. Left half plain yellow.
+w ad_w2-min1 | 1536x512 | 1 | Minimal photo, five white gears that do not touch each other, white ground. Left half white.
+w ad_w2-split1 | 1536x512 | 1 | Illustration, a victorian house lifted into the sky by balloons, tenant waving goodbye, light blue. Left half plain sky.
+w ad_w2-split2 | 1536x512 | 1 | Photo, a black coffee pouring out of a black sky onto a cream town. Left half plain cream.
+w ad_w2-hero1 | 1536x512 | 1 | Dusk photo, a cyclist with a bright lamp mirrored in a car's side window, deep green. Left half dark green.
+w ad_w2-hero2 | 1536x512 | 1 | Travel painting, an old cable car on a crest with the whole bay behind, passengers waving hats. Left half pale sky.
+w ad_w2-quote1 | 1536x512 | 1 | Photo, a young woman weeping with joy over a pistachio cone, cream wall. Left half plain cream.
+w ad_w2-quote2 | 1536x512 | 1 | Photo, a bearded man meditating on a sea wall while a gull flies off with his keys. Left half pale sky.
+w ad_l-bleu | 1216x832 | 1 | Forties travel poster painting, a night train crossing a viaduct towards a turquoise sea, orange sun. Upper third plain cream sky.
+w ad_l-yaourt | 1216x832 | 1 | Farm painting, a cow looking regretfully at one glass yoghurt pot on a table. Upper third plain cream.
+w ad_l-avocat | 1216x832 | 1 | Photo, two lawyers in black robes back to back like duellists, pale yellow. Upper third plain yellow.
+w ad_l-fournil | 1216x832 | 1 | Morning photo, an empty bakery shelf with one crumb and a heartbroken man in pyjamas. Upper third plain pale wall.
+w ad_l-velocite | 1216x832 | 1 | Photo, a red city bicycle leaping over a puddle with no rider, orange backdrop. Upper third plain orange.
+w ad_l-noir | 1216x832 | 1 | White on white photo, white chair, white cat, white wall. Upper half white.
+w ad_l-allo | 1216x832 | 1 | Comic painting, a man shouting into a telephone in a tunnel, his own echo as birds. Upper third plain cream.
+w ad_l-bonsens | 1216x832 | 1 | Watercolour, a doctor cycling away from a crowd of armchairs chasing him. Upper third plain pale yellow.
+w ad_l-mousse | 1216x832 | 1 | Night photo, three glasses of beer from pale to black in a row, frothy, yellow and cyan light. Upper third dark.
+w ad_l-plafond | 1216x832 | 1 | Photo, a man on a ladder looking through a huge hole at his neighbour having breakfast. Upper third pale green ceiling.
+w ad_l2-reveil | 1216x832 | 1 | Pastel painting, an office worker asleep in a deckchair, a cat about to touch his nose. Upper third plain sage.
+w ad_l2-dignite | 1216x832 | 1 | Photo, a dignified gentleman on a bicycle too small for him, chin high, dark green hedge. Upper third plain dark green.
+w ad_l2-seine | 1216x832 | 1 | Vintage illustration, a rowing boat of tourists seen from under water between duck feet. Upper third plain pale green.
+w ad_l2-parapluie-greve | 1216x832 | 1 | Photo, three yellow rubber boots in a puddle, purple background. Upper third plain purple.
+w ad_l2-cafepave | 1216x832 | 1 | Still life photo, a cobblestone cut open to show chocolate cake, cream paper. Upper third plain cream.
+w ad_l2-roue | 1216x832 | 1 | Photo, a workshop where a philosopher-like mechanic contemplates one wheel, green dusk. Upper third dark green.
+w ad_l2-piano | 1216x832 | 1 | Slapstick illustration, two movers and a grand piano wedged in a spiral stair, pink walls. Upper third plain pink.
+w ad_l2-rouedor | 1216x832 | 1 | Black photo, a bicycle wheel with gilded spokes like a jewel. Upper third black.
+w ad_l2-tour | 1216x832 | 1 | Graphic illustration, an old lift cage rising out of the roofs of Paris into a coral sky. Upper third plain coral.
+w ad_l2-beret | 1216x832 | 1 | Photo, a marble statue in a woollen beret in snow, petrol blue evening. Upper third plain blue.
+w ad_l2-q-libre | 1216x832 | 1 | Photo, a radiant woman of fifty-eight riding with arms wide open along a river. Upper half pale sky.
+w ad_l2-q-metro | 1216x832 | 1 | Photo, a woman on a bicycle glancing back at a closed subway entrance, pale blue morning. Upper half plain pale blue.
+w ad_fs-cat | 832x832 | 1 | Amateur snapshot of a grumpy tabby cat on a radiator refusing to look at the camera. Fills the frame.
+w ad_fs-barter | 832x832 | 1 | Photo, one dripping slice of cheese pizza held up in a hand, pale orange ground. Fills the frame.
+w ad_fs-dog | 832x832 | 1 | Photo, a hot dog in a bun rolling down a steep yellow street. Fills the frame.
+w ad_fs-bowl | 832x832 | 1 | Photo, a bagel hung like a doorbell on a light blue door. Fills the frame.
+w ad_fs2-t3 | 832x832 | 1 | Photo, bamboo dumpling baskets stacked on the carrier of a bicycle, steam, pink light. Fills the frame.
+w ad_fs2-t4 | 832x832 | 1 | Photo, a bowl of noodle soup with herbs on a foggy window sill. Fills the frame.
+w ad_fs2-t7 | 832x832 | 1 | Painting, three cats in aprons behind a taco counter. Fills the frame.
+w ad_fs2-t8 | 832x832 | 1 | Photo, a gull with folded wings queueing politely before a sandwich counter. Fills the frame.
+w ad_fs2-g1 | 832x832 | 1 | High contrast photocopy photo, a drenched guitarist wringing out a sock. Fills the frame.
+w ad_fs2-g2 | 832x832 | 1 | High contrast photocopy photo, a drummer playing on a washing machine. Fills the frame.
+w ad_fs2-g3 | 832x832 | 1 | High contrast photocopy photo, a crowd of tuba players in a narrow alley. Fills the frame.
+w ad_fs2-g4 | 832x832 | 1 | High contrast photocopy photo, a singer howling in a cracked bicycle helmet. Fills the frame.
+w ad_fs2-g7 | 832x832 | 1 | High contrast photocopy photo, a tin robot and an old woman poet nose to nose. Fills the frame.
+w ad_fs2-g9 | 832x832 | 1 | High contrast photocopy photo, a dancing crowd in pyjamas with pillows. Fills the frame.
+w ad_fs2-g10 | 832x832 | 1 | High contrast photocopy photo, a sea lion shouting on a rock. Fills the frame.
+w ad_fs2-g13 | 832x832 | 1 | High contrast photocopy photo, a bicycle crank and fists raised. Fills the frame.
+w ad_fs2-l1 | 832x832 | 1 | Amateur snapshot of a tiny brown dog standing heroically on a rock. Fills the frame.
+w ad_fs2-l4 | 832x832 | 1 | Amateur snapshot of an enormous orange cat beside a ball of foil. Fills the frame.
+w ad_fs2-l10 | 832x832 | 1 | Amateur snapshot of a one-eyed seagull with half a sandwich in its beak. Fills the frame.
+w ad_fs2-l2 | 832x832 | 1 | Amateur snapshot of a scratched blue bicycle against a garage. Fills the frame.
+w ad_f-chat | 832x832 | 1 | Amateur snapshot of a haughty black and white cat on a piano. Fills the frame.
+w ad_f-pigeon | 832x832 | 1 | Photo, a kebab in bread glowing under a street lamp at night. Fills the frame.
+w ad_f2-peintre | 832x832 | 1 | Photo, a pizza whose olives and basil make a sad face. Fills the frame.
+w ad_f2-montre | 832x832 | 1 | Photo, a bowl of rice noodles with herbs and spring rolls from above. Fills the frame.
+w ad_f2-echelle | 832x832 | 1 | Photo, golden chickens turning on a spit, warm light. Fills the frame.
+w ad_f2-g1 | 832x832 | 1 | High contrast photocopy photo, a punk biting a croissant. Fills the frame.
+w ad_f2-g3 | 832x832 | 1 | High contrast photocopy photo, a grand old singer covered in pigeons. Fills the frame.
+w ad_f2-g6 | 832x832 | 1 | High contrast photocopy photo, two jazz men looking at an empty drum stool. Fills the frame.
+w ad_f2-g9 | 832x832 | 1 | High contrast photocopy photo, an old couple dancing beside an accordion player. Fills the frame.
+w ad_f2-g14 | 832x832 | 1 | High contrast photocopy photo, rock musicians in helmets leaping. Fills the frame.
+w ad_f2-l9 | 832x832 | 1 | Amateur snapshot of a dachshund posed beside a baguette of the same length. Fills the frame.
+w ad_f2-l5 | 832x832 | 1 | Amateur snapshot of a snail on a doorstep, slightly blurred. Fills the frame.
+w ad_philharmonik | 1216x512 | 1 | Concert season billboard, photo of a wild-haired conductor in full swing lit from below, silver hair flying, orange background, deep blue shadows, painterly. Left half plain orange.
+w ad_l2-pedaler | 1216x832 | 1 | Minimal photo, a tiny cyclist crossing an enormous empty pale grey square, long shadow. Upper half plain pale grey.

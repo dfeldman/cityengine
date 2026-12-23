@@ -26,7 +26,9 @@ const float LR_RUNS = 0.22;         // the long thin runs below it
 const float LR_TOPS = 0.42;         // crust on what lies open to the rain
 const float LR_LAMP_LEAST = 0.22;    // by night: what the lamps do not reach
 const vec3 LR_PANE = vec3(0.110, 0.115, 0.115);   // the mean of a window: glass, joinery, blinds
-const vec3 LR_BLACK = vec3(0.105, 0.098, 0.088);
+const vec3 LR_BLACK = vec3(0.098, 0.070, 0.044);   // the court's dirt is brown
+const float LR_UMBER = 0.62;         // how far the stone browns right under a ledge
+const float LR_WASH = 0.45;          // how pale the rain leaves what lies open
 
 vec3 lr_u = vec3(0.0), lr_v = vec3(0.0); float lr_h = 1.0;   // the module's two ways in the world, metres; the height met (0..1)
 vec2 lr_walk(float layer, vec2 uv, vec2 ux, vec2 uy, vec3 v, vec3 n, float deep, float near_, inout float sun) {
@@ -48,10 +50,11 @@ vec3 lr_weather(vec3 c, float d, float much) {
   float g = dot(c, vec3(0.333)), fine = lmFar(0.25, 0.3, 1.2), a = vnoise(vec2(lP.x * 2.3, lP.y * 0.16 + 3.0)), b = mix(0.5, vnoise(vec2(lP.x * 7.0, lP.y * 0.30)), fine), broad = vnoise(lP / vec2(4.3, 6.1) + 7.0);
   c *= 1.0 + 0.16 * (broad - 0.5) + 0.07 * (vnoise(lP / vec2(0.9, 0.35)) - 0.5) * lmFar(0.5, 0.3, 1.0);
   if (lWall) {
+    c *= mix(vec3(1.0), vec3(0.60, 0.47, 0.34), LR_UMBER * exp(-max(d, 0.0) / 0.55) * (0.6 + 0.8 * a));
     float hang = exp(-max(d, 0.0) / (LR_SOOT_H * (0.35 + 1.3 * a))), soot = hang * smoothstep(0.12, 0.62, 0.6 * a + 0.5 * b), run = exp(-max(d, 0.0) / 4.5) * smoothstep(0.52, 0.86, 0.5 * a + 0.6 * b);
     c = mix(c, LR_BLACK, clamp(LR_SOOT * soot + LR_RUNS * run, 0.0, 0.85) * much); c *= 1.0 + 0.07 * smoothstep(0.55, 0.8, vnoise(vec2(lP.x * 1.1 + 40.0, lP.y * 0.22)));
     if (vDepth < 140.0) { float h_ = vWorld.y - tr_ground(vWorld.xz + lN.xz * 1.2, vWorld.y - 99.0); if (h_ > -1.0) c *= 1.0 - WR_FOOTDIRT * (1.0 - smoothstep(0.0, WR_FOOT_H * (0.5 + 0.9 * vnoise(vec2(lP.x * 1.4, 2.0))), h_)); }
-  } else if (lUp < -0.3) c *= 1.0 - LM_UNDER; else c = mix(c, LR_BLACK * 1.4, LR_TOPS * much * smoothstep(0.25, 0.7, vnoise(lP * 1.3) * 0.6 + b * 0.4));
+  } else if (lUp < -0.3) c *= 1.0 - LM_UNDER; else { c = mix(c, vec3(1.16, 1.10, 1.00) * dot(c, vec3(0.45, 0.40, 0.15)), LR_WASH); c = mix(c, LR_BLACK * 1.4, 0.5 * LR_TOPS * much * smoothstep(0.35, 0.8, vnoise(lP * 1.3) * 0.6 + b * 0.4)); }
   return c;
 }
 void lr_look(vec3 paint, vec3 n, vec3 v, vec3 gx, vec3 gy, vec2 ux, vec2 uy, inout TrMat m, inout vec2 lean) {

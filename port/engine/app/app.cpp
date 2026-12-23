@@ -142,7 +142,7 @@ void setHidden(bool on) { if (on != s.noHud) hudHint(on); s.noHud = on; if (on) 
 /** ride keys: space pauses, + and - change the power, k hides the display */
 void tap(char c) {
   if (!s.rideMode || mapOn()) return; constexpr double POWER_STEP = 25, POWER_MAX = 1000;
-  if (c == '+') s.ride->set_power(std::min(POWER_MAX, s.ride->get_power() + POWER_STEP)); else if (c == '-') s.ride->set_power(std::max(POWER_STEP, s.ride->get_power() - POWER_STEP)); else if (c == 'k') setHidden(!s.noHud);
+  if (c == '+') s.ride->set_power(std::min(POWER_MAX, s.ride->get_power() + POWER_STEP)); else if (c == '-' && backHeld()) return; else if (c == '-') s.ride->set_power(std::max(POWER_STEP, s.ride->get_power() - POWER_STEP)); else if (c == 'k') setHidden(!s.noHud);
   if (c == '+' || c == '-') settings::set("power", s.ride->get_power());
 }
 

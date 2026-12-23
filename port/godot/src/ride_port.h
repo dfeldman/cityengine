@@ -115,7 +115,7 @@ class RidePort : public Node3D {
   bool freeCamera = false;                                // the shell holds the camera
   // free rider: a bike with a body of its own (geo/ride/free_rider.hpp) or, off, the ride on rails; set_view: 0 the rider's eyes, 1 close behind, 2 far behind
   void set_free(bool on); bool get_free() const { return freeOn; } void set_view(int v); int get_view() const { return viewWanted; }
-  void bars(double x); void brake(double x); void hop(bool down); bool picking() const; std::string freeState() const;   // held values: -1..1, 0..1, down or up
+  void bars(double x); void brake(double x); void hop(bool down); void back(bool down); bool standing() const; bool picking() const; std::string freeState() const;   // held values: -1..1, 0..1, down or up
   bool firstPerson = false;                               // game.ts:3170 H: the camera at the rider's eyes, once the body is there to look out of
   void _process(double dt) override;
   void _job();

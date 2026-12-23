@@ -69,6 +69,7 @@
 #include "game/loop.hpp"
 #include "game/deliveries.hpp"
 #include "game/free_glue.hpp"   // free rider
+#include "ride/roof_slabs.hpp"
 #include "game/rating.hpp"
 #include "sim/energy.hpp"
 #include "game/map_graph.hpp"
@@ -360,7 +361,8 @@ struct RidePort::Impl {
       geo::MeshBuilder b; ff::build(b, *kv.second.set, s, want); made++; if (b.indices.empty()) continue; MeshData md = pack(s.style, b); Ref<ArrayMesh> mesh = toMesh(md); mesh->surface_set_material(0, facadeMat(s.style));
       c.mi = memnew(MeshInstance3D); c.mi->set_mesh(mesh); c.mi->set_name("facade_fine"); root->add_child(c.mi); c.tris = (int64_t)b.indices.size() / 3; fineTris += c.tris; most = std::max(most, c.tris);
     }
-    if (made) { fineMade += made; fineMs += nowMs() - t0; } if (made && nowMs() - fineSaid > 2000) { fineSaid = nowMs(); std::fprintf(stderr, "[fine] %lld triangles near, %lld cells made, %.2f ms a cell\n", (long long)fineTris, (long long)fineMade, fineMs / std::max<int64_t>(1, fineMade)); }
+    if (made) { fineMade += made; fineMs += nowMs() - t0; } if (made && nowMs() - fineSaid > 2000) { fineSaid = nowMs(); std::fprintf(stderr, "[fine] %lld triangles near, %lld cells made, %.2f ms a cell\n", (long long)fineTris, (long long)fineMade, fineMs / std::max<int64_t>(1, fineMade)); if (std::getenv("GP_FINELOG")) { std::map<std::string, std::array<int, 5>> n; for (auto& kv : fine) for (size_t i = 0; i < kv.second.cells.size(); i++) if (kv.second.cells[i].lod == 0) for (const auto& e : kv.second.set->cells[i].p) { auto& q = n[kv.second.set->cells[i].style]; q[0] += e.kind == ff::WINDOW; q[1] += e.kind == ff::WINDOW && (e.flags & ff::HOOD); q[2] += e.kind == ff::CONSOLE; q[3] += e.kind == ff::CORNICE; q[4]++; }
+        for (auto& e : n) std::fprintf(stderr, "[fine]   %s: %d windows, %d hoods, %d consoles, %d cornices of %d pieces\n", e.first.c_str(), e.second[0], e.second[1], e.second[2], e.second[3], e.second[4]); } }
   }
   gp::GroundBuilder ground;  // worker
   gp::GroundMats gmats;      // main thread
@@ -858,7 +860,7 @@ geo::trace::TraceGrid* RidePort::trace_grid() const { return I && ready ? I->tra
 static void applyRide(RidePort::Impl& m, RidePort::Impl::RideEvt& e) {
   if (e.drop) { if (m.freeWorld) m.freeWorld->forget(e.key); m.rideCity.forget(e.key); m.filer.unfileTileEdges(e.key); m.rideForgot++; return; }
   if (m.rideCity.has(e.key)) return;
-  if (e.free) { if (!m.freeWorld) { geo::CityData* rc = &m.rideCity; m.freeWorld.reset(new geo::ride::CityFreeWorld([rc](double x, double z) { return rc->heightAt(x, z); })); m.freeWorld->walls(*rc); } e.free->key = e.key; m.freeWorld->add(std::move(e.free)); }   // free rider
+  if (e.free) { if (!m.freeWorld) { geo::CityData* rc = &m.rideCity; m.freeWorld.reset(new geo::ride::CityFreeWorld([rc](double x, double z) { return rc->heightAt(x, z); })); m.freeWorld->walls(*rc); geo::ride::roofSlabs(*m.freeWorld, *rc); } e.free->key = e.key; m.freeWorld->add(std::move(e.free)); }   // free rider
   geo::game::addTileEdges(*m.mapGraph, e.t);
   m.filer.fileTileEdges(e.key, e.t.edges);
   m.rideCity.ingestOne(std::move(e.t), e.tx, e.ty, e.x, e.z, false);
@@ -1892,6 +1894,8 @@ void RidePort::set_free(bool on) {
 void RidePort::set_view(int v) { viewWanted = std::clamp(v, 0, 2); firstPerson = viewWanted == 0; if (I && I->freeRider) I->freeRider->cam.chosen = viewWanted; }
 void RidePort::bars(double x) { if (!I || !I->freeRider) return; barsHeld = I->transit && I->transit->aboard() ? 0 : std::clamp(x, -1.0, 1.0); }
 void RidePort::brake(double x) { if (I && I->freeRider) I->freeRider->brake = std::clamp(x, 0.0, 1.0); }
+void RidePort::back(bool down) { if (I && I->freeRider) I->freeRider->back = down && !(I->transit && I->transit->aboard()); }
+bool RidePort::standing() const { return I && I->freeRider && std::fabs(I->freeRider->v) < geo::ride::BACK_FROM; }
 void RidePort::hop(bool down) { if (I && I->freeRider) I->freeRider->hop = down; }
 // aboard a tram or cable car: its speed, the wait at its stop, and how often the lights ahead were turned for it (scripted checks)
 static std::string tramState(const RidePort::Impl& m) {

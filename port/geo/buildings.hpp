@@ -643,7 +643,7 @@ TUNE(double, BLIND_WALLS, 0.35); TUNE(double, BLIND_LEN, 8); TUNE(double, BLIND_
 constexpr double CORNER_CODE = 100;  // added to uv2.y's integer part
 constexpr double WINDOW_CODE = 256;  // times 1..WINDOW_KINDS, added to the same: one number a window (worked out per pixel from where the window stands, it broke into speckle)
 constexpr uint32_t WINDOW_KINDS = room_slots::FIRST - 1;   // (from FIRST on the number says which room is behind: room_slots.hpp)
-struct WallRole { bool front = false, face = false; bool shutStart = false, shutEnd = false; };
+struct WallRole { bool front = false, face = false; bool shutStart = false, shutEnd = false; bool foot = false; };   // foot (port): the one wall with the house's door
 inline void wall(MeshBuilder& out, const P2& a, const P2& b, const FacadePlan& plan, const AtlasManifest& atlas, double seed, double baseY,
                  std::optional<StreetFacing> street = std::nullopt,
                  /** where a passage goes through this wall: its centre `t` along it, half-width, and the arch's height */
@@ -665,7 +665,7 @@ inline void wall(MeshBuilder& out, const P2& a, const P2& b, const FacadePlan& p
   traceMark(out, "wall");
   Street st;
   if (street) { st.pavement = street->pavement; st.main = street->main; st.alley = street->alley; st.corner = street->corner; }
-  Role prole; prole.front = role.front; prole.face = role.face;
+  Role prole; prole.front = role.front; prole.face = role.face; prole.foot = role.foot;
   // (port) the real shops on this wall (poi_fronts.hpp): a wall that has one looks on a street, whatever the way in front is
   shop_wish::WallWish wish; std::optional<StreetFacing> shopStreet;
   if (plan.shops) {
@@ -860,7 +860,7 @@ inline void wall(MeshBuilder& out, const P2& a, const P2& b, const FacadePlan& p
       if (shut && ((role.shutStart && s.t0 < CORNER_CLEAR) || (role.shutEnd && len - s.t1 < CORNER_CLEAR))) closeFrom(v);
     }
   }
-  if (door_side::SIDE && arches.empty() && (role.front || (street && !street->alley))) door_side::wall(w, plan, seed, a.x, a.z, ux, uz, nx, nz, len, baseY, street && street->pavement ? *street->pavement : 2.0, wallGround);   // (port)
+  if (door_side::SIDE && arches.empty() && (role.front || role.foot || (street && !street->alley))) door_side::wall(w, plan, seed, a.x, a.z, ux, uz, nx, nz, len, baseY, street && street->pavement ? *street->pavement : 2.0, wallGround);   // (port)
   if (w.door && !w.cells.empty()) houseDoor(out, w, plan, seed, at, nx, nz);
   if (wallSink) { recordWall(*wallSink, a, b, len, baseY, plan, w.cells, w.features, runs, arches); wallSink->back().decided = plan.shops != nullptr; wallSink->back().spans = w.spans; wallSink->back().shopY0 = shopY0; wallSink->back().blank = blind; }
 }
@@ -951,8 +951,11 @@ inline std::vector<WallRole> fronts(const Ring& ring, const Streets& streets) {
   for (size_t i : idx) if (len(i) <= 9.5 && len(i) >= 3) { narrow.push_back(i); if (streets[i]) narrowStreet.push_back(i); }
   const long front = anyStreet ? best(narrowStreet) : best(narrow);
   const long longest = best(idx);
+  // (port) the wall with a San Francisco house's door and garage: the front if it looks on a street, else the best wall that does (a front over 9.5 m has no `front`), an alley's only if there is no other
+  std::vector<size_t> open, seen; for (size_t i : idx) if (streets[i] && len(i) >= 3) { seen.push_back(i); if (!streets[i]->alley) open.push_back(i); }
+  const long foot = front >= 0 && streets[(size_t)front] && !streets[(size_t)front]->alley ? front : !open.empty() ? best(open) : !seen.empty() ? best(seen) : front >= 0 ? front : longest;
   std::vector<WallRole> out;
-  for (size_t i : idx) out.push_back({(long)i == front, anyStreet ? streets[i].has_value() : (long)i == longest});
+  for (size_t i : idx) out.push_back({(long)i == front, anyStreet ? streets[i].has_value() : (long)i == longest, false, false, (long)i == foot});
   return out;
 }
 
