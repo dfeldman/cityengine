@@ -791,6 +791,16 @@ struct GroundBuilder {
       } else if (!std::getenv("GP_NODECKS")) for (lmk::Output::Deck& d : lmSide.decks) out.decks.push_back(std::move(d));
       // landmarks.ts:1856 its moving water (water.ts Water.raise parented to the placed model): the three water parts, with the tile it is owned by
       extras.appendLandmarkWater(out, lmSide, m.name);
+      if (!lmSide.shopPanes.empty()) {  // its shop windows: the glass of our own shops (geo/shopfront.hpp), each with a photographed room
+        geo::MeshBuilder b; const geo::shop_interiors::Region R = paris ? geo::shop_interiors::Region::Paris : geo::shop_interiors::Region::Sf;
+        for (const lmk::Output::Pane& q : lmSide.shopPanes) {
+          const uint32_t h = geo::shop_interiors::mix32((uint32_t)(int64_t)std::lround(q.seed * 100)); const int room = geo::shop_interiors::roomOfKind(R, q.kind, h); if (room < 0) continue;
+          const double w = std::hypot(q.b[0] - q.a[0], q.b[2] - q.a[2]), wide = geo::shop_interiors::themedWide(w, {}), rid = (h % 997) / 997.0; const size_t v = b.vertexCount(); const geo::V2 uv{wide, rid};
+          b.quad({geo::V3{q.a[0], q.a[1], q.a[2]}, geo::V3{q.b[0], q.b[1], q.b[2]}, geo::V3{q.b[0], q.b[1] + q.h, q.b[2]}, geo::V3{q.a[0], q.a[1] + q.h, q.a[2]}}, {q.n[0], 0, q.n[1]}, {uv, uv, uv, uv}, geo::V3{0, 0, 0}, 1);
+          for (size_t k = 0; k < 4; k++) { b.colors[(v + k) * 4] = geo::shopfront::PANE_CODE + room; b.colors[(v + k) * 4 + 1] = k == 0 || k == 3 ? -w / 2 : w / 2; b.colors[(v + k) * 4 + 2] = q.a[1] - q.foot + (k < 2 ? 0 : q.h); }
+        }
+        if (!b.indices.empty()) { Part g; g.name = "lmshops:" + m.name; g.mat = "facade:brutalist"; g.pri = 0; g.d = pack(b, false); out.parts.push_back(std::move(g)); need(out, "walls/" + geo::wallPageOf("brutalist"), "/public/facades/walls/" + geo::wallPageOf("brutalist") + ".png"); }
+      }
       // landmarks.ts:1852 its signs (signage.ts sign() -> render/sign-plates.ts): panel and lettering quads through the signs material (signs_port.cpp landmarkSigns)
       if (!lmSide.signs.empty()) { const size_t n0 = out.parts.size(); signs.landmarkSigns(m.name, tx, tz, lmSide, out); if (out.parts.size() > n0) need(out, SignsBuilder::atlasKeyLm(), SignsBuilder::atlasPathLm()); }
       if (!job && !std::getenv("GP_NOLMPLANTS")) for (lmk::Output::Plant& q : lmSide.plants) out.lmPlants.push_back(std::move(q));

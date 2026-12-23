@@ -57,3 +57,5 @@ Tick when seen right in a picture. Pictures: build/live/owner/*.webp (on the Mac
 - [ ] F5 Camera in walls: Geary underpass 37.78501,-122.43147; Palace of Fine Arts 37.80201,-122.44816; also trees and trucks
 - [ ] F6 Mount Sutro 37.75696,-122.45756: torn brown shards in the ground
 - [x] F7 Flat purple/orange lines across roads: no fault, the ribbons of the turn choices (seen in canal-8)
+- [ ] F8 Golden Gate Bridge from the saddle: fine striped shimmer on the roadway, no cars or people, bare deck; Marin's cliffs look like cut steps (bridges, land)
+- [ ] F9 Ocean Beach: the trail across the sand is a dark asphalt line; should be trodden sand (ground)

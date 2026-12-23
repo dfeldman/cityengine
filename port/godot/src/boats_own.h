@@ -35,11 +35,11 @@ struct OwnBoats {
   static constexpr int KINDS = geo::boatfleet::KINDS, LODS = 3;
   struct Lod { Ref<MultiMesh> mm, gm; MultiMeshInstance3D *node = nullptr, *gnode = nullptr; PackedFloat32Array buf; int cap = 0, n = 0, last = 0; };
   struct Kind { Lod lod[LODS]; double L = 1, B = 1, deck = 1, top = 3, mast = 0; } kind[KINDS];
-  Lod water; std::vector<Array> arrays, glass; std::thread th; std::atomic<int> stage{0}; int made = 0; bool up = false; Ref<ShaderMaterial> mat, gmat, wmat; long tris = 0; std::string city;
+  Lod water; std::vector<Array> arrays, glass; std::thread th; std::atomic<int> stage{0}; int made = 0; bool up = false; Ref<ShaderMaterial> mat, gmat, wmat; long tris = 0; std::string city; bool bay = true;   // bay: San Francisco, so the historic ships are built too
   ~OwnBoats() { if (th.joinable()) th.join(); }
   void start() { th = std::thread([this] { for (int k = 0; k < KINDS; k++) for (int l = 0; l < LODS; l++) lay(k, l); for (int q = 0; q < 3; q++) lay(KINDS + q, 1); stage = 1; }); }
   void lay(int k, int l) {
-    const geo::boatfleet::Boat q = k >= KINDS ? geo::boatfleet::speck(k - KINDS) : geo::boatfleet::build(k, LODS - 1 - l); if (!l) { kind[k].L = q.L; kind[k].B = q.B; kind[k].top = q.top; kind[k].mast = q.mastY; }
+    const geo::boatfleet::Boat q = k >= KINDS ? geo::boatfleet::speck(k - KINDS) : (!bay && k >= geo::boatfleet::BALCLUTHA && k <= geo::boatfleet::PAMPANITO) ? geo::boatfleet::build(geo::boatfleet::ROWBOAT, 0) : geo::boatfleet::build(k, LODS - 1 - l); if (!l) { kind[k].L = q.L; kind[k].B = q.B; kind[k].top = q.top; kind[k].mast = q.mastY; }
     const int64_t n = (int64_t)q.v.size(); PackedVector3Array P, N; PackedColorArray C; PackedVector2Array U, U2; P.resize(n); N.resize(n); C.resize(n); U.resize(n); U2.resize(n);
     for (int64_t i = 0; i < n; i++) { const auto& a = q.v[(size_t)i]; const auto c = q.look(a.mat); P.set(i, Vector3(a.p[0], a.p[1], a.p[2])); N.set(i, Vector3(a.n[0], a.n[1], a.n[2])); C.set(i, Color((float)c.mat / 255.f, (float)c.c[0], (float)c.c[1], (float)c.c[2])); U.set(i, Vector2(a.axle[0], a.axle[1])); U2.set(i, Vector2(0, 0)); }
     for (const auto& r : q.runs) for (uint32_t i = r.from; i < r.to; i++) U2.set(i, Vector2(0, (float)r.code));
@@ -70,7 +70,7 @@ struct OwnBoats {
       case bf::ROWBOAT: hull = pick(BRIGHT, 6, 7); shape = 2; house = {.4, .28, .16}; break; case bf::KAYAK: hull = pick(BRIGHT, 6, 7); trim = {.05, .05, .05}; shape = 2; house = hull; break; case bf::FISHER: hull = (h >> 9) % 3 ? std::array<double, 3>{.84, .84, .80} : pick(HULL, 6, 7); trim = hull[0] > .5 ? pick(HULL + 1, 5, 11) : std::array<double, 3>{.88, .87, .82}; shape = 2; house = {.85, .85, .82}; break;
       case bf::TUG: hull = pick(HULL, 7, 7); trim = (h >> 12) % 2 ? std::array<double, 3>{.78, .60, .36} : std::array<double, 3>{.60, .08, .06}; house = {.86, .86, .82}; shape = 1; break; case bf::PUSHER: hull = {.05, .14, .30}; trim = {.86, .86, .82}; house = {.86, .86, .82}; shape = 1; break;
       case bf::VENUE: hull = pick(HULL, 9, 7); shape = 4; house = {.30, .27, .22}; break; case bf::PONTOON: hull = {.16, .22, .26}; trim = {.75, .76, .74}; shape = 4; house = hull; break; case bf::FLOATHOME: hull = pick(HOUSES + 4, 4, 7); trim = {.30, .30, .29}; shape = 4; house = {.36, .26, .17}; break;
-      case bf::HOUSEBOAT: case bf::HOUSEBOAT_B: hull = pick(HOUSES, 9, 7); trim = {.86, .86, .82}; shape = 4; house = hull; break; default: hull = pick(HULL, 9, 7); }
+      case bf::HOUSEBOAT: case bf::HOUSEBOAT_B: hull = pick(HOUSES, 9, 7); trim = {.86, .86, .82}; shape = 4; house = hull; break; case bf::BALCLUTHA: case bf::HERCULES: case bf::PAMPANITO: hull = {.04, .04, .045}; house = {.80, .79, .73}; shape = 1; break; case bf::THAYER: case bf::EUREKA: hull = {.85, .84, .79}; house = hull; shape = 3; break; case bf::ALMA: hull = {.36, .40, .39}; house = {.8, .8, .75}; shape = 1; break; case bf::OBRIEN: hull = {.33, .37, .40}; house = hull; shape = 3; break; default: hull = pick(HULL, 9, 7); }
     return {h, hull, trim, house, shape, sails};
   }
   /** t: the clock; cx, cz, fx, fz: the camera and where it looks (0 0: all round) */

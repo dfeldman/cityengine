@@ -361,19 +361,20 @@ int lmLook(float sid, vec3 paint, bool monument, bool stony, vec3 gx, vec3 gy, i
       if (min(lS.x, lS.y) < LM_PANE_LEAST) { lmMetal(m, lean, gx, gy, paint); return 1; }
       if (abs(lUp) < LM_PANE_LEAN && !lBent) return 2;
       if (lUp > 0.0 && sat < 0.36) { if (L < 0.44) lmSlate(m, lean, gx, gy); else lmZinc(m, lean, gx, gy); return 1; }
-      lmPlaster(m, lean, gx, gy, 0.3); return 1;
+      lmPlaster(m, lean, gx, gy, 0.7); return 1;
     }
     if (lUp > 0.93 && sat < 0.36 && L < 0.42) { lmFlat(m, lean, gx, gy); return 1; }
     if (paint.g > 1.12 * paint.r && paint.b > 0.82 * paint.g && paint.b < 1.12 * paint.g && L > 0.3 && sat > 0.12) { lmCopper(m, lean, gx, gy); return 1; }
-    if (sat < 0.36 && L > 0.42 && cool < 1.03) { if (stony) lmStone(m, lean, gx, gy, L > 0.90 && sat < 0.06 ? 1.0 : 0.0, 1.0); else lmPlaster(m, lean, gx, gy, 0.8); return 1; }
+    if (sat < 0.36 && L > 0.42 && cool < 1.03) { if (stony) lmStone(m, lean, gx, gy, L > 0.90 && sat < 0.06 ? 1.0 : 0.0, 1.0); else if (lUp > 0.93) lmConcrete(m, lean, gx, gy); else lmPlaster(m, lean, gx, gy, 0.8); return 1; }
     if (lUp > 0.2 && sat < 0.36 && L > 0.14) { if (lUp > 0.93) lmConcrete(m, lean, gx, gy); else if (L < 0.44) lmSlate(m, lean, gx, gy); else lmZinc(m, lean, gx, gy); return 1; }
     if (lUp > 0.2 && paint.r > 1.35 * paint.b && paint.g < 0.8 * paint.r && L > 0.2) { lmTile(m, lean, gx, gy); return 1; }
     if (lWall && paint.r > 1.5 * paint.b && paint.g < 0.74 * paint.r && L > 0.2 && L < 0.6 && lS.x > 2.6 && lS.y > 1.2 && sat < 0.75) { lmBrick(m, lean, gx, gy); return 1; }
     if (abs(lUp) < 0.05 && L < 0.13 && sat < 0.6 && min(lS.x, lS.y) > 0.7 && lLand && !lBent) { lmCave(m, lean); return 1; }
-    if (lWall && L < 0.29 && sat < 0.3) { lmPlaster(m, lean, gx, gy, 0.25); return 1; }   // the dark inside an arch or a doorway
+    if (lWall && L < 0.29 && sat < 0.3) { lmPlaster(m, lean, gx, gy, 0.6); return 1; }   // the dark inside an arch or a doorway
     if (L < 0.14) { m.rough = 0.45; lmMetal(m, lean, gx, gy, paint); return 1; }
     if (sat < 0.3) { lmConcrete(m, lean, gx, gy); return 1; }
-    lmPlaster(m, lean, gx, gy, 0.35); return 1;
+    if (lUp > 0.93) { lmFlat(m, lean, gx, gy); return 1; }   // a painted court, a coloured deck
+    lmPlaster(m, lean, gx, gy, 0.8); return 1;
   }
   if (s == 1) { lmStone(m, lean, gx, gy, L > 0.90 && sat < 0.06 ? 1.0 : 0.0, flood > 0.5 ? 1.0 : 1.35); return 1; }   // (a quay's blocks are bigger)
   if (s == 2) { lmBrick(m, lean, gx, gy); return 1; }

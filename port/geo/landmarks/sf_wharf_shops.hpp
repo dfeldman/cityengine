@@ -112,27 +112,40 @@ inline void openWall(MeshBuilder& out, const Edge& e, double y0, double y1, std:
   if (u < ub - 0.01) q4(out, e, {{{u, y0, o}, {ub, y0, o}, {ub, y1, o}, {u, y1, o}}}, n, c, tag);  // :158
 }
 
+// (port) THE GLASS of a shop: a pane with one of the photographed rooms behind it (geo/shop_rooms.hpp), `o` out from the wall line; y0 the pane's foot, floor the shop's
+inline void shopPane(MeshBuilder& out, const Edge& e, double u, double w, double y0, double h, double o, double floor, const std::string& kind, double seed) {
+  const V3 a = on(e, u - w / 2, y0, o), b = on(e, u + w / 2, y0, o);
+  ShopPane p; p.ax = a[0]; p.az = a[2]; p.bx = b[0]; p.bz = b[2]; p.y = a[1]; p.h = h; p.nx = e.nx; p.nz = e.nz; p.foot = a[1] - (y0 - floor); p.kind = kind; p.seed = seed;
+  out.shopPanes.push_back(p);
+}
+/** (port) which room for what the old open bays held: neighbours differ by their seed */
+inline std::string roomOf(const std::string& kind, double seed) {
+  static const std::array<const char*, 5> GOODS_ROOMS{"gifts", "clothes", "store", "gifts", "clothes"}, FOOD{"restaurant", "diner", "restaurant", "italian", "diner"};
+  const size_t k = (size_t)std::fabs(seed) % 5;
+  return kind == "crab" ? "backkitchen" : kind == "bar" ? "bar" : kind == "candy" ? "sweets" : kind == "gallery" ? "gallery" : kind == "goods" ? GOODS_ROOMS[k] : FOOD[k];
+}
+
 // wharf-shops.ts:166 AN OPEN BAY on edge `e`
 inline void openFront(MeshBuilder& out, const Edge& e, double u, double w, double y0, double h, const OpenSpec& sp) {
-  const double d = sp.depth ? *sp.depth : 2.6, seed = sp.seed ? *sp.seed : 0;  // :167
+  const double seed = sp.seed ? *sp.seed : 0;  // :167
   const Rgb back = sp.back ? *sp.back : Rgb{0.52, 0.42, 0.32};  // :168
   const Rgb side{back[0] * 0.8, back[1] * 0.8, back[2] * 0.8};
   const double u0 = u - w / 2, u1 = u + w / 2, y1 = y0 + h;  // :169
-  const double tx = e.tx, tz = e.tz;  // :170
-  q4(out, e, {{{u0, y0, -d}, {u1, y0, -d}, {u1, y1, -d}, {u0, y1, -d}}}, {e.nx, 0, e.nz}, back, WT);  // :171
-  q4(out, e, {{{u0, y0, 0}, {u0, y0, -d}, {u0, y1, -d}, {u0, y1, 0}}}, {tx, 0, tz}, side, WT);  // :172
-  q4(out, e, {{{u1, y0, 0}, {u1, y0, -d}, {u1, y1, -d}, {u1, y1, 0}}}, {-tx, 0, -tz}, side, WT);  // :173
-  q4(out, e, {{{u0, y1, 0}, {u1, y1, 0}, {u1, y1, -d}, {u0, y1, -d}}}, {0, -1, 0}, {0.3, 0.27, 0.24}, WT);  // :174
-  q4(out, e, {{{u0, y0 + 0.02, 0}, {u1, y0 + 0.02, 0}, {u1, y0 + 0.02, -d}, {u0, y0 + 0.02, -d}}}, {0, 1, 0}, {0.45, 0.42, 0.38}, CT);  // :175
-  for (double f : {0.3, 0.75}) slab(out, e, u, -d * f, y1 - 0.06, w - 0.6, 0.05, 0.12, WARM, EMIT);  // :176
-  q4(out, e, {{{u0, y0, -d + 0.01}, {u1, y0, -d + 0.01}, {u1, y0 + 1.0, -d + 0.01}, {u0, y0 + 1.0, -d + 0.01}}}, {e.nx, 0, e.nz}, side, WT);  // :179
-  const double np = jsMax(1, jsMin(4, jsRound(w / 1.6)));  // :180
-  for (int k = 0; k < (int)np; k++) {  // :181
-    const V3 p = on(e, u0 + (w * (k + 0.5)) / np, 0, -d * 0.5);  // :182
-    tube(out, {p[0], y1, p[2]}, {p[0], y1 - 0.55, p[2]}, 0.012, 3, {0.1, 0.1, 0.1}, MT);  // :183
-    prism(out, p[0], p[2], y1 - 0.72, y1 - 0.55, 0.16, 6, WARM, EMIT, 0.05);  // :184
+  // (port) no more boxes for a room: glass with a photographed room behind it. A crab stand stays open to the street, its counter and pots before the kitchen
+  const bool stand = sp.kind == "crab"; const double in = stand ? 1.7 : 0.14;
+  q4(out, e, {{{u0, y0, 0}, {u0, y0, -in}, {u0, y1, -in}, {u0, y1, 0}}}, {e.tx, 0, e.tz}, side, WT);
+  q4(out, e, {{{u1, y0, 0}, {u1, y0, -in}, {u1, y1, -in}, {u1, y1, 0}}}, {-e.tx, 0, -e.tz}, side, WT);
+  q4(out, e, {{{u0, y1, 0}, {u1, y1, 0}, {u1, y1, -in}, {u0, y1, -in}}}, {0, -1, 0}, {0.3, 0.27, 0.24}, WT);
+  q4(out, e, {{{u0, y0 + 0.02, 0}, {u1, y0 + 0.02, 0}, {u1, y0 + 0.02, -in}, {u0, y0 + 0.02, -in}}}, {0, 1, 0}, {0.45, 0.42, 0.38}, CT);
+  shopPane(out, e, u, w, y0, h, -in, y0, roomOf(sp.kind, seed), seed);
+  if (!stand) {   // the frame: a kick board, posts about every 1.5 m, a transom, a door of glass
+    const Rgb fr{0.10, 0.10, 0.11}; const double n = jsMax(1, jsRound(w / 1.5)), door = w > 2.2 ? std::fmod(std::fabs(seed), n) : -1, tr = jsMin(2.25, h - 0.3);
+    for (int k = 0; k <= (int)n; k++) slab(out, e, u0 + w * k / n, -in + 0.04, y0, 0.07, h, 0.08, fr, MT);
+    for (int k = 0; k < (int)n; k++) { const double c = u0 + w * (k + 0.5) / n; slab(out, e, c, -in + 0.03, y0, w / n, k == (int)door ? 0.1 : 0.42, 0.06, fr, MT); if (k == (int)door) slab(out, e, c + w / n / 2 - 0.16, -in + 0.1, y0 + 0.85, 0.03, 0.5, 0.04, {0.75, 0.74, 0.7}, MT); }
+    slab(out, e, u, -in + 0.03, y0 + tr, w, 0.06, 0.06, fr, MT); slab(out, e, u, -in + 0.03, y0 + h - 0.08, w, 0.08, 0.06, fr, MT);
+    return;
   }
-  const Rgb seat = sp.seat ? *sp.seat : Rgb{0.75, 0.12, 0.12};  // :186
+  const double tx = e.tx, tz = e.tz;  // :170
   auto nUnits = [&](double step) -> double { return jsMax(1, jsMin(6, std::floor((w - 0.6) / step))); };  // :187
   const std::string& kind = sp.kind;
   if (kind == "crab") {  // :189
@@ -145,70 +158,10 @@ inline void openFront(MeshBuilder& out, const Edge& e, double u, double w, doubl
     }
     for (double f : {-0.28, 0.28}) {  // :198
       if (w < 2.4 && f > 0) continue;
-      const V3 p = on(e, u + f * w, 0, -d + 0.55);  // :200
+      const V3 p = on(e, u + f * w, 0, -1.25);  // :200
       prism(out, p[0], p[2], y0, y0 + 0.75, 0.32, 10, {0.18, 0.18, 0.19}, MT);  // :201
       prism(out, p[0], p[2], y0 + 0.75, y0 + 1.35, 0.4, 12, STEELC, MT);  // :202
       for (int k = 0; k < 2; k++) lozenge(out, {p[0], y0 + 1.55 + k * 0.3, p[2]}, {tx, 0, tz}, {0, 1, 0}, {e.nx, 0, e.nz}, 0.16 - k * 0.04, 0.11, 0.1, {0.9, 0.92, 0.94}, 0, 8);  // :203
-    }
-    slab(out, e, u, -d + 0.04, y1 - 1.0, jsMin(w - 0.8, 3.2), 0.7, 0.04, {0.1, 0.1, 0.12}, MT);  // :205
-    for (int k = 0; k < 4; k++) slab(out, e, u - jsMin(w - 0.8, 3.2) / 2 + 0.4 + k * (jsMin(w - 0.8, 3.2) - 0.8) / 3, -d + 0.07, y1 - 0.85, 0.5, 0.35, 0.02, goods(seed + k, 4), EMIT);  // :206
-  } else if (kind == "bar") {  // :209
-    slab(out, e, u, -d * 0.45, y0, w - 0.8, 1.05, 0.55, {0.32, 0.2, 0.12}, WT);  // :211
-    slab(out, e, u, -d * 0.45, y0 + 1.05, w - 0.7, 0.05, 0.65, {0.6, 0.6, 0.62}, MT);  // :212
-    const double n = nUnits(0.7);  // :213
-    for (int k = 0; k < (int)n; k++) {  // :214
-      const V3 p = on(e, u - (w - 1.2) / 2 + ((k + 0.5) * (w - 1.2)) / n, 0, -d * 0.45 + 0.65);  // :215
-      prism(out, p[0], p[2], y0, y0 + 0.7, 0.04, 4, {0.2, 0.2, 0.2}, MT);  // :216
-      prism(out, p[0], p[2], y0 + 0.7, y0 + 0.78, 0.2, 8, seat, WT);  // :217
-    }
-    for (int r : {0, 1}) {  // :219
-      slab(out, e, u, -d + 0.2, y0 + 1.4 + r * 0.55, w - 0.8, 0.04, 0.3, {0.4, 0.28, 0.18}, WT);  // :220
-      for (int k = 0; k < nUnits(0.35) * 2 && k < 10; k++) slab(out, e, u - (w - 1.2) / 2 + k * 0.32, -d + 0.2, y0 + 1.44 + r * 0.55, 0.08, 0.28, 0.08, goods(seed + k + r), MT);  // :221
-    }
-  } else if (kind == "tables" || kind == "dining") {  // :225
-    slab(out, e, u, -d + 0.35, y0, w - 0.6, 1.0, 0.5, {0.34, 0.24, 0.16}, WT);  // :227
-    for (double f : {-0.25, 0.25}) {  // :228
-      slab(out, e, u + f * w, -d + 0.03, y0 + 1.45, 0.7, 0.55, 0.04, {0.82, 0.7, 0.4}, WT);  // :229
-      slab(out, e, u + f * w, -d + 0.06, y0 + 1.52, 0.56, 0.41, 0.02, goods(seed + (f > 0 ? 1 : 2)), MT);  // :230
-    }
-    const double n = jsMin(3, nUnits(1.6));  // :232
-    const Rgb cloth = sp.cloth ? *sp.cloth : WHITE;  // :233
-    for (int k = 0; k < (int)n; k++) {  // :234
-      const double tu = u - (w - 0.6) / 2 + ((k + 0.5) * (w - 0.6)) / n;  // :235
-      slab(out, e, tu, -d * 0.45, y0 + 0.72, 0.8, 0.05, 0.8, cloth, WT);  // :236
-      slab(out, e, tu, -d * 0.45, y0, 0.08, 0.72, 0.08, {0.2, 0.2, 0.2}, MT);  // :237
-      for (double s2 : {-1.0, 1.0}) slab(out, e, tu + s2 * 0.55, -d * 0.45, y0, 0.36, 0.45, 0.36, seat, WT);  // :238
-    }
-  } else if (kind == "goods") {  // :241
-    for (int r = 0; r < 3; r++) {  // :243
-      const double n = jsMax(2, jsMin(8, jsRound((w - 0.6) / 0.45)));  // :244
-      for (int k = 0; k < (int)n; k++) slab(out, e, u - (w - 0.6) / 2 + ((k + 0.5) * (w - 0.6)) / n, -d + 0.15, y0 + 0.3 + r * 0.7, (w - 0.6) / n - 0.08, 0.5, 0.2, goods(seed + k + r * 3), MT);  // :245
-    }
-    for (double s2 : {-1.0, 1.0}) for (int r = 0; r < 3; r++) slab(out, e, u + s2 * (w / 2 - 0.15), -d * 0.5, y0 + 0.3 + r * 0.7, 0.2, 0.5, d * 0.7, goods(seed + r + (s2 > 0 ? 4 : 1)), MT);  // :247
-    if (w > 2.2) {  // :248
-      slab(out, e, u, -d * 0.45, y0, jsMin(1.6, w - 1.4), 0.8, 0.7, {0.3, 0.22, 0.16}, WT);  // :249
-      for (int k = 0; k < 3; k++) slab(out, e, u - 0.45 + k * 0.45, -d * 0.45, y0 + 0.8, 0.35, 0.12, 0.5, goods(seed + k + 5), MT);  // :250
-    }
-  } else if (kind == "gallery") {  // :254
-    const double n = jsMax(1, jsMin(4, std::floor((w - 0.6) / 1.3)));  // :257
-    for (int k = 0; k < (int)n; k++) {  // :258
-      const double pu = u - (w - 0.6) / 2 + ((k + 0.5) * (w - 0.6)) / n, ph = 0.9 + 0.3 * std::fmod(seed + k, 2.0);  // :259
-      slab(out, e, pu, -d + 0.05, y0 + 1.1, 0.95, ph, 0.05, {0.62, 0.5, 0.26}, WT);  // :260
-      slab(out, e, pu, -d + 0.08, y0 + 1.16, 0.83, ph - 0.12, 0.02, goods(seed + k * 3), MT);  // :261
-      slab(out, e, pu, -d + 0.35, y0 + 1.25 + ph, 0.4, 0.05, 0.05, WARM, EMIT);  // :262
-    }
-    for (double s2 : {-1.0, 1.0}) slab(out, e, u + s2 * (w / 2 - 0.05), -d * 0.5, y0 + 1.1, 0.04, 0.8, d * 0.45, goods(seed + (s2 > 0 ? 2 : 5)), MT);  // :264
-    slab(out, e, u, -d * 0.5, y0, 0.5, 0.95, 0.5, {0.95, 0.95, 0.93}, CT);  // :265
-    prism(out, on(e, u, 0, -d * 0.5)[0], on(e, u, 0, -d * 0.5)[2], y0 + 0.95, y0 + 1.55, 0.14, 6, {0.45, 0.32, 0.15}, MT, 0.06);  // :266
-  } else if (kind == "candy") {  // :269
-    for (int r = 0; r < 4; r++) {  // :271
-      const double n = jsMax(2, jsMin(9, jsRound((w - 0.6) / 0.4)));  // :272
-      for (int k = 0; k < (int)n; k++) slab(out, e, u - (w - 0.6) / 2 + ((k + 0.5) * (w - 0.6)) / n, -d + 0.15, y0 + 0.25 + r * 0.55, (w - 0.6) / n - 0.06, 0.4, 0.25, goods(seed + k + r * 2, 6), MT);  // :273
-    }
-    for (int k = 0; k < 3; k++) {  // :275
-      const V3 p = on(e, u - w * 0.3 + k * w * 0.3, 0, -d * 0.45);  // :276
-      tube(out, {p[0], y0, p[2]}, {p[0], y0 + 1.5, p[2]}, 0.03, 4, WHITE, MT);  // :277
-      lozenge(out, {p[0], y0 + 1.75, p[2]}, {tx, 0, tz}, {0, 1, 0}, {e.nx, 0, e.nz}, 0.3, 0.3, 0.06, goods(seed + k * 2, 6), MT, 10);  // :278
     }
   }
 }

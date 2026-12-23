@@ -19,6 +19,8 @@ varying vec3 vView;
 varying vec3 vWorld;
 varying float vSurface;
 varying vec2 vUV;
+varying vec3 vPlot;   // a tomb: the place on it, a share of its width, height and depth (cemeteries.hpp proto)
+varying vec3 vPlotSize;   // and those in metres
 uniform vec3 sunDir;
 uniform vec3 sunColour;
 uniform vec3 skyColour;
@@ -729,11 +731,12 @@ void vertex() {
   // 0 for its windows and wheels, which must stay dark whatever colour the car is painted
   // color.a of 0.5 marks a light source — see EMIT in models.ts. Only a full 1.0 means "recolour me".
   float body = step(0.9, color.a); float tombs_ = tomb > 0.5 ? 4.0 * floor(31.99 * fract(sin(dot(floor(world3.xz * 4.0), vec2(12.9898, 78.233))) * 43758.5453)) + 2.0 * (1.0 - body) : 0.0;
-  vColour = vec4(mix(color.rgb, instColor.rgb, instColor.a * body), step(0.4, color.a) * (1.0 - body));
+  vPlot = position; vPlotSize = vec3(length(world0.xyz), length(world1.xyz), length(world2.xyz));
+  vColour = vec4(mix(color.rgb, instColor.rgb, (tomb > 0.5 ? 1.0 : instColor.a) * body), step(0.4, color.a) * (1.0 - body));
   vView = normalize(wp.xyz - eye);
   vDepth = bjs_pos.w;
   vSurface = 0.0;
-  vUV = vec2(0.0) + vec2(tombs_, 0.0);
+  vUV = vec2(0.0) + vec2(tombs_, tomb > 0.5 ? instColor.a - 1.0 : 0.0);
 
   
   POSITION = bjs_pos;
@@ -742,18 +745,38 @@ void vertex() {
 // ---- a cemetery: polished and rough granite, weathered limestone with moss and lichen, slate or zinc on a chapel, rusty iron, gravel ----
 const float TOMB_MOSS = 0.75;      // how much moss on what lies open, and at the foot; how much lichen
 const float TOMB_LICHEN = 0.45;
+// worn capitals cut in a stone, too worn to read: how much of a letter is here. q in letters (x) and lines (y)
+float tombText(vec2 q, float seed, float words) {
+  vec2 c = floor(q), f = fract(q); float len_ = words * (0.45 + 0.55 * hash2(vec2(c.y, seed * 53.0))); if (abs(c.x + 0.5) > len_ || hash2(c + seed * 19.0) < 0.14) return 0.0;
+  f = (f - vec2(0.16, 0.2)) / vec2(0.68, 0.6); if (f.x < 0.0 || f.y < 0.0 || f.x > 1.0 || f.y > 1.0) return 0.0; float h = hash2(c * 1.7 + seed * 91.0), h2 = fract(h * 57.0);
+  float s = step(f.x, 0.2); s = max(s, step(0.8, f.x) * step(0.3, h)); s = max(s, step(0.84, f.y) * step(0.35, h2)); s = max(s, step(f.y, 0.16) * step(0.5, fract(h * 131.0))); return max(s, step(abs(f.y - 0.5), 0.08) * step(0.4, fract(h2 * 13.0)));
+}
+// a chapel's door: cast iron or bronze, a panel below, bars and a cross before the dark above. q 0..1 across and up
+void tombDoor(vec2 q, float s2, inout TrMat m) {
+  vec3 metal = s2 < 0.35 ? vec3(0.13, 0.20, 0.16) : s2 < 0.75 ? vec3(0.035, 0.037, 0.04) : vec3(0.10, 0.055, 0.035); float x = abs(q.x - 0.5), w = fwidth(q.x) + 1e-4, frame = max(step(0.44, x), max(step(q.y, 0.05), step(0.95, q.y))); frame = max(frame, max(step(abs(q.y - 0.38), 0.03), step(x, 0.018)));
+  float bar = 1.0 - smoothstep(0.012, 0.012 + w, abs(fract(q.x * 9.0) - 0.5) / 9.0); bar = max(bar, 1.0 - smoothstep(0.012, 0.018, abs(length((q - vec2(0.5, 0.74)) * vec2(1.0, 1.7)) - 0.24))); bar = max(bar, step(x, 0.045) * step(abs(q.y - 0.72), 0.16)); bar = max(bar, step(x, 0.17) * step(abs(q.y - 0.77), 0.022));
+  float low = step(q.y, 0.38), rim = low * step(abs(max(abs(x - 0.23) / 0.17, abs(q.y - 0.21) / 0.13) - 0.85), 0.09), solid = max(frame, max(bar, low));
+  m.alb = mix(vec3(0.008, 0.009, 0.011), m.alb * 0.35 + metal * (0.75 + 0.5 * rim), solid); m.rough = mix(0.15, 0.5, solid);
+}
 void tombLook(vec3 n, vec3 gx, vec3 gy, inout TrMat m, inout vec3 nb) {
   float code = floor(vUV.x + 0.0001), seed = floor(code / 4.0) / 32.0, s2 = fract(seed * 7.31 + 0.13), kept = step(1.5, mod(code, 4.0)), top = smoothstep(0.35, 0.8, n.y); vec3 p = vColour.rgb; float L = dot(p, vec3(0.3, 0.59, 0.11)), hi = max(p.r, max(p.g, p.b)), blue = p.b / max(p.r, 0.004), near_ = 1.0 - smoothstep(40.0, 110.0, vDepth);
-  vec3 q = vWorld + vec3(seed * 9.0, 0.0, s2 * 9.0);
+  vec3 q = vWorld + vec3(seed * 9.0, 0.0, s2 * 9.0); int what = int(vUV.y + 0.5); vec3 at_ = vPlot * vPlotSize, ln = abs(cross(dFdx(at_), dFdy(at_))); bool front = ln.z > 2.0 * max(ln.x, ln.y) && vPlot.z > 0.0, side_ = max(ln.x, ln.z) > 2.0 * ln.y; float warm = p.r / max(p.g, 0.004);
+  if (what == 0 && kept > 0.5 && L < 0.26) { tr_lay(M_METAL_PAINT, 0.0, 0.6, 0.4, 0.0, seed, q, gx, gy, n, m.alb, nb, m.rough); if (front) tombDoor(vec2(vPlot.x / 0.4 + 0.5, (vPlot.y - 0.08) / 0.47), s2, m); return; }
+  if (warm < 0.9 && blue > 1.0 && L > 0.24) { tr_lay(M_BRONZE, 0.0, 0.8, 0.5, 0.0, seed, q, gx, gy, n, m.alb, nb, m.rough); m.rough = 0.45; m.alb = mix(m.alb, vec3(0.16, 0.30, 0.24), 0.55 * smoothstep(0.35, 0.75, vnoise(vec2((q.x + q.z) * 6.0, q.y * 0.8)))); return; }   // bronze, green where the rain runs
   if (kept > 0.5) {
     if (L < 0.26) { tr_lay(M_METAL_PAINT, 0.0, 0.6, 0.4, 0.0, seed, q, gx, gy, n, m.alb, nb, m.rough); float r = smoothstep(0.62, 0.92, vnoise(q.xy * 5.0 + q.z * 3.0) * 0.6 + vnoise(q.zy * 17.0 + q.x * 9.0) * 0.4 + 0.25 * s2); m.alb = mix(m.alb, vec3(0.12, 0.055, 0.03), r * 0.6); m.rough = mix(0.5, 0.92, r); return; }
     tr_lay(s2 < 0.55 ? M_SLATE_OLD : M_ZINC_OLD, 0.0, 0.9, 0.6, 0.0, seed, q, gx, gy, n, m.alb, nb, m.rough); if (s2 > 0.55) m.rough = 0.5; }
-  else if (blue < 0.885 && L < 0.565 && L > 0.38 && blue > 0.80) { tr_lay(M_GRAVEL, 0.0, 1.0, 1.0, 0.25, seed, q, gx, gy, n, m.alb, nb, m.rough); m.rough = 0.95; m.alb *= 0.85 + 0.3 * vnoise(vWorld.xz * 0.6); return; }
-  else if ((blue > 0.985 && L < 0.66) || (p.r > 1.18 * p.g && L < 0.66) || L < 0.3) {   // granite: most are polished on every side, some only sawn
-    bool gloss = s2 < 0.68; tr_lay(p.r > 1.18 * p.g ? M_GRANITE_PINK : gloss ? M_GRANITE : M_GRANITE_FACE, 0.0, 0.85, gloss ? 0.05 : 0.8, 0.0, seed, q, gx, gy, n, m.alb, nb, m.rough); float dust = top * (0.35 + 0.65 * vnoise(vWorld.xz * 2.3)); m.f0 = 0.05; m.rough = gloss ? mix(0.13, 0.5, dust * 0.7) : 0.78; m.alb = mix(m.alb, vec3(0.20, 0.19, 0.17), 0.22 * dust); m.alb *= 1.0 - 0.25 * smoothstep(0.55, 0.8, vnoise(q.xy * vec2(3.0, 0.5) + q.z * 2.0)); return; }
+  else if (blue < 0.885 && L < 0.565 && L > 0.38 && blue > 0.80 && what == 1 && warm > 1.01 && warm < 1.10) { tr_lay(M_GRAVEL, 0.0, 1.0, 1.0, 0.25, seed, q, gx, gy, n, m.alb, nb, m.rough); m.rough = 0.95; m.alb *= 0.85 + 0.3 * vnoise(vWorld.xz * 0.6); return; }
+  else if ((blue > 0.985 && L < 0.66) || (p.r > 1.12 * p.g && L < 0.66) || L < 0.3) {   // granite: most are polished on every side, some only sawn
+    bool gloss = s2 < 0.68; tr_lay(p.r > 1.12 * p.g ? M_GRANITE_PINK : gloss ? M_GRANITE : M_GRANITE_FACE, 0.0, 0.85, gloss ? 0.05 : 0.8, 0.0, seed, q, gx, gy, n, m.alb, nb, m.rough); float dust = top * (0.35 + 0.65 * vnoise(vWorld.xz * 2.3)); m.f0 = 0.05; m.rough = gloss ? mix(0.13, 0.5, dust * 0.7) : 0.78; m.alb = mix(m.alb, vec3(0.20, 0.19, 0.17), 0.22 * dust); m.alb *= 1.0 - 0.25 * smoothstep(0.55, 0.8, vnoise(q.xy * vec2(3.0, 0.5) + q.z * 2.0)); return; }
   else { bool white = hi > 0.8 && blue > 0.93; tr_lay(white ? M_MARBLE : seed < 0.3 ? M_LIME_CRACK : seed < 0.65 ? M_LIME_WORN : M_LIME_SOOT, 0.0, 0.9, 0.8, 0.0, seed, q, gx, gy, n, m.alb, nb, m.rough); m.rough = white ? 0.6 : 0.9; m.alb *= 1.0 - (white ? 0.15 : 0.40) * smoothstep(0.42, 0.75, vnoise(vec2((q.x + q.z) * 3.1, q.y * 0.45))) * (1.0 - top); if (white) return; }
-  // moss where the rain stays, lichen in small round spots
-  float g = p.g > p.r ? 0.10 : -0.04, wet = vnoise(q.xz * 1.7 + q.y) * 0.55 + vnoise(q.xz * 7.0 + q.y * 5.0) * 0.30 + 0.30 * top + 0.12 * s2 + g, moss = smoothstep(0.66, 0.90, wet) * TOMB_MOSS; if (moss > 0.02) { vec3 a = vec3(0.075, 0.095, 0.03), nn = nb; float r = 0.95; tr_lay(M_MOSS, 0.0, 1.0, 1.0, 0.5, seed, q, gx, gy, n, a, nn, r); m.alb = mix(m.alb, a, moss); nb = normalize(mix(nb, nn, moss)); m.rough = mix(m.rough, 0.95, moss); }
+  if (what == 0 && side_ && kept < 0.5) {   // a chapel is built of blocks
+    vec2 b = vec2(ln.z > ln.x ? at_.x : at_.z, at_.y) / vec2(0.62, 0.31); b.x += 0.5 * mod(floor(b.y), 2.0); vec2 e = min(fract(b), 1.0 - fract(b)) * vec2(0.62, 0.31); m.alb *= mix(1.0, (0.88 + 0.24 * hash2(floor(b) + seed * 30.0)) * mix(0.5, 1.0, smoothstep(0.003, 0.010, min(e.x, e.y))), near_); }
+  float cut = 0.0; if (front && kept < 0.5 && vDepth < 26.0) { if (what == 2 || what == 5) cut = vPlot.y > 0.28 && vPlot.y < 0.84 ? tombText(vec2(at_.x / 0.042, at_.y / 0.075), seed, 0.36 * vPlotSize.x / 0.042) : 0.0; else if (what == 0 && vPlot.y > 0.605 && vPlot.y < 0.66 && abs(vPlot.x) < 0.38) cut = tombText(vec2(at_.x / 0.10, (vPlot.y - 0.605) / 0.055), seed, 0.26 * vPlotSize.x / 0.10); cut *= 1.0 - smoothstep(14.0, 26.0, vDepth); }
+  if (cut > 0.0) m.alb = mix(m.alb, L < 0.42 && what != 0 ? vec3(0.50, 0.34, 0.10) : m.alb * 0.35, cut * 0.85);   // gilt on dark granite, a shadow in pale stone
+  float foot = side_ ? 1.0 - smoothstep(0.02, 0.18 + 0.30 * vnoise(q.xz * 3.0), at_.y) : 0.0; m.alb *= 1.0 - 0.35 * foot;
+  // moss where the rain stays and at the foot, lichen in small round spots
+  float g = p.g > p.r ? 0.10 : -0.04, wet = vnoise(q.xz * 1.7 + q.y) * 0.55 + vnoise(q.xz * 7.0 + q.y * 5.0) * 0.30 + 0.30 * top + 0.12 * s2 + 0.30 * foot + g, moss = smoothstep(0.66, 0.90, wet) * TOMB_MOSS; if (moss > 0.02) { vec3 a = vec3(0.075, 0.095, 0.03), nn = nb; float r = 0.95; tr_lay(M_MOSS, 0.0, 1.0, 1.0, 0.5, seed, q, gx, gy, n, a, nn, r); m.alb = mix(m.alb, a, moss); nb = normalize(mix(nb, nn, moss)); m.rough = mix(m.rough, 0.95, moss); }
   vec2 u = (abs(n.y) > 0.6 ? q.xz : abs(n.x) > abs(n.z) ? q.zy : q.xy) * 9.0, c = floor(u), at = fract(u) - 0.5; float h = hash2(c + seed * 40.0), rad = 0.16 + 0.28 * fract(h * 31.0), spot = step(0.72, h) * (1.0 - smoothstep(rad * 0.75, rad, length(at + 0.25 * (vnoise(u * 3.0) - 0.5)))); m.alb = mix(m.alb, fract(h * 97.0) < 0.35 ? vec3(0.42, 0.24, 0.05) : vec3(0.42, 0.43, 0.36), spot * TOMB_LICHEN * near_ * (1.0 - moss));
 }
 void fragment() {

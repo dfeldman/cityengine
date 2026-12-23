@@ -79,6 +79,8 @@ struct SignSpec {
 struct PlacedSign { SignSpec spec; double x = 0, y = 0, z = 0, heading = 0; };
 /** buildings.ts:109 plants entry: a library plant the landmark places itself, in its own frame (render/plants.ts addPlants); `dy` undefined unless a bed sits off the raw slope */
 struct PlantReq { double x = 0, z = 0; std::string species; double h = 0, spin = 0; bool hasDy = false; double dy = 0; };
+/** (port) a shop window of a landmark: the pane a -> b along the wall at the foot y, h high, facing (nx, nz); `kind`: the room behind it (shop_rooms.hpp). Drawn by ground_port.h with the shops' own glass */
+struct ShopPane { double ax = 0, az = 0, bx = 0, bz = 0, y = 0, h = 0, nx = 0, nz = 0, foot = 0; std::string kind; double seed = 0; };
 struct Rotor;  // buildings.ts:80 a turning part (render/rotors.ts); defined after MeshBuilder, which it holds
 
 struct MeshBuilder {
@@ -89,6 +91,7 @@ struct MeshBuilder {
   std::vector<DeckReq> decks;  // buildings.ts:98 raised decks the city plants (render/plants.ts); not geometry
   std::vector<water::Feature> water;  // buildings.ts:82 moving water (render/water.ts), the model's frame; not geometry
   std::vector<PlacedSign> signs;  // buildings.ts:65 the signs the model asked for (landmarks/signage.ts sign()), in the model's local frame; not geometry
+  std::vector<ShopPane> shopPanes;  // (port) not geometry
   std::vector<PlantReq> plants;  // buildings.ts:109 single library plants the landmark places (render/plants.ts addPlants); not geometry
   /** the weathering channel (buildings.ts:99 uvs2): per vertex the building's foot and seed; written by buildBuilding, padded with NO_FOOT */
   std::vector<double> uvs2;

@@ -8,7 +8,7 @@
 import difflib, json, os, re, subprocess, sys, tempfile, textwrap, unicodedata
 DIFF_GAIN, SEEN = 8, 10          # the difference picture is this much stronger; a pixel counts as changed from this much (of 255)
 CITY = {'paris': 'paris-centre', 'san-francisco': 'san-francisco'}
-BOATS = 'peniche peniche_b luxemotor workbarge tripboat riverbus sloop ketch sloop_berth ferry motoryacht speedboat cruiser police rowboat kayak fisher tug pusher venue floathome houseboat houseboat_b pontoon'.split()
+BOATS = 'peniche peniche_b luxemotor workbarge tripboat riverbus sloop ketch sloop_berth ferry motoryacht speedboat cruiser police rowboat kayak fisher tug pusher venue floathome houseboat houseboat_b pontoon balclutha thayer alma hercules eureka obrien pampanito'.split()
 plain = lambda s: re.sub(r'[^\w]|_', '', s.lower())
 def landmarks(W, region):
     out = []

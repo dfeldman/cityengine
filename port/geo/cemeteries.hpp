@@ -143,6 +143,8 @@ inline MeshBuilder proto(int p) {
       o.quad({{{0.5 + ov, r, -0.55}, {0, ridge, -0.55}, {0, ridge, 0.55}, {0.5 + ov, r, 0.55}}}, {0.7, 0.7, 0}, UV, SLATE, KEEP);
       for (double s : {1.0, -1.0}) o.quad({{{-0.5, r, s * 0.5}, {0.5, r, s * 0.5}, {0, ridge, s * 0.5}, {0, ridge, s * 0.5}}}, {0, 0, s}, UV, W, RECOLOUR);
       cbox(o, -0.2, 0.2, 0.08, 0.55, 0.5, 0.515, IRON, KEEP);
+      for (double s : {-1.0, 1.0}) { cbox(o, s * 0.46 - 0.06, s * 0.46 + 0.06, 0.08, 0.66, 0.5, 0.535, W, RECOLOUR, false); cbox(o, s * 0.225 - 0.025, s * 0.225 + 0.025, 0.08, 0.55, 0.5, 0.54, W, RECOLOUR, false); }   // corner pilasters, the door's jambs
+      cbox(o, -0.27, 0.27, 0.55, 0.6, 0.5, 0.56, W, RECOLOUR); cbox(o, -0.55, 0.55, 0.665, 0.72, -0.545, 0.56, W, RECOLOUR); cbox(o, -0.3, 0.3, SINK, 0.045, 0.53, 0.66, W, RECOLOUR);   // lintel, cornice, step
       cbox(o, -0.025, 0.025, ridge - 0.02, ridge + 0.2, 0.47, 0.53, W, RECOLOUR);
       cbox(o, -0.08, 0.08, ridge + 0.1, ridge + 0.14, 0.47, 0.53, W, RECOLOUR);
       break;

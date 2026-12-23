@@ -121,7 +121,7 @@ template <class EdgePtrs> inline StreetIndex shopStreets(const EdgePtrs& edges) 
 
 /** each place to the nearest street-facing edge of a building, on the side its address street is. `own`: the buildings asked about; `buildings`, `edges`: the 3x3 tiles' */
 inline Tile decide(const pois::Index& places, const std::vector<const PackedBuilding*>& buildings, const OpenFront& open, const Palettes& palettes,
-                   const std::function<bool(const PackedBuilding&)>& own) {
+                   const std::function<bool(const PackedBuilding&)>& own, const std::function<bool(double, double)>& taken = {}) {   // taken: inside a hand-made landmark, which has that shop itself (landmark_shops.hpp)
   struct Edge { XZ a, b; double nx, nz; };
   struct Side { const PackedBuilding* b; std::vector<Edge> edges; double x0, z0, x1, z1; };
   std::vector<const PackedBuilding*> sorted = buildings;
@@ -153,6 +153,7 @@ inline Tile decide(const pois::Index& places, const std::vector<const PackedBuil
     out.push_back(std::move(t)); sides.push_back(std::move(f));
   }
   for (const pois::Poi* p : around) {
+    if (taken && taken(p->x, p->z)) continue;
     const double max = K.max(p->source);
     double best = 1e18; int at = -1; Want w{p, 0, 0, 0, 0};
     for (size_t i = 0; i < sides.size(); i++) {
@@ -188,6 +189,7 @@ struct Decider {
   const pois::Index* places = nullptr;
   bool paris = false;
   Palettes palettes;
+  std::function<bool(double, double)> taken;   // (decide)
   void init(const pois::Index& ix, bool french, const Palettes& pal) {
     places = &ix; paris = french; palettes = pal; walked.clear();
     if (french) for (const auto& kv : ix.tiles) for (const pois::Poi& p : kv.second) if (p.source == 5) walked.insert(cellOf(p.x, p.z));
@@ -201,7 +203,7 @@ struct Decider {
   std::shared_ptr<const Tile> make(const std::string& key, const std::vector<const PackedBuilding*>& near, const std::vector<PackedEdge>& edges, const std::function<bool(const PackedBuilding&)>& own) {
     std::vector<const PackedEdge*> ep; std::set<double> seen; for (const PackedEdge& e : edges) if (seen.insert(e.id).second) ep.push_back(&e);
     const StreetIndex streets = shopStreets(ep); const OpenFront open(streets, near);
-    auto t = std::make_shared<const Tile>(decide(*places, near, open, palettes, own));
+    auto t = std::make_shared<const Tile>(decide(*places, near, open, palettes, own, taken));
     std::lock_guard<std::mutex> g(mu);
     if (!kept.count(key)) order.push_back(key);
     kept[key] = t;

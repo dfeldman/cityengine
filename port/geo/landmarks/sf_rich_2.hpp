@@ -7,7 +7,7 @@
 
 namespace geo {
 namespace sfrich2 {
-using namespace rich1; using sfrich1::fluted; using sfrich1::Columns; using sfrich1::disc; using sfrich1::urn; using sfrich1::relief;
+using namespace rich1; using rich1::turned; using sfrich1::fluted; using sfrich1::Columns; using sfrich1::disc; using sfrich1::urn; using sfrich1::relief;
 using sfrich1::pf::ST; using sfrich1::pf::TR; using sfrich1::pf::CP;
 
 TUNE(double, COL_R, 0.76);        // a peristyle column's radius at the foot, m

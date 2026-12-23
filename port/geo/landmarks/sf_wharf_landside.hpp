@@ -258,7 +258,6 @@ inline void bulbRow(MeshBuilder& out, const V3& p0, const V3& p1, double step, d
 // wharf-landside.ts:316 one shop on edge `e`, centred `u`, `w` wide, its floor at `y`, its front `H` tall to the top of its sign
 inline void loudShop(MeshBuilder& out, const Edge& e, double u, double w, double y, double H, const Shop& s, int seed = 0) {
   const Rgb frame = s.frame ? *s.frame : Rgb{0.1, 0.1, 0.11}, ink = s.ink ? *s.ink : WHITE;  // :317 (ink: signs only, kept for blade/awning colours below)
-  const Rgb gl{0.22, 0.25, 0.27};  // :318
   const double sy = y + H - 0.95;  // :319
   if (s.open) {  // :320
     { sf_wharf_shops_ts::OpenSpec sp; sp.kind = "goods"; sp.seed = seed; sp.depth = 2.8; sp.back = Rgb{0.86, 0.84, 0.8}; sf_wharf_shops_ts::openFront(out, e, u, w - 0.3, y, sy - y - 0.05, sp); }  // :323
@@ -267,19 +266,14 @@ inline void loudShop(MeshBuilder& out, const Edge& e, double u, double w, double
     slab(out, e, u, 0.12, sy - 0.3, w - 0.4, 0.16, 0.16, {0.36, 0.36, 0.38}, MT);  // :326
   } else {
     slab(out, e, u, 0.04, y, w - 0.2, 0.45, 0.1, frame, MT);  // :329
-    panel(out, e, u, 0.05, y + 0.45, w - 0.3, sy - y - 0.55, gl, GT);  // :330
+    sf_wharf_shops_ts::shopPane(out, e, u, w - 0.3, y + 0.45, sy - y - 0.55, 0.095, y, sf_wharf_shops_ts::roomOf("goods", seed), seed);  // (port) :330
     for (double k : {-0.5, 0.5}) slab(out, e, u + k * (w - 0.3), 0.08, y, 0.12, sy - y - 0.05, 0.08, frame, MT);  // :331
     const double mid = jsMax(1, jsRound(w / 2.4));  // :332
     for (int k = 1; k < (int)mid; k++) panel(out, e, u - (w - 0.3) / 2 + (k * (w - 0.3)) / mid, 0.08, y + 0.45, 0.07, sy - y - 0.5, frame, MT);  // :333
     slab(out, e, u, 0.08, sy - 0.12, w - 0.3, 0.1, 0.08, frame, MT);  // :334
     const double du = u + ((seed % 2) ? 1 : -1) * jsMax(0, w / 2 - 1.0);  // :335
-    slab(out, e, du, 0.06, y, 1.0, 2.25, 0.05, {0.14, 0.15, 0.16}, MT);  // :336
+    for (double k : {-0.5, 0.5}) slab(out, e, du + k, 0.1, y, 0.07, 2.25, 0.06, frame, MT);  // (port) a glass door :336
     panel(out, e, u, 0.07, sy - 0.32, w - 0.5, 0.06, WARM, EMIT);  // :337
-    for (int r = 0; r < 2; r++) for (int k = 0; k < (int)std::floor((w - 1.6) / 0.6); k++) {  // :339
-      const double uu = u - (w - 1.6) / 2 + 0.3 + k * 0.6;  // :340
-      if (std::fabs(uu - du) < 0.7) continue;  // :341
-      panel(out, e, uu, 0.075, y + 0.6 + r * 0.75, 0.42, 0.5, TEE()[(k + r * 3 + seed) % 8], MT);  // :342
-    }
   }
   const double bw = w - 0.3, tw = w - 0.9;  // :345
   const std::string face = s.face.empty() ? std::string("grotesque") : s.face;  // :346

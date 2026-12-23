@@ -3,6 +3,7 @@
 #include <map>
 #include "ground_port.h"  // first: the geo headers behind it (see layers_port.cpp)
 #include "signs_port.h"
+#include "../../geo/landmark_shops.hpp"
 #include "letters_port.h"
 #include "quality.h"
 #include "landmarks_port.h"
@@ -52,6 +53,7 @@ struct SignsBuilder::Impl {
   geo::letters::Glyphs glyphs, glyphsLm, glyphsShop;  // glyphsLm: the landmark signs' page (glyphs-lm.json)
   std::atomic<long> nLmSigns{0}, nLmQuads{0}, nLmSkipped{0};
   std::vector<sg::Destination> destinations;
+  std::set<double> noSign;  // geo/landmark_shops.hpp
   std::vector<std::vector<geo::XZ>> districts;
   geo::ParkStyle parkStyle;
   std::mutex parkMu; std::map<std::string, geo::park::Mask> parkMasks;
@@ -84,7 +86,7 @@ struct SignsBuilder::Impl {
     return false;
   }
   void makeSigns(const std::vector<sg::SignedJunction>& junctions) {
-    signs.reset(new sg::Signs(cityId, reg, junctions, {}, [this](double x, double z) { return inPark(x, z); }, [this](double x, double z) { return inChinatown(x, z); }, TILE));
+    signs.reset(new sg::Signs(cityId, reg, junctions, noSign, [this](double x, double z) { return inPark(x, z); }, [this](double x, double z) { return inChinatown(x, z); }, TILE));
     signs->destinations = destinations;
   }
 };
@@ -112,6 +114,8 @@ void SignsBuilder::init(const geo::CityData& cd, geo::City& city, const std::str
     if (m.debug) std::fprintf(stderr, "[signs] %zu real places (assets/poi, else pois.bin)\n", m.places.count);
   }
   m.fronts.init(m.places, m.reg.roadPaint == "paris", m.reg.palettes);
+  m.fronts.taken = [&cd](double x, double z) { return geo::landmark_shops::inLandmark(cd, x, z); };
+  m.noSign = geo::landmark_shops::noSign(geo::landmarkManifest(root + "/public/landmarks", m.cityId, cd.regionId));
   if (!gq::cfg().shopSigns || envOn("GP_NOSIGNS")) return;  // game.ts:1266 off 'signs'
   try {
     const geo::Json g = geo::Json::parse(geo::cityReadFile(root + "/port/assets/signs/glyphs.json"));

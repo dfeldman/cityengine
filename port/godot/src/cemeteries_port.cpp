@@ -134,7 +134,7 @@ void CemeteriesBuilder::tile(const std::string& key, int tx, int tz, TileGround&
       // Babylon RotY(h) in the TS frame: local +x -> (cos h, 0, -sin h), local +z (the plot's face) -> (sin h, 0, cos h); Scale first
       const Basis b(Vector3((float)(c * q.sx), 0, (float)(-s * q.sx)), Vector3(0, (float)q.sy, 0), Vector3((float)(s * q.sz), 0, (float)(c * q.sz)));
       pt.mm->set_instance_transform((int32_t)i, Transform3D(b, Vector3((float)q.x, (float)y, (float)q.z)));
-      pt.mm->set_instance_custom_data((int32_t)i, Color((float)q.c[0], (float)q.c[1], (float)q.c[2], 1.0f));
+      pt.mm->set_instance_custom_data((int32_t)i, Color((float)q.c[0], (float)q.c[1], (float)q.c[2], 1.0f + (float)p));   // over 1: which kind of stone it is (shaders/cartoon-material.gdshaderinc tombLook)
     }
     total += (long)v.size();
     out.parts.push_back(std::move(pt));

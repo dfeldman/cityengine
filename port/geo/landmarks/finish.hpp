@@ -29,7 +29,13 @@ inline const std::unordered_map<std::string, std::vector<FinishRow>>& finishTabl
     {"pantheonFull", {{{0.56, 0.6, 0.61}, "metal"}}},
     {"pompidou", {{{0.46, 0.55, 0.62}, "glass", 0.62}, {{0.93, 0.93, 0.92}, "metal"}, {{0.78, 0.79, 0.8}, "metal"}, {{0.72, 0.8, 0.84}, "glass"}, {{0.78, 0.14, 0.1}, "metal"}}},
     {"eiffelTowerFull", {{{0.34, 0.27, 0.205}, "metal"}, {{0.27, 0.215, 0.165}, "metal"}}},
+    {"leLargeMain", {{{0.175, 0.147, 0.132}, "metal"}}},
+    {"superItalie", {{hex("#3a3a39"), "glass"}}},
+    {"stMicroMontrouge", {{{0.24, 0.37, 0.53}, "glass"}, {{0.14, 0.21, 0.29}, "glass"}}},
+    {"grandsMoulins", {{{0.15, 0.13, 0.12}, "metal"}}},
+    {"palaisFemme", {{{0.80, 0.69, 0.48}, "brick"}}},
     // San Francisco
+    {"oneMaritimePlaza", {{{0.16, 0.14, 0.12}, "metal"}}},
     {"cityHall", {{{0.82, 0.81, 0.78}, "", 0.86}, {{0.88, 0.87, 0.84}, "", 0.84}, {{0.5, 0.55, 0.62}, "metal", 0.8}, {{0.38, 0.42, 0.48}, "metal", 0.85}}},
     {"transamericaPyramid", {{{0.9, 0.89, 0.86}, "concrete"}, {{0.72, 0.71, 0.69}, "concrete"}, {{0.22, 0.25, 0.3}, "glass"}}},
     {"salesforceTower", {{{0.5, 0.62, 0.74}, "glass"}, {{0.62, 0.72, 0.8}, "glass"}, {{0.62, 0.68, 0.76}, "glass"}, {{0.86, 0.88, 0.9}, "metal"}, {{0.74, 0.8, 0.86}, "metal", 0.95}}},
@@ -55,7 +61,7 @@ inline const std::unordered_map<std::string, FinishGroup>& finishGroups() {
       "damiersAnjou", "damiersChampagne", "citeMusique", "lesFrigos", "keiko", "passyKennedy", "malakoffSlab", "halleAuxFarines", "aubervilliersShed", "halleFreyssinet", "gareMontparnasse", "hennebique", "basiliqueSainteJeanneDArc", "fondationLouisVuitton", "citeDeLaMode",
       "parcDesPrinces", "parc55", "hiltonUnionSquare", "operaPlazaBlock", "municipalPier", "transbayBusRampBridge", "sutroParapet", "torpedoAssembly_YBI", "ucsfMissionBayHospital"});
     // render and stucco: music halls, the mosque, the Moderne
-    put({"stucco", "", ""}, {"grandeMosquee", "moulinRouge", "cigale", "louxor", "grandRex", "bataclan", "casinoParis", "foliesBergere", "paquebot", "grandsMoulins", "galileoHigh", "santaRosa", "portalsOfThePast"});
+    put({"stucco", "", ""}, {"grandeMosquee", "moulinRouge", "cigale", "louxor", "grandRex", "bataclan", "casinoParis", "foliesBergere", "paquebot", "grandsMoulins", "galileoHigh", "santaRosa", "portalsOfThePast", "clarionAlley", "balmyAlley", "womensBuilding"});
     // glass towers and halls: the dark bands are coated glass, the pale ones their metal
     put({"metal", "metal", "glass"}, {"millenniumTower", "mosconeWest", "theLink", "cbx", "majunga", "bnfTower", "lumiereBercy", "boatWings", "tribunal", "franceTelevisions"});
     // painted or bare metal: masts, ships, sheds, enamelled panels
@@ -70,10 +76,11 @@ inline const std::unordered_map<std::string, FinishGroup>& finishGroups() {
 }
 TUNE(double, FINISH_ROOF, 0.70); TUNE(double, FINISH_ROOF_SAT, 0.13);   // a level grey face duller than this is a roof's gravel or a deck, not cut stone
 /** the material of an untagged face, where the shader's guess (landmark-surface.gdshaderinc lmLook, s == 0) would be wrong; "" = the guess stands */
-inline const char* finishOf(const FinishGroup* g, double r, double gr, double b, double up) {
+inline const char* finishOf(const FinishGroup* g, double r, double gr, double b, double up, bool bricks = false, bool paint = false) {
   const double hi = std::max({r, gr, b}), lo = std::min({r, gr, b}), sat = (hi - lo) / std::max(hi, 0.01), L = 0.3 * r + 0.59 * gr + 0.11 * b, cool = b / std::max(r, 0.004), a = std::fabs(up);
   if (r > 0.6 && b < 0.45 * r && gr > 0.66 * r && gr < 0.86 * r) return "";   // gilding
-  if (gr > 0.14 && gr < 0.55 && r > 0.5 * gr && r < 0.8 * gr && b < 0.66 * gr && sat > 0.38 && a < 0.8) return "foliage";   // hedges, climbers, banks; the level ones are lawn (cartoon-material-static.gdshaderinc `turf`)
+  if (gr > 0.14 && gr < 0.55 && r > 0.5 * gr && r < 0.8 * gr && b < 0.66 * gr && sat > 0.38 && (a < 0.8 || gr < 0.24)) return "foliage";   // hedges, climbers, banks; the level ones are lawn (cartoon-material-static.gdshaderinc `turf`)
+  if (up > 0.93 && L >= FINISH_ROOF && sat < 0.36 && g && std::string(g->wall) == "ashlar") return "ashlar";   // a cut stone house's ledges and terraces
   if (up > 0.93) return sat < FINISH_ROOF_SAT && L > 0.42 && L < FINISH_ROOF && cool < 1.03 ? "concrete" : "";
   if (a > 0.7) return "";
   if (cool > 1.03 && sat < 0.5 && gr > 0.92 * r) {
@@ -83,6 +90,9 @@ inline const char* finishOf(const FinishGroup* g, double r, double gr, double b,
     return L < 0.34 ? "" : cool > 1.12 && L < 0.9 && a < 0.35 ? "glass" : "metal";   // pale blue-grey is never bare concrete: coated glass, or a metal panel
   }
   if (g && std::string(g->wall) == "metal" && L > 0.12 && sat > 0.4) return "metal";   // the red of a mast, a ship's paint
+  if (g && std::string(g->wall) == "ashlar" && sat < 0.50 && L > 0.45 && gr > 0.78 * r && r > b) return "ashlar";   // golden limestone
+  if (bricks && r > 1.5 * b && gr < 0.74 * r && L > 0.2 && L < 0.6 && sat < 0.75) return "brick";   // the piers and narrow strips of a brick house: too small for the shader's guess
+  if (paint && sat > 0.5 && L > 0.06 && !(r > gr && gr > 0.6 * r)) return g && std::string(g->wall) == "stucco" ? "stucco" : "metal";   // a strong colour is paint: on render where the house is rendered (murals), else on metal
   return g && sat < 0.36 && L > 0.42 ? g->wall : "";
 }
 
@@ -91,7 +101,12 @@ inline void finishLandmark(const std::string& proc, MeshBuilder& mb) {
   static const std::vector<FinishRow> none; static const bool rowsOnly = std::getenv("GP_FINISHROWS") != nullptr;   // (as it was before the groups, to compare)
   const auto it = finishTable().find(proc.rfind("paintedLady", 0) == 0 ? "paintedLady" : proc); const std::vector<FinishRow>& rows = it == finishTable().end() ? none : it->second;
   const auto gi = finishGroups().find(proc); const FinishGroup* group = gi == finishGroups().end() ? nullptr : &gi->second;
+  const bool louvre = proc.rfind("louvre", 0) == 0, civic = proc == "parisCivic"; long nb = 0; for (size_t i = 3; i < mb.colors.size(); i += 4) nb += std::fabs(mb.colors[i] - surfaceTag("brick")) < 1e-9; const bool bricks = !louvre && nb > 40;
   for (size_t i = 0; i + 3 < mb.colors.size(); i += 4) {
+    if (civic && mb.colors[i + 3] == 0) {   // the set-back attic on a school's or a ministry's roof: its slate-grey sides were taken for panes; its flat roof is gravel
+      const double r = mb.colors[i], g = mb.colors[i + 1], b = mb.colors[i + 2], L = 0.3 * r + 0.59 * g + 0.11 * b, hi = std::max({r, g, b}), sat = (hi - std::min({r, g, b})) / std::max(hi, 0.01), up = mb.normals[i / 4 * 3 + 1];
+      if (std::fabs(up) < 0.35 && L > 0.24 && L < 0.46 && sat < 0.25) { mb.colors[i + 3] = surfaceTag("tile"); continue; } if (up > 0.93 && L > 0.42 && L < 0.56 && sat < 0.32) { mb.colors[i + 3] = surfaceTag("concrete"); continue; }
+    }
     if (proc == "hotelDeCluny" && std::fabs(mb.colors[i + 3] - surfaceTag("rock")) < 1e-9) mb.colors[i + 3] = surfaceTag("ashlar");   // its old walls are courses of small stones, not rock
     if (proc == "hotelDeCluny" && mb.colors[i + 3] == 0 && std::fabs(mb.colors[i] - 0.231) < 0.02 && std::fabs(mb.colors[i + 2] - 0.122) < 0.02) mb.colors[i + 3] = surfaceTag("planks");   // its doors
     if (mb.colors[i + 3] != 0) continue;   // tagged by the builder, or a light
@@ -100,7 +115,7 @@ inline void finishLandmark(const std::string& proc, MeshBuilder& mb) {
       const double k = (r + g + b) / (f.colour[0] + f.colour[1] + f.colour[2]); if (k < FINISH_LO || k > FINISH_HI) continue;
       const double d = std::max({std::fabs(r - k * f.colour[0]), std::fabs(g - k * f.colour[1]), std::fabs(b - k * f.colour[2])}) + 0.02 * std::fabs(k - 1); if (d < near) { near = d; best = &f; }
     }
-    if (!best) { if (!rowsOnly) { const char* f = finishOf(group, r, g, b, mb.normals[i / 4 * 3 + 1]); if (*f) mb.colors[i + 3] = surfaceTag(f); } continue; }
+    if (!best) { if (!rowsOnly) { const char* f = finishOf(group, r, g, b, mb.normals[i / 4 * 3 + 1], bricks, !louvre); if (*f) mb.colors[i + 3] = surfaceTag(f); } continue; }
     mb.colors[i + 3] = surfaceTag(best->surface); if (best->tint != 1) for (int k = 0; k < 3; k++) mb.colors[i + k] = std::min(1.0, mb.colors[i + k] * best->tint);
   }
 }

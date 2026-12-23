@@ -147,6 +147,7 @@ struct BoatFleet::Impl {
   std::map<long, std::pair<int, int>> keys;
   std::thread worker; std::atomic<bool> built{false}; bool adopted = false;
   std::unique_ptr<OwnBoats> own; std::map<std::pair<int, int>, std::vector<OwnBoat>> lying; double clock = 0, moorAt = 0;   // boats_own.h: the port's own bodies, and which lie in each loaded tile
+  std::vector<OwnBoat> ships;   // the historic ships at their piers (boat_fleet3.hpp)
   std::vector<OwnHarbour> harbours; std::map<std::string, std::vector<OwnBoat>> waiting;   // the yacht harbours' boats: by 200 m squares; those whose water is not loaded yet
   struct Lake { double x, z, r; int n; std::vector<OwnBoat> boats; int tries = 0; }; std::vector<Lake> lakes;   // where boats are hired out
   /** the rowing boats of a lake: put on open water as its tiles come in, then rowed about, turning off before the bank */
@@ -224,7 +225,8 @@ BoatFleet::BoatFleet(Node3D* parent, gp::GroundMats* mats, const geo::CityData& 
   m.on = gq::cfg().boats && !envOn("GP_NOBOATS"); whichWater(cd); if (envOn("GP_BOATLOG")) std::fprintf(stderr, "BOATWATER bay %.0f, level %.2f\n", WATER_BAY.load(), WATER_TOP.load());
   if (!m.on) return;
   m.root = memnew(Node3D); m.root->set_name("river_traffic"); parent->add_child(m.root);
-  if (ownBoats()) { m.own.reset(new OwnBoats()); m.own->start();
+  if (ownBoats()) { m.own.reset(new OwnBoats()); m.own->bay = cd.regionId == "san-francisco"; m.own->start();
+    if (m.own->bay && cd.proj) for (const auto& s : geo::boatfleet::shipBerths()) { const geo::Point q = cd.proj->toLocal(geo::LatLon{s.lat, s.lon}); OwnBoat o; o.kind = s.kind; o.x = q.x; o.z = q.z; o.heading = s.bearing * M_PI / 180; o.seed = 1; m.ships.push_back(o); }
     struct L { double lat, lon, r; int n; }; static const L PARIS[] = {{48.8655, 2.2635, 520, 14}, {48.8318, 2.4140, 330, 10}, {48.8125, 2.1000, 700, 10}}, BAY[] = {{37.7686, -122.4745, 260, 10}};   // the lower lake of the Bois de Boulogne, Daumesnil, Versailles' great canal; Stow Lake
     if (cd.proj) for (const L* l = cd.regionId == "paris" ? PARIS : BAY, *e = cd.regionId == "paris" ? std::end(PARIS) : cd.regionId == "san-francisco" ? std::end(BAY) : BAY; l < e; l++) { const geo::Point q = cd.proj->toLocal({l->lat, l->lon}); m.lakes.push_back({q.x, q.z, l->r, l->n, {}}); } }
   if (!gq::cfg().riverTraffic) { m.built = true; return; }
@@ -292,6 +294,7 @@ void BoatFleet::update(double dt, double x, double z, double fx, double fz) {
   m.clock += std::min(dt, 0.25); OwnBoats* own = m.own && m.own->ready(m.root) ? m.own.get() : nullptr; if (own) own->begin();
   struct End { OwnBoats* o; ~End() { if (o) o->end(); } } atEnd{own};
   if (own) { if (m.clock >= m.moorAt) { m.moorAt = m.clock + .5; m.moor(); } m.row(envOn("GP_BOATSTILL") ? 0.0 : std::min(dt, 0.1), x, z); for (const Impl::Lake& l : m.lakes) for (const OwnBoat& b : l.boats) own->put(b, m.clock, x, z, fx, fz);
+    for (OwnBoat& s : m.ships) if (std::hypot(s.x - x, s.z - z) < BOAT_FAR + 200) { const auto w = m.waterAt(s.x, s.z); s.y = w ? *w : (double)WATER_TOP.load(); own->put(s, m.clock, x, z, fx, fz); }
     for (OwnHarbour& h : m.harbours) own->harbour(h, m.clock, x, z, fx, fz); }
   if (own) for (const auto& t : m.lying) for (const OwnBoat& b : t.second) own->put(b, m.clock, x, z, fx, fz);
   if (!m.built) return;   // (the worker is still filling `paths`)

@@ -658,6 +658,9 @@ void fragment() {
     // would otherwise count half the rail as iron — a black band down every side wall
     float fine = 1.0 - smoothstep(0.035, 0.06, fu);
     float cover_l = max(rails, max(max(bars, rings), posts) * fine);
+    // (port) farther off, where bars and scrolls are finer than a pixel, plain bars stand for them, spaced by the pixel's size, a quarter of it iron: a balcony across the boulevard keeps its rail
+    float far_p = 0.11 * exp2(ceil(log2(max(fu * 4.0 / 0.11, 1.0)))), far_b = abs(fract(vUV.x / far_p) - 0.5);
+    if (fine < 0.5 && fu < 0.25 && far_b < 0.125) cover_l = 1.0;
 #ifndef ENGINE_WHOLE
     if (cover_l < 0.5) discard;
 #endif

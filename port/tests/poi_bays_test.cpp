@@ -3,6 +3,7 @@
 //   bin/poi_bays_test count CITY N [k m]   N tiles spread over the city (part k of m): how many shop bays, and what each shows, with
 //                                          the tile's own names / pois.bin (OSM + Overture) / assets/poi (the registers added)
 #define main pois_test_main
+#include "landmark_shops.hpp"
 #include "pois_test.cpp"
 #include "shop_interiors.hpp"
 #include "sign_letters.hpp"
@@ -148,6 +149,18 @@ int main(int argc, char** argv) {
       for (size_t k = 0; k < i; k++) if (std::hypot(all[k].x - q.x, all[k].z - q.z) < .9 && std::fabs(all[k].y - q.y) < .5 && all[k].nx * q.nx + all[k].nz * q.nz > .9) e1 = true; shop += s1; ledge += l1; each += e1; }
     std::printf("over tile borders: %zu plates, %ld on a shop, %ld on a ledge, awning or bracket, %ld on each other; %ld hang over 3.6 m, mean %.1f m\n", all.size(), shop, ledge, each, high, mean / std::max<size_t>(1, all.size()));
     std::printf("%s: %ld street plates, %ld on a shop; %ld signs: %ld on a plate, %ld on a ledge or bracket, %ld on each other, %ld on glass\n", city.c_str(), platesAll, platesOn, F.signs, F.plate, F.thing, F.each, F.glass); return 0;
+  }
+  if (argc > 4 && std::string(argv[1]) == "doubled") {  // doubled CITY lat lon reach: name plates on, and shops hung next door to, buildings whose landmark model carries its own signs; before and after geo/landmark_shops.hpp
+    const std::string city = argv[2]; const pois::Index now = places("port/assets/poi/" + city + ".bin"); const int n = argc > 5 ? std::atoi(argv[5]) : 0;
+    for (const bool after : {false, true}) {
+      Area a(city, std::atof(argv[3]), std::atof(argv[4]), n, &now, after); const auto man = landmarkManifest("public/landmarks", city, a.city.regionId); const auto all = landmark_shops::noSign(man), flagged = landmark_shops::noSign(man, false);
+      const sg::Signs S(city, a.reg, {}, after ? all : std::set<double>{}, {}, {}, a.city.TILE); long plates = 0, own = 0, boards = 0, next = 0, inside = 0;
+      for (int dz = -n; dz <= n; dz++) for (int dx = -n; dx <= n; dx++) { const TileData* t = a.city.tileAt(tileKeyStr(a.centreX + dx, a.centreZ + dz)); if (!t) continue; const sg::Result r = a.signs(S, a.centreX + dx, a.centreZ + dz, &now); plates += r.c.named; boards += (long)r.fascias.size(); std::set<std::string> in;
+        for (const auto& l : t->landmarks) if (all.count(l.id)) own++;
+        if (const auto* v = now.within((a.centreX + dx) * a.city.TILE - 60, (a.centreZ + dz) * a.city.TILE - 60, ((a.centreX + dx) + 1) * a.city.TILE + 60, ((a.centreZ + dz) + 1) * a.city.TILE + 60).empty() ? nullptr : &now) for (const auto* p : v->within((a.centreX + dx) * a.city.TILE - 60, (a.centreZ + dz) * a.city.TILE - 60, ((a.centreX + dx) + 1) * a.city.TILE + 60, ((a.centreZ + dz) + 1) * a.city.TILE + 60)) if (landmark_shops::inLandmark(a.city, p->x, p->z)) in.insert(p->name);
+        inside += (long)in.size(); for (const auto& f : r.fascias) if (in.count(f.name)) next++; }
+      std::printf("%s %s: %ld name plates (%ld named buildings with a model, %zu ids flagged sign:false, %zu with a model); %ld shop boards, %ld of them for a shop inside a landmark (%ld such shops)\n", city.c_str(), after ? "after " : "before", plates, own, flagged.size(), all.size(), boards, next, inside); }
+    return 0;
   }
   if (argc > 4 && std::string(argv[1]) == "goods") {  // goods CITY lat lon [reach] [why]: which shops put goods out, and what stops the others
     namespace gg = geo::goods; const std::string city = argv[2]; const pois::Index now = places("port/assets/poi/" + city + ".bin"); const int n = argc > 5 ? std::atoi(argv[5]) : 0; Area a(city, std::atof(argv[3]), std::atof(argv[4]), n, &now); const bool why = argc > 6;

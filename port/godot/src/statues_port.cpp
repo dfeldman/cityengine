@@ -25,6 +25,7 @@
 #include <deque>
 #include <fstream>
 #include <mutex>
+#include "../../geo/boat_fleet.hpp"
 
 namespace gp {
 TUNE(double, SHIP_RANGE, 2500);   // metres: a ship's model is drawn to there
@@ -133,6 +134,8 @@ void StatuesBuilder::init(const geo::CityData& cd, geo::City& city, const std::s
   // model can be drawn, and the ships are seen from farther (nothing stands in for them); with a short statue range (a phone) or no file, the stand-in stays and the entry goes
   for (size_t i = 0; i < S.entries.size();) {
     gs::Entry& e = S.entries[i]; if (e.replaces.empty()) { i++; continue; }
+    // the ships made from pictures are out (blurred, one with a whale's tail): the fleet draws them (geo/boat_fleet3.hpp); the Taj Mahal houseboat, and all of them where there are no own boats, are the landmark builders'
+    if (e.float_) { bool ours = false; for (const auto& s : geo::boatfleet::shipBerths()) ours |= e.asset == s.asset; if (ours && gq::cfg().boats && !std::getenv("GP_NOBOATS") && !std::getenv("GP_BOXBOATS")) S.replaced.insert(e.replaces); S.entries.erase(S.entries.begin() + (long)i); continue; }
     const auto mi = S.models.find(e.asset); const std::string f = mi == S.models.end() || mi->second.path.empty() ? "" : S.kit + "/" + mi->second.path; const size_t br = f.find("{lod}");
     if (gq::cfg().statueRange >= 250 && br != std::string::npos && geo::datafs::exists(f.substr(0, br) + "0" + f.substr(br + 5))) { S.replaced.insert(e.replaces); if (e.float_ && !e.lodRanges.empty()) e.lodRanges.back() = std::max(e.lodRanges.back(), SHIP_RANGE); i++; }
     else S.entries.erase(S.entries.begin() + (long)i);

@@ -57,6 +57,8 @@ struct Output {
     bool hasColour = false, hasPanel = false, hasHalo = false, hasStandoff = false, hasW = false, hasTracking = false, italic = false, vertical = false, twoSided = false, hasRing = false, hasBelow = false;
   };
   std::vector<Sign> signs;
+  struct Pane { double a[3], b[3], h, n[2], foot; std::string kind; double seed; };   // MeshBuilder.shopPanes, placed
+  std::vector<Pane> shopPanes;
   /** landmarks.ts:1820 MeshBuilder.plants: library plants the landmark places itself, the city frame (x, z placed, h scaled, spin - rotation; dy scaled, hasDy false = on the terrain) */
   struct Plant { double x = 0, z = 0, h = 0, spin = 0, dy = 0; std::string species; bool hasDy = false; };
   std::vector<Plant> plants;

@@ -1199,6 +1199,12 @@ static bool buildInner(const Input& in, const HeightAt& h, Output& out) {
     o.hasRing = sp.hasRing; if (sp.ringBelow) { o.hasBelow = true; o.below = *sp.ringBelow; }
     if (!std::getenv("GP_NOLMSIGNS")) out.signs.push_back(std::move(o));
   }
+  for (const geo::ShopPane& q : mb.shopPanes) {
+    const geo::V3 a = geo::worldPosition(p, q.ax, q.y, q.az), b = geo::worldPosition(p, q.bx, q.y, q.bz), n = geo::worldPosition(p, q.ax + q.nx, q.y, q.az + q.nz);
+    const double L = std::max(1e-9, std::hypot(n[0] - a[0], n[2] - a[2]));
+    Output::Pane o; for (int i = 0; i < 3; i++) { o.a[i] = a[i]; o.b[i] = b[i]; } o.h = q.h * p.scale; o.n[0] = (n[0] - a[0]) / L; o.n[1] = (n[2] - a[2]) / L; o.foot = a[1] - (q.y - q.foot) * p.scale; o.kind = q.kind; o.seed = q.seed + q.ax * 7;
+    out.shopPanes.push_back(std::move(o));
+  }
   for (const geo::PlantReq& q : mb.plants) {  // landmarks.ts:1820
     Output::Plant o; o.x = p.cx + p.ox + (q.x * cr + q.z * sr) * p.scale; o.z = p.cz + p.oz + (-q.x * sr + q.z * cr) * p.scale;
     o.species = q.species; o.h = q.h * p.scale; o.spin = q.spin - p.rotation; o.hasDy = q.hasDy; o.dy = q.dy * p.scale;

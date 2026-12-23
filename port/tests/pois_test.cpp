@@ -11,6 +11,7 @@
 #include <memory>
 #include <random>
 #include <set>
+#include "landmark_shops.hpp"
 #include "city_buildings.hpp"
 #include "signs.hpp"
 #include "ride/ridebin.hpp"
@@ -62,7 +63,7 @@ struct Area {
   pois::Index places;
   std::string id;
   poi_fronts::Decider decider; double buildMs = 0; long verts = 0;  // the middle tiles' building step
-  Area(const std::string& id_, double lat, double lon, int reach, const pois::Index* dec = nullptr) : id(id_) {
+  Area(const std::string& id_, double lat, double lon, int reach, const pois::Index* dec = nullptr, bool landmarksOwn = true) : id(id_) {
     if (!std::getenv("NOPREPARE")) prep.install(city, ".", id);  // (the tiles as the game reads them)
     city.setup(".", id);
     const Point p = city.proj->toLocal({lat, lon});
@@ -71,7 +72,7 @@ struct Area {
     env.reset(new BuildingsEnv()); env->city = &city;
     env->drawn = &walls;
     reg = sg::regionSigns(city.regions, city.regionId);
-    if (dec) { decider.init(*dec, reg.roadPaint == "paris", reg.palettes); env->poi = &decider; }
+    if (dec) { decider.init(*dec, reg.roadPaint == "paris", reg.palettes); env->poi = &decider; if (landmarksOwn) decider.taken = [this](double x, double z) { return landmark_shops::inLandmark(city, x, z); }; }
     for (int dz = -reach - 1; dz <= reach + 1; dz++) for (int dx = -reach - 1; dx <= reach + 1; dx++) {
       std::map<std::string, MeshBuilder> byStyle;
       const auto t0 = std::chrono::steady_clock::now();

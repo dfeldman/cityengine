@@ -8,8 +8,8 @@
 namespace geo {
 namespace boatfleet {
 using namespace moto; using moto::P3; using moto::Mat; using moto::Mesh;
-enum Kind { PENICHE, PENICHE_B, LUXEMOTOR, WORKBARGE, TRIPBOAT, RIVERBUS, SLOOP, KETCH, SLOOP_BERTH, FERRY, MOTORYACHT, SPEEDBOAT, CRUISER, POLICE, ROWBOAT, KAYAK, FISHER, TUG, PUSHER, VENUE, FLOATHOME, HOUSEBOAT, HOUSEBOAT_B, PONTOON, KINDS };
-inline const char* nameOf(int k) { static const char* n[KINDS] = {"peniche", "peniche_b", "luxemotor", "workbarge", "tripboat", "riverbus", "sloop", "ketch", "sloop_berth", "ferry", "motoryacht", "speedboat", "cruiser", "police", "rowboat", "kayak", "fisher", "tug", "pusher", "venue", "floathome", "houseboat", "houseboat_b", "pontoon"}; return n[k]; }
+enum Kind { PENICHE, PENICHE_B, LUXEMOTOR, WORKBARGE, TRIPBOAT, RIVERBUS, SLOOP, KETCH, SLOOP_BERTH, FERRY, MOTORYACHT, SPEEDBOAT, CRUISER, POLICE, ROWBOAT, KAYAK, FISHER, TUG, PUSHER, VENUE, FLOATHOME, HOUSEBOAT, HOUSEBOAT_B, PONTOON, BALCLUTHA, THAYER, ALMA, HERCULES, EUREKA, OBRIEN, PAMPANITO, KINDS };
+inline const char* nameOf(int k) { static const char* n[KINDS] = {"peniche", "peniche_b", "luxemotor", "workbarge", "tripboat", "riverbus", "sloop", "ketch", "sloop_berth", "ferry", "motoryacht", "speedboat", "cruiser", "police", "rowboat", "kayak", "fisher", "tug", "pusher", "venue", "floathome", "houseboat", "houseboat_b", "pontoon", "balclutha", "thayer", "alma", "hercules", "eureka", "obrien", "pampanito"}; return n[k]; }
 // boat.gdshaderinc's materials (COLOR.r x 255; gba a colour)
 enum Stuff { PAINT = 1, TRIM = 2, GLOSS = 3, DULL = 4, PANE = 5, TAR = 6, PLANK = 7, VARNISH = 8, SHEEN = 9, LEAF = 10, CLOTH = 11, FOLK = 12, REDLT = 13, GREENLT = 14, WHITELT = 15, WARMLT = 16, LOAD = 17, SAIL = 18, DECK = 19, CLEAR = 20, PLASTIC = 21 };
 enum Code { NAMES = 6, LINE_R = 10, LINE_L = 11, MOVING = 12, LYING = 13 };   // what only some boats show: a name (1 to 6), the lines ashore to one side, the crew under way, life aboard at a berth
@@ -263,12 +263,14 @@ inline Boat ferry(int lv) {
 }  // namespace boatfleet
 }  // namespace geo
 #include "boat_fleet2.hpp"
+#include "boat_fleet3.hpp"
 namespace geo {
 namespace boatfleet {
 inline Boat build(int kind, int lv) {
   switch (kind) { case PENICHE: return barge(lv, 0); case PENICHE_B: return barge(lv, 1); case LUXEMOTOR: return barge(lv, 2); case WORKBARGE: return barge(lv, 3); case TRIPBOAT: return tripboat(lv, false); case RIVERBUS: return tripboat(lv, true); case SLOOP: return sailer(lv, 0); case KETCH: return sailer(lv, 1); case SLOOP_BERTH: return sailer(lv, 2);
     case MOTORYACHT: return launch(lv, 0); case CRUISER: return launch(lv, 1); case POLICE: return launch(lv, 2); case SPEEDBOAT: return runabout(lv); case ROWBOAT: return rowboat(lv); case KAYAK: return kayak(lv); case FISHER: return crabber(lv); case TUG: return tug(lv, false); case PUSHER: return tug(lv, true);
-    case VENUE: return floater(lv, 0); case FLOATHOME: return floater(lv, 1); case HOUSEBOAT: return floater(lv, 2); case HOUSEBOAT_B: return floater(lv, 3); case PONTOON: return floater(lv, 4); }
+    case VENUE: return floater(lv, 0); case FLOATHOME: return floater(lv, 1); case HOUSEBOAT: return floater(lv, 2); case HOUSEBOAT_B: return floater(lv, 3); case PONTOON: return floater(lv, 4);
+    case BALCLUTHA: return balclutha(lv); case THAYER: return schooner(lv, false); case ALMA: return schooner(lv, true); case HERCULES: return steamTug(lv); case EUREKA: return eurekaFerry(lv); case OBRIEN: return liberty(lv); case PAMPANITO: return submarine(lv); }
   return ferry(lv);
 }
 }  // namespace boatfleet
