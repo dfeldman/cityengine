@@ -708,6 +708,7 @@ float laceKeep(vec2 uv) {
 
 #include "./clipped-leaves.gdshaderinc"   // what clipped hedges and topiary are made of
 #include "./landmark-surface.gdshaderinc"   // what the custom buildings are made of
+#include "./louvre-stone.gdshaderinc"   // the Louvre's carved stone
 
 void vertex() {
   vec4 bjs_pos = vec4(0.0);
@@ -761,14 +762,15 @@ void fragment() {
   TrMat m = tr_mat(tr_lin(vColour.rgb), 0.62); vec2 lean = vec2(0.0); int kind = 0; float polish = 0.0;
   bool clipped = sid > 15.5 && sid < 16.5; if (clipped) { if (!cl_look(vColour.rgb, vWorld, n, v, gx_, gy_, bend_, bayer4(FRAGCOORD.xy), m, nb)) discard; kind = 9; }
   bool palace = sid > 0.5 && sid < 1.5 && vUV.x < -5000.0;   // the Louvre's own carving (louvre())
-  if (!clipped && marine < 0.5 && !palace && (land || sid > 0.5)) { lmFace(n, gx_, gy_, ux_, uy_, bend_); kind = lmLook(sid, vColour.rgb, land, stone > 0.5, gx_, gy_, m, lean); }
+  bool carved = sid > 0.5 && sid < 1.5 && vUV.x < -900.0 && vUV.x > -5000.0; if (carved) { lmFace(n, gx_, gy_, ux_, uy_, bend_); lr_look(vColour.rgb, n, v, gx_, gy_, ux_, uy_, m, lean); kind = 1; }   // ... and the carved one of paris_louvre_rich.hpp
+  if (!clipped && !carved && marine < 0.5 && !palace && (land || sid > 0.5)) { lmFace(n, gx_, gy_, ux_, uy_, bend_); kind = lmLook(sid, vColour.rgb, land, stone > 0.5, gx_, gy_, m, lean); }
   if (kind == 1) { nb = normalize(n + lT * lean.x + lB * lean.y); polish = m.coat; m.coat = 0.0; }
   else if (kind == 0) {   // planting, rock, mosaics, nets, boats, the Louvre: as the builders' library has them
     vec3 base = sid > 0.5 ? surfaceLook(vColour.rgb, n, sid, gEmit, gBump) : marine > 0.5 ? marineLook(vColour.rgb, n, vUV.y) : vColour.rgb;
     nb = normalize(n + gBump); m.alb = tr_lin(base); m.rough = marine > 0.5 ? 0.35 : hide ? mix(0.35, 0.8, smoothstep(0.1, 0.45, lum)) : sid > 14.5 && sid < 15.5 ? 0.3 : sid > 0.5 ? 0.88 : 0.62; if (hide) m.f0 = 0.03;
     if (palace) { lmFace(n, gx_, gy_, ux_, uy_, bend_); lS = vec2(1e3); vec2 l2 = vec2(0.0); vec3 c2 = m.alb; float r2 = 0.86; vec2 blk = floor(vec2(lP.x / LV_BLOCK + hash2(vec2(floor(lP.y / LV_COURSE), 9.7)), lP.y / LV_COURSE)); lmScan(2, 1.5, LM_STONE_SCAN, LM_STONE_BUMP, 0.15, vec2(hash2(blk), hash2(blk + 3.0)), gx_, gy_, c2, l2, r2); m.alb = lmWeather(c2, 0.55, 0.8); m.rough = r2; nb = normalize(nb + lT * l2.x + lB * l2.y); }
   }
-  if (flood > 0.5 && night > 0.0) m.shine += m.alb * vec3(1.0, 0.76, 0.46) * (lmFlood(sid < 0.5 || palace, (1.0 - abs(n.y)) * (0.55 + 0.45 * max(dot(nb, v), 0.0))) * smoothstep(0.6, 1.0, night)) * tr_unexpose;   // monuments are floodlit
+  if (flood > 0.5 && night > 0.0) m.shine += m.alb * vec3(1.0, 0.76, 0.46) * (lmFlood(sid < 0.5 || palace || carved, (1.0 - abs(n.y)) * (0.55 + 0.45 * max(dot(nb, v), 0.0))) * smoothstep(0.6, 1.0, night)) * tr_unexpose;   // monuments are floodlit
   vec3 lit;
   if (kind > 1 && !clipped) { vec3 fr; float framed; lit = lmGlass(vColour.rgb, kind == 3, v, night, fr, framed); if (framed > 0.003) { m.alb = fr; m.rough = 0.5; m.shine = vec3(0.0); lit = mix(lit, tr_lit(m, vWorld, n, n, v), framed); } }
   else { lit = tr_lit(m, vWorld, n, nb, v); if (polish > 0.02) { float F = polish * (0.05 + 0.95 * pow(1.0 - max(dot(n, v), 0.0), 5.0)); vec3 np = normalize(mix(n, nb, 0.15)), r = reflect(-v, np); if (dot(r, n) < 0.02) r = normalize(r + n * (0.04 - dot(r, n))); lit = lit * (1.0 - F) + tr_mirror(vWorld + n * 0.15, r) * F; } }

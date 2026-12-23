@@ -276,18 +276,27 @@ inline void hydrant(Piece& m) {
   m.tube({{.04, .455, .20}, {.075, .40, .19}, {.10, .39, .15}, {.112, .43, .09}}, .004, st, 5, 3);
 }
 
+/** a bronze gun of the Batterie triomphale before the Invalides on its field carriage: the muzzle toward +z, 1.6 ahead and 1 m up */
+inline void cannon(Piece& m) {
+  const Mat z = m.look(STEEL, .36, .37, .27), dark = m.look(PLASTIC, .015, .015, .015), w = m.look(PAINTED, .20, .25, .19), iron = m.look(IRON, .06, .06, .06); const P3 d = moto::unit({0, .05, 2.9}), o{0, .985, -1.05}; const auto at = [&](double t) { return o + d * t; }; const int seg = m.near() ? 28 : 14; const std::vector<std::pair<double, double>> gun = {{-.255, 0}, {-.25, .035}, {-.215, .058}, {-.17, .052}, {-.135, .030}, {-.10, .034}, {-.075, .10}, {-.03, .165}, {0, .195}, {.02, .205}, {.05, .205}, {.06, .190}, {.52, .182}, {.55, .195}, {.60, .195}, {.62, .172}, {1.25, .158}, {1.28, .170}, {1.33, .170}, {1.35, .148}, {2.30, .118}, {2.36, .122}, {2.44, .152}, {2.52, .160}, {2.60, .158}, {2.62, .145}, {2.62, .072}}, few = {{-.25, .04}, {-.10, .034}, {.03, .205}, {1.35, .155}, {2.36, .122}, {2.55, .160}, {2.62, .072}}; m.lathe(at(0), d, m.near() ? gun : few, seg, z); m.lathe(at(2.60), d, {{.0, .072}, {.005, 0}}, seg, dark, true);
+  if (m.near()) m.tube({{-.36, .985, .02}, {.36, .985, .02}}, .058, z, 12); if (m.near()) for (double s : {-1.0, 1.0}) m.tube({{s * .05, 1.165, -.10}, {s * .05, 1.225, -.06}, {s * .05, 1.235, .02}, {s * .05, 1.225, .10}, {s * .05, 1.155, .14}}, .018, z, 8, 3);   // the trunnions; the dolphins it is lifted by
+  for (double s : {-1.0, 1.0}) { m.block({s * .275, .72, -.35}, moto::unit({0, .33, 1}), {1, 0, 0}, .92, .045, .17, .012, w); m.bar(!m.near() ? Piece::Path{{s * .275, .50, -1.05}, {s * .20, .06, -2.12}} : Piece::Path{{s * .275, .50, -1.05}, {s * .24, .28, -1.55}, {s * .20, .10, -1.95}, {s * .20, .06, -2.12}}, {1, 0, 0}, .09, .20, w, 3); if (m.near()) for (double q : {-.75, -.1, .35}) m.bar({{s * .323, .72 + q * .33 - .17, -.35 + q}, {s * .323, .72 + q * .33 + .17, -.35 + q}}, {0, 0, 1}, .05, .008, iron, 1); }
+  for (double q : {-1.8, -1.2, -.35}) if (m.near() || q < -1.5) m.block({0, q < -1.5 ? .14 : q < -1 ? .42 : .62, q}, .23, .045, .05, .008, w); m.tube({{-.80, .655, .05}, {.80, .655, .05}}, .045, iron, 10);
+  for (double s : {-1.0, 1.0}) { const P3 c{s * .62, .655, .05}, X{s, 0, 0}; const int n = m.near() ? 40 : 24; if (m.near()) m.lathe(c, X, {{-.045, .585}, {-.045, .645}, {.045, .645}, {.045, .585}, {-.045, .585}}, n, w, true); else m.lathe(c, X, {{0, .585}, {0, .650}}, n, w, true); m.lathe(c, X, {{-.038, .655}, {.038, .655}}, n, iron); if (!m.near()) m.lathe(c, X, {{.05, .095}, {.16, 0}}, 10, w); else m.lathe(c, X, {{-.10, .075}, {-.05, .095}, {.05, .095}, {.13, .065}, {.16, .05}, {.16, 0}}, 14, w); for (int k = 0; k < (m.near() ? 12 : 8); k++) { const double a = 2 * M_PI * (k + .5) / (m.near() ? 12 : 8); const P3 r{0, std::cos(a), std::sin(a)}; m.bar({c + r * .08, c + r * .59}, {0, -r.z, r.y}, .055, m.near() ? .036 : .02, w, 1); } }
+}
+
 inline Piece build(int kind, bool near) {
   Piece m(near); switch (kind) {
     case CHAIR: parkChair(m, SENAT); break; case ARMCHAIR: parkChair(m, SENAT_ARMS); break; case RECLINER: parkChair(m, SENAT_LOW); break; case PARIS_BENCH: parisBench(m); break; case SF_BENCH: sfBench(m); break; case PLANK_BENCH: plankBench(m); break;
     case STEEL_BENCH: steelBench(m, false); break; case STEEL_BACK_BENCH: steelBench(m, true); break; case STONE_BENCH: stoneBench(m); break; case BISTRO_CHAIR: bistroChair(m); break; case BISTRO_TABLE: bistroTable(m); break; case METAL_CHAIR: metalChair(m); break;
     case CAGE_BIN: cageBin(m); break; case HOOP_BIN: hoopBin(m); break; case SF_BIN: sfBin(m); break; case POSTE_BOX: posteBox(m); break; case USPS_BOX: uspsBox(m); break; case HORODATEUR: horodateur(m); break; case METER: meter(m); break;
-    case PARIS_SHELTER: parisShelter(m); break; case SF_SHELTER: sfShelter(m); break; case POTELET: potelet(m); break; case HYDRANT: hydrant(m); break;
+    case PARIS_SHELTER: parisShelter(m); break; case SF_SHELTER: sfShelter(m); break; case POTELET: potelet(m); break; case HYDRANT: hydrant(m); break; case CANNON: cannon(m); break;
     default: if (kind >= PLANTER && kind < FLOWER_BOX) planter(m, kind - PLANTER); else if (kind >= FLOWER_BOX && kind < CAGE_BIN) flowerBox(m, kind - FLOWER_BOX);
   }
   return m;
 }
 inline const char* nameOf(int kind) {
-  static const char* N[KINDS] = {"chair", "armchair", "recliner", "paris bench", "sf bench", "plank bench", "steel bench", "steel bench, back", "stone bench", "bistro chair", "bistro table", "metal chair", "planter 0", "planter 1", "planter 2", "planter 3", "flower box 0", "flower box 1", "flower box 2", "flower box 3", "cage bin", "hoop bin", "sf bin", "la poste", "usps", "horodateur", "meter", "paris shelter", "sf shelter", "potelet", "hydrant"}; return N[kind];
+  static const char* N[KINDS] = {"chair", "armchair", "recliner", "paris bench", "sf bench", "plank bench", "steel bench", "steel bench, back", "stone bench", "bistro chair", "bistro table", "metal chair", "planter 0", "planter 1", "planter 2", "planter 3", "flower box 0", "flower box 1", "flower box 2", "flower box 3", "cage bin", "hoop bin", "sf bin", "la poste", "usps", "horodateur", "meter", "paris shelter", "sf shelter", "potelet", "hydrant", "cannon"}; return N[kind];
 }
 }  // namespace fine
 }  // namespace geo

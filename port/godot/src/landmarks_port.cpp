@@ -59,6 +59,7 @@
 #include "landmarks/sf_golden_hydrant.hpp"
 #include "landmarks/paris_louvre_pyramid.hpp"
 #include "landmarks/paris_louvre_palace.hpp"
+#include "landmarks/paris_louvre_rich.hpp"
 #include "landmarks/paris_palais_chaillot.hpp"
 #include "landmarks/paris_colonne_de_juillet.hpp"
 #include "landmarks/paris_institut_dome.hpp"
@@ -491,7 +492,7 @@ static const std::unordered_map<std::string, BuildFn>& table() {
     {"coitTower", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::coitTower(mb, &p.built); }},
     {"goldenHydrant", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::goldenHydrant(mb, p.built); }},
     {"louvrePyramid", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::louvrePyramid(mb); }},
-    {"louvrePalace", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::louvre::louvrePalace(mb); }},
+    {"louvrePalace", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::louvre_rich::louvrePalace(mb); }},
     {"palaisChaillot", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::palais_chaillot::palaisChaillot(mb); }},
     {"colonneDeJuillet", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::colonneDeJuillet(mb); }},
     {"institutDome", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::institutDome(mb); }},

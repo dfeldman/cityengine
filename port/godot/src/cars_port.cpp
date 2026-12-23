@@ -1,5 +1,6 @@
 #include "tune.hpp"
 #include "cars_port.h"
+#include "../../geo/carkit/car_ground.hpp"
 #include "quality.h"
 #include "look_port.h"
 #include "blobs_port.h"
@@ -52,9 +53,6 @@ inline bool lightsOn() { return gq::cfg().carLights && lk::state().NIGHT > 0.3; 
 #define FAR_M (lightsOn() ? gq::cfg().carFarNight : gq::cfg().carFar)
 TUNE(double, FAR_HYST, 8);                 // street-fleet.ts:131 metres either side of FAR_M before a car changes over
 TUNE(double, BOX_HEIGHT, 1.95);            // street-fleet.ts:137 taller than this the stand-in is the bus box
-TUNE(double, ROLL, 0.08);                  // street-fleet.ts:87 metres a wheel may stand above or below the car's centreline
-TUNE(double, LIFT, 0.35);                  // street-fleet.ts:89
-constexpr double PITCH_LIFT = 0.12;            // street-fleet.ts:90
 TUNE(double, TURN_RATE, 3.141592653589793);  // street-fleet.ts:176 rad/s a standing car swings round at
 TUNE(double, SLIDE_RATE, 4);               // street-fleet.ts:177 m/s across
 constexpr double POSE_TAU = 0.12;              // carkit pose.ts PoseSmoother tau
@@ -626,35 +624,18 @@ bool CarFleet::draw(geo::sim::Vehicle& v, const ck::HeightFn& groundAt) {
   std::vector<double> drops;
   if (v.y) {
     // on a raised edge (a bridge deck, a ramp) the deck's own grade, from the heights the sim gives it frame to frame, smoothed (street-fleet.ts:359)
-    if (t.y && ds > 0.05) t.grade += (std::max(-0.2, std::min(0.2, (*v.y - *t.y) / ds)) - t.grade) * std::min(1.0, dt * 4);
+    if (v.slope) t.grade = *v.slope; else if (t.y && ds > 0.05) t.grade += (std::max(-0.2, std::min(0.2, (*v.y - *t.y) / ds)) - t.grade) * std::min(1.0, dt * 4);
     pose = ck::slopePose(px, *v.y, pz, poseHeading, t.grade);
     drops.assign(L.wheels.size(), 0.0);
     t.hasLast = false;
   } else {
     // on the ground, but hardly rolled, and on the street's own profile (street-fleet.ts:366-410)
-    const double fx = std::sin(poseHeading), fz = std::cos(poseHeading), cx = px, cz = pz, half = t.spec.length / 2;
-    const std::optional<double> level = v.level, slope = v.slope;
-    auto liftAt = [&](double along) -> double {
-      if (!level) return 0;
-      const double prof = *level + (slope ? *slope : 0) * along;
-      const double c = groundAt(cx + fx * along, cz + fz * along);
-      return c > prof && c - prof < 1.5 ? std::min(LIFT, c - prof) : 0;
-    };
-    const double lb = liftAt(-half), lf = liftAt(half), lm = std::max(std::max(lb, lf), liftAt(0));
-    const ck::HeightFn ground = [&](double x, double z) -> double {
-      const double along = (x - cx) * fx + (z - cz) * fz;
-      const double centre = groundAt(cx + fx * along, cz + fz * along);
-      const double tt = std::max(0.0, std::min(1.0, along / (2 * half) + 0.5));
-      const double lift = std::max(lm - PITCH_LIFT / 2, std::min(lm, lb + (lf - lb) * tt));
-      const double mid = level ? *level + (slope ? *slope : 0) * along + lift : centre;
-      const double here = groundAt(x, z);
-      if (std::fabs(here - mid) > 1.5) return mid;
-      return mid + std::max(-ROLL, std::min(ROLL, here - mid));
-    };
+    const ck::HeightFn ground = ck::carGround(px, pz, poseHeading, t.spec.length, v.level, v.slope, groundAt);   // carkit/car_ground.hpp
     // carkit Car.place with dt: groundPose, eased by PoseSmoother (tau POSE_TAU), the wheels dropped from where the body IS
     ck::GroundPose g = ck::groundPose(L, px, pz, poseHeading, ground);
     if (t.hasLast && dt > 0) {
       const double k = 1 - std::exp(-dt / POSE_TAU);
+      t.last.y -= std::tan(t.last.pitch) * ((v.at.x - t.x) * std::sin(poseHeading) + (v.at.z - t.z) * std::cos(poseHeading));   // the way it has climbed since: only what is left is eased (on 30 % at 40 km/h it hung 0.4 m behind, in the road uphill, over it downhill)
       g.y = t.last.y + (g.y - t.last.y) * k; g.pitch = t.last.pitch + (g.pitch - t.last.pitch) * k; g.roll = t.last.roll + (g.roll - t.last.roll) * k;
       g.drops = ck::wheelDrops(L, g, ground);
     }

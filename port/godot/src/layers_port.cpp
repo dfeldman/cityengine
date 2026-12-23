@@ -427,7 +427,7 @@ void LayerBuilder::tile(const std::string& key, int tx, int tz, TileGround& out)
     const auto t0 = now();
     if (const geo::TileData* tdp = m.tileAt(key)) {
       const geo::TileData& td = *tdp;
-      std::vector<uint8_t> cells = geo::grassmask::rasterTile(td.areas, &td.edges, rect, geo::grassmask::Options{}, td.courts);
+      std::vector<uint8_t> cells = geo::grassmask::rasterTile(td.areas, &td.edges, rect, [&] { geo::grassmask::Options o; if (!m.city->dryZones.empty()) o.dry = [&m](double x, double z) { return geo::dryGroundAt(*m.city, x, z); }; return o; }(), td.courts);
       if (const char* f = std::getenv("GP_GRASSFORCE")) { const uint8_t t = (uint8_t)std::atoi(f); if (t >= 1 && t <= 4) for (uint8_t& c : cells) if (c) c = t; }  // debug: every lawn cell becomes this type (3 unkempt, 4 meadow: the cards)
       bool any = false; long nz = 0; double gx = 0, gz = 0; const int nn = (int)std::lround(m.TILE);
       for (size_t i = 0; i < cells.size(); i++) if (cells[i]) { any = true; nz++; gx += rect.x0 + (double)(i % nn) + 0.5; gz += rect.z0 + (double)(i / nn) + 0.5; }
@@ -587,7 +587,7 @@ void LayersShared::buildGrass(Node* anchor) {
   };
   shellMat.instantiate(); shellMat->set_shader(shellShader); base(shellMat);
   shellMat->set_shader_parameter("uShell", v4(plan.uShell)); shellMat->set_shader_parameter("uShH", v4(plan.uShH)); shellMat->set_shader_parameter("uShCell", v4(plan.uShCell)); shellMat->set_shader_parameter("uStraw", v4(plan.uStraw));
-  nodes[0] = make(plan.shells, false, shellMat, "grassShells");
+  // (the shells are gone: shaders/lawn.gdshaderinc walks the eye's ray through blades on the lawn itself, nodes[0] stays empty)
   for (size_t i = 0; i < plan.cards.size() && i < 2; i++) {
     const CardLayer& c = plan.cards[i];
     cardMat[i].instantiate(); cardMat[i]->set_shader(cardShader); base(cardMat[i]);

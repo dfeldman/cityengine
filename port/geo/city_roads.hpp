@@ -155,7 +155,7 @@ inline std::vector<KerbBay> kerbBays(City& c, const PackedEdge& e) {
 
 
 // ---- city.ts:2195 stallsIn: the stalls of the car parks (PackedArea `parking`) in one tile, and the kerb bays' cars ----
-TUNE(double, PATH_STALL_CLEAR, 3.4); TUNE(double, BAY_JUNCTION_CLEAR, 2.5);  // city.ts:458-462
+TUNE(double, COURT_STALL_CLEAR, 1.6); TUNE(double, PATH_STALL_CLEAR, 3.4); TUNE(double, BAY_JUNCTION_CLEAR, 2.5);  // city.ts:458-462
 inline std::vector<Stall> stallsIn(City& c, const std::string& k) {
   std::vector<Stall> stalls;
   std::vector<const AreaIn*> lots;
@@ -178,7 +178,11 @@ inline std::vector<Stall> stallsIn(City& c, const std::string& k) {
         }
       return false;
     };
+    std::vector<const PackedCourt*> courts;   // PORT-ONLY: nobody parks on a sports court (school yards are often both)
+    for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) if (const auto* l = c.courtsIn.find(City::key(tx + dx, tz + dz))) for (const PackedCourt& q : *l) courts.push_back(&q);
+    auto onCourt = [&](double x, double z) -> bool { for (const PackedCourt* q : courts) { const double h = q->heading, dx = x - q->x, dz = z - q->z; if (std::fabs(dx * jsCos(h) + dz * jsSin(h)) < q->len / 2 + COURT_STALL_CLEAR && std::fabs(-dx * jsSin(h) + dz * jsCos(h)) < q->wid / 2 + COURT_STALL_CLEAR) return true; } return false; };
     auto blocked = [&](double x, double z) -> bool {
+      if (COURT_STALL_CLEAR > 0 && onCourt(x, z)) return true;
       for (const Flat* r : near) if (pointInFlatRing(*r, x, z)) return true;
       return onWay(x, z);
     };

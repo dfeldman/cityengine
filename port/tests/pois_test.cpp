@@ -13,6 +13,8 @@
 #include <set>
 #include "city_buildings.hpp"
 #include "signs.hpp"
+#include "ride/ridebin.hpp"
+#include "ride/graph.hpp"
 #include "tile_full.hpp"
 
 using namespace geo;

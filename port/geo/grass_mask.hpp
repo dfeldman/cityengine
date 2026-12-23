@@ -91,7 +91,7 @@ inline std::vector<uint8_t> rasterTile(const std::vector<TileArea>& areas, const
     for (const Flat& h : a.holes) rings.push_back(&h);
     if (type != GRASS_NONE && opt.dry) {
       const uint8_t ty = type;
-      const std::function<uint8_t(double, double)> fn = [&opt, ty](double x, double z) -> uint8_t { return opt.dry(x, z) ? GRASS_MEADOW : ty; };
+      const std::function<uint8_t(double, double)> fn = [&opt, ty](double x, double z) -> uint8_t { return opt.dry(x, z) ? 5 : ty; };
       fill(out, n, rect, rings, 0, &fn);
     } else fill(out, n, rect, rings, type);
   }

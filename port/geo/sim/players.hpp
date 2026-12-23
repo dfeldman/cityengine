@@ -58,8 +58,21 @@ struct Flight {
   UVY at() const { const double s = jsMin(1, t / T); return {a.u + (b.u - a.u) * s, a.v + (b.v - a.v) * s, a.y + (b.y - a.y) * s + 4 * apex * s * (1 - s)}; }
 };
 
+// ---- PORT-ONLY: what is seen of a game (geo/cast_sport.hpp moves arms, rackets and legs by it). Nothing here draws a random number or moves a player: the golden rows stay as they are.
+enum What { NONE, RACKET, DRIBBLE, HOLD, CATCH, SHOT, THROW, SPIKE, GUARD, REACH, KICK };
+/** tau: s until the ball is met, less than 0 since; back: a backhand, or a throw with both hands; over: a serve; high: where a ball is waited for, m */
+struct Do { int what = NONE; double tau = 9, high = 1.3, r = 0.12; bool over = false, back = false, ballInHand = false; uint32_t kit = 0; double x = 0, y = 0, z = 0; };
+inline Point ahead(const Walker& w, double on, double right) { const double s = jsSin(w.heading), c = jsCos(w.heading); return {w.at.x + s * on + c * right, w.at.z + c * on - s * right}; }
+
 struct Game {
   std::vector<Walker*> walkers; std::vector<Ball> balls;
+  std::vector<Do> acts; std::vector<Ball> shown; double was[3] = {}, carry[3] = {}; bool had = false;
+  virtual void view(double) { acts.assign(walkers.size(), Do{}); shown = balls; }
+  /** a ball that would jump from one place to another in a frame gets there in a moment instead; top: m/s it may really go */
+  void eased(double dt, double top) {
+    if (shown.empty()) { had = false; return; } Ball& b = shown[0]; const double now[3] = {b.x, b.y, b.z}; const double j = jsHypot({now[0] - was[0], now[1] - was[1], now[2] - was[2]});
+    for (int k = 0; k < 3; k++) { if (had && j > 0.25 + top * dt && j < 5) carry[k] += was[k] - now[k]; was[k] = now[k]; carry[k] *= std::exp(-dt / 0.07); } had = true; b.x += carry[0]; b.y += carry[1]; b.z += carry[2]; for (Do& d : acts) { d.x = b.x; d.y = b.y; d.z = b.z; }
+  }
   virtual void update(double) {}
   virtual ~Game() = default;
 };
@@ -79,6 +92,8 @@ struct Wander : Game {
       for (const int side : {-1, 1}) for (int k = 0; k < n; k++) spots.push_back({side * L * (0.3 + 0.35 * (k % 2)), (k / jsMax(1, n - 1) - 0.5) * W * 1.2, 1, 1.2, 0.8 + r() * 0.6, false});
     } else if (c.sport == "four_square") {
       for (const int a : {-1, 1}) for (const int b : {-1, 1}) { const double rate = 1.2 + r() * 0.6; spots.push_back({a * L * 0.5, b * W * 0.5, 0.6, 0.6, rate, r() < 0.6}); }
+    } else if (c.sport == "soccer" || c.sport == "rugby" || c.sport == "handball") {   // PORT-ONLY (the TS leaves these empty)
+      const int n = c.sport == "handball" ? 8 : 10; for (int k = 0; k < n; k++) { const int side = k % 2 ? 1 : -1; const double s0 = side * L * (0.12 + 0.62 * r()), s1 = (r() - 0.5) * W * 1.3, rate = 0.35 + r() * 0.35; spots.push_back({s0, s1, L * 0.10, W * 0.16, rate, false}); }
     } else if (c.sport == "playground") {
       const double n = 2 + std::floor(r() * 2);
       for (int k = 0; k < n; k++) { const double s0 = (r() - 0.5) * L, s1 = (r() - 0.5) * W, rate = 0.5 + r() * 0.4; spots.push_back({s0, s1, L * 0.4, W * 0.4, rate, true}); }
@@ -88,6 +103,33 @@ struct Wander : Game {
   void update(double dt) override {
     for (auto& q : ps) { P& p = *q; p.t += dt * p.rate; const Point a = at(p); const double dx = a.x - p.w.at.x, dz = a.z - p.w.at.z, step = jsHypot({dx, dz}), speed = dt > 0 ? step / dt : 0;
       if (step > 1e-3) p.w.heading = jsAtan2(dx, dz); p.w.at = a; p.w.speed = jsMax(speed, IDLE_SPEED); p.w.phase += dt * p.w.speed * 3.2; }
+  }
+};
+
+// PORT-ONLY: the small games' ball, from one to another
+struct Passing : Wander {
+  struct Kind { double y0, y1, speed, least, apex, keep, r, d; int give, take; std::array<double, 3> colour; } K; int from = 0, to = 1, n = 0; double t = 0, T = 1, keep = 1, since = 9; int gave = -1; bool flying = false;
+  static Kind kindOf(const std::string& s) {
+    if (s == "volleyball") return {2.12, 2.12, 7, 1.0, 1.6, 0, 0.105, 0.21, SPIKE, SPIKE, {0.93, 0.91, 0.80}};
+    if (s == "four_square") return {0.85, 0.95, 5, 0.75, 0, 0.12, 0.11, 0.22, THROW, CATCH, {0.72, 0.12, 0.10}};
+    if (s == "american_football") return {1.75, 1.35, 15, 0.6, 1.2, 1.8, 0.09, 0.19, THROW, CATCH, {0.36, 0.17, 0.08}};
+    if (s == "rugby") return {1.1, 1.2, 10, 0.5, 0.3, 1.0, 0.10, 0.22, THROW, CATCH, {0.90, 0.89, 0.84}};
+    if (s == "handball") return {1.75, 1.35, 12, 0.4, 0.3, 0.8, 0.09, 0.18, THROW, CATCH, {0.85, 0.55, 0.12}};
+    return {0.11, 0.11, 9, 0.6, 0, 0.35, 0.11, 0.22, KICK, KICK, {0.93, 0.93, 0.92}};
+  }
+  Passing(const PackedCourt& c, Rng& r, int& nextId) : Wander(c, r, nextId), K(kindOf(c.sport)) { keep = 0.5; to = next(); }
+  int next() { const int m = (int)ps.size(); if (m < 2) return 0; n++; if (f.c.sport == "volleyball") for (int k = 1; k < m; k++) { const int q = (from + k + n) % m; if (q != from && (n % 3 == 0) == (ps[(size_t)q]->spot[0] * ps[(size_t)from]->spot[0] < 0)) return q; } return (from + 1 + (int)((unsigned)(n * 2654435761u) >> 8) % (m - 1)) % m; }
+  Point hand(int i) const { return ahead(ps[(size_t)i]->w, K.give == KICK ? 0.42 : K.give == SPIKE ? 0.2 : 0.4, 0); }
+  void view(double dt) override {
+    acts.assign(walkers.size(), Do{}); shown.clear(); if (ps.size() < 2) return; since += dt; static const uint32_t KIT[6] = {0x1f6bff, 0xe03131, 0xffd42a, 0x12a874, 0xf4f4f4, 0x7a1f2b}; const int ka = std::abs((int)jsRound(f.c.x)) % 6, kb = (ka + 1 + std::abs((int)jsRound(f.c.z)) % 5) % 6;
+    for (size_t i = 0; i < acts.size(); i++) { acts[i].r = K.r; if (f.c.sport != "four_square") acts[i].kit = KIT[ps[i]->spot[0] > 0 ? ka : kb]; }
+    if (!flying) { keep -= dt; if (keep <= 0) { const Point a = hand(from), b = hand(to); t = 0; T = jsMax(K.least, jsHypot({a.x - b.x, a.z - b.z}) / K.speed); flying = true; gave = from; since = 0; } } else if ((t += dt) >= T) { flying = false; from = to; to = next(); keep = K.keep; }
+    Ball b; b.d = K.d; b.colour = K.colour;
+    if (flying) { const double s = jsMin(1, t / T); const Point a = hand(gave), e = hand(to); b.x = a.x + (e.x - a.x) * s; b.z = a.z + (e.z - a.z) * s; const double y0 = K.y0, y1 = K.y1; if (f.c.sport == "four_square") { const double q = s < 0.55 ? s / 0.55 : (s - 0.55) / 0.45; b.y = s < 0.55 ? y0 * (1 - q * q) + K.r : K.r + (y1 - K.r) * (1 - (1 - q) * (1 - q)); } else b.y = y0 + (y1 - y0) * s + 4 * K.apex * jsMin(1, jsHypot({a.x - e.x, a.z - e.z}) / 12 + 0.4) * s * (1 - s);
+      Do& d = acts[(size_t)to]; if (T - t < 0.6) { d.what = K.take; d.tau = T - t; d.high = y1; } }
+    else { const Point a = hand(from); b.x = a.x; b.z = a.z; b.y = K.give == KICK ? K.y0 : K.give == SPIKE ? K.y0 : 1.12; Do& d = acts[(size_t)from]; d.what = K.give == KICK ? (keep < 0.22 ? KICK : NONE) : K.give == SPIKE ? SPIKE : HOLD; d.tau = keep; }
+    if (gave >= 0 && since < 0.45 && (gave != to || !flying)) { Do& d = acts[(size_t)gave]; if (gave != from || flying) { d.what = K.give; d.tau = -since; } }
+    shown.push_back(b); eased(dt, K.speed * 2.5);
   }
 };
 
@@ -103,6 +145,22 @@ struct TennisGame : Game {
     pace = ten ? 15 + r() * 4 : 9 + r() * 2; server = r() < 0.5 ? -1 : 1;
     for (const int side : {-1, 1}) { const int n = doubles ? 2 : 1; for (int i = 0; i < n; i++) { Walker w = makeWalker(nextId++, c, r); players.push_back(std::make_unique<Player>(std::move(w), f, side * (L + 0.6), n == 1 ? 0 : (i ? 0.5 : -0.5) * S, r)); players.back()->side = side; walkers.push_back(&players.back()->w); } }
     toServe(); timer = 1 + r() * 2;
+  }
+  // PORT-ONLY: the ball is met beside the body, by the racket, where the rally has it pass through the middle of the player
+  Player* struck = nullptr; double since = 9; bool struckOver = false, struckBack = false; static constexpr double BESIDE = 0.86, BEFORE = 0.42;
+  bool backhand(const Player* p) const { return (shots * 5 + index(p) * 3 + points) % 5 < 2; }
+  UV beside(const Player* p, bool over, bool back) const { return over ? UV{-p->side * 0.25, p->side * 0.15} : UV{-p->side * BEFORE, p->side * (back ? -BESIDE * 0.85 : BESIDE)}; }
+  void view(double dt) override {
+    acts.assign(walkers.size(), Do{}); shown.clear(); since += dt; double du = 0, dv = 0; const Player* sv = &serverBy(true);
+    for (size_t i = 0; i < players.size(); i++) { Do& d = acts[i]; const Player* p = players[i].get(); d.what = RACKET; d.r = 0.035; if (p == struck && since < 1.2) { d.tau = -since; d.over = struckOver; d.back = struckBack; }
+      if (flight && phase == TOSS && p == &serverBy(false)) { d.tau = flight->T - flight->t; d.over = true; d.back = false; }
+      else if (flight && p == hitter && (phase == BOUNCE || phase == FLIGHT)) { const double left = flight->T - flight->t + (phase == FLIGHT && !volley ? 0.3 + 0.15 * jsMin(1, k) : 0); if (left < 1.0 && !(p == struck && since < 0.4)) { d.tau = left; d.over = false; d.back = backhand(p); } }
+      if ((phase == SERVE || phase == RESET) && p == sv) d.ballInHand = true; }
+    if (flight && (phase == FLIGHT || phase == BOUNCE)) { const double s = jsMin(1, flight->t / flight->T); if (phase == FLIGHT && struck && std::fabs(since - flight->t) < 0.1) { const UV o = beside(struck, struckOver, struckBack); du += o.u * (1 - s); dv += o.v * (1 - s); }
+      if (hitter && (phase == BOUNCE || volley)) { const UV o = beside(hitter, false, backhand(hitter)); du += (hitter->u + o.u - flight->b.u) * s; dv += (hitter->v + o.v - flight->b.v) * s; } }
+    else if (phase == TOSS) { const UV o = beside(sv, true, false); du = o.u; dv = o.v; } else if (phase == SERVE || phase == RESET) { du = -sv->side * 0.55; dv = -sv->side * 0.24 - 0.3; }
+    if (balls.empty()) return; Ball b = balls[0]; const Point w = f.world(ball.u + du, ball.v + dv); b.x = w.x; b.z = w.z; b.d = jsMin(ballD, 0.10); shown.push_back(b); eased(dt, pace * 1.9);
+    for (size_t i = 0; i < players.size(); i++) { Do& d = acts[i]; if (d.ballInHand) continue; const Player* p = players[i].get(); const UV o = beside(p, d.over, d.back); const Point c = f.world(p->u + o.u, p->v + o.v); d.x = c.x; d.z = c.z; d.y = d.over ? 2.68 : 1.05; }   // (where the racket meets it)
   }
   double clampU(double u) const { return jsMax(-L - 1.5, jsMin(L + 1.5, u)); }
   int index(const Player* p) const { for (size_t i = 0; i < players.size(); i++) if (players[i].get() == p) return (int)i; return -1; }
@@ -142,7 +200,7 @@ struct TennisGame : Game {
     switch (phase) {
       case RESET: { bool all = true; for (auto& p : players) all = all && p->there(); if (all && timer <= 0) { phase = SERVE; timer = 1.2 + r() * 1.8; } break; }
       case SERVE: if (timer <= 0) { const Player& s = serverBy(false); ball = {s.u, s.v, 1.2}; flight = Flight{ball, {s.u + s.side * 0.2, s.v, 2.7}, 0.55, 0.0}; phase = TOSS; } break;
-      case TOSS: flight->t += dt; if (flight->done()) { ball = {flight->b.u, flight->b.v, 2.6}; hit(-server, K_SERVE); } break;
+      case TOSS: flight->t += dt; if (flight->done()) { ball = {flight->b.u, flight->b.v, 2.6}; struck = &serverBy(false); since = 0; struckOver = true; struckBack = false; hit(-server, K_SERVE); } break;
       case FLIGHT: { flight->t += dt; if (!flight->done()) break; if (!hitter) { endPoint(); break; } if (volley) { strike(); break; }
         const UVY b = flight->b; flight = Flight{b, {hitter->goalU, hitter->goalV, 1.0}, 0.3 + 0.15 * jsMin(1, k), 0.25}; phase = BOUNCE; break; }
       case BOUNCE: flight->t += dt; if (flight->done()) { if (hitter->dist(flight->b.u, flight->b.v) < 1.3) strike(); else { const Flight fl = *flight; const double du = fl.b.u - fl.a.u, dv = fl.b.v - fl.a.v; flight = Flight{fl.b, {clampU(fl.b.u + du * 2.5), fl.b.v + dv * 2.5, 0}, 0.6, 0.1}; hitter = nullptr; phase = FLIGHT; } } break;
@@ -153,7 +211,7 @@ struct TennisGame : Game {
     for (auto& p : players) p->update(dt);
     const Point w = f.world(ball.u, ball.v); balls.assign(1, Ball{w.x, w.z, jsMax(0.07, ball.y) + ballD / 2, ballD, {0.85, 0.95, 0.25}});
   }
-  void strike() { Player* p = hitter; ball = {p->u, p->v, 1.0}; bool net = false; for (auto& q : players) net = net || (q->side != p->side && std::fabs(q->u) < L * 0.5); const Kind kind = std::fabs(p->u) < L * 0.5 ? K_VOLLEY : net && r() < 0.35 ? K_LOB : K_GROUND; hit(-p->side, kind); }
+  void strike() { Player* p = hitter; struck = p; since = 0; struckOver = false; struckBack = backhand(p); ball = {p->u, p->v, 1.0}; bool net = false; for (auto& q : players) net = net || (q->side != p->side && std::fabs(q->u) < L * 0.5); const Kind kind = std::fabs(p->u) < L * 0.5 ? K_VOLLEY : net && r() < 0.35 ? K_LOB : K_GROUND; hit(-p->side, kind); }
   void endPoint() { phase = DEAD; timer = 1.5 + r() * 1.5; shots = 0; if (ball.y > 0.05) flight = Flight{ball, {ball.u, ball.v, 0}, 0.3, 0}; else flight.reset(); for (auto& p : players) { p->go(p->u, p->v, 1.5); p->face = UV{-p->side * L, p->v}; } }
 };
 
@@ -169,6 +227,17 @@ struct BasketballGame : Game {
     holder = side(offence)[0]; ball = {holder->u, holder->v, 1}; marks(); bringUp();
   }
   std::vector<Player*> side(int team) const { std::vector<Player*> o; for (auto& p : players) if (p->team == team) o.push_back(p.get()); return o; }
+  // PORT-ONLY: hands
+  Player* gone = nullptr; double since = 9; bool shot = false;
+  void view(double dt) override {
+    acts.assign(walkers.size(), Do{}); shown = balls; since += dt; const bool flies = flight && holder == nullptr; const UV R = rim();
+    for (size_t i = 0; i < players.size(); i++) { Do& d = acts[i]; const Player* p = players[i].get(); d.r = 0.12;
+      if (p == holder) d.what = phase == CHECK || !p->there() ? DRIBBLE : HOLD; else if (p == gone && since < (shot ? 0.7 : 0.35)) { d.what = shot ? SHOT : THROW; d.back = true; d.tau = -since; }
+      else if (p == target && phase == PASS) { d.what = CATCH; d.high = 1.3; d.tau = flight ? flight->T - flight->t : 0; } else if (flies && (phase == MISS || phase == SHOOT) && ball.y > 1.7 && p->dist(R.u, R.v) < 2.2 && (phase == MISS || p->team != offence)) d.what = REACH;
+      else if (p->team != offence && holder && p->mark == holder && p->dist(holder->u, holder->v) < 2.6) d.what = GUARD; }
+    if (holder && !shown.empty()) { const bool dr = phase == CHECK || !holder->there(); const Point q = ahead(holder->w, dr ? 0.34 : 0.38, dr ? 0.36 : 0); shown[0].x = q.x; shown[0].z = q.z; }
+    eased(dt, 10);
+  }
   UV rim() const { return {end * (L - 0.3), 0}; }
   UV clamp(double u, double v) const { return {jsMax(-L + 0.4, jsMin(L - 0.4, u)), jsMax(-W + 0.3, jsMin(W - 0.3, v))}; }
   UV spotFor(const Player& p) const {   // :609
@@ -183,7 +252,7 @@ struct BasketballGame : Game {
   void shoot() {
     Player* h = holder; const UV R = rim(); const double d = jsHypot({R.u - h->u, R.v - h->v}); const bool layup = d < 2.2 * k + 0.6, three = d > 6.75 * k;
     ball = {h->u, h->v, layup ? 2.3 : 2.1}; flyBall({R.u, R.v, RIM_Y}, layup ? 6 : 7.5, layup ? 0.7 : 1.4 + d * 0.08); const bool make = r() < (layup ? 0.62 : three ? 0.34 : 0.44);
-    phase = SHOOT; target = nullptr; timer = make ? 1 : 0; holder = nullptr; h->go(h->u, h->v, 1.5); for (auto& p : players) p->face = R;
+    phase = SHOOT; gone = h; since = 0; shot = true; target = nullptr; timer = make ? 1 : 0; holder = nullptr; h->go(h->u, h->v, 1.5); for (auto& p : players) p->face = R;
   }
   void rebound() {
     const UV R = rim(); const double ang = (r() - 0.5) * JS_PI * 1.2, dist = 1 + r() * 2.5 * jsMax(0.6, k); const UV to = clamp(R.u - end * jsCos(ang) * dist, R.v + jsSin(ang) * dist);
@@ -213,7 +282,7 @@ struct BasketballGame : Game {
       case CHECK: { Player& h = *holder; if (timer > 0) break; const double roll = r(), d = h.dist(R.u, R.v);
         if (roll < 0.45) {
           std::vector<Player*> mates; for (Player* p : side(offence)) if (p != &h) mates.push_back(p); Player* to = mates[(size_t)std::floor(r() * (double)mates.size())]; target = to; to->go(to->u, to->v, 2); to->face = UV{h.u, h.v};
-          ball = {h.u, h.v, 1.3}; flyBall({to->u, to->v, 1.3}, 9, 0.15); phase = PASS; holder = nullptr;
+          ball = {h.u, h.v, 1.3}; flyBall({to->u, to->v, 1.3}, 9, 0.15); phase = PASS; gone = &h; since = 0; shot = false; holder = nullptr;
           if (r() < 0.35) { const UV c = clamp(R.u - end * 1.5 * k, (r() - 0.5) * 3 * k); h.go(c.u, c.v, 4); h.cutT = 1.2; } else { h.spot = (h.spot + 2) % 5; const UV s = spotFor(h); h.go(s.u, s.v, 2.5); }
           h.face = R;
         } else if (roll < 0.8 || d > 8 * k) driveOut(h); else shoot();
@@ -245,14 +314,15 @@ struct BasketballGame : Game {
 
 // :42 the players for the courts within range, moved on by dt; courts out of range lose theirs
 struct CourtPlayers {
-  std::map<std::string, std::unique_ptr<Game>> byCourt; int nextId = 2000000000; std::vector<Ball> balls;
+  std::map<std::string, std::unique_ptr<Game>> byCourt; int nextId = 2000000000; std::vector<Ball> balls, shown; std::vector<Do> acts;   // acts: one for each walker given back; shown: the balls where they are drawn
   std::vector<Walker*> update(double dt, const Point& rider, const std::vector<PackedCourt>& courts) {
-    std::map<std::string, bool> seen; std::vector<Walker*> out; balls.clear(); const int steps = (int)jsMax(1, std::ceil(dt / 0.05));
+    std::map<std::string, bool> seen; std::vector<Walker*> out; balls.clear(); shown.clear(); acts.clear(); const int steps = (int)jsMax(1, std::ceil(dt / 0.05));
     for (const PackedCourt& c : courts) {
       if (jsHypot({c.x - rider.x, c.z - rider.z}) > RANGE) continue;
       const std::string key = std::to_string((long)jsRound(c.x * 10)) + "," + std::to_string((long)jsRound(c.z * 10)); seen[key] = true; auto& g = byCourt[key]; if (!g) g = spawn(c);
       for (int i = 0; i < steps; i++) g->update(dt / steps);
       out.insert(out.end(), g->walkers.begin(), g->walkers.end()); balls.insert(balls.end(), g->balls.begin(), g->balls.end());
+      g->view(dt); g->acts.resize(g->walkers.size()); acts.insert(acts.end(), g->acts.begin(), g->acts.end()); shown.insert(shown.end(), g->shown.begin(), g->shown.end());
     }
     for (auto it = byCourt.begin(); it != byCourt.end();) { if (seen.count(it->first)) ++it; else it = byCourt.erase(it); }
     return out;
@@ -262,7 +332,8 @@ struct CourtPlayers {
     if (r() < 0.25) return std::make_unique<Game>();
     if (c.sport == "tennis" || c.sport == "pickleball" || c.sport == "padel") return std::make_unique<TennisGame>(c, r, nextId);
     if (c.sport == "basketball") return std::make_unique<BasketballGame>(c, r, nextId);
-    return std::make_unique<Wander>(c, r, nextId);
+    if (c.sport == "playground") return std::make_unique<Wander>(c, r, nextId);
+    return std::make_unique<Passing>(c, r, nextId);
   }
 };
 

@@ -12,7 +12,7 @@ namespace geo {
 struct MeshBuilder;
 namespace fine {
 enum Kind : int { CHAIR = 0, ARMCHAIR, RECLINER, PARIS_BENCH, SF_BENCH, PLANK_BENCH, STEEL_BENCH, STEEL_BACK_BENCH, STONE_BENCH, BISTRO_CHAIR, BISTRO_TABLE, METAL_CHAIR, PLANTER, FLOWER_BOX = PLANTER + 4, CAGE_BIN = FLOWER_BOX + 4, HOOP_BIN, SF_BIN,
-  POSTE_BOX, USPS_BOX, HORODATEUR, METER, PARIS_SHELTER, SF_SHELTER, POTELET, HYDRANT, KINDS };
+  POSTE_BOX, USPS_BOX, HORODATEUR, METER, PARIS_SHELTER, SF_SHELTER, POTELET, HYDRANT, CANNON, KINDS };
 using Tint = std::array<double, 3>;
 /** a piece at x, y, z facing yaw (+z ahead at 0); a, b: its two colours, where its kind takes them; tall: height, of its own */
 struct Mark { int kind = 0; double x = 0, y = 0, z = 0, yaw = 0; Tint a{1, 1, 1}, b{1, 1, 1}; double tall = 1; };

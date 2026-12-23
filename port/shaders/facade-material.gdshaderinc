@@ -492,6 +492,9 @@ void vertex() {
   POSITION = bjs_pos;
 }
 
+#if GRASS_AREAS > 0
+#include "./lawn.gdshaderinc"   // what lawns, meadows and verges are made of
+#endif
 void fragment() {
   vec3 gx_ = dFdx(vWorld), gy_ = dFdy(vWorld);
   float hdrEmit = 0.0;  // night windows lit this much (the glow gain applies to them only)
@@ -522,6 +525,7 @@ void fragment() {
   vec3 glassTint = gcode < 0.0 ? vec3(1.0)
     : vec3(floor(gcode / 256.0), mod(floor(gcode / 16.0), 16.0), mod(gcode, 16.0)) / 15.0;
   vec4 albedo = mix(w, a, step(0.5, kindInt));
+  bool told = vTint.r > 8.5 && kindInt > 0.5 && kindInt < 1.5;   // a pane of a drawn shopfront (geo/shopfront.hpp): its colour says which room is behind it
 #if GRASS_AREAS > 0
   // a grass polygon's type (render/grass-glsl.ts): 1 manicured .. 4 meadow, in the alpha's fraction above the glass codes. All derivatives
   // and fetches here, in uniform flow
@@ -628,6 +632,7 @@ void fragment() {
   vec3 lit;
 
   // A reserved alpha band marks GLASS. Everything else uses alpha as a tint mask.
+  if (told) albedo = vec4(vec3(0.2), 0.02);
   float isGlass = step(0.004, albedo.a) * step(albedo.a, 0.035);
 
   if (isGlass > 0.5) {
@@ -724,15 +729,29 @@ void fragment() {
 #endif
       // a shop window: a lit shop behind (its back and sides, goods along the bottom of the display) and the street in the glass
       shopP = step(0.5, kindInt) * step(kindInt, 1.5) * shopLow * (1.0 - step(0.4, abs(n.y)));
-      if (shopP > 0.5) {
+      if (told) {
+        shopP = 1.0; paneY = 1.0;
+        if (vTint.r < 9.5) {   // whitened glass, brushed on in swirls, a slip of paper on it
+          float sw = fNoise(vTint.gb * vec2(5.0, 9.0) + winR * 40.0) * 0.6 + fNoise(vTint.gb * vec2(23.0, 17.0)) * 0.4;
+          interior = vec3(0.62, 0.61, 0.57) * (0.55 + 0.6 * sw) * step(-1.0, sw); shopIMk = 0.0;
+        } else {
+#if SHOP_IM > 0
+          vec3 sd; imLamp = shopTold(view, n, vTint, vUV.x, vUV.y, sd); imDay = sd; shopIMk = 1.0;
+#else
+          interior = vec3(0.42, 0.36, 0.28);
+#endif
+        }
+        vec3 street = SHOP_REFL * (mix(groundColour, skyColour, 0.5) + sunColour * 0.3);
+        sky = mix(street, sky, smoothstep(0.15, 0.6, reflected.y));
+      } else if (shopP > 0.5) {
         float sv = 1.0 - wf.y;   // up the pane (an atlas cell's v runs down)
         vec3 shopRoom = roomMap(view, n, paneU, vec2(wf.x, sv), winR) * (SHOP_LIGHT * SHOP_LIGHT_AMT + behind * 0.5);
-        vec3 gc = 0.5 + 0.28 * cos(6.2832 * (fract(winR * 3.31) + vec3(0.0, 0.33, 0.67)));
+        vec3 gc = vec3(0.50, 0.46, 0.40) + 0.10 * cos(6.2832 * (fract(winR * 3.31) + vec3(0.0, 0.33, 0.67)));   // (muted: it stood out as a coloured blind)
         float gm = fNoise(vec2(wf.x * 16.0, sv * 7.0) + winR * 40.0);
         float band_l = (1.0 - smoothstep(SHOP_GOODS_TOP - 0.06, SHOP_GOODS_TOP, sv)) * smoothstep(0.2, 0.28, sv);
         shopRoom = mix(shopRoom, gc * (0.35 + 0.65 * gm) * SHOP_LIGHT * (SHOP_LIGHT_AMT + 0.25), band_l * SHOP_GOODS);
-        if (paneClosed()) {   // a display with its back board up, lit from over the glass, and the goods in front
-          vec3 board = mix(vec3(0.62, 0.56, 0.47), 0.22 + 0.16 * cos(6.2832 * (fract(winR * 5.17) + vec3(0.0, 0.3, 0.6))), step(0.45, fract(winR * 9.7)));
+        if (paneClosed()) {   // a net curtain on its rail, where there is no picture of a room
+          vec3 board = vec3(0.66, 0.62, 0.55) * (0.86 + 0.14 * sin(wf.x * 60.0 + winR * 30.0));
           shopRoom = mix(board * (0.45 + 0.75 * smoothstep(0.1, 0.95, sv)), gc * (0.35 + 0.65 * gm), band_l * SHOP_GOODS) * (SHOP_LIGHT * SHOP_LIGHT_AMT + behind * 0.4);
         }
         interior = shopRoom * (gcode < 0.0 ? vec3(1.0) : mix(vec3(1.0), glassTint, 0.3));
@@ -751,7 +770,7 @@ void fragment() {
     // the room by day is lit through its own pane, a shop by its lamps as well; both then stand behind a mirror of the street
     vec3 toEye = -view, tgl = gcode < 0.0 ? vec3(1.0) : mix(vec3(1.0), glassTint * GLASS_SKY_GAIN, GLASS_SKY_MIX);
     float shopOn = max(shopP, shopIMk * step(paneY, 5.0));
-    vec3 inL = tr_lin(interior) * (tr_ambient(vWorld, n) * 2.6 + tr_sun * 0.25 * max(dot(n, tr_sunDir), 0.0) + shopOn * tr_unexpose * mix(0.30, 0.62, night)) * mix(1.0, step(0.5, shopOn), night);
+    vec3 inL = tr_lin(interior) * (tr_ambient(vWorld, n) * 2.6 + tr_sun * 0.25 * max(dot(n, tr_sunDir), 0.0) + shopOn * tr_unexpose * mix(0.30, 0.62, night)) * mix(1.0, step(0.5, shopOn) * (told && vTint.r < 9.5 ? 0.12 : 1.0), night);
 
     /*
      * After dark, some of the windows are on.
@@ -803,7 +822,7 @@ void fragment() {
     if (pT > 0.5) base = plazaSurface(pT, vUV, pFw, vTint, base);
 #endif
 #if GRASS_AREAS > 0
-    if (gT > 0.5) base = grassSurface(gT, vWorld, vDepth, view, sunDir, gFw, gGrain, gSheen);
+    TrMat lwM = tr_mat(vec3(0.0), 0.7); vec3 lwN = n, lwT = vec3(0.0); if (gT > 0.5) { lw_look(gT, vTint, vWorld, n, -view, gx_, gy_, lw_dither(FRAGCOORD.xy), lwM, lwN, lwT); base = pow(lwM.alb, vec3(1.0 / 2.2)); }   // lawn.gdshaderinc
 #endif
     float wk = weathering * step(0.0005, vFoot.y) * (1.0 - flatGround);
     float h_l = vFoot.x;
@@ -892,10 +911,14 @@ void fragment() {
     if (flatGround < 0.5 && kindInt < 1.5) {
       if (roofK > 0.5) tr_scan(roofK < 1.5 ? 3 : 6, 2.2, 0.55, 0.5, vWorld, gx_, gy_, n, m.alb, nm, m.rough);
       else if (wall) tr_scan(stoneKind > 0.5 && stoneKind < 1.5 ? 0 : stoneKind > 1.5 ? 1 : 6, stoneKind > 0.5 && stoneKind < 1.5 ? 1.7 : 2.6, 0.6, 0.55, vWorld, gx_, gy_, n, m.alb, nm, m.rough);
-    } else if (flatGround > 0.5) tr_scan(6, 2.4, 0.4, 0.4, vWorld, gx_, gy_, n, m.alb, nm, m.rough);
+    }
+#if GRASS_AREAS > 0
+    else if (gT > 0.5) { m.ao = lwM.ao; m.f0 = lwM.f0; m.rough = min(m.rough, lwM.rough); nm = lwN; }
+#endif
+    else if (flatGround > 0.5) tr_scan(6, 2.4, 0.4, 0.4, vWorld, gx_, gy_, n, m.alb, nm, m.rough);
     lit = tr_lit(m, vWorld, n, nm, -view);
 #if GRASS_AREAS > 0
-    lit += m.alb * tr_sun * gSheen;
+    if (gT > 0.5 && lwT.g > 0.0005) lit += lwT * tr_sunSeen(vWorld, n, true);
 #endif
   }
   ALBEDO = tr_air(lit, vWorld);

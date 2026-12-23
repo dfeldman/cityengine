@@ -225,7 +225,7 @@ struct Decider {
   template <class RingT> std::shared_ptr<const shop_wish::Front> front(const PackedBuilding& b, const RingT& ring, const Tile& tile) const {
     auto f = std::make_shared<shop_wish::Front>();
     double cx = 0, cz = 0; for (const auto& p : ring) { cx += p.x; cz += p.z; } cx /= (double)ring.size(); cz /= (double)ring.size();
-    f->seed = (uint32_t)(int64_t)b.id * 2654435761u;
+    f->seed = (uint32_t)(int64_t)b.id * 2654435761u; f->paris = paris;
     const bool office = b.archetype && (*b.archetype == "office" || *b.archetype == "tower");
     f->only = paris && surveyed(cx, cz) && !(office && shop_wish::chance(f->seed, 77) < KEEP_OFFICE);
     const auto it = std::lower_bound(tile.begin(), tile.end(), b.id, [](const Front& a, double id) { return a.id < id; });
@@ -243,7 +243,9 @@ struct Decider {
         if (d < best) { best = d; s.x = a.x + ux * t; s.z = a.z + uz * t; s.nx = uz; s.nz = -ux; }
       }
       if (best > 6) continue;
-      s.width = plotOf(w->p->trade, paris); s.who = w->p; f->shops.push_back(s);
+      s.width = plotOf(w->p->trade, paris); s.who = w->p; s.trade = w->p->trade; s.shut = poi_bays::isClosed(*w->p);
+      if (!s.shut) { const auto R = paris ? shop_interiors::Region::Paris : shop_interiors::Region::Sf; s.room = shop_interiors::roomFor(R, std::max(0, shop_interiors::tradeNamed(R, s.trade, w->p->name)), w->p->name, s.x, s.z); }
+      f->shops.push_back(s);
     }
     return f;
   }

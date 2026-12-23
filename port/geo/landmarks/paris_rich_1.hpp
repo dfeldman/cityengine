@@ -20,6 +20,7 @@ namespace rich1 {
 TUNE(bool, RICH, true);
 TUNE(double, REVEAL, 0.42);        // how deep a window sits in its wall, m
 TUNE(double, SC_PORCH_OUT, 4.6);   // the Sacré-Cœur's front stands this much further out than in the TS model (surface model: gable wall at z -47, porch to -52), m
+TUNE(bool, SC_LIFT, true);         // the Sacré-Cœur raised to the parvis's level
 TUNE(double, SC_SCALE_PROUD, 0.10);   // how far the foot of a dome's scale stands off, m
 TUNE(double, SC_SCALE_TONE, 0.055); // a scale's own tone, ±half
 
@@ -443,7 +444,7 @@ inline void greatDome(MB& m, double cx, double cz) {
 
 inline void porch(MB& m, double fl) {
   const double zw = -42.2 - SC_PORCH_OUT, zf = zw - 5.2; const Fr F{0, zf, 0, -1}, W{0, zw, 0, -1};
-  for (int i = 0; i < 6; i++) slab(m, F, -9.6 - .1 * i, 9.6 + .1 * i, fl - 3 - .16 * i, fl - .16 * i, 0, .5 + .36 * i, DK);   // the steps
+  for (int i = 0; i < 10; i++) slab(m, F, -9.6 - .1 * i, 9.6 + .1 * i, std::min(-.5, fl - 3 - .16 * i), std::max(-.4, fl - .16 * i), 0, .5 + .34 * i, DK);   // the steps
   // three arches one can look into, on piers with colonnettes
   for (int i = -1; i <= 1; i++) { const double t = i * 5.4; bay(m, F, t - 2.7, t + 2.7, fl, 9.6, {t, 4.0, fl, 8.3 - fl, true}, ST, nullptr, .95, 0, 0, 12); archi(m, F, t, 6.3, 2.0, 2.42, .16, TR, true, 12); archi(m, F, t, 6.3, 2.5, 2.66, .26, TR, false, 12); }
   for (double t : {-8.1, -2.7, 2.7, 8.1}) { for (double s : {-.34, .34}) col(m, F, t + s, .22, fl, 6.2, .19, TR); slab(m, F, t - .72, t + .72, 6.2, 6.55, 0, .5, TR); }
@@ -542,8 +543,9 @@ inline void hotelDeVilleRich(MeshBuilder& out, const Fit& fit) {
 }
 inline void sacreCoeurRich(MeshBuilder& out, const Fit& fit) {
   if (!RICH) { sacreCoeurFull(out, fit); return; }
-  const double g = fit.groundAt ? std::clamp(fit.groundAt(0, -sacre::HZ - SC_PORCH_OUT - 2), 0.0, 2.2) : .5;   // the parvis before the porch, over the model's foot
-  palaces::fitted(out, fit, sacre::HX, sacre::HZ, [&](MeshBuilder& q) { sc::draw(q, g + 1.0); });
+  // the church stands on the parvis, not on the lowest ground round it (surface model: the great cross 83 m over the parvis); feet of walls stay down
+  const double lift = SC_LIFT && fit.groundAt ? std::clamp(fit.groundAt(0, -sacre::HZ - 10), 0.0, 7.0) : 0;
+  palaces::fitted(out, fit, sacre::HX, sacre::HZ, [&](MeshBuilder& q) { sc::draw(q, 1.5); for (size_t i = 1; i < q.positions.size(); i += 3) if (q.positions[i] > .02) q.positions[i] += lift; });
 }
 
 }  // namespace rich1

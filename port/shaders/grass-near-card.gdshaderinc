@@ -100,9 +100,7 @@ do {
   vec2 wnd=windAt(pos,uTime)*pick(uCWind,t0)*h_l;
   vec2 off=wnd*t*t+vec2(cos(r.z*6.28),sin(r.z*6.28))*0.55*h_l*0.3*t*t;
   vec3 wp=vec3(pos.x+dir.x*position.x*sz+off.x,groundY(pos)+h_l*t,pos.y+dir.y*position.x*sz+off.y);
-  vec3 col=fld.rgb*(0.85+0.3*r.x/max(keep,0.001));
-  col=mix(col,vec3(0.78,0.68,0.38),0.6*step(r.z,pick(uCStraw,t0)));
-  vBase=col;vUv=uv;vW=wp;
+  vBase=vec3(min(t0,4.0),r.z,t0>4.5?2.0:0.0);vUv=uv;vW=wp;
   bjs_pos=viewProjection*vec4(wp,1.0);
 
 } while (false);
@@ -110,11 +108,16 @@ do {
   POSITION = bjs_pos;
 }
 
+#include "./lawn.gdshaderinc"
 void fragment() {
   vec4 bjs_out = vec4(0.0);
+  vec3 fx_ = dFdx(vW), fy_ = dFdy(vW);
 
   vec4 tx=texture(uTex,vUv,-0.5);
   if(tx.a<0.45)discard;
   float ao=mix(0.5,1.25,vUv.y)*(0.75+0.5*tx.r);
-  vec3 g = vBase * ao; vec3 up = vec3(0.0, 1.0, 0.0), alb = tr_lin(g); ALBEDO = tr_air(alb * (tr_sun * (0.35 + 0.65 * max(tr_sunDir.y, 0.0)) * tr_sunSeen(vW, up, true) + tr_ambient(vW, up) + tr_lamps(vW, up)), vW);
+  // (the ground's own colours, lawn.gdshaderinc; vBase: a tone, and 1 more in blue on dry hills)
+  float gold = step(1.5, vBase.b); LwPlace pl = lw_place(vBase.r, gold, vW.xz, fx_.xz, fy_.xz); vec3 up = vec3(0.0, 1.0, 0.0), alb = mix(pl.col, LW_DRYC * 1.15, step(1.0 - lw_pick(LW_STRAW, vBase.r), vBase.g) * 0.8) * (0.8 + 0.5 * fract(vBase.g * 7.3)) * ao; vec3 toEye = normalize(tr_eye - vW); float seen = tr_sunSeen(vW, up, true), low = 1.0 - clamp(tr_sunDir.y, 0.0, 1.0);
+  vec3 thru = alb * vec3(1.15, 1.30, 0.55) * tr_sun * LW_THROUGH * vUv.y * low * max(0.35 - 0.65 * dot(toEye.xz, tr_sunDir.xz), 0.0) * seen;
+  ALBEDO = tr_air(thru + alb * (tr_sun * (0.35 + 0.65 * max(tr_sunDir.y, 0.0)) * seen + tr_ambient(vW, up) + tr_lamps(vW, up)), vW);
 }

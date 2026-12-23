@@ -13,7 +13,7 @@ TUNE(float, SIT_GESTURE_EVERY, 9.f); TUNE(float, SIT_GLANCE_EVERY, 3.4f);       
 struct Place { double x = 0, y = 0, z = 0, yaw = 0; float seat = .45f, front = .2f, back = 0; bool table = false; double tx = 0, tz = 0; float ty = .735f; bool onGround = false; int who = -1; mutable int hands = -1; };      // onGround: y is to be looked up where it stands; who: the person (seatAll); hands: which of them lie on the table (bits; settled the first time)
 
 /** whose clothes bend well enough to sit in: no long skirts */
-inline bool canSit(const Person& P) { return !P.is('D') && !P.is('B') && P.name != "brown_jacket_coat"; }      // (the last: a cape that flies up when the arms come forward)
+inline bool canSit(const Person& P) { return !P.is('D') && !P.is('B') && !P.is('K') && P.name != "brown_jacket_coat"; }      // (the last: a cape that flies up when the arms come forward)
 
 /** how far P's thighs slope down to flat feet on a seat so high (rad): 0 level */
 TUNE(float, SIT_SLOPE_MOST, .42f); TUNE(float, SIT_SLOPE_FLAT, .24f); TUNE(float, SIT_HEEL_UP, .075f);      // steepest anyone may sit; beyond the second the heels come up, by the third (m) at most

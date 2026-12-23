@@ -13,6 +13,7 @@
 #include "look_port.h"
 #include "litter_port.h"
 #include "../../geo/boulders.hpp"
+#include "../../geo/dry_ground.hpp"
 #include "quality.h"  // gq::cfg().grass (grass-glsl.ts GRASS_DETAIL)
 #include "../../geo/prepare.hpp"  // lm::packedIds
 #include "../../geo/clocks.hpp"  // clocks.ts: the street clocks' hands
@@ -45,6 +46,7 @@
 #include "city_data.hpp"
 #include "covers.hpp"
 #include "tile_full.hpp"
+#include "ground_conform.hpp"
 #include "square_benches.hpp"
 #include "landmarks_port.h"
 #include "layers_port.h"
@@ -392,7 +394,7 @@ struct GroundBuilder {
     if (const char* mi = std::getenv("GP_MININST")) instCfg.minInst = std::max(2, std::atoi(mi));
     try { geo::loadSquareBenches(geo::cityReadFile(root + "/src/render/paris/square-benches.json")); } catch (const std::exception& e) { UtilityFunctions::printerr(String("square benches: ") + e.what()); }
     const std::string dir = root + "/public/cities/" + cd.city + "/v3/";
-    city.reset(new geo::City(cd.index, cd.regions, dir));
+    city.reset(new geo::City(cd.index, cd.regions, dir)); geo::loadDryGround(*city, cd.index, cd.city);
     seaShore = geo::beachsurf::indexShore(cd.index);
     paris = city->region["roadPaint"].type == geo::Json::Str && city->region["roadPaint"].s == "paris";
     // the City starts empty: the tiles stream in through addTile (game.ts:864 city.ingest as each full tile arrives)
@@ -678,6 +680,7 @@ struct GroundBuilder {
 
   bool buildLandmark(LM& m, geo::MeshBuilder& out, geo::MeshBuilder* shHard = nullptr, geo::MeshBuilder* shSoft = nullptr, std::vector<double>* clocks = nullptr, std::vector<lmk::Output::Rotor>* rotors = nullptr, lmk::Output* side = nullptr) {
     const auto hAt = [this](double x, double z) { return city->terrain->heightAt(x, z); };
+    if (statues.replaces(m.name)) return false;   // a model stands there
     lmk::Output o;
     m.in.keepLocal = shHard && shSoft;
     if (!lmk::build(m.in, hAt, o)) return false;
@@ -815,7 +818,7 @@ struct GroundBuilder {
       geo::FurnitureOut F;
       geo::INSTANCES.erase(&F.furniture);  // a stale table from an earlier tile that had this builder's address
       std::string furnErr;
-      geo::LAMP_NIGHT = lamps::wanted(); geo::LAMP_PLACES = true;  // facade-material.ts NIGHT as lamp-glow.ts reads it (0: day, or GP_NOLAMPS=1)
+      geo::LAMP_NIGHT = lamps::wanted(); geo::LAMP_PLACES = true; geo::sports::SEE_NETS = true;  // facade-material.ts NIGHT as lamp-glow.ts reads it (0: day, or GP_NOLAMPS=1)
       geo::GRASS_DETAIL = gq::cfg().grass;  // grass-glsl.ts getGrassDetail: 0 lays no grass codes in the areas' colour alpha (city.ts:381 grassKind)
       std::vector<geo::fine::Mark> fineOnes; geo::fine::Collect fineOn(furn::on());   // furniture_port.h
       geo::TileBuild T = geo::buildTileFull(*city, key, F, &furnErr);
@@ -911,6 +914,7 @@ struct GroundBuilder {
           if (SEA_RING_SINK_LOG && nCap) std::fprintf(stderr, "[searing] %s: %ld vertices capped, highest %.2f m over the cap, %zu rows\n", key.c_str(), nCap, hiMax, rows.size());
         }
       }
+      geo::conform::tile(T, *city);   // every layer cut finer where it leaves the ground the wheels and feet stand on (ground_conform.hpp)
       // merge per material, in the order the TS pushed them (the painted layers rely on draw order)
       struct Acc { std::string name; Kind kind; geo::MeshBuilder b; };
       std::map<std::string, Acc> acc; std::vector<std::string> order;
@@ -1102,7 +1106,7 @@ struct GroundMats {
       const int gd = gq::cfg().grass;
       const bool grassGround = surface == "grass" && variant.empty() && gd > 0;
       defs += "#define GRASS_DETAIL " + std::to_string(gd) + "\n";
-      if (grassGround) defs += "#define GRASS_GROUND 1\n";
+      if (grassGround) defs += paris ? "#define GRASS_GROUND 1\n#define COURTS 1\n" : "#define GRASS_GROUND 1\n#define COURTS 2\n";
       const int ltSite = Litter::roadSite(surface, variant); if (litter) { defs += litter->defines(ltSite, false); litter->bind(m, ltSite, false); }
       m->set_shader(shaderFor("road-material", defs, k.layer, false, false));
       m->set_shader_parameter("surfaceTex", texOf("roads/" + surface));

@@ -10,7 +10,7 @@ import OpenImageIO as oiio
 opt = {'out': '/tmp/rooms', 'city': 'paris,sf', 'only': '', 'spp': '96', 'size': '640x432', 'max': '6'}
 for a in sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []: k, _, v = a.lstrip('-').partition('='); opt[k] = v or '1'
 ROOM_K = 1.4                                   # geo/shop_interiors.hpp ROOM_K
-DIM = {'lobby': (12, 8.5, 15), 'mall': (12, 8.5, 15)}; ROOM = (5.0, 3.4, 6.0)
+DIM = {'lobby': (12, 8.5, 15), 'mall': (12, 8.5, 15), **rooms.rooms_more.HALLS}; ROOM = (5.0, 3.4, 6.0)
 PXW, PXH = map(int, opt['size'].split('x')); SPP = int(opt['spp'])
 SKY, STREET = (.62, .8, 1.0), (.30, .27, .23)  # the daylight at the glass: the sky's half and the street's
 DAY_W = 2.2                                    # how bright (pack.py sets both lights level afterwards)

@@ -58,6 +58,9 @@ inline void arc(MeshBuilder& out, const Frame& to, double cx, double cz, double 
     stripe(out, to, cx + r * std::cos(t0), cz + r * std::sin(t0), cx + r * std::cos(t1), cz + r * std::sin(t1));
   }
 }
+/** PORT-ONLY (set by godot/src/ground_port.h): the nets are nets (the landmark surface "net"), and the hoops have one */
+inline bool SEE_NETS = false;
+inline double netTag() { return SEE_NETS ? surfaceTag("net") : FIXED; }
 inline void net(MeshBuilder& out, const Frame& to, double atX, double half, double hCentre, double hPost) {  // sports.ts:128
   const Rgb mesh{0.13, 0.14, 0.15}, tape{0.85, 0.85, 0.83};
   const int steps = 6;
@@ -66,7 +69,7 @@ inline void net(MeshBuilder& out, const Frame& to, double atX, double half, doub
     const double t0 = std::fabs(z0) / half, t1 = std::fabs(z1) / half;
     const double y0 = hCentre + (hPost - hCentre) * t0 * t0, y1 = hCentre + (hPost - hCentre) * t1 * t1;
     for (const V3& n : {V3{0, 0, 1}, V3{0, 0, -1}}) {
-      out.quad({{to(atX, 0.02, z0), to(atX, 0.02, z1), to(atX, y1, z1), to(atX, y0, z0)}}, n, UVQ, mesh, FIXED);
+      out.quad({{to(atX, 0.02, z0), to(atX, 0.02, z1), to(atX, y1, z1), to(atX, y0, z0)}}, n, UVQ, mesh, netTag());
       out.quad({{to(atX, y0 - 0.06, z0), to(atX, y1 - 0.06, z1), to(atX, y1, z1), to(atX, y0, z0)}}, n, UVQ, tape, FIXED);
     }
   }
@@ -87,6 +90,7 @@ inline void hoop(MeshBuilder& out, const Frame& to, double atX, double dir) {  /
     const double t0 = ((double)i / 8) * M_PI * 2, t1 = ((double)(i + 1) / 8) * M_PI * 2, r = 0.225;
     const V3 a = to(cxr + r * std::cos(t0), 3.05, r * std::sin(t0)), b = to(cxr + r * std::cos(t1), 3.05, r * std::sin(t1));
     out.quad({{V3{a[0], 3.05, a[2]}, V3{b[0], 3.05, b[2]}, V3{b[0], 3.0, b[2]}, V3{a[0], 3.0, a[2]}}}, {0, 1, 0}, UVQ, orange, FIXED);
+    if (SEE_NETS) { const double q = 0.13; const V3 e = to(cxr + q * std::cos(t0), 2.6, q * std::sin(t0)), g = to(cxr + q * std::cos(t1), 2.6, q * std::sin(t1)), m = to(cxr, 0, 0); const double nx = (a[0] + b[0]) / 2 - m[0], nz = (a[2] + b[2]) / 2 - m[2], l = std::sqrt(nx * nx + nz * nz); out.quad({{V3{a[0], 3.0, a[2]}, V3{b[0], 3.0, b[2]}, V3{g[0], 2.6, g[2]}, V3{e[0], 2.6, e[2]}}}, {nx / l, 0, nz / l}, UVQ, {0.92, 0.92, 0.90}, netTag()); }
   }
 }
 

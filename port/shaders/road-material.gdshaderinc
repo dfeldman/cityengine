@@ -221,6 +221,15 @@ void vertex() {
   POSITION = bjs_pos;
 }
 
+#if GRASS_GROUND > 0
+#include "./lawn.gdshaderinc"   // what lawns, meadows and verges are made of
+#ifndef COURTS
+#define COURTS 0   // yards between houses are not grass: 1 Paris, 2 San Francisco
+#endif
+#if COURTS > 0
+#include "./court.gdshaderinc"
+#endif
+#endif
 void fragment() {
   vec3 gx_ = dFdx(vWorld), gy_ = dFdy(vWorld);
   vec4 bjs_out = vec4(0.0);
@@ -384,7 +393,7 @@ void fragment() {
 #endif
 #if GRASS_GROUND > 0
   // the base ground is unkempt grass (render/grass-glsl.ts): its own colours, the page supplying only its grain
-  float gSheen = 0.0;
+  TrMat lwM = tr_mat(vec3(0.0), 0.7); vec3 lwN = vec3(0.0, 1.0, 0.0), lwT = vec3(0.0); float lwOn = 0.0;
   {
     vec3 gmean = texture(surfaceTex, vec2(0.5), 14.0).rgb;
     float gg = dot(tex - gmean, vec3(0.333));
@@ -393,12 +402,16 @@ void fragment() {
     gg = (gg + dot(texture(surfaceTex, gruv).rgb - gmean, vec3(0.333))) * 0.7;
 #endif
     float gfw = length(fwidth(vRel.xz));
-    vec3 gsurf = grassSurface(3.0, vWorld, vDepth, normalize(vWorld - eye), sunDir, gfw, gg, gSheen);
+    lw_look(3.0, vec3(0.33, 0.44, 0.26), vWorld, normalize(vNormal), normalize(eye - vWorld), gx_, gy_, lw_dither(FRAGCOORD.xy), lwM, lwN, lwT);
+#if COURTS > 0
+    { float street, yard = ct_yard(vWorld, street); if (yard > 0.01) ct_look(yard, street, vWorld, normalize(vNormal), gx_, gy_, lwM, lwN, lwT); }
+#endif
+    vec3 gsurf = pow(lwM.alb, vec3(1.0 / 2.2));   // lawn.gdshaderinc
     // only the ground itself: a way mapped surface=grass shares this mesh (city.ts drawnSurface) and carries its half-width
     // in the colour alpha, where the ground's quads carry 0 — it stays the path it was, not grass with clover on it
     float gOn = 1.0 - step(0.01, vHalf);
     base = mix(base, gsurf, gOn);
-    gSheen *= gOn;
+    lwOn = gOn * step(0.75, normalize(vNormal).y);
   }
 #endif
   /*
@@ -676,12 +689,15 @@ void fragment() {
 #endif
   if (wetness > 0.01) m.coat = clamp(wetness * mix(mix(0.12, 0.3, marked), 1.0, puddle), 0.0, 1.0);
   vec3 nm = n;
+#if GRASS_GROUND > 0
+  if (lwOn > 0.5) { m.ao = lwM.ao; m.f0 = lwM.f0; m.rough = min(m.rough, lwM.rough); nm = lwN; }
+#endif
 #if TRAIL == 0 && GRASS_GROUND == 0
   tr_scan(marked > 0.5 ? 5 : 2, marked > 0.5 ? 2.6 : 2.2, 0.5 * (1.0 - 0.6 * wetness), 0.6 * (1.0 - puddle), vWorld, gx_, gy_, n, m.alb, nm, m.rough);
 #endif
   vec3 lit = tr_lit(m, vWorld, n, nm, toEye);
 #if GRASS_GROUND > 0
-  lit += m.alb * tr_sun * gSheen * tr_sunSeen(vWorld, n, true);
+  if (lwOn > 0.5 && lwT.g > 0.0005) lit += lwT * tr_sunSeen(vWorld, n, true);
 #endif
   ALBEDO = tr_air(lit, vWorld);
 }

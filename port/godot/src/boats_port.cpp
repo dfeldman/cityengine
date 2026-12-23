@@ -4,10 +4,12 @@
 #include "boats_port.h"
 #include "quality.h"
 #include "../../geo/river_traffic.hpp"
+#include "boats_own.h"
 
 #include <chrono>
 #include <cstdlib>
 #include <map>
+#include <mutex>
 #include <thread>
 
 #include <godot_cpp/classes/mesh_instance3d.hpp>
@@ -17,6 +19,24 @@
 
 namespace {
 bool envOn(const char* n) { const char* v = std::getenv(n); return v && *v && std::string(v) != "0"; }
+bool ownBoats() { static const bool on = !envOn("GP_BOXBOATS"); return on; }
+// the moored boats a tile's worker found for the port's own bodies (boats_own.h), until the fleet takes the tile in
+std::mutex berthsMu; std::map<std::pair<int, int>, std::vector<cityport::OwnBoat>> berths;
+/** which of them a kind of moored.hpp or river_traffic.hpp becomes, or -1 (its boxes stay) */
+int ownKind(const std::string& k, double L, double seed) {
+  using namespace geo::boatfleet; const bool odd = (int64_t)std::llround(std::fabs(seed)) % 2;
+  if (k == "peniche") return L < 29 ? LUXEMOTOR : odd ? PENICHE_B : PENICHE;
+  if (k == "dutch") return LUXEMOTOR;
+  if (k == "workBarge" || k == "barge") return L < 27 ? LUXEMOTOR : WORKBARGE;
+  if (k == "tourBoat" || k == "bateauMouche") return L < 31 ? RIVERBUS : TRIPBOAT;
+  if (k == "batobus") return RIVERBUS;
+  if (k == "ferry" || k == "cruise") return FERRY;
+  return -1;
+}
+/** its own length and beam, metres: what a boat is stretched from */
+std::array<double, 2> ownSize(int k) { using namespace geo::boatfleet; switch (k) { case LUXEMOTOR: return {24, 4.6}; case TRIPBOAT: return {40, 7.6}; case RIVERBUS: return {25, 5.6}; case SLOOP: case SLOOP_BERTH: return {11, 3.5}; case KETCH: return {14.1, 4.2}; case FERRY: return {40, 10}; } return {38.5, 5.05}; }
+double ownDeck(int k) { using namespace geo::boatfleet; return k == TRIPBOAT || k == RIVERBUS ? 1.0 : k == WORKBARGE ? .8 : k == LUXEMOTOR ? .9 : k == SLOOP_BERTH ? 1.0 : 1.38; }
+void stretch(cityport::OwnBoat& b, double L, double B) { const auto s = ownSize(b.kind); b.sz = std::clamp(L / s[0], .72, 1.3); b.sx = std::clamp(B / s[1], .85, 1.25); }
 }
 
 // ============================================================ the moored boats (per tile, worker)
@@ -69,8 +89,17 @@ void BoatsBuilder::tile(const std::string& key, int tx, int tz, TileGround& out)
   geo::Terrain& terrain = *m.city->terrain;
   in.ground = [&terrain](double x, double z) -> std::optional<double> { return terrain.heightAt(x, z); };
   if (terrain.walls()) in.wallLandSide = [&terrain](double x, double z) { return terrain.walls()->side(x, z, terrain.stepAt(x, z)) == 1; };
+  std::vector<cityport::OwnBoat> mine;
+  if (ownBoats()) in.take = [&mine](const geo::boats::LayerIn::Berth& q) -> std::optional<double> {
+    const int k = q.kind == "sailboat" ? (int)geo::boatfleet::SLOOP_BERTH : ownKind(q.kind, q.L, q.seed); if (k < 0) return std::nullopt;
+    cityport::OwnBoat b; b.kind = k; b.x = q.x; b.y = q.level; b.z = q.z; b.heading = q.angle; b.seed = q.seed; stretch(b, q.L, q.B);
+    const double off = q.qx * std::cos(q.angle) - q.qz * std::sin(q.angle), gap = std::fabs(off) - ownSize(k)[1] * b.sx / 2, deck = ownDeck(k);   // (+x of the boat is (cos, -sin))
+    if (q.quay && gap > -1 && gap < 7 && q.rise - deck > -.6 && q.rise - deck < 6) { b.side = off > 0 ? 1 : 2; b.gap = std::max(0.0, gap); b.rise = std::max(0.0, q.rise - deck); }
+    mine.push_back(b); return deck;
+  };
   geo::boats::Result r = geo::boats::build(&m.lib, m.hand, in);
-  if (r.mesh.indices.empty()) return;
+  { std::lock_guard<std::mutex> lk(berthsMu); if (mine.empty()) berths.erase({tx, tz}); else berths[{tx, tz}] = mine; }
+  if (r.mesh.indices.empty()) { m.nTiles += !mine.empty(); m.nBoats += r.osm + r.hand; m.nHand += r.hand; return; }
   Part p; p.name = "boats:" + key; p.mat = "cartoonBoat"; p.tag = "solid"; p.pri = 0;  // boats.ts: cartoonMaterial 'cartoonBoat', renderingGroupId 3
   p.d = pack(r.mesh, true);
   out.parts.push_back(std::move(p));
@@ -100,6 +129,7 @@ struct BoatFleet::Impl {
   std::map<std::pair<int, int>, std::vector<WaterRing>> water;
   std::map<long, std::pair<int, int>> keys;
   std::thread worker; std::atomic<bool> built{false}; bool adopted = false;
+  std::unique_ptr<OwnBoats> own; std::map<std::pair<int, int>, std::vector<OwnBoat>> lying; double clock = 0;   // boats_own.h: the port's own bodies, and which lie in each loaded tile
   int total = 0, drawn = 0, drawnMaxV = 0; double updMax = 0; long frames = 0;
   std::string city;
   ~Impl() { if (worker.joinable()) worker.join(); }
@@ -118,6 +148,7 @@ struct BoatFleet::Impl {
       if (!grp) { grp = memnew(Node3D); grp->set_name(String(("river:" + p.name).c_str())); root->add_child(grp); }
       if (ab >= p.tr->boats.size()) { ap++; ab = 0; grp = nullptr; continue; }
       rt::Boat& b = p.tr->boats[ab];
+      if (p.packed[ab][0].P.is_empty()) { p.nodes.push_back(nullptr); ab++; adoptedBoats++; continue; }   // (one of our own)
       Node3D* nd = memnew(Node3D); nd->set_name(String((b.kind + ":" + std::to_string(ab)).c_str())); nd->set_visible(false);
       { gp::Part pt; pt.name = "riverboat:" + b.kind; pt.mat = "cartoonBoat"; pt.tag = "solid"; pt.pri = 0;
         pt.d = std::move(p.packed[ab][0]); pt.mesh = gp::toMesh(pt.d, false); pt.d = gp::PackedMesh();
@@ -136,9 +167,11 @@ struct BoatFleet::Impl {
 
 BoatFleet::BoatFleet(Node3D* parent, gp::GroundMats* mats, const geo::CityData& cd) : I(new Impl()) {
   Impl& m = *I; m.parent = parent; m.mats = mats; m.TILE = cd.TILE; m.city = cd.city;
-  m.on = gq::cfg().boats && gq::cfg().riverTraffic && !envOn("GP_NOBOATS");
+  m.on = gq::cfg().boats && !envOn("GP_NOBOATS");
   if (!m.on) return;
   m.root = memnew(Node3D); m.root->set_name("river_traffic"); parent->add_child(m.root);
+  if (ownBoats()) { m.own.reset(new OwnBoats()); m.own->start(); }
+  if (!gq::cfg().riverTraffic) { m.built = true; return; }
   const int cap = std::getenv("GP_BOATDENSE") ? 100000 : std::max(0, gq::cfg().boatCap);
   struct Spec { std::string name; std::vector<double> pts; std::vector<rt::BoatKind> fleet; };
   std::vector<Spec> specs;
@@ -176,7 +209,7 @@ BoatFleet::BoatFleet(Node3D* parent, gp::GroundMats* mats, const geo::CityData& 
       if ((int)tr->boats.size() > left) tr->boats.resize((size_t)left);  // mobile: fewer movers (the cap is across all paths)
       left -= (int)tr->boats.size();
       Impl::Path p; p.tr = std::move(tr); p.name = s.name;
-      for (rt::Boat& b : p.tr->boats) { p.packed.push_back({gp::pack(b.body, true), gp::pack(b.wake, false)}); b.body = geo::MeshBuilder(); b.wake = geo::MeshBuilder(); }  // (packed here: the main thread only uploads)
+      for (rt::Boat& b : p.tr->boats) { if (ownBoats() && (b.kind == "sailboat" || ownKind(b.kind, b.bodyL * 2, 0) >= 0)) { p.packed.push_back({}); b.body = geo::MeshBuilder(); b.wake = geo::MeshBuilder(); continue; } p.packed.push_back({gp::pack(b.body, true), gp::pack(b.wake, false)}); b.body = geo::MeshBuilder(); b.wake = geo::MeshBuilder(); }  // (packed here: the main thread only uploads)
       mp->total += (int)p.tr->boats.size();
       mp->paths.push_back(std::move(p));
     }
@@ -188,16 +221,20 @@ BoatFleet::~BoatFleet() { if (I->worker.joinable()) I->worker.join(); }
 void BoatFleet::tileIn(long key, int tx, int tz, std::vector<WaterRing> water) {
   if (!I->on) return;
   I->water[{tx, tz}] = std::move(water); I->keys[key] = {tx, tz};
+  std::lock_guard<std::mutex> lk(berthsMu); if (const auto it = berths.find({tx, tz}); it != berths.end()) { I->lying[{tx, tz}] = std::move(it->second); berths.erase(it); } else I->lying.erase({tx, tz});
 }
 void BoatFleet::tileOut(long key) {
   const auto it = I->keys.find(key);
   if (it == I->keys.end()) return;
-  I->water.erase(it->second); I->keys.erase(it);
+  I->water.erase(it->second); I->lying.erase(it->second); I->keys.erase(it);
 }
 
-void BoatFleet::update(double dt, double x, double z) {
+void BoatFleet::update(double dt, double x, double z, double fx, double fz) {
   Impl& m = *I;
   if (!m.on) return;
+  m.clock += std::min(dt, 0.25); OwnBoats* own = m.own && m.own->ready(m.root) ? m.own.get() : nullptr; if (own) own->begin();
+  struct End { OwnBoats* o; ~End() { if (o) o->end(); } } atEnd{own};
+  if (own) for (const auto& t : m.lying) for (const OwnBoat& b : t.second) own->put(b, m.clock, x, z, fx, fz);
   if (!m.built) return;   // (the worker is still filling `paths`)
   if (!m.adopted) { const auto a0 = std::chrono::steady_clock::now(); m.adopt(BOATS_PER_FRAME); m.adoptMax = std::max(m.adoptMax, std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - a0).count()); }
   if (m.paths.empty()) return;
@@ -206,9 +243,11 @@ void BoatFleet::update(double dt, double x, double z) {
   m.drawn = 0;
   const auto waterAt = [&m](double px, double pz) { return m.waterAt(px, pz); };
   for (Impl::Path& p : m.paths) {
-    p.tr->update(std::min(dt, 0.25), x, z, waterAt, p.poses, range);
+    static const bool STILL = envOn("GP_BOATSTILL");   // test aid: every boat stays where she started (her wake too), to be photographed
+    p.tr->update(STILL ? 0.0 : std::min(dt, 0.25), x, z, waterAt, p.poses, range);
     for (size_t i = 0; i < p.poses.size() && i < p.nodes.size(); i++) {
       const rt::Pose& s = p.poses[i]; Node3D* n = p.nodes[i];
+      if (!n) { if (!own || !s.enabled) continue; const rt::Boat& b = p.tr->boats[i]; OwnBoat o; o.kind = b.kind == "sailboat" ? (i % 4 == 3 ? geo::boatfleet::KETCH : geo::boatfleet::SLOOP) : ownKind(b.kind, b.bodyL * 2, 0); o.x = s.x; o.z = s.z; o.y = m.waterAt(s.x, s.z).value_or(s.y); o.heading = s.ry; o.seed = 7919.0 * ((double)i + 1); o.speed = b.speed; stretch(o, b.bodyL * 2, b.bodyB * 2); own->put(o, m.clock, x, z, fx, fz); m.drawn++; continue; }
       if (!s.enabled) { if (n->is_visible()) n->set_visible(false); continue; }
       n->set_transform(Transform3D(Basis::from_euler(Vector3((real_t)s.rx, (real_t)s.ry, (real_t)s.rz)), Vector3((real_t)s.x, (real_t)s.y, (real_t)s.z)));  // Babylon yaw-pitch-roll = Godot YXZ
       if (!n->is_visible()) n->set_visible(true);
@@ -217,6 +256,7 @@ void BoatFleet::update(double dt, double x, double z) {
   }
   m.drawnMaxV = std::max(m.drawnMaxV, m.drawn);
   static const bool LOG = envOn("GP_BOATLOG");
+  if (LOG && (m.frames % 120) == 1) std::fprintf(stderr, "BOATLOG %s\n", tally().c_str());
   if (LOG && (m.frames % 600) == 60) for (Impl::Path& p : m.paths) for (const rt::Boat& b : p.tr->boats) std::fprintf(stderr, "BOATAT %s %.0f,%.0f\n", b.kind.c_str(), b.x, b.z);   // where every one of them is
   if (LOG && (++m.frames % 120) == 0) for (Impl::Path& p : m.paths) {
     int best = -1; double bd = 1e18;
@@ -226,6 +266,7 @@ void BoatFleet::update(double dt, double x, double z) {
   }
   m.updMax = std::max(m.updMax, std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count());
 }
+std::string BoatFleet::tally() const { if (!I->own) return "box boats"; const OwnBoats& o = *I->own; int n = 0; for (auto& t : I->lying) n += (int)t.second.size(); return "own boats: " + std::to_string(n) + " lying in the loaded tiles; drawn near " + std::to_string(o.count(0)) + ", mid " + std::to_string(o.count(1)) + ", far " + std::to_string(o.count(2)); }
 int BoatFleet::moving() const { return I->adoptedBoats; }
 int BoatFleet::drawnNow() const { return I->drawn; }
 int BoatFleet::drawnMax() const { return I->drawnMaxV; }

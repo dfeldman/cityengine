@@ -26,6 +26,7 @@
 #include <mutex>
 
 namespace gp {
+TUNE(double, SHIP_RANGE, 2500);   // metres: a ship's model is drawn to there
 TUNE(bool, SC_RIDERS_BUILT, true);   // false together with paris_rich_1.RICH
 using namespace godot;
 namespace gs = geo::statues;
@@ -45,6 +46,7 @@ struct StatuesShared {
   std::vector<gs::Entry> entries;
   std::vector<std::optional<gs::Placement>> at;   // an entry with its own lat/lon (statues.ts:362 `s.at`); the attached ones have none
   std::vector<double> ground;
+  std::set<std::string> replaced;   // landmarks whose simple stand-in is not built: the real model stands there (the manifest's `replaces`)
   // per tile: the entries with a pedestal, the roundabout monuments (centre x, z, ground y, ring r, kind)
   std::map<std::pair<int, int>, std::vector<size_t>> pedestalTiles;
   struct RB { double x, z, y, r; int kind; };
@@ -76,6 +78,7 @@ long StatuesBuilder::entries() const { return I && I->sh ? (long)I->sh->entries.
 long StatuesBuilder::placed() const { long n = 0; if (I && I->sh) for (const auto& a : I->sh->at) n += a.has_value(); return n; }
 long StatuesBuilder::attached() const { return I && I->sh ? I->sh->nAttached.load() : 0; }
 long StatuesBuilder::attachedPlaced() const { if (!I || !I->sh) return 0; std::lock_guard<std::mutex> g(I->sh->attMu); return I->sh->nAttachedPlaced.load() + (long)I->sh->attPending.size(); }  // (placed by the pool + resolved and waiting for its next tick)
+bool StatuesBuilder::replaces(const std::string& name) const { return I && I->on && I->sh && I->sh->replaced.count(name); }
 void StatuesBuilder::host(const std::string& name, double x, double y, double z, double rotation) {
   if (!I || !I->on || !I->sh) return;
   StatuesShared& S = *I->sh;
@@ -116,6 +119,14 @@ void StatuesBuilder::init(const geo::CityData& cd, geo::City& city, const std::s
   }
   // the Sacré-Cœur's two riders stand on its porch, in its own model (geo/landmarks/paris_rich_1.hpp): not a second time on the ground before it
   if (SC_RIDERS_BUILT) S.entries.erase(std::remove_if(S.entries.begin(), S.entries.end(), [](const gs::Entry& e) { return e.id == "statue-equestre-de-jeanne-d-arc-lefebvre" || e.id == "statue-equestre-de-louis-ix"; }), S.entries.end());
+  // statues.ts:247 `replaces`: the procedural stand-in and the model never both. The TS hides the stand-in while the model is in; here the landmark is not built at all where the
+  // model can be drawn, and the ships are seen from farther (nothing stands in for them); with a short statue range (a phone) or no file, the stand-in stays and the entry goes
+  for (size_t i = 0; i < S.entries.size();) {
+    gs::Entry& e = S.entries[i]; if (e.replaces.empty()) { i++; continue; }
+    const auto mi = S.models.find(e.asset); const std::string f = mi == S.models.end() || mi->second.path.empty() ? "" : S.kit + "/" + mi->second.path; const size_t br = f.find("{lod}");
+    if (gq::cfg().statueRange >= 250 && br != std::string::npos && geo::datafs::exists(f.substr(0, br) + "0" + f.substr(br + 5))) { S.replaced.insert(e.replaces); if (e.float_ && !e.lodRanges.empty()) e.lodRanges.back() = std::max(e.lodRanges.back(), SHIP_RANGE); i++; }
+    else S.entries.erase(S.entries.begin() + (long)i);
+  }
   auto& cl = geo::j6(city).figureFree;
   S.at.assign(S.entries.size(), std::nullopt); S.ground.assign(S.entries.size(), 0);
   geo::Terrain& terrain = *cd.terrain;

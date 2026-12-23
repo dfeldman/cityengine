@@ -1,0 +1,73 @@
+// ground_conform.hpp — the drawn ground follows the ground everything stands on. Terrain::heightAt has creases (a street's level against the raw ground beside it, the elevation posts' own cells) and the
+// meshes draped on it only touch it at their corners: a base triangle 4 to 8 m long stood up to 1 m over the road at the crests and dips of San Francisco's crossings (tests/hills_check.cpp), and buried wheels, feet
+// and paint, while road, pavement and paint, each cut its own way, lay apart like loose sheets. Here every draped layer is cut finer only where its straight edges leave heightAt; each keeps its own small offset.
+// An edge is judged by its two ends alone, so neighbouring triangles cut it alike and no crack opens. Port only (the TypeScript drew the layers in groups, each over the last, and never saw it).
+#pragma once
+#include <array>
+#include <cmath>
+#include <unordered_map>
+#include "tune.hpp"
+#include "city_roads.hpp"
+
+namespace geo {
+namespace conform {
+TUNE(bool, ON, true);
+TUNE(double, NEAR, 0.05);    // metres a layer may leave the ground beside and on a street
+TUNE(double, WIDE, 0.2);     // the same away from streets
+TUNE(double, PAVED, 0.1);    // and the pavement, whose layer is wide and lies .17 over it
+TUNE(double, LEAST, 1.5);     // no edge shorter than this is cut (the crease of an embankment would be cut for ever)
+TUNE(int, PASSES, 5);
+TUNE(double, STEEP, 1.6);     // an edge steeper than this is a bank's or a wall's face (refine_walls.hpp made it): left alone
+TUNE(double, OFF_MOST, 1.0);  // a corner this far off the ground is not lying on it (a deck, a lid)
+
+inline bool lies(const TileMesh& m) {
+  if (m.mat == "facade:brutalist:pavement" || m.mat == "facade:brutalist:ground") return true;
+  if (m.name.rfind("markings:", 0) == 0) return true;
+  return m.mat.rfind("road:", 0) == 0 && m.name.rfind("flatroad:", 0) != 0 && m.name.rfind("lid", 0) != 0;
+}
+
+inline double nearOf(const TileMesh& m) { return m.mat.find(":layer:corridor") != std::string::npos ? PAVED : NEAR; }
+struct Counts { size_t before = 0, after = 0; };
+inline Counts mesh(MeshBuilder& b, City& c, double near = NEAR) {
+  Counts n{b.indices.size() / 3, 0}; Terrain& t = *c.terrain; std::vector<double> off; const auto offsets = [&](size_t from) { off.resize(b.positions.size() / 3); for (size_t i = from; i < off.size(); i++) off[i] = b.positions[i * 3 + 1] - t.heightAt(b.positions[i * 3], b.positions[i * 3 + 2]); };
+  offsets(0); const auto wall = [&](double x, double z) { return t.walls() && t.walls()->side(x, z, t.stepAt(x, z)) != 0; };   // (beside a quay wall refine_walls.hpp has cut the step already)
+  const auto tol = [&](double x, double z) { return c.gradeAt(x, z) ? near : WIDE; };
+  std::unordered_map<uint64_t, int64_t> cut;   // the edge -> the new corner in its middle, -1: stays whole
+  const auto blend = [&](std::initializer_list<uint32_t> from) -> uint32_t {   // a corner between others: everything it carries is their mean, its height the ground's plus their offset
+    const double w = 1.0 / from.size(); const uint32_t at = (uint32_t)(b.positions.size() / 3); const auto mean = [&](std::vector<double>& v, size_t k) { if (v.size() < at * k) return; std::array<double, 4> s{}; for (uint32_t i : from) for (size_t q = 0; q < k; q++) s[q] += v[i * k + q] * w; v.insert(v.end(), s.begin(), s.begin() + k); };
+    const bool u2 = !b.uvs2.empty(); mean(b.positions, 3); mean(b.normals, 3); mean(b.uvs, 2); mean(b.colors, 4); if (u2) mean(b.uvs2, 2);
+    double o = 0; for (uint32_t i : from) o += off[i] * w; off.push_back(o); b.positions[at * 3 + 1] = t.heightAt(b.positions[at * 3], b.positions[at * 3 + 2]) + o; return at;
+  };
+  const auto edge = [&](uint32_t i, uint32_t j) -> int64_t {
+    const uint64_t k = i < j ? ((uint64_t)i << 32 | j) : ((uint64_t)j << 32 | i); if (auto it = cut.find(k); it != cut.end()) return it->second; int64_t r = -1;
+    const double *A = &b.positions[i * 3], *B = &b.positions[j * 3]; const double ax = A[0], ay = A[1], az = A[2], bx = B[0], by = B[1], bz = B[2], L = std::hypot(bx - ax, bz - az);
+    if (L > LEAST && std::fabs(by - ay) < STEEP * L && std::fabs(off[i]) < OFF_MOST && std::fabs(off[j]) < OFF_MOST) {
+      const int m = std::max(2, std::min(8, (int)std::ceil(L / 0.6))) & ~1;   // (even: the middle is among them, and either way round the same points)
+      for (int q = 1; q < m && r < 0; q++) { const double u = (double)q / m, x = ax + (bx - ax) * u, z = az + (bz - az) * u; if (std::fabs(t.heightAt(x, z) + off[i] + (off[j] - off[i]) * u - (ay + (by - ay) * u)) > tol(x, z)) r = 0; }
+      if (r == 0 && wall((ax + bx) / 2, (az + bz) / 2)) r = -1; if (r == 0) r = blend({i, j});
+    }
+    cut[k] = r; return r;
+  };
+  std::vector<uint32_t> todo = std::move(b.indices), done, next; b.indices.clear();
+  for (int pass = 0; pass < PASSES && !todo.empty(); pass++) {
+    next.clear();
+    for (size_t q = 0; q + 2 < todo.size(); q += 3) {
+      const uint32_t v[3] = {todo[q], todo[q + 1], todo[q + 2]}; const int64_t e[3] = {edge(v[0], v[1]), edge(v[1], v[2]), edge(v[2], v[0])}; const int k = (e[0] >= 0) + (e[1] >= 0) + (e[2] >= 0); const auto tri = [&](uint32_t x, uint32_t y, uint32_t z) { next.insert(next.end(), {x, y, z}); };
+      if (k == 3) { tri(v[0], (uint32_t)e[0], (uint32_t)e[2]); tri((uint32_t)e[0], v[1], (uint32_t)e[1]); tri((uint32_t)e[2], (uint32_t)e[1], v[2]); tri((uint32_t)e[0], (uint32_t)e[1], (uint32_t)e[2]); continue; }
+      if (k == 2) { int o = 0; while (e[o] >= 0) o++; const uint32_t A = v[o], B = v[(o + 1) % 3], C = v[(o + 2) % 3], f = (uint32_t)e[(o + 1) % 3], g = (uint32_t)e[(o + 2) % 3]; tri(f, C, g); tri(A, B, f); tri(A, f, g); continue; }   // (A-B whole; f on B-C, g on C-A)
+      if (k == 1) { int o = 0; while (e[o] < 0) o++; const uint32_t A = v[o], B = v[(o + 1) % 3], C = v[(o + 2) % 3], f = (uint32_t)e[o]; tri(A, f, C); tri(f, B, C); continue; }
+      const double *P = &b.positions[v[0] * 3], *Q = &b.positions[v[1] * 3], *R = &b.positions[v[2] * 3]; const double x = (P[0] + Q[0] + R[0]) / 3, y = (P[1] + Q[1] + R[1]) / 3, z = (P[2] + Q[2] + R[2]) / 3, area = std::fabs((Q[0] - P[0]) * (R[2] - P[2]) - (Q[2] - P[2]) * (R[0] - P[0])) / 2;
+      if (area > LEAST && std::max({std::fabs(off[v[0]]), std::fabs(off[v[1]]), std::fabs(off[v[2]])}) < OFF_MOST && std::fabs(t.heightAt(x, z) + (off[v[0]] + off[v[1]] + off[v[2]]) / 3 - y) > tol(x, z) && !wall(x, z)) { const uint32_t m = blend({v[0], v[1], v[2]}); tri(v[0], v[1], m); tri(v[1], v[2], m); tri(v[2], v[0], m); }
+      else done.insert(done.end(), {v[0], v[1], v[2]});
+    }
+    todo.swap(next);
+  }
+  done.insert(done.end(), todo.begin(), todo.end()); b.indices = std::move(done); n.after = b.indices.size() / 3; return n;
+}
+inline Counts tile(TileBuild& T, City& c) {
+  Counts n; static const bool off = std::getenv("GP_NOCONFORM"); if (!ON || off || c.terrain->flat()) return n;
+  for (TileMesh& m : T.meshes) if (lies(m) && !m.b.indices.empty()) { const Counts q = mesh(m.b, c, nearOf(m)); n.before += q.before; n.after += q.after; }
+  return n;
+}
+}  // namespace conform
+}  // namespace geo

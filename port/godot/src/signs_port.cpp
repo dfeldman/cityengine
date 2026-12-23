@@ -9,6 +9,7 @@
 #include "../../geo/landmark_signs.hpp"
 #include "../../geo/landmark_extruded.hpp"
 #include "../../geo/sign_letters.hpp"
+#include "../../geo/shop_signs.hpp"
 #include "../../geo/prepare.hpp"
 #include "../../geo/ride/graph.hpp"
 #include "../../geo/shop_interiors.hpp"
@@ -267,7 +268,7 @@ void SignsBuilder::tile(const std::string& key, int tx, int tz, TileGround& out)
     for (const sg::Result::Room& q : r.rooms) sr->registerShopFront(key, q.x, q.z, q.name, std::max(1.5, q.half), q.nx, q.nz, "=" + q.trade);
     sr->shopFrontsChanged();
   }
-  if (r.meshes.empty()) return;
+  if (r.meshes.empty() && r.fascias.empty()) return;
   // one builder per look (ink, culling); every text quad's board goes plain and its lettering is laid over it
   std::vector<std::pair<std::string, geo::MeshBuilder>> looks;
   auto lookOf = [&](const std::string& mat) -> geo::MeshBuilder& {
@@ -322,12 +323,19 @@ void SignsBuilder::tile(const std::string& key, int tx, int tz, TileGround& out)
       }
     }
   }
+  // the shops the walls were built for (geo/shopfront.hpp): their signs and blades, each with its letters fitted to it (geo/shop_signs.hpp)
+  geo::MeshBuilder fascia;
+  if (m.letters) for (const auto& f : r.fascias) {
+    const geo::DrawnWall& w = *f.wall; const sg::Frame q = sg::wallFrame(w); const geo::shop_signs::Place at{w.ax, w.az, q.ux, q.uz, q.nx, q.nz, w.base}; geo::shop_signs::Rect box; const bool paris = m.reg.roadPaint == "paris";
+    geo::shop_signs::build(fascia, G, at, f.span, f.name, paris, box); geo::shop_signs::blade(fascia, G, at, f.span, f.name, paris, w.shopY0, box);
+  }
+  if (!fascia.indices.empty()) looks.push_back({fmtInk(sg::Tint{1, 1, 1}, true), std::move(fascia)});
   long tris = 0;
   for (auto& l : looks) {
     geo::MeshBuilder& mb = l.second;
     if (mb.indices.empty()) continue;
-    mb.uvs2.assign(mb.vertexCount() * 2, 0.0);  // the tile, for the shader's range cut
-    for (size_t i = 0; i < mb.vertexCount(); i++) { mb.uvs2[i * 2] = tx; mb.uvs2[i * 2 + 1] = tz; }
+    if (mb.uvs2.size() != mb.vertexCount() * 2) mb.uvs2.assign(mb.vertexCount() * 2, 0.0);  // the tile, for the shader's range cut (its fraction: a shop sign's own number)
+    for (size_t i = 0; i < mb.vertexCount(); i++) { mb.uvs2[i * 2] += tx; mb.uvs2[i * 2 + 1] += tz; }
     Part p; p.name = "signs:" + key; p.mat = l.first; p.pri = 0;  // signs.ts renderingGroupId 3
     p.d = pack(mb, false);
     p.nv = p.d.P.size(); p.nt = p.d.I.size() / 3;

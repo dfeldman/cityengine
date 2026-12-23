@@ -1,0 +1,202 @@
+// shopfront.hpp — the shopfronts of the buildings the real places decided (poi_fronts.hpp): a few simple solids a shop in place of the painted bay. Glass from knee to
+// head, a glazed door with its handle and hours, a base, posts, a fascia; an awning now and then; and the place, size and make of the sign, which always lies inside
+// the shop's own fascia, between the glass and the first floor's sills (signs.hpp draws it with its letters: hangFascia). A pane's colour is not a colour: it says
+// which room is behind it and where in it this corner is (shaders/facade-material.gdshaderinc shopTold). All of a shop follows from its seed and trade.
+#pragma once
+#include <cmath>
+#include <functional>
+#include <initializer_list>
+#include <string>
+#include <vector>
+#include "mesh_builder.hpp"
+#include "poi_bays.hpp"
+#include "shop_interiors.hpp"
+#include "shop_wish.hpp"
+#include "tune.hpp"
+
+namespace geo {
+namespace shopfront {
+
+TUNE(double, SILL, 0.45);        // m: the glass begins; a terrace's (brasserie) lower
+TUNE(double, SILL_LOW, 0.32);
+TUNE(double, HEAD, 2.72);        // ... and ends, where the storey is tall enough for a fascia over it
+TUNE(double, BAND_MIN, 0.5);     // the fascia is at least this high
+TUNE(double, BAND_MAX, 0.78);
+TUNE(double, POST_W, 0.2); TUNE(double, OUT, 0.12); TUNE(double, CORNICE_OUT, 0.24); TUNE(double, MULLION, 0.028); TUNE(double, PANE_W, 1.7);
+TUNE(double, DOOR, 1.0);
+TUNE(double, STONE_SHARE, 0.42); // Paris: fronts of plain stone, an awning and letters
+TUNE(double, SIGN_IN, 0.1);      // a sign keeps this far inside its fascia's ends
+TUNE(double, SHUT_SHARE, 0.6);   // of the empty shops: behind a roller shutter; the rest behind whitened glass
+TUNE(double, SIGN_LIT, 0.55);    // of the painted, raised and board signs: lit after dark (a third of all are not)
+TUNE(double, NEON_SF, 0.55); TUNE(double, NEON_PARIS, 0.12);   // of the bars, diners, noodle places ...
+TUNE(double, PANE_CODE, 10);     // a pane's red: this + the room; one less: whitened glass (facade-material SHOP_TOLD)
+
+using V3d = std::array<double, 3>;
+inline double dice(uint32_t seed, uint32_t use) { return shop_wish::chance(seed, use * 7919u + 13u); }
+inline V3d mul(const V3d& c, double k) { return {std::min(1.0, c[0] * k), std::min(1.0, c[1] * k), std::min(1.0, c[2] * k)}; }
+
+enum class Style { Wood, Stone, Brasserie, Bakery, Tile, Metal };
+struct Design { Style style = Style::Wood; V3d paint{}, dark{}, base{}, cloth{}; bool stripes = false, transom = false, open = false; int door = 0; double sill = 0.45, awn = 0; };
+
+inline bool isOf(const std::string& t, std::initializer_list<const char*> l) { for (const char* k : l) if (t == k) return true; return false; }
+inline Design design(const shop_wish::Span& s, bool paris) {
+  static const std::array<V3d, 12> PARIS{V3d{0.07, 0.17, 0.13}, V3d{0.33, 0.06, 0.07}, V3d{0.08, 0.13, 0.26}, V3d{0.055, 0.055, 0.06}, V3d{0.21, 0.33, 0.37}, V3d{0.40, 0.26, 0.11}, V3d{0.27, 0.13, 0.21},
+    V3d{0.47, 0.55, 0.47}, V3d{0.80, 0.76, 0.66}, V3d{0.62, 0.36, 0.10}, V3d{0.55, 0.62, 0.68}, V3d{0.16, 0.10, 0.07}};
+  static const std::array<V3d, 9> SF{V3d{0.07, 0.07, 0.075}, V3d{0.13, 0.20, 0.30}, V3d{0.62, 0.60, 0.55}, V3d{0.30, 0.09, 0.07}, V3d{0.10, 0.24, 0.21}, V3d{0.72, 0.70, 0.66}, V3d{0.24, 0.17, 0.11}, V3d{0.55, 0.33, 0.10}, V3d{0.33, 0.35, 0.37}};
+  static const std::array<V3d, 7> TILES{V3d{0.10, 0.27, 0.25}, V3d{0.42, 0.10, 0.09}, V3d{0.70, 0.68, 0.62}, V3d{0.09, 0.14, 0.28}, V3d{0.12, 0.12, 0.13}, V3d{0.62, 0.42, 0.18}, V3d{0.35, 0.50, 0.48}};
+  static const std::array<V3d, 8> CLOTH{V3d{0.45, 0.05, 0.06}, V3d{0.07, 0.20, 0.13}, V3d{0.09, 0.13, 0.27}, V3d{0.62, 0.57, 0.46}, V3d{0.10, 0.10, 0.11}, V3d{0.55, 0.28, 0.08}, V3d{0.30, 0.07, 0.12}, V3d{0.34, 0.44, 0.42}};
+  Design d; const uint32_t h = s.seed; const double a = dice(h, 1);
+  const auto of = [&](const auto& v, uint32_t use) { return v[(size_t)(dice(h, use) * (double)v.size()) % v.size()]; };
+  const bool eat = isOf(s.trade, {"cafe", "cafe-zinc", "bistrot", "restaurant", "tabac"}), bake = isOf(s.trade, {"boulangerie", "patisserie", "bakery", "salon-the"});
+  if (paris) d.style = bake ? (a < 0.75 ? Style::Bakery : Style::Wood) : eat ? (a < 0.6 ? Style::Brasserie : Style::Wood) : a < STONE_SHARE ? Style::Stone : Style::Wood;
+  else d.style = a < 0.6 ? Style::Tile : Style::Metal;
+  d.paint = paris ? of(PARIS, 2) : of(SF, 2); d.cloth = of(CLOTH, 3);
+  if (d.style == Style::Brasserie) { const size_t k = (size_t)(dice(h, 3) * 5) % 5; d.cloth = dice(h, 4) < 0.5 ? CLOTH[0] : CLOTH[k == 3 ? 6 : k]; d.paint = dice(h, 5) < 0.5 ? PARIS[11] : mul(d.cloth, 0.8); }
+  if (d.style == Style::Bakery) { static const std::array<V3d, 4> B{V3d{0.06, 0.12, 0.09}, V3d{0.80, 0.75, 0.62}, V3d{0.17, 0.08, 0.04}, V3d{0.36, 0.52, 0.55}}; d.paint = of(B, 2); }
+  if (s.trade == "pharmacie") d.paint = dice(h, 2) < 0.6 ? V3d{0.06, 0.30, 0.16} : V3d{0.80, 0.80, 0.77};
+  if (d.style == Style::Stone) d.paint = dice(h, 2) < 0.5 ? V3d{0.10, 0.10, 0.11} : V3d{0.24, 0.17, 0.11};
+  d.dark = mul(d.paint, 0.7); d.base = d.style == Style::Tile ? of(TILES, 6) : d.paint;
+  d.sill = d.style == Style::Brasserie ? (double)SILL_LOW : d.style == Style::Stone ? 0.38 : (double)SILL;
+  d.transom = !paris || dice(h, 7) < 0.3; d.door = (int)(dice(h, 8) * 3) % 3; d.open = dice(h, 9) < 0.14 && !s.shut;
+  const double want = d.style == Style::Brasserie ? 0.95 : d.style == Style::Stone ? 0.7 : d.style == Style::Bakery ? 0.45 : paris ? 0.2 : 0.42;
+  d.awn = dice(h, 10) < want && !s.shut ? (dice(h, 11) < 0.18 ? 0.45 : 0.95 + 0.45 * dice(h, 12)) : 0; d.stripes = dice(h, 13) < 0.35 && d.style != Style::Brasserie;   // (a few half rolled up)
+  return d;
+}
+
+/** the sign's make: by trade, city and the shop's own number. lo..hi the free band over the foot, a..b along the wall */
+inline shop_wish::Sign signOf(const shop_wish::Span& s, const Design& d, bool paris, double a, double b, double lo, double hi) {
+  using S = shop_wish::Sign; S g; const uint32_t h = s.seed; const double r = dice(h, 20), band = hi - lo;
+  g.blade = !s.shut && (s.trade == "pharmacie" || (paris && s.trade == "tabac") || (d.awn == 0 && dice(h, 31) < 0.33)); if (d.awn > 0.6) g.blade = false;
+  a += SIGN_IN; b -= SIGN_IN + (g.blade ? 0.2 : 0); if (b - a < 0.8 || band < 0.26) return g;
+  static const V3d gold{0.83, 0.68, 0.34}, white{0.95, 0.93, 0.88}, black{0.06, 0.06, 0.065};
+  const double lum = 0.2126 * d.paint[0] + 0.7152 * d.paint[1] + 0.0722 * d.paint[2];
+  g.back = d.paint; g.rim = lum > 0.35 ? mul(d.paint, 0.6) : gold; g.ink = lum > 0.35 ? black : dice(h, 21) < 0.45 ? gold : white; g.t = (a + b) / 2; g.y = (lo + hi) / 2;
+  const bool late = isOf(s.trade, {"bar", "diner", "taqueria", "pizza", "liquor", "chinese", "corner", "smoke", "cafe-zinc", "tabac", "asian", "laundromat"});
+  if (paris) {
+    if (d.style == Style::Stone) g.shape = r < 0.6 ? S::Raised : r < 0.75 ? S::Enamel : r < 0.9 ? S::Board : S::Brass;
+    else if (d.style == Style::Bakery) g.shape = r < 0.6 ? S::Glass : S::Painted;
+    else if (d.style == Style::Brasserie) g.shape = r < 0.5 ? S::Painted : r < 0.75 ? S::Lit : S::Raised;
+    else g.shape = r < 0.42 ? S::Painted : r < 0.52 ? S::Round : r < 0.6 ? S::Arch : r < 0.7 ? S::Notch : r < 0.76 ? S::Oval : r < 0.86 ? S::Glass : r < 0.93 ? S::Enamel : S::Board;
+    if (s.trade == "pharmacie") g.shape = S::Lit;
+  } else g.shape = r < 0.2 ? S::Lit : r < 0.38 ? S::Board : r < 0.52 ? S::Raised : r < 0.62 ? S::Round : r < 0.72 ? S::Notch : r < 0.8 ? S::Arch : r < 0.88 ? S::Oval : S::Painted;
+  if (late && dice(h, 32) < (paris ? (double)NEON_PARIS : (double)NEON_SF)) g.shape = S::Neon;
+  double w = b - a, hh = band / 2 - 0.02;
+  static const std::array<V3d, 6> ENAMEL{V3d{0.05, 0.14, 0.36}, V3d{0.88, 0.86, 0.78}, V3d{0.05, 0.25, 0.16}, V3d{0.45, 0.05, 0.06}, V3d{0.80, 0.62, 0.16}, V3d{0.08, 0.08, 0.09}};
+  static const std::array<V3d, 5> TUBES{V3d{1.0, 0.16, 0.20}, V3d{0.20, 0.75, 1.0}, V3d{1.0, 0.50, 0.10}, V3d{0.25, 1.0, 0.40}, V3d{1.0, 0.30, 0.75}};
+  const V3d e = ENAMEL[(size_t)(dice(h, 22) * 6) % 6]; const bool pale = e[1] > 0.55;
+  switch (g.shape) {
+    case S::Painted: break;
+    case S::Raised: if (d.style == Style::Stone) g.ink = dice(h, 23) < 0.6 ? black : V3d{0.36, 0.25, 0.10}; break;
+    case S::Glass: g.d = 0.02; g.back = V3d{0.03, 0.035, 0.035}; g.ink = g.rim = gold; break;
+    case S::Lit: g.d = 0.08; g.back = s.trade == "pharmacie" ? V3d{0.04, 0.42, 0.2} : pale ? V3d{0.92, 0.88, 0.76} : e; g.ink = pale && s.trade != "pharmacie" ? V3d{0.5, 0.05, 0.05} : white; g.rim = V3d{0.35, 0.35, 0.36}; w = std::min(w, 4.2); break;
+    case S::Neon: g.d = 0.04; g.back = V3d{0.05, 0.05, 0.06}; g.ink = TUBES[(size_t)(dice(h, 24) * 5) % 5]; g.rim = TUBES[(size_t)(dice(h, 25) * 5) % 5]; w = std::min(w, 3.4); break;
+    case S::Brass: g.d = 0.02; g.back = V3d{0.62, 0.47, 0.20}; g.rim = V3d{0.40, 0.29, 0.10}; g.ink = V3d{0.12, 0.08, 0.04}; w = std::min(w, 1.7); hh = std::min(hh, 0.22); break;
+    case S::Enamel: g.d = 0.025; g.back = e; g.ink = pale ? V3d{0.05, 0.12, 0.3} : white; g.rim = g.ink; w = std::min(w, 3.0); break;
+    case S::Oval: g.d = 0.045; g.back = e; g.ink = pale ? black : dice(h, 26) < 0.5 ? gold : white; g.rim = pale ? V3d{0.3, 0.2, 0.08} : gold; w = std::min(w, 8.4 * hh); break;
+    default: { g.d = 0.05; g.back = dice(h, 27) < 0.5 ? mul(d.dark, 0.9) : e; const bool p = g.back[1] > 0.4; g.ink = p ? black : dice(h, 26) < 0.4 ? gold : white; g.rim = p ? V3d{0.35, 0.24, 0.10} : gold; w = std::min(w, 3.0 + 1.6 * dice(h, 28)); break; }
+  }
+  static const std::vector<int> SERIF{1, 3, 5, 6, 1}, PLAIN{4, 7, 4, 3}, SOFT{0, 5, 1, 0, 3}, AM{4, 7, 6, 3, 0, 7};
+  const std::vector<int>& F = !paris ? AM : isOf(s.trade, {"boulangerie", "patisserie", "fleuriste", "salon-the", "cafe", "bistrot"}) ? SOFT : isOf(s.trade, {"pharmacie", "opticien", "office", "coffee-shop", "asian"}) ? PLAIN : SERIF;
+  g.face = F[(size_t)(dice(h, 29) * (double)F.size()) % F.size()]; if (g.shape == S::Neon) g.face = dice(h, 29) < 0.5 ? 0 : 4;
+  g.glow = !s.shut && (g.shape == S::Neon || g.shape == S::Lit || dice(h, 30) < SIGN_LIT); g.hw = w / 2; g.hh = hh;
+  return g;
+}
+
+/** what a wall's shops are, before anything is drawn: the ground storey is y0..y1 over the foot; `low`: the first thing in the way over the glass (a string course) */
+inline void plan(std::vector<shop_wish::Span>& spans, bool paris, bool only, double y0, double y1, double low) {
+  namespace si = shop_interiors; const si::Region R = paris ? si::Region::Paris : si::Region::Sf;
+  for (shop_wish::Span& s : spans) {
+    if (!s.who) {  // nobody known: empty, or a shop with its trade alone
+      s.shut = dice(s.seed, 40) < (only ? (double)poi_bays::CLOSED_EMPTY : paris ? (double)poi_bays::CLOSED_PARIS : (double)poi_bays::CLOSED_SF);
+      const auto& ks = poi_bays::kinds(paris); double sum = 0; for (const auto& k : ks) sum += k.share;
+      double at = dice(s.seed, 41) * sum; size_t k = 0; while (k + 1 < ks.size() && (at -= ks[k].share) >= 0) k++;
+      s.trade = ks[k].trade;
+    }
+    if (s.shut) s.room = -1; else if (s.room < 0) s.room = si::roomFor(R, si::tradeNamed(R, s.trade, ""), "", s.t0 * 100 + s.seed % 1000, s.t1 * 100);
+    const double top = std::min(y1 - 0.06, low); s.top = y1; s.band = top - 0.05;
+    s.head = std::min(y0 + std::max((double)HEAD, std::min(3.3, (y1 - y0) * 0.68)), top - BAND_MIN); if (s.head < y0 + 2.15) s.head = std::min(y0 + 2.15, top - 0.1);
+    const Design d = design(s, paris); s.out = d.style == Style::Stone ? 0.02 : (double)OUT;
+    s.sign = signOf(s, d, paris, s.t0 + 0.06, s.t1 - 0.06, s.head + 0.07, std::min(top - 0.1, s.head + 0.07 + BAND_MAX - 0.12));
+  }
+}
+
+using At = std::function<V3(double, double)>;   // a point of the wall: along it, over the foot
+/** one shop. wallTint: the wall's own colour, for the strip over the fascia; pavement: how far an awning may reach */
+inline void build(MeshBuilder& out, shop_wish::Span& s, bool paris, const At& at, double ux, double uz, double nx, double nz, double y0, double low, const V3& wallTint, const V3& trim, double pavement) {
+  const Design D = design(s, paris); const std::array<V2, 4> FLAT{{{0.02, 0.02}, {0.03, 0.02}, {0.03, 0.03}, {0.02, 0.03}}};
+  const auto P = [&](double t, double y, double d) -> V3 { const V3 p = at(t, y); return {p[0] + nx * d, p[1], p[2] + nz * d}; };
+  const auto box = [&](double a, double b, double lo, double hi, double d, const V3& c, bool under = false) {
+    out.quad({P(a, lo, d), P(b, lo, d), P(b, hi, d), P(a, hi, d)}, {nx, 0, nz}, FLAT, c, 0); out.quad({P(a, hi, d), P(b, hi, d), P(b, hi, 0), P(a, hi, 0)}, {0, 1, 0}, FLAT, c, 0);
+    out.quad({P(a, lo, 0), P(a, lo, d), P(a, hi, d), P(a, hi, 0)}, {-ux, 0, -uz}, FLAT, c, 0); out.quad({P(b, lo, d), P(b, lo, 0), P(b, hi, 0), P(b, hi, d)}, {ux, 0, uz}, FLAT, c, 0);
+    if (under) out.quad({P(a, lo, 0), P(b, lo, 0), P(b, lo, d), P(a, lo, d)}, {0, -1, 0}, FLAT, c, 0);
+  };
+  const double a = s.t0, b = s.t1, i0 = a + 0.06, i1 = b - 0.06, head = s.head, W = WALL_PAGE_METRES;
+  const auto stone = [&](double p, double q, double lo, double hi) { if (q - p > 0.01 && hi - lo > 0.01) out.quad({P(p, lo, 0), P(q, lo, 0), P(q, hi, 0), P(p, hi, 0)}, {nx, 0, nz}, {{{p / W, hi / W}, {q / W, hi / W}, {q / W, lo / W}, {p / W, lo / W}}}, wallTint, 0); };
+  const bool plainStone = D.style == Style::Stone;
+  const double post = plainStone ? 0.34 : (double)POST_W, g0 = i0 + post, g1 = i1 - post;   // the glass lies between the posts
+  stone(a, g0, y0, s.top); stone(g1, b, y0, s.top); stone(g0, g1, head, s.top);
+  // the fascia, its cornice, the posts
+  const double bandTop = std::min(std::min(s.top - 0.06, low) - 0.01, head + 0.07 + BAND_MAX);
+  if (!plainStone) {
+    for (const double x : {i0, i1 - post}) { box(x, x + post, y0, head + 0.02, OUT, D.paint); box(x - 0.02, x + post + 0.02, y0, y0 + 0.18, OUT + 0.03, D.dark); if (paris) box(x + 0.05, x + post - 0.05, y0 + 0.4, head - 0.25, OUT + 0.015, D.style == Style::Bakery ? V3{0.70, 0.55, 0.25} : D.dark); }
+    box(i0, i1, head, bandTop - 0.06, OUT, D.paint, true); box(i0 - 0.04, i1 + 0.04, bandTop - 0.06, bandTop, CORNICE_OUT, D.paint, true); box(i0, i1, head, head + 0.05, OUT + 0.03, D.dark, true);
+  } else { box(g0 - 0.03, g1 + 0.03, head - 0.03, head + 0.03, 0.04, D.paint, true); for (const double x : {g0 - 0.03, g1 - 0.03}) box(x, x + 0.06, y0, head, 0.04, D.paint); box(g0 - 0.12, g1 + 0.12, head + 0.03, head + 0.07, 0.06, trim, true); }
+  if (s.shut && dice(s.seed, 42) < SHUT_SHARE) {   // a roller shutter: slats, each two faces, so the light makes the ribs
+    static const std::array<V3, 5> steel{V3{0.42, 0.43, 0.44}, V3{0.55, 0.55, 0.53}, V3{0.30, 0.32, 0.34}, V3{0.24, 0.30, 0.27}, V3{0.50, 0.46, 0.40}}; const V3 c = steel[(size_t)(dice(s.seed, 43) * 5) % 5];
+    const int n = std::max(6, (int)std::lround((head - y0) / 0.13)); const double h = (head - y0) / n;
+    for (int k = 0; k < n; k++) { const double lo = y0 + k * h, m = lo + h * 0.62;
+      out.quad({P(g0, lo, 0.02), P(g1, lo, 0.02), P(g1, m, 0.042), P(g0, m, 0.042)}, {nx, 0, nz}, FLAT, c, 0); out.quad({P(g0, m, 0.042), P(g1, m, 0.042), P(g1, lo + h, 0.02), P(g0, lo + h, 0.02)}, {nx, 0, nz}, FLAT, mul(c, 0.8), 0); }
+    box(g0, g1, y0, y0 + 0.09, 0.06, mul(c, 0.7)); return;
+  }
+  // ---- the glass: one pane from post to post beside the door, and the door's own; each corner says which room, and how far from the shop's middle it is
+  const double wide = g1 - g0, rid = dice(s.seed, 44);   // (a pane's uv: how wide the room is and its number, the same all over)
+  const double mid = (g0 + g1) / 2, dw = std::min((double)DOOR, (g1 - g0) * 0.45); const bool door = g1 - g0 > 1.5;
+  const double dx = D.door == 0 ? g0 : D.door == 1 || g1 - g0 < 4 ? g1 - dw : (g0 + g1 - dw) / 2, e = !door ? g1 + 9 : dx, f = !door ? g1 + 9 : dx + dw;
+  const auto pane = [&](double p, double q, double lo, double hi) {
+    const size_t v = out.vertexCount(); if (q - p < 0.05) return;
+    out.quad({P(p, lo, 0), P(q, lo, 0), P(q, hi, 0), P(p, hi, 0)}, {nx, 0, nz}, {V2{wide, rid}, V2{wide, rid}, V2{wide, rid}, V2{wide, rid}}, V3{0, 0, 0}, 1);
+    const double t[4] = {p, q, q, p};
+    for (size_t k = 0; k < 4; k++) { out.colors[(v + k) * 4] = PANE_CODE + s.room; out.colors[(v + k) * 4 + 1] = t[k] - mid; out.colors[(v + k) * 4 + 2] = (k < 2 ? lo : hi) - y0; }
+    const auto grid = [&](double step) { const int n = std::max(1, (int)std::lround((q - p) / step)); for (int k = 1; k < n; k++) { const double x = p + (q - p) * k / n; box(x - MULLION, x + MULLION, lo, hi, 0.045, D.paint); } };
+    grid(D.style == Style::Brasserie ? 1.1 : (double)PANE_W);
+    if (D.transom && hi - lo > 1.2) { box(p, q, hi - 0.46, hi - 0.41, 0.045, D.paint, true); if (!paris) { const int n = std::max(2, (int)std::lround((q - p) / 0.55)); for (int k = 1; k < n; k++) { const double x = p + (q - p) * k / n; box(x - 0.015, x + 0.015, hi - 0.41, hi, 0.03, D.paint); } } }
+  };
+  const auto base = [&](double p, double q) {   // panelled wood, or tiles
+    if (q - p < 0.1) return;
+    const double si = y0 + D.sill; box(p, q, y0, si, 0.07, D.base); box(p - 0.01, q + 0.01, si - 0.04, si, 0.11, plainStone ? D.paint : D.style == Style::Tile ? mul(D.base, 0.6) : D.dark);
+    if (D.style == Style::Tile) { for (const double k : {0.36, 0.68}) box(p, q, y0 + D.sill * k - 0.008, y0 + D.sill * k + 0.008, 0.074, mul(D.base, 0.55)); }
+    else if (!plainStone && D.sill > 0.3) { const int n = std::max(1, (int)std::lround((q - p) / 1.3)); for (int k = 0; k < n; k++) box(p + (q - p) * k / n + 0.1, p + (q - p) * (k + 1) / n - 0.1, y0 + 0.12, si - 0.11, 0.085, D.dark); }
+  };
+  const double sill = y0 + D.sill;
+  if (!door) { pane(g0, g1, sill, head); base(g0, g1); }
+  else { pane(g0, e, sill, head); base(g0, e); pane(f, g1, sill, head); base(f, g1); }
+  if (door) {
+    const double kick = y0 + 0.22, dt = std::min(y0 + 2.2, head - 0.25); pane(e + 0.07, f - 0.07, kick, head);
+    for (const double x : {e, f - 0.07}) box(x, x + 0.07, y0, head, 0.06, D.paint);
+    box(e, f, dt, dt + 0.07, 0.06, D.paint, true); box(e, f, y0, y0 + 0.05, 0.14, V3{0.5, 0.49, 0.46});
+    if (D.open) {   // the leaf stands out over the step, against its post
+      const double hx = D.door == 1 ? f : e, sgn = D.door == 1 ? 1 : -1; const auto Q = [&](double o, double y) { return P(hx + sgn * 0.16 * o, y, 0.06 + o * dw * 0.9); }; const V3 n{ux * 0.98, 0, uz * 0.98}, m{-n[0], 0, -n[2]};
+      const auto bar = [&](double p, double q, double lo, double hi) { out.quad({Q(p, lo), Q(q, lo), Q(q, hi), Q(p, hi)}, m, FLAT, D.paint, 0); out.quad({Q(q, lo), Q(p, lo), Q(p, hi), Q(q, hi)}, n, FLAT, D.paint, 0); };
+      bar(0, 1, y0 + 0.03, y0 + 0.3); bar(0, 1, dt - 0.1, dt); bar(0, 0.1, y0 + 0.3, dt - 0.1); bar(0.9, 1, y0 + 0.3, dt - 0.1);
+    } else {
+      box(e + 0.07, f - 0.07, y0 + 0.05, kick, 0.05, D.dark); for (const double x : {e + 0.07, f - 0.15}) box(x, x + 0.08, kick, dt, 0.045, D.paint);
+      const double hx = D.door == 1 ? e + 0.1 : f - 0.13; box(hx, hx + 0.03, y0 + 0.85, y0 + 1.35, 0.1, V3{0.62, 0.52, 0.30});                         // the handle
+      const double cx = (e + f) / 2; box(cx - 0.085, cx + 0.085, y0 + 1.42, y0 + 1.66, 0.012, V3{0.86, 0.85, 0.80}); for (int k = 0; k < 4; k++) box(cx - 0.06, cx + 0.05 - 0.02 * (k % 2), y0 + 1.46 + k * 0.045, y0 + 1.472 + k * 0.045, 0.014, V3{0.15, 0.15, 0.16});   // the hours
+    }
+  }
+  // ---- the awning: segments of cloth with a rounded edge each
+  const double reach = std::min(D.awn, std::max(0.0, pavement - 0.35)); if (reach < 0.4) return;
+  const double top = head + 0.05, drop = reach * 0.4, off = OUT + 0.02, x0 = i0 + 0.04, x1 = i1 - 0.04, val = 0.15; const int n = std::max(3, (int)std::lround((x1 - x0) / 0.36)); const V3 cream{0.80, 0.76, 0.66};
+  s.awning = {top - drop - val, reach};
+  const V3 up{nx * 0.37, 0.93, nz * 0.37}, down{-up[0], -0.93, -up[2]};
+  for (int k = 0; k < n; k++) {
+    const double p = x0 + (x1 - x0) * k / n, q = x0 + (x1 - x0) * (k + 1) / n, m = (p + q) / 2, y = top - drop, w = (q - p) * 0.28; const V3 c = D.stripes && k % 2 ? cream : D.cloth, u = mul(c, 0.55);
+    out.quad({P(p, y, reach), P(q, y, reach), P(q, top, off), P(p, top, off)}, up, FLAT, c, 0); out.quad({P(p, top, off), P(q, top, off), P(q, y, reach), P(p, y, reach)}, down, FLAT, u, 0);
+    const V3 A = P(p, y - val * 0.55, reach), B = P(q, y - val * 0.55, reach), C = P(q, y, reach), E = P(p, y, reach), F = P(m - w, y - val, reach), G = P(m + w, y - val, reach), nf{nx, 0, nz}, nb{-nx, 0, -nz};
+    out.quad({A, B, C, E}, nf, FLAT, c, 0); out.quad({F, G, B, A}, nf, FLAT, c, 0); out.quad({B, A, E, C}, nb, FLAT, u, 0); out.quad({G, F, A, B}, nb, FLAT, u, 0);
+  }
+  for (const int side : {0, 1}) { const double x = side ? x1 : x0, sg = side ? 1 : -1; const V3 nn{ux * sg, 0, uz * sg}, no{-nn[0], 0, -nn[2]}, A = P(x, top, off), B = P(x, top - drop, reach), C = P(x, top - drop - 0.1, reach);
+    out.quad({A, B, C, A}, nn, FLAT, D.cloth, 0); out.quad({A, C, B, A}, no, FLAT, D.cloth, 0); }
+}
+}  // namespace shopfront
+}  // namespace geo

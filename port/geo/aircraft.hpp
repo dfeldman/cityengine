@@ -6,6 +6,7 @@
 // Golden: golden/aircraft.ts (patched mirror of aircraft.ts + the models), test tests/aircraft_test.cpp.
 #pragma once
 #include "tune.hpp"
+#include <cstdlib>
 #include <array>
 #include <cmath>
 #include <functional>
@@ -257,6 +258,8 @@ TUNE(int, PROP_MAX, 2);
 inline double PROP_SCALE = 1.6;
 constexpr double PROP_SPEED[2] = {50, 65}, PROP_LATERAL[2] = {150, 1800}, PROP_HALF = 4000, LIGHT_PROP_Z = 4.25 * 0.78;
 /** port-only (the glue asks for it, the goldens do not): a sky with more in it. The TS's jets are true to size, a few pixels long, and its helicopters 40 to 80 minutes apart. */
+/** test aid GP_SKYBUSY=n: the first balloon and airship come sooner too */
+inline double firstDiv() { static const char* e = std::getenv("GP_SKYBUSY"); static const double v = e ? std::max(1.0, std::atof(e)) : 1.0; return v; }
 inline void livelySky() { JET_SCALE = 3; PROP_SCALE = 2.4; HELI_GAP[0] = 240; HELI_GAP[1] = 600; HELI_FIRST[0] = 40; HELI_FIRST[1] = 240; PROP_GAP[0] = 150; PROP_GAP[1] = 400; PROP_FIRST[0] = 20; PROP_FIRST[1] = 120; }
 // ---- hot-air balloons ----
 constexpr double BALLOON_GAP[2] = {3000, 6000}, BALLOON_FIRST[2] = {120, 2400};
@@ -405,8 +408,8 @@ class Aircraft {
     jetClock_ = 2 + r() * 6;
     heliClock_ = range(HELI_FIRST);
     propClock_ = range(PROP_FIRST);
-    ballClock_ = range(BALLOON_FIRST) / busy_;   // (busy_ PORT-ONLY: 1 unless GP_SKYBUSY asks for more)
-    shipClock_ = range(AIRSHIP_FIRST) / busy_;
+    ballClock_ = range(BALLOON_FIRST) / firstDiv();
+    shipClock_ = range(AIRSHIP_FIRST) / firstDiv();
     flockClock_ = range(FLOCK_FIRST);
     soarClock_ = range(SOAR_FIRST);
     kinds_ = &flocksOf(region);

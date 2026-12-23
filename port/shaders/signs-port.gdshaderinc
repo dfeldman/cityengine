@@ -10,6 +10,7 @@ varying vec2 vUV;
 varying vec3 vTint;
 varying float vInk;
 varying vec3 tW;
+varying float vNum;   // a shop sign's own number (geo/shop_signs.hpp): when it comes on, whether it flickers
 uniform sampler2D glyphs : filter_linear_mipmap, repeat_disable;
 uniform vec3 fogColour;
 uniform float fogDensity;
@@ -29,14 +30,47 @@ void vertex() {
   vTint = CUSTOM0.rgb;
   vInk = CUSTOM0.a;
   tW = (world * vec4(VERTEX, 1.0)).xyz;
-  vec2 d = abs(UV2 - floor(camPos.xz / tileSize));
+  vNum = cut > 0.0 ? 0.0 : fract(UV2.x + 0.0005);
+  vec2 d = abs(floor(UV2 + 0.0005) - floor(camPos.xz / tileSize));
   bool gone = cut > 0.0 ? distance(UV2, camPos.xz) >= cut : max(d.x, d.y) > range + 0.5;  // landmarks.ts:2015 `d < cut` (stateless: no 5 % band)
   if (gone) p = vec4(2.0, 2.0, 2.0, 1.0);  // the whole tile outside the clip volume
   POSITION = p;
 }
 
+// ---- the signs of the drawn shopfronts (geo/shop_signs.hpp): alpha -(1 + mode * 2^18 + colour)
+const float SIGN_TUBE = 2.6;       // a neon tube after dark, its core
+const float SIGN_TUBE_DAY = 0.25;  // ... and by day, where it is left on: pale glass with a little colour
+const float SIGN_HALO = 0.55;      // what it throws on the board behind
+const float SIGN_BOX = 0.85;       // a lit box
+const float SIGN_SPOT = 0.75;      // a board under its lamps
+const float SIGN_WORD = 1.1;       // letters lit
+const float SIGN_FLICKER = 0.033;  // the share of tubes that are failing
+const float SIGN_PAGE = 2048.0;    // the glyph page (px)
+vec3 shopSignLit() {
+  float c = floor(-vInk - 1.0 + 0.5), mode = floor(c / 262144.0); c -= mode * 262144.0;
+  vec3 light = tr_lin(vec3(floor(c / 4096.0), floor(mod(c, 4096.0) / 64.0), mod(c, 64.0)) / 63.0);
+  bool word = mode == 1.0 || mode == 2.0 || (mode == 5.0 && fwidth(vUV.x) + fwidth(vUV.y) > 0.0);
+  float t = 1.0;
+  if (word) { float px = length(fwidth(vUV)) * SIGN_PAGE, w = clamp(px * 0.4, 0.14, 0.5); t = smoothstep(0.5 - w, 0.5 + w, texture(glyphs, vUV).r); if (t < 0.3) discard; }   // (cut out: a letter's box laid the board's colour over its neighbour)
+  // dusk: each comes on at its own moment
+  float at = 0.15 + 0.6 * vNum, on = smoothstep(at, at + 0.04, night);
+  if (mode == 5.0 || mode == 6.0) if (fract(vNum * 57.3) < SIGN_FLICKER) on *= step(0.35, fract(sin(floor(TIME * 17.0) * 12.9898 + vNum * 78.0) * 43758.5)) * 0.8 + 0.2;
+  vec3 col = tr_lin(vTint), base = mode == 5.0 ? mix(col, vec3(0.75), 0.45) : col;
+  vec3 fn = normalize(cross(dFdy(tW), dFdx(tW))); if (dot(fn, tr_eye - tW) < 0.0) fn = -fn; vec3 v = normalize(tr_eye - tW);
+  vec3 lit = tr_lit(tr_mat(base, mode == 5.0 ? 0.15 : 0.42), tW, fn, fn, v);
+  float edge = 1.0 - 0.35 * dot(vUV, vUV);
+  if (mode == 5.0) lit += col * SIGN_TUBE_DAY * (1.0 - night) * tr_unexpose * 0.5 + on * tr_unexpose * SIGN_TUBE * mix(col, vec3(1.0), word ? 0.28 * smoothstep(0.75, 1.0, t) : 0.12);
+  else if (mode == 6.0) lit += on * tr_unexpose * SIGN_HALO * light * exp(-2.2 * vUV.y * vUV.y) * (1.0 - 0.6 * vUV.x * vUV.x);
+  else if (mode == 4.0) lit += on * tr_unexpose * SIGN_BOX * col * edge;
+  else if (mode == 3.0) lit += on * tr_unexpose * SIGN_SPOT * (col + 0.02) * light * (0.35 + 0.65 * smoothstep(-1.0, 1.0, vUV.y));
+  else if (mode == 2.0) lit += on * tr_unexpose * SIGN_WORD * max(col, vec3(0.03));
+  else if (mode == 7.0) lit += on * tr_unexpose * 2.0 * col;
+  return lit;
+}
 void fragment() {
+  if (vInk < -0.5) { ALBEDO = tr_air(shopSignLit(), tW); return; }
   float t = texture(glyphs, vUV).r;
+  if (cut <= 0.0 && t < 0.12 && fwidth(vUV.x) + fwidth(vUV.y) > 0.0) discard;   // a letter's box is not drawn: it covered the letter before it
   // the board is the tint, the lettering the glyph page's coverage; after dark the board falls away and the letters do not
   vec3 board = vTint;
   // a landmark sign's lettering (geo/landmark_signs.hpp): ink code 2 + (r6 << 12 | g6 << 6 | b6), cut out of the wall (no panel behind a painted name)

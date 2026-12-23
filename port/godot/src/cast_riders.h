@@ -34,7 +34,8 @@ class CastRiders {
   struct Act { int track = -1, holds = 0; double phase = 0; uint32_t who = 0; const char* suits = "any"; const double* tint = nullptr; bool metal = false; float curl = 0; int person = -1; const geo::cast::Dress* dress = nullptr; };      // person, dress: settled by the caller
   bool act(const Act& a, const double M[16], double lift, double dist = -1);
   /** one already posed (geo/beach_life.hpp), standing at x, y, z */
-  void posed(int kind, int person, const geo::cast::Figure& f, const geo::cast::Dress& d, double x, double y, double z, double yaw, uint32_t id);
+  void mark(int kind, double x, double z, double yaw);      // where somebody of a kind is, for nearest() (22: a child in the street)
+  void posed(int kind, int person, const geo::cast::Figure& f, const geo::cast::Dress& d, double x, double y, double z, double yaw, uint32_t id, float size = 1, float head = 1);
   struct Stats { int cyclists = 0, drivers = 0, rolling = 0, acts = 0, helmets = 0; double ms = 0, msMost = 0; };
   Stats stats() const;
   /** (test: live.py car=11 a cyclist, 12 a driver, 13 a wheelchair, 14 a skater, 15 a pram, 16 an entertainer or onlooker, 17 on the beach, 18 on a cable car's bench, 19 a dog walker) the one of a kind nearest a point, last frame */

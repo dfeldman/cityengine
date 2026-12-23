@@ -5,7 +5,7 @@ static int SHADOW_PX = 2048; constexpr int CASCADES = 3, SKY_W = 512, SKY_H = 25
 constexpr int PROBE_W = 792, PROBE_H = 528, PROBE_EVERY = 6, PROBE_RAYS = 6, PROBE_KEEP = 40; constexpr double PROBE_CELL[2] = {3, 16};
 constexpr float CAS_R[CASCADES] = {13, 52, 210}, CAS_AHEAD = 0.55f, CAS_DEPTH = 700; constexpr int CAS_EVERY[CASCADES] = {1, 2, 5};
 constexpr float CAS_SMALL[CASCADES] = {0, 0.12f, 0.5f};      // boxes smaller than this (m) throw no shadow there
-constexpr int MAT_N = 8, MAT_PX = 512;
+constexpr int MAT_N = 16, MAT_PX = 512;   // 8 9 the lawn (tools/lawn-bake.py), 10-15 the Louvre's carving (tools/louvre-bake.py)
 constexpr size_t STAGE_MIN = 4 << 20;
 TUNE(float, EYE_KEY, 0.17f); TUNE(float, EYE_LEAST, 0.62f); TUNE(float, EYE_MOST, 1.7f); TUNE(float, EYE_RATE, 0.03f);   // the eye: how far it moves the hour's exposure, and how fast
 static Light light_; Light& light() { return light_; } static TraceOpts topts; TraceOpts& traceOpts() { return topts; }
@@ -89,7 +89,7 @@ static void traceValues(double time) {
   for (int k = 0; k < CASCADES; k++) { const float* R = lightRot; const float s[3] = {1 / CAS_R[k], 1 / CAS_R[k], 0.5f / CAS_DEPTH}; float* m = Tr[6 + k * 4]; for (int r = 0; r < 3; r++) { m[r] = R[r * 3] * s[r]; m[4 + r] = R[r * 3 + 1] * s[r]; m[8 + r] = -R[r * 3 + 2] * s[r]; m[12 + r] = -casBox[k][r] * s[r] + (r == 2 ? 0.5f : 0.f); } m[3] = m[7] = m[11] = 0; m[15] = 1; Tr[18][k] = casDrawn[k] ? 2 * CAS_R[k] / SHADOW_PX : 0; }
   set4(19, L.fog, 1 / L.exposure, (float)std::fmod(time, 3600.0), L.wet); const float dim = 1 - 0.45f * L.cover, sy = std::max(0.f, Tr[0][1]);
   for (int c = 0; c < 3; c++) { const float up = 0.55f * L.zenith[c] + 0.45f * L.horizon[c]; Tr[20][c] = up; Tr[21][c] = 0.17f * (L.sun[c] * sy * 0.5f + up * 0.7f); Tr[86][c] = 0.16f * (L.sun[c] * sy * dim + up); }
-  set4(22, eye.x, eye.y, -eye.z, (float)topts.mirrors); set4(87, (float)topts.mirrorReach, (float)topts.mirrorSteps, topts.scans ? 1.f : 0.f, 0); set4(84, L.zenith[0], L.zenith[1], L.zenith[2], L.cover); set4(85, L.horizon[0], L.horizon[1], L.horizon[2], (float)std::fmod(time, 36000.0));
+  set4(22, eye.x, eye.y, -eye.z, (float)topts.mirrors); set4(87, (float)topts.mirrorReach, (float)topts.mirrorSteps, topts.scans ? 1.f : 0.f, (float)topts.grass); set4(84, L.zenith[0], L.zenith[1], L.zenith[2], L.cover); set4(85, L.horizon[0], L.horizon[1], L.horizon[2], (float)std::fmod(time, 36000.0));
   const Vector3 e(eye.x, eye.y, -eye.z); std::vector<std::pair<float, const Lamp*>> q; for (auto& p : lampsNow) { if (!topts.lamps) break; const float d = (Vector3(p.x, p.y, p.z) - e).length(); if (d < 140) q.push_back({d - p.reach, &p}); } const size_t m = std::min(q.size(), (size_t)MAX_LAMPS); std::partial_sort(q.begin(), q.begin() + (long)m, q.end(), [](auto& a, auto& b) { return a.first < b.first; }); set4(23, (float)m, 0, 0, 0);
   for (size_t i = 0; i < m; i++) { const Lamp& p = *q[i].second; set4(TR_LAMP0 + (int)i * 2, p.x, p.y, p.z, p.reach); const float far_ = std::clamp((140 - q[i].first - p.reach) / 40, 0.f, 1.f); set4(TR_LAMP0 + 1 + (int)i * 2, p.r * far_, p.g * far_, p.b * far_, 0); }
 }

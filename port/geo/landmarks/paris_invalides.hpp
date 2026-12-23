@@ -1,6 +1,7 @@
 // landmarks/paris/palaces/invalides.ts — the Hotel des Invalides (north front, cour d'honneur, Saint-Louis, side ranges). Line-by-line;
 // `// invalides.ts:N`.
 #pragma once
+#include "../furniture_marks.hpp"
 #include "paris_palaces_common.hpp"
 
 namespace geo {
@@ -76,6 +77,7 @@ inline void frontispiece(MeshBuilder& out, const Pal& p) {
 
 // :207 A bronze field gun on its carriage, its muzzle toward `heading` (0 = +z).
 inline void cannon(MeshBuilder& out, double x, double z, double heading, const Pal& p) {
+  if (fine::mark(out, fine::CANNON, x, 0, z, heading)) return;   // (port) furniture_fine.hpp
   const double s = jsSin(heading);
   const double c = jsCos(heading);
   const Rgb wood{0.28, 0.25, 0.2};

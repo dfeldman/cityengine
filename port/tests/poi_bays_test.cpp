@@ -5,10 +5,71 @@
 #define main pois_test_main
 #include "pois_test.cpp"
 #include "shop_interiors.hpp"
+#include "sign_letters.hpp"
 #undef main
+#ifndef BASE
+#include "shop_signs.hpp"
+#endif
 namespace pb = geo::poi_bays;
 
 static pois::Index places(const std::string& p) { pois::Index i; i.parse(slurp(p)); return i; }
+
+/** the junctions that carry street names (game.ts:1250, as signs_test.cpp) */
+static const std::vector<sg::SignedJunction>& junctionsOf(const std::string& id) {
+  static std::map<std::string, std::vector<sg::SignedJunction>> all; auto it = all.find(id); if (it != all.end()) return it->second;
+  std::vector<sg::SignedJunction> out; const ride::RideGraph rides = ride::loadRide("public/cities/" + id + "/v3");
+  for (const ride::Node& node : rides.nodeList) {
+    if (!rides.findNode(node.id)) continue;
+    bool two = false; for (ride::Id arr : node.edges) if (ride::rideExits(rides, node.id, arr).size() >= 2) { two = true; break; }
+    if (!two) continue;
+    sg::SignedJunction j; j.at = {node.at.x, node.at.z};
+    for (ride::Id eid : node.edges) { const ride::RideEdge& e = rides.edge(eid); if (!e.name.empty()) j.arms.push_back({e.name, ride::departureBearing(rides, e.id, node.id), e.width, e.walk}); }
+    if (!j.arms.empty()) out.push_back(std::move(j));
+  }
+  return all[id] = std::move(out);
+}
+/** a tile's signs against the openings, corners, plots, plates and one another: how many break the rule, by which. Openings of a painted bay: to 0.85 of the storey */
+struct Faults { long signs = 0, glass = 0, over = 0, plot = 0, corner = 0, each = 0, plate = 0, thing = 0, any = 0, letters = 0, quads = 0;
+  void add(const Faults& o) { signs += o.signs; glass += o.glass; over += o.over; plot += o.plot; corner += o.corner; each += o.each; plate += o.plate; thing += o.thing; any += o.any; letters += o.letters; quads += o.quads; } };
+static const geo::letters::Glyphs& glyphs() { static const geo::letters::Glyphs G = geo::letters::Glyphs::fromJson(Json::parse(slurp("port/assets/signs/glyphs.json"))); return G; }
+static Faults faults(const sg::Result& r, bool paris) {
+  struct R4 { const DrawnWall* w; double t0, t1, y0, y1, p0, p1; const void* own; }; std::vector<R4> all; Faults F;
+  for (const sg::Hung& h : r.hung) {
+#ifdef BASE
+    const double hh = 0.42;
+#else
+    if (h.span >= 0) continue; const double hh = h.hh;
+#endif
+    all.push_back({h.wall, h.slot.t - h.slot.width / 2, h.slot.t + h.slot.width / 2, h.slot.y - h.wall->base - hh, h.slot.y - h.wall->base + hh, h.t1 > h.t0 ? h.t0 : -1e9, h.t1 > h.t0 ? h.t1 : 1e9, &h}); }
+#ifndef BASE
+  for (const auto& f : r.fascias) { const DrawnWall& w = *f.wall; const sg::Frame q = sg::wallFrame(w); geo::shop_signs::Rect at; MeshBuilder m; const geo::shop_signs::Place P{w.ax, w.az, q.ux, q.uz, q.nx, q.nz, w.base};
+    if (geo::shop_signs::build(m, glyphs(), P, f.span, f.name, paris, at)) all.push_back({&w, at.t0, at.t1, at.y0, at.y1, f.span.t0, f.span.t1, &f}); else if (!f.name.empty()) F.letters++;
+    F.quads += (long)m.vertexCount() / 4;
+    if (geo::shop_signs::blade(m, glyphs(), P, f.span, f.name, paris, w.shopY0, at)) all.push_back({&w, at.t0, at.t1, at.y0, at.y1, f.span.t0, f.span.t1, &f}); }
+#endif
+  std::vector<std::array<double, 4>> plates;   // x, z, y0, y1
+  for (const auto& sm : r.meshes) if (sm.name.rfind("plaques:", 0) == 0) for (size_t v = 0; v + 3 < sm.mesh.vertexCount(); v += 4) plates.push_back({(sm.mesh.positions[v * 3] + sm.mesh.positions[v * 3 + 3]) / 2, (sm.mesh.positions[v * 3 + 2] + sm.mesh.positions[v * 3 + 5]) / 2, sm.mesh.positions[v * 3 + 1], sm.mesh.positions[v * 3 + 7]});
+  for (size_t i = 0; i < all.size(); i++) {
+    const R4& s = all[i]; const DrawnWall& w = *s.w; const sg::Frame f = sg::wallFrame(w); const double e = 0.005, gt = w.groundTop ? *w.groundTop - w.base : 0; bool g = false, t = false, o2 = false, p = false; F.signs++;
+    const auto meets = [&](double t0, double t1, double y0, double y1) { return s.t0 < t1 - e && t0 < s.t1 - e && s.y0 < y1 - e && y0 < s.y1 - e; };
+#ifndef BASE
+    const bool blade = s.t1 - s.t0 < 0.1;
+    for (const auto& q : w.spans) if (meets(q.t0 + (blade ? 0.26 : 0), q.t1 - (blade ? 0.26 : 0), 0, q.head)) g = true;
+#endif
+    for (const auto& q : w.shops) {
+#ifndef BASE
+      if (geo::spanAt(w.spans, (q[0] + q[1]) / 2) >= 0) continue;
+#endif
+      if (meets(q[0], q[1], 0, gt * 0.85)) g = true; }
+    for (const auto& q : w.obstacles) if (meets(q.t0, q.t1, q.y0 - w.base, q.y1 - w.base)) t = true;
+    for (size_t j = 0; j < all.size(); j++) if (j != i && all[j].w == s.w && meets(all[j].t0, all[j].t1, all[j].y0, all[j].y1)) o2 = true;
+    for (const auto& q : plates) { const double d = std::fabs((q[0] - w.ax) * f.nx + (q[1] - w.az) * f.nz), qt = (q[0] - w.ax) * f.ux + (q[1] - w.az) * f.uz; if (d < 0.6 && meets(qt - 0.5, qt + 0.5, q[2] - w.base, q[3] - w.base)) p = true; }
+    const bool over = s.y1 > gt + e, plot = s.t0 < s.p0 - e || s.t1 > s.p1 + e, corner = s.t0 < -e || s.t1 > w.len + e;
+    if (std::getenv("SHOWBAD") && (g || t || o2 || p)) { std::string k; for (const auto& q : w.obstacles) if (meets(q.t0, q.t1, q.y0 - w.base, q.y1 - w.base)) k += q.kind + " "; std::printf("  %.2f..%.2f y %.2f..%.2f of len %.2f top %.2f: glass %d each %d plate %d %s\n", s.t0, s.t1, s.y0, s.y1, w.len, gt, g, o2, p, k.c_str()); }
+    F.glass += g; F.over += over; F.plot += plot; F.corner += corner; F.each += o2; F.plate += p; F.thing += t; F.any += g || over || plot || corner || o2 || p || t;
+  }
+  return F;
+}
 
 static int count(const std::string& city, int N, int part, int parts) {
   CityData frame; frame.setup(".", city);
@@ -23,16 +84,18 @@ static int count(const std::string& city, int N, int part, int parts) {
   const pois::Index before = places("public/cities/" + city + "/pois.bin"), now = places("port/assets/poi/" + city + ".bin");
   const pois::Index* use[4] = {nullptr, &before, &now, &now};  // 3: and the buildings built by them (poi_fronts.hpp)
   sg::Counts sum[4]; long named[4] = {}, wall[4] = {}, made[4] = {}; double ms[4] = {}, build[2] = {}; long verts[2] = {};
+  Faults bad4; double signMs = 0; long signTris = 0;
   for (int i = part; i < N && i < (int)tiles.size(); i += parts) {
     const LatLon g = frame.proj->toLatLon({(tiles[(size_t)i].first + 0.5) * frame.TILE, (tiles[(size_t)i].second + 0.5) * frame.TILE});
     Area plain(city, g.lat, g.lon, 0), by(city, g.lat, g.lon, 0, &now);
     build[0] += plain.buildMs; build[1] += by.buildMs; verts[0] += plain.verts; verts[1] += by.verts;
     for (int m = 0; m < 4; m++) {
       Area& a = m == 3 ? by : plain;
-      const sg::Signs S(city, a.reg, {}, {}, {}, {}, a.city.TILE);
+      const sg::Signs S(city, a.reg, m == 3 ? junctionsOf(city) : std::vector<sg::SignedJunction>{}, {}, {}, {}, a.city.TILE);
       const auto t0 = std::chrono::steady_clock::now();
       const sg::Result r = a.signs(S, a.centreX, a.centreZ, use[m]);
       ms[m] += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+      if (m == 3) bad4.add(faults(r, a.reg.roadPaint == "paris"));
       sum[m].bays += r.c.bays; sum[m].bayShop += r.c.bayShop; sum[m].bayTrade += r.c.bayTrade; sum[m].bayJoined += r.c.bayJoined; sum[m].bayPlain += r.c.bayPlain; sum[m].bayShut += r.c.bayShut;
       sum[m].noRoom += r.c.noRoom; sum[m].bayUnsigned += r.c.bayUnsigned; sum[m].bayless += r.c.bayless; sum[m].fronted += r.c.fronted; sum[m].bayNobody += r.c.bayNobody; sum[m].onBay += r.c.onBay; sum[m].onWall += r.c.onWall; for (int q = 0; q < 9; q++) sum[m].bySource[(size_t)q] += r.c.bySource[(size_t)q];
       for (const sg::Hung& h : r.hung) {
@@ -48,6 +111,7 @@ static int count(const std::string& city, int N, int part, int parts) {
     for (int q = 0; q < 9; q++) std::printf(" %d", c.bySource[(size_t)q]);
     std::printf(" %d %d %d %d\n", c.bayShop, c.bayNobody, c.bayUnsigned, c.bayless);
   }
+  std::printf("FAULTS %ld %ld %ld %ld %ld %ld %ld %ld %ld %ld %ld\n", bad4.signs, bad4.any, bad4.glass, bad4.over, bad4.plot, bad4.corner, bad4.each, bad4.plate, bad4.thing, bad4.letters, bad4.quads); (void)signMs; (void)signTris;
   std::printf("BUILD %.0f %.0f %ld %ld\n", build[0], build[1], verts[0], verts[1]);
   return 0;
 }
@@ -93,7 +157,8 @@ int main(int argc, char** argv) {
     check(dump(a.signs(S, a.centreX, a.centreZ, nullptr)) == dump(a.signs(S, a.centreX, a.centreZ, &none)), "no file: the same signs");
     if (built) { Area m(s.city, s.lat, s.lon, 0, &mixed); const sg::Signs S2(s.city, m.reg, {}, {}, {}, {}, m.city.TILE); check(dump(r) == dump(m.signs(S2, m.centreX, m.centreZ, &mixed)), "the same fronts and signs whatever order the places came in"); }
     else check(dump(r) == dump(a.signs(S, a.centreX, a.centreZ, &mixed)), "the same signs whatever order the places came in");
-    check(r.c.bays == r.c.bayShop + r.c.bayTrade + r.c.bayJoined + r.c.bayPlain + r.c.bayShut + r.c.bayUnsigned, "every bay is accounted for");
+    if (built) { const Faults F = faults(r, a.reg.roadPaint == "paris"); check(F.any == 0, "signs over glass, corners, each other: " + std::to_string(F.any) + " of " + std::to_string(F.signs)); }
+    check(r.c.bays == r.c.bayShop + r.c.bayTrade + r.c.bayJoined + r.c.bayPlain + r.c.bayShut + (built ? 0 : r.c.bayUnsigned), "every bay is accounted for");
     std::set<std::string> made; for (const sg::Invented& v : S.invented) made.insert(v.name);
     for (const sg::Hung& h : r.hung) {
       check(!h.trade.empty(), "every shop has a trade: " + h.name);

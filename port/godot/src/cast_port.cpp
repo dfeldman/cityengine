@@ -1,5 +1,7 @@
 // cast_port.cpp: see cast_port.h.
 #include "cast_port.h"
+#include <ctime>
+#include "cast_riders.h"
 #include <atomic>
 #include <chrono>
 #include <map>
@@ -30,7 +32,7 @@ struct CastFleet::Impl {
   struct Batch { Ref<MultiMesh> mm; MultiMeshInstance3D* node = nullptr; PackedFloat32Array buf; int n = 0, cap = 0, shown = 0; Vector3 lo, hi; };      // one body at one level
   struct Dummy { geo::cast::Pose p; geo::cast::Placed j; geo::cast::Dress d; int person = 0; double x, y, z, heading; };
   Node3D* parent; std::string root; geo::cast::Cast cast; std::unique_ptr<geo::sim::Strollers> S; const geo::ride::RideGraph& map; Ref<ShaderMaterial> mat; Ref<ImageTexture> poseTex; PackedByteArray poseBuf; int rows = ROWS0, row = 0;
-  std::thread worker; std::atomic<int> stage{0}; std::atomic<bool> stop{false}; std::vector<Array> arrays; std::vector<Ref<Image>> layers; std::vector<char> layerOk; size_t made = 0; bool up = false, failed = false;      // stage: 1 loaded, -1 no cast
+  std::thread worker; std::atomic<int> stage{0}; std::atomic<bool> stop{false}; std::vector<Array> arrays; std::vector<Ref<Image>> layers; std::vector<char> layerOk; size_t made = 0; bool up = false, failed = false, bags = false;      // stage: 1 loaded, -1 no cast
   std::vector<Batch> batches; std::vector<char> lodWas; std::map<int, Dummy> dummies; int nextDummy = 1; std::unordered_map<int, int> lods; double dt = 0, cx = 0, cz = 0, t0 = 0, spent = 0, sum = 0; long frames = 0; Stats st;
   std::vector<Head> heads;
   std::unordered_map<long, std::vector<Seat>> seats; std::vector<std::pair<double, Seat>> sat; double satX = 1e9, satZ = 1e9, clock = 0; bool satDirty = false;
@@ -60,13 +62,14 @@ struct CastFleet::Impl {
   void adopt() {      // a few meshes a frame
     if (!made) { Ref<Shader> sh = ResourceLoader::get_singleton()->load("res://shaders/port/people-traced.gdshader"); if (sh.is_null()) { failed = true; return; } mat.instantiate(); mat->set_shader(sh); Array ims; for (auto& im : layers) { ims.push_back(im); st.textureMB += im->get_data().size() / 1e6; } Ref<Texture2DArray> t; t.instantiate(); t->create_from_images(ims); mat->set_shader_parameter("folk", t); layers.clear(); sizePose(ROWS0); batches.resize(arrays.size()); }
     for (int k = 0; k < 4 && made < arrays.size(); k++, made++) { Batch& b = batches[made]; Ref<ArrayMesh> m; m.instantiate(); m->add_surface_from_arrays(Mesh::PRIMITIVE_TRIANGLES, arrays[made]); m->surface_set_material(0, mat); arrays[made] = Array(); b.mm.instantiate(); b.mm->set_transform_format(MultiMesh::TRANSFORM_3D); b.mm->set_use_custom_data(true); b.mm->set_mesh(m); room(b, GROW); b.mm->set_visible_instance_count(0); b.node = memnew(MultiMeshInstance3D); b.node->set_name(String("cast") + String::num_int64((int64_t)made)); b.node->set_multimesh(b.mm); b.node->set_cast_shadows_setting(GeometryInstance3D::SHADOW_CASTING_SETTING_ON); b.node->set_visible(false); parent->add_child(b.node); }
-    if (made == arrays.size()) { S.reset(new geo::sim::Strollers(cast, map)); if (!S->ok()) { failed = true; return; } up = true; if (std::getenv("GP_CROWDLOG")) UtilityFunctions::print(String("cast: ") + String::num_int64((int64_t)cast.people.size()) + " people, textures " + String::num(st.textureMB, 1) + " MB, meshes " + String::num(st.meshMB, 1) + " MB"); }
+    if (made == arrays.size()) { S.reset(new geo::sim::Strollers(cast, map)); S->schoolBags = bags; if (!S->ok()) { failed = true; return; } up = true; if (std::getenv("GP_CROWDLOG")) UtilityFunctions::print(String("cast: ") + String::num_int64((int64_t)cast.people.size()) + " people, textures " + String::num(st.textureMB, 1) + " MB, meshes " + String::num(st.meshMB, 1) + " MB"); }
   }
   void sizePose(int n) { rows = n; PackedByteArray b; b.resize((int64_t)rows * COLS * 16); std::memset(b.ptrw(), 0, (size_t)b.size()); if (!poseBuf.is_empty()) std::memcpy(b.ptrw(), poseBuf.ptr(), (size_t)std::min(b.size(), poseBuf.size())); poseBuf = b; Ref<Image> im = Image::create_from_data(COLS, rows, false, Image::FORMAT_RGBAF, poseBuf); poseTex = ImageTexture::create_from_image(im); mat->set_shader_parameter("pose", poseTex); }
   void room(Batch& b, int cap) { PackedFloat32Array was = b.buf; b.cap = cap; b.mm->set_instance_count(cap); b.buf.resize((int64_t)cap * STRIDE); std::memset(b.buf.ptrw(), 0, (size_t)b.buf.size() * 4); if (!was.is_empty()) std::memcpy(b.buf.ptrw(), was.ptr(), (size_t)std::min(was.size(), b.buf.size()) * 4); }
   void put(int person, int lod, const geo::cast::Pose& p, const geo::cast::Placed& j, const geo::cast::Dress& d, double x, double y, double z, float yaw, float size, float head, float seed, bool dummy, const float* curl = nullptr) { const float c = std::cos(yaw) * size, s = std::sin(yaw) * size, B[9] = {c, 0, s, 0, size, 0, -s, 0, c}; putAt(person, lod, p, j, d, x, y, z, B, head, seed, dummy, curl, 0); }
   void putAt(int person, int lod, const geo::cast::Pose& p, const geo::cast::Placed& j, const geo::cast::Dress& d, double x, double y, double z, const float* B, float head, float seed, bool dummy, const float* curl, float cut) {
-    if (row >= rows) sizePose(rows * 2); float* o = (float*)poseBuf.ptrw() + (size_t)row * COLS * 4; geo::cast::Cast::matrices(cast.people[(size_t)person], p, j, o, head); if (cut < 0) geo::cast::stretchArms(cast.people[(size_t)person], j, o); o += geo::cast::BONES * 12; for (int k = 0; k < geo::cast::SLOTS; k++, o += 4) { o[0] = d.dye[k][0]; o[1] = d.dye[k][1]; o[2] = d.dye[k][2]; o[3] = 1; } for (const float* c : {d.hair, d.skin}) { o[0] = c[0]; o[1] = c[1]; o[2] = c[2]; o[3] = 1; o += 4; } static const float OPEN[2] = {0, 0}; geo::cast::fingerMatrices(cast.people[(size_t)person], p, j, curl ? curl : OPEN, o);
+    if (row >= rows) sizePose(rows * 2); float* o = (float*)poseBuf.ptrw() + (size_t)row * COLS * 4; geo::cast::Cast::matrices(cast.people[(size_t)person], p, j, o, head); if (cut < 0) geo::cast::stretchArms(cast.people[(size_t)person], j, o); o += geo::cast::BONES * 12; for (int k = 0; k < geo::cast::SLOTS; k++, o += 4) { o[0] = d.dye[k][0]; o[1] = d.dye[k][1]; o[2] = d.dye[k][2]; o[3] = 1; } for (const float* c : {d.hair, d.skin}) { o[0] = c[0]; o[1] = c[1]; o[2] = c[2]; o[3] = c == d.skin && cast.people[(size_t)person].is('K') ? 0 : 1; o += 4; }      // (skin's fourth: 0 = a child's)
+    static const float OPEN[2] = {0, 0}; geo::cast::fingerMatrices(cast.people[(size_t)person], p, j, curl ? curl : OPEN, o);
     Batch& b = batches[(size_t)(person * geo::cast::LODS + lod)]; if (b.n >= b.cap) room(b, b.cap * 2); float* i = b.buf.ptrw() + (int64_t)b.n * STRIDE; const float m[16] = {B[0], B[1], B[2], (float)x, B[3], B[4], B[5], (float)y, B[6], B[7], B[8], (float)z, (float)row, seed, dummy ? 1.f : 0.f, cut}; std::memcpy(i, m, sizeof m);
     const Vector3 lo((float)x - 1.1f, (float)y - .3f, (float)z - 1.1f), hi((float)x + 1.1f, (float)y + 2.3f, (float)z + 1.1f); b.lo = b.n ? b.lo.min(lo) : lo; b.hi = b.n ? b.hi.max(hi) : hi; b.n++; row++; st.drawn++;
   }
@@ -77,6 +80,7 @@ static CastFleet* g_cast = nullptr;
 CastFleet::CastFleet(Node3D* parent, const std::string& root, const geo::ride::RideGraph& map) : I(new Impl{parent, root, {}, nullptr, map}) { Impl* m = I.get(); g_cast = this; m->worker = std::thread([m] { m->load(); }); }
 CastFleet* CastFleet::now() { return g_cast && g_cast->I->up ? g_cast : nullptr; }
 const geo::cast::Cast* CastFleet::cast() const { return I->up ? &I->cast : nullptr; }
+void CastFleet::inParis(bool yes) { const char* e = std::getenv("GP_SCHOOLDAY"); const long day = (long)((std::time(nullptr) + 3600) / 86400 + 4) % 7; I->bags = e ? std::atoi(e) != 0 : yes && day > 0 && day < 6; if (I->S) I->S->schoolBags = I->bags; }      // (day 0 = Sunday)
 const CastFleet::Head& CastFleet::head(int p) const { return I->heads[(size_t)p]; }
 double CastFleet::away(double x, double z) const { return std::hypot(x - I->cx, z - I->cz); }
 void CastFleet::figure(int person, const geo::cast::Figure& f, const geo::cast::Dress& d, const double at[3], const float B[9], float seed, float head, float cut) { Impl& m = *I; if (!m.up) return; const double e = away(at[0], at[2]); m.putAt(person, e < LOD_NEAR ? 0 : e < LOD_FAR ? 1 : 2, f.p, f.j, d, at[0], at[1], at[2], B, head, seed, false, f.curl, cut); }
@@ -91,7 +95,7 @@ void CastFleet::begin(double dt, double camX, double camZ, geo::sim::Crowd& crow
 }
 const geo::sim::Stroller* CastFleet::draw(const geo::sim::Walker& w, double groundY, const Ground& ground) {
   Impl& m = *I; if (!m.up || !geo::sim::Strollers::takes(w)) return nullptr; const double t = nowMs(), d = std::hypot(w.at.x - m.cx, w.at.z - m.cz), RANGE = gq::cfg().crowdRange, SOFT = gq::cfg().crowdGrow; if (d > RANGE + 5) return nullptr;
-  geo::sim::Stroller& s = m.S->step(w, groundY, m.dt, d < FEET, ground); const double e = std::hypot(s.x - m.cx, s.z - m.cz); const float grow = (float)std::clamp((RANGE - e) / SOFT, 0., 1.);
+  geo::sim::Stroller& s = m.S->step(w, groundY, m.dt, d < FEET, ground); if (s.child && CastRiders::now()) CastRiders::now()->mark(22, s.x, s.z, s.yaw); const double e = std::hypot(s.x - m.cx, s.z - m.cz); const float grow = (float)std::clamp((RANGE - e) / SOFT, 0., 1.);
   if (w.dog && grow > .02f && e < LOD_FAR && !w.chair) {      // the hand on the dog's lead is where geo/dogs.hpp has the lead's end (its HAND, in the walker's own frame)
     const auto& P = m.cast.people[(size_t)s.person]; geo::cast::Figure f; f.p = s.pose; f.j = s.joints; const float sg = w.dog->side > 0 ? 1.f : -1.f, k = (float)(.94 + (w.height - .9) * .5) / s.size; geo::cast::hold(P, f, sg > 0, {sg * .24f * k, .80f * k, .12f * k}, {sg * .1f, -.55f, .83f}, {-sg * .8f, -.4f, -.3f}, {sg * .4f, -.6f, -1}); f.j = geo::cast::Cast::place(P, f.p);
     m.put(s.person, m.lodOf(w.id, e), f.p, f.j, s.dress, s.x, s.y, s.z, s.yaw, s.size * grow, s.head, geo::cast::unit((uint32_t)w.id, 5), false, f.curl); m.spent += nowMs() - t; return &s; }

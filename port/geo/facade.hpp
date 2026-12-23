@@ -1362,7 +1362,7 @@ inline WallPlan planWall(const FacadePlan& plan, double wallLength, double seed,
   const CornerShop* corner = street && street->corner ? &*street->corner : nullptr;
   // (port) the real shops of this wall: `mine` a bay one has (or an empty shop), `none` a bay that is not one
   std::vector<int> own;
-  if (role.wish) { own = shop_wish::allot(*role.wish, bays, margin, bayW); out.spans = shop_wish::spansOf(*role.wish, own, margin, bayW); }
+  if (role.wish) { own = shop_wish::allot(*role.wish, bays, margin, bayW); }
   const bool only = role.wish && (role.wish->only || (!role.wish->shops.empty() && plan.dress && plan.dress->shops != "all"));
   auto mine = [&](int b) -> bool { return b >= 0 && b < (int)own.size() && own[(size_t)b] != shop_wish::NOBODY; };
   auto none = [&](int b) -> bool { return only && !mine(b); };
@@ -1487,7 +1487,7 @@ inline WallPlan planWall(const FacadePlan& plan, double wallLength, double seed,
   }
 
   /* …and its SHOPS framed in paint: each run of shop bays on the street front a painted pier at each end and a band across the top. */
-  if (d && d->paris && shown != nullptr && plan.storeys[0].kind == "ground") {
+  if (d && d->paris && shown != nullptr && plan.storeys[0].kind == "ground" && !role.wish) {
     const Storey& g = plan.storeys[0];
     Rng sr = rng(jsXor(seed, 0x5409f));
     static const std::vector<std::string> SHOP{"#1f2a44", "#1f2a44", "#5a1f22", "#24382d", "#24382d", "#141516", "#2e3f52", "#6b2232"};
@@ -1569,7 +1569,7 @@ inline WallPlan planWall(const FacadePlan& plan, double wallLength, double seed,
       }
     }
     for (int b = 0; b < bays; b++) {
-      if (d->fascia && *d->fascia && mixAt(b) == "shop" && mixAt(b - 1) != "shop") {
+      if (d->fascia && *d->fascia && !role.wish && mixAt(b) == "shop" && mixAt(b - 1) != "shop") {
         int e = b;
         while (mixAt(e + 1) == "shop") e++;
         features.push_back(mkFx("panel", gy - 0.75, gy - 0.05, 0.12, margin + b * bayW, margin + (e + 1) * bayW, plan.palette.accent));
@@ -1653,6 +1653,11 @@ inline WallPlan planWall(const FacadePlan& plan, double wallLength, double seed,
   }
   std::vector<char> shopAt;
   if (role.wish) for (int b = 0; b < bays; b++) shopAt.push_back(hasMix ? mixAt(b) == "shop" : mine(b) || (plan.ground != "plain" && b != carriageBay && shopBay(b)));
+  if (role.wish && plan.storeys[0].kind == "ground" && plan.storeys[0].y0 < 0.5) {
+    std::vector<char> guess = shopAt; if (!hasMix && plan.ground != "shopfront") guess.assign((size_t)bays, 0);   // (a lobby's glass is no shop)
+    out.spans = shop_wish::spansOf(*role.wish, own, guess, margin, bayW);
+    shopAt.assign((size_t)bays, 0);   // (their awnings and canopies are the shopfront's: shopfront.hpp)
+  }
   if (plan.dress) dressWall(plan, *plan.dress, features, wallLength, margin, bayW, bays, shown, role.wish ? &shopAt : nullptr);
   // a Victorian's gable, or its false front, rising above the cornice on the street wall
   const std::optional<bool>& gable = plan.dress ? plan.dress->gable : std::optional<bool>();

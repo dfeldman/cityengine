@@ -540,8 +540,8 @@ void drawSims(RidePort::Impl& m, double dtDraw) {
   }
   m.lean.endFrame();   // two-wheelers.ts:258
   if (m.motos && m.haveCam) for (auto& kv : m.parkedTwos) for (const auto& q : kv.second) {   // the parked ones (scooters.hpp)
-    const double d = std::hypot(q.x - m.camX, q.z - m.camZ); if (d > PARKED_TWO_RANGE) continue; const double y = rc->heightAt(q.x, q.z) + PARKED_TWO_UP;
-    putInstance(machineFleet(m, q.kind, q.look, d < PARKED_TWO_NEAR), q.x, y, q.z, q.yaw, 0, 1, 1, 1, (float)q.paint[0], (float)q.paint[1], (float)q.paint[2], -1, q.roll); if (m.blobs.on() && nearCam(q.x, q.z)) m.blobs.push(q.x, q.z, q.yaw, 1.8, .6, 1.1, blobGround);
+    const double d = std::hypot(q.x - m.camX, q.z - m.camZ); if (d > PARKED_TWO_RANGE) continue; const double tx = std::sin(q.yaw) * .65, tz = std::cos(q.yaw) * .65, yf = rc->heightAt(q.x + tx, q.z + tz), yb = rc->heightAt(q.x - tx, q.z - tz), y = (yf + yb) / 2 + PARKED_TWO_UP;   // (both wheels down on a slope)
+    putInstance(machineFleet(m, q.kind, q.look, d < PARKED_TWO_NEAR), q.x, y, q.z, q.yaw, std::atan2(yf - yb, 1.3), 1, 1, 1, (float)q.paint[0], (float)q.paint[1], (float)q.paint[2], -1, q.roll); if (m.blobs.on() && nearCam(q.x, q.z)) m.blobs.push(q.x, q.z, q.yaw, 1.8, .6, 1.1, blobGround);
   }
   DSM("traffic");
   if (m.cars) { m.cars->drawParked([rc](double x, double z) { return rc->heightAt(x, z); }, m.haveOut ? m.out.at.x : m.camX, m.haveOut ? m.out.at.z : m.camZ); m.cars->end(); }
@@ -619,7 +619,7 @@ void drawSims(RidePort::Impl& m, double dtDraw) {
   DSM("statues");
   if (m.skyLife) { cityport::SkyCam sc; sc.have = m.haveCam; sc.x = m.camX; sc.y = m.camY; sc.z = m.camZ; sc.fx = m.camFx; sc.fy = m.camFy; sc.fz = m.camFz; m.skyLife->update(dtDraw, m.haveOut ? m.out.at.x : m.camX, m.haveOut ? m.out.at.z : m.camZ, sc); }  // game.ts:4159 birds.update / :4177 aircraft.update(dt, at)
   DSM("sky");
-  if (m.boatFleet) m.boatFleet->update(dtDraw, m.haveOut ? m.out.at.x : m.camX, m.haveOut ? m.out.at.z : m.camZ);  // river-traffic.ts update(dt, rider): the boats step and are posed
+  if (m.boatFleet) m.boatFleet->update(dtDraw, m.haveCam || !m.haveOut ? m.camX : m.out.at.x, m.haveCam || !m.haveOut ? m.camZ : m.out.at.z, m.haveCam ? m.camFx : 0, m.haveCam ? m.camFz : 0);  // river-traffic.ts update(dt, rider): the boats step and are posed
   if (m.balloons) m.balloons->update(dtDraw, m.haveOut ? m.out.at.x : m.camX, m.haveOut ? m.out.at.z : m.camZ);  // game.ts: the balloons rise and fall (balloons.ts update)
   if (m.ferris) m.ferris->update(dtDraw, m.haveOut ? m.out.at.x : m.camX, m.haveOut ? m.out.at.z : m.camZ);  // game.ts: the wheel turns (ferris.ts update)
   DSM("boats+");
@@ -1394,7 +1394,7 @@ void RidePort::_process(double delta) {
         return geo::sim::TrackDir{side > 0 ? 1 : -1, bestD, geo::sim::laneOf(*bestE), false};
       };
     }
-    if (!std::getenv("GP_OLDPEOPLE")) m.castF.reset(new cityport::CastFleet(m.simRoot, m.root, *m.mapGraph)); if (m.castF && !std::getenv("GP_OLDRIDERS")) m.castR.reset(new cityport::CastRiders(m.simRoot, paris, std::getenv("GP_RIDER") ? std::atoi(std::getenv("GP_RIDER")) : cityport::riderPicked()));   // people
+    if (!std::getenv("GP_OLDPEOPLE")) m.castF.reset(new cityport::CastFleet(m.simRoot, m.root, *m.mapGraph)), m.castF->inParis(paris); if (m.castF && !std::getenv("GP_OLDRIDERS")) m.castR.reset(new cityport::CastRiders(m.simRoot, paris, std::getenv("GP_RIDER") ? std::atoi(std::getenv("GP_RIDER")) : cityport::riderPicked()));   // people
     { const char* cb = std::getenv("GP_CROWDBOXES"); if (!(cb && *cb && std::string(cb) != "0")) m.crowdF.reset(new cityport::CrowdFleet(m.simRoot, paris, m.rider, !m.simpleGround && m.ground.terraces.wantsDiners() ? gq::cfg().cafeDinerBodies : 0, m.scoot ? RIDE_VARIANTS : 0)); }
     // game.ts:4129 the rider's bump on a walker's dog / lead reads the dog where it is drawn (dog-walks.ts:103); the banner for the HUD (game.ts:4144)
     m.loop->leadTest = std::getenv("GP_LEADTEST") != nullptr;  // (test aid, off by default) see Loop::leadTest

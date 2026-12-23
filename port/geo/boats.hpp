@@ -163,6 +163,9 @@ struct LayerIn {
   std::vector<const PackedLandmark*> landmarks;
   std::vector<const PackedBuilding*> buildings;
   std::function<std::optional<double>(double, double)> ground;  // terrain.heightAt (empty: no terrain)
+  /** (the port's own boats, boat_fleet.hpp) takes a boat of this kind off the mesh and answers how high its deck is; empty: all are laid here, as in the TypeScript */
+  struct Berth { std::string kind; double L, B, x, level, z, angle, seed; bool quay; double qx, qz, rise; };   // qx, qz: from the boat to the bank
+  std::function<std::optional<double>(const Berth&)> take;
   std::function<bool(double, double)> wallLandSide;             // terrain.walls.side(x, z, step) === 1 (empty: no walls)
 };
 struct Result {
@@ -246,6 +249,13 @@ inline Result build(const BoatLibrary* lib, const std::vector<LocalHandBoat>& ha
     res.huts++; res.minHutRise = std::min(res.minHutRise, rise);
   };
 
+  auto taken = [&](const std::string& kind, const std::optional<Bank>& bank, double L, double B, double cx, double level, double cz, double angle, double seed) -> std::optional<double> {
+    if (!in.take || kind.empty()) return std::nullopt;
+    LayerIn::Berth q{kind, L, B, cx, level, cz, angle, seed, false, 0, 0, 0};
+    if (bank) { q.quay = true; q.qx = bank->px - cx; q.qz = bank->pz - cz; const std::optional<double> g = ground(bank->px - bank->nx * 0.8, bank->pz - bank->nz * 0.8); q.rise = g ? *g - level : -99; }
+    return in.take(q);
+  };
+
   // ── the OSM boats ──
   for (const PackedBoat* b : in.boats) {
     const Fit f = fit(b->ring);
@@ -267,6 +277,7 @@ inline Result build(const BoatLibrary* lib, const std::vector<LocalHandBoat>& ha
     if (!lib->classify(f.len, f.beam, bid, nm, c)) continue;
     kind = c.kind; hasKind = c.hasKind;
     deck = c.build(part, jsMax(6, jsMin(f.len, 140)), jsMax(2.5, jsMin(f.beam, 24)), c.seed ? *c.seed : bid);
+    if (const auto own = taken(kind, bank, f.len, f.beam, f.cx, *level, f.cz, f.angle, bid)) deck = *own; else
     place(out, part, f.cx, *level + 0.05, f.cz, f.angle);
     res.osm++;
     if (bank && bank->d < 25) ashore(*bank, f.cx, f.cz, f.beam, f.len, deck, *level, hasKind ? &kind : nullptr, bid);
@@ -313,7 +324,8 @@ inline Result build(const BoatLibrary* lib, const std::vector<LocalHandBoat>& ha
     if (!level) continue;
     const double L = jsMax(6, jsMin(L0, 140));
     MeshBuilder part;
-    const double deck = lib->build->at(h.kind)(part, L, jsMax(2.2, jsMin(B, 24)), h.seed);
+    double deck = lib->build->at(h.kind)(part, L, jsMax(2.2, jsMin(B, 24)), h.seed);
+    if (const auto own = taken(h.kind, bank, L, B, cx, *level, cz, jsAtan2(ux, uz), h.seed)) deck = *own; else
     place(out, part, cx, *level + 0.05, cz, jsAtan2(ux, uz));
     res.hand++;
     if (bank && bank->d < 25) ashore(*bank, cx, cz, B, L, deck, *level, &h.kind, h.seed);

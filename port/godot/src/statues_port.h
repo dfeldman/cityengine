@@ -42,6 +42,8 @@ struct StatuesBuilder {
   long attachedPlaced() const;  // of those, how many have their host's frame so far
   /** landmarks.ts:1858 a landmark was placed (the TS's `placed` list record): every statue attached to `name` gets its place (worker thread; the pool picks it up) */
   void host(const std::string& name, double x, double y, double z, double rotation);
+  /** the manifest's `replaces`: this landmark's stand-in is not built, a model stands there */
+  bool replaces(const std::string& name) const;
   struct Impl;
   std::unique_ptr<Impl> I;
 };

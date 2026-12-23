@@ -18,6 +18,7 @@
 #include <vector>
 
 #include "facade.hpp"
+#include "shopfront.hpp"
 #include "json.hpp"
 #include "jsnum.hpp"
 #include "mesh_builder.hpp"
@@ -131,7 +132,7 @@ struct DrawnWall {
   double top = 0;                   // the wall's top (its eaves), absolute
   std::vector<std::array<double, 2>> shops;  // the shopfront bays along the ground storey, [t0, t1]
   std::vector<WallObstacle> obstacles;
-  bool decided = false; std::vector<shop_wish::Span> spans;  // (port) the places decided this building's fronts: whose each stretch is
+  bool decided = false; std::vector<shop_wish::Span> spans; double shopY0 = 0;  // (port) the places decided this building's fronts: whose each stretch is
 };
 // buildings.ts:325
 inline std::vector<DrawnWall>* wallSink = nullptr;
@@ -668,6 +669,38 @@ inline void wall(MeshBuilder& out, const P2& a, const P2& b, const FacadePlan& p
   }
   WallPlan w = planWall(plan, len, seed, street ? &st : nullptr, prole);
   if (wallGround) w.cells = burySunk(w.cells, a, ux, uz, nx, nz, baseY, wallGround, w.spans);
+  // (port) the shops of a decided wall are drawn by shopfront.hpp: their cells go, and what low thing of the facade crosses them is cut there
+  std::vector<Cell> kept; double shopLow = INFINITY, shopY0 = 0, shopY1 = 0;
+  if (!w.spans.empty()) {
+    shopY1 = plan.storeys[0].y1;
+    const auto inSpan = [&](const Cell& c, const shop_wish::Span& s) { const double m = (c.x0 + c.x1) / 2; return c.y0 < shopY1 - 0.01 && m > s.t0 && m < s.t1; };
+    std::vector<shop_wish::Span> good;
+    for (shop_wish::Span s : w.spans) {
+      if (!s.who && (!street || street->alley)) continue;   // (guessed, and no street in front)
+      double r0 = 0, r1 = 0, b0 = 0, b1 = 0; int n = 0, bn = 0;   // (the longest run of it the ground leaves free)
+      for (const Cell& c : w.cells) if (inSpan(c, s) && c.y0 < 0.5) { if (c.element == "buried") { n = 0; continue; } if (!n) r0 = c.x0; r1 = c.x1; if (++n > bn) { bn = n; b0 = r0; b1 = r1; } }
+      bool ok = bn > 0 && b1 - b0 > 1.6; if (ok && bn < s.bays) { s.bays = bn; s.t0 = b0; s.t1 = b1; }
+      for (const Arch& h : arches) ok = ok && !(s.t1 > h.t - h.half && s.t0 < h.t + h.half);
+      if (ok) good.push_back(s);
+    }
+    w.spans = good;
+    if (wallGround) for (const shop_wish::Span& s : w.spans) shopY0 = std::max(shopY0, std::min((double)BURY_SHOP, wallGround(a.x + ux * (s.t0 + s.t1) / 2 + nx * BURY_OUT, a.z + uz * (s.t0 + s.t1) / 2 + nz * BURY_OUT) - baseY));
+    shopY0 = std::max(0.0, std::min(shopY0, shopY1 - 2.9));
+    for (const Cell& c : w.cells) { bool of = false; for (const auto& s : w.spans) of = of || inSpan(c, s); if (!of) kept.push_back(c); }
+    std::vector<Feature> feats;
+    for (const Feature& f : w.features) {
+      const double f0 = f.x0 ? *f.x0 : 0, f1 = f.x1 ? *f.x1 : len; bool meets = false;
+      if (f.y0 < shopY1 && f.y1 > 0) for (const auto& s : w.spans) meets = meets || (f0 < s.t1 && f1 > s.t0);
+      if (!meets || f.kind == "gable" || f.kind == "turret") { feats.push_back(f); continue; }
+      if (f.y0 > shopY0 + 2.75) { shopLow = std::min(shopLow, f.y0); feats.push_back(f); continue; }
+      double at = f0;   // (what is left of it between the shops)
+      for (const auto& s : w.spans) { if (s.t1 <= f0 || s.t0 >= f1) continue; if (s.t0 - at > 0.15) { Feature g = f; g.x0 = at; g.x1 = s.t0; feats.push_back(g); } at = std::max(at, s.t1); }
+      if (f1 - at > 0.15) { Feature g = f; g.x0 = at; g.x1 = f1; feats.push_back(g); }
+    }
+    w.features = feats;
+    shopfront::plan(w.spans, wish.paris, wish.only, shopY0, shopY1, shopLow);
+  }
+  const std::vector<Cell>& wallCells = w.spans.empty() ? w.cells : kept;
   const V3 tint = rgb(plan.palette.wall);
   // the ground storey's own paint, where the palette gives one: its cells are the ones drawn with the style's own ground element
   const V3 groundTint = truthy(plan.palette.ground) ? rgb(*plan.palette.ground) : tint;
@@ -698,7 +731,7 @@ inline void wall(MeshBuilder& out, const P2& a, const P2& b, const FacadePlan& p
   std::vector<Hole> holes;  // a Map<Arch, …>: insertion order
   const bool shut = role.shutStart || role.shutEnd;
   auto closeFrom = [&](size_t v) { for (; v < out.vertexCount(); v++) out.closed.push_back((uint32_t)v); };
-  for (const Cell& c : w.cells) {
+  for (const Cell& c : wallCells) {
     const int h = cut(c);
     if (h >= 0) {
       Hole* got = nullptr;
@@ -763,12 +796,20 @@ inline void wall(MeshBuilder& out, const P2& a, const P2& b, const FacadePlan& p
   }
   traceMark(out, "awnings");
   std::vector<AwningRun> runs;
-  if (SHOP_FRAMES && street && arches.empty()) shopFrames(out, w.cells, plan, seed, at, ux, uz, nx, nz, w.spans);
-  if (street && arches.empty()) runs = awnings(out, w.cells, plan, seed, at, ux, uz, nx, nz, *street);
+  if (SHOP_FRAMES && street && arches.empty()) shopFrames(out, wallCells, plan, seed, at, ux, uz, nx, nz);
+  if (street && arches.empty()) runs = awnings(out, wallCells, plan, seed, at, ux, uz, nx, nz, *street);
   traceMark(out, "shopDoors");
-  if (street && !street->alley && arches.empty()) shopDoors(out, w.cells, seed, at, nx, nz, w.spans);
+  if (street && !street->alley && arches.empty()) shopDoors(out, wallCells, seed, at, nx, nz);
+  if (!w.spans.empty()) {
+    traceMark(out, "shopfront"); const double pave = street && street->pavement ? *street->pavement : 2.0;
+    for (shop_wish::Span& s : w.spans) {
+      const size_t v = out.vertexCount();
+      shopfront::build(out, s, wish.paris, at, ux, uz, nx, nz, shopY0, shopLow, tint, rgb(plan.palette.trim), pave);
+      if (shut && ((role.shutStart && s.t0 < CORNER_CLEAR) || (role.shutEnd && len - s.t1 < CORNER_CLEAR))) closeFrom(v);
+    }
+  }
   if (w.door && !w.cells.empty()) houseDoor(out, w, plan, seed, at, nx, nz);
-  if (wallSink) { recordWall(*wallSink, a, b, len, baseY, plan, w.cells, w.features, runs, arches); wallSink->back().decided = plan.shops != nullptr; wallSink->back().spans = w.spans; }
+  if (wallSink) { recordWall(*wallSink, a, b, len, baseY, plan, w.cells, w.features, runs, arches); wallSink->back().decided = plan.shops != nullptr; wallSink->back().spans = w.spans; wallSink->back().shopY0 = shopY0; }
 }
 
 // buildings.ts:956 A glass tint as a fraction under 0.5 added to every vertex alpha (the page kind, an integer): 4 bits a channel,

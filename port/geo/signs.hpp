@@ -524,12 +524,11 @@ inline double contrastInk(const Tint& tint, double own) {
   return 0.2126 * tint[0] + 0.7152 * tint[1] + 0.0722 * tint[2] > CONTRAST_LUM ? 0.45 : 0.9;
 }
 // signs.ts:1510 one sign board, standing proud of the wall it is on
-inline void board(MeshBuilder& out, const Spot& s, const Tint& tint, double u0, double v0, double groundY, double fasciaY, double ink = 0) {
-  const double h = 0.42;
+inline void board(MeshBuilder& out, const Spot& s, const Tint& tint, double u0, double v0, double groundY, double fasciaY, double ink = 0, double h = 0.42, double off = SIGN_STANDOFF) {
   const double y = fasciaY + groundY;
   const double w = s.width / 2;
   const double ax = -s.nz, az = s.nx;
-  const double px = s.x + s.nx * SIGN_STANDOFF, pz = s.z + s.nz * SIGN_STANDOFF;
+  const double px = s.x + s.nx * off, pz = s.z + s.nz * off;
   const double u1 = u0 + CELL_W / PAGE, v1 = v0 + CELL_H / PAGE_H;
   out.quad({V3{px - ax * w, y - h, pz - az * w}, V3{px + ax * w, y - h, pz + az * w}, V3{px + ax * w, y + h, pz + az * w}, V3{px - ax * w, y + h, pz - az * w}},
            V3{s.nx, 0, s.nz}, {V2{u0, v1}, V2{u1, v1}, V2{u1, v0}, V2{u0, v0}}, tint, contrastInk(tint, ink));
@@ -650,8 +649,11 @@ inline std::optional<Spot> cornerWall(const BuildingIndex& index, XZ target, dou
 }
 
 // signs.ts:821 the plaques of the junctions in one tile, on the corner walls of the buildings round them
+struct PlateAt { double building, x, z, nx, nz, y; };
+/** `fit` (with real shops): where the plate goes on this building's wall: moves the spot, gives the plate's middle height; none: as the TS */
+using PlateFit = std::function<std::optional<double>(Spot&)>;
 inline int plaques(TextAtlas& atlas, const std::string& owner, const std::vector<const SignedJunction*>& junctions, const BuildingIndex& index,
-                   const HeightAt& heightAt, std::vector<SignMesh>& meshes) {
+                   const HeightAt& heightAt, std::vector<SignMesh>& meshes, const PlateFit& fit = {}, std::vector<PlateAt>* placedAt = nullptr) {
   PageOut out;
   int placed = 0;
   for (const SignedJunction* j : junctions) {
@@ -662,9 +664,11 @@ inline int plaques(TextAtlas& atlas, const std::string& owner, const std::vector
       const double rx = dz, rz = -dx;
       const double reach = arm.width / 2 + arm.walk;
       const XZ target{j->at.x + dx * (reach + 2.5) + rx * (reach + 0.5), j->at.z + dz * (reach + 2.5) + rz * (reach + 0.5)};
-      const std::optional<Spot> spot = cornerWall(index, target, dx, dz, rx, rz, j->at);
+      std::optional<Spot> spot = cornerWall(index, target, dx, dz, rx, rz, j->at);
       if (!spot) continue;
-      const double y = heightAt(spot->x, spot->z) + 2.6;
+      const std::optional<double> own = fit ? fit(*spot) : std::nullopt;
+      const double y = own ? *own : heightAt(spot->x, spot->z) + 2.6;
+      if (placedAt) placedAt->push_back({spot->building, spot->x, spot->z, spot->nx, spot->nz, y});
       const double w = 0.5, h = 0.25;
       const double ax = -spot->nz, az = spot->nx;
       const double px = spot->x + spot->nx * PLATE_STANDOFF, pz = spot->z + spot->nz * PLATE_STANDOFF;
@@ -917,6 +921,8 @@ struct Hung {  // signs.ts:865
   int source = -1;  // pois::Poi::source of a claimed place
   double t0 = 0, t1 = 0;  // the stretch of the wall that is this shop's; both 0: not known
   bool oldWay = false;  // a name hung as before pois.bin (any wall by it)
+  double hh = 0.42;     // half the board's height
+  int span = -1;        // a decided wall's: which of its shops (its sign and blade are shop_signs.hpp's to draw)
 };
 // signs.ts:902
 inline uint32_t hashSpot(const Spot& s) {
@@ -957,7 +963,7 @@ inline std::string firstWord(const std::string& name) {
 inline int projectingSigns(TextAtlas& atlas, const std::string& owner, const std::vector<Hung>& hung, std::vector<SignMesh>& meshes, long* drops = nullptr) {
   struct Ranked { const Hung* h; double r; };
   std::vector<Ranked> ranked;
-  for (const Hung& h : hung) { const double r = bladeRank(h); if (r > 0) ranked.push_back({&h, r}); }
+  for (const Hung& h : hung) { if (h.span >= 0) continue; const double r = bladeRank(h); if (r > 0) ranked.push_back({&h, r}); }
   std::stable_sort(ranked.begin(), ranked.end(), [](const Ranked& a, const Ranked& b) { return b.r - a.r < 0; });
   struct Chosen { const Hung* h; BladeAt at; };
   std::vector<Chosen> chosen;
@@ -1105,6 +1111,17 @@ inline std::vector<Bay> streetBays(const std::vector<DrawnWall>& walls, const st
   return out;
 }
 
+/** walls no place decided (labels, landmarks' neighbours) but with real shops: a low board in the head of the painted bay a..b, clear of everything; none where it does not fit */
+TUNE(double, LOW_BOARD, 0.2); TUNE(double, LOW_OUT, 0.06);
+inline std::optional<BoardSlot> fasciaSlot(const DrawnWall& w, double a, double b, const std::vector<WallObstacle>& extra, const std::vector<PlateAt>& plates) {
+  if (!w.groundTop) return std::nullopt;
+  const double y = *w.groundTop - 0.06 - LOW_BOARD; a = std::max(a, 0.0) + 0.1; b = std::min(b, w.len) - 0.1; const double half = std::min(b - a, 3.2) / 2, t = (a + b) / 2; if (half < 0.5) return std::nullopt;
+  const Frame f = wallFrame(w);
+  for (const auto* l : {&w.obstacles, &extra}) for (const WallObstacle& o : *l) if (overlaps(t - half, t + half, o.t0, o.t1) && overlaps(y - LOW_BOARD, y + LOW_BOARD, o.y0, o.y1)) return std::nullopt;
+  for (const PlateAt& q : plates) { const double qt = (q.x - w.ax) * f.ux + (q.z - w.az) * f.uz; if (std::fabs((q.x - w.ax) * f.nx + (q.z - w.az) * f.nz) < 0.5 && overlaps(t - half, t + half, qt - 0.52, qt + 0.52) && overlaps(y - LOW_BOARD, y + LOW_BOARD, q.y - 0.27, q.y + 0.27)) return std::nullopt; }
+  return BoardSlot{t, y, half * 2};
+}
+
 // ---------------------------------------------------------------------------------------------------------------- the layer
 struct Counts { int count = 0, plaques = 0, named = 0, blank = 0, projecting = 0, noRoom = 0, unrecorded = 0;
   int fronted = 0, onBay = 0, onWall = 0, fallback = 0; std::array<int, 9> bySource{};
@@ -1114,6 +1131,8 @@ struct Result {
   Counts c;
   std::vector<Hung> hung;
   struct Room { double x, z, half, nx, nz; std::string name, trade; }; std::vector<Room> rooms;  // shop windows with no board whose trade is known all the same: the room behind the glass is theirs
+  struct Fascia { const DrawnWall* wall; shop_wish::Span span; std::string name; bool named; }; std::vector<Fascia> fascias;  // the decided walls' shops, each with what its sign says (shop_signs.hpp draws it)
+  std::vector<PlateAt> plates;  // street name plates
   std::set<double> waitFor;  // buildings with no drawn walls yet (signs.ts stale())
   long bladeDrops = 0;
 };
@@ -1153,6 +1172,33 @@ struct Signs {
     for (const SignedJunction& j : junctions) junctionsIn[jsNumberToString(std::floor(j.at.x / TILE)) + "," + jsNumberToString(std::floor(j.at.z / TILE))].push_back(j);
   }
 
+  /** the shops of a decided building's walls: who hangs what (shop_signs.hpp draws them), and the count */
+  static void hangSpans(const PackedBuilding& b, const std::vector<DrawnWall>& walls, bool french, Result& R, Counts& c, int& placed) {
+    for (const DrawnWall& w : walls) {
+      const Frame f = wallFrame(w);
+      for (size_t i = 0; i < w.spans.size(); i++) {
+        shop_wish::Span s = w.spans[i]; const pois::Poi* p = static_cast<const pois::Poi*>(s.who); c.bays += s.bays;
+        std::string name; bool named = false;
+        if (s.shut) { c.bayShut += s.bays; if (shop_wish::chance(s.seed, 51) < poi_bays::LET) name = french ? "À louer" : "For Lease"; }
+        else if (p) { name = p->name; named = p->source != 8; (named ? c.bayShop : c.bayTrade)++; c.bayJoined += s.bays - 1; c.onBay++; c.bySource[(size_t)std::min(8, p->source)]++; }
+        else { c.bayPlain += s.bays; for (const auto& k : poi_bays::kinds(french)) if (k.trade == s.trade) name = k.labels[(size_t)(shop_wish::chance(s.seed, 52) * (double)k.labels.size()) % k.labels.size()]; }
+        for (const PlateAt& q : R.plates) {  // a street name plate on this fascia: the sign gives way
+          const double t = (q.x - w.ax) * f.ux + (q.z - w.az) * f.uz; if (q.building != b.id || q.nx * f.nx + q.nz * f.nz < 0.99 || t + 0.6 < s.t0 || t - 0.6 > s.t1) continue;
+          double a = s.sign.t - s.sign.hw, e = s.sign.t + s.sign.hw; if (t < (s.t0 + s.t1) / 2) a = std::max(a, t + 0.6); else e = std::min(e, t - 0.6);
+          if (t > s.t1 - 1.5) s.sign.blade = false;
+          if (e - a < 0.8) s.sign.shape = shop_wish::Sign::None; else { s.sign.t = (a + e) / 2; s.sign.hw = (e - a) / 2; }
+        }
+        R.fascias.push_back({&w, s, name, named});
+        if (name.empty()) continue;
+        if (s.sign.shape == shop_wish::Sign::None) c.bayUnsigned += s.bays; else placed++;
+        if (s.shut) continue;
+        Hung h; const double t = (s.t0 + s.t1) / 2; h.spot = Spot{w.ax + f.ux * t, w.az + f.uz * t, f.nx, f.nz, s.sign.hw * 2, b.id, 0, 0}; h.wall = &w; h.slot = {s.sign.t, w.base + s.sign.y, s.sign.hw * 2}; h.hh = s.sign.hh;
+        h.name = name; h.ground = w.base; h.fascia = s.sign.y; h.kind = pois::kindOf(s.trade); h.real = named; h.trade = s.trade; h.source = p ? p->source : -1; h.t0 = s.t0; h.t1 = s.t1; h.span = (int)i;
+        R.hung.push_back(h);
+      }
+    }
+  }
+
   // signs.ts:468
   Result build(Atlases& A, const TileIn& near, double rx0, double rz0, double rx1, double rz1, const HeightAt& heightAt, const WallsOf& wallsOf) const {
     Result R;
@@ -1164,7 +1210,20 @@ struct Signs {
       for (const SignedJunction& j : it->second) if (!(inPark && inPark(j.at.x, j.at.z))) js.push_back(&j);
     if (A.corners && !js.empty()) {
       if (reg.streetSigns == "plaque") {
-        c.plaques = plaques(*A.corners, k, js, index, heightAt, R.meshes);
+        // (over a decided shop the plate goes on the end of its fascia, clear of the glass; the sign beside it keeps off: hangSpans)
+        const PlateFit fit = [&](Spot& s) -> std::optional<double> {
+          const std::vector<DrawnWall>* ws = wallsOf(s.building); if (!ws) return std::nullopt;
+          for (const DrawnWall& w : *ws) {
+            const Frame f = wallFrame(w); const double t = (s.x - w.ax) * f.ux + (s.z - w.az) * f.uz;
+            if (w.spans.empty() || f.nx * s.nx + f.nz * s.nz < 0.99 || t < 0 || t > w.len || std::fabs((s.x - w.ax) * f.nx + (s.z - w.az) * f.nz) > 0.3) continue;
+            for (const auto& p : w.spans) if (t + 0.5 > p.t0 && t - 0.5 < p.t1) {
+              const double tt = std::fabs(t - p.t0) < std::fabs(t - p.t1) ? std::max(0.55, p.t0 + 0.65) : std::min(w.len - 0.55, p.t1 - 0.65), o = p.out + 0.03 - PLATE_STANDOFF;
+              s.x = w.ax + f.ux * tt + f.nx * o; s.z = w.az + f.uz * tt + f.nz * o; return w.base + p.head + 0.07 + 0.26;
+            }
+          }
+          return std::nullopt;
+        };
+        c.plaques = plaques(*A.corners, k, js, index, heightAt, R.meshes, near.places && !near.places->empty() ? fit : PlateFit{}, &R.plates);
       } else {
         std::vector<PackedEdge> surf;
         for (const PackedEdge* e : near.edges) if (onSurface(*e)) surf.push_back(*e);
@@ -1255,9 +1314,12 @@ struct Signs {
         const PackedBuilding& b = *fronts[fi].b;
         const std::vector<DrawnWall>* walls = wallsOf(b.id);
         if (!walls) { c.unrecorded++; waitFor.insert(b.id); continue; }
+        if (!walls->empty() && (*walls)[0].decided) {
+          std::set<const void*> has; for (const DrawnWall& w : *walls) for (const auto& p : w.spans) if (p.who) has.insert(p.who);
+          for (const pois::Poi* p : wants[fi]) { spoken.insert(p); if (!has.count(p)) c.bayless++; }  // (no bay left for it, or not sure enough: shown nowhere)
+          continue;
+        }
         const std::vector<Bay> bays = streetBays(*walls, open);
-        std::set<const void*> has; for (const DrawnWall& w : *walls) for (const auto& s : w.spans) if (s.who) has.insert(s.who);
-        if (!walls->empty() && (*walls)[0].decided) for (const pois::Poi* p : wants[fi]) if (!has.count(p)) { c.bayless++; spoken.insert(p); }  // (no bay left for it, or not sure enough: shown nowhere)
         struct Pair { int rank; double cost; size_t poi, bay; };
         std::vector<Pair> pairs;
         for (size_t pi = 0; pi < wants[fi].size(); pi++) {
@@ -1266,7 +1328,6 @@ struct Signs {
             const Bay& y = bays[bi];
             const Frame f = wallFrame(*y.w);
             if (!poiFaces(p, f.nx, f.nz) || (!y.drawn && !french && p.source >= 6)) continue;  // (an American register's row is a front only where one is drawn)
-            if (y.w->decided && y.who != &p) continue;
             const double t = std::max(y.t0, std::min(y.t1, (p.x - y.w->ax) * f.ux + (p.z - y.w->az) * f.uz));
             const double d = jsHypot({p.x - (y.w->ax + f.ux * t), p.z - (y.w->az + f.uz * t)});
             if (d > K.max(p.source) + K.wallSlack && !y.who) continue;
@@ -1284,24 +1345,19 @@ struct Signs {
           const pois::Poi& p = *wants[fi][pr.poi];
           const DrawnWall& w = *y.w;
           const Frame f = wallFrame(w);
-          double s0 = y.t0, s1 = y.t1; if (y.span >= 0) { s0 = w.spans[(size_t)y.span].t0; s1 = w.spans[(size_t)y.span].t1; }  // (over the middle of the shop, else over one of its bays)
-          const auto over = [&](double a, double b) {
-            const double width = std::max(K.boardMin, std::min(K.boardMax, b - a - K.boardInset));
-            return boardSlot(w, (a + b) / 2, width, onWall[&w], [&](double u) { return heightAt(w.ax + f.ux * u + f.nx, w.az + f.uz * u + f.nz); });
-          };
+          const double s0 = y.t0, s1 = y.t1, mid = (s0 + s1) / 2;
           std::vector<WallObstacle>& extra = onWall[&w];
-          double mid = (s0 + s1) / 2; std::optional<BoardSlot> slot = over(s0, s1);
-          if (y.span >= 0 && (!slot || std::fabs(slot->t - mid) > K.maxSlide)) { mid = (y.t0 + y.t1) / 2; slot = over(y.t0, y.t1); }
+          const std::optional<BoardSlot> slot = fasciaSlot(w, s0, s1, extra, R.plates);
           if (!slot || std::fabs(slot->t - mid) > K.maxSlide) continue;  // no room over this bay
           const std::string kind = pois::kindOf(p.trade);
           const Look look = french ? frenchSign(p.name, kind) : Look{p.name, BOARD(kind), 0};
           const std::optional<Cell> cell = A.shops.acquire(look.key, k);
           if (!cell) continue;
-          extra.push_back(boardObstacle(*slot));
+          extra.push_back({slot->t - slot->width / 2, slot->t + slot->width / 2, slot->y - LOW_BOARD, slot->y + LOW_BOARD, 0.1, "board"});
           const Spot spot{w.ax + f.ux * slot->t, w.az + f.uz * slot->t, f.nx, f.nz, slot->width, b.id, 0, 0};
-          board(pages.on(cell->page), spot, look.tint, cell->u0, cell->v0, 0, slot->y, look.ink);
+          board(pages.on(cell->page), spot, look.tint, cell->u0, cell->v0, 0, slot->y, look.ink, LOW_BOARD, LOW_OUT);
           Hung h; h.spot = spot; h.wall = y.w; h.slot = *slot; h.name = p.name; h.tint = look.tint; h.ink = look.ink; h.ground = w.base;
-          h.fascia = slot->y - w.base; h.kind = kind; h.real = true; h.trade = p.trade; h.source = p.source; h.t0 = s0; h.t1 = s1;
+          h.fascia = slot->y - w.base; h.kind = kind; h.real = true; h.trade = p.trade; h.source = p.source; h.t0 = s0; h.t1 = s1; h.hh = LOW_BOARD;
           hung.push_back(h);
           done[pr.poi] = taken[pr.bay] = 1;
           spoken.insert(wants[fi][pr.poi]);
@@ -1326,14 +1382,23 @@ struct Signs {
       const std::optional<NearWall> got0 = ownWalls ? nearestWall(ptrs(*ownWalls, false), poi->x, poi->z) : std::nullopt;
       if (!got0) { if (!ownWalls) { c.unrecorded++; waitFor.insert(own->building); } continue; }
       if (noSign.count(own->building)) continue;
-      const auto at = settle(*got0->w, got0->t, std::min(3.2, got0->w->len * 0.8), own->building);
+      if (real && got0->w->decided) { if (filed) spoken.insert(filed); continue; }  // (its shops are up already)
+      std::optional<Settled> at;
+      if (real) {   // (its own bay's head, or none)
+        const DrawnWall& w = *got0->w; const Frame f = wallFrame(w); std::vector<WallObstacle>& extra = onWall[&w]; std::optional<BoardSlot> slot;
+        for (const auto& s : w.shops) if (!slot && got0->t > s[0] - 1 && got0->t < s[1] + 1) slot = fasciaSlot(w, s[0], s[1], extra, R.plates);
+        if (!slot && w.shops.empty()) slot = fasciaSlot(w, std::max(0.0, got0->t - 1.7), std::min(w.len, got0->t + 1.7), extra, R.plates);
+        if (!slot) { c.noRoom++; continue; }
+        extra.push_back({slot->t - slot->width / 2, slot->t + slot->width / 2, slot->y - LOW_BOARD, slot->y + LOW_BOARD, 0.1, "board"});
+        at = Settled{Spot{w.ax + f.ux * slot->t, w.az + f.uz * slot->t, f.nx, f.nz, slot->width, own->building, 0, 0}, *slot};
+      } else at = settle(*got0->w, got0->t, std::min(3.2, got0->w->len * 0.8), own->building);
       if (!at) continue;
       const Look look = french ? frenchSign(poi->name, poi->kind) : Look{poi->name, BOARD(poi->kind), 0};
       const std::optional<Cell> cell = A.shops.acquire(look.key, k);
       if (!cell) continue;
       signed_.insert(at->spot.building);
-      board(pages.on(cell->page), at->spot, look.tint, cell->u0, cell->v0, 0, at->slot.y, look.ink);
-      Hung h; h.spot = at->spot; h.wall = got0->w; h.slot = at->slot; h.name = poi->name; h.tint = look.tint; h.ink = look.ink; h.ground = got0->w->base;
+      board(pages.on(cell->page), at->spot, look.tint, cell->u0, cell->v0, 0, at->slot.y, look.ink, real ? (double)LOW_BOARD : 0.42, real ? (double)LOW_OUT : (double)SIGN_STANDOFF);
+      Hung h; if (real) h.hh = LOW_BOARD; h.spot = at->spot; h.wall = got0->w; h.slot = at->slot; h.name = poi->name; h.tint = look.tint; h.ink = look.ink; h.ground = got0->w->base;
       h.fascia = at->slot.y - got0->w->base; h.kind = poi->kind; h.real = true;
       if (filed) { h.trade = filed->trade; h.oldWay = true; spoken.insert(filed); c.fallback++; }
       hung.push_back(h);
@@ -1341,6 +1406,7 @@ struct Signs {
     }
     if (real) {  // the bays no place claimed (poi_bays.hpp): no made-up brand among them
       std::map<const DrawnWall*, std::vector<size_t>> boards;
+      std::set<double> hungFor;
       for (size_t i = 0; i < hung.size(); i++) boards[hung[i].wall].push_back(i);
       for (const PackedBuilding* bp : near.buildings) {
         const PackedBuilding& b = *bp;
@@ -1349,8 +1415,7 @@ struct Signs {
         const std::vector<DrawnWall>* walls = wallsOf(b.id);
         bool any = false; if (walls) for (const DrawnWall& w : *walls) any = any || !w.spans.empty();
         const auto guessed = [&] { const FacadePlan* pl = planOf(b.id); return pl && pl->ground == "shopfront" && !(pl->dress && pl->dress->shops == "none"); };
-        const bool decided = walls && !walls->empty() && (*walls)[0].decided;
-        if (decided && !any) { bool shops = false; for (const DrawnWall& w : *walls) shops = shops || !w.shops.empty(); if (!shops) continue; }
+        if (walls && !walls->empty() && (*walls)[0].decided) { if (any) signed_.insert(b.id); if (hungFor.insert(b.id).second) hangSpans(b, *walls, french, R, c, placed); continue; }  // (a building on a tile's edge can be in two tiles' lists)
         const bool guess = guessed();
         if (!guess && !any) continue;
         if (!walls) { if (waitFor.insert(b.id).second) c.unrecorded++; continue; }
@@ -1399,7 +1464,7 @@ struct Signs {
           if (f.label.empty()) { if (!shut) room(f.trade, bays[f.bay0].t0, bays[f.bay1].t1); continue; }
           const double at = (y0.t0 + y1.t1) / 2, width = std::max(POI_CLAIM.boardMin, std::min(POI_CLAIM.boardMax, y1.t1 - y0.t0 - POI_CLAIM.boardInset));
           std::vector<WallObstacle>& extra = onWall[&w];
-          const std::optional<BoardSlot> slot = boardSlot(w, at, width, extra, [&](double u) { return heightAt(w.ax + fr.ux * u + fr.nx, w.az + fr.uz * u + fr.nz); });
+          const std::optional<BoardSlot> slot = fasciaSlot(w, at - width / 2 - 0.1, at + width / 2 + 0.1, extra, R.plates);
           if (!slot || std::fabs(slot->t - at) > POI_CLAIM.maxSlide) { c.noRoom++; continue; }
           const std::string kind = pois::kindOf(f.trade);
           Look look = french ? frenchSign(f.label, kind) : Look{f.label, BOARD(kind), 0};
@@ -1408,13 +1473,13 @@ struct Signs {
           else { look.tint = {0.86, 0.85, 0.82}; look.ink = 0.45; }
           const std::optional<Cell> cell = A.shops.acquire(look.key, k);
           if (!cell) continue;
-          extra.push_back(boardObstacle(*slot));
+          extra.push_back({slot->t - slot->width / 2, slot->t + slot->width / 2, slot->y - LOW_BOARD, slot->y + LOW_BOARD, 0.1, "board"});
           const Spot spot{w.ax + fr.ux * slot->t, w.az + fr.uz * slot->t, fr.nx, fr.nz, slot->width, b.id, 0, 0};
-          board(pages.on(cell->page), spot, look.tint, cell->u0, cell->v0, 0, slot->y, look.ink);
+          board(pages.on(cell->page), spot, look.tint, cell->u0, cell->v0, 0, slot->y, look.ink, LOW_BOARD, LOW_OUT);
           placed++;
           if (shut) continue;  // (no room to light behind a shutter)
           Hung h; h.spot = spot; h.wall = &w; h.slot = *slot; h.name = f.label; h.tint = look.tint; h.ink = look.ink; h.ground = w.base;
-          h.fascia = slot->y - w.base; h.kind = kind; h.trade = f.trade; h.t0 = y0.t0; h.t1 = y1.t1;
+          h.fascia = slot->y - w.base; h.kind = kind; h.trade = f.trade; h.t0 = y0.t0; h.t1 = y1.t1; h.hh = LOW_BOARD;
           hung.push_back(h);
         }
       }

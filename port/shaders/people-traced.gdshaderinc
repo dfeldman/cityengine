@@ -4,11 +4,12 @@
 #define TRACED_DONE 1
 uniform sampler2D pose : filter_nearest, repeat_disable;
 uniform sampler2DArray folk : filter_linear_mipmap_anisotropic, repeat_enable;
-const int P_SKIN = 29, P_CLOTH = 30, P_HAIR = 31, P_EYE = 32, P_DYE = 33, P_COLOURS = 63;
+const int P_SKIN = 29, P_CLOTH = 30, P_HAIR = 31, P_EYE = 32, P_DYE = 33, P_BAG = 39, P_COLOURS = 63;
 const float FOLD = 0.010, WEAVE = 0.00022, HAIR_CUT = 0.42, HAIR_CUT_FAR = 0.30;            // how deep a garment's drawn folds and its weave stand, metres
 const float SKIN_SAT = 0.84, SKIN_F0 = 0.028, FOLDS = 0.07, PORES = 0.75, PORE_N = 520.0;      // colour kept; mirror strength; depth of fine folds and pores (as slopes); pores per metre
 const float FOOT_M = 0.0011;        // metres a pixel covers, a metre away (about right for 60 degrees and 1000 lines: what the near detail fades by)
 const float FACE_DARK = 0.86, SKIN_LIT = 0.86, CLOTH_MOST = 0.58, CLOTH_SAT = 0.86;      // the last two: no cloth throws back more light than white linen does, nor is any as pure a colour as a lamp's       // how far eyes, brows and mouth are deepened where a pixel is wider than they are: their colour is then mixed with the skin round them, and a face from across the street went blank
+const vec3 BAGS[5] = vec3[5](vec3(0.02, 0.07, 0.24), vec3(0.42, 0.04, 0.05), vec3(0.03, 0.22, 0.16), vec3(0.07, 0.07, 0.09), vec3(0.40, 0.10, 0.26));      // school bags
 const vec3 DUMMY = vec3(0.78, 0.77, 0.75);
 
 varying flat vec4 vTint;    // rgb the colour of its garment, hair or skin; a: the kind
@@ -23,8 +24,9 @@ void vertex() {
   ivec3 j = ivec3(b & 31, (b >> 5) & 31, (b >> 10) & 31), jj = j; j = j * 3 + ivec3(j.x > 20 ? 7 : 0, j.y > 20 ? 7 : 0, j.z > 20 ? 7 : 0); vec4 r0 = vec4(0.0), r1 = vec4(0.0), r2 = vec4(0.0);
   for (int i = 0; i < 3; i++) { r0 += texelFetch(pose, ivec2(j[i], row), 0) * w[i]; r1 += texelFetch(pose, ivec2(j[i] + 1, row), 0) * w[i]; r2 += texelFetch(pose, ivec2(j[i] + 2, row), 0) * w[i]; }
   float z = floor(COLOR.w * 255.0 + 0.5); vRest = vec4(VERTEX, mod(z, 16.0) / 15.0); vMore = vec2(floor(z / 16.0) / 15.0, COLOR.z); vFace = 0.0; if (kind == P_SKIN) { float hd = 0.0; for (int i = 0; i < 3; i++) if (((b >> (5 * i)) & 31) == 4) hd += w[i]; if (hd > 0.5) { vFace = clamp((1.0 - COLOR.z) * 2.0, 0.0, 1.0); vMore.y = 1.0; } }
-  vec3 tint = vec3(1.0); if (kind >= P_DYE) tint = texelFetch(pose, ivec2(P_COLOURS + kind - P_DYE, row), 0).rgb; else if (kind == P_HAIR) tint = texelFetch(pose, ivec2(P_COLOURS + 5, row), 0).rgb; else if (kind == P_SKIN) tint = texelFetch(pose, ivec2(P_COLOURS + 6, row), 0).rgb;
-  vTint = vec4(tint, float(kind)); vLay = vec3(float(k >> 6), INSTANCE_CUSTOM.zw); vArm = 0.0; for (int i = 0; i < 3; i++) if (jj[i] == 6 || jj[i] == 7 || jj[i] == 8 || (jj[i] > 9 && jj[i] < 13) || jj[i] > 20) vArm += w[i];
+  vec3 tint = vec3(1.0); if (kind == P_BAG) tint = BAGS[int(INSTANCE_CUSTOM.y * 4.99)]; else if (kind >= P_DYE) tint = texelFetch(pose, ivec2(P_COLOURS + kind - P_DYE, row), 0).rgb; else if (kind == P_HAIR) tint = texelFetch(pose, ivec2(P_COLOURS + 5, row), 0).rgb; else if (kind == P_SKIN) tint = texelFetch(pose, ivec2(P_COLOURS + 6, row), 0).rgb;
+  vTint = vec4(tint, float(kind)); vLay = vec3(float(k >> 6), INSTANCE_CUSTOM.zw); if (kind == P_SKIN && texelFetch(pose, ivec2(P_COLOURS + 6, row), 0).a < 0.5) vLay.y += 0.25;      // (a quarter: a child's skin)
+  vArm = 0.0; for (int i = 0; i < 3; i++) if (jj[i] == 6 || jj[i] == 7 || jj[i] == 8 || (jj[i] > 9 && jj[i] < 13) || jj[i] > 20) vArm += w[i];
   vec4 p = vec4(VERTEX, 1.0), n = vec4(NORMAL, 0.0); VERTEX = vec3(dot(r0, p), dot(r1, p), dot(r2, p)); NORMAL = normalize(vec3(dot(r0, n), dot(r1, n), dot(r2, n)));
 }
 
@@ -37,7 +39,8 @@ vec3 p_bumped(vec3 p, vec3 N, float h) { vec3 dx = dFdx(p), dy = dFdy(p), a = cr
 
 void fragment() {
   if (vLay.z < 0.0 && vArm < 0.6) discard;
-  int m = int(vTint.a + 0.5); vec4 t = texture(folk, vec3(UV, vLay.x), -0.5); float hcut = mix(HAIR_CUT, HAIR_CUT_FAR, smoothstep(0.003, 0.016, distance(tr_eye, (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz * vec3(1.0, 1.0, -1.0)) * FOOT_M));
+  int m = int(vTint.a + 0.5); bool young = vLay.y > 0.1 && vLay.y < 0.4; vec4 t = texture(folk, vec3(UV, vLay.x), young ? 2.0 : -0.5);      // (no lines, stubble or make-up: the picture a few steps coarser)
+  float hcut = mix(HAIR_CUT, HAIR_CUT_FAR, smoothstep(0.003, 0.016, distance(tr_eye, (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz * vec3(1.0, 1.0, -1.0)) * FOOT_M));
 #ifdef ENGINE_SHADOW
   if (m == P_HAIR && (t.a < hcut || vLay.y > 0.5 || (vLay.z > 0.0 && vRest.y > vLay.z))) discard;
 #else
@@ -46,16 +49,16 @@ void fragment() {
   wp.z = -wp.z; V.z = -V.z; N.z = -N.z; g.z = -g.z;      // into the light's frame: x east, z north
   if (dot(g, V) < 0.0) g = -g; if (dot(N, V) < -0.15) N = -N; vec3 ng = normalize(N + g * (dot(N, g) < 0.0 ? 0.0 : 0.5));
   t.rgb = tr_lin(t.rgb); float dist = distance(tr_eye, wp), foot = dist * FOOT_M, near = 1.0 - smoothstep(0.004, 0.02, foot), lum = dot(t.rgb, vec3(0.3, 0.6, 0.1)); vec3 L = tr_sunDir, alb = t.rgb;
-  if (m >= P_DYE) { alb = mix(alb, vTint.rgb * t.g * 2.0, t.a); m = P_CLOTH; } if (m == P_CLOTH) { alb *= min(1.0, CLOTH_MOST / max(max(alb.r, alb.g), max(alb.b, 0.01))); alb = mix(vec3(dot(alb, vec3(0.3, 0.6, 0.1))), alb, CLOTH_SAT); } else if (m == P_EYE) alb = min(alb * mix(1.3, 0.25, smoothstep(0.002, 0.008, foot)), vec3(0.75)); else if (m != P_CLOTH) { alb *= vTint.rgb; lum *= dot(vTint.rgb, vec3(0.3, 0.6, 0.1)); }
+  if (m == P_BAG) { alb = vTint.rgb; m = P_CLOTH; } else if (m >= P_DYE) { alb = mix(alb, vTint.rgb * t.g * 2.0, t.a); m = P_CLOTH; } if (m == P_CLOTH) { alb *= min(1.0, CLOTH_MOST / max(max(alb.r, alb.g), max(alb.b, 0.01))); alb = mix(vec3(dot(alb, vec3(0.3, 0.6, 0.1))), alb, CLOTH_SAT); } else if (m == P_EYE) alb = min(alb * mix(1.3, 0.25, smoothstep(0.002, 0.008, foot)), vec3(0.75)); else if (m != P_CLOTH) { alb *= vTint.rgb; lum *= dot(vTint.rgb, vec3(0.3, 0.6, 0.1)); }
   bool dummy = vLay.y > 0.5 && m != P_CLOTH; if (dummy) { m = P_CLOTH; alb = DUMMY; }
   if (m == P_CLOTH && !dummy) { vec2 w = UV * 1024.0; float weave = near > 0.0 && foot < 0.0025 ? sin(w.x * 3.1) * sin(w.y * 3.1) * (1.0 - smoothstep(0.0008, 0.0025, foot)) : 0.0; N = p_bumped(wp, N, FOLD * sqrt(clamp(lum, 0.0, 1.0)) * near / (0.35 + sqrt(lum)) + WEAVE * weave * 0.3); }
-  vec3 pore = N, q = vRest.xyz; float rough = 0.5, cav = 1.0, flush = vMore.x;
+  vec3 pore = N, q = vRest.xyz; float rough = 0.5, cav = 1.0, flush = vMore.x * (young ? 0.6 : 1.0);
   if (m == P_SKIN) { float blot = p_noise(q * 38.0), fine = near > 0.0 ? p_noise(q * 170.0) : 0.5, pale = smoothstep(0.04, 0.30, lum), oil = vRest.w * (0.75 + 0.5 * blot);
     alb = mix(vec3(dot(alb, vec3(0.3, 0.6, 0.1))), alb, SKIN_SAT) * (1.0 + 0.16 * (blot - 0.5) + 0.12 * (fine - 0.5)); alb *= mix(vec3(1.0), vec3(1.05, 0.84, 0.82), pale * clamp(flush * (0.5 + blot), 0.0, 1.0)); alb *= 1.0 - FACE_DARK * pow(max(vFace, 0.0), mix(1.0, 0.55, smoothstep(0.008, 0.022, foot))) * smoothstep(0.003, 0.012, foot); alb *= SKIN_LIT * mix(vec3(1.0), vec3(0.90, 0.58, 0.56), smoothstep(0.15, 0.6, vFace) * smoothstep(0.35, 0.75, flush));      // lips
    
     N = p_bumped(wp, N, 0.0012 * lum * near); float kf = 1.0 - smoothstep(0.0008, 0.004, foot), kp = 1.0 - smoothstep(0.0003, 0.0012, foot); vec3 e = vec3(0.0);
     if (kf > 0.0) { vec3 u = q * 240.0; float s = 0.35, h = p_noise(u); e += (vec3(p_noise(u + vec3(s, 0.0, 0.0)), p_noise(u + vec3(0.0, s, 0.0)), p_noise(u + vec3(0.0, 0.0, s))) - h) / s * FOLDS * kf; }
-    if (kp > 0.0) { vec4 w = p_pores(q * PORE_N); e += w.xyz * smoothstep(0.42, 0.10, w.w) * PORES * kp; cav = 1.0 - 0.55 * kp * smoothstep(0.38, 0.05, w.w); }
+    if (kp > 0.0) { if (young) kp *= 0.25; vec4 w = p_pores(q * PORE_N); e += w.xyz * smoothstep(0.42, 0.10, w.w) * PORES * kp; cav = 1.0 - 0.55 * kp * smoothstep(0.38, 0.05, w.w); }
     e -= N * dot(N, e); pore = normalize(N - e); rough = clamp(mix(0.66, 0.45, oil) + 0.10 * (fine - 0.5) + 0.05 * (1.0 - kf), 0.3, 0.8); }
   float ao = clamp(vMore.y, 0.35, 1.0), nl = dot(N, L), nv = max(dot(N, V), 0.03), sh = dot(tr_sun, vec3(1.0)) > 0.003 && nl > -0.45 ? tr_sunSeen(wp, ng, true) : 0.0; vec3 H = normalize(V + L), E0 = tr_ambient(wp, N) * ao, S = tr_sun * sh, c; if (tr_lampN > 0.5) E0 += tr_lamps(wp, N) * mix(ao, 1.0, 0.5); float nh = max(dot(N, H), 0.0), fr = pow(1.0 - nv, 5.0);
   if (m == P_SKIN) { float pn = dot(pore, L); vec3 ndl = vec3(nl, mix(nl, pn, 0.6), pn), wrap = vec3(0.24, 0.10, 0.06), d = clamp((ndl + wrap) / (1.0 + wrap), 0.0, 1.0), shade = pow(vec3(sh), vec3(0.72, 1.0, 1.12)); d *= d * 0.35 + 0.65;      // light that went under the skin: red travels furthest, so it rounds the shadow's edge and never sees the pores

@@ -121,10 +121,12 @@ float shopHash(float a, float b) {
 }
 // shop-interiors.ts:151
 // a room needs a building at least this wide behind the glass (roomD() - 1, the depth behind this wall; 0 = not known)
-float shopFits(float need) { return paneClosed() ? 0.0 : roomD() < 0.5 || roomD() - 1.0 >= need ? 1.0 : 0.0; }
+// (within SHOP_CORNER of a building's corner there is no way to know what is round it: a shallow room)
+const float SHOP_CORNER_D = 2.4;
+float shopFits(float need) { return paneClosed() ? step(need, SHOP_MIN_D) : roomD() < 0.5 || roomD() - 1.0 >= need ? 1.0 : 0.0; }
 // shop-interiors.ts:153
 // how deep a room is drawn: the traced depth, squashed to fit a shallower building (less SHOP_BACK for its back wall)
-float shopRoomD() { return roomD() < 0.5 ? SHOP_ROOM_D : clamp(roomD() - 1.0 - SHOP_BACK, 0.5 * SHOP_ROOM_D, SHOP_ROOM_D); }
+float shopRoomD() { return paneClosed() ? SHOP_CORNER_D : roomD() < 0.5 ? SHOP_ROOM_D : clamp(roomD() - 1.0 - SHOP_BACK, 0.5 * SHOP_ROOM_D, SHOP_ROOM_D); }
 // shop-interiors.ts:154
 float shopFade() { return (1.0 - smoothstep(SHOP_IM_FAR * 0.75, SHOP_IM_FAR, vDepth)) * shopFits(SHOP_MIN_D); }
 // shop-interiors.ts:155
@@ -172,6 +174,24 @@ vec4 shopInterior(vec3 view, vec3 n, float footH, vec3 pc, out vec3 day) {
   vec3 v = vec3(dot(view, t) * side / (width * 0.5), view.y / (SHOP_ROOM_H * 0.5), max(dot(view, -nh), 0.02) / shopRoomD());
   vec3 lamp = shopRoomRay(o, v, trade, rid, shopLod(), day) * shopLevel(rid);
   return vec4(lamp, k);
+}
+// The room of a shopfront drawn by geo/shopfront.hpp: the pane itself says which (told.x: 10 + the room), how far this pixel is from the shop's middle (told.y, m) and
+// over its floor (told.z, m); wide: the shop's width (m), rid: its number. Past SHOP_TOLD_FAR the room is its own mean colour.
+const float SHOP_TOLD_FAR = 90.0;
+const float SHOP_TOLD_NIGHT = 1.35;   // these are the street's lamps: brighter than the rooms upstairs
+vec3 shopTold(vec3 view, vec3 n, vec3 told, float wide, float rid, out vec3 day) {
+  float room = floor(told.x - 10.0 + 0.5), k = 1.0 - smoothstep(SHOP_TOLD_FAR * 0.75, SHOP_TOLD_FAR, vDepth), lev = shopLevel(rid) * mix(1.0, SHOP_TOLD_NIGHT, night);
+  vec4 m = textureLod(shopTex, vec3(0.5, 0.55, room * 3.0), 7.0); vec3 lamp = tr_lin(m.rgb) * (1.0 - m.a); day = tr_lin(m.rgb) * m.a;
+  if (k > 0.0) {
+    vec3 nh, t; shopFrame(n, nh, t);
+    float x = told.y, side = 1.0, w = wide; if (dot(t, vec3(-nh.z, 0.0, nh.x)) < 0.0) x = -x;   // (told.y runs along the wall, t may run against it)
+    if (w > SHOP_W_SPLIT) { side = x < 0.0 ? -1.0 : 1.0; w *= 0.5; x -= side * w * 0.5; }
+    w = max(w, SHOP_W_KEEP);
+    vec3 o = vec3(clamp(x * side / (w * 0.5), -0.99, 0.99), clamp(told.z / SHOP_ROOM_H * 2.0 - 1.0, -0.99, 0.99), 0.0);
+    vec3 v = vec3(dot(view, t) * side / (w * 0.5), view.y / (SHOP_ROOM_H * 0.5), max(dot(view, -nh), 0.02) / shopRoomD());
+    vec3 d2; vec3 l2 = shopRoomRay(o, v, room, rid, shopLod(), d2); lamp = mix(lamp, l2, k); day = mix(day, d2, k);
+  }
+  return lamp * lev;
 }
 // shop-interiors.ts:190
 // The hall behind a tall glazed ground storey: one per SHOP_HALL_W of wall, a lobby or a mall by its hash.

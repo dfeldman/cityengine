@@ -30,6 +30,7 @@ uniform sampler2DArrayShadow tr_shadow : engine_tex, filter_linear, repeat_disab
 #define tr_reach b_tr[87].x         // metres from the eye within which a mirror shows the city
 #define tr_steps b_tr[87].y
 #define tr_scans (b_tr[87].z > 0.5)
+#define tr_grass b_tr[87].w         // lawn.gdshaderinc: 0 one flat picture, 1 tufts, 2 blades too
 #define tr_lampN b_tr[23].x
 #define tr_lamp(i) b_tr[24 + (i) * 2]      // x y z of a lamp, reach
 #define tr_lampC(i) b_tr[25 + (i) * 2]     // its colour
@@ -170,10 +171,11 @@ vec3 tr_mirror(vec3 p, vec3 d) {
 // ---- a surface, lit ----
 struct TrMat { vec3 alb; float rough; float metal; float f0; float mirror; float coat; vec3 shine; float ao; };
 TrMat tr_mat(vec3 alb, float rough) { TrMat m; m.alb = alb; m.rough = rough; m.metal = 0.0; m.f0 = 0.04; m.mirror = 0.0; m.coat = 0.0; m.shine = vec3(0.0); m.ao = 1.0; return m; }
+float tr_selfSun = 1.0;   // what a relief lets by of the sun (louvre-stone.gdshaderinc: its own shadow on itself)
 // p, ng: the place and its true side; n: the side with its relief; v: toward the eye
 vec3 tr_lit(TrMat m, vec3 p, vec3 ng, vec3 n, vec3 v) {
   float nv = max(dot(n, v), 0.02), nl = dot(n, tr_sunDir); if (dot(ng, tr_sunDir) <= 0.0) nl = 0.0; nl = max(nl, 0.0);
-  float sh = nl > 0.0 && dot(tr_sun, vec3(1.0)) > 0.003 ? tr_sunSeen(p, ng, true) : 0.0; vec3 dif = m.alb * (1.0 - m.metal), f0 = mix(vec3(m.f0), m.alb, m.metal), hv = normalize(v + tr_sunDir);
+  float sh = nl > 0.0 && dot(tr_sun, vec3(1.0)) > 0.003 ? tr_sunSeen(p, ng, true) * tr_selfSun : 0.0; vec3 dif = m.alb * (1.0 - m.metal), f0 = mix(vec3(m.f0), m.alb, m.metal), hv = normalize(v + tr_sunDir);
   vec3 amb = tr_ambient(p, normalize(mix(n, ng, 0.3))) * m.ao; if (tr_lampN > 0.5) amb += tr_lamps(p, n);
   float a = max(m.rough * m.rough, 0.002), a2 = a * a, nh = max(dot(n, hv), 0.0), dd = nh * nh * (a2 - 1.0) + 1.0, D = a2 / (dd * dd), vis = 0.25 / mix(2.0 * nl * nv + 1e-4, nl + nv + 1e-4, a); vec3 F = f0 + (1.0 - f0) * pow(1.0 - max(dot(v, hv), 0.0), 5.0);
   vec3 rad = dif * amb + tr_sun * nl * sh * (dif + min(D * vis, 60.0) * F), r = reflect(-v, n), k = f0 + (max(vec3(1.0 - m.rough), f0) - f0) * pow(1.0 - nv, 5.0);
@@ -192,7 +194,7 @@ vec3 tr_pane(vec3 p, vec3 ng, vec3 n, vec3 v, vec3 inside, vec3 tint, float f0) 
   vec3 c = inside * (1.0 - F) + tr_mirror(p + ng * 0.15, r) * tint * F; float s = max(dot(r, tr_sunDir), 0.0); if (s > 0.999) c += tr_sun * tr_sunSeen(p, ng, false) * smoothstep(0.9993, 0.9999, s) * 40.0 * F; return c;
 }
 
-// ---- scanned materials: 0 limestone 1 plaster 2 paving 3 zinc 4 painted wood 5 asphalt 6 concrete, slate 7 bark
+// ---- scanned materials: 0 limestone 1 plaster 2 paving 3 zinc 4 painted wood 5 asphalt 6 concrete, slate 7 bark; 8 lawn, 9 fine gravel (drawn by tools/lawn-bake.py, read by lawn.gdshaderinc)
 const vec3 TR_MEAN[8] = vec3[8](vec3(0.746, 0.608, 0.422), vec3(0.688, 0.664, 0.642), vec3(0.322, 0.302, 0.253), vec3(0.116, 0.121, 0.122), vec3(0.036, 0.199, 0.083), vec3(0.191), vec3(0.490), vec3(0.098, 0.067, 0.048));
 // lay layer k over the surface at p (true side ng), one picture every `size` metres: the colour keeps its own hue and takes the scan's marks; n takes its relief. gx, gy: dFdx(p), dFdy(p), taken where every pixel runs
 void tr_scan(int k, float size, float amount, float bump, vec3 p, vec3 gx, vec3 gy, vec3 ng, inout vec3 alb, inout vec3 n, inout float rough) {

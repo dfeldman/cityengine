@@ -41,7 +41,8 @@ class BoatFleet {
   void tileIn(long key, int tx, int tz, std::vector<WaterRing> water);
   void tileOut(long key);
   /** one frame: steps every path by dt and poses the boats; (x, z) is the rider */
-  void update(double dt, double x, double z);
+  void update(double dt, double x, double z, double fx = 0, double fz = 0);   // fx, fz: where the camera looks, if known
+  std::string tally() const;   // the port's own boats, by level
   int moving() const;      // boats built
   int drawnNow() const;    // boats on show this frame
   int drawnMax() const;

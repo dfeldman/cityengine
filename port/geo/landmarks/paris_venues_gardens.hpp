@@ -9,6 +9,7 @@
 #include <functional>
 #include <optional>
 #include <vector>
+#include "../furniture_marks.hpp"
 #include "../js_atrig.hpp"
 #include "../js_trig.hpp"
 #include "../jsnum.hpp"

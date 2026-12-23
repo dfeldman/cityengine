@@ -76,3 +76,12 @@ How bikenyc does it (read from its code; write our own, copy nothing). It simula
 - Guimard métro entrances (asked 23 December): the stray METROPOLITAIN sign was Porte Dauphine's, whose canopy was in a list this branch lacked; Abbesses and Sainte-Opportune now have glass canopies (`models.hpp guimardOpenEdicule`).
 - Motorcycle and cruiser (asked 23 December): `geo/moto.hpp`, `shaders/moto.gdshader`; a full machine within `MOTO_NEAR` m, a plainer one beyond. Motor scooters (classic and modern, some with a top box or a screen, `scooters::lookOf` by the vehicle's id) and kick scooters: `geo/scooters.hpp`, the same shader and levels. The parked rows of Paris (`motoparking`) are these machines too, drawn within `PARKED_TWO_RANGE` m (`parkedIn`).
 - Cable cars (asked 23 December): `geo/cable_car.hpp`, the Powell car and the California Street car, same shader. Choices to look at again: every Powell car is number 26 and every California car 56, all in maroon and cream; the windows are open (no glass); lettering is drawn as strokes.
+
+## Owner's wishes of 2026-12-23 (who has them: helpers, see build/live)
+- Grass much better, near to far; paved courts instead of lawn beside city houses (lawn helper).
+- Louvre: its real stonework (Louvre helper). Boats more realistic (boats helper).
+- Shop interiors must be SEEN: restaurant, bakery, clothes shop (shops helper: bigger panes, goods at the glass); homes, offices, mall, theatre lobby, classroom (rooms helper).
+- Very steep San Francisco hills: layers, cars; tunnels, overpasses, decks (hills helper). Sports courts (audit helper). Children in some groups (people helper).
+- Colonnades and arcades (geo arcades: rue de Rivoli, Palais Royal, place des Vosges): never very good; NOT started, next free helper.
+- Tuileries terrace wall towards Concorde is a lumpy slope instead of a wall; NOT started.
+- Signs (owner, 2026-12-23): better looking, never over windows, frames and differing shapes; second look at the POI matching (shops helper, same piece as the shopfronts).

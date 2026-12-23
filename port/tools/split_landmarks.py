@@ -23,7 +23,12 @@ def where(q):
     if q not in home:
         *ns, fn = q.split('::'); has = lambda g: fn in defs[g] and all(n in nss[g] for n in ns); home[q] = next((f for f in inc if has(f)), None) or next((f for f in inc if any(has(g) for g in clo[f])), None)
     return home[q]
-def part(f): c = 'sf' if '/sf_' in f else 'paris'; return '%s%d' % (c, zlib.crc32(os.path.basename(f).encode()) % PARTS[c])
+BIG = 220000; users = {}   # bytes: a header that brings so much of its own (not the kits that several share) gets a part to itself
+for f in inc:
+    for g in clo[f]: users[g] = users.get(g, 0) + 1
+own = {f: sum(len(files[g]) for g in clo[f] if users[g] <= 2) for f in inc}
+def part(f):
+    n = os.path.basename(f)[:-4]; c = 'sf' if n.startswith('sf_') else 'paris'; return n if own[f] > BIG else '%s%d' % (c, zlib.crc32((n + '.hpp').encode()) % PARTS[c])
 rows, seen, keep = {}, set(), []; ROW = re.compile(r'^    \{"(\w+)", \[\]\(')
 for l in L:
     m = ROW.match(l)

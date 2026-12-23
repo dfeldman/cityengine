@@ -15,7 +15,7 @@ using namespace godot;
 namespace furn {
 TUNE(double, FURN_NEAR, 18); TUNE(double, FURN_NEAR_BIG, 28); TUNE(double, FURN_FAR, 420);   // m from the camera: small pieces in full; benches, shelters, planters, boxes in full; nothing at all beyond
 bool on() { static const bool q = [] { const char* e = std::getenv("GP_OLDFURN"); return !(e && *e && std::string(e) != "0"); }(); return q; }
-static double nearOf(int k) { using namespace geo::fine; return k == PARIS_BENCH || k == SF_BENCH || k == PARIS_SHELTER || k == SF_SHELTER || (k >= PLANTER && k < CAGE_BIN) || k == SF_BIN || k == USPS_BOX || k == HORODATEUR || k == POSTE_BOX ? FURN_NEAR_BIG : FURN_NEAR; }
+static double nearOf(int k) { using namespace geo::fine; return k == PARIS_BENCH || k == SF_BENCH || k == PARIS_SHELTER || k == SF_SHELTER || (k >= PLANTER && k < CAGE_BIN) || k == SF_BIN || k == USPS_BOX || k == HORODATEUR || k == POSTE_BOX || k == CANNON ? FURN_NEAR_BIG : FURN_NEAR; }
 static Ref<ArrayMesh> meshOf(const geo::fine::Piece& b) {   // the surface and its colour in the vertex colour
   const int64_t n = (int64_t)b.v.size(); PackedVector3Array P, N; PackedColorArray C; PackedInt32Array I; P.resize(n); N.resize(n); C.resize(n); I.resize((int64_t)b.i.size());
   for (int64_t i = 0; i < n; i++) { const auto& q = b.v[(size_t)i]; const auto& l = b.looks[q.mat]; P.set(i, Vector3(q.p[0], q.p[1], q.p[2])); N.set(i, Vector3(q.n[0], q.n[1], q.n[2])); C.set(i, Color((float)l.surface / 255.f, l.r, l.g, l.b)); } for (size_t i = 0; i < b.i.size(); i++) I.set((int64_t)i, (int32_t)b.i[i]);

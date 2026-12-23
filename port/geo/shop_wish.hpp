@@ -2,8 +2,10 @@
 // it plausibly has, and what the bays nobody is known at become. Worked out by poi_fronts.hpp from the places (pois.hpp); no plan has one without them. Pure logic.
 #pragma once
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdint>
+#include <string>
 #include <vector>
 #include "tune.hpp"
 
@@ -16,16 +18,26 @@ TUNE(double, VACANT_W, 6.5);       // m: such a front takes bays up to this
 TUNE(double, REACH_BAYS, 2.6);     // a place takes a bay at most so many bays from where it stands
 TUNE(double, OFF_WALL, 2.6);       // m: a wall this far off the building's line still has its shops (a set-back ground floor)
 
-struct Shop { double x = 0, z = 0, nx = 0, nz = 0, width = 5.5; const void* who = nullptr; };  // x, z: on the wall; n: the wall's outward normal; who: the pois::Poi
+struct Shop { double x = 0, z = 0, nx = 0, nz = 0, width = 5.5; const void* who = nullptr; std::string trade; int room = -1; bool shut = false; };  // x, z: on the wall; n: the wall's outward normal; who: the pois::Poi
 /** one building: its shops, the surest first; only: the survey has been here, so a bay no shop has is not one */
-struct Front { std::vector<Shop> shops; bool only = false; uint32_t seed = 0; };
+struct Front { std::vector<Shop> shops; bool only = false, paris = false; uint32_t seed = 0; };
 
 /** one wall of it */
 struct WallWish {
-  struct At { double t = 0, width = 0; const void* who = nullptr; };
-  std::vector<At> shops; bool only = false, main = false; uint32_t seed = 0;
+  struct At { double t = 0, width = 0; const void* who = nullptr; const Shop* shop = nullptr; };
+  std::vector<At> shops; bool only = false, main = false, paris = false; uint32_t seed = 0;
 };
-struct Span { double t0 = 0, t1 = 0; const void* who = nullptr; };  // who null: an empty shop
+/** a shop's sign on its fascia: a flat thing d deep (0: letters alone on what is behind), its middle (t, y) along the wall and over the building's foot, half sizes */
+struct Sign {
+  enum Shape { None, Painted, Board, Round, Arch, Notch, Oval, Raised, Enamel, Glass, Lit, Brass, Neon } shape = None;
+  double t = 0, y = 0, hw = 0, hh = 0, d = 0; std::array<double, 3> back{0.1, 0.1, 0.1}, rim{0.8, 0.7, 0.4}, ink{0.95, 0.93, 0.88}; int face = 7; bool glow = false, blade = false;
+};
+struct Span {
+  double t0 = 0, t1 = 0; const void* who = nullptr;   // who null: an empty shop, or one the style guessed
+  int bays = 1; bool shut = false; int room = -1; std::string trade; uint32_t seed = 0;   // shopfront.hpp: closed for good; the room behind the glass
+  double head = 0, band = 0, top = 0, out = 0; Sign sign;       // over the building's foot: the glass ends, the ground storey ends; how far the fascia stands off the wall
+  std::array<double, 2> awning{0, 0};                 // lowest edge, how far out; 0: none
+};
 constexpr int NOBODY = -1, EMPTY = -2;
 
 inline double chance(uint32_t a, uint32_t b) {
@@ -35,13 +47,13 @@ inline double chance(uint32_t a, uint32_t b) {
 }
 /** the building's shops that stand on the wall from a, along (ux, uz), len long, outward (nx, nz) */
 inline WallWish onWall(const Front& f, double ax, double az, double ux, double uz, double nx, double nz, double len, bool main) {
-  WallWish w; w.only = f.only; w.main = main;
+  WallWish w; w.only = f.only; w.main = main; w.paris = f.paris;
   w.seed = f.seed ^ (uint32_t)(int32_t)std::lround(ax * 7 + az * 13) * 2654435761u;
   for (const Shop& s : f.shops) {
     if (s.nx * nx + s.nz * nz < 0.995) continue;
     const double dx = s.x - ax, dz = s.z - az, t = dx * ux + dz * uz;
     if (std::fabs(dx * nx + dz * nz) > OFF_WALL || t < -0.01 || t > len + 0.01) continue;
-    w.shops.push_back({t, s.width, s.who});
+    w.shops.push_back({t, s.width, s.who, &s});
   }
   return w;
 }
@@ -76,11 +88,19 @@ inline std::vector<int> allot(const WallWish& w, int bays, double margin, double
   }
   return own;
 }
-inline std::vector<Span> spansOf(const WallWish& w, const std::vector<int>& own, double margin, double bayW) {
+/** the wall's shops: the bays each has; `guess` the bays the style would have as shops though nobody is known there */
+inline std::vector<Span> spansOf(const WallWish& w, const std::vector<int>& own, const std::vector<char>& guess, double margin, double bayW) {
   std::vector<Span> out;
+  const auto kind = [&](size_t b) { return own[b] != NOBODY ? own[b] : b < guess.size() && guess[b] ? EMPTY : NOBODY; };
   for (size_t b = 0; b < own.size();) {
-    size_t e = b; while (e + 1 < own.size() && own[e + 1] == own[b]) e++;
-    if (own[b] != NOBODY) out.push_back({margin + (double)b * bayW, margin + (double)(e + 1) * bayW, own[b] >= 0 ? w.shops[(size_t)own[b]].who : nullptr});
+    const int k = kind(b); size_t e = b;
+    while (e + 1 < own.size() && kind(e + 1) == k && (k != EMPTY || (double)(e + 2 - b) * bayW <= std::max((double)VACANT_W, bayW))) e++;
+    if (k != NOBODY) {
+      Span s; s.t0 = margin + (double)b * bayW; s.t1 = margin + (double)(e + 1) * bayW; s.bays = (int)(e + 1 - b);
+      s.seed = w.seed * 31u + (uint32_t)b * 2654435761u; s.seed ^= s.seed >> 15;
+      if (k >= 0) { const WallWish::At& a = w.shops[(size_t)k]; s.who = a.who; if (a.shop) { s.trade = a.shop->trade; s.room = a.shop->room; s.shut = a.shop->shut; } }
+      out.push_back(s);
+    }
     b = e + 1;
   }
   return out;
