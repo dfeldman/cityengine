@@ -2839,7 +2839,8 @@
    30,
    112
   ],
-  "note": "img2glb paris-003; facing towards the nearest footway, 11 m"
+  "note": "img2glb paris-003; facing towards the nearest footway, 11 m",
+  "raise": -0.36
  },
  {
   "id": "l-hiver",
@@ -5889,29 +5890,43 @@
   "id": "statue-equestre-de-jeanne-d-arc-lefebvre",
   "name": "statue équestre de Jeanne d'Arc",
   "asset": "statue-equestre-de-jeanne-d-arc-lefebvre",
-  "lat": 48.8863,
-  "lon": 2.34318,
-  "bearing": 262,
+  "height": 4.9,
   "lodRanges": [
-   35,
-   140
+   50,
+   200
   ],
-  "note": "img2glb paris-015; facing towards the nearest footway, 7 m",
-  "beside": "statue équestre de Louis IX"
+  "note": "img2glb paris-015; facing towards the nearest footway, 7 m; since 2026-12-23 on its pier of the porch (geo/landmarks/paris_rich_1.hpp, whose plain rider is drawn from farther), before that on the ground at 48.8863, 2.34318",
+  "beside": "statue équestre de Louis IX",
+  "attach": {
+   "to": "Sacré-Cœur",
+   "at": [
+    9.4,
+    14.65,
+    -50.8
+   ],
+   "bearing": 180
+  }
  },
  {
   "id": "statue-equestre-de-louis-ix",
   "name": "statue équestre de Louis IX",
   "asset": "statue-equestre-de-louis-ix",
-  "lat": 48.8863,
-  "lon": 2.343,
-  "bearing": 82,
+  "height": 4.9,
   "lodRanges": [
    50,
    200
   ],
-  "note": "img2glb paris-015; facing towards the nearest footway, 6 m",
-  "beside": "statue équestre de Jeanne d'Arc"
+  "note": "img2glb paris-015; facing towards the nearest footway, 6 m; since 2026-12-23 on its pier of the porch (geo/landmarks/paris_rich_1.hpp, whose plain rider is drawn from farther), before that on the ground at 48.8863, 2.343",
+  "beside": "statue équestre de Jeanne d'Arc",
+  "attach": {
+   "to": "Sacré-Cœur",
+   "at": [
+    -9.4,
+    14.65,
+    -50.8
+   ],
+   "bearing": 180
+  }
  },
  {
   "id": "statue-equestre-de-louis-xiv-cartellier",

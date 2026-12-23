@@ -9,12 +9,13 @@
     "plinth": [
       1.0,
       1.0,
-      0.12
+      0.3
     ],
     "plinthColour": "#a29d93",
     "y": 9.41,
     "range": 220,
-    "note": "Rachid Khimoune 2001, 21 bronze children in Parc de Bercy by the passerelle Simone-de-Beauvoir (Q3232366); OSM n9238354927. Three guided Modly children (Commons Bercy (8736912285/8736913405/8738035746).jpg) repeated in turn; the real 21 are all different. Facing alternates across the walk, guessed. Height 1.7-1.8 m by eye. They stand on the park's grass roof over the Paris Bercy Seine bus station (OSM a1658537404); y 9.41 is that roof as the game draws it (look-at --ray at child 6, 2026-12-12)."
+    "note": "Rachid Khimoune 2001, 21 bronze children in Parc de Bercy by the passerelle Simone-de-Beauvoir (Q3232366); OSM n9238354927. Three guided Modly children (Commons Bercy (8736912285/8736913405/8738035746).jpg) repeated in turn; the real 21 are all different. Facing alternates across the walk, guessed. Height 1.7-1.8 m by eye. They stand on the park's grass roof over the Paris Bercy Seine bus station (OSM a1658537404); y 9.41 is that roof as the game draws it (look-at --ray at child 6, 2026-12-12).",
+    "portGround": true
   },
   {
     "id": "enfants-du-monde-02",
@@ -26,12 +27,13 @@
     "plinth": [
       1.0,
       1.0,
-      0.12
+      0.3
     ],
     "plinthColour": "#a29d93",
     "y": 9.41,
     "range": 220,
-    "note": "Les Enfants du monde, n9238354926; see child 1"
+    "note": "Les Enfants du monde, n9238354926; see child 1",
+    "portGround": true
   },
   {
     "id": "enfants-du-monde-03",
@@ -43,12 +45,13 @@
     "plinth": [
       1.0,
       1.0,
-      0.12
+      0.3
     ],
     "plinthColour": "#a29d93",
     "y": 9.41,
     "range": 220,
-    "note": "Les Enfants du monde, n9238354925; see child 1"
+    "note": "Les Enfants du monde, n9238354925; see child 1",
+    "portGround": true
   },
   {
     "id": "enfants-du-monde-04",
@@ -60,12 +63,13 @@
     "plinth": [
       1.0,
       1.0,
-      0.12
+      0.3
     ],
     "plinthColour": "#a29d93",
     "y": 9.41,
     "range": 220,
-    "note": "Les Enfants du monde, n9238354924; see child 1"
+    "note": "Les Enfants du monde, n9238354924; see child 1",
+    "portGround": true
   },
   {
     "id": "enfants-du-monde-05",
@@ -77,12 +81,13 @@
     "plinth": [
       1.0,
       1.0,
-      0.12
+      0.3
     ],
     "plinthColour": "#a29d93",
     "y": 9.41,
     "range": 220,
-    "note": "Les Enfants du monde, n9238354923; see child 1"
+    "note": "Les Enfants du monde, n9238354923; see child 1",
+    "portGround": true
   },
   {
     "id": "enfants-du-monde-06",
@@ -94,12 +99,13 @@
     "plinth": [
       1.0,
       1.0,
-      0.12
+      0.3
     ],
     "plinthColour": "#a29d93",
     "y": 9.41,
     "range": 220,
-    "note": "Les Enfants du monde, n9238354922; see child 1"
+    "note": "Les Enfants du monde, n9238354922; see child 1",
+    "portGround": true
   },
   {
     "id": "enfants-du-monde-07",
@@ -111,12 +117,13 @@
     "plinth": [
       1.0,
       1.0,
-      0.12
+      0.3
     ],
     "plinthColour": "#a29d93",
     "y": 9.41,
     "range": 220,
-    "note": "Les Enfants du monde, n9238354921; see child 1"
+    "note": "Les Enfants du monde, n9238354921; see child 1",
+    "portGround": true
   },
   {
     "id": "enfants-du-monde-08",
@@ -128,12 +135,13 @@
     "plinth": [
       1.0,
       1.0,
-      0.12
+      0.3
     ],
     "plinthColour": "#a29d93",
     "y": 9.41,
     "range": 220,
-    "note": "Les Enfants du monde, n9238354920; see child 1"
+    "note": "Les Enfants du monde, n9238354920; see child 1",
+    "portGround": true
   },
   {
     "id": "enfants-du-monde-09",
@@ -145,12 +153,13 @@
     "plinth": [
       1.0,
       1.0,
-      0.12
+      0.3
     ],
     "plinthColour": "#a29d93",
     "y": 9.41,
     "range": 220,
-    "note": "Les Enfants du monde, n9238354919; see child 1"
+    "note": "Les Enfants du monde, n9238354919; see child 1",
+    "portGround": true
   },
   {
     "id": "enfants-du-monde-10",
@@ -162,12 +171,13 @@
     "plinth": [
       1.0,
       1.0,
-      0.12
+      0.3
     ],
     "plinthColour": "#a29d93",
     "y": 9.41,
     "range": 220,
-    "note": "Les Enfants du monde, n9238354918; see child 1"
+    "note": "Les Enfants du monde, n9238354918; see child 1",
+    "portGround": true
   },
   {
     "id": "enfants-du-monde-11",
@@ -179,12 +189,13 @@
     "plinth": [
       1.0,
       1.0,
-      0.12
+      0.3
     ],
     "plinthColour": "#a29d93",
     "y": 9.41,
     "range": 220,
-    "note": "Les Enfants du monde, n5238608968; see child 1"
+    "note": "Les Enfants du monde, n5238608968; see child 1",
+    "portGround": true
   },
   {
     "id": "enfants-du-monde-12",
@@ -196,12 +207,13 @@
     "plinth": [
       1.0,
       1.0,
-      0.12
+      0.3
     ],
     "plinthColour": "#a29d93",
     "y": 9.41,
     "range": 220,
-    "note": "Les Enfants du monde, n9238331708; see child 1"
+    "note": "Les Enfants du monde, n9238331708; see child 1",
+    "portGround": true
   },
   {
     "id": "enfants-du-monde-13",
@@ -213,12 +225,13 @@
     "plinth": [
       1.0,
       1.0,
-      0.12
+      0.3
     ],
     "plinthColour": "#a29d93",
     "y": 9.41,
     "range": 220,
-    "note": "Les Enfants du monde, n9238331709; see child 1"
+    "note": "Les Enfants du monde, n9238331709; see child 1",
+    "portGround": true
   },
   {
     "id": "enfants-du-monde-14",
@@ -230,12 +243,13 @@
     "plinth": [
       1.0,
       1.0,
-      0.12
+      0.3
     ],
     "plinthColour": "#a29d93",
     "y": 9.41,
     "range": 220,
-    "note": "Les Enfants du monde, n9238331710; see child 1"
+    "note": "Les Enfants du monde, n9238331710; see child 1",
+    "portGround": true
   },
   {
     "id": "enfants-du-monde-15",
@@ -247,12 +261,13 @@
     "plinth": [
       1.0,
       1.0,
-      0.12
+      0.3
     ],
     "plinthColour": "#a29d93",
     "y": 9.41,
     "range": 220,
-    "note": "Les Enfants du monde, n9238331711; see child 1"
+    "note": "Les Enfants du monde, n9238331711; see child 1",
+    "portGround": true
   },
   {
     "id": "enfants-du-monde-16",
@@ -264,12 +279,13 @@
     "plinth": [
       1.0,
       1.0,
-      0.12
+      0.3
     ],
     "plinthColour": "#a29d93",
     "y": 9.41,
     "range": 220,
-    "note": "Les Enfants du monde, n9238331712; see child 1"
+    "note": "Les Enfants du monde, n9238331712; see child 1",
+    "portGround": true
   },
   {
     "id": "enfants-du-monde-17",
@@ -281,12 +297,13 @@
     "plinth": [
       1.0,
       1.0,
-      0.12
+      0.3
     ],
     "plinthColour": "#a29d93",
     "y": 9.41,
     "range": 220,
-    "note": "Les Enfants du monde, n9238331713; see child 1"
+    "note": "Les Enfants du monde, n9238331713; see child 1",
+    "portGround": true
   },
   {
     "id": "enfants-du-monde-18",
@@ -298,12 +315,13 @@
     "plinth": [
       1.0,
       1.0,
-      0.12
+      0.3
     ],
     "plinthColour": "#a29d93",
     "y": 9.41,
     "range": 220,
-    "note": "Les Enfants du monde, n9238331714; see child 1"
+    "note": "Les Enfants du monde, n9238331714; see child 1",
+    "portGround": true
   },
   {
     "id": "enfants-du-monde-19",
@@ -315,12 +333,13 @@
     "plinth": [
       1.0,
       1.0,
-      0.12
+      0.3
     ],
     "plinthColour": "#a29d93",
     "y": 9.41,
     "range": 220,
-    "note": "Les Enfants du monde, n9238331715; see child 1"
+    "note": "Les Enfants du monde, n9238331715; see child 1",
+    "portGround": true
   },
   {
     "id": "enfants-du-monde-20",
@@ -332,12 +351,13 @@
     "plinth": [
       1.0,
       1.0,
-      0.12
+      0.3
     ],
     "plinthColour": "#a29d93",
     "y": 9.41,
     "range": 220,
-    "note": "Les Enfants du monde, n9238331716; see child 1"
+    "note": "Les Enfants du monde, n9238331716; see child 1",
+    "portGround": true
   },
   {
     "id": "enfants-du-monde-21",
@@ -349,12 +369,13 @@
     "plinth": [
       1.0,
       1.0,
-      0.12
+      0.3
     ],
     "plinthColour": "#a29d93",
     "y": 9.41,
     "range": 220,
-    "note": "Les Enfants du monde, n9238354917; see child 1"
+    "note": "Les Enfants du monde, n9238354917; see child 1",
+    "portGround": true
   },
   {
     "id": "trocadero-apollon-musagete",

@@ -754,6 +754,13 @@
     "note": "Placeholder: OSM maps the 3 m stone block under the seated statue as a building, so the bake drew a house round it; the statue pool builds the pedestal."
   },
   {
+    "name": "Monument Flachat — OSM plinth",
+    "osm": [
+      "way/208763266"
+    ],
+    "note": "Placeholder: OSM maps the monument's 6 m base as building=yes, so the bake drew a small house round it; the model (monument-a-eugene-flachat) has its pedestal."
+  },
+  {
     "name": "Monument Mangin — OSM square",
     "osm": [
       "way/68893293"
